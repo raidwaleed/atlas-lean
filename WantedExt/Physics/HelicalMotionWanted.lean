@@ -25,15 +25,15 @@ open Real
 `Fin 3 → ℝ`,
 with `|w| = √(w ⬝ᵥ w)` and `b = |B|⁻¹ • B`. Let `x : ℝ → ℝ³` be `C²` with velocity `v = deriv x` and
 `|v t| < c` for all `t`, and let it solve the relativistic Lorentz equation without electric field,
-`d/dt (γ t * m • v t) = q • (v t × B)`, with `γ t = (1 - |v t| ^ 2 / c ^ 2) ^ (-1 / 2)`.
+`d/dt ((γ t * m) • v t) = q • (v t × B)`, with `γ t = (1 - |v t| ^ 2 / c ^ 2) ^ (-1 / 2)`.
 Then `|v|`, `γ` and `v ⬝ᵥ b` are constant. With `Ω = -(q / (γ 0 * m)) • B` and the perpendicular
 velocity `v⊥ t = v t - (v t ⬝ᵥ b) • b`, one has `deriv v⊥ t = Ω × v⊥ t`: `v⊥` rotates about `b`
 with angular velocity vector `Ω`, which for `q > 0` points against `B` (a positive charge circles
 clockwise as seen looking against `B`). If `v⊥ 0 ≠ 0`, the trajectory is a circular helix: there is
 `x_c` such that, with `r t = x t - x_c - ((v 0 ⬝ᵥ b) * t) • b`, one has `r t ⬝ᵥ b = 0`,
-`deriv r t = Ω × r t` and `|r t| = R`, where `R = |p⊥| / (|q| * |B|)` and `p⊥ = γ 0 * m • v⊥ 0`, and
-the angular frequency `|Ω|` is `|q| * |B| / (γ 0 * m)`. If `v⊥ 0 = 0`, the motion is uniform along
-`b`: `x t = x 0 + (v 0 ⬝ᵥ b * t) • b`.
+`deriv r t = Ω × r t` and `|r t| = R`, where `R = |p⊥| / (|q| * |B|)` and `p⊥ = (γ 0 * m) • v⊥ 0`,
+and the angular frequency `|Ω|` is `|q| * |B| / (γ 0 * m)`. If `v⊥ 0 = 0`, the motion is uniform
+along `b`: `x t = x 0 + (v 0 ⬝ᵥ b * t) • b`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Section 29-1, Eq. (29.1), and Section 29-2. -/
