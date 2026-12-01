@@ -23,7 +23,7 @@ example : (∑ i ∈ Finset.range 2, (-3 : ℂ) ^ (1 - i) * lucasAB 2 3 (2 * i))
     fibAB 2 3 3 + (-3) ^ 1 :=
   (sum_neg_b_pow_lucasAB 2 3 (by norm_num) 1).2
 
--- The recurrence at `n = 0` is `L₀ = F₁ + 1`.
+-- The second identity at `n = 0` reads `L₀ = F₁ + 1`.
 example : lucasAB 5 7 0 = fibAB 5 7 1 + 1 := by
   simpa using (sum_neg_b_pow_lucasAB 5 7 (by norm_num) 0).2
 

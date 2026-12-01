@@ -15,9 +15,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Sums of (a, b)-Lucas numbers weighted by powers of `-b`
 
-Each `(a, b)`-Lucas number is a combination of two consecutive `(a, b)`-Fibonacci numbers,
-`L_{m+1} = F_{m+2} + b F_m`. Adding the next term to a sum weighted by powers of `-b` multiplies the
-old sum by `-b`, so both sums follow by induction on the number of terms.
+Each `(a, b)`-Lucas number is a combination of two `(a, b)`-Fibonacci numbers two places apart,
+`L_{m+1} = F_{m+2} + b F_m` (equation (4) of the reference). Extending a sum weighted by powers of
+`-b` by one term multiplies the old sum by `-b` and adds the new term, so both sums follow by
+induction on the number of terms.
 
 ## References
 
@@ -30,7 +31,7 @@ old sum by `-b`, so both sums follow by induction on the number of terms.
 
 namespace MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesWanted
 
-/-- A Lucas number is `F_{m+2} + b F_m`. -/
+/-- The Lucas number `L_{m+1}` is `F_{m+2} + b F_m`. -/
 private theorem lucasAB_succ_eq (a b : ℂ) (m : ℕ) :
     lucasAB a b (m + 1) = fibAB a b (m + 2) + b * fibAB a b m := by
   induction m using Nat.twoStepInduction with
@@ -42,7 +43,8 @@ private theorem lucasAB_succ_eq (a b : ℂ) (m : ℕ) :
     rw [lucasAB_add_two, ih2, ih1, fibAB_add_two a b (n + 2), fibAB_add_two a b n]
     ring
 
-/-- Adding a term to a sum weighted by powers of `-b` multiplies the old sum by `-b`. -/
+/-- Extending a sum weighted by powers of `-b` by one term multiplies the old sum by `-b` and adds
+the new term. -/
 private theorem sum_range_succ_neg_pow (b : ℂ) (f : ℕ → ℂ) (n : ℕ) :
     ∑ i ∈ Finset.range (n + 2), (-b) ^ (n + 1 - i) * f i =
       (-b) * ∑ i ∈ Finset.range (n + 1), (-b) ^ (n - i) * f i + f (n + 1) := by
@@ -54,6 +56,9 @@ private theorem sum_range_succ_neg_pow (b : ℂ) (f : ℕ → ℂ) (n : ℕ) :
     ring
   · simp
 
+-- The stated identity keeps the source's hypothesis `b ≠ 0`, although the induction also works at
+-- `b = 0`.
+set_option linter.unusedVariables false in
 /-- **Sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex numbers
 with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and $(a, b)$-Lucas
 numbers. Then for every integer $n \ge 0$,
@@ -71,7 +76,6 @@ public theorem sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
     (∑ i ∈ Finset.range (n + 1),
         (-b) ^ (n - i) * lucasAB a b (2 * i) =
       fibAB a b (2 * n + 1) + (-b) ^ n) := by
-  have _ : b ≠ 0 := hb
   induction n with
   | zero => norm_num [fibAB_add_two]
   | succ n ih =>
