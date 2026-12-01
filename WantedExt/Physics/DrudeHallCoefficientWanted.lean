@@ -19,10 +19,10 @@ namespace WantedExt.Physics
 open Matrix
 
 /-- Let carriers of charge `q ≠ 0`, mass `m > 0` and number density `n > 0` obey the Drude equation
-of motion `m * dv/dt = q * (E + v × B) - (m / τ) * v`, with relaxation time `τ > 0`, in uniform
-fields `E : Fin 3 → ℝ` and `B = b * e_z`, `B = ![0, 0, b]`, with current density `j = n * q * v`. In
-a steady state, `dv/dt = 0`, so `q * (E + v × B) - (m / τ) * v = 0`. Then
-`E = (m / (n * q ^ 2 * τ)) * j - (1 / (n * q)) * (j × B)`. In particular, if `j = j_x * e_x` with
+of motion `m • dv/dt = q • (E + v × B) - (m / τ) • v`, with relaxation time `τ > 0`, in uniform
+fields `E : Fin 3 → ℝ` and `B = b • e_z`, `B = ![0, 0, b]`, with current density `j = (n * q) • v`.
+In a steady state, `dv/dt = 0`, so `q • (E + v × B) - (m / τ) • v = 0`. Then
+`E = (m / (n * q ^ 2 * τ)) • j - (1 / (n * q)) • (j × B)`. In particular, if `j = j_x • e_x` with
 `j_x ≠ 0`, then `E_x = ρ * j_x` with `ρ = m / (n * q ^ 2 * τ)` independent of `b`, `E_z = 0` and
 `E_y = j_x * b / (n * q)`, so for `b ≠ 0` the Hall coefficient `R_H = E_y / (j_x * b)` is
 `1 / (n * q)`. Hence `R_H` has the sign of `q` and `n = 1 / (|q| * |R_H|)`.
