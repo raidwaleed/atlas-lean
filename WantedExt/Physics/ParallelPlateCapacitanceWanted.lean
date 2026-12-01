@@ -23,10 +23,10 @@ open Real
 and `e₃` the third unit vector. For a uniform surface charge `σ` on the plane `x₃ = c₀`, let
 `disk c₀ σ R x` be the Coulomb field at `x` of its part in the disk of radius `R` centred at
 the foot `(x 0, x 1, c₀)` of `x`, that is
-`(1 / (4 * π * ε₀)) • ∫ s in 0..R, ∫ θ in 0..2π, s * σ * ‖x - y‖⁻³ • (x - y)`
+`(1 / (4 * π * ε₀)) • ∫ s in 0..R, ∫ θ in 0..2π, (s * σ * ‖x - y‖⁻³) • (x - y)`
 with `y = (x 0 + s * cos θ, x 1 + s * sin θ, c₀)`. Then:
 
-1. for `x 2 ≠ c₀`, `disk c₀ σ R x` tends as `R → ∞` to `(σ / (2 * ε₀)) * sign (x 2 - c₀) • e₃`;
+1. for `x 2 ≠ c₀`, `disk c₀ σ R x` tends as `R → ∞` to `(σ / (2 * ε₀) * sign (x 2 - c₀)) • e₃`;
 2. for densities `σ` on `x₃ = 0` and `-σ` on `x₃ = d`, `d > 0`, the superposed fields
    `disk 0 σ R x - disk d σ R x` tend, for `x 2 ∉ {0, d}`, to `(σ / ε₀) • e₃` if `0 < x 2 < d`
    and to `0` if `x 2 < 0` or `x 2 > d`;
