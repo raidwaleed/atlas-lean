@@ -14,7 +14,7 @@ particular thread complete its call.
 
 - [The Treiber stack without node reuse](treiber-stack-without-node-reuse.md)
 - [Atomic words with compare-and-swap](atomic-words-with-compare-and-swap.md)
-- [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
 
 ## Proof depends on

@@ -6,7 +6,7 @@ Suppose the tree is *1-full*: at every $1$-valent node it contains every legal f
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Shared objects with nondeterministic responses](shared-objects-with-nondeterministic-responses.md)
 - [Wait-free binary consensus with nondeterministic objects](wait-free-binary-consensus.md)
 - [Equality negation](equality-negation.md)

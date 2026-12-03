@@ -1,6 +1,6 @@
 # Two processes that always agree through registers have only one possible decision
 
-Consider two deterministic processes that communicate through atomic registers. In one step a process changes only its own state, or reads one register, or writes one register, or reads all registers at once. The last kind of step is an extra power, which the [asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md) does not have; the statement holds with it, and so also without it. A process can always take another step, and once it has decided a value, the decision stays.
+Consider two deterministic processes that communicate through atomic registers. In one step a process changes only its own state, or reads one register, or writes one register, or reads all registers at once. The last kind of step is an extra power, which the [asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md) does not have; the statement holds with it, and so also without it. A process can always take another step, and once it has decided a value, the decision stays.
 
 Let $C$ be a configuration such that
 
@@ -11,7 +11,7 @@ Then there is a value $v$ such that every decision that has been made at some po
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Wait-free binary consensus with nondeterministic objects](wait-free-binary-consensus.md), for the condition on progress
 
 ## Proof depends on

@@ -11,7 +11,7 @@ The second condition is the wait-freedom requirement here.
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Prefix-closed and total sequential specifications](../sequential-specifications-of-objects.md)
 - [Shared objects with nondeterministic responses](shared-objects-with-nondeterministic-responses.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)

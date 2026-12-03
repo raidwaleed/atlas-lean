@@ -8,7 +8,7 @@ Then $t\sigma$ belongs to $T'$, and the configurations at $s\sigma$ and $t\sigma
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Shared objects with nondeterministic responses](shared-objects-with-nondeterministic-responses.md)
 
 ## Sources
