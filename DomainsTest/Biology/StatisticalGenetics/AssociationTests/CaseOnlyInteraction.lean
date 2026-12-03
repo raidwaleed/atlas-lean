@@ -66,3 +66,25 @@ example :
 -- The same table as counts tests the public theorem without a normalization step.
 example : oddsRatioInteraction 1 2 5 3 7 4 8 6 = caseOnlyOddsRatio 1 5 7 8 := by
   apply oddsRatioInteraction_eq_caseOnly <;> norm_num
+
+-- Population independence `(g + h)(a + b) = (c + d)(e + f)` implies `SRR = caseOnlyOddsRatio`.
+example : riskRatioInteraction 1 3 2 6 3 9 5 19 = caseOnlyOddsRatio 1 2 3 5 := by
+  open Domains.Biology.StatisticalGenetics.AssociationTests.CaseOnlyInteraction in
+  apply riskRatioInteraction_eq_caseOnly
+  all_goals norm_num
+
+-- Rare-disease limit with `πG = 1/3`, `πE = 1/4`, `ρ10 = 2`, `ρ01 = 3`, `ρ11 = 12` gives limit `2`.
+example :
+    Filter.Tendsto (fun ε : ℝ => oddsRatioInteraction
+        (ε * ((1 - 1 / 3) * (1 - 1 / 4))) ((1 - ε) * ((1 - 1 / 3) * (1 - 1 / 4)))
+        (ε * 2 * (1 / 3 * (1 - 1 / 4))) ((1 - ε * 2) * (1 / 3 * (1 - 1 / 4)))
+        (ε * 3 * ((1 - 1 / 3) * (1 / 4))) ((1 - ε * 3) * ((1 - 1 / 3) * (1 / 4)))
+        (ε * 12 * (1 / 3 * (1 / 4))) ((1 - ε * 12) * (1 / 3 * (1 / 4))))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 2) := by
+  open Domains.Biology.StatisticalGenetics.AssociationTests.CaseOnlyInteraction in
+  have h := tendsto_oddsRatioInteraction_rare
+    (πG := 1 / 3) (πE := 1 / 4) (ρ10 := 2) (ρ01 := 3) (ρ11 := 12)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
