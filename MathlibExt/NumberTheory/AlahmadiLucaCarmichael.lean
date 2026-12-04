@@ -224,8 +224,13 @@ private lemma fermatProd_mod_bound (N : ℕ) :
             simpa only [Nat.cast_sub hU1, Nat.cast_one] using
               Int.natCast_dvd_natCast.mpr hT_dvd
           have hr_dvdZ : (Q' : ℤ) ∣ (2 ^ k' : ℤ) - r := by
-            simpa only [Nat.cast_sub hr_le] using Int.natCast_dvd_natCast.mpr
+            have hd : Q' ∣ 2 ^ k' - r :=
               ⟨2 ^ k' / Q', Nat.sub_eq_of_eq_add (Nat.div_add_mod (2 ^ k') Q').symm⟩
+            have hcast : ((2 ^ k' - r : ℕ) : ℤ) = (2 ^ k' : ℤ) - r := by
+              push_cast [hr_le]
+              rfl
+            rw [← hcast]
+            exact Int.natCast_dvd_natCast.mpr hd
           have hid : ((2 ^ j + z : ℕ) : ℤ) =
               (2 ^ k' : ℤ) * ((U : ℤ) - 1) + (Q' : ℤ) * ((U : ℤ) + 1) -
                 (r : ℤ) * ((U : ℤ) - 1) + 2 * ((2 ^ k' : ℤ) - r) := by
