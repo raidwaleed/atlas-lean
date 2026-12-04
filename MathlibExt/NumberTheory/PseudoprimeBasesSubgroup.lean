@@ -230,7 +230,7 @@ private theorem leastVal_or_card_of_dvd {n : ℕ} (hn : 1 < n) (hcomp : ¬n.Prim
     have hpow_r : ∀ i, (2 ^ r) ^ (i + 1) = 2 * ((2 ^ r) ^ i * 2 ^ (r - 1)) := by
       intro i
       have hr_succ : r = (r - 1) + 1 := by omega
-      rw [pow_succ, mul_assoc]
+      rw [pow_succ]
       conv_lhs => rhs; rw [hr_succ, pow_succ']
       ring
     simp_rw [hpow_r, ← Finset.mul_sum]
@@ -245,10 +245,9 @@ private theorem leastVal_or_card_of_dvd {n : ℕ} (hn : 1 < n) (hcomp : ¬n.Prim
     exact ⟨m, by dsimp only [q]; rw [hm]; ring⟩
   have hq_gt : 1 < q := by
     have h0 : 2 ^ (r - 1) ≤ ∑ i ∈ Finset.range (v - 1), (2 ^ r) ^ i * 2 ^ (r - 1) := by
-      have hterm0 : (2 ^ r) ^ 0 * 2 ^ (r - 1) = 2 ^ (r - 1) := by rw [pow_zero, one_mul]
-      rw [← hterm0]
-      exact Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-        (Finset.mem_range.mpr (by omega))
+      calc 2 ^ (r - 1) = (2 ^ r) ^ 0 * 2 ^ (r - 1) := by rw [pow_zero, one_mul]
+        _ ≤ ∑ i ∈ Finset.range (v - 1), (2 ^ r) ^ i * 2 ^ (r - 1) :=
+          Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
     have h2le : 2 ≤ 2 ^ (r - 1) := by
       calc 2 = 2 ^ 1 := (pow_one 2).symm
         _ ≤ 2 ^ (r - 1) := Nat.pow_le_pow_right (by decide) (by omega)
@@ -275,6 +274,7 @@ private theorem subgroup_of_leastVal_or_card {n : ℕ} (hn : 1 < n) (hcomp : ¬n
   · obtain ⟨q, hq, hq_val⟩ := Nat.sInf_mem
       ((Nat.nonempty_primeFactors.mpr hn).to_set.image (fun p => (p - 1).factorization 2))
     rw [hv] at hq_val
+    dsimp only at hq_val
     have hq_prime := Nat.prime_of_mem_primeFactors hq
     have hq_odd : Odd q := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hq)
     have hndvd4 : ¬2 ^ 2 ∣ q - 1 :=
@@ -329,7 +329,7 @@ private theorem subgroup_of_leastVal_or_card {n : ℕ} (hn : 1 < n) (hcomp : ¬n
           rw [← sq, ← pow_mul, show (2 ^ j * d) * 2 = 2 ^ (j + 1) * d by ring]
           exact hi.symm
   · obtain ⟨p, a, hp, ha, hpa⟩ :=
-      isPrimePow_nat_iff.mp (isPrimePow_iff_card_primeFactors_eq_one.mpr hr)
+      (isPrimePow_nat_iff n).mp (isPrimePow_iff_card_primeFactors_eq_one.mpr hr)
     have hp2 : p ≠ 2 := by
       rintro rfl
       have h2 : 2 ∣ n := hpa ▸ dvd_pow_self 2 ha.ne'
@@ -361,6 +361,7 @@ private theorem subgroup_of_leastVal_or_card {n : ℕ} (hn : 1 < n) (hcomp : ¬n
           rw [← pow_mul, ← pow_succ, ← hm, pow_orderOf_eq_one]
         have hy1 : y ≠ 1 := by
           intro hy
+          dsimp only [y] at hy
           have hdvd := orderOf_dvd_of_pow_eq_one hy
           rw [hm] at hdvd
           have hle := Nat.le_of_dvd (Nat.two_pow_pos i) hdvd
@@ -372,6 +373,7 @@ private theorem subgroup_of_leastVal_or_card {n : ℕ} (hn : 1 < n) (hcomp : ¬n
           let K2 := (powMonoidHom (α := (ZMod n)ˣ) 2).ker
           have hsub : ({y, 1, -1} : Set (ZMod n)ˣ) ⊆ (K2 : Set (ZMod n)ˣ) := by
             intro z hz
+            change z ^ 2 = 1
             rcases hz with rfl | rfl | rfl
             · exact hy2
             · exact one_pow 2
@@ -414,6 +416,7 @@ private theorem leastVal_or_card_iff {n : ℕ} (hn : 1 < n) (hodd : Odd n) :
       rw [← hv]
       exact Nat.sInf_mem ((Nat.nonempty_primeFactors.mpr hn).to_set.image _)
     obtain ⟨p, hp, hp_val⟩ := hmem
+    dsimp only at hp_val
     have hp_prime := Nat.prime_of_mem_primeFactors hp
     have hp_dvd := Nat.dvd_of_mem_primeFactors hp
     have hp_odd : Odd p := hodd.of_dvd_nat hp_dvd

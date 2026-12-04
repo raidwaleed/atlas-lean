@@ -46,7 +46,7 @@ example : ∃ H : Subgroup (ZMod 9)ˣ,
     exact Nat.not_prime_mul (by decide) (by decide)
   have htfae := strongPseudoprime_bases_subgroup_tfae (n := 9) (by decide) hcomp (by decide)
   dsimp only at htfae
-  have hpp : IsPrimePow 9 := isPrimePow_nat_iff.mpr ⟨3, 2, by norm_num, by decide, by decide⟩
+  have hpp : IsPrimePow 9 := (isPrimePow_nat_iff 9).mpr ⟨3, 2, by norm_num, by decide, by decide⟩
   exact (htfae.out 4 1).mp (Or.inr hpp)
 
 -- Negative test: `65 = 5 * 13` has no prime divisor `≡ 3 [MOD 4]` and is not a prime power,
