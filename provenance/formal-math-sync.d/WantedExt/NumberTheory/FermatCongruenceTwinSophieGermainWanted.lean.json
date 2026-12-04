@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/FermatCongruenceTwinSophieGermainWanted.lean", "disposition": "retired", "line_fingerprint": ["0126e10d78fe", "04d726344a66", "190fe3112633", "21f29224bb65", "224b0bf86652", "2259bebbc9f2", "282dbca2bf5d", "38ef1f9abecf", "3dff840b8298", "46554e0e0b50", "48faecf61e8a", "4963a10e2c7a", "4ea33c335afd", "5354059258a1", "577e5bef4649", "5dbb996e531f", "60cfd9406733", "62cca3b339f0", "6db1e68a575f", "80d16c8a353e", "a0c030aacb1c", "ad5ed0bdc895", "b52c12823442", "b5aa159d697d", "b72c13ad58af", "c3217ac10809", "cf55862829f5", "cf5c881e1f5b", "e0ad05dc13b3", "e44ae89898dd", "ea1e08040304", "f20177e27947", "f28184b95557", "f3767a9c75cd", "fdc04c2d2638"], "published_sha256": "089b4a28849da7846ca5a3ab2e4a58f26b768cc8b2ef705401eaef64ea921aae", "upstream_sha256": "ffc7c0641bbe88e75496b27acb9cc2aa26d3a974be3d7e4502e8c36d88906e6a"}
+  ]
+}
