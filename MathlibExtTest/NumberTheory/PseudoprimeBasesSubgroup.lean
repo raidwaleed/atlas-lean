@@ -26,7 +26,9 @@ example : ∃ H : Subgroup (ZMod 21)ˣ,
     exact Nat.not_prime_mul (by decide) (by decide)
   have htfae := strongPseudoprime_bases_subgroup_tfae (n := 21) (by decide) hcomp (by decide)
   dsimp only at htfae
-  exact (htfae.out 4 1).mp (Or.inl ⟨3, by norm_num, by decide, by decide⟩)
+  have hcond : (∃ p : ℕ, p.Prime ∧ p ∣ 21 ∧ p % 4 = 3) ∨ IsPrimePow 21 :=
+    Or.inl ⟨3, by norm_num, by decide, by decide⟩
+  exact (htfae.out 4 1).mp hcond
 
 -- Positive test: for `21`, the strong pseudoprime base count divides the Fermat base count.
 example : {b : ℕ | 1 ≤ b ∧ b < 21 ∧ IsStrongPseudoprime 21 b}.ncard ∣
@@ -36,7 +38,9 @@ example : {b : ℕ | 1 ≤ b ∧ b < 21 ∧ IsStrongPseudoprime 21 b}.ncard ∣
     exact Nat.not_prime_mul (by decide) (by decide)
   have htfae := strongPseudoprime_bases_subgroup_tfae (n := 21) (by decide) hcomp (by decide)
   dsimp only at htfae
-  exact (htfae.out 4 2).mp (Or.inl ⟨3, by norm_num, by decide, by decide⟩)
+  have hcond : (∃ p : ℕ, p.Prime ∧ p ∣ 21 ∧ p % 4 = 3) ∨ IsPrimePow 21 :=
+    Or.inl ⟨3, by norm_num, by decide, by decide⟩
+  exact (htfae.out 4 2).mp hcond
 
 -- Positive test: `9 = 3 ^ 2` is an odd prime power, so strong bases form a subgroup.
 example : ∃ H : Subgroup (ZMod 9)ˣ,
@@ -70,7 +74,7 @@ example : ¬∃ H : Subgroup (ZMod 65)ˣ,
     exact Nat.not_prime_mul (by decide) (by decide)
   have htfae := strongPseudoprime_bases_subgroup_tfae (n := 65) (by decide) hcomp (by decide)
   dsimp only at htfae
-  exact (htfae.out 1 4).mt not_cond_65
+  exact fun h => not_cond_65 ((htfae.out 1 4).mp h)
 
 example : ¬({b : ℕ | 1 ≤ b ∧ b < 65 ∧ IsStrongPseudoprime 65 b}.ncard ∣
     {b : ℕ | 1 ≤ b ∧ b < 65 ∧ Nat.FermatPsp 65 b}.ncard) := by
@@ -79,6 +83,6 @@ example : ¬({b : ℕ | 1 ≤ b ∧ b < 65 ∧ IsStrongPseudoprime 65 b}.ncard �
     exact Nat.not_prime_mul (by decide) (by decide)
   have htfae := strongPseudoprime_bases_subgroup_tfae (n := 65) (by decide) hcomp (by decide)
   dsimp only at htfae
-  exact (htfae.out 2 4).mt not_cond_65
+  exact fun h => not_cond_65 ((htfae.out 2 4).mp h)
 
 end MathlibExtTest.PseudoprimeBasesSubgroup
