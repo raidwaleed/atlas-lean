@@ -44,6 +44,7 @@ example :
   have he0 : e 0 = 0 := by
     have h : (e 0 : ℝ) = 0 := hgap0.symm
     exact_mod_cast h
+  rw [zero_add] at hsucc0
   have hc1 : c 1 = 1 := by omega
   exact ⟨c, e, hc0, he0, hc1, hO2⟩
 
@@ -75,6 +76,7 @@ example :
     norm_num at ha0
     have h : (e 0 : ℝ) = -1 := by linarith
     exact_mod_cast h
+  rw [zero_add] at hsucc0
   have hc1 : c 1 = 3 := by omega
   exact ⟨c, e, hc0, he0, hc1, hO1⟩
 
@@ -88,7 +90,7 @@ example :
   dsimp only
   rintro ⟨c, _e, hc⟩
   obtain ⟨hc0, hrem0⟩ := hc 0
-  simp only [pseudoGreedyRemainder, Nat.cast_zero, zero_div, Finset.range_zero,
+  simp only [pseudoGreedyRemainder, Nat.cast_zero, Finset.range_zero,
     Finset.prod_empty, mul_one, Nat.cast_one, Int.cast_one, div_one] at hrem0
   have hpos : (0 : ℝ) < c 0 := Nat.cast_pos.mpr hc0
   linarith
