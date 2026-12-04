@@ -260,7 +260,7 @@ private theorem mersenne_prime_of_dvd_lehmerV_half {n : ℕ} (h5 : 5 ≤ n)
   have h21 : (2 ^ (n - 1) : ℤ) = 2 * (2 ^ (n - 2) : ℤ) := by
     rw [show n - 1 = (n - 2) + 1 by omega, pow_succ']
   have h20 : (2 ^ n : ℤ) = 4 * (2 ^ (n - 2) : ℤ) := by
-    rw [show n = (n - 2) + 2 by omega, pow_add]
+    conv_lhs => rw [show n = (n - 2) + 2 by omega, pow_add]
     ring
   have hle' : (2 ^ (n - 1) : ℤ) ≤ (p : ℤ) + 1 := by exact_mod_cast hle
   have hsq' : (p : ℤ) ^ 2 < (2 ^ n : ℤ) := by exact_mod_cast lt_of_le_of_lt hsq hlt
