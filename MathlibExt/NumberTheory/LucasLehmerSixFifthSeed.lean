@@ -120,12 +120,11 @@ private theorem mersenne_dvd_lehmerV_sixteen_five_iff {n j : ℕ}
     simpa using ZMod.coe_mul_inv_eq_one 5 hcop
   have hs : ((5 : ℤ) : ZMod m) * (6 * 5⁻¹) =
       ((16 : ℤ) : ZMod m) - 2 * ((5 : ℤ) : ZMod m) := by
-    have h6 : ((6 : ℤ) : ZMod m) = ((16 - 2 * 5 : ℤ) : ZMod m) := by norm_num
-    push_cast at h6 ⊢
+    push_cast
     calc
       (5 : ZMod m) * (6 * 5⁻¹) = 6 * ((5 : ZMod m) * 5⁻¹) := by ring
       _ = 6 := by rw [h5_unit, mul_one]
-      _ = 16 - 2 * 5 := h6
+      _ = 16 - 2 * 5 := by ring
   have heq : (lehmerV 16 5 (2 * 2 ^ j) : ZMod m) =
       (5 : ZMod m) ^ (2 ^ j) * (fun x : ZMod m => x ^ 2 - 2)^[j] (6 * 5⁻¹) := by
     rw [lehmerV_even_eq_chebyshev_mod 16 5 (6 * 5⁻¹) hs (2 ^ j)]
@@ -261,7 +260,6 @@ private theorem mersenne_prime_of_dvd_lehmerV_half {n : ℕ} (h5 : 5 ≤ n)
   have h21 : (2 ^ (n - 1) : ℤ) = 2 * (2 ^ (n - 2) : ℤ) := by
     rw [show n - 1 = (n - 2) + 1 by omega, pow_succ']
     push_cast
-    ring
   have h20 : (2 ^ n : ℤ) = 4 * (2 ^ (n - 2) : ℤ) := by
     rw [show n = (n - 2) + 2 by omega, pow_add]
     push_cast
@@ -293,7 +291,7 @@ private theorem mersenne_six_div_five_of_prime_one_mod_four {n : ℕ} (h3 : 3 �
     exact Nat.dvd_iff_mod_eq_zero.mpr (by
       have := one_lt_mersenne.mpr (by omega : 1 < n)
       omega)
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
   obtain ⟨ζu, hζu⟩ := exists_prime_orderOf_dvd_card (G := (ZMod m)ˣ) 5 h5_dvd
   let ζ : ZMod m := ζu
   have hζ5 : ζ ^ 5 = 1 := by
@@ -327,9 +325,8 @@ private theorem mersenne_six_div_five_of_prime_one_mod_four {n : ℕ} (h3 : 3 �
     have h1 : (5 : ZMod m) * (s₀ ^ 2 - 2) = 6 := by
       dsimp [s₀]
       calc
-        (5 : ZMod m) * ((4 * c⁻¹) ^ 2 - 2) = c ^ 2 * (16 * (c⁻¹) ^ 2) - 10 := by
-          rw [← hc_sq]
-          ring
+        (5 : ZMod m) * ((4 * c⁻¹) ^ 2 - 2) = 16 * (5 : ZMod m) * (c⁻¹) ^ 2 - 10 := by ring
+        _ = 16 * c ^ 2 * (c⁻¹) ^ 2 - 10 := by rw [← hc_sq]
         _ = 16 * (c * c⁻¹) ^ 2 - 10 := by ring
         _ = 6 := by
           rw [hc_inv]
@@ -372,9 +369,8 @@ private theorem mersenne_six_div_five_of_prime_one_mod_four {n : ℕ} (h3 : 3 �
     have hmul : 5 * (s₀ + 2) = 2 * (5 + 2 * c) := by
       dsimp [s₀]
       calc
-        5 * (4 * c⁻¹ + 2) = c ^ 2 * (4 * c⁻¹) + 10 := by
-          rw [← hc_sq]
-          ring
+        5 * (4 * c⁻¹ + 2) = 4 * 5 * c⁻¹ + 10 := by ring
+        _ = 4 * c ^ 2 * c⁻¹ + 10 := by rw [← hc_sq]
         _ = 4 * (c * c⁻¹) * c + 10 := by ring
         _ = 2 * (5 + 2 * c) := by
           rw [hc_inv]
@@ -386,9 +382,8 @@ private theorem mersenne_six_div_five_of_prime_one_mod_four {n : ℕ} (h3 : 3 �
     have hmul : 5 * ((s₀ + 2) * (s₀ - 2)) = (-1 : ZMod m) * 2 ^ 2 := by
       dsimp [s₀]
       calc
-        5 * ((4 * c⁻¹ + 2) * (4 * c⁻¹ - 2)) = c ^ 2 * (16 * (c⁻¹) ^ 2) - 20 := by
-          rw [← hc_sq]
-          ring
+        5 * ((4 * c⁻¹ + 2) * (4 * c⁻¹ - 2)) = 16 * 5 * (c⁻¹) ^ 2 - 20 := by ring
+        _ = 16 * c ^ 2 * (c⁻¹) ^ 2 - 20 := by rw [← hc_sq]
         _ = 16 * (c * c⁻¹) ^ 2 - 20 := by ring
         _ = (-1 : ZMod m) * 2 ^ 2 := by
           rw [hc_inv]
@@ -397,29 +392,29 @@ private theorem mersenne_six_div_five_of_prime_one_mod_four {n : ℕ} (h3 : 3 �
     rw [map_mul, map_mul, map_mul, hχ5, hχ_plus, hχneg1,
       quadraticChar_sq_one' htwo_ne] at hχmul
     linarith
-  obtain ⟨s̃₀, hs̃₀⟩ := ZMod.intCast_surjective s₀
-  have hseed : jacobiSym (s̃₀ + 2) m = -1 ∧ jacobiSym (s̃₀ - 2) m = 1 := by
-    rw [← jacobiSym.legendreSym.to_jacobiSym m (s̃₀ + 2),
-      ← jacobiSym.legendreSym.to_jacobiSym m (s̃₀ - 2)]
+  obtain ⟨sz, hsz⟩ := ZMod.intCast_surjective s₀
+  have hseed : jacobiSym (sz + 2) m = -1 ∧ jacobiSym (sz - 2) m = 1 := by
+    rw [← jacobiSym.legendreSym.to_jacobiSym m (sz + 2),
+      ← jacobiSym.legendreSym.to_jacobiSym m (sz - 2)]
     constructor
     · apply (legendreSym.eq_neg_one_iff m).mpr
-      simpa only [Int.cast_add, Int.cast_ofNat, hs̃₀] using
+      simpa only [Int.cast_add, Int.cast_ofNat, hsz] using
         quadraticChar_neg_one_iff_not_isSquare.mp hχ_plus
-    · have hs_sub : ((s̃₀ - 2 : ℤ) : ZMod m) = s₀ - 2 := by simp [hs̃₀]
+    · have hs_sub : ((sz - 2 : ℤ) : ZMod m) = s₀ - 2 := by simp [hsz]
       have hne : s₀ - 2 ≠ 0 := by
         intro hz
         have hzero : χ (s₀ - 2) = 0 := quadraticChar_eq_zero_iff.mpr hz
         exact zero_ne_one (hzero.symm.trans hχ_minus)
-      apply (legendreSym.eq_one_iff m (a := s̃₀ - 2) (by rwa [hs_sub])).mpr
+      apply (legendreSym.eq_one_iff m (a := sz - 2) (by rwa [hs_sub])).mpr
       rw [hs_sub]
       exact (quadraticChar_one_iff_isSquare hne).mp hχ_minus
-  have hdiv := (acceptableSeed_of_jacobi n hodd h3 s̃₀ hseed).mp hp
+  have hdiv := (acceptableSeed_of_jacobi n hodd h3 sz hseed).mp hp
   have hcast : Function.Semiconj (fun a : ℤ => (a : ZMod m))
       (fun a => a ^ 2 - 2) (fun a => a ^ 2 - 2) := by
     intro a
     simp
   have hzero : (fun a : ZMod m => a ^ 2 - 2)^[n - 2] s₀ = 0 := by
-    rw [← hs̃₀, ← hcast.iterate_right (n - 2) s̃₀]
+    rw [← hsz, ← hcast.iterate_right (n - 2) sz]
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdiv
   rwa [show n - 2 = (n - 3) + 1 by omega, Function.iterate_succ_apply, hs₀_sq] at hzero
 
@@ -459,7 +454,9 @@ theorem mersenne_prime_iff_lucasLehmer_six_div_five {n : ℕ} (h3 : 3 ≤ n) :
         norm_num
     · intro hV
       have hcop : Int.gcd (mersenne n) 5 = 1 := by
-        simpa only [Int.gcd_natCast_natCast] using (coprime_five_mersenne (Or.inl h4)).symm
+        change Int.gcd (mersenne n : ℤ) ((5 : ℕ) : ℤ) = 1
+        rw [Int.gcd_natCast_natCast]
+        exact (coprime_five_mersenne (Or.inl h4)).symm
       exact mersenne_prime_of_dvd_lehmerV hodd h3 16 5 hcop hV
   · have h5 : 5 ≤ n := by omega
     have hidx : 2 ^ (n - 2) = 2 * 2 ^ (n - 3) := by
@@ -471,7 +468,9 @@ theorem mersenne_prime_iff_lucasLehmer_six_div_five {n : ℕ} (h3 : 3 ≤ n) :
         rw [hidx, mersenne_dvd_lehmerV_sixteen_five_iff (Or.inr h4)]
         exact hz
       have hcop : Int.gcd (mersenne n) 5 = 1 := by
-        simpa only [Int.gcd_natCast_natCast] using (coprime_five_mersenne (Or.inr h4)).symm
+        change Int.gcd (mersenne n : ℤ) ((5 : ℕ) : ℤ) = 1
+        rw [Int.gcd_natCast_natCast]
+        exact (coprime_five_mersenne (Or.inr h4)).symm
       exact mersenne_prime_of_dvd_lehmerV_half h5 16 5 hcop hV
 
 /-- **Lehmer's companion sequence for $R = 2$ and $Q = -1$.** For $R = 2$ and $Q = -1$, Lehmer's
