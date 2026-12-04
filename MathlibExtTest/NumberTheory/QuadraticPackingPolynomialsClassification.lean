@@ -127,15 +127,15 @@ example : ¬ ∃ P : ℝ → ℝ → ℝ,
   dsimp only at h
   have hg : (Nat.gcd (7 - 1) 12 : ℝ) = 6 := by norm_num
   have hmem10 : ((1 : ℝ), (0 : ℝ)) ∈ sectorStaircase 7 12 2 := by
-    refine ⟨⟨1, 0, rfl, by norm_num, by norm_num⟩, ?_⟩
+    refine ⟨⟨1, 0, by simp, by norm_num, by norm_num⟩, ?_⟩
     norm_num [show Nat.gcd (7 - 1) 12 = 6 by decide]
   have hy2 : staircaseFirstHeight 7 12 2 = 0 :=
-    Nat.sInf_eq_zero.mpr (Or.inl ⟨0, by simpa using hmem10⟩)
+    Nat.sInf_eq_zero.mpr (Or.inl ⟨1, by simpa using hmem10⟩)
   have hhalf := h.2 (1 / 2) 1
   rw [hg, hy2] at hhalf
   norm_num at hhalf
   have hmem11 : ((1 : ℝ), (1 : ℝ)) ∈ sectorLatticePoints ((12 : ℝ) / 7) :=
-    ⟨1, 1, rfl, by norm_num, by norm_num⟩
+    ⟨1, 1, by simp, by norm_num, by norm_num⟩
   obtain ⟨N₁, hN₁⟩ := hP.exists_nat_eq hmem11
   obtain ⟨N₀, hN₀⟩ := hP.exists_nat_eq (zero_mem_sectorLatticePoints ((12 : ℝ) / 7))
   dsimp only at hN₁ hN₀
@@ -164,9 +164,8 @@ private theorem cantorNat_cast (u v : ℕ) :
   have hkR : (2 : ℝ) * k = ((u + v : ℕ) : ℝ) * (((u + v : ℕ) : ℝ) + 1) := by
     exact_mod_cast hk.symm
   dsimp [cantorNat]
-  rw [hdiv]
-  push_cast
-  linarith
+  rw [hdiv, Nat.cast_add, ← hkR]
+  ring
 
 private theorem cantorNat_inj {u₁ v₁ u₂ v₂ : ℕ} (h : cantorNat u₁ v₁ = cantorNat u₂ v₂) :
     u₁ = u₂ ∧ v₁ = v₂ := by
@@ -209,7 +208,6 @@ private theorem cantorNat_surj (N : ℕ) : ∃ u v : ℕ, cantorNat u v = N := b
       have hd₂ : (0 + v) * (0 + v + 1) / 2 = k := by
         rw [h2, Nat.mul_div_cancel_left _ (by decide)]
       rw [hd₁, hd₂]
-      omega
     | succ u =>
       refine ⟨u, v + 1, ?_⟩
       dsimp [cantorNat]
@@ -243,7 +241,7 @@ example :
           have hvZ : (v : ℤ) = y := Int.toNat_of_nonneg hy0
           omega
         exact_mod_cast hZ
-      have hy' : (y : ℝ) = v := by exact_mod_cast Int.toNat_of_nonneg hy0
+      have hy' : (y : ℝ) = v := by exact_mod_cast (Int.toNat_of_nonneg hy0).symm
       refine ⟨cantorNat u v, ?_⟩
       dsimp only
       rw [hx, hy', hval]
@@ -261,12 +259,12 @@ example :
       have hx₂ : (x₂ : ℝ) = -((u₂ + v₂ : ℕ) : ℝ) := by
         exact_mod_cast (show x₂ = -((u₂ + v₂ : ℕ) : ℤ) by
           have := Int.toNat_of_nonneg hu20; have := Int.toNat_of_nonneg hy20; omega)
-      have hy₁' : (y₁ : ℝ) = v₁ := by exact_mod_cast Int.toNat_of_nonneg hy10
-      have hy₂' : (y₂ : ℝ) = v₂ := by exact_mod_cast Int.toNat_of_nonneg hy20
+      have hy₁' : (y₁ : ℝ) = v₁ := by exact_mod_cast (Int.toNat_of_nonneg hy10).symm
+      have hy₂' : (y₂ : ℝ) = v₂ := by exact_mod_cast (Int.toNat_of_nonneg hy20).symm
       dsimp only at heq
       rw [hx₁, hx₂, hy₁', hy₂', hval, hval, Nat.cast_inj] at heq
-      obtain ⟨rfl, rfl⟩ := cantorNat_inj heq
-      rw [hx₁, hx₂, hy₁', hy₂']
+      obtain ⟨hu_eq, hv_eq⟩ := cantorNat_inj heq
+      rw [hx₁, hx₂, hy₁', hy₂', hu_eq, hv_eq]
     · rintro _ ⟨N, rfl⟩
       obtain ⟨u, v, rfl⟩ := cantorNat_surj N
       refine ⟨(-((u + v : ℕ) : ℝ), (v : ℝ)), ?_, ?_⟩
