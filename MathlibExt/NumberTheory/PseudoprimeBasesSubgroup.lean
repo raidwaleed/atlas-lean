@@ -247,7 +247,8 @@ private theorem leastVal_or_card_of_dvd {n : ℕ} (hn : 1 < n) (hcomp : ¬n.Prim
     have h0 : 2 ^ (r - 1) ≤ ∑ i ∈ Finset.range (v - 1), (2 ^ r) ^ i * 2 ^ (r - 1) := by
       calc 2 ^ (r - 1) = (2 ^ r) ^ 0 * 2 ^ (r - 1) := by rw [pow_zero, one_mul]
         _ ≤ ∑ i ∈ Finset.range (v - 1), (2 ^ r) ^ i * 2 ^ (r - 1) :=
-          Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
+          Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+            (Finset.mem_range.mpr (show 0 < v - 1 by omega))
     have h2le : 2 ≤ 2 ^ (r - 1) := by
       calc 2 = 2 ^ 1 := (pow_one 2).symm
         _ ≤ 2 ^ (r - 1) := Nat.pow_le_pow_right (by decide) (by omega)
