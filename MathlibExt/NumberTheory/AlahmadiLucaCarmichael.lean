@@ -52,8 +52,10 @@ private lemma fermatNumber_dvd_two_pow_sub_one {u t : ℕ} (hut : u < t) :
     refine ⟨2 ^ 2 ^ u - 1, ?_⟩
     have hpow : 2 ^ 2 ^ (u + 1) = (2 ^ 2 ^ u) ^ 2 := by
       rw [pow_succ, pow_mul]
-    rw [Nat.fermatNumber, hpow]
-    simpa only [one_pow] using sq_sub_sq (2 ^ 2 ^ u) 1
+    have hx1 : 1 ≤ 2 ^ 2 ^ u := Nat.one_le_two_pow
+    have hxx : 2 ^ 2 ^ u ≤ 2 ^ 2 ^ u * 2 ^ 2 ^ u := Nat.le_mul_self _
+    rw [Nat.fermatNumber, hpow, sq, add_mul, one_mul, Nat.mul_sub_left_distrib, mul_one]
+    omega
   obtain ⟨k, hk⟩ := Nat.pow_dvd_pow 2 (Nat.succ_le_of_lt hut)
   have h2 : 2 ^ 2 ^ (u + 1) - 1 ∣ 2 ^ 2 ^ t - 1 := by
     rw [hk, pow_mul]
@@ -97,8 +99,11 @@ private lemma fermatProd_two_pow_order {S : Finset ℕ} {t : ℕ} (ht : ∀ u �
       simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow (2 ^ 2 ^ t) 1 2
     have hd2 : Nat.fermatNumber t ∣ 2 ^ (2 * 2 ^ t) - 1 := by
       refine ⟨2 ^ 2 ^ t - 1, ?_⟩
-      rw [Nat.fermatNumber, mul_comm 2 (2 ^ t), pow_mul]
-      simpa only [one_pow] using sq_sub_sq (2 ^ 2 ^ t) 1
+      have hx1 : 1 ≤ 2 ^ 2 ^ t := Nat.one_le_two_pow
+      have hxx : 2 ^ 2 ^ t ≤ 2 ^ 2 ^ t * 2 ^ 2 ^ t := Nat.le_mul_self _
+      rw [Nat.fermatNumber, mul_comm 2 (2 ^ t), pow_mul, sq, add_mul, one_mul,
+        Nat.mul_sub_left_distrib, mul_one]
+      omega
     rw [hQ]
     exact hcop.mul_dvd_of_dvd_of_dvd hd1' hd2
   · have hd1 : (∏ u ∈ S, Nat.fermatNumber u) ∣ 2 ^ 2 ^ t - 1 :=
@@ -182,7 +187,7 @@ private lemma fermatProd_mod_bound (N : ℕ) :
         calc
           Q ≤ 3 * Q - 3 * 2 ^ j := by omega
           _ = (Q - 2 ^ j) * 3 := by
-            rw [Nat.mul_sub_left_distrib, mul_comm]
+            rw [← Nat.mul_sub_left_distrib, mul_comm]
           _ ≤ (Q - 2 ^ j) * (2 ^ 2 ^ S.min' hS + 1) :=
             Nat.mul_le_mul_left _ hmin3
       · have hjT : T ≤ j := le_of_not_gt hj
@@ -216,11 +221,10 @@ private lemma fermatProd_mod_bound (N : ℕ) :
           have hU1 : 1 ≤ U := Nat.one_le_two_pow
           have hr_le : r ≤ 2 ^ k' := Nat.mod_le _ _
           have hU_dvdZ : (Q' : ℤ) ∣ (U : ℤ) - 1 := by
-            rw [← Int.ofNat_sub hU1]
-            exact Int.natCast_dvd_natCast.mpr hT_dvd
+            simpa only [Nat.cast_sub hU1, Nat.cast_one] using
+              Int.natCast_dvd_natCast.mpr hT_dvd
           have hr_dvdZ : (Q' : ℤ) ∣ (2 ^ k' : ℤ) - r := by
-            rw [← Int.ofNat_sub hr_le]
-            exact Int.natCast_dvd_natCast.mpr ⟨2 ^ k' / Q', by
+            simpa only [Nat.cast_sub hr_le] using Int.natCast_dvd_natCast.mpr ⟨2 ^ k' / Q', by
               have := Nat.div_add_mod (2 ^ k') Q'
               omega⟩
           have hid : ((2 ^ j + z : ℕ) : ℤ) =
@@ -236,6 +240,9 @@ private lemma fermatProd_mod_bound (N : ℕ) :
         have hdvd_Q : Q ∣ 2 ^ j + z := by
           rw [hQ_eq]
           exact hcop.mul_dvd_of_dvd_of_dvd hdvd_Q' hdvd_U
+        have hQ_ge3 : 3 ≤ Q := by
+          rw [hQ_eq]
+          exact hQ'_ge3.trans (Nat.le_mul_of_pos_right Q' (Nat.succ_pos U))
         have h2j_mod_ne : 2 ^ j % Q ≠ 0 := by
           intro h0
           have hcopQ : Nat.Coprime Q (2 ^ j) := hQ_odd.coprime_two_right.pow_right j
@@ -259,7 +266,7 @@ private lemma fermatProd_mod_bound (N : ℕ) :
           have hc_pos : 0 < c := by
             rcases eq_or_ne c 0 with rfl | hne
             · simp only [mul_zero] at hc
-              omega
+              exact absurd (Nat.add_eq_zero_iff.mp hc).1 h2j_mod_ne
             · exact Nat.pos_of_ne_zero hne
           have hc_lt : c < 2 := by
             by_contra hge
@@ -271,7 +278,7 @@ private lemma fermatProd_mod_bound (N : ℕ) :
             omega
           have hc1 : c = 1 := by omega
           rw [hc, hc1, mul_one]
-        have hz_eq : Q - 2 ^ j % Q = z := by omega
+        have hz_eq : Q - 2 ^ j % Q = z := Nat.sub_eq_of_eq_add hrem_eq.symm
         have hS'_lt : S'.card < N := by
           rw [← hcard]
           exact Finset.card_erase_lt_of_mem ht_mem
@@ -390,7 +397,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
       let u := ordCompl[2] (q - 1)
       have hku : 2 ^ k * u = q - 1 := Nat.ordProj_mul_ordCompl_eq_self (q - 1) 2
       have hu_odd : Odd u :=
-        not_even_iff_odd.mp (mt Even.two_dvd (Nat.not_dvd_ordCompl Nat.prime_two hq1_ne))
+        Nat.not_even_iff_odd.mp (mt Even.two_dvd (Nat.not_dvd_ordCompl Nat.prime_two hq1_ne))
       have hk_pos : 1 ≤ k :=
         (Nat.prime_two.dvd_iff_one_le_factorization hq1_ne).mp hq1_even
       have hk_le : k ≤ n := by
@@ -405,9 +412,9 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
       refine ⟨hk_pos, hk_le, ?_, ?_⟩
       · intro hnp
         have hu1 : u = 1 := by
-          rcases hu_cases with rfl | rfl
-          · rfl
-          · exact absurd ⟨2 ^ k, by rw [← hku, mul_comm]⟩ hnp
+          rcases hu_cases with hu1 | hup
+          · exact hu1
+          · exact absurd ⟨2 ^ k, by rw [← hku, hup, mul_comm]⟩ hnp
         have hq_eq : q = 2 ^ k + 1 := by
           rw [hu1, mul_one] at hku
           omega
@@ -416,14 +423,14 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
         exact ⟨hq_eq, hferm⟩
       · intro hp_dvd
         have hup : u = p := by
-          rcases hu_cases with rfl | rfl
+          rcases hu_cases with hu1 | hup
           · exfalso
-            rw [mul_one] at hku
+            rw [hu1, mul_one] at hku
             have hcop : Nat.Coprime p (2 ^ k) := hodd.coprime_two_right.pow_right k
             have hp1 : p = 1 :=
               (Nat.gcd_eq_left (hku ▸ hp_dvd)).symm.trans hcop.gcd_eq_one
             exact hp.ne_one hp1
-          · rfl
+          · exact hup
         have hq_eq : q = 2 ^ k * p + 1 := by
           rw [hup] at hku
           omega
@@ -433,7 +440,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
           have hqm_eq : q = m := by
             dsimp only [m]
             rw [hq_eq, hkn]
-          exact hNotPrime (hmq_eq ▸ hq)
+          exact hNotPrime (hqm_eq ▸ hq)
         exact ⟨hq_eq, hk_lt⟩
     have hpf_ne : m.primeFactors.Nonempty := by
       rw [← Finset.card_pos]
@@ -488,10 +495,12 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
           omega
         have hq₀1_ne : q₀ - 1 ≠ 0 := by omega
         let u₀ := ordCompl[2] (q₀ - 1)
+        have hfv : (q₀ - 1).factorization 2 = a₀ := hq₀_v
         have hku₀ : 2 ^ a₀ * u₀ = q₀ - 1 := by
-          simpa [v, hq₀_v] using Nat.ordProj_mul_ordCompl_eq_self (q₀ - 1) 2
+          rw [← hfv]
+          exact Nat.ordProj_mul_ordCompl_eq_self (q₀ - 1) 2
         have hu₀_odd : Odd u₀ :=
-          not_even_iff_odd.mp (mt Even.two_dvd (Nat.not_dvd_ordCompl Nat.prime_two hq₀1_ne))
+          Nat.not_even_iff_odd.mp (mt Even.two_dvd (Nat.not_dvd_ordCompl Nat.prime_two hq₀1_ne))
         obtain ⟨c, hc⟩ := hu₀_odd
         have hq₀_sub : q₀ - 1 = 2 ^ a₀ + 2 ^ (a₀ + 1) * c := by
           rw [← hku₀, hc, pow_succ]
@@ -653,7 +662,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
       (hodd.coprime_two_left.pow_left a₀).mul_dvd_of_dvd_of_dvd h2a₀_dvd hp_dvd_Q1
     obtain ⟨x, hx⟩ := h2a₀p_dvd
     have hx_odd : Odd x := by
-      rw [← not_even_iff_odd]
+      rw [← Nat.not_even_iff_odd]
       intro hxeven
       obtain ⟨c, hc⟩ := Even.two_dvd hxeven
       apply h2a₀1_ndvd
@@ -702,12 +711,15 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
         rw [hnk_eq, pow_mul]
         simpa only [one_pow] using hmod.pow n
       exact hpow.symm.dvd'
-    have hQ_dvd_m : Q ∣ 2 ^ n * p + 1 := hQR_eq ▸ dvd_mul_right Q R
+    have hQ_dvd_m : Q ∣ 2 ^ n * p + 1 := by
+      change Q ∣ m
+      rw [← hQR_eq]
+      exact dvd_mul_right Q R
     have hQ_dvd_pk : Q ∣ p + 2 ^ k := by
       have hmul : Q ∣ 2 ^ k * (2 ^ n * p + 1) := dvd_mul_of_dvd_right hQ_dvd_m (2 ^ k)
       have heq : 2 ^ k * (2 ^ n * p + 1) = (2 ^ (n + k) - 1) * p + (p + 2 ^ k) := by
         have hpos : 0 < 2 ^ (n + k) := Nat.two_pow_pos (n + k)
-        rw [Nat.sub_mul, one_mul, Nat.add_comm p (2 ^ k), ← add_assoc,
+        rw [Nat.sub_mul, one_mul, ← add_assoc,
           Nat.sub_add_cancel (Nat.le_mul_of_pos_left p hpos)]
         rw [pow_add]
         ring

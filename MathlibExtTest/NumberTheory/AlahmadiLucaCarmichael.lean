@@ -53,7 +53,7 @@ example : Odd 35 ∧ ¬Nat.Prime 35 ∧ Nat.IsCarmichaelNumber (2 ^ 4 * 35 + 1) 
   have h561 : (1 : ℕ) < 561 := by norm_num
   rw [show (2 ^ 4 * 35 + 1 : ℕ) = 561 by norm_num, Nat.isCarmichaelNumber_iff_korselt 561 h561]
   refine ⟨?_, ?_, by norm_num⟩
-  · have h : (561 : ℕ) = 3 * 11 * 17 := by norm_num
+  · have h : (561 : ℕ) = 3 * (11 * 17) := by norm_num
     rw [h]
     have h3 : Squarefree (3 : ℕ) := Irreducible.squarefree (by norm_num : Nat.Prime 3)
     have h11 : Squarefree (11 : ℕ) := Irreducible.squarefree (by norm_num : Nat.Prime 11)
