@@ -304,7 +304,8 @@ private theorem real_div_three_pow_le_factorial (n : ℕ) :
         _ = ((n + 2 : ℕ) : ℝ) * (((n + 1 : ℕ) : ℝ) / 3) ^ (n + 1) := by ring
         _ ≤ ((n + 2 : ℕ) : ℝ) * ((n + 1)! : ℝ) := mul_le_mul_of_nonneg_left ih (by positivity)
         _ = (((n + 2)! : ℕ) : ℝ) := by
-            rw [Nat.factorial_succ, Nat.cast_mul, show n + 1 + 1 = n + 2 by omega]
+            rw [← Nat.cast_mul]
+            exact_mod_cast (Nat.factorial_succ (n + 1)).symm
 
 private theorem div_three_pow_le_factorial (n : ℕ) : (n / 3) ^ n ≤ n ! := by
   have h1 : ((n / 3 : ℕ) : ℝ) ≤ (n : ℝ) / 3 := by
