@@ -481,11 +481,9 @@ private theorem primes_prod_le_prodOdd8 (ok : ℕ → Bool)
     simp only [T, Finset.mem_image] at hm
     obtain ⟨i, _, rfl⟩ := hm
     dsimp only [term]
-    by_cases hokm : ok (m0 + 2 * i) = true
-    · rw [if_pos hokm]
-      exact Nat.one_le_pow _ _ (by omega)
-    · rw [if_neg hokm]
-      exact le_rfl
+    split_ifs
+    · exact Nat.one_le_pow _ _ (by omega)
+    · exact le_rfl
   have h3 : ∏ m ∈ T, term ok B m = prodOdd8 ok B m0 k8 := by
     have hinj : Set.InjOn (fun i => m0 + 2 * i) (Finset.range (8 * k8)) := by
       intro i _ j _ h
