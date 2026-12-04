@@ -94,7 +94,9 @@ theorem pseudoGreedyExpansion_rational_structure {p q : ℕ} (hp : 0 < p)
     induction n with
     | zero =>
       dsimp only [pseudoGreedyRemainder, cInt, d]
-      rw [Finset.range_zero, Finset.prod_empty, mul_one, Int.cast_natCast, Int.cast_natCast]
+      rw [Finset.range_zero, Finset.prod_empty, mul_one]
+      change r = (Int.cast (p : ℤ) : ℝ) / ((q : ℤ) : ℝ)
+      rw [Int.cast_natCast, Int.cast_natCast]
       rfl
     | succ n ih =>
       rw [pseudoGreedyRemainder_succ, ih, hd_succ]
@@ -127,7 +129,6 @@ theorem pseudoGreedyExpansion_rational_structure {p q : ℕ} (hp : 0 < p)
   have he_eq (n : ℕ) : e n = (c n : ℤ) + d n - (c n : ℤ) * a n := by
     have hstep : (c (n + 1) : ℤ) = (c n : ℤ) * a n - d n := by
       rw [hc_cast (n + 1), hc_cast n]
-      rfl
     dsimp only [e]
     omega
   have hgap (n : ℕ) : pseudoGreedyGap r n = (e n : ℝ) / c n := by
