@@ -304,9 +304,7 @@ private theorem real_div_three_pow_le_factorial (n : ℕ) :
         _ = ((n + 2 : ℕ) : ℝ) * (((n + 1 : ℕ) : ℝ) / 3) ^ (n + 1) := by ring
         _ ≤ ((n + 2 : ℕ) : ℝ) * ((n + 1)! : ℝ) := mul_le_mul_of_nonneg_left ih (by positivity)
         _ = (((n + 2)! : ℕ) : ℝ) := by
-            rw [Nat.factorial_succ]
-            simp only [Nat.succ_eq_add_one, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-            ring
+            rw [Nat.factorial_succ, Nat.cast_mul, show n + 1 + 1 = n + 2 by omega]
 
 private theorem div_three_pow_le_factorial (n : ℕ) : (n / 3) ^ n ≤ n ! := by
   have h1 : ((n / 3 : ℕ) : ℝ) ≤ (n : ℝ) / 3 := by
@@ -484,9 +482,10 @@ private theorem primes_prod_le_prodOdd8 (ok : ℕ → Bool)
     obtain ⟨i, _, rfl⟩ := hm
     dsimp only [term]
     by_cases hokm : ok (m0 + 2 * i) = true
-    · simp only [hokm, ↓reduceIte]
+    · rw [if_pos hokm]
       exact Nat.one_le_pow _ _ (by omega)
-    · simp only [hokm, ↓reduceIte, le_rfl]
+    · rw [if_neg hokm]
+      exact le_rfl
   have h3 : ∏ m ∈ T, term ok B m = prodOdd8 ok B m0 k8 := by
     have hinj : Set.InjOn (fun i => m0 + 2 * i) (Finset.range (8 * k8)) := by
       intro i _ j _ h
