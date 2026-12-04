@@ -464,16 +464,13 @@ private theorem exactSeg_d1_loop {k s : ℕ} (hk : 3 ≤ k) (hs : 3 ^ k ≤ s) (
       eq_mod_three_of_eq (by decide) (q := s / 3 + 4 * T + 1) (by omega)
     have hs1 : ExactSeg x (x + 1) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_one_of_bounds (k := k) (n := x) (by omega) (by rw [hx3]; omega)
-        (by rw [hx3]; omega), hx3]
-      constructor <;> omega)
+        (by rw [hx3]; omega), hx3])
     have hs2 : ExactSeg (x + 1) (x + 5) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_one_of_bounds (k := k) (n := x + 1) (by omega) (by rw [hx13]; omega)
-        (by rw [hx13]; omega), hx13]
-      constructor <;> omega)
+        (by rw [hx13]; omega), hx13])
     have hs3 : ExactSeg (x + 5) (x + 12) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_one_of_bounds (k := k) (n := x + 5) (by omega) (by rw [hx53]; omega)
-        (by rw [hx53]; omega), hx53]
-      constructor <;> omega)
+        (by rw [hx53]; omega), hx53])
     have hres := exactSeg_trans ih' (exactSeg_trans hs1 (exactSeg_trans hs2 hs3))
     rw [show x + 12 = s + 12 * (T + 1) by omega,
       show 3 * T + (1 + (1 + 1)) = 3 * (T + 1) by omega] at hres
@@ -496,16 +493,13 @@ private theorem exactSeg_d2_loop {k s : ℕ} (hk : 2 ≤ k) (hs : 2 * 3 ^ k ≤ 
       eq_mod_three_of_eq (by decide) (q := s / 3 + 5 * T + 3) (by omega)
     have hs1 : ExactSeg x (x + 2) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_two_of_bounds (k := k) (n := x) (by omega) (by rw [hx3]; omega)
-        (by rw [hx3]; omega), hx3]
-      constructor <;> omega)
+        (by rw [hx3]; omega), hx3])
     have hs2 : ExactSeg (x + 2) (x + 10) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_two_of_bounds (k := k) (n := x + 2) (by omega) (by rw [hx23]; omega)
-        (by rw [hx23]; omega), hx23]
-      constructor <;> omega)
+        (by rw [hx23]; omega), hx23])
     have hs3 : ExactSeg (x + 10) (x + 15) 1 := exactSeg_step (fun m => by
       rw [isChild_eq_two_of_bounds (k := k) (n := x + 10) (by omega) (by rw [hx103]; omega)
-        (by rw [hx103]; omega), hx103]
-      constructor <;> omega)
+        (by rw [hx103]; omega), hx103])
     have hres := exactSeg_trans ih' (exactSeg_trans hs1 (exactSeg_trans hs2 hs3))
     rw [show x + 15 = s + 15 * (T + 1) by omega,
       show 3 * T + (1 + (1 + 1)) = 3 * (T + 1) by omega] at hres
@@ -754,8 +748,7 @@ private theorem seg_d1_entry_two {k : ℕ} (hk : 3 ≤ k) : Seg (3 ^ k - 2) (3 ^
     constructor <;> omega)
   have s2 : Seg (3 ^ k + 2) (3 ^ k + 9) := seg_step (fun m => by
     rw [isChild_eq_one_of_bounds (k := k) (n := 3 ^ k + 2) (by omega)
-      (by rw [hm2]; omega) (by rw [hm2]; omega), hm2]
-    constructor <;> omega)
+      (by rw [hm2]; omega) (by rw [hm2]; omega), hm2])
   exact seg_trans s1 s2
 
 private theorem seg_d1_entry_four {k : ℕ} (hk : 3 ≤ k) : Seg (3 ^ k - 4) (3 ^ k + 3) := by
@@ -784,8 +777,7 @@ private theorem seg_d2_entry_one {k : ℕ} (hk : 3 ≤ k) :
     constructor <;> omega)
   have s2 : Seg (2 * 3 ^ k + 7) (2 * 3 ^ k + 12) := seg_step (fun m => by
     rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 7) (by omega)
-      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2]
-    constructor <;> omega)
+      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2])
   exact seg_trans s1 s2
 
 private theorem seg_d2_entry_two {k : ℕ} (hk : 3 ≤ k) :
@@ -814,8 +806,7 @@ private theorem seg_d2_entry_four {k : ℕ} (hk : 3 ≤ k) :
     constructor <;> omega)
   have s2 : Seg (2 * 3 ^ k + 4) (2 * 3 ^ k + 9) := seg_step (fun m => by
     rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 4) (by omega)
-      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2]
-    constructor <;> omega)
+      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2])
   exact seg_trans s1 s2
 
 private theorem seg_d2_entry_seven {k : ℕ} (hk : 3 ≤ k) :
@@ -829,8 +820,7 @@ private theorem seg_d2_entry_seven {k : ℕ} (hk : 3 ≤ k) :
     seg_step (isChild_two_mul_pow_sub_seven (k := k) (by omega))
   have s2 : Seg (2 * 3 ^ k + 1) (2 * 3 ^ k + 6) := seg_step (fun m => by
     rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 1) (by omega)
-      (by rw [hm]; omega) (by rw [hm, h3]; omega), hm]
-    constructor <;> omega)
+      (by rw [hm]; omega) (by rw [hm, h3]; omega), hm])
   exact seg_trans s1 s2
 
 private theorem d1_mod3_zero {k : ℕ} (hk : 2 ≤ k) : 3 ^ k % 3 = 0 := by
