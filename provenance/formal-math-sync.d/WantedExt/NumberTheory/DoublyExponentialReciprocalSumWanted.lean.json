@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DoublyExponentialReciprocalSumWanted.lean", "disposition": "retired", "line_fingerprint": ["0453f5a3649a", "0bd29828ce90", "0c82d525c131", "1f38d329f54b", "21f29224bb65", "224b0bf86652", "2d0f19a5726f", "33c5baf347b5", "3463feff0f8e", "38ef1f9abecf", "3dff840b8298", "3e5a70f6b388", "3eed064de41b", "44135a6291f0", "46554e0e0b50", "48c38fed45e2", "4bb8f926ad21", "4c648f083642", "541296d37c52", "57aa9cb57d72", "5996158edc5b", "59d6217e3fbf", "63f04da46e44", "6535250451b1", "677716403a3d", "6db1e68a575f", "739c9eee0d5b", "76d4c7b2ee44", "7a05e1d8f19a", "7a25d13a3369", "7bfbc2bb0518", "7cf8aeeed419", "80d16c8a353e", "89ad719875c0", "a1f0913e2481", "b8bab8614a0a", "c017ea481db0", "ce7593994a58", "d1b993a5a704", "d4daa4dc0e68", "d800622304fe", "d89b9adb23b5", "e75ce99de23d", "ea20112381a7", "eb40eeb78c95", "f07e76219f4f", "f28184b95557", "f3abd2fca003", "f4ddf4ad58d7", "fa3b78886ce1", "fdc04c2d2638"], "published_sha256": "bdf30422530384927780d45f2b36e645d283b46edc2accc071a24bd2c96e96c4", "upstream_sha256": "4597ccbf3d37e49cb6e37ac5146b3f0be35ebbd6ee4851072f2924e57510914d"}
+  ]
+}
