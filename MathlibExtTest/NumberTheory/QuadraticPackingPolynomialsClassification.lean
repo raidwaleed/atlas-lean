@@ -75,7 +75,6 @@ example :
   dsimp only at h
   have hg : (Nat.gcd (7 - 1) 12 : ℝ) = 6 := by norm_num
   have h00 : slopeTwelveSevenths 0 0 = 2 := by norm_num [slopeTwelveSevenths]
-  have h10 : slopeTwelveSevenths 1 0 = 0 := by norm_num [slopeTwelveSevenths]
   have hy3 : staircaseFirstHeight 7 12 3 = 1 := by
     have he := h.2 1 0
     rw [hg, h00] at he
@@ -88,7 +87,7 @@ example :
     norm_num at hstep ⊢
     exact hstep
   · have he := h.2 x y
-    rw [hg, h00, hy3, show ((7 : ℝ) - 1) / 12 = 1 / 2 by norm_num] at he
+    rw [hg, h00, hy3] at he
     norm_num at he ⊢
     linarith [he]
 
@@ -104,12 +103,11 @@ example : ¬ ∃ P : ℝ → ℝ → ℝ,
     norm_num at hα
   have hZ : 3 * (1 - B) = 2 * A := by
     have hR : (3 : ℝ) * (1 - B) = 2 * A := by
-      rw [hα]
-      field_simp [hne]
+      have hmul := (div_eq_div_iff (by norm_num : (2 : ℝ) ≠ 0) hne).mp hα
+      linarith
     exact_mod_cast hR
   have h3A : (3 : ℤ) ∣ A := ⟨A - (1 - B), by linarith⟩
   obtain ⟨k, rfl⟩ := h3A
-  have hk1 : 0 < k := by omega
   have hB : B = 1 - 2 * k := by omega
   rw [hB] at hdisc
   have hk_dvd : k ∣ 1 := ⟨4 - 4 * k + 3 * C, by linarith [hdisc]⟩
@@ -161,7 +159,8 @@ private theorem two_dvd_mul_succ (s : ℕ) : 2 ∣ s * (s + 1) := by
 private theorem cantorNat_cast (u v : ℕ) :
     (cantorNat u v : ℝ) = ((u + v : ℕ) : ℝ) * (((u + v : ℕ) : ℝ) + 1) / 2 + v := by
   obtain ⟨k, hk⟩ := two_dvd_mul_succ (u + v)
-  have hdiv : (u + v) * (u + v + 1) / 2 = k := by omega
+  have hdiv : (u + v) * (u + v + 1) / 2 = k := by
+    rw [hk, Nat.mul_div_cancel_left _ (by decide)]
   have hkR : (2 : ℝ) * k = ((u + v : ℕ) : ℝ) * (((u + v : ℕ) : ℝ) + 1) := by
     exact_mod_cast hk.symm
   dsimp [cantorNat]
@@ -173,8 +172,13 @@ private theorem cantorNat_inj {u₁ v₁ u₂ v₂ : ℕ} (h : cantorNat u₁ v�
     u₁ = u₂ ∧ v₁ = v₂ := by
   obtain ⟨k₁, hk₁⟩ := two_dvd_mul_succ (u₁ + v₁)
   obtain ⟨k₂, hk₂⟩ := two_dvd_mul_succ (u₂ + v₂)
+  have hd₁ : (u₁ + v₁) * (u₁ + v₁ + 1) / 2 = k₁ := by
+    rw [hk₁, Nat.mul_div_cancel_left _ (by decide)]
+  have hd₂ : (u₂ + v₂) * (u₂ + v₂ + 1) / 2 = k₂ := by
+    rw [hk₂, Nat.mul_div_cancel_left _ (by decide)]
   have heq : (u₁ + v₁) * (u₁ + v₁ + 1) + 2 * v₁ = (u₂ + v₂) * (u₂ + v₂ + 1) + 2 * v₂ := by
     dsimp [cantorNat] at h
+    rw [hd₁, hd₂] at h
     omega
   have hs : u₁ + v₁ = u₂ + v₂ := by
     by_contra hne
@@ -200,6 +204,11 @@ private theorem cantorNat_surj (N : ℕ) : ∃ u v : ℕ, cantorNat u v = N := b
       dsimp [cantorNat]
       have h1 : (v + 1 + 0) * (v + 1 + 0 + 1) = 2 * (k + v + 1) := by linarith
       have h2 : (0 + v) * (0 + v + 1) = 2 * k := by linarith
+      have hd₁ : (v + 1 + 0) * (v + 1 + 0 + 1) / 2 = k + v + 1 := by
+        rw [h1, Nat.mul_div_cancel_left _ (by decide)]
+      have hd₂ : (0 + v) * (0 + v + 1) / 2 = k := by
+        rw [h2, Nat.mul_div_cancel_left _ (by decide)]
+      rw [hd₁, hd₂]
       omega
     | succ u =>
       refine ⟨u, v + 1, ?_⟩
@@ -265,7 +274,7 @@ example :
         push_cast
         linarith [show (0 : ℝ) ≤ (u : ℝ) by positivity]
       · exact hval u v
-  · rintro ⟨A, B, C, D, E, F, hform, -, -, hα⟩
+  · rintro ⟨A, B, _, _, _, _, hform, -, -, hα⟩
     have h00 := hform 0 0
     have h10 := hform 1 0
     have hm10 := hform (-1) 0

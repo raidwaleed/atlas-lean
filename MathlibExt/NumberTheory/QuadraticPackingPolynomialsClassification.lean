@@ -67,7 +67,7 @@ private theorem integral_values_real {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ 
     have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj
     have hjt : (t : ℝ) ≤ (j : ℝ) * t := by exact_mod_cast le_mul_of_one_le_left ht_pos.le hj
     have hy0 : 0 ≤ (y : ℝ) + (j : ℝ) * t := by linarith
-  have h1 : (1 : ℝ) < α * u - 1 := by linarith [huR]
+    have h1 : (1 : ℝ) < α * u - 1 := by linarith [huR]
     have h2 : (t : ℝ) * 1 ≤ ((j : ℝ) * t) * (α * u - 1) :=
       mul_le_mul hjt h1.le zero_le_one (mul_nonneg (by linarith) htR.le)
     have h2_exp : (t : ℝ) ≤ (j : ℝ) * t * (α * u) - (j : ℝ) * t := by
@@ -216,8 +216,9 @@ private theorem delta_pos {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ → ℝ}
       have haR : (a : ℝ) = A := by exact_mod_cast ha
       have hbR : (b : ℝ) = -B := by exact_mod_cast hb
       have hbposR : (0 : ℝ) < b := by exact_mod_cast hb_pos
+      have hBne : -(B : ℝ) ≠ 0 := by linarith
       rw [haR, hbR]
-      exact (eq_div_iff hbposR.ne').mpr (by linarith)
+      exact (eq_div_iff hBne).mpr (by linarith)
     let g := Nat.gcd a b
     let n := a / g
     let m := b / g
@@ -250,8 +251,8 @@ private theorem delta_pos {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ → ℝ}
       have hmR : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
       have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast hb_pos.ne'
       have hrat : (n : ℝ) / b = (n : ℝ) / m := by
-        rw [← han]
-        exact hα_rat.symm.trans hα_nm
+        have h1 : (a : ℝ) / b = (n : ℝ) / m := hα_rat.symm.trans hα_nm
+        rwa [han] at h1
       have hmul : (n : ℝ) * m = (n : ℝ) * b := (div_eq_div_iff hbR hmR).mp hrat
       exact_mod_cast (mul_left_cancel₀ hnR hmul).symm
     have hBm : (B : ℝ) = 1 - (m : ℝ) := by
@@ -263,8 +264,8 @@ private theorem delta_pos {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ → ℝ}
     rw [hbm] at hbR
     linarith
 
-private theorem sector_cone_bound {α : ℝ} {A B : ℤ} (hA : 0 < A)
-    (hδ : 0 < (A : ℝ) + B * α) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : y ≤ α * x) :
+private theorem sector_cone_bound {α : ℝ} {A B : ℤ} (_hA : 0 < A)
+    (_hδ : 0 < (A : ℝ) + B * α) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : y ≤ α * x) :
     min (A : ℝ) ((A : ℝ) + B * α) * x ≤ (A : ℝ) * x + B * y := by
   by_cases hB : (0 : ℝ) ≤ B
   · have h1 : min (A : ℝ) ((A : ℝ) + B * α) * x ≤ (A : ℝ) * x :=
@@ -607,7 +608,8 @@ private theorem sectorTriangle_geom_bounds {α : ℝ} (hα : 0 < α) {A B : ℤ}
   have hθprod1 : θ * (1 - θ) ≤ 1 := by nlinarith [sq_nonneg θ]
   have hlo1 : 0 ≤ K * (θ * (1 - θ)) := mul_nonneg hK.le hθprod0
   have hhi1 : K * (θ * (1 - θ)) ≤ K := mul_le_of_le_one_right hK.le hθprod1
-  have hideal_lo : K / 2 * Y_real ^ 2 ≤ sum_ideal := by linarith [hquad_exp, hlo1]
+  have hKY0 : 0 ≤ K * Y_real := by positivity
+  have hideal_lo : K / 2 * Y_real ^ 2 ≤ sum_ideal := by linarith [hquad_exp, hlo1, hKY0]
   have hideal_hi : sum_ideal ≤ K / 2 * Y_real ^ 2 + K / 2 * (Y_real + 1) := by
     have hdist : K / 2 * (Y_real + 1) = K / 2 * Y_real + K / 2 := by ring
     linarith [hquad_exp, hhi1, hdist]
@@ -640,7 +642,6 @@ private theorem alpha_eq_div_one_sub {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ 
     obtain ⟨hcard_low, hcard_up⟩ :=
       sectorTriangle_card_bounds hα hP hA hδ hC₀ herr T hTC
     obtain ⟨hS_lo, hS_hi⟩ := sectorTriangle_geom_bounds hα hA hδ T
-    dsimp only at hS_lo hS_hi
     let Y_real : ℝ := (α / δ) * T
     change α / (2 * A * δ) * (T : ℝ) ^ 2 - (Y_real + 1) ≤
       ((sectorTriangle α A B T).card : ℝ) at hS_lo
@@ -689,7 +690,7 @@ private theorem alpha_eq_div_one_sub {α : ℝ} (hα : 0 < α) {P : ℝ → ℝ 
       have h1 := mul_lt_mul_of_pos_right hdiv hTpos
       linarith [show (T : ℝ) * |d_diff| * T = |d_diff| * (T : ℝ) ^ 2 by ring]
     have habs : |d_diff * (T : ℝ) ^ 2| = |d_diff| * (T : ℝ) ^ 2 := by
-      rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
+      rw [abs_mul d_diff ((T : ℝ) ^ 2), abs_of_nonneg (sq_nonneg (T : ℝ))]
     linarith [hbound, hsq, hsq2, habs]
   have hαδ : α = δ := by
     have h1 : α / (2 * (A : ℝ) * δ) = 1 / (2 * A) := sub_eq_zero.mp hd_zero
