@@ -97,7 +97,6 @@ theorem pseudoGreedyExpansion_rational_structure {p q : ℕ} (hp : 0 < p)
       rw [Finset.range_zero, Finset.prod_empty, mul_one]
       change r = (Int.cast (p : ℤ) : ℝ) / ((q : ℤ) : ℝ)
       rw [Int.cast_natCast, Int.cast_natCast]
-      rfl
     | succ n ih =>
       rw [pseudoGreedyRemainder_succ, ih, hd_succ]
       change (Int.cast (cInt n) : ℝ) / (d n : ℝ) - 1 / (a n : ℝ) =
