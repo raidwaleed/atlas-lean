@@ -43,8 +43,10 @@ example : ∃ a : ℕ → ℕ, a 0 = 1 ∧ (a 1 = 5 ∨ a 1 = 6) := by
       unfold IsCommaCandidate commaMsd
       decide
     exact h0 hc
-  · exact ⟨a, ha0, Or.inl (by simpa using ha1)⟩
-  · exact ⟨a, ha0, Or.inr (by simpa using ha1)⟩
+  · rw [Nat.zero_add] at ha1
+    exact ⟨a, ha0, Or.inl (by omega)⟩
+  · rw [Nat.zero_add] at ha1
+    exact ⟨a, ha0, Or.inr (by omega)⟩
 
 -- Edge case: `1` locally has two candidates (`1` and `2`), and `0` is not a candidate.
 example : ¬ IsCommaCandidate 3 1 ⟨0, by decide⟩ ∧

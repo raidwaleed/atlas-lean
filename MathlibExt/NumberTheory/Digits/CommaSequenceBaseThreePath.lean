@@ -68,29 +68,34 @@ private theorem exactSeg_trans {x y z t₁ t₂ : ℕ}
   obtain ⟨f₁, hf₁0, hf₁t, hf₁s, hf₁u⟩ := h₁
   obtain ⟨f₂, hf₂0, hf₂t, hf₂s, hf₂u⟩ := h₂
   refine ⟨fun j => if j < t₁ then f₁ j else f₂ (j - t₁), ?_, ?_, ?_, ?_⟩
-  · by_cases h : 0 < t₁
-    · rw [if_pos h, hf₁0]
+  · dsimp only
+    by_cases h : 0 < t₁
+    · rw [ite_eq_left h, hf₁0]
     · have ht : t₁ = 0 := by omega
-      rw [if_neg h, Nat.zero_sub, hf₂0, ← hf₁t, ← ht, hf₁0]
-  · rw [if_neg (by omega), Nat.add_sub_cancel_left, hf₂t]
+      rw [ite_eq_right h, Nat.zero_sub, hf₂0, ← hf₁t, ← ht, hf₁0]
+  · dsimp only
+    rw [ite_eq_right (show ¬ (t₁ + t₂ < t₁) by omega), Nat.add_sub_cancel_left, hf₂t]
   · intro j hj
+    dsimp only
     by_cases hj1 : j + 1 < t₁
     · have hj0 : j < t₁ := by omega
-      rw [if_pos hj0, if_pos hj1]
+      rw [ite_eq_left hj0, ite_eq_left hj1]
       exact hf₁s j hj0
     · by_cases hj0 : j < t₁
       · have hjeq : j + 1 = t₁ := by omega
-        rw [if_pos hj0, if_neg hj1, show j + 1 - t₁ = 0 by omega, hf₂0, ← hf₁t, ← hjeq]
+        rw [ite_eq_left hj0, ite_eq_right hj1, show j + 1 - t₁ = 0 by omega,
+          hf₂0, ← hf₁t, ← hjeq]
         exact hf₁s j hj0
       · have hj' : j - t₁ < t₂ := by omega
-        rw [if_neg hj0, if_neg hj1, show j + 1 - t₁ = j - t₁ + 1 by omega]
+        rw [ite_eq_right hj0, ite_eq_right hj1, show j + 1 - t₁ = j - t₁ + 1 by omega]
         exact hf₂s (j - t₁) hj'
   · intro a i ha hx j hj
+    dsimp only
     have hmid : a (i + t₁) = y := (hf₁u a i ha hx t₁ le_rfl).trans hf₁t
     by_cases hj0 : j < t₁
-    · rw [if_pos hj0]
+    · rw [ite_eq_left hj0]
       exact hf₁u a i ha hx j hj0.le
-    · rw [if_neg hj0, show i + j = i + t₁ + (j - t₁) by omega]
+    · rw [ite_eq_right hj0, show i + j = i + t₁ + (j - t₁) by omega]
       exact hf₂u a (i + t₁) ha hmid (j - t₁) (by omega)
 
 private theorem seg_step {x y : ℕ} (h : ∀ m, IsChild x m ↔ m = y) : Seg x y :=
@@ -104,8 +109,11 @@ private theorem seg_trans {x y z : ℕ} (h₁ : Seg x y) (h₂ : Seg y z) : Seg 
 private theorem exactSeg_dead {x y t : ℕ} (hs : ExactSeg x y t) (hy : Dead y) : Dead x := by
   obtain ⟨_, _, hft, _, huniq⟩ := hs
   intro a ha hx
-  have hay : a t = y := by simpa using (huniq a 0 ha hx t le_rfl).trans hft
-  exact hy (fun k => a (t + k)) (fun k => by rw [← Nat.add_assoc]; exact ha (t + k)) hay
+  have hay : a t = y := by
+    rw [← Nat.zero_add t]
+    exact (huniq a 0 ha hx t le_rfl).trans hft
+  exact hy (fun k => a (t + k))
+    (fun k => by rw [show t + (k + 1) = t + k + 1 by omega]; exact ha (t + k)) hay
 
 private theorem seg_dead {x y : ℕ} (hs : Seg x y) (hy : Dead y) : Dead x :=
   let ⟨_, _, h⟩ := hs
@@ -116,7 +124,7 @@ private theorem dead_branch {x y₁ y₂ : ℕ} (h : ∀ m, IsChild x m ↔ m = 
   intro a ha hx
   have ha1 : a 1 = y₁ ∨ a 1 = y₂ := (h (a 1)).mp (hx ▸ ha 0)
   have ha' : IsPath (fun k => a (1 + k)) := fun k => by
-    rw [← Nat.add_assoc]
+    rw [show 1 + (k + 1) = 1 + k + 1 by omega]
     exact ha (1 + k)
   rcases ha1 with h' | h'
   · exact h₁ _ ha' h'
@@ -138,7 +146,7 @@ private theorem seg_branch_left {x y₁ y₂ z : ℕ}
       rcases (h (a (i + 1))).mp (hx ▸ ha i) with h1 | h2
       · exfalso
         exact hdead (fun k => a (i + 1 + k))
-          (fun k => by rw [← Nat.add_assoc]; exact ha (i + 1 + k)) h1
+          (fun k => by rw [show i + 1 + (k + 1) = i + 1 + k + 1 by omega]; exact ha (i + 1 + k)) h1
       · exact h2
     cases j with
     | zero => exact hx
@@ -160,7 +168,7 @@ private noncomputable def evalSegAux (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) 
 
 private theorem evalSegAux_zero (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m + 1)))
     (fuel m : ℕ) : evalSegAux p hseg (fuel + 1) m 0 = p m := by
-  rw [evalSegAux, if_pos (hseg m).choose_spec.1]
+  rw [evalSegAux, ite_eq_left (hseg m).choose_spec.1]
   exact (hseg m).choose_spec.2.choose_spec.1
 
 private theorem evalSegAux_congr (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m + 1))) :
@@ -176,8 +184,8 @@ private theorem evalSegAux_congr (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (
     | succ fuel₂ =>
       simp only [evalSegAux]
       by_cases hlt : n < (hseg m).choose
-      · rw [if_pos hlt, if_pos hlt]
-      · rw [if_neg hlt, if_neg hlt]
+      · rw [ite_eq_left hlt, ite_eq_left hlt]
+      · rw [ite_eq_right hlt, ite_eq_right hlt]
         have hpos : 0 < (hseg m).choose := (hseg m).choose_spec.1
         exact ih fuel₂ (m + 1) (n - (hseg m).choose) (by omega) (by omega)
 
@@ -198,13 +206,14 @@ private theorem evalSegAux_step (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m
       (hseg m).choose_spec.2.choose_spec.2.2.1
     by_cases h1 : n + 1 < len
     · have h0 : n < len := by omega
-      rw [if_pos h0, if_pos h1]
+      rw [ite_eq_left h0, ite_eq_left h1]
       exact hfs n h0
     · by_cases h2 : n < len
       · have heq : n + 1 = len := by omega
-        rw [if_pos h2, if_neg h1, show n + 1 - len = 0 by omega, evalSegAux_zero, ← hft, ← heq]
+        rw [ite_eq_left h2, ite_eq_right h1, show n + 1 - len = 0 by omega,
+          evalSegAux_zero, ← hft, ← heq]
         exact hfs n h2
-      · rw [if_neg h2, if_neg h1, show n + 1 - len = n - len + 1 by omega]
+      · rw [ite_eq_right h2, ite_eq_right h1, show n + 1 - len = n - len + 1 by omega]
         exact ih (m + 1) (n - len) (by omega)
 
 private theorem evalSegAux_uniq (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m + 1)))
@@ -224,9 +233,9 @@ private theorem evalSegAux_uniq (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m
     have hfu : ∀ b k, IsPath b → b k = p m → ∀ j ≤ len, b (k + j) = f j :=
       (hseg m).choose_spec.2.choose_spec.2.2.2
     by_cases hlt : n < len
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       exact hfu a i ha him n hlt.le
-    · rw [if_neg hlt]
+    · rw [ite_eq_right hlt]
       have hmid : a (i + len) = p (m + 1) := (hfu a i ha him len le_rfl).trans hft
       rw [show i + n = i + len + (n - len) by omega]
       exact ih (m + 1) (i + len) (n - len) (by omega) hmid
@@ -362,8 +371,9 @@ private theorem not_isChild_pow_sub_five {k m : ℕ} (hk : 2 ≤ k) :
 private theorem dead_pow_sub_five {k : ℕ} (hk : 2 ≤ k) : Dead (3 ^ k - 5) :=
   fun a ha hx => not_isChild_pow_sub_five hk (hx ▸ ha 0)
 
-private theorem isChild_two_mul_pow_sub_five {k m : ℕ} (hk : 2 ≤ k) :
-    IsChild (2 * 3 ^ k - 5) m ↔ m = 2 * 3 ^ k - 1 ∨ m = 2 * 3 ^ k := by
+private theorem isChild_two_mul_pow_sub_five {k : ℕ} (hk : 2 ≤ k) :
+    ∀ m, IsChild (2 * 3 ^ k - 5) m ↔ m = 2 * 3 ^ k - 1 ∨ m = 2 * 3 ^ k := by
+  intro m
   obtain ⟨hp, hpk, _⟩ := pow_pred_ge_three hk
   have hmod : (2 * 3 ^ k - 5) % 3 = 1 :=
     eq_mod_three_of_eq (by decide) (q := 2 * 3 ^ (k - 1) - 2) (by omega)
@@ -822,6 +832,10 @@ private theorem d2_add_mod3 {k r : ℕ} (hk : 2 ≤ k) (hr : r % 3 = 0) :
   have hdiv := Nat.div_add_mod r 3
   exact eq_mod_three_of_eq (by decide) (q := 2 * 3 ^ (k - 1) + r / 3) (by omega)
 
+private theorem d2_mod3_zero {k : ℕ} (hk : 2 ≤ k) : (2 * 3 ^ k) % 3 = 0 := by
+  obtain ⟨_, hpk, _⟩ := pow_pred_ge_three hk
+  exact eq_mod_three_of_eq (by decide) (q := 2 * 3 ^ (k - 1)) (by omega)
+
 private theorem d1_rem_eval {k r : ℕ} (hk : 3 ≤ k) (hr : r ≤ 9) :
     (2 * 3 ^ k - (3 ^ k + r)) % 12 = (12 + 3 ^ k % 12 - r) % 12 := by
   rw [show 2 * 3 ^ k - (3 ^ k + r) = 3 ^ k - r by omega]
@@ -838,209 +852,191 @@ private theorem seg_d1_sub_one_odd {k : ℕ} (hk : 3 ≤ k) (ho : k % 2 = 1) :
     Seg (3 ^ k - 1) (2 * 3 ^ k - 4) := by
   refine seg_trans (seg_d1_entry_one hk)
     (d1_exit_rem9 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_pos ho]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), ite_eq_left ho] <;> decide
 
 private theorem seg_d1_sub_one_even {k : ℕ} (hk : 3 ≤ k) (he : k % 2 = 0) :
     Seg (3 ^ k - 1) (2 * 3 ^ k - 2) := by
   refine seg_trans (seg_d1_entry_one hk)
     (d1_exit_rem3 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_neg (by omega)]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega),
+    ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d1_sub_two_odd {k : ℕ} (hk : 3 ≤ k) (ho : k % 2 = 1) :
     Seg (3 ^ k - 2) (2 * 3 ^ k - 5) := by
   refine seg_trans (seg_d1_entry_two hk)
     (d1_exit_rem6 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_pos ho]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), ite_eq_left ho] <;> decide
 
 private theorem seg_d1_sub_two_even {k : ℕ} (hk : 3 ≤ k) (he : k % 2 = 0) :
     Seg (3 ^ k - 2) (2 * 3 ^ k - 7) := by
   refine seg_trans (seg_d1_entry_two hk)
     (d1_exit_rem0 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_neg (by omega)]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega),
+    ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d1_sub_four_odd {k : ℕ} (hk : 3 ≤ k) (ho : k % 2 = 1) :
     Seg (3 ^ k - 4) (2 * 3 ^ k - 7) := by
   refine seg_trans (seg_d1_entry_four hk)
     (d1_exit_rem0 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_pos ho]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), ite_eq_left ho] <;> decide
 
 private theorem seg_d1_sub_four_even {k : ℕ} (hk : 3 ≤ k) (he : k % 2 = 0) :
     Seg (3 ^ k - 4) (2 * 3 ^ k - 5) := by
   refine seg_trans (seg_d1_entry_four hk)
     (d1_exit_rem6 hk (by omega) (d1_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega), if_neg (by omega)]
-  decide
+  rw [d1_rem_eval hk (by decide), three_pow_mod_twelve k (by omega),
+    ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d1_sub_seven_odd {k : ℕ} (hk : 3 ≤ k) (ho : k % 2 = 1) :
     Seg (3 ^ k - 7) (2 * 3 ^ k - 2) := by
   refine seg_trans (seg_d1_entry_seven hk)
     (d1_exit_rem3 hk (by omega) (d1_mod3_zero (by omega)) (by omega) ?_)
-  rw [show 2 * 3 ^ k - 3 ^ k = 3 ^ k by omega, three_pow_mod_twelve k (by omega), if_pos ho]
+  rw [show 2 * 3 ^ k - 3 ^ k = 3 ^ k by omega, three_pow_mod_twelve k (by omega),
+    ite_eq_left ho] <;> decide
 
 private theorem seg_d1_sub_seven_even {k : ℕ} (hk : 3 ≤ k) (he : k % 2 = 0) :
     Seg (3 ^ k - 7) (2 * 3 ^ k - 4) := by
   refine seg_trans (seg_d1_entry_seven hk)
     (d1_exit_rem9 hk (by omega) (d1_mod3_zero (by omega)) (by omega) ?_)
   rw [show 2 * 3 ^ k - 3 ^ k = 3 ^ k by omega,
-    three_pow_mod_twelve k (by omega), if_neg (by omega)]
+    three_pow_mod_twelve k (by omega), ite_eq_right (by omega)] <;> decide
 
 -- d2 transitions (k % 4 = 0, 1, 2, 3)
 private theorem dead_d2_sub_two_mod1 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 1) :
     Dead (2 * 3 ^ k - 2) := by
   refine seg_dead (seg_d2_entry_two hk)
     (d2_exit_rem0 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), if_pos hm]
-  decide
+  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), ite_eq_left hm] <;> decide
 
 private theorem dead_d2_sub_four_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
     Dead (2 * 3 ^ k - 4) := by
   refine seg_dead (seg_d2_entry_four hk)
     (d2_exit_rem0 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem dead_d2_sub_one_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Dead (2 * 3 ^ k - 1) := by
   refine seg_dead (seg_d2_entry_one hk)
     (d2_exit_rem0 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem dead_d2_sub_seven_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Dead (2 * 3 ^ k - 7) := by
   refine seg_dead (seg_d2_entry_seven hk)
     (d2_exit_rem0 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d2_sub_two_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Seg (2 * 3 ^ k - 2) (3 ^ (k + 1) - 7) := by
   refine seg_trans (seg_d2_entry_two hk)
     (d2_exit_rem9 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_four_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Seg (2 * 3 ^ k - 4) (3 ^ (k + 1) - 1) := by
   refine seg_trans (seg_d2_entry_four hk)
     (d2_exit_rem3 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_seven_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Seg (2 * 3 ^ k - 7) (3 ^ (k + 1) - 4) := by
   refine seg_trans (seg_d2_entry_seven hk)
     (d2_exit_rem6 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_zero_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Seg (2 * 3 ^ k) (3 ^ (k + 1) - 2) := by
-  refine d2_exit_rem12 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_
+  refine d2_exit_rem12 hk (by omega) (d2_mod3_zero (by omega)) (by omega) ?_
   have h3 : 3 ^ (k + 1) = 3 * 3 ^ k := by rw [Nat.pow_succ']
   rw [show 3 ^ (k + 1) - 2 * 3 ^ k = 3 ^ k by omega, three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_pos hm]
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_one_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Seg (2 * 3 ^ k - 1) (3 ^ (k + 1) - 7) := by
   refine seg_trans (seg_d2_entry_one hk)
     (d2_exit_rem9 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d2_sub_two_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Seg (2 * 3 ^ k - 2) (3 ^ (k + 1) - 1) := by
   refine seg_trans (seg_d2_entry_two hk)
     (d2_exit_rem3 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d2_sub_four_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Seg (2 * 3 ^ k - 4) (3 ^ (k + 1) - 2) := by
   refine seg_trans (seg_d2_entry_four hk)
     (d2_exit_rem12 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  decide
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d2_zero_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Seg (2 * 3 ^ k) (3 ^ (k + 1) - 4) := by
-  refine d2_exit_rem6 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_
+  refine d2_exit_rem6 hk (by omega) (d2_mod3_zero (by omega)) (by omega) ?_
   have h3 : 3 ^ (k + 1) = 3 * 3 ^ k := by rw [Nat.pow_succ']
   rw [show 3 ^ (k + 1) - 2 * 3 ^ k = 3 ^ k by omega, three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] <;> decide
 
 private theorem seg_d2_sub_one_mod1 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 1) :
     Seg (2 * 3 ^ k - 1) (3 ^ (k + 1) - 4) := by
   refine seg_trans (seg_d2_entry_one hk)
     (d2_exit_rem6 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), if_pos hm]
-  decide
+  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_four_mod1 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 1) :
     Seg (2 * 3 ^ k - 4) (3 ^ (k + 1) - 7) := by
   refine seg_trans (seg_d2_entry_four hk)
     (d2_exit_rem9 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), if_pos hm]
-  decide
+  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_seven_mod1 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 1) :
     Seg (2 * 3 ^ k - 7) (3 ^ (k + 1) - 2) := by
   refine seg_trans (seg_d2_entry_seven hk)
     (d2_exit_rem12 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
-  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), if_pos hm]
-  decide
+  rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_zero_mod1 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 1) :
     Seg (2 * 3 ^ k) (3 ^ (k + 1) - 1) := by
-  refine d2_exit_rem3 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_
+  refine d2_exit_rem3 hk (by omega) (d2_mod3_zero (by omega)) (by omega) ?_
   have h3 : 3 ^ (k + 1) = 3 * 3 ^ k := by rw [Nat.pow_succ']
   rw [show 3 ^ (k + 1) - 2 * 3 ^ k = 3 ^ k by omega, three_pow_mod_fifteen k (by omega),
-    if_pos hm]
+    ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_one_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
     Seg (2 * 3 ^ k - 1) (3 ^ (k + 1) - 2) := by
   refine seg_trans (seg_d2_entry_one hk)
     (d2_exit_rem12 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_two_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
     Seg (2 * 3 ^ k - 2) (3 ^ (k + 1) - 4) := by
   refine seg_trans (seg_d2_entry_two hk)
     (d2_exit_rem6 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_sub_seven_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
     Seg (2 * 3 ^ k - 7) (3 ^ (k + 1) - 1) := by
   refine seg_trans (seg_d2_entry_seven hk)
     (d2_exit_rem3 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_)
   rw [d2_rem_eval hk (by decide), three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_pos hm]
-  decide
+    ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 private theorem seg_d2_zero_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
     Seg (2 * 3 ^ k) (3 ^ (k + 1) - 7) := by
-  refine d2_exit_rem9 hk (by omega) (d2_add_mod3 (by omega) rfl) (by omega) ?_
+  refine d2_exit_rem9 hk (by omega) (d2_mod3_zero (by omega)) (by omega) ?_
   have h3 : 3 ^ (k + 1) = 3 * 3 ^ k := by rw [Nat.pow_succ']
   rw [show 3 ^ (k + 1) - 2 * 3 ^ k = 3 ^ k by omega, three_pow_mod_fifteen k (by omega),
-    if_neg (by omega), if_pos hm]
+    ite_eq_right (by omega), ite_eq_left hm] <;> decide
 
 -- Climbing the dead tree for k >= 3
 private theorem dead_d1_sub_two_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
@@ -1054,7 +1050,7 @@ private theorem dead_d2_zero_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
 private theorem dead_d1_sub_two_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
     Dead (3 ^ k - 2) :=
   seg_dead (seg_d1_sub_two_odd hk (by omega))
-    (dead_branch (isChild_two_mul_pow_sub_five (by omega))
+    (dead_branch (isChild_two_mul_pow_sub_five (k := k) (by omega))
       (dead_d2_sub_one_mod3 hk hm) (dead_d2_zero_mod3 hk hm))
 
 private theorem dead_d2_sub_one_mod2 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 2) :
@@ -1120,7 +1116,7 @@ private theorem dead_d2_sub_one_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
 private theorem dead_d1_sub_four_mod0 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 0) :
     Dead (3 ^ k - 4) :=
   seg_dead (seg_d1_sub_four_even hk (by omega))
-    (dead_branch (isChild_two_mul_pow_sub_five (by omega))
+    (dead_branch (isChild_two_mul_pow_sub_five (k := k) (by omega))
       (dead_d2_sub_one_mod0 hk hm) (dead_d2_zero_mod0 hk hm))
 
 private theorem dead_d2_sub_seven_mod3 {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
@@ -1155,13 +1151,13 @@ private theorem seg_cycle_step {k : ℕ} (hk : 3 ≤ k) (hm : k % 4 = 3) :
   have s5 : Seg (3 ^ (k + 2) - 2) (2 * 3 ^ (k + 2) - 5) :=
     seg_d1_sub_two_odd (by omega) (by omega)
   have s6 : Seg (2 * 3 ^ (k + 2) - 5) (3 ^ (k + 3) - 4) :=
-    seg_branch_right (isChild_two_mul_pow_sub_five (by omega))
+    seg_branch_right (isChild_two_mul_pow_sub_five (k := k + 2) (by omega))
       (dead_d2_zero_mod1 (by omega) (by omega))
       (seg_d2_sub_one_mod1 (by omega) (by omega))
   have s7 : Seg (3 ^ (k + 3) - 4) (2 * 3 ^ (k + 3) - 5) :=
     seg_d1_sub_four_even (by omega) (by omega)
   have s8 : Seg (2 * 3 ^ (k + 3) - 5) (3 ^ (k + 4) - 7) :=
-    seg_branch_left (isChild_two_mul_pow_sub_five (by omega))
+    seg_branch_left (isChild_two_mul_pow_sub_five (k := k + 3) (by omega))
       (dead_d2_sub_one_mod2 (by omega) (by omega))
       (seg_d2_zero_mod2 (by omega) (by omega))
   exact seg_trans s1 (seg_trans s2 (seg_trans s3 (seg_trans s4
