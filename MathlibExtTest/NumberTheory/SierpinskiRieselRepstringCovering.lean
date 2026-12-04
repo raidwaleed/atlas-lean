@@ -55,9 +55,10 @@ private theorem no_sierpinski_repunit :
 example :
     ¬ ∃ S' : Finset (ℕ × ℕ × ℕ), ∀ t' : ℕ, 1 ≤ t' → (t' : ℤ) ≡ -(1 : ℤ) [ZMOD 1] →
       IsRieselCoveringData (repstring 2 1 0 t') S' := by
-  rw [← sierpinskiCoveringData_repstring_iff_riesel
-    (k := 1) (𝔱 := 1) (w := 1) (by decide) (by decide) (by decide) 0]
+  intro h
   exact no_sierpinski_repunit
+    ((sierpinskiCoveringData_repstring_iff_riesel
+      (k := 1) (𝔱 := 1) (w := 1) (by decide) (by decide) (by decide) 0).mpr h)
 
 -- Negative test: the empty set never witnesses either side.
 example (k z t : ℕ) :
@@ -73,7 +74,7 @@ example :
     ¬ (∃ S : Finset (ℕ × ℕ × ℕ), ∀ t : ℕ, 1 ≤ t → t ≡ 1 [MOD 0] →
       IsSierpinskiCoveringData (repstring 2 1 0 t) S) := by
   refine ⟨⟨∅, fun t' _ ht' => ?_⟩, ?_⟩
-  · have : (t' : ℤ) = -1 := by simpa [Int.ModEq] using ht'
+  · simp only [Int.ModEq] at ht'
     omega
   · rintro ⟨S, hS⟩
     have h1 : IsSierpinskiCoveringData (repstring 2 1 0 1) S := hS 1 le_rfl Nat.ModEq.rfl
