@@ -73,7 +73,6 @@ example :
     simp only [Finset.range_zero, Finset.prod_empty, mul_one] at ha0
     rw [hexp0, hc0] at ha0
     push_cast at ha0
-    norm_num at ha0
     have h : (e 0 : ℝ) = -1 := by linarith
     exact_mod_cast h
   rw [zero_add] at hsucc0
