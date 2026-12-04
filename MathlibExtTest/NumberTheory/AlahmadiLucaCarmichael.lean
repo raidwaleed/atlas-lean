@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.AlahmadiLucaCarmichael
+import Mathlib.Tactic.NormNum.GCD
 import Mathlib.Tactic.NormNum.Prime
 
 /-! # Tests for `MathlibExt.NumberTheory.AlahmadiLucaCarmichael` -/

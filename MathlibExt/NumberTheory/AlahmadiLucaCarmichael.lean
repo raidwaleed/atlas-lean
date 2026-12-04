@@ -52,7 +52,8 @@ private lemma fermatNumber_dvd_two_pow_sub_one {u t : ℕ} (hut : u < t) :
     refine ⟨2 ^ 2 ^ u - 1, ?_⟩
     have hpow : 2 ^ 2 ^ (u + 1) = (2 ^ 2 ^ u) ^ 2 := by
       rw [pow_succ, pow_mul]
-    rw [Nat.fermatNumber, hpow, show (1 : ℕ) = 1 ^ 2 from rfl, sq_sub_sq]
+    rw [Nat.fermatNumber, hpow]
+    simpa only [one_pow] using sq_sub_sq (2 ^ 2 ^ u) 1
   obtain ⟨k, hk⟩ := Nat.pow_dvd_pow 2 (Nat.succ_le_of_lt hut)
   have h2 : 2 ^ 2 ^ (u + 1) - 1 ∣ 2 ^ 2 ^ t - 1 := by
     rw [hk, pow_mul]
@@ -75,7 +76,7 @@ private lemma fermatProd_dvd_two_pow_sub_one {S : Finset ℕ} {t : ℕ} (ht : �
 
 private lemma coprime_fermatProd_fermatNumber {S : Finset ℕ} {t : ℕ} (ht : t ∉ S) :
     Nat.Coprime (∏ u ∈ S, Nat.fermatNumber u) (Nat.fermatNumber t) :=
-  Nat.Coprime.prod_left fun u hu ↦
+  Nat.Coprime.prod_left fun _ hu ↦
     Nat.coprime_fermatNumber_fermatNumber (fun h ↦ ht (h ▸ hu))
 
 private lemma fermatProd_two_pow_order {S : Finset ℕ} {t : ℕ} (ht : ∀ u ∈ S, u ≤ t) :
@@ -96,7 +97,8 @@ private lemma fermatProd_two_pow_order {S : Finset ℕ} {t : ℕ} (ht : ∀ u �
       simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow (2 ^ 2 ^ t) 1 2
     have hd2 : Nat.fermatNumber t ∣ 2 ^ (2 * 2 ^ t) - 1 := by
       refine ⟨2 ^ 2 ^ t - 1, ?_⟩
-      rw [Nat.fermatNumber, mul_comm 2 (2 ^ t), pow_mul, show (1 : ℕ) = 1 ^ 2 from rfl, sq_sub_sq]
+      rw [Nat.fermatNumber, mul_comm 2 (2 ^ t), pow_mul]
+      simpa only [one_pow] using sq_sub_sq (2 ^ 2 ^ t) 1
     rw [hQ]
     exact hcop.mul_dvd_of_dvd_of_dvd hd1' hd2
   · have hd1 : (∏ u ∈ S, Nat.fermatNumber u) ∣ 2 ^ 2 ^ t - 1 :=
@@ -159,7 +161,7 @@ private lemma fermatProd_mod_bound (N : ℕ) :
       have h2T_dvd : Q ∣ 2 ^ (2 * T) - 1 :=
         fermatProd_two_pow_order fun u hu ↦ S.le_max' u hu
       have h2T_mod : 2 ^ (2 * T) ≡ 1 [MOD Q] :=
-        Nat.modEq_of_dvd' Nat.one_le_two_pow h2T_dvd
+        (Nat.modEq_of_dvd' Nat.one_le_two_pow h2T_dvd).symm
       have hT_pos : 0 < 2 * T := Nat.mul_pos (by decide) (Nat.two_pow_pos t)
       let j := k % (2 * T)
       have hj_lt : j < 2 * T := Nat.mod_lt k hT_pos
@@ -385,7 +387,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
       have hq1_dvd : q - 1 ∣ 2 ^ n * p := by
         simpa only [m, Nat.add_sub_cancel] using hDiv q hq hqm
       let k := v q
-      let u := Nat.ordCompl[2] (q - 1)
+      let u := ordCompl[2] (q - 1)
       have hku : 2 ^ k * u = q - 1 := Nat.ordProj_mul_ordCompl_eq_self (q - 1) 2
       have hu_odd : Odd u :=
         not_even_iff_odd.mp (mt Even.two_dvd (Nat.not_dvd_ordCompl Nat.prime_two hq1_ne))
@@ -393,7 +395,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
         (Nat.prime_two.dvd_iff_one_le_factorization hq1_ne).mp hq1_even
       have hk_le : k ≤ n := by
         have h2k : 2 ^ k ∣ 2 ^ n * p := dvd_trans ⟨u, hku.symm⟩ hq1_dvd
-        have hcop : Nat.Coprime (2 ^ k) p := hodd.coprime_two_right.pow_left k
+        have hcop : Nat.Coprime (2 ^ k) p := hodd.coprime_two_left.pow_left k
         exact (Nat.pow_dvd_pow_iff_le_right Nat.one_lt_two).mp (hcop.dvd_of_dvd_mul_right h2k)
       have hu_dvd : u ∣ p := by
         have hudvd : u ∣ 2 ^ n * p := dvd_trans ⟨2 ^ k, by rw [mul_comm, hku]⟩ hq1_dvd
@@ -485,7 +487,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
           have := hq₀_prime.two_le
           omega
         have hq₀1_ne : q₀ - 1 ≠ 0 := by omega
-        let u₀ := Nat.ordCompl[2] (q₀ - 1)
+        let u₀ := ordCompl[2] (q₀ - 1)
         have hku₀ : 2 ^ a₀ * u₀ = q₀ - 1 := by
           simpa [v, hq₀_v] using Nat.ordProj_mul_ordCompl_eq_self (q₀ - 1) 2
         have hu₀_odd : Odd u₀ :=
@@ -526,8 +528,9 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
     let Q := ∏ q ∈ A_primes, q
     let R := ∏ q ∈ B_primes, q
     have hQR_eq : Q * R = m := by
+      rw [mul_comm Q R]
       simpa only [Q, R, A_primes, B_primes, Nat.prod_primeFactors_of_squarefree hSF] using
-        Finset.prod_filter_mul_prod_filter_not m.primeFactors (fun q ↦ ¬p ∣ q - 1) (fun q ↦ q)
+        Finset.prod_filter_mul_prod_filter_not m.primeFactors (fun q ↦ p ∣ q - 1) (fun q ↦ q)
     have hQR_cop : Nat.Coprime Q R := by
       refine Nat.Coprime.prod_left fun q₁ hq₁ ↦ Nat.Coprime.prod_right fun q₂ hq₂ ↦ ?_
       have hq₁' := Finset.mem_filter.mp hq₁
@@ -575,7 +578,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
     have hS_t_min : S_t.min' hS_t_ne = t₀ := by
       apply le_antisymm
       · exact S_t.min'_le t₀ ht₀_mem
-      · refine S_t.le_min' t₀ fun t ht ↦ ?_
+      · refine S_t.le_min' hS_t_ne t₀ fun t ht ↦ ?_
         have hft_mem : Nat.fermatNumber t ∈ m.primeFactors :=
           (Finset.mem_filter.mp (Finset.mem_filter.mp ht).2).1
         have hv_ft : v (Nat.fermatNumber t) = 2 ^ t := by
@@ -647,7 +650,7 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
         (Nat.pow_lt_pow_iff_right Nat.one_lt_two).mpr (Nat.lt_succ_self a₀)
       omega
     have h2a₀p_dvd : 2 ^ a₀ * p ∣ Q - 1 :=
-      (hodd.coprime_two_right.pow_left a₀).mul_dvd_of_dvd_of_dvd h2a₀_dvd hp_dvd_Q1
+      (hodd.coprime_two_left.pow_left a₀).mul_dvd_of_dvd_of_dvd h2a₀_dvd hp_dvd_Q1
     obtain ⟨x, hx⟩ := h2a₀p_dvd
     have hx_odd : Odd x := by
       rw [← not_even_iff_odd]
@@ -693,7 +696,8 @@ theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one (n : ℕ) {p : ℕ}
       rw [hQ_fermat]
       exact fermatProd_two_pow_order fun u hu ↦ S_t.le_max' u hu
     have h2nk_dvd : Q ∣ 2 ^ (n + k) - 1 := by
-      have hmod : 2 ^ (2 * T) ≡ 1 [MOD Q] := Nat.modEq_of_dvd' Nat.one_le_two_pow h2T_dvd
+      have hmod : 2 ^ (2 * T) ≡ 1 [MOD Q] :=
+        (Nat.modEq_of_dvd' Nat.one_le_two_pow h2T_dvd).symm
       have hpow : 2 ^ (n + k) ≡ 1 [MOD Q] := by
         rw [hnk_eq, pow_mul]
         simpa only [one_pow] using hmod.pow n
