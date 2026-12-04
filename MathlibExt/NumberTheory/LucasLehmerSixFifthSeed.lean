@@ -259,10 +259,8 @@ private theorem mersenne_prime_of_dvd_lehmerV_half {n : ℕ} (h5 : 5 ≤ n)
     exact_mod_cast this
   have h21 : (2 ^ (n - 1) : ℤ) = 2 * (2 ^ (n - 2) : ℤ) := by
     rw [show n - 1 = (n - 2) + 1 by omega, pow_succ']
-    push_cast
   have h20 : (2 ^ n : ℤ) = 4 * (2 ^ (n - 2) : ℤ) := by
     rw [show n = (n - 2) + 2 by omega, pow_add]
-    push_cast
     ring
   have hle' : (2 ^ (n - 1) : ℤ) ≤ (p : ℤ) + 1 := by exact_mod_cast hle
   have hsq' : (p : ℤ) ^ 2 < (2 ^ n : ℤ) := by exact_mod_cast lt_of_le_of_lt hsq hlt
