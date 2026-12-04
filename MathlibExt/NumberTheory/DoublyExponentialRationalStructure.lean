@@ -90,7 +90,7 @@ theorem pseudoGreedyExpansion_rational_structure {p q : ℕ} (hp : 0 < p)
     dsimp only [d]
     rw [Finset.prod_range_succ, mul_assoc]
   let cInt : ℕ → ℤ := fun n => Nat.rec (p : ℤ) (fun k t => t * a k - d k) n
-  have hc_rem (n : ℕ) : pseudoGreedyRemainder r n = (cInt n : ℝ) / (d n : ℝ) := by
+  have hc_rem (n : ℕ) : pseudoGreedyRemainder r n = (Int.cast (cInt n) : ℝ) / (d n : ℝ) := by
     induction n with
     | zero =>
       dsimp only [pseudoGreedyRemainder, cInt, d]
@@ -98,17 +98,17 @@ theorem pseudoGreedyExpansion_rational_structure {p q : ℕ} (hp : 0 < p)
       rfl
     | succ n ih =>
       rw [pseudoGreedyRemainder_succ, ih, hd_succ]
-      change (cInt n : ℝ) / (d n : ℝ) - 1 / (a n : ℝ) =
-        ((cInt n * a n - d n : ℤ) : ℝ) / ((d n * a n : ℤ) : ℝ)
+      change (Int.cast (cInt n) : ℝ) / (d n : ℝ) - 1 / (a n : ℝ) =
+        (Int.cast (cInt n * a n - d n) : ℝ) / (Int.cast (d n * a n) : ℝ)
       push_cast
       have hdne : (d n : ℝ) ≠ 0 := (hd_real n).ne'
       have hane : (a n : ℝ) ≠ 0 := (ha_real n).ne'
       rw [eq_div_iff (mul_ne_zero hdne hane)]
       calc
-        ((cInt n : ℝ) / (d n : ℝ) - 1 / (a n : ℝ)) * ((d n : ℝ) * (a n : ℝ))
-            = ((cInt n : ℝ) / (d n : ℝ) * (d n : ℝ)) * (a n : ℝ) -
+        ((Int.cast (cInt n) : ℝ) / (d n : ℝ) - 1 / (a n : ℝ)) * ((d n : ℝ) * (a n : ℝ))
+            = ((Int.cast (cInt n) : ℝ) / (d n : ℝ) * (d n : ℝ)) * (a n : ℝ) -
               (d n : ℝ) * (1 / (a n : ℝ) * (a n : ℝ)) := by ring
-        _ = (cInt n : ℝ) * (a n : ℝ) - (d n : ℝ) := by
+        _ = (Int.cast (cInt n) : ℝ) * (a n : ℝ) - (d n : ℝ) := by
             rw [div_mul_cancel₀ _ hdne, div_mul_cancel₀ _ hane, mul_one]
   have hcInt_pos (n : ℕ) : 0 < cInt n := by
     have hpos := hrem_pos n
