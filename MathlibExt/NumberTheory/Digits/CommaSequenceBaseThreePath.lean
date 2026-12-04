@@ -178,25 +178,6 @@ private theorem evalSegAux_zero (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m
   rw [evalSegAux, ite_eq_left (hseg m).choose_spec.1]
   exact (hseg m).choose_spec.2.choose_spec.1
 
-private theorem evalSegAux_congr (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m + 1))) :
-    ∀ fuel₁ fuel₂ m n, n < fuel₁ → n < fuel₂ →
-      evalSegAux p hseg fuel₁ m n = evalSegAux p hseg fuel₂ m n := by
-  intro fuel₁
-  induction fuel₁ with
-  | zero => intro _ _ _ h; omega
-  | succ fuel₁ ih =>
-    intro fuel₂ m n hn1 hn2
-    cases fuel₂ with
-    | zero => omega
-    | succ fuel₂ =>
-      conv_lhs => rw [evalSegAux]
-      conv_rhs => rw [evalSegAux]
-      by_cases hlt : n < (hseg m).choose
-      · rw [ite_eq_left hlt, ite_eq_left hlt]
-      · rw [ite_eq_right hlt, ite_eq_right hlt]
-        have hpos : 0 < (hseg m).choose := (hseg m).choose_spec.1
-        exact ih fuel₂ (m + 1) (n - (hseg m).choose) (by omega) (by omega)
-
 private theorem evalSegAux_step (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m + 1))) :
     ∀ fuel m n, n + 1 ≤ fuel →
       IsChild (evalSegAux p hseg fuel m n) (evalSegAux p hseg (fuel + 1) m (n + 1)) := by
@@ -220,8 +201,9 @@ private theorem evalSegAux_step (p : ℕ → ℕ) (hseg : ∀ m, Seg (p m) (p (m
     · by_cases h2 : n < len
       · have heq : n + 1 = len := by omega
         rw [ite_eq_left h2, ite_eq_right h1, show n + 1 - len = 0 by omega,
-          evalSegAux_zero, ← hft, ← heq]
-        exact hfs n h2
+          evalSegAux_zero]
+        have hfn : f (n + 1) = p (m + 1) := (congrArg f heq).trans hft
+        exact (congrArg (IsChild (f n)) hfn).mp (hfs n h2)
       · rw [ite_eq_right h2, ite_eq_right h1, show n + 1 - len = n - len + 1 by omega]
         exact ih (m + 1) (n - len) (by omega)
 
@@ -253,15 +235,11 @@ private theorem existsUnique_of_segChain (p : ℕ → ℕ) (hseg : ∀ m, Seg (p
     ∃! a : ℕ → ℕ, a 0 = p 0 ∧ IsPath a := by
   refine ⟨fun n => evalSegAux p hseg (n + 1) 0 n, ⟨evalSegAux_zero p hseg 0 0, ?_⟩, ?_⟩
   · intro n
-    dsimp only
-    have hcongr : evalSegAux p hseg (n + 1) 0 n = evalSegAux p hseg (n + 2) 0 n :=
-      evalSegAux_congr p hseg (n + 1) (n + 2) 0 n (by omega) (by omega)
-    rw [hcongr]
-    exact evalSegAux_step p hseg (n + 2) 0 n (by omega)
+    exact evalSegAux_step p hseg (n + 1) 0 n (by omega)
   · rintro a ⟨ha0, hap⟩
     ext n
-    rw [← Nat.zero_add n]
-    exact evalSegAux_uniq p hseg hap (n + 1) 0 0 n (by omega) ha0
+    have huniq := evalSegAux_uniq p hseg hap (n + 1) 0 0 n (by omega) ha0
+    rwa [Nat.zero_add] at huniq
 
 private theorem commaMsd_three_one {k m : ℕ} (hlo : 3 ^ k ≤ m) (hhi : m < 2 * 3 ^ k) :
     commaMsd 3 m = 1 :=
@@ -485,20 +463,17 @@ private theorem exactSeg_d1_loop {k s : ℕ} (hk : 3 ≤ k) (hs : 3 ^ k ≤ s) (
     have hx53 : (x + 5) % 3 = 2 :=
       eq_mod_three_of_eq (by decide) (q := s / 3 + 4 * T + 1) (by omega)
     have hs1 : ExactSeg x (x + 1) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_one_of_bounds (k := k) (by omega) (by rw [hx3]; omega)
-        (by rw [hx3]; omega) m
-      rw [hx3] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_one_of_bounds (k := k) (n := x) (by omega) (by rw [hx3]; omega)
+        (by rw [hx3]; omega), hx3]
+      constructor <;> omega)
     have hs2 : ExactSeg (x + 1) (x + 5) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_one_of_bounds (k := k) (by omega) (by rw [hx13]; omega)
-        (by rw [hx13]; omega) m
-      rw [hx13] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_one_of_bounds (k := k) (n := x + 1) (by omega) (by rw [hx13]; omega)
+        (by rw [hx13]; omega), hx13]
+      constructor <;> omega)
     have hs3 : ExactSeg (x + 5) (x + 12) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_one_of_bounds (k := k) (by omega) (by rw [hx53]; omega)
-        (by rw [hx53]; omega) m
-      rw [hx53] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_one_of_bounds (k := k) (n := x + 5) (by omega) (by rw [hx53]; omega)
+        (by rw [hx53]; omega), hx53]
+      constructor <;> omega)
     have hres := exactSeg_trans ih' (exactSeg_trans hs1 (exactSeg_trans hs2 hs3))
     rw [show x + 12 = s + 12 * (T + 1) by omega,
       show 3 * T + (1 + (1 + 1)) = 3 * (T + 1) by omega] at hres
@@ -520,20 +495,17 @@ private theorem exactSeg_d2_loop {k s : ℕ} (hk : 2 ≤ k) (hs : 2 * 3 ^ k ≤ 
     have hx103 : (x + 10) % 3 = 1 :=
       eq_mod_three_of_eq (by decide) (q := s / 3 + 5 * T + 3) (by omega)
     have hs1 : ExactSeg x (x + 2) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hx3]; omega)
-        (by rw [hx3]; omega) m
-      rw [hx3] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_two_of_bounds (k := k) (n := x) (by omega) (by rw [hx3]; omega)
+        (by rw [hx3]; omega), hx3]
+      constructor <;> omega)
     have hs2 : ExactSeg (x + 2) (x + 10) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hx23]; omega)
-        (by rw [hx23]; omega) m
-      rw [hx23] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_two_of_bounds (k := k) (n := x + 2) (by omega) (by rw [hx23]; omega)
+        (by rw [hx23]; omega), hx23]
+      constructor <;> omega)
     have hs3 : ExactSeg (x + 10) (x + 15) 1 := exactSeg_step (fun m => by
-      have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hx103]; omega)
-        (by rw [hx103]; omega) m
-      rw [hx103] at h
-      exact h.trans (by constructor <;> omega))
+      rw [isChild_eq_two_of_bounds (k := k) (n := x + 10) (by omega) (by rw [hx103]; omega)
+        (by rw [hx103]; omega), hx103]
+      constructor <;> omega)
     have hres := exactSeg_trans ih' (exactSeg_trans hs1 (exactSeg_trans hs2 hs3))
     rw [show x + 15 = s + 15 * (T + 1) by omega,
       show 3 * T + (1 + (1 + 1)) = 3 * (T + 1) by omega] at hres
@@ -777,15 +749,13 @@ private theorem seg_d1_entry_two {k : ℕ} (hk : 3 ≤ k) : Seg (3 ^ k - 2) (3 ^
     eq_mod_three_of_eq (by decide) (q := 3 ^ (k - 1) - 1) (by omega)
   have hm2 : (3 ^ k + 2) % 3 = 2 := eq_mod_three_of_eq (by decide) (q := 3 ^ (k - 1)) (by omega)
   have s1 : Seg (3 ^ k - 2) (3 ^ k + 2) := seg_step (fun m => by
-    have h := isChild_eq_one_of_bounds (k := k) (by omega) (by rw [hm1]; omega)
-      (by rw [hm1]; omega) m
-    rw [hm1] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_one_of_bounds (k := k) (n := 3 ^ k - 2) (by omega)
+      (by rw [hm1]; omega) (by rw [hm1]; omega), hm1]
+    constructor <;> omega)
   have s2 : Seg (3 ^ k + 2) (3 ^ k + 9) := seg_step (fun m => by
-    have h := isChild_eq_one_of_bounds (k := k) (by omega) (by rw [hm2]; omega)
-      (by rw [hm2]; omega) m
-    rw [hm2] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_one_of_bounds (k := k) (n := 3 ^ k + 2) (by omega)
+      (by rw [hm2]; omega) (by rw [hm2]; omega), hm2]
+    constructor <;> omega)
   exact seg_trans s1 s2
 
 private theorem seg_d1_entry_four {k : ℕ} (hk : 3 ≤ k) : Seg (3 ^ k - 4) (3 ^ k + 3) := by
@@ -809,15 +779,13 @@ private theorem seg_d2_entry_one {k : ℕ} (hk : 3 ≤ k) :
   have hm2 : (2 * 3 ^ k + 7) % 3 = 1 :=
     eq_mod_three_of_eq (by decide) (q := 2 * 3 ^ (k - 1) + 2) (by omega)
   have s1 : Seg (2 * 3 ^ k - 1) (2 * 3 ^ k + 7) := seg_step (fun m => by
-    have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hm1]; omega)
-      (by rw [hm1]; omega) m
-    rw [hm1] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k - 1) (by omega)
+      (by rw [hm1]; omega) (by rw [hm1, h3]; omega), hm1]
+    constructor <;> omega)
   have s2 : Seg (2 * 3 ^ k + 7) (2 * 3 ^ k + 12) := seg_step (fun m => by
-    have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hm2]; omega)
-      (by rw [hm2]; omega) m
-    rw [hm2] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 7) (by omega)
+      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2]
+    constructor <;> omega)
   exact seg_trans s1 s2
 
 private theorem seg_d2_entry_two {k : ℕ} (hk : 3 ≤ k) :
@@ -841,15 +809,13 @@ private theorem seg_d2_entry_four {k : ℕ} (hk : 3 ≤ k) :
   have hm2 : (2 * 3 ^ k + 4) % 3 = 1 :=
     eq_mod_three_of_eq (by decide) (q := 2 * 3 ^ (k - 1) + 1) (by omega)
   have s1 : Seg (2 * 3 ^ k - 4) (2 * 3 ^ k + 4) := seg_step (fun m => by
-    have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hm1]; omega)
-      (by rw [hm1]; omega) m
-    rw [hm1] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k - 4) (by omega)
+      (by rw [hm1]; omega) (by rw [hm1, h3]; omega), hm1]
+    constructor <;> omega)
   have s2 : Seg (2 * 3 ^ k + 4) (2 * 3 ^ k + 9) := seg_step (fun m => by
-    have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hm2]; omega)
-      (by rw [hm2]; omega) m
-    rw [hm2] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 4) (by omega)
+      (by rw [hm2]; omega) (by rw [hm2, h3]; omega), hm2]
+    constructor <;> omega)
   exact seg_trans s1 s2
 
 private theorem seg_d2_entry_seven {k : ℕ} (hk : 3 ≤ k) :
@@ -862,10 +828,9 @@ private theorem seg_d2_entry_seven {k : ℕ} (hk : 3 ≤ k) :
   have s1 : Seg (2 * 3 ^ k - 7) (2 * 3 ^ k + 1) :=
     seg_step (isChild_two_mul_pow_sub_seven (k := k) (by omega))
   have s2 : Seg (2 * 3 ^ k + 1) (2 * 3 ^ k + 6) := seg_step (fun m => by
-    have h := isChild_eq_two_of_bounds (k := k) (by omega) (by rw [hm]; omega)
-      (by rw [hm]; omega) m
-    rw [hm] at h
-    exact h.trans (by constructor <;> omega))
+    rw [isChild_eq_two_of_bounds (k := k) (n := 2 * 3 ^ k + 1) (by omega)
+      (by rw [hm]; omega) (by rw [hm, h3]; omega), hm]
+    constructor <;> omega)
   exact seg_trans s1 s2
 
 private theorem d1_mod3_zero {k : ℕ} (hk : 2 ≤ k) : 3 ^ k % 3 = 0 := by
