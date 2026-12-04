@@ -30,11 +30,13 @@ of natural numbers satisfying `n! + 1 = x ^ 2` with `x - 1` or `x + 1` being `7`
 For `n ≥ 49`, the `7`-free neighbour `y ∈ {x - 1, x + 1}` satisfies `y.factorization 2 ≤ 1`
 (since `2 ^ 8 ∣ n!`) and has no odd prime factor `p ≤ n / 7` (since `gcd(x - 1, x + 1) ≤ 2`
 forces `p ^ (n!).factorization p ∣ y`), while every remaining prime factor satisfies `n < p ^ 2`.
-Using `Nat.primorial_le_four_pow` and the lower bound `(n / 3) ^ n ≤ n!` reduces the problem
+Using `primorial_le_four_pow` and the lower bound `(n / 3) ^ n ≤ n!` reduces the problem
 to `n < 2700`. The interval `49 ≤ n < 2700` is eliminated in 18 subintervals by bounding the
 odd-prime product via small-factor sieving, and `8 ≤ n ≤ 48` is eliminated by quadratic
 non-residuosity modulo small primes `q > n`.
 -/
+
+open Nat
 
 namespace MetaMathlibExt
 
@@ -256,9 +258,9 @@ private theorem prod_primes_le_four_pow (n : ℕ) :
                 ≤ ∏ p ∈ Nat.primesLE (n / k), p :=
                   Finset.prod_le_prod_of_subset_of_one_le hsub fun p hp _ =>
                     (Nat.prime_of_mem_primesLE hp).one_le
-            _ = Nat.primorial (n / k) := (Nat.primorial_eq_prod_primesLE (n / k)).symm
-            _ ≤ 4 ^ (n / k) := Nat.primorial_le_four_pow (n / k)
-    _ = 4 ^ (∑ k ∈ Finset.Icc 1 6, n / k) := Finset.prod_pow_eq_pow_sum
+            _ = primorial (n / k) := (primorial_eq_prod_primesLE (n / k)).symm
+            _ ≤ 4 ^ (n / k) := primorial_le_four_pow (n / k)
+    _ = 4 ^ (∑ k ∈ Finset.Icc 1 6, n / k) := Finset.prod_pow_eq_pow_sum _ _ _
 
 private theorem sum_div_le (n : ℕ) :
     20 * (∑ k ∈ Finset.Icc 1 6, n / k) ≤ 49 * n := by
@@ -422,9 +424,11 @@ private theorem prodOdd_eq_finset (ok : ℕ → Bool) (B m len : ℕ) :
   induction len generalizing m with
   | zero => simp [prodOdd]
   | succ len ih =>
-    rw [Finset.prod_range_succ', prodOdd, ih]
-    simp only [mul_zero, add_zero, Nat.mul_add, Nat.add_assoc]
-    rw [mul_comm]
+    rw [Finset.prod_range_succ', prodOdd, ih, mul_comm]
+    simp only [mul_zero, add_zero]
+    congr 1
+    refine Finset.prod_congr rfl fun k _ => ?_
+    rw [show m + 2 + 2 * k = m + 2 * (k + 1) by omega]
 
 private theorem primes_prod_le_prodOdd8 (ok : ℕ → Bool)
     (A B m0 k8 n : ℕ) (hnA : A ≤ n) (hnB : n ≤ B) (hA49 : 49 ≤ A)
@@ -472,6 +476,7 @@ private theorem primes_prod_le_prodOdd8 (ok : ℕ → Bool)
   have h3 : ∏ m ∈ T, term ok B m = prodOdd8 ok B m0 k8 := by
     have hinj : Set.InjOn (fun i => m0 + 2 * i) (Finset.range (8 * k8)) := by
       intro i _ j _ h
+      dsimp only at h
       omega
     dsimp only [T]
     rw [Finset.prod_image hinj, ← prodOdd_eq_finset, ← prodOdd8_eq_prodOdd]
