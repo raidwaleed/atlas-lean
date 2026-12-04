@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.PowerFree
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.NumberTheory.Primorial
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
@@ -199,10 +200,11 @@ private theorem exists_y_bound {n x : ℕ} (hn : 49 ≤ n) (hsol : n ! + 1 = x ^
     refine ⟨⟨?_, hp⟩, hn7p⟩
     exact hp.dvd_factorial.mp (hpy.trans ⟨z, hyz.symm⟩)
   have hsplit : y ≤ 2 * ∏ p ∈ y.primeFactors.erase 2, p ^ y.factorization p := by
-    rw [Nat.prod_primeFactors_pow_factorization hy0]
+    nth_rw 1 [Nat.prod_primeFactors_pow_factorization hy0]
     by_cases h2 : 2 ∈ y.primeFactors
     · rw [← Finset.mul_prod_erase y.primeFactors (fun p => p ^ y.factorization p) h2]
-      exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) hy2_le)
+      exact Nat.mul_le_mul_right _
+        ((Nat.pow_le_pow_right (by decide : 0 < 2) hy2_le).trans_eq (pow_one 2))
     · rw [Finset.erase_eq_of_notMem h2]
       exact Nat.le_mul_of_pos_left _ (by decide)
   refine hsplit.trans (Nat.mul_le_mul_left 2 ?_)
@@ -301,7 +303,10 @@ private theorem real_div_three_pow_le_factorial (n : ℕ) :
         _ ≤ (3 * (((n + 1 : ℕ) : ℝ) / 3) ^ (n + 1)) * (((n + 2 : ℕ) : ℝ) / 3) := by gcongr
         _ = ((n + 2 : ℕ) : ℝ) * (((n + 1 : ℕ) : ℝ) / 3) ^ (n + 1) := by ring
         _ ≤ ((n + 2 : ℕ) : ℝ) * ((n + 1)! : ℝ) := mul_le_mul_of_nonneg_left ih (by positivity)
-        _ = (((n + 2)! : ℕ) : ℝ) := by rw [Nat.factorial_succ]; push_cast; ring
+        _ = (((n + 2)! : ℕ) : ℝ) := by
+            rw [Nat.factorial_succ]
+            simp only [Nat.succ_eq_add_one, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+            ring
 
 private theorem div_three_pow_le_factorial (n : ℕ) : (n / 3) ^ n ≤ n ! := by
   have h1 : ((n / 3 : ℕ) : ℝ) ≤ (n : ℝ) / 3 := by
@@ -419,6 +424,13 @@ private theorem prodOdd8_eq_prodOdd (ok : ℕ → Bool) (B m k : ℕ) :
     simp only [prodOdd, Nat.add_assoc, ih]
     ring
 
+private theorem prodOdd8_add (ok : ℕ → Bool) (B m a b : ℕ) :
+    prodOdd8 ok B m (a + b) = prodOdd8 ok B m a * prodOdd8 ok B (m + 16 * a) b := by
+  rw [prodOdd8_eq_prodOdd, prodOdd8_eq_prodOdd, prodOdd8_eq_prodOdd,
+    Nat.mul_add, prodOdd_add]
+  congr 1
+  rw [show m + 2 * (8 * a) = m + 16 * a by omega]
+
 private theorem prodOdd_eq_finset (ok : ℕ → Bool) (B m len : ℕ) :
     prodOdd ok B m len = ∏ i ∈ Finset.range len, term ok B (m + 2 * i) := by
   induction len generalizing m with
@@ -471,8 +483,10 @@ private theorem primes_prod_le_prodOdd8 (ok : ℕ → Bool)
     simp only [T, Finset.mem_image] at hm
     obtain ⟨i, _, rfl⟩ := hm
     dsimp only [term]
-    by_cases hokm : ok (m0 + 2 * i) <;> simp [hokm]
-    exact Nat.one_le_pow _ _ (by omega)
+    by_cases hokm : ok (m0 + 2 * i) = true
+    · simp only [hokm, ↓reduceIte]
+      exact Nat.one_le_pow _ _ (by omega)
+    · simp only [hokm, ↓reduceIte, le_rfl]
   have h3 : ∏ m ∈ T, term ok B m = prodOdd8 ok B m0 k8 := by
     have hinj : Set.InjOn (fun i => m0 + 2 * i) (Finset.range (8 * k8)) := by
       intro i _ j _ h
@@ -499,21 +513,128 @@ private theorem interval_elim_fact (ok : ℕ → Bool)
   omega
 
 private theorem interval_elim_pow (ok : ℕ → Bool)
-    (A B m0 k8 n x : ℕ) (hnA : A ≤ n) (hnB : n ≤ B) (hA49 : 49 ≤ A)
+    (A B m0 k8 M n x : ℕ) (hnA : A ≤ n) (hnB : n ≤ B) (hA49 : 49 ≤ A)
     (hm0_odd : m0 % 2 = 1) (hm0_lo : A / 7 < m0) (hm0_hi : m0 ≤ A / 7 + 2)
     (hB_cov : B < m0 + 2 * (8 * k8))
     (hok : ∀ p : ℕ, p.Prime → m0 ≤ p → ok p = true)
+    (hM : prodOdd8 ok B m0 k8 ≤ M)
     (hsol : n ! + 1 = x ^ 2)
     (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7)
-    (hcheck : (2 * prodOdd8 ok B m0 k8 + 1) ^ 2 ≤ (A / 3) ^ A) : False := by
+    (hcheck : (2 * M + 1) ^ 2 ≤
+      ((A / 3) ^ 100) ^ (A / 100) * (A / 3) ^ (A % 100)) : False := by
   obtain ⟨y, hy1, hy2⟩ := exists_y_bound (hA49.trans hnA) hsol hfree
-  have hy3 : y ≤ 2 * prodOdd8 ok B m0 k8 := hy2.trans (Nat.mul_le_mul_left 2
-    (primes_prod_le_prodOdd8 ok A B m0 k8 n hnA hnB hA49 hm0_odd hm0_lo hm0_hi hB_cov hok))
-  have hsq : (y + 1) ^ 2 ≤ (2 * prodOdd8 ok B m0 k8 + 1) ^ 2 :=
+  have hy3 : y ≤ 2 * M := hy2.trans (Nat.mul_le_mul_left 2
+    ((primes_prod_le_prodOdd8 ok A B m0 k8 n hnA hnB hA49 hm0_odd hm0_lo hm0_hi hB_cov hok).trans
+      hM))
+  have hsq : (y + 1) ^ 2 ≤ (2 * M + 1) ^ 2 :=
     Nat.pow_le_pow_left (by omega) 2
+  have hpow : ((A / 3) ^ 100) ^ (A / 100) * (A / 3) ^ (A % 100) = (A / 3) ^ A := by
+    rw [← pow_mul, ← pow_add, show 100 * (A / 100) + A % 100 = A by omega]
   have hfact : (A / 3) ^ A ≤ n ! :=
     (div_three_pow_le_factorial A).trans (Nat.factorial_le hnA)
   omega
+
+private theorem chk_449_0 : prodOdd8 ok47 618 65 20 ≤ 1121 * 10000 ^ 95 * 100 := by decide
+private theorem chk_449_1 : prodOdd8 ok47 618 385 15 ≤ 6619 * 10000 ^ 24 := by decide
+
+private theorem bound_449_618 :
+    prodOdd8 ok47 618 65 35 ≤ (1121 * 10000 ^ 95 * 100) * (6619 * 10000 ^ 24) := by
+  rw [show (35 : ℕ) = 20 + 15 by decide, prodOdd8_add]
+  exact Nat.mul_le_mul chk_449_0 chk_449_1
+
+private theorem elim_449_618 {n x : ℕ} (hn1 : 449 ≤ n) (hn2 : n ≤ 618) (hsol : n ! + 1 = x ^ 2)
+    (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7) : False :=
+  interval_elim_pow ok47 449 618 65 35 _ n x hn1 hn2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (fun p hp hmp => ok47_of_prime hp (by omega)) bound_449_618
+    hsol hfree (by decide)
+
+private theorem chk_619_0 : prodOdd8 ok47 885 89 20 ≤ 2754 * 10000 ^ 121 * 1000 := by decide
+private theorem chk_619_1 : prodOdd8 ok47 885 409 20 ≤ 1046 * 10000 ^ 37 * 100 := by decide
+private theorem chk_619_2 : prodOdd8 ok47 885 729 10 ≤ 6121 * 10000 ^ 16 * 100 := by decide
+
+private theorem bound_619_885 :
+    prodOdd8 ok47 885 89 50 ≤
+      (2754 * 10000 ^ 121 * 1000) *
+        ((1046 * 10000 ^ 37 * 100) * (6121 * 10000 ^ 16 * 100)) := by
+  rw [show (50 : ℕ) = 20 + (20 + 10) by decide, prodOdd8_add, prodOdd8_add]
+  exact Nat.mul_le_mul chk_619_0 (Nat.mul_le_mul chk_619_1 chk_619_2)
+
+private theorem elim_619_885 {n x : ℕ} (hn1 : 619 ≤ n) (hn2 : n ≤ 885) (hsol : n ! + 1 = x ^ 2)
+    (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7) : False :=
+  interval_elim_pow ok47 619 885 89 50 _ n x hn1 hn2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (fun p hp hmp => ok47_of_prime hp (by omega)) bound_619_885
+    hsol hfree (by decide)
+
+private theorem chk_886_0 : prodOdd8 ok47 1305 127 20 ≤ 4142 * 10000 ^ 157 * 100 := by decide
+private theorem chk_886_1 : prodOdd8 ok47 1305 447 20 ≤ 5001 * 10000 ^ 55 := by decide
+private theorem chk_886_2 : prodOdd8 ok47 1305 767 20 ≤ 2440 * 10000 ^ 32 * 100 := by decide
+private theorem chk_886_3 : prodOdd8 ok47 1305 1087 14 ≤ 3643 * 10000 ^ 24 * 100 := by decide
+
+private theorem bound_886_1305 :
+    prodOdd8 ok47 1305 127 74 ≤
+      (4142 * 10000 ^ 157 * 100) * ((5001 * 10000 ^ 55) *
+        ((2440 * 10000 ^ 32 * 100) * (3643 * 10000 ^ 24 * 100))) := by
+  rw [show (74 : ℕ) = 20 + (20 + (20 + 14)) by decide, prodOdd8_add, prodOdd8_add, prodOdd8_add]
+  exact Nat.mul_le_mul chk_886_0 (Nat.mul_le_mul chk_886_1
+    (Nat.mul_le_mul chk_886_2 chk_886_3))
+
+private theorem elim_886_1305 {n x : ℕ} (hn1 : 886 ≤ n) (hn2 : n ≤ 1305) (hsol : n ! + 1 = x ^ 2)
+    (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7) : False :=
+  interval_elim_pow ok47 886 1305 127 74 _ n x hn1 hn2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (fun p hp hmp => ok47_of_prime hp (by omega)) bound_886_1305
+    hsol hfree (by decide)
+
+private theorem chk_1306_0 : prodOdd8 ok47 2026 187 20 ≤ 8380 * 10000 ^ 197 * 100 := by decide
+private theorem chk_1306_1 : prodOdd8 ok47 2026 507 20 ≤ 1514 * 10000 ^ 83 * 100 := by decide
+private theorem chk_1306_2 : prodOdd8 ok47 2026 827 20 ≤ 3506 * 10000 ^ 53 * 100 := by decide
+private theorem chk_1306_3 : prodOdd8 ok47 2026 1147 20 ≤ 8277 * 10000 ^ 32 * 100 := by decide
+private theorem chk_1306_4 : prodOdd8 ok47 2026 1467 20 ≤ 1463 * 10000 ^ 34 * 100 := by decide
+private theorem chk_1306_5 : prodOdd8 ok47 2026 1787 15 ≤ 2575 * 10000 ^ 23 * 1000 := by decide
+
+private theorem bound_1306_2026 :
+    prodOdd8 ok47 2026 187 115 ≤
+      (8380 * 10000 ^ 197 * 100) * ((1514 * 10000 ^ 83 * 100) *
+        ((3506 * 10000 ^ 53 * 100) * ((8277 * 10000 ^ 32 * 100) *
+          ((1463 * 10000 ^ 34 * 100) * (2575 * 10000 ^ 23 * 1000))))) := by
+  rw [show (115 : ℕ) = 20 + (20 + (20 + (20 + (20 + 15)))) by decide]
+  iterate 5 rw [prodOdd8_add]
+  exact Nat.mul_le_mul chk_1306_0 (Nat.mul_le_mul chk_1306_1 (Nat.mul_le_mul chk_1306_2
+    (Nat.mul_le_mul chk_1306_3 (Nat.mul_le_mul chk_1306_4 chk_1306_5))))
+
+private theorem elim_1306_2026 {n x : ℕ} (hn1 : 1306 ≤ n) (hn2 : n ≤ 2026)
+    (hsol : n ! + 1 = x ^ 2)
+    (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7) : False :=
+  interval_elim_pow ok47 1306 2026 187 115 _ n x hn1 hn2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (fun p hp hmp => ok47_of_prime hp (by omega)) bound_1306_2026
+    hsol hfree (by decide)
+
+private theorem chk_2027_0 : prodOdd8 ok47 2699 291 20 ≤ 5481 * 10000 ^ 187 * 10 := by decide
+private theorem chk_2027_1 : prodOdd8 ok47 2699 611 20 ≤ 1474 * 10000 ^ 105 * 100 := by decide
+private theorem chk_2027_2 : prodOdd8 ok47 2699 931 20 ≤ 1752 * 10000 ^ 69 := by decide
+private theorem chk_2027_3 : prodOdd8 ok47 2699 1251 20 ≤ 8061 * 10000 ^ 43 := by decide
+private theorem chk_2027_4 : prodOdd8 ok47 2699 1571 20 ≤ 1491 * 10000 ^ 34 := by decide
+private theorem chk_2027_5 : prodOdd8 ok47 2699 1891 20 ≤ 1408 * 10000 ^ 31 * 100 := by decide
+private theorem chk_2027_6 : prodOdd8 ok47 2699 2211 20 ≤ 7483 * 10000 ^ 32 * 1000 := by decide
+private theorem chk_2027_7 : prodOdd8 ok47 2699 2531 11 ≤ 1114 * 10000 ^ 19 * 1000 := by decide
+
+private theorem bound_2027_2699 :
+    prodOdd8 ok47 2699 291 151 ≤
+      (5481 * 10000 ^ 187 * 10) * ((1474 * 10000 ^ 105 * 100) *
+        ((1752 * 10000 ^ 69) * ((8061 * 10000 ^ 43) *
+          ((1491 * 10000 ^ 34) * ((1408 * 10000 ^ 31 * 100) *
+            ((7483 * 10000 ^ 32 * 1000) * (1114 * 10000 ^ 19 * 1000))))))) := by
+  rw [show (151 : ℕ) = 20 + (20 + (20 + (20 + (20 + (20 + (20 + 11)))))) by decide]
+  iterate 7 rw [prodOdd8_add]
+  exact Nat.mul_le_mul chk_2027_0 (Nat.mul_le_mul chk_2027_1 (Nat.mul_le_mul chk_2027_2
+    (Nat.mul_le_mul chk_2027_3 (Nat.mul_le_mul chk_2027_4 (Nat.mul_le_mul chk_2027_5
+      (Nat.mul_le_mul chk_2027_6 chk_2027_7))))))
+
+private theorem elim_2027_2699 {n x : ℕ} (hn1 : 2027 ≤ n) (hn2 : n ≤ 2699)
+    (hsol : n ! + 1 = x ^ 2)
+    (hfree : (x - 1).IsPowerFree 7 ∨ (x + 1).IsPowerFree 7) : False :=
+  interval_elim_pow ok47 2027 2699 291 151 _ n x hn1 hn2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (fun p hp hmp => ok47_of_prime hp (by omega)) bound_2027_2699
+    hsol hfree (by decide)
 
 private theorem not_brocard_between_49_2699 {n x : ℕ} (hn1 : 49 ≤ n) (hn2 : n < 2700)
     (hsol : n ! + 1 = x ^ 2)
@@ -549,34 +670,29 @@ private theorem not_brocard_between_49_2699 {n x : ℕ} (hn1 : 49 ≤ n) (hn2 : 
   · exact interval_elim_fact ok7 119 132 19 8 n x (by omega) h132 (by decide) (by decide)
       (by decide) (by decide) (by decide) (hok7 19 (by decide)) hsol hfree (by decide)
   by_cases h165 : n ≤ 165
-  · exact interval_elim_pow ok19 133 165 21 10 n x (by omega) h165 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok19 21 (by decide)) hsol hfree (by decide)
+  · exact interval_elim_pow ok19 133 165 21 10 _ n x (by omega) h165 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (hok19 21 (by decide)) le_rfl hsol hfree (by decide)
   by_cases h210 : n ≤ 210
-  · exact interval_elim_pow ok19 166 210 25 12 n x (by omega) h210 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok19 25 (by decide)) hsol hfree (by decide)
+  · exact interval_elim_pow ok19 166 210 25 12 _ n x (by omega) h210 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (hok19 25 (by decide)) le_rfl hsol hfree (by decide)
   by_cases h266 : n ≤ 266
-  · exact interval_elim_pow ok19 211 266 31 15 n x (by omega) h266 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok19 31 (by decide)) hsol hfree (by decide)
+  · exact interval_elim_pow ok19 211 266 31 15 _ n x (by omega) h266 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (hok19 31 (by decide)) le_rfl hsol hfree (by decide)
   by_cases h328 : n ≤ 328
-  · exact interval_elim_pow ok19 267 328 39 19 n x (by omega) h328 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok19 39 (by decide)) hsol hfree (by decide)
+  · exact interval_elim_pow ok19 267 328 39 19 _ n x (by omega) h328 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (hok19 39 (by decide)) le_rfl hsol hfree (by decide)
   by_cases h448 : n ≤ 448
-  · exact interval_elim_pow ok47 329 448 49 25 n x (by omega) h448 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok47 49 (by decide)) hsol hfree (by decide)
+  · exact interval_elim_pow ok47 329 448 49 25 _ n x (by omega) h448 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (hok47 49 (by decide)) le_rfl hsol hfree (by decide)
   by_cases h618 : n ≤ 618
-  · exact interval_elim_pow ok47 449 618 65 35 n x (by omega) h618 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok47 65 (by decide)) hsol hfree (by decide)
+  · exact elim_449_618 (by omega) h618 hsol hfree
   by_cases h885 : n ≤ 885
-  · exact interval_elim_pow ok47 619 885 89 50 n x (by omega) h885 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok47 89 (by decide)) hsol hfree (by decide)
+  · exact elim_619_885 (by omega) h885 hsol hfree
   by_cases h1305 : n ≤ 1305
-  · exact interval_elim_pow ok47 886 1305 127 74 n x (by omega) h1305 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok47 127 (by decide)) hsol hfree (by decide)
+  · exact elim_886_1305 (by omega) h1305 hsol hfree
   by_cases h2026 : n ≤ 2026
-  · exact interval_elim_pow ok47 1306 2026 187 115 n x (by omega) h2026 (by decide) (by decide)
-      (by decide) (by decide) (by decide) (hok47 187 (by decide)) hsol hfree (by decide)
-  exact interval_elim_pow ok47 2027 2699 291 151 n x (by omega) (by omega) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (hok47 291 (by decide)) hsol hfree (by decide)
+  · exact elim_1306_2026 (by omega) h2026 hsol hfree
+  exact elim_2027_2699 (by omega) (by omega) hsol hfree
 
 end BrocardRamanujanSevenFree
 
