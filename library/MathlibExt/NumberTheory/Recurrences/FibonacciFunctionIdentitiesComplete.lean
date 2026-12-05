@@ -556,6 +556,7 @@ Then for every integer $j$, $\operatorname{Re} w'(j) = (W_{j+1} + W_{j-1}) \ln \
 
 Since $\tau < 0$, $w(x)$ is $(A \sigma^x - B \tau^x)/\delta$ with $\tau^x$ read on the branch
 $(-\tau)^x e^{i \pi (2m + 1) x}$; this is the generalized Fibonacci function of the journal text.
+The source's theorem is for $p \ne 0$; the case $p = 0$ is an extension proved here.
 
 Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
 Integer Sequences 27 (2024), Article 24.6.2, Theorem 15
