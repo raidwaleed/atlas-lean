@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/latent-factor-markov-networks-for-gene-network-inference/is-fit.md"}], "id": "af_9a112d243707263d7d5667c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LatentFactorPoissonNeighbourhood.isFit"}}]}
