@@ -11,7 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLK
-public import WantedExt.Combinatorics.Enumerative.Partition.PondPendCongruencesWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesComplete
 public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection
