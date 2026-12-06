@@ -33,7 +33,7 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtVFixed
 public import MathlibExt.Combinatorics.Enumerative.ParityRestrictedCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtOddCompositions
 public import MathlibExt.NumberTheory.PadovanSequence
-public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsGeneratingFunctionsWanted
+public import MathlibExt.Combinatorics.Enumerative.ArndtCompositionsGeneratingFunctionsComplete
 
 namespace MetaMathlibExt
 
