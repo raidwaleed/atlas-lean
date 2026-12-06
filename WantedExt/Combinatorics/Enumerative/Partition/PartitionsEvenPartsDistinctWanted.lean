@@ -10,7 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.ModEq
-public import WantedExt.Combinatorics.Enumerative.OverpartitionsOddPartsWanted
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsComplete
 
 namespace MetaMathlibExt
 
