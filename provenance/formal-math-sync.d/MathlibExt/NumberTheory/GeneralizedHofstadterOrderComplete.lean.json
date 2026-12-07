@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "324679264fc67472fca418039eeea0ed279019d90581e7d4ca08172fc196ff5f", "rationale": "Move and prove the remaining 5 theorem_wanted statements from retired WantedExt/NumberTheory/GeneralizedHofstadterOrderWanted.lean with verbatim names, signatures, and docstrings."}
+  ]
+}
