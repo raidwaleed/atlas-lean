@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/Recurrences/FibonacciIntegerFactorialWanted.lean", "disposition": "retired", "line_fingerprint": ["05b959ab0453", "0a30a04e2d72", "16e77f025384", "17546b980ad3", "1f69424a0047", "21f29224bb65", "235687e3d80c", "2ec31a348fb8", "2f04ca07111b", "32c289eb9d8a", "379e6d6f7f4d", "38ef1f9abecf", "3b1d6940d592", "3dff840b8298", "3fb868f0a97e", "42cfdecb85d5", "46554e0e0b50", "4c24d7e7bebf", "4fe7a5b192d1", "535e2b53567c", "583a3a612f3f", "65926905304f", "6982966e8fe3", "6c88ae6d11a9", "6cfee8d5a7c5", "6db1e68a575f", "6f391e3a653c", "739a82a9d019", "80d16c8a353e", "83dfbe60b3b0", "8fd7ab87ed0d", "96bc450c67ea", "97322bf87119", "a33b4be61f33", "ac763f21b191", "adb292778491", "ae898ca71f22", "b5c365f4f4cc", "bec5b0e3f5cf", "c61700233499", "c8458f14b3ad", "c8d3bcbea195", "dc3b223179aa", "e5b5a111e49c", "e93e4a0c131c", "eb8043b4a4c5", "f21da4a696df", "f28184b95557", "f553d5be1128", "f5e02caeb784", "fdc04c2d2638"], "published_sha256": "135b014c90171134702262db878df567f1e7d7e9ea0dbbc4957901d85ad3205c", "upstream_sha256": "43a4f608840c91f55d22f65eb2cc435cff236d6c08beb22487e721159b5fac8e"}
+  ]
+}
