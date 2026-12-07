@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DowkerHalfSumWanted.lean", "disposition": "retired", "line_fingerprint": ["041aa687e56e", "084d89c03d25", "0a3400d3de98", "0f62ba07a42a", "1836c404919b", "1cffe9f1b203", "1e5b335ea8eb", "204f22ed6ab1", "21f29224bb65", "22577c92d3b7", "2438af8e11c6", "2b2cdef3c979", "2d41e5131696", "3159c97e4884", "3876a54d44f4", "38ef1f9abecf", "3dff840b8298", "460b27d55396", "46554e0e0b50", "478c4baced20", "49d97051bc41", "5c85f6b5baaa", "64fb264d9018", "6520b8aaa5d0", "661ba6f3ca0c", "69c47b443ffe", "6ae8c6e7316c", "6db1e68a575f", "6f5c3b164dc7", "7fc543a85dee", "80c3c56e220c", "80d16c8a353e", "957c2996ff46", "98f4540b5a17", "a0ee106dfcd1", "ac279c4fa601", "bb2c6c1bbb66", "c1ebc1aacf57", "cdf62a207fe7", "cf6f526d8aff", "d8936b5f2e7f", "e14a3815d17a", "e6e06ed31c85", "f28184b95557", "f3eb846f18ed", "f5021d30a34f", "f606b12cd7ec", "fdc04c2d2638"], "published_sha256": "eba1362cd8fb46f149d4541393e9cdc393db7ade7d635324ddedf689c141162f", "upstream_sha256": "7a1b90fcd9e34c02501ee852e09f0c8bcd1fb9f625738546ba8587a6d180b585"}
+  ]
+}
