@@ -11,7 +11,7 @@ invariant sets of full measure $X' \subset X$, $Y' \subset Y$ and a measure-pres
 $X' \to Y'$ with measurable inverse intertwining $T$ and $S$; on nonempty spaces such a bijection, extended by a
 constant off $X'$ (and its inverse off $Y'$), gives maps $\pi$ and $\rho$ as above. Unlike an everywhere
 conjugacy, the notion ignores null sets such as the fixed points of a Bernoulli shift, which is why
-[Kolmogorov's non-isomorphism](not-isomorphic-bernoulli-uniform-three-t.md) and
+[Non-isomorphism of the one-sided uniform Bernoulli shifts on three and two symbols](not-isomorphic-bernoulli-uniform-three-t.md) and
 [Ornstein's theorem](ornstein-isomorphism.md) are stated with it.
 [Kolmogorov–Sinai entropy is invariant under it](ks-entropy-eq-of-is-isomorphic-mod0.md), and
 [an everywhere conjugacy by a measure-preserving equivalence is a special case](is-isomorphic-mod0-of-measurable-equiv.md).

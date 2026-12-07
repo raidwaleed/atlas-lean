@@ -44,7 +44,7 @@ Mathematics Subject Classification (MSC2020): 28D20, 37A35.
 - [Entropy of the Bernoulli shift relative to the time-zero partition](entropy-rel-time-zero.md)
 - [Lower bound for the entropy of a Bernoulli shift](of-real-le-ks-entropy-shift.md)
 - [Entropy of a Bernoulli shift](ks-entropy-bernoulli-shift.md)
-- [Kolmogorov's non-isomorphism of Bernoulli schemes](not-isomorphic-bernoulli-uniform-three-t.md)
+- [Non-isomorphism of the one-sided uniform Bernoulli shifts on three and two symbols](not-isomorphic-bernoulli-uniform-three-t.md)
 - [Ornstein's isomorphism theorem](ornstein-isomorphism.md)
 - [Circle rotations have entropy zero](ks-entropy-add-circle-rotation-eq-zero.md)
 
