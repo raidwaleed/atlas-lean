@@ -10,4 +10,4 @@ is nonzero, and $2\ell < m$.
 
 ## Sources
 
-- Pradipto Banerjee and Amit Kundu, "On an Irreducibility Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", Lemma 2.3.
+- Pradipto Banerjee and Amit Kundu, "On an Irreducibility Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", INTEGERS 24 (2024), Article A71, Lemma 3.
