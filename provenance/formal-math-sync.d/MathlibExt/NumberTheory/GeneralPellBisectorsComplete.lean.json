@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralPellBisectorsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ab950c050522d2e7aed61b781c14497e839788f8975179e3df07907b42279d4", "rationale": "Prove all 3 remaining theorem_wanted statements from WantedExt/NumberTheory/GeneralPellBisectorsWanted.lean and re-export the 6 previously proved MathlibExt theorems."}
+  ]
+}
