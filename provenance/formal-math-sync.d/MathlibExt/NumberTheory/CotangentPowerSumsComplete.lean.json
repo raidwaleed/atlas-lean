@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CotangentPowerSumsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b72abc5e2a25c7026ec04cec34725913df82e3355383a55643e37c2a075858e2", "rationale": "Proved both theorem_wanted statements from WantedExt/NumberTheory/CotangentPowerSumsWanted.lean with verbatim docstrings and signatures"}
+  ]
+}
