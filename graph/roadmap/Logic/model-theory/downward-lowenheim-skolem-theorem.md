@@ -1,6 +1,6 @@
 # Downward Löwenheim–Skolem theorem
 
-Let $L$ be a first-order language with countably many symbols and $T$ an $L$-theory. If $T$ has an infinite model, then $T$ has a countably infinite model. The countability of the language is needed: a language with uncountably many constants, with axioms saying that distinct constants denote distinct elements, has an infinite model and no countable one. Consequently no set of first-order sentences in a countable language is satisfied exactly by its uncountable models.
+Let $L$ be a first-order language with countably many symbols, which may live in any universe, and let $T$ be an $L$-theory. If $T$ has an infinite model with carrier in `Type 0`, the lowest universe, then $T$ has a countably infinite model, also with carrier in `Type 0`. If a theory in a countable language has an infinite model in any universe, it has a countably infinite model; one may transport a countable elementary submodel to $\mathbb{N}$. The countability of the language is needed: a language with uncountably many constants, with axioms saying that distinct constants denote distinct elements, has an infinite model and no countable one. Consequently no set of first-order sentences in a countable language is satisfied exactly by its uncountable models.
 
 ## Sources
 
