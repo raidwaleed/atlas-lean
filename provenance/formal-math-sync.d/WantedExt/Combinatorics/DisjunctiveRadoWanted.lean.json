@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/DisjunctiveRadoWanted.lean", "disposition": "retired", "line_fingerprint": ["0355fa640166", "06eb5592f8a8", "0ce7c683790b", "0f2785be7f35", "1ca5846b6038", "1ce1bb859a45", "21f29224bb65", "28afbce8ce61", "38ef1f9abecf", "3ac76007b319", "3dff840b8298", "4039cae0136e", "412cd22f7e3a", "4a117a873d26", "4aed269522ac", "556b1132d0d2", "5690058349af", "56ecf49996f2", "6460999bd508", "670750617c9d", "6793f0ca3c1c", "6bc80aa9e86b", "6db1e68a575f", "6f617f37e680", "6ffb39773900", "726b2debd399", "76036be2fb9f", "7e9bd9ffb40c", "86ed3d7dad34", "9964d9d20eb3", "99dcf496c815", "9ed91f936a9d", "a6c7a2c2bb16", "a9b02bfc3209", "ab1eba6cb21f", "b0fce74788f4", "bfdf578236e9", "c3b00c0bc114", "c4f8d165415f", "cb3cf25101f4", "cd9d73448bb0", "d186049d4c60", "d9bf5f916de9", "ea2fb9744c25", "edb2f362b3c5", "efde49108e25", "f158e1f11b0d", "f28184b95557", "f8f2ad6dcfc2", "fac015f6ef31", "fffb81d52439"], "published_sha256": "b0a33baf4dea6861c992c9a688272a0b54b0e2a774aa5a357e901a7d3dc21140", "upstream_sha256": "dc10b42d3006a69e5e6b8c93e2ded15bc594092c7b88b455eeaff1ed23696019"}
+  ]
+}
