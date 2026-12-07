@@ -46,7 +46,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.NumberTheory.TrinomialCoefficient
-public import WantedExt.Combinatorics.Enumerative.GeneralizedMotzkinModPWanted
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPComplete
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.LinearAlgebra.Matrix.OrdinaryRiordanPascalLikeMatrix
