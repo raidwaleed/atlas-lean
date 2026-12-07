@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DedekindZetaSixSquaresMomentsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "05211dddf69f81471bdffd588a62365bd08be4b66f73b3ce9114bc349b5a626b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983). Also: Update import from retired WantedExt.NumberTheory.SquaresTriangularRepresentationsWanted to MathlibExt.NumberTheory.SquaresTriangularRepresentationsComplete.", "upstream_commit": "17fa79c7ede2fb72e34b8abfa2ef62d0733b3948", "upstream_sha256": "228e5a95bd744d32f92a55c474dc6b8cea927b6768b510291823d908247f38a4"}
+  ]
+}

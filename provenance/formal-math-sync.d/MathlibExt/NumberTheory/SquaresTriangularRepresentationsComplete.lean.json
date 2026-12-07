@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SquaresTriangularRepresentationsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0586ef4fba2e5225b9a78aab57adaf7f51fb713f1ac21b5215f3a50b7271c646", "rationale": "Proved both remaining theorem_wanted statements (sumOfTriangularRepCount_eq_sum_compositions, sumOfTriangularRepCount_succ) from retired WantedExt/NumberTheory/SquaresTriangularRepresentationsWanted.lean."}
+  ]
+}

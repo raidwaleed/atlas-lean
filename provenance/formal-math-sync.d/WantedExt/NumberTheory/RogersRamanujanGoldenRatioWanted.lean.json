@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/RogersRamanujanGoldenRatioWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b7a09a97c53b9f2d4a5d5e93796d4877a731dc3604ffe49718332c5ee0e299d0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987). Also: Update import from retired WantedExt.NumberTheory.SquaresTriangularRepresentationsWanted to MathlibExt.NumberTheory.SquaresTriangularRepresentationsComplete.", "upstream_sha256": "1c25e1d9416136bb03cdc9967e72844ed50f4f9dbe7a522beea44dda6281b4a2"}
+  ]
+}

@@ -12,7 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
-public import WantedExt.NumberTheory.SquaresTriangularRepresentationsWanted
+public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsComplete
 
 /-!
 # Ramanujan's theta functions, the Rogers-Ramanujan continued fraction and the golden ratio

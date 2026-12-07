@@ -26,7 +26,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-public import WantedExt.NumberTheory.SquaresTriangularRepresentationsWanted
+public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsComplete
 
 namespace MetaMathlibExt
 
