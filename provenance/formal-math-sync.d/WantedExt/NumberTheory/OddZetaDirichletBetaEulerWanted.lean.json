@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OddZetaDirichletBetaEulerWanted.lean", "disposition": "retired", "line_fingerprint": ["11d0fc051033", "18f03a58bf07", "1fd465444592", "21f29224bb65", "26decc86d89f", "2a05ce2d55d6", "2d10375c639f", "2efe48969e71", "30e09c6283e2", "311dfd146ef7", "38ef1f9abecf", "3dff840b8298", "447825b6b02d", "46554e0e0b50", "559492322585", "6db1e68a575f", "7271fe3c6ba5", "7520aa4526f8", "7825b5a3b57b", "791a30058145", "7ebbd37840cc", "80d16c8a353e", "881449ebc782", "910a893520c4", "9ab9b791fd22", "a08ccf0a6fd7", "bbe8b872a1dd", "c078c154b069", "c563ed678d6c", "c76cbc3cf8dd", "c9ab2c7e3949", "cb8b6c55725c", "cc7f242175ff", "cdf80c932ced", "d13067d31f18", "d25eed913501", "d2a4947c2df9", "dbc7c55203a9", "e30c261897ec", "edef72dd0991", "ef85c497fa79", "f28184b95557", "f978e2ff5de2", "f9a1f450200f", "fdc04c2d2638"], "published_sha256": "a85a14b87e5ead42914c2a8ac2071f14230c9d50dc18ce45adef45172e4d5e08", "upstream_sha256": "dda17a11c4dbfb2fca5abc80254487bcb5531698710a3b4daf2126230420bc26"}
+  ]
+}
