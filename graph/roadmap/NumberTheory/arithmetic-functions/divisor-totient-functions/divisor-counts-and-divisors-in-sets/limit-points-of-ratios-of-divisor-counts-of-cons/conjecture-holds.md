@@ -10,3 +10,5 @@ proved, with essentially the same argument, by Erdős, Graham, Ivić, and Pomera
 ## Sources
 
 - Erdos Problems #419, https://www.erdosproblems.com/419; formal-conjectures erdos_419, https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/419.lean. Moved from `OpenConjectures/NumberTheory/ErdosProblem419`.
+- P. Erdős, S. W. Graham, A. Ivić, and C. Pomerance, “On the number of divisors
+  of n!” (1996), pp. 337–355 (not read; unverified).
