@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/KFibonacciLagrangeInversionComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53ac40317ac259664c587eaaff547d756416d48855b6ba20adeed023c12d5acc", "rationale": "Move and prove all 3 remaining theorem_wanted statements from retired WantedExt/NumberTheory/KFibonacciLagrangeInversionWanted.lean with verbatim names, signatures, and docstrings."}
+  ]
+}
