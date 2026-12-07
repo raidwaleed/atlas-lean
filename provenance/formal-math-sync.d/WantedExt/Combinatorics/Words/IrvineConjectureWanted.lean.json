@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Words/IrvineConjectureWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f57ea5c126c78975ec2ea9290afe74359ceb85b264d9b7f57e32919e59e358e", "rationale": "Import MathlibExt.Combinatorics.Words.RightSpecialFactors directly after retiring WantedExt/Combinatorics/Words/MetaAutomaticSequencesWanted.lean.", "upstream_sha256": "5760b890415691da9c6afa90aa579e54a28be5465de49b448ab3d1f0ae7da302"}
+  ]
+}

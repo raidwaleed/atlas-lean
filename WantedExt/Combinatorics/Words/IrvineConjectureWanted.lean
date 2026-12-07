@@ -15,7 +15,7 @@ public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyFloor
 public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyModTwo
 public import MathlibExt.Combinatorics.InfiniteWord.IrvineConjecture
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
-public import WantedExt.Combinatorics.Words.MetaAutomaticSequencesWanted
+public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 
 /-! # Irvine's conjecture on Gutkovskiy's sequence (Shallit)
 
