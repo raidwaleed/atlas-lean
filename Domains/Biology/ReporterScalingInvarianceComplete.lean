@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
 # Scaling invariance of the mRNA–protein reporter mean model
@@ -52,11 +54,19 @@ Source: B. Finkenstädt et al., "Reconstruction of transcriptional dynamics from
 reporter data using differential equations", Bioinformatics 24 (2008), no. 24, 2901–2907,
 Section 2, Eq. (1),
 https://doi.org/10.1093/bioinformatics/btn562. -/
-public theorem_wanted rescaled_isReporterSolution
+public theorem rescaled_isReporterSolution
     (τ M P : ℝ → ℝ) (α δm δp sM sP : ℝ)
     (h : IsReporterSolution τ M P α δm δp)
     (hsM : 0 < sM) (hsP : 0 < sP) :
     IsReporterSolution (fun t => sM * τ t) (fun t => sM * M t) (fun t => sP * P t)
-      ((sP / sM) * α) δm δp
+      ((sP / sM) * α) δm δp := by
+  rcases h with ⟨hτ, hα, hδm, hδp, hderiv⟩
+  refine ⟨fun t => mul_nonneg hsM.le (hτ t), mul_pos (div_pos hsP hsM) hα, hδm, hδp, fun t => ?_⟩
+  obtain ⟨hM, hP⟩ := hderiv t
+  refine ⟨?_, ?_⟩
+  · convert hM.const_mul sM using 1
+    ring
+  · convert hP.const_mul sP using 1
+    field_simp [hsM.ne']
 
 end WantedExt.Biology.ReporterScalingInvarianceWanted
