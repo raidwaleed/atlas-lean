@@ -55,7 +55,8 @@ example :
   refine ⟨by linarith, hV4div, hlt.mpr (by norm_num)⟩
 
 /-- Negative boundary test: dropping `hI : I ≠ 0` allows `I = 0`, where all other hypotheses and
-the circuit branch equations hold (with zero potentials and branch voltages), yet `V₄ / I = 0 ≠ Rx`. -/
+the circuit branch equations hold (with zero potentials and branch voltages),
+yet `V₄ / I = 0 ≠ Rx`. -/
 example :
     ∃ (I Rx r₁ r₂ s₁ s₂ : ℝ) (v : ℝ → Fin 6 → ℝ) (vb : ℝ → Fin 5 → ℝ),
       0 < Rx ∧ 0 ≤ r₁ ∧ 0 ≤ r₂ ∧
