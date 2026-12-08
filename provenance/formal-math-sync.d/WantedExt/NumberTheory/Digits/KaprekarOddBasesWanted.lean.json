@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/Digits/KaprekarOddBasesWanted.lean", "disposition": "retired", "line_fingerprint": ["04d2569dcded", "08b1f5d44de0", "0a4bcb070711", "10c13904acaf", "1d888886373c", "1ef262c61151", "21f29224bb65", "38ef1f9abecf", "3dff840b8298", "46554e0e0b50", "47e6abb67221", "4a3c6261adfb", "567393a225d6", "61f7f345176c", "6278424851e0", "62b095f2b12d", "657003763b88", "6bb2bd9e645f", "6db1e68a575f", "71044ab81f65", "718bd1e3407f", "780d5b1e28bd", "79c2c4181846", "7e8c5d3f481f", "80d16c8a353e", "880df9702668", "8f4d5f65f53c", "9e98bd61b476", "a1ea9fd71fa0", "a45fa2136851", "affd65a35757", "b6a7b2a69192", "b755b44d82e9", "b849e54e3222", "cdc8596f0308", "cdcf43f8e084", "d0fe60e54ef3", "d41480698939", "f0725c91a0c0", "f28184b95557", "fdc04c2d2638"], "published_sha256": "fdae0c144bfa1cbf477a40d9a53e18ed3fbb562c18345445a5fccd6024f261ad", "upstream_sha256": "f8d7aa59f4dde181300f3bfd42af853aa890f3d486af68c2c6417541bea21465"}
+  ]
+}

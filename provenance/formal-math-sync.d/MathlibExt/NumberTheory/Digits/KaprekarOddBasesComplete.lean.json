@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/KaprekarOddBasesComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "10e3a458fcb3e00d394a5dc0fede0303bf224ff7ea22655f85e8b9697ed49ce1", "rationale": "Complete proof of Chen-Ono-Schwartz-Thakur Theorem 24 (kaprekar_card_minimalPeriod_eq) replacing retired WantedExt."}
+  ]
+}
