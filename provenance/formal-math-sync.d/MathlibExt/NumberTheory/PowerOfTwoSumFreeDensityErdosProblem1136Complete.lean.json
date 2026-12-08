@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e707f4c93bc475b2c647d6407aca7c880471a041b1122d27e2b20ed7618c288", "rationale": "Proved powerOfTwoSumFreeLowerDensityAboveThird_holds (Erdos Problem 1136, Muller 2011) and retired WantedExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136Wanted.lean."}
+  ]
+}
