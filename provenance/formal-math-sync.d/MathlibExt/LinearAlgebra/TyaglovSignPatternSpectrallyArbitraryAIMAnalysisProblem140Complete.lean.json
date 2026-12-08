@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a43a8315289a4ba7ec27c9331194421c8ecccbb5c1eaaa21e7e1124fc94cdfc", "rationale": "Proved tyaglovPatternSpectrallyArbitrary_holds (Garnett-Shader 2012) replacing WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted.lean"}
+  ]
+}
