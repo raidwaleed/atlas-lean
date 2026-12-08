@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.ModelTheory.AlgebraCongruence
 
 @[expose] public section
@@ -36,13 +35,26 @@ J. Symbolic Logic 80 (2015), 384–432, Section 1, https://doi.org/10.1017/jsl.2
 Anvar M. Nurakunov and Michał M. Stronkowski, *Profiniteness in finitely generated varieties
 is undecidable*, J. Symbolic Logic 83 (2018), 1566–1578, Section 2,
 https://doi.org/10.1017/jsl.2017.89. -/
-public theorem_wanted principalCongruence_spec (L : Language.{u, v}) (A : Type w)
+public theorem principalCongruence_spec (L : Language.{u, v}) (A : Type w)
     [L.Structure A] [L.IsFiniteTypeAlgebra A] (a b : A) :
     IsAlgebraCongruence L A (principalCongruence L a b) ∧
     principalCongruence L a b a b ∧
     (∀ r : A → A → Prop, IsAlgebraCongruence L A r → r a b →
       ∀ x y : A, principalCongruence L a b x y → r x y) ∧
     (∀ x y : A, principalCongruence L a b x y ↔
-      ∀ r : A → A → Prop, IsAlgebraCongruence L A r → r a b → r x y)
+      ∀ r : A → A → Prop, IsAlgebraCongruence L A r → r a b → r x y) := by
+  refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  · exact IsEquiv.of_equivalence
+      ⟨fun x r hr _ => hr.isEquiv.refl x,
+       fun hxy r hr hab => hr.isEquiv.symm _ _ (hxy r hr hab),
+       fun hxy hyz r hr hab => hr.isEquiv.trans _ _ _ (hxy r hr hab) (hyz r hr hab)⟩
+  · intro n f x y hxy r hr hab
+    exact hr.compatible f x y (fun i => hxy i r hr hab)
+  · intro _ _ hab
+    exact hab
+  · intro r hr hab x y hxy
+    exact hxy r hr hab
+  · intro _ _
+    exact Iff.rfl
 
 end MathlibExt.Algebra.PrincipalCongruencesWanted
