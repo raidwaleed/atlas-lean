@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedEulerianGammaComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e27ce946919a7912ea11e7760a6e1626453559397636e548a9190859c17c8d35", "rationale": "Proved generalizedEulerianP_gamma_eq (Petrullo-Senato 2024, Thm 7) and retired WantedExt/Combinatorics/Enumerative/GeneralizedEulerianGammaWanted.lean."}
+  ]
+}
