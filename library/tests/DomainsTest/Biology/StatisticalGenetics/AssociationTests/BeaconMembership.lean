@@ -21,7 +21,8 @@ public import Mathlib.Probability.Independence.InfinitePi
   yes answers have log-likelihood ratio `3 * log (2/3)`, the test `Λ₃ < t` is the count test with
   threshold `(t - 3 * log 2) / log (1/3)`, two answers contain exactly one yes with probability
   `1/2` under `H₀`, the normal threshold at level `1/20` has level tending to `1/20`, the exact
-  threshold is the least one of level `1/20`, and `1.64 < z_{0.95} < 1.65`. -/
+  threshold is the least one of level `1/20`, the standardized yes count converges in distribution
+  to the standard normal law, and `1.64 < z_{0.95} < 1.65`. -/
 
 @[expose] public section
 
@@ -133,7 +134,7 @@ tending to `1/20` on the concrete beacon. -/
 example : Tendsto (fun n : ℕ => (answerLaw half).real {ω | n * (1 - 1 / 2) +
       cdfQuantile (gaussianReal 0 1) (1 - 1 / 20) * Real.sqrt (n * (1 / 2) * (1 - 1 / 2)) <
         ∑ i ∈ Finset.range n, answer (ω i)}) atTop (𝓝 (1 / 20)) :=
-  ((concrete_main.2.2.1 (1 / 20) (by norm_num) (by norm_num)).2 (by norm_num)).2
+  ((concrete_main.2.2.2.1 (1 / 20) (by norm_num) (by norm_num)).2 (by norm_num)).2
 
 /-- The exact threshold at level `1/20`: the upper `1/20` quantile `t'` of the number of yes
 answers among the first `n` has level at most `1/20`, and every smaller threshold has level
@@ -143,11 +144,19 @@ example (n : ℕ) :
       (1 - 1 / 20)
     (answerLaw half).real {ω | t' < ∑ i ∈ Finset.range n, answer (ω i)} ≤ 1 / 20 ∧
       ∀ t < t', 1 / 20 < (answerLaw half).real {ω | t < ∑ i ∈ Finset.range n, answer (ω i)} :=
-  (concrete_main.2.2.1 (1 / 20) (by norm_num) (by norm_num)).1 n
+  (concrete_main.2.2.2.1 (1 / 20) (by norm_num) (by norm_num)).1 n
+
+/-- Under `H₀`, the standardized number of yes answers converges in distribution to the standard
+normal law on the concrete beacon. -/
+example : TendstoInDistribution
+    (fun n (ω : ℕ → Bool) =>
+      deMoivreLaplaceStandardized (fun i ω => answer (ω i)) (1 - 1 / 2) n ω)
+    atTop (id : ℝ → ℝ) (fun _ => answerLaw half) (gaussianReal 0 1) :=
+  concrete_main.2.2.1 (by norm_num)
 
 /-- The value quoted for the one-sided `5%` critical value: `1.64 < z_{0.95} < 1.65`. -/
 example : (1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
     cdfQuantile (gaussianReal 0 1) 0.95 < 1.65 :=
-  concrete_main.2.2.2
+  concrete_main.2.2.2.2
 
 end DomainsTest.Biology.StatisticalGenetics.BeaconMembership

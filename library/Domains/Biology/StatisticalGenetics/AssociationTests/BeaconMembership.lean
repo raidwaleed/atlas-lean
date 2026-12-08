@@ -10,10 +10,10 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Probability.DeMoivreLaplaceZeroOne
 public import MathlibExt.Probability.Quantile
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import MathlibExt.Probability.DeMoivreLaplace
 import MathlibExt.Probability.Distributions.BinomialEventCount
 import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Statistics.Resampling.BootstrapQuantile
@@ -46,12 +46,15 @@ let `S_n` be the number of yes answers among the first `n`.
   `∑ᵢ xᵢ > (t - n * B) / C`.
 * With no condition on `D_N`, `S_n` has the binomial law with parameters `n` and `1 - D_N`
   under `P₀`.
+* If `0 < D_N < 1`, then, as `n → ∞`, `(S_n - n * (1 - D_N)) / √(n * D_N * (1 - D_N))` converges
+  in distribution under `P₀` to the standard normal law. This is the De Moivre–Laplace theorem
+  `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution_of_prob_zero` for the answers.
 * For `0 < α < 1`, the upper `α` quantile of the law of `S_n` under `P₀` is the least threshold
   `t` with `P₀ (S_n > t) ≤ α`. If also `0 < D_N < 1`, then, as `n → ∞`, this quantile minus
   `n * (1 - D_N)`, divided by `√(n * D_N * (1 - D_N))`, tends to the `(1 - α)`-quantile
   `z_{1-α}` of the standard normal distribution, and the probability under `P₀` that
   `S_n > n * (1 - D_N) + z_{1-α} * √(n * D_N * (1 - D_N))` tends to `α`. Both limits come from
-  the De Moivre–Laplace theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`.
+  the convergence in distribution.
 * `1.64 < z_{0.95} < 1.65`, from a Taylor bound on the standard normal density.
 
 ## References
@@ -191,35 +194,6 @@ private lemma measureReal_sum_eq_nat {P : Measure Ω} [IsProbabilityMeasure P]
   rw [hsum, Nat.cast_inj]
 
 /-! ### The normal approximation of the threshold -/
-
--- The De Moivre–Laplace theorem for the answers under `H₀`.
-private lemma tendstoInDistribution_standardized {P : Measure Ω} [IsProbabilityMeasure P]
-    {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i)) (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
-    (hind : iIndepFun X P) {q : ℝ} (hq : ∀ i, P.real {ω | X i ω = 0} = q)
-    (hq01 : 0 < q ∧ q < 1) :
-    TendstoInDistribution (fun n ω => deMoivreLaplaceStandardized X (1 - q) n ω) atTop id
-      (fun _ => P) (gaussianReal 0 1) := by
-  have hE : ∀ i, X i = (X i ⁻¹' {1}).indicator 1 := fun i => by
-    funext ω
-    rcases h01 i ω with h | h <;> simp [h]
-  have hp1 : ∀ i, P.real (X i ⁻¹' {1}) = 1 - q := fun i => by
-    simpa using measureReal_preimage_singleton (hX i) (h01 i) (hq i) (Or.inr rfl)
-  have hmean : ∀ i, ∫ ω, X i ω ∂P = 1 - q := fun i => by
-    have h := integral_indicator_one (μ := P) (hX i (measurableSet_singleton 1))
-    rw [← hE i, hp1 i] at h
-    exact h
-  have hmap : ∀ i, P.map (X i) = P.map (X 0) := fun i => by
-    have hi := (hasLaw_indicator_one_bernoulliMeasure (M := ℝ) (P := P)
-      (hX i (measurableSet_singleton 1)).nullMeasurableSet).map_eq
-    have h0 := (hasLaw_indicator_one_bernoulliMeasure (M := ℝ) (P := P)
-      (hX 0 (measurableSet_singleton 1)).nullMeasurableSet).map_eq
-    rw [← hE i] at hi
-    rw [← hE 0] at h0
-    rw [hi, h0]
-    simp only [hp1]
-  exact deMoivreLaplace_tendstoInDistribution X (by linarith [hq01.2]) (by linarith [hq01.1])
-    (fun i => Eventually.of_forall (h01 i)) hmean hind
-    (fun i => ⟨(hX i).aemeasurable, (hX 0).aemeasurable, hmap i⟩)
 
 -- The quantile function commutes with an increasing affine change of variable.
 private lemma cdfQuantile_map_sub_div (μ : Measure ℝ) [IsProbabilityMeasure μ] (a : ℝ) {s : ℝ}
@@ -455,14 +429,17 @@ $S_n = X_0 + \dots + X_{n-1}$, the number of yes answers among the first $n$. Th
 2. For all $n, k \in \mathbb{N}$, $P_0(S_n = k) = \binom{n}{k} (1 - D_N)^k D_N^{n - k}$, where
    $\binom{n}{k} = 0$ for $k > n$ and $n - k$ is truncated at $0$: under $H_0$, $S_n$ has the
    binomial law with parameters $n$ and $1 - D_N$.
-3. Let $0 < \alpha < 1$, and let $t'_\alpha(n) = \inf \{t : P_0(S_n \le t) \ge 1 - \alpha\}$ be
+3. If $0 < D_N < 1$, then, as $n \to \infty$, the standardized count
+   $(S_n - n (1 - D_N)) / \sqrt{n D_N (1 - D_N)}$ converges in distribution under $P_0$ to the
+   standard normal law.
+4. Let $0 < \alpha < 1$, and let $t'_\alpha(n) = \inf \{t : P_0(S_n \le t) \ge 1 - \alpha\}$ be
    the upper $\alpha$ quantile of the law of $S_n$ under $P_0$. Then
    $P_0(S_n > t'_\alpha(n)) \le \alpha$, and $P_0(S_n > t) > \alpha$ for every
    $t < t'_\alpha(n)$. If moreover $0 < D_N < 1$, and $z_{1 - \alpha} = \Phi^{-1}(1 - \alpha)$
    is the $(1 - \alpha)$-quantile of the standard normal distribution, then, as $n \to \infty$,
    $(t'_\alpha(n) - n (1 - D_N)) / \sqrt{n D_N (1 - D_N)} \to z_{1 - \alpha}$ and
    $P_0\bigl(S_n > n (1 - D_N) + z_{1 - \alpha} \sqrt{n D_N (1 - D_N)}\bigr) \to \alpha$.
-4. $1.64 < z_{0.95} < 1.65$.
+5. $1.64 < z_{0.95} < 1.65$.
 
 The likelihoods, the statistic $n B + C \sum_i x_i$, $C < 0$ when $\delta D_{N-1} < D_N$, the
 count test with threshold $(t - n B) / C$ and the binomial law of the count under $H_0$ are those
@@ -491,6 +468,9 @@ theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsPro
         ∀ (n : ℕ) (x : ℕ → ℝ) (t : ℝ), (∀ i < n, x i = 0 ∨ x i = 1) →
           (Λ n x < t ↔ (t - n * B) / C < ∑ i ∈ Finset.range n, x i))) ∧
     (∀ n k : ℕ, P₀.real {ω | S n ω = k} = n.choose k * (1 - D N) ^ k * D N ^ (n - k)) ∧
+    ((0 < D N ∧ D N < 1) →
+      TendstoInDistribution (fun n ω => deMoivreLaplaceStandardized X (1 - D N) n ω)
+        atTop (id : ℝ → ℝ) (fun _ => P₀) (gaussianReal 0 1)) ∧
     (∀ α : ℝ, 0 < α → α < 1 →
       let z := cdfQuantile (gaussianReal 0 1) (1 - α)
       let t' : ℕ → ℝ := fun n => cdfQuantile (P₀.map (S n)) (1 - α)
@@ -505,8 +485,9 @@ theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsPro
       cdfQuantile (gaussianReal 0 1) 0.95 < 1.65) := by
   intro Λ B C S
   have hS : ∀ n, Measurable (S n) := fun n => Finset.measurable_sum _ fun i _ => hX i
+  have hlim := deMoivreLaplace_tendstoInDistribution_of_prob_zero hX h01 hind₀ hH₀
   refine ⟨fun hD hδD => ?_, fun n k => measureReal_sum_eq_nat hX h01 hind₀ hH₀ n k,
-    fun α hα0 hα1 => ?_, cdfQuantile_gaussianReal_ninetyFive⟩
+    fun hD => hlim hD.1 hD.2, fun α hα0 hα1 => ?_, cdfQuantile_gaussianReal_ninetyFive⟩
   · -- the likelihood ratio, its affine form and the count test
     have hΛ : ∀ (n : ℕ) (x : ℕ → ℝ), (∀ i < n, x i = 0 ∨ x i = 1) →
         Λ n x = ∑ i ∈ Finset.range n, (x i * Real.log ((1 - D N) / (1 - δ * D (N - 1))) +
@@ -529,7 +510,7 @@ theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsPro
   · -- the threshold
     intro z t'
     refine ⟨fun n => cdfQuantile_least_threshold (hS n) ⟨hα0, hα1⟩, fun hD => ?_⟩
-    have hdist := tendstoInDistribution_standardized hX h01 hind₀ hH₀ hD
+    have hdist := hlim hD.1 hD.2
     have hσ : ∀ n : ℕ, 0 < n → 0 < Real.sqrt (n * D N * (1 - D N)) := fun n hn =>
       Real.sqrt_pos.mpr (mul_pos (mul_pos (Nat.cast_pos.mpr hn) hD.1) (sub_pos.mpr hD.2))
     have hZ : ∀ (n : ℕ) (ω : Ω), deMoivreLaplaceStandardized X (1 - D N) n ω =
