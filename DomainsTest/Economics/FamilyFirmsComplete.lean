@@ -57,7 +57,7 @@ example :
     norm_num at h
   · intro hmax
     have h := hmax (Set.mem_univ (1 : ℝ))
-    simp only [Set.mem_setOf_eq, monitoringPayoff] at h
+    simp only [Set.mem_ofPred_eq, monitoringPayoff] at h
     norm_num at h
 
 end DomainsTest.Economics.FamilyFirmsComplete

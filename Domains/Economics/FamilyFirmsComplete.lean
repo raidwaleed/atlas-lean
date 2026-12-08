@@ -163,7 +163,7 @@ theorem founderManagement_payoffs_and_monitoring
     have hmstar_nonneg : 0 ≤ α * vM / k := div_nonneg (mul_nonneg hα.1 hvM) (le_of_lt hk)
     have hmax_univ : IsMaxOn (monitoringPayoff α vM k w φbar) Set.univ (α * vM / k) := by
       intro m _
-      simp only [Set.mem_setOf_eq, monitoringPayoff]
+      simp only [Set.mem_ofPred_eq, monitoringPayoff]
       have hsq :
           (α * (1 - w - φbar + α * vM / k) * vM - k * (α * vM / k) ^ 2 / 2) -
           (α * (1 - w - φbar + m) * vM - k * m ^ 2 / 2) =
@@ -184,7 +184,7 @@ theorem founderManagement_payoffs_and_monitoring
       · rw [min_eq_right hle]
         exact hmax_univ (Set.mem_univ m)
       · rw [min_eq_left hge]
-        simp only [Set.mem_setOf_eq, monitoringPayoff]
+        simp only [Set.mem_ofPred_eq, monitoringPayoff]
         have hfactor :
             (α * (1 - w - φbar + φbar) * vM - k * φbar ^ 2 / 2) -
             (α * (1 - w - φbar + m) * vM - k * m ^ 2 / 2) =
@@ -202,7 +202,7 @@ theorem founderManagement_payoffs_and_monitoring
         IsMaxOn (cappedMonitoringPayoff α vM k w φbar) (Set.Icc 0 1)
           (min φbar (α * vM / k)) := by
       intro m hm
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       have hcap_opt :
           cappedMonitoringPayoff α vM k w φbar (min φbar (α * vM / k)) =
             monitoringPayoff α vM k w φbar (min φbar (α * vM / k)) := by
