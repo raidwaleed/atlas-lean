@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GrowthFunctionLocalConvexityKourovka5Problem2Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8962114dde42b8775197ff7b887d63117a2ae5affad82ef39e6b1241d6d8ab06", "rationale": "Proved growthFunctionLocallyConvex_refuted (Kourovka 5.2) via TriGroup = Z^2 rtimes C_3 and retired WantedExt"}
+  ]
+}
