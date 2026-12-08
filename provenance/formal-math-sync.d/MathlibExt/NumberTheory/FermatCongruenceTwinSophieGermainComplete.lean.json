@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FermatCongruenceTwinSophieGermainComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bec0708a1d98a26b8ab80ce4a5db71e90d646805ff5b7cab0e4a35eb587d3f65", "rationale": "Proved the Alahmadi-Luca theorem not_isCarmichaelNumber_two_pow_mul_prime_add_one from retired WantedExt/NumberTheory/FermatCongruenceTwinSophieGermainWanted.lean, preserving exact signature, namespace, docstrings, and public imports."}
+  ]
+}
