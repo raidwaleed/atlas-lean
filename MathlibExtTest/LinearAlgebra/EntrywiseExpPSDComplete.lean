@@ -12,7 +12,7 @@ import MathlibExt.LinearAlgebra.EntrywiseExpPSDComplete
 namespace MathlibExt.LinearAlgebra.EntrywiseExpPSDCompleteTest
 
 open scoped MatrixOrder Matrix
-open MathlibExt.LinearAlgebra.EntrywiseExpPSDComplete.LinearAlgebra
+open MathlibExt.LinearAlgebra.EntrywiseExpPSDWanted.LinearAlgebra
 
 /-- Positive test 1: a strictly positive definite 2×2 matrix with nonzero off-diagonal entries
 maps to a positive semidefinite matrix under entrywise `Real.exp`. -/

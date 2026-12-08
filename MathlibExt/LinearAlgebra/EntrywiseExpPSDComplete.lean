@@ -35,7 +35,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 @[expose] public section
 
-namespace MathlibExt.LinearAlgebra.EntrywiseExpPSDComplete
+namespace MathlibExt.LinearAlgebra.EntrywiseExpPSDWanted
 namespace LinearAlgebra
 
 open scoped MatrixOrder Matrix
@@ -139,4 +139,4 @@ public theorem posSemidef_map_exp
 
 end LinearAlgebra
 
-end MathlibExt.LinearAlgebra.EntrywiseExpPSDComplete
+end MathlibExt.LinearAlgebra.EntrywiseExpPSDWanted
