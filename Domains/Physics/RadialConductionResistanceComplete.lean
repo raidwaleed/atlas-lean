@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
@@ -20,7 +19,7 @@ namespace WantedExt.Physics
 metres and uniform isotropic thermal conductivity `k` in watts per metre-kelvin. The radial
 conduction resistance is `log(b/a) / (2πkL)`. The physical meaning requires `0 < a`, `a ≤ b`,
 `0 < L` and `0 < k`. -/
-public noncomputable def radialConductionResistance (a b L k : ℝ) : ℝ :=
+@[expose] public noncomputable def radialConductionResistance (a b L k : ℝ) : ℝ :=
   Real.log (b / a) / (2 * Real.pi * k * L)
 
 /-- For a cylindrical sleeve with inner radius `a > 0`, outer radius `b ≥ a`, length `L > 0`
@@ -36,10 +35,18 @@ to the surrounding fluid is not included.
 Source: J. H. Lienhard V and J. H. Lienhard IV, *A Heat Transfer Textbook*, sixth edition,
 version 6.00, §2.3, Example 2.4, equation (2.22), p. 66, and the no-insulation comparison in
 Example 2.6, https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf. -/
-public theorem_wanted radialConductionResistance_spec {a b L k : ℝ}
+public theorem radialConductionResistance_spec {a b L k : ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hL : 0 < L) (hk : 0 < k) :
     radialConductionResistance a b L k = Real.log (b / a) / (2 * Real.pi * k * L) ∧
     (a < b → 0 < radialConductionResistance a b L k) ∧
-    radialConductionResistance a a L k = 0
+    radialConductionResistance a a L k = 0 := by
+  have _ := hab
+  refine ⟨rfl, ?_, ?_⟩
+  · intro hlt
+    have hlog : 0 < Real.log (b / a) := Real.log_pos ((one_lt_div ha).mpr hlt)
+    have hden : 0 < 2 * Real.pi * k * L :=
+      mul_pos (mul_pos (mul_pos two_pos Real.pi_pos) hk) hL
+    exact div_pos hlog hden
+  · simp [radialConductionResistance, div_self ha.ne']
 
 end WantedExt.Physics
