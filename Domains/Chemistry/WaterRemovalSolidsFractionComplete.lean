@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import PhyslibExt.Engineering.Process.Drying
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! # Water-only removal and wet-basis solids fraction -/
 
@@ -31,9 +34,34 @@ OpenStax, *Elementary Algebra 2e*, §2.7, “Solve Inequalities using the Divisi
 and Multiplication Properties of Inequality” (positive-denominator comparison);
 FAO, *Grain Storage Techniques*, Chapter 5, “Drying Mechanisms” (drying context).
 -/
-public theorem_wanted water_removal_increases_solids_fraction_iff {S W E : ℝ}
+public theorem water_removal_increases_solids_fraction_iff {S W E : ℝ}
     (hS : 0 ≤ S) (hW : 0 ≤ W) (hE : 0 ≤ E) (hEW : E ≤ W)
     (hretained : 0 < S + W - E) :
-    (1 - wetBasis W S < 1 - wetBasis (W - E) S) ↔ 0 < S ∧ 0 < E
+    (1 - wetBasis W S < 1 - wetBasis (W - E) S) ↔ 0 < S ∧ 0 < E := by
+  have _ := hW
+  have _ := hEW
+  have hinit : 0 < W + S := by linarith
+  have hfin : 0 < (W - E) + S := by linarith
+  have hden : 0 < (W - E + S) * (W + S) := mul_pos hfin hinit
+  have hdiff :
+      (1 - wetBasis (W - E) S) - (1 - wetBasis W S) =
+        S * E / ((W - E + S) * (W + S)) := by
+    unfold wetBasis
+    field_simp [ne_of_gt hinit, ne_of_gt hfin]
+    ring
+  rw [← sub_pos, hdiff, div_pos_iff_of_pos_right hden]
+  constructor
+  · intro hSE
+    have hS0 : S ≠ 0 := by
+      intro h0
+      rw [h0, zero_mul] at hSE
+      exact lt_irrefl 0 hSE
+    have hE0 : E ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero] at hSE
+      exact lt_irrefl 0 hSE
+    exact ⟨lt_of_le_of_ne hS hS0.symm, lt_of_le_of_ne hE hE0.symm⟩
+  · rintro ⟨hSpos, hEpos⟩
+    exact mul_pos hSpos hEpos
 
 end WantedExt.Chemistry
