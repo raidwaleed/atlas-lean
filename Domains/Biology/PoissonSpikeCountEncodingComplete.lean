@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.Statistics.PoissonLikelihood
 
@@ -36,7 +35,7 @@ Sources: W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics
 University Press, 2014), §10.2.1, Eqs. (10.21)–(10.23),
 https://neuronaldynamics.epfl.ch/online/Ch10.S2.html; §11.3.1, Fig. 11.10,
 https://neuronaldynamics.epfl.ch/online/Ch11.S3.html. -/
-public theorem_wanted poisson_spike_count_likelihood
+public theorem poisson_spike_count_likelihood
     (S : Type*) (ι : Type*) [Fintype ι] (Ω : Type*) [MeasurableSpace Ω]
     (P : S → Measure Ω) [∀ s, IsProbabilityMeasure (P s)]
     (Δ : ι → ℝ≥0) (r : S → ι → ℝ≥0)
@@ -46,6 +45,22 @@ public theorem_wanted poisson_spike_count_likelihood
     (hIndependent : ∀ s, iIndepFun (N s) (P s)) :
     ∀ (s : S) (n : ι → ℕ),
       (P s).real {ω | ∀ i, N s i ω = n i} =
-        ∏ i, poissonLik ((Δ i : ℝ) * (r s i : ℝ)) (n i)
+        ∏ i, poissonLik ((Δ i : ℝ) * (r s i : ℝ)) (n i) := by
+  have _ := hΔ
+  have _ := hr
+  intro s n
+  have hset : {ω : Ω | ∀ i, N s i ω = n i} = ⋂ i, N s i ⁻¹' {n i} := by
+    ext ω
+    simp
+  rw [hset, measureReal_def]
+  have hind : P s (⋂ i, N s i ⁻¹' {n i}) = ∏ i, P s (N s i ⁻¹' {n i}) :=
+    (hIndependent s).meas_iInter fun i => ⟨{n i}, MeasurableSet.singleton (n i), rfl⟩
+  rw [hind, ENNReal.toReal_prod]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  have hmap : P s (N s i ⁻¹' {n i}) = poissonMeasure (Δ i * r s i) {n i} := by
+    rw [← (hPoisson s i).map_eq,
+      Measure.map_apply_of_aemeasurable (hPoisson s i).aemeasurable (MeasurableSet.singleton (n i))]
+  rw [hmap, ← measureReal_def, poissonMeasure_real_singleton]
+  simp [poissonLik]
 
 end WantedExt.Biology.PoissonSpikeCountEncodingWanted
