@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/DumontThomasNumerationComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e58fc8fc85410ed26636a8dbe0a2070a0acd0f9cae80ed02de1ee294c438470", "rationale": "Proved the remaining theorem_wanted statement (dumontThomasRep_quotient_remainder_neg) from WantedExt/Combinatorics/Words/DumontThomasNumerationWanted.lean while preserving all public imports."}
+  ]
+}
