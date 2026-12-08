@@ -50,7 +50,6 @@ concrete circular double-lined binary with `m₁ = 1`, `m₂ = 2`, `G = 1`, `a�
 `a = 3`, `‖v t‖ = 1`, `P = 6 * π`, checked at both inclined (`i = π / 6`, projected mass `3 / 8`)
 and edge-on (`i = π / 2`, projected mass `3`) orientations. -/
 theorem projected_total_mass_positive_example :
-    let r : ℝ → ℂ := fun t => (3 : ℂ) * Complex.exp ((t / 3 : ℝ) * Complex.I)
     let v : ℝ → ℂ := fun t => Complex.I * Complex.exp ((t / 3 : ℝ) * Complex.I)
     let P := 2 * π * (2 + 1) / ‖v 0‖
     let K₁ := 2 * π * 2 * sin (π / 6) / P
@@ -60,7 +59,8 @@ theorem projected_total_mass_positive_example :
     P = 6 * π ∧ (2 : ℝ) / 1 = K₁ / K₂ ∧
       P * (K₁ + K₂) ^ 3 / (2 * π * 1) = 3 / 8 ∧
       P * (K₁e + K₂e) ^ 3 / (2 * π * 1) = 3 := by
-  intro r v P K₁ K₂ K₁e K₂e
+  intro v P K₁ K₂ K₁e K₂e
+  let r : ℝ → ℂ := fun t => (3 : ℂ) * Complex.exp ((t / 3 : ℝ) * Complex.I)
   have hInc := projected_total_mass_circular_double_lined_binary
     (m₁ := 1) (m₂ := 2) (G := 1) (a₁ := 2) (a₂ := 1) (i := π / 6)
     one_pos two_pos one_pos two_pos one_pos (by norm_num) r v circularOrbit_example 0
