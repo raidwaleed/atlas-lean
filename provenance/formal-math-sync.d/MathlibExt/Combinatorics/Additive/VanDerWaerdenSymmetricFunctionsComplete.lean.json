@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/VanDerWaerdenSymmetricFunctionsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46ebb6fb844f99960dbd83a4b1bd0bcd3c22e5fca7d404ed9a62f2743ef44b19", "rationale": "Proved the remaining theorem_wanted statement (isVanishingFamily_sumAddMulProd_neg_one_prime_pow) from WantedExt/Combinatorics/Additive/VanDerWaerdenSymmetricFunctionsWanted.lean while preserving all public imports."}
+  ]
+}

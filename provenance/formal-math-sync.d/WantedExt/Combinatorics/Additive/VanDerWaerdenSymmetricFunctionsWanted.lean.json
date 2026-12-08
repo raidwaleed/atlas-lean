@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Additive/VanDerWaerdenSymmetricFunctionsWanted.lean", "disposition": "retired", "line_fingerprint": ["00e665b95413", "0bf1cbe4ea80", "1211c17e4040", "21f29224bb65", "244de7c927d9", "3051567b9a28", "38ef1f9abecf", "3dff840b8298", "3e1eccea4291", "4294675b4916", "46554e0e0b50", "4aed4d6632d1", "51048b34cecb", "5c04e8d521c1", "6b019a9d33bb", "6c1a311805a5", "6d661eadb165", "6db1e68a575f", "80d16c8a353e", "8e3c8f2fded2", "8e6b1e816caf", "8f1fae2c1fa5", "953d4e58b6ce", "b0a71210afac", "b64fcac7f7e3", "c07c7bf4df97", "c62b9ea7b1b2", "d5cd1d0488c1", "db5b16f9f885", "dd844feafc42", "ddbe3bf3cacc", "e1295fc8681c", "e8bee08c8a53", "f28184b95557", "fb171cd2b63e", "fdc04c2d2638", "fe88edc54303", "fec4085e8369"], "published_sha256": "f5d58b1567d7dd4f8e8f5fbe1cd697a86f7f2db113c28e5b05de0c7c82036c41", "upstream_sha256": "429ae779437ac95f25d4abbf3e37f6058ebc827dab55ff3123094156211693e5"}
+  ]
+}
