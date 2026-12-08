@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/DesignInterpolationVarietyAIMComputationProblem61Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b85af3bbe679f0e957037732ef4b06c6a6ad8db204b00071db268d95756b3c6", "rationale": "Refuted Pistone Question 47 (AIM Computation Problem 61) via 4-point counterexample in Q^2 and retired WantedExt/Algebra/DesignInterpolationVarietyAIMComputationProblem61Wanted.lean."}
+  ]
+}
