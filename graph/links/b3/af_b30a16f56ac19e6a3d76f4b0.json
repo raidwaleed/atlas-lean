@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/uncertainty-and-incomplete-markets/sonnenschein-mantel-debreu/positive-price-sphere.md"}], "id": "af_b30a16f56ac19e6a3d76f4b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExcessDemandAxiomsWanted.positivePriceSphere"}}]}
