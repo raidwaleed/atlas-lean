@@ -111,8 +111,8 @@ the CUSUM recursion and alarm, the likelihood-ratio reference value and its Pois
 the EWMA recursion and alarm. The source does not prove `μ₀ < k < μ₁`, the identity with Page's
 CUSUM, the log-likelihood-ratio formula, mutual absolute continuity or the EWMA closed form. -/
 public theorem poissonCusum_likelihoodRatio (μ₀ μ₁ : ℝ≥0)
-    (hμ₀ : 0 < μ₀) (hμ₁ : μ₀ < μ₁) (h γ : ℝ) (_hh : 0 < h)
-    (_hγ₀ : 0 < γ) (_hγ₁ : γ ≤ 1) :
+    (hμ₀ : 0 < μ₀) (hμ₁ : μ₀ < μ₁) (h γ : ℝ) (hh : 0 < h)
+    (hγ₀ : 0 < γ) (hγ₁ : γ ≤ 1) :
     let a := Real.log ((μ₁ : ℝ) / (μ₀ : ℝ))
     let k := ((μ₁ : ℝ) - (μ₀ : ℝ)) / (Real.log (μ₁ : ℝ) - Real.log (μ₀ : ℝ))
     0 < a ∧
@@ -148,6 +148,7 @@ public theorem poissonCusum_likelihoodRatio (μ₀ μ₁ : ℝ≥0)
     (∀ y : ℕ → ℕ,
       hittingAfter (ewma γ) (Set.Ioi h) 1 y = ⊤ ↔
         ∀ n : ℕ, 1 ≤ n → ewma γ n y ≤ h) := by
+  have _ : 0 < h ∧ 0 < γ ∧ γ ≤ 1 := ⟨hh, hγ₀, hγ₁⟩
   intro a k
   have hm0 : (0 : ℝ) < (μ₀ : ℝ) := NNReal.coe_pos.mpr hμ₀
   have hm01 : (μ₀ : ℝ) < (μ₁ : ℝ) := NNReal.coe_lt_coe.mpr hμ₁
