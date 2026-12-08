@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/CRecursiveModularRepresentationsWanted.lean", "disposition": "retired", "line_fingerprint": ["02e1ec03872a", "034ac3d2709d", "090b20cfa50c", "103ee6eab49d", "158582349cc7", "16acb58762ed", "19e695d394ea", "21f29224bb65", "38ef1f9abecf", "3dff840b8298", "417aeb2f432e", "43fb0a228584", "46554e0e0b50", "4b28d07a6518", "513129648b8a", "51944be08bf4", "52bb1616ca82", "57956be39065", "693848c05dc0", "6da3e2fef647", "6db1e68a575f", "6e2feda79396", "80d16c8a353e", "823589fe9293", "90762dec1695", "b20e70c4c891", "b7a299ee4d76", "cdb231788a9a", "d45f786fcd88", "dd6f64c6ffb1", "e32f3f6903f7", "e99ffbd70ca9", "ed4bca05ac64", "f0c9a5fbd4ec", "f28184b95557", "fdc04c2d2638"], "published_sha256": "8bff64e18cf91e607e0b8e3145efc4c1e839beb7f82562ca66cd65efd0db5d29", "upstream_sha256": "19be183f39d0864c3473d5d624052471d92988db06e9e381331340b99714c846"}
+  ]
+}
