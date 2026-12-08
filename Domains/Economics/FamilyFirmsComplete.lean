@@ -8,10 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.Extr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-! # Founder's family-or-professional management model and monitoring choice
+
+Proves the payoff, welfare, participation, concavity, and optimal monitoring results of
+M. Burkart, F. Panunzi, and A. Shleifer, "Family Firms", *Journal of Finance* 58(5):2167–2201
+(2003), Sections I and II.A–B.
+-/
 
 @[expose] public section
 
@@ -78,7 +86,7 @@ Source: M. Burkart, F. Panunzi and A. Shleifer, "Family Firms", Journal of Finan
 accepted manuscript, LSE Research Online eprint 69549, http://eprints.lse.ac.uk/69549/:
 Section I, pp. 6–10 (timing, Assumption 1, diversion and monitoring), and Section
 II.A–B, pp. 12–16 (welfare, participation, monitoring choice and Assumption 2). -/
-theorem_wanted founderManagement_payoffs_and_monitoring
+theorem founderManagement_payoffs_and_monitoring
     (α vF vM B c k w φbar : ℝ)
     (hα : α ∈ Set.Icc 0 1) (hφbar : φbar ∈ Set.Icc 0 1)
     (hk : 0 < k) (hproductive : vF < vM - c)
@@ -111,6 +119,110 @@ theorem_wanted founderManagement_payoffs_and_monitoring
       IsMaxOn (monitoringPayoff α vM k w φbar) (Set.Icc 0 φbar)
         (min φbar (α * vM / k)) ∧
       IsMaxOn (cappedMonitoringPayoff α vM k w φbar) (Set.Icc 0 1)
-        (min φbar (α * vM / k)))
+        (min φbar (α * vM / k))) := by
+  have _ := hproductive
+  have _ := hparameters
+  have hk_ne : k ≠ 0 := ne_of_gt hk
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro v φ; ring
+  · intro φ₁ φ₂ _ _ hle; linarith
+  · intro φ _
+    refine ⟨?_, ?_, ?_⟩
+    · unfold familyPayoff; ring
+    · unfold familyWelfare familyPayoff; ring
+    · unfold familyWelfare familyPayoff; ring
+  · intro φ _ m _
+    unfold managerPayoff; ring
+  · intro m hm
+    refine ⟨?_, ?_, ?_⟩
+    · unfold managerParticipates managerPayoff
+      have h : w * vM + (φbar - m) * vM = (w + φbar - m) * vM := by ring
+      rw [h]
+    · intro _
+      unfold professionalWelfare; ring
+    · unfold cappedMonitoringPayoff monitoringPayoff
+      rw [min_eq_left hm.2]
+  · intro m hm
+    unfold cappedMonitoringPayoff
+    rw [min_eq_right hm.1]
+    ring
+  · refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
+    simp only [smul_eq_mul, monitoringPayoff]
+    have hdiff :
+        (α * (1 - w - φbar + (a * x + b * y)) * vM - k * (a * x + b * y) ^ 2 / 2) -
+        (a * (α * (1 - w - φbar + x) * vM - k * x ^ 2 / 2) +
+          b * (α * (1 - w - φbar + y) * vM - k * y ^ 2 / 2)) =
+        k / 2 * a * b * (x - y) ^ 2 := by
+      have ha1 : a = 1 - b := by linarith
+      rw [ha1]
+      ring
+    have hnonneg : 0 ≤ k / 2 * a * b * (x - y) ^ 2 :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by linarith) ha) hb) (sq_nonneg (x - y))
+    linarith
+  · intro hvM
+    have hmstar_nonneg : 0 ≤ α * vM / k := div_nonneg (mul_nonneg hα.1 hvM) (le_of_lt hk)
+    have hmax_univ : IsMaxOn (monitoringPayoff α vM k w φbar) Set.univ (α * vM / k) := by
+      intro m _
+      simp only [Set.mem_setOf_eq, monitoringPayoff]
+      have hsq :
+          (α * (1 - w - φbar + α * vM / k) * vM - k * (α * vM / k) ^ 2 / 2) -
+          (α * (1 - w - φbar + m) * vM - k * m ^ 2 / 2) =
+          k / 2 * (m - α * vM / k) ^ 2 := by
+        field_simp [hk_ne]
+        ring
+      have hnonneg : 0 ≤ k / 2 * (m - α * vM / k) ^ 2 :=
+        mul_nonneg (by linarith) (sq_nonneg _)
+      linarith
+    have hmem_Icc_φbar : min φbar (α * vM / k) ∈ Set.Icc 0 φbar :=
+      ⟨le_min hφbar.1 hmstar_nonneg, min_le_left _ _⟩
+    have hmem_Icc_one : min φbar (α * vM / k) ∈ Set.Icc 0 1 :=
+      ⟨hmem_Icc_φbar.1, le_trans hmem_Icc_φbar.2 hφbar.2⟩
+    have hmax_Icc_φbar :
+        IsMaxOn (monitoringPayoff α vM k w φbar) (Set.Icc 0 φbar) (min φbar (α * vM / k)) := by
+      intro m hm
+      rcases le_total (α * vM / k) φbar with hle | hge
+      · rw [min_eq_right hle]
+        exact hmax_univ (Set.mem_univ m)
+      · rw [min_eq_left hge]
+        simp only [Set.mem_setOf_eq, monitoringPayoff]
+        have hfactor :
+            (α * (1 - w - φbar + φbar) * vM - k * φbar ^ 2 / 2) -
+            (α * (1 - w - φbar + m) * vM - k * m ^ 2 / 2) =
+            (φbar - m) * (α * vM - k * (φbar + m) / 2) := by ring
+        have hkφ : k * φbar ≤ α * vM := by
+          have := (le_div_iff₀ hk).mp hge
+          linarith
+        have hterm2 : 0 ≤ α * vM - k * (φbar + m) / 2 := by
+          have h1 : k * (φbar + m) / 2 ≤ k * φbar := by nlinarith [hm.2]
+          linarith
+        have hnonneg : 0 ≤ (φbar - m) * (α * vM - k * (φbar + m) / 2) :=
+          mul_nonneg (sub_nonneg.mpr hm.2) hterm2
+        linarith
+    have hmax_capped :
+        IsMaxOn (cappedMonitoringPayoff α vM k w φbar) (Set.Icc 0 1)
+          (min φbar (α * vM / k)) := by
+      intro m hm
+      simp only [Set.mem_setOf_eq]
+      have hcap_opt :
+          cappedMonitoringPayoff α vM k w φbar (min φbar (α * vM / k)) =
+            monitoringPayoff α vM k w φbar (min φbar (α * vM / k)) := by
+        unfold cappedMonitoringPayoff monitoringPayoff
+        rw [min_eq_left hmem_Icc_φbar.2]
+      rw [hcap_opt]
+      rcases le_total m φbar with hle | hge
+      · have hcap_m :
+            cappedMonitoringPayoff α vM k w φbar m = monitoringPayoff α vM k w φbar m := by
+          unfold cappedMonitoringPayoff monitoringPayoff
+          rw [min_eq_left hle]
+        rw [hcap_m]
+        exact hmax_Icc_φbar ⟨hm.1, hle⟩
+      · have hcap_m :
+            cappedMonitoringPayoff α vM k w φbar m ≤ monitoringPayoff α vM k w φbar φbar := by
+          unfold cappedMonitoringPayoff monitoringPayoff
+          rw [min_eq_right hge]
+          have hsq_le : φbar ^ 2 ≤ m ^ 2 := by nlinarith [hφbar.1, hge]
+          nlinarith
+        exact le_trans hcap_m (hmax_Icc_φbar ⟨hφbar.1, le_refl φbar⟩)
+    exact ⟨hmstar_nonneg, hmax_univ, hmem_Icc_φbar, hmem_Icc_one, hmax_Icc_φbar, hmax_capped⟩
 
 end MathlibExt.Economics.FamilyFirmsWanted

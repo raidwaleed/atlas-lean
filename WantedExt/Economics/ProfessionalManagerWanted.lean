@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Economics.FamilyFirmsWanted
+public import Domains.Economics.FamilyFirmsComplete
 public import Mathlib.Order.Interval.Set.Basic
 
 @[expose] public section
