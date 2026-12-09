@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/HurwitzContinuedFractionFourSquaresWanted.lean", "disposition": "retired", "line_fingerprint": ["00e4f8573a6f", "05eaf22e8520", "0795386147a8", "0b29f40fe6c1", "0e913dfde697", "1a83ce205984", "21f29224bb65", "25dfa31216f2", "25fda20698ce", "27935402b084", "36ae008fa147", "38ef1f9abecf", "3dff840b8298", "3e2801a73dfd", "4513cdc13695", "46554e0e0b50", "5414c0251666", "5d6b0ed66474", "697b3aed734a", "6db1e68a575f", "75a88e52b668", "7fa637dfa800", "80d16c8a353e", "90afabaf2a0b", "91d1feab16af", "98873e5d8cf5", "9a63355d11a5", "ab8164a1f8ac", "b047c4deaba0", "bf5d80308e4e", "bfd648f0da62", "ca78f3164bd4", "caa1f487b0d7", "d0aeb901cdf4", "e9b8650e931b", "eec3ef9919c5", "f28184b95557", "f5645440618f", "fdc04c2d2638"], "published_sha256": "a0c1d8a91e295b56f59cb9d4721d737d41a4c0d01cd5c608b45047b40e0b8485", "upstream_sha256": "1318f16c36df004295e4cee2d530c38159c81004de0ef8a1745a91525dc0cfe0"}
+  ]
+}
