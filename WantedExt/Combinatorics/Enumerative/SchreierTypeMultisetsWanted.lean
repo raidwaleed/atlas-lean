@@ -34,7 +34,7 @@ public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
 public import MathlibExt.Combinatorics.Enumerative.SchreierAvoidingMultiplesCount
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
-public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
+public import MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsComplete
 public import MathlibExt.Combinatorics.Enumerative.ColoredSchreierMultisetCount
 public import MathlibExt.Combinatorics.Enumerative.SchreierMultisetCount
 
