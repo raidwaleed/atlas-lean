@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.RandomReshufflingComplete
+import CSLibExt.MachineLearning.RandomReshufflingComplete
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 
-namespace MathlibExtTest.Analysis.RandomReshufflingComplete
+namespace CSLibExtTest.MachineLearning.RandomReshufflingComplete
 
 open scoped ENNReal
 open RandomReshuffling
@@ -110,4 +110,4 @@ example :
     ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top _)
   exact ne_of_lt hpos
 
-end MathlibExtTest.Analysis.RandomReshufflingComplete
+end CSLibExtTest.MachineLearning.RandomReshufflingComplete
