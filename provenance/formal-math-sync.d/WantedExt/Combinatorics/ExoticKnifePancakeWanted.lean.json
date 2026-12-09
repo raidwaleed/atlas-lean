@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/ExoticKnifePancakeWanted.lean", "disposition": "retired", "line_fingerprint": ["02404e1dd86d", "043870c4e540", "0cc324b00236", "0d8bb564ac1c", "21f29224bb65", "321b945f72a1", "35d088239050", "372a1ccf6169", "38ef1f9abecf", "3dff840b8298", "404df7a2749a", "42229f38ecd4", "447825b6b02d", "46554e0e0b50", "4f67978c0dc3", "561e145bcca4", "6db1e68a575f", "7237cd8ccbbd", "80d16c8a353e", "835a3d969fcf", "87a059b00bed", "8ca1cd11b0ec", "963cb8dc36d4", "96b43702c7cd", "9c96339d93ce", "9c9903a76238", "a4ef33b5b444", "bf3671800af0", "cca9cdc40681", "cd52121fb6a2", "d86998f0aa5f", "dc023e9ab549", "de39836fc1b5", "eb848d4f806e", "ef2448c216aa", "f28184b95557", "f9579fa1b1ee", "fdc04c2d2638"], "published_sha256": "87f898b45e0001d0dcc16d42e12c3a7fbce149e60fdcb55e600e7b7e428d86ae", "upstream_commit": "859c1ae221c6d3a3b5fe863082b8dedd14506255", "upstream_sha256": "29fb946ad76eb474a49b4dab6ff994942a6574f2b566ba05b8b2c2e38d7fd712"}
+  ]
+}
