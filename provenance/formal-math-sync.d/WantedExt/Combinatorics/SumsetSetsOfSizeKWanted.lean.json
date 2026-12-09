@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/SumsetSetsOfSizeKWanted.lean", "disposition": "retired", "line_fingerprint": ["070cf20ad311", "0ae785d91294", "1f0d9bf98532", "209a400fb169", "20d1d7280bde", "21f29224bb65", "2caaaf7972d9", "2cf4d375fe88", "311667240a62", "344ca0ac7d5e", "38ef1f9abecf", "3abac9340193", "3dff840b8298", "4058e63f0065", "46554e0e0b50", "47bfa8975454", "4f3d59e22f6f", "54fa2589965b", "592917a07028", "60349c8e5bb1", "67490273be95", "6db1e68a575f", "80d16c8a353e", "8a9fa2fc0380", "93dcf8196fb0", "98013167c786", "9e945b808d3c", "9ecc288335f9", "b050b2a9c0b9", "b2b7288a9d5b", "c100fa281e6f", "da0aab8d18e6", "db6bf90e072a", "de41f00446eb", "e87e83a91527", "e97cf35c601f", "f2461f4b7882", "f28184b95557", "f55495d0d6cc", "f74422e68e66", "fdc04c2d2638"], "published_sha256": "657e86b3a5e3ae570c9680909a9dc2e9ce455b24532524c232f40f6bc947c9a8", "upstream_sha256": "604744e25388ebee26c02fd96c7b86664cbe06e0f2de66231c63e18a5cf3b7de"}
+  ]
+}
