@@ -8,17 +8,19 @@ stochastic when $0 \le a, b \le 1$ (the binary-symmetric model is $a = b$). The 
 
 **Results.**
 
-(1) $\mathcal G^0 = \{M \in \mathcal G : \det M > 0\}$, and $\mathcal G$ is the disjoint union of $\mathcal G^0$ and one coset $P\mathcal G^0$ ($\mathcal G/\mathcal G^0 \cong \mathbb Z_2$), each diffeomorphic to the other; both are connected.
+(1) $\mathcal G^0 = \{M \in \mathcal G : \det M > 0\}$, and $\mathcal G$ is the disjoint union of $\mathcal G^0$ and one coset $P\mathcal G^0$ ($\mathcal G/\mathcal G^0 \cong \mathbb Z_2$), where $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ swaps the two coordinates; the two are homeomorphic to each other by left multiplication by $P$, and both are connected.
+
+The two components are in fact diffeomorphic. In the parameters $a$ and $b$, left multiplication by $P$ is the affine map $(a, b) \mapsto (1 - a, 1 - b)$. It interchanges the open half-planes $a + b < 1$ (the component $\mathcal G^0$) and $a + b > 1$ (the coset $P\mathcal G^0$) and is its own inverse, so it is smooth with a smooth inverse.
 
 (2) Every element of $\mathcal G^0$ is an exponential of a rate matrix:
 
 $$\mathcal G^0 = \Big\{ e^{Q} : Q = \begin{pmatrix} -\alpha & \beta \\ \alpha & -\beta \end{pmatrix},\ \alpha, \beta \in \mathbb R \Big\}.$$
 
-(3) The Lie algebra $T_{\mathrm{id}}(\mathcal G^0)$, spanned by the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$), has exactly one nonzero proper ideal, the line spanned by $L_1 - L_2$. It is the tangent space of the one-parameter normal subgroup
+(3) The Lie algebra of $\mathcal G^0$ is the real span of the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$); this span consists of all real $2 \times 2$ matrices whose columns sum to $0$. It has exactly one nonzero proper ideal, the line spanned by $L_1 - L_2$, which is spanned by the derivative at $s = 0$ of $s \mapsto h_s$ in the one-parameter normal subgroup
 
 $$\mathcal H = \Big\{ h_s = \begin{pmatrix} 1-s & -s \\ s & 1+s \end{pmatrix} : s \in \mathbb R \Big\},$$
 
-which is the kernel of $\det : \mathcal G^0 \to \mathbb R_{>0}$, so $\mathcal G^0/\mathcal H \cong \mathbb R_{>0}$.
+where $\mathcal H$ is the kernel of $\det : \mathcal G^0 \to \mathbb R_{>0}$, so $\mathcal G^0/\mathcal H \cong \mathbb R_{>0}$.
 
 (4) Every $M \in \mathcal G^0$ factors uniquely as a binary-symmetric evolution followed by an $\mathcal H$-perturbation:
 
