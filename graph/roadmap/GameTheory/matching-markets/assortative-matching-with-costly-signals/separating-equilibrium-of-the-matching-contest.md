@@ -8,15 +8,11 @@ and let $\gamma$ be $\beta$ with the roles of men and women exchanged,
 
 $$\gamma(y) = \int_0^y s \Big[\sum_{i=1}^{n-1} \big(g_{(i-1,n-1)}(s) - g_{(i,n-1)}(s)\big)\, \mathbb E X_{(i,n)}\Big]\, ds + \int_0^y s\, g_{(n-1,n-1)}(s)\, \mathbb E X_{(n,n)}\, ds.$$
 
-Then $\beta$ and $\gamma$ are strictly increasing, and the profile in which every man signals $\beta(x)$ and every woman signals $\gamma(y)$ is a symmetric strictly separating equilibrium of the matching contest.
+Then $\beta$ is strictly increasing on the support of $F$, $\gamma$ is strictly increasing on the support of $G$, and the profile in which every man signals $\beta(x)$ and every woman signals $\gamma(y)$ is a symmetric strictly separating equilibrium of the matching contest.
 
 The source states this for $n \ge k$, with the women's function given as the analogously derived one; this page states the case $n = k$, in which the two sides enter symmetrically and $\gamma$ is $\beta$ with the roles of the sides exchanged. The page assumes $n \ge 2$.
 
-## Depends on
-
-- [Matching contests with costly signals](matching-contests-with-costly-signals.md)
-
-## Proof depends on
+## Informally uses
 
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Chain rule for derivatives of functions of one variable](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
