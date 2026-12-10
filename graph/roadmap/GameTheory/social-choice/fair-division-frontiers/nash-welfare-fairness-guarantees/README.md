@@ -7,7 +7,7 @@
 - [Nash social welfare for additive valuations](nash-social-welfare.md)
 - [Nash social welfare for bundle valuations](bundle-nash-social-welfare.md)
 - [Approximation ratio for the Nash social welfare objective](nash-social-welfare-approximation-ratio.md)
-- [Maximum Nash welfare with binary valuations is efficiently computable, fair and group-strategyproof](mnw-binary-valuations-rule.md)
+- [Maximum Nash welfare with binary valuations and a fixed lexicographic tie-break is fair and group-strategyproof](mnw-binary-valuations-rule.md)
 - [Maximum Nash welfare is EFX for two positive values](mnw-efx-two-positive-values.md)
 - [Completing a binary maximum Nash welfare allocation to obtain EFX](mnw-efx-binary-completion.md)
 - [Giving all-zero goods to an agent of higher value can violate EFX](mnw-efx-binary-counterexample.md)
