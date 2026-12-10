@@ -1,4 +1,4 @@
-# Multidimensional privileges choice functions are privilege monotonic and fair
+# Multidimensional privileges choice functions are privilege monotonic and fair towards students with no chosen contract
 
 Every [multidimensional privileges choice function](multidimensional-privileges-choice-functions.md) $C^{MCF}_p$ is privilege monotonic. Moreover, for every $Y \subseteq X$, every $x \in Y_p$ whose student has no contract in $C^{MCF}_p(Y)$, and every $y \in C^{MCF}_p(Y)$, either $\theta_p(y_S) > \theta_p(x_S)$ or $x_T \not\ge y_T$. In particular $C^{MCF}_p(Y)$ is fair whenever $Y$ has at most one contract per student.
 
