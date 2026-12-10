@@ -20,7 +20,9 @@ with diffusion rates $d^\pm>0$.
 
 Then the problem has a unique positive solution.
 
-**Generalized logistic growth.** For Richards growth $f^\pm(u)=r^\pm u\big(1-(u/K^\pm)^{p^\pm}\big)$ with $K^-<K^+$, SA, $\mathbf M^-$ and $\mathbf{C1}^+$ always hold, and $\mathbf{C2}^+$ holds for all $K^-\in(0,K^+)$ iff $p^+\ge1$. So logistic growth ($p^\pm=1$) gives a unique positive steady state.
+**Generalized logistic growth.** For Richards growth $f^\pm(u)=r^\pm u\big(1-(u/K^\pm)^{p^\pm}\big)$ with $K^-<K^+$, SA, $\mathbf M^-$ and $\mathbf{C1}^+$ always hold, and $\mathbf{C2}^+$ holds for all $K^-\in(0,K^+)$ iff $p^+\ge1$.
+
+**Consequence for logistic growth.** For logistic growth $f^\pm(u)=r^\pm u\big(1-u/K^\pm\big)$ with $K^-<K^+$ ($p^\pm=1$ in Richards growth), the Richards lemma (the source's Lemma 5) gives SA, $\mathbf M^-$, $\mathbf{C1}^+$ and $\mathbf{C2}^+$, so the Theorem gives a unique positive steady state.
 
 ## Sources
 
