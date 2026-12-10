@@ -10,6 +10,8 @@ $$
 \sum_{y:t_y>0}t_y\min\{m_y,\ d+v_y\}.
 $$
 
+So after a sign $y$ with $t_y>0$, buying is optimal exactly when $d$ is at most $m_y-v_y$, the [break-even price](break-even-price.md) of the perfect observation at that history.
+
 ## Depends on
 
 - [Informed value for a finite observation](../value-of-information-for-finite-decisions/informed-value.md)
@@ -17,7 +19,6 @@ $$
 ## Proof depends on
 
 - [Informed value for a finite observation](../value-of-information-for-finite-decisions/informed-value.md)
-- [Break-even price of a finite signal](break-even-price.md)
 
 ## Sources
 
