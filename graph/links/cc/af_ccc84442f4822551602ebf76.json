@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/clone-consistent-ecosystem-models/weighted-sum.md"}], "id": "af_ccc84442f4822551602ebf76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ImpactFunctionsWanted.weightedSum"}}]}
