@@ -21,8 +21,44 @@ steps of each orbit then control the distance to its limit.
 
 namespace MathlibExt.Analysis.ODE
 
-open Filter Topology
-open MathlibExt.Analysis.Calculus.IterateLipschitzNullFixedPointWanted
+open Filter Function Topology
+open scoped NNReal
+
+open MathlibExt.Analysis.Calculus.IterateLipschitzNullFixedPointWanted in
+/-- Weissinger's theorem in a nonempty complete metric space. No vector space is assumed.
+
+A summable sequence of Lipschitz bounds for the positive iterates tends to zero. This gives a
+fixed point by the null-bound fixed-point theorem. To estimate the error after the `n`-th iterate,
+sum the distances between successive points of the orbit starting at that iterate. -/
+private theorem metric_tail_bound {X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty X]
+    (K : X → X) (θ : ℕ → ℝ≥0) (hs : Summable fun i : ℕ ↦ (θ (i + 1) : ℝ))
+    (hl : ∀ n ≥ 1, ∀ x y : X, dist (K^[n] x) (K^[n] y) ≤ θ n * dist x y) :
+    ∃ p : X, K p = p ∧ (∀ y, K y = y → y = p) ∧ ∀ x : X, ∀ n ≥ 1,
+      dist (K^[n] x) p ≤ (∑' j : ℕ, (θ (n + j) : ℝ)) * dist (K x) x := by
+  have hs' : Summable (fun i : ℕ ↦ (θ i : ℝ)) := (summable_nat_add_iff 1).mp hs
+  obtain ⟨p, hp⟩ := exists_fixedPoint_of_iterate_lipschitz_tendsto_zero X K (fun i ↦ (θ i : ℝ))
+    (fun i ↦ hl i i.2) hs'.tendsto_atTop_zero
+  have hfix (i : ℕ) : K^[i] p = p := (show IsFixedPt K p from hp).iterate i
+  have hlim (x : X) : Tendsto (fun i : ℕ ↦ K^[i] x) atTop (𝓝 p) := by
+    apply tendsto_iff_dist_tendsto_zero.mpr
+    apply squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) _
+      (by simpa using hs'.tendsto_atTop_zero.mul_const (dist x p))
+    filter_upwards [eventually_ge_atTop 1] with i hi
+    simpa only [hfix] using hl i hi x p
+  refine ⟨p, hp, ?_, ?_⟩
+  · intro y hy
+    exact tendsto_nhds_unique (f := fun i : ℕ ↦ K^[i] y)
+      (tendsto_const_nhds.congr fun i ↦ ((show IsFixedPt K y from hy).iterate i).symm) (hlim y)
+  · intro x n hn
+    let v (j : ℕ) := K^[n + j] x
+    have hd (j : ℕ) : dist (v j) (v j.succ) ≤ θ (n + j) * dist (K x) x := by
+      simpa only [v, Nat.add_succ, iterate_succ_apply, dist_comm (K x) x] using
+        hl (n + j) (by omega) x (K x)
+    have hsN : Summable (fun j : ℕ ↦ (θ (n + j) : ℝ)) := hs'.comp_injective (add_right_injective n)
+    have hv : Tendsto v atTop (𝓝 p) := by
+      simpa only [v, Nat.add_comm n, comp_def] using (hlim x).comp (tendsto_add_atTop_nat n)
+    have h := dist_le_tsum_of_dist_le_of_tendsto₀ _ hd (hsN.mul_right _) hv
+    simpa only [v, Nat.add_zero, tsum_mul_right] using h
 
 /-- **Weissinger's fixed-point theorem.** Let `X` be a vector space over a normed field,
 complete for the metric induced by the normed-space core `core`. Let `K` map a nonempty
@@ -32,7 +68,14 @@ The value of `q 0` is arbitrary.
 
 There is a unique fixed point `p` in `C`. For every `x` in `C` and `n ≥ 1`, the distance
 from `K^[n] x` to `p` is at most the sum of the constants from index `n` onward times
-the distance from `K x` to `x`. -/
+the distance from `K x` to `x`.
+
+Source: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, §2.3, Theorem 2.4,
+p. 39, https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf, states the closed-subset theorem
+and its series-tail estimate. The Banach-space setting matches
+that statement; the proof only needs a complete metric space. Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.6, Exercise 7.6.11, p. 300, https://www.jirka.org/ra/, poses existence and uniqueness for
+strictly positive summable iterate bounds in a complete metric space. -/
 public theorem weissinger {𝕜 X : Type*} [NormedField 𝕜] [AddCommGroup X] [Module 𝕜 X] [Norm X]
     (core : NormedSpace.Core 𝕜 X) :
     letI := NormedAddCommGroup.ofCore core
@@ -45,40 +88,13 @@ public theorem weissinger {𝕜 X : Type*} [NormedField 𝕜] [AddCommGroup X] [
   let := NormedAddCommGroup.ofCore core
   intro _ C hC hne K q hq hsum hLip
   let : Nonempty C := hne.to_subtype
-  -- The zeroth iterate is the identity. Give it bound one for the step estimate.
-  let a := fun n => if n = 0 then 1 else q n
-  have ha : Summable a := hsum.congr_atTop <|
-    (eventually_gt_atTop 0).mono fun n hn => (ite_eq_right hn.ne').symm
-  have _hnonneg (n : ℕ) : 0 ≤ a n := by
-    cases n with
-    | zero => exact zero_le_one
-    | succ n => exact hq _ (Nat.succ_pos n)
-  have bound (n : ℕ) (x y : C) : dist (K^[n] x) (K^[n] y) ≤ a n * dist x y := by
-    cases n with
-    | zero => simp [a]
-    | succ n =>
-      simpa only [Subtype.dist_eq, dist_eq_norm, a, Nat.succ_ne_zero, ↓reduceIte]
-        using hLip _ (Nat.succ_pos n) x y
-  obtain ⟨p, hp⟩ := exists_fixedPoint_of_iterate_lipschitz_tendsto_zero C K a
-    (fun n => bound n) ha.tendsto_atTop_zero
-  have orbit (x : C) : Tendsto (fun n => K^[n] x) atTop (𝓝 p) := by
-    apply tendsto_iff_dist_tendsto_zero.mpr
-    refine squeeze_zero (fun _ => dist_nonneg) (g := fun n => a n * dist x p) ?_ ?_
-    · intro n
-      simpa only [Function.iterate_fixed hp] using bound n x p
-    · simpa using ha.tendsto_atTop_zero.mul_const (dist x p)
-  refine ⟨p, hp, ?_, ?_⟩
-  · intro z hz
-    have hz' : Tendsto (fun _ : ℕ => z) atTop (𝓝 p) := by
-      simpa only [Function.iterate_fixed hz] using orbit z
-    exact tendsto_nhds_unique tendsto_const_nhds hz'
-  · intro x n hn
-    have step (j : ℕ) : dist (K^[j] x) (K^[j.succ] x) ≤ a j * dist (K x) x := by
-      rw [Function.iterate_succ_apply, dist_comm]
-      exact bound j (K x) x
-    have ht := dist_le_tsum_of_dist_le_of_tendsto _ step (ha.mul_right _) (orbit x) n
-    rw [tsum_mul_right] at ht
-    have tail (j : ℕ) : a (n + j) = q (n + j) := ite_eq_right (by omega)
-    simpa only [tail, Subtype.dist_eq, dist_eq_norm] using ht
+  -- Only positive indices occur, and there `q n` is its own nonnegative part.
+  have hcoe (n : ℕ) (hn : 0 < n) : ((q n).toNNReal : ℝ) = q n := Real.coe_toNNReal _ (hq n hn)
+  obtain ⟨p, hp, huniq, htail⟩ := metric_tail_bound K (fun n => (q n).toNNReal)
+    (by simpa only [hcoe _ (Nat.succ_pos _)] using (summable_nat_add_iff 1).mpr hsum)
+    (fun n hn x y => by
+      simpa only [hcoe n hn, Subtype.dist_eq, dist_eq_norm] using hLip n hn x y)
+  refine ⟨p, hp, huniq, fun x n hn => ?_⟩
+  simpa only [hcoe _ (Nat.add_pos_left hn _), Subtype.dist_eq, dist_eq_norm] using htail x n hn
 
 end MathlibExt.Analysis.ODE
