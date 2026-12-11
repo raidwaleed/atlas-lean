@@ -15,6 +15,7 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Eilenberg–MacLane space](is-eilenberg-maclane-space.md)
 - [Stable equivalence: a map of sequential spectra inducing isomorphisms on all homotopy groups π_k, k ∈ Z](stable-equivalence-spectra.md)
 - [The fundamental groupoid](fundamental-groupoid.md)
+- [Homomorphism of fundamental groups induced by a map](fundamental-group-map.md)
 - [Homotopy types, loop spaces and homotopy groups](homotopy-types-and-homotopy-groups/README.md)
 - [Coverings of the Hawaiian earring](coverings-of-the-hawaiian-earring/README.md)
 
