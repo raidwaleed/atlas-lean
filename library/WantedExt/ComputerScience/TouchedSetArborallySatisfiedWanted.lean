@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.ArborallySatisfied
-public import WantedExt.ComputerScience.BinarySearchTreePointSetsWanted
+public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.PointSets
 public import Mathlib.Data.Finset.Image
 
 /-!
