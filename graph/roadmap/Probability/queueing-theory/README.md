@@ -20,3 +20,4 @@
 - [A failure sees the repair queue with one fewer machine](finite-source-arrival-law.md)
 - [The embedded Markov chain of the M/G/1 queue](mg1-embedded-departure-chain.md)
 - [Variance of the waiting time in the M/G/1 queue](mg1-waiting-time-variance.md)
+- [Multiclass networks, heavy traffic, and stability](multiclass-networks-heavy-traffic-and-stability/README.md)

@@ -21,3 +21,4 @@ Random fields in discrete and continuous settings: spin and bond configuration s
 - [Union bounds over witness sets on finite spaces](finite-witness-union-bound/README.md)
 - [Tail specifications and ergodicity of invariant states](tail-specification/README.md)
 - [Independent Bernoulli sampling of a subset](independent-bernoulli-sampling-of-a-subset/README.md)
+- [Gibbs phases, Glauber dynamics, and interacting particle systems](gibbs-phases-glauber-dynamics-and-ips/README.md)

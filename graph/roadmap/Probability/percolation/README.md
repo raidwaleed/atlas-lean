@@ -10,6 +10,8 @@ Bernoulli bond and site percolation: percolation probability, critical points, n
 - [Conformal invariance of critical planar percolation](conformal-invariance-of-percolation/README.md)
 - [Discrete complex analysis and critical planar Ising](discrete-complex-analysis-and-planar-ising/README.md)
 - [Sharpness via the OSSS inequality](sharpness-via-the-osss-inequality/README.md)
+- [Critical exponents, slabs, and first-passage percolation](critical-exponents-slabs-and-first-passage/README.md)
+- [Loop-erased walks, conformal loop ensembles, and Brownian exponents](loop-erasure-cle-and-brownian-exponents/README.md)
 
 ## Related topics
 
