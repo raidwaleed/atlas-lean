@@ -10,7 +10,6 @@
 - [Nested data class memory automaton](nested-data-class-memory-automaton.md)
 - [Emptiness of nested data class memory automata of level two is undecidable](emptiness-of-level-two-nested-class-memory-automata.md)
 - [Emptiness of weak nested data class memory automata is decidable and Ackermann-hard](emptiness-of-weak-nested-class-memory-automata.md)
-- [Nonemptiness of alternating one-register automata on data ω-words is undecidable](nonemptiness-of-alternating-one-register.md)
 - [Synchronization of nondeterministic register automata is undecidable](synchronization-of-register-automata.md)
 - [Register automata with total register valuations](register-automata-with-total-valuations.md)
 - [Universality of register automata with two registers is undecidable](universality-of-two-register-automata-is-undecidable.md)
