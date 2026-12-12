@@ -7,3 +7,7 @@ Named discrete and continuous laws and their moments, densities, mass functions 
 - [Distribution functions and quantiles](distribution-functions/README.md)
 - [Affine contrasts of independent normal variables](has-law-affine-normal.md)
 - [Uniform laws relative to a reference measure](uniform-laws-relative-to-a-reference-measure/README.md)
+- [Copulas and dependence measures](copulas-and-dependence-measures/README.md)
+- [Extreme-value domains of attraction](extreme-value-domains-of-attraction/README.md)
+- [Extremes of dependent sequences and processes](extremes-of-dependent-sequences/README.md)
+- [Stein's method for normal approximation](stein-s-method-normal-approximation/README.md)
