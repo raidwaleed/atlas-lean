@@ -21,7 +21,7 @@ The unit circle is a periodic orbit, traced by $(\sin t,\cos t)$. A solution wit
 
 ## Related topics
 
-- [Quintic Hopf normal form and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-hopf-phase-portrait.md): at the fold parameters $\lambda=2$, $\beta=-1$, its radial field is $-r(r^2-1)^2$, the time reverse of this radial equation. Its forward unit circle attracts from outside rather than inside.
+- [Quintic normal form of the Hopf bifurcation and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-normal-form-of-the-hopf-bifurcation.md): at the fold parameters $\lambda=2$, $\beta=-1$, its radial field is $-r(r^2-1)^2$, the time reverse of this radial equation. Its forward unit circle attracts from outside rather than inside.
 
 ## Sources
 

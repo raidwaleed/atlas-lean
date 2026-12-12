@@ -21,7 +21,7 @@ The unit circle is a repelling limit cycle. Every solution with initial radius s
 ## Related topics
 
 - [A periodic unit circle that attracts only from the inside](unit-circle-attracting-only-from-inside.md): squaring the radial factor preserves the same orbit but reverses the direction of radial drift inside it.
-- [Quintic Hopf normal form and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-hopf-phase-portrait.md): its cubic comparison at $\lambda=1$, $\beta=-1$ gives instability of the positive equilibrium of $r'=r^3-r$. This page also identifies the interior limit and the exterior behavior on the maximal interval.
+- [Quintic normal form of the Hopf bifurcation and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-normal-form-of-the-hopf-bifurcation.md): its cubic comparison at $\lambda=1$, $\beta=-1$ gives instability of the positive equilibrium of $r'=r^3-r$. This page also identifies the interior limit and the exterior behavior on the maximal interval.
 
 ## Sources
 
