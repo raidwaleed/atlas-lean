@@ -14,7 +14,10 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [The 1/24 transfer between large faces](second-face-charge.md)
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md)
 - [The final 1/288 face-charge transfer](third-face-charge.md)
-- [Final face charges in the thrackle edge bound](final-face-charge.md)
+- [The face sizes of the parity embedding sum to twice the number of edges](face-sizes-sum-to-twice-the-edge-count.md)
+- [The discharging transfers conserve the total charge](thrackle-discharging-conserves-total-charge.md)
+- [Every face has final charge at least $7+1/48$](final-face-charge-lower-bound.md)
+- [The total final charge gives $2m\ge(7+1/48)f$](final-charge-total-inequality.md)
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md)
 - [Separating circles have zero mod-two class in the projective plane](projective-plane-circles-and-mod-two-class.md) — Characterize the zero class by separation and show that a circle with an annular neighborhood has class zero.
 - [Facial walks have zero mod-two homology class](facial-walks-have-zero-mod-two-class.md) — Read a facial walk from a boundary circle of a regular neighborhood, without assuming that the walk is a cycle or that the face is a disk.
