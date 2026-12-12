@@ -10,7 +10,7 @@ Let $\Xi = \{x, y, z\}$ and let $\Sigma$ be an alphabet. If a system of constant
 
 ## Proof depends on
 
-- [One-variable equations have at most three or infinitely many solutions](../../word-equations-with-length/one-variable-solution-sets-at-most-three.md)
+- [One-variable equations have at most three or infinitely many solutions](../../word-equations-with-length/one-variable-solution-sets/one-variable-equations-have-at-most-three-solutions.md)
 - [A one-variable solution bound implies the 17-equation independent-system bound](one-variable-solution-bound-implies-independent-system-bound.md)
 
 ## Remarks

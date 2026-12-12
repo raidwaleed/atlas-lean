@@ -25,7 +25,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Non-cross equations with one repeated variable are in P](non-cross-one-repeated-variable-satisfiability-in-p.md)
 - [Pattern searching with one repeated variable is in P](pattern-searching-with-one-variable-in-p.md)
 - [One-variable word equations in near-linear time](one-variable-equations-in-near-linear-time/README.md)
-- [One-variable equations have at most three or infinitely many solutions](one-variable-solution-sets-at-most-three.md)
+- [Solution sets of one-variable word equations](one-variable-solution-sets/README.md)
 - [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
 - [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
 - [A quadratic equation whose length set is not Presburger-definable](quadratic-length-abstraction-not-presburger.md)
