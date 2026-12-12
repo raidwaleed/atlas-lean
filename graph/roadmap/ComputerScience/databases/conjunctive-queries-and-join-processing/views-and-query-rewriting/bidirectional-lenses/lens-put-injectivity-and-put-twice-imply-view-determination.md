@@ -6,6 +6,11 @@ and $p(p(s,v),v)=p(s,v)$ for all $s \in S$ and $v \in V$ (PutTwice).
 Fischer, Hu and Pacheco state that $p$ is then view-determining: for all
 $s,t \in S$ and $v,w \in V$, $p(s,v)=p(t,w)$ implies $v=w$ (not read; unverified).
 
+## Proof sketch
+
+If $p(s,v)=p(t,w)$, write $u$ for this common value. PutTwice on each side gives
+$p(u,v)=u=p(u,w)$, and PutInjectivity at the source $u$ gives $v=w$.
+
 ## Depends on
 
 - [View determination for a lens put](lens-put-view-determination.md)
