@@ -94,25 +94,12 @@ public theorem coeff_box_stable (r n : ℕ) (f : ℚ⟦X⟧) :
     coeff n (f * gaussBinom X (r + n) n) = coeff n (f * (qPochFin X r)⁻¹) :=
   coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin PowerSeries.constantCoeff_X r n f
 
-/-- Read a row of the sorted list using the definition by column lengths. -/
+/-- Read a row of the sorted list using the definition by column lengths: the case of
+`partitionRowLen_eq_of_parts_eq` with no parts besides the list. -/
 public theorem row_at {n a : ℕ} (p : n.Partition) (u v : List ℕ)
     (hp : p.parts = ↑(u ++ a :: v)) (hu : ∀ x ∈ u, a ≤ x) (hv : ∀ x ∈ v, x ≤ a) :
-    partitionRowLen p (u.length + 1) = a := by
-  have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])
-  have cols : ((Icc 1 n).filter (fun j => u.length + 1 ≤ partitionColLen p j)) = Icc 1 a := by
-    ext j
-    simp only [mem_filter, mem_Icc]
-    unfold partitionColLen
-    rw [hp, Multiset.filter_coe, Multiset.coe_card, List.filter_append, List.length_append]
-    by_cases hj : j ≤ a
-    · have e : u.filter (fun b => decide (j ≤ b)) = u :=
-        List.filter_eq_self.mpr fun b hb => decide_eq_true (hj.trans (hu b hb))
-      simp [e, hj, hj.trans han]
-    · have e : v.filter (fun b => decide (j ≤ b)) = [] :=
-        List.filter_eq_nil_iff.mpr fun b hb h => hj ((of_decide_eq_true h).trans (hv b hb))
-      simp [hj, e, List.length_filter_le]
-  rw [partitionRowLen, cols, Nat.card_Icc]
-  omega
+    partitionRowLen p (u.length + 1) = a :=
+  partitionRowLen_eq_of_parts_eq p u v 0 (by rw [add_zero]; exact hp) hu hv (by simp)
 
 private theorem col_one {n : ℕ} (p : n.Partition) : partitionColLen p 1 = p.parts.card := by
   rw [partitionColLen, Multiset.filter_eq_self.mpr (fun x hx => show 1 ≤ x from p.parts_pos hx)]

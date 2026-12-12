@@ -281,6 +281,88 @@ instance {n : ℕ} (p : n.Partition) (m s : ℕ) (h : ℤ) :
     Decidable (IsFixedColumnHook p m s h) := by
   unfold IsFixedColumnHook; infer_instance
 
+/-- **The partition $(4, 4, 3, 1)$ of $12$.** The partition of $12$ whose parts are $4$, $4$, $3$
+and $1$; it is the example partition drawn in Figure 1 of the source.
+
+Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
+(2025), Article A28, Figure 1. -/
+def partition4431 : Nat.Partition 12 := ⟨{4, 4, 3, 1}, by decide, by decide⟩
+
+/-- **Row and column lengths of the partition $(4, 4, 3, 1)$.** For the partition
+$\lambda = (4, 4, 3, 1)$ of $12$, the row lengths are $\lambda_1 = 4$, $\lambda_2 = 4$,
+$\lambda_3 = 3$, $\lambda_4 = 1$ and $\lambda_5 = 0$, and the column lengths are $\lambda'_1 = 4$,
+$\lambda'_2 = 3$, $\lambda'_3 = 3$, $\lambda'_4 = 2$ and $\lambda'_5 = 0$.
+
+Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
+(2025), Article A28, Figure 1. -/
+theorem partition4431_row_col :
+    (partitionRowLen partition4431 1, partitionRowLen partition4431 2,
+      partitionRowLen partition4431 3, partitionRowLen partition4431 4,
+      partitionRowLen partition4431 5) = (4, 4, 3, 1, 0) ∧
+    (partitionColLen partition4431 1, partitionColLen partition4431 2,
+      partitionColLen partition4431 3, partitionColLen partition4431 4,
+      partitionColLen partition4431 5) = (4, 3, 3, 2, 0) := by
+  decide
+
+/-- **Hook lengths of the partition $(4, 4, 3, 1)$.** For the partition $\lambda = (4, 4, 3, 1)$ of
+$12$, write $h_{s,m}$ for the hook length of the square in row $s$ and column $m$. Along the first
+row $h_{1,1} = 7$, $h_{1,2} = 5$, $h_{1,3} = 4$ and $h_{1,4} = 2$; down the first column
+$h_{2,1} = 6$, $h_{3,1} = 4$ and $h_{4,1} = 1$; and on the diagonal $h_{2,2} = 4$ and
+$h_{3,3} = 1$.
+
+Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
+(2025), Article A28, Figure 1. -/
+theorem partition4431_hookLength :
+    partitionHookLength partition4431 1 1 = 7 ∧ partitionHookLength partition4431 1 2 = 5 ∧
+      partitionHookLength partition4431 1 3 = 4 ∧ partitionHookLength partition4431 1 4 = 2 ∧
+      partitionHookLength partition4431 2 1 = 6 ∧ partitionHookLength partition4431 3 1 = 4 ∧
+      partitionHookLength partition4431 4 1 = 1 ∧ partitionHookLength partition4431 2 2 = 4 ∧
+      partitionHookLength partition4431 3 3 = 1 := by
+  decide
+
+/-- **Fixed hooks in the partition $(4, 4, 3, 1)$.** Let $\lambda = (4, 4, 3, 1)$, a partition of
+$12$. Then $\lambda$ has a $1$-fixed hook in column $1$ at row $3$ (its hook length is
+$h_{3,1} = 4 = 3 + 1$), $\lambda$ has no $0$-fixed hook in column $1$ at row $4$ (its hook length
+is $h_{4,1} = 1 \ne 4 + 0$), and $\lambda$ has no $(-3)$-fixed hook in column $3$ at row $4$ (the
+square $(4, 3)$ lies outside the Young diagram, since $\lambda_4 = 1 < 3$).
+
+Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
+(2025), Article A28, Figure 1. -/
+theorem partition4431_isFixedColumnHook :
+    IsFixedColumnHook partition4431 1 3 1 ∧ ¬ IsFixedColumnHook partition4431 1 4 0 ∧
+      ¬ IsFixedColumnHook partition4431 3 4 (-3) := by
+  decide
+
+open Finset in
+/-- **A row length read off a sorted decomposition of the parts.** Let $\lambda$ be a partition
+of $n$ and $a$ a natural number, and suppose that the multiset of parts of $\lambda$ is the union
+of the entries of a list $u$, the number $a$, the entries of a list $v$ and a multiset $c$, where
+every entry of $u$ is at least $a$ and every entry of $v$ and of $c$ is at most $a$. Then the row
+length $\lambda_{|u| + 1}$, with $|u|$ the length of $u$, equals $a$. -/
+theorem partitionRowLen_eq_of_parts_eq {n a : ℕ} (p : n.Partition) (u v : List ℕ)
+    (c : Multiset ℕ) (hp : p.parts = ↑(u ++ a :: v) + c) (hu : ∀ x ∈ u, a ≤ x)
+    (hv : ∀ x ∈ v, x ≤ a) (hc : ∀ x ∈ c, x ≤ a) :
+    partitionRowLen p (u.length + 1) = a := by
+  have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])
+  have cols : ((Icc 1 n).filter (fun j => u.length + 1 ≤ partitionColLen p j)) = Icc 1 a := by
+    ext j
+    simp only [mem_filter, mem_Icc]
+    unfold partitionColLen
+    rw [hp, Multiset.filter_add, Multiset.filter_coe, Multiset.card_add, Multiset.coe_card,
+      List.filter_append, List.length_append]
+    by_cases hj : j ≤ a
+    · have e : u.filter (fun b => decide (j ≤ b)) = u :=
+        List.filter_eq_self.mpr fun b hb => decide_eq_true (hj.trans (hu b hb))
+      simp [e, hj, hj.trans han]
+      omega
+    · have e : v.filter (fun b => decide (j ≤ b)) = [] :=
+        List.filter_eq_nil_iff.mpr fun b hb h => hj ((of_decide_eq_true h).trans (hv b hb))
+      have ec : c.filter (j ≤ ·) = 0 := Multiset.filter_eq_nil.mpr
+        (fun x hx h => hj (h.trans (hc x hx)))
+      simp [hj, e, ec, List.length_filter_le]
+  rw [partitionRowLen, cols, Nat.card_Icc]
+  omega
+
 end
 
 /-! ### Rows, columns and parts of a partition -/
@@ -325,6 +407,14 @@ public theorem le_partitionRowLen_iff {n r j : ℕ} (p : n.Partition) (hr : 1 �
       exact Finset.mem_filter.mpr
         ⟨Finset.mem_Icc.mpr ⟨hi, hij.trans hjn⟩, hcol.trans (col_antitone p hij)⟩
     simpa [Nat.card_Icc, partitionRowLen] using Finset.card_le_card hs
+
+/-- **A row that reaches column $m$ lies within column $m$.** Let $\lambda$ be a partition of $n$
+and let $m \ge 1$ and $r$ be natural numbers with $m \le \lambda_r$. Then $r \le \lambda'_m$. -/
+public theorem le_partitionColLen_of_le_partitionRowLen {n m r : ℕ} (p : n.Partition) (hm : 1 ≤ m)
+    (h : m ≤ partitionRowLen p r) : r ≤ partitionColLen p m := by
+  rcases r.eq_zero_or_pos with rfl | hr
+  · exact Nat.zero_le _
+  · exact (le_partitionRowLen_iff p hr hm).mp h
 
 /-- **A nonempty row has at most as many rows above it as there are parts.** Let $\lambda$ be a
 partition of $n$ and let $s$ be a natural number. If the row length $\lambda_s$ is at least $1$,
