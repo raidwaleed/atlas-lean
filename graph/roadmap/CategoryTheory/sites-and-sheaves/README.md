@@ -7,6 +7,7 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Functors of sites, slice sites and pullback of sheaves](functors-of-sites-and-pullback/README.md)
 - [The sheaf of morphisms between two sheaves](sheaf-of-morphisms-of-sheaves.md)
 - [Sheaf cohomology, hypercovers and torsors](sheaf-cohomology-hypercovers-and-torsors/README.md)
+- [Ext¹ of the constant sheaf and first cohomology](ext-one-of-the-constant-sheaf-and-first-cohomology.md)
 
 - [Sites and sheaves: a graduate reading guide](curriculum/README.md)
 
