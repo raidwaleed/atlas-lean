@@ -11,6 +11,7 @@ Planning collision-free motions of a robot among obstacles: bounded polygonal wo
 - [Trapezoidal decompositions of planar free space](trapezoidal-decompositions-of-planar-free-space/README.md)
 - [Planner completeness notions](planner-completeness-notions/README.md)
 - [Visibility-graph shortest paths around two squares](visibility-graph-shortest-paths-around-two-squar/README.md)
+- [Visibility and guarding](visibility-and-guarding/README.md)
 - [Combinatorial motion planning](motion-planning/README.md)
 - [Sampling-based motion planning](sampling-based-motion-planning/README.md)
 - [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)

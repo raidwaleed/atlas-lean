@@ -6,6 +6,7 @@ Maps that nearly preserve distances, such as bi-Lipschitz and low-distortion emb
 - [Normed targets and finite-dimensional obstructions](doubling-and-bi-lipschitz-embeddings/README.md)
 - [Bourgain’s embedding theorem](bourgain-metric-embedding/README.md)
 - [Johnson–Lindenstrauss lemma](johnson-lindenstrauss.md)
+- [Distortion bounds for finite metrics](distortion-bounds-for-finite-metrics/README.md)
 - [Bilipschitz rectification of Delone sets](bilipschitz-rectification-of-delone-sets/README.md)
 - [Schoenberg's Euclidean distance matrix theorem](schoenberg-euclidean-distance-matrix-theorem.md)
 - [Euclidean embeddings of doubling subsets of Hilbert space](doubling-hilbert-euclidean-embedding/README.md)
