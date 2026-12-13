@@ -42,7 +42,7 @@ example :
     have hc : m ᵥ* G = ![m 0, m 1, m 0 + m 1, m 0 + 2 * m 1] := by
       ext j
       fin_cases j <;>
-        simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two, G] <;> ring
+        (simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two, G]; try ring)
     rw [hc]
     by_cases h0 : m 0 = 0
     · have h1 : m 1 ≠ 0 := fun h1 ↦ hm (by ext i; fin_cases i <;> assumption)
@@ -127,7 +127,8 @@ example :
 
 /-- Genuine negative boundary test: dropping ONLY the MDS minimum-distance hypothesis `hdist`
 (keeping `0 < k ≤ n`, `hZ`, and full row rank `finrank = 2` for `G = !![1, 0, 0, 0; 0, 1, 0, 0]`
-with `Z 0 = {1, 2}`, `Z 1 = {0, 2}`) allows a non-admissible zero pattern (`|{2}| + |{0, 1}| = 3 > 2`). -/
+with `Z 0 = {1, 2}`, `Z 1 = {0, 2}`) allows a non-admissible zero pattern
+(`|{2}| + |{0, 1}| = 3 > 2`). -/
 example :
     ∃ (Z : Fin 2 → Finset (Fin 4)) (G : Matrix (Fin 2) (Fin 4) ℚ),
       (∀ i, ∀ j ∈ Z i, G i j = 0) ∧
