@@ -15,6 +15,7 @@ Numerical and polynomial invariants of graphs such as degree sequences, arborici
 
 - [Šoltés's problem for the Wiener index](soltes-problem-for-the-wiener-index.md)
 - [Theta Sandwich and Perfect Graph Optimization](theta-sandwich-and-perfect-graph-optimization/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [L² norm of the degree sequence](degree-l2-norm/README.md)
 - [Degree power sums and degree-square inequalities](degree-power-bounds/README.md)
 - [A finite bipartite graph with a vertex of degree not a multiple of q has another](exists-ne-not-dvd-degree.md)

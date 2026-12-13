@@ -15,6 +15,7 @@ Graph products, line graphs and other constructions, together with special famil
 - [Lexicographic product of graphs](lex-product.md)
 - [Median graph](median-graph.md)
 - [Logical structure of graph classes](logical-structure-of-graph-classes/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [Clique trees of chordal graphs](chordal-clique-tree/README.md)
 - [Cographs and twin decompositions](cograph-decomposition/README.md)
 - [Unions of comparability graphs](comparability-union/README.md)
