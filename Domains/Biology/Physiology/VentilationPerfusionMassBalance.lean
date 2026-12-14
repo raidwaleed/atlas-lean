@@ -8,14 +8,38 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+public import Domains.Biology.Physiology.BloodOxygenContent
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Basic
-public import Domains.Biology.Physiology.BloodOxygenContent
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
-/-! # Ventilation-perfusion mass-balance equation -/
+/-!
+# Ventilation–perfusion mass-balance equation
+
+In a steady-state homogeneous lung compartment with alveolar ventilation $\dot{V}_A > 0$,
+pulmonary capillary perfusion $\dot{Q} > 0$, inspired oxygen partial pressure $P_{I\mathrm{O}_2} >
+0$, alveolar oxygen partial pressure $P_{A\mathrm{O}_2} \in (0, P_{I\mathrm{O}_2})$, mixed-venous
+and end-capillary blood oxygen contents $C_{\bar{v}\mathrm{O}_2} < C_{c'\mathrm{O}_2}$, and
+unit-conversion constant $\kappa > 0$, equating gas-side removal
+$\dot{V}_A (P_{I\mathrm{O}_2} - P_{A\mathrm{O}_2}) = \kappa \dot{V}_{\mathrm{O}_2}$ with
+blood-side Fick uptake $\dot{V}_{\mathrm{O}_2} = \dot{Q}(C_{c'\mathrm{O}_2} -
+C_{\bar{v}\mathrm{O}_2})$ yields the ventilation–perfusion mass-balance equation
+$$\dot{V}_A (P_{I\mathrm{O}_2} - P_{A\mathrm{O}_2}) = \kappa \dot{Q} (C_{c'\mathrm{O}_2} -
+C_{\bar{v}\mathrm{O}_2}), \qquad \frac{\dot{V}_A}{\dot{Q}} = \frac{\kappa (C_{c'\mathrm{O}_2} -
+C_{\bar{v}\mathrm{O}_2})}{P_{I\mathrm{O}_2} - P_{A\mathrm{O}_2}}.$$
+
+## References
+
+* J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins
+  (2012), Chapter 5.
+* J. Keener and J. Sneyd, *Mathematical Physiology II: Systems Physiology*, 2nd ed., Springer
+  (2009), Chapter 14.
+-/
 
 @[expose] public section
+
+set_option autoImplicit false
 
 namespace WantedExt.Biology.VentilationPerfusionMassBalanceWanted
 
@@ -51,7 +75,7 @@ J. Keener and J. Sneyd, Mathematical Physiology II: Systems Physiology, 2nd ed.,
 (2009), Chapter 14 (ventilation–perfusion ratio),
 https://doi.org/10.1007/978-0-387-79388-7. End-capillary content via the oxygen content of
 blood. -/
-public theorem_wanted ventilation_perfusion_mass_balance
+public theorem ventilation_perfusion_mass_balance
     {VA Q PI PA Cv Cc K Hb S α κ VO2 : ℝ}
     (hVA : 0 < VA) (hQ : 0 < Q)
     (hPI : 0 < PI) (hPA : PA ∈ Ioo (0 : ℝ) PI)
@@ -64,6 +88,14 @@ public theorem_wanted ventilation_perfusion_mass_balance
     (hgas : VA * (PI - PA) = κ * VO2)
     (hblood : VO2 = Q * (Cc - Cv)) :
     VA * (PI - PA) = κ * Q * (Cc - Cv) ∧
-    VA / Q = κ * (Cc - Cv) / (PI - PA)
+    VA / Q = κ * (Cc - Cv) / (PI - PA) := by
+  have hflux : VA * (PI - PA) = κ * Q * (Cc - Cv) := by
+    rw [hgas, hblood]
+    ring
+  refine ⟨hflux, ?_⟩
+  have hQ0 : Q ≠ 0 := ne_of_gt hQ
+  have hP0 : PI - PA ≠ 0 := ne_of_gt (sub_pos.mpr hPA.2)
+  rw [div_eq_div_iff hQ0 hP0]
+  linarith
 
 end WantedExt.Biology.VentilationPerfusionMassBalanceWanted
