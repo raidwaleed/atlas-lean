@@ -31,4 +31,4 @@
 - [Isomorphism of regular lexicographic orders is decidable](lexicographic-isomorphism-regular.md)
 - [Piecewise testability of context-free languages is undecidable](piecewise-testability-of-context-free-languages.md)
 - [The pumping problem for context-free grammars](pumping-problem/README.md)
-- [Whether a context-free language is an XML-language is undecidable](being-an-xml-language-is-undecidable-for-cfls.md)
+- [XML-languages](xml-languages/README.md)
