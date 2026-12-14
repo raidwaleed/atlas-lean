@@ -20,6 +20,8 @@
 - [Duplicate elimination commutes with positive relational algebra](duplicate-elimination-commutes-with-positive-relational-algebra.md)
 - [Repairs are block selections](repairs-are-block-selections.md)
 - [Consistent answers to single-atom queries](consistent-answers-to-single-atom-queries.md)
+- [Arenas-Bertossi-Chomicki: consistent query answers via residue rewriting](arenas-bertossi-chomicki-consistent-answers.md)
+- [Chomicki-Marcinkowski: complexity of repair checking and consistent query answering](chomicki-marcinkowski-repair-complexity.md)
 - [Existence of least-squares fixes under aggregation constraints is undecidable](existence-of-least-squares-fixes-is-undecidable.md)
 - [Least-squares fixes of databases with numerical attributes](least-squares-fixes-of-numerical-databases.md)
 - [Unification of tuples with marked nulls](marked-null-tuple-unification.md)

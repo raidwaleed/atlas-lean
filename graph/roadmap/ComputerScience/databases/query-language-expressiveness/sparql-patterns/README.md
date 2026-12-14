@@ -7,6 +7,10 @@ nonequalities. The three minimal fragments contained in neither allow, respectiv
 only negated bound tests, only comparisons between variables (both equality and
 nonequality), or only constant equalities.
 
+- [Perez-Arenas-Gutierrez: semantics and complexity of SPARQL](perez-arenas-gutierrez-sparql-semantics.md)
+- [Arenas-Conca-Perez: counting under the November 2011 draft of SPARQL 1.1 property-path semantics is intractable](arenas-conca-perez-property-paths.md)
+- [Letelier-Perez-Pichler-Skritek: static analysis of well-designed SPARQL](letelier-perez-pichler-skritek-well-designed.md)
+
 ## Patterns and solutions
 
 - [RDF graphs](rdf-graphs.md)

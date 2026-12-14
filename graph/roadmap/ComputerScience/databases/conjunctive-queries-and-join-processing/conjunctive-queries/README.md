@@ -216,5 +216,7 @@
 - [Containment of unions of conjunctive queries with inequalities](contained-4.md)
 
 - [Answers of a union of conjunctive queries with inequalities](answers-4.md)
+- [Aho-Sagiv-Ullman: polynomial minimization of simple tableaux](aho-sagiv-ullman-simple-tableau-minimization.md)
+- [Ibaraki-Kameda: optimal nested-loop join ordering is NP-hard in general and polynomial for tree queries with an approximate cost](ibaraki-kameda-join-order-optimization.md)
 
 The set-semantics homomorphism criterion does not suffice for bag containment. For example, $R(x),R(x)$ and $R(x)$ with head $x$ admit the identity mapping in either direction if atom repetitions are ignored. At a fact of multiplicity two the first query returns four copies and the second returns two. This is Example 5.1 of S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65 (not read; unverified).

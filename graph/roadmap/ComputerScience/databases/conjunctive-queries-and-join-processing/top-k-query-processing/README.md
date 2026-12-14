@@ -10,6 +10,7 @@
 - [Run of the threshold algorithm](threshold-run.md)
 - [Stopping rule of the threshold algorithm](stopping-rule-holds.md)
 - [Correctness of the threshold algorithm for top-k aggregation](correctness-of-the-threshold-algorithm-for-top-k-aggregation.md)
+- [Fagin-Lotem-Naor: the threshold algorithm is instance optimal](fagin-lotem-naor-instance-optimality.md)
 - [Index construction and postings compression](index-construction-and-postings-compression.md)
 - [Positional index](positional-index.md)
 - [Sum lengths positional index](sum-lengths-positional-index.md)

@@ -27,3 +27,5 @@
 - [Witness free Vars](witness-free-vars.md)
 - [Strict language separation for iterated bindings](witness-language-separation.md)
 - [OLAP and data cubes](olap-and-data-cubes/README.md)
+- [Completeness, aggregates and constraint databases](completeness-aggregates-and-constraints/README.md)
+- [XML and tree-structured data](xml-and-tree-structured-data/README.md)
