@@ -47,7 +47,8 @@ private noncomputable def testFoldable : FoldableLinearCode ℚ 1 1 1 where
       simp [Matrix.fromBlocks, finSum_inl_zero, finSum_inr_zero]
 
 /-- Positive nonzero test exercising all conjuncts of `folding_evaluation` on `testFoldable`
-with message $m = (3, 5)$ and challenge $r = 7$, giving terminal evaluation $v = 3 + 7 \cdot 5 = 38$. -/
+with message $m = (3, 5)$ and challenge $r = 7$, giving terminal evaluation
+$v = 3 + 7 \cdot 5 = 38$. -/
 example :
     let m : Fin (1 * 2 ^ 1) → ℚ := ![3, 5]
     let r : Fin 1 → ℚ := ![7]
