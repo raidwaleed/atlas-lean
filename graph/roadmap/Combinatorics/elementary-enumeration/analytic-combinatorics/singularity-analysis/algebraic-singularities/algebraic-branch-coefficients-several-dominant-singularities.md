@@ -31,7 +31,7 @@ The source's claims beyond the statement above. "In the case of multiple singula
 
 - [Delta-continuation of an algebraic branch at its dominant singularities](algebraic-branch-delta-continuation.md)
 - [Transfer of expansions at several dominant singularities](../transfer-theorems/transfer-in-delta-domains/multiple-singularity-transfer.md)
-- [Coefficient expansion of an algebraic power](../transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../transfer-theorems/algebraic-power-coefficient-expansion.md)
 - [Binomial series for $(1-z)^{-a}$](../../../../../Analysis/sequences-and-series/power-series/binomial-series-for-one-minus-z-to-minus-a.md)
 
 ## Proof outline

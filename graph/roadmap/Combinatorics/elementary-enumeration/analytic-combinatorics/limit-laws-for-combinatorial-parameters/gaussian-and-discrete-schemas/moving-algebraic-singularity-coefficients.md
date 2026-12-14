@@ -23,7 +23,7 @@ $$
 - [A holomorphic zero set as a graph in prescribed coordinates](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md): solve $C(z,u)=0$ for $z=\rho(u)$ near $(\rho,1)$, with $u$ as parameter.
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 - [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
-- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficient-expansion.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 
 ## Proof outline
