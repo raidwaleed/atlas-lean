@@ -23,7 +23,7 @@ Gronemeier (§1.1) compares this with the earlier $\Omega(n/(k\log k))$ lower bo
 
 ## Background
 
-- [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md): the two-party direct-sum argument for disjointness.
+- [BJKS information-complexity direct-sum lower bound for disjointness](the-bjks-information-complexity-lower-bound-for-disjointness.md): the two-party direct-sum argument for disjointness.
 
 ## Sources
 

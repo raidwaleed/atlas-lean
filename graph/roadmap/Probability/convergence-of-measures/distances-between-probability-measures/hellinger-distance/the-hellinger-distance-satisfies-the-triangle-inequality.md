@@ -1,0 +1,20 @@
+# The Hellinger distance satisfies the triangle inequality
+
+The Hellinger distance is a metric on probability measures; in particular it satisfies the triangle inequality.
+
+**Theorem.** For probability measures $\mu_1$, $\mu_2$ and $\mu_3$ on a Polish space,
+
+$$
+d_{\mathrm{Hell}}(\mu_1, \mu_3) \le d_{\mathrm{Hell}}(\mu_1, \mu_2) + d_{\mathrm{Hell}}(\mu_2, \mu_3),
+$$
+
+where $d_{\mathrm{Hell}}$ is the [Hellinger distance](hellinger-dist.md).
+
+## Depends on
+
+- [Hellinger distance](hellinger-dist.md)
+
+## Sources
+
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication version of August 16, 2024 (whose equation and theorem numbering matches the printed book), <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>: Section 7.1, after equation (7.5), p. 117. Use one dominating measure and the $L^2$ triangle inequality on square roots of densities. Divide the distance in (7.5) by $\sqrt2$ for the convention here.
+- M. Dashti and A. M. Stuart, *The Bayesian Approach to Inverse Problems*, arXiv:1302.6989v4 (2015), in *Handbook of Uncertainty Quantification* (Springer, 2017), Section 7.2.4 and Definition 7.11: the common-measure formulation for probability measures on a separable Banach space.
