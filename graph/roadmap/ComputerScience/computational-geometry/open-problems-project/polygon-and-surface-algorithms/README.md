@@ -20,7 +20,8 @@
 - [Topological hexahedral mesh extending a boundary quadrilateral mesh](topological-hexahedral-mesh-extending-a-boundary-quadrilateral-mesh.md) (TOPP 27)
 - [Straight-edged and planar-faced hexahedral meshes](straight-edged-and-planar-faced-hexahedral-meshes.md) (TOPP 27)
 - [Planar-faced hexahedral mesh extending an even boundary quadrangulation](planar-faced-hexahedral-mesh-extending-an-even-boundary-quadrangulation.md) (TOPP 27)
-- TOPP 36: [A linear-time hull in the input array](a-linear-time-hull-in-the-input-array.md)
+- [TOPP 36: In-place convex hull of a simple polygonal chain](in-place-convex-hull-of-a-simple-polygonal-chain.md)
+- [TOPP 36: Extra space for a linear-time in-place hull of a simple polygonal chain](extra-space-for-a-linear-time-in-place-hull-of-a-simple-polygonal-chain.md)
 - [Minimum-weight triangulation of a planar point set](minimum-weight-triangulation-of-a-planar-point-set.md) — defines the fixed vertex set and total Euclidean edge length.
 - [Positive planar 1-in-3-SAT is NP-complete](positive-planar-1-in-3-sat-is-np-complete.md) — states the embedded satisfiability problem used in the reduction.
 - [Minimum-weight triangulation of a simple polygon](minimum-weight-triangulation-of-a-simple-polygon.md) — gives the cubic-time subproblem under exact length arithmetic.
