@@ -89,6 +89,8 @@ public theorem ventilation_perfusion_mass_balance
     (hblood : VO2 = Q * (Cc - Cv)) :
     VA * (PI - PA) = κ * Q * (Cc - Cv) ∧
     VA / Q = κ * (Cc - Cv) / (PI - PA) := by
+  have _ := hVA; have _ := hPI; have _ := hCv; have _ := hK; have _ := hα
+  have _ := hHb; have _ := hS; have _ := hCc; have _ := hCc_gt; have _ := hκ
   have hflux : VA * (PI - PA) = κ * Q * (Cc - Cv) := by
     rw [hgas, hblood]
     ring
