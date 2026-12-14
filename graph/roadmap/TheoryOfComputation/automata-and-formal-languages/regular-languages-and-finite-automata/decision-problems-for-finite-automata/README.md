@@ -4,6 +4,7 @@ Complexity of the basic decision problems for finite automata on finite words. N
 decidable in nondeterministic logarithmic space, while universality, and hence equivalence and inclusion, is PSPACE-complete.
 
 - [Universality of nondeterministic finite automata is PSPACE-complete](universality-of-finite-automata-is-pspace-complete.md)
+- [Intersection nonemptiness of deterministic finite automata is PSPACE-complete](intersection-nonemptiness-of-finite-automata-is-pspace-complete.md)
 - [Universality of general jumping finite automata is undecidable](universality-of-general-jumping-finite-automata.md)
 - [Rewriting one letter power into another is undecidable](rewrite-power.md)
 - [A regular language encoding derivations by a shift](rewrite-power-shift-language.md)
