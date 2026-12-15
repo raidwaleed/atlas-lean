@@ -1,18 +1,27 @@
 # Repeat-limited versus coverage-limited threshold for shotgun assembly
 
-Model a circular DNA sequence of length $G$ with i.i.d. letters of distribution $p = (p_1, \dots, p_4)$ on $\{A, C, G, T\}$, and $N$ noiseless reads of length $L$ with independent uniformly distributed starting locations; an assembly algorithm must reconstruct the sequence exactly, with error probability at most $\varepsilon$. Let $N_{\mathrm{cov}}(\varepsilon, G, L)$ be the number of reads needed to cover the sequence with probability $1 - \varepsilon$, which by the Lander–Waterman analysis satisfies $N_{\mathrm{cov}}/(G/\bar L) \to 1$, i.e. $N_{\mathrm{cov}} \sim (G/L)\log G$, as $L, G \to \infty$ with $\bar L = L/\log G$ fixed (Lemma 3); let $N_{\min}(\varepsilon, G, L)$ be the minimum number of reads for reconstruction and $c_{\min}(\bar L) = \lim N_{\min}/N_{\mathrm{cov}}$ in the same limit. Motahari, Bresler and Tse (2013, Theorem 1) prove that for every fixed $\varepsilon < 1/2$, $c_{\min}(\bar L) = \infty$ if $\bar L < 2/H_2(p)$ and $c_{\min}(\bar L) = 1$ if $\bar L > 2/H_2(p)$, where $H_2(p) = -\log\sum_i p_i^2$ is the Rényi entropy of order $2$. Informally, below the threshold two pairs of interleaved repeats of length about $L$ occur with high probability and make reconstruction impossible; above it, a simple greedy algorithm succeeds once the sequence is covered. Their Theorem 6 gives the same dichotomy for a stationary ergodic Markov sequence with transition matrix $Q$, with $H_2(p)$ replaced by the Rényi entropy rate $H_2(Q) = \log(1/\rho_{\max}(\bar Q))$, where $\bar Q = [q_{ij}^2]$. All logarithms on this page are natural. The source writes base-$2$ logarithms; the threshold condition $\bar L > 2/H_2(p)$, that is $L\,H_2(p) > 2\log G$, does not depend on the base, while Lemma 3 holds with the natural logarithm.
+Model a circular DNA sequence of length $G$ with i.i.d. letters of distribution $p = (p_1, \dots, p_4)$ on $\{A, C, G, T\}$, and $N$ noiseless reads of length $L$ with uniformly distributed starting locations, independent of each other and of the sequence; an assembly algorithm must reconstruct the sequence exactly up to rotation, with error probability at most $\varepsilon$. Let $N_{\mathrm{cov}}(\varepsilon, G, L)$ be the number of reads needed to cover the sequence with probability $1 - \varepsilon$, which by the Lander–Waterman analysis satisfies $N_{\mathrm{cov}}/(G/\bar L) \to 1$, i.e. $N_{\mathrm{cov}} \sim (G/L)\log G$, as $G \to \infty$ with positive integers $L$ such that $L/\log G \to \bar L > 0$ (Lemma 3); let $N_{\min}(\varepsilon, G, L)$ be the minimum number of reads for reconstruction and $c_{\min}(\bar L) = \lim N_{\min}/N_{\mathrm{cov}}$ in the same limit. Motahari, Bresler and Tse (2013, Theorem 1) prove that for every fixed $0 < \varepsilon < 1/2$ and every $p$ with $H_2(p) > 0$, $c_{\min}(\bar L) = \infty$ if $\bar L < 2/H_2(p)$ and $c_{\min}(\bar L) = 1$ if $\bar L > 2/H_2(p)$, where $H_2(p) = -\log\sum_i p_i^2$ is the Rényi entropy of order $2$. Informally, below the threshold two pairs of interleaved repeats of length about $L$ occur with high probability and make reconstruction impossible; above it, a simple greedy algorithm attains the same leading-order count as coverage. Their Theorem 6 gives the same dichotomy for a stationary ergodic Markov sequence with transition matrix $Q$, with $H_2(p)$ replaced by the Rényi entropy rate $H_2(Q) = \log(1/\rho_{\max}(\bar Q))$, again assumed positive, where $\bar Q = [q_{ij}^2]$. All logarithms on this page are natural. The source writes base-$2$ logarithms; the threshold condition $\bar L > 2/H_2(p)$, equivalently $\lim_{G\to\infty} L H_2(p)/\log G > 2$, does not depend on the base, while Lemma 3 holds with the natural logarithm.
 
 ## Depends on
 
 - [Lander–Waterman limit for the uncovered fraction](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
+- [I.i.d. circular shotgun sampling model](iid-circular-shotgun-sampling-model.md)
+- [Minimum normalized coverage depth for perfect reconstruction](minimum-normalized-coverage-depth.md)
+- [Rényi entropy of order two](../../walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/renyi-two.md)
+
+## Proof depends on
+
+- [Interleaved repeats below the shotgun read-length threshold](interleaved-repeats-below-shotgun-threshold.md)
+- [A sequence with an interleaved pair of maximal repeats has a confusable partner](../bidirected-de-bruijn-graph-construction/exists-confusable-of-interleaved.md)
+- [Below the critical read length an interleaved pair makes two sequences equally likely](../bidirected-de-bruijn-graph-construction/exists-read-likelihood-eq-of-interleaved.md)
+- [Complete-coverage read-count asymptotics](complete-coverage-read-count-asymptotics.md)
+- [Greedy overlap-assembly algorithm](greedy-overlap-assembly-algorithm.md)
+- [Repeat-limited versus coverage-limited threshold for Markov shotgun assembly](markov-shotgun-assembly-threshold.md)
 
 ## Expansion
 
-1. The model, the perfect-reconstruction criterion and the asymptotic regime $L = \bar L\log G$.
-2. Lemma 3: the coverage asymptotics by a coupon-collector argument.
-3. The repeat lower bound (Section 2.2): the probability of identical substrings (Lemma 12) and interleaved repeats below $2/H_2(p)$.
-4. The greedy algorithm and its success above the threshold once the sequence is covered (Section 2.3 and Appendix A).
-5. Theorem 6: the Markov extension.
+- Prove that for $1 \le \ell \le G$ and any two length-$\ell$ circular substrings $X, Y$ with different starting positions in an i.i.d. circular DNA sequence of length $G$ with Rényi entropy $H_2(p)$, $\Pr(X = Y) = e^{-\ell H_2(p)}$ if $X$ and $Y$ have no physical overlap and $\Pr(X = Y) \le e^{-\ell H_2(p)/2}$ if they overlap physically (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Appendix A, Lemma 12, p. 29).
+- Above the threshold, that is for $H_2(p) > 0$ and $\bar L > 2/H_2(p)$, prove that for every fixed error tolerance in $(0, 1/2)$ the [greedy algorithm](greedy-overlap-assembly-algorithm.md) attains that tolerance for all sufficiently large $G$ at some integer counts $N(G)$ with $N(G)/N_{\mathrm{cov}} \to 1$ (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 2.3 and Appendix A).
 
 ## Sources
 
