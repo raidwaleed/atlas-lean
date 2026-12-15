@@ -36,7 +36,7 @@ alone leave the behavior of a process started at zero unspecified.
 - [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Independent real Brownian motions on a finite product space](../../coalescing-brownian-paths/of-product.md)
 - [Optional stopping for right-continuous martingales](../../../martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 - [Evaluations generate the Borel σ-algebra of continuous maps](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/borel-sigma-algebra-of-continuous-maps.md)
 
 ## Expansion

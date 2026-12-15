@@ -31,7 +31,7 @@ If the unmarked resistance is also supplied, it has to equal the forward curve o
 ## Proof depends on
 
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md): the one-dimensional stationary balance behind the constant current.
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md): uniqueness of the continuous kernel $K_h$.
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md): uniqueness of the continuous kernel $K_h$.
 - [Identity theorem for agreement on a sequence](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): the finite Laplace transform is entire, so its values on an open tilt interval determine it.
 - [Stratonovich steady velocity in a tilted periodic potential](../../../../Biology/biophysics/stratonovich-steady-velocity.md): for a $C^2$ potential, $R_W$ is the denominator of the Stratonovich current. The marked probes $V+h\mathbf 1_{[z,z+w)}$ are discontinuous and lie outside that smooth setting, which is why the statement imposes the transmission law as a model hypothesis.
 

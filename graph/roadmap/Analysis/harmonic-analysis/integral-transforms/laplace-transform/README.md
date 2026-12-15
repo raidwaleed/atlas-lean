@@ -14,7 +14,7 @@
 - [One heat snapshot of a point source on a flat torus](one-heat-snapshot-of-a-point-source-on-a-flat-torus.md)
 - [Laplace transform of square-integrable inputs](laplace-transform-of-square-integrable-inputs.md)
 
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers](laplace-transforms-at-the-nonnegative-integers/README.md)
 - [Unknown order reconstruction for signed real exponential samples](unknown-order-reconstruction-for-signed-real-exponential-samples.md)
 - [Sharp support separation for two exponential records on a grid](sharp-support-separation-for-two-exponential-records-on-a-grid.md)
 - [Mixtures of exponentials with disjoint rates and close Laplace transforms](mixtures-of-exponentials-with-disjoint-rates-and-close-laplace-transforms.md)

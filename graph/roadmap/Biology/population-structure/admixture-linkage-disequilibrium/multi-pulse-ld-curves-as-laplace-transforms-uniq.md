@@ -45,7 +45,7 @@ The uniqueness, the bound and the Wasserstein distance follow from the pages und
 ## Related topics
 
 - [Exponential sample complexity of inferring structured population histories from coalescence times](../f-statistics/coalescence-times-f-statistics-and-pca/identifiability-of-structured-population-histories/exponential-sample-complexity-of-inferring-structured-population-histories.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Sources
 

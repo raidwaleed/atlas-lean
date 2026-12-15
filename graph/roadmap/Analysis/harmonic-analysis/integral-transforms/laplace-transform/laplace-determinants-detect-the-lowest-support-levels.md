@@ -28,7 +28,7 @@ The distinctness condition is vacuous for $m=1$. At a distinct but non-atomic la
 ## Depends on
 
 - [The one-sided Laplace transform](laplace.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Proof depends on
 

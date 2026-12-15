@@ -23,7 +23,7 @@ This is equality in distribution, with the sum equal to zero when $K=0$. The cou
 
 - [Pollaczek–Khinchine transform of the M/G/1 waiting time](stationary-mg1-waiting-time-transform.md)
 - [Moments from generating functions and Laplace–Stieltjes transforms](moments-from-generating-functions-and-laplace-stieltjes-transforms.md): the transform of a finite sum of independent variables
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md): no exponential moment is assumed
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md): no exponential moment is assumed
 - [Laplace transform of an independent geometric sum](laplace-transform-of-an-independent-geometric-sum.md): take $r=\rho$ and summands with the equilibrium residual law.
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md): both laws are probability measures on the nonnegative half-line.
 - [Change of variables formula for expected values](../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md): express each transform as an integral against the corresponding law.

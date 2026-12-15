@@ -14,7 +14,7 @@ $$P\bigl(-\underline X_{\mathbf e_q} \le x\bigr) = \frac{q}{\Phi(q)}\,W^{(q)}(x)
 - [Laplace transform of the infimum at an exponential time](laplace-transform-of-the-infimum-at-an-exponential-time.md)
 - [Existence and uniqueness of scale functions](../existence-and-uniqueness-of-scale-functions.md)
 - [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Sources
 
