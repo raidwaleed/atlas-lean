@@ -13,7 +13,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Uniform self-normalized bound over a value-function class](uniform-self-normalized-bound-over-a-value-class.md)
 - [Runs of LSVI-UCB](lsvi-ucb.md)
 - [Covering number of the LSVI-UCB value class](covering-number-of-the-lsvi-ucb-value-class.md)
-- [Regret of LSVI-UCB in linear MDPs](regret-of-lsvi-ucb-in-linear-mdps.md)
+- [LSVI-UCB regret bound in linear MDPs](lsvi-ucb-regret-bound/README.md)
 - [Is Bounded](is-bounded.md)
 - [Is Episodic Bounded](is-episodic-bounded.md)
 - [Is Discounted Bounded](is-discounted-bounded.md)
