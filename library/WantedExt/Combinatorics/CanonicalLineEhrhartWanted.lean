@@ -134,24 +134,6 @@ public theorem_wanted leibniz_rule_interlacing (f f₁ g g₁ : Polynomial ℝ)
       RealAlternates (f * g₁ + f₁ * g) (f₁ * g) ∧
       HasOnlyRealRoots (f * g₁ + f₁ * g)
 
-/-- **Braun's disc for Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
-lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
-complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$. Then every
-root $\alpha$ of $E$ lies in the closed disc centered at $-1/2$ with radius $d(d - 1/2)$, that
-is, $|\alpha + 1/2| \le d(d - 1/2)$.
-
-By Ehrhart's theorem, $E$ has degree $d$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 2 (quoting Braun, Theorem 1).
--/
-public theorem_wanted ehrhart_roots_in_braun_disc {d : ℕ}
-    (vertices : Finset (Fin d → ℤ)) (E : Polynomial ℂ)
-    (hfull : IsFullDimensional (latticePolytope vertices))
-    (hcount : EhrhartCounts vertices E)
-    (α : ℂ) (hroot : E.IsRoot α) :
-    ‖α + (1 / 2 : ℝ)‖ ≤ (d : ℝ) * ((d : ℝ) - 1 / 2)
-
 /-- **Hibi's lower bound.** Let $P \subseteq \mathbb{R}^d$ be the lattice polytope spanned by a
 finite set of points of $\mathbb{Z}^d$, and suppose that $P$ is full-dimensional. Let $E$ be a
 complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$, and write
