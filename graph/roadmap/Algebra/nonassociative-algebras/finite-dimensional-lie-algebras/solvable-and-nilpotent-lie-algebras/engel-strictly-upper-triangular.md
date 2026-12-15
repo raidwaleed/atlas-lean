@@ -25,10 +25,8 @@ For the criterion involving the adjoint action, see [Engel's theorem](engel-theo
 - [Lie subalgebra](lie-subalgebra.md), for the induction over a maximal proper subalgebra
 - [Ideal of a Lie algebra](../../lie-algebra-ideal.md)
 - [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), applied to the image inside the strictly upper triangular algebra
-
-## Expansion
-
-Attach the common nonzero fixed vector for an action by nilpotent operators on a nonzero vector space (Milne, Corollary 2.9, pp. 28–29), and nilpotence of the strictly upper triangular Lie algebra (p. 27).
+- [A common nonzero fixed vector for nilpotent operators](engel-common-fixed-vector.md), used on successive nonzero quotients (Milne, Corollary 2.9, pp. 28–29)
+- [The strictly upper triangular Lie algebra is nilpotent](strictly-upper-triangular-nilpotent.md), for the algebra that contains the image (Milne, p. 27)
 
 ## Sources
 
