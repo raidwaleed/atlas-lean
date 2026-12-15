@@ -20,7 +20,7 @@ The finite thresholds label $x$ by one exactly for $x<i$, with cutoff $i\in\math
 
 - [Parametrized s-m-n theorem](../../../../../TheoryOfComputation/computability/exists-computable-code.md)
 - [The SCPAC indices of the threshold family are exactly REC](threshold-scpac-index-set.md)
-- [The index set of computable c.e. sets is Σ⁰₃-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/recursiveness-index-set-is-sigma03-complete.md)
+- [The index set of computable c.e. sets is Σ⁰₃-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/index-set-of-computable-c-e-sets-is-sigma03-complete.md)
 
 ## Sources
 
