@@ -14,3 +14,6 @@ A minimal surface has zero first-order change of area when its boundary is held 
 - [Compact tests characterize zero graph flux divergence](graph-flux-compact-tests.md)
 - [The graph flux divergence equals twice the upward mean curvature](graph-mean-curvature-flux.md)
 - [Scherk’s square patch is an embedded minimal graph](scherk-square-minimal-graph.md)
+- [Conformal metric of Weierstrass data](weierstrass-metric.md)
+- [Oriented normal of Weierstrass data](weierstrass-normal.md)
+- [Gauss curvature of Weierstrass data](weierstrass-gauss-curvature.md)
