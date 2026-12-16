@@ -19,6 +19,8 @@
 ## Orthogonal projections onto subspaces
 
 - [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
+- [Range–kernel decomposition of a projection](range-kernel-decomposition-of-a-projection.md)
+- [Closedness of orthogonal complements](closedness-of-orthogonal-complements.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
 - [An orthogonal projection determines its subspace](projection-determines-subspace.md)
 - [Jordan's lemma for two orthogonal projections](jordan-s-lemma-for-two-orthogonal-projections.md)
