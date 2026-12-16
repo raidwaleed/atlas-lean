@@ -23,6 +23,8 @@
 - [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
 - [Initial jets in the unilateral Laplace transform](initial-jets-in-the-unilateral-laplace-transform.md)
 - [The one-sided Laplace transform as a damped Fourier transform](one-sided-laplace-transform-as-a-damped-fourier-transform.md)
+- [Sign change points and their count](bhaskar-song-sign-change-points-and-count.md)
+- [Strict positivity of a Laplace transform](strict-positivity-of-a-laplace-transform.md)
 - [Sign-variation bound for Laplace transforms](sign-variation-bound-for-laplace-transforms.md)
 - [Inflow delay and incompatible outflow data for half-line transport](inflow-delay-and-incompatible-outflow-data.md)
 - [One-sided Laplace transform of a delayed signal](laplace-transform-of-a-time-delay.md)
