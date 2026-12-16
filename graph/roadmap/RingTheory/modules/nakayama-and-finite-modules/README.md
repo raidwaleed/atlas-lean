@@ -13,6 +13,7 @@ separate condition, that the relations too have a finite generating set.
 
 - [Finitely generated module](../finitely-generated-module.md)
 - [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
+- [Quotient of a finite module is finite](quotient-of-a-finite-module.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [When pointwise nilpotence gives a uniform exponent](pointwise-nilpotence-and-a-uniform-exponent/README.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
@@ -34,6 +35,8 @@ separate condition, that the relations too have a finite generating set.
 ## Finite presentations
 
 - [Finite presentation of a module](finite-presentation.md)
+- [Quotient of a finitely presented module by a finite submodule is finitely presented](finitely-presented-quotient.md)
+- [Finite generation of the kernel of a map onto a finitely presented module](../../../Algebra/modules/finite-presentations-of-modules/relations-in-a-surjection-from-a-finite-module.md)
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
 - [Extensions of finitely generated modules](finite-extension.md)
