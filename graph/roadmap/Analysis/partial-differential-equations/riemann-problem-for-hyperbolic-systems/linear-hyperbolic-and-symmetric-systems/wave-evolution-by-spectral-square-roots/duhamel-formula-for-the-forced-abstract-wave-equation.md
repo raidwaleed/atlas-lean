@@ -33,7 +33,11 @@ solves the forced wave equation with zero initial displacement and velocity: $u(
 
 ## Expansion
 
-Attach the spectral sine and cosine differentiation identities on $D(\sqrt{-A})$ and the domain justification for applying $A$ under the integral in Driver’s proof of Theorem 46.5 (§46.2, pp. 971–972).
+- Prove that $\frac{d}{dt} S_A(t) h = \cos(tB) h$ for $h \in D(B)$ (used without proof in Driver, 2003, proof of Theorem 46.5, p. 971). In fact, for every $h\in H$, $\frac{d}{dt}S_A(t)h=\cos(tB)h$ in $H$: the difference quotients in $t$ of the multiplier $\sin(tr)/r$ (which is $t$ at $r=0$) converge to $\cos(tr)$ and have absolute value at most $1$, so dominated convergence for the spectral measure of $h$ gives norm convergence.
+- Prove that $\frac{d}{dt} \cos(tB) h = -\sin(tB) B h$ for $h \in D(B)$ (used without proof in Driver, 2003, proof of Theorem 46.5, p. 971).
+- Prove that $\dot u(t) = \int_0^t \cos((t - s)B) f(s)\, ds$ (Driver, 2003, proof of Theorem 46.5, p. 971).
+- Prove that $\ddot u(t) = f(t) - \int_0^t \sin((t - s)B) B f(s)\, ds$ (Driver, 2003, proof of Theorem 46.5, p. 971).
+- Prove that the integral defining $u(t)$ lies in $D(A)$; this step is still open here. Then $A u(t) = -\int_0^t \sin((t - s)B) B f(s)\, ds$, because the integral on the right is $B^2 u(t)$ and $B^2 = -A$.
 
 ## Sources
 
