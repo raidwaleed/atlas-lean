@@ -35,9 +35,8 @@ of the positive root of $X^2 - \alpha X - \beta$, and $\sqrt{M}$ is at most that
 Gaudron and Rémond state this for $\alpha > 0$; the bound for arbitrary real $\alpha$ is derived
 here.
 
-Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
-arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the "Fait" after inequality (16), §6.8,
-p. 23. -/
+Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies* (the
+"Fait" after inequality (16), §6.8, p. 23)][gaudronremond2014periodes]. -/
 theorem le_of_sub_mul_sqrt_le {α β M : ℝ} (hβ : 0 < β) (hM : 0 ≤ M)
     (h : M - α * √M ≤ β) :
     M ≤ β * (α / (2 * √β) + √(1 + α ^ 2 / (4 * β))) ^ 2 := by
