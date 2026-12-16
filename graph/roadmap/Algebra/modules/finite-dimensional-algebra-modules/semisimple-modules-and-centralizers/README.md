@@ -21,6 +21,7 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 
 ## Centralizers and multiplicity spaces
 
+- [Canonical decomposition of a finite-dimensional semisimple module](canonical-decomposition-of-a-semisimple-module.md)
 - [Finite interpolation in the bicommutant of a semisimple module](finite-interpolation-in-the-bicommutant.md)
 - [The double centralizer on a faithful semisimple module](double-centralizer-on-a-faithful-semisimple-module.md)
 - [Matrix decomposition of the endomorphism algebra of a semisimple module](endomorphism-algebra-of-a-semisimple-module.md)
