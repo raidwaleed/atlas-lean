@@ -17,15 +17,22 @@ Then $C\models_{\mathrm{fr}}D$ if and only if $a$ is an instance of $(\neg\foral
 
 ## Proof depends on
 
-None.
+- [Interpretation](../../../alc-description-logic/interpretation.md)
 
 ## Proof sketch
 
-In a preferred model refuting the queried instance, $C$ holds everywhere, so the ABox makes each minimized concept full. On the same frame an interpretation refuting global $C$ would make some minimized concept smaller and would satisfy the other disjunct of the ABox, contradicting minimality. Conversely, on a frame validating $C$ but not $D$, set all minimized concepts to the full domain and use a countervaluation and point for $D$. Any strict decrease on that frame would falsify the ABox.
+In a preferred model refuting the queried instance, $C$ holds everywhere, so the ABox makes each minimized concept full. On the same frame an interpretation refuting global $C$ would make some minimized concept smaller. With the individual names interpreted as in the preferred model, which does not change the extension of $C$, it would satisfy the other disjunct of the ABox, contradicting minimality. Conversely, on a frame validating $C$ but not $D$, set all minimized concepts to the full domain and use a countervaluation and point for $D$. Any strict decrease on that frame would falsify the ABox.
 
 ## Expansion
 
-Isolate the proof step comparing valuations of concept names on the same frame, with disjoint input signatures and the names used only by the query treated as varying as in the construction.
+- Prove that if $\mathcal I$ is a model of $\mathrm{Circ}_{CP}(\varnothing,\mathcal A)$ with $a^{\mathcal I} \in ((\forall u.C) \sqcap \neg D)^{\mathcal I}$, then $B^{\mathcal I} = \Delta^{\mathcal I}$ for every $B \in M$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that for such $\mathcal I$, every [interpretation](../../../alc-description-logic/interpretation.md) $\mathcal J$ based on the same frame with $B^{\mathcal J} = \Delta^{\mathcal I}$ for all $B \in M$ satisfies $C^{\mathcal J} = \Delta^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- For such $\mathcal I$, let $\mathcal J$ be an interpretation based on the same frame with $B^{\mathcal J} \ne \Delta^{\mathcal I}$ for some $B \in M$. Let $\mathcal J^*$ be based on the same frame, with all concept names interpreted as in $\mathcal J$ and all individual names as in $\mathcal I$. Prove that $\mathcal J^* <_{CP} \mathcal I$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21, which compares $\mathcal J$ itself with $\mathcal I$, although $<_{CP}$ requires equal individual names).
+- Prove that $C^{\mathcal J} = C^{\mathcal J^*} = \Delta^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21). The extension of $C$ does not depend on the individual names. If it were not the whole domain, $\mathcal J^*$ would satisfy the first disjunct of $\mathcal A$ and would be a model of $\mathcal A$ below $\mathcal I$.
+- Prove that the frame on which such an $\mathcal I$ is based validates $C$ and does not validate $D$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that if a frame $\mathfrak F$ validates $C$ but not $D$, then some interpretation $\mathcal I$ based on $\mathfrak F$ has $a^{\mathcal I} \in (\neg D)^{\mathcal I}$ and $B^{\mathcal I} = \Delta^{\mathcal I}$ for every $B \in M$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that such an interpretation $\mathcal I$ is a model of $\mathcal A$ with $a^{\mathcal I} \in ((\forall u.C) \sqcap \neg D)^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that no interpretation $\mathcal I' <_{CP} \mathcal I$ is a model of $\mathcal A$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
 
 ## Sources
 
