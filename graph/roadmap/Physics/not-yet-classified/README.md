@@ -20,10 +20,8 @@ Topics added since this subject's fields were last revised, listed here until an
 
 ## [Part 9 of 10](part-09/README.md)
 
-- [Traveling Wave](part-09/traveling-wave/README.md)
 - [Vapor Series](part-09/vapor-series/README.md)
 - [Ventilation Balance](part-09/ventilation-balance/README.md)
-- [Water Hammer](part-09/water-hammer/README.md)
 - [Zone Heat Inventory](part-09/zone-heat-inventory/README.md)
 
 ## [Part 10 of 10](part-10/README.md)
@@ -33,4 +31,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Slab Deflection](part-10/slab-deflection/README.md)
 - [Zone Quadratic Dissipation](part-10/zone-quadratic-dissipation/README.md)
 - [Zone Thermal Plant](part-10/zone-thermal-plant/README.md)
-- [Energy flux identity for water hammer](part-10/energy-has-deriv-at.md)

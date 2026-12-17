@@ -5,4 +5,3 @@
 - [Slab Deflection](slab-deflection/README.md)
 - [Zone Quadratic Dissipation](zone-quadratic-dissipation/README.md)
 - [Zone Thermal Plant](zone-thermal-plant/README.md)
-- [Energy flux identity for water hammer](energy-has-deriv-at.md)

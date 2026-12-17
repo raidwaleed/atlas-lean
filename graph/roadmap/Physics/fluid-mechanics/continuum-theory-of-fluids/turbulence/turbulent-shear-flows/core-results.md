@@ -36,7 +36,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Turbulent plumes, thermals and gravity currents](../../../../../EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/buoyant-plumes-and-gravity-currents/README.md)
-- [Guarded Darcy friction loss and its dissipated power](../../../guarded-darcy-friction-loss-and-its-dissipated-p/README.md)
+- [Guarded Darcy friction loss and its dissipated power](../../../pipe-flow/guarded-darcy-friction-loss-and-its-dissipated-p/README.md)
 
 ## Sources
 

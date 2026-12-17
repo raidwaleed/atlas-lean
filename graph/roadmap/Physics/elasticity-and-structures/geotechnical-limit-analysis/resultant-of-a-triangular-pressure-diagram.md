@@ -24,7 +24,7 @@ So for $P\ne0$ the resultant acts at the distance $b/3$ from the end $x=0$ with 
 
 ## Related results
 
-- [Closed form of the resultant force of a linear pressure](../../fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-force-eq.md) and [of its first moment](../../fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-moment-eq.md) measure the position from the point of zero pressure instead.
+- [Closed form of the resultant force of a linear pressure](../../fluid-mechanics/hydrostatics/resultant-of-a-linear-pressure-distribution/linear-pressure-force-eq.md) and [of its first moment](../../fluid-mechanics/hydrostatics/resultant-of-a-linear-pressure-distribution/linear-pressure-moment-eq.md) measure the position from the point of zero pressure instead.
 
 ## Expansion
 

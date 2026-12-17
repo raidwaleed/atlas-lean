@@ -16,7 +16,7 @@ $$
 ## Proof depends on
 
 - [Flow order agrees with head-drop order on an admissible arc](pipe-and-pump-drop-order.md)
-- [Left kernel of the oriented incidence matrix](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/vec-mul-oriented-incidence-eq-zero-iff.md), for constancy of the head difference when the drops agree.
+- [Left kernel of the oriented incidence matrix](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/vec-mul-oriented-incidence-eq-zero-iff.md), for constancy of the head difference when the drops agree.
 
 ## Sources
 

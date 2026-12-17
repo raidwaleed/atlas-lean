@@ -23,7 +23,7 @@ $\psi_s=g\eta/f$; the two streamfunctions differ only by a horizontal constant.
 ## Depends on
 
 - [Off the equator, geostrophic balance determines the velocity](geostrophic-velocity.md)
-- [Hydrostatic pressure in depth coordinates](../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
+- [Hydrostatic pressure in depth coordinates](../../../Physics/fluid-mechanics/hydrostatics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
 
 ## Proof depends on
 

@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Thin-airfoil theory](../../../inviscid-flow/thin-airfoil-theory/README.md)
 - [Unsteady aerodynamics and flutter](../../../../elasticity-and-structures/unsteady-aerodynamics-and-flutter/README.md)
-- [Turbomachine rotors and actuator disks](../../../rotor-ports/README.md)
+- [Turbomachine rotors and actuator disks](../../../turbomachinery/rotor-ports/README.md)
 - [Aircraft performance: drag polar, power required and range](../../../../classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/README.md)
 - [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 
