@@ -18,4 +18,5 @@ its Theta Nullwerte.
 - [The theta-coordinate ambiguity group](theta-coordinate-ambiguity-group.md)
 - [The theta embedding commutes with extension of scalars](theta-embedding-base-change.md)
 - [The character of the good-choice comparison scalars](character-of-good-choice-comparison-scalars.md)
+- [The image of the good-choice map is invariant under torsion translations](good-choice-image-invariance.md)
 - [Theta constants of level r determine the period matrix up to the symplectic group](theta-constants-determine-the-period-matrix.md)
