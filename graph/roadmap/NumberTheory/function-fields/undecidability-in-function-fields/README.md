@@ -27,6 +27,8 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [Odd order at t obstructs simultaneous isotropy](odd-order-obstructs-simultaneous-isotropy.md)
 - [The constant field is Diophantine in a p-adic rational function field](constants-diophantine-in-p-adic-kt.md)
 - [Addition of indices on a Frobenius orbit](addition-on-frobenius-orbits.md)
+- [A synchronized Frobenius relation interprets addition and divisibility](frobenius-orbit-interprets-divisibility.md)
+- [Removing parameters from undecidability via Robinson's arithmetic](remove-arithmetic-interpretation-parameters.md)
 - [Divisibility of Frobenius indices detected at a simple zero or pole](divisibility-on-frobenius-orbits.md)
 - [Frobenius powers give rational points on a quadratic elliptic twist](frobenius-points-on-an-elliptic-twist.md)
 - [Parameter-free sentence translation for interpretations of Robinson arithmetic](parameter-removal-via-robinson-q.md)
