@@ -10,17 +10,27 @@ $$
 \inf_{|\alpha| = 1} \|f - \alpha g\|_{L^p([0, 1])} \le C\,\bigl\| |f| - |g| \bigr\|_{L^p([0, 1])}.
 $$
 
-2. **Obstruction for $\ell^p$ and localized frames.** By contrast, no infinite-dimensional subspace of $c_0$ or $\ell^p(\mathbb{N})$ ($1 \le p < \infty$) can perform stable phase retrieval (since every infinite-dimensional subspace of $\ell^p(\mathbb{N})$ contains normalized block bases with arbitrarily small overlap), matching the universal instability of countable Hilbert-space frames.
+2. **Obstruction for $\ell^p$ and localized frames.** By contrast, no infinite-dimensional subspace of $c_0$ or $\ell^p(\mathbb{N})$ ($1 \le p < \infty$) can perform stable phase retrieval (since every infinite-dimensional subspace of $\ell^p(\mathbb{N})$ contains normalized vectors arbitrarily well approximated by disjointly supported finite blocks, which gives arbitrarily small overlap), matching the universal instability of countable Hilbert-space frames.
 
 ## Depends on
 
+
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
+- [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 
 ## Proof depends on
 
+
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
+- [Gaussian spans give stable phase retrieval in real finite-exponent Lebesgue spaces](gaussian-spans-for-stable-phase-retrieval.md)
+
+## Expansion
+
+- The Gaussian construction establishes existence for $1\le p<\infty$. The endpoint $p=\infty$ requires a separate construction of an infinite-dimensional closed subspace with a uniform stability bound in the essential-supremum norm.
+- For $c_0$ and $\ell^p(\mathbb N)$ with $1\le p<\infty$, establish the gliding-hump step: find normalized vectors in any infinite-dimensional subspace that are arbitrarily well approximated by disjointly supported finite blocks. The vectors in the subspace need not themselves be finitely supported. Use the resulting arbitrarily small overlap to rule out a uniform stability constant.
+- The existing frame-instability dependency covers countable Hilbert-space frames. The continuous-frame clause still requires a precise localization hypothesis and an instability argument under that hypothesis.
 
 ## Sources
 
