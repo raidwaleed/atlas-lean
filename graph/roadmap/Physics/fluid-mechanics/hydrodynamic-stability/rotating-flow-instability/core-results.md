@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76E07.
 
 ## Depends on
 
-- [Circular Couette flow between rotating cylinders](../../rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
+- [Circular Couette flow between rotating cylinders](../../inviscid-flow/rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Rotational fluid motion](../../rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../inviscid-flow/rotational-fluid-motion/README.md)
 - [Mean-field dynamos and rotating convection](../../../../EarthScience/geomagnetism-and-planetary-dynamos/mean-field-dynamos-and-rotating-convection/README.md)
 
 ## Sources

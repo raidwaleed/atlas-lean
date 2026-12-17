@@ -27,9 +27,9 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../../../../Physics/fluid-mechanics/oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/README.md)
 - [Linear hyperbolic equations and symmetric hyperbolic systems](../../../riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../../../Physics/fluid-mechanics/perfect-gas-ports/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../../../Physics/fluid-mechanics/compressible-flow/perfect-gas-ports/README.md)
 
 ## Sources
 

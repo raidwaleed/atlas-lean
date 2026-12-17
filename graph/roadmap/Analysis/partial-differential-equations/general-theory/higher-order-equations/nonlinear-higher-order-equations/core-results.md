@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Phase-field gradient flows](../../../parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
 - [Stokes waves, Benjamin–Feir instability, and asymptotic regimes](../../../../../Physics/free-boundary-water-waves/stokes-waves-and-asymptotic-regimes/README.md)
-- [Thin-film lubrication](../../../../../Physics/fluid-mechanics/thin-film-lubrication/README.md)
+- [Thin-film lubrication](../../../../../Physics/fluid-mechanics/viscous-flow/thin-film-lubrication/README.md)
 
 ## Sources
 

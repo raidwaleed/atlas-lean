@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76E17.
 
 ## Depends on
 
-- [Kelvin–Helmholtz instability of a vortex sheet](../../rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
+- [Kelvin–Helmholtz instability of a vortex sheet](../../inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 - [Dispersion relation from the linearized free-surface conditions](../../../../EarthScience/geophysical-fluid-dynamics/dispersion-of-surface-gravity-waves/dispersion-from-surface-conditions.md)
 - [Rayleigh–Taylor instability of a heavy fluid above a light one](../rayleigh-taylor-instability-of-a-heavy-fluid-above-a-light-one.md)
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Rotational fluid motion](../../rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../inviscid-flow/rotational-fluid-motion/README.md)
 - [One-phase Stefan problem](../../../../Analysis/partial-differential-equations/one-phase-stefan-problem/README.md)
 - [Hamiltonian formulation and paradifferential well-posedness](../../../free-boundary-water-waves/hamiltonian-and-well-posedness/README.md)
 

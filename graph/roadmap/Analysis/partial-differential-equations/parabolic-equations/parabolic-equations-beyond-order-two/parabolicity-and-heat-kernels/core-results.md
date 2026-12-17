@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Thin-film lubrication](../../../../../Physics/fluid-mechanics/thin-film-lubrication/README.md)
+- [Thin-film lubrication](../../../../../Physics/fluid-mechanics/viscous-flow/thin-film-lubrication/README.md)
 - [Phase-field gradient flows](../../weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
 
 ## Sources

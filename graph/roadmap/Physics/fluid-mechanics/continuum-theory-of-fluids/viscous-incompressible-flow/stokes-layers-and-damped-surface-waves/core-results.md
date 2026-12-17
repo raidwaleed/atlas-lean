@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76D33.
 ## Depends on
 
 - [Dispersion relation from the linearized free-surface conditions](../../../../../EarthScience/geophysical-fluid-dynamics/dispersion-of-surface-gravity-waves/dispersion-from-surface-conditions.md)
-- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
+- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../viscous-flow/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
 
 ## Proof depends on
 

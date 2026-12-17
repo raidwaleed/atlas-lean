@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 35Q35.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../../../Physics/fluid-mechanics/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
 - [Incompressible porous media (IPM) and Muskat interface equations](../../../singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/incompressible-porous-media-and-muskat-interface.md)
 
 ## Proof depends on
@@ -33,8 +33,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/laminar-boundary-layers/README.md)
-- [Flow in porous media](../../../../../Physics/fluid-mechanics/flow-in-porous-media/README.md)
+- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Flow in porous media](../../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 - [Rayleigh number of a convecting layer](../../../../../EarthScience/solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/README.md)
 - [Ideal MHD equilibria and waves](../../../../../Physics/astrophysics/ideal-mhd-equilibria-and-waves/README.md)
 

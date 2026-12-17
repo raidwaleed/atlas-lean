@@ -37,7 +37,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Scalar conservation laws and Kružkov entropy solutions](../../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/README.md)
 - [Conservation laws with concave flux](../../../conservation-laws-with-concave-flux/README.md)
 - [Conservative finite-volume schemes](../../../../numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/conservative-finite-volume-schemes/README.md)
-- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/README.md)
+- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/README.md)
 
 ## Sources
 

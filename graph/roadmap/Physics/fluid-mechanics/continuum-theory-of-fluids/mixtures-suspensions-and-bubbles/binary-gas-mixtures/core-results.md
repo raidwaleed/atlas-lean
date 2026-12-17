@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76T17.
 
 ## Depends on
 
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
+- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../compressible-flow/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Linear irreversible transport and Onsager reciprocal relations](../../../../thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 - [Boltzmann kinetic theory and Chapman–Enskog expansion](../../../../../StatisticalMechanics/kinetic-theory-and-hydrodynamic-limits/boltzmann-theory-and-chapman-enskog/README.md)
 
 ## Sources

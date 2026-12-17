@@ -9,7 +9,7 @@ Mathematics Subject Classification (MSC2020): 76M12.
 - [Godunov's finite-volume method and numerical flux](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/conservative-finite-volume-schemes/godunov-numerical-flux.md)
 - [Harten's theorem for total-variation-diminishing incremental schemes](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/conservative-finite-volume-schemes/harten-tvd-sufficient-condition.md)
 - [Variational min-max formula and monotonicity of Godunov's numerical flux](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/conservative-finite-volume-schemes/godunov-flux-variational-formula-and-monotonicity.md)
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
+- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../compressible-flow/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 
 ## Proof depends on
 

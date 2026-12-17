@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76F10.
 
 ## Depends on
 
-- [Exact ensemble-averaged momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
-- [Production of turbulent kinetic energy](../../../ensemble-averaged-momentum-the-exact-mean-moment/mean-flow-extraction.md)
-- [Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
+- [Exact ensemble-averaged momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
+- [Production of turbulent kinetic energy](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/mean-flow-extraction.md)
+- [Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
 
 ## Proof depends on
 
@@ -34,7 +34,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Turbulent plumes, thermals and gravity currents](../../../../../EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/buoyant-plumes-and-gravity-currents/README.md)
 - [Guarded Darcy friction loss and its dissipated power](../../../guarded-darcy-friction-loss-and-its-dissipated-p/README.md)
 

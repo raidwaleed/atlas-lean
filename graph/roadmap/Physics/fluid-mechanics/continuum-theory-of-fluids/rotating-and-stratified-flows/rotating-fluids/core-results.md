@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76U05.
 ## Depends on
 
 - [Centrifugal potential in rotating Euler flow](../../../../../EarthScience/geophysical-fluid-dynamics/geostrophic-balance/rotating-euler-centrifugal-potential.md)
-- [Circular Couette flow between rotating cylinders](../../../rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
+- [Circular Couette flow between rotating cylinders](../../../inviscid-flow/rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Ekman spiral](../../../../../EarthScience/geophysical-fluid-dynamics/ekman-spiral/README.md)
 - [Geostrophic balance](../../../../../EarthScience/geophysical-fluid-dynamics/geostrophic-balance/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 - [Ekman transport and Ekman pumping](../../../../../EarthScience/geophysical-fluid-dynamics/ekman-transport-and-ekman-pumping/README.md)
 - [Mean-field dynamos and rotating convection](../../../../../EarthScience/geomagnetism-and-planetary-dynamos/mean-field-dynamos-and-rotating-convection/README.md)
 

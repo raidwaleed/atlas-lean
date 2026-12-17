@@ -10,7 +10,7 @@ If $w\notin S$, there are two distinct preimages, one of modulus less than one a
 
 ## Depends on
 
-- [Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski.md): the map with parameter one, restricted to $z\ne 0$.
+- [Joukowski map](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/ideal-airfoil-models/joukowski.md): the map with parameter one, restricted to $z\ne 0$.
 - [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the locus $|z|=1$.
 - [Open unit disc](../../riemann-mapping-theorem/unit-disk.md): the region $|z|<1$.
 
@@ -18,7 +18,7 @@ If $w\notin S$, there are two distinct preimages, one of modulus less than one a
 
 - [Existence of roots of arbitrary positive order](../../../../../FieldTheory/extensions-and-closure/algebraic-closures/every-element-of-an-algebraically-closed-field-h/existence-of-roots-of-arbitrary-positive-order.md): a complex square root of $w^2-4$, including when it is zero.
 - [Quadratic formula over a field](quadratic-formula-over-a-field.md): both solutions of $z^2-wz+1=0$, allowing a repeated root.
-- [Joukowski map on the circle](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski-circle.md): $J(e^{i\theta})=2\cos\theta$ for real $\theta$.
+- [Joukowski map on the circle](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/ideal-airfoil-models/joukowski-circle.md): $J(e^{i\theta})=2\cos\theta$ for real $\theta$.
 
 ## Sources
 

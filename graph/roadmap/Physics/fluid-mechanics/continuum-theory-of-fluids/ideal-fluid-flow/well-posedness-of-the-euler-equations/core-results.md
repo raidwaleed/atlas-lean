@@ -7,8 +7,8 @@ Mathematics Subject Classification (MSC2020): 76B03.
 ## Depends on
 
 - [Local solutions of the incompressible Euler equations](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/is-local-euler-equation-solution.md)
-- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
 

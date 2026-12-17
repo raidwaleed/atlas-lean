@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76D27.
 ## Depends on
 
 - [Incompressible porous media (IPM) and Muskat interface equations](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/incompressible-porous-media-and-muskat-interface.md)
-- [The Reynolds equation from the lubrication approximation](../../../thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
+- [The Reynolds equation from the lubrication approximation](../../../viscous-flow/thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Flow in porous media](../../../flow-in-porous-media/README.md)
+- [Flow in porous media](../../../porous-media/flow-in-porous-media/README.md)
 - [Active scalars and Onsager convex integration](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/README.md)
 - [One-phase Stefan problem](../../../../../Analysis/partial-differential-equations/one-phase-stefan-problem/README.md)
 

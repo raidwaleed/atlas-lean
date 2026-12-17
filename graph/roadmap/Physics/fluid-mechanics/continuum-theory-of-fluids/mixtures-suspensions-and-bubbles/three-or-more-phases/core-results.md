@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76T30.
 
 ## Depends on
 
-- [Buckley–Leverett rarefaction and shock](../../../two-phase-flow-in-porous-media/buckley-leverett-injection-wave.md)
+- [Buckley–Leverett rarefaction and shock](../../../porous-media/two-phase-flow-in-porous-media/buckley-leverett-injection-wave.md)
 
 ## Proof depends on
 
@@ -29,8 +29,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Flow in porous media](../../../flow-in-porous-media/README.md)
-- [Two-phase flow in porous media](../../../two-phase-flow-in-porous-media/README.md)
+- [Flow in porous media](../../../porous-media/flow-in-porous-media/README.md)
+- [Two-phase flow in porous media](../../../porous-media/two-phase-flow-in-porous-media/README.md)
 - [Phase-field gradient flows](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
 
 ## Sources

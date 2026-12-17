@@ -7,8 +7,8 @@ Mathematics Subject Classification (MSC2020): 45E05.
 ## Depends on
 
 - [Sokhotski–Plemelj identity and Fourier transforms of $(x \pm i0)^{-1}$](../../distributions/wavefront-sets-worked-capstone/sokhotski-plemelj-identity-and-fourier-transform.md)
-- [Fourier-series solution of the thin-airfoil equation](../../../Physics/fluid-mechanics/thin-airfoil-theory/fourier-solution-of-the-thin-airfoil-equation.md)
-- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](../../../Physics/fluid-mechanics/thin-airfoil-theory/glauert-principal-value-integral.md)
+- [Fourier-series solution of the thin-airfoil equation](../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/fourier-solution-of-the-thin-airfoil-equation.md)
+- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/glauert-principal-value-integral.md)
 
 ## Proof depends on
 
@@ -36,7 +36,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Sokhotski–Plemelj formula](../../distributions/sokhotski-plemelj-formula/README.md)
 - [Periodic Hilbert transform](../../harmonic-analysis/fourier-series/periodic-hilbert-transform/README.md)
-- [Thin-airfoil theory](../../../Physics/fluid-mechanics/thin-airfoil-theory/README.md)
+- [Thin-airfoil theory](../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/README.md)
 - [Complex integration, residues and singularities](../../complex-analysis/cauchy-theory/README.md)
 - [Real-variable methods](../../harmonic-analysis/real-variable-methods/README.md)
 

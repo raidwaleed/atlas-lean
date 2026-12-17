@@ -7,8 +7,8 @@ Mathematics Subject Classification (MSC2020): 58D30.
 ## Depends on
 
 - [Coadjoint orbits and the Kirillov–Kostant–Souriau symplectic form](../../../symplectic-and-contact-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/coadjoint-orbits-and-kks-symplectic-form.md)
-- [Kelvin's circulation theorem](../../../../../../Physics/fluid-mechanics/rotational-fluid-motion/kelvin-s-circulation-theorem.md)
-- [Hamiltonian form of point-vortex motion](../../../../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
+- [Kelvin's circulation theorem](../../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/kelvin-s-circulation-theorem.md)
+- [Hamiltonian form of point-vortex motion](../../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
 
 ## Proof depends on
 

@@ -18,7 +18,7 @@ None.
 
 ## Proof depends on
 
-- [Stokes flow past a sphere](../../../../Physics/fluid-mechanics/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Stokes flow past a sphere](../../../../Physics/fluid-mechanics/viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
 - [Einstein relation for Brownian motion](../../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation-for-brownian-motion.md)
 
 ## Sources

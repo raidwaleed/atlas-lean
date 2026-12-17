@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Burgers flux](../../../fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md)
+- [Burgers flux](../../../fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md)
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)

@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76N25.
 ## Depends on
 
 - [Riemann invariants and characteristic coordinates for 2×2 hyperbolic systems](../../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/hyperbolic-pde-boundary-stabilization/riemann-invariants-and-characteristic-coordinates.md)
-- [Area-velocity relation](../../../perfect-gas-ports/area-velocity-relation.md)
+- [Area-velocity relation](../../../compressible-flow/perfect-gas-ports/area-velocity-relation.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](../../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/hyperbolic-pde-boundary-stabilization/exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
 - [The Hayat–Shang source condition for positive isentropic Euler pipe flow](../../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/hyperbolic-pde-boundary-stabilization/hayat-shang-euler-pipe-source-sign.md)
 
@@ -33,7 +33,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Boundary stabilization of 1D hyperbolic balance laws](../../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/hyperbolic-pde-boundary-stabilization/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 
 ## Sources
 

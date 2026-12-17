@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76A10.
 ## Depends on
 
 - [Maxwell moduli in oscillatory shear](../../../../elasticity-and-structures/viscoelasticity/maxwell-storage-and-loss-moduli.md)
-- [Circular Couette flow between rotating cylinders](../../../rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
+- [Circular Couette flow between rotating cylinders](../../../inviscid-flow/rotational-fluid-motion/circular-couette-flow-between-rotating-cylinders.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76N06.
 
 ## Depends on
 
-- [Mach-number scaling of density fluctuations and the incompressible limit](../../../laminar-boundary-layers/compressible-mach-number-scaling-and-incompressible-limit.md)
+- [Mach-number scaling of density fluctuations and the incompressible limit](../../../boundary-layers-and-turbulence/laminar-boundary-layers/compressible-mach-number-scaling-and-incompressible-limit.md)
 
 ## Proof depends on
 

@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76M23.
 
 ## Depends on
 
-- [Velocity induced by a point vortex](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/point-vortex-velocity.md)
-- [Hamiltonian form of point-vortex motion](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
-- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [Velocity induced by a point vortex](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/point-vortex-velocity.md)
+- [Hamiltonian form of point-vortex motion](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
+- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Point vortices, vortex patches and vortex rings](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 - [Singularity formation for the Euler equations](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/README.md)
 
 ## Sources

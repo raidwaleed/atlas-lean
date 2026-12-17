@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76F02.
 
 ## Depends on
 
-- [Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
-- [Exact ensemble-averaged momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
+- [Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
+- [Exact ensemble-averaged momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Active scalars and Onsager convex integration](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/README.md)
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
 

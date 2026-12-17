@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76F45.
 ## Depends on
 
 - [Buoyancy acceleration of a displaced Boussinesq parcel](../../../../../EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/boussinesq-buoyancy-accel.md)
-- [Production of turbulent kinetic energy](../../../ensemble-averaged-momentum-the-exact-mean-moment/mean-flow-extraction.md)
+- [Production of turbulent kinetic energy](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/mean-flow-extraction.md)
 
 ## Proof depends on
 

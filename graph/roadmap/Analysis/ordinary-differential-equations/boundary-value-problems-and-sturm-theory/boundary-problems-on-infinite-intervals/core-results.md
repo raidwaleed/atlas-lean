@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 34B40.
 
 - [Cauchy–Peano existence theorem](../../existence-and-uniqueness-of-solutions/cauchy-peano-exists.md)
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
-- [The Blasius boundary-value problem has exactly one solution](../../../../Physics/fluid-mechanics/laminar-boundary-layers/blasius-boundary-value-problem-has-exactly-one-solution.md)
+- [The Blasius boundary-value problem has exactly one solution](../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/blasius-boundary-value-problem-has-exactly-one-solution.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../../Physics/fluid-mechanics/laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Contractive solutions](../../contractive-solutions/README.md)
 
 ## Sources

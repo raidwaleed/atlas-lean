@@ -6,10 +6,10 @@ Mathematics Subject Classification (MSC2020): 76M30.
 
 ## Depends on
 
-- [Material transport of Clebsch potentials](../../../rotational-fluid-motion/clebsch-material-transport.md)
-- [Local Clebsch representation of velocity](../../../rotational-fluid-motion/local-clebsch-representation.md)
-- [Kelvin's circulation theorem](../../../rotational-fluid-motion/kelvin-s-circulation-theorem.md)
-- [Weber's transformation of the Lagrangian equations](../../../rotational-fluid-motion/weber-transformation.md)
+- [Material transport of Clebsch potentials](../../../inviscid-flow/rotational-fluid-motion/clebsch-material-transport.md)
+- [Local Clebsch representation of velocity](../../../inviscid-flow/rotational-fluid-motion/local-clebsch-representation.md)
+- [Kelvin's circulation theorem](../../../inviscid-flow/rotational-fluid-motion/kelvin-s-circulation-theorem.md)
+- [Weber's transformation of the Lagrangian equations](../../../inviscid-flow/rotational-fluid-motion/weber-transformation.md)
 
 ## Proof depends on
 

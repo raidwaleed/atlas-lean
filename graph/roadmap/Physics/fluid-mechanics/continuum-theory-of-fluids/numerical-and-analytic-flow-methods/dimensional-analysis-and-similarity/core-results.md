@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76M55.
 
 ## Depends on
 
-- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
-- [Blasius similarity reduction for the flat-plate boundary layer](../../../laminar-boundary-layers/blasius-similarity-reduction.md)
+- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../boundary-layers-and-turbulence/laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
+- [Blasius similarity reduction for the flat-plate boundary layer](../../../boundary-layers-and-turbulence/laminar-boundary-layers/blasius-similarity-reduction.md)
 - [Number of independent dimensionless groups](../../../../quantities-and-measurement/quantity-calculus-and-dimensionless-groups/finrank-ker-mul-vec-lin.md)
 
 ## Proof depends on
@@ -34,7 +34,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Quantity calculus and dimensionless groups](../../../../quantities-and-measurement/quantity-calculus-and-dimensionless-groups/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Quantities, units and measurement](../../../../quantities-and-measurement/README.md)
 
 ## Sources

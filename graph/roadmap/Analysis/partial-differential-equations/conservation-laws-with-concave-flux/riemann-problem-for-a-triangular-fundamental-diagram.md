@@ -21,7 +21,7 @@ So a decrease of the density in the direction of travel does not spread out into
 ## Depends on
 
 - [Kružkov entropy solution of a multidimensional scalar conservation law](../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/kruzkov-entropy-solution.md), with $n=1$
-- [Capacity of the triangular fundamental diagram](../../../Physics/not-yet-classified/part-01/cell-transmission/capacity.md), for the value $f(\rho_c)$
+- [Capacity of the triangular fundamental diagram](../../../Physics/fluid-mechanics/traffic-flow/cell-transmission-model/cell-transmission/capacity.md), for the value $f(\rho_c)$
 
 ## Proof depends on
 

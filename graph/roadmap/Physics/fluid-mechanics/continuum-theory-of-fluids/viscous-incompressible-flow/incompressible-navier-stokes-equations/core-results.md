@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76D05.
 
 ## Depends on
 
-- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
-- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
+- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../boundary-layers-and-turbulence/laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
+- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../viscous-flow/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
 - [Divergence-free Sobolev spaces H and V and the Helmholtz–Leray projection](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/divergence-free-sobolev-spaces-and-helmholtz-projection.md)
 
 ## Proof depends on
@@ -32,10 +32,10 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../laminar-flow-ports/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../viscous-flow/laminar-flow-ports/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 
 ## Sources
 

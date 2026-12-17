@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 49S05.
 ## Depends on
 
 - [Noether's first theorem for field theories](../../../../Physics/relativity-and-mathematical-physics/lagrangian-field-theory-on-jet-bundles/noether-first-theorem-field-theory.md)
-- [Helmholtz's minimum-dissipation theorem for Stokes flow](../../../../Physics/fluid-mechanics/stokes-settling-velocity/helmholtz-minimum-dissipation-theorem.md)
+- [Helmholtz's minimum-dissipation theorem for Stokes flow](../../../../Physics/fluid-mechanics/viscous-flow/stokes-settling-velocity/helmholtz-minimum-dissipation-theorem.md)
 - [Euler–Lagrange equation](../euler-lagrange-equation/euler-lagrange-equation.md)
 - [Equivalence of Euler–Lagrange and Hamiltonian dynamics](../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/euler-lagrange-hamilton-equivalence.md)
 - [Noether's theorem for point symmetries of a mechanical Lagrangian](../../../../Physics/classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/noether-point-symmetry-charge.md)

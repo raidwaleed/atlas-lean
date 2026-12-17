@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Scalar conservation laws and Kružkov entropy solutions](../../../../../Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/README.md)
-- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../scalar-shocks-jump-relations-for-one-dimensional/README.md)
+- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Conservation laws with concave flux](../../../../../Analysis/partial-differential-equations/conservation-laws-with-concave-flux/README.md)
 - [Kinetic crowd evacuation with contagion](../../../../../Biology/epidemiology/behavior-and-control/kinetic-crowd-evacuation-with-contagion/README.md)
 

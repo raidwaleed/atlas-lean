@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 74J40.
 
 ## Depends on
 
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../fluid-mechanics/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
+- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../fluid-mechanics/compressible-flow/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 - [Weak discontinuities travel on acoustic characteristics](../../sound-in-gases/finite-amplitude-waves-and-shocks/weak-discontinuity.md)
 
 ## Proof depends on

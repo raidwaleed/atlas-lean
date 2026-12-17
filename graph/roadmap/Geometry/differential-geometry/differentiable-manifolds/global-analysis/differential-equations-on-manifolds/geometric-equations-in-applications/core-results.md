@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 58J90.
 
 - [Laplace–Beltrami operator](../../../riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Vacuum Einstein constraint equations on a spacelike slice](../../../../../../Physics/relativity-and-mathematical-physics/causal-hierarchy-and-einstein-cauchy-problem/einstein-constraint-equations.md)
-- [Hamiltonian form of point-vortex motion](../../../../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
+- [Hamiltonian form of point-vortex motion](../../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
 
 ## Proof depends on
 

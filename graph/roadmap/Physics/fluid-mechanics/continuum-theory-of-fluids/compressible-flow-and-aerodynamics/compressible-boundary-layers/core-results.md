@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76N20.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
-- [Blasius similarity reduction for the flat-plate boundary layer](../../../laminar-boundary-layers/blasius-similarity-reduction.md)
-- [The Blasius boundary-value problem has exactly one solution](../../../laminar-boundary-layers/blasius-boundary-value-problem-has-exactly-one-solution.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Blasius similarity reduction for the flat-plate boundary layer](../../../boundary-layers-and-turbulence/laminar-boundary-layers/blasius-similarity-reduction.md)
+- [The Blasius boundary-value problem has exactly one solution](../../../boundary-layers-and-turbulence/laminar-boundary-layers/blasius-boundary-value-problem-has-exactly-one-solution.md)
 
 ## Proof depends on
 
@@ -33,8 +33,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 - [Range-guarded empirical heat-transfer correlations](../../../../thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/README.md)
 
 ## Sources

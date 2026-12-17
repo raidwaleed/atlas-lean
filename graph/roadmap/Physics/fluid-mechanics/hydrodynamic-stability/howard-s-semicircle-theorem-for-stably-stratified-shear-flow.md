@@ -20,7 +20,7 @@ that is, $c$ lies in the closed disc of the complex plane that has the real segm
 
 ## Background
 
-- [Rayleigh's inflection-point criterion](../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
+- [Rayleigh's inflection-point criterion](../inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
 - [Inviscid normal modes of plane Couette flow](inviscid-normal-modes-of-plane-couette-flow.md): with $N^2 = 0$ the equation above is the Rayleigh equation, written for the stream function; for the linear profile of plane Couette flow, with nonzero shear and $k > 0$, it has no smooth eigenfunction for any complex phase speed.
 
 ## Sources

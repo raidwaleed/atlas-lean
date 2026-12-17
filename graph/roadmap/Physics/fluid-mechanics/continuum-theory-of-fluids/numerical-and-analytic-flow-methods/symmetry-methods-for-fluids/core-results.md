@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76M60.
 
 ## Depends on
 
-- [Scaling symmetry of the Blasius equation](../../../laminar-boundary-layers/scaling-symmetry-of-the-blasius-equation.md)
+- [Scaling symmetry of the Blasius equation](../../../boundary-layers-and-turbulence/laminar-boundary-layers/scaling-symmetry-of-the-blasius-equation.md)
 
 ## Proof depends on
 
@@ -33,7 +33,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Lie groups](../../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

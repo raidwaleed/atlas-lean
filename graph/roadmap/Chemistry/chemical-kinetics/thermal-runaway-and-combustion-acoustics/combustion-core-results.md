@@ -39,7 +39,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Complete combustion and the adiabatic flame temperature](../../chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/README.md)
 - [Exothermic stirred-tank reactor](../exothermic-stirred-tank-reactor/README.md)
 - [Arrhenius law](../arrhenius-law/README.md)
-- [Oblique shock waves](../../../Physics/fluid-mechanics/oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

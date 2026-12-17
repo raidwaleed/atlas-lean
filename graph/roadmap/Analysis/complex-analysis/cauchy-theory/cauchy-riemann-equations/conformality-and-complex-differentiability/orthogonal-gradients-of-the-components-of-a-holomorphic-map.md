@@ -23,4 +23,4 @@ $$
 
 ## Related topics
 
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../../../Physics/fluid-mechanics/rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md): orthogonality of regular potential and stream-function level curves in a planar flow.
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md): orthogonality of regular potential and stream-function level curves in a planar flow.

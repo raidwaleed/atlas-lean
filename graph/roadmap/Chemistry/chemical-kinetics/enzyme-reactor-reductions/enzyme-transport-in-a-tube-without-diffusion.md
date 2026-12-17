@@ -19,7 +19,7 @@ Initially $s=c=p=0$ for $y>0$. At the inlet $y=0$, prescribe $s=f(t)$ and $c=p=0
 
 ## Informally uses
 
-- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md): use the axial velocity relative to its centerline value.
+- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-poiseuille-velocity.md): use the axial velocity relative to its centerline value.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 When, under uniform downward gravity, a heavier inviscid incompressible fluid rests on a lighter one, each filling a half-space, across a flat interface with surface tension, the linearized theory of irrotational disturbances decaying away from the interface has growing normal modes for every wavelength longer than a cutoff set by gravity and surface tension, and the growth rate is largest at one intermediate wavenumber.
 
-Let $\rho_1 > \rho_2 > 0$, $g > 0$ and $\gamma > 0$. Consider the linearized problem of [Kelvin–Helmholtz instability of a vortex sheet](../rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md) with both layers at rest, $U_1 = U_2 = 0$: fluid 1, of density $\rho_1$, fills $z > 0$ above fluid 2, of density $\rho_2$, in $z < 0$; gravity is $-g e_z$; and the interface $z = 0$ carries surface tension $\gamma$. For a wavenumber $k > 0$ and $\omega \in \mathbb C$, write $E = e^{i(kx - \omega t)}$, and call a solution $\eta = \eta_0 E$, $\phi_1 = A_1e^{-kz}E$, $\phi_2 = A_2e^{kz}E$ of that problem with $\eta_0 \neq 0$ a normal mode of wavenumber $k$ and frequency $\omega$. Put
+Let $\rho_1 > \rho_2 > 0$, $g > 0$ and $\gamma > 0$. Consider the linearized problem of [Kelvin–Helmholtz instability of a vortex sheet](../inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md) with both layers at rest, $U_1 = U_2 = 0$: fluid 1, of density $\rho_1$, fills $z > 0$ above fluid 2, of density $\rho_2$, in $z < 0$; gravity is $-g e_z$; and the interface $z = 0$ carries surface tension $\gamma$. For a wavenumber $k > 0$ and $\omega \in \mathbb C$, write $E = e^{i(kx - \omega t)}$, and call a solution $\eta = \eta_0 E$, $\phi_1 = A_1e^{-kz}E$, $\phi_2 = A_2e^{kz}E$ of that problem with $\eta_0 \neq 0$ a normal mode of wavenumber $k$ and frequency $\omega$. Put
 
 $$k_c = \sqrt{\frac{g(\rho_1 - \rho_2)}{\gamma}} .$$
 
@@ -20,11 +20,11 @@ Then:
 
 ## Depends on
 
-- [Kelvin–Helmholtz instability of a vortex sheet](../rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
+- [Kelvin–Helmholtz instability of a vortex sheet](../inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 
 ## Proof depends on
 
-- [Kelvin–Helmholtz instability of a vortex sheet](../rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
+- [Kelvin–Helmholtz instability of a vortex sheet](../inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 
 ## Remarks
 

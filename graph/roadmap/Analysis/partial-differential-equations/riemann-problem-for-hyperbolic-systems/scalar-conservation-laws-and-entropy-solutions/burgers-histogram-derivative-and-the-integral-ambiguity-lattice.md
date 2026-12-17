@@ -60,7 +60,7 @@ multiset can be unique under the nonnegativity constraints.
 ## Proof depends on
 
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
-- [Rankine–Hugoniot speed for Burgers' equation](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md)
+- [Rankine–Hugoniot speed for Burgers' equation](../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md)
 - [Alternating multilinear maps](../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/alternating-multilinear-maps/vanishing-on-a-repeated-argument.md)
 
 ## Expansion

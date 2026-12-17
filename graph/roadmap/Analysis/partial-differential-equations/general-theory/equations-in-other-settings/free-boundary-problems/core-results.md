@@ -34,7 +34,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [One-phase Stefan problem](../../../one-phase-stefan-problem/README.md)
 - [Elliptic rigidity, extrema and inverse problems](../../../elliptic-equations/elliptic-rigidity-extrema-and-inverse-problems/README.md)
-- [Flow in porous media](../../../../../Physics/fluid-mechanics/flow-in-porous-media/README.md)
+- [Flow in porous media](../../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 - [Free-boundary water waves](../../../../../Physics/free-boundary-water-waves/README.md)
 
 ## Sources

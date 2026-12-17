@@ -28,7 +28,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. The rescaling changes the size of a growth rate but not its sign, so in this channel problem a growing oblique normal mode exists only if a growing two-dimensional one does; the source therefore studies the onset of instability with two-dimensional disturbances, through the Rayleigh equation of [Rayleigh's inflection-point criterion](../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md) (Section 5.4, pp. 206–207).
+The source's claims beyond the statement above. The rescaling changes the size of a growth rate but not its sign, so in this channel problem a growing oblique normal mode exists only if a growing two-dimensional one does; the source therefore studies the onset of instability with two-dimensional disturbances, through the Rayleigh equation of [Rayleigh's inflection-point criterion](../inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md) (Section 5.4, pp. 206–207).
 
 ## Sources
 

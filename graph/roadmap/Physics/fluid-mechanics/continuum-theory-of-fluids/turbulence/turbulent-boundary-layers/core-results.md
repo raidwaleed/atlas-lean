@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76F40.
 
 ## Depends on
 
-- [Von Kármán momentum integral equation and Blasius flat-plate skin friction](../../../laminar-boundary-layers/von-karman-momentum-integral-and-blasius-skin-friction.md)
-- [Boussinesq closure of the Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress.md)
+- [Von Kármán momentum integral equation and Blasius flat-plate skin friction](../../../boundary-layers-and-turbulence/laminar-boundary-layers/von-karman-momentum-integral-and-blasius-skin-friction.md)
+- [Boussinesq closure of the Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress.md)
 
 ## Proof depends on
 
@@ -30,8 +30,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Ekman transport and Ekman pumping](../../../../../EarthScience/geophysical-fluid-dynamics/ekman-transport-and-ekman-pumping/README.md)
 
 ## Sources

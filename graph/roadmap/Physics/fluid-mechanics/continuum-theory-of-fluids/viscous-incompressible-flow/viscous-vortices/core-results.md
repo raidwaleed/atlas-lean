@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76D17.
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
-- [Rankine vortex with a circular core](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/rankine-vortex.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [Rankine vortex with a circular core](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/rankine-vortex.md)
 
 ## Proof depends on
 
@@ -31,8 +31,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
-- [Point vortices, vortex patches and vortex rings](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
 
 ## Sources

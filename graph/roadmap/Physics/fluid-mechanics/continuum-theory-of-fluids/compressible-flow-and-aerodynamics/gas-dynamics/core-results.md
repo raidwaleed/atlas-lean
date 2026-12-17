@@ -8,8 +8,8 @@ Mathematics Subject Classification (MSC2020): 76N15.
 
 - [Riemann invariants for isentropic gas flow](../../../../waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/riemann-invariants.md)
 - [Transport of a simple wave in a perfect gas](../../../../waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/simple-wave.md)
-- [Specific entropy change in terms of temperature and pressure](../../../perfect-gas-ports/specific-entropy-change-perfect-gas.md)
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Specific entropy change in terms of temperature and pressure](../../../compressible-flow/perfect-gas-ports/specific-entropy-change-perfect-gas.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
 - [Gas dynamics: entropy, vorticity and sound characteristics](../../../../astrophysics/ideal-mhd-equilibria-and-waves/gas-dynamics-energy-and-characteristics/gas-characteristics.md)
 
 ## Proof depends on
@@ -36,11 +36,11 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 - [Finite-amplitude waves and shocks in a gas](../../../../waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/README.md)
 - [Gas dynamics, energy and characteristics](../../../../astrophysics/ideal-mhd-equilibria-and-waves/gas-dynamics-energy-and-characteristics/README.md)
 - [Riemann problem for hyperbolic systems](../../../../../Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/README.md)
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

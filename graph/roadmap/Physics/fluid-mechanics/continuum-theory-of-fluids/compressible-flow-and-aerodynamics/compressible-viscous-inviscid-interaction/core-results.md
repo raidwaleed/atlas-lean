@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76N17.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
-- [Prandtl–Meyer centered expansion fan and turning-angle function](../../../oblique-shock-waves/prandtl-meyer-centered-expansion-fan.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Prandtl–Meyer centered expansion fan and turning-angle function](../../../compressible-flow/oblique-shock-waves/prandtl-meyer-centered-expansion-fan.md)
 
 ## Proof depends on
 
@@ -29,8 +29,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

@@ -24,7 +24,7 @@ Then $(h,u)$ satisfies the [primitive form](shallow-water-primitive-iff-quasilin
 
 ## Depends on
 
-- [Euler equations in Kelvin's circulation theorem](../../../Physics/fluid-mechanics/rotational-fluid-motion/kelvin-s-circulation-theorem.md): only incompressibility and the horizontal momentum equation for planar flow with gravitational potential $gz$.
+- [Euler equations in Kelvin's circulation theorem](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/kelvin-s-circulation-theorem.md): only incompressibility and the horizontal momentum equation for planar flow with gravitational potential $gz$.
 - [Hydrostatic pressure profile in depth coordinates](../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
 - [Conservative and primitive shallow-water forms agree at positive depth](shallow-water-conservative-iff-primitive.md)
 - [Primitive equations as a quasilinear system](shallow-water-primitive-iff-quasilinear.md)

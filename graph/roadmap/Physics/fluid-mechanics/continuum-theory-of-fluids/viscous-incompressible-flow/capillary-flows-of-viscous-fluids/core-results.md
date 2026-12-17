@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76D45.
 
 ## Depends on
 
-- [Stokes flow past a sphere](../../../stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Stokes flow past a sphere](../../../viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Stokes settling velocity](../../../stokes-settling-velocity/README.md)
+- [Stokes settling velocity](../../../viscous-flow/stokes-settling-velocity/README.md)
 - [Reynolds transport theorem](../../../reynolds-transport-theorem/README.md)
 
 ## Sources

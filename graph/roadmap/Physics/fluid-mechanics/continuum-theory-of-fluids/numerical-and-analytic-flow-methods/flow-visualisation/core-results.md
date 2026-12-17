@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76M27.
 
 ## Depends on
 
-- [Planar particle-image velocimetry from two frames](../../../laminar-boundary-layers/planar-piv-displacement-estimator.md)
-- [Euclidean Curl](../../../rotational-fluid-motion/euclidean-curl.md)
+- [Planar particle-image velocimetry from two frames](../../../boundary-layers-and-turbulence/laminar-boundary-layers/planar-piv-displacement-estimator.md)
+- [Euclidean Curl](../../../inviscid-flow/rotational-fluid-motion/euclidean-curl.md)
 
 ## Proof depends on
 
@@ -29,8 +29,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 - [Smooth dynamics](../../../../../Dynamics/smooth-dynamics/README.md)
 
 ## Sources

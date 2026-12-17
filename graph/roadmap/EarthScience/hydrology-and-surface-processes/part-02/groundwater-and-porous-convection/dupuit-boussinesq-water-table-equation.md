@@ -2,7 +2,7 @@
 
 Consider incompressible groundwater in a homogeneous, isotropic, unconfined aquifer above a horizontal impermeable base. Let $x\in U$ be horizontal position in an open set $U\subseteq\mathbb R^2$, and $t$ time in an open interval $I$. Let $h(x,t)>0$ measure water-table elevation relative to the base. Assume $h$ has continuous spatial derivatives through order two and a continuous time derivative on $U\times I$.
 
-Write $K>0$ for the constant saturated hydraulic conductivity and $S_y>0$ for the constant specific yield: a water-table rise $\Delta h$ stores an additional volume $S_y\Delta h$ per unit of horizontal area. Use the Dupuit approximation for small surface slopes: the flow is taken to be horizontal with hydraulic head $h$ throughout each saturated column. Take the depth-integrated [Darcy flux](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md) to be $\mathbf Q=-Kh\nabla_x h$.
+Write $K>0$ for the constant saturated hydraulic conductivity and $S_y>0$ for the constant specific yield: a water-table rise $\Delta h$ stores an additional volume $S_y\Delta h$ per unit of horizontal area. Use the Dupuit approximation for small surface slopes: the flow is taken to be horizontal with hydraulic head $h$ throughout each saturated column. Take the depth-integrated [Darcy flux](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md) to be $\mathbf Q=-Kh\nabla_x h$.
 
 If there are no sources or sinks and the local water balance is $S_y\partial_t h+\nabla_x\cdot\mathbf Q=0$, then the water table obeys
 
@@ -15,7 +15,7 @@ The gradient and divergence act only on the two horizontal coordinates.
 
 ## Depends on
 
-- [Darcy's law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy's law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
 - [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
 

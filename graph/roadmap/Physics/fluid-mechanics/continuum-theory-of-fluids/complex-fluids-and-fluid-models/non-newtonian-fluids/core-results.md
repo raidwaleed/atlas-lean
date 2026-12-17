@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../laminar-flow-ports/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../viscous-flow/laminar-flow-ports/README.md)
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
 
 ## Sources

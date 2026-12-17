@@ -6,10 +6,10 @@ Mathematics Subject Classification (MSC2020): 76L05.
 
 ## Depends on
 
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../compressible-flow/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 - [Taylor profile of a weak thermoviscous shock](../../../../waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/taylor-shock-profile.md)
-- [Normal-shock jump conditions](../../../perfect-gas-ports/is-normal-shock-jump.md)
+- [Normal-shock jump conditions](../../../compressible-flow/perfect-gas-ports/is-normal-shock-jump.md)
 
 ## Proof depends on
 
@@ -33,11 +33,11 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
 - [Finite-amplitude waves and shocks in a gas](../../../../waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/README.md)
-- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../scalar-shocks-jump-relations-for-one-dimensional/README.md)
+- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Riemann problem for hyperbolic systems](../../../../../Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 
 ## Sources
 

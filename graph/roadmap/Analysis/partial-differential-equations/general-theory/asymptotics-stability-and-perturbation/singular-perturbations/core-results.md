@@ -27,7 +27,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Phase-field gradient flows](../../../parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
 - [Freidlin–Wentzell small-noise large deviations for SDEs](../../../../../Probability/large-deviations/multiscale-ldp-and-importance-sampling/freidlin-wentzell-small-noise-ldp/README.md)
 

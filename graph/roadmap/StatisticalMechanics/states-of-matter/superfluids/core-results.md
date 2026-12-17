@@ -37,7 +37,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Quantum gases and Bose–Einstein condensation](../../quantum-statistical-mechanics/quantum-gases-and-condensation/README.md)
 - [Quantum statistics and fluctuations](../../../Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/README.md)
 - [Two-dimensional XY model and BKT vortex unbinding](../../continuous-spin-and-continuum-models/xy-model-and-bkt-transition/README.md)
-- [Rotational fluid motion](../../../Physics/fluid-mechanics/rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/README.md)
 
 ## Sources
 

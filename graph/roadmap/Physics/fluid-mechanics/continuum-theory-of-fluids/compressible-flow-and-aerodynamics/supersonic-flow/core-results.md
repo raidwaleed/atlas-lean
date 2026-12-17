@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76J20.
 
 ## Depends on
 
-- [Prandtl–Meyer centered expansion fan and turning-angle function](../../../oblique-shock-waves/prandtl-meyer-centered-expansion-fan.md)
+- [Prandtl–Meyer centered expansion fan and turning-angle function](../../../compressible-flow/oblique-shock-waves/prandtl-meyer-centered-expansion-fan.md)
 - [Mach cone of a supersonic point source](../../../../waves-and-acoustics/sound-in-gases/mach-cone-of-a-supersonic-source.md)
 
 ## Proof depends on
@@ -30,8 +30,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 - [Sound in gases](../../../../waves-and-acoustics/sound-in-gases/README.md)
 
 ## Sources

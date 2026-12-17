@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 76M50.
 
 - [Solvability of the periodic Poisson cell problem on the torus](../../../../../Probability/stochastic-processes/multiscale-sde-homogenization/fast-slow-averaging-and-homogenization/poisson-cell-problem-on-the-torus.md)
 - [Divergence-free Sobolev spaces H and V and the Helmholtz–Leray projection](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/divergence-free-sobolev-spaces-and-helmholtz-projection.md)
-- [Darcy's law with intrinsic permeability and hydraulic head](../../../flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy's law with intrinsic permeability and hydraulic head](../../../porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Multiscale SDE averaging, homogenization, and periodic diffusion](../../../../../Probability/stochastic-processes/multiscale-sde-homogenization/README.md)
-- [Flow in porous media](../../../flow-in-porous-media/README.md)
+- [Flow in porous media](../../../porous-media/flow-in-porous-media/README.md)
 
 ## Sources
 

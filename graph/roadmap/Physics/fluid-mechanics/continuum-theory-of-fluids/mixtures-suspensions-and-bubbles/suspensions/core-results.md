@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76T20.
 
 ## Depends on
 
-- [Effective viscosity of a dilute suspension of rigid spheres](../../../filtration-and-sedimentation/effective-viscosity-of-a-dilute-suspension-of-spheres.md)
-- [Stokes flow past a sphere](../../../stokes-settling-velocity/stokes-flow-past-a-sphere.md)
-- [Stokes force balance gives the terminal settling velocity](../../../stokes-settling-velocity/terminal-velocity.md)
+- [Effective viscosity of a dilute suspension of rigid spheres](../../../viscous-flow/filtration-and-sedimentation/effective-viscosity-of-a-dilute-suspension-of-spheres.md)
+- [Stokes flow past a sphere](../../../viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Stokes force balance gives the terminal settling velocity](../../../viscous-flow/stokes-settling-velocity/terminal-velocity.md)
 
 ## Proof depends on
 
@@ -31,8 +31,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Filtration and sedimentation](../../../filtration-and-sedimentation/README.md)
-- [Stokes settling velocity](../../../stokes-settling-velocity/README.md)
+- [Filtration and sedimentation](../../../viscous-flow/filtration-and-sedimentation/README.md)
+- [Stokes settling velocity](../../../viscous-flow/stokes-settling-velocity/README.md)
 
 ## Sources
 

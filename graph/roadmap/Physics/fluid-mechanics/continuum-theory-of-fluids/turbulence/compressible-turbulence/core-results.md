@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76F50.
 
 ## Depends on
 
-- [Covariance form of the Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-eq.md)
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Covariance form of the Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-eq.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
 
 ## Proof depends on
 
@@ -29,8 +29,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 
 ## Sources
 

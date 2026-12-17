@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76A20.
 
 ## Depends on
 
-- [The Reynolds equation from the lubrication approximation](../../../thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
+- [The Reynolds equation from the lubrication approximation](../../../viscous-flow/thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Thin-film lubrication](../../../thin-film-lubrication/README.md)
+- [Thin-film lubrication](../../../viscous-flow/thin-film-lubrication/README.md)
 - [Airway closure and reopening](../../../../../Biology/physiology/respiration/mathematical-respiratory-physiology/airway-closure-and-reopening/README.md)
 
 ## Sources

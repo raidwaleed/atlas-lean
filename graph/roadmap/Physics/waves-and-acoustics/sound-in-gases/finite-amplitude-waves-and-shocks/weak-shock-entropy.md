@@ -12,15 +12,15 @@ For each fixed $\gamma$ there is a constant $C>0$ such that the absolute remaind
 
 ## Depends on
 
-- [Normal-shock jump conditions](../../../fluid-mechanics/perfect-gas-ports/is-normal-shock-jump.md)
-- [Specific entropy change of a calorically perfect gas](../../../fluid-mechanics/perfect-gas-ports/specific-entropy-change.md)
+- [Normal-shock jump conditions](../../../fluid-mechanics/compressible-flow/perfect-gas-ports/is-normal-shock-jump.md)
+- [Specific entropy change of a calorically perfect gas](../../../fluid-mechanics/compressible-flow/perfect-gas-ports/specific-entropy-change.md)
 - [Ideal-gas sound speed](../speed-of-sound-in-an-ideal-gas.md)
 
 ## Proof depends on
 
-- [Normal-shock entropy jump](../../../fluid-mechanics/perfect-gas-ports/shock-entropy-jump.md)
+- [Normal-shock entropy jump](../../../fluid-mechanics/compressible-flow/perfect-gas-ports/shock-entropy-jump.md)
 
-- [Entropy change across the nontrivial branch](../../../fluid-mechanics/perfect-gas-ports/normal-shock-entropy-change.md)
+- [Entropy change across the nontrivial branch](../../../fluid-mechanics/compressible-flow/perfect-gas-ports/normal-shock-entropy-change.md)
 - [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources

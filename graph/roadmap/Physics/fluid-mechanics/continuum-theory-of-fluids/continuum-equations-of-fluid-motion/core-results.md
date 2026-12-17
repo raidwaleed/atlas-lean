@@ -31,8 +31,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Reynolds transport theorem](../../reynolds-transport-theorem/README.md)
-- [Rotational fluid motion](../../rotational-fluid-motion/README.md)
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../laminar-flow-ports/README.md)
+- [Rotational fluid motion](../../inviscid-flow/rotational-fluid-motion/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../viscous-flow/laminar-flow-ports/README.md)
 - [Continuum balances](../../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/README.md)
 
 ## Sources

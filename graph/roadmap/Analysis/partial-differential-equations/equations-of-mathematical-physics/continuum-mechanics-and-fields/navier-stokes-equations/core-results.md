@@ -35,8 +35,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Incompressible Navier–Stokes weak solutions](../../../parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
 - [Viscous, dispersive and kinetic evolution](../../../viscous-dispersive-and-kinetic-evolution/README.md)
-- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/laminar-boundary-layers/README.md)
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../../../Physics/fluid-mechanics/laminar-flow-ports/README.md)
+- [Laminar boundary layers](../../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/README.md)
 
 ## Sources
 
