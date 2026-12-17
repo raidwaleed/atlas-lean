@@ -31,33 +31,24 @@ $\mathfrak{F}_g$. Under the isomorphism of item 1, a symmetric line bundle defin
 $\mathcal{O}(\Theta_\tau + [z_0])$ for some $z_0 \in \mathbb{C}^g$, where $\Theta_\tau$ is the
 divisor of zeros of the
 [Riemann theta function](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
-$z \mapsto \vartheta(z; \tau)$ (Pazuki, §2.3.4, p. 30). For an abelian variety $A$ over a number
-field $K$ and an embedding $\sigma \colon K \to \mathbb{C}$, Pazuki writes $\tau_\sigma$ for a period
-matrix in $\mathfrak{F}_g$ of the complex abelian variety $A_\sigma$, and $\frac{1}{[K : \mathbb{Q}]}
-\sum_\sigma \log \det(\operatorname{Im} \tau_\sigma)$ for the period term of his comparison; by
-item 3 it does not depend on the choices, and it does not change when $K$ is replaced by a finite
-extension, as each embedding of $K$ extends to $[K' : K]$ embeddings of $K'$ with the same complex
-abelian variety.
+$z \mapsto \vartheta(z; \tau)$ (Pazuki, §2.3.4, p. 30). For a principally polarized abelian
+variety $(A, \lambda_A)$ of dimension $g \ge 1$ over a number field $K$ and an embedding
+$\sigma \colon K \to \mathbb{C}$, Pazuki writes $\tau_\sigma$ for a period matrix in
+$\mathfrak{F}_g$ of the principally polarized complex abelian variety
+$(A_\sigma, \lambda_{A,\sigma})$, and
+$\frac{1}{[K : \mathbb{Q}]} \sum_\sigma \log \det(\operatorname{Im} \tau_\sigma)$ for the
+period term of his comparison. By item 3 this term does not depend on the choice of the
+$\tau_\sigma$. It does not change when $K$ is replaced by a finite extension $K'$ and $\lambda_A$ by
+its base change to $K'$, as each embedding of $K$ extends to $[K' : K]$ embeddings of $K'$ with the
+same principally polarized complex abelian variety. The polarization is part of the data: not every
+abelian variety has a principal polarization, and $A$ alone does not determine one.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the complex uniformization $B(\mathbb{C}) \cong V / \Lambda$ of a complex abelian variety, and the
-  Riemann form of a polarization, a positive definite hermitian form on $V$ whose imaginary part is
-  integral on $\Lambda$;
-- the symplectic normal form of the lattice for a principal polarization, which gives $\tau \in
-  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (for which Pazuki, §2.3.4, cites
-  C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer, 2004,
-  p. 213), and item 2, the description of the isomorphism classes of principally
-  polarized complex abelian varieties as $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash
-  \mathfrak{S}_g$;
-- Siegel's theorem that every orbit of $\operatorname{Sp}_{2g}(\mathbb{Z})$ in $\mathfrak{S}_g$
-  meets $\mathfrak{F}_g$ (Pazuki, §2.1, refers to J.-I. Igusa, *Theta functions*, Grundlehren 194,
-  Springer, 1972, V.4, for $\mathfrak{F}_g$ as the usual fundamental domain), which with items 1 and 2
-  gives a period matrix in $\mathfrak{F}_g$, as Pazuki's Theorem 1.1 presupposes;
-- the description of the line bundles defining the polarization through the Riemann theta function
-  (for which Pazuki, §2.3.4, cites Birkenhake–Lange, p. 213).
+- Establish the complex Lie group uniformization $B(\mathbb C)\cong V/\Lambda$ for a complex abelian variety. Identify the algebraic polarization with its positive definite Hermitian form on $V$, and identify principality with unimodularity of its integral imaginary part.
+- Identify algebraic isomorphisms of principally polarized complex abelian varieties with isomorphisms of their polarized analytic tori. Together with the symplectic lattice normal form and the orbit criterion, this gives the classification in items 1 and 2.
+- Prove that every $\operatorname{Sp}_{2g}(\mathbb Z)$-orbit in $\mathfrak S_g$ meets the domain specified by Pazuki’s S. 1–S. 3. Combined with the classification, this gives a representative in $\mathfrak F_g$ for each principally polarized complex abelian variety.
+- Prove that the divisor of the Riemann theta function on the normalized torus induces its standard principal polarization, and that every symmetric line bundle inducing that polarization is isomorphic to the line bundle of a translate of that divisor.
 
 ## Depends on
 
@@ -65,6 +56,23 @@ This node is still to be broken down. A good expansion states and links:
   for the Riemann theta function and the divisor $\Theta_\tau$
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
+- [Analytic polarization of a complex torus](analytic-polarization-of-a-torus.md)
+- [Period Lattice](../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/period-lattice.md)
+
+## Proof depends on
+
+- [Symplectic normal form of a principal period lattice](symplectic-period-normal-form.md)
+- [Symplectic orbit criterion for normalized polarized tori](symplectic-orbit-criterion.md)
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md), for the Hermitian form of a polarization
+- [The Riemann form is positive definite exactly for ample sheaves](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md), for the positivity of that form
+- [The Riemann form](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form.md), for the Hermitian form attached to a period matrix
+- [$H_\tau$ is positive definite](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form-pos.md)
+- [$E_\tau$ on the lattice $\Lambda_\tau = \mathbb{Z}^g + \tau \mathbb{Z}^g$](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/im-riemann-form-lattice.md)
+- [The Appell–Humbert form is the Riemann form with its arguments swapped](../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/appell-humbert-form-eq-riemann-form.md), for the two conventions on the linear argument
+
+## Informally uses
+
+- [The Riemann form of a principal polarization in period coordinates](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/riemann-form-in-period-coordinates.md)
 
 ## Sources
 
