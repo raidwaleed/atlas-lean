@@ -4,7 +4,7 @@ Fix the nucleus at the origin, and let $x_1,x_2\in\mathbb R^3$ be the electron c
 
 $$H_\eta=-\Delta_{x_1}-\Delta_{x_2}-\frac{\gamma}{|x_1|}-\frac{\gamma}{|x_2|}+\frac{\eta}{|x_1-x_2|},\qquad \gamma>0,\quad\eta\ge0.$$
 
-Then $\sigma_{\rm ess}(H_\eta)=[-\gamma^2/4,\infty)$. Here the essential spectrum omits isolated eigenvalues of finite multiplicity. Its lower endpoint is the ground energy of **one** electron bound to the nucleus, not the ground energy of the two-electron operator.
+Then $\sigma_{\rm ess}(H_\eta)=[-\gamma^2/4,\infty)$. Here the essential spectrum omits isolated eigenvalues of finite multiplicity. Its lower endpoint is the ground energy of **one** electron bound to the nucleus, not necessarily the ground energy of the two-electron operator.
 
 ## Depends on
 
@@ -15,7 +15,15 @@ Then $\sigma_{\rm ess}(H_\eta)=[-\gamma^2/4,\infty)$. Here the essential spectru
 
 ## Expansion
 
-Attach the fixed-nucleus HVZ formula (Theorem 11.2, (11.9), p. 278). For the residual one-electron ion, (10.5)–(10.6), p. 258, place the essential spectrum at $[0,\infty)$, and Theorem 10.10, (10.64), p. 268, identifies the lowest eigenvalue as $-\gamma^2/4$. Together they give the bottom of the whole one-electron spectrum required in (11.9). At zero repulsion the same threshold follows from the noninteracting tensor sum. Self-adjointness on the stated domain uses Theorem 11.1, (11.8), p. 277.
+For positive electron repulsion, attach the fixed-nucleus HVZ formula, Theorem 11.2, (11.9), p. 278. The escaping-electron inclusion needs the translated-product estimate (11.10)–(11.11), p. 279, in addition to the singular-sequence criterion. The reverse inclusion uses the far-electron cutoffs and needs the IMS identity (Lemma 11.3), relative compactness of the localization error (Lemma 11.5 and (11.15)), and the lower bound for the decoupled channels ((11.16)–(11.18)). At zero repulsion, separately derive the essential threshold from the self-adjoint tensor sum of the two one-electron operators. The ordinary-spectrum sum formula (4.55), p. 144, does not by itself distinguish essential spectrum from isolated eigenvalues of finite multiplicity.
+
+## Proof depends on
+
+- [Kato's bound for potentials lifted from at most three coordinates](kato-bound-for-lifted-potentials.md)
+- [Spectral minimum of the one-electron Coulomb operator](one-electron-coulomb-spectral-minimum.md)
+- [Square partition localizing a distant electron](../far-electron-cutoffs-and-ims-localization/square-partition-localizing-a-distant-electron.md)
+- [Decay of the far-electron cutoff gradients](../far-electron-cutoffs-and-ims-localization/decay-of-the-far-electron-cutoff-gradients.md)
+- [Singular sequences and the essential spectrum of a self-adjoint operator](../../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/mem-essential-spectrum-tfae.md): stated there for bounded operators. For the unbounded $H_\eta$ use Weyl sequences in its domain: unit vectors $u_n\in H^2(\mathbb R^6;\mathbb C)$ converging weakly to zero with $\|(H_\eta-\lambda)u_n\|\to0$ (Teschl, Lemma 6.17).
 
 ## Sources
 
