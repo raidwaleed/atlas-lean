@@ -117,8 +117,8 @@ Additional source notices
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
+  - `library/MathlibExt/InformationTheory/SecondMRRWRate.lean`
   - `library/WantedExt/Analysis/IsomorphismOfFreeGroupFactorsWanted.lean`
-  - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
 - `openai/math` (openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
   mathematical manuscripts and supporting proof artifacts, released under
