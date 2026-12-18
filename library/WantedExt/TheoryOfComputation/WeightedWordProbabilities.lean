@@ -16,6 +16,7 @@ public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTransc
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesNullMeasurableLimAvgValue
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumNegativePartLtTop
 public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumExpectationEqTopIff
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumExpectationMemIcc
 
 /-!
 # Weighted word values under Markov sources
@@ -24,6 +25,12 @@ Michaliszyn and Otop, *Non-deterministic weighted automata evaluated over Markov
 JCSS 108 (2020), 118–136; corrected version arXiv:1908.04625v2, §2.1 and Theorem 6.
 The two transcendence assertions concern different objects: a CDF height for finite
 words, but a **location** of mass one for infinite words.
+
+Proved, for discrete word measurability, in
+`CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumExpectationMemIcc`:
+`sum_expectation_mem_Icc`. Its assumption `MeasurableSingletonClass (List α)` is part of the
+statement: the bound can fail on a word space that merges words of different length into one
+measurable atom.
 
 Proved and moved to
 `CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalSum`:
@@ -48,16 +55,6 @@ variable [MeasurableSpace (List α)] [MeasurableSingletonClass (List α)]
 /-- Such a stopping time has a finite mean, even without a positive one-step chance
 of stopping from the initial state. -/
 theorem_wanted expectedLength_lt_top (M : StoppingSource α S) : M.expectedLength < ⊤
-
-/-- Remark 1: when every positive-mass word has an accepting path, the expected sum is
-between the expected length times any two bounds on the enabled transition weights.
-Taking the minimum and maximum gives the extreme-weight version for a nonempty edge set. -/
-theorem_wanted sum_expectation_mem_Icc (A : WeightedNFA α Q) (M : StoppingSource α S)
-    (lo hi : ℚ) (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi)
-    (accepts : ∀ w, 0 < M.wordMass w → w ∈ A.toNFA.accepts) :
-    signedMean M.wordLaw A.sumValue ∈
-      Set.Icc ((M.expectedLength.toReal * (lo : ℝ) : ℝ) : EReal)
-        ((M.expectedLength.toReal * (hi : ℝ) : ℝ) : EReal)
 
 end FiniteWords
 
