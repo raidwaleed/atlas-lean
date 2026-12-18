@@ -4,12 +4,14 @@ Clayton–Klein–Simons stem-cell division model: construction and the critical
 an exponential rate-`λ` lifetime independent of its outcome and all other cells: two stem daughters
 with probability `rPlus`, one stem and one committed daughter with probability
 $1-\mathit{rPlus}-\mathit{rMinus}$, or two committed daughters with probability `rMinus`. The
-generation construction gives the stem count, including asymmetric divisions that leave its value
-unchanged; the count starts at `N₀`, zero is absorbing, and each count is measurable. Under
-homeostatic balance $\mathit{rPlus} = \mathit{rMinus} = r > 0$ the stem count is the critical linear
-birth–death process with birth and death rates $r \cdot \lambda \cdot n$: its law at each time is
-that process's transition law from `N₀`, and given its history up to time `s`, its law at time
-$s + t$ is the transition law from its value at `s`.
+lifetime–fate pairs are mutually independent across all cells, including across founders; within
+each pair lifetime and fate are independent. The generation construction gives the stem count,
+including asymmetric divisions that leave its value unchanged; the count starts at `N₀`, zero is
+absorbing, and each count is measurable. Under homeostatic balance
+$\mathit{rPlus} = \mathit{rMinus} = r > 0$ the stem count is the critical linear birth–death process
+with birth and death rates $r \cdot \lambda \cdot n$: its law at each time is that process's
+transition law from `N₀`, and given its history up to time `s`, its law at time $s + t$ is the
+transition law from its value at `s`.
 
 ## Sources
 
