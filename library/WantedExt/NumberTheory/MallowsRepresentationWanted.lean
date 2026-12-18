@@ -384,18 +384,6 @@ public theorem_wanted mallowsOddIndex_gap (x : ℕ → MallowsParityLetter)
     mallowsOddIndex x i + 1 < mallowsOddIndex x (i + 1) ↔
       mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 2
 
-/-- For irrational `α ∈ (0, 1)` and `i ≥ 1`, `φ_SBT(f_{o(i)}(α)) = pf_i(α)`. The vertex
-`f_{o(i)}(α)` is encoded by its gap, `pf_i(α)` is the label `⟨p, q⟩` inserted in the gap
-`mallowsInterval α (i - 1)`, written as the list `[p, q]`, and `o` is computed on `Q(SB(α))`.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Lemma 1 (`integers-2025-A78-lem-1`). -/
-public theorem_wanted sternBrocotPhi_oddIndex (α : ℝ) (hα : α ∈ Set.Ioo 0 1) (hirr : Irrational α)
-    (i : ℕ) :
-    sternBrocotPhi (sternBrocotInterval α (mallowsOddIndex (mallowsQ (sternBrocotRep α)) i)) =
-      [(mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).1,
-        (mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).2]
-
 /-- **Block-matching lemma.** Let $\alpha \in (0, 1)$ be irrational, let $x = \mathrm{SB}(\alpha)$
 be its Stern–Brocot representation, let $q = Q(x)$ be the image of $x$ under Hida's map $Q$ to
 sequences over $\{O_L, E_R, O_R, E_L\}$, and let $T(q)$ be the image of $q$ under Hida's map $T$
@@ -534,7 +522,6 @@ public theorem_wanted transitive_mallowsRep_iff_sternBrocotRep (α : ℝ) (hα :
     (hirr : Irrational α) :
     (∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)) ↔
       ∀ w : List SternBrocotLetter, InfiniteWord.IsFactor w (sternBrocotRep α)
-
 
 /-- **Mallows representations without the letter $M$.** Let $\alpha \in (0, 1)$ be irrational,
 with continued fraction expansion $\alpha = [0; a_1, a_2, \ldots]$. The letter $M$ does not occur
