@@ -28,3 +28,5 @@ Sets and their operations, images and preimages, products, disjoint unions, quot
 - [Pairing two natural numbers](pairing-two-natural-numbers/README.md)
 - [Partial functions](partial-functions/README.md)
 - [Polynomial pairing and tuple encodings of natural numbers](tuple-shell-rank/README.md)
+- [Union A ∪ B of two sets: the set whose members are exactly the members of A or of B](union-of-two-sets.md)
+- [Distributive laws for sets: A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) and A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)](union-intersection-distributive.md)

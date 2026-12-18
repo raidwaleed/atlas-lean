@@ -25,3 +25,4 @@ Properties of morphisms and of objects and their stability under composition, ba
 - [Small classes of objects](small-classes-of-objects/README.md)
 - [Kernel objects of a morphism class](kernel-objects-of-a-morphism-class/README.md)
 - [Object properties at suprema of subobjects](object-properties-at-suprema-of-subobjects/README.md)
+- [Isomorphism in a category: a morphism f: c → d with a morphism g: d → c such that g f = 1_c and f g = 1_d](../categories-and-functors/isomorphisms-equivalences-and-transport/isomorphisms-between-objects/statement.md)
