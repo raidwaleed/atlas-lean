@@ -17,3 +17,6 @@
 - [The sparse K3ST edge-length spectrum](k3st-edge-length-spectrum.md)
 - [The pathset of a subset of leaves](leaf-parity-pathset.md)
 - [Pathset distances in the transformed edge-length spectrum](pathset-distances-of-edge-spectrum.md)
+- [Projective phylogenetic variety of the general Markov model](projective-phylogenetic-variety.md)
+- [Tensor flattening at a trivalent tree vertex](trivalent-node-flattening.md)
+- [A matrix acting on one index maps between star-model cones](star-model-mode-action.md)
