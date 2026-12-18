@@ -30,3 +30,7 @@
 - [Each ancestor carrying both sites contributes one available link](hudson-two-site-link-count.md)
 - [Normalized marked jump rule for two-site Hudson simulation](hudson-two-site-normalized-jumps.md)
 - [A full-span Hudson merger records the same coalescence at both sites](hudson-two-site-full-span-merger.md)
+- [Sparse parent vector of a local tree](sparse-parent-vector-for-local-tree.md)
+- [Grouped coalescence record on a genomic interval](grouped-interval-coalescence-record.md)
+- [Covering records recover the parent vector at a position](decode-parent-vector-at-position.md)
+- [Removing outgoing records before inserting incoming records gives the next parent vector](remove-before-insert-parent-update.md)
