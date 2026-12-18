@@ -26,3 +26,7 @@
 - [Gene conversion on ancestral material](gene-conversion-tract.md)
 - [Start and length of an informative gene conversion](informative-gene-conversion.md)
 - [Time and type of the next ancestral event with conversion and crossover](conversion-and-crossover-event-law.md)
+- [Available recombination links at two sites](hudson-two-site-available-links.md)
+- [Each ancestor carrying both sites contributes one available link](hudson-two-site-link-count.md)
+- [Normalized marked jump rule for two-site Hudson simulation](hudson-two-site-normalized-jumps.md)
+- [A full-span Hudson merger records the same coalescence at both sites](hudson-two-site-full-span-merger.md)
