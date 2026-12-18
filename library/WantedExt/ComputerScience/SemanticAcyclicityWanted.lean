@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Decidability.Basic
 public import CSLibExt.Databases.AcyclicSchema
 public import CSLibExt.Databases.QueryDeterminacy
 public import CSLibExt.Databases.TgdEgdChase
-public import WantedExt.ComputerScience.QueryHypergraphWanted
+public import CSLibExt.Databases.QueryHypergraph
 
 /-!
 # Semantic acyclicity under full tuple-generating dependencies
