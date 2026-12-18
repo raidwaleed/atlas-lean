@@ -28,6 +28,12 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
 - [A big Witt ring is the inverse limit of its finite truncations](finite-truncation-inverse-limit.md)
 
+## Related results
+
+- [Big Witt vectors and their ghost components](../binomial-rings-and-integer-valued-polynomials/big-witt-vectors-and-ghost-components.md) — truncation sets, the vectors and the ghost map.
+- [Dwork congruences characterize big Witt ghost sequences](../binomial-rings-and-integer-valued-polynomials/dwork-criterion-for-big-witt-ghosts.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
+
 ## Sources
 
 - Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, pp. 5, 7–8, 11 and 14–15 (not read; unverified).
