@@ -24,3 +24,4 @@
 - [Relative cohomology Künneth isomorphism for CW pairs](relative-cohomology-kunneth-cw-pairs.md)
 - [Directed sets, directed systems and direct limits of abelian groups](direct-limit-abelian-groups.md)
 - [The direct limit of singular homology over a directed family of subspaces containing all compact sets](singular-homology-directed-union.md)
+- [Integral homology of CW skeleta: vanishing ranges and the comparison with the whole complex](integral-homology-of-cw-skeleta.md)
