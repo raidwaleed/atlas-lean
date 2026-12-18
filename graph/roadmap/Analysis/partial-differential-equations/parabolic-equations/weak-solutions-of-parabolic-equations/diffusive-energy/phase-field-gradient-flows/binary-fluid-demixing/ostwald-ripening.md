@@ -30,7 +30,7 @@ The source's claims beyond the statement above. In the accepted manuscript Cates
 
 ## Proof depends on
 
-- [Laplacian of a radial field](../../../../../../potential-theory/fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md)
+- [Laplacian of a radial field](../../../../../../potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md)
 - [Real mean value theorem](../../../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Related topics

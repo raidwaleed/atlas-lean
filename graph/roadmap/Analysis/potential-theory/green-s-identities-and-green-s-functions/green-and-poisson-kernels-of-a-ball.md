@@ -33,7 +33,7 @@ Here $s_{n-1}$ is the area of the unit sphere and $\nu$ is the outward unit norm
 - [The radial formula for sphere inversion](../../../Geometry/euclidean-geometry/inversion/inversion-in-a-sphere/radial-formula.md)
 - [Distance of an inverse point from the centre](../../../Geometry/euclidean-geometry/inversion/inversion-in-a-sphere/distance-to-centre.md)
 - [Distance between two inverse points](../../../Geometry/euclidean-geometry/inversion/inversion-in-a-sphere/distance-between-inverse-points.md)
-- [Euclidean Laplacian in terms of the radial profile](../fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md) — the radial Laplacian in dimension one.
+- [Euclidean Laplacian in terms of the radial profile](../fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md) — the radial Laplacian in dimension one.
 - [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 - [The Newtonian kernel is harmonic away from the origin](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md)
 - [Linear combinations of harmonic functions are harmonic](../harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md)

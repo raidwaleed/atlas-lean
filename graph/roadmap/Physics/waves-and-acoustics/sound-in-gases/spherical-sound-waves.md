@@ -17,7 +17,7 @@ The first term travels outwards and the second inwards. The representation impos
 
 ## Proof depends on
 
-- [Euclidean Laplacian in terms of the radial profile](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md): dimension three at each fixed time.
+- [Euclidean Laplacian in terms of the radial profile](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md): dimension three at each fixed time.
 - [Product rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): apply it to $rh$.
 - [Wave operator in characteristic coordinates](../../../Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-coordinates-and-two-characteristic-traces/wave-operator-in-the-two-linear-characteristic-coordinates.md): use the open half-plane $r>0$.
 - [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): each characteristic slice is an interval.
