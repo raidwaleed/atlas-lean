@@ -8,18 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Nash bargaining: continuity of the Nash product
 
-A wanted statement for two-person bargaining problems whose feasible set is a compact and convex
-set in the plane that contains the disagreement point and a pair strictly better than it for
-both players. Its hypotheses are explicit binders: the library's bargaining problems
-(`MathlibExt.GameTheory.NashBargaining.Problem`) assume instead that every feasible pair is at
-least the disagreement point, which need not be feasible.
+Proves `continuous_nashProduct` for two-person bargaining problems whose feasible set is a
+compact and convex set in the plane that contains the disagreement point and a pair strictly
+better than it for both players.
 -/
 
 set_option autoImplicit false
@@ -36,8 +34,10 @@ Source: [M. J. Osborne and A. Rubinstein, *Bargaining and Markets* (authors' rep
 23 February 2005: Definition 2.1, §2.1, p. 10, and proof of Theorem 2.2, part (a), §2.3, p. 13;
 PDF pages 22 and 25)][osborne2005bargaining]. The hypotheses are those of Definition 2.1,
 and part (a) states that $H$ is continuous. -/
-public theorem_wanted continuous_nashProduct {S : Set (ℝ × ℝ)} (hS : IsCompact S)
+public theorem continuous_nashProduct {S : Set (ℝ × ℝ)} (hS : IsCompact S)
     (hconv : Convex ℝ S) {d : ℝ × ℝ} (hd : d ∈ S) (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2) :
-    Continuous fun s : ℝ × ℝ ↦ (s.1 - d.1) * (s.2 - d.2)
+    Continuous fun s : ℝ × ℝ ↦ (s.1 - d.1) * (s.2 - d.2) := by
+  refine (fun _ _ _ _ ↦ ?_) hS hconv hd hstrict
+  exact (continuous_fst.sub continuous_const).mul (continuous_snd.sub continuous_const)
 
 end MathlibExt.GameTheory.NashBargainingSolution
