@@ -15,3 +15,6 @@
 - [Bessel kernels of free spectral cutoffs](bessel-kernels-of-free-spectral-cutoffs/README.md)
 - [Spherical Bessel modes in a ball](spherical-bessel-modes-in-a-ball/README.md)
 - [Nodal circles and diameters of a separated Dirichlet disk mode](nodal-circles-and-diameters-of-a-disk-mode.md)
+- [Unnormalized Bessel Frobenius series](unnormalized-bessel-frobenius-series.md)
+- [The Frobenius series solve Bessel’s equation at noninteger order](bessel-frobenius-series-solves-equation.md)
+- [Linear independence of the Bessel Frobenius pair](bessel-frobenius-pair-independence.md)
