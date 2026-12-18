@@ -67,7 +67,7 @@ example : ∃ w : ℝ, w = 1 ∧
     · simp at hcoeff
   linarith
 
-/-- Negative boundary test for `leading_term_from_newton_face`: for the single monomial `Q(x, Y) = x`
+/-- Negative boundary test for `leading_term_from_newton_face`: for `Q(x, Y) = x`
 (which violates `hroot` on `(0, ∞)`), there cannot be two distinct support exponents. -/
 example : ¬ ∃ e₁ ∈ (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℂ).support,
     ∃ e₂ ∈ (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℂ).support, e₁ ≠ e₂ := by
