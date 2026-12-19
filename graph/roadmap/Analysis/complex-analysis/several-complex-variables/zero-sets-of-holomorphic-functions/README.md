@@ -54,6 +54,9 @@
 ## Regular points and dimension of analytic sets
 
 - [Regular points and dimension of complex analytic sets](regular-points-and-dimension/README.md)
+## Dependence on the ambient open set
+
+- [An ambient neighborhood for a local analytic variety](an-ambient-neighborhood-for-a-local-analytic-variety.md)
 
 ## Examples of local dimension
 
