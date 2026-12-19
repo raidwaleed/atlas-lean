@@ -41,3 +41,4 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 - [Hilbert–Samuel difference for a finite-length kernel](hilbert-samuel-difference-finite-length-kernel.md)
 
 - [Multigraded Hilbert–Serre theorem](../../../syzygies-and-resolutions/hilbert-serre.md)
+- [Length bound for the graded pieces of a parameter ideal](parameter-ideal-graded-piece-length-bound.md)
