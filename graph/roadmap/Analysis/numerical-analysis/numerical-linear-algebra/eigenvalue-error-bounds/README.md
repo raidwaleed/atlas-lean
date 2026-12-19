@@ -9,10 +9,16 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Characteristic polynomial coefficients are continuous in the matrix entries](characteristic-polynomial-coefficients-are-continuous-in-the-matrix-entries.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
 - [Eigenvalue multisets depend continuously on the matrix](eigenvalue-multisets-depend-continuously-on-the-matrix.md)
+- [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
+
+## Eigenvalue counts in isolated Gerschgorin discs
+
+If, for a set $I$ of indices, the union of the Gerschgorin discs of a complex square matrix with indices in $I$ is disjoint from the discs with the other indices, it contains exactly $|I|$ eigenvalues, counted with algebraic multiplicity. Indices are counted, not distinct discs: discs that coincide count separately, so for $\operatorname{diag}(0,0,3)$ the first two indices give the single disc $\{0\}$, which contains the two eigenvalues equal to $0$. The classical proof follows the matrices $A(t)$ that join the diagonal part of $A$ at $t=0$ to $A$ at $t=1$: their discs stay inside the discs of $A$, the eigenvalues move continuously as a multiset, so the number of them in the isolated union cannot change, and at $t=0$ the eigenvalues are the diagonal entries.
+
 - [Gerschgorin discs along the diagonal homotopy](gerschgorin-discs-along-the-diagonal-homotopy.md)
+- [Matched lists keep their count in each of two separated sets](matched-lists-keep-their-count-in-separated-sets.md)
 - [Eigenvalue counts across separated disc groups](eigenvalue-counts-across-separated-disc-groups.md)
 - [Algebraic multiplicities in an isolated union of row discs](algebraic-multiplicities-in-an-isolated-union-of-row-discs.md)
-- [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
 
 ## The power method
 
