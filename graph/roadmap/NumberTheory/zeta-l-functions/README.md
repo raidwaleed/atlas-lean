@@ -16,3 +16,4 @@ Riemann zeta and xi, Dirichlet characters and L-functions, Dedekind and Artin L-
 - [Root number and parity](root-number-and-parity/README.md)
 - [Tate's local epsilon and gamma factors](tate-local/README.md)
 - [Quadratic twist of an elliptic curve $L$-function](quadratic-twist-elliptic-curve-l-function.md)
+- [Special values of L-functions and period conjectures](special-values-of-l-functions/README.md)
