@@ -26,6 +26,7 @@ The Weil representation and the theta correspondence for unitary dual pairs, loc
 - [Conservation relations for the local theta correspondence](conservation-relations/README.md)
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md)
 - [Persistence of nonzero global theta lifts in a unitary Witt tower](persistence-of-global-theta-lifts.md)
+- [Holomorphy of the unitary doubling L-function at the Rallis point](holomorphy-of-unitary-doubling-l-function.md)
 - [Unipotent action in the mixed Weil model for unitary groups](mixed-weil-model-unipotent-action.md)
 - [Unnormalized smooth induction from a closed subgroup](smooth-induction-from-closed-subgroups.md)
 - [Normalized global Siegel intertwining operator for quasi-split unitary groups](normalized-global-siegel-intertwiner.md)
