@@ -39,6 +39,11 @@ The mean identity concerns an update with a frozen parameter, not a conditional
 expectation at the random iterate. The two further steps are the normal equations
 and a bound on the quadratic form of the linear part of the mean.
 
+The vector $Ar+b$ can also be computed as a stationary mean. Take the stationary
+chain $(i_t)_{t\in\mathbb Z}$ and sum the trace over the infinite past,
+$z_t^\infty=\sum_{j\ge0}q^j\phi(i_{t-j})$. Then $\mathbb E[z_t^\infty\delta_t(r)]=Ar+b$
+for every $t$, with no limit to take.
+
 ## Depends on
 
 - [Trace and transition observations](forgetting-the-past-in-a-finite-markov-trace-observation.md)
@@ -55,3 +60,4 @@ and a bound on the quadratic form of the linear part of the mean.
 ## Sources
 
 - Derived here with the [on-policy prediction conventions](README.md#on-policy-prediction).
+- J. N. Tsitsiklis and B. Van Roy, [*An Analysis of Temporal-Difference Learning with Function Approximation*](https://www.mit.edu/~jnt/Papers/J063-97-bvr-td.pdf), IEEE Transactions on Automatic Control 42(5), 674-690 (1997), equation (5) and Lemmas 7 and 8 (stationary mean with the trace summed over the infinite past), and Lemma 9 and §VI (negative definiteness of the linear part of the mean).
