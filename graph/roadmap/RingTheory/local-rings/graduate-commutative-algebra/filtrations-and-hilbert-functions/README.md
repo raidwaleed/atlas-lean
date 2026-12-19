@@ -37,5 +37,7 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 - [Hilbert–Samuel bounds for a submodule of finite colength](hilbert-samuel-comparison-finite-colength.md)
 
 ## Related result
+- [Nonnegative leading coefficient of the Hilbert–Samuel polynomial](hilbert-samuel-leading-coefficient-nonnegative.md)
+- [Hilbert–Samuel difference for a finite-length kernel](hilbert-samuel-difference-finite-length-kernel.md)
 
 - [Multigraded Hilbert–Serre theorem](../../../syzygies-and-resolutions/hilbert-serre.md)
