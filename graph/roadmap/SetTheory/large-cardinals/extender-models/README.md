@@ -4,6 +4,8 @@ Extenders and their ultrapowers, the fine extender sequences whose levels are th
 
 - [Proof of the comparison lemma for premice](comparison-lemma-for-premice-proof/README.md)
 - [Extenders and their ultrapowers](extender-over-a-transitive-model.md)
+- [Compatibility of pre-extender components](pre-extender-component-compatibility.md)
+- [Normality of pre-extender components](pre-extender-component-normality.md)
 - [Fine extender sequences and premice](fine-extender-sequences-and-premice.md)
 - [Iteration trees and iteration strategies for premice](iteration-trees-and-iteration-strategies.md)
 - [Agreement of models in an iteration tree](agreement-of-models-in-an-iteration-tree.md)
