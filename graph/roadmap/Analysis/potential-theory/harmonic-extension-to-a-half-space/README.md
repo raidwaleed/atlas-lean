@@ -16,6 +16,7 @@
 - [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)
 - [Interval mass and Hölder control from Poisson heights](interval-mass-and-holder-control-from-poisson-heights.md)
 - [A logarithmic tail test for the imaginary-axis Poisson integral](logarithmic-tail-test-for-imaginary-axis-growth.md)
+- [Resonant frequencies for Robin data on the upper half-plane](resonant-frequencies-for-harmonic-robin-data.md)
 - [A decaying exponential as a Gaussian mixture](exponential-gaussian-mixture.md)
 - [Gamma integral for the height-one Poisson kernel](gamma-integral-for-poisson-slice.md)
 - [Young’s convolution bound for an integrable kernel](young-lp-l1-convolution-bound.md)
