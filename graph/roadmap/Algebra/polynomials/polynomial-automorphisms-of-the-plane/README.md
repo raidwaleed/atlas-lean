@@ -10,6 +10,7 @@ A polynomial automorphism is an invertible change of polynomial coordinates.
 - [Mazur–Orlicz claim on polynomial automorphisms of the plane](scottish-book-problem79-claim.md)
 - [Polydegree stratum degenerations](polydegree-stratum-degenerations/README.md)
 - [Recognizing a retract of the polynomial plane](recognizing-plane-polynomial-retracts/README.md)
+- [Dual numbers in prime characteristic](dual-numbers-in-prime-characteristic/README.md)
 - [Normal generation by short plane automorphisms](normal-generation-by-short-plane-automorphisms/README.md)
 - [Maximality of the plane triangular subgroup](maximality-of-the-plane-triangular-subgroup/README.md)
 - [Closed conjugacy classes of special plane maps](closed-conjugacy-classes-of-special-plane-maps/README.md)
