@@ -35,3 +35,4 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Hecke eigenvalues make the coefficients multiplicative](exists-mul-eq-mul-hecke-mult.md)
 - [The operator $U_p$ on cusp forms at primes dividing the level](up-on-cusp-forms-at-primes-dividing-the-level.md)
 - [Primitive forms are $U_p$-eigenforms at primes dividing the level](primitive-forms-are-up-eigenforms.md)
+- [Decomposition into Eisenstein series and translates of primitive cusp forms](decomposition-into-eisenstein-and-primitive-translates.md)
