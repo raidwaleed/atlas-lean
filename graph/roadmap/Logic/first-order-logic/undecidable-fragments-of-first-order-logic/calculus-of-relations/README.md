@@ -5,6 +5,8 @@ The calculus of relations, its one-character and positive variants, three-variab
 - [Calculus of relations](calculus-of-relations.md)
 - [The calculus of relations with one character is undecidable](calculus-of-relations-with-one-character.md)
 - [Three-variable logic with one binary relation is undecidable](three-variable-logic-with-one-binary-relation.md)
+- [Translating relation terms into three-variable logic](relation-terms-in-three-variable-logic.md)
+- [One-character relation equations reduce to equality-free three-variable validity](relation-equations-to-three-variable-validity.md)
 
 ## The positive calculus
 
