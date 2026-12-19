@@ -86,6 +86,7 @@ The folder has pages for:
 - [Slope-shifting monodromy on a trivially filtered module](slope-shifting-monodromy-on-a-trivially-filtered-module.md)
 - [A lattice characterization of admissibility in weight zero](a-lattice-characterization-of-admissibility-in-weight-zero.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Fixed-vector injectivity for normalized Frobenius](fixed-vector-injectivity-for-normalized-frobenius.md)
 - [Compatible stable lattice at a slope cutoff](compatible-stable-lattice-at-a-slope-cutoff.md)
 - [Bounded Frobenius iterates above a quotient lattice](bounded-frobenius-iterates-above-a-quotient-lattice.md)
 - [Shrinking of finite Frobenius orbit windows](shrinking-of-finite-frobenius-orbit-windows.md)
