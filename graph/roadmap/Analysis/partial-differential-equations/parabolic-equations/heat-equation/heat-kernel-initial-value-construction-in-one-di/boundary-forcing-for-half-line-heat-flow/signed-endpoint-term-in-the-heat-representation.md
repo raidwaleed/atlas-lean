@@ -19,6 +19,7 @@ The kernel derivative is in the source coordinate at $y=0$, not in the observati
 - [Representation by reflected kernels for solutions continuous up to the endpoint](reflected-kernel-representation-up-to-the-endpoint.md)
 - [Boundary limits of the endpoint integrals for heat flow on a half-line](boundary-limits-of-heat-layer-integrals.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the limits in which the endpoint and the initial time are reached
+- [Finite-strip Green identity for reflected heat kernels](finite-strip-green-identity-for-reflected-heat-kernels.md): isolates the upper-end boundary term before the spatial cutoff is removed. Pass to the wall and initial slice using the stated traces, justify removal of the upper spatial cutoff under the sub-Gaussian bound in Remark 3.2.1(d), and justify the moving-time Gaussian limit in the derivation of (3.2.13).
 
 ## Sources
 
