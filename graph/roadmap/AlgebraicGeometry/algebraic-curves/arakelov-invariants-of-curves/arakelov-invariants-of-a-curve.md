@@ -37,11 +37,15 @@ $\Omega^1_{\mathcal{X}_\sigma}$.
   \Omega^1_Y)$ and, in a local coordinate $z$, write $\omega_k = f_k \, dz$ and $W_z(\omega) =
   \det\bigl( \frac{1}{(l-1)!} \frac{d^{l-1} f_k}{dz^{l-1}} \bigr)_{1 \le k, l \le g}$. The
   differentials $W_z(\omega) (dz)^{\otimes g(g+1)/2}$ glue to a nonzero global section
-  $\mathrm{Wr}$ of $(\Omega^1_Y)^{\otimes g(g+1)/2}$, independent of the choices; its divisor
-  $\mathcal{W}$, the divisor of Weierstrass points, is effective of degree $g^3 - g$, and
+  $\mathrm{Wr}$ of $(\Omega^1_Y)^{\otimes g(g+1)/2}$, independent of the local coordinate for the
+  fixed basis. Changing the orthonormal basis multiplies $\mathrm{Wr}$ by a determinant of absolute
+  value one, so its divisor and norm are independent of the basis. The divisor $\mathcal{W}$ of
+  $\mathrm{Wr}$, the divisor of Weierstrass points, is effective of degree $g^3 - g$, and
   $\lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}$ is its norm in the Arakelov metric. For $b \in
-  X(\overline{\mathbb{Q}})$, $\lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b) = \bigl( \prod_\sigma
-  \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b_\sigma) \bigr)^{1/[K : \mathbb{Q}]}$.
+  X(\overline{\mathbb{Q}})$, after enlarging $K$ so that $b$ is $K$-rational and taking the
+  corresponding semistable model, let $b_\sigma \in \mathcal{X}_\sigma$ be the point induced by
+  $b$ and set $\lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b) = \bigl( \prod_\sigma \lVert \mathrm{Wr}
+  \rVert_{\mathrm{Ar}}(b_\sigma) \bigr)^{1/[K : \mathbb{Q}]}$.
 
 These do not depend on the choice of $K$ and of the model. The
 [Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md)
@@ -55,23 +59,18 @@ $\mathcal{X}_K$.
   Arakelov metrics
 - [Stable Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md), for
   the comparison with $h_{\mathrm{Fal}}(X)$
+- [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md)
 
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Existence of semistable minimal regular models of curves](semistable-minimal-regular-model-existence.md)
+- [Arithmetic degree of the dualizing sheaf along a section](dualizing-sheaf-degree-along-a-section.md)
+- [Wronskian divisor of a compact Riemann surface](wronskian-divisor-of-a-riemann-surface.md)
 
 ## Expansion
 
-A good expansion has pages for: semistable minimal regular models of curves over number fields
-and their existence after a finite extension (Liu, Theorems 10.1.8, 10.3.34(a) and 10.4.3, as cited
-by Javanpeykar, p. 97); Arakelov divisors and Arakelov's intersection pairing on an arithmetic
-surface, with the admissibility of $\omega$ (§2.2, pp. 95–97); the Faltings metric on the
-determinant of cohomology and the constancy of the norm defining $\delta_{\mathrm{Fal}}$
-(Faltings 1984, Theorem 1 and Section 3, as cited on pp. 94–95); the Wronskian differential and the
-degree of the divisor of Weierstrass points; the independence of $K$ and of the model
-(Moret-Bailly 1990, Section 5.4, as cited on p. 98); and the comparison of $h_{\mathrm{Fal}}(X)$
-with the stable Faltings height of the Jacobian (L. Szpiro (ed.), Astérisque 127, 1985, Chapter I, Lemma 3.2.1, as
-cited on p. 98). The sources cited only through Javanpeykar were not read here.
+The linked pages state the existence of a semistable minimal regular model, describe the Arakelov pairing and its evaluation on the dualizing sheaf along a section, and isolate the Wronskian construction and the degree of its divisor. The reduction argument for model existence remains to be supplied, as do the construction of the Faltings metric and the constancy of the norm defining Faltings' delta invariant, the independence of the invariants from the field and semistable model, and the comparison with the stable Faltings height of the Jacobian. Javanpeykar records the last two inputs in §2.3, p. 98, by reference to Moret-Bailly and to Astérisque 127, Chapter I, Lemma 3.2.1, respectively.
 
 ## Sources
 
