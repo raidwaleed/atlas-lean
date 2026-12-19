@@ -51,6 +51,7 @@ A fundamental solution of a polynomial Pell equation over $\mathbb C$ produces a
 - [Critical points and critical values of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/b8be99fb6537bc582fa7e5df56e944a6ed7d077e/graph/roadmap/Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/critical-values.md) and [Which fibers of a polynomial have a repeated root?](https://github.com/facebookresearch/atlas-lean/blob/b8be99fb6537bc582fa7e5df56e944a6ed7d077e/graph/roadmap/Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/repeated-root-fibers.md) explain the relation between a repeated root of a fiber and a critical value. No formula for discriminants of iterates is needed here.
 - [Fourth-power divisibility at a repeated root of the first Pell term](first-pell-fourth-power-divisibility.md)
 - [Cubic divisibility of the Pell derivative product](pell-derivative-product-divisibility.md)
+- [Repeated roots of a Pell term come from new parts at divisor indices](repeated-roots-at-divisor-indices.md)
 
 ## Sources
 
