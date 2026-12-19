@@ -35,7 +35,7 @@ An explicit constant in assertion 2 for two biallelic loci, $c=12$, has a page, 
 
 - [An explicit constant for haplotype frequencies at two biallelic loci](explicit-constant-for-two-biallelic-loci.md): assertion 2 with $c=12$
 - [Two-locus haplotype frequencies are identified by genotype frequencies](two-locus-haplotype-frequencies-are-identified-b.md): assertion 1 for two biallelic loci
-- [Haplotype-frequency EM from unphased genotypes](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/haplotype-frequency-em-from-unphased-genotypes-a.md)
+- [The EM update for haplotype frequencies](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/haplotype-frequency-m-step.md)
 
 ## Sources
 
