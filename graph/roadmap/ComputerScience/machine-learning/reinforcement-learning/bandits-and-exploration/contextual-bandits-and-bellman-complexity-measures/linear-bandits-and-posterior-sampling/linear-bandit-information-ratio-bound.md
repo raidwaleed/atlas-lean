@@ -20,16 +20,26 @@ $$
 
 The mean-reward vector is bounded, so its posterior mean, both before and after conditioning on a positive-probability event $A^*=a_j$, also belongs to $V$. Thus every column of $M$ lies in the image of $V$ under coordinatewise multiplication by $(\sqrt{\alpha_i})_{i=1}^K$. This proves $\operatorname{rank}M\le d$ without needing an integrability assumption on a choice of parameter vectors $\theta_p$.
 
-For a real square matrix of rank $r$, the absolute trace is bounded by the sum of its $r$ nonzero singular values: in a singular value decomposition, the contribution of each singular value is multiplied by the inner product of two unit vectors. Cauchy–Schwarz then gives $|\operatorname{tr}M|^2\le r\|M\|_F^2$ (Fact 10), also valid for the zero matrix. Therefore $\delta_t^2\le d\|M\|_F^2\le (d/2)g_t$. If $g_t=0$, this forces $\delta_t=0$, so the ratio bound holds by convention as well.
+For a real square matrix of rank $r$, symmetric or not, the absolute trace is bounded by the sum of its $r$ nonzero singular values: in a singular value decomposition, the contribution of each singular value is multiplied by the inner product of two unit vectors. Cauchy–Schwarz then gives $|\operatorname{tr}M|^2\le r\|M\|_F^2$ (Fact 10), also valid for the zero matrix. Therefore $\delta_t^2\le d\|M\|_F^2\le (d/2)g_t$. If $g_t=0$, this forces $\delta_t=0$, so the ratio bound holds by convention as well.
 
 ## Depends on
 
+- [Bayesian regret with partial feedback](bayesian-regret-with-partial-feedback.md): the family $\mathcal P$ of outcome laws.
 - [Posterior information ratio](posterior-information-ratio.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
 - [Posterior regret and information identities for Thompson sampling](probability-matching-posterior-identities.md)
+- [Pinsker's inequality for probability measures](../../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
+- [Expectations of bounded test functions differ by at most twice the total variation](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/integral-sub-integral-le-two-mul-total-v.md): applied to a centered and rescaled reward in the bounded-reward mean inequality.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Squared Frobenius norm as the sum of squared singular values](../../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md): the norm identity, (8) in the source, not the trace bound.
+
+## Informally uses
+
+- [Rank of a product of matrices](../../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-matrix-product/rank-of-a-product.md): if the vectors $\theta_p$ can be chosen so that $\theta_{p^*}$ is an integrable random vector, $M$ factors through $\mathbb R^d$, which also gives $\operatorname{rank}M\le d$.
 
 ## Sources
 
-- D. Russo and B. Van Roy, *An Information-Theoretic Analysis of Thompson Sampling*, Journal of Machine Learning Research 17(68), 2016, §6.2, Facts 9–10, pp. 15–16; §6.3, Proposition 3, p. 16; §6.5, Proposition 5, pp. 18–19. [Published paper](https://jmlr.org/papers/volume17/14-087/14-087.pdf)
+- D. Russo and B. Van Roy, *An Information-Theoretic Analysis of Thompson Sampling*, Journal of Machine Learning Research 17(68), 2016, §6.1, Proposition 2, pp. 14–15; §6.2, Facts 9–10, pp. 15–16 and Appendix A, pp. 20–21; §6.3, Proposition 3, p. 16; §6.5, Proposition 5, pp. 18–19. [Published paper](https://jmlr.org/papers/volume17/14-087/14-087.pdf)

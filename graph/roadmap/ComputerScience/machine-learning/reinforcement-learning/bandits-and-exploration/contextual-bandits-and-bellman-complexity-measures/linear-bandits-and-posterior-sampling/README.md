@@ -5,6 +5,7 @@ Minimax lower bounds for stochastic linear bandits and regret guarantees for pos
 - [Information-theoretic analysis of Thompson sampling](information-ratio-analysis-of-thompson-sampling.md)
 - [Minimax lower bound Omega(d sqrt T) for stochastic linear bandits](minimax-lower-bound-for-stochastic-linear-bandits.md)
 - [Thompson sampling for linear contextual bandits](thompson-sampling-for-linear-contextual-bandits.md)
+- [Bayesian regret with partial feedback](bayesian-regret-with-partial-feedback.md) — the optimal action, the history, and the expected regret of a policy over a prior on outcome laws.
 - [Posterior information ratio](posterior-information-ratio.md) — the squared posterior expected reward gap divided by the information gained about the optimal action.
 - [The entropy budget for learning the optimal action](optimal-action-entropy-budget.md) — expected information gains telescope to the drop in optimal-action entropy.
 - [Posterior regret and information identities for Thompson sampling](probability-matching-posterior-identities.md) — expresses regret and information gain using posterior predictive laws.
