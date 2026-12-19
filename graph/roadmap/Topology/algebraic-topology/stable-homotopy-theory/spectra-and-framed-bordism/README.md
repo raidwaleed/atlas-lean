@@ -31,3 +31,6 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Rotation of distinguished triangles of spectra](rotation-of-distinguished-triangles.md) — swapping the suspension pushout legs accounts for the rotation sign.
 - [Octahedral cofiber triangle for spectra](octahedral-cofiber-triangle.md) — pushout pasting relates the cofibers of two maps and their composite.
 - [Adjoint structure maps via free symmetric spectra](adjoint-structure-maps-free-symmetric-spectra.md)
+- [Realization and singular complex for symmetric spectra](symmetric-spectrum-realization-equivalence.md)
+- [Stable fibrancy of sequential spectra](sequential-spectrum-stable-fibrancy.md)
+- [A symmetric stable equivalence that changes naive homotopy groups](symmetric-spectrum-naive-homotopy-counterexample.md)
