@@ -23,7 +23,8 @@ if and only if there is a [cyclic isogeny](../isogeny-chains-and-supersingular-g
 - [The separable quotient by a finite subgroup](separable-isogeny-with-prescribed-kernel.md)
 - A change of variables between elliptic Weierstrass models with the same $j$-invariant over a separably closed field (`WeierstrassCurve.exists_variableChange_of_j_eq`)
 - [Counting subgroups of prime-power order in the torsion of an elliptic curve](../isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md), for subgroups of order $\ell$
-- [Complex uniformization of elliptic curves](../../faltings-height-of-elliptic-curves/complex-uniformization.md)
+- [Uniformization of a complex elliptic curve by a normalized period lattice](../../faltings-height-of-elliptic-curves/complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for a point $\tau$ of the upper half-plane with $E_1(\mathbb C)\cong\mathbb C/(\mathbb Z+\mathbb Z\tau)$ and $j(E_1)=j(\mathbb Z+\mathbb Z\tau)$ when $k=\mathbb C$
+- [Isomorphism classes of elliptic curves from complex lattices](../../faltings-height-of-elliptic-curves/complex-period-uniformization/classification-of-complex-lattice-curves.md), by which lattices with isomorphic complex tori have the same $j$-invariant
 - [The $j$-invariant of the lattice $\mathbb Z+\mathbb Z\tau$ equals $j(\tau)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/surjectivity-of-the-modular-j-function/j-invariant-of-tau-eq-j-function.md)
 - [The standard lattice model for a complex elliptic curve with a cyclic subgroup of order $N$](../../../../NumberTheory/arithmetic-geometry/heegner-points-on-x0-n/cyclic-pair-isomorphic-to-standard-pair.md)
 - [Invariance of the standard cyclic pair under $\Gamma_0(N)$](../../../../NumberTheory/arithmetic-geometry/heegner-points-on-x0-n/gamma0-preserves-standard-cyclic-pair.md)
