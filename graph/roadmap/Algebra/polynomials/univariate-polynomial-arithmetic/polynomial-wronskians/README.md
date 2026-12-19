@@ -15,3 +15,4 @@
 - [Hermite-basis coefficients of Wronskians](hermite-basis-coefficients-of-wronskians/README.md)
 - [Wronskian of a family of monomials](wronskian-of-a-family-of-monomials.md)
 - [Hermite Wronskians and partition cores](hermite-wronskians-and-partition-cores/README.md)
+- [Falling-factorial factorization of the monomial Wronskian](falling-factorial-factorization-of-the-monomial-wronskian.md)
