@@ -11,6 +11,8 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 20: Continuum many distinct theories of Gamma non-McDuff factors](continuum-many-theories-of-gamma-non-mcduff-factors.md) (Question as posed)
 - [Problem 21: Super McDuffness of Thompson’s group factor](super-mcduffness-of-thompson-s-group-factor.md) (Open (source-reported))
 - [Problem 22: McDuffness of tensor factors](mcduffness-of-tensor-factors.md) (Open (source-reported))
+- [Distinct super McDuff theories from finite free products](distinct-super-mcduff-theories-from-finite-free-products.md)
+- [Continuum many distinct super McDuff theories](continuum-many-distinct-super-mcduff-theories.md)
 - [McDuffness of Thompson’s group factor](mcduffness-of-thompson-s-group-factor.md)
 - [Uniform super McDuffness](uniform-super-mcduffness.md)
 - [Three-unitary criterion for approximate projection conjugacy](three-unitary-projection-conjugacy.md)
