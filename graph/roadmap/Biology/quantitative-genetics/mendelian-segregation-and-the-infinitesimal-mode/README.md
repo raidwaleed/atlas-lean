@@ -28,6 +28,8 @@
 - [Diploid identity-by-descent coefficients](diploid-identity-by-descent-coefficients.md)
 - [Inbreeding coefficient is the kinship of the parents](../pedigree-kinship-and-inbreeding/inbreeding-of-parents-eq-some.md)
 - [Diploid identity-by-descent recursion for distinct individuals](diploid-identity-by-descent-recursion.md)
+- [A recessive tester reveals the transmitted allele](recessive-tester-reveals-transmitted-allele.md)
+- [Genotype proportions among yellow F2 pea offspring](genotype-proportions-among-yellow-f2-peas.md)
 - [Empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md)
 - [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
 - [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)
