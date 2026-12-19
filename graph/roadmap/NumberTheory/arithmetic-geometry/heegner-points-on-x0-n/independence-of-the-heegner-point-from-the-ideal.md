@@ -28,7 +28,7 @@ $\mathbb{C}/\mathfrak{a} \to \mathbb{C}/\mathfrak{a}\mathcal{N}^{-1}$ have pages
   [the Atkin–Lehner involutions on the parametrization](../complex-conjugation-and-the-trace/atkin-lehner-involutions-on-a-modular-parametrization.md).
 
 For odd $D_K$ the identity of the second item is a case of the simple transitivity of
-[the Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md).
+[the Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md).
 
 ## Depends on
 

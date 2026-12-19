@@ -30,7 +30,7 @@ reduced isogeny.
 ## Depends on
 
 - [The integral moduli model of $X_0(N)$](integral-moduli-model-of-x0-n.md), for the component labels
-- [Galois and Atkin–Lehner action on Heegner points](../galois-and-atkin-lehner-action-on-heegner-points.md), for the isogeny and its conjugate
+- [Galois and Atkin–Lehner action on Heegner points](../simple-transitivity-on-heegner-points.md), for the isogeny and its conjugate
 
 ## Proof depends on
 
