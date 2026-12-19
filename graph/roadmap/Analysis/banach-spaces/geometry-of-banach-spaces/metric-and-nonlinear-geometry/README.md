@@ -11,6 +11,7 @@
 - [Modulus of uniform smoothness of power type](power-type-uniform-smoothness.md)
 - [Pisier’s power-type smooth renorming theorem](pisier-power-type-smooth-renorming.md)
 - [An equivalent power-type smooth norm implies Markov type](power-type-smooth-renorming-implies-markov-type.md)
+- [Uniformly convex renorming implies superreflexivity](uniformly-convex-renorming-implies-superreflexivity.md)
 - [Bi-Lipschitz embeddings of metric spaces](bilipschitz-embeddings-of-metric-spaces.md)
 - [Translate covering number](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/translate-covers-and-covering-numbers/translate-covering-number.md)
 - [Polar body](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/polar-body.md)
