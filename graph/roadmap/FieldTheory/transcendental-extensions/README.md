@@ -5,6 +5,7 @@ This field covers algebraic independence, transcendence bases and degree, separa
 ## Algebraic independence and rational function fields
 - [Separably generated extensions](separably-generated-extensions/README.md)
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
+- [Equality of polynomial fractions by cross multiplication](equality-of-polynomial-fractions.md)
 - [Rational functions over a commutative ring](rational-functions-over-a-commutative-ring/README.md)
 - [Reconstruction from a reduced polynomial fraction](reconstruction-from-a-reduced-polynomial-fractio/README.md)
 - [Degree of a rational function](degree-of-a-rational-function/README.md)
