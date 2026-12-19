@@ -27,7 +27,7 @@ model and numbering are conventions of this page.
 
 ## Proof depends on
 
-- [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [The class of ∀∃∀ sentences over monadic relations and one binary relation is undecidable](kahr-class/kahr-class-is-undecidable.md)
 - [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md)
 - [Prefix decomposition and coded satisfiability](prefix-vocabulary-class-characterization.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
@@ -35,7 +35,7 @@ model and numbering are conventions of this page.
 
 ## Expansion
 
-The reduction from [Kahr's class](the-prefix-class-forall-exists-forall-is.md) to this class has a page, [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md), and the step from it to the statement is short. That page and the page on Kahr's class are still planned. It remains to settle them, and to compare the reduction with the proof of Theorem 3.1.23 in the book cited below.
+The reduction from [Kahr's class](kahr-class/kahr-class-is-undecidable.md) to this class has a page, [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md), and the step from it to the statement is short. That page and the page on Kahr's class are still planned. It remains to settle them, and to compare the reduction with the proof of Theorem 3.1.23 in the book cited below.
 
 ## Sources
 

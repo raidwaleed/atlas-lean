@@ -1,6 +1,6 @@
 # Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate
 
-Let $\psi=\forall x\exists y\forall z\,\varphi(x,y,z)$ be a sentence of [Kahr's class](the-prefix-class-forall-exists-forall-is.md): $\varphi$ is quantifier-free, without equality, constants and function symbols, with unary predicates $P_1,\dots,P_m$, $m\ge0$, and one binary predicate $Q$. Put $k=m+4$, let $R$ be a binary predicate, and write
+Let $\psi=\forall x\exists y\forall z\,\varphi(x,y,z)$ be a sentence of [Kahr's class](kahr-class/kahr-class-is-undecidable.md): $\varphi$ is quantifier-free, without equality, constants and function symbols, with unary predicates $P_1,\dots,P_m$, $m\ge0$, and one binary predicate $Q$. Put $k=m+4$, let $R$ be a binary predicate, and write
 
 $$
 E(u,v)=R(u,v)\wedge\neg R(v,u).
