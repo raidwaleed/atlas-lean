@@ -23,6 +23,7 @@ variables.
 - [Elimination Theorem](elimination.md)
 - [Toric fiber products](toric-fiber-products/README.md)
 - [Monomial order](monomial-order.md)
+- [Leading exponent of a power for a monomial order](leading-exponent-of-a-power.md)
 - [Lexicographic monomial order](lexicographic-monomial-order.md)
 - [Leading term of a multivariate polynomial](leading-term.md)
 - [Realizing initial ideals by positive weights](realizing-initial-ideals-by-positive-weights/README.md)
