@@ -27,7 +27,7 @@ namespace MetaMathlibExt
 open Equiv Equiv.Perm Finset PowerSeries
 
 -- The order embedding of the remaining labels preserves the cut just before `z`.
-private theorem orderEmbOfFin_lt_mark {N b : ℕ} {B : Finset (Fin N)} (hb : Bᶜ.card = b)
+public theorem orderEmbOfFin_lt_mark {N b : ℕ} {B : Finset (Fin N)} (hb : Bᶜ.card = b)
     (z : Fin N) (hB : ∀ y ∈ B, z ≤ y) (i : Fin b) :
     Bᶜ.orderEmbOfFin hb i < z ↔ i.val < z.val := by
   let e := Bᶜ.orderEmbOfFin hb
