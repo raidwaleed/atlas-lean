@@ -146,17 +146,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
 
-/-- **Power saving for continuous Turán numbers of finite patterns in $\mathbb{R}^d$.** Let $d$
-be a natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then there is a real number
-$\varepsilon > 0$ such that the $d$-dimensional continuous Turán number satisfies
-$\mathrm{opx}(n, P, d) = O(n^{d - \varepsilon})$ as the natural number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.14
-(`integers-2024-A1-cor-5-14`). -/
-public theorem_wanted exists_opxD_isBigO_rpow {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite) :
-    ∃ ε : ℝ, 0 < ε ∧
-      (fun n : ℕ => opxD d n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ ((d : ℝ) - ε))
-
 /-- **Stacked permutation patterns in three dimensions.** Let $P \subseteq \mathbb{R}^2$ be a
 finite set of at least two points with pairwise distinct $x$-coordinates and pairwise distinct
 $y$-coordinates, and for $i \in \{2, 3\}$ let
