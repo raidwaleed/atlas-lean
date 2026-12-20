@@ -20,7 +20,7 @@ None.
 
 ## Related topics
 
-- [Autocovariance of the causal AR(1) process](../../../Probability/markov-chains/autoregressive-processes/autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../../../Probability/markov-chains/autoregressive-processes/causal-ar1-autocovariance.md)
 
 ## Sources
 

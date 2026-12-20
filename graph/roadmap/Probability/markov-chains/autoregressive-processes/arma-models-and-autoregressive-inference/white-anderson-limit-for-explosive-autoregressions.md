@@ -23,7 +23,7 @@ Write $U_n=\sum_{s=1}^n\beta^{-s}Z_s$, $R_n=\sum_{s=1}^n\beta^{-s}Z_{n+1-s}$ and
 
 ## Depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Mean-square convergence of the causal AR(1) series](../ar1-mean-square-convergence.md)
 
 - [Independent random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
@@ -33,7 +33,7 @@ Write $U_n=\sum_{s=1}^n\beta^{-s}Z_s$, $R_n=\sum_{s=1}^n\beta^{-s}Z_{n+1-s}$ and
 
 ## Proof depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Mean-square convergence of the causal AR(1) series](../ar1-mean-square-convergence.md)
 
 - [Variance of a finite sum](../../../moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 - [The $L^p$ martingale convergence theorem](../../../martingales/martingale-convergence-theorems/tendsto-e-lp-norm-limit-process-of-e-lp.md)
