@@ -5,6 +5,9 @@ Binomial, multinomial and generalized binomial coefficients and closed-form eval
 Mathematics Subject Classification (MSC2020): 05A10.
 
 - [Factorials and binomial coefficients: core results](factorials-and-binomial-core-results.md)
+- [Binomial coefficients and Pascal's identity](binomial-coefficients-and-pascal-s-identity/README.md)
+- [Central binomial coefficients](central-binomial-coefficients/README.md)
+- [Multinomial coefficients](multinomial-coefficients/README.md)
 - [Binomial sums and hypergeometric identities](binomial-sums/README.md)
 - [Central binomial coefficients and harmonic sums](central-binomial-harmonic-sums/README.md)
 - [Generalized binomial coefficients and Pascal-like triangles](generalized-binomial-coefficients/README.md)

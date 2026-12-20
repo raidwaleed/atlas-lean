@@ -32,7 +32,7 @@ An exponent of zero gives a trivial factor. Reading the nontrivial factors in re
 ## Proof depends on
 
 - [Uniqueness of quotient and remainder for a monic divisor](../../univariate-polynomial-arithmetic/monic-division-uniqueness.md), for the monic product over the sample points.
-- [Binomial coefficients by recursion](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/binomial-coefficient-recursion.md), for differences of binomial columns.
+- [Binomial coefficients by recursion](../../../../Combinatorics/binomial-coefficients/binomial-coefficients-and-pascal-s-identity/binomial-coefficient-recursion.md), for differences of binomial columns.
 - [The falling factorial of full length](full-falling-factorial.md)
 - [A residue is a unit exactly when its representative is coprime to the modulus](../../polynomial-maps-between-affine-spaces/null-polynomials-modulo-an-integer/unit-residue-criterion.md), for the part of $p^i i!$ prime to $p$.
 

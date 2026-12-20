@@ -18,7 +18,6 @@ A simple graph on complex polynomial roots selects which distances to multiply. 
 
 - [Vandermonde determinant](vandermonde-determinant.md)
 - [Determinant after replacing a row by a linear combination](determinant-after-a-row-combination.md)
-- [Binomial coefficients by recursion](binomial-coefficient-recursion.md)
 - [Number of multisets of a fixed size](number-of-multisets-of-a-fixed-size.md)
 - [Bound for a sum of squared binomial coefficients](sum-of-squared-binomial-coefficients.md)
 - [Product bound for positive multiplicities](product-of-root-multiplicities.md)
@@ -33,6 +32,7 @@ A simple graph on complex polynomial roots selects which distances to multiply. 
 
 ## Related results
 
+- [Binomial coefficients by recursion](../../../../Combinatorics/binomial-coefficients/binomial-coefficients-and-pascal-s-identity/binomial-coefficient-recursion.md)
 - [Logarithmic Mahler measure](../../../../NumberTheory/heights-mahler-measure/multivariable-mahler-measure/logarithmic-mahler-measure.md)
 
 ## Sources
