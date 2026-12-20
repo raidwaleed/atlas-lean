@@ -11,7 +11,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 - [Order of a differential operator between modules](order.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Diagonal differences span the multiplication kernel](diagonal-ideal-span.md)
-- [Universal values generate the module of principal parts](universal-values.md)
+- [Universal values generate the module of principal parts](generation-by-universal-values.md)
 - [Principal parts represent differential operators of bounded order](representation.md)
 - [Testing differential order by annihilation with the diagonal ideal](diagonal-annihilation.md)
 - [Order bound for a composition of differential operators](composition.md)

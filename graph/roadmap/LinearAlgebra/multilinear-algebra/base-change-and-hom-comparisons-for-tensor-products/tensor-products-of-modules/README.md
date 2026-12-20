@@ -10,3 +10,4 @@ A map out can be specified first on pure tensors. The relations say exactly why 
 
 - [Formal sums of bilinear generators](formal-sums-of-bilinear-generators.md) (`TensorProduct`)
 - [Tensor product of semilinear maps](tensor-product-of-semilinear-maps.md) (`TensorProduct.map`)
+- [Elementary tensors span the tensor product](elementary-tensors-span.md) (`TensorProduct.span_tmul_eq_top`)

@@ -21,7 +21,7 @@ On the right $B$ acts by multiplication on outputs. In particular, each such $D:
 - [Linear maps out of an extension of scalars](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
 - [Diagonal differences span the multiplication kernel](diagonal-ideal-span.md)
 - [Factoring a map through a quotient](../../../../../LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/exactness-of-precomposition-with-a-short-right-e/factoring-a-map-through-a-quotient.md)
-- [Universal values generate the module of principal parts](universal-values.md)
+- [Universal values generate the module of principal parts](generation-by-universal-values.md)
 
 ## Related results
 
