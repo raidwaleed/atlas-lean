@@ -5,7 +5,7 @@ Normal logic programs with function symbols under the answer set semantics, and 
 - [Answer sets of normal programs with function symbols](answer-sets-of-normal-programs.md)
 - [Consistency of answer set programs with function symbols is Σ¹₁-complete](asp-consistency-is-sigma11-complete.md)
 - [Consistency of frugal answer set programs is semi-decidable but undecidable](consistency-of-frugal-asp-programs.md)
-- [Deciding whether an answer set program is frugal is Π¹₁-complete](frugality-of-asp-programs-is-pi11-complete.md)
+- [Frugality of answer set programs](frugality-of-answer-set-programs/README.md)
 - [Recognizing a lower bound on the number of finite answer sets](finite-answer-set-threshold.md)
 - [Non-proliferation of answer set programs belongs to Σ⁰₂](non-proliferation-upper-bound.md)
 - [From finitely many halting inputs to non-proliferation](finite-halting-to-non-proliferation.md)
