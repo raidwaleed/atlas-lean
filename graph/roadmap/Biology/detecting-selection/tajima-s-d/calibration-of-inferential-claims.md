@@ -8,7 +8,7 @@ $$P_\theta(p\le t\mid K=k)\le t.$$
 
 Watterson (1978, Abstract) tabulates significance points and moments of the homozygosity under neutrality.
 
-**Standardization.** Let $\xi_i$ count the sites at which $i$ of the $n$ sampled sequences carry the derived allele. For real weights $w_i$ summing to zero, the [general linear neutrality test](../linear-and-optimal-neutrality-tests/general-linear-neutrality-tests-and-weight-consistent-scaling.md) divides $U=\sum_{i=1}^{n-1} i w_i\xi_i$ by its model standard deviation. If the counts are integrable with $E[\xi_i]=a/i$ for a common constant $a$ and $1\le i<n$, and $U$ has finite positive variance, the test has [mean zero](../linear-and-optimal-neutrality-tests/integral-linear-neutrality-test.md) and [variance one](../linear-and-optimal-neutrality-tests/variance-linear-neutrality-test.md).
+**Standardization.** Let $\xi_i$ count the sites at which $i$ of the $n$ sampled sequences carry the derived allele. For real weights $w_i$ summing to zero, the [general linear neutrality test](../linear-and-optimal-neutrality-tests/linear-neutrality-test.md) divides $U=\sum_{i=1}^{n-1} i w_i\xi_i$ by its model standard deviation. If the counts are integrable with $E[\xi_i]=a/i$ for a common constant $a$ and $1\le i<n$, and $U$ has finite positive variance, the test has [mean zero](../linear-and-optimal-neutrality-tests/integral-linear-neutrality-test.md) and [variance one](../linear-and-optimal-neutrality-tests/variance-linear-neutrality-test.md).
 
 In the [Kingman model for the variance of $U$](../../coalescent-theory/site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/variance-theta-weighted-kingman.md), the variance involves $\theta$ and $\theta^2$. In the plug-in test these are replaced by estimators based on the number of segregating sites (Achaz 2009, text following Equation 1). For the resulting statistic $T$, $E[T]\approx 0$ and $\mathrm{Var}[T]\approx 1$ are approximations, not exact guarantees.
 
@@ -32,7 +32,7 @@ The independence assumption concerns the simulated values, not the sites within 
 - [The number of alleles is sufficient for the mutation parameter](../ewens-watterson-test/ewens-cond-prob-eq.md)
 - [Conditional upper-tail p-value of the Ewens–Watterson test](../ewens-watterson-test/cond-upper-pvalue.md)
 - [Conditional validity of the Ewens–Watterson test](../ewens-watterson-test/sum-cond-upper-pvalue-le-cond.md)
-- [General linear neutrality tests and weight-consistent scaling](../linear-and-optimal-neutrality-tests/general-linear-neutrality-tests-and-weight-consistent-scaling.md)
+- [General linear neutrality test](../linear-and-optimal-neutrality-tests/linear-neutrality-test.md)
 - [Linear neutrality tests are centred](../linear-and-optimal-neutrality-tests/integral-linear-neutrality-test.md)
 - [Linear neutrality tests have variance one](../linear-and-optimal-neutrality-tests/variance-linear-neutrality-test.md)
 - [Variance of a weighted SFS estimator](../../coalescent-theory/site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/variance-theta-weighted-kingman.md)

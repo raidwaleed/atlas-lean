@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/linear-and-optimal-neutrality-tests/normalized-weights.md"}], "id": "af_112602e105148127db170645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.LinearNeutralityTest.normalizedWeights"}}]}
