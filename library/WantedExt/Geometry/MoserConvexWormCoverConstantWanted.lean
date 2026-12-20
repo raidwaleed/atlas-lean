@@ -19,6 +19,7 @@ public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverTwelve
 public import MathlibExt.Geometry.MoserWormCover.WetzelSector
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantLowerBoundKhandhawitSriswasdi2009Holds
+public import MathlibExt.Geometry.MoserConvexWormCoverConstantNonconvexStrictPositivityHolds
 
 /-!
 # Moser's convex worm cover constant: literature requests
@@ -127,18 +128,6 @@ adaptation.
 def nonconvexUpperBoundPloymaklamWichiramala2018 : Prop :=
   nonconvexWormCoverConstant ≤ (26007 : ℝ) / 100000
 
-/-- **The positivity claim for the nonconvex worm cover constant.** Call a nonempty set
-$\Omega \subseteq \mathbb{C}$ a universal cover if every continuous curve
-$\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
-followed by a translation, and let the nonconvex worm cover constant be the infimum of the areas
-(Lebesgue outer measures) of all universal covers, which is a finite real number. This is the
-proposition that the nonconvex worm cover constant is strictly positive.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def nonconvexStrictPositivity : Prop := 0 < nonconvexWormCoverConstant
-
 /-- **A Norwood–Poole cover bounds the nonconvex worm cover constant.** Call a nonempty set
 $\Omega \subseteq \mathbb{C}$ a universal cover if every continuous curve
 $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
@@ -232,16 +221,5 @@ Source: Optimization Problems, constant 13a, closed claim
 -/
 theorem_wanted nonconvexUpperBoundPloymaklamWichiramala2018_holds :
     nonconvexUpperBoundPloymaklamWichiramala2018
-
-/-- **The nonconvex worm cover constant is positive.** Call a nonempty set
-$\Omega \subseteq \mathbb{C}$ a universal cover if every continuous curve
-$\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
-followed by a translation, and let the nonconvex worm cover constant be the infimum of the areas
-(Lebesgue outer measures) of all universal covers, which is a finite real number. Then the
-nonconvex worm cover constant is strictly positive.
-
-Source: Optimization Problems, constant 13a, closed claim `nonconvexStrictPositivity`.
--/
-theorem_wanted nonconvexStrictPositivity_holds : nonconvexStrictPositivity
 
 end MoserConvexWormCoverConstant
