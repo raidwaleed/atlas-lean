@@ -12,6 +12,7 @@ Mathematics Subject Classification (MSC2020): 92C40.
 - [Carbohydrate conversions](carbohydrate-conversions/README.md): reactions of single enzymes that act on sugars and related compounds.
 - [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
+- [Fatty acid synthesis](fatty-acid-synthesis/README.md): palmitate stoichiometry, omega numbering and carboxyl-end elongation.
 - [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
 - [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
 - [Micronutrient unit equivalences](micronutrient-unit-equivalences/README.md): unit conversions for vitamin A (RAE), niacin (NE) and vitamin D (µg/IU).
