@@ -21,6 +21,7 @@ theory is the motivating example.
 - [Zeros of orthogonal polynomials for an interval measure](zeros-of-polynomials-orthogonal-for-an-interval-measure.md)
 - [Exact quadrature with the left endpoint prescribed](exact-quadrature-with-the-left-endpoint-prescribed.md)
 - [Largest possible endpoint atom from finitely many interval moments](maximal-endpoint-mass-from-truncated-moments.md)
+- [Spectral laws from normalized heat overlaps](spectral-laws-from-normalized-heat-overlaps.md)
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 - [Late samples of a planar wave determine both circular means about the receiver](circular-means-from-late-planar-wave-samples.md)
 - [Hermitian pairs from joint random expectations](hermitian-pairs-from-joint-random-expectations.md)
