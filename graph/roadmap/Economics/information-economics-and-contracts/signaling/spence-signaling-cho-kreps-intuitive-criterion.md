@@ -16,6 +16,10 @@ The selected outcome is the least-cost separating outcome: among separating outc
 
 A proof must construct the separating equilibria, with the high type choosing any level in the interval of education levels that the low type does not wish to imitate and that the high type prefers to $e=0$ at wage $\theta_L$, supported by pessimistic off-path beliefs, and construct pooling equilibria in the same way. It must then show by single crossing that every equilibrium other than the least-cost separating one admits an off-path education level that is equilibrium dominated for the low type but not for the high type, at which the high type gains when paid $\theta_H$, so the equilibrium fails the intuitive criterion; and that the least-cost separating equilibrium passes it.
 
+## Related topics
+
+- [Spence signaling and equilibrium refinements](../spence-signaling-and-refinements/README.md): the exact sets of separating and pooling outcomes and the steps to part 2, with proof sketches, for pure strategies.
+
 ## Sources
 
 - Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics* 87(3):355–374, 1973, [doi:10.2307/1882010](https://doi.org/10.2307/1882010), Section 5 (properties of informational equilibria: an example).

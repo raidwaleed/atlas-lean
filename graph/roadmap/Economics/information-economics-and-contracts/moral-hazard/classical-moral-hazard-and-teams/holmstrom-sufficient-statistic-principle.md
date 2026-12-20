@@ -25,6 +25,11 @@ Thus a signal that is informative about the action the contract implements belon
 
 A proof must derive the pointwise characterization from the Lagrangian of the relaxed problem, a condition imposed separately at each $(x,y)$ on wage functions, and show, using the differentiability of $u$ and $c$, the inequality $c'\gt 0$ and the interiority of $a^*$, that the multiplier $\mu$ of the agent's first-order condition is strictly positive. When $y$ is informative about $a$ at $a^*$, the likelihood ratio $f_a(x,y\mid a^*)/f(x,y\mid a^*)$ is not almost everywhere a function of $x$ alone, so the optimal contract among those depending on $x$ alone violates the characterization of the optimum of the relaxed problem over contracts depending on $(x,y)$; validity of the first-order approach then yields a contract depending on $(x,y)$ that the agent accepts and the principal strictly prefers. When $x$ is a sufficient statistic, the conditional law of $y$ given $x$ does not depend on the action, so replacing a contract $s'(x,y)$ by the contract that pays the agent the conditional expectation of $u\bigl(s'(x,y)\bigr)$ given $x$ in utility terms gives the agent the same expected utility at every action and, by concavity of $u$, costs the principal no more.
 
+## Related topics
+
+- [Holmström optimal risk-sharing rule under moral hazard](../holmstrom-moral-hazard-and-agency/holmstrom-optimal-sharing-rule.md): the condition in part 1 for finitely many outcomes, with a proof sketch.
+- [Holmström's informativeness principle](../holmstrom-moral-hazard-and-agency/holmstrom-informativeness-principle.md): part 2 for finitely many outcomes and signals, with a proof sketch.
+
 ## Sources
 
 - Bengt Holmström, "Moral Hazard and Observability", *The Bell Journal of Economics* 10(1):74–91, 1979, [doi:10.2307/3003320](https://doi.org/10.2307/3003320), Section 4, condition (13) and Proposition 1 (strict positivity of the multiplier of the agent's first-order condition), and Section 5, Proposition 3.

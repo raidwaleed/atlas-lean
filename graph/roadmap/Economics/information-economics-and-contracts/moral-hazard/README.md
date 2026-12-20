@@ -1,6 +1,6 @@
 # Moral hazard
 
-Contracts for an agent whose effort the principal cannot observe: the classical results on informativeness, teams, the first-order approach and linear contracts; when the first-order approach to incentive compatibility is valid, how incentive compatibility looks when the agent controls the whole distribution of output, and how to give a team robust incentives. Algorithmic and combinatorial contract design, and the robustness of linear contracts, are under Game theory.
+Contracts for an agent whose effort the principal cannot observe: the classical results on informativeness, teams, the first-order approach and linear contracts; Holmström's optimal sharing rule and informativeness principle, when the first-order approach to incentive compatibility is valid, limited-liability agency rents in two-state contracting, how incentive compatibility looks when the agent controls the whole distribution of output, and how to give a team robust incentives. Algorithmic and combinatorial contract design, and the robustness of linear contracts, are under Game theory.
 
 Mathematics Subject Classification (MSC2020): 91B43.
 
@@ -19,3 +19,4 @@ Mathematics Subject Classification (MSC2020): 91B43.
 - [Robust incentives for teams](robust-team-incentives/README.md)
 - [Wage contract](wage-contract.md)
 - [Contract model data](contract-model-data.md)
+- [Holmström moral hazard and limited-liability agency](holmstrom-moral-hazard-and-agency/README.md)

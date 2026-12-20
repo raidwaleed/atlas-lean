@@ -16,6 +16,10 @@ In the [Rothschild–Stiglitz insurance market](rothschild-stiglitz-insurance-ma
 
 A proof must show that at any pooling contract the indifference curves of the two types cross with the low-risk curve steeper, so that a contract offering slightly less coverage at a slightly lower premium attracts only low-risk individuals and makes positive profit; that competition drives each type's contract onto its own zero-profit line and gives high-risk individuals full insurance; and that the low-risk contract is the best one on their zero-profit line that the high-risk type does not prefer to $\alpha_H$. For existence it must classify which types a deviating contract attracts and show that only deviations attracting both types can be profitable, and that as $\lambda$ tends to zero a contract close to full insurance at the average odds gives low-risk individuals more than $V(p_L,\alpha_L)$ while remaining profitable.
 
+## Related topics
+
+- [Rothschild–Stiglitz competitive screening](../rothschild-stiglitz-screening/README.md): the steps one by one, with proof sketches, for a continuously differentiable utility: single crossing, no pooling, the separating pair, and no equilibrium when high-risk individuals are few.
+
 ## Sources
 
 - Michael Rothschild and Joseph Stiglitz, "Equilibrium in Competitive Insurance Markets: An Essay on the Economics of Imperfect Information", *The Quarterly Journal of Economics* 90(4):629–649, 1976, [doi:10.2307/1885326](https://doi.org/10.2307/1885326), Section I.6 (equilibrium with two classes of customers).

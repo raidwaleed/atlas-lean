@@ -24,4 +24,5 @@ Mathematics Subject Classification (MSC2020): 91B41, 91B44.
 - [Relational contracts](relational-contracts/README.md)
 - [Incomplete contracts and renegotiation](incomplete-contracts/README.md)
 - [Delegation](delegation/README.md)
+- [Spence signaling and equilibrium refinements](spence-signaling-and-refinements/README.md)
 - [Bibliography 2001–2026: information economics and contracts](bibliography-2001-2026-information-contracts.md)

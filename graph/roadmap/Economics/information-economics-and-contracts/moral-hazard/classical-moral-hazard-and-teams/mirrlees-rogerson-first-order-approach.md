@@ -29,6 +29,10 @@ $$
 
 conclude from CDFC and the monotonicity of the wages that $U(s,\cdot)$ is concave, and deduce that the agent's first-order condition implies incentive compatibility. Conversely, on an open interval every incentive-compatible action satisfies the first-order condition, so that no solution of the original problem is lost. At an endpoint of a closed interval this fails. For $A=[0,1]$, outcomes $0$ and $1$, probability $(1+a)/4$ of the outcome $1$, $u(w)=-e^{-w}$ and reservation utility $-4$, the relaxed problem is solved by the action $0$ with wages $-\ln 5$ and $0$, but the constant wage $-\ln 4$ implements the action $0$ too and gives the principal more.
 
+## Related topics
+
+- [Monotone likelihood ratio, CDFC, and validity of the first-order approach](../holmstrom-moral-hazard-and-agency/monotone-likelihood-ratio-and-first-order-approach.md): Rogerson's theorem for a compact interval of actions, with the steps of a proof.
+
 ## Sources
 
 - William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Section 4 (the conditions) and Section 5, Proposition 1 and Corollaries 1 and 3.
