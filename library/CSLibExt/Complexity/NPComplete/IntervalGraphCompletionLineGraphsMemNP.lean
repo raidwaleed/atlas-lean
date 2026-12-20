@@ -49,7 +49,7 @@ open MetaMathlibExt.LineGraphRoots (exists_mem_sym2_mk_iff
 public abbrev Pair := ℕ × ℕ
 
 /-- Vertex label, root edge, and closed interval endpoints. -/
-private abbrev Row := ℕ × Pair × Pair
+public abbrev Row := ℕ × Pair × Pair
 
 /-- Graph coloring witness for input validation, allowed fill edges, and vertex rows. -/
 private abbrev Cert := List Pair × List Pair × List Row
@@ -298,7 +298,7 @@ public theorem fills {n : ℕ} (S : Finset (Fin n)) (G H : SimpleGraph (Fin n)) 
     · exact Or.inl hm
     · exact Or.inr hm
 
-private theorem short {x : List Bool} {n K : ℕ} {E : List Pair}
+public theorem short {x : List Bool} {n K : ℕ} {E : List Pair}
     (hx : bitDecode x = some (n, E, K)) {C F : List Pair} {L : List Row}
     (hc : C.length = E.length) (hc' : ∀ c ∈ C, c.1 < 2 * E.length ∧ c.2 < 2 * E.length)
     (hf : F.length ≤ 2 * E.length * (2 * E.length)) (hf' : ∀ e ∈ F, e.1 < n ∧ e.2 < n)
