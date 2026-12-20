@@ -22,14 +22,11 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
-public import CSLibExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordal
-
-open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
 
 /-!
 # HAMILTONIAN CIRCUIT on strongly chordal graphs is NP-complete
@@ -65,26 +62,6 @@ proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved 
 turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
 membership into NP-completeness.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
-strongly chordal. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    StronglyChordalSplitHamiltonianPath.IsStronglyChordal (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on strongly chordal graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitStronglyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT on strongly chordal graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitStronglyChordal_mem_NP :
-    hamiltonianCircuitStronglyChordalDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on strongly chordal graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
