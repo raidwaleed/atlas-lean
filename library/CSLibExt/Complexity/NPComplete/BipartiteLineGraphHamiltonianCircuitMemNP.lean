@@ -34,14 +34,17 @@ open HamiltonianCycleUndirected SimpleGraph
 open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Pair := ℕ × ℕ
+/-- An ordered pair of natural numbers, used for edge endpoints and vertex labels. -/
+public abbrev Pair := ℕ × ℕ
 private abbrev Certificate := List ℕ × List Pair
 
 variable {n : ℕ}
 
 /-! ### Certificates for bipartite roots -/
 
-private def Layout (G : SimpleGraph (Fin n)) (f : Fin n → Pair) : Prop :=
+/-- Distinct vertices have distinct label pairs and are adjacent exactly when their first
+coordinates agree or their second coordinates agree. -/
+@[expose] public def Layout (G : SimpleGraph (Fin n)) (f : Fin n → Pair) : Prop :=
   ∀ u v, u ≠ v → f u ≠ f v ∧ (G.Adj u v ↔ (f u).1 = (f v).1 ∨ (f u).2 = (f v).2)
 
 private theorem compress {α : Type} (f : Fin n → α) :
@@ -51,7 +54,9 @@ private theorem compress {α : Type} (f : Fin n → α) :
   exact ⟨fun u => e (Set.rangeFactorization f u), fun u v =>
     e.injective.eq_iff.trans Subtype.ext_iff⟩
 
-private theorem labels_of_root {G : SimpleGraph (Fin n)} (h : IsBipartiteLineGraph G) :
+/-- A line graph on `Fin n` with a finite bipartite root has a layout with both coordinates
+of each label strictly below `n`. -/
+public theorem labels_of_root {G : SimpleGraph (Fin n)} (h : IsBipartiteLineGraph G) :
     ∃ f : Fin n → Pair, Layout G f ∧ ∀ u, (f u).1 < n ∧ (f u).2 < n := by
   obtain ⟨k, H, ⟨c⟩, ⟨e⟩⟩ := h
   have orient (d : H.edgeSet) : ∃ x y, d.val = s(x, y) ∧ c x = 0 ∧ c y = 1 := by
@@ -83,7 +88,8 @@ private theorem labels_of_root {G : SimpleGraph (Fin n)} (h : IsBipartiteLineGra
     simp only [Sym2.mem_iff, Fin.val_inj, ha, hb]
     simp [or_and_right, exists_or, disj, (disj v u).symm]
 
-private theorem root_of_labels {G : SimpleGraph (Fin n)} {f : Fin n → Pair}
+/-- A layout of a graph on `Fin n` realises it as the line graph of a finite bipartite graph. -/
+public theorem root_of_labels {G : SimpleGraph (Fin n)} {f : Fin n → Pair}
     (h : Layout G f) : IsBipartiteLineGraph G := by
   obtain ⟨a, ha⟩ := compress (fun u => (f u).1)
   obtain ⟨b, hb⟩ := compress (fun u => (f u).2)
@@ -180,7 +186,8 @@ private theorem tour_iff {es : List Pair} {u : Fin n} {vs : List (Fin n)} :
 
 /-! ### Soundness and completeness -/
 
-private theorem covers {vs : List (Fin n)} (nd : vs.Nodup) (hl : vs.length = n) :
+/-- A list of `n` distinct elements of `Fin n` contains every element. -/
+public theorem covers {vs : List (Fin n)} (nd : vs.Nodup) (hl : vs.length = n) :
     ∀ u, u ∈ vs := by
   have h := Finset.eq_univ_of_card vs.toFinset (by rw [List.toFinset_card_of_nodup nd,
     Fintype.card_fin, hl])
