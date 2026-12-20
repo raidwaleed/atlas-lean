@@ -7,6 +7,7 @@ theory is the motivating example.
 - [Maximum log-mean density from finite circle moments](maximum-log-mean-density-from-finite-circle-moments.md)
 
 - [Both endpoints of a real gap from derivatives of a Cauchy transform](two-gap-edges-from-cauchy-transform-derivatives.md)
+- [Hermitian spectra from unlabeled random expectations](hermitian-spectra-from-unlabeled-random-expectations.md)
 - [Mean energy from one complex return amplitude](mean-energy-from-one-complex-return-amplitude.md)
 - [Hausdorff moment determinacy on \[0, 1\]](measure-eq-of-forall-integral-pow-eq.md)
 - [Compactly supported measures from resolvent samples at infinity](compact-measures-from-resolvent-samples-at-infinity.md)
