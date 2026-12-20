@@ -15,6 +15,7 @@
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
 - [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)
 - [Interval mass and Hölder control from Poisson heights](interval-mass-and-holder-control-from-poisson-heights.md)
+- [A logarithmic tail test for the imaginary-axis Poisson integral](logarithmic-tail-test-for-imaginary-axis-growth.md)
 - [A decaying exponential as a Gaussian mixture](exponential-gaussian-mixture.md)
 - [Gamma integral for the height-one Poisson kernel](gamma-integral-for-poisson-slice.md)
 - [Young’s convolution bound for an integrable kernel](young-lp-l1-convolution-bound.md)
