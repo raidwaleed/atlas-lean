@@ -20,6 +20,7 @@ public import MathlibExt.Geometry.MoserWormCover.WetzelSector
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantLowerBoundKhandhawitSriswasdi2009Holds
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantNonconvexStrictPositivityHolds
+public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundNorwoodPooleLaidacker1992Holds
 
 /-!
 # Moser's convex worm cover constant: literature requests
@@ -71,17 +72,6 @@ Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific i
 adaptation.
 -/
 def upperBoundGerrietsPoole1974 : Prop := convexWormCoverConstant ≤ (28610 : ℝ) / 100000
-
-/-- **Statement of the Norwood–Poole–Laidacker upper bound $0.27524$ for convex worm covers.** The
-proposition that Moser's convex worm cover constant, the infimum of the areas of convex planar
-sets containing a rotated and translated copy of every planar curve of length $1$, is at most
-$0.27524$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundNorwoodPooleLaidacker1992 : Prop :=
-  convexWormCoverConstant ≤ (27524 : ℝ) / 100000
 
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant (claim).** This proposition
 asserts that $0.2194 \le \mu$, where $\mu$ is the convex worm cover constant: the infimum of the
@@ -170,15 +160,6 @@ of every planar curve of length $1$, is at most $0.2861$.
 
 Source: Optimization Problems, constant 13a, closed claim `upperBoundGerrietsPoole1974`. -/
 theorem_wanted upperBoundGerrietsPoole1974_holds : upperBoundGerrietsPoole1974
-
-/-- **Norwood–Poole–Laidacker upper bound for the convex worm cover constant.** Moser's convex
-worm cover constant, the infimum of the areas of convex planar sets containing a rotated and
-translated copy of every planar curve of length $1$, is at most $0.27524$.
-
-Source: Optimization Problems, constant 13a, closed claim
-`upperBoundNorwoodPooleLaidacker1992`.
--/
-theorem_wanted upperBoundNorwoodPooleLaidacker1992_holds : upperBoundNorwoodPooleLaidacker1992
 
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant.** Let $\mu$ be the convex
 worm cover constant, the infimum of the areas of the nonempty convex sets
