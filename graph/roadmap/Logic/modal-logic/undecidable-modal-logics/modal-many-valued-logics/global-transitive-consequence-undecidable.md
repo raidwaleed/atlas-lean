@@ -13,7 +13,8 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 ## Proof depends on
 
-- [Local consequence in transitive modal many-valued logics is undecidable](../local-transitive-modal-many-valued-logics.md)
+- [Transitive local consequence over weakly saturated chains with no uniform contraction bound is undecidable](../transitive-modal-many-valued-logics/transitive-local-consequence-undecidable.md)
+- [Post correspondence reduces to transitive local nonconsequence](../transitive-modal-many-valued-logics/pcp-reduces-to-transitive-local-nonconsequence.md)
 - [Local consequence in many-valued Kripke models](local-consequence.md)
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md) — undecidability over some finite alphabet with a primitive recursive coding.
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) — closure of machine decidability under computable preimages.
