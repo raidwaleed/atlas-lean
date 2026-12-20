@@ -82,7 +82,7 @@ any missing prerequisites:
   items 2 and 3, for Riemann–Roch and vanishing on $H$
 - [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
 - [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md)
-- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md)
+- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-periods/zarhin-product.md)
 - [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md)
 - [The degree bound of the period theorem construction](../../../Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/le-of-le-mul-add-log.md)
 - [The degree bound with $c_1(b) c_2(b)$](../../../Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/le-c-mul-c-mul-of-le-mul-add-log.md)
