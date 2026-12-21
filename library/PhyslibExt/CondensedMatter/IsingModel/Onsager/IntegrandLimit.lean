@@ -127,7 +127,6 @@ lemma ons_log_gInt_riemann_tendsto (β : ℝ) (hβ : 0 ≤ β) (hcrit : β ≠ o
   exact ons_riemann_periodic_two
     (fun k₁ k₂ => Real.log (ons_gInt β k₁ k₂))
     (continuous_log_ons_gInt β hβ hcrit)
-    (fun k₂ => periodic_log_ons_gInt_left β k₂)
 
 lemma ons_log_gInt_density_shift_tendsto (β : ℝ) (hβ : 0 ≤ β)
     (hcrit : β ≠ ons_betaC) (s t : ℝ)
@@ -140,8 +139,7 @@ lemma ons_log_gInt_density_shift_tendsto (β : ℝ) (hβ : 0 ≤ β)
       Filter.atTop (nhds (ons_freeEnergyIntegral β)) := by
   have hR := ons_riemann_periodic_two_shift
     (fun k₁ k₂ => Real.log (ons_gInt β k₁ k₂))
-    (continuous_log_ons_gInt β hβ hcrit)
-    (fun k₂ => periodic_log_ons_gInt_left β k₂) s t hs ht
+    (continuous_log_ons_gInt β hβ hcrit) s t hs ht
   let c : ℝ := 1 / (8 * Real.pi ^ 2)
   have hscaled := hR.const_mul c
   have hlim : c *

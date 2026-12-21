@@ -85,8 +85,7 @@ private lemma exists_grid_modulus (f : ℝ → ℝ → ℝ) (hf : Continuous (Fu
   exact le_of_lt (hmod p hp q hq (hpq.trans_lt hΔδ))
 
 lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
-    (hf : Continuous (Function.uncurry f))
-    (hper : ∀ y, Function.Periodic (fun x => f x y) (2 * Real.pi)) :
+    (hf : Continuous (Function.uncurry f)) :
     Filter.Tendsto
       (fun n : ℕ => (2 * Real.pi / n) ^ 2 *
         ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n,
@@ -98,12 +97,7 @@ lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
   let g : ℝ → ℝ := fun x => ∫ y in (0 : ℝ)..T, f x y
   have hg : Continuous g :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hf 0 T
-  have hperg : Function.Periodic g T := by
-    intro x
-    apply intervalIntegral.integral_congr
-    intro y _
-    exact hper y x
-  have houter := ons_riemann_periodic g hg hperg
+  have houter := ons_riemann_periodic g hg
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hεhalf : 0 < ε / 2 := by linarith
@@ -249,7 +243,6 @@ lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
 
 lemma ons_riemann_periodic_two_shift (f : ℝ → ℝ → ℝ)
     (hf : Continuous (Function.uncurry f))
-    (hper : ∀ y, Function.Periodic (fun x => f x y) (2 * Real.pi))
     (s t : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     Filter.Tendsto
       (fun n : ℕ => (2 * Real.pi / n) ^ 2 *
@@ -259,7 +252,7 @@ lemma ons_riemann_periodic_two_shift (f : ℝ → ℝ → ℝ)
       (nhds (∫ x in (0)..(2 * Real.pi), ∫ y in (0)..(2 * Real.pi), f x y)) := by
   set T : ℝ := 2 * Real.pi with hT
   have hTpos : (0 : ℝ) < T := by rw [hT]; linarith [Real.pi_pos]
-  have hbase := ons_riemann_periodic_two f hf hper
+  have hbase := ons_riemann_periodic_two f hf
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hεhalf : 0 < ε / 2 := by linarith

@@ -196,7 +196,7 @@ slip division after rewriting `Rth + R2 / s` as `(Rth * s + R2) / s`, using
 positivity of the resulting denominators. -/
 theorem developedTorque_eq_torqueCurve (Vth : ℂ) (Rth R2 Xeq ws s : ℝ)
     (hR2 : 0 < R2) (hws : 0 < ws) (hRth : 0 ≤ Rth)
-    (hs0 : 0 < s) (hs1 : s ≤ 1) :
+    (hs0 : 0 < s) :
     developedTorque (rotorCurrent Vth Rth R2 Xeq s) R2 s ws =
       3 * ‖Vth‖ ^ 2 * R2 * s / (ws * ((Rth * s + R2) ^ 2 + (Xeq * s) ^ 2)) := by
   have hs0' : s ≠ 0 := ne_of_gt hs0
@@ -214,31 +214,31 @@ theorem developedTorque_eq_torqueCurve (Vth : ℂ) (Rth R2 Xeq ws s : ℝ)
   rw [airGapPower_eq Vth Rth R2 Xeq s hs0', hclear]
   field_simp
 
-/-- On the motoring interval, for `R2 > 0`, `ws > 0` and `Rth ≥ 0`, the rational
+/-- For positive slip `s > 0`, `R2 > 0`, `ws > 0` and `Rth ≥ 0`, the rational
 torque curve equals the developed torque of the model current. -/
 lemma torqueCurve_eq_developedTorque (Vth : ℂ) (Rth R2 Xeq ws s : ℝ)
     (hR2 : 0 < R2) (hws : 0 < ws) (hRth : 0 ≤ Rth)
-    (hs0 : 0 < s) (hs1 : s ≤ 1) :
+    (hs0 : 0 < s) :
     torqueCurve Vth Rth R2 Xeq ws s =
       developedTorque (rotorCurrent Vth Rth R2 Xeq s) R2 s ws := by
-  have h := developedTorque_eq_torqueCurve Vth Rth R2 Xeq ws s hR2 hws hRth hs0 hs1
+  have h := developedTorque_eq_torqueCurve Vth Rth R2 Xeq ws s hR2 hws hRth hs0
   unfold torqueCurve
   exact h.symm
 
 /-- Zero-slip value of the rational torque curve (stated for `R2 > 0`,
-`ws > 0`, `Rth ≥ 0`). -/
+`ws > 0`, and any real `Rth`). -/
 lemma torqueCurve_zero (Vth : ℂ) (Rth R2 Xeq ws : ℝ)
-    (hR2 : 0 < R2) (hws : 0 < ws) (hRth : 0 ≤ Rth) :
+    (hR2 : 0 < R2) (hws : 0 < ws) :
     torqueCurve Vth Rth R2 Xeq ws 0 = 0 := by
   simp [torqueCurve]
 
-/-- Continuous extension to zero slip, for `R2 > 0`, `ws > 0` and `Rth ≥ 0`:
+/-- Continuous extension to zero slip, for `R2 > 0`, `ws > 0`, and any real `Rth`:
 the rational torque curve is continuous at zero and takes the value zero
 there. Continuity follows from
 continuity of the numerator and denominator, with the denominator at zero
 slip reducing to `ws * R2 ^ 2`, which is nonzero. -/
 theorem torqueCurve_continuousAt_zero (Vth : ℂ) (Rth R2 Xeq ws : ℝ)
-    (hR2 : 0 < R2) (hws : 0 < ws) (hRth : 0 ≤ Rth) :
+    (hR2 : 0 < R2) (hws : 0 < ws) :
     ContinuousAt (fun s : ℝ => torqueCurve Vth Rth R2 Xeq ws s) 0 ∧
       torqueCurve Vth Rth R2 Xeq ws 0 = 0 := by
   constructor
@@ -250,7 +250,7 @@ theorem torqueCurve_continuousAt_zero (Vth : ℂ) (Rth R2 Xeq ws : ℝ)
       have h1 : (Rth * 0 + R2) ^ 2 + (Xeq * 0) ^ 2 = R2 ^ 2 := by simp
       rw [h1]
       exact ne_of_gt (mul_pos hws (pow_pos hR2 2))
-  · exact torqueCurve_zero Vth Rth R2 Xeq ws hR2 hws hRth
+  · exact torqueCurve_zero Vth Rth R2 Xeq ws hR2 hws
 
 /-- Standstill validation case, for `R2 > 0`, `ws > 0` and `Rth ≥ 0`: at unit
 slip the torque is the rational curve evaluated at one. -/
@@ -259,7 +259,7 @@ lemma torque_at_standstill (Vth : ℂ) (Rth R2 Xeq ws : ℝ)
     developedTorque (rotorCurrent Vth Rth R2 Xeq 1) R2 1 ws =
       3 * ‖Vth‖ ^ 2 * R2 / (ws * ((Rth + R2) ^ 2 + Xeq ^ 2)) := by
   have h := developedTorque_eq_torqueCurve Vth Rth R2 Xeq ws 1 hR2 hws hRth
-    zero_lt_one (le_refl 1)
+    zero_lt_one
   simpa using h
 
 /-! ### C. Converted power, copper loss, and power balance -/
@@ -367,9 +367,9 @@ theorem inductionTorqueSlip_torque_andPowerBalance (Vth : ℂ) (Rth R2 Xeq ws s 
       rotorCopperLoss (rotorCurrent Vth Rth R2 Xeq s) R2 s =
         s * airGapPower (rotorCurrent Vth Rth R2 Xeq s) R2 s := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact developedTorque_eq_torqueCurve Vth Rth R2 Xeq ws s hR2 hws hRth hs0 hs1
-  · exact torqueCurve_zero Vth Rth R2 Xeq ws hR2 hws hRth
-  · exact (torqueCurve_continuousAt_zero Vth Rth R2 Xeq ws hR2 hws hRth).1
+  · exact developedTorque_eq_torqueCurve Vth Rth R2 Xeq ws s hR2 hws hRth hs0
+  · exact torqueCurve_zero Vth Rth R2 Xeq ws hR2 hws
+  · exact (torqueCurve_continuousAt_zero Vth Rth R2 Xeq ws hR2 hws).1
   · exact (convertedPower_eq_torque_mul_rotorSpeed Vth Rth R2 Xeq ws s hR2 hws hRth
       hs0 hs1).2.1
   · exact (convertedPower_eq_torque_mul_rotorSpeed Vth Rth R2 Xeq ws s hR2 hws hRth

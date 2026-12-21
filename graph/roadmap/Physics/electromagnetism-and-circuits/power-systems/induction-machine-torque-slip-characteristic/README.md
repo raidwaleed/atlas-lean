@@ -14,7 +14,7 @@
 ## Torque curve and zero-slip limit
 
 - [Torque–slip curve of the induction machine](torque-curve.md)
-- [For R₂, ω_s > 0 and R_th ≥ 0, on the motoring range, the developed torque is the torque curve](developed-torque-eq-torque-curve.md)
+- [For R₂, ω_s > 0, R_th ≥ 0, and s > 0, the developed torque is the torque curve](developed-torque-eq-torque-curve.md)
 - [The torque curve vanishes at zero slip](torque-curve-zero.md)
 - [The torque curve is continuous at zero slip](torque-curve-continuous-at-zero.md)
 - [Developed torque at standstill](torque-at-standstill.md)

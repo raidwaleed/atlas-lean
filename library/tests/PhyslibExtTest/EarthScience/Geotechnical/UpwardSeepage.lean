@@ -89,7 +89,7 @@ positive depth, through `upwardSeepage_nonneg_total_iff`. -/
 example : ∀ z > 0, 0 ≤ bulkUnitWeight 2.65 1 0.6 10 * z
     - porePressureOfHead 10 (upwardHead (1 / 2) z) z :=
   (upwardSeepage_nonneg_total_iff (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).mpr (by norm_num)
+    (by norm_num)).mpr (by norm_num)
 
 /-- Total-minus-pore threshold, supercritical direction:
 at `i = 2` the profile cannot stay nonnegative at every
@@ -98,14 +98,14 @@ example : ¬ ∀ z > 0, 0 ≤ bulkUnitWeight 2.65 1 0.6 10 * z
     - porePressureOfHead 10 (upwardHead 2 z) z := by
   intro h
   have hle := (upwardSeepage_nonneg_total_iff (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)).mp h
+    (by norm_num) (by norm_num)).mp h
   norm_num at hle
 
 /-- A supercritical gradient (`i = 2` above the critical
 `1.03125`) gives negative effective stress at depth `1`. -/
 example : (1 : ℝ) * (submergedUnitWeight 2.65 0.6 10 - 2 * 10) < 0 := by
   have hiff := upwardSeepage_nonneg_iff (Gs := 2.65) (e := 0.6)
-    (γw := (10 : ℝ)) (i := 2) (by norm_num) (by norm_num) (by norm_num)
+    (γw := (10 : ℝ)) (i := 2) (by norm_num) (by norm_num)
   by_contra hcon
   have hnn : 0 ≤ (1 : ℝ) * (submergedUnitWeight 2.65 0.6 10 - 2 * 10) :=
     le_of_not_gt hcon

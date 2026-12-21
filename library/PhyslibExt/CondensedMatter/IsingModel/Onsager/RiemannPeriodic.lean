@@ -46,8 +46,7 @@ namespace StatMech.Onsager
 
 /-! ## A. Riemann sums -/
 
-lemma ons_riemann_periodic (f : ℝ → ℝ) (hf : Continuous f)
-    (_hper : Function.Periodic f (2 * Real.pi)) :
+lemma ons_riemann_periodic (f : ℝ → ℝ) (hf : Continuous f) :
     Filter.Tendsto (fun n : ℕ => (2 * Real.pi / n) * ∑ k ∈ Finset.range n, f (2 * Real.pi * k / n))
       Filter.atTop (nhds (∫ x in (0)..(2 * Real.pi), f x)) := by
   set T : ℝ := 2 * Real.pi with hT
