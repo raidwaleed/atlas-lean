@@ -12,6 +12,7 @@ Mathematics Subject Classification (MSC2020): 16W80, 54H13.
 
 - [Compact rings, pseudocompact algebras and order on division rings: core results](compact-rings-pseudocompact-core-results.md)
 - [Locally compact fields, compact rings and V-topologies: core results](locally-compact-fields-compact-core-results.md)
+- [Topological groups with zero and open unit groups](topological-groups-with-zero-and-open-unit-group/README.md)
 - [Ideal powers as a neighbourhood basis at zero](ideal-powers-as-a-neighbourhood-basis-at-zero/README.md)
 - [Topologies defined by ideal filters](topologies-defined-by-ideal-filters/README.md)
 - [Coefficientwise convergence of multivariable power series](coefficientwise-convergence-of-multivariable-pow/README.md)
