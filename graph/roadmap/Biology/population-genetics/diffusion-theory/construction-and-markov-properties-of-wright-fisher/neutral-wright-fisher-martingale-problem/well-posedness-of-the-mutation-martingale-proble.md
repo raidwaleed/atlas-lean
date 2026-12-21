@@ -40,7 +40,7 @@ Remark, not used in the proof: at a regular boundary, as at $0$ when $0 < \theta
 - [Conditional polynomial-semigroup identity for martingale-problem solutions with triangular generators](conditional-polynomial-semigroup-identity-for-ma.md)
 - [Moment determinacy on compact subsets of Euclidean space](moment-determinacy-on-compact-subsets-of-r-d-sim.md)
 - [Weierstrass approximation theorem on the unit interval](../wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
-- [Conditional polynomial identity implies Markov property and uniqueness in law](conditional-polynomial-identity-implies-markov-p.md)
+- [Markov property and uniqueness in law from conditional polynomial tests](markov-property-and-law-from-conditional-polynomial-tests.md)
 
 ## Sources
 

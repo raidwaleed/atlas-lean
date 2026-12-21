@@ -7,6 +7,7 @@
 - [The intersection of the monotone classes containing a family is the smallest one](is-least-generate-monotone-class.md)
 - [Every σ-algebra is a monotone class](is-monotone-class-measurable-set.md)
 - [Monotone class theorem](generate-monotone-class-eq.md)
+- [Functional monotone class theorem](functional-monotone-class-theorem.md)
 
 ## Finite unions of measurable rectangles
 

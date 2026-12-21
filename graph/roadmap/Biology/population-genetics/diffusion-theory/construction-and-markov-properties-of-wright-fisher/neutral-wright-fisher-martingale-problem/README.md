@@ -32,7 +32,7 @@
 - [Markov property of the neutral Wright–Fisher realization](cond-exp-modified-process-eq-wf-semigrou.md)
 - [The neutral Wright–Fisher realization solves the martingale problem](is-wright-fisher-solution-zero-modified.md)
 
-- [A conditional polynomial identity implies the Markov property and uniqueness in law](conditional-polynomial-identity-implies-markov-p.md)
+- [Markov property and uniqueness in law from conditional polynomial tests](markov-property-and-law-from-conditional-polynomial-tests.md)
 - [Conditional polynomial-semigroup identity for martingale-problem solutions with triangular generators](conditional-polynomial-semigroup-identity-for-ma.md)
 - [The K-allele realization solves the K-allele martingale problem](k-allele-realization-solves-the-k-allele-marting.md)
 - [Moment determinacy on compact subsets of Euclidean space](moment-determinacy-on-compact-subsets-of-r-d-sim.md)
