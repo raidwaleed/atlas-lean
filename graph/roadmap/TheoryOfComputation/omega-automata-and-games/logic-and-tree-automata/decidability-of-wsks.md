@@ -1,13 +1,16 @@
 # Decidability of WS$k$S
 
 For every $k \ge 1$, the weak monadic second-order theory of $k$ successors is decidable: there is an algorithm that decides
-whether a given closed formula of [WS$k$S](weak-monadic-second-order-logic-of-k-successors.md) holds in the infinite $k$-ary
-tree with second-order quantifiers ranging over finite sets (Thatcher and Wright). The formula is translated into a finite
-tree automaton with the same solutions, and the truth of a closed formula reduces to the emptiness of that automaton.
+whether a given closed [formula of WS$k$S](wsks-syntax-and-semantics/formula.md) [holds](wsks-syntax-and-semantics/realize.md)
+in the infinite $k$-ary tree with second-order quantifiers ranging over finite sets (Thatcher and Wright). The formula is
+translated into a finite tree automaton with the same solutions, and the truth of a closed formula reduces to the emptiness
+of that automaton.
 
 ## Depends on
 
-- [Weak monadic second-order logic of $k$ successors](weak-monadic-second-order-logic-of-k-successors.md)
+- [Nodes of the $k$-ary tree](wsks-syntax-and-semantics/node.md)
+- [Formulas of WS$k$S](wsks-syntax-and-semantics/formula.md)
+- [Satisfaction in WS$k$S](wsks-syntax-and-semantics/realize.md)
 
 ## Proof depends on
 

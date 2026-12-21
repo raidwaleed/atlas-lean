@@ -25,7 +25,7 @@ over finite sets of nodes, if and only if both $L$ and its complement are [langu
 
 ## Related topics
 
-- [Weak monadic second-order logic of $k$ successors](../logic-and-tree-automata/weak-monadic-second-order-logic-of-k-successors.md)
+- [WS$k$S syntax and semantics](../logic-and-tree-automata/wsks-syntax-and-semantics/README.md)
 - [Satisfaction in WSkS](../logic-and-tree-automata/wsks-syntax-and-semantics/realize.md)
 - [Mem of Labels](mem-of-labels.md)
 - [Mem tree Language](mem-tree-language.md)
