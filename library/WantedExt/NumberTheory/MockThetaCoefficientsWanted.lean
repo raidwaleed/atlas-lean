@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFi
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaCongruencesModTwo
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVOddEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaLambdaSixMulAddTwoEqSumOverpartition
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -42,8 +43,9 @@ partition functions `b_k^r(n)` and `p̄_r(n)` are, by its equations (7) and (8),
 coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way. A
 congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
 
-Proved targets (`mockThetaSigma_congruences_mod_two`, `mockThetaV_odd_eq_sum_regular`) are
-re-exported via the module header above.
+Proved targets (`mockThetaSigma_congruences_mod_two`, `mockThetaV_odd_eq_sum_regular`,
+`mockThetaLambda_six_mul_add_two_eq_sum_overpartition`) are re-exported via the module header
+above.
 
 Proved and moved to
 `MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular`:
@@ -99,29 +101,6 @@ public theorem_wanted mockThetaLambda_even_eq_sum_regular (n : ℕ) :
       coeff n ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3) +
         2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 3 * k ^ 2 ≤ n),
           (-1) ^ k * coeff (n - 3 * k ^ 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3)
-
-/-- **Coefficients of the mock theta function $\lambda$ at indices $6n+2$.** Write
-$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
-let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $\overline{p}_3(j)$ be the coefficient of
-$q^j$ in $(f_2/f_1^2)^3$. Then for every $n \ge 0$,
-$$
-P_\lambda(6n+2) = 3 \sum_{m \ge 0,\ 3m(m+1)/2 \le n} (-1)^m (2m+1)\,
-\overline{p}_3\bigl(n - 3m(m+1)/2\bigr) +
-6 \sum_{m \ge 0} \sum_{k \ge 1,\ 3k^2 + 3m(m+1)/2 \le n} (-1)^{m+k} (2m+1)\,
-\overline{p}_3\bigl(n - 3k^2 - 3m(m+1)/2\bigr).
-$$
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 9 (`integers-2025-A72-thm-9`). -/
-public theorem_wanted mockThetaLambda_six_mul_add_two_eq_sum_overpartition (n : ℕ) :
-    coeff (6 * n + 2) mockThetaLambda =
-      3 * ∑ m ∈ (Finset.range (n + 1)).filter (fun m => 3 * m * (m + 1) / 2 ≤ n),
-          (-1) ^ m * (2 * m + 1 : ℤ) *
-            coeff (n - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3) +
-        6 * ∑ m ∈ Finset.range (n + 1), ∑ k ∈ (Finset.Icc 1 n).filter
-            (fun k => 3 * k ^ 2 + 3 * m * (m + 1) / 2 ≤ n),
-          (-1) ^ (m + k) * (2 * m + 1 : ℤ) *
-            coeff (n - 3 * k ^ 2 - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3)
 
 end
 
