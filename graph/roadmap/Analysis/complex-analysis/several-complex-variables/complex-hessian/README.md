@@ -20,6 +20,9 @@
 ## Pluriharmonic functions
 
 - [Pluriharmonic functions are locally real parts of holomorphic functions](pluriharmonic-functions-are-locally-real-parts-of-holomorphic-functions.md)
+## Holomorphic pullbacks
+
+- [Holomorphic pullbacks preserve plurisubharmonicity](holomorphic-pullbacks-preserve-plurisubharmonicity.md)
 
 ## Data on real hypersurfaces
 
