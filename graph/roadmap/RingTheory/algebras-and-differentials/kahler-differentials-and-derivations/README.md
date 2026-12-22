@@ -18,3 +18,4 @@ Modules of Kähler differentials and their universal property for derivations, p
 - [Kähler differentials as the cokernel of the second Hochschild boundary](hochschild-presentation/README.md)
 - [Presenting Kähler differentials by differentiating a polynomial presentation](presenting-k-hler-differentials-by-differentiati/README.md)
 - [Splittings of the conormal map correspond to algebra sections modulo the square of the kernel](splittings-of-the-conormal-map-correspond-to-alg/README.md)
+- [Derivations that agree on algebra generators are equal](ext-of-adjoin-eq-top.md)
