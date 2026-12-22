@@ -31,6 +31,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.ContinuousMap.Weierstrass
 import MathlibExt.Probability.Process.ContinuousOptionalStopping
+import MathlibExt.Probability.Process.HittingTimeClosed
 
 /-!
 # The rescaled recessive sweep duration converges to the explosion time
@@ -426,8 +427,7 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMe
   {ℱ : Filtration ℝ≥0 m} {τ : Ω → WithTop ℝ≥0}
 
 open MathlibExt.Probability.ContinuousOptionalStoppingWanted.Martingale
-open Domains.Biology.PopulationGenetics.Diffusion.NeutralFirstArrival
-  (integrable_stoppedValue hittingAfter_mem_of_isClosed isStoppingTime_hittingAfter_of_isClosed)
+open Domains.Biology.PopulationGenetics.Diffusion.NeutralFirstArrival (integrable_stoppedValue)
 
 private noncomputable def truncateTime (τ : Ω → WithTop ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ≥0 :=
   (min (τ ω) (t : WithTop ℝ≥0)).untopA
@@ -936,9 +936,6 @@ private theorem diffusionGenerator_congr {b a f g : ℝ → ℝ} {x : ℝ} (h : 
 
 section Hitting
 
-open Domains.Biology.PopulationGenetics.Diffusion.NeutralFirstArrival
-  (hittingAfter_mem_of_isClosed isStoppingTime_hittingAfter_of_isClosed)
-
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {ℱ : Filtration ℝ≥0 m} {X : ℝ≥0 → Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ≥0∞}
 
@@ -971,7 +968,7 @@ private theorem isStoppingTime_hittingENNReal {Y : ℝ≥0 → Ω → ℝ≥0∞
     rw [hittingAfter, hittingAfter, hExists]
     simp only [h]
   rw [← heq]
-  exact isStoppingTime_hittingAfter_of_isClosed
+  exact Adapted.isStoppingTime_hittingAfter_of_isClosed
     (fun t => (hc.comp_stronglyMeasurable (hYa t)).measurable)
     (fun ω => hc.comp (hYc ω)) isClosed_singleton 0
 
@@ -1008,7 +1005,7 @@ private theorem scaled_sweep_stopping {b : ℝ → ℝ} (hX : IsWrightFisherDrif
   have ha : StronglyAdapted ℱ (fun t ω => r * X t ω) := fun t =>
     (continuous_const.mul continuous_id).comp_stronglyMeasurable (hX.2.2.1 t)
   exact ⟨hc, ha, fun _ =>
-    isStoppingTime_hittingAfter_of_isClosed ha.adapted hc isClosed_singleton 0⟩
+    Adapted.isStoppingTime_hittingAfter_of_isClosed ha.adapted hc isClosed_singleton 0⟩
 
 omit [IsProbabilityMeasure P] in
 private theorem sweep_before_hitting {α R : ℝ} (hR : 0 ≤ R)
@@ -1726,9 +1723,6 @@ private theorem reciprocal_potential_bounds {r b : ℝ} {f : ℝ → ℝ} (hb : 
       exact add_le_add hK (edgeEnvelope hb hbr)
 
 section Terminal
-
-open Domains.Biology.PopulationGenetics.Diffusion.NeutralFirstArrival
-  (isStoppingTime_hittingAfter_of_isClosed)
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
   {ℱ : Filtration ℝ≥0 m} {X : ℝ≥0 → Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ≥0∞}
