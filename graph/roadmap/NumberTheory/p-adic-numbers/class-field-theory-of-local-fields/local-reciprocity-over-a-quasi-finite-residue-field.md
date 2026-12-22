@@ -19,7 +19,7 @@ where $N_{L/K}$ is the field norm.
 
 ## Proof depends on
 
-- [Cup products for profinite groups](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for the pairing with characters in the norm-residue construction
+- [Cup products for profinite groups](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/README.md), for the pairing with characters in the norm-residue construction
 - The identification of the Brauer group of $K$ with the character group of the absolute Galois group of $k$, and the local norm theorem for finite abelian extensions in this setting.
 
 ## Expansion

@@ -40,7 +40,8 @@ The [global 3-cocycle](albanese-picard-global-cocycle.md) and [local 2-cocycle](
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $\text{Ш}(K, A)$ and $\text{Ш}(K, A^\vee)$
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for $\epsilon$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cochains and their cup products
+- [Continuous cochains with discrete coefficients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md)
+- [Cup product formula on cochains](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/continuous-cochains.md), used only where the partial pairings are defined
 
 ## Proof depends on
 

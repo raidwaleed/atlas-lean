@@ -10,7 +10,7 @@ Here $\langle\ ,\ \rangle_2$ is cup product through the Cartier pairing on the t
 
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md)
 - [Tate cohomology groups of a finite group](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/pairings.md)
 - [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md)
 - [Tate duality for the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md)
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md)

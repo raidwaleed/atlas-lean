@@ -6,7 +6,7 @@ $$
 \langle a,c\rangle_v=\operatorname{inv}_v(a\smile c)\in\mathbb Q/\mathbb Z,
 $$
 
-where the [cup product](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md) is formed with the evaluation $A\times\operatorname{Hom}(A,\bar F_v^\times)\to\bar F_v^\times$ and $\operatorname{inv}_v$ is the [local invariant](../../../arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md).
+where the [cup product](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/pairings.md) is formed with the evaluation $A\times\operatorname{Hom}(A,\bar F_v^\times)\to\bar F_v^\times$ and $\operatorname{inv}_v$ is the [local invariant](../../../arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md).
 
 1. If $v$ is finite, $A$ is unramified at $v$, and $a$ and $c$ are both unramified, then $\langle a,c\rangle_v=0$.
 2. If $a\in H^1(F,A)$ and $(c_v)\in P^1(A')$, then $\langle a_v,c_v\rangle_v=0$ for all but finitely many places $v$.
@@ -17,7 +17,8 @@ So the image of $H^1(F,A')$ in $P^1(A')$ is orthogonal to $H^1(F,A)$ under the s
 ## Depends on
 
 - [Galois groups with restricted ramification and their modules](galois-groups-with-restricted-ramification.md)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/pairings.md)
+- [Discrete Hom module for the evaluation pairing](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/hom-module.md)
 - [Brauer–Hasse–Noether exact sequence](../../../arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md), for the local invariants
 
 ## Proof depends on

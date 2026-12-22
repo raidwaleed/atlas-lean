@@ -8,6 +8,7 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 
 - [Continuous cohomology](continuous-cohomology.md)
 - [The long exact sequence of continuous cohomology](long-exact-sequence-for-continuous-cohomology.md)
+- [Cup products on continuous cochains](cup-products-properties/README.md)
 - [Difference Map](difference-map.md)
 - [Mem ker difference Map iff](mem-ker-difference-map-iff.md)
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md)

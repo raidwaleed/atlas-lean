@@ -12,7 +12,8 @@ satisfies $d\gamma_v=0$.
 
 - [The global Albanese–Albanese cochain is a 3-cocycle](albanese-albanese-global-cocycle.md)
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/continuous-cochains.md)
+- [Coboundary rule for a continuous pairing](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/continuous-coboundary.md)
 
 ## Proof depends on
 

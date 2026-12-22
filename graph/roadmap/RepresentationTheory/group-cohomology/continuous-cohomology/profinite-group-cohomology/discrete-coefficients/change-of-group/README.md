@@ -7,8 +7,8 @@ $\varphi \colon G' \to G$, $f \colon A \to A'$ induces $H^n(G, A) \to H^n(G', A'
 conjugation $\sigma_*$, inflation $\inf \colon H^n(G/H, A^H) \to H^n(G, A)$ for a closed normal subgroup $H$ and
 restriction $\operatorname{res} \colon H^n(G, A) \to H^n(H, A)$ for a closed subgroup $H$, and there is a
 corestriction $\operatorname{cor} \colon H^n(U, A) \to H^n(G, A)$ for an open subgroup $U$. The pages state their
-properties, the action of $G/H$ on $H^n(H, A)$ for $H$ normal, and the transgression; the compatibility with cup
-products (Proposition (1.5.3)) is planned with the [cup products](../cup-products.md).
+properties, the action of $G/H$ on $H^n(H, A)$ for $H$ normal, and the transgression. For compatibility with cup
+products, see [Change of group and the projection formula](../../continuous-cochain-cohomology/cup-products-properties/change-of-group.md).
 
 The first pages state restriction and corestriction for a subgroup of finite index of an abstract group, on Mathlib's
 group cohomology `groupCohomology`, and their extension to Tate cohomology of a finite group: these give the

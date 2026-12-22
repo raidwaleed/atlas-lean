@@ -24,7 +24,7 @@ cohomology of profinite groups.
 - [Cohomology in positive degrees is torsion](cohomology-in-positive-degrees-is-torsion.md)
 - [Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](vanishing-on-modules-uniquely-divisible-by-the-order.md)
 - [The five term exact sequence](five-term-exact-sequence.md)
-- [Cup products for profinite groups](cup-products.md)
+- [Cup product on cohomology with discrete coefficients](../continuous-cochain-cohomology/cup-products-properties/discrete-cohomology.md)
 - [The Hochschild–Serre spectral sequence](hochschild-serre-spectral-sequence.md)
 - [Cohomology of torsion-free procyclic groups](cohomology-of-torsion-free-procyclic-groups.md)
 - [Simple modules over pro-p-groups](simple-modules-over-pro-p-groups.md)

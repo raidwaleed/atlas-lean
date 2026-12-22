@@ -42,7 +42,8 @@ This node is still to be broken down. A good expansion states and links:
 - [The group of continuous circle-valued characters](../../../../Topology/topological-groups/pontryagin-dual-groups/the-group-of-continuous-circle-valued-characters.md)
 - [Corestriction for open subgroups](discrete-coefficients/change-of-group/corestriction.md)
 - [The action of the quotient on the cohomology of a normal subgroup](discrete-coefficients/change-of-group/action-of-the-quotient-on-the-cohomology-of-a-normal-subgroup.md)
-- [Cup products for profinite groups](discrete-coefficients/cup-products.md)
+- [Discrete Hom module for the evaluation pairing](continuous-cochain-cohomology/cup-products-properties/hom-module.md)
+- [Cup product through a pairing of modules](continuous-cochain-cohomology/cup-products-properties/pairings.md), for the duality pairings
 - [Subgroup invariants](subgroup-invariants.md)
 - [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md)
 - [Cup products in Tate cohomology](../../cup-products/cup-products-in-tate-cohomology.md)
