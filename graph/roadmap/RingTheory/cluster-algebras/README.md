@@ -15,6 +15,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 - [Upper and lower bounds for acyclic cluster algebras](upper-and-lower-bounds-for-acyclic-cluster-algeb/README.md)
 - [Friezes of type $D_n$](counting-friezes-of-type-d/README.md)
 - [Atomic bases in finite type A](atomic-bases-in-finite-type-a/README.md)
+- [Singularities of type B cluster algebras](singularities-of-type-b-cluster-algebras/README.md)
 
 ## Symmetries in finite type
 
