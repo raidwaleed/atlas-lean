@@ -1,6 +1,6 @@
 # Logarithmic suboptimality of empirical risk minimization in binary realizable PAC
 
-For every VC dimension $d \ge 2$, there exists a binary hypothesis class of VC dimension $d$ and a valid empirical risk minimizer whose realizable PAC sample complexity is $\Omega\bigl(\frac{d \log(1/\varepsilon) + \log(1/\delta)}{\varepsilon}\bigr)$, strictly worse by a $\log(1/\varepsilon)$ factor than the optimal improper rate.
+For every VC dimension $d \ge 2$, there exists a binary hypothesis class of VC dimension $d$ and a valid empirical risk minimizer whose realizable PAC sample complexity is $\Omega\bigl(\frac{d \log(1/\varepsilon) + \log(1/\delta)}{\varepsilon}\bigr)$, which at fixed confidence $\delta$ is strictly worse by a $\log(1/\varepsilon)$ factor than the optimal improper rate.
 
 Let $d \ge 2$ be an integer. There exists a fixed binary concept class $\mathcal{H} \subseteq \{0, 1\}^{\mathcal{X}}$ of VC dimension $d$ (on a countably infinite domain $\mathcal{X}$, taking subsets of cardinality at most $d$) and an empirical risk minimizer $\mathcal{A}_{\mathrm{ERM}}$ outputting a zero-empirical-error hypothesis in $\mathcal{H}$ such that for every $\varepsilon \in (0, 1/8)$ and $\delta \in (0, 1/8)$, there exists an $\mathcal{H}$-realizable distribution $D_\varepsilon$ requiring
 
@@ -25,5 +25,5 @@ By contrast, improper learners such as Hanneke's majority-of-ERMs rule attain $O
 
 ## Sources
 
-- P. Auer and R. Ortner, *A new PAC bound for intersection-closed concept classes*, Machine Learning 66(2–3) (2007), 151–163, Section 1 and Theorem 4. <https://doi.org/10.1007/s10994-006-8638-3>
+- P. Auer and R. Ortner, *A new PAC bound for intersection-closed concept classes*, Machine Learning 66(2–3) (2007), 151–163, Section 1 and Theorem 5. <https://doi.org/10.1007/s10994-006-8638-3>
 - S. Hanneke, *The optimal sample complexity of PAC learning*, Journal of Machine Learning Research 17(38) (2016), 1–15, Section 1. <https://jmlr.org/papers/v17/15-389.html>
