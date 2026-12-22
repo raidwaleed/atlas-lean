@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMul
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaCongruencesModTwo
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVOddEqSumRegular
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -41,8 +42,8 @@ partition functions `b_k^r(n)` and `p̄_r(n)` are, by its equations (7) and (8),
 coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way. A
 congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
 
-Proved targets (`mockThetaSigma_congruences_mod_two`) are re-exported via the module
-header above.
+Proved targets (`mockThetaSigma_congruences_mod_two`, `mockThetaV_odd_eq_sum_regular`) are
+re-exported via the module header above.
 
 Proved and moved to
 `MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular`:
@@ -82,19 +83,6 @@ public theorem_wanted mockThetaV_congruences_mod_two (p α : ℕ) [Fact p.Prime]
     ∀ j n, 1 ≤ j → j ≤ p - 1 →
       coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j + (3 * p ^ (2 * α + 2) + 1) / 4)
         mockThetaV ≡ 0 [ZMOD 2]
-
-/-- **Sum formula for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the coefficient
-of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_4^1(k)$ be the coefficient of $q^k$ in the
-integer power series $f_4 / f_1$. Then for every $n \ge 0$,
-$P_v(2n+1) = \sum_{m \ge 0,\ m(m+1) \le n} b_4^1\bigl(n - m(m+1)\bigr)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 3 (`integers-2025-A72-thm-3`). -/
-public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
-    coeff (2 * n + 1) mockThetaV =
-      ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
-        coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
 
 /-- **Even-index coefficients of the mock theta function $\lambda$.** Write
 $\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
