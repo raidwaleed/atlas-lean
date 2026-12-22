@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaCongrue
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVOddEqSumRegular
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaLambdaSixMulAddTwoEqSumOverpartition
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaLambdaEvenEqSumRegular
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -44,8 +45,8 @@ coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way.
 congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
 
 Proved targets (`mockThetaSigma_congruences_mod_two`, `mockThetaV_odd_eq_sum_regular`,
-`mockThetaLambda_six_mul_add_two_eq_sum_overpartition`) are re-exported via the module header
-above.
+`mockThetaLambda_six_mul_add_two_eq_sum_overpartition`, `mockThetaLambda_even_eq_sum_regular`) are
+re-exported via the module header above.
 
 Proved and moved to
 `MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular`:
@@ -85,22 +86,6 @@ public theorem_wanted mockThetaV_congruences_mod_two (p α : ℕ) [Fact p.Prime]
     ∀ j n, 1 ≤ j → j ≤ p - 1 →
       coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j + (3 * p ^ (2 * α + 2) + 1) / 4)
         mockThetaV ≡ 0 [ZMOD 2]
-
-/-- **Even-index coefficients of the mock theta function $\lambda$.** Write
-$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
-let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_2^3(m)$ be the coefficient of $q^m$ in
-$(f_2/f_1)^3$. Then for every $n \ge 0$,
-$$
-P_\lambda(2n) = b_2^3(n) + 2 \sum_{k \ge 1,\ 3k^2 \le n} (-1)^k b_2^3(n - 3k^2).
-$$
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 8 (`integers-2025-A72-thm-8`). -/
-public theorem_wanted mockThetaLambda_even_eq_sum_regular (n : ℕ) :
-    coeff (2 * n) mockThetaLambda =
-      coeff n ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3) +
-        2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 3 * k ^ 2 ≤ n),
-          (-1) ^ k * coeff (n - 3 * k ^ 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3)
 
 end
 
