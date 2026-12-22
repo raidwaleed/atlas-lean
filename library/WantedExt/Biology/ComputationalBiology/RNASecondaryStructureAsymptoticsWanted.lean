@@ -51,6 +51,8 @@ structures", Discrete Applied Mathematics 88 (1998) 207–237, doi:10.1016/S0166
 Section 2, equation (1), Theorem 4.3, Corollaries 4.10–4.12, Theorems 4.14, 4.16, 4.17 and 4.19,
 Remark 4.18; M. S. Waterman, "Secondary structure of single-stranded nucleic acids", Studies in
 Foundations and Combinatorics, Advances in Mathematics Supplementary Studies 1 (1978) 167–212.
+
+Proved targets (`tendsto_externals`) is re-exported via the module header above.
 -/
 module
 
@@ -59,6 +61,7 @@ public import CSLibExt.Bioinformatics.RNA.Zuker
 public import Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsTendstoExternals
 
 @[expose] public section
 
@@ -71,12 +74,6 @@ open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics (S to
 branches `Cslib.Bioinformatics.RNA.Zuker.exteriorBranches P`. -/
 def components (P : Finset (ℕ × ℕ)) : ℕ :=
   (Cslib.Bioinformatics.RNA.Zuker.exteriorBranches P).card
-
-open Classical in
-/-- The number of **external points** of `P` on `n` points: unpaired points enclosed by no pair. -/
-noncomputable def externals (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
-  ((Finset.range n).filter fun i =>
-    (∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i) ∧ ¬ ∃ p ∈ P, p.1 < i ∧ i < p.2).card
 
 /-- `F_x(x, y) = (2 - ∑_{k=1}^{m+1} k x^{k-1}) y + 2 x y²` for
 `F(x, y) = 1 + (2x - ∑_{k=0}^{m+1} x^k) y + x² y²`. -/
@@ -104,13 +101,6 @@ minimum hairpin size `m`, `I_n / S_n → 2/α - 3`.
 Source: Hofacker, Schuster and Stadler (1998), Theorem 4.14. -/
 public theorem_wanted tendsto_components (m : ℕ) :
     Tendsto (fun n => total m n components / S m n) atTop (𝓝 (2 / alpha m - 3))
-
-/-- **Average number of external points** (Hofacker, Schuster and Stadler 1998, Theorem 4.16): for
-every minimum hairpin size `m`, `E_n / S_n → 2`.
-
-Source: Hofacker, Schuster and Stadler (1998), Theorem 4.16. -/
-public theorem_wanted tendsto_externals (m : ℕ) :
-    Tendsto (fun n => total m n (externals n) / S m n) atTop (𝓝 2)
 
 /-- **Average number of unpaired points** (Hofacker, Schuster and Stadler 1998, Theorem 4.17): for
 every minimum hairpin size `m`,
