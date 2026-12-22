@@ -27,6 +27,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Cellular maps between CW complexes](cellular-map.md)
 - [Products of CW complexes](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 - [Cofibrations and homotopy extension](cofibration.md)
+- [Deformation retraction of the disk cylinder](disk-cylinder-retraction.md)
+- [The skeleta of a CW cylinder](cw-cylinder-skeleta.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)
 
