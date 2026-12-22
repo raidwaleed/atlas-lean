@@ -66,6 +66,14 @@ Additional source notices
   `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
   except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in
   `library/tests/CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean`.
+- Nathaniel Itty, Christopher D. Rosin, Chase Carstensen and Daniel Reichman,
+  *Improved lower bounds for the Shannon capacity of odd cycles*, arXiv:2607.21517v1,
+  Appendix C.1, Table 3 (https://arxiv.org/abs/2607.21517v1), supplies the
+  370 quotient points used as the starting data for
+  `library/MathlibExt/Combinatorics/Coding/CycleShannonBoundsBPZ2026CycleThirteenConstruction.lean`.
+  The table is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  The construction changes coordinates by (a,b,c,d) ↦ (a+2d,b+4d,c−d,d) modulo 13,
+  replaces some rows while preserving separation, and reorders the resulting points.
 - *UnsolvedMath: A Curated Collection of Open Mathematics Problems*, by
   UnsolvedMath Contributors, published on Hugging Face as `ulamai/UnsolvedMath`
   (https://huggingface.co/datasets/ulamai/UnsolvedMath, version 1.8.0,

@@ -25,16 +25,16 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarsten
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsGao
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsTandon2026Construction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBPZ2026CycleThirteenConstruction
 
 /-!
 # Known cycle-capacity construction and rate requests
 
 These are private unproved requests, not proofs or conjectures about newly open results.
-The actual modular code and capacity model comes from `CycleGraphCode`. The paper-specific
-integer profiles below perform only arithmetic, using `BPZProfile`, `BPZProfile.star` and
-`bpzProfileSquareIter`, which are now defined in
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction`; they do
-not supply independent sets or prove that a profile comes from a valid tuple. The
+The modular code and capacity model comes from `CycleGraphCode`. The integer profiles used here
+record cardinalities. `BPZProfile`, `BPZProfile.star` and `bpzProfileSquareIter` are defined in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction`. Profile
+arithmetic alone does not prove that an independent code exists. The
 twenty-one-cycle lower bound `bpz2026CycleTwentyOneLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`. The
 nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
@@ -48,7 +48,10 @@ in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichma
 `bpz2026CycleSevenConstruction` and `bpz2026CycleSevenLowerBound` are proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
-defined there. `tandon2026Construction` and `tandon2026LowerBound` are proved in
+defined there. The thirteen-cycle profiles and their length-432 construction are in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBPZ2026CycleThirteenConstruction`; the
+thirteen-cycle rate bound remains a request below.
+`tandon2026Construction` and `tandon2026LowerBound` are proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsTandon2026Construction`, and `tandon2026Mstar`
 is defined there.
 
@@ -76,63 +79,6 @@ theorem bpzC7Pi40_code :
     bpzC7Pi40.code =
       4089635995108338053456272492117641008738901835089431264388780413340766441486608118807897325023935704961 := by
   rfl
-
-/-- **One-block BPZ profile of the thirteen-cycle.** The one-block BPZ profile of the
-thirteen-cycle is the BPZ profile with code coordinate $62530$, pairs coordinate $1014$,
-auxiliary coordinate $62530$ and neutral coordinate $60502$.
-
-BPZ describe it as their one-block six-dimensional thirteen-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi1 : BPZProfile := ⟨62530, 1014, 62530, 60502⟩
-/-- **Two-block BPZ profile of the thirteen-cycle.** The two-block BPZ profile of the
-thirteen-cycle is $\pi_1 \star \pi_1$, where $\pi_1$ is the one-block BPZ profile of the
-thirteen-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi2 : BPZProfile := bpzC13Pi1.star bpzC13Pi1
-/-- **Three-block BPZ profile of the thirteen-cycle.** The three-block BPZ profile of the
-thirteen-cycle is $\pi_1 \star \pi_2$, where $\pi_1$ and $\pi_2$ are the one-block and two-block
-BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi3 : BPZProfile := bpzC13Pi1.star bpzC13Pi2
-/-- **Four-block BPZ profile of the thirteen-cycle.** The four-block BPZ profile of the
-thirteen-cycle is $\pi_2 \star \pi_2$, where $\pi_2$ is the two-block BPZ profile of the
-thirteen-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi4 : BPZProfile := bpzC13Pi2.star bpzC13Pi2
-/-- **Five-block BPZ profile of the thirteen-cycle.** The five-block BPZ profile of the
-thirteen-cycle is $\pi_2 \star \pi_3$, where $\pi_2$ and $\pi_3$ are the two-block and three-block
-BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi5 : BPZProfile := bpzC13Pi2.star bpzC13Pi3
-/-- **Nine-block BPZ profile of the thirteen-cycle.** The nine-block BPZ profile of the
-thirteen-cycle is $\pi_4 \star \pi_5$, where $\pi_4$ and $\pi_5$ are the four-block and five-block
-BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi9 : BPZProfile := bpzC13Pi4.star bpzC13Pi5
-/-- **Seventy-two-block BPZ profile of the thirteen-cycle.** Let $\pi_9$ be the nine-block BPZ
-profile of the thirteen-cycle, and let $\star$ be the BPZ profile product. Set
-$\sigma_0 = \pi_9$ and $\sigma_{k+1} = \sigma_k \star \sigma_k$. The seventy-two-block BPZ profile
-of the thirteen-cycle is $\sigma_3$, the result of squaring $\pi_9$ three times.
-
-This is the final profile of BPZ's thirteen-cycle construction.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
-def bpzC13Pi72 : BPZProfile := bpzProfileSquareIter 3 bpzC13Pi9
-
-/-- **Buys–Polak–Zuiddam code for the 13-cycle in length 432.** Let $c$ be the code coordinate
-of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$. There is a
-finite set of words of length $432$ over $\mathbb{Z}/13\mathbb{Z}$ that is an independent code
-for the $13$-cycle and has exactly $M$ elements.
-
-Source: BPZ, arXiv:2607.29681, thirteen-cycle construction in dimension 432. -/
-theorem_wanted bpz2026CycleThirteenConstruction :
-  ∃ A : Finset (Fin 432 → ZMod 13), IsCycleCode 13 A ∧ A.card = bpzC13Pi72.code.toNat
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
 coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.

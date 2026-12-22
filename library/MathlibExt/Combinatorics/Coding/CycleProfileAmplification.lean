@@ -50,15 +50,18 @@ private theorem CycleWordsClose.of_append {q m n : ℕ} {a c : Fin m → ZMod q}
     CycleWordsClose a c ∧ CycleWordsClose b d :=
   ⟨fun i => by simpa using h (Fin.castAdd n i), fun i => by simpa using h (Fin.natAdd m i)⟩
 
-/- A valid tuple with profile `π` in the `n`-th strong power of the `q`-cycle, in indexed
-form. `B` indexes the code words other than the parents of the private pairs, `P` the private
-pairs, with endpoints `endpoint false p` and `endpoint true p`, and `N` and `A` the neutral
-and the labelled auxiliary words. The code consists of the words indexed by `B` and of the
-endpoint of each pair selected by `side`. Endpoints of distinct pairs with the same label are
-not confusable, a neutral auxiliary word is confusable with no endpoint, and an endpoint
-confusable with a labelled auxiliary word carries its label. The cardinalities of `B ⊕ P`,
-`P`, `N ⊕ A` and `N` are the four coordinates of `π`. -/
-private structure ValidTuple (q n : ℕ) (π : BPZProfile) where
+/-- An indexed certificate sufficient to construct an independent code of length `n` on the
+`q`-cycle. Its code consists of the core words indexed by `B` and one endpoint per pair in `P`,
+chosen by `side`. The auxiliary words indexed by `N` meet no endpoint; those indexed by `A`
+can meet only endpoints with the assigned label. The four counts in `π` are the cardinalities
+of `B ⊕ P`, `P`, `N ⊕ A` and `N`, respectively.
+
+Unlike a BPZ valid tuple, this certificate does not require the other endpoint to be distinct
+from the selected endpoint or to lie in its closed neighborhood.
+
+Source: [P. Buys, S. Polak and J. Zuiddam, *Lean-verified lower bounds for the Shannon capacity
+of odd cycles* (§2, definition of a valid tuple)][buys2026oddcycles]. -/
+structure CycleProfileCertificate (q n : ℕ) (π : BPZProfile) where
   B : Type
   P : Type
   N : Type
@@ -84,15 +87,17 @@ private structure ValidTuple (q n : ℕ) (π : BPZProfile) where
   card_aux : (Fintype.card N : ℤ) + Fintype.card A = π.auxiliary
   card_neutral : (Fintype.card N : ℤ) = π.neutral
 
-attribute [local instance] ValidTuple.instB ValidTuple.instP ValidTuple.instN ValidTuple.instA
+attribute [local instance] CycleProfileCertificate.instB CycleProfileCertificate.instP
+  CycleProfileCertificate.instN CycleProfileCertificate.instA
 
-namespace ValidTuple
+namespace CycleProfileCertificate
 
 variable {q m n : ℕ} {π π' : BPZProfile}
 
 /- Two code words built from a labelled auxiliary word of each factor cannot be confusable:
 the labels would have to be both equal and opposite. -/
-private theorem not_near_cross (T : ValidTuple q m π) (U : ValidTuple q n π') {a : T.A}
+private theorem not_near_cross (T : CycleProfileCertificate q m π)
+    (U : CycleProfileCertificate q n π') {a : T.A}
     {p : T.P} {b : U.A} {p' : U.P}
     (h₁ : CycleWordsClose (T.aux (.inr a)) (T.endpoint (!U.label b) p))
     (h₂ : CycleWordsClose (U.endpoint (T.label a) p') (U.aux (.inr b))) : False := by
@@ -100,10 +105,11 @@ private theorem not_near_cross (T : ValidTuple q m π) (U : ValidTuple q n π') 
   rw [U.label_eq h₂.symm] at e₁
   simp at e₁
 
-/- The valid-tuple product of Buys, Polak and Zuiddam: the words are concatenations of a word
-of `T` and a word of `U`, and the profile is the BPZ product of the two profiles. -/
-private def mul (T : ValidTuple q m π) (U : ValidTuple q n π') :
-    ValidTuple q (m + n) (π.star π') where
+/-- Concatenating words from two cycle-code certificates gives a certificate at the sum of
+their lengths, with profile `π.star π'`. This uses only the separation and incidence conditions
+of `CycleProfileCertificate`. -/
+def mul (T : CycleProfileCertificate q m π) (U : CycleProfileCertificate q n π') :
+    CycleProfileCertificate q (m + n) (π.star π') where
   B := (T.B × U.B) ⊕ (T.A × U.P) ⊕ (T.P × U.A)
   P := (T.N × U.P) ⊕ (T.P × U.N)
   N := (T.N × U.N) ⊕ (T.A × U.A)
@@ -203,10 +209,10 @@ private def mul (T : ValidTuple q m π) (U : ValidTuple q n π') :
     rw [← T.card_aux, ← T.card_neutral, ← U.card_aux, ← U.card_neutral]
     ring
 
-/- Squaring a valid tuple `k` times gives a valid tuple whose profile is the `k`-fold
-iterated square of the profile. -/
-private theorem nonempty_squareIter {n : ℕ} {π : BPZProfile} (h : Nonempty (ValidTuple q n π))
-    (k : ℕ) : Nonempty (ValidTuple q (2 ^ k * n) (bpzProfileSquareIter k π)) := by
+/-- Squaring a certificate `k` times multiplies its length by `2 ^ k` and squares its
+profile `k` times. -/
+theorem nonempty_squareIter {n : ℕ} {π : BPZProfile} (h : Nonempty (CycleProfileCertificate q n π))
+    (k : ℕ) : Nonempty (CycleProfileCertificate q (2 ^ k * n) (bpzProfileSquareIter k π)) := by
   induction k generalizing n π with
   | zero =>
     rw [pow_zero, one_mul]
@@ -216,9 +222,9 @@ private theorem nonempty_squareIter {n : ℕ} {π : BPZProfile} (h : Nonempty (V
     rw [pow_succ, mul_assoc, two_mul]
     exact ih ⟨T.mul T⟩
 
-/- The code of a valid tuple is an independent code with as many words as the code
-coordinate of its profile. -/
-private theorem exists_code (T : ValidTuple q n π) :
+/-- The core words and selected endpoints form an independent code whose cardinality is
+the code coordinate of the certified profile. -/
+theorem exists_code (T : CycleProfileCertificate q n π) :
     ∃ C : Finset (Fin n → ZMod q), IsCycleCode q C ∧ C.card = π.code.toNat := by
   let w : T.B ⊕ T.P → Fin n → ZMod q := Sum.elim T.core fun p => T.endpoint (T.side p) p
   have hw : ∀ {i j}, CycleWordsClose (w i) (w j) → i = j := by
@@ -239,7 +245,7 @@ private theorem exists_code (T : ValidTuple q n π) :
   · rw [Finset.card_map, Finset.card_univ, Fintype.card_sum, ← T.card_code, ← Nat.cast_add,
       Int.toNat_natCast]
 
-end ValidTuple
+end CycleProfileCertificate
 
 /-- **Cycle codes from repeated squaring of a certified profile.** Split the base code into
 core words and one selected endpoint of each labelled pair. The core is independent and separated
@@ -271,9 +277,9 @@ theorem exists_cycleCode_of_profile_squaring {q n : ℕ} (p : BPZProfile)
     (neutralCount : (Fintype.card N : ℤ) = p.neutral) (k : ℕ) :
     ∃ C : Finset (Fin (2 ^ k * n) → ZMod q), IsCycleCode q C ∧
       C.card = (bpzProfileSquareIter k p).code.toNat := by
-  let start : ValidTuple q n p := ⟨B, P, N, A, core, endpoint, side, aux, label, hB, hBE, hE, hS,
-    hX, hN, hA, baseCount, pairCount, auxCount, neutralCount⟩
-  obtain ⟨T⟩ := ValidTuple.nonempty_squareIter ⟨start⟩ k
+  let start : CycleProfileCertificate q n p := ⟨B, P, N, A, core, endpoint, side, aux, label,
+    hB, hBE, hE, hS, hX, hN, hA, baseCount, pairCount, auxCount, neutralCount⟩
+  obtain ⟨T⟩ := CycleProfileCertificate.nonempty_squareIter ⟨start⟩ k
   exact T.exists_code
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
