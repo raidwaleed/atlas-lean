@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubI
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFree
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCoprimeAsymptotic
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityHFreeOmegaOneBWeightedSumBounded
 
 /-!
 # Prime factors with given multiplicity in h-free and h-full polynomials (statements)
@@ -34,8 +35,8 @@ monic polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible 
 `P^k ∥ f` for positive `k` and nonzero `f`.
 
 Proved targets (`omegaMult_no_normalOrder_hFree`, `omegaMult_no_normalOrder_hFull`,
-`card_hFull_hFree_asymptotic`, `card_hFull_hFree_coprime_asymptotic`) are re-exported via the
-module header above.
+`card_hFull_hFree_asymptotic`, `card_hFull_hFree_coprime_asymptotic`,
+`hFreeOmegaOneB_weighted_sum_bounded`) are re-exported via the module header above.
 -/
 
 open scoped Interval
@@ -123,28 +124,6 @@ public theorem hFreeOmegaMultSqSum_eq (F : Type*) [Field F] [Fintype F] (h k : �
     hFreeOmegaMultSqSum F h k = ∑' P : monicIrreducible F,
       (polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
 
-/-- **Coefficients of $B_{1,S_h}(u, z)$.** Let $F$ be a finite field with $q$ elements, let $h$
-be a natural number and let $z$ be a complex number. Let $S_h$ be the set of $h$-free monic
-polynomials over $F$ (those divisible by no $P^h$ with $P$ monic irreducible), and $\omega_1(f)$
-the number of distinct monic irreducible factors of $f$ of multiplicity exactly $1$. Write
-$C_{1,S_h}(u, z) = \sum_{f \in S_h} z^{\omega_1(f)} u^{\deg f}$ and
-$B_{1,S_h}(u, z) = Z_q(u)^{-z} C_{1,S_h}(u, z)$, where $Z_q(u)^{-z} = (1 - qu)^z$ is the power
-series with coefficient $q^m (-z)_m / m!$ at $u^m$ and $(x)_m = x(x+1) \cdots (x+m-1)$ is the
-rising factorial. For a natural number $n$, $B_z(n)$ is the coefficient of $u^n$ in
-$B_{1,S_h}(u, z)$, that is,
-$$B_z(n) = \sum_{a=0}^{n} \Bigl(\sum_{f \in S_h,\ \deg f = a} z^{\omega_1(f)}\Bigr)
-\frac{q^{n-a} (-z)_{n-a}}{(n-a)!}.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Section 3.1 (definition preceding Lemma 2). -/
-public noncomputable def hFreeOmegaOneB (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h : ℕ) (z : ℂ) (n : ℕ) : ℂ :=
-  ∑ a ∈ Finset.range (n + 1),
-    (∑ f ∈ (fixedDegreeMonic F a).filter (· ∈ hFree F h), z ^ omegaMult F 1 f) *
-      (Fintype.card F : ℂ) ^ (n - a) * (ascPochhammer ℂ (n - a)).eval (-z) /
-        ((n - a).factorial : ℂ)
-
 /-- **Constant coefficient of $B_{1,S_h}$.** Let $F$ be a finite field with $q$ elements and let
 $h \ge 1$ be a natural number. Let $S_h$ be the set of $h$-free monic polynomials over $F$ (those
 divisible by no $P^h$ with $P$ monic irreducible) and $\omega_1(f)$ the number of distinct monic
@@ -208,27 +187,6 @@ public theorem hFullOmegaHB_zero (F : Type*) [Field F] [Fintype F] [DecidableEq 
     fixedDegreeMonic_zero, Finset.filter_singleton, ite_eq_left (one_mem_hFull F h),
     Finset.sum_singleton, omegaMult_one]
   simp
-
-/-- **Weighted coefficient bound for $B_{1,S_h}$.** Let $F$ be a finite field with $q$ elements,
-let $h \ge 2$ be a natural number, and let $A$ and $\sigma > 1/2$ be real numbers. Let $S_h$ be
-the set of $h$-free monic polynomials over $F$ (those divisible by no $P^h$ with $P$ monic
-irreducible) and $\omega_1(f)$ the number of distinct monic irreducible factors of $f$ of
-multiplicity exactly $1$. For a complex number $z$ and a natural number $a$ let $B_z(a)$ be the
-coefficient of $u^a$ in the formal power series
-$$B_{1,S_h}(u, z) = (1 - qu)^z \sum_{f \in S_h} z^{\omega_1(f)} u^{\deg f},$$
-where $(1 - qu)^z = \sum_{m \ge 0} \binom{z}{m} (-qu)^m$. Then there is a real constant $c$ such
-that for every complex number $z$ with $|z| \le A$ and every natural number $n \ge 2$,
-$$\sum_{a=0}^{n} |B_z(a)|\, q^{-\sigma a} \le c.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 2 (`integers-2025-A9-lem-2`). -/
-public theorem_wanted hFreeOmegaOneB_weighted_sum_bounded
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) (A σ : ℝ)
-    (hσ : 1 / 2 < σ) :
-    ∃ c : ℝ, ∀ z : ℂ, ‖z‖ ≤ A → ∀ n : ℕ, 2 ≤ n →
-      ∑ a ∈ Finset.range (n + 1),
-        ‖hFreeOmegaOneB F h z a‖ / (Fintype.card F : ℝ) ^ (σ * a) ≤ c
 
 /-- **Uniform bound for the weighted coefficients of $B_{h,N_h}(u, z)$.** Let $F$ be a finite
 field with $q$ elements, let $h \ge 2$ be a natural number, and let $A$ and $\sigma$ be real
