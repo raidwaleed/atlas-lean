@@ -9,6 +9,7 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 - [Pure inseparability tested by the shape of every minimal polynomial](minimal-polynomial-test.md)
 - [Elementwise and uniform inseparability exponents](elementwise-and-uniform-inseparability-exponents/README.md)
 - [The purely inseparable elements form an intermediate field](relative-pure-closure.md)
+- [Adjoining all $p$th roots in one step](adjoining-all-pth-roots-in-one-step/README.md)
 
 ## Intermediate fields and finite degree
 
