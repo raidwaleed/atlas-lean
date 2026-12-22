@@ -37,7 +37,7 @@ A good expansion links:
 ## Proof depends on
 
 - [Harmonic conjugate](../../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md)
-- [Argument principle on a piecewise-smooth Jordan contour](argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../winding-number-image-eq-zeros-sub-poles.md)
 - [Jensen's formula](../../../entire-functions/value-distribution-and-zeros/jensen-formula.md)
 - [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
 - [Circle averages of harmonic functions on an annulus](../../../../potential-theory/harmonic-functions-in-the-plane/exists-circle-average-eq-mul-log-add.md)

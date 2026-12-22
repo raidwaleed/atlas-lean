@@ -17,7 +17,7 @@ $$\frac{1}{2\pi i}\oint_{\partial D}H_k(s)\frac{Z'(s)}{Z(s)}\,ds
 
 - [Entireness of the Fourier–Laplace transform for compact support](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
 - [Argument principle with a holomorphic weight](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/weights-and-signed-winding/argument-principle-with-weight.md)
-- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Zeros in a window](window-zeros.md)
 - [Basic properties of the Riemann xi function](../../riemann-xi-function/riemann-xi-entire-functional-equation-an.md)
 - [The xi function in terms of the completed zeta function](../../riemann-xi-function/riemann-xi-eq-mul-completed-riemann-zeta.md)

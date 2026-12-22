@@ -24,7 +24,7 @@ Moreover $\bigl|\theta(T)-\frac T2\log\frac T{2\pi}+\frac T2\bigr|\le1$ for all 
 
 ## Proof depends on
 
-- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Functional equation of the Riemann xi function](../../riemann-xi-function/riemann-xi-one-sub.md)
 - [The xi function in terms of the completed zeta function](../../riemann-xi-function/riemann-xi-eq-mul-completed-riemann-zeta.md)
 - [Effective Stirling estimate for the zero-counting phase](../../../dirichlet-l-functions/zeros-and-the-generalized-riemann-hypothesis/zeros-of-dirichlet-l-functions/zero-counting-log-gamma-estimate.md), for the last assertion

@@ -43,7 +43,7 @@ $$
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Nonvanishing of the gamma function away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 - [Analyticity of the gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/analytic-at-gamma.md)
 - [Zeros of a primitive Dirichlet L-function have real part less than one](re-lt-one-of-lfunction-eq-zero.md)

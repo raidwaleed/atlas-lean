@@ -31,7 +31,7 @@ If $N_f,P_f$ are the numbers of zeros and poles of $f$ in $V$, counted with thei
 ## Related topics
 
 - [Rouché's theorem](../rouche-zero-count-eq.md): the disc version uses a meromorphic function and a holomorphic additive perturbation under a one-sided inequality; the present statement compares two meromorphic functions through their signed counts.
-- [Argument principle on a piecewise-smooth Jordan contour](../../argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md): for a single positively oriented Jordan contour the integral of a logarithmic derivative is the zero count minus the pole count.
+- [Argument principle on a piecewise-smooth Jordan contour](../../winding-number-image-eq-zeros-sub-poles.md): for a single positively oriented Jordan contour the integral of a logarithmic derivative is the zero count minus the pole count.
 
 ## Sources
 

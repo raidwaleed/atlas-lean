@@ -24,7 +24,7 @@ where $\Lambda$ is the von Mangoldt function and $\psi=\Gamma'/\Gamma$. In parti
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Argument principle with a holomorphic weight](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/weights-and-signed-winding/argument-principle-with-weight.md)
 - [Entire Fourier–Laplace transform of a compactly supported integrable function](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
 - [Functional equation of a primitive Dirichlet L-function](../primitive-weil-formula/primitive-functional-equation.md)
