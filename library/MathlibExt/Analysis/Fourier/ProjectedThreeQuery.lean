@@ -68,6 +68,14 @@ the rational and real fields. -/
 def coefficient (K : Type*) [Field K] [CharZero K]
     (f : (I → Bool) → Bool) (S : Finset I) : K := 𝔼 x, sign K (f x) * chi K S x
 
+/-- **The coefficient as an average of signs.** $\hat f(S)$ is the uniform average over inputs
+$x$ of $\pm 1$, the sign of $f(x)$, times the product over $i \in S$ of the signs of $x_i$, where
+true counts as $1$ and false as $-1$. -/
+theorem coefficient_eq_expect_ite (f : (I → Bool) → Bool) (S : Finset I) :
+    coefficient K f S =
+      𝔼 x, (if f x then (1 : K) else -1) * ∏ i ∈ S, (if x i then (1 : K) else -1) := by
+  simp only [coefficient, chi, sign]
+
 /-- **Check three sign replies.**
 Read $f(u),g(y),f(v)$ and accept if the first two signs multiply to the third. The distribution
 of the third query $v$ is specified by the noise kernel, not by this predicate.
@@ -85,6 +93,9 @@ Average over uniform $u,y,v$ the acceptance indicator of `passes`, weighted by t
 kernel $\prod_i(1+(1-2\rho)\,u_i\,y_{h(i)}\,v_i)$ in signs. Per coordinate this gives weight
 $1-\rho$ to $v_i=u_i y_{h(i)}$ and weight $\rho$ to its negative. The definition applies to
 every field element $\rho$.
+In an ordered field, if $0\le\rho\le1$, the weights are nonnegative and average to one, so the
+mass is the probability that the test accepts when each sign is flipped independently with
+probability $\rho$. The identities below need no such range.
 
 Source: Arora and Barak, 8 January 2007 draft, §19.4, test (1), p. 394,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. Averaging the product kernel against
