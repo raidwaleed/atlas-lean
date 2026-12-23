@@ -4,3 +4,6 @@ Let $\alpha$ be a type, $s$ a finite subset of $\alpha$, and $f \colon \alpha \t
 function such that $f(x) \ne 0$ for every $x \in s$. Here $\log x$ means $\ln |x|$ for every
 nonzero real $x$. Then
 $\log\left(\prod_{i \in s} f(i)\right) = \sum_{i \in s} \log(f(i))$.
+
+In particular, for positive gross returns over finitely many periods, the total log return equals
+the sum of the individual log returns.

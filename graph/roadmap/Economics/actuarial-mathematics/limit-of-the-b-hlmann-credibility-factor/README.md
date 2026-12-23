@@ -6,7 +6,7 @@
 - [Sample Mean](sample-mean.md)
 - [Centered Risk](centered-risk.md)
 - [Integral means](integral-means.md)
-- [Integrable squared Error](integrable-squared-error.md)
+- [Every function on a finite space with measurable singletons is integrable under a finite measure](integrable-squared-error.md)
 - [Centered Risk eq](centered-risk-eq.md)
 - [Centered Risk sub optimal](centered-risk-sub-optimal.md)
 - [Is Min On centered Risk iff](is-min-on-centered-risk-iff.md)

@@ -3,3 +3,6 @@
 Let $f \colon \iota \to \mathbb{R}$ be a family of real numbers (where the index type $\iota$ may
 be empty, with the real infimum over an empty index set defined to be $0$) satisfying $0 \le f(i)$
 for every $i \in \iota$. Then $0 \le \inf_{i \in \iota} f(i)$.
+
+In particular, the nearest-neighbour gap of any observation is nonnegative, with gap zero if there
+is no other observation.

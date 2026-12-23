@@ -3,3 +3,6 @@
 Let $\alpha$ be a type with decidable equality, $l$ a finite list of elements of $\alpha$, and
 $a \in \alpha$. Then $a$ belongs to the finite set formed by deduplicating $l$ if and only if
 $a$ occurs in $l$.
+
+In particular, a bid belongs to the greedy allocation exactly when it occurs in the list of accepted
+bids.

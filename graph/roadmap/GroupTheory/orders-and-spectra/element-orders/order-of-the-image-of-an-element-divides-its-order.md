@@ -3,6 +3,8 @@
 Let $G$ and $H$ be [monoids](../../semigroups-and-monoids/monoid-structure-and-transport/monoids/README.md), and let $\alpha\colon G\to H$ preserve multiplication and the identity. Write $o(x)$ for the [order](order-of-an-element.md) of an element $x$, with $o(x)=0$ for elements of infinite order. Then $o(\alpha(g))\mid o(g)$ for every $g\in G$.
 
 In particular, if $\alpha$ is a [homomorphism](../../semigroups-and-monoids/group-homomorphism.md) of [groups](../../group-basics/group.md) and $g$ has finite order $n$, then $\alpha(g)$ has finite order dividing $n$.
+In particular, in the unit group of $\mathbb{Z}/m\mathbb{Z}$, the order of an element modulo any
+subgroup divides the element’s full order.
 
 ## Sources
 

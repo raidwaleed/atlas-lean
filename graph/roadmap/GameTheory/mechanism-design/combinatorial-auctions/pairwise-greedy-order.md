@@ -4,3 +4,6 @@ Let $\alpha$ be a type and $r$ a decidable, total, and transitive binary relatio
 For every finite list $l$ of elements of $\alpha$, the list obtained by sorting $l$ with
 insertion sort with respect to $r$ satisfies the pairwise relation $r$: whenever an element $a$
 appears before an element $b$ in the sorted list, one has $r(a, b)$.
+
+In particular, in the greedy scan of finitely many bids with linearly ordered keys, every earlier
+bid has key at least as large as every later bid.
