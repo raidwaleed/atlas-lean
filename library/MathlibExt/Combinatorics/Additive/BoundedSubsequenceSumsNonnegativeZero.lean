@@ -43,8 +43,8 @@ terms, and $L$ is the Yang–Chen bound.
 
 Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
 (2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`),
-stated there with $\alpha \ge 1$; the general case is derived here. -/
-public theorem card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 ≤ m)
+stated there with $m \ge 1$ and $\alpha \ge 1$; the general case is derived here. -/
+public theorem card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ}
     (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ)
     (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
     (∀ b : Fin m → ℤ, StrictMono b → (∀ i, 0 < b i) →
@@ -56,7 +56,6 @@ public theorem card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 �
           (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
         yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) := by
   -- Keep Mistri's hypothesis on the number of distinct terms.
-  have _ := hm
   let r := Fin.cons (h - α - β + t 0) (Fin.tail t)
   have hr : ∀ i, 0 < r i := by
     intro i

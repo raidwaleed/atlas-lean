@@ -359,11 +359,10 @@ column $i$ and $1$ in every other column.
 
 Source: Florian Pausinger, "Counting Appearances of Integers in
 Sets of Arithmetic Progressions", Theorem 2. -/
-theorem freeCount_distinct_primes (k : ℕ) (hk : 2 ≤ k)
+theorem freeCount_distinct_primes (k : ℕ)
     (p : Fin k → ℕ) (hprime : ∀ i, (p i).Prime)
     (hinj : Function.Injective p) (r : Fin k → ℕ) :
     (freeCount p r : ℤ) = borderedOnesDiagDet p := by
-  have _ := hk -- Both computations work even for fewer than two primes.
   rw [freeCount_eq_prod k p r hprime hinj, Nat.cast_prod,
     borderedOnesDiagDet_eq_det_snoc_one]
   let q : Fin (k + 1) → ℕ := Fin.snoc p 1

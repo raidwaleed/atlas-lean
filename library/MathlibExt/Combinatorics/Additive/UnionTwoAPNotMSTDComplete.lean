@@ -2319,8 +2319,8 @@ public theorem not_isMSTDSet_union_two_ap_overlap (x₁ x₂ d₁ d₂ : ℝ) (m
             rw [hx_red, hq₁_eq2, hr₁_eq1]; norm_num
           exact not_isMSTDSet_intervalAP_overlap_half n m₂ d₀ t₁ x hn3 hm₂2 hd2 hdn1
             hx_half hx_lt_n1
-        · exact not_isMSTDSet_intervalAP_overlap_of_den_ne_two n m₂ d₀ x hn3 hm₂2 hd2 hdn1
-            (Or.inr ⟨t₁, r₁, q₁, hr₁_pos, hr₁_lt, hq₁_eq2, hcop_r₁, hx_red⟩) hx₀ hx_lt_n1
+        · exact not_isMSTDSet_intervalAP_overlap_of_den_ne_two n m₂ d₀ x hn3 hd2
+            (Or.inr ⟨t₁, r₁, q₁, hr₁_pos, hr₁_lt, hq₁_eq2, hcop_r₁, hx_red⟩) hx₀
   · -- q₂ ≥ 2! Reduce p₂ mod q₂!
     have hq₂2 : 2 ≤ q₂ := by omega
     let r₂ := p₂ % q₂

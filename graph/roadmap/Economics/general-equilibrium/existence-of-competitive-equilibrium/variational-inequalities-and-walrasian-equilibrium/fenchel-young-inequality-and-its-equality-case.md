@@ -1,6 +1,6 @@
 # Fenchel–Young inequality and its equality case
 
-Let $f$ be a proper lower semicontinuous convex function on $\mathbb{R}^n$, with effective domain $\operatorname{dom} f = \{v : f(v) < \infty\}$, and let
+Let $f : \mathbb{R}^n \to (-\infty, \infty]$ (dropping properness beyond $f(v) < \infty$, lower semicontinuity, and convexity is derived here), with effective domain $\operatorname{dom} f = \{v : f(v) < \infty\}$, and let
 
 $$f^*(w) = \sup_{u \in \mathbb{R}^n} \big(w \cdot u - f(u)\big)$$
 

@@ -35,7 +35,7 @@ example : (Matrix.of (fun i j : Fin 4 =>
 
 -- Client example with a different residue choice from the independent two-prime check.
 example : (freeCount ![3, 2] ![7, 4] : ℤ) = 2 := by
-  rw [freeCount_distinct_primes 2 (by decide) ![3, 2] (by decide) (by decide) ![7, 4]]
+  rw [freeCount_distinct_primes 2 ![3, 2] (by decide) (by decide) ![7, 4]]
   decide
 
 end MathlibExtTest.NumberTheory.CountingAppearancesProgressionsFreeCountDistinctPrimes

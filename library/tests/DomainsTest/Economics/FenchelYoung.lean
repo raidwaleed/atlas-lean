@@ -102,8 +102,7 @@ example :
       ∀ u, coordinateAbs v + (⟪w, u - v⟫_ℝ : ℝ) ≤ coordinateAbs u := by
   dsimp only
   have h := fenchelYoung_inequality_eq_iff coordinateAbs
-    (fun _ => EReal.coe_ne_bot _) ⟨EuclideanSpace.single 0 2, EReal.coe_ne_top _⟩
-    coordinateAbs_convex coordinateAbs_lsc
+    (fun _ => EReal.coe_ne_bot _)
     (EuclideanSpace.single 0 2) (EuclideanSpace.single 0 1) (EReal.coe_ne_top _)
   have heq : coordinateAbs (EuclideanSpace.single (0 : Fin 2) 2) +
       fenchelConj coordinateAbs (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) 1)) -
@@ -120,8 +119,7 @@ example :
       ¬ ∀ u, coordinateAbs v + (⟪w, u - v⟫_ℝ : ℝ) ≤ coordinateAbs u := by
   dsimp only
   have h := fenchelYoung_inequality_eq_iff coordinateAbs
-    (fun _ => EReal.coe_ne_bot _) ⟨EuclideanSpace.single 0 2, EReal.coe_ne_top _⟩
-    coordinateAbs_convex coordinateAbs_lsc
+    (fun _ => EReal.coe_ne_bot _)
     (EuclideanSpace.single 0 (-2)) (EuclideanSpace.single 0 1) (EReal.coe_ne_top _)
   have hgap : coordinateAbs (EuclideanSpace.single (0 : Fin 2) (-2)) +
       fenchelConj coordinateAbs (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) 1)) -
@@ -142,8 +140,7 @@ example :
       ¬ ∀ u, coordinateAbs v + (⟪w, u - v⟫_ℝ : ℝ) ≤ coordinateAbs u := by
   dsimp only
   have h := fenchelYoung_inequality_eq_iff coordinateAbs
-    (fun _ => EReal.coe_ne_bot _) ⟨EuclideanSpace.single 0 2, EReal.coe_ne_top _⟩
-    coordinateAbs_convex coordinateAbs_lsc
+    (fun _ => EReal.coe_ne_bot _)
     (EuclideanSpace.single 0 2) (EuclideanSpace.single 0 2) (EReal.coe_ne_top _)
   have hgap : coordinateAbs (EuclideanSpace.single (0 : Fin 2) 2) +
       fenchelConj coordinateAbs (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) 2)) -

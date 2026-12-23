@@ -50,7 +50,7 @@ https://doi.org/10.1007/s00285-020-01542-6, Section 1 (Definition 1 and equation
 homogeneous NIMFA (4), and the steady state of Definition 2, equation (3)). -/
 public theorem nimfa_equations {V : Type*} [Fintype V]
     (G : SimpleGraph V)
-    (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
+    (β δ : ℝ) (hδ : 0 < δ) :
     let A := G.adjMatrix ℝ
     let C := β • A
     let e := fun _ : V => δ
@@ -62,7 +62,6 @@ public theorem nimfa_equations {V : Type*} [Fintype V]
       ∀ i, E i = 1 - 1 / (1 + τ * ∑ j, A i j * E j))
     := by
   dsimp only
-  have _ := hβ
   have hfield (p : V → ℝ) (i : V) :
       LevinsNetwork.field (β • G.adjMatrix ℝ) (fun _ => δ) p i =
         -δ * p i + β * (1 - p i) * ∑ j, G.adjMatrix ℝ i j * p j := by

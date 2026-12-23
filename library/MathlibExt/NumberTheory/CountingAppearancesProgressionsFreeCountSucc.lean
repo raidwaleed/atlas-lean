@@ -41,12 +41,11 @@ $\mathrm{free}(k+1) = (p_{k+1} - 1) \cdot \mathrm{free}(k)$.
 
 Source: Florian Pausinger, "Counting Appearances of Integers in
 Sets of Arithmetic Progressions", Lemma 3. -/
-public theorem freeCount_firstPrimes_succ (k : ℕ) (hk : 1 ≤ k)
+public theorem freeCount_firstPrimes_succ (k : ℕ)
     (r : Fin (k + 1) → ℕ) :
     freeCount (firstPrimes (k + 1)) r =
       (Nat.nth Nat.Prime k - 1) *
         freeCount (firstPrimes k) (r ∘ Fin.castSucc) := by
-  have _ := hk -- The product argument also covers the empty product.
   have hprod (m : ℕ) (s : Fin m → ℕ) : freeCount (firstPrimes m) s =
       ∏ i, (firstPrimes m i - 1) := by
     have hp (i : Fin m) : (firstPrimes m i).Prime :=

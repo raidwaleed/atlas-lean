@@ -89,15 +89,13 @@ example : let A := realIntervalSet 3 ∪ realAPSet (Real.sqrt 2) 2 2
 
 example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (1 / 3) 2 2) := by
   apply not_isMSTDSet_intervalAP_overlap_of_den_ne_two 3 2 2 (1 / 3)
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
   · exact Or.inr ⟨0, 1, 3, by decide, by decide, by decide, by decide, by norm_num⟩
-  · norm_num
   · norm_num
 
 example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (Real.sqrt 2) 2 2) := by
-  apply not_isMSTDSet_intervalAP_overlap_of_den_ne_two 3 2 2 (Real.sqrt 2)
-    (by decide) (by decide) (by decide) (by decide) (Or.inl irrational_sqrt_two)
-  · exact Real.sqrt_pos.2 (by norm_num)
-  · norm_num
+  exact not_isMSTDSet_intervalAP_overlap_of_den_ne_two 3 2 2 (Real.sqrt 2)
+    (by decide) (by decide) (Or.inl irrational_sqrt_two)
+    (Real.sqrt_pos.2 (by norm_num))
 
 end MetaMathlibExt

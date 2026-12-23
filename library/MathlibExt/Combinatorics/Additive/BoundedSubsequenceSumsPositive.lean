@@ -37,7 +37,7 @@ Yang–Chen bound.
 
 Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
 (2024), Article A116, Theorem 13 (`integers-2024-A116-thm-13`). -/
-public theorem card_boundedSubsequenceSums_ge_of_pos {k : ℕ} (hk : 2 ≤ k)
+public theorem card_boundedSubsequenceSums_ge_of_pos {k : ℕ}
     (t : Fin k → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α)
     (hαβ : α + β + 1 ≤ h) :
     (∀ b : Fin k → ℤ, StrictMono b → (∀ i, 0 < b i) →
@@ -47,7 +47,6 @@ public theorem card_boundedSubsequenceSums_ge_of_pos {k : ℕ} (hk : 2 ≤ k)
       ((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
         yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) := by
   -- Keep the source's named hypothesis, although the reduction does not need it.
-  have _ := hk
   let r : Fin (k + 1) → ℕ := Fin.cons (h - α - β) t
   have hr (i : Fin (k + 1)) : 0 < r i :=
     Fin.cases (show 0 < h - α - β by omega) ht i

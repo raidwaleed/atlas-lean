@@ -46,15 +46,13 @@ Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmeti
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 15
 (`integers-2026-A58-lem-15`). -/
 public theorem not_isMSTDSet_intervalAP_overlap_of_den_ne_two (n m d : ℕ) (x : ℝ)
-    (hn : 3 ≤ n) (hm : 2 ≤ m) (hd₁ : 2 ≤ d)
-    (hd₂ : d ≤ n - 1)
+    (hn : 3 ≤ n) (hd₁ : 2 ≤ d)
     (hxform : Irrational x ∨ ∃ s p q : ℕ, 0 < p ∧ p < q ∧ q ≠ 2 ∧ Nat.Coprime p q ∧
       x = s + (p : ℝ) / q)
-    (hx₀ : 0 < x) (hx₁ : x < (n : ℝ) - 1) :
+    (hx₀ : 0 < x) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m (d : ℝ)) := by
   classical
   -- The upper bounds and the lower bound on m retain the hypotheses of Lemma 15.
-  have _ := And.intro hm (And.intro hd₂ hx₁)
   have hxZ : (∀ k : ℤ, x ≠ k) ∧ (∀ k : ℤ, 2 * x ≠ k) := by
     rcases hxform with hirr | ⟨s, p, q, hp, hpq, hq, hc, hx⟩
     · exact ⟨hirr.ne_int, fun k => by simpa using (hirr.natCast_mul (m := 2) (by decide)).ne_int k⟩

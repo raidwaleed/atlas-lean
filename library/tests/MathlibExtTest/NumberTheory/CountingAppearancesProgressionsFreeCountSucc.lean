@@ -23,7 +23,7 @@ example : freeCount (firstPrimes 2) ![3, 5] = 2 := by
     funext i
     rw [Fin.eq_zero i]
     simp [firstPrimes, Nat.nth_prime_zero_eq_two]
-  rw [freeCount_firstPrimes_succ 1 (by decide), Nat.nth_prime_one_eq_three, h]
+  rw [freeCount_firstPrimes_succ 1, Nat.nth_prime_one_eq_three, h]
   decide
 
 -- At the next step the residue 12 represents 2 modulo 5.
@@ -31,7 +31,7 @@ example : freeCount (firstPrimes 3) ![0, 2, 12] = 8 := by
   have h : firstPrimes 2 = ![2, 3] := by
     funext i
     fin_cases i <;> simp [firstPrimes, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three]
-  rw [freeCount_firstPrimes_succ 2 (by decide), Nat.nth_prime_two_eq_five, h]
+  rw [freeCount_firstPrimes_succ 2, Nat.nth_prime_two_eq_five, h]
   decide
 
 end MathlibExtTest.NumberTheory.CountingAppearancesProgressionsFreeCountSucc
