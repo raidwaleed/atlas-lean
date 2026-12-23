@@ -3,6 +3,7 @@
 - [Absolute continuity and the Radon–Nikodym density](absolute-continuity-and-the-radon-nikodym-density.md)
 - [Integrating against a Radon–Nikodym derivative](lintegral-rn-deriv-mul.md)
 - [Radon–Nikodym derivative as a ratio of densities](rn-deriv-eq-div-rn-deriv-add.md)
+- [Radon–Nikodym derivatives under measurable embeddings](rn-deriv-map.md)
 - [Absolute continuity without a counting density](absolute-continuity-without-a-counting-density.md)
 - [Log-likelihood ratios](log-likelihood-ratios/README.md)
 
