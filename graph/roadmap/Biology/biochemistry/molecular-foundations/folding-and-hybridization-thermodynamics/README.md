@@ -11,6 +11,8 @@ Two-state and cooperative models of conformational transitions: the two-state un
 - [Transfer-matrix identity and eigenvalues for the Zimm–Bragg model](zimm-bragg-transfer-matrix-identity.md)
 - [Zimm–Bragg partition function and its long-chain limit](zimm-bragg-long-chain-limit.md)
 - [Zipper (single-stretch) approximation of the helix–coil transition](zipper-model-of-the-helix-coil-transition.md)
+- [Nearest-neighbor doublet counts in a DNA duplex](dna-duplex-doublet-counts.md)
+- [Self-complementary DNA strands](self-complementary-dna-strands.md)
 - [Nearest-neighbor model of DNA duplex stability](nearest-neighbor-model-of-duplex-stability.md)
 - [Two-state melting temperature of an oligonucleotide duplex](two-state-duplex-melting-temperature.md)
 - [Strand-count midpoint of oligonucleotide duplex formation](duplex-strand-count-midpoint.md)

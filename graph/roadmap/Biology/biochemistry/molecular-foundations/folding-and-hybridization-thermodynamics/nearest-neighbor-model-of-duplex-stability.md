@@ -25,6 +25,8 @@ Undergraduate to graduate biochemistry. NN parameters are the basis of melting-t
 ## Depends on
 
 - [Nearest-neighbor doublet counts](nearest-neighbor-doublet-counts.md)
+- [Nearest-neighbor doublet counts in a DNA duplex](dna-duplex-doublet-counts.md)
+- [Self-complementary DNA strands](self-complementary-dna-strands.md)
 
 ## Proof depends on
 
@@ -34,11 +36,12 @@ None.
 
 Worked check: for the source's example $5'$-CGTTGA-$3'$ paired with its complement (ends C·G and A·T, so each initiation term occurs once; doublets CG/GC, GT/CA, TT/AA$=$AA/TT, TG/AC$=$CA/GT, GA/CT; not self-complementary), the unified $\Delta G^\circ_{37}$ values sum to $-7.36$ kcal/mol for the stacks and $+0.98+1.03$ for initiation, giving $-5.35$ kcal/mol as in the source's Fig. 1.
 
-A possible convention, not adopted here, would count one initiation term per duplex end; the worked example above has one end of each kind and cannot test it.
+For the parameter set `all97`, Dumousseau et al. say that initiation depends on the counts of terminal A·T and G·C pairs. They do not specify in that passage whether two ends of the same kind contribute twice the corresponding tabulated value. The mixed-end example above cannot test this rule.
 
-Remaining decomposition before the page can be marked ready: (i) a source that states, in readable form, how initiation is applied when both ends carry the same kind of terminal pair (the 1998 paper's ref. 22 or a later unified review), before same-class duplexes can be evaluated on this page; (ii) a definition page for self-complementarity; (iii) separate model pages for salt corrections and for RNA and triplex parameters. See also [identifiable linear combinations of stacking parameters](identifiable-stacking-parameter-combinations.md).
+Remaining decomposition before the page can be marked ready: (i) a source that states, in readable form, how initiation is applied when both ends carry the same kind of terminal pair (the 1998 paper's ref. 22 or a later unified review), before same-class duplexes can be evaluated on this page; (ii) separate model pages for salt corrections and for RNA and triplex parameters. See also [identifiable linear combinations of stacking parameters](identifiable-stacking-parameter-combinations.md).
 
 ## Sources
 
+- M. Dumousseau, N. Rodriguez, N. Juty and N. Le Novère, “MELTING, a flexible platform to predict the melting temperatures of nucleic acids”, *BMC Bioinformatics* 13 (2012), 101, <https://doi.org/10.1186/1471-2105-13-101> (PMC3733425.1, CC BY 2.0), Discussion, “Accuracy of the predictions and flexibility of MELTING 5”, first paragraph (terminal-pair counts in `all97`, contrasted with `bre86`).
 - J. SantaLucia Jr., "A unified view of polymer, dumbbell, and oligonucleotide DNA nearest-neighbor thermodynamics", *Proceedings of the National Academy of Sciences USA* 95(4) (1998), 1460–1465, [doi.org](https://doi.org/10.1073/pnas.95.4.1460); open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC19045/), Eq. 1 and its definitions (total $\Delta G^\circ_{37}$ with the two initiation parameters, ten NN terms and the symmetry term $+0.43$ kcal/mol for self-complementary duplexes), Eq. 2 ($\Delta G=\Delta H-T\Delta S$), Fig. 1 (worked example), Tables 1–2 (unified parameters and symmetry correction $-1.4$ e.u., with the Table 1 footnote on the initiation format); the displayed equations are rendered as images and were reconstructed from the surrounding definitions.
 - J. Conde, N. Oliva, M. Atilano, H. S. Song and N. Artzi, "Self-assembled RNA-triple-helix hydrogel scaffold for microRNA modulation in the tumour microenvironment", *Nature Materials* 15(3) (2016), 353–363, [doi.org](https://doi.org/10.1038/nmat4497); author manuscript read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC6594154/) (context only).
