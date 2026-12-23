@@ -41,19 +41,19 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.Karp (edgeGraph)
 
-private abbrev Edges := List (ℕ × ℕ)
-private abbrev Table := List (ℕ × ℕ × ℕ)
+public abbrev Edges := List (ℕ × ℕ)
+public abbrev Table := List (ℕ × ℕ × ℕ)
 private abbrev Cert := Edges × List ℕ × List ℕ × Table
 
-private def Enumerates (n : ℕ) (V : List ℕ) : Prop :=
+@[expose] public def Enumerates (n : ℕ) (V : List ℕ) : Prop :=
   0 ∈ V ∧ ∀ v ∈ V, v < n ∧ (v + 1 = n ∨ ∃ w ∈ V, v + 1 = w)
 
-private def JoinedByEdge (E : Edges) (v w : ℕ) : Prop :=
+@[expose] public def JoinedByEdge (E : Edges) (v w : ℕ) : Prop :=
   ¬ v = w ∧ ((v, w) ∈ E ∨ (w, v) ∈ E)
 
 /-- Each record `(r, v, d)` claims `v` is at level `d` from `r`. Check totality, a descent
 from each non-root and a one-sided bound on the level increase for every ordered adjacent pair. -/
-private def Levels (n : ℕ) (E : Edges) (V : List ℕ) (T : Table) : Prop :=
+@[expose] public def Levels (n : ℕ) (E : Edges) (V : List ℕ) (T : Table) : Prop :=
   (∀ r ∈ V, ∀ v ∈ V, ∃ a ∈ T, a.1 = r ∧ a.2.1 = v) ∧
   (∀ a ∈ T, a.1 < n ∧ a.2.1 < n ∧
     ((a.1 = a.2.1 ∧ a.2.2 = 0) ∨ (¬ a.1 = a.2.1 ∧
@@ -305,13 +305,13 @@ private theorem Enumerates.mem (h : Enumerates n V) (v : Fin n) : v.val ∈ V :=
     · omega
     · exact he.symm ▸ hw
 
-private theorem Levels.record (h : Levels n E V T) (hv : Enumerates n V) (r v : Fin n) :
+public theorem Levels.record (h : Levels n E V T) (hv : Enumerates n V) (r v : Fin n) :
     ∃ d, (r.val, v.val, d) ∈ T := by
   obtain ⟨⟨s, w, d⟩, ht, hr, he⟩ := h.1 _ (hv.mem r) _ (hv.mem v)
   exact ⟨d, by simpa only [← hr, ← he] using ht⟩
 
 -- Following decreasing labels both proves reachability and bounds the distance from above.
-private theorem Levels.reach (h : Levels n E V T) (r v : Fin n) {d : ℕ}
+public theorem Levels.reach (h : Levels n E V T) (r v : Fin n) {d : ℕ}
     (ha : (r.val, v.val, d) ∈ T) :
     (edgeGraph n E).Reachable r v ∧ (edgeGraph n E).dist r v ≤ d := by
   induction d using Nat.strong_induction_on generalizing v with
@@ -330,7 +330,7 @@ private theorem Levels.reach (h : Levels n E V T) (r v : Fin n) {d : ℕ}
       exact ⟨hr.trans hadj.reachable, by omega⟩
 
 -- Along a shortest walk, no label can exceed the number of steps from the root.
-private theorem Levels.exact_dist (h : Levels n E V T) (hv : Enumerates n V)
+public theorem Levels.exact_dist (h : Levels n E V T) (hv : Enumerates n V)
     (hc : (edgeGraph n E).Connected) (r v : Fin n) {d : ℕ} (ha : (r.val, v.val, d) ∈ T) :
     d = (edgeGraph n E).dist r v := by
   refine le_antisymm ?_ (h.reach r v ha).2
@@ -397,7 +397,7 @@ private theorem sound {i : GeodeticSetInstance} {c : Cert} (h : Accept i c) :
 
 /-! ### Constructing a short certificate -/
 
-private noncomputable def distances (n : ℕ) (E : Edges) : Table :=
+public noncomputable def distances (n : ℕ) (E : Edges) : Table :=
   (Finset.univ : Finset (Fin n × Fin n)).toList.map fun p =>
     (p.1.val, p.2.val, (edgeGraph n E).dist p.1 p.2)
 
@@ -405,7 +405,7 @@ private theorem mem_distances (r v : Fin n) :
     (r.val, v.val, (edgeGraph n E).dist r v) ∈ distances n E :=
   List.mem_map.mpr ⟨(r, v), by simp, rfl⟩
 
-private theorem distances_levels (hc : (edgeGraph n E).Connected) :
+public theorem distances_levels (hc : (edgeGraph n E).Connected) :
     Levels n E (List.range n) (distances n E) := by
   refine ⟨fun r hr v hv => ?_, fun a ha => ?_, fun a ha b hb => ?_⟩
   · exact ⟨_, mem_distances ⟨r, List.mem_range.mp hr⟩ ⟨v, List.mem_range.mp hv⟩, rfl, rfl⟩
@@ -446,7 +446,7 @@ private theorem vertex_bound (hc : (edgeGraph n E).Connected) : n ≤ 2 * E.leng
     · exact Or.inr (List.mem_map.mpr ⟨_, h, rfl⟩)
   simpa [L, two_mul] using (Finset.card_le_card hsub).trans (List.toFinset_card_le L)
 
-private theorem distances_length (hc : (edgeGraph n E).Connected) :
+public theorem distances_length (hc : (edgeGraph n E).Connected) :
     (bitEncode (distances n E)).length ≤ n * n * (2 * (5 * n + 2) + 1) := by
   have hl : (distances n E).length = n * n := by simp [distances]
   rw [← hl]
