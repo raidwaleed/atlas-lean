@@ -10,6 +10,7 @@
 - [What the diagonal of a Dirichlet Green kernel determines](what-the-diagonal-of-a-dirichlet-green-kernel-detects.md)
 - [Interior Green kernel at large nonreal energy](interior-green-kernel-at-large-nonreal-energy.md)
 - [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
+- [Recovering two ODE coefficients from one Dirichlet Green kernel](recovering-ode-coefficients-from-a-dirichlet-kernel.md)
 - [Interior initial data for the Sturm–Liouville equation](interior-initial-data.md)
 - [Uniform bounds for interior solutions and their quasi-derivatives](interior-solution-bounds.md)
 - [Multiplicity bound for ordered solution kernels](ordered-solution-kernels.md) assumes an ordered representation by solution kernels. The matrix construction below uses interval projections instead.
