@@ -22,7 +22,7 @@ Missing proof prerequisite: Whitehead's theorem, that a map of connected CW comp
 - [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md)
 - [Long exact sequence of homotopy groups of a pair](../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
 - [A homotopy equivalence between topological spaces induces isomorphisms on all singular homology groups](../homology-cohomology/singular-homology/homotopy-equivalence-homology-isomorphism.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 
 ## Sources
 

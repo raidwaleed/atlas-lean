@@ -19,7 +19,7 @@ No CW structure is assumed on $X$ or $Y$.
 - [Mapping cylinder](../homotopy-theory/mapping-cylinders/mapping-cylinder.md)
 - [The mapping cylinder deformation retracts onto its target](../homotopy-theory/mapping-cylinders/deformation-retraction.md)
 - [A homotopy equivalence between topological spaces induces isomorphisms on all singular homology groups](../homology-cohomology/singular-homology/homotopy-equivalence-homology-isomorphism.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md)
 - [Long exact sequence of homotopy groups of a pair](../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
 - [Relative Hurewicz theorem: if (X, A) is (n−1)-connected with A simply connected and nonempty and n ≥ 2, then H_i(X, A) = 0 for i < n and the Hurewicz map π_n(X, A) → H_n(X, A) is an isomorphism](../homology-cohomology/hurewicz-theorem/relative-hurewicz-theorem.md), applied to the mapping cylinder of $f$ and the copy of $X$ in it

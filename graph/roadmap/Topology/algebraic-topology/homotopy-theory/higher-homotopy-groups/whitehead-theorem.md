@@ -19,7 +19,7 @@ If $f$ is the inclusion of a [subcomplex](../cw-subcomplex.md) $X$ of $Y$, then 
 - [Cellular approximation theorem: every map of CW complexes is homotopic to a cellular map, by a homotopy that is stationary on any subcomplex on which the map is already cellular](../cellular-approximation-theorem.md)
 - [Mapping cylinder](../mapping-cylinders/mapping-cylinder.md)
 - [The mapping cylinder deformation retracts onto its target](../mapping-cylinders/deformation-retraction.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](homotopy-equivalence-homotopy-groups.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 
 ## Expansion
 

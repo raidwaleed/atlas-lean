@@ -51,7 +51,7 @@ the left.
 ## Proof depends on
 
 - [Deformation retraction of a mapping cylinder onto its target](../../homotopy-theory/mapping-cylinders/deformation-retraction.md)
-- [Homotopy equivalences induce isomorphisms on homotopy groups](../../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [Homotopy equivalences induce isomorphisms on homotopy groups](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
 - [Compression lemma for CW pairs](../../homotopy-theory/higher-homotopy-groups/homotopy-compression-lemma.md)
 - [Products of quotient maps with a locally compact factor](../../../not-yet-classified/quotient-product/prod-map-right.md)

@@ -30,7 +30,7 @@ For simply connected $X$ and $Y$, item 1 says that a map which is an isomorphism
 
 - [Whitehead’s theorem: a weak homotopy equivalence of CW complexes is a homotopy equivalence](whitehead-theorem.md)
 - [A map of simply connected spaces inducing isomorphisms on integral homology is a weak homotopy equivalence](../../simply-connected-spaces/homology-isomorphism-of-simply-connected-spaces-is-a-weak-equivalence.md), applied to $\tilde f$, for the "if" direction of item 1
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](homotopy-equivalence-homotopy-groups.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../../homology-cohomology/singular-homology/weak-equivalence-homology-isomorphism.md)
 - [Is Serre Fibration of is Covering Map](../serre-fibrations/is-serre-fibration-of-is-covering-map.md), for the higher homotopy groups of a cover
 - [Homology with coefficients in the fibres of a universal cover is the homology of the cover](../../covering-spaces-and-quotient-coverings/local-coefficient-homology-of-a-universal-cover.md), for item 2

@@ -28,7 +28,7 @@ principal bundle and the pullback along the composite.
 
 - [Products of CW complexes](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 - [Deformation retraction relative to a subspace](../../homotopy-theory/homotopy-relative-to-a-subspace.md)
-- [Homotopy equivalences induce isomorphisms on homotopy groups](../../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [Homotopy equivalences induce isomorphisms on homotopy groups](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [Extending principal bundle morphisms across a CW pair](principal-bundle-morphism-extension.md)
 - [Morphisms of principal bundles are isomorphisms](principal-bundle-morphism.md)
 
