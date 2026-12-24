@@ -50,25 +50,10 @@ public import MathlibExt.NumberTheory.OeisA179537
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.OeisA179537Defs
 public import MathlibExt.NumberTheory.OeisA179537WeightedPrimeCongruenceHolds
+public import MathlibExt.NumberTheory.OeisA179537SplitPrimeCongruenceHolds
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisA179537Wanted
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 1: for every prime p with (p/7) = 1 and all integers
-x, y with p = x² + 7y², ∑_{k<p} (−1)^k a(k) ≡ 4x² − 2p (mod p²). -/
-def splitPrimeCongruence : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime],
-    letI : Fact (Nat.Prime 7) := ⟨by decide⟩
-    ∀ (_h_leg : legendreSym 7 p = 1)
-      (x y : ℤ) (_h_sq : (p : ℤ) = x ^ 2 + 7 * y ^ 2),
-    (∑ k ∈ Finset.range p, (-1 : ℤ) ^ k * a k) ≡
-      4 * x ^ 2 - 2 * (p : ℤ) [ZMOD (p : ℤ) ^ 2]
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 1: for every prime p with (p/7) = 1 and all integers
-x, y with p = x² + 7y², ∑_{k<p} (−1)^k a(k) ≡ 4x² − 2p (mod p²).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
-public theorem_wanted splitPrimeCongruence_holds : splitPrimeCongruence
 
 end MathlibExt.NumberTheory.OeisA179537Wanted
