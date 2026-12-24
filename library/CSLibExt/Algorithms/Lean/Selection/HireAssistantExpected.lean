@@ -58,7 +58,9 @@ private theorem map_ofFn_eq {n : ℕ} {β γ : Type*} (g : Fin n → γ)
     (List.ofFn g).map h = List.ofFn (fun i => h (g i)) := by
   simp [List.ofFn_eq_map, List.map_map, Function.comp_def]
 
-private theorem zipIdx_ofFn {n : ℕ} {γ : Type*} (f : Fin n → γ) :
+/-- For any `f : Fin n → γ`, indexing the list of its values from zero gives the list
+of pairs `(f i, i.val)` in order of increasing `i`. -/
+public theorem zipIdx_ofFn {n : ℕ} {γ : Type*} (f : Fin n → γ) :
     (List.ofFn f).zipIdx = List.ofFn (fun i => (f i, i.val)) := by
   apply List.ext_getElem
   · simp
@@ -169,7 +171,7 @@ private theorem card_filter_isRecord (xs : List α) (hxs : xs.Nodup)
     intro j hj j' hj' hne
     have hjle : j ≤ i := Finset.mem_Iic.mp (Finset.mem_coe.mp hj)
     have hj'le : j' ≤ i := Finset.mem_Iic.mp (Finset.mem_coe.mp hj')
-    show Disjoint (prefixMaxSet xs i j) (prefixMaxSet xs i j')
+    change Disjoint (prefixMaxSet xs i j) (prefixMaxSet xs i j')
     rw [Finset.disjoint_left]
     intro σ hσ hσ'
     rw [mem_prefixMaxSet] at hσ hσ'
