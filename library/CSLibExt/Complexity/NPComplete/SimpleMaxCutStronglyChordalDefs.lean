@@ -17,13 +17,13 @@ public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 /-!
 # SIMPLE MAX CUT for strongly chordal graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalWanted` use, moved here unchanged so
+The definitions that `CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalMemNP` and
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalHardness` use, moved here unchanged so
 that their proofs can import them. This restricts MAXIMUM CUT (`MaxCutDefs`) to instances whose
 graph is strongly chordal (`StronglyChordalSplitHamiltonianPath.IsStronglyChordal`), with a
 positive bound. The instance, the edge-list conditions and the question are unchanged.
-Undecodable strings and malformed instances are rejected. The original problem credits remain in
-`WantedExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalWanted`.
+Undecodable strings and malformed instances are rejected. The original problem credits are in
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutStronglyChordalMemNP`.
 -/
 
 @[expose] public section
