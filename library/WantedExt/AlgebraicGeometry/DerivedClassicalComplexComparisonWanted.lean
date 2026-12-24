@@ -72,13 +72,6 @@ def_wanted classical_affine_etale_module_source
   AffineEtaleModuleSource O A
 
 
-/-- Transport only the native endpoint equalities of every edge's actual interval image. -/
-def_wanted classical_scalar_frame_edge_maps (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (I : ScalarFrameInterval r) (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k) :
-  ScalarFrameEdgeMaps I P A
-
 /-- Assemble the prescribed ordinary/sheaf realizations and preservation of the actual field-Ext locus. -/
 def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
