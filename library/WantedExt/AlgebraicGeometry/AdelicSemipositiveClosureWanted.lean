@@ -42,12 +42,6 @@ open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
 
-/-- Given the actual standard places, every archimedean valued point has a normalized extension. -/
-public def_wanted archimedeanPoints {K : Type} [Field K] {A : AdelicField K}
-    (X : Over (Spec (.of K)))
-    (P : ∀ (v : A.places), IsArchimedean v → StandardArchimedeanPlace (A := A) v) :
-    {S : ArchimedeanPoints (A := A) (X := X) // ∀ v hv, S.place v hv = P v hv}
-
 /-- Finite horizontal line modules have an actual integral section and finite cokernel. -/
 public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
     (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
