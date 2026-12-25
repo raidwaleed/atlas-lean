@@ -22,9 +22,9 @@ moreover `-γ` is not an eigenvalue of `β A - δ I`.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.GraphSISExtinctionTimeComplete
 public import Domains.Biology.Epidemiology.NetworkSIRSMarkovChain
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.HittingTime
-public import WantedExt.Biology.Epidemiology.GraphSISExtinctionTimeWanted
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
