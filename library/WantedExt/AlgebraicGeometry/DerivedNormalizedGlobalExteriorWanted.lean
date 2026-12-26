@@ -89,10 +89,6 @@ def_wanted native_whole_polynomial_exterior_span (k : Type u) [CommRing k] [Alge
     PolynomialExteriorSpan (N := N) D P
 
 
-/-- Construct the actual QA cotangent module with its fixed native Moore coefficients and scalar shuffle. -/
-def_wanted resolved_native_cotangent_forms (k : Type u) [CommRing k] [Algebra ℚ k]
-    (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
-    (D : AffineDRSystem Q) (A : SAlg k) : ResolvedCotangentModule N D A
 
 /-- Split the actual native rational skew projector of the balanced derived module tensor. The
 tensor symmetry of `P` with itself is assumed to be an involution, as in a symmetric monoidal
