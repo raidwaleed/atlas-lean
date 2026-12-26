@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import WantedExt.Analysis.ContinuumLimsupConstantWanted
+public import MathlibExt.Analysis.ContinuumLimsupConstant
 
 /-!
 # Entire spectral dependence for prescribed interior data

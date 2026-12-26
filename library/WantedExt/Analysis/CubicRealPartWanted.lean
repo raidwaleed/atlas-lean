@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.PDE.HarmonicDecay
-public import WantedExt.Analysis.ContinuumLimsupConstantWanted
+public import MathlibExt.Analysis.ContinuumLimsupConstant
 
 @[expose] public section
 
