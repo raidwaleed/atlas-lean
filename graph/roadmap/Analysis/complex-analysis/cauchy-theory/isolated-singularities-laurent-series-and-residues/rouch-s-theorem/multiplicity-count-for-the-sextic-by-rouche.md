@@ -1,4 +1,4 @@
-# Five zeros of a sextic in the open unit disc
+# Multiplicity count for the sextic by Rouché
 
 The complex polynomial
 
@@ -16,13 +16,10 @@ has exactly five zeros in $\{z\in\mathbb C:|z|<1\}$, counted with multiplicity.
 
 ## Proof depends on
 
-- [Rouché's theorem on a disc](rouche-closed-ball.md): Cain takes $-5z^5$ as the comparison polynomial on the unit circle.
+- [Unit-circle comparison for the sextic](unit-circle-comparison-for-the-sextic.md)
+- [Rouché's theorem on a disc](rouche-closed-ball.md) with comparison polynomial $-5z^5$ on the unit circle.
 - [Meromorphic Order At eval](../../meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval.md): the comparison polynomial has a zero of order five at the origin.
-
-## Expansion
-
-Attach the unit-circle estimate $|z^6+z^3-2|\le4<5=|-5z^5|$ used in the worked example of §11.2, p. 11.4.
 
 ## Sources
 
-- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html), online text (copyright 1999, 2001), [chapter 11](https://cain.math.gatech.edu/winter99/ch11.pdf#page=4), §11.2, worked example immediately after the proof of Rouché’s theorem, printed p. 11.4. For counting zeros with multiplicity, see §11.1, printed p. 11.3.
+- [Five zeros of a sextic in the open unit disc](README.md#sources-for-the-sextic-example)
