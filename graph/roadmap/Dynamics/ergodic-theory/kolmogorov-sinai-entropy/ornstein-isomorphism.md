@@ -17,5 +17,4 @@ entropy need not be isomorphic.
 
 - Donald Ornstein, *Bernoulli shifts with the same entropy are isomorphic*, Adv. Math. 4 (1970), 337–352,
   DOI 10.1016/0001-8708(70)90029-0.
-- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), introduction to Chapter 4 ("Two Bernoulli schemes are measure
-  theoretically isomorphic iff their metric entropies are equal") and the notes at the end of Chapter 4.
+- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), introduction to Chapter 4 and the notes at the end of Chapter 4.
