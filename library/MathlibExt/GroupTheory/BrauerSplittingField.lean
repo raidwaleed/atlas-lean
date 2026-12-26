@@ -36,8 +36,12 @@ together with its proof; the mathematical statement is unchanged. The proof and 
 definitions and theorems that it uses are additions of this module, not part of the lean-eval
 problem.
 
-Source of the statement: R. Brauer, On the representation of a group of order g in the
-field of g-th roots of unity, Amer. J. Math. 67 (1945), 461–471.
+Source of the statement, for the exponent form stated here: D. V. Pasechnik, Splitting
+fields of real irreducible representations of finite groups (arXiv:2107.03452v2,
+Introduction, p. 1, pointing to I. M. Isaacs, Character Theory of Finite Groups,
+Theorem 10.3). Historical origin, for the group order rather than the exponent:
+R. Brauer, On the representation of a group of order g in the field of the g-th roots
+of unity, Amer. J. Math. 67 (1945), 461–471 (p. 461 and §7; DOI 10.2307/2371973).
 -/
 module
 
@@ -143,6 +147,10 @@ private theorem virtual_character [Finite G] {V : Type} [AddCommGroup V] [Module
   rw [← add_mul]
   congr 1
   exact_mod_cast (show a i + ((-a i).toNat : ℤ) = (a i).toNat by omega)
+
+/-- `MonoidAlgebra K G` for an arbitrary index type `G`: as a type it needs no group structure.
+For a group `G` it is the same as `GA K G`. -/
+private abbrev GAOfType (K G : Type) [Field K] := MonoidAlgebra K G
 
 private abbrev GA (K G : Type) [Field K] [Group G] := MonoidAlgebra K G
 
@@ -323,8 +331,12 @@ $\mathbb{C}$ is regarded as a $K$-algebra via $\varphi$, such that
 $f((\mathrm{id}_{\mathbb{C}} \otimes \sigma(g))(x)) = \rho(g)(f(x))$ for all $g \in G$ and all
 $x \in \mathbb{C} \otimes_K W$.
 
-Source: R. Brauer, On the representation of a group of order g in the field of g-th roots of
-unity, Amer. J. Math. 67 (1945), 461–471. Via leanprover/lean-eval@38361be, problem
+Source: For the exponent form stated here, D. V. Pasechnik, *Splitting fields of real irreducible
+representations of finite groups* (arXiv:2107.03452v2, Introduction, p. 1, pointing to
+I. M. Isaacs, *Character Theory of Finite Groups*, Theorem 10.3). Historical origin (for the
+group order rather than the exponent): R. Brauer, *On the Representation of a Group of Order g
+in the Field of the g-Th Roots of Unity*, Amer. J. Math. 67 (1945), no. 4, 461–471 (p. 461 and
+§7; DOI 10.2307/2371973). Via `leanprover/lean-eval@38361be`, problem
 `brauer_splitting_field`. -/
 public theorem brauer_splitting_field
     (G : Type) [Group G] [Fintype G]
