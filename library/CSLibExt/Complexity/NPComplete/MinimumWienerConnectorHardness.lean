@@ -44,7 +44,7 @@ open Finset
 private theorem twice_index {N : ℕ} (G : SimpleGraph (Fin N)) (S : Finset (Fin N)) :
     2 * wienerIndex G S = ∑ x : S, ∑ y : S, (G.induce (S : Set (Fin N))).dist x y := by
   let H := G.induce (S : Set (Fin N))
-  rw [two_mul, wienerIndex, attach_eq_univ]
+  rw [two_mul, wienerIndex, SimpleGraph.wienerIndex, attach_eq_univ]
   conv_lhs => rhs; rw [sum_comm]
   rw [← sum_add_distrib]
   refine sum_congr rfl fun x _ => ?_
