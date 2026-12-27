@@ -6,34 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Half-time of a reaction driven by flux-limited chemotaxis
-
-Rescaled planar Keller-Segel system with a flux limiter: chemotactic density `ρ1 ≥ 0` and
-stationary attractant-producing density `ρ2 ≥ 0` satisfy `∂t ρ1 - Δρ1 + ∇·(ρ1 V) = -ε ρ1 ρ2`
-and `∂t ρ2 = -ε ρ1 ρ2`, with chemotactic velocity `V = (∇c / |∇c|) Ψ(|∇c|)` for a smooth
-non-decreasing flux limiter `Ψ : R+ → R+` that equals `χ z` on `[0, β - δ]`, stays at least
-`χ z` on the buffer `(β - δ, β)` and saturates at `v0` for `z ≥ β` (`χβ = v0`). The chemical
-is the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2`, pinned through its gradient. Initially `ρ2(·,0)`
-lies between `2θ 1_{B(0,1-δ0)}` and
-`2θ 1_{B(0,1)}` with `7πθ/4 ≤ ‖ρ2(·,0)‖1 ≤ 2πθ`, while `ρ1` has mass `M0` in `{|x| ≤ L}`
-with only a negligible fraction in `{|x| ≤ L/2}` (no radial symmetry is assumed). With
-`γ = θχ/σ` and half-time `τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}`, under `v0 ≤ 1`, `γ`
-sufficiently large and `M0 v0^2` sufficiently large compared to `θ`, with
-`R0 = γ/(2v0) - 1`, there are universal thresholds and a universal constant `C` with
-`τ ≤ C(1/v0^2 + 1/(εv0^2M0))` for `L ≤ v0^{-1}`,
-`τ ≤ C(L/v0 + 1/(εv0^2M0))` for `v0^{-1} ≤ L ≤ R0`, and
-`τ ≤ C(L^2/γ + γ/v0^2 + 1/(εv0^2M0))` for `R0 ≤ L`.
-
-Sources: J. An, A. Kiselev, Y. Yao, "Reaction enhancement by flux-limited chemotaxis",
-arXiv:2508.13704 (2025), Sections 1.2-1.3 (rescaling, initial conditions, half-time,
-Theorem 1.1 and remarks), https://doi.org/10.48550/arXiv.2508.13704. Published version:
-Journal of Mathematical Biology 92(4) (2026), article 57,
-https://doi.org/10.1007/s00285-026-02383-5; locators refer to the arXiv version.
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.PatternFormation.ShearFlowChemotacticSearch
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
@@ -47,6 +21,15 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Order.Interval.Set.Basic
+
+/-!
+# The flux-limited chemotaxis model
+
+The two densities have spatially twice continuously differentiable slices and
+time derivatives within the nonnegative half-line. The chemical is specified
+through its gradient, and the two initial data predicates use nonnegative
+mass integrals.
+-/
 
 @[expose] public section
 
@@ -130,45 +113,5 @@ is assumed. -/
 def IsInitialRho1 (ρ1 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) (M0 L κ : ℝ) : Prop :=
   (∫⁻ x in Metric.closedBall 0 L, ENNReal.ofReal (ρ1 0 x) = ENNReal.ofReal M0) ∧
   (∫⁻ x in Metric.closedBall 0 (L / 2), ENNReal.ofReal (ρ1 0 x) ≤ ENNReal.ofReal (κ * M0))
-
-/-- **Half-time of a reaction driven by flux-limited chemotaxis** (An-Kiselev-Yao, Theorem 1.1).
-With `γ = θχ/σ` and `R0 = γ/(2v0) - 1`, under `v0 ≤ 1`, `γ` sufficiently large (source:
-`γ ≫ 1`) and `M0 v0^2` sufficiently large compared to `θ` (source: `M0 v0^2 ≫ θ`), there
-are universal thresholds `γ0, K, κ` (with `0 < κ`) and a universal constant `C > 0`,
-independent of all parameters and solutions, such that whenever the mass `∫ ρ2(·,t)` is
-still at least `πθ` at time `t ≥ 0`, `t ≤ C(1/v0^2 + 1/(εv0^2M0))` for `L ≤ v0^{-1}`,
-`t ≤ C(L/v0 + 1/(εv0^2M0))` for `v0^{-1} ≤ L ≤ R0`, and
-`t ≤ C(L^2/γ + γ/v0^2 + 1/(εv0^2M0))` for `R0 ≤ L`; in particular the half-time
-`τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}` is finite and satisfies these bounds. The hypotheses
-are that the physical parameters are positive, `Ψ` is a flux limiter (`IsFluxLimiter`),
-`(ρ1, ρ2, c)` is a classical solution (`IsChemotaxisSolution`), and the initial data satisfy
-`IsInitialRho2` and `IsInitialRho1`; the source states no regularity class, and classical
-regularity is assumed here. The comparison with the diffusion-only
-half-time `τ_D` (Remarks after Theorem 1.1, citing prior work) is context and is not
-formalized here.
-
-Sources: J. An, A. Kiselev, Y. Yao, "Reaction enhancement by flux-limited chemotaxis",
-arXiv:2508.13704 (2025), Section 1.2 (rescaling, initial conditions (1.5), rescaled system) and
-Section 1.3 (half-time, Theorem 1.1 and remarks),
-https://doi.org/10.48550/arXiv.2508.13704. Published version: Journal of Mathematical Biology
-92(4) (2026), article 57, https://doi.org/10.1007/s00285-026-02383-5. -/
-public theorem_wanted halfTime_le :
-    ∃ (γ0 K κ C : ℝ), 0 < C ∧ 0 < κ ∧
-    ∀ (v0 χ σ θ ε β M0 L γ R0 δ0 : ℝ) (Ψ : ℝ → ℝ)
-      (ρ1 ρ2 c : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ),
-      0 < v0 → v0 ≤ 1 → 0 < χ → 0 < σ → 0 < θ → 0 < ε → 0 < β → 0 < M0 → 0 < L →
-      γ = θ * χ / σ → R0 = γ / (2 * v0) - 1 →
-      γ0 ≤ γ → K * θ ≤ M0 * v0 ^ 2 →
-      IsFluxLimiter Ψ χ v0 β → IsChemotaxisSolution ε σ Ψ ρ1 ρ2 c →
-      IsInitialRho2 ρ2 θ δ0 → IsInitialRho1 ρ1 M0 L κ →
-      (L ≤ v0⁻¹ → ∀ t, 0 ≤ t →
-        ENNReal.ofReal (Real.pi * θ) ≤ ∫⁻ x, ENNReal.ofReal (ρ2 t x) →
-        t ≤ C * (1 / v0 ^ 2 + 1 / (ε * v0 ^ 2 * M0))) ∧
-      ((v0⁻¹ ≤ L ∧ L ≤ R0) → ∀ t, 0 ≤ t →
-        ENNReal.ofReal (Real.pi * θ) ≤ ∫⁻ x, ENNReal.ofReal (ρ2 t x) →
-        t ≤ C * (L / v0 + 1 / (ε * v0 ^ 2 * M0))) ∧
-      (R0 ≤ L → ∀ t, 0 ≤ t →
-        ENNReal.ofReal (Real.pi * θ) ≤ ∫⁻ x, ENNReal.ofReal (ρ2 t x) →
-        t ≤ C * (L ^ 2 / γ + γ / v0 ^ 2 + 1 / (ε * v0 ^ 2 * M0)))
 
 end WantedExt.Biology.FluxLimitedChemotaxisHalftimeWanted
