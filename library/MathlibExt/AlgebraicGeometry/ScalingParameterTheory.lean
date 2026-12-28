@@ -84,10 +84,10 @@ private theorem onRing_constants {S : ComplexScheme} (t : S ⟶ parameterLine) :
     polyC ≫ onRing t.left = onRing S.hom :=
   (onRing_comp t.left polyC).symm.trans (congrArg onRing (Over.w t))
 
-private def parameterValue {S : ComplexScheme} (t : S ⟶ parameterLine) : Γ(S.left, ⊤) :=
+@[expose] def parameterValue {S : ComplexScheme} (t : S ⟶ parameterLine) : Γ(S.left, ⊤) :=
   t.left.appTop.hom parameterCoordinate
 
-private theorem parameter_ext {S : ComplexScheme} {t u : S ⟶ parameterLine}
+theorem parameter_ext {S : ComplexScheme} {t u : S ⟶ parameterLine}
     (h : parameterValue t = parameterValue u) : t = u := by
   ext1
   apply ext_to_Spec
