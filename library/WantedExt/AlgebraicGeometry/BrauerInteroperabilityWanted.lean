@@ -95,14 +95,6 @@ and $h$ on $E$, taken in $\{0, \dots, [E:K] - 1\}$, add up to at least $[E:K]$, 
 public def_wanted source_local_invariant (K : Type) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] : NormalizedLocalInvariant K
 
-/-- The Brauer group of $\mathbb{R}$ is cyclic of order two: an isomorphism of abelian groups from
-$\mathrm{Br}(\mathbb{R})$, the continuous cohomology $H^2$ of the absolute Galois group of
-$\mathbb{R}$ with coefficients in the units of the separable closure, to the subgroup
-$\{0, 1/2\}$ of $\mathbb{Q}/\mathbb{Z}$, the kernel of multiplication by $2$
-(`invariantRestriction 2`). Such an isomorphism sends the nonzero class to $1/2$. -/
-public def_wanted real_invariant_comparison :
-    Br ℝ ≃+ (invariantRestriction 2).ker
-
 /-- Restriction multiplies the normalized local invariant by the actual field degree. -/
 public theorem_wanted invariant_restriction_cocycle
     (K L : Type) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L]
@@ -263,10 +255,6 @@ private def check_source_finite_field_pair (K L : Type) [Field K] [Field L]
 private def check_source_local_invariant (K : Type) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] :
     DefWanted (NormalizedLocalInvariant K) := source_local_invariant K
-
-private def check_real_invariant_comparison :
-    DefWanted (Br ℝ ≃+ (invariantRestriction 2).ker) := real_invariant_comparison
-
 
 private def check_source_residue_field_data (k : Type) [Field k] [PerfectField k]
     (X : FieldScheme k) : ∀ x : ZeroPoint X, ResidueFieldData X x :=
