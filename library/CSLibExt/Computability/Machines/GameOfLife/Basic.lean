@@ -41,7 +41,9 @@ abbrev Point := Fin 2 → ℤ
 /-- A Game of Life configuration, represented by its set of live sites. -/
 abbrev State := Set Point
 
-/-- The eight Moore offsets, excluding the central site. -/
+/-- The eight Moore offsets, excluding the central site.
+The indexed Moore offsets from `{-1, 0, 1}²`, omitting the origin: increasing second
+coordinate, then increasing first coordinate within each row. -/
 def neighborOffsets : Fin 8 → Point :=
   ![![-1, -1], ![0, -1], ![1, -1], ![-1, 0], ![1, 0], ![-1, 1], ![0, 1], ![1, 1]]
 
@@ -49,7 +51,8 @@ def neighborOffsets : Fin 8 → Point :=
 theorem neighborOffsets_injective : Function.Injective neighborOffsets := by
   decide
 
-/-- The central site followed by its eight Moore neighbours. -/
+/-- The central site followed by its eight Moore neighbours.
+The origin at index zero, followed by `neighborOffsets` in its specified row order. -/
 def mooreOffsets : Fin 9 → Point :=
   ![0, ![-1, -1], ![0, -1], ![1, -1], ![-1, 0], ![1, 0], ![-1, 1], ![0, 1], ![1, 1]]
 
@@ -111,7 +114,9 @@ theorem mem_step_congr {s t : State} {p : Point} (hself : p ∈ s ↔ p ∈ t)
     p ∈ step s ↔ p ∈ step t := by
   simp only [mem_step, liveNeighbors_congr hneighbors, hself]
 
-/-- Live neighbours in a Boolean Moore-neighbourhood vector. -/
+/-- Live neighbours in a Boolean Moore-neighbourhood vector.
+Count the true entries at indices 1 through 8 of a Boolean Moore-neighbourhood vector;
+index zero is excluded. -/
 def localCount (v : Fin 9 → Bool) : ℕ :=
   (Finset.univ.filter fun i : Fin 8 => v i.succ = true).card
 
@@ -119,7 +124,9 @@ def localCount (v : Fin 9 → Bool) : ℕ :=
 def localRule (v : Fin 9 → Bool) : Bool :=
   decide (localCount v = 3 ∨ v 0 = true ∧ localCount v = 2)
 
-/-- Conway's Game of Life as an instance of the existing lattice cellular-automaton model. -/
+/-- Conway's Game of Life as an instance of the existing lattice cellular-automaton model.
+The two-dimensional Boolean lattice automaton with the nine offsets `mooreOffsets`
+in their specified index order and `localRule` as its rule. -/
 def automaton : CellularAutomaton 2 Bool where
   n := 9
   offsets := mooreOffsets
