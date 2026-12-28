@@ -15,9 +15,7 @@ public import CSLibExt.Complexity.NPComplete.MinimumFragmentRemovalDefs
 /-!
 # MINIMUM SNP REMOVAL: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MinimumSnpRemovalWanted` use, moved here unchanged so that their
-proofs can import them from `CSLibExt`.
+The decision model shared by the SAT reduction and the NP membership proof.
 
 INSTANCE: an SNP matrix `M`, an `n × m` matrix over `{A, B, -}` whose rows are fragments and
 whose columns are SNPs, and an integer `K`.
