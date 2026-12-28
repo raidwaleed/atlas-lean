@@ -7,6 +7,8 @@ Distinct totient values and counts with least preimages in a moving band.
 - [Renewal normalization and phase for totient counts](totient-counting-normalization.md)
 - [Dilation of the totient normalization and its jumps](dilation-of-the-totient-normalization.md)
 - [Totients with least preimages in a moving band](weighted-totient-counts.md)
+- [The band count of least totient preimages is a difference of two counts](band-count-as-a-difference.md)
+- [The weighted sum over totient values is a mean value of the band count](mean-value-of-the-band-count.md)
 - [Finite support of the tail witnesses](witness-support.md)
 - [The union mass behind the signed witness sum](witness-union.md)
 - [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)

@@ -9,6 +9,10 @@ not only a zero asymptotic main term.
 - [Weighted counts and weight](weighted-totient-counts.md)
 - [Arithmetic approximants](finite-coefficients.md)
 
+## Proof depends on
+
+- [The band count of least totient preimages is a difference of two counts](band-count-as-a-difference.md)
+
 ## Expansion
 
 Each counted $v$ would satisfy $kv\le kx<\ell(v)$, contradicting the assumption. Show that all admissible weight arguments have $\ell(d)/d\le k$, hence $f_k(\ell(d)/d)=0$. Prove the limit of the resulting identically zero approximants on a nontrivial filter is zero.
