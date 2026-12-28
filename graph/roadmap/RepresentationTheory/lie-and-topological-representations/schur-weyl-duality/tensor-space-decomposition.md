@@ -17,19 +17,15 @@ The nonzero $L_\lambda(V)$ are irreducible $\mathrm{GL}(V)$-representations and 
 - [Young's lattice](../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md)
 - [The Schur functor attached to a symmetric-group representation](schur-functor.md)
 - [Simple module over a ring](../../../Algebra/modules/simple-module.md)
+- [Specht modules over a field of characteristic zero](specht-modules-in-characteristic-zero.md), for the Specht module over $k$
 
 ## Proof depends on
 
 - [The enveloping algebra generates the full commutant of the symmetric group on tensor space](enveloping-algebra-on-tensor-space.md)
 - [Schur–Weyl duality: the general linear side](gl-action-range-eq-centralizer-sym-actio.md)
 - [Schur–Weyl duality: the symmetric group side](sym-action-range-eq-centralizer-gl-actio.md)
-
-## Expansion
-
-- Prove that for a finite group $G$ and a field $k$ with $\operatorname{char}(k) \nmid |G|$, every $k[G]$-submodule $p$ of a $k[G]$-module $W$ admits a $k[G]$-submodule complement $q$ with $p \oplus q = W$ (Mathlib, `MonoidAlgebra.Submodule.exists_isCompl`).
-- Prove that over a field $k$ of characteristic zero, the Specht modules $P_\lambda$ indexed by partitions $\lambda \vdash n$ form a complete set of pairwise non-isomorphic irreducible representations of $S_n$ (Etingof et al., 2011, Section 5.12, Theorem 5.12.2 and Corollary 5.12.4, pp. 113–114).
-- Prove that for a split semisimple subalgebra $A \subseteq \operatorname{End}_k(E)$ of a finite-dimensional $k$-vector space $E$ with centralizer $B = \operatorname{End}_A(E)$, $E$ decomposes as an $(A \otimes_k B)$-module into $\bigoplus_i V_i \otimes_k W_i$ where $V_i$ are the irreducible $A$-modules and $W_i = \operatorname{Hom}_A(V_i, E)$ are pairwise non-isomorphic irreducible $B$-modules (Etingof et al., 2011, Section 5.18, Theorem 5.18.1(iii), pp. 122–123).
-- Prove that the image of $\mathrm{GL}(V)$ in $\operatorname{End}_k(V^{\otimes n})$ spans the centralizer $B = \operatorname{End}_{k[S_n]}(V^{\otimes n})$ (Etingof et al., 2011, Section 5.19, Proposition 5.19.1, p. 124).
+- [Specht modules over a field of characteristic zero](specht-modules-in-characteristic-zero.md)
+- [Simple modules paired by a split semisimple algebra and its commutant](simple-module-pairing-for-split-semisimple-algebras.md)
 
 ## Sources
 
