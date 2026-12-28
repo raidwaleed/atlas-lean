@@ -32,25 +32,12 @@ The hypotheses that $L$ has length at least $2$ and a nonzero first entry are dr
 the proof does not use them. The module also holds the definition `lStarCollection` of the
 collection $E^*$.
 
-The source derives the lemma from $\tilde Q_k = \tilde\omega^k$ (its Theorem 6, quoted from
-Sungkon Chang, *The weak converse of Zeckendorf's Theorem*, Research in Number Theory 7 (2021),
-Article 48). We prove the part of that theorem needed here directly from the bijection. Indices
-start at $0$; put $p_0 = 1$ and $p_{m+1} = \tilde Q_m$. Following Lemmas 38 and 39 and
-Proposition 40 of arXiv:2007.12169v3, $\sum_k (\bar\beta_m)_k \tilde Q_k = p_m$ for every $m$,
-where $\bar\beta_m$ is the maximal $\tilde L^*$-block starting at index $m$; hence
-$p_m = \sum_{k=1}^{N-1} e_k p_{m+k} + (1 + e_N) p_{m+N}$. Instead of Daykin's theorem and
-Rouché's theorem used there, an elementary minimum principle shows that the only positive
-solution of this recurrence with $p_0 = 1$ is $p_m = \omega^m$, where $\omega > 0$ solves
-$\sum_{k=1}^{N-1} e_k \omega^k + (1 + e_N) \omega^N = 1$: the sequence $p_m / \omega^m$ is a
-convex combination of its next $N$ terms, with positive weight on the first of them, so it attains
-its infimum at $m = 0$ and is constant. Thus $\tilde Q_m = \tilde Q_0^{\,m+1}$, and the lemma
-follows by shifting the series.
+Indices start at $0$. For maximal-block identities, see Lemmas 38 and 39 and Proposition 40 of
+arXiv:2007.12169v3.
 
 For a list $L$ of length at least $2$ with nonzero first entry and a strictly decreasing sequence
 $Q$ in $(0, 1)$ evaluating $E^*$ bijectively onto $(0, 1)$, `tsum_lStarInf_mul_eq` shows that
-$\varepsilon$ and $\inf(\varepsilon)$ have the same value for $\varepsilon \in E^*$. In the
-finite-support case the long recursion pays for the unit removed from the last nonzero digit;
-when there is no last nonzero digit the coefficient function is unchanged.
+$\varepsilon$ and $\inf(\varepsilon)$ have the same value for $\varepsilon \in E^*$.
 
 ## References
 
@@ -207,7 +194,7 @@ private theorem IsLStarBlockSum.free_fst {I : Set (ℕ × ℕ)} {ε : ℕ → �
 
 /-- If the first entry of `L` is nonzero and a block sum vanishes below `b`, then no block starts
 below `b` and ends at or after `b`. -/
-private theorem IsLStarBlockSum.free_of_zero_below (he : L.getD 0 0 ≠ 0) {I : Set (ℕ × ℕ)}
+public theorem IsLStarBlockSum.free_of_zero_below (he : L.getD 0 0 ≠ 0) {I : Set (ℕ × ℕ)}
     {ε : ℕ → ℕ} (h : IsLStarBlockSum L I ε) {b : ℕ} (hb : ∀ i, i < b → ε i = 0) :
     ∀ p ∈ I, p.1 < b → p.2 < b := by
   intro p hp h1
@@ -340,7 +327,8 @@ private theorem FundHyp.term_le_tsum (h : FundHyp L Q) {ε : ℕ → ℕ}
     (ε i : ℝ) * Q i ≤ ∑' k, (ε k : ℝ) * Q k :=
   hs.le_tsum i fun k _ => h.term_nonneg ε k
 
-private theorem tsum_eq_sum_range_of_le {ε : ℕ → ℕ} {M : ℕ} (hε : ∀ i, M < i → ε i = 0) :
+/-- A digit series with real weights and digits vanishing above `M` equals its sum through `M`. -/
+public theorem tsum_digits_eq_sum_range {ε : ℕ → ℕ} {M : ℕ} (hε : ∀ i, M < i → ε i = 0) :
     ∑' k, (ε k : ℝ) * Q k = ∑ k ∈ range (M + 1), (ε k : ℝ) * Q k :=
   tsum_eq_sum fun k hk => by
     simp only [mem_range, not_lt] at hk
@@ -391,7 +379,7 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
         · omega
         · simp [hτ, show ¬ i < M by omega, show i ≠ M by omega]
     have hlt := (h.bij.mapsTo hτmem).2
-    rw [tsum_eq_sum_range_of_le (M := M) (fun i hi => by
+    rw [tsum_digits_eq_sum_range (M := M) (fun i hi => by
       simp [hτ, show ¬ i < M by omega, show i ≠ M by omega])] at hlt
     rw [pSeq_zero]
     refine le_trans ?_ hlt.le
@@ -458,7 +446,7 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
     have hζout : ∀ i, M < i → ζ i = 0 := fun i hi => by
       simp [hζ, show ¬ i < M by omega, show i ≠ M by omega]
     have hζval : ∑' k, (ζ k : ℝ) * Q k = S + c * Q M := by
-      rw [tsum_eq_sum_range_of_le hζout, sum_range_succ, hS]
+      rw [tsum_digits_eq_sum_range hζout, sum_range_succ, hS]
       congr 1
       · exact sum_congr rfl fun k hk => by simp [hζ, mem_range.mp hk]
       · simp [hζ]

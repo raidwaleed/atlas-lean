@@ -42,9 +42,9 @@ import Mathlib.Data.Finsupp.WellFounded
 /-!
 # Fixed points of barred reversal
 
-`MetaMathlibExt.mem_lStarClosure_iff_zeckendorfRevBar_eq` characterizes the closure by
-fixed points of barred reversal. The proof tracks the start of the current periodic block
-and computes the two adjacent finite expansions at a carry.
+For a periodic Zeckendorf pair, a word admissible in the larger collection is fixed by barred
+reversal precisely when it belongs to the smaller closure. For the same inputs, barred reversal
+either returns the maximal word or rounds upwards in lexicographic order into that closure.
 -/
 
 namespace MetaMathlibExt
@@ -268,7 +268,7 @@ private theorem exists_finset_integerBlocks {L : List ℕ} {μ : ℕ →₀ ℕ}
   have hnodup : blocks.Nodup := hpair.imp_of_mem (fun {a b} ha _ hsep heq => by
     subst b
     exact (not_le_of_gt (hblock a ha).2.1) (hsep.elim id id))
-  let : Std.Symm (fun a b : IntegerBlock => a.2.2 ≤ b.2.1 ∨ b.2.2 ≤ a.2.1) :=
+  let blockSeparationSymm : Std.Symm (fun a b : IntegerBlock => a.2.2 ≤ b.2.1 ∨ b.2.2 ≤ a.2.1) :=
     ⟨fun _ _ h => h.symm⟩
   refine ⟨blocks.toFinset, fun t ht => hblock t (List.mem_toFinset.mp ht), ?_, ?_⟩
   · intro a ha b hb hab
@@ -634,6 +634,20 @@ private theorem eventual_digit (hlt : DescLexLT x (maxLStarBlock L 0)) {v : ℕ}
   · rename_i hn
     exact (hn ⟨v, h⟩).elim
 
+private theorem exists_start_of_excess (hlt : DescLexLT x (maxLStarBlock L 0))
+    (hi : cap L x i < x i) : ∃ d, start L x i = d + 1 := by
+  cases e : start L x i with
+  | succ d => exact ⟨d, rfl⟩
+  | zero =>
+    obtain ⟨k, hk, hp⟩ := hlt
+    rw [cap, e] at hi
+    rcases lt_trichotomy k i with lt | rfl | gt
+    · have eq := ((run L x i).2.1 k (by omega) lt).2
+      rw [e] at eq
+      exact (hk.ne eq).elim
+    · exact (hk.not_gt hi).elim
+    exact (hi.ne (hp i gt).symm).elim
+
 private theorem fixed_valid (he : L.getD 0 0 ≠ 0) (hlt : DescLexLT x (maxLStarBlock L 0))
     (hf : zeckendorfRevBar L x = x) : ∀ i, x i ≤ cap L x i := by
   classical
@@ -641,18 +655,7 @@ private theorem fixed_valid (he : L.getD 0 0 ≠ 0) (hlt : DescLexLT x (maxLStar
   let i := Nat.find h
   have hi : cap L x i < x i := Nat.find_spec h
   have hv : Valid L x i := fun j hj => le_of_not_gt (Nat.find_min h hj)
-  obtain ⟨d, hs⟩ : ∃ d, start L x i = d + 1 := by
-    cases e : start L x i with
-    | succ d => exact ⟨d, rfl⟩
-    | zero =>
-      obtain ⟨k, hk, hp⟩ := hlt
-      rw [cap, e] at hi
-      rcases lt_trichotomy k i with lt | rfl | gt
-      · have eq := ((run L x i).2.1 k (by omega) lt).2
-        rw [e] at eq
-        exact (hk.ne eq).elim
-      · exact (hk.not_gt hi).elim
-      exact (hi.ne (hp i gt).symm).elim
+  obtain ⟨d, hs⟩ := exists_start_of_excess hlt hi
   have hd : d < i := by have := (run L x i).1; omega
   have zero : zeckendorfRevBar L x i = 0 := by
     apply eventual_digit hlt
@@ -706,6 +709,72 @@ public theorem mem_lStarClosure_iff_zeckendorfRevBar_eq {L L' : List ℕ}
   refine ⟨fun h => valid_le_max (closure_valid he h) hlt, ?_⟩
   rintro rfl
   exact Or.inr ⟨0, ∅, by simp [IsLStarBlockSum], by simp, fun _ _ => rfl⟩
+
+private theorem mem_of_valid_finite {L : List ℕ} {x : ℕ → ℕ}
+    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
+    (hx : x ≠ 0) (hv : ∀ i, x i ≤ cap L x i) {n : ℕ} (hz : ∀ i ≥ n, x i = 0) :
+    x ∈ lStarCollection L := by
+  rcases valid_closure hx hv with h | ⟨b, _, _, _, ht⟩
+  · exact h
+  · have hn : n ≤ n * L.length := Nat.le_mul_of_pos_right n (by omega)
+    have h := ht (b + n * L.length) (by omega)
+    rw [hz _ (by omega), maxLStarBlock_of_le (by omega), Nat.add_sub_cancel_left,
+      Nat.mul_mod_left] at h
+    exact (he h.symm).elim
+
+/-- A nonzero truncation of a word in the smaller closure is admissible in both collections. -/
+public theorem IsPeriodicZeckendorfPair.truncate_mem {L L' : List ℕ}
+    (hp : IsPeriodicZeckendorfPair L L') {x : ℕ → ℕ} (hx : x ∈ lStarClosure L) (n : ℕ)
+    (hn : (fun i => if i < n then x i else 0) ≠ 0) :
+    (fun i => if i < n then x i else 0) ∈ lStarCollection L ∧
+      (fun i => if i < n then x i else 0) ∈ lStarCollection L' := by
+  let t (i : ℕ) := if i < n then x i else 0
+  have hz (i : ℕ) (hi : n ≤ i) : t i = 0 := ite_eq_right hi.not_gt
+  have hv (i : ℕ) : t i ≤ cap L t i := by
+    by_cases hi : i < n
+    · rw [cap, start_congr (y := x) L (fun j hj => ite_eq_left (hj.trans hi))]
+      simpa only [t, ite_eq_left hi] using closure_valid hp.head_ne_zero hx i
+    · rw [hz i (by omega)]
+      exact Nat.zero_le _
+  refine ⟨mem_of_valid_finite hp.two_le_length hp.head_ne_zero hn hv hz,
+    mem_of_valid_finite hp.two_le_length' hp.head_ne_zero' hn (fun i => ?_) hz⟩
+  exact rev_valid hp.head_ne_zero' (hp.subset (valid_rev (n := i + 1) (fun j _ => hv j))) i
+    (Nat.lt_succ_self _)
+
+/-- For an input admissible in the larger collection of a periodic pair, barred reversal returns
+its smaller system's maximal word or a word in the smaller closure lexicographically at least as
+large as the input. -/
+public theorem zeckendorfRevBar_eq_max_or_le {L L' : List ℕ} (hp : IsPeriodicZeckendorfPair L L')
+    {x : ℕ → ℕ} (hx : x ∈ lStarCollection L') :
+    zeckendorfRevBar L x = maxLStarBlock L 0 ∨
+      toLex x ≤ toLex (zeckendorfRevBar L x) ∧ zeckendorfRevBar L x ∈ lStarClosure L := by
+  classical
+  by_cases hlt : DescLexLT x (maxLStarBlock L 0)
+  · right
+    by_cases hv : ∀ i, x i ≤ cap L x i
+    · have hc := valid_closure hx.1 hv
+      rw [(mem_lStarClosure_iff_zeckendorfRevBar_eq hp hx).mp hc]
+      exact ⟨le_rfl, hc⟩
+    push Not at hv
+    let i := Nat.find hv
+    have hi : cap L x i < x i := Nat.find_spec hv
+    have hv' : Valid L x i := fun j hj => le_of_not_gt (Nat.find_min hv hj)
+    obtain ⟨d, hd⟩ := exists_start_of_excess hlt hi
+    have hdi : d < i := by have hs := (run L x i).1; omega
+    have ha := (hv' d hdi).lt_of_ne ((run L x i).2.2 d hd)
+    let u := upper x d (x d)
+    have hr : zeckendorfRevBar L x = u := by
+      funext j
+      apply eventual_digit hlt
+      filter_upwards [Filter.eventually_gt_atTop i, Filter.eventually_gt_atTop j] with n hn hj
+      rw [bar_invalid hp.head_ne_zero hv' hi hd hn, rev_apply, ite_eq_left hj, rev_at _ hj]
+    rw [hr]
+    refine ⟨le_of_lt ⟨d, fun j hj => (ite_eq_left hj).symm, by simp [u, upper]⟩, ?_⟩
+    apply valid_closure (fun e => by simpa [u, upper] using congrFun e d)
+    intro j
+    have hm := (endpoints (fun k hk => hv' k (hk.trans hdi)) ha (j + 1)).2
+    exact rev_valid hp.head_ne_zero hm j (Nat.lt_succ_self _)
+  · exact Or.inl (zeckendorfRevBar_of_not_descLexLT L hlt)
 
 end
 

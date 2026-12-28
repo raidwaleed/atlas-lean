@@ -76,7 +76,8 @@ general coefficient functions, taken here as `ℕ →₀ ℕ` with the same shif
 
 Sections 3.3-4 (the function `δ*` on `(0, 1)`, its continuity, differentiability and extrema) are
 checked against the journal text (INTEGERS 25 (2025), Article A25, pp. 18-42); see the section
-note below for the indexing conventions.
+note below for the indexing conventions. `IsPeriodicZeckendorfPair` is defined in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition`.
 
 Proved targets (`not_isLocalExtr_zeckendorfDeltaStar_of_infinite`) is re-exported via the module
 header above.
@@ -299,20 +300,6 @@ Theorem 11 (`integers-2025-A25-thm-11`). -/
 public theorem_wanted volume_zeckendorfSmoothSet {L L' : List ℕ}
     (hp : IsPeriodicZeckendorfPair L L') {Q' : ℕ → ℝ} (hQ' : IsLStarFundamentalSequence L' Q') :
     MeasureTheory.volume (zeckendorfSmoothSet L L' Q') = 1
-
-/-- **Local minima of $\delta^\ast$ at finitely supported points.** Let $L$ and $\tilde L$ form a
-periodic Zeckendorf pair, let $Q$ and $\tilde Q$ be fundamental sequences of the $L^*$-collection
-$E^*$ and the $\tilde L^*$-collection $\tilde E^*$, and let $\delta^*$ be the function determined
-by $L$, $\tilde L$, $Q$ and $\tilde Q$. If $\varepsilon \in E^*$ has finite support, then
-$\delta^*$ has a local minimum at $\sum_k \varepsilon_k \tilde Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 6 (`integers-2025-A25-prop-6`). -/
-public theorem_wanted isLocalMin_zeckendorfDeltaStar_of_finite {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L)
-    (hfin : ∃ M, ∀ i, M < i → ε i = 0) :
-    IsLocalMin (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
 
 /-- **Strict local maxima of $\delta^{\ast}$ at the closure points.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by
