@@ -87,7 +87,7 @@ private theorem even_pair_sums (a : Fin 4 × Fin 4 → ℤ)
     have hd' : 2 ^ 12 ∣ D := ⟨t, by rw [hk, ht]; ring⟩
     exact Or.inl (mul_dvd_mul hd' (show 2 ^ 4 ∣ N from ⟨_, hs⟩))
   · rw [ht] at hk
-    obtain ⟨p, hp, m, hm⟩ := c4Sq_norm_beta_gamma_prime_factor a h₀ h₁ hn (hcross ⟨t, hk⟩ hn)
+    obtain ⟨p, hp, m, hm⟩ := c4Sq_norm_beta_gamma_prime_factor a hn (hcross ⟨t, hk⟩ hn)
     exact Or.inr ⟨p, hp, 2 * t * m + t + m, by dsimp only [N]; rw [hk, hm]; ring⟩
 
 private theorem odd_pair_sums (a : Fin 4 × Fin 4 → ℤ)

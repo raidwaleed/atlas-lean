@@ -22,12 +22,11 @@ open MetaMathlibExt
 
 /-- Corollary: under the hypotheses of the theorem, the odd part of `ββ̄γγ̄` is not `1`. -/
 theorem norm_beta_gamma_ne_two_pow_four (a : Fin 4 × Fin 4 → ℤ)
-    (h₀ : c4SqB a 0 + c4SqB a 2 ≡ 0 [ZMOD 2]) (h₁ : c4SqB a 1 + c4SqB a 3 ≡ 0 [ZMOD 2])
     (hN : ∃ t, Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) = 2 ^ 4 * (2 * t + 1))
     (hQ : c4SqB a 0 * c4SqB a 2 + c4SqB a 1 * c4SqB a 3 +
       c4SqC a 0 * c4SqC a 2 + c4SqC a 1 * c4SqC a 3 ≡ 2 [ZMOD 4]) :
     Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) ≠ 2 ^ 4 := by
-  obtain ⟨p, hp, m, hm⟩ := c4Sq_norm_beta_gamma_prime_factor a h₀ h₁ hN hQ
+  obtain ⟨p, hp, m, hm⟩ := c4Sq_norm_beta_gamma_prime_factor a hN hQ
   intro h
   have h1 : p * (2 * m + 1) = 1 := by
     rw [h, mul_assoc] at hm
@@ -49,7 +48,7 @@ example : c4SqB a₁ = ![1, 2, 1, 4] ∧ c4SqC a₁ = ![1, 0, 1, 0] ∧
 
 example : ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
     Zsqrtd.norm (c4SqBeta a₁) * Zsqrtd.norm (c4SqGamma a₁) = 2 ^ 4 * p * (2 * m + 1) :=
-  c4Sq_norm_beta_gamma_prime_factor a₁ (by decide) (by decide) ⟨22, by decide⟩ (by decide)
+  c4Sq_norm_beta_gamma_prime_factor a₁ ⟨22, by decide⟩ (by decide)
 
 -- The prime factor is `5`, with the composite cofactor `9 = 2 · 4 + 1`.
 example : Zsqrtd.norm (c4SqBeta a₁) * Zsqrtd.norm (c4SqGamma a₁) = 2 ^ 4 * 5 * (2 * 4 + 1) := by
@@ -57,10 +56,10 @@ example : Zsqrtd.norm (c4SqBeta a₁) * Zsqrtd.norm (c4SqGamma a₁) = 2 ^ 4 * 5
 
 -- The corollary applies: the norm product is not `2⁴`.
 example : Zsqrtd.norm (c4SqBeta a₁) * Zsqrtd.norm (c4SqGamma a₁) ≠ 2 ^ 4 :=
-  norm_beta_gamma_ne_two_pow_four a₁ (by decide) (by decide) ⟨22, by decide⟩ (by decide)
+  norm_beta_gamma_ne_two_pow_four a₁ ⟨22, by decide⟩ (by decide)
 
-/-- Here the parity hypotheses hold and `ββ̄γγ̄ = 36 · 4 = 2⁴ · 9`, but the cross-term sum is `0`
-modulo `4`; the conclusion fails, since `9 = 3 · 3` has no prime factor `p ≡ −3 (mod 8)`. -/
+/-- Here `b₀ + b₂` and `b₁ + b₃` are even and `ββ̄γγ̄ = 36 · 4 = 2⁴ · 9`, but the cross-term sum
+is `0` modulo `4`; the conclusion fails, since `9 = 3 · 3` has no prime factor `p ≡ −3 (mod 8)`. -/
 def a₂ : Fin 4 × Fin 4 → ℤ := fun x =>
   ![![0, 0, 1, 1], ![0, 0, 0, 0], ![-1, 0, 0, 1], ![1, 1, 0, 0]] x.1 x.2
 
@@ -80,14 +79,13 @@ example : c4SqB a₂ 0 + c4SqB a₂ 2 ≡ 0 [ZMOD 2] ∧ c4SqB a₂ 1 + c4SqB a�
   obtain rfl : p = 5 := by omega
   omega
 
-/-- Here the parity hypotheses hold and `ββ̄γγ̄ = 2⁴`, so by the corollary the cross-term sum is
-not `2` modulo `4`. -/
+/-- Here `ββ̄γγ̄ = 2⁴`, so by the corollary the cross-term sum is not `2` modulo `4`. -/
 def a₃ : Fin 4 × Fin 4 → ℤ := fun x =>
   ![![1, 1, 1, 1], ![1, 0, 2, 0], ![0, 0, 0, 0], ![0, 1, 0, 2]] x.1 x.2
 
 example : ¬ c4SqB a₃ 0 * c4SqB a₃ 2 + c4SqB a₃ 1 * c4SqB a₃ 3 +
     c4SqC a₃ 0 * c4SqC a₃ 2 + c4SqC a₃ 1 * c4SqC a₃ 3 ≡ 2 [ZMOD 4] := fun hQ =>
-  norm_beta_gamma_ne_two_pow_four a₃ (by decide) (by decide) ⟨0, by decide⟩ hQ (by decide)
+  norm_beta_gamma_ne_two_pow_four a₃ ⟨0, by decide⟩ hQ (by decide)
 
 end
 
