@@ -27,16 +27,16 @@ open scoped Real Topology Interval
 namespace FourierStepPartialSums
 
 private theorem ae_restrict_uIoc_of_Ioo {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℂ}
-    (h : ∀ x ∈ Ioo a b, f x = g x) : ∀ᵐ x ∂volume, x ∈ Ι a b → f x = g x := by
+    (h : ∀ᵐ x ∂volume, x ∈ Ioo a b → f x = g x) : ∀ᵐ x ∂volume, x ∈ Ι a b → f x = g x := by
   have hb : ∀ᵐ x ∂(volume : Measure ℝ), x ≠ b :=
     compl_mem_ae_iff.mpr (measure_singleton b)
-  filter_upwards [hb] with x hxb hx
-  rw [uIoc_of_le hab] at hx
-  exact h x ⟨hx.1, lt_of_le_of_ne hx.2 hxb⟩
+  filter_upwards [hb, h] with x hxb hx hmem
+  rw [uIoc_of_le hab] at hmem
+  exact hx ⟨hmem.1, lt_of_le_of_ne hmem.2 hxb⟩
 
 /-- The integral over `(-π, π)` against a step equal to `0` then `1`. -/
-private theorem integral_step_mul (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0)
-    (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) (n : ℤ) :
+private theorem integral_step_mul (φ : ℝ → ℂ) (h0 : ∀ᵐ x ∂volume, x ∈ Ioo (-π) 0 → φ x = 0)
+    (h1 : ∀ᵐ x ∂volume, x ∈ Ioo 0 π → φ x = 1) (n : ℤ) :
     ∫ x in (-π)..π, φ x * Complex.exp (-(n : ℂ) * I * x) =
       ∫ x in (0 : ℝ)..π, Complex.exp (-(n : ℂ) * I * x) := by
   have hc : Continuous fun x : ℝ ↦ Complex.exp (-(n : ℂ) * I * x) := by fun_prop
@@ -46,17 +46,18 @@ private theorem integral_step_mul (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0
       (hc.intervalIntegrable 0 π).congr_ae ?_
     · rw [← integral_add_adjacent_intervals hleft hright]
       rw [integral_congr_ae (g := fun _ ↦ (0 : ℂ)) (ae_restrict_uIoc_of_Ioo
-        (by linarith [Real.pi_pos]) fun x hx ↦ by simp [h0 x hx])]
+        (by linarith [Real.pi_pos]) (h0.mono fun x hx hmem ↦ by simp [hx hmem]))]
       rw [integral_congr_ae (g := fun x ↦ Complex.exp (-(n : ℂ) * I * x)) (ae_restrict_uIoc_of_Ioo
-        Real.pi_pos.le fun x hx ↦ by simp [h1 x hx])]
+        Real.pi_pos.le (h1.mono fun x hx hmem ↦ by simp [hx hmem]))]
       simp
     · refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-      filter_upwards [ae_restrict_uIoc_of_Ioo Real.pi_pos.le fun x hx ↦
+      filter_upwards [ae_restrict_uIoc_of_Ioo Real.pi_pos.le (h1.mono fun x hx hmem ↦
         (show Complex.exp (-(n : ℂ) * I * x) = φ x * Complex.exp (-(n : ℂ) * I * x) by
-          simp [h1 x hx])] with x hx hmem using hx hmem
+          simp [hx hmem]))] with x hx hmem using hx hmem
   · refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-    filter_upwards [ae_restrict_uIoc_of_Ioo (by linarith [Real.pi_pos] : -π ≤ 0) fun x hx ↦
-      (show (0 : ℂ) = φ x * Complex.exp (-(n : ℂ) * I * x) by simp [h0 x hx])] with x hx hmem
+    filter_upwards [ae_restrict_uIoc_of_Ioo (by linarith [Real.pi_pos] : -π ≤ 0)
+      (h0.mono fun x hx hmem ↦
+        (show (0 : ℂ) = φ x * Complex.exp (-(n : ℂ) * I * x) by simp [hx hmem]))] with x hx hmem
       using hx hmem
 
 private theorem exp_neg_eq_exp (n : ℤ) :
@@ -68,16 +69,18 @@ private theorem exp_neg_eq_exp (n : ℤ) :
     show -(n : ℂ) * I * π + (n : ℂ) * I * π = 0 by ring, Complex.exp_zero]
 
 /-- **Every symmetric Fourier partial sum of the step at its jump equals one half.** Let
-$\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for $-\pi<x<0$ and $\varphi(x)=1$ for
-$0<x<\pi$, with arbitrary values elsewhere, and let
+$\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for almost every $x\in(-\pi,0)$ and
+$\varphi(x)=1$ for almost every $x\in(0,\pi)$, with arbitrary values elsewhere, and let
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. For each integer $N\ge0$, the
 partial sum $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$ equals $1/2$.
+
+Only the values almost everywhere on $(-\pi,\pi)$ are used; this is derived here, too.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf),
 Exercise 11.8.12(a), p. 207, asks for the limit at the jump of the periodic step. The exact
 value for every partial sum, without assuming periodicity, is derived here. -/
-theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0)
-    (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) (N : ℕ) :
+theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ᵐ x ∂volume, x ∈ Ioo (-π) 0 → φ x = 0)
+    (h1 : ∀ᵐ x ∂volume, x ∈ Ioo 0 π → φ x = 1) (N : ℕ) :
     ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
         (∫ x in (-π)..π, φ x * Complex.exp (-(n : ℂ) * I * x)) *
         Complex.exp ((n : ℂ) * I * (0 : ℝ)) = 1 / 2 := by
@@ -124,18 +127,18 @@ theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ 
   simpa [hmem] using hsum
 
 /-- **Fourier partial sums of the step converge to one half at the jump.** Let
-$\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for $-\pi<x<0$ and
-$\varphi(x)=1$ for $0<x<\pi$, the values outside those open intervals being arbitrary, and let
+$\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for almost every $x\in(-\pi,0)$ and
+$\varphi(x)=1$ for almost every $x\in(0,\pi)$, with arbitrary values elsewhere, and let
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then
 $\lim_{N\to\infty}s_N(\varphi;0)=1/2$, where $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$.
+No periodicity is needed: the $2\pi$-periodic step of the cited exercise, equal to $0$ on
+$(-\pi,0)$ and $1$ on $(0,\pi)$, is a special case.
 
-Lebl's Exercise 11.8.12(a) assumes $\varphi$ is $2\pi$-periodic; the statement without periodicity
-is proved here.
-
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.8.12(a), p. 207,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.8.12(a), p. 207, https://www.jirka.org/ra/, for the $2\pi$-periodic step, which is the special
+case noted above. Dropping periodicity and the almost-everywhere hypotheses are derived here. -/
 theorem tendsto_partialSum_step_zero (φ : ℝ → ℂ)
-    (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0) (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) :
+    (h0 : ∀ᵐ x ∂volume, x ∈ Ioo (-π) 0 → φ x = 0) (h1 : ∀ᵐ x ∂volume, x ∈ Ioo 0 π → φ x = 1) :
     Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
         (∫ x in (-π)..π, φ x * Complex.exp (-(n : ℂ) * I * x)) *
         Complex.exp ((n : ℂ) * I * (0 : ℝ))) atTop (𝓝 (1 / 2)) :=

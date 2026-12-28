@@ -53,28 +53,32 @@ theorem exists_continuous_sparse_fourier {T : ℝ} [Fact (0 < T)] {j : ℕ → �
     fun k hk => (congrFun he k).trans (hout k hk)⟩
 
 /-- **Sparse Fourier coefficients can dominate a prescribed null sequence.**
-For every real sequence $a_k\to0$ and every period $T>0$, there are a continuous complex-valued
-function on the circle of period $T$ and strictly increasing natural frequencies $j_n$ such that
-$a_{j_n}\le 2^{-n}$ and the Fourier coefficient at $j_n$ is exactly $2^{-n}$. At all integer
-frequencies outside this sequence the coefficients vanish.
+Let $a_k$ be a real sequence such that for every $\varepsilon>0$ there are infinitely many $k$
+with $a_k\le\varepsilon$; every null sequence $a_k\to0$ is a special case. For every period
+$T>0$, there are a continuous complex-valued function on the circle of period $T$ and strictly
+increasing natural frequencies $j_n$ such that $a_{j_n}\le 2^{-n}$ and the Fourier coefficient
+at $j_n$ is exactly $2^{-n}$. At all integer frequencies outside this sequence the coefficients
+vanish.
 
 Source: The slow-decay problem is posed as an exercise in Jiří Lebl,
 [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.8, Exercise 11.8.13,
-p. 207. The geometric coefficients, exact support and arbitrary positive period are derived here. -/
+p. 207, for null sequences $a_k\to0$, which is the special case noted above. The geometric
+coefficients, exact support, arbitrary positive period and the weaker frequent-smallness
+condition are derived here. -/
 theorem exists_geometric_fourier_subsequence {T : ℝ} [Fact (0 < T)] {a : ℕ → ℝ}
-    (ha : Tendsto a atTop (𝓝 0)) :
+    (ha : ∀ ε > 0, ∃ᶠ k in atTop, a k ≤ ε) :
     ∃ (f : C(AddCircle T, ℂ)) (j : ℕ → ℕ), StrictMono j ∧
       (∀ n, a (j n) ≤ (1 / 2 : ℝ) ^ n ∧ fourierCoeff f (j n) = ((1 / 2 : ℝ) ^ n : ℝ)) ∧
       ∀ k : ℤ, k ∉ range (fun n => (j n : ℤ)) → fourierCoeff f k = 0 := by
-  have htail (n : ℕ) := eventually_atTop.mp (ha.eventually_lt_const
-    (by positivity : 0 < (1 / 2 : ℝ) ^ n))
-  choose B hB using htail
-  let j : ℕ → ℕ := Nat.rec (B 0) (fun n prev => max (prev + 1) (B (n + 1)))
+  have hfreq (n m : ℕ) : ∃ k, m ≤ k ∧ a k ≤ (1 / 2 : ℝ) ^ n :=
+    frequently_atTop.mp (ha _ (by positivity)) m
+  choose B hBge hB using hfreq
+  let j : ℕ → ℕ := Nat.rec (B 0 0) (fun n prev => B (n + 1) (prev + 1))
   have hj : StrictMono j := strictMono_nat_of_lt_succ (fun n =>
-    (Nat.lt_succ_self (j n)).trans_le (le_max_left _ _))
-  have hge (n) : B n ≤ j n := by cases n with
-    | zero => exact le_rfl
-    | succ n => exact le_max_right _ _
+    (Nat.lt_succ_self (j n)).trans_le (hBge (n + 1) (j n + 1)))
+  have hsmall (n) : a (j n) ≤ (1 / 2 : ℝ) ^ n := by cases n with
+    | zero => exact hB 0 0
+    | succ n => exact hB (n + 1) _
   let J (n : ℕ) : ℤ := Int.ofNat (j n)
   have hJ : Injective J := fun _ _ he => hj.injective (Int.ofNat.inj he)
   let w (n : ℕ) : ℂ := Complex.ofReal ((1 / 2 : ℝ) ^ n)
@@ -82,21 +86,26 @@ theorem exists_geometric_fourier_subsequence {T : ℝ} [Fact (0 < T)] {a : ℕ �
     (Complex.norm_real _).trans (Real.norm_of_nonneg (by positivity))
   have hw : Summable (fun n => ‖w n‖) := by simpa only [hw'] using summable_geometric_two
   obtain ⟨f, hf, hzero⟩ := exists_continuous_sparse_fourier (T := T) hJ hw
-  exact ⟨f, j, hj, fun n => ⟨(hB n _ (hge n)).le, hf n⟩, hzero⟩
+  exact ⟨f, j, hj, fun n => ⟨hsmall n, hf n⟩, hzero⟩
 
 private theorem coeff_conjugate {T : ℝ} [Fact (0 < T)] (g : AddCircle T → ℂ) (k : ℤ) :
     fourierCoeff (fun x => (starRingEnd ℂ) (g x)) k = (starRingEnd ℂ) (fourierCoeff g (-k)) := by
   simp only [fourierCoeff, neg_neg, smul_eq_mul, ← integral_conj, map_mul, fourier_neg]
 
 /-- **Fourier coefficients of continuous periodic functions have no universal decay rate.**
-Given any real sequence $a_k\to0$, there is a continuous real-valued $2\pi$-periodic function
-such that for every natural number $N$ there is $k\ge N$ with $|\widehat f(k)|\ge a_k$.
-The complex Fourier coefficients are normalized over $[-\pi,\pi]$.
+Let $a_k$ be a real sequence such that for every $\varepsilon>0$ there are infinitely many $k$
+with $a_k\le\varepsilon$; every null sequence $a_k\to0$ is a special case. Then there is a
+continuous real-valued $2\pi$-periodic function such that for every natural number $N$ there is
+$k\ge N$ with $|\widehat f(k)|\ge a_k$. The complex Fourier coefficients are normalized over
+$[-\pi,\pi]$.
 
 Source: The existence of a continuous $2\pi$-periodic function with this lower bound is posed as
 an exercise in Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3,
-§11.8, Exercise 11.8.13, p. 207. The choice of a real-valued witness is derived here. -/
-theorem exists_periodic_fourier_coefficients_slow_decay {a : ℕ → ℝ} (ha : Tendsto a atTop (𝓝 0)) :
+§11.8, Exercise 11.8.13, p. 207, for null sequences $a_k\to0$, which is the special case noted
+above. The choice of a real-valued witness and the weaker frequent-smallness condition are
+derived here. -/
+theorem exists_periodic_fourier_coefficients_slow_decay {a : ℕ → ℝ}
+    (ha : ∀ ε > 0, ∃ᶠ k in atTop, a k ≤ ε) :
     ∃ f : ℝ → ℝ, Continuous f ∧ Periodic f (2 * π) ∧ ∀ N : ℕ, ∃ k ≥ N,
       a k ≤ ‖fourierCoeffOn (neg_lt_self pi_pos) (fun x => (f x : ℂ)) (k : ℤ)‖ := by
   have : Fact (0 < 2 * π) := ⟨by positivity⟩

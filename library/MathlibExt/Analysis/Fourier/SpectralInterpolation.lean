@@ -16,9 +16,10 @@ public import MathlibExt.Analysis.Fourier.SpectralConventions
 /-!
 # Periodic spectral interpolation
 
-On an even, equally spaced grid, sampling folds Fourier coefficients into residue classes.
+On an equally spaced grid, sampling folds Fourier coefficients into residue classes.
 The retained modes give an orthogonal error decomposition and a spectral derivative;
-splitting the Nyquist mode restores conjugate symmetry.
+splitting the boundary mode, which is the Nyquist mode when `N = 2 * M`,
+restores conjugate symmetry.
 -/
 
 @[expose] public section
@@ -36,7 +37,7 @@ instance : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
 noncomputable def gridNode (N : ℕ) (j : ZMod N) : ℝ :=
   2 * Real.pi * (j.val : ℝ) / (N : ℝ)
 
-noncomputable def samples (N : ℕ) [NeZero N]
+noncomputable def samples (N : ℕ)
     (u : C(AddCircle (2 * Real.pi), ℂ)) : ZMod N → ℂ :=
   fun j => u (↑(gridNode N j) : AddCircle (2 * Real.pi))
 
@@ -95,10 +96,11 @@ private theorem mode_filter {N : ℕ} [NeZero N] (r k : ℤ) (c : ℂ) :
     simp [hz, he]
 
 private theorem alias_sum {N : ℕ} [NeZero N] (u : C(Torus, ℂ)) (k : ℤ)
-    (hsum : Summable (fun r : ℤ => ‖fourierCoeff (⇑u) r‖))
-    (hpoint : ∀ x : Torus, HasSum (fun r : ℤ => fourierCoeff (⇑u) r • fourier r x) (u x)) :
+    (hsum : Summable (fun r : ℤ => ‖fourierCoeff (⇑u) r‖)) :
     discreteCoeff N u k = fourierCoeff (⇑u) k +
       ∑' m : {m : ℤ // m ≠ 0}, fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)) := by
+  have hpoint : ∀ x : Torus, HasSum (fun r : ℤ => fourierCoeff (⇑u) r • fourier r x) (u x) :=
+    has_pointwise_sum_fourier_series_of_summable hsum.of_norm
   let c := fourierCoeff (⇑u)
   let index := fun m : ℤ => k + m * (N : ℤ)
   have hinj : Function.Injective index := fun _ _ h =>
@@ -188,13 +190,14 @@ private theorem poly_deriv (s : Finset ℤ) (a : ℤ → ℂ) (x : ℝ) :
   simpa only [smul_eq_mul, mul_assoc, mul_left_comm, mul_comm] using
     (mode_deriv k x).const_mul (a k)
 
-private theorem nyquist {N M : ℕ} [NeZero N] (hN : N = 2 * M) (j : ZMod N) :
+private theorem nyquist {N M : ℕ} [NeZero N] (hN : N ∣ 2 * M) (j : ZMod N) :
     fourier (-(M : ℤ)) (gridNode N j : Torus) = fourier (M : ℤ) (gridNode N j : Torus) := by
   have h : (M : ZMod N) + M = 0 := by
-    rw [← Nat.cast_add, ← two_mul, ← hN, ZMod.natCast_self]
+    rw [← Nat.cast_add, ← two_mul]
+    exact (ZMod.natCast_eq_zero_iff _ _).mpr hN
   simp only [mode_at_node, Int.cast_neg, Int.cast_natCast, neg_eq_of_add_eq_zero_left h]
 
-private theorem grid_deriv {N M : ℕ} [NeZero N] (hN : N = 2 * M) (u : C(Torus, ℂ))
+private theorem grid_deriv {N M : ℕ} [NeZero N] (hN : N ∣ 2 * M) (u : C(Torus, ℂ))
     (j : ZMod N) : symmetricDeriv N M u (gridNode N j : Torus) =
       deriv (fun y : ℝ => symmetricSampledFourierSum N M u (y : Torus)) (gridNode N j) := by
   let x := gridNode N j
@@ -208,14 +211,16 @@ private theorem grid_deriv {N M : ℕ} [NeZero N] (hN : N = 2 * M) (u : C(Torus,
 
 open scoped ComplexConjugate in
 private theorem conj_discreteCoeff {N : ℕ} [NeZero N] (u : C(Torus, ℂ))
-    (hu : ∀ x, (u x).im = 0) (k : ℤ) : conj (discreteCoeff N u k) = discreteCoeff N u (-k) := by
+    (hu : ∀ j : ZMod N, (u (gridNode N j : Torus)).im = 0) (k : ℤ) :
+    conj (discreteCoeff N u k) = discreteCoeff N u (-k) := by
   simp only [discreteCoeff, normalizedDft, ZMod.dft_apply, smul_eq_mul, samples, map_mul,
     map_inv₀, map_natCast, map_sum, ← AddChar.map_neg_eq_conj, Complex.conj_eq_iff_im.mpr (hu _),
     Int.cast_neg, mul_neg, neg_neg]
 
 open scoped ComplexConjugate in
 private theorem symmetric_real {N : ℕ} [NeZero N] (M : ℕ) (u : C(Torus, ℂ))
-    (hu : ∀ x, (u x).im = 0) (x : Torus) : (symmetricDeriv N M u x).im = 0 := by
+    (hu : ∀ j : ZMod N, (u (gridNode N j : Torus)).im = 0) (x : Torus) :
+    (symmetricDeriv N M u x).im = 0 := by
   apply Complex.conj_eq_iff_im.mp
   simp only [symmetricDeriv, smul_eq_mul, map_sum, map_mul, Complex.conj_I, map_intCast,
     conj_discreteCoeff u hu, ← fourier_neg]
@@ -234,20 +239,23 @@ private theorem symmetric_real {N : ℕ} [NeZero N] (M : ℕ) (u : C(Torus, ℂ)
 
 /-- **Periodic Fourier aliasing, orthogonal error splitting and spectral differentiation.**
 
-Let $N=2M$ with $M\ge1$, and let $u$ be a continuous complex-valued $2\pi$-periodic function
-whose absolutely convergent Fourier series sums to $u$ at every point. On the modes
+Let $N\ge1$ and $M$ be natural numbers with $N\mid 2M$, and let $u$ be a continuous
+complex-valued $2\pi$-periodic function with absolutely convergent Fourier series (it then sums
+to $u$ at every point). The even grid $N=2M$ with $M\ge1$ of the cited sources is a special
+case. On the modes
 $-M\le k<M$, the projection $P_Nu$ uses the continuous Fourier coefficients $\hat u_k$,
-whereas the interpolant $I_Nu$ uses the coefficients $\tilde u_k$ of the $1/N$-normalised
-forward DFT of the samples at $x_j=2\pi j/N$, with kernel $e^{-ikx_j}$.
+whereas the sampled Fourier sum $I_Nu$ uses the coefficients $\tilde u_k$ of the
+$1/N$-normalised forward DFT of the samples at $x_j=2\pi j/N$, with kernel $e^{-ikx_j}$. For
+$N=2M$ it is the trigonometric interpolant of $u$ at these nodes.
 
 For each retained mode, $\tilde u_k=\hat u_k+\sum_{m\in\mathbb Z,\,m\ne0}\hat u_{k+mN}$.
 For the $L^2$ norm with normalised Haar measure,
 $\|u-I_Nu\|_2^2=\|u-P_Nu\|_2^2+\|P_Nu-I_Nu\|_2^2$. The derivative of $I_Nu$ is the
 trigonometric polynomial with coefficients $ik\tilde u_k$ on the retained modes. The
 symmetric derivative keeps these multipliers for $-M<k<M$ and sets the coefficient at
-$-M$ to zero. At the grid nodes it agrees with differentiating the interpolant that splits
-$\tilde u_{-M}$ equally between modes $-M$ and $M$. For real-valued $u$, this symmetric
-derivative is real-valued everywhere.
+$-M$ to zero. At the grid nodes it agrees with differentiating the sum that splits
+$\tilde u_{-M}$ equally between modes $-M$ and $M$. If $u$ is real at the grid nodes (in
+particular, if $u$ is real-valued), this symmetric derivative is real-valued everywhere.
 
 Source: C. Canuto, M. Y. Hussaini, A. Quarteroni and T. A. Zang, *Spectral Methods:
 Fundamentals in Single Domains* (2006), §§2.1.2–2.1.3.
@@ -255,11 +263,9 @@ Fundamentals in Single Domains* (2006), §§2.1.2–2.1.3.
 Source: L. N. Trefethen, *Spectral Methods in MATLAB* (2000), chapter 3. -/
 theorem spectralInterpolationAliasingIdentity
     {N M : ℕ} [NeZero N]
-    (hN : N = 2 * M) (hM : 1 ≤ M)
+    (hN : N ∣ 2 * M)
     (u : C(AddCircle (2 * Real.pi), ℂ))
-    (hsum : Summable (fun k : ℤ => ‖fourierCoeff (⇑u) k‖))
-    (hpoint : ∀ x : AddCircle (2 * Real.pi),
-      HasSum (fun k : ℤ => fourierCoeff (⇑u) k • (fourier k) x) (u x)) :
+    (hsum : Summable (fun k : ℤ => ‖fourierCoeff (⇑u) k‖)) :
     (∀ k : ℤ, k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1) →
       discreteCoeff N u k = fourierCoeff (⇑u) k +
         ∑' (m : { m : ℤ // m ≠ 0 }), fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)))
@@ -277,27 +283,26 @@ theorem spectralInterpolationAliasingIdentity
         ∧ (∀ j : ZMod N, symmetricDeriv N M u (↑(gridNode N j) : AddCircle (2 * Real.pi)) =
             deriv (fun y : ℝ => symmetricSampledFourierSum N M u (↑y : AddCircle (2 * Real.pi)))
               (gridNode N j))
-        ∧ ((∀ x : AddCircle (2 * Real.pi), (u x).im = 0) →
+        ∧ ((∀ j : ZMod N, (u (↑(gridNode N j) : AddCircle (2 * Real.pi))).im = 0) →
             ∀ x : AddCircle (2 * Real.pi), (symmetricDeriv N M u x).im = 0)) := by
   let retained := Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1)
   let interior := Finset.Icc (-(M : ℤ) + 1) ((M : ℤ) - 1)
   let d := discreteCoeff N u
-  have hc (k : ℤ) (hk : k ∈ retained) : fourierCoeff (symmetricDeriv N M u) k =
-      if k = -(M : ℤ) then 0 else Complex.I * k * d k := by
+  have hc (k : ℤ) : fourierCoeff (symmetricDeriv N M u) k =
+      if k = -(M : ℤ) then 0 else if k ∈ interior then Complex.I * k * d k else 0 := by
     change fourierCoeff (⇑(poly interior (fun n => Complex.I * n * d n))) k = _
     rw [coeff_poly]
     by_cases he : k = -(M : ℤ)
     · subst k
       simp [interior]
-    · have hi : k ∈ interior := by
-        simp only [interior, retained, Finset.mem_Icc] at hk ⊢
-        omega
-      simp [he, hi]
-  refine ⟨fun k _ => alias_sum u k hsum hpoint, split_error retained u d,
-    fun x => (poly_deriv retained d x).deriv, fun k hk he => (hc k hk).trans (ite_eq_right he),
-    ?_, grid_deriv hN u, symmetric_real M u⟩
-  have hm : (1 : ℤ) ≤ M := by exact_mod_cast hM
-  have hny : -(M : ℤ) ∈ retained := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
-  simpa using hc _ hny
+    · simp [he]
+  refine ⟨fun k _ => alias_sum u k hsum, split_error retained u d,
+    fun x => (poly_deriv retained d x).deriv, fun k hk he => ?_,
+    by simpa using hc (-(M : ℤ)), grid_deriv hN u, symmetric_real M u⟩
+  have hi : k ∈ interior := by
+    simp only [interior, Finset.mem_Icc] at hk ⊢
+    omega
+  rw [hc k]
+  simp [he, hi, d]
 
 end WantedExt.Analysis.SpectralInterpolationWanted

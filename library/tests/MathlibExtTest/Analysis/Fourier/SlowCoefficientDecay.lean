@@ -27,7 +27,7 @@ example {T : ℝ} [Fact (0 < T)] : ∃ f : C(AddCircle T, ℂ), fourierCoeff f 0
 -- The geometric construction has a coefficient of one even for the zero input sequence.
 example {T : ℝ} [Fact (0 < T)] : ∃ (f : C(AddCircle T, ℂ)) (k : ℕ), fourierCoeff f k = 1 := by
   obtain ⟨f, j, _, hv, _⟩ := exists_geometric_fourier_subsequence (T := T)
-    (show Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0) from tendsto_const_nhds)
+    (a := fun _ : ℕ => (0 : ℝ)) (fun _ hε => Frequently.of_forall fun _ => hε.le)
   exact ⟨f, j 0, by simpa using (hv 0).2⟩
 
 -- No positive null sequence can eventually strictly bound the coefficients of every such map.
@@ -35,7 +35,8 @@ example {a : ℕ → ℝ} (ha : Tendsto a atTop (𝓝 0)) :
     ¬ ∀ f : ℝ → ℝ, Continuous f → Periodic f (2 * π) →
       ∀ᶠ n : ℕ in atTop, ‖fourierCoeffOn (neg_lt_self pi_pos) (fun x => (f x : ℂ)) n‖ < a n := by
   intro h
-  obtain ⟨f, hc, hp, hf⟩ := exists_periodic_fourier_coefficients_slow_decay ha
+  obtain ⟨f, hc, hp, hf⟩ := exists_periodic_fourier_coefficients_slow_decay
+    fun _ hε => (ha.eventually (gt_mem_nhds hε)).frequently.mono fun _ h => h.le
   obtain ⟨N, hN⟩ := eventually_atTop.mp (h f hc hp)
   obtain ⟨k, hk, hak⟩ := hf N
   exact (hN k hk).not_ge hak
