@@ -17,11 +17,9 @@ $$
 
 ## Expansion
 
-A proof via the heat-kernel method establishes the following staged components before decomposing into leaf theorem pages:
+A proof via the heat-kernel method has three stages. Two have pages of their own: the [heat kernel of the square of a Dirac operator with its small-time expansion](heat-kernel-of-the-square-of-a-dirac-operator.md) and the [McKean–Singer formula](mckean-singer-formula-for-twisted-dirac-operators.md). A good expansion states the third, the local index theorem, on its own page, checked against Theorem 4.1 of Berline, Getzler and Vergne cited below:
 
-1. **McKean–Singer supertrace formula:** For every $t > 0$, $\operatorname{ind}(D_E^+) = \operatorname{Str}\bigl(e^{-t D_E^2}\bigr) = \int_M \operatorname{str}\, k_t(x, x)\, d\mathrm{vol}_g(x)$, showing the supertrace of the heat kernel $k_t$ of $D_E^2$ is independent of $t$.
-2. **Heat-kernel asymptotic expansion:** Construction of the smooth heat kernel of a generalized Laplacian $D_E^2$ via the Volterra parametrix series and its small-time diagonal asymptotic expansion $k_t(x, x) \sim (4\pi t)^{-m} \sum_{j=0}^\infty t^j a_j(x)$.
-3. **Getzler rescaling and Mehler's formula:** Definition of Getzler's filtration on $C\ell(TM) \otimes \operatorname{End}(E)$ rescaling to $\Lambda^\bullet T^*M \otimes \operatorname{End}(E)$, reduction of the $t \to 0^+$ supertrace limit of $D_E^2 = (\nabla^{\Sigma \otimes E})^* \nabla^{\Sigma \otimes E} + \frac{1}{4} R_{\mathrm{scal}} + \mathbf{c}(F^E)$ to the harmonic-oscillator heat kernel, and evaluation via Mehler's formula to obtain the local index density $\bigl[\hat{A}(TM) \wedge \operatorname{ch}(E)\bigr]_{2m}$.
+- **Getzler rescaling and Mehler's formula:** Definition of Getzler's filtration on $C\ell(TM) \otimes \operatorname{End}(E)$ rescaling to $\Lambda^\bullet T^*M \otimes \operatorname{End}(E)$, reduction of the $t \to 0^+$ supertrace limit of $D_E^2 = (\nabla^{\Sigma \otimes E})^* \nabla^{\Sigma \otimes E} + \frac{1}{4} R_{\mathrm{scal}} + \mathbf{c}(F^E)$ to the harmonic-oscillator heat kernel, and evaluation via Mehler's formula to obtain the local index density $\bigl[\hat{A}(TM) \wedge \operatorname{ch}(E)\bigr]_{2m}$.
 
 ## Depends on
 
@@ -33,6 +31,8 @@ A proof via the heat-kernel method establishes the following staged components b
 
 ## Proof depends on
 
+- [Heat kernel of the square of a Dirac operator and its small-time expansion](heat-kernel-of-the-square-of-a-dirac-operator.md)
+- [McKean–Singer formula for twisted Dirac operators](mckean-singer-formula-for-twisted-dirac-operators.md)
 - [Schrödinger–Lichnerowicz formula for the spin Dirac operator](schrodinger-lichnerowicz-formula.md)
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)
 - [Fredholm index of the twisted chiral Dirac operator](dirac-domains-and-spectrum/twisted-chiral-fredholm-index.md)

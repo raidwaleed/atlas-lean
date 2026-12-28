@@ -25,6 +25,8 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Schrödinger–Lichnerowicz formula for the spin Dirac operator](schrodinger-lichnerowicz-formula.md)
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
+- [Heat kernel of the square of a Dirac operator and its small-time expansion](heat-kernel-of-the-square-of-a-dirac-operator.md)
+- [McKean–Singer formula for twisted Dirac operators](mckean-singer-formula-for-twisted-dirac-operators.md)
 - [Atiyah–Singer index theorem for spin and twisted Dirac operators](atiyah-singer-index-theorem-for-dirac-operators.md)
 - [Friedrich's lower bound for Dirac eigenvalues](dirac-eigenvalue-friedrich-lower-bound.md)
 
