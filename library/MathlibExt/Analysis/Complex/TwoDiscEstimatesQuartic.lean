@@ -46,16 +46,20 @@ namespace Polynomial
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
-/-- **The divisor of a polynomial counts its roots.** For a nonzero polynomial $p$ over a
+/-- **The divisor of a polynomial counts its roots.** For a polynomial $p$ over a
 nontrivially normed field and a set $U$ of the field, the divisor of the function
 $z \mapsto p(z)$ on $U$ adds up to the number of roots of $p$ in $U$, counted with
-multiplicity.
+multiplicity. For $p = 0$ both sides are $0$: the divisor of a constant function vanishes, and
+by convention the roots multiset of the zero polynomial is empty.
 
 Source: derived here. -/
-theorem finsum_divisor_eval_eq_card_roots_filter {p : 𝕜[X]} (hp : p ≠ 0) (U : Set 𝕜)
+theorem finsum_divisor_eval_eq_card_roots_filter {p : 𝕜[X]} (U : Set 𝕜)
     [DecidablePred (· ∈ U)] :
     ∑ᶠ z, MeromorphicOn.divisor (fun w => p.eval w) U z = ((p.roots.filter (· ∈ U)).card : ℤ) := by
   classical
+  by_cases hp : p = 0
+  · subst hp
+    simp
   have hm : MeromorphicOn (fun w => p.eval w) U :=
     fun z _ => (AnalyticOnNhd.eval_polynomial p z (Set.mem_univ z)).meromorphicAt
   have hdiv : ∀ z, MeromorphicOn.divisor (fun w => p.eval w) U z =
@@ -150,8 +154,8 @@ theorem two_zeros_in_unit_disc_and_outer_radius :
   have hball : ∀ p : ℂ[X], p.roots.filter (· ∈ ball (0 : ℂ) 1) =
       p.roots.filter (fun z : ℂ => ‖z‖ < 1) :=
     fun p => Multiset.filter_congr fun z _ => mem_ball_zero_iff
-  rw [hfun, finsum_divisor_eval_eq_card_roots_filter hQ0,
-    finsum_divisor_eval_eq_card_roots_filter hP0, hball, hball] at hR
+  rw [hfun, finsum_divisor_eval_eq_card_roots_filter (p := Q),
+    finsum_divisor_eval_eq_card_roots_filter (p := P), hball, hball] at hR
   -- `Q = X ^ 2 (X ^ 2 + 24)`: the double zero at `0` lies in the disc, and the zeros of
   -- `X ^ 2 + 24` do not.
   have hQcount : (Q.roots.filter (fun z : ℂ => ‖z‖ < 1)).card = 2 := by

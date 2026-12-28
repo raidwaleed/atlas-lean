@@ -279,7 +279,7 @@ theorem IsUnivalentSelfMap.le_deriv_of_ball_subset_image (h : IsUnivalentSelfMap
     refine (hopen.frontier_eq ▸ hy).2 ⟨z, hz, ?_⟩
     simp only [hf, hzy]; field_simp
   have h2 := UnivalentImageBoundaryDistLeOneWanted.infDist_zero_frontier_image_ball_le_one f hfd hfi
-    (by simp [hf, h.map_zero]) (by rw [(h.hasDerivAt.div_const _).deriv, div_self hα])
+    (by simp [hf, h.map_zero]) (by rw [(h.hasDerivAt.div_const _).deriv, div_self hα, norm_one])
   exact (div_le_one h.deriv_pos).mp (h1.trans h2)
 
 /-- The quadratic Blaschke product with zeros `0` and `a / κ`, for `0 < a < 1` and `‖κ‖ = 1`. -/
