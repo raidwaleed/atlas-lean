@@ -13,6 +13,7 @@ import Mathlib.Algebra.Order.Floor.Semifield
 public import MathlibExt.NumberTheory.HardyRamanujanOmega
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Algebra.IsPrimePow
 import Mathlib.Algebra.Order.Field.GeomSum
@@ -34,6 +35,14 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+
+/-!
+# Prime-factor counts for `h`-free integers
+
+The weighted von Mangoldt sum approximates `log x` with a uniform error for `x ≥ 1`.
+The main estimates concern the average number of prime factors of `h`-free integers
+and the relative normal order of the number of distinct prime factors.
+-/
 
 @[expose] public section
 
