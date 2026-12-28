@@ -7,22 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.IntegralTiltModels
+public import MathlibExt.AlgebraicGeometry.TiltPoint
 
 /-!
-# Canonical all-rank perfectoid tilt point comparison
+# The tilting homeomorphism of adic spectra
 
-Scholze, *Etale cohomology of diamonds*, arXiv:1709.07343v4,
-Theorem 3.12, p17: |f(x-flat)| = |f-sharp(x)| defines the homeomorphism
-of the two actual Spa point spectra and transports rational domains.
+For a perfectoid pair with a tilt model, the map from its adic spectrum to the adic spectrum of its
+tilt (`TiltModel.tiltPoint`) is a homeomorphism.
 
-The integral inverse limit, sharp map, actual localization and topology,
-plus ring and denominator are already fixed. Completed Tau local tilt
-and generic adic gluing are source integration inputs, not new raw
-constructor requests. No ringed-space isomorphism across characteristics
-is asserted. General finite-etale/site and model-globalization companions
-remain separate canonical comparisons.
+Reference: P. Scholze, *Étale cohomology of diamonds*, arXiv:1709.07343v4, Theorem 3.12, p. 17.
 -/
 
 @[expose] public noncomputable section
@@ -39,9 +32,12 @@ pseudo-uniformizer in $P^\circ$) and a tilt model `M` (a characteristic-$p$ perf
 identified with the tilt of $P$), a homeomorphism from $\operatorname{Spa} P$ to the adic spectrum
 of `M` under which, for all $a, b$ in the inverse limit $\varprojlim_{x \mapsto x^p} P^\circ / p$,
 $|a| \le |b|$ at the image of a point $v$ exactly when $|a^\sharp| \le |b^\sharp|$ at $v$. -/
-public def_wanted tiltingPoints
+def tiltingPoints
     (p : ℕ) [Fact p.Prime] (P : PerfectoidPair p)
     [D : IntegralInput p P] (M : TiltModel p P (D := D)) :
-    TiltingPoints p P M
+    TiltingPoints p P M where
+  homeomorph := (Equiv.ofBijective M.tiltPoint
+    ⟨M.injective_tiltPoint, M.surjective_tiltPoint⟩).toHomeomorphOfIsInducing M.isInducing_tiltPoint
+  comparison := M.tiltPoint_vle_integralMap_iff
 
 end WantedExt.AlgebraicGeometry.CanonicalTiltPoints
