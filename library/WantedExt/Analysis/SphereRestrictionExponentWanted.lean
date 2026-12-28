@@ -16,6 +16,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoEleventhsHolds
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoFifteenthsHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoSeventhsHolds
 
@@ -26,7 +27,8 @@ public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoS
 
 This file formalizes Optimization Problem 46a. It defines the remaining
 upper-bound rows (other than `upperBoundInfinity`, `upperBoundFourSubTwoNinths`,
-`upperBoundFourSubTwoSevenths` and `upperBoundFourSubTwoElevenths`), and Stein's
+`upperBoundFourSubTwoSevenths`, `upperBoundFourSubTwoElevenths` and
+`upperBoundFourSubTwoFifteenths`), and Stein's
 conjectured value. The definition
 `upperBoundInfinity` is defined in
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
@@ -38,6 +40,8 @@ The definition `upperBoundFourSubTwoSevenths` is in
 The definition `upperBoundFourSubTwoElevenths` and the theorem
 `upperBoundFourSubTwoElevenths_holds` are in
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoEleventhsHolds`.
+The definition `upperBoundFourSubTwoFifteenths` is in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoFifteenthsHolds`.
 The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
@@ -53,6 +57,9 @@ asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
 
 Frozen source: Optimization Problems `constants/46a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
+
+Proved targets (`upperBoundFourSubTwoFifteenths_holds`) are re-exported via the module
+header above.
 -/
 
 noncomputable section
@@ -67,10 +74,6 @@ def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
 
 /-- The Stein--Tomas row: `C₄₆ ≤ 4`. -/
 def upperBoundFour : Prop := restrictionExponent ≤ (4 : ENNReal)
-
-/-- Bourgain's row: `C₄₆ ≤ 4 - 2/15`. -/
-def upperBoundFourSubTwoFifteenths : Prop :=
-  restrictionExponent ≤ (4 : ENNReal) - 2 / 15
 
 /-- Guth's row: `C₄₆ ≤ 13/4`. -/
 def upperBoundThirteenFourths : Prop :=
@@ -110,17 +113,6 @@ Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis: Real-Variable 
 Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton University Press, 1993.
 -/
 public theorem_wanted upperBoundFour_holds : upperBoundFour
-
-/--
-The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4 - 2/15`: J. Bourgain, On the restriction and multiplier problems in ℝ³, in
-Geometric Aspects of Functional Analysis (Israel Seminar 1989–90), Lecture Notes in Math. 1469,
-Springer, 1991, 179–191; Proposition 2.15 of its IHES preprint M/90/74 (1990) proves the extension
-bound for every `p > 58/15`.
--/
-public theorem_wanted upperBoundFourSubTwoFifteenths_holds : upperBoundFourSubTwoFifteenths
 
 /--
 The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
