@@ -4,6 +4,7 @@ Ideals associated with the finite and zero loci of lower-semicontinuous extended
 
 - [Extended traces and their finite square-trace domains](extended-trace-and-finite-domain.md)
 - [Extended trace supported off a closed ideal](closed-ideal-weight-exists.md)
+- [Positive elements of a closed ideal of a C*-algebra](positive-elements-of-a-closed-ideal.md)
 - [Zero belongs to the finite square-trace domain](zero-in-finite-trace-domain.md)
 - [Adjoints preserve the finite square-trace domain](star-in-finite-trace-domain.md)
 - [Complex scalars preserve the finite square-trace domain](scale-in-finite-trace-domain.md)
