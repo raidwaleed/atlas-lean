@@ -48,12 +48,4 @@ public def_wanted rationalTiltComparison (p : ℕ) [Fact p.Prime]
       sharp p P.pair '' (T : Set (IntegralRing p P.pair)))
     (hs : D.denominator = sharp p P.pair s) : RationalTiltComparison p P D T s
 
-/-- The tilting equivalence over a perfectoid field: let $p$ be a prime and $K$ an affine perfectoid
-untilt whose ring is a field. Then there is an equivalence of categories, from affine perfectoid
-untilts over $K$ to affine perfectoid pairs of characteristic $p$ over the tilt of $K$, whose
-functor is relative tilting (`relativeTilting`). -/
-public def_wanted relativeTiltingEquivalence (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
-    {e : RelativeAffine p K ≌ Over K.tilt.pair // e.functor = relativeTilting p K}
-
 end WantedExt.AlgebraicGeometry.PerfectoidGlobalTilting
