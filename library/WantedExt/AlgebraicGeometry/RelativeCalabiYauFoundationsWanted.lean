@@ -58,9 +58,6 @@ def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceM
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
 
-/-- Every actual path word is a scalar free module on its enveloping representable. -/
-def_wanted dg_free_diagonal_system (k : Type u) [Field k] (C : DGCat k) : FreeDiagonalSystem C
-
 /-- The inverse dualizing module is the actual bar-to-representable Hom with its fixed action. -/
 def_wanted dg_inverse_dualizing_module (k : Type u) [Field k] (C : DGCat k)
     (D : EnvelopingModuleModel (diagonal C)) (F : FreeDiagonalSystem C) (P : BarDiagonalModel D F) :
