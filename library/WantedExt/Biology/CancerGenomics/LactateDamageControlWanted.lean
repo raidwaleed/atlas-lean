@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.LactateDamageControl
 public import Domains.Biology.CancerGenomics.LactateDamageControlWeakSolutionEnergyBound
+public import Domains.Biology.CancerGenomics.LactateDamageControlExistsUniqueWeakSolution
 
 /-!
 # Optimal chemotherapy and lactate-targeting controls for a brain tumour model
@@ -43,31 +44,6 @@ open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.LactateDamageControlWanted
-
-/-- **Existence and uniqueness of weak solutions of the lactate–damage system** (Cavalleri and
-Miranville, Theorem 2.6 (i)). Let the model `P` satisfy the hypotheses (H1)–(H9)
-(`Model.Hypotheses`), and let `χ = (χ₁, χ₂)` be a control in
-`U = [L²(0, T; H¹(Ω)) ∩ L^∞(Q)] × L^∞(Q)` (`Model.IsControl`) with `χ₂ ≥ 0` almost everywhere in
-`Q`. Then the state system has a weak solution `s` (`Model.IsWeakSolution`, the source's
-Definition 2.5, which includes `0 ≤ σ ≤ M` for some constant `M` and `β(z) ∈ L²(Q)`), and any two
-weak solutions for `χ` have the same tumour density `φ`, lactate `σ`, displacement `u` and damage
-`z` almost everywhere in `Q`.
-
-The hypothesis `χ₂ ≥ 0` is added to the printed wording of Theorem 2.6 (i), "For every `χ ∈ U`,
-the state system admits a unique solution in the sense of Definition 2.5". The lactate bound of
-`Model.IsWeakSolution` asks for some constant `M`; Definition 2.5 reads `0 ≤ σ ≤ M` with
-`M = M(M₀, S*)`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
-Theorem 2.6 (i) and Definition 2.5. -/
-public theorem_wanted existsUnique_weakSolution {d : ℕ} (P : Model d) (hP : P.Hypotheses)
-    (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (hχ : P.IsControl χ)
-    (hχ₂ : ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), 0 ≤ χ.2 y.1 y.2) :
-    (∃ s : State d, P.IsWeakSolution χ s) ∧
-      ∀ s s' : State d, P.IsWeakSolution χ s → P.IsWeakSolution χ s' →
-        ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
-          s.φ y.1 y.2 = s'.φ y.1 y.2 ∧ s.σ y.1 y.2 = s'.σ y.1 y.2 ∧
-            s.u y.1 y.2 = s'.u y.1 y.2 ∧ s.z y.1 y.2 = s'.z y.1 y.2
 
 /-- **Lipschitz dependence of the lactate–damage state on the controls** (Cavalleri and
 Miranville, Theorem 2.6 (iii)). Let the model `P` satisfy the hypotheses (H1)–(H9)
