@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 import MathlibExt.AlgebraicGeometry.AbsoluteGaloisGroupCompact
+public import MathlibExt.AlgebraicGeometry.BrauerSourceCorestriction
 public import MathlibExt.AlgebraicGeometry.BrauerFieldCoefficientPair
 public import MathlibExt.AlgebraicGeometry.BrauerFiniteFieldPair
 public import MathlibExt.AlgebraicGeometry.BrauerResidueTransfer
@@ -80,20 +81,6 @@ public theorem_wanted geometric_restriction_normalized
       (BrauerEvaluation.pullback (Spec.map (CommRingCat.ofHom (algebraMap K L)))
         ((fieldComparison K (❰source_field_gm_comparison❱ K)).symm (cocycleClass K c))) =
       restriction L φ P (cocycleClass K c)
-
-/-- For a finite extension $L/K$ of fields, with absolute Galois groups $G_L$ and $G_K$, a
-$K$-embedding $\sigma : L \to K^{\mathrm{sep}}$ and Galois data $P$ for $\sigma$
-(`FiniteFieldPair`): a corestriction $\mathrm{cor} : \mathrm{Br}(L) \to \mathrm{Br}(K)$ given on
-cocycles by the transfer formula (`NormalizedCorestriction`), that is, an additive map such that,
-for every left transversal $t$ of the subgroup of $G_K$ fixing $\sigma(L)$ and every continuous
-two-cocycle $c$ of $G_L$ with values in $(L^{\mathrm{sep}})^\times$, $\mathrm{cor}$ sends the class
-of $c$ to the class of a two-cocycle of $G_K$ whose inhomogeneous values are those of the transfer
-of $c$ along $t$ (`transferValue`). -/
-public def_wanted source_corestriction (K L : Type) [Field K] [Field L]
-    [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K)
-    (P : FiniteFieldPair K L σ) : NormalizedCorestriction K L σ P
-
-
 
 /-- For a nonarchimedean local field $K$: a local invariant normalized by arithmetic Frobenius
 (`NormalizedLocalInvariant`), that is, an isomorphism of abelian groups
@@ -271,11 +258,6 @@ private def check_source_axiom_factorization (K : Type) [Field K]
 private def check_source_finite_field_pair (K L : Type) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K) :
     FiniteFieldPair K L σ := source_finite_field_pair K L σ
-
-private def check_source_corestriction (K L : Type) [Field K] [Field L]
-    [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K)
-    (P : FiniteFieldPair K L σ) : DefWanted (NormalizedCorestriction K L σ P) :=
-  source_corestriction K L σ P
 
 
 private def check_source_local_invariant (K : Type) [Field K] [ValuativeRel K]
