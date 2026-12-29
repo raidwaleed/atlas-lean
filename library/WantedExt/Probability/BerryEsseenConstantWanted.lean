@@ -15,6 +15,7 @@ public import MathlibExt.Probability.BerryEsseenLeftCDF
 public import MathlibExt.Probability.EsseenBernoulliAsymptoticLowerBound
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BerryEsseen.VanBeek.UpperBound
+public import MathlibExt.Probability.BerryEsseenConstantShevtsova2006UpperBoundHolds
 
 /-!
 # Source requests for the absolute i.i.d. Berry--Esseen constant
@@ -23,6 +24,9 @@ These propositions use actual standardized probability laws and normalized
 i.i.d. sums. Every missing proof is private `ProofWanted` data, not a proof or
 assumption. Decimal endpoints are source literals, not checked rounding
 certificates. The catalogue's false four-term 2013 minimum is not requested.
+
+Proved targets (`shevtsova2006UpperBound_holds`) are re-exported via the module header
+above.
 -/
 
 @[expose] public section
@@ -52,16 +56,6 @@ $\Phi$ is the standard normal distribution function.
 
 Source: catalogue C19a, upper row Shi1986; retained Shevtsova2011 introduction reports it. -/
 def shiganov1986UpperBound : Prop := value ≤ (7655 / 10000 : ℝ)
-
-/-- **Statement of Shevtsova's 2006 Berry–Esseen bound.** Let $C_0$ be the infimum of all
-real $C$ such that for every real probability law $\mu$ with mean $0$, variance $1$ and finite
-third absolute moment $\rho = \int |x|^3\,d\mu$, and every integer $n \ge 1$, the distribution
-function $F_n$ of $(X_1 + \dots + X_n)/\sqrt{n}$, for independent $X_1, \dots, X_n$ with law
-$\mu$, satisfies $\sup_x |F_n(x) - \Phi(x)| \le C \rho / \sqrt{n}$, where $\Phi$ is the
-standard normal distribution function. This is the proposition $C_0 \le 0.7056$.
-
-Source: catalogue C19a, upper row She2006; retained Shevtsova2011 introduction reports it. -/
-def shevtsova2006UpperBound : Prop := value ≤ (7056 / 10000 : ℝ)
 
 /-- **Statement of Tyurin's Berry–Esseen bound.** The proposition that the Berry–Esseen
 constant $C_0$ is at most $0.4785$. Here $C_0$ is the infimum of the real numbers $C$ such that
@@ -143,16 +137,6 @@ the standard normal distribution function.
 
 Source: catalogue C19a, Shi1986 upper row. -/
 theorem_wanted shiganov1986UpperBound_holds : shiganov1986UpperBound
-
-/-- **Shevtsova's 2006 Berry–Esseen bound.** Let $C_0$ be the infimum of all
-real $C$ such that for every real probability law $\mu$ with mean $0$, variance $1$ and finite
-third absolute moment $\rho = \int |x|^3\,d\mu$, and every integer $n \ge 1$, the distribution
-function $F_n$ of $(X_1 + \dots + X_n)/\sqrt{n}$, for independent $X_1, \dots, X_n$ with law
-$\mu$, satisfies $\sup_x |F_n(x) - \Phi(x)| \le C \rho / \sqrt{n}$, where $\Phi$ is the
-standard normal distribution function. Then $C_0 \le 0.7056$.
-
-Source: catalogue C19a, She2006 upper row. -/
-theorem_wanted shevtsova2006UpperBound_holds : shevtsova2006UpperBound
 
 /-- **Tyurin's upper bound for the Berry–Esseen constant.** The Berry–Esseen constant $C_0$ is
 at most $0.4785$. Here $C_0$ is the infimum of the real numbers $C$ such that for every
