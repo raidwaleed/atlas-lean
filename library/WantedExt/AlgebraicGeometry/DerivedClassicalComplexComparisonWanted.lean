@@ -86,15 +86,6 @@ def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
     (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) : OrdinaryComplexSourceSystem r P O L
 
-/-- Construct the coefficient maps with their actual module unit and all-test étale adjunction mates. -/
-def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
-    (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) :
-  CoefficientMapSystem Z
-
-
 /-- Equivalence is a theorem about the actual constructed functor on the correct restricted locus. -/
 theorem_wanted classical_complex_groupoid_comparison_equivalence (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
