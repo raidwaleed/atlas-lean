@@ -10,14 +10,16 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.SequentialMutants
+public import Domains.Biology.CancerGenomics.SequentialMutantsHasOrderedSmallLimitApproxAmplitude
 public import Domains.Biology.CancerGenomics.SequentialMutantsIntegralExpNegApproxAmplitudeSucc
 
 /-!
 # Almost sure and small-mutation limits of sequential mutant populations
 
 Statements for the sequential-mutation model of Nicholson, Cheek and Antal built in
-`Domains.Biology.CancerGenomics.SequentialMutants`, whose proofs need the martingale and
-branching-process limit theory of the source and are not given here.
+`Domains.Biology.CancerGenomics.SequentialMutants`. Except for the proved
+`hasOrderedSmallLimit_approxAmplitude`, their proofs need the martingale and branching-process
+limit theory of the source and are not given here.
 
 * `exists_ae_tendsto_cellCount` (Proposition 1, Lemma 2, Corollary 1): for rates with
   `β_1 < α_1` and `ν_i > 0`, conditioned on the survival of the type-`1` population, each
@@ -39,8 +41,11 @@ branching-process limit theory of the source and are not given here.
   `0 < a ≤ 1`, the ordered limit of `hasOrderedSmallLimit_approxAmplitude` with its exponents
   written with `λ_1`, and that limit as the Mittag-Leffler Laplace transform `(1 + (ω θ)^a)⁻¹`
   with the scale `ω = (α_1/λ_1)^{δ_{n+1}/λ_1} ∏_{i=1}^n κ_i^{δ_{n+1}/δ_i} > 0` (the scale
-  displayed before Eq. (17)). Its body derives the statement from `exists_ae_tendsto_cellCount`
-  and `hasOrderedSmallLimit_approxAmplitude`, referenced with `❰…❱`.
+  displayed before Eq. (17)). Its body derives the statement from `exists_ae_tendsto_cellCount`,
+  referenced with `❰…❱`, and the proved `hasOrderedSmallLimit_approxAmplitude`.
+
+Proved targets (`hasOrderedSmallLimit_approxAmplitude`) are re-exported via the module header
+above.
 
 Corollary 2, the Laplace recursion `E e^{-θ V*_{n+1}} = E e^{-h_n(θ) V*_n}` of the approximate
 amplitudes (`integral_exp_neg_approxAmplitude_succ`), is proved in
@@ -105,22 +110,6 @@ public theorem_wanted ae_tendsto_approxCount (p : Rates) (h1 : p.β 1 < p.α 1) 
     ∀ᵐ ω ∂approxMeasure p, 0 < approxAmplitude p n ω ∧
       Tendsto (fun t : ℝ => approxCount p n ω t / (t ^ (maxCount p n - 1) *
         exp (runMax p n * t))) atTop (𝓝 (approxAmplitude p n ω))
-
-/-- **Small-mutation Mittag-Leffler limit of the approximate amplitudes.** For rates with
-`β_1 < α_1`, `n : ℕ` and `θ ≥ 0`, with the mutation rates of `p` replaced by `ν`, the Laplace
-transform `E e^{-θ F_n(ν) V*_{n+1}}` under `approxMeasure p` has the ordered limit
-`(1 + (α_1/λ_1) θ^{δ_1/δ_{n+1}} ∏_{i=1}^n κ_i^{δ_1/δ_i})⁻¹` as `ν_1 → 0, …, ν_n → 0`
-(`HasOrderedSmallLimit`).
-
-Source: M. D. Nicholson, D. Cheek, T. Antal, "Sequential mutations in exponentially growing
-populations", *PLOS Computational Biology* 19(7) (2023), e1011289, Methods, Proposition 3 and
-Theorem 1. -/
-public theorem_wanted hasOrderedSmallLimit_approxAmplitude (p : Rates) (h1 : p.β 1 < p.α 1)
-    (n : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) :
-    HasOrderedSmallLimit (fun ν => ∫ ω, exp (-(θ * cumulativeScale { p with ν := ν } n *
-        approxAmplitude { p with ν := ν } (n + 1) ω)) ∂approxMeasure p) n
-      (1 + (p.α 1 : ℝ) / netRate p 1 * θ ^ (runMax p 1 / runMax p (n + 1)) *
-        ∏ i ∈ Icc 1 n, kappa p i ^ (runMax p 1 / runMax p i))⁻¹
 
 /-- **Mittag-Leffler limits for sequential mutations in exponentially growing populations.** Let
 `p` be rates with `β_1 < α_1`, with `λ_n = α_n - β_n` (`netRate`), `δ_n` (`runMax`) and `r_n`
@@ -191,8 +180,7 @@ public theorem_wanted mittagLeffler_limits (p : Rates) (h1 : p.β 1 < p.α 1) (N
     · filter_upwards [heq n hn hnN h] with ω hω
       rw [hω]
       ring
-  · have h := ❰hasOrderedSmallLimit_approxAmplitude❱ p h1 n hθ
-    dsimp only [ProofWanted.Stmt] at h
+  · have h := hasOrderedSmallLimit_approxAmplitude p h1 n hθ
     rwa [runMax_one] at h
   · exact mul_pos (rpow_pos_of_pos hA _)
       (prod_pos fun i hi => rpow_pos_of_pos (kappa_pos p h1 (mem_Icc.1 hi).1) _)
