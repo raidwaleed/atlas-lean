@@ -106,7 +106,7 @@ private lemma count_mod_three (n : ℕ) (hn : n % 4 = 3) :
     ext j
     simp only [reduce3, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
     simpa [Nat.mul_comm] using (qEulerProduct_iterated_primePower_congruence 3 1 k 1 1
-      Nat.prime_three hk (by decide) (by decide) (by decide) j).symm
+      Nat.prime_three hk (by decide) j).symm
   have h3 := hpow 1 (by decide)
   have h6 := hpow 2 (by decide)
   have h12 := hpow 4 (by decide)

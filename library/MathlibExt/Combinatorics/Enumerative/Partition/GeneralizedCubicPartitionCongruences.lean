@@ -594,7 +594,7 @@ private lemma euler_pow_reduction {p : ℕ} (hp : p.Prime) :
   ext j
   rw [coeff_map, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
   simpa using qEulerProduct_iterated_primePower_congruence p 1 2 1 1 hp (by decide)
-    (by decide) (by decide) (by decide) j
+    (by decide) j
 
 private noncomputable def expandedInverse (k : ℕ) (hk : k ≠ 0) : ℤ⟦X⟧ :=
   expand k hk (invOfUnit (𝔣 1) 1)

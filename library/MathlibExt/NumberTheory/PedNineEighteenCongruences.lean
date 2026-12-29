@@ -207,7 +207,7 @@ private lemma euler_dvd (j k : ℕ) (hj : 1 ≤ j) (hk : 1 ≤ k) :
     (3 : ℤ⟦X⟧) ^ j ∣ 𝔣 (3 * k) ^ (3 ^ (j - 1)) - 𝔣 k ^ (3 ^ j) := by
   have h (n : ℕ) : (3 : ℤ) ^ j ∣ coeff n (𝔣 (3 * k) ^ (3 ^ (j - 1)) - 𝔣 k ^ (3 ^ j)) := by
     simpa only [map_sub, Nat.mul_one, Nat.cast_ofNat] using Int.modEq_iff_dvd.mp
-      (qEulerProduct_pow_prime_pow_congruence 3 j 1 k (by decide) hj le_rfl hk n)
+      (qEulerProduct_pow_prime_pow_congruence 3 j 1 k (by decide) hj hk n)
   choose w hw using h
   refine ⟨mk w, PowerSeries.ext fun n => ?_⟩
   rw [show (3 : ℤ⟦X⟧) ^ j = (↑(3 ^ j : ℕ) : ℤ⟦X⟧) by simp, coeff_natCast_mul, coeff_mk]

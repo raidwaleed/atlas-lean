@@ -149,13 +149,11 @@ private lemma eulerUnit_shift (k m : ℕ) (hk : 0 < k) :
   apply Units.ext
   simp only [Units.val_pow_eq_pow_val, eulerUnit_val k hk,
     eulerUnit_val (2 * k) (by omega)]
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  · ext n
-    simp only [← map_pow, coeff_map, Int.coe_castRingHom]
-    apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
-    simpa [Nat.mul_comm k] using qEulerProduct_iterated_primePower_congruence
-      2 3 k 1 m Nat.prime_two hk (by decide) hm (by decide) n
+  ext n
+  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
+  apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
+  simpa [Nat.mul_comm k] using qEulerProduct_iterated_primePower_congruence
+    2 3 k 1 m Nat.prime_two hk (by decide) n
 
 private lemma quotient_of_equation (N D : Sˣ) (V : S) (h : (D : S) * V = N) :
     V = (N / D : Sˣ) := by

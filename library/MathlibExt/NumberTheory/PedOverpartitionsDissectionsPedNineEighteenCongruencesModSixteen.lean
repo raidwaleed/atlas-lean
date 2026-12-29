@@ -185,7 +185,7 @@ private lemma reduce_square (k : ℕ) (hk : 0 < k) :
   rw [← map_pow, coeff_reduce, coeff_reduce]
   apply (ZMod.intCast_eq_intCast_iff _ _ _).mpr
   simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
+    Nat.prime_two hk (by decide) n
 
 private lemma reduce_reciprocal (m k : ℕ) [NeZero k] :
     reduce m (reciprocal k) * reduce m (𝔣 k) = 1 := by

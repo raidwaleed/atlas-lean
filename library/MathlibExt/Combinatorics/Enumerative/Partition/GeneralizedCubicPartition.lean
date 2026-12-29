@@ -262,7 +262,7 @@ private lemma euler_pow_reduction {p : ℕ} (hp : p.Prime) :
   ext j
   rw [coeff_map, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
   simpa using qEulerProduct_iterated_primePower_congruence p 1 2 1 1 hp (by decide)
-    (by decide) (by decide) (by decide) j
+    (by decide) j
 
 /-- The reciprocal of `f_{2p}`, obtained by the substitution `X ↦ X^{2p}` in the reciprocal of
 `f₁`. In particular, it has no coefficients outside multiples of `2p`. -/

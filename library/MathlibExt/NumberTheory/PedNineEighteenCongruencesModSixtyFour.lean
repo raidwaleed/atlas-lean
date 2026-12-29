@@ -101,7 +101,7 @@ private lemma initial_reduction {θ : ℤ⟦X⟧} (ht : 𝔣 1 ^ 2 = 𝔣 2 * θ
     simp only [coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff, coeff_ofNat_mul]
     have hc : coeff n (𝔣 1 ^ 16) ≡ coeff n (𝔣 2 ^ 8) [ZMOD 16] :=
       qEulerProduct_iterated_primePower_congruence 2 4 1 1 1 Nat.prime_two
-        (by decide) (by decide) (by decide) (by decide) n
+        (by decide) (by decide) n
     exact (hc.mul_left' (c := 12)).of_dvd (by decide)
   have u : IsUnit (𝔣 1 ^ 12 * 𝔣 2 ^ 2) := by
     simp (disch := decide) [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct]

@@ -134,7 +134,7 @@ public lemma map_qEulerProduct_double_zmod_two (k : ℕ) (hk : 0 < k) :
   ext n
   simp only [coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
   simpa [Nat.mul_comm] using (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n).symm
+    Nat.prime_two hk (by decide) n).symm
 
 namespace regularCubicOverlinedCount_four_prime_mod_four
 

@@ -241,7 +241,7 @@ private lemma twice_euler_square (k : ℕ) (hk : 0 < k) :
     2 * 𝔉 k ^ 2 = 2 * 𝔉 (2 * k) := by
   ext n
   have h := qEulerProduct_iterated_primePower_congruence 2 1 k 1 1 Nat.prime_two hk
-    (by decide) (by decide) (by decide) n
+    (by decide) n
   have hh := h.mul_left' (c := 2)
   have hh' : 2 * coeff n (qEulerProduct k ^ 2) ≡
       2 * coeff n (qEulerProduct (2 * k)) [ZMOD 4] := by

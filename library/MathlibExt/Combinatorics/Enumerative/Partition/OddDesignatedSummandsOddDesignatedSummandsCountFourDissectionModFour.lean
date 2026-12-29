@@ -60,13 +60,13 @@ private theorem red_eq_red_iff (F H : ℤ⟦X⟧) :
     red F = red H ↔ ∀ n, coeff n F ≡ coeff n H [ZMOD 4] := by
   simp [PowerSeries.ext_iff, ZMod.intCast_eq_intCast_iff', Int.ModEq]
 
-private theorem twice_euler_power (k m : ℕ) (hk : 0 < k) (hm : 0 < m) :
+private theorem twice_euler_power (k m : ℕ) (hk : 0 < k) (_hm : 0 < m) :
     (2 : S₄) * 𝔉 k ^ (2 * m) = 2 * 𝔉 (2 * k) ^ m := by
   have h : red (2 * 𝔣 k ^ (2 * m)) = red (2 * 𝔣 (2 * k) ^ m) :=
     (red_eq_red_iff _ _).mpr fun n => by
       simpa [coeff_ofNat_mul, mul_comm k] using
         (qEulerProduct_iterated_primePower_congruence 2 1 k 1 m
-          Nat.prime_two hk (by decide) hm (by decide) n).mul_left' (c := 2)
+          Nat.prime_two hk (by decide) n).mul_left' (c := 2)
   simpa only [map_mul, map_pow, map_ofNat] using h
 
 /-- **$PD_2(4n)$ and $PD_2(4n+2)$ modulo 4.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring

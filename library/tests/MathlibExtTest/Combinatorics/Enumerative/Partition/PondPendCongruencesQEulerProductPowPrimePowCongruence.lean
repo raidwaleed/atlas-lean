@@ -26,7 +26,7 @@ example (n : ℕ) :
     PowerSeries.coeff n (MetaMathlibExt.qEulerProduct 1 ^ 2) ≡
       PowerSeries.coeff n (MetaMathlibExt.qEulerProduct 2) [ZMOD 2] := by
   have h := MetaMathlibExt.qEulerProduct_pow_prime_pow_congruence 2 1 1 1 Nat.prime_two
-    (by decide) (by decide) (by decide) n
+    (by decide) (by decide) n
   simpa using h
 
 -- At `p = 3`, `j = k = 1` and `m = 2`, the coefficient difference is divisible by three.
@@ -34,7 +34,7 @@ example (n : ℕ) :
     (3 : ℤ) ∣ PowerSeries.coeff n (MetaMathlibExt.qEulerProduct (3 * 2)) -
       PowerSeries.coeff n (MetaMathlibExt.qEulerProduct 2 ^ 3) := by
   have h := MetaMathlibExt.qEulerProduct_pow_prime_pow_congruence 3 1 1 2 (by decide)
-    (by decide) (by decide) (by decide) n
+    (by decide) (by decide) n
   simpa using h.dvd
 
 end MathlibExtTest.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence

@@ -65,7 +65,7 @@ private lemma cubicRatio_mul : cubicRatio * 𝔣 1 ^ 3 = 𝔣 3 := by
 private lemma cubicRatio_lift : ∃ G : ℤ⟦X⟧, cubicRatio = 1 + 3 * G := by
   have hd (n : ℕ) : (3 : ℤ) ∣ coeff n (𝔣 3 - 𝔣 1 ^ 3) := by
     have h := qEulerProduct_iterated_primePower_congruence 3 1 1 1 1
-      (by decide) (by decide) (by decide) (by decide) (by decide) n
+      (by decide) (by decide) (by decide) n
     simpa [Int.modEq_iff_dvd] using h
   choose g hg using hd
   have hseries : 𝔣 3 - 𝔣 1 ^ 3 = 3 * mk g := by
@@ -85,7 +85,7 @@ private lemma map_ninth :
   simp only [← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 9).mpr
   simpa using qEulerProduct_iterated_primePower_congruence 3 2 2 1 1
-    (by decide) (by decide) (by decide) (by decide) (by decide) n
+    (by decide) (by decide) (by decide) n
 
 private lemma signed_euler_three : rescale (-1 : ℤ) (𝔣 3) * 𝔣 3 * 𝔣 12 = 𝔣 6 ^ 3 := by
   have hc (F : ℤ⟦X⟧) : expand 3 (by decide) (rescale (-1 : ℤ) F) =

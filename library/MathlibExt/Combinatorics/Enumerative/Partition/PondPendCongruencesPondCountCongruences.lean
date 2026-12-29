@@ -335,7 +335,7 @@ public theorem pondCount_congruences (n : ℕ) :
     have L : map f (𝔣 2) ^ 4 = map f (𝔣 4) ^ 2 := by
       ext k
       have h := qEulerProduct_pow_prime_pow_congruence 2 2 1 2 Nat.prime_two (by norm_num)
-        le_rfl (by norm_num) k
+        (by norm_num) k
       simp only [← map_pow, coeff_map]
       exact (ZMod.intCast_eq_intCast_iff _ _ 4).mpr (by simpa using h)
     have HG := congrArg (map f) genFun_identity

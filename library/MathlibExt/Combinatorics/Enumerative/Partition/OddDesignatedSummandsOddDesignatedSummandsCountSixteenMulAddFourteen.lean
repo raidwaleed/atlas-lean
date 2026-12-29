@@ -95,13 +95,13 @@ private theorem twice_fourth_power (k : ℕ) (hk : 0 < k) :
     2 * F k ^ 4 = 2 * F (2 * k) ^ 2 := by
   simpa [mul_comm k] using natCast_mul_red_eq_of_modEq 2 (by norm_num)
     (qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
-      Nat.prime_two hk (by decide) (by decide) (by decide))
+      Nat.prime_two hk (by decide))
 
 private theorem four_times_square (k : ℕ) (hk : 0 < k) :
     4 * F k ^ 2 = 4 * F (2 * k) := by
   simpa [mul_comm k] using natCast_mul_red_eq_of_modEq 4 (by norm_num)
     (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-      Nat.prime_two hk (by decide) (by decide) (by decide))
+      Nat.prime_two hk (by decide))
 
 private theorem series_eight_mul_add_six :
     red (PowerSeries.mk (fun n => oddDesignatedSummandsCount (8 * n + 6))) =

@@ -81,7 +81,7 @@ private theorem e_eight (k : ℕ) (hk : 0 < k) : eulerUnit k ^ 8 = eulerUnit (2 
   simp only [← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
   simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 3 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
+    Nat.prime_two hk (by decide) n
 
 private theorem e_four (k : ℕ) (hk : 0 < k) :
     Units.map (reduce 4 (by decide)).toMonoidHom (eulerUnit k) ^ 4 =

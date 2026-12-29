@@ -120,7 +120,7 @@ private lemma euler_eighth (k l : ℕ+) (h : (l : ℕ) = 2 * (k : ℕ) := by
   rw [← map_pow, ← map_pow, reduce, coeff_map, coeff_map]
   apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
   have hp := qEulerProduct_iterated_primePower_congruence 2 3 k 1 1 Nat.prime_two k.pos
-    (by decide) (by decide) (by decide) n
+    (by decide) n
   norm_num only [Nat.reducePow, Nat.reduceSub, Nat.reduceAdd, Nat.reduceMul,
     Int.reducePow] at hp
   simpa only [mul_comm (k : ℕ), ← h, Nat.cast_ofNat] using hp
@@ -135,7 +135,7 @@ private lemma euler_square (k l : ℕ+) (h : (l : ℕ) = 2 * (k : ℕ) := by
   rw [← map_pow, reduce, coeff_map, coeff_map]
   apply (ZMod.intCast_eq_intCast_iff _ _ 2).mpr
   have hp := qEulerProduct_iterated_primePower_congruence 2 1 k 1 1 Nat.prime_two k.pos
-    (by decide) (by decide) (by decide) n
+    (by decide) n
   norm_num only [Nat.reducePow, Nat.reduceSub, Nat.reduceAdd, Nat.reduceMul,
     Int.reducePow, pow_one] at hp
   simpa only [mul_comm (k : ℕ), ← h, Nat.cast_ofNat] using hp

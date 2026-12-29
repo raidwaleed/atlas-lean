@@ -358,15 +358,14 @@ private theorem odd_coeff (n : ℕ) :
   change coeff (2 * n + 1) A = 2 * coeff n F
   omega
 
-private theorem reduce_two_pow (k s : ℕ) (hk : 0 < k) (hs : 0 < s) :
+private theorem reduce_two_pow (k s : ℕ) (hk : 0 < k) (_hs : 0 < s) :
     (PowerSeries.map (Int.castRingHom (ZMod 2))) (𝔣 k) ^ (2 ^ s) =
       (PowerSeries.map (Int.castRingHom (ZMod 2))) (𝔣 (k * 2 ^ s)) := by
   ext n
   simp only [← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 2).mpr
   simpa only [Nat.sub_self, zero_pow, pow_zero, mul_one, zero_add, pow_one] using
-    qEulerProduct_iterated_primePower_congruence 2 s k s 1 Nat.prime_two hk hs
-      (by decide) le_rfl n
+    qEulerProduct_iterated_primePower_congruence 2 s k s 1 Nat.prime_two hk le_rfl n
 
 private theorem F_mod_four :
     (PowerSeries.map (Int.castRingHom (ZMod 4))) F =

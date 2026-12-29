@@ -97,7 +97,7 @@ private theorem f_cube (k : ℕ) (hk : 0 < k) : f k ^ 3 = f (3 * k) := by
   simp only [f, ← map_pow, coeff_map]
   apply (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ 3).mpr
   have h := qEulerProduct_pow_prime_pow_congruence 3 1 1 k (by decide)
-    (by decide) (by decide) hk n
+    (by decide) hk n
   simpa only [pow_one, mul_one, Nat.sub_self, pow_zero] using Int.modEq_iff_dvd.mp h
 
 private theorem theta_dissection :
