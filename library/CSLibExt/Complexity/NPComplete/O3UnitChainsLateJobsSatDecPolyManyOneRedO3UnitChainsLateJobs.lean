@@ -16,7 +16,7 @@ public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobsDefs
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Data.Finset.Sigma
 import Mathlib.Tactic.Linarith
@@ -1048,7 +1048,6 @@ private theorem reject_not_wellFormed : ¬ WellFormed reject := by
   simp [reject] at hz
 
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.BinaryNatArith
 open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyPack polyIte polyIsEmpty)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
 
@@ -1056,51 +1055,30 @@ section PolynomialTime
 
 variable {α : Type} [BitstringEncoding α]
 
-private theorem rawAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a + g a) := (hf.pair hg).comp natAdd_raw
-
-private theorem rawSub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a - g a) := (hf.pair hg).comp natSub_raw
-
-private theorem rawMul {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a * g a) := (hf.pair hg).comp natMul_raw
-
-private theorem rawDiv {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a / g a) := (hf.pair hg).comp natDiv_raw
-
-private theorem rawMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a % g a) := (hf.pair hg).comp natMod_raw
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) := (hf.pair hg).comp .natLt
-
-private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a ≤ g a)) := (hf.pair hg).comp natLe_raw
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) := (hf.pair hg).comp .natEq
-
 theorem rawMin {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => min (f a) (g a)) :=
-  (PolyRaw.ite (rawLe hf hg) hf hg).congr fun a => by
+  (PolyRaw.ite (BinaryNatGcd.le2 hf hg) hf hg).congr fun a => by
     by_cases h : f a ≤ g a <;> simp [h, le_of_not_ge]
 
+open BinaryNatGcd in
 private theorem rawPrefix {k m : α → ℕ} (hk : PolyRaw k) (hm : PolyRaw m) :
     PolyRaw (fun a => initialLength (k a) (m a)) :=
-  rawMul (.const 3) (rawAdd (rawMul (.const 2) (rawMul hk hm)) (.const 2))
+  mul2 (.const 3) (add2 (mul2 (.const 2) (mul2 hk hm)) (.const 2))
 
 theorem rawWidth {k m : α → ℕ} (hk : PolyRaw k) (hm : PolyRaw m) :
     PolyRaw (fun a => width (k a) (m a)) :=
-  rawAdd (rawPrefix hk hm) (rawMul (.const 6) hm)
+  BinaryNatGcd.add2 (rawPrefix hk hm) (BinaryNatGcd.mul2 (.const 6) hm)
 
+open BinaryNatGcd in
 private theorem rawCheckpoint {k m r : α → ℕ} (hk : PolyRaw k) (hm : PolyRaw m)
     (hr : PolyRaw r) : PolyRaw (fun a => checkpointDue (k a) (m a) (r a)) := by
   have hp := rawPrefix hk hm
-  refine (PolyRaw.ite (rawEq hr (.const 0)) (rawMul hk hp)
-    (rawAdd (rawMul hk (rawAdd (rawAdd hp (rawMul (.const 6) (rawSub hr (.const 1))))
+  refine (PolyRaw.ite (eq2 hr (.const 0)) (mul2 hk hp)
+    (add2 (mul2 hk (add2 (add2 hp (mul2 (.const 6) (sub2 hr (.const 1))))
       (.const 3))) (.const 3))).congr fun a => ?_
   simp [checkpointDue]
 
+open BinaryNatGcd in
 private theorem rawEndpoint {es : α → Edges} {r v : α → ℕ}
     (he : PolyRaw es) (hr : PolyRaw r) (hv : PolyRaw v) :
     PolyRaw (fun a => endpoint (es a) (r a) (v a)) := by
@@ -1111,7 +1089,7 @@ private theorem rawEndpoint {es : α → Edges} {r v : α → ℕ}
     have h₀ : PolyRaw (fun p : α × (ℕ × ℕ) => v p.1) := PolyRaw.fst.comp hv
     have h₁ : PolyRaw (fun p : α × (ℕ × ℕ) => p.2.1) := PolyRaw.snd.comp PolyRaw.fst
     have h₂ : PolyRaw (fun p : α × (ℕ × ℕ) => p.2.2) := PolyRaw.snd.comp PolyRaw.snd
-    exact (PolyRaw.boolOp (· || ·) (rawEq h₀ h₁) (rawEq h₀ h₂)).congr fun p => by simp [incident]
+    exact (PolyRaw.boolOp (· || ·) (eq2 h₀ h₁) (eq2 h₀ h₂)).congr fun p => by simp [incident]
   have hfl := PolyRaw.listFlatMap (f := fun a e => if incident a e then [true] else [])
     htake ((PolyRaw.ite hp (PolyRaw.const [true]) (PolyRaw.const [])).congr fun p => by simp)
   refine (PolyRaw.ite (hfl.comp (PolyRaw.of_bits polyIsEmpty)) (PolyRaw.const 0)
@@ -1129,42 +1107,44 @@ private theorem rawEndpoint {es : α → Edges} {r v : α → ℕ}
   · rw [ite_eq_right (fun he => (key _).mp he h), endpoint, ite_eq_left h]
   · rw [ite_eq_left ((key _).mpr h), endpoint, ite_eq_right h]
 
+open BinaryNatGcd in
 private theorem rawDeadline {n k : α → ℕ} {es : α → Edges} {v j : α → ℕ}
     (hn : PolyRaw n) (hk : PolyRaw k) (he : PolyRaw es) (hv : PolyRaw v) (hj : PolyRaw j) :
     PolyRaw (fun a => deadline (n a) (k a) (es a) (v a) (j a)) := by
   have hm := he.comp PolyRaw.length
   have hp := rawPrefix hk hm
   have hw := rawWidth hk hm
-  have hs := rawSub hj hp
-  have hr := rawDiv hs (PolyRaw.const 6)
-  have hcheck := rawEq (rawAdd (rawMod hs (PolyRaw.const 6)) (PolyRaw.const 1))
-    (rawAdd (PolyRaw.const 3) (rawEndpoint he hr hv))
-  have htest := PolyRaw.boolOp (· && ·) (rawLe hp hj) hcheck
-  exact (PolyRaw.ite (rawEq (rawAdd hj (.const 1)) hp) (rawCheckpoint hk hm (.const 0))
-    (PolyRaw.ite htest (rawCheckpoint hk hm (rawAdd hr (.const 1)))
-    (rawAdd (rawMul hk hw) (rawMul (.const 3) (rawMul hn hw))))).congr fun a => by
+  have hs := sub2 hj hp
+  have hr := div2 hs (PolyRaw.const 6)
+  have hcheck := eq2 (add2 (mod2 hs (PolyRaw.const 6)) (PolyRaw.const 1))
+    (add2 (PolyRaw.const 3) (rawEndpoint he hr hv))
+  have htest := PolyRaw.boolOp (· && ·) (le2 hp hj) hcheck
+  exact (PolyRaw.ite (eq2 (add2 hj (.const 1)) hp) (rawCheckpoint hk hm (.const 0))
+    (PolyRaw.ite htest (rawCheckpoint hk hm (add2 hr (.const 1)))
+    (add2 (mul2 hk hw) (mul2 (.const 3) (mul2 hn hw))))).congr fun a => by
       simp [deadline]
 
+open BinaryNatGcd in
 theorem rawInstance {n k : α → ℕ} {es : α → Edges}
     (hn : PolyRaw n) (hk : PolyRaw k) (hes : PolyRaw es) (p : Polynomial ℕ)
     (hbound : ∀ a, n a * width (k a) (es a).length ≤ p.eval (bitEncode a).length) :
     PolyRaw (fun a => instanceOf (n a) (k a) (es a)) := by
   have hm := hes.comp PolyRaw.length
   have hw := rawWidth hk hm
-  have hR := PolyRaw.range (rawMul hn hw) p hbound
+  have hR := PolyRaw.range (mul2 hn hw) p hbound
   let Q := α × ℕ
   have hi : PolyRaw (fun a : Q => a.2) := PolyRaw.snd
   have hW : PolyRaw (fun a : Q => width (k a.1) (es a.1).length) := PolyRaw.fst.comp hw
-  have hz : PolyRaw (fun a : Q => a.2 % width (k a.1) (es a.1).length) := rawMod hi hW
+  have hz : PolyRaw (fun a : Q => a.2 % width (k a.1) (es a.1).length) := mod2 hi hW
   have hDates := PolyRaw.listMap (f := fun a i =>
     deadline (n a) (k a) (es a) (i / width (k a) (es a).length) (i % width (k a) (es a).length))
     hR (rawDeadline (PolyRaw.fst.comp hn) (PolyRaw.fst.comp hk)
-      (PolyRaw.fst.comp hes) (rawDiv hi hW) hz)
+      (PolyRaw.fst.comp hes) (div2 hi hW) hz)
   have hArcs : PolyRaw (fun a => chainArcs (n a) (width (k a) (es a).length)) := by
     refine (PolyRaw.listFlatMap (f := fun a i =>
       if i % width (k a) (es a).length + 1 < width (k a) (es a).length then [(i, i + 1)] else [])
-      hR ((PolyRaw.ite (rawLt (rawAdd hz (.const 1)) hW)
-      (PolyRaw.singleton (hi.pair (rawAdd hi (.const 1)))) (PolyRaw.const [])).congr
+      hR ((PolyRaw.ite (lt2 (add2 hz (.const 1)) hW)
+      (PolyRaw.singleton (hi.pair (add2 hi (.const 1)))) (PolyRaw.const [])).congr
         fun a => by simp)).congr ?_
     intro a
     unfold chainArcs
@@ -1173,7 +1153,7 @@ theorem rawInstance {n k : α → ℕ} {es : α → Edges}
     | cons i l ih =>
       by_cases h : i % width (k a) (es a).length + 1 < width (k a) (es a).length <;>
         simp [h, ih]
-  exact hDates.pair (hArcs.pair (rawMul (rawSub hn hk) (rawAdd hm (.const 1))))
+  exact hDates.pair (hArcs.pair (mul2 (sub2 hn hk) (add2 hm (.const 1))))
 
 end PolynomialTime
 
@@ -1187,11 +1167,12 @@ private def build (u : Input) : F3UnitChainsLateJobsInstance :=
   if targetSize u ≤ numVertices u then instanceOf (numVertices u) (targetSize u) u.2.2.1
   else reject
 
+open BinaryNatGcd in
 private theorem rawBuild : PolyRaw build := by
   have hx : PolyRaw (fun u : Input => u.1.length) := PolyRaw.fst.comp PolyRaw.length
-  have hn : PolyRaw numVertices := rawAdd (rawMin (PolyRaw.snd.comp PolyRaw.fst) hx) (.const 6)
+  have hn : PolyRaw numVertices := add2 (rawMin (PolyRaw.snd.comp PolyRaw.fst) hx) (.const 6)
   have hk : PolyRaw targetSize :=
-    rawAdd (rawMin (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))) hx)
+    add2 (rawMin (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))) hx)
       (.const 6)
   have he : PolyRaw (fun u : Input => u.2.2.1) :=
     PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst)
@@ -1224,7 +1205,7 @@ private theorem rawBuild : PolyRaw build := by
       _ ≤ (L + 6) * (90 * (L + 6) ^ 2) := Nat.mul_le_mul hn' hW
       _ = 90 * (L + 6) ^ 3 := by ring
       _ = _ := by simp [L]
-  exact (PolyRaw.ite (rawLe hk hn) (rawInstance hn hk he _ hsize)
+  exact (PolyRaw.ite (le2 hk hn) (rawInstance hn hk he _ hsize)
     (PolyRaw.const reject)).congr fun u => by simp [build]
 
 -- The forward construction needs no waiting. The converse only uses open-shop feasibility.

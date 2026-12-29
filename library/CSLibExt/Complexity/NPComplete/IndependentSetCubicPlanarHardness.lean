@@ -11,7 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.IndependentSetCubicPlanarDefs
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.SatVerifierTM
@@ -1097,39 +1099,26 @@ section Poly
 open PolyRaw
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
-private theorem raw_branch {p : α → Prop} [DecidablePred p] {f g : α → β}
-    (hp : PolyRaw (fun a => decide (p a))) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => if p a then f a else g a) := by
-  simpa using PolyRaw.ite hp hf hg
-
-private theorem raw_eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) := (hf.pair hg).comp natEq
-
 private theorem raw_or {p q : α → Prop} [DecidablePred p] [DecidablePred q]
     (hp : PolyRaw (fun a => decide (p a))) (hq : PolyRaw (fun a => decide (q a))) :
     PolyRaw (fun a => decide (p a ∨ q a)) := by
   simpa using boolOp (· || ·) hp hq
 
-private theorem raw_and {p q : α → Prop} [DecidablePred p] [DecidablePred q]
-    (hp : PolyRaw (fun a => decide (p a))) (hq : PolyRaw (fun a => decide (q a))) :
-    PolyRaw (fun a => decide (p a ∧ q a)) := by
-  simpa using boolOp (· && ·) hp hq
-
 private theorem raw_siteEq {f g : α → Site} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => decide (f a = g a)) := by
-  simpa [Prod.ext_iff] using raw_and (raw_eq (hf.comp fst) (hg.comp fst))
-    (raw_eq (hf.comp snd) (hg.comp snd))
+  simpa [Prod.ext_iff] using PolyRaw.decide_and (BinaryNatGcd.eq2 (hf.comp fst) (hg.comp fst))
+    (BinaryNatGcd.eq2 (hf.comp snd) (hg.comp snd))
 
 private theorem raw_nodeEq {f g : α → Node} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => decide (f a = g a)) := by
-  simpa [Prod.ext_iff] using raw_and (raw_siteEq (hf.comp fst) (hg.comp fst))
-    (raw_eq (hf.comp snd) (hg.comp snd))
+  simpa [Prod.ext_iff] using PolyRaw.decide_and (raw_siteEq (hf.comp fst) (hg.comp fst))
+    (BinaryNatGcd.eq2 (hf.comp snd) (hg.comp snd))
 
 private theorem raw_mem [DecidableEq β] {f : α → β} {g : α → List β}
     (hg : PolyRaw g) (he : PolyRaw (fun p : α × β => decide (f p.1 = p.2))) :
     PolyRaw (fun a => decide (f a ∈ g a)) := by
   have hh := listFlatMap (f := fun a y => if f a = y then [true] else []) hg
-    (raw_branch he (const [true]) nil)
+    (ite_comp he (const [true]) nil)
   refine (((const 0).pair (hh.comp length)).comp natLt).congr ?_
   intro a
   rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, List.length_pos_iff,
@@ -1143,6 +1132,7 @@ private theorem raw_getD {f : α → Bits} {g : α → ℕ} (hf : PolyRaw f) (hg
   intro a
   simp [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getElem?_drop]
 
+open BinaryNatGcd in
 private theorem raw_tile (f : Tile → β) {p : α → Input} {c : α → Site}
     (hp : PolyRaw p) (hc : PolyRaw c) :
     PolyRaw (fun a => f (grid (p a).1.length (p a).2.1.length (p a).2.2 (c a))) := by
@@ -1151,8 +1141,8 @@ private theorem raw_tile (f : Tile → β) {p : α → Input} {c : α → Site}
   have hx := hc.comp fst
   have hy := hc.comp snd
   have hr := (const 2).natMul hn
-  have h₀ := raw_eq hy (const 0)
-  have h₁ := raw_eq hy (hm.natAdd (const 1))
+  have h₀ := eq2 hy (const 0)
+  have h₁ := eq2 hy (hm.natAdd (const 1))
   have hb := raw_or h₀ h₁
   have hsub := hx.natSub (const 1)
   have hmod : PolyRaw (fun a => ((c a).1 - 1) % 2) := (hsub.pair (const 2)).comp
@@ -1160,23 +1150,25 @@ private theorem raw_tile (f : Tile → β) {p : α → Input} {c : α → Site}
   have hg := raw_getD (hp.comp snd_snd)
     (((hy.natSub (const 1)).natMul hr).natAdd hsub)
   simp only [grid, apply_ite f]
-  exact raw_branch (raw_eq hx (const 0)) (raw_branch hb (const _) (const _))
-    (raw_branch (raw_eq hx (hr.natAdd (const 1))) (raw_branch hb (const _) (const _))
-      (raw_branch h₀ (raw_branch (raw_eq hmod (const 0)) (const _) (const _))
-        (raw_branch h₁ (const _) (PolyRaw.ite hg (const _) (const _)))))
+  exact ite_comp (eq2 hx (const 0)) (ite_comp hb (const _) (const _))
+    (ite_comp (eq2 hx (hr.natAdd (const 1))) (ite_comp hb (const _) (const _))
+      (ite_comp h₀ (ite_comp (eq2 hmod (const 0)) (const _) (const _))
+        (ite_comp h₁ (const _) (PolyRaw.ite hg (const _) (const _)))))
 
+open BinaryNatGcd in
 private theorem raw_mate {c : α → Site} {i : α → ℕ} (hc : PolyRaw c) (hi : PolyRaw i) :
     PolyRaw (fun a => mate (c a) (i a)) := by
   have hx := hc.comp fst
   have hy := hc.comp snd
-  exact raw_branch (raw_eq hi (const 0)) ((hx.pair (hy.natAdd (const 1))).pair (const 2))
-    (raw_branch (raw_eq hi (const 1)) (((hx.natAdd (const 1)).pair hy).pair (const 3))
-      (raw_branch (raw_eq hi (const 2)) ((hx.pair (hy.natSub (const 1))).pair (const 0))
+  exact ite_comp (eq2 hi (const 0)) ((hx.pair (hy.natAdd (const 1))).pair (const 2))
+    (ite_comp (eq2 hi (const 1)) (((hx.natAdd (const 1)).pair hy).pair (const 3))
+      (ite_comp (eq2 hi (const 2)) ((hx.pair (hy.natSub (const 1))).pair (const 0))
         (((hx.natSub (const 1)).pair hy).pair (const 1))))
 
 private def pattern (p : Input) := grid p.1.length p.2.1.length p.2.2
 private def board (p : Input) := sites p.1.length p.2.1.length
 
+open BinaryNatGcd in
 private theorem raw_links {p : α → Input} {v : α → Node} (hp : PolyRaw p) (hv : PolyRaw v) :
     PolyRaw (fun a => links (pattern (p a)) (v a)) := by
   have hc := hv.comp fst
@@ -1185,16 +1177,16 @@ private theorem raw_links {p : α → Input} {v : α → Node} (hp : PolyRaw p) 
   have hports := raw_tile ports hp hc
   have hinner : PolyRaw (fun a => inside (pattern (p a) (v a).1) (v a).2) :=
     listFlatMap (f := fun a (r : Row) => if (v a).2 = r.1 then r.2 else []) ht
-      (raw_branch (raw_eq (fst.comp hi) snd_fst) snd_snd nil)
+      (ite_comp (eq2 (fst.comp hi) snd_fst) snd_snd nil)
   exact append (listMap (f := fun a j => ((v a).1, j)) hinner ((fst.comp hc).pair snd))
-    (raw_branch (raw_mem hports (raw_eq (fst.comp hi) snd)) (singleton (raw_mate hc hi)) nil)
+    (ite_comp (raw_mem hports (eq2 (fst.comp hi) snd)) (singleton (raw_mate hc hi)) nil)
 
 private theorem raw_wire {p : α → Input} {a b : α → Node × ℕ}
     (hp : PolyRaw p) (ha : PolyRaw a) (hb : PolyRaw b) :
     PolyRaw (fun u => wire (a u) (b u) (pattern (p u))) := by
   have hl := raw_links hp (ha.comp fst)
   have hm := raw_mem (f := fun u => (b u).1) hl (raw_nodeEq (fst.comp (hb.comp fst)) snd)
-  exact raw_branch (raw_and (((ha.comp snd).pair (hb.comp snd)).comp natLt) hm)
+  exact ite_comp (PolyRaw.decide_and (((ha.comp snd).pair (hb.comp snd)).comp natLt) hm)
     (singleton ((ha.comp snd).pair (hb.comp snd))) nil
 
 private theorem raw_board : PolyRaw board := by

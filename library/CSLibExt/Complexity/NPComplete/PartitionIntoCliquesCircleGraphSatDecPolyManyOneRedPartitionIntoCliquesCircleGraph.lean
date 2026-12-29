@@ -17,7 +17,7 @@ public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
 
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.FinCases
@@ -714,38 +714,24 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 variable {α : Type} [BitstringEncoding α]
 
-private theorem rawAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a + g a) :=
-  (hf.pair hg).comp BinaryNatArith.natAdd_raw
-
-private theorem rawMul {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a * g a) :=
-  (hf.pair hg).comp BinaryNatArith.natMul_raw
-
-private theorem rawSub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a - g a) :=
-  (hf.pair hg).comp BinaryNatArith.natSub_raw
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
 private theorem rawIfLt {β : Type} [BitstringEncoding β] {f g : α → ℕ} {x y : α → β}
     (hf : PolyRaw f) (hg : PolyRaw g) (hx : PolyRaw x) (hy : PolyRaw y) :
     PolyRaw (fun a => if f a < g a then x a else y a) :=
-  (PolyRaw.ite (rawLt hf hg) hx hy).congr (fun _ => by simp)
+  (PolyRaw.ite (BinaryNatGcd.lt2 hf hg) hx hy).congr (fun _ => by simp)
 
+open BinaryNatGcd in
 private theorem rawWidth {n m : α → ℕ} (hn : PolyRaw n) (hm : PolyRaw m) :
     PolyRaw (fun a => width (n a) (m a)) :=
-  rawAdd (rawAdd (rawMul (.const 40) hn) (rawMul (.const 3) hm)) (.const 5)
+  add2 (add2 (mul2 (.const 40) hn) (mul2 (.const 3) hm)) (.const 5)
 
 private theorem rawPosition {w : α → ℕ} {p : α → Pos} (hw : PolyRaw w) (hp : PolyRaw p) :
     PolyRaw (fun a => position (w a) (p a)) :=
-  rawAdd (rawMul hw (hp.comp .fst)) (hp.comp .snd)
+  BinaryNatGcd.add2 (BinaryNatGcd.mul2 hw (hp.comp .fst)) (hp.comp .snd)
 
+open BinaryNatGcd in
 private theorem rawGuardPos {n i : α → ℕ} (hn : PolyRaw n) (hi : PolyRaw i) (s e : ℕ) :
     PolyRaw (fun a => guardPos (n a) (i a) s e) :=
-  (rawAdd (rawMul (.const 12) hi) (rawIfLt hi hn (.const _) (.const _))).pair (.const 0)
+  (add2 (mul2 (.const 12) hi) (rawIfLt hi hn (.const _) (.const _))).pair (.const 0)
 
 private theorem rawMakeGuard {n m i : α → ℕ} (hn : PolyRaw n) (hm : PolyRaw m)
     (hi : PolyRaw i) (s : ℕ) : PolyRaw (fun a => makeGuard (n a) (m a) (i a) s) :=
@@ -755,27 +741,29 @@ private theorem rawMakeGuard {n m i : α → ℕ} (hn : PolyRaw n) (hm : PolyRaw
 private theorem rawMakeSwitch {n m i : α → ℕ} (hn : PolyRaw n) (hm : PolyRaw m) (hi : PolyRaw i) :
     PolyRaw (fun a => makeSwitch (n a) (m a) (i a)) := by
   have first (j : ℕ) := rawPosition (rawWidth hn hm)
-    ((rawAdd (rawMul (.const 12) hi) (.const j)).pair (.const 0))
+    ((BinaryNatGcd.add2 (BinaryNatGcd.mul2 (.const 12) hi) (.const j)).pair (.const 0))
   exact (first 3).pair (first 7)
 
+open BinaryNatGcd in
 private theorem rawMakeWire {n m i : α → ℕ} {l : α → Literal}
     (hn : PolyRaw n) (hm : PolyRaw m) (hi : PolyRaw i) (hl : PolyRaw l) (j : ℕ) :
     PolyRaw (fun a => makeWire (n a) (m a) (i a) j (l a)) := by
   have hp : PolyRaw (fun a => 12 * (l a).1 + port (l a).2) :=
-    rawAdd (rawMul (.const 12) (hl.comp .fst))
+    add2 (mul2 (.const 12) (hl.comp .fst))
       (PolyRaw.ite (hl.comp .snd) (.const 8) (.const 2))
   have hW := rawWidth hn hm
-  have hleft := rawAdd (rawAdd (rawMul (.const 3) hi) (.const j)) (.const 1)
+  have hleft := add2 (add2 (mul2 (.const 3) hi) (.const j)) (.const 1)
   exact (rawPosition hW (hp.pair hleft)).pair (rawPosition hW
-      ((rawAdd (rawMul (.const 12) (rawAdd hn hi)) (.const 5)).pair
-        (rawSub hW (rawAdd (rawAdd (rawMul (.const 3) hp) (.const j)) (.const 1)))))
+      ((add2 (mul2 (.const 12) (add2 hn hi)) (.const 5)).pair
+        (sub2 hW (add2 (add2 (mul2 (.const 3) hp) (.const j)) (.const 1)))))
 
 private def nvars (F : List Clause) : ℕ := 3 * F.length + 1
 
+open BinaryNatGcd in
 private theorem polyInstance : PolyRaw (fun F => instanceOf (nvars F) F) := by
-  have hn : PolyRaw nvars := rawAdd (rawMul (.const 3) PolyRaw.length) (.const 1)
+  have hn : PolyRaw nvars := add2 (mul2 (.const 3) PolyRaw.length) (.const 1)
   have hm : PolyRaw (fun F : List Clause => F.length) := PolyRaw.length
-  have hcount := rawAdd hn hm
+  have hcount := add2 hn hm
   have rg : PolyRaw (fun F => List.range (nvars F + F.length)) :=
     PolyRaw.range hcount (Polynomial.C 4 * Polynomial.X + 1) (fun F => by
       have h := PolyRaw.length_le_encode_list F
@@ -805,17 +793,18 @@ private theorem polyInstance : PolyRaw (fun F => instanceOf (nvars F) F) := by
        makeWire (nvars F) F.length i 2 C.2.2]) PolyRaw.id
     ((wire (wC.comp .fst) 0).cons
       ((wire ((wC.comp .snd).comp .fst) 1).cons (wire ((wC.comp .snd).comp .snd) 2).singleton))
-  exact ((guards.append (switches.append wires)).pair (rawMul hcount (.const 2))).congr
+  exact ((guards.append (switches.append wires)).pair (mul2 hcount (.const 2))).congr
     fun F => by simp only [instanceOf, chords_render]
 
 private abbrev GraphRecord := List Bool × GraphColoring.GraphColoringInstance
 
 private def vertexCount (q : GraphRecord) : ℕ := min q.2.1 (3 * q.1.length)
 
+open BinaryNatGcd in
 private theorem polyFormula : PolyRaw (fun q : GraphRecord => formula (vertexCount q) q.2.2.1) := by
   have hn : PolyRaw (fun q : GraphRecord => q.2.1) := PolyRaw.snd.comp .fst
   have hlen : PolyRaw (fun q : GraphRecord => 3 * q.1.length) :=
-    rawMul (.const 3) (PolyRaw.fst.comp PolyRaw.length)
+    mul2 (.const 3) (PolyRaw.fst.comp PolyRaw.length)
   have hv : PolyRaw vertexCount :=
     (rawIfLt hn hlen hn hlen).congr (fun q => by
       simp only [vertexCount]
@@ -827,7 +816,7 @@ private theorem polyFormula : PolyRaw (fun q : GraphRecord => formula (vertexCou
         length_delimit]
       omega)
   have color {β : Type} [BitstringEncoding β] {f : β → ℕ} (hf : PolyRaw f) (j : ℕ) :
-      PolyRaw (fun a => colorVar (f a) j) := rawAdd (rawMul (.const 3) hf) (.const j)
+      PolyRaw (fun a => colorVar (f a) j) := add2 (mul2 (.const 3) hf) (.const j)
   have positive (j : ℕ) : PolyRaw (fun p : GraphRecord × ℕ => (colorVar p.2 j, true)) :=
     (color .snd j).pair (.const true)
   have clauses := PolyRaw.listMap (f := fun _ i => vertexClause i) hr

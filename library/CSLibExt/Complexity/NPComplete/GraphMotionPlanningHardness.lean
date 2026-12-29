@@ -13,6 +13,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Composition
@@ -1172,17 +1173,11 @@ private theorem memT {f g : α → ℕ} {E : α → Edges} (hf : PolyRaw f) (hg 
   · rintro ⟨⟨_,_⟩, hz, h₁, h₂⟩; rwa [h₁, h₂]
   · exact fun h => ⟨_, h, rfl, rfl⟩
 
-private theorem addP {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a + g a) := (hf.pair hg).comp BinaryNatArith.natAdd_raw
-
-private theorem mulP {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a * g a) := (hf.pair hg).comp BinaryNatArith.natMul_raw
-
 private theorem mP {N : α → ℕ} (hn : PolyRaw N) : PolyRaw (fun a => m (N a)) :=
-  addP (mulP (const 3) hn) (const 6)
+  BinaryNatGcd.add2 (BinaryNatGcd.mul2 (const 3) hn) (const 6)
 
 private theorem lenP {N : α → ℕ} (hn : PolyRaw N) : PolyRaw (fun a => len (N a)) :=
-  addP hn (mP hn)
+  BinaryNatGcd.add2 hn (mP hn)
 
 private theorem rawLink {S T N : α → ℕ} {E : α → Edges} {X Y : α → Site}
     (hs : PolyRaw S) (ht : PolyRaw T) (hn : PolyRaw N) (he : PolyRaw E)
@@ -1203,7 +1198,7 @@ private theorem rawLink {S T N : α → ℕ} {E : α → Edges} {X Y : α → Si
     ((eqT j (i.comp PolyRaw.succ)).and ((ltT w hn).and harc)))
   have h₁ := (eqT a (const 0)).and ((eqT b (const 0)).and (hstep.or hor))
   have h₂ := (eqT a (const 0)).and ((eqT b (const 1)).and
-    ((eqT v w).and (eqT (k.comp PolyRaw.succ) (mulP (const 2) (mP hn)))))
+    ((eqT v w).and (eqT (k.comp PolyRaw.succ) (BinaryNatGcd.mul2 (const 2) (mP hn)))))
   have h₃ := (eqT a (const 0)).and ((eqT b (const 2)).and ((eqT i hn).and
     ((eqT v ht).and ((eqT k (mP hn)).and (eqT l (mP hn))))))
   have ra := (eqT a (const 2)).or (eqT a (const 3))
@@ -1328,13 +1323,14 @@ private theorem budget_formula (n : ℕ) : budget n =
 
 private theorem triangleP {f : α → ℕ} (h : PolyRaw f) : PolyRaw (fun a => triangle (f a)) := by
   have hs : PolyRaw (fun a => f a - 1) := (h.pair (const 1)).comp BinaryNatArith.natSub_raw
-  exact ((mulP h hs).pair (const 2)).comp BinaryNatArith.natDiv_raw
+  exact ((BinaryNatGcd.mul2 h hs).pair (const 2)).comp BinaryNatArith.natDiv_raw
 
+open BinaryNatGcd in
 private theorem budgetP {N : α → ℕ} (hn : PolyRaw N) : PolyRaw (fun a => budget (N a)) := by
   have h := mP hn
-  have h₁ := addP (addP h (mulP hn (mulP (const 2) h))) (triangleP h)
-  have h₂ := addP (addP h₁ h) (triangleP ((lenP hn).comp PolyRaw.succ))
-  exact (addP (addP (addP h₂ h) (lenP hn)) hn).congr fun _ => (budget_formula _).symm
+  have h₁ := add2 (add2 h (mul2 hn (mul2 (const 2) h))) (triangleP h)
+  have h₂ := add2 (add2 h₁ h) (triangleP ((lenP hn).comp PolyRaw.succ))
+  exact (add2 (add2 (add2 h₂ h) (lenP hn)) hn).congr fun _ => (budget_formula _).symm
 
 private theorem crossP {L : α → List β} (hl : PolyRaw L) :
     PolyRaw (fun a => L a ×ˢ L a) := by
