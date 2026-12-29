@@ -50,7 +50,6 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Condorcet winning sets and the Condorcet dimension](condorcet-winning-sets-and-condorcet-dimension.md)
 - [An election with fifteen voters and fifteen candidates has Condorcet dimension 3](election-with-condorcet-dimension-3.md)
 - [Five candidates always suffice for a Condorcet winning set](five-candidates-suffice-for-a-condorcet-winning-set.md)
-- [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)
 - [Three majority voters have a Condorcet winner with probability 17/18 under uniform rankings](three-voter-cycle-law.md)
