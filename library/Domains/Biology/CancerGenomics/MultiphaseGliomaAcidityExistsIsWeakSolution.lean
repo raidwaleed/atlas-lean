@@ -8,22 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.MultiphaseGliomaAcidity
-public import Domains.Biology.CancerGenomics.MultiphaseGliomaAcidityExistsIsWeakSolutionOfOrdered
+
+import Domains.Biology.CancerGenomics.MultiphaseGliomaAcidityExistsIsWeakSolutionOfOrdered
 
 /-!
 # Global weak solutions of the multiphase glioma–acidity model
 
 For the multiphase glioma–acidity cross-diffusion system of
 `Domains.Biology.CancerGenomics.MultiphaseGliomaAcidity`, with no-flux boundary conditions on a
-bounded Lipschitz domain, every admissible initial datum with values in the closed state set has a
-global weak solution with values in that set. `exists_isWeakSolution` takes equal drag
-coefficients `K_cn = K_cm` between glioma cells and the other two phases (`ε_c = 0`) and any
-`K_mn ≥ K_cm`, and concludes `IsWeakSolution`. `exists_isWeakSolution_of_ordered` takes any
-`K_cm ≤ K_cn ≤ K_mn` and concludes `IsDualWeakSolution`, which adds a time derivative in
-`L²_loc((H¹)′)` and the initial data in `L²(Ω)`. Both take the positivity conditions (4.3)–(4.4)
-and a total flux `J_sum` that is divergence-free with zero normal component in the weak sense.
+bounded Lipschitz domain and equal drag coefficients `K_cn = K_cm`, every admissible initial datum
+with values in the closed state set has a global weak solution with values in that set.
+
+## Main results
+
+* `WantedExt.Biology.CancerGenomics.MultiphaseGliomaAcidityWanted.exists_isWeakSolution`: existence
+  of global weak solutions for ordered drag coefficients with `K_cn = K_cm`, under the positivity
+  conditions (4.3)–(4.4), for admissible reaction terms, total fluxes and initial data.
+
+## Proof
+
+The theorem `exists_isWeakSolution_of_ordered` of
+`Domains.Biology.CancerGenomics.MultiphaseGliomaAcidityExistsIsWeakSolutionOfOrdered` needs no
+relation between `K_cn` and `K_cm` beyond the order, and gives a solution that also has time
+derivatives in `L²_loc([0, ∞); H¹(Ω)′)` and takes its initial data in `L²(Ω)`. The result here is
+the case `K_cn = K_cm`, without these two properties.
 
 ## References
 
@@ -31,11 +40,8 @@ and a total flux `J_sum` that is divergence-free with zero normal component in t
   acidosis*, arXiv:2106.15241 (2021), Theorem 4.3.
 -/
 
-@[expose] public section
-
 namespace WantedExt.Biology.CancerGenomics.MultiphaseGliomaAcidityWanted
 
-open MeasureTheory Set
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open Domains.Biology.CancerGenomics.MultiphaseGliomaAcidity
 
@@ -57,7 +63,7 @@ acidosis*, arXiv:2106.15241 (2021), Theorem 4.3 with conditions (4.3)–(4.4) an
 and solution notion (4.13)–(4.14), in the case $K_{cn} = K_{cm}$, for the system
 (3.51a)–(3.51c), (3.11); the theorem takes any total flux in
 $L^2_{\mathrm{loc}}([0, \infty); L^2(\Omega)^n)$ and does not assume (3.51d). -/
-public theorem_wanted exists_isWeakSolution {N : ℕ} (p : Params) (hK : p.Ordered)
+public theorem exists_isWeakSolution {N : ℕ} (p : Params) (hK : p.Ordered)
     (hcn : p.Kcn = p.Kcm) (hpos : p.PositivityConditions) {Ω : Set (E N)} (hΩo : IsOpen Ω)
     (hΩc : IsConnected Ω) (hΩb : Bornology.IsBounded Ω)
     (hΩL : ∀ x ∈ frontier Ω, ∃ r > 0, ∃ e : E N, ‖e‖ = 1 ∧ ∃ (L : NNReal) (γ : E N → ℝ),
@@ -67,8 +73,10 @@ public theorem_wanted exists_isWeakSolution {N : ℕ} (p : Params) (hK : p.Order
     {J : ℝ → Fin N → E N → ℝ} (hJ : TotalFluxAdmissible Ω J)
     {uc0 um0 h0 : E N → ℝ} (hdata : IsInitialDatum Ω uc0 um0 h0) :
     ∃ (uc um h : ℝ → E N → ℝ) (Duc Dum Dh : ℝ → Fin N → E N → ℝ),
-      IsWeakSolution p Ω fc fm fh J uc0 um0 h0 uc um h Duc Dum Dh
+      IsWeakSolution p Ω fc fm fh J uc0 um0 h0 uc um h Duc Dum Dh := by
+  have _ := hcn
+  obtain ⟨uc, um, h, Duc, Dum, Dh, hs⟩ :=
+    exists_isWeakSolution_of_ordered p hK hpos hΩo hΩc hΩb hΩL hf hJ hdata
+  exact ⟨uc, um, h, Duc, Dum, Dh, hs.1⟩
 
 end WantedExt.Biology.CancerGenomics.MultiphaseGliomaAcidityWanted
-
-end
