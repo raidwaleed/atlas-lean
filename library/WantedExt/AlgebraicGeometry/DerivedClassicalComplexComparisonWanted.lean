@@ -32,6 +32,9 @@ The normalized scalar interval `classical_scalar_frame_interval` is constructed 
 `MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval`.
 The ordinary coefficient source identifies degree zero by the Moore projection
 and gives vanishing in every other degree.
+The weak equivalence `classical_native_identity_ordinary_space_comparison`
+from the ordinary source locus to the nerve of its native groupoid is proved in
+`MathlibExt.AlgebraicGeometry.DerivedOrdinarySourceComparison`.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
 for a general T-action after forgetting that action.
 
@@ -108,14 +111,3 @@ theorem_wanted classical_native_identity_moduli_comparison_equivalence (k : Type
     (J : AffineEtaleModuleSource O (ordinaryRing A)) (G : ClassicalComplexComparison F V L J)
     (H : IdentityComplexesTransportSource L A J) :
   (nativeIdentityModuliComparison G H).IsEquivalence
-
-/-- The ordinary source locus has no higher automorphism homotopy, for this literal nerve comparison. -/
-theorem_wanted classical_native_identity_ordinary_space_comparison (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (I : ScalarFrameInterval r) (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k)
-    (F : ScalarFrameEdgeMaps I P A) (C : OrdinaryCoefficientSource N A) (V : OrdinaryModuleSource C)
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (J : AffineEtaleModuleSource O (ordinaryRing A)) (G : ClassicalComplexComparison F V L J)
-    (H : IdentityComplexesTransportSource L A J) :
-  WeakEquivalence (nativeOrdinaryComplexComparison G H)
