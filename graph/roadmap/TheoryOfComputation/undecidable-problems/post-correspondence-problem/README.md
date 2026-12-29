@@ -97,7 +97,7 @@
 - [The (2,2)-permutational Post correspondence problem is undecidable](conjugate-pcp-two-two-undecidable.md)
 - [Post embedding problems with directness and codirectness constraints](post-embedding-with-directness-constraints.md)
 - [The Post correspondence problem reduces to Post embedding with partial codirectness](pcp-reduces-to-partially-codirect-post-embedding.md)
-- [Post embedding with context-free or Presburger codirectness constraints is Σ⁰₁-complete](partially-codirect-post-embedding-sigma01.md)
+- [Post embedding with deterministic context-free or Presburger codirectness constraints is Σ⁰₁-complete](partially-codirect-post-embedding-sigma01.md)
 - [Length-preserving semi-Thue reachability from nonempty words in an even positive number of steps reduces to Post embedding with directness and codirectness](semi-thue-reachability-reduces-to-pep-co-dir.md)
 - [Post embedding with combined directness constraints is Σ⁰₁-complete](post-embedding-with-directness-and-codirectness.md)
 - [The reverse Post correspondence problem with a regular filter is undecidable](the-reverse-post-correspondence-problem-with-a-r.md)
