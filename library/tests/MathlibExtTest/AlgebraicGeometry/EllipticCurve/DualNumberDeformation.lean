@@ -14,16 +14,18 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.DualNumberDeformation
 
 open TrivSqZeroExt
 
--- Consumer with the original binders.
+-- Consumer with the original binders: a point on a curve with nonzero
+-- discriminant is nonsingular.
 example {k : Type} [Field k] (W : WeierstrassCurve.Affine k) (hΔ : W.Δ ≠ 0)
     (x₀ y₀ : k) (h₀ : W.Equation x₀ y₀) :
     ∃ v : k × k, v ≠ 0 ∧
       ∀ x y : DualNumber k, x.fst = x₀ → y.fst = y₀ →
         ((W.map (algebraMap k (DualNumber k))).Equation x y ↔
           ∃ c : k, x.snd = c * v.1 ∧ y.snd = c * v.2) :=
-  W.exists_ne_zero_forall_equation_dualNumber_iff hΔ x₀ y₀ h₀
+  W.exists_ne_zero_forall_equation_dualNumber_iff x₀ y₀
+    ((W.equation_iff_nonsingular_of_Δ_ne_zero hΔ).mp h₀)
 
--- The nonzero-discriminant hypothesis matters: over the singular curve
+-- The nonsingularity hypothesis matters: over the singular curve
 -- `y² = x³`, the cusp point `(0, 0)` satisfies the equation, but the
 -- discriminant and both partial derivatives of the Weierstrass equation
 -- vanish there, so the point is singular and the theorem does not apply.

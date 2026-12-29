@@ -213,17 +213,17 @@ private theorem chordVieta_tangent_addX {x₁ y₁ : ℚ} (hE₁ : shortW.Equati
     shortW.slope x₁ x₁ y₁ y₁ ^ 2 - 5 - 2 * x₁ by ring]
   exact chordVieta_of_tangent hE₁ (slope_tangent_eq hy) rfl
 
-private theorem chordVieta_of_add {x₁ y₁ x₂ y₂ : ℚ} (h₁ : shortW.Nonsingular x₁ y₁)
-    (h₂ : shortW.Nonsingular x₂ y₂) (hxy : ¬(x₁ = x₂ ∧ y₁ = shortW.negY x₂ y₂)) :
+private theorem chordVieta_of_add {x₁ y₁ x₂ y₂ : ℚ} (h₁ : shortW.Equation x₁ y₁)
+    (h₂ : shortW.Equation x₂ y₂) (hxy : ¬(x₁ = x₂ ∧ y₁ = shortW.negY x₂ y₂)) :
     ChordVieta x₁ x₂ (shortW.addX x₁ x₂ (shortW.slope x₁ x₂ y₁ y₂))
       (shortW.slope x₁ x₂ y₁ y₂) (y₁ - shortW.slope x₁ x₂ y₁ y₂ * x₁) := by
   by_cases hx : x₁ = x₂
   · have hy : y₁ ≠ shortW.negY x₂ y₂ := fun h => hxy ⟨hx, h⟩
-    have hy' : y₁ = y₂ := Y_eq_of_Y_ne h₁.1 h₂.1 hx hy
+    have hy' : y₁ = y₂ := Y_eq_of_Y_ne h₁ h₂ hx hy
     subst hx
     subst hy'
-    exact chordVieta_tangent_addX h₁.1 hy
-  · exact chordVieta_secant_addX h₁.1 h₂.1 hx
+    exact chordVieta_tangent_addX h₁ hy
+  · exact chordVieta_secant_addX h₁ h₂ hx
 
 private def dFst (X : ℚ) : ℚ := if X = 12 then 400 else X - 12
 
@@ -262,40 +262,62 @@ namespace ChordVieta
 
 variable {x₁ x₂ x₃ L M : ℚ}
 
-/-- Let `x₁, x₂, x₃` satisfy `ChordVieta` for `L, M`, let `g c = 0`, and let `f` equal the
-nonzero constant `k` at `c` and `g` elsewhere. If `g x₁ * g x₂ * g x₃ = s ^ 2`, and every
-`ChordVieta y₁ y₂ y₃ L M` with `y₃ = c` has `g y₁ * g y₂ = k`, then `f x₁ * f x₂ * f x₃` is
-a square. -/
+/-- Let `x₁, x₂, x₃` satisfy `ChordVieta` for `L, M`, and let `f` equal the constant `k` at
+`c` and `g` elsewhere. If `g x₁ * g x₂ * g x₃ = s ^ 2`, and every `ChordVieta y₁ y₂ y₃ L M`
+with `y₃ = c` has `g y₁ * g y₂ = k`, then `f x₁ * f x₂ * f x₃` is a square. The setting with
+`g c = 0` and `k ≠ 0`, used for the descent coordinates, is a special case. -/
 private theorem exists_prod_eq_sq_of_pair {f g : ℚ → ℚ} {c k s : ℚ}
-    (h : ChordVieta x₁ x₂ x₃ L M) (hk : k ≠ 0) (hgc : g c = 0)
+    (h : ChordVieta x₁ x₂ x₃ L M)
     (hf_eq : ∀ x, x = c → f x = k) (hf_ne : ∀ x, x ≠ c → f x = g x)
     (hs : g x₁ * g x₂ * g x₃ = s ^ 2)
     (hpair : ∀ {y₁ y₂ y₃ : ℚ}, ChordVieta y₁ y₂ y₃ L M → y₃ = c → g y₁ * g y₂ = k) :
     ∃ t : ℚ, f x₁ * f x₂ * f x₃ = t ^ 2 := by
-  have hne : ∀ {a b : ℚ}, g a * g b = k → b ≠ c := fun hab hb =>
-    hk (by rw [← hab, hb, hgc, mul_zero])
-  by_cases e1 : x₁ = c
-  · have hp : g x₂ * g x₃ = k := hpair h.perm₁ e1
-    rw [hf_eq _ e1, hf_ne _ (fun e2 => hne (hpair h.perm₂ e2) e1), hf_ne _ (hne hp)]
-    exact ⟨k, by linear_combination k * hp⟩
-  by_cases e2 : x₂ = c
+  have two : ∀ {a : ℚ}, g c * g c * g a = s ^ 2 → g a * g c = k →
+      ∃ t : ℚ, k * k * g a = t ^ 2 := by
+    intro a hsa hka
+    by_cases hg : g c = 0
+    · exact ⟨0, by rw [← hka, hg]; ring⟩
+    · refine ⟨k * s / g c, ?_⟩
+      rw [div_pow, eq_div_iff (pow_ne_zero 2 hg)]
+      linear_combination k ^ 2 * hsa
+  by_cases e1 : x₁ = c <;> by_cases e2 : x₂ = c <;> by_cases e3 : x₃ = c
+  · have hp : g x₁ * g x₂ = k := hpair h e3
+    rw [hf_eq _ e1, hf_eq _ e2, hf_eq _ e3]
+    rw [e1, e2] at hp
+    exact ⟨g c ^ 3, by rw [← hp]; ring⟩
   · have hp : g x₃ * g x₁ = k := hpair h.perm₂ e2
-    rw [hf_ne _ e1, hf_eq _ e2, hf_ne _ (fun e3 => hne (hpair h e3) e2)]
+    rw [hf_eq _ e1, hf_eq _ e2, hf_ne _ e3]
+    rw [e1] at hp; rw [e1, e2] at hs
+    exact two (by linear_combination hs) hp
+  · have hp : g x₁ * g x₂ = k := hpair h e3
+    rw [hf_eq _ e1, hf_ne _ e2, hf_eq _ e3]
+    rw [e1] at hp; rw [e1, e3] at hs
+    obtain ⟨t, ht⟩ := two (a := x₂) (by linear_combination hs) (by linear_combination hp)
+    exact ⟨t, by linear_combination ht⟩
+  · have hp : g x₂ * g x₃ = k := hpair h.perm₁ e1
+    rw [hf_eq _ e1, hf_ne _ e2, hf_ne _ e3]
     exact ⟨k, by linear_combination k * hp⟩
-  by_cases e3 : x₃ = c
+  · have hp : g x₁ * g x₂ = k := hpair h e3
+    rw [hf_ne _ e1, hf_eq _ e2, hf_eq _ e3]
+    rw [e2] at hp; rw [e2, e3] at hs
+    obtain ⟨t, ht⟩ := two (a := x₁) (by linear_combination hs) (by linear_combination hp)
+    exact ⟨t, by linear_combination ht⟩
+  · have hp : g x₃ * g x₁ = k := hpair h.perm₂ e2
+    rw [hf_ne _ e1, hf_eq _ e2, hf_ne _ e3]
+    exact ⟨k, by linear_combination k * hp⟩
   · rw [hf_ne _ e1, hf_ne _ e2, hf_eq _ e3]
     exact ⟨k, by linear_combination k * hpair h e3⟩
-  rw [hf_ne _ e1, hf_ne _ e2, hf_ne _ e3]
-  exact ⟨s, hs⟩
+  · rw [hf_ne _ e1, hf_ne _ e2, hf_ne _ e3]
+    exact ⟨s, hs⟩
 
 private theorem exists_dFst_prod_eq_sq (h : ChordVieta x₁ x₂ x₃ L M) :
     ∃ s : ℚ, dFst x₁ * dFst x₂ * dFst x₃ = s ^ 2 :=
-  h.exists_prod_eq_sq_of_pair (g := fun x => x - 12) (by norm_num) (by norm_num)
+  h.exists_prod_eq_sq_of_pair (g := fun x => x - 12)
     (fun _ => dFst_of_eq) (fun _ => dFst_of_ne) h.prod_sub_twelve (·.prod_pair_of_twelve)
 
 private theorem exists_dSnd_prod_eq_sq (h : ChordVieta x₁ x₂ x₃ L M) :
     ∃ s : ℚ, dSnd x₁ * dSnd x₂ * dSnd x₃ = s ^ 2 :=
-  h.exists_prod_eq_sq_of_pair (g := fun x => x + 4) (by norm_num) (by norm_num)
+  h.exists_prod_eq_sq_of_pair (g := fun x => x + 4)
     (fun _ => dSnd_of_eq) (fun _ => dSnd_of_ne) h.prod_add_four (·.prod_pair_of_neg_four)
 
 private theorem isSqClass_dFst (h : ChordVieta x₁ x₂ x₃ L M) :
@@ -333,20 +355,20 @@ private theorem deltaPairHom (P Q : shortW.Point) :
     · rw [Point.add_some hxy]
       rw [deltaPair_some_fst, deltaPair_some_fst, deltaPair_some_fst,
         deltaPair_some_snd, deltaPair_some_snd, deltaPair_some_snd]
-      exact ⟨(chordVieta_of_add h₁ h₂ hxy).isSqClass_dFst,
-        (chordVieta_of_add h₁ h₂ hxy).isSqClass_dSnd⟩
+      exact ⟨(chordVieta_of_add h₁.1 h₂.1 hxy).isSqClass_dFst,
+        (chordVieta_of_add h₁.1 h₂.1 hxy).isSqClass_dSnd⟩
 
 
-private theorem factors_ne_zero {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
+private theorem factors_ne_zero {X Y : ℚ} (h : shortW.Equation X Y) (hY : Y ≠ 0) :
     X - 12 ≠ 0 ∧ X + 4 ≠ 0 ∧ X + 13 ≠ 0 := by
-  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h.1
+  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h
   exact ⟨fun h0 => pow_ne_zero 2 hY (by rw [heq, h0]; ring),
     fun h0 => pow_ne_zero 2 hY (by rw [heq, h0]; ring),
     fun h0 => pow_ne_zero 2 hY (by rw [heq, h0]; ring)⟩
 
-private theorem two_torsion_abscissa {X : ℚ} (h : shortW.Nonsingular X 0) :
+private theorem two_torsion_abscissa {X : ℚ} (h : shortW.Equation X 0) :
     X = 12 ∨ X = -4 ∨ X = -13 := by
-  have heq : (0 : ℚ) ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X 0).mp h.1
+  have heq : (0 : ℚ) ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X 0).mp h
   have hzero : (X - 12) * (X + 4) * (X + 13) = 0 := by linear_combination -heq
   rcases mul_eq_zero.mp hzero with h0 | h0
   · rcases mul_eq_zero.mp h0 with h1 | h1
@@ -358,15 +380,15 @@ private theorem ne_zero_of_isSqClass {d a : ℚ} (hd : d ≠ 0) (h : IsSqClass d
   obtain ⟨c, hc, rfl⟩ := h
   exact mul_ne_zero hd (pow_ne_zero 2 hc)
 
-private theorem not_isSqClass_of_pos_of_neg {d a : ℚ} (hd : 0 < d) (ha : a < 0) :
+private theorem not_isSqClass_of_pos_of_neg {d a : ℚ} (hd : 0 ≤ d) (ha : a < 0) :
     ¬ IsSqClass d a := by
   rintro ⟨c, hc, rfl⟩
-  have h2 : (0 : ℚ) < c ^ 2 := by positivity
-  nlinarith
+  have h2 : (0 : ℚ) ≤ c ^ 2 := by positivity
+  nlinarith [mul_nonneg hd h2]
 
-private theorem isSqClass_third_coordinate {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
+private theorem isSqClass_third_coordinate {X Y : ℚ} (h : shortW.Equation X Y) (hY : Y ≠ 0) :
     IsSqClass ((X - 12) * (X + 4)) (X + 13) := by
-  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h.1
+  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h
   obtain ⟨h12, h4, -⟩ := factors_ne_zero h hY
   have hne : (X - 12) * (X + 4) ≠ 0 := mul_ne_zero h12 h4
   refine ⟨Y / ((X - 12) * (X + 4)), div_ne_zero hY hne, ?_⟩
@@ -375,15 +397,17 @@ private theorem isSqClass_third_coordinate {X Y : ℚ} (h : shortW.Nonsingular X
 
 private theorem deltaPair_some_of_ne {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
     deltaPair (.some X Y h) = (X - 12, X + 4) := by
-  obtain ⟨h12, h4, _⟩ := factors_ne_zero h hY
+  obtain ⟨h12, h4, _⟩ := factors_ne_zero h.1 hY
   rw [deltaPair_some]
   have hX12 : X ≠ 12 := fun h0 => h12 (by rw [h0]; ring)
   have hX4 : X ≠ -4 := fun h0 => h4 (by rw [h0]; ring)
   rw [ite_eq_right hX12, ite_eq_right hX4]
 
-private theorem padicValRat_emod_two_of_isSqClass (p : ℕ) [Fact p.Prime] {d a : ℚ} (hd : d ≠ 0)
+private theorem padicValRat_emod_two_of_isSqClass (p : ℕ) [Fact p.Prime] {d a : ℚ}
     (h : IsSqClass d a) : padicValRat p a % 2 = padicValRat p d % 2 := by
   obtain ⟨c, hc, rfl⟩ := h
+  rcases eq_or_ne d 0 with rfl | hd
+  · simp
   rw [padicValRat.mul hd (pow_ne_zero 2 hc), padicValRat.pow _]
   push_cast
   omega
@@ -400,13 +424,13 @@ scoped instance fact_prime_three : Fact (Nat.Prime 3) := ⟨by norm_num⟩
 
 private theorem not_isSqClass_one_two : ¬ IsSqClass 1 2 := by
   intro h
-  have h2 := padicValRat_emod_two_of_isSqClass 2 one_ne_zero h
+  have h2 := padicValRat_emod_two_of_isSqClass 2 h
   rw [padicValRat_two_two, padicValRat.one] at h2
   omega
 
 private theorem not_isSqClass_one_three : ¬ IsSqClass 1 3 := by
   intro h
-  have h2 := padicValRat_emod_two_of_isSqClass 3 one_ne_zero h
+  have h2 := padicValRat_emod_two_of_isSqClass 3 h
   rw [padicValRat_three_three, padicValRat.one] at h2
   omega
 
@@ -605,7 +629,7 @@ private theorem exists_witnesses {d₁ d₂ : ℚ} {X Y : ℚ} (h : shortW.Nonsi
     ∃ z₁ z₂ z₃ : ℚ, X - 12 = d₁ * z₁ ^ 2 ∧ X + 4 = d₂ * z₂ ^ 2 ∧ X + 13 = d₁ * d₂ * z₃ ^ 2 := by
   obtain ⟨z₁, hz₁, e₁⟩ := h₁
   obtain ⟨z₂, hz₂, e₂⟩ := h₂
-  have h3 : IsSqClass ((X - 12) * (X + 4)) (X + 13) := isSqClass_third_coordinate h hY
+  have h3 : IsSqClass ((X - 12) * (X + 4)) (X + 13) := isSqClass_third_coordinate h.1 hY
   have h3' : IsSqClass (d₁ * d₂) (X + 13) := by
     refine isSqClass_trans ⟨z₁ * z₂, mul_ne_zero hz₁ hz₂, ?_⟩ h3
     rw [e₁, e₂]; ring
@@ -620,7 +644,7 @@ private theorem deltaPair_not_isSqClass_one_three (P : shortW.Point) :
   · by_cases hY : Y = 0
     · subst hY
       rw [deltaPair_some] at hP₂
-      rcases two_torsion_abscissa h with rfl | rfl | rfl
+      rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
       · norm_num at hP₂
         exact not_isSqClass_three_of_isSqClass_one isSqClass_one_sixteen hP₂
       · norm_num at hP₂
@@ -639,7 +663,7 @@ private theorem deltaPair_not_isSqClass_two_two (P : shortW.Point) :
   · by_cases hY : Y = 0
     · subst hY
       rw [deltaPair_some] at hP₁
-      rcases two_torsion_abscissa h with rfl | rfl | rfl
+      rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
       · norm_num at hP₁
         exact not_isSqClass_two_of_isSqClass_one isSqClass_one_fourHundred hP₁
       · norm_num at hP₁
@@ -659,7 +683,7 @@ private theorem deltaPair_not_isSqClass_two_six (P : shortW.Point) :
   · by_cases hY : Y = 0
     · subst hY
       rw [deltaPair_some] at hP₁
-      rcases two_torsion_abscissa h with rfl | rfl | rfl
+      rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
       · norm_num at hP₁
         exact not_isSqClass_two_of_isSqClass_one isSqClass_one_fourHundred hP₁
       · norm_num at hP₁
@@ -757,16 +781,21 @@ private theorem vparity_congr {q : ℕ} {a b : ℚ}
   unfold vparity
   rw [h]
 
-private theorem canonRep_pos_iff {p : ℕ} (hp : p.Prime) (a : ℚ) :
+private theorem canonRep_pos_iff {p : ℕ} (a : ℚ) :
     canonRep p a ≠ 0 ∧ (0 < canonRep p a ↔ 0 < a) := by
-  have hppos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast hp.pos
-  have hpow : (0 : ℤ) < 2 ^ vparity 2 a * (p : ℤ) ^ vparity p a := by positivity
+  have hpow : (0 : ℤ) < 2 ^ vparity 2 a * (p : ℤ) ^ vparity p a := by
+    rcases Nat.eq_zero_or_pos p with rfl | hp
+    · have h0 : vparity 0 a = 0 := by
+        simp [vparity, padicValRat, padicValInt]
+      rw [h0]; positivity
+    · have hppos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast hp
+      positivity
   unfold canonRep sgn
   split
   · exact ⟨by nlinarith, ⟨fun _ => ‹0 < a›, fun _ => by nlinarith⟩⟩
   · exact ⟨by nlinarith, ⟨fun h' => by nlinarith, fun h' => absurd h' ‹¬ 0 < a›⟩⟩
 
-private theorem padicValRat_canonRep {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a : ℚ)
+private theorem padicValRat_canonRep {p : ℕ} (hp : p.Prime) (a : ℚ)
     (q : ℕ) (hqq : q.Prime) :
     padicValRat q ((canonRep p a : ℤ) : ℚ) =
       (if q = 2 then (vparity 2 a : ℤ) else 0) + (if q = p then (vparity p a : ℤ) else 0) := by
@@ -810,7 +839,7 @@ private theorem isSqClass_canonRep {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a :
     IsSqClass ((canonRep p a : ℤ) : ℚ) a := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   haveI : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hd0', hdsign⟩ := canonRep_pos_iff hp a
+  obtain ⟨hd0', hdsign⟩ := canonRep_pos_iff a
   have hd0 : ((canonRep p a : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hd0'
   have hquot_pos : 0 < a / ((canonRep p a : ℤ) : ℚ) := by
     rcases lt_or_gt_of_ne ha with hneg | hpos
@@ -823,7 +852,7 @@ private theorem isSqClass_canonRep {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a :
   have hquot_even : ∀ r : ℕ, r.Prime → Even (padicValRat r (a / ((canonRep p a : ℤ) : ℚ))) := by
     intro r hrr
     haveI : Fact r.Prime := ⟨hrr⟩
-    rw [padicValRat.div ha hd0, padicValRat_canonRep hp hp2 a r hrr]
+    rw [padicValRat.div ha hd0, padicValRat_canonRep hp a r hrr]
     by_cases hr2 : r = 2
     · subst hr2
       rw [ite_eq_left rfl, ite_eq_right (Ne.symm hp2)]
@@ -861,21 +890,31 @@ section EvenValuation
 
 variable {q : ℕ} [hq : Fact q.Prime]
 
-private theorem val_sum_eq {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
+private theorem val_sum_eq {X Y : ℚ} (h : shortW.Equation X Y) (hY : Y ≠ 0) :
     padicValRat q (X - 12) + padicValRat q (X + 4) + padicValRat q (X + 13) =
       2 * padicValRat q Y := by
   obtain ⟨h12, h4, h13⟩ := factors_ne_zero h hY
-  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h.1
+  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h
   have hcong := congrArg (padicValRat q) heq
   rw [padicValRat.pow _, padicValRat.mul (mul_ne_zero h12 h4) h13,
     padicValRat.mul h12 h4] at hcong
   push_cast at hcong
   omega
 
-private theorem even_val_of_neg {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0)
+private theorem even_val_of_neg {X Y : ℚ} (h : shortW.Nonsingular X Y)
     (hX : padicValRat q X < 0) :
     Even (padicValRat q (X - 12)) ∧ Even (padicValRat q (X + 4)) ∧
       Even (padicValRat q (X + 13)) := by
+  by_cases hY : Y = 0
+  · exfalso
+    subst hY
+    rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
+    · rw [show (12 : ℚ) = ((12 : ℕ) : ℚ) by norm_num] at hX
+      exact absurd (val_natCast_nonneg' (q := q) 12) (not_le.mpr hX)
+    · rw [show (-4 : ℚ) = -((4 : ℕ) : ℚ) by norm_num, padicValRat.neg] at hX
+      exact absurd (val_natCast_nonneg' (q := q) 4) (not_le.mpr hX)
+    · rw [show (-13 : ℚ) = -((13 : ℕ) : ℚ) by norm_num, padicValRat.neg] at hX
+      exact absurd (val_natCast_nonneg' (q := q) 13) (not_le.mpr hX)
   have hX0 : X ≠ 0 := by
     rintro rfl
     rw [padicValRat.zero] at hX
@@ -894,7 +933,7 @@ private theorem even_val_of_neg {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y
   have h13 : padicValRat q (X + 13) = padicValRat q X := by
     rw [show (13 : ℚ) = ((13 : ℕ) : ℚ) by norm_num]
     exact hfac _ (by norm_num) (val_natCast_nonneg' 13)
-  have hsum := val_sum_eq (q := q) h hY
+  have hsum := val_sum_eq (q := q) h.1 hY
   rw [h12, h4, h13] at hsum
   have heven : Even (padicValRat q X) := by
     rw [Int.even_iff]
@@ -905,78 +944,95 @@ private theorem even_val_of_nonneg {α c₁ c₂ Y : ℚ}
     (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0)
     (hvc₁ : padicValRat q c₁ = 0) (hvc₂ : padicValRat q c₂ = 0)
     (hsum : padicValRat q α + padicValRat q (α + c₁) + padicValRat q (α + c₂) =
-      2 * padicValRat q Y)
-    (hint : 0 ≤ padicValRat q α) :
+      2 * padicValRat q Y) :
     Even (padicValRat q α) := by
-  rcases eq_or_lt_of_le hint with hz | hpos
-  · rw [← hz]; exact Even.zero
-  have h1 : padicValRat q (α + c₁) = 0 := by
-    rw [add_comm, val_add_eq_left' hc₁ (by rw [hvc₁]; exact hpos)]
-    exact hvc₁
-  have h2 : padicValRat q (α + c₂) = 0 := by
-    rw [add_comm, val_add_eq_left' hc₂ (by rw [hvc₂]; exact hpos)]
-    exact hvc₂
-  rw [h1, h2] at hsum
-  rw [Int.even_iff]
-  omega
+  rcases lt_trichotomy (padicValRat q α) 0 with hneg | hz | hpos
+  · have hα : α ≠ 0 := by
+      rintro rfl; rw [padicValRat.zero] at hneg; exact lt_irrefl _ hneg
+    have h1 : padicValRat q (α + c₁) = padicValRat q α :=
+      val_add_eq_left' hα (by rw [hvc₁]; exact hneg)
+    have h2 : padicValRat q (α + c₂) = padicValRat q α :=
+      val_add_eq_left' hα (by rw [hvc₂]; exact hneg)
+    rw [h1, h2] at hsum
+    rw [Int.even_iff]
+    omega
+  · rw [hz]; exact Even.zero
+  · have h1 : padicValRat q (α + c₁) = 0 := by
+      rw [add_comm, val_add_eq_left' hc₁ (by rw [hvc₁]; exact hpos)]
+      exact hvc₁
+    have h2 : padicValRat q (α + c₂) = 0 := by
+      rw [add_comm, val_add_eq_left' hc₂ (by rw [hvc₂]; exact hpos)]
+      exact hvc₂
+    rw [h1, h2] at hsum
+    rw [Int.even_iff]
+    omega
 
-private theorem even_padicValRat_sub_twelve {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0)
+private theorem even_padicValRat_sub_twelve {X Y : ℚ} (h : shortW.Nonsingular X Y)
     (hq2 : q ≠ 2) (hq5 : q ≠ 5) : Even (padicValRat q (X - 12)) := by
-  rcases lt_or_ge (padicValRat q X) 0 with hX | hX
-  · exact (even_val_of_neg h hY hX).1
-  · have hint : 0 ≤ padicValRat q (X - 12) := by
-      rw [show X - (12 : ℚ) = X + ((-12 : ℤ) : ℚ) by push_cast; ring]
-      exact val_add_nonneg' hX (val_intCast_nonneg' (-12))
-    have hsum := val_sum_eq (q := q) h hY
-    refine even_val_of_nonneg (α := X - 12) (c₁ := 16) (c₂ := 25) (Y := Y)
-      (by norm_num) (by norm_num) ?_ ?_ ?_ hint
-    · rw [show (16 : ℚ) = ((16 : ℕ) : ℚ) by norm_num]
-      exact val_natCast_eq_zero' (support_sixteen hq.out hq2)
-    · rw [show (25 : ℚ) = ((25 : ℕ) : ℚ) by norm_num]
-      exact val_natCast_eq_zero' (support_twentyfive hq.out hq5)
-    · rw [show X - 12 + 16 = X + 4 by ring, show X - 12 + 25 = X + 13 by ring]
-      exact hsum
+  by_cases hY : Y = 0
+  · subst hY
+    rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
+    · rw [sub_self, padicValRat.zero]; exact Even.zero
+    · rw [show (-4 : ℚ) - 12 = -((16 : ℕ) : ℚ) by norm_num, padicValRat.neg,
+        val_natCast_eq_zero' (support_sixteen hq.out hq2)]; exact Even.zero
+    · rw [show (-13 : ℚ) - 12 = -((25 : ℕ) : ℚ) by norm_num, padicValRat.neg,
+        val_natCast_eq_zero' (support_twentyfive hq.out hq5)]; exact Even.zero
+  have hsum := val_sum_eq (q := q) h.1 hY
+  refine even_val_of_nonneg (α := X - 12) (c₁ := 16) (c₂ := 25) (Y := Y)
+    (by norm_num) (by norm_num) ?_ ?_ ?_
+  · rw [show (16 : ℚ) = ((16 : ℕ) : ℚ) by norm_num]
+    exact val_natCast_eq_zero' (support_sixteen hq.out hq2)
+  · rw [show (25 : ℚ) = ((25 : ℕ) : ℚ) by norm_num]
+    exact val_natCast_eq_zero' (support_twentyfive hq.out hq5)
+  · rw [show X - 12 + 16 = X + 4 by ring, show X - 12 + 25 = X + 13 by ring]
+    exact hsum
 
-private theorem even_padicValRat_add_four {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0)
+private theorem even_padicValRat_add_four {X Y : ℚ} (h : shortW.Nonsingular X Y)
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) : Even (padicValRat q (X + 4)) := by
-  rcases lt_or_ge (padicValRat q X) 0 with hX | hX
-  · exact (even_val_of_neg h hY hX).2.1
-  · have hint : 0 ≤ padicValRat q (X + 4) := by
-      rw [show (4 : ℚ) = ((4 : ℤ) : ℚ) by push_cast; ring]
-      exact val_add_nonneg' hX (val_intCast_nonneg' 4)
-    have hsum := val_sum_eq (q := q) h hY
-    refine even_val_of_nonneg (α := X + 4) (c₁ := -16) (c₂ := 9) (Y := Y)
-      (by norm_num) (by norm_num) ?_ ?_ ?_ hint
-    · rw [show (-16 : ℚ) = -((16 : ℕ) : ℚ) by norm_num, padicValRat.neg]
-      exact val_natCast_eq_zero' (support_sixteen hq.out hq2)
-    · rw [show (9 : ℚ) = ((9 : ℕ) : ℚ) by norm_num]
-      exact val_natCast_eq_zero' (support_nine hq.out hq3)
-    · rw [show X + 4 + -16 = X - 12 by ring, show X + 4 + 9 = X + 13 by ring]
-      omega
+  by_cases hY : Y = 0
+  · subst hY
+    rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
+    · rw [show (12 : ℚ) + 4 = ((16 : ℕ) : ℚ) by norm_num,
+        val_natCast_eq_zero' (support_sixteen hq.out hq2)]; exact Even.zero
+    · rw [show (-4 : ℚ) + 4 = 0 by norm_num, padicValRat.zero]; exact Even.zero
+    · rw [show (-13 : ℚ) + 4 = -((9 : ℕ) : ℚ) by norm_num, padicValRat.neg,
+        val_natCast_eq_zero' (support_nine hq.out hq3)]; exact Even.zero
+  have hsum := val_sum_eq (q := q) h.1 hY
+  refine even_val_of_nonneg (α := X + 4) (c₁ := -16) (c₂ := 9) (Y := Y)
+    (by norm_num) (by norm_num) ?_ ?_ ?_
+  · rw [show (-16 : ℚ) = -((16 : ℕ) : ℚ) by norm_num, padicValRat.neg]
+    exact val_natCast_eq_zero' (support_sixteen hq.out hq2)
+  · rw [show (9 : ℚ) = ((9 : ℕ) : ℚ) by norm_num]
+    exact val_natCast_eq_zero' (support_nine hq.out hq3)
+  · rw [show X + 4 + -16 = X - 12 by ring, show X + 4 + 9 = X + 13 by ring]
+    omega
 
-private theorem even_padicValRat_add_thirteen {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0)
+private theorem even_padicValRat_add_thirteen {X Y : ℚ} (h : shortW.Nonsingular X Y)
     (hq3 : q ≠ 3) (hq5 : q ≠ 5) : Even (padicValRat q (X + 13)) := by
-  rcases lt_or_ge (padicValRat q X) 0 with hX | hX
-  · exact (even_val_of_neg h hY hX).2.2
-  · have hint : 0 ≤ padicValRat q (X + 13) := by
-      rw [show (13 : ℚ) = ((13 : ℤ) : ℚ) by push_cast; ring]
-      exact val_add_nonneg' hX (val_intCast_nonneg' 13)
-    have hsum := val_sum_eq (q := q) h hY
-    refine even_val_of_nonneg (α := X + 13) (c₁ := -25) (c₂ := -9) (Y := Y)
-      (by norm_num) (by norm_num) ?_ ?_ ?_ hint
-    · rw [show (-25 : ℚ) = -((25 : ℕ) : ℚ) by norm_num, padicValRat.neg]
-      exact val_natCast_eq_zero' (support_twentyfive hq.out hq5)
-    · rw [show (-9 : ℚ) = -((9 : ℕ) : ℚ) by norm_num, padicValRat.neg]
-      exact val_natCast_eq_zero' (support_nine hq.out hq3)
-    · rw [show X + 13 + -25 = X - 12 by ring, show X + 13 + -9 = X + 4 by ring]
-      omega
+  by_cases hY : Y = 0
+  · subst hY
+    rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
+    · rw [show (12 : ℚ) + 13 = ((25 : ℕ) : ℚ) by norm_num,
+        val_natCast_eq_zero' (support_twentyfive hq.out hq5)]; exact Even.zero
+    · rw [show (-4 : ℚ) + 13 = ((9 : ℕ) : ℚ) by norm_num,
+        val_natCast_eq_zero' (support_nine hq.out hq3)]; exact Even.zero
+    · rw [show (-13 : ℚ) + 13 = 0 by norm_num, padicValRat.zero]; exact Even.zero
+  have hsum := val_sum_eq (q := q) h.1 hY
+  refine even_val_of_nonneg (α := X + 13) (c₁ := -25) (c₂ := -9) (Y := Y)
+    (by norm_num) (by norm_num) ?_ ?_ ?_
+  · rw [show (-25 : ℚ) = -((25 : ℕ) : ℚ) by norm_num, padicValRat.neg]
+    exact val_natCast_eq_zero' (support_twentyfive hq.out hq5)
+  · rw [show (-9 : ℚ) = -((9 : ℕ) : ℚ) by norm_num, padicValRat.neg]
+    exact val_natCast_eq_zero' (support_nine hq.out hq3)
+  · rw [show X + 13 + -25 = X - 12 by ring, show X + 13 + -9 = X + 4 by ring]
+    omega
 
 end EvenValuation
 
-private theorem sign_constraint {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
+private theorem sign_constraint {X Y : ℚ} (h : shortW.Equation X Y) (hY : Y ≠ 0) :
     0 < (X - 12) * (X + 4) := by
   obtain ⟨h12, h4, h13⟩ := factors_ne_zero h hY
-  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h.1
+  have heq : Y ^ 2 = (X - 12) * (X + 4) * (X + 13) := (equation_shortW_iff X Y).mp h
   have hY2 : 0 < Y ^ 2 := by positivity
   have h13pos : 0 < X + 13 := by
     rcases lt_or_gt_of_ne h13 with hneg | hpos
@@ -990,8 +1046,8 @@ private theorem sign_constraint {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y
 
 private theorem sign_constraint' {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
     (0 < X - 12 ↔ 0 < X + 4) := by
-  obtain ⟨h12, h4, _⟩ := factors_ne_zero h hY
-  have hprod := sign_constraint h hY
+  obtain ⟨h12, h4, _⟩ := factors_ne_zero h.1 hY
+  have hprod := sign_constraint h.1 hY
   constructor
   · intro h1
     rcases lt_or_gt_of_ne h4 with h2 | h2
@@ -1002,12 +1058,27 @@ private theorem sign_constraint' {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : 
     · nlinarith [mul_pos (show (0 : ℚ) < -(X - 12) by linarith) h1]
     · exact h2
 
-private theorem parity_constraint {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
+private theorem parity_constraint {X Y : ℚ} (h : shortW.Nonsingular X Y) :
     padicValRat 2 (X - 12) % 2 = padicValRat 2 (X + 4) % 2 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
-  have hsum := val_sum_eq (q := 2) h hY
+  by_cases hY : Y = 0
+  · subst hY
+    have h16 : padicValRat 2 (16 : ℚ) = 4 := by
+      rw [show (16 : ℚ) = 2 ^ 4 by norm_num, padicValRat.pow 2, padicValRat_two_two]
+      norm_num
+    rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
+    · rw [show (12 : ℚ) - 12 = 0 by norm_num, show (12 : ℚ) + 4 = 16 by norm_num,
+        padicValRat.zero, h16]
+      norm_num
+    · rw [show (-4 : ℚ) - 12 = -16 by norm_num, show (-4 : ℚ) + 4 = 0 by norm_num,
+        padicValRat.neg, padicValRat.zero, h16]
+      norm_num
+    · rw [show (-13 : ℚ) - 12 = -((25 : ℕ) : ℚ) by norm_num,
+        show (-13 : ℚ) + 4 = -((9 : ℕ) : ℚ) by norm_num, padicValRat.neg, padicValRat.neg,
+        val_natCast_eq_zero' (by norm_num), val_natCast_eq_zero' (by norm_num)]
+  have hsum := val_sum_eq (q := 2) h.1 hY
   have h13 : Even (padicValRat 2 (X + 13)) :=
-    even_padicValRat_add_thirteen h hY (by norm_num) (by norm_num)
+    even_padicValRat_add_thirteen h (by norm_num) (by norm_num)
   rw [Int.even_iff] at h13
   omega
 
@@ -1020,7 +1091,7 @@ private theorem canonical_pair_mem (ε : ℤ) (hε : ε = 1 ∨ ε = -1)
 private theorem canonRep_mem_selmerCandidates {X Y : ℚ} (h : shortW.Nonsingular X Y) (hY : Y ≠ 0) :
     (canonRep 5 (X - 12), canonRep 3 (X + 4)) ∈ selmerCandidates := by
   unfold canonRep
-  rw [sgn_congr (sign_constraint' h hY), vparity_congr (parity_constraint h hY)]
+  rw [sgn_congr (sign_constraint' h hY), vparity_congr (parity_constraint h)]
   exact canonical_pair_mem (sgn (X + 4)) (sgn_eq_one_or_neg_one _) (vparity 2 (X + 4))
     (vparity 5 (X - 12)) (vparity 3 (X + 4)) (vparity_le_one _ _) (vparity_le_one _ _)
     (vparity_le_one _ _)
@@ -1033,7 +1104,7 @@ private theorem deltaPairImageRefined (P : shortW.Point) :
       norm_num [deltaPair]
   · by_cases hY : Y = 0
     · subst hY
-      rcases two_torsion_abscissa h with rfl | rfl | rfl
+      rcases two_torsion_abscissa h.1 with rfl | rfl | rfl
       · refine ⟨(1, 1), by decide, ?_⟩
         rw [deltaPair_some]
         refine ⟨?_, ?_⟩ <;> norm_num
@@ -1049,18 +1120,18 @@ private theorem deltaPairImageRefined (P : shortW.Point) :
         refine ⟨?_, ?_⟩ <;> norm_num
         · exact ⟨5, by norm_num, by norm_num⟩
         · exact ⟨3, by norm_num, by norm_num⟩
-    · obtain ⟨h12, h4, h13⟩ := factors_ne_zero h hY
+    · obtain ⟨h12, h4, h13⟩ := factors_ne_zero h.1 hY
       refine ⟨(canonRep 5 (X - 12), canonRep 3 (X + 4)),
         canonRep_mem_selmerCandidates h hY, ?_⟩
       rw [deltaPair_some_of_ne h hY]
       exact ⟨isSqClass_canonRep (by norm_num) (by norm_num) h12
           (fun r hr hr2 hr5 => by
             haveI : Fact r.Prime := ⟨hr⟩
-            exact even_padicValRat_sub_twelve h hY hr2 hr5),
+            exact even_padicValRat_sub_twelve h hr2 hr5),
         isSqClass_canonRep (by norm_num) (by norm_num) h4
           (fun r hr hr2 hr3 => by
             haveI : Fact r.Prime := ⟨hr⟩
-            exact even_padicValRat_add_four h hY hr2 hr3)⟩
+            exact even_padicValRat_add_four h hr2 hr3)⟩
 
 private theorem nonsingular_genS : shortW.Nonsingular (-8) 20 := by
   rw [nonsingular_iff, equation_iff]
@@ -1109,11 +1180,20 @@ private theorem isSqClass_mul_of_eq_mul {d r w a b : ℚ} (hd : d = r * w) (hw :
   exact ⟨w * (c₁ * c₂), mul_ne_zero hw (mul_ne_zero hc₁ hc₂), by ring⟩
 
 private theorem isSqClass_deltaPair_add_of_isSqClass {d₁ d₂ r₁ r₂ w₁ w₂ : ℚ} (P t : shortW.Point)
-    (hd₁ : d₁ = r₁ * w₁) (hd₂ : d₂ = r₂ * w₂) (hw₁ : w₁ ≠ 0) (hw₂ : w₂ ≠ 0)
+    (hd₁ : d₁ = r₁ * w₁) (hd₂ : d₂ = r₂ * w₂)
     (ht₁ : IsSqClass w₁ (deltaPair t).1) (ht₂ : IsSqClass w₂ (deltaPair t).2)
     (hP₁ : IsSqClass d₁ (deltaPair P).1) (hP₂ : IsSqClass d₂ (deltaPair P).2) :
-    IsSqClass r₁ (deltaPair (P + t)).1 ∧ IsSqClass r₂ (deltaPair (P + t)).2 :=
-  ⟨isSqClass_trans (isSqClass_mul_of_eq_mul hd₁ hw₁ hP₁ ht₁)
+    IsSqClass r₁ (deltaPair (P + t)).1 ∧ IsSqClass r₂ (deltaPair (P + t)).2 := by
+  have hne : ∀ Q : shortW.Point, (deltaPair Q).1 ≠ 0 ∧ (deltaPair Q).2 ≠ 0 := by
+    rintro (_ | ⟨X, Y, h⟩)
+    · exact ⟨one_ne_zero, one_ne_zero⟩
+    · exact ⟨dFst_ne_zero X, dSnd_ne_zero X⟩
+  have hw : ∀ {w x : ℚ}, IsSqClass w x → x ≠ 0 → w ≠ 0 := by
+    rintro w x ⟨c, -, rfl⟩ hx rfl
+    exact hx (by ring)
+  have hw₁ : w₁ ≠ 0 := hw ht₁ (hne t).1
+  have hw₂ : w₂ ≠ 0 := hw ht₂ (hne t).2
+  exact ⟨isSqClass_trans (isSqClass_mul_of_eq_mul hd₁ hw₁ hP₁ ht₁)
       (deltaPairHom P t).1,
     isSqClass_trans (isSqClass_mul_of_eq_mul hd₂ hw₂ hP₂ ht₂)
       (deltaPairHom P t).2⟩
@@ -1127,13 +1207,13 @@ private theorem deltaPairCosetTransport (P : shortW.Point) (r w : ℤ × ℤ) (h
   obtain rfl | rfl | rfl | rfl := hw
   · exact ⟨P, by simpa using hP.1, by simpa using hP.2⟩
   · exact ⟨P + genS, isSqClass_deltaPair_add_of_isSqClass P genS
-      (by push_cast; ring) (by push_cast; ring) (by norm_num) (by norm_num)
+      (by push_cast; ring) (by push_cast; ring)
       isSqClass_deltaPair_genS.1 isSqClass_deltaPair_genS.2 hP.1 hP.2⟩
   · exact ⟨P + tS, isSqClass_deltaPair_add_of_isSqClass P tS
-      (by push_cast; ring) (by push_cast; ring) (by norm_num) (by norm_num)
+      (by push_cast; ring) (by push_cast; ring)
       isSqClass_deltaPair_tS.1 isSqClass_deltaPair_tS.2 hP.1 hP.2⟩
   · exact ⟨P + gtS, isSqClass_deltaPair_add_of_isSqClass P gtS
-      (by push_cast; ring) (by push_cast; ring) (by norm_num) (by norm_num)
+      (by push_cast; ring) (by push_cast; ring)
       isSqClass_deltaPair_gtS.1 isSqClass_deltaPair_gtS.2 hP.1 hP.2⟩
 
 private theorem deltaPair_mem_torsionClasses (P : shortW.Point) :
