@@ -14,6 +14,7 @@ Möbius inversion and the product theorem in algebra form.
 
 - [Möbius inversion formula](moebius-inversion-iff.md)
 - [Möbius inversion formula, dual form](moebius-inversion-dual-iff.md)
+- [Rota's Galois connection theorem for Möbius functions](mu-galois-connection.md)
 - [Product theorem for the Möbius function](mu-prod-apply.md)
 - [Möbius values on isomorphic intervals](mobius-values-on-isomorphic-intervals.md)
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
