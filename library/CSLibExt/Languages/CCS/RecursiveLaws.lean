@@ -64,17 +64,16 @@ theorem equationClosure_isBisimulation
     · exact ⟨next, step, Or.inl rfl⟩
     · exact backward related step
 
+private theorem homBisimilarity_of_step_iff {left right : Process Name Constant}
+    (steps : ∀ action next, Step specification left action next ↔
+      Step specification right action next) :
+    (lts specification).HomBisimilarity left right :=
+  HomBisimilarity.of_image_eq (funext fun action => Set.ext (steps action))
+
 /-- A process constant has exactly the behavior of its defining equation. -/
 theorem constant_unfold (constant : Constant) :
     (lts specification).HomBisimilarity (.constant constant) (specification constant) := by
-  let equation : Process Name Constant → Process Name Constant → Prop := fun left right =>
-    left = .constant constant ∧ right = specification constant
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro left right action next ⟨rfl, rfl⟩ step
-    exact ⟨next, constant_step_iff.mp step, Or.inl rfl⟩
-  · rintro left right action next ⟨rfl, rfl⟩ step
-    exact ⟨next, Step.unfold step, Or.inl rfl⟩
+  exact homBisimilarity_of_step_iff fun _ _ => constant_step_iff
 
 /-- Action prefix preserves strong bisimilarity. -/
 theorem prefix_congr (action : Label Name) {left right : Process Name Constant}
@@ -405,31 +404,14 @@ theorem relabelling_congr (rename : Relabelling Name) {left right : Process Name
 /-- Nondeterministic choice is commutative up to strong bisimilarity. -/
 theorem choice_comm (left right : Process Name Constant) :
     (lts specification).HomBisimilarity (.choice left right) (.choice right left) := by
-  let equation : Process Name Constant → Process Name Constant → Prop := fun source target =>
-    source = .choice left right ∧ target = .choice right left
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff] at step
-    exact ⟨next, choice_step_iff.mpr step.symm, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff] at step
-    exact ⟨next, choice_step_iff.mpr step.symm, Or.inl rfl⟩
+  refine homBisimilarity_of_step_iff fun _ _ => ?_
+  rw [choice_step_iff, choice_step_iff, or_comm]
 
 /-- Inactive process is a left identity for choice. -/
 theorem choice_nil_left (process : Process Name Constant) :
     (lts specification).HomBisimilarity (.choice .nil process) process := by
-  let equation : Process Name Constant → Process Name Constant → Prop := fun source target =>
-    source = .choice .nil process ∧ target = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff] at step
-    rcases step with impossible | step
-    · exact False.elim (nil_no_step impossible)
-    · exact ⟨next, step, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    exact ⟨next, .choiceRight step, Or.inl rfl⟩
+  refine homBisimilarity_of_step_iff fun _ _ => ?_
+  simp only [choice_step_iff, nil_no_step, false_or]
 
 /-- Inactive process is a right identity for choice. -/
 theorem choice_nil_right (process : Process Name Constant) :
@@ -439,39 +421,15 @@ theorem choice_nil_right (process : Process Name Constant) :
 /-- Choice is idempotent up to strong bisimilarity. -/
 theorem choice_self (process : Process Name Constant) :
     (lts specification).HomBisimilarity (.choice process process) process := by
-  let equation : Process Name Constant → Process Name Constant → Prop := fun source target =>
-    source = .choice process process ∧ target = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff] at step
-    exact ⟨next, step.elim id id, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    exact ⟨next, .choiceLeft step, Or.inl rfl⟩
+  refine homBisimilarity_of_step_iff fun _ _ => ?_
+  rw [choice_step_iff, or_self]
 
 /-- Choice is associative up to strong bisimilarity. -/
 theorem choice_assoc (first second third : Process Name Constant) :
     (lts specification).HomBisimilarity
       (.choice (.choice first second) third)
       (.choice first (.choice second third)) := by
-  let equation : Process Name Constant → Process Name Constant → Prop := fun source target =>
-    source = .choice (.choice first second) third ∧
-      target = .choice first (.choice second third)
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff, choice_step_iff] at step
-    refine ⟨next, ?_, Or.inl rfl⟩
-    rcases step with (step | step) | step
-    · exact .choiceLeft step
-    · exact .choiceRight (.choiceLeft step)
-    · exact .choiceRight (.choiceRight step)
-  · rintro source target action next ⟨rfl, rfl⟩ step
-    rw [choice_step_iff, choice_step_iff] at step
-    refine ⟨next, ?_, Or.inl rfl⟩
-    rcases step with step | step | step
-    · exact .choiceLeft (.choiceLeft step)
-    · exact .choiceLeft (.choiceRight step)
-    · exact .choiceRight step
+  refine homBisimilarity_of_step_iff fun _ _ => ?_
+  simp only [choice_step_iff, or_assoc]
 
 end Cslib.CCS.Recursive.Process
