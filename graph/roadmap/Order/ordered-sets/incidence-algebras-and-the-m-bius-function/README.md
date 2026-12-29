@@ -37,6 +37,7 @@ Möbius inversion and the product theorem in algebra form.
 ## Lattices: Weisner and crosscut
 
 - [Weisner's theorem](sum-mu-top-of-inf-eq-bot.md)
+- [Rota's sign theorem for upper semimodular lattices](mu-sign-of-upper-semimodular-lattice.md)
 - [Crosscut theorem](mu-bot-top-eq-sum-crosscut.md)
 - [Crosscut theorem, summed over subsets](mu-bot-top-eq-sum-powerset.md)
 - [Vanishing of the Möbius function when the atoms do not join to the top](mu-bot-top-eq-zero-of-not-join-atoms.md)
