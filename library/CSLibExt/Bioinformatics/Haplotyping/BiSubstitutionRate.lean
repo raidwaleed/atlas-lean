@@ -26,8 +26,7 @@ open Finset
 open scoped unitInterval
 
 /-- Let `h` be the true haplotype and `s` the true read origins. Boolean complementation
-reverses an allele's sign, and `none` marks an unobserved site. Each read covers at least two
-sites, as in the fragment model, although neither conclusion needs this lower bound.
+reverses an allele's sign, and `none` marks an unobserved site.
 
 If each read has no more mismatches with its true copy than with the opposite copy, then at
 any site with error rate above one half, flipping just that allele gives a distinct haplotype
@@ -42,7 +41,7 @@ Source: [S. Majidian, M. H. Kahaei and D. de Ridder, *Minimum error correction-b
 assembly: Considerations for long read data* (Theorems 1 and 2)][majidian2020mec]
 (not read; unverified) -/
 theorem biSubstitutionRate_mecFailure {n m : ℕ} (D : ReadData n m)
-    (_hcover : ∀ i, 2 ≤ (D.covered i).card) (h : Fin m → Bool) (s : Fin n → Bool) (p : I) :
+    (h : Fin m → Bool) (s : Fin n → Bool) (p : I) :
     ((∀ i, D.rowFlips h i (s i) ≤ D.rowFlips h i (!s i)) →
       ∀ k, 1 / 2 < (D.siteErrors h s k : ℝ) / (D.observedReads k).card →
         ∃ g, g = Function.update h k (!h k) ∧ g ≠ h ∧ D.profiledMEC g < D.profiledMEC h) ∧
