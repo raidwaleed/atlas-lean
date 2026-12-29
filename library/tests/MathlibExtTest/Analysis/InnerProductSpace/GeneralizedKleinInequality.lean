@@ -68,7 +68,7 @@ theorem klein_mul_log {A B : E →L[ℂ] E} (hA : 0 ≤ A) (hB : IsSelfAdjoint B
   generalized_klein_inequality hA.isSelfAdjoint hB Real.convexOn_mul_log
     (fun _ hx => Set.mem_Ici.mpr (spectrum_nonneg_of_nonneg hA hx))
     (fun b hb => Set.mem_Ici.mpr (hBpos b hb).le)
-    (fun b hb => Real.hasDerivAt_mul_log (hBpos b hb).ne')
+    (fun b hb => (Real.hasDerivAt_mul_log (hBpos b hb).ne').hasDerivWithinAt)
 
 end General
 
@@ -91,7 +91,7 @@ theorem, and otherwise both sides are `0`. -/
 example {A B : F →L[ℂ] F} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {S : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ S f)
     (hAS : spectrum ℝ A ⊆ S) (hBS : spectrum ℝ B ⊆ S)
-    (hderiv : ∀ b ∈ spectrum ℝ B, HasDerivAt f (f' b) b) :
+    (hderiv : ∀ b ∈ spectrum ℝ B, HasDerivWithinAt f (f' b) S b) :
     RCLike.re (LinearMap.trace ℂ F ((cfc f' B).toLinearMap ∘ₗ (A - B).toLinearMap)) ≤
       RCLike.re (LinearMap.trace ℂ F (cfc f A).toLinearMap) -
         RCLike.re (LinearMap.trace ℂ F (cfc f B).toLinearMap) := by

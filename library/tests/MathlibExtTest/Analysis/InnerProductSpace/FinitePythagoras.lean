@@ -30,7 +30,9 @@ private theorem threeFour_orthogonal :
 /-- Pythagoras for `3 e₀` and `4 e₁`: the squared norm of their sum is `9 + 16 = 25`. -/
 example : ‖(EuclideanSpace.single 0 3 + EuclideanSpace.single 1 4 :
     EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 25 := by
-  have h := norm_sum_sq_eq_sum_norm_sq _ threeFour_orthogonal
+  have h := norm_sum_sq_eq_sum_norm_sq (𝕜 := ℝ)
+    (![EuclideanSpace.single 0 3, EuclideanSpace.single 1 4] : Fin 2 → EuclideanSpace ℝ (Fin 2))
+    fun i j hij => by simp [threeFour_orthogonal hij]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
   rw [h, PiLp.norm_single, PiLp.norm_single]
   norm_num

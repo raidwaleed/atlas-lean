@@ -18,9 +18,12 @@ The adapted portions are the statement of `generalized_klein_inequality` and its
 AxQM states, without proof, as `generalized_klein_inequality`, and the opening of the module
 documentation. Changes made: the theorem is placed in this file's namespace and takes the section's
 `[FiniteDimensional ℂ E] [CompleteSpace E]` as binders, so that its statement assumes finite
-dimension, as AxQM's `theorem` does; its docstring, that of the wanted declaration it replaces, is
-restated to give its hypotheses; the proof is new. The attribution notices of AxQM's NOTICE file
-that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+dimension, as AxQM's `theorem` does; the hypothesis `hderiv` is weakened from AxQM's
+`HasDerivAt f (f' b) b` to `HasDerivWithinAt f (f' b) S b`, so that AxQM's statement is the
+special case obtained through `HasDerivAt.hasDerivWithinAt`; its docstring, that of the wanted
+declaration it replaces, is restated to give its hypotheses; the proof is new. The attribution
+notices of AxQM's NOTICE file that pertain to this statement are reproduced in
+`WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -44,18 +47,19 @@ This module proves the **generalized Klein inequality** (Nielsen and Chuang, *Qu
 and Quantum Information*, Problem 11.1) in the following form. For self-adjoint operators `A` and
 `B` on a finite-dimensional complex inner product space, a function `f : ℝ → ℝ` convex on a convex
 set `S` that contains the spectra of `A` and `B`, and a function `f' : ℝ → ℝ` that gives the
-derivative of `f` at each point of the spectrum of `B`, `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`,
-where `f(A)` is `cfc f A`, given by the continuous functional calculus. The Lean statement compares
-real parts of traces, with the product taken as `f'(B) (A - B)`.
+derivative of `f` within `S` at each point of the spectrum of `B`,
+`tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`, where `f(A)` is `cfc f A`, given by the continuous
+functional calculus. The Lean statement compares real parts of traces, with the product taken as
+`f'(B) (A - B)`.
 
 The proof computes the three traces in an orthonormal basis `(vᵢ)` of eigenvectors of `B`, with
 `B vᵢ = bᵢ vᵢ`. In finite dimension the spectrum of `B` is finite, so every `g : ℝ → ℝ` agrees on
 it with a polynomial (Lagrange interpolation), and hence `cfc g B vᵢ = g bᵢ • vᵢ`. Each `bᵢ` is in
 the spectrum of `B`, so the tangent line `x ↦ f bᵢ + f' bᵢ * (x - bᵢ)` lies below `f` on `S`
-(`add_deriv_mul_sub_le_of_convexOn`), hence on the spectrum of `A`. Its functional calculus at `A`
-is therefore below `f(A)` in the Loewner order, and evaluating both on `vᵢ` gives
-`f bᵢ + f' bᵢ * (re ⟪vᵢ, A vᵢ⟫ - bᵢ) ≤ re ⟪vᵢ, f(A) vᵢ⟫`. Summing over `i` gives the inequality;
-no eigenbasis of `A` is needed.
+(`ConvexOn.le_slope_of_hasDerivWithinAt`, `ConvexOn.slope_le_of_hasDerivWithinAt`), hence on the
+spectrum of `A`. Its functional calculus at `A` is therefore below `f(A)` in the Loewner order,
+and evaluating both on `vᵢ` gives `f bᵢ + f' bᵢ * (re ⟪vᵢ, A vᵢ⟫ - bᵢ) ≤ re ⟪vᵢ, f(A) vᵢ⟫`.
+Summing over `i` gives the inequality; no eigenbasis of `A` is needed.
 
 ## Main results
 
@@ -91,17 +95,27 @@ section FiniteDimensional
 
 variable [FiniteDimensional ℂ E] [CompleteSpace E]
 
+omit [CompleteSpace E] in
 -- On a finite-dimensional space, the real spectrum of an operator is finite.
 private lemma finite_spectrum_real (A : E →L[ℂ] E) : (spectrum ℝ A).Finite := by
+  have := FiniteDimensional.completeSpace ℂ E
   rw [← spectrum.preimage_algebraMap ℂ, ContinuousLinearMap.spectrum_eq]
   exact (Module.End.finite_spectrum _).preimage (FaithfulSMul.algebraMap_injective ℝ ℂ).injOn
 
--- A real eigenvalue of an operator on a finite-dimensional space is in its real spectrum.
+omit [FiniteDimensional ℂ E] [CompleteSpace E] in
+-- A real eigenvalue of an operator is in its real spectrum: if `b - B` were a unit `u`, then
+-- `v = u⁻¹ ((b - B) v) = 0`.
 private lemma mem_spectrum_of_apply_eq_smul {B : E →L[ℂ] E} {b : ℝ} {v : E}
     (hv : B v = (b : ℂ) • v) (hv0 : v ≠ 0) : b ∈ spectrum ℝ B := by
-  rw [← spectrum.algebraMap_mem_iff ℂ, ContinuousLinearMap.spectrum_eq,
-    ← Module.End.hasEigenvalue_iff_mem_spectrum]
-  exact Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hv, hv0⟩
+  rw [spectrum.mem_iff]
+  rintro ⟨u, hu⟩
+  apply hv0
+  have h0 : (algebraMap ℝ (E →L[ℂ] E) b - B) v = 0 := by
+    rw [sub_apply, Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self, hv,
+      Complex.coe_smul, sub_self]
+  have h1 := congrArg (⇑(↑u⁻¹ : E →L[ℂ] E)) h0
+  rw [← hu, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self, map_zero] at h1
+  exact h1
 
 -- On a finite-dimensional space, `cfc g B` multiplies an eigenvector of a self-adjoint `B` for a
 -- real eigenvalue `b` by `g b`, for every `g : ℝ → ℝ`: on the finite spectrum of `B`, `g` agrees
@@ -123,15 +137,17 @@ end FiniteDimensional
 /-- **Generalized Klein's inequality.** Let $E$ be a finite-dimensional complex inner product
 space, $A$ and $B$ self-adjoint operators on $E$, $S \subseteq \mathbb R$ a convex set that
 contains the spectra of $A$ and $B$, and $f, f' : \mathbb R \to \mathbb R$ such that $f$ is convex
-on $S$ and has derivative $f'(b)$ at every point $b$ of the spectrum of $B$. Then
+on $S$ and has derivative $f'(b)$ within $S$ at every point $b$ of the spectrum of $B$. Then
 $$\operatorname{Re}\operatorname{tr}\bigl(f'(B)(A-B)\bigr)
   \le \operatorname{Re}\operatorname{tr} f(A) - \operatorname{Re}\operatorname{tr} f(B),$$
 where $f(A) = \sum_\lambda f(\lambda) P_\lambda$ for the spectral decomposition
 $A = \sum_\lambda \lambda P_\lambda$, and likewise for $f(B)$ and $f'(B)$.
 
 Nielsen and Chuang pose the problem for a convex function $f$ from the real numbers to the real
-numbers; convexity of $f$ only on $S$, the derivative $f'$ only on the spectrum of $B$, and the
-real parts of the traces are this statement's form.
+numbers; convexity of $f$ only on $S$, the derivative $f'$ only within $S$ and only on the
+spectrum of $B$, and the real parts of the traces are this statement's form. The version that
+asks $f$ to have derivative $f'(b)$ at each such $b$, as AxQM's `generalized_klein_inequality`
+does, is the special case.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
 University Press, 2000, Problem 11.1 (p. 525 by the book's index); formalized by Axiomatic AI as
@@ -143,7 +159,7 @@ theorem generalized_klein_inequality [FiniteDimensional ℂ E] [CompleteSpace E]
     {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {S : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ S f)
     (hAS : spectrum ℝ A ⊆ S) (hBS : spectrum ℝ B ⊆ S)
-    (hderiv : ∀ b ∈ spectrum ℝ B, HasDerivAt f (f' b) b) :
+    (hderiv : ∀ b ∈ spectrum ℝ B, HasDerivWithinAt f (f' b) S b) :
     RCLike.re (LinearMap.trace ℂ E ((cfc f' B).toLinearMap ∘ₗ (A - B).toLinearMap)) ≤
       RCLike.re (LinearMap.trace ℂ E (cfc f A).toLinearMap) -
         RCLike.re (LinearMap.trace ℂ E (cfc f B).toLinearMap) := by
@@ -166,9 +182,17 @@ theorem generalized_klein_inequality [FiniteDimensional ℂ E] [CompleteSpace E]
   -- functional calculus at `A` is below `f(A)`.
   have hle : cfc (fun x => f c + f' c * (x - c)) A ≤ cfc f A := by
     refine cfc_mono (fun x hx => ?_) (hg := (finite_spectrum_real A).continuousOn f)
-    have h := MathlibExt.Analysis.InnerProductSpace.PeierlsKlein.add_deriv_mul_sub_le_of_convexOn
-      hf (hderiv c hc).differentiableAt (hBS hc) (hAS hx)
-    rwa [(hderiv c hc).deriv] at h
+    have hcS := hBS hc
+    have hxS := hAS hx
+    rcases lt_trichotomy c x with hcx | hcx | hxc
+    · have h := hf.le_slope_of_hasDerivWithinAt hcS hxS hcx (hderiv c hc)
+      rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hcx)] at h
+      linarith
+    · rw [← hcx]
+      simp
+    · have h := hf.slope_le_of_hasDerivWithinAt hxS hcS hxc (hderiv c hc)
+      rw [slope_def_field, div_le_iff₀ (sub_pos.mpr hxc)] at h
+      linarith
   have hpos := (ContinuousLinearMap.le_def.mp hle).re_inner_nonneg_right (v i)
   have htangent : cfc (fun x => f c + f' c * (x - c)) A =
       algebraMap ℝ (E →L[ℂ] E) (f c) + f' c • (A - algebraMap ℝ (E →L[ℂ] E) c) := by
