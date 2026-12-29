@@ -55,11 +55,6 @@ def_wanted native_algebraic_space_pullback_system [SourceTheory.{u}] : PullbackS
 def_wanted native_space_fibre_presentation (X Y : SourceSpace.{u}) (f : X ⟶ Y)
     (T : Scheme.{u}) (g : represented.obj T ⟶ Y.sheaf) : SpaceModel (pullback (sheafMap f) g)
 
-/-- Assemble the same source restriction on every actual chart and every scheme test. -/
-def_wanted native_space_chart_restriction_system
-    (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}] : ChartRestrictionSystem O
-
-
 /-- Both space criteria use the same native X_T object, actual chart restrictions and native A-Tor complexes. -/
 theorem_wanted native_space_relative_perfect_criterion
     (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}]
