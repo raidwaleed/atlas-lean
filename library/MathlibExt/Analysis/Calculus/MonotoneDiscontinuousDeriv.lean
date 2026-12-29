@@ -86,12 +86,15 @@ private def monotoneDiscontinuousDerivFn (x : ℝ) : ℝ :=
   else
     3 * x +
       (x ^ 2 / (1 + x ^ 2)) * Real.sin (1 / x)
-/-- Away from zero, the function has its explicit nonzero formula. -/
-private lemma apply_eq (x : ℝ) (hx : x ≠ 0) :
+/-- The function agrees everywhere with its explicit formula: at zero both sides vanish. -/
+private lemma apply_eq (x : ℝ) :
     monotoneDiscontinuousDerivFn x =
       3 * x +
         (x ^ 2 / (1 + x ^ 2)) * Real.sin (1 / x) := by
-  simp [monotoneDiscontinuousDerivFn, hx]
+  by_cases hx : x = 0
+  · subst hx
+    simp [monotoneDiscontinuousDerivFn]
+  · simp [monotoneDiscontinuousDerivFn, hx]
 /-- The derivative formula away from zero. -/
 private def derivativeFormula (x : ℝ) : ℝ :=
   3 +
@@ -192,8 +195,8 @@ private theorem hasDerivAt_ne_zero (x : ℝ) (hx : x ≠ 0) :
         ne_of_gt (show 0 < 1 + x ^ 2 by positivity)]
       ; ring
   apply hexplicit.congr_of_eventuallyEq
-  filter_upwards [eventually_ne_nhds hx] with y hy
-  exact apply_eq y hy
+  filter_upwards with y
+  exact apply_eq y
 /-- The derivative at zero is `3`. -/
 private theorem deriv_zero :
     deriv monotoneDiscontinuousDerivFn 0 = 3 := by
