@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentationTransitiveIffContFract
 public import MathlibExt.NumberTheory.MallowsRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationAeProperties
 public import MathlibExt.NumberTheory.MallowsRepresentationDefs
 public import MathlibExt.NumberTheory.MallowsRepresentationBijOnMallowsT
 public import MathlibExt.NumberTheory.MallowsRepresentationMallowsTMallowsQSternBrocotRep
@@ -270,21 +271,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem mallowsTFin_small :
     mallowsTFin [.OL, .ER, .OR] = [.M] ∧ mallowsTFin [.OL, .OL] = [.L] := by
   decide
-
-/-- **Positively Poisson stable sequence.** A sequence $x = (x_0, x_1, x_2, \dots)$ with values in
-a set $A$ is positively Poisson stable if there is an index $n_0$ such that for every length
-$\ell$ there is a shift $p \ge 1$ with $x_{n_0 + p + t} = x_{n_0 + t}$ for all $t < \ell$; that
-is, every initial block of the tail $(x_{n_0}, x_{n_0 + 1}, \dots)$ occurs again at a later
-position.
-
-This is the shift-space form of the condition that the positive orbit of $x$ under the shift
-$\sigma$ meets the $\omega$-limit set of $x$. The point that recurs is $\sigma^{n_0} x$, not
-necessarily $x$ itself: for example, $(0, 1, 1, 1, \dots)$ is positively Poisson stable.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 4.2. -/
-def IsPositivelyPoissonStable {A : Type*} (x : ℕ → A) : Prop :=
-  ∃ n₀ : ℕ, ∀ ℓ : ℕ, ∃ p : ℕ, 0 < p ∧ ∀ t < ℓ, x (n₀ + p + t) = x (n₀ + t)
 
 /-- **Constant sequences are positively Poisson stable.** For every set $A$ and every $c \in A$,
 the constant sequence $(c, c, c, \dots)$ is positively Poisson stable.
@@ -611,22 +597,6 @@ public theorem_wanted parity_eventually_period_three_iff (α : ℝ) (hα : α �
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k' - 1) + 1) = .L ∧
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k') - 1) = .L ∧
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k') + 1) = .R)
-
-/-- **Typical properties of Mallows representations.** Each of the following holds for
-Lebesgue-almost every $\alpha \in (0, 1)$, provided $\alpha$ is irrational: (i) the Mallows
-representation $M(\alpha)$ is not eventually periodic; (ii) $M(\alpha)$ is positively Poisson
-stable; (iii) $M(\alpha)$ is transitive, that is, every finite word over $\{L, M, R\}$ occurs in
-$M(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 15 (`integers-2025-A78-prop-15`). -/
-public theorem_wanted mallowsRep_ae_properties :
-    (∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ¬ IsEventuallyPeriodic (mallowsRep α)) ∧
-    (∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      IsPositivelyPoissonStable (mallowsRep α)) ∧
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)
 
 /-- **Words of frequency zero in almost every Mallows representation.** Let $w$ be a finite word
 over $\{L, M, R\}$ that contains the letter $M$ or contains both $L$ and $R$. Then for almost
