@@ -19,5 +19,6 @@ Ideals associated with the finite and zero loci of lower-semicontinuous extended
 - [The positive cone of the finite trace ideal](positive-cone-of-finite-trace-ideal.md)
 - [Every additively idempotent extended trace is an ideal weight](idempotent-trace-is-ideal-weight.md)
 - [Additive trace transport carries ideal weights to ideal weights](additive-transport-of-ideal-weights.md)
+- [Small multiples of an extended trace tend to the weight of its finite ideal](small-multiples-tend-to-the-finite-ideal-weight.md)
 - [Trace-cone equivalence transports finite trace ideals](trace-cone-transport-of-finite-ideals.md)
 - [Trace-cone equivalence transports zero trace ideals](trace-cone-transport-of-zero-ideals.md)
