@@ -24,9 +24,13 @@ representation and the differentiated action of $\mathfrak{k}$ on $\mathfrak{g}$
 
 ## Expansion
 
-A good expansion has a statement page for the centre of $U(\mathfrak{g})$, definition pages for compatible pairs,
-$(\mathfrak{g}, K)$-modules, admissibility and Harish-Chandra modules, and statement pages for Harish-Chandra's admissibility of
-finitely generated $Z(\mathfrak{g})$-finite modules and for the homomorphism $\nu$ and its finiteness, each citing the sources
+The pages on [$(\mathfrak{g}, K)$-modules](g-k-module-for-a-compatible-pair.md), [admissibility](admissible-g-k-module.md)
+and [Harish-Chandra modules](harish-chandra-module-for-a-compatible-pair.md) treat Harish-Chandra pairs with
+$K$ compact and connected and $\mathfrak{g}$ real. The general compatible pairs above, with $\mathfrak{g}$ complex and $K$
+possibly disconnected, still need definition pages for the pair and all three notions.
+
+The expansion also needs statement pages for Harish-Chandra's admissibility
+theorem for finitely generated $Z(\mathfrak{g})$-finite modules and for the homomorphism $\nu$ and its finiteness, each citing the sources
 below with locators. Howe states the admissibility for a quasisimple module: for a connected group, one on which the
 whole centre $Z(\mathfrak{g})$ acts by scalars; for a disconnected group $E$, one on which only the subalgebra of $Z(\mathfrak{g})$ invariant
 under the adjoint action of all of $E$ acts by scalars. On the complexified standard representation of $\mathrm{O}(2)$ a reflection
@@ -50,6 +54,7 @@ subalgebra $\mathfrak{h} \subseteq \mathfrak{l}$.
 
 ## Proof depends on
 
+- [The centre of the universal enveloping algebra as adjoint invariants](centre-of-the-universal-enveloping-algebra.md)
 - [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt/pbw-graded-form.md), for the Noetherian property of $U(\mathfrak{g})$, used in the reduction to quasisimple modules
 
 ## Sources
