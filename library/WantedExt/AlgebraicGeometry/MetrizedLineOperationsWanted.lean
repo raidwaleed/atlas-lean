@@ -13,7 +13,7 @@ public import MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
 public import MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 
 /-!
-# Fibre, metric and point-frame construction requests
+# Fibre and metric construction requests
 
 Over a normed field, the tensor fibre comparison requires two line bundles, and the power
 comparison requires one line bundle and a natural exponent. The pullback comparison takes a
@@ -21,10 +21,10 @@ morphism of schemes over the field. The dual and pullback metric requests each t
 the corresponding fibre comparison and metrics on the input lines; the dual request also fixes
 the representing dual.
 
-Over an adelic field, a line bundle and a rational point are the inputs for the point frame,
-and a line bundle and a natural exponent are the inputs for powers at all places. The restriction
-request takes an arithmetic model and a metric on its compactification line, and asks for a
-metric on the original line whose extension has the supplied compactification metric.
+Over an adelic field, the power request takes a line bundle on a scheme over the field and
+a natural exponent. The restriction request takes a line on such a scheme, an arithmetic
+model, and a metric on its compactification line. It asks for a metric on the original line
+and an extension whose metric equals the supplied compactification metric.
 
 ## References
 
@@ -60,11 +60,6 @@ open CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
 open MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
-
-/-- The scheme-point pullback fibre has its actual basis and source-normalized place vectors. -/
-public def_wanted rationalPointFrame {K : Type} [Field K] (A : AdelicField K)
-    (X : Over (Spec (.of K))) (L : X.left.Modules) (hL : IsLineBundle L)
-    (x : BasePoint (K := K) ⟶ X) : PointFrame A X L x
 
 end WantedExt.AlgebraicGeometry.MeasuredLinePointHeights
 

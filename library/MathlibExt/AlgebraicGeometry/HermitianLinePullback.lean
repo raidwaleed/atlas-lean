@@ -311,11 +311,15 @@ private theorem continuous_of_frames {M : X.left.Modules} (n : ∀ p : Point K X
   rw [hval, (n p).homogeneous, hc]
 
 -- The native section-pullback sends a trivializing section to a trivializing section.
-private abbrev sectionOnOpen {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :
+/-- A section of a module sheaf on an open defines a map from the structure module
+of that open to the pullback of the sheaf along the inclusion. -/
+public abbrev sectionOnOpen {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :
     structureModule U.toScheme ⟶ (Scheme.Modules.pullback U.ι).obj M :=
   topSectionHom U.toScheme _ ((openSectionsIso (Over.mk X.toSpecΓ) M U).inv s)
 
-private theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules)
+/-- If a section on a target open induces an isomorphism from the structure module,
+so does its local pullback along a scheme morphism to any open mapping into that domain. -/
+public theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules)
     (U : X.Opens) (W : Y.Opens) (h : W ≤ f ⁻¹ᵁ U) (s : Γ(M, U))
     (hs : IsIso (sectionOnOpen M U s)) :
     IsIso (sectionOnOpen ((Scheme.Modules.pullback f).obj M) W
@@ -337,7 +341,9 @@ private theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M :
   have : IsIso c := by dsimp [c]; infer_instance
   infer_instance
 
-private theorem frame_of_iso {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U))
+/-- A section of a module sheaf on an open is a frame there if the induced map from
+the structure module of the open to the pullback of the sheaf is an isomorphism. -/
+public theorem frame_of_iso {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U))
     (h : IsIso (sectionOnOpen M U s)) : Scheme.Modules.IsFrameOn s U := by
   let e := (Scheme.Modules.restrictFunctorIsoPullback U.ι).app M
   let A := Over.mk U.toScheme.toSpecΓ
