@@ -16,11 +16,13 @@ import Mathlib.Algebra.Polynomial.CoeffList
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Algebra.MvPolynomial.TranslationSupport
 
 /-!
 # Eckl's lower bound for the ten-point Seshadri constant
@@ -75,21 +77,37 @@ private theorem tri_add (a b : ℕ) : tri (a + b) = tri a + tri b + a * b := by
   simp only [Nat.add_sub_add_left]
   omega
 
--- The Sylvester row and column weights differ in total by a * b.
+private theorem tri_truncated (a n : ℕ) :
+    (∑ i : Fin n, (a - i.val)) + tri (a - n) = tri a := by
+  rcases le_total a n with h | h
+  · rw [tri_fin h, Nat.sub_eq_zero_of_le h]
+    simp [tri]
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le h
+  rw [Fin.sum_univ_eq_sum_range (fun i => n + b - i), Nat.add_sub_cancel_left]
+  unfold tri
+  rw [sum_range_add]
+  simp only [Nat.add_sub_add_left]
+
+-- If a exceeds the first degree, truncating the column weights loses at least
+-- as much as truncating the row weights. The difference is still at least a * b.
 private theorem weightResultant {R : Type*} [CommRing R] (q : R) (f g : R[X])
-    (m n a b : ℕ) (ha : a ≤ m) (hb : b ≤ n)
+    (m n a b : ℕ) (hb : b ≤ n)
     (hf : ∀ j, q ^ (a - j) ∣ f.coeff j) (hg : ∀ j, q ^ (b - j) ∣ g.coeff j) :
     q ^ (a * b) ∣ f.resultant g m n := by
   let row (i : Fin (m + n)) := a + b - i.val
   let col : Fin (m + n) → ℕ := Fin.addCases (fun j => a - j.val) (fun j => b - j.val)
-  have hr : (∑ i, row i) = tri (a + b) := tri_fin (by omega)
-  have hc : (∑ j, col j) = tri a + tri b := by
+  have hr : (∑ i, row i) + tri (a + b - (m + n)) = tri (a + b) := tri_truncated ..
+  have hc : (∑ j, col j) + tri (a - m) = tri a + tri b := by
     rw [Fin.sum_univ_add]
     simp only [col, Fin.addCases_left, Fin.addCases_right]
-    rw [tri_fin ha, tri_fin hb]
+    rw [tri_fin hb, add_right_comm, tri_truncated]
+  have ht : tri (a + b - (m + n)) ≤ tri (a - m) := by
+    obtain ⟨c, h⟩ := Nat.exists_eq_add_of_le (show a + b - (m + n) ≤ a - m by omega)
+    rw [h, tri_add]
+    omega
   have hW := weightDet q (f.sylvester g m n) row col
-  rw [hr, hc, tri_add, Nat.add_sub_cancel_left] at hW
-  apply hW
+  rw [tri_add] at hr
+  refine (pow_dvd_pow q (show a * b ≤ (∑ i, row i) - ∑ j, col j by omega)).trans (hW ?_)
   intro i j
   induction j using Fin.addCases with
   | left j =>
@@ -104,15 +122,16 @@ private theorem weightResultant {R : Type*} [CommRing R] (q : R) (f g : R[X])
     · exact dvd_zero _
 
 -- The coefficient of v^j has u-degree at most the total degree minus j.
-private theorem degreeResultant {K : Type*} [CommRing K] (f g : Polynomial K[X]) (m n : ℕ)
-    (hf : ∀ j, f.coeff j ≠ 0 → (f.coeff j).natDegree + j ≤ m)
+private theorem degreeResultant {K : Type*} [CommRing K] (f g : Polynomial K[X])
+    (m n d : ℕ)
+    (hf : ∀ j, f.coeff j ≠ 0 → (f.coeff j).natDegree + j ≤ d)
     (hg : ∀ j, g.coeff j ≠ 0 → (g.coeff j).natDegree + j ≤ n) :
-    (f.resultant g m n).natDegree ≤ m * n := by
+    (f.resultant g m n).natDegree ≤ d * n := by
   classical
-  let cap : Fin (m + n) → ℕ := Fin.addCases (fun j => n + j.val) (fun j => m + j.val)
-  have hcap : ∑ j, cap j = m * n + ∑ j : Fin (m + n), j.val := by
+  let cap : Fin (m + n) → ℕ := Fin.addCases (fun j => n + j.val) (fun j => d + j.val)
+  have hcap : ∑ j, cap j = d * n + ∑ j : Fin (m + n), j.val := by
     rw [Fin.sum_univ_add cap, Fin.sum_univ_add (fun j : Fin (m + n) => j.val)]
-    simp [cap, sum_add_distrib, add_assoc, add_left_comm]
+    simp [cap, sum_add_distrib, add_assoc, add_left_comm, mul_comm]
   let M := f.sylvester g m n
   have hw (i j : Fin (m + n)) (hn : M i j ≠ 0) : (M i j).natDegree + i.val ≤ cap j := by
     induction j using Fin.addCases with
@@ -130,7 +149,7 @@ private theorem degreeResultant {K : Type*} [CommRing K] (f g : Polynomial K[X])
         obtain ⟨_, _⟩ := h
         omega
       · exact (hn rfl).elim
-  change M.det.natDegree ≤ m * n
+  change M.det.natDegree ≤ d * n
   rw [Matrix.det_apply']
   apply natDegree_sum_le_of_forall_le
   intro σ _
@@ -213,30 +232,17 @@ private theorem globalCoeffDeg (h : PlanePolynomial) (j : ℕ) (hj : (planeEquiv
   rw [degree_cons, Nat.add_comm] at hd
   exact hd
 
-private theorem multBound (h : PlanePolynomial) (p : AffinePoint) (hh : h ≠ 0) :
+/-- The multiplicity of a nonzero complex plane polynomial at any point is at most
+its total degree. Use `multiplicity_le_of_mem_support` for a monomial in the
+support of the translate and `MvPolynomial.totalDegree_aeval_X_add_C` for its total degree. -/
+theorem multBound (h : PlanePolynomial) (p : AffinePoint) (hh : h ≠ 0) :
     SeshadriConstant.multiplicity h p ≤ h.totalDegree := by
   obtain ⟨d, hd⟩ := MvPolynomial.support_nonempty.mpr
     (shifted_eq_zero_iff.not.mpr hh : shifted h p ≠ 0)
   refine (multiplicity_le_of_mem_support hd).trans ?_
   have hl := MvPolynomial.le_totalDegree hd
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at hl
-  refine hl.trans ?_
-  unfold shifted
-  conv_lhs => rw [h.as_sum]
-  rw [map_sum]
-  refine (MvPolynomial.totalDegree_finsetSum ..).trans (Finset.sup_le fun e he => ?_)
-  rw [MvPolynomial.aeval_monomial, MvPolynomial.algebraMap_eq, Finsupp.prod_fintype _ _ (by simp)]
-  refine (MvPolynomial.totalDegree_mul ..).trans ?_
-  rw [MvPolynomial.totalDegree_C, zero_add]
-  refine (MvPolynomial.totalDegree_finsetProd ..).trans ?_
-  have hl' := MvPolynomial.le_totalDegree he
-  rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at hl'
-  refine le_trans (sum_le_sum (fun i _ => ?_)) hl'
-  refine (MvPolynomial.totalDegree_pow ..).trans ?_
-  have hi := MvPolynomial.totalDegree_add (MvPolynomial.X i : PlanePolynomial)
-    (MvPolynomial.C (p i))
-  rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_C] at hi
-  simpa using Nat.mul_le_mul_left (e i) (hi.trans (show max 1 0 ≤ 1 by decide))
+  exact hl.trans_eq (MvPolynomial.totalDegree_aeval_X_add_C h p)
 
 private theorem planeEquiv_C (z : ℂ) : planeEquiv (MvPolynomial.C z) = C (C z) :=
   planeEquiv.commutes z
@@ -280,6 +286,62 @@ private theorem sumOrders (u : Fin 10 → ℂ) (hu : Function.Injective u) (e : 
              Multiset.count_eq_zero.mpr (fun hx' => hx (Multiset.mem_toFinset.mpr hx')))).symm
        _ = r.roots.card := Multiset.toFinset_sum_count_eq _
        _ ≤ r.natDegree := card_roots' _
+
+private theorem resultant_ne_of_irreducible {f g : Polynomial ℂ[X]} (hf : Irreducible f)
+    (h : ¬f ∣ g) {n : ℕ} (hn : g.natDegree ≤ n) :
+    f.resultant g f.natDegree n ≠ 0 := by
+  by_cases h0 : f.natDegree = 0
+  · rw [h0, resultant_zero_left_deg, ← h0, coeff_natDegree]
+    exact pow_ne_zero _ (leadingCoeff_ne_zero.mpr hf.ne_zero)
+  let K := FractionRing ℂ[X]
+  let e := algebraMap ℂ[X] K
+  have hp := hf.isPrimitive h0
+  have hi : Irreducible (f.map e) :=
+    (hp.irreducible_iff_irreducible_map_fraction_map (K := K)).mp hf
+  have coprime {L : Type} [Field L] {x y : Polynomial L} (hx : Irreducible x)
+      (hxy : ¬x ∣ y) : IsCoprime x y := hx.coprime_iff_not_dvd.mpr hxy
+  have hc : IsCoprime (f.map e) (g.map e) := coprime hi fun hd =>
+    h (hp.dvd_of_fraction_map_dvd_fraction_map hd)
+  have hr := Polynomial.resultant_ne_zero _ _ hc
+  have he : Function.Injective e := IsFractionRing.injective _ _
+  rw [natDegree_map_eq_of_injective he, natDegree_map_eq_of_injective he,
+    resultant_map_map] at hr
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
+  rw [resultant_add_right_deg _ _ _ _ _ le_rfl, coeff_natDegree]
+  exact mul_ne_zero (pow_ne_zero _ (leadingCoeff_ne_zero.mpr hf.ne_zero))
+    (fun eq => hr (by rw [eq, map_zero]))
+
+/-- For ten complex plane points with distinct second coordinates, an irreducible
+plane polynomial and a nonzero plane polynomial not divisible by it have sum of
+products of multiplicities at most the product of their total degrees. -/
+theorem plane_bezout {x : Fin 10 → AffinePoint}
+    (hx : Function.Injective fun i => x i 1) {f g : PlanePolynomial} (hf : Irreducible f)
+    (hg : g ≠ 0) (h : ¬f ∣ g) :
+    ∑ i, SeshadriConstant.multiplicity f (x i) * SeshadriConstant.multiplicity g (x i) ≤
+      f.totalDegree * g.totalDegree := by
+  let F := planeEquiv f
+  let G := planeEquiv g
+  let r := F.resultant G F.natDegree g.totalDegree
+  have hG : G.natDegree ≤ g.totalDegree := by
+    have := globalCoeffDeg g G.natDegree (leadingCoeff_ne_zero.mpr (by simpa [G] using hg))
+    omega
+  have hirr : Irreducible F := (MulEquiv.irreducible_iff planeEquiv).mpr hf
+  have hr : r ≠ 0 := resultant_ne_of_irreducible hirr (fun hd =>
+    h (by simpa [F, G] using map_dvd planeEquiv.symm hd)) hG
+  have hpow (i : Fin 10) :
+      (X - C (x i 1)) ^ (SeshadriConstant.multiplicity f (x i) *
+        SeshadriConstant.multiplicity g (x i)) ∣ r := by
+    let p := x i
+    have hw := weightResultant X (biTaylor (p 0) (p 1) F) (biTaylor (p 0) (p 1) G)
+      F.natDegree g.totalDegree (SeshadriConstant.multiplicity f p) _ (multBound g p hg)
+      (fun j => by simpa [F, biTaylor_plane] using localCoeffDiv f p j)
+      (fun j => by simpa [G, biTaylor_plane] using localCoeffDiv g p j)
+    rw [resBiTaylor F G _ _ _ _ le_rfl hG] at hw
+    have hb := map_dvd (taylorEquiv (p 1)).symm hw
+    change taylor (-(p 1)) _ ∣ taylor (-(p 1)) (taylor (p 1) r) at hb
+    simpa [taylor_taylor, taylor_zero, sub_eq_add_neg, p] using hb
+  exact (sumOrders _ hx _ r hr hpow).trans
+    (degreeResultant F G _ _ _ (globalCoeffDeg f) (globalCoeffDeg g))
 
 private theorem avoidRatio (a b t : ℂ) (hb : b ≠ 0) (ht : t ≠ -a / b) : a + t * b ≠ 0 := by
   intro h
@@ -778,12 +840,12 @@ private theorem tupleBound (h : PlanePolynomial) (hh : h ≠ 0)
   let R := H.resultant A h.totalDegree 13
   have hA : Bounded A 13 := boundedPencil hF hG t
   have hdegr : R.natDegree ≤ h.totalDegree * 13 :=
-    degreeResultant H A _ _ (globalCoeffDeg h) (degCoeffOfBound hA)
+    degreeResultant H A _ _ _ (globalCoeffDeg h) (degCoeffOfBound hA)
   let m i := SeshadriConstant.multiplicity h (points i)
   have hpow (i : Fin 10) : (X - C (points i 1)) ^ (4 * m i) ∣ R := by
     let p := points i
     have hw := weightResultant X (biTaylor (p 0) (p 1) H) (biTaylor (p 0) (p 1) A)
-      h.totalDegree 13 (m i) 4 (multBound h p hh) (by decide)
+      h.totalDegree 13 (m i) 4 (by decide)
       (fun j => by simpa [p, H, m, biTaylor_plane] using localCoeffDiv h (points i) j)
       (fun j => jetDvdPencil _ _ t _ j (hFj i j) (hGj i j))
     rw [resBiTaylor H A _ _ _ _ hd (outerDegOfBound hA), Nat.mul_comm] at hw
@@ -793,26 +855,30 @@ private theorem tupleBound (h : PlanePolynomial) (hh : h ≠ 0)
   have hsum := sumOrders _ innerInjective (fun i => 4 * m i) R ht hpow
   simpa [m, ← Finset.mul_sum, Nat.mul_comm h.totalDegree 13] using hsum.trans hdegr
 
-private theorem lowerFromTuple
+/-- At one injective configuration of ten complex plane points, suppose that
+for every nonzero polynomial, the sum of multiplicities times `a` is at most
+the total degree times `b`. For natural numbers `a` and `b` with `b` positive,
+this gives the lower bound `a / b` for the generic Seshadri constant. -/
+theorem lowerFromTuple {x : Fin 10 → AffinePoint} (hx : Function.Injective x)
+    {a b : ℕ} (hb₀ : 0 < b)
     (hb : ∀ h : PlanePolynomial, h ≠ 0 →
-      4 * ∑ i, SeshadriConstant.multiplicity h (points i) ≤ 13 * h.totalDegree) :
-    (4 / 13 : ℝ) ≤ seshadriConstant10 := by
-  have hx : Function.Injective points := fun _ _ h => innerInjective (congrFun h 1)
-  refine le_trans (b := affineSeshadriConstant points) ?_
-    (le_csSup bddAbove_genericSeshadriSet ⟨points, hx, rfl⟩)
+      a * ∑ i, SeshadriConstant.multiplicity h (x i) ≤ b * h.totalDegree) :
+    (a : ℝ) / b ≤ seshadriConstant10 := by
+  refine le_trans (b := affineSeshadriConstant x) ?_
+    (le_csSup bddAbove_genericSeshadriSet ⟨x, hx, rfl⟩)
   apply le_csInf
-  · let l : PlanePolynomial := MvPolynomial.X 0 - MvPolynomial.C (points 0 0)
-    have hm := multiplicity_X_sub_C (points 0)
-    change SeshadriConstant.multiplicity l (points 0) = 1 at hm
+  · let l : PlanePolynomial := MvPolynomial.X 0 - MvPolynomial.C (x 0 0)
+    have hm := multiplicity_X_sub_C (x 0)
+    change SeshadriConstant.multiplicity l (x 0) = 1 at hm
     have hn : l ≠ 0 := by
       intro he
       simp [he, SeshadriConstant.multiplicity, shifted] at hm
-    have hs := Finset.single_le_sum (f := fun i => SeshadriConstant.multiplicity l (points i))
+    have hs := Finset.single_le_sum (f := fun i => SeshadriConstant.multiplicity l (x i))
       (fun _ _ => Nat.zero_le _) (mem_univ (0 : Fin 10))
     rw [hm] at hs
     exact ⟨_, l, hn, hs, rfl⟩
   · rintro r ⟨h, hn, hpos, rfl⟩
-    rw [div_le_div_iff₀ (by norm_num) (by exact_mod_cast hpos)]
+    rw [div_le_div_iff₀ (by exact_mod_cast hb₀) (by exact_mod_cast hpos)]
     exact_mod_cast (hb h hn).trans_eq (Nat.mul_comm ..)
 
 private theorem termsVanish (ts : List Term)
@@ -833,7 +899,8 @@ $4/13$.
 Source: Eckl (2008), asymptotic Dumnicki method, catalogue lower bound `4/13`. -/
 theorem eckl2008LowerBound_wanted :
     (4 / 13 : ℝ) ≤ seshadriConstant10 := by
-  apply lowerFromTuple
+  have hx : Function.Injective points := fun _ _ h => innerInjective (congrFun h 1)
+  refine lowerFromTuple (a := 4) (b := 13) hx (by decide) ?_
   intro h hn
   exact tupleBound h hn (termPoly ℂ fTerms) (termPoly ℂ gTerms) (boundedTerms _ _ fBound)
     (boundedTerms _ _ gBound) (termsVanish _ fJets) (termsVanish _ gJets) mainCertificate

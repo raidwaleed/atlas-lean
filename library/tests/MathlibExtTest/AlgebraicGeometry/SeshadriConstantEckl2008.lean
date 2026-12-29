@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicGeometry.SeshadriConstantEckl2008
+import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -24,3 +25,13 @@ example : (4 : ℝ) ≤ 13 * seshadriConstant10 := by
 
 example : (3 / 10 : ℝ) < seshadriConstant10 :=
   lt_of_lt_of_le (by norm_num : (3 / 10 : ℝ) < 4 / 13) eckl2008LowerBound_wanted
+
+-- The first polynomial has degree zero in the outer variable of the resultant.
+example {x : Fin 10 → AffinePoint} (hx : Function.Injective fun i => x i 1) :
+    ∑ i, multiplicity (MvPolynomial.X 1) (x i) * multiplicity (MvPolynomial.X 0) (x i) ≤ 1 := by
+  have hf : Irreducible (MvPolynomial.X 1 : PlanePolynomial) :=
+    MvPolynomial.prime_X.irreducible
+  have hd : ¬(MvPolynomial.X 1 : PlanePolynomial) ∣ MvPolynomial.X 0 := by
+    rw [MvPolynomial.X_dvd_X]
+    decide
+  simpa using plane_bezout hx hf (MvPolynomial.X_ne_zero _) hd
