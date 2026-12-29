@@ -19,6 +19,7 @@ Möbius inversion and the product theorem in algebra form.
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
 - [Möbius function of the divisor order](mu-of-divisor-order.md)
 - [Möbius function of the subspace lattice](mu-of-subspace-lattice.md)
+- [Möbius number of the noncrossing partition lattice](mu-of-noncrossing-partition-lattice.md)
 
 ## Philip Hall's theorem
 
