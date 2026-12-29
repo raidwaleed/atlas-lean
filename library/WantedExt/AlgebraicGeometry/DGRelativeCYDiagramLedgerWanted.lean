@@ -69,10 +69,6 @@ def_wanted relative_cy_coproduct_split_context (k : Type u) [Field k] (A B X : D
     (E : RelativeCYContext S f DA DX) (F : RelativeCYContext S g DB DX)
     (EF : RelativeCYContext S U.functor DP DX) : CoproductSplitContext P f g U DA DB DP DX E F EF
 
-/-- The normalized cyclic coproduct maps and signed full relative cone gluing are actual constructions. -/
-def_wanted relative_cy_cospan_cyclic_data (k : Type u) [Field k] (P : Cospan (k := k))
-    (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) : CyclicData D
-
 /-- Construction data for composing relative Calabi–Yau cospans (Brav–Dyckerhoff, Theorem 6.2). Let
 $k$ be a field and `P` a diagram of DG categories over $k$ consisting of functors $e : A \to X$,
 $f : B \to X$, $g : B \to Y$, $h : C \to Y$, $i : X \to Z$ and $j : Y \to Z$ with
