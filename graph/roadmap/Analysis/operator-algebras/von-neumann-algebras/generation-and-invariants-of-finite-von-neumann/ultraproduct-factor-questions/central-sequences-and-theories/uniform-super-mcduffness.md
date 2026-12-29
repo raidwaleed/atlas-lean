@@ -18,7 +18,7 @@ The same $m$ controls the size of $G$ and the input tolerance for every such $F$
 
 ## Depends on
 
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Finitary super McDuffness](../super-mcduff-properties/finitary-super-mcduffness.md)
 - [Finite-set McDuffness](../finite-set-mcduffness.md)
 
 ## Sources

@@ -12,12 +12,12 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 A non Gamma factor $N$ is said to be pseudocompact if there exists an ultrafilter $\mathcal{U}$ such that $N$ is elementarily equivalent to $\mathbb{M}^{\mathcal{U}}$.
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [Pseudocompact non-Gamma factors](../super-mcduff-properties/pseudocompact-non-gamma-factors.md).
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Pseudocompact non-Gamma factors](../super-mcduff-properties/pseudocompact-non-gamma-factors.md)
 - [Finite-set property Gamma and non-Gamma factors](../property-gamma.md)
 - [The free group $\mathbb F_n$ on $n$ generators](../../../../../../GroupTheory/free-groups/free-group.md)
 - [The group von Neumann algebra $L(\mathbb F_n)$ and its trace](../../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md)

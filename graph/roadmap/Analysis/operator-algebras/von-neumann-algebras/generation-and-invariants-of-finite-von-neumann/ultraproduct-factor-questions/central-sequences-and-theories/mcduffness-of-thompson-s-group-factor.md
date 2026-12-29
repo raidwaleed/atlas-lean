@@ -5,7 +5,7 @@
 ## Depends on
 
 - [Thompson's group F](../../../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Finite-set McDuffness](../finite-set-mcduffness.md)
 
 ## Sources
 

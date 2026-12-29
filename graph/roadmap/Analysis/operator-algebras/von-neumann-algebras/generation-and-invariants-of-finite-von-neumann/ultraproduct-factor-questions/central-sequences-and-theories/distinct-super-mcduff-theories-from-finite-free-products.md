@@ -5,7 +5,7 @@
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md)
 
 ## Sources
 

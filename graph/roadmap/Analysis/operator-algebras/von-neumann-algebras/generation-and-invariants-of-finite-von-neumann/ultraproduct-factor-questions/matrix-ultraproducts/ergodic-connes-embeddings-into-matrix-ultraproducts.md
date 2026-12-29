@@ -12,14 +12,14 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [Finite-set property Gamma](../property-gamma.md).
 
 Here $N^\prime\cap\mathbb M^{\mathcal U}$ denotes the relative commutant $\pi(N)^\prime\cap\mathbb M^{\mathcal U}$ of the embedding’s image. The source does not explicitly assume $N$ separable. Preserve that wording; establish the intended separability and embedding convention before selecting a formal target.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Finite-set property Gamma](../property-gamma.md)
 - [Ergodicity of a matrix-ultraproduct embedding](ergodicity-of-a-matrix-ultraproduct-embedding.md)
 
 ## Proof depends on
