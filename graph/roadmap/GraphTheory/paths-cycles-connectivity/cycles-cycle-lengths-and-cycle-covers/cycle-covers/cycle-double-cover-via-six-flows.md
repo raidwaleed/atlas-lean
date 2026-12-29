@@ -19,7 +19,7 @@ Formalize the implication by choosing a rotation system, applying the six-flow p
 - [The cubic expansion of a bridgeless loopless multigraph is bridgeless](bridgelessness-of-a-cubic-expansion.md)
 - [A bounded nowhere-zero integer flow reduces to a nowhere-zero modular flow](modular-reduction-of-a-bounded-integer-flow.md)
 - [The number of nowhere-zero flows depends only on the group order](nowhere-zero-flow-count-by-group-order.md)
-- [Cycle double cover from a nowhere-zero flow on a cubic expansion](cycle-double-cover-from-eight-flow-on-expansion.md)
+- [Cycle double cover from a nowhere-zero flow on a cubic expansion](cubic-expansion-flow-to-cycle-double-cover.md)
 
 ## Sources
 
