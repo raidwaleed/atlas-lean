@@ -18,6 +18,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdLinearizedInfect
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdRelativeDegreeTwo
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdCompartmentLimits
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdGainInvariance
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdSaturatedAttraction
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -92,25 +93,5 @@ theorem_wanted sird_threshold_invariance (s i : Fin n → ℝ) (hs : ∀ k, 0 < 
     (hint : IntervalIntegrable u volume 0 T) (x : ℝ → State n) (h₀ : x 0 ∈ m.box)
     (hsub : (x 0).1.1 ≤ s ∧ (x 0).1.2 ≤ i) (hx : m.IsSolutionOn u x (Icc 0 T)) :
     ∀ t ∈ Icc 0 T, (x t).1.1 ≤ s ∧ (x t).1.2 ≤ i
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that saturated feedback with the prescribed
-gains keeps the disease-free set pointwise attractive. Here the feedback is Lipschitz, the
-gains satisfy the nonnegativity prescription and each class has positive cutoffs whose sum
-is below its size. On the box clip the raw law symmetrically at the minimum of a positive cap,
-a positive multiple of the smaller cutoff excess (positive part), and a positive multiple of
-infection pressure, with fixed multipliers per class. The rates are nonnegative on the box.
-From each admissible initial state there is a global solution, and every such solution
-converges in all four compartments to one disease-free equilibrium with no continuing
-vaccination flow.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates saturated feedback in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_saturated_attraction (ha : m.GainCondition a) (s i : Fin n → ℝ)
-    (cap : ℝ) (θ : State n → Fin n → ℝ) (hsat : m.IsSaturation a s i cap θ)
-    (x₀ : State n) (h₀ : x₀ ∈ m.box) :
-    (∀ y ∈ m.box, ∀ k, 0 ≤ θ y k) ∧
-    (∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (θ ∘ x) x (Ici 0)) ∧
-    ∀ x : ℝ → State n, x 0 = x₀ → m.IsSolutionOn (θ ∘ x) x (Ici 0) → m.TendsToDiseaseFree θ x
 
 end WantedExt.Biology.Epidemiology.AgeStructuredSIRDWanted
