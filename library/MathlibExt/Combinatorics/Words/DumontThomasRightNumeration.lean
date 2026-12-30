@@ -215,7 +215,7 @@ public theorem existsUnique_letterAdmissibleSequence_of_properPrefix {A : Type*}
     (congrArg List.length hword).trans (dtWord_length η s p)
   refine ⟨s, ⟨hadm, hlen⟩, ?_, hword⟩
   intro s' hs' hlen' i hi
-  apply letterAdmissibleSequence_eq_of_weightedLength_eq η hη (p - 1) x s' s hs' hadm
+  apply letterAdmissibleSequence_eq_of_weightedLength_eq η (p - 1) x s' s hs' hadm
   · simpa only [Nat.sub_add_cancel hp] using hlen'.symm.trans hlen
   · omega
 
@@ -295,7 +295,7 @@ private theorem dtTop_nonempty_iff {A : Type*} (η : A → List A) (hη : IsSubs
       have hpre' := hs.1 q (by omega)
       rw [hs'] at hpre'
       have hle := (morphIterate_prefix hpre' η q).length_le
-      have hlt := admissibleSequence_weightedLength_lt η hη s q
+      have hlt := admissibleSequence_weightedLength_lt η s q
         (IsAdmissibleSequence.of_prefixes fun j hj => hs.1 j (by omega))
       rw [← dtWord_length] at hlt
       rw [← morphExtend_singleton η a, ← morphIterate_succ_right] at hle
@@ -386,7 +386,7 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
       ∑ j ∈ Finset.range ((k - 1) + 1), (morphIterate η j (s j).1).length := by
     rw [Nat.sub_add_cancel (show 1 ≤ k by omega), ← dtWord_length, ← dtWord_length,
       ← hn', ← hlen]
-  exact letterAdmissibleSequence_eq_of_weightedLength_eq η hη (k - 1) a s' s hs' hs he
+  exact letterAdmissibleSequence_eq_of_weightedLength_eq η (k - 1) a s' s hs' hs he
     i (by omega)
 
 /-- **Dumont–Thomas numeration.** Let $\eta$ be a substitution on an alphabet $A$, extended

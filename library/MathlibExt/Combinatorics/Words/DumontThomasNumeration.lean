@@ -294,41 +294,43 @@ private theorem read_with_suffix {A : Type*} (η : A → List A) (s : ℕ → Li
 
 end morphIterate_getElem_eq_substitutionAutomaton_tail
 
-set_option linter.unusedVariables false in
-/-- **Letters of an iterated image are read by the automaton.** Let $\eta$ be a substitution
-on an alphabet $A$, let $p \ge 1$ and $x \in A$, let $(m_i, a_i)_{i = 0, \dots, p-1}$ be an
-$x$-admissible sequence, and put $\ell = \sum_{j=0}^{p-1} |\eta^j(m_j)|$. Let
-$\mathcal{A}_{\eta,x}$ be the automaton of $\eta$ started at $x$. Then $\eta^p(x)$ has a letter
-at position $\ell$ (counting from $0$) exactly when the run of $\mathcal{A}_{\eta,x}$ on the
-digit word $|m_{p-1}|\,|m_{p-2}| \cdots |m_0|$ is defined, and in that case this letter is the
-state in which the run ends.
+/-- **Letters of an iterated image are read by the automaton.** Let $\eta \colon A \to A^*$ be a
+morphism on an alphabet $A$, let $p \in \mathbb{N}$ and $x \in A$, and let
+$(m_i, a_i)_{i \in \mathbb{N}}$ be a sequence that is $x$-admissible of length $p$ whenever
+$p \ge 1$ (no admissible pair is required when $p = 0$). Put
+$\ell = \sum_{j=0}^{p-1} |\eta^j(m_j)|$, and let $\mathcal{A}_{\eta,x}$ be the automaton of
+$\eta$ started at $x$. Then $\eta^p(x)$ has a letter at position $\ell$ (counting from $0$)
+exactly when the run of $\mathcal{A}_{\eta,x}$ on the digit word
+$|m_{p-1}|\,|m_{p-2}| \cdots |m_0|$ is defined, and in that case this letter is the state in which
+the run ends (at $p = 0$, no pair is needed and both sides are `some x`).
 
 In the source the digit word is $\mathrm{tail}_{\eta,p,x}(\ell)$; by Lemmas 3.3 and 3.9 the
 $x$-admissible sequences correspond bijectively to the positions $\ell < |\eta^p(x)|$.
 
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.11. -/
+Source: derived here for an arbitrary morphism $\eta \colon A \to A^*$ and any $p \in \mathbb{N}$;
+the case where $\eta$ is a substitution and $p \ge 1$ is Sébastien Labbé and Jana Lepšová,
+*Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24 (2024), Article A112,
+Lemma 3.11. -/
 public theorem morphIterate_getElem_eq_substitutionAutomaton_tail {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (x : A)
-    (s : ℕ → List A × A) (hs : IsLetterAdmissibleSequence η x s (p - 1)) :
+    (η : A → List A) (p : ℕ) (x : A)
+    (s : ℕ → List A × A) (hs : 0 < p → IsLetterAdmissibleSequence η x s (p - 1)) :
     (morphIterate η p [x])[∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length]? =
       substitutionAutomaton η x ((List.range p).reverse.map fun j => (s j).1.length) := by
   obtain ⟨a, hread, hrun⟩ :=
-    morphIterate_getElem_eq_substitutionAutomaton_tail.read_with_suffix η s p x [] (fun _ => hs)
+    morphIterate_getElem_eq_substitutionAutomaton_tail.read_with_suffix η s p x [] hs
   exact hread.trans hrun.symm
 
--- Keep the source's named hypothesis even though the admissible chain alone gives the bound.
-set_option linter.unusedVariables false in
-/-- **Weighted length of an admissible sequence.** Let $\eta$ be a substitution on an alphabet
-$A$, extended to finite words by concatenation, and let $(m_i, a_i)_{0 \le i \le k}$ be a
-sequence of pairs of a finite word $m_i$ over $A$ and a letter $a_i \in A$ that is admissible
+/-- **Weighted length of an admissible sequence.** Let $\eta \colon A \to A^*$ be a morphism on
+an alphabet $A$, extended to finite words by concatenation, and let $(m_i, a_i)_{0 \le i \le k}$
+be a sequence of pairs of a finite word $m_i$ over $A$ and a letter $a_i \in A$ that is admissible
 with respect to $\eta$. Then $\sum_{j=0}^{k} |\eta^j(m_j)| < |\eta^k(m_k a_k)|$, where
 $\eta^j$ is the $j$-th iterate of $\eta$ and $|w|$ is the length of a word $w$.
 
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.3 (Dumont and Thomas, Lemma 1.1). -/
+Source: derived here for an arbitrary morphism $\eta \colon A \to A^*$; the substitution case is
+Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24
+(2024), Article A112, Lemma 3.3 (Dumont and Thomas, Lemma 1.1). -/
 public theorem admissibleSequence_weightedLength_lt {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (s : ℕ → List A × A) (k : ℕ) (hs : IsAdmissibleSequence η s k) :
+    (s : ℕ → List A × A) (k : ℕ) (hs : IsAdmissibleSequence η s k) :
     ∑ j ∈ Finset.range (k + 1), (morphIterate η j (s j).1).length <
       (morphIterate η k ((s k).1 ++ [(s k).2])).length := by
   -- Read the shorter chain from the terminal letter `aₖ`.
@@ -347,7 +349,7 @@ $x$ be a letter, and let $(m_i, a_i)_{0 \le i \le n}$ and $(m'_i, a'_i)_{0 \le i
 $x$-admissible sequences with respect to $\eta$ with $|m_n| < |m'_n|$. Then
 $\sum_{j=0}^{n} |\eta^j(m_j)| < \sum_{j=0}^{n} |\eta^j(m'_j)|$. -/
 private theorem weightedLength_lt_of_top_length_lt {A : Type*} {η : A → List A}
-    (hη : IsSubstitution η) {x : A} {u v : ℕ → List A × A} {n : ℕ}
+    {x : A} {u v : ℕ → List A × A} {n : ℕ}
     (hu : IsLetterAdmissibleSequence η x u n) (hv : IsLetterAdmissibleSequence η x v n)
     (hlt : (u n).1.length < (v n).1.length) :
     ∑ j ∈ Finset.range (n + 1), (morphIterate η j (u j).1).length <
@@ -357,7 +359,7 @@ private theorem weightedLength_lt_of_top_length_lt {A : Type*} {η : A → List 
     List.prefix_of_prefix_length_le hu.2 (List.IsPrefix.trans ⟨[(v n).2], rfl⟩ hv.2) (by
       simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt hlt)
   have himage := morphIterate_prefix hpre η n
-  refine (admissibleSequence_weightedLength_lt η hη u n hu.1).trans_le
+  refine (admissibleSequence_weightedLength_lt η u n hu.1).trans_le
     (himage.length_le.trans ?_)
   rw [Finset.sum_range_succ (n := n)]
   exact Nat.le_add_left _ _
@@ -376,16 +378,18 @@ private theorem top_eq_of_top_length_eq {A : Type*} {η : A → List A} {x : A}
   obtain ⟨hm, ha⟩ := List.append_inj hwords heq
   exact Prod.ext hm (by simpa using ha)
 
-/-- **Admissible sequences are determined by their weighted length.** Let $\eta$ be a
-substitution on an alphabet $A$, let $b \in A$ and $k \in \mathbb{N}$, and let
-$(m_i, a_i)_{i = 0, \dots, k}$ and $(m'_i, a'_i)_{i = 0, \dots, k}$ be two $b$-admissible
-sequences with $\sum_{j=0}^{k} |\eta^j(m_j)| = \sum_{j=0}^{k} |\eta^j(m'_j)|$. Then
+/-- **Admissible sequences are determined by their weighted length.** Let
+$\eta \colon A \to A^*$ be a morphism on an alphabet $A$, let $b \in A$ and
+$k \in \mathbb{N}$, and let $(m_i, a_i)_{i = 0, \dots, k}$ and
+$(m'_i, a'_i)_{i = 0, \dots, k}$ be two $b$-admissible sequences with
+$\sum_{j=0}^{k} |\eta^j(m_j)| = \sum_{j=0}^{k} |\eta^j(m'_j)|$. Then
 $(m_i, a_i) = (m'_i, a'_i)$ for every $i \le k$.
 
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.4 (Dumont and Thomas, Lemma 1.3). -/
+Source: derived here for an arbitrary morphism $\eta \colon A \to A^*$; the substitution case is
+Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24
+(2024), Article A112, Lemma 3.4 (Dumont and Thomas, Lemma 1.3). -/
 public theorem letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (k : ℕ) (b : A) (s s' : ℕ → List A × A)
+    (η : A → List A) (k : ℕ) (b : A) (s s' : ℕ → List A × A)
     (hs : IsLetterAdmissibleSequence η b s k) (hs' : IsLetterAdmissibleSequence η b s' k)
     (hsum : ∑ j ∈ Finset.range (k + 1), (morphIterate η j (s j).1).length =
       ∑ j ∈ Finset.range (k + 1), (morphIterate η j (s' j).1).length) :
@@ -397,8 +401,8 @@ public theorem letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
     -- The common weight rules out a shorter top word on either side.
     refine top_eq_of_top_length_eq hu hv
       (le_antisymm (Nat.le_of_not_gt fun hlt => ?_) (Nat.le_of_not_gt fun hlt => ?_))
-    · exact (weightedLength_lt_of_top_length_lt hη hv hu hlt).ne' hw
-    · exact (weightedLength_lt_of_top_length_lt hη hu hv hlt).ne hw
+    · exact (weightedLength_lt_of_top_length_lt hv hu hlt).ne' hw
+    · exact (weightedLength_lt_of_top_length_lt hu hv hlt).ne hw
   induction k generalizing b with
   | zero =>
     intro i hi
@@ -418,18 +422,19 @@ public theorem letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
     · exact ih (s (k + 1)).2 hshort hshort' (Nat.add_right_cancel hsum) i
         (Nat.le_of_lt_succ hi)
 
-/-- **Tails are injective and order-preserving.** Let $\eta$ be a substitution, let $x$ be a
-letter, let $p \ge 1$, and let $(m_j, a_j)_{j = 0, \dots, p-1}$ and
+/-- **Tails are injective and order-preserving.** Let $\eta \colon A \to A^*$ be a morphism, let
+$x$ be a letter, let $p \ge 1$, and let $(m_j, a_j)_{j = 0, \dots, p-1}$ and
 $(m'_j, a'_j)_{j = 0, \dots, p-1}$ be $x$-admissible sequences. Put
 $n = \sum_{j<p} |\eta^j(m_j)|$ and $n' = \sum_{j<p} |\eta^j(m'_j)|$, and let $t$ and $t'$ be the
 digit words $|m_{p-1}| \cdots |m_0|$ and $|m'_{p-1}| \cdots |m'_0|$. Then $n = n'$ if and only if
 $t = t'$, and $n < n'$ if and only if $t$ is lexicographically smaller than $t'$, with digits
 compared as natural numbers.
 
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.12. -/
+Source: derived here for an arbitrary morphism $\eta \colon A \to A^*$; the substitution case is
+Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24
+(2024), Article A112, Lemma 3.12. -/
 public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (x : A) (s s' : ℕ → List A × A)
+    (p : ℕ) (hp : 1 ≤ p) (x : A) (s s' : ℕ → List A × A)
     (hs : IsLetterAdmissibleSequence η x s (p - 1))
     (hs' : IsLetterAdmissibleSequence η x s' (p - 1)) :
     ((∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length =
@@ -446,7 +451,7 @@ public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
   have weight_lt_of_top_lt {u v : ℕ → List A × A} {q : ℕ} {b : A}
       (hu : IsLetterAdmissibleSequence η b u q) (hv : IsLetterAdmissibleSequence η b v q)
       (hlt : (u q).1.length < (v q).1.length) : weight (q + 1) u < weight (q + 1) v :=
-    weightedLength_lt_of_top_length_lt hη hu hv hlt
+    weightedLength_lt_of_top_length_lt hu hv hlt
   have weight_lt_iff (u v : ℕ → List A × A) (q : ℕ) (b : A)
       (hu : 0 < q → IsLetterAdmissibleSequence η b u (q - 1))
       (hv : 0 < q → IsLetterAdmissibleSequence η b v (q - 1)) :
@@ -479,7 +484,7 @@ public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
   have hlt := weight_lt_iff s s' p x (fun _ => hs) (fun _ => hs')
   refine ⟨⟨?_, ?_⟩, hlt⟩
   · intro h
-    have hpair := letterAdmissibleSequence_eq_of_weightedLength_eq η hη (p - 1) x s s' hs hs'
+    have hpair := letterAdmissibleSequence_eq_of_weightedLength_eq η (p - 1) x s s' hs hs'
       (by simpa only [Nat.sub_add_cancel hp] using h)
     apply List.map_congr_left
     intro j hj

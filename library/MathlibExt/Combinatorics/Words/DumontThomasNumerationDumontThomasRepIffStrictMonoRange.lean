@@ -511,7 +511,7 @@ private theorem neg_valid_crossing {A : Type*} (η : A → List A) (u : ℤ → 
   · have hkp_lt : p < k := by omega
     have hbot_adm : IsAdmissibleSequence η s (k - p - 1) :=
       fun i hi => hs.1 i (by omega)
-    have h33 := admissibleSequence_weightedLength_lt η hu.1 s (k - p - 1) hbot_adm
+    have h33 := admissibleSequence_weightedLength_lt η s (k - p - 1) hbot_adm
     have hsub1 : k - p - 1 + 1 = k - p := by omega
     rw [hsub1] at h33
     have hEbot : (((List.range (k - p)).reverse.map fun j =>
@@ -611,7 +611,7 @@ private theorem dumontThomasRep_neg_unique {A : Type*} (η : A → List A) (u : 
               morphIterate η j (s' j).1).flatten := by
           rw [← hpre, ← hpre']
         exact e1.symm.trans ((congrArg List.length hexp_eq).trans e2)
-      have hseq := letterAdmissibleSequence_eq_of_weightedLength_eq η hu.1 (k - 1)
+      have hseq := letterAdmissibleSequence_eq_of_weightedLength_eq η (k - 1)
         (u (-1)) s s' hs hs' hsum
       congr 1
       apply List.map_congr_left
