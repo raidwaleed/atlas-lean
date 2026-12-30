@@ -22,6 +22,7 @@
 - [UCQ-rewritability of a conjunctive query with datalog rules is undecidable](ucq-rewritability-with-datalog-rules-undecidable.md)
 - [Reducing UCQ-rewritability with datalog rules to disjunctive mapping rewritability](reduction-to-disjunctive-mapping-rewritability.md)
 - [First-order queries over unary conjunctive views](first-order-unary-conjunctive-view-queries.md)
+- [A total reduction through halting of explicit-transfer Minsky programs](two-counter-halting-to-finite-view-satisfiability.md)
 - [Finite satisfiability of first-order queries over unary conjunctive views with inequalities is undecidable](finite-satisfiability-over-inequality-views-undecidable.md)
 - [Unary tests for successors and unique configurations](unary-tests-for-successors-and-unique-configurations.md)
 - [Unary step tests for two counters](unary-step-tests-for-two-counters.md)
