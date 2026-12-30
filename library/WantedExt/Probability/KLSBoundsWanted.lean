@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.KLSBoundsKlsLeThinShellVarianceLogSquared
 public import MathlibExt.Probability.KLSBoundsJambulapatiLeeVempala2022Bound
+public import MathlibExt.Probability.KLSBoundsCataloguePoincareLowerBound
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
@@ -45,17 +46,5 @@ Source: Klartag, arXiv:2303.14938v1, Introduction, personal-communication paragr
 public theorem_wanted lehec_reported_bound_weaker_specialization :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) (3083 / 1000))
-
-/-- **Lower Poincaré–Cheeger comparison with coefficient 1/π.** Let $n \ge 1$ and let $\mu$ be an
-isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
-$\psi(\mu) \in [0, \infty]$ and smooth Poincaré constant $C_P(\mu) \in [0, \infty]$. Then
-$\frac{1}{\pi} \psi(\mu)^2 \le C_P(\mu)$.
-
-Source: optimizationproblems `constants/20c.md`, Poincare comparison display.
-Klartag arXiv:2303.14938v1 states the weaker lower coefficient `1/9`, not `1/pi`. -/
-public theorem_wanted catalogue_poincare_lower_bound {n : ℕ} (hn : 0 < n)
-    {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
-    ENNReal.ofReal (1 / Real.pi) * inverseCheegerConstant μ ^ 2 ≤
-      smoothPoincareConstant μ
 
 end MathlibExt.Probability.KLS
