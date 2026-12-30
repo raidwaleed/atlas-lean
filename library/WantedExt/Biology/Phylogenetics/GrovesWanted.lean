@@ -13,6 +13,7 @@ public import Domains.Biology.Phylogenetics.Groves
 public import Domains.Biology.Phylogenetics.GrovesMaximalTwoOverlapGrovesPartition
 public import Domains.Biology.Phylogenetics.GrovesGroveUnionConjectureEquiv
 public import Domains.Biology.Phylogenetics.GrovesIsGroveOfIsTwoOverlapGrove
+public import Domains.Biology.Phylogenetics.GrovesIsGroveIffIsTripartitionGrove
 
 /-!
 # Testing groves and taking their unions
@@ -30,15 +31,6 @@ natural numbers as taxon labels. For 2-overlap groves the partition has a graph 
 namespace Domains.Biology.Phylogenetics.Groves
 
 variable {α : Type*} [DecidableEq α]
-
-/-- A finite family of taxon sets is a grove if and only if it passes the grove condition
-for every split and every partition into three blocks. Each test asks for a compatible
-assignment resolving some cross triple if there are any cross triples for that partition.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Theorem 3.7)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted isGrove_iff_isTripartitionGrove (S : Finset (Finset α)) :
-    IsGrove S ↔ IsTripartitionGrove S
 
 /-- For natural-number taxa the nonempty maximal groves need not partition the database,
 distinct maximal groves need not be disjoint, and union closure fails. In particular, adjoining
