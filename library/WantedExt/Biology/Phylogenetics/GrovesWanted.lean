@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.Groves
 public import Domains.Biology.Phylogenetics.GrovesMaximalTwoOverlapGrovesPartition
 public import Domains.Biology.Phylogenetics.GrovesGroveUnionConjectureEquiv
+public import Domains.Biology.Phylogenetics.GrovesIsGroveOfIsTwoOverlapGrove
 
 /-!
 # Testing groves and taking their unions
@@ -81,13 +82,5 @@ public theorem_wanted strictlyInformativeGroveUnion_counterexample :
     let B : Finset (Finset ℕ) := {{1, 2, 3}, {1, 3, 4}}
     IsStrictlyInformativeGrove A ∧ IsStrictlyInformativeGrove B ∧ (A ∩ B).Nonempty ∧
       IsGrove (A ∪ B) ∧ ¬ IsStrictlyInformativeGrove (A ∪ B)
-
-/-- Connectivity of the graph joining distinct taxon sets with at least two common taxa
-suffices for the family to be a grove.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Theorem 3.16 and Corollary 3.17)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted isGrove_of_isTwoOverlapGrove {S : Finset (Finset α)}
-    (hS : IsTwoOverlapGrove S) : IsGrove S
 
 end Domains.Biology.Phylogenetics.Groves
