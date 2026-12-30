@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.KLSBoundsKlsLeThinShellVarianceLogSquared
+public import MathlibExt.Probability.KLSBoundsJambulapatiLeeVempala2022Bound
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
@@ -32,20 +33,6 @@ open scoped ENNReal
 open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
-
-/-- **Jambulapati–Lee–Vempala polylogarithmic bound on the KLS constant.** Let
-$\alpha = 1 + \bigl(1 + 7\sqrt{2} + \sqrt{53 - 4\sqrt{2}}\bigr)/8$. There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C (\log n)^{\alpha}$.
-
-The exponent is kept in exact algebraic form rather than as a rounded decimal.
-
-Source: arXiv:2208.11644v1, Theorem 22 and the preceding KLS/thin-shell comparison. -/
-public theorem_wanted jambulapatiLeeVempala2022_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal
-        (C * Real.rpow (Real.log n)
-          (1 + (1 + 7 * Real.sqrt 2 + Real.sqrt (53 - 4 * Real.sqrt 2)) / 8))
 
 /-- **Lehec's reported polylogarithmic bound on the KLS constant, weakened.** There are a real
 $C > 0$ and an integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
