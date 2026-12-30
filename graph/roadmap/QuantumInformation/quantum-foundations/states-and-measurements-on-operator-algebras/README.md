@@ -9,6 +9,8 @@
 - [Deterministic cover of the Hardy event](deterministic-cover-of-the-hardy-event.md)
 - [Hardy obstruction for probabilistic local responses](hardy-obstruction-for-probabilistic-local-responses.md)
 - [The largest Hardy probability for two qubits is (5√5 − 11)/2](two-qubit-hardy-maximum.md)
+- [A Hardy experiment from the Schmidt coefficients of a two-qubit state](hardy-experiment-from-schmidt-coefficients.md)
+- [Maximally entangled states have Hardy probability zero](maximally-entangled-states-have-zero-hardy-probability.md)
 - [The Hardy probability vanishes when one projection is 0 or the identity](hardy-probability-with-a-trivial-projection.md)
 - [The Hardy probability of rank-one measurements on two qubits](hardy-probability-of-rank-one-measurements.md)
 - [The maximum of the two-qubit Hardy function on the simplex](maximum-of-the-two-qubit-hardy-function.md)

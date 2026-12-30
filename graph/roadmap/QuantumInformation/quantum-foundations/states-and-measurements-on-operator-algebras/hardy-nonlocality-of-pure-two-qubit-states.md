@@ -15,10 +15,13 @@ Use the terms of [Hardy's conditions and the Hardy probability](hardy-conditions
 ## Proof depends on
 
 - [Schmidt decomposition](../schmidt-decomposition.md), for part 1
+- [A Hardy experiment from the Schmidt coefficients of a two-qubit state](hardy-experiment-from-schmidt-coefficients.md), for part 1
+- [Maximally entangled states have Hardy probability zero](maximally-entangled-states-have-zero-hardy-probability.md), for part 2
+- [Hardy obstruction for probabilistic local responses](hardy-obstruction-for-probabilistic-local-responses.md), for product states in the opening sentence
 
 ## Expansion
 
-A good expansion first finds the locator of the statement in the 1993 paper of Hardy cited below, and compares part 1 with Section III of the paper of Rai et al. and part 2 with the paragraph after equation (1) of the paper of Rabelo, Zhi and Scarani. It then states separately the choice of the outcome-$1$ vectors of $A_1$ and $B_1$ in part 1, and, in part 2, why one coefficient of $\psi$ in their product basis vanishes.
+The two parts of the proof have pages, listed above. It remains to find the locator of the statement in the 1993 paper of Hardy cited below, and to compare part 1 with Section III of the paper of Rai et al. and part 2 with the paragraph after equation (1) of the paper of Rabelo, Zhi and Scarani.
 
 ## Sources
 
