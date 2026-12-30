@@ -12,6 +12,9 @@ Under set semantics the answer of a query on a database whose relations are sets
 tuples $\theta(\bar X)$, for the assignment mappings $\theta$ of the query into the database, $\bar X$
 being its head.
 
+In the first clause, on every such database each satisfying assignment for $Q$ has a matching assignment
+for $Q'$ with the same ordered head tuple. This includes the empty tuple for Boolean queries.
+
 ## Remarks
 
 The source's claims beyond the statement above. Example 4.2 of the source gives a witness for the
@@ -25,12 +28,19 @@ atoms of $Q$ have the same relation name (Theorem 4.6); and that the converse fa
 ## Depends on
 
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
+- [DB](conjunctive-queries-and-the-chandra-merlin-theor/db.md), for the set databases.
 - [Contained](conjunctive-queries-and-the-chandra-merlin-theor/contained.md), for containment under set semantics.
 
 ## Proof depends on
 
 - [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
+- [Support of a bag answer to a conjunctive query](support-of-a-bag-query-answer.md)
+- [Assignment-level containment is answer-set containment](contained-iff-answers-subset.md)
 - [Chandra-Merlin containment criterion](conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md), for the containment under set semantics of the witness of the second clause: the identity is a homomorphism from $Q'(X) \leftarrow p(X)$ to $Q(X) \leftarrow p(X), q(X)$.
+
+## Expansion
+
+For the first clause, verify that retaining only facts of the schema and assigning multiplicity one to each retained fact gives a finite bag with the required set answers, even when the original database has other nonempty relations.
 
 ## Sources
 
