@@ -14,6 +14,7 @@ public import Domains.Biology.Phylogenetics.GrovesMaximalTwoOverlapGrovesPartiti
 public import Domains.Biology.Phylogenetics.GrovesGroveUnionConjectureEquiv
 public import Domains.Biology.Phylogenetics.GrovesIsGroveOfIsTwoOverlapGrove
 public import Domains.Biology.Phylogenetics.GrovesIsGroveIffIsTripartitionGrove
+public import Domains.Biology.Phylogenetics.GrovesStrictlyInformativeGroveUnionCounterexample
 
 /-!
 # Testing groves and taking their unions
@@ -62,17 +63,5 @@ public theorem_wanted informativeGroveUnion_counterexample :
       ¬ MaximalGrovesPartition (IsInformativeGrove (α := ℕ)) ∧
       ¬ GroveUnionClosed (IsInformativeGrove (α := ℕ)) ∧
       ¬ MaximalGrovesDisjoint (IsInformativeGrove (α := ℕ))
-
-/-- The families `{{1,2,3},{2,3,4}}` and `{{1,2,3},{1,3,4}}` are strictly informative groves
-and share a taxon set. Their union is a grove but lacks an informative assignment for at least
-one nontrivial partition.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Proposition 3.12 and its proof)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted strictlyInformativeGroveUnion_counterexample :
-    let A : Finset (Finset ℕ) := {{1, 2, 3}, {2, 3, 4}}
-    let B : Finset (Finset ℕ) := {{1, 2, 3}, {1, 3, 4}}
-    IsStrictlyInformativeGrove A ∧ IsStrictlyInformativeGrove B ∧ (A ∩ B).Nonempty ∧
-      IsGrove (A ∪ B) ∧ ¬ IsStrictlyInformativeGrove (A ∪ B)
 
 end Domains.Biology.Phylogenetics.Groves
