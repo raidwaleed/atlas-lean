@@ -12,7 +12,7 @@ For exponential service of rate $\mu>\lambda$, this is $(1/\mu)/(1-\lambda/\mu)$
 
 ## Expansion
 
-A good expansion states that $E[P]$ is finite and solves $x/(x+1/\lambda)=\rho$, and that $b/(1-\rho)$ is the only solution $x\ge0$ of this equation.
+- Formalize the statement.
 
 ## Depends on
 
@@ -20,8 +20,11 @@ A good expansion states that $E[P]$ is finite and solves $x/(x+1/\lambda)=\rho$,
 
 ## Proof depends on
 
-- [Long-run busy fraction of an M/G/1 queue](busy-fraction-of-the-mg1-queue.md)
-- [Mean of the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md)
+- [Independent idle delays and regeneration at empty-system arrivals](independent-idle-delays-and-regeneration-at-empty-system-arrivals.md), for $E[P]<\infty$, the first busy period being $P_1=P$.
+- [Long-run busy fraction of an M/G/1 queue](busy-fraction-of-the-mg1-queue.md), for $E[P]/(E[P]+1/\lambda)=\rho$, the two expressions being the same almost sure limit.
+- [Uniqueness of a Hausdorff limit](../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md), for equating the two expressions of the same almost sure limit.
+- The expectation of a nonnegative variable is nonnegative (Mathlib, `MeasureTheory.integral_nonneg`), so $x=E[P]\ge0$, and a positive denominator can be cleared (Mathlib, `div_eq_iff`), for $x/(x+1/\lambda)=\rho \iff x(1-\rho)=\rho/\lambda$.
+- [Mean of the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md), for $b=1/\mu$ under exponential service of rate $\mu$.
 
 ## Sources
 
