@@ -14,7 +14,7 @@ where $\Delta_{ij}(f)=(\partial_i f)(\partial_j f)-f\,\partial_i\partial_j f$. T
 ## Proof depends on
 
 - [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
-- [Real stability of a polynomial affine in one variable](real-stability-in-one-affine-variable.md)
+- [Real stability of a polynomial affine in one variable](affine-stability-criterion.md)
 - [Nonnegative Rayleigh differences of real stable multiaffine polynomials](nonnegative-rayleigh-differences.md)
 
 ## Expansion
