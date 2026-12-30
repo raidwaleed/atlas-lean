@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Homology.DGCategoryHochschildTrace
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGProjectiveDiagramReplacement
 public import MathlibExt.CategoryTheory.DGModuleLeftDual
+public import MathlibExt.CategoryTheory.DGCospanResolution
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 public import MathlibExt.CategoryTheory.DGScalarTensorModule
 
@@ -97,11 +98,6 @@ def_wanted dg_cy_category_data (k : Type u) [Field k] (S : NegativeTraceSystem k
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-
-/-- Rectify the general cospan through all three actual augmented source objects and maps. -/
-def_wanted dg_cospan_resolution (k : Type u) [Field k] (B X Y : DGCat k)
-    (f : B ⟶ X) (g : B ⟶ Y) : CospanResolution f g
 
 /-- The resolved cospan has the full actual Morita homotopy pushout comparison. -/
 def_wanted dg_morita_cospan_pushout (k : Type u) [Field k] (R : DGFrameSystem k)
