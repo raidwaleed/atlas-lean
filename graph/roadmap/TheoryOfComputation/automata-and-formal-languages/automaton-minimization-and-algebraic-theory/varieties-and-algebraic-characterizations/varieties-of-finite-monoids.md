@@ -7,4 +7,4 @@ The following notions belong to the theory of varieties but are not part of this
 ## Sources
 
 - S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Chapter V, §1, pp. 109–110. Requiring the trivial monoid explicitly is the convention adopted here, not a verbatim clause of the cited closure conditions.
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 2.3 (division), the introduction of Section 4 (varieties of finite semigroups and generated varieties), and Section 5.1 (the varieties $\mathbf{I}$ and $\mathbf{M}$).
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 2.3 (division), the introduction of Section 4 (varieties of finite semigroups and generated varieties), and Section 5.1 (the varieties $\mathbf{I}$ and $\mathbf{M}$).

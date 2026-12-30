@@ -7,4 +7,4 @@ The following notions are not part of this definition. Pin states the definition
 ## Sources
 
 - S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Chapter VII, §3, pp. 192–194 (Theorem 3.2 and the definition following it). Requiring the empty language in each class explicitly is the convention adopted here, not a verbatim clause of the cited closure conditions.
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 4.2, the definitions of classes of recognizable languages, positive varieties and varieties, and of $*$-classes and $*$-varieties.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 4.2, the definitions of classes of recognizable languages, positive varieties and varieties, and of $*$-classes and $*$-varieties.

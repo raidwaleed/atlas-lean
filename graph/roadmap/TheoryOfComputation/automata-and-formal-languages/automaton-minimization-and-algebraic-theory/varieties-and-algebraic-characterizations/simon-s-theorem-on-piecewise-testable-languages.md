@@ -13,4 +13,4 @@ polynomial time whether the language of a given deterministic automaton is piece
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: the introduction (Simon's theorem), and Section 8.1, Theorem 8.6 and Corollary 8.7.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: the introduction (Simon's theorem), and Section 8.1, Theorem 8.6 and Corollary 8.7.

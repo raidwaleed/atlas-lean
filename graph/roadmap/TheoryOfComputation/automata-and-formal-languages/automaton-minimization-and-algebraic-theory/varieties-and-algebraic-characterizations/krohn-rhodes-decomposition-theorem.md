@@ -18,4 +18,4 @@ Let $U_2 = \{1, a, b\}$ be the monoid with $aa = ba = a$ and $ab = bb = b$. Ever
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 6.3, the definition of $U_2$ and Theorem 6.6, items (3) and (4), with the attribution of (4) to Krohn and Rhodes.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 6.3, the definition of $U_2$ and Theorem 6.6, items (3) and (4), with the attribution of (4) to Krohn and Rhodes.

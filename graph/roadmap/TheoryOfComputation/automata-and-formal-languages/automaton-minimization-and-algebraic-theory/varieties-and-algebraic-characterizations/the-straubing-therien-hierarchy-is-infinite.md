@@ -13,4 +13,4 @@ hierarchy (Brzozowski and Knast).
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 8, the definition of concatenation hierarchies and of the Straubing–Thérien hierarchy, and the paragraph stating that the three hierarchies are strict; Section 8.1 (level 1); and Section 7.1 (polynomial closure).
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 8, the definition of concatenation hierarchies and of the Straubing–Thérien hierarchy, and the paragraph stating that the three hierarchies are strict; Section 8.1 (level 1); and Section 7.1 (polynomial closure).
