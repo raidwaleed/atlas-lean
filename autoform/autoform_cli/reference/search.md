@@ -45,3 +45,29 @@ ranked may change, and so may the text output.
 - `matched_fields`, best first.
 
 Search refuses, with exit 2, an article that changed while it ran.
+
+## Ranked search
+
+`autoform ranked-search` takes the project or blueprint directory, then quoted queries,
+`--draft` files or both. It ranks the articles under `roadmap/`, except READMEs, and with
+`--lean-root` the project's Lean declarations, except structure fields, examples and the
+folders `--exclude` names.
+
+It matches shared words, not synonyms. The best matches also vote for the articles they link
+to and, for a Lean draft, the declarations their proofs name; `--keywords` leaves the votes
+out. An article titled exactly as the query comes first.
+
+A draft article, a page under `roadmap/`, is searched by its statement, its unlinked
+prerequisites and its emphasized phrases. A Lean draft needs `--lean-root` and is searched by
+its declarations whose name or statement is not in the merge base with `origin/HEAD`,
+`origin/main` or `origin/master`, whichever exists first; without a base, by all of them.
+The articles and declarations searched for are left out of the results. A draft's results
+favor prerequisites; with `--duplicates`, close matches come first. Read a match's statement
+before calling it a duplicate.
+
+Within one Git checkout, except on Windows, the index is cached per commit in
+`$AUTOFORM_RANKED_SEARCH_CACHE` (default `autoform/ranked-search` under `$XDG_CACHE_HOME` or
+`~/.cache`). Later edits need `--rebuild` or a new commit.
+
+`--json` writes `autoform-ranked-search/v0`, which may change until `v1`. It exits 0 with or
+without results, and 2 when it cannot search.

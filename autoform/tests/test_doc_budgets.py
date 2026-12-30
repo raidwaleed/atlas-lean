@@ -9,12 +9,12 @@ from pathlib import Path
 
 # Each budget is its page's length: cut prose before raising one, and say why in the change that raises it.
 BUDGETS = {
-    "autoform_cli/README.md": 168,
+    "autoform_cli/README.md": 180,
     "autoform_cli/reference/blueprint-format.md": 213,
     "autoform_cli/reference/links.md": 26,
     "autoform_cli/reference/open-statements.md": 39,
     "autoform_cli/reference/runtime-and-publication.md": 50,
-    "autoform_cli/reference/search.md": 47,
+    "autoform_cli/reference/search.md": 73,
     "autoform_cli/reference/site.md": 52,
     "autoform_cli/reference/validation-and-audit.md": 165,
     "autoform_cli/reference/work.md": 36,

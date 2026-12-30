@@ -117,6 +117,18 @@ autoform search blueprint "interlacing"
 are required. A query that starts with `-` goes last, after `--`. It exits 0
 with or without hits ([search contract](reference/search.md#search-contract)).
 
+### ranked-search
+
+Rank related articles and Lean declarations even when some query words differ:
+
+```bash
+autoform ranked-search . "every recognizable predicate reduces to the halting set" --lean-root .
+autoform ranked-search . --draft blueprint/roadmap/new-result.md --lean-root .
+```
+
+A draft's results favor prerequisites; `--duplicates` puts close matches first
+([ranked search](reference/search.md#ranked-search)).
+
 ### move
 
 `autoform move blueprint OLD NEW` renames an article, or a folder article with its folder,
@@ -155,7 +167,7 @@ Each page gives the rules and output formats for one area:
   and the coverage contract.
 - [Validation and audit](reference/validation-and-audit.md): what `check` and `audit` refuse
   or warn about.
-- [Search](reference/search.md): what `autoform search` matches and ranks, and its JSON.
+- [Search](reference/search.md): what `search` and `ranked-search` match and rank, and their JSON.
 - [Annotations](reference/links.md): the literature-links annotations in `blueprint/links/`
   that carry articles' facts.
 - [Open statements](reference/open-statements.md): letting a theorem's statement land before

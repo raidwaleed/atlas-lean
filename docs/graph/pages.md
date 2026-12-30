@@ -98,6 +98,9 @@ ancestor titles: read the pages it lists, narrow a long list with more words
 `autoform search` with its words finds none.
 Treat a result as new only if retries with fewer words and the usual alternate
 names of its objects find no page stating it. Bound output with `--limit` (never `head`) and narrow truncated queries.
+`autoform ranked-search graph --draft PAGE --lean-root . --exclude library/tests`
+also ranks possible prerequisites without needing every word. Add `--duplicates`
+to put close matches first ([ranked search](../../autoform/autoform_cli/reference/search.md#ranked-search)).
 Don't substitute a more general, special-case or similar page; link it where
 used.
 

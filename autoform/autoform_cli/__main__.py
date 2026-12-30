@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import board, merges, picker, reviews, status, submissions, tasks
+from . import board, merges, picker, ranked_search, reviews, status, submissions, tasks
 from ._repository import git
 from .annotations import scan as scan_links
 from .audit import audit_blueprint
@@ -85,6 +85,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     _add_check_parser(subparsers)
     _add_audit_parser(subparsers)
     _add_search_parser(subparsers)
+    _add_ranked_search_parser(subparsers)
     _add_move_parser(subparsers)
     _add_render_parser(subparsers)
 
@@ -109,6 +110,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _audit(args)
     if args.command == "search":
         return _search(args)
+    if args.command == "ranked-search":
+        return _ranked_search(args)
     if args.command == "move":
         return _move(args)
     if args.command == "render":
@@ -597,6 +600,87 @@ def _search(args: argparse.Namespace) -> int:
         if hit.mathlib_declarations:
             print(_human_text("  Mathlib: " + ", ".join(hit.mathlib_declarations)))
         print("  Matched: " + ", ".join(hit.matched_fields))
+    return 0
+
+
+def _add_ranked_search_parser(subparsers: argparse._SubParsersAction) -> None:
+    search = subparsers.add_parser(
+        "ranked-search", help="rank the articles and declarations a statement or a draft may restate or use"
+    )
+    search.add_argument("target", help="project root or blueprint directory")
+    search.add_argument("query", nargs="*", help="statements or concepts, one quoted argument each")
+    search.add_argument(
+        "--draft",
+        action="append",
+        default=[],
+        type=Path,
+        metavar="FILE",
+        help="also search for a draft article (.md) or Lean file (.lean) (repeatable)",
+    )
+    search.add_argument("--lean-root", type=Path, help="also rank the Lean declarations below this directory")
+    search.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="DIR",
+        help="leave out the Lean files below DIR, relative to the Lean root (repeatable)",
+    )
+    search.add_argument(
+        "--limit", type=int, default=10, metavar="N", help="show N articles and N declarations per search (default 10)"
+    )
+    ranking = search.add_mutually_exclusive_group()
+    ranking.add_argument("--keywords", action="store_true", help="rank by keywords alone, without the graph's votes")
+    ranking.add_argument("--duplicates", action="store_true", help="put close matches to drafts before prerequisites")
+    search.add_argument("--rebuild", action="store_true", help="rebuild the cached index")
+    search.add_argument("--json", action="store_true", help="write machine-readable output")
+
+
+def _ranked_search(args: argparse.Namespace) -> int:
+    if args.duplicates and not args.draft:
+        print("error: --duplicates needs --draft", file=sys.stderr)
+        return 2
+    if not args.query and not args.draft:
+        print("error: give a query or a --draft", file=sys.stderr)
+        return 2
+    if args.limit < 1:
+        print("error: --limit must be at least 1", file=sys.stderr)
+        return 2
+    for draft in args.draft:
+        if draft.suffix not in (".md", ".lean") or not draft.is_file():
+            print(_human_text(f"error: {draft}: a draft is an existing .md article or .lean file"), file=sys.stderr)
+            return 2
+        if draft.suffix == ".lean" and args.lean_root is None:
+            print(_human_text(f"error: {draft}: a Lean draft needs --lean-root"), file=sys.stderr)
+            return 2
+        if draft.suffix == ".md" and "roadmap" not in draft.resolve().parent.parts:
+            print(_human_text(f"error: {draft}: a draft article must be below a roadmap folder"), file=sys.stderr)
+            return 2
+    if args.exclude and args.lean_root is None:
+        print("error: --exclude needs --lean-root", file=sys.stderr)
+        return 2
+    try:
+        result = ranked_search.run(
+            args.target,
+            args.query,
+            args.draft,
+            lean_root=args.lean_root,
+            exclude=tuple(args.exclude),
+            limit=args.limit,
+            keywords=args.keywords,
+            duplicates=args.duplicates,
+            rebuild=args.rebuild,
+        )
+    except RuntimeProjectionError as error:
+        for issue in error.issues:
+            print(f"error: {_human_text(issue)}", file=sys.stderr)
+        return 2
+    except (ranked_search.RankedSearchError, OSError, ValueError) as error:
+        print(f"error: {_human_text(str(error))}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(ranked_search.to_json(result))
+    else:
+        print("\n".join(_human_text(line) for line in ranked_search.human(result)))
     return 0
 
 
