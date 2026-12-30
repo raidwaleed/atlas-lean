@@ -8,6 +8,7 @@ $$\operatorname{Ass}_R(M/N)=S,\qquad \operatorname{Ass}_R(N)=\operatorname{Ass}_
 
 ## Depends on
 
+- [Associated primes by exact element annihilators](associated-primes-by-exact-element-annihilators.md)
 - [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md), for the action defining $\operatorname{Ann}_R(x)$.
 - [Submodule](../../../../Algebra/modules/submodule.md)
@@ -17,7 +18,7 @@ $$\operatorname{Ass}_R(M/N)=S,\qquad \operatorname{Ass}_R(N)=\operatorname{Ass}_
 
 ## Proof depends on
 
-- [Associated primes of the union of a chain of submodules](chain-union.md)
+- [Exact associated primes commute with chain unions](exact-associated-primes-commute-with-chain-unions.md)
 - [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md), applied to submodules whose associated primes avoid $S$.
 - [Prime annihilators of elements and embedded cyclic quotients](prime-annihilators-and-embedded-cyclic-quotients.md), for a submodule $N'/N\cong R/\mathfrak p$ of $M/N$ and its associated primes
 - [Associated primes of a submodule and of its quotient, by annihilators of elements](associated-primes-of-a-submodule-and-its-quotient.md), for $N\subseteq N'$ and for $N\subseteq M$
@@ -25,4 +26,4 @@ $$\operatorname{Ass}_R(M/N)=S,\qquad \operatorname{Ass}_R(N)=\operatorname{Ass}_
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Definition (17.1), p. 101, and Proposition (17.9) and its proof, p. 102.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Definition (17.1), p. 101, and Proposition (17.9) and its proof, p. 102 (not read; unverified).
