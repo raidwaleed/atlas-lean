@@ -18,6 +18,7 @@ C. H. Papadimitriou, "The serializability of concurrent database updates", Journ
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.SerializabilityOfDatabaseHistoriesSatDecPolyManyOneRedSerializabilityOfDatabaseHistories
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -60,14 +61,5 @@ a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`). The separate membership theorem is in
 `CSLibExt.Complexity.NPComplete.SerializabilityOfDatabaseHistoriesMemNP`.
 -/
-
-/-- **SAT reduces to SERIALIZABILITY OF DATABASE HISTORIES.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR33]; Papadimitriou (1979),
-Theorem 1. -/
-public theorem_wanted satDec_polyManyOneRed_serializabilityOfDatabaseHistories :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec serializabilityOfDatabaseHistoriesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerializabilityOfDatabaseHistories
