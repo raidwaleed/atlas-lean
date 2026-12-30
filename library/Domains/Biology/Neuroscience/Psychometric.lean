@@ -8,11 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.CDF
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -24,7 +27,8 @@ import MathlibExt.Probability.Density.DistributionFunction
 The probability of choosing the target in a two-alternative comparison admits a
 threshold normalization invariant under gain and noise-scale changes. The normalized
 response and the transducer contribution to the Weibull slope have linear limits at
-regular pedestals.
+regular pedestals. As the exponent of a power-function transducer tends to zero, they tend to
+those of the logarithmic transducer.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
@@ -216,5 +220,142 @@ public theorem threshold_normalization (ρ : ℝ → ℝ≥0∞) (hm : Measurabl
       have hc : Continuous G := CDIS.continuous_cdf_of_measure_singleton (μ := μ)
         (fun _ => measure_singleton _)
       exact ⟨hr s, (hc.tendsto (q * s)).comp ((hr s).const_mul q)⟩
+
+-- `(a ^ q - 1) / q` is the difference quotient at `0` of `q ↦ a ^ q`, whose derivative there is
+-- `log a`.
+private theorem tendsto_rpow_sub_one_div {a : ℝ} (ha : 0 < a) :
+    Tendsto (fun q : ℝ => (a ^ q - 1) / q) (𝓝[≠] 0) (𝓝 (Real.log a)) := by
+  have h := (Real.hasStrictDerivAt_const_rpow ha 0).hasDerivAt.tendsto_slope_zero
+  simp only [zero_add, Real.rpow_zero, one_mul, smul_eq_mul] at h
+  exact h.congr fun q => (div_eq_inv_mul _ _).symm
+
+-- Dividing by `x ^ q` and by `q` turns the power-transducer ratio into a ratio of difference
+-- quotients.
+private theorem power_ratio_eq {x d θ q : ℝ} (hx : 0 < x) (hd : 0 ≤ d) (hθ : 0 ≤ θ) (hq : q ≠ 0) :
+    ((x + d) ^ q - x ^ q) / ((x + θ) ^ q - x ^ q) =
+      (((1 + d / x) ^ q - 1) / q) / (((1 + θ / x) ^ q - 1) / q) := by
+  have hsplit {e : ℝ} (he : 0 ≤ e) : (x + e) ^ q = x ^ q * (1 + e / x) ^ q := by
+    rw [← Real.mul_rpow hx.le (by positivity)]
+    congr 1
+    field_simp
+  rw [hsplit hd, hsplit hθ, ← mul_sub_one, ← mul_sub_one,
+    mul_div_mul_left _ _ (Real.rpow_pos_of_pos hx q).ne', div_div_div_cancel_right₀ hq]
+
+/-- **Power-function transducers approach the logarithmic transducer.** Let $\rho$ be a
+measurable even probability density on $\mathbb R$, the density of the internal noise, and let
+$G$ be its CDF. Let $x > 0$ be the pedestal, $\Delta x_\theta > 0$ the threshold and
+$p_\theta \in (1/2, 1)$ the performance level, and let $z$ be a point with $G(z) = p_\theta$, in
+place of $G^{-1}(p_\theta)$. For a transducer $f$, the threshold-normalized psychometric function
+and the transducer factor of the best-fitting Weibull slope are
+
+$$
+P_f(\Delta x) = G\Big(z\,\frac{f(x + \Delta x) - f(x)}{f(x + \Delta x_\theta) - f(x)}\Big),
+\qquad
+\beta_f = \frac{f'(x + \Delta x_\theta)\,\Delta x_\theta}{f(x + \Delta x_\theta) - f(x)},
+$$
+
+and $W = \Delta x_\theta / x$ is the Weber fraction. Let $P_q$ and $\beta_q$ be these for the
+power transducer $f(y) = y^q$, $q > 0$, and $P_{\log}$ and $\beta_{\log}$ those for $f = \log$.
+
+1. For every $a > 0$, $(a^q - 1)/q \to \log a$ as $q \to 0$.
+2. For every $\Delta x \ge 0$, $P_q(\Delta x) \to P_{\log}(\Delta x)$ as $q \to 0$, and
+   $P_{\log}(\Delta x) = G\big(z \log(1 + \Delta x/x) / \log(1 + \Delta x_\theta/x)\big)$.
+3. For every $q > 0$, $\beta_q = W(1 + W)^{q - 1} / \big(((1 + W)^q - 1)/q\big)$; as $q \to 0$,
+   $\beta_q \to W / \big((1 + W)\log(1 + W)\big)$, and this limit is $\beta_{\log}$.
+
+The limits in items 2 and 3 are taken over $q > 0$, where $P_q$ and $\beta_q$ are defined.
+
+The hypotheses that $\rho$ is measurable and even, that $p_\theta \in (1/2, 1)$ and that
+$G(z) = p_\theta$ are the page's; the proof does not use them, as the limits hold for every noise
+law with a density and every real $z$.
+
+Source: as stated on the repository page `graph/roadmap/Biology/mathematical-neuroscience/`
+`part-02/transducer-noise-models-of-the-psychometric-function/`
+`power-function-transducers-approach-the-logarithmic-transducer.md`, which credits
+[K. A. May and J. A. Solomon, *Four theorems on the psychometric function* (Lemma 1, Theorems
+4A–4B and Eqs. (69)–(71), (86)–(92))][maySolomon2013psychometric] (not read; unverified). -/
+public theorem tendsto_log_transducer (ρ : ℝ → ℝ≥0∞) (_hm : Measurable ρ)
+    (_he : Function.Even ρ) [IsProbabilityMeasure (volume.withDensity ρ)] (x θ p z : ℝ)
+    (hx : 0 < x) (hθ : 0 < θ) (_hp : p ∈ Ioo (1 / 2) 1)
+    (_hz : cdf (volume.withDensity ρ) z = p) :
+    let G : ℝ → ℝ := cdf (volume.withDensity ρ)
+    let P := fun (f : ℝ → ℝ) (d : ℝ) => G (z * ((f (x + d) - f x) / (f (x + θ) - f x)))
+    let β := fun f : ℝ → ℝ => deriv f (x + θ) * θ / (f (x + θ) - f x)
+    let W := θ / x
+    (∀ a : ℝ, 0 < a → Tendsto (fun q : ℝ => (a ^ q - 1) / q) (𝓝[≠] 0) (𝓝 (Real.log a))) ∧
+    (∀ d : ℝ, 0 ≤ d →
+      Tendsto (fun q : ℝ => P (fun y => y ^ q) d) (𝓝[>] 0) (𝓝 (P Real.log d)) ∧
+        P Real.log d = G (z * (Real.log (1 + d / x) / Real.log (1 + θ / x)))) ∧
+    (∀ q : ℝ, 0 < q →
+      β (fun y => y ^ q) = W * (1 + W) ^ (q - 1) / (((1 + W) ^ q - 1) / q)) ∧
+    Tendsto (fun q : ℝ => β (fun y => y ^ q)) (𝓝[>] 0)
+      (𝓝 (W / ((1 + W) * Real.log (1 + W)))) ∧
+    β Real.log = W / ((1 + W) * Real.log (1 + W)) := by
+  intro G P β W
+  have hG : Continuous G := CDIS.continuous_cdf_of_measure_singleton (fun _ => measure_singleton _)
+  have hW : 0 < W := div_pos hθ hx
+  have hlogW : 0 < Real.log (1 + W) := Real.log_pos (by linarith)
+  have hpos : 𝓝[>] (0 : ℝ) ≤ 𝓝[≠] 0 := nhdsWithin_mono _ fun q (hq : 0 < q) => hq.ne'
+  -- `log (x + e) - log x = log (1 + e / x)`
+  have hlog {e : ℝ} (he : 0 ≤ e) : Real.log (x + e) - Real.log x = Real.log (1 + e / x) := by
+    rw [← Real.log_div (by positivity) hx.ne']
+    congr 1
+    field_simp
+  -- the power-transducer factor for `q > 0`
+  have hβ (q : ℝ) (hq : 0 < q) :
+      β (fun y => y ^ q) = W * (1 + W) ^ (q - 1) / (((1 + W) ^ q - 1) / q) := by
+    have hxθ : x + θ = x * (1 + W) := by
+      simp only [W]
+      field_simp
+    have hxq : x ^ q = x ^ (q - 1) * x := by
+      rw [Real.rpow_sub_one hx.ne']
+      field_simp
+    have hWq : (1 + W) ^ q = (1 + W) ^ (q - 1) * (1 + W) := by
+      rw [Real.rpow_sub_one (by positivity)]
+      field_simp
+    have hu : 0 < x ^ (q - 1) := Real.rpow_pos_of_pos hx _
+    have hv : 0 < (1 + W) ^ (q - 1) := Real.rpow_pos_of_pos (by positivity) _
+    have hA : 0 < (1 + W) ^ (q - 1) * (1 + W) - 1 := by
+      rw [← hWq, sub_pos]
+      exact Real.one_lt_rpow (by linarith) hq
+    have hθW : θ = W * x := by
+      simp only [W]
+      field_simp
+    simp only [β]
+    rw [Real.deriv_rpow_const, hxθ, Real.mul_rpow hx.le (by positivity),
+      Real.mul_rpow hx.le (by positivity), hxq, hWq, hθW]
+    field_simp
+  refine ⟨fun a ha => tendsto_rpow_sub_one_div ha, fun d hd => ⟨?_, ?_⟩, hβ, ?_, ?_⟩
+  · -- the transducer ratio tends to the ratio of logarithms
+    have hlogθ : 0 < Real.log (1 + θ / x) := hlogW
+    have h1 := (tendsto_rpow_sub_one_div (a := 1 + d / x) (by positivity)).mono_left hpos
+    have h2 := (tendsto_rpow_sub_one_div (a := 1 + θ / x) (by positivity)).mono_left hpos
+    have hratio := (h1.div h2 hlogθ.ne').congr' (by
+      filter_upwards [self_mem_nhdsWithin] with q (hq : 0 < q)
+      exact (power_ratio_eq hx hd hθ.le hq.ne').symm)
+    have hP : P Real.log d = G (z * (Real.log (1 + d / x) / Real.log (1 + θ / x))) := by
+      simp only [P, hlog hd, hlog hθ.le]
+    rw [hP]
+    exact (hG.tendsto _).comp (hratio.const_mul z)
+  · simp only [P, hlog hd, hlog hθ.le]
+  · -- the power-transducer factor tends to the logarithmic one
+    have hnum : Tendsto (fun q : ℝ => W * (1 + W) ^ (q - 1)) (𝓝[>] 0)
+        (𝓝 (W * (1 + W) ^ ((0 : ℝ) - 1))) := by
+      have hc : Continuous fun q : ℝ => W * (1 + W) ^ (q - 1) :=
+        continuous_const.mul ((Real.continuous_const_rpow (by positivity)).comp
+          (continuous_id.sub continuous_const))
+      exact (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    have hden := (tendsto_rpow_sub_one_div (a := 1 + W) (by positivity)).mono_left hpos
+    have hlim := (hnum.div hden hlogW.ne').congr' (by
+      filter_upwards [self_mem_nhdsWithin] with q (hq : 0 < q)
+      exact (hβ q hq).symm)
+    rw [zero_sub, Real.rpow_neg_one] at hlim
+    convert hlim using 2
+    field_simp
+  · -- the logarithmic transducer factor
+    simp only [β]
+    rw [Real.deriv_log, hlog hθ.le]
+    simp only [W]
+    field_simp
 
 end Domains.Biology.Neuroscience.Psychometric
