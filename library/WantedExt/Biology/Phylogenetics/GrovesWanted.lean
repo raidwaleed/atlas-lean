@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.Groves
 public import Domains.Biology.Phylogenetics.GrovesMaximalTwoOverlapGrovesPartition
+public import Domains.Biology.Phylogenetics.GrovesGroveUnionConjectureEquiv
 
 /-!
 # Testing groves and taking their unions
@@ -37,21 +38,6 @@ Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
 (Theorem 3.7)][fischer2011groves] (not read; unverified). -/
 public theorem_wanted isGrove_iff_isTripartitionGrove (S : Finset (Finset α)) :
     IsGrove S ↔ IsTripartitionGrove S
-
-universe u
-
-/-- The following assertions, each quantified over all taxon types, are equivalent: nonempty
-maximal groves partition every finite database; groves sharing a taxon set have a grove as their
-union; and distinct maximal groves in any one database are disjoint. Maximality tests the addition
-of a single taxon set from the database.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Conjecture 1.1 and Lemma 3.8)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted groveUnionConjecture_equiv :
-    let partition := ∀ (α : Type u) [DecidableEq α], MaximalGrovesPartition (IsGrove (α := α))
-    let unionClosed := ∀ (α : Type u) [DecidableEq α], GroveUnionClosed (IsGrove (α := α))
-    let disjoint := ∀ (α : Type u) [DecidableEq α], MaximalGrovesDisjoint (IsGrove (α := α))
-    (partition ↔ unionClosed) ∧ (unionClosed ↔ disjoint)
 
 /-- For natural-number taxa the nonempty maximal groves need not partition the database,
 distinct maximal groves need not be disjoint, and union closure fails. In particular, adjoining
