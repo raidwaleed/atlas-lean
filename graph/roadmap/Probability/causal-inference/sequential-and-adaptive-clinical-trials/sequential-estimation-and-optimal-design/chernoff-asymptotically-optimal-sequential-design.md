@@ -29,7 +29,7 @@ and no sequential procedure has Bayes risk smaller by more than a factor $1 + o(
 - [Max–min information and experiment selection](max-min-experiment-selection.md)
 - [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
 - [Sample size and loss bounds for adaptive tests](adaptive-test-sample-size-lower-bound.md)
-- [Stabilization of maximum likelihood under max–min sampling](max-min-likelihood-stabilization.md)
+- [Eventual max–min stabilization and realized adaptive frequencies](eventual-max-min-stabilization-and-realized-adaptive-frequencies.md)
 - [Crossing a strict likelihood boundary under max–min sampling](max-min-boundary-crossing.md)
 
 ## Sources
