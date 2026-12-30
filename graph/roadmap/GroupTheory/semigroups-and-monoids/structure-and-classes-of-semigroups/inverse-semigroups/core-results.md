@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 20M18.
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](../../decision-problems-in-semigroups/inverse-monoid-and-semigroup-presentations.md)
+- [Mutual Inverse](../../decision-problems-in-semigroups/mutual-inverse.md), for the two identities that define an inverse of an element
 - [Semigroup exists Unique inverse](../../decision-problems-in-semigroups/semigroup-exists-unique-inverse.md)
 
 ## Proof depends on

@@ -8,7 +8,11 @@ In the example $A = \{a, z, t\}$ and $w = e \cdot azaz^{-1}a^{-1}za^{-1}z^{-1}$,
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
+- [Monoid Of](monoid-of.md), for inverse monoid presentations
+- [Is Finite Presentation](is-finite-presentation.md)
+- [Is Special](is-special.md)
+- [To Group Of](to-group-of.md), for the canonical group map in the definition of $E$-unitarity
+- [Has Decidable Word Problem](has-decidable-word-problem.md), for a fixed inverse monoid presentation
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

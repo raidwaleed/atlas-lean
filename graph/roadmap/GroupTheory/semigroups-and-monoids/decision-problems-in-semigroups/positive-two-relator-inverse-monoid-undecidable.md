@@ -8,7 +8,11 @@ The groups $\mathrm{Gp}\langle A \mid u = 1, v = 1 \rangle$ arising in the proof
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
+- [Monoid Of](monoid-of.md), for inverse monoid presentations
+- [Is Finite Presentation](is-finite-presentation.md)
+- [Is Positive Special](is-positive-special.md)
+- [To Group Of](to-group-of.md), for the canonical group map in the definition of $E$-unitarity
+- [Has Decidable Word Problem](has-decidable-word-problem.md), for a fixed inverse monoid presentation
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
