@@ -44,10 +44,6 @@ open MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
 variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
 
-/-- Scalar-extended native fibres retain every original residue-field unit. -/
-public def_wanted linePullbackFibre {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
-    PullbackFibre K X L f
-
 /-- Every line power retains actual local sections and completed-field scalar powers. -/
 public def_wanted linePowerFibre (hL : IsLineBundle L) (n : ℕ) :
     MathlibExt.AlgebraicGeometry.MetrizedFibrePowerModels.PowerFibre K X L n
