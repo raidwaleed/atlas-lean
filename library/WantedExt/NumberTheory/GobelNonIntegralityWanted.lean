@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.GobelNonIntegralityGobelBoundariesEqIffJacobiSymmetries
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Hull
 public import MathlibExt.NumberTheory.ArithmeticBilliardsRotatedRectangle
@@ -47,29 +48,6 @@ header above.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-
-/-- **Equality of the left and right boundaries via Legendre symbols.** Let $p$ be a prime with
-$p \equiv 1 \pmod 4$ and, for each $l$, let $\tilde g_l$ be the residue walk of $l$ for $p$.
-Suppose that $l_0$ is the largest even $l < p$ with $\tilde g_l(p) = 0$, put $l_L = l_0 + 2$, and
-suppose that $l_R$ is the smallest even $l < p$ with $\tilde g_l(p) = p$. Then $l_L = l_R$ if and
-only if there is an even natural number $l \le p - 3$ such that
-$\left(\frac{n}{p}\right) = -\left(\frac{l + 1 - n}{p}\right)$ for all $1 \le n \le l/2$ and
-$\left(\frac{n}{p}\right) = \left(\frac{l + 1 + n}{p}\right)$ for all $1 \le n \le p - l - 2$,
-where $\left(\frac{\cdot}{p}\right)$ is the Legendre symbol.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on
-Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article
-26.3.8, Theorem 15. -/
-public theorem_wanted gobel_boundaries_eq_iff_jacobi_symmetries
-    (p lL lR : ℕ) (hp : p.Prime) (hmod : p % 4 = 1)
-    (hleft : IsGobelLeftBoundary p lL) (hright : IsGobelRightBoundary p lR) :
-    lL = lR ↔
-      ∃ l, Even l ∧ l ≤ p - 3 ∧
-        (∀ n, 1 ≤ n → n ≤ l / 2 →
-          jacobiSym (n : ℤ) p = -jacobiSym (l + 1 - n : ℤ) p) ∧
-        (∀ n, 1 ≤ n → n ≤ p - l - 2 →
-          jacobiSym (n : ℤ) p = jacobiSym (l + 1 + n : ℤ) p)
 
 /-- **A non-integral term of $g_{k,2}$ by index $9011$ for $2 \le k \le 10^7$.** Let $g_{k,l}$
 denote the $(k, l)$-Göbel sequence. For every natural number $k$ with $2 \le k \le 10^7$, there
