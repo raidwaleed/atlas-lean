@@ -26,9 +26,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # PLANAR 3SAT: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+The theorem `planarThreeSat_npComplete` in
+`CSLibExt.Complexity.NPComplete.PlanarThreeSatNPComplete` uses these definitions.
 
 INSTANCE: a set `U` of variables and a collection `C` of clauses over `U` such that each
 `c ∈ C` has `|c| ≤ 3` and the bipartite graph `G = (V, E)`, where `V = U ∪ C` and `E` contains
