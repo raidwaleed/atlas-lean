@@ -31,3 +31,4 @@ Algorithmic questions about equations in modular lattices and in lattices of sub
 - [A 4-frame with two elements of its group is given by five elements](four-frame-with-two-group-elements-from-five-elements.md)
 - [Group elements give units of the canonical 4-frame](group-elements-as-frame-units.md)
 - [Group-ring submodule lattices embed into subspace lattices](group-ring-submodule-embedding.md)
+- [Group presentations as conjunctions of lattice equations](group-presentations-as-lattice-equations.md)
