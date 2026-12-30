@@ -148,4 +148,10 @@ example : alphabet.codeSentence (⊥ : L.Sentence) ∉ consequenceCodes (∅ : L
 example (T : L.Theory) (h : T.FinitelyUndecidable alphabet) (hc : T.IsComplete) :
     ¬ T.IsFinitelyAxiomatizable := h.not_isFinitelyAxiomatizable_of_complete hc
 
+-- A sentence follows from a context containing it, so its proof check succeeds on some code.
+example (ψ : L.Sentence) : ∃ R : (List ℕ × ℕ) × ℕ → Prop, Cslib.Decidability.TM2Decidable R ∧
+    ∃ d, R (([alphabet.codeSentence ψ], alphabet.codeSentence ψ), d) := by
+  obtain ⟨R, hR, h⟩ := alphabet.exists_tm2Decidable_derivationCheck
+  exact ⟨R, hR, (h [ψ] ψ).mpr (Cslib.Logic.FOL.Derivable.ax (by simp))⟩
+
 end FirstOrder.Language.FinitelyUndecidableTests
