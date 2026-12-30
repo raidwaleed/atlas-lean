@@ -1,18 +1,19 @@
 # Stationary probabilities of constrained random walks can be approximated
 
-There is an algorithm that, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) for it with nonnegative integer entries, a state $z \in \mathbb Z_+^d$ and a rational number $\varepsilon > 0$, computes a rational number $\rho$ with $|\rho - \pi(z)| \le \varepsilon$, where $\pi$ is the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) of the walk.
+There is an algorithm that, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) for it with nonnegative integer entries, a state $z \in \mathbb Z_+^d$ and a rational number $\varepsilon > 0$, computes a rational number $\rho$ with $|\rho - \pi(z)| \le \varepsilon$, where $\pi$ is the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) of the walk.
 
 So each stationary probability is a computable real number, uniformly in the walk, although [its comparison with a rational number is undecidable](comparing-a-stationary-probability-is-undecidable.md).
 
 ## Depends on
 
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Proof depends on
 
 - [Exponential tail of the return time to the origin under a linear Lyapunov function](exponential-tail-of-the-return-time-under-a-linear-lyapunov-function.md)
+- [Integer linear drift witnesses and exact margin tests](integer-linear-drift-witnesses-and-exact-margin-tests.md), for the margin of the supplied vector
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Expansion

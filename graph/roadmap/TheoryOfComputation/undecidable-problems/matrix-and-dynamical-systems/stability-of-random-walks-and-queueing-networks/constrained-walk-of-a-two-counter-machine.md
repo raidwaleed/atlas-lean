@@ -2,7 +2,7 @@
 
 A *two-counter machine* has states $1, \dots, m$ with $m \ge 2$, the initial state $1$, the halting state $m$, and two counters with values in $\{0, 1, 2, \dots\}$. In a state $s \ne m$ its next state and the change of each counter by $-1$, $0$ or $1$ are determined by $s$ and by which of the two counters are zero; a counter that is zero is not decreased. It starts in state $1$ with both counters zero. Let $T \in \{1, 2, \dots\} \cup \{\infty\}$ be the number of steps after which it reaches state $m$, with $T = \infty$ if it never does.
 
-There is an algorithm that, given a two-counter machine with $m$ states, constructs a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in dimension $d = m + 5$, all of whose transition probabilities are $0$, $1/2$ or $1$, a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) $w$ for it with entries in $\{1, 6\}$, and an index $i \in \{1, \dots, d\}$, such that the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) $\pi$ of the walk satisfies, with the $i$-th unit vector $e_i$ and $2^{-\infty} = 0$,
+There is an algorithm that, given a two-counter machine with $m$ states, constructs a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in dimension $d = m + 5$, all of whose transition probabilities are $0$, $1/2$ or $1$, a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) $w$ for it with entries in $\{1, 6\}$, and an index $i \in \{1, \dots, d\}$, such that the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) $\pi$ of the walk satisfies, with the $i$-th unit vector $e_i$ and $2^{-\infty} = 0$,
 
 $$
 \pi(0) = \frac{1}{6 - 3 \cdot 2^{-T}}, \qquad
@@ -15,7 +15,7 @@ So $\pi(0) = 1/6$ if the machine does not halt and $\pi(0) > 1/6$ if it halts.
 
 - [Two-counter machines with a halting state](two-counter-machines-with-a-halting-state.md)
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Proof depends on

@@ -1,13 +1,13 @@
 # Large deviation rates of constrained random walks are undecidable
 
-There is no algorithm that decides, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) for it with nonnegative integer entries and an index $i \in \{1, \dots, d\}$, whether the [lower large deviation rate](large-deviation-rates-of-a-constrained-walk.md) $L_-(e_i)$ in the direction of the $i$-th unit vector is at most $1$; the same holds for the upper rate $L_+(e_i)$. This remains so for inputs for which $L_-(e_i) = L_+(e_i)$ is known to be either $\log 2$ or $+\infty$.
+There is no algorithm that decides, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) for it with nonnegative integer entries and an index $i \in \{1, \dots, d\}$, whether the [lower large deviation rate](large-deviation-rates-of-a-constrained-walk.md) $L_-(e_i)$ in the direction of the $i$-th unit vector is at most $1$; the same holds for the upper rate $L_+(e_i)$. This remains so for inputs for which $L_-(e_i) = L_+(e_i)$ is known to be either $\log 2$ or $+\infty$.
 
 Consequently (Gamarnik) neither $L_-(v) \le r$ nor $L_+(v) \le r$ is decidable for a given walk, linear Lyapunov function, vector $v$ with nonnegative integer entries and rational number $0 \le r \le 1$. Moreover no algorithm computes the rates approximately: none decides whether a rate that is $\log 2$ or $+\infty$ is finite.
 
 ## Depends on
 
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Large deviation rates of a constrained random walk](large-deviation-rates-of-a-constrained-walk.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

@@ -1,6 +1,6 @@
 # Exponential tail of the return time to the origin under a linear Lyapunov function
 
-Let $(Q(t))_{t\ge0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d\ge1$, with a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) $w$ with nonnegative integer entries and a rational constant $\gamma>0$. Write $P_z$ for the law of the chain started at $z$, and put $\sigma=\inf\{t\ge0:Q(t)=0\}$ and $\tau=\inf\{t\ge1:Q(t)=0\}$, with the value $\infty$ if there is no such $t$. Put
+Let $(Q(t))_{t\ge0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d\ge1$, with a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) $w$ with nonnegative integer entries and a rational constant $\gamma>0$. Write $P_z$ for the law of the chain started at $z$, and put $\sigma=\inf\{t\ge0:Q(t)=0\}$ and $\tau=\inf\{t\ge1:Q(t)=0\}$, with the value $\infty$ if there is no such $t$. Put
 
 $$
 W=\sum_{i=1}^dw_i,\qquad \theta=\min\Bigl(\frac1W,\frac{\gamma}{2W^2}\Bigr),\qquad \beta=1-\frac{\theta\gamma}2 .
@@ -15,7 +15,7 @@ $$
 ## Depends on
 
 - [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 
 ## Proof depends on
 

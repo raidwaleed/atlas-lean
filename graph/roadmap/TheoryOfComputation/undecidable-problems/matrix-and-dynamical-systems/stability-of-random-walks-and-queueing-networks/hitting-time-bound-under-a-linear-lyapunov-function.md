@@ -1,6 +1,6 @@
 # Hitting time of the origin under a linear Lyapunov function
 
-Let $(Q(t))_{t\ge0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d\ge1$, that has a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) $w$ with constant $\gamma>0$. Write $E_z$ for the expectation of the chain started at $z$, and put $\sigma=\inf\{t\ge0:Q(t)=0\}$ and $\tau=\inf\{t\ge1:Q(t)=0\}$, with the value $\infty$ if there is no such $t$. Then
+Let $(Q(t))_{t\ge0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d\ge1$, that has a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) $w$ with constant $\gamma>0$. Write $E_z$ for the expectation of the chain started at $z$, and put $\sigma=\inf\{t\ge0:Q(t)=0\}$ and $\tau=\inf\{t\ge1:Q(t)=0\}$, with the value $\infty$ if there is no such $t$. Then
 
 $$
 E_z[\sigma]\le\frac{w^{\mathsf T}z}{\gamma}\quad(z\in\mathbb Z_+^d),\qquad E_0[\tau]\le1+\frac1\gamma\sum_{i=1}^dw_i .
@@ -11,7 +11,7 @@ So from every state the walk reaches the origin with probability $1$, and the me
 ## Depends on
 
 - [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 
 ## Proof depends on
 

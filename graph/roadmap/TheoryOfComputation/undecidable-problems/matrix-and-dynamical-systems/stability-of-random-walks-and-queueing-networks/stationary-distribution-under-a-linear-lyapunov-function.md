@@ -1,6 +1,6 @@
 # Stationary distribution of a constrained random walk with a linear Lyapunov function
 
-Let $(Q(t))_{t \ge 0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d \ge 1$, that has a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) $w$ with constant $\gamma > 0$. Write $P_z$ and $E_z$ for the law and the expectation of the chain started at $z$, and
+Let $(Q(t))_{t \ge 0}$ be the [Markov chain](constrained-homogeneous-random-walks.md) of a constrained homogeneous random walk in $\mathbb Z_+^d$, $d \ge 1$, that has a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) $w$ with constant $\gamma > 0$. Write $P_z$ and $E_z$ for the law and the expectation of the chain started at $z$, and
 
 $$
 \sigma = \inf\{t \ge 0 : Q(t) = 0\}, \qquad \tau = \inf\{t \ge 1 : Q(t) = 0\}.
@@ -19,7 +19,7 @@ $$
 ## Depends on
 
 - [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 
 ## Proof depends on
 

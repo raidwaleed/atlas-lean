@@ -1,13 +1,13 @@
 # Comparing a stationary probability of a constrained random walk with a rational number is undecidable
 
-There is no algorithm that decides, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) and a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) $w$ for it with nonnegative integer entries, whether its [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) $\pi$ satisfies $\pi(0) \le 1/6$. This holds even for walks whose transition probabilities all lie in $\{0, 1/2, 1\}$.
+There is no algorithm that decides, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) and a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) $w$ for it with nonnegative integer entries, whether its [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) $\pi$ satisfies $\pi(0) \le 1/6$. This holds even for walks whose transition probabilities all lie in $\{0, 1/2, 1\}$.
 
 Consequently (Gamarnik) there is no algorithm that decides, given such a walk, such a $w$ and a rational number $0 \le r \le 1$, whether $\pi(0) \le r$.
 
 ## Depends on
 
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

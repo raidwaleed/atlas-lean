@@ -6,7 +6,7 @@ A *single-station queueing system* has $I$ part types; a part of type $i$ visits
 
 ## Depends on
 
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Large deviation rates of a constrained random walk](large-deviation-rates-of-a-constrained-walk.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

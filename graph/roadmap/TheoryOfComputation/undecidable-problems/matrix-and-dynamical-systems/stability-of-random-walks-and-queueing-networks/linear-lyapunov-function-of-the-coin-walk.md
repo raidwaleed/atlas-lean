@@ -6,13 +6,13 @@ $$
 \sum_{\Delta \in \{-1, 0, 1\}^{m+5}} (w^{\mathsf T} \Delta)\, p(\Lambda, \Delta) \le -1 ,
 $$
 
-so $w$ is a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) for the coin walk, with the constant $\gamma = 1$.
+so $w$ is a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) for the coin walk, with the constant $\gamma = 1$.
 
 ## Depends on
 
 - [Two-counter machines with a halting state](two-counter-machines-with-a-halting-state.md)
 - [Coin walk of a two-counter machine](coin-walk-of-a-two-counter-machine.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 
 ## Proof depends on
 
