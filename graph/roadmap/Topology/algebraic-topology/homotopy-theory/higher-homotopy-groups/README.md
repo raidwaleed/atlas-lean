@@ -11,6 +11,7 @@
 - [A based map $f\colon (S^k, s_0) \to (X, x_0)$ represents zero in $\pi_k(X, x_0)$ iff $f$ extends to a continuous map $D^{k+1} \to X$](homotopy-group-zero-iff-extends-disk.md)
 - [An $(n-1)$-connected CW complex is homotopy equivalent to a CW complex with a single $0$-cell and no cells of dimensions $1$ through $n-1$](connected-cw-complex-cell-reduction.md)
 - [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](cw-pair-high-cells-connected.md)
+- [Attaching cells of dimension greater than n to a space gives an n-connected pair](attaching-high-cells-gives-an-n-connected-pair.md)
 - [Exact sequence of pointed sets: a sequence of basepoint-preserving maps in which, at each term, the image of the incoming map equals the preimage of the basepoint under the outgoing map](exact-sequence-pointed-sets.md)
 - [Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A](homotopy-compression-criterion.md)
 - [Compression lemma: for a CW pair (X, A) and a pair (Y, B) with B nonempty, if π_n(Y, B, y_0) = 0 for all y_0 and every n such that X − A has n-cells, then every map (X, A) → (Y, B) is homotopic rel A to a map into B](homotopy-compression-lemma.md)

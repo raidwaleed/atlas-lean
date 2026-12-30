@@ -22,13 +22,15 @@ whose relative homotopy groups vanish in all degrees up to $2(q-n)-1$.
 
 ## Proof depends on
 
+- [Levels of the prolongation of a free sequential spectrum](prolongation-of-a-free-sequential-spectrum.md), for the levels in assertion 1
+- [Extending a based O(m)-space to a larger orthogonal group attaches cells](extending-orthogonal-group-actions-attaches-cells.md), item 2, for the bound in assertion 1
+- [Attaching cells of dimension greater than n to a space gives an n-connected pair](../../homotopy-theory/higher-homotopy-groups/attaching-high-cells-gives-an-n-connected-pair.md)
+- [The unit of prolongation on a cellular spectrum attaches cells of high dimension](cells-of-the-unit-of-prolongation.md), for assertion 2
 - [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md), for the passage from relative groups to isomorphisms
-- [Cellular approximation theorem: every map of CW complexes is homotopic to a cellular map, by a homotopy that is stationary on any subcomplex on which the map is already cellular](../../homotopy-theory/cellular-approximation-theorem.md), for the homotopy groups after attaching cells of high dimension
-- [Five Lemma](../../../../Algebra/not-yet-classified/represented-five-lemma/five-lemma.md)
 
 ## Expansion
 
-First compare assertion 1 with Proposition 3.2 and Example 4.4, assertion 2 with Lemma 10.3 and assertion 3 with Definition A.1 and Lemma A.2 in the cited article. A good expansion gives a page to the cells of the Stiefel manifold $O(q)/O(q-n)$, one to the long exact sequence of stable homotopy groups of a levelwise cofibration, and one to the model structures in assertion 3.
+The steps of the proof have pages, listed above; assertion 3 is formal from assertion 2. It remains to compare assertion 1 with Proposition 3.2 and Example 4.4, assertion 2 with Lemma 10.3 and assertion 3 with Definition A.1 and Lemma A.2 in the cited article.
 
 ## Sources
 
