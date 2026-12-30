@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Homology.DGCategoryHochschildTrace
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGProjectiveDiagramReplacement
+public import MathlibExt.CategoryTheory.DGModuleLeftDual
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 public import MathlibExt.CategoryTheory.DGScalarTensorModule
 
@@ -82,11 +83,6 @@ theorem_wanted smooth_dg_trace_duality (k : Type u) [Field k] (C : DGCat k)
 /-- The projective module cone retains its actual native cochain matrix in every point and arrow. -/
 def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) (f : M.obj ⟶ N.obj) : CofibrantConeModel M N f
-
-/-- A projective enveloping module's actual left dual retains all representable values and actions. -/
-def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
-    (M : DGDerivedModules k (enveloping C C)) : ModuleLeftDualModel C M
-
 
 /-- Source Lemma4.2 supplies the actual unit-normalized left-duality base-change mate. -/
 def_wanted smooth_dg_duality_base_change (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
