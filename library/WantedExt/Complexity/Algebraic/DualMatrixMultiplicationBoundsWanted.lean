@@ -22,9 +22,8 @@ actual field-input arithmetic circuits, not a supplied complexity function. The
 zero-aspect value two and output-cost lower bound are proved upstream.
 
 The stronger strict statements imply the catalogue's corresponding weak table
-rows. None of these consequences is claimed without the requested premise. The retained WXXZ
-introduction also allows divisions; its transfer to the selected division-free
-model is not proved. Exact tensor-rank and floor/ceiling transfers remain gaps.
+rows. None of these consequences is claimed without the requested premise. Exact
+tensor-rank and floor/ceiling transfers remain gaps.
 -/
 
 @[expose] public section
@@ -44,13 +43,5 @@ $\alpha(F) > 0.30298$.
 Source: C15b/LG2012 abstract, Le Gall's 2012 improvement is strict. -/
 theorem_wanted leGall2012StrictLower :
     ∀ (F : Type u) [Field F], ENNReal.ofReal ((30298 : ℝ) / 100000) < dualCircuitExponent F
-
-/-- **Williams–Xu–Xu–Zhou bound on the dual exponent.** For every field $F$, the dual matrix
-multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies
-$\alpha(F) > 0.321334$.
-
-Source: C15b/WXXZ2024 introduction, the best displayed lower bound is strict. -/
-theorem_wanted williamsXuXuZhou2024StrictLower :
-    ∀ (F : Type u) [Field F], ENNReal.ofReal ((321334 : ℝ) / 1000000) < dualCircuitExponent F
 
 end Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
