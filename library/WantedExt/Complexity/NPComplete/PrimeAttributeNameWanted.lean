@@ -20,6 +20,7 @@ System Sciences 17 (1978), 270-279, doi:10.1016/0022-0000(78)90009-0.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.PrimeAttributeNameSatDecPolyManyOneRedPrimeAttributeName
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -61,14 +62,5 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`). `primeAttributeName_mem_NP` is proved in
 `CSLibExt.Complexity.NPComplete.PrimeAttributeNameMemNP`.
 -/
-
-/-- **SAT reduces to PRIME ATTRIBUTE NAME.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR28]; Lucchesi and Osborn
-(1978). -/
-public theorem_wanted satDec_polyManyOneRed_primeAttributeName :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec primeAttributeNameDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrimeAttributeName
