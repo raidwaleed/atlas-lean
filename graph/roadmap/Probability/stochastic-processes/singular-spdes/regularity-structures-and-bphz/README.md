@@ -11,5 +11,8 @@ Hairer's regularity structures, admissible models, modelled distributions, the R
 - [Bruned–Hairer–Zambotti algebraic renormalization](bhz-renormalization/README.md)
 - [Gaussian model convergence and the BCCH renormalized SPDE theorem](bphz-convergence-and-renormalized-spde-equation.md)
 - [Symbols of negative homogeneity in the $\Phi^4_3$ regularity structure](negative-homogeneity-symbols-of-the-phi4-3-structure.md)
+- [The solution and its cube in the $\Phi^4_3$ structure, up to homogeneity zero](negative-part-of-the-cube-in-the-phi4-3-structure.md)
+- [An algebraic identity for the mass counterterm of the $\Phi^4_3$ model](mass-counterterm-of-the-phi4-3-renormalization.md)
+- [Order of the first $\Phi^4_3$ mass constant for a local kernel on the whole space](divergence-of-the-first-phi4-3-mass-constant.md)
 - [Local well-posedness of the dynamic $\Phi^4_3$ model via regularity structures](phi4-3-local-well-posedness-via-regularity-structures.md)
 - [Renormalized approximations of the KPZ equation converge to the Cole–Hopf solution](renormalized-kpz-approximations-converge-to-the-cole-hopf-solution.md)

@@ -17,11 +17,12 @@ The convergence is local in time because the limit may in principle blow up in f
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The algebra behind the mass counterterm and the order of a local Euclidean version of the first constant have pages, listed under **Proof depends on**. This node is still to be broken down further. A good expansion states and links:
 
 - the $L^2$ scaling estimates of the Gaussian model criterion for each symbol of negative homogeneity, after the subtraction of $c_1^\varepsilon$ and
   $c_2^\varepsilon$, which give the convergence of the renormalized models (Hairer 2014, Section 10.5, through Theorem 10.7);
-- the renormalized equation, obtained from the renormalization group with two parameters for the symbols $\Psi^2$ and $\mathcal{I}(\Psi^2)\Psi^2$;
+- the identification of the first constant of the periodic model with its local Euclidean version, and the logarithmic order of the second constant $c_2^\varepsilon$;
+- the renormalized equation: the renormalized model as the action of an element of the renormalization group with two parameters, for the symbols $\Psi^2$ and $\mathcal{I}(\Psi^2)\Psi^2$, on the canonical model, and the proof that this gives the map $M$ and the evaluation that the page on the mass counterterm assumes;
 - the abstract fixed point in a space of modelled distributions with a singularity at time $0$, for initial data in $\mathcal{C}^\alpha$, and its continuity in the
   model.
 
@@ -35,6 +36,9 @@ This node is still to be broken down. A good expansion states and links:
 - [Gaussian model convergence and the BCCH renormalized SPDE theorem](bphz-convergence-and-renormalized-spde-equation.md)
 - [Local subcriticality and abstract fixed-point theorem in regularity structures](local-subcriticality-and-abstract-fixed-point-theorem.md)
 - [Hairer's Reconstruction Theorem](hairer-reconstruction-theorem.md)
+- [The solution and its cube in the $\Phi^4_3$ structure, up to homogeneity zero](negative-part-of-the-cube-in-the-phi4-3-structure.md)
+- [An algebraic identity for the mass counterterm of the $\Phi^4_3$ model](mass-counterterm-of-the-phi4-3-renormalization.md), for the algebra behind the term $(3c_1^\varepsilon-9c_2^\varepsilon)\phi_\varepsilon$
+- [Order of the first $\Phi^4_3$ mass constant for a local kernel on the whole space](divergence-of-the-first-phi4-3-mass-constant.md), a local Euclidean estimate of the order $\varepsilon^{-1}$ with a coefficient $C_\rho$ that depends on the mollifier
 - [Symbols of negative homogeneity in the $\Phi^4_3$ regularity structure](negative-homogeneity-symbols-of-the-phi4-3-structure.md)
 
 ## Sources
