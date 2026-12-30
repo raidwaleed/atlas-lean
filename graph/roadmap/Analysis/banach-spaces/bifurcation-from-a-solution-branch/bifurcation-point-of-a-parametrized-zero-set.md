@@ -15,4 +15,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=22), §13.4, (13.33) and the branch and bifurcation definitions following it, printed p. 399.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.4, (13.33) and the branch and bifurcation definitions following it, printed p. 399.

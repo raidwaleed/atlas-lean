@@ -22,4 +22,4 @@ The orthogonal decomposition is $f=m_f+(f-m_f)$: the first term is constant and 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, Example 8.10, p. 190](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=4).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.1, Example 8.10, p. 190.

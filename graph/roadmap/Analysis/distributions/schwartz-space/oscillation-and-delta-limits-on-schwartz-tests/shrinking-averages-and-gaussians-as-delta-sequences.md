@@ -30,4 +30,4 @@ The first limit also holds for any continuous function $\varphi$ on $\mathbb R$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=13), §11.4, Example 11.21 and (11.14), printed p. 299, using convergence (11.11), p. 298.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.4, Example 11.21 and (11.14), printed p. 299, using convergence (11.11), p. 298.

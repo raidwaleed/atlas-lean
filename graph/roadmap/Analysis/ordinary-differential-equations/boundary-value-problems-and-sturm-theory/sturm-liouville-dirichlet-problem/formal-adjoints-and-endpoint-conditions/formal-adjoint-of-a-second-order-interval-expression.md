@@ -10,7 +10,7 @@ Here the derivatives act on the indicated products. This defines an expression, 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=7), §10.2, differential expression (10.4), printed p. 249, and definition (10.5) and its explanation in Proposition 10.8, pp. 250–251.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 10, §10.2, differential expression (10.4), printed p. 249, and definition (10.5) and its explanation in Proposition 10.8, pp. 250–251.
 
 ## Related topics
 

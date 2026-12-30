@@ -22,7 +22,7 @@ Indeed, an invertible state derivative would make the zeros in a neighborhood of
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=22), §13.4, (13.33)–(13.34) and the paragraph above Example 13.24, printed p. 399; Theorem 13.22, p. 398.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.4, (13.33)–(13.34) and the paragraph above Example 13.24, printed p. 399; Theorem 13.22, p. 398.
 - [Local description of an entire level set in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ImplicitContDiff.lean#L78-L81). With the parameter as first coordinate and the state as second, local graph uniqueness applies without a preassigned solution branch.
 
 ## Related topics

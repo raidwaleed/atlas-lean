@@ -23,7 +23,7 @@ in operator norm on $L^2(0,1)$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, (10.33)–(10.35), Theorem 10.30 and its proof, pp. 268–270](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=25), for the regular Dirichlet realization and eigenbasis; [p. 271](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=28) gives the projection series and its operator-norm convergence for each fixed resolvent parameter.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §10.5, (10.33)–(10.35), Theorem 10.30 and its proof, pp. 268–270, for the regular Dirichlet realization and eigenbasis; p. 271 gives the projection series and its operator-norm convergence for each fixed resolvent parameter.
 
 ## Related topics
 

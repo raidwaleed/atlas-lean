@@ -31,4 +31,4 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific, §7.1, Theorem 7.3 and its proof, pp. 152–153, including the formula for the polynomial coefficients on p. 153; convolution (7.2), p. 150.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, World Scientific, §7.1, Theorem 7.3 and its proof, pp. 152–153, including the formula for the polynomial coefficients on p. 153; convolution (7.2), p. 150.

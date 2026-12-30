@@ -10,4 +10,4 @@ Give the Schwartz space $\mathcal S(\mathbb R^n)$ its topology, defined by the q
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Proposition 11.4, p. 291](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=5).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Proposition 11.4, p. 291.

@@ -30,5 +30,5 @@ Attach the converse: if a nonzero solution has finite energy, then $\lambda=n(n+
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, positive-order problem, eigenvalues and associated Legendre eigenfunctions after (10.39).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 10, World Scientific, §10.5, Example 10.32, p. 272, positive-order problem, eigenvalues and associated Legendre eigenfunctions after (10.39).
 - NIST, *Digital Library of Mathematical Functions*, release 1.2.9 (15 December 2026), [§14.2(iii)](https://dlmf.nist.gov/14.2.iii), the dependence criterion for the Ferrers solutions $\mathsf{P}_\nu^{-m}(x)$ and $\mathsf{P}_\nu^{-m}(-x)$, not a finite-energy criterion.

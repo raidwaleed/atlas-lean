@@ -14,7 +14,7 @@ The continuous distance to $\lambda$ has a [positive minimum](../../../../../Top
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=5), World Scientific, §9.2, Example 9.5, p. 219, division for parameters outside the closed unit interval; compare the opposite sign in the resolvent convention (9.4).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.2, Example 9.5, p. 219, division for parameters outside the closed unit interval; compare the opposite sign in the resolvent convention (9.4).
 
 ## Related topics
 

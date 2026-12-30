@@ -17,4 +17,4 @@ Let $\Omega\subseteq\mathbb R^n$ be open and convex and let $f:\Omega\to\mathbb 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=41), §13.8, (13.73) and Lemma 13.41 and proof, pp. 417–418.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.8, (13.73) and Lemma 13.41 and proof, pp. 417–418.

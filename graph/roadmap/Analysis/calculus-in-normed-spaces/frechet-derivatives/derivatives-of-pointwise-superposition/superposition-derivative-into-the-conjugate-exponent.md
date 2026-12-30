@@ -25,7 +25,7 @@ $$ (DN_\varphi(u)h)(x)=\varphi'(u(x))h(x) \quad\text{almost everywhere}. $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.3, Example 13.13, (13.19), p. 392](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=15), states the Fréchet derivative as multiplication into the conjugate-exponent space. The measure-theoretic proof, including a norm estimate for the remainder, is not given there.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §13.3, Example 13.13, (13.19), p. 392, states the Fréchet derivative as multiplication into the conjugate-exponent space. The measure-theoretic proof, including a norm estimate for the remainder, is not given there.
 
 ## Related topics
 

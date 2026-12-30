@@ -20,4 +20,4 @@ For real coefficients this gives the form $Au=-(p u')'+qu$, with $p=-a$ and $q=c
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=9), §10.2, coefficient comparison after Example 10.10 and equation (10.8), printed p. 252.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 10, §10.2, coefficient comparison after Example 10.10 and equation (10.8), printed p. 252.

@@ -22,7 +22,7 @@ Conversely, each closed linear subspace $M$ of $H$ is the range of a unique orth
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.1: [Definition 8.3, p. 188](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=2); [Theorem 8.5(a)–(b) and the paragraph immediately before it, p. 189](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=3).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.1: Definition 8.3, p. 188; Theorem 8.5(a)–(b) and the paragraph immediately before it, p. 189.
 
 ## Related topics
 

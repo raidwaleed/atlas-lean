@@ -23,4 +23,4 @@ Attach the closedness, boundedness and convexity of a closed Hilbert ball used w
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, definition of coercivity and Theorem 8.50, p. 211](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, definition of coercivity and Theorem 8.50, p. 211.

@@ -34,5 +34,5 @@ Attach integrability of the mixed partials of a Schwartz function, as used in th
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=15), World Scientific, 2001, §11.5, Definition 11.24, (11.18), and the boundedness assertion of Proposition 11.25(b), printed p. 301; proof on p. 302. The Schwartz condition is §11.1, Definition 11.1 and (11.3), p. 288.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §11.5, Definition 11.24, (11.18), and the boundedness assertion of Proposition 11.25(b), printed p. 301; proof on p. 302. The Schwartz condition is §11.1, Definition 11.1 and (11.3), p. 288.
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=199), §7.1, (7.1)–(7.3) and the text between (7.2) and (7.3), printed p. 187; the weighted bound in the last paragraph of the proof of Lemma 7.1, p. 188.

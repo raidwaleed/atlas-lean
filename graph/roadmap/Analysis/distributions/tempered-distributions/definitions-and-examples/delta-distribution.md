@@ -15,4 +15,4 @@ which is a continuous linear functional on the Schwartz space. The *delta functi
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Example 11.5, p. 291](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=5).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Example 11.5, p. 291.

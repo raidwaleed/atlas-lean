@@ -28,4 +28,4 @@ These are the coefficients of the unnormalized exponential functions $e^{ikx}$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific, §7.1, Theorem 7.3, p. 152, finite expansion and binomial coefficients immediately following (7.8).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, World Scientific, §7.1, Theorem 7.3, p. 152, finite expansion and binomial coefficients immediately following (7.8).

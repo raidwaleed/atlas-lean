@@ -21,7 +21,7 @@ has exactly one solution in $U$. Here $U$ is a neighborhood for the periodic $C^
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific, §13.4, Example 13.21, pp. 397–398, its small-forcing conclusion for (13.31), with the local inverse neighborhoods of Theorem 13.16, p. 393.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, World Scientific, §13.4, Example 13.21, pp. 397–398, its small-forcing conclusion for (13.31), with the local inverse neighborhoods of Theorem 13.16, p. 393.
 
 ## Related topics
 

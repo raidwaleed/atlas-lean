@@ -25,7 +25,7 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf), World Scientific, 2001, §11.8, Definition 11.38, p. 313; §11.2, pp. 291–292, (11.7), and §11.6, Definition 11.30, (11.31)–(11.32), p. 306, for the distribution pairing.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 11, World Scientific, 2001, §11.8, Definition 11.38, p. 313; §11.2, pp. 291–292, (11.7), and §11.6, Definition 11.30, (11.31)–(11.32), p. 306, for the distribution pairing.
 
 ## Related topics
 

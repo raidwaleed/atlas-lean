@@ -11,4 +11,4 @@ The normalization is with respect to ordinary length on one period.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific, §7.1, Theorem 7.3, p. 152, (7.7)–(7.8), in the proof.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, World Scientific, §7.1, Theorem 7.3, p. 152, (7.7)–(7.8), in the proof.

@@ -14,4 +14,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=4), World Scientific, §7.1, Definition 7.1, p. 151, (7.3)–(7.5); the convention on integration over a period is given on p. 149.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, World Scientific, §7.1, Definition 7.1, p. 151, (7.3)–(7.5); the convention on integration over a period is given on p. 149.

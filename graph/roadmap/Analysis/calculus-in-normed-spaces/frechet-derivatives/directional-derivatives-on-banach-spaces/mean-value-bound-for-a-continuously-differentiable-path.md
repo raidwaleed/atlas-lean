@@ -20,5 +20,5 @@ $$\|g(b)-g(a)\|\le (b-a)\sup_{a\le t\le b}\|g'(t)\|.$$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=8), §13.2, Theorem 13.4 and its proof on printed p. 385, using (13.12)–(13.13), pp. 383–384.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.2, Theorem 13.4 and its proof on printed p. 385, using (13.12)–(13.13), pp. 383–384.
 - [Pinned Mathlib interval mean-value bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/MeanValue.lean#L326 "norm_image_sub_le_of_norm_deriv_le_segment'"): the derivative need only exist within the interval and satisfy a finite bound; continuous differentiability and completeness of the target are not required.

@@ -15,4 +15,4 @@ For strict convexity, the inequality must be strict whenever $u\ne v$ and $0<s<1
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, Definition 8.47, p. 209](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=23).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, Definition 8.47, p. 209.

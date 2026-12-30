@@ -10,4 +10,4 @@ $$c\,\|x\|_1 \le \|x\|_2 \le C\,\|x\|_1 \qquad \text{for every } x \in X.$$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Definition 5.21, §5.2, p. 101, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Definition 5.21, §5.2, p. 101, in chapter 5.

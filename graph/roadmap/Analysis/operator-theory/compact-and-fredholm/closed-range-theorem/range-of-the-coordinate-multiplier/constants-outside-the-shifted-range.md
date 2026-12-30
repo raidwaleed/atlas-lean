@@ -8,4 +8,4 @@ Compare $t^{-2}$ from below on $(0,1]$ with $t^r$ for $-1<r<0$; the [integrals](
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=5), World Scientific, §9.2, Example 9.5, p. 219, nonzero constant data for the shifted multiplication equation.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.2, Example 9.5, p. 219, nonzero constant data for the shifted multiplication equation.

@@ -29,4 +29,4 @@ Here the derivative is one-sided at the ends. This subspace is not closed in $X$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), World Scientific, §5.3, Example 5.28, p. 104, after (5.11); Proposition 5.30 and Example 5.31, p. 105, for the closed-range test.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 5, World Scientific, §5.3, Example 5.28, p. 104, after (5.11); Proposition 5.30 and Example 5.31, p. 105, for the closed-range test.

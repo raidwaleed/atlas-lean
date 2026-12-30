@@ -19,5 +19,5 @@ Attach proof prerequisites for the passage from norm to weak sequential lower se
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, paragraph after Theorem 8.48, p. 210](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=24). The text states the lower-semicontinuity implication and refers to Exercise 8.19.
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.8, Exercise 8.19, p. 214](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=28), which asks for the proof for a real-valued convex function on the whole Hilbert space.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, paragraph after Theorem 8.48, p. 210. The text states the lower-semicontinuity implication and refers to Exercise 8.19.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.8, Exercise 8.19, p. 214, which asks for the proof for a real-valued convex function on the whole Hilbert space.

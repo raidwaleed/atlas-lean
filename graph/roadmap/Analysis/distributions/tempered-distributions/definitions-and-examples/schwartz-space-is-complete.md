@@ -22,4 +22,4 @@ Attach completeness of bounded continuous complex-valued functions in the suprem
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Proposition 11.3, p. 290](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=4).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Proposition 11.3, p. 290.

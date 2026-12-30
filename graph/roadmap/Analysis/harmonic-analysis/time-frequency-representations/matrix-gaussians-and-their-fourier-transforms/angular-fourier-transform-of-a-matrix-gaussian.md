@@ -25,7 +25,7 @@ Here $A^{-1}$ is the inverse matrix and the square root of the determinant is po
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=16), §11.5, Proposition 11.26, (11.22)–(11.26), printed pp. 302–304; Definition 11.24, (11.18), p. 301.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.5, Proposition 11.26, (11.22)–(11.26), printed pp. 302–304; Definition 11.24, (11.18), p. 301.
 - Pinned Mathlib: [spectral theorem and determinant product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean#L143), `Matrix.IsHermitian.spectral_theorem` and `Matrix.IsHermitian.det_eq_prod_eigenvalues` (lines 143 and 193), applied to the real symmetric matrix.
 
 ## Related topics

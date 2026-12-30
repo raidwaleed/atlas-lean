@@ -20,5 +20,5 @@ Then $N_\varphi u=\varphi\circ u$ defines a map $L^p(\Omega)\to L^q(\Omega)$ tak
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.3, Example 13.13, pp. 391–392](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=14), gives (13.18) and states boundedness on bounded sets and norm continuity. The example does not give a quantitative norm estimate or the subsequence proof of continuity.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §13.3, Example 13.13, pp. 391–392, gives (13.18) and states boundedness on bounded sets and norm continuity. The example does not give a quantitative norm estimate or the subsequence proof of continuity.
 - [Equal-exponent Lipschitz composition in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSpace/Basic.lean#L781-L802) requires a globally Lipschitz function vanishing at zero.

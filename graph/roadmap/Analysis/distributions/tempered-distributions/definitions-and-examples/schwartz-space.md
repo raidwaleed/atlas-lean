@@ -17,4 +17,4 @@ The *Schwartz space* $\mathcal S(\mathbb R^n)$, or $\mathcal S$, is the set of s
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, §11.1, (11.3) and Definition 11.1, pp. 287–288](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=2), and [the neighbourhood basis after Definition 11.2 and (11.5), pp. 289–290](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=3).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.1, (11.3) and Definition 11.1, pp. 287–288, and the neighbourhood basis after Definition 11.2 and (11.5), pp. 289–290.

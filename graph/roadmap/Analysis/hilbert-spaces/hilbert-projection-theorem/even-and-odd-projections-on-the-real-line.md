@@ -23,4 +23,4 @@ Thus $P_{\mathrm o}=I-P_{\mathrm e}$, where $I$ is the identity. Here evenness m
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, Example 8.6, p. 189](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=3).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.1, Example 8.6, p. 189.

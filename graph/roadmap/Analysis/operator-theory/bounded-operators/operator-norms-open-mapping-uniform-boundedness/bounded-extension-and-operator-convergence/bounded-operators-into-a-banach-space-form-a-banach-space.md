@@ -13,4 +13,4 @@ Then $\mathcal{B}(X, Y)$ is a Banach space for the operator norm: every sequence
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.41, §5.5, p. 110, with the vector-space structure and operator norm of $\mathcal{B}(X, Y)$ described at the start of §5.5, p. 108, and the definition of a Banach space, Definition 5.1, §5.1, p. 91, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.41, §5.5, p. 110, with the vector-space structure and operator norm of $\mathcal{B}(X, Y)$ described at the start of §5.5, p. 108, and the definition of a Banach space, Definition 5.1, §5.1, p. 91, in chapter 5.

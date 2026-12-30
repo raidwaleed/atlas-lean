@@ -26,4 +26,4 @@ $$\lim_{n\to\infty}\int_{\mathbb R}s_n(x)\varphi(x)\,dx=\varphi(0)\qquad(\varphi
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=14), §11.4, Proposition 11.22, (11.15)–(11.17) and proof, printed pp. 300–301.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.4, Proposition 11.22, (11.15)–(11.17) and proof, printed pp. 300–301.

@@ -24,4 +24,4 @@ the restriction of $H$ is unitary: it is a complex-linear bijection from $Z$ ont
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.4, [Example 8.32, p. 200](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=14), final paragraph (the constant mode and unitarity on the zero-mean subspace); [Definition 8.28, p. 199](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=13), for the meaning of unitary.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.4, Example 8.32, p. 200, final paragraph (the constant mode and unitarity on the zero-mean subspace); Definition 8.28, p. 199, for the meaning of unitary.

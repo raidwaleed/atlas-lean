@@ -22,4 +22,4 @@ In this case the weak derivative is the unique $g\in L^2(\mathbb T)$ such that $
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=11), §7.2, (7.12), Definition 7.6 and the integration-by-parts argument, pp. 157–158; (7.13) and the bounded-functional criterion of Definition 7.7, p. 159. The extension step uses [Theorem 5.19, pp. 100–101](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=11); the density needed here is in the $L^2$ norm of the test bound.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 7, §7.2, (7.12), Definition 7.6 and the integration-by-parts argument, pp. 157–158; (7.13) and the bounded-functional criterion of Definition 7.7, p. 159. The extension step uses Theorem 5.19, pp. 100–101; the density needed here is in the $L^2$ norm of the test bound.

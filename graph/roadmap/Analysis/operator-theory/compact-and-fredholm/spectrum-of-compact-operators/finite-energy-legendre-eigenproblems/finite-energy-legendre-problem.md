@@ -18,4 +18,4 @@ No endpoint values are prescribed at $-1$ or $1$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, (10.39) and the sentence on endpoint conditions.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 10, World Scientific, §10.5, Example 10.32, p. 272, (10.39) and the sentence on endpoint conditions.

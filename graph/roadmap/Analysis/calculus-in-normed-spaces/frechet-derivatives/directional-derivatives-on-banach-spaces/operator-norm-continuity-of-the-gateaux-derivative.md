@@ -21,4 +21,4 @@ $$\frac{\|f(x+h)-f(x)-D_G f(x)h\|}{\|h\|}\longrightarrow0.$$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=13), §13.3, Theorem 13.11 and remainder (13.16), printed p. 390; Definition 13.5, pp. 386–387.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.3, Theorem 13.11 and remainder (13.16), printed p. 390; Definition 13.5, pp. 386–387.

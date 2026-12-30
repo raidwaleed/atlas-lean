@@ -26,4 +26,4 @@ The convergence is in the product-space norm, not a claim about the values of th
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §9.4, Definition 9.20, p. 230, and Example 9.23, (9.19), pp. 231–232](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=16), states the kernel-norm identity and product-space convergence. The page uses the real symmetric case. The book refers elsewhere for the proof; it does not state a finite-truncation error formula here.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §9.4, Definition 9.20, p. 230, and Example 9.23, (9.19), pp. 231–232, states the kernel-norm identity and product-space convergence. The page uses the real symmetric case. The book refers elsewhere for the proof; it does not state a finite-truncation error formula here.

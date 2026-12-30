@@ -21,4 +21,4 @@ where $\sinh t=(e^t-e^{-t})/2$. Here $v(0)=0$, $w(1)=0$, and $vw'-v'w$ has the c
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.3, Example 10.13, (10.24) and the endpoint solutions and Wronskian below it, p. 257.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.3, Example 10.13, (10.24) and the endpoint solutions and Wronskian below it, p. 257.

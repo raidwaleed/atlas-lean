@@ -19,7 +19,7 @@ $$
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=22), World Scientific, 2001, §10.4, Lemma 10.24, printed pp. 265–266.
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, ch. 10, World Scientific, 2001, §10.4, Lemma 10.24, printed pp. 265–266.
 
 ## Related topics
 

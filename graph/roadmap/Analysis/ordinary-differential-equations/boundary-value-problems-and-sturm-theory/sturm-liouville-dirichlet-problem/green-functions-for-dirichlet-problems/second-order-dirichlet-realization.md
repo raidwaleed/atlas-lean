@@ -14,4 +14,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.2, (10.3)–(10.4) and the boundary conditions, pp. 249–250; §10.3, (10.9) and the domain preceding (10.11), p. 253, and the coefficient assumptions at (10.19), p. 256.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.2, (10.3)–(10.4) and the boundary conditions, pp. 249–250; §10.3, (10.9) and the domain preceding (10.11), p. 253, and the coefficient assumptions at (10.19), p. 256.

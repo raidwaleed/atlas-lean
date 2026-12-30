@@ -27,4 +27,4 @@ Consequently no $c>0$ satisfies $\|Vf\|_\infty\ge c\|f\|_\infty$ for every conti
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=16), World Scientific, §5.3, Example 5.31, p. 105; definition of the integration operator in Example 5.28, p. 104, (5.11).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 5, World Scientific, §5.3, Example 5.31, p. 105; definition of the integration operator in Example 5.28, p. 104, (5.11).

@@ -21,4 +21,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.3, (10.19)–(10.23) and the uniqueness assertion at the end of p. 256.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.3, (10.19)–(10.23) and the uniqueness assertion at the end of p. 256.

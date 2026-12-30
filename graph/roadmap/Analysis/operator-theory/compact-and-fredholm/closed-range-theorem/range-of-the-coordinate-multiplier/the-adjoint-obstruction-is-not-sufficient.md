@@ -23,8 +23,8 @@ Attach proofs of self-adjointness and injectivity for the coordinate multiplier,
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=10), World Scientific, §8.3, Example 8.20 and Definition 8.22, pp. 196–197, including the comparison after the definition.
-- Hunter and Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=5), §9.2, Example 9.5, p. 219.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 8, World Scientific, §8.3, Example 8.20 and Definition 8.22, pp. 196–197, including the comparison after the definition.
+- Hunter and Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 9, §9.2, Example 9.5, p. 219.
 
 ## Related topics
 

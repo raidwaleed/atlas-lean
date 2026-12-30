@@ -20,7 +20,7 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.4, [Example 8.32, p. 200](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=14), the Fourier-series definition in the periodic example.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.4, Example 8.32, p. 200, the Fourier-series definition in the periodic example.
 
 ## Related topics
 

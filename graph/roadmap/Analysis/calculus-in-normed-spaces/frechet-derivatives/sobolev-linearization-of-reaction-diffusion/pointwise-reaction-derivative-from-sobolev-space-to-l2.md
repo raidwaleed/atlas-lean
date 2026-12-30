@@ -25,7 +25,7 @@ is Fréchet differentiable at each $u$. Its derivative sends $v$ to the field $x
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=30), §13.6, Lemma 13.33 and its proof, printed p. 407, in the integer-order case and on a smooth bounded domain.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.6, Lemma 13.33 and its proof, printed p. 407, in the integer-order case and on a smooth bounded domain.
 
 ## Related topics
 
