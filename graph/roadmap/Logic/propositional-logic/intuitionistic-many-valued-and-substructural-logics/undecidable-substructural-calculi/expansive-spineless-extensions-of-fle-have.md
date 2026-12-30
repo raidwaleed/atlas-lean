@@ -15,7 +15,7 @@ Equivalently, theoremhood in the extension of $\mathsf{FL_e}$ by the correspondi
 
 - [Commutative residuated lattices with spineless equations have undecidable word problem](spineless-crl-word-problem/spineless-word-problem.md)
 - [Spineless one-variable basic equations](spineless-crl-word-problem/one-variable-spineless-equations.md)
-- [Expansive equations make commutative residuated lattices negatively potent](expansive-equations-give-negative-potency.md)
+- [A positive exponent gap forces negative potency](a-positive-exponent-gap-forces-negative-potency.md)
 - [Deduction theorem for negatively potent commutative residuated lattices](deduction-theorem-for-negatively-potent-crl.md)
 - [The equational theory of a negatively n-potent variety containing a machine algebra is at least as hard as acceptance](equational-theory-at-least-as-hard-as-machine-acceptance.md)
 
