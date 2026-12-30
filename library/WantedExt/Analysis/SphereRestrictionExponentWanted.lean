@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoEleventhsHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoSeventhsHolds
 
@@ -24,8 +25,9 @@ public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoS
 # Restriction exponent for the unit two-sphere
 
 This file formalizes Optimization Problem 46a. It defines the remaining
-upper-bound rows (other than `upperBoundInfinity`, `upperBoundFourSubTwoNinths`
-and `upperBoundFourSubTwoSevenths`), and Stein's conjectured value. The definition
+upper-bound rows (other than `upperBoundInfinity`, `upperBoundFourSubTwoNinths`,
+`upperBoundFourSubTwoSevenths` and `upperBoundFourSubTwoElevenths`), and Stein's
+conjectured value. The definition
 `upperBoundInfinity` is defined in
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
 `upperBoundFourSubTwoNinths` and `upperBoundFourSubTwoNinths_holds` are defined,
@@ -33,6 +35,9 @@ proved, and re-exported from
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds`.
 The definition `upperBoundFourSubTwoSevenths` is in
 `MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoSeventhsHolds`.
+The definition `upperBoundFourSubTwoElevenths` and the theorem
+`upperBoundFourSubTwoElevenths_holds` are in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoEleventhsHolds`.
 The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
@@ -66,10 +71,6 @@ def upperBoundFour : Prop := restrictionExponent ≤ (4 : ENNReal)
 /-- Bourgain's row: `C₄₆ ≤ 4 - 2/15`. -/
 def upperBoundFourSubTwoFifteenths : Prop :=
   restrictionExponent ≤ (4 : ENNReal) - 2 / 15
-
-/-- Wolff and Moyua--Vargas--Vega's row: `C₄₆ ≤ 4 - 2/11`. -/
-def upperBoundFourSubTwoElevenths : Prop :=
-  restrictionExponent ≤ (4 : ENNReal) - 2 / 11
 
 /-- Guth's row: `C₄₆ ≤ 13/4`. -/
 def upperBoundThirteenFourths : Prop :=
@@ -120,16 +121,6 @@ Springer, 1991, 179–191; Proposition 2.15 of its IHES preprint M/90/74 (1990) 
 bound for every `p > 58/15`.
 -/
 public theorem_wanted upperBoundFourSubTwoFifteenths_holds : upperBoundFourSubTwoFifteenths
-
-/--
-The statement that Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4 - 2/11`: T. Wolff, An improved bound for Kakeya type maximal functions, Rev. Mat.
-Iberoam. 11 (1995), no. 3, 651–674; A. Moyua, A. Vargas and L. Vega, Schrödinger maximal function
-and restriction properties of the Fourier transform, Int. Math. Res. Not. 1996, no. 16, 793–815.
--/
-public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
 
 /--
 The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
