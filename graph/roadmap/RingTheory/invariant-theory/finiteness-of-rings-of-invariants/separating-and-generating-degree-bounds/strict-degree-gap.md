@@ -33,16 +33,14 @@ The strict inequality compares the two group bounds, not the two degrees for eac
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md), for the hypothesis on $F$.
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the hypothesis that the characteristic of $F$ is zero or prime to $|G|$.
 - [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md): $F[V]^G$ is the fixed subring of the action of $G$ on the polynomial functions on $V$ given by $(g\cdot f)(v)=f(g^{-1}v)$.
+- [Separating degree bound of a finite group](separating-degree-bound-of-a-finite-group.md), for $\beta_{\mathrm{sep}}(G)$.
+- [Noether numbers for a representation and its group over a fixed field](../../hilbert-ideal-and-top-degree-of-coinvariants/noether-numbers.md), for $\beta(G)$.
 - Domokos, §1, pp. 1–3: the invariant ring consists of polynomial functions constant on orbits; for a finite group, separation by invariants is separation of distinct orbits. The degree bounds use the grading by total degree.
 
 ## Proof depends on
 
-- Domokos, proof of Theorem 3.10 (p. 12), using Proposition 3.9(ii) (pp. 11–12) and Corollary 2.6 (pp. 5–6): under the stated invariant-factor condition, the separating bound is at most $d^*(G)=\sum_{j=1}^r(n_j-1)$.
-- [Weighted Davenport constant](../../../../Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-01/weighted-davenport.md), with weight set $\{1\}$ for the ordinary Davenport constant $D(G)$. Domokos recalls $d^*(G)+1\le D(G)$ in (3), p. 6, and $D(G)=\beta(G)$ in (2), p. 3.
-
-## Expansion
-
-Formalize Corollary 3.11 on p. 12 in terms of the two suprema. Use the separating bound from Theorem 3.10 and the ordinary Davenport constant for the generating bound.
+- [Upper bound for the separating degree of an abelian group](upper-bound-for-the-separating-degree.md), for $\beta_{\mathrm{sep}}(G)\le\sum_{j=1}^r(n_j-1)$; Domokos, Theorem 3.10 (p. 12).
+- [Lower bound for the Noether number of an abelian group](lower-bound-for-the-noether-number-of-an-abelian-group.md), for $1+\sum_{j=1}^r(n_j-1)\le\beta(G)$. Domokos recalls this lower bound for $D(G)$ in (3), p. 6, and $D(G)=\beta(G)$ in (2), p. 3, where $D(G)$ is the ordinary Davenport constant, that is, the [weighted Davenport constant](../../../../Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-01/weighted-davenport.md) with weight set $\{1\}$.
 
 ## Related results
 
