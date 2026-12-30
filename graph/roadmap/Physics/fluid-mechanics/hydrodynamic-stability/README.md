@@ -8,3 +8,4 @@ Linear stability theory asks whether small disturbances of a steady flow grow or
 - [Inviscid normal modes of plane Couette flow](inviscid-normal-modes-of-plane-couette-flow.md)
 - [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md)
 - [Squire modes of a viscous parallel shear flow decay](squire-modes-of-a-viscous-parallel-shear-flow-decay.md)
+- [Inviscid lift-up of streamwise-independent disturbances](inviscid-lift-up-of-streamwise-independent-disturbances.md)
