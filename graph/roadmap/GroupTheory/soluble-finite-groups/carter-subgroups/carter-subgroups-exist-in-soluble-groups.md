@@ -16,7 +16,7 @@ Every finite soluble group $G$ has a Carter subgroup: a nilpotent subgroup $K$ w
 - [Schur–Zassenhaus theorem: existence of complements](schur-zassenhaus-existence-of-complements.md)
 - [Normalizers and inverse images under surjective homomorphisms](normalizer-of-an-inverse-image.md)
 - [Maximal nilpotent lifts across a normal p-subgroup](maximal-nilpotent-lifts.md)
-- [Normalizer indices for lifts of coprime characteristic subgroups](normalizer-indices-for-coprime-lifts.md)
+- [Normalizer of a complement normalizer and its index](normalizer-of-a-complement-normalizer-and-its-index.md)
 - [Carter subgroup criterion](is-carter-subgroup-iff-normalizer-le.md)
 
 ## Expansion
