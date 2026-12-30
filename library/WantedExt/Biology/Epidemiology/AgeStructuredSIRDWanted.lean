@@ -15,6 +15,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdPeakReduction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdExponentialDecay
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputInvariance
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdLinearizedInfections
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdRelativeDegreeTwo
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -63,23 +64,6 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_input_exists (u : ℝ → Fin n → ℝ) (hu : ∀ t ≥ 0, ∀ k, 0 ≤ u t k)
     (hint : ∀ T ≥ 0, IntervalIntegrable u volume 0 T) (x₀ : State n) (h₀ : x₀ ∈ m.box) :
     ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn u x (Ici 0)
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that each infected output has relative degree
-two on `𝒟`. At every state its directional derivative along the controlled field is independent
-of the input. The directional derivative of its slope is affine in the corresponding input
-alone. All diagonal coefficients are nonzero precisely on `𝒟`, where the infected counts and
-slopes recover the susceptible counts.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates exponential stability in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_relative_degree_two (x : State n) :
-    (∀ (u : Fin n → ℝ) (k : Fin n),
-      HasDerivAt (fun t : ℝ => (x + t • m.field x u).1.2 k) (m.slope x k) 0 ∧
-      HasDerivAt (fun t : ℝ => m.slope (x + t • m.field x u) k)
-        (m.drift x k + m.coefficient x k * u k) 0) ∧
-    ((∀ k, m.coefficient x k ≠ 0) ↔ x ∈ m.domain) ∧
-    (x ∈ m.domain → ∀ k, x.1.1 k = (m.slope x k + m.removal k * x.1.2 k) / m.force x.1.2 k)
 
 variable (a : Gains n)
 
