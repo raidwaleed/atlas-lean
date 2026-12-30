@@ -15,6 +15,7 @@ public import Domains.Biology.Phylogenetics.GrovesGroveUnionConjectureEquiv
 public import Domains.Biology.Phylogenetics.GrovesIsGroveOfIsTwoOverlapGrove
 public import Domains.Biology.Phylogenetics.GrovesIsGroveIffIsTripartitionGrove
 public import Domains.Biology.Phylogenetics.GrovesStrictlyInformativeGroveUnionCounterexample
+public import Domains.Biology.Phylogenetics.GrovesInformativeGroveUnionCounterexample
 
 /-!
 # Testing groves and taking their unions
@@ -46,22 +47,5 @@ public theorem_wanted groveUnion_counterexample :
     IsGrove A ∧ IsGrove B ∧ (A ∩ B).Nonempty ∧ ¬ IsGrove (A ∪ B) ∧
       ¬ MaximalGrovesPartition (IsGrove (α := ℕ)) ∧ ¬ GroveUnionClosed (IsGrove (α := ℕ)) ∧
       ¬ MaximalGrovesDisjoint (IsGrove (α := ℕ))
-
-/-- For natural-number taxa the families `{{1,2,3},{2,3,4},{4}}` and `{{4,5,6},{5,6,7},{4}}`
-are informative groves sharing a member, but their union is not an informative grove.
-Union closure fails for informative groves. The source does not prove the two further claims
-that nonempty maximal informative groves need not partition the database and that distinct
-maximal informative groves need not be disjoint.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Proposition 3.11 and its proof)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted informativeGroveUnion_counterexample :
-    let A : Finset (Finset ℕ) := {{1, 2, 3}, {2, 3, 4}, {4}}
-    let B : Finset (Finset ℕ) := {{4, 5, 6}, {5, 6, 7}, {4}}
-    IsInformativeGrove A ∧ IsInformativeGrove B ∧ (A ∩ B).Nonempty ∧
-      ¬ IsInformativeGrove (A ∪ B) ∧
-      ¬ MaximalGrovesPartition (IsInformativeGrove (α := ℕ)) ∧
-      ¬ GroveUnionClosed (IsInformativeGrove (α := ℕ)) ∧
-      ¬ MaximalGrovesDisjoint (IsInformativeGrove (α := ℕ))
 
 end Domains.Biology.Phylogenetics.Groves
