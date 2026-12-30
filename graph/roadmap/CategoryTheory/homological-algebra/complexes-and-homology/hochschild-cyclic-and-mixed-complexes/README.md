@@ -15,6 +15,7 @@ Hochschild chain complexes with unital and nonunital coefficients, mixed complex
 - [Mixed complexes](mixed-complexes/README.md)
 - [Mixed complexes from their original degree-one zero homotopy](mixed-complexes-from-their-original-degree-one-z/README.md)
 - [Natural-number indexed SBI diagrams](natural-number-indexed-sbi-diagrams/README.md)
+- [Negative and periodic cyclic homology](negative-and-periodic-cyclic-homology/README.md)
 - [Nonunital coefficient representations and unitization](nonunital-coefficient-representations-and-unitiz/README.md)
 - [Nonunital Hochschild coefficient maps](nonunital-hochschild-coefficient-maps/README.md)
 - [The actual two-degree tail of a mixed Connes complex](the-actual-two-degree-tail-of-a-mixed-connes-com/README.md)
