@@ -8,6 +8,7 @@ Equations, E-algebras and the equational calculus, Birkhoff's completeness theor
 - [Derivability from no equations is syntactic equality](least-equational-theory.md)
 - [Consequences of balanced identities are balanced](consequences-of-balanced-identities-are-balanced.md)
 - [Consequences of regular equations are regular](consequences-of-regular-identities-are-regular.md)
+- [Terms form the free algebra of a signature](terms-form-the-free-algebra-of-a-signature.md)
 - [The term algebra modulo E is an E-algebra](term-algebra-modulo-an-equational-theory.md)
 - [Birkhoff's completeness theorem for equational logic](birkhoff-s-completeness-theorem.md)
 - [Quasiequations of a variety and congruences of its quotient term algebra](quasiequations-and-congruences-of-the-quotient-term-algebra.md)

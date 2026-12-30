@@ -3,6 +3,7 @@
 ## Category Theory
 
 - [Dialgebra](dialgebra.md)
+- [Algebras of an endofunctor](algebras-of-an-endofunctor.md)
 
 ## Dialgebra
 
