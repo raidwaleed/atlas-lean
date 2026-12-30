@@ -6,6 +6,7 @@ Linear stability theory asks whether small disturbances of a steady flow grow or
 - [Plateau–Rayleigh instability of an inviscid liquid jet](plateau-rayleigh-instability-of-an-inviscid-liquid-jet.md)
 - [Squire's theorem for inviscid parallel shear flows](squire-s-theorem-for-inviscid-parallel-shear-flows.md)
 - [Inviscid normal modes of plane Couette flow](inviscid-normal-modes-of-plane-couette-flow.md)
+- [Howard's semicircle theorem for stably stratified shear flow](howard-s-semicircle-theorem-for-stably-stratified-shear-flow.md)
 - [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md)
 - [Squire modes of a viscous parallel shear flow decay](squire-modes-of-a-viscous-parallel-shear-flow-decay.md)
 - [Inviscid lift-up of streamwise-independent disturbances](inviscid-lift-up-of-streamwise-independent-disturbances.md)
