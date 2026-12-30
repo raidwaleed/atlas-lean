@@ -3,6 +3,7 @@
 The Ekedahl–Lando–Shapiro–Vainshtein formula for simple Hurwitz numbers, with the steps of Graber and Vakil's proof: Hurwitz numbers as integrals over the Hurwitz component of the branch locus in the space of stable maps to the projective line, the multiplicity of that component, the localization of the integral to one fixed locus of the torus action, and the contribution of that fixed locus.
 
 - [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-for-simple-hurwitz-numbers.md)
+- [The point class cut out by prescribed finite branch values](point-class-of-prescribed-branch-values.md)
 - [Simple Hurwitz numbers as integrals over the Hurwitz component of the branch locus](hurwitz-numbers-as-branch-morphism-integrals.md)
 - [Multiplicity of the Hurwitz component in the branch locus](multiplicity-of-the-hurwitz-component.md)
 - [Ordered transpositions for a fixed cycle](ordered-transpositions-for-a-fixed-cycle.md)
