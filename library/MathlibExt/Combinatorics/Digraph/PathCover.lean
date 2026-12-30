@@ -173,20 +173,6 @@ noncomputable def maxAntichainSize (D : Digraph V) [Fintype V]
   @MathlibExt.Combinatorics.Order.DilworthWanted.maxAntichainSize V _
     (toPartialOrder D hD)
 
-/-- Consecutive adjacency upgrades to pairwise adjacency along a transitive
-digraph: the head of a chain reaches every later vertex by composing arcs. -/
-private theorem pairwise_of_isChain (D : Digraph V) (hD : IsTransitiveDAG D)
-    {l : List V} (h : List.IsChain D.Adj l) : List.Pairwise D.Adj l := by
-  induction h with
-  | nil => exact List.Pairwise.nil
-  | singleton a => exact List.pairwise_singleton _ a
-  | cons_cons hab _ ih =>
-    rw [List.pairwise_cons]
-    refine ⟨fun c hc => ?_, ih⟩
-    rcases List.mem_cons.mp hc with rfl | hcl
-    · exact hab
-    · exact hD.trans _ _ _ hab ((List.pairwise_cons.mp ih).1 c hcl)
-
 /-- Paths are chains in the reachability order: consecutive arcs compose (by
 transitivity) to pairwise reachability, hence pairwise comparability. Stated
 through `toPartialOrder` (see `toPartialOrder_le`) so downstream users never
@@ -196,26 +182,11 @@ theorem isChain_of_isPath (D : Digraph V) (hD : IsTransitiveDAG D)
     @IsChain V (toPartialOrder D hD).le (s : Set V) := by
   classical
   obtain ⟨l, -, hch, -, rfl⟩ := h
-  have hpw := pairwise_of_isChain D hD hch
-  have chain : ∀ (l : List V),
-      List.Pairwise D.Adj l →
-        @IsChain V (toPartialOrder D hD).le (l.toFinset : Set V) := by
-    intro l
-    induction l with
-    | nil =>
-      intro _
-      rw [List.toFinset_nil, Finset.coe_empty]
-      exact IsChain.empty
-    | cons x l ih =>
-      intro hpw
-      rw [List.pairwise_cons] at hpw
-      rw [List.toFinset_cons, Finset.coe_insert]
-      refine IsChain.insert (ih hpw.2) ?_
-      intro b hb hxb
-      have hb' : b ∈ l := List.mem_toFinset.mp (Finset.mem_coe.mp hb)
-      change (x = b ∨ D.Adj x b) ∨ (toPartialOrder D hD).le b x
-      exact Or.inl (Or.inr (hpw.1 b hb'))
-  exact chain l hpw
+  let _ord := toPartialOrder D hD
+  have : Trans D.Adj D.Adj D.Adj := ⟨hD.trans _ _ _⟩
+  have : Std.Symm fun x y : V => x ≤ y ∨ y ≤ x := ⟨fun _ _ => Or.symm⟩
+  rw [List.coe_toFinset]
+  exact (hch.pairwise.imp fun hxy => Or.inl (Or.inr hxy)).set_pairwise
 
 /-- Nonempty chains in the reachability order are paths: a chain lists in
 reachability order by peeling off a minimal element, and the minimal element
@@ -227,68 +198,24 @@ theorem isPath_of_isChain (D : Digraph V) (hD : IsTransitiveDAG D)
     (h : @IsChain V (toPartialOrder D hD).le (s : Set V)) : IsPath D s := by
   classical
   let _ord := toPartialOrder D hD
-  refine Finset.strongInduction
-    (p := fun s : Finset V => s.Nonempty →
-      @IsChain V (toPartialOrder D hD).le (s : Set V) → IsPath D s)
-    (fun s IH hs h => ?_) s hs h
-  obtain ⟨x, hxmin⟩ := Finset.exists_minimal hs
-  have hxmem : x ∈ s := hxmin.1
-  have hxprop : ∀ ⦃y⦄, y ∈ s → y ≤ x → x ≤ y := hxmin.2
-  have hchain := h
-  unfold IsChain Set.Pairwise at hchain
-  have hxle : ∀ y ∈ s, x = y ∨ D.Adj x y := by
-    intro y hy
-    by_cases hxy : x = y
-    · exact Or.inl hxy
-    · have hcomp :=
-        hchain (Finset.mem_coe.mpr hxmem) (Finset.mem_coe.mpr hy) hxy
-      rcases hcomp with hcomp | hcomp
-      · exact hcomp
-      · have hyx : y ≤ x := hcomp
-        have hxy' : x ≤ y := hxprop hy hyx
-        exact hxy'
-  have hsub : (↑(s.erase x) : Set V) ⊆ ↑s :=
-    Finset.coe_subset.mpr (Finset.erase_subset x s)
-  have hchain' : @IsChain V (toPartialOrder D hD).le ↑(s.erase x) :=
-    IsChain.mono hsub h
-  by_cases htail : (s.erase x).Nonempty
-  · obtain ⟨l, hnod, hch, hne, hl⟩ :=
-      IH (s.erase x) (Finset.erase_ssubset hxmem) htail hchain'
-    refine ⟨x :: l, ?_, ?_, List.cons_ne_nil _ _, ?_⟩
-    · rw [List.nodup_cons]
-      refine ⟨?_, hnod⟩
-      intro hxl
-      rw [← List.mem_toFinset, hl, Finset.mem_erase] at hxl
-      exact hxl.1 rfl
-    · clear hne
-      revert hnod hl hch
-      cases l with
-      | nil =>
-        intro _ _ _
-        exact List.isChain_singleton x
-      | cons y l' =>
-        intro _ hch hl
-        rw [List.isChain_cons_cons]
-        refine ⟨?_, hch⟩
-        have hb2 : y ∈ s.erase x := by
-          rw [← hl]
-          exact List.mem_toFinset.mpr (List.mem_cons.mpr (Or.inl rfl))
-        have hbs : y ∈ s := Finset.mem_of_mem_erase hb2
-        have hbx : y ≠ x := (Finset.mem_erase.mp hb2).1
-        have hle := hxle y hbs
-        rcases hle with hxy | hadj
-        · exact absurd hxy.symm hbx
-        · exact hadj
-    · rw [List.toFinset_cons, hl]
-      exact Finset.insert_erase hxmem
-  · have hempty : s.erase x = ∅ := Finset.not_nonempty_iff_eq_empty.mp htail
-    have hsing : s = {x} := by
-      rw [← Finset.insert_erase hxmem, hempty, Finset.insert_empty]
-    subst hsing
-    refine ⟨[x], List.nodup_singleton x, List.isChain_singleton x,
-      List.cons_ne_nil _ _, ?_⟩
-    ext y
-    simp
+  suffices H : ∃ l : List V, l.Nodup ∧ List.IsChain D.Adj l ∧ l.toFinset = s by
+    obtain ⟨l, hnd, hch, hl⟩ := H
+    exact ⟨l, hnd, hch, (List.toFinset_nonempty_iff l).mp (hl ▸ hs), hl⟩
+  clear hs
+  induction s using Finset.strongInduction with
+  | H s ih =>
+    obtain rfl | hs := s.eq_empty_or_nonempty
+    · exact ⟨[], List.nodup_nil, List.isChain_nil, List.toFinset_nil⟩
+    obtain ⟨x, hx⟩ := s.exists_minimal hs
+    obtain ⟨l, hnd, hch, hl⟩ := ih (s.erase x) (Finset.erase_ssubset hx.prop)
+      (h.mono (Finset.coe_subset.mpr (s.erase_subset x)))
+    have hmem {y : V} : y ∈ l ↔ y ≠ x ∧ y ∈ s := by
+      rw [← List.mem_toFinset, hl, Finset.mem_erase]
+    refine ⟨x :: l, List.nodup_cons.mpr ⟨fun hxl => (hmem.mp hxl).1 rfl, hnd⟩,
+      hch.cons fun y hy => ?_, by rw [List.toFinset_cons, hl, Finset.insert_erase hx.prop]⟩
+    obtain ⟨hyx, hys⟩ := hmem.mp (List.mem_of_mem_head? hy)
+    have hxy : x ≤ y := (h hx.prop hys hyx.symm).elim id (hx.le_of_le hys)
+    exact hxy.resolve_left hyx.symm
 
 /-- Every path cover is a chain cover (forgetting disjointness). -/
 private theorem isChainCover_of_pathCover (D : Digraph V) (hD : IsTransitiveDAG D)
