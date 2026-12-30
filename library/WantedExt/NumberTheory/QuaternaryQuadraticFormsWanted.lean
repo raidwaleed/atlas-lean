@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.QuaternaryQuadraticFormsQMulRamanujanFOneThreeFiveFifteen
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
@@ -126,22 +127,6 @@ public theorem_wanted quaternaryRep_one_one_fifteen_fifteen_three_three_five_fiv
             + 12 * σdiv 12 n - 5 * σdiv 5 n + 10 * σdiv 10 n - 20 * σdiv 20 n
             - 15 * σdiv 15 n + 30 * σdiv 30 n - 60 * σdiv 60 n)
           + 3 / 2 * a₁ n + a₂ n + 6 * a₃ n
-
-/-- **A product identity for Ramanujan's $f(q)f(q^3)f(q^5)f(q^{15})$.** Let $q$ be a complex
-number with $|q| < 1$. Write $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let
-$f(x) = \prod_{m \ge 1} (1 - (-x)^m) = (-x; -x)_\infty$ be Ramanujan's function. Then
-$$
-q f(q) f(q^3) f(q^5) f(q^{15}) = q f_1 f_3 f_5 f_{15} + 2q^2 f_2 f_6 f_{10} f_{30} +
-4q^4 f_4 f_{12} f_{20} f_{60}.
-$$
-
-Source: K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25
-(2025), Article A24, Lemma 4.3. -/
-public theorem_wanted q_mul_ramanujanF_one_three_five_fifteen (q : ℂ) (hq : ‖q‖ < 1) :
-    q * 𝔣 (-q) * 𝔣 (-q ^ 3) * 𝔣 (-q ^ 5) * 𝔣 (-q ^ 15) =
-      q * 𝔣 q * 𝔣 (q ^ 3) * 𝔣 (q ^ 5) * 𝔣 (q ^ 15)
-        + 2 * q ^ 2 * 𝔣 (q ^ 2) * 𝔣 (q ^ 6) * 𝔣 (q ^ 10) * 𝔣 (q ^ 30)
-        + 4 * q ^ 4 * 𝔣 (q ^ 4) * 𝔣 (q ^ 12) * 𝔣 (q ^ 20) * 𝔣 (q ^ 60)
 
 end
 
