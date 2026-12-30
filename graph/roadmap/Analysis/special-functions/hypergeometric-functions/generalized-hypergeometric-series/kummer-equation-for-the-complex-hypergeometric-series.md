@@ -18,7 +18,9 @@ $$
 - [Generalized hypergeometric coefficient](generalized-hypergeometric-coefficient.md)
 - [Summability of the generalized hypergeometric series](summable-hypergeometric.md)
 - [Admissible lower parameters](lower-parameters-admissible.md)
-- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+- [The rising factorial as a polynomial over a semiring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [A derivative vector at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/a-derivative-vector-at-a-point.md), for the complex derivatives $w'$ and $w''$
 
 ## Proof depends on
 
@@ -26,14 +28,12 @@ $$
 - [Global sum of a regularized confluent hypergeometric series](../regularized-hypergeometric-series/has-sum-regularized-hgfun-singleton.md)
 - [Recurrence of the gamma function](../../gamma-function/gamma-function-recurrence.md)
 - [The complex gamma function has no zeros away from its poles](../../gamma-function/gamma-function-no-zeros.md)
+- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
+- [Derivative series of a locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/deriv.md), for the second derivative
 
 ## Related topics
 
 - [Kummer's confluent hypergeometric function](confluent-hypergeometric.md)
-
-## Expansion
-
-Convert the regularized coefficients to ordinary ones using the gamma recurrence, with admissibility excluding the poles. Justify twice differentiating the series on every disk. Compare successive coefficients in the differential equation, including its constant term.
 
 ## Sources
 
