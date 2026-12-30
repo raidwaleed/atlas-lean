@@ -24,4 +24,4 @@ Thus $\sin(sB)/B$ denotes a bounded spectral multiplier, not multiplication by a
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 46, Theorem 46.1, equation (46.2), and the notation for the square root immediately after (46.3), printed p. 967; the same sine operator occurs in §46.2, Theorem 46.5, p. 971.
+- Bruce K. Driver, *Analysis Tools with Applications*, UC San Diego lecture notes, June 9, 2003, Chapter 46, Theorem 46.1, equation (46.2), and the notation for the square root immediately after (46.3), printed p. 967; the same sine operator occurs in §46.2, Theorem 46.5, p. 971.

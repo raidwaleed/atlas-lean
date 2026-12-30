@@ -47,8 +47,8 @@ $\|x_j - b(\mu_*)\| \to 0$. The definition does not use that $X$ and $Y$ are com
 spaces, that $F$ and $b$ are smooth, that $I$ is an open interval, or that $F(b(\mu), \mu) = 0$
 for $\mu \in I$.
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, (13.33) and the
-branch and bifurcation definitions following it, printed p. 399)][hunter2001applied] (not read;
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13,
+§13.4, (13.33) and the branch and bifurcation definitions following it, printed p. 399 (not read;
 unverified). -/
 def IsBifurcationPoint (F : X × ℝ → Y) {I : Set ℝ} (b : I → X) (μs : I) : Prop :=
   ∃ (x : ℕ → X) (μ : ℕ → I), (∀ j, F (x j, μ j) = 0 ∧ x j ≠ b (μ j)) ∧

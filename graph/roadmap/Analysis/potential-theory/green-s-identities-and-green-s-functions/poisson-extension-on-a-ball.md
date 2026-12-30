@@ -45,4 +45,4 @@ Attach the harmonicity of the integrated ball kernel in the interior and the uni
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925, referring back to §43.3, p. 921; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925, referring back to §43.3, p. 921; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.

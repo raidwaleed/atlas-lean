@@ -28,7 +28,7 @@ Then $u\in C^2(\mathbb R\times\mathbb R^3)$, $u_{tt}=\Delta_xu$, $u(0,x)=f(x)$ a
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=727), UCSD lecture notes, June 9, 2003, §33.4, (33.20) and Proposition 33.4, pp. 713–715, with §32.5, Example 32.19, p. 693 (first proof).
+- B. K. Driver, *Analysis Tools with Applications*, Part 1, UCSD lecture notes, June 9, 2003, §33.4, (33.20) and Proposition 33.4, pp. 713–715, with §32.5, Example 32.19, p. 693 (first proof).
 
 ## Related topics
 

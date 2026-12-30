@@ -33,7 +33,7 @@ Attach the growing Gaussian barrier that solves the heat equation on each short 
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.3, Theorem 45.18, p. 959; proof and (45.10)–(45.11), pp. 959–961.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, §45.3, Theorem 45.18, p. 959; proof and (45.10)–(45.11), pp. 959–961.
 
 ## Related topics
 

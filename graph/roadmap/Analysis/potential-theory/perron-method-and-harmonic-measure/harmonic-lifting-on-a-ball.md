@@ -27,7 +27,7 @@ Then $L_Bv$ is continuous on $\overline\Omega$ and subharmonic on $\Omega$, and 
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UCSD lecture notes, June 9, 2003, §43.5, Notation 43.35 and Proposition 43.36(1)–(3), pp. 926–927; §43.1, Theorem 43.12, p. 904, and Definition 43.19, p. 910; §43.4, Theorem 43.32, p. 923.
+- Bruce K. Driver, *Analysis Tools with Applications*, UCSD lecture notes, June 9, 2003, §43.5, Notation 43.35 and Proposition 43.36(1)–(3), pp. 926–927; §43.1, Theorem 43.12, p. 904, and Definition 43.19, p. 910; §43.4, Theorem 43.32, p. 923.
 
 ## Related topics
 

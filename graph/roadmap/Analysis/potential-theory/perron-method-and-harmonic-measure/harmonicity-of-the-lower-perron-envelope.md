@@ -33,7 +33,7 @@ The lower Perron envelope $P_f$ is harmonic on $\Omega$. At each boundary point 
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UCSD lecture notes, June 9, 2003, §43.5, equation (43.44), p. 926, and Theorem 43.37, pp. 927–928; §43.1, Corollary 43.18 and Definition 43.19, p. 910, and Corollary 43.24, p. 913.
+- Bruce K. Driver, *Analysis Tools with Applications*, UCSD lecture notes, June 9, 2003, §43.5, equation (43.44), p. 926, and Theorem 43.37, pp. 927–928; §43.1, Corollary 43.18 and Definition 43.19, p. 910, and Corollary 43.24, p. 913.
 - John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, revision of June 18, 2014, §4.13, “Perron’s method,” p. 117 (overview).
 
 ## Related topics

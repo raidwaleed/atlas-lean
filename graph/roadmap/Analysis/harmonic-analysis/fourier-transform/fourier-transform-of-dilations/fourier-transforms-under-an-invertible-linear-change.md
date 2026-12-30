@@ -35,7 +35,7 @@ Proof prerequisites:
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=698), UC San Diego lecture notes, June 9, 2003, Chapter 32, Notation 32.1, printed p. 683; §32.1, Definition 32.2, (32.2)–(32.3), and Theorem 32.3(5), printed p. 684; linear substitution in the proof, printed p. 685.
+- Bruce K. Driver, *Analysis Tools with Applications*, Part I, UC San Diego lecture notes, June 9, 2003, Chapter 32, Notation 32.1, printed p. 683; §32.1, Definition 32.2, (32.2)–(32.3), and Theorem 32.3(5), printed p. 684; linear substitution in the proof, printed p. 685.
 
 ## Related topics
 

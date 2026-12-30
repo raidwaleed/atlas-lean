@@ -33,8 +33,8 @@ $c_\alpha$ indexed by $\alpha \in \mathbb{N}_0^n$ such that $B_r(x_0) \subseteq 
 for every $x$ in that ball, the sums of $c_\alpha (x-x_0)^\alpha$ over
 $\sum_i \alpha_i \le k$ tend to $u(x)$ as $k \to \infty$.
 
-Source: [J. K. Hunter, *Notes on Partial Differential Equations*
-(18 June 2014, §1.8, p. 11)][hunter2014pde] (not read; unverified). -/
+Source: J. K. Hunter, *Notes on Partial Differential Equations*, University of California, Davis,
+18 June 2014, §1.8, p. 11 (not read; unverified). -/
 def Real.AnalyticOnByMonomials {n : ℕ+} (Ω : TopologicalSpace.Opens (E n)) (u : Ω → ℝ) : Prop :=
   ∀ x₀ : Ω, ∃ (c : (Fin n → ℕ) → ℝ) (r : ℝ), 0 < r ∧
     ∃ h : Metric.ball (x₀ : E n) r ⊆ (Ω : Set (E n)),

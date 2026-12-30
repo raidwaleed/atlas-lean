@@ -27,4 +27,4 @@ Attach the sine-quotient expression for the Dirichlet kernel and the resulting l
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=616), UC San Diego lecture notes, June 9, 2003, §28.1.1, definition of the Dirichlet kernel, p. 602; proof of Proposition 28.11, (28.3) and the estimate following it, p. 603; proof of Lemma 28.12, final paragraph after (28.4), p. 604.
+- Bruce K. Driver, *Analysis Tools with Applications*, Part I, UC San Diego lecture notes, June 9, 2003, §28.1.1, definition of the Dirichlet kernel, p. 602; proof of Proposition 28.11, (28.3) and the estimate following it, p. 603; proof of Lemma 28.12, final paragraph after (28.4), p. 604.

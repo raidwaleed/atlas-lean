@@ -43,4 +43,4 @@ $$
 
 ## Sources
 
-- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California San Diego (file dated June 9, 2003), Theorem 37.11 and Eqs. (37.17)–(37.18), §37.1.1, pp. 794–796, in the [author's copy of Parts XI and after](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf); the flow $e^{tC}(x) = \varphi_t(x)$ and its domain $\mathcal{D}(C)$ are Notation 6.15, p. 117, Theorem 6.21, p. 120, and §6.6, p. 121, in the [author's copy of Parts I–X](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf).
+- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California San Diego (file dated June 9, 2003), Theorem 37.11 and Eqs. (37.17)–(37.18), §37.1.1, pp. 794–796, in part 2 of the notes (Parts XI and after); the flow $e^{tC}(x) = \varphi_t(x)$ and its domain $\mathcal{D}(C)$ are Notation 6.15, p. 117, Theorem 6.21, p. 120, and §6.6, p. 121, in part 1 of the notes (Parts I–X).

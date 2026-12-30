@@ -36,8 +36,8 @@ Each derivative is taken within $[0,1]$, one-sided at the endpoints and zero whe
 not exist. Outside the interval both derivative terms vanish, leaving $\overline{c(x)}v(x)$.
 This expression imposes no boundary conditions and specifies no operator domain.
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(§10.2, (10.4), Proposition 10.8, (10.5), pp. 249–251) (not read; unverified)][hunter2001applied].
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §10.2, (10.4),
+Proposition 10.8, (10.5), pp. 249–251 (not read; unverified).
 -/
 noncomputable def formalAdjoint (a b c v : ℝ → ℂ) (x : ℝ) : ℂ :=
   iteratedDerivWithin 2 (fun t => conj (a t) * v t) (Icc 0 1) x -

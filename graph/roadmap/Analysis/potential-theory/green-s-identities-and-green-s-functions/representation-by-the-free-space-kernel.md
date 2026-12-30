@@ -39,5 +39,5 @@ In dimensions $n\ge 2$, use the shrinking-sphere average limit for the inner bou
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, Proposition 43.2 and Notation 43.3, pp. 897–898; Chapter 43, Theorem 43.5, equation (43.8), p. 899, with the punctured-region proof on pp. 899–902.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego, June 9, 2003, Chapter 43, Proposition 43.2 and Notation 43.3, pp. 897–898; Chapter 43, Theorem 43.5, equation (43.8), p. 899, with the punctured-region proof on pp. 899–902.
 - John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates).

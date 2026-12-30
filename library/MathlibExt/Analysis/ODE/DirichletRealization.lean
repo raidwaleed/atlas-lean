@@ -40,8 +40,8 @@ The definition puts no condition on the coefficient `a`. The source takes `a` po
 
 ## References
 
-* [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-  (§10.2–§10.3, pp. 249–256)][hunter2001applied]
+* J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §10.2–§10.3,
+  pp. 249–256
 -/
 
 open Set
@@ -64,8 +64,8 @@ $$D(A_D) = \{u \in C^2(I;\mathbb{C}) : u(0) = u(1) = 0\},$$
 
 defined by $A_D u = Lu$ for $u \in D(A_D)$.
 
-Source: introduced here, for the operator of [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(§10.3, the domain displayed before (10.11), p. 253)][hunter2001applied], which is defined there
+Source: introduced here, for the operator of J. K. Hunter and B. Nachtergaele, *Applied Analysis*,
+World Scientific, 2001, §10.3, the domain displayed before (10.11), p. 253, which is defined there
 for the expression $au'' + bu' + cu$ of (10.4) with smooth enough coefficients and $a > 0$
 (§10.2, pp. 249–250), and is used there with continuous coefficients and $a$ nowhere zero
 (at (10.19), p. 256). -/

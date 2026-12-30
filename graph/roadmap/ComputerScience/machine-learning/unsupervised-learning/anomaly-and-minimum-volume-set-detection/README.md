@@ -31,7 +31,7 @@ Minimum-volume sets and generalized quantiles, one-class SVM consistency, the cl
 - [Consistency of split nearest-neighbour ranks at interior points](consistency-of-split-nearest-neighbour-ranks-at-interior-points.md)
 - [Limiting size and power of the independent split-score test](limiting-size-and-power-of-the-independent-split-score-test.md)
 - [Polonik's minimum volume sets and generalized quantile processes](minimum-volume-sets-and-generalized-quantiles.md)
-- [Rigollet-Vert optimal rates for plug-in density level set estimators](plug-in-density-level-set-rates.md)
+- [Rigollet-Vert rates for plug-in density level set estimators](plug-in-density-level-set-rates.md)
 - [Local pointwise convergence of a density estimator](local-pointwise-convergence-of-a-density-estimator.md)
 - [Symmetric-difference loss off the density plateau](symmetric-difference-loss-off-the-density-plateau.md)
 - [Dyadic excess-mass bound near the density level](dyadic-excess-mass-bound-near-the-density-level.md)

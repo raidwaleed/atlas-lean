@@ -35,4 +35,4 @@ $$
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 44, Theorem 44.13, item 2 and equation (44.10), printed p. 939 (hypotheses on p. 938); the maximum of the scalar multiplier is computed at the end of the proof on p. 939.
+- Bruce K. Driver, *Analysis Tools with Applications*, UC San Diego lecture notes, June 9, 2003, Chapter 44, Theorem 44.13, item 2 and equation (44.10), printed p. 939 (hypotheses on p. 938); the maximum of the scalar multiplier is computed at the end of the proof on p. 939.

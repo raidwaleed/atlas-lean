@@ -41,4 +41,4 @@ solves the forced wave equation with zero initial displacement and velocity: $u(
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 46, §46.2, equation (46.6), printed p. 970, and Theorem 46.5, printed p. 971, with the differentiation calculation ending on p. 972; the operator hypotheses are those of Theorem 46.1, p. 967.
+- Bruce K. Driver, *Analysis Tools with Applications*, UC San Diego lecture notes, June 9, 2003, Chapter 46, §46.2, equation (46.6), printed p. 970, and Theorem 46.5, printed p. 971, with the differentiation calculation ending on p. 972; the operator hypotheses are those of Theorem 46.1, p. 967.

@@ -23,7 +23,7 @@ Its monoid uses the sheafified tensor on `Y`, not a monoidal structure on the in
 * [A. D’Agnolo and M. Kashiwara, *Riemann-Hilbert correspondence for holonomic D-modules*
   (§2.2)][dagnoloKashiwara2016RiemannHilbert] (not read; unverified).
 * [M. Kashiwara and P. Schapira, *Sheaves on Manifolds*
-  (§2.3)][kashiwaraSchapira1990Sheaves] (not read; unverified).
+  (§2.3)][kashiwaraSchapira1990sheaves] (not read; unverified).
 -/
 
 @[expose] public noncomputable section

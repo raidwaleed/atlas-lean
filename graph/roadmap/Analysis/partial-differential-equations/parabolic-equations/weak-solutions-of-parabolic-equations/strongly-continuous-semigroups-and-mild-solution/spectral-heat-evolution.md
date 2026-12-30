@@ -42,4 +42,4 @@ $$
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 44, Theorem 44.13, equations (44.8)–(44.9) and item 1, printed pp. 938–939; identification by spectral multiplication in the proof on p. 939.
+- Bruce K. Driver, *Analysis Tools with Applications*, UC San Diego lecture notes, June 9, 2003, Chapter 44, Theorem 44.13, equations (44.8)–(44.9) and item 1, printed pp. 938–939; identification by spectral multiplication in the proof on p. 939.

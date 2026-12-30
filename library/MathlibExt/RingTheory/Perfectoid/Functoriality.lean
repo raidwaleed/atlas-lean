@@ -59,7 +59,7 @@ isomorphism), and shows that Fontaine's `θ` commutes with them.
 
 * [Bhatt, *Lecture notes for a class on perfectoid spaces*.
   Remark 6.1.7](https://www.math.ias.edu/~bhatt/teaching/mat679w17/lectures.pdf)
-* [Fontaine, *Le corps des périodes p-adiques*][fontaine1994corps], Exposé II
+* [Fontaine, *Le corps des périodes p-adiques*][fontaine1994periodes], Exposé II
 -/
 
 @[expose] public noncomputable section

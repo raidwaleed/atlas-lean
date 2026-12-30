@@ -30,4 +30,4 @@ For each $t>0$ the formula identifies $u(t)$ as an element of $L^2(\mathbb R^3)$
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=201), UCSD lecture notes, June 9, 2003, §47.3, (47.9), pp. 979–980; §46.2, Theorem 46.5, pp. 971–972 (graph-norm hypothesis); (47.2)–(47.4), p. 973 (spatial Fourier representation).
+- B. K. Driver, *Analysis Tools with Applications*, Part 2, UCSD lecture notes, June 9, 2003, §47.3, (47.9), pp. 979–980; §46.2, Theorem 46.5, pp. 971–972 (graph-norm hypothesis); (47.2)–(47.4), p. 973 (spatial Fourier representation).

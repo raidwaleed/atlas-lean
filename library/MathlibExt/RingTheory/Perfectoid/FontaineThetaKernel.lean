@@ -47,7 +47,7 @@ show that `p` is a non-zero-divisor modulo every `ξ ^ n`, and that `W(𝓞_ℂ_
 
 ## References
 
-* [J.-M. Fontaine, *Le corps des périodes p-adiques*][fontaine1994corps], Astérisque 223 (1994),
+* [J.-M. Fontaine, *Le corps des périodes p-adiques*][fontaine1994periodes], Astérisque 223 (1994),
   Exposé II, §2.3.3 p. 78 and §4.1.2 p. 83.
 -/
 

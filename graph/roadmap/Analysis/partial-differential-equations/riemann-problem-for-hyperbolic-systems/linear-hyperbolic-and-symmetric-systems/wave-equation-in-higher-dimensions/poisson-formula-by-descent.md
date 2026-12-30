@@ -31,4 +31,4 @@ This function belongs to $C^2(\mathbb R\times\mathbb R^2)$ and solves $u_{tt}=\D
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=729), UCSD lecture notes, June 9, 2003, §33.4, descent after Proposition 33.4 and Proposition 33.5, pp. 715–717.
+- B. K. Driver, *Analysis Tools with Applications*, Part 1, UCSD lecture notes, June 9, 2003, §33.4, descent after Proposition 33.4 and Proposition 33.5, pp. 715–717.

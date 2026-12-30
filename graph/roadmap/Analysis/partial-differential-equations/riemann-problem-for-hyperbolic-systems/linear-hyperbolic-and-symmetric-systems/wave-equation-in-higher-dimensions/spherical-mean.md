@@ -18,5 +18,5 @@ Statement prerequisites:
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=199), UCSD lecture notes, June 9, 2003, §47.2, first display, p. 977 (signed parameter), and §47.4, Theorem 47.6, p. 981 (arbitrary dimension and centre).
-- B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=231), UCSD lecture notes, June 9, 2003, §9.4, Definition 9.34, p. 217 (surface measure).
+- B. K. Driver, *Analysis Tools with Applications*, Part 2, UCSD lecture notes, June 9, 2003, §47.2, first display, p. 977 (signed parameter), and §47.4, Theorem 47.6, p. 981 (arbitrary dimension and centre).
+- B. K. Driver, *Analysis Tools with Applications*, Part 1, UCSD lecture notes, June 9, 2003, §9.4, Definition 9.34, p. 217 (surface measure).

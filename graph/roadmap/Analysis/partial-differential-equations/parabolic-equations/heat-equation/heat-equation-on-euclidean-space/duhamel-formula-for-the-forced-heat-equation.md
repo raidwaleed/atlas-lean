@@ -34,7 +34,7 @@ Attach the bounded-continuous initial trace in Driver’s Theorem 45.1 (pp. 949�
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, Theorem 45.1 and (45.3)–(45.4), pp. 949–950; Theorem 45.3, p. 951.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, Chapter 45, Theorem 45.1 and (45.3)–(45.4), pp. 949–950; Theorem 45.3, p. 951.
 
 ## Related topics
 

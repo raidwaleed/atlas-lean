@@ -23,4 +23,4 @@ Attach the divergence theorem on a ball and the polar integration formula used i
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=202), UCSD lecture notes, June 9, 2003, §47.4, Theorem 47.6 and its second proof, pp. 980–981.
+- B. K. Driver, *Analysis Tools with Applications*, Part 2, UCSD lecture notes, June 9, 2003, §47.4, Theorem 47.6 and its second proof, pp. 980–981.

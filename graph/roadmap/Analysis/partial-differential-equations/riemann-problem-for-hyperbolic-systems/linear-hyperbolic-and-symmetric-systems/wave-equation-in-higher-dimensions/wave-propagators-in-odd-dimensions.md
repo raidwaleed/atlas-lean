@@ -43,5 +43,5 @@ The power $D^0$ means the identity. At $t=0$ the sine propagator is zero and the
 ## Sources
 
 - Margit Rösler, [*A positive radial product formula for the Dunkl kernel*](https://doi.org/10.1090/S0002-9947-03-03235-5), Transactions of the American Mathematical Society 355 (2003), 2413–2438. For the radial integration step only, see arXiv:math/0210137v1, §6, Proposition 6.2, (6.2), p. 19 (spherical averages of bounded continuous test functions), and Examples 6.8(1), p. 22 (Gaussian measure and its radial density). The multiplicity is zero: see §1, pp. 3–4, for the spherical mean and §2.1, p. 6, after (2.5), for ordinary translation.
-- B. K. Driver, [*Analysis Tools with Applications*, Part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=206), UCSD lecture notes, June 9, 2003, §47.6.1, Theorem 47.12 and its derivation, pp. 984–986; (47.3)–(47.4), p. 973 (values at zero).
+- B. K. Driver, *Analysis Tools with Applications*, Part 2, UCSD lecture notes, June 9, 2003, §47.6.1, Theorem 47.12 and its derivation, pp. 984–986; (47.3)–(47.4), p. 973 (values at zero).
 - Bruce K. Driver, *Analysis Tools with Applications*, Part 2, UC San Diego lecture notes, June 9, 2003, §47.6.1 and Theorem 47.12 (not read; unverified).

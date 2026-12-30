@@ -23,4 +23,4 @@ Then $u$ is a polynomial in $x_1, \dots, x_n$ of degree at most $N$.
 
 ## Sources
 
-- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California, San Diego (2003), Corollary 43.17 (Liouville's theorem), §43.1, statement p. 909, proof p. 910, [author's copy, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf).
+- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California, San Diego (2003), Corollary 43.17 (Liouville's theorem), §43.1, statement p. 909, proof p. 910 (in part 2 of the notes).
