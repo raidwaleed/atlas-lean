@@ -10,7 +10,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [Mixed Post correspondence reduces to injectivity of four-state probabilistic automata](mixed-pcp-reduces-to-injectivity-of-four-state-automata.md)
 - [Stochastic resolvability of NFAs is undecidable](stochastic-resolvability-of-nfas-is-undecidable.md)
 - [Memoryless stochastic resolvers of nondeterministic automata](memoryless-stochastic-resolvers.md)
-- [Acceptance of every word with probability one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
+- [Acceptance of every word with probability at least one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
 - [Resolvability with threshold one quarter can force the uniform resolver](nfa-with-forced-uniform-resolver.md)
 - [The isolation problem is undecidable for linearly ambiguous probabilistic automata](isolation-for-linearly-ambiguous-probabilistic.md)
 - [Linear ambiguity of a probabilistic automaton](linear-ambiguity.md)
