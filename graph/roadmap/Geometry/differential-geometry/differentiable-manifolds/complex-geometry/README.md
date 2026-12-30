@@ -15,6 +15,7 @@ Manifolds with complex or almost complex structures and Riemann surfaces, with s
 - [Complex tori as complex manifolds](complex-tori-as-complex-manifolds/README.md)
 - [Complex tori of any dimension](complex-tori-of-any-dimension/README.md)
 - [Identity and open mapping theorems for holomorphic maps](identity-and-open-mapping-theorems-for-holomorph/README.md)
+- [Connected finite coverings of the punctured disc](finite-coverings-of-the-punctured-disc.md)
 - [Integrability of tangent summands on a rationally connected projective manifold](rationally-connected-tangent-summands-integrable.md)
 - [Multiplicity and ramification of holomorphic maps](multiplicity-and-ramification-of-holomorphic-map/README.md)
 - [Negatively pinched Hartogs domains](negatively-pinched-hartogs-domains/README.md)

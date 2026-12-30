@@ -10,7 +10,7 @@ This follows by substituting the cusp-chart expression for the hyperbolic area f
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Proof depends on

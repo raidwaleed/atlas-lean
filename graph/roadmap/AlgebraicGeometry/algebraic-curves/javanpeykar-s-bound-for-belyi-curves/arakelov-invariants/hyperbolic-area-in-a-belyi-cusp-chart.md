@@ -8,7 +8,7 @@ On the upper half-plane put $u=\gamma_\kappa^{-1}\tau$. The two coordinate descr
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 
 ## Sources
 

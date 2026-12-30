@@ -1,7 +1,7 @@
 # Bound for the Arakelov form in the cusp charts of a Belyi cover
 
 This node is still to be broken down. Let $\pi \colon Y \to X(2)$ be a
-[Belyi cover](../belyi-cover-of-x2.md) with $Y$ of positive genus $g$, let $y$ be a cusp of $Y$ with
+[Belyi cover](../belyi-covers-of-x2-and-their-cusp-charts.md) with $Y$ of positive genus $g$, let $y$ be a cusp of $Y$ with
 cusp chart $w_y \colon V_y \to B(0, 1)$, and write the
 [Arakelov $(1,1)$-form](../../arakelov-invariants-of-curves/arakelov-green-function.md) of $Y$ on $V_y$ as $\mu = i F_y \,
 dw_y \, d\overline{w_y}$. Then $F_y$ is subharmonic on $V_y$ and
@@ -10,7 +10,7 @@ $$0 \le F_y \le \frac{128 \exp(3\pi) (\deg \pi)^4}{\pi^2 g}.$$
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Proof depends on

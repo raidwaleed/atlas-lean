@@ -8,7 +8,7 @@ The height on this annulus is greater than $1/2$ and at most $2$. Since $z_\kapp
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 
 ## Sources
 

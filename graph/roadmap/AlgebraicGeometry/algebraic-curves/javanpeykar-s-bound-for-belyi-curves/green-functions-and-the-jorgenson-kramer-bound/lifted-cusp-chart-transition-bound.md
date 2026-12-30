@@ -12,7 +12,7 @@ Here the factor $d$ bounds the ramification index at $y'$, and $|w_{y'}|^{e_{y'}
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 
 ## Proof depends on
 
