@@ -20,6 +20,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdCompartmentLimit
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdGainInvariance
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdSaturatedAttraction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputExists
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdThresholdInvariance
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -66,21 +67,5 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_linearizing_local_solution (x₀ : State n) (h₀ : x₀ ∈ m.box ∩ m.domain) :
     ∃ T > 0, ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) ∧
       ∀ t ∈ Icc 0 T, x t ∈ m.domain
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that a smaller box is forward invariant.
-For positive thresholds satisfying `λ (∑ⱼ Mₖⱼ) sₖ ≤ γₖ iₖ` in each class, including zero
-contact rows, the initial bounds `S ≤ s`, `I ≤ i` on an admissible state persist throughout
-`[0,T]` for any `T ≥ 0` and any integrable nonnegative input on that interval.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates the invariance lemma in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_threshold_invariance (s i : Fin n → ℝ) (hs : ∀ k, 0 < s k)
-    (hi : ∀ k, 0 < i k)
-    (hb : ∀ k, m.transmission * (∑ j, m.contact k j) * s k ≤ m.removal k * i k)
-    (T : ℝ) (hT : 0 ≤ T) (u : ℝ → Fin n → ℝ) (hu : ∀ t ∈ Icc 0 T, ∀ k, 0 ≤ u t k)
-    (hint : IntervalIntegrable u volume 0 T) (x : ℝ → State n) (h₀ : x 0 ∈ m.box)
-    (hsub : (x 0).1.1 ≤ s ∧ (x 0).1.2 ≤ i) (hx : m.IsSolutionOn u x (Icc 0 T)) :
-    ∀ t ∈ Icc 0 T, (x t).1.1 ≤ s ∧ (x t).1.2 ≤ i
 
 end WantedExt.Biology.Epidemiology.AgeStructuredSIRDWanted
