@@ -418,32 +418,6 @@ public theorem_wanted permEGF_firstPoints_q_iterate_derivative {R : Type*} [Comm
           PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
 
-/-- **Derangements whose first $s$ points lie in distinct cycles.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, $x, q \in R$ and $s \ge 0$. For a permutation $\sigma$ let $e(\sigma)$ be
-its number of excedances (indices $i$ with $\sigma(i) > i$) and $c(\sigma)$ its number of
-cycles, fixed points included. Let $A(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} u^n/n!$,
-summed over all permutations $\sigma$ of $n$ objects, and let $L \in R[[u]]$ have constant term
-$0$ and satisfy $\exp L = A(x,u)$. Let
-$D_s(q,x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} u^n/n!$, the inner sum
-over the derangements $\sigma$ of $n$ objects (permutations without fixed points) in which the
-first $s$ points (all points, if $n < s$) lie in pairwise distinct cycles. Then the $s$-th
-derivative of $D_s$ with respect to $u$ equals $q^s x^s (A(x,u) - 1)^s \exp\big(q\,(L - u)\big)$,
-which is the paper's $q^s x^s (A(x,u) - 1)^s (A(x,u) e^{-u})^q$ with the power read through $L$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 51 (`jis-2025-25.5.7-cor-51`). -/
-public theorem_wanted derangementEGF_firstPoints_q_iterate_derivative {R : Type*}
-    [CommRing R] [Algebra ℚ R] (x q : R) (s : ℕ) (L : PowerSeries R)
-    (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => IsRAssociatedCyclePerm 1 n σ ∧ FirstPointsInDistinctCycles s n σ) x q) =
-      PowerSeries.C (q ^ s * x ^ s) * (permExcedanceCycleEGF (fun _ _ => True) x 1 - 1) ^ s *
-        PowerSeries.subst (PowerSeries.C q * (L - PowerSeries.X)) (PowerSeries.exp R)
-
 /-- **Excedance generating function of s-fixed-points permutations.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra, $x \in R$ and $s$ a natural number. Call a permutation $\sigma$ of
 $\{0, \dots, n-1\}$ an $s$-fixed-points permutation if every fixed point of $\sigma$ is less than
