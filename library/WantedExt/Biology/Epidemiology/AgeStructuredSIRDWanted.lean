@@ -17,6 +17,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputInvariance
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdLinearizedInfections
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdRelativeDegreeTwo
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdCompartmentLimits
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdGainInvariance
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -75,20 +76,6 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_linearizing_local_solution (x₀ : State n) (h₀ : x₀ ∈ m.box ∩ m.domain) :
     ∃ T > 0, ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) ∧
       ∀ t ∈ Icc 0 T, x t ∈ m.domain
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that the following gains ensure nonnegative
-vaccination at every regular state in the box. In each class put `b = maxⱼ γⱼ + ∑ⱼ Mₖⱼ`,
-where `γ` is the total removal rate, and take `α₁ > γₖ b` and `α₂ = γₖ + b`. Each solution
-under the quotient law from the box stays in the box for as long as it stays in `𝒟`.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates nonnegativity in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_gain_invariance (ha : m.GainCondition a) :
-    (∀ y ∈ m.box ∩ m.domain, ∀ k, 0 ≤ m.law a y k) ∧
-    ∀ (T : ℝ), 0 ≤ T → ∀ x : ℝ → State n, x 0 ∈ m.box →
-      m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) → (∀ t ∈ Icc 0 T, x t ∈ m.domain) →
-      ∀ t ∈ Icc 0 T, x t ∈ m.box
 
 /-- Sonveaux, Prieur, Besançon and Winkin state that a smaller box is forward invariant.
 For positive thresholds satisfying `λ (∑ⱼ Mₖⱼ) sₖ ≤ γₖ iₖ` in each class, including zero
