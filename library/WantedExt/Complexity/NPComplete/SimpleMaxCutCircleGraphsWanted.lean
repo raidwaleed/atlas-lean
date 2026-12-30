@@ -64,9 +64,9 @@ The instance, the simple-edge-list conditions and the question are those of MAXI
 (`MaxCutDefs`, whose question counts edges), reused as in `MaxCutIntervalGraphsWanted`; the
 restriction adds that `Cslib.Complexity.Karp.edgeGraph` is a circle graph, and `0 < K`, to
 `WellFormed`. Circle graphs are `PathwidthCircleGraphs.IsCircleGraph` (from
-`PathwidthCircleGraphsDefs`): isomorphic to the circle graph of a chord model in the sense of
-`DominatingSetCircleGraphWanted`, chords `(a, b)` with `a < b`, all endpoints distinct, two chords
-adjacent when their endpoints interleave.
+`PathwidthCircleGraphsDefs`): isomorphic to the circle graph of a chord model, with chords
+`(a, b)` such that `a < b`, all endpoints distinct, and two chords adjacent when their endpoints
+interleave.
 
 Membership in NP: a chord model of the graph induced on the non-isolated vertices (at most two per
 edge) and a cut are a polynomial certificate. Isolated vertices are represented by chords disjoint
