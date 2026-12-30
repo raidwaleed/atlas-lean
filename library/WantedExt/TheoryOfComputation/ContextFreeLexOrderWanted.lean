@@ -16,6 +16,7 @@ public import CSLibExt.Computability.Languages.LexOrder
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphic
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphicRightLinearPrefixGrammar
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableHasLexOrderTypeEta
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDensePrefixGrammar
 
 set_option autoImplicit false
 
@@ -80,23 +81,6 @@ arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_isLexDense :
     ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsLexDense g.language
-
-/-- **Density stays undecidable on prefix grammars.** Let words over $\{0,1\}$ be lists of booleans,
-$0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$). No predicate
-$q$ of encoded grammars that a multi-stack Turing machine decides satisfies
-$q(G) \iff (L(G), <_\ell)$ is dense for every encoded grammar $G$ over $\{0,1\}$ that is a prefix
-grammar (that is, the language generated from each nonterminal of $G$ is prefix-free), with $L(G)$
-the language that $G$ generates from its start nonterminal. The machine halts on every input; its
-answers on grammars that are not prefix grammars are unconstrained.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, stated there for context-free (prefix)
-grammars, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_isLexDense_prefixGrammar :
-    ¬∃ q : EncodedCFG Bool → Prop, TM2Decidable q ∧
-      ∀ g : EncodedCFG Bool, IsPrefixGrammar g.toCFG → (q g ↔ IsLexDense g.language)
 
 /-- **Order type η stays undecidable on prefix grammars.** Let words over $\{0,1\}$ be lists of
 booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$). No
