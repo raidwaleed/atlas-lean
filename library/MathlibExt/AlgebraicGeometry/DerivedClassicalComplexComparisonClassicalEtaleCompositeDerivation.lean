@@ -25,7 +25,10 @@ import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 import Mathlib.CategoryTheory.Abelian.CommSq
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Coseparator
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+import Mathlib.CategoryTheory.Adjunction.Additive
+import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.OfFunctorialResolutions
 import MathlibExt.Algebra.Category.ModuleCat.Sheaf.PointStalk
@@ -39,6 +42,9 @@ For morphisms of schemes `f : X ⟶ Y` and `g : Y ⟶ Z`, the comparison
 `etaleCompositeDerivedComparison`, built from the counits of the derived inverse images of
 complexes of étale modules along `g` and `f`, makes their composite a total left derived functor
 of the inverse image along `f ≫ g`: this is `classical_etale_composite_derivation`.
+
+The construction `classical_etale_pullback_system` supplies the ringed inverse images along all
+scheme morphisms and their total left derived functors.
 
 The proof computes derived inverse images on the complexes whose fibre at every geometric point
 is K-projective. Every complex has a functorial resolution by such a complex, and inverse images
@@ -569,6 +575,74 @@ private lemma derives_etalePullback :
   intro P P' w (hw : QuasiIso w.hom)
   exact Localization.inverts DerivedCategory.Q (quasiIso _ _) _
     (quasiIso_pullback D P.property P'.property w.hom)
+
+/-- The direct image preserves small limits, so the coseparator of the category of étale
+modules gives a left adjoint even though the underlying site need not be small. -/
+private lemma etalePushforward_isRightAdjoint
+    [(etaleBaseChange h).IsContinuous Y.smallEtaleTopology X.smallEtaleTopology]
+    (φ : etaleStructureRing O Y ⟶ ((etaleBaseChange h).sheafPushforwardContinuous RingCat.{u}
+      Y.smallEtaleTopology X.smallEtaleTopology).obj (etaleStructureRing O X)) :
+    (SheafOfModules.pushforward.{u} φ).IsRightAdjoint := by
+  have : PreservesLimitsOfSize.{u, u} (SheafOfModules.pushforward.{u} φ) := by
+    refine ⟨fun {J} [_] ↦ ⟨fun {F} ↦ ⟨fun {c} hc ↦ ⟨?_⟩⟩⟩⟩
+    apply isLimitOfReflects (SheafOfModules.forget _)
+    apply PresheafOfModules.evaluationJointlyReflectsLimits
+    intro U
+    exact isLimitOfPreserves (ModuleCat.restrictScalars (φ.hom.app U).hom)
+      (isLimitOfPreserves (SheafOfModules.evaluation _ ((etaleBaseChange h).op.obj U)) hc)
+  exact isRightAdjoint_of_preservesLimits_of_isCoseparating.{u}
+    (isCoseparator_coseparator (EtaleModules O X)) _
+
+-- As in EtaleCohomologyFunctoriality.baseChange_isContinuous, check covers in the over
+-- categories. Here the sites are in arbitrary universes.
+private lemma etaleBaseChange_isContinuous (f : X ⟶ Y) :
+    (etaleBaseChange f).IsContinuous Y.smallEtaleTopology X.smallEtaleTopology := by
+  have : PreservesFiniteLimits (etaleBaseChange f) :=
+    inferInstanceAs (PreservesFiniteLimits (MorphismProperty.Over.pullback (@Etale) ⊤ f))
+  have : RepresentablyFlat (etaleBaseChange f) := flat_of_preservesFiniteLimits _
+  have : (Scheme.Etale.forget Y).LocallyCoverDense (Scheme.etaleTopology.over Y) :=
+    Scheme.locallyCoverDense_of_le Y (P := @Etale) (Q := @Etale) le_rfl
+  refine Functor.isContinuous_iff_coverPreserving.mpr ⟨fun {U S} hS ↦ ?_⟩
+  change S.functorPushforward (etaleBaseChange f) ∈
+    (Scheme.Etale.forget X).restrictedTopology (Scheme.etaleTopology.over X) _
+  apply Functor.mem_restrictedTopology_of_functorPushforward_mem
+  rw [← Sieve.functorPushforward_comp]
+  exact (CoverPreserving.comp _ _
+    (Functor.coverPreserving_restrictedTopology (Scheme.Etale.forget Y) _)
+    (GrothendieckTopology.coverPreserving_overPullback Scheme.etaleTopology f)).cover_preserve hS
+
+/-- The structure morphism pulls global functions back along the first projection. -/
+private def etaleRingedMap (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (f : X ⟶ Y) :
+    EtaleRingedMapSource O f := by
+  letI := etaleBaseChange_isContinuous f
+  let Γ := Scheme.Γ ⋙ forget₂ CommRingCat RingCat
+  let φ : etaleStructureRing O Y ⟶ ((etaleBaseChange f).sheafPushforwardContinuous RingCat.{u}
+      Y.smallEtaleTopology X.smallEtaleTopology).obj (etaleStructureRing O X) :=
+    { hom := {
+        app U := Γ.map (pullback.fst U.unop.hom f).op
+        naturality {U V} a := by
+          change Γ.map a.unop.left.op ≫ Γ.map (pullback.fst V.unop.hom f).op =
+            Γ.map (pullback.fst U.unop.hom f).op ≫ Γ.map ((etaleBaseChange f).map a.unop).left.op
+          rw [← Γ.map_comp, ← Γ.map_comp, ← op_comp, ← op_comp]
+          congr 2
+          exact (pullback.lift_fst _ _ _).symm } }
+  letI := etalePushforward_isRightAdjoint φ
+  letI : (SheafOfModules.pushforward.{u} φ).Additive := ⟨by intros; rfl⟩
+  exact {
+    continuous := inferInstance
+    ringMap := φ
+    ringMap_eq := fun _ ↦ rfl
+    rightAdjoint := inferInstance
+    additive := (SheafOfModules.pullbackPushforwardAdjunction.{u} φ).left_adjoint_additive }
+
+/-- Assemble actual ringed inverse images and their native total left derivations. -/
+public def classical_etale_pullback_system
+    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) : EtalePullbackSystem O where
+  ringed f := etaleRingedMap O f
+  derived {X Y} f := by
+    have := isLeftDerivabilityStructure_etale O Y
+    have := (derives_etalePullback (etaleRingedMap O f)).hasPointwiseLeftDerivedFunctor
+    exact ⟨inferInstance⟩
 
 set_option linter.style.longLine false in
 /-- The displayed native counit composite is a total left derivation of the actual composite pullback. -/

@@ -62,10 +62,6 @@ open scoped Simplicial
 
 universe u
 
-/-- Assemble actual ringed inverse images and their native total left derivations. -/
-def_wanted classical_etale_pullback_system
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) : EtalePullbackSystem O
-
 /-- Construct the actual Zar-to-étale module source with all test restrictions normalized. -/
 def_wanted classical_affine_etale_module_source
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (A : CommRingCat.{u}) :
