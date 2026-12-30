@@ -26,7 +26,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
-public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranInverseAckermann
 public import MathlibExt.Combinatorics.ContinuousTuranPlanarOpen
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 public import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
@@ -56,71 +56,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 -- For the whole open pattern, see `opx_open_isTheta` in `ContinuousTuranPlanarOpen`.
-
-/-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
-$\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
-Ackermann function, given for all natural numbers $m$ and $j$ by $A(0, j) = j + 1$,
-$A(m + 1, 0) = A(m, 1)$ and $A(m + 1, j + 1) = A(m, A(m + 1, j))$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 3.2
-(the inverse Ackermann function `α(n)` in Keszegh's bound quoted before Corollary 3.8). -/
-public def inverseAckermann (n : ℕ) : ℕ :=
-  Nat.find (⟨n, (lt_ack_left n n).le⟩ : ∃ k, n ≤ ack k k)
-
-/-- **Defining inequality of the inverse Ackermann function.** For every natural number $n$,
-$n \le A(\alpha(n), \alpha(n))$, where $\alpha$ is the inverse Ackermann function and $A$ is the
-two-argument Ackermann function.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 3.2
-(the inverse Ackermann function `α(n)`). -/
-public theorem le_ack_inverseAckermann (n : ℕ) :
-    n ≤ ack (inverseAckermann n) (inverseAckermann n) :=
-  Nat.find_spec (⟨n, (lt_ack_left n n).le⟩ : ∃ k, n ≤ ack k k)
-
-/-- **Upper bound for the inverse Ackermann function.** For all natural numbers $n$ and $k$, if
-$n \le A(k, k)$, where $A$ is the two-argument Ackermann function, then $\alpha(n) \le k$, where
-$\alpha$ is the inverse Ackermann function.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 3.2
-(the inverse Ackermann function `α(n)`). -/
-public theorem inverseAckermann_le {n k : ℕ} (h : n ≤ ack k k) : inverseAckermann n ≤ k :=
-  Nat.find_min' _ h
-
-/-- **The inverse Ackermann function at 2.** The inverse Ackermann function $\alpha$ satisfies
-$\alpha(2) = 1$, since $A(0, 0) = 1 < 2 \le 3 = A(1, 1)$, where $A$ is the two-argument
-Ackermann function.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 3.2
-(the inverse Ackermann function `α(n)`). -/
-public theorem inverseAckermann_two : inverseAckermann 2 = 1 := by
-  rw [inverseAckermann, Nat.find_eq_iff]
-  refine ⟨by simp, fun k hk => ?_⟩
-  interval_cases k
-  simp [ack_zero]
-
-/-- **The inverse Ackermann function at 8.** The inverse Ackermann function $\alpha$ satisfies
-$\alpha(8) = 3$, since $A(2, 2) = 7 < 8 \le 61 = A(3, 3)$, where $A$ is the two-argument
-Ackermann function.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 3.2
-(the inverse Ackermann function `α(n)`). -/
-public theorem inverseAckermann_eight : inverseAckermann 8 = 3 := by
-  rw [inverseAckermann, Nat.find_eq_iff]
-  refine ⟨by simp, fun k hk => ?_⟩
-  interval_cases k <;> simp
-
-/-- **Almost linear bound for patterns with at most one point in each row.** Let
-$P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
-Then there is a natural number $t$ such that $\operatorname{opx}(n, P) = O(n \cdot 2^{\alpha(n)^t})$
-as the natural number $n$ tends to infinity, where $\operatorname{opx}$ is the continuous Turán
-number and $\alpha$ is the inverse Ackermann function.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.8
-(`integers-2024-A1-cor-3-8`). -/
-public theorem_wanted exists_opx_isBigO_inverseAckermann {P : Set (ℝ × ℝ)} (hP : P.Finite)
-    (hrow : Set.InjOn Prod.snd P) :
-    ∃ t : ℕ, (fun n : ℕ => opx n P) =O[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) * 2 ^ (inverseAckermann n ^ t))
 
 /-- **The $d$-dimensional extremal function of the empty pattern vanishes.** For all natural
 numbers $d$ and $n$, $\operatorname{ex}(n, M_\emptyset, d) = 0$.
