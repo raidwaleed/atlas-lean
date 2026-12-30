@@ -19,6 +19,7 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 - [Exponent of the last place](ulp-exp.md)
 - [Round to nearest, ties to even](fl.md)
 - [Round to nearest, ties to even, with gradual underflow](fl-in.md)
+- [Gradual underflow does not change the rounding of multiples of the least spacing](rounding-integer-multiples-of-the-least-spacing.md)
 - [Bounds on the scaled significand](scaled-bounds.md)
 - [The rounding error at the scale of the last place](fl-sub-eq.md)
 - [The relative error bound](abs-fl-sub-le.md)
@@ -45,6 +46,7 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 ## Error-free transformations
 
 - [Error-free transformation of a product via fused multiply-add](error-free-transformation-of-a-product-via-fused-multiply-ad.md)
+- [The residual of a product by a fused multiply-add with gradual underflow](fused-multiply-add-residual-with-gradual-underflow.md)
 - [Error-free transformation of a sum (TwoSum, FastTwoSum)](error-free-transformation-of-a-sum.md)
 - [Veltkamp splitting of a floating-point number](veltkamp-splitting.md)
 - [Dekker's error-free product without a fused multiply-add](dekker-two-product.md)

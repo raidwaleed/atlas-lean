@@ -29,6 +29,10 @@ Use round-to-nearest with gradual underflow at each rounded operation. Here $\et
 
 The proof must bound any loss in the product residual when underflow is allowed.
 
+For the version that forms the residual of each product with a fused multiply-add, the recurrence, the convention for underflow and the bound have pages, listed under Proof depends on. There $\eta=2^q$ is the smallest positive number of a format with least exponent $q$, the bound with $\Delta=0$ holds whenever no product loses a part by underflow, and the bound with $\Delta=5n\eta$ is proved for $n\varepsilon\le2/3$.
+
+What is left concerns the source. Check the stated TwoProduct convention and the normalization of $\eta$ against the cited source. For a transformation that uses additions and multiplications only, bound the part of a product that the two returned numbers fail to capture when underflow is possible. Check for which $n\varepsilon$ the source states the bound with $\Delta=5n\eta$, and state the page for that version and range.
+
 ## Depends on
 
 - [Binary floating-point numbers](../floating-point-rounding/is-float.md)
@@ -44,6 +48,8 @@ The proof must bound any loss in the product residual when underflow is allowed.
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
 - [Product residual via fused multiply-add under an exponent condition](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
 - [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
+- [The Dot2 algorithm with a fused multiply-add](dot2-with-a-fused-multiply-add.md)
+- [Error bound for Dot2 with a fused multiply-add](error-bound-for-dot2-with-a-fused-multiply-add.md)
 
 ## Related topics
 
