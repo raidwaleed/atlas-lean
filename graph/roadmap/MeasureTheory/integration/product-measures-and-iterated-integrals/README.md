@@ -9,6 +9,7 @@ Binary and finite product measures, products of measures with densities, the Fub
 - [Tonelli's theorem for a measure and a kernel](lintegral-comp-prod.md)
 - [Products of measures with densities](products-of-measures-with-densities/README.md)
 - [Integral of a product of coordinate functions over Euclidean space](integral-prod-coord.md)
+- [Andréief identity for determinants of moments](andreief-identity-for-determinants-of-moments.md)
 - [Plane integrals as quadrant integrals of the four reflections](integral-prod-eq-set-integral-ioi-set-in.md)
 - [Swapping an interval integral with the integral against a finite measure](integral-interval-integral-swap-of-conti.md)
 - [Almost everywhere equality on a product passes to almost every section](almost-everywhere-equality-on-sections.md)
