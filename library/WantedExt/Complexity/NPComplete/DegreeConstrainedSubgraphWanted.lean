@@ -22,6 +22,7 @@ problem).
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.DegreeConstrainedSubgraphSatDecPolyManyOneRedDegreeConstrainedSubgraph
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -59,14 +60,5 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`). `degreeConstrainedSubgraph_mem_NP` is proved in
 `CSLibExt.Complexity.NPComplete.DegreeConstrainedSubgraphMemNP`.
 -/
-
-/-- **SAT reduces to DEGREE CONSTRAINED SUBGRAPH.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson, NP-completeness column (1985), problem [4];
-Plesník and Wawruch (1982); Gutin et al. (2012). -/
-public theorem_wanted satDec_polyManyOneRed_degreeConstrainedSubgraph :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec degreeConstrainedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSubgraph
