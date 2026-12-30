@@ -11,7 +11,7 @@ Given two marked Petri nets on the same finite set of indexed places, with arbit
 
 ## Proof depends on
 
-- [Inclusion of reachability sets of Petri nets is undecidable](../reachability-set-inclusion-is-undecidable.md) (the linked statement restricts the inputs to ordinary nets; Hack uses only undecidability with arbitrary weights).
+- [Inclusion of reachability sets of ordinary Petri nets is undecidable](../ordinary-marking-inclusion-is-undecidable.md) (the linked statement restricts the inputs to ordinary nets; Hack uses only undecidability with arbitrary weights).
 - [Reachability set inclusion reduces to marking equivalence](reachability-inclusion-reduces-to-marking-equivalence.md)
 - [Decidability transfers along mapping reductions](../../../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 

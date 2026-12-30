@@ -20,7 +20,7 @@ The source's claims beyond the statement above. Esparza and Nielsen, §4, PDF p.
 
 ## Proof depends on
 
-- [Inclusion of reachability sets of Petri nets is undecidable](reachability-set-inclusion-is-undecidable.md)
+- [Inclusion of reachability sets of ordinary Petri nets is undecidable](ordinary-marking-inclusion-is-undecidable.md)
 - [Reachability set inclusion reduces to marking equivalence](marking-equivalence-and-comparison-nets/reachability-inclusion-reduces-to-marking-equivalence.md) (the weighted construction to adapt, not a reduction to ordinary nets).
 - [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 

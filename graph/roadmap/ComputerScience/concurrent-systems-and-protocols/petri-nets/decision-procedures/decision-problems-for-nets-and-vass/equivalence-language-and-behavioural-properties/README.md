@@ -15,7 +15,11 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md)
 - [The multi-dimensional long-run average problem for natural-valued VASS is undecidable](multi-dimensional-long-run-average-of-vass.md)
 - [Topological and ambiguity properties of blind-counter ω-languages are undecidable](properties-of-blind-counter-omega-languages-undecidable.md)
-- [Inclusion of reachability sets of Petri nets is undecidable](reachability-set-inclusion-is-undecidable.md)
+- [Weak multiplication by token transfers in an ordinary Petri net](weak-multiplication-by-token-transfers.md)
+- [Weak computation of nonnegative polynomials by ordinary Petri nets](weak-computation-of-nonnegative-polynomials.md)
+- [Comparing polynomial values by inclusion of reachability sets](comparing-weak-polynomial-computations-by-inclusion.md)
+- [Diophantine roots reduce to failure of ordinary marking inclusion](diophantine-roots-and-failure-of-marking-inclusion.md)
+- [Inclusion of reachability sets of ordinary Petri nets is undecidable](ordinary-marking-inclusion-is-undecidable.md)
 - [VASS languages in ordinary Petri nets](vass-languages-in-ordinary-petri-nets/README.md)
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
@@ -41,3 +45,9 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Alternating shuffle of ω-languages](shuffle-of-omega-languages.md)
 - [A one-blind-counter automaton for a union of two shuffles](one-blind-counter-shuffle-construction.md)
 - [The blind-counter shuffle is universal or analytic-complete](universal-or-analytic-complete-shuffle.md)
+
+The analogous inclusion problem for [vector addition systems](../../../vector-addition-systems.md)
+is also undecidable. Petri nets and vector addition systems are
+interreducible. The inclusion consequence is a remark only, since no
+source cited for the ordinary net theorem states it for vector addition
+systems.
