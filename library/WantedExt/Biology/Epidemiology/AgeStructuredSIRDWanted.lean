@@ -19,6 +19,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdRelativeDegreeTw
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdCompartmentLimits
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdGainInvariance
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdSaturatedAttraction
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputExists
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -52,18 +53,6 @@ open Domains.Biology.Epidemiology.AgeStructuredSIRD
 open Filter MeasureTheory Set Topology
 
 variable {n : ℕ} (m : Parameters n)
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that nonnegative vaccination allows forward
-evolution in the population box. The existence target asks for a solution on the whole half-line
-from each state in the box for nonnegative rates integrable on every finite initial interval.
-The rates need not be continuous.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates positive invariance in Section 3 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_input_exists (u : ℝ → Fin n → ℝ) (hu : ∀ t ≥ 0, ∀ k, 0 ≤ u t k)
-    (hint : ∀ T ≥ 0, IntervalIntegrable u volume 0 T) (x₀ : State n) (h₀ : x₀ ∈ m.box) :
-    ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn u x (Ici 0)
 
 variable (a : Gains n)
 
