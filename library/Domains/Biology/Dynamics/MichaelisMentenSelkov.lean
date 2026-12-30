@@ -705,8 +705,8 @@ for some constant $y_1 > 0$,
 $$x(\tau) = \tau\,(1 + o(1)), \qquad y(\tau) = y_1 e^{-\alpha\tau}(1 + o(1))
 \quad (\tau \to \infty).$$
 
-Requiring the smallness of $x(0)\, y(0)^{\gamma - 1}$, where the page writes $x(0)\, y(0)^{\gamma}$,
-and $y(0) > 0$ are introduced here.
+Requiring the smallness of $x(0)\, y(0)^{\gamma - 1}$, rather than of $x(0)\, y(0)^{\gamma}$, and
+$y(0) > 0$ are introduced here.
 
 Source: derived here from the repository page
 [Late-time asymptotics of the Michaelis–Menten Selkov system](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/systems-biology/enzyme-kinetics/selkov-glycolytic-oscillator/late-time-asymptotics-of-the-michaelis-menten-selkov-system.md),
