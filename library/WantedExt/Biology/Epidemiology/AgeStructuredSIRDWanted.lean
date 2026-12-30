@@ -16,6 +16,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdExponentialDecay
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputInvariance
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdLinearizedInfections
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdRelativeDegreeTwo
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdCompartmentLimits
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -33,9 +34,6 @@ Relative degree refers to the `2n` interacting variables, not the cumulative rec
 deaths. Contacts may vanish. For saturation the roadmap does not specify an interpolation.
 We use a family of Lipschitz tapers with a clipping bound that goes to zero at either cutoff
 or at zero infection pressure.
-
-For the signed quotient law, `sird_compartment_limits` assumes positive within-class contact
-in every class.
 
 The death-only observer result has its own roadmap entry,
 *High-gain observer from death counts for the age-structured SIRD model*, and is not stated here.
@@ -77,25 +75,6 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_linearizing_local_solution (x₀ : State n) (h₀ : x₀ ∈ m.box ∩ m.domain) :
     ∃ T > 0, ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) ∧
       ∀ t ∈ Icc 0 T, x t ∈ m.domain
-
--- Self-contact matters for this target: a signed input need not preserve the box.
--- For example, with both removal rates γₖ = 2 and both forces equal to I₂, the modes
--- I₁ = exp(-t/2), I₂ = exp(-t) have positive gains (1/4, 1) and (1, 2), respectively.
--- The susceptible counts reconstructed from them are (3/2) exp(t/2) and 1.
-/-- Sonveaux, Prieur, Besançon and Winkin state that the susceptible, recovered and deceased
-counts converge under the linearizing feedback. The narrower version derived here assumes
-positive within-class contact in every class. For positive gains and a solution from the box
-under the quotient law staying in `𝒟` for all nonnegative times, all three vectors have
-finite limits.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates exponential stability in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_compartment_limits (hself : ∀ k, 0 < m.contact k k)
-    (x : ℝ → State n) (h₀ : x 0 ∈ m.box)
-    (hx : m.IsSolutionOn (m.law a ∘ x) x (Ici 0)) (hd : ∀ t ≥ 0, x t ∈ m.domain) :
-    ∃ s r d : Fin n → ℝ, Tendsto (fun t => (x t).1.1) atTop (𝓝 s) ∧
-      Tendsto (fun t => (x t).2.1) atTop (𝓝 r) ∧ Tendsto (fun t => (x t).2.2) atTop (𝓝 d)
 
 /-- Sonveaux, Prieur, Besançon and Winkin state that the following gains ensure nonnegative
 vaccination at every regular state in the box. In each class put `b = maxⱼ γⱼ + ∑ⱼ Mₖⱼ`,
