@@ -139,8 +139,9 @@ def mmInv (c x w : ℕ) : ℕ :=
   Bool.rec (act (nth 0 sndL c) (HB (Nat.add (nth 0 midL (nth 0 fstL c)) x)) w) (Nat.xor x w)
     (Nat.beq c 6)
 
-/-- The index of a signed permutation that takes the middle factor `red c w` to the middle factor
-`w`, for the pair type `c`. -/
+/-- The index of a signed permutation whose product with the middle factor indexed by `red c w`
+agrees with the middle factor indexed by `w` on the letters used by points of the second kind, for
+the pair type `c`. -/
 def shift (c w : ℕ) : ℕ := nth 0 [0, w, Nat.add 8 w, Bool.rec 0 (Nat.add w 6) (Nat.ble 2 w)] c
 
 /-- The multiplicity of the class index `r` for the pair type `c` and the outer functions `φ` and
@@ -243,9 +244,9 @@ def chkPerm (c : ℕ) : Bool :=
       (both (Nat.beq (mmInv c x (mm c x w)) w) (Nat.beq (mm c x (mmInv c x w)) w)))
     (nth 0 cntL (nth 0 sndL c))) (nth 0 cntL (nth 0 fstL c))
 
-/-- The test whether, for the pair type `c` and all middle factors `x` of the first and `w` of the
-second kind, the middle factor `mm c x w` agrees with the product of `x` and `w` on the letters of
-the points of the second kind. -/
+/-- The test whether, for pair types `c < 6` (type 6 uses `chkKlein` and no index reduction) and all
+middle factors `x` of the first and `w` of the second kind, the middle factor `mm c x w` agrees with
+the product of `x` and `w` on the letters of the points of the second kind. -/
 def chkMul (c : ℕ) : Bool :=
   allB (fun x => allB (fun w => allB (fun k =>
       Nat.beq (HF (Nat.add (nth 0 midL (nth 0 sndL c)) (mm c x w)) (Nat.add (Nat.mul 2 k) 2))
@@ -254,10 +255,10 @@ def chkMul (c : ℕ) : Bool :=
       (nth 0 lettersL (nth 0 sndL c)))
     (nth 0 cntL (nth 0 sndL c))) (nth 0 cntL (nth 0 fstL c))
 
-/-- The test of the class indices for the pair type `c`: for every middle factor `w` of the second
-kind, `red c w` is in range, the signed permutation `shift c w` fixes the letters of the points of
-the first kind, and its product with the middle factor `red c w` agrees with `w` on the letters of
-the points of the second kind. -/
+/-- The test of the class indices for pair types `c < 6` (type 6 uses `chkKlein` and no index
+reduction): for every middle factor `w` of the second kind, `red c w` is in range, the signed
+permutation `shift c w` fixes the letters of the points of the first kind, and its product with the
+middle factor `red c w` agrees with `w` on the letters of the points of the second kind. -/
 def chkRed (c : ℕ) : Bool :=
   allB (fun w => both (Nat.blt (red c w) (nth 0 nclL c)) (both
       (allB (fun k =>

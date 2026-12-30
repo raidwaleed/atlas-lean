@@ -157,12 +157,10 @@ end
 
 /-! ### Table entries -/
 
-/-- The index of the point that is the element of the Klein four-group with the middle index `h`:
-`0`, the identity, for `h = 56`, and `h + 50` otherwise. -/
+/-- For Klein indices 56 through 59, `kpt` selects points 0, 107, 108, 109 respectively. -/
 def kpt (h : ℕ) : ℕ := Bool.rec (Nat.add h 50) 0 (Nat.beq h 56)
 
-/-- The middle factor with index `h`: the signed permutation `hp n h` of the outer letters for
-`h ≤ 55`, and the element `pt n (kpt h)` of the Klein four-group otherwise. -/
+/-- For n ≥ 6 and 0 ≤ h < 60, `mid` uses `hp` at h < 56, and the Klein element at 56 ≤ h < 60. -/
 noncomputable def mid (n h : ℕ) : MulAut (FreeGroup (Fin n)) :=
   Bool.rec (pt n (kpt h)) (hp n h) (Nat.ble h 55)
 

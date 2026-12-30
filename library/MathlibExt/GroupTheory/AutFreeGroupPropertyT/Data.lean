@@ -16,9 +16,9 @@ public import Mathlib
 The tables that the kernel reads to prove property (T) for the automorphism group of a free group of
 rank at least six. All of them concern the first six letters `0` to `5`. The letter `i` is the digit
 `2 * i + 2`, its inverse the digit `2 * i + 3`, and a word is a number in base `16` that starts at
-its lowest digit. The products `(pt l)⁻¹ * hp h * pt r` of points and signed permutations fall into
-`214` classes: products in one class, or their inverses, lie in one double coset of the signed
-permutations. A list of numbers packs a table, with the first entry in the lowest bits.
+its lowest digit. The products `(pt l)⁻¹ * mid h * pt r` used in the tables have 214 class labels.
+Each product or its inverse lies in the signed-permutation double coset of its representative. A
+list of numbers packs a table, with the first entry in the lowest bits.
 
 The blocks at the end hold the integer rows of the sum of squares. They were found by semidefinite
 optimisation and rounding; the kernel checks do not depend on how the numbers were found.
