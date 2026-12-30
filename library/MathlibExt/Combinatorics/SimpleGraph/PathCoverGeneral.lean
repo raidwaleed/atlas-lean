@@ -165,250 +165,28 @@ private def IsMatchingArcs (D : Digraph V) (E : Finset (V × V)) : Prop :=
     (∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁.1 = e₂.1 → e₁ = e₂) ∧
     (∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁.2 = e₂.2 → e₁ = e₂)
 
-/-- The empty arc set is a matching. -/
-private theorem isMatchingArcs_empty (D : Digraph V) : IsMatchingArcs D ∅ := by
-  refine ⟨fun e he => absurd he (Finset.notMem_empty e), ?_, ?_⟩ <;>
-    intro e₁ he₁
-  · exact absurd he₁ (Finset.notMem_empty e₁)
-  · exact absurd he₁ (Finset.notMem_empty e₁)
-
 open Classical in
-/-- The maximum size of a matching in the bipartite double cover (`0` if no
-matching exists, which never happens since the empty matching always
-qualifies). Private: the public interface goes through `IsMaximumMatching`. -/
+/-- The maximum size of a matching in the bipartite double cover, taken over
+all arc sets that are matchings. -/
 private noncomputable def maxMatchingSize (D : Digraph V) [Fintype V] : ℕ :=
-  let all : Finset (Finset (V × V)) := Finset.univ.powerset
-  let valid := all.filter fun E => IsMatchingArcs D E
-  if h : valid.Nonempty then valid.sup' h fun E => E.card else 0
+  (Finset.univ.filter (IsMatchingArcs D)).sup Finset.card
 
 /-- A matching bounds `maxMatchingSize` from below. -/
 private theorem card_le_maxMatchingSize (D : Digraph V) [Fintype V]
     {E : Finset (V × V)}
     (hE : IsMatchingArcs D E) : E.card ≤ maxMatchingSize D := by
   classical
-  have hmem : E ∈ Finset.univ.powerset :=
-    Finset.mem_powerset.mpr (Finset.subset_univ E)
-  have hmem' : E ∈ (Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E) :=
-    Finset.mem_filter.mpr ⟨hmem, hE⟩
-  unfold maxMatchingSize
-  change E.card ≤ (if h : ((Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E)).Nonempty
-    then ((Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E)).sup' h fun E => E.card else 0)
-  rw [dite_eq_left ⟨E, hmem'⟩]
-  exact Finset.le_sup' _ hmem'
+  exact Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr ⟨Finset.mem_univ E, hE⟩)
 
 /-- Some matching attains `maxMatchingSize`. -/
 private theorem exists_isMatchingArcs_card_eq_maxMatchingSize (D : Digraph V)
     [Fintype V] :
     ∃ E, IsMatchingArcs D E ∧ E.card = maxMatchingSize D := by
   classical
-  have hmem : (∅ : Finset (V × V)) ∈ Finset.univ.powerset :=
-    Finset.mem_powerset.mpr (Finset.subset_univ ∅)
-  have hne : (Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E).Nonempty :=
-    ⟨∅, Finset.mem_filter.mpr ⟨hmem, isMatchingArcs_empty D⟩⟩
-  obtain ⟨E, hEmem, hEeq⟩ := Finset.exists_mem_eq_sup' hne fun E => E.card
-  obtain ⟨-, hE⟩ := Finset.mem_filter.mp hEmem
-  refine ⟨E, hE, ?_⟩
-  unfold maxMatchingSize
-  change E.card = (if h : ((Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E)).Nonempty
-    then ((Finset.univ.powerset.filter
-      fun E => IsMatchingArcs D E)).sup' h fun E => E.card else 0)
-  rw [dite_eq_left hne]
-  exact hEeq.symm
-
-/-- Consecutive pairs of a vertex list: the arcs used by the path. -/
-private def edgesOf : List V → List (V × V)
-  | [] => []
-  | [_] => []
-  | a :: b :: l => (a, b) :: edgesOf (b :: l)
-
-/-- A path on `n` vertices uses `n - 1` arcs. -/
-private theorem edgesOf_length (l : List V) :
-    (edgesOf l).length = l.length - 1 := by
-  cases l with
-  | nil => rfl
-  | cons a l =>
-    cases l with
-    | nil => rfl
-    | cons b l' =>
-      change ((a, b) :: edgesOf (b :: l')).length = (a :: b :: l').length - 1
-      rw [List.length_cons, edgesOf_length]
-      simp only [List.length_cons]
-      omega
-
-/-- First endpoints of used arcs lie on the path. -/
-private theorem edgesOf_mem_fst {l : List V} {u v : V}
-    (h : (u, v) ∈ edgesOf l) : u ∈ l := by
-  cases l with
-  | nil => exact absurd h (List.not_mem_nil)
-  | cons a l =>
-    cases l with
-    | nil => exact absurd h (List.not_mem_nil)
-    | cons b l' =>
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l')
-        from rfl] at h
-      rcases List.mem_cons.mp h with hEq | hTail
-      · obtain ⟨hu, -⟩ := Prod.mk.inj hEq
-        subst u
-        exact List.mem_cons.mpr (Or.inl rfl)
-      · exact List.mem_cons.mpr (Or.inr (edgesOf_mem_fst hTail))
-
-/-- Second endpoints of used arcs lie in the tail of the path. -/
-private theorem edgesOf_mem_snd_tail {l : List V} {u v : V}
-    (h : (u, v) ∈ edgesOf l) : v ∈ l.tail := by
-  cases l with
-  | nil => exact absurd h (List.not_mem_nil)
-  | cons a l =>
-    cases l with
-    | nil => exact absurd h (List.not_mem_nil)
-    | cons b l' =>
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l')
-        from rfl] at h
-      rcases List.mem_cons.mp h with hEq | hTail
-      · obtain ⟨-, hv⟩ := Prod.mk.inj hEq
-        subst v
-        change b ∈ (b :: l')
-        exact List.mem_cons.mpr (Or.inl rfl)
-      · have hmem := edgesOf_mem_snd_tail hTail
-        change v ∈ (b :: l')
-        exact List.mem_cons.mpr (Or.inr hmem)
-
-/-- Second endpoints of used arcs lie on the path. -/
-private theorem edgesOf_mem_snd {l : List V} {u v : V}
-    (h : (u, v) ∈ edgesOf l) : v ∈ l := by
-  cases l with
-  | nil => exact absurd h (List.not_mem_nil)
-  | cons a l =>
-    have htail := edgesOf_mem_snd_tail h
-    cases l with
-    | nil =>
-      change v ∈ ([] : List V).tail at htail
-      exact absurd htail (List.not_mem_nil)
-    | cons b l' =>
-      change v ∈ (b :: l') at htail
-      exact List.mem_cons.mpr (Or.inr htail)
-
-/-- Used arcs of a chain are arcs of the digraph. -/
-private theorem edgesOf_adj {D : Digraph V} {l : List V}
-    (hch : List.IsChain D.Adj l) {e : V × V} (he : e ∈ edgesOf l) :
-    D.Adj e.1 e.2 := by
-  cases l with
-  | nil => exact absurd he (List.not_mem_nil)
-  | cons a l =>
-    cases l with
-    | nil => exact absurd he (List.not_mem_nil)
-    | cons b l' =>
-      rw [List.isChain_cons_cons] at hch
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l')
-        from rfl] at he
-      rcases List.mem_cons.mp he with hEq | hTail
-      · subst hEq
-        exact hch.1
-      · exact edgesOf_adj hch.2 hTail
-
-/-- Within one duplicate-free path, each vertex has at most one successor. -/
-private theorem edgesOf_fst_unique {l : List V} (hn : l.Nodup)
-    {u v v' : V} (h : (u, v) ∈ edgesOf l) (h' : (u, v') ∈ edgesOf l) :
-    v = v' := by
-  cases l with
-  | nil => exact absurd h (List.not_mem_nil)
-  | cons a l =>
-    cases l with
-    | nil => exact absurd h (List.not_mem_nil)
-    | cons b l' =>
-      have hn' : (b :: l').Nodup := (List.nodup_cons.mp hn).2
-      have hnb : a ∉ b :: l' := (List.nodup_cons.mp hn).1
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l')
-        from rfl] at h h'
-      rcases List.mem_cons.mp h with hEq | hTail <;>
-        rcases List.mem_cons.mp h' with hEq' | hTail'
-      · obtain ⟨-, hv⟩ := Prod.mk.inj hEq
-        obtain ⟨-, hv'⟩ := Prod.mk.inj hEq'
-        rw [hv, hv']
-      · obtain ⟨hu, -⟩ := Prod.mk.inj hEq
-        rw [hu] at hTail'
-        exact absurd (edgesOf_mem_fst hTail') hnb
-      · obtain ⟨hu, -⟩ := Prod.mk.inj hEq'
-        rw [hu] at hTail
-        exact absurd (edgesOf_mem_fst hTail) hnb
-      · exact edgesOf_fst_unique hn' hTail hTail'
-
-/-- Within one duplicate-free path, each vertex has at most one predecessor. -/
-private theorem edgesOf_snd_unique {l : List V} (hn : l.Nodup)
-    {u u' v : V} (h : (u, v) ∈ edgesOf l) (h' : (u', v) ∈ edgesOf l) :
-    u = u' := by
-  cases l with
-  | nil => exact absurd h (List.not_mem_nil)
-  | cons a l =>
-    cases l with
-    | nil => exact absurd h (List.not_mem_nil)
-    | cons b l' =>
-      have hn' : (b :: l').Nodup := (List.nodup_cons.mp hn).2
-      have hnb : b ∉ l' := fun hmem =>
-        (List.nodup_cons.mp hn').1 hmem
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l')
-        from rfl] at h h'
-      rcases List.mem_cons.mp h with hEq | hTail <;>
-        rcases List.mem_cons.mp h' with hEq' | hTail'
-      · obtain ⟨hu, -⟩ := Prod.mk.inj hEq
-        obtain ⟨hu', -⟩ := Prod.mk.inj hEq'
-        rw [hu, hu']
-      · obtain ⟨-, hv⟩ := Prod.mk.inj hEq
-        rw [hv] at hTail'
-        have hmem : b ∈ (b :: l').tail := edgesOf_mem_snd_tail hTail'
-        change b ∈ l' at hmem
-        exact absurd hmem hnb
-      · obtain ⟨-, hv⟩ := Prod.mk.inj hEq'
-        rw [hv] at hTail
-        have hmem : b ∈ (b :: l').tail := edgesOf_mem_snd_tail hTail
-        change b ∈ l' at hmem
-        exact absurd hmem hnb
-      · exact edgesOf_snd_unique hn' hTail hTail'
-
-/-- The used arcs of a duplicate-free path are duplicate-free. -/
-private theorem edgesOf_nodup {l : List V} (hn : l.Nodup) :
-    (edgesOf l).Nodup := by
-  cases l with
-  | nil => exact List.nodup_nil
-  | cons a l =>
-    cases l with
-    | nil => exact List.nodup_nil
-    | cons b l' =>
-      have hn' : (b :: l').Nodup := (List.nodup_cons.mp hn).2
-      have hnb : a ∉ b :: l' := (List.nodup_cons.mp hn).1
-      rw [show edgesOf (a :: b :: l') = (a, b) :: edgesOf (b :: l') from rfl,
-        List.nodup_cons]
-      refine ⟨?_, edgesOf_nodup hn'⟩
-      intro hmem
-      exact hnb (edgesOf_mem_fst hmem)
-
-/-- Pair-form of successor uniqueness for rewriting. -/
-private theorem edgesOf_fst_unique_pair {l : List V} (hn : l.Nodup)
-    {e₁ e₂ : V × V} (h₁ : e₁ ∈ edgesOf l) (h₂ : e₂ ∈ edgesOf l)
-    (h : e₁.1 = e₂.1) : e₁ = e₂ := by
-  obtain ⟨u₁, v₁⟩ := e₁
-  obtain ⟨u₂, v₂⟩ := e₂
-  have hu : u₁ = u₂ := h
-  subst hu
-  have hv : v₁ = v₂ := edgesOf_fst_unique hn h₁ h₂
-  cases hv
-  rfl
-
-/-- Pair-form of predecessor uniqueness for rewriting. -/
-private theorem edgesOf_snd_unique_pair {l : List V} (hn : l.Nodup)
-    {e₁ e₂ : V × V} (h₁ : e₁ ∈ edgesOf l) (h₂ : e₂ ∈ edgesOf l)
-    (h : e₁.2 = e₂.2) : e₁ = e₂ := by
-  obtain ⟨u₁, v₁⟩ := e₁
-  obtain ⟨u₂, v₂⟩ := e₂
-  have hv : v₁ = v₂ := h
-  subst hv
-  have hu : u₁ = u₂ := edgesOf_snd_unique hn h₁ h₂
-  cases hu
-  rfl
+  have hne : (Finset.univ.filter (IsMatchingArcs D)).Nonempty :=
+    ⟨∅, by simp [IsMatchingArcs]⟩
+  obtain ⟨E, hE, hcard⟩ := Finset.exists_mem_eq_sup _ hne Finset.card
+  exact ⟨E, (Finset.mem_filter.mp hE).2, hcard.symm⟩
 
 /-- Every path cover yields a matching with `|V| - (# paths)` arcs: the
 consecutive arcs of the paths. No acyclicity is needed — duplicate-free
@@ -417,119 +195,60 @@ private theorem exists_matching_of_pathCover (D : Digraph V) [Fintype V]
     {P : Finset (Finset V)} (hP : IsPathCover D P) :
     ∃ E, IsMatchingArcs D E ∧ E.card = Fintype.card V - P.card := by
   classical
-  have hex : ∀ s : Finset V, ∃ l : List V,
-      s ∈ P → l.Nodup ∧ List.IsChain D.Adj l ∧ l.toFinset = s := by
-    intro s
-    by_cases hs : s ∈ P
-    · obtain ⟨l, hN, hC, -, hF⟩ := (hP.1 s hs).1
-      exact ⟨l, fun _ => ⟨hN, hC, hF⟩⟩
-    · exact ⟨[], fun h => absurd h hs⟩
-  choose l hl using hex
-  have hlN : ∀ s ∈ P, (l s).Nodup := fun s hs => (hl s hs).1
-  have hlC : ∀ s ∈ P, List.IsChain D.Adj (l s) := fun s hs => (hl s hs).2.1
-  have hlF : ∀ s ∈ P, (l s).toFinset = s := fun s hs => (hl s hs).2.2
-  have hmem_unique : ∀ a : V, ∀ s ∈ P, ∀ t ∈ P, a ∈ s → a ∈ t → s = t := by
-    intro a s hs t ht h₁ h₂
-    by_contra hne
-    have hdisj := hP.2.1 s hs t ht hne
-    rw [Finset.disjoint_left] at hdisj
-    exact hdisj h₁ h₂
-  have hmem_of_mem_edges : ∀ (s : Finset V) (hs : s ∈ P) (e : V × V),
-      e ∈ (edgesOf (l s)).toFinset → e.1 ∈ s ∧ e.2 ∈ s := by
-    intro s hs e he
-    rw [List.mem_toFinset] at he
-    have h1 : e.1 ∈ (l s).toFinset :=
-      List.mem_toFinset.mpr (edgesOf_mem_fst he)
-    have h2 : e.2 ∈ (l s).toFinset :=
-      List.mem_toFinset.mpr (edgesOf_mem_snd he)
-    rw [hlF s hs] at h1 h2
-    exact ⟨h1, h2⟩
-  set E : Finset (V × V) :=
-    P.biUnion (fun s => (edgesOf (l s)).toFinset) with hE
-  have hEadj : ∀ e ∈ E, D.Adj e.1 e.2 := by
-    intro e he
-    rw [hE, Finset.mem_biUnion] at he
-    obtain ⟨s, hs, hse⟩ := he
-    rw [List.mem_toFinset] at hse
-    exact edgesOf_adj (hlC s hs) hse
-  have hEleft : ∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁.1 = e₂.1 → e₁ = e₂ := by
-    intro e₁ he₁ e₂ he₂ hfst
-    rw [hE, Finset.mem_biUnion] at he₁ he₂
-    obtain ⟨s, hs, hs₁⟩ := he₁
-    obtain ⟨t, ht, ht₂⟩ := he₂
-    obtain ⟨m₁, -⟩ := hmem_of_mem_edges s hs e₁ hs₁
-    obtain ⟨m₂, -⟩ := hmem_of_mem_edges t ht e₂ ht₂
-    rw [← hfst] at m₂
-    have hst : s = t := hmem_unique e₁.1 s hs t ht m₁ m₂
-    subst s
-    rw [List.mem_toFinset] at hs₁ ht₂
-    exact edgesOf_fst_unique_pair (hlN t ht) hs₁ ht₂ hfst
-  have hEright : ∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁.2 = e₂.2 → e₁ = e₂ := by
-    intro e₁ he₁ e₂ he₂ hsnd
-    rw [hE, Finset.mem_biUnion] at he₁ he₂
-    obtain ⟨s, hs, hs₁⟩ := he₁
-    obtain ⟨t, ht, ht₂⟩ := he₂
-    obtain ⟨-, m₁⟩ := hmem_of_mem_edges s hs e₁ hs₁
-    obtain ⟨-, m₂⟩ := hmem_of_mem_edges t ht e₂ ht₂
-    rw [← hsnd] at m₂
-    have hst : s = t := hmem_unique e₁.2 s hs t ht m₁ m₂
-    subst s
-    rw [List.mem_toFinset] at hs₁ ht₂
-    exact edgesOf_snd_unique_pair (hlN t ht) hs₁ ht₂ hsnd
-  have hcard_each : ∀ s ∈ P, ((edgesOf (l s)).toFinset).card = s.card - 1 := by
-    intro s hs
-    rw [List.toFinset_card_of_nodup (edgesOf_nodup (hlN s hs)),
-      edgesOf_length]
-    have hlen : (l s).length = s.card := by
-      have h := List.toFinset_card_of_nodup (hlN s hs)
-      rw [hlF s hs] at h
-      exact h.symm
-    rw [hlen]
-  have hdisjE : (↑P : Set (Finset V)).PairwiseDisjoint
-      (fun s => (edgesOf (l s)).toFinset) := by
-    intro s hs t ht hne
-    rw [Finset.mem_coe] at hs ht
-    change Disjoint ((edgesOf (l s)).toFinset) ((edgesOf (l t)).toFinset)
-    rw [Finset.disjoint_left]
-    intro e he₁ he₂
-    obtain ⟨m₁, -⟩ := hmem_of_mem_edges s hs e he₁
-    obtain ⟨m₂, -⟩ := hmem_of_mem_edges t ht e he₂
-    exact hne (hmem_unique e.1 s hs t ht m₁ m₂)
-  have hsumEq : ∑ s ∈ P, ((edgesOf (l s)).toFinset).card
-      = ∑ s ∈ P, (s.card - 1) :=
-    Finset.sum_congr rfl (fun s hs => hcard_each s hs)
-  have hpos : ∀ s ∈ P, 1 ≤ s.card := fun s hs =>
-    Finset.card_pos.mpr (hP.1 s hs).2
-  have hadd : ∑ s ∈ P, (s.card - 1) + ∑ s ∈ P, 1
-      = ∑ s ∈ P, s.card := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s hs
-    have := hpos s hs
-    omega
-  have hsum1 : ∑ _s ∈ P, 1 = P.card := by
-    rw [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_id]
-  have hbiU : P.biUnion id = Finset.univ := by
-    ext a
-    simp only [Finset.mem_biUnion, Finset.mem_univ, id, iff_true]
-    exact hP.2.2 a
-  have hdisjP : (↑P : Set (Finset V)).PairwiseDisjoint id := by
-    intro s hs t ht hne
-    rw [Finset.mem_coe] at hs ht
-    change Disjoint (id s) (id t)
-    exact hP.2.1 s hs t ht hne
-  have hcover : ∑ s ∈ P, s.card = Fintype.card V := by
-    have hbc := Finset.card_biUnion hdisjP
-    rw [hbiU, Finset.card_univ] at hbc
-    have hsumid : ∑ u ∈ P, (id u).card = ∑ s ∈ P, s.card := by
-      apply Finset.sum_congr rfl
-      intro s _
+  have paths : ∀ s ∈ P, IsPath D s := fun s hs => (hP.1 s hs).1
+  unfold IsPath at paths
+  choose! l hlN hlC _ hlF using paths
+  -- The two lists of endpoints have equal length, and the chain relates them pointwise.
+  let arcs (s : Finset V) := (l s).dropLast.zip (l s).tail
+  let E (s : Finset V) := (arcs s).toFinset
+  have hrel (s) (hs : s ∈ P) := List.isChain_iff_forall₂.mp (hlC s hs)
+  have hfst (s) (hs : s ∈ P) : ((arcs s).map Prod.fst).Nodup := by
+    simpa only [arcs, List.map_fst_zip (hrel s hs).length_eq.le] using
+      (hlN s hs).sublist (l s).dropLast_sublist
+  have hsnd (s) (hs : s ∈ P) : ((arcs s).map Prod.snd).Nodup := by
+    simpa only [arcs, List.map_snd_zip (hrel s hs).length_eq.ge] using (hlN s hs).tail
+  have hmem {s} (hs : s ∈ P) {e} (he : e ∈ E s) : e.1 ∈ s ∧ e.2 ∈ s := by
+    obtain ⟨hu, hv⟩ := List.of_mem_zip (List.mem_toFinset.mp he)
+    rw [← hlF s hs, List.mem_toFinset, List.mem_toFinset]
+    exact ⟨List.dropLast_subset _ hu, List.mem_of_mem_tail hv⟩
+  have hdisj : (P : Set (Finset V)).PairwiseDisjoint id :=
+    fun s hs t ht => hP.2.1 s hs t ht
+  -- Equal endpoints force the arcs onto the same path, where the projection is injective.
+  have hinj (f : V × V → V) (hf : ∀ s ∈ P, ((arcs s).map f).Nodup)
+      (hvertex : ∀ s ∈ P, ∀ e ∈ E s, f e ∈ s) :
+      ∀ e₁ ∈ P.biUnion E, ∀ e₂ ∈ P.biUnion E, f e₁ = f e₂ → e₁ = e₂ := by
+    intro e₁ he₁ e₂ he₂ heq
+    obtain ⟨s, hs, h₁⟩ := Finset.mem_biUnion.mp he₁
+    obtain ⟨t, ht, h₂⟩ := Finset.mem_biUnion.mp he₂
+    have hst : s = t := hdisj.elim hs ht (Finset.not_disjoint_iff.mpr
+      ⟨f e₂, heq ▸ hvertex s hs e₁ h₁, hvertex t ht e₂ h₂⟩)
+    subst t
+    exact List.inj_on_of_nodup_map (hf s hs) (List.mem_toFinset.mp h₁)
+      (List.mem_toFinset.mp h₂) heq
+  refine ⟨P.biUnion E, ⟨?_, hinj Prod.fst hfst (fun _ hs _ he => (hmem hs he).1),
+    hinj Prod.snd hsnd (fun _ hs _ he => (hmem hs he).2)⟩, ?_⟩
+  · intro e he
+    obtain ⟨s, hs, hse⟩ := Finset.mem_biUnion.mp he
+    exact List.forall₂_zip (hrel s hs) (List.mem_toFinset.mp hse)
+  · have hdisjE : (P : Set (Finset V)).PairwiseDisjoint E := by
+      intro s hs t ht hne
+      exact Finset.disjoint_left.mpr fun _ he₁ he₂ =>
+        Finset.disjoint_left.mp (hP.2.1 s hs t ht hne) (hmem hs he₁).1 (hmem ht he₂).1
+    have hcard (s) (hs : s ∈ P) : (E s).card = s.card - 1 := by
+      have hlen := List.toFinset_card_of_nodup (hlN s hs)
+      rw [hlF s hs] at hlen
+      unfold E
+      rw [List.toFinset_card_of_nodup (List.Nodup.of_map _ (hfst s hs)), hlen]
+      simp [arcs]
+    have hcover : P.biUnion id = Finset.univ :=
+      Finset.eq_univ_of_forall fun v => Finset.mem_biUnion.mpr (hP.2.2 v)
+    have hsum : ∑ s ∈ P, s.card = Fintype.card V := by
+      rw [← Finset.card_univ, ← hcover, Finset.card_biUnion hdisj]
       rfl
-    rw [hsumid] at hbc
-    exact hbc.symm
-  have hEcard : E.card + P.card = Fintype.card V := by
-    rw [hE, Finset.card_biUnion hdisjE, hsumEq, ← hsum1, hadd, hcover]
-  refine ⟨E, ⟨hEadj, hEleft, hEright⟩, by omega⟩
+    have hpos : ∀ s ∈ P, 1 ≤ s.card := fun s hs => Finset.card_pos.mpr (hP.1 s hs).2
+    rw [Finset.card_biUnion hdisjE, Finset.sum_congr rfl hcard,
+      Finset.sum_tsub_distrib P hpos, hsum]
+    simp
 
 open Classical in
 /-- Matched successor: the unique `v` with `(u, v) ∈ E`, if any. -/
@@ -615,146 +334,41 @@ private theorem adj_of_prevOf {D : Digraph V} {E : Finset (V × V)}
     D.Adj u v :=
   hE.1 _ (mem_of_prevOf_eq_some h)
 
-open Classical in
-/-- Reachability rank: the number of vertices reachable from `v` (itself
-included). Strictly decreases along arcs of a DAG, so matched-successor
-iteration terminates. -/
-private noncomputable def dagRank (D : Digraph V) [Fintype V] (v : V) : ℕ :=
-  (Finset.univ.filter fun w => v = w ∨ Relation.TransGen D.Adj v w).card
-
-/-- The rank strictly decreases along arcs of a DAG: everything reachable
-from the head is reachable from the tail, but not vice versa (else a cycle).
--/
-private theorem dagRank_lt_of_adj (D : Digraph V) [Fintype V] (hD : D.IsAcyclic)
-    {u v : V} (h : D.Adj u v) : dagRank D v < dagRank D u := by
-  classical
-  have hsub : Finset.univ.filter (fun w => v = w ∨ Relation.TransGen D.Adj v w)
-      ⊆ Finset.univ.filter (fun w => u = w ∨ Relation.TransGen D.Adj u w) := by
-    intro w hw
-    rw [Finset.mem_filter] at hw ⊢
-    obtain ⟨-, hw | hw⟩ := hw
-    · subst hw
-      exact ⟨Finset.mem_univ v, Or.inr (Relation.TransGen.single h)⟩
-    · exact ⟨Finset.mem_univ w, Or.inr (Relation.TransGen.head h hw)⟩
-  have hmem : u ∈ Finset.univ.filter
-        (fun w => u = w ∨ Relation.TransGen D.Adj u w) ∧
-      u ∉ Finset.univ.filter
-        (fun w => v = w ∨ Relation.TransGen D.Adj v w) := by
-    refine ⟨?_, ?_⟩
-    · rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ u, Or.inl rfl⟩
-    · rw [Finset.mem_filter]
-      intro hmemw
-      obtain ⟨-, huv | huv⟩ := hmemw
-      · rw [huv] at h
-        exact hD u (Relation.TransGen.single h)
-      · exact hD u (Relation.TransGen.head h huv)
-  have hne : Finset.univ.filter (fun w => v = w ∨ Relation.TransGen D.Adj v w)
-      ≠ Finset.univ.filter (fun w => u = w ∨ Relation.TransGen D.Adj u w) := by
-    intro heq
-    apply hmem.2
-    rw [heq]
-    exact hmem.1
-  unfold dagRank
-  exact Finset.card_lt_card
-    (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩)
-
-set_option linter.unusedVariables false in
-/-- Forward matched chain from a vertex, by well-founded recursion on the
-reachability rank (matched successors have strictly smaller rank). -/
+/-- Follow matched successors. The number of positions remaining in a topological
+order strictly decreases at each step. -/
 private noncomputable def chainWF (E : Finset (V × V)) [Fintype V]
     (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
     List V :=
-  match h : nextOf E s with
+  match _h : nextOf E s with
   | none => [s]
   | some w => s :: chainWF E D hD hE w
-termination_by dagRank D s
+termination_by Fintype.card V - (hD.exists_isTopologicalOrder.choose s).val
 decreasing_by
-  exact dagRank_lt_of_adj D hD (adj_of_nextOf hE h)
-
-/-- The chain starts at its seed. -/
-private theorem chainWF_mem_head (E : Finset (V × V)) [Fintype V]
-    (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
-    s ∈ chainWF E D hD hE s := by
-  refine chainWF.induct_unfolding E D hD hE (fun s r => s ∈ r) ?_ ?_ s
-  · intro x hnone
-    exact List.mem_singleton.mpr rfl
-  · intro x w hsome ih
-    exact List.mem_cons.mpr (Or.inl rfl)
-
-/-- Members of the chain are reachable from the seed. -/
-private theorem chainWF_mem_reach (E : Finset (V × V)) [Fintype V]
-    (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V)
-    {u : V} (hmem : u ∈ chainWF E D hD hE s) :
-    u = s ∨ Relation.TransGen D.Adj s u := by
-  revert hmem
-  refine chainWF.induct_unfolding E D hD hE
-    (fun s r => u ∈ r → u = s ∨ Relation.TransGen D.Adj s u) ?_ ?_ s
-  · intro x hnone hmem
-    rw [List.mem_singleton.mp hmem]
-    exact Or.inl rfl
-  · intro x w hsome ih hmem
-    rw [List.mem_cons] at hmem
-    rcases hmem with hEq | htail
-    · subst u
-      exact Or.inl rfl
-    · rcases ih htail with hEq2 | hreach
-      · subst u
-        exact Or.inr (Relation.TransGen.single (adj_of_nextOf hE hsome))
-      · exact Or.inr (Relation.TransGen.head (adj_of_nextOf hE hsome) hreach)
-
-/-- The chain is duplicate-free: a repeat would close a matched directed
-cycle, contradicting acyclicity. -/
-private theorem chainWF_nodup (E : Finset (V × V)) [Fintype V]
-    (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
-    (chainWF E D hD hE s).Nodup := by
-  refine chainWF.induct_unfolding E D hD hE (fun s r => r.Nodup) ?_ ?_ s
-  · intro x hnone
-    exact List.nodup_singleton x
-  · intro x w hsome ih
-    rw [List.nodup_cons]
-    refine ⟨?_, ih⟩
-    intro hmem
-    rcases chainWF_mem_reach E D hD hE w hmem with hEq | hreach
-    · subst w
-      exact hD x (Relation.TransGen.single (adj_of_nextOf hE hsome))
-    · exact hD x (Relation.TransGen.head (adj_of_nextOf hE hsome) hreach)
+  exact Nat.sub_lt_sub_left (hD.exists_isTopologicalOrder.choose s).isLt
+    (hD.exists_isTopologicalOrder.choose_spec (adj_of_nextOf hE _h))
 
 /-- The head of the chain is its seed. -/
 private theorem chainWF_head (E : Finset (V × V)) [Fintype V]
     (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
     (chainWF E D hD hE s).head? = some s := by
-  refine chainWF.induct_unfolding E D hD hE
-    (fun s r => r.head? = some s) ?_ ?_ s
-  · intro x hnone
-    rfl
-  · intro x w hsome ih
-    rfl
+  rw [chainWF]
+  split <;> rfl
+
+/-- The chain starts at its seed. -/
+private theorem chainWF_mem_head (E : Finset (V × V)) [Fintype V]
+    (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
+    s ∈ chainWF E D hD hE s :=
+  List.mem_of_mem_head? (chainWF_head E D hD hE s)
 
 /-- The chain has consecutive adjacency. -/
 private theorem chainWF_isChain (E : Finset (V × V)) [Fintype V]
     (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (s : V) :
     List.IsChain D.Adj (chainWF E D hD hE s) := by
-  refine chainWF.induct_unfolding E D hD hE
-    (fun s r => List.IsChain D.Adj r) ?_ ?_ s
-  · intro x hnone
-    exact List.isChain_singleton x
+  refine chainWF.induct_unfolding E D hD hE (fun _ r => List.IsChain D.Adj r) ?_ ?_ s
+  · exact fun x _ => List.isChain_singleton x
   · intro x w hsome ih
-    cases htail : chainWF E D hD hE w with
-    | nil =>
-      have hmem := chainWF_mem_head E D hD hE w
-      rw [htail] at hmem
-      exact absurd hmem List.not_mem_nil
-    | cons y l =>
-      have hy : y = w := by
-        have h1 := chainWF_head E D hD hE w
-        rw [htail] at h1
-        exact Option.some_inj.mp h1
-      subst y
-      rw [List.isChain_cons_cons]
-      refine ⟨adj_of_nextOf hE hsome, ?_⟩
-      rw [← htail]
-      exact ih
+    apply ih.cons
+    simpa [chainWF_head] using adj_of_nextOf hE hsome
 
 /-- The chain is successor-closed: members' matched successors stay inside. -/
 private theorem chainWF_succ_mem (E : Finset (V × V)) [Fintype V]
@@ -778,28 +392,16 @@ private theorem chainWF_succ_mem (E : Finset (V × V)) [Fintype V]
       exact Or.inr (chainWF_mem_head E D hD hE w)
     · exact Or.inr (ih htail hsucc)
 
-set_option linter.unusedVariables false in
-/-- Backward root: iterate matched predecessors to the start of the chain.
-Terminates since predecessors have strictly larger reachability rank, so
-`card - rank` strictly decreases. -/
+/-- Follow matched predecessors to the start of the chain. Each predecessor
+comes strictly earlier in a topological order. -/
 private noncomputable def backRoot (E : Finset (V × V)) [Fintype V]
     (D : Digraph V) (hD : D.IsAcyclic) (hE : IsMatchingArcs D E) (v : V) : V :=
-  match h : prevOf E v with
+  match _h : prevOf E v with
   | none => v
   | some u => backRoot E D hD hE u
-termination_by Fintype.card V - dagRank D v
+termination_by (hD.exists_isTopologicalOrder.choose v).val
 decreasing_by
-  classical
-  have hlt : dagRank D v < dagRank D u :=
-    dagRank_lt_of_adj D hD (adj_of_prevOf hE h)
-  have hle : dagRank D u ≤ Fintype.card V := by
-    unfold dagRank
-    calc (Finset.univ.filter
-            fun w => u = w ∨ Relation.TransGen D.Adj u w).card
-          ≤ Finset.univ.card :=
-            Finset.card_le_card (Finset.filter_subset _ _)
-      _ = Fintype.card V := Finset.card_univ
-  omega
+  exact hD.exists_isTopologicalOrder.choose_spec (adj_of_prevOf hE _h)
 
 /-- The backward root has no matched predecessor: it is a chain start. -/
 private theorem backRoot_prev_none (E : Finset (V × V)) [Fintype V]
@@ -937,14 +539,10 @@ private theorem exists_pathCover_of_matching (D : Digraph V) [Fintype V]
     intro s hs
     rw [hP, Finset.mem_image] at hs
     obtain ⟨s₀, hs₀, rfl⟩ := hs
-    have hne : chainWF E D hD hE s₀ ≠ [] := by
-      intro hempty
-      have hmem := chainWF_mem_head E D hD hE s₀
-      rw [hempty] at hmem
-      exact absurd hmem List.not_mem_nil
-    refine ⟨⟨chainWF E D hD hE s₀, chainWF_nodup E D hD hE s₀,
-      chainWF_isChain E D hD hE s₀, hne, rfl⟩, ?_⟩
-    exact ⟨s₀, List.mem_toFinset.mpr (chainWF_mem_head E D hD hE s₀)⟩
+    have hch := chainWF_isChain E D hD hE s₀
+    have hmem := chainWF_mem_head E D hD hE s₀
+    exact ⟨⟨_, hD.nodup_of_isChain hch, hch, List.ne_nil_of_mem hmem, rfl⟩,
+      ⟨s₀, List.mem_toFinset.mpr hmem⟩⟩
   have hdisj : ∀ s ∈ P, ∀ t ∈ P, s ≠ t → Disjoint s t := by
     intro s hs t ht hne
     rw [hP, Finset.mem_image] at hs ht
