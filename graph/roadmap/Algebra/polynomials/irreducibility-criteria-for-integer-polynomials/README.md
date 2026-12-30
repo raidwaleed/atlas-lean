@@ -13,6 +13,7 @@
 - [Quadratics in integer power series](quadratics-in-integer-power-series/README.md)
 - [Cyclotomic factors under a prime coefficient balance](prime-balance-and-cyclotomic-factors/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
+- [Excluding factor degrees of an integer polynomial by the valuations of its coefficients](excluded-factor-degrees-from-prime-valuations.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
 
 ## Two integer values and an Apollonius circle
