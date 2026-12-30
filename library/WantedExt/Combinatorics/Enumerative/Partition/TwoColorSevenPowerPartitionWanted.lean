@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartitionHuffingXiInvPowEqSumGarvanM
+public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartitionTwoColorMultiplePartitionCountSevenPowCongr
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import Mathlib.RingTheory.PowerSeries.Inverse
@@ -25,41 +26,6 @@ open scoped PowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Congruences for two-color partitions modulo powers of 7.** For all natural numbers $n$,
-$\beta$ and $k \ge 1$, the two-color partition count $p_{1,\ell}$ satisfies
-$$
-p_{1,7^{2k-1}}(7^{2k+\beta-1} n + (16 \cdot 7^{2k+\beta-1} + 7^{2k-1} + 1)/24)
-\equiv 0 \pmod{7^k},
-$$
-$$
-p_{1,7^{2k}}(7^{2k+2\beta-1} n + (10 \cdot 7^{2k+2\beta-1} + 7^{2k} + 1)/24)
-\equiv 0 \pmod{7^{k+\beta}},
-$$
-$$
-p_{1,7^{2k}}(7^{2k+2\beta} n + (22 \cdot 7^{2k+2\beta} + 7^{2k} + 1)/24)
-\equiv 0 \pmod{7^{k+\beta+1}},
-$$
-and, for each $r \in \{3, 4, 6\}$,
-$$
-p_{1,7^{2k}}(7^{2k+2\beta+1} n + ((24r + 22) \cdot 7^{2k+2\beta} + 7^{2k} + 1)/24)
-\equiv 0 \pmod{7^{k+\beta+2}}.
-$$
-Each numerator is divisible by $24$, so every division above is exact.
-
-Source: D. S. Gireesh, C. Shivashankar, and B. Hemanthkumar, *On 2-Color Partitions in Which
-the Parts of One Color Are Restricted to Multiples of 7^k*, INTEGERS 26 (2026), Article A94,
-Theorem 1 (`integers-2026-A94-thm-1`), congruences (6)-(9). -/
-public theorem_wanted twoColorMultiplePartitionCount_seven_pow_congr (k β n : ℕ) (hk : 1 ≤ k) :
-    7 ^ k ∣ twoColorMultiplePartitionCount (7 ^ (2 * k - 1))
-        (7 ^ (2 * k + β - 1) * n + (16 * 7 ^ (2 * k + β - 1) + 7 ^ (2 * k - 1) + 1) / 24) ∧
-    7 ^ (k + β) ∣ twoColorMultiplePartitionCount (7 ^ (2 * k))
-        (7 ^ (2 * k + 2 * β - 1) * n + (10 * 7 ^ (2 * k + 2 * β - 1) + 7 ^ (2 * k) + 1) / 24) ∧
-    7 ^ (k + β + 1) ∣ twoColorMultiplePartitionCount (7 ^ (2 * k))
-        (7 ^ (2 * k + 2 * β) * n + (22 * 7 ^ (2 * k + 2 * β) + 7 ^ (2 * k) + 1) / 24) ∧
-    ∀ r ∈ ({3, 4, 6} : Finset ℕ), 7 ^ (k + β + 2) ∣ twoColorMultiplePartitionCount (7 ^ (2 * k))
-        (7 ^ (2 * k + 2 * β + 1) * n +
-          ((24 * r + 22) * 7 ^ (2 * k + 2 * β) + 7 ^ (2 * k) + 1) / 24)
 
 /-- **Huffing identities for three eta quotients.** Let
 $f_k = \prod_{n \ge 1} (1 - q^{kn})$ in $\mathbb{Q}[[q]]$, let $H$ be the huffing operator
