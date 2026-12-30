@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectAbundancySupLeOfGcdFifteen
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumEulerianFormExponentEqOneOrMulPowFiveLt
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.PrimeCounting
@@ -95,19 +96,6 @@ Lemma 11 (`integers-2025-A59-lem-11`). -/
 public theorem_wanted oddPerfect_factorization_five_eq_one_of_dvd
     (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h165 : 165 ∣ n) :
     n.factorization 5 = 1
-
-/-- **Refined fifth-power bound on the Euler prime of an odd perfect number.** If $(n, q, e, m)$
-is in Eulerian form, that is, $n$ is an odd perfect number, $q$ is a prime coprime to $m$,
-$n = q^e m^2$ and $q \equiv e \equiv 1 \pmod 4$, then $e = 1$ or
-$3^2 \cdot 5^2 \cdot 11^2 \cdot 13^2 \cdot q^5 < 2m^2$, that is,
-$q < \left(2/(3^2 \cdot 5^2 \cdot 11^2 \cdot 13^2)\right)^{1/5} m^{2/5}$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 12 (`integers-2025-A59-prop-12`). -/
-public theorem_wanted eulerianForm_exponent_eq_one_or_mul_pow_five_lt
-    (n q e m : ℕ) (h : EulerianForm n q e m) :
-    e = 1 ∨ 3 ^ 2 * 5 ^ 2 * 11 ^ 2 * 13 ^ 2 * q ^ 5 < 2 * m ^ 2
 
 end
 
