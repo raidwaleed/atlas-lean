@@ -1,8 +1,8 @@
 # Regret bound for UCRL2
 
-In a communicating MDP with $S$ states, $A$ actions, diameter $D$ and rewards in $[0,1]$, the regret of UCRL2 started in any state is at most $34DS\sqrt{AT\log(T/\delta)}$ after $T$ steps, simultaneously for all $T > 1$, with probability at least $1-\delta$. Only $S$ and $A$ are given to the algorithm.
+In a communicating MDP with $S \ge 2$ states, $A$ actions, diameter $D$ and rewards in $[0,1]$, the regret of UCRL2 started in any state is at most $34DS\sqrt{AT\log(T/\delta)}$ after $T$ steps, simultaneously for all $T > 1$, with probability at least $1-\delta$. Only $S$ and $A$ are given to the algorithm.
 
-Let $M$ be an unknown MDP with $S$ states, $A$ actions, rewards drawn independently from distributions on $[0, 1]$, and finite diameter $D = D(M)$, and run UCRL2 with confidence parameter $\delta \in (0, 1)$. Then for every initial state $s$, under the law of the run of UCRL2 started in $s$, with probability at least $1 - \delta$ the regret against the optimal average reward satisfies, simultaneously for every $T > 1$,
+Let $M$ be an unknown MDP with $S \ge 2$ states, $A$ actions, rewards drawn independently from distributions on $[0, 1]$, and finite diameter $D = D(M)$, and run UCRL2 with confidence parameter $\delta \in (0, 1)$. Then for every initial state $s$, under the law of the run of UCRL2 started in $s$, with probability at least $1 - \delta$ the regret against the optimal average reward satisfies, simultaneously for every $T > 1$,
 
 $$
 \Delta(M, \mathrm{UCRL2}, s, T) \le 34 \cdot DS\sqrt{AT\log\frac{T}{\delta}} .
