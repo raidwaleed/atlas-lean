@@ -54,8 +54,11 @@ namespace MathlibExt.Analysis.Calculus.IntegralSinSqUnitWindowBoundWanted
 open Set intervalIntegral
 
 /-- Estimate either sign of the integral by differentiating `-(1 + s * cos (t ^ 2)) / t`. -/
-private theorem signed_integral_lt {x b s : ℝ} (hx : 0 < x) (hb : x < b) (hs : |s| ≤ 1) :
+private theorem signed_integral_lt {x b s : ℝ} (hx : 0 < x) (hb : x ≤ b) (hs : |s| ≤ 1) :
     s * (∫ t in x..b, Real.sin (t ^ 2)) < 1 / x := by
+  rcases hb.eq_or_lt with rfl | hb
+  · rw [intervalIntegral.integral_same, mul_zero]
+    exact one_div_pos.mpr hx
   let g (t : ℝ) := 1 + s * Real.cos (t ^ 2)
   have hg (t : ℝ) : 0 ≤ g t ∧ g t ≤ 2 := by
     have h : |s * Real.cos (t ^ 2)| ≤ 1 := by
@@ -109,8 +112,8 @@ public theorem abs_integral_sin_sq_lt_inv (f : ℝ → ℝ)
   subst f
   rw [abs_lt]
   constructor
-  · have h := signed_integral_lt (s := -1) hx (lt_add_one x) (by norm_num)
+  · have h := signed_integral_lt (s := -1) hx (lt_add_one x).le (by norm_num)
     linarith
-  · simpa using signed_integral_lt (s := 1) hx (lt_add_one x) (by norm_num)
+  · simpa using signed_integral_lt (s := 1) hx (lt_add_one x).le (by norm_num)
 
 end MathlibExt.Analysis.Calculus.IntegralSinSqUnitWindowBoundWanted

@@ -27,6 +27,6 @@ example : ∃ (A B : Set (Fin 1 → ℝ)) (g : (Fin 1 → ℝ) → (Fin 1 → �
     rw [hD, h]; exact isInvertible_equiv
   obtain ⟨A, B, g, -, ha, -, -, -, -, hg, -, hiff, -⟩ :=
     EuclideanImplicitFunction.exists_unique_implicit_graph (k := 0) (U := univ)
-      (F := fun p : (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦ p.2 - p.1) (a := 0) (b := 0) isOpen_univ
-      (contDiff_snd.sub contDiff_fst).contDiffOn (mem_univ _) (by simp) hi
+      (F := fun p : (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦ p.2 - p.1) (a := 0) (b := 0) Filter.univ_mem
+      (contDiff_snd.sub contDiff_fst).contDiffAt (by simp) hi
   exact ⟨A, B, g, ha, hg, hiff⟩

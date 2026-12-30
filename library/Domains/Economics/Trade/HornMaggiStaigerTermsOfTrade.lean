@@ -108,8 +108,10 @@ private theorem hasDerivAt_sub_mul {k : ℝ → ℝ} {a : ℝ} (hk : ContinuousA
 /-! ### Inverse functions -/
 
 -- The solution `p(m; s)` of `d(p) - X(p + s) = m`, for a strictly decreasing `d` and a strictly
--- increasing `X`, both continuous, is jointly continuous in `(m, s)`.
-private theorem continuous_of_solves {d X : ℝ → ℝ} (hd : Continuous d) (hX : Continuous X)
+-- increasing `X`, both continuous, is jointly continuous in `(m, s)`. `_hd` is no longer used by
+-- the proof (only the slices `(m, s) ↦ d y - X (y + s)` need to be continuous); it is kept, unused,
+-- so that the call site below is unchanged.
+private theorem continuous_of_solves {d X : ℝ → ℝ} (_hd : Continuous d) (hX : Continuous X)
     (hdanti : StrictAnti d) (hXmono : StrictMono X) {price : ℝ → ℝ → ℝ}
     (hprice : ∀ m s, d (price m s) - X (price m s + s) = m) :
     Continuous fun p : ℝ × ℝ => price p.1 p.2 := by
@@ -117,10 +119,10 @@ private theorem continuous_of_solves {d X : ℝ → ℝ} (hd : Continuous d) (hX
   intro t₀
   refine continuousAt_of_eq_of_strictAnti (T := ℝ × ℝ) (G := fun y t => d y - X (y + t.2))
     (c := fun t => t.1) (x := fun t => price t.1 t.2) ?_ ?_ continuous_fst.continuousAt
-    (fun t => hprice t.1 t.2)
-  · exact (hd.comp continuous_fst).sub
-      (hX.comp (continuous_fst.add (continuous_snd.comp continuous_snd)))
-  · intro t a b hab
+    (.of_forall fun t => hprice t.1 t.2)
+  · exact fun y => (continuous_const.sub
+      (hX.comp (continuous_const.add continuous_snd))).continuousAt
+  · refine .of_forall fun t a b hab => ?_
     have h1 := hdanti hab
     have h2 : X (a + t.2) < X (b + t.2) := hXmono (by linarith)
     simp only

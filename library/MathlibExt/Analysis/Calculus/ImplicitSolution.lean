@@ -19,8 +19,9 @@ For an equation $G(x(t), t) = c(t)$ in a real unknown $x(t)$ depending on a para
 
 ## Main results
 
-* `continuousAt_of_eq_of_strictAnti`: if $G$ is jointly continuous and strictly decreasing in its
-  first argument, and $c$ is continuous at $t_0$, the solution $x$ is continuous at $t_0$.
+* `continuousAt_of_eq_of_strictAnti`: if each $t \mapsto G(y, t)$ is continuous at $t_0$, $G$ is
+  strictly decreasing in its first argument for $t$ near $t_0$, and $c$ is continuous at $t_0$, a
+  solution $x$ near $t_0$ is continuous at $t_0$.
 * `hasDerivAt_of_implicit`: if $F(x(s), s) = F(x(s_0), s_0)$ near $s_0$, $x$ is continuous at
   $s_0$, $F$ has partial derivatives $F_x$ in its first argument near $(x(s_0), s_0)$, jointly
   continuous and nonzero at that point, and $s \mapsto F(x(s_0), s)$ has derivative $a$ at $s_0$,
@@ -41,34 +42,38 @@ open Filter Topology
 namespace MathlibExt.Analysis.Calculus
 
 /-- **Solutions of parametric strictly decreasing equations are continuous.** Let $T$ be a
-topological space, let $G : \mathbb{R} \times T \to \mathbb{R}$ be jointly continuous and strictly
-decreasing in its first argument, and let $c : T \to \mathbb{R}$ be continuous at $t_0$. If
-$x : T \to \mathbb{R}$ satisfies $G(x(t), t) = c(t)$ for every $t$, then $x$ is continuous at
-$t_0$.
+topological space, let $t_0 \in T$, and let $G : \mathbb{R} \times T \to \mathbb{R}$ be such that
+$t \mapsto G(y, t)$ is continuous at $t_0$ for every $y$, and $y \mapsto G(y, t)$ is strictly
+decreasing for every $t$ near $t_0$. Let $c : T \to \mathbb{R}$ be continuous at $t_0$. If
+$x : T \to \mathbb{R}$ satisfies $G(x(t), t) = c(t)$ for $t$ near $t_0$, then $x$ is continuous at
+$t_0$. A jointly continuous $G$, strictly decreasing in its first argument with $x$ solving the
+equation for every $t$, is a special case.
 
 Source: derived here. -/
 theorem continuousAt_of_eq_of_strictAnti {T : Type*} [TopologicalSpace T]
     {G : ℝ → T → ℝ} {c : T → ℝ} {x : T → ℝ} {t₀ : T}
-    (hG : Continuous fun p : ℝ × T => G p.1 p.2) (hanti : ∀ t, StrictAnti fun y => G y t)
-    (hc : ContinuousAt c t₀) (hx : ∀ t, G (x t) t = c t) : ContinuousAt x t₀ := by
-  have hcont : ∀ y, ContinuousAt (fun t => G y t - c t) t₀ := fun y =>
-    ((hG.comp (continuous_const.prodMk continuous_id)).continuousAt).sub hc
+    (hG : ∀ y, ContinuousAt (fun t => G y t) t₀)
+    (hanti : ∀ᶠ t in 𝓝 t₀, StrictAnti fun y => G y t)
+    (hc : ContinuousAt c t₀) (hx : ∀ᶠ t in 𝓝 t₀, G (x t) t = c t) : ContinuousAt x t₀ := by
+  have hcont : ∀ y, ContinuousAt (fun t => G y t - c t) t₀ := fun y => (hG y).sub hc
+  have hanti₀ := hanti.self_of_nhds
+  have hx₀ := hx.self_of_nhds
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
   · have h0 : 0 < G a t₀ - c t₀ := by
-      rw [← hx t₀]
-      exact sub_pos.2 (hanti t₀ ha)
-    filter_upwards [(hcont a).eventually (lt_mem_nhds h0)] with t ht
+      rw [← hx₀]
+      exact sub_pos.2 (hanti₀ ha)
+    filter_upwards [(hcont a).eventually (lt_mem_nhds h0), hanti, hx] with t ht hat hxt
     by_contra hle
-    have h1 : G a t ≤ G (x t) t := (hanti t).antitone (not_lt.1 hle)
-    rw [hx t] at h1
+    have h1 : G a t ≤ G (x t) t := hat.antitone (not_lt.1 hle)
+    rw [hxt] at h1
     linarith
   · have h0 : G b t₀ - c t₀ < 0 := by
-      rw [← hx t₀]
-      exact sub_neg.2 (hanti t₀ hb)
-    filter_upwards [(hcont b).eventually (gt_mem_nhds h0)] with t ht
+      rw [← hx₀]
+      exact sub_neg.2 (hanti₀ hb)
+    filter_upwards [(hcont b).eventually (gt_mem_nhds h0), hanti, hx] with t ht hat hxt
     by_contra hle
-    have h1 : G (x t) t ≤ G b t := (hanti t).antitone (not_lt.1 hle)
-    rw [hx t] at h1
+    have h1 : G (x t) t ≤ G b t := hat.antitone (not_lt.1 hle)
+    rw [hxt] at h1
     linarith
 
 /-- **The derivative of a continuous implicitly defined function.** Let
