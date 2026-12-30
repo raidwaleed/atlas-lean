@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logic.ArithmeticProofSystemsPfProvesIffPolyEq
+public import CSLibExt.Logic.ArithmeticProofSystemsExistsPolyPcProofSizeLe
 public import CSLibExt.Logics.ArithmeticProofSystems
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -81,24 +82,5 @@ public theorem_wanted exists_poly_pc_extPf_simulation (𝔽 : Type u) [Field �
           proofSize π' ≤ p.eval (proofSize π)) ∧
       ∀ π' : List (Equation 𝔽 (V ⊕ ℕ)), IsExtPfProofOf π' F G →
         ∃ π : List (Equation 𝔽 V), IsPcProofOf π F G ∧ proofSize π ≤ p.eval (proofSize π')
-
-/-- **Size of $\mathbb P_c(\mathbb F)$ proofs in terms of their lines.** For every field
-$\mathbb F$ and every type $V$ of variables there is a polynomial $q$ in two variables with
-natural-number coefficients such that, for every $s \in \mathbb N$ and all circuits $F, G$ of
-size at most $s$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ with $k$ lines yields a
-$\mathbb P_c(\mathbb F)$ proof of $F = G$ of size at most $q(s, k)$.
-
-Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
-*SIAM Journal on Computing*, 2015 (conference version STOC 2012),
-https://doi.org/10.1137/130917788; numbering as in arXiv:1112.6265v2 (Section 1.1,
-Proposition 2(ii), p. 7), including its hypotheses that $F$ and $G$ are circuits. The source
-does not prove it. Reading its size bounds as upper bounds, by a polynomial with natural-number
-coefficients for each field and type of variables, is derived here. -/
-public theorem_wanted exists_poly_pc_proofSize_le (𝔽 : Type u) [Field 𝔽] (V : Type v) :
-    ∃ q : MvPolynomial (Fin 2) ℕ, ∀ (s : ℕ) (F G : PreCircuit 𝔽 V) (_hF : F.IsCircuit)
-      (_hG : G.IsCircuit), F.size ≤ s → G.size ≤ s →
-      ∀ π : List (Equation 𝔽 V), IsPcProofOf π F G →
-        ∃ π' : List (Equation 𝔽 V), IsPcProofOf π' F G ∧
-          proofSize π' ≤ MvPolynomial.eval ![s, numLines π] q
 
 end Cslib.Logic.ArithmeticProofSystems
