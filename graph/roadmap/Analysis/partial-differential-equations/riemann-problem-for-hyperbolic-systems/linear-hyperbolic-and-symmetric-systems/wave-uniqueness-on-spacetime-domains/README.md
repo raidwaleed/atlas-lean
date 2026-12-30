@@ -9,3 +9,4 @@ These pages cover the sign of the wave-energy flux at a spacetime face and the r
 - [Wave-energy balance below a horizontal cut](wave-energy-balance-below-a-horizontal-cut.md)
 - [Zero wave-energy flux through a stationary wall](zero-wave-energy-flux-through-a-stationary-wall.md)
 - [Backward-cone uniqueness with a stationary wall](uniqueness-in-a-backward-cone-clipped-by-a-stationary-wall.md)
+- [Shrinking-interval energy of a half-line wave with zero endpoint slope](shrinking-interval-energy-with-zero-endpoint-slope.md)

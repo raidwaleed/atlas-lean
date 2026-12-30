@@ -5,6 +5,7 @@ These pages describe Sobolev representatives through their restrictions to coord
 - [Nikodym’s characterization by absolute continuity on coordinate lines](nikodym-characterization-on-coordinate-lines.md)
 - [A whole-space Sobolev representative on coordinate lines](one-sobolev-representative-for-all-coordinate-directions.md)
 - [Interval Sobolev membership from a locally absolutely continuous representative](interval-sobolev-membership-from-a-locally-absolutely-continuous-representative.md)
+- [Absolutely continuous representative of an interval Sobolev function](absolutely-continuous-representative-of-an-interval-sobolev-function.md)
 - [Sobolev coordinates of the radial projection](sobolev-coordinates-of-the-radial-projection.md)
 - [An integrable bound for radial projection derivatives](integrable-bound-for-radial-projection-derivatives.md)
 - [Sobolev localization by a smooth cutoff](sobolev-cutoff-localization.md)
