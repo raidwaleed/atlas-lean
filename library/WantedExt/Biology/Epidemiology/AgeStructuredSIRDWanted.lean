@@ -14,6 +14,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdFeedbackAttracti
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdPeakReduction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdExponentialDecay
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputInvariance
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdLinearizedInfections
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -92,21 +93,6 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_linearizing_local_solution (x₀ : State n) (h₀ : x₀ ∈ m.box ∩ m.domain) :
     ∃ T > 0, ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) ∧
       ∀ t ∈ Icc 0 T, x t ∈ m.domain
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that the quotient feedback gives linear
-infected dynamics. Along any solution staying in `𝒟` on `[0,T]` with `T > 0`, each infected
-count has derivative `z₂` and `z₂` has derivative `-α₂ z₂ - α₁ I` in that class, with positive
-gains. Derivatives at the endpoints are taken from within the interval.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates exponential stability in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_linearized_infections (T : ℝ) (hT : 0 < T) (x : ℝ → State n)
-    (hx : m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T)) (hd : ∀ t ∈ Icc 0 T, x t ∈ m.domain) :
-    ∀ k t, t ∈ Icc 0 T →
-      HasDerivWithinAt (fun s => (x s).1.2 k) (m.slope (x t) k) (Icc 0 T) t ∧
-      HasDerivWithinAt (fun s => m.slope (x s) k)
-        (-(a.α₂ k * m.slope (x t) k) - a.α₁ k * (x t).1.2 k) (Icc 0 T) t
 
 -- Self-contact matters for this target: a signed input need not preserve the box.
 -- For example, with both removal rates γₖ = 2 and both forces equal to I₂, the modes
