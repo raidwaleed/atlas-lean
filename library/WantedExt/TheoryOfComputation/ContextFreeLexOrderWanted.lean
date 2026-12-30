@@ -17,6 +17,7 @@ public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLex
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphicRightLinearPrefixGrammar
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableHasLexOrderTypeEta
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDensePrefixGrammar
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsPrefixGrammar
 
 set_option autoImplicit false
 
@@ -99,20 +100,6 @@ grammars, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar :
     ¬∃ q : EncodedCFG Bool → Prop, TM2Decidable q ∧
       ∀ g : EncodedCFG Bool, IsPrefixGrammar g.toCFG → (q g ↔ HasLexOrderTypeEta g.language)
-
-/-- **Being a prefix grammar is undecidable.** No multi-stack Turing machine decides, for a
-context-free grammar $G$ over $\{0,1\}$ given as an encoded grammar, whether $G$ is a prefix
-grammar: whether, for every nonterminal $A$ of $G$, the language generated from $A$ is prefix-free.
-The nonterminals of an encoded grammar are all the natural numbers; one without productions
-generates the empty language, which is prefix-free.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Remark 2.1, in the numbering of that version. The source
-credits the result to Boasson, names no alphabet and does not prove it. -/
-public theorem_wanted not_tm2Decidable_isPrefixGrammar :
-    ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsPrefixGrammar g.toCFG
 
 /-- **Isomorphism with a right-linear grammar's lexicographic order is undecidable.** Let words over
 $\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically
