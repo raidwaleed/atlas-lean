@@ -8,7 +8,7 @@ $$
 
 where $\Box_i^+ \psi$ abbreviates $\psi \wedge \Box_i \psi$ and $\Box^+ \psi$ abbreviates $\Box_0^+ \Box_1^+ \Box_2^+ \psi$. Let $n \ge 3$ and let $\mathcal{H}$ be an $n$-ary product frame in which $\varphi_{\mathcal{F}}$ is satisfiable. Then some universal product $\mathbf{S5}^3$-frame $\mathcal{H}^-$ admits a p-morphism onto $\mathcal{F}$, and $\mathcal{H}^-$ can be taken finite when $\mathcal{H}$ is finite.
 
-Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, with $\Diamond_i = \neg\Box_i\neg$, and a $3$-modal formula, one whose boxes are among $\Box_0$, $\Box_1$ and $\Box_2$, is also an $n$-modal formula; $n$-frames, product frames and truth at a point of a model are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). A formula is *satisfiable* in an $n$-frame when it is true at some point of some model on that frame, and a frame is *finite* when its set of points is. A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A *p-morphism* from a $3$-frame $\mathcal{G} = (G, S_0, S_1, S_2)$ onto $\mathcal{F}$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), is a map $h$ from $G$ onto $F$ such that, for each $i < 3$ and all $x, y \in G$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
+Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, with $\Diamond_i = \neg\Box_i\neg$, and a $3$-modal formula, one whose boxes are among $\Box_0$, $\Box_1$ and $\Box_2$, is also an $n$-modal formula; $n$-frames, product frames and truth at a point of a model are as on [Products of modal logics](../README.md). A formula is *satisfiable* in an $n$-frame when it is true at some point of some model on that frame, and a frame is *finite* when its set of points is. A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A *p-morphism* from a $3$-frame $\mathcal{G} = (G, S_0, S_1, S_2)$ onto $\mathcal{F}$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), is a map $h$ from $G$ onto $F$ such that, for each $i < 3$ and all $x, y \in G$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
 
 ## Remarks
 
@@ -16,7 +16,7 @@ The source's claims beyond the statement above. The source notes that $\mathbf{S
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
 - [Frame](../../frame-2.md)
 - [Bounded morphism](../../../kripke-semantics/bounded-morphism.md)
 

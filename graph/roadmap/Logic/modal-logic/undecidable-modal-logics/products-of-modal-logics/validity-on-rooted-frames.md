@@ -13,7 +13,6 @@ Validity on a rooted frame is tested at every point, under every valuation.
 
 - [Normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md)
 - [Kripke frames and validity for polymodal logic](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
-- [Frame classes and their logics](products-and-commutators-of-modal-logics.md)
 - [Point-generated subframes and rooted frames](logics-between-the-commutator-of-s5-and-s5n/point-generated-subframes.md)
 
 ## Proof depends on

@@ -5,7 +5,7 @@ Let $\mathfrak F_1 = (W_1, R_1)$ and $\mathfrak F_2 = (W_2, R_2)$ be two nonempt
 ## Depends on
 
 - [Kripke model](../../../kripke-semantics/kripke-model.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Frame](../../frame-2.md)
 - [Alt² product models](../alt-squared-product-models.md)
 
 ## Proof depends on

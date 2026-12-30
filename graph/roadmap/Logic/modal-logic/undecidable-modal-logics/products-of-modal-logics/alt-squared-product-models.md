@@ -4,7 +4,7 @@ Write $\mathbf{Alt}$ for the unimodal logic of frames whose accessibility relati
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 
 ## Sources

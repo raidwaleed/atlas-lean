@@ -8,7 +8,6 @@ Here $\mathrm{Fr}\,L$ is the class of bimodal frames on which every formula in $
 
 - [Normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md)
 - [Kripke frames for normal polymodal logics](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
 - [Commutator](../commutator.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Bimodal chessboards](bimodal-chessboards.md)

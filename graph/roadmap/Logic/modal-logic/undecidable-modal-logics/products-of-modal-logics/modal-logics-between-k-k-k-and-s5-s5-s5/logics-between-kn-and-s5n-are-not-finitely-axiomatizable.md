@@ -2,7 +2,7 @@
 
 Let $n \ge 3$ and let $L$ be a normal modal logic in the signature $\{0, \dots, n - 1\}$ with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$. Then $L$ is not finitely axiomatizable: there is no finite set $\Sigma$ of formulas such that $L$ is the least normal modal logic in this signature that contains $\Sigma$.
 
-Here normal modal logics in a finite signature and finite axiomatizability are as on [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md), with the boxes $\Box_0, \dots, \Box_{n-1}$ and the propositional variables $p_0, p_1, \dots$, and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md).
+Here normal modal logics in a finite signature and finite axiomatizability are as on [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md), with the boxes $\Box_0, \dots, \Box_{n-1}$ and the propositional variables $p_0, p_1, \dots$, and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md).
 
 ## Remarks
 
@@ -13,7 +13,7 @@ Kurucz states, as Theorem 25, that for $n \ge 3$ no $n$-modal logic $L$ with $\m
 ## Depends on
 
 - [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Product Logic](../../product-logic.md)
 
 ## Proof depends on
 

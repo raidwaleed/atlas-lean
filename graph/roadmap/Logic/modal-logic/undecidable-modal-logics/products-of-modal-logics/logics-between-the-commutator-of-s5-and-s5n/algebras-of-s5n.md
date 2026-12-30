@@ -1,6 +1,6 @@
 # The algebras that validate S5ⁿ are the representable diagonal-free cylindric algebras
 
-Let $n \ge 3$ and let $\mathbf{S5}^n$ be the product logic of $n$ copies of $\mathbf{S5}$, the logic of the products of $n$ equivalence frames, as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), with its boxes indexed $\Box_0, \dots, \Box_{n-1}$. An $n$-modal algebra validates every formula of $\mathbf{S5}^n$ if and only if it is a [representable $n$-dimensional diagonal-free cylindric algebra](representable-diagonal-free-cylindric-algebras.md):
+Let $n \ge 3$ and let $\mathbf{S5}^n$ be the product logic of $n$ copies of $\mathbf{S5}$, the logic of the products of $n$ equivalence frames, as on [Products of modal logics](../README.md), with its boxes indexed $\Box_0, \dots, \Box_{n-1}$. An $n$-modal algebra validates every formula of $\mathbf{S5}^n$ if and only if it is a [representable $n$-dimensional diagonal-free cylindric algebra](representable-diagonal-free-cylindric-algebras.md):
 
 $$
 \mathrm{Alg}\,\mathbf{S5}^n = \mathrm{RDf}_n,
@@ -14,7 +14,6 @@ The source's claims beyond the statement above. Kurucz derives the equality from
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 - [Product Logic](../../product-logic.md)
 - [Representable diagonal-free cylindric algebras](representable-diagonal-free-cylindric-algebras.md)
 - [Modal validity in a Boolean algebra with operators](../../completeness-undecidability/bao-validity.md)

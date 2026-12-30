@@ -18,7 +18,7 @@ The same holds with $R_1$ and $R_2$ exchanged. The sets $W$ and $V$ may be infin
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md), for bimodal frames
+- [Products of modal logics](README.md), for bimodal frames
 
 ## Proof depends on
 

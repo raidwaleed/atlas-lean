@@ -6,7 +6,7 @@ Let $n \ge 3$, let $L$ be a set of $n$-modal formulas with $\mathbf{K}^n \subset
 2. $\neg\varphi_{\mathfrak{A}} \notin L$;
 3. $\mathcal{F}_{\mathfrak{A},3}$ is a p-morphic image of some universal product $\mathbf{S5}^3$-frame.
 
-Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, with $\Diamond_i = \neg\Box_i\neg$; validity in an $n$-frame, product frames and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), and a set $L$ of formulas has an $n$-frame as a *frame* when every formula of $L$ is valid in it. A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A $3$-frame $\mathcal{F} = (F, R_0, R_1, R_2)$ is a *p-morphic image* of a $3$-frame $\mathcal{H} = (H, S_0, S_1, S_2)$ when some map $h$ from $H$ onto $F$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), satisfies, for each $i < 3$ and all $x, y \in H$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
+Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, with $\Diamond_i = \neg\Box_i\neg$; validity in an $n$-frame, product frames and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md), and a set $L$ of formulas has an $n$-frame as a *frame* when every formula of $L$ is valid in it. A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A $3$-frame $\mathcal{F} = (F, R_0, R_1, R_2)$ is a *p-morphic image* of a $3$-frame $\mathcal{H} = (H, S_0, S_1, S_2)$ when some map $h$ from $H$ onto $F$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), satisfies, for each $i < 3$ and all $x, y \in H$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
 
 ## Remarks
 
@@ -18,7 +18,9 @@ The source uses p-morphisms without defining them; the page states them by the c
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Frame](../../frame-2.md)
+- [Product Logic](../../product-logic.md)
 - [The n-frame and the frame formula of a finite simple relation algebra](frame-and-formula-of-a-relation-algebra.md)
 - [Bounded morphism](../../../kripke-semantics/bounded-morphism.md)
 

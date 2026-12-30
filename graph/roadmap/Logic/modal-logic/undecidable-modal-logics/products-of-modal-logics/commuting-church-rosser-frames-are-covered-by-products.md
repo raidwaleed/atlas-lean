@@ -7,13 +7,15 @@ Let $\mathfrak F = \langle W, R_1, R_2 \rangle$ be a bimodal frame with the foll
 - if $x R_1 y$ and $x R_2 z$, then $y R_2 u$ and $z R_1 u$ for some $u$.
 
 Then for every $w \in W$ there are two frames $\mathfrak U = \langle U, S_1 \rangle$ and $\mathfrak V = \langle V, S_2 \rangle$, each of them a directed tree with a root, and a map $f \colon U \times V \to W$ that sends the pair of the roots to $w$ and is a
-[bounded morphism](../../kripke-semantics/bounded-morphism.md) of frames for both relations from the [product](products-and-commutators-of-modal-logics.md) $\mathfrak U \times \mathfrak V$ to $\mathfrak F$.
+[bounded morphism](../../kripke-semantics/bounded-morphism.md) of frames for both relations from the [product](../frame-2.md) $\mathfrak U \times \mathfrak V$ to $\mathfrak F$.
 
-The image of $f$ consists of the worlds that can be reached from $w$ by finitely many steps along $R_1$ and $R_2$. The three properties hold in every product frame. They are expressed by the formulas $\mathrm{com}_{12}$ and $\mathrm{chr}_{12}$.
+The image of $f$ consists of the worlds that can be reached from $w$ by finitely many steps along $R_1$ and $R_2$. The three properties hold in every product frame. They are expressed by the formulas $\mathrm{com}_{12}$ and $\mathrm{chr}_{12}$, as on [Products of modal logics](README.md).
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
+- [Commutation](../commutation.md)
+- [Church Rosser](../church-rosser.md)
 - [Bounded morphism](../../kripke-semantics/bounded-morphism.md), for each of the two relations
 
 ## Proof depends on

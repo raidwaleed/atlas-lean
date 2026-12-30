@@ -5,7 +5,7 @@ Let $T$ be a finite Wang tile set and $\varphi_T$ Marx’s tiling formula. Let $
 ## Depends on
 
 - [Kripke model](../../../kripke-semantics/kripke-model.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Frame](../../frame-2.md)
 - [Alt² product models](../alt-squared-product-models.md)
 - [Marx’s quadrant-tiling formula](../marx-quadrant-tiling-formula.md)
 - [Satisfaction in a Kripke model](../../../kripke-semantics/satisfies.md)

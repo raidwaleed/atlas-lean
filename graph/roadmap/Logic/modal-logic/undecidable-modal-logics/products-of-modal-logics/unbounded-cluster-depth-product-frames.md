@@ -4,7 +4,7 @@ Let $L$ be a normal bimodal logic determined by a class of Kripke frames, and su
 
 Suppose that for every $k\in\mathbb N$ there is a product frame in $\mathrm{Fr}\,L$ whose cluster-depth is at least $k$. Then membership of bimodal formulas in $L$ is undecidable.
 
-Cluster-depth here is the smaller of the two depths computed separately for the two accessibility relations. The product frame may depend on $k$, and infinite depth is allowed.
+[Cluster-depth](README.md) here is the smaller of the two depths computed separately for the two accessibility relations. The product frame may depend on $k$, and infinite depth is allowed.
 
 ## Depends on
 
@@ -12,13 +12,14 @@ Cluster-depth here is the smaller of the two depths computed separately for the 
 - [Kripke frames and validity for polymodal logic](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 - [Product frames](../frame-2.md)
 - [Product logic](../product-logic.md)
-- [Products, commutators and cluster-depth](products-and-commutators-of-modal-logics.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Inclusion of the commutator in the product](products-and-commutators-of-modal-logics.md)
+- [Commutator](../commutator.md): the definition of $[\mathbf{K4},\mathbf{K4}]$ as a least normal logic.
+- [Step commute](../step-commute.md): in a product frame steps in different coordinates commute, so it validates [Commutation](../commutation.md).
+- [Step church Rosser](../step-church-rosser.md): product frames have the Church–Rosser property, so they validate the axiom [Church Rosser](../church-rosser.md).
 - [Validity of axiom 4 on a variable characterizes transitivity](../../unification-and-admissibility/frame-valid-box-four-atom-iff.md)
 - [Bimodal validity passes to point-generated subframes](point-generated-bimodal-validity.md)
 - [Validity on the rooted frames for a bimodal logic](validity-on-rooted-frames.md)
@@ -29,6 +30,14 @@ Cluster-depth here is the smaller of the two depths computed separately for the 
 - [Non-enumerability with every finite chessboard rank but no infinite chessboard](no-infinite-chessboard-non-enumerability.md)
 - [Recognizability and recursive enumerability](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
 - [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
+
+The proof uses that every frame for $L$ is a frame for $[\mathbf{K4},\mathbf{K4}]$. This follows from $\mathbf{K4} \times \mathbf{K4} \subseteq L$ and from the inclusion $[\mathbf{K4},\mathbf{K4}] \subseteq \mathbf{K4} \times \mathbf{K4}$, which the overview page of this folder states under *Commutators*. The inclusion holds because the product logic is a normal logic that contains $\mathbf{K4}$ in each coordinate and, by the two facts on steps above, both interaction axioms.
+
+## Expansion
+
+Gabelaia et al. derive Theorem 1 from two cases. When there is an $\infty$-chessboard, Theorem 2(ii) applies. The other case uses the blank-tape halting reduction in the proof of Theorem 3: in the absence of an $\infty$-chessboard, the construction cannot continue through all ranks, while a sufficiently large $k$-chessboard supplies ranks for a halting run. The reduction uses the [diagonal grid enumeration](diagonal-enumeration-of-the-quadrant-grid.md) to index tape cells at successive times (§§5.2 and 5.4, pp. 18–21 and 23–24). It is not the tiling reduction from Theorem 2(ii).
+
+The proof still needs the passage from the depth hypothesis to rooted $k$-chessboard witnesses for every $k$, using the product observation in §3, p. 6, and restriction to rooted generated subframes. It also needs the logic of the rooted witness class to be $L$ and the exact blank-tape halting reduction for the case with no $\infty$-chessboard, including the passage from satisfiability to non-enumerability. Arbitrarily large cluster-depth alone is not the same as the $\infty$-chessboard condition (§3, pp. 6–7).
 
 ## Remarks
 

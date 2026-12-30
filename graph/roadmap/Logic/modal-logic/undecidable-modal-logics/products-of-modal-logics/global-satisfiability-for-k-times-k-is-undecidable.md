@@ -8,7 +8,7 @@ Marx reduces the $\mathbb N\times\mathbb N$ tiling problem (Theorem 2.1(iii)) us
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
 - [Global satisfiability over bimodal product frames](global-satisfiability-over-product-frames.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

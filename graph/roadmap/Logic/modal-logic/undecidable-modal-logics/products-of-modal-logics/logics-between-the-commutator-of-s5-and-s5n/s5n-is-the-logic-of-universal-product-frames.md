@@ -1,6 +1,6 @@
 # S5ⁿ is the logic of the products of n universal frames
 
-Let $n \ge 2$. The product logic $\mathbf{S5}^n$, the logic of the products of $n$ equivalence frames as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), is the set of $n$-modal formulas valid in every product of $n$ universal frames:
+Let $n \ge 2$. The product logic $\mathbf{S5}^n$, the logic of the products of $n$ equivalence frames as on [Products of modal logics](../README.md), is the set of $n$-modal formulas valid in every product of $n$ universal frames:
 
 $$
 \mathbf{S5}^n = \mathrm{Log}\,\bigl\{(U_0, U_0 \times U_0) \times \cdots \times (U_{n-1}, U_{n-1} \times U_{n-1}) : U_0, \dots, U_{n-1} \text{ nonempty sets}\bigr\}.
@@ -14,7 +14,7 @@ The source's claims beyond the statement above. Kurucz's 2002 paper states the r
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Frame](../../frame-2.md)
 - [Product Logic](../../product-logic.md)
 
 ## Proof depends on

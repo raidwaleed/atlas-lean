@@ -18,7 +18,7 @@ There is no equality requirement on $x$ and $y$. For $k=0$ the last condition is
 - [Point-generated subframes and rooted frames](logics-between-the-commutator-of-s5-and-s5n/point-generated-subframes.md)
 - [Kripke frames and validity for polymodal logic](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 - [Kripke models](../../kripke-semantics/kripke-model.md)
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commutator](../commutator.md)
 - [Commutator](../commutator.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)

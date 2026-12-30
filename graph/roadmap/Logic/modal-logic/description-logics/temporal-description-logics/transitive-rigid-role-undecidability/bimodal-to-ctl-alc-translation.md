@@ -1,6 +1,6 @@
 # Translation of bimodal formulas into branching-time ALC concepts
 
-Fix a rigid role name $r$ and an injection $p \mapsto C_p$ from the countably infinite set $\mathrm{PROP}$ of propositional variables to the countably infinite set of concept names of [branching-time ALC](../ctl-dl-concept.md). Consider bimodal formulas built from propositional variables $p \in \mathrm{PROP}$, $\top$, negation $\neg$, conjunction $\wedge$, and two box modalities $\Box_1$ and $\Box_2$ (as on [Products and commutators of modal logics](../../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md), written with horizontal and vertical boxes in Gutiérrez-Basulto, Jung and Schneider).
+Fix a rigid role name $r$ and an injection $p \mapsto C_p$ from the countably infinite set $\mathrm{PROP}$ of propositional variables to the countably infinite set of concept names of [branching-time ALC](../ctl-dl-concept.md). Consider bimodal formulas built from propositional variables $p \in \mathrm{PROP}$, $\top$, negation $\neg$, conjunction $\wedge$, and two box modalities $\Box_1$ and $\Box_2$ (as on [Products of modal logics](../../../undecidable-modal-logics/products-of-modal-logics/README.md), written with horizontal and vertical boxes in Gutiérrez-Basulto, Jung and Schneider).
 
 The *non-strict translation* maps each bimodal formula $\varphi$ inductively to a concept $C_\varphi$ of $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ using at most the rigid role $r$ and no other role:
 
@@ -25,7 +25,7 @@ Here $\forall r. D = \neg\exists r.\neg D$, and $\mathsf{AG}, \mathsf{AG}^{<}$ d
 ## Depends on
 
 - [Concepts of branching-time ALC and EL](../ctl-dl-concept.md)
-- [Products and commutators of modal logics](../../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../../undecidable-modal-logics/formula-3.md): bimodal formulas.
 
 ## Proof depends on
 

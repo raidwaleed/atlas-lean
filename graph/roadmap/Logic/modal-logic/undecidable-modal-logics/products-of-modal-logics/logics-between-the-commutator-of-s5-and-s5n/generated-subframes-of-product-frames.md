@@ -6,7 +6,7 @@ $$
 \mathcal{F}_x = (\mathcal{F}_0)_{x_0} \times \cdots \times (\mathcal{F}_{n-1})_{x_{n-1}}.
 $$
 
-Here product frames are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), with factors indexed from $0$, and a unimodal frame is a $1$-frame.
+Here product frames are as on [Products of modal logics](../README.md), with factors indexed from $0$, and a unimodal frame is a $1$-frame.
 
 ## Remarks
 
@@ -15,7 +15,7 @@ The source's claims beyond the statement above. Kurucz's chapter on representabl
 ## Depends on
 
 - [Point-generated subframes of an n-frame](point-generated-subframes.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Frame](../../frame-2.md)
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ The frame $F$ is an *$\infty$-chessboard* if there is a **single** model $M$ bas
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commutator](../commutator.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)
 

@@ -8,7 +8,7 @@ $$
 
 where $W_x$ is the set of points $y \in W$ such that there is a path from $x$ to $y$; it contains $x$, by the path of length $0$, and it is the least subset of $W$ that contains $x$ and contains $v$ whenever it contains $w$ and $w \mathrel{R_j} v$ for some $j < n$. The frame $\mathcal{F}$ is *rooted* when $\mathcal{F} = \mathcal{F}_x$ for some $x \in W$, and such an $x$ is a *root* of $\mathcal{F}$.
 
-Here $n$-frames are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), with relations indexed from $0$.
+Here $n$-frames are as on [Products of modal logics](../README.md), with relations indexed from $0$.
 
 ## Remarks
 
@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Kurucz's Handbook chapter define
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 
 ## Proof depends on
 

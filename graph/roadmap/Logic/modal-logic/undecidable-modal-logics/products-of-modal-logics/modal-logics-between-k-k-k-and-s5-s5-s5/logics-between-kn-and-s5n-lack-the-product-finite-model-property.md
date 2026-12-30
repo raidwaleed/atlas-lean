@@ -2,7 +2,7 @@
 
 Let $n \ge 3$ and let $L$ be a set of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$. Then there is a $3$-modal formula $\varphi$ such that $\varphi \notin L$ and, for every $k \ge 3$, $\varphi$ is valid in every finite $k$-ary product frame.
 
-Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, and a $3$-modal formula, one whose boxes are among $\Box_0$, $\Box_1$ and $\Box_2$, is also a $k$-modal formula for every $k \ge 3$; product frames, validity in a frame and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). A $k$-ary product frame $(W_0, R_0) \times \dots \times (W_{k-1}, R_{k-1})$ is *finite* when its set of points $W_0 \times \dots \times W_{k-1}$ is finite.
+Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source, and a $3$-modal formula, one whose boxes are among $\Box_0$, $\Box_1$ and $\Box_2$, is also a $k$-modal formula for every $k \ge 3$; product frames, validity in a frame and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md). A $k$-ary product frame $(W_0, R_0) \times \dots \times (W_{k-1}, R_{k-1})$ is *finite* when its set of points $W_0 \times \dots \times W_{k-1}$ is finite.
 
 ## Remarks
 
@@ -12,7 +12,8 @@ Kurucz defines a modal logic to have the product finite model property when it i
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Product Logic](../../product-logic.md)
 - [Frame](../../frame-2.md)
 
 ## Proof depends on
