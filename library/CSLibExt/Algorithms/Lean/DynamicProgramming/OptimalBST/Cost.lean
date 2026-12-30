@@ -46,152 +46,31 @@ private theorem fold_count {α : Type v} {β : Type w}
     (List.foldl_assoc (op := fun a b : Nat => a + b) (l := items.map charge)
       (a₁ := count initial) (a₂ := 0))
 
-private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
-    {n : Nat} (p : Vector R n)
-    (q : Vector R (n + 1))
-    (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
-    (roots₀ : Vector (Vector (Option (Fin n)) n) n)
-    (length : Nat) (hLength : 0 < length) (hLengthN : length ≤ n)
-    (m : Nat) (hm : m ≤ n - length + 1) (savedCount : Nat) :
-    let result := Id.run do
-      let mut e := e₀
-      let mut w := w₀
-      let mut root := roots₀
-      let mut candidateCount := savedCount
-      for ha : a in [:m] do
-        have hStart : a < n - length + 1 := by
-          have h : a < m := ha.2.1
-          omega
-        let b := a + length
-        have hB : b ≤ n := by omega
-        have hA : a < n := by omega
-        let savedWeight := w[a][b - 1] + p[b - 1] + q[b]
-        w := w.set a (w[a].set b savedWeight)
-        let firstRoot : Fin n := ⟨a, hA⟩
-        let firstCandidate := e[a][a] + e[a + 1][b] + savedWeight
-        let initialBest : WithTop R :=
-          if (firstCandidate : WithTop R) < ⊤ then firstCandidate else ⊤
-        have finiteInitial : initialBest ≠ ⊤ := by
-          simp [initialBest]
-        let mut best := initialBest.untop finiteInitial
-        let mut chosen := firstRoot
-        candidateCount := candidateCount + 1
-        for hr : rootOffset in [:length - 1] do
-          have hRootOffset : rootOffset < length - 1 := hr.2.1
-          let rootIndex := a + rootOffset + 1
-          have hRoot : rootIndex < n := by omega
-          have hLeft : rootIndex < n + 1 := by omega
-          have hRight : rootIndex + 1 < n + 1 := by omega
-          let candidate := e[a][rootIndex] + e[rootIndex + 1][b] + savedWeight
-          if candidate < best then
-            best := candidate
-            chosen := ⟨rootIndex, hRoot⟩
-          candidateCount := candidateCount + 1
-        e := e.set a (e[a].set b best)
-        root := root.set a (root[a].set (b - 1) (some chosen))
-      return (e, w, root, candidateCount)
-    result.2.2.2 = savedCount + length * m := by
-  simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
-    Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
-    List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure]
-  refine (fold_count _ (fun state => state.2.2.2)
-    (fun _ : {a : Nat // a ∈ List.range' 0 m} => length) ?_
-    (List.range' 0 m).attach (e₀, w₀, roots₀, savedCount)).trans ?_
-  · intro state item
-    have hItem := List.mem_range'.mp item.property
-    have hWrite := interval_write p q state.1 state.2.1 state.2.2.1
-      item.val length hLength (by omega) state.2.2.2
-    dsimp only at hWrite
-    have hStep := congrArg (fun state => state.2.2.2) hWrite
-    simpa only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
-      Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
-      List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure] using hStep
-  · simp [Nat.mul_comm]
-
-private theorem interval_lengths_count [AddCommMonoid R] [LinearOrder R]
-    {n : Nat} (p : Vector R n)
-    (q : Vector R (n + 1))
-    (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
-    (roots₀ : Vector (Vector (Option (Fin n)) n) n)
-    (k : Nat) (hk : k ≤ n) (savedCount : Nat) :
-    let result := Id.run do
-      let mut e := e₀
-      let mut w := w₀
-      let mut root := roots₀
-      let mut candidateCount := savedCount
-      for hl : lengthOffset in [:k] do
-        have hLengthOffset : lengthOffset < n := by
-          have h : lengthOffset < k := hl.2.1
-          omega
-        let length := lengthOffset + 1
-        for ha : a in [:n - length + 1] do
-          have hStart : a < n - length + 1 := ha.2.1
-          let b := a + length
-          have hB : b ≤ n := by omega
-          have hA : a < n := by omega
-          let savedWeight := w[a][b - 1] + p[b - 1] + q[b]
-          w := w.set a (w[a].set b savedWeight)
-          let firstRoot : Fin n := ⟨a, hA⟩
-          let firstCandidate := e[a][a] + e[a + 1][b] + savedWeight
-          let initialBest : WithTop R :=
-            if (firstCandidate : WithTop R) < ⊤ then firstCandidate else ⊤
-          have finiteInitial : initialBest ≠ ⊤ := by
-            simp [initialBest]
-          let mut best := initialBest.untop finiteInitial
-          let mut chosen := firstRoot
-          candidateCount := candidateCount + 1
-          for hr : rootOffset in [:length - 1] do
-            have hRootOffset : rootOffset < length - 1 := hr.2.1
-            let rootIndex := a + rootOffset + 1
-            have hRoot : rootIndex < n := by omega
-            have hLeft : rootIndex < n + 1 := by omega
-            have hRight : rootIndex + 1 < n + 1 := by omega
-            let candidate := e[a][rootIndex] + e[rootIndex + 1][b] + savedWeight
-            if candidate < best then
-              best := candidate
-              chosen := ⟨rootIndex, hRoot⟩
-            candidateCount := candidateCount + 1
-          e := e.set a (e[a].set b best)
-          root := root.set a (root[a].set (b - 1) (some chosen))
-      return (e, w, root, candidateCount)
-    result.2.2.2 = savedCount +
-      ((List.range' 0 k).attach.map (fun i => (i.val + 1) * (n - i.val))).sum := by
-  simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
-    Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
-    List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure]
-  refine fold_count _ (fun state => state.2.2.2)
-    (fun i : {i : Nat // i ∈ List.range' 0 k} => (i.val + 1) * (n - i.val))
-    ?_ (List.range' 0 k).attach (e₀, w₀, roots₀, savedCount)
-  intro state item
-  have hItem := List.mem_range'.mp item.property
-  have hCount := interval_starts_count p q state.1 state.2.1 state.2.2.1
-    (item.val + 1) (by omega) (by omega)
-    (n - (item.val + 1) + 1) (le_rfl) state.2.2.2
-  have hStarts : n - (item.val + 1) + 1 = n - item.val := by omega
-  simp only [hStarts] at hCount
-  simpa only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
-    Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
-    List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure] using hCount
-
 private theorem execute_count_sum [AddCommMonoid R] [LinearOrder R]
     [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1)) :
     (execute p q).2.2.2 =
       ((List.range' 0 n).attach.map (fun i => (i.val + 1) * (n - i.val))).sum := by
-  let initialized := Id.run do
-    let mut e := Vector.replicate (n + 1) (Vector.replicate (n + 1) (0 : R))
-    let mut w := Vector.replicate (n + 1) (Vector.replicate (n + 1) (0 : R))
-    for hi : i in [:n + 1] do
-      e := e.set i (e[i].set i q[i])
-      w := w.set i (w[i].set i q[i])
-    return (e, w)
-  have hCount := interval_lengths_count p q initialized.1 initialized.2
-    (Vector.replicate n (Vector.replicate n (none : Option (Fin n)))) n le_rfl 0
-  simpa only [execute, initialized, Std.Legacy.Range.forIn'_eq_forIn'_range',
-    Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one,
-    yield_if, List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure,
-    Nat.zero_add] using hCount
-
+  simp only [execute, Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
+    Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
+    List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure]
+  -- The pass at offset `i` handles `n - i` intervals of length `i + 1`.
+  refine (fold_count (β := _ × _ × _ × Nat) _ (fun state => state.2.2.2)
+    (fun i => (i.val + 1) * (n - i.val)) ?_ _ _).trans (Nat.zero_add _)
+  intro state lengthOffset
+  have hLength := List.mem_range'.mp lengthOffset.property
+  refine (fold_count (β := _ × _ × _ × Nat) _ (fun state => state.2.2.2)
+    (fun _ => lengthOffset.val + 1) ?_ _ _).trans ?_
+  · intro state a
+    have hStart := List.mem_range'.mp a.property
+    have hWrite := interval_write p q state.1 state.2.1 state.2.2.1
+      a.val (lengthOffset.val + 1) (by omega) (by omega) state.2.2.2
+    simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
+      Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
+      List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure] at hWrite
+    exact congrArg (fun state => state.2.2.2) hWrite
+  · have hStarts : n - (lengthOffset.val + 1) + 1 = n - lengthOffset.val := by omega
+    simp [hStarts, Nat.mul_comm]
 
 private theorem offset_sum_choose_two (n : Nat) :
     ((List.range n).map (fun k => k + 1)).sum = (n + 1).choose 2 := by
