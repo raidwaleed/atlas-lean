@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.AgeStructuredSIRD
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdFeedbackAttraction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdPeakReduction
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdExponentialDecay
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -117,20 +118,6 @@ theorem_wanted sird_linearized_infections (T : ℝ) (hT : 0 < T) (x : ℝ → St
       HasDerivWithinAt (fun s => (x s).1.2 k) (m.slope (x t) k) (Icc 0 T) t ∧
       HasDerivWithinAt (fun s => m.slope (x s) k)
         (-(a.α₂ k * m.slope (x t) k) - a.α₁ k * (x t).1.2 k) (Icc 0 T) t
-
-/-- Corrected estimate, derived here. For positive gains and each class `k` there are positive
-`C, μ` independent of the initial state and duration. For every `T ≥ 0` and every solution from
-the box under the quotient feedback staying in `𝒟` on `[0,T]`, the infected count satisfies
-`Iₖ(T) ≤ C (Iₖ(0) + |Iₖ'(0)|) exp(-μ T)`, with the initial slope given by the field.
-
-Source: For the feedback, not the corrected bound, the ATLAS roadmap, *Feedback-linearizing
-vaccination law for the age-structured SIRD model*, locates exponential stability in Section 4 of
-[C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin, arXiv:2410.19481 (2024)
-(not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_exponential_decay (k : Fin n) :
-    ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧ ∀ (T : ℝ), 0 ≤ T → ∀ x : ℝ → State n, x 0 ∈ m.box →
-      m.IsSolutionOn (m.law a ∘ x) x (Icc 0 T) → (∀ t ∈ Icc 0 T, x t ∈ m.domain) →
-      (x T).1.2 k ≤ C * ((x 0).1.2 k + |m.slope (x 0) k|) * Real.exp (-μ * T)
 
 -- Self-contact matters for this target: a signed input need not preserve the box.
 -- For example, with both removal rates γₖ = 2 and both forces equal to I₂, the modes
