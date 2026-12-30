@@ -22,7 +22,7 @@ The recursion takes place in the ambient universe. It does not require $G\in M$.
 ## Proof depends on
 
 - [Existence and uniqueness of valuation on a transitive set](valuation-on-a-transitive-set.md)
-- [Transitive closure in ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/transitive-closure-without-foundation.md), for the class interpretation
+- [Transitive closure in ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/least-transitive-superset-without-foundation.md), for the class interpretation
 
 ## Expansion
 
