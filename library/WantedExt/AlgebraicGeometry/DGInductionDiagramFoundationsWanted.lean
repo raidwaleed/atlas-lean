@@ -67,26 +67,6 @@ def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N)
     (DP : ModuleLeftDualModel C (⟨P.module, P.cofibrant⟩)) : ModuleDualBiproductModel M N P DM DN DP
 
-/-- The pushed diagonal of a genuine DG coproduct splits by its fixed bar-inclusion unit mates. -/
-def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
-    (P : DGCoproductModel A B) (f : P.category ⟶ X)
-    (Ta : EnvelopingMap P.inl) (Tb : EnvelopingMap P.inr) (Tf : EnvelopingMap f)
-    (Tea : EnvelopingMap (P.inl ≫ f)) (Teb : EnvelopingMap (P.inr ≫ f))
-    (Ra : RestrictionModel Ta.functor) (Rb : RestrictionModel Tb.functor)
-    (Rf : RestrictionModel Tf.functor)
-    (Rea : RestrictionModel Tea.functor) (Reb : RestrictionModel Teb.functor)
-    (Lf : ExtensionModel Tf.functor Rf)
-    (Lea : ExtensionModel Tea.functor Rea) (Leb : ExtensionModel Teb.functor Reb)
-    (CA : RestrictionCompositionModel P.inl f Ta Tf Tea Ra Rf Rea)
-    (CB : RestrictionCompositionModel P.inr f Tb Tf Teb Rb Rf Reb)
-    (DA : EnvelopingModuleModel (diagonal A)) (DB : EnvelopingModuleModel (diagonal B))
-    (DD : EnvelopingModuleModel (diagonal P.category))
-    (FA : FreeDiagonalSystem A) (FB : FreeDiagonalSystem B) (FD : FreeDiagonalSystem P.category)
-    (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB) (PD : BarDiagonalModel DD FD)
-    (ba : BarRestrictionMapModel P.inl Ta Ra PA PD)
-    (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
-  PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
-
 /-- For closed maps $f : M \to N$ and $g : M' \to N'$ of right DG modules over a DG category $C$
 over a field $k$, with cone models $Q$ of $f$ and $Q'$ of $g$, closed maps $a : M \to M'$ and
 $b : N \to N'$, and a degree $-1$ map $h : M \to N'$ with $dh = b \circ f - g \circ a$: a map from

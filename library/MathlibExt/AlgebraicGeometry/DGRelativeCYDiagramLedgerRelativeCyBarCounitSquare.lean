@@ -42,6 +42,8 @@ set_option backward.isDefEq.respectTransparency false
 
 universe u
 
+namespace MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
+
 private theorem cycle_comp (k : Type u) [CommRing k] {C : DGCat k}
     {M N P : RightModule k C} (a : M ⟶ N) (b : N ⟶ P) :
     moduleCycle (a ≫ b) = dgComp k (moduleCycle a) (moduleCycle b) rfl := by
@@ -144,7 +146,9 @@ private theorem component_comp_zero (k : Type u) [CommRing k] {C : DGCat k}
   simp only [mul_zero, Int.negOnePow_zero, one_smul]
   exact Cochain.comp_v _ _ rfl r r r (by omega) (by omega)
 
-private theorem restriction_naturality (k : Type u) [Field k] {A B C : DGCat k}
+/-- Over a field, the comparison from restriction along the enveloping map of `f ≫ g` to iterated
+restriction along those of `g` and `f` is natural in degree-zero maps of right DG modules. -/
+public theorem restriction_naturality (k : Type u) [Field k] {A B C : DGCat k}
     (f : A ⟶ B) (g : B ⟶ C) (Tf : EnvelopingMap f) (Tg : EnvelopingMap g)
     (Tfg : EnvelopingMap (f ≫ g)) (Rf : RestrictionModel Tf.functor)
     (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor)
@@ -353,9 +357,12 @@ private theorem cast_counit (k : Type u) [Field k] {A B : DGCat k}
   cases h
   simp only [castContext, eqToIso_refl, Iso.refl_hom, Category.id_comp]
 
+end MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
+
 namespace WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
 
 open CategoryTheory
+open MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
 open MathlibExt.DGSource
 open MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGQuasiFunctorModels
