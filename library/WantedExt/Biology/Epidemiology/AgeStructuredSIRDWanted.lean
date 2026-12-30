@@ -13,6 +13,7 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRD
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdFeedbackAttraction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdPeakReduction
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdExponentialDecay
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdInputInvariance
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -61,18 +62,6 @@ arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
 theorem_wanted sird_input_exists (u : ℝ → Fin n → ℝ) (hu : ∀ t ≥ 0, ∀ k, 0 ≤ u t k)
     (hint : ∀ T ≥ 0, IntervalIntegrable u volume 0 T) (x₀ : State n) (h₀ : x₀ ∈ m.box) :
     ∃ x : ℝ → State n, x 0 = x₀ ∧ m.IsSolutionOn u x (Ici 0)
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that nonnegative vaccination preserves the
-population box. On any `[0,T]` with `T ≥ 0` and nonnegative integrable input, every solution
-starting in the box stays there throughout the interval. No solution beyond `T` is assumed.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates positive invariance in Section 3 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_input_invariance (T : ℝ) (hT : 0 ≤ T) (u : ℝ → Fin n → ℝ)
-    (hu : ∀ t ∈ Icc 0 T, ∀ k, 0 ≤ u t k) (hint : IntervalIntegrable u volume 0 T)
-    (x : ℝ → State n) (h₀ : x 0 ∈ m.box) (hx : m.IsSolutionOn u x (Icc 0 T)) :
-    ∀ t ∈ Icc 0 T, x t ∈ m.box
 
 /-- Sonveaux, Prieur, Besançon and Winkin state that each infected output has relative degree
 two on `𝒟`. At every state its directional derivative along the controlled field is independent
