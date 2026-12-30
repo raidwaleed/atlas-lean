@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 /-
 # Largeness of the Maillet / Kronecker / de Polignac sets — wishlist
-This file records three largeness theorems for the prime-difference sets as
+This file records two largeness theorems for the prime-difference sets as
 `theorem_wanted` declarations.
 -/
 module
@@ -22,6 +22,7 @@ public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Set.Finite.Basic
+public import MathlibExt.NumberTheory.MailletLargenessGoswamiHuangWuRatio
 
 @[expose] public section
 
@@ -34,15 +35,6 @@ Local copy of `OpenConjectures.NumberTheory.MailletConjecture.IsMailletNumber`,
 which `WantedExt` may not import. -/
 def IsMailletNumber (n : ℕ) : Prop :=
   Even n ∧ ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ n + q = p
-
-/-- A Kronecker number: an even number that is a difference of two primes
-in infinitely many ways.
-Local copy of
-`OpenConjectures.NumberTheory.KroneckerPrimeDifferenceConjecture.IsKroneckerNumber`,
-which `WantedExt` may not import. -/
-def IsKroneckerNumber (n : ℕ) : Prop :=
-  Even n ∧ Set.Infinite
-    {x : ℕ × ℕ | Nat.Prime x.1 ∧ Nat.Prime x.2 ∧ n + x.2 = x.1}
 
 /-- A `Δ*_r` set (Huang–Wu, Definition 1.5): a set `A` of naturals that meets
 the positive difference set `Δ(S) = {b - a : a ∈ S, b ∈ S, b > a}` of every
@@ -88,17 +80,5 @@ public theorem_wanted goswami_huang_wu_product :
     ∃ k : ℕ, 0 < k ∧ ∃ D : Finset ℕ, (∀ d ∈ D, IsMailletNumber d) ∧
       D.card ≤ 720 ∧ ∀ n : ℕ, 0 < n → ∃ d ∈ D, ∃ k' : ℕ,
         IsKroneckerNumber k' ∧ k * n = d * k'
-
-/--
-Goswami–Huang–Wu ratio theorem: every positive rational number can be
-written as a ratio of two Kronecker numbers.
-
-Source: Sayan Goswami, Wen Huang, and XiaoSheng Wu, On the set of Kronecker
-numbers, Bull. Aust. Math. Soc. 110 (2024), 262–270, Theorem 1.5
-(arXiv:2303.05767).
--/
-public theorem_wanted goswami_huang_wu_ratio :
-    ∀ q : ℚ, 0 < q → ∃ k₁ k₂ : ℕ, IsKroneckerNumber k₁ ∧
-      IsKroneckerNumber k₂ ∧ 0 < k₂ ∧ q = (k₁ : ℚ) / (k₂ : ℚ)
 
 end MathlibExt.NumberTheory.MailletLargenessWanted
