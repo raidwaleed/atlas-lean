@@ -11,14 +11,6 @@ This page concerns the steady states of the Fisher–KPP advection–diffusion m
 3. if $\beta_U \ge 2 > \beta_L$ there is $\alpha_0 \in (0,1)$ such that there is exactly one for $\alpha \in [\alpha_0,1)$ and none for $\alpha < \alpha_0$;
 4. every such steady state is increasing in $x$ with $\varphi_U(-\infty) = 0$, $\varphi_L(+\infty) = 1$; as $x \to -\infty$ it decays like $e^{\frac12(\beta_U - \sqrt{\beta_U^2-4})x}$ (like $|x|e^{x}$ if $\beta_U = 2$), except the one with $\alpha = \alpha_0$, which decays at the faster rate $e^{\frac12(\beta_U + \sqrt{\beta_U^2-4})x}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Fronts of speed c exist exactly for c at or above the minimal speed](../fisher-kpp-travelling-waves/exists-is-front-iff.md)
-
 ## Sources
 
 - Yihong Du, Bendong Lou, Rui Peng and Maolin Zhou, "The Fisher-KPP equation over simple graphs: varied persistence states in river networks", Journal of Mathematical Biology (2020), <https://doi.org/10.1007/s00285-020-01474-1>. arXiv:1809.06961. Section 1.1, Eqs. (1.4)–(1.10), Theorem 1.1.
