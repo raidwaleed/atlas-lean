@@ -20,6 +20,7 @@ public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsL
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsPrefixGrammar
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableHasLexOrderTypeEtaPrefixGrammar
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphicRightLinear
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDense
 
 set_option autoImplicit false
 
@@ -37,12 +38,12 @@ inputs.
 
 ## Main statements
 
-* `Cslib.Decidability.not_tm2Decidable_isLexDense`,
-  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta`: it is undecidable whether
-  $(L(G), <_\ell)$ is dense, and whether its order type is $\eta$ (Theorem 3.3 of the source).
+* `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta`: it is undecidable whether the order
+  type of $(L(G), <_\ell)$ is $\eta$ (Theorem 3.3 of the source).
 * `Cslib.Decidability.not_tm2Decidable_isLexDense_prefixGrammar`,
-  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar`: both stay undecidable
-  as promise problems restricted to prefix grammars.
+  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar`: whether
+  $(L(G), <_\ell)$ is dense, and whether its order type is $\eta$, stay undecidable as promise
+  problems restricted to prefix grammars.
 * `Cslib.Decidability.not_tm2Decidable_isPrefixGrammar`: whether a grammar is a prefix grammar
   is undecidable (Remark 2.1 of the source, credited to Boasson).
 * `Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar`: for a
@@ -55,6 +56,11 @@ inputs.
 * `Cslib.Decidability.tm2Decidable_lexIsomorphic_rightLinear`: for right-linear grammars,
   isomorphism of the lexicographic orders is decidable (a result of Thomas that the source
   recalls).
+
+Proved and moved to
+`CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDense`:
+`Cslib.Decidability.not_tm2Decidable_isLexDense`, the undecidability of whether
+$(L(G), <_\ell)$ is dense.
 
 ## References
 
@@ -70,20 +76,6 @@ inputs.
 namespace Cslib.Decidability
 
 open Cslib.Language
-
-/-- **Density of context-free lexicographic orders is undecidable.** Let words over $\{0,1\}$ be
-lists of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with
-$0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ over $\{0,1\}$ given
-as an encoded grammar, with $L(G)$ the language that $G$ generates from its start nonterminal,
-whether $(L(G), <_\ell)$ is dense: whether $L(G)$ has at least two words and between any two words
-$u <_\ell v$ of $L(G)$ lies a third.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_isLexDense :
-    ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsLexDense g.language
 
 /-- **Isomorphism of regular lexicographic orders is decidable.** Let words over $\{0,1\}$ be lists
 of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$).
