@@ -31,14 +31,47 @@ private noncomputable def cross {n : ℕ} (q : Fin 4 → Fin n) : rootsField n :
   (root n (q 0) - root n (q 1)) * (root n (q 2) - root n (q 3)) /
     ((root n (q 0) - root n (q 2)) * (root n (q 1) - root n (q 3)))
 
+private lemma cross_degenerate {n : ℕ} (q : Fin 4 → Fin n) (hq : ¬ Function.Injective q) :
+    cross q = 0 ∨ cross q = 1 := by
+  have key : ∀ A B : rootsField n, A = B → A / B = 0 ∨ A / B = 1 := by
+    rintro A B rfl
+    by_cases hA : A = 0
+    · simp [hA]
+    · exact Or.inr (div_self hA)
+  obtain ⟨a, b, hab, hne⟩ : ∃ a b, q a = q b ∧ a ≠ b := by
+    simpa [Function.Injective] using hq
+  obtain ⟨y, hy⟩ : ∃ y : Fin 4 → rootsField n, ∀ i, root n (q i) = y i := ⟨_, fun _ => rfl⟩
+  have h := congrArg (root n) hab
+  simp only [cross, hy] at h ⊢
+  fin_cases a <;> fin_cases b <;>
+    simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at h hne
+  all_goals first
+    | exact absurd rfl hne
+    | (left; simp [h]; done)
+    | (apply key; rw [h]; done)
+    | (apply key; rw [h]; ring)
+
 private lemma cross_support {n : ℕ} (q r : Fin 4 → Fin n)
-    (hq : Function.Injective q) (hr : Function.Injective r)
+    (hq : Function.Injective q)
     (he : cross q = cross r) : r 0 ∈ Set.range q := by
   classical
-  by_contra hnot
-  have hq0 (i : Fin 4) : q i ≠ r 0 := fun h => hnot ⟨i, h⟩
   have hroot (i j : Fin n) (h : i ≠ j) : root n i - root n j ≠ 0 :=
     sub_ne_zero.mpr ((root_injective n).ne h)
+  by_cases hr : Function.Injective r
+  swap
+  · exfalso
+    have hden : (root n (q 0) - root n (q 2)) * (root n (q 1) - root n (q 3)) ≠ 0 :=
+      mul_ne_zero (hroot _ _ (hq.ne (by decide))) (hroot _ _ (hq.ne (by decide)))
+    have hnum : (root n (q 0) - root n (q 1)) * (root n (q 2) - root n (q 3)) ≠ 0 :=
+      mul_ne_zero (hroot _ _ (hq.ne (by decide))) (hroot _ _ (hq.ne (by decide)))
+    rcases cross_degenerate r hr with h | h <;> rw [← he] at h <;> unfold cross at h
+    · exact div_ne_zero hnum hden h
+    · rw [div_eq_one_iff_eq hden] at h
+      have h0 : (root n (q 0) - root n (q 3)) * (root n (q 2) - root n (q 1)) = 0 := by
+        linear_combination h
+      exact mul_ne_zero (hroot _ _ (hq.ne (by decide))) (hroot _ _ (hq.ne (by decide))) h0
+  by_contra hnot
+  have hq0 (i : Fin 4) : q i ≠ r 0 := fun h => hnot ⟨i, h⟩
   have hmul := (div_eq_div_iff
     (mul_ne_zero (hroot _ _ (hq.ne (by decide))) (hroot _ _ (hq.ne (by decide))))
     (mul_ne_zero (hroot _ _ (hr.ne (by decide))) (hroot _ _ (hr.ne (by decide))))).mp he
@@ -93,7 +126,7 @@ private lemma cross_faithful {n : ℕ} (hn : 5 ≤ n) (p : Equiv.Perm (Fin n))
   have hq : Function.Injective q := by
     intro a a' he
     fin_cases a <;> fin_cases a' <;> simp [q] at he ⊢ <;> omega
-  have hmem := cross_support q (p ∘ q) hq (p.injective.comp hq) (hp q)
+  have hmem := cross_support q (p ∘ q) hq (hp q)
   obtain ⟨j, hj⟩ := hmem
   fin_cases j <;> simp [q] at hj <;> omega
 
@@ -119,11 +152,31 @@ private lemma cross_permuted {n : ℕ}
   intro q
   simp [cross, hp]
 
-private lemma cross_compositum {n : ℕ} (hn : 5 ≤ n)
-    [IsGalois (generalBaseField n) (rootsField n)]
-    [FiniteDimensional (generalBaseField n) (rootsField n)] :
+private lemma cross_compositum {n : ℕ} (hn : 5 ≤ n) :
     crossField n ⊔ generalBaseField n = ⊤ := by
   classical
+  have hne : generalPolynomial n ≠ 0 := by
+    intro he
+    have hprod : (∏ i : Fin n, (X - C (root n i)) : (rootsField n)[X]) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr (fun i _ => X_sub_C_ne_zero (root n i))
+    exact hprod (by rw [← map_generalPolynomial, he, Polynomial.map_zero])
+  let : (generalPolynomial n).IsSplittingField (generalBaseField n) (rootsField n) := by
+    rw [isSplittingField_iff_intermediateField]
+    refine ⟨?_, ?_⟩
+    · rw [map_generalPolynomial]
+      exact Splits.prod fun _ _ => Splits.X_sub_C _
+    · apply restrictScalars_injective ℂ
+      rw [restrictScalars_top]
+      have hr : (generalPolynomial n).rootSet (rootsField n) =
+          {z : rootsField n | aeval z (generalPolynomial n) = 0} := by
+        ext z
+        simp [mem_rootSet, hne]
+      rw [hr, restrictScalars_adjoin_generalPolynomial]
+  let := IsSplittingField.finiteDimensional (rootsField n) (generalPolynomial n)
+  let : IsGalois (generalBaseField n) (rootsField n) := by
+    apply IsGalois.of_separable_splitting_field (p := generalPolynomial n)
+    rw [← separable_map (algebraMap (generalBaseField n) (rootsField n)), map_generalPolynomial]
+    exact separable_prod_roots n
   let J := adjoin (generalBaseField n) (Set.range (cross (n := n)))
   have hfix : J.fixingSubgroup = ⊥ := by
     apply eq_bot_iff.mpr
@@ -153,8 +206,22 @@ private lemma cross_compositum {n : ℕ} (hn : 5 ≤ n)
   have hr := congrArg (restrictScalars ℂ) ht
   simpa [J, restrictScalars_adjoin_eq_sup, crossField, sup_comm] using hr
 
-private lemma cross_trdeg (n : ℕ) (hn : 3 ≤ n) : Algebra.trdeg ℂ (crossField n) ≤ (n - 3 : ℕ) := by
+private lemma cross_trdeg (n : ℕ) : Algebra.trdeg ℂ (crossField n) ≤ (n - 3 : ℕ) := by
   classical
+  by_cases hn : 3 ≤ n
+  swap
+  · have hle : crossField n ≤ ⊥ := by
+      apply adjoin_le_iff.mpr
+      rintro _ ⟨q, rfl⟩
+      have hq : ¬ Function.Injective q := fun h => by
+        have := Fintype.card_le_of_injective q h
+        simp at this
+        omega
+      rcases cross_degenerate q hq with h | h <;> rw [h]
+      · exact zero_mem _
+      · exact one_mem _
+    exact (trdeg_le_of_injective (inclusion hle) (inclusion hle).injective).trans
+      (by rw [trdeg_eq_zero]; simp)
   let m := n - 3
   let a : Fin n := ⟨0, by omega⟩
   let b : Fin n := ⟨1, by omega⟩
@@ -337,6 +404,6 @@ public theorem buhlerReichstein1997UpperBound_wanted :
   have hdeg := trdeg_le_of_injective (inclusion (show F ≤ E from inf_le_left))
     (inclusion inf_le_left).injective
   simpa [transDegNat] using
-    Cardinal.toNat_le_toNat (hdeg.trans (cross_trdeg n (by omega))) (by simp)
+    Cardinal.toNat_le_toNat (hdeg.trans (cross_trdeg n)) (by simp)
 
 end MathlibExt.FieldTheory.EssentialDimensionSymmetricWanted
