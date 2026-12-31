@@ -8,7 +8,8 @@ polynomial growth are polynomials, a harmonic function on a connected open set i
 one point, and sequences bounded in $L^1$ on compact sets have subsequences converging with all their derivatives.
 
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
-- [Angular energy bandwidth of harmonic fields on an annulus](angular-energy-bandwidth-of-harmonic-fields-on-an-annulus.md)
+- [Laurent correlation rigidity from angular energy samples](laurent-correlation-rigidity-from-angular-energy-samples.md)
+- [Sharp support and primitive criterion for band limited angular energy](sharp-support-and-primitive-criterion-for-band-limited-angular-energy.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
 - [Regularity of convolution with a compactly supported right factor](regularity-of-convolution-with-a-compactly-supported-right-factor.md)
 - [Harmonicity from spherical means at all small radii](harmonicity-from-spherical-means-at-all-small-radii.md)
