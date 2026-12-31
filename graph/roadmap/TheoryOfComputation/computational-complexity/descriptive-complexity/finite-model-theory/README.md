@@ -19,3 +19,4 @@
 - [A first-order sentence describes a finite structure up to isomorphism](a-sentence-describes-a-finite-structure-up-to-isomorphism.md)
 - [First-order logic with least fixed points on finite structures](first-order-logic-with-least-fixed-points-on-finite-structures.md)
 - [Binary encoding of ordered finite structures](binary-encoding-of-ordered-finite-structures.md)
+- [Ordered finite structures are determined by their encoding up to isomorphism](ordered-structures-are-determined-by-their-encoding.md)

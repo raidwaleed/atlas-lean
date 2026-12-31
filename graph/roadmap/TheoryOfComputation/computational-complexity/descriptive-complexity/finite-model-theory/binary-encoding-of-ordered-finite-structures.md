@@ -20,10 +20,11 @@ None.
 
 ## Expansion
 
-Libkin encodes a structure with $n$ elements, for the order of its vocabulary or an arbitrarily chosen one, as $0^n1$ followed by the words $\chi_j$ of all its relations, so the order is encoded too when it belongs to the vocabulary; a constant counts as a unary relation with one element. The length is again a polynomial in $n$. Compare the encoding also with the one in N. Immerman, *Descriptive Complexity* (Springer, 1999) (not read; unverified). A good expansion gives a page to the statement that the encoding determines an ordered structure up to isomorphism.
+Libkin encodes a structure with $n$ elements, for the order of its vocabulary or an arbitrarily chosen one, as $0^n1$ followed by the words $\chi_j$ of all its relations, so the order is encoded too when it belongs to the vocabulary; a constant counts as a unary relation with one element. The length is again a polynomial in $n$. Compare the encoding also with the one in N. Immerman, *Descriptive Complexity* (Springer, 1999) (not read; unverified). The statement that the encoding determines an ordered structure up to isomorphism has a page, listed under Related topics.
 
 ## Related topics
 
+- [Ordered finite structures are determined by their encoding up to isomorphism](ordered-structures-are-determined-by-their-encoding.md)
 - [Encodings of a class of ordered graphs](../immerman-vardi-theorem/og-encodings.md), the case of ordered graphs.
 
 ## Sources
