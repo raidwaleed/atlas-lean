@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing-without-reordering/oa-probe-complexity.md"}], "id": "af_737c2f254d77d06340ca902a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.WithoutReordering.InsertionAlgorithm.probeComplexity"}}]}

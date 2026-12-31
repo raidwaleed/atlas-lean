@@ -10,7 +10,9 @@ Each key inserted in batch $\mathcal{B}_i$ has expected probe complexity $O(1 + 
 
 - [Elastic hashing layout and batch insertion rule](elastic-hashing-layout.md)
 - [Amortized, worst-case and high-probability probe complexity](amortized-and-worst-case-probe-complexity.md)
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
+- [Probe complexity in open addressing without reordering](oa-probe-complexity.md)
+- [Insertion time in open addressing without reordering](oa-insertion-time.md)
 
 ## Proof depends on
 

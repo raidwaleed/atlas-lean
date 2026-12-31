@@ -8,7 +8,8 @@ For greedy tables the expected insertion costs $q_j$ are nondecreasing in $j$, s
 
 ## Depends on
 
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
+- [Probe complexity in open addressing without reordering](oa-probe-complexity.md)
 - [Greedy open addressing and uniform probing](greedy-open-addressing-and-uniform-probing.md)
 - [Amortized, worst-case and high-probability probe complexity](amortized-and-worst-case-probe-complexity.md)
 - [Funnel hashing layout](funnel-hashing-layout.md)

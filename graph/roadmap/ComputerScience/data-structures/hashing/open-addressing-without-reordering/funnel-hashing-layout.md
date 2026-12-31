@@ -5,6 +5,7 @@ Let $n \in \mathbb{N}$ and $\delta \in (0, 1/2]$ with $\delta n$ an integer, $\d
 ## Depends on
 
 - [Greedy open addressing and uniform probing](greedy-open-addressing-and-uniform-probing.md)
+- [Open addressing without reordering with possible failure](oa-with-possible-failure.md)
 
 ## Sources
 

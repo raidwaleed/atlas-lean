@@ -4,7 +4,8 @@ Let $(P, \mathcal{A})$ be an open-addressed table without reordering filled with
 
 ## Depends on
 
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
+- [Probe complexity in open addressing without reordering](oa-probe-complexity.md)
 
 ## Sources
 
