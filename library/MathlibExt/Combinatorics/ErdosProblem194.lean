@@ -68,59 +68,25 @@ private def integerOrder (a b : ℤ) : Prop := residues a < residues b
 private theorem integerOrder_total : IsStrictTotalOrder ℤ integerOrder :=
   residues_injective.isStrictTotalOrder_onFun (r := (· < ·))
 
-private theorem residue_two_choices (a m : ℤ) (hm : 0 < m) :
-    a % (2 * m) = a % m ∨ a % (2 * m) = a % m + m := by
-  have hnonneg := Int.emod_nonneg a (by omega : 2 * m ≠ 0)
-  have hlt := Int.emod_lt_of_pos a (by omega : 0 < 2 * m)
-  have hq0 := Int.ediv_nonneg hnonneg (le_of_lt hm)
-  have hq2 := Int.ediv_lt_of_lt_mul hm hlt
-  have he := Int.mul_ediv_add_emod (a % (2 * m)) m
-  rw [Int.emod_emod_of_dvd a (by exact ⟨2, by ring⟩)] at he
-  have hq : a % (2 * m) / m = 0 ∨ a % (2 * m) / m = 1 := by omega
-  rcases hq with hq | hq <;> rw [hq] at he <;> simp only [mul_zero, zero_add,
-    mul_one] at he <;> omega
-
 private theorem integerOrder_chaotic (a b c : ℤ) (he : a + c = 2 * b)
     (hab : integerOrder a b) (hbc : integerOrder b c) : False := by
   obtain ⟨i, hi, hab⟩ := hab
   obtain ⟨j, hj, hbc⟩ := hbc
-  change a % 2 ^ i < b % 2 ^ i at hab
-  change b % 2 ^ j < c % 2 ^ j at hbc
+  have hstep (n : ℕ) : a ≡ b [ZMOD 2 ^ n] ↔ b ≡ c [ZMOD 2 ^ n] := by
+    rw [Int.modEq_iff_dvd, Int.modEq_iff_dvd, show c - b = b - a by omega]
   have hij : i = j := by
     rcases lt_trichotomy i j with hij | hij | hij
-    · have hsame : b % 2 ^ i = c % 2 ^ i := hj i hij
-      have hx : (a - b) % 2 ^ i = 0 := by
-        have hdiv : 2 ^ i ∣ a - b := by
-          have hc : 2 ^ i ∣ c - b := Int.dvd_of_emod_eq_zero
-            (Int.emod_eq_emod_iff_emod_sub_eq_zero.mp hsame.symm)
-          have hd : a - b = -(c - b) := by omega
-          rw [hd]
-          exact Int.dvd_neg.mpr hc
-        exact Int.emod_eq_zero_of_dvd hdiv
-      exact False.elim ((ne_of_lt hab) (Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr hx))
+    · exact absurd ((hstep i).mpr (hj i hij)) hab.ne
     · exact hij
-    · have hsame : a % 2 ^ j = b % 2 ^ j := hi j hij
-      have hc : 2 ^ j ∣ a - b := Int.dvd_of_emod_eq_zero
-        (Int.emod_eq_emod_iff_emod_sub_eq_zero.mp hsame)
-      have hd : c - b = -(a - b) := by omega
-      have hx : (c - b) % 2 ^ j = 0 := by
-        rw [hd]
-        exact Int.emod_eq_zero_of_dvd (Int.dvd_neg.mpr hc)
-      exact False.elim ((ne_of_lt hbc) (Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr hx).symm)
+    · exact absurd ((hstep j).mp (hi j hij)) hbc.ne
   subst j
   cases i with
-  | zero => norm_num at hab
+  | zero => exact hab.ne (by simp [residues])
   | succ n =>
-    have hsame₁ : a % 2 ^ n = b % 2 ^ n := hi n (by omega)
-    have hsame₂ : b % 2 ^ n = c % 2 ^ n := hj n (by omega)
-    have hm : (0 : ℤ) < 2 ^ n := pow_pos (by norm_num) _
-    have ha := residue_two_choices a (2 ^ n) hm
-    have hb := residue_two_choices b (2 ^ n) hm
-    have hc := residue_two_choices c (2 ^ n) hm
-    rw [pow_succ] at hab hbc
-    rw [mul_comm (2 ^ n) 2] at hab hbc
-    rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hc with hc | hc <;>
-      omega
+    have hdvd : (2 : ℤ) ^ (n + 1) ∣ c - a := by
+      rw [pow_succ', show c - a = 2 * (b - a) by omega]
+      exact mul_dvd_mul_left 2 (Int.modEq_iff_dvd.mp (hi n n.lt_succ_self))
+    exact (hab.trans hbc).ne (Int.modEq_iff_dvd.mpr hdvd)
 
 private theorem finite_rational_order (S : Finset ℚ) :
     ∃ r : ℚ → ℚ → Prop,
@@ -130,17 +96,12 @@ private theorem finite_rational_order (S : Finset ℚ) :
   classical
   let D : ℕ := ∏ q ∈ S, q.den
   have hD : D ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun q _ ↦ q.den_ne_zero)
-  let f (q : ℚ) : ℤ := q.num * Int.ofNat (Nat.div D q.den)
+  let f (q : ℚ) : ℤ := (D * q).num
   have hf (q : ℚ) (hq : q ∈ S) : (f q : ℚ) = D * q := by
-    have hd : q.den ∣ D := Finset.dvd_prod_of_mem _ hq
-    calc
-      (f q : ℚ) = (q.num : ℚ) * ((D / q.den : ℕ) : ℚ) := by
-        change ((q.num * Int.ofNat (Nat.div D q.den) : ℤ) : ℚ) = _
-        rw [Int.cast_mul]
-        rfl
-      _ = ((D / q.den : ℕ) : ℚ) * q.den * q := by rw [mul_assoc, Rat.den_mul_eq_num]; ring
-      _ = (((D / q.den) * q.den : ℕ) : ℚ) * q := by push_cast; rfl
-      _ = D * q := by rw [Nat.div_mul_cancel hd]
+    obtain ⟨k, hk⟩ : q.den ∣ D := Finset.dvd_prod_of_mem _ hq
+    have hq' : (D : ℚ) * q = (q.num * k : ℤ) := by
+      rw [hk, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, Int.cast_mul, Int.cast_natCast]
+    simp only [f, hq', Rat.num_intCast]
   have hinj {a b : ℚ} (ha : a ∈ S) (hb : b ∈ S) (he : f a = f b) : a = b := by
     have he' := congrArg (fun z : ℤ ↦ (z : ℚ)) he
     rw [hf a ha, hf b hb] at he'
