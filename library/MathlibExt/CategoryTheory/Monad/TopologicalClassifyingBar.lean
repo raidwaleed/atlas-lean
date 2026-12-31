@@ -23,8 +23,9 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
 
 Let G be a monoid with a topology and continuous multiplication. In the cartesian category of
 topological spaces, the simplicial bars B(*,G,*) and B(G,G,*) have degree spaces homeomorphic
-to Gⁿ and Gⁿ⁺¹, respectively. Continuous monoid homomorphisms induce simplicial maps,
-compatible with the universal-to-classifying bar map and augmentation to the point.
+to Gⁿ and Gⁿ⁺¹, respectively. The universal-to-classifying bar map is a component of a natural
+transformation. Continuous homomorphisms between such monoids induce simplicial maps of both
+bars, and the maps of universal bars are compatible with the augmentation to the point.
 
 In classifying-bar tuple coordinates, the first and last faces delete the first and last
 entries, interior faces multiply adjacent entries in order, and degeneracies insert 1. In
@@ -502,16 +503,8 @@ theorem topMonadPowTupleHomeomorph_succ_apply (X : TopCat.{u}) (n : ℕ)
     let p := topMonadPowTupleHomeomorph (G := G)
       ((tensorMonad (GTop G)).obj X) n x
     topMonadPowTupleHomeomorph (G := G) X (n + 1) x =
-      (Fin.snoc p.1 p.2.1, p.2.2) := by
-  change
-    ((topFinSnocHomeomorph (G := G) n)
-        ((topMonadPowTupleHomeomorph (G := G)
-          ((tensorMonad (GTop G)).obj X) n x).1,
-        (topMonadPowTupleHomeomorph (G := G)
-          ((tensorMonad (GTop G)).obj X) n x).2.1),
-      (topMonadPowTupleHomeomorph (G := G)
-        ((tensorMonad (GTop G)).obj X) n x).2.2) = _
-  rw [topFinSnocHomeomorph_apply]
+      (Fin.snoc p.1 p.2.1, p.2.2) :=
+  Prod.ext (topFinSnocHomeomorph_apply G n _ _) rfl
 
 omit [ContinuousMul G] in
 /-- Values of the topological monoid unit map.
@@ -629,59 +622,8 @@ theorem topTupleContract_snoc (n : ℕ) (t : Fin (n + 1) → G) (g : G)
       Fin.snoc (topTupleContract G i t) g := by
   funext j
   cases j using Fin.lastCases with
-  | last =>
-      have hlt : ((i.castSucc.castSucc : Fin (n + 2)) : ℕ) <
-          ((Fin.last n : Fin (n + 1)) : ℕ) := by
-        simp only [Fin.val_castSucc, Fin.val_last]
-        have := i.isLt
-        omega
-      have hL : topTupleContract G i.castSucc (Fin.snoc t g) (Fin.last n) =
-          (Fin.snoc (α := fun _ => G) t g) (Fin.last n).succ := by
-        exact Fin.contractNth_apply_of_gt _ _ _ _ hlt
-      have e : (Fin.last n).succ = Fin.last (n + 1) := rfl
-      rw [hL, e, Fin.snoc_last, Fin.snoc_last]
-  | cast j =>
-      by_cases h₁ : j.val < i.val <;> by_cases h₂ : j.val = i.val
-      · exact absurd h₂ (ne_of_lt h₁)
-      · have h₁c : ((Fin.castSucc j : Fin (n + 1)) : ℕ) <
-            ((i.castSucc.castSucc : Fin (n + 2)) : ℕ) := by
-          change j.val < i.val
-          exact h₁
-        have hL : topTupleContract G i.castSucc (Fin.snoc t g)
-            (Fin.castSucc j) =
-            (Fin.snoc (α := fun _ => G) t g) (Fin.castSucc (Fin.castSucc j)) :=
-          Fin.contractNth_apply_of_lt _ _ _ _ h₁c
-        have hR : topTupleContract G i t j = t j.castSucc :=
-          Fin.contractNth_apply_of_lt _ _ _ _ h₁
-        rw [Fin.snoc_castSucc, hL, hR, Fin.snoc_castSucc]
-      · have hj : i = j := (Fin.ext h₂).symm
-        subst hj
-        have hE : ((Fin.castSucc i : Fin (n + 1)) : ℕ) =
-            ((i.castSucc.castSucc : Fin (n + 2)) : ℕ) := rfl
-        have hL : topTupleContract G i.castSucc (Fin.snoc t g)
-            (Fin.castSucc i) =
-            (Fin.snoc (α := fun _ => G) t g) (Fin.castSucc (Fin.castSucc i)) *
-              (Fin.snoc (α := fun _ => G) t g) (Fin.castSucc i).succ :=
-          Fin.contractNth_apply_of_eq _ _ _ _ hE
-        have hR : topTupleContract G i t i = t i.castSucc * t i.succ :=
-          Fin.contractNth_apply_of_eq _ _ _ _ rfl
-        rw [Fin.snoc_castSucc, hL, hR, Fin.snoc_castSucc,
-          ← Fin.castSucc_succ, Fin.snoc_castSucc]
-      · have hgt₁ : ((i.castSucc.castSucc : Fin (n + 2)) : ℕ) <
-            ((Fin.castSucc j : Fin (n + 1)) : ℕ) := by
-          simp only [Fin.val_castSucc]
-          omega
-        have hL : topTupleContract G i.castSucc (Fin.snoc t g)
-            (Fin.castSucc j) =
-            (Fin.snoc (α := fun _ => G) t g) (Fin.castSucc j).succ :=
-          Fin.contractNth_apply_of_gt _ _ _ _ hgt₁
-        have hgt : i.val < j.val := by omega
-        have hR : topTupleContract G i t j = t j.succ :=
-          Fin.contractNth_apply_of_gt _ _ _ _ hgt
-        have hj : j.castSucc.succ = j.succ.castSucc := by
-          apply Fin.ext
-          rfl
-        rw [hL, hj, Fin.snoc_castSucc, Fin.snoc_castSucc, hR]
+  | last => simp [Fin.contractNth, i.isLt.not_gt, i.isLt.ne']
+  | cast j => simp [Fin.contractNth, ← Fin.castSucc_succ]
 
 omit [TopologicalSpace G] [ContinuousMul G] in
 /-- Adjacent contraction after a prepended coordinate.
@@ -692,180 +634,15 @@ theorem topTupleContract_cons (n : ℕ) (t : Fin (n + 1) → G) (g : G)
     topTupleContract G i.succ (Fin.cons (α := fun _ => G) g t) =
       Fin.cons (α := fun _ => G) g (topTupleContract G i t) := by
   funext j
-  refine Fin.cases ?_ (fun k => ?_) j
-  · change Fin.contractNth i.succ.castSucc (fun x y => x * y)
-        (Fin.cons (α := fun _ => G) g t) 0 = g
-    have hlt : ((0 : Fin (n + 1)) : ℕ) < (i.succ.castSucc : Fin (n + 2)).val := by
-      simp only [Fin.val_zero, Fin.val_castSucc, Fin.val_succ]
-      omega
-    rw [Fin.contractNth_apply_of_lt _ _ _ _ hlt]
-    rfl
-  · change Fin.contractNth i.succ.castSucc (fun x y => x * y)
-        (Fin.cons (α := fun _ => G) g t) k.succ =
-      Fin.contractNth i.castSucc (fun x y => x * y) t k
-    by_cases h₁ : k.val < i.val <;> by_cases h₂ : k.val = i.val
-    · exact absurd h₂ (ne_of_lt h₁)
-    · have hL : k.succ.val < i.succ.castSucc.val := by
-        simp only [Fin.val_succ, Fin.val_castSucc]
-        omega
-      rw [Fin.contractNth_apply_of_lt _ _ _ _ hL,
-        Fin.contractNth_apply_of_lt _ _ _ _ h₁]
-      rfl
-    · have hL : k.succ.val = i.succ.castSucc.val := by
-        simp only [Fin.val_succ, Fin.val_castSucc]
-        omega
-      rw [Fin.contractNth_apply_of_eq _ _ _ _ hL,
-        Fin.contractNth_apply_of_eq _ _ _ _ h₂]
-      rfl
-    · have hL : i.succ.castSucc.val < k.succ.val := by
-        simp only [Fin.val_succ, Fin.val_castSucc]
-        omega
-      have hR : i.castSucc.val < k.val := by
-        simp only [Fin.val_castSucc]
-        omega
-      rw [Fin.contractNth_apply_of_gt _ _ _ _ hL,
-        Fin.contractNth_apply_of_gt _ _ _ _ hR]
-      rfl
+  cases j using Fin.cases with
+  | zero => rfl
+  | succ j =>
+    simp only [Fin.contractNth, Fin.val_succ, Fin.val_castSucc, Nat.add_lt_add_iff_right,
+      Nat.add_right_cancel_iff, Fin.cons_succ, ← Fin.succ_castSucc]
 
-private theorem topMonadPowTupleHomeomorph_muAtPos_snd :
-    ∀ (n : ℕ) (X : TopCat.{u}) (j : Fin n)
-      (x : ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X n
-        ((tensorMonad (GTop G)).muAtPos n j X x)).2 =
-      (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).2 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X j
-      exact Fin.elim0 j
-  | succ n ih =>
-      intro X j x
-      match j with
-      | ⟨0, h₀⟩ =>
-        have hM : (tensorMonad (GTop G)).muAtPos (n + 1) ⟨0, h₀⟩ X x =
-            ((monadPow (tensorMonad (GTop G)) n).map
-              ((tensorMonad (GTop G)).μ.app X) x) := rfl
-        rw [hM, topMonadPowTupleHomeomorph_succ_apply,
-          topMonadPowTupleHomeomorph_succ_apply,
-          topMonadPowTupleHomeomorph_map]
-        rfl
-      | ⟨jv + 1, hj⟩ =>
-        have hEq := muAtPos_succ_eq (T := tensorMonad (GTop G)) (n := n)
-          (k := (⟨jv, by omega⟩ : Fin n)) (X := X)
-        have hM : (tensorMonad (GTop G)).muAtPos (n + 1) ⟨jv + 1, hj⟩ X x =
-            (tensorMonad (GTop G)).muAtPos n (⟨jv, by omega⟩ : Fin n)
-              ((tensorMonad (GTop G)).obj X) x := by
-          rw [hEq]
-        rw [hM, topMonadPowTupleHomeomorph_succ_apply,
-          topMonadPowTupleHomeomorph_succ_apply]
-        exact congrArg (fun p => p.2)
-          (ih _ (⟨jv, by omega⟩ : Fin n) x)
-
-private theorem topMonadPowTupleHomeomorph_muAtPos_fst :
-    ∀ (n : ℕ) (X : TopCat.{u}) (j : Fin n)
-      (x : ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X n
-        ((tensorMonad (GTop G)).muAtPos n j X x)).1 =
-      topTupleContract G
-        ⟨n - 1 - j.val, by have := j.isLt; omega⟩
-        (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).1 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X j
-      exact Fin.elim0 j
-  | succ n ih =>
-      intro X j x
-      match j with
-      | ⟨0, h₀⟩ =>
-        have hM : (tensorMonad (GTop G)).muAtPos (n + 1) ⟨0, h₀⟩ X x =
-            ((monadPow (tensorMonad (GTop G)) n).map
-              ((tensorMonad (GTop G)).μ.app X) x) := rfl
-        have hm :
-            (⟨n + 1 - 1 - (⟨0, h₀⟩ : Fin (n + 1)).val, by omega⟩ :
-              Fin (n + 1)) = Fin.last n := by
-          apply Fin.ext
-          rfl
-        let q : (Fin n → G) × (G × G × X) :=
-          topMonadPowTupleHomeomorph (G := G)
-            ((tensorMonad (GTop G)).obj ((tensorMonad (GTop G)).obj X)) n x
-        have hMap : topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) n
-              (((monadPow (tensorMonad (GTop G)) n).map
-                ((tensorMonad (GTop G)).μ.app X)) x) =
-            (q.1, (q.2.1 * q.2.2.1, q.2.2.2)) := by
-          have h := topMonadPowTupleHomeomorph_map (G := G)
-            ((tensorMonad (GTop G)).μ.app X) n x
-          change _ = (q.1, ((tensorMonad (GTop G)).μ.app X) q.2) at h
-          rw [topTensorMonad_mu_apply] at h
-          exact h
-        have hInner : topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) (n + 1) x =
-            (Fin.snoc q.1 q.2.1, q.2.2) := by
-          exact topMonadPowTupleHomeomorph_succ_apply
-            (G := G) ((tensorMonad (GTop G)).obj X) n x
-        have hInput : topMonadPowTupleHomeomorph (G := G) X (n + 2) x =
-            (Fin.snoc (Fin.snoc q.1 q.2.1) q.2.2.1, q.2.2.2) := by
-          have h := topMonadPowTupleHomeomorph_succ_apply (G := G) X (n + 1) x
-          rw [hInner] at h
-          exact h
-        have hOutput : topMonadPowTupleHomeomorph (G := G) X (n + 1)
-              (((monadPow (tensorMonad (GTop G)) n).map
-                ((tensorMonad (GTop G)).μ.app X)) x) =
-            (Fin.snoc q.1 (q.2.1 * q.2.2.1), q.2.2.2) := by
-          have h := topMonadPowTupleHomeomorph_succ_apply (G := G) X n
-            (((monadPow (tensorMonad (GTop G)) n).map
-              ((tensorMonad (GTop G)).μ.app X)) x)
-          rw [hMap] at h
-          exact h
-        rw [hM, hm, hOutput, hInput]
-        funext p
-        cases p using Fin.lastCases with
-        | last =>
-          change Fin.snoc (α := fun _ => G) q.1
-              (q.2.1 * q.2.2.1) (Fin.last n) =
-            Fin.contractNth (Fin.last n).castSucc (fun x y => x * y)
-              (Fin.snoc (α := fun _ => G)
-                (Fin.snoc (α := fun _ => G) q.1 q.2.1) q.2.2.1) (Fin.last n)
-          rw [Fin.snoc_last]
-          rw [Fin.contractNth_apply_of_eq _ _ _ _ rfl]
-          rw [Fin.snoc_castSucc, Fin.snoc_last]
-          have e : (Fin.last n).succ = Fin.last (n + 1) := rfl
-          rw [e, Fin.snoc_last]
-        | cast p =>
-          change Fin.snoc (α := fun _ => G) q.1
-              (q.2.1 * q.2.2.1) p.castSucc =
-            Fin.contractNth (Fin.last n).castSucc (fun x y => x * y)
-              (Fin.snoc (α := fun _ => G)
-                (Fin.snoc (α := fun _ => G) q.1 q.2.1) q.2.2.1) p.castSucc
-          have hbelow : (Fin.castSucc p).val < (Fin.last n).val := by
-            simp only [Fin.val_castSucc, Fin.val_last]
-            exact p.isLt
-          rw [Fin.snoc_castSucc]
-          rw [Fin.contractNth_apply_of_lt _ _ _ _ hbelow,
-            Fin.snoc_castSucc, Fin.snoc_castSucc]
-      | ⟨jv + 1, hj⟩ =>
-        have hEq := muAtPos_succ_eq (T := tensorMonad (GTop G)) (n := n)
-          (k := (⟨jv, by omega⟩ : Fin n)) (X := X)
-        have hM : (tensorMonad (GTop G)).muAtPos (n + 1) ⟨jv + 1, hj⟩ X x =
-            (tensorMonad (GTop G)).muAtPos n (⟨jv, by omega⟩ : Fin n)
-              ((tensorMonad (GTop G)).obj X) x := by
-          rw [hEq]
-        have hm :
-            (⟨n + 1 - 1 - (⟨jv + 1, hj⟩ : Fin (n + 1)).val, by omega⟩ :
-              Fin (n + 1)) =
-            (⟨n - 1 - jv, by omega⟩ : Fin n).castSucc := by
-          apply Fin.ext
-          change n + 1 - 1 - (jv + 1) = n - 1 - jv
-          omega
-        rw [hM, hm, topMonadPowTupleHomeomorph_succ_apply,
-          topMonadPowTupleHomeomorph_succ_apply, topTupleContract_snoc,
-          Fin.snoc_inj]
-        refine ⟨?_, ?_⟩
-        · exact ih _ (⟨jv, by omega⟩ : Fin n) x
-        · exact congrArg (fun p => p.1)
-            (topMonadPowTupleHomeomorph_muAtPos_snd G n _
-              (⟨jv, by omega⟩ : Fin n) x)
+private theorem finMk_sub_one_sub_eq_rev {n : ℕ} (j : Fin n) :
+    (⟨n - 1 - j.val, by have := j.isLt; omega⟩ : Fin n) = j.rev :=
+  Fin.ext (Nat.sub_right_comm n 1 j)
 
 /-- Power coordinates of monad multiplication at a position.
 
@@ -879,9 +656,27 @@ theorem topMonadPowTupleHomeomorph_muAtPos (n : ℕ) (X : TopCat.{u})
       (topTupleContract G ⟨n - 1 - j.val, by have := j.isLt; omega⟩
           (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).1,
         (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).2) := by
-  apply Prod.ext
-  · exact topMonadPowTupleHomeomorph_muAtPos_fst G n X j x
-  · exact topMonadPowTupleHomeomorph_muAtPos_snd G n X j x
+  rw [finMk_sub_one_sub_eq_rev]
+  induction n generalizing X with
+  | zero => exact j.elim0
+  | succ n ih =>
+    cases j using Fin.cases with
+    | zero =>
+      have h (t : Fin n → G) (a b : G) : topTupleContract G (Fin.last n)
+          (Fin.snoc (Fin.snoc (α := fun _ => G) t a) b) = Fin.snoc t (a * b) := by
+        funext p
+        cases p using Fin.lastCases <;> simp [Fin.contractNth]
+      change topMonadPowTupleHomeomorph (G := G) X (n + 1)
+        ((monadPow (tensorMonad (GTop G)) n).map ((tensorMonad (GTop G)).μ.app X) x) = _
+      rw [topMonadPowTupleHomeomorph_succ_apply, topMonadPowTupleHomeomorph_map,
+        topMonadPowTupleHomeomorph_succ_apply G X (n + 1),
+        topMonadPowTupleHomeomorph_succ_apply G _ n, Fin.rev_zero, h]
+      rfl
+    | succ j =>
+      change topMonadPowTupleHomeomorph (G := G) X (n + 1)
+        ((tensorMonad (GTop G)).muAtPos n j ((tensorMonad (GTop G)).obj X) x) = _
+      rw [topMonadPowTupleHomeomorph_succ_apply, ih, Fin.rev_succ,
+        topMonadPowTupleHomeomorph_succ_apply G X (n + 1), topTupleContract_snoc]
 
 /-- Power coordinates of bar multiplication at a position.
 
@@ -895,15 +690,7 @@ theorem topMonadPowTupleHomeomorph_barMuAtPos (n : ℕ) (X : TopCat.{u})
       (topTupleContract G j
           (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).1,
         (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).2) := by
-  rw [barMuAtPos_rev]
-  have h := topMonadPowTupleHomeomorph_muAtPos G n X j.rev x
-  have hj : (⟨n - 1 - j.rev.val, by have := j.rev.isLt; omega⟩ : Fin n) = j := by
-    apply Fin.ext
-    simp only [Fin.val_rev]
-    have := j.isLt
-    omega
-  rw [hj] at h
-  exact h
+  rw [barMuAtPos_rev, topMonadPowTupleHomeomorph_muAtPos, finMk_sub_one_sub_eq_rev, Fin.rev_rev]
 
 omit [TopologicalSpace G] [ContinuousMul G] in
 /-- Unit insertion before an appended coordinate.
@@ -914,269 +701,22 @@ theorem topTupleInsert_snoc (n : ℕ) (t : Fin n → G) (g : G)
     (i : Fin (n + 1)) :
     topTupleInsert G i.castSucc (Fin.snoc t g) =
       Fin.snoc (topTupleInsert G i t) g := by
-  have hBelow : ∀ {k : ℕ} (v : Fin k → G) (m : Fin (k + 1))
-      (j : Fin (k + 1)) (h : j.val < m.val),
-      topTupleInsert G m v j = v ⟨j.val, by have := m.isLt; omega⟩ := by
-    intro k v m j h
-    have hjlast : j ≠ Fin.last k := by
-      intro hj
-      have hv := congrArg Fin.val hj
-      have := m.isLt
-      rw [Fin.val_last] at hv
-      omega
-    unfold topTupleInsert
-    rw [Fin.insertNth_apply_below (Fin.lt_def.mpr h)]
-    simp only [eq_rec_constant]
-    change v (j.castPred hjlast) = v ⟨j.val, by omega⟩
-    apply congrArg v
-    apply Fin.ext
-    exact Fin.coe_castPred j hjlast
-  have hAt : ∀ {k : ℕ} (v : Fin k → G) (m : Fin (k + 1)),
-      topTupleInsert G m v m = 1 := by
-    intro k v m
-    unfold topTupleInsert
-    rw [Fin.insertNth_apply_same]
-  have hAbove : ∀ {k : ℕ} (v : Fin k → G) (m : Fin (k + 1))
-      (j : Fin (k + 1)) (h₁ : ¬ j.val < m.val) (h₂ : j.val ≠ m.val),
-      topTupleInsert G m v j = v ⟨j.val - 1, by have := j.isLt; omega⟩ := by
-    intro k v m j h₁ h₂
-    have hlt : m < j := Fin.lt_def.mpr (by omega)
-    have hjzero : j ≠ 0 := by
-      intro hj
-      subst j
-      have h := hlt
-      change m.val < 0 at h
-      exact Nat.not_lt_zero _ h
-    unfold topTupleInsert
-    rw [Fin.insertNth_apply_above hlt]
-    simp only [eq_rec_constant]
-    change v (j.pred hjzero) = v ⟨j.val - 1, by omega⟩
-    apply congrArg v
-    apply Fin.ext
-    exact Fin.val_pred j hjzero
   funext j
   cases j using Fin.lastCases with
   | last =>
-      have h₁ : ¬ (Fin.last (n + 1)).val < i.castSucc.val := by
-        rw [Fin.val_last, Fin.val_castSucc]
-        have := i.isLt
-        omega
-      have h₂ : (Fin.last (n + 1)).val ≠ i.castSucc.val := by
-        rw [Fin.val_last, Fin.val_castSucc]
-        have := i.isLt
-        omega
-      rw [hAbove _ _ _ h₁ h₂, Fin.snoc_last]
-      have e : (⟨(Fin.last (n + 1)).val - 1, by omega⟩ : Fin (n + 1)) =
-          Fin.last n := by
-        apply Fin.ext
-        change n + 1 - 1 = n
-        omega
-      rw [e, Fin.snoc_last]
+    simp only [Fin.snoc_last, Fin.insertNth_apply_above (Fin.castSucc_lt_last i), eq_rec_constant]
+    exact Fin.snoc_last (α := fun _ => G) g t
   | cast j =>
-      by_cases h₁ : j.val < i.val <;> by_cases h₂ : j.val = i.val
-      · exact absurd h₂ (ne_of_lt h₁)
-      · have h₁' : (Fin.castSucc j).val < i.castSucc.val := by
-          change j.val < i.val
-          exact h₁
-        rw [hBelow _ _ _ h₁', Fin.snoc_castSucc,
-          hBelow _ _ _ h₁]
-        have hlt : j.val < n := by have := i.isLt; omega
-        simp only [Fin.snoc, Fin.val_castSucc, hlt, dite_true, Fin.castLT]
-        rfl
-      · have hj : j = i := Fin.ext h₂
-        subst hj
-        rw [hAt, Fin.snoc_castSucc, hAt]
-      · have h₁' : ¬ (Fin.castSucc j).val < i.castSucc.val := by
-          change ¬ j.val < i.val
-          exact h₁
-        have h₂' : (Fin.castSucc j).val ≠ i.castSucc.val := by
-          change j.val ≠ i.val
-          exact h₂
-        rw [hAbove _ _ _ h₁' h₂', Fin.snoc_castSucc,
-          hAbove _ _ _ h₁ h₂]
-        have hlt : j.val - 1 < n := by
-          have := j.isLt
-          have := i.isLt
-          omega
-        simp only [Fin.snoc, Fin.val_castSucc, hlt, dite_true, Fin.castLT]
-        rfl
+    simp only [Fin.snoc_castSucc, Fin.insertNth, Fin.succAboveCases, eq_rec_constant,
+      Fin.castSucc_inj, Fin.castSucc_lt_castSucc_iff]
+    split_ifs
+    · rfl
+    · exact Fin.snoc_castSucc (α := fun _ => G) g t (j.castPred _)
+    · exact Fin.snoc_castSucc (α := fun _ => G) g t (j.pred _)
 
-private theorem topMonadPowTupleHomeomorph_etaAtPos_snd :
-    ∀ (n : ℕ) (X : TopCat.{u}) (j : Fin (n + 1))
-      (x : ((monadPow (tensorMonad (GTop G)) n).obj X : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X (n + 1)
-        ((tensorMonad (GTop G)).etaAtPos n j X x)).2 =
-      (topMonadPowTupleHomeomorph (G := G) X n x).2 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X j x
-      have hj : j = (0 : Fin 1) := by
-        apply Fin.ext
-        have := j.isLt
-        omega
-      subst hj
-      rfl
-  | succ n ih =>
-      intro X j x
-      match j with
-      | ⟨0, h₀⟩ =>
-        have hM : (tensorMonad (GTop G)).etaAtPos (n + 1) ⟨0, h₀⟩ X x =
-            ((monadPow (tensorMonad (GTop G)) (n + 1)).map
-              ((tensorMonad (GTop G)).η.app X) x) := rfl
-        let q : (Fin (n + 1) → G) × X :=
-          topMonadPowTupleHomeomorph (G := G) X (n + 1) x
-        have hMap : topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) (n + 1)
-              (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-                ((tensorMonad (GTop G)).η.app X)) x) =
-            (q.1, (1, q.2)) := by
-          have h := topMonadPowTupleHomeomorph_map (G := G)
-            ((tensorMonad (GTop G)).η.app X) (n + 1) x
-          change _ = (q.1, ((tensorMonad (GTop G)).η.app X) q.2) at h
-          rw [topTensorMonad_eta_apply] at h
-          exact h
-        have hOutput : topMonadPowTupleHomeomorph (G := G) X (n + 2)
-              (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-                ((tensorMonad (GTop G)).η.app X)) x) =
-            (Fin.snoc q.1 1, q.2) := by
-          have h := topMonadPowTupleHomeomorph_succ_apply (G := G) X (n + 1)
-            (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-              ((tensorMonad (GTop G)).η.app X)) x)
-          rw [hMap] at h
-          exact h
-        rw [hM, hOutput]
-      | ⟨jv + 1, hj⟩ =>
-        have hEq := etaAtPos_succ_eq (T := tensorMonad (GTop G)) (n := n)
-          (k := (⟨jv, by omega⟩ : Fin (n + 1))) (X := X)
-        have hM : (tensorMonad (GTop G)).etaAtPos (n + 1) ⟨jv + 1, hj⟩ X x =
-            (tensorMonad (GTop G)).etaAtPos n (⟨jv, by omega⟩ : Fin (n + 1))
-              ((tensorMonad (GTop G)).obj X) x := by
-          rw [hEq]
-        rw [hM, topMonadPowTupleHomeomorph_succ_apply,
-          topMonadPowTupleHomeomorph_succ_apply]
-        exact congrArg (fun p => p.2)
-          (ih _ (⟨jv, by omega⟩ : Fin (n + 1)) x)
-
-private theorem topMonadPowTupleHomeomorph_etaAtPos_fst :
-    ∀ (n : ℕ) (X : TopCat.{u}) (j : Fin (n + 1))
-      (x : ((monadPow (tensorMonad (GTop G)) n).obj X : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X (n + 1)
-        ((tensorMonad (GTop G)).etaAtPos n j X x)).1 =
-      topTupleInsert G ⟨n - j.val, by have := j.isLt; omega⟩
-        (topMonadPowTupleHomeomorph (G := G) X n x).1 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X j x
-      have hj : j = (0 : Fin 1) := by
-        apply Fin.ext
-        have := j.isLt
-        omega
-      subst hj
-      funext p
-      have hp : p = (0 : Fin 1) := by
-        apply Fin.ext
-        have := p.isLt
-        omega
-      subst hp
-      rfl
-  | succ n ih =>
-      intro X j x
-      match j with
-      | ⟨0, h₀⟩ =>
-        have hM : (tensorMonad (GTop G)).etaAtPos (n + 1) ⟨0, h₀⟩ X x =
-            ((monadPow (tensorMonad (GTop G)) (n + 1)).map
-              ((tensorMonad (GTop G)).η.app X) x) := rfl
-        have hm : (⟨n + 1 - (⟨0, h₀⟩ : Fin (n + 2)).val, by omega⟩ :
-            Fin (n + 2)) = Fin.last (n + 1) := by
-          apply Fin.ext
-          rfl
-        let q : (Fin (n + 1) → G) × X :=
-          topMonadPowTupleHomeomorph (G := G) X (n + 1) x
-        have hMap : topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) (n + 1)
-              (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-                ((tensorMonad (GTop G)).η.app X)) x) =
-            (q.1, (1, q.2)) := by
-          have h := topMonadPowTupleHomeomorph_map (G := G)
-            ((tensorMonad (GTop G)).η.app X) (n + 1) x
-          change _ = (q.1, ((tensorMonad (GTop G)).η.app X) q.2) at h
-          rw [topTensorMonad_eta_apply] at h
-          exact h
-        have hOutput : topMonadPowTupleHomeomorph (G := G) X (n + 2)
-              (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-                ((tensorMonad (GTop G)).η.app X)) x) =
-            (Fin.snoc q.1 1, q.2) := by
-          have h := topMonadPowTupleHomeomorph_succ_apply (G := G) X (n + 1)
-            (((monadPow (tensorMonad (GTop G)) (n + 1)).map
-              ((tensorMonad (GTop G)).η.app X)) x)
-          rw [hMap] at h
-          exact h
-        rw [hM, hm, hOutput]
-        change Fin.snoc (α := fun _ => G) q.1 1 =
-          topTupleInsert G (Fin.last (n + 1)) q.1
-        funext p
-        cases p using Fin.lastCases with
-        | last =>
-          rw [Fin.snoc_last]
-          unfold topTupleInsert
-          rw [Fin.insertNth_apply_same]
-        | cast p =>
-          have hpLast : p.castSucc ≠ Fin.last (n + 1) := by
-            apply Fin.ne_of_lt
-            change p.val < n + 1
-            exact p.isLt
-          rw [Fin.snoc_castSucc]
-          unfold topTupleInsert
-          rw [Fin.insertNth_apply_below]
-          · simp only [eq_rec_constant]
-            change q.1 ((p.castSucc).castPred hpLast) = q.1 p
-            apply congrArg q.1
-            apply Fin.ext
-            exact Fin.coe_castPred p.castSucc hpLast
-          · simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_last]
-            exact p.isLt
-      | ⟨jv + 1, hj⟩ =>
-        let j₀ : Fin (n + 1) := ⟨jv, by omega⟩
-        let i₀ : Fin (n + 1) := ⟨n - jv, by omega⟩
-        let q : (Fin n → G) × (G × X) :=
-          topMonadPowTupleHomeomorph (G := G)
-            ((tensorMonad (GTop G)).obj X) n x
-        have hEq := etaAtPos_succ_eq (T := tensorMonad (GTop G)) (n := n)
-          (k := j₀) (X := X)
-        have hM : (tensorMonad (GTop G)).etaAtPos (n + 1) ⟨jv + 1, hj⟩ X x =
-            (tensorMonad (GTop G)).etaAtPos n j₀
-              ((tensorMonad (GTop G)).obj X) x := by
-          rw [hEq]
-        have hm : (⟨n + 1 - (⟨jv + 1, hj⟩ : Fin (n + 2)).val, by omega⟩ :
-            Fin (n + 2)) = i₀.castSucc := by
-          apply Fin.ext
-          change n + 1 - (jv + 1) = n - jv
-          omega
-        have hIH : topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) (n + 1)
-              ((tensorMonad (GTop G)).etaAtPos n j₀
-                ((tensorMonad (GTop G)).obj X) x) =
-            (topTupleInsert G i₀ q.1, q.2) := by
-          apply Prod.ext
-          · exact ih ((tensorMonad (GTop G)).obj X) j₀ x
-          · exact topMonadPowTupleHomeomorph_etaAtPos_snd G n
-              ((tensorMonad (GTop G)).obj X) j₀ x
-        have hInput : topMonadPowTupleHomeomorph (G := G) X (n + 1) x =
-            (Fin.snoc q.1 q.2.1, q.2.2) :=
-          topMonadPowTupleHomeomorph_succ_apply (G := G) X n x
-        have hOutput : topMonadPowTupleHomeomorph (G := G) X (n + 2)
-              ((tensorMonad (GTop G)).etaAtPos n j₀
-                ((tensorMonad (GTop G)).obj X) x) =
-            (Fin.snoc (topTupleInsert G i₀ q.1) q.2.1, q.2.2) := by
-          have h := topMonadPowTupleHomeomorph_succ_apply (G := G) X (n + 1)
-            ((tensorMonad (GTop G)).etaAtPos n j₀
-              ((tensorMonad (GTop G)).obj X) x)
-          rw [hIH] at h
-          exact h
-        rw [hM, hm, hOutput, hInput]
-        exact (topTupleInsert_snoc G n q.1 q.2.1 i₀).symm
+private theorem finMk_sub_eq_rev {n : ℕ} (j : Fin (n + 1)) :
+    (⟨n - j.val, by have := j.isLt; omega⟩ : Fin (n + 1)) = j.rev :=
+  Fin.ext (Nat.add_sub_add_right n 1 j).symm
 
 /-- Power coordinates of monad unit insertion at a position.
 
@@ -1190,9 +730,23 @@ theorem topMonadPowTupleHomeomorph_etaAtPos (n : ℕ) (X : TopCat.{u})
       (topTupleInsert G ⟨n - j.val, by have := j.isLt; omega⟩
           (topMonadPowTupleHomeomorph (G := G) X n x).1,
         (topMonadPowTupleHomeomorph (G := G) X n x).2) := by
-  apply Prod.ext
-  · exact topMonadPowTupleHomeomorph_etaAtPos_fst G n X j x
-  · exact topMonadPowTupleHomeomorph_etaAtPos_snd G n X j x
+  rw [finMk_sub_eq_rev]
+  induction n generalizing X with
+  | zero =>
+    obtain rfl : j = 0 := Fin.fin_one_eq_zero j
+    exact Prod.ext (funext (Fin.forall_fin_one.2 rfl)) rfl
+  | succ n ih =>
+    cases j using Fin.cases with
+    | zero =>
+      change topMonadPowTupleHomeomorph (G := G) X (n + 2)
+        ((monadPow (tensorMonad (GTop G)) (n + 1)).map ((tensorMonad (GTop G)).η.app X) x) = _
+      rw [topMonadPowTupleHomeomorph_succ_apply, topMonadPowTupleHomeomorph_map, Fin.rev_zero]
+      exact Prod.ext (Fin.insertNth_last' (1 : G) _).symm rfl
+    | succ j =>
+      change topMonadPowTupleHomeomorph (G := G) X (n + 2)
+        ((tensorMonad (GTop G)).etaAtPos n j ((tensorMonad (GTop G)).obj X) x) = _
+      rw [topMonadPowTupleHomeomorph_succ_apply, ih, Fin.rev_succ,
+        topMonadPowTupleHomeomorph_succ_apply G X n, topTupleInsert_snoc]
 
 /-- Power coordinates of bar unit insertion at a position.
 
@@ -1206,15 +760,7 @@ theorem topMonadPowTupleHomeomorph_barEtaAtPos (n : ℕ) (X : TopCat.{u})
       (topTupleInsert G j
           (topMonadPowTupleHomeomorph (G := G) X n x).1,
         (topMonadPowTupleHomeomorph (G := G) X n x).2) := by
-  rw [barEtaAtPos_rev]
-  have h := topMonadPowTupleHomeomorph_etaAtPos G n X j.rev x
-  have hj : (⟨n - j.rev.val, by have := j.rev.isLt; omega⟩ : Fin (n + 1)) = j := by
-    apply Fin.ext
-    simp only [Fin.val_rev]
-    have := j.isLt
-    omega
-  rw [hj] at h
-  exact h
+  rw [barEtaAtPos_rev, topMonadPowTupleHomeomorph_etaAtPos, finMk_sub_eq_rev, Fin.rev_rev]
 
 
 omit [TopologicalSpace G] [Monoid G] [ContinuousMul G] in
@@ -1234,163 +780,30 @@ theorem topMonadPowTupleHomeomorph_map_last_fst
     (topMonadPowTupleHomeomorph (G := G) Y n
       (((monadPow (tensorMonad (GTop G)) n).map f) x)).1 =
       Fin.init (topMonadPowTupleHomeomorph (G := G) X (n + 1) x).1 := by
-  let q : (Fin n → G) × (G × X) :=
-    topMonadPowTupleHomeomorph (G := G) ((tensorMonad (GTop G)).obj X) n x
-  have hMap : topMonadPowTupleHomeomorph (G := G) Y n
-        (((monadPow (tensorMonad (GTop G)) n).map f) x) =
-      (q.1, f q.2) :=
-    topMonadPowTupleHomeomorph_map (G := G) f n x
-  have hInput : topMonadPowTupleHomeomorph (G := G) X (n + 1) x =
-      (Fin.snoc q.1 q.2.1, q.2.2) :=
-    topMonadPowTupleHomeomorph_succ_apply (G := G) X n x
-  rw [hMap, hInput, Fin.init_snoc]
+  rw [topMonadPowTupleHomeomorph_map, topMonadPowTupleHomeomorph_succ_apply, Fin.init_snoc]
 
 omit [TopologicalSpace G] [Monoid G] [ContinuousMul G] in
 private theorem topFinTail_snoc {n : ℕ} (t : Fin (n + 1) → G) (g : G) :
     Fin.tail (Fin.snoc (α := fun _ => G) t g) =
       Fin.snoc (α := fun _ => G) (Fin.tail t) g := by
   funext j
-  cases j using Fin.lastCases with
-  | last =>
-      have h : (Fin.last n).succ = Fin.last (n + 1) := rfl
-      simp only [Fin.tail]
-      rw [h, Fin.snoc_last, Fin.snoc_last]
-  | cast j =>
-      simp only [Fin.tail]
-      have h : (Fin.castSucc j).succ = Fin.castSucc j.succ :=
-        (Fin.castSucc_succ j).symm
-      rw [h, Fin.snoc_castSucc, Fin.snoc_castSucc]
-      rfl
+  cases j using Fin.lastCases <;> simp [Fin.tail, ← Fin.castSucc_succ]
 
-private theorem BBarRightActionPow_snd :
-    ∀ (n : ℕ) (X : TopCat.{u})
-      (x : ((tensorLeft topPoint.{u}).obj
-        ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X) : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X n
-        ((rightActionPow (tensorMonad (GTop G))
-          (rightModuleOfRightAction topPoint.{u} (GTop G)
-            (ClassifyingBar.pointRightAction (GTopMon G)) (ClassifyingBar.pointRightAction_one (GTopMon G))
-            (ClassifyingBar.pointRightAction_assoc (GTopMon G))) n X) x).2).2 =
-      (topMonadPowTupleHomeomorph (G := G) X (n + 1) x.2).2 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X x
-      rfl
+private theorem topMonadPowTupleHomeomorph_rightActionPow {A : TopCat.{u}}
+    (act : A ⊗ GTop G ⟶ A) (h_one h_assoc) (n : ℕ) (X : TopCat.{u})
+    (x : ((tensorLeft A).obj ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X) : Type _)) :
+    let y := rightActionPow (tensorMonad (GTop G))
+      (rightModuleOfRightAction A (GTop G) act h_one h_assoc) n X x
+    let t := topMonadPowTupleHomeomorph (G := G) X (n + 1) x.2
+    (y.1, topMonadPowTupleHomeomorph (G := G) X n y.2) =
+      (act (x.1, t.1 0), Fin.tail t.1, t.2) := by
+  induction n generalizing X with
+  | zero => exact Prod.ext rfl (Prod.ext (funext fun i => i.elim0) rfl)
   | succ n ih =>
-      intro X x
-      rw [rightActionPow_succ, topMonadPowTupleHomeomorph_succ_apply,
-        topMonadPowTupleHomeomorph_succ_apply]
-      exact congrArg (fun p => p.2) (ih ((tensorMonad (GTop G)).obj X) x)
-
-private theorem BBarRightActionPow_fst :
-    ∀ (n : ℕ) (X : TopCat.{u})
-      (x : ((tensorLeft topPoint.{u}).obj
-        ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X) : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X n
-        ((rightActionPow (tensorMonad (GTop G))
-          (rightModuleOfRightAction topPoint.{u} (GTop G)
-            (ClassifyingBar.pointRightAction (GTopMon G)) (ClassifyingBar.pointRightAction_one (GTopMon G))
-            (ClassifyingBar.pointRightAction_assoc (GTopMon G))) n X) x).2).1 =
-      Fin.tail (topMonadPowTupleHomeomorph (G := G) X (n + 1) x.2).1 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X x
-      funext i
-      exact Fin.elim0 i
-  | succ n ih =>
-      intro X x
-      rw [rightActionPow_succ, topMonadPowTupleHomeomorph_succ_apply,
-        topMonadPowTupleHomeomorph_succ_apply, topFinTail_snoc,
-        Fin.snoc_inj]
-      refine ⟨?_, ?_⟩
-      · exact ih ((tensorMonad (GTop G)).obj X) x
-      · exact congrArg (fun p => p.1)
-          (BBarRightActionPow_snd G n ((tensorMonad (GTop G)).obj X) x)
-
-private theorem EBarRegularRightActionPow_snd :
-    ∀ (n : ℕ) (X : TopCat.{u})
-      (x : ((tensorMonad (GTop G)).obj
-        ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X) : Type _)),
-      (topMonadPowTupleHomeomorph (G := G) X n
-        ((rightActionPow (tensorMonad (GTop G))
-          (RightModule.regular (tensorMonad (GTop G))) n X) x).2).2 =
-      (topMonadPowTupleHomeomorph (G := G) X (n + 1) x.2).2 := by
-  intro n
-  induction n with
-  | zero =>
-      intro X x
-      rfl
-  | succ n ih =>
-      intro X x
-      rw [rightActionPow_succ, topMonadPowTupleHomeomorph_succ_apply,
-        topMonadPowTupleHomeomorph_succ_apply]
-      exact congrArg (fun p => p.2) (ih ((tensorMonad (GTop G)).obj X) x)
-
-private theorem EBarRegularRightActionPow_fst :
-    ∀ (n : ℕ) (X : TopCat.{u})
-      (x : ((tensorMonad (GTop G)).obj
-        ((monadPow (tensorMonad (GTop G)) (n + 1)).obj X) : Type _)),
-      Fin.cons (α := fun _ => G)
-          ((rightActionPow (tensorMonad (GTop G))
-            (RightModule.regular (tensorMonad (GTop G))) n X) x).1
-          (topMonadPowTupleHomeomorph (G := G) X n
-            ((rightActionPow (tensorMonad (GTop G))
-              (RightModule.regular (tensorMonad (GTop G))) n X) x).2).1 =
-        topTupleContract G 0
-          (Fin.cons (α := fun _ => G) x.1
-            (topMonadPowTupleHomeomorph (G := G) X (n + 1) x.2).1) := by
-  intro n
-  induction n with
-  | zero =>
-      intro X x
-      funext j
-      have hj : j = (0 : Fin 1) := by
-        apply Fin.ext
-        have := j.isLt
-        omega
-      subst hj
-      change x.1 * x.2.1 =
-        Fin.contractNth (0 : Fin 1).castSucc (fun a b => a * b)
-          (Fin.cons (α := fun _ => G) x.1
-            (Fin.snoc (α := fun _ => G) (fun i => Fin.elim0 i) x.2.1)) 0
-      rw [Fin.contractNth_apply_of_eq _ _ _ _ rfl]
-      rfl
-  | succ n ih =>
-      intro X x
-      rw [rightActionPow_succ, topMonadPowTupleHomeomorph_succ_apply,
-        topMonadPowTupleHomeomorph_succ_apply]
-      rw [Fin.cons_snoc_eq_snoc_cons, Fin.cons_snoc_eq_snoc_cons]
-      change Fin.snoc (α := fun _ => G)
-          (Fin.cons (α := fun _ => G)
-            ((rightActionPow (tensorMonad (GTop G))
-              (RightModule.regular (tensorMonad (GTop G))) n
-              ((tensorMonad (GTop G)).obj X)) x).1
-            (topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) n
-              ((rightActionPow (tensorMonad (GTop G))
-                (RightModule.regular (tensorMonad (GTop G))) n
-                ((tensorMonad (GTop G)).obj X)) x).2).1)
-          (topMonadPowTupleHomeomorph (G := G)
-            ((tensorMonad (GTop G)).obj X) n
-            ((rightActionPow (tensorMonad (GTop G))
-              (RightModule.regular (tensorMonad (GTop G))) n
-              ((tensorMonad (GTop G)).obj X)) x).2).2.1 =
-        topTupleContract G (0 : Fin (n + 2))
-          (Fin.snoc (α := fun _ => G)
-            (Fin.cons (α := fun _ => G) x.1
-              (topMonadPowTupleHomeomorph (G := G)
-                ((tensorMonad (GTop G)).obj X) (n + 1) x.2).1)
-            (topMonadPowTupleHomeomorph (G := G)
-              ((tensorMonad (GTop G)).obj X) (n + 1) x.2).2.1)
-      have hzero : (0 : Fin (n + 2)) = (0 : Fin (n + 1)).castSucc := rfl
-      rw [hzero, topTupleContract_snoc, ih]
-      rw [Fin.snoc_inj]
-      refine ⟨rfl, ?_⟩
-      exact congrArg (fun p => p.1)
-          (EBarRegularRightActionPow_snd G n
-            ((tensorMonad (GTop G)).obj X) x)
+    dsimp only
+    rw [rightActionPow_succ, topMonadPowTupleHomeomorph_succ_apply G X (n + 1),
+      topMonadPowTupleHomeomorph_succ_apply G X n, topFinTail_snoc]
+    exact congrArg (fun p => (p.1, Fin.snoc (α := fun _ => G) p.2.1 p.2.2.1, p.2.2.2)) (ih _ x)
 
 /-- The classifying-bar degree isomorphism in topological spaces.
 
@@ -1418,25 +831,12 @@ theorem BBarDegreeHomeomorph_d0 (n : ℕ)
     BBarDegreeHomeomorph G n
         ((BBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op x) =
       Fin.tail (BBarDegreeHomeomorph G (n + 1) x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (BBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op =
-        barFaceApp
-          (R := rightModuleOfRightAction topPoint.{u} (GTop G)
-            (ClassifyingBar.pointRightAction (GTopMon G)) (ClassifyingBar.pointRightAction_one (GTopMon G))
-            (ClassifyingBar.pointRightAction_assoc (GTopMon G)))
-          (L := ClassifyingBar.pointLeftModule (GTopMon G)) n 0 ClassifyingBar.index := by
-    exact classifyingBar_d0 (GTop G) topPoint.{u} (ClassifyingBar.pointRightAction (GTopMon G))
-      (ClassifyingBar.pointRightAction_one (GTopMon G)) (ClassifyingBar.pointRightAction_assoc (GTopMon G)) n ClassifyingBar.index
-  rw [hface]
-  rw [barFaceApp_of_val_zero (hi := rfl)]
-  rw [BBarDegreeHomeomorph_apply, BBarDegreeHomeomorph_apply]
-  change (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-      ((rightActionPow (tensorMonad (GTop G))
-        (rightModuleOfRightAction topPoint.{u} (GTop G)
-          (ClassifyingBar.pointRightAction (GTopMon G)) (ClassifyingBar.pointRightAction_one (GTopMon G))
-          (ClassifyingBar.pointRightAction_assoc (GTopMon G))) n topPoint.{u}) x).2).1 = _
-  exact BBarRightActionPow_fst G n topPoint.{u} x
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (BBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op = _ from
+    classifyingBar_d0 (GTop G) topPoint.{u} _ _ _ n ClassifyingBar.index,
+    barFaceApp_of_val_zero (hi := rfl)]
+  exact congrArg (fun p => p.2.1)
+    (topMonadPowTupleHomeomorph_rightActionPow G _ _ _ n topPoint.{u} x)
 
 /-- The terminal classifying-bar face in tuple coordinates.
 
@@ -1446,25 +846,11 @@ theorem BBarDegreeHomeomorph_dLast (n : ℕ)
     BBarDegreeHomeomorph G n
         ((BBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op x) =
       Fin.init (BBarDegreeHomeomorph G (n + 1) x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (BBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op =
-        barFaceApp
-          (R := rightModuleOfRightAction topPoint.{u} (GTop G)
-            (ClassifyingBar.pointRightAction (GTopMon G)) (ClassifyingBar.pointRightAction_one (GTopMon G))
-            (ClassifyingBar.pointRightAction_assoc (GTopMon G)))
-          (L := ClassifyingBar.pointLeftModule (GTopMon G)) n (Fin.last (n + 1))
-            ClassifyingBar.index := by
-    exact classifyingBar_dLast (GTop G) topPoint.{u} (ClassifyingBar.pointRightAction (GTopMon G))
-      (ClassifyingBar.pointRightAction_one (GTopMon G)) (ClassifyingBar.pointRightAction_assoc (GTopMon G)) n ClassifyingBar.index
-  rw [hface]
-  rw [barFaceApp_of_val_last (hi := rfl)]
-  rw [BBarDegreeHomeomorph_apply, BBarDegreeHomeomorph_apply]
-  change (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-      (((monadPow (tensorMonad (GTop G)) n).map
-        ((ClassifyingBar.pointLeftModule (GTopMon G)).action.app ClassifyingBar.index)) x.2)).1 = _
-  exact topMonadPowTupleHomeomorph_map_last_fst G n
-    ((ClassifyingBar.pointLeftModule (GTopMon G)).action.app ClassifyingBar.index) x.2
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (BBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op = _ from
+    classifyingBar_dLast (GTop G) topPoint.{u} _ _ _ n ClassifyingBar.index,
+    barFaceApp_of_val_last (hi := rfl)]
+  exact topMonadPowTupleHomeomorph_map_last_fst G n _ x.2
 
 /-- An interior classifying-bar face in tuple coordinates.
 
@@ -1476,20 +862,10 @@ theorem BBarDegreeHomeomorph_dInterior (n : ℕ) (k : Fin n)
         ((BBar G).map
           (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op x) =
       topTupleContract G k (BBarDegreeHomeomorph G (n + 1) x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (BBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op =
-        (tensorLeft topPoint.{u}).map
-          (barMuAtPos (tensorMonad (GTop G)) n k
-            ((ClassifyingBar.pointLeftModule (GTopMon G)).functor.obj ClassifyingBar.index)) := by
-    exact classifyingBar_dInterior (GTop G) topPoint.{u} (ClassifyingBar.pointRightAction (GTopMon G))
-      (ClassifyingBar.pointRightAction_one (GTopMon G)) (ClassifyingBar.pointRightAction_assoc (GTopMon G)) n k ClassifyingBar.index
-  rw [hface]
-  rw [BBarDegreeHomeomorph_apply, BBarDegreeHomeomorph_apply]
-  change (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-      (barMuAtPos (tensorMonad (GTop G)) n k topPoint.{u} x.2)).1 = _
-  exact congrArg (fun p => p.1)
-    (topMonadPowTupleHomeomorph_barMuAtPos G n topPoint.{u} k x.2)
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (BBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op = _ from
+    classifyingBar_dInterior (GTop G) topPoint.{u} _ _ _ n k ClassifyingBar.index]
+  exact congrArg (fun p => p.1) (topMonadPowTupleHomeomorph_barMuAtPos G n topPoint.{u} k x.2)
 
 /-- A classifying-bar degeneracy in tuple coordinates.
 
@@ -1499,19 +875,10 @@ theorem BBarDegreeHomeomorph_s (n : ℕ) (i : Fin (n + 1))
     BBarDegreeHomeomorph G (n + 1)
         ((BBar G).map (SimplexCategory.σ i).op x) =
       topTupleInsert G i (BBarDegreeHomeomorph G n x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (BBar G).map (SimplexCategory.σ i).op =
-        (tensorLeft topPoint.{u}).map
-          (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u}) := by
-    exact classifyingBar_s (GTop G) topPoint.{u} (ClassifyingBar.pointRightAction (GTopMon G))
-      (ClassifyingBar.pointRightAction_one (GTopMon G)) (ClassifyingBar.pointRightAction_assoc (GTopMon G)) n i ClassifyingBar.index
-  rw [hface]
-  rw [BBarDegreeHomeomorph_apply, BBarDegreeHomeomorph_apply]
-  change (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1)
-      (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u} x.2)).1 = _
-  exact congrArg (fun p => p.1)
-    (topMonadPowTupleHomeomorph_barEtaAtPos G n topPoint.{u} i x.2)
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (BBar G).map (SimplexCategory.σ i).op = _ from
+    classifyingBar_s (GTop G) topPoint.{u} _ _ _ n i ClassifyingBar.index]
+  exact congrArg (fun p => p.1) (topMonadPowTupleHomeomorph_barEtaAtPos G n topPoint.{u} i x.2)
 
 /-- The initial universal-bar face in tuple coordinates.
 
@@ -1522,26 +889,13 @@ theorem EBarDegreeHomeomorph_d0 (n : ℕ)
     EBarDegreeHomeomorph G n
         ((EBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op x) =
       topTupleContract G 0 (EBarDegreeHomeomorph G (n + 1) x) := by
-  change G × ((monadPow (tensorMonad (GTop G)) (n + 1)).obj topPoint.{u} : Type _) at x
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (EBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op =
-        barFaceApp
-          (R := rightModuleOfRightAction (GTop G) (GTop G) MonObj.mul
-            (MonObj.mul_one (GTop G)) ((MonObj.mul_assoc (GTop G)).symm))
-          (L := ClassifyingBar.pointLeftModule (GTopMon G)) n 0 ClassifyingBar.index := by
-    exact universalBar_d0 (GTop G) topPoint.{u} n ClassifyingBar.index
-  rw [hface]
-  rw [barFaceApp_of_val_zero (hi := rfl)]
-  change Fin.cons (α := fun _ => G)
-      ((rightActionPow (tensorMonad (GTop G))
-        (RightModule.regular (tensorMonad (GTop G))) n topPoint.{u}) x).1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-        ((rightActionPow (tensorMonad (GTop G))
-          (RightModule.regular (tensorMonad (GTop G))) n topPoint.{u}) x).2).1 =
-    topTupleContract G 0 (Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1) x.2).1)
-  exact EBarRegularRightActionPow_fst G n topPoint.{u} x
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (EBar G).map (SimplexCategory.δ (0 : Fin (n + 2))).op = _ from
+    universalBar_d0 (GTop G) topPoint.{u} n ClassifyingBar.index,
+    barFaceApp_of_val_zero (hi := rfl)]
+  refine (congrArg (fun p => Fin.cons (α := fun _ => G) p.1 p.2.1)
+    (topMonadPowTupleHomeomorph_rightActionPow G _ _ _ n topPoint.{u} x)).trans ?_
+  exact funext (Fin.cases rfl fun _ => rfl)
 
 /-- An interior universal-bar face in tuple coordinates.
 
@@ -1553,25 +907,12 @@ theorem EBarDegreeHomeomorph_dInterior (n : ℕ) (k : Fin n)
         ((EBar G).map
           (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op x) =
       topTupleContract G k.succ (EBarDegreeHomeomorph G (n + 1) x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (EBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op =
-        (tensorLeft (GTop G)).map
-          (barMuAtPos (tensorMonad (GTop G)) n k
-            ((ClassifyingBar.pointLeftModule (GTopMon G)).functor.obj ClassifyingBar.index)) := by
-    exact universalBar_dInterior (GTop G) topPoint.{u} n k ClassifyingBar.index
-  rw [hface]
-  rw [EBarDegreeHomeomorph_apply, EBarDegreeHomeomorph_apply]
-  change Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-        (barMuAtPos (tensorMonad (GTop G)) n k topPoint.{u} x.2)).1 =
-    topTupleContract G k.succ (Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1) x.2).1)
-  have h := congrArg (fun p => p.1)
-    (topMonadPowTupleHomeomorph_barMuAtPos G n topPoint.{u} k x.2)
-  rw [h]
-  exact (topTupleContract_cons G n
-    (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1) x.2).1 x.1 k).symm
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (EBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op = _ from
+    universalBar_dInterior (GTop G) topPoint.{u} n k ClassifyingBar.index]
+  exact (congrArg (fun p => Fin.cons (α := fun _ => G) x.1 p.1)
+    (topMonadPowTupleHomeomorph_barMuAtPos G n topPoint.{u} k x.2)).trans
+      (topTupleContract_cons G n _ x.1 k).symm
 
 /-- The terminal universal-bar face in tuple coordinates.
 
@@ -1581,28 +922,12 @@ theorem EBarDegreeHomeomorph_dLast (n : ℕ)
     EBarDegreeHomeomorph G n
         ((EBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op x) =
       Fin.init (EBarDegreeHomeomorph G (n + 1) x) := by
-  change G × ((monadPow (tensorMonad (GTop G)) (n + 1)).obj topPoint.{u} : Type _) at x
-  let f : (tensorMonad (GTop G)).obj topPoint.{u} ⟶ topPoint.{u} :=
-    (ClassifyingBar.pointLeftModule (GTopMon G)).action.app ClassifyingBar.index
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (EBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op =
-        barFaceApp
-          (R := rightModuleOfRightAction (GTop G) (GTop G) MonObj.mul
-            (MonObj.mul_one (GTop G)) ((MonObj.mul_assoc (GTop G)).symm))
-          (L := ClassifyingBar.pointLeftModule (GTopMon G)) n (Fin.last (n + 1))
-            ClassifyingBar.index := by
-    exact universalBar_dLast (GTop G) topPoint.{u} n ClassifyingBar.index
-  rw [hface]
-  rw [barFaceApp_of_val_last (hi := rfl)]
-  change Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
-        (((monadPow (tensorMonad (GTop G)) n).map f) x.2)).1 =
-    Fin.init (Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1) x.2).1)
-  have h := topMonadPowTupleHomeomorph_map_last_fst G n
-    (X := topPoint.{u}) (Y := topPoint.{u}) f x.2
-  rw [h, topFinInit_cons]
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (EBar G).map (SimplexCategory.δ (Fin.last (n + 1))).op = _ from
+    universalBar_dLast (GTop G) topPoint.{u} n ClassifyingBar.index,
+    barFaceApp_of_val_last (hi := rfl)]
+  exact (congrArg (Fin.cons (α := fun _ => G) x.1)
+    (topMonadPowTupleHomeomorph_map_last_fst G n _ x.2)).trans (topFinInit_cons G x.1 _).symm
 
 /-- A universal-bar degeneracy in tuple coordinates.
 
@@ -1613,24 +938,12 @@ theorem EBarDegreeHomeomorph_s (n : ℕ) (i : Fin (n + 1))
     EBarDegreeHomeomorph G (n + 1)
         ((EBar G).map (SimplexCategory.σ i).op x) =
       topTupleInsert G i.succ (EBarDegreeHomeomorph G n x) := by
-  letI := ClassifyingBar.pointModObj (GTopMon G)
-  have hface :
-      (EBar G).map (SimplexCategory.σ i).op =
-        (tensorLeft (GTop G)).map
-          (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u}) := by
-    exact universalBar_s (GTop G) topPoint.{u} n i ClassifyingBar.index
-  rw [hface]
-  rw [EBarDegreeHomeomorph_apply, EBarDegreeHomeomorph_apply]
-  change Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} (n + 1)
-        (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u} x.2)).1 =
-    topTupleInsert G i.succ (Fin.cons (α := fun _ => G) x.1
-      (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n x.2).1)
-  have h := congrArg (fun p => p.1)
-    (topMonadPowTupleHomeomorph_barEtaAtPos G n topPoint.{u} i x.2)
-  rw [h]
-  exact (Fin.insertNth_succ_cons i 1 x.1
-    (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n x.2).1).symm
+  let := ClassifyingBar.pointModObj (GTopMon G)
+  rw [show (EBar G).map (SimplexCategory.σ i).op = _ from
+    universalBar_s (GTop G) topPoint.{u} n i ClassifyingBar.index]
+  exact (congrArg (fun p => Fin.cons (α := fun _ => G) x.1 p.1)
+    (topMonadPowTupleHomeomorph_barEtaAtPos G n topPoint.{u} i x.2)).trans
+      (Fin.insertNth_succ_cons i 1 x.1 _).symm
 
 /-- The tuple formula for every universal-bar face.
 
