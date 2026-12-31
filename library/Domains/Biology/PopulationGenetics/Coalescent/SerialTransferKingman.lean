@@ -24,7 +24,6 @@ public import Mathlib.Topology.Order.Cadlag
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Probability.ConvexDistanceFinite
@@ -153,19 +152,14 @@ theorem skorokhodPartitionEDist_self {n : ℕ} {T : ℝ}
 theorem skorokhodPartitionEDist_comm {n : ℕ} {T : ℝ}
     (f g : Set.Icc (0 : ℝ) T → SamplePartition n) :
     skorokhodPartitionEDist f g = skorokhodPartitionEDist g f := by
-  refine le_antisymm ?_ ?_
-  · refine le_iInf fun ψ => iInf_le_of_le ψ.symm ?_
+  have hle (f g : Set.Icc (0 : ℝ) T → SamplePartition n) :
+      skorokhodPartitionEDist f g ≤ skorokhodPartitionEDist g f := by
+    refine le_iInf fun ψ => iInf_le_of_le ψ.symm ?_
     refine max_le_max (iSup_le fun t => ?_) (iSup_le fun t => ?_)
-    · refine le_iSup_of_le (ψ.symm t) ?_
+    all_goals
+      refine le_iSup_of_le (ψ.symm t) ?_
       rw [ψ.apply_symm_apply, edist_comm]
-    · refine le_iSup_of_le (ψ.symm t) ?_
-      rw [ψ.apply_symm_apply, edist_comm]
-  · refine le_iInf fun ψ => iInf_le_of_le ψ.symm ?_
-    refine max_le_max (iSup_le fun t => ?_) (iSup_le fun t => ?_)
-    · refine le_iSup_of_le (ψ.symm t) ?_
-      rw [ψ.apply_symm_apply, edist_comm]
-    · refine le_iSup_of_le (ψ.symm t) ?_
-      rw [ψ.apply_symm_apply, edist_comm]
+  exact (hle f g).antisymm (hle g f)
 
 /-- Triangle inequality for the J1 distance on partition paths. -/
 theorem skorokhodPartitionEDist_triangle {n : ℕ} {T : ℝ}
@@ -403,10 +397,7 @@ private lemma sum_composition_choose (L m S : ℕ) (j : Fin (L + 1)) :
   have hp : B * A ^ L = X ^ (L + m + 1) * geomSeries ^ (L + m + 1 + 1) := by
     simp only [B, A, mul_pow, pow_add, pow_one]
     ring
-  rw [hp, coeff_X_pow_mul']
-  split_ifs with h
-  · rw [coeff_geom_pow, Nat.add_sub_of_le h]
-  · simp [Nat.choose_eq_zero_of_lt (not_le.mp h)]
+  rw [hp, coeff_pos_marked]
 
 private lemma family_product {r γ : ℝ} (hr : 0 < r) (hγ : 1 < γ) {N : ℕ}
     (K : Fin N → ℕ) : ∏ i, yuleFamilyMass r γ (K i) =
@@ -603,16 +594,13 @@ private lemma mechanism_limits {r γ : ℝ} (hr : 0 < r) (hγ : 1 < γ)
     simpa [a, serialTransferScale, one_div] using (sub_pos.mpr (inv_lt_one_of_one_lt₀ hγ))
   have hN : Tendsto (fun N : ℕ => (N : ℝ) + 1) atTop atTop :=
     tendsto_atTop_mono (fun _ => le_add_of_nonneg_right zero_le_one) tendsto_natCast_atTop_atTop
-  have hi := tendsto_inv_atTop_zero.comp hN
   have hc (N : ℕ) (h : 2 ≤ N) := pair_exact hr hγ h (W N) (hMech N)
   have hlim : Tendsto (fun N => (W N).pairCoalescence * (N : ℝ)) atTop (𝓝 a) := by
-    have := (tendsto_const_nhds (x := (1 : ℝ))).sub hi |>.const_mul a
-    rw [sub_zero, mul_one] at this
+    have := (tendsto_natCast_div_add_atTop (1 : ℝ)).const_mul a
+    rw [mul_one] at this
     refine this.congr' ?_
     filter_upwards [eventually_ge_atTop 2] with N hN
-    rw [hc N hN]; change a * (1 - ((N : ℝ) + 1)⁻¹) = a / (N + 1) * N
-    field_simp
-    ring
+    rw [hc N hN, div_mul_eq_mul_div, mul_div_assoc]
   have hpos : ∀ᶠ N in atTop, 0 < (W N).pairCoalescence := by
     filter_upwards [eventually_ge_atTop 2] with N hN
     rw [hc N hN]; exact div_pos ha (by positivity)
@@ -631,19 +619,28 @@ private lemma mechanism_limits {r γ : ℝ} (hr : 0 < r) (hγ : 1 < γ)
            _ = _ := by dsimp; ring
 end
 
+-- If `a ≠ 0`, `ρ (t / a * x) / x` tends to `t / a` and `c N * N` tends to `a`, then the rounded
+-- times `ρ (N * t / a) * c N` tend to `t`.
+private lemma scaled_round {ρ : ℝ → ℕ} {c : ℕ → ℝ} {a t : ℝ} (ha : a ≠ 0)
+    (hρ : Tendsto (fun x : ℝ => (ρ (t / a * x) : ℝ) / x) atTop (𝓝 (t / a)))
+    (hc : Tendsto (fun N => c N * (N : ℝ)) atTop (𝓝 a)) :
+    Tendsto (fun N : ℕ => (ρ ((N : ℝ) * t / a) : ℝ) * c N) atTop (𝓝 t) := by
+  have h := (hρ.comp tendsto_natCast_atTop_atTop).mul hc
+  rw [div_mul_cancel₀ _ ha] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ne_atTop 0] with N hN
+  rw [Function.comp_apply, show t / a * N = N * t / a by ring]
+  field_simp
+
 private theorem scaled_floor {c : ℕ → ℝ} {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t)
     (hc : Tendsto (fun N => c N * (N : ℝ)) atTop (𝓝 a)) :
-    Tendsto (fun N : ℕ => (⌊(N : ℝ) * t / a⌋₊ : ℝ) * c N) atTop (𝓝 t) := by
-  have hd := tendsto_const_div_atTop_nhds_zero_nat a
-  have hp : ∀ᶠ N : ℕ in atTop, 0 < a / N := by
-    filter_upwards [eventually_gt_atTop 0] with N hN using div_pos ha (Nat.cast_pos.mpr hN)
-  have hf := (tendsto_floor_div_mul hp hd ht).mul (hc.div_const a)
-  rw [div_self ha.ne', mul_one] at hf
-  refine hf.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with N hN
-  have h : t / (a / (N : ℝ)) = (N : ℝ) * t / a := by rw [div_div_eq_mul_div, mul_comm t]
-  rw [h]
-  field_simp
+    Tendsto (fun N : ℕ => (⌊(N : ℝ) * t / a⌋₊ : ℝ) * c N) atTop (𝓝 t) :=
+  scaled_round ha.ne' (tendsto_nat_floor_mul_div_atTop (div_nonneg ht ha.le)) hc
+
+private lemma mesh_mul_tendsto (a : ℝ) :
+    Tendsto (fun N : ℕ => a / (N : ℝ) * N) atTop (𝓝 a) :=
+  tendsto_const_nhds.congr' <| (eventually_ne_atTop 0).mono fun _ h =>
+    (div_mul_cancel₀ a (Nat.cast_ne_zero.mpr h)).symm
 
 private theorem scaled_matrixPow {W : ∀ N, CanningsModel N} (hW : MohleSagitov W)
     {a s t : ℝ} (ha : 0 < a) (hs : 0 ≤ s) (hst : s ≤ t) (n : ℕ)
@@ -688,59 +685,6 @@ private theorem effectiveSize_of_pairLimit {W : ∀ N, CanningsModel N}
   change a / ((W N).pairCoalescence * N) = 1 / (W N).pairCoalescence * a / N
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
-
-private lemma grid_isCadlag {S : Type*} [TopologicalSpace S] (X : ℕ → S)
-    {N : ℕ} {a T : ℝ} (ha : 0 < a) :
-    IsCadlag (fun t : Icc (0 : ℝ) T => X ⌊(N : ℝ) * (t : ℝ) / a⌋₊) := by
-  rcases eq_or_ne N 0 with rfl | hN
-  · simp
-  let f (t : Icc (0 : ℝ) T) := (N : ℝ) * (t : ℝ) / a
-  have hf : Continuous f := (continuous_const.mul continuous_subtype_val).div_const _
-  have hmono : StrictMono f := fun _ _ h => div_lt_div_of_pos_right
-    (mul_lt_mul_of_pos_left h (by positivity)) ha
-  have hright t : Tendsto f (𝓝[>] t) (𝓝[≥] (f t)) := tendsto_nhdsWithin_iff.2
-    ⟨hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
-      mem_of_superset self_mem_nhdsWithin fun _ h => (hmono h).le⟩
-  have hleft t : Tendsto f (𝓝[<] t) (𝓝[<] (f t)) := tendsto_nhdsWithin_iff.2
-    ⟨hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
-      mem_of_superset self_mem_nhdsWithin fun _ h => hmono h⟩
-  constructor
-  · intro t
-    have he := tendsto_pure.1 ((tendsto_floor_right_pure_floor (f t)).comp (hright t))
-    apply tendsto_const_nhds.congr'
-    filter_upwards [he] with u hu
-    change X ⌊f t⌋₊ = X ⌊f u⌋₊
-    rw [← Int.floor_toNat, ← Int.floor_toNat, ← show ⌊f u⌋ = ⌊f t⌋ from hu]
-  · intro t
-    refine ⟨X (⌈f t⌉ - 1).toNat, tendsto_const_nhds.congr' ?_⟩
-    have he := tendsto_pure.1 ((tendsto_floor_left_pure_ceil_sub_one (f t)).comp (hleft t))
-    filter_upwards [he] with u hu
-    change X (⌈f t⌉ - 1).toNat = X ⌊f u⌋₊
-    rw [← Int.floor_toNat, show ⌊f u⌋ = ⌈f t⌉ - 1 from hu]
-
-private lemma rescaled_isCadlag {N n : ℕ} {a : ℝ} (ha : 0 < a) (T : ℝ)
-    (ω : ℕ → (Fin N → Fin N)) : IsCadlag (rescaledAncestralFun (n := n) a ω T) :=
-  grid_isCadlag (ancestralChain ω) ha
-
-private lemma cadlag_at_endpoint {S : Type*} [TopologicalSpace S] {T : ℝ} {f : Icc 0 T → S}
-    (hf : IsCadlag f) (z : S) : IsCadlag (fun t : Icc 0 T => if (t : ℝ) = T then z else f t) := by
-  constructor
-  · intro t
-    by_cases ht : (t : ℝ) = T
-    · have hE : Ioi t = ∅ := eq_empty_iff_forall_notMem.mpr fun u hu =>
-        (lt_of_le_of_lt (u.2.2.trans ht.ge : u.val ≤ t.val) hu).false
-      simp [hE, ContinuousWithinAt]
-    · apply (hf.1 t).congr_of_eventuallyEq
-      · have he := (continuous_subtype_val.continuousAt (x := t)).tendsto.eventually
-          (gt_mem_nhds (lt_of_le_of_ne t.2.2 ht))
-        filter_upwards [he.filter_mono nhdsWithin_le_nhds] with u hu
-        exact ite_eq_right (ne_of_lt hu)
-      · simp [ht]
-  · intro t
-    obtain ⟨y, hy⟩ := hf.2 t
-    refine ⟨y, hy.congr' ?_⟩
-    filter_upwards [self_mem_nhdsWithin (a := t) (s := Iio t)] with u hu
-    exact (ite_eq_right (ne_of_lt (lt_of_lt_of_le hu t.2.2))).symm
 
 -- Extend the displacements of finitely many jump times with Lipschitz constant less than one.
 private lemma small_time_change {T : ℝ} (hT : 0 ≤ T) (D : Finset ℝ)
@@ -862,6 +806,36 @@ private lemma finite_levels_cadlag {S : Type*} [TopologicalSpace S] {T : ℝ}
       change Tendsto X l _
       rw [not_neBot.mp hl]
       exact tendsto_bot
+
+-- For `a > 0`, a path on `[0, T]` that reads `X` at the grid index `⌊N * t / a⌋₊`, with its own
+-- value `z` at the endpoint `T`, is càdlàg: it depends on `t` only through finitely many levels.
+private lemma grid_isCadlag {S : Type*} [TopologicalSpace S] (X : ℕ → S)
+    {N : ℕ} {a T : ℝ} (ha : 0 < a) (z : S) :
+    IsCadlag (fun t : Icc (0 : ℝ) T => if (t : ℝ) = T then z else X ⌊(N : ℝ) * (t : ℝ) / a⌋₊) := by
+  refine finite_levels_cadlag _ (insert T ((Finset.range (⌊(N : ℝ) * T / a⌋₊ + 1)).image
+    fun k : ℕ => (k : ℝ) * a / N)) fun t u h => ?_
+  have hT : (t : ℝ) = T ↔ (u : ℝ) = T := by
+    simpa only [t.2.2.ge_iff_eq, u.2.2.ge_iff_eq] using h T (Finset.mem_insert_self _ _)
+  have hf : ⌊(N : ℝ) * t / a⌋₊ = ⌊(N : ℝ) * u / a⌋₊ := by
+    rcases N.eq_zero_or_pos with rfl | hN
+    · simp
+    have key (v : Icc (0 : ℝ) T) (k : ℕ) : k ≤ ⌊(N : ℝ) * v / a⌋₊ ↔ (k : ℝ) * a / N ≤ v := by
+      have hv := v.2.1
+      rw [Nat.le_floor_iff (by positivity), le_div_iff₀ ha, div_le_iff₀' (by positivity)]
+    have hmem (v : Icc (0 : ℝ) T) := h _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
+      (Finset.mem_range_succ_iff.2 (Nat.floor_le_floor (show (N : ℝ) * v / a ≤ N * T / a by
+        have := v.2.2; gcongr)))))
+    exact le_antisymm ((key u _).2 ((hmem t).1 ((key t _).1 le_rfl)))
+      ((key t _).2 ((hmem u).2 ((key u _).1 le_rfl)))
+  simp only [hT, hf]
+
+private lemma rescaled_isCadlag {N n : ℕ} {a : ℝ} (ha : 0 < a) (T : ℝ)
+    (ω : ℕ → (Fin N → Fin N)) : IsCadlag (rescaledAncestralFun (n := n) a ω T) := by
+  convert grid_isCadlag (T := T) (N := N) (ancestralChain ω) ha
+    (ancestralChain ω ⌊(N : ℝ) * T / a⌋₊) using 2 with t
+  split_ifs with h
+  · exact congrArg (fun v : ℝ => ancestralChain ω ⌊(N : ℝ) * v / a⌋₊) h
+  · rfl
 
 private lemma ctmc_finite_levels {S : Type*} (Q : Matrix S S ℝ) (i : S)
     (ω : ℕ → (S → S) × ℝ) (U : ℝ≥0)
@@ -1070,22 +1044,8 @@ private lemma snap_j1 {n : ℕ} {T a : ℝ} (ha : 0 < a) (hT : 0 < T)
     exact (Finset.mem_filter.mp hs).2
   let b (N : ℕ) (s : ℝ) : ℝ := (⌈(N : ℝ) * s / a⌉₊ : ℝ) * (a / N)
   let v (N : ℕ) (s : ℝ) := if s = T then T else b N s
-  have hb (s : ℝ) (hs : 0 ≤ s) : Tendsto (b · s) atTop (𝓝 s) := by
-    have hi := tendsto_const_div_atTop_nhds_zero_nat a
-    have hh := hi.const_add s
-    rw [add_zero] at hh
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hh ?_ ?_
-    · filter_upwards [eventually_gt_atTop 0] with N hN
-      have hn : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-      have h := Nat.le_ceil ((N : ℝ) * s / a)
-      rw [div_le_iff₀ ha] at h
-      change s ≤ _ * (a / N)
-      rw [← mul_div_assoc, le_div_iff₀ hn]; linarith
-    · filter_upwards [eventually_gt_atTop 0] with N hN
-      have hn : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-      have h := Nat.ceil_lt_add_one (div_nonneg (mul_nonneg hn.le hs) ha.le)
-      change (⌈(N : ℝ) * s / a⌉₊ : ℝ) * (a / N) ≤ s + a / N
-      field_simp at h ⊢; linarith
+  have hb (s : ℝ) (hs : 0 ≤ s) : Tendsto (b · s) atTop (𝓝 s) :=
+    scaled_round ha.ne' (tendsto_nat_ceil_mul_div_atTop (div_nonneg hs ha.le)) (mesh_mul_tendsto a)
   apply j1_of_aligned_levels hT.le E hE (by simp [E]) (by simp [E]) X Y v
     (fun N => by simp [v, b, hT.ne]) (fun N => by simp [v])
   · intro s hs; by_cases h : s = T <;> simp [v, h, hb s (hE s hs).1]
@@ -1131,7 +1091,7 @@ private noncomputable def codedPath {n : ℕ} (N : ℕ) {a : ℝ} (ha : 0 < a) (
     SkorokhodPartitionSpace n T :=
   let p : Fin (days N a T + 1) → SamplePartition n := Fin.cons ⊥ x
   let readState (k : ℕ) := p ⟨min k (days N a T), by omega⟩
-  ⟨_, cadlag_at_endpoint (grid_isCadlag (T := T) (N := N) readState ha) z⟩
+  ⟨_, grid_isCadlag (T := T) (N := N) readState ha z⟩
 
 private lemma days_le {N : ℕ} {a T : ℝ} (ha : 0 < a) (t : Set.Icc (0 : ℝ) T) :
     days N a t ≤ days N a T := Nat.floor_le_floor (div_le_div_of_nonneg_right
@@ -1302,13 +1262,8 @@ private lemma last_time (N : ℕ) {a T : ℝ} (ha : 0 < a) (hT : 0 ≤ T) :
 
 private lemma remainderTime_tendsto {a T : ℝ} (ha : 0 < a) (hT : 0 ≤ T) :
     Tendsto (fun N : ℕ => (remainderTime N ha hT : ℝ)) atTop (𝓝 0) := by
-  refine squeeze_zero' (Eventually.of_forall fun _ => NNReal.coe_nonneg _) ?_
-    (tendsto_const_div_atTop_nhds_zero_nat a)
-  filter_upwards [eventually_gt_atTop 0] with N hn
-  have hn' : (0 : ℝ) < N := Nat.cast_pos.mpr hn
-  have h := Nat.lt_floor_add_one ((N : ℝ) * T / a)
-  change T - (⌊(N : ℝ) * T / a⌋₊ : ℝ) * (a / N) ≤ a / N
-  field_simp at h ⊢; linarith
+  have h := (scaled_floor ha hT (mesh_mul_tendsto a)).const_sub T
+  rwa [sub_self] at h
 
 private lemma ancestral_integral {N n : ℕ} (W : CanningsModel N) {a : ℝ} (ha : 0 < a) (T : ℝ)
     (f : SkorokhodPartitionSpace n T → ℝ) :
