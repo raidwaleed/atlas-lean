@@ -4,7 +4,7 @@
 
 $$\mathbf T_\sigma(z)=\frac{1}{u_\sigma(z)z^2-z+1}\,\mathbf F\!\left(\Big(\frac{\sqrt{u_\sigma(z)}\,z}{u_\sigma(z)z^2-z+1}\Big)^2\right),\qquad u_\sigma(z)=\frac{z^{2\sigma-2}}{z^{2\sigma}-z^2+1},\quad \mathbf F(z)=\frac{1-\sqrt{1-4z}}{2z}.$$
 
-**Shapes.** A *secondary segment* is an interval $R[i,j]$ (or $S[i',j']$) of one strand containing no endpoint of an exterior arc. An *interior stack* of length $\ell$ is a maximal sequence of parallel interior arcs $R_iR_j,R_{i+1}R_{j-1},\dots,R_{i+\ell-1}R_{j-\ell+1}$ (or the same on $S$), and an *exterior stack* of length $\ell$ is a maximal sequence of parallel exterior arcs $R_iS_{i'},R_{i+1}S_{i'+1},\dots,R_{i+\ell-1}S_{i'+\ell-1}$. Every joint structure decomposes uniquely into tight structures and maximal secondary segments. A **shape** is a joint structure that contains no secondary segment and in which every interior stack and every exterior stack has length exactly one; the shape of a joint structure is obtained by removing all its secondary segments and then collapsing every interior or exterior stack into a single arc. Let $\mathbf G(u,v,z)=\sum G(t_1,t_2,h)\,u^{t_1}v^{t_2}z^h$, where $G(t_1,t_2,h)$ is the number of shapes with $t_1$ interior arcs on $R$, $t_2$ interior arcs on $S$ and $h$ exterior arcs. It satisfies
+**Shapes.** An *interior stack* of length $\ell$ is a maximal sequence of parallel interior arcs $R_iR_j,R_{i+1}R_{j-1},\dots,R_{i+\ell-1}R_{j-\ell+1}$ (or the same on $S$), and an *exterior stack* of length $\ell$ is a maximal sequence of parallel exterior arcs $R_iS_{i'},R_{i+1}S_{i'+1},\dots,R_{i+\ell-1}S_{i'+\ell-1}$. Let $\mathbf G(u,v,z)=\sum G(t_1,t_2,h)\,u^{t_1}v^{t_2}z^h$ be the generating function of the shapes of Li and Reidys (§4), where $G(t_1,t_2,h)$ counts the shapes with $t_1$ interior arcs on $R$, $t_2$ interior arcs on $S$ and $h$ exterior arcs. It is the power-series solution of
 
 $$(u+v+uv)(z+1)\,\mathbf G^2-\big((u+v+uv)(z+2)+1\big)\mathbf G+(1+u)(1+v)(1+z)=0,$$
 
@@ -22,7 +22,7 @@ where $\gamma_\sigma$ is the smallest positive solution of $\zeta(z)=\rho$; nume
 
 ## Expansion
 
-Inflating each arc of a shape into a stack of length at least $\sigma$ and each gap into an arbitrary $\sigma$-canonical secondary structure is a substitution in the symbolic method, which turns $\mathbf G$ into $\mathbf J_\sigma$. The composition $\mathbf U(\zeta(z))$ is *supercritical*: $\zeta$ reaches the square-root singularity $\rho$ of $\mathbf U$ before $\mathbf T_\sigma$ becomes singular, so the dominant singularity of $\mathbf J_\sigma$ is the root of $\zeta(z)=\rho$ and it inherits the square-root type, which by singularity analysis (transfer theorems) gives the $s^{-3/2}$ subexponential factor.
+Li and Reidys obtain joint structures from shapes by inflation (§5, Theorem 5), which gives $\mathbf J_\sigma$ from $\mathbf G$ by the substitution $\zeta$ with the factor $\mathbf T_\sigma(z)^2$. The composition $\mathbf U(\zeta(z))$ is *supercritical*: $\zeta$ reaches the square-root singularity $\rho$ of $\mathbf U$ before $\mathbf T_\sigma$ becomes singular, so the dominant singularity of $\mathbf J_\sigma$ is the root of $\zeta(z)=\rho$ and it inherits the square-root type, which by singularity analysis (transfer theorems) gives the $s^{-3/2}$ subexponential factor.
 
 ## Sources
 
