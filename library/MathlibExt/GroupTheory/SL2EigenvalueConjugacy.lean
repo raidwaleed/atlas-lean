@@ -13,13 +13,10 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Normal subgroups of `SL₂` contain all matrices with given eigenvalues
@@ -65,15 +62,8 @@ theorem isConj_diag2_iff (M : Matrix.SpecialLinearGroup (Fin 2) F)
     rw [Matrix.SpecialLinearGroup.diag2_coe']
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-  rw [isConj_iff]
-  constructor
-  · rintro ⟨P, hP⟩
-    refine ⟨P, ?_⟩
-    rw [hP]
-    exact hdiag
-  · rintro ⟨P, hP⟩
-    refine ⟨P, ?_⟩
-    exact Subtype.ext (hP.trans hdiag.symm)
+  rw [isConj_iff, ← hdiag]
+  exact exists_congr fun P => Subtype.ext_iff
 
 /-- **Conjugates of $\operatorname{diag}(s, s^{-1})$ lie in the same normal subgroups of
 $\mathrm{SL}_2(F)$.** Let $F$ be a field, let $N$ be a normal subgroup of $\mathrm{SL}_2(F)$, and
@@ -98,16 +88,13 @@ theorem normal_subgroup_contains_all_conj_to_diag
     Q ∈ N := by
   obtain ⟨PB, hPB⟩ := hBdiag
   obtain ⟨PQ, hPQ⟩ := hQdiag
-  have hcommon : PB * B * PB⁻¹ = PQ * Q * PQ⁻¹ :=
-    Subtype.ext (hPB.trans hPQ.symm)
   have hBconj : IsConj B (PB * B * PB⁻¹) := isConj_iff.mpr ⟨PB, rfl⟩
-  have hQconj : IsConj Q (PB * B * PB⁻¹) := isConj_iff.mpr ⟨PQ, hcommon.symm⟩
-  obtain ⟨P, hP⟩ := isConj_iff.mp (hBconj.trans hQconj.symm)
-  rw [← hP]
+  have hQconj : IsConj Q (PB * B * PB⁻¹) :=
+    isConj_iff.mpr ⟨PQ, Subtype.ext (hPQ.trans hPB.symm)⟩
+  obtain ⟨P, rfl⟩ := isConj_iff.mp (hBconj.trans hQconj.symm)
   exact hN.conj_mem B hB P
 
 open Polynomial Module.End in
-set_option maxHeartbeats 8000000 in
 /-- **Distinct eigenvalues give conjugacy to $\operatorname{diag}(s, s^{-1})$ in
 $\mathrm{SL}_2(F)$.** Let $F$ be a field and let $s \in F$ with $s \ne s^{-1}$ and $s \ne 0$. If
 $M \in \mathrm{SL}_2(F)$ has eigenvalues $s$ and $s^{-1}$, that is, characteristic polynomial
@@ -120,84 +107,38 @@ determinant, and rescaling its first column makes the determinant $1$. -/
 theorem eigenvalues_implies_isConj_diag2 (s : F) (hs : s ≠ s⁻¹)
     (M : Matrix.SpecialLinearGroup (Fin 2) F) (hM : HasEigenvalues M s)
     (hs0 : s ≠ 0) : IsConj M (Matrix.SpecialLinearGroup.diag2 s hs0) := by
-  open Polynomial Module.End in
-  unfold HasEigenvalues at hM
-  apply (isConj_diag2_iff M s hs0).mpr
-  have hs_sub : s - s⁻¹ ≠ 0 := sub_ne_zero.mpr hs
-  set M' := (↑M : Matrix (Fin 2) (Fin 2) F)
-  have heig_s : HasEigenvalue (Matrix.toLin' M') s := by
-    rw [hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin', hM]; simp [IsRoot]
-  have heig_sinv : HasEigenvalue (Matrix.toLin' M') s⁻¹ := by
-    rw [hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin', hM]; simp [IsRoot]
-  obtain ⟨v₁, hv₁_mem, hv₁_ne⟩ := (Submodule.ne_bot_iff _).mp (hasEigenvalue_iff.mp heig_s)
-  obtain ⟨v₂, hv₂_mem, hv₂_ne⟩ := (Submodule.ne_bot_iff _).mp (hasEigenvalue_iff.mp heig_sinv)
-  rw [mem_eigenspace_iff] at hv₁_mem hv₂_mem
-  have hd : v₁ 0 * v₂ 1 - v₁ 1 * v₂ 0 ≠ 0 := by
-    intro hd0
-    have hd_eq : v₁ 0 * v₂ 1 = v₁ 1 * v₂ 0 := sub_eq_zero.mp hd0
-    have hprop : ∃ a : F, v₁ = a • v₂ := by
-      by_cases hv20 : v₂ 0 = 0
-      · have hv21 : v₂ 1 ≠ 0 := fun h21 => hv₂_ne (funext fun i => by fin_cases i <;> assumption)
-        have hv10 : v₁ 0 = 0 := by
-          have h := hd_eq; rw [hv20, mul_zero] at h; exact (mul_eq_zero.mp h).resolve_right hv21
-        exact ⟨v₁ 1 / v₂ 1, funext fun i => by
-          fin_cases i <;> simp [Pi.smul_apply, smul_eq_mul, hv10, hv20, div_mul_cancel₀ _ hv21]⟩
-      · exact ⟨v₁ 0 / v₂ 0, funext fun i => by
-          fin_cases i
-          · simp [Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hv20]
-          · simp only [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div]
-            rw [eq_div_iff hv20]
-            have h1 : (⟨1, by omega⟩ : Fin 2) = (1 : Fin 2) := rfl
-            simp only [h1]; ring_nf
-            simp only [show v₁ 1 * v₂ 0 = v₁ 0 * v₂ 1 from hd_eq.symm]⟩
-    obtain ⟨a, ha⟩ := hprop
-    have h1 := hv₁_mem; rw [ha, map_smul, hv₂_mem, smul_smul, smul_smul] at h1
-    have heq2 : a * s⁻¹ = s * a := smul_left_injective _ hv₂_ne h1
-    have h4 : a * (s - s⁻¹) = 0 := by linear_combination (mul_comm s a).symm.trans heq2.symm
-    rcases mul_eq_zero.mp h4 with h | h
-    · rw [h, zero_smul] at ha; exact hv₁_ne ha
-    · exact hs_sub h
-  set d := v₁ 0 * v₂ 1 - v₁ 1 * v₂ 0
-  let Q_mat : Matrix (Fin 2) (Fin 2) F :=
-    Matrix.of fun i j => if j = (0 : Fin 2) then d⁻¹ * v₁ i else v₂ i
-  have hQ_det : Q_mat.det = 1 := by
-    simp only [Q_mat, Matrix.det_fin_two, Matrix.of_apply]; norm_num; field_simp; ring
-  let Q : Matrix.SpecialLinearGroup (Fin 2) F := ⟨Q_mat, hQ_det⟩
-  have hv₁_eq : ∀ i, M' i 0 * v₁ 0 + M' i 1 * v₁ 1 = s * v₁ i := fun i => by
-    have := congr_fun hv₁_mem i
-    simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, smul_eq_mul,
-      Fin.sum_univ_two] using this
-  have hv₂_eq : ∀ i, M' i 0 * v₂ 0 + M' i 1 * v₂ 1 = s⁻¹ * v₂ i := fun i => by
-    have := congr_fun hv₂_mem i
-    simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, smul_eq_mul,
-      Fin.sum_univ_two] using this
-  have hMQ : M' * Q_mat = Q_mat * Matrix.diagonal ![s, s⁻¹] := by
-    ext i j
-    simp only [Q_mat, Matrix.mul_apply, Matrix.of_apply, Matrix.diagonal_apply, Fin.sum_univ_two]
-    fin_cases j
-    · simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero,
-        add_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
-      linear_combination d⁻¹ * hv₁_eq i
-    · simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero,
-        zero_add, Matrix.cons_val_zero, Matrix.cons_val_one]
-      linear_combination hv₂_eq i
-  have hQinv_mul : Q_mat⁻¹ * Q_mat = 1 :=
-    Matrix.nonsing_inv_mul _ (by rw [isUnit_iff_ne_zero, hQ_det]; exact one_ne_zero)
-  refine ⟨Q⁻¹, ?_⟩
-  have hQinv_val : (Q⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 = Q_mat.adjugate := rfl
-  have hadj : Q_mat.adjugate = Q_mat⁻¹ := by
-    rw [Matrix.inv_def, hQ_det, Ring.inverse_one, one_smul]
-  have hQinv_inv_val : (Q⁻¹⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 = Q_mat := by
-    rw [inv_inv]
-  show (Q⁻¹ * M * Q⁻¹⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 = Matrix.diagonal ![s, s⁻¹]
-  show (Q⁻¹).1 * M.1 * (Q⁻¹⁻¹).1 = Matrix.diagonal ![s, s⁻¹]
-  rw [hQinv_val, hadj, hQinv_inv_val]
-  calc Q_mat⁻¹ * M' * Q_mat
-      = Q_mat⁻¹ * (M' * Q_mat) := by rw [Matrix.mul_assoc]
-    _ = Q_mat⁻¹ * (Q_mat * Matrix.diagonal ![s, s⁻¹]) := by rw [hMQ]
-    _ = Q_mat⁻¹ * Q_mat * Matrix.diagonal ![s, s⁻¹] := by rw [Matrix.mul_assoc]
-    _ = 1 * Matrix.diagonal ![s, s⁻¹] := by rw [hQinv_mul]
-    _ = Matrix.diagonal ![s, s⁻¹] := by rw [Matrix.one_mul]
+  have hev (t : F) (ht : IsRoot ((X - C s) * (X - C s⁻¹)) t) :
+      ∃ v, HasEigenvector (Matrix.toLin' M.1) t v := by
+    refine HasEigenvalue.exists_hasEigenvector ?_
+    rwa [hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin', hM]
+  obtain ⟨v, hv⟩ := hev s (by simp [IsRoot])
+  obtain ⟨w, hw⟩ := hev s⁻¹ (by simp [IsRoot])
+  -- eigenvectors for the distinct eigenvalues `s` and `s⁻¹` are linearly independent
+  have hd : v 0 * w 1 - v 1 * w 0 ≠ 0 := by
+    have hli := eigenvectors_linearIndependent' (Matrix.toLin' M.1) ![s, s⁻¹]
+      (by intro i j h; fin_cases i <;> fin_cases j <;> simp_all) ![v, w]
+      (by intro i; fin_cases i <;> assumption)
+    simpa [Matrix.det_fin_two] using ((Matrix.isUnit_iff_isUnit_det _).mp
+      ((Matrix.linearIndependent_row_iff_isUnit (A := Matrix.of ![v, w])).mp hli)).ne_zero
+  have hv' (i) := congrFun hv.apply_eq_smul i
+  have hw' (i) := congrFun hw.apply_eq_smul i
+  simp only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul,
+    Fin.sum_univ_two] at hv' hw'
+  -- the matrix with columns `v` and `w`, the first rescaled to make the determinant `1`
+  let Q : Matrix.SpecialLinearGroup (Fin 2) F :=
+    ⟨!![(v 0 * w 1 - v 1 * w 0)⁻¹ * v 0, w 0; (v 0 * w 1 - v 1 * w 0)⁻¹ * v 1, w 1], by
+      rw [Matrix.det_fin_two_of]; field_simp⟩
+  refine isConj_iff.mpr ⟨Q⁻¹, ?_⟩
+  rw [inv_inv, mul_assoc, inv_mul_eq_iff_eq_mul]
+  apply Subtype.ext
+  change M.1 * Q.1 = Q.1 * (Matrix.SpecialLinearGroup.diag2 s hs0).1
+  rw [Matrix.SpecialLinearGroup.diag2_coe']
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Q, Matrix.mul_apply, Fin.sum_univ_two]
+  · linear_combination (v 0 * w 1 - v 1 * w 0)⁻¹ * hv' 0
+  · linear_combination hw' 0
+  · linear_combination (v 0 * w 1 - v 1 * w 0)⁻¹ * hv' 1
+  · linear_combination hw' 1
 
 /-- **Diagonalizing elements of $\mathrm{SL}_2(F)$ with distinct eigenvalues.** Let $F$ be a field,
 let $s \in F$ with $s \ne s^{-1}$, and let $M \in \mathrm{SL}_2(F)$ have eigenvalues $s$ and
