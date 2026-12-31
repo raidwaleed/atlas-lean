@@ -455,7 +455,7 @@ end PointGraphs
 
 omit [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
   [CorrespondenceAdditivity D₀ G₀] in
-private theorem graphTensorTerminal {X V W : SmoothScheme k}
+public theorem graphTensorTerminal {X V W : SmoothScheme k}
     [IsIso X.scheme.hom] [IsIso W.scheme.hom] (f : V ⟶ W) :
     (C.tensor.obj ⟨X⟩).map ((graphFunctor D₀ G₀).map f) ≫ eqToHom (C.objects_eq ⟨X⟩ ⟨W⟩) =
       eqToHom (C.objects_eq ⟨X⟩ ⟨V⟩) ≫ (graphFunctor D₀ G₀).map ((P.tensor.obj X).map f) := by
@@ -468,7 +468,7 @@ private theorem graphTensorTerminal {X V W : SmoothScheme k}
   exact h.trans (external_graph_unit P E G₀ X V W f)
 
 omit [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)] in
-private lemma torusClass_precompose {X Y : SmoothScheme k}
+public lemma torusClass_precompose {X Y : SmoothScheme k}
     (a : (⟨X⟩ : CorrespondenceObject D₀ G₀) ⟶ ⟨Y⟩) (z : Cycles Y (A.torus 0)) :
     (T.reduced 0).object.obj.map a.op (torusClass T 0 Y z) =
       torusClass T 0 X (composeCycles D₀ a z) := by
