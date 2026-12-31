@@ -8,16 +8,11 @@ Let $n \ge 1$ and let $R \subseteq \mathcal F^n$ be a [cardinality relation](car
 
 ## Proof depends on
 
-None.
+- [A non-definable cardinality relation separates all sizes in one coordinate](non-definable-cardinality-relations-separate-the-sizes-in-one-coordinate.md)
 
 ## Expansion
 
-- Define the sections $R_{i,C}$ of an $n$-ary relation $R$, the $(n-1)$-ary relations obtained by fixing the $i$-th component to $C$ (Bès, Section 1).
-- Define cardinality-definability: a set $S \subseteq \mathbb N^n$ is cardinality-definable in a structure when the cardinality relation $R$ with $\mathcal I(R) = S$ is definable there (Bès, Section 2).
-- Define strongly ultimately periodic subsets of $\mathbb N^n$ (Bès, Definition 2.2).
-- Prove that if a cardinality relation $R$ is not definable in $(\mathbb N, <)$, then either some section of $\mathcal I(R)$ is not cardinality-definable in $(\mathbb N, <)$ or $\mathcal I(R)$ is not strongly ultimately periodic (Bès, Theorem 2.5).
-- Prove that if a unary cardinality relation $R$ is not definable in $(\mathbb N, <)$, then $\mathcal I(R)$ is not strongly ultimately periodic (stated without proof in Bès, proof of Proposition 4.6).
-- Prove that for every section $S$ of $\mathcal I(R)$ there are a $\{<, R\}$-formula and a bound $C$ such that in every $\mathcal M_q$ with $q \ge C$ the formula defines the cardinality relation, restricted to $[0, q)$, whose set of cardinality tuples is $S$ (not covered in Bès, proof of Proposition 4.6).
+With the page above, which is still planned, the statement has a direct proof for all $n\ge1$. It uses a formula without the order symbol and needs neither sections of $R$ nor an induction on $n$. It remains to compare this proof with the one of Proposition 4.6 in the article cited below, which uses sections, cardinality-definability and strongly ultimately periodic subsets of $\mathbb N^n$ (Sections 1 and 2, Definition 2.2 and Theorem 2.5 there).
 
 ## Sources
 
