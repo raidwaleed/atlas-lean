@@ -20,15 +20,14 @@ There is a grammar $H$ over $\Sigma$ with a finite set $B$ of nonterminals, an i
 
 ## Proof depends on
 
-- [One rewriting step of a grammar](../../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/rewrites.md)
-- [Rewriting systems with nonempty sides](../../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/nonempty-rules.md)
+- [Coding an unrestricted grammar by one with nonempty sides](coding-an-unrestricted-grammar-with-nonempty-sides.md): a grammar $K$ with nonterminals $i(A)\cup\{d\}$ and start $i(S)$, nonempty sides, only nonterminals on the left and no production of total length $2$, with $L(K)=L(G)\setminus\{\varepsilon\}$ and $u\Rightarrow_G^*v\iff c(u)\Rightarrow_K^*c(v)$.
+- [Binary normal form for grammars with nonempty sides](binary-normal-form-for-grammars-with-nonempty-sides.md): applied to $K$, a binary grammar $H$ with nonterminals $B\supseteq i(A)\cup\{d\}$ and start $i(S)$, with $L(H)=L(K)$ and the same derivability between words over the symbols of $K$, in particular between the codes $c(u)$ and $c(v)$.
+- [One rewriting step of a grammar](../../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/rewrites.md): one rewriting step.
+- [Rewriting systems with nonempty sides](../../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/nonempty-rules.md): productions with nonempty sides.
 
 ## Expansion
 
-Both missing results concern finite alphabets and productions with nonempty sides and only nonterminals on the left:
-
-- A grammar of this kind satisfying the stated language and coding conditions without the binary restriction.
-- A binary normal form for every grammar of this kind that retains the start symbol and terminals and preserves and reflects derivability between words over the original symbols.
+- Formalize the statement, derived here.
 
 ## Sources
 
