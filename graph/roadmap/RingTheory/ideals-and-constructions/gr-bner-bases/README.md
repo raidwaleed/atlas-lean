@@ -23,6 +23,8 @@ variables.
 - [Elimination Theorem](elimination.md)
 - [Toric fiber products](toric-fiber-products/README.md)
 - [Monomial order](monomial-order.md)
+- [Lexicographic monomial order](lexicographic-monomial-order.md)
+- [Leading term of a multivariate polynomial](leading-term.md)
 - [Realizing initial ideals by positive weights](realizing-initial-ideals-by-positive-weights/README.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
