@@ -14,4 +14,5 @@ Multi-region Wilson–Cowan connectome equations, forward box invariance, single
 - [Global solutions of the delayed Wilson–Cowan connectome stay in the unit box](delayed-wilson-cowan-box-invariance.md)
 - [Linearization and characteristic determinant at a uniform delayed equilibrium](linearization-and-characteristic-determinant-at-a-uniform-delayed-equilibrium.md)
 - [Characteristic factors for a common conduction delay](characteristic-factors-for-a-common-conduction-delay.md)
-- [Delay-induced instability of an eigenmode of the Wilson–Cowan connectome](delay-induced-instability-of-a-wilson-cowan-mode.md)
+- [A uniform root bound and the complete imaginary-frequency test](a-uniform-root-bound-and-the-complete-imaginary-frequency-test.md)
+- [The first loss of stability is the largest simple frequency crossing](the-first-loss-of-stability-is-the-largest-simple-frequency-crossing.md)
