@@ -256,6 +256,65 @@ theorem measurePreserving_signSwap (P : Measure 𝓧) [IsProbabilityMeasure P] {
   refine Prod.ext (funext fun k => ?_) (funext fun k => ?_) <;> by_cases hk : s k <;>
     simp [σ, e, hk, MeasurableEquiv.arrowProdEquivProdArrow]
 
+/-- **Ghost-sample bound in expectation: for a countable class of measurable functions
+$f_i : \mathcal X \to \mathbb{R}$ with $|f_i| \le b$, a probability measure $P$ and $n \ge 1$, the
+expected uniform deviation $\mathbb{E} \sup_i |\frac1n \sum_k f_i(x_k) - \mathbb{E}_P f_i|$ over a
+sample $x$ of $n$ independent draws from $P$ is at most the expected
+$\sup_i |\frac1n \sum_k (f_i(x_k) - f_i(x'_k))|$ over two independent such samples $x, x'$.**
+
+Source: in substance, S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From
+Theory to Algorithms*, Cambridge University Press (2014); M. J. Wainwright, *High-Dimensional
+Statistics*, Cambridge University Press (2019). -/
+theorem integral_uniformDeviation_le_integral_ghost
+    (P : Measure 𝓧) [IsProbabilityMeasure P] [Countable ι] (F : ι → 𝓧 → ℝ)
+    (hF : ∀ j, Measurable (F j)) {b : ℝ} (hb : ∀ j y, |F j y| ≤ b) {n : ℕ} (hn : 1 ≤ n) :
+    ∫ x, uniformDeviation P F hn x ∂(Measure.pi fun _ : Fin n => P) ≤
+      ∫ p, ⨆ j, |1 / (n : ℝ) * ∑ k, (F j (p.1 k) - F j (p.2 k))|
+        ∂((Measure.pi fun _ : Fin n => P).prod (Measure.pi fun _ : Fin n => P)) := by
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · simp [uniformDeviation]
+  set μ := Measure.pi fun _ : Fin n => P
+  set D : (Fin n → 𝓧) × (Fin n → 𝓧) → ℝ :=
+    fun p => ⨆ j, |1 / (n : ℝ) * ∑ k, (F j (p.1 k) - F j (p.2 k))| with hD
+  have hDi : ∀ (p : (Fin n → 𝓧) × (Fin n → 𝓧)) (j : ι),
+      |1 / (n : ℝ) * ∑ k, (F j (p.1 k) - F j (p.2 k))| ≤ b + b := fun p j =>
+    abs_one_div_mul_sum_le hn fun k => (abs_sub _ _).trans (add_le_add (hb j _) (hb j _))
+  have hDmeas : Measurable D := Measurable.iSup fun j => by fun_prop
+  have hDb : ∀ p, |D p| ≤ b + b := fun p => abs_ciSup_le fun j => by rw [abs_abs]; exact hDi p j
+  have hDint : Integrable D (μ.prod μ) := integrable_of_abs_le hDmeas hDb
+  -- the uniform deviation at `x` is at most the mean of `D (x, ·)` over the ghost sample
+  have h1 : ∀ x, uniformDeviation P F hn x ≤ ∫ x', D (x, x') ∂μ := by
+    intro x
+    refine ciSup_le fun j => ?_
+    have hev : ∀ k, Integrable (fun x' : Fin n → 𝓧 => F j (x' k)) μ := fun k =>
+      integrable_of_abs_le ((hF j).comp (measurable_pi_apply k)) fun x' => hb j (x' k)
+    have hrepr : 1 / (n : ℝ) * ∑ k, F j (x k) - ∫ y, F j y ∂P =
+        ∫ x', 1 / (n : ℝ) * ∑ k, (F j (x k) - F j (x' k)) ∂μ := by
+      rw [integral_const_mul, integral_finsetSum (f := fun k (x' : Fin n → 𝓧) =>
+        F j (x k) - F j (x' k)) _ fun k _ => (integrable_const _).sub (hev k)]
+      simp_rw [integral_sub (integrable_const _) (hev _), integral_const, probReal_univ,
+        one_smul]
+      rw [Finset.sum_sub_distrib]
+      have hcomp : ∀ k, ∫ x', F j (x' k) ∂μ = ∫ y, F j y ∂P := fun k =>
+        integral_comp_eval (μ := fun _ : Fin n => P) (hF j).aestronglyMeasurable
+      simp_rw [hcomp]
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+    rw [hrepr]
+    refine abs_integral_le_integral_abs.trans (integral_mono ?_ ?_ fun x' => ?_)
+    · exact integrable_of_abs_le (by fun_prop) fun x' => by
+        rw [abs_abs]; exact hDi (x, x') j
+    · exact integrable_of_abs_le (hDmeas.comp measurable_prodMk_left) fun x' => hDb (x, x')
+    · exact le_ciSup (bddAbove_range_of_abs_le (B := b + b) fun l => by
+        rw [abs_abs]; exact hDi (x, x') l) j
+  -- integrate over the sample
+  have h2 : ∫ x, uniformDeviation P F hn x ∂μ ≤ ∫ p, D p ∂(μ.prod μ) := by
+    rw [integral_prod D hDint]
+    exact integral_mono (integrable_of_abs_le (measurable_uniformDeviation hF hn) fun x =>
+      abs_ciSup_le fun j => by rw [abs_abs]; exact abs_deviation_le hb hn x j)
+      hDint.integral_prod_left h1
+  exact h2
+
 /-- **Symmetrization** (Wainwright, *High-Dimensional Statistics*, 2019, §4.2, the symmetrization
 step, upper bound in expectation): for a countable class of measurable functions bounded by `b` and
 `n ≥ 1` independent
@@ -286,37 +345,9 @@ theorem integral_uniformDeviation_le_two_mul_rademacherComplexity
   have hSb : ∀ s x, |S s x| ≤ b := fun s x => abs_ciSup_le fun i => by rw [abs_abs]; exact hSi s x i
   have hDint : Integrable D (μ.prod μ) := integrable_of_abs_le hDmeas hDb
   have hSint : ∀ s, Integrable (S s) μ := fun s => integrable_of_abs_le (hSmeas s) (hSb s)
-  -- step 1: the uniform deviation at `x` is at most the mean of `D (x, ·)` over the ghost sample
-  have h1 : ∀ x, uniformDeviation P F hn x ≤ ∫ x', D (x, x') ∂μ := by
-    intro x
-    refine ciSup_le fun i => ?_
-    have hev : ∀ k, Integrable (fun x' : Fin n → 𝓧 => F i (x' k)) μ := fun k =>
-      integrable_of_abs_le ((hF i).comp (measurable_pi_apply k)) fun x' => hb i (x' k)
-    have hrepr : 1 / (n : ℝ) * ∑ k, F i (x k) - ∫ y, F i y ∂P =
-        ∫ x', 1 / (n : ℝ) * ∑ k, (F i (x k) - F i (x' k)) ∂μ := by
-      rw [integral_const_mul, integral_finsetSum (f := fun k (x' : Fin n → 𝓧) =>
-        F i (x k) - F i (x' k)) _ fun k _ => (integrable_const _).sub (hev k)]
-      simp_rw [integral_sub (integrable_const _) (hev _), integral_const, probReal_univ,
-        one_smul]
-      rw [Finset.sum_sub_distrib]
-      have hcomp : ∀ k, ∫ x', F i (x' k) ∂μ = ∫ y, F i y ∂P := fun k =>
-        integral_comp_eval (μ := fun _ : Fin n => P) (hF i).aestronglyMeasurable
-      simp_rw [hcomp]
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      field_simp
-    rw [hrepr]
-    refine abs_integral_le_integral_abs.trans (integral_mono ?_ ?_ fun x' => ?_)
-    · exact integrable_of_abs_le (by fun_prop) fun x' => by
-        rw [abs_abs]; exact hDi (x, x') i
-    · exact integrable_of_abs_le (hDmeas.comp measurable_prodMk_left) fun x' => hDb (x, x')
-    · exact le_ciSup (bddAbove_range_of_abs_le (B := b + b) fun j => by
-        rw [abs_abs]; exact hDi (x, x') j) i
-  -- step 2: integrate over the sample
-  have h2 : ∫ x, uniformDeviation P F hn x ∂μ ≤ ∫ p, D p ∂(μ.prod μ) := by
-    rw [integral_prod D hDint]
-    exact integral_mono (integrable_of_abs_le (measurable_uniformDeviation hF hn) fun x =>
-      abs_ciSup_le fun i => by rw [abs_abs]; exact abs_deviation_le hb hn x i)
-      hDint.integral_prod_left h1
+  -- steps 1 and 2: the ghost sample
+  have h2 : ∫ x, uniformDeviation P F hn x ∂μ ≤ ∫ p, D p ∂(μ.prod μ) :=
+    integral_uniformDeviation_le_integral_ghost P F hF hb hn
   -- step 3: for each sign vector, exchange the coordinates of the two samples with sign `-1`
   have h3 : ∀ s : Fin n → Bool, ∫ p, D p ∂(μ.prod μ) ≤ 2 * ∫ x, S s x ∂μ := by
     intro s
