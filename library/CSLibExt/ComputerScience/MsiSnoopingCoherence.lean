@@ -260,6 +260,20 @@ private theorem copies_read {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
     {c : Fin n} (hc : s c ≠ .invalid) : p c = some v := by
   simpa [hc] using h c
 
+private theorem copies_eq {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
+    {p : Fin n → Option Value} {v x : Value} (h : Copies s p v)
+    {c : Fin n} (hx : p c = some x) : x = v := by
+  have hc := h c
+  split_ifs at hc <;> simp_all
+
+private theorem holder_value {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
+    {p : Fin n → Option Value} {v m : Value} (h : Copies s p v)
+    (hm : (∀ c, s c ≠ .modified) → m = v) :
+    (if hw : ∃ c, s c = .modified then (p (Classical.choose hw)).getD m else m) = v := by
+  split_ifs with hw
+  · simp [copies_read h (c := Classical.choose hw) (by simp [Classical.choose_spec hw])]
+  · exact hm (not_exists.mp hw)
+
 private theorem local_correct {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
     (hex : Exclusive s) (ops : List (LocalOp n Value))
     (p : Fin n → Option Value) (v : Value) (hp : Copies s p v)
@@ -272,11 +286,9 @@ private theorem local_correct {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
   | cons op ops ih =>
     cases op with
     | load c x =>
-      obtain ⟨hs, hx, he⟩ := he
-      have hc : s c ≠ .invalid := by rcases hs with hs | hs <;> simp [hs]
-      have hv : x = v := Option.some.inj (hx.symm.trans (copies_read hp hc))
-      subst x
-      obtain ⟨hscan, hcopies, hfold⟩ := ih p v hp he
+      obtain ⟨_, hx, he⟩ := he
+      obtain rfl := copies_eq hp hx
+      obtain ⟨hscan, hcopies, hfold⟩ := ih p _ hp he
       exact ⟨⟨rfl, hscan⟩, hcopies, hfold⟩
     | store c x =>
       obtain ⟨hs, _, he⟩ := he
@@ -285,8 +297,7 @@ private theorem local_correct {n : ℕ} {Value : Type*} {s : Fin n → MsiState}
         by_cases hd : d = c
         · subst d
           simp [MsiTrace.applyLocalOp, hs]
-        · have hi := hex c hs d hd
-          simp [MsiTrace.applyLocalOp, Function.update_of_ne hd, hp d, hi]
+        · simp [MsiTrace.applyLocalOp, Function.update_of_ne hd, hp d, hex c hs d hd]
       obtain ⟨hscan, hcopies, _⟩ := ih _ x hupdate he
       exact ⟨hscan, hcopies, fun hm => False.elim (hm c hs)⟩
 
@@ -307,58 +318,38 @@ private theorem step_correct {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
   obtain ⟨hdataM, hdataI, hgetS, hgetM, hputM⟩ := hs
   have hd : t.busData j = v := by
     by_cases hw : ∃ c, t.state j c = .modified
-    · obtain ⟨c, hc, hcopy⟩ := hdataM hw
-      have hi : t.state j c ≠ .invalid := by simp [hc]
-      exact Option.some.inj (hcopy.symm.trans (copies_read hp hi))
-    · have hn : ∀ c, t.state j c ≠ .modified := fun c hc => hw ⟨c, hc⟩
-      exact (hdataI hn).trans (hm hn)
+    · obtain ⟨c, _, hcopy⟩ := hdataM hw
+      exact copies_eq hp hcopy
+    · exact (hdataI (not_exists.mp hw)).trans (hm (not_exists.mp hw))
   cases hk : t.kind j with
   | getS =>
     obtain ⟨_, hr, hcr, hmr, hother⟩ := hgetS hk
-    have hn : ∀ c, t.state (j + 1) c ≠ .modified := by
-      intro c
+    have hnext (c) : t.state (j + 1) c ≠ .modified ∧
+        t.cached (j + 1) c = if t.state (j + 1) c = .invalid then none else some v := by
       by_cases hc : c = t.req j
-      · subst c; simp [hr]
+      · subst c; simp [hcr, hr, hd]
       · obtain ⟨hM, hS, hI⟩ := hother c hc
         cases hstate : t.state j c with
-        | modified => simp [(hM hstate).1]
-        | shared => rcases hS hstate with h | h <;> simp [h.1]
-        | invalid => simp [(hI hstate).1]
-    refine ⟨fun w hw => False.elim (hn w hw), ?_, fun _ => hmr.trans hd⟩
-    intro c
-    by_cases hc : c = t.req j
-    · subst c; simp [hcr, hr, hd]
-    · obtain ⟨hM, hS, hI⟩ := hother c hc
-      cases hstate : t.state j c with
-      | modified =>
-        obtain ⟨hs, hcopy⟩ := hM hstate
-        simpa [hs, hstate] using hcopy.trans (hp c)
-      | shared =>
-        rcases hS hstate with ⟨hs, hcopy⟩ | ⟨hs, hcopy⟩
-        · simpa [hs, hstate] using hcopy.trans (hp c)
-        · simp [hs, hcopy]
-      | invalid => obtain ⟨hs, hcopy⟩ := hI hstate; simp [hs, hcopy]
+        | modified => simp [hM hstate, hp c, hstate]
+        | shared => rcases hS hstate with h | h <;> simp [h, hp c, hstate]
+        | invalid => simp [hI hstate]
+    exact ⟨fun w hw => ((hnext w).1 hw).elim, fun c => (hnext c).2, fun _ => hmr.trans hd⟩
   | getM =>
     obtain ⟨_, hr, hcr, _, hother⟩ := hgetM hk
     have hi : ∀ c, c ≠ t.req j →
         t.state (j + 1) c = .invalid ∧ t.cached (j + 1) c = none := by
       intro c hc
       obtain ⟨hI, hMS⟩ := hother c hc
-      cases hstate : t.state j c with
-      | modified => exact hMS (Or.inl hstate)
-      | shared => exact hMS (Or.inr hstate)
-      | invalid => exact hI hstate
+      cases hstate : t.state j c
+      exacts [hMS (Or.inl hstate), hMS (Or.inr hstate), hI hstate]
     refine ⟨?_, ?_, fun hn => False.elim (hn (t.req j) hr)⟩
     · intro w hw c hc
-      have hwreq : w = t.req j := by
-        by_contra hne
-        have := (hi w hne).1
-        simp_all
-      exact (hi c (by simpa [hwreq] using hc)).1
+      obtain rfl : w = t.req j := by_contra fun hne => by simp [hi w hne] at hw
+      exact (hi c hc).1
     · intro c
       by_cases hc : c = t.req j
       · subst c; simp [hr, hcr, hd]
-      · obtain ⟨hs, hcopy⟩ := hi c hc; simp [hs, hcopy]
+      · simp [hi c hc]
   | putM =>
     obtain ⟨hrM, _, hr, hcr, hmr, hother⟩ := hputM hk
     have hi : ∀ c, t.state (j + 1) c = .invalid ∧ t.cached (j + 1) c = none := by
@@ -366,11 +357,7 @@ private theorem step_correct {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
       by_cases hc : c = t.req j
       · subst c; exact ⟨hr, hcr⟩
       · exact (hother c hc).2.2 (hex (t.req j) hrM c hc)
-    refine ⟨?_, ?_, fun _ => hmr.trans hd⟩
-    · intro w hw
-      have := (hi w).1
-      simp_all
-    · intro c; obtain ⟨hs, hcopy⟩ := hi c; simp [hs, hcopy]
+    exact ⟨fun w hw => by simp [hi w] at hw, fun c => by simp [hi c], fun _ => hmr.trans hd⟩
 
 private theorem boundary_correct {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
     (initial : Value) (hv : t.Valid initial) (j : ℕ) (hj : j ≤ t.length) :
@@ -385,8 +372,7 @@ private theorem boundary_correct {n : ℕ} {Value : Type*} (t : MsiTrace n Value
   | succ j ih =>
     have hj' : j ≤ t.length := by omega
     obtain ⟨hex, hp, hm⟩ := ih hj'
-    obtain ⟨_, hp', hf⟩ := local_correct hex (t.localOps j) (t.cached j)
-      (t.lastWriteBefore initial j) hp (hv.2.2.2.2.1 j hj')
+    obtain ⟨_, hp', hf⟩ := local_correct hex _ _ _ hp (hv.2.2.2.2.1 j hj')
     rw [lastWrite_succ]
     exact step_correct t j _ hex hp' (fun hn => (hm hn).trans (hf hn).symm)
       (hv.2.2.2.2.2 j (by omega))
@@ -398,26 +384,10 @@ private theorem epoch_values {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
       ((∀ c, t.state j c ≠ .modified) →
         t.lastWriteBefore initial (j + 1) = t.lastWriteBefore initial j) := by
   obtain ⟨hex, hp, hm⟩ := boundary_correct t initial hv j hj
-  obtain ⟨_, hp', hf⟩ := local_correct hex (t.localOps j) (t.cached j)
-    (t.lastWriteBefore initial j) hp (hv.2.2.2.2.1 j hj)
-  have hnfold : (∀ c, t.state j c ≠ .modified) →
-      t.lastWriteBefore initial (j + 1) = t.lastWriteBefore initial j := by
-    intro hn; rw [lastWrite_succ]; exact hf hn
-  refine ⟨?_, ?_, hnfold⟩
-  · unfold MsiTrace.epochStart
-    split_ifs with hw
-    · have hc := Classical.choose_spec hw
-      have hi : t.state j (Classical.choose hw) ≠ .invalid := by simp [hc]
-      simp [copies_read hp hi]
-    · exact hm (fun c hc => hw ⟨c, hc⟩)
-  · unfold MsiTrace.epochEnd
-    split_ifs with hw
-    · have hc := Classical.choose_spec hw
-      have hi : t.state j (Classical.choose hw) ≠ .invalid := by simp [hc]
-      simpa [MsiTrace.localEnd, lastWrite_succ] using
-        congrArg (fun p => p.getD (t.mem j)) (copies_read hp' hi)
-    · have hn : ∀ c, t.state j c ≠ .modified := fun c hc => hw ⟨c, hc⟩
-      exact (hm hn).trans (hnfold hn).symm
+  obtain ⟨_, hp', hf⟩ := local_correct hex _ _ _ hp (hv.2.2.2.2.1 j hj)
+  rw [lastWrite_succ]
+  refine ⟨holder_value hp hm, holder_value ?_ fun hn => (hm hn).trans (hf hn).symm, hf⟩
+  simpa [MsiTrace.localEnd] using hp'
 
 private theorem epoch_permissions {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
     (initial : Value) (hv : t.Valid initial) (j : ℕ) (hj : j ≤ t.length) :
@@ -441,10 +411,7 @@ private theorem epoch_permissions {n : ℕ} {Value : Type*} (t : MsiTrace n Valu
     change t.cached j c = some x at hx
     change x = t.epochStart j
     rw [hstart]
-    have hc := hp c
-    by_cases hi : t.state j c = .invalid
-    · simp [hi, hx] at hc
-    · exact Option.some.inj (hx.symm.trans (copies_read hp hi))
+    exact copies_eq hp hx
 
 private theorem epoch_update {n : ℕ} {Value : Type*} (t : MsiTrace n Value)
     (initial : Value) (hv : t.Valid initial) (j : ℕ) (hj : j ≤ t.length) :
@@ -503,10 +470,7 @@ public theorem msi_snooping_maintains_coherence
     := by
   constructor
   · intro i
-    have hi : i.val ≤ t.length := by
-      have := i.isLt
-      simp only [MsiTrace.epochs, List.length_map, List.length_range] at this
-      omega
+    have hi : i.val ≤ t.length := Nat.le_of_lt_succ (by simpa [MsiTrace.epochs] using i.isLt)
     have he : t.epochs[i] = t.epochAt i.val := by
       change ((List.range (t.length + 1)).map t.epochAt)[i.val] = _
       simp only [List.getElem_map, List.getElem_range]
@@ -526,7 +490,6 @@ public theorem msi_snooping_maintains_coherence
       exact (boundary_correct t initial hvalid j hj).1
     · intro j hj
       obtain ⟨hex, hp, _⟩ := boundary_correct t initial hvalid j hj
-      exact (local_correct hex (t.localOps j) (t.cached j)
-        (t.lastWriteBefore initial j) hp (hvalid.2.2.2.2.1 j hj)).1
+      exact (local_correct hex _ _ _ hp (hvalid.2.2.2.2.1 j hj)).1
 
 end CSLibExt.CacheCoherence
