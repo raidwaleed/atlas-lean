@@ -438,36 +438,34 @@ private theorem exists_lenIn (hH : IsBinaryHierarchy S H) {C Y : Finset α} (hC 
 private theorem mem_below_self {C : Finset α} (hC : C ∈ H) : C ∈ below H C :=
   mem_filter.mpr ⟨hC, subset_refl C⟩
 
+/-- For `Y ⊆ C` and `C ∉ F`, inserting `C` makes the sum `Y` exactly when the old sum is its
+complement in `C`. -/
+private theorem sumsTo_insert_iff {C Y : Finset α} {F : Finset (Finset α)} (hY : Y ⊆ C)
+    (hC : C ∉ F) : SumsTo (insert C F) Y ↔ SumsTo F (C \ Y) := by
+  refine forall_congr' fun x => ?_
+  rw [sum_insert hC, add_comm, CharTwo.add_eq_iff_eq_add]
+  by_cases hx : x ∈ Y
+  · simp [hx, hY hx, CharTwo.add_self_eq_zero]
+  · simp [hx]
+
+/-- If `F` sums to `Y ⊆ C` and contains `C`, erasing `C` complements the sum in `C`. -/
+private theorem sumsTo_erase {C Y : Finset α} {F : Finset (Finset α)} (hY : Y ⊆ C)
+    (hC : C ∈ F) (hs : SumsTo F Y) : SumsTo (F.erase C) (C \ Y) := by
+  rw [← sumsTo_insert_iff hY (notMem_erase C F), insert_erase hC]
+  exact hs
+
 /-- Complementing inside `C` costs at most the member `C` itself. -/
 private theorem lenIn_sdiff_le (hH : IsBinaryHierarchy S H) {C Y : Finset α} (hC : C ∈ H)
     (hY : Y ⊆ C) : lenIn H C (C \ Y) ≤ lenIn H C Y + 1 := by
   obtain ⟨F, hF, hcard, hs⟩ := exists_lenIn hH hC hY
   by_cases hCF : C ∈ F
-  · refine (lenIn_le (F := F.erase C) ((erase_subset _ _).trans hF) fun x => ?_).trans ?_
-    · have h := hs x
-      rw [← add_sum_erase _ _ hCF] at h
-      generalize (∑ B ∈ F.erase C, if x ∈ B then (1 : ZMod 2) else 0) = z at h ⊢
-      have hYC : x ∈ Y → x ∈ C := fun h => hY h
-      by_cases hxC : x ∈ C <;> by_cases hxY : x ∈ Y <;>
-        [skip; skip; exact absurd (hYC hxY) hxC; skip] <;>
-        rcases (show ∀ w : ZMod 2, w = 0 ∨ w = 1 by decide) z with rfl | rfl <;>
-        simp only [hxC, hxY, mem_sdiff, not_true_eq_false, not_false_eq_true, and_true,
-          and_false, ite_true, ite_false] at h ⊢ <;> revert h <;> decide
-    · rw [card_erase_of_mem hCF]
-      omega
-  · refine (lenIn_le (F := insert C F) (insert_subset (mem_below_self hC) hF)
-      fun x => ?_).trans ?_
-    · have h := hs x
-      rw [sum_insert hCF]
-      generalize (∑ B ∈ F, if x ∈ B then (1 : ZMod 2) else 0) = z at h ⊢
-      have hYC : x ∈ Y → x ∈ C := fun h => hY h
-      by_cases hxC : x ∈ C <;> by_cases hxY : x ∈ Y <;>
-        [skip; skip; exact absurd (hYC hxY) hxC; skip] <;>
-        rcases (show ∀ w : ZMod 2, w = 0 ∨ w = 1 by decide) z with rfl | rfl <;>
-        simp only [hxC, hxY, mem_sdiff, not_true_eq_false, not_false_eq_true, and_true,
-          and_false, ite_true, ite_false] at h ⊢ <;> revert h <;> decide
-    · rw [card_insert_of_notMem hCF]
-      omega
+  · refine (lenIn_le ((erase_subset _ _).trans hF) (sumsTo_erase hY hCF hs)).trans ?_
+    exact (card_le_card (erase_subset _ _)).trans (by rw [hcard]; exact Nat.le_succ _)
+  · have hi : SumsTo (insert C F) (C \ Y) := by
+      rw [sumsTo_insert_iff sdiff_subset hCF, Finset.sdiff_sdiff_eq_self hY]
+      exact hs
+    exact (lenIn_le (insert_subset (mem_below_self hC) hF) hi).trans
+      (by rw [card_insert_of_notMem hCF, hcard])
 
 /-- A member of a binary hierarchy inside `C = D₁ ∪ D₂`, other than `C`, lies inside `D₁` or inside
 `D₂`. -/
@@ -508,6 +506,33 @@ private theorem sum_eq_zero_of_notMem {F : Finset (Finset α)} {D : Finset α}
     have : x ∉ B := fun h => hx (hF B hB h)
     simp [this]
 
+/-- For disjoint `D₁, D₂` covering `Y` and disjoint families `F₁, F₂` from `H` contained in the
+respective parts, the union sums to `Y` exactly when each family sums to its part of `Y`. -/
+private theorem sumsTo_union_iff {D₁ D₂ Y : Finset α} {F₁ F₂ : Finset (Finset α)}
+    (hd : Disjoint D₁ D₂) (hY : Y ⊆ D₁ ∪ D₂) (hF₁ : F₁ ⊆ below H D₁)
+    (hF₂ : F₂ ⊆ below H D₂) (hF : Disjoint F₁ F₂) :
+    SumsTo (F₁ ∪ F₂) Y ↔ SumsTo F₁ (Y ∩ D₁) ∧ SumsTo F₂ (Y ∩ D₂) := by
+  unfold SumsTo
+  rw [← forall_and]
+  refine forall_congr' fun x => ?_
+  rw [sum_union hF]
+  have hz₁ := sum_eq_zero_of_notMem (x := x) (F := F₁) (D := D₁)
+    (fun _ h => (mem_filter.mp (hF₁ h)).2)
+  have hz₂ := sum_eq_zero_of_notMem (x := x) (F := F₂) (D := D₂)
+    (fun _ h => (mem_filter.mp (hF₂ h)).2)
+  by_cases hx₁ : x ∈ D₁
+  · have hx₂ : x ∉ D₂ := disjoint_left.mp hd hx₁
+    simp [hx₁, hx₂, hz₂ hx₂]
+  by_cases hx₂ : x ∈ D₂
+  · simp [hx₁, hx₂, hz₁ hx₁]
+  · have hx : x ∉ Y := fun h => (mem_union.mp (hY h)).elim hx₁ hx₂
+    simp [hx, hx₁, hx₂, hz₁ hx₁, hz₂ hx₂]
+
+/-- Restricting the complement of `Y` in `C` to a part `D ⊆ C` gives the complement in `D`. -/
+private theorem complement_inter_part {D C : Finset α} (hD : D ⊆ C) (Y : Finset α) :
+    (C \ Y) ∩ D = D \ Y := by
+  exact (sdiff_inf_right_comm C D Y).trans (congrArg (· \ Y) (inter_eq_right.mpr hD))
+
 /-- **The recursion of least cluster sums.** For `C = D₁ ∪ D₂` split into two disjoint members of
 a binary hierarchy and `Y ⊆ C`, either the member `C` is not used, and `Y` splits into its parts
 inside `D₁` and `D₂`, or `C` is used once, and the parts are complemented. -/
@@ -533,60 +558,27 @@ private theorem lenIn_eq_min (hH : IsBinaryHierarchy S H) {C D₁ D₂ Y : Finse
     exact disjoint_left.mp hdij (hCD (huij ▸ mem_union_right _ hdj)) hdj
   have hC₁ : ¬ C ⊆ D₁ := hCnot h₂ hd hu
   have hC₂ : ¬ C ⊆ D₂ := hCnot h₁ hd.symm (by rw [union_comm]; exact hu)
-  have hYx : ∀ x, x ∈ Y → x ∈ D₁ ∨ x ∈ D₂ := fun x hx => by
-    have := hY hx
-    rwa [← hu, mem_union] at this
-  have hnot₂ : ∀ x, x ∈ D₁ → x ∉ D₂ := fun x h h' => disjoint_left.mp hd h h'
+  have join {Z : Finset α} (hZ : Z ⊆ C) :
+      lenIn H C Z ≤ lenIn H D₁ (Z ∩ D₁) + lenIn H D₂ (Z ∩ D₂) := by
+    obtain ⟨F₁, hF₁, hc₁, hs₁⟩ := exists_lenIn hH h₁ (inter_subset_right (s₁ := Z))
+    obtain ⟨F₂, hF₂, hc₂, hs₂⟩ := exists_lenIn hH h₂ (inter_subset_right (s₁ := Z))
+    have hF := hdisj.mono hF₁ hF₂
+    have hs := (sumsTo_union_iff hd (hu.symm ▸ hZ) hF₁ hF₂ hF).mpr ⟨hs₁, hs₂⟩
+    rw [← hc₁, ← hc₂, ← card_union_of_disjoint hF]
+    exact lenIn_le (union_subset (hF₁.trans (hbelow hsub₁)) (hF₂.trans (hbelow hsub₂))) hs
   apply le_antisymm
-  · apply le_min
-    · obtain ⟨F₁, hF₁, hc₁, hs₁⟩ := exists_lenIn hH h₁ (inter_subset_right (s₁ := Y))
-      obtain ⟨F₂, hF₂, hc₂, hs₂⟩ := exists_lenIn hH h₂ (inter_subset_right (s₁ := Y))
-      have hF : Disjoint F₁ F₂ := hdisj.mono hF₁ hF₂
-      refine (lenIn_le (union_subset (hF₁.trans (hbelow hsub₁)) (hF₂.trans (hbelow hsub₂)))
-        fun x => ?_).trans ?_
-      · rw [sum_union hF, hs₁ x, hs₂ x]
-        by_cases hx₁ : x ∈ D₁
-        · simp [hx₁, hnot₂ x hx₁]
-        · by_cases hx₂ : x ∈ D₂
-          · simp [hx₁, hx₂]
-          · have hxY : x ∉ Y := fun h => (hYx x h).elim hx₁ hx₂
-            simp [hx₁, hx₂, hxY]
-      · rw [card_union_of_disjoint hF, hc₁, hc₂]
-    · obtain ⟨G₁, hG₁, hc₁, hs₁⟩ := exists_lenIn hH h₁ (sdiff_subset (s := D₁) (t := Y))
-      obtain ⟨G₂, hG₂, hc₂, hs₂⟩ := exists_lenIn hH h₂ (sdiff_subset (s := D₂) (t := Y))
-      have hG : Disjoint G₁ G₂ := hdisj.mono hG₁ hG₂
-      have hCG : C ∉ G₁ ∪ G₂ := by
-        rw [mem_union]
-        rintro (h | h)
-        · exact hC₁ (mem_filter.mp (hG₁ h)).2
-        · exact hC₂ (mem_filter.mp (hG₂ h)).2
-      refine (lenIn_le (insert_subset (mem_below_self hC)
-        (union_subset (hG₁.trans (hbelow hsub₁)) (hG₂.trans (hbelow hsub₂)))) fun x => ?_).trans ?_
-      · rw [sum_insert hCG, sum_union hG, hs₁ x, hs₂ x]
-        by_cases hx₁ : x ∈ D₁
-        · have hxC : x ∈ C := hsub₁ hx₁
-          by_cases hxY : x ∈ Y
-          · simp [hx₁, hnot₂ x hx₁, hxC, hxY]
-          · simp [hx₁, hnot₂ x hx₁, hxC, hxY, CharTwo.add_self_eq_zero]
-        · by_cases hx₂ : x ∈ D₂
-          · have hxC : x ∈ C := hsub₂ hx₂
-            by_cases hxY : x ∈ Y
-            · simp [hx₁, hx₂, hxC, hxY]
-            · simp [hx₁, hx₂, hxC, hxY, CharTwo.add_self_eq_zero]
-          · have hxY : x ∉ Y := fun h => (hYx x h).elim hx₁ hx₂
-            have hxC : x ∉ C := by rw [← hu, mem_union]; tauto
-            simp [hx₁, hx₂, hxY, hxC]
-      · rw [card_insert_of_notMem hCG, card_union_of_disjoint hG, hc₁, hc₂]
-        omega
+  · refine le_min (join hY) ?_
+    have hcomp := lenIn_sdiff_le hH hC (sdiff_subset (s := C) (t := Y))
+    rw [Finset.sdiff_sdiff_eq_self hY] at hcomp
+    have hparts := join (sdiff_subset (s := C) (t := Y))
+    rw [complement_inter_part hsub₁, complement_inter_part hsub₂] at hparts
+    omega
   · obtain ⟨F, hF, hc, hs⟩ := exists_lenIn hH hC hY
     set F₁ := F.filter (· ⊆ D₁) with hF₁
     set F₂ := F.filter (· ⊆ D₂) with hF₂
-    have hF₁b : F₁ ⊆ below H D₁ := fun B hB => by
-      rw [hF₁, mem_filter] at hB
-      exact mem_filter.mpr ⟨(mem_filter.mp (hF hB.1)).1, hB.2⟩
-    have hF₂b : F₂ ⊆ below H D₂ := fun B hB => by
-      rw [hF₂, mem_filter] at hB
-      exact mem_filter.mpr ⟨(mem_filter.mp (hF hB.1)).1, hB.2⟩
+    have hFH : F ⊆ H := hF.trans (filter_subset _ _)
+    have hF₁b : F₁ ⊆ below H D₁ := filter_subset_filter _ hFH
+    have hF₂b : F₂ ⊆ below H D₂ := filter_subset_filter _ hFH
     have hF₁₂ : Disjoint F₁ F₂ := hdisj.mono hF₁b hF₂b
     have herase : F.erase C = F₁ ∪ F₂ := by
       ext B
@@ -600,84 +592,23 @@ private theorem lenIn_eq_min (hH : IsBinaryHierarchy S H) {C D₁ D₂ Y : Finse
       · rintro (⟨hBF, h⟩ | ⟨hBF, h⟩)
         · exact ⟨fun hBC => hC₁ (hBC ▸ h), hBF⟩
         · exact ⟨fun hBC => hC₂ (hBC ▸ h), hBF⟩
-    have hz₁ : ∀ x, x ∉ D₁ → (∑ B ∈ F₁, if x ∈ B then (1 : ZMod 2) else 0) = 0 :=
-      fun x hx => sum_eq_zero_of_notMem (fun B hB => (mem_filter.mp hB).2) hx
-    have hz₂ : ∀ x, x ∉ D₂ → (∑ B ∈ F₂, if x ∈ B then (1 : ZMod 2) else 0) = 0 :=
-      fun x hx => sum_eq_zero_of_notMem (fun B hB => (mem_filter.mp hB).2) hx
-    by_cases hCF : C ∈ F
-    · -- `C` is used: the parts are complemented.
-      have hsum : ∀ x, (if x ∈ C then (1 : ZMod 2) else 0) +
-          ((∑ B ∈ F₁, if x ∈ B then (1 : ZMod 2) else 0) +
-            ∑ B ∈ F₂, if x ∈ B then (1 : ZMod 2) else 0) = if x ∈ Y then 1 else 0 := by
-        intro x
-        have he := add_sum_erase F (fun B => if x ∈ B then (1 : ZMod 2) else 0) hCF
-        rw [← sum_union hF₁₂, ← herase, he]
-        exact hs x
-      have hs₁ : SumsTo F₁ (D₁ \ Y) := by
-        intro x
-        by_cases hx₁ : x ∈ D₁
-        · have h := hsum x
-          rw [hz₂ x (hnot₂ x hx₁)] at h
-          simp only [hsub₁ hx₁, ite_true] at h
-          generalize (∑ B ∈ F₁, if x ∈ B then (1 : ZMod 2) else 0) = z at h ⊢
-          by_cases hxY : x ∈ Y <;>
-            rcases (show ∀ w : ZMod 2, w = 0 ∨ w = 1 by decide) z with rfl | rfl <;>
-            simp only [hxY, hx₁, mem_sdiff, not_true_eq_false, not_false_eq_true, and_true,
-              and_false, ite_true, ite_false] at h ⊢ <;> revert h <;> decide
-        · rw [hz₁ x hx₁]
-          simp [hx₁]
-      have hs₂ : SumsTo F₂ (D₂ \ Y) := by
-        intro x
-        by_cases hx₂ : x ∈ D₂
-        · have hx₁ : x ∉ D₁ := fun h => hnot₂ x h hx₂
-          have h := hsum x
-          rw [hz₁ x hx₁] at h
-          simp only [hsub₂ hx₂, ite_true] at h
-          generalize (∑ B ∈ F₂, if x ∈ B then (1 : ZMod 2) else 0) = z at h ⊢
-          by_cases hxY : x ∈ Y <;>
-            rcases (show ∀ w : ZMod 2, w = 0 ∨ w = 1 by decide) z with rfl | rfl <;>
-            simp only [hxY, hx₂, mem_sdiff, not_true_eq_false, not_false_eq_true, and_true,
-              and_false, ite_true, ite_false] at h ⊢ <;> revert h <;> decide
-        · rw [hz₂ x hx₂]
-          simp [hx₂]
-      have hcard : F.card = 1 + F₁.card + F₂.card := by
-        rw [← card_erase_add_one hCF, herase, card_union_of_disjoint hF₁₂]
-        omega
-      refine min_le_of_right_le ?_
-      rw [← hc, hcard]
-      have := lenIn_le hF₁b hs₁
-      have := lenIn_le hF₂b hs₂
-      omega
-    · -- `C` is not used: `Y` splits into its parts.
-      have hsum : ∀ x, ((∑ B ∈ F₁, if x ∈ B then (1 : ZMod 2) else 0) +
-            ∑ B ∈ F₂, if x ∈ B then (1 : ZMod 2) else 0) = if x ∈ Y then 1 else 0 := by
-        intro x
-        rw [← sum_union hF₁₂, ← herase, erase_eq_of_notMem hCF]
-        exact hs x
-      have hs₁ : SumsTo F₁ (Y ∩ D₁) := by
-        intro x
-        by_cases hx₁ : x ∈ D₁
-        · have h := hsum x
-          rw [hz₂ x (hnot₂ x hx₁), add_zero] at h
-          rw [h]
-          simp [hx₁]
-        · rw [hz₁ x hx₁]
-          simp [hx₁]
-      have hs₂ : SumsTo F₂ (Y ∩ D₂) := by
-        intro x
-        by_cases hx₂ : x ∈ D₂
-        · have hx₁ : x ∉ D₁ := fun h => hnot₂ x h hx₂
-          have h := hsum x
-          rw [hz₁ x hx₁, zero_add] at h
-          rw [h]
-          simp [hx₂]
-        · rw [hz₂ x hx₂]
-          simp [hx₂]
-      have hcard : F.card = F₁.card + F₂.card := by
-        rw [← erase_eq_of_notMem hCF, herase, card_union_of_disjoint hF₁₂]
-      refine min_le_of_left_le ?_
-      rw [← hc, hcard]
+    have split {Z : Finset α} (hZ : Z ⊆ C) (hsum : SumsTo (F.erase C) Z) :
+        lenIn H D₁ (Z ∩ D₁) + lenIn H D₂ (Z ∩ D₂) ≤ (F.erase C).card := by
+      rw [herase] at hsum ⊢
+      obtain ⟨hs₁, hs₂⟩ := (sumsTo_union_iff hd (hu.symm ▸ hZ) hF₁b hF₂b hF₁₂).mp hsum
+      rw [card_union_of_disjoint hF₁₂]
       exact add_le_add (lenIn_le hF₁b hs₁) (lenIn_le hF₂b hs₂)
+    rw [← hc]
+    by_cases hCF : C ∈ F
+    · -- Removing `C` complements the target before splitting it.
+      have hparts := split sdiff_subset (sumsTo_erase hY hCF hs)
+      rw [complement_inter_part hsub₁, complement_inter_part hsub₂] at hparts
+      refine min_le_of_right_le ?_
+      have := card_erase_add_one hCF
+      omega
+    · apply min_le_of_left_le
+      rw [← erase_eq_of_notMem hCF]
+      exact split hY (by rwa [erase_eq_of_notMem hCF])
 
 end Hierarchy
 
@@ -769,32 +700,34 @@ private theorem pointC (p₁ q₁ p₂ q₂ : ℕ)
   rcases h₁ with rfl | rfl | rfl <;> rcases h₂ with rfl | rfl | rfl <;>
     simp only [Nat.min_def] <;> split_ifs <;> first | omega | simp [← pow_add]
 
+/-- For subsets `Y₁ ⊆ D₁` and `Y₂ ⊆ D₂` of disjoint parts, intersection with each part
+recovers the corresponding subset from the union. -/
+private theorem union_inter_parts {D₁ D₂ Y₁ Y₂ : Finset α} (hd : Disjoint D₁ D₂)
+    (h₁ : Y₁ ⊆ D₁) (h₂ : Y₂ ⊆ D₂) : (Y₁ ∪ Y₂) ∩ D₁ = Y₁ ∧ (Y₁ ∪ Y₂) ∩ D₂ = Y₂ := by
+  rw [union_inter_distrib_right, inter_eq_left.mpr h₁,
+    disjoint_iff_inter_eq_empty.mp (hd.symm.mono_left h₂), union_empty,
+    union_inter_distrib_right, inter_eq_left.mpr h₂,
+    disjoint_iff_inter_eq_empty.mp (hd.mono_left h₁), empty_union]
+  exact ⟨rfl, rfl⟩
+
 /-- Subsets of a disjoint union are pairs of subsets. -/
 private theorem sum_powerset_union {M : Type*} [AddCommMonoid M] {D₁ D₂ : Finset α}
     (hd : Disjoint D₁ D₂) (φ : Finset α → M) :
     ∑ Y ∈ (D₁ ∪ D₂).powerset, φ Y = ∑ Y₁ ∈ D₁.powerset, ∑ Y₂ ∈ D₂.powerset, φ (Y₁ ∪ Y₂) := by
   rw [← sum_product' (f := fun Y₁ Y₂ => φ (Y₁ ∪ Y₂))]
-  refine sum_nbij' (fun Y => (Y ∩ D₁, Y ∩ D₂)) (fun P => P.1 ∪ P.2) ?_ ?_ ?_ ?_ ?_
+  have recover : ∀ Y ∈ (D₁ ∪ D₂).powerset, Y ∩ D₁ ∪ Y ∩ D₂ = Y := fun Y hY =>
+    (inter_union_distrib_left Y D₁ D₂).symm.trans (inter_eq_left.mpr (mem_powerset.mp hY))
+  refine sum_nbij' (fun Y => (Y ∩ D₁, Y ∩ D₂)) (fun P => P.1 ∪ P.2) ?_ ?_ recover ?_ ?_
   · intro Y _
     simp
   · intro P hP
     simp only [mem_product, mem_powerset] at hP ⊢
     exact union_subset_union hP.1 hP.2
-  · intro Y hY
-    simp only [mem_powerset] at hY
-    rw [← inter_union_distrib_left, inter_eq_left.mpr hY]
   · intro P hP
     simp only [mem_product, mem_powerset] at hP
-    have h1 : (P.1 ∪ P.2) ∩ D₁ = P.1 := by
-      rw [union_inter_distrib_right, inter_eq_left.mpr hP.1,
-        disjoint_iff_inter_eq_empty.mp (hd.symm.mono_left hP.2), union_empty]
-    have h2 : (P.1 ∪ P.2) ∩ D₂ = P.2 := by
-      rw [union_inter_distrib_right, inter_eq_left.mpr hP.2,
-        disjoint_iff_inter_eq_empty.mp (hd.mono_left hP.1), empty_union]
-    simp [h1, h2]
-  · intro Y hY
-    simp only [mem_powerset] at hY
-    rw [← inter_union_distrib_left, inter_eq_left.mpr hY]
+    obtain ⟨h1, h2⟩ := union_inter_parts hd hP.1 hP.2
+    exact Prod.ext h1 h2
+  · exact fun Y hY => congrArg φ (recover Y hY).symm
 
 /-- The subsets `Y ⊆ C` with `lenIn H C (C \ Y) = lenIn H C Y + 1`, counted by `lenIn H C Y`. -/
 private noncomputable def polyA (H : Finset (Finset α)) (C : Finset α) : ℤ[X] :=
@@ -830,50 +763,18 @@ private theorem lenIn_union (hH : IsBinaryHierarchy S H) {C D₁ D₂ Y₁ Y₂ 
       lenIn H C (C \ (Y₁ ∪ Y₂)) = min (lenIn H D₁ (D₁ \ Y₁) + lenIn H D₂ (D₂ \ Y₂))
         (1 + lenIn H D₁ Y₁ + lenIn H D₂ Y₂) := by
   have hYC : Y₁ ∪ Y₂ ⊆ C := hu ▸ union_subset_union hY₁ hY₂
-  have hdx : ∀ x, x ∈ D₁ → x ∉ D₂ := fun x h h' => disjoint_left.mp hd h h'
-  have e1 : (Y₁ ∪ Y₂) ∩ D₁ = Y₁ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_inter, mem_union]
-    tauto
-  have e2 : (Y₁ ∪ Y₂) ∩ D₂ = Y₂ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_inter, mem_union]
-    tauto
-  have e3 : D₁ \ (Y₁ ∪ Y₂) = D₁ \ Y₁ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_sdiff, mem_union]
-    tauto
-  have e4 : D₂ \ (Y₁ ∪ Y₂) = D₂ \ Y₂ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_sdiff, mem_union]
-    tauto
-  have e5 : (C \ (Y₁ ∪ Y₂)) ∩ D₁ = D₁ \ Y₁ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_inter, mem_sdiff, mem_union, ← hu]
-    tauto
-  have e6 : (C \ (Y₁ ∪ Y₂)) ∩ D₂ = D₂ \ Y₂ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_inter, mem_sdiff, mem_union, ← hu]
-    tauto
-  have e7 : D₁ \ (C \ (Y₁ ∪ Y₂)) = Y₁ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_sdiff, mem_union, ← hu]
-    tauto
-  have e8 : D₂ \ (C \ (Y₁ ∪ Y₂)) = Y₂ := by
-    ext x
-    have := @hY₁ x; have := @hY₂ x; have := hdx x
-    simp only [mem_sdiff, mem_union, ← hu]
-    tauto
-  refine ⟨?_, ?_⟩
-  · rw [lenIn_eq_min hH hC h₁ h₂ hd hu hYC, e1, e2, e3, e4]
-  · rw [lenIn_eq_min hH hC h₁ h₂ hd hu sdiff_subset, e5, e6, e7, e8]
+  obtain ⟨e₁, e₂⟩ := union_inter_parts hd hY₁ hY₂
+  have part {D Y : Finset α} (hD : D ⊆ C) (hY : Y ⊆ D) (he : (Y₁ ∪ Y₂) ∩ D = Y) :
+      D \ (Y₁ ∪ Y₂) = D \ Y ∧ (C \ (Y₁ ∪ Y₂)) ∩ D = D \ Y ∧ D \ (C \ (Y₁ ∪ Y₂)) = Y := by
+    have h : D \ (Y₁ ∪ Y₂) = D \ Y := by rw [← sdiff_inter_self_right D (Y₁ ∪ Y₂), he]
+    have hc := (complement_inter_part hD (Y₁ ∪ Y₂)).trans h
+    refine ⟨h, hc, ?_⟩
+    rw [← sdiff_inter_self_right D (C \ (Y₁ ∪ Y₂)), hc, Finset.sdiff_sdiff_eq_self hY]
+  obtain ⟨d₁, c₁, r₁⟩ := part (hu ▸ subset_union_left) hY₁ e₁
+  obtain ⟨d₂, c₂, r₂⟩ := part (hu ▸ subset_union_right) hY₂ e₂
+  constructor
+  · rw [lenIn_eq_min hH hC h₁ h₂ hd hu hYC, e₁, e₂, d₁, d₂]
+  · rw [lenIn_eq_min hH hC h₁ h₂ hd hu sdiff_subset, c₁, c₂, r₁, r₂]
 
 /-- **The recursion of the counting polynomials** for `C = D₁ ∪ D₂` split into two disjoint
 members of a binary hierarchy. -/
@@ -1505,24 +1406,19 @@ private theorem charLength_le_card_of_cut (f : X → Bool) [DecidableEq (T.V ⊕
         subst this
         rw [hfx] at hy
         exact Bool.false_ne_true hy
-      have hsx : s(Sum.inr false, Sum.inl (T.label x : T.V)) ∉ C := by
-        intro hmem
-        obtain ⟨W⟩ := hr
-        obtain ⟨c, h', -, -⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hxy W
+      -- A leaf still connected to a different vertex retains its terminal edge.
+      have terminalAdj {z : X} {v : T.V} {b : Bool} (hz : f z = b) (hne : (T.label z : T.V) ≠ v)
+          (hreach : (T.G.deleteEdges ↑CT).Reachable (T.label z) v) :
+          ((auxGraph T f).deleteEdges ↑C).Adj (Sum.inr b) (Sum.inl (T.label z : T.V)) := by
+        rw [SimpleGraph.deleteEdges_adj]
+        refine ⟨⟨z, rfl, hz⟩, fun hmem => ?_⟩
+        obtain ⟨W⟩ := hreach
+        obtain ⟨_, h', -, -⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hne W
         rw [SimpleGraph.deleteEdges_adj] at h'
         apply h'.2
         rw [mem_coe, hCT, mem_filter]
         exact ⟨SimpleGraph.mem_edgeFinset.mpr h'.1,
-          Or.inr ⟨x, Sym2.mem_mk_left _ _, by rw [hfx]; exact hmem⟩⟩
-      have hsy : s(Sum.inl (T.label y : T.V), Sum.inr true) ∉ C := by
-        intro hmem
-        obtain ⟨W⟩ := hr.symm
-        obtain ⟨c, h', -, -⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hxy.symm W
-        rw [SimpleGraph.deleteEdges_adj] at h'
-        apply h'.2
-        rw [mem_coe, hCT, mem_filter]
-        exact ⟨SimpleGraph.mem_edgeFinset.mpr h'.1,
-          Or.inr ⟨y, Sym2.mem_mk_left _ _, by rw [hy, Sym2.eq_swap]; exact hmem⟩⟩
+          Or.inr ⟨z, Sym2.mem_mk_left _ _, by rw [hz]; exact hmem⟩⟩
       let φ : (T.G.deleteEdges ↑CT) →g ((auxGraph T f).deleteEdges ↑C) :=
         ⟨Sum.inl, fun {u v} h => by
           rw [SimpleGraph.deleteEdges_adj] at h ⊢
@@ -1532,14 +1428,9 @@ private theorem charLength_le_card_of_cut (f : X → Bool) [DecidableEq (T.V ⊕
           rw [Sym2.map_mk]
           exact hm⟩
       apply hC.2
-      have h₁ : ((auxGraph T f).deleteEdges ↑C).Adj (Sum.inr false)
-          (Sum.inl (T.label x : T.V)) := by
-        rw [SimpleGraph.deleteEdges_adj]
-        exact ⟨⟨x, rfl, hfx⟩, hsx⟩
-      have h₂ : ((auxGraph T f).deleteEdges ↑C).Adj (Sum.inl (T.label y : T.V)) (Sum.inr true) := by
-        rw [SimpleGraph.deleteEdges_adj]
-        exact ⟨⟨y, rfl, hy⟩, hsy⟩
-      exact h₁.reachable.trans ((hr.map φ).trans h₂.reachable)
+      have h₁ := terminalAdj hfx hxy hr
+      have h₂ := terminalAdj hy hxy.symm hr.symm
+      exact h₁.reachable.trans ((hr.map φ).trans h₂.symm.reachable)
     · simp only [g, decide_eq_true_iff]
       exact ⟨x, hfx, SimpleGraph.Reachable.refl _⟩
   exact (charLength_le_changeNumber T hext).trans (hch.trans hcard)
