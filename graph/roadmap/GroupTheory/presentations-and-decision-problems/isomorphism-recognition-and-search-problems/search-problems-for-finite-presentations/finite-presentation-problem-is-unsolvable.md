@@ -17,7 +17,7 @@ The source's claims beyond the statement above. In every class of clause 2 one a
 ## Depends on
 
 - [Word-hyperbolic groups](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
-- [Residually finite groups](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite groups, defined element by element](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 - [First Betti number of a group](../../../free-groups/automorphisms-of-free-groups/finite-index-subgroups-of-automorphism-groups-of/first-betti-rank.md)
 - [Group](../../../group-basics/group.md)
 - [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)
