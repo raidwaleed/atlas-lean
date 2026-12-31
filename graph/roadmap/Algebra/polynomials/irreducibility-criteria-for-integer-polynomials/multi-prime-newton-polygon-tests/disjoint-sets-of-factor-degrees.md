@@ -26,7 +26,7 @@ The sum runs over the edges at $p$. Widths of the same size still contribute wit
 
 ## Proof depends on
 
-- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Gauss’s lemma: up to a constant, a factorization over $\mathbb Q$ gives an integer-polynomial factorization with the same factor degrees.
+- [Content decomposition](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/content-decomposition.md) and [divisibility by a primitive polynomial](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md), for Gauss’s lemma: up to a constant, a factorization over $\mathbb Q$ gives an integer-polynomial factorization with the same factor degrees. See also §8 of *Undergraduate ring theory: a reading guide*.
 - Dumas’s product theorem, as recalled by Bonciocat (v2, pp. 21–22): the multiset of primitive segment vectors of a product combines the multisets from the factors. The horizontal components belonging to a factor therefore sum to its degree.
 
 ## Expansion

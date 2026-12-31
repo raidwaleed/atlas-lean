@@ -14,7 +14,7 @@ Count all the critical points above $\beta$, with their derivative-root multipli
 
 - [Critical points and critical values of a polynomial](critical-values.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
-- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of a field as a ring with identity.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md). See also §1 of *Undergraduate ring theory: a reading guide* for the characteristic of a field as a ring with identity.
 
 ## Proof depends on
 

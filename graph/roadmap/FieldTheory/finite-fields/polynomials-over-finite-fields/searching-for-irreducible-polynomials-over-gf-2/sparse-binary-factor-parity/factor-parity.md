@@ -11,7 +11,7 @@ The even case rules out irreducibility. The odd case specifies parity, not that 
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
 - [Double root criterion](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
-- [Undergraduate ring theory: a reading guide](../../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §§6–7, for factorization and polynomials over a field.
+- [Polynomial rings over unique factorization domains](../../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md) and [polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for factorization and polynomials over a field. See also §§6–7 of *Undergraduate ring theory: a reading guide*.
 
 ## Proof depends on
 

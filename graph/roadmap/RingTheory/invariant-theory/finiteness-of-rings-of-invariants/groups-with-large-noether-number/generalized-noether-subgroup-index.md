@@ -6,7 +6,7 @@ Let $G$ be a finite group, $H\le G$ a subgroup, and $F$ a field of characteristi
 
 - [The generalized Noether number](generalized-noether-number.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 - [Semisimple representation](../../../../Algebra/modules/simple-and-semisimple-modules/decomposition.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 

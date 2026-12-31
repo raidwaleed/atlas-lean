@@ -17,7 +17,7 @@ The second family has no monicity requirement. Distinct listed representatives a
 
 ## Depends on
 
-- [Field](../../rings-and-fields/field.md) and [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the coefficient field and its characteristic.
+- [Field](../../rings-and-fields/field.md) and [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the coefficient field and its characteristic. See also §1 of *Undergraduate ring theory: a reading guide*.
 - [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md), for the polynomial in the second coordinate variable and its coefficients.
 - [Composition of regular functions](../polynomial-maps-between-affine-spaces/comp.md), for composition by substitution of the coordinate polynomials. Maubach, §1.2 (v1, p. 3), specifies the strictly triangular subgroup used here.
 

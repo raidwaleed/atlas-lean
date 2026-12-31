@@ -5,7 +5,7 @@ Let $H$ be a subgroup of a finite group $G$, and let $F$ be a field of character
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 - [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 
