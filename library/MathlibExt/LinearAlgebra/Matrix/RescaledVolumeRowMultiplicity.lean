@@ -28,9 +28,10 @@ import Mathlib.Tactic.Ring
 # Row multiplicities under rescaled volume sampling
 
 Mark each occurrence of a fixed row by a variable. Cauchy–Binet factors the resulting generating
-function into an ordinary sampling term and a determinant. The matrix determinant lemma identifies
-the linear coefficient in the latter factor with the row leverage score. Differentiation at one
-then gives the expected count under the determinant-weighted law on sequences.
+function into an ordinary sampling term and a determinant. By the matrix determinant lemma, the
+linear coefficient in the latter factor is `det (Xᵀ * X)` times the row leverage score, where `X` is
+the matrix whose rows are sampled. Differentiation at one then gives the expected count under the
+determinant-weighted law on sequences.
 -/
 
 open Matrix Finset
