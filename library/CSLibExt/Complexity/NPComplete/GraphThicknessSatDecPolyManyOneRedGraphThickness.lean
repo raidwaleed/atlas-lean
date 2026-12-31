@@ -629,7 +629,7 @@ private theorem gx_core {V : Type} [Finite V] {G : SimpleGraph V} {U : Finset V}
 whose induced subgraph has at least `3|U| - 6` edges. Two distinct non-adjacent vertices `a, b`
 of `U` cannot be joined by a walk `a, y, …, b` whose vertices other than `a` and `b` lie
 outside `U`. -/
-private theorem lemmaX {V : Type} [Finite V] {G : SimpleGraph V}
+public theorem lemmaX {V : Type} [Finite V] {G : SimpleGraph V}
     (hG : G.IsPlanar) (U : Finset V) (hU : 4 ≤ U.card)
     (hT : 3 * U.card - 6 ≤ (G.induce (U : Set V)).edgeSet.ncard)
     {a b y : V} (ha : a ∈ U) (hb : b ∈ U) (hab : a ≠ b) (hn : ¬ G.Adj a b)
