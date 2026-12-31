@@ -3643,76 +3643,79 @@ private theorem pf_wTend_slice (hb : Bornology.IsBounded Ω) {f : ℕ → ℝ ×
   simp only [key _ hg, key _ (hf _)] at this
   exact this
 
-private theorem pf_slice_meas {f : ℝ → E 3 → ℝ} (hb : Bornology.IsBounded Ω)
+private theorem ae_slice_aesm {f : ℝ → E 3 → ℝ}
     (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
     ∀ᵐ t ∂(TM T), AEStronglyMeasurable (f t) (OM Ω) := by
-  have := pf_finite hb
   rw [pf_QM] at hf
   exact hf.prodMk_left
 
-private theorem pf_slice_norm {f : ℝ → E 3 → ℝ} (hb : Bornology.IsBounded Ω)
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    AEMeasurable (fun t => eLpNorm (f t) 2 (OM Ω)) (TM T) := by
-  have := pf_finite hb
-  have hs := pf_slice_meas hb hf
+private theorem aemeasurable_slice_eLpNorm {f : ℝ → E 3 → ℝ}
+    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) {p : ℝ≥0∞} (h0 : p ≠ 0)
+    (ht : p ≠ ⊤) : AEMeasurable (fun t => eLpNorm (f t) p (OM Ω)) (TM T) := by
+  have hs := ae_slice_aesm hf
   rw [pf_QM] at hf
-  have h1 : AEMeasurable (fun t => (∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂(OM Ω)) ^
-      (1 / (2 : ℝ≥0∞).toReal)) (TM T) :=
-    (AEMeasurable.lintegral_prod_right'
-      (f := fun z : ℝ × E 3 => ‖Function.uncurry f z‖ₑ ^ (2 : ℝ≥0∞).toReal)
-      (hf.eNorm.pow_const _)).pow_const _
-  refine h1.congr ?_
-  filter_upwards [hs] with t ht
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top ht]
+  have h : AEMeasurable (fun t => ∫⁻ x, ‖f t x‖ₑ ^ p.toReal ∂(OM Ω)) (TM T) :=
+    (hf.eNorm.pow_const p.toReal).lintegral_prod_right'
+  refine (h.pow_const (1 / p.toReal)).congr ?_
+  filter_upwards [hs] with t hst
+  exact (eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hst).symm
 
-private theorem pf_L2_slices {f : ℝ → E 3 → ℝ} (hb : Bornology.IsBounded Ω)
-    (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
-    (∀ᵐ t ∂(TM T), MemLp (f t) 2 (OM Ω)) ∧
-      eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 1 (TM T) < ⊤ := by
-  have := pf_finite hb
-  have hm := hf.aestronglyMeasurable
-  have hN := pf_slice_norm hb hm
-  have h2 : ∫⁻ t, eLpNorm (f t) 2 (OM Ω) ^ (2 : ℝ) ∂(TM T) < ⊤ := by
-    have h : eLpNorm (Function.uncurry f) 2 (QM Ω T) < ⊤ := hf
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hm,
-      pf_QM, lintegral_prod _ (by
-        have := hm
-        rw [pf_QM] at this
-        exact this.eNorm.pow_const _)] at h
-    refine lt_of_le_of_lt (le_of_eq ?_) h
-    refine lintegral_congr_ae ?_
-    filter_upwards [pf_slice_meas hb hm] with t ht
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top ht,
-      ← ENNReal.rpow_mul]
-    simp
-  have hN2 : eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) < ⊤ := by
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
-      hN.aestronglyMeasurable]
-    simpa using h2
-  constructor
-  · filter_upwards [ae_lt_top' (hN.pow_const _) h2.ne] with t h
-    by_contra h'
-    rw [memLp_iff, not_lt_top_iff] at h'
-    simp [h'] at h
-  · refine lt_of_le_of_lt (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := 2)
-      (by norm_num) hN.aestronglyMeasurable) (ENNReal.mul_lt_top hN2 ?_)
-    exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) (measure_ne_top _ _)
+private theorem eLpNorm_qm_eq {f : ℝ → E 3 → ℝ}
+    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) {p : ℝ≥0∞} (h0 : p ≠ 0)
+    (ht : p ≠ ⊤) : eLpNorm (Function.uncurry f) p (QM Ω T) =
+      eLpNorm (fun t => eLpNorm (f t) p (OM Ω)) p (TM T) := by
+  have hp : 0 < p.toReal := ENNReal.toReal_pos h0 ht
+  have hs := ae_slice_aesm hf
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hf, eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht
+    (aemeasurable_slice_eLpNorm hf h0 ht).aestronglyMeasurable]
+  rw [pf_QM] at hf ⊢
+  rw [lintegral_prod _ (hf.eNorm.pow_const p.toReal)]
+  congr 1
+  refine lintegral_congr_ae ?_
+  filter_upwards [hs] with t hst
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hst, eNorm_eq_self, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hp.ne', ENNReal.rpow_one]
+  rfl
 
-private theorem pf_L1_of_Ls {s : ℝ≥0∞} (hs : 1 < s) {f : ℝ → ℝ≥0∞}
-    (hf : eLpNorm f s (TM T) < ⊤) : ∫⁻ t, f t ∂(TM T) < ⊤ := by
-  have hm := aestronglyMeasurable_of_eLpNorm_ne_top hf.ne
-  have h1 : eLpNorm f 1 (TM T) < ⊤ := by
-    refine lt_of_le_of_lt (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hs.le hm)
-      (ENNReal.mul_lt_top hf ?_)
-    refine ENNReal.rpow_lt_top_of_nonneg ?_ (measure_ne_top _ _)
-    rcases eq_or_ne s ⊤ with rfl | hs'
-    · simp
-    · have : 1 ≤ s.toReal := by
-        simpa using ENNReal.toReal_mono hs' hs.le
-      simp only [ENNReal.toReal_one, div_one, sub_nonneg]
-      exact div_le_one_of_le₀ this (by positivity)
-  rw [eLpNorm_one_eq_lintegral_eNorm hm] at h1
+/-- For an a.e. strongly measurable field on the cylinder, the spatial `L²` norm is
+measurable up to a null set of times. -/
+private theorem aeMeasurable_slice_norm_two {f : ℝ → E 3 → ℝ}
+    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
+    AEMeasurable (fun t => eLpNorm (f t) 2 (OM Ω)) (TM T) :=
+  aemeasurable_slice_eLpNorm hf two_ne_zero ENNReal.ofNat_ne_top
+
+/-- For an a.e. strongly measurable field on the cylinder, the `L²` norm is the iterated
+`L²` norm. -/
+private theorem eLpNorm_two_qm_eq {f : ℝ → E 3 → ℝ}
+    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
+    eLpNorm (Function.uncurry f) 2 (QM Ω T) =
+      eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) :=
+  eLpNorm_qm_eq hf two_ne_zero ENNReal.ofNat_ne_top
+
+/-- For a square-integrable field on the cylinder, the spatial `L²` norm is square-integrable
+in time. -/
+private theorem memLp_slice_norm {f : ℝ → E 3 → ℝ} (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
+    MemLp (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) := by
+  rw [memLp_iff, ← eLpNorm_two_qm_eq hf.aestronglyMeasurable]
+  exact hf
+
+private theorem lintegral_time_lt_top {g : ℝ → ℝ≥0∞} {s : ℝ≥0∞} (hs : 1 ≤ s)
+    (h : eLpNorm g s (TM T) < ⊤) : ∫⁻ t, g t ∂(TM T) < ⊤ := by
+  have h' : MemLp g s (TM T) := h
+  have h1 := (h'.mono_exponent hs).eLpNorm_lt_top
+  rw [eLpNorm_one_eq_lintegral_eNorm h'.aestronglyMeasurable] at h1
   simpa using h1
+
+/-- An extended nonnegative function in `Lˢ(0, T)` for `1 ≤ s` is finite almost everywhere. -/
+private theorem ae_lt_top_of_time_memLp {g : ℝ → ℝ≥0∞} {s : ℝ≥0∞} (hs : 1 ≤ s)
+    (h : MemLp g s (TM T)) : ∀ᵐ t ∂(TM T), g t < ⊤ :=
+  ae_lt_top' h.aestronglyMeasurable.aemeasurable (lintegral_time_lt_top hs h.eLpNorm_lt_top).ne
+
+/-- A square-integrable field on the cylinder has square-integrable spatial slices at
+almost every time. -/
+private theorem ae_memLp_slice {f : ℝ → E 3 → ℝ} (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
+    ∀ᵐ t ∂(TM T), MemLp (f t) 2 (OM Ω) :=
+  ae_lt_top_of_time_memLp one_le_two (memLp_slice_norm hf)
 
 open scoped Classical in
 /-- A functional of witness families, read as a functional of the test function. -/
@@ -3756,7 +3759,7 @@ private theorem pf_dual_le {ℓ s : ℝ≥0∞} (hΩ : IsOpen Ω) (hb : Bornolog
     (eLpNorm_mono_eNorm (hNm n).aestronglyMeasurable fun t => by
       simpa using hNle n t).trans (hbd n)
   have hNfin : ∀ n, ∀ᵐ t ∂(TM T), N n t < ⊤ := fun n =>
-    ae_lt_top' (hNm n) (pf_L1_of_Ls hs ((hNb n).trans_lt hC.lt_top)).ne
+    ae_lt_top_of_time_memLp hs.le ((hNb n).trans_lt hC.lt_top)
   have hNrm : ∀ n, AEStronglyMeasurable (fun t => (N n t).toReal) (TM T) := fun n =>
     (hNm n).ennreal_toReal.aestronglyMeasurable
   have hNrb : ∀ n, eLpNorm (fun t => (N n t).toReal) s (TM T) ≤ C := fun n =>
@@ -3831,8 +3834,8 @@ private theorem isWeakTimeDerivDual_of_wTend (hΩ : IsOpen Ω) (hb : Bornology.I
   have hpe : ∀ ζ D, IsSobolevWitness 1 ℓ Ω ζ D →
       (fun t => pair ℓ Ω F t ζ) = fun t => F t ζ D := fun ζ D h =>
     funext fun t => pair_eq hΩ hℓ1 hF h t
-  refine ⟨(hus 0).1, hu.aestronglyMeasurable, (pf_L2_slices hb hu).1,
-    (pf_L2_slices hb hu).2, ?_, ?_, ?_⟩
+  refine ⟨(hus 0).1, hu.aestronglyMeasurable, ae_memLp_slice hu,
+    ((memLp_slice_norm hu).mono_exponent one_le_two).eLpNorm_lt_top, ?_, ?_, ?_⟩
   · intro ζ D h
     rw [hpe ζ D h]
     exact (hFi ζ D h).1
@@ -3922,20 +3925,22 @@ private theorem pf_sq {ν : Measure (E 3)} {h : E 3 → ℝ} (hh : MemLp h 2 ν)
   rw [← abs_mul_abs_self (h x), ENNReal.ofReal_mul (abs_nonneg _), ← Real.eNorm_eq_ofReal_abs,
     ENNReal.rpow_two, sq]
 
-private theorem pf_integrable_slices (hb : Bornology.IsBounded Ω) {s : ℝ≥0∞} (hs : 1 < s)
+/-- On a bounded spatial set, an a.e. strongly measurable field on the cylinder is integrable
+if its spatial `L²` norm has finite `Lˢ` norm in time for `1 ≤ s`. -/
+private theorem integrable_of_slice_norm (hb : Bornology.IsBounded Ω) {s : ℝ≥0∞} (hs : 1 ≤ s)
     {f : ℝ → E 3 → ℝ} (hm : AEStronglyMeasurable (Function.uncurry f) (QM Ω T))
     (hf : eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) s (TM T) < ⊤) :
     Integrable (Function.uncurry f) (QM Ω T) := by
   have := pf_finite hb
   refine ⟨hm, ?_⟩
-  have h1 := pf_L1_of_Ls hs hf
+  have h1 := lintegral_time_lt_top hs hf
   have hm' := hm
   rw [HasFiniteIntegral]
   rw [pf_QM] at hm' ⊢
   rw [lintegral_prod _ hm'.eNorm]
   have h2 : ∀ᵐ t ∂(TM T), ∫⁻ x, ‖Function.uncurry f (t, x)‖ₑ ∂(OM Ω) ≤
       eLpNorm (f t) 2 (OM Ω) * (OM Ω) univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) := by
-    filter_upwards [pf_slice_meas hb hm] with t ht
+    filter_upwards [ae_slice_aesm hm] with t ht
     exact (lintegral_eNorm_le_eLpNorm_one).trans
       (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num) ht)
   refine (lintegral_mono_ae h2).trans_lt ?_
@@ -3953,9 +3958,9 @@ private theorem pf_slice_bound (hb : Bornology.IsBounded Ω) {s : ℝ≥0∞} (h
     ∃ N : ℝ → ℝ, eLpNorm N s (TM T) < ⊤ ∧ ∀ᵐ t ∂(TM T), eLpNorm (g t) 2 (OM Ω) ≤ ‖N t‖ₑ := by
   have := pf_finite hb
   have hfin : ∀ n, ∀ᵐ t ∂(TM T), eLpNorm (f n t) 2 (OM Ω) < ⊤ := fun n =>
-    ae_lt_top' (pf_slice_norm hb (hm n)) (pf_L1_of_Ls hs ((hbd n).trans_lt hC.lt_top)).ne
+    ae_lt_top_of_time_memLp hs.le ((hbd n).trans_lt hC.lt_top)
   have hNrm : ∀ n, AEStronglyMeasurable (fun t => (eLpNorm (f n t) 2 (OM Ω)).toReal) (TM T) :=
-    fun n => (pf_slice_norm hb (hm n)).ennreal_toReal.aestronglyMeasurable
+    fun n => (aeMeasurable_slice_norm_two (hm n)).ennreal_toReal.aestronglyMeasurable
   have hNrb : ∀ n, eLpNorm (fun t => (eLpNorm (f n t) 2 (OM Ω)).toReal) s (TM T) ≤ C := fun n =>
     (eLpNorm_mono_eNorm (hNrm n) fun t => by
       rw [Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
@@ -4000,7 +4005,7 @@ private theorem pf_slice_bound (hb : Bornology.IsBounded Ω) {s : ℝ≥0∞} (h
       (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top _ _)) ENNReal.ofReal_ne_top) ?_
     exact eLpNorm_le_of_ae_bound (hhx R t).aestronglyMeasurable (ae_of_all _ fun x => hhB R _)
   have hfi : ∀ n, Integrable (Function.uncurry (f n)) (QM Ω T) := fun n =>
-    pf_integrable_slices hb hs (hm n) ((hbd n).trans_lt hC.lt_top)
+    integrable_of_slice_norm hb hs.le (hm n) ((hbd n).trans_lt hC.lt_top)
   have key : ∀ᵐ t ∂(TM T), ∀ R, a R t ≤ |N' () t| := ae_all_iff.mpr fun R => by
     obtain ⟨A, hA⟩ := haB R
     have h1 : ∀ᵐ t ∂(TM T), |∫ x, Function.uncurry g (t, x) * h R (t, x) ∂(OM Ω)| ≤
@@ -4013,7 +4018,7 @@ private theorem pf_slice_bound (hb : Bornology.IsBounded Ω) {s : ℝ≥0∞} (h
         (pf_int_mul hN'i (ham R) hA) (fun j => ?_)
         (pf_wTend_slice hb (f := fun j => Function.uncurry (f (ns j))) (fun j => hfi _) hg
           (fun θ h1 h2 => (hw θ h1 h2).comp hns.tendsto_atTop) (hhm R) (hhB R)) ?_
-      · filter_upwards [hfin (ns j), pf_slice_meas hb (hm (ns j))] with t h1 h2
+      · filter_upwards [hfin (ns j), ae_slice_aesm (hm (ns j))] with t h1 h2
         rw [← ENNReal.toReal_mul, ← Real.norm_eq_abs, ← toReal_eNorm]
         exact ENNReal.toReal_mono (ENNReal.mul_ne_top h1.ne (hhL R t).ne)
           (pf_cs h2 (hhx R t).aestronglyMeasurable)
@@ -4056,6 +4061,15 @@ private theorem pf_mem_multi {k : ℕ} {α : Fin 3 → ℕ} (h : ∑ i, α i ≤
   exact ⟨fun i => Nat.lt_succ_of_le
     ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans h), h⟩
 
+private theorem single_le_bochner {k : ℕ} {s : ℝ≥0∞} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
+    {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k)
+    (hm : AEStronglyMeasurable (Function.uncurry (D α)) (QM Ω T)) :
+    eLpNorm (fun t => eLpNorm (D α t) 2 (OM Ω)) s (TM T) ≤ bochnerSobolevNorm k 2 s Ω T D := by
+  refine eLpNorm_mono_eNorm (aeMeasurable_slice_norm_two hm).aestronglyMeasurable fun t => ?_
+  simp only [eNorm_eq_self]
+  exact Finset.single_le_sum (f := fun α => eLpNorm (D α t) 2 (OM Ω))
+    (fun _ _ => zero_le) (pf_mem_multi hα)
+
 private theorem pf_deriv0 (hΩ : IsOpen Ω) (hb : Bornology.IsBounded Ω) {k : ℕ} {s : ℝ≥0∞}
     {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (h : IsBochnerSobolev k 2 s Ω T u D) :
     ∀ᵐ t ∂(TM T), u t =ᵐ[OM Ω] D 0 t := by
@@ -4083,16 +4097,13 @@ private theorem isBochnerSobolev_of_wTend (hΩ : IsOpen Ω) (hb : Bornology.IsBo
   have hfinQ : IsFiniteMeasure (QM Ω T) := by rw [pf_QM]; infer_instance
   have h0 : ∑ i, (0 : Fin 3 → ℕ) i ≤ k := by simp
   have hDb : ∀ n α, ∑ i, α i ≤ k →
-      eLpNorm (fun t => eLpNorm (Ds n α t) 2 (OM Ω)) s (TM T) ≤ C := fun n α hα => by
-    refine le_trans (eLpNorm_mono_eNorm
-      (pf_slice_norm hb ((hus n).2.1 α hα)).aestronglyMeasurable fun t => ?_) (hbd n)
-    simp only [eNorm_eq_self]
-    exact Finset.single_le_sum (f := fun α => eLpNorm (Ds n α t) 2 (OM Ω))
-      (fun _ _ => zero_le) (pf_mem_multi hα)
+      eLpNorm (fun t => eLpNorm (Ds n α t) 2 (OM Ω)) s (TM T) ≤ C := fun n α hα =>
+    (single_le_bochner hα ((hus n).2.1 α hα)).trans (hbd n)
   have hDi : ∀ n α, ∑ i, α i ≤ k → Integrable (Function.uncurry (Ds n α)) (QM Ω T) :=
-    fun n α hα => pf_integrable_slices hb hs ((hus n).2.1 α hα) ((hDb n α hα).trans_lt hC.lt_top)
+    fun n α hα => integrable_of_slice_norm hb hs.le ((hus n).2.1 α hα)
+      ((hDb n α hα).trans_lt hC.lt_top)
   have hui : ∀ n, Integrable (Function.uncurry (us n)) (QM Ω T) := fun n => by
-    refine pf_integrable_slices hb hs (hus n).1 (lt_of_le_of_lt (le_of_eq ?_)
+    refine integrable_of_slice_norm hb hs.le (hus n).1 (lt_of_le_of_lt (le_of_eq ?_)
       ((hDb n 0 h0).trans_lt hC.lt_top))
     refine eLpNorm_congr_ae ?_
     filter_upwards [pf_deriv0 hΩ hb (hus n)] with t ht
@@ -4222,7 +4233,7 @@ private theorem isBochnerSobolev_of_wTend (hΩ : IsOpen Ω) (hb : Bornology.IsBo
       memLp_finsetSum _ fun α hα => MemLp.norm (hN α (hmem α hα)).1
     refine lt_of_le_of_lt (eLpNorm_mono_eNorm_ae ?_ ?_) hS
     · exact (Finset.aemeasurable_fun_sum _ fun α hα =>
-        pf_slice_norm hb (hmD α (hmem α hα)).1).aestronglyMeasurable
+        aeMeasurable_slice_norm_two (hmD α (hmem α hα)).1).aestronglyMeasurable
     · have hall : ∀ᵐ t ∂(TM T), ∀ α ∈ multiIndices 3 k, eLpNorm (D α t) 2 (OM Ω) ≤ ‖N α t‖ₑ :=
         (Finset.eventually_all _).mpr fun α hα => (hN α (hmem α hα)).2
       filter_upwards [hall] with t ht
@@ -4307,14 +4318,6 @@ private theorem pq_slice_meas {f : ℝ → E 3 → ℝ} {ζ : E 3 → ℝ}
     AEStronglyMeasurable (fun t => ∫ x in Ω, f t x * ζ x) (TM T) := by
   rw [pq_qm] at hf
   exact (hf.mul hζ.comp_snd).integral_prod_right'
-
-private theorem pq_slice_memLp {u : ℝ → E 3 → ℝ}
-    (hu : MemLp (Function.uncurry u) 2 (QM Ω T)) : ∀ᵐ t ∂(TM T), MemLp (u t) 2 (OM Ω) := by
-  rw [pq_qm] at hu
-  have h1 := hu.aestronglyMeasurable.prodMk_left
-  have h2 := hu.integrable_sq.prod_right_ae
-  filter_upwards [h1, h2] with t ht ht'
-  exact (memLp_two_iff_integrable_sq ht).2 ht'
 
 /-- The primitive used in the one-dimensional argument. -/
 private theorem pq_primitive {η : ℝ → ℝ} (hT : 0 < T) (hη : ContDiff ℝ ∞ η)
@@ -4513,24 +4516,9 @@ private theorem pq_memLp_Q {f : ℝ → E 3 → ℝ} {C : ℝ≥0∞} (hC : C �
     (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T))
     (h : ∀ᵐ t ∂(TM T), eLpNorm (f t) 2 (OM Ω) ≤ C) :
     MemLp (Function.uncurry f) 2 (QM Ω T) := by
-  have hf' := hf
-  rw [pq_qm] at hf ⊢
-  refine (memLp_two_iff_integrable_sq hf).2 ?_
-  refine (integrable_prod_iff (hf.pow 2)).2 ⟨?_, ?_⟩
-  · filter_upwards [h] with t ht
-    have hm : MemLp (f t) 2 (OM Ω) := lt_of_le_of_lt ht hC.lt_top
-    exact hm.integrable_sq
-  · refine Integrable.of_bound (hf.pow 2).norm.integral_prod_right' (C.toReal * C.toReal) ?_
-    filter_upwards [h] with t ht
-    have hm : MemLp (f t) 2 (OM Ω) := lt_of_le_of_lt ht hC.lt_top
-    have h1 := pq_abs_integral_mul_le hm hm
-    have h2 : (eLpNorm (f t) 2 (OM Ω)).toReal ≤ C.toReal := ENNReal.toReal_mono hC ht
-    have h3 : ∫ x, ‖(Function.uncurry f ^ 2) (t, x)‖ ∂(OM Ω) = ∫ x, f t x * f t x ∂(OM Ω) := by
-      refine integral_congr_ae (ae_of_all _ fun x => ?_)
-      simp [Function.uncurry, sq]
-    change ‖∫ x, ‖(Function.uncurry f ^ 2) (t, x)‖ ∂(OM Ω)‖ ≤ _
-    rw [h3, Real.norm_eq_abs]
-    exact h1.trans (mul_le_mul h2 h2 ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
+  rw [memLp_iff, eLpNorm_two_qm_eq hf]
+  exact MemLp.of_eNorm_bound (aeMeasurable_slice_norm_two hf).aestronglyMeasurable hC
+    (by simpa only [eNorm_eq_self] using h)
 
 /-- Bounded weak time derivatives give weak convergence at almost every time. -/
 private theorem exists_subseq_slice_tendsto (hΩ : IsOpen Ω) (hb : Bornology.IsBounded Ω)
@@ -4638,7 +4626,7 @@ private theorem exists_subseq_slice_tendsto (hΩ : IsOpen Ω) (hb : Bornology.Is
       refine ⟨B * B', fun z => ?_⟩
       rw [abs_mul]
       exact mul_le_mul (hB _) (hB' _) (abs_nonneg _) ((abs_nonneg _).trans (hB z.1))
-  filter_upwards [ae_all_iff.2 hlim, ae_all_iff.2 hae, pq_slice_memLp hu,
+  filter_upwards [ae_all_iff.2 hlim, ae_all_iff.2 hae, ae_memLp_slice hu,
     ae_all_iff.2 hinf] with t h1 h2 h3 h4
   intro f hf
   refine pq_dense_limit hC (fun j => (h4 (ns j)).trans_lt hC.lt_top) (fun j => h4 (ns j)) h3 hψ2
@@ -4729,12 +4717,6 @@ private theorem pg_finQ (hb : Bornology.IsBounded Ω) : IsFiniteMeasure (QM Ω T
   rw [← pg_prod]
   infer_instance
 
-private theorem pg_aesm_slice {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    ∀ᵐ t ∂(TM T), AEStronglyMeasurable (f t) (OM Ω) := by
-  rw [← pg_prod] at hf
-  exact hf.prodMk_left
-
 private theorem pg_ae_slice {q : ℝ × E 3 → Prop} (h : ∀ᵐ z ∂(QM Ω T), q z) :
     ∀ᵐ t ∂(TM T), ∀ᵐ x ∂(OM Ω), q (t, x) := by
   rw [← pg_prod] at h
@@ -4758,94 +4740,18 @@ private theorem pg_ae_unslice {f g : ℝ × E 3 → ℝ}
   have : (f - g) z = 0 := by simpa using hz
   exact sub_eq_zero.mp this
 
-private theorem pg_eLpNorm_prod {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    eLpNorm (Function.uncurry f) 2 (QM Ω T) =
-      eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) := by
-  have hm := hf.eNorm.pow_const (2 : ℝ)
-  have h1 : ∫⁻ z, ‖Function.uncurry f z‖ₑ ^ (2 : ℝ) ∂(QM Ω T) =
-      ∫⁻ t, ∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω) ∂(TM T) := by
-    rw [← pg_prod] at hm ⊢
-    rw [lintegral_prod _ hm]
-    rfl
-  have h2 : AEMeasurable (fun t => ∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) (TM T) := by
-    rw [← pg_prod] at hm
-    exact hm.lintegral_prod_right'
-  have h3 : (fun t => eLpNorm (f t) 2 (OM Ω)) =ᵐ[TM T]
-      fun t => (∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) ^ (1 / 2 : ℝ) := by
-    filter_upwards [pg_aesm_slice hf] with t ht
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) ht]
-    simp
-  have h4 : AEStronglyMeasurable (fun t => eLpNorm (f t) 2 (OM Ω)) (TM T) :=
-    ((h2.pow_const _).aestronglyMeasurable).congr h3.symm
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hf,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) h4]
-  simp only [ENNReal.toReal_ofNat]
-  rw [h1]
-  congr 1
-  apply lintegral_congr_ae
-  filter_upwards [h3] with t ht
-  rw [ht, eNorm_eq_self, ← ENNReal.rpow_mul]
-  norm_num
-
-private theorem pg_wsn_le {k : ℕ} {D : (Fin 3 → ℕ) → E 3 → ℝ} {α : Fin 3 → ℕ}
-    (hα : ∑ i, α i ≤ k) : eLpNorm (D α) 2 (OM Ω) ≤ witnessSobolevNorm k 2 Ω D := by
-  refine Finset.single_le_sum (f := fun α => eLpNorm (D α) 2 (volume.restrict Ω))
-    (fun _ _ => zero_le) ?_
-  simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
-  exact ⟨fun i => Nat.lt_succ_of_le
-    ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans hα), hα⟩
-
-private theorem pg_aesm_norm {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    AEStronglyMeasurable (fun t => eLpNorm (f t) 2 (OM Ω)) (TM T) := by
-  have hm : AEMeasurable (fun z => ‖Function.uncurry f z‖ₑ ^ (2 : ℝ)) ((TM T).prod (OM Ω)) := by
-    rw [pg_prod]
-    exact hf.eNorm.pow_const (2 : ℝ)
-  refine ((hm.lintegral_prod_right'.pow_const (1 / 2 : ℝ)).aestronglyMeasurable).congr ?_
-  filter_upwards [pg_aesm_slice hf] with t ht
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) ht]
-  simp
-
-private theorem pg_lint {g : ℝ → ℝ≥0∞} {s : ℝ≥0∞} (hs : 1 ≤ s) (h : eLpNorm g s (TM T) < ⊤) :
-    ∫⁻ t, g t ∂(TM T) < ⊤ := by
-  have h' : MemLp g s (TM T) := h
-  have h1 := (h'.mono_exponent hs).eLpNorm_lt_top
-  rw [eLpNorm_one_eq_lintegral_eNorm h'.aestronglyMeasurable] at h1
-  simpa using h1
-
 private theorem pg_bound {k : ℕ} {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
     (h : IsBochnerSobolev k 2 2 Ω T u D) {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
     eLpNorm (Function.uncurry (D α)) 2 (QM Ω T) ≤ bochnerSobolevNorm k 2 2 Ω T D := by
-  rw [pg_eLpNorm_prod (h.2.1 α hα)]
-  refine eLpNorm_mono_eNorm_ae (pg_aesm_norm (h.2.1 α hα)) ?_
-  filter_upwards with t
-  simp only [eNorm_eq_self]
-  exact pg_wsn_le (D := fun α => D α t) hα
+  rw [eLpNorm_two_qm_eq (h.2.1 α hα)]
+  exact single_le_bochner hα (h.2.1 α hα)
 
 private theorem pg_integrable_D (hb : Bornology.IsBounded Ω) {k : ℕ} {s : ℝ≥0∞} (hs : 1 ≤ s)
     {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
     (h : IsBochnerSobolev k 2 s Ω T u D) {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
-    Integrable (Function.uncurry (D α)) (QM Ω T) := by
-  have := pg_fin hb
-  refine ⟨h.2.1 α hα, ?_⟩
-  have hm : AEMeasurable (fun z => ‖Function.uncurry (D α) z‖ₑ) ((TM T).prod (OM Ω)) := by
-    rw [pg_prod]
-    exact (h.2.1 α hα).eNorm
-  have hN := pg_lint hs h.2.2.2
-  unfold HasFiniteIntegral
-  rw [← pg_prod, lintegral_prod _ hm]
-  refine lt_of_le_of_lt (lintegral_mono_ae (g := fun t =>
-    witnessSobolevNorm k 2 Ω (fun α => D α t) * (OM Ω) univ ^ (1 / 2 : ℝ)) ?_) ?_
-  · filter_upwards [pg_aesm_slice (h.2.1 α hα)] with t ht
-    change ∫⁻ x, ‖D α t x‖ₑ ∂(OM Ω) ≤ _
-    rw [← eLpNorm_one_eq_lintegral_eNorm ht]
-    refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q := 2) (by norm_num) ht).trans ?_
-    norm_num
-    gcongr
-    exact pg_wsn_le (D := fun α => D α t) hα
-  · rw [lintegral_mul_const' _ _ (by finiteness)]
-    exact ENNReal.mul_lt_top hN (by finiteness)
+    Integrable (Function.uncurry (D α)) (QM Ω T) :=
+  integrable_of_slice_norm hb hs (h.2.1 α hα)
+    ((single_le_bochner hα (h.2.1 α hα)).trans_lt h.2.2.2)
 
 private theorem pg_memLp_D {k : ℕ} {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
     (h : IsBochnerSobolev k 2 2 Ω T u D) {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
@@ -4870,19 +4776,12 @@ private theorem pg_memLp_u (hΩ : IsOpen Ω) {k : ℕ} {u : ℝ → E 3 → ℝ}
     {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (h : IsBochnerSobolev k 2 2 Ω T u D) :
     MemLp (Function.uncurry u) 2 (QM Ω T) := (pg_bound_u hΩ h).trans_lt h.2.2.2
 
-private theorem pg_memLp_slice {f : ℝ → E 3 → ℝ} (h : MemLp (Function.uncurry f) 2 (QM Ω T)) :
-    ∀ᵐ t ∂(TM T), MemLp (f t) 2 (OM Ω) := by
-  have h' := h.eLpNorm_lt_top
-  rw [pg_eLpNorm_prod h.aestronglyMeasurable] at h'
-  exact ae_lt_top' (pg_aesm_norm h.aestronglyMeasurable).aemeasurable
-    (pg_lint (by norm_num) h').ne
-
 private theorem pg_memLp_of_slices {f : ℝ → E 3 → ℝ}
     (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) {s : ℝ≥0∞} (hs : 2 ≤ s)
     (h : eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) s (TM T) < ⊤) :
     MemLp (Function.uncurry f) 2 (QM Ω T) := by
   unfold MemLp
-  rw [pg_eLpNorm_prod hf]
+  rw [eLpNorm_two_qm_eq hf]
   have h' : MemLp (fun t => eLpNorm (f t) 2 (OM Ω)) s (TM T) := h
   exact (h'.mono_exponent hs).eLpNorm_lt_top
 
@@ -4987,7 +4886,7 @@ private theorem velocity_ae {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ} {v :
   have := pg_fin hΩ.2.1
   have hv : ∀ᵐ t ∂(TM T), ∀ i, MemLp (v i t) 2 (OM Ω) := by
     rw [ae_all_iff]
-    exact fun i => pg_memLp_slice (pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2)
+    exact fun i => ae_memLp_slice (pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2)
   filter_upwards [hv, S.eq_v, S.p_h1.2.2.1, S.φ_l2_h3.2.2.1, S.μ_l2_h1.2.2.1, S.σ_l2_h1.2.2.1]
     with t hvt he hp hφ hμ hσ i
   refine pg_ae_eq_of_pair (hvt i) ?_ ?_
@@ -5123,7 +5022,7 @@ private theorem divergence_ae {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ} {v
   have := pg_fin hΩ.2.1
   have hv : ∀ᵐ t ∂(TM T), ∀ i, MemLp (v i t) 2 (OM Ω) := by
     rw [ae_all_iff]
-    exact fun i => pg_memLp_slice (pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2)
+    exact fun i => ae_memLp_slice (pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2)
   filter_upwards [hv, S.eq_p, velocity_ae hΩ S, S.p_h1.2.2.1, hM.2.1]
     with t hvt he hve hp hΓ ζ Dζ hζ
   have h1 := he ζ Dζ hζ
@@ -5380,8 +5279,8 @@ private theorem pg_limit_form (hO : IsOpen Ω) (hb : Bornology.IsBounded Ω)
     apply integral_congr_ae
     filter_upwards [h n] with t ht
     rw [ht _ _ (hs k).1]
-  filter_upwards [ae_all_iff.mpr hk, pg_memLp_slice hg, ae_all_iff.mpr fun i =>
-    pg_memLp_slice (hG i)] with t ht hgt hGt ζ Dζ hζ
+  filter_upwards [ae_all_iff.mpr hk, ae_memLp_slice hg, ae_all_iff.mpr fun i =>
+    ae_memLp_slice (hG i)] with t ht hgt hGt ζ Dζ hζ
   exact pg_extend hs hd hgt hGt ht hζ
 
 private theorem pg_ns_φ {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ} {v : Fin 3 → ℝ → E 3 → ℝ}
@@ -5407,7 +5306,7 @@ private theorem pg_ns_v {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ} {v : Fin
     have := Real.sqrt_pos.mpr hK
     simpa using this
   rw [ENNReal.le_div_iff_mul_le (.inl hc) (.inl ENNReal.ofReal_ne_top), mul_comm,
-    pg_eLpNorm_prod (S.v_l2 i).1]
+    eLpNorm_two_qm_eq (S.v_l2 i).1]
   unfold RegularWeakSolution.normSum
   refine le_add_left ?_
   gcongr
@@ -5518,7 +5417,7 @@ private theorem limit_eq_p (hΩ : IsBoundedC3Domain Ω) (hM : DataAssumptions M 
     (fun n i => (pg_ns_v hK (S n) i).trans ((ENNReal.div_le_div_right (hbound n) _).trans
       le_add_self)) hΓ P.mv (pg_wTend_const _) P.wv (fun n => divergence_ae hΩ hM hK (S n))
   filter_upwards [hdiv, limit_velocity hΩ hχ0 hC hbound P, P.bp1.2.2.1, hM.2.1,
-    ae_all_iff.mpr fun i => pg_memLp_slice (P.mv i)] with t hd hve hp hΓt hvt ζ Dζ hζ
+    ae_all_iff.mpr fun i => ae_memLp_slice (P.mv i)] with t hd hve hp hΓt hvt ζ Dζ hζ
   have h1 := hd ζ Dζ hζ
   have hζ' : ∀ i : Fin 3, MemLp (Dζ (Pi.single i 1)) 2 (OM Ω) := fun i =>
     (hζ.2 _ (pg_sum_single i 1 le_rfl)).1
@@ -5706,16 +5605,16 @@ private theorem limit_eq_μ (hΩ : IsBoundedC3Domain Ω)
     (fun n => (mgs n).aestronglyMeasurable)
     (fun n i => ((mD1 n i).const_mul (-M.B)).aestronglyMeasurable) bgs bGs mg mG wg wG
     (fun n => by
-      filter_upwards [(S n).eq_μ, pg_memLp_slice (mμ n), pg_memLp_slice (mσ n),
-        pg_memLp_slice (mW n), ae_all_iff.mpr fun i => pg_memLp_slice (mD1 n i)]
+      filter_upwards [(S n).eq_μ, ae_memLp_slice (mμ n), ae_memLp_slice (mσ n),
+        ae_memLp_slice (mW n), ae_all_iff.mpr fun i => ae_memLp_slice (mD1 n i)]
         with t he h1 h2 h3 h4 ζ Dζ hζ
       refine (form (μs n t) (W n t) (σs n t) (fun i => (S n).Dφ (Pi.single i 1) t) (χs n) h1 h3 h2
         h4 ζ Dζ hζ).trans ?_
       rw [he ζ Dζ hζ]
       exact sub_self _)
-  filter_upwards [hlim, pg_memLp_slice mμ0, pg_memLp_slice mσ0, pg_memLp_slice mW₀,
+  filter_upwards [hlim, ae_memLp_slice mμ0, ae_memLp_slice mσ0, ae_memLp_slice mW₀,
     ae_all_iff.mpr fun i : Fin 3 =>
-      pg_memLp_slice (pg_memLp_D P.bφ3 (pg_sum_single i 3 (by norm_num)))]
+      ae_memLp_slice (pg_memLp_D P.bφ3 (pg_sum_single i 3 (by norm_num)))]
     with t he h1 h2 h3 h4 ζ Dζ hζ
   exact sub_eq_zero.mp ((form (μ t) (W₀ t) (σ t) (fun i => Dφ (Pi.single i 1) t) 0 h1 h3 h2
     h4 ζ Dζ hζ).symm.trans (he ζ Dζ hζ))
@@ -5736,46 +5635,6 @@ private theorem ph_finite_QM (hb : Bornology.IsBounded Ω) : IsFiniteMeasure (QM
   have := ph_finite_OM hb
   rw [ph_QM_eq]
   infer_instance
-
-/-- The `L²` norm on the cylinder is the iterated `L²` norm. -/
-private theorem ph_eLpNorm_uncurry {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    eLpNorm (Function.uncurry f) 2 (QM Ω T) =
-      eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) := by
-  rw [ph_QM_eq] at hf ⊢
-  have hs := hf.prodMk_left
-  have hae : (fun t => eLpNorm (f t) 2 (OM Ω)) =ᵐ[TM T]
-      fun t => (∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) ^ (1 / 2 : ℝ) := by
-    filter_upwards [hs] with t ht
-    have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal (μ := OM Ω) (f := f t) (p := 2) (by simp)
-      (by simp) ht
-    simpa using h
-  have hmeas : AEMeasurable (fun z : ℝ × E 3 => ‖Function.uncurry f z‖ₑ ^ (2 : ℝ))
-      ((TM T).prod (OM Ω)) := hf.eNorm.pow_const _
-  have hint : AEMeasurable (fun t => ∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) (TM T) :=
-    hmeas.lintegral_prod_right'
-  rw [eLpNorm_congr_ae hae,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hf,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp)
-      (hint.pow_const _).aestronglyMeasurable]
-  simp only [ENNReal.toReal_ofNat]
-  rw [lintegral_prod _ hmeas]
-  congr 1
-  refine lintegral_congr fun t => ?_
-  simp only [eNorm_eq_self, Function.uncurry_apply_pair]
-  rw [← ENNReal.rpow_mul]
-  norm_num
-
-private theorem ph_slice_memLp {f : ℝ → E 3 → ℝ} (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
-    ∀ᵐ t ∂(TM T), MemLp (f t) 2 (OM Ω) := by
-  have h : eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) < ⊤ := by
-    rw [← ph_eLpNorm_uncurry hf.aestronglyMeasurable]
-    exact hf
-  have h1 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by simp) (by simp) h
-  have h2 := ae_lt_top' ((MemLp.aestronglyMeasurable h).eNorm.pow_const _) h1.ne
-  filter_upwards [h2] with t ht
-  simp only [eNorm_eq_self, ENNReal.toReal_ofNat] at ht
-  exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).mp ht
 
 /-- Fubini for a function on the cylinder and a bounded function of time. -/
 private theorem ph_fubini {H : ℝ → E 3 → ℝ} (hH : Integrable (Function.uncurry H) (QM Ω T))
@@ -6014,60 +5873,6 @@ private theorem ph_ws_conv (hΩb : Bornology.IsBounded Ω) {q r : ℝ≥0∞}
       _ = ε := ENNReal.add_thirds ε
 
 /-- Slices of a function on the cylinder have measurable `L²` norms. -/
-private theorem ph_aesm_norm {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    AEStronglyMeasurable (fun t => eLpNorm (f t) 2 (OM Ω)) (TM T) := by
-  rw [ph_QM_eq] at hf
-  have hae : (fun t => eLpNorm (f t) 2 (OM Ω)) =ᵐ[TM T]
-      fun t => (∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) ^ (1 / 2 : ℝ) := by
-    filter_upwards [hf.prodMk_left] with t ht
-    have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal (μ := OM Ω) (f := f t) (p := 2) (by simp)
-      (by simp) ht
-    simpa using h
-  have hmeas : AEMeasurable (fun z : ℝ × E 3 => ‖Function.uncurry f z‖ₑ ^ (2 : ℝ))
-      ((TM T).prod (OM Ω)) := hf.eNorm.pow_const _
-  have hint : AEMeasurable (fun t => ∫⁻ x, ‖f t x‖ₑ ^ (2 : ℝ) ∂(OM Ω)) (TM T) :=
-    hmeas.lintegral_prod_right'
-  exact (hint.pow_const _).aestronglyMeasurable.congr hae.symm
-
-private theorem ph_mem_multiIndices {k : ℕ} {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
-    α ∈ multiIndices 3 k := by
-  simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
-  exact ⟨fun i => Nat.lt_succ_of_le
-    ((Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (Finset.mem_univ i)).trans hα), hα⟩
-
-private theorem ph_norm_le_witness {k : ℕ} {p : ℝ≥0∞} {D : (Fin 3 → ℕ) → E 3 → ℝ}
-    {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
-    eLpNorm (D α) p (OM Ω) ≤ witnessSobolevNorm k p Ω D :=
-  Finset.single_le_sum (f := fun α => eLpNorm (D α) p (OM Ω)) (fun _ _ => zero_le)
-    (ph_mem_multiIndices hα)
-
-private theorem ph_self_le_witness (hΩ : IsOpen Ω) {k : ℕ} {p : ℝ≥0∞} {u : E 3 → ℝ}
-    {D : (Fin 3 → ℕ) → E 3 → ℝ} (h : IsSobolevWitness k p Ω u D) :
-    eLpNorm u p (OM Ω) ≤ witnessSobolevNorm k p Ω D := by
-  have h0 := (h.2 0 (by simp)).2
-  have h1 : D 0 =ᵐ[OM Ω] u := weakDeriv_unique hΩ h0
-    (MathlibExt.Analysis.PDE.CylinderSobolev.isWeakDerivOn_zero_self h0.1)
-  rw [← eLpNorm_congr_ae h1]
-  exact ph_norm_le_witness (by simp)
-
-private theorem ph_deriv_le {k : ℕ} {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
-    (h : IsBochnerSobolev k 2 2 Ω T u D) {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
-    eLpNorm (Function.uncurry (D α)) 2 (QM Ω T) ≤ bochnerSobolevNorm k 2 2 Ω T D := by
-  rw [ph_eLpNorm_uncurry (h.2.1 α hα)]
-  refine eLpNorm_mono_eNorm (ph_aesm_norm (h.2.1 α hα)) fun t => ?_
-  simp only [eNorm_eq_self]
-  exact ph_norm_le_witness (D := fun α => D α t) hα
-
-private theorem ph_self_le (hΩ : IsOpen Ω) {k : ℕ} {u : ℝ → E 3 → ℝ}
-    {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (h : IsBochnerSobolev k 2 2 Ω T u D) :
-    eLpNorm (Function.uncurry u) 2 (QM Ω T) ≤ bochnerSobolevNorm k 2 2 Ω T D := by
-  rw [ph_eLpNorm_uncurry h.1]
-  refine eLpNorm_mono_eNorm_ae (ph_aesm_norm h.1) ?_
-  filter_upwards [h.2.2.1] with t ht
-  simp only [eNorm_eq_self]
-  exact ph_self_le_witness hΩ ht
-
 private theorem ph_single_sum (i : Fin 3) : ∑ j, (Pi.single i 1 : Fin 3 → ℕ) j = 1 := by
   simp
 
@@ -6107,7 +5912,7 @@ private theorem ph_bounds {M : Model 3} {K : ℝ} (hK : 0 < K) {χs bs : ℕ →
     exact le_add_self
   · refine le_add_left ?_
     rw [ENNReal.le_div_iff_mul_le (Or.inl hκ) (Or.inl ENNReal.ofReal_ne_top), mul_comm,
-      ph_eLpNorm_uncurry ((S n).v_l2 i).1]
+      eLpNorm_two_qm_eq ((S n).v_l2 i).1]
     refine le_trans ?_ (le_add_self.trans h)
     gcongr
     refine le_trans ?_ (le_add_right (le_add_right (le_add_right le_rfl)))
@@ -6238,7 +6043,7 @@ private theorem ph_time_holder {k : ℕ} {q c : ℝ≥0∞} (hc : c ≠ ⊤) {u 
       c * (bochnerSobolevNorm k 2 2 Ω T D * eLpNorm (Function.uncurry b) 2 (QM Ω T)) := by
   have mW : AEStronglyMeasurable (fun t => witnessSobolevNorm k 2 Ω fun α => D α t) (TM T) :=
     MemLp.aestronglyMeasurable hu.2.2.2
-  have mb := ph_aesm_norm hb
+  have mb := (aeMeasurable_slice_norm_two hb).aestronglyMeasurable
   calc _ ≤ ∫⁻ t, c * ((witnessSobolevNorm k 2 Ω fun α => D α t) * eLpNorm (b t) 2 (OM Ω))
           ∂(TM T) := by
         refine lintegral_mono_ae ?_
@@ -6249,7 +6054,7 @@ private theorem ph_time_holder {k : ℕ} {q c : ℝ≥0∞} (hc : c ≠ ⊤) {u 
         lintegral_const_mul' _ _ hc
     _ ≤ _ := by
         gcongr
-        rw [ph_eLpNorm_uncurry hb, bochnerSobolevNorm,
+        rw [eLpNorm_two_qm_eq hb, bochnerSobolevNorm,
           eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) mW,
           eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) mb]
         simp only [eNorm_eq_self, ENNReal.toReal_ofNat]
@@ -6328,7 +6133,7 @@ private theorem ph_witness_norm_mono {k l : ℕ} (hkl : l ≤ k) {q : ℝ≥0∞
     {D : (Fin 3 → ℕ) → E 3 → ℝ} : witnessSobolevNorm l q Ω D ≤ witnessSobolevNorm k q Ω D := by
   refine Finset.sum_le_sum_of_subset fun α hα => ?_
   simp only [multiIndices, Finset.mem_filter] at hα
-  exact ph_mem_multiIndices (hα.2.trans hkl)
+  exact pf_mem_multi (hα.2.trans hkl)
 
 /-- `L²(0, T; H³)` functions times `L²` functions are integrable in time with values in `L²`. -/
 private theorem ph_time_φ (hΩ : IsBoundedC3Domain Ω) :
@@ -6386,7 +6191,7 @@ private theorem ph_ws_convection (hΩ : IsBoundedC3Domain Ω) {q r : ℝ≥0∞}
 private theorem ph_memLp_self (hΩ : IsBoundedC3Domain Ω) {k : ℕ} {u : ℝ → E 3 → ℝ}
     {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (h : IsBochnerSobolev k 2 2 Ω T u D) :
     MemLp (Function.uncurry u) 2 (QM Ω T) :=
-  (ph_self_le hΩ.2.2.1 h).trans_lt h.2.2.2
+  pg_memLp_u hΩ.2.2.1 h
 
 private theorem ph_ws_conv_φ (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K) {C : ℝ≥0∞}
     (hC : C ≠ ⊤) (hbound : ∀ n, (S n).normSum ≤ C) (P : Pack S φ μ σ p v Dφ Dμ Dσ Dp Dv)
@@ -6494,13 +6299,13 @@ private theorem limit_φt (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K)
   obtain ⟨C', hC', hb⟩ := ph_bounds hK hC hbound
   have hs : ∀ i : Fin 3, ∑ j, (Pi.single i 1 : Fin 3 → ℕ) j ≤ 1 := fun i => (ph_single_sum i).le
   have h1 := (ph_ws_local (T := T) hΩ (hχ 0) hC'
-    (fun n => (ph_self_le hΩ.2.2.1 (S n).φ_l2_h3).trans (hb n).1)
-    (fun n => (ph_self_le hΩ.2.2.1 (S n).σ_l2_h1).trans (hb n).2.1)
-    (fun n => (ph_self_le hΩ.2.2.1 (S n).μ_l2_h1).trans (hb n).2.2.1)
+    (fun n => (pg_bound_u hΩ.2.2.1 (S n).φ_l2_h3).trans (hb n).1)
+    (fun n => (pg_bound_u hΩ.2.2.1 (S n).σ_l2_h1).trans (hb n).2.1)
+    (fun n => (pg_bound_u hΩ.2.2.1 (S n).μ_l2_h1).trans (hb n).2.2.1)
     (w := fun n i => (S n).Dμ (Pi.single i 1))
-    (fun n i => (ph_deriv_le (S n).μ_l2_h1 (hs i)).trans (hb n).2.2.1) P.aφ P.aσ
+    (fun n i => (pg_bound (S n).μ_l2_h1 (hs i)).trans (hb n).2.2.1) P.aφ P.aσ
     (ph_memLp_self hΩ P.bμ) (w₀ := fun i => Dμ (Pi.single i 1))
-    (fun i => (ph_deriv_le P.bμ (hs i)).trans_lt P.bμ.2.2.2) P.wμ (fun i => P.wDμ _ (hs i))
+    (fun i => pg_memLp_D P.bμ (hs i)) P.wμ (fun i => P.wDμ _ (hs i))
     hζ).add (ph_ws_conv_φ hΩ hK hC hbound P hζ)
   intro θ hθ hB
   refine (h1.wTend θ hθ hB).congr fun n => ?_
@@ -6520,7 +6325,7 @@ private theorem rhsφ_integrable (hΩ : IsBoundedC3Domain Ω) {χ : ℝ}
   have mσ := ph_memLp_self hΩ P.bσ1
   have mμ := ph_memLp_self hΩ P.bμ
   have mDμ : ∀ i : Fin 3, MemLp (Function.uncurry (Dμ (Pi.single i 1))) 2 (QM Ω T) :=
-    fun i => (ph_deriv_le P.bμ (hs i)).trans_lt P.bμ.2.2.2
+    fun i => pg_memLp_D P.bμ (hs i)
   have h1 := ph_ws_local (T := T) hΩ hχ (f := fun _ => φ) (h := fun _ => σ) (m := fun _ => μ)
     (f₀ := φ) (h₀ := σ) (w := fun _ i => Dμ (Pi.single i 1)) (w₀ := fun i => Dμ (Pi.single i 1))
     (C := eLpNorm (Function.uncurry φ) 2 (QM Ω T) + eLpNorm (Function.uncurry σ) 2 (QM Ω T) +
@@ -6560,7 +6365,7 @@ private theorem rhsφ_continuous (hΩ : IsBoundedC3Domain Ω) {χ : ℝ}
     -, hR₀, -, -, hG, -⟩ := hχ
   obtain ⟨c, hc, h⟩ := exists_linfty_bound (isBoundedLipschitzDomain_of_c3 hΩ) hΩ.1.nonempty
   have hv : ∀ᵐ t ∂(TM T), ∀ i, MemLp (v i t) 2 (OM Ω) :=
-    ae_all_iff.2 fun i => ph_slice_memLp (P.mv i)
+    ae_all_iff.2 fun i => ae_memLp_slice (P.mv i)
   filter_upwards [P.bφ3.2.2.1, P.bσ1.2.2.1, P.bμ.2.2.1, hv] with t tφ tσ tμ tv
   have mφ : MemLp (φ t) ⊤ (OM Ω) :=
     (h _ _ (ph_witness_mono (by norm_num) tφ)).trans_lt (ENNReal.mul_lt_top hc.lt_top
@@ -6607,70 +6412,6 @@ end PartH1
 
 section PartH2
 variable {M : Model 3} {K : ℝ} {Ω : Set (E 3)} {T : ℝ}
-
-private theorem pr_slice_aesm {f : ℝ × E 3 → ℝ} (hf : AEStronglyMeasurable f (QM Ω T)) :
-    ∀ᵐ t ∂(TM T), AEStronglyMeasurable (fun x => f (t, x)) (OM Ω) := by
-  rw [ph_QM_eq] at hf
-  exact hf.prodMk_left
-
-/-- The square norm on the cylinder is an iterated norm. -/
-private theorem pr_lintegral_sq {f : ℝ × E 3 → ℝ} (hf : AEStronglyMeasurable f (QM Ω T)) :
-    ∫⁻ t, eLpNorm (fun x => f (t, x)) 2 (OM Ω) ^ (2 : ℝ) ∂(TM T) =
-      eLpNorm f 2 (QM Ω T) ^ (2 : ℝ) := by
-  have h2 : ((2 : NNReal) : ℝ≥0∞) = 2 := by norm_num
-  have h := eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero hf
-  rw [h2] at h
-  norm_num at h
-  have h0 := hf
-  rw [ph_QM_eq] at h0
-  norm_num
-  rw [h, ph_QM_eq, lintegral_prod _ (h0.eNorm.pow_const _)]
-  refine lintegral_congr_ae ?_
-  filter_upwards [pr_slice_aesm hf] with t ht
-  have h' := eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero ht
-  rw [h2] at h'
-  norm_num at h'
-  exact h'
-
-private theorem pr_witness_zero (hΩ : IsOpen Ω) {k : ℕ} {q : ℝ≥0∞} {u : E 3 → ℝ}
-    {D : (Fin 3 → ℕ) → E 3 → ℝ} (h : IsSobolevWitness k q Ω u D) : u =ᵐ[OM Ω] D 0 := by
-  have h0 := (h.2 0 (by simp)).2
-  exact weakDeriv_unique hΩ
-    (MathlibExt.Analysis.PDE.CylinderSobolev.isWeakDerivOn_zero_self h0.1) h0
-
-private theorem pr_mem_multi {k : ℕ} {α : Fin 3 → ℕ} (h : ∑ i, α i ≤ k) :
-    α ∈ multiIndices 3 k := by
-  simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
-  exact ⟨fun i => Nat.lt_succ_of_le
-    ((Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (Finset.mem_univ i)).trans h), h⟩
-
-private theorem pr_le_witness {k : ℕ} {q : ℝ≥0∞} {D : (Fin 3 → ℕ) → E 3 → ℝ}
-    {α : Fin 3 → ℕ} (h : ∑ i, α i ≤ k) :
-    eLpNorm (D α) q (OM Ω) ≤ witnessSobolevNorm k q Ω D :=
-  Finset.single_le_sum (f := fun α => eLpNorm (D α) q (OM Ω)) (fun _ _ => zero_le)
-    (pr_mem_multi h)
-
-private theorem pr_bochner_D_le {k : ℕ} {u : ℝ → E 3 → ℝ} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
-    (h : IsBochnerSobolev k 2 2 Ω T u D) {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k) :
-    eLpNorm (Function.uncurry (D α)) 2 (QM Ω T) ≤ bochnerSobolevNorm k 2 2 Ω T D := by
-  have hm := aestronglyMeasurable_of_eLpNorm_ne_top h.2.2.2.ne
-  have h2 : ((2 : NNReal) : ℝ≥0∞) = 2 := by norm_num
-  have h' := eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero hm
-  rw [h2] at h'
-  rw [← ENNReal.rpow_le_rpow_iff (z := 2) (by norm_num), ← pr_lintegral_sq (h.2.1 α hα)]
-  unfold bochnerSobolevNorm
-  refine le_trans ?_ h'.ge
-  refine lintegral_mono fun t => ?_
-  exact ENNReal.rpow_le_rpow (pr_le_witness (D := fun α => D α t) hα) (by norm_num)
-
-private theorem pr_bochner_u_le (hΩ : IsOpen Ω) {k : ℕ} {u : ℝ → E 3 → ℝ}
-    {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (h : IsBochnerSobolev k 2 2 Ω T u D) :
-    eLpNorm (Function.uncurry u) 2 (QM Ω T) ≤ bochnerSobolevNorm k 2 2 Ω T D := by
-  refine le_trans (le_of_eq ?_) (pr_bochner_D_le h (α := 0) (by simp))
-  rw [ph_eLpNorm_uncurry h.1, ph_eLpNorm_uncurry (h.2.1 0 (by simp))]
-  refine eLpNorm_congr_ae ?_
-  filter_upwards [h.2.2.1] with t ht
-  exact eLpNorm_congr_ae (pr_witness_zero hΩ ht)
 
 /-! The convection term is integrable. -/
 
@@ -6728,28 +6469,19 @@ private theorem pr_mul_le_sq (a b : ℝ≥0∞) : a * b ≤ a ^ (2 : ℝ) + b ^ 
       _ = a ^ 2 := (sq a).symm
       _ ≤ _ := le_self_add
 
-private theorem pr_lintegral_sq_lt {f : ℝ → E 3 → ℝ}
-    (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
-    ∫⁻ t, eLpNorm (f t) 2 (OM Ω) ^ (2 : ℝ) ∂(TM T) < ⊤ := by
-  have h := pr_lintegral_sq hf.aestronglyMeasurable
-  simp only [Function.uncurry_apply_pair] at h
-  rw [h]
-  exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hf.ne
-
 private theorem pr_conv_slices {f g : ℝ → E 3 → ℝ}
     (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) (hg : MemLp (Function.uncurry g) 2 (QM Ω T))
     (h : ∫⁻ t, eLpNorm (f t) (10 / 3) (OM Ω) ^ (2 : ℝ) ∂(TM T) < ⊤) :
     ∫⁻ t, eLpNorm (fun x => f t x * g t x) (5 / 4) (OM Ω) ∂(TM T) < ⊤ := by
   have := pr_holder2
-  have hm := pr_lintegral_sq_lt hg
-  have hma : AEMeasurable (fun t => eLpNorm (g t) 2 (OM Ω) ^ (2 : ℝ)) (TM T) := by
-    have h0 : eLpNorm (fun t => eLpNorm (g t) 2 (OM Ω)) 2 (TM T) < ⊤ := by
-      rw [← ph_eLpNorm_uncurry hg.aestronglyMeasurable]
-      exact hg
-    exact (MemLp.aestronglyMeasurable h0).aemeasurable.pow_const _
+  have hnorm := memLp_slice_norm hg
+  have hm : ∫⁻ t, eLpNorm (g t) 2 (OM Ω) ^ (2 : ℝ) ∂(TM T) < ⊤ := by
+    simpa using lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+      hnorm.eLpNorm_lt_top
+  have hma := hnorm.aestronglyMeasurable.aemeasurable.pow_const (2 : ℝ)
   refine lt_of_le_of_lt (b := ∫⁻ t, (eLpNorm (f t) (10 / 3) (OM Ω) ^ (2 : ℝ) +
     eLpNorm (g t) 2 (OM Ω) ^ (2 : ℝ)) ∂(TM T)) (lintegral_mono_ae ?_) ?_
-  · filter_upwards [ph_slice_memLp hf, ph_slice_memLp hg] with t h1 h2
+  · filter_upwards [ae_memLp_slice hf, ae_memLp_slice hg] with t h1 h2
     refine le_trans ?_ (pr_mul_le_sq _ _)
     exact eLpNorm_smul_le_mul_eLpNorm (r := 5 / 4) (p := 10 / 3) (q := 2)
       h1.aestronglyMeasurable h2.aestronglyMeasurable
@@ -6888,16 +6620,12 @@ private theorem pr_sum_single (i : Fin 3) : ∑ j, (Pi.single i 1 : Fin 3 → �
 private theorem pr_lev_sol (hΩ : IsBoundedC3Domain Ω) {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ}
     {v : Fin 3 → ℝ → E 3 → ℝ} (S : RS M K χ b Ω T φ μ σ p v) :
     PrLev Ω T φ μ σ v S.Dφ S.Dσ where
-  mφ := (pr_bochner_u_le hΩ.2.2.1 S.φ_l2_h3).trans_lt S.φ_l2_h3.2.2.2
-  mμ := (pr_bochner_u_le hΩ.2.2.1 S.μ_l2_h1).trans_lt S.μ_l2_h1.2.2.2
-  mσ := (pr_bochner_u_le hΩ.2.2.1 S.σ_l2_h1).trans_lt S.σ_l2_h1.2.2.2
-  mv i := by
-    unfold MemLp
-    rw [ph_eLpNorm_uncurry (S.v_l2 i).1]
-    exact (S.v_l2 i).2
-  mDφ i := (pr_bochner_D_le S.φ_l2_h3 (by rw [pr_sum_single]; norm_num)).trans_lt
-    S.φ_l2_h3.2.2.2
-  mDσ i := (pr_bochner_D_le S.σ_l2_h1 (pr_sum_single i).le).trans_lt S.σ_l2_h1.2.2.2
+  mφ := pg_memLp_u hΩ.2.2.1 S.φ_l2_h3
+  mμ := pg_memLp_u hΩ.2.2.1 S.μ_l2_h1
+  mσ := pg_memLp_u hΩ.2.2.1 S.σ_l2_h1
+  mv i := pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2
+  mDφ i := pg_memLp_D S.φ_l2_h3 (by rw [pr_sum_single]; norm_num)
+  mDσ i := pg_memLp_D S.σ_l2_h1 (pr_sum_single i).le
   l103 := pr_l103_time (isBoundedLipschitzDomain_of_c3 hΩ) S.σ_l2_h1
 
 variable {χs bs : ℕ → ℝ} {φs μs σs ps : ℕ → ℝ → E 3 → ℝ} {vs : ℕ → Fin 3 → ℝ → E 3 → ℝ}
@@ -6907,12 +6635,12 @@ variable {χs bs : ℕ → ℝ} {φs μs σs ps : ℕ → ℝ → E 3 → ℝ} {
 
 private theorem pr_lev_limit (hΩ : IsBoundedC3Domain Ω) (P : Pack S φ μ σ p v Dφ Dμ Dσ Dp Dv) :
     PrLev Ω T φ μ σ v Dφ Dσ where
-  mφ := (pr_bochner_u_le hΩ.2.2.1 P.bφ3).trans_lt P.bφ3.2.2.2
-  mμ := (pr_bochner_u_le hΩ.2.2.1 P.bμ).trans_lt P.bμ.2.2.2
-  mσ := (pr_bochner_u_le hΩ.2.2.1 P.bσ1).trans_lt P.bσ1.2.2.2
+  mφ := pg_memLp_u hΩ.2.2.1 P.bφ3
+  mμ := pg_memLp_u hΩ.2.2.1 P.bμ
+  mσ := pg_memLp_u hΩ.2.2.1 P.bσ1
   mv := P.mv
-  mDφ i := (pr_bochner_D_le P.bφ3 (by rw [pr_sum_single]; norm_num)).trans_lt P.bφ3.2.2.2
-  mDσ i := (pr_bochner_D_le P.bσ1 (pr_sum_single i).le).trans_lt P.bσ1.2.2.2
+  mDφ i := pg_memLp_D P.bφ3 (by rw [pr_sum_single]; norm_num)
+  mDσ i := pg_memLp_D P.bσ1 (pr_sum_single i).le
   l103 := pr_l103_time (isBoundedLipschitzDomain_of_c3 hΩ) P.bσ1
 
 private theorem pr_conv_integrable {φ μ σ : ℝ → E 3 → ℝ} {v : Fin 3 → ℝ → E 3 → ℝ}
@@ -7024,17 +6752,17 @@ private theorem pr_rhs_ws (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K)
     hΘ.comp_aestronglyMeasurable
       ((Ln n).mφ.aestronglyMeasurable.prodMk (Ln n).mσ.aestronglyMeasurable)
   have b1 : ∀ n (i : Fin 3), eLpNorm (Function.uncurry ((S n).Dσ (Pi.single i 1))) 2 (QM Ω T) ≤
-      C := fun n i => (pr_bochner_D_le (S n).σ_l2_h1 (pr_sum_single i).le).trans
+      C := fun n i => (pg_bound (S n).σ_l2_h1 (pr_sum_single i).le).trans
     (pr_bounds (S n) (hbound n)).2.1
   have b2 : ∀ n (i : Fin 3), eLpNorm (Function.uncurry ((S n).Dφ (Pi.single i 1))) 2 (QM Ω T) ≤
-      C := fun n i => (pr_bochner_D_le (S n).φ_l2_h3 (by rw [pr_sum_single]; norm_num)).trans
+      C := fun n i => (pg_bound (S n).φ_l2_h3 (by rw [pr_sum_single]; norm_num)).trans
     (pr_bounds (S n) (hbound n)).1
   have bφ : ∀ n, eLpNorm (Function.uncurry (φs n)) 2 (QM Ω T) ≤ C := fun n =>
-    (pr_bochner_u_le hO (S n).φ_l2_h3).trans (pr_bounds (S n) (hbound n)).1
+    (pg_bound_u hO (S n).φ_l2_h3).trans (pr_bounds (S n) (hbound n)).1
   have bσ : ∀ n, eLpNorm (Function.uncurry (σs n)) 2 (QM Ω T) ≤ C := fun n =>
-    (pr_bochner_u_le hO (S n).σ_l2_h1).trans (pr_bounds (S n) (hbound n)).2.1
+    (pg_bound_u hO (S n).σ_l2_h1).trans (pr_bounds (S n) (hbound n)).2.1
   have bμ : ∀ n, eLpNorm (Function.uncurry (μs n)) 2 (QM Ω T) ≤ C := fun n =>
-    (pr_bochner_u_le hO (S n).μ_l2_h1).trans (pr_bounds (S n) (hbound n)).2.2.1
+    (pg_bound_u hO (S n).μ_l2_h1).trans (pr_bounds (S n) (hbound n)).2.2.1
   have hNC : ENNReal.ofReal N * C ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC
   have hRC : ENNReal.ofReal R * C ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC
   have an : ∀ᵐ z ∂(QM Ω T), Tendsto (fun n => M.n (φs n z.1 z.2)) atTop
@@ -7114,13 +6842,13 @@ private theorem rhsσ_continuous (hΩ : IsBoundedC3Domain Ω) {χ : ℝ}
       refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
       refine ((hb' _ _ ht).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)).ne
       exact ENNReal.sum_lt_top.mpr fun α hα => (ht.2 α (Finset.mem_filter.mp hα).2).1
-    filter_upwards [hae, ph_slice_memLp (L.mv i)] with t ht hv
+    filter_upwards [hae, ae_memLp_slice (L.mv i)] with t ht hv
     have := pr_holder2
     have hσ : MemLp (σ t) (10 / 3) (OM Ω) :=
       (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).mp ht
     exact hσ.mul hv
-  filter_upwards [hc, ae_all_iff.mpr fun i => ph_slice_memLp (m1 i), ph_slice_memLp m3,
-    ph_slice_memLp m4] with t h0 h1 h3 h4
+  filter_upwards [hc, ae_all_iff.mpr fun i => ae_memLp_slice (m1 i), ae_memLp_slice m3,
+    ae_memLp_slice m4] with t h0 h1 h3 h4
   have e54 : ∀ {f : E 3 → ℝ}, MemLp f 2 (OM Ω) → MemLp f (5 / 4) (OM Ω) := fun hf =>
     hf.mono_exponent (by
       rw [ENNReal.div_le_iff (by norm_num) (by norm_num)]
@@ -7505,40 +7233,6 @@ private theorem isFiniteMeasure_qm (hb : Bornology.IsBounded Ω) : IsFiniteMeasu
   rw [qm_eq_prod]
   infer_instance
 
-private theorem ae_slice_aesm {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) :
-    ∀ᵐ t ∂(TM T), AEStronglyMeasurable (f t) (OM Ω) := by
-  rw [qm_eq_prod] at hf
-  exact hf.prodMk_left
-
-private theorem aemeasurable_slice_eLpNorm {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) {p : ℝ≥0∞} (h0 : p ≠ 0)
-    (ht : p ≠ ⊤) : AEMeasurable (fun t => eLpNorm (f t) p (OM Ω)) (TM T) := by
-  have hs := ae_slice_aesm hf
-  rw [qm_eq_prod] at hf
-  have h : AEMeasurable (fun t => ∫⁻ x, ‖f t x‖ₑ ^ p.toReal ∂(OM Ω)) (TM T) :=
-    (hf.eNorm.pow_const p.toReal).lintegral_prod_right'
-  refine (h.pow_const (1 / p.toReal)).congr ?_
-  filter_upwards [hs] with t hst
-  exact (eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hst).symm
-
-private theorem eLpNorm_qm_eq {f : ℝ → E 3 → ℝ}
-    (hf : AEStronglyMeasurable (Function.uncurry f) (QM Ω T)) {p : ℝ≥0∞} (h0 : p ≠ 0)
-    (ht : p ≠ ⊤) : eLpNorm (Function.uncurry f) p (QM Ω T) =
-      eLpNorm (fun t => eLpNorm (f t) p (OM Ω)) p (TM T) := by
-  have hp : 0 < p.toReal := ENNReal.toReal_pos h0 ht
-  have hs := ae_slice_aesm hf
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hf, eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht
-    (aemeasurable_slice_eLpNorm hf h0 ht).aestronglyMeasurable]
-  rw [qm_eq_prod] at hf ⊢
-  rw [lintegral_prod _ (hf.eNorm.pow_const p.toReal)]
-  congr 1
-  refine lintegral_congr_ae ?_
-  filter_upwards [hs] with t hst
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hst, eNorm_eq_self, ← ENNReal.rpow_mul,
-    one_div_mul_cancel hp.ne', ENNReal.rpow_one]
-  rfl
-
 /-- The `L^{8/7}` norm on the cylinder is controlled by the norm of `L^s(0, T; L²(Ω))`. -/
 private theorem exists_low_bound (hb : Bornology.IsBounded Ω) (T : ℝ) {s : ℝ≥0∞}
     (hs : 8 / 7 ≤ s) : ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ f : ℝ → E 3 → ℝ,
@@ -7573,7 +7267,7 @@ private theorem exists_low_bound (hb : Bornology.IsBounded Ω) (T : ℝ) {s : �
         rw [eNorm_eq_self, eNorm_eq_self, mul_comm]
         exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ h2 htt
     _ ≤ a * eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) (8 / 7) (TM T) := by
-        have hm2 := aemeasurable_slice_eLpNorm hf (p := 2) (by norm_num) (by norm_num)
+        have hm2 := aeMeasurable_slice_norm_two hf
         rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht (hm2.const_mul a).aestronglyMeasurable,
           eLpNorm_eq_lintegral_rpow_eNorm_toReal h0 ht hm2.aestronglyMeasurable]
         simp only [eNorm_eq_self, he]
@@ -7584,23 +7278,8 @@ private theorem exists_low_bound (hb : Bornology.IsBounded Ω) (T : ℝ) {s : �
     _ ≤ a * (eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) s (TM T) * c) := by
         gcongr
         exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ hs
-          (aemeasurable_slice_eLpNorm hf (by norm_num) (by norm_num)).aestronglyMeasurable
+          (aeMeasurable_slice_norm_two hf).aestronglyMeasurable
     _ = a * c * eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) s (TM T) := by ring
-
-private theorem single_le_bochner {k : ℕ} {s : ℝ≥0∞} {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ}
-    {α : Fin 3 → ℕ} (hα : ∑ i, α i ≤ k)
-    (hm : AEStronglyMeasurable (Function.uncurry (D α)) (QM Ω T)) :
-    eLpNorm (fun t => eLpNorm (D α t) 2 (OM Ω)) s (TM T) ≤ bochnerSobolevNorm k 2 s Ω T D := by
-  refine eLpNorm_mono_eNorm_ae
-    (aemeasurable_slice_eLpNorm hm (by norm_num) (by norm_num)).aestronglyMeasurable
-    (ae_of_all _ fun t => ?_)
-  rw [eNorm_eq_self, eNorm_eq_self]
-  have hmem : α ∈ multiIndices 3 k := by
-    simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
-    exact ⟨fun i => Nat.lt_succ_of_le ((Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-      (Finset.mem_univ i)).trans hα), hα⟩
-  exact Finset.single_le_sum (f := fun α => eLpNorm (D α t) 2 (volume.restrict Ω))
-    (fun _ _ => zero_le) hmem
 
 private theorem witness_zero_ae (hΩ : IsOpen Ω) {k : ℕ} {u : E 3 → ℝ}
     {D : (Fin 3 → ℕ) → E 3 → ℝ} (h : IsSobolevWitness k 2 Ω u D) : D 0 =ᵐ[OM Ω] u :=
@@ -7628,7 +7307,7 @@ private theorem aesm_witnessNorm {k : ℕ} {D : (Fin 3 → ℕ) → ℝ → E 3 
   refine AEMeasurable.aestronglyMeasurable ?_
   unfold witnessSobolevNorm
   refine Finset.aemeasurable_fun_sum _ fun α hα => ?_
-  exact aemeasurable_slice_eLpNorm (hm α (Finset.mem_filter.mp hα).2) (by norm_num) (by norm_num)
+  exact aeMeasurable_slice_norm_two (hm α (Finset.mem_filter.mp hα).2)
 
 private theorem bochner_mono_order {j k : ℕ} (h : j ≤ k) {s : ℝ≥0∞} {u : ℝ → E 3 → ℝ}
     {D : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (hu : IsBochnerSobolev k 2 s Ω T u D) :
@@ -7885,13 +7564,6 @@ private theorem ae_slice_le_of_top {f : ℝ → E 3 → ℝ} {C : ℝ≥0∞}
   · rw [eLpNorm_of_not_aestronglyMeasurable hm, top_le_iff] at h
     simp [h]
 
-private theorem memLp_qm_of_slices {f : ℝ → E 3 → ℝ}
-    (hm : AEStronglyMeasurable (Function.uncurry f) (QM Ω T))
-    (h : eLpNorm (fun t => eLpNorm (f t) 2 (OM Ω)) 2 (TM T) < ⊤) :
-    MemLp (Function.uncurry f) 2 (QM Ω T) := by
-  rw [memLp_iff, eLpNorm_qm_eq hm (by norm_num) (by norm_num)]
-  exact h
-
 variable {χs bs : ℕ → ℝ} {φs μs σs ps : ℕ → ℝ → E 3 → ℝ} {vs : ℕ → Fin 3 → ℝ → E 3 → ℝ}
 
 private theorem exists_pack (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K)
@@ -7996,13 +7668,13 @@ private theorem exists_pack (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K)
     intro i
     refine (wTend_eLpNorm_le (C := C') (by norm_num) (fun n => ((S (n₁ (n₂ n))).v_l2 i).1)
       (h₅ i).1 hC'top (fun n => ?_) (h₅ i).2.2.1).trans_lt hC'top.lt_top
-    rw [eLpNorm_qm_eq ((S (n₁ (n₂ n))).v_l2 i).1 (by norm_num) (by norm_num)]
+    rw [eLpNorm_two_qm_eq ((S (n₁ (n₂ n))).v_l2 i).1]
     exact ((hB _).2.1 i).trans hKC'
   have hone : ∀ i : Fin 3, ∑ j, (Pi.single i 1 : Fin 3 → ℕ) j ≤ 1 := by simp
   have mφ : MemLp (Function.uncurry φ) 2 (QM Ω T) :=
-    memLp_qm_of_slices bφ3.1 ((fun_le_bochner hO bφ3).trans_lt bφ3.2.2.2)
+    pg_memLp_u hO bφ3
   have mσ : MemLp (Function.uncurry σ) 2 (QM Ω T) :=
-    memLp_qm_of_slices bσ1.1 ((fun_le_bochner hO bσ1).trans_lt bσ1.2.2.2)
+    pg_memLp_u hO bσ1
   -- uniform bounds at almost every time
   have cφ : ∀ n, ∀ᵐ t ∂(TM T), eLpNorm (φs n t) 2 (OM Ω) ≤ C := fun n =>
     ae_slice_le_of_top ((fun_le_bochner hO (S n).φ_linfty_h1).trans (hB n).1.1)
@@ -8140,15 +7812,6 @@ private theorem limit_mean (hb : Bornology.IsBounded Ω) {ps : ℕ → ℝ → E
   · intro θ _ _
     exact tendsto_const_nhds
 
-private theorem l2_slices {f : ℝ → E 3 → ℝ} (hf : MemLp (Function.uncurry f) 2 (QM Ω T)) :
-    AEStronglyMeasurable (Function.uncurry f) (volume.restrict (Ioo 0 T ×ˢ Ω)) ∧
-      eLpNorm (fun t => eLpNorm (f t) 2 (volume.restrict Ω)) 2 (volume.restrict (Ioo 0 T)) <
-        ⊤ := by
-  refine ⟨hf.aestronglyMeasurable, ?_⟩
-  have h := hf
-  rw [memLp_iff, eLpNorm_qm_eq hf.aestronglyMeasurable (by norm_num) (by norm_num)] at h
-  exact h
-
 variable {M : Model 3} {K : ℝ} {χs bs : ℕ → ℝ} {φs μs σs ps : ℕ → ℝ → E 3 → ℝ}
   {vs : ℕ → Fin 3 → ℝ → E 3 → ℝ}
   {S : ∀ n, RS M K (χs n) (bs n) Ω T (φs n) (μs n) (σs n) (ps n) (vs n)}
@@ -8174,19 +7837,16 @@ private theorem exists_limit_solution (hΩ : IsBoundedC3Domain Ω) (hM : DataAss
     rw [ENNReal.lt_div_iff_mul_lt (by norm_num) (by norm_num)]; norm_num
   have h54 : (1 : ℝ≥0∞) < 5 / 4 := by
     rw [ENNReal.lt_div_iff_mul_lt (by norm_num) (by norm_num)]; norm_num
-  have h87 : (8 / 7 : ℝ≥0∞) ≤ 8 / 7 := le_rfl
-  have h87' : (1 : ℝ≥0∞) ≤ 8 / 7 := by
+  have h87 : (1 : ℝ≥0∞) ≤ 8 / 7 := by
     rw [ENNReal.le_div_iff_mul_le (by norm_num) (by norm_num)]; norm_num
   have mφ : MemLp (Function.uncurry φ) 2 (QM Ω T) :=
-    memLp_qm_of_slices P.bφ3.1 ((fun_le_bochner hO P.bφ3).trans_lt P.bφ3.2.2.2)
+    pg_memLp_u hO P.bφ3
   have mσ : MemLp (Function.uncurry σ) 2 (QM Ω T) :=
-    memLp_qm_of_slices P.bσ1.1 ((fun_le_bochner hO P.bσ1).trans_lt P.bσ1.2.2.2)
-  have nφ : ∀ n, eLpNorm (Function.uncurry (φs n)) 2 (QM Ω T) ≤ C := fun n => by
-    rw [eLpNorm_qm_eq (S n).φ_l2_h3.1 (by norm_num) (by norm_num)]
-    exact (fun_le_bochner hO (S n).φ_l2_h3).trans (hB n).1.2.1
-  have nσ : ∀ n, eLpNorm (Function.uncurry (σs n)) 2 (QM Ω T) ≤ C := fun n => by
-    rw [eLpNorm_qm_eq (S n).σ_l2_h1.1 (by norm_num) (by norm_num)]
-    exact (fun_le_bochner hO (S n).σ_l2_h1).trans (hB n).1.2.2.2.2.2.1
+    pg_memLp_u hO P.bσ1
+  have nφ : ∀ n, eLpNorm (Function.uncurry (φs n)) 2 (QM Ω T) ≤ C := fun n =>
+    (pg_bound_u hO (S n).φ_l2_h3).trans (hB n).1.2.1
+  have nσ : ∀ n, eLpNorm (Function.uncurry (σs n)) 2 (QM Ω T) ≤ C := fun n =>
+    (pg_bound_u hO (S n).σ_l2_h1).trans (hB n).1.2.2.2.2.2.1
   -- the functionals on the right-hand sides
   let F : ℝ → (E 3 → ℝ) → ((Fin 3 → ℕ) → E 3 → ℝ) → ℝ := fun t ζ D => rhsφ M Ω φ μ σ v Dμ t ζ D
   let G : ℝ → (E 3 → ℝ) → ((Fin 3 → ℕ) → E 3 → ℝ) → ℝ := fun t ζ D =>
@@ -8215,9 +7875,7 @@ private theorem exists_limit_solution (hΩ : IsBoundedC3Domain Ω) (hM : DataAss
   have hip : ∀ {q : ℝ → E 3 → ℝ} {Dq : (Fin 3 → ℕ) → ℝ → E 3 → ℝ},
       IsBochnerSobolev 2 2 (8 / 7) Ω T q Dq → Integrable (Function.uncurry q) (QM Ω T) := by
     intro q Dq h
-    obtain ⟨A, hA, hAb⟩ := exists_low_bound hbd T h87
-    refine MemLp.integrable h87' ((hAb q h.1).trans_lt (ENNReal.mul_lt_top hA.lt_top ?_))
-    exact (fun_le_bochner hO h).trans_lt h.2.2.2
+    exact integrable_of_slice_norm hbd h87 h.1 ((fun_le_bochner hO h).trans_lt h.2.2.2)
   have hvel := limit_velocity hΩ hχ0 hC hbound P
   let L : RS M K 0 0 Ω T φ μ σ p v :=
     { Dφ := Dφ
@@ -8242,7 +7900,7 @@ private theorem exists_limit_solution (hΩ : IsBoundedC3Domain Ω) (hM : DataAss
       μ_l2_h1 := P.bμ
       p_h1 := P.bp1
       p_mean := limit_mean hbd (fun n => hip (S n).p_h2) (hip P.bp2) (fun n => (S n).p_mean) P.wp
-      v_l2 := fun i => l2_slices (P.mv i)
+      v_l2 := fun i => ⟨(P.mv i).aestronglyMeasurable, (memLp_slice_norm (P.mv i)).eLpNorm_lt_top⟩
       eq_φ := ae_of_all _ fun t ζ Dζ h => pair_eq hO (by norm_num) hF h t
       eq_μ := limit_eq_μ hΩ hχ hχ0 hC hbound P
       eq_σ := ae_of_all _ fun t ζ Dζ g h _ => by
