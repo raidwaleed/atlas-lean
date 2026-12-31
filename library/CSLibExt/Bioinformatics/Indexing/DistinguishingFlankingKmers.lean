@@ -89,12 +89,8 @@ private theorem mem_deBruijnEdges_succ {k : ℕ} {s : List α} {e : List α × L
       ∃ p, p + k + 1 ≤ s.length ∧ e = ((s.drop p).take k, (s.drop (p + 1)).take k) := by
   simp only [deBruijnEdges, kmers, List.map_map, List.mem_map, List.mem_range, Function.comp_def,
     kmerEdge]
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    refine ⟨p, by omega, ?_⟩
-    rw [List.dropLast_take (by simp; omega), List.tail_take_eq_take_tail, List.tail_drop]
-    rfl
-  · rintro ⟨p, hp, rfl⟩
+  constructor <;> rintro ⟨p, hp, rfl⟩
+  all_goals
     refine ⟨p, by omega, ?_⟩
     rw [List.dropLast_take (by simp; omega), List.tail_take_eq_take_tail, List.tail_drop]
     rfl
@@ -144,6 +140,13 @@ theorem mem_kmerSet {k : ℕ} {S : List (List α)} {x : List α} :
     x ∈ kmerSet k S ↔ ∃ s ∈ S, x.length = k ∧ x <:+: s := by
   simp [kmerSet, mem_kmers_iff]
 
+private theorem take_drop_mem_kmerSet_of_infix {k p i j : ℕ} {s t : List α} {T : List (List α)}
+    (ht : t ∈ T) (hinf : s.extract i j <:+: t) (hi : i ≤ p) (hj : p + k ≤ j) (hjs : j ≤ s.length) :
+    (s.drop p).take k ∈ kmerSet k T := by
+  refine mem_kmerSet.mpr ⟨t, ht, by simp; omega, ?_⟩
+  rw [← extract_eq_take_drop']
+  exact (extract_infix_extract hi hj).trans hinf
+
 /-- **Distinguishing flanking k-mers.** Given a `k`-mer length `k`, target sequences `T` and a
 D-list `D` of background sequences, the distinguishing flanking `k`-mers (DFKs) come from the
 edges of the de Bruijn multigraphs of order `k + 1` of the sequences of `D`
@@ -167,8 +170,7 @@ theorem mem_distinguishingFlankingKmers {k : ℕ} {T D : List (List α)} {x : Li
   simp only [distinguishingFlankingKmers, List.mem_toFinset, List.mem_flatMap, List.mem_append]
   refine exists_congr fun s => and_congr_right fun _ => exists_congr fun e =>
     and_congr_right fun _ => or_congr ?_ ?_
-  · split_ifs with h <;> simp [h, eq_comm]
-  · split_ifs with h <;> simp [h, eq_comm]
+  all_goals split_ifs with h <;> simp [h, eq_comm]
 
 /-- **Distinguishing flanking k-mers flank maximal shared substrings.** A word `x` is a
 distinguishing flanking `k`-mer of the targets `T` and the D-list `D` exactly when `x` is not a
@@ -203,10 +205,7 @@ theorem mem_distinguishingFlankingKmers_iff_flank {k : ℕ} {T D : List (List α
       refine ⟨p + 1, j, by omega,
         ⟨by omega, hj₂, hj₃, fun _ t' ht' hinf => hu ?_, fun hjs t' ht' hinf => ?_⟩,
         Or.inl ⟨by omega, by simp⟩⟩
-      · refine mem_kmerSet.mpr ⟨t', ht', by simp; omega, ?_⟩
-        rw [← extract_eq_take_drop']
-        have hinf' : s.extract p j <:+: t' := by simpa using hinf
-        exact (extract_infix_extract (s := s) (i := p) (j := j) le_rfl (by omega)).trans hinf'
+      · exact take_drop_mem_kmerSet_of_infix ht' hinf (by omega) (by omega) hj₂
       · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) hjs ⟨t', ht', hinf⟩
     · -- `x` is downstream: extend the shared `k`-mer at `p` as far to the left as possible.
       refine ⟨hv, s, hs, ?_⟩
@@ -219,46 +218,32 @@ theorem mem_distinguishingFlankingKmers_iff_flank {k : ℕ} {T D : List (List α
         Or.inr ⟨by omega, ?_⟩⟩
       · exact Nat.find_min hQ (show Nat.find hQ - 1 < Nat.find hQ by omega)
           ⟨by omega, t', ht', hinf⟩
-      · refine mem_kmerSet.mpr ⟨t', ht', by simp; omega, ?_⟩
-        change (s.drop (p + 1)).take k <:+: t'
-        rw [← extract_eq_take_drop']
-        exact (extract_infix_extract (s := s) (i := Nat.find hQ) (j := p + k + 1) (i' := p + 1)
-          (j' := p + 1 + k) (by omega) (by omega)).trans hinf
+      · exact take_drop_mem_kmerSet_of_infix ht' hinf (by omega) (by omega) hp
       · rw [show p + k + 1 - k = p + 1 by omega, show p + k + 1 = p + 1 + k by omega,
           extract_eq_take_drop']
   · rintro ⟨hx, s, hs, i, j, hij, ⟨-, hjs, ⟨t, ht, hinf⟩, -, -⟩, h⟩
     refine mem_distinguishingFlankingKmers.mpr ⟨s, hs, ?_⟩
     rcases h with ⟨hi, rfl⟩ | ⟨hj, rfl⟩
-    · have hx' : (s.drop (i - 1)).take k ∉ kmerSet k T := by rwa [← extract_eq_take_drop']
-      refine ⟨((s.drop (i - 1)).take k, (s.drop i).take k),
+    · rw [extract_eq_take_drop'] at hx ⊢
+      exact ⟨((s.drop (i - 1)).take k, (s.drop i).take k),
         mem_deBruijnEdges_succ.mpr ⟨i - 1, by omega, by rw [show i - 1 + 1 = i by omega]⟩,
-        Or.inl ⟨by rw [extract_eq_take_drop'], hx', ?_⟩⟩
-      refine mem_kmerSet.mpr ⟨t, ht, by simp; omega, ?_⟩
-      change (s.drop i).take k <:+: t
-      rw [← extract_eq_take_drop']
-      exact (extract_infix_extract (s := s) (i := i) (j := j) le_rfl hij).trans hinf
+        Or.inl ⟨rfl, hx, take_drop_mem_kmerSet_of_infix ht hinf le_rfl hij hjs⟩⟩
     · have he : s.extract (j + 1 - k) (j + 1) = (s.drop (j + 1 - k)).take k := by
         rw [← extract_eq_take_drop', show j + 1 - k + k = j + 1 by omega]
       rw [he] at hx ⊢
-      refine ⟨((s.drop (j - k)).take k, (s.drop (j + 1 - k)).take k),
+      exact ⟨((s.drop (j - k)).take k, (s.drop (j + 1 - k)).take k),
         mem_deBruijnEdges_succ.mpr ⟨j - k, by omega, by rw [show j - k + 1 = j + 1 - k by omega]⟩,
-        Or.inr ⟨rfl, ?_, hx⟩⟩
-      refine mem_kmerSet.mpr ⟨t, ht, by simp; omega, ?_⟩
-      change (s.drop (j - k)).take k <:+: t
-      rw [← extract_eq_take_drop', show j - k + k = j by omega]
-      exact (extract_infix_extract (s := s) (i := i) (j := j) (by omega) le_rfl).trans hinf
+        Or.inr ⟨rfl, take_drop_mem_kmerSet_of_infix ht hinf (by omega) (by omega) hjs, hx⟩⟩
 
 private theorem length_of_mem {k : ℕ} {T D : List (List α)} {x : List α}
     (hx : x ∈ distinguishingFlankingKmers k T D) : x.length = k ∧ 0 < k ∧ x ∉ kmerSet k T := by
   obtain ⟨s, -, e, he, h⟩ := mem_distinguishingFlankingKmers.mp hx
   obtain ⟨p, hp, rfl⟩ := mem_deBruijnEdges_succ.mp he
-  rcases h with ⟨rfl, hu, hv⟩ | ⟨rfl, hu, hv⟩
-  · refine ⟨by simp; omega, Nat.pos_of_ne_zero fun hk => ?_, hu⟩
+  rcases h with ⟨rfl, hout, hin⟩ | ⟨rfl, hin, hout⟩
+  all_goals
+    refine ⟨by simp; omega, Nat.pos_of_ne_zero fun hk => ?_, hout⟩
     subst hk
-    exact hu (by simpa using hv)
-  · refine ⟨by simp; omega, Nat.pos_of_ne_zero fun hk => ?_, hv⟩
-    subst hk
-    exact hv (by simpa using hu)
+    exact hout (by simpa using hin)
 
 -- Every distinguishing flanking `k`-mer is a `k`-mer of a sequence of the D-list.
 theorem distinguishingFlankingKmers_subset_kmerSet (k : ℕ) (T D : List (List α)) :
@@ -267,9 +252,8 @@ theorem distinguishingFlankingKmers_subset_kmerSet (k : ℕ) (T D : List (List �
   obtain ⟨s, hs, e, he, h⟩ := mem_distinguishingFlankingKmers.mp hx
   obtain ⟨p, hp, rfl⟩ := mem_deBruijnEdges_succ.mp he
   simp only [kmerSet, List.mem_toFinset, List.mem_flatMap]
-  rcases h with ⟨rfl, -, -⟩ | ⟨rfl, -, -⟩
-  · exact ⟨s, hs, take_drop_mem_kmers (by omega)⟩
-  · exact ⟨s, hs, take_drop_mem_kmers (by omega)⟩
+  rcases h with ⟨rfl, -, -⟩ | ⟨rfl, -, -⟩ <;>
+    exact ⟨s, hs, take_drop_mem_kmers (by omega)⟩
 
 -- Every distinguishing flanking `k`-mer `x` precedes (`x.tail = y.dropLast`) or follows
 -- (`x.dropLast = y.tail`) a `k`-mer `y` of a sequence of the targets.
@@ -314,48 +298,6 @@ private theorem card_filter_le_of_forall_exists_eq [Fintype α] (k : ℕ) (T D :
   rintro rfl
   exact (length_of_mem hc).2.2 hz
 
-private theorem card_filter_tail_le [Fintype α] (k : ℕ) (T D : List (List α)) (y : List α) :
-    ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤ Fintype.card α ∧
-      ((∃ z ∈ kmerSet k T, z.tail = y.dropLast) →
-        ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤
-          Fintype.card α - 1) := by
-  refine card_filter_le_of_forall_exists_eq k T D _ (· :: y.dropLast) fun x hx hxy => ?_
-  obtain ⟨c, x', rfl⟩ := List.exists_cons_of_length_pos hx
-  simp only [List.tail_cons] at hxy
-  exact ⟨c, by rw [hxy]⟩
-
-private theorem card_filter_dropLast_le [Fintype α] (k : ℕ) (T D : List (List α)) (y : List α) :
-    ((distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card ≤ Fintype.card α ∧
-      ((∃ z ∈ kmerSet k T, z.dropLast = y.tail) →
-        ((distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card ≤
-          Fintype.card α - 1) := by
-  refine card_filter_le_of_forall_exists_eq k T D _ (y.tail ++ [·]) fun x hx hxy => ?_
-  have hne : x ≠ [] := List.ne_nil_of_length_pos hx
-  exact ⟨x.getLast hne, by rw [← hxy, List.dropLast_append_getLast hne]⟩
-
-private theorem card_le_two_mul [Fintype α] (k : ℕ) (T D : List (List α)) :
-    (distinguishingFlankingKmers k T D).card ≤ 2 * Fintype.card α * (kmerSet k T).card := by
-  have hsub : distinguishingFlankingKmers k T D ⊆ (kmerSet k T).biUnion fun y =>
-      (distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast) ∪
-        (distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail) := by
-    intro x hx
-    obtain ⟨y, hy, h⟩ := exists_flanked_of_mem hx
-    refine mem_biUnion.mpr ⟨y, hy, ?_⟩
-    rcases h with h | h
-    · exact mem_union_left _ (mem_filter.mpr ⟨hx, h⟩)
-    · exact mem_union_right _ (mem_filter.mpr ⟨hx, h⟩)
-  calc (distinguishingFlankingKmers k T D).card
-      ≤ ((kmerSet k T).biUnion fun y =>
-          (distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast) ∪
-            (distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card :=
-        card_le_card hsub
-    _ ≤ (kmerSet k T).card * (2 * Fintype.card α) :=
-        card_biUnion_le_card_mul _ _ _ fun y _ => (card_union_le _ _).trans (by
-          have h₁ := (card_filter_tail_le k T D y).1
-          have h₂ := (card_filter_dropLast_le k T D y).1
-          omega)
-    _ = 2 * Fintype.card α * (kmerSet k T).card := mul_comm _ _
-
 /-- **Distinguishing flanking k-mers over q letters number at most min(2q N_k, M_k).** Over an
 alphabet of `q` letters, for a `k`-mer length `k`, target sequences `T` and a D-list `D`, where
 `N_k` and `M_k` are the numbers of distinct `k`-mers of the sequences of `T` and of `D`: at most
@@ -381,10 +323,29 @@ theorem card_distinguishingFlankingKmers_le [Fintype α] (k : ℕ) (T D : List (
           ((distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card ≤
             Fintype.card α - 1)) ∧
     (distinguishingFlankingKmers k T D).card ≤
-      min (2 * Fintype.card α * (kmerSet k T).card) (kmerSet k D).card :=
-  ⟨card_filter_tail_le k T D, card_filter_dropLast_le k T D,
-    le_min (card_le_two_mul k T D)
-      (card_le_card (distinguishingFlankingKmers_subset_kmerSet k T D))⟩
+      min (2 * Fintype.card α * (kmerSet k T).card) (kmerSet k D).card := by
+  have htail (y : List α) := card_filter_le_of_forall_exists_eq k T D
+    (·.tail = y.dropLast) (· :: y.dropLast) fun x hx hxy => by
+      obtain ⟨c, x', rfl⟩ := List.exists_cons_of_length_pos hx
+      simp only [List.tail_cons] at hxy
+      exact ⟨c, by rw [hxy]⟩
+  have hdropLast (y : List α) := card_filter_le_of_forall_exists_eq k T D
+    (·.dropLast = y.tail) (y.tail ++ [·]) fun x hx hxy => by
+      have hne := List.ne_nil_of_length_pos hx
+      exact ⟨x.getLast hne, by rw [← hxy, List.dropLast_append_getLast hne]⟩
+  refine ⟨htail, hdropLast, le_min ?_
+    (card_le_card (distinguishingFlankingKmers_subset_kmerSet k T D))⟩
+  have hsub : distinguishingFlankingKmers k T D ⊆ (kmerSet k T).biUnion fun y =>
+      (distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast) ∪
+        (distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail) := by
+    intro x hx
+    obtain ⟨y, hy, h⟩ := exists_flanked_of_mem hx
+    refine mem_biUnion.mpr ⟨y, hy, ?_⟩
+    simpa only [mem_union, mem_filter, hx, true_and] using h
+  rw [mul_comm]
+  refine (card_le_card hsub).trans (card_biUnion_le_card_mul _ _ _ fun y _ => ?_)
+  rw [two_mul]
+  exact (card_union_le _ _).trans (Nat.add_le_add (htail y).1 (hdropLast y).1)
 
 /-- **Distinguishing flanking k-mers number at most min(8 N_k, M_k).** Over a four-letter
 alphabet such as `{A, C, G, T}`, for a `k`-mer length `k`, target sequences `T` and a D-list `D`,
