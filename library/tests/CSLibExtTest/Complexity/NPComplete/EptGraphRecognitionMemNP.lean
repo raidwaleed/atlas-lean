@@ -13,8 +13,7 @@ import all CSLibExt.Complexity.NPComplete.EptGraphRecognitionMemNP
 /-!
 # EPT graph recognition: verifier tests
 
-The raw check is run through its correctness lemma `checkRaw_eq`, and the decoded condition is
-then decided.
+The certificate examples decide `Valid` directly on graph instances and certificates.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.EptGraphRecognitionMemNP
@@ -45,23 +44,13 @@ private def cycleRows : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)) :=
   [(0, [(0, 0), (1, 1)], [(0, 0), (2, 1)]), (1, [(0, 0), (2, 1)], [(0, 0), (3, 1)]),
     (2, [(0, 0), (3, 1)], [(0, 0), (4, 1)]), (3, [(0, 0), (4, 1)], [(0, 0), (1, 1)])]
 
-example : checkRaw (bitEncode ((4, [(0, 1), (1, 2), (2, 3), (3, 0)]) : EptGraphRecognitionInstance))
-    (bitEncode ((star, cycleRows) : Cert)) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : Valid (4, [(0, 1), (1, 2), (2, 3), (3, 0)]) (star, cycleRows) := by decide
 
 -- The same paths with an edge removed (two paths sharing an edge but not adjacent) or added (two
 -- adjacent vertices whose paths share no edge) fail.
-example : checkRaw (bitEncode ((4, [(1, 2), (2, 3), (3, 0)]) : EptGraphRecognitionInstance))
-    (bitEncode ((star, cycleRows) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (4, [(1, 2), (2, 3), (3, 0)]) (star, cycleRows) := by decide
 
-example : checkRaw
-    (bitEncode ((4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)]) : EptGraphRecognitionInstance))
-    (bitEncode ((star, cycleRows) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)]) (star, cycleRows) := by decide
 
 -- On the path `0 - 1 - 2`, vertex `0` takes the edge `{1, 2}` (top `1`) and vertex `1` the edge
 -- `{0, 1}` (top `0`): they share the node `1`, the top of one path, but no edge. That is a valid
@@ -71,59 +60,32 @@ private def path : List (ℕ × ℕ) := [(1, 0), (2, 1)]
 private def nodeRows : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)) :=
   [(0, [(1, 0), (2, 1)], [(1, 0)]), (1, [(0, 0), (1, 1)], [(0, 0)])]
 
-example : checkRaw (bitEncode ((2, []) : EptGraphRecognitionInstance))
-    (bitEncode ((path, nodeRows) : Cert)) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : Valid (2, []) (path, nodeRows) := by decide
 
-example : checkRaw (bitEncode ((2, [(0, 1)]) : EptGraphRecognitionInstance))
-    (bitEncode ((path, nodeRows) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (2, [(0, 1)]) (path, nodeRows) := by decide
 
 -- A chain step that is not a parent, a repeated node, two chains meeting below their top, and an
 -- edge end without a row fail.
-example : checkRaw (bitEncode ((1, []) : EptGraphRecognitionInstance))
-    (bitEncode ((path, [(0, [(0, 0), (2, 1)], [(0, 0)])]) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (1, []) (path, [(0, [(0, 0), (2, 1)], [(0, 0)])]) := by decide
 
-example : checkRaw (bitEncode ((1, []) : EptGraphRecognitionInstance))
-    (bitEncode ((path, [(0, [(0, 0), (1, 1), (1, 2)], [(0, 0)])]) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (1, []) (path, [(0, [(0, 0), (1, 1), (1, 2)], [(0, 0)])]) := by decide
 
-example : checkRaw (bitEncode ((1, []) : EptGraphRecognitionInstance))
-    (bitEncode ((path, [(0, [(0, 0), (1, 1)], [(0, 0), (1, 1)])]) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (1, []) (path, [(0, [(0, 0), (1, 1)], [(0, 0), (1, 1)])]) := by decide
 
-example : checkRaw (bitEncode ((2, [(0, 1)]) : EptGraphRecognitionInstance))
-    (bitEncode (([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)])]) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (2, [(0, 1)]) ([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)])]) := by decide
 
 -- A million vertices in binary, all but two isolated: only the edge's ends need rows.
-example : checkRaw (bitEncode ((1000000, [(0, 1)]) : EptGraphRecognitionInstance))
-    (bitEncode (([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)]), (1, [(0, 0), (1, 1)], [(0, 0)])]) :
-      Cert)) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : Valid (1000000, [(0, 1)])
+    ([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)]), (1, [(0, 0), (1, 1)], [(0, 0)])]) := by decide
 
 -- Malformed input: an undecodable string, a loop, and an edge end out of range.
 example : eptGraphRecognitionDec [] = false := by
   have h : bitDecode (α := EptGraphRecognitionInstance) [] = none := by decide
   simp [eptGraphRecognitionDec, h]
 
-example : checkRaw (bitEncode ((1, [(0, 0)]) : EptGraphRecognitionInstance))
-    (bitEncode (([], [(0, [(0, 0)], [(0, 0)])]) : Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (1, [(0, 0)]) ([], [(0, [(0, 0)], [(0, 0)])]) := by decide
 
-example : checkRaw (bitEncode ((1, [(0, 1)]) : EptGraphRecognitionInstance))
-    (bitEncode (([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)]), (1, [(0, 0), (1, 1)], [(0, 0)])]) :
-      Cert)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Valid (1, [(0, 1)])
+    ([(1, 0)], [(0, [(0, 0), (1, 1)], [(0, 0)]), (1, [(0, 0), (1, 1)], [(0, 0)])]) := by decide
 
 end CSLibExtTest.Complexity.NPComplete.EptGraphRecognitionMemNP
