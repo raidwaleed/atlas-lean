@@ -290,46 +290,16 @@ theorem revenue_le_of_isTruthful {alloc : BuyerType → ℝ × ℝ} {pay : Buyer
   -- The certificate: the sixteen participation and incentive constraints of the proof of
   -- Proposition 12 of the source, with its weights divided by `36`, plus capacity constraints.
   have hic := isTruthful_iff.mp hIC
-  have hir : ∀ t, 0 ≤ value t (alloc t) - pay t := hIR
-  rw [revenue_eq]
-  have ir_00 := hir (0, 0)
-  have ir_01 := hir (0, 1)
-  have ir_10 := hir (1, 0)
-  have ir_11 := hir (1, 1)
-  have ic_01_00 := hic (0, 1) (0, 0)
-  have ic_10_00 := hic (1, 0) (0, 0)
-  have ic_11_01 := hic (1, 1) (0, 1)
-  have ic_11_10 := hic (1, 1) (1, 0)
-  have ic_02_01 := hic (0, 2) (0, 1)
-  have ic_20_10 := hic (2, 0) (1, 0)
-  have ic_11_02 := hic (1, 1) (0, 2)
-  have ic_11_20 := hic (1, 1) (2, 0)
-  have ic_12_11 := hic (1, 2) (1, 1)
-  have ic_21_11 := hic (2, 1) (1, 1)
-  have ic_22_12 := hic (2, 2) (1, 2)
-  have ic_22_21 := hic (2, 2) (2, 1)
-  have cap1_02 := (hfeas (0, 2)).2.1
-  have cap2_02 := (hfeas (0, 2)).2.2.2
-  have cap1_11 := (hfeas (1, 1)).2.1
-  have cap2_11 := (hfeas (1, 1)).2.2.2
-  have cap1_12 := (hfeas (1, 2)).2.1
-  have cap2_12 := (hfeas (1, 2)).2.2.2
-  have cap1_20 := (hfeas (2, 0)).2.1
-  have cap2_20 := (hfeas (2, 0)).2.2.2
-  have cap1_21 := (hfeas (2, 1)).2.1
-  have cap2_21 := (hfeas (2, 1)).2.2.2
-  have cap1_22 := (hfeas (2, 2)).2.1
-  have cap2_22 := (hfeas (2, 2)).2.2.2
-  simp only [value, level] at ir_00 ir_01 ir_10 ir_11 ic_01_00 ic_10_00 ic_11_01 ic_11_10 ic_02_01
-  simp only [value, level] at ic_20_10 ic_11_02 ic_11_20 ic_12_11 ic_21_11 ic_22_12 ic_22_21
-  linear_combination (1/12 : ℝ) * ir_00 + (2/9 : ℝ) * ir_01 + (2/9 : ℝ) * ir_10 +
-      (17/36 : ℝ) * ir_11 + (1/36 : ℝ) * ic_01_00 + (1/36 : ℝ) * ic_10_00 + (1/12 : ℝ) * ic_11_01 +
-      (1/12 : ℝ) * ic_11_10 + (1/12 : ℝ) * ic_02_01 + (1/12 : ℝ) * ic_20_10 +
-      (1/36 : ℝ) * ic_11_02 + (1/36 : ℝ) * ic_11_20 + (2/9 : ℝ) * ic_12_11 + (2/9 : ℝ) * ic_21_11 +
-      (1/18 : ℝ) * ic_22_12 + (1/18 : ℝ) * ic_22_21 + (1/36 : ℝ) * cap1_02 + (5/18 : ℝ) * cap2_02 +
-      (1/18 : ℝ) * cap1_11 + (1/18 : ℝ) * cap2_11 + (2/9 : ℝ) * cap1_12 + (2/3 : ℝ) * cap2_12 +
-      (5/18 : ℝ) * cap1_20 + (1/36 : ℝ) * cap2_20 + (2/3 : ℝ) * cap1_21 + (2/9 : ℝ) * cap2_21 +
-      (4/9 : ℝ) * cap1_22 + (4/9 : ℝ) * cap2_22
+  linear_combination (norm := (simp only [revenue_eq, value, level]; linear_combination))
+    1 / 12 * hIR (0, 0) + 2 / 9 * hIR (0, 1) + 2 / 9 * hIR (1, 0) + 17 / 36 * hIR (1, 1) +
+    1 / 36 * hic (0, 1) (0, 0) + 1 / 36 * hic (1, 0) (0, 0) + 1 / 12 * hic (1, 1) (0, 1) +
+    1 / 12 * hic (1, 1) (1, 0) + 1 / 12 * hic (0, 2) (0, 1) + 1 / 12 * hic (2, 0) (1, 0) +
+    1 / 36 * hic (1, 1) (0, 2) + 1 / 36 * hic (1, 1) (2, 0) + 2 / 9 * hic (1, 2) (1, 1) +
+    2 / 9 * hic (2, 1) (1, 1) + 1 / 18 * hic (2, 2) (1, 2) + 1 / 18 * hic (2, 2) (2, 1) +
+    1 / 36 * (hfeas (0, 2)).2.1 + 5 / 18 * (hfeas (0, 2)).2.2.2 + 1 / 18 * (hfeas (1, 1)).2.1 +
+    1 / 18 * (hfeas (1, 1)).2.2.2 + 2 / 9 * (hfeas (1, 2)).2.1 + 2 / 3 * (hfeas (1, 2)).2.2.2 +
+    5 / 18 * (hfeas (2, 0)).2.1 + 1 / 36 * (hfeas (2, 0)).2.2.2 + 2 / 3 * (hfeas (2, 1)).2.1 +
+    2 / 9 * (hfeas (2, 1)).2.2.2 + 4 / 9 * (hfeas (2, 2)).2.1 + 4 / 9 * (hfeas (2, 2)).2.2.2
 
 /-- The optimal revenue over incentive compatible, individually rational, feasible mechanisms
 is `61/18`, attained by the lottery menu. -/
@@ -350,45 +320,16 @@ theorem revenue_le_of_secondGood_eq_zero {alloc : BuyerType → ℝ × ℝ} {pay
     (hfeas : IsFeasible alloc) (h12 : (alloc (0, 1)).2 = 0) :
     revenue pay ≤ 119 / 36 := by
   have hic := isTruthful_iff.mp hIC
-  have hir : ∀ t, 0 ≤ value t (alloc t) - pay t := hIR
-  rw [revenue_eq]
-  have ir_00 := hir (0, 0)
-  have ic_01_00 := hic (0, 1) (0, 0)
-  have ic_02_12 := hic (0, 2) (1, 2)
-  have ic_02_20 := hic (0, 2) (2, 0)
-  have ic_02_21 := hic (0, 2) (2, 1)
-  have ic_10_00 := hic (1, 0) (0, 0)
-  have ic_10_01 := hic (1, 0) (0, 1)
-  have ic_11_00 := hic (1, 1) (0, 0)
-  have ic_11_02 := hic (1, 1) (0, 2)
-  have ic_11_10 := hic (1, 1) (1, 0)
-  have ic_12_02 := hic (1, 2) (0, 2)
-  have ic_12_11 := hic (1, 2) (1, 1)
-  have ic_12_21 := hic (1, 2) (2, 1)
-  have ic_20_10 := hic (2, 0) (1, 0)
-  have ic_21_11 := hic (2, 1) (1, 1)
-  have ic_21_12 := hic (2, 1) (1, 2)
-  have ic_21_20 := hic (2, 1) (2, 0)
-  have ic_22_12 := hic (2, 2) (1, 2)
-  have cap2_02 := (hfeas (0, 2)).2.2.2
-  have cap2_12 := (hfeas (1, 2)).2.2.2
-  have cap1_20 := (hfeas (2, 0)).2.1
-  have cap1_21 := (hfeas (2, 1)).2.1
-  have cap1_22 := (hfeas (2, 2)).2.1
-  have cap2_22 := (hfeas (2, 2)).2.2.2
-  have nn1_00 := (hfeas (0, 0)).1
-  have nn2_00 := (hfeas (0, 0)).2.2.1
-  simp only [value, level] at ir_00 ic_01_00 ic_02_12 ic_02_20 ic_02_21 ic_10_00 ic_10_01 ic_11_00
-  simp only [value, level] at ic_11_02 ic_11_10 ic_12_02 ic_12_11 ic_12_21 ic_20_10 ic_21_11
-  simp only [value, level] at ic_21_12 ic_21_20 ic_22_12
-  linear_combination (1 : ℝ) * ir_00 + (1/6 : ℝ) * ic_01_00 + (1/36 : ℝ) * ic_02_12 +
-      (1/72 : ℝ) * ic_02_20 + (5/72 : ℝ) * ic_02_21 + (1/6 : ℝ) * ic_10_00 + (1/12 : ℝ) * ic_10_01 +
-      (23/36 : ℝ) * ic_11_00 + (1/36 : ℝ) * ic_11_02 + (1/12 : ℝ) * ic_11_10 +
-      (1/36 : ℝ) * ic_12_02 + (1/4 : ℝ) * ic_12_11 + (7/72 : ℝ) * ic_12_21 + (1/12 : ℝ) * ic_20_10 +
-      (1/4 : ℝ) * ic_21_11 + (5/72 : ℝ) * ic_21_12 + (1/72 : ℝ) * ic_21_20 + (1/9 : ℝ) * ic_22_12 +
-      (5/18 : ℝ) * cap2_02 + (29/36 : ℝ) * cap2_12 + (19/72 : ℝ) * cap1_20 + (77/72 : ℝ) * cap1_21 +
-      (4/9 : ℝ) * cap1_22 + (4/9 : ℝ) * cap2_22 + (7/9 : ℝ) * nn1_00 + (7/9 : ℝ) * nn2_00 +
-      (1/4 : ℝ) * h12
+  linear_combination (norm := (simp only [revenue_eq, value, level]; linear_combination))
+    hIR (0, 0) + 1 / 6 * hic (0, 1) (0, 0) + 1 / 36 * hic (0, 2) (1, 2) +
+    1 / 72 * hic (0, 2) (2, 0) + 5 / 72 * hic (0, 2) (2, 1) + 1 / 6 * hic (1, 0) (0, 0) +
+    1 / 12 * hic (1, 0) (0, 1) + 23 / 36 * hic (1, 1) (0, 0) + 1 / 36 * hic (1, 1) (0, 2) +
+    1 / 12 * hic (1, 1) (1, 0) + 1 / 36 * hic (1, 2) (0, 2) + 1 / 4 * hic (1, 2) (1, 1) +
+    7 / 72 * hic (1, 2) (2, 1) + 1 / 12 * hic (2, 0) (1, 0) + 1 / 4 * hic (2, 1) (1, 1) +
+    5 / 72 * hic (2, 1) (1, 2) + 1 / 72 * hic (2, 1) (2, 0) + 1 / 9 * hic (2, 2) (1, 2) +
+    5 / 18 * (hfeas (0, 2)).2.2.2 + 29 / 36 * (hfeas (1, 2)).2.2.2 + 19 / 72 * (hfeas (2, 0)).2.1 +
+    77 / 72 * (hfeas (2, 1)).2.1 + 4 / 9 * (hfeas (2, 2)).2.1 + 4 / 9 * (hfeas (2, 2)).2.2.2 +
+    7 / 9 * (hfeas (0, 0)).1 + 7 / 9 * (hfeas (0, 0)).2.2.1 + 1 / 4 * h12
 
 /-- For an incentive compatible, individually rational, feasible mechanism, if good 2 is
 allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) with probability `0` or `1`, revenue
@@ -398,49 +339,18 @@ theorem revenue_le_of_secondGood_integral {alloc : BuyerType → ℝ × ℝ} {pa
     (hfeas : IsFeasible alloc) (h12 : (alloc (0, 1)).2 = 0 ∨ (alloc (0, 1)).2 = 1) :
     revenue pay ≤ 121 / 36 := by
   have hic := isTruthful_iff.mp hIC
-  have hir : ∀ t, 0 ≤ value t (alloc t) - pay t := hIR
-  rw [revenue_eq]
   rcases h12 with h12 | h12
-  · have h := revenue_le_of_secondGood_eq_zero hIC hIR hfeas h12
-    rw [revenue_eq] at h
-    linarith
-  · have ir_00 := hir (0, 0)
-    have ic_01_00 := hic (0, 1) (0, 0)
-    have ic_02_01 := hic (0, 2) (0, 1)
-    have ic_10_00 := hic (1, 0) (0, 0)
-    have ic_11_01 := hic (1, 1) (0, 1)
-    have ic_11_10 := hic (1, 1) (1, 0)
-    have ic_11_20 := hic (1, 1) (2, 0)
-    have ic_11_21 := hic (1, 1) (2, 1)
-    have ic_11_22 := hic (1, 1) (2, 2)
-    have ic_12_01 := hic (1, 2) (0, 1)
-    have ic_12_02 := hic (1, 2) (0, 2)
-    have ic_12_11 := hic (1, 2) (1, 1)
-    have ic_20_10 := hic (2, 0) (1, 0)
-    have ic_20_11 := hic (2, 0) (1, 1)
-    have ic_21_11 := hic (2, 1) (1, 1)
-    have ic_21_12 := hic (2, 1) (1, 2)
-    have ic_22_21 := hic (2, 2) (2, 1)
-    have cap2_02 := (hfeas (0, 2)).2.2.2
-    have cap2_12 := (hfeas (1, 2)).2.2.2
-    have cap1_20 := (hfeas (2, 0)).2.1
-    have cap1_21 := (hfeas (2, 1)).2.1
-    have cap1_22 := (hfeas (2, 2)).2.1
-    have cap2_22 := (hfeas (2, 2)).2.2.2
-    have nn1_00 := (hfeas (0, 0)).1
-    have nn2_00 := (hfeas (0, 0)).2.2.1
-    have nn1_01 := (hfeas (0, 1)).1
-    simp only [value, level] at ir_00 ic_01_00 ic_02_01 ic_10_00 ic_11_01 ic_11_10 ic_11_20 ic_11_21
-    simp only [value, level] at ic_11_22 ic_12_01 ic_12_02 ic_12_11 ic_20_10 ic_20_11 ic_21_11
-    simp only [value, level] at ic_21_12 ic_22_21
-    linear_combination (1 : ℝ) * ir_00 + (13/18 : ℝ) * ic_01_00 + (1/9 : ℝ) * ic_02_01 +
-        (1/4 : ℝ) * ic_10_00 + (37/72 : ℝ) * ic_11_01 + (1/12 : ℝ) * ic_11_10 +
-        (1/18 : ℝ) * ic_11_20 + (1/18 : ℝ) * ic_11_21 + (1/18 : ℝ) * ic_11_22 +
-        (1/72 : ℝ) * ic_12_01 + (1/18 : ℝ) * ic_12_02 + (19/72 : ℝ) * ic_12_11 +
-        (1/12 : ℝ) * ic_20_10 + (1/36 : ℝ) * ic_20_11 + (2/9 : ℝ) * ic_21_11 +
-        (1/6 : ℝ) * ic_21_12 + (1/6 : ℝ) * ic_22_21 + (2/9 : ℝ) * cap2_02 + (1 : ℝ) * cap2_12 +
-        (1/3 : ℝ) * cap1_20 + (7/9 : ℝ) * cap1_21 + (5/9 : ℝ) * cap1_22 + (5/9 : ℝ) * cap2_22 +
-        (2/9 : ℝ) * nn1_00 + (25/36 : ℝ) * nn2_00 + (4/9 : ℝ) * nn1_01 - (1/12 : ℝ) * h12
+  · linarith [revenue_le_of_secondGood_eq_zero hIC hIR hfeas h12]
+  · linear_combination (norm := (simp only [revenue_eq, value, level]; linear_combination))
+      hIR (0, 0) + 13 / 18 * hic (0, 1) (0, 0) + 1 / 9 * hic (0, 2) (0, 1) +
+      1 / 4 * hic (1, 0) (0, 0) + 37 / 72 * hic (1, 1) (0, 1) + 1 / 12 * hic (1, 1) (1, 0) +
+      1 / 18 * hic (1, 1) (2, 0) + 1 / 18 * hic (1, 1) (2, 1) + 1 / 18 * hic (1, 1) (2, 2) +
+      1 / 72 * hic (1, 2) (0, 1) + 1 / 18 * hic (1, 2) (0, 2) + 19 / 72 * hic (1, 2) (1, 1) +
+      1 / 12 * hic (2, 0) (1, 0) + 1 / 36 * hic (2, 0) (1, 1) + 2 / 9 * hic (2, 1) (1, 1) +
+      1 / 6 * hic (2, 1) (1, 2) + 1 / 6 * hic (2, 2) (2, 1) + 2 / 9 * (hfeas (0, 2)).2.2.2 +
+      (hfeas (1, 2)).2.2.2 + 1 / 3 * (hfeas (2, 0)).2.1 + 7 / 9 * (hfeas (2, 1)).2.1 +
+      5 / 9 * (hfeas (2, 2)).2.1 + 5 / 9 * (hfeas (2, 2)).2.2.2 + 2 / 9 * (hfeas (0, 0)).1 +
+      25 / 36 * (hfeas (0, 0)).2.2.1 + 4 / 9 * (hfeas (0, 1)).1 - 1 / 12 * h12
 
 /-- For an incentive compatible, individually rational, feasible mechanism, if good 2 is
 allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) and good 1 to the buyer with values
@@ -453,82 +363,29 @@ theorem revenue_le_of_secondGood_firstGood_integral
     (h21 : (alloc (1, 0)).1 = 0 ∨ (alloc (1, 0)).1 = 1) :
     revenue pay ≤ 10 / 3 := by
   have hic := isTruthful_iff.mp hIC
-  have hir : ∀ t, 0 ≤ value t (alloc t) - pay t := hIR
-  rw [revenue_eq]
   rcases h12 with h12 | h12
-  · have h := revenue_le_of_secondGood_eq_zero hIC hIR hfeas h12
-    rw [revenue_eq] at h
-    linarith
+  · linarith [revenue_le_of_secondGood_eq_zero hIC hIR hfeas h12]
   · rcases h21 with h21 | h21
-    · have ir_00 := hir (0, 0)
-      have ic_01_00 := hic (0, 1) (0, 0)
-      have ic_01_10 := hic (0, 1) (1, 0)
-      have ic_02_01 := hic (0, 2) (0, 1)
-      have ic_10_00 := hic (1, 0) (0, 0)
-      have ic_11_02 := hic (1, 1) (0, 2)
-      have ic_11_22 := hic (1, 1) (2, 2)
-      have ic_12_01 := hic (1, 2) (0, 1)
-      have ic_12_11 := hic (1, 2) (1, 1)
-      have ic_20_12 := hic (2, 0) (1, 2)
-      have ic_21_11 := hic (2, 1) (1, 1)
-      have ic_21_12 := hic (2, 1) (1, 2)
-      have ic_21_20 := hic (2, 1) (2, 0)
-      have ic_22_12 := hic (2, 2) (1, 2)
-      have ic_22_21 := hic (2, 2) (2, 1)
-      have cap2_02 := (hfeas (0, 2)).2.2.2
-      have cap2_12 := (hfeas (1, 2)).2.2.2
-      have cap1_20 := (hfeas (2, 0)).2.1
-      have cap1_21 := (hfeas (2, 1)).2.1
-      have cap1_22 := (hfeas (2, 2)).2.1
-      have cap2_22 := (hfeas (2, 2)).2.2.2
-      have nn1_00 := (hfeas (0, 0)).1
-      have nn2_00 := (hfeas (0, 0)).2.2.1
-      have nn1_02 := (hfeas (0, 2)).1
-      simp only [value, level] at ir_00 ic_01_00 ic_01_10 ic_02_01 ic_10_00 ic_11_02 ic_11_22
-      simp only [value, level] at ic_12_01 ic_12_11 ic_20_12 ic_21_11 ic_21_12 ic_21_20 ic_22_12
-      simp only [value, level] at ic_22_21
-      linear_combination (1 : ℝ) * ir_00 + (29/36 : ℝ) * ic_01_00 + (1/12 : ℝ) * ic_01_10 +
-          (13/18 : ℝ) * ic_02_01 + (1/6 : ℝ) * ic_10_00 + (2/3 : ℝ) * ic_11_02 +
-          (1/12 : ℝ) * ic_11_22 + (1/12 : ℝ) * ic_12_01 + (1/4 : ℝ) * ic_12_11 +
-          (1/9 : ℝ) * ic_20_12 + (1/4 : ℝ) * ic_21_11 + (1/36 : ℝ) * ic_21_12 +
-          (1/18 : ℝ) * ic_21_20 + (1/36 : ℝ) * ic_22_12 + (1/6 : ℝ) * ic_22_21 +
-          (14/9 : ℝ) * cap2_02 + (19/18 : ℝ) * cap2_12 + (2/9 : ℝ) * cap1_20 + (2/3 : ℝ) * cap1_21 +
-          (11/18 : ℝ) * cap1_22 + (11/18 : ℝ) * cap2_22 + (5/36 : ℝ) * nn1_00 + (7/9 : ℝ) * nn2_00 -
-          (13/9 : ℝ) * h12 + (1/4 : ℝ) * h21 + (11/18 : ℝ) * nn1_02
-    · have ir_00 := hir (0, 0)
-      have ic_01_00 := hic (0, 1) (0, 0)
-      have ic_02_01 := hic (0, 2) (0, 1)
-      have ic_10_00 := hic (1, 0) (0, 0)
-      have ic_11_01 := hic (1, 1) (0, 1)
-      have ic_11_02 := hic (1, 1) (0, 2)
-      have ic_11_22 := hic (1, 1) (2, 2)
-      have ic_12_01 := hic (1, 2) (0, 1)
-      have ic_12_21 := hic (1, 2) (2, 1)
-      have ic_20_10 := hic (2, 0) (1, 0)
-      have ic_21_10 := hic (2, 1) (1, 0)
-      have ic_21_20 := hic (2, 1) (2, 0)
-      have ic_22_11 := hic (2, 2) (1, 1)
-      have ic_22_12 := hic (2, 2) (1, 2)
-      have cap2_02 := (hfeas (0, 2)).2.2.2
-      have cap2_12 := (hfeas (1, 2)).2.2.2
-      have cap1_20 := (hfeas (2, 0)).2.1
-      have cap1_21 := (hfeas (2, 1)).2.1
-      have cap1_22 := (hfeas (2, 2)).2.1
-      have cap2_22 := (hfeas (2, 2)).2.2.2
-      have nn1_00 := (hfeas (0, 0)).1
-      have nn2_00 := (hfeas (0, 0)).2.2.1
-      have nn1_01 := (hfeas (0, 1)).1
-      have nn2_10 := (hfeas (1, 0)).2.2.1
-      simp only [value, level] at ir_00 ic_01_00 ic_02_01 ic_10_00 ic_11_01 ic_11_02 ic_11_22
-      simp only [value, level] at ic_12_01 ic_12_21 ic_20_10 ic_21_10 ic_21_20 ic_22_11 ic_22_12
-      linear_combination (1 : ℝ) * ir_00 + (1/2 : ℝ) * ic_01_00 + (1/9 : ℝ) * ic_02_01 +
-          (17/36 : ℝ) * ic_10_00 + (5/36 : ℝ) * ic_11_01 + (1/18 : ℝ) * ic_11_02 +
-          (11/36 : ℝ) * ic_11_22 + (1/6 : ℝ) * ic_12_01 + (1/6 : ℝ) * ic_12_21 +
-          (1/9 : ℝ) * ic_20_10 + (5/18 : ℝ) * ic_21_10 + (1/18 : ℝ) * ic_21_20 +
-          (1/4 : ℝ) * ic_22_11 + (1/6 : ℝ) * ic_22_12 + (1/3 : ℝ) * cap2_02 + (2/3 : ℝ) * cap2_12 +
-          (2/9 : ℝ) * cap1_20 + (1 : ℝ) * cap1_21 + (19/18 : ℝ) * cap1_22 + (19/18 : ℝ) * cap2_22 +
-          (4/9 : ℝ) * nn1_00 + (17/36 : ℝ) * nn2_00 + (2/9 : ℝ) * nn1_01 - (7/18 : ℝ) * h12 -
-          (11/18 : ℝ) * h21 + (7/36 : ℝ) * nn2_10
+    · linear_combination (norm := (simp only [revenue_eq, value, level]; linear_combination))
+        hIR (0, 0) + 29 / 36 * hic (0, 1) (0, 0) + 1 / 12 * hic (0, 1) (1, 0) +
+        13 / 18 * hic (0, 2) (0, 1) + 1 / 6 * hic (1, 0) (0, 0) + 2 / 3 * hic (1, 1) (0, 2) +
+        1 / 12 * hic (1, 1) (2, 2) + 1 / 12 * hic (1, 2) (0, 1) + 1 / 4 * hic (1, 2) (1, 1) +
+        1 / 9 * hic (2, 0) (1, 2) + 1 / 4 * hic (2, 1) (1, 1) + 1 / 36 * hic (2, 1) (1, 2) +
+        1 / 18 * hic (2, 1) (2, 0) + 1 / 36 * hic (2, 2) (1, 2) + 1 / 6 * hic (2, 2) (2, 1) +
+        14 / 9 * (hfeas (0, 2)).2.2.2 + 19 / 18 * (hfeas (1, 2)).2.2.2 +
+        2 / 9 * (hfeas (2, 0)).2.1 + 2 / 3 * (hfeas (2, 1)).2.1 + 11 / 18 * (hfeas (2, 2)).2.1 +
+        11 / 18 * (hfeas (2, 2)).2.2.2 + 5 / 36 * (hfeas (0, 0)).1 + 7 / 9 * (hfeas (0, 0)).2.2.1 -
+        13 / 9 * h12 + 1 / 4 * h21 + 11 / 18 * (hfeas (0, 2)).1
+    · linear_combination (norm := (simp only [revenue_eq, value, level]; linear_combination))
+        hIR (0, 0) + 1 / 2 * hic (0, 1) (0, 0) + 1 / 9 * hic (0, 2) (0, 1) +
+        17 / 36 * hic (1, 0) (0, 0) + 5 / 36 * hic (1, 1) (0, 1) + 1 / 18 * hic (1, 1) (0, 2) +
+        11 / 36 * hic (1, 1) (2, 2) + 1 / 6 * hic (1, 2) (0, 1) + 1 / 6 * hic (1, 2) (2, 1) +
+        1 / 9 * hic (2, 0) (1, 0) + 5 / 18 * hic (2, 1) (1, 0) + 1 / 18 * hic (2, 1) (2, 0) +
+        1 / 4 * hic (2, 2) (1, 1) + 1 / 6 * hic (2, 2) (1, 2) + 1 / 3 * (hfeas (0, 2)).2.2.2 +
+        2 / 3 * (hfeas (1, 2)).2.2.2 + 2 / 9 * (hfeas (2, 0)).2.1 + (hfeas (2, 1)).2.1 +
+        19 / 18 * (hfeas (2, 2)).2.1 + 19 / 18 * (hfeas (2, 2)).2.2.2 + 4 / 9 * (hfeas (0, 0)).1 +
+        17 / 36 * (hfeas (0, 0)).2.2.1 + 2 / 9 * (hfeas (0, 1)).1 - 7 / 18 * h12 - 11 / 18 * h21 +
+        7 / 36 * (hfeas (1, 0)).2.2.1
 
 /-- Every deterministic incentive compatible, individually rational mechanism earns at most
 `10/3`. -/
