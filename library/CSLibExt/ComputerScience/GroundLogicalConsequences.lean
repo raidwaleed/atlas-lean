@@ -75,87 +75,43 @@ def programTheory {L : Language}
   (fun d : Σ n : ℕ, DefiniteClause (RuleAtom L (Fin n)) ↦
     (BoundedFormula.relabel Sum.inr d.2.toFormula).alls) '' P
 
-private theorem subst_atom_realize {L : Language} {n : ℕ} {M : Type*}
-    [L.Structure M] (A : RuleAtom L (Fin n)) (σ : Fin n → L.Term Empty) :
+section
+
+variable {L : Language} {M : Type*} [L.Structure M]
+  {P : Set (Σ n : ℕ, DefiniteClause (RuleAtom L (Fin n)))}
+
+private theorem realize_clause {α : Type*} (c : DefiniteClause (RuleAtom L α)) (v : α → M) :
+    c.toFormula.Realize v ↔
+      ((∀ b ∈ c.body, b.toFormula.Realize v) → c.head.toFormula.Realize v) := by
+  simp only [DefiniteClause.toFormula, Formula.Realize, BoundedFormula.realize_foldr_imp,
+    List.forall_mem_map]
+
+private theorem subst_atom_realize {n : ℕ} (A : RuleAtom L (Fin n)) (σ : Fin n → L.Term Empty) :
     ((A.subst σ).toFormula).Realize (default : Empty → M) ↔
       (A.toFormula).Realize (fun i ↦ (σ i).realize (default : Empty → M)) := by
-  simp only [RuleAtom.toFormula, RuleAtom.subst, Formula.realize_rel]
-  have hfun : (fun i ↦ ((A.args i).subst σ).realize (default : Empty → M)) =
-      (fun i ↦ (A.args i).realize (fun j ↦ (σ j).realize (default : Empty → M))) := by
-    funext i
-    exact Term.realize_subst
-  rw [hfun]
+  simp only [RuleAtom.toFormula, RuleAtom.subst, Formula.realize_rel, Term.realize_subst]
 
-private theorem subst_clause_realize {L : Language} {n : ℕ} {M : Type*}
-    [L.Structure M] (c : DefiniteClause (RuleAtom L (Fin n)))
+private theorem subst_clause_realize {n : ℕ} (c : DefiniteClause (RuleAtom L (Fin n)))
     (σ : Fin n → L.Term Empty) :
     ((c.groundInstance σ).toFormula).Realize (default : Empty → M) ↔
       (c.toFormula).Realize (fun i ↦ (σ i).realize (default : Empty → M)) := by
-  have hbody : (∀ i ∈ (c.groundInstance σ).body.map RuleAtom.toFormula,
-      i.Realize (default : Empty → M)) ↔
-      (∀ i ∈ c.body.map RuleAtom.toFormula,
-        i.Realize (fun j ↦ (σ j).realize (default : Empty → M))) := by
-    simp only [DefiniteClause.groundInstance]
-    rw [List.forall_mem_map, List.forall_mem_map, List.forall_mem_map]
-    apply forall_congr'; intro b
-    apply imp_congr_right; intro _
-    exact subst_atom_realize b σ
-  have hhead : ((c.groundInstance σ).head.toFormula).Realize (default : Empty → M) ↔
-      (c.head.toFormula).Realize (fun i ↦ (σ i).realize (default : Empty → M)) := by
-    exact subst_atom_realize c.head σ
-  have hfoldL := BoundedFormula.realize_foldr_imp
-    ((c.groundInstance σ).body.map RuleAtom.toFormula)
-    ((c.groundInstance σ).head.toFormula)
-    (default : Empty → M) default
-  have hfoldR := BoundedFormula.realize_foldr_imp
-    (c.body.map RuleAtom.toFormula) (c.head.toFormula)
-    (fun i ↦ (σ i).realize (default : Empty → M)) default
-  simp only [DefiniteClause.toFormula, Formula.Realize] at hfoldL hfoldR ⊢
-  simp only [Formula.Realize] at hbody hhead
-  rw [hfoldL, hfoldR, hbody, hhead]
+  simp only [realize_clause, DefiniteClause.groundInstance, List.forall_mem_map, subst_atom_realize]
 
-private theorem model_ground_clause {L : Language} {M : Type*} [L.Structure M]
-    {P : Set (Σ n : ℕ, DefiniteClause (RuleAtom L (Fin n)))} (hM : M ⊨ programTheory P)
-    {c : DefiniteClause (RuleAtom L Empty)} (hc : c ∈ groundInstances P) :
-    M ⊨ c.toFormula := by
-  obtain ⟨d, hdP, σ, rfl⟩ := hc
-  have hmem : (BoundedFormula.relabel Sum.inr d.2.toFormula).alls ∈ programTheory P :=
-    ⟨d, hdP, rfl⟩
-  have hmod := hM.realize_of_mem _ hmem
-  have hall : ∀ x : Fin d.1 → M, (d.2.toFormula).Realize x := by
-    have hiff := BoundedFormula.realize_alls (v := (default : Empty → M))
-      (φ := BoundedFormula.relabel Sum.inr d.2.toFormula)
-    have hall' := hiff.mp hmod
-    intro x
-    have hrelabel := Formula.realize_relabel_sumInr (d.2.toFormula)
-      (v := (default : Empty → M)) (x := x)
-    exact hrelabel.mp (hall' x)
-  have hv := hall (fun i ↦ (σ i).realize (default : Empty → M))
-  have hiff2 := subst_clause_realize (M := M) d.2 σ
-  exact hiff2.mpr hv
+private theorem model_iff_realize : M ⊨ programTheory P ↔
+    ∀ d ∈ P, ∀ v : Fin d.1 → M, d.2.toFormula.Realize v := by
+  rw [Theory.model_iff]
+  simp only [programTheory, Set.forall_mem_image, Sentence.Realize, BoundedFormula.realize_alls,
+    Formula.realize_relabel_sumInr]
+  rfl
 
-private theorem clause_mp {L : Language} {M : Type*} [L.Structure M]
-    (c : DefiniteClause (RuleAtom L Empty))
-    (hclause : M ⊨ c.toFormula) (hbody : ∀ b ∈ c.body, M ⊨ b.toFormula) :
-    M ⊨ c.head.toFormula := by
-  have hfold := BoundedFormula.realize_foldr_imp
-    (c.body.map RuleAtom.toFormula) (c.head.toFormula)
-    (default : Empty → M) default
-  simp only [DefiniteClause.toFormula, Formula.Realize, Sentence.Realize] at hclause ⊢
-  rw [hfold] at hclause
-  apply hclause
-  rw [List.forall_mem_map]
-  intro b hb
-  have hb' := hbody b hb
-  simpa [Sentence.Realize, Formula.Realize] using hb'
-
-private theorem model_to_herbrand {L : Language} {M : Type*} [L.Structure M]
-    {P : Set (Σ n : ℕ, DefiniteClause (RuleAtom L (Fin n)))} (hM : M ⊨ programTheory P) :
+private theorem model_to_herbrand (hM : M ⊨ programTheory P) :
     IsModel (groundInstances P) {A : RuleAtom L Empty | M ⊨ A.toFormula} := by
-  intro c hc hbody
-  simp only [Set.mem_ofPred_eq] at hbody ⊢
-  have hclause := model_ground_clause hM hc
-  exact clause_mp c hclause hbody
+  rintro _ ⟨d, hd, σ, rfl⟩ hbody
+  have hclause := (subst_clause_realize (M := M) d.2 σ).mpr
+    (model_iff_realize.mp hM d hd _)
+  exact (realize_clause _ _).mp hclause hbody
+
+end
 
 private theorem term_nonempty {L : Language} [Nonempty L.Constants] :
     Nonempty (L.Term Empty) :=
@@ -197,25 +153,13 @@ public theorem groundConsequences_characterization {L : Language} [Nonempty L.Co
     intro A hA
     rw [Theory.models_sentence_iff]
     intro M
-    have hHerb := model_to_herbrand (M := M) (P := P) M.is_model
-    have hmem := hA _ hHerb
-    simpa [Set.mem_ofPred_eq] using hmem
+    exact hA _ (model_to_herbrand (M := M) (P := P) M.is_model)
   have part2 : ∀ A : RuleAtom L Empty, A ∈ leastModel (groundInstances P) →
-      programTheory P ⊨ᵇ A.toFormula := by
-    intro A hA
-    apply part1
-    intro I hI
-    have hLeast := (leastModel_characterization (groundInstances P)).2.1
-    have hmemI : I ∈ {I : Set (RuleAtom L Empty) | IsModel (groundInstances P) I} := hI
-    have hSub : leastModel (groundInstances P) ⊆ I := hLeast.2 hmemI
-    exact hSub hA
-  refine ⟨part1, part2, ?_⟩
-  apply Set.ext
-  intro A
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · intro hA
-    exact part2 A hA
+      programTheory P ⊨ᵇ A.toFormula :=
+    fun A hA ↦ part1 A fun _ hI ↦
+      (leastModel_characterization (groundInstances P)).2.1.2 hI hA
+  refine ⟨part1, part2, Set.ext fun A ↦ ⟨?_, ?_⟩⟩
+  · exact part2 A
   · intro hA
     have hNe : Nonempty (L.Term Empty) := term_nonempty
     let str : L.Structure (L.Term Empty) := herbrandStructure P
@@ -234,63 +178,19 @@ public theorem groundConsequences_characterization {L : Language} [Nonempty L.Co
     have hatom : ∀ B : RuleAtom L Empty,
         (L.Term Empty) ⊨ B.toFormula ↔ B ∈ leastModel (groundInstances P) := by
       intro B
-      simp only [Sentence.Realize, RuleAtom.toFormula, Formula.realize_rel]
-      have hfun : (fun i ↦ (B.args i).realize (default : Empty → L.Term Empty)) =
-          B.args := by
-        funext i
-        exact hrealize _ _
-      rw [hfun]
-      change (⟨_, B.rel, B.args⟩ : RuleAtom L Empty) ∈ leastModel (groundInstances P) ↔
-        B ∈ leastModel (groundInstances P)
+      simp only [Sentence.Realize, RuleAtom.toFormula, Formula.realize_rel, hrealize]
       rfl
-    have hLeastModel : IsModel (groundInstances P) (leastModel (groundInstances P)) := by
-      have hLeast := (leastModel_characterization (groundInstances P)).2.1
-      exact hLeast.1
+    have hLeastModel := (leastModel_characterization (groundInstances P)).2.1.1
     have hmodel : (L.Term Empty) ⊨ programTheory P := by
-      rw [Theory.model_iff]
-      intro φ hφ
-      obtain ⟨d, hdP, rfl⟩ := hφ
-      have hall : ∀ v : Fin d.1 → L.Term Empty, (d.2.toFormula).Realize v := by
-        intro v
-        have hc : d.2.groundInstance v ∈ groundInstances P := ⟨d, hdP, v, rfl⟩
-        have hground : (L.Term Empty) ⊨ (d.2.groundInstance v).toFormula := by
-          have hfold := BoundedFormula.realize_foldr_imp
-            ((d.2.groundInstance v).body.map RuleAtom.toFormula)
-            ((d.2.groundInstance v).head.toFormula)
-            (default : Empty → L.Term Empty) default
-          simp only [DefiniteClause.toFormula, Formula.Realize, Sentence.Realize] at hfold ⊢
-          rw [hfold]
-          intro hbody'
-          have hbodyMem : ∀ b ∈ (d.2.groundInstance v).body,
-              b ∈ leastModel (groundInstances P) := by
-            intro b hb
-            have hbRealize := (List.forall_mem_map.mp hbody') b hb
-            have hmod : (L.Term Empty) ⊨ b.toFormula := by
-              simpa [Sentence.Realize, Formula.Realize] using hbRealize
-            exact (hatom b).mp hmod
-          have hheadMem := hLeastModel _ hc hbodyMem
-          have hheadMod : (L.Term Empty) ⊨ (d.2.groundInstance v).head.toFormula :=
-            (hatom _).mpr hheadMem
-          simpa [Sentence.Realize, Formula.Realize] using hheadMod
-        have hiff := subst_clause_realize (M := L.Term Empty) d.2 v
-        have hfun : (fun i ↦ (v i).realize (default : Empty → L.Term Empty)) = v := by
-          funext i
-          exact hrealize _ _
-        rw [hfun] at hiff
-        have hground' : ((d.2.groundInstance v).toFormula).Realize
-            (default : Empty → L.Term Empty) := by
-          simpa [Sentence.Realize] using hground
-        exact hiff.mp hground'
-      have hiffAll := BoundedFormula.realize_alls (v := (default : Empty → L.Term Empty))
-        (φ := BoundedFormula.relabel Sum.inr d.2.toFormula)
-      have hmod' : ((BoundedFormula.relabel Sum.inr d.2.toFormula).alls).Realize
-          (default : Empty → L.Term Empty) := by
-        apply hiffAll.mpr
-        intro x
-        have hrelabel := Formula.realize_relabel_sumInr (d.2.toFormula)
-          (v := (default : Empty → L.Term Empty)) (x := x)
-        exact hrelabel.mpr (hall x)
-      simpa [Sentence.Realize] using hmod'
+      apply model_iff_realize.mpr
+      intro d hd v
+      have hc : d.2.groundInstance v ∈ groundInstances P := ⟨d, hd, v, rfl⟩
+      have hiff := subst_clause_realize (M := L.Term Empty) d.2 v
+      simp only [hrealize] at hiff
+      apply hiff.mp
+      rw [realize_clause]
+      intro hb
+      exact (hatom _).mpr (hLeastModel _ hc fun b h ↦ (hatom b).mp (hb b h))
     have hconseq : (L.Term Empty) ⊨ A.toFormula :=
       Theory.ModelsBoundedFormula.realize_sentence hA _
     exact (hatom A).mp hconseq
