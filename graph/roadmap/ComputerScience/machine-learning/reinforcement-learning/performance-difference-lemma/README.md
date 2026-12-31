@@ -18,6 +18,7 @@ Action values, advantages and discounted state occupancies of stochastic policie
 - [Performance difference lemma](performance-difference.md)
 - [Performance difference lemma for an initial distribution](performance-difference-initial.md)
 - [Policy improvement for stochastic policies](stoch-value-le-of-sum-prob-mul-advantage.md)
+- [The value loss of a policy in an episodic MDP is the expected sum of its gaps](episodic-value-loss-as-a-sum-of-gaps.md)
 
 ## Conservative policy iteration
 
