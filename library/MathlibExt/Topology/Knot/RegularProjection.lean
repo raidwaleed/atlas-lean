@@ -400,26 +400,14 @@ theorem ParametrizedLink.heightAt_ne_of_projPoint_eq_of_ne {n : ℕ}
     (hproj : L.projPoint a = L.projPoint b) :
     L.heightAt a ≠ L.heightAt b := by
   intro hheight
-  apply hab
   have hpoint : L.point a = L.point b :=
     RegularProjection.eq_of_plane_eq_of_height_eq hproj hheight
-  by_cases hcomp : a.comp = b.comp
-  · have ht : a.t = b.t := by
-      have hcompFun : L.component a.comp = L.component b.comp :=
-        congrArg L.component hcomp
-      have hpoint' : (L.component a.comp).curve a.t =
-          (L.component b.comp).curve b.t := hpoint
-      rw [← hcompFun] at hpoint'
-      exact (L.component a.comp).injOn a.ht b.ht hpoint'
-    exact RegularProjection.ParamPoint.ext hcomp ht
-  · exfalso
-    have hdis := L.pairwiseDisjoint (Set.mem_univ a.comp)
-      (Set.mem_univ b.comp) hcomp
-    have ha : (L.component a.comp).curve a.t ∈
-        Set.range (L.component a.comp).curve := ⟨a.t, rfl⟩
-    have hb : (L.component a.comp).curve a.t ∈
-        Set.range (L.component b.comp).curve := ⟨b.t, hpoint.symm⟩
-    exact Set.disjoint_left.mp hdis ha hb
+  obtain ⟨i, s, hs⟩ := a
+  obtain ⟨j, t, ht⟩ := b
+  obtain rfl | hij := eq_or_ne i j
+  · exact hab (RegularProjection.ParamPoint.ext rfl ((L.component i).injOn hs ht hpoint))
+  · exact Set.disjoint_left.mp (L.pairwiseDisjoint (Set.mem_univ i) (Set.mem_univ j) hij)
+      ⟨s, rfl⟩ ⟨t, hpoint.symm⟩
 
 /-- **Crossings of a link projection.** Let $L$ be a parametrized link with $n$ components. A
 crossing of $L$ is a point of the double-point set of $L$, that is, a point $p$ of the plane
@@ -568,37 +556,14 @@ theorem ParametrizedLink.underPoint_ne_overPoint {n : ℕ}
     (L : ParametrizedLink n) (hreg : L.IsRegularProjection)
     (p : L.Crossing) : L.underPoint hreg p ≠ L.overPoint hreg p := by
   intro hEq
-  obtain ⟨a, b, hab, ha, hb, hexact⟩ :=
-    L.exists_pair_of_mem_doublePointSet hreg p.2
-  have hover := L.isOverPoint_overPoint hreg p
-  have hunder := L.isUnderPoint_underPoint hreg p
-  rcases hexact (L.overPoint hreg p) hover.1 with hoverEq | hoverEq
-  · have hne : b ≠ L.overPoint hreg p := by
-      intro h
-      apply hab
-      rw [hoverEq] at h
-      exact h.symm
-    have h1 := hover.2 b hb
-    have h2 := hunder.2 b hb
-    rw [hEq] at h2
-    rcases h1 with h | h
-    · exact hne h
-    · rcases h2 with h' | h'
-      · exact hne h'
-      · exact absurd h (not_lt.mpr h'.le)
-  · have hne : a ≠ L.overPoint hreg p := by
-      intro h
-      apply hab
-      rw [hoverEq] at h
-      exact h
-    have h1 := hover.2 a ha
-    have h2 := hunder.2 a ha
-    rw [hEq] at h2
-    rcases h1 with h | h
-    · exact hne h
-    · rcases h2 with h' | h'
-      · exact hne h'
-      · exact absurd h (not_lt.mpr h'.le)
+  have hunder := (L.isUnderPoint_underPoint hreg p).2
+  rw [hEq] at hunder
+  -- If the two points coincide, that point is the only preimage of `p`.
+  have huniq : ∀ c, L.projPoint c = p.1 → c = L.overPoint hreg p := fun c hc =>
+    ((L.isOverPoint_overPoint hreg p).2 c hc).elim id fun hlt =>
+      (hunder c hc).resolve_right hlt.not_gt
+  obtain ⟨a, b, hab, ha, hb⟩ := p.2
+  exact hab ((huniq a ha).trans (huniq b hb).symm)
 
 /-- **The under-strand lies strictly below the over-strand.** Let $L$ be a parametrized link with
 $n$ components whose standard projection is regular, and let $p$ be a crossing of that
@@ -717,19 +682,10 @@ $n$ components are isotopic, then $L_1$ and $L_2$ have the same crossing number.
 theorem ParametrizedLink.crossingNumber_eq_of_isotopic {n : ℕ}
     {L₁ L₂ : ParametrizedLink n} (h : L₁.Isotopic L₂) :
     L₁.crossingNumber = L₂.crossingNumber := by
-  apply le_antisymm
-  · apply le_iInf₂
-    intro L' h'
-    apply le_iInf
-    intro hreg
-    exact ParametrizedLink.crossingNumber_le_of_isotopic_of_isRegularProjection
-      (h'.trans h.symm) hreg
-  · apply le_iInf₂
-    intro L' h'
-    apply le_iInf
-    intro hreg
-    exact ParametrizedLink.crossingNumber_le_of_isotopic_of_isRegularProjection
-      (h'.trans h) hreg
+  have hle : ∀ {K K' : ParametrizedLink n}, K.Isotopic K' →
+      K.crossingNumber ≤ K'.crossingNumber := fun hK => le_iInf₂ fun _ h' => le_iInf fun hreg =>
+    ParametrizedLink.crossingNumber_le_of_isotopic_of_isRegularProjection (h'.trans hK.symm) hreg
+  exact le_antisymm (hle h) (hle h.symm)
 
 /-- **Crossing number zero from a crossing-free representative.** Let $L$ and $L'$ be parametrized
 links with $n$ components such that $L'$ is isotopic to $L$. If the standard projection of $L'$ is
