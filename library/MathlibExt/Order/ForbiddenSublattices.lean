@@ -135,11 +135,6 @@ variable {L : Type*} [Lattice L]
 
 /-! ### Embeddings preserve and reflect the laws -/
 
--- An injective lattice homomorphism reflects the order.
-private lemma le_of_hom_le {A : Type*} [Lattice A] (f : LatticeHom A L)
-    (hf : Function.Injective f) {x y : A} (h : f x ≤ f y) : x ≤ y :=
-  sup_eq_right.1 (hf (by rw [map_sup, sup_eq_right.2 h]))
-
 -- An injective lattice homomorphism pulls the first distributive law back.
 private lemma distrib₁_of_injective {A : Type*} [Lattice A] (f : LatticeHom A L)
     (hf : Function.Injective f) (h : ∀ x y z : L, x ⊓ (y ⊔ z) = x ⊓ y ⊔ x ⊓ z) (x y z : A) :
@@ -149,8 +144,8 @@ private lemma distrib₁_of_injective {A : Type*} [Lattice A] (f : LatticeHom A 
 -- An injective lattice homomorphism pulls the modular law back.
 private lemma isModularLattice_of_injective {A : Type*} [Lattice A] (f : LatticeHom A L)
     (hf : Function.Injective f) [IsModularLattice L] : IsModularLattice A :=
-  ⟨fun {_} y {_} hxz => le_of_hom_le f hf (by
-    simp only [map_sup, map_inf]
+  ⟨fun {_} y {_} hxz => (orderEmbeddingOfInjective f hf).le_iff_le.1 (by
+    simp only [orderEmbeddingOfInjective_apply, map_sup, map_inf]
     exact IsModularLattice.sup_inf_le_assoc_of_le (f y) (OrderHomClass.mono f hxz))⟩
 
 -- `M₃` fails the first distributive law.
@@ -173,133 +168,53 @@ private lemma n₅_not_isModularLattice : ¬ IsModularLattice N₅ := fun h => b
 
 /-! ### Copies of `N₅` and `M₃` -/
 
--- Elements `p < q` and `r` with `r ⊓ p = r ⊓ q` and `r ⊔ p = r ⊔ q` span a copy of `N₅`.
-private lemma exists_n₅ {p q r : L} (hpq : p < q) (hm : r ⊓ p = r ⊓ q) (hj : r ⊔ p = r ⊔ q) :
+/-- Elements `p < q` and `r` of a lattice with `r ⊓ q ≤ p` and `q ≤ r ⊔ p` span a copy of `N₅`. -/
+private lemma exists_n₅ {p q r : L} (hpq : p < q) (hm : r ⊓ q ≤ p) (hj : q ≤ r ⊔ p) :
     ∃ f : LatticeHom N₅ L, Function.Injective f := by
-  obtain ⟨o, ho⟩ : ∃ o, r ⊓ p = o := ⟨_, rfl⟩
-  obtain ⟨i, hi⟩ : ∃ i, r ⊔ p = i := ⟨_, rfl⟩
-  have hrq : r ⊓ q = o := hm.symm.trans ho
-  have hrq' : r ⊔ q = i := hj.symm.trans hi
-  have hop : o ≤ p := ho ▸ inf_le_right
-  have hor : o ≤ r := ho ▸ inf_le_left
-  have hpi : p ≤ i := hi ▸ le_sup_right
-  have hri : r ≤ i := hi ▸ le_sup_left
-  have hqi : q ≤ i := hrq' ▸ le_sup_right
-  have hoq : o ≤ q := hop.trans hpq.le
-  have hoi : o ≤ i := hop.trans hpi
-  have hpr : p ⊓ r = o := by rw [inf_comm, ho]
-  have hqr : q ⊓ r = o := by rw [inf_comm, hrq]
-  have hpr' : p ⊔ r = i := by rw [sup_comm, hi]
-  have hqr' : q ⊔ r = i := by rw [sup_comm, hrq']
-  have hpq' : p ⊔ q = q := sup_eq_right.2 hpq.le
-  have hqp' : q ⊔ p = q := sup_eq_left.2 hpq.le
-  have hpq'' : p ⊓ q = p := inf_eq_left.2 hpq.le
-  have hqp'' : q ⊓ p = p := inf_eq_right.2 hpq.le
-  -- the five elements are distinct
-  have h₁ : p ≠ q := hpq.ne
-  have h₂ : o ≠ q := (lt_of_le_of_lt hop hpq).ne
-  have h₃ : p ≠ i := (lt_of_lt_of_le hpq hqi).ne
-  have h₄ : o ≠ i := (lt_of_le_of_lt hop (lt_of_lt_of_le hpq hqi)).ne
-  have h₅ : o ≠ p := by
-    intro h
-    have hir : i = r := by rw [← hi, ← h, sup_eq_left.2 hor]
-    exact h₂ (by rw [← hrq, inf_eq_right.2 (hir ▸ hqi)])
-  have h₆ : q ≠ i := by
-    intro h
-    have hor' : o = r := by rw [← hrq, h, inf_eq_left.2 hri]
-    exact h₃ (by rw [← hi, ← hor', sup_eq_right.2 hop])
-  have h₇ : r ≠ o := by
-    intro h
-    exact h₃ (by rw [← hi, h, sup_eq_right.2 hop])
-  have h₈ : r ≠ i := by
-    intro h
-    exact h₂ (by rw [← hrq, h, inf_eq_right.2 hqi])
-  have h₉ : r ≠ p := by
-    intro h
-    exact h₃ (by rw [← hi, h, sup_idem])
-  have h₁₀ : r ≠ q := by
-    intro h
-    apply h₁
-    calc p = q ⊓ p := hqp''.symm
-      _ = o := by rw [← h, ho]
-      _ = q := by rw [← hrq, h, inf_idem]
+  have hm' : r ⊓ q = r ⊓ p := le_antisymm (le_inf inf_le_left hm) (inf_le_inf_left r hpq.le)
+  have hj' : r ⊔ q = r ⊔ p := le_antisymm (sup_le le_sup_left hj) (sup_le_sup_left hpq.le r)
+  have h₁ : p ⊔ q = q := sup_eq_right.2 hpq.le
+  have h₂ : p ⊓ q = p := inf_eq_left.2 hpq.le
+  have h₃ : p ≠ q := hpq.ne
+  have hp : p ⊔ r ⊓ p = p := sup_eq_left.2 inf_le_right
+  have hq : q ⊓ (r ⊔ p) = q := inf_eq_left.2 hj
+  have hr : r ⊔ r ⊓ p = r ∧ r ⊓ (r ⊔ p) = r := ⟨sup_inf_self, inf_sup_self⟩
   let g : N₅ → L := fun x => match x with
-    | .bot => o | .a => p | .b => q | .c => r | .top => i
+    | .bot => r ⊓ p | .a => p | .b => q | .c => r | .top => r ⊔ p
   refine ⟨{ toFun := g, map_sup' := fun x y => ?_, map_inf' := fun x y => ?_ }, fun x y hxy => ?_⟩
-  · cases x <;> cases y <;>
-      simp [N₅.sup_eq, g, hop, hor, hpi, hri, hqi, hoq, hoi, hi, hrq', hpr', hqr', hpq', hqp',
-        sup_of_le_left, sup_of_le_right]
-  · cases x <;> cases y <;>
-      simp [N₅.inf_eq, g, hop, hor, hpi, hri, hqi, hoq, hoi, ho, hrq, hpr, hqr, hpq'', hqp'',
-        inf_of_le_left, inf_of_le_right]
+  · cases x <;> cases y <;> simp only [N₅.sup_eq, g] <;> grind
+  · cases x <;> cases y <;> simp only [N₅.inf_eq, g] <;> grind
   · change g x = g y at hxy
-    cases x <;> cases y <;> simp only [g] at hxy <;>
-      first
-      | rfl
-      | exact absurd hxy h₁ | exact absurd hxy.symm h₁ | exact absurd hxy h₂
-      | exact absurd hxy.symm h₂ | exact absurd hxy h₃ | exact absurd hxy.symm h₃
-      | exact absurd hxy h₄ | exact absurd hxy.symm h₄ | exact absurd hxy h₅
-      | exact absurd hxy.symm h₅ | exact absurd hxy h₆ | exact absurd hxy.symm h₆
-      | exact absurd hxy h₇ | exact absurd hxy.symm h₇ | exact absurd hxy h₈
-      | exact absurd hxy.symm h₈ | exact absurd hxy h₉ | exact absurd hxy.symm h₉
-      | exact absurd hxy h₁₀ | exact absurd hxy.symm h₁₀
+    cases x <;> cases y <;> simp only [g] at hxy <;> grind
 
--- Three elements whose pairwise meets are `o` and whose pairwise joins are `i ≠ o` span a copy of
--- `M₃`.
+/-- Three elements of a lattice whose pairwise meets are `o` and whose pairwise joins are `i ≠ o`
+span a copy of `M₃`. -/
 private lemma exists_m₃ {o i x y z : L} (hxy : x ⊓ y = o) (hxz : x ⊓ z = o) (hyz : y ⊓ z = o)
     (hxy' : x ⊔ y = i) (hxz' : x ⊔ z = i) (hyz' : y ⊔ z = i) (hoi : o ≠ i) :
     ∃ f : LatticeHom M₃ L, Function.Injective f := by
-  have hox : o ≤ x := hxy ▸ inf_le_left
-  have hoy : o ≤ y := hxy ▸ inf_le_right
-  have hoz : o ≤ z := hxz ▸ inf_le_right
-  have hxi : x ≤ i := hxy' ▸ le_sup_left
-  have hyi : y ≤ i := hxy' ▸ le_sup_right
-  have hzi : z ≤ i := hxz' ▸ le_sup_right
-  have hoi' : o ≤ i := hox.trans hxi
-  have hyx : y ⊓ x = o := by rw [inf_comm, hxy]
-  have hzx : z ⊓ x = o := by rw [inf_comm, hxz]
-  have hzy : z ⊓ y = o := by rw [inf_comm, hyz]
-  have hyx' : y ⊔ x = i := by rw [sup_comm, hxy']
-  have hzx' : z ⊔ x = i := by rw [sup_comm, hxz']
-  have hzy' : z ⊔ y = i := by rw [sup_comm, hyz']
-  -- the five elements are distinct
-  have hxy₀ : x ≠ y := fun h => hoi (by rw [← hxy, ← hxy', h, inf_idem, sup_idem])
-  have hxz₀ : x ≠ z := fun h => hoi (by rw [← hxz, ← hxz', h, inf_idem, sup_idem])
-  have hyz₀ : y ≠ z := fun h => hoi (by rw [← hyz, ← hyz', h, inf_idem, sup_idem])
-  have hxo : x ≠ o := fun h => hoi (by
-    rw [← hyz, ← sup_eq_right.2 hoy, ← sup_eq_right.2 hoz, ← h, hxy', hxz', inf_idem])
-  have hyo : y ≠ o := fun h => hoi (by
-    rw [← hxz, ← sup_eq_right.2 hox, ← sup_eq_right.2 hoz, ← h, hyx', hyz', inf_idem])
-  have hzo : z ≠ o := fun h => hoi (by
-    rw [← hxy, ← sup_eq_right.2 hox, ← sup_eq_right.2 hoy, ← h, hzx', hzy', inf_idem])
-  have hxi₀ : x ≠ i := fun h => hoi (by
-    rw [← hyz', ← inf_eq_right.2 hyi, ← inf_eq_right.2 hzi, ← h, hxy, hxz, sup_idem])
-  have hyi₀ : y ≠ i := fun h => hoi (by
-    rw [← hxz', ← inf_eq_right.2 hxi, ← inf_eq_right.2 hzi, ← h, hyx, hyz, sup_idem])
-  have hzi₀ : z ≠ i := fun h => hoi (by
-    rw [← hxy', ← inf_eq_right.2 hxi, ← inf_eq_right.2 hyi, ← h, hzx, hzy, sup_idem])
+  have hx : x ⊔ o = x ∧ x ⊓ i = x := ⟨hxy ▸ sup_inf_self, hxy' ▸ inf_sup_self⟩
+  have hy : y ⊔ o = y ∧ y ⊓ i = y := ⟨hyz ▸ sup_inf_self, hyz' ▸ inf_sup_self⟩
+  have hz : z ⊔ o = z ∧ z ⊓ i = z :=
+    ⟨sup_eq_left.2 (hyz ▸ inf_le_right), inf_eq_left.2 (hyz' ▸ le_sup_right)⟩
   let g : M₃ → L := fun w => match w with
     | .bot => o | .a => x | .b => y | .c => z | .top => i
   refine ⟨{ toFun := g, map_sup' := fun u v => ?_, map_inf' := fun u v => ?_ }, fun u v huv => ?_⟩
-  · cases u <;> cases v <;>
-      simp [M₃.sup_eq, g, hox, hoy, hoz, hxi, hyi, hzi, hoi', hxy', hxz', hyz', hyx', hzx', hzy',
-        sup_of_le_left, sup_of_le_right]
-  · cases u <;> cases v <;>
-      simp [M₃.inf_eq, g, hox, hoy, hoz, hxi, hyi, hzi, hoi', hxy, hxz, hyz, hyx, hzx, hzy,
-        inf_of_le_left, inf_of_le_right]
+  · cases u <;> cases v <;> simp only [M₃.sup_eq, g] <;> grind
+  · cases u <;> cases v <;> simp only [M₃.inf_eq, g] <;> grind
   · change g u = g v at huv
-    cases u <;> cases v <;> simp only [g] at huv <;>
-      first
-      | rfl
-      | exact absurd huv hoi | exact absurd huv.symm hoi | exact absurd huv hxy₀
-      | exact absurd huv.symm hxy₀ | exact absurd huv hxz₀ | exact absurd huv.symm hxz₀
-      | exact absurd huv hyz₀ | exact absurd huv.symm hyz₀ | exact absurd huv hxo
-      | exact absurd huv.symm hxo | exact absurd huv hyo | exact absurd huv.symm hyo
-      | exact absurd huv hzo | exact absurd huv.symm hzo | exact absurd huv hxi₀
-      | exact absurd huv.symm hxi₀ | exact absurd huv hyi₀ | exact absurd huv.symm hyi₀
-      | exact absurd huv hzi₀ | exact absurd huv.symm hzi₀
+    cases u <;> cases v <;> simp only [g] at huv <;> grind [sup_comm, inf_comm]
 
 /-! ### Birkhoff's construction -/
+
+/-- For any elements `a`, `b`, `c` of a lattice, the join of the pairwise meets lies below the meet
+of the pairwise joins. -/
+private lemma birkhoff_le (a b c : L) :
+    a ⊓ b ⊔ a ⊓ c ⊔ b ⊓ c ≤ (a ⊔ b) ⊓ (a ⊔ c) ⊓ (b ⊔ c) := by
+  simp only [sup_le_iff, le_inf_iff]
+  refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩ <;>
+    first
+    | exact inf_le_left.trans le_sup_left | exact inf_le_left.trans le_sup_right
+    | exact inf_le_right.trans le_sup_left | exact inf_le_right.trans le_sup_right
 
 -- In a modular lattice, with `d = a ⊓ b ⊔ a ⊓ c ⊔ b ⊓ c` and `e = (a ⊔ b) ⊓ (a ⊔ c) ⊓ (b ⊔ c)`,
 -- the elements `a ⊓ e ⊔ d` and `b ⊓ e ⊔ d` meet in `d`.
@@ -308,13 +223,7 @@ private lemma birkhoff_inf [IsModularLattice L] {d e : L} (a b c : L)
     (a ⊓ e ⊔ d) ⊓ (b ⊓ e ⊔ d) = d := by
   have hac : a ⊓ c ≤ d := by rw [hd]; exact le_sup_right.trans le_sup_left
   have hba : b ⊓ a ≤ d := by rw [hd, inf_comm b a]; exact le_sup_left.trans le_sup_left
-  have hde : d ≤ e := by
-    rw [hd, he]
-    simp only [sup_le_iff, le_inf_iff]
-    refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩ <;>
-      first
-      | exact inf_le_left.trans le_sup_left | exact inf_le_left.trans le_sup_right
-      | exact inf_le_right.trans le_sup_left | exact inf_le_right.trans le_sup_right
+  have hde : d ≤ e := hd ▸ he ▸ birkhoff_le a b c
   have hae : a ⊓ e = a ⊓ (b ⊔ c) := by rw [he]; simp only [← inf_assoc, inf_sup_self]
   have hbd : b ⊔ d = b ⊔ a ⊓ c := by
     rw [hd]
@@ -354,13 +263,7 @@ private lemma exists_m₃_of_modular [IsModularLattice L] {a b c : L}
   have he₁ : e = (a ⊔ c) ⊓ (a ⊔ b) ⊓ (c ⊔ b) := by rw [he]; ac_rfl
   have hd₂ : d = b ⊓ c ⊔ b ⊓ a ⊔ c ⊓ a := by rw [hd]; ac_rfl
   have he₂ : e = (b ⊔ c) ⊓ (b ⊔ a) ⊓ (c ⊔ a) := by rw [he]; ac_rfl
-  have hde : d ≤ e := by
-    rw [hd, he]
-    simp only [sup_le_iff, le_inf_iff]
-    refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩ <;>
-      first
-      | exact inf_le_left.trans le_sup_left | exact inf_le_left.trans le_sup_right
-      | exact inf_le_right.trans le_sup_left | exact inf_le_right.trans le_sup_right
+  have hde : d ≤ e := hd ▸ he ▸ birkhoff_le a b c
   -- `d < e`
   have hae : a ⊓ e = a ⊓ (b ⊔ c) := by rw [he]; simp only [← inf_assoc, inf_sup_self]
   have had : a ⊓ d = a ⊓ b ⊔ a ⊓ c := by
@@ -414,25 +317,12 @@ theorem not_distrib_not_modular_iff_embeds (L : Type*) [Lattice L] :
   -- Dedekind's theorem
   have dedekind : ¬ IsModularLattice L ↔ ∃ f : LatticeHom N₅ L, Function.Injective f := by
     constructor
-    · intro hnm
-      obtain ⟨x, y, z, hxz, hnot⟩ : ∃ x y z : L, x ≤ z ∧ ¬ (x ⊔ y) ⊓ z ≤ x ⊔ y ⊓ z := by
-        by_contra! h
-        exact hnm ⟨fun {x} y {z} hxz => h x y z hxz⟩
+    · refine fun hnm => by_contra fun hf => hnm ⟨fun {x} y {z} hxz => by_contra fun hnot => hf ?_⟩
       have hle : x ⊔ y ⊓ z ≤ (x ⊔ y) ⊓ z :=
         sup_le (le_inf le_sup_left hxz) (le_inf (inf_le_left.trans le_sup_right) inf_le_right)
-      have hm₁ : y ⊓ ((x ⊔ y) ⊓ z) = y ⊓ z := by
-        rw [← inf_assoc, inf_eq_left.2 (le_sup_right : y ≤ x ⊔ y)]
-      have hm : y ⊓ (x ⊔ y ⊓ z) = y ⊓ ((x ⊔ y) ⊓ z) := by
-        refine le_antisymm (inf_le_inf_left y hle) ?_
-        rw [hm₁]
-        exact le_inf inf_le_left le_sup_right
-      have hj₁ : y ⊔ (x ⊔ y ⊓ z) = y ⊔ x := by
-        rw [sup_comm x, ← sup_assoc, sup_eq_left.2 (inf_le_left : y ⊓ z ≤ y)]
-      have hj : y ⊔ (x ⊔ y ⊓ z) = y ⊔ (x ⊔ y) ⊓ z := by
-        refine le_antisymm (sup_le_sup_left hle y) ?_
-        rw [hj₁]
-        exact sup_le le_sup_left (inf_le_left.trans (sup_le le_sup_right le_sup_left))
-      exact exists_n₅ (lt_of_le_not_ge hle hnot) hm hj
+      exact exists_n₅ (r := y) (lt_of_le_not_ge hle hnot)
+        ((inf_le_inf_left y inf_le_right).trans le_sup_right)
+        (inf_le_left.trans (sup_le (le_sup_left.trans le_sup_right) le_sup_left))
     · rintro ⟨f, hf⟩ hm
       exact n₅_not_isModularLattice (isModularLattice_of_injective f hf)
   -- the two distributive laws hold together
