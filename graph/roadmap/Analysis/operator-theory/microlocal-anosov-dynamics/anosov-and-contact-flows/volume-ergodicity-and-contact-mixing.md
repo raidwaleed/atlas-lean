@@ -24,14 +24,17 @@ $$
 - [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md)
 - [Null sets under both strong holonomies](null-sets-under-both-strong-holonomies.md)
 - [Restrictions of the contact form and its derivative to Anosov leaves](contact-form-on-strong-and-weak-leaves.md)
+- [Product structure of volume near a point of an Anosov flow](product-structure-of-volume-for-an-anosov-flow.md)
+- [Volume-preserving smooth Anosov flows are ergodic](volume-preserving-anosov-flows-are-ergodic.md)
+- [The temporal displacement of a contact Anosov flow is not zero](temporal-displacement-of-a-contact-anosov-flow.md)
+- [Smooth contact Anosov flows are mixing](contact-anosov-flows-are-mixing.md)
 
 ## Expansion
 
-The first paragraph concerns $C^2$ flows. The detailed assertions and the leaf results linked here use smooth flows. Keep the regularity thresholds separate: a quantitative theorem for $C^4$ flows does not supply the $C^2$ assertion.
+The first paragraph concerns $C^2$ flows. The detailed assertions and the pages linked here use smooth flows, and for these the steps have pages: ergodicity by the Hopf argument, the temporal displacement of a contact flow, and mixing. Mixing is proved there from two-sided weak limits, without the alternative between topological mixing and constant-roof suspensions and without the Kolmogorov property. What is left:
 
-- For volume ergodicity, establish the local product and absolute continuity results at the required regularity. In the Hopf argument identify forward and backward time averages almost everywhere, use constancy along strong leaves and flow lines, then pass from almost-everywhere local constancy to constancy on the connected manifold. Use full support to obtain dense typical orbits.
-- For contact flows, identify the contact hyperplane using the restrictions to the strong leaves. Separate the obstruction to integrability from the exclusion of constant-roof suspensions. Record the precise mixing alternative and the measure-theoretic step to the Kolmogorov property; topological mixing alone is not that step.
-- For the smooth case, relate mixing for normalized contact volume to the two time directions and $L^2$ correlations, then use full support for topological mixing. Supply the corresponding contact mixing argument at $C^2$ regularity separately.
+- The product structure of volume, which both proofs use, needs the absolute continuity of the weak unstable holonomy between smooth transversals.
+- The assertions for $C^2$ flows: establish the leaves with their absolute continuity at this regularity, and check which steps of the proofs need more. A quantitative theorem for $C^4$ flows does not supply the $C^2$ assertion.
 
 ## Sources
 

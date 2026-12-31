@@ -22,4 +22,8 @@ Uniformly hyperbolic smooth flows on closed manifolds, contact Anosov flows, can
 - [Uniform weak-leaf volume distortion at stable returns](uniform-weak-leaf-volume-distortion-at-stable-returns.md)
 - [Null sets under both strong holonomies](null-sets-under-both-strong-holonomies.md)
 - [Restrictions of the contact form and its derivative to Anosov leaves](contact-form-on-strong-and-weak-leaves.md)
+- [Product structure of volume near a point of an Anosov flow](product-structure-of-volume-for-an-anosov-flow.md)
+- [Volume-preserving smooth Anosov flows are ergodic](volume-preserving-anosov-flows-are-ergodic.md)
+- [The temporal displacement of a contact Anosov flow is not zero](temporal-displacement-of-a-contact-anosov-flow.md)
+- [Smooth contact Anosov flows are mixing](contact-anosov-flows-are-mixing.md)
 - [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](volume-ergodicity-and-contact-mixing.md)
