@@ -2,6 +2,8 @@
 
 In a commutative ring with $1\ne0$ and prime absorbance, each descending chain of prime ideals stabilizes. Each descending chain of **finitely generated radical ideals** also stabilizes. The latter condition concerns ideals that themselves are both finitely generated and radical; it is not a statement about arbitrary ideals.
 
+A descending chain $I_1\supseteq I_2\supseteq\cdots$ of ideals stabilizes if there is an $N$ with $I_n=I_N$ for every $n\ge N$. An ideal is radical if it equals its radical.
+
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
@@ -12,12 +14,12 @@ In a commutative ring with $1\ne0$ and prime absorbance, each descending chain o
 
 ## Proof depends on
 
-- [Noetherianity of the inverse topology detects prime absorbance](noetherianity-of-the-inverse-topology-detects-prime-absorbance.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Zorn's lemma](../../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md): a maximal radical ideal that contains no ideal of the chain.
 
-## Expansion
+## Informally uses
 
-A descending chain of primes gives a descending chain of flat-closed sets $\Lambda(\mathfrak p)$. In the second case the sets $V(I)$ form an ascending chain of flat opens by finite generation. Recover equality of the ideals from equality of the sets using radicality. Identify $\Lambda(\mathfrak p)$ with the closure of $\{\mathfrak p\}$ in the flat topology.
+- [Noetherianity of the inverse topology detects prime absorbance](noetherianity-of-the-inverse-topology-detects-prime-absorbance.md), for a proof by chains of open and closed sets in the flat topology.
 
 ## Sources
 
