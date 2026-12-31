@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/simpson-rule-exactness.md"}], "id": "af_cdf7fc9ee6fd93ed342b4bd6", "object": [{"location": {"declaration": "MetaMathlibExt.QuadratureRule.simpson_exactUpTo_three"}}]}

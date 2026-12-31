@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/midpoint-rule-exactness.md"}], "id": "af_b08def48391d15c55f8f84b6", "object": [{"location": {"declaration": "MetaMathlibExt.QuadratureRule.midpoint_exactUpTo_one"}}]}

@@ -10,7 +10,7 @@ Let $p = k(k+1)$. Then for every $\varepsilon > 0$ there exists a constant $C_{\
 
 $$\|E_{[0,1]} g\|_{L^p(w_B)} \le C_{\varepsilon, k}\, \delta^{-\varepsilon} \left( \sum_{\Delta} \|E_\Delta g\|_{L^p(w_B)}^2 \right)^{1/2},$$
 
-where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\delta$. The outer $\ell^2$ norm uses counting measure on this partition. The inner $L^p(w_B)$ norms use $w_B(x)\,dx$ without normalization by the volume of $B$, with $w_B$ as in [Extension operator for the moment curve](moment-curve-extension-operator.md).
+where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\delta$. The outer $\ell^2$ norm uses counting measure on this partition. The inner [$L^p(w_B)$ norms](moment-curve-weighted-norm.md) use $w_B(x)\,dx$ without normalization by the volume of $B$, with $w_B$ the [ball weight](moment-curve-ball-weight.md).
 
 ## Depends on
 
@@ -18,6 +18,8 @@ where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\
 - [The extended $L^p$ seminorm of a function](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-seminorms-and-their-comparison/the-extended-lp-seminorm-of-a-function.md)
 - [The moment curve](../../../Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/moment-curve.md)
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Ball weight for moment-curve decoupling](moment-curve-ball-weight.md)
+- [Weighted norm for moment-curve decoupling](moment-curve-weighted-norm.md)
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 

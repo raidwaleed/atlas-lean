@@ -10,6 +10,7 @@ Spectral Galerkin methods for elliptic problems instead seek the approximation i
 - [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](fourier-spectral-approximation-in-periodic-sobolev-spaces.md)
 - [Chebyshev spectral projection and interpolation estimates in weighted Sobolev spaces](chebyshev-projection-sobolev-and-analytic-convergence.md)
 - [Hardy-type inequality for the Chebyshev weight](chebyshev-weight-hardy-inequality.md)
+- [Hardy-type inequality for the Chebyshev weight and absolutely continuous functions](chebyshev-weight-hardy-inequality-for-absolutely-continuous-functions.md)
 - [Continuity and coercivity of the Chebyshev-weighted Dirichlet form](chebyshev-weighted-dirichlet-form-coercivity.md)
 - [Error of the weighted $H^1_0$ Jacobi projection](jacobi-weighted-h10-projection-error.md)
 - [Error of the projection associated with the Chebyshev-weighted Dirichlet form](chebyshev-dirichlet-form-projection-error.md)

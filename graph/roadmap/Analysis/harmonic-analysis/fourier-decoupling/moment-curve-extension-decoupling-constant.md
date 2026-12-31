@@ -1,6 +1,6 @@
 # Moment-curve extension decoupling constant
 
-Let $n\ge2$ be an integer, $2\le p<\infty$, and $0<\delta\le1$ with $\delta^{-1}$ an integer. Use the [extension operator](moment-curve-extension-operator.md) $E_J^{(n)}$ and the [weighted norm](moment-curve-extension-operator.md) $L^p(w_B)$. Set
+Let $n\ge2$ be an integer, $2\le p<\infty$, and $0<\delta\le1$ with $\delta^{-1}$ an integer. Use the [extension operator](moment-curve-extension-operator.md) $E_J^{(n)}$ and the [weighted norm](moment-curve-weighted-norm.md) $L^p(w_B)$. Set
 
 $$
 \mathcal P_\delta([0,1])
@@ -21,6 +21,7 @@ for every ball $B\subset\mathbb R^n$ of radius $\delta^{-n}$ and every complex-v
 ## Depends on
 
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Weighted norm for moment-curve decoupling](moment-curve-weighted-norm.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
 ## Sources

@@ -1,6 +1,6 @@
 # Lower-dimensional decoupling for moment-curve arcs
 
-Let $n$ and $k$ be integers with $3\le k\le n$, let $2\le p<\infty$, let $I=[t_0,t_0+\sigma]\subseteq[0,1]$ with $\sigma>0$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md), $L^p_\sharp(w_B)$ its [normalized weighted norm](moment-curve-extension-operator.md), and $V_{p,k-1}$ the [decoupling constant](moment-curve-extension-decoupling-constant.md) in dimension $k-1$. Let $B\subset\mathbb R^n$ be a ball of radius $R=\sigma^{-(k-1)}$. At scales for which the interval sums and $V_{p,k-1}(\sigma)$ are defined, one has
+Let $n$ and $k$ be integers with $3\le k\le n$, let $2\le p<\infty$, let $I=[t_0,t_0+\sigma]\subseteq[0,1]$ with $\sigma>0$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md), $L^p_\sharp(w_B)$ its [normalized weighted norm](moment-curve-normalized-weighted-norm.md), and $V_{p,k-1}$ the [decoupling constant](moment-curve-extension-decoupling-constant.md) in dimension $k-1$. Let $B\subset\mathbb R^n$ be a ball of radius $R=\sigma^{-(k-1)}$. At scales for which the interval sums and $V_{p,k-1}(\sigma)$ are defined, one has
 
 $$
 \|E_I^{(n)}g\|_{L^p_\sharp(w_B)}
@@ -16,6 +16,7 @@ The sum is over an equal-length partition of $I$. At this radius $R^{-1/(k-1)}=\
 ## Depends on
 
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Normalized weighted norm for moment-curve decoupling](moment-curve-normalized-weighted-norm.md)
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 

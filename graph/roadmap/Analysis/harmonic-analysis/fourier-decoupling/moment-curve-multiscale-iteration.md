@@ -41,6 +41,7 @@ The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$.
 
 ## Proof depends on
 
+- [Normalized weighted norm for moment-curve decoupling](moment-curve-normalized-weighted-norm.md), for the ball-inflation estimates
 - [Orthogonality decoupling for moment-curve intervals](moment-curve-l2-orthogonality.md)
 - [Lower-dimensional decoupling for moment-curve arcs](moment-curve-lower-dimensional-decoupling.md)
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
