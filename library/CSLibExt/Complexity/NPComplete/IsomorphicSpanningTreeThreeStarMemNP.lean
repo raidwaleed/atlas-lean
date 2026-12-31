@@ -9,12 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeThreeStarDefs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # ISOMORPHIC SPANNING TREE for 3-stars belongs to NP
@@ -28,12 +26,9 @@ edge list also bounds the vertex count, even though that count is encoded in bin
 
 namespace MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTreeThreeStar
 
-open IsomorphicSpanningTree MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open IsomorphicSpanningTree MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise gcInst gcCheck_eq
-  decode_shift frameCountEq_cons_nil length_encode_list_le)
-open GraphColoring.Verification (ok gcCheck)
 open SimpleGraph
 
 private abbrev Edges := List (ℕ × ℕ)
@@ -43,25 +38,11 @@ private abbrev Certificate := List ℕ × Layout × Layout
 
 /-! ### Simple edge lists -/
 
--- Use each vertex as its own color, so the edge list itself is the color certificate.
-open GraphColoring.Verification in
-private theorem identity_colors {n : ℕ} {E : Edges} (h : GraphColoring.WellFormed (n, E, n)) :
-    ok n n E E = true := by
-  have hr := recs_map E id
-  rw [List.map_id] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, List.forall_mem_map, allPairs_iff, List.pairwise_map, id_eq]
-  refine ⟨⟨⟨trivial, eq_or_ne n 0⟩, fun e he => ?_⟩, ?_⟩
-  · obtain ⟨ha, hb, hab, -⟩ := h.2 e he
-    exact (single_iff _ _ _).2 ⟨ha, hb, ha, hb, hab, hab⟩
-  · apply List.Pairwise.imp_of_mem _ h.1
-    intro a b ha hb hab
-    apply (pairOk_iff _ _).2
-    refine ⟨fun he => hab (Prod.ext he.1 he.2), fun he => ?_, id, id, id, id⟩
-    apply (h.2 a ha).2.2.2
-    rwa [show (a.2, a.1) = b from Prod.ext he.2 he.1]
+-- The edge-list condition in `IsomorphicSpanningTree.WellFormed`, for either graph.
+private abbrev SimpleEdges (n : ℕ) (E : Edges) : Prop :=
+  E.Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E
 
-private theorem edge_count {n : ℕ} {E : Edges} (h : GraphColoring.WellFormed (n, E, n)) :
+private theorem edge_count {n : ℕ} {E : Edges} (h : SimpleEdges n E) :
     Nat.card (edgeGraph n E).edgeSet = E.length := by
   let f : ℕ × ℕ → Sym2 ℕ := fun e => s(e.1, e.2)
   have hd : (E.map f).Nodup := by
@@ -148,21 +129,11 @@ private theorem of_edges {k n : ℕ} {G : SimpleGraph (Fin n)} (p : V k ≃ Fin 
 /-! ### The decoded verifier -/
 
 private def joined (E : Edges) (a b : ℕ) : Bool :=
-  E.any fun e => (decide (a = e.1) && decide (b = e.2)) ||
-    (decide (a = e.2) && decide (b = e.1))
+  decide ((a, b) ∈ E) || decide ((b, a) ∈ E)
 
 private theorem joined_iff {n : ℕ} {E : Edges} {a b : Fin n} (hne : a ≠ b) :
     joined E a b = true ↔ (edgeGraph n E).Adj a b := by
-  simp only [joined, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-    edgeGraph, fromRel_adj, ne_eq, hne, not_false_eq_true, true_and]
-  constructor
-  · rintro ⟨⟨x, y⟩, he, h⟩
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl he
-    · exact Or.inr he
-  · rintro (he | he)
-    · exact ⟨_, he, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, he, Or.inr ⟨rfl, rfl⟩⟩
+  simp [joined, edgeGraph, hne]
 
 private def follows (E : Edges) (r : ℕ) (t : Leg) : Bool :=
   joined E r t.1 && joined E t.1 t.2.1 && joined E t.2.1 t.2.2
@@ -174,10 +145,12 @@ private def covers (l : Layout) (x : ℕ) : Bool :=
 private def fits (n : ℕ) (E : Edges) (xs : List ℕ) (l : Layout) : Bool :=
   decide (3 * l.2.length + 1 = n) && xs.all (covers l) && l.2.all (follows E l.1)
 
+-- Build the range from the length of the supplied list, not the binary vertex count.
 private def check (i : IsomorphicSpanningTreeInstance) (c : Certificate) : Bool :=
-  decide (i.1 = i.2.2.1) && ok i.1 i.1 i.2.1 i.2.1 && ok i.2.2.1 i.2.2.1 i.2.2.2 i.2.2.2 &&
-    decide (i.2.2.2.length + 1 = i.2.2.1) && decide (c.1.length = i.1) &&
-    ascending id c.1 i.1 && fits i.1 i.2.1 c.1 c.2.1 && fits i.2.2.1 i.2.2.2 c.1 c.2.2
+  decide (i.1 = i.2.2.1) && decide (SimpleEdges i.1 i.2.1) &&
+    decide (SimpleEdges i.2.2.1 i.2.2.2) && decide (i.2.2.2.length + 1 = i.2.2.1) &&
+    decide (c.1.length = i.1) && decide (c.1 = List.range c.1.length) &&
+    fits i.1 i.2.1 c.1 c.2.1 && fits i.2.2.1 i.2.2.2 c.1 c.2.2
 
 -- Read the slot labels as a function to ℕ. Coverage and the cardinality test below
 -- force all these labels to lie in range, even before we check the edges.
@@ -237,25 +210,24 @@ private theorem check_sound {i : IsomorphicSpanningTreeInstance} {c : Certificat
   obtain ⟨n, E, m, T⟩ := i
   obtain ⟨xs, a, b⟩ := c
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨rfl, he⟩, ht⟩, hl⟩, hx⟩, hasc⟩, ha⟩, hb⟩ := h
-  have ht' := (GraphColoring.Verification.sound ht).1
-  have hr : ∀ x : Fin n, x.val ∈ xs := fun x =>
-    mem_of_pairwise (by simpa using (ascending_iff.mp hasc).2.1)
-      (ascending_iff.mp hasc).2.2 hx x.isLt
+  obtain ⟨⟨⟨⟨⟨⟨⟨rfl, he⟩, ht⟩, hl⟩, hx⟩, hrange⟩, ha⟩, hb⟩ := h
+  rw [hx] at hrange
+  subst xs
+  have hr : ∀ x : Fin n, x.val ∈ List.range n := fun x => List.mem_range.mpr x.isLt
   obtain ⟨hka, H, hH, ⟨p⟩⟩ := fits_sound hr ha
   obtain ⟨hkb, F, hF, ⟨q⟩⟩ := fits_sound hr hb
   have hconn := q.connected_iff.mp (connected_star _)
   -- The star in T connects it, and the edge count leaves no room for extra edges.
   have htree : (edgeGraph n T).IsTree := by
     refine isTree_iff_connected_and_card.mpr ⟨hconn.mono hF, ?_⟩
-    rwa [edge_count ht', Nat.card_fin]
+    rwa [edge_count ht, Nat.card_fin]
   have hEq := le_antisymm hF ((isTree_iff_minimal_connected.mp htree).2 hconn hF)
   subst F
   have hs : Nonempty (H ≃g edgeGraph n T) := by
     rw [show a.2.length = b.2.length by omega] at p
     exact ⟨p.symm.trans q⟩
   obtain ⟨s⟩ := hs
-  exact ⟨⟨⟨(GraphColoring.Verification.sound he).1, ht', htree⟩, _, ⟨q.symm⟩⟩,
+  exact ⟨⟨⟨he, ht, htree⟩, _, ⟨q.symm⟩⟩,
     H, hH, s.isTree_iff.mpr htree, ⟨s⟩⟩
 
 private theorem layout_of_iso {n k : ℕ} {E : Edges} {H : SimpleGraph (Fin n)}
@@ -291,25 +263,23 @@ private theorem layout_of_iso {n k : ℕ} {E : Edges} {H : SimpleGraph (Fin n)}
       rw [BinaryNatEncoding.length_bitEncode]
       exact Nat.size_le.mpr (a.isLt.trans Nat.lt_two_pow_self)
     have hL : (bitEncode L).length ≤ L.length * (2 * (5 * n + 2) + 1) := by
-      apply length_encode_list_le
+      apply PolyRaw.length_encode_list_le
       intro t ht
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ht
-      change (delimit (bitEncode (p (u i)).val) ++
-        (delimit (bitEncode (p (v i)).val) ++ bitEncode (p (w i)).val)).length ≤ _
-      simp only [List.length_append, length_delimit]
+      simp only [triple, PolyRaw.length_encode_prod]
       have := hb (p (u i))
       have := hb (p (v i))
       have := hb (p (w i))
       omega
-    change (delimit (bitEncode (p 0).val) ++ bitEncode L).length ≤ _
-    rw [List.length_append, length_delimit]
+    rw [PolyRaw.length_encode_prod]
     have hl : L.length ≤ n := by simp only [L, List.length_ofFn]; omega
     have := hL.trans (Nat.mul_le_mul_right _ hl)
     nlinarith [hb (p 0)]
 
-private theorem check_complete {x : List Bool} {i : IsomorphicSpanningTreeInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : IsomorphicSpanningTreeFeasible i) :
-    ∃ c : Certificate, check i c = true ∧ (bitEncode c).length ≤ 50 * (x.length + 2) ^ 2 := by
+private theorem check_complete {i : IsomorphicSpanningTreeInstance}
+    (hw : WellFormed i) (hf : IsomorphicSpanningTreeFeasible i) :
+    ∃ c : Certificate, check i c = true ∧
+      (bitEncode c).length ≤ 50 * ((bitEncode i).length + 2) ^ 2 := by
   obtain ⟨n, E, m, T⟩ := i
   obtain ⟨⟨he, ht, tree⟩, k, ⟨q⟩⟩ := hw
   obtain ⟨H, hH, -, ⟨s⟩⟩ := hf
@@ -324,228 +294,50 @@ private theorem check_complete {x : List Bool} {i : IsomorphicSpanningTreeInstan
     change Nat.card (edgeGraph n T).edgeSet + 1 = Nat.card (Fin n) at hc
     rwa [edge_count (n := n) (E := T) ht, Nat.card_fin] at hc
   refine ⟨(List.range n, a, b), ?_, ?_⟩
-  · simp only [check, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨⟨⟨⟨trivial, identity_colors he⟩, identity_colors ht⟩, hT⟩,
-      List.length_range⟩, ascending_iff.mpr ?_⟩, ha⟩, hb⟩
-    refine ⟨fun h => ?_, by simpa using (List.pairwise_lt_range (n := n)),
-      fun _ h => List.mem_range.mp h⟩
-    have := congrArg List.length h
-    simp only [List.length_range, List.length_nil] at this
-    omega
-  · have hlen := decoded_snd_list_length_le (decode_pair_fields (decode_pair_fields hx).2).2
-    have h₁ := length_afterFrame_le x
-    have h₂ := length_afterFrame_le (afterFrame x)
-    have hn' : n + 1 ≤ x.length + 2 := by omega
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.length_range, true_and, and_true]
+    exact ⟨⟨⟨⟨he, ht⟩, hT⟩, ha⟩, hb⟩
+  · have hn' : n + 1 ≤ (bitEncode (n, E, n, T)).length + 2 := by
+      have := PolyRaw.length_le_encode_list T
+      simp only [PolyRaw.length_encode_prod]
+      omega
     have hr := bounded_nat_list_encode_length_le (List.range n) n (by simp)
       (fun _ h => List.mem_range.mp h)
-    change (delimit (bitEncode (List.range n)) ++ (delimit (bitEncode a) ++ bitEncode b)).length ≤ _
-    simp only [List.length_append, length_delimit]
+    rw [PolyRaw.length_encode_prod, PolyRaw.length_encode_prod (a, b)]
     change (bitEncode a).length ≤ 12 * (n + 1) ^ 2 at hla
     change (bitEncode b).length ≤ 12 * (n + 1) ^ 2 at hlb
     nlinarith [Nat.pow_le_pow_left hn' 2]
 
-/-! ### Checking the original strings, including noncanonical number encodings -/
-
-private abbrev Bits := List Bool
-
-private def sameEdge (ab e : Bits) : Bool :=
-  (decide (decodeNat (firstFrame ab) = decodeNat (firstFrame e)) &&
-    decide (decodeNat (afterFrame ab) = decodeNat (afterFrame e))) ||
-  (decide (decodeNat (firstFrame ab) = decodeNat (afterFrame e)) &&
-    decide (decodeNat (afterFrame ab) = decodeNat (firstFrame e)))
-
-private def joinedRaw (E a b : Bits) : Bool := anyF sameEdge (delimit a ++ b) E
-
-private def followsRaw (c t : Bits) : Bool :=
-  joinedRaw (afterFrame c) (firstFrame c) (firstFrame t) &&
-  joinedRaw (afterFrame c) (firstFrame t) (firstFrame (afterFrame t)) &&
-  joinedRaw (afterFrame c) (firstFrame (afterFrame t)) (afterFrame (afterFrame t))
-
-private def onLeg (x t : Bits) : Bool :=
-  decide (decodeNat x = decodeNat (firstFrame t)) ||
-  decide (decodeNat x = decodeNat (firstFrame (afterFrame t))) ||
-  decide (decodeNat x = decodeNat (afterFrame (afterFrame t)))
-
-private def coversRaw (l x : Bits) : Bool :=
-  decide (decodeNat x = decodeNat (firstFrame l)) || anyF onLeg x (afterFrame l)
-
-private def fitsRaw (N E X l : Bits) : Bool :=
-  let L := afterFrame l
-  frameCountEq N (delimit [] ++ (L ++ L ++ L)) && allF coversRaw l X &&
-    allF followsRaw (delimit (firstFrame l) ++ E) L
-
-private def ordered (N X : Bits) : Bool :=
-  all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] X (afterFrame X ++ delimit N)
-
-private def checkRaw (x y : Bits) : Bool :=
-  let N := firstFrame x
-  let E := firstFrame (afterFrame x)
-  let M := firstFrame (afterFrame (afterFrame x))
-  let T := afterFrame (afterFrame (afterFrame x))
-  let X := firstFrame y
-  decide (decodeNat N = decodeNat M) && gcCheck (gcInst N E) E && gcCheck (gcInst M T) T &&
-    frameCountEq M (delimit [] ++ T) && frameCountEq N X && ordered N X &&
-    fitsRaw N E X (firstFrame (afterFrame y)) && fitsRaw M T X (afterFrame (afterFrame y))
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := IsomorphicSpanningTreeInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-private theorem joinedRaw_eq {E A B : Bits} {es : Edges} {a b : ℕ}
-    (he : bitDecode E = some es) (ha : bitDecode A = some a) (hb : bitDecode B = some b) :
-    joinedRaw E A B = joined es a b := by
-  refine anyF_decode he fun e p hp => ?_
-  obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-  simp only [sameEdge, firstFrame_delimit, afterFrame_delimit, Option.some.inj ha,
-    Option.some.inj hb, Option.some.inj hp₁, Option.some.inj hp₂]
-
--- Counting three copies of the leg frames plus a centre frame avoids binary arithmetic.
-private theorem slots_count {L : Bits} {l : List Leg} (hl : bitDecode L = some l) (N : Bits) :
-    frameCountEq N (delimit [] ++ (L ++ L ++ L)) = decide (3 * l.length + 1 = decodeNat N) := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hl
-  have hlen := length_eq_of_mapM_eq_some _ hm
-  have he : delimit [] ++ (L ++ L ++ L) = ((([] :: (bs ++ bs ++ bs)).map delimit).flatten) := by
-    rw [blocks_decode_sound hb]
-    simp
-  rw [he, frameCountEq, undelimitBlocks_flatten_delimit]
-  simp only [List.length_cons, List.length_append, hlen]
-  congr 2
-  omega
-
-private theorem fitsRaw_eq {N E X l : Bits} {n : ℕ} {es : Edges} {xs : List ℕ} {a : Layout}
-    (hn : bitDecode N = some n) (he : bitDecode E = some es) (hx : bitDecode X = some xs)
-    (ha : bitDecode l = some a) : fitsRaw N E X l = fits n es xs a := by
-  obtain ⟨r, L⟩ := a
-  obtain ⟨hr, hl⟩ := decode_pair_fields ha
-  have hc : allF coversRaw l X = xs.all (covers (r, L)) := by
-    refine allF_decode hx fun x v hv => ?_
-    simp only [coversRaw, covers, Option.some.inj hv, Option.some.inj hr]
-    congr 1
-    refine anyF_decode hl fun t z hz => ?_
-    obtain ⟨hz₁, hz₂⟩ := decode_pair_fields hz
-    obtain ⟨hz₂, hz₃⟩ := decode_pair_fields hz₂
-    simp only [onLeg, Option.some.inj hv, Option.some.inj hz₁, Option.some.inj hz₂,
-      Option.some.inj hz₃]
-  simp only [fitsRaw, fits, slots_count hl, Option.some.inj hn, hc]
-  congr 1
-  refine allF_decode hl fun t z hz => ?_
-  obtain ⟨hz₁, hz₂⟩ := decode_pair_fields hz
-  obtain ⟨hz₂, hz₃⟩ := decode_pair_fields hz₂
-  simp only [followsRaw, follows, firstFrame_delimit, afterFrame_delimit, joinedRaw_eq he hr hz₁,
-    joinedRaw_eq he hz₁ hz₂, joinedRaw_eq he hz₂ hz₃]
-
-private theorem ordered_eq {N X : Bits} {n : ℕ} {xs : List ℕ}
-    (hn : bitDecode N = some n) (hx : bitDecode X = some xs) :
-    ordered N X = ascending id xs n := by
-  refine all2_decode (Q := fun a b => decide (a < b)) hx (decode_shift hx hn) ?_
-  intro a b i j hi hj
-  simp only [Option.some.inj hi, Option.some.inj hj]
-
-private theorem checkRaw_eq {x y : Bits} {i : IsomorphicSpanningTreeInstance} {c : Certificate}
-    (hi : bitDecode x = some i) (hc : bitDecode y = some c) : checkRaw x y = check i c := by
-  obtain ⟨n, E, m, T⟩ := i
-  obtain ⟨xs, a, b⟩ := c
-  obtain ⟨hn, hi⟩ := decode_pair_fields hi
-  obtain ⟨he, hi⟩ := decode_pair_fields hi
-  obtain ⟨hm, ht⟩ := decode_pair_fields hi
-  obtain ⟨hx, hc⟩ := decode_pair_fields hc
-  obtain ⟨ha, hb⟩ := decode_pair_fields hc
-  simp only [checkRaw, check, gcCheck_eq hn he he, gcCheck_eq hm ht ht,
-    frameCountEq_cons_nil ht, frameCountEq_decode hx, ordered_eq hn hx,
-    fitsRaw_eq hn he hx ha, fitsRaw_eq hm ht hx hb, Option.some.inj hn, Option.some.inj hm]
-
 /-! ### Polynomial time -/
 
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
-
-private theorem polyFits {N E X l : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E)
-    (hx : IsPolyTime X) (hl : IsPolyTime l) :
-    IsPolyTime fun s => fitsRaw (N s) (E s) (X s) (l s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have a := g.comp f
-  have b := (g.comp g).comp f
-  have c := (g.comp g).comp g
-  have hslot : IsPolyTime fun s => onLeg (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (polyNatEq f a) (polyNatEq f b)) (polyNatEq f c)
-  have hcover : IsPolyTime fun s => coversRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq g (f.comp f)) (polyAnyF hslot g (f.comp g))
-  have hedge : IsPolyTime fun s => sameEdge (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (f.comp f) a) (polyNatEq (f.comp g) (g.comp g)))
-      (combine Bool.and (polyNatEq (f.comp f) (g.comp g)) (polyNatEq (f.comp g) a))
-  have hlegs : IsPolyTime fun s => followsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and
-      (polyAnyF hedge (polyPack (f.comp f) a) (f.comp g))
-      (polyAnyF hedge (polyPack a b) (f.comp g))) (polyAnyF hedge (polyPack b c) (f.comp g))
-  have hL := hl.comp g
-  have hcount := polyFrameCountEq hn (polyPack (polyConst []) (polyAppend (polyAppend hL hL) hL))
-  exact combine Bool.and (combine Bool.and hcount (polyAllF hcover hl hx))
-    (polyAllF hlegs (polyPack (hl.comp f) he) hL)
-
-private theorem polyCheck {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => checkRaw (x s) (y s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hn := hx.comp f
-  have he := (hx.comp g).comp f
-  have hm := ((hx.comp g).comp g).comp f
-  have ht := ((hx.comp g).comp g).comp g
-  have hxs := hy.comp f
-  have hgc {N E : Bits → Bits} (hN : IsPolyTime N) (hE : IsPolyTime E) :
-      IsPolyTime fun s => gcCheck (gcInst (N s) (E s)) (E s) :=
-    (polyPair (polyAppend (polyAppend (hN.comp polyDelimit) (hE.comp polyDelimit)) hN) hE).comp
-      GraphColoring.Verification.isPolyTime_gcCheck
-  have hs := combine Bool.and (combine Bool.and (polyNatEq hn hm) (hgc hn he)) (hgc hm ht)
-  have hc := combine Bool.and hs (polyFrameCountEq hm (polyPack (polyConst []) ht))
-  have ho := polyAll2 (P := fun _ a b => decide (decodeNat a < decodeNat b))
-    (polyNatLt (g.comp f) (g.comp g)) (polyConst []) hxs
-    (polyAppend (hxs.comp g) (hn.comp polyDelimit))
-  have hr := combine Bool.and (combine Bool.and hc (polyFrameCountEq hn hxs)) ho
-  exact combine Bool.and (combine Bool.and hr (polyFits hn he hxs ((hy.comp g).comp f)))
-    (polyFits hm ht hxs ((hy.comp g).comp g))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hE := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hI : PolyDecodable IsomorphicSpanningTreeInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hE (polyDecodable_prod
-      polyDecodable_nat hE))
-  have hL : PolyDecodable Layout := polyDecodable_prod polyDecodable_nat (polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have hC : PolyDecodable Certificate := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-    (polyDecodable_prod hL hL)
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hy := polyAfterFrame.comp hu
-  refine polyFromRaw (combine Bool.and (combine Bool.and (hI _ hx) (hC _ hy))
-    (polyCheck hx hy)) ?_
-  rintro ⟨x, y⟩
-  rw [show bitEncode (x, y) = delimit (bitEncode x) ++ bitEncode y from rfl]
-  simp only [verify, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode]
+private theorem polyCheck : PolyRaw (fun z : IsomorphicSpanningTreeInstance × Certificate =>
+    check z.1 z.2) := by
+  unfold check fits covers follows joined
+  simp only [SimpleEdges, ← List.dedup_eq_self, List.decide_forall_mem, Bool.decide_and,
+    ne_eq, decide_not]
+  fun_prop
 
 /-- **ISOMORPHIC SPANNING TREE belongs to NP for 3-stars.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem isomorphicSpanningTreeThreeStar_mem_NP :
     isomorphicSpanningTreeThreeStarDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 50 * (Polynomial.X + Polynomial.C 2) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hi : bitDecode (α := IsomorphicSpanningTreeInstance) x with
-  | none => simp [isomorphicSpanningTreeThreeStarDec, verify, hi]
-  | some i =>
-    simp only [isomorphicSpanningTreeThreeStarDec, hi, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := check_complete hi hw hf
-      exact ⟨bitEncode c, by simpa using hl, by
-        simp [verify, hi, bitDecode_bitEncode, checkRaw_eq hi (bitDecode_bitEncode c), hc]⟩
-    · rintro ⟨y, -, h⟩
-      cases hy : bitDecode (α := Certificate) y with
-      | none => simp [verify, hy] at h
-      | some c =>
-        apply check_sound (c := c)
-        simpa [verify, hi, hy, checkRaw_eq hi hy] using h
+  have cN := polyCanonical_nat
+  have dN := polyDecodable_nat
+  have cPair := polyCanonical_prod cN cN
+  have dPair := polyDecodable_prod dN dN
+  have cE := polyCanonical_list cPair
+  have dE := polyDecodable_list dPair
+  have cL := polyCanonical_prod cN (polyCanonical_list (polyCanonical_prod cN cPair))
+  have dL := polyDecodable_prod dN (polyDecodable_list (polyDecodable_prod dN dPair))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ IsomorphicSpanningTreeFeasible i)
+    (polyCanonical_prod cN (polyCanonical_prod cE (polyCanonical_prod cN cE)))
+    (polyDecodable_prod dN (polyDecodable_prod dE (polyDecodable_prod dN dE)))
+    (polyCanonical_prod (polyCanonical_list cN) (polyCanonical_prod cL cL))
+    (polyDecodable_prod (polyDecodable_list dN) (polyDecodable_prod dL dL))
+    ?_ polyCheck (fun _ _ => check_sound) (Polynomial.C 50 * (Polynomial.X + Polynomial.C 2) ^ 2) ?_
+  · intro x
+    cases hi : bitDecode (α := IsomorphicSpanningTreeInstance) x <;>
+      simp [isomorphicSpanningTreeThreeStarDec, hi]
+  · rintro i ⟨hw, hf⟩
+    simpa using check_complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTreeThreeStar

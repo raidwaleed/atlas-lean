@@ -27,10 +27,7 @@ private def cycle : IsomorphicSpanningTreeInstance :=
 private def witness : Certificate :=
   ([0, 1, 2, 3], (0, [(1, 2, 3)]), (1, [(3, 2, 0)]))
 
-example : verify (bitEncode cycle, bitEncode witness) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-    checkRaw_eq (bitDecode_bitEncode cycle) (bitDecode_bitEncode witness)]
-  decide
+example : check cycle witness = true := by decide
 
 -- A walk with a repeated vertex has the right edges and size but does not span.
 example : check cycle ([0, 1, 2, 3], (0, [(1, 2, 1)]), witness.2.2) = false := by decide
@@ -52,8 +49,11 @@ example : check (4, (1, 0) :: cycle.2.1, 4, cycle.2.2.2) witness = false := by d
 -- A one-vertex tree has no legs.
 example : check (1, [], 1, []) ([0], (0, []), (0, [])) = true := by decide
 
-example : verify ([true], bitEncode witness) = false := by decide
-example : verify (bitEncode cycle, [true]) = false := by decide
+-- The typed verifier cannot decode a pair with either component malformed.
+example : bitDecode (α := IsomorphicSpanningTreeInstance × Certificate)
+    (delimit [true] ++ bitEncode witness) = none := by decide
+example : bitDecode (α := IsomorphicSpanningTreeInstance × Certificate)
+    (delimit (bitEncode cycle) ++ [true]) = none := by decide +kernel
 
 example : isomorphicSpanningTreeThreeStarDec ∈ Cslib.Complexity.NP :=
   isomorphicSpanningTreeThreeStar_mem_NP
