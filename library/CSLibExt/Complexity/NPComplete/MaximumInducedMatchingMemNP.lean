@@ -19,11 +19,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNatPair
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
@@ -35,14 +33,14 @@ A certificate is a list `M` of edges, the matching. The check `check i M` asks t
 different edge of `M`. Applied to an edge of `M` itself, the last condition also says that two
 different edges of `M` share no endpoint, so the check does not test that separately.
 
-* `check_sound`, `check_complete`: a passing certificate gives a well-formed instance and an
-  induced matching of at least `K` edges, the edges of `E` that `M` lists, in the order of `E`;
-  and a well-formed instance with such a matching passes the certificate of the matching, which
-  has at most `8 |x|` bits on an encoding `x` of the instance (`length_certificate_le`).
-* `checkPoly`: the decoded tests compare endpoints and quantify over the edge lists.
-  `MinimumEquivalentDigraph.exists_polyNodupPairs` checks for repetitions even when equal
-  endpoints have different binary encodings.
-* `maximumInducedMatching_mem_NP`: MAXIMUM INDUCED MATCHING belongs to NP.
+* `check_sound`: if the check passes, the instance is well formed and the edges of `E` listed
+  in `M`, taken in the order of `E`, form an induced matching of at least `K` edges.
+* `check_complete`: for a well-formed instance, a sublist `M` of `E` of length at least `K`
+  passes the check if no edge of `E` joins endpoints of two distinct edges of `M`.
+  The canonical encoding of this witness is no longer than that of `E`, hence no longer than
+  that of the instance.
+* `checkPoly` proves that the check on decoded values runs in polynomial time.
+  `maximumInducedMatching_mem_NP` then applies `mem_NP_of_polyRaw`.
 
 The certificate type follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
@@ -51,7 +49,7 @@ The certificate type follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQ
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumInducedMatching
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
 
@@ -139,90 +137,33 @@ private theorem check_complete {i : MaximumInducedMatchingInstance} (hw : WellFo
       · rfl
       · exact absurd (joins_iff.mp hj) (hind e he e₁ he₁ e₂ he₂ hne)
 
-/-! ### Polynomial-time tests on decoded inputs -/
+/-! ### Polynomial time and membership in NP -/
 
-open DecodedInputTests
+attribute [local fun_prop] PolyRaw.le
 
 private theorem checkPoly :
-    Checks (fun z : MaximumInducedMatchingInstance × Certificate => check z.1 z.2 = true) := by
-  have h : Reads (fun z : MaximumInducedMatchingInstance × Certificate => z) := Reads.self
-  have hn := h.fst.fst
-  have hE := h.fst.snd.fst
-  have hM := h.snd
-  have nodup {f : MaximumInducedMatchingInstance × Certificate → Certificate} (hf : Reads f) :
-      Checks (fun z => (f z).Nodup) := by
-    obtain ⟨F, hF, hd⟩ := hf
-    obtain ⟨P, hP, hp⟩ := MinimumEquivalentDigraph.exists_polyNodupPairs
-    exact ⟨_, hF.comp hP, fun hx => hp _ _ (hd hx)⟩
-  have induced {α : Type} [enc : BitstringEncoding α] {e a b : α → ℕ × ℕ}
-      (he : Reads e) (ha : Reads a) (hb : Reads b) :
-      Checks (fun z => a z = b z ∨ ¬ joins (e z) (a z) (b z) = true) := by
-    have endpoint {v : α → ℕ} {f : α → ℕ × ℕ} (hv : Reads v) (hf : Reads f) :=
-      (Checks.eq hv hf.fst).or (Checks.eq hv hf.snd)
-    simp only [Prod.ext_iff, joins_iff]
-    apply Checks.or ((Checks.eq ha.fst hb.fst).and (Checks.eq ha.snd hb.snd))
-    exact (((endpoint he.fst ha).and (endpoint he.snd hb)).or
-      ((endpoint he.snd ha).and (endpoint he.fst hb))).not
-  simp only [check, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    ← Bool.not_eq_true, decide_eq_true_eq, and_assoc]
-  apply Checks.and
-  · apply Checks.all hE
-    apply Checks.and (Checks.lt Reads.self.snd.fst hn.lift)
-    apply Checks.and (Checks.lt Reads.self.snd.snd hn.lift)
-    apply Checks.and (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not
-    exact (Checks.edge hE.lift Reads.self.snd.snd Reads.self.snd.fst).not
-  apply Checks.and (nodup hE)
-  apply Checks.and (nodup hM)
-  apply Checks.and
-  · apply Checks.all hM
-    exact Checks.edge hE.lift Reads.self.snd.fst Reads.self.snd.snd
-  apply Checks.and (Decoded.Test.le h.fst.snd.snd (Decoded.Readable.len hM))
-  apply Checks.all hE
-  apply Checks.all hM.lift
-  apply Checks.all hM.lift.lift
-  exact induced Reads.self.fst.fst.snd Reads.self.fst.snd Reads.self.snd
-
-/-! ### The certificate is short -/
-
--- A list of pairs is encoded in twice as many bits as its first components and once as many as
--- its second components.
-private theorem length_encode_pairs (l : List (ℕ × ℕ)) :
-    (bitEncode l).length =
-      2 * (bitEncode (l.map Prod.fst)).length + (bitEncode (l.map Prod.snd)).length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.map_cons, length_bitEncode_cons, length_bitEncode_prod]
-    omega
-
-/-- **The certificate is short.** An induced matching, a sublist of the edge list, is encoded in at
-most `8 |x|` bits on an encoding `x` of the instance. -/
-private theorem length_certificate_le {x : List Bool} {i : MaximumInducedMatchingInstance}
-    (hx : bitDecode x = some i) {M : List (ℕ × ℕ)} (hsub : M.Sublist i.2.1) :
-    (bitEncode M).length ≤ 8 * x.length := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨-, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, -⟩ := decode_pair_fields hx₁
-  have hp := Cslib.Complexity.PolynomialEncoding.ListNatPair.projection_length_le hE
-  have h₁ := length_frames (afterFrame x)
-  have h₂ := length_afterFrame_le x
-  have h₃ := length_bitEncode_sublist hsub
-  rw [length_encode_pairs E] at h₃
-  omega
+    PolyRaw (fun z : MaximumInducedMatchingInstance × Certificate => check z.1 z.2) := by
+  simp only [check, joins, ← List.dedup_eq_self]
+  fun_prop
 
 /-- **MAXIMUM INDUCED MATCHING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem maximumInducedMatching_mem_NP :
     maximumInducedMatchingDec ∈ Cslib.Complexity.NP := by
   classical
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MaximumInducedMatchingFeasible i)
-    (check := fun i M => check i M = true)
-    (fun _ h => h.comp Decodable.isSome) (fun _ h => h.comp Decodable.isSome)
-    (Polynomial.C 8 * Polynomial.X) (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MaximumInducedMatchingFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd polyDecodable_nat))
+    hc hd (fun x => ?_) checkPoly (fun _ _ => check_sound) Polynomial.X ?_
   · cases hx : bitDecode (α := MaximumInducedMatchingInstance) x <;>
       simp [maximumInducedMatchingDec, hx]
-  · rintro x i hx ⟨hw, M, hsub, hK, -, hind⟩
-    exact ⟨M, check_complete hw hsub hK hind, by simpa using length_certificate_le hx hsub⟩
+  · rintro i ⟨hw, M, hsub, hK, -, hind⟩
+    refine ⟨M, check_complete hw hsub hK hind, ?_⟩
+    rw [Polynomial.eval_X]
+    exact (length_bitEncode_sublist hsub).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumInducedMatching
 
