@@ -202,14 +202,6 @@ public def fromList [LinearOrder α] : List α → BinaryTree α
   | [] => .nil
   | x :: xs => insert x (fromList xs)
 
-private theorem All_mono {p q : α → Prop} (h : ∀ a, p a → q a) (tree : BinaryTree α) :
-    BinarySearchTree.All p tree → BinarySearchTree.All q tree := by
-  induction tree with
-  | nil => intro _; trivial
-  | node key left right ihLeft ihRight =>
-      rintro ⟨hLeft, hKey, hRight⟩
-      exact ⟨ihLeft hLeft, h key hKey, ihRight hRight⟩
-
 /-- **Building a weight-balanced node.** Let $L$ and $R$ be weight-balanced trees and $k$ a
 key, and write $|t|$ for the number of keys of a tree $t$. If
 $4(|L| + 1) \le 3(|L| + |R| + 2)$ and $4(|R| + 1) \le 3(|L| + |R| + 2)$, then the node with
@@ -241,159 +233,12 @@ public theorem balanced_node_iff_weight {key : α} {left right : BinaryTree α} 
   · rintro ⟨hLeft, hRight, hA, hB⟩
     exact ⟨hLeft, hRight, by omega, by omega⟩
 
-private theorem ordered_node [LT α] {key : α} {left right : BinaryTree α}
-    (hLeft : BinarySearchTree.Ordered left) (hRight : BinarySearchTree.Ordered right)
-    (hAllLeft : BinarySearchTree.All (· < key) left) (hAllRight : BinarySearchTree.All (key < ·) right) :
-    BinarySearchTree.Ordered (.node key left right) :=
-  ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-
-private theorem balance_eq_node_of_le {key : α} {left right : BinaryTree α}
-    (hLeft : 4 * (left.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2))
-    (hRight : 4 * (right.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2)) :
-    balance left key right = .node key left right := by
-  unfold balance
-  simp only [show ¬(3 * (left.numNodes + right.numNodes + 2) < 4 * (left.numNodes + 1)) by omega,
-    show ¬(3 * (left.numNodes + right.numNodes + 2) < 4 * (right.numNodes + 1)) by omega, ite_false]
-
-private theorem balance_left_single {key leftKey : α}
-    {leftLeft leftRight right : BinaryTree α}
-    (hTall : 3 * (leftLeft.numNodes + leftRight.numNodes + 1 + right.numNodes + 2) <
-      4 * (leftLeft.numNodes + leftRight.numNodes + 1 + 1))
-    (hSingle : leftRight.numNodes ≤ 2 * leftLeft.numNodes) :
-    balance (.node leftKey leftLeft leftRight) key right =
-      .node leftKey leftLeft (.node key leftRight right) := by
-  unfold balance
-  simp only [numNodes_node, hTall, hSingle, ite_true]
-
-private theorem balance_left_double {key leftKey leftRightKey : α}
-    {leftLeft leftRightLeft leftRightRight right : BinaryTree α}
-    (hTall : 3 * (leftLeft.numNodes + (leftRightLeft.numNodes + leftRightRight.numNodes + 1) +
-        1 + right.numNodes + 2) <
-      4 * (leftLeft.numNodes + (leftRightLeft.numNodes + leftRightRight.numNodes + 1) + 1 + 1))
-    (hDouble : 2 * leftLeft.numNodes <
-      leftRightLeft.numNodes + leftRightRight.numNodes + 1) :
-    balance (.node leftKey leftLeft
-        (.node leftRightKey leftRightLeft leftRightRight)) key right =
-      .node leftRightKey (.node leftKey leftLeft leftRightLeft)
-        (.node key leftRightRight right) := by
-  unfold balance
-  simp only [numNodes_node, hTall, ite_true,
-    show ¬(leftRightLeft.numNodes + leftRightRight.numNodes + 1 ≤ 2 * leftLeft.numNodes) by
-      omega, ite_false]
-
-private theorem balance_right_single {key rightKey : α}
-    {left rightLeft rightRight : BinaryTree α}
-    (hTall : 3 * (left.numNodes + (rightLeft.numNodes + rightRight.numNodes + 1) + 2) <
-      4 * (rightLeft.numNodes + rightRight.numNodes + 1 + 1))
-    (hSingle : rightLeft.numNodes ≤ 2 * rightRight.numNodes) :
-    balance left key (.node rightKey rightLeft rightRight) =
-      .node rightKey (.node key left rightLeft) rightRight := by
-  unfold balance
-  simp only [numNodes_node,
-    show ¬(3 * (left.numNodes + (rightLeft.numNodes + rightRight.numNodes + 1) + 2) <
-      4 * (left.numNodes + 1)) by omega, ite_false, hTall, ite_true, hSingle]
-
-private theorem balance_right_double {key rightKey rightLeftKey : α}
-    {left rightLeftLeft rightLeftRight rightRight : BinaryTree α}
-    (hTall : 3 * (left.numNodes +
-        ((rightLeftLeft.numNodes + rightLeftRight.numNodes + 1) + rightRight.numNodes + 1) + 2) <
-      4 * ((rightLeftLeft.numNodes + rightLeftRight.numNodes + 1) + rightRight.numNodes + 1 + 1))
-    (hDouble : 2 * rightRight.numNodes <
-      rightLeftLeft.numNodes + rightLeftRight.numNodes + 1) :
-    balance left key (.node rightKey
-        (.node rightLeftKey rightLeftLeft rightLeftRight) rightRight) =
-      .node rightLeftKey (.node key left rightLeftLeft)
-        (.node rightKey rightLeftRight rightRight) := by
-  unfold balance
-  simp only [numNodes_node,
-    show ¬(3 * (left.numNodes +
-        ((rightLeftLeft.numNodes + rightLeftRight.numNodes + 1) + rightRight.numNodes + 1) + 2) <
-      4 * (left.numNodes + 1)) by omega, ite_false, hTall, ite_true,
-    show ¬(rightLeftLeft.numNodes + rightLeftRight.numNodes + 1 ≤ 2 * rightRight.numNodes) by
-      omega]
-
-/-- **Case analysis for weight-balanced rebalancing.** Write $|t|$ for the number of keys of a
-tree $t$. A property $P$ holds of $\mathrm{balance}(L, k, R)$ as soon as it holds of each of the
-five possible results, under the conditions in which `balance` produces it:
-* the node $\langle L, k, R \rangle$, when $4(|L| + 1) \le 3(|L| + |R| + 2)$ and
-  $4(|R| + 1) \le 3(|L| + |R| + 2)$;
-* the single rotation $\langle A, a, \langle B, k, R \rangle \rangle$, when
-  $L = \langle A, a, B \rangle$, $3(|L| + |R| + 2) < 4(|L| + 1)$ and $|B| \le 2|A|$;
-* the double rotation $\langle \langle A, a, B_1 \rangle, b, \langle B_2, k, R \rangle \rangle$,
-  when $L = \langle A, a, \langle B_1, b, B_2 \rangle \rangle$, $3(|L| + |R| + 2) < 4(|L| + 1)$
-  and $2|A| < |B_1| + |B_2| + 1$;
-* the single rotation $\langle \langle L, k, C \rangle, c, D \rangle$, when
-  $R = \langle C, c, D \rangle$, $3(|L| + |R| + 2) < 4(|R| + 1)$ and $|C| \le 2|D|$;
-* the double rotation $\langle \langle L, k, C_1 \rangle, d, \langle C_2, c, D \rangle \rangle$,
-  when $R = \langle \langle C_1, d, C_2 \rangle, c, D \rangle$, $3(|L| + |R| + 2) < 4(|R| + 1)$
-  and $2|D| < |C_1| + |C_2| + 1$. -/
-private theorem balance_cases {P : BinaryTree α → Prop} {key : α} {left right : BinaryTree α}
-    (hNode : 4 * (left.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2) →
-      4 * (right.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2) →
-      P (.node key left right))
-    (hLeftSingle : ∀ leftKey leftLeft leftRight, left = .node leftKey leftLeft leftRight →
-      3 * (left.numNodes + right.numNodes + 2) < 4 * (left.numNodes + 1) →
-      leftRight.numNodes ≤ 2 * leftLeft.numNodes →
-      P (.node leftKey leftLeft (.node key leftRight right)))
-    (hLeftDouble : ∀ leftKey leftLeft leftRightKey leftRightLeft leftRightRight,
-      left = .node leftKey leftLeft (.node leftRightKey leftRightLeft leftRightRight) →
-      3 * (left.numNodes + right.numNodes + 2) < 4 * (left.numNodes + 1) →
-      2 * leftLeft.numNodes < leftRightLeft.numNodes + leftRightRight.numNodes + 1 →
-      P (.node leftRightKey (.node leftKey leftLeft leftRightLeft)
-        (.node key leftRightRight right)))
-    (hRightSingle : ∀ rightKey rightLeft rightRight, right = .node rightKey rightLeft rightRight →
-      3 * (left.numNodes + right.numNodes + 2) < 4 * (right.numNodes + 1) →
-      rightLeft.numNodes ≤ 2 * rightRight.numNodes →
-      P (.node rightKey (.node key left rightLeft) rightRight))
-    (hRightDouble : ∀ rightKey rightLeftKey rightLeftLeft rightLeftRight rightRight,
-      right = .node rightKey (.node rightLeftKey rightLeftLeft rightLeftRight) rightRight →
-      3 * (left.numNodes + right.numNodes + 2) < 4 * (right.numNodes + 1) →
-      2 * rightRight.numNodes < rightLeftLeft.numNodes + rightLeftRight.numNodes + 1 →
-      P (.node rightLeftKey (.node key left rightLeftLeft)
-        (.node rightKey rightLeftRight rightRight))) :
-    P (balance left key right) := by
-  by_cases hTallLeft : 3 * (left.numNodes + right.numNodes + 2) < 4 * (left.numNodes + 1)
-  · cases left with
-    | nil => simp only [numNodes_empty] at hTallLeft; omega
-    | node leftKey leftLeft leftRight =>
-      by_cases hSingle : leftRight.numNodes ≤ 2 * leftLeft.numNodes
-      · rw [balance_left_single hTallLeft hSingle]
-        exact hLeftSingle leftKey leftLeft leftRight rfl hTallLeft hSingle
-      · cases leftRight with
-        | nil => simp only [numNodes_empty] at hSingle; omega
-        | node leftRightKey leftRightLeft leftRightRight =>
-          simp only [numNodes_node] at hSingle
-          rw [balance_left_double hTallLeft (by omega)]
-          exact hLeftDouble leftKey leftLeft leftRightKey leftRightLeft leftRightRight rfl
-            hTallLeft (by omega)
-  · by_cases hTallRight : 3 * (left.numNodes + right.numNodes + 2) < 4 * (right.numNodes + 1)
-    · cases right with
-      | nil => simp only [numNodes_empty] at hTallRight; omega
-      | node rightKey rightLeft rightRight =>
-        by_cases hSingle : rightLeft.numNodes ≤ 2 * rightRight.numNodes
-        · rw [balance_right_single hTallRight hSingle]
-          exact hRightSingle rightKey rightLeft rightRight rfl hTallRight hSingle
-        · cases rightLeft with
-          | nil => simp only [numNodes_empty] at hSingle; omega
-          | node rightLeftKey rightLeftLeft rightLeftRight =>
-            simp only [numNodes_node] at hSingle
-            rw [balance_right_double hTallRight (by omega)]
-            exact hRightDouble rightKey rightLeftKey rightLeftLeft rightLeftRight rightRight rfl
-              hTallRight (by omega)
-    · rw [balance_eq_node_of_le (by omega) (by omega)]
-      exact hNode (by omega) (by omega)
-
 /-- **Weight-balanced rebalancing preserves the number of keys.** Write $|t|$ for the number of
 nodes of a binary tree $t$. For binary trees $l$ and $r$ and a key $k$, the weight-balanced
 rebalancing of $l$, $k$, $r$ has exactly $|l| + |r| + 1$ nodes. -/
 public theorem numNodes_balance {key : α} {left right : BinaryTree α} :
     (balance left key right).numNodes = left.numNodes + right.numNodes + 1 := by
-  refine balance_cases (P := fun t => t.numNodes = left.numNodes + right.numNodes + 1)
-    (fun _ _ => numNodes_node) ?_ ?_ ?_ ?_ <;>
-  · intros
-    subst_vars
-    simp only [numNodes_node]
-    omega
+  fun_cases balance left key right <;> grind [numNodes_node]
 
 /-- **Weight-balanced rebalancing restores balance.** Let $L$ and $R$ be weight-balanced trees
 and $k$ a key, and write $|t|$ for the number of keys of a tree $t$. If
@@ -408,43 +253,15 @@ public theorem balanced_balance {key : α} {left right : BinaryTree α}
     (hDiffLeft : 4 * (left.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2) + 1)
     (hDiffRight : 4 * (right.numNodes + 1) ≤ 3 * (left.numNodes + right.numNodes + 2) + 1) :
     Balanced (balance left key right) := by
-  refine balance_cases (P := Balanced) (balanced_node hBalLeft hBalRight) ?_ ?_ ?_ ?_
-  · rintro leftKey leftLeft leftRight rfl hTall hSingle
-    obtain ⟨hBalLeftLeft, hBalLeftRight, hBalLeftA, hBalLeftB⟩ := hBalLeft
-    simp only [numNodes_node] at hTall hDiffLeft hDiffRight
-    refine balanced_node hBalLeftLeft
-      (balanced_node hBalLeftRight hBalRight ?_ ?_) ?_ ?_ <;>
-      (try simp only [numNodes_node]) <;> omega
-  · rintro leftKey leftLeft leftRightKey leftRightLeft leftRightRight rfl hTall hDouble
-    obtain ⟨hBalLeftLeft, hBalLeftRight, hBalLeftA, hBalLeftB⟩ := hBalLeft
-    obtain ⟨hBalLRL, hBalLRR, hBalLRA, hBalLRB⟩ := hBalLeftRight
-    simp only [numNodes_node] at hTall hDiffLeft hDiffRight hBalLeftA hBalLeftB
-    refine balanced_node (balanced_node hBalLeftLeft hBalLRL ?_ ?_)
-      (balanced_node hBalLRR hBalRight ?_ ?_) ?_ ?_ <;>
-      (try simp only [numNodes_node]) <;> omega
-  · rintro rightKey rightLeft rightRight rfl hTall hSingle
-    obtain ⟨hBalRightLeft, hBalRightRight, hBalRightA, hBalRightB⟩ := hBalRight
-    simp only [numNodes_node] at hTall hDiffLeft hDiffRight
-    refine balanced_node (balanced_node hBalLeft hBalRightLeft ?_ ?_)
-      hBalRightRight ?_ ?_ <;> (try simp only [numNodes_node]) <;> omega
-  · rintro rightKey rightLeftKey rightLeftLeft rightLeftRight rightRight rfl hTall hDouble
-    obtain ⟨hBalRightLeft, hBalRightRight, hBalRightA, hBalRightB⟩ := hBalRight
-    obtain ⟨hBalRLL, hBalRLR, hBalRLA, hBalRLB⟩ := hBalRightLeft
-    simp only [numNodes_node] at hTall hDiffLeft hDiffRight hBalRightA hBalRightB
-    refine balanced_node (balanced_node hBalLeft hBalRLL ?_ ?_)
-      (balanced_node hBalRLR hBalRightRight ?_ ?_) ?_ ?_ <;>
-      (try simp only [numNodes_node]) <;> omega
+  fun_cases balance left key right <;>
+    simp_all only [Balanced, numNodes_node, numNodes_empty, true_and] <;> omega
 
 /-- **Membership after weight-balanced rebalancing.** For binary trees $l$ and $r$ and a key $k$,
 an element $x$ occurs in the weight-balanced rebalancing of $l$, $k$, $r$ exactly when $x$ occurs
 in $l$, $x = k$, or $x$ occurs in $r$. Membership is structural: $x$ is the key of some node. -/
 public theorem mem_balance {x key : α} {left right : BinaryTree α} :
     x ∈ balance left key right ↔ x ∈ left ∨ x = key ∨ x ∈ right := by
-  refine balance_cases (P := fun t => x ∈ t ↔ x ∈ left ∨ x = key ∨ x ∈ right)
-    (fun _ _ => mem_node) ?_ ?_ ?_ ?_ <;>
-  · intros
-    subst_vars
-    simp only [mem_node, or_assoc]
+  fun_cases balance left key right <;> simp [or_assoc]
 
 /-- **Weight-balanced rebalancing preserves ordering.** Let the keys carry a linear order, let $l$
 and $r$ be ordered binary trees (strict binary search trees), and let $k$ be a key such that every
@@ -454,58 +271,10 @@ public theorem ordered_balance [LinearOrder α] {key : α} {left right : BinaryT
     (hOrdLeft : BinarySearchTree.Ordered left) (hOrdRight : BinarySearchTree.Ordered right)
     (hAllLeft : BinarySearchTree.All (· < key) left) (hAllRight : BinarySearchTree.All (key < ·) right) :
     BinarySearchTree.Ordered (balance left key right) := by
-  refine balance_cases (P := BinarySearchTree.Ordered)
-    (fun _ _ => ordered_node hOrdLeft hOrdRight hAllLeft hAllRight) ?_ ?_ ?_ ?_
-  · rintro leftKey leftLeft leftRight rfl - -
-    obtain ⟨hOrdLeftLeft, hOrdLeftRight, hAllLeftLeft, hAllLeftRight⟩ := hOrdLeft
-    obtain ⟨hAllLeftLeftKey, hLeftKeyKey, hAllLeftRightKey⟩ := hAllLeft
-    refine ordered_node hOrdLeftLeft
-      (ordered_node hOrdLeftRight hOrdRight hAllLeftRightKey hAllRight)
-      hAllLeftLeft ⟨hAllLeftRight, hLeftKeyKey, ?_⟩
-    exact All_mono (p := (key < ·)) (q := (leftKey < ·))
-      (fun _ ha => lt_trans hLeftKeyKey ha) right hAllRight
-  · rintro leftKey leftLeft leftRightKey leftRightLeft leftRightRight rfl - -
-    obtain ⟨hOrdLeftLeft, hOrdLeftRight, hAllLeftLeft, hAllLeftRight⟩ := hOrdLeft
-    obtain ⟨hAllLeftLeftKey, hLeftKeyKey, hAllLeftRightKey⟩ := hAllLeft
-    obtain ⟨hOrdLRL, hOrdLRR, hAllLRL, hAllLRR⟩ := hOrdLeftRight
-    obtain ⟨hAllLRLKey, hLeftRightKeyKey, hAllLRRKey⟩ := hAllLeftRightKey
-    obtain ⟨hAllLRLLeft, hLeftKeyLeftRightKey, hAllLRRLeft⟩ := hAllLeftRight
-    refine ordered_node
-      (ordered_node hOrdLeftLeft hOrdLRL hAllLeftLeft hAllLRLLeft)
-      (ordered_node hOrdLRR hOrdRight hAllLRRKey hAllRight)
-      ⟨?_, hLeftKeyLeftRightKey, hAllLRL⟩
-      ⟨hAllLRR, hLeftRightKeyKey, ?_⟩
-    · exact All_mono (p := (· < leftKey)) (q := (· < leftRightKey))
-        (fun _ ha => lt_trans ha hLeftKeyLeftRightKey) leftLeft hAllLeftLeft
-    · exact All_mono (p := (key < ·)) (q := (leftRightKey < ·))
-        (fun _ ha => lt_trans hLeftRightKeyKey ha) right hAllRight
-  · rintro rightKey rightLeft rightRight rfl - -
-    obtain ⟨hOrdRightLeft, hOrdRightRight, hAllRightLeft, hAllRightRight⟩ :=
-      hOrdRight
-    obtain ⟨hAllRightLeftKey, hKeyRightKey, hAllRightRightKey⟩ := hAllRight
-    refine ordered_node
-      (ordered_node hOrdLeft hOrdRightLeft hAllLeft hAllRightLeftKey)
-      hOrdRightRight ⟨?_, hKeyRightKey, hAllRightLeft⟩ hAllRightRight
-    exact All_mono (p := (· < key)) (q := (· < rightKey))
-      (fun _ ha => lt_trans ha hKeyRightKey) left hAllLeft
-  · rintro rightKey rightLeftKey rightLeftLeft rightLeftRight rightRight rfl - -
-    obtain ⟨hOrdRightLeft, hOrdRightRight, hAllRightLeft, hAllRightRight⟩ :=
-      hOrdRight
-    obtain ⟨hAllRightLeftKey, hKeyRightKey, hAllRightRightKey⟩ := hAllRight
-    obtain ⟨hOrdRLL, hOrdRLR, hAllRLL, hAllRLR⟩ := hOrdRightLeft
-    obtain ⟨hAllRLLKey, hKeyRightLeftKey, hAllRLRKey⟩ := hAllRightLeftKey
-    obtain ⟨hAllRLLRight, hRightLeftKeyRightKey, hAllRLRRight⟩ :=
-      hAllRightLeft
-    refine ordered_node
-      (ordered_node hOrdLeft hOrdRLL hAllLeft hAllRLLKey)
-      (ordered_node hOrdRLR hOrdRightRight hAllRLRRight hAllRightRight)
-      ⟨?_, hKeyRightLeftKey, hAllRLL⟩
-      ⟨hAllRLR, hRightLeftKeyRightKey, ?_⟩
-    · exact All_mono (p := (· < key)) (q := (· < rightLeftKey))
-        (fun _ ha => lt_trans ha hKeyRightLeftKey) left hAllLeft
-    · exact All_mono (p := (rightKey < ·)) (q := (rightLeftKey < ·))
-        (fun _ ha => lt_trans hRightLeftKeyRightKey ha) rightRight
-        hAllRightRight
+  fun_cases balance left key right <;>
+    simp only [BinarySearchTree.Ordered, BinarySearchTree.all_iff_forall_mem, mem_node,
+      or_imp, forall_and, forall_eq] at * <;>
+    grind
 
 /-- **Weight-balanced insertion adds at most one key.** Let the keys carry a linear order. For
 every key $x$ and every binary tree $t$, the tree obtained from $t$ by weight-balanced insertion
