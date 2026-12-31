@@ -26,7 +26,9 @@ $$R(\tau)(s) = R_{s|_K}(\tau)(s).$$
 
 ## Depends on
 
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream up to a time instant](stream-up-to-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
 - [Tuple-based sliding window](tuple-based-sliding-window.md)
 
 ## Proof depends on

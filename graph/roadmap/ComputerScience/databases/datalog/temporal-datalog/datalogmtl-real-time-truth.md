@@ -1,7 +1,7 @@
 # Truth of a propositional metric atom on the real line
 
 An interpretation $V$ assigns to each nullary predicate $P$ a set $V(P)$ of
-real times. For a [metric range](datalogmtl-time-intervals.md) $I$ and a time
+real times. For a [metric range](datalogmtl-metric-ranges.md) $I$ and a time
 $t\in\mathbb R$, the future and past windows are respectively
 
 $$
@@ -28,7 +28,8 @@ quantifiers range over real numbers, not just dyadic endpoints or fact times.
 ## Depends on
 
 - [Propositional metric atoms of real-time datalogMTL](datalogmtl-propositional-atoms.md)
-- [Time intervals and metric ranges in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
+- [Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md)
 
 ## Proof depends on
 

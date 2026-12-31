@@ -1,6 +1,6 @@
 # Signed change of a time-varying relation equals Istream minus Dstream
 
-Let $R$ be a [time-varying relation](streams-and-time-varying-relations.md) over a finite schema $U$
+Let $R$ be a [time-varying relation](time-varying-relations.md) over a finite schema $U$
 on the time domain $\mathbb{N}$, and let $R_{\mathrm{prev}}(\tau)$ denote the empty bag relation
 $0$ when $\tau = 0$ and $R(\tau - 1)$ when $\tau \ge 1$. Embed finite bag relations on $U$ into
 [$\mathbb{Z}$-relations](../provenance-and-incremental-maintenance/z-relations-and-delta-rules-for-incremental-maintenance.md)
@@ -18,7 +18,9 @@ in $\mathbb{Z}$.
 
 ## Depends on
 
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream at a time instant](stream-at-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
 - [Relation-to-stream operators (Istream, Dstream, Rstream)](relation-to-stream-operators.md)
 - [Z-relations and delta rules for incremental maintenance](../provenance-and-incremental-maintenance/z-relations-and-delta-rules-for-incremental-maintenance.md)
 

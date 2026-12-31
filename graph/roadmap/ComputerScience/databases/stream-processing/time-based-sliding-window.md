@@ -24,7 +24,8 @@ Two special cases are defined in the same notation:
 
 ## Depends on
 
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
 
 ## Proof depends on
 

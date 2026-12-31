@@ -1,7 +1,8 @@
 # Abstract semantics of continuous queries
 
 Work over the time domain $\mathbb{N}$ with
-[streams and time-varying relations](streams-and-time-varying-relations.md) over finite schemas.
+[streams](streams-and-time-varying-relations.md) and
+[time-varying relations](time-varying-relations.md) over finite schemas.
 
 Given any $k$-ary operator $O_r$ ($k \ge 1$) mapping finite bag relations over schemas
 $U_1, \dots, U_k$ to a finite bag relation over a schema $U$ (in particular, the operators of
@@ -50,7 +51,11 @@ the structure of $Q$:
 ## Depends on
 
 - [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream at a time instant](stream-at-a-time-instant.md)
+- [Stream up to a time instant](stream-up-to-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
+- [Time-varying relation up to a time instant](time-varying-relation-up-to-a-time-instant.md)
 
 ## Proof depends on
 

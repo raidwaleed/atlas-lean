@@ -1,8 +1,8 @@
 # Causality and finite-bag well-definedness of CQL continuous queries
 
 Let $A$ be a type of attributes and $D$ a type of values, and work over the discrete time domain
-$\mathbb{N}$ with [streams and time-varying relations](streams-and-time-varying-relations.md) over
-finite schemas.
+$\mathbb{N}$ with [streams](streams-and-time-varying-relations.md) and
+[time-varying relations](time-varying-relations.md) over finite schemas.
 
 1. Each CQL window operator maps every stream $S$ over a finite schema $U$ to a time-varying
    relation $R$ over $U$ (so $R(\tau)$ has finite support for every $\tau \in \mathbb{N}$) whose
@@ -43,7 +43,11 @@ finite schemas.
 ## Depends on
 
 - [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream at a time instant](stream-at-a-time-instant.md)
+- [Stream up to a time instant](stream-up-to-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
+- [Time-varying relation up to a time instant](time-varying-relation-up-to-a-time-instant.md)
 - [Time-based sliding window](time-based-sliding-window.md)
 - [Tuple-based sliding window](tuple-based-sliding-window.md)
 - [Partitioned sliding window](partitioned-sliding-window.md)
@@ -54,8 +58,14 @@ finite schemas.
 
 - [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md),
   for finite support of the positive bag relational algebra operators
-- [Streams and time-varying relations](streams-and-time-varying-relations.md), for finite support
-  at each timestamp and prefix restrictions of base streams and relations
+- [Streams over a finite schema](streams-and-time-varying-relations.md), for finite support at each
+  timestamp
+- [Time-varying relations over a finite schema](time-varying-relations.md), for finite support at
+  each time instant
+- [Stream up to a time instant](stream-up-to-a-time-instant.md), for prefix restrictions of base
+  streams
+- [Time-varying relation up to a time instant](time-varying-relation-up-to-a-time-instant.md), for
+  prefix restrictions of base relations
 - [Time-based sliding window](time-based-sliding-window.md), for the finite-sum window formula
 - [Tuple-based sliding window](tuple-based-sliding-window.md), for boundary-timestamp selection
   and tie-breaking on finite prefixes

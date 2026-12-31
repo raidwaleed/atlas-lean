@@ -1,22 +1,26 @@
-# Time intervals and metric ranges in real-time datalogMTL
+# Time intervals in real-time datalogMTL
 
-An interval for a data fact is a nonempty subset of the real line specified by a
-lower and an upper bound. Each finite bound is a [dyadic rational](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/dyadic-rationals.md)
-written in binary and may be included or excluded independently. The lower bound
-may instead be $-\infty$ and the upper bound $+\infty$; neither infinity is a time
-point. Equal finite bounds $a$ are allowed only for the singleton $[a,a]$.
+A *time interval* of real-time datalogMTL is specified by a lower and an upper
+bound. The lower bound is $-\infty$ or finite, and the upper bound is $+\infty$ or
+finite. Each finite bound is a [dyadic rational](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/dyadic-rationals.md)
+and is marked as included or excluded.
 
-A *metric range* is such an interval with nonnegative bounds. It specifies
-elapsed times, not absolute dates. The range includes delay zero exactly when its
-lower bound is zero and closed.
+A number $t$ *passes* a finite lower bound $l$ if $l < t$, or if $t=l$ and $l$ is
+included. It passes a finite upper bound $u$ if $t < u$, or if $t=u$ and $u$ is
+included. Every number passes an infinite bound. The two bounds of a time interval
+must satisfy one condition: some rational number passes both.
 
-## Depends on
+An interval for a data fact is such an interval, and its set of time points is a
+nonempty subset of the real line. Its finite bounds are written in binary. If the two
+bounds of a time interval are not equal finite numbers, each finite bound may be
+included or excluded independently. Equal finite bounds $a$ are allowed only for the
+singleton $[a,a]$, in which both are included. This is not part of the definition.
 
-- [Dyadic rationals](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/dyadic-rationals.md)
-
-## Proof depends on
-
-None.
+See [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
+for the set of real numbers that an interval denotes. See
+[Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md) for the intervals
+with nonnegative bounds. See [Interval](../interval.md) for intervals of rational
+times whose finite bounds are rational numbers.
 
 ## Sources
 

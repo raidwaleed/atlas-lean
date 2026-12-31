@@ -35,7 +35,10 @@ $s \in \operatorname{Tup}(U)$.
 
 ## Depends on
 
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream at a time instant](stream-at-a-time-instant.md)
+- [Stream up to a time instant](stream-up-to-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
 
 ## Proof depends on
 

@@ -1,37 +1,23 @@
-# Streams and time-varying relations
+# Streams over a finite schema
 
 Fix the discrete, linearly ordered time domain $\mathbb{N} = \{0, 1, 2, \dots\}$, where $0$ is the
 earliest time instant. Let $A$ be a type of attributes, $D$ a type of values, and $U$ a finite set
 of attributes (a schema). As in
 [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md),
-write $\operatorname{Tup}(U)$ for the type of tuples defined exactly on $U$, and define a bag
-relation on $U$ to be a finitely supported function $\operatorname{Tup}(U) \to \mathbb{N}$. Neither
+write $\operatorname{Tup}(U)$ for the type of tuples defined exactly on $U$. Neither
 $A$ nor $D$ need be finite.
 
 A **stream** $S$ over schema $U$ is a (possibly infinite) bag (multiset) of elements
 $(s, \tau) \in \operatorname{Tup}(U) \times \mathbb{N}$, represented by a multiplicity function
 $m_S : \operatorname{Tup}(U) \times \mathbb{N} \to \mathbb{N}$, such that for every
 $\tau \in \mathbb{N}$ the set $\{s \in \operatorname{Tup}(U) : m_S(s, \tau) \ne 0\}$ is finite.
-The timestamp $\tau$ is not an attribute of $U$. For each $\tau \in \mathbb{N}$:
+The timestamp $\tau$ is not an attribute of $U$.
 
-- *$S$ at $\tau$* is the finite bag relation on $U$ given by $s \mapsto m_S(s, \tau)$;
-- *$S$ up to $\tau$* is the bag of elements of $S$ with timestamp at most $\tau$, given by
-  $(s, \tau') \mapsto m_S(s, \tau')$ for $\tau' \le \tau$ and $0$ for $\tau' > \tau$.
-
-A **time-varying relation** (or simply **relation**) $R$ over schema $U$ is a map sending each time
-instant $\tau \in \mathbb{N}$ to a finite bag relation $R(\tau)$ on $U$, called the
-*instantaneous relation* at $\tau$. For each $\tau \in \mathbb{N}$:
-
-- *$R$ at $\tau$* is the instantaneous bag relation $R(\tau)$;
-- *$R$ up to $\tau$* is the finite family $(R(\tau'))_{0 \le \tau' \le \tau}$.
-
-## Depends on
-
-- [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
-
-## Proof depends on
-
-None.
+See [Stream at a time instant](stream-at-a-time-instant.md) for the elements of a stream with a
+given timestamp. See [Stream up to a time instant](stream-up-to-a-time-instant.md) for its elements
+with timestamps up to a given one. See
+[Time-varying relations over a finite schema](time-varying-relations.md) for relations that vary
+with time.
 
 ## Sources
 
