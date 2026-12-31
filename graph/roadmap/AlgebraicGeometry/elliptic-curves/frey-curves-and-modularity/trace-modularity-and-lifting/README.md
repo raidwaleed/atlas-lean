@@ -26,4 +26,8 @@
 - [Modularity lifting at three or five when the residual level is not divisible by the square of the residual prime](modularity-lifting-at-three-or-five-with-nonsquare-residual-level.md)
 - [Trace-matching modularity of a semistable integral model](trace-matching-modularity-of-semistable-integral-models.md)
 - [Isomorphic torsion and congruences of Frobenius traces](isomorphic-torsion-and-congruences-of-frobenius-traces.md)
+- [Frobenius coefficients by passing to a larger torsion group](frobenius-coefficients-by-passing-to-a-larger-torsion-group.md)
+- [The arithmetic Frobenius polynomial on torsion at good reduction](arithmetic-frobenius-polynomial-on-torsion-at-good-reduction.md)
+- [A local intertwiner gives a trace congruence](a-local-intertwiner-gives-a-trace-congruence.md)
+- [Recognizing an irreducible plane by Frobenius polynomials](recognizing-an-irreducible-plane-by-frobenius-polynomials.md)
 - [A semistable 3–5 switch by congruence of traces](semistable-three-five-switch-by-trace-congruence.md)
