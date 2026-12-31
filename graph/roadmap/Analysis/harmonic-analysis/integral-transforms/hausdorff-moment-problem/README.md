@@ -9,7 +9,6 @@
 - [Uniformly absolutely continuous measures](uniformly-absolutely-continuous.md)
 - [Uniform absolute continuity and measure domination](uniformly-absolutely-continuous-iff.md)
 - [Hausdorff's absolute continuity criterion](hausdorff-absolute-continuity.md)
-- [Unit cube of the Hausdorff moment problem](cube-2.md)
 - [Multi-index monomial](monomial-2.md)
 - [Moments on the unit cube](moment-of-2.md)
 - [Moment sequences of signed measures on the cube](is-moment-configuration.md)
