@@ -10,9 +10,11 @@ Here $\langle Y_i\rangle$ is the probability that node $i$ is infected, and $\la
 
 $$\frac{\mathrm{d}\langle Y_i\rangle}{\mathrm{d}t}=\sum_jT_{ij}\langle X_i\rangle\langle Y_j\rangle-\gamma_i\langle Y_i\rangle+\frac{\langle Y_i\rangle\sum_j\gamma_j\langle Y_j\rangle\prod_{k\neq j}\langle X_k\rangle}{1-\prod_k\langle X_k\rangle},\qquad \langle X_i\rangle=1-\langle Y_i\rangle,\quad i=1,\dots,N.$$
 
+At the origin $\langle Y\rangle=0$ the last quotient reads $0/0$, and the conditioning correction is defined to be $0$ there. Everywhere else in $[0,1]^N$ it is at most $\max_j\gamma_j\,\langle Y_i\rangle$, so the right-hand side is continuous on the whole cube.
+
 A set is *positively invariant* for this ODE when every trajectory that starts in the set stays in it for all later times.
 
-**Lemma.** The associated ODE system, whose right-hand side is the expression above, is positively invariant in $[0,1]^N$, so integrating it to equilibrium gives a feasible solution.
+**Lemma.** The associated ODE system, whose right-hand side is the expression above, is positively invariant in $[0,1]^N$. So if a trajectory that starts in $[0,1]^N$ converges to a point other than the origin, that point is a feasible solution. Invariance alone does not show that a trajectory converges.
 
 ## Sources
 
