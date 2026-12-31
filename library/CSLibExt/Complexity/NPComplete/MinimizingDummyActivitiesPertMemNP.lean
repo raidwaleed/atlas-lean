@@ -10,10 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimizingDummyActivitiesPertDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS belongs to NP
@@ -25,49 +24,47 @@ be restored on fresh, disjoint pairs of events.
 
 The certificate lists task triples, dummy arcs and two strict reachability relations. In a
 finite strict order, requiring each related pair to be an edge or to extend a related pair by
-one edge rules out spurious reachability. The tests quantify only over lists in the input and
-certificate, using frame loops that accept noncanonical encodings as well.
+one edge rules out spurious reachability. The check quantifies only over lists in the input and
+certificate, so it is polynomial-time on decoded values.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimizingDummyActivitiesPert
 
-open MetaMathlibExt BitstringEncoding Computability Relation
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open DecodedInputTests
-open MinimumEquivalentDigraph (exists_polyNodupPairs size_decodeNat_le)
+open MetaMathlibExt BitstringEncoding Relation
+open Cslib.Complexity.PolynomialEncoding
+open FrameLoop (polyDecodable_nat polyDecodable_prod polyDecodable_list)
 
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Rows := List (ℕ × ℕ × ℕ)
 private abbrev Cert := Rows × Edges × Edges × Edges
 private abbrev Inst := MinimizingDummyActivitiesInstance
 
-private def event (T : Rows) (x : ℕ) : Prop := ∃ t ∈ T, t.2.1 = x ∨ t.2.2 = x
+private abbrev event (T : Rows) (x : ℕ) : Prop := ∃ t ∈ T, t.2.1 = x ∨ t.2.2 = x
 
-private def network (T : Rows) (D : Edges) (x y : ℕ) : Prop :=
+private abbrev network (T : Rows) (D : Edges) (x y : ℕ) : Prop :=
   (x, y) ∈ D ∨ ∃ t ∈ T, t.2 = (x, y)
 
 /-- Strict order check, with a justification for every entry. Inclusion of all edges is
 checked separately. -/
-private def justified (r : ℕ → ℕ → Prop) (R : Edges) : Prop :=
-  ∀ e ∈ R, ¬ e.1 = e.2 ∧ (∀ f ∈ R, e.2 = f.1 → (e.1, f.2) ∈ R) ∧
+private abbrev justified (r : ℕ → ℕ → Prop) (R : Edges) : Prop :=
+  ∀ e ∈ R, ¬ e.1 = e.2 ∧ (∀ f ∈ R, ¬ e.2 = f.1 ∨ (e.1, f.2) ∈ R) ∧
     (r e.1 e.2 ∨ ∃ f ∈ R, f.1 = e.1 ∧ r f.2 e.2)
 
-private def check (i : Inst) (T : Rows) (D R S : Edges) : Prop :=
-  i.2.1.Nodup ∧ 0 < i.2.2 ∧ ¬ i.1 < i.2.2 ∧ ¬ i.2.2 < D.length ∧
-  (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ (∃ t ∈ T, t.1 = e.1) ∧
-    (∃ t ∈ T, t.1 = e.2) ∧ e ∈ R) ∧
-  (∀ d ∈ D, event T d.1 ∧ event T d.2 ∧ d ∈ S) ∧
-  (∀ t ∈ T, t.1 < i.1 ∧ t.2 ∈ S ∧ ∀ u ∈ T,
+private def check (i : Inst) (T : Rows) (D R S : Edges) : Bool :=
+  decide i.2.1.Nodup && decide (0 < i.2.2) && decide (i.2.2 ≤ i.1) && decide (D.length ≤ i.2.2) &&
+  decide (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ (∃ t ∈ T, t.1 = e.1) ∧
+    (∃ t ∈ T, t.1 = e.2) ∧ e ∈ R) &&
+  decide (∀ d ∈ D, event T d.1 ∧ event T d.2 ∧ d ∈ S) &&
+  decide (∀ t ∈ T, t.1 < i.1 ∧ t.2 ∈ S ∧ ∀ u ∈ T,
     (t.1 = u.1 ↔ t.2 = u.2) ∧
-    ((u.2.1 = t.2.2 ∨ (t.2.2, u.2.1) ∈ S) ↔ (t.1, u.1) ∈ R)) ∧
-  justified (fun x y => (x, y) ∈ i.2.1) R ∧ justified (network T D) S
+    ((u.2.1 = t.2.2 ∨ (t.2.2, u.2.1) ∈ S) ↔ (t.1, u.1) ∈ R)) &&
+  decide (justified (fun x y => (x, y) ∈ i.2.1) R) && decide (justified (network T D) S)
 
 private theorem exact_order {r : ℕ → ℕ → Prop} {R : Edges} (h : justified r R)
     (he : ∀ x y, r x y → (x, y) ∈ R) :
     (∀ x, ¬ TransGen r x x) ∧ ∀ x y, TransGen r x y ↔ (x, y) ∈ R := by
   have tr (x y z : ℕ) (a : (x, y) ∈ R) (b : (y, z) ∈ R) : (x, z) ∈ R :=
-    (h _ a).2.1 _ b rfl
+    ((h _ a).2.1 _ b).resolve_left (· rfl)
   have sub (x y : ℕ) (p : TransGen r x y) : (x, y) ∈ R := by
     induction p with
     | single a => exact he _ _ a
@@ -96,9 +93,10 @@ private theorem justify {r : ℕ → ℕ → Prop} {R : Edges} (ha : ∀ x, ¬ T
   rintro ⟨x, y⟩ xy
   have p := (hr x y).2 xy
   refine ⟨fun (e : x = y) => ha x (e.symm ▸ p), ?_, ?_⟩
-  · rintro ⟨a, b⟩ ab (e : y = a)
-    subst a
-    exact (hr x b).1 (p.trans ((hr y b).2 ab))
+  · rintro ⟨a, b⟩ ab
+    by_cases e : y = a
+    · exact .inr ((hr x b).1 (p.trans ((hr y b).2 (e ▸ ab))))
+    · exact .inl e
   · rcases p with a | ⟨q, a⟩
     · exact Or.inl a
     · exact Or.inr ⟨_, (hr _ _).1 q, rfl, a⟩
@@ -181,9 +179,10 @@ private theorem number_events {α : Type} {i : Inst} (f : Fin i.1 → α × α)
     obtain ⟨y, hy⟩ := pre b ((mem b).2 (hd _ ab).2)
     exact ⟨x, y, hx, hy, (edge x y).2 (by rwa [hx, hy])⟩
 
-private theorem sound {i : Inst} {T : Rows} {D R S : Edges} (ok : check i T D R S) :
+private theorem sound {i : Inst} {T : Rows} {D R S : Edges} (ok : check i T D R S = true) :
     WellFormed i ∧ MinimizingDummyActivitiesFeasible i := by
   classical
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at ok
   obtain ⟨hn, hk, hkn, hdk, he, hd, ht, jr, js⟩ := ok
   obtain ⟨ac, er⟩ := exact_order jr (fun _ _ e => (he _ e).2.2.2.2)
   obtain ⟨an, es⟩ := exact_order js (by
@@ -193,7 +192,7 @@ private theorem sound {i : Inst} {T : Rows} {D R S : Edges} (ok : check i T D R 
   have liftG (u v) (p : TransGen (Graph i).Adj u v) : (u.val, v.val) ∈ R :=
     (er _ _).1 (TransGen.lift Fin.val (fun _ _ e => e) _ _ p)
   have hb : ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 := fun e h => ⟨(he e h).1, (he e h).2.1⟩
-  refine ⟨⟨hn, hb, fun u p => ac _ ((er _ _).2 (liftG u u p)), hk, not_lt.mp hkn⟩, ?_⟩
+  refine ⟨⟨hn, hb, fun u p => ac _ ((er _ _).2 (liftG u u p)), hk, hkn⟩, ?_⟩
   let L : ℕ → ℕ ⊕ (Fin i.1 × Bool) := Sum.inl
   let U (v : Fin i.1) (b : Bool) : ℕ ⊕ (Fin i.1 × Bool) := Sum.inr (v, b)
   have row (u : Fin i.1) : ∃ p : (ℕ ⊕ (Fin i.1 × Bool)) × (ℕ ⊕ (Fin i.1 × Bool)),
@@ -254,7 +253,7 @@ private theorem sound {i : Inst} {T : Rows} {D R S : Edges} (ok : check i T D R 
     · exact eq
   · refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ ?_)
     · exact Finset.card_image_le.trans (by simp)
-    · exact Finset.card_image_le.trans ((List.toFinset_card_le _).trans (not_lt.mp hdk))
+    · exact Finset.card_image_le.trans ((List.toFinset_card_le _).trans hdk)
   · intro x p
     rcases path _ _ p with ⟨j, k, rfl, e, jk⟩ | ⟨u, rfl, e⟩
     · obtain rfl := Sum.inl.inj e
@@ -304,22 +303,38 @@ private theorem sound {i : Inst} {T : Rows} {D R S : Edges} (ok : check i T D R 
 
 /-! ### Restriction to incident tasks -/
 
-private def within (V : Finset ℕ) (E : Edges) : Prop :=
-  ∀ e ∈ E, e.1 ∈ V ∧ e.2 ∈ V
+/-- Let `V` be a finite set of at most `4 * N` natural numbers, each with an encoding of length at
+most `N`. Listing a finite set of pairs of elements of `V` without repetition gives an encoding of
+length at most `(4 * N) ^ 2 * (6 * N + 3)`. -/
+private theorem length_toList_le {V : Finset ℕ} {N : ℕ} (hc : V.card ≤ 4 * N)
+    (hv : ∀ x ∈ V, (bitEncode x).length ≤ N) {B : Finset (ℕ × ℕ)} (hB : B ⊆ V ×ˢ V) :
+    (bitEncode B.toList).length ≤ (4 * N) ^ 2 * (6 * N + 3) := by
+  refine (PolyRaw.length_encode_list_le _ (3 * N + 1) fun e he => ?_).trans
+    (Nat.mul_le_mul ?_ (by omega))
+  · obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp (hB (Finset.mem_toList.mp he))
+    have := hv _ h₁
+    have := hv _ h₂
+    rw [PolyRaw.length_encode_prod]
+    omega
+  · rw [Finset.length_toList, pow_two]
+    exact (Finset.card_le_card hB).trans (Finset.card_product V V ▸ Nat.mul_le_mul hc hc)
 
-private theorem table (V : Finset ℕ) (r : ℕ → ℕ → Prop)
-    (h : ∀ a b, r a b → a ∈ V ∧ b ∈ V) :
-    ∃ R : Edges, (∀ a b, TransGen r a b ↔ (a, b) ∈ R) ∧ R.Nodup ∧ within V R := by
+/-- Let `V` be a finite set of at most `4 * N` natural numbers, each with an encoding of length at
+most `N`, and let `r` relate only elements of `V`. Then some list contains exactly the pairs in the
+transitive closure of `r` and has an encoding of length at most `(4 * N) ^ 2 * (6 * N + 3)`. -/
+private theorem table {V : Finset ℕ} {N : ℕ} (hc : V.card ≤ 4 * N)
+    (hv : ∀ x ∈ V, (bitEncode x).length ≤ N) (r : ℕ → ℕ → Prop)
+    (h : ∀ a b, r a b → a ∈ V ∧ b ∈ V) : ∃ R : Edges,
+      (∀ a b, TransGen r a b ↔ (a, b) ∈ R) ∧
+        (bitEncode R).length ≤ (4 * N) ^ 2 * (6 * N + 3) := by
   classical
-  let B := (V ×ˢ V).filter (fun e => TransGen r e.1 e.2)
-  refine ⟨B.toList, ?_, Finset.nodup_toList _, ?_⟩
-  · intro a b
-    simp only [B, Finset.mem_toList, Finset.mem_filter, Finset.mem_product]
-    refine ⟨fun p => ⟨?_, p⟩, And.right⟩
-    obtain ⟨x, hx, -⟩ := TransGen.head'_iff.mp p
-    obtain ⟨y, -, hy⟩ := TransGen.tail'_iff.mp p
-    exact ⟨(h _ _ hx).1, (h _ _ hy).2⟩
-  · exact fun _ e => Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_toList.mp e)).1
+  refine ⟨((V ×ˢ V).filter fun e => TransGen r e.1 e.2).toList, fun a b => ?_,
+    length_toList_le hc hv (Finset.filter_subset _ _)⟩
+  simp only [Finset.mem_toList, Finset.mem_filter, Finset.mem_product]
+  refine ⟨fun p => ⟨?_, p⟩, And.right⟩
+  obtain ⟨x, hx, -⟩ := TransGen.head'_iff.mp p
+  obtain ⟨y, -, hy⟩ := TransGen.tail'_iff.mp p
+  exact ⟨(h _ _ hx).1, (h _ _ hy).2⟩
 
 /-- Every walk between task endpoints can be projected if its edges on that walk can. -/
 private theorem project_walk {α : Type} {r : α → α → Prop} {s : ℕ → ℕ → Prop}
@@ -331,24 +346,21 @@ private theorem project_walk {α : Type} {r : α → α → Prop} {s : ℕ → �
   | tail q e ih =>
     exact .tail (ih fun x y p' e' q' => h x y p' e' (.tail q' e)) (h _ _ q e .refl)
 
-private def small (i : Inst) (E : Edges) : Prop :=
-  E.length ≤ (4 * i.2.1.length) ^ 2 ∧ ∀ e ∈ E, e.1 < 2 * i.1 ∧ e.2 < 2 * i.1
-
-private theorem small_of_within {V : Finset ℕ} {i : Inst} (hc : V.card ≤ 4 * i.2.1.length)
-    (hv : ∀ x ∈ V, x < 2 * i.1) {E : Edges} (hn : E.Nodup) (hw : within V E) : small i E := by
-  refine ⟨?_, fun e h => ⟨hv _ (hw e h).1, hv _ (hw e h).2⟩⟩
-  have sub : E.toFinset ⊆ V ×ˢ V :=
-    fun e he => Finset.mem_product.mpr (hw e (List.mem_toFinset.mp he))
-  rw [← List.toFinset_card_of_nodup hn, pow_two]
-  exact (Finset.card_le_card sub).trans (by rw [Finset.card_product]; exact Nat.mul_le_mul hc hc)
-
 private theorem complete {i : Inst} (hw : WellFormed i) (hf : MinimizingDummyActivitiesFeasible i) :
-    ∃ T D R S, check i T D R S ∧ T.length ≤ 2 * i.2.1.length ∧
-      (∀ t ∈ T, t.1 < i.1 ∧ t.2.1 < 2 * i.1 ∧ t.2.2 < 2 * i.1) ∧
-      small i D ∧ small i R ∧ small i S := by
+    ∃ c : Cert, check i c.1 c.2.1 c.2.2.1 c.2.2.2 = true ∧ (bitEncode c).length ≤
+      2 * (2 * (bitEncode i).length * (10 * (bitEncode i).length + 5)) +
+        5 * ((4 * (bitEncode i).length) ^ 2 * (6 * (bitEncode i).length + 3)) + 3 := by
   classical
   obtain ⟨hn, hb, ac, hk, hk'⟩ := hw
   obtain ⟨m, l, r, A, cover, task, inj, budget, dag, paths⟩ := hf
+  obtain ⟨N, hN⟩ : ∃ N, N = (bitEncode i).length := ⟨_, rfl⟩
+  rw [← hN]
+  rw [PolyRaw.length_encode_prod, PolyRaw.length_encode_prod] at hN
+  have ec : i.2.1.length ≤ N := (PolyRaw.length_le_encode_list i.2.1).trans (by omega)
+  have len (x) (h : x < 2 * i.1) : (bitEncode x).length ≤ N := by
+    have := PolyRaw.length_encode_nat_mono (two_mul i.1 ▸ h.le)
+    have := PolyRaw.length_encode_add_le i.1 i.1
+    omega
   let X := (i.2.1.map Prod.fst ++ i.2.1.map Prod.snd).toFinset
   have xEdge (e) (he : e ∈ i.2.1) : e.1 ∈ X ∧ e.2 ∈ X :=
     ⟨List.mem_toFinset.mpr (List.mem_append_left _ (List.mem_map_of_mem he)),
@@ -416,7 +428,6 @@ private theorem complete {i : Inst} (hw : WellFormed i) (hf : MinimizingDummyAct
     rcases e with e | e
     · exact Finset.mem_image.mpr ⟨l u, (vm _).2 ⟨u, hu, Or.inl rfl⟩, e⟩
     · exact Finset.mem_image.mpr ⟨r u, (vm _).2 ⟨u, hu, Or.inr rfl⟩, e⟩
-  have dw : within Y D := fun e h => ⟨ev _ (dv e h).1, ev _ (dv e h).2⟩
   let a (x y : Fin m) := (x, y) ∈ A
   have back (x y) (p : network T D x y) : ∃ b c, b.val = x ∧ c.val = y ∧ a b c := by
     rcases p with h | ⟨t, h, e⟩
@@ -450,14 +461,15 @@ private theorem complete {i : Inst} (hw : WellFormed i) (hf : MinimizingDummyAct
       exact .inr ⟨_, tr z (activeL z px), rfl⟩
     · exact .inl ((dm _).2 ⟨(x, y), Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨xy, h⟩,
         onPath x px (.head xy py), onPath y (.tail px xy) py⟩, rfl⟩)
-  obtain ⟨R, er, nr, wr⟩ := table X (fun x y => (x, y) ∈ i.2.1) (fun _ _ => xEdge _)
-  obtain ⟨S, es, ns, ws⟩ := table Y (network T D) (by
+  obtain ⟨R, er, lr⟩ := table (xcard.trans (by omega)) (fun x h => len x (xLt x h))
+    (fun x y => (x, y) ∈ i.2.1) (fun _ _ => xEdge _)
+  obtain ⟨S, es, ls⟩ := table (yc.trans (by omega)) (fun x h => len x (yLt x h)) (network T D) (by
     rintro x y (d | ⟨t, h, e⟩)
-    · exact dw _ d
+    · exact ⟨ev _ (dv _ d).1, ev _ (dv _ d).2⟩
     · exact ⟨ev _ ⟨t, h, .inl (congrArg Prod.fst e)⟩, ev _ ⟨t, h, .inr (congrArg Prod.snd e)⟩⟩)
-  refine ⟨T, D, R, S, ?_, ?_, ?_, small_of_within yc yLt (Finset.nodup_toList _) dw,
-    small_of_within (by omega) xLt nr wr, small_of_within yc yLt ns ws⟩
-  · refine ⟨hn, hk, not_lt.mpr hk', not_lt.mpr dc, ?_, ?_, ?_, justify ?_ er, justify na es⟩
+  refine ⟨(T, D, R, S), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+    refine ⟨hn, hk, hk', dc, ?_, ?_, ?_, justify ?_ er, justify na es⟩
     · intro e h
       exact ⟨(hb e h).1, (hb e h).2, ⟨_, tr ⟨_, (hb e h).1⟩ ((pm _).2 (xEdge e h).1), rfl⟩,
         ⟨_, tr ⟨_, (hb e h).2⟩ ((pm _).2 (xEdge e h).2), rfl⟩, (er _ _).1 (.single h)⟩
@@ -478,183 +490,48 @@ private theorem complete {i : Inst} (hw : WellFormed i) (hf : MinimizingDummyAct
       obtain ⟨u, v, eu, ev', q⟩ := graph_path hb p
       obtain rfl := Fin.ext (eu.trans ev'.symm)
       exact ac _ q
-  · rw [Finset.length_toList]
-    exact Finset.card_image_le.trans pc
-  · intro t h
-    obtain ⟨u, -, rfl⟩ := (tm _).1 h
-    exact ⟨u.isLt, (l u).isLt.trans_le mc, (r u).isLt.trans_le mc⟩
+  · have ld : (bitEncode D).length ≤ _ := length_toList_le (yc.trans (by omega))
+      (fun x h => len x (yLt x h)) fun e h => by
+        have := dv e (Finset.mem_toList.mpr h)
+        exact Finset.mem_product.mpr ⟨ev _ this.1, ev _ this.2⟩
+    have lt := (PolyRaw.length_encode_list_le T (5 * N + 2) fun t h => by
+      obtain ⟨u, -, rfl⟩ := (tm _).1 h
+      have := len u (by omega)
+      have := len (l u) ((l u).isLt.trans_le mc)
+      have := len (r u) ((r u).isLt.trans_le mc)
+      simp only [row, PolyRaw.length_encode_prod]
+      omega).trans (Nat.mul_le_mul_right _ ((Finset.length_toList _).trans_le
+        (Finset.card_image_le.trans (pc.trans (Nat.mul_le_mul_left 2 ec)))))
+    simp only [PolyRaw.length_encode_prod]
+    linarith
 
-/-! ### Polynomial tests on framed fields
+/-! ### Membership -/
 
-A field reader need only produce *some* encoding of its value. In a loop the context is paired
-with the current list element, without canonicalizing either payload. -/
-
-section Tests
-
-variable {Γ : Type} [encΓ : BitstringEncoding Γ]
-
-private theorem testIff {P Q : Γ → Prop} (hp : Checks P) (hq : Checks Q) :
-    Checks (fun x => P x ↔ Q x) := by
-  simpa only [iff_iff_implies_and_implies] using (hp.imp hq).and (hq.imp hp)
-
-private theorem testPairEq {f g : Γ → ℕ × ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks (fun x => f x = g x) := by
-  simpa only [Prod.ext_iff] using (Checks.eq hf.fst hg.fst).and (Checks.eq hf.snd hg.snd)
-
-private theorem testEvent {T : Γ → Rows} {x : Γ → ℕ} (ht : Reads T) (hx : Reads x) :
-    Checks (fun z => event (T z) (x z)) := by
-  unfold event
-  apply Checks.any ht
-  have t := (Reads.self (α := Γ × (ℕ × ℕ × ℕ))).snd
-  exact (Checks.eq t.snd.fst hx.lift).or (Checks.eq t.snd.snd hx.lift)
-
-private theorem testNetwork {T : Γ → Rows} {D : Γ → Edges} {x y : Γ → ℕ}
-    (ht : Reads T) (hd : Reads D) (hx : Reads x) (hy : Reads y) :
-    Checks (fun z => network (T z) (D z) (x z) (y z)) := by
-  unfold network
-  apply Checks.or (Checks.edge hd hx hy)
-  apply Checks.any ht
-  exact testPairEq Reads.self.snd.snd (hx.pair hy).lift
-
-private theorem testJustified {R : Γ → Edges} {r : Γ → ℕ → ℕ → Prop} (hr : Reads R)
-    (step : ∀ {Δ : Type} [BitstringEncoding Δ] {g : Δ → Γ} {x y : Δ → ℕ},
-      Reads g → Reads x → Reads y → Checks (fun z => r (g z) (x z) (y z))) :
-    Checks (fun z => justified (r z) (R z)) := by
-  unfold justified
-  apply Checks.all hr
-  have e := (Reads.self (α := Γ × (ℕ × ℕ))).snd
-  have f := (Reads.self (α := (Γ × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  apply Checks.and (Checks.eq e.fst e.snd).not
-  apply Checks.and
-  · apply Checks.all hr.lift
-    exact (Checks.eq e.snd.lift f.fst).imp (Checks.edge hr.lift.lift e.fst.lift f.snd)
-  · apply Checks.or (step Reads.self.fst e.fst e.snd)
-    apply Checks.any hr.lift
-    exact (Checks.eq f.fst e.fst.lift).and (step Reads.self.fst.fst f.snd e.snd.lift)
-
-end Tests
-
-private theorem testCheck : Checks (fun z : Inst × Cert =>
-    check z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2) := by
-  have i := (Reads.self (α := Inst × Cert)).fst
-  have c := (Reads.self (α := Inst × Cert)).snd
-  have n := i.fst
-  have E := i.snd.fst
-  have k := i.snd.snd
-  have T := c.fst
-  have D := c.snd.fst
-  have R := c.snd.snd.fst
-  have S := c.snd.snd.snd
-  unfold check
-  apply Checks.and
-  · obtain ⟨_, hf, hE⟩ := E
-    obtain ⟨_, hp, spec⟩ := exists_polyNodupPairs
-    exact ⟨_, hf.comp hp, fun h => spec _ _ (hE h)⟩
-  apply Checks.and (Checks.lt (Reads.const 0) k)
-  apply Checks.and (Checks.lt n k).not
-  apply Checks.and
-  · simpa only [not_lt] using Checks.lengthLe D k
-  refine Checks.and ?_ (Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_)))
-  · apply Checks.all E
-    have e := (Reads.self (α := (Inst × Cert) × (ℕ × ℕ))).snd
-    apply Checks.and (Checks.lt e.fst n.lift)
-    apply Checks.and (Checks.lt e.snd n.lift)
-    refine Checks.and ?_ (Checks.and ?_ (Checks.edge R.lift e.fst e.snd))
-    · apply Checks.any T.lift
-      exact Checks.eq Reads.self.snd.fst e.fst.lift
-    · apply Checks.any T.lift
-      exact Checks.eq Reads.self.snd.fst e.snd.lift
-  · apply Checks.all D
-    have d := (Reads.self (α := (Inst × Cert) × (ℕ × ℕ))).snd
-    exact (testEvent T.lift d.fst).and ((testEvent T.lift d.snd).and
-      (Checks.edge S.lift d.fst d.snd))
-  · apply Checks.all T
-    have t := (Reads.self (α := (Inst × Cert) × (ℕ × ℕ × ℕ))).snd
-    apply Checks.and (Checks.lt t.fst n.lift)
-    apply Checks.and (Checks.edge S.lift t.snd.fst t.snd.snd)
-    apply Checks.all T.lift
-    have u := (Reads.self (α := ((Inst × Cert) × (ℕ × ℕ × ℕ)) × (ℕ × ℕ × ℕ))).snd
-    apply Checks.and (testIff (Checks.eq t.fst.lift u.fst) (testPairEq t.snd.lift u.snd))
-    exact testIff ((Checks.eq u.snd.fst t.snd.snd.lift).or
-      (Checks.edge S.lift.lift t.snd.snd.lift u.snd.fst)) (Checks.edge R.lift.lift t.fst.lift u.fst)
-  · apply testJustified R
-    intro Δ _ g x y hg hx hy
-    exact Checks.edge hg.fst.snd.fst hx hy
-  · apply testJustified S
-    intro Δ _ g x y hg hx hy
-    exact testNetwork hg.snd.fst hg.snd.snd.fst hx hy
-
-/-! ### Certificate size and membership -/
-
-private theorem short {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    {T : Rows} {D R S : Edges} (ht : T.length ≤ 2 * i.2.1.length)
-    (hv : ∀ t ∈ T, t.1 < i.1 ∧ t.2.1 < 2 * i.1 ∧ t.2.2 < 2 * i.1)
-    (hd : small i D) (hr : small i R) (hs : small i S) :
-    (bitEncode (T, D, R, S)).length ≤ 1024 * (x.length + 1) ^ 3 := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨p, q, rfl, hp, hq⟩ := decoded_pair_parts hx
-  let B := (delimit p ++ q).length + 1
-  have hE : E.length ≤ B := by
-    have := decoded_fst_list_length_le hq
-    simp only [B, List.length_append]
-    omega
-  have hn : n.size + 1 ≤ B := by
-    have eq : decodeNat p = n := Option.some.inj hp
-    have h := size_decodeNat_le p
-    rw [eq] at h
-    simp only [B, List.length_append, length_delimit]
-    omega
-  have bound (a : ℕ) (h : a < 2 * n) : a.size ≤ B := by
-    apply Nat.size_le.mpr
-    have hn' : n < 2 ^ n.size := Nat.size_le.mp le_rfl
-    apply h.le.trans_lt
-    have : 2 ^ (n.size + 1) ≤ 2 ^ B := Nat.pow_le_pow_right (by decide) hn
-    rw [pow_succ] at this
-    omega
-  have pair (e : ℕ × ℕ) (a : e.1 < 2 * n) (b : e.2 < 2 * n) :
-      (bitEncode e).length ≤ 3 * B + 1 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have := bound e.1 a
-    have := bound e.2 b
-    omega
-  have list (L : Edges) (h : small (n, E, K) L) :
-      (bitEncode L).length ≤ (4 * B) ^ 2 * (2 * (3 * B + 1) + 1) := by
-    apply (length_bitEncode_list_le (l := L) (fun e he => pair e (h.2 e he).1 (h.2 e he).2)).trans
-    exact Nat.mul_le_mul_right _ (h.1.trans (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ hE) _))
-  have rows (t : ℕ × ℕ × ℕ) (h : t ∈ T) : (bitEncode t).length ≤ 5 * B + 2 := by
-    obtain ⟨a, b, c⟩ := hv t h
-    have := Nat.size_le_size (show t.1 < n from a).le
-    have := pair t.2 b c
-    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    omega
-  have tlen := (length_bitEncode_list_le rows).trans (Nat.mul_le_mul_right _
-    (ht.trans (Nat.mul_le_mul_left 2 hE)))
-  have dl := list D hd
-  have rl := list R hr
-  have sl := list S hs
-  simp only [length_bitEncode_prod]
-  have poly : 2 * (2 * B * (2 * (5 * B + 2) + 1)) + 3 +
-      5 * ((4 * B) ^ 2 * (2 * (3 * B + 1) + 1)) ≤ 1024 * B ^ 3 := by
-    unfold B
-    nlinarith
-  exact le_trans (by omega) poly
+private theorem polyRaw_check : PolyRaw fun z : Inst × Cert =>
+    check z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2 := by
+  simp only [check, Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem,
+    List.decide_exists_mem, ← not_lt, ← List.dedup_eq_self, ← decide_eq_decide]
+  fun_prop
 
 /-- **MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem minimizingDummyActivities_mem_NP :
     minimizingDummyActivitiesDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have he := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable Inst := polyDecodable_prod hn (polyDecodable_prod he hn)
-  have hc : PolyDecodable Cert := polyDecodable_prod
-    (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn)))
-    (polyDecodable_prod he (polyDecodable_prod he he))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinimizingDummyActivitiesFeasible i)
-    (check := fun i c => check i c.1 c.2.1 c.2.2.1 c.2.2.2) hi hc
-    (Polynomial.C 1024 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    testCheck (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (polyCanonical_prod cn (polyCanonical_prod ce cn))
+    (polyDecodable_prod dn (polyDecodable_prod de dn))
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn)))
+      (polyCanonical_prod ce (polyCanonical_prod ce ce)))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn)))
+      (polyDecodable_prod de (polyDecodable_prod de de)))
+    (P := fun i => WellFormed i ∧ MinimizingDummyActivitiesFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => sound)
+    (2 * (2 * .X * (10 * .X + 5)) + 5 * ((4 * .X) ^ 2 * (6 * .X + 3)) + 3) fun i h => ?_
   · cases hx : bitDecode (α := Inst) x <;> simp [minimizingDummyActivitiesDec, hx]
-  · obtain ⟨T, D, R, S, ok, ht, h, hd, hr, hs⟩ := complete hg.1 hg.2
-    exact ⟨(T, D, R, S), ok, by simpa using short hx ht h hd hr hs⟩
+  · obtain ⟨c, hc, hl⟩ := complete h.1 h.2
+    exact ⟨c, hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimizingDummyActivitiesPert
