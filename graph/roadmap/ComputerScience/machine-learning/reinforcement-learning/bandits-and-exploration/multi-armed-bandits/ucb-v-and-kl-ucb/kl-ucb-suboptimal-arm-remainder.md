@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- [Moment generating function of a law on [0, 1] below that of the Bernoulli law](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
+- [The moment generating function of a law on [0, 1] is at most that of the Bernoulli law with the same mean](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
 
 ## Remarks
 

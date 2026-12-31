@@ -6,15 +6,11 @@ $$
 \mathbb P(T_G=t)=\frac{\prod_{e\in t} c(e)}{\sum_{t'\text{ spanning tree of }G}\prod_{e\in t'}c(e)}.
 $$
 
-With unit conductances the law is uniform. On a single vertex the only spanning tree is the empty edge set, with weight one. The edge identities in this convention are retained when contracting an edge set.
+A product over the empty set is one.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+With unit conductances the law is uniform. On a single vertex the only spanning tree is the empty edge set, with weight one. The edge identities in this convention are retained when an edge set is [contracted](contracted-network.md). This is not part of the formal statement.
 
 ## Sources
 

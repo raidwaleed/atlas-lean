@@ -32,7 +32,7 @@ It excludes $\widehat\mu=1$ and includes the endpoint means $\mu=0$ and $\mu=1$ 
 
 ## Proof depends on
 
-- [Moment generating function of a law on [0, 1] below that of the Bernoulli law](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
+- [The moment generating function of a law on [0, 1] is at most that of the Bernoulli law with the same mean](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
 - [Martingales, submartingales and supermartingales](../../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Countable subadditivity of a measure](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 - [Markov's inequality](../../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
