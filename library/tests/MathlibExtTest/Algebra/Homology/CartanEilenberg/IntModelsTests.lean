@@ -215,8 +215,8 @@ private theorem triple_row_decode (p : ℤ) :
   have hRaw : w ≫ ρ =
       ρ ≫ ((ChainComplex.single₀ C).map (homologyMap tripleOriginal p)).f 0 :=
     HomologicalComplex.congr_hom
-      (model.homologyResolutionMap_comp_π model tripleOriginal tripleBicomplex
-        triple_augmentation_square p) 0
+      (model.homologyResolutionMap_comp_π model tripleOriginal tripleBicomplex p
+        (HomologicalComplex.congr_hom triple_augmentation_square p)) 0
   have h0 : w ≫ ρ = ρ ≫ homologyMap tripleOriginal p :=
     hRaw.trans (congrArg (fun g => ρ ≫ g)
       (ChainComplex.single₀_map_f_zero (homologyMap tripleOriginal p)))

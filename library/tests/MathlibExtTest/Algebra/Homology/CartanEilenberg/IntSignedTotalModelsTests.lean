@@ -825,7 +825,8 @@ private abbrev actualInjectiveResolutionHom :
       (oppositeRationalModel.homologyInjectiveResolution (-7))
       (homologyMap oppositeOriginalMap (-7)).unop :=
   oppositeRationalModel.homologyInjectiveResolutionHom oppositePairModel
-    oppositeOriginalMap oppositeBicomplexMap oppositeAugmentation_square (-7)
+    oppositeOriginalMap oppositeBicomplexMap (-7)
+    (HomologicalComplex.congr_hom oppositeAugmentation_square (-7))
 
 private abbrev oppositeSelectedSourceZeroIso :
     (oppositeRationalModel.homologyResolution (-7)).complex.X 0 ≅

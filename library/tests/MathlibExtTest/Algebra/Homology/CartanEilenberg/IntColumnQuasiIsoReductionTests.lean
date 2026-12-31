@@ -202,8 +202,8 @@ private def tripleColumnResolutionHom (p : ℤ) :
   hom := model.columnComplexMap model tripleBicomplex p
   hom_f_zero_comp_π_f_zero := by
     exact HomologicalComplex.congr_hom
-      (model.columnComplexMap_comp_augmentation model tripleOriginal tripleBicomplex
-        triple_augmentation_square p) 0
+      (model.columnComplexMap_comp_augmentation model tripleOriginal tripleBicomplex p
+        (HomologicalComplex.congr_hom triple_augmentation_square p)) 0
 
 private theorem triple_column_decode (p : ℤ) :
     (((tripleColumnResolutionHom p).hom.f 0 ≫ (model.columnResolution p).π.f 0).hom)

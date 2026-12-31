@@ -21,8 +21,9 @@ public import MathlibExt.CategoryTheory.Abelian.Injective.OpDuality
 An actual bicomplex map induces a map on the native horizontal homology
 complex. Restricting its resolution index to the naturals and transporting
 through the stored resolution-complex equalities gives a map of the selected
-projective resolutions. The augmentation square is earned from the original
-row-zero square and the recorded homology-augmentation ties.
+projective resolutions. The augmentation square in degree `q` is earned from the
+degree-`q` component of the original row-zero square and the recorded
+homology-augmentation ties.
 
 The native opposite-resolution API then gives an actual map of injective
 resolutions. The inputs are the actual maps and their augmentation square;
@@ -37,8 +38,11 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex�
 
 namespace CategoryTheory.CartanEilenbergResolutionInt
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
-  {A B E : ChainComplex C ℤ}
+variable {C : Type u} [Category.{v} C]
+
+section ZeroMorphisms
+
+variable [HasZeroMorphisms C]
 
 private theorem eqToHom_comp_cast {K L Y : ChainComplex C ℕ}
     (h : K = L) (f : K ⟶ Y) : eqToHom h ≫ (h ▸ f) = f := by
@@ -49,6 +53,10 @@ private theorem eqToHom_symm_comp_cast {K L Y : ChainComplex C ℕ}
     (h : K = L) (f : K ⟶ Y) : eqToHom h.symm ≫ f = h ▸ f := by
   cases h
   exact Category.id_comp f
+
+end ZeroMorphisms
+
+variable [Abelian C] {A B E : ChainComplex C ℤ}
 
 /-- Restrict the actual flipped homology-complex map to nonnegative
 resolution degrees. -/
@@ -102,13 +110,15 @@ theorem homologyComplexMap_comp (P : CartanEilenbergResolutionInt A)
             (T.map_comp (verticalHomologyComplexMapOfShapes (G.map w) q)
               (verticalHomologyComplexMapOfShapes (G.map v) q)))
 
-/-- The original augmentation square gives the actual homology-row
-augmentation square, through the degree-zero ties. -/
+/-- The degree-`q` component `(colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q` of the
+original augmentation square gives the actual homology-row augmentation square,
+through the degree-zero ties. The full square `colZeroMap w ≫ Q.aug = P.aug ≫ f` is the
+special case obtained from `HomologicalComplex.congr_hom`. -/
 @[reassoc]
 theorem homologyComplexMap_comp_aug (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (q : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (q : ℤ)
+    (hw : (colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q) :
     P.homologyComplexMap Q w q ≫ Q.homologyAug q =
       P.homologyAug q ≫ (ChainComplex.single₀ C).map (homologyMap f q) := by
   apply (ChainComplex.toSingle₀Equiv (hHomologyCx P.bicomplex q) (B.homology q)).injective
@@ -119,9 +129,12 @@ theorem homologyComplexMap_comp_aug (P : CartanEilenbergResolutionInt A)
     ChainComplex.single₀_map_f_zero]
   change homologyMap (colZeroMap w) q ≫ homologyMap Q.aug q =
     homologyMap P.aug q ≫ homologyMap f q
-  have h := congrArg (fun g : (P.bicomplex.flip).X 0 ⟶ B => homologyMap g q) hw
-  exact (homologyMap_comp (colZeroMap w) Q.aug q).symm.trans
-    (h.trans (homologyMap_comp P.aug f q))
+  rw [← homologyMap_comp, ← homologyMap_comp]
+  have hc : cyclesMap (colZeroMap w ≫ Q.aug) q = cyclesMap (P.aug ≫ f) q := by
+    apply (cancel_mono (B.iCycles q)).1
+    rw [cyclesMap_i, cyclesMap_i, HomologicalComplex.comp_f, HomologicalComplex.comp_f, hw]
+  apply (cancel_epi (((P.bicomplex.flip).X 0).homologyπ q)).1
+  rw [homologyπ_naturality, homologyπ_naturality, hc]
 
 /-- The actual equality of the resolution complex transports its actual
 augmentation to the supplied homology augmentation. -/
@@ -148,38 +161,42 @@ def homologyResolutionMap (P : CartanEilenbergResolutionInt A)
   eqToHom (P.homologyResolution_complex q) ≫ P.homologyComplexMap Q w q ≫
     eqToHom (Q.homologyResolution_complex q).symm
 
-/-- Its augmentation compatibility is derived from the original row square. -/
+/-- Its augmentation compatibility is derived from the degree-`q` component of the
+original row square; the full row square is the special case obtained from
+`HomologicalComplex.congr_hom`. -/
 @[reassoc]
 theorem homologyResolutionMap_comp_π (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (q : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (q : ℤ)
+    (hw : (colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q) :
     P.homologyResolutionMap Q w q ≫ (Q.homologyResolution q).π =
       (P.homologyResolution q).π ≫ (ChainComplex.single₀ C).map (homologyMap f q) := by
   unfold homologyResolutionMap
   simp only [Category.assoc]
-  rw [Q.homologyResolution_transport_π, P.homologyComplexMap_comp_aug Q f w hw q]
+  rw [Q.homologyResolution_transport_π, P.homologyComplexMap_comp_aug Q f w q hw]
   rw [← Category.assoc, P.homologyResolution_from_aug]
 
-/-- Under `colZeroMap w ≫ Q.aug = P.aug ≫ f`, the actual row map is a native
-projective-resolution morphism over the original homology map. -/
+/-- Under the degree-`q` component `(colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q`
+of the row square, the actual row map is a native projective-resolution morphism over
+the original homology map. The full row square `colZeroMap w ≫ Q.aug = P.aug ≫ f` is
+the special case obtained from `HomologicalComplex.congr_hom`. -/
 def homologyResolutionHom (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (q : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (q : ℤ)
+    (hw : (colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q) :
     ProjectiveResolution.Hom (P.homologyResolution q) (Q.homologyResolution q)
       (homologyMap f q) where
   hom := P.homologyResolutionMap Q w q
   hom_f_zero_comp_π_f_zero := by
-    have h := HomologicalComplex.congr_hom (P.homologyResolutionMap_comp_π Q f w hw q) 0
+    have h := HomologicalComplex.congr_hom (P.homologyResolutionMap_comp_π Q f w q hw) 0
     simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using h
 
 @[simp]
 theorem homologyResolutionHom_hom (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (q : ℤ) :
-    (P.homologyResolutionHom Q f w hw q).hom = P.homologyResolutionMap Q w q := rfl
+    (w : P.bicomplex ⟶ Q.bicomplex) (q : ℤ)
+    (hw : (colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q) :
+    (P.homologyResolutionHom Q f w q hw).hom = P.homologyResolutionMap Q w q := rfl
 
 section Opposite
 
@@ -192,17 +209,19 @@ def homologyInjectiveResolution (P : CartanEilenbergResolutionInt A) (q : ℤ) :
   projectiveResolutionUnopInj (P.homologyResolution q)
 
 /-- Dualize the earned native projective-resolution map to an actual native
-injective-resolution morphism, with its actual augmentation square. -/
+injective-resolution morphism, with its actual augmentation square. Only the
+degree-`q` component of the original row square is assumed; the full row square is
+the special case obtained from `HomologicalComplex.congr_hom`. -/
 def homologyInjectiveResolutionHom (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (q : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (q : ℤ)
+    (hw : (colZeroMap w).f q ≫ Q.aug.f q = P.aug.f q ≫ f.f q) :
     InjectiveResolution.Hom (Q.homologyInjectiveResolution q)
       (P.homologyInjectiveResolution q) (homologyMap f q).unop where
   hom := (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
     (P.homologyResolutionMap Q w q).op
   ι_f_zero_comp_hom_f_zero := by
-    let φ := P.homologyResolutionHom Q f w hw q
+    let φ := P.homologyResolutionHom Q f w q hw
     have h := φ.hom_f_zero_comp_π_f_zero
     rw [ChainComplex.single₀_map_f_zero] at h
     have h' := congrArg (fun g : (P.homologyResolution q).complex.X 0 ⟶ B.homology q =>

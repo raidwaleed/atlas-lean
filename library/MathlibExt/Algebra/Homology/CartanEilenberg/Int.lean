@@ -40,17 +40,25 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
 namespace HomologicalComplex₂
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C]
 
-/-- Horizontal boundary kernels with the actual vertical maps, restricted to
-nonnegative resolution degrees. -/
-def hBoundaries
+section ZeroMorphisms
+
+variable [HasZeroMorphisms C]
+
+/-- The original column, restricted to nonnegative resolution degrees. -/
+def colCx
     (P : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (p : ℤ) : ChainComplex C ℕ :=
-  ChainComplex.of (fun q : ℕ => ((P.flip).X (q : ℤ)).boundaries p)
-    (fun q : ℕ => boundariesMap ((P.flip).d (((q + 1 : ℕ) : ℤ)) (q : ℤ)) p)
-    (fun q : ℕ => by
-      rw [← boundariesMap_comp, HomologicalComplex.d_comp_d, boundariesMap_zero])
+  (ComplexShape.embeddingDownNatToInt.restrictionFunctor C).obj (P.X p)
+
+/-- The actual resolution-degree-zero row of a double-complex map. -/
+def colZeroMap
+    {P Q : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
+    (w : P ⟶ Q) : (P.flip).X 0 ⟶ (Q.flip).X 0 :=
+  ((flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)).map w).f 0
+
+variable [CategoryWithHomology C]
 
 /-- Horizontal native cycles with the actual vertical maps. -/
 def hCycles
@@ -67,17 +75,19 @@ def hHomologyCx
   (ComplexShape.embeddingDownNatToInt.restrictionFunctor C).obj
     (P.flip.verticalHomologyComplexOfShapes p)
 
-/-- The original column, restricted to nonnegative resolution degrees. -/
-def colCx
+end ZeroMorphisms
+
+variable [Abelian C]
+
+/-- Horizontal boundary kernels with the actual vertical maps, restricted to
+nonnegative resolution degrees. -/
+def hBoundaries
     (P : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (p : ℤ) : ChainComplex C ℕ :=
-  (ComplexShape.embeddingDownNatToInt.restrictionFunctor C).obj (P.X p)
-
-/-- The actual resolution-degree-zero row of a double-complex map. -/
-def colZeroMap
-    {P Q : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
-    (w : P ⟶ Q) : (P.flip).X 0 ⟶ (Q.flip).X 0 :=
-  ((flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)).map w).f 0
+  ChainComplex.of (fun q : ℕ => ((P.flip).X (q : ℤ)).boundaries p)
+    (fun q : ℕ => boundariesMap ((P.flip).d (((q + 1 : ℕ) : ℤ)) (q : ℤ)) p)
+    (fun q : ℕ => by
+      rw [← boundariesMap_comp, HomologicalComplex.d_comp_d, boundariesMap_zero])
 
 end HomologicalComplex₂
 
