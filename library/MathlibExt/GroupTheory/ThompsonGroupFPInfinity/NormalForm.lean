@@ -44,16 +44,13 @@ def prepend (i : ℕ) : List ℕ → List ℕ
 
 private theorem prepend_slide {i j : ℕ} (h : i < j) (l : List ℕ) :
     prepend j (prepend i l) = prepend i (prepend (j + 1) l) := by
-  induction l generalizing i j with
-  | nil => simp [prepend, Nat.not_le_of_lt h, show i ≤ j + 1 by omega]
-  | cons k l ih =>
-    by_cases hik : i ≤ k
-    · by_cases hjk : j + 1 ≤ k
-      · simp [prepend, hik, hjk, Nat.not_le_of_lt h, show i ≤ j + 1 by omega]
-      · simp [prepend, hik, hjk, Nat.not_le_of_lt h]
-    · have hjk : ¬j + 1 ≤ k := by omega
-      have hjk' : ¬j ≤ k := by omega
-      simp [prepend, hik, hjk, hjk', ih (i := i + 1) (j := j + 1) (by omega)]
+  fun_induction prepend i l generalizing j with
+  | case1 => simp [prepend, h.not_ge, h.le.trans (Nat.le_succ j)]
+  | case2 i k l hik =>
+    by_cases hjk : j + 1 ≤ k <;> simp [prepend, hik, hjk, h.not_ge, h.le.trans (Nat.le_succ j)]
+  | case3 i k l hik ih =>
+    simp [prepend, hik, show ¬ j + 1 ≤ k by omega, show ¬ j ≤ k by omega,
+      ih (j := j + 1) (by omega)]
 
 /-- Left multiplication on normal words, extended to all lists of indices. -/
 def action : PositiveMonoid →* Function.End (List ℕ) :=
@@ -84,35 +81,22 @@ theorem normalForm_gen_mul (i : ℕ) (u : PositiveMonoid) :
   rfl
 
 private theorem word_prepend (i : ℕ) (l : List ℕ) : word (prepend i l) = gen i * word l := by
-  induction l generalizing i with
-  | nil => simp [prepend]
-  | cons j l ih =>
-    by_cases hij : i ≤ j
-    · simp [prepend, hij]
-    · simp only [prepend, hij, ite_false, word_cons, ih, ← mul_assoc, slide (lt_of_not_ge hij)]
+  fun_induction prepend i l <;> simp_all only [word_cons, ← mul_assoc]
+  rw [← slide (by omega)]
 
 /-- Prepending a generator preserves a common lower bound on all indices. -/
 theorem lower_prepend {b i : ℕ} {l : List ℕ} (hi : b ≤ i) (hl : ∀ j ∈ l, b ≤ j) :
     ∀ j ∈ prepend i l, b ≤ j := by
-  induction l generalizing i with
-  | nil => simpa [prepend] using hi
-  | cons k l ih =>
-    obtain ⟨hk, ht⟩ := List.forall_mem_cons.mp hl
-    by_cases hik : i ≤ k
-    · simpa [prepend, hik] using And.intro hi (And.intro hk ht)
-    · simpa [prepend, hik] using And.intro hk (ih (by omega : b ≤ i + 1) ht)
+  fun_induction prepend i l <;> simp_all [Nat.le_succ_of_le]
 
 private theorem pairwise_prepend (i : ℕ) {l : List ℕ} (hl : l.Pairwise (· ≤ ·)) :
     (prepend i l).Pairwise (· ≤ ·) := by
-  induction l generalizing i with
-  | nil => simp [prepend]
-  | cons k l ih =>
+  fun_induction prepend i l with
+  | case1 => simp
+  | case2 => exact .cons (by grind [List.pairwise_cons]) hl
+  | case3 i k l hik ih =>
     obtain ⟨hk, ht⟩ := List.pairwise_cons.mp hl
-    by_cases hik : i ≤ k
-    · simpa only [prepend, ite_eq_left hik, List.pairwise_cons, List.forall_mem_cons] using
-        And.intro (And.intro hik (fun j hj ↦ hik.trans (hk j hj))) (And.intro hk ht)
-    · simp only [prepend, ite_eq_right hik, List.pairwise_cons]
-      exact ⟨lower_prepend (by omega) hk, ih _ ht⟩
+    exact .cons (lower_prepend (by omega) hk) (ih ht)
 
 @[elab_as_elim] private theorem positive_induction {p : PositiveMonoid → Prop} (u : PositiveMonoid)
     (one : p 1) (step : ∀ i v, p v → p (gen i * v)) : p u := by
@@ -167,45 +151,25 @@ def appendIndex (i : ℕ) : List ℕ → List ℕ
 
 private theorem word_appendIndex (i : ℕ) {l : List ℕ} (hl : l.Pairwise (· ≤ ·)) :
     word (appendIndex i l) = word l * gen i := by
-  induction l with
-  | nil => simp [appendIndex]
-  | cons j l ih =>
-    by_cases hj : j ≤ i
-    · simp [appendIndex, hj, ih (List.pairwise_cons.mp hl).2, mul_assoc]
-    · rw [appendIndex, ite_eq_right hj, word_cons]
-      apply (slide_word _).symm
-      exact fun k hk ↦ (lt_of_not_ge hj).trans_le ((List.forall_mem_cons.mpr
-        ⟨le_rfl, (List.pairwise_cons.mp hl).1⟩) k hk)
+  fun_induction appendIndex i l
+  · simp
+  · simp_all [List.pairwise_cons, mul_assoc]
+  · rw [word_cons]
+    exact (slide_word (by grind [List.pairwise_cons])).symm
 
 private theorem lower_appendIndex {b i : ℕ} {l : List ℕ} (hi : b ≤ i) (hl : ∀ k ∈ l, b ≤ k) :
     ∀ k ∈ appendIndex i l, b ≤ k := by
-  induction l with
-  | nil => simpa [appendIndex] using hi
-  | cons j l ih =>
-    obtain ⟨hj, ht⟩ := List.forall_mem_cons.mp hl
-    by_cases hji : j ≤ i
-    · simpa [appendIndex, hji] using And.intro hj (ih ht)
-    · rw [appendIndex, ite_eq_right hji, List.forall_mem_cons]
-      refine ⟨hi, ?_⟩
-      intro k hk
-      obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hk
-      exact (hl m hm).trans (Nat.le_succ _)
+  fun_induction appendIndex i l <;> simp_all [Nat.le_succ_of_le]
 
 private theorem pairwise_appendIndex (i : ℕ) {l : List ℕ} (hl : l.Pairwise (· ≤ ·)) :
     (appendIndex i l).Pairwise (· ≤ ·) := by
-  induction l with
-  | nil => simp [appendIndex]
-  | cons j l ih =>
+  fun_induction appendIndex i l with
+  | case1 => simp
+  | case2 j l hji ih =>
     obtain ⟨hj, ht⟩ := List.pairwise_cons.mp hl
-    by_cases hji : j ≤ i
-    · simpa only [appendIndex, ite_eq_left hji, List.pairwise_cons] using
-        And.intro (lower_appendIndex hji hj) (ih ht)
-    · rw [appendIndex, ite_eq_right hji, List.pairwise_cons]
-      refine ⟨?_, hl.map _ (fun _ _ h ↦ Nat.succ_le_succ h)⟩
-      intro k hk
-      obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hk
-      have hjm := List.forall_mem_cons.mpr ⟨le_refl j, hj⟩ m hm
-      omega
+    exact .cons (lower_appendIndex hji hj) (ih ht)
+  | case3 =>
+    exact .cons (by grind [List.pairwise_cons]) (hl.map _ (fun _ _ h ↦ Nat.succ_le_succ h))
 
 /-- Right multiplication by a single generator in normal coordinates. -/
 theorem normalForm_mul_gen (u : PositiveMonoid) (i : ℕ) :
@@ -215,24 +179,11 @@ theorem normalForm_mul_gen (u : PositiveMonoid) (i : ℕ) :
   exact normalForm_word (pairwise_appendIndex i hs)
 
 private theorem mem_appendIndex (i : ℕ) (l : List ℕ) : i ∈ appendIndex i l := by
-  induction l with
-  | nil => simp [appendIndex]
-  | cons j l ih => by_cases h : j ≤ i <;> simp [appendIndex, h, ih]
+  fun_induction appendIndex i l <;> simp_all
 
 private theorem succ_notMem_appendIndex (i : ℕ) {l : List ℕ} (hl : l.Pairwise (· ≤ ·)) :
     i + 1 ∉ appendIndex i l := by
-  induction l with
-  | nil => simp [appendIndex]
-  | cons j l ih =>
-    by_cases hji : j ≤ i
-    · simp [appendIndex, hji, show i + 1 ≠ j by omega, ih (List.pairwise_cons.mp hl).2]
-    · rw [appendIndex, ite_eq_right hji]
-      intro h
-      rcases List.mem_cons.mp h with e | h
-      · omega
-      obtain ⟨m, hm, he⟩ := List.mem_map.mp h
-      have hjm := List.forall_mem_cons.mpr ⟨le_refl j, (List.pairwise_cons.mp hl).1⟩ m hm
-      omega
+  fun_induction appendIndex i l <;> grind [List.pairwise_cons]
 
 /-- Consecutive generators have no common left multiple, even though each pair
 of generators has a common right multiple. -/
