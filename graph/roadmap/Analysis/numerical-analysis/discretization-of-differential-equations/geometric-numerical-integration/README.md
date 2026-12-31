@@ -6,6 +6,8 @@ One-step methods that reproduce a structural property of the exact flow: time re
 - [Symmetry and reversibility of the Störmer–Verlet method](symmetry-and-reversibility-of-the-stormer-verlet-method.md)
 - [Symplecticity of the Störmer–Verlet method](symplecticity-of-the-stormer-verlet-method.md)
 - [First integrals preserved by the Störmer–Verlet method](first-integrals-preserved-by-the-stormer-verlet-method.md)
+- [Total angular momentum under the Störmer–Verlet method](total-angular-momentum-under-the-stormer-verlet-method.md)
+- [Noether integrals of configuration symmetries under the Störmer–Verlet method](noether-integrals-under-the-stormer-verlet-method.md)
 - [Runge–Kutta methods preserving quadratic invariants](runge-kutta-methods-preserving-quadratic-invariants.md)
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
 - [Long-time energy conservation of the Störmer–Verlet method](long-time-energy-conservation-of-the-stormer-verlet-method.md)

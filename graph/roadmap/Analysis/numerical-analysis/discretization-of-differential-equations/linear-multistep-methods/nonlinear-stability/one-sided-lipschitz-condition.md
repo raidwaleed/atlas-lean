@@ -1,14 +1,18 @@
 # One-sided Lipschitz condition
 
-A function $f : [x_0, \infty) \times \mathbb{R}^m \to \mathbb{R}^m$ satisfies a *one-sided Lipschitz condition* on $[x_0, \infty)$ if there is a function $\nu : [x_0, \infty) \to \mathbb{R}$ with
+Let $m \ge 0$ and $x_0 \in \mathbb{R}$, and let $f : \mathbb{R} \times \mathbb{R}^m \to \mathbb{R}^m$ be a map, of which only the values $f(x, u)$ with $x \ge x_0$ matter. The map $f$ is said to satisfy a *one-sided Lipschitz condition* on $[x_0, \infty)$ when there is a function $\nu : \mathbb{R} \to \mathbb{R}$ with
 
-$$\langle f(x, u) - f(x, v),\ u - v \rangle \le \nu(x)\, \|u - v\|^2 \qquad \text{for all } x \ge x_0 \text{ and } u, v \in \mathbb{R}^m .$$
+$$
+\langle f(x, u) - f(x, v),\ u - v \rangle \le \nu(x)\, \|u - v\|^2 \qquad \text{for all } x \ge x_0 \text{ and } u, v \in \mathbb{R}^m ,
+$$
 
-If $\nu(x) \le 0$ for all $x$, the system $y' = f(x, y)$ is [dissipative](dissipative-system.md). A function Lipschitz in $u$ with constant $L$ satisfies it with $\nu = L$, but the best $\nu$ can be far smaller than $L$, and negative.
+where $\langle \cdot, \cdot \rangle$ is the Euclidean inner product and $\|\cdot\|$ the Euclidean norm.
 
-## Depends on
+See [Shifted-field form of a one-sided Lipschitz bound](shifted-field-form-of-a-one-sided-lipschitz-bound.md) for an equivalent form of the inequality, [Dissipativity from a nonpositive one-sided Lipschitz bound](dissipativity-from-a-nonpositive-one-sided-lipschitz-bound.md) for the case $\nu \le 0$, and [One-sided Lipschitz bound from a Lipschitz bound in the state](one-sided-lipschitz-bound-from-a-lipschitz-bound.md) for a sufficient condition.
 
-- [Dissipative system](dissipative-system.md)
+## Remarks
+
+No regularity of $f$ or of $\nu$ is assumed, and $\nu$ may take negative values. This is not part of the definition.
 
 ## Sources
 
