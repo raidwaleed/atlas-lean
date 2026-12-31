@@ -74,25 +74,6 @@ public theorem_wanted hyperharmonicEulerSum_half_mem_eulerSumPeriodAlgebra (k p 
         generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + (c + 1 / 2)) ^ (p : ℤ)) ∧
       hyperharmonicEulerSum k r p (c + 1 / 2) ∈ eulerSumPeriodAlgebra
 
-/-- **Quarter-shift hyperharmonic Euler sums.** Let $k \ge 0$ and $0 \le r < p$ be integers, and
-let $a$ be a complex number with $a \in \tfrac14 + \mathbb{Z}$ or $a \in \tfrac34 + \mathbb{Z}$.
-Write $H_n^{[r]}(k)$ for the generalized hyperharmonic numbers. Then the generalized
-hyperharmonic Euler sum $S(k, r; p; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^p$ converges, and
-its value lies in the $\mathbb{Q}$-algebra
-$\mathbb{Q}[\log 2, \pi, \zeta(3), \zeta(5), \dots, \beta(2), \beta(4), \dots]$ of complex
-numbers, where $\beta(s) = \sum_{n \ge 0} (-1)^n / (2n+1)^s$ is the Dirichlet beta function.
-
-The source prints $0 \le r \le p$; at $r = p \ge 1$ the series diverges (for $k = 0$ and
-$r = p = 1$ it is $\sum_{n \ge 0} 1 / (n + a)$), so $r < p$ is used.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 6 (`integers-2026-A81-cor-6`). -/
-public theorem_wanted hyperharmonicEulerSum_quarter_mem_eulerSumBetaPeriodAlgebra
-    (k p r : ℕ) (hrp : r < p) (a : ℂ) (ha : ∃ c : ℤ, a = c + 1 / 4 ∨ a = c + 3 / 4) :
-    Summable (fun n : ℕ =>
-        generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + a) ^ (p : ℤ)) ∧
-      hyperharmonicEulerSum k r p a ∈ eulerSumBetaPeriodAlgebra
-
 /-- **Products of quarter-shift hyperharmonic Euler sums.** Let $k_1, k_2 \ge 0$ be integers,
 let $r_1, r_2 \in \tfrac12 + \mathbb{Z}$, $a \in \tfrac14 + \mathbb{Z}$ and
 $b \in \tfrac34 + \mathbb{Z}$, and let $p_1, p_2$ be integers with $p_1 > r_1$ and $p_2 > r_2$.
