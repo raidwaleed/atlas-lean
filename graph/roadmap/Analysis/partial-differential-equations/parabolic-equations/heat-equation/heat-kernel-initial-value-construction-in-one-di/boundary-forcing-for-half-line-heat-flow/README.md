@@ -3,6 +3,7 @@
 These pages cover reflected heat kernels on the positive half-line, the endpoint terms for prescribed temperature or spatial derivative, and interior forcing.
 
 - [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md)
+- [Comparison for the heat equation on a half-line under a one-sided Gaussian bound](half-line-comparison-under-a-gaussian-bound.md)
 - [Reflected heat kernels on the positive half-line](reflected-heat-kernels-on-the-positive-half-line.md)
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
 - [Finite-time mass of the Dirichlet reflected kernel](finite-time-mass-of-the-dirichlet-reflected-kernel.md)

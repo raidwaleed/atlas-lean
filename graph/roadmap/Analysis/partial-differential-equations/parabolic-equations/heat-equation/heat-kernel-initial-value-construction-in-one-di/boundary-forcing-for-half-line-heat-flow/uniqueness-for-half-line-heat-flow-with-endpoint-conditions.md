@@ -15,11 +15,7 @@ In the second case nothing is assumed about the behavior of $v_x(x,t)$ for $x\do
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A further page can allow a larger class of growth, bounded by $\exp(ax^2)$ for one $a$, on short time intervals. The proof is a maximum principle with a barrier that has a positive derivative at the endpoint.
+- [Comparison for the heat equation on a half-line under a one-sided Gaussian bound](half-line-comparison-under-a-gaussian-bound.md)
 
 ## Sources
 
