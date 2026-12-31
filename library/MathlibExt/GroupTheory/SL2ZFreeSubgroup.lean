@@ -58,43 +58,11 @@ open Matrix.SpecialLinearGroup
 @[simp] public theorem shearMap_of (i : Fin 2) : shearMap (FreeGroup.of i) = generators i :=
   FreeGroup.lift_apply_of
 
-/-- The transvection with coefficient `2 * n`, as a homomorphism in the integer `n`. -/
-private def transvectionHom {i j : Fin 2} (hij : i ≠ j) : Multiplicative ℤ →* SL(2, ℤ) where
-  toFun n := transvection hij (2 * n.toAdd)
-  map_one' := by
-    change transvection hij (2 * 0 : ℤ) = 1
-    rw [mul_zero, transvection_coeff_zero]
-  map_mul' a b := by
-    change transvection hij (2 * (a.toAdd + b.toAdd)) =
-      transvection hij (2 * a.toAdd) * transvection hij (2 * b.toAdd)
-    rw [mul_add, transvection_add]
-
 private theorem transvection_zpow_two {i j : Fin 2} (hij : i ≠ j) (n : ℤ) :
     (transvection hij (2 : ℤ)) ^ n = transvection hij (2 * n) := by
-  calc
-    (transvection hij (2 : ℤ)) ^ n =
-        (transvectionHom hij (Multiplicative.ofAdd (1 : ℤ))) ^ n := by
-      change (transvection hij (2 : ℤ)) ^ n = (transvection hij (2 * 1 : ℤ)) ^ n
-      rw [mul_one]
-    _ = transvectionHom hij ((Multiplicative.ofAdd (1 : ℤ)) ^ n) :=
-      (map_zpow (transvectionHom hij) (Multiplicative.ofAdd (1 : ℤ)) n).symm
-    _ = transvection hij (2 * n) := by
-      change transvection hij (2 * (n • (1 : ℤ))) = _
-      simp
-
-private theorem upper_smul (a : ℤ) (v : Fin 2 → ℤ) :
-    (transvection (show (0 : Fin 2) ≠ 1 by decide) a) • v = ![v 0 + a * v 1, v 1] := by
-  ext i
-  fin_cases i <;>
-    simp [Matrix.SpecialLinearGroup.smul_def, transvection_coe, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_two, Matrix.one_apply, Matrix.single_apply]
-
-private theorem lower_smul (a : ℤ) (v : Fin 2 → ℤ) :
-    (transvection (show (1 : Fin 2) ≠ 0 by decide) a) • v = ![v 0, v 1 + a * v 0] := by
-  ext i
-  fin_cases i <;>
-    simp [Matrix.SpecialLinearGroup.smul_def, transvection_coe, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_two, Matrix.one_apply, Matrix.single_apply, add_comm]
+  have h := map_zpow (MonoidHom.mk' (fun a : Multiplicative ℤ ↦ transvection hij a.toAdd)
+    fun a b ↦ transvection_add hij a.toAdd b.toAdd) (Multiplicative.ofAdd 2) n
+  simpa [mul_comm] using h.symm
 
 private theorem abs_lt_abs_add_two_mul {n x y : ℤ} (hn : n ≠ 0) (h : |x| < |y|) :
     |y| < |x + 2 * n * y| := by
@@ -108,8 +76,8 @@ private theorem abs_lt_abs_add_two_mul {n x y : ℤ} (hn : n ≠ 0) (h : |x| < |
   linarith
 
 /-- The first set has a larger first coordinate in absolute value; the second reverses this. -/
-private def cones : Fin 2 → Set (Fin 2 → ℤ) :=
-  ![{v | |v 1| < |v 0|}, {v | |v 0| < |v 1|}]
+private def cones (i : Fin 2) : Set (Fin 2 → ℤ) :=
+  {v | ∀ j ≠ i, |v j| < |v i|}
 
 /-- The homomorphism on each of the two infinite cyclic summands. -/
 private def summand (i : Fin 2) : FreeGroup Unit →* SL(2, ℤ) :=
@@ -117,22 +85,8 @@ private def summand (i : Fin 2) : FreeGroup Unit →* SL(2, ℤ) :=
 
 private theorem coprod_injective : Function.Injective (Monoid.CoprodI.lift summand) := by
   apply Monoid.CoprodI.lift_injective_of_ping_pong summand _ cones
-  · intro i
-    fin_cases i
-    · exact ⟨![1, 0], by norm_num [cones]⟩
-    · exact ⟨![0, 1], by norm_num [cones]⟩
-  · intro i j hij
-    apply Set.disjoint_left.mpr
-    intro v hv hw
-    fin_cases i <;> fin_cases j
-    · exact (hij rfl).elim
-    · change |v 1| < |v 0| at hv
-      change |v 0| < |v 1| at hw
-      exact lt_asymm hv hw
-    · change |v 0| < |v 1| at hv
-      change |v 1| < |v 0| at hw
-      exact lt_asymm hv hw
-    · exact (hij rfl).elim
+  · exact fun i ↦ ⟨Pi.single i 1, fun j hj ↦ by simp [hj]⟩
+  · exact fun i j hij ↦ Set.disjoint_left.mpr fun v hv hw ↦ lt_asymm (hv j hij.symm) (hw i hij)
   · intro i j hij
     refine FreeGroup.freeGroupUnitEquivInt.forall_congr_left.mpr ?_
     intro n h
@@ -140,21 +94,14 @@ private theorem coprod_injective : Function.Injective (Monoid.CoprodI.lift summa
       rintro rfl
       apply h
       simp [FreeGroup.freeGroupUnitEquivInt]
+    have hg : generators i = transvection hij 2 := by
+      fin_cases i <;> fin_cases j <;> first | exact (hij rfl).elim | rfl
     change summand i (FreeGroup.of () ^ n) • cones j ⊆ cones i
-    simp only [map_zpow, summand, FreeGroup.lift_apply_of]
-    intro w hw
-    obtain ⟨v, hv, rfl⟩ := Set.mem_smul_set.mp hw
-    fin_cases i <;> fin_cases j
-    · exact (hij rfl).elim
-    · change |v 0| < |v 1| at hv
-      change ((transvection (show (0 : Fin 2) ≠ 1 by decide) (2 : ℤ)) ^ n) • v ∈ cones 0
-      rw [transvection_zpow_two, upper_smul]
-      exact abs_lt_abs_add_two_mul hn hv
-    · change |v 1| < |v 0| at hv
-      change ((transvection (show (1 : Fin 2) ≠ 0 by decide) (2 : ℤ)) ^ n) • v ∈ cones 1
-      rw [transvection_zpow_two, lower_smul]
-      exact abs_lt_abs_add_two_mul hn hv
-    · exact (hij rfl).elim
+    simp only [map_zpow, summand, FreeGroup.lift_apply_of, hg, transvection_zpow_two, cones]
+    rintro _ ⟨v, hv, rfl⟩ k hk
+    obtain rfl : k = j := by omega
+    simpa [Matrix.SpecialLinearGroup.smul_def, transvection_coe, Matrix.add_mulVec,
+      Matrix.single_mulVec, hij.symm] using abs_lt_abs_add_two_mul hn (hv i hij)
   · exact Or.inr ⟨(0 : Fin 2), by
       rw [FreeGroup.freeGroupUnitEquivInt.cardinal_eq, Cardinal.mk_denumerable]
       exact Cardinal.natCast_le_aleph0⟩
@@ -188,22 +135,12 @@ public theorem exists_freeGroupBasis :
     ∃ basis : FreeGroupBasis (Fin 2)
         (Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ))),
       (basis 0 : SL(2, ℤ)) = generators 0 ∧ (basis 1 : SL(2, ℤ)) = generators 1 := by
-  have hrange : Set.range generators = ({generators 0, generators 1} : Set SL(2, ℤ)) := by
-    ext g
-    simp only [Set.mem_range, Fin.exists_fin_two, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · rintro (h | h) <;> simp [← h]
-    · rintro (h | h) <;> simp [h]
   have hsub : shearSubgroup = Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ)) := by
-    rw [shearSubgroup_eq_closure, hrange]
-  let e : FreeGroup (Fin 2) ≃*
-      Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ)) :=
-    freeGroupEquivShearSubgroup.trans (MulEquiv.subgroupCongr hsub)
-  have he : ∀ i, ((e (FreeGroup.of i) : _) : SL(2, ℤ)) = generators i := by
-    intro i
-    change ((MonoidHom.ofInjective shearMap_injective (FreeGroup.of i) : shearSubgroup) :
-      SL(2, ℤ)) = generators i
-    rw [MonoidHom.ofInjective_apply, shearMap_of]
-  exact ⟨FreeGroupBasis.ofRepr e.symm, he 0, he 1⟩
+    rw [shearSubgroup_eq_closure]
+    congr 1
+    ext g
+    simp [Fin.exists_fin_two, eq_comm]
+  let e := freeGroupEquivShearSubgroup.trans (MulEquiv.subgroupCongr hsub)
+  exact ⟨FreeGroupBasis.ofRepr e.symm, shearMap_of 0, shearMap_of 1⟩
 
 end MathlibExt.GroupTheory.SL2ZFreeSubgroup
