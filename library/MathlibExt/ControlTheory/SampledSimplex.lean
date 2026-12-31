@@ -16,7 +16,6 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Order.Filter.AtTopBot.Tendsto
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Safety of a sampled simplex architecture with latency
@@ -106,60 +105,27 @@ theorem sampled_simplex_safety {X : Type*} [Dist X]
     (hℓ : 0 ≤ ℓmax) (hδ : hmax + ℓmax ≤ δ) (hkeep : ∀ k, keep k → Q k ⊆ R)
     (hlatch : ∀ a ∈ B, t 0 ≤ a → Ici a ⊆ B) (hinit : keep 0 ∨ (t 0 ∈ B ∧ x (t 0) ∈ R)) :
     ∀ s ≥ t 0, x s ∈ Safe := by
-  classical
   -- Up to the first time the backup controller is in effect, the state is in `R`.
   have hpre : ∀ s, t 0 ≤ s → Ioo (t 0) s ⊆ Bᶜ → x s ∈ R := by
     intro s hs hB
-    have hprim : ∀ j, t j ≤ s → primary (t j) s x := fun j hj ↦
-      hprimary _ _ (ht.monotone (Nat.zero_le j)) hj
-        ((Ioo_subset_Ioo_left (ht.monotone (Nat.zero_le j))).trans hB)
-    -- A decision at `t j` that keeps the primary controller covers `s` if `s ≤ t j + δ`.
-    have hQ : ∀ j, keep j → t j ≤ s → s - t j ≤ δ → x s ∈ R := by
-      intro j hj hjs hsδ
-      have e : t j + (s - t j) = s := by ring
-      have h := hsound j (s - t j) ⟨sub_nonneg.mpr hjs, hsδ⟩ x (by rw [e]; exact hprim j hjs)
-        (hest j)
-      rw [e] at h
-      exact hkeep j hj h
-    -- `t K` is the last decision time at or before `s`.
-    have hex : ∃ k, s < t (k + 1) := by
-      obtain ⟨k, hk⟩ := (ht_top.eventually_gt_atTop s).exists
-      exact ⟨k, hk.trans (ht (Nat.lt_succ_self k))⟩
-    obtain ⟨K, hK, hKmin⟩ : ∃ K, s < t (K + 1) ∧ ∀ j < K, ¬ s < t (j + 1) :=
-      ⟨Nat.find hex, Nat.find_spec hex, fun j hj ↦ Nat.find_min hex hj⟩
-    have htK : t K ≤ s := by
-      cases K with
-      | zero => exact hs
-      | succ j => exact not_lt.mp (hKmin j (Nat.lt_succ_self j))
-    by_cases hall : ∀ j ≤ K, keep j
-    · exact hQ K (hall K le_rfl) htK (by linarith [hgap K])
-    · have hsw : ∃ j, j ≤ K ∧ ¬ keep j := by
-        by_contra h
-        exact hall fun j hj ↦ by
-          by_contra hk
-          exact h ⟨j, hj, hk⟩
-      -- `t m` is the first decision time at which a switch is decided.
-      obtain ⟨m, ⟨hmK, hm⟩, hmin⟩ : ∃ m, (m ≤ K ∧ ¬ keep m) ∧ ∀ j < m, ¬ (j ≤ K ∧ ¬ keep j) :=
-        ⟨Nat.find hsw, Nat.find_spec hsw, fun j hj ↦ Nat.find_min hsw hj⟩
-      obtain ⟨σ, ⟨hσ₁, hσ₂⟩, hσB⟩ := hlat m hm
-      cases m with
-      | zero =>
-        obtain ⟨h0B, h0R⟩ := hinit.resolve_left hm
-        rcases hs.eq_or_lt with h | h
-        · rw [← h]
-          exact h0R
-        · exact absurd (hlatch _ h0B le_rfl (mem_Ici.mpr (by linarith)))
-            (hB ⟨by linarith, by linarith⟩ : (t 0 + s) / 2 ∉ B)
-      | succ j =>
-        have hj : keep j := by
-          by_contra hj
-          exact hmin j (Nat.lt_succ_self j) ⟨by omega, hj⟩
-        -- The switch decided at `t (j + 1)` takes effect at `σ ≥ s`.
-        have hsσ : s ≤ σ := by
-          by_contra hσs
-          exact hB ⟨(ht (Nat.succ_pos j)).trans_le hσ₁, not_le.mp hσs⟩ hσB
-        have hjK : t (j + 1) ≤ t K := ht.monotone hmK
-        exact hQ j hj (by linarith [ht (Nat.lt_succ_self j)]) (by linarith [hgap j])
+    -- A decision at `t j` that keeps the primary controller covers `s` if `t j ≤ s ≤ t j + δ`.
+    have hQ : ∀ j, keep j → t j ≤ s → s - δ ≤ t j → x s ∈ R := fun j hj hjs hsδ ↦ by
+      have h0 := ht.monotone (Nat.zero_le j)
+      have h := hsound j (s - t j) ⟨by linarith, by linarith⟩ x
+      rw [add_sub_cancel] at h
+      exact hkeep j hj (h (hprimary _ _ h0 hjs ((Ioo_subset_Ioo_left h0).trans hB)) (hest j))
+    obtain ⟨n, hn⟩ := (ht_top.eventually_ge_atTop (s - δ)).exists
+    induction n with
+    | zero =>
+      refine hinit.elim (hQ 0 · hs hn) fun h ↦ hinv _ x (fun b hb ↦ ?_) h.2 s hs
+      exact hbackup _ _ le_rfl hb fun u hu ↦ hlatch _ h.1 le_rfl hu.1.le
+    | succ j ih =>
+      by_cases hj : s - δ ≤ t j
+      · exact ih hj
+      · -- A switch decided at `t (j + 1)` would take effect before `s`.
+        refine hQ _ (by_contra fun hk ↦ ?_) (by linarith [hgap j]) hn
+        obtain ⟨σ, hσ, hσB⟩ := hlat _ hk
+        exact hB ⟨(ht j.succ_pos).trans_le hσ.1, by linarith [hgap j, hσ.2]⟩ hσB
   intro s hs
   apply hRS
   by_cases hB : Ioo (t 0) s ⊆ Bᶜ
