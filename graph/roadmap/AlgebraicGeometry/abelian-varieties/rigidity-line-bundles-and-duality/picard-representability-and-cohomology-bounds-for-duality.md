@@ -40,13 +40,18 @@ The following are the remaining targets. Items 1–4 record results as presented
 
 - [Algebraicity of the Picard stack as an open substack of coherent sheaves](../../algebraic-stacks/moduli-and-stack-cohomology/picard-stack-open-in-coherent-sheaves-and-algebraicity.md), for representability in the universal $\mathcal O$ case of 1, not the full cohomologically flat case
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md), for finiteness of coherent cohomology over a field in the proper case and compatibility with field extension in 5
+- [External products for structure sheaf cohomology](external-products-for-structure-sheaf-cohomology.md), for pullback along the group law in 5.
+- [A cohomology cutoff by hyperplane complements](cohomology-cutoff-by-hyperplane-complements.md), applied after extension to an algebraic closure in 5.
+- [Detecting a degree-one basis product by the coproduct](detecting-a-degree-one-basis-product-by-the-coproduct.md), for the bound on the dimension of degree one in 5.
+- [Abelian varieties are projective](abelian-varieties-are-projective.md), for the hyperplane cover in 5.
+- [Global functions on a proper geometrically reduced and geometrically connected scheme](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/constant-global-sections-over-a-field.md), for $H^0(X,\mathcal O_X)=k$ in 5.
 
 ## Expansion
 
 - Artin's criterion for algebraic spaces and its application to the Picard functor. Treat the universal rigidified bundle, the Lie algebra, separatedness and properness of the indicated closed subspaces individually.
 - Grothendieck's projective case and its Hilbert and Quot scheme prerequisites. Over a field, separate the scheme criterion for quasi-separated group algebraic spaces from the dimension bound and the smoothness criterion for the identity component. The scheme criterion needs the existence of a dense schematic open subspace.
 - Raynaud's theorem for abelian algebraic spaces over a scheme.
-- For 5, separate the Künneth formula for the coproduct, vanishing above the dimension and the Borel–Hopf theorem for connected graded-commutative bialgebras of finite type over a perfect field. Include compatibility with extension to an algebraic closure, the degree-zero calculation and finiteness of coherent cohomology for abelian varieties.
+- For 5, compare the bialgebra convention with the draft. Addition gives the coproduct under external product, and the identity point gives the counit. Over an algebraic closure the hyperplane cover cuts off cohomology above $g=\dim X$; the smooth relative dimension is unchanged by this field extension. Descend vanishing by flat base change. Finiteness in each degree and the cutoff give finite total dimension. If $r=\dim_k H^1(X,\mathcal O_X)>0$, a basis product survives in degree $r$, so $r\le g$. This direct argument does not require the full Borel–Hopf structure theorem.
 
 ## Sources
 
