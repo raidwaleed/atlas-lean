@@ -232,6 +232,14 @@ private theorem selectionDenom_pos (selected : Fin n) (s t : ℝ)
     have h := mul_pos (Real.exp_pos (s * t)) he
     linarith
 
+/-- Splicing two nonnegative haplotype laws of total mass one preserves both properties. -/
+private theorem splice_probability (selected i : Fin n) {p q : Haplotype n → ℝ}
+    (hp : (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1) (hq : (∀ x, 0 ≤ q x) ∧ ∑ x, q x = 1) :
+    (∀ x, 0 ≤ spliceLaw selected i p q x) ∧ ∑ x, spliceLaw selected i p q x = 1 := by
+  refine ⟨fun x => ?_, by rw [sum_splice, hp.2, hq.2, mul_one]⟩
+  simpa only [spliceLaw, marginal_eq] using mul_nonneg
+    (marginalAt_nonneg hp.1 (head selected i) x) (marginalAt_nonneg hq.1 (tail selected i) x)
+
 /-- For any finite initiation graph, the delivered haplotype weights form a probability law. -/
 private theorem deliveredLaw_probability (selected : Fin n) (s : ℝ)
     (ν : StdSimplex ℝ (Haplotype n)) (g : InitiationGraph n) :
@@ -255,9 +263,7 @@ private theorem deliveredLaw_probability (selected : Fin n) (s : ℝ)
       exact div_self hD.ne'
   | split i g₁ g₂ h₁ h₂ =>
     simp only [deliveredLaw]
-    refine ⟨fun x => ?_, by rw [sum_splice, h₁.2, h₂.2, mul_one]⟩
-    simpa only [spliceLaw, marginal_eq] using mul_nonneg
-      (marginalAt_nonneg h₁.1 (head selected i) x) (marginalAt_nonneg h₂.1 (tail selected i) x)
+    exact splice_probability selected i h₁ h₂
 
 private theorem selected_mem_head {selected i : Fin n} (hi : i ≠ selected) :
     selected ∈ head selected i := by
@@ -477,7 +483,7 @@ private theorem shortPath_iff (w : List Bool → Fin n → ℝ≥0∞) (δ : ℝ
       · simpa only [hsucc] using hp j.succ
 
 private theorem ae_bounded_shortPaths {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
+    (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
     (W : List Bool → Fin n → Ω → ℝ≥0∞) (hW : ∀ a i, HasLaw (W a i) (clockLaw (r i)) P)
     (hind : iIndepFun (fun p : List Bool × Fin n => W p.1 p.2) P) :
     ∃ δ > (0 : ℝ), ∀ᵐ η ∂P, ∀ a, ∃ d, ¬shortPath (fun b i => W b i η) (ENNReal.ofReal δ) d a := by
@@ -595,7 +601,7 @@ private theorem growGraph_stable_at_of_shortPaths {selected : Fin n}
 /-- Independent clocks of nonnegative rates give eventual stabilization of the depth truncations
 at every finite time, outside a single null set. -/
 private theorem ae_growGraph_stabilizes {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (selected : Fin n) (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
+    (selected : Fin n) (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
     (W : List Bool → Fin n → Ω → ℝ≥0∞) (hW : ∀ a i, HasLaw (W a i) (clockLaw (r i)) P)
     (hind : iIndepFun (fun p : List Bool × Fin n => W p.1 p.2) P) :
     ∀ᵐ η ∂P, ∀ (t age : ℝ) (a : List Bool), ∃ d, ∀ e, d ≤ e →
@@ -619,23 +625,8 @@ private theorem measurable_firstSite {Ω : Type*} [MeasurableSpace Ω] (selected
     exact (measurableSet_lt (hv i) measurable_const).inter
       (MeasurableSet.iInter fun j => measurableSet_le (hv i) (hv j))
   have hC : Measurable candidates := Measurable.of_eval fun i => by
-    apply measurable_to_countable'
-    intro b
-    cases b with
-    | false =>
-      have hset : (fun η => candidates η i) ⁻¹' {false} =
-          {η | v i η < ⊤ ∧ ∀ j, v i η ≤ v j η}ᶜ := by
-        ext η
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, candidates, decide_eq_false_iff_not,
-          Set.mem_compl_iff, Set.mem_ofPred_eq]
-      exact hset ▸ (hmeas i).compl
-    | true =>
-      have hset : (fun η => candidates η i) ⁻¹' {true} =
-          {η | v i η < ⊤ ∧ ∀ j, v i η ≤ v j η} := by
-        ext η
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, candidates, decide_eq_true_eq,
-          Set.mem_ofPred_eq]
-      exact hset ▸ hmeas i
+    apply measurable_to_bool
+    simpa only [Set.preimage, Set.mem_singleton_iff, candidates, decide_eq_true_eq] using hmeas i
   let choose (p : Fin n → Prop) := if h : ∃ i, p i then h.choose else selected
   let pick (b : Fin n → Bool) := choose fun i => b i = true
   have he : (fun η => firstSite selected (fun i => v i η)) = pick ∘ candidates := by
@@ -660,107 +651,6 @@ private theorem measurable_marginal {Ω : Type*} [MeasurableSpace Ω] (U : Finse
   classical
   simp only [marginal_eq, marginalAt]
   exact Finset.measurable_sum _ fun y _ => hv y
-
-private theorem measurable_deliveredGrow {Ω : Type*} [MeasurableSpace Ω] (selected : Fin n)
-    (s : ℝ) (p : Haplotype n → ℝ) (W : List Bool → Fin n → Ω → ℝ≥0∞)
-    (hW : ∀ a i, Measurable (W a i)) (d : ℕ) (a : List Bool) (t age : Ω → ℝ)
-    (ht : Measurable t) (ha : Measurable age) (x : Haplotype n) :
-    Measurable (fun η => deliveredLaw selected s p
-      (growGraph selected (fun b i => W b i η) d (t η) (age η) a) x) := by
-  classical
-  induction d generalizing a t age x with
-  | zero =>
-    exact (measurable_selectionFlow selected s p x).comp (ha.add ht)
-  | succ d ih =>
-    let J η := firstSite selected (fun i => W a i η)
-    have hJ : Measurable J := measurable_firstSite selected (hW a)
-    let U (i : Fin n) η := deliveredLaw selected s p
-      (growGraph selected (fun b j => W b j η) d (t η - (W a i η).toReal)
-        (age η + (W a i η).toReal) (a ++ [true]))
-    let L (i : Fin n) η := deliveredLaw selected s p
-      (growGraph selected (fun b j => W b j η) d (t η - (W a i η).toReal)
-        0 (a ++ [false]))
-    let f (i : Fin n) (η : Ω) :=
-      if W a i η < ENNReal.ofReal (t η) then spliceLaw selected i (U i η) (L i η) x
-      else selectionFlow selected s (age η + t η) p x
-    have hl : Measurable (fun η => selectionFlow selected s (age η + t η) p x) :=
-      (measurable_selectionFlow selected s p x).comp (ha.add ht)
-    have hf (i : Fin n) : Measurable (f i) := by
-      have hm := ENNReal.measurable_toReal.comp (hW a i)
-      refine Measurable.ite (measurableSet_lt (hW a i) (ENNReal.measurable_ofReal.comp ht))
-        ?_ hl
-      exact (measurable_marginal (head selected i) (U i)
-        (ih _ _ _ (ht.sub hm) (ha.add hm)) x).mul
-        (measurable_marginal (tail selected i) (L i)
-          (ih _ _ _ (ht.sub hm) measurable_const) x)
-    have hsum : Measurable (fun η => ∑ i : Fin n, if i = J η then f i η else 0) :=
-      Finset.measurable_sum _ fun i _ =>
-        Measurable.ite (measurableSet_eq_fun measurable_const hJ) (hf i) measurable_const
-    convert hsum using 1
-    funext η
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    simp only [growGraph, f, J, U, L]
-    split <;> rfl
-
-private theorem deliveredGrow_tendsto {selected : Fin n} (s t : ℝ) (ν : Haplotype n → ℝ)
-    (w : List Bool → Fin n → ℝ≥0∞)
-    (h : ∃ d, ∀ e, d ≤ e → growGraph selected w e t 0 [] = growGraph selected w d t 0 [])
-    (x : Haplotype n) :
-    Tendsto (fun d => deliveredLaw selected s ν (growGraph selected w d t 0 []) x)
-      atTop (𝓝 (gamma selected s t ν w x)) := by
-  obtain ⟨d, hd⟩ := h
-  have hlim : Tendsto (fun e => deliveredLaw selected s ν (growGraph selected w e t 0 []) x)
-      atTop (𝓝 (deliveredLaw selected s ν (growGraph selected w d t 0 []) x)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop d] with e he
-    rw [hd _ he]
-  simpa only [gamma, hlim.limUnder_eq] using hlim
-
-/-- The limiting delivered weights are integrable and almost surely form a probability law. -/
-private theorem gamma_integrable_probability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (selected : Fin n) (s t : ℝ) (ν : StdSimplex ℝ (Haplotype n))
-    (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i) (W : List Bool → Fin n → Ω → ℝ≥0∞)
-    (hW : ∀ a i, HasLaw (W a i) (clockLaw (r i)) P)
-    (hind : iIndepFun (fun p : List Bool × Fin n => W p.1 p.2) P) :
-    (∀ x, Integrable (fun η => gamma selected s t ν.weights (fun a i => W a i η) x) P) ∧
-    ∀ᵐ η ∂P, (∀ x, 0 ≤ gamma selected s t ν.weights (fun a i => W a i η) x) ∧
-      (∑ x, gamma selected s t ν.weights (fun a i => W a i η) x) = 1 := by
-  have hstab := ae_growGraph_stabilizes P selected r hr W hW hind
-  have hprob : ∀ᵐ η ∂P,
-      (∀ x, 0 ≤ gamma selected s t ν.weights (fun a i => W a i η) x) ∧
-      (∑ x, gamma selected s t ν.weights (fun a i => W a i η) x) = 1 := by
-    filter_upwards [hstab] with η hη
-    obtain ⟨d, hd⟩ := hη t 0 []
-    have heq (x : Haplotype n) :
-        gamma selected s t ν.weights (fun a i => W a i η) x =
-          deliveredLaw selected s ν.weights
-            (growGraph selected (fun a i => W a i η) d t 0 []) x := by
-      refine Tendsto.limUnder_eq (tendsto_const_nhds.congr' ?_)
-      filter_upwards [eventually_ge_atTop d] with e he
-      rw [hd _ he]
-    simpa only [heq] using deliveredLaw_probability selected s ν
-      (growGraph selected (fun a i => W a i η) d t 0 [])
-  refine ⟨fun x => (integrable_const (1 : ℝ)).mono' ?_ ?_, hprob⟩
-  · let W' a i := (hW a i).aemeasurable.mk (W a i)
-    have hm : ∀ a i, Measurable (W' a i) := fun a i => (hW a i).aemeasurable.measurable_mk
-    have he : ∀ᵐ η ∂P, ∀ a i, W a i η = W' a i η := by
-      rw [ae_all_iff]
-      intro a
-      rw [ae_all_iff]
-      exact fun i => (hW a i).aemeasurable.ae_eq_mk
-    apply aestronglyMeasurable_of_tendsto_ae atTop
-      (f := fun d η => deliveredLaw selected s ν.weights
-        (growGraph selected (fun a i => W a i η) d t 0 []) x)
-    · intro d
-      refine (measurable_deliveredGrow selected s ν.weights W' hm d [] (fun _ => t) (fun _ => 0)
-        measurable_const measurable_const x).aestronglyMeasurable.congr ?_
-      filter_upwards [he] with η hη
-      rw [show (fun a i => W a i η) = (fun a i => W' a i η) from funext fun a => funext (hη a)]
-    · filter_upwards [hstab] with η hη
-      exact deliveredGrow_tendsto s t ν.weights _ (hη t 0 []) x
-  · filter_upwards [hprob] with η hη
-    rw [Real.norm_of_nonneg (hη.1 x), ← hη.2]
-    exact single_le_sum (fun y _ => hη.1 y) (mem_univ x)
 
 private theorem marginal_add (U : Finset (Fin n)) (p q : Haplotype n → ℝ) (x : Haplotype n) :
     marginal U (fun y => p y + q y) x = marginal U p x + marginal U q x := by
@@ -1272,11 +1162,7 @@ private theorem cut_probability {selected : Fin n} {s : ℝ} {ν : StdSimplex �
   | succ d ih =>
     simp only [cutLaw]
     split
-    · apply And.intro
-      · intro x
-        simpa only [spliceLaw, marginal_eq] using mul_nonneg
-          (marginalAt_nonneg (ih _ _ _).1 _ x) (marginalAt_nonneg (ih _ _ _).1 _ x)
-      · rw [sum_splice, (ih _ _ _).2, (ih _ _ _).2, mul_one]
+    · exact splice_probability selected _ (ih _ _ _) (ih _ _ _)
     · exact deliveredLaw_probability selected s ν (.leaf (a + t))
 
 private theorem measurable_index {Z I β : Type*} [MeasurableSpace Z] [MeasurableSpace I]
@@ -1311,10 +1197,8 @@ private theorem measurable_cut {Z : Type*} [MeasurableSpace Z] {selected : Fin n
     let J z := firstSite selected fun i => w z ([], i)
     have hJ : Measurable J := measurable_firstSite selected fun j => (measurable_pi_apply _).comp hw
     let v z := w z ([], J z)
-    have hv : Measurable v := by
-      have hh : Measurable (fun q : Z × Fin n => w q.1 ([], q.2)) :=
-        measurable_from_prod_countable_left fun i => (measurable_pi_apply ([], i)).comp hw
-      exact hh.comp (measurable_id.prodMk hJ)
+    have hv : Measurable v := measurable_index (fun i z => w z ([], i)) J
+      (fun i => (measurable_pi_apply ([], i)).comp hw) hJ
     have hc (b : Bool) : Measurable (fun z (j : List Bool × Fin n) => w z (b :: j.1, j.2)) :=
       Measurable.of_eval fun j => (measurable_pi_apply (b :: j.1, j.2)).comp hw
     let U z := cutLaw selected s p u d (fun j => w z (true :: j.1, j.2))
@@ -1355,15 +1239,33 @@ private theorem cut_eq_of_height (selected : Fin n) (s : ℝ) (p : Haplotype n �
       rw [ite_eq_right hwait, ite_eq_right hwait]
       rfl
 
-private theorem exp_ae_pos {R : ℝ} (hR : 0 < R) : ∀ᵐ v ∂expMeasure R, 0 < v := by
-  let instProb := isProbabilityMeasure_expMeasure hR
-  have h : (expMeasure R).real (Set.Iic 0) = 0 := by
-    rw [← cdf_eq_real, cdf_expMeasure_eq hR]
-    simp
-  rw [ae_iff]
-  simp only [not_lt]
-  change (expMeasure R) (Set.Iic 0) = 0
-  rw [← ofReal_measureReal (measure_ne_top _ _), h, ENNReal.ofReal_zero]
+/-- If the graph from the root at age zero stabilizes at depth `d`, its delivered law
+at that depth is the limiting law. -/
+private theorem gamma_eq_of_stable {selected : Fin n} (s : ℝ) {t : ℝ} (p : Haplotype n → ℝ)
+    {w : List Bool → Fin n → ℝ≥0∞} {d : ℕ}
+    (hd : ∀ e, d ≤ e → growGraph selected w e t 0 [] = growGraph selected w d t 0 []) :
+    gamma selected s t p w = deliveredLaw selected s p (growGraph selected w d t 0 []) := by
+  funext x
+  refine Tendsto.limUnder_eq (tendsto_const_nhds.congr' ?_)
+  filter_upwards [eventually_ge_atTop d] with e he
+  rw [hd _ he]
+
+/-- If the graph from the root at age zero stabilizes, every choice of cutoff values `u`
+gives the same limiting weights `gamma`. -/
+private theorem cut_tendsto_of_stable {selected : Fin n} (s : ℝ) {t : ℝ} (p : Haplotype n → ℝ)
+    (u : ℝ → Haplotype n → ℝ) {w : List Bool → Fin n → ℝ≥0∞}
+    (h : ∃ d, ∀ e, d ≤ e → growGraph selected w e t 0 [] = growGraph selected w d t 0 [])
+    (x : Haplotype n) :
+    Tendsto (fun k => cutLaw selected s p u k (fun j => w j.1 j.2) t 0 x)
+      atTop (𝓝 (gamma selected s t p w x)) := by
+  obtain ⟨d, hd⟩ := h
+  rw [gamma_eq_of_stable s p hd]
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop d,
+    eventually_gt_atTop (graphHeight (growGraph selected w d t 0 []))] with k hk hheight
+  have hlt : graphHeight (growGraph selected w k t 0 []) < k := by rwa [hd _ hk]
+  simpa only [List.nil_append, hd _ hk] using
+    congrFun (cut_eq_of_height selected s p u w k [] t 0 hlt).symm x
 
 private theorem clock_top {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {V : Ω → ℝ≥0∞} (hV : HasLaw V (clockLaw 0) P) : ∀ᵐ z ∂P, V z = ⊤ := by
@@ -1383,8 +1285,8 @@ private theorem clock_finite {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     refine ⟨ENNReal.measurable_toReal.aemeasurable, ?_⟩
     rw [Measure.map_map ENNReal.measurable_toReal ENNReal.measurable_ofReal]
     calc
-      _ = (expMeasure r).map id := Measure.map_congr <| (exp_ae_pos hr).mono
-        fun z hz => ENNReal.toReal_ofReal hz.le
+      _ = (expMeasure r).map id := Measure.map_congr <| (ae_nonneg_gammaMeasure 1 r).mono
+        fun _ hz => ENNReal.toReal_ofReal hz
       _ = _ := Measure.map_id
 
 private theorem integral_early_exp {R t : ℝ} (hR : 0 < R) (ht : 0 ≤ t) (F : ℝ → ℝ) :
@@ -1573,6 +1475,36 @@ private theorem prob_bound {p : Haplotype n → ℝ}
   rw [abs_of_nonneg (hp.1 _), ← hp.2]
   exact single_le_sum (fun y _ => hp.1 y) (mem_univ x)
 
+/-- On a probability space, independent clocks with the prescribed laws at nonnegative rates
+and initial simplex weights give integrable limiting weights of total mass one and nonnegative
+coordinates almost surely. -/
+private theorem gamma_integrable_probability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (selected : Fin n) (s t : ℝ) (ν : StdSimplex ℝ (Haplotype n))
+    (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i) (W : List Bool → Fin n → Ω → ℝ≥0∞)
+    (hW : ∀ a i, HasLaw (W a i) (clockLaw (r i)) P)
+    (hind : iIndepFun (fun p : List Bool × Fin n => W p.1 p.2) P) :
+    (∀ x, Integrable (fun η => gamma selected s t ν.weights (fun a i => W a i η) x) P) ∧
+    ∀ᵐ η ∂P, (∀ x, 0 ≤ gamma selected s t ν.weights (fun a i => W a i η) x) ∧
+      (∑ x, gamma selected s t ν.weights (fun a i => W a i η) x) = 1 := by
+  have hstab := ae_growGraph_stabilizes P selected r hr W hW hind
+  have hprob : ∀ᵐ η ∂P,
+      (∀ x, 0 ≤ gamma selected s t ν.weights (fun a i => W a i η) x) ∧
+      (∑ x, gamma selected s t ν.weights (fun a i => W a i η) x) = 1 := by
+    filter_upwards [hstab] with η hη
+    obtain ⟨d, hd⟩ := hη t 0 []
+    rw [gamma_eq_of_stable s ν.weights hd]
+    exact deliveredLaw_probability selected s ν _
+  refine ⟨fun x => Integrable.of_bound ?_ 1 (hprob.mono fun _ h => prob_bound h x), hprob⟩
+  have hm : AEMeasurable (fun η (j : List Bool × Fin n) => W j.1 j.2 η) P :=
+    AEMeasurable.of_eval fun j => (hW j.1 j.2).aemeasurable
+  -- A constant cutoff suffices for measurability; stabilization removes the cutoff.
+  apply aestronglyMeasurable_of_tendsto_ae atTop
+    (f := fun d η => cutLaw selected s ν.weights (fun _ => ν.weights) d
+      (fun j => W j.1 j.2 η) t 0 x)
+  · exact fun d => ((measurable_cut continuousOn_const d measurable_id measurable_const
+      measurable_const x).comp_aemeasurable hm).aestronglyMeasurable
+  · exact hstab.mono fun _ h => cut_tendsto_of_stable s ν.weights _ (h t 0 []) x
+
 private theorem integral_marginal {Z : Type*} [MeasurableSpace Z] (P : Measure Z)
     {p : Z → Haplotype n → ℝ} (hp : ∀ y, Integrable (fun z => p z y) P)
     (U : Finset (Fin n)) (x : Haplotype n) :
@@ -1636,10 +1568,7 @@ private theorem cut_mean {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         (measurable_marginal _ _ (fun y => (measurable_pi_apply y).comp hU) x)
     have hFb (i v) : |F i v| ≤ 1 := by
       have h₁ := flow_probability selected s (a + v) _ (hUp v).1 (hUp v).2
-      apply prob_bound (p := spliceLaw selected i (selectionFlow selected s (a + v) (U v)) (U v))
-      refine ⟨fun y => ?_, by rw [sum_splice, h₁.2, (hUp v).2, mul_one]⟩
-      simpa only [spliceLaw, marginal_eq] using
-        mul_nonneg (marginalAt_nonneg h₁.1 _ y) (marginalAt_nonneg (hUp v).1 _ y)
+      exact prob_bound (splice_probability selected i h₁ (hUp v)) x
     let L := selectionFlow selected s (a + t) ν.weights x
     have hcond (v : Fin n → ℝ≥0∞) :
         (∫ y, C v (kids y) ∂P) =
@@ -1719,16 +1648,10 @@ private theorem solution_mean {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (fun d => (hCm d).aestronglyMeasurable) (integrable_const 1)
   · exact fun d => ae_of_all _ fun z => prob_bound (cut_probability hu d _ t 0) x
   · filter_upwards [hstab, ae_all_iff.mpr he] with z hst hz
-    let w a i := W a i z
-    obtain ⟨d, hd⟩ := hst t 0 []
-    apply (deliveredGrow_tendsto s t ν.weights w ⟨d, hd⟩ x).congr'
-    filter_upwards [eventually_ge_atTop d,
-      eventually_gt_atTop (graphHeight (growGraph selected w d t 0 []))] with k hk hheight
-    have hlt : graphHeight (growGraph selected w k t 0 []) < k := by rwa [hd _ hk]
-    have hcut := congrFun (cut_eq_of_height selected s ν.weights u w k [] t 0 hlt) x
-    have hWz : (fun j : List Bool × Fin n => V j z) = fun j => w j.1 j.2 :=
-      funext fun j => (hz j).symm
-    simpa only [C, hWz, List.nil_append] using hcut.symm
+    dsimp only [C]
+    rw [show (fun j : List Bool × Fin n => V j z) = (fun j => W j.1 j.2 z) from
+      funext fun j => (hz j).symm]
+    exact cut_tendsto_of_stable s ν.weights u (hst t 0 []) x
 
 /-- The selection–recombination solution equals the mean conditional law delivered by the
 ancestral initiation graph. There are finitely many ordered biallelic sites and a selected
