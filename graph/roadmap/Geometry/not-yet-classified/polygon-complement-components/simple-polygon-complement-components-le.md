@@ -11,3 +11,4 @@ connected components.
 ## Sources
 
 - J. Erickson, *Simple Polygons* (2023), §1.2, Lemma ≤2, p. 3.
+- J. Erickson, *Computational Topology*, lecture notes, University of Illinois, 2023, Chapter 1 (Simple polygons), <https://jeffe.cs.illinois.edu/teaching/comptop/2023/notes/01-simple-polygons.pdf>: Section 1.2, Lemma $\le 2$ and its proof by the slab decomposition and the left/right labelling of trapezoids

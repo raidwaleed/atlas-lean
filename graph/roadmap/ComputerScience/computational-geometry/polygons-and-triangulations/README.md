@@ -1,7 +1,6 @@
 # Polygons and triangulations
 
 - [Simple polygons](simple-polygons.md)
-- [The complement of a simple polygon has at most two components](the-complement-of-a-simple-polygon-has-at-most-two-components.md)
 - [The complement of a simple polygon has at least two components](the-complement-of-a-simple-polygon-has-at-least-two-components.md)
 - [Jordan curve theorem for polygons](jordan-curve-theorem-for-polygons.md)
 - [The even–odd point-in-polygon test](the-evenodd-point-in-polygon-test.md)
