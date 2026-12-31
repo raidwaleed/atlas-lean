@@ -115,3 +115,7 @@ Mathematics Subject Classification (MSC2020): 03D35.
 - [Hereditarily Undecidable](hereditarily-undecidable.md)
 - [Hereditary iff inseparable](hereditary-iff-inseparable.md)
 - [Undecidable](undecidable.md)
+- [Undecidable theories and degrees of unsolvability for sentences: core results](undecidable-theories-and-degrees-core-results.md)
+- [Decidability of the theory of one equivalence relation](decidability-of-one-equivalence-relation.md)
+- [The Turing degree of true first-order arithmetic](turing-degree-of-true-arithmetic.md)
+- [The degree of the set of valid first-order sentences in the language of arithmetic](degree-of-the-valid-sentences.md)
