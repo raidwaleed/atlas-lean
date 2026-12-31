@@ -12,7 +12,7 @@ where $e_2 = \mathrm{cl}(F_1)$ for $F_1 = E_1 \times \{0\}$ and $e_1 = \mathrm{c
 
 $$\gamma \wedge (dz_1 \wedge dz_2) = (-c_{11}\tau_1\tau_2 + c_{12}\tau_1 + c_{21}\tau_2 - c_{22})\, dx_1 \wedge dy_1 \wedge dx_2 \wedge dy_2,$$
 
-so $\gamma \in H^2(E_1 \times E_2, \mathbb{Z}) \cap H^{1,1}(E_1 \times E_2)$ if and only if $c_{22} - c_{12}\tau_1 - c_{21}\tau_2 + c_{11}\tau_1\tau_2 = 0$.
+so $\gamma \in H^2(E_1 \times E_2, \mathbb{Z}) \cap H^{1,1}(E_1 \times E_2)$ if and only if $a_1,a_2,c_{11},c_{12},c_{21},c_{22}$ are all integers and $c_{22} - c_{12}\tau_1 - c_{21}\tau_2 + c_{11}\tau_1\tau_2 = 0$.
 2. **Bijection with $\operatorname{Hom}(E_1, E_2)$.** A homomorphism $\phi \in \operatorname{Hom}(E_1, E_2)$ is given by multiplication by $\alpha \in \mathbb{C}$ satisfying $\alpha \cdot 1 = a + b\tau_2$ and $\alpha \cdot \tau_1 = c + d\tau_2$ ($a, b, c, d \in \mathbb{Z}$), which holds if and only if $c - a\tau_1 + d\tau_2 - b\tau_1\tau_2 = 0$. Integrating over the graph $\Gamma_\phi = \{(z, \phi(z)) : z \in E_1\}$ gives its exact Poincaré dual class:
 
 $$\mathrm{cl}(\Gamma_\phi) = (ad - bc)\, e_1 + e_2 + b\, dx_1 \wedge dx_2 - a\, dx_1 \wedge dy_2 + d\, dy_1 \wedge dx_2 - c\, dy_1 \wedge dy_2,$$
