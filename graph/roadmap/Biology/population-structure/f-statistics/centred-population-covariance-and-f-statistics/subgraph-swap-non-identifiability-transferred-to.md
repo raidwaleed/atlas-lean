@@ -31,7 +31,8 @@ Both give $\Gamma(v,v)=x$, $\Gamma(v,h)=\gamma_2x$ and $\Gamma(h,h)=\gamma_1^2y+
 - [f-statistics determine exactly the centred leaf covariance](f2-eq-iff-centred-cov-eq.md)
 - [f2, independent-lineage distance and average network distance differ on admixture graphs](f2-drift-metric-versus-network-average-distance.md)
 - [Bilinearity of the second moment of drift increments](../patterson-s-f-statistics/integral-sum-mul-sum.md)
-- [When a subgraph swap preserves f2 in every surrounding graph](boundary-data-for-f2-preserving-swaps.md)
+- [Boundary transfer of frequencies and internal drift in an admixture subgraph](boundary-transfer-of-frequencies-and-internal-drift-in-an-admixture-subgraph.md), for the single-input boundary covariance.
+- [A single probe attachment detects equivalence under all common attachments](a-single-probe-attachment-detects-equivalence-under-all-common-attachments.md), for sufficiency of matching boundary data.
 - [Population frequencies are square integrable](../patterson-s-f-statistics/mem-lp-freq.md)
 - [f3 in terms of f2](../patterson-s-f-statistics/f3-eq-f2.md)
 - [f4 in terms of f2](../patterson-s-f-statistics/f4-eq-f2.md)

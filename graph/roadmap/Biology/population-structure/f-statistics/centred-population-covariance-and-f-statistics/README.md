@@ -31,7 +31,8 @@
 - [A drift model is star-equivalent exactly if its f4 vanish and its f3 are nonnegative](star-equivalence-by-f3-and-f4-statistics.md)
 - [Star equivalence of trees and of models with private drift](star-equivalence-of-trees-and-of-models-with-private-drift.md)
 
-- [When a subgraph swap preserves f2 in every surrounding graph](boundary-data-for-f2-preserving-swaps.md)
+- [Boundary transfer of frequencies and internal drift in an admixture subgraph](boundary-transfer-of-frequencies-and-internal-drift-in-an-admixture-subgraph.md)
+- [A single probe attachment detects equivalence under all common attachments](a-single-probe-attachment-detects-equivalence-under-all-common-attachments.md)
 - [Subgraph swaps that preserve f-statistics](subgraph-swap-non-identifiability-transferred-to.md)
 - [Admixture of a population is not a robust feature of exact three-population fits](topological-features-shared-by-all-near-optimal.md)
 - [Ancestral admixture count of a population](ancestral-admixture-count.md)
