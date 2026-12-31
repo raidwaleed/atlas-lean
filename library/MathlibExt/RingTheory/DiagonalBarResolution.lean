@@ -20,7 +20,6 @@ public import MathlibExt.Algebra.Homology.ChainComplexAugmentation
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.LinearAlgebra.TensorProduct.Basis
 import MathlibExt.Data.Fin.CyclicTupleCoordinates
-import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # The two-sided bar resolution of the diagonal
@@ -47,43 +46,42 @@ def rawBoundary (n : ℕ) : TensorPower k (n + 2) A →ₗ[k] TensorPower k (n +
 def prependUnit (n : ℕ) : TensorPower k n A →ₗ[k] TensorPower k (n + 1) A :=
   (TensorPower.consEquiv k A n).toLinearMap ∘ₗ TensorProduct.mk k A _ 1
 
-private theorem rawDual {n : ℕ} (f : MultilinearMap (RingHom.id k) (fun _ : Fin (n + 1) ↦ A) k) :
-    (PiTensorProduct.lift f).comp (rawBoundary k A n) =
-      PiTensorProduct.lift (TauCeti.barCoboundary k A k n f) := by
-  apply PiTensorProduct.lift.unique
-  intro x
+/-- For a commutative algebra `A` over a field `k` and a multilinear map `f` from `n + 1` copies of
+`A` to a `k`-module `M`, the linear map induced by `f`, composed with the tensor boundary, is the
+linear map induced by the bar coboundary of `f`. -/
+private theorem lift_comp_rawBoundary {M : Type*} [AddCommGroup M] [Module k M] {n : ℕ}
+    (f : MultilinearMap (RingHom.id k) (fun _ : Fin (n + 1) ↦ A) M) :
+    PiTensorProduct.lift f ∘ₗ rawBoundary k A n =
+      PiTensorProduct.lift (TauCeti.barCoboundary k A M n f) := by
+  ext x
   simp [rawBoundary, TauCeti.barCoboundary_apply]
 
-private theorem prependDual {n : ℕ}
-    (f : MultilinearMap (RingHom.id k) (fun _ : Fin (n + 2) ↦ A) k) :
-    (PiTensorProduct.lift f).comp (prependUnit k A (n + 1)) =
-      PiTensorProduct.lift (TauCeti.barContraction k A k n f) := by
-  apply PiTensorProduct.lift.unique
-  intro x
+/-- For a commutative algebra `A` over a field `k` and a multilinear map `f` from `n + 2` copies of
+`A` to a `k`-module `M`, the linear map induced by `f`, composed with prepending the unit, is the
+linear map induced by the bar contraction of `f`. -/
+private theorem lift_comp_prependUnit {M : Type*} [AddCommGroup M] [Module k M] {n : ℕ}
+    (f : MultilinearMap (RingHom.id k) (fun _ : Fin (n + 2) ↦ A) M) :
+    PiTensorProduct.lift f ∘ₗ prependUnit k A (n + 1) =
+      PiTensorProduct.lift (TauCeti.barContraction k A M n f) := by
+  ext x
   simp [prependUnit]
 
 /-- Two successive noncyclic tensor boundaries have zero composite. -/
 theorem rawBoundary_boundary (n : ℕ) (x) : rawBoundary k A n (rawBoundary k A (n + 1) x) = 0 := by
-  apply (Module.forall_dual_apply_eq_zero_iff k _).mp
-  intro ψ
-  obtain ⟨g, rfl⟩ := PiTensorProduct.lift.surjective ψ
-  rw [← LinearMap.comp_apply, rawDual, ← LinearMap.comp_apply, rawDual,
+  rw [← LinearMap.comp_apply, rawBoundary, lift_comp_rawBoundary,
     TauCeti.barCoboundary_barCoboundary, map_zero, LinearMap.zero_apply]
 
 /-- Prepending the unit contracts the augmented tensor bar. -/
 theorem rawBoundary_prepend_add_prepend_boundary (n : ℕ) (x : TensorPower k (n + 2) A) :
     rawBoundary k A (n + 1) (prependUnit k A (n + 2) x) +
       prependUnit k A (n + 1) (rawBoundary k A n x) = x := by
-  apply sub_eq_zero.mp
-  apply (Module.forall_dual_apply_eq_zero_iff k _).mp
-  intro ψ
-  obtain ⟨g, rfl⟩ := PiTensorProduct.lift.surjective ψ
-  rw [map_sub, sub_eq_zero, map_add, ← LinearMap.comp_apply, rawDual, ← LinearMap.comp_apply,
-    prependDual, ← LinearMap.comp_apply (f := PiTensorProduct.lift g), prependDual,
-    ← LinearMap.comp_apply (g := rawBoundary k A n), rawDual]
-  have h := congrArg (fun c ↦ PiTensorProduct.lift c x)
-    (TauCeti.barCoboundary_barContraction_add_barContraction_barCoboundary g)
-  simpa [add_comm] using h
+  have hp : prependUnit k A (n + 1) =
+      PiTensorProduct.lift (TauCeti.barContraction k A _ n (PiTensorProduct.tprod k)) := by
+    rw [← lift_comp_prependUnit, PiTensorProduct.lift_tprod, LinearMap.id_comp]
+  rw [add_comm (rawBoundary k A (n + 1) _), ← LinearMap.comp_apply, ← LinearMap.comp_apply, hp,
+    lift_comp_rawBoundary, rawBoundary, lift_comp_prependUnit, ← LinearMap.add_apply, ← map_add,
+    TauCeti.barCoboundary_barContraction_add_barContraction_barCoboundary,
+    PiTensorProduct.lift_tprod, LinearMap.id_apply]
 
 private abbrev word {n : ℕ} (u v : A) (x : Fin n → A) : Fin (n + 2) → A :=
   Fin.cons u (Fin.snoc x v)
@@ -143,43 +141,28 @@ theorem differential_tmul {n : ℕ} (r : E) (x : Fin (n + 1) → A) :
   simp only [smul_comm r (_ : ℤ), TensorProduct.smul_tmul' r, smul_eq_mul,
     ← Algebra.TensorProduct.one_def, mul_one]
 
-private theorem ext_word {n : ℕ} {M : Type*} [AddCommGroup M] [Module k M]
-    {f g : E ⊗[k] TensorPower k n A →ₗ[k] M}
-    (h : ∀ a b x, f ((a ⊗ₜ[k] b) ⊗ₜ[k] PiTensorProduct.tprod k x) =
-      g ((a ⊗ₜ[k] b) ⊗ₜ[k] PiTensorProduct.tprod k x)) : f = g := by
-  apply TensorProduct.ext'
-  intro r v
-  induction r using TensorProduct.inductionOn with
-  | tmul a b =>
-    let ins := TensorProduct.mk k E (TensorPower k n A) (a ⊗ₜ[k] b)
-    have he : f.comp ins = g.comp ins := PiTensorProduct.ext (MultilinearMap.ext (h a b))
-    exact LinearMap.congr_fun he v
-  | add r s hr hs => simp only [TensorProduct.add_tmul, map_add, hr, hs]
-
-private theorem differential_unpack (n : ℕ) (v : E ⊗[k] TensorPower k (n + 1) A) :
-    unpack k A n (differential k A n v) = rawBoundary k A (n + 1) (unpack k A (n + 1) v) := by
-  suffices h : (unpack k A n).toLinearMap ∘ₗ (differential k A n).restrictScalars k =
-      rawBoundary k A (n + 1) ∘ₗ (unpack k A (n + 1)).toLinearMap from LinearMap.congr_fun h v
-  apply ext_word
-  intro a b x
-  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearEquiv.coe_coe,
-    differential_tmul, map_add, map_sum, map_zsmul, Algebra.TensorProduct.tmul_mul_tmul,
-    mul_one, unpack_word, rawBoundary_word, mul_comm b (x (Fin.last n))]
+/-- For a commutative algebra `A` over a field `k` and every `n`, the coordinate equivalences
+`unpack` carry the enveloping-linear bar differential to the tensor boundary. -/
+private theorem rawBoundary_comp_unpack (n : ℕ) :
+    rawBoundary k A (n + 1) ∘ₗ (unpack k A (n + 1)).toLinearMap =
+      (unpack k A n).toLinearMap ∘ₗ (differential k A n).restrictScalars k := by
+  ext a b x
+  simp [differential_tmul, unpack_word, rawBoundary_word, mul_comm b (x (Fin.last n))]
 
 private theorem rawExact (n : ℕ) :
-    Function.Exact (rawBoundary k A (n + 1)) (rawBoundary k A n) := by
-  intro v
-  constructor
-  · intro hv
-    exact ⟨prependUnit k A (n + 2) v, by
+    Function.Exact (rawBoundary k A (n + 1)) (rawBoundary k A n) :=
+  .of_comp_of_mem_range (funext (rawBoundary_boundary k A n)) fun v hv ↦
+    ⟨prependUnit k A (n + 2) v, by
       simpa only [hv, map_zero, add_zero] using rawBoundary_prepend_add_prepend_boundary k A n v⟩
-  · rintro ⟨v, rfl⟩
-    exact rawBoundary_boundary k A n v
+
+private theorem differential_exact (n : ℕ) :
+    Function.Exact (differential k A (n + 1)) (differential k A n) :=
+  (Function.Exact.iff_of_ladder_linearEquiv (rawBoundary_comp_unpack k A (n + 1))
+    (rawBoundary_comp_unpack k A n)).mp (rawExact k A (n + 1))
 
 /-- Consecutive enveloping-linear bar differentials have zero composite. -/
-theorem differential_sq (n : ℕ) (v) : differential k A n (differential k A (n + 1) v) = 0 := by
-  apply (unpack k A n).injective
-  rw [map_zero, differential_unpack, differential_unpack, rawBoundary_boundary]
+theorem differential_sq (n : ℕ) (v) : differential k A n (differential k A (n + 1) v) = 0 :=
+  (differential_exact k A n).apply_apply_eq_zero v
 
 /-- Multiplication gives the enveloping algebra action on the diagonal module. -/
 local instance diagonalAlgebra : Algebra E A :=
@@ -196,41 +179,23 @@ def augmentationLinear : (E ⊗[k] TensorPower k 0 A) →ₗ[E] A :=
 private abbrev oneCoord : TensorPower k 1 A ≃ₗ[k] A :=
   PiTensorProduct.subsingletonEquiv (s := fun _ : Fin 1 ↦ A) 0
 
-private theorem augmentation_unpack (v : E ⊗[k] TensorPower k 0 A) :
-    augmentationLinear k A v = oneCoord k A (rawBoundary k A 0 (unpack k A 0 v)) := by
-  suffices h : (augmentationLinear k A).restrictScalars k = (oneCoord k A).toLinearMap ∘ₗ
-      rawBoundary k A 0 ∘ₗ (unpack k A 0).toLinearMap from LinearMap.congr_fun h v
-  apply ext_word
-  intro a b x
+/-- For a commutative algebra `A` over a field `k`, the coordinate equivalence `unpack` in degree
+zero followed by the tensor boundary is the augmentation followed by the identification of `A`
+with the one-slot tensors. -/
+private theorem rawBoundary_zero_comp_unpack :
+    rawBoundary k A 0 ∘ₗ (unpack k A 0).toLinearMap =
+      (oneCoord k A).symm.toLinearMap ∘ₗ (augmentationLinear k A).restrictScalars k := by
+  rw [LinearEquiv.eq_toLinearMap_symm_comp]
+  ext a b x
   have hm : (algebraMap E A) (a ⊗ₜ[k] b) = a * b :=
     Algebra.TensorProduct.lmul'_apply_tmul _ _
   simpa [unpack_word, rawBoundary, word, oneCoord, augmentationLinear, TensorPower.zeroEquiv,
-    Algebra.smul_def] using! hm
-
-private theorem differential_exact (n : ℕ) :
-    Function.Exact (differential k A (n + 1)) (differential k A n) := by
-  intro v
-  constructor
-  · intro hv
-    have hz : rawBoundary k A (n + 1) (unpack k A (n + 1) v) = 0 := by
-      rw [← differential_unpack, hv, map_zero]
-    obtain ⟨w, hw⟩ := (rawExact k A (n + 1) _).mp hz
-    refine ⟨(unpack k A (n + 2)).symm w, (unpack k A (n + 1)).injective ?_⟩
-    rwa [differential_unpack, LinearEquiv.apply_symm_apply]
-  · rintro ⟨w, rfl⟩
-    exact differential_sq k A n w
+    Algebra.smul_def] using! hm.symm
 
 private theorem augmentation_exact :
-    Function.Exact (differential k A 0) (augmentationLinear k A) := by
-  intro v
-  rw [augmentation_unpack, EmbeddingLike.map_eq_zero_iff (f := oneCoord k A)]
-  constructor
-  · intro hv
-    obtain ⟨w, hw⟩ := (rawExact k A 0 _).mp hv
-    refine ⟨(unpack k A 1).symm w, (unpack k A 0).injective ?_⟩
-    rwa [differential_unpack, LinearEquiv.apply_symm_apply]
-  · rintro ⟨w, rfl⟩
-    rw [differential_unpack, rawBoundary_boundary]
+    Function.Exact (differential k A 0) (augmentationLinear k A) :=
+  (Function.Exact.iff_of_ladder_linearEquiv (rawBoundary_comp_unpack k A 0)
+    (rawBoundary_zero_comp_unpack k A)).mp (rawExact k A 0)
 
 private theorem augmentation_surjective : Function.Surjective (augmentationLinear k A) := by
   intro a
