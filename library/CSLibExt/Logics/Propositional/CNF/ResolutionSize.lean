@@ -149,57 +149,22 @@ def exDagList : List CNFClause :=
 
 /-- The sharing list is a DAG derivation of the empty clause. -/
 theorem exDag_valid : DAGDerivation exDagFormula exDagList := by
-  have h1 : DAGDerivation exDagFormula [[(0, true), (1, true)]] :=
-    DAGDerivation.snoc (C := [(0, true), (1, true)]) DAGDerivation.nil
-      (Or.inl (by decide))
-  have h2 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)]] :=
-    DAGDerivation.snoc (C := [(0, true), (1, false)]) h1 (Or.inl (by decide))
-  have h3 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)]] :=
-    DAGDerivation.snoc (C := [(0, true), (0, true)]) h2
-      (Or.inr ⟨1, [(0, true), (1, true)], [(0, true), (1, false)],
-        by decide, by decide, by decide, by decide, rfl⟩)
-  have h4 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)]] :=
-    DAGDerivation.snoc (C := [(0, false), (3, true)]) h3 (Or.inl (by decide))
-  have h5 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)]] :=
-    DAGDerivation.snoc (C := [(3, true)]) h4
-      (Or.inr ⟨0, [(0, true), (0, true)], [(0, false), (3, true)],
-        by decide, by decide, by decide, by decide, rfl⟩)
-  have h6 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)], [(0, false), (4, true)]] :=
-    DAGDerivation.snoc (C := [(0, false), (4, true)]) h5 (Or.inl (by decide))
-  have h7 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)], [(0, false), (4, true)], [(4, true)]] :=
-    DAGDerivation.snoc (C := [(4, true)]) h6
-      (Or.inr ⟨0, [(0, true), (0, true)], [(0, false), (4, true)],
-        by decide, by decide, by decide, by decide, rfl⟩)
-  have h8 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)], [(0, false), (4, true)], [(4, true)],
-       [(3, false), (4, false)]] :=
-    DAGDerivation.snoc (C := [(3, false), (4, false)]) h7 (Or.inl (by decide))
-  have h9 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)], [(0, false), (4, true)], [(4, true)],
-       [(3, false), (4, false)], [(4, false)]] :=
-    DAGDerivation.snoc (C := [(4, false)]) h8
-      (Or.inr ⟨3, [(3, true)], [(3, false), (4, false)],
-        by decide, by decide, by decide, by decide, rfl⟩)
-  have h10 : DAGDerivation exDagFormula
-      [[(0, true), (1, true)], [(0, true), (1, false)], [(0, true), (0, true)],
-       [(0, false), (3, true)], [(3, true)], [(0, false), (4, true)], [(4, true)],
-       [(3, false), (4, false)], [(4, false)], []] :=
-    DAGDerivation.snoc (C := []) h9
-      (Or.inr ⟨4, [(4, true)], [(4, false)],
-        by decide, by decide, by decide, by decide, rfl⟩)
-  exact h10
+  have ax {l} C (hC : C ∈ exDagFormula) (h : DAGDerivation exDagFormula l) := h.snoc (.inl hC)
+  have res {l} x C D (hs : C ∈ l ∧ D ∈ l ∧ (x, true) ∈ C ∧ (x, false) ∈ D)
+      (h : DAGDerivation exDagFormula l) :=
+    h.snoc (.inr ⟨x, C, D, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2, rfl⟩)
+  have h := DAGDerivation.nil
+    |> ax [(0, true), (1, true)] (by decide)
+    |> ax [(0, true), (1, false)] (by decide)
+    |> res 1 [(0, true), (1, true)] [(0, true), (1, false)] (by decide)
+    |> ax [(0, false), (3, true)] (by decide)
+    |> res 0 [(0, true), (0, true)] [(0, false), (3, true)] (by decide)
+    |> ax [(0, false), (4, true)] (by decide)
+    |> res 0 [(0, true), (0, true)] [(0, false), (4, true)] (by decide)
+    |> ax [(3, false), (4, false)] (by decide)
+    |> res 3 [(3, true)] [(3, false), (4, false)] (by decide)
+    |> res 4 [(4, true)] [(4, false)] (by decide)
+  exact h
 
 /-- Its DAG size (entry count) is `10`. -/
 theorem exDag_size : exDagList.length = 10 := by
@@ -232,20 +197,12 @@ theorem exTree_size : exTreeDerivation.size = 13 := by
 private theorem DAGDerivation.append {φ : CNF} {l₁ l₂ : List CNFClause}
     (h₁ : DAGDerivation φ l₁) (h₂ : DAGDerivation φ l₂) :
     DAGDerivation φ (l₁ ++ l₂) := by
-  induction h₂ generalizing l₁ with
+  induction h₂ with
   | nil => simpa using h₁
-  | @snoc l C h hC ih =>
-      have ih' := ih h₁
-      have heq : l₁ ++ (l ++ [C]) = (l₁ ++ l) ++ [C] := by
-        simp [List.append_assoc]
-      rw [heq]
-      exact DAGDerivation.snoc ih' (by
-        rcases hC with hax | ⟨x, C₁, C₂, h1, h2, hx1, hx2, rfl⟩
-        · exact Or.inl hax
-        · exact Or.inr ⟨x, C₁, C₂,
-            List.mem_append.mpr (Or.inr h1),
-            List.mem_append.mpr (Or.inr h2),
-            hx1, hx2, rfl⟩)
+  | snoc _ hC ih =>
+    rw [← List.append_assoc]
+    exact ih.snoc (hC.imp_right fun ⟨x, C₁, C₂, h1, h2, h⟩ =>
+      ⟨x, C₁, C₂, List.mem_append_right _ h1, List.mem_append_right _ h2, h⟩)
 
 /-- Every tree derivation yields a DAG derivation of the same clause
 with no greater size:
@@ -254,22 +211,15 @@ allowed but not needed) followed by the final clause. -/
 theorem TreeDerivation.exists_dag (d : TreeDerivation φ C) :
     ∃ l, DAGDerivation φ l ∧ C ∈ l ∧ l.length ≤ d.size := by
   induction d with
-  | ax h =>
-      refine ⟨[_], DAGDerivation.snoc DAGDerivation.nil (Or.inl h), by simp,
-        by simp [TreeDerivation.size]⟩
+  | ax h => exact ⟨[_], .snoc .nil (.inl h), by simp, by simp [TreeDerivation.size]⟩
   | resolve x hC hD hxC hxD ihC ihD =>
-      obtain ⟨l₁, hdag₁, hmem₁, hlen₁⟩ := ihC
-      obtain ⟨l₂, hdag₂, hmem₂, hlen₂⟩ := ihD
-      have happ : DAGDerivation φ (l₁ ++ l₂) := DAGDerivation.append hdag₁ hdag₂
-      have hCmem : _ ∈ l₁ ++ l₂ := List.mem_append.mpr (Or.inl hmem₁)
-      have hDmem : _ ∈ l₁ ++ l₂ := List.mem_append.mpr (Or.inr hmem₂)
-      have hR : DAGDerivation φ ((l₁ ++ l₂) ++ [CNFClause.resolvent x _ _]) :=
-        DAGDerivation.snoc happ
-          (Or.inr ⟨x, _, _, hCmem, hDmem, hxC, hxD, rfl⟩)
-      refine ⟨(l₁ ++ l₂) ++ [CNFClause.resolvent x _ _], hR, by simp, ?_⟩
-      simp only [List.length_append, List.length_singleton] at hlen₁ hlen₂ ⊢
-      change l₁.length + l₂.length + 1 ≤ hC.size + hD.size + 1
-      omega
+    obtain ⟨l₁, hdag₁, hmem₁, hlen₁⟩ := ihC
+    obtain ⟨l₂, hdag₂, hmem₂, hlen₂⟩ := ihD
+    refine ⟨_, (hdag₁.append hdag₂).snoc (.inr ⟨x, _, _, List.mem_append_left _ hmem₁,
+      List.mem_append_right _ hmem₂, hxC, hxD, rfl⟩), by simp, ?_⟩
+    simp only [List.length_append, List.length_singleton]
+    change _ ≤ hC.size + hD.size + 1
+    omega
 
 end CNF
 end LegacyPL
