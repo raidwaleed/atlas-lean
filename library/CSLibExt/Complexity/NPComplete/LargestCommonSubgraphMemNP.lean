@@ -9,14 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.LargestCommonSubgraphDefs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Logic.Equiv.Fintype
 
 /-!
@@ -27,20 +22,16 @@ Instead the certificate selects edges of the first graph and lists the images of
 Pairwise agreement in both directions lets us extend this partial correspondence to a permutation
 when the two vertex counts agree. Isolated vertices therefore cost no certificate space.
 
-The verifier compares decoded values, not raw bit strings. In particular the edge-list checks
-from BANKS WINNER detect duplicates even if one endpoint has two different encodings.
+The verifier compares decoded values, not raw bit strings. As with the original edge-list checks
+from BANKS WINNER, it detects duplicate edges even if an endpoint has two different encodings.
+`mem_NP_of_polyRaw` handles decoding the instance and certificate.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.LargestCommonSubgraph
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open BanksWinner (arcRaw arcRaw_eq polyArcRaw nodupRaw nodupRaw_pair polyNodupRaw)
-open ConjunctiveBooleanQuery (length_encode_pairs_le)
-open MinimumEquivalentDigraph (size_decodeNat_le arcOk arcOkRaw arcOkRaw_eq polyArcOkRaw)
 
 private abbrev Pairs := List (ℕ × ℕ)
 private abbrev Certificate := Pairs × Pairs
@@ -153,32 +144,30 @@ private theorem selectEdges {n : ℕ} {E : Pairs} (h : Valid n E) {G : SimpleGra
       · exact ⟨hne, Or.inl ((mem _).mpr ⟨he, x, y, rfl, hxy⟩)⟩
       · exact ⟨hne, Or.inr ((mem _).mpr ⟨he, y, x, rfl, hxy.symm⟩)⟩
 
-private theorem short {n k : ℕ} {E F S R : Pairs} {x : List Bool}
-    (hx : bitDecode x = some (n, E, n, F, k)) (hs : Valid n S) (hlen : S.length ≤ E.length)
+private theorem short {n k : ℕ} {E F S R : Pairs} (hs : Valid n S) (hlen : S.length ≤ E.length)
     (hr : ∀ a ∈ R, a.1 < n ∧ a.2 < n) (hl : R.length ≤ 2 * E.length) :
-    (bitEncode (S, R)).length ≤ 37 * (x.length + 1) ^ 2 := by
-  have hE := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hx
-    have he : decodeNat p = n := Option.some.inj hp
-    rw [← he, List.length_append, length_delimit]
-    have := size_decodeNat_le p
-    omega
+    (bitEncode (S, R)).length ≤ 6 * (bitEncode (n, E, n, F, k)).length ^ 2 + 1 := by
+  generalize hN : (bitEncode (n, E, n, F, k)).length = N
+  simp only [PolyRaw.length_encode_prod] at hN
+  have hE := PolyRaw.length_le_encode_list E
   have bound (L : Pairs) (h : ∀ a ∈ L, a.1 < n ∧ a.2 < n) :
-      (bitEncode L).length ≤ L.length * (9 * (x.length + 1)) := by
-    refine (length_encode_pairs_le L n.size n.size fun a ha =>
-      ⟨Nat.size_le_size (h a ha).1.le, Nat.size_le_size (h a ha).2.le⟩).trans ?_
-    exact Nat.mul_le_mul_left _ (by omega)
-  have hS := (bound S fun a ha => ⟨(hs.2 a ha).1, (hs.2 a ha).2.1⟩).trans
-    (Nat.mul_le_mul_right _ (hlen.trans hE))
-  have hR := (bound R hr).trans (Nat.mul_le_mul_right _ (hl.trans (Nat.mul_le_mul_left 2 hE)))
-  change (delimit (bitEncode S) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith
+      (bitEncode L).length ≤ L.length * (3 * N) := by
+    refine (PolyRaw.length_encode_list_le L (3 * (bitEncode n).length + 1) ?_).trans
+      (Nat.mul_le_mul_left _ (by omega))
+    intro a ha
+    rw [PolyRaw.length_encode_prod]
+    have hx := PolyRaw.length_encode_nat_mono (h a ha).1.le
+    have hy := PolyRaw.length_encode_nat_mono (h a ha).2.le
+    omega
+  have hS := bound S fun a ha => ⟨(hs.2 a ha).1, (hs.2 a ha).2.1⟩
+  have hR := bound R hr
+  have h := Nat.mul_le_mul_right (3 * N) (show 2 * S.length + R.length ≤ 2 * N by omega)
+  rw [PolyRaw.length_encode_prod]
+  nlinarith only [hS, hR, h]
 
-private theorem complete {i : LargestCommonSubgraphInstance} {x : List Bool}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : LargestCommonSubgraphFeasible i) :
-    ∃ T : Certificate, (bitEncode T).length ≤ 37 * (x.length + 1) ^ 2 ∧ Accept i T := by
+private theorem complete {i : LargestCommonSubgraphInstance}
+    (hw : WellFormed i) (hf : LargestCommonSubgraphFeasible i) :
+    ∃ T : Certificate, (bitEncode T).length ≤ 6 * (bitEncode i).length ^ 2 + 1 ∧ Accept i T := by
   obtain ⟨n, E, m, F, k⟩ := i
   dsimp only [LargestCommonSubgraphFeasible, GraphG, GraphH] at hf
   obtain ⟨G, H, hg, hh, -, hk, ⟨σ⟩⟩ := hf
@@ -201,7 +190,7 @@ private theorem complete {i : LargestCommonSubgraphInstance} {x : List Bool}
     exact ⟨⟨b.val, hv _ b.property⟩, rfl⟩
   have entry (u : Fin n) (hu : u.val ∈ V) : (u.val, (σ u).val) ∈ R :=
     List.mem_map.mpr ⟨⟨u.val, hu⟩, List.mem_attach _ _, rfl⟩
-  refine ⟨(S, R), short hx hs hlen ?_ ?_, hw, rfl, hs, ?_, ?_, ?_⟩
+  refine ⟨(S, R), short hs hlen ?_ ?_, hw, rfl, hs, ?_, ?_, ?_⟩
   · intro a ha
     obtain ⟨u, rfl⟩ := rep a ha
     exact ⟨u.isLt, (σ u).isLt⟩
@@ -226,194 +215,41 @@ private theorem complete {i : LargestCommonSubgraphInstance} {x : List Bool}
     · exact ⟨_, hd, Or.inl ⟨hu, hv'⟩⟩
     · exact ⟨_, hd, Or.inr ⟨hu, hv'⟩⟩
 
-/-! ### Verification on the original encodings -/
-
-private def agree (a b : List Bool) : Bool :=
-  decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) ==
-    decide (decodeNat (afterFrame a) = decodeNat (afterFrame b))
-
-private def consistentRaw (R : List Bool) : Bool := allF (fun r a => allF agree a r) R R
-
--- The context packs the relation and the selected edge; `d` is a candidate image edge.
-private def matchRaw (c d : List Bool) : Bool :=
-  let R := firstFrame c
-  let a := firstFrame (afterFrame c)
-  let b := afterFrame (afterFrame c)
-  let u := firstFrame d
-  let v := afterFrame d
-  (arcRaw R a u && arcRaw R b v) || (arcRaw R a v && arcRaw R b u)
-
-private def selectedRaw (c e : List Bool) : Bool :=
-  arcRaw (firstFrame c) (firstFrame e) (afterFrame e) &&
-    anyF matchRaw (delimit (afterFrame (afterFrame c)) ++ e) (firstFrame (afterFrame c))
-
--- In addition to distinct, loop-free arcs, an undirected edge list forbids reversed copies.
-private def noReverse (E e : List Bool) : Bool := !arcRaw E (afterFrame e) (firstFrame e)
-
-private def simpleEdgesRaw (N E : List Bool) : Bool :=
-  nodupRaw false E && allF arcOkRaw N E && allF noReverse E E
-
-private theorem simpleEdgesRaw_iff {N r : List Bool} {E : Pairs} (h : bitDecode r = some E) :
-    simpleEdgesRaw N r = true ↔ Valid (decodeNat N) E := by
-  have ha : allF arcOkRaw N r = E.all (arcOk (decodeNat N)) :=
-    allF_decode h fun _ _ he => arcOkRaw_eq N he
-  have hb : allF noReverse r r = E.all fun e => !E.contains (e.2, e.1) := by
-    refine allF_decode h fun _ _ he => ?_
-    obtain ⟨hx, hy⟩ := decode_pair_fields he
-    rw [noReverse, arcRaw_eq h, Option.some.inj hx, Option.some.inj hy]
-  simp [simpleEdgesRaw, nodupRaw_pair h, ha, hb, Valid, arcOk, forall_and, and_assoc]
-
-private theorem polySimpleEdgesRaw {n e : List Bool → List Bool} (hn : IsPolyTime n)
-    (he : IsPolyTime e) : IsPolyTime fun s => simpleEdgesRaw (n s) (e s) := by
-  have hr : IsPolyTime fun s => noReverse (firstFrame s) (afterFrame s) :=
-    polyNotB (polyArcRaw polyFirstFrame (polyAfterFrame.comp polyAfterFrame)
-      (polyAfterFrame.comp polyFirstFrame))
-  exact combine Bool.and (combine Bool.and (polyNodupRaw false he) (polyAllF polyArcOkRaw hn he))
-    (polyAllF hr he he)
-
-private def checkRaw (x w : List Bool) : Bool :=
-  let N := firstFrame x
-  let E := firstFrame (afterFrame x)
-  let M := firstFrame (afterFrame (afterFrame x))
-  let F := firstFrame (afterFrame (afterFrame (afterFrame x)))
-  let K := afterFrame (afterFrame (afterFrame (afterFrame x)))
-  let S := firstFrame w
-  let R := afterFrame w
-  simpleEdgesRaw N E && simpleEdgesRaw M F && decide (decodeNat [] < decodeNat K) &&
-    decide (decodeNat N = decodeNat M) && simpleEdgesRaw N S &&
-    (frameLt K S || frameCountEq K S) && consistentRaw R &&
-    allF selectedRaw (delimit E ++ (delimit F ++ R)) S
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := LargestCommonSubgraphInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-private theorem allPairs {P : List Bool → List Bool → Bool} {c x : List Bool} {L : Pairs}
-    {Q : ℕ × ℕ → Prop} (h : bitDecode x = some L)
-    (hp : ∀ b a, bitDecode b = some a → (P c b = true ↔ Q a)) :
-    allF P c x = true ↔ ∀ a ∈ L, Q a := by
-  classical
-  rw [allF_decode (Q := fun a => decide (Q a)) h]
-  · simp only [List.all_eq_true, decide_eq_true_eq]
-  · intro b a hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, hp b a hb]
-
-private theorem consistentRaw_iff {r : List Bool} {R : Pairs} (hr : bitDecode r = some R) :
-    consistentRaw r = true ↔ Consistent R := by
-  unfold consistentRaw Consistent
-  refine allPairs hr fun a p ha => allPairs hr fun b q hb => ?_
-  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
-  obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
-  rw [agree, beq_iff_eq, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq,
-    Option.some.inj ha₁, Option.some.inj ha₂, Option.some.inj hb₁, Option.some.inj hb₂]
-
-private theorem selectedRaw_iff {g f r s : List Bool} {E F R S : Pairs}
-    (hg : bitDecode g = some E) (hf : bitDecode f = some F) (hr : bitDecode r = some R)
-    (hs : bitDecode s = some S) : allF selectedRaw (delimit g ++ (delimit f ++ r)) s = true ↔
-      ∀ e ∈ S, e ∈ E ∧ ∃ d ∈ F, Matches R e d := by
-  classical
-  refine allPairs hs fun a e ha => ?_
-  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
-  simp only [selectedRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hg,
-    Option.some.inj ha₁, Option.some.inj ha₂, Bool.and_eq_true, List.contains_iff_mem, Prod.mk.eta]
-  rw [anyF_decode (Q := fun d => decide (Matches R e d)) hf]
-  · simp only [List.any_eq_true, decide_eq_true_eq]
-  · intro b d hb
-    obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    simp only [matchRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hr,
-      Option.some.inj ha₁, Option.some.inj ha₂, Option.some.inj hb₁, Option.some.inj hb₂,
-      Bool.or_eq_true, Bool.and_eq_true, List.contains_iff_mem, Matches]
-
-private theorem verify_iff {x w : List Bool} {i : LargestCommonSubgraphInstance} {T : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    verify (x, w) = true ↔ Accept i T := by
-  obtain ⟨n, E, m, F, k⟩ := i
-  obtain ⟨S, R⟩ := T
-  obtain ⟨hn, h₁⟩ := decode_pair_fields hx
-  obtain ⟨he, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hm, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨hf, hk⟩ := decode_pair_fields h₃
-  obtain ⟨hs, hr⟩ := decode_pair_fields hw
-  have hzero : decodeNat [] = 0 := rfl
-  have hle : k < S.length ∨ S.length = k ↔ k ≤ S.length := by omega
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw, Bool.and_eq_true,
-    Bool.or_eq_true, simpleEdgesRaw_iff he, simpleEdgesRaw_iff hf, simpleEdgesRaw_iff hs,
-    frameLt_decode hs, frameCountEq_decode hs, consistentRaw_iff hr, selectedRaw_iff he hf hr hs,
-    hzero, Option.some.inj hn, Option.some.inj hm, Option.some.inj hk, decide_eq_true_eq, hle,
-    Accept, WellFormed, Valid, and_assoc]
-
 /-! ### Polynomial time and membership -/
 
-private theorem polySelected :
-    IsPolyTime fun s => selectedRaw (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hm : IsPolyTime fun s => matchRaw (firstFrame s) (afterFrame s) := by
-    have hR := hF.comp hF
-    have ha := (hF.comp hA).comp hF
-    have hb := (hF.comp hA).comp hA
-    have hu := hA.comp hF
-    have hv := hA.comp hA
-    exact combine Bool.or
-      (combine Bool.and (polyArcRaw hR ha hu) (polyArcRaw hR hb hv))
-      (combine Bool.and (polyArcRaw hR ha hv) (polyArcRaw hR hb hu))
-  exact combine Bool.and (polyArcRaw (hF.comp hF) (hA.comp hF) (hA.comp hA))
-    (polyAnyF hm (polyPack ((hF.comp hA).comp hA) hA) ((hF.comp hA).comp hF))
+private def check (z : LargestCommonSubgraphInstance × Certificate) : Bool :=
+  let : Decidable (WellFormed z.1) := by unfold WellFormed; infer_instance
+  @decide (Accept z.1 z.2) (by unfold Accept Valid Consistent Matches; infer_instance)
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := hF.comp hu
-  have hw := hA.comp hu
-  have hp := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi : PolyDecodable LargestCommonSubgraphInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hp (polyDecodable_prod
-      polyDecodable_nat (polyDecodable_prod hp polyDecodable_nat)))
-  have hdecode := combine Bool.and (hi _ hx) (polyDecodable_prod hp hp _ hw)
-  have hn := hx.comp hF
-  have he := (hx.comp hA).comp hF
-  have htail := ((hx.comp hA).comp hA).comp hA
-  have hm := ((hx.comp hA).comp hA).comp hF
-  have hf := htail.comp hF
-  have hk := htail.comp hA
-  have hs := hw.comp hF
-  have hr := hw.comp hA
-  have hvalid := combine Bool.and (polySimpleEdgesRaw hn he) (polySimpleEdgesRaw hm hf)
-  have hpos := polyNatLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hk
-  have hgraph := combine Bool.and (combine Bool.and hvalid hpos) (polyNatEq hn hm)
-  have hsize := combine Bool.or (polyFrameLt hk hs) (polyFrameCountEq hk hs)
-  have hsel := combine Bool.and (combine Bool.and hgraph (polySimpleEdgesRaw hn hs)) hsize
-  have ha : IsPolyTime fun s => agree (firstFrame s) (afterFrame s) :=
-    combine (fun a b : Bool => a == b) (polyNatEq (hF.comp hF) (hA.comp hF))
-      (polyNatEq (hF.comp hA) (hA.comp hA))
-  have hc : IsPolyTime fun s => consistentRaw (afterFrame (unframeBits (afterFrame s))) :=
-    polyAllF (P := fun r a => allF agree a r) (polyAllF ha hA hF) hr hr
-  have hedge := polyAllF polySelected (polyPack he (polyPack hf hr)) hs
-  have hraw := combine Bool.and hdecode (combine Bool.and (combine Bool.and hsel hc) hedge)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw hraw ?_
-  rintro ⟨x, w⟩
-  have heq : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [heq, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify, checkRaw]
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyCheck : PolyRaw check := by
+  classical
+  unfold check
+  simp only [Accept, WellFormed, Valid, Consistent, Matches, ← List.dedup_eq_self, ne_eq,
+    Bool.decide_and, Bool.decide_or, decide_not, Bool.decide_iff_dist, beq_eq_decide,
+    List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 /-- **LARGEST COMMON SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem largestCommonSubgraph_mem_NP :
     largestCommonSubgraphDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 37 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := LargestCommonSubgraphInstance) x with
-  | none => simp [largestCommonSubgraphDec, hx, verify]
-  | some i =>
-    simp only [largestCommonSubgraphDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨T, hlen, ha⟩ := complete hx hw hf
-      exact ⟨bitEncode T, by simpa using hlen, (verify_iff hx (bitDecode_bitEncode _)).mpr ha⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some T => exact sound ((verify_iff hx hw).mp hv)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_list (polyCanonical_prod cn cn)
+  have dp := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod cp
+      (polyCanonical_prod cn (polyCanonical_prod cp cn))))
+    (polyDecodable_prod dn (polyDecodable_prod dp
+      (polyDecodable_prod dn (polyDecodable_prod dp dn))))
+    (polyCanonical_prod cp cp) (polyDecodable_prod dp dp)
+    (P := fun i => WellFormed i ∧ LargestCommonSubgraphFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound (by simpa only [check, decide_eq_true_eq] using h))
+    (6 * Polynomial.X ^ 2 + 1) fun i h => ?_
+  · unfold largestCommonSubgraphDec
+    cases bitDecode (α := LargestCommonSubgraphInstance) x <;> simp
+  · obtain ⟨T, hlen, ha⟩ := complete h.1 h.2
+    exact ⟨T, by simpa only [check, decide_eq_true_eq] using ha, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.LargestCommonSubgraph
