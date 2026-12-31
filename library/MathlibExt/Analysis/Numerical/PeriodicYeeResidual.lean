@@ -435,116 +435,29 @@ noncomputable def travellingSineV (c : ℝ) (t x : ℝ) : ℝ :=
 
 private theorem deriv_sin_sub_const (t y : ℝ) :
     deriv (fun a : ℝ => Real.sin (a - t)) y = Real.cos (y - t) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => a - t) y := by fun_prop
-  rw [deriv_sin d1]; simp
-
-private theorem deriv_cos_sub_const (t y : ℝ) :
-    deriv (fun a : ℝ => Real.cos (a - t)) y = -Real.sin (y - t) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => a - t) y := by fun_prop
-  rw [deriv_cos d1]; simp
-
-private theorem deriv_negsin_sub_const (t y : ℝ) :
-    deriv (fun a : ℝ => -Real.sin (a - t)) y = -Real.cos (y - t) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => a - t) y := by fun_prop
-  rw [deriv.fun_neg, deriv_sin d1]; simp
-
-private theorem deriv_negcos_sub_const (t y : ℝ) :
-    deriv (fun a : ℝ => -Real.cos (a - t)) y = Real.sin (y - t) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => a - t) y := by fun_prop
-  rw [deriv.fun_neg, deriv_cos d1]; simp
-
-private theorem iter3_sin_sub_const (t y : ℝ) :
-    iteratedDeriv 3 (fun a : ℝ => Real.sin (a - t)) y = -Real.cos (y - t) := by
-  have e1 : deriv (fun a : ℝ => Real.sin (a - t)) = fun a => Real.cos (a - t) := by
-    funext a; exact deriv_sin_sub_const t a
-  have e2 : deriv (fun a : ℝ => Real.cos (a - t)) = fun a => -Real.sin (a - t) := by
-    funext a; exact deriv_cos_sub_const t a
-  have e3 : deriv (fun a : ℝ => -Real.sin (a - t)) = fun a => -Real.cos (a - t) := by
-    funext a; exact deriv_negsin_sub_const t a
-  have step : iteratedDeriv 3 (fun a : ℝ => Real.sin (a - t)) =
-      deriv (deriv (deriv (fun a : ℝ => Real.sin (a - t)))) := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, iteratedDeriv_succ,
-      show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-  rw [step, e1, e2, e3]
-
-private theorem iter3_negsin_sub_const (t y : ℝ) :
-    iteratedDeriv 3 (fun a : ℝ => -Real.sin (a - t)) y = Real.cos (y - t) := by
-  have e1 : deriv (fun a : ℝ => -Real.sin (a - t)) = fun a => -Real.cos (a - t) := by
-    funext a; exact deriv_negsin_sub_const t a
-  have e2 : deriv (fun a : ℝ => -Real.cos (a - t)) = fun a => Real.sin (a - t) := by
-    funext a; exact deriv_negcos_sub_const t a
-  have e3 : deriv (fun a : ℝ => Real.sin (a - t)) = fun a => Real.cos (a - t) := by
-    funext a; exact deriv_sin_sub_const t a
-  have step : iteratedDeriv 3 (fun a : ℝ => -Real.sin (a - t)) =
-      deriv (deriv (deriv (fun a : ℝ => -Real.sin (a - t)))) := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, iteratedDeriv_succ,
-      show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-  rw [step, e1, e2, e3]
+  rw [deriv_comp_sub_const, Real.deriv_sin]
 
 private theorem deriv_sin_scaled (x c s : ℝ) :
     deriv (fun a : ℝ => Real.sin (x - c * a)) s = -c * Real.cos (x - c * s) := by
   have d1 : DifferentiableAt ℝ (fun a : ℝ => x - c * a) s := by fun_prop
   rw [deriv_sin d1]; simp; ring
 
-private theorem deriv_negsin_scaled (x c s : ℝ) :
-    deriv (fun a : ℝ => -Real.sin (x - c * a)) s = c * Real.cos (x - c * s) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => x - c * a) s := by fun_prop
-  rw [deriv.fun_neg, deriv_sin d1]; simp; ring
-
-private theorem deriv_cos_scaled (x c s : ℝ) :
-    deriv (fun a : ℝ => Real.cos (x - c * a)) s = c * Real.sin (x - c * s) := by
-  have d1 : DifferentiableAt ℝ (fun a : ℝ => x - c * a) s := by fun_prop
-  rw [deriv_cos d1]; simp; ring
-
-private theorem deriv_kmul_cos_scaled (k x c s : ℝ) :
-    deriv (fun a : ℝ => k * Real.cos (x - c * a)) s =
-      (k * c) * Real.sin (x - c * s) := by
-  have hd : DifferentiableAt ℝ (fun a : ℝ => Real.cos (x - c * a)) s := by fun_prop
-  rw [deriv_const_mul_field, deriv_cos_scaled]; ring
-
-private theorem deriv_kmul_sin_scaled (k x c s : ℝ) :
-    deriv (fun a : ℝ => k * Real.sin (x - c * a)) s =
-      (-(k * c)) * Real.cos (x - c * s) := by
-  have hd : DifferentiableAt ℝ (fun a : ℝ => Real.sin (x - c * a)) s := by fun_prop
-  rw [deriv_const_mul_field, deriv_sin_scaled]; ring
+private theorem iter3_sin_sub_const (t y : ℝ) :
+    iteratedDeriv 3 (fun a : ℝ => Real.sin (a - t)) y = -Real.cos (y - t) := by
+  simp [iteratedDeriv_comp_sub_const]
 
 private theorem iter3_sin_scaled (x c t : ℝ) :
     iteratedDeriv 3 (fun s : ℝ => Real.sin (x - c * s)) t =
       c ^ 3 * Real.cos (x - c * t) := by
-  have e1 : deriv (fun s : ℝ => Real.sin (x - c * s)) =
-      fun s => (-c) * Real.cos (x - c * s) := by
-    funext s; exact deriv_sin_scaled x c s
-  have e2 : deriv (fun s : ℝ => (-c) * Real.cos (x - c * s)) =
-      fun s => (-c * c) * Real.sin (x - c * s) := by
-    funext s; exact deriv_kmul_cos_scaled (-c) x c s
-  have e3 : deriv (fun s : ℝ => (-c * c) * Real.sin (x - c * s)) =
-      fun s => (-((-c * c) * c)) * Real.cos (x - c * s) := by
-    funext s; exact deriv_kmul_sin_scaled (-c * c) x c s
-  have step : iteratedDeriv 3 (fun s : ℝ => Real.sin (x - c * s)) =
-      deriv (deriv (deriv (fun s : ℝ => Real.sin (x - c * s)))) := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, iteratedDeriv_succ,
-      show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-  rw [step, e1, e2, e3]
-  ring
+  rw [iteratedDeriv_comp_const_mul (f := fun a => Real.sin (x - a)) (by fun_prop),
+    iteratedDeriv_comp_const_sub]
+  simp [pow_succ]
 
-private theorem iter3_negsin_scaled (x c t : ℝ) :
-    iteratedDeriv 3 (fun s : ℝ => -Real.sin (x - c * s)) t =
-      -(c ^ 3) * Real.cos (x - c * t) := by
-  have e1 : deriv (fun s : ℝ => -Real.sin (x - c * s)) =
-      fun s => c * Real.cos (x - c * s) := by
-    funext s; exact deriv_negsin_scaled x c s
-  have e2 : deriv (fun s : ℝ => c * Real.cos (x - c * s)) =
-      fun s => (c * c) * Real.sin (x - c * s) := by
-    funext s; exact deriv_kmul_cos_scaled c x c s
-  have e3 : deriv (fun s : ℝ => (c * c) * Real.sin (x - c * s)) =
-      fun s => (-((c * c) * c)) * Real.cos (x - c * s) := by
-    funext s; exact deriv_kmul_sin_scaled (c * c) x c s
-  have step : iteratedDeriv 3 (fun s : ℝ => -Real.sin (x - c * s)) =
-      deriv (deriv (deriv (fun s : ℝ => -Real.sin (x - c * s)))) := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, iteratedDeriv_succ,
-      show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-  rw [step, e1, e2, e3]
-  ring
+private theorem abs_iter3_sin_scaled_le {c : ℝ} (hc : 0 < c) (x t : ℝ) :
+    |iteratedDeriv 3 (fun s : ℝ => Real.sin (x - c * s)) t| ≤ c ^ 3 := by
+  have hc3 : 0 ≤ c ^ 3 := pow_nonneg hc.le 3
+  rw [iter3_sin_scaled, abs_mul, abs_of_nonneg hc3]
+  exact mul_le_of_le_one_right hc3 (Real.abs_cos_le_one _)
 
 private theorem travellingSine_smooth_general (c : ℝ) (hc : 0 < c) :
     isSmoothPeriodicSolution (2 * Real.pi) c (c ^ 3) 1
@@ -552,11 +465,12 @@ private theorem travellingSine_smooth_general (c : ℝ) (hc : 0 < c) :
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
   · intro t x
     simp only [travellingSineU, travellingSineV]
-    rw [deriv_sin_scaled, deriv_negsin_sub_const]
+    rw [deriv_sin_scaled, deriv.fun_neg, deriv_sin_sub_const]
     ring
   · intro t x
     simp only [travellingSineU, travellingSineV]
-    rw [deriv_negsin_scaled, deriv_sin_sub_const]
+    rw [deriv.fun_neg, deriv_sin_scaled, deriv_sin_sub_const]
+    ring
   · intro t x
     simp only [travellingSineU]
     have e : x + 2 * Real.pi - c * t = (x - c * t) + 2 * Real.pi := by ring
@@ -579,29 +493,18 @@ private theorem travellingSine_smooth_general (c : ℝ) (hc : 0 < c) :
     exact (Real.contDiff_sin.comp (contDiff_id.sub contDiff_const)).neg
   · intro t x
     simp only [travellingSineU]
-    rw [iter3_sin_scaled]
-    have hc3 : 0 ≤ c ^ 3 := pow_nonneg hc.le 3
-    calc |c ^ 3 * Real.cos (x - c * t)| = c ^ 3 * |Real.cos (x - c * t)| := by
-          rw [abs_mul, abs_of_nonneg hc3]
-      _ ≤ c ^ 3 * 1 := by
-          apply mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) hc3
-      _ = c ^ 3 := by ring
+    exact abs_iter3_sin_scaled_le hc x t
   · intro t x
     simp only [travellingSineV]
-    rw [iter3_negsin_scaled]
-    have hc3 : 0 ≤ c ^ 3 := pow_nonneg hc.le 3
-    calc |-(c ^ 3) * Real.cos (x - c * t)| = c ^ 3 * |Real.cos (x - c * t)| := by
-          rw [abs_mul, abs_neg, abs_of_nonneg hc3]
-      _ ≤ c ^ 3 * 1 := by
-          apply mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) hc3
-      _ = c ^ 3 := by ring
+    rw [iteratedDeriv_fun_neg, abs_neg]
+    exact abs_iter3_sin_scaled_le hc x t
   · intro t x
     simp only [travellingSineU]
     rw [iter3_sin_sub_const]
     simpa using Real.abs_cos_le_one (x - c * t)
   · intro t x
     simp only [travellingSineV]
-    rw [iter3_negsin_sub_const]
+    rw [iteratedDeriv_fun_neg, abs_neg, iter3_sin_sub_const, abs_neg]
     exact Real.abs_cos_le_one _
 
 /-- The nonzero travelling sine wave, sampled at the staggered
