@@ -10,43 +10,38 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.List.Enum
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Rat.Floor
 
 /-!
 # Weighted late jobs on identical parallel machines belong to NP
 
-A certificate lists one entry per job in input order. It gives an integer interval only for
-jobs promised to be on time. The other jobs pay their weight out of a budget `K`; their actual
-intervals need not be encoded, since we can run them one after another past all due dates.
-Rounding down the starts of the on-time jobs preserves non-overlap because durations are integers.
+For a fixed number of identical machines (including zero), the verifier checks a decoded
+instance and one entry per job in input order. It checks the list lengths, positivity of
+processing times, due dates, weights and budget, and that all speeds are `(1, 1)`.
 
-The verifier compares frames in lockstep with each input list. Strictly increasing tags let it
-recognise distinct positions when it checks all pairs of entries. Each entry gives the budget
-spent before and after its job, so the verifier needs only binary comparisons and addition tests.
+Strictly increasing tags distinguish jobs in pairwise checks. Each entry gives a machine,
+start and finish times, and the budget spent before and after the job. Uncharged jobs must
+run for their processing times and finish by their due dates. Charged jobs can instead run
+one at a time starting no earlier than the last due date. For a feasible well-formed instance,
+rounding down the starts of on-time jobs preserves non-overlap because durations are integers
+and speeds are one.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open UniformMachinesWeightedLateJobs (UniformMachinesWeightedLateJobsInstance
   UniformMachinesWeightedLateJobsFeasible dueDate weight)
 open UniformMachinesReleaseMakespan (completion)
-open ResourceConstrainedScheduling (consec zip_all_eq_consec blocks_of_decode polyAddEq
-  size_decodeNat_le)
 
 open MultiprocessorSchedulingSpeedFactors (toMultiprocessorScheduling)
 
@@ -143,7 +138,7 @@ private theorem sound {m : ℕ} {i : UniformMachinesWeightedLateJobsInstance}
     rw [unit_time hw] at hlt
     exact hlt.not_ge (by unfold R; exact_mod_cast onTime t hfree)
 
--- In a short certificate both endpoints are at most the job's due date.
+-- The witness constructed here has both time endpoints at most the job's due date.
 private theorem complete {m : ℕ} {i : UniformMachinesWeightedLateJobsInstance}
     (hw : WellFormed m i) (hf : UniformMachinesWeightedLateJobsFeasible i) :
     ∃ e : Job i → Entry, Valid i e ∧ ∀ t, (e t).1.1 = t.val ∧ (e t).2.1.1 ≤ dueDate i t ∧
@@ -208,94 +203,14 @@ private theorem complete {m : ℕ} {i : UniformMachinesWeightedLateJobsInstance}
     refine ⟨rfl, le_trans (show start t ≤ stop t by unfold start stop; split <;> simp) (deadline t),
       le_trans (show pre t ≤ post t by rw [step]; exact Nat.le_add_right _ _) (limit t)⟩
 
-/-! ### Reading the certificate on the original bit strings -/
+/-! ### Checking decoded schedules -/
 
-private def readEntry (q : List Bool) : Entry :=
-  let pair := fun b => (decodeNat (firstFrame b), decodeNat (afterFrame b))
-  (pair (firstFrame q), pair (firstFrame (afterFrame q)), pair (afterFrame (afterFrame q)))
-
-private theorem readEntry_eq {q : List Bool} {e : Entry} (h : bitDecode q = some e) :
-    readEntry q = e := by
-  obtain ⟨h₁, h₂₃⟩ := decode_pair_fields h
-  obtain ⟨h₂, h₃⟩ := decode_pair_fields h₂₃
-  obtain ⟨ha, hb⟩ := decode_pair_fields h₁
-  obtain ⟨hc, hd⟩ := decode_pair_fields h₂
-  obtain ⟨hf, hg⟩ := decode_pair_fields h₃
-  simp only [readEntry, Option.some.inj ha, Option.some.inj hb, Option.some.inj hc,
-    Option.some.inj hd, Option.some.inj hf, Option.some.inj hg]
-
--- Padding the ends with empty frames makes the two lists equally long, even with no jobs.
-private def ordered (_ p q : List Bool) : Bool :=
-  p.isEmpty || q.isEmpty || decide ((readEntry p).1.1 < (readEntry q).1.1)
-
-private theorem ordered_iff {w : List Bool} {C : List Entry} (hw : bitDecode w = some C) :
-    all2 ordered [] (delimit [] ++ w) (w ++ delimit []) = true ↔
-      C.Pairwise (fun a b => a.1.1 < b.1.1) := by
-  have aux {bs : List (List Bool)} {es : List Entry}
-      (hf : List.Forall₂ (fun b e => bitDecode b = some e) bs es)
-      {p : List Bool} {a : Entry} (hp : bitDecode p = some a) :
-      consec (ordered []) p bs = true ↔ ((a :: es).map fun e => e.1.1).IsChain (· < ·) := by
-    induction hf generalizing a p with
-    | nil => simp [consec, ordered]
-    | @cons q b qs es hq _ ih =>
-      have ne {r : List Bool} {z : Entry} (hr : bitDecode r = some z) : r.isEmpty = false := by
-        cases r with
-        | nil => contradiction
-        | cons => rfl
-      rw [consec, Bool.and_eq_true, ih hq]
-      simp [ordered, ne hp, ne hq, readEntry_eq hp, readEntry_eq hq, List.isChain_cons_cons]
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hw
-  rw [← List.pairwise_map (f := fun e : Entry => e.1.1) (R := (· < ·)),
-    ← List.isChain_iff_pairwise]
-  have h := all2_frames ordered [] ([] :: bs) (bs ++ [[]])
-  rw [zip_all_eq_consec] at h
-  simp only [List.map_cons, List.map_append, List.flatten_append, List.flatten_cons,
-    List.map_nil, List.flatten_nil, List.append_nil, List.length_append, List.length_cons,
-    List.length_nil, decide_true, Bool.true_and] at h
-  rw [h]
-  cases hf with
-  | nil => simp [consec, ordered]
-  | cons hp hs => simpa [consec, ordered] using aux hs hp
-
--- Each input list must be positive, have the right length, and pass its per-job test.
-private def scanJobs (test : Entry → ℕ → Bool) (w xs : List Bool) : Bool :=
-  all2 (fun _ q x => decide (0 < decodeNat x) && test (readEntry q) (decodeNat x)) [] w xs
-
-private theorem scanJobs_iff {n : ℕ} {e : Fin n → Entry} {w xs : List Bool} {l : List ℕ}
-    (hw : bitDecode w = some (List.ofFn e)) (hx : bitDecode xs = some l)
-    (test : Entry → ℕ → Bool) : scanJobs test w xs = true ↔
-      l.length = n ∧ (∀ a ∈ l, 0 < a) ∧ ∀ t, test (e t) (l.getD t 0) = true := by
-  rw [scanJobs, all2_decode (Q := fun a x => decide (0 < x) && test a x) hw hx
-    (fun q x a b hq h => by rw [readEntry_eq hq, Option.some.inj h]),
-    Bool.and_eq_true, decide_eq_true_eq, List.length_ofFn, List.all_eq_true]
-  constructor
-  · rintro ⟨hlen, h⟩
-    have each (j : ℕ) (hj : j < n) : 0 < l[j]'(by omega) ∧ test (e ⟨j, hj⟩) l[j] = true := by
-      have hj' : j < ((List.ofFn e).zip l).length := by simpa [← hlen] using hj
-      have h' := h _ (List.getElem_mem hj')
-      simpa only [List.getElem_zip, List.getElem_ofFn, Bool.and_eq_true, decide_eq_true_eq] using h'
-    refine ⟨hlen.symm, ?_, fun t => ?_⟩
-    · intro a ha
-      obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ha
-      exact (each j (by omega)).1
-    · rw [List.getD_eq_getElem _ _ (show t.val < l.length by omega)]
-      exact (each t t.isLt).2
-  · rintro ⟨hlen, hpos, h⟩
-    refine ⟨hlen.symm, fun p hp => ?_⟩
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp
-    simp only [List.length_zip, List.length_ofFn, lt_min_iff] at hj
-    have ht := h ⟨j, hj.1⟩
-    rw [List.getD_eq_getElem _ _ hj.2] at ht
-    simp only [List.getElem_zip, List.getElem_ofFn, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨hpos _ (List.getElem_mem hj.2), ht⟩
-
-private def durationOK (e : Entry) (p : ℕ) : Bool :=
-  !decide (e.2.2.1 = e.2.2.2) || decide (e.2.1.1 + p = e.2.1.2)
-
-private def dueOK (e : Entry) (d : ℕ) : Bool := !decide (d < e.2.1.2)
-
-private def costOK (e : Entry) (a : ℕ) : Bool :=
-  decide (e.2.2.1 = e.2.2.2) || decide (e.2.2.1 + a = e.2.2.2)
+private def jobOK (i : UniformMachinesWeightedLateJobsInstance) (e : Entry) (j : ℕ) : Bool :=
+  let free := decide (e.2.2.1 = e.2.2.2)
+  decide (e.1.2 < i.1.1.2.1.length) && decide (e.2.2.2 ≤ i.1.1.2.2) &&
+    (!free || decide (e.2.1.1 + i.1.1.1.getD j 0 = e.2.1.2)) &&
+    decide (e.2.1.2 ≤ i.1.2.getD j 0) &&
+    (free || decide (e.2.2.1 + i.2.getD j 0 = e.2.2.2))
 
 private def pairOK (e f : Entry) : Bool :=
   (!decide (e.1.1 < f.1.1) || !decide (f.2.2.1 < e.2.2.2)) &&
@@ -306,228 +221,97 @@ private theorem pairOK_iff (e f : Entry) : pairOK e f = true ↔ Compatible e f 
   simp [pairOK, Compatible]
   omega
 
-private def unitSpeed (_ s : List Bool) : Bool :=
-  decide (decodeNat (firstFrame s) = 1) && decide (decodeNat (afterFrame s) = 1)
+private def check (m : ℕ) (i : UniformMachinesWeightedLateJobsInstance) (c : List Entry) : Bool :=
+  decide (c.length = i.1.1.1.length) &&
+    i.1.1.1.all (fun p => decide (0 < p)) && decide (i.1.1.2.1.length = m) &&
+    i.1.1.2.1.all (fun s => decide (s = (1, 1))) &&
+    decide (i.1.2.length = i.1.1.1.length) && decide (i.2.length = i.1.1.1.length) &&
+    i.1.2.all (fun d => decide (0 < d)) && i.2.all (fun w => decide (0 < w)) &&
+    decide (0 < i.1.1.2.2) && (c.zipIdx.all fun z => jobOK i z.1 z.2) &&
+    decide (c.Pairwise fun a b => decide (a.1.1 < b.1.1) = true) &&
+    c.all fun a => c.all (pairOK a)
 
-private def inBounds (m : ℕ) (k q : List Bool) : Bool :=
-  decide ((readEntry q).1.2 < m) && !decide (decodeNat k < (readEntry q).2.2.2)
+attribute [local fun_prop] PolyRaw.le PolyRaw.listPairwise in
+private theorem polyCheck (m : ℕ) :
+    PolyRaw (fun z : UniformMachinesWeightedLateJobsInstance × List Entry => check m z.1 z.2) := by
+  unfold check jobOK pairOK
+  fun_prop
 
-private def pairRaw (p q : List Bool) : Bool := pairOK (readEntry p) (readEntry q)
-
-private def check (m : ℕ) (x w : List Bool) : Bool :=
-  let base := firstFrame (firstFrame x)
-  let speeds := firstFrame (afterFrame base)
-  let k := afterFrame (afterFrame base)
-  scanJobs durationOK w (firstFrame base) && scanJobs dueOK w (afterFrame (firstFrame x)) &&
-    scanJobs costOK w (afterFrame x) && frameCountEq (encodeNat m) speeds &&
-    allF unitSpeed [] speeds && decide (0 < decodeNat k) && allF (inBounds m) k w &&
-    all2 ordered [] (delimit [] ++ w) (w ++ delimit []) &&
-    allF (fun c p => allF pairRaw p c) w w
-
-private def verify (m : ℕ) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := UniformMachinesWeightedLateJobsInstance) q.1).isSome &&
-    (bitDecode (α := List Entry) q.2).isSome && check m q.1 q.2
-
-private theorem check_iff {x w : List Bool} {i : UniformMachinesWeightedLateJobsInstance}
-    {e : Job i → Entry} (hx : bitDecode x = some i) (hw : bitDecode w = some (List.ofFn e))
-    (m : ℕ) : check m x w = true ↔ WellFormed m i ∧ Valid i e := by
-  obtain ⟨ha, hwgt⟩ := decode_pair_fields hx
-  obtain ⟨hb, hd⟩ := decode_pair_fields ha
-  obtain ⟨hp, hc⟩ := decode_pair_fields hb
-  obtain ⟨hs, hk⟩ := decode_pair_fields hc
-  have hspeed := allF_decode (P := unitSpeed) (c := [])
-    (Q := fun s => decide (s.1 = 1) && decide (s.2 = 1)) hs (fun b s h => by
-      obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-      rw [unitSpeed, Option.some.inj h₁, Option.some.inj h₂])
-  have hbounds := allF_decode (P := inBounds m) (c := afterFrame (afterFrame
-      (firstFrame (firstFrame x))))
-    (Q := fun a => decide (a.1.2 < m) && !decide (i.1.1.2.2 < a.2.2.2)) hw (fun q a h => by
-      rw [inBounds, readEntry_eq h, Option.some.inj hk])
-  have hpairs := allF_decode (P := fun c p => allF pairRaw p c) (c := w)
-    (Q := fun a => (List.ofFn e).all (pairOK a)) hw (fun p a h =>
-      allF_decode hw fun q b h' => by rw [pairRaw, readEntry_eq h, readEntry_eq h'])
+private theorem check_iff {i : UniformMachinesWeightedLateJobsInstance} {e : Job i → Entry}
+    (m : ℕ) : check m i (List.ofFn e) = true ↔ WellFormed m i ∧ Valid i e := by
+  have jobs : ((List.ofFn e).zipIdx.all fun z => jobOK i z.1 z.2) = true ↔
+      ∀ t : Job i, jobOK i (e t) t = true := by
+    simp only [List.all_eq_true, List.forall_mem_zipIdx', List.length_ofFn, List.getElem_ofFn,
+      Fin.forall_iff]
   have htime (t : Job i) : i.1.1.1.getD t 0 = processing i t := by
     rw [List.getD_eq_getElem _ _ (show t.val < i.1.1.1.length from t.isLt)]
     rfl
-  have hdur (a : Entry) (p : ℕ) : durationOK a p = true ↔
-      (a.2.2.1 = a.2.2.2 → a.2.1.1 + p = a.2.1.2) := by
-    simp [durationOK, imp_iff_not_or]
-  simp only [check, Bool.and_assoc, Bool.and_eq_true, scanJobs_iff hw hp, scanJobs_iff hw hd,
-    scanJobs_iff hw hwgt, frameCountEq_decode hs, decode_encodeNat, hspeed, hbounds,
-    ordered_iff hw, hpairs, Option.some.inj hk, decide_eq_true_eq, List.all_eq_true,
-    List.pairwise_ofFn, List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff,
-    hdur, htime, dueOK, costOK, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    not_lt, pairOK_iff]
+  simp only [check, Bool.and_assoc, Bool.and_eq_true, jobs]
+  simp only [List.length_ofFn, List.all_eq_true, decide_eq_true_eq, List.pairwise_ofFn,
+    List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff, pairOK_iff, jobOK, htime,
+    Bool.and_assoc, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    ← imp_iff_not_or]
   constructor
-  · rintro ⟨⟨-, hpp, ht⟩, ⟨hdl, hdp, hdd⟩, ⟨hwl, hwp, hcost⟩, hm, hone, hkp, hbound,
-      htag, hpair⟩
-    have hu : ∀ s ∈ i.1.1.2.1, s = (1, 1) := fun s h => Prod.ext (hone s h).1 (hone s h).2
+  · rintro ⟨-, hp, hm, hu, hd, hw, hdp, hwp, hk, hj, htag, hpair⟩
     have hsp : ∀ s ∈ i.1.1.2.1, 0 < s.1 ∧ 0 < s.2 := fun s h => by rw [hu s h]; decide
-    exact ⟨⟨⟨⟨hpp, hm, hsp, hdl⟩, hwl, hdp, hwp, hkp⟩, hu⟩, htag,
-      fun t => (hbound t).1.trans_eq hm.symm, fun t => (hbound t).2, ht, hdd, hcost, hpair⟩
-  · rintro ⟨⟨⟨⟨hpp, hm, -, hdl⟩, hwl, hdp, hwp, hkp⟩, hu⟩, v⟩
-    exact ⟨⟨rfl, hpp, v.duration⟩, ⟨hdl, hdp, v.deadline⟩, ⟨hwl, hwp, v.charge⟩, hm,
-      fun s h => by rw [hu s h]; exact ⟨rfl, rfl⟩, hkp,
-      fun t => ⟨(v.machine t).trans_eq hm, v.budget t⟩, v.tags, v.pairs⟩
+    exact ⟨⟨⟨⟨hp, hm, hsp, hd⟩, hw, hdp, hwp, hk⟩, hu⟩, htag, fun t => (hj t).1,
+      fun t => (hj t).2.1, fun t => (hj t).2.2.1, fun t => (hj t).2.2.2.1,
+      fun t => (hj t).2.2.2.2, hpair⟩
+  · rintro ⟨⟨⟨⟨hp, hm, -, hd⟩, hw, hdp, hwp, hk⟩, hu⟩, v⟩
+    exact ⟨rfl, hp, hm, hu, hd, hw, hdp, hwp, hk,
+      fun t => ⟨v.machine t, v.budget t, v.duration t, v.deadline t, v.charge t⟩, v.tags, v.pairs⟩
 
-private theorem check_sound {m : ℕ} {x w : List Bool}
-    {i : UniformMachinesWeightedLateJobsInstance} (hx : bitDecode x = some i)
-    (hv : verify m (x, w) = true) : WellFormed m i ∧ UniformMachinesWeightedLateJobsFeasible i := by
-  cases hw : bitDecode (α := List Entry) w with
-  | none => simp [verify, hw] at hv
-  | some C =>
-    have hc : check m x w = true := by simpa [verify, hx, hw] using hv
-    obtain ⟨ha, -⟩ := decode_pair_fields hx
-    obtain ⟨hb, -⟩ := decode_pair_fields ha
-    obtain ⟨hp, -⟩ := decode_pair_fields hb
-    induction C using List.ofFnRec with
-    | h n e =>
-      have hn : n = (toMultiprocessorScheduling i.1.1).1.length := by
-        have h := hc
-        simp only [check, Bool.and_assoc, Bool.and_eq_true, scanJobs_iff hw hp] at h
-        exact h.1.1.symm
-      subst n
-      obtain ⟨hwf, v⟩ := (check_iff hx hw m).mp hc
-      exact ⟨hwf, sound hwf v⟩
-
-/-! ### Polynomial running time -/
-
-private theorem polyPairRaw : IsPolyTime fun s => pairRaw (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have tag := (F.comp F).comp F
-  have tag' := (A.comp F).comp F
-  have machine := (F.comp F).comp A
-  have machine' := (A.comp F).comp A
-  have interval := (F.comp A).comp F
-  have interval' := (A.comp A).comp F
-  have post := ((F.comp A).comp A).comp A
-  have pre' := ((A.comp A).comp A).comp F
-  exact combine Bool.and
-    (combine Bool.or (polyNotB (polyNatLt tag tag')) (polyNotB (polyNatLt pre' post)))
-    (combine Bool.or (combine Bool.or
-      (combine Bool.or (polyNatEq tag tag') (polyNotB (polyNatEq machine machine')))
-      (polyNotB (polyNatLt (interval'.comp F) (interval.comp A))))
-      (polyNotB (polyNatLt (interval.comp F) (interval'.comp A))))
-
-private theorem polyScanJobs {test : Entry → ℕ → Bool} {w xs : List Bool → List Bool}
-    (ht : IsPolyTime fun s => test (readEntry (firstFrame (afterFrame s)))
-      (decodeNat (afterFrame (afterFrame s)))) (hw : IsPolyTime w) (hx : IsPolyTime xs) :
-    IsPolyTime fun s => scanJobs test (w s) (xs s) :=
-  polyAll2 (P := fun _ q x => decide (0 < decodeNat x) && test (readEntry q) (decodeNat x))
-    (combine Bool.and (polyNatLt (polyConst []) (polyAfterFrame.comp polyAfterFrame)) ht)
-    (polyConst []) hw hx
-
-private theorem polyCheck (m : ℕ) {x w : List Bool → List Bool} (hx : IsPolyTime x)
-    (hw : IsPolyTime w) : IsPolyTime fun s => check m (x s) (w s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have z := polyConst []
-  have base := (hx.comp F).comp F
-  have speeds := (base.comp A).comp F
-  have k := (base.comp A).comp A
-  -- In a scan, the entry and the number are the second and third fields.
-  have q := A.comp F
-  have b := A.comp A
-  have interval := (q.comp A).comp F
-  have budget := (q.comp A).comp A
-  have unchanged := polyNatEq (budget.comp F) (budget.comp A)
-  have hp := polyScanJobs (test := durationOK) (combine Bool.or (polyNotB unchanged)
-    (polyAddEq (interval.comp F) b (interval.comp A))) hw (base.comp F)
-  have hd := polyScanJobs (test := dueOK) (polyNotB (polyNatLt b (interval.comp A))) hw
-    ((hx.comp F).comp A)
-  have hcost := polyScanJobs (test := costOK) (combine Bool.or unchanged
-    (polyAddEq (budget.comp F) b (budget.comp A))) hw (hx.comp A)
-  have hu := polyAllF (P := unitSpeed) (combine Bool.and
-    (polyNatEq (A.comp F) (polyConst [true])) (polyNatEq (A.comp A) (polyConst [true]))) z speeds
-  have hb : IsPolyTime fun s => inBounds m (firstFrame s) (afterFrame s) := by
-    have machine := polyNatLt ((A.comp F).comp A) (polyConst (encodeNat m))
-    simp only [decode_encodeNat] at machine
-    exact combine Bool.and machine (polyNotB (polyNatLt F (((A.comp A).comp A).comp A)))
-  have ho := polyAll2 (P := ordered) (combine Bool.or
-    (combine Bool.or (q.comp polyIsEmpty) (b.comp polyIsEmpty))
-    (polyNatLt ((q.comp F).comp F) ((b.comp F).comp F))) z (polyPack z hw)
-    (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend hw (polyConst (delimit [])))
-  have hpair := polyAllF (P := fun c p => allF pairRaw p c) (polyAllF polyPairRaw A F) hw hw
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and hp hd) hcost)
-      (polyFrameCountEq (polyConst (encodeNat m)) speeds)) hu) (polyNatLt z k))
-      (polyAllF hb k hw)) ho) hpair
-
-private theorem polyVerify (m : ℕ) : IsPolyTime (verify m) := by
-  open Cslib.Complexity.PolynomialEncoding.StreamScan in
-    have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-    have x := polyFirstFrame.comp unframe
-    have w := polyAfterFrame.comp unframe
-    have n := polyDecodable_nat
-    have ns := polyDecodable_list n
-    have pair := polyDecodable_prod n n
-    have input : PolyDecodable UniformMachinesWeightedLateJobsInstance :=
-      polyDecodable_prod (polyDecodable_prod (polyDecodable_prod ns
-        (polyDecodable_prod (polyDecodable_list pair) n)) ns) ns
-    have cert : PolyDecodable (List Entry) :=
-      polyDecodable_list (polyDecodable_prod pair (polyDecodable_prod pair pair))
-    refine polyFromRaw (combine Bool.and (combine Bool.and (input _ x) (cert _ w))
-      (polyCheck m x w)) ?_
-    rintro ⟨a, b⟩
-    simp only [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
+private theorem check_sound (m : ℕ) (i : UniformMachinesWeightedLateJobsInstance) (c : List Entry)
+    (hc : check m i c = true) : WellFormed m i ∧ UniformMachinesWeightedLateJobsFeasible i := by
+  induction c using List.ofFnRec with
+  | h n e =>
+    have hn : n = (toMultiprocessorScheduling i.1.1).1.length := by
+      have h := hc
+      simp only [check, Bool.and_assoc, Bool.and_eq_true, decide_eq_true_eq, List.length_ofFn] at h
+      exact h.1
+    subst n
+    obtain ⟨hw, v⟩ := (check_iff m).mp hc
+    exact ⟨hw, sound hw v⟩
 
 /-! ### Certificate size and membership -/
 
-private theorem short {x : List Bool} {i : UniformMachinesWeightedLateJobsInstance}
-    {m : ℕ} (hx : bitDecode x = some i) (hw : WellFormed m i) {e : Job i → Entry}
+open PolyRaw in
+private theorem short {i : UniformMachinesWeightedLateJobsInstance} {e : Job i → Entry}
     (v : Valid i e) (small : ∀ t, (e t).1.1 = t.val ∧ (e t).2.1.1 ≤ dueDate i t ∧
       (e t).2.2.1 ≤ i.1.1.2.2) :
-    (bitEncode (List.ofFn e)).length ≤ 45 * (x.length + 1) ^ 2 := by
-  obtain ⟨ha, -⟩ := decode_pair_fields hx
-  obtain ⟨hb, hd⟩ := decode_pair_fields ha
-  obtain ⟨hp, hc⟩ := decode_pair_fields hb
-  obtain ⟨hs, hk⟩ := decode_pair_fields hc
-  have la := length_frames x
-  have lb := length_frames (firstFrame x)
-  have lc := length_frames (firstFrame (firstFrame x))
-  have ld := length_frames (afterFrame (firstFrame (firstFrame x)))
-  have jobs : i.1.1.1.length ≤ x.length :=
-    (Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hp).trans (by omega)
-  have machines : i.1.1.2.1.length ≤ x.length :=
-    (Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hs).trans (by omega)
-  have bound : i.1.1.2.2.size ≤ x.length + 1 := by
-    have h := size_decodeNat_le (afterFrame (afterFrame (firstFrame (firstFrame x))))
-    rw [Option.some.inj hk] at h
-    exact h.trans (by omega)
-  have dates := sum_le_of_decode (fun d : ℕ => d.size - 1) (fun b d h => by
-    have l := size_decodeNat_le b
-    rw [Option.some.inj h] at l
-    omega) hd
-  have data (a : Entry) (h : a ∈ List.ofFn e) : (bitEncode a).length ≤ 15 * (x.length + 1) + 7 := by
+    (bitEncode (List.ofFn e)).length ≤ 30 * ((bitEncode i).length + 1) ^ 2 := by
+  let n := (bitEncode i).length
+  have base := (length_encode_fst_le i.1).trans (length_encode_fst_le i)
+  have limits := (length_encode_snd_le i.1.1).trans base
+  have jobs : i.1.1.1.length ≤ n :=
+    (length_le_encode_list _).trans ((length_encode_fst_le i.1.1).trans base)
+  have machines : i.1.1.2.1.length ≤ n :=
+    (length_le_encode_list _).trans ((length_encode_fst_le i.1.1.2).trans limits)
+  have bound : i.1.1.2.2.size ≤ n := by
+    rw [← BinaryNatEncoding.length_bitEncode]
+    exact (length_encode_snd_le i.1.1.2).trans limits
+  have data (a : Entry) (h : a ∈ List.ofFn e) : (bitEncode a).length ≤ 15 * n + 7 := by
     obtain ⟨t, rfl⟩ := List.mem_ofFn.mp h
     obtain ⟨htag, hstart, hpre⟩ := small t
-    have htag' : (e t).1.1.size ≤ x.length := by
+    have htag' : (e t).1.1.size ≤ n := by
       rw [htag]
       exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans (t.isLt.le.trans jobs)
-    have hmachine : (e t).1.2.size ≤ x.length :=
+    have hmachine : (e t).1.2.size ≤ n :=
       (Nat.size_le.mpr Nat.lt_two_pow_self).trans ((v.machine t).le.trans machines)
-    have hdate : (dueDate i t).size ≤ x.length + 1 := by
-      have hmem : dueDate i t ∈ i.1.2 := by
-        unfold dueDate
-        rw [List.getD_eq_getElem _ _ (show t.val < i.1.2.length by rw [hw.1.1.2.2.2]; exact t.isLt)]
-        exact List.getElem_mem _
-      have hle : (dueDate i t).size - 1 ≤ (i.1.2.map fun d => d.size - 1).sum :=
-        List.le_sum_of_mem (List.mem_map_of_mem hmem)
-      have := hle.trans dates
-      omega
+    have hdate : (dueDate i t).size ≤ n := by
+      rw [← BinaryNatEncoding.length_bitEncode]
+      refine (length_encode_getD_le i.1.2 t 0).trans ?_
+      simpa [BinaryNatEncoding.length_bitEncode] using
+        (length_encode_snd_le i.1).trans (length_encode_fst_le i)
     have h₁ := (Nat.size_le_size hstart).trans hdate
     have h₂ := (Nat.size_le_size (v.deadline t)).trans hdate
     have h₃ := (Nat.size_le_size hpre).trans bound
     have h₄ := (Nat.size_le_size (v.budget t)).trans bound
-    change (delimit (bitEncode (e t).1) ++ (delimit (bitEncode (e t).2.1) ++
-      bitEncode (e t).2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
+    simp only [length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have h := MaximumWeightConnectedSubgraph.length_encode_list_le _ _ data
+  have h := length_encode_list_le _ _ data
   rw [List.length_ofFn] at h
-  exact h.trans ((Nat.mul_le_mul_right _ jobs).trans (by ring_nf; omega))
+  exact h.trans ((Nat.mul_le_mul_right _ jobs).trans (by dsimp [n]; ring_nf; omega))
 
 -- The same verifier also works for zero machines, but the problem asks for positive `m`.
 /-- **IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs
@@ -536,18 +320,18 @@ certificate checkable in polynomial time (extending NP membership to `m = 0` is 
 public theorem parallelMachinesWeightedLateJobs_mem_NP (m : ℕ) :
     parallelMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 45 * (Polynomial.X + 1) ^ 2, verify m, polyVerify m, fun x => ?_⟩
-  cases hx : bitDecode (α := UniformMachinesWeightedLateJobsInstance) x with
-  | none => simp [parallelMachinesWeightedLateJobsDec, verify, hx]
-  | some i =>
-    simp only [parallelMachinesWeightedLateJobsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨e, v, small⟩ := complete hw hf
-      refine ⟨bitEncode (List.ofFn e), by simpa using short hx hw v small, ?_⟩
-      have h := (check_iff hx (bitDecode_bitEncode (List.ofFn e)) m).mpr ⟨hw, v⟩
-      simp [verify, hx, bitDecode_bitEncode, h]
-    · rintro ⟨w, -, hv⟩
-      exact check_sound hx hv
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed m i ∧ UniformMachinesWeightedLateJobsFeasible i)
+    ?_ ?_ ?_ ?_ ?_ (polyCheck m) (check_sound m) (Polynomial.C 30 * (Polynomial.X + 1) ^ 2) ?_
+  · repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  · repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  · repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  · repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  · intro x
+    cases hx : bitDecode (α := UniformMachinesWeightedLateJobsInstance) x <;>
+      simp [parallelMachinesWeightedLateJobsDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨e, v, small⟩ := complete hw hf
+    exact ⟨List.ofFn e, (check_iff m).mpr ⟨hw, v⟩, by simpa using short v small⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs
