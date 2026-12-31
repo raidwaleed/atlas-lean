@@ -39,9 +39,9 @@ example : check ([(0, 0), (0, 0)], 1, 0)
 example : check ([(0, 0), (0, 0)], 1, 0)
     (2, [(1, (0, 0), (0, 0), 0), (1, (0, 0), (0, 0), 0)]) = false := by decide
 
--- The actual bit-string verifier accepts the empty schedule but not a truncated certificate.
-example : verify (bitEncode (([], 1, 0) : Inst), bitEncode ((0, []) : Cert)) = true := by decide
-example : verify (bitEncode (([], 1, 0) : Inst), [true]) = false := by decide
+-- The empty schedule passes the check; a truncated certificate fails to decode.
+example : check ([], 1, 0) (0, []) = true := by decide
+example : bitDecode (α := Cert) [true] = none := by decide
 
 example : twoProcessorFlowShopBoundedBufferDec ∈ Cslib.Complexity.NP :=
   twoProcessorFlowShopBoundedBuffer_mem_NP

@@ -10,10 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopBoundedBufferDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.List.OfFn
@@ -29,14 +27,14 @@ capacity bound. This avoids a loop up to the binary deadline or the buffer bound
 Each row carries a job index, both start/finish pairs and a slot number. To ensure coverage
 even for identical jobs, the verifier requires a row for `k - 1` whenever `k` is a positive
 row index or the positive job count. It checks all rows, but does not require unique indices:
-picking any one row per job works. The constructed certificate has one row per job and at
-most `46 (|x| + 1)²` bits on input `x`.
+picking any one row per job works. For a well-formed feasible instance with canonical
+encoding `x`, the constructed certificate has one row per job and at most `46 (|x| + 1)²` bits.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopBoundedBuffer
 
-open MetaMathlibExt BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding Decoded FrameLoop
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
 
 /-! ### Assigning slots to waiting intervals -/
@@ -182,9 +180,9 @@ private theorem sound {i : Inst} {w : Cert} (h : check i w = true) :
 
 /-! ### Constructing a short certificate -/
 
-private theorem complete {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (h : TwoProcessorFlowShopBoundedBufferFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 46 * (x.length + 1) ^ 2 ∧ check i w = true := by
+private theorem complete {i : Inst} (hw : WellFormed i)
+    (h : TwoProcessorFlowShopBoundedBufferFeasible i) :
+    ∃ w : Cert, (bitEncode w).length ≤ 46 * ((bitEncode i).length + 1) ^ 2 ∧ check i w = true := by
   obtain ⟨s, t, ⟨his, hit, hs, ht, _, hd, hp⟩, hb⟩ := h
   let l (j : Fin i.1.length) := s j + (i.1.get j).1
   let r (j : Fin i.1.length) := t j + (i.1.get j).2
@@ -192,19 +190,12 @@ private theorem complete {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
   let f (j : Fin i.1.length) : Row := (j.val, (s j, l j), (t j, r j), c j)
   let C := List.ofFn f
   refine ⟨(i.1.length, C), ?_, ?_⟩
-  · have hn := decoded_fst_list_length_le hx
-    obtain ⟨hd', hb'⟩ := decode_pair_fields (decode_pair_fields hx).2
-    have hD := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame (afterFrame x))
-    have hB := Cslib.Complexity.FramedCNF.length_normalizeNat_le (afterFrame (afterFrame x))
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat] at hD hB
-    rw [Option.some.inj hd'] at hD
-    rw [Option.some.inj hb'] at hB
-    have := length_frames x
-    have := length_frames (afterFrame x)
-    have hl : (bitEncode C).length ≤ listSize x.length (15 * (x.length + 1) + 7) := by
-      refine list_bound (by simpa [C] using hn) ?_
-      intro p hmem
+  · let n := (bitEncode i).length
+    have ⟨hn, hD, hB⟩ : i.1.length ≤ n ∧ i.2.1.size ≤ n ∧ i.2.2.size ≤ n := by
+      have := length_le_length_bitEncode i.1
+      simp only [n, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    have hrow (p : Row) (hmem : p ∈ C) : (bitEncode p).length ≤ 15 * n + 7 := by
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hmem
       have htime {k : ℕ} (hk : k ≤ i.2.1) := (Nat.size_le_size hk).trans hD
       have hs₁ := htime ((Nat.le_add_right _ _).trans (hd j).1)
@@ -215,10 +206,10 @@ private theorem complete {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
       have hindex := size_le_self j.val
       simp only [f, l, r, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       omega
+    have hl := (length_bitEncode_list_le hrow).trans
+      (Nat.mul_le_mul_right _ (show C.length ≤ n by simpa [C] using hn))
     rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    have := size_le_self i.1.length
-    unfold listSize at hl
-    nlinarith
+    nlinarith only [hl, (size_le_self i.1.length).trans hn]
   · have hpred (k : ℕ) (hk : k ≤ i.1.length) : predOk C k = true := by
       cases k with
       | zero => simp [predOk]
@@ -256,78 +247,33 @@ private theorem complete {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
 
 /-! ### Polynomial-time checks on decoded rows -/
 
--- Executable form of the decoded check for bit-string examples.
-private def verify (q : List Bool × List Bool) : Bool :=
-  match bitDecode q.1, bitDecode q.2 with
-  | some i, some w => check i w
-  | _, _ => false
-
-private theorem checkPoly : DecodedInputTests.Checks
-    (fun z : Inst × Cert => check z.1 z.2 = true) := by
-  have pred {α : Type} [BitstringEncoding α] {rows : α → List Row} {k : α → ℕ}
-      (hr : Readable rows) (hk : Readable k) : Test fun z => predOk (rows z) (k z) = true := by
-    simp only [predOk, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true]
-    apply Test.or (Test.eq hk (.const 0))
-    apply Test.ex hr
-    exact Test.eq (Readable.input.snd.fst.add (.const 1)) hk.lift
-  have h : Readable (fun z : Inst × Cert => z) := .input
-  have jobs := h.fst.fst
-  have rows := h.snd.snd
-  change Test (fun z : Inst × Cert => check z.1 z.2 = true)
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  apply Test.and (((Test.lt (.const 0) h.fst.snd.fst).and (Test.eq h.snd.fst jobs.len)).and
-    (pred rows h.snd.fst))
-  apply Test.all rows
-  have p : Readable (fun z : (Inst × Cert) × Row => z.2) := Readable.input.snd
-  apply Test.and
-  · apply Test.and (pred rows.lift p.fst)
-    apply Test.and (Test.lt p.fst jobs.len.lift)
-    have job := jobs.lift.get p.fst (0, 0)
-    have a := p.snd.fst
-    have b := p.snd.snd.fst
-    simp only [timesOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      decide_eq_false_iff_not, not_lt]
-    have durations := (Test.eq (a.fst.add job.fst) a.snd).and (Test.eq (b.fst.add job.snd) b.snd)
-    exact ((durations.and (Test.le a.snd b.fst)).and (Test.le b.snd h.fst.snd.fst.lift)).and
-      ((Test.eq a.snd b.fst).or (Test.lt p.snd.snd.snd h.fst.snd.snd.lift))
-  · apply Test.all rows.lift
-    have sep {α : Type} [BitstringEncoding α] {a b : α → ℕ × ℕ}
-        (ha : Readable a) (hb : Readable b) : Test fun z => separate (a z) (b z) = true := by
-      simp only [separate, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-        decide_eq_false_iff_not, not_lt]
-      exact ((Test.lt ha.fst hb.fst).and (Test.le ha.snd hb.fst)).or
-        ((Test.lt hb.fst ha.fst).and (Test.le hb.snd ha.fst))
-    have q : Readable (fun z : ((Inst × Cert) × Row) × Row => z.2) := Readable.input.snd
-    have a := p.snd.fst.lift (β := Row)
-    have b := p.snd.snd.fst.lift (β := Row)
-    have c := q.snd.fst
-    have d := q.snd.snd.fst
-    simp only [compatible, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      decide_eq_false_iff_not, not_lt]
-    apply Test.or (Test.eq p.fst.lift q.fst)
-    apply Test.and ((sep a c).and (sep b d))
-    have diff := (Test.eq p.snd.snd.snd.lift q.snd.snd.snd).not
-    exact (((diff.or (Test.eq a.snd b.fst)).or (Test.eq c.snd d.fst)).or
-      (Test.le b.fst c.snd)).or (Test.le d.fst a.snd)
+private theorem checkPoly : PolyRaw (fun z : Inst × Cert => check z.1 z.2) := by
+  unfold check predOk timesOk compatible separate
+  fun_prop
 
 /-- **TWO-PROCESSOR FLOW-SHOP WITH BOUNDED BUFFER belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem twoProcessorFlowShopBoundedBuffer_mem_NP :
     twoProcessorFlowShopBoundedBufferDec ∈ Cslib.Complexity.NP := by
   classical
+  have cn := polyCanonical_nat
+  have ct := polyCanonical_prod cn cn
+  have ci : PolyCanonical Inst := polyCanonical_prod (polyCanonical_list ct) ct
+  have cr : PolyCanonical Row := polyCanonical_prod cn (polyCanonical_prod ct
+    (polyCanonical_prod ct cn))
+  have cc : PolyCanonical Cert := polyCanonical_prod cn (polyCanonical_list cr)
   have hn := polyDecodable_nat
   have ht := polyDecodable_prod hn hn
   have hi : PolyDecodable Inst := polyDecodable_prod (polyDecodable_list ht) ht
   have hr : PolyDecodable Row := polyDecodable_prod hn (polyDecodable_prod ht
     (polyDecodable_prod ht hn))
   have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_list hr)
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ TwoProcessorFlowShopBoundedBufferFeasible i)
-    (check := fun i w => check i w = true) hi hc (Polynomial.C 46 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ => sound) ?_
+  refine mem_NP_of_polyRaw ci hi cc hc
+    (P := fun i => WellFormed i ∧ TwoProcessorFlowShopBoundedBufferFeasible i)
+    (fun x => ?_) checkPoly (fun _ _ => sound) (Polynomial.C 46 * (Polynomial.X + 1) ^ 2) ?_
   · cases hx : bitDecode (α := Inst) x <;> simp [twoProcessorFlowShopBoundedBufferDec, hx]
-  · intro x i hx hg
-    obtain ⟨w, hlen, hw⟩ := complete hx hg.1 hg.2
+  · intro i hg
+    obtain ⟨w, hlen, hw⟩ := complete hg.1 hg.2
     exact ⟨w, hw, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopBoundedBuffer
