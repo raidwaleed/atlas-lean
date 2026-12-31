@@ -197,6 +197,20 @@ theorem prefixMonoid_fg (rels : List (Word n)) : (prefixMonoid rels).FG := by
   rw [hprefixes]
   exact List.finite_toSet _
 
+-- A homomorphism from the free group to the integers that kills every prefix of every
+-- relator but not `w` separates `w` from the prefix monoid.
+private theorem not_prefixMembership_of_lift {rels : List (Word n)} (f : Fin n → Multiplicative ℤ)
+    (hf : ∀ r ∈ rels, ∀ p, p <+: r → FreeGroup.lift f (FreeGroup.mk p) = 1) {w : Word n}
+    (hw : FreeGroup.lift f (FreeGroup.mk w) ≠ 1) : ¬ prefixMembership rels w := by
+  have hrel : ∀ r ∈ relatorSet rels, FreeGroup.lift f r = 1 := by
+    rintro _ ⟨r, hr, rfl⟩
+    exact hf r hr r List.prefix_rfl
+  have hle : prefixMonoid rels ≤ MonoidHom.mker (PresentedGroup.toGroup hrel) := by
+    refine Submonoid.closure_le.mpr ?_
+    rintro _ ⟨p, ⟨r, hr, hp⟩, rfl⟩
+    exact hf r hr p hp
+  exact fun hmem ↦ hw (hle hmem)
+
 /-- **A relator and its free reduction can give different prefix monoids.** On the single
 generator $a$ (the generator $0$), the one-relator presentations whose relators are $a a^{-1}$ and
 the empty word, the free reduction of $a a^{-1}$, have the same relator set in the free group on
@@ -213,29 +227,16 @@ theorem prefixMembership_unreduced_relator :
       prefixMembership ([[(0, true), (0, false)]] : List (Word 1)) [(0, true)] ∧
       ¬ prefixMembership ([[]] : List (Word 1)) [(0, true)] := by
   refine ⟨?_, ?_, ?_⟩
-  · have hred : FreeGroup.mk ([(0, true), (0, false)] : Word 1) = FreeGroup.mk [] := by
-      rw [← FreeGroup.one_eq_mk,
-        show ([(0, true), (0, false)] : Word 1) = [(0, true)] ++ [(0, false)] from rfl,
-        ← FreeGroup.mul_mk, FreeGroup.mk_eq_of, FreeGroup.mk_eq_inv_of, mul_inv_cancel]
+  · have hred : FreeGroup.mk ([(0, true), (0, false)] : Word 1) = FreeGroup.mk [] :=
+      FreeGroup.Red.exact.mpr (FreeGroup.join_red_of_step FreeGroup.Red.Step.cons_not)
     simp only [relatorSet, List.mem_singleton, Set.ofPred_eq_eq_singleton, Set.image_singleton,
       hred]
   · exact Submonoid.subset_closure
       ⟨[(0, true)], ⟨_, List.mem_singleton_self _, ⟨[(0, false)], rfl⟩⟩, rfl⟩
-  · intro hmem
-    let f : Fin 1 → Multiplicative ℤ := fun _ ↦ Multiplicative.ofAdd 1
-    have hrel : ∀ r ∈ relatorSet ([[]] : List (Word 1)), FreeGroup.lift f r = 1 := by
-      rintro _ ⟨r, hr, rfl⟩
-      rw [List.mem_singleton.mp hr, ← FreeGroup.one_eq_mk, map_one]
-    let φ := PresentedGroup.toGroup hrel
-    have hφ (x : FreeGroup (Fin 1)) : φ (PresentedGroup.mk _ x) = FreeGroup.lift f x := rfl
-    have hle : prefixMonoid ([[]] : List (Word 1)) ≤ MonoidHom.mker φ := by
-      refine Submonoid.closure_le.mpr ?_
-      rintro _ ⟨p, ⟨r, hr, hp⟩, rfl⟩
-      rw [List.mem_singleton.mp hr, List.prefix_nil] at hp
-      rw [SetLike.mem_coe, MonoidHom.mem_mker, hp, hφ, ← FreeGroup.one_eq_mk, map_one]
-    have hone := hle hmem
-    rw [MonoidHom.mem_mker, hφ, FreeGroup.mk_eq_of, FreeGroup.lift_apply_of] at hone
-    exact absurd hone (by simp [f])
+  · refine not_prefixMembership_of_lift (fun _ ↦ Multiplicative.ofAdd 1) (fun r hr p hp ↦ ?_)
+      (by simp [FreeGroup.lift_mk])
+    rw [List.mem_singleton.mp hr, List.prefix_nil] at hp
+    simp [hp, FreeGroup.lift_mk]
 
 /-- **Two presentations of one group with different prefix monoids.** On the generators $a$ and
 $b$ (the generators $0$ and $1$), the relators $a b b a^{-1}$ and $b b$ have the same normal
@@ -266,41 +267,18 @@ theorem prefixMembership_conj_relator :
       hconj]
     set x : FreeGroup (Fin 2) := FreeGroup.mk [(1, true), (1, true)]
     set g : FreeGroup (Fin 2) := FreeGroup.of 0
-    refine le_antisymm (Subgroup.normalClosure_le_normal ?_) (Subgroup.normalClosure_le_normal ?_)
-    · rw [Set.singleton_subset_iff]
-      exact (Subgroup.normalClosure_normal).conj_mem x (Subgroup.subset_normalClosure rfl) g
-    · rw [Set.singleton_subset_iff]
-      have h := (Subgroup.normalClosure_normal (s := {g * x * g⁻¹})).conj_mem (g * x * g⁻¹)
-        (Subgroup.subset_normalClosure rfl) g⁻¹
-      simpa [mul_assoc] using h
+    refine le_antisymm (Subgroup.normalClosure_le_normal (Set.singleton_subset_iff.mpr ?_))
+      (Subgroup.normalClosure_le_normal (Set.singleton_subset_iff.mpr ?_))
+    · exact (Subgroup.normalClosure_normal).conj_mem x (Subgroup.subset_normalClosure rfl) g
+    · simpa [mul_assoc] using (Subgroup.normalClosure_normal (s := {g * x * g⁻¹})).conj_mem
+        (g * x * g⁻¹) (Subgroup.subset_normalClosure rfl) g⁻¹
   · exact Submonoid.subset_closure ⟨[(0, true)], ⟨_, List.mem_singleton_self _,
       ⟨[(1, true), (1, true), (0, false)], rfl⟩⟩, rfl⟩
-  · intro hmem
-    let f : Fin 2 → Multiplicative ℤ := fun i ↦ if i = 0 then Multiplicative.ofAdd 1 else 1
-    have hrel : ∀ r ∈ relatorSet ([[(1, true), (1, true)]] : List (Word 2)),
-        FreeGroup.lift f r = 1 := by
-      rintro _ ⟨r, hr, rfl⟩
-      rw [List.mem_singleton.mp hr,
-        show ([(1, true), (1, true)] : Word 2) = [(1, true)] ++ [(1, true)] from rfl,
-        ← FreeGroup.mul_mk, FreeGroup.mk_eq_of, map_mul, FreeGroup.lift_apply_of]
-      simp [f]
-    let φ := PresentedGroup.toGroup hrel
-    have hφ (x : FreeGroup (Fin 2)) : φ (PresentedGroup.mk _ x) = FreeGroup.lift f x := rfl
-    have hle : prefixMonoid ([[(1, true), (1, true)]] : List (Word 2)) ≤ MonoidHom.mker φ := by
-      refine Submonoid.closure_le.mpr ?_
-      rintro _ ⟨p, ⟨r, hr, hp⟩, rfl⟩
-      rw [List.mem_singleton.mp hr, ← List.mem_inits] at hp
-      rw [SetLike.mem_coe, MonoidHom.mem_mker, hφ]
-      simp only [List.inits, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl
-      · rw [← FreeGroup.one_eq_mk, map_one]
-      · rw [FreeGroup.mk_eq_of, FreeGroup.lift_apply_of]
-        simp [f]
-      · rw [show ([(1, true), (1, true)] : Word 2) = [(1, true)] ++ [(1, true)] from rfl,
-          ← FreeGroup.mul_mk, FreeGroup.mk_eq_of, map_mul, FreeGroup.lift_apply_of]
-        simp [f]
-    have hone := hle hmem
-    rw [MonoidHom.mem_mker, hφ, FreeGroup.mk_eq_of, FreeGroup.lift_apply_of] at hone
-    exact absurd hone (by simp [f])
+  · refine not_prefixMembership_of_lift
+      (fun i ↦ if i = 0 then Multiplicative.ofAdd 1 else 1) (fun r hr p hp ↦ ?_)
+      (by simp [FreeGroup.lift_mk])
+    rw [List.mem_singleton.mp hr, ← List.mem_inits] at hp
+    simp only [List.inits, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl <;> simp [FreeGroup.lift_mk]
 
 end Cslib.Decidability.PrefixMembership
