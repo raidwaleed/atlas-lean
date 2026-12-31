@@ -12,6 +12,7 @@ automata whose state diagram has no cycles except self-loops, while it is decida
 - [Initialized Automaton](initialized-automaton.md)
 - [Distributed Automata Data](distributed-automata-data.md)
 - [Distributed automata](distributed-automata.md)
+- [A monovisioned distributed automaton that accepts a graph accepts a directed path](monovisioned-automata-accept-a-directed-path.md)
 - [Emptiness of distributed automata is undecidable, already on directed paths](emptiness-of-distributed-automata-is-undecidable.md)
 - [Quasi-acyclic distributed automata are closed under union and intersection](quasi-acyclic-distributed-automata-are-closed-under-union-and-intersection.md)
 - [Emptiness of quasi-acyclic distributed automata is undecidable](emptiness-of-quasi-acyclic-automata-is-undecidable.md)
