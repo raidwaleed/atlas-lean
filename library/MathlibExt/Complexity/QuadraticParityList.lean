@@ -26,25 +26,40 @@ private lemma sqmean {n : ℕ} (f : BoolCube n → ℝ) (S : Finset (Fin n)) :
   rw [sq, ← boolFourierCoeff_boolConv,boolFourierCoeff_eq_expect]
 
 /-- **Exact parity list size for a binary quadratic phase.**
-Let $f$ be a sign table on $n$ bits such that for every shift $y$ the function
+Let $f$ be a real function on $n$ bits such that for every shift $y$ the function
 $x\mapsto f(x)f(xy)$ is a signed parity, where multiplication of words means multiplying
 their signs coordinatewise. This is the translation-derivative condition of a quadratic
-phase. Let $R$ be the directions where that derivative is constant over all $x$. Each
-nonzero uniform parity correlation has square $|R|/2^n$. In particular the number of
-parities having nonzero correlation with $f$, times $|R|$, is exactly $2^n$.
+phase. It already forces $f$ to be a sign table: at the identity shift it gives
+$f(x)^2=\pm1$, hence $f(x)^2=1$. Let $R$ be the directions where that derivative is
+constant over all $x$. Each nonzero uniform parity correlation has square $|R|/2^n$. In
+particular the number of parities having nonzero correlation with $f$, times $|R|$, is exactly
+$2^n$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Propositions 6.27–6.28, p. 152, concern preservation of bentness;
 Proposition 6.50, p. 162, gives the degree drop under translation differences. Exercise 6.19,
 p. 165, asks for a bentness characterization from quadratic normal form. The exact parity list
 size under the translation-derivative hypothesis is proved here. -/
-theorem quadratic_parity_list {n : ℕ} (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1)
+theorem quadratic_parity_list {n : ℕ} (f : BoolCube n → ℝ)
     (quadratic : ∀ y, ∃ (b : Bool) (T : Finset (Fin n)), ∀ x,
       f x * f (cubeMul x y) = cubeVal b * cubeChi n T x) :
     let R := univ.filter fun y => ∀ u v, f u*f (cubeMul u y) = f v*f (cubeMul v y)
     let L := univ.filter fun S => boolFourierCoeff n f S ≠ 0
     (∀ S ∈ L, boolFourierCoeff n f S^2 = R.card/(2:ℝ)^n) ∧ L.card*R.card = 2^n := by
   classical
+  have sg : ∀ x, f x = 1 ∨ f x = -1 := by
+    intro x
+    obtain ⟨b, T, h⟩ := quadratic (fun _ => true)
+    have hx := h x
+    have e : cubeMul x (fun _ => true) = x := by funext i; simp [cubeMul]
+    rw [e] at hx
+    have hb : cubeVal b = 1 ∨ cubeVal b = -1 := by cases b <;> simp [cubeVal]
+    have hsq : f x * f x = 1 ∨ f x * f x = -1 := by
+      rcases hb with hb | hb <;> rcases cubeChi_eq_one_or_neg_one T x with hc | hc <;>
+        rw [hb, hc] at hx <;> norm_num at hx <;> simp [hx]
+    rcases hsq with hsq | hsq
+    · exact mul_self_eq_one_iff.mp hsq
+    · nlinarith [mul_self_nonneg (f x)]
   intro R L
   have ac y : boolConv f f y = 𝔼 x, f x * f (cubeMul x y) := by simp [boolConv,cubeMul_comm y]
   have zero y (out : y ∉ R) : boolConv f f y = 0 := by

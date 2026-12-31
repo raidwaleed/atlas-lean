@@ -35,24 +35,29 @@ private lemma quadratic {A B C : ℝ} : (∀ x y : ℝ, 0 ≤ A*x^2+B*x*y+C*y^2)
       nlinarith only [sq_nonneg (2*A*x+B*y),mul_nonneg (sub_nonneg.mpr b) (sq_nonneg y)]
 
 /-- **A moment criterion for allowed noise in affine fourth-moment tests.**
-Let $X$ be a real input drawn from a finite nonempty uniform seed set, with mean zero
-and second moment one. Write $s=\mathbb E X^3$ and $t=\mathbb E X^4$. For any real
-multiplier $r$, all affine tests satisfy $\mathbb E(a+rbX)^4\le(a^2+b^2)^2$ if and only
-if $A=2-6r^2$ and $C=1-r^4t$ are nonnegative and $(4r^3s)^2\le4AC$. In particular, if
-the third moment vanishes, only $3r^2\le1$ and $r^4t\le1$ are needed.
+Let $X$ be a real input drawn from a finite uniform seed set, with mean zero
+and second moment one (the second-moment condition forces the seed set to be nonempty).
+Write $s=\mathbb E X^3$ and $t=\mathbb E X^4$. For any real multiplier $r$, all affine tests
+satisfy $\mathbb E(a+rbX)^4\le(a^2+b^2)^2$ if and only if $A=2-6r^2$ and $C=1-r^4t$ are
+nonnegative and $(4r^3s)^2\le4AC$. In particular, if the third moment vanishes, only
+$3r^2\le1$ and $r^4t\le1$ are needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, Proposition 10.12, p. 289, and the polynomial comparison in Proposition
 9.16, p. 257. The book gives the symmetric-input criterion and a polynomial comparison for a
 fair bit. The criterion using a possibly nonzero third moment and either sign of the multiplier
 is proved here. -/
-theorem quartic_noise_criterion {R : Type*} [Fintype R] [Nonempty R] (X : R → ℝ)
+theorem quartic_noise_criterion {R : Type*} [Fintype R] (X : R → ℝ)
     (center : (𝔼 i, X i) = 0) (unit : (𝔼 i, X i ^ 2) = 1) (r : ℝ) :
     let s := 𝔼 i, X i ^ 3
     let t := 𝔼 i, X i ^ 4
     let good := ∀ a b : ℝ, (𝔼 i, (a+r*b*X i)^4) ≤ (a^2+b^2)^2
     (good ↔ 0 ≤ 2-6*r^2 ∧ 0 ≤ 1-r^4*t ∧ (4*r^3*s)^2 ≤ 4*(2-6*r^2)*(1-r^4*t)) ∧
       (s=0 → (good ↔ 3*r^2≤1 ∧ r^4*t≤1)) := by
+  have : Nonempty R := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp [Finset.univ_eq_empty] at unit
   intro s t good
   let A := 2-6*r^2; let B := -(4*r^3*s); let C := 1-r^4*t
   have id (a b : ℝ) : (a^2+b^2)^2 - (𝔼 i,(a+r*b*X i)^4) = b^2*(A*a^2+B*a*b+C*b^2) := by
