@@ -224,113 +224,34 @@ private lemma chapter9AltOddRecip_zero : chapter9AltOddRecip 0 = 1 := by
     Nat.cast_one, one_mul]
   norm_num
 
-private lemma chapter9S1_term (n k : ℕ) (hk : k ≤ n) :
-    (2 * (n : ℝ) + 3)
-          * ((-1 : ℝ) ^ k * (((n + 1).choose k : ℕ) : ℝ)
-            / (((2 * k + 1 : ℕ)) : ℝ))
-      - 2 * ((n : ℝ) + 1)
-          * ((-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / (((2 * k + 1 : ℕ)) : ℝ))
-      = (-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ) := by
-  have hpos : (0 : ℝ) < (((2 * k + 1 : ℕ)) : ℝ) := by
-    exact_mod_cast Nat.succ_pos (2 * k)
-  have hne : ((((2 * k + 1 : ℕ))) : ℝ) ≠ 0 := ne_of_gt hpos
-  have hCnat : n.choose k * (n + 1) = (n + 1).choose k * (n + 1 - k) :=
-    Nat.choose_mul_succ_eq n k
-  have hC : ((n.choose k : ℕ) : ℝ) * ((n : ℝ) + 1)
-      = ((((n + 1).choose k : ℕ)) : ℝ) * ((((n + 1 - k : ℕ))) : ℝ) := by
-    exact_mod_cast hCnat
-  have hsub : ((((n + 1 - k : ℕ))) : ℝ) = (n : ℝ) + 1 - (k : ℝ) := by
-    rw [Nat.cast_sub (by omega : k ≤ n + 1)]
-    push_cast
-    ring
-  rw [hsub] at hC
-  have h2k1 : ((((2 * k + 1 : ℕ))) : ℝ) = 2 * (k : ℝ) + 1 := by
-    push_cast
-    ring
-  have hmain : (2 * (n : ℝ) + 3) * ((((n + 1).choose k : ℕ)) : ℝ)
-      - 2 * ((n : ℝ) + 1) * (((n.choose k : ℕ)) : ℝ)
-      = ((((n + 1).choose k : ℕ)) : ℝ) * (2 * (k : ℝ) + 1) := by
-    linear_combination -2 * hC
-  have hLHS :
-      (2 * (n : ℝ) + 3)
-            * ((-1 : ℝ) ^ k * (((n + 1).choose k : ℕ) : ℝ)
-              / (((2 * k + 1 : ℕ)) : ℝ))
-        - 2 * ((n : ℝ) + 1)
-            * ((-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-              / (((2 * k + 1 : ℕ)) : ℝ))
-        = ((-1 : ℝ) ^ k
-            * ((2 * (n : ℝ) + 3) * ((((n + 1).choose k : ℕ)) : ℝ)
-              - 2 * ((n : ℝ) + 1) * (((n.choose k : ℕ)) : ℝ)))
-          / ((((2 * k + 1 : ℕ))) : ℝ) := by
-    field_simp
-  rw [hLHS, hmain, h2k1]
-  field_simp
-
-private lemma chapter9AltBinomSum_zero (m : ℕ) (hm : m ≠ 0) :
-    ∑ k ∈ Finset.range (m + 1), (-1 : ℝ) ^ k * (m.choose k : ℝ) = 0 := by
-  have h := add_pow (-1 : ℝ) 1 m
-  simp only [neg_add_cancel, one_pow, mul_one] at h
-  rw [zero_pow hm] at h
-  exact h.symm
+/-- For every natural number `n` and every `d : ℕ → ℝ`, write
+`S m = ∑ k ∈ range (m + 1), (-1) ^ k * C(m, k) / d k`, where `C(m, k)` is the binomial coefficient
+and division by zero is zero. Then `(2 * n + 3) * S (n + 1) - 2 * (n + 1) * S n` equals
+`∑ k ∈ range (n + 2), (-1) ^ k * C(n + 1, k) / d k * (2 * k + 1)`. -/
+private lemma chapter9AltBinomDiv_step (n : ℕ) (d : ℕ → ℝ) :
+    (2 * (n : ℝ) + 3) * (∑ k ∈ range (n + 2), (-1 : ℝ) ^ k * ((n + 1).choose k : ℝ) / d k)
+        - 2 * ((n : ℝ) + 1) * (∑ k ∈ range (n + 1), (-1 : ℝ) ^ k * (n.choose k : ℝ) / d k)
+      = ∑ k ∈ range (n + 2),
+          (-1 : ℝ) ^ k * ((n + 1).choose k : ℝ) / d k * ((2 * k + 1 : ℕ) : ℝ) := by
+  have hext : (∑ k ∈ range (n + 1), (-1 : ℝ) ^ k * (n.choose k : ℝ) / d k)
+      = ∑ k ∈ range (n + 2), (-1 : ℝ) ^ k * (n.choose k : ℝ) / d k := by
+    simp [sum_range_succ _ (n + 1)]
+  rw [hext, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hc := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_mul_succ_eq n k)
+  rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (mem_range_succ_iff.mp hk)] at hc
+  push_cast at hc ⊢
+  linear_combination -2 * (-1 : ℝ) ^ k * (d k)⁻¹ * hc
 
 private lemma chapter9AltOddRecip_succ (n : ℕ) :
     chapter9AltOddRecip (n + 1)
       = 2 * (n + 1) / (2 * n + 3) * chapter9AltOddRecip n := by
-  have hne : (2 : ℝ) * n + 3 ≠ 0 := by positivity
-  have h0 : (2 * (n : ℝ) + 3) * chapter9AltOddRecip (n + 1)
-      - 2 * ((n : ℝ) + 1) * chapter9AltOddRecip n = 0 := by
-    unfold chapter9AltOddRecip
-    have hCtop0 : n.choose (n + 1) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    have htop0 : (-1 : ℝ) ^ (n + 1) * ((n.choose (n + 1) : ℕ) : ℝ)
-        / ((((2 * (n + 1) + 1 : ℕ))) : ℝ) = 0 := by
-      simp only [hCtop0, Nat.cast_zero, mul_zero, zero_div]
-    have hext : (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ))
-        = ∑ k ∈ Finset.range (n + 1 + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) := by
-      have h := Finset.sum_range_succ
-        (fun k => (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-          / ((((2 * k + 1 : ℕ))) : ℝ)) (n + 1)
-      simp only [htop0, add_zero] at h
-      exact h.symm
-    rw [hext, Finset.mul_sum, Finset.mul_sum,
-      ← Finset.sum_sub_distrib]
-    have hsum : (∑ k ∈ Finset.range (n + 1 + 1),
-          ((2 * (n : ℝ) + 3)
-              * ((-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ)
-                / ((((2 * k + 1 : ℕ))) : ℝ))
-            - 2 * ((n : ℝ) + 1)
-              * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-                / ((((2 * k + 1 : ℕ))) : ℝ))))
-        = ∑ k ∈ Finset.range (n + 1 + 1),
-          (-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-      by_cases hkn : k ≤ n
-      · exact chapter9S1_term n k hkn
-      · have hkeq : k = n + 1 := by omega
-        subst hkeq
-        simp only [Nat.choose_self, hCtop0, Nat.cast_one, Nat.cast_zero,
-          mul_zero, zero_div, mul_one]
-        have hpos3 : (0 : ℝ) < 2 * (n : ℝ) + 3 := by positivity
-        have hne3 : (2 : ℝ) * n + 3 ≠ 0 := ne_of_gt hpos3
-        have h2k : ((((2 * (n + 1) + 1 : ℕ))) : ℝ)
-            = 2 * (n : ℝ) + 3 := by
-          push_cast
-          ring
-        rw [h2k]
-        field_simp
-        ring
-    rw [hsum]
-    exact chapter9AltBinomSum_zero (n + 1) (by omega)
+  have h0 : ∑ k ∈ range (n + 2), (-1 : ℝ) ^ k * ((n + 1).choose k : ℝ) = 0 := by
+    exact_mod_cast Int.alternating_sum_range_choose_of_ne n.succ_ne_zero
   have h1 : (2 * (n : ℝ) + 3) * chapter9AltOddRecip (n + 1)
-      = 2 * ((n : ℝ) + 1) * chapter9AltOddRecip n := by
-    linarith
+      - 2 * ((n : ℝ) + 1) * chapter9AltOddRecip n = 0 :=
+    (chapter9AltBinomDiv_step n fun k => ((2 * k + 1 : ℕ) : ℝ)).trans <|
+      (Finset.sum_congr rfl fun k _ => div_mul_cancel₀ _ (by positivity)).trans h0
   field_simp
   linear_combination h1
 
@@ -410,146 +331,17 @@ private lemma chapter9CentralHarmonic_succ (n : ℕ) :
   rw [hC, hH]
   field_simp
 
-private lemma chapter9S2_term (n k : ℕ) (hk : k ≤ n) :
-    (2 * (n : ℝ) + 3)
-          * ((-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-        - 2 * ((n : ℝ) + 1)
-          * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-        - 2 * ((n : ℝ) + 1) / (2 * (n : ℝ) + 3)
-          * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ))
-      = (-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ)
-        / (2 * (n : ℝ) + 3) := by
-  have hpos : (0 : ℝ) < (((2 * k + 1 : ℕ)) : ℝ) := by
-    exact_mod_cast Nat.succ_pos (2 * k)
-  have hne : ((((2 * k + 1 : ℕ))) : ℝ) ≠ 0 := ne_of_gt hpos
-  have hne3 : (2 : ℝ) * n + 3 ≠ 0 := by positivity
-  have hCnat : n.choose k * (n + 1)
-      = (n + 1).choose k * (n + 1 - k) :=
-    Nat.choose_mul_succ_eq n k
-  have hC : ((n.choose k : ℕ) : ℝ) * ((n : ℝ) + 1)
-      = ((((n + 1).choose k : ℕ)) : ℝ)
-        * ((((n + 1 - k : ℕ))) : ℝ) := by
-    exact_mod_cast hCnat
-  have hsub : ((((n + 1 - k : ℕ))) : ℝ)
-      = (n : ℝ) + 1 - (k : ℝ) := by
-    rw [Nat.cast_sub (by omega : k ≤ n + 1)]
-    push_cast
-    ring
-  rw [hsub] at hC
-  have h2k1 : ((((2 * k + 1 : ℕ))) : ℝ) = 2 * (k : ℝ) + 1 := by
-    push_cast
-    ring
-  have hmain : (2 * (n : ℝ) + 3) ^ 2
-        * ((((n + 1).choose k : ℕ)) : ℝ)
-        - 2 * ((n : ℝ) + 1) * (2 * (n : ℝ) + 3)
-          * (((n.choose k : ℕ)) : ℝ)
-        - 2 * ((n : ℝ) + 1) * (((n.choose k : ℕ)) : ℝ)
-          * (2 * (k : ℝ) + 1)
-      = ((((n + 1).choose k : ℕ)) : ℝ) * (2 * (k : ℝ) + 1) ^ 2 := by
-    linear_combination -4 * ((n : ℝ) + (k : ℝ) + 2) * hC
-  have hLHS :
-      (2 * (n : ℝ) + 3)
-            * ((-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ)
-              / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-          - 2 * ((n : ℝ) + 1)
-            * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-              / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-          - 2 * ((n : ℝ) + 1) / (2 * (n : ℝ) + 3)
-            * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-              / ((((2 * k + 1 : ℕ))) : ℝ))
-        = (-1 : ℝ) ^ k
-          * ((2 * (n : ℝ) + 3) ^ 2
-            * ((((n + 1).choose k : ℕ)) : ℝ)
-            - 2 * ((n : ℝ) + 1) * (2 * (n : ℝ) + 3)
-              * (((n.choose k : ℕ)) : ℝ)
-            - 2 * ((n : ℝ) + 1) * (((n.choose k : ℕ)) : ℝ)
-              * (2 * (k : ℝ) + 1))
-          / ((2 * (k : ℝ) + 1) ^ 2 * (2 * (n : ℝ) + 3)) := by
-    rw [h2k1]
-    field_simp
-  rw [hLHS, hmain]
-  field_simp
-
 private lemma chapter9AltOddRecipSq_succ (n : ℕ) :
     chapter9AltOddRecipSq (n + 1)
       = 2 * (n + 1) / (2 * n + 3) * chapter9AltOddRecipSq n
         + 2 * (n + 1) / (2 * n + 3) ^ 2 * chapter9AltOddRecip n := by
-  have hne : (2 : ℝ) * n + 3 ≠ 0 := by positivity
-  have h0 : (2 * (n : ℝ) + 3) ^ 2 * chapter9AltOddRecipSq (n + 1)
-      - 2 * ((n : ℝ) + 1) * (2 * (n : ℝ) + 3)
-        * chapter9AltOddRecipSq n
-      - 2 * ((n : ℝ) + 1) * chapter9AltOddRecip n = 0 := by
-    unfold chapter9AltOddRecipSq chapter9AltOddRecip
-    have hCtop0 : n.choose (n + 1) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    have htopS2 : (-1 : ℝ) ^ (n + 1) * ((n.choose (n + 1) : ℕ) : ℝ)
-        / ((((2 * (n + 1) + 1 : ℕ))) : ℝ) ^ 2 = 0 := by
-      simp only [hCtop0, Nat.cast_zero, mul_zero, zero_div]
-    have htopS1 : (-1 : ℝ) ^ (n + 1) * ((n.choose (n + 1) : ℕ) : ℝ)
-        / ((((2 * (n + 1) + 1 : ℕ))) : ℝ) = 0 := by
-      simp only [hCtop0, Nat.cast_zero, mul_zero, zero_div]
-    have hextS2 : (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-        = ∑ k ∈ Finset.range (n + 1 + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2 := by
-      have h := Finset.sum_range_succ
-        (fun k => (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-          / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2) (n + 1)
-      simp only [htopS2, add_zero] at h
-      exact h.symm
-    have hextS1 : (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ))
-        = ∑ k ∈ Finset.range (n + 1 + 1),
-          (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-            / ((((2 * k + 1 : ℕ))) : ℝ) := by
-      have h := Finset.sum_range_succ
-        (fun k => (-1 : ℝ) ^ k * ((n.choose k : ℕ) : ℝ)
-          / ((((2 * k + 1 : ℕ))) : ℝ)) (n + 1)
-      simp only [htopS1, add_zero] at h
-      exact h.symm
-    rw [hextS2, hextS1, Finset.mul_sum, Finset.mul_sum,
-      Finset.mul_sum, ← Finset.sum_sub_distrib,
-      ← Finset.sum_sub_distrib]
-    have hsum : (∑ k ∈ Finset.range (n + 1 + 1),
-          (((2 * (n : ℝ) + 3) ^ 2
-              * ((-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ)
-                / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2)
-            - 2 * ((n : ℝ) + 1) * (2 * (n : ℝ) + 3)
-              * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-                / ((((2 * k + 1 : ℕ))) : ℝ) ^ 2))
-            - 2 * ((n : ℝ) + 1)
-              * ((-1 : ℝ) ^ k * (((n.choose k : ℕ)) : ℝ)
-                / ((((2 * k + 1 : ℕ))) : ℝ))))
-        = ∑ k ∈ Finset.range (n + 1 + 1),
-          (-1 : ℝ) ^ k * ((((n + 1).choose k : ℕ)) : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-      by_cases hkn : k ≤ n
-      · have h := chapter9S2_term n k hkn
-        have hne3 : (2 : ℝ) * n + 3 ≠ 0 := by positivity
-        field_simp at h ⊢
-        linear_combination h
-      · have hkeq : k = n + 1 := by omega
-        subst hkeq
-        simp only [Nat.choose_self, hCtop0, Nat.cast_one, Nat.cast_zero,
-          mul_zero, zero_div, mul_one, mul_zero, sub_zero]
-        have h2k : ((((2 * (n + 1) + 1 : ℕ))) : ℝ)
-            = 2 * (n : ℝ) + 3 := by
-          push_cast
-          ring
-        rw [h2k]
-        field_simp
-    rw [hsum]
-    exact chapter9AltBinomSum_zero (n + 1) (by omega)
-  field_simp
-  linear_combination h0
+  have h1 : (2 * (n : ℝ) + 3) * chapter9AltOddRecipSq (n + 1)
+      - 2 * ((n : ℝ) + 1) * chapter9AltOddRecipSq n = chapter9AltOddRecip (n + 1) :=
+    (chapter9AltBinomDiv_step n fun k => ((2 * k + 1 : ℕ) : ℝ) ^ 2).trans <|
+      Finset.sum_congr rfl fun k _ => by field_simp
+  rw [chapter9AltOddRecip_succ] at h1
+  field_simp at h1 ⊢
+  linear_combination h1
 
 private lemma chapter9AltOddRecipSq_eq (n : ℕ) :
     chapter9AltOddRecipSq n
