@@ -11,7 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Complex.RectilinearCycle
@@ -127,12 +126,9 @@ all real `b`, `h`, `σy` (oriented integral); the physical reading is
 `0 < b`, `0 < h`, `0 < σy`. -/
 lemma sectionForce_firstYieldStress (b h σy : ℝ) :
     sectionForce b h (firstYieldStress σy h) = 0 := by
-  have hcongr : Set.EqOn (fun y : ℝ => b * (σy * (2 * y / h)))
-      (fun y : ℝ => (b * σy * (2 / h)) * y) (Set.uIcc (-h / 2) (h / 2)) := by
-    intro y _
-    ring
-  unfold sectionForce firstYieldStress
-  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul, integral_id]
+  have hfun (y : ℝ) : b * (σy * (2 * y / h)) = b * σy * (2 / h) * y := by ring
+  simp only [sectionForce, firstYieldStress, hfun]
+  rw [intervalIntegral.integral_const_mul, integral_id]
   ring
 
 /-- The fully plastic stress block carries no axial force: equal halves of
@@ -141,36 +137,15 @@ neutral axis at mid-depth. Holds for all real `b`, `h`, `σy` (oriented
 integral); the physical reading is `0 < b`, `0 < h`, `0 < σy`. -/
 lemma sectionForce_fullyPlasticStress (b h σy : ℝ) :
     sectionForce b h (fullyPlasticStress σy) = 0 := by
-  have hne : ∀ᵐ x : ℝ ∂(MeasureTheory.volume : MeasureTheory.Measure ℝ), x ≠ 0 := by
-    rw [MeasureTheory.ae_iff]
-    simp [MeasureTheory.measure_singleton]
   have hae : ∀ᵐ x ∂(MeasureTheory.volume : MeasureTheory.Measure ℝ),
-      x ∈ Set.uIoc (-h / 2) (h / 2) →
-        b * (if 0 ≤ x then σy else -σy) =
-          (if 0 < x then b * σy else if x < 0 then b * (-σy) else 0) := by
-    filter_upwards [hne] with x hx0 _
+      x ∈ Set.uIoc (-(h / 2)) (h / 2) →
+        b * fullyPlasticStress σy x = b * σy * (SignType.sign x : ℝ) := by
+    filter_upwards [MeasureTheory.Measure.ae_ne MeasureTheory.volume 0] with x hx0 _
     rcases lt_or_gt_of_ne hx0 with hneg | hpos
-    · rw [ite_eq_right (not_le.mpr hneg), ite_eq_right (not_lt.mpr hneg.le), ite_eq_left hneg]
-    · rw [ite_eq_left hpos.le, ite_eq_left hpos]
-  have hodd : ∀ x : ℝ, (if 0 < -x then b * σy else if -x < 0 then b * (-σy) else 0) =
-      -(if 0 < x then b * σy else if x < 0 then b * (-σy) else 0) := by
-    intro x
-    rcases lt_trichotomy x 0 with hneg | heq | hpos
-    · have h1 : 0 < -x := by linarith
-      rw [ite_eq_left h1, ite_eq_right (not_lt.mpr hneg.le), ite_eq_left hneg]
-      ring
-    · subst heq
-      simp
-    · have hle : -x ≤ 0 := by linarith
-      have h1 : ¬ 0 < -x := not_lt.mpr hle
-      have h2 : -x < 0 := by linarith
-      rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left hpos]
-      ring
-  unfold sectionForce fullyPlasticStress
-  rw [intervalIntegral.integral_congr_ae hae]
-  have hbd : (-h / 2 : ℝ) = -(h / 2) := by ring
-  rw [hbd]
-  exact Complex.odd_integral_eq_zero hodd (h / 2)
+    · simp [fullyPlasticStress, hneg, hneg.not_ge]
+    · simp [fullyPlasticStress, hpos, hpos.le]
+  rw [sectionForce, neg_div, intervalIntegral.integral_congr_ae hae]
+  exact Complex.odd_integral_eq_zero (fun x => by simp [Left.sign_neg]) (h / 2)
 
 /-- Elastic first-yield moment of the rectangular section:
 `∫ y in (-h / 2)..(h / 2), y * (b * (σy * (2 * y / h))) = σy * b * h ^ 2 / 6`,
@@ -179,17 +154,13 @@ for all real `b`, `h`, `σy`; at `h = 0` both sides are `0` (totalized
 division). The physical reading is `0 < b`, `0 < h`, `0 < σy`. -/
 theorem sectionMoment_firstYieldStress (b h σy : ℝ) :
     sectionMoment b h (firstYieldStress σy h) = σy * b * h ^ 2 / 6 := by
-  have hcongr : Set.EqOn (fun y : ℝ => y * (b * (σy * (2 * y / h))))
-      (fun y : ℝ => (b * σy * (2 / h)) * y ^ 2) (Set.uIcc (-h / 2) (h / 2)) := by
-    intro y _
-    ring
-  unfold sectionMoment firstYieldStress
-  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
-    integral_pow 2]
-  norm_num
+  have hfun (y : ℝ) : y * (b * (σy * (2 * y / h))) = b * σy * (2 / h) * y ^ 2 := by ring
+  simp only [sectionMoment, firstYieldStress, hfun, intervalIntegral.integral_const_mul,
+    integral_pow]
   rcases eq_or_ne h 0 with rfl | hh
   · simp
-  · field_simp
+  · push_cast
+    field_simp
     ring
 
 /-- Fully plastic moment of the rectangular section: for positive height,
@@ -199,48 +170,23 @@ reading is `0 < b`, `0 < σy`. For `h < 0` the oriented integral is
 `-(σy * b * h ^ 2 / 4)`, so the premise `0 < h` cannot be dropped. -/
 theorem sectionMoment_fullyPlasticStress {h : ℝ} (b σy : ℝ) (hh : 0 < h) :
     sectionMoment b h (fullyPlasticStress σy) = σy * b * h ^ 2 / 4 := by
-  have hFcont : Continuous (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy))) := by
-    have heq : (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy))) =
-        (fun y : ℝ => (b * σy) * |y|) := by
-      funext y
-      by_cases hy0 : 0 ≤ y
-      · rw [ite_eq_left hy0, abs_of_nonneg hy0]
-        ring
-      · have hy0' : y < 0 := not_le.mp hy0
-        rw [ite_eq_right (not_le.mpr hy0'), abs_of_neg hy0']
-        ring
-    rw [heq]
-    exact continuous_abs.const_mul _
-  have h1 : IntervalIntegrable (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy)))
-      MeasureTheory.volume (-h / 2) 0 :=
-    hFcont.intervalIntegrable _ _
-  have h2 : IntervalIntegrable (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy)))
-      MeasureTheory.volume 0 (h / 2) :=
-    hFcont.intervalIntegrable _ _
-  have e1 : Set.EqOn (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy)))
-      (fun y : ℝ => y * (b * (-σy))) (Set.uIcc (-h / 2) 0) := by
-    have hle : -h / 2 ≤ (0 : ℝ) := by linarith
-    intro y hy
-    have hy' : y ∈ Set.Icc (-h / 2) 0 := by rwa [Set.uIcc_of_le hle] at hy
-    rw [Set.mem_Icc] at hy'
-    rcases eq_or_lt_of_le hy'.2 with rfl | hlt
-    · show (0 : ℝ) * (b * (if 0 ≤ 0 then σy else -σy)) = 0 * (b * (-σy))
-      simp
-    · show y * (b * (if 0 ≤ y then σy else -σy)) = y * (b * (-σy))
-      rw [ite_eq_right (not_le.mpr hlt)]
-  have e2 : Set.EqOn (fun y : ℝ => y * (b * (if 0 ≤ y then σy else -σy)))
-      (fun y : ℝ => y * (b * σy)) (Set.uIcc 0 (h / 2)) := by
-    have hle : (0 : ℝ) ≤ h / 2 := by linarith
-    intro y hy
-    have hy' : y ∈ Set.Icc 0 (h / 2) := by rwa [Set.uIcc_of_le hle] at hy
-    rw [Set.mem_Icc] at hy'
-    show y * (b * (if 0 ≤ y then σy else -σy)) = y * (b * σy)
-    rw [ite_eq_left hy'.1]
-  unfold sectionMoment fullyPlasticStress
-  rw [(intervalIntegral.integral_add_adjacent_intervals h1 h2).symm,
-    intervalIntegral.integral_congr e1, intervalIntegral.integral_congr e2,
-    intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const,
-    integral_id, integral_id]
+  have hfun (y : ℝ) : y * (b * fullyPlasticStress σy y) = b * σy * |y| := by
+    unfold fullyPlasticStress
+    split_ifs with hy
+    · rw [abs_of_nonneg hy]
+      ring
+    · rw [abs_of_neg (not_le.1 hy)]
+      ring
+  have e1 : ∫ y in (-h / 2)..0, |y| = ∫ y in (-h / 2)..0, -y :=
+    intervalIntegral.integral_congr fun y hy =>
+      abs_of_nonpos (Set.uIcc_of_le (by linarith : -h / 2 ≤ 0) ▸ hy).2
+  have e2 : ∫ y in (0 : ℝ)..(h / 2), |y| = ∫ y in (0 : ℝ)..(h / 2), y :=
+    intervalIntegral.integral_congr fun y hy =>
+      abs_of_nonneg (Set.uIcc_of_le (by linarith : 0 ≤ h / 2) ▸ hy).1
+  simp only [sectionMoment, hfun, intervalIntegral.integral_const_mul]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (continuous_abs.intervalIntegrable _ 0)
+    (continuous_abs.intervalIntegrable _ _), e1, e2, intervalIntegral.integral_neg, integral_id,
+    integral_id]
   ring
 
 /-- Shape factor of the rectangular section: for positive width, height and
