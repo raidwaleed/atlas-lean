@@ -19,7 +19,7 @@ $$
 
 ## Depends on
 
-- [Field theory reading route](../../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under Prerequisites, for characteristic zero.
+- [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for characteristic zero, as in the prerequisites of the field theory reading route.
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md), over $K$.
 - [Monomial order](../../../../ideals-and-constructions/gr-bner-bases/monomial-order.md), here the lexicographic order on $\mathbb N^m$.
 - [Generalized Wronskian for a choice of mixed partial derivatives](determinant-of-iterated-partials.md), with the same rows on both sides.

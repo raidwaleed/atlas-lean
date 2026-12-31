@@ -8,7 +8,7 @@ Algebraic means that each element of $R$ satisfies a nonzero polynomial over $K$
 
 - [Field](../../field.md)
 - [Subfield](../../subfield.md), identifying the base with its image in the extension.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for algebraic field extensions and their description by polynomial equations.
+- [Algebraic extension of fields](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-extension.md) and [Algebraic element](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md), for algebraic field extensions and their description by polynomial equations.
 - [Maximal proper preorderings of a field](../field-orders-from-maximal-preorderings.md), for the nonnegative cone of a field order.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for restriction of an order to the prescribed order.
 

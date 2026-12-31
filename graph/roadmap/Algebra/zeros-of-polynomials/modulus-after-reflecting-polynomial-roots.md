@@ -20,7 +20,7 @@ real axis gives strict inequality throughout the open upper half-plane.
 
 ## Proof depends on
 
-- [Field theory reading route](../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), section 2, item 4, for algebraic closedness of $\mathbb C$.
+- [Fundamental theorem of algebra](../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/algebraic-singularities/fundamental-theorem-of-algebra.md), for algebraic closedness of $\mathbb C$, as in section 2, item 4, of the field theory reading route.
 - [Polynomials splitting into linear factors](polynomials-splitting-into-linear-factors/README.md), under **Meaning and tests**, for recovery from the multiset of roots and leading coefficient.
 - [Squared norm of a complex number](../../Analysis/complex-analysis/several-complex-variables/pseudoconvex-domains/squared-norm-of-a-complex-number.md), for comparing distances to a root and its conjugate.
 - [Multiplication in polar form](../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md), for multiplicativity of the modulus.
