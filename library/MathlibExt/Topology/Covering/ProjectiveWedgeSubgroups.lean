@@ -169,6 +169,14 @@ theorem subgroup_bijective : Bijective subgroup := by
       | r k => exact (rotations H k).symm
       | sr k => exact iff_of_false id (fun hk ↦ h ⟨k, hk⟩)
 
+private lemma mem_turns (m : ℕ) :
+    ∀ x, x ∈ turns m ↔ match x with | r i => red m i = 0 | sr _ => False :=
+  fun _ ↦ Iff.rfl
+
+private lemma mem_mirrored (m : ℕ) :
+    ∀ a x, x ∈ mirrored m a ↔ match x with | r i => red m i = 0 | sr i => red m i = a :=
+  fun _ _ ↦ Iff.rfl
+
 private def clockKey (m : ℕ) : D → ZMod m ⊕ ZMod m
   | r i => .inl (red m i)
   | sr i => .inr (red m i)
@@ -181,19 +189,8 @@ private def cosetsCycle (m : ℕ) : (D ⧸ turns m) ≃ ZMod m ⊕ ZMod m := by
   have cmp (x y : D) :
     QuotientGroup.leftRel (turns m) x y ↔ clockKey m x = clockKey m y := by
     rw [QuotientGroup.leftRel_apply]
-    cases x with
-    | r i =>
-      cases y with
-      | r j =>
-        change red m (-i + j) = 0 ↔ Sum.inl (red m i) = Sum.inl (β := ZMod m) (red m j)
-        rw [Sum.inl.injEq, map_add, map_neg, neg_add_eq_zero]
-      | sr j => exact ⟨False.elim, fun e ↦ nomatch e⟩
-    | sr i =>
-      cases y with
-      | r j => exact ⟨False.elim, fun e ↦ nomatch e⟩
-      | sr j =>
-        change red m (j - i) = 0 ↔ Sum.inr (α := ZMod m) (red m i) = Sum.inr (red m j)
-        rw [Sum.inr.injEq, map_sub, sub_eq_zero, eq_comm]
+    rcases x with i | i <;> rcases y with j | j <;>
+      simp [mem_turns, clockKey, ← neg_add_eq_sub, neg_add_eq_zero]
   apply (Quotient.congrRight (r' := Setoid.ker (clockKey m)) cmp).trans
   apply Setoid.quotientKerEquivOfSurjective
   rintro (a | a) <;> obtain ⟨i, hi⟩ := ZMod.intCast_surjective a
@@ -204,23 +201,9 @@ private def cosetsChain (m : ℕ) (a : ZMod m) : (D ⧸ mirrored m a) ≃ ZMod m
   have cmp (x y : D) :
     QuotientGroup.leftRel (mirrored m a) x y ↔ chainKey m a x = chainKey m a y := by
     rw [QuotientGroup.leftRel_apply]
-    cases x with
-    | r i =>
-      cases y with
-      | r j =>
-        change red m (-i + j) = 0 ↔ red m i = red m j
-        rw [map_add, map_neg, neg_add_eq_zero]
-      | sr j =>
-        change red m (j - -i) = a ↔ red m i = a - red m j; rw [map_sub, map_neg]
-        abel_nf; constructor <;> intro h <;> linear_combination (norm := abel) h
-    | sr i =>
-      cases y with
-      | r j =>
-        change red m (i + j) = a ↔ a - red m i = red m j; rw [map_add]
-        constructor <;> intro h <;> linear_combination (norm := abel) -h
-      | sr j =>
-        change red m (j - i) = 0 ↔ a - red m i = a - red m j
-        rw [map_sub, sub_eq_zero, sub_right_inj, eq_comm]
+    rcases x with i | i <;> rcases y with j | j <;>
+      simp [mem_mirrored, chainKey, neg_add_eq_zero, sub_eq_zero, sub_right_inj] <;>
+      simp [eq_sub_iff_add_eq', eq_comm]
   exact
     (Quotient.congrRight (r' := Setoid.ker (chainKey m a)) cmp).trans
       (Setoid.quotientKerEquivOfSurjective _
@@ -251,25 +234,10 @@ private lemma conjugate (g : D) (c : Kind) :
   rw [show x ∈ (subgroup c).map (MulAut.conj g) ↔ (MulAut.conj g).symm x ∈ subgroup c
       from Subgroup.mem_map_equiv]
   change g⁻¹ * x * g ∈ subgroup c ↔ x ∈ subgroup (moveKind g c)
-  cases c with
-  | cycle m =>
-    rcases g with k | k <;> rcases x with j | j
-    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel_nf
-    · rfl
-    · change red m (k - (k + j)) = 0 ↔ red m j = 0
-      rw [show k - (k + j) = -j by abel, map_neg, neg_eq_zero]
-    · rfl
-  | chain m i =>
-    rcases g with k | k <;> rcases x with j | j
-    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel_nf
-    · change red m (j - -k + k) = i ↔ red m j = i - 2 * red m k
-      rw [map_add, map_sub, map_neg, two_mul]
-      constructor <;> intro h <;> linear_combination (norm := abel) h
-    · change red m (k - (k + j)) = 0 ↔ red m j = 0
-      rw [show k - (k + j) = -j by abel, map_neg, neg_eq_zero]
-    · change red m (k - (j - k)) = i ↔ red m j = 2 * red m k - i
-      rw [map_sub, map_sub, two_mul]
-      constructor <;> intro h <;> linear_combination (norm := abel) -h
+  cases c <;> cases g <;> cases x <;>
+    simp [subgroup, moveKind, moved, mem_turns, mem_mirrored, two_mul, add_assoc,
+      sub_sub_eq_add_sub, eq_sub_iff_add_eq, sub_eq_iff_eq_add']
+  simp [eq_comm]
 
 private lemma kind_conj (c d : Kind) :
     subgroup d ∈ (subgroup c).conjugateSubgroups ↔ ∃ g : D, moveKind g c = d := by
