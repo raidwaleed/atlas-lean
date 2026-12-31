@@ -18,34 +18,35 @@ example : sequencingToMinimizeWeightedTardinessDec ∈ Cslib.Complexity.NP :=
   sequencingToMinimizeWeightedTardiness_mem_NP
 
 -- Equal job descriptions still represent two different jobs. The second one costs six.
-example : verify (bitEncode (α := Input) ([(2, 3, 2), (2, 3, 2)], 6),
-    bitEncode (α := Certificate) (2, [0, 1], [0, 2], [0, 6])) = true := by decide
+example : check ([(2, 3, 2), (2, 3, 2)], 6) [0, 2] = true := by decide
 
--- Omitting one job from the index loop would hide an overlap.
-example : verify (bitEncode (α := Input) ([(1, 1, 2), (1, 1, 2)], 1),
-    bitEncode (α := Certificate) (2, [0], [0, 0], [0, 0])) = false := by decide
+-- The lookup default cannot supply a missing start, even when zero would work.
+example : check ([(1, 1, 2), (1, 1, 2)], 1) [1, 0] = true := by decide
+example : check ([(1, 1, 2), (1, 1, 2)], 1) [1] = false := by decide
 
-example : verify (bitEncode (α := Input) ([(1, 1, 2), (1, 1, 2)], 1),
-    bitEncode (α := Certificate) (2, [0, 1], [0, 0], [0, 0])) = false := by decide
+-- Omitting a job cannot hide an overlap.
+example : check ([(1, 1, 2), (1, 1, 2)], 1) [0] = false := by decide
+example : check ([(1, 1, 2), (1, 1, 2)], 1) [0, 0] = false := by decide
+example : check ([(2, 1, 3), (1, 1, 3)], 1) [0, 1] = false := by decide
 
 -- The bound is sufficient for the unweighted lateness but not the weighted one.
-example : verify (bitEncode (α := Input) ([(3, 2, 1)], 3),
-    bitEncode (α := Certificate) (1, [0], [0], [2])) = false := by decide
+example : check ([(3, 2, 1)], 3) [0] = false := by decide
 
-example : verify (bitEncode (α := Input) ([], 1),
-    bitEncode (α := Certificate) (0, [], [], [])) = true := by decide
+example : check ([], 1) [] = true := by decide
 
 -- Each charge is individually affordable but the sum exceeds the budget.
-example : verify (bitEncode (α := Input) ([(2, 1, 1), (2, 1, 1)], 3),
-    bitEncode (α := Certificate) (2, [0, 1], [0, 2], [1, 3])) = false := by decide
+example : check ([(2, 1, 1), (2, 1, 1)], 3) [0, 2] = false := by decide
 
-example : verify (bitEncode (α := Input) ([(1, 0, 1)], 1),
-    bitEncode (α := Certificate) (1, [0], [0], [0])) = false := by decide
+example : check ([(1, 0, 1)], 1) [0] = false := by decide
 
 -- Empty job list and a noncanonical binary encoding of the positive budget two.
-example : verify ([false, false], bitEncode (α := Certificate) (0, [], [], [])) = true := by
-  decide
+example : sequencingToMinimizeWeightedTardinessDec [false, false] = true := by
+  have h : bitDecode (α := Input) [false, false] = some ([], 2) := by decide
+  simp only [sequencingToMinimizeWeightedTardinessDec, h, decide_eq_true_eq]
+  refine ⟨by simp [WellFormed], fun _ => 0, ?_, ?_⟩
+  · exact ⟨fun j => Fin.elim0 j, fun j => Fin.elim0 j⟩
+  · simp [Task]
 
-example : verify ([], []) = false := by decide
+example : sequencingToMinimizeWeightedTardinessDec [] = false := rfl
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardiness
