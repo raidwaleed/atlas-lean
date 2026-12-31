@@ -32,3 +32,5 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Unification and admissibility in modal logics](unification-and-admissibility/README.md)
 - [Undecidable modal logics](undecidable-modal-logics/README.md)
 - [Unifiable formulas in hybrid modal logic](unification/README.md)
+- [Modal and deontic logic: core results](modal-and-deontic-logic-core-results.md)
+- [Soundness and completeness of the minimal classical modal logic for neighbourhood models](neighbourhood-completeness-of-minimal-classical-modal-logic.md)
