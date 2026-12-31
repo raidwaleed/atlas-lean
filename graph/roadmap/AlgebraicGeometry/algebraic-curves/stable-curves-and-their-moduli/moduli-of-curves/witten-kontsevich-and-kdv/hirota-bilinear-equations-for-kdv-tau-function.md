@@ -14,6 +14,12 @@ Consequently, in these time variables,
 
 $$4\partial_{T_3}u = \partial_x^3 u + 6u\partial_x u.$$
 
+In fact the residue identity implies all the rescaled KdV flows, not only this one: for every $k \ge 0$,
+
+$$\partial_{T_{2k+1}}u = 2\,(2k+1)!!\,\partial_x R_{k+1}\bigl[\tfrac12 u\bigr],$$
+
+where $R_{k+1}$ is the [Gel'fand–Dikii polynomial](gelfand-dikii-polynomials-and-kdv-hierarchy.md) with $\hbar = 1$. The case $k = 1$ is the equation above.
+
 **Converse.** Even all the rescaled KdV flows for $u$ do not force this residue identity for the given $\tau$. For $\tau=\exp(T_1T_3)$ one has $u=0$, but the coefficient of $y_3 z^{-1}$ in the integrand at $\mathbf T=0$ is $2/3$.
 
 **Question left open here.** What additional normalization of $\tau$, beyond $\tau(0)=1$, suffices to recover the residue identity from the full rescaled KdV hierarchy for $u$?
