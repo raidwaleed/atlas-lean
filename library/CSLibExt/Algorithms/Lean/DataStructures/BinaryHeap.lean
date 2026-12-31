@@ -42,7 +42,6 @@ def heapRight (i : Nat) : Nat := 2 * i + 2
 /-- A positive index's heap parent comes before it. -/
 theorem heapParent_lt (i : Nat) (hi : 0 < i) : heapParent i < i := by
   unfold heapParent
-  have hdiv : (i - 1) / 2 ≤ i - 1 := Nat.div_le_self _ _
   omega
 
 /-- **The parent of a valid nonroot index is valid.** For an array $a$ of length $|a|$ and an index
@@ -92,26 +91,18 @@ structure SiftDownReady {α : Type u} [LE α] (a : Array α) (i : Nat) : Prop wh
 
 @[simp] private theorem heapParent_left (i : Nat) :
     heapParent (heapLeft i) = i := by
-  simp only [heapParent, heapLeft]
-  apply Nat.div_eq_of_lt_le <;> omega
+  unfold heapParent heapLeft
+  omega
 
 @[simp] private theorem heapParent_right (i : Nat) :
     heapParent (heapRight i) = i := by
-  simp only [heapParent, heapRight]
-  apply Nat.div_eq_of_lt_le <;> omega
+  unfold heapParent heapRight
+  omega
 
 private theorem eq_left_or_right (i j : Nat) (hjpos : 0 < j)
     (hp : heapParent j = i) : j = heapLeft i ∨ j = heapRight i := by
-  have lo : i * 2 ≤ j - 1 := by
-    apply (Nat.le_div_iff_mul_le (by omega : 0 < 2)).mp
-    change (j - 1) / 2 = i at hp
-    rw [hp]
-  have hi : j - 1 < (i + 1) * 2 := by
-    apply (Nat.div_lt_iff_lt_mul (by omega : 0 < 2)).mp
-    change (j - 1) / 2 = i at hp
-    rw [hp]
-    omega
-  simp only [heapLeft, heapRight]
+  unfold heapParent at hp
+  unfold heapLeft heapRight
   omega
 
 /-- **Smaller child.** Let $a$ be an array of length $|a|$ over a linearly ordered type, indexed
@@ -131,48 +122,17 @@ def smallerChild {α : Type u} [LinearOrder α]
   else
     none
 
-/-- **Cases of the smaller child.** Let $a$ be an array over a linearly ordered type and $i$ an
-index with children $\ell = 2i + 1$ and $r = 2i + 2$. If $c$ is the smaller child of $i$ in $a$,
-then $\ell < |a|$, and either $c = \ell$ and $a_r < a_\ell$ fails whenever $r < |a|$, or
-$r < |a|$, $c = r$ and $a_r < a_\ell$. -/
-private theorem smallerChild_cases_of_eq_some {α : Type u} [LinearOrder α]
-    {a : Array α} {i c : Nat} (h : smallerChild a i = some c) :
-    ∃ hl : heapLeft i < a.size,
-      (c = heapLeft i ∧ ∀ hr : heapRight i < a.size, ¬a[heapRight i] < a[heapLeft i]) ∨
-      (∃ hr : heapRight i < a.size, c = heapRight i ∧ a[heapRight i] < a[heapLeft i]) := by
-  unfold smallerChild at h
-  split at h
-  · rename_i hl
-    split at h
-    · rename_i hr
-      split at h <;> simp only [Option.some.injEq] at h <;> subst c
-      · rename_i hlt
-        exact ⟨hl, .inr ⟨hr, rfl, hlt⟩⟩
-      · rename_i hnot
-        exact ⟨hl, .inl ⟨rfl, fun _ => hnot⟩⟩
-    · rename_i hnr
-      simp only [Option.some.injEq] at h
-      subst c
-      exact ⟨hl, .inl ⟨rfl, fun hr => absurd hr hnr⟩⟩
-  · contradiction
-
 private theorem smallerChild_parent {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : heapParent c = i := by
-  obtain ⟨_, ⟨rfl, _⟩ | ⟨_, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
-  · exact heapParent_left i
-  · exact heapParent_right i
+  grind [smallerChild, heapParent_left, heapParent_right]
 
 /-- **The smaller child has a larger index.** For every array $a$ over a linearly ordered type
 and all indices $i$ and $c$, if $c$ is the smaller child of $i$ in $a$, then $i < c$. -/
 theorem smallerChild_gt {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : i < c := by
-  obtain ⟨_, ⟨rfl, _⟩ | ⟨_, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
-  · unfold heapLeft
-    omega
-  · unfold heapRight
-    omega
+  grind [smallerChild, heapLeft, heapRight]
 
 /-- **The smaller child is a valid index.** For every array $a$ over a linearly ordered type and
 all indices $i$ and $c$, if $c$ is the smaller child of $i$ in $a$, then $c$ is less than the
@@ -180,22 +140,14 @@ length $|a|$ of $a$. -/
 theorem smallerChild_valid {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : c < a.size := by
-  obtain ⟨hl, ⟨rfl, _⟩ | ⟨hr, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
-  · exact hl
-  · exact hr
+  grind [smallerChild]
 
 private theorem smallerChild_le {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) (j : Nat) (hj : j < a.size)
     (hjpos : 0 < j) (hp : heapParent j = i) :
     a[c]'(smallerChild_valid a i c h) ≤ a[j] := by
-  obtain ⟨_, ⟨rfl, hnot⟩ | ⟨_, rfl, hlt⟩⟩ := smallerChild_cases_of_eq_some h
-  · rcases eq_left_or_right i j hjpos hp with rfl | rfl
-    · exact le_rfl
-    · exact le_of_not_gt (hnot hj)
-  · rcases eq_left_or_right i j hjpos hp with rfl | rfl
-    · exact le_of_lt hlt
-    · exact le_rfl
+  grind [smallerChild, eq_left_or_right]
 
 /-- **Sift-up.** Given an array $a$ of length $|a|$ over a linearly ordered type, indexed from $0$,
 and an index $i$, the sift-up of $a$ from $i$ is defined by recursion on $i$. If $i = 0$ or
@@ -243,42 +195,18 @@ decreasing_by
 index $i$, the array obtained by sifting up $a$ from $i$ is a permutation of $a$. -/
 theorem siftUp_perm {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     (siftUp a i).Perm a := by
-  induction i using Nat.strong_induction_on generalizing a with
-  | ind i ih =>
-    rw [siftUp]
-    split
-    · split
-      · dsimp only
-        split
-        · exact (ih (heapParent i) (heapParent_lt i ‹0 < i›) _).trans
-            (Array.swap_perm _ _)
-        · exact Array.Perm.refl _
-      · exact Array.Perm.refl _
-    · exact Array.Perm.refl _
+  fun_induction siftUp a i with
+  | case1 a i hi hpos p hlt ih => exact ih.trans (Array.swap_perm _ _)
+  | _ => exact Array.Perm.refl _
 
 /-- **Binary-heap sift-down permutes the array.** For every array $a$ over a linearly ordered
 type and every index $i$, the array obtained by sifting down $a$ from $i$ is a permutation of
 $a$. -/
 theorem siftDown_perm {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     (siftDown a i).Perm a := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [siftDown]
-    split
-    · exact Array.Perm.refl _
-    · rename_i c hchild
-      dsimp only
-      split
-      · have hc := smallerChild_valid a i c hchild
-        have hi := (smallerChild_gt a i c hchild).trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-            simp only [Array.size_swap]
-            rw [← hm]
-            have := smallerChild_gt a i c hchild
-            omega
-        exact (ih _ hdec (a.swap i c hi hc) c rfl).trans
-          (Array.swap_perm hi hc)
-      · exact Array.Perm.refl _
+  fun_induction siftDown a i with
+  | case2 a i c hchild hc hi hlt ih => exact ih.trans (Array.swap_perm _ _)
+  | _ => exact Array.Perm.refl _
 
 /-- **Binary-heap sift-up preserves the multiset of entries.** For every array $a$ over a
 linearly ordered type and every index $i$, the array obtained by sifting up $a$ from $i$ has the
@@ -316,60 +244,14 @@ private theorem siftUpReady_swap {α : Type u} [LinearOrder α]
       (a.swap i (heapParent i) h.index_valid
         (heapParent_lt_size a i h.index_valid hpos))
       (heapParent i) := by
-  let p := heapParent i
-  have hp : p < a.size := heapParent_lt_size a i h.index_valid hpos
-  have hpi : p < i := heapParent_lt i hpos
+  obtain ⟨hi, ho, hc⟩ := h
+  have hpi := heapParent_lt i hpos
   refine {
-    index_valid := ?_
+    index_valid := by simpa using hpi.trans hi
     ordered_except := ?_
     parent_below_children := ?_
   }
-  · simpa [p] using hp
-  · intro j hj hjpos hjne
-    have hja : j < a.size := by simpa [p] using hj
-    have hjp : j ≠ p := by simpa [p] using hjne
-    by_cases hji : j = i
-    · subst j
-      simp [hlt.le]
-    · by_cases hparenti : heapParent j = i
-      · have hold := h.parent_below_children j hja hjpos hparenti hpos
-        simpa only [Array.getElem_swap, hparenti, hji, hjp, p, ite_true, ite_false]
-          using hold
-      · by_cases hparentp : heapParent j = p
-        · have hold := h.ordered_except j hja hjpos hji
-          have hold' : a[p]'hp ≤ a[j] := by
-            simpa only [hparentp] using hold
-          have hchain := hlt.le.trans hold'
-          simpa only [Array.getElem_swap, hparenti, hparentp, hji, hjp, hpi.ne, p,
-            ite_true, ite_false] using hchain
-        · have hold := h.ordered_except j hja hjpos hji
-          rw [Array.getElem_swap_of_ne hparenti hparentp,
-            Array.getElem_swap_of_ne hji hjp]
-          exact hold
-  · intro j hj hjpos hparent hppos
-    have hja : j < a.size := by simpa [p] using hj
-    have hparent' : heapParent j = p := by simpa [p] using hparent
-    have hppos' : 0 < p := by simpa [p] using hppos
-    have hp_parent_lt := heapParent_lt p hppos'
-    have hppi : heapParent p ≠ i := by omega
-    by_cases hji : j = i
-    · subst j
-      have hold := h.ordered_except p hp hppos' (by omega)
-      rw [Array.getElem_swap_of_ne hppi hp_parent_lt.ne,
-        Array.getElem_swap_left]
-      simpa only [p] using hold
-    · have hjp : j ≠ p := by
-        intro heq
-        subst j
-        exact (heapParent_lt p hppos').ne hparent'
-      have hold := h.ordered_except j hja hjpos (by omega)
-      have hold' : a[p]'hp ≤ a[j] := by
-        simpa only [hparent'] using hold
-      have hparentEdge := h.ordered_except p hp hppos' (by omega)
-      have hchain := hparentEdge.trans hold'
-      rw [Array.getElem_swap_of_ne hppi hp_parent_lt.ne,
-        Array.getElem_swap_of_ne hji hjp]
-      simpa only [p] using hchain
+  all_goals grind [heapParent_lt]
 
 private theorem SiftUpReady.ordered_of_not_lt {α : Type u} [LinearOrder α]
     {a : Array α} {i : Nat} (h : SiftUpReady a i) (hpos : 0 < i)
@@ -393,24 +275,13 @@ $i$ be an index such that $a$ is ready for sift-up at $i$. Then the array obtain
 up $a$ from $i$ is heap ordered. -/
 theorem siftUp_ordered {α : Type u} [LinearOrder α] (a : Array α) (i : Nat)
     (h : SiftUpReady a i) : HeapOrdered (siftUp a i) := by
-  induction i using Nat.strong_induction_on generalizing a with
-  | ind i ih =>
-    rw [siftUp]
-    split
-    · split
-      · dsimp only
-        split
-        · have hlt' : a[i]'h.index_valid <
-            a[heapParent i]'(heapParent_lt_size a i h.index_valid ‹0 < i›) := by
-            assumption
-          apply ih (heapParent i) (heapParent_lt i ‹0 < i›)
-          exact siftUpReady_swap a i h ‹0 < i› hlt'
-        · intro j hj hjpos
-          exact h.ordered_of_not_lt ‹0 < i› (by assumption) j hj hjpos
-      · have hi0 : i = 0 := by omega
-        subst i
-        exact h.ordered_at_root
-    · exact False.elim (‹¬i < a.size› h.index_valid)
+  fun_induction siftUp a i with
+  | case1 a i hi hpos p hlt ih => exact ih (siftUpReady_swap a i h hpos hlt)
+  | case2 a i hi hpos p hlt => exact h.ordered_of_not_lt hpos hlt
+  | case3 a i hi hpos =>
+    obtain rfl : i = 0 := by omega
+    exact h.ordered_at_root
+  | case4 a i hi => exact absurd h.index_valid hi
 
 private theorem siftDownReady_swap {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat) (hchild : smallerChild a i = some c)
@@ -418,80 +289,24 @@ private theorem siftDownReady_swap {α : Type u} [LinearOrder α]
     (hlt : a[c]'(smallerChild_valid a i c hchild) < a[i]'h.index_valid) :
     SiftDownReady
       (a.swap i c h.index_valid (smallerChild_valid a i c hchild)) c := by
-  have hc : c < a.size := smallerChild_valid a i c hchild
-  have hic : i < c := smallerChild_gt a i c hchild
-  have hpci : heapParent c = i := smallerChild_parent a i c hchild
+  have hic := smallerChild_gt a i c hchild
+  have hpci := smallerChild_parent a i c hchild
+  have hle := smallerChild_le a i c hchild
+  obtain ⟨hi, ho, hc⟩ := h
   refine {
-    index_valid := by simpa using hc
+    index_valid := by simpa using smallerChild_valid a i c hchild
     ordered_except := ?_
     parent_below_children := ?_
   }
-  · intro j hj hjpos hparentc
-    have hja : j < a.size := by simpa using hj
-    by_cases hjc : j = c
-    · subst j
-      simp [hpci, hlt.le]
-    · by_cases hji : j = i
-      · subst j
-        have hipos : 0 < i := hjpos
-        have hold := h.parent_below_children c hc (by omega) hpci hipos
-        have hparent_ne_c : heapParent i ≠ c := by
-          have := heapParent_lt i hipos
-          omega
-        have hparent_ne_i : heapParent i ≠ i := (heapParent_lt i hipos).ne
-        rw [Array.getElem_swap_of_ne hparent_ne_i hparent_ne_c,
-          Array.getElem_swap_left]
-        exact hold
-      · by_cases hparenti : heapParent j = i
-        · have hold := smallerChild_le a i c hchild j hja hjpos hparenti
-          simpa only [Array.getElem_swap, hparenti, hji, hjc, hic.ne, ite_true,
-            ite_false] using hold
-        · have hold := h.ordered_except j hja hjpos hparenti
-          have hparent_ne_c : heapParent j ≠ c := hparentc
-          rw [Array.getElem_swap_of_ne hparenti hparent_ne_c,
-            Array.getElem_swap_of_ne hji hjc]
-          exact hold
-  · intro j hj hjpos hparent hcp
-    have hja : j < a.size := by simpa using hj
-    have hparent' : heapParent j = c := by simpa using hparent
-    have hjc : j ≠ c := by
-      intro heq
-      subst j
-      exact (heapParent_lt c hcp).ne hparent'
-    have hcj : c < j := by
-      rw [← hparent']
-      exact heapParent_lt j hjpos
-    have hji : j ≠ i := by omega
-    have hold := h.ordered_except j hja hjpos (by omega)
-    have hold' : a[c]'hc ≤ a[j] := by simpa only [hparent'] using hold
-    simpa only [Array.getElem_swap, hpci, hji, hjc, hic.ne, ite_true, ite_false]
-      using hold'
+  all_goals grind [heapParent_lt]
 
 private theorem no_smallerChild_ordered {α : Type u} [LinearOrder α]
     (a : Array α) (i : Nat) (h : SiftDownReady a i)
     (hnone : smallerChild a i = none) : HeapOrdered a := by
-  have hlbad : ¬heapLeft i < a.size := by
-    intro hl
-    unfold smallerChild at hnone
-    simp only [hl] at hnone
-    by_cases hr : heapRight i < a.size
-    · simp only [hr] at hnone
-      by_cases hcmp : a[heapRight i] < a[heapLeft i]
-      · simp only [hcmp] at hnone
-        contradiction
-      · simp only [hcmp] at hnone
-        contradiction
-    · simp only [hr] at hnone
-      contradiction
   intro j hj hjpos
   by_cases hp : heapParent j = i
-  · rcases eq_left_or_right i j hjpos hp with rfl | rfl
-    · exact (hlbad hj).elim
-    · have hr : heapRight i < a.size := hj
-      have hl : heapLeft i < a.size := by
-        simp [heapLeft, heapRight] at hr ⊢
-        omega
-      exact (hlbad hl).elim
+  · have := eq_left_or_right i j hjpos hp
+    grind [smallerChild, heapLeft, heapRight]
   · exact h.ordered_except j hj hjpos hp
 
 private theorem no_swap_ordered {α : Type u} [LinearOrder α]
@@ -512,31 +327,10 @@ order are those leaving $i$, and moving either child of $i$ up to position $i$ k
 entering $i$ ordered. Then the array obtained by sifting down $a$ from $i$ is heap-ordered. -/
 theorem siftDown_ordered {α : Type u} [LinearOrder α] (a : Array α) (i : Nat)
     (h : SiftDownReady a i) : HeapOrdered (siftDown a i) := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [siftDown]
-    split
-    · rename_i hchild
-      exact no_smallerChild_ordered a i h hchild
-    · rename_i c hchild
-      dsimp only
-      split
-      · have hlt' : a[c]'(smallerChild_valid a i c hchild) < a[i]'h.index_valid := by
-          assumption
-        have hready := siftDownReady_swap a i c hchild h hlt'
-        have hdec : (a.swap i c h.index_valid
-            (smallerChild_valid a i c hchild)).size - c < n := by
-          simp only [Array.size_swap]
-          rw [← hm]
-          have := smallerChild_gt a i c hchild
-          have := smallerChild_valid a i c hchild
-          have := h.index_valid
-          omega
-        exact ih _ hdec _ _ hready rfl
-      · have hnlt' :
-            ¬a[c]'(smallerChild_valid a i c hchild) < a[i]'h.index_valid := by
-          assumption
-        exact no_swap_ordered a i c h hchild hnlt'
+  fun_induction siftDown a i with
+  | case1 a i hchild => exact no_smallerChild_ordered a i h hchild
+  | case2 a i c hchild hc hi hlt ih => exact ih (siftDownReady_swap a i c hchild h hlt)
+  | case3 a i c hchild hc hi hlt => exact no_swap_ordered a i c h hchild hlt
 
 /-- **Appending to a heap-ordered array prepares it for sift-up.** If an array $a$ of length $n$
 over a linearly ordered type is heap-ordered and $x$ is any value, then the array obtained by
@@ -615,28 +409,17 @@ over a linearly ordered type. If looking up the minimum of $h$ returns $x$, then
 the multiset of elements of $h$. -/
 theorem MinHeap.min?_mem {α : Type u} [LinearOrder α] {h : MinHeap α} {x : α}
     (hx : h.min? = some x) : x ∈ h.elements := by
-  unfold MinHeap.min? at hx
-  simp only [getElem?_def] at hx
-  split at hx
-  · simp only [Option.some.injEq] at hx
-    subst x
-    simp [MinHeap.elements, Array.mem_toList_iff]
-  · contradiction
+  obtain ⟨h0, rfl⟩ := Array.getElem?_eq_some_iff.mp hx
+  simp [MinHeap.elements]
 
 /-- **The binary heap minimum lookup is a lower bound.** Let $h$ be a binary min-heap over a
 linearly ordered type. If looking up the minimum of $h$ returns $x$, then $x \le y$ for every
 element $y$ of the multiset of elements of $h$. -/
 theorem MinHeap.min?_le {α : Type u} [LinearOrder α] {h : MinHeap α} {x y : α}
     (hx : h.min? = some x) (hy : y ∈ h.elements) : x ≤ y := by
-  unfold MinHeap.min? at hx
-  simp only [getElem?_def] at hx
-  split at hx
-  · simp only [Option.some.injEq] at hx
-    subst x
-    change y ∈ h.data.toList at hy
-    rcases List.mem_iff_getElem.mp hy with ⟨i, hi, rfl⟩
-    simpa using h.ordered.root_le i (by simpa using hi)
-  · contradiction
+  obtain ⟨h0, rfl⟩ := Array.getElem?_eq_some_iff.mp hx
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp (Multiset.mem_coe.mp hy)
+  simpa using h.ordered.root_le i (by simpa using hi)
 
 /-- **Elements after binary heap insertion.** Let $h$ be a binary min-heap over a linearly ordered
 type and $x$ a value. The multiset of elements of the heap obtained by inserting $x$ into $h$ is
@@ -762,31 +545,13 @@ def MinHeap.extractTail {α : Type u} [LinearOrder α]
 private theorem MinHeap.extractTail_cons_elements {α : Type u} [LinearOrder α]
     (h : MinHeap α) (hne : 0 < h.data.size) :
     h.data[0]'hne ::ₘ (h.extractTail hne).elements = h.elements := by
+  apply Multiset.coe_eq_coe.mpr
   unfold MinHeap.extractTail
   split
-  · have hlist : h.data.toList = [h.data[0]'hne] := by
-      apply List.ext_get
-      · simp
-        omega
-      · intro i hi₁ hi₂
-        have hi : i = 0 := by
-          simp at hi₂
-          omega
-        subst i
-        simp [Array.getElem_toList]
-    change h.data[0]'hne ::ₘ ((#[] : Array α).toList : Multiset α) =
-      (h.data.toList : Multiset α)
-    rw [hlist]
-    rfl
-  · have hsift := (siftDown_perm (moveLastToRoot h.data hne) 0).toList
-    have hmove := moveLastToRoot_cons_perm h.data hne
-    apply Multiset.coe_eq_coe.mpr
-    exact (List.Perm.cons _ hsift).trans hmove
-
-private theorem MinHeap.extractTail_elements {α : Type u} [LinearOrder α]
-    (h : MinHeap α) (hne : 0 < h.data.size) :
-    (h.extractTail hne).elements = h.elements.erase (h.data[0]'hne) := by
-  rw [← h.extractTail_cons_elements hne, Multiset.erase_cons_head]
+  · obtain ⟨x, hx⟩ := Array.size_eq_one_iff.mp ‹h.data.size = 1›
+    simp [MinHeap.empty, hx]
+  · exact (List.Perm.cons _ (siftDown_perm (moveLastToRoot h.data hne) 0).toList).trans
+      (moveLastToRoot_cons_perm h.data hne)
 
 /-- **Extracting the minimum of a binary min-heap.** For a binary min-heap $h$ over a linearly
 ordered type, extraction returns nothing when the level-order array of $h$ is empty. Otherwise it
@@ -798,6 +563,13 @@ def MinHeap.extractMin {α : Type u} [LinearOrder α]
     some (h.data[0]'hne, h.extractTail hne)
   else
     none
+
+/-- If extracting the minimum from a binary min-heap $h$ over a linearly ordered type returns
+$x$ and a remaining heap $r$, then minimum lookup in $h$ returns $x$. -/
+private theorem MinHeap.min?_eq_of_extractMin {α : Type u} [LinearOrder α]
+    {h : MinHeap α} {x : α} {rest : MinHeap α}
+    (hx : h.extractMin = some (x, rest)) : h.min? = some x := by
+  grind [MinHeap.extractMin, MinHeap.min?]
 
 /-- **Extraction from a binary min-heap fails exactly when it is empty.** For a binary min-heap
 $h$ over a linearly ordered type, extracting the minimum of $h$ returns no result if and only if
@@ -811,28 +583,16 @@ min-heap over a linearly ordered type. If extracting the minimum from $h$ succee
 value $x$ together with a heap $r$, then $x$ belongs to the multiset of elements of $h$. -/
 theorem MinHeap.extractMin_mem {α : Type u} [LinearOrder α]
     {h : MinHeap α} {x : α} {rest : MinHeap α}
-    (hx : h.extractMin = some (x, rest)) : x ∈ h.elements := by
-  unfold MinHeap.extractMin at hx
-  split at hx
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hx
-    rcases hx with ⟨rfl, _⟩
-    simp [MinHeap.elements, Array.mem_toList_iff]
-  · contradiction
+    (hx : h.extractMin = some (x, rest)) : x ∈ h.elements :=
+  h.min?_mem (h.min?_eq_of_extractMin hx)
 
 /-- **The value extracted from a binary min-heap is minimal.** Let $h$ be a binary min-heap over
 a linearly ordered type. If extracting the minimum from $h$ succeeds and returns a value $x$
 together with a heap $r$, then $x \le y$ for every value $y$ in the multiset of elements of $h$. -/
 theorem MinHeap.extractMin_le {α : Type u} [LinearOrder α]
     {h : MinHeap α} {x y : α} {rest : MinHeap α}
-    (hx : h.extractMin = some (x, rest)) (hy : y ∈ h.elements) : x ≤ y := by
-  unfold MinHeap.extractMin at hx
-  split at hx
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hx
-    rcases hx with ⟨rfl, _⟩
-    change y ∈ h.data.toList at hy
-    rcases List.mem_iff_getElem.mp hy with ⟨i, hi, rfl⟩
-    simpa using h.ordered.root_le i (by simpa using hi)
-  · contradiction
+    (hx : h.extractMin = some (x, rest)) (hy : y ∈ h.elements) : x ≤ y :=
+  h.min?_le (h.min?_eq_of_extractMin hx) hy
 
 /-- **Elements after binary heap extraction.** Let $h$ be a binary min-heap over a linearly ordered
 type. If extracting the minimum of $h$ succeeds and returns the value $x$ and the heap $h'$, then
@@ -842,12 +602,7 @@ theorem MinHeap.extractMin_elements {α : Type u} [LinearOrder α]
     {h : MinHeap α} {x : α} {rest : MinHeap α}
     (hx : h.extractMin = some (x, rest)) :
     rest.elements = h.elements.erase x := by
-  unfold MinHeap.extractMin at hx
-  split at hx
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hx
-    rcases hx with ⟨rfl, rfl⟩
-    exact h.extractTail_elements _
-  · contradiction
+  grind [MinHeap.extractMin, MinHeap.extractTail_cons_elements, Multiset.erase_cons_head]
 
 /-- **Binary heap extraction splits off the minimum.** Let $h$ be a binary min-heap over a linearly
 ordered type. If extracting the minimum of $h$ succeeds and returns the value $x$ and the heap
@@ -859,12 +614,7 @@ theorem MinHeap.extractMin_cons_elements {α : Type u} [LinearOrder α]
     {h : MinHeap α} {x : α} {rest : MinHeap α}
     (hx : h.extractMin = some (x, rest)) :
     x ::ₘ rest.elements = h.elements := by
-  unfold MinHeap.extractMin at hx
-  split at hx
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hx
-    rcases hx with ⟨rfl, rfl⟩
-    exact h.extractTail_cons_elements _
-  · contradiction
+  grind [MinHeap.extractMin, MinHeap.extractTail_cons_elements]
 
 /-- **Binary heap extraction removes one copy of the minimum.** Let $h$ be a binary min-heap over
 a linearly ordered type. If extracting the minimum of $h$ succeeds and returns the value $x$ and
