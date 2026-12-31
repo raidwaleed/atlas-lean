@@ -8,19 +8,14 @@ $$n^n\operatorname{disc}(F)=(-1)^{n(n-1)/2}R(F,G).$$
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $F'$.
+- [Resultant as a Sylvester determinant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for $R(F,G)$.
+- [The discriminant of a polynomial with any nonzero leading coefficient](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/discriminant.md), for $\operatorname{disc}(F)$.
 
 ## Proof depends on
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
-
-## Expansion
-
-Use the signed resultant with the formal derivative. Since the constant coefficient is one, the factor $-X$ has resultant one with $F$; adding $nF$ to $-XF′$ does not alter that resultant. Scaling its second input by $n$ supplies $n^n$.
-
-## Related results
-
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
+- [The resultant as a product of evaluations](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md), for the values of a polynomial at the complex roots of $F$.
 
 ## Sources
 

@@ -10,19 +10,21 @@ This congruence uses the particular support of $F$ and the particular choice of 
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
 - [The coefficients that survive modulo eight](auxiliary-coefficients.md)
+- [Resultant as a Sylvester determinant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for $R(F,G)$.
 
 ## Proof depends on
 
 - [The coefficients that survive modulo eight](auxiliary-coefficients.md)
-- [When only the diagonal contributes modulo eight](off-diagonal-products.md)
-
-## Expansion
-
-For odd $n\ge5$, the proof needs the padded Sylvester determinant with second degree slot $n-4$ and the full hypotheses (H1)–(H5) of Lemma 4.4. The pivot operations preserve those hypotheses and leave a diagonal block to which Lemma 4.1 applies. The smaller odd degrees must be treated directly, not by invoking the matrix lemma with a negative slot.
+- [The resultant as a product of evaluations](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md), for the values of a polynomial at the complex roots of $F$.
+- [Coefficient maps preserve the resultant](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/resultant-specialization.md), for the reduction modulo $8$.
+- [Newton's recurrence for the power sums of a polynomial](../../../../../Algebra/polynomials/deep-power-sum-congruences/poly-power-sum-succ.md), for the power sums of the roots that vanish.
+- [Power sums of a polynomial](../../../../../Algebra/polynomials/deep-power-sum-congruences/poly-power-sum.md), which are integers for a monic integer polynomial.
+- [Newton’s identities for elementary polynomials and power sums](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/newton-identities.md), for the second elementary symmetric function.
+- [Symmetric polynomials in the roots are polynomials in the coefficients](../../../../../Algebra/polynomials/symmetric-polynomial-in-esymm.md), for the integrality of the symmetric functions in the expansion of the resultant.
 
 ## Related results
 
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
+- [When only the diagonal contributes modulo eight](off-diagonal-products.md), the lemma behind the source’s computation with the Sylvester matrix.
 
 ## Sources
 
