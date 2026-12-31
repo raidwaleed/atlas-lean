@@ -31,12 +31,15 @@ original column, while the results here hold for every tie-breaking rule.
 ## Main results
 
 * `norm_sum_smul_le`, `eq_single_of_norm_sum_smul_eq`: Lemma 1 of Gillis and Vavasis for
-  `f = ‖·‖²`: a sub-convex combination of linearly independent vectors of norm at most `M`
-  has norm at most `M`, with equality only at a vertex `h = Pi.single k 1`.
+  `f = ‖·‖²`: if `M ≥ 0` and `‖w k‖ ≤ M` for all `k`, a finite combination with nonnegative
+  weights summing to at most one has norm at most `M`. If `M > 0` and the vectors are linearly
+  independent, equality forces `h = Pi.single k 1` for some `k` with `‖w k‖ = M`.
 * `IsSPARun.map_nodup`, `IsSPARun.mem_range`: **Theorem 1 of Gillis and Vavasis (noiseless
-  case)**: the first `r` picks of any SPA run are distinct columns, each equal to an
-  archetype; `IsSPARun.range_eq`: after `r` picks every archetype has been found.
-* `exists_isSPARun`: runs of every length exist.
+  case)**: on a separable matrix with `r` archetypes, any SPA run of length at most `r` picks
+  distinct columns, each equal to an archetype. `IsSPARun.range_eq`: at length `r` the picked
+  columns are exactly the archetypes.
+* `exists_isSPARun`: for a finite, nonempty column index type, runs of every length exist.
+  The SPA results use decidable equality on column indices.
 
 The noisy case (Theorem 3 of Gillis and Vavasis) and general strongly convex `f` are not
 covered.
@@ -112,57 +115,38 @@ private theorem single_of_max_norm {E : Type*} [NormedAddCommGroup E]
   classical
   let v := ∑ k, h k • w k
   have hv : ‖v‖ = M := heq
-  have hbound : ‖v‖ ≤ (∑ k, h k) * M := by
-    calc
-      ‖v‖ ≤ ∑ k, ‖h k • w k‖ := norm_sum_le _ _
-      _ = ∑ k, h k * ‖w k‖ := by simp [norm_smul, abs_of_nonneg, hh]
-      _ ≤ ∑ k, h k * M := sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hw k) (hh k)
-      _ = _ := by rw [sum_mul]
-  have htotal : ∑ k, h k = 1 := by rw [hv] at hbound; nlinarith
-  have hb (k) : inner ℝ (w k) v ≤ M ^ 2 := by
-    calc
-      inner ℝ (w k) v ≤ ‖w k‖ * ‖v‖ := real_inner_le_norm _ _
-      _ ≤ M * M := by rw [hv]; exact mul_le_mul_of_nonneg_right (hw k) hM.le
-      _ = M ^ 2 := by ring
+  have hv0 : v ≠ 0 := norm_pos_iff.mp (hv ▸ hM)
+  have hgap (k) : 0 ≤ h k * (M ^ 2 - inner ℝ (w k) v) := by
+    refine mul_nonneg (hh k) (sub_nonneg.mpr ((real_inner_le_norm _ _).trans ?_))
+    rw [hv, sq]
+    exact mul_le_mul_of_nonneg_right (hw k) hM.le
   have hi : ∑ k, h k * inner ℝ (w k) v = M ^ 2 := by
     simp_rw [← real_inner_smul_left]
-    rw [← sum_inner]
-    rw [real_inner_self_eq_norm_sq, hv]
+    rw [← sum_inner, real_inner_self_eq_norm_sq, hv]
   have hd : ∑ k, h k * (M ^ 2 - inner ℝ (w k) v) = 0 := by
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, htotal, one_mul, hi, sub_self]
-  have hterm (k) : h k * (M ^ 2 - inner ℝ (w k) v) = 0 := by
-    apply le_antisymm
-    · calc
-        h k * (M ^ 2 - inner ℝ (w k) v) ≤
-            ∑ l, h l * (M ^ 2 - inner ℝ (w l) v) :=
-          single_le_sum (fun l _ => mul_nonneg (hh l) (sub_nonneg.mpr (hb l))) (mem_univ k)
-        _ = 0 := hd
-    · exact mul_nonneg (hh k) (sub_nonneg.mpr (hb k))
-  have hequal (k) (hk : 0 < h k) : w k = v := by
-    have hik : inner ℝ (w k) v = M ^ 2 := by
-      have := (mul_eq_zero.mp (hterm k)).resolve_left hk.ne'
-      linarith
-    have hn : ‖w k - v‖ ^ 2 ≤ 0 := by
-      rw [norm_sub_sq_real, hik, hv]
-      have := (sq_le_sq₀ (norm_nonneg _) hM.le).mpr (hw k)
-      nlinarith
-    exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (w k - v)]))
-  obtain ⟨k, hk⟩ : ∃ k, 0 < h k := by
+    refine le_antisymm ?_ (sum_nonneg fun k _ => hgap k)
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hi]
+    exact sub_nonpos.mpr (mul_le_of_le_one_left (sq_nonneg M) hsum)
+  have hequal (k) (hk : h k ≠ 0) : w k = v := by
+    have hterm := (sum_eq_zero_iff_of_nonneg fun k _ => hgap k).mp hd k (mem_univ k)
+    have hik := (mul_eq_zero.mp hterm).resolve_left hk
+    rw [← sub_eq_zero, ← norm_eq_zero, ← sq_eq_zero_iff]
+    refine le_antisymm ?_ (sq_nonneg _)
+    rw [norm_sub_sq_real, hv]
+    linarith only [hik, pow_le_pow_left₀ (norm_nonneg _) (hw k) 2]
+  obtain ⟨k, hk⟩ : ∃ k, h k ≠ 0 := by
     by_contra! hn
-    have hz : ∀ k, h k = 0 := fun k => le_antisymm (hn k) (hh k)
-    simp [hz] at htotal
-  have hv0 : v ≠ 0 := by intro hz; simp [hz] at hv; linarith
+    exact hv0 (sum_eq_zero fun k _ => by rw [hn k, zero_smul])
   have hz (l) (hl : l ≠ k) : h l = 0 := by
     by_contra hn
-    exact hl (hinj l k ((hequal l (lt_of_le_of_ne (hh l) (Ne.symm hn))).trans
-      (hequal k hk).symm) (by rw [hequal l (lt_of_le_of_ne (hh l) (Ne.symm hn))]; exact hv0))
+    exact hl (hinj l k ((hequal l hn).trans (hequal k hk).symm) (hequal l hn ▸ hv0))
+  have hvk : v = h k • w k := sum_eq_single k (fun l _ hl => by rw [hz l hl, zero_smul]) (by simp)
   have hk1 : h k = 1 := by
-    rw [sum_eq_single k (fun l _ hl => hz l hl) (by simp)] at htotal
-    exact htotal
-  refine ⟨k, ?_, by rw [hequal k hk, hv]⟩
-  ext l
-  by_cases hl : l = k
-  · subst l; simp [hk1]
+    apply smul_left_injective ℝ hv0
+    simpa only [hequal k hk, one_smul] using hvk.symm
+  refine ⟨k, funext fun l => ?_, by rw [hequal k hk, hv]⟩
+  rcases eq_or_ne l k with rfl | hl
+  · simp [hk1]
   · simp [hl, hz l hl]
 
 /-- Gillis–Vavasis Lemma 1 (`f = ‖·‖²`), equality case: for linearly independent vectors of
@@ -190,22 +174,15 @@ private theorem next_archetype {E : Type*} [NormedAddCommGroup E]
     rw [sub_eq_zero, eq_comm, Submodule.starProjection_eq_self_iff]
   have hspan (k : Fin r) (hk : hm.w k ∉ A) :
       U ≤ Submodule.span ℝ (hm.w '' {k}ᶜ) := by
-    apply Submodule.span_le.mpr
-    intro x hx
+    refine Submodule.span_le.mpr fun x hx => ?_
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
     obtain ⟨l, hl⟩ := hs i (List.mem_toFinset.mp hi)
-    apply Submodule.subset_span
-    refine ⟨l, ?_, hl⟩
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hlk
-    subst l
-    apply hk
-    simpa [A, hl] using List.mem_map.mpr ⟨i, List.mem_toFinset.mp hi, rfl⟩
+    refine Submodule.subset_span ⟨l, ?_, hl⟩
+    rintro rfl
+    exact hk (hl ▸ List.mem_toFinset.mpr (List.mem_map_of_mem (List.mem_toFinset.mp hi)))
   have hpicked (k : Fin r) (hk : hm.w k ∈ A) : P (hm.w k) = 0 := by
-    apply (hzero _).mpr
-    apply Submodule.subset_span
     obtain ⟨i, hi, he⟩ := List.mem_map.mp (List.mem_toFinset.mp hk)
-    exact mem_image.mpr ⟨i, List.mem_toFinset.mpr hi, he⟩
+    exact (hzero _).mpr (Submodule.subset_span (mem_image.mpr ⟨i, List.mem_toFinset.mpr hi, he⟩))
   have hinj (k l : Fin r) (hkl : P (hm.w k) = P (hm.w l))
       (hk0 : P (hm.w k) ≠ 0) : k = l := by
     by_contra hne
@@ -241,14 +218,9 @@ private theorem next_archetype {E : Type*} [NormedAddCommGroup E]
     (fun k => hm.nonneg k j) (hm.sum_le_one j) (by rw [← hcomb, heq])
   have hjw : m j = hm.w k := by
     rw [hm.eq_sum j]
-    change ∑ l, (fun k => hm.h k j) l • hm.w l = hm.w k
-    rw [hk]
-    simp
-  refine ⟨⟨k, hjw.symm⟩, ?_⟩
-  intro hmem
-  have hz := hpicked k (by simpa [A, hjw] using hmem)
-  rw [hz, norm_zero] at hknorm
-  linarith
+    simp [show ∀ l, hm.h l j = _ from congrFun hk, Pi.single_apply]
+  refine ⟨⟨k, hjw.symm⟩, fun hmem => hM.ne ?_⟩
+  rw [← hknorm, hpicked k (List.mem_toFinset.mpr (hjw ▸ hmem)), norm_zero]
 
 private theorem run_invariant {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {ι : Type*} [DecidableEq ι] {m : ι → E} {r : ℕ}
@@ -261,11 +233,7 @@ private theorem run_invariant {E : Type*} [NormedAddCommGroup E]
     have hlt : S.length < r := by simpa using hlen
     obtain ⟨hn, hs⟩ := ih hprev hlt.le
     obtain ⟨hj, hjnew⟩ := next_archetype hm S hn hs hlt j hmax
-    refine ⟨by simpa using And.intro hjnew hn, ?_⟩
-    intro i hi
-    rcases List.mem_cons.mp hi with rfl | hi
-    · exact hj
-    · exact hs i hi
+    exact ⟨List.nodup_cons.mpr ⟨hjnew, hn⟩, List.forall_mem_cons.mpr ⟨hj, hs⟩⟩
 
 /-- **SPA recovers archetypes** (Gillis–Vavasis Theorem 1, noiseless case): in the first `r`
 picks of any SPA run on a separable matrix with `r` archetypes, the picked columns are
@@ -284,23 +252,14 @@ theorem IsSPARun.mem_range {m : ι → E} {r : ℕ} (hm : Separable m r) {S : Li
 theorem IsSPARun.range_eq {m : ι → E} {r : ℕ} (hm : Separable m r) {S : List ι}
     (hS : IsSPARun m S) (hlen : S.length = r) : {e | ∃ j ∈ S, m j = e} = Set.range hm.w := by
   classical
-  have hn := hS.map_nodup hm hlen.le
-  have hs := hS.mem_range hm hlen.le
-  have hsub : (S.map m).toFinset ⊆ univ.image hm.w := by
-    intro x hx
-    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
-    obtain ⟨k, hk⟩ := hs j hj
-    exact mem_image.mpr ⟨k, mem_univ k, hk⟩
   have heq : (S.map m).toFinset = univ.image hm.w := by
-    apply eq_of_subset_of_card_le hsub
-    rw [List.toFinset_card_of_nodup hn, List.length_map, hlen,
-      card_image_of_injective _ hm.linearIndependent.injective, card_univ, Fintype.card_fin]
+    refine eq_of_subset_of_card_le (fun x hx => ?_) ?_
+    · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+      simpa using hS.mem_range hm hlen.le j hj
+    · rw [List.toFinset_card_of_nodup (hS.map_nodup hm hlen.le), List.length_map, hlen,
+        card_image_of_injective _ hm.linearIndependent.injective, card_univ, Fintype.card_fin]
   ext e
-  change (∃ j ∈ S, m j = e) ↔ e ∈ Set.range hm.w
-  have hmem : e ∈ (S.map m).toFinset ↔ ∃ j ∈ S, m j = e := by
-    simp only [List.mem_toFinset, List.mem_map]
-  rw [← hmem, heq]
-  simp
+  simpa using Finset.ext_iff.mp heq e
 
 /-- SPA runs of every length exist (on a nonempty set of columns). -/
 theorem exists_isSPARun [Finite ι] [Nonempty ι] (m : ι → E) (n : ℕ) :
