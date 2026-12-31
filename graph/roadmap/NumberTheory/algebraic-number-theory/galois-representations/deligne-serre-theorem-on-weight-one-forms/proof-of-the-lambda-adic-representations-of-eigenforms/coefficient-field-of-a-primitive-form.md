@@ -38,4 +38,4 @@ and the effect of dilation on the $g$-component in the decompositions at levels 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
   Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530
   ([doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277)), §§1.3, 1.5–1.7, pp. 508–509, for the Fourier,
-  character and Hecke conventions. The coefficient-field assertion is derived here.
+  character and Hecke conventions. The coefficient-field assertion is derived in the contributing change.

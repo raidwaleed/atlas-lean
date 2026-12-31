@@ -40,4 +40,4 @@ characteristic-zero field into two invariant lines whenever it becomes reducible
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
   Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530
   ([doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277)), §3.1 and footnote (1), pp. 512–513, for the
-  conventions on representations, inertia and Frobenius. The scalar-extension assertion is derived here.
+  conventions on representations, inertia and Frobenius. The scalar-extension assertion is derived in the contributing change.
