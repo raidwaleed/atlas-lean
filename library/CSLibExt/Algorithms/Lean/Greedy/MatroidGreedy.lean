@@ -119,26 +119,17 @@ theorem subset_matroidGreedyScan (indep : Finset α → Bool) (S : Finset α) (e
   induction es generalizing S with
   | nil => simp [matroidGreedyScan]
   | cons e es ih =>
-      by_cases h : indep (insert e S)
-      · simpa [matroidGreedyScan, h] using (Finset.subset_insert e S).trans (ih _)
-      · simpa [matroidGreedyScan, h] using ih S
+    simp only [matroidGreedyScan, ret_bind]
+    split_ifs
+    exacts [(Finset.subset_insert e S).trans (ih _), ih S]
 
 theorem mem_matroidGreedyScan (indep : Finset α → Bool) (S : Finset α) (es : List α) {x : α}
     (hx : x ∈ (matroidGreedyScan indep S es).ret) : x ∈ S ∨ x ∈ es := by
   induction es generalizing S with
   | nil => simpa [matroidGreedyScan] using hx
   | cons e es ih =>
-      by_cases h : indep (insert e S)
-      · simp only [matroidGreedyScan, h, ite_true, ret_bind] at hx
-        rcases ih _ hx with hx | hx
-        · rcases Finset.mem_insert.1 hx with rfl | hx
-          · exact Or.inr List.mem_cons_self
-          · exact Or.inl hx
-        · exact Or.inr (List.mem_cons_of_mem _ hx)
-      · simp only [matroidGreedyScan, h, ret_bind] at hx
-        rcases ih _ hx with hx | hx
-        · exact Or.inl hx
-        · exact Or.inr (List.mem_cons_of_mem _ hx)
+    simp only [matroidGreedyScan, ret_bind] at hx
+    split_ifs at hx <;> have := ih _ hx <;> grind
 
 variable {M : Matroid α} {indep : Finset α → Bool}
 
@@ -155,24 +146,14 @@ theorem matroidGreedyScan_spec (hind : ∀ S, indep S = true ↔ M.Indep ↑S) {
   induction es generalizing S with
   | nil => simpa [matroidGreedyScan] using hS
   | cons e es ih =>
-      by_cases h : indep (insert e S)
-      · have hS' : M.Indep ↑(insert e S) := (hind _).1 h
-        obtain ⟨hI, hmax⟩ := ih hS'
-        simp only [matroidGreedyScan, h, ite_true, ret_bind]
-        refine ⟨hI, fun e' he' hnot => ?_⟩
-        rcases List.mem_cons.1 he' with rfl | he'
-        · exact absurd (subset_matroidGreedyScan indep _ es (Finset.mem_insert_self _ _)) hnot
-        · exact hmax e' he' hnot
-      · obtain ⟨hI, hmax⟩ := ih hS
-        simp only [matroidGreedyScan, h, ret_bind]
-        refine ⟨hI, fun e' he' hnot => ?_⟩
-        rcases List.mem_cons.1 he' with rfl | he'
-        · intro hdep
-          have hsub : insert e' (S : Set α) ⊆ insert e' ↑(matroidGreedyScan indep S es).ret :=
-            Set.insert_subset_insert (subset_matroidGreedyScan indep S es)
-          have := (hind (insert e' S)).2 (by simpa using hdep.subset hsub)
-          simp [this] at h
-        · exact hmax e' he' hnot
+    simp only [matroidGreedyScan, ret_bind]
+    split_ifs with h
+    · obtain ⟨hI, hmax⟩ := ih ((hind _).1 h)
+      exact ⟨hI, List.forall_mem_cons.2 ⟨fun hnot => absurd
+        (subset_matroidGreedyScan indep _ es (Finset.mem_insert_self _ _)) hnot, hmax⟩⟩
+    · obtain ⟨hI, hmax⟩ := ih hS
+      refine ⟨hI, List.forall_mem_cons.2 ⟨fun _ hdep => h ((hind _).2 (hdep.subset ?_)), hmax⟩⟩
+      simpa using Set.insert_subset_insert (subset_matroidGreedyScan indep S es)
 
 /-- **The matroid greedy result is independent.** Let $M$ be a matroid on a type $\alpha$ and let
 $O$ be an oracle that accepts a finite set $A \subseteq \alpha$ exactly when $A$ is independent in
@@ -198,18 +179,13 @@ omit [DecidableEq α] in
 /-- Layer cake: a weight sum counts, for each threshold `t < W`, the elements heavier than `t`. -/
 private theorem sum_eq_sum_card_filter (w : α → ℕ) (S : Finset α) {W : ℕ} (hW : ∀ x ∈ S, w x ≤ W) :
     ∑ x ∈ S, w x = ∑ t ∈ Finset.range W, (S.filter fun x => t < w x).card := by
-  have h : ∀ x ∈ S, w x = ∑ t ∈ Finset.range W, if t < w x then 1 else 0 := by
-    intro x hx
-    rw [← Finset.card_filter]
-    have : (Finset.range W).filter (fun t => t < w x) = Finset.range (w x) := by
-      ext t
-      simp only [Finset.mem_filter, Finset.mem_range]
-      have := hW x hx
-      omega
-    rw [this, Finset.card_range]
-  rw [Finset.sum_congr rfl h, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun t _ => ?_
-  rw [Finset.card_filter]
+  simp only [Finset.card_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  have hfilter : (Finset.range W).filter (· < w x) = Finset.range (w x) := by
+    have := hW x hx
+    grind
+  rw [← Finset.card_filter, hfilter, Finset.card_range]
 
 omit [DecidableEq α] in
 /-- In a list sorted by nonincreasing weight, everything after the elements heavier than `t` has
@@ -220,15 +196,11 @@ private theorem mem_dropWhile_le (w : α → ℕ) (t : ℕ) {l : List α}
   induction l with
   | nil => simp
   | cons a l ih =>
-      intro x hx
-      by_cases ha : t < w a
-      · simp only [List.dropWhile_cons, ha, decide_true] at hx
-        exact ih hsorted.of_cons x hx
-      · simp only [List.dropWhile_cons, ha, decide_false] at hx
-        rcases List.mem_cons.1 hx with rfl | hx
-        · omega
-        · have := List.rel_of_pairwise_cons hsorted hx
-          omega
+    rw [List.dropWhile_cons]
+    split_ifs with ha
+    · exact ih hsorted.of_cons
+    · have := List.pairwise_cons.1 hsorted
+      grind
 
 /-- **Threshold counts of the matroid greedy result.** Let $M$ be a matroid on a type $\alpha$, let
 $O$ be an oracle that accepts a finite set $A \subseteq \alpha$ exactly when $A$ is independent in
@@ -252,29 +224,18 @@ theorem card_filter_le_matroidGreedy (hind : ∀ S, indep S = true ↔ M.Indep �
   have hG : (matroidGreedy indep es).ret = (matroidGreedyScan indep SP Q).ret := by
     rw [matroidGreedy, ← hPQ, matroidGreedyScan_append]
   -- the greedy result keeps all of `SP`, whose elements are heavier than `t`
-  have hSPsub : SP ⊆ (matroidGreedy indep es).ret.filter fun x => t < w x := by
-    intro x hx
-    refine Finset.mem_filter.2 ⟨hG ▸ subset_matroidGreedyScan indep SP Q hx, ?_⟩
-    rcases mem_matroidGreedyScan indep ∅ P hx with h | h
-    · simp at h
-    · exact hP x h
+  have hSPsub : SP ⊆ (matroidGreedy indep es).ret.filter fun x => t < w x := fun x hx =>
+    Finset.mem_filter.2 ⟨hG ▸ subset_matroidGreedyScan indep SP Q hx,
+      hP x (by simpa using mem_matroidGreedyScan indep ∅ P hx)⟩
   refine le_trans ?_ (Finset.card_le_card hSPsub)
   -- augmentation against the maximal independent subset `SP` of `P`
-  by_contra hlt
-  replace hlt := Nat.lt_of_not_le hlt
-  set J := I.filter fun x => t < w x
-  have hJ : M.Indep ↑J := hI.subset (fun x hx => (Finset.mem_filter.1 hx).1)
-  have hcard : (SP : Set α).encard < (J : Set α).encard := by
-    simpa [Set.encard_coe_eq_coe_finsetCard] using hlt
-  obtain ⟨e, ⟨heJ, heSP⟩, hins⟩ := hSP.exists_insert_of_encard_lt hJ hcard
-  have heJ' := Finset.mem_filter.1 (Finset.mem_coe.1 heJ)
-  have heP : e ∈ P := by
-    have hees := hIes e heJ'.1
-    rw [← hPQ] at hees
-    rcases List.mem_append.1 hees with h | h
-    · exact h
-    · exact absurd (hQ e h) (by omega)
-  exact hmax e heP heSP hins
+  by_contra! hlt
+  obtain ⟨e, ⟨heJ, heSP⟩, hins⟩ := hSP.exists_insert_of_encard_lt
+    (hI.subset (fun x hx => (Finset.mem_filter.1 hx).1))
+    (by simpa only [Set.encard_coe_eq_coe_finsetCard, Nat.cast_lt] using hlt)
+  obtain ⟨heI, het⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 heJ)
+  exact hmax e ((List.mem_append.1 (hPQ ▸ hIes e heI)).resolve_right
+    fun h => (hQ e h).not_gt het) heSP hins
 
 /-- **Optimality of the matroid greedy algorithm.** Let $M$ be a matroid on a type $\alpha$, let $O$
 be an oracle that accepts a finite set $A \subseteq \alpha$ exactly when $A$ is independent in $M$,
