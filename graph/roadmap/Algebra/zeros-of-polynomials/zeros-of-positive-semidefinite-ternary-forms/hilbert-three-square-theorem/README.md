@@ -6,5 +6,8 @@ Hilbert’s theorem turns a pointwise inequality for a quartic form in three rea
 - [A bound on the singular parameters of a quartic pencil](exceptional-parameters-in-the-fermat-quartic-pencil.md)
 - [Density of nonnegative quartics with smooth complex curve](density-of-smooth-nonnegative-quartics.md)
 - [Three-square representations of a smooth nonnegative quartic](three-square-classes-for-smooth-quartics.md)
+- [Complex quadratic spans of a smooth plane quartic](complex-quadratic-spans-of-a-smooth-plane-quartic.md)
+- [The real conic of a quadratic span](the-real-conic-of-a-quadratic-span.md)
+- [Doubling on the other coset of a torus](doubling-on-the-other-coset-of-a-torus.md)
 - [Closedness of sums with bounded square length](closedness-of-bounded-square-length.md)
 - [Hilbert’s three-square theorem for ternary quartics](three-squares-for-nonnegative-quartics.md)
