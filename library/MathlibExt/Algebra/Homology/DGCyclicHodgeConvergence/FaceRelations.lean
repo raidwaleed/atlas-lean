@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence.Faces
+import MathlibExt.Algebra.BigOperators.CyclicAlternatingSum
 import MathlibExt.Algebra.Homology.DGCyclicBarConstruction
 
 /-!
@@ -144,87 +145,77 @@ lemma snoc_zero (x : A.X.X p) :
     ← comp_f, Iso.inv_hom_id_assoc, empty_left]
   rfl
 
-private lemma snoc_smul (l : ℕ) (h : p + q = n)
-    (x : (tensorPower A.X l).X p) (a : A.X.X q) (c : k) :
-    snoc A.X l h (c • x) a = c • snoc A.X l h x a :=
-  (congrArg ((splitEnd A.X l).inv.f n).hom
-    (map_smul ((pair (tensorPower A.X l) A.X h).flip a) c x)).trans (map_smul _ _ _)
+/-- Let `f : S ⟶ U`, `s : U ⟶ T ⊗ A`, `t : S ⟶ U ⊗ A` and `m : A ⊗ A ⟶ A` be maps of cochain
+complexes such that `f ≫ s` is `t`, then `s` on the left factor, reassociation, and `m` on the two
+factors `A`. The same relation holds after tensoring on the left with `A` and reassociating. -/
+private lemma last_cons {A S T U : Cochains k} {f : S ⟶ U} {s : U ⟶ T ⊗ A} {t : S ⟶ U ⊗ A}
+    {m : A ⊗ A ⟶ A} (h : f ≫ s = t ≫ s ▷ A ≫ (α_ T A A).hom ≫ T ◁ m) :
+    A ◁ f ≫ A ◁ s ≫ (α_ A T A).inv = (A ◁ t ≫ (α_ A U A).inv) ≫
+      (A ◁ s ≫ (α_ A T A).inv) ▷ A ≫ (α_ (A ⊗ T) A A).hom ≫ (A ⊗ T) ◁ m := by
+  rw [← whiskerLeft_comp_assoc, h]
+  monoidal
 
-private lemma snoc_null (l : ℕ) (h : p + q = n) (a : A.X.X q) :
-    snoc A.X l h 0 a = 0 := by
-  simpa only [zero_smul] using snoc_smul A l h 0 a 0
+/-- For every `l`, multiplying the last two letters of a word of length `l + 2` and then
+separating the last letter equals separating the last two letters and multiplying them. -/
+private lemma last_split (l : ℕ) :
+    internalFace A l (Fin.last l) ≫ (splitEnd A.X l).hom =
+      (splitEnd A.X (l + 1)).hom ≫ (splitEnd A.X l).hom ▷ A.X ≫ (α_ _ _ _).hom ≫
+        tensorPower A.X l ◁ MonObj.mul (X := A.X) := by
+  induction l with
+  | zero =>
+    rw [Fin.last_zero, internalFace_zero, splitEnd_succ, splitEnd_zero, id_tensorHom]
+    change _ = _ ≫ _ ≫ _ ≫ 𝟙_ (Cochains k) ◁ _
+    monoidal
+  | succ l ih =>
+    rw [← Fin.succ_last, internal_succ, splitEnd_succ A.X (l + 1), id_tensorHom, id_tensorHom]
+    rw [splitEnd_succ A.X l, id_tensorHom] at ih ⊢
+    exact last_cons ih
 
 private lemma snoc_last (l : ℕ) (x : (tensorPower A.X l).X p) (a : A.X.X q)
     (b : A.X.X r) (h : p + q = i) (e : i + r = n) :
     ((internalFace A l (Fin.last l)).f n).hom (snoc A.X (l + 1) e (snoc A.X l h x a) b) =
       snoc A.X l (by omega : p + (q + r) = n) x (multiplyHomogeneous A a b rfl) := by
-  induction l generalizing p i n with
-  | zero =>
-    by_cases hp : p = 0
-    · subst p
-      have hi : i = q := by omega
-      subst hi
-      subst n
-      let I := singleObjXSelf (.up ℤ) 0 (𝟙_ (ModuleCat k))
-      obtain ⟨c, hc⟩ : ∃ c : k, x = c • emptyWord k := by
-        refine ⟨I.hom.hom x, ?_⟩
-        change x = (I.hom.hom x : k) • I.inv.hom 1
-        rw [← map_smul]
-        change x = I.inv.hom ((I.hom.hom x : k) * 1)
-        rw [mul_one, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, I.hom_inv_id]
-        rfl
-      rw [hc, snoc_smul, snoc_smul, snoc_smul, map_smul, snoc_zero, snoc_zero]
-      erw [snoc_cons A.X 0 (add_zero i) rfl (zero_add r), snoc_zero,
-        head_apply A 0 rfl (add_zero r) _ a b (emptyWord k)]
-    · let : Subsingleton ((tensorPower A.X 0).X p) :=
-        ModuleCat.subsingleton_of_isZero (isZero_single_obj_X (.up ℤ) 0 (𝟙_ (ModuleCat k)) p hp)
-      rw [Subsingleton.elim x 0, snoc_null, snoc_null, snoc_null, map_zero]
-  | succ l ih =>
-    induction x using tensor_induction (K := A.X) (L := tensorPower A.X l) with
-    | add _ _ hx hy => rw [snoc_add, snoc_add, snoc_add, map_add, hx, hy]
-    | pure s t d c y =>
-      rw [← Fin.succ_last, internal_succ]
-      rw [snoc_cons A.X l d h rfl, snoc_cons A.X (l + 1) _ e rfl,
-        snoc_cons A.X l d _ (add_assoc t q r).symm]
-      erw [tensor_map (𝟙 A.X) (internalFace A l (Fin.last l)), ih y rfl rfl]
-      rfl
+  apply (ModuleCat.mono_iff_injective ((splitEnd A.X l).hom.f n)).mp inferInstance
+  have w := LinearMap.congr_fun (congrArg (fun f ↦ (f.f n).hom) (last_split A l))
+    (snoc A.X (l + 1) e (snoc A.X l h x a) b)
+  simp only [← id_tensorHom, ← tensorHom_id, comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    splitEnd_snoc, tensor_map, tensor_assoc h rfl] at w
+  exact w.trans (splitEnd_snoc ..).symm
 
-private lemma snoc_head (l : ℕ) (h : p + q = n)
-    (x : (tensorPower A.X (l + 2)).X p) (a : A.X.X q) :
-    ((internalFace A (l + 1) 0).f n).hom (snoc A.X (l + 2) h x a) =
-      snoc A.X (l + 1) h (((internalFace A l 0).f p).hom x) a := by
-  induction x using tensor_induction (K := A.X) (L := tensorPower A.X (l + 1)) with
-  | add _ _ hx hy => rw [snoc_add, map_add, map_add, snoc_add, hx, hy]
-  | pure i j e b y =>
-    induction y using tensor_induction (K := A.X) (L := tensorPower A.X l) with
-    | add _ _ hx hy => rw [tensor_add, snoc_add, map_add, map_add, snoc_add, hx, hy]
-    | pure s t d c w =>
-      rw [snoc_cons A.X (l + 1) e h rfl, snoc_cons A.X l d rfl rfl]
-      erw [head_apply A (l + 1) rfl _ _ b c (snoc A.X l rfl w a),
-        head_apply A l rfl d e b c w]
-      rw [snoc_cons A.X l _ h rfl]
+/-- For all maps of cochain complexes `m : A ⊗ A ⟶ A` and `s : S ⟶ T ⊗ A`, applying `m` to the
+first two factors of `A ⊗ (A ⊗ S)` commutes with applying `s`, up to reassociation. -/
+private lemma head_split {A S T : Cochains k} (m : A ⊗ A ⟶ A) (s : S ⟶ T ⊗ A) :
+    ((α_ A A S).inv ≫ m ▷ S) ≫ A ◁ s ≫ (α_ A T A).inv =
+      (A ◁ (A ◁ s ≫ (α_ A T A).inv) ≫ (α_ A (A ⊗ T) A).inv) ≫ ((α_ A A T).inv ≫ m ▷ T) ▷ A := by
+  simp only [Category.assoc, ← whisker_exchange_assoc]
+  monoidal
 
-private lemma snoc_internal (l : ℕ) (t : Fin (l + 1)) (h : p + q = n)
-    (x : (tensorPower A.X (l + 2)).X p) (a : A.X.X q) :
-    ((internalFace A (l + 1) t.castSucc).f n).hom (snoc A.X (l + 2) h x a) =
-      snoc A.X (l + 1) h (((internalFace A l t).f p).hom x) a := by
-  induction l generalizing p n with
+/-- If maps of cochain complexes `f : S ⟶ S'`, `s : S' ⟶ T' ⊗ A`, `t : S ⟶ T ⊗ A` and `g : T ⟶ T'`
+satisfy `f ≫ s = t ≫ g ▷ A`, the same relation holds after tensoring on the left with `A` and
+reassociating. -/
+private lemma internal_cons {A S S' T T' : Cochains k} {f : S ⟶ S'} {s : S' ⟶ T' ⊗ A}
+    {t : S ⟶ T ⊗ A} {g : T ⟶ T'} (h : f ≫ s = t ≫ g ▷ A) :
+    A ◁ f ≫ A ◁ s ≫ (α_ A T' A).inv = (A ◁ t ≫ (α_ A T A).inv) ≫ (A ◁ g) ▷ A := by
+  rw [← whiskerLeft_comp_assoc, h, whiskerLeft_comp_assoc, associator_inv_naturality_middle,
+    Category.assoc]
+
+/-- For every `l` and every `t` in `Fin (l + 1)`, multiplying letters `t` and `t + 1` of a word of
+length `l + 3` commutes with separating the last letter. -/
+private lemma internal_split (l : ℕ) (t : Fin (l + 1)) :
+    internalFace A (l + 1) t.castSucc ≫ (splitEnd A.X (l + 1)).hom =
+      (splitEnd A.X (l + 2)).hom ≫ internalFace A l t ▷ A.X := by
+  induction t using Fin.cases with
   | zero =>
-    rw [show t = 0 from Fin.ext (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ t.isLt)),
-      Fin.castSucc_zero]
-    exact snoc_head A 0 h x a
-  | succ l ih =>
-    induction t using Fin.cases with
-    | zero => exact snoc_head A (l + 1) h x a
-    | succ u =>
-      rw [Fin.castSucc_succ, internal_succ, internal_succ]
-      induction x using tensor_induction (K := A.X) (L := tensorPower A.X (l + 2)) with
-      | add _ _ hx hy => rw [snoc_add, map_add, map_add, snoc_add, hx, hy]
-      | pure i j e b w =>
-        rw [snoc_cons A.X (l + 2) e h rfl]
-        erw [tensor_map (𝟙 A.X) (internalFace A (l + 1) u.castSucc),
-          tensor_map (𝟙 A.X) (internalFace A l u), ih u rfl w]
-        rw [snoc_cons A.X (l + 1) e h rfl]
+    rw [Fin.castSucc_zero, internalFace_zero, internalFace_zero, splitEnd_succ, splitEnd_succ,
+      splitEnd_succ, id_tensorHom, id_tensorHom]
+    exact head_split _ _
+  | succ u =>
+    cases l with
+    | zero => exact Fin.elim0 u
+    | succ l =>
+      rw [Fin.castSucc_succ, internal_succ, internal_succ, splitEnd_succ, splitEnd_succ A.X (l + 2),
+        id_tensorHom, id_tensorHom, id_tensorHom, id_tensorHom]
+      exact internal_cons (internal_split l u)
 
 private lemma terminal_initial (l : ℕ) :
     terminalFace A V (l + 1) ≫ initial A V l =
@@ -249,15 +240,11 @@ private lemma terminal_initial (l : ℕ) :
 private lemma terminal_internal (l : ℕ) (u : Fin (l + 1)) :
     terminalFace A V (l + 2) ≫ (𝟙 (coeffValue A V) ⊗ₘ internalFace A l u) =
       (𝟙 (coeffValue A V) ⊗ₘ internalFace A (l + 1) u.castSucc) ≫ terminalFace A V (l + 1) := by
-  refine HomologicalComplex.Hom.ext (funext fun n ↦ ?_)
-  refine tensor_ext fun p q h z w ↦ ?_
-  induction w using snoc_induction A (l + 2) with
-  | add _ _ hx hy => rw [tensor_add, map_add, map_add, hx, hy]
-  | pure i j e x a =>
-    simp only [comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rw [terminal_apply A V (l + 2) rfl, map_zsmul_unit, tensor_map, tensor_map, snoc_internal,
-      terminal_apply A V (l + 1) rfl]
-    rfl
+  simp only [terminalFace, id_tensorHom, tensorHom_id, Category.assoc, ← whiskerLeft_comp_assoc,
+    internal_split]
+  simp only [whiskerLeft_comp, Category.assoc, associator_inv_naturality_middle_assoc,
+    BraidedCategory.braiding_naturality_left_assoc, associator_inv_naturality_right_assoc,
+    whisker_exchange]
 
 private lemma terminal_terminal (l : ℕ) :
     terminalFace A V (l + 1) ≫ terminalFace A V l =
@@ -312,36 +299,16 @@ lemma face_rel (l : ℕ) (a b : Fin (l + 2)) (h : a ≤ b) :
 
 open Preadditive
 
-private lemma alternate_succ {X Y : Cochains k} (l : ℕ) (f : Fin (l + 1) → (X ⟶ Y)) :
-    (∑ i, (-1 : ℤ) ^ i.val • f i) = f 0 - ∑ i : Fin l, (-1 : ℤ) ^ i.val • f i.succ := by
-  rw [Fin.sum_univ_succ]
-  simp only [Fin.val_zero, pow_zero, one_smul, Fin.val_succ, pow_succ, mul_neg_one,
-    neg_smul, Finset.sum_neg_distrib, sub_eq_add_neg]
-
-private lemma alternate_sq {X Y Z : Cochains k} (l : ℕ)
-    (f : Fin (l + 1) → (X ⟶ Y)) (g : Fin l → (Y ⟶ Z))
-    (h : ∀ i j : Fin l, i ≤ j → f j.succ ≫ g i = f i.castSucc ≫ g j) :
-    (∑ i, (-1 : ℤ) ^ i.val • f i) ≫ (∑ j, (-1 : ℤ) ^ j.val • g j) = 0 := by
-  induction l with
-  | zero => simp
-  | succ l ih =>
-    let t := ∑ i : Fin (l + 1), (-1 : ℤ) ^ i.val • f i.succ
-    have e : f 0 ≫ (∑ j, (-1 : ℤ) ^ j.val • g j) = t ≫ g 0 := by
-      unfold t
-      rw [comp_sum, sum_comp]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [comp_zsmul, zsmul_comp, h 0 j (Fin.zero_le j), Fin.castSucc_zero]
-    have d : t ≫ (∑ j : Fin l, (-1 : ℤ) ^ j.val • g j.succ) = 0 :=
-      ih (fun i ↦ f i.succ) (fun i ↦ g i.succ) fun i j hij ↦ h _ _ (Fin.succ_le_succ_iff.mpr hij)
-    rw [alternate_succ _ f, sub_comp, e, alternate_succ _ g, comp_sub, d, sub_zero, sub_self]
-
 /-- The alternating sum of the right action, internal products and cyclic left action. -/
 def boundary (l : ℕ) : block A V (l + 1) ⟶ block A V l :=
   ∑ i : Fin (l + 2), (-1 : ℤ) ^ i.val • face A V l i
 
 /-- Consecutive horizontal boundaries compose to zero. -/
 lemma boundary_sq (l : ℕ) :
-    boundary A V (l + 1) ≫ boundary A V l = 0 :=
-  alternate_sq (l + 2) _ _ (face_rel A V l)
+    boundary A V (l + 1) ≫ boundary A V l = 0 := by
+  simp only [boundary, sum_comp, zsmul_comp]
+  simp only [comp_sum, comp_zsmul]
+  exact TauCeti.sum_neg_one_pow_smul_sum_neg_one_pow_smul_eq_zero
+    (fun i j ↦ face A V (l + 1) i ≫ face A V l j) (face_rel A V l)
 
 end MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence
