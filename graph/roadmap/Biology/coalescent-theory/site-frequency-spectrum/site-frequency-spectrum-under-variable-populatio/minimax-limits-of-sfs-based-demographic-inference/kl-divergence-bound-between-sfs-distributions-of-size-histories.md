@@ -1,6 +1,6 @@
 # KL divergence bound between SFS distributions of size histories
 
-**Setting.** Under Kingman's coalescent with deterministic population size $\eta:[0,\infty)\to(0,\infty)$ (pairwise coalescence rate $1/\eta(t)$ at time $t$ in the past) and infinite-sites mutation with known ancestral allele, let $q^{(\eta)}_{n,b}$ be the probability that a segregating site carries $b$ derived alleles in a sample of $n$, $1\le b\le n-1$. With $a_m=\binom m2$ and $R_\eta(t)=\int_0^t\eta(u)^{-1}du$, the expected time to the first coalescence among $m$ lineages is
+**Setting.** Under Kingman's coalescent with deterministic population size $\eta:[0,\infty)\to(0,\infty)$ (pairwise coalescence rate $1/\eta(t)$ at time $t$ in the past) and infinite-sites mutation with known ancestral allele, let $q^{(\eta)}_{n,b}$ be the probability that a segregating site carries $b$ derived alleles in a sample of $n$, $1\le b\le n-1$. Every size history on this page is assumed to have a locally integrable reciprocal with $\int_0^\infty\eta(u)^{-1}du=\infty$, so that the sample almost surely reaches a common ancestor, and a finite expected total tree length down to that ancestor. With $a_m=\binom m2$ and $R_\eta(t)=\int_0^t\eta(u)^{-1}du$, the expected time to the first coalescence among $m$ lineages is
 
 $$
 c^{(\eta)}_m=\int_0^\infty t\,\frac{a_m}{\eta(t)}\,e^{-a_mR_\eta(t)}\,dt,
@@ -26,7 +26,7 @@ $$
 D(\eta\,\|\,\eta')\le J\,\frac{\delta}{\varepsilon}\,e^{-t_b/\varepsilon}.
 $$
 
-The bound does not depend on the sample size $n$: a lineage survives the bottleneck uncoalesced with probability about $e^{-a_mt_b/\varepsilon}$, so the pre-bottleneck history leaves an exponentially faint trace in the SFS.
+The bound does not depend on the sample size $n$: $m$ lineages that enter the bottleneck [all pass it uncoalesced](../survival-ratio.md) with probability $e^{-a_mt_b/\varepsilon}$, so the pre-bottleneck history leaves an exponentially faint trace in the SFS.
 
 ## Depends on
 
