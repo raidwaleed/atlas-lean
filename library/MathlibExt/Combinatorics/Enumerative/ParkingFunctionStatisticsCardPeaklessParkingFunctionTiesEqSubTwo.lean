@@ -102,65 +102,31 @@ private lemma interval_constant (n : ℕ) (f : Fin n → Fin n) (a b : Fin n)
     (hab : a ≤ b)
     (h : ∀ i j : Fin n, a ≤ i → j ≤ b → j.val = i.val + 1 → f i = f j) :
     f b = f a := by
-  have aux : ∀ t (ht : t < n), a.val ≤ t → t ≤ b.val → f ⟨t, ht⟩ = f a := by
-    intro t
-    induction t with
-    | zero =>
-      intro ht hat _
-      congr 1
-      apply Fin.ext
-      change 0 = a.val
-      omega
-    | succ t ih =>
-      intro ht hat htb
-      by_cases ha : a.val = t + 1
-      · congr 1
-        exact Fin.ext ha.symm
-      · have ht' : t < n := by omega
-        calc
-          f ⟨t + 1, ht⟩ = f ⟨t, ht'⟩ := (h ⟨t, ht'⟩ ⟨t + 1, ht⟩
-            (by change a.val ≤ t; omega) (by exact htb) rfl).symm
-          _ = f a := ih ht' (by omega) (by omega)
-  exact aux b.val b.isLt hab le_rfl
+  have aux (t : ℕ) (hat : a.val ≤ t) (htb : t ≤ b.val) :
+      f ⟨t, htb.trans_lt b.isLt⟩ = f a := by
+    induction t, hat using Nat.le_induction with
+    | base => rfl
+    | succ t hat ih =>
+      have ht := (Nat.le_succ t).trans htb
+      exact (h ⟨t, ht.trans_lt b.isLt⟩ ⟨t + 1, htb.trans_lt b.isLt⟩ hat htb rfl).symm.trans
+        (ih ht)
+  exact aux b.val hab le_rfl
 
 private lemma classify_blocks (n : ℕ) (hn : 2 ≤ n) (f : Fin n → Fin n)
     (ht : (ties n f).card = n - 2) :
     ∃ c : ℕ, ∃ a b : Fin n, 0 < c ∧ c < n ∧ a ≠ b ∧ f = block n c a b := by
   obtain ⟨d, hd, hchange⟩ := unique_change n hn f ht
-  let a : Fin n := ⟨0, by omega⟩
   let b : Fin n := ⟨d.val + 1, hd⟩
-  have hab : f a ≠ f b := by
-    have had : f d = f a := interval_constant n f a d (by exact Nat.zero_le _)
-      (fun i j _ hj hij => by
-        apply not_ne_iff.mp
-        intro hne
-        have hi := (hchange i j hij).mp hne
-        have := j.isLt
-        change j.val ≤ d.val at hj
-        rw [hi] at hij
-        omega)
-    rw [← had]
-    exact (hchange d b rfl).mpr rfl
-  refine ⟨d.val + 1, f a, f b, by omega, hd, hab, ?_⟩
+  have hsame (i j : Fin n) (hij : j.val = i.val + 1) (hi : i ≠ d) : f i = f j :=
+    not_ne_iff.mp (mt (hchange i j hij).mp hi)
+  refine ⟨d.val + 1, f d, f b, Nat.succ_pos _, hd, (hchange d b rfl).mpr rfl, ?_⟩
   funext i
   dsimp [block]
   split_ifs with hi
-  · exact interval_constant n f a i (by exact Nat.zero_le _)
-      (fun j k _ hk hjk => by
-        apply not_ne_iff.mp
-        intro hne
-        have hj := (hchange j k hjk).mp hne
-        change k.val ≤ i.val at hk
-        rw [hj] at hjk
-        omega)
-  · exact interval_constant n f b i (by change d.val + 1 ≤ i.val; omega)
-      (fun j k hj _ hjk => by
-        apply not_ne_iff.mp
-        intro hne
-        have heq := (hchange j k hjk).mp hne
-        change d.val + 1 ≤ j.val at hj
-        rw [heq] at hj
-        omega)
+  · exact (interval_constant n f i d (Nat.le_of_lt_succ hi)
+      (fun j k _ hk hjk => hsame j k hjk (by omega))).symm
+  · exact interval_constant n f b i (Nat.le_of_not_lt hi)
+      (fun j k hj _ hjk => hsame j k hjk (ne_of_gt (show d < j from hj)))
 
 private lemma card_prefix (n c : ℕ) (hc : c ≤ n) :
     (Finset.univ.filter (fun i : Fin n => i.val < c)).card = c := by
@@ -235,23 +201,18 @@ private lemma parking_two_valued (n : ℕ) (hn : 0 < n) (S : Finset (Fin n)) (w 
     simpa [hblock w hw le_rfl] using h w
   · intro h k
     by_cases hk : k.val = 0
-    · have hs : Finset.univ.filter (fun i => k ≤ f i) = Finset.univ := by
-        ext i
-        simp [Fin.le_iff_val_le_val, hk]
-      rw [hs, Finset.card_univ, Fintype.card_fin, hk, Nat.sub_zero]
-    · by_cases hkw : k ≤ w
-      · rw [hblock k (by omega) hkw]
-        change k.val ≤ w.val at hkw
-        omega
-      · have hs : Finset.univ.filter (fun i => k ≤ f i) = ∅ := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-          by_cases hi : i ∈ S
-          · rw [hS i hi]
-            exact hkw
-          · simp [h0 i hi, Fin.le_iff_val_le_val, hk]
-        rw [hs, Finset.card_empty]
+    · simpa only [hk, Nat.sub_zero, Fintype.card_fin] using
+        Finset.card_le_univ (Finset.univ.filter (fun i => k ≤ f i))
+    by_cases hkw : k ≤ w
+    · rw [hblock k (Nat.pos_of_ne_zero hk) hkw]
+      exact h.trans (Nat.sub_le_sub_left hkw n)
+    have hs : Finset.univ.filter (fun i => k ≤ f i) = ∅ := by
+      refine Finset.filter_eq_empty_iff.mpr fun i _ hki => hkw (hki.trans ?_)
+      by_cases hi : i ∈ S
+      · exact (hS i hi).le
+      · rw [h0 i hi]
         exact Nat.zero_le _
+    simp [hs]
 
 private lemma parking_prefix (n c : ℕ) (hn : 0 < n) (hc : c ≤ n)
     (v : Fin n) (hv : 0 < v.val) :
@@ -397,27 +358,15 @@ private lemma encode_surjective (n : ℕ) (hn : 2 ≤ n) (f : Fin n → Fin n)
     (hf : IsParkingFunction n f) (ht : (ties n f).card = n - 2) :
     ∃ p, ∃ hp : p ∈ parameters n, encode n hn p hp = f := by
   obtain ⟨z, v, hz0, hzn, hv0, hvz, hform⟩ := classify_parking n hn f hf ht
-  let b : Fin n := ⟨v.val - 1, by have := v.isLt; omega⟩
-  have hb : b < (⟨z, hzn⟩ : Fin n) := by change v.val - 1 < z; omega
-  rcases hform with hform | hform
-  · let p : (Fin n × Fin n) × Bool := ((⟨z, hzn⟩, b), true)
-    have hp : p ∈ parameters n := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩
-    refine ⟨p, hp, ?_⟩
-    rw [hform]
-    dsimp [encode, p, b]
-    congr 1
-    apply Fin.ext
-    dsimp
-    omega
-  · let p : (Fin n × Fin n) × Bool := ((⟨z, hzn⟩, b), false)
-    have hp : p ∈ parameters n := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩
-    refine ⟨p, hp, ?_⟩
-    rw [hform]
-    dsimp [encode, p, b]
-    congr 1
-    apply Fin.ext
-    dsimp
-    omega
+  let b : Fin n := ⟨v.val - 1, (Nat.sub_le _ _).trans_lt v.isLt⟩
+  have hb : b.val + 1 = v.val := Nat.sub_add_cancel hv0
+  let p (o : Bool) : (Fin n × Fin n) × Bool := ((⟨z, hzn⟩, b), o)
+  have hp (o : Bool) : p o ∈ parameters n :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb.le.trans hvz⟩
+  have hv : (⟨b.val + 1, hb.le.trans_lt v.isLt⟩ : Fin n) = v := Fin.ext hb
+  rcases hform with h | h
+  · exact ⟨p true, hp true, by simp [h, encode, p, hv]⟩
+  · exact ⟨p false, hp false, by simp [h, encode, p, hv]⟩
 
 private lemma card_parameters (n : ℕ) : (parameters n).card = (n - 1) * n := by
   let t : Finset (Fin n × Fin n) := Finset.univ.filter (fun p => p.2 < p.1)
