@@ -56,13 +56,9 @@ private theorem scanWeight_le_sum (s : ℕ) (w : List ℕ) :
     rw [scanWeight]
     split
     · rfl
-    · split
-      · have := ih 0
-        simp only [List.sum_cons]
-        omega
-      · have := ih (s + d)
-        simp only [List.sum_cons]
-        omega
+    · refine (ih _).trans ?_
+      rw [List.sum_cons]
+      split <;> omega
 
 private theorem scanWeight_mono (w : List ℕ) (s t : ℕ) (h : s ≤ t) :
     scanWeight s w ≤ scanWeight t w := by
@@ -84,15 +80,9 @@ private theorem scanWeight_formula (w r : List ℕ) :
   | cons d w ih =>
     by_cases hd : 2 ≤ d
     · simp [scanWeight, List.findIdx_cons, hd]
-    · by_cases h0 : d = 0
-      · subst d
-        simpa [scanWeight, List.findIdx_cons, List.reverse_cons,
-          List.append_assoc] using ih (0 :: r)
-      · have hs : (r.takeWhile (fun d => d ≠ 0)).sum + d =
-            ((d :: r).takeWhile (fun d => d ≠ 0)).sum := by
-          simp [h0, Nat.add_comm]
-        rw [scanWeight, ite_eq_right hd, ite_eq_right h0, hs]
-        simpa [List.findIdx_cons, hd, List.reverse_cons, List.append_assoc] using ih (d :: r)
+    · by_cases h0 : d = 0 <;>
+        simpa [scanWeight, List.findIdx_cons, hd, h0, List.reverse_cons, List.append_assoc,
+          Nat.add_comm _ d] using ih (d :: r)
 
 /-- **Inverting leftmost carrying on $dw$.** If leftmost carrying on the word $dw$ gives $u$,
 then $w = abc\,r$ for some digits $a, b, c$ and word $r$, and either $a, b, c > 0$ and
@@ -139,32 +129,21 @@ private theorem local_weight (s a b c : ℕ) (rest : List ℕ)
     scanWeight s (1 :: (a - 1) :: (b - 1) :: (c - 1) :: rest) ≤
       scanWeight s (0 :: a :: b :: c :: rest) := by
   by_cases h : 2 ≤ a ∨ 2 ≤ b ∨ 2 ≤ c
-  · have hsum : scanWeight s (0 :: a :: b :: c :: rest) =
-        a + b + c + rest.sum := by
-      rcases h with h | h | h
-      · simp [scanWeight, h, List.sum_cons, Nat.add_assoc]
-      · by_cases h' : 2 ≤ a
-        · simp [scanWeight, h', List.sum_cons, Nat.add_assoc]
-        · have h0 : a ≠ 0 := by omega
-          simp [scanWeight, h', h, h0, List.sum_cons, Nat.add_assoc]
-      · by_cases h' : 2 ≤ a
-        · simp [scanWeight, h', List.sum_cons, Nat.add_assoc]
-        · by_cases h'' : 2 ≤ b
-          · have h0 : a ≠ 0 := by omega
-            simp [scanWeight, h', h'', h0, List.sum_cons, Nat.add_assoc]
-          · have h0 : a ≠ 0 := by omega
-            have h1 : b ≠ 0 := by omega
-            simp [scanWeight, h', h'', h, h0, h1, List.sum_cons, Nat.add_assoc]
+  · have hsum : scanWeight s (0 :: a :: b :: c :: rest) = (a :: b :: c :: rest).sum := by
+      simp [scanWeight, ha.ne', hb.ne', hc.ne', Nat.add_assoc]
+      omega
     rw [hsum]
-    have := scanWeight_le_sum (s + 1) ((a - 1) :: (b - 1) :: (c - 1) :: rest)
-    simp only [scanWeight, show ¬ 2 ≤ 1 by omega, ite_false,
-      show ¬ (1 : ℕ) = 0 by omega, List.sum_cons] at *
+    refine (scanWeight_le_sum _ _).trans ?_
+    simp only [List.sum_cons]
     omega
-  · have ha1 : a = 1 := by omega
-    have hb1 : b = 1 := by omega
-    have hc1 : c = 1 := by omega
-    subst a b c
+  · obtain ⟨rfl, rfl, rfl⟩ : a = 1 ∧ b = 1 ∧ c = 1 := by omega
     simpa [scanWeight] using scanWeight_mono rest 0 3 (by omega)
+
+private theorem run_length_le_two_iff (a b c : ℕ) (rest : List ℕ) :
+    ((a :: b :: c :: rest).takeWhile (fun d => d ≠ 0)).length ≤ 2 ↔
+      ¬ (0 < a ∧ 0 < b ∧ 0 < c) := by
+  simp only [List.takeWhile_cons, decide_eq_true_eq]
+  split_ifs <;> simp <;> omega
 
 private theorem carry_scan (w u : List ℕ) (s : ℕ)
     (hrun : s + (w.takeWhile (fun d => d ≠ 0)).length ≤ 2)
@@ -178,11 +157,8 @@ private theorem carry_scan (w u : List ℕ) (s : ℕ)
     obtain ⟨a, b, c, rest, rfl, ⟨h, rfl⟩ | ⟨h, v, hc, rfl⟩⟩ := carry_cons_eq_some hu
     · have hd : d = 0 := by
         by_contra hd
-        have ha : a ≠ 0 := by omega
-        have hb : b ≠ 0 := by omega
-        have hc : c ≠ 0 := by omega
-        simp [hd, ha, hb, hc] at hrun
-        omega
+        rw [List.takeWhile_cons, ite_eq_left (decide_eq_true hd), List.length_cons] at hrun
+        exact (run_length_le_two_iff a b c rest).mp (by omega) h
       subst d
       have hs : s ≤ 2 := by simpa using hrun
       exact ⟨local_boundary a b c rest,
@@ -196,25 +172,11 @@ private theorem carry_scan (w u : List ℕ) (s : ℕ)
       · have hr : (if d = 0 then 0 else s + d) +
             ((a :: b :: c :: rest).takeWhile (fun d => d ≠ 0)).length ≤ 2 := by
           by_cases h0 : d = 0
-          · simp only [h0, ite_true, zero_add]
-            have hz : a = 0 ∨ b = 0 ∨ c = 0 := by omega
-            rcases hz with hz | hz | hz
-            · simp [hz]
-            · by_cases ha : a = 0 <;> simp [hz, ha]
-            · by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
-                simp [hz, ha, hb]
+          · simpa [h0] using (run_length_le_two_iff a b c rest).mpr h
           · have hd1 : d = 1 := by omega
             simpa [hd1, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrun
-        have hw' : ∃ e ∈ a :: b :: c :: rest, 2 ≤ e := by
-          rcases hw with ⟨e, he, h2⟩
-          exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
-        have hv : ∃ e ∈ v, 2 ≤ e := by
-          rcases hu' with ⟨e, he, h2⟩
-          exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
-        have hi := ih v (if d = 0 then 0 else s + d) hr hw' hc hv
-        constructor
-        · simpa [List.findIdx_cons, hd] using hi.1
-        · simpa [scanWeight, hd] using hi.2
+        rw [List.exists_mem_cons_iff, or_iff_right hd] at hw hu'
+        simpa [List.findIdx_cons, scanWeight, hd] using ih v _ hr hw hc hu'
 
 private theorem improperWeight_eq_scan (w : List ℕ) :
     tribonacciImproperWeight w = scanWeight 0 w := by
