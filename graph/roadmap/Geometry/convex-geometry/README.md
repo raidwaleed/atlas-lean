@@ -12,6 +12,7 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Star-convex sets](star-convex-sets/README.md)
 - [Convex spaces](convex-spaces/README.md)
 - [Spaces of affine maps](affine-maps/README.md)
+- [Open segments from the interior to the closure of a convex set](open-segment-from-interior-to-closure.md)
 - [Exposed and extreme faces](exposed-and-extreme-faces/README.md)
 - [Convex cones](convex-cones/README.md)
 - [Combinatorial convexity](combinatorial-convexity/README.md)
