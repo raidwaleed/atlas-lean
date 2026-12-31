@@ -1,7 +1,5 @@
 # Allele age and the Maruyama effect
 
-- [Positivity of the slope constant in Kimura's formula](kimura-slope-pos.md)
-- [Kimura's fixation probability is strictly increasing](strict-mono-kimura-fixation.md)
 - [Positivity of Kimura's fixation probability](kimura-fixation-pos.md)
 - [Kimura's fixation probability is less than one](kimura-fixation-lt-one.md)
 - [Sojourn density of the Wright–Fisher diffusion with selection](selection-green.md)

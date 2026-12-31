@@ -7,8 +7,6 @@
 
 - [Kimura's fixation probability is twice continuously differentiable](cont-diff-kimura-fixation.md)
 - [Dynkin's formula at a fixed time](integral-generator.md)
-- [Positivity of Kimura's slope constant](kimura-slope-pos.md)
-- [Strict monotonicity of Kimura's fixation probability](strict-mono-kimura-fixation.md)
 
 ## Main results
 
