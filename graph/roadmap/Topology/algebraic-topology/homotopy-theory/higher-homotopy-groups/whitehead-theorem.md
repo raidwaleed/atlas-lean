@@ -13,6 +13,7 @@ If $f$ is the inclusion of a [subcomplex](../cw-subcomplex.md) $X$ of $Y$, then 
 
 ## Proof depends on
 
+- [If the inclusion of a subspace is a weak homotopy equivalence, the pair is n-connected for every n](inclusion-weak-equivalence-pair-is-n-connected-for-every-n.md), for the hypothesis of the compression lemma in the case of a subcomplex
 - [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
 - [Compression lemma: for a CW pair (X, A) and a pair (Y, B) with B nonempty, if π_n(Y, B, y_0) = 0 for all y_0 and every n such that X − A has n-cells, then every map (X, A) → (Y, B) is homotopic rel A to a map into B](homotopy-compression-lemma.md)
 - [Cellular approximation theorem: every map of CW complexes is homotopic to a cellular map, by a homotopy that is stationary on any subcomplex on which the map is already cellular](../cellular-approximation-theorem.md)
@@ -22,7 +23,10 @@ If $f$ is the inclusion of a [subcomplex](../cw-subcomplex.md) $X$ of $Y$, then 
 
 ## Expansion
 
-A good expansion treats the inclusion of a subcomplex with the compression lemma, and reduces the general case to it with the mapping cylinder of a cellular map. It also shows that this mapping cylinder is a CW complex that contains $X$ and $Y$ as subcomplexes.
+In the case of the inclusion of a subcomplex, the vanishing of the relative homotopy groups has a page, listed first under Proof depends on, and the compression lemma then gives the deformation retraction. A good expansion adds pages for the two remaining steps of the reduction of the general case to it:
+
+- the mapping cylinder of a cellular map of CW complexes is a CW complex that contains $X$ and $Y$ as subcomplexes;
+- a map that is homotopic to a weak homotopy equivalence is a weak homotopy equivalence, by the change of basepoint along the track of the homotopy.
 
 ## Sources
 
