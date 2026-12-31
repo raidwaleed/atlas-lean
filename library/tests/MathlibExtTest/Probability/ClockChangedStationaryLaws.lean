@@ -23,9 +23,9 @@ namespace ClockChangedStationaryLawsTest
 private noncomputable def a (i : Bool) : ℝ := if i then 1 else 1/3
 private noncomputable def P (i j : Bool) : ℝ := if i=j then 0 else 1
 private noncomputable def p (_ : Bool) : ℝ := 1/2
-private noncomputable def q (i : Bool) : ℝ := (p i / a i) / ∑ j, p j / a j
-example : q false = 3/4 ∧ q true = 1/4 ∧ q false * hold P a false true = 1/4 := by
-  norm_num [q,p,a,hold_apply,P,Fintype.sum_bool]
+example : occupation p a false = 3/4 ∧ occupation p a true = 1/4 ∧
+    occupation p a false * hold P a false true = 1/4 := by
+  norm_num [occupation,p,a,hold_apply,P,Fintype.sum_bool]
 -- If clocks can vanish, dividing by them is not a valid law correspondence. A stopped
 -- state supports a stationary point mass although neither state was absorbing originally.
 example : Fixed (hold P (fun i ↦ if i then 1 else 0)) (fun i ↦ if i then 0 else 1) := by
