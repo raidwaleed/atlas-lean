@@ -71,14 +71,17 @@ private theorem color_adj {n : ℕ} {p q : Fin 4 × Fin n} (h : (knightGraph 4 n
   have h := moves_of_adj h
   omega
 
--- A sum over `2m` positions as a sum over `m` pairs of positions.
-private theorem sum_range_two_mul (t : ℕ → ℕ) (m : ℕ) :
-    ∑ x ∈ range (2 * m), t x = ∑ j ∈ range m, (t (2 * j) + t (2 * j + 1)) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega, sum_range_succ, sum_range_succ, ih,
-      sum_range_succ, add_assoc]
+-- A sequence that switches parity at each step has its parity fixed by the first term.
+private theorem parity_along {l : ℕ} (f : ℕ → ℕ)
+    (step : ∀ i, i + 1 < l → f (i + 1) % 2 = (f i + 1) % 2) :
+    ∀ i < l, f i % 2 = (f 0 + i) % 2 := by
+  intro i hi
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    have := step i hi
+    have := ih (by omega)
+    omega
 
 -- On a cycle of `4m` positions, `2m` marked positions with no two cyclically consecutive are
 -- all even or all odd.
@@ -86,61 +89,34 @@ private theorem parity_of_marks {m : ℕ} (O : ℕ → Prop) [DecidablePred O]
     (hno : ∀ x, x + 1 < 4 * m → ¬ (O x ∧ O (x + 1))) (hwrap : ¬ (O (4 * m - 1) ∧ O 0))
     (hcount : #((range (4 * m)).filter O) = 2 * m) :
     ∃ r, ∀ x < 4 * m, O x → x % 2 = r := by
-  classical
-  set t : ℕ → ℕ := fun x => if O x then 1 else 0 with ht
-  have hsum : ∑ j ∈ range (2 * m), (t (2 * j) + t (2 * j + 1)) = ∑ j ∈ range (2 * m), 1 := by
-    rw [← sum_range_two_mul, show 2 * (2 * m) = 4 * m by omega, sum_const, card_range,
-      smul_eq_mul, mul_one, ← hcount, card_filter]
-  have hle : ∀ j ∈ range (2 * m), t (2 * j) + t (2 * j + 1) ≤ 1 := by
-    intro j hj
-    rw [mem_range] at hj
-    have := hno (2 * j) (by omega)
-    simp only [ht]
-    split_ifs <;> simp_all
-  have hpair := (Finset.sum_eq_sum_iff_of_le hle).1 hsum
-  -- exactly one of the two positions of each pair is marked
-  have hone : ∀ j < 2 * m, (O (2 * j) ↔ ¬ O (2 * j + 1)) := by
-    intro j hj
-    have := hpair j (mem_range.2 hj)
-    simp only [ht] at this
-    split_ifs at this <;> simp_all
-  -- a mark at an odd position passes to the next pair
-  have hstep : ∀ j, j + 1 < 2 * m → O (2 * j + 1) → O (2 * (j + 1) + 1) := by
-    intro j hj h
-    have h1 : ¬ O (2 * j + 2) := fun h' => hno (2 * j + 1) (by omega) ⟨h, h'⟩
-    have h2 := hone (j + 1) hj
-    rw [show 2 * (j + 1) = 2 * j + 2 by omega] at h2 ⊢
-    tauto
-  have hfwd : ∀ k j, j + k < 2 * m → O (2 * j + 1) → O (2 * (j + k) + 1) := by
-    intro k
-    induction k with
-    | zero => intro j _ h; simpa using h
-    | succ k ih =>
-      intro j hjk h
-      rw [show j + (k + 1) = (j + k) + 1 by omega]
-      exact hstep _ hjk (ih j (by omega) h)
-  by_cases hodd : ∃ j < 2 * m, O (2 * j + 1)
-  · obtain ⟨j, hj, hjo⟩ := hodd
-    have hlast : O (2 * (2 * m - 1) + 1) := by
-      have := hfwd (2 * m - 1 - j) j (by omega) hjo
-      rwa [show j + (2 * m - 1 - j) = 2 * m - 1 by omega] at this
-    have h0 : O 1 := by
-      have hn0 : ¬ O 0 := fun h' =>
-        hwrap ⟨by rwa [show 4 * m - 1 = 2 * (2 * m - 1) + 1 by omega], h'⟩
-      have := hone 0 (by omega)
-      simp only [mul_zero, zero_add] at this
-      tauto
-    refine ⟨1, fun x hi hO => ?_⟩
-    by_contra hpar
-    obtain ⟨k, rfl⟩ : ∃ k, x = 2 * k := ⟨x / 2, by omega⟩
-    have hk := hfwd k 0 (by omega) (by simpa using h0)
-    rw [zero_add] at hk
-    exact (hone k (by omega)).1 hO hk
-  · simp only [not_exists, not_and] at hodd
-    refine ⟨0, fun x hi hO => ?_⟩
-    by_contra hpar
-    obtain ⟨k, rfl⟩ : ∃ k, x = 2 * k + 1 := ⟨x / 2, by omega⟩
-    exact hodd k (by omega) hO
+  let t (i : ℕ) := if O i then 1 else 0
+  refine ⟨(t 0 + 1) % 2, fun x hx h => ?_⟩
+  let k := 4 * m - 1
+  have bound (i j : ℕ) (hn : ¬ (O i ∧ O j)) : t i + t j ≤ 1 := by
+    by_cases hi : O i <;> by_cases hj : O j <;> simp [t, hi, hj] at hn ⊢
+  have hle : ∀ i ∈ range k, t i + t (i + 1) ≤ 1 :=
+    fun i hi => bound _ _ (hno i (Nat.lt_sub_iff_add_lt.mp (mem_range.mp hi)))
+  -- The adjacent pairs count each mark twice, except for the two endpoints.
+  -- The wraparound pair contains at most one mark, so every other pair must be full.
+  have hone : ∀ i ∈ range k, t i + t (i + 1) = 1 := by
+    apply (sum_eq_sum_iff_of_le hle).mp
+    rw [sum_const]
+    refine Nat.le_antisymm (sum_le_card_nsmul _ _ _ hle) ?_
+    rw [sum_add_distrib, card_range, smul_eq_mul, mul_one]
+    have hsum : ∑ i ∈ range (k + 1), t i = 2 * m := by
+      rw [show k + 1 = 4 * m by omega]
+      exact (sum_boole (R := ℕ) O _).trans hcount
+    have hshift := hsum
+    rw [sum_range_succ'] at hshift
+    rw [sum_range_add, sum_range_one, add_zero] at hsum
+    have := bound k 0 hwrap
+    omega
+  have step (i : ℕ) (hi : i + 1 < 4 * m) : t (i + 1) % 2 = (t i + 1) % 2 := by
+    have := hone i (mem_range.mpr (by omega))
+    omega
+  have := parity_along t step x hx
+  have : t x = 1 := ite_eq_left h
+  omega
 
 /-- **For every $n$, the knight's graph of the board with $4$ rows and $n$ columns has no
 Hamiltonian cycle: no closed knight's tour exists on such a board.** For every natural number $n$
@@ -167,10 +143,6 @@ theorem not_isHamiltonianCycle {n : ℕ} {u : Fin 4 × Fin n} (p : (knightGraph 
     simp [e, g, Walk.getVert_tail]
   have hsurj : ∀ v, ∃ x < 4 * n, g x = v := fun v =>
     ⟨e.symm v, by have := (e.symm v).2; omega, by rw [← he, e.apply_symm_apply]⟩
-  have hinj : ∀ x j, x < 4 * n → j < 4 * n → g x = g j → x = j := by
-    intro x j hi hj hij
-    have := e.injective (a₁ := ⟨x, by omega⟩) (a₂ := ⟨j, by omega⟩) (by rw [he, he]; exact hij)
-    simpa using this
   have hadj : ∀ x, x + 1 < 4 * n → (knightGraph 4 n).Adj (g x) (g (x + 1)) := fun x hi =>
     p.adj_getVert_succ (by omega)
   have hwrap : (knightGraph 4 n).Adj (g (4 * n - 1)) (g 0) := by
@@ -183,39 +155,26 @@ theorem not_isHamiltonianCycle {n : ℕ} {u : Fin 4 × Fin n} (p : (knightGraph 
     exact h2
   -- the outer squares fill half of the positions
   have hcount : #((range (4 * n)).filter fun x => Outer (g x)) = 2 * n := by
-    have h1 : ((range (4 * n)).filter fun x => Outer (g x)).image g = univ.filter Outer := by
-      ext v
-      simp only [mem_image, mem_filter, mem_range, mem_univ, true_and]
-      constructor
-      · rintro ⟨x, ⟨-, hi⟩, rfl⟩
-        exact hi
-      · intro hv
-        obtain ⟨x, hi, rfl⟩ := hsurj v
-        exact ⟨x, ⟨hi, hv⟩, rfl⟩
-    have h2 : #(univ.filter (Outer (n := n))) = 2 * n := by
-      rw [show univ.filter (Outer (n := n)) =
-          (univ.filter fun a : Fin 4 => a.val = 0 ∨ a.val = 3) ×ˢ (univ : Finset (Fin n)) by
-        ext ⟨a, b⟩
-        simp [Outer]]
+    let rows := univ.filter fun a : Fin 4 => a.val = 0 ∨ a.val = 3
+    have hrows : #(rows ×ˢ (univ : Finset (Fin n))) = 2 * n := by
       rw [card_product, card_univ, Fintype.card_fin]
       rfl
-    rw [← h2, ← h1, card_image_of_injOn]
-    intro x hi j hj hij
-    simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hi hj
-    exact hinj x j hi.1 hj.1 hij
+    rw [← hrows]
+    refine card_bij (fun x _ => g x) ?_ ?_ ?_ <;>
+      simp only [rows, mem_product, mem_univ, mem_filter, mem_range, true_and, and_true]
+    · exact fun _ hx => hx.2
+    · intro x hx j hj hij
+      have := e.injective (a₁ := ⟨x, by omega⟩) (a₂ := ⟨j, by omega⟩) (by rw [he, he]; exact hij)
+      simpa using this
+    · intro v hv
+      obtain ⟨x, hx, rfl⟩ := hsurj v
+      exact ⟨x, ⟨hx, hv⟩, rfl⟩
   obtain ⟨r, hr⟩ := parity_of_marks (fun x => Outer (g x))
     (fun x hi h => not_outer_of_adj (hadj x hi) h.1 h.2)
     (fun h => not_outer_of_adj hwrap h.1 h.2) hcount
   -- the color along the cycle alternates
-  have hcol : ∀ x < 4 * n,
-      ((g x).1.val + (g x).2.val) % 2 = ((g 0).1.val + (g 0).2.val + x) % 2 := by
-    intro x hi
-    induction x with
-    | zero => simp
-    | succ x ih =>
-      have h1 := color_adj (hadj x hi)
-      have h2 := ih (by omega)
-      omega
+  have hcol := parity_along (l := 4 * n) (fun x => (g x).1.val + (g x).2.val)
+    (fun x hi => color_adj (hadj x hi))
   obtain ⟨i0, hi0, h0⟩ := hsurj (⟨0, by omega⟩, ⟨0, hn⟩)
   obtain ⟨i1, hi1, h1⟩ := hsurj (⟨3, by omega⟩, ⟨0, hn⟩)
   have e0 := hr i0 hi0 (by simp [h0, Outer])
