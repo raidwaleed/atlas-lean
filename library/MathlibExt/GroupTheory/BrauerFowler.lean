@@ -51,41 +51,27 @@ a centralizer to obtain the bound `(n ^ 2)!` for centralizer order `n`.
 namespace MathlibExt.GroupTheory.BrauerFowlerWanted.GroupTheory
 
 open Subgroup
-open scoped BigOperators
 
 private theorem card_offDiag_mul_fiber_le {G : Type*} [Group G] [Finite G] [DecidableEq G]
     (s : Finset G) (hs : ∀ a ∈ s, a⁻¹ = a) (x : G) :
     (s.offDiag.filter fun p => p.1 * p.2 = x).card ≤ Nat.card (centralizer ({x} : Set G)) := by
-  let fiber := s.offDiag.filter fun p => p.1 * p.2 = x
-  by_cases h : fiber.Nonempty
-  · obtain ⟨p₀, hp₀⟩ := h
-    let reference : fiber := ⟨p₀, hp₀⟩
-    have hprod (p : fiber) : p.val.1 * p.val.2 = x :=
-      (Finset.mem_filter.mp p.property).2
-    -- The first entry of every pair conjugates the product to its inverse.
-    have hinv (p : fiber) : SemiconjBy p.val.1 x x⁻¹ := by
-      obtain ⟨ha, hb, _⟩ := Finset.mem_offDiag.mp (Finset.mem_filter.mp p.property).1
-      have haa : p.val.1 * p.val.1 = 1 := by
-        simpa only [hs _ ha] using inv_mul_cancel p.val.1
-      change p.val.1 * x = x⁻¹ * p.val.1
-      rw [← hprod p, mul_inv_rev, hs _ hb]
-      calc
-        p.val.1 * (p.val.1 * p.val.2) = p.val.2 := by
-          rw [← mul_assoc, haa, one_mul]
-        _ = (p.val.2 * p.val.1⁻¹) * p.val.1 := by simp [mul_assoc]
-    let e (p : fiber) : centralizer ({x} : Set G) :=
-      ⟨reference.val.1⁻¹ * p.val.1,
-        mem_centralizer_singleton_iff.mpr ((hinv reference).inv_symm_left.mul_left (hinv p))⟩
-    change fiber.card ≤ _
-    rw [← Fintype.card_coe fiber, ← Nat.card_eq_fintype_card]
-    apply Nat.card_le_card_of_injective e
-    intro p q hpq
-    have hfst : p.val.1 = q.val.1 := mul_left_cancel (congrArg Subtype.val hpq)
-    apply Subtype.ext
-    refine Prod.ext hfst (mul_left_cancel (a := p.val.1) ?_)
-    rw [hprod p, hfst, hprod q]
-  · change fiber.card ≤ _
-    simp [Finset.not_nonempty_iff_eq_empty.mp h]
+  set fiber := s.offDiag.filter fun p => p.1 * p.2 = x
+  obtain h | ⟨p₀, hp₀⟩ := fiber.eq_empty_or_nonempty
+  · simp [h]
+  -- The first entry of every pair conjugates the product to its inverse.
+  have hinv {p : G × G} (hp : p ∈ fiber) : SemiconjBy p.1 x x⁻¹ := by
+    obtain ⟨hmem, rfl⟩ := Finset.mem_filter.mp hp
+    obtain ⟨ha, hb, -⟩ := Finset.mem_offDiag.mp hmem
+    rw [SemiconjBy, mul_inv_rev, inv_mul_cancel_right, hs _ hb, ← eq_inv_mul_iff_mul_eq, hs _ ha]
+  -- Compare first entries with a fixed one to land in the centralizer.
+  let e (p : fiber) : centralizer ({x} : Set G) :=
+    ⟨p₀.1⁻¹ * p.val.1,
+      mem_centralizer_singleton_iff.mpr ((hinv hp₀).inv_symm_left.mul_left (hinv p.property))⟩
+  rw [← Fintype.card_coe fiber, ← Nat.card_eq_fintype_card]
+  refine Nat.card_le_card_of_injective e fun p q hpq => ?_
+  have hfst : p.val.1 = q.val.1 := mul_left_cancel (congrArg Subtype.val hpq)
+  have hprod := (Finset.mem_filter.mp p.property).2.trans (Finset.mem_filter.mp q.property).2.symm
+  exact Subtype.ext (Prod.ext hfst (mul_left_cancel (hfst ▸ hprod)))
 
 private theorem exists_centralizer_index_le {G : Type*} [Group G] [Finite G]
     {t : G} (ht : orderOf t = 2) :
@@ -96,52 +82,32 @@ private theorem exists_centralizer_index_le {G : Type*} [Group G] [Finite G]
   let s := (Set.toFinite (conjugatesOf t)).toFinset
   let u := (Finset.univ : Finset G).erase 1
   let c (x : G) := Nat.card (centralizer ({x} : Set G))
-  have ht₁ : t ≠ 1 := by
-    intro h
-    simp [h] at ht
+  have ht₁ : t ≠ 1 := orderOf_eq_one_iff.not.mp (by rw [ht]; decide)
   obtain ⟨x, hx, hmax⟩ := Finset.exists_max_image u c ⟨t, by simpa [u] using ht₁⟩
   have hcx : 0 < c x := Nat.card_pos
   have hs (a : G) (ha : a ∈ s) : a⁻¹ = a := by
-    have hconj : IsConj t a := (Set.toFinite (conjugatesOf t)).mem_toFinset.mp ha
-    obtain ⟨g, hg⟩ := isConj_iff.mp hconj
-    have hsemi : SemiconjBy g t a := by
-      change g * t = a * g
-      rw [← hg, inv_mul_cancel_right]
-    exact inv_eq_self_of_orderOf_eq_two ((hsemi.orderOf_eq g).symm.trans ht)
-  have hmaps : (s.offDiag : Set (G × G)).MapsTo (fun p => p.1 * p.2) u := by
-    intro p hp
+    obtain ⟨g, rfl⟩ := isConj_iff.mp ((Set.toFinite (conjugatesOf t)).mem_toFinset.mp ha)
+    rw [conj_inv, inv_eq_self_of_orderOf_eq_two ht]
+  have hmaps (p : G × G) (hp : p ∈ s.offDiag) : p.1 * p.2 ∈ u := by
     obtain ⟨_, hp₂, hne⟩ := Finset.mem_offDiag.mp hp
     simpa [u, mul_eq_one_iff_eq_inv, hs _ hp₂] using hne
-  -- Count ordered pairs with distinct entries by their nonidentity products.
-  have hcount : s.offDiag.card ≤ u.card * c x := calc
-    _ = ∑ y ∈ u, (s.offDiag.filter fun p => p.1 * p.2 = y).card :=
-      Finset.card_eq_sum_card_fiberwise hmaps
-    _ ≤ ∑ _y ∈ u, c x :=
-      Finset.sum_le_sum fun y hy => (card_offDiag_mul_fiber_le s hs y).trans (hmax y hy)
-    _ = _ := by simp
   have hu : u.card < Nat.card G := by
     rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
     exact Finset.card_erase_lt_of_mem (Finset.mem_univ 1)
-  have hlt : s.card * (s.card - 1) < Nat.card G * c x := calc
-    _ = s.offDiag.card := by rw [Finset.offDiag_card, Nat.mul_sub_left_distrib, Nat.mul_one]
-    _ ≤ u.card * c x := hcount
-    _ < _ := (Nat.mul_lt_mul_right hcx).mpr hu
-  have hs_card : s.card = (centralizer ({t} : Set G)).index := by
-    rw [index_centralizer_eq_ncard, Set.ncard_eq_toFinset_card]
+  -- Count ordered pairs with distinct entries by their nonidentity products.
+  have hlt : s.offDiag.card < Nat.card G * c x := by
+    refine lt_of_le_of_lt ?_ ((Nat.mul_lt_mul_right hcx).mpr hu)
+    rw [mul_comm]
+    exact Finset.card_le_mul_card_image_of_maps_to hmaps (c x) fun y hy =>
+      (card_offDiag_mul_fiber_le s hs y).trans (hmax y hy)
   have hindex_mul : s.card * c t = Nat.card G := by
-    rw [hs_card]
-    exact index_mul_card _
-  rw [← hindex_mul, mul_assoc] at hlt
-  have hs_le : s.card ≤ c t * c x := by
-    have := Nat.lt_of_mul_lt_mul_left hlt
-    omega
-  refine ⟨x, (Finset.mem_erase.mp hx).1, ?_⟩
-  apply le_of_mul_le_mul_right _ hcx
-  calc
-    (centralizer ({x} : Set G)).index * c x = Nat.card G := index_mul_card _
-    _ = s.card * c t := hindex_mul.symm
-    _ ≤ (c t * c x) * c t := Nat.mul_le_mul_right _ hs_le
-    _ = c t ^ 2 * c x := by rw [pow_two]; ac_rfl
+    rw [← (centralizer ({t} : Set G)).index_mul_card, index_centralizer_eq_ncard,
+      Set.ncard_eq_toFinset_card]
+  rw [Finset.offDiag_card, ← Nat.mul_sub_one, ← hindex_mul, mul_assoc] at hlt
+  have hs_le : s.card ≤ c t * c x := Nat.le_of_pred_lt (Nat.lt_of_mul_lt_mul_left hlt)
+  refine ⟨x, (Finset.mem_erase.mp hx).1, le_of_mul_le_mul_right ?_ hcx⟩
+  rw [index_mul_card, ← hindex_mul, sq, mul_right_comm _ _ (c x)]
+  exact Nat.mul_le_mul_right _ hs_le
 
 set_option linter.dupNamespace false in
 /-- **Brauer–Fowler theorem.** There is a function $f \colon \mathbb{N} \to \mathbb{N}$ such that
