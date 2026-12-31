@@ -223,44 +223,24 @@ private theorem prefixCount_le {m : ℕ} (w : Word m) (a : Letter) (k : ℕ) :
   unfold prefixCount
   exact (Finset.card_filter_le _ _).trans (by simp)
 
+/-- The occurrence counts of one letter `a` in two words of length `m` differ by at most `m`, so
+scaled by `c` they differ by at most `|c| m`. -/
+private theorem mul_prefixCount_sub_le (c : ℝ) {m : ℕ} (v w : Word m) (a : Letter) :
+    c * ((prefixCount v a m : ℝ) - prefixCount w a m) ≤ |c| * m := by
+  refine (le_abs_self _).trans ?_
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left (abs_sub_le_of_nonneg_of_le (Nat.cast_nonneg _)
+    (by exact_mod_cast prefixCount_le v a m) (Nat.cast_nonneg _)
+    (by exact_mod_cast prefixCount_le w a m)) (abs_nonneg c)
+
 private theorem energy_sub_le (α β : ℝ) {m : ℕ} (x y : Path m) :
     energy α β x - energy α β y ≤ 2 * (|α| + |β|) * m := by
-  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have e1 : (prefixCount x.val U m : ℝ) ≤ m := by exact_mod_cast prefixCount_le x.val U m
-  have e2 : (prefixCount x.val H m : ℝ) ≤ m := by exact_mod_cast prefixCount_le x.val H m
-  have e3 : (prefixCount x.val I m : ℝ) ≤ m := by exact_mod_cast prefixCount_le x.val I m
-  have e4 : (prefixCount y.val U m : ℝ) ≤ m := by exact_mod_cast prefixCount_le y.val U m
-  have e5 : (prefixCount y.val H m : ℝ) ≤ m := by exact_mod_cast prefixCount_le y.val H m
-  have e6 : (prefixCount y.val I m : ℝ) ≤ m := by exact_mod_cast prefixCount_le y.val I m
-  have h1 : (0 : ℝ) ≤ prefixCount x.val U m := Nat.cast_nonneg _
-  have h2 : (0 : ℝ) ≤ prefixCount x.val H m := Nat.cast_nonneg _
-  have h3 : (0 : ℝ) ≤ prefixCount x.val I m := Nat.cast_nonneg _
-  have h4 : (0 : ℝ) ≤ prefixCount y.val U m := Nat.cast_nonneg _
-  have h5 : (0 : ℝ) ≤ prefixCount y.val H m := Nat.cast_nonneg _
-  have h6 : (0 : ℝ) ≤ prefixCount y.val I m := Nat.cast_nonneg _
-  set a₁ : ℝ := (prefixCount x.val U m : ℝ)
-  set a₂ : ℝ := (prefixCount x.val H m : ℝ)
-  set a₃ : ℝ := (prefixCount x.val I m : ℝ)
-  set c₁ : ℝ := (prefixCount y.val U m : ℝ)
-  set c₂ : ℝ := (prefixCount y.val H m : ℝ)
-  set c₃ : ℝ := (prefixCount y.val I m : ℝ)
-  have hd : energy α β x - energy α β y = α * ((a₁ + a₂) - (c₁ + c₂)) + β * (a₃ - c₃) := by
-    simp only [energy, a₁, a₂, a₃, c₁, c₂, c₃]; ring
-  rw [hd]
-  have hA : α * ((a₁ + a₂) - (c₁ + c₂)) ≤ |α| * (2 * m) := by
-    calc α * ((a₁ + a₂) - (c₁ + c₂)) ≤ |α * ((a₁ + a₂) - (c₁ + c₂))| := le_abs_self _
-      _ = |α| * |(a₁ + a₂) - (c₁ + c₂)| := abs_mul _ _
-      _ ≤ |α| * (2 * m) := by
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg α)
-        rw [abs_le]; constructor <;> linarith
-  have hB : β * (a₃ - c₃) ≤ |β| * m := by
-    calc β * (a₃ - c₃) ≤ |β * (a₃ - c₃)| := le_abs_self _
-      _ = |β| * |a₃ - c₃| := abs_mul _ _
-      _ ≤ |β| * m := by
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg β)
-        rw [abs_le]; constructor <;> linarith
-  have := abs_nonneg β
-  nlinarith [abs_nonneg α, abs_nonneg β]
+  have hU := mul_prefixCount_sub_le α x.val y.val U
+  have hH := mul_prefixCount_sub_le α x.val y.val H
+  have hI := mul_prefixCount_sub_le β x.val y.val I
+  have := mul_nonneg (abs_nonneg β) (Nat.cast_nonneg (α := ℝ) m)
+  rw [energy, energy]
+  linarith
 
 /-- **Lower bound on the Gibbs masses.** Every path `x` of length `m` has Gibbs mass at least
 `exp (-2 (|α| + |β|) m) / |Ω|`, where `|Ω|` is the number of paths of length `m`: the energies of
@@ -337,88 +317,77 @@ private theorem heatBath_nonneg {m : ℕ} {p q : ℝ} (hp : 0 < p) (hq : 0 < q) 
   div_nonneg (add_nonneg (mul_nonneg hp.le (wordMass_nonneg _ _))
     (mul_nonneg hq.le (wordMass_nonneg _ _))) (by linarith)
 
-private theorem pairProposal_nonneg (α : ℝ) {m : ℕ} (x y : Path m) : 0 ≤ pairProposal α x y := by
-  unfold pairProposal
-  refine average_nonneg fun i => ?_
-  dsimp only
-  split_ifs
-  · simpa using heatBath_nonneg one_pos (Real.exp_pos (-α)) (replacePair x.val i.val U D)
-      (replacePair x.val i.val H H) y
-  · exact wordMass_nonneg _ _
+/-- A nonnegative function on the paths of length `m` with total mass at most `1`. -/
+private def IsSubProb {m : ℕ} (f : Path m → ℝ) : Prop :=
+  (∀ y, 0 ≤ f y) ∧ ∑ y, f y ≤ 1
 
-private theorem sum_pairProposal_le (α : ℝ) {m : ℕ} (x : Path m) :
-    ∑ y, pairProposal α x y ≤ 1 := by
+private theorem isSubProb_wordMass {m : ℕ} (w : Word m) : IsSubProb (wordMass w) :=
+  ⟨wordMass_nonneg w, sum_wordMass_le w⟩
+
+/-- The average of a family of nonnegative functions of total mass at most `1` is again one. -/
+private theorem isSubProb_average {m n : ℕ} {g : Fin n → Path m → ℝ} (hg : ∀ i, IsSubProb (g i)) :
+    IsSubProb fun y => average n fun i => g i y :=
+  ⟨fun y => average_nonneg fun i => (hg i).1 y, by
+    rw [sum_average]; exact average_le_one fun i => (hg i).2⟩
+
+private theorem isSubProb_pairProposal (α : ℝ) {m : ℕ} (x : Path m) :
+    IsSubProb (pairProposal α x) := by
   unfold pairProposal
-  rw [sum_average]
-  refine average_le_one fun i => ?_
+  refine isSubProb_average fun i => ?_
   dsimp only
   split_ifs
-  · simpa using heatBath_sum_le one_pos (Real.exp_pos (-α)) (replacePair x.val i.val U D)
+  · have hα := Real.exp_pos (-α)
+    have h := heatBath_nonneg one_pos hα (replacePair x.val i.val U D) (replacePair x.val i.val H H)
+    have hs := heatBath_sum_le one_pos hα (replacePair x.val i.val U D)
       (replacePair x.val i.val H H)
-  · exact sum_wordMass_le _
+    simp only [one_mul] at h hs
+    exact ⟨h, hs⟩
+  · exact isSubProb_wordMass _
 
-private theorem colourProposal_nonneg (α β : ℝ) {m : ℕ} (x y : Path m) :
-    0 ≤ colourProposal α β x y := by
+private theorem isSubProb_colourProposal (α β : ℝ) {m : ℕ} (x : Path m) :
+    IsSubProb (colourProposal α β x) := by
   unfold colourProposal
-  refine average_nonneg fun i => ?_
+  refine isSubProb_average fun i => ?_
   split_ifs
-  · exact heatBath_nonneg (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _ y
-  · exact wordMass_nonneg _ _
+  · exact ⟨heatBath_nonneg (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _,
+      heatBath_sum_le (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _⟩
+  · exact isSubProb_wordMass _
 
-private theorem sum_colourProposal_le (α β : ℝ) {m : ℕ} (x : Path m) :
-    ∑ y, colourProposal α β x y ≤ 1 := by
-  unfold colourProposal
-  rw [sum_average]
-  refine average_le_one fun i => ?_
-  split_ifs
-  · exact heatBath_sum_le (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _
-  · exact sum_wordMass_le _
-
-private theorem verticalProposal_nonneg {m : ℕ} (x y : Path m) : 0 ≤ verticalProposal x y := by
+private theorem isSubProb_verticalProposal {m : ℕ} (x : Path m) :
+    IsSubProb (verticalProposal x) := by
   unfold verticalProposal
-  refine average_nonneg fun i => average_nonneg fun j => ?_
-  split_ifs <;> exact wordMass_nonneg _ _
+  refine isSubProb_average fun i => isSubProb_average fun j => ?_
+  split_ifs <;> exact isSubProb_wordMass _
 
-private theorem sum_verticalProposal_le {m : ℕ} (x : Path m) : ∑ y, verticalProposal x y ≤ 1 := by
-  unfold verticalProposal
-  rw [sum_average]
-  refine average_le_one fun i => ?_
-  rw [sum_average]
-  refine average_le_one fun j => ?_
-  split_ifs <;> exact sum_wordMass_le _
-
-private theorem mixedProposal_nonneg {m : ℕ} (x y : Path m) : 0 ≤ mixedProposal x y := by
+private theorem isSubProb_mixedProposal {m : ℕ} (x : Path m) : IsSubProb (mixedProposal x) := by
   unfold mixedProposal
-  refine average_nonneg fun i => ?_
+  refine isSubProb_average fun i => ?_
   dsimp only
-  split_ifs <;> exact wordMass_nonneg _ _
-
-private theorem sum_mixedProposal_le {m : ℕ} (x : Path m) : ∑ y, mixedProposal x y ≤ 1 := by
-  unfold mixedProposal
-  rw [sum_average]
-  refine average_le_one fun i => ?_
-  dsimp only
-  split_ifs <;> exact sum_wordMass_le _
+  split_ifs <;> exact isSubProb_wordMass _
 
 private theorem acceptedMass_nonneg (α β : ℝ) {m : ℕ} (x y : Path m) :
     0 ≤ acceptedMass α β x y := by
   unfold acceptedMass
-  have := pairProposal_nonneg α x y
-  have := colourProposal_nonneg α β x y
-  have := verticalProposal_nonneg x y
-  have := mixedProposal_nonneg x y
+  have := (isSubProb_pairProposal α x).1 y
+  have := (isSubProb_colourProposal α β x).1 y
+  have := (isSubProb_verticalProposal x).1 y
+  have := (isSubProb_mixedProposal x).1 y
   positivity
 
 private theorem sum_acceptedMass_le (α β : ℝ) {m : ℕ} (x : Path m) :
     ∑ y, acceptedMass α β x y ≤ 1 / 2 := by
   unfold acceptedMass
   rw [← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib]
-  have := sum_pairProposal_le α x
-  have := sum_colourProposal_le α β x
-  have := sum_verticalProposal_le x
-  have := sum_mixedProposal_le x
-  rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 8)]
-  linarith
+  linarith [(isSubProb_pairProposal α x).2, (isSubProb_colourProposal α β x).2,
+    (isSubProb_verticalProposal x).2, (isSubProb_mixedProposal x).2]
+
+private theorem transition_self (α β : ℝ) {m : ℕ} (x : Path m) :
+    transition α β m x x = 1 - ∑ z ∈ univ.erase x, acceptedMass α β x z := by
+  simp [transition]
+
+private theorem transition_of_ne (α β : ℝ) {m : ℕ} {x y : Path m} (h : x ≠ y) :
+    transition α β m x y = acceptedMass α β x y := by
+  simp [transition, h]
 
 /-- **The chain is lazy**: it stays put with probability at least `1/2`: each of the four move
 types moves with probability at most `1/2`.
@@ -432,9 +401,7 @@ theorem half_le_transition_self (α β : ℝ) (m : ℕ) (x : Path m) :
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
       fun z _ _ => acceptedMass_nonneg α β x z
   have h2 := sum_acceptedMass_le α β x
-  have h3 : transition α β m x x = 1 - ∑ z ∈ univ.erase x, acceptedMass α β x z := by
-    simp [transition]
-  linarith
+  linarith [transition_self α β x]
 
 /-- **The transition matrix is nonnegative.**
 
@@ -444,8 +411,7 @@ Section 3, https://doi.org/10.48550/arXiv.2004.01089. -/
 theorem transition_nonneg (α β : ℝ) (m : ℕ) (x y : Path m) : 0 ≤ transition α β m x y := by
   by_cases h : x = y
   · subst h; linarith [half_le_transition_self α β m x]
-  · have h3 : transition α β m x y = acceptedMass α β x y := by simp [transition, h]
-    rw [h3]; exact acceptedMass_nonneg α β x y
+  · rw [transition_of_ne α β h]; exact acceptedMass_nonneg α β x y
 
 /-- **The transition matrix is stochastic**: its rows sum to `1`.
 
@@ -453,14 +419,8 @@ Source: derived here, for the chain of A. Kirkpatrick and K. Patton, "Markov Cha
 for Exploring RNA Secondary Structure under the Nearest Neighbor Thermodynamic Model" (2020),
 Section 3, https://doi.org/10.48550/arXiv.2004.01089. -/
 theorem sum_transition (α β : ℝ) (m : ℕ) (x : Path m) : ∑ y, transition α β m x y = 1 := by
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x)]
-  have : ∑ y ∈ univ.erase x, transition α β m x y = ∑ y ∈ univ.erase x, acceptedMass α β x y :=
-    Finset.sum_congr rfl fun y hy => by
-      simp [transition, (Finset.ne_of_mem_erase hy).symm]
-  rw [this]
-  have h3 : transition α β m x x = 1 - ∑ z ∈ univ.erase x, acceptedMass α β x z := by
-    simp [transition]
-  rw [h3]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x), transition_self,
+    Finset.sum_congr rfl fun y hy => transition_of_ne α β (Finset.ne_of_mem_erase hy).symm]
   ring
 
 /-! ### Energies of modified words -/
@@ -535,6 +495,16 @@ private theorem gibbs_balance_of (α β : ℝ) {m : ℕ} {x y : Path m} {A B : �
   unfold gibbs
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, h]
 
+/-- Balance of a move with its reverse: if the move, of weight `p`, is available (`P`) exactly when
+its reverse, of weight `q`, is (`Q`), and `a * p = b * q` whenever `P` holds, then the two flows
+agree. -/
+private theorem ite_balance {P Q : Prop} [Decidable P] [Decidable Q] {a b p q : ℝ} (h : P ↔ Q)
+    (hE : P → a * p = b * q) :
+    a * (if P then p else 0) = b * (if Q then q else 0) := by
+  by_cases hP : P
+  · rw [ite_eq_left hP, ite_eq_left (h.mp hP), hE hP]
+  · rw [ite_eq_right hP, ite_eq_right (h.not.mp hP), mul_zero, mul_zero]
+
 open Classical in
 private theorem swapTerm_balance (α β : ℝ) {m : ℕ} (C : Letter → Letter → Prop)
     (hC : ∀ a b, C a b → C b a) (i j : Fin m) (x y : Path m) :
@@ -547,27 +517,17 @@ private theorem swapTerm_balance (α β : ℝ) {m : ℕ} (C : Letter → Letter 
   by_cases hxy : x = y
   · subst hxy; rfl
   have hne : x.val ≠ y.val := fun h => hxy (Subtype.ext h)
-  by_cases hx : C (x.val i) (x.val j)
-  · rw [ite_eq_left hx]
-    by_cases hs : swap x.val i.val j.val = y.val
-    · have hy : C (y.val i) (y.val j) := by
-        rw [← hs, swap_apply_left, swap_apply_right]; exact hC _ _ hx
-      have hs' : swap y.val i.val j.val = x.val := by rw [← hs, swap_swap]
-      have hE : energy α β x = energy α β y := by
-        rw [energy_eq_wordEnergy, energy_eq_wordEnergy, ← hs, wordEnergy_swap]
-      rw [ite_eq_left hy, hs', wordMass_self, hE, show wordMass (swap x.val i.val j.val) y = 1 by
-        rw [hs]; exact wordMass_self y]
-    · rw [wordMass_eq_zero hs]
-      split_ifs with hy
-      · have : swap y.val i.val j.val ≠ x.val := fun h => hs (by rw [← h, swap_swap])
-        rw [wordMass_eq_zero this, mul_zero, mul_zero]
-      · rw [wordMass_eq_zero (Ne.symm hne), mul_zero, mul_zero]
-  · rw [ite_eq_right hx, wordMass_eq_zero hne]
-    split_ifs with hy
-    · have : swap y.val i.val j.val ≠ x.val := fun h =>
-        hx (by rw [← h, swap_apply_left, swap_apply_right]; exact hC _ _ hy)
-      rw [wordMass_eq_zero this, mul_zero, mul_zero]
-    · rw [wordMass_eq_zero (Ne.symm hne), mul_zero, mul_zero]
+  have term : ∀ {u v : Path m}, u.val ≠ v.val →
+      (if C (u.val i) (u.val j) then wordMass (swap u.val i.val j.val) v else wordMass u.val v) =
+        if C (u.val i) (u.val j) ∧ swap u.val i.val j.val = v.val then 1 else 0 := fun {u _} h => by
+    by_cases hu : C (u.val i) (u.val j) <;> simp [wordMass, hu, h]
+  have rev : ∀ {u v : Word m}, C (u i) (u j) ∧ swap u i.val j.val = v →
+      C (v i) (v j) ∧ swap v i.val j.val = u := by
+    rintro u _ ⟨h, rfl⟩
+    exact ⟨by rw [swap_apply_left, swap_apply_right]; exact hC _ _ h, swap_swap u i j⟩
+  rw [term hne, term hne.symm]
+  refine ite_balance ⟨rev, rev⟩ fun h => ?_
+  rw [energy_eq_wordEnergy, energy_eq_wordEnergy, ← h.2, wordEnergy_swap]
 
 private theorem verticalProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
     gibbs α β m x * verticalProposal x y = gibbs α β m y * verticalProposal y x := by
@@ -598,10 +558,8 @@ private theorem mixedProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
 
 open Classical in
 private theorem heatBathTerm_balance (α β : ℝ) {m : ℕ} (C : Word m → Prop)
-    (f₁ f₂ : Word m → Word m) {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
-    (hA : ∀ w, C w → w = f₁ w ∨ w = f₂ w)
-    (h11 : ∀ w, f₁ (f₁ w) = f₁ w) (h12 : ∀ w, f₁ (f₂ w) = f₁ w)
-    (h21 : ∀ w, f₂ (f₁ w) = f₂ w) (h22 : ∀ w, f₂ (f₂ w) = f₂ w)
+    (f₁ f₂ : Word m → Word m) {p q : ℝ} (hA : ∀ w, C w → w = f₁ w ∨ w = f₂ w)
+    (h12 : ∀ w, f₁ (f₂ w) = f₁ w) (h21 : ∀ w, f₂ (f₁ w) = f₂ w)
     (hC₁ : ∀ w, C (f₁ w)) (hC₂ : ∀ w, C (f₂ w))
     (hE : ∀ w, Real.exp (-wordEnergy α β (f₂ w)) * p = Real.exp (-wordEnergy α β (f₁ w)) * q)
     (x y : Path m) :
@@ -614,69 +572,40 @@ private theorem heatBathTerm_balance (α β : ℝ) {m : ℕ} (C : Word m → Pro
   by_cases hxy : x = y
   · subst hxy; rfl
   have hne : x.val ≠ y.val := fun h => hxy (Subtype.ext h)
-  rw [energy_eq_wordEnergy, energy_eq_wordEnergy]
-  by_cases hx : C x.val
-  · rw [ite_eq_left hx]
-    by_cases h1 : f₁ x.val = y.val
-    · have hx2 : x.val = f₂ x.val := (hA _ hx).resolve_left fun h => hne (h.trans h1)
-      have hy : C y.val := h1 ▸ hC₁ _
-      have hy1 : f₁ y.val = y.val := by rw [← h1, h11]
-      have hy2 : f₂ y.val = x.val := by rw [← h1, h21, ← hx2]
-      rw [ite_eq_left hy, hy1, hy2, h1, wordMass_self, wordMass_self,
-        wordMass_eq_zero (show f₂ x.val ≠ y.val by rw [← hx2]; exact hne),
-        wordMass_eq_zero (Ne.symm hne)]
-      have := hE x.val
-      rw [← hx2, h1] at this
-      field_simp
-      linarith
-    · by_cases h2 : f₂ x.val = y.val
-      · have hx1 : x.val = f₁ x.val := (hA _ hx).resolve_right fun h => hne (h.trans h2)
-        have hy : C y.val := h2 ▸ hC₂ _
-        have hy1 : f₁ y.val = x.val := by rw [← h2, h12, ← hx1]
-        have hy2 : f₂ y.val = y.val := by rw [← h2, h22]
-        rw [ite_eq_left hy, hy1, hy2, h2, wordMass_self, wordMass_self, wordMass_eq_zero h1,
-          wordMass_eq_zero (Ne.symm hne)]
-        have := hE x.val
-        rw [← hx1, h2] at this
-        field_simp
-        linarith
-      · rw [wordMass_eq_zero h1, wordMass_eq_zero h2]
-        split_ifs with hy
-        · have g1 : f₁ y.val ≠ x.val := by
-            intro h
-            have hy2 : y.val = f₂ y.val := (hA _ hy).resolve_left fun h' => hne (h.symm.trans
-              h'.symm)
-            exact h2 (by rw [← h, h21, ← hy2])
-          have g2 : f₂ y.val ≠ x.val := by
-            intro h
-            have hy1 : y.val = f₁ y.val := (hA _ hy).resolve_right fun h' => hne (h.symm.trans
-              h'.symm)
-            exact h1 (by rw [← h, h12, ← hy1])
-          rw [wordMass_eq_zero g1, wordMass_eq_zero g2]; simp
-        · rw [wordMass_eq_zero (Ne.symm hne)]; simp
-  · rw [ite_eq_right hx, wordMass_eq_zero hne]
-    split_ifs with hy
-    · have g1 : f₁ y.val ≠ x.val := fun h => hx (h ▸ hC₁ _)
-      have g2 : f₂ y.val ≠ x.val := fun h => hx (h ▸ hC₂ _)
-      rw [wordMass_eq_zero g1, wordMass_eq_zero g2]; simp
-    · rw [wordMass_eq_zero (Ne.symm hne)]; simp
+  have term : ∀ {u v : Path m}, u.val ≠ v.val →
+      (if C u.val then (p * wordMass (f₁ u.val) v + q * wordMass (f₂ u.val) v) / (p + q)
+        else wordMass u.val v) = ((if C u.val ∧ f₁ u.val = v.val then p else 0) +
+          (if C u.val ∧ f₂ u.val = v.val then q else 0)) / (p + q) := fun {u _} h => by
+    by_cases hu : C u.val <;> simp [wordMass, hu, h]
+  have rev : ∀ {f g : Word m → Word m}, (∀ w, C w → w = f w ∨ w = g w) →
+      (∀ w, g (f w) = g w) → (∀ w, C (f w)) → ∀ {u v : Word m}, u ≠ v →
+        C u ∧ f u = v → C v ∧ g v = u := by
+    rintro f g hA hgf hC u _ hne ⟨hu, rfl⟩
+    exact ⟨hC u, (hgf u).trans ((hA u hu).resolve_left hne).symm⟩
+  have hA' : ∀ w, C w → w = f₂ w ∨ w = f₁ w := fun w hw => (hA w hw).symm
+  rw [energy_eq_wordEnergy, energy_eq_wordEnergy, term hne, term hne.symm, mul_div_assoc',
+    mul_div_assoc', mul_add, mul_add,
+    ite_balance (q := q) ⟨rev hA h21 hC₁ hne, rev hA' h12 hC₂ hne.symm⟩ fun h => ?_,
+    ite_balance (q := p) ⟨rev hA' h12 hC₂ hne, rev hA h21 hC₁ hne.symm⟩ fun h => ?_, add_comm]
+  · have := hE x.val
+    rwa [← (hA' _ h.1).resolve_left fun e => hne (e.trans h.2), h.2, eq_comm] at this
+  · have := hE x.val
+    rwa [← (hA _ h.1).resolve_left fun e => hne (e.trans h.2), h.2] at this
 
-private theorem sum_update_letterWeight (α β : ℝ) {m : ℕ} (w : Word m) (i : Fin m) (c : Letter) :
-    ∑ k, letterWeight α β (Function.update w i c k) =
-      ∑ k, letterWeight α β (w k) - letterWeight α β (w i) + letterWeight α β c := by
-  have h : ∀ k, letterWeight α β (Function.update w i c k) =
-      Function.update (fun k => letterWeight α β (w k)) i (letterWeight α β c) k := fun k => by
-    by_cases hk : k = i
-    · subst hk; simp
-    · simp [hk]
-  rw [Finset.sum_congr rfl fun k _ => h k, Finset.sum_update_of_mem (Finset.mem_univ i),
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
-  ring
+/-- Replacing the letter at position `k` by `c` changes a sum of letter weights `g k' (w k')`, with
+values in an additive commutative group, only in its `k`-th term. -/
+private theorem sum_update_letter {R : Type*} [AddCommGroup R] {m : ℕ} (g : Fin m → Letter → R)
+    (w : Word m) (k : Fin m) (c : Letter) :
+    ∑ k', g k' (Function.update w k c k') = ∑ k', g k' (w k') - g k (w k) + g k c := by
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k),
+    ← Finset.add_sum_erase _ (fun k' => g k' (w k')) (Finset.mem_univ k), Function.update_self,
+    Finset.sum_congr rfl fun k' hk' => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk')]]
+  abel
 
 private theorem wordEnergy_update (α β : ℝ) {m : ℕ} (w : Word m) (i : Fin m) (c : Letter) :
     wordEnergy α β (Function.update w i c) =
       wordEnergy α β w - letterWeight α β (w i) + letterWeight α β c := by
-  rw [wordEnergy, wordEnergy, sum_update_letterWeight]; ring
+  rw [wordEnergy, wordEnergy, sum_update_letter fun _ => letterWeight α β]; ring
 
 private theorem colourProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
     gibbs α β m x * colourProposal α β x y = gibbs α β m y * colourProposal α β y x := by
@@ -684,13 +613,12 @@ private theorem colourProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
   unfold colourProposal
   refine balance_average fun i => ?_
   convert heatBathTerm_balance α β (fun w => horizontal (w i)) (fun w => Function.update w i H)
-    (fun w => Function.update w i I) (Real.exp_pos (-α)) (Real.exp_pos (-β))
+    (fun w => Function.update w i I) (p := Real.exp (-α)) (q := Real.exp (-β))
     (fun w hw => by
       rcases hw with h | h
       · exact Or.inl (by rw [← h, Function.update_eq_self])
       · exact Or.inr (by rw [← h, Function.update_eq_self]))
-    (fun w => by simp) (fun w => by simp) (fun w => by simp) (fun w => by simp)
-    (fun w => Or.inl (by simp)) (fun w => Or.inr (by simp))
+    (fun w => by simp) (fun w => by simp) (fun w => Or.inl (by simp)) (fun w => Or.inr (by simp))
     (fun w => by
       rw [wordEnergy_update, wordEnergy_update, ← Real.exp_add, ← Real.exp_add]
       congr 1
@@ -747,8 +675,8 @@ private theorem pairProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
   convert heatBathTerm_balance α β
     (fun w => (letterAt w i.val = U ∧ letterAt w (i.val + 1) = D) ∨
       (letterAt w i.val = H ∧ letterAt w (i.val + 1) = H))
-    (fun w => replacePair w i.val U D) (fun w => replacePair w i.val H H) one_pos
-    (Real.exp_pos (-α))
+    (fun w => replacePair w i.val U D) (fun w => replacePair w i.val H H) (p := 1)
+    (q := Real.exp (-α))
     (fun w hw => by
       rcases hw with ⟨ha, hb⟩ | ⟨ha, hb⟩
       · exact Or.inl (by
@@ -757,7 +685,6 @@ private theorem pairProposal_balance (α β : ℝ) {m : ℕ} (x y : Path m) :
       · exact Or.inr (by
           conv_lhs => rw [← replacePair_self w h1]
           rw [ha, hb]))
-    (fun w => replacePair_replacePair _ _ _ _ _ _) (fun w => replacePair_replacePair _ _ _ _ _ _)
     (fun w => replacePair_replacePair _ _ _ _ _ _) (fun w => replacePair_replacePair _ _ _ _ _ _)
     (fun w => Or.inl ⟨letterAt_replacePair_left w h1 _ _, letterAt_replacePair_right w h1 _ _⟩)
     (fun w => Or.inr ⟨letterAt_replacePair_left w h1 _ _, letterAt_replacePair_right w h1 _ _⟩)
@@ -784,9 +711,7 @@ theorem isDetailedBalance_transition (α β : ℝ) (m : ℕ) :
   intro x y
   by_cases hxy : x = y
   · subst hxy; rfl
-  have h1 : transition α β m x y = acceptedMass α β x y := by simp [transition, hxy]
-  have h2 : transition α β m y x = acceptedMass α β y x := by simp [transition, Ne.symm hxy]
-  rw [h1, h2]
+  rw [transition_of_ne α β hxy, transition_of_ne α β (Ne.symm hxy)]
   unfold acceptedMass
   have := pairProposal_balance α β x y
   have := colourProposal_balance α β x y
@@ -811,130 +736,75 @@ theorem gibbs_stationary (α β : ℝ) (m : ℕ) (y : Path m) :
 
 /-! ### Irreducibility -/
 
-private theorem prefixCount_eq_sum_int {m : ℕ} (w : Word m) (a : Letter) (n : ℕ) :
-    (prefixCount w a n : ℤ) = ∑ k : Fin m, if k.val < n ∧ w k = a then (1 : ℤ) else 0 := by
-  classical
-  unfold prefixCount
-  rw [Finset.card_filter]
+/-- The height step of a letter: `1` for `U`, `-1` for `D` and `0` for `H` and `I`. -/
+private def rise (a : Letter) : ℤ := if a = U then 1 else if a = D then -1 else 0
+
+/-- The height of a word after its first `n` letters. -/
+private def height {m : ℕ} (w : Word m) (n : ℕ) : ℤ :=
+  ∑ k : Fin m, if k.val < n then rise (w k) else 0
+
+private theorem height_eq {m : ℕ} (w : Word m) (n : ℕ) :
+    height w n = prefixCount w U n - prefixCount w D n := by
+  unfold height prefixCount
+  rw [Finset.card_filter, Finset.card_filter]
   push_cast
-  rfl
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  generalize w k = a
+  by_cases hk : k.val < n <;> fin_cases a <;> simp [hk, rise, U, D]
 
-private theorem prefixCount_update {m : ℕ} (w : Word m) (k : Fin m) (c a : Letter) (n : ℕ) :
-    (prefixCount (Function.update w k c) a n : ℤ) = prefixCount w a n +
-      (if k.val < n then ((if c = a then 1 else 0) - (if w k = a then 1 else 0)) else 0) := by
-  rw [prefixCount_eq_sum_int, prefixCount_eq_sum_int,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ k), ← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
-  have h : ∑ k' ∈ univ.erase k, (if k'.val < n ∧ Function.update w k c k' = a then (1 : ℤ) else 0)
-      = ∑ k' ∈ univ.erase k, (if k'.val < n ∧ w k' = a then (1 : ℤ) else 0) :=
-    Finset.sum_congr rfl fun k' hk' => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk')]
-  rw [h, Function.update_self]
-  by_cases hk : k.val < n <;> by_cases hc : c = a <;> by_cases hw : w k = a <;>
-    simp [hk, hc, hw]
-  ring
+private theorem height_update {m : ℕ} (w : Word m) (k : Fin m) (c : Letter) (n : ℕ) :
+    height (Function.update w k c) n =
+      height w n + (if k.val < n then rise c - rise (w k) else 0) := by
+  rw [height, height, sum_update_letter fun k' a => if k'.val < n then rise a else 0]
+  split_ifs <;> ring
 
-private theorem prefixCount_succ {m : ℕ} (w : Word m) (a : Letter) {n : ℕ} (hn : n < m) :
-    (prefixCount w a (n + 1) : ℤ) = prefixCount w a n + (if w ⟨n, hn⟩ = a then 1 else 0) := by
-  rw [prefixCount_eq_sum_int, prefixCount_eq_sum_int,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨n, hn⟩ : Fin m)),
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨n, hn⟩ : Fin m))]
-  have h : ∑ k' ∈ univ.erase (⟨n, hn⟩ : Fin m),
-        (if k'.val < n + 1 ∧ w k' = a then (1 : ℤ) else 0) =
-      ∑ k' ∈ univ.erase (⟨n, hn⟩ : Fin m), (if k'.val < n ∧ w k' = a then (1 : ℤ) else 0) :=
-    Finset.sum_congr rfl fun k' hk' => by
-      have : k'.val ≠ n := fun h => Finset.ne_of_mem_erase hk' (Fin.ext h)
-      have e : k'.val < n + 1 ↔ k'.val < n := by omega
-      simp only [e]
-  rw [h]
-  by_cases hw : w ⟨n, hn⟩ = a <;> simp [hw]
-  ring
-
-private theorem prefixCount_zero {m : ℕ} (w : Word m) (a : Letter) : prefixCount w a 0 = 0 := by
-  simp [prefixCount]
+private theorem height_succ {m : ℕ} (w : Word m) {n : ℕ} (hn : n < m) :
+    height w (n + 1) = height w n + rise (w ⟨n, hn⟩) := by
+  have h : ∀ k : Fin m, (if k.val < n + 1 then rise (w k) else 0) =
+      (if k.val < n then rise (w k) else 0) + if k = ⟨n, hn⟩ then rise (w k) else 0 := fun k => by
+    simp only [Fin.ext_iff]
+    split_ifs <;> omega
+  rw [height, Finset.sum_congr rfl fun k _ => h k, Finset.sum_add_distrib]
+  simp [height]
 
 /-- The all-`H` path. -/
 private def allH (m : ℕ) : Path m := default
 
 private theorem isPath_iff {m : ℕ} (w : Word m) :
-    IsPath w ↔ (prefixCount w U m : ℤ) = prefixCount w D m ∧
-      ∀ k ≤ m, (prefixCount w D k : ℤ) ≤ prefixCount w U k := by
-  unfold IsPath
-  constructor
-  · rintro ⟨h1, h2⟩; exact ⟨by exact_mod_cast h1, fun k hk => by exact_mod_cast h2 k hk⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by exact_mod_cast h1, fun k hk => by exact_mod_cast h2 k hk⟩
+    IsPath w ↔ height w m = 0 ∧ ∀ k ≤ m, 0 ≤ height w k :=
+  and_congr (by rw [height_eq]; omega) (forall₂_congr fun k _ => by rw [height_eq]; omega)
 
 private theorem isPath_update_horizontal {m : ℕ} {w : Word m} (hw : IsPath w) (k : Fin m)
     (hk : horizontal (w k)) {c : Letter} (hc : horizontal c) :
     IsPath (Function.update w k c) := by
-  have hU : ∀ n, (prefixCount (Function.update w k c) U n : ℤ) = prefixCount w U n := fun n => by
-    rw [prefixCount_update]
-    rcases hk with hk | hk <;> rcases hc with hc | hc <;> simp [hk, hc, U, H, I]
-  have hD : ∀ n, (prefixCount (Function.update w k c) D n : ℤ) = prefixCount w D n := fun n => by
-    rw [prefixCount_update]
-    rcases hk with hk | hk <;> rcases hc with hc | hc <;> simp [hk, hc, D, H, I]
+  have h : ∀ n, height (Function.update w k c) n = height w n := fun n => by
+    rw [height_update]
+    rcases hk with hk | hk <;> rcases hc with rfl | rfl <;> simp [hk, rise, U, H, I, D]
   rw [isPath_iff] at hw ⊢
-  exact ⟨by rw [hU, hD]; exact hw.1, fun n hn => by rw [hU, hD]; exact hw.2 n hn⟩
+  simpa only [h] using hw
 
-private theorem isPath_pair {m : ℕ} {w : Word m} (hw : IsPath w) {p : ℕ} (hq : p + 1 < m)
-    (hp : w ⟨p, by omega⟩ = U) (hd : w ⟨p + 1, hq⟩ = D) :
-    IsPath (Function.update (Function.update w ⟨p, by omega⟩ H) ⟨p + 1, hq⟩ H) := by
-  have hpq : (⟨p + 1, hq⟩ : Fin m) ≠ ⟨p, by omega⟩ := by simp [Fin.ext_iff]
-  have hU : ∀ n, (prefixCount (Function.update (Function.update w ⟨p, by omega⟩ H)
-      ⟨p + 1, hq⟩ H) U n : ℤ) = prefixCount w U n - (if p < n then 1 else 0) := fun n => by
-    rw [prefixCount_update, prefixCount_update, Function.update_of_ne hpq, hp, hd]
-    simp [U, H, D]
-    split_ifs <;> ring
-  have hD : ∀ n, (prefixCount (Function.update (Function.update w ⟨p, by omega⟩ H)
-      ⟨p + 1, hq⟩ H) D n : ℤ) = prefixCount w D n - (if p + 1 < n then 1 else 0) := fun n => by
-    rw [prefixCount_update, prefixCount_update, Function.update_of_ne hpq, hp, hd]
-    simp [U, H, D]
-    split_ifs <;> ring
+/-- Replacing the letters of a path at the adjacent positions `p` and `p + 1` (with `p + 1 < m`) by
+`c` and `d` gives a path if the two new height steps have the same sum as the old ones and the
+height after `c` is nonnegative. -/
+private theorem isPath_update_adjacent {m : ℕ} {w : Word m} (hw : IsPath w) {p : ℕ}
+    (hq : p + 1 < m) {c d : Letter}
+    (hsum : rise c + rise d = rise (w ⟨p, by omega⟩) + rise (w ⟨p + 1, hq⟩))
+    (hmid : 0 ≤ height w p + rise c) :
+    IsPath (Function.update (Function.update w ⟨p, by omega⟩ c) ⟨p + 1, hq⟩ d) := by
   rw [isPath_iff] at hw ⊢
-  refine ⟨by rw [hU, hD, ite_eq_left (show p < m by omega), ite_eq_left hq]; linarith [hw.1],
+  simp only [height_update, Function.update_of_ne (show (⟨p + 1, hq⟩ : Fin m) ≠ ⟨p, by omega⟩ by
+    simp [Fin.ext_iff])]
+  refine ⟨by rw [ite_eq_left (show p < m by omega), ite_eq_left hq]; linarith [hw.1],
     fun n hn => ?_⟩
-  rw [hU, hD]
-  rcases lt_trichotomy n (p + 1) with h | h | h
-  · rw [ite_eq_right (show ¬ p < n by omega), ite_eq_right (show ¬ p + 1 < n by omega)]
-    simpa using hw.2 n hn
-  · subst h
-    rw [ite_eq_left (show p < p + 1 by omega), ite_eq_right (show ¬ p + 1 < p + 1 by omega)]
-    have h1 := prefixCount_succ w U (show p < m by omega)
-    have h2 := prefixCount_succ w D (show p < m by omega)
-    rw [hp] at h1 h2
-    have h3 := hw.2 p (by omega)
-    have hUD : U ≠ D := by decide
-    rw [ite_eq_left rfl] at h1
-    rw [ite_eq_right hUD] at h2
+  have h0 := hw.2 n hn
+  rcases lt_trichotomy n (p + 1) with h | rfl | h
+  · rwa [ite_eq_right (show ¬ p < n by omega), ite_eq_right (show ¬ p + 1 < n by omega), add_zero,
+      add_zero]
+  · rw [ite_eq_left (lt_add_one p), ite_eq_right (lt_irrefl _), height_succ w (by omega)]
     linarith
-  · rw [ite_eq_left (show p < n by omega), ite_eq_left (show p + 1 < n by omega)]
-    linarith [hw.2 n hn]
-
-private theorem isPath_shiftDown {m : ℕ} {w : Word m} (hw : IsPath w) {p : ℕ} (hq : p + 1 < m)
-    (hp : w ⟨p, by omega⟩ = H) (hd : w ⟨p + 1, hq⟩ = D)
-    (hroom : (prefixCount w D (p + 1) : ℤ) + 1 ≤ prefixCount w U (p + 1)) :
-    IsPath (Function.update (Function.update w ⟨p, by omega⟩ D) ⟨p + 1, hq⟩ H) := by
-  have hpq : (⟨p + 1, hq⟩ : Fin m) ≠ ⟨p, by omega⟩ := by simp [Fin.ext_iff]
-  have hU : ∀ n, (prefixCount (Function.update (Function.update w ⟨p, by omega⟩ D)
-      ⟨p + 1, hq⟩ H) U n : ℤ) = prefixCount w U n := fun n => by
-    rw [prefixCount_update, prefixCount_update, Function.update_of_ne hpq, hp, hd]
-    simp [U, H, D]
-  have hD : ∀ n, (prefixCount (Function.update (Function.update w ⟨p, by omega⟩ D)
-      ⟨p + 1, hq⟩ H) D n : ℤ) = prefixCount w D n + (if p < n then 1 else 0) -
-        (if p + 1 < n then 1 else 0) := fun n => by
-    rw [prefixCount_update, prefixCount_update, Function.update_of_ne hpq, hp, hd]
-    simp [H, D]
-    split_ifs <;> ring
-  rw [isPath_iff] at hw ⊢
-  refine ⟨by rw [hU, hD, ite_eq_left (show p < m by omega), ite_eq_left hq]; linarith [hw.1],
-    fun n hn => ?_⟩
-  rw [hU, hD]
-  rcases lt_trichotomy n (p + 1) with h | h | h
-  · rw [ite_eq_right (show ¬ p < n by omega), ite_eq_right (show ¬ p + 1 < n by omega)]
-    simpa using hw.2 n hn
-  · subst h
-    rw [ite_eq_left (show p < p + 1 by omega), ite_eq_right (show ¬ p + 1 < p + 1 by omega)]
+  · rw [ite_eq_left (show p < n by omega), ite_eq_left h]
     linarith
-  · rw [ite_eq_left (show p < n by omega), ite_eq_left (show p + 1 < n by omega)]
-    linarith [hw.2 n hn]
 
 private theorem average_pos {n : ℕ} {f : Fin n → ℝ} (hf : ∀ i, 0 ≤ f i) (k : Fin n)
     (hk : 0 < f k) : 0 < average n f := by
@@ -943,53 +813,49 @@ private theorem average_pos {n : ℕ} {f : Fin n → ℝ} (hf : ∀ i, 0 ≤ f i
   exact div_pos (lt_of_lt_of_le hk
     (Finset.single_le_sum (fun i _ => hf i) (Finset.mem_univ k))) hn
 
-private theorem transition_pos_of_acceptedMass {α β : ℝ} {m : ℕ} {x y : Path m} (hxy : x ≠ y)
-    (h : 0 < acceptedMass α β x y) : 0 < transition α β m x y := by
-  have : transition α β m x y = acceptedMass α β x y := by simp [transition, hxy]
-  rw [this]; exact h
+/-- A step has positive probability if its pair, colour or mixed proposal mass is positive. -/
+private theorem transition_pos_of_proposal {α β : ℝ} {m : ℕ} {x y : Path m}
+    (h : 0 < pairProposal α x y ∨ 0 < colourProposal α β x y ∨ 0 < mixedProposal x y) :
+    0 < transition α β m x y := by
+  by_cases hxy : x = y
+  · subst hxy; linarith [half_le_transition_self α β m x]
+  rw [transition_of_ne α β hxy, acceptedMass]
+  have := (isSubProb_pairProposal α x).1 y
+  have := (isSubProb_colourProposal α β x).1 y
+  have := (isSubProb_verticalProposal x).1 y
+  have := (isSubProb_mixedProposal x).1 y
+  rcases h with h | h | h <;> positivity
 
 private theorem colour_move_pos (α β : ℝ) {m : ℕ} (x y : Path m) (k : Fin m) (hk : x.val k = I)
-    (hy : y.val = Function.update x.val k H) (hxy : x ≠ y) : 0 < transition α β m x y := by
-  refine transition_pos_of_acceptedMass hxy ?_
-  have hc : 0 < colourProposal α β x y := by
-    unfold colourProposal
-    refine average_pos (fun i => ?_) k ?_
-    · split_ifs
-      · exact heatBath_nonneg (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _ y
-      · exact wordMass_nonneg _ _
-    · rw [ite_eq_left (show horizontal (x.val k) from Or.inr hk), ← hy, wordMass_self]
-      have := Real.exp_pos (-α); have := Real.exp_pos (-β)
-      exact div_pos (by nlinarith [wordMass_nonneg (Function.update x.val k I) y]) (by linarith)
-  unfold acceptedMass
-  have := pairProposal_nonneg α x y
-  have := verticalProposal_nonneg x y
-  have := mixedProposal_nonneg x y
-  positivity
+    (hy : y.val = Function.update x.val k H) : 0 < transition α β m x y := by
+  refine transition_pos_of_proposal (Or.inr (Or.inl ?_))
+  unfold colourProposal
+  refine average_pos (fun i => ?_) k ?_
+  · split_ifs
+    · exact heatBath_nonneg (Real.exp_pos (-α)) (Real.exp_pos (-β)) _ _ y
+    · exact wordMass_nonneg _ _
+  · rw [ite_eq_left (show horizontal (x.val k) from Or.inr hk), ← hy, wordMass_self]
+    have := Real.exp_pos (-α); have := Real.exp_pos (-β)
+    exact div_pos (by nlinarith [wordMass_nonneg (Function.update x.val k I) y]) (by linarith)
 
 private theorem pair_move_pos (α β : ℝ) {m : ℕ} (x y : Path m) {p : ℕ} (hq : p + 1 < m)
     (hp : x.val ⟨p, by omega⟩ = U) (hd : x.val ⟨p + 1, hq⟩ = D)
-    (hy : y.val = Function.update (Function.update x.val ⟨p, by omega⟩ H) ⟨p + 1, hq⟩ H)
-    (hxy : x ≠ y) : 0 < transition α β m x y := by
-  refine transition_pos_of_acceptedMass hxy ?_
-  have hc : 0 < pairProposal α x y := by
-    unfold pairProposal
-    refine average_pos (fun i => ?_) ⟨p, by omega⟩ ?_
-    · dsimp only
-      split_ifs
-      · simpa using heatBath_nonneg one_pos (Real.exp_pos (-α)) (replacePair x.val i.val U D)
-          (replacePair x.val i.val H H) y
-      · exact wordMass_nonneg _ _
-    · dsimp only
-      rw [letterAt_of_lt _ (show p < m by omega), letterAt_of_lt _ hq, hp, hd,
-        ite_eq_left (Or.inl ⟨rfl, rfl⟩), ← replacePair_eq_update x.val hq H H] at *
-      rw [← hy, wordMass_self]
-      have := Real.exp_pos (-α)
-      exact div_pos (by nlinarith [wordMass_nonneg (replacePair x.val p U D) y]) (by linarith)
-  unfold acceptedMass
-  have := colourProposal_nonneg α β x y
-  have := verticalProposal_nonneg x y
-  have := mixedProposal_nonneg x y
-  positivity
+    (hy : y.val = Function.update (Function.update x.val ⟨p, by omega⟩ H) ⟨p + 1, hq⟩ H) :
+    0 < transition α β m x y := by
+  refine transition_pos_of_proposal (Or.inl ?_)
+  unfold pairProposal
+  refine average_pos (fun i => ?_) ⟨p, by omega⟩ ?_
+  · dsimp only
+    split_ifs
+    · simpa using heatBath_nonneg one_pos (Real.exp_pos (-α)) (replacePair x.val i.val U D)
+        (replacePair x.val i.val H H) y
+    · exact wordMass_nonneg _ _
+  · dsimp only
+    rw [letterAt_of_lt _ (show p < m by omega), letterAt_of_lt _ hq, hp, hd,
+      ite_eq_left (Or.inl ⟨rfl, rfl⟩), ← replacePair_eq_update x.val hq H H] at *
+    rw [← hy, wordMass_self]
+    have := Real.exp_pos (-α)
+    exact div_pos (by nlinarith [wordMass_nonneg (replacePair x.val p U D) y]) (by linarith)
 
 private theorem swap_adjacent_eq_update {m : ℕ} (w : Word m) {p : ℕ} (hq : p + 1 < m) :
     swap w p (p + 1) = Function.update (Function.update w ⟨p, by omega⟩ (w ⟨p + 1, hq⟩))
@@ -1002,47 +868,44 @@ private theorem swap_adjacent_eq_update {m : ℕ} (w : Word m) {p : ℕ} (hq : p
 
 private theorem shift_move_pos (α β : ℝ) {m : ℕ} (x y : Path m) {p : ℕ} (hq : p + 1 < m)
     (hp : x.val ⟨p, by omega⟩ = H) (hd : x.val ⟨p + 1, hq⟩ = D)
-    (hy : y.val = Function.update (Function.update x.val ⟨p, by omega⟩ D) ⟨p + 1, hq⟩ H)
-    (hxy : x ≠ y) : 0 < transition α β m x y := by
-  refine transition_pos_of_acceptedMass hxy ?_
-  have hc : 0 < mixedProposal x y := by
-    unfold mixedProposal
-    refine average_pos (fun i => ?_) ⟨p, by omega⟩ ?_
-    · dsimp only
-      split_ifs <;> exact wordMass_nonneg _ _
-    · dsimp only
-      have hs : swap x.val p (p + 1) = y.val := by
-        rw [swap_adjacent_eq_update x.val hq, hp, hd, hy]
-      rw [letterAt_of_lt _ (show p < m by omega), letterAt_of_lt _ hq, hp, hd,
-        ite_eq_left (Or.inr ⟨Or.inl rfl, Or.inr rfl⟩), hs, wordMass_self]
-      exact one_pos
-  unfold acceptedMass
-  have := colourProposal_nonneg α β x y
-  have := verticalProposal_nonneg x y
-  have := pairProposal_nonneg α x y
-  positivity
+    (hy : y.val = Function.update (Function.update x.val ⟨p, by omega⟩ D) ⟨p + 1, hq⟩ H) :
+    0 < transition α β m x y := by
+  refine transition_pos_of_proposal (Or.inr (Or.inr ?_))
+  unfold mixedProposal
+  refine average_pos (fun i => ?_) ⟨p, by omega⟩ ?_
+  · dsimp only
+    split_ifs <;> exact wordMass_nonneg _ _
+  · dsimp only
+    have hs : swap x.val p (p + 1) = y.val := by
+      rw [swap_adjacent_eq_update x.val hq, hp, hd, hy]
+    rw [letterAt_of_lt _ (show p < m by omega), letterAt_of_lt _ hq, hp, hd,
+      ite_eq_left (Or.inr ⟨Or.inl rfl, Or.inr rfl⟩), hs, wordMass_self]
+    exact one_pos
+
+/-- The weight of the letter `a` at position `k` in `potential`. -/
+private def potentialWeight (k : ℕ) (a : Letter) : ℕ :=
+  if a = I then 1 else if a = U then 1 else if a = D then k else 0
 
 /-- A potential that every move towards the all-`H` path decreases: `1` for each `I` and each
 `U`, and the position of each `D`. -/
-private def potential {m : ℕ} (w : Word m) : ℕ :=
-  ∑ k : Fin m, if w k = I then 1 else if w k = U then 1 else if w k = D then k.val else 0
+private def potential {m : ℕ} (w : Word m) : ℕ := ∑ k : Fin m, potentialWeight k.val (w k)
 
 private theorem potential_update {m : ℕ} (w : Word m) (k : Fin m) (c : Letter) :
-    (potential (Function.update w k c) : ℤ) = potential w -
-      (if w k = I then 1 else if w k = U then 1 else if w k = D then k.val else 0 : ℕ) +
-      (if c = I then 1 else if c = U then 1 else if c = D then k.val else 0 : ℕ) := by
+    (potential (Function.update w k c) : ℤ) =
+      potential w - potentialWeight k.val (w k) + potentialWeight k.val c := by
   unfold potential
   push_cast
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k),
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
-  have h : ∑ k' ∈ univ.erase k, ((if Function.update w k c k' = I then 1 else
-        if Function.update w k c k' = U then 1 else
-          if Function.update w k c k' = D then (k'.val : ℤ) else 0)) =
-      ∑ k' ∈ univ.erase k, ((if w k' = I then 1 else if w k' = U then 1 else
-          if w k' = D then (k'.val : ℤ) else 0)) :=
-    Finset.sum_congr rfl fun k' hk' => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk')]
-  rw [h, Function.update_self]
-  ring
+  exact sum_update_letter (fun k' a => (potentialWeight k'.val a : ℤ)) w k c
+
+private theorem potential_update_adjacent {m : ℕ} (w : Word m) {p : ℕ} (hq : p + 1 < m)
+    (c d : Letter) :
+    (potential (Function.update (Function.update w ⟨p, by omega⟩ c) ⟨p + 1, hq⟩ d) : ℤ) =
+      potential w - potentialWeight p (w ⟨p, by omega⟩) + potentialWeight p c -
+        potentialWeight (p + 1) (w ⟨p + 1, hq⟩) + potentialWeight (p + 1) d := by
+  rw [potential_update, potential_update, Function.update_of_ne (by simp [Fin.ext_iff])]
+
+private theorem eq_U_or_eq_H {a : Letter} (hI : a ≠ I) (hD : a ≠ D) : a = U ∨ a = H := by
+  revert a; decide
 
 private theorem exists_first_D {m : ℕ} (w : Word m) (h : ∃ k, w k = D) :
     ∃ j, ∃ hj : j < m, w ⟨j, hj⟩ = D ∧ ∀ j' < j, ∀ h' : j' < m, w ⟨j', h'⟩ ≠ D := by
@@ -1052,113 +915,51 @@ private theorem exists_first_D {m : ℕ} (w : Word m) (h : ∃ k, w k = D) :
   obtain ⟨hjm, hxj⟩ := Nat.find_spec hex
   exact ⟨Nat.find hex, hjm, hxj, fun j' hj' h' hD => Nat.find_min hex hj' ⟨h', hD⟩⟩
 
-private theorem prefixCount_eq_zero_of {m : ℕ} (w : Word m) (a : Letter) (n : ℕ)
-    (h : ∀ k : Fin m, k.val < n → w k ≠ a) : prefixCount w a n = 0 := by
-  unfold prefixCount
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  exact fun k _ hk => h k hk.1 hk.2
-
 private theorem reach_allH (α β : ℝ) (m : ℕ) (x : Path m) :
     Relation.ReflTransGen (fun a b : Path m => 0 < transition α β m a b) x (allH m) := by
-  suffices H : ∀ n, ∀ x : Path m, potential x.val = n →
-      Relation.ReflTransGen (fun a b : Path m => 0 < transition α β m a b) x (allH m) from
-    H _ x rfl
-  intro n
-  induction n using Nat.strong_induction_on with
+  induction hn : potential x.val using Nat.strong_induction_on generalizing x with
   | _ n ih =>
-  intro x hx
-  have hpath := (isPath_iff x.val).mp x.prop
+  subst hn
+  have step : ∀ y : Path m, 0 < transition α β m x y → (potential y.val : ℤ) < potential x.val →
+      Relation.ReflTransGen (fun a b : Path m => 0 < transition α β m a b) x (allH m) :=
+    fun y hxy hlt => .head hxy (ih _ (by exact_mod_cast hlt) y rfl)
+  have hpath := ((isPath_iff x.val).mp x.prop).2
   by_cases hI : ∃ k, x.val k = I
   · obtain ⟨k, hk⟩ := hI
-    let y : Path m := ⟨Function.update x.val k H,
-      isPath_update_horizontal x.prop k (Or.inr hk) (Or.inl rfl)⟩
-    have hxy : x ≠ y := fun h => by
-      have := congrArg (fun z : Path m => z.val k) h
-      simp [y, hk, I, H] at this
-    refine Relation.ReflTransGen.head (colour_move_pos α β x y k hk rfl hxy) (ih _ ?_ y rfl)
-    have := potential_update x.val k H
-    rw [hk] at this
-    have : (potential y.val : ℤ) < n := by
-      rw [← hx]; simp only [y] at this ⊢; rw [this]; simp [I, H, U, D]
-    exact_mod_cast this
+    refine step ⟨_, isPath_update_horizontal x.prop k (Or.inr hk) (Or.inl rfl)⟩
+      (colour_move_pos α β x _ k hk rfl) ?_
+    simp [potential_update, hk, potentialWeight, I, H, U, D]
   push Not at hI
   by_cases hD : ∃ k, x.val k = D
   · obtain ⟨j, hjm, hxj, hmin⟩ := exists_first_D x.val hD
+    have hj := height_succ x.val hjm
+    rw [hxj, show rise D = -1 from rfl] at hj
+    have hpos := hpath (j + 1) hjm
     rcases j with _ | p
-    · exfalso
-      have h1 := hpath.2 1 (by omega)
-      have e1 := prefixCount_succ x.val D hjm
-      have e2 := prefixCount_succ x.val U hjm
-      rw [prefixCount_zero] at e1 e2
-      rw [hxj] at e1 e2
-      have hUD : D ≠ U := by decide
-      simp only [zero_add, ite_eq_right hUD] at e1 e2
-      push_cast at e1 e2
-      linarith
-    · have hq : p + 1 < m := hjm
-      have hpm : p < m := by omega
-      have hnD : x.val ⟨p, hpm⟩ ≠ D := hmin p (by omega) hpm
-      have hnI : x.val ⟨p, hpm⟩ ≠ I := hI _
-      have hcases : x.val ⟨p, hpm⟩ = U ∨ x.val ⟨p, hpm⟩ = H := by
-        revert hnD hnI
-        generalize x.val ⟨p, hpm⟩ = a
-        fin_cases a <;> simp [U, H, I, D]
-      rcases hcases with hU | hH
-      · let y : Path m := ⟨Function.update (Function.update x.val ⟨p, hpm⟩ H) ⟨p + 1, hq⟩ H,
-          isPath_pair x.prop hq hU hxj⟩
-        have hxy : x ≠ y := fun h => by
-          have := congrArg (fun z : Path m => z.val ⟨p, hpm⟩) h
-          simp [y, hU, Fin.ext_iff, U, H] at this
-        refine Relation.ReflTransGen.head (pair_move_pos α β x y hq hU hxj rfl hxy)
-          (ih _ ?_ y rfl)
-        have h1 := potential_update (Function.update x.val ⟨p, hpm⟩ H) ⟨p + 1, hq⟩ H
-        have h2 := potential_update x.val ⟨p, hpm⟩ H
-        rw [Function.update_of_ne (by simp [Fin.ext_iff]), hxj] at h1
-        rw [hU] at h2
-        have : (potential y.val : ℤ) < n := by
-          rw [← hx]; simp only [y]; rw [h1, h2]; simp [I, H, U, D]; omega
-        exact_mod_cast this
-      · have hD0 : prefixCount x.val D (p + 1) = 0 :=
-          prefixCount_eq_zero_of x.val D (p + 1) fun k hk => hmin k.val hk k.isLt
-        have hroom : (prefixCount x.val D (p + 1) : ℤ) + 1 ≤ prefixCount x.val U (p + 1) := by
-          have h1 := hpath.2 (p + 2) (by omega)
-          have e1 := prefixCount_succ x.val D hq
-          have e2 := prefixCount_succ x.val U hq
-          have hUD : D ≠ U := by decide
-          rw [hxj, ite_eq_left rfl] at e1
-          rw [hxj, ite_eq_right hUD] at e2
-          rw [hD0] at e1 ⊢
-          push_cast at e1 ⊢
-          linarith
-        let y : Path m := ⟨Function.update (Function.update x.val ⟨p, hpm⟩ D) ⟨p + 1, hq⟩ H,
-          isPath_shiftDown x.prop hq hH hxj hroom⟩
-        have hxy : x ≠ y := fun h => by
-          have := congrArg (fun z : Path m => z.val ⟨p, hpm⟩) h
-          simp [y, hH, Fin.ext_iff, D, H] at this
-        refine Relation.ReflTransGen.head (shift_move_pos α β x y hq hH hxj rfl hxy)
-          (ih _ ?_ y rfl)
-        have h1 := potential_update (Function.update x.val ⟨p, hpm⟩ D) ⟨p + 1, hq⟩ H
-        have h2 := potential_update x.val ⟨p, hpm⟩ D
-        rw [Function.update_of_ne (by simp [Fin.ext_iff]), hxj] at h1
-        rw [hH] at h2
-        have : (potential y.val : ℤ) < n := by
-          rw [← hx]; simp only [y]; rw [h1, h2]; simp [I, H, U, D]; linarith
-        exact_mod_cast this
-  · push Not at hD
-    have hD0 : prefixCount x.val D m = 0 := prefixCount_eq_zero_of x.val D m fun k _ => hD k
-    have hU0 : prefixCount x.val U m = 0 := by have := hpath.1; omega
-    have hnU : ∀ k, x.val k ≠ U := fun k hk => by
-      have : 0 < prefixCount x.val U m := Finset.card_pos.mpr ⟨k, by simp [hk]⟩
+    · have : height x.val 0 = 0 := by simp [height]
       omega
-    have hx' : x = allH m := by
-      apply Subtype.ext
-      funext k
-      have h1 := hI k; have h2 := hD k; have h3 := hnU k
-      change x.val k = H
-      revert h1 h2 h3
-      generalize x.val k = a
-      fin_cases a <;> simp [U, H, I, D]
-    rw [hx']
+    · have hpm : p < m := by omega
+      have hp := height_succ x.val hpm
+      rcases eq_U_or_eq_H (hI ⟨p, hpm⟩) (hmin p (by omega) hpm) with hU | hH
+      · refine step ⟨_, isPath_update_adjacent x.prop hjm (c := H) (d := H)
+          (by rw [hU, hxj]; rfl) (by simpa [rise, H, U, D] using hpath p hpm.le)⟩
+          (pair_move_pos α β x _ hjm hU hxj rfl) ?_
+        simp [potential_update_adjacent, hU, hxj, potentialWeight, I, H, U, D]
+        omega
+      · rw [hH, show rise H = 0 from rfl] at hp
+        refine step ⟨_, isPath_update_adjacent x.prop hjm (c := D) (d := H)
+          (by rw [hH, hxj]; rfl) (by rw [show rise D = -1 from rfl]; omega)⟩
+          (shift_move_pos α β x _ hjm hH hxj rfl) ?_
+        simp [potential_update_adjacent, hH, hxj, potentialWeight, I, H, U, D]
+        omega
+  · push Not at hD
+    have hnU : ∀ k, x.val k ≠ U := fun k hk => by
+      have hD0 : prefixCount x.val D m = 0 := by simp [prefixCount, hD]
+      have : 0 < prefixCount x.val U m := Finset.card_pos.mpr ⟨k, by simp [hk]⟩
+      have := x.prop.1
+      omega
+    rw [show x = allH m from Subtype.ext (funext fun k =>
+      (eq_U_or_eq_H (hI k) (hD k)).resolve_left (hnU k))]
 
 private theorem transition_pos_symm (α β : ℝ) (m : ℕ) {x y : Path m}
     (h : 0 < transition α β m x y) : 0 < transition α β m y x := by
@@ -1179,15 +980,8 @@ private theorem pow_pos_of_reflTransGen (α β : ℝ) (m : ℕ) {x y : Path m}
     rw [pow_succ, Matrix.mul_apply]
     refine lt_of_lt_of_le (mul_pos ht hbc) (Finset.single_le_sum (f := fun w =>
       (transition α β m ^ t) x w * transition α β m w _) (fun w _ => ?_) (Finset.mem_univ _))
-    have hnn : ∀ s : ℕ, ∀ a b : Path m, 0 ≤ (transition α β m ^ s) a b := by
-      intro s
-      induction s with
-      | zero => intro a b; by_cases hab : a = b <;> simp [hab]
-      | succ s ihs =>
-        intro a b
-        rw [pow_succ, Matrix.mul_apply]
-        exact Finset.sum_nonneg fun c _ => mul_nonneg (ihs a c) (transition_nonneg α β m c b)
-    exact mul_nonneg (hnn t x w) (transition_nonneg α β m w _)
+    exact mul_nonneg (Matrix.pow_apply_nonneg (transition_nonneg α β m) t x w)
+      (transition_nonneg α β m w _)
 
 /-- **The chain is irreducible**: every path reaches every other with positive probability.
 Recolouring each `I` to `H`, moving the first `D` left past the `H`s before it, and replacing an
@@ -1200,14 +994,10 @@ asserts that any path can be reached from any other, https://doi.org/10.48550/ar
 proof is given here. -/
 theorem exists_transition_pow_pos (α β : ℝ) (m : ℕ) (x y : Path m) :
     ∃ t : ℕ, 0 < (transition α β m ^ t) x y := by
-  have hsymm : ∀ {a b : Path m},
-      Relation.ReflTransGen (fun a b : Path m => 0 < transition α β m a b) a b →
-        Relation.ReflTransGen (fun a b : Path m => 0 < transition α β m a b) b a := by
-    intro a b h
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hbc ih => exact Relation.ReflTransGen.head (transition_pos_symm α β m hbc) ih
-  exact pow_pos_of_reflTransGen α β m ((reach_allH α β m x).trans (hsymm (reach_allH α β m y)))
+  have : Std.Symm fun a b : Path m => 0 < transition α β m a b :=
+    ⟨fun _ _ => transition_pos_symm α β m⟩
+  exact pow_pos_of_reflTransGen α β m
+    ((reach_allH α β m x).trans (Std.Symm.symm _ _ (reach_allH α β m y)))
 
 /-! ### The elementary properties together -/
 
