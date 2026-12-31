@@ -85,39 +85,48 @@ def QCompMinusOppositeEquivalenceIso :
   exact (((DerivedCategory.TStructure.t (C := Cᵒᵖ)).plus.fullyFaithfulι).op.whiskeringRight
     (CochainComplex.Minus C)).preimageIso e
 
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, bounded-above localization is
+isomorphic to the opposite equivalence of complexes, followed by opposite bounded-below
+localization and the inverse opposite equivalence of derived categories. -/
+private def oppositeComparisonIso :
+    ((CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.Q C) ⋙
+        (DerivedCategory.minusOppositeEquivalence C).inverse ≅ Q C :=
+  Functor.isoWhiskerRight (QCompMinusOppositeEquivalenceIso C).symm
+      (DerivedCategory.minusOppositeEquivalence C).inverse ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (Q C) (DerivedCategory.minusOppositeEquivalence C).unitIso.symm ≪≫
+    Functor.rightUnitor _
+
+omit [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ] in
+/-- For abelian `C`, the equivalence from bounded-above complexes in `C` to the opposite of
+bounded-below complexes in `Cᵒᵖ`, as a morphism of localizers for the quasi-isomorphisms. -/
+private def oppositeLocalizer : LocalizerMorphism (CochainComplex.Minus.quasiIso C)
+    (CochainComplex.Plus.quasiIso Cᵒᵖ).op where
+  functor := (CochainComplex.minusOppositePlusEquivalence C).functor
+  map _ _ f hf := (CochainComplex.minusOppositePlusEquivalence_map_quasiIso_iff C f).2 hf
+
+omit [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ] in
+/-- For abelian `C`, the functor of `oppositeLocalizer C` is an equivalence. -/
+private instance oppositeLocalizer_isEquivalence : (oppositeLocalizer C).functor.IsEquivalence :=
+  (CochainComplex.minusOppositePlusEquivalence C).isEquivalence_functor
+
+omit [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ] in
+/-- For abelian `C`, `oppositeLocalizer C` induces an equivalence between the localizations of
+bounded-above complexes in `C` and of the opposite of bounded-below complexes in `Cᵒᵖ` at the
+quasi-isomorphisms. -/
+private instance oppositeLocalizer_isLocalizedEquivalence :
+    (oppositeLocalizer C).IsLocalizedEquivalence :=
+  .of_equivalence _ fun _ _ f hf =>
+    ⟨_, _, _, CochainComplex.quasiIso_minusOppositePlusEquivalence_inverse_map C f hf,
+      ⟨((Functor.mapArrowFunctor _ _).mapIso
+        (CochainComplex.minusOppositePlusEquivalence C).counitIso).app (Arrow.mk f)⟩⟩
+
 omit [HasDerivedCategory.{wCo} Cᵒᵖ] in
 instance localization : (Q C).IsLocalization (CochainComplex.Minus.quasiIso C) := by
   let _ := HasDerivedCategory.standard Cᵒᵖ
-  let Ec := CochainComplex.minusOppositePlusEquivalence C
-  let Ed := DerivedCategory.minusOppositeEquivalence C
-  let L := BoundedAboveDual.Q C ⋙ Ed.inverse
-  let _ : L.IsLocalization (CochainComplex.Plus.quasiIso Cᵒᵖ).op :=
-    Functor.IsLocalization.of_equivalence_target (BoundedAboveDual.Q C)
-      (CochainComplex.Plus.quasiIso Cᵒᵖ).op L Ed.symm (Iso.refl _)
-  let e : Ec.inverse ⋙ Q C ≅ L :=
-    (Functor.rightUnitor _).symm ≪≫
-      Functor.isoWhiskerLeft (Ec.inverse ⋙ Q C) Ed.unitIso ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (Functor.associator _ _ _) Ed.inverse ≪≫
-      Functor.isoWhiskerRight
-        (Functor.isoWhiskerLeft Ec.inverse (QCompMinusOppositeEquivalenceIso C)) Ed.inverse ≪≫
-      Functor.isoWhiskerRight (Functor.associator _ _ _).symm Ed.inverse ≪≫
-      Functor.isoWhiskerRight (Functor.isoWhiskerRight Ec.counitIso (BoundedAboveDual.Q C))
-        Ed.inverse ≪≫
-      Functor.isoWhiskerRight (Functor.leftUnitor _) Ed.inverse
-  refine Functor.IsLocalization.of_equivalence_source L
-    (CochainComplex.Plus.quasiIso Cᵒᵖ).op (Q C) (CochainComplex.Minus.quasiIso C)
-    Ec.symm ?_ ?_ e
-  · intro K L f hf
-    exact MorphismProperty.le_isoClosure _ _
-      (CochainComplex.quasiIso_minusOppositePlusEquivalence_inverse_map C f hf)
-  · intro K L f hf
-    let _ : QuasiIso f.hom := hf
-    have hIso : IsIso (DerivedCategory.Q.map f.hom) := by infer_instance
-    have : IsIso (DerivedCategory.Minus.ι.map ((Q C).map f)) := by
-      change IsIso (DerivedCategory.Q.map f.hom)
-      exact hIso
-    exact isIso_of_fully_faithful DerivedCategory.Minus.ι ((Q C).map f)
+  exact Functor.IsLocalization.of_equivalence_target
+    ((oppositeLocalizer C).functor ⋙ BoundedAboveDual.Q C) (CochainComplex.Minus.quasiIso C) _
+    (DerivedCategory.minusOppositeEquivalence C).symm (oppositeComparisonIso C)
 
 end DerivedCategory.Minus
 
@@ -143,20 +152,6 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
   (F : C ⥤ D) [F.Additive]
 
-private def mapReflectionIso :
-    (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.mapComplex F ≅
-      F.mapCochainComplexMinus ⋙ (CochainComplex.minusOppositePlusEquivalence D).functor :=
-  Iso.refl _
-
-private def targetComparisonIso :
-    ((CochainComplex.minusOppositePlusEquivalence D).functor ⋙ BoundedAboveDual.Q D) ⋙
-        (DerivedCategory.minusOppositeEquivalence D).inverse ≅ DerivedCategory.Minus.Q D :=
-  Functor.isoWhiskerRight (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso D).symm
-      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
-    Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (DerivedCategory.Minus.Q D)
-      (DerivedCategory.minusOppositeEquivalence D).unitIso.symm ≪≫ Functor.rightUnitor _
-
 variable [EnoughProjectives C]
 
 private def postDerived : (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ ⥤ DerivedCategory.Minus D :=
@@ -173,16 +168,8 @@ private def postCounit : BoundedAboveDual.Q C ⋙ postDerived F ⟶ postUnderive
 
 private def underivedComparisonIso :
     (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ postUnderived F ≅ underived F :=
-  (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (Functor.associator _ _ _).symm
-      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
-    Functor.isoWhiskerRight
-      (Functor.isoWhiskerRight (mapReflectionIso F) (BoundedAboveDual.Q D))
-      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
-    Functor.isoWhiskerRight (Functor.associator _ _ _)
-      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
-    Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft F.mapCochainComplexMinus (targetComparisonIso (D := D))
+  Functor.isoWhiskerLeft F.mapCochainComplexMinus
+    (DerivedCategory.Minus.oppositeComparisonIso D)
 
 end DerivedCategory.LeftDerivedMinus
 
@@ -223,29 +210,13 @@ private theorem dualTransport_isLeftDerived :
       (CochainComplex.Plus.quasiIso Cᵒᵖ).op := by
     dsimp only [postDerived, postCounit, postUnderived]
     infer_instance
-  let Φ : LocalizerMorphism (CochainComplex.Minus.quasiIso C)
-      (CochainComplex.Plus.quasiIso Cᵒᵖ).op :=
-    { functor := (CochainComplex.minusOppositePlusEquivalence C).functor
-      map := fun _ _ f hf =>
-        (CochainComplex.minusOppositePlusEquivalence_map_quasiIso_iff C f).2 hf }
-  let _ : Φ.functor.IsEquivalence :=
-    (CochainComplex.minusOppositePlusEquivalence C).isEquivalence_functor
-  let _ : (Φ.functor ⋙ DerivedCategory.BoundedAboveDual.Q C).IsLocalization
-      (CochainComplex.Minus.quasiIso C) :=
-    Functor.IsLocalization.of_equivalence_target (DerivedCategory.Minus.Q C)
-      (CochainComplex.Minus.quasiIso C) _ (DerivedCategory.minusOppositeEquivalence C)
-      (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C)
-  let _ : Φ.IsLocalizedEquivalence :=
-    LocalizerMorphism.IsLocalizedEquivalence.of_isLocalization_of_isLocalization Φ
-      (DerivedCategory.BoundedAboveDual.Q C)
-  exact (LocalizerMorphism.isLeftDerivedFunctor_iff_precomp Φ
+  exact (LocalizerMorphism.isLeftDerivedFunctor_iff_precomp
+    (DerivedCategory.Minus.oppositeLocalizer C)
     (DerivedCategory.Minus.Q C) (DerivedCategory.BoundedAboveDual.Q C)
     (DerivedCategory.minusOppositeEquivalence C).functor
     (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).symm
     (dualTransportCounit F) (postCounit F)
-    (underivedComparisonIso F) (Iso.refl _) (by
-      change dualTransportCounit F = 𝟙 _ ≫ dualTransportCounit F
-      exact (Category.id_comp (dualTransportCounit F)).symm)).1 hPost
+    (underivedComparisonIso F) (Iso.refl _) (Category.id_comp (dualTransportCounit F)).symm).1 hPost
 
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
 and chosen derived categories of both categories and their opposites, the counit
@@ -253,22 +224,11 @@ is invertible on a bounded-above complex `K` whose every term is projective. -/
 private theorem dualTransportCounit_isIso_of_projective (K : CochainComplex.Minus C)
     [∀ n : ℤ, Projective (K.obj.X n)] :
     IsIso ((dualTransportCounit F).app K) := by
-  let δ := (DerivedCategory.BoundedAboveDual.counit F).app
-    ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)
-  have : IsIso δ := DerivedCategory.BoundedAboveDual.counit_isIso_of_projective F K
-  let e : (dualTransport F).obj ((DerivedCategory.Minus.Q C).obj K) ≅
-      (underived F).obj K :=
-    (postDerived F).mapIso ((DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).app K) ≪≫
-      (DerivedCategory.minusOppositeEquivalence D).inverse.mapIso (asIso δ) ≪≫
-      (underivedComparisonIso F).app K
-  have he : (dualTransportCounit F).app K = e.hom := by
-    simp only [dualTransportCounit, dualTransport, postCounit, postDerived, postUnderived,
-      e, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Iso.app_hom, NatTrans.comp_app,
-      Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-      Functor.associator_hom_app, Category.id_comp]
-    rfl
-  exact he.symm ▸ (inferInstance : IsIso e.hom)
-
+  have := DerivedCategory.BoundedAboveDual.counit_isIso_of_projective F K
+  have : IsIso ((underivedComparisonIso F).hom.app K) := NatIso.hom_app_isIso _ _
+  dsimp only [dualTransport, dualTransportCounit, postCounit, postDerived, postUnderived,
+    NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
+  repeat' first | assumption | infer_instance | refine IsIso.comp_isIso' ?_ ?_
 
 end DualConstruction
 
@@ -315,21 +275,13 @@ theorem leftDerivedFunctorMinusCounit_isIso_of_projective (K : CochainComplex.Mi
     IsIso (F.leftDerivedFunctorMinusCounit.app K) := by
   let _ := HasDerivedCategory.standard Cᵒᵖ
   let _ := HasDerivedCategory.standard Dᵒᵖ
-  let L := F.leftDerivedFunctorMinus
-  let ε := F.leftDerivedFunctorMinusCounit
-  let P := dualTransport F
-  let η := dualTransportCounit F
-  let _ : P.IsLeftDerivedFunctor η (CochainComplex.Minus.quasiIso C) :=
-    dualTransport_isLeftDerived F
-  let e : L ≅ P := Functor.leftDerivedUnique (LF := L) (LF' := P) (α := ε) (α'₂ := η)
+  have := dualTransport_isLeftDerived F
+  have := dualTransportCounit_isIso_of_projective F K
+  let e := Functor.leftDerivedUnique (LF := F.leftDerivedFunctorMinus) (LF' := dualTransport F)
+    (α := F.leftDerivedFunctorMinusCounit) (α'₂ := dualTransportCounit F)
     (W := CochainComplex.Minus.quasiIso C)
-  let _ : IsIso (η.app K) := dualTransportCounit_isIso_of_projective F K
-  have h : e.hom.app ((DerivedCategory.Minus.Q C).obj K) ≫ η.app K = ε.app K := by
-    simpa only [e, Functor.leftDerivedUnique, Functor.leftDerivedNatIso, Iso.refl_hom,
-      NatTrans.id_app, Category.comp_id] using
-      Functor.leftDerivedNatTrans_app L P ε η (CochainComplex.Minus.quasiIso C)
-        (𝟙 (underived F)) K
-  change IsIso (ε.app K)
+  have h : e.hom.app _ ≫ (dualTransportCounit F).app K = F.leftDerivedFunctorMinusCounit.app K := by
+    simp [e]
   rw [← h]
   infer_instance
 
