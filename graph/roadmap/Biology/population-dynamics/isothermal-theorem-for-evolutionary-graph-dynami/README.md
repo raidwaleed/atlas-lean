@@ -10,6 +10,8 @@
 - [Fixation probabilities on a graph with a global source](fixation-probabilities-on-a-graph-with-a-global-source.md)
 - [The Moran fixation formula solves the absorption equations exactly on isothermal graphs](moran-fixation-formula-on-isothermal-graphs.md)
 - [Moran fixation for one random mutant on a graph that is not isothermal](moran-fixation-for-one-random-mutant-on-a-graph-that-is-not-isothermal.md)
+- [All types in one neutral Moran process](all-types-in-one-neutral-moran-process.md)
+- [The neutral balance equations have at most one probability solution](one-probability-solution-of-the-neutral-equations.md)
 - [Neutral fixation probabilities on a graph add up to one](neutral-fixation-probabilities-on-a-graph.md)
 - [Fixation on graphs with roots](fixation-on-graphs-with-roots.md)
 - [Fixation probability on a star](fixation-probability-on-a-star.md)
