@@ -15,14 +15,6 @@ function field $k(W)$ has transcendence degree $\dim W - \dim V$ over $k(V)$; th
 that express this restrict to nontrivial relations on $\varphi^{-1}(P)$ for every $P$ outside a proper
 closed subset of $V$, which bounds $\dim \varphi^{-1}(P)$ from above there.
 
-## Depends on
-
-- [Geometrically reduced variety over a field](../../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md), for varieties over $k$
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - J. S. Milne, *Algebraic Geometry*, course notes, version 5.10 (2008),

@@ -6,14 +6,6 @@ $$
 X^2-(T^2-1)Y^2=1,\qquad Y-(T-1)Z=V,\qquad VU=1.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Kanel-Belov, A. Chilikov, I. Ivanov-Pogodaev, S. Malev, E. Plotkin, J.-T. Yu and W. Zhang, "Nonstandard Analysis, Deformation Quantization and Some Logical Aspects of (Non)Commutative Algebraic Geometry", Mathematics 8(10) (2020), article 1694, doi:10.3390/math8101694, arXiv:2008.09788v2, Section 3.2.1, power expansion preceding equation (3.26) and case (1) following Lemma 3.4, pp. 25–26.
