@@ -6,6 +6,7 @@ Prerequisite: [Hilbert's tenth problem over the integers is undecidable](../../.
 
 - [Termination on integer inputs for a linear loop with polynomial guards](termination-on-integer-inputs.md)
 - [The halving loop of a polynomial terminates on integer inputs exactly when the polynomial has no integer root](halving-reduction.md)
+- [The halving loop is computed from the code of a polynomial](halving-loop-from-a-polynomial-code.md)
 - [Termination on integer inputs is undecidable for strict polynomial guards](strict-guards.md)
 - [Termination on integer inputs is undecidable for non-strict polynomial guards](non-strict-guards.md)
 
