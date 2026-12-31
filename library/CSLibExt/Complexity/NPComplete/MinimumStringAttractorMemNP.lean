@@ -12,25 +12,19 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Card
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Data.List.Infix
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # MINIMUM STRING ATTRACTOR belongs to NP
 
-Besides the marked positions, a certificate gives a dictionary of substrings. The verifier checks
-that it contains the input word and is closed under deleting a letter at either end. Thus every
-substring is listed. For each nonempty entry, the verifier looks for a factorization of the input
-into a prefix, that entry and a suffix, with a mark in the middle factor. Prefixes and suffixes
-can themselves be sought in the dictionary. This uses only loops over framed lists and comparisons
-of decoded natural numbers, even for noncanonical encodings of letters and positions.
+A certificate is a list of marked positions. The verifier checks that the list has at most `p`
+entries, all positions of the word `T`, and that every substring `T[i..j]` with `i ≤ j < |T|` has an
+occurrence `T[i'..j']` with `i' ≤ j' < |T|` and a marked position in `[i', j']`. It tries all pairs
+of positions of `T`. A yes-instance `(T, p)` whose canonical encoding has length `n` has an accepted
+certificate of encoded length at most `n (2 n + 1)`.
 
 Source:
 D. Kempa and N. Prezza, "At the roots of dictionary compression: string attractors",
@@ -74,251 +68,55 @@ noncomputable def minimumStringAttractorDec :
   | some i => decide (MinimumStringAttractorFeasible i)
   | none => false
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_sublist)
-open DecodedInputTests
 
-/-! ### Dictionary certificates -/
+/-- The test of a list `L` of marked positions: its length is at most `z.1.2`, its entries are
+positions of `z.1.1`, and every nonempty substring has an occurrence containing an entry. -/
+private def check (z : MinimumStringAttractorInstance × List ℕ) : Bool :=
+  let R := List.range z.1.1.length
+  decide (z.2.length ≤ z.1.2) && z.2.all (fun x => decide (x < z.1.1.length)) &&
+    R.all fun i => R.all fun j => decide (j < i) || R.any fun i' => R.any fun j' =>
+      decide (i' ≤ j') && decide (substring z.1.1 i' j' = substring z.1.1 i j) &&
+        z.2.any fun x => decide (i' ≤ x) && decide (x ≤ j')
 
-private abbrev Certificate := List ℕ × List (List ℕ)
+private theorem check_iff {T L : List ℕ} {p : ℕ} :
+    check ((T, p), L) = true ↔ L.length ≤ p ∧ IsStringAttractor T L.toFinset := by
+  simp only [check, IsStringAttractor, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    List.all_eq_true, List.any_eq_true, List.mem_range, List.mem_toFinset, and_assoc]
+  refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun h i j hij hj => ?_,
+    fun h i _ j hj => ?_⟩
+  · obtain ⟨i', -, j', hj', hij', hs, hx⟩ := (h i (by omega) j hj).resolve_left (by omega)
+    exact ⟨i', j', hij', hj', hs, hx⟩
+  · refine (lt_or_ge j i).imp_right fun hij => ?_
+    obtain ⟨i', j', hij', hj', hs, hx⟩ := h i j hij hj
+    exact ⟨i', by omega, j', hj', hij', hs, hx⟩
 
-/-- A mark lies in the copy of `u` immediately following `a`. -/
-private def marked (L a u : List ℕ) : Bool :=
-  L.any fun x => !decide (x < a.length) && decide (x < (a ++ u).length)
+attribute [local fun_prop] PolyRaw.le
 
-private def covered (T L : List ℕ) (D : List (List ℕ)) (u : List ℕ) : Bool :=
-  D.any fun a => marked L a u && D.any fun b => decide (T = a ++ u ++ b)
-
-/-- The two deletions need not have the same result or delete the same letter. -/
-private def row (T L : List ℕ) (D : List (List ℕ)) (u : List ℕ) : Bool :=
-  u.isEmpty ||
-    ((D.any fun v => u.any fun x => decide (u = x :: v)) &&
-      (D.any fun v => u.any fun x => decide (u = v ++ [x])) && covered T L D u)
-
-private def check (T : List ℕ) (p : ℕ) (L : List ℕ) (D : List (List ℕ)) : Bool :=
-  !decide (p < L.length) && L.all (fun x => decide (x < T.length)) &&
-    D.any (fun u => decide (T = u)) && D.all (row T L D)
-
-private theorem row_iff {T L u : List ℕ} {D : List (List ℕ)} :
-    row T L D u = true ↔ u = [] ∨
-      ((∃ v ∈ D, ∃ x ∈ u, u = x :: v) ∧ (∃ v ∈ D, ∃ x ∈ u, u = v ++ [x])) ∧
-      ∃ a ∈ D, (∃ x ∈ L, a.length ≤ x ∧ x < a.length + u.length) ∧
-        ∃ b ∈ D, T = a ++ u ++ b := by
-  simp [row, covered, marked, List.any_eq_true]
-
-/-- Closing under deletion on both sides forces the dictionary to contain every factor. -/
-private theorem contains_factors {T L : List ℕ} {D : List (List ℕ)}
-    (hT : T ∈ D) (hr : ∀ u ∈ D, row T L D u = true) {u : List ℕ} (hu : u <:+: T) : u ∈ D := by
-  obtain ⟨a, b, hab⟩ := hu
-  have h : a ++ u ++ b ∈ D := hab.symm ▸ hT
-  clear hab
-  have hleft : u ++ b ∈ D := by
-    induction a with
-    | nil => simpa using h
-    | cons x a ih =>
-      apply ih
-      rcases (row_iff.mp (hr _ h)) with he | ⟨⟨⟨v, hv, y, -, he⟩, -⟩, -⟩
-      · cases he
-      · have hv' : a ++ u ++ b = v := (List.cons.inj he).2
-        rwa [hv']
-  clear h
-  induction b using List.reverseRecOn with
-  | nil => simpa using hleft
-  | append_singleton b x ih =>
-    apply ih
-    rw [← List.append_assoc] at hleft
-    rcases row_iff.mp (hr _ hleft) with he | ⟨⟨-, v, hv, y, -, he⟩, -⟩
-    · simp at he
-    · exact (List.append_singleton_inj.mp he).1.symm ▸ hv
-
-/-- The inclusive index convention converted to a factorization. -/
-private theorem split_at_interval (T : List ℕ) {i j : ℕ} (hi : i ≤ j) (hj : j < T.length) :
-    ∃ a b : List ℕ, T = a ++ substring T i j ++ b ∧ a.length = i ∧
-      a.length + (substring T i j).length = j + 1 := by
-  refine ⟨T.take i, (T.drop i).drop (j + 1 - i), ?_, ?_, ?_⟩
-  · rw [substring, List.append_assoc, List.take_append_drop, List.take_append_drop]
-  · rw [List.length_take, min_eq_left (by omega)]
-  · simp only [substring, List.length_take, List.length_drop]
-    omega
-
-private theorem read_factor {T a u b : List ℕ} (he : T = a ++ u ++ b) (hne : u ≠ []) :
-    substring T a.length (a.length + u.length - 1) = u := by
-  have hl : 0 < u.length := List.length_pos_iff.mpr hne
-  rw [substring, he, List.append_assoc, List.drop_left,
-    show a.length + u.length - 1 + 1 - a.length = u.length by omega, List.take_left]
-
-private theorem check_sound {T L : List ℕ} {p : ℕ} {D : List (List ℕ)}
-    (h : check T p L D = true) : MinimumStringAttractorFeasible (T, p) := by
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, List.any_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨hp, hL⟩, u, hu, heq⟩, hr⟩ := h
-  subst T
-  refine ⟨L.toFinset, ⟨fun x hx => hL x (List.mem_toFinset.mp hx), ?_⟩,
-    L.toFinset_card_le.trans hp⟩
-  intro i j hi hj
-  obtain ⟨a, b, he, ha, hl⟩ := split_at_interval u hi hj
-  have hmem := contains_factors hu hr (u := substring u i j) ⟨a, b, he.symm⟩
-  have hne : substring u i j ≠ [] := by
-    intro hz
-    rw [hz, List.length_nil] at hl
-    omega
-  obtain ⟨-, c, -, ⟨x, hx, hcx, hxe⟩, d, -, hd⟩ := (row_iff.mp (hr _ hmem)).resolve_left hne
-  have hlen := congrArg List.length hd
-  simp only [List.length_append] at hlen
-  refine ⟨c.length, c.length + (substring u i j).length - 1, by omega, ?_,
-    read_factor hd hne, x, List.mem_toFinset.mpr hx, hcx, by omega⟩
-  change _ < u.length
-  omega
-
-/-- The complete dictionary consists of all prefixes of all suffixes. -/
-private def dictionary (T : List ℕ) : List (List ℕ) := T.tails.flatMap List.inits
-
-private theorem mem_dictionary {T u : List ℕ} : u ∈ dictionary T ↔ u <:+: T := by
-  simp only [dictionary, List.mem_flatMap, List.mem_tails, List.mem_inits]
-  constructor
-  · rintro ⟨v, ⟨a, rfl⟩, b, rfl⟩
-    exact ⟨a, b, List.append_assoc ..⟩
-  · rintro ⟨a, b, rfl⟩
-    exact ⟨u ++ b, ⟨a, (List.append_assoc ..).symm⟩, b, rfl⟩
-
-private theorem check_complete {T : List ℕ} {Γ : Finset ℕ} {p : ℕ}
-    (h : IsStringAttractor T Γ) (hp : Γ.card ≤ p) :
-    check T p Γ.toList (dictionary T) = true := by
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, List.any_eq_true, decide_eq_true_eq, Finset.length_toList, Finset.mem_toList]
-  refine ⟨⟨⟨hp, h.1⟩, T, mem_dictionary.mpr ⟨[], [], by simp⟩, rfl⟩, ?_⟩
-  intro u hu
-  rw [row_iff]
-  by_cases hn : u = []
-  · exact Or.inl hn
-  obtain ⟨a, b, he⟩ := mem_dictionary.mp hu
-  refine Or.inr ⟨⟨?_, ?_⟩, ?_⟩
-  · obtain ⟨x, v, rfl⟩ := List.exists_cons_of_ne_nil hn
-    exact ⟨v, mem_dictionary.mpr ⟨a ++ [x], b, by simpa [List.append_assoc] using he⟩,
-      x, by simp, rfl⟩
-  · refine ⟨u.dropLast, mem_dictionary.mpr ⟨a, [u.getLast hn] ++ b, ?_⟩,
-      u.getLast hn, List.getLast_mem hn, (List.dropLast_append_getLast hn).symm⟩
-    rw [← List.append_assoc, List.append_assoc a u.dropLast, List.dropLast_append_getLast, he]
-  · have hl := congrArg List.length he
-    simp only [List.length_append] at hl
-    have hpos : 0 < u.length := List.length_pos_iff.mpr hn
-    obtain ⟨i, j, hij, hj, hs, x, hx, hix, hxj⟩ :=
-      h.2 a.length (a.length + u.length - 1) (by omega) (by omega)
-    rw [read_factor he.symm hn] at hs
-    obtain ⟨c, d, hd, hc, hcd⟩ := split_at_interval T hij hj
-    rw [hs] at hd hcd
-    refine ⟨c, mem_dictionary.mpr ⟨[], u ++ d, by simpa [List.append_assoc] using hd.symm⟩,
-      ⟨x, Finset.mem_toList.mpr hx, by omega, by omega⟩, d, ?_, hd⟩
-    exact mem_dictionary.mpr ⟨c ++ u, [], by simpa using hd.symm⟩
-
-/-! ### Certificate size -/
-
-private theorem dictionary_length (T : List ℕ) :
-    (dictionary T).length ≤ (T.length + 1) ^ 2 := by
-  rw [dictionary, List.length_flatMap, pow_two]
-  have h := List.sum_le_length_nsmul (T.tails.map fun v => v.inits.length) (T.length + 1) (by
-    intro n hn
-    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hn
-    rw [List.length_inits]
-    exact Nat.add_le_add_right ((List.mem_tails _ _).mp hv).length_le 1)
-  simpa only [List.length_map, List.length_tails, smul_eq_mul] using h
-
-private noncomputable def bound : Polynomial ℕ :=
-  open Polynomial in
-  C 2 * (X * (C 2 * X + 1)) + 1 + (X + 1) ^ 2 * (C 6 * X + 1)
-
-private theorem certificate_length {x : List Bool} {T : List ℕ} {p : ℕ} {Γ : Finset ℕ}
-    (hx : bitDecode x = some (T, p)) (h : IsStringAttractor T Γ) :
-    (bitEncode (Γ.toList, dictionary T)).length ≤ bound.eval x.length := by
-  have hn := decoded_fst_list_length_le hx
-  have hΓ : Γ ⊆ Finset.range T.length := fun i hi => Finset.mem_range.mpr (h.1 i hi)
-  have hc : Γ.card ≤ T.length := by simpa using Finset.card_le_card hΓ
-  have hm := bounded_nat_list_encode_length_le Γ.toList x.length
-    (by rw [Finset.length_toList]; exact hc.trans hn)
-    (fun i hi => (h.1 i (Finset.mem_toList.mp hi)).trans_le hn)
-  have ht : (bitEncode T).length ≤ 3 * x.length := by
-    obtain ⟨q, r, rfl, hq, -⟩ := decoded_pair_parts hx
-    have := decoded_list_nat_encode_length_le hq
-    rw [List.length_append, length_delimit]
-    omega
-  have hd := Decoded.list_bound ((dictionary_length T).trans
-    (Nat.pow_le_pow_left (Nat.add_le_add_right hn 1) 2)) fun _ hu =>
-      (length_bitEncode_sublist (mem_dictionary.mp hu).sublist).trans ht
-  refine (Decoded.pair_bound hm hd).trans ?_
-  simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_pow, Decoded.listSize, Decoded.pairSize]
-  exact le_of_eq (by ring)
-
-/-! ### Polynomial-time checks on decoded words -/
-
-variable {α : Type} [BitstringEncoding α] {u v : α → List ℕ}
-
-private theorem readAppend (hu : Reads u) (hv : Reads v) : Reads (fun a => u a ++ v a) := by
-  obtain ⟨_, hU, h₁⟩ := hu
-  obtain ⟨_, hV, h₂⟩ := hv
-  exact ⟨_, StreamScan.polyAppend hU hV, fun h =>
-    InternalMacroDataCompressionFixedPointerCost.decoded_append (h₁ h) (h₂ h)⟩
-
--- Equality of the decoded letters, including when the two encodings use different padding.
-private theorem checkWordEq (hu : Reads u) (hv : Reads v) : Checks (fun a => u a = v a) := by
-  simp only [← List.forall₂_eq_eq_eq]
-  exact BusRouting.Reads.zip (p := fun _ => Eq) hu hv
-    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd)
-
-private theorem checkPoly : Checks (fun z : MinimumStringAttractorInstance × Certificate =>
-    check z.1.1 z.1.2 z.2.1 z.2.2 = true) := by
-  have h : Reads (fun z : MinimumStringAttractorInstance × Certificate => z) := Reads.self
-  have ht := h.fst.fst
-  have hl := h.snd.fst
-  have hd := h.snd.snd
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, List.any_eq_true, decide_eq_true_eq, row_iff]
-  apply Checks.and
-  · apply Checks.and
-    · apply Checks.and (Checks.lengthLe hl h.fst.snd)
-      apply Checks.all hl
-      exact Checks.lt Reads.self.snd (Decoded.Readable.len ht.lift)
-    · apply Checks.any hd
-      exact checkWordEq ht.lift Reads.self.snd
-  apply Checks.all hd
-  apply Checks.or (checkWordEq Reads.self.snd (Reads.const []))
-  apply Checks.and
-  · apply Checks.and
-    · apply Checks.any hd.lift
-      apply Checks.any Reads.self.fst.snd
-      exact checkWordEq Reads.self.fst.fst.snd
-        (BusRouting.Reads.cons Reads.self.snd Reads.self.fst.snd)
-    · apply Checks.any hd.lift
-      apply Checks.any Reads.self.fst.snd
-      exact checkWordEq Reads.self.fst.fst.snd
-        (BusRouting.Reads.snoc Reads.self.fst.snd Reads.self.snd)
-  · apply Checks.any hd.lift
-    apply Checks.and
-    · apply Checks.any hl.lift.lift
-      apply Checks.and
-      · exact Decoded.Test.le (Decoded.Readable.len Reads.self.fst.snd) Reads.self.snd
-      · exact Checks.lt Reads.self.snd (Decoded.Readable.add
-          (Decoded.Readable.len Reads.self.fst.snd) (Decoded.Readable.len Reads.self.fst.fst.snd))
-    · apply Checks.any hd.lift.lift
-      exact checkWordEq ht.lift.lift.lift
-        (readAppend (readAppend Reads.self.fst.snd Reads.self.fst.fst.snd) Reads.self.snd)
+private theorem polyCheck : PolyRaw check := by
+  unfold check substring
+  fun_prop
 
 /-- **MINIMUM STRING ATTRACTOR belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumStringAttractor_mem_NP :
     minimumStringAttractorDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hword := polyDecodable_list polyDecodable_nat
-  refine mem_NP_of_checks (good := MinimumStringAttractorFeasible)
-    (check := fun i c => check i.1 i.2 c.1 c.2 = true)
-    (polyDecodable_prod hword polyDecodable_nat)
-    (polyDecodable_prod hword (polyDecodable_list hword)) bound
-    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hi => ?_)
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := MinimumStringAttractorFeasible)
+    (polyCanonical_prod hc polyCanonical_nat) (polyDecodable_prod hd polyDecodable_nat) hc hd
+    (fun x => ?_) polyCheck (fun i L h => ?_)
+    (Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1)) fun i ⟨Γ, hΓ, hp⟩ => ?_
   · cases hx : bitDecode (α := MinimumStringAttractorInstance) x <;>
       simp [minimumStringAttractorDec, hx]
-  · obtain ⟨T, p⟩ := i
-    obtain ⟨Γ, hΓ, hp⟩ := hi
-    exact ⟨(Γ.toList, dictionary T), check_complete hΓ hp, certificate_length hx hΓ⟩
+  · obtain ⟨hp, hL⟩ := check_iff.mp h
+    exact ⟨L.toFinset, hL, L.toFinset_card_le.trans hp⟩
+  · refine ⟨Γ.toList, check_iff.mpr (by simpa using ⟨hp, hΓ⟩), ?_⟩
+    have hn := (PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i)
+    have hcard : Γ.card ≤ i.1.length := by
+      simpa using Finset.card_le_card fun x hx => Finset.mem_range.mpr (hΓ.1 x hx)
+    simpa using bounded_nat_list_encode_length_le Γ.toList _
+      (by simpa using hcard.trans hn) fun x hx => (hΓ.1 x (Finset.mem_toList.mp hx)).trans_le hn
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumStringAttractor
