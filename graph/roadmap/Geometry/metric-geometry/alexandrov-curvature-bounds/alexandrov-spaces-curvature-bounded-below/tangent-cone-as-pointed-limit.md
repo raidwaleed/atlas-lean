@@ -22,13 +22,13 @@ in the pointed Gromov–Hausdorff sense, where $o$ is the vertex of the Euclidea
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
 - [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
+- [Model angle](../four-point-comparison/model-angle.md), for the cosine law of the model planes
 - [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
-- [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 - [Uniqueness of a pointed proper length space limit](uniqueness-of-a-pointed-proper-length-space-limit.md)
 
 ## Expansion
 
-Choose finite nets on bounded cone balls using geodesic directions. Control the rescaled distances on each net, the coverage of the rescaled balls and the base point. No common positive extension radius for all directions is assumed. For uniqueness, convert the open-ball approximations to pointed approximations on closed balls, including coverage of the boundary.
+The proof uses only the pages listed above: finite nets of geodesic directions, the rescaled distances along pairs of net segments, the coverage of the rescaled balls and the base point; no common positive extension radius for all directions is used, as each net is finite. The uniqueness of the limit is the page on the uniqueness of a pointed proper length space limit, applied once the cone is shown to be a proper length space. No other step needs a page. It remains to compare the proof with Theorem 7.8.1 of the first source below.
 
 ## Sources
 
