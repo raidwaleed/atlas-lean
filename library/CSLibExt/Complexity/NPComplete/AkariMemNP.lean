@@ -11,12 +11,10 @@ module
 public import CSLibExt.Complexity.NPComplete.Akari.Frames
 public import CSLibExt.Complexity.NPComplete.AkariDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.Dedup
 import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Data.List.ProdSigma
@@ -24,198 +22,29 @@ import Mathlib.Data.List.ProdSigma
 /-!
 # Akari belongs to NP
 
-A certificate gives bulb positions and a list of indices covering both dimensions. Checking
-successor closure up to each dimension lets us use frame loops for the whole board and for every
-line of sight. We treat the bulbs as a set even if the list repeats positions: a numbered wall
-gets one mark per direction in which there is a neighbouring bulb. Two extra marks account for
-the offset of the wall label.
+A certificate gives a list of indices and a list of bulb positions. The verifier checks that
+the indices include zero and the successor of each listed index below either board dimension.
+This lets it scan the board and each line of sight using only the listed indices. It counts
+distinct neighbouring bulbs at numbered walls, even if the list repeats positions.
 
-`Reads` and `Checks` keep track of the raw polynomial-time algorithms while letting the checks
-refer to the decoded values. In particular they do not assume canonical encodings on input.
+The language accepts precisely the strings that decode to well-formed feasible boards.
+We apply `mem_NP_of_polyRaw` with polynomial-time decodability tests and canonicalization for
+boards and certificates. The decoded check is raw polynomial-time, accepts only well-formed
+feasible boards, and has a polynomially short accepted witness for every such board.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Akari
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open StreamScan (polyAppend polyBlocks unframeBits unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Bits := List Bool
-
-section Frames
-
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B] {P Q : A → Prop}
-
-private theorem Checks.or (h : Checks P) (k : Checks Q) : Checks (fun a => P a ∨ Q a) := by
-  obtain ⟨_, hg, h⟩ := checks_iff.mp h
-  obtain ⟨_, hk, k⟩ := checks_iff.mp k
-  exact checks_iff.mpr ⟨_, combine Bool.or hg hk, fun ha => by
-    simp only [Bool.or_eq_true, h ha, k ha]⟩
-
-private theorem Checks.imp (h : Checks P) (k : Checks Q) : Checks (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using h.not.or k
-
-private theorem Checks.all {f : A → List B} {R : A → B → Prop} (hf : Reads f)
-    (h : Checks fun p : A × B => R p.1 p.2) : Checks fun a => ∀ b ∈ f a, R a b := by
-  classical
-  obtain ⟨g, hg, hf⟩ := reads_iff.mp hf
-  obtain ⟨t, ht, h⟩ := checks_iff.mp h
-  let test := fun (c b : Bits) => t (delimit c ++ b)
-  have hp : IsPolyTime fun s => test (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp ht
-  have hi : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime _⟩
-  refine checks_iff.mpr ⟨_, polyAllF hp hi hg, ?_⟩
-  intro s a ha
-  rw [allF_decode (Q := fun b => decide (R a b)) (hf ha) (fun b y hb => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact h (decodePair ha hb))]
-  simp
-
-private theorem Checks.any {f : A → List B} {R : A → B → Prop} (hf : Reads f)
-    (h : Checks fun p : A × B => R p.1 p.2) : Checks fun a => ∃ b ∈ f a, R a b := by
-  simpa using (Checks.all (R := fun a b => ¬R a b) hf h.not).not
-
-variable {f g : A → ℕ}
-
-private theorem Reads.succEq (hf : Reads f) (hg : Reads g) : Checks (fun a => f a + 1 = g a) := by
-  obtain ⟨_, hu, hf⟩ := reads_iff.mp hf
-  obtain ⟨_, hv, hg⟩ := reads_iff.mp hg
-  exact checks_iff.mpr ⟨_, MaximumWeightConnectedSubgraph.polyNatAdd hu (polyConst [true]) hv,
-    fun ha => by rw [decide_eq_true_eq, Option.some.inj (hf ha), Option.some.inj (hg ha)]; rfl⟩
-
-private theorem Reads.inBounds {l : A → List B} (hf : Reads f) (hl : Reads l) :
-    Checks fun a => f a < (l a).length := by
-  obtain ⟨_, hu, hf⟩ := reads_iff.mp hf
-  obtain ⟨_, hv, hl⟩ := reads_iff.mp hl
-  exact checks_iff.mpr ⟨_, polyFrameLt hu hv, fun ha => by
-    rw [frameLt_decode (hl ha), decide_eq_true_eq, Option.some.inj (hf ha)]⟩
-
-private theorem Reads.sameLength {l r : A → List B} (hl : Reads l) (hr : Reads r) :
-    Checks fun a => (l a).length = (r a).length := by
-  obtain ⟨_, hu, hl⟩ := reads_iff.mp hl
-  obtain ⟨_, hv, hr⟩ := reads_iff.mp hr
-  have ht : IsPolyTime fun _ : Bits => true := polyHead (polyConst [true])
-  refine checks_iff.mpr ⟨_, polyAll2 (P := fun _ _ _ => true) ht (polyConst []) hu hv, ?_⟩
-  intro s a ha
-  rw [all2_decode (Q := fun _ _ => true) (hl ha) (hr ha) (fun _ _ _ _ _ _ => rfl)]
-  simp
-
-end Frames
-
-/-! ### Counting neighbouring bulbs without counting repeats -/
+/-! ### The certificate and its check -/
 
 private abbrev Bulbs := List (ℕ × ℕ)
 
 private def neighbours (l : Bulbs) (r c : ℕ) : ℕ :=
   (l.dedup.filter fun b => (b.1 == r + 1 && b.2 == c) || (b.1 + 1 == r && b.2 == c) ||
     (b.1 == r && b.2 == c + 1) || (b.1 == r && b.2 + 1 == c)).length
-
-section Marks
-
-variable {A : Type} [BitstringEncoding A]
-
--- Each `false` is a complete frame with an empty payload.
-private def Marks (f : A → ℕ) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ {s a}, bitDecode s = some a → g s = List.replicate (f a) false
-
-private theorem Marks.add {f g : A → ℕ} (hf : Marks f) (hg : Marks g) :
-    Marks fun a => f a + g a := by
-  obtain ⟨_, hu, hf⟩ := hf
-  obtain ⟨_, hv, hg⟩ := hg
-  exact ⟨_, polyAppend hu hv, fun ha => by simp only [hf ha, hg ha, List.replicate_add]⟩
-
-private theorem Marks.wall {f g : A → ℕ} (hf : Marks f) (hg : Reads g) :
-    Checks fun a => 2 + f a = g a := by
-  have two : Marks (fun _ : A => 2) := ⟨_, polyConst [false, false], fun _ => rfl⟩
-  obtain ⟨_, hu, hf⟩ := two.add hf
-  obtain ⟨_, hv, hg⟩ := reads_iff.mp hg
-  refine checks_iff.mpr ⟨_, polyFrameCountEq hv hu, ?_⟩
-  intro s a ha
-  have dec (n : ℕ) : bitDecode (List.replicate n false) = some (List.replicate n (0 : ℕ)) := by
-    have e : List.replicate n false = bitEncode (List.replicate n (0 : ℕ)) := by
-      induction n with
-      | zero => rfl
-      | succ n ih => rw [List.replicate_succ, List.replicate_succ, ih]; rfl
-    rw [e, bitDecode_bitEncode]
-  rw [hf ha, frameCountEq_decode (dec _), List.length_replicate, decide_eq_true_eq,
-    Option.some.inj (hg ha)]
-
-variable {l : A → Bulbs} {p q : A → ℕ × ℕ → Bool}
-
--- A single direction contains at most one distinct bulb, so an existential test suffices.
-private theorem Marks.direction (hl : Reads l)
-    (hp : Checks fun u : A × (ℕ × ℕ) => p u.1 u.2 = true)
-    (huniq : ∀ a x y, p a x = true → p a y = true → x = y) :
-    Marks fun a => ((l a).dedup.filter (p a)).length := by
-  obtain ⟨t, ht, he⟩ := checks_iff.mp (Checks.any (R := fun a b => p a b = true) hl hp)
-  refine ⟨_, polyIte ht (polyConst [false]) (polyConst []), ?_⟩
-  intro s a ha
-  dsimp only
-  rw [if_congr (he ha) rfl rfl]
-  split
-  · next h =>
-      obtain ⟨x, hx, px⟩ := h
-      have hm : x ∈ (l a).dedup.filter (p a) := List.mem_filter.mpr ⟨by simpa, px⟩
-      have hu : ∀ y ∈ (l a).dedup.filter (p a), y = x :=
-        fun y hy => huniq a y x (List.mem_filter.mp hy).2 px
-      have hn := (List.nodup_dedup (l a)).filter (p a)
-      generalize (l a).dedup.filter (p a) = ys at hm hu hn ⊢
-      match ys with
-      | [] => simp at hm
-      | [_] => rfl
-      | y :: z :: ys =>
-        have hyz := (hu y (by simp)).trans (hu z (by simp)).symm
-        exact (List.nodup_cons.mp hn).1 (by simp [hyz]) |>.elim
-  · next h =>
-      have hz : (l a).dedup.filter (p a) = [] := by
-        apply List.eq_nil_iff_forall_not_mem.mpr
-        intro b hb
-        obtain ⟨hb, pb⟩ := List.mem_filter.mp hb
-        exact h ⟨b, by simpa using hb, pb⟩
-      rw [hz]; rfl
-
-private theorem Marks.union (hp : Marks fun a => ((l a).dedup.filter (p a)).length)
-    (hq : Marks fun a => ((l a).dedup.filter (q a)).length)
-    (hd : ∀ a b, p a b = true → q a b = true → False) :
-    Marks fun a => ((l a).dedup.filter fun b => p a b || q a b).length := by
-  have e (a : A) (bs : Bulbs) : (bs.filter fun b => p a b || q a b).length =
-      (bs.filter (p a)).length + (bs.filter (q a)).length := by
-    induction bs with
-    | nil => rfl
-    | cons b bs ih =>
-      have := hd a b
-      cases h : p a b <;> cases k : q a b <;> simp [h, k, ih] at * <;> omega
-  simp_rw [e]
-  exact hp.add hq
-
-private theorem marks_neighbours {r c : A → ℕ} (hl : Reads l) (hr : Reads r) (hc : Reads c) :
-    Marks fun a => neighbours (l a) (r a) (c a) := by
-  unfold neighbours
-  refine Marks.union (Marks.union (Marks.union ?_ ?_ ?_) ?_ ?_) ?_ ?_
-  · refine Marks.direction hl ?_ ?_
-    · simp only [Bool.and_eq_true, beq_iff_eq, eq_comm (a := Prod.fst _)]
-      exact (hr.up.succEq Reads.item.fst).and (Reads.item.snd.eq hc.up)
-    · simp only [Bool.and_eq_true, beq_iff_eq, Prod.ext_iff]; intros; omega
-  · refine Marks.direction hl ?_ ?_
-    · simp only [Bool.and_eq_true, beq_iff_eq]
-      exact (Reads.item.fst.succEq hr.up).and (Reads.item.snd.eq hc.up)
-    · simp only [Bool.and_eq_true, beq_iff_eq, Prod.ext_iff]; intros; omega
-  · simp only [Bool.and_eq_true, beq_iff_eq]; intros; omega
-  · refine Marks.direction hl ?_ ?_
-    · simp only [Bool.and_eq_true, beq_iff_eq, eq_comm (a := Prod.snd _)]
-      exact (Reads.item.fst.eq hr.up).and (hc.up.succEq Reads.item.snd)
-    · simp only [Bool.and_eq_true, beq_iff_eq, Prod.ext_iff]; intros; omega
-  · simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]; intros; omega
-  · refine Marks.direction hl ?_ ?_
-    · simp only [Bool.and_eq_true, beq_iff_eq]
-      exact (Reads.item.fst.eq hr.up).and (Reads.item.snd.succEq hc.up)
-    · simp only [Bool.and_eq_true, beq_iff_eq, Prod.ext_iff]; intros; omega
-  · simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]; intros; omega
-
-end Marks
-
-/-! ### The certificate and its check -/
 
 private abbrev Certificate := List ℕ × Bulbs
 
@@ -240,67 +69,18 @@ private def Passes (i : AkariInstance) (js : List ℕ) (l : Bulbs) : Prop :=
     (cell i r c = 0 → ∃ b ∈ l, Sees i js b r c) ∧
     (2 ≤ cell i r c → 2 + neighbours l r c = cell i r c)
 
-section Tests
+attribute [local fun_prop] PolyRaw.le
 
-variable {A : Type} [BitstringEncoding A] {i : A → AkariInstance} {js : A → List ℕ}
-  {l : A → Bulbs} {r c : A → ℕ}
-
-private theorem Reads.row (hi : Reads i) : Reads (fun a => firstRow (i a)) :=
-  hi.getD (.const 0) []
-
-private theorem Reads.cell (hi : Reads i) (hr : Reads r) (hc : Reads c) :
-    Reads (fun a => Akari.cell (i a) (r a) (c a)) := (hi.getD hr []).getD hc 1
-
-private theorem checks_wellFormed (hi : Reads i) : Checks (fun a => WellFormed (i a)) := by
-  unfold WellFormed
-  simp only [← not_lt]
-  exact .all hi (.all Reads.item (.and (((Reads.const 6).lt Reads.item).not)
-    (.all hi.up.up (Reads.item.sameLength hi.row.up.up.up))))
-
-private theorem checks_covers (hi : Reads i) (hj : Reads js) :
-    Checks (fun a => Covers (i a) (js a)) := by
-  unfold Covers
-  exact .and (.any hj (Reads.item.eq (.const 0))) (.all hj
-    (.imp (.or (Reads.item.inBounds hi.up) (Reads.item.inBounds hi.row.up))
-      (.any hj.up (Reads.item.up.succEq Reads.item))))
-
-private theorem checks_sees {b : A → ℕ × ℕ} (hi : Reads i) (hj : Reads js)
-    (hb : Reads b) (hr : Reads r) (hc : Reads c) :
-    Checks fun a => Sees (i a) (js a) (b a) (r a) (c a) := by
-  simp only [Sees, min_lt_iff, lt_max_iff]
-  exact .or
-    (.and (hb.fst.eq hr) (.all hj (.imp
-      (.and (.or (hb.snd.up.lt Reads.item) (hc.up.lt Reads.item))
-        (.or (Reads.item.lt hb.snd.up) (Reads.item.lt hc.up)))
-      ((hi.up.cell hr.up Reads.item).eq (.const 0)))))
-    (.and (hb.snd.eq hc) (.all hj (.imp
-      (.and (.or (hb.fst.up.lt Reads.item) (hr.up.lt Reads.item))
-        (.or (Reads.item.lt hb.fst.up) (Reads.item.lt hr.up)))
-      ((hi.up.cell Reads.item hc.up).eq (.const 0)))))
-
-private theorem checks_cell (hi : Reads i) (hj : Reads js) (hl : Reads l)
-    (hr : Reads r) (hc : Reads c) : Checks fun a =>
-    r a < (i a).length → c a < (firstRow (i a)).length →
-    (cell (i a) (r a) (c a) = 0 → ∃ b ∈ l a, Sees (i a) (js a) b (r a) (c a)) ∧
-    (2 ≤ cell (i a) (r a) (c a) → 2 + neighbours (l a) (r a) (c a) = cell (i a) (r a) (c a)) := by
-  have h := hi.cell hr hc
-  simp only [← not_lt]
-  exact .imp (hr.inBounds hi) (.imp (hc.inBounds hi.row) (.and
-    (.imp (h.eq (.const 0)) (.any hl (checks_sees hi.up hj.up Reads.item hr.up hc.up)))
-    (.imp (h.lt (.const 2)).not ((marks_neighbours hl hr hc).wall h))))
-
-private theorem checks_passes (hi : Reads i) (hj : Reads js) (hl : Reads l) :
-    Checks fun a => Passes (i a) (js a) (l a) := by
-  simp only [Passes, Placed, ne_eq, Prod.ext_iff]
-  exact .and (checks_wellFormed hi) (.and (checks_covers hi hj) (.and
-    (.all hl (.and (Reads.item.fst.inBounds hi.up) (.and (Reads.item.snd.inBounds hi.row.up)
-      ((hi.up.cell Reads.item.fst Reads.item.snd).eq (.const 0)))))
-    (.and (.all hl (.all hl.up (.imp
-      (.not (.and (Reads.item.up.fst.eq Reads.item.fst) (Reads.item.up.snd.eq Reads.item.snd)))
-      (.not (checks_sees hi.up.up hj.up.up Reads.item.up Reads.item.fst Reads.item.snd)))))
-      (.all hj (.all hj.up (checks_cell hi.up.up hj.up.up hl.up.up Reads.item.up Reads.item))))))
-
-end Tests
+open Classical in
+private theorem poly_passes :
+    PolyRaw (fun z : AkariInstance × Certificate => decide (Passes z.1 z.2.1 z.2.2)) := by
+  -- Rewrite implications only under `decide`, keeping bounded quantifiers intact.
+  have impl (p q : Prop) [Decidable (p → q)] [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  simp only [Passes, WellFormed, Covers, Placed, Sees, firstRow, cell, neighbours,
+    min_lt_iff, lt_max_iff, ne_eq, Bool.beq_eq_decide_eq]
+  simp only [List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or, impl]
+  fun_prop
 
 /-! ### Soundness and completeness -/
 
@@ -363,16 +143,7 @@ private theorem complete (hw : WellFormed i) (hf : AkariFeasible i)
       rw [neighbours, hn.dedup, walls r hr c hc he]
       exact Nat.add_sub_of_le he
 
-/-! ### Size of a complete certificate -/
-
-private theorem firstRow_le {x : Bits} (hx : bitDecode x = some i) :
-    (firstRow i).length ≤ x.length := by
-  have hs := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hx
-  cases i with
-  | nil => exact Nat.zero_le _
-  | cons row rows =>
-    simp only [List.map_cons, List.sum_cons] at hs
-    exact (Nat.le_add_right row.length _).trans hs
+/-! ### Size of the witness constructed for completeness -/
 
 private theorem short {n : ℕ} (hm : i.length ≤ n) (hw : (firstRow i).length ≤ n)
     (hn : l.Nodup) (hp : Placed i l) :
@@ -390,61 +161,34 @@ private theorem short {n : ℕ} (hm : i.length ≤ n) (hw : (firstRow i).length 
     have h₂ := Nat.size_le.mpr (hc.trans Nat.lt_two_pow_self)
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
-  have hb := (MaximumWeightConnectedSubgraph.length_encode_list_le _ l code).trans
-    (Nat.mul_le_mul_right _ hl)
+  have hb := (PolyRaw.length_encode_list_le l _ code).trans (Nat.mul_le_mul_right _ hl)
   have hj := bounded_nat_list_encode_length_le (List.range (n + 1)) (n + 1) (by simp)
     (fun _ h => List.mem_range.mp h)
-  change (delimit (bitEncode (List.range (n + 1))) ++ bitEncode l).length ≤ _
-  rw [List.length_append, length_delimit]
+  rw [PolyRaw.length_encode_prod]
   nlinarith
-
-/-! ### Raw input and certificate validation -/
-
-private def verify (t : Bits → Bool) (p : Bits × Bits) : Bool :=
-  (bitDecode (α := AkariInstance) p.1).isSome &&
-    (bitDecode (α := Certificate) p.2).isSome && t (delimit p.1 ++ p.2)
-
-private theorem polyVerify {t : Bits → Bool} (ht : IsPolyTime t) : IsPolyTime (verify t) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have board : PolyDecodable AkariInstance :=
-    polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have cert : PolyDecodable Certificate := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (board _ hx) (cert _ hw)) ((polyPack hx hw).comp ht)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have e : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [e, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
 
 /-- **AKARI (LIGHT UP) belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem akari_mem_NP :
     akariDec ∈ Cslib.Complexity.NP := by
   classical
-  have input : Reads (fun p : AkariInstance × Certificate => p) := Reads.input
-  obtain ⟨t, ht, spec⟩ := checks_iff.mp (checks_passes input.fst input.snd.fst input.snd.snd)
-  refine ⟨Polynomial.C 12 * (Polynomial.X + 1) ^ 3, verify t, polyVerify ht, fun x => ?_⟩
-  cases hx : bitDecode (α := AkariInstance) x with
-  | none => simp [akariDec, hx, verify]
-  | some i =>
-    simp only [akariDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      have hm := decoded_list_length_le hx
-      have hc := firstRow_le hx
-      obtain ⟨l, hn, hp⟩ := complete hw hf hm hc
-      let c : Certificate := (List.range (x.length + 1), l)
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · simpa [c] using short hm hc hn hp.2.2.1
-      · simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-        exact (spec (decodePair hx (bitDecode_bitEncode c))).mpr hp
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := Certificate) w with
-      | none => simp [verify, hc] at hv
-      | some c =>
-        exact sound ((spec (decodePair hx hc)).mp (Bool.and_eq_true_iff.mp hv).2)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ AkariFeasible i)
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    ?_ poly_passes (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 12 * (Polynomial.X + 1) ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := AkariInstance) x <;> simp [akariDec, hx]
+  · rintro i ⟨hw, hf⟩
+    have hm := PolyRaw.length_le_encode_list i
+    have hc : (firstRow i).length ≤ (bitEncode i).length :=
+      (PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_getD_le i 0 [])
+    obtain ⟨l, hn, hp⟩ := complete hw hf hm hc
+    refine ⟨(List.range ((bitEncode i).length + 1), l), decide_eq_true hp, ?_⟩
+    simpa using short hm hc hn hp.2.2.1
 
 end MetaMathlibExt.Complexity.NPComplete.Akari
