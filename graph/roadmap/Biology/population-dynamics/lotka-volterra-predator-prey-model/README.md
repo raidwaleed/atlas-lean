@@ -13,7 +13,8 @@
 
 - [Spatial, Allee, tumour, and eco-evolutionary population dynamics](spatial-and-game-population-dynamics/README.md)
 - [Interacting species](interacting-species/README.md)
-- [Rosenzweig–MacArthur model: the paradox of enrichment](rosenzweig-macarthur-hopf-threshold-paradox-of-enrichment-and-chengs-u.md)
+- [A Dulac certificate for the Rosenzweig–MacArthur threshold](a-dulac-certificate-for-the-rosenzweig-macarthur-threshold.md)
+- [Weighted area and enclosure of the Rosenzweig–MacArthur cycle](weighted-area-and-enclosure-of-the-rosenzweig-macarthur-cycle.md)
 - [Competition and coexistence](competition-and-coexistence/README.md)
 
 - [Clone-consistent ecosystem models](clone-consistent-ecosystem-models/README.md)
