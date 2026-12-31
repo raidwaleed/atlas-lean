@@ -19,8 +19,8 @@ public import Mathlib.Computability.Language
 /-!
 # Sequential transducers, Mealy machines, and Moore machines
 
-A sequential transducer (`SequentialTransducer`) is a deterministic finite-state
-transducer: in each state, reading an input letter moves to a successor state and
+A sequential transducer (`SequentialTransducer`) is deterministic, but its state type
+need not be finite. In each state, reading an input letter moves to a successor state and
 emits a (possibly empty) output word. An initial output word is emitted before any
 input is read, and a final output word is emitted on acceptance, depending on the
 final state. A word `xs` is translated to `ys` (`SequentialTransducer.Translates`)
@@ -38,9 +38,9 @@ transduction.
   (`SequentialTransducer.comp`, a product construction) translates `xs` to `ys`
   exactly when some intermediate word `zs` is translated by the first and then by
   the second transducer.
-* `SequentialTransducer.isRegular_preimage`: inverse sequential transduction preserves
-  regular languages: the set of inputs whose output lands in a regular language is
-  regular (a product of the transducer with a DFA for the language).
+* `SequentialTransducer.isRegular_preimage`: for a sequential transducer `S` with finitely many
+  states and a regular language `L` over its output alphabet, the inputs that `S` translates
+  to a word in `L` form a regular language. The proof uses the product of `S` with a DFA for `L`.
 * `sequential_transducer_image_isRegular` (in
   `CSLibExt.Computability.Automata.Transducers.SequentialImage`): a sequential transducer with
   finite state and input types maps regular languages to regular languages.
