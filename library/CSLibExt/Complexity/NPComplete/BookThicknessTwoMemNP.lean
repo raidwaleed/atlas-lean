@@ -9,34 +9,30 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.BookThicknessTwoDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic.Linarith
 
 /-!
 # BOOK THICKNESS AT MOST 2 belongs to NP
 
-The number of vertices is binary, so a certificate must not list all the isolated vertices.
-Instead, each edge gets a row with the vertex and spine rank of each end and the page number.
-The verifier checks that every listed edge has a row and tests all pairs of rows in both
-orientations. Equal vertices must have equal ranks and conversely; interleaved ends require
+The verifier checks the decoded edge list directly: each edge has distinct endpoints in range,
+and no edge occurs twice in either orientation. It then checks that every edge has a row giving
+both endpoints, their spine ranks and a page number below two. It tests all pairs of rows in
+both orientations. Equal vertices must have equal ranks and conversely; interleaved ends require
 different pages. Extra rows do not help: we can choose any covering row for each edge.
 
-A separate GRAPH COLORING certificate for the same graph with as many colours as vertices
-checks well-formedness. Both parts are quadratic in the bit length of the input.
+For a well-formed instance with a two-page embedding, `complete` constructs one row per listed
+edge, omitting isolated vertices regardless of the binary vertex count. The resulting list takes
+at most `N * (12 * N + 3)` bits, where `N` is the length of the canonical instance encoding.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.BookThicknessTwo
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 private abbrev Row := (ℕ × ℕ) × (ℕ × ℕ) × ℕ
 
@@ -217,196 +213,36 @@ private theorem complete {i : BookThicknessTwoInstance} (hw : WellFormed i)
     have := hp (right e)
     omega
 
-/-! ### Reading the certificate on bit strings -/
-
-private def readPair (p : List Bool) := (decodeNat (firstFrame p), decodeNat (afterFrame p))
-
-private def readRow (r : List Bool) : Row :=
-  (readPair (firstFrame r), readPair (firstFrame (afterFrame r)),
-    decodeNat (afterFrame (afterFrame r)))
-
-private theorem readPair_eq {p : List Bool} {e : ℕ × ℕ} (h : bitDecode p = some e) :
-    readPair p = e := by
-  obtain ⟨a, b⟩ := e
-  obtain ⟨ha, hb⟩ := decode_pair_fields h
-  exact Prod.ext (Option.some.inj ha) (Option.some.inj hb)
-
-private theorem readRow_eq {r : List Bool} {a : Row} (h : bitDecode r = some a) :
-    readRow r = a := by
-  obtain ⟨u, v, c⟩ := a
-  obtain ⟨hu, ht⟩ := decode_pair_fields h
-  obtain ⟨hv, hc⟩ := decode_pair_fields ht
-  exact Prod.ext (readPair_eq hu) (Prod.ext (readPair_eq hv) (Option.some.inj hc))
-
-private def checkRaw (es rs : List Bool) : Bool :=
-  allF (fun s e => anyF (fun p r => covers (readPair p) (readRow r)) e s) rs es &&
-    allF (fun s r => allF (fun p t => compatible (readRow p) (readRow t)) r s) rs rs
-
-private theorem checkRaw_eq {es rs : List Bool} {E : List (ℕ × ℕ)} {R : List Row}
-    (he : bitDecode es = some E) (hr : bitDecode rs = some R) : checkRaw es rs = check E R := by
-  unfold checkRaw check
-  congr 1
-  · apply allF_decode he
-    intro e a ha
-    apply anyF_decode hr
-    intro r b hb
-    rw [readPair_eq ha, readRow_eq hb]
-  · apply allF_decode hr
-    intro r a ha
-    apply allF_decode hr
-    intro t b hb
-    rw [readRow_eq ha, readRow_eq hb]
-
-private theorem polyDirected {u v c x y d : List Bool → List Bool}
-    (hu : IsPolyTime u) (hv : IsPolyTime v) (hc : IsPolyTime c)
-    (hx : IsPolyTime x) (hy : IsPolyTime y) (hd : IsPolyTime d) :
-    IsPolyTime fun s => directed (readPair (u s), readPair (v s), decodeNat (c s))
-      (readPair (x s), readPair (y s), decodeNat (d s)) := by
-  have a := hu.comp polyAfterFrame
-  have b := hv.comp polyAfterFrame
-  have j := hx.comp polyAfterFrame
-  have k := hy.comp polyAfterFrame
-  exact combine Bool.and (combine (· == ·)
-    (polyNatEq (hu.comp polyFirstFrame) (hx.comp polyFirstFrame)) (polyNatEq a j))
-    (polyNotB (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNatLt a j) (polyNatLt j b)) (polyNatLt b k)) (polyNatEq hc hd)))
-
-private theorem polyCheckRaw {es rs : List Bool → List Bool} (he : IsPolyTime es)
-    (hr : IsPolyTime rs) : IsPolyTime fun s => checkRaw (es s) (rs s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have u := f.comp f
-  have v := (f.comp a).comp f
-  have c := (f.comp a).comp a
-  have x := a.comp f
-  have y := (a.comp a).comp f
-  have d := (a.comp a).comp a
-  have hcov : IsPolyTime fun s => covers (readPair (firstFrame s)) (readRow (afterFrame s)) := by
-    have hlt := polyNatLt d (polyConst (encodeNat 2))
-    simp only [decode_encodeNat] at hlt
-    exact combine Bool.and (combine Bool.and (polyNatEq (x.comp f) u)
-      (polyNatEq (y.comp f) (f.comp a))) hlt
-  have hcmp : IsPolyTime fun s => compatible (readRow (firstFrame s)) (readRow (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (polyDirected u v c x y d) (polyDirected u v c y x d))
-      (combine Bool.and (polyDirected v u c x y d) (polyDirected v u c y x d))
-  exact combine Bool.and (polyAllF (P := fun s e => anyF
-    (fun p r => covers (readPair p) (readRow r)) e s)
-    (polyAnyF (P := fun p r => covers (readPair p) (readRow r)) hcov a f) hr he)
-    (polyAllF (P := fun s r => allF (fun p t => compatible (readRow p) (readRow t)) r s)
-      (polyAllF (P := fun p t => compatible (readRow p) (readRow t)) hcmp a f) hr hr)
-
-/-! ### Well-formedness and the combined verifier -/
-
-open GraphColoring.Verification (gcCheck graphColoringDec_iff witnessBound)
-
-private def coloringInput (x : List Bool) : List Bool :=
-  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)
-
-private theorem coloringInput_decode {x : List Bool} {i : BookThicknessTwoInstance}
-    (hx : bitDecode x = some i) :
-    bitDecode (coloringInput x) = some (i.1, i.2, i.1) := by
-  obtain ⟨n, es⟩ := i
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [coloringInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-    undelimit_delimit, Option.bind_some, hn, he, Option.map_some]
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := BookThicknessTwoInstance) q.1).isSome &&
-    gcCheck (coloringInput q.1) (firstFrame q.2) &&
-    (bitDecode (α := List Row) (afterFrame q.2)).isSome &&
-    checkRaw (afterFrame q.1) (afterFrame q.2)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have inst : PolyDecodable BookThicknessTwoInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list pair)
-  have cert : PolyDecodable (List Row) :=
-    polyDecodable_list (polyDecodable_prod pair (polyDecodable_prod pair polyDecodable_nat))
-  have ci : IsPolyTime coloringInput :=
-    polyPack polyFirstFrame (polyPack polyAfterFrame polyFirstFrame)
-  have gc := (StreamScan.polyPair (x.comp ci) (w.comp polyFirstFrame)).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have raw := combine Bool.and (combine Bool.and (combine Bool.and (inst _ x) gc)
-    (cert _ (w.comp polyAfterFrame))) (polyCheckRaw (x.comp polyAfterFrame) (w.comp polyAfterFrame))
-  refine polyFromRaw raw fun ⟨a, b⟩ => ?_
-  have h : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [h, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-private theorem short {x : List Bool} {i : BookThicknessTwoInstance}
-    (hx : bitDecode x = some i) {rs : List Row} (hlen : rs.length = i.2.length)
-    (hb : ∀ r ∈ rs, (bitEncode r).length ≤ 12 * i.1.size + 7) {w : List Bool}
-    (hw : w.length ≤ witnessBound.eval (coloringInput x).length) :
-    (delimit w ++ bitEncode rs).length ≤
-      (Polynomial.C 160 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  have hrows : ∀ l : List Row, (∀ r ∈ l, (bitEncode r).length ≤ 12 * i.1.size + 7) →
-      (bitEncode l).length ≤ l.length * (24 * i.1.size + 15) := by
-    intro l h
-    induction l with
-    | nil => exact Nat.zero_le _
-    | cons r l ih =>
-      have ht := ih fun t ht => h t (List.mem_cons_of_mem _ ht)
-      have hr := h r List.mem_cons_self
-      change (delimit (bitEncode r) ++ bitEncode l).length ≤ _
-      rw [List.length_append, length_delimit, List.length_cons, Nat.succ_mul l.length]
-      omega
-  have hl : rs.length ≤ x.length := hlen.le.trans (decoded_snd_list_length_le hx)
-  have hfields : i.1.size ≤ x.length + 1 ∧ (coloringInput x).length ≤ 2 * x.length := by
-    obtain ⟨n, es⟩ := i
-    obtain ⟨p, t, rfl, hn, -⟩ := decoded_pair_parts hx
-    have hsize : n.size ≤ p.length + 1 := by
-      rw [← (Option.some.inj hn : decodeNat p = n), ← BinaryNatEncoding.length_encodeNat,
-        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-      exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    simp only [coloringInput, firstFrame_delimit, afterFrame_delimit, List.length_append,
-      length_delimit]
-    omega
-  have h₁ : (bitEncode rs).length ≤ x.length * (24 * (x.length + 1) + 15) :=
-    (hrows rs hb).trans (Nat.mul_le_mul hl (by omega))
-  rw [GraphColoring.Verification.eval_witnessBound] at hw
-  have h₂ : w.length ≤ 15 * (2 * x.length + 1) ^ 2 :=
-    hw.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _))
-  simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-  nlinarith only [h₁, h₂]
-
 /-- **BOOK THICKNESS AT MOST 2 belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem bookThicknessTwo_mem_NP :
     bookThicknessTwoDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 160 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := BookThicknessTwoInstance) x with
-  | none => simp [bookThicknessTwoDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    have he := (decode_pair_fields hx).2
-    have hi := coloringInput_decode hx
-    simp only [bookThicknessTwoDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, hcheck, hlen, hb⟩ := complete hw hf
-      have gc : GraphColoring.graphColoringDec (coloringInput x) = true := by
-        simp only [GraphColoring.graphColoringDec, hi, decide_eq_true_eq]
-        exact ⟨hw, by simpa [GraphColoring.GraphColoringFeasible] using
-          (GraphColoring.Graph (n, es, n)).colorable_of_fintype⟩
-      obtain ⟨w, hbound, hpass⟩ := (graphColoringDec_iff _).mp gc
-      refine ⟨delimit w ++ bitEncode rs, short hx hlen hb hbound, ?_⟩
-      simp only [verify, hx, firstFrame_delimit, afterFrame_delimit, hpass, bitDecode_bitEncode,
-        Option.isSome_some, Bool.true_and, checkRaw_eq he (bitDecode_bitEncode rs), hcheck]
-    · rintro ⟨w, -, h⟩
-      simp only [verify, Bool.and_eq_true, hx, Option.isSome_some, true_and] at h
-      obtain ⟨⟨hgc, hr⟩, hc⟩ := h
-      obtain ⟨rs, hd⟩ := Option.isSome_iff_exists.mp hr
-      rw [checkRaw_eq he hd] at hc
-      refine ⟨?_, sound hc⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-      | none => simp [gcCheck, hi, hw] at hgc
-      | some cs =>
-        have hok : GraphColoring.Verification.ok n n es cs = true := by
-          simpa [gcCheck, hi, hw] using hgc
-        exact (GraphColoring.Verification.sound hok).1
+  let : DecidablePred WellFormed := fun i => by unfold WellFormed; infer_instance
+  have pairC := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pairD := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ BookThicknessTwoFeasible i)
+    (V := fun z : BookThicknessTwoInstance × List Row => decide (WellFormed z.1) && check z.1.2 z.2)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list pairC))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list pairD))
+    (polyCanonical_list (polyCanonical_prod pairC (polyCanonical_prod pairC polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_prod pairD (polyDecodable_prod pairD polyDecodable_nat)))
+    ?_ ?_ ?_ (Polynomial.X * (Polynomial.C 12 * Polynomial.X + Polynomial.C 3)) ?_
+  · intro x
+    cases hx : bitDecode (α := BookThicknessTwoInstance) x <;> simp [bookThicknessTwoDec, hx]
+  · unfold check compatible covers directed revRow
+    simp only [WellFormed, ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem,
+      ne_eq, decide_not, Bool.beq_eq_decide_eq]
+    fun_prop
+  · intro i rs h
+    rw [Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨h.1, sound h.2⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨rs, hcheck, hlen, hb⟩ := complete hw hf
+    refine ⟨rs, by simp [hw, hcheck], (PolyRaw.length_encode_list_le rs _ hb).trans ?_⟩
+    have := PolyRaw.length_le_encode_list i.2
+    simp only [PolyRaw.encode_prod i, List.length_append, length_delimit,
+      BinaryNatEncoding.length_bitEncode, Polynomial.eval_mul, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_C]
+    exact Nat.mul_le_mul (by omega) (by omega)
 
 end MetaMathlibExt.Complexity.NPComplete.BookThicknessTwo
