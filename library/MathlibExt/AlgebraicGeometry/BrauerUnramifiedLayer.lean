@@ -59,61 +59,55 @@ private theorem norm_algebraNorm {K E : Type*} [NontriviallyNormedField K] [IsUl
 
 variable (K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
--- A norm on the local field `K` that defines its topology and its valuative relation.
-@[instance_reducible]
-private def localNormedField : NontriviallyNormedField K :=
-  letI := IsTopologicalAddGroup.rightUniformSpace K
-  haveI := isUniformAddGroup_of_addCommGroup (G := K)
-  letI : (Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).RankOne :=
-    inferInstanceAs (valuation K).RankOne
-  Valued.toNontriviallyNormedField K (ValueGroupWithZero K)
+variable (E : Type*) [Field E] [Algebra K E] [FiniteDimensional K E] [IsGalois K E]
 
-private theorem localNormedField_spec :
-    letI := localNormedField K
-    IsUltrametricDist K ∧ ProperSpace K ∧
-      ∀ x y : K, ‖x‖ ≤ ‖y‖ ↔ valuation K x ≤ valuation K y := by
+/-- For a finite Galois extension $E/K$ of a nonarchimedean local field $K$, the valuation
+$x \mapsto |N_{E/K}(x)|$ on $E$ together with local compactness of its induced topology. -/
+private def normValuation : {v : Valuation E (ValueGroupWithZero K) //
+    letI := ValuativeRel.ofValuation v
+    letI := ValuativeRel.topologicalSpace E
+    LocallyCompactSpace E} := by
   let := IsTopologicalAddGroup.rightUniformSpace K
   have := isUniformAddGroup_of_addCommGroup (G := K)
   let : (Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).RankOne :=
     inferInstanceAs (valuation K).RankOne
-  let := localNormedField K
+  let := Valued.toNontriviallyNormedField K (ValueGroupWithZero K)
   have : LocallyCompactSpace K := ‹IsNonarchimedeanLocalField K›.toLocallyCompactSpace
-  exact ⟨inferInstance, .of_nontriviallyNormedField_of_weaklyLocallyCompactSpace K,
-    fun _ _ => Valued.toNormedField.norm_le_iff⟩
-
-variable (E : Type*) [Field E] [Algebra K E] [FiniteDimensional K E] [IsGalois K E]
-
--- `x ↦ |N_{E/K}(x)|` orders `E` as the extension to `E` of the norm of `K` does.
-private theorem valuation_algebraNorm_le_iff :
-    letI := localNormedField K
-    letI := spectralNorm.normedField K E
-    ∀ x y : E, valuation K (Algebra.norm K x) ≤ valuation K (Algebra.norm K y) ↔ ‖x‖ ≤ ‖y‖ := by
-  let := localNormedField K
-  obtain ⟨_, _, hK⟩ := localNormedField_spec K
+  have : ProperSpace K := .of_nontriviallyNormedField_of_weaklyLocallyCompactSpace K
   let := spectralNorm.normedField K E
   let := spectralNorm.normedAlgebra K E
-  intro x y
-  rw [← hK, norm_algebraNorm, norm_algebraNorm,
-    pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) Module.finrank_pos.ne']
-
--- The valuation `x ↦ |N_{E/K}(x)|` of `E`.
-private def normValuation : Valuation E (ValueGroupWithZero K) where
-  toFun x := valuation K (Algebra.norm K x)
-  map_zero' := by simp
-  map_one' := by simp
-  map_mul' := by simp
-  map_add_le_max' x y := by
-    let := localNormedField K
-    obtain ⟨_, _, -⟩ := localNormedField_spec K
-    let := spectralNorm.normedField K E
-    rw [le_max_iff, valuation_algebraNorm_le_iff, valuation_algebraNorm_le_iff, ← le_max_iff]
-    exact isNonarchimedean_spectralNorm x y
+  have : IsUltrametricDist E :=
+    IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm isNonarchimedean_spectralNorm
+  have hK : ∀ x y : K, ‖x‖ ≤ ‖y‖ ↔ valuation K x ≤ valuation K y :=
+    fun _ _ => Valued.toNormedField.norm_le_iff
+  have hle (x y : E) : valuation K (Algebra.norm K x) ≤ valuation K (Algebra.norm K y) ↔
+      ‖x‖ ≤ ‖y‖ := by
+    rw [← hK, norm_algebraNorm, norm_algebraNorm,
+      pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) Module.finrank_pos.ne']
+  let v : Valuation E (ValueGroupWithZero K) :=
+    { toFun x := valuation K (Algebra.norm K x)
+      map_zero' := by simp
+      map_one' := by simp
+      map_mul' := by simp
+      map_add_le_max' x y := by
+        rw [le_max_iff, hle, hle, ← le_max_iff]
+        exact isNonarchimedean_spectralNorm x y }
+  refine ⟨v, ?_⟩
+  let := ValuativeRel.ofValuation v
+  have : (NormedField.valuation (K := E)).Compatible := ⟨hle⟩
+  have : IsValuativeTopology E :=
+    letI := NormedField.toValued (K := E)
+    .of_mem_nhds_zero_iff_vle (NormedField.valuation (K := E)) (Valued.is_topological_valuation _)
+  have : ProperSpace E := FiniteDimensional.proper K E
+  rw [show ValuativeRel.topologicalSpace E = PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    from (Valuation.toTopologicalSpace_eq (valuation E)).symm]
+  infer_instance
 
 private theorem normValuation_apply (x : E) :
-    normValuation K E x = valuation K (Algebra.norm K x) := rfl
+    (normValuation K E).val x = valuation K (Algebra.norm K x) := rfl
 
 @[instance_reducible]
-private def extensionValuativeRel : ValuativeRel E := .ofValuation (normValuation K E)
+private def extensionValuativeRel : ValuativeRel E := .ofValuation (normValuation K E).val
 
 @[instance_reducible]
 private def extensionTopology : TopologicalSpace E :=
@@ -124,9 +118,9 @@ private theorem valuativeExtension :
     letI := extensionValuativeRel K E
     ValuativeExtension K E := by
   let := extensionValuativeRel K E
-  have : (normValuation K E).Compatible := .ofValuation _
+  have : (normValuation K E).val.Compatible := .ofValuation _
   refine ⟨fun {a b} => ?_⟩
-  rw [(normValuation K E).vle_iff_le, (valuation K).vle_iff_le, normValuation_apply,
+  rw [(normValuation K E).val.vle_iff_le, (valuation K).vle_iff_le, normValuation_apply,
     normValuation_apply, Algebra.norm_algebraMap, Algebra.norm_algebraMap, map_pow, map_pow,
     pow_le_pow_iff_left₀ zero_le zero_le Module.finrank_pos.ne']
 
@@ -134,35 +128,9 @@ private theorem valuation_algEquiv (g : Gal(E/K)) (x : E) :
     letI := extensionValuativeRel K E
     valuation E (g x) = valuation E x := by
   let := extensionValuativeRel K E
-  have : (normValuation K E).Compatible := .ofValuation _
-  rw [← (valuation E).veq_iff_eq, (normValuation K E).veq_iff_eq, normValuation_apply,
-    normValuation_apply, Algebra.norm_eq_of_algEquiv]
-
--- The topology of `E` is that of a finite-dimensional normed space over a locally compact field.
-private theorem locallyCompactSpace_extension :
-    letI := extensionTopology K E
-    LocallyCompactSpace E := by
-  let := extensionValuativeRel K E
-  let := localNormedField K
-  obtain ⟨_, _, -⟩ := localNormedField_spec K
-  let := spectralNorm.normedField K E
-  let := spectralNorm.normedAlgebra K E
-  have : IsUltrametricDist E :=
-    IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm isNonarchimedean_spectralNorm
-  have : ProperSpace E := FiniteDimensional.proper K E
-  have : (normValuation K E).Compatible := .ofValuation _
-  have : (NormedField.valuation (K := E)).Compatible := ⟨fun x y => by
-    rw [(normValuation K E).vle_iff_le, normValuation_apply, normValuation_apply,
-      valuation_algebraNorm_le_iff]
-    rfl⟩
-  have : IsValuativeTopology E :=
-    letI := NormedField.toValued (K := E)
-    .of_mem_nhds_zero_iff_vle (NormedField.valuation (K := E)) (Valued.is_topological_valuation _)
-  have h : extensionTopology K E = PseudoMetricSpace.toUniformSpace.toTopologicalSpace :=
-    (Valuation.toTopologicalSpace_eq (_t := extensionTopology K E) (normValuation K E)).trans
-      (Valuation.toTopologicalSpace_eq (normValuation K E)).symm
-  rw [h]
-  infer_instance
+  have : (normValuation K E).val.Compatible := .ofValuation _
+  rw [← (valuation E).veq_iff_eq, (normValuation K E).val.veq_iff_eq,
+    normValuation_apply, normValuation_apply, Algebra.norm_eq_of_algEquiv]
 
 private theorem isNonarchimedeanLocalField_extension :
     letI := extensionValuativeRel K E
@@ -171,7 +139,7 @@ private theorem isNonarchimedeanLocalField_extension :
   let := extensionValuativeRel K E
   let := extensionTopology K E
   have := valuativeExtension K E
-  have := locallyCompactSpace_extension K E
+  have : LocallyCompactSpace E := (normValuation K E).property
   have : IsNontrivial E := by
     obtain ⟨γ, h0, h1⟩ := IsNontrivial.condition (R := K)
     have hinj := (ValuativeExtension.mapValueGroupWithZero_strictMono (A := K) (B := E)).injective
