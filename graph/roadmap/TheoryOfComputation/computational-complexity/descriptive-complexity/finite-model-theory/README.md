@@ -13,6 +13,7 @@ Mathematics Subject Classification (MSC2020): 03C13.
 - [Logics on finite structures as query languages](logics-on-finite-structures-as-query-languages.md)
 - [Trakhtenbrot's theorem on finite satisfiability](trakhtenbrot-finite-validity.md)
 - [Gaifman's locality theorem](gaifman-locality-theorem.md)
+- [Hanf's theorem for finite structures of bounded degree](hanf-theorem-for-bounded-degree.md)
 - [Shelah–Spencer zero-one law for sparse random graphs](shelah-spencer-zero-one-law.md)
 - [Kolaitis–Vardi zero-one law for infinitary logic with finitely many variables](kolaitis-vardi-fixpoint-zero-one-law.md)
 - [Rossman's homomorphism preservation theorem in the finite](rossman-homomorphism-preservation-finite.md)

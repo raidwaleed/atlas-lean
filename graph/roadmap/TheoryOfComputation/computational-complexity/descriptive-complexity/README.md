@@ -29,6 +29,7 @@ Mathematics Subject Classification (MSC2020): 68Q19.
 - [Graph coloring as an existential monadic sentence](monadic-graph-coloring/README.md)
 - [First-order model checking on sparse classes](first-order-model-checking-on-sparse-classes/README.md)
 - [Fixed-point logics and capturing results](fixed-point-logics-and-capturing-results/README.md)
+- [Connectivity of finite graphs is not definable in existential monadic second-order logic](connectivity-is-not-existential-monadic-second-order.md)
 
 ## Fixed-point logic with counting on restricted classes
 
