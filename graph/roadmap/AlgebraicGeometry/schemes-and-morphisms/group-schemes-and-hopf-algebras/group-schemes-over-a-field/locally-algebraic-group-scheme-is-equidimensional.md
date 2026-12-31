@@ -1,6 +1,8 @@
 # Group schemes locally of finite type over a field are equidimensional
 
-Let $k$ be a field and $G$ a group scheme over $k$ whose structure morphism $G \to \operatorname{Spec} k$
+Let $k$ be a field and $G$ a
+[group scheme](../../../abelian-varieties/flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md)
+over $k$ whose structure morphism $G \to \operatorname{Spec} k$
 is locally of finite type. Then $G$ is equidimensional, that is, all irreducible components of $G$
 have the same dimension, and $\dim G = \dim_g G$ for every point $g$ of $G$. Moreover, for every
 closed point $g$ of $G$, $\dim G$ equals the Krull dimension of the local ring $\mathcal{O}_{G,g}$.
@@ -8,13 +10,6 @@ Here $\dim G$ is the Krull dimension of the underlying topological space of $G$,
 the lengths $n$ of chains $Z_0 \subsetneq Z_1 \subsetneq \cdots \subsetneq Z_n$ of irreducible
 closed subsets, and the dimension $\dim_g G$ of $G$ at a point $g$ is the least value of $\dim U$
 as $U$ runs over the open neighbourhoods of $g$.
-
-## Depends on
-
-- [Group schemes over a base](../../../abelian-varieties/flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md),
-  for group schemes over $k$
-- [Krull dimension of a commutative semiring](../../../../RingTheory/local-rings/krull-dimension/krull-dimension.md),
-  for the Krull dimension of the local ring $\mathcal{O}_{G,g}$
 
 ## Sources
 
