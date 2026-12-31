@@ -35,7 +35,9 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   {r : ℕ}
 
 open scoped Matrix.Norms.Elementwise in
-private theorem pullback_gauge [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
+/-- Pulling back a normalized local gauge that solves the chart bar equation for the extracted
+connection gives a local holomorphic frame at `x`. -/
+public theorem pullback_gauge [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
     (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
     (x : M) (i : Fin B.count) (hi : x ∈ B.core.baseSet i)
