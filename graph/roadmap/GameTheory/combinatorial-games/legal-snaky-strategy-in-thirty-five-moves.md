@@ -4,7 +4,9 @@ Maker and Breaker start from empty finite sets of cells of $\mathbb Z^2$. There 
 
 ## Depends on
 
-- [Play of a Maker policy against a list of replies](play-of-a-maker-policy-against-a-reply-list.md)
+- [Fresh Maker policies](maker-policies-on-infinite-boards/fresh-maker-policies.md)
+- [Finite play and legal reply prefixes](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md)
+- [Reaching a family of targets](maker-policies-on-infinite-boards/reaching-a-family-of-targets.md), for the objective of claiming a Snaky placement
 
 ## Proof depends on
 
@@ -14,7 +16,7 @@ Maker and Breaker start from empty finite sets of cells of $\mathbb Z^2$. There 
 
 A good expansion gives this theorem its own Lean proof. It should contain:
 
-- the twenty-one-move theorem linked above, stated with the policies, positions and legal reply lists of [Play of a Maker policy against a list of replies](play-of-a-maker-policy-against-a-reply-list.md);
+- the twenty-one-move theorem linked above, stated with the [fresh policies](maker-policies-on-infinite-boards/fresh-maker-policies.md), [positions and legal reply lists](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md);
 - the comparison of the two counts of remaining moves: in rounds $0,\dots,20$ a play with 35 Maker moves has $r=35-k$ where a play with 21 Maker moves has $r=21-k$;
 - the disjointness and cardinality claims, stated once for every policy that always supplies a new cell and every legal reply list.
 
