@@ -36,15 +36,12 @@ def TValid (pre : Assertion) (command : Cmd) (post : Assertion) : Prop :=
 
 namespace TValid
 
-theorem skip (assertion : Assertion) : TValid assertion .skip assertion := by
-  intro state hpre
-  exact ⟨state, .skip state, hpre⟩
+theorem skip (assertion : Assertion) : TValid assertion .skip assertion :=
+  fun state hpre => ⟨state, .skip state, hpre⟩
 
 theorem assign (post : Assertion) (name : Nat) (value : AExp) :
-    TValid (post.subst name value) (.assign name value) post := by
-  intro state hpre
-  exact ⟨Function.update state name (value.eval state),
-    .assign state name value, hpre⟩
+    TValid (post.subst name value) (.assign name value) post :=
+  fun state hpre => ⟨_, .assign state name value, hpre⟩
 
 theorem seq {pre middle post : Assertion} {first second : Cmd}
     (hfirst : TValid pre first middle) (hsecond : TValid middle second post) :
@@ -69,15 +66,13 @@ theorem ite {pre post : Assertion} {guard : BExp} {thenBranch elseBranch : Cmd}
       elseBranch post) :
     TValid pre (.ite guard thenBranch elseBranch) post := by
   intro initial hpre
-  by_cases hguardTrue : guard.eval initial = true
-  · obtain ⟨final, hstep, hpost⟩ := hthen ⟨hpre, hguardTrue⟩
-    exact ⟨final, .iteTrue hguardTrue hstep, hpost⟩
-  · have hguardFalse : guard.eval initial = false := by
-      cases h : guard.eval initial with
-      | false => rfl
-      | true => exact absurd h hguardTrue
-    obtain ⟨final, hstep, hpost⟩ := helse ⟨hpre, hguardFalse⟩
-    exact ⟨final, .iteFalse hguardFalse hstep, hpost⟩
+  cases hguard : guard.eval initial with
+  | true =>
+    obtain ⟨final, hstep, hpost⟩ := hthen ⟨hpre, hguard⟩
+    exact ⟨final, .iteTrue hguard hstep, hpost⟩
+  | false =>
+    obtain ⟨final, hstep, hpost⟩ := helse ⟨hpre, hguard⟩
+    exact ⟨final, .iteFalse hguard hstep, hpost⟩
 
 /-- **Variant rule for while loops.** Let $I$ be an assertion (the invariant), $V$ a function
 from states to natural numbers (the variant), $b$ a Boolean guard and $c$ a command. Suppose
@@ -93,29 +88,14 @@ theorem whileVariant {invariant : Assertion} {variant : State → Nat}
     TValid invariant (.while guard body)
       (fun s => invariant s ∧ guard.eval s = false) := by
   intro initial hinvariant
-  have key : ∀ n state, invariant state → variant state = n →
-      ∃ final, BigStep (.while guard body) state final ∧
-        invariant final ∧ guard.eval final = false := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro state hinvariant hvariant
-      by_cases hguardFalse : guard.eval state = false
-      · exact ⟨state, .whileFalse hguardFalse, hinvariant, hguardFalse⟩
-      · have hguardTrue : guard.eval state = true := by
-          cases h : guard.eval state with
-          | false => exact absurd h hguardFalse
-          | true => rfl
-        obtain ⟨state', hbodyStep, hinvariant', hdecrease⟩ :=
-          hbody state hinvariant hguardTrue
-        obtain ⟨final, hloopStep, hinvariantFinal, hguardFinal⟩ :=
-          ih (variant state') (by rw [← hvariant]; exact hdecrease)
-            state' hinvariant' rfl
-        exact ⟨final, .whileTrue hguardTrue hbodyStep hloopStep,
-          hinvariantFinal, hguardFinal⟩
-  obtain ⟨final, hstep, hinvariantFinal, hguardFinal⟩ :=
-    key (variant initial) initial hinvariant rfl
-  exact ⟨final, hstep, hinvariantFinal, hguardFinal⟩
+  induction initial using (measure variant).wf.induction with
+  | h state ih =>
+    cases hguard : guard.eval state with
+    | false => exact ⟨state, .whileFalse hguard, hinvariant, hguard⟩
+    | true =>
+      obtain ⟨state', hbodyStep, hinvariant', hdecrease⟩ := hbody state hinvariant hguard
+      obtain ⟨final, hloopStep, hfinal⟩ := ih state' hdecrease hinvariant'
+      exact ⟨final, .whileTrue hguard hbodyStep hloopStep, hfinal⟩
 
 /-- **Total correctness implies partial correctness.** For assertions $P$, $Q$ and a command
 $c$, if the total-correctness Hoare triple with precondition $P$, command $c$ and
@@ -150,83 +130,40 @@ def wp (command : Cmd) (post : Assertion) : Assertion :=
 namespace wp
 
 theorem sound (command : Cmd) (post : Assertion) :
-    TValid (wp command post) command post := by
-  intro state hpre
-  exact hpre
+    TValid (wp command post) command post :=
+  Assertion.entails_refl _
 
 theorem weakest {pre post : Assertion} {command : Cmd}
-    (htotal : TValid pre command post) : pre.Entails (wp command post) := by
-  intro state hpre
-  exact htotal hpre
+    (htotal : TValid pre command post) : pre.Entails (wp command post) :=
+  htotal
 
 theorem tvalid_iff {pre post : Assertion} {command : Cmd} :
-    TValid pre command post ↔ pre.Entails (wp command post) := by
-  constructor
-  · exact fun htotal => weakest htotal
-  · intro hentails
-    exact TValid.consequence hentails (sound command post)
-      (Assertion.entails_refl post)
+    TValid pre command post ↔ pre.Entails (wp command post) :=
+  Iff.rfl
 
 @[simp]
-theorem skip (post : Assertion) : wp .skip post = post := by
-  funext state
-  apply propext
-  constructor
-  · rintro ⟨final, hstep, hpost⟩
-    rw [BigStep.skip_iff] at hstep
-    simpa [hstep] using hpost
-  · intro hpost
-    exact ⟨state, .skip state, hpost⟩
+theorem skip (post : Assertion) : wp .skip post = post :=
+  funext fun _ => by delta wp; simp [BigStep.skip_iff]
 
 @[simp]
 theorem assign (post : Assertion) (name : Nat) (value : AExp) :
-    wp (.assign name value) post = post.subst name value := by
-  funext state
-  apply propext
-  constructor
-  · rintro ⟨final, hstep, hpost⟩
-    rw [BigStep.assign_iff] at hstep
-    simpa [Assertion.subst, hstep] using hpost
-  · intro hpre
-    exact ⟨Function.update state name (value.eval state),
-      .assign state name value, hpre⟩
+    wp (.assign name value) post = post.subst name value :=
+  funext fun _ => by delta wp; simp [BigStep.assign_iff, Assertion.subst]
 
 theorem seq (first second : Cmd) (post : Assertion) :
     wp (.seq first second) post = wp first (wp second post) := by
-  funext initial
-  apply propext
-  constructor
-  · rintro ⟨final, hstep, hpost⟩
-    rw [BigStep.seq_iff] at hstep
-    obtain ⟨middle, hfirstStep, hsecondStep⟩ := hstep
-    exact ⟨middle, hfirstStep, final, hsecondStep, hpost⟩
-  · rintro ⟨middle, hfirstStep, final, hsecondStep, hpost⟩
-    exact ⟨final, .seq hfirstStep hsecondStep, hpost⟩
+  ext state
+  delta wp
+  simp only [BigStep.seq_iff, ← exists_and_right, and_assoc, ← exists_and_left]
+  exact exists_comm
 
 theorem ite (guard : BExp) (thenBranch elseBranch : Cmd) (post : Assertion) :
     wp (.ite guard thenBranch elseBranch) post = fun state =>
       (guard.eval state = true → wp thenBranch post state) ∧
       (guard.eval state = false → wp elseBranch post state) := by
-  funext initial
-  apply propext
-  constructor
-  · rintro ⟨final, hstep, hpost⟩
-    rw [BigStep.ite_iff] at hstep
-    rcases hstep with ⟨hguard, hbranch⟩ | ⟨hguard, hbranch⟩
-    · refine ⟨fun _ => ⟨final, hbranch, hpost⟩, fun hfalse => ?_⟩
-      simp [hguard] at hfalse
-    · refine ⟨fun htrue => ?_, fun _ => ⟨final, hbranch, hpost⟩⟩
-      simp [hguard] at htrue
-  · rintro ⟨hthen, helse⟩
-    by_cases hguardTrue : guard.eval initial = true
-    · obtain ⟨final, hstep, hpost⟩ := hthen hguardTrue
-      exact ⟨final, .iteTrue hguardTrue hstep, hpost⟩
-    · have hguardFalse : guard.eval initial = false := by
-        cases h : guard.eval initial with
-        | false => rfl
-        | true => exact absurd h hguardTrue
-      obtain ⟨final, hstep, hpost⟩ := helse hguardFalse
-      exact ⟨final, .iteFalse hguardFalse hstep, hpost⟩
+  funext state
+  delta wp
+  cases hguard : guard.eval state <;> simp [BigStep.ite_iff, hguard]
 
 /-- **Weakest-precondition unfolding of a while loop.** For a Boolean guard $b$, a loop body
 $c$, a postcondition $Q$ and a state $s$, the state $s$ satisfies the total-correctness weakest
@@ -239,23 +176,15 @@ theorem while_iff {guard : BExp} {body : Cmd} {post : Assertion}
       (guard.eval state = false ∧ post state) ∨
       (guard.eval state = true ∧
         wp body (wp (.while guard body) post) state) := by
-  constructor
-  · rintro ⟨final, hstep, hpost⟩
-    rw [BigStep.while_iff] at hstep
-    rcases hstep with ⟨hguard, rfl⟩ | ⟨hguard, middle, hbodyStep, hloopStep⟩
-    · exact Or.inl ⟨hguard, hpost⟩
-    · exact Or.inr ⟨hguard, middle, hbodyStep, final, hloopStep, hpost⟩
-  · rintro (⟨hguard, hpost⟩ |
-      ⟨hguard, middle, hbodyStep, final, hloopStep, hpost⟩)
-    · exact ⟨state, .whileFalse hguard, hpost⟩
-    · exact ⟨final, .whileTrue hguard hbodyStep hloopStep, hpost⟩
+  rw [← wp.seq]
+  refine (exists_congr fun _ => and_congr_left' BigStep.while_iff).trans ?_
+  delta wp
+  cases guard.eval state <;> simp [BigStep.seq_iff]
 
 theorem monotone {firstPost secondPost : Assertion} {command : Cmd}
     (hpost : firstPost.Entails secondPost) :
-    (wp command firstPost).Entails (wp command secondPost) := by
-  intro initial hfirst
-  obtain ⟨final, hstep, hfinal⟩ := hfirst
-  exact ⟨final, hstep, hpost hfinal⟩
+    (wp command firstPost).Entails (wp command secondPost) :=
+  fun _ ⟨final, hstep, hfinal⟩ => ⟨final, hstep, hpost hfinal⟩
 
 /-- **Total-correctness weakest precondition implies the weakest liberal precondition.** For
 every command $c$, postcondition $Q$ and state $s$, if $s$ satisfies the total-correctness
