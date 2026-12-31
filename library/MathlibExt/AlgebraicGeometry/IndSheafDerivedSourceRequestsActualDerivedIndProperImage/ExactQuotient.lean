@@ -16,8 +16,8 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 # Acyclic quotients detected by observations
 
 For an acyclic complex of sheaves of vector spaces, take a family of maps to sheaves
-with bounded section cardinalities. Sheafifying the invisible subspaces and taking
-cokernels gives a single acyclic quotient through which all these maps factor.
+with bounded section cardinalities. Sheafifying the quotients by the invisible
+subspaces gives a single acyclic quotient through which all these maps factor.
 We use surjectivity of quotient maps only on stalks.
 -/
 
@@ -35,90 +35,6 @@ variable {k : Type} [Field k] {X : TopCat.{0}}
 
 section
 
-variable {A : X.Presheaf (ModuleCat.{0} k)} (K : ∀ U, Submodule k (A.obj (op U)))
-  (hr : ∀ {U V : Opens X} (f : V ⟶ U) {s : A.obj (op U)}, s ∈ K U → A.map f.op s ∈ K V)
-
-private def subpresheaf : X.Presheaf (ModuleCat.{0} k) where
-  obj U := ModuleCat.of k (K U.unop)
-  map {U V} f := ModuleCat.ofHom (((A.map f).hom.comp (K U.unop).subtype).codRestrict
-    (K V.unop) fun s => hr f.unop s.property)
-  map_id U := by
-    ext s
-    exact ConcreteCategory.congr_hom (A.map_id U) s.val
-  map_comp f g := by
-    ext s
-    exact ConcreteCategory.congr_hom (A.map_comp f g) s.val
-
-private def incl : subpresheaf K hr ⟶ A where
-  app U := ModuleCat.ofHom (K U.unop).subtype
-  naturality _ _ _ := rfl
-
-end
-
-section
-
-variable {A : OrdinarySheaf k X} (K : ∀ U, Submodule k (A.obj.obj (op U)))
-  (hr : ∀ {U V : Opens X} (f : V ⟶ U) {s : A.obj.obj (op U)},
-    s ∈ K U → A.obj.map f.op s ∈ K V)
-
-private def liftIncl :
-    (presheafToSheaf (Opens.grothendieckTopology X) _).obj (subpresheaf K hr) ⟶ A :=
-  ⟨sheafifyLift _ (incl K hr) A.property⟩
-
-private lemma liftIncl_comp_zero {B : OrdinarySheaf k X} (f : A ⟶ B)
-    (h : ∀ U, ∀ s ∈ K U, f.hom.app (op U) s = 0) : liftIncl K hr ≫ f = 0 := by
-  apply Sheaf.hom_ext
-  change sheafifyLift _ (incl K hr) A.property ≫ f.hom = 0
-  apply sheafify_hom_ext _ _ _ B.property
-  rw [← Category.assoc, toSheafify_sheafifyLift, comp_zero]
-  ext U s
-  exact h U.unop s.val s.property
-
-private lemma stalk_incl (x : X) :
-    (stalkFunctor (ModuleCat k) x).map (toSheafify (Opens.grothendieckTopology X)
-      (subpresheaf K hr)) ≫ (stalkAt k x).map (liftIncl K hr) =
-      (stalkFunctor (ModuleCat k) x).map (incl K hr) := by
-  exact ((stalkFunctor (ModuleCat k) x).map_comp _ (sheafifyLift _ (incl K hr)
-    A.property)).symm.trans (congrArg _ (toSheafify_sheafifyLift _ _ _))
-
-private lemma quotient_germ (x : X) (U : Opens X) (hx : x ∈ U)
-    (s : A.obj.obj (op U)) (hs : s ∈ K U) :
-    (stalkAt k x).map (cokernel.π (liftIncl K hr)) (A.presheaf.germ U x hx s) = 0 := by
-  have he : (stalkFunctor (ModuleCat k) x).map (incl K hr)
-      ((subpresheaf K hr).germ U x hx ⟨s, hs⟩) = A.presheaf.germ U x hx s :=
-    stalkFunctor_map_germ_apply U x hx (incl K hr) _
-  have h := ConcreteCategory.congr_hom (stalk_incl K hr x)
-    ((subpresheaf K hr).germ U x hx ⟨s, hs⟩)
-  refine (congrArg (fun a => (stalkAt k x).map (cokernel.π (liftIncl K hr)) a)
-    (h.trans he).symm).trans ?_
-  have hz : (stalkAt k x).map (liftIncl K hr) ≫
-      (stalkAt k x).map (cokernel.π (liftIncl K hr)) = 0 := by
-    rw [← Functor.map_comp, cokernel.condition, Functor.map_zero]
-  exact ConcreteCategory.congr_hom hz ((stalkFunctor (ModuleCat k) x).map
-    (toSheafify (Opens.grothendieckTopology X) (subpresheaf K hr))
-    ((subpresheaf K hr).germ U x hx ⟨s, hs⟩))
-
-private lemma exists_germ_of_quotient_zero (x : X) (a : A.presheaf.stalk x)
-    (ha : (stalkAt k x).map (cokernel.π (liftIncl K hr)) a = 0) :
-    ∃ (U : Opens X) (hx : x ∈ U) (s : A.obj.obj (op U)),
-      s ∈ K U ∧ A.presheaf.germ U x hx s = a := by
-  have h := (ShortComplex.exact_cokernel (liftIncl K hr)).map (stalkAt k x)
-  obtain ⟨b, hb⟩ := (ShortComplex.moduleCat_exact_iff _).mp h a ha
-  let e := (stalkFunctor (ModuleCat k) x).map
-    (toSheafify (Opens.grothendieckTopology X) (subpresheaf K hr))
-  have : IsIso e := stalkFunctor_map_unit_toSheafify_isIso _ _ _
-  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective e).mp inferInstance b
-  obtain ⟨U, hx, s, rfl⟩ := (subpresheaf K hr).exists_germ_eq c
-  refine ⟨U, hx, s.val, s.property, ?_⟩
-  have he := ConcreteCategory.congr_hom (stalk_incl K hr x)
-    ((subpresheaf K hr).germ U x hx s)
-  have hg := stalkFunctor_map_germ_apply U x hx (incl K hr) s
-  exact (he.trans hg).symm.trans hb
-
-end
-
-section
-
 variable (A : CochainComplex (OrdinarySheaf k X) ℤ)
   {B : ℤ → OrdinarySheaf k X} (φ : ∀ i, A.X i ⟶ B i)
 
@@ -128,31 +44,90 @@ private abbrev obs (i : ℤ) : (A.X i).presheaf ⟶ (B i).presheaf := (φ i).hom
 
 private abbrev K (i : ℤ) := invisible (δ A) (obs A φ) i
 
-private abbrev inc (i : ℤ) :=
-  liftIncl (A := A.X i) (K A φ i) (fun {_ _} f {_} hs => restrict (δ A) (obs A φ) f hs)
+/-- The presheaf of quotients of the sections of `A.X i` by the sections invisible for the
+differentials of `A` and the observations `φ`. -/
+private def quot (i : ℤ) : X.Presheaf (ModuleCat.{0} k) where
+  obj U := ModuleCat.of k ((A.X i).obj.obj U ⧸ K A φ i U.unop)
+  map {U V} f := ModuleCat.ofHom ((K A φ i U.unop).mapQ (K A φ i V.unop)
+    ((A.X i).obj.map f).hom fun _ hs => restrict (δ A) (obs A φ) f.unop hs)
+  map_id U := by
+    ext s
+    exact congrArg (Submodule.mkQ _) (ConcreteCategory.congr_hom ((A.X i).obj.map_id U) s)
+  map_comp f g := by
+    ext s
+    exact congrArg (Submodule.mkQ _) (ConcreteCategory.congr_hom ((A.X i).obj.map_comp f g) s)
 
-private abbrev q (i : ℤ) := cokernel.π (inc A φ i)
+/-- The quotient map from `A.X i` to the presheaf `quot A φ i`. -/
+private def toQuot (i : ℤ) : (A.X i).presheaf ⟶ quot A φ i where
+  app U := ModuleCat.ofHom (K A φ i U.unop).mkQ
+  naturality _ _ _ := rfl
+
+/-- The sheafification of the presheaf `quot A φ i`. -/
+private abbrev Q (i : ℤ) : OrdinarySheaf k X :=
+  (presheafToSheaf (Opens.grothendieckTopology X) _).obj (quot A φ i)
+
+/-- The quotient map followed by the sheafification map. -/
+private def q (i : ℤ) : A.X i ⟶ Q A φ i := ⟨toQuot A φ i ≫ toSheafify _ _⟩
+
+/-- The map `q A φ i` is an epimorphism of sheaves. -/
+private instance (i : ℤ) : Epi (q A φ i) where
+  left_cancellation {Z} f g h := by
+    refine Sheaf.hom_ext (sheafify_hom_ext _ _ _ Z.property (NatTrans.ext (funext fun U =>
+      ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun s => ?_)))))
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (·.hom) h) U) s
 
 private lemma q_zero (i : ℤ) (U : Opens X) (s : (A.X i).obj.obj (op U))
-    (hs : s ∈ K A φ i U) : (q A φ i).hom.app (op U) s = 0 := by
-  apply section_ext (cokernel (inc A φ i)) U
-  intro x hx
-  rw [map_zero]
-  exact (stalkFunctor_map_germ_apply U x hx (q A φ i).hom s).symm.trans
-    (quotient_germ (A := A.X i) (K A φ i)
-      (fun {_ _} f {_} h => restrict (δ A) (obs A φ) f h) x U hx s hs)
+    (hs : s ∈ K A φ i U) : (q A φ i).hom.app (op U) s = 0 :=
+  (congrArg ((toSheafify _ (quot A φ i)).app (op U))
+    ((Submodule.Quotient.mk_eq_zero _).mpr hs)).trans (map_zero _)
 
-private def quotientD (i j : ℤ) : cokernel (inc A φ i) ⟶ cokernel (inc A φ j) :=
-  cokernel.desc (inc A φ i) (A.d i j ≫ q A φ j) (by
-    apply liftIncl_comp_zero
-    intro U s hs
-    exact q_zero A φ j U ((A.d i j).hom.app (op U) s) (forward (δ A) (obs A φ) j hs))
+/-- The map out of `Q A φ i` induced by a map `f` to a sheaf killing all invisible sections. -/
+private def desc (i : ℤ) {C : OrdinarySheaf k X} (f : A.X i ⟶ C)
+    (h : ∀ U, ∀ s ∈ K A φ i U, f.hom.app (op U) s = 0) : Q A φ i ⟶ C where
+  hom := sheafifyLift _
+    { app U := ModuleCat.ofHom ((K A φ i U.unop).liftQ (f.hom.app U).hom (h U.unop))
+      naturality _ _ a := ModuleCat.hom_ext (Submodule.linearMap_qext _
+        (LinearMap.ext (ConcreteCategory.congr_hom (f.hom.naturality a)))) } C.property
+
+/-- If `f` kills all invisible sections, then `q A φ i` followed by `desc A φ i f h` is `f`. -/
+private lemma q_desc (i : ℤ) {C : OrdinarySheaf k X} (f : A.X i ⟶ C)
+    (h : ∀ U, ∀ s ∈ K A φ i U, f.hom.app (op U) s = 0) : q A φ i ≫ desc A φ i f h = f :=
+  Sheaf.hom_ext ((Category.assoc _ _ _).trans
+    (congrArg _ (toSheafify_sheafifyLift _ _ C.property)))
+
+/-- On stalks at `x`, `q A φ i` kills the germ of any invisible section `s` over `U ∋ x`. -/
+private lemma quotient_germ (i : ℤ) (x : X) (U : Opens X) (hx : x ∈ U)
+    (s : (A.X i).obj.obj (op U)) (hs : s ∈ K A φ i U) :
+    (stalkAt k x).map (q A φ i) ((A.X i).presheaf.germ U x hx s) = 0 :=
+  (stalkFunctor_map_germ_apply U x hx (q A φ i).hom s).trans
+    ((congrArg _ (q_zero A φ i U s hs)).trans (map_zero _))
+
+/-- If `q A φ i` kills `a` on stalks at `x`, then `a` is the germ of an invisible section. -/
+private lemma exists_germ_of_quotient_zero (i : ℤ) (x : X) (a : (A.X i).presheaf.stalk x)
+    (ha : (stalkAt k x).map (q A φ i) a = 0) :
+    ∃ (U : Opens X) (hx : x ∈ U) (s : (A.X i).obj.obj (op U)),
+      s ∈ K A φ i U ∧ (A.X i).presheaf.germ U x hx s = a := by
+  obtain ⟨U, hx, s, rfl⟩ := (A.X i).presheaf.exists_germ_eq a
+  let F := stalkFunctor (ModuleCat k) x
+  let e : F.obj (quot A φ i) ⟶ F.obj (Q A φ i).presheaf := F.map (toSheafify _ _)
+  have : IsIso e := stalkFunctor_map_unit_toSheafify_isIso _ _ _
+  have h : e ((quot A φ i).germ U x hx ((toQuot A φ i).app (op U) s)) = 0 :=
+    (stalkFunctor_map_germ_apply U x hx _ _).trans
+      ((stalkFunctor_map_germ_apply U x hx (q A φ i).hom s).symm.trans ha)
+  obtain ⟨W, hw, f, _, h⟩ := (quot A φ i).germ_eq x hx hx _ 0
+    ((ModuleCat.mono_iff_injective e).mp inferInstance (h.trans (by rw [map_zero, map_zero])))
+  exact ⟨W, hw, (A.X i).obj.map f.op s,
+    (Submodule.Quotient.mk_eq_zero _).mp (h.trans (map_zero _)), germ_res_apply _ f x hw s⟩
+
+private def quotientD (i j : ℤ) : Q A φ i ⟶ Q A φ j :=
+  desc A φ i (A.d i j ≫ q A φ j) fun U _ hs =>
+    q_zero A φ j U _ (forward (δ A) (obs A φ) j hs)
 
 private lemma comm (i j : ℤ) : q A φ i ≫ quotientD A φ i j = A.d i j ≫ q A φ j :=
-  cokernel.π_desc _ _ _
+  q_desc A φ i _ _
 
 private def quotientComplex : CochainComplex (OrdinarySheaf k X) ℤ where
-  X i := cokernel (inc A φ i)
+  X := Q A φ
   d := quotientD A φ
   shape i j hij := by
     apply (cancel_epi (q A φ i)).mp
@@ -176,12 +151,10 @@ private lemma correct (i j : ℤ) (x : X) (a : (stalkAt k x).obj (A.X i))
     (ha : (stalkAt k x).map (q A φ j) ((stalkAt k x).map (A.d i j) a) = 0) :
     ∃ b : (stalkAt k x).obj (A.X i), (stalkAt k x).map (q A φ i) b = 0 ∧
       (stalkAt k x).map (A.d i j) b = (stalkAt k x).map (A.d i j) a := by
-  obtain ⟨U, hx, s, hs, he⟩ := exists_germ_of_quotient_zero (A := A.X j) (K A φ j)
-    (fun {_ _} f {_} h => restrict (δ A) (obs A φ) f h) x _ ha
+  obtain ⟨U, hx, s, hs, he⟩ := exists_germ_of_quotient_zero A φ j x _ ha
   obtain ⟨W, hw, t, ht, h⟩ :=
     stalk_primitive (δ A) (obs A φ) (i := i) (j := j) x hx hs a he.symm
-  exact ⟨_, quotient_germ (A := A.X i) (K A φ i)
-    (fun {_ _} f {_} h => restrict (δ A) (obs A φ) f h) x W hw t ht, h.trans he⟩
+  exact ⟨_, quotient_germ A φ i x W hw t ht, h.trans he⟩
 
 private lemma quotient_acyclic (hA : A.Acyclic) : (quotientComplex A φ).Acyclic := by
   intro i
@@ -270,15 +243,10 @@ public theorem exists_acyclic_quotient (A : CochainComplex (OrdinarySheaf k X) �
     intro U hx
     apply mk_range_le_two_power (δ A) (obs A φ) (i := i) (U := U) hμ ho hB
     intro s t hst
-    have hz := quotient_germ (A := A.X i) (K A φ i)
-      (fun {_ _} f {_} h => restrict (δ A) (obs A φ) f h) x U hx (s - t) hst
+    have hz := quotient_germ A φ i x U hx (s - t) hst
     rw [map_sub, map_sub, sub_eq_zero] at hz
     exact hz
-  · intro i
-    have h : inc A φ i ≫ φ i = 0 := by
-      apply liftIncl_comp_zero
-      exact fun _ _ hs => observed (δ A) (obs A φ) hs
-    exact ⟨cokernel.desc _ _ h, cokernel.π_desc _ _ _⟩
+  · exact fun i => ⟨_, q_desc A φ i (φ i) fun _ _ hs => observed (δ A) (obs A φ) hs⟩
 
 end
 
