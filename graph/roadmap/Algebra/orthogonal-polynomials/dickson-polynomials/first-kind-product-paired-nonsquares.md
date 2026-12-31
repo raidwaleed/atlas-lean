@@ -12,10 +12,9 @@ $$D_m(X)=\prod_{\substack{a\in\mathbb F_q\\\chi(2-a)=\chi(2+a)=-1}}(X-a).$$
 ## Proof depends on
 
 - [Evaluating a first-kind Dickson polynomial on an inverse pair](inverse-pair.md)
-
-## Expansion
-
-Identify the set cut out by $\chi(2-a)=\chi(2+a)=-1$ with the image of the roots of unity $u$ satisfying $u^{2m}=-1$ in $\overline{\mathbb F}_q$ under $u\mapsto u+u^{-1}$. Then apply the inverse-pair formula $D_m(u+u^{-1})=u^m+u^{-m}$ to show that these images are roots of $D_m$.
+- [Two inverse-pair images cover the finite field](inverse-pair-cover.md) to write each element of $\mathbb F_q$ as $u+u^{-1}$ with $u^{q-1}=1$ or $u^{q+1}=1$.
+- [When two inverse pairs have the same sum](inverse-pair-fibres.md) to count the images.
+- [Euler's criterion for nonzero squares in a finite field of odd characteristic](../../../FieldTheory/finite-fields/berlekamp-algebra-and-factorization/finite-field-is-square-iff-pow.md) for the values of $\chi$.
 
 ## Sources
 

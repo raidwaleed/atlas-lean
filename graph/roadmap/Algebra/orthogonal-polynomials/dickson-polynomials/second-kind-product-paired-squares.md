@@ -11,13 +11,11 @@ The empty product is one.
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
 - [Dickson polynomials with a kind and a parameter](recurrence.md)
 
-## Expansion
+## Proof depends on
 
-Identify the set cut out by $\chi(2-a)=\chi(2+a)=1$ with the image of the roots of unity $u\in\overline{\mathbb F}_q$ satisfying $u^{2m}=1$ and $u\ne\pm1$ under $u\mapsto u+u^{-1}$. For $m>1$, establish the second-kind evaluation
-
-$$E_{m-1}(u+u^{-1})=\frac{u^m-u^{-m}}{u-u^{-1}}$$
-
-at these points to show that the images are roots of $E_{m-1}$. For $m=1$ the image is empty and $E_0=1$.
+- [Two inverse-pair images cover the finite field](inverse-pair-cover.md) to write each element of $\mathbb F_q$ as $u+u^{-1}$ with $u^{q-1}=1$ or $u^{q+1}=1$.
+- [When two inverse pairs have the same sum](inverse-pair-fibres.md) to count the images.
+- [Euler's criterion for nonzero squares in a finite field of odd characteristic](../../../FieldTheory/finite-fields/berlekamp-algebra-and-factorization/finite-field-is-square-iff-pow.md) for the values of $\chi$.
 
 ## Sources
 
