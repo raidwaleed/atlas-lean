@@ -71,24 +71,6 @@ open Classical in
 private noncomputable def hits (G : SimpleGraph (I × A)) (X : Finset (I × A)) (s : Finset I)
     (f : I → A) := (reps s f).filter (near G X)
 
-private def MinimalHits (G : SimpleGraph (I × A)) (X : Finset (I × A)) (s : Finset I)
-    (f : I → A) : Prop := ∀ g, independent G s g → hits G X s g ⊆ hits G X s f →
-      hits G X s g = hits G X s f
-
-private theorem minimize [Finite I] [Finite A] (G : SimpleGraph (I × A)) (X : Finset (I × A))
-    (s : Finset I)
-    (f : I → A) (hf : independent G s f) :
-    ∃ g, independent G s g ∧ hits G X s g ⊆ hits G X s f ∧ MinimalHits G X s g := by
-  classical
-  let _ := Fintype.ofFinite I
-  let _ := Fintype.ofFinite A
-  let T := (univ : Finset (I → A)).filter fun g => independent G s g ∧ hits G X s g ⊆ hits G X s f
-  have hn : T.Nonempty := ⟨f, mem_filter.mpr ⟨mem_univ _, hf, Subset.rfl⟩⟩
-  obtain ⟨g,hg,hmin⟩ := exists_min_image T (fun t => (hits G X s t).card) hn
-  obtain ⟨hgi, hgf⟩ := (mem_filter.mp hg).2
-  refine ⟨g, hgi, hgf, fun a hai hag => eq_of_subset_of_card_le hag ?_⟩
-  exact hmin a (mem_filter.mpr ⟨mem_univ _, hai, hag.trans hgf⟩)
-
 -- Updating a single class introduces at most one new representative.
 open Classical in
 private theorem update_member (s : Finset I) (f : I → A) (x v : I × A)
@@ -141,48 +123,40 @@ private theorem swap_loses_hit {G : SimpleGraph (I × A)} {X : Finset (I × A)} 
 private theorem near_mono {G : SimpleGraph (I × A)} {X Z : Finset (I × A)} {v : I × A}
     (hs : X ⊆ Z) : near G X v → near G Z v := fun ⟨u, hu, h⟩ => ⟨u, hs hu, h⟩
 
--- Minimizing after inserting `x` can only shrink the old hits; their previous minimality
--- forces equality, even though the partial transversal itself may change.
 open Classical in
-private theorem preserve_hits {G : SimpleGraph (I × A)} {X : Finset (I × A)} {s : Finset I}
-    {x : I × A} {f g : I → A} (hmin : MinimalHits G X s f) (hg : independent G s g)
-    (hnew : hits G (insert x X) s g ⊆ hits G (insert x X) s f) :
-    hits G X s g = hits G X s f := by
-  apply hmin g hg
-  intro v hv
-  obtain ⟨hr, hn⟩ := mem_hits.mp hv
-  have hr' := (mem_hits.mp (hnew (mem_hits.mpr ⟨hr, near_mono (subset_insert ..) hn⟩))).1
-  exact mem_hits.mpr ⟨hr', hn⟩
+/-- Enlarging the candidate set from `X` to a superset `Z` keeps every hit of `f` on `s`. -/
+private theorem hits_mono {G : SimpleGraph (I × A)} {X Z : Finset (I × A)} (hs : X ⊆ Z)
+    (s : Finset I) (f : I → A) : hits G X s f ⊆ hits G Z s f :=
+  monotone_filter_right _ fun _ _ => near_mono hs
 
 open Classical in
-private theorem grow [Finite I] [Finite A] {G : SimpleGraph (I × A)} {s : Finset I} {root : I}
+private theorem grow {G : SimpleGraph (I × A)} {s : Finset I} {root : I}
     (hno : ¬ ∃ f, independent G (insert root s) f) {X : Finset (I × A)} {f : I → A}
-    (hf : independent G s f) (hm : MinimalHits G X s f) (x : I × A)
+    (hm : MinimalFor (independent G s) (hits G X s) f) (x : I × A)
     (hc : x.1 = root ∨ ∃ y ∈ hits G X s f, y.1 = x.1)
     (hX : ¬ near G X x) (hY : ¬ near G (hits G X s f) x) :
-    ∃ g, independent G s g ∧ MinimalHits G (insert x X) s g ∧
+    ∃ g, MinimalFor (independent G s) (hits G (insert x X) s) g ∧
       hits G X s f ⊂ hits G (insert x X) s g := by
-  classical
-  obtain ⟨g, hg, hsub, hmin⟩ := minimize G (insert x X) s f hf
-  have hold := preserve_hits hm hg hsub
-  have hsub' : hits G X s f ⊆ hits G (insert x X) s g := by
-    rw [← hold]
-    intro v hv
-    obtain ⟨hr, hn⟩ := mem_hits.mp hv
-    exact mem_hits.mpr ⟨hr, near_mono (subset_insert ..) hn⟩
-  refine ⟨g, hg, hmin, Finset.ssubset_iff_subset_ne.mpr ⟨hsub', ?_⟩⟩
-  intro heq
+  obtain ⟨g, ⟨hg, hsub⟩, hmin⟩ := exists_minimalFor_of_wellFoundedLT
+    (fun g => independent G s g ∧ hits G (insert x X) s g ⊆ hits G (insert x X) s f)
+    (hits G (insert x X) s) ⟨f, hm.1, Subset.rfl⟩
+  -- Minimizing after inserting `x` can only shrink the old hits; their previous minimality
+  -- forces equality, even though the partial transversal itself may change.
+  have hle : hits G X s g ⊆ hits G X s f := fun v hv => mem_hits.mpr
+    ⟨(mem_hits.mp (hsub (hits_mono (subset_insert ..) s g hv))).1, (mem_hits.mp hv).2⟩
+  have hold := hle.antisymm (hm.2 hg hle)
+  refine ⟨g, ⟨hg, fun a ha hag => hmin ⟨ha, hag.trans hsub⟩ hag⟩,
+    Finset.ssubset_iff_subset_ne.mpr ⟨hold ▸ hits_mono (subset_insert ..) s g, fun heq => ?_⟩⟩
   have hn : ¬ near G (reps s g) x := by
     rintro ⟨v, hv, ha⟩
-    have ht : v ∈ hits G (insert x X) s g := mem_hits.mpr ⟨hv, x, mem_insert_self .., ha.symm⟩
-    exact hY ⟨v, heq.symm ▸ ht, ha⟩
+    exact hY ⟨v, heq ▸ mem_hits.mpr ⟨hv, x, mem_insert_self .., ha.symm⟩, ha⟩
   have hswap := independent_insert hg hn
   rcases hc with hr | ⟨y, hy, hcol⟩
   · exact hno ⟨_, hr ▸ hswap⟩
   · have hxs : x.1 ∈ s := hcol ▸ (mem_reps.mp (mem_hits.mp hy).1).1
     rw [insert_eq_of_mem hxs] at hswap
     have strict := swap_loses_hit (hold.symm ▸ hy) hcol hX
-    exact strict.ne ((hm _ hswap (strict.subset.trans hold.le)).trans hold.symm)
+    exact strict.2 (hle.trans (hm.2 hswap (strict.subset.trans hle)))
 
 open Classical in
 private theorem escape [Fintype I] [Fintype A] [Nonempty A] (G : SimpleGraph (I × A))
@@ -209,22 +183,15 @@ private theorem escape [Fintype I] [Fintype A] [Nonempty A] (G : SimpleGraph (I 
   have hD : D.card ≤ 2 * Y.card := (card_union_le ..).trans (by dsimp [Y]; omega)
   let T := C ×ˢ (univ : Finset A)
   let N := D.biUnion (fun v => G.neighborFinset v)
-  have hN : N.card * 2 ≤ D.card * Fintype.card A := by
-    calc
-      _ ≤ (∑ v ∈ D, (G.neighborFinset v).card) * 2 :=
-        Nat.mul_le_mul_right 2 card_biUnion_le
-      _ = ∑ v ∈ D, 2 * (G.neighborFinset v).card := by
-        simp only [Nat.mul_two, Nat.two_mul, sum_add_distrib]
-      _ ≤ ∑ _v ∈ D, Fintype.card A := sum_le_sum (fun v _ => hdeg v)
-      _ = _ := by simp
-  have hT : T.card = (Y.card + 1) * Fintype.card A := by simp [T, hC]
-  have hns : ¬ T ⊆ N := by
-    intro h
-    have hs := Nat.mul_le_mul_right 2 (card_le_card h)
-    have hd := Nat.mul_le_mul_right (Fintype.card A) hD
-    have hn : 0 < Fintype.card A := Fintype.card_pos
-    nlinarith only [hT, hs, hN, hd, hn, congrArg (fun i => 2 * i) hT]
-  obtain ⟨x, hx, hn⟩ := not_subset.mp hns
+  have hlt : N.card < T.card := calc
+    _ ≤ D.card * (Fintype.card A / 2) :=
+      card_biUnion_le_card_mul _ _ _ fun v _ => by have := hdeg v; omega
+    _ ≤ Y.card * (2 * (Fintype.card A / 2)) := by
+      rw [← mul_assoc, mul_comm Y.card]
+      exact Nat.mul_le_mul_right _ hD
+    _ ≤ Y.card * Fintype.card A := Nat.mul_le_mul_left _ (Nat.mul_div_le ..)
+    _ < T.card := by simp [T, hC, Fintype.card_pos]
+  obtain ⟨x, hx, hn⟩ := exists_mem_notMem_of_card_lt_card hlt
   have hcol := (mem_product.mp hx).1
   have hfree : ¬ near G D x := by
     rintro ⟨v,hv,ha⟩
@@ -242,55 +209,38 @@ private theorem independent_transversal [Fintype I] [Fintype A] [Nonempty A]
   | empty => exact ⟨fun _ => Classical.arbitrary A, by simp [independent, reps]⟩
   | @insert root s hr ih =>
     by_contra hno
-    obtain ⟨f₀, h₀⟩ := ih
-    let state (p : Finset (I × A) × (I → A)) : Prop :=
-      independent G s p.2 ∧ MinimalHits G p.1 s p.2 ∧ p.1.card ≤ (hits G p.1 s p.2).card
-    let T := (univ : Finset (Finset (I × A) × (I → A))).filter state
-    have hn : T.Nonempty := by
-      obtain ⟨g, hg, _, hmin⟩ := minimize G ∅ s f₀ h₀
-      exact ⟨(∅,g), mem_filter.mpr ⟨mem_univ _, hg, hmin, by simp⟩⟩
-    obtain ⟨⟨X,f⟩, hp, hmax⟩ := exists_max_image T (fun p => (hits G p.1 s p.2).card) hn
-    obtain ⟨hf,hm,hxy⟩ := (mem_filter.mp hp).2
-    obtain ⟨x,hc,hX,hY⟩ := escape G hdeg hr X f hxy
-    obtain ⟨g,hg,hm',hlt⟩ := grow hno hf hm x hc hX hY
-    have hsmall := card_lt_card hlt
-    change (hits G X s f).card < (hits G (insert x X) s g).card at hsmall
-    have hi := card_insert_le x X
-    have hgood : (insert x X, g) ∈ T :=
-      mem_filter.mpr ⟨mem_univ _, hg, hm', by dsimp at hxy ⊢; omega⟩
-    exact (Nat.not_le_of_lt hsmall) (hmax _ hgood)
+    let T := {p : Finset (I × A) × (I → A) |
+      MinimalFor (independent G s) (hits G p.1 s) p.2 ∧ p.1.card ≤ (hits G p.1 s p.2).card}
+    have hn : T.Nonempty :=
+      have ⟨g, hg⟩ := exists_minimalFor_of_wellFoundedLT _ (hits G ∅ s) ih
+      ⟨(∅, g), hg, Nat.zero_le _⟩
+    obtain ⟨⟨X, f⟩, ⟨hm, hxy⟩, hmax⟩ :=
+      T.toFinite.exists_maximalFor (fun p => (hits G p.1 s p.2).card) T hn
+    obtain ⟨x, hc, hX, hY⟩ := escape G hdeg hr X f hxy
+    obtain ⟨g, hm', hlt⟩ := grow hno hm x hc hX hY
+    have hcard := card_lt_card hlt
+    exact hcard.not_ge (hmax (j := (insert x X, g))
+      ⟨hm', (card_insert_le x X).trans ((Nat.succ_le_succ hxy).trans hcard)⟩ hcard.le)
 
 end Transversals
 
 private def missingAcross {r n : ℕ} (G : SimpleGraph (Fin r × Fin n)) :
-    SimpleGraph (Fin r × Fin n) where
-  Adj u v := u.1 ≠ v.1 ∧ ¬ G.Adj u v
-  symm := ⟨fun _ _ h => ⟨h.1.symm, fun a => h.2 a.symm⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
+    SimpleGraph (Fin r × Fin n) := (⊤ : SimpleGraph (Fin r)).comap Prod.fst \ G
 
 open Classical in
 private theorem cross_count {r n : ℕ} (G : SimpleGraph (Fin r × Fin n))
     (hg : ∀ u v, G.Adj u v → u.1 ≠ v.1) (u : Fin r × Fin n) :
     ((missingAcross G).neighborFinset u).card + (G.neighborSet u).ncard = (r - 1) * n := by
   classical
-  let M := (missingAcross G).neighborFinset u
-  let N := G.neighborFinset u
-  have memM (v) : v ∈ M ↔ u.1 ≠ v.1 ∧ ¬ G.Adj u v := (missingAcross G).mem_neighborFinset u v
-  have memN (v) : v ∈ N ↔ G.Adj u v := G.mem_neighborFinset u v
-  have hd : Disjoint M N := disjoint_left.mpr fun v hv hw => (memM v).mp hv |>.2 ((memN v).mp hw)
-  have hu : M ∪ N = (univ.erase u.1) ×ˢ (univ : Finset (Fin n)) := by
+  have hM : (missingAcross G).neighborFinset u =
+      ((univ.erase u.1) ×ˢ (univ : Finset (Fin n))) \ G.neighborFinset u := by
     ext v
-    simp only [mem_union, mem_product, mem_erase, mem_univ, and_true, memM, memN]
-    constructor
-    · exact fun h => (h.elim And.left (hg u v)).symm
-    · intro h
-      by_cases ha : G.Adj u v
-      · exact Or.inr ha
-      · exact Or.inl ⟨h.symm,ha⟩
-  have hn : (G.neighborSet u).ncard = N.card := by
-    rw [← G.coe_neighborFinset, Set.ncard_coe_finset]
-  change M.card + _ = _
-  rw [hn, ← card_union_of_disjoint hd, hu, card_product, card_erase_of_mem (mem_univ u.1)]
+    rw [mem_neighborFinset]
+    simp [missingAcross, eq_comm]
+  have hs : G.neighborFinset u ⊆ (univ.erase u.1) ×ˢ (univ : Finset (Fin n)) :=
+    fun v hv => by simpa using (hg u v ((G.mem_neighborFinset u v).mp hv)).symm
+  rw [← G.coe_neighborFinset, Set.ncard_coe_finset, hM, card_sdiff_add_card_eq_card hs,
+    card_product, card_erase_of_mem (mem_univ u.1)]
   simp
 
 /-- Haxell's no-slack multipartite clique bound. In the complement across different parts,
