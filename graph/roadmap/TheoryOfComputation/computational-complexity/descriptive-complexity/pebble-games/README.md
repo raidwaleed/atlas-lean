@@ -18,6 +18,7 @@ player II must first commit to a bijection. Both games use the same local-isomor
 - [Equivalence in $k$-variable counting logic](counting-equivalence.md)
 - [Coordinatewise $k$-dimensional Weisfeiler–Leman refinement](coordinate-refinement.md)
 - [Finite-variable logic, pebble games and refinement](logical-characterizations/README.md)
+- [Extension counts in the weak bijective game](extension-counts-in-the-weak-bijective-game.md)
 
 ## Comparisons and strictness
 
@@ -41,6 +42,8 @@ pair is marked for removal before choosing the bijection. The
 [intermediate level](../isomorphism-relaxations/real-half-levels.md) adds continuity at level
 $k$ but not compatibility at that level. See its
 [counting-logic characterization](../isomorphism-relaxations/counting-half-level.md).
+
+- [A real solution of level $k-1$ from weak bijective play](real-solution-from-weak-bijective-play.md)
 
 For the comparison without counting, see the
 [intermediate Boolean system](../isomorphism-relaxations/plain-half-level.md) and the

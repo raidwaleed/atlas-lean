@@ -22,13 +22,15 @@ is marked for removal before choosing the bijection.
 - [A marked-coordinate bijection preserving the pre-removal graph test](a-marked-coordinate-bijection-preserving-the-pre-removal-graph-test.md), for winning from a positive tuple position when $k\ge3$.
 - [Where weak bijective equivalence lies](../pebble-games/counting-interleaving.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-counting.md)
-- The extension counts for weak game classes and the verification of the assignment by class sizes.
+- [Extension counts in the weak bijective game](../pebble-games/extension-counts-in-the-weak-bijective-game.md), for the passage to smaller positions
+- [A real solution of level $k-1$ from weak bijective play](../pebble-games/real-solution-from-weak-bijective-play.md), for the reverse implication
 
 ## Expansion
 
-Treat the two-pebble case separately. For higher levels split the reverse implication
-into the one-round class counts in (10), the assignment in (11) and the two-round counts
-in (12) used for compatibility.
+The reverse implication has two pages, listed above: the counts of extensions of equivalent tuples, with and without adjacency, and the
+solution given by the sizes of the classes. They cover all $k\ge2$. For the other implication the case $k=2$ follows from the pages on two variables, and
+the case $k\ge3$ from the page on positive entries, as a solution has a positive entry at some set that extends the empty one. No
+further steps need pages here.
 
 ## Sources
 
