@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Poisson limit for the number of fixed points of a uniform random permutation
-2. Goncharov's central limit theorem for the number of cycles of a random permutation
-3. Beta limit of the proportion of a colour in Pólya's urn
-4. Limit laws for the number of empty boxes when balls are thrown uniformly at random
-5. Hammersley's limit constant for the longest increasing subsequence by subadditivity
-6. Baik–Deift–Johansson theorem on the fluctuations of the longest increasing subsequence
+- Poisson limit for the number of fixed points of a uniform random permutation: [Fixed Points](../../permutations/permutation-statistics/tendsto-card-fixed-points-eq-div-factori.md), as the limit of each point probability
+- Goncharov's central limit theorem for the number of cycles of a random permutation: [Goncharov's central limit theorem for the number of cycles of a random permutation](goncharov-cycle-count-clt.md)
+- Beta limit of the proportion of a colour in Pólya's urn: [Beta limit of the proportion of a colour in Pólya's urn with two colours of positive initial mass](polya-urn-beta-limit.md)
+- Hammersley's limit constant for the longest increasing subsequence by subadditivity: [Hammersley's limit constant for the longest increasing subsequence of a random permutation](hammersley-limit-constant.md), as a limit in probability
+- Baik–Deift–Johansson theorem on the fluctuations of the longest increasing subsequence: [Baik-Deift-Johansson theorem on longest increasing subsequences](../../../Probability/random-matrix-theory/fluctuations-and-combinatorial-limits/baik-deift-johansson-longest-increasing-subsequence.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Limit laws for the number of empty boxes when balls are thrown uniformly at random; a part, a special case or a related result is on [Two-scale joint law](../../../Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/window-law.md)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
