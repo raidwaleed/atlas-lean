@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Additive.ChuMSTDFamilies
 import Mathlib.Data.Int.Interval
+import Mathlib.Tactic.IntervalCases
 import Lean.Elab.Tactic.Omega
 
 /-! # Decreasing-block Chu MSTD family -/
@@ -71,6 +72,12 @@ private theorem mem_run' (a b r x : ℤ) :
   rw [mem_run]
   omega
 
+private theorem mem_add_of_runs {S : Finset ℤ} {a b c d r s x : ℤ}
+    (hr : run a b r ⊆ S) (hs : run c d s ⊆ S) (hab : a ≤ b) (hcd : c ≤ d)
+    (hx : a + c + (r + s) / 4 ≤ x / 4 ∧ x / 4 ≤ b + d + (r + s) / 4 ∧ x % 4 = (r + s) % 4) :
+    x ∈ S + S :=
+  Finset.add_subset_add hr hs (by rwa [run_add a b c d r s hab hcd, mem_run'])
+
 private def family (k t u : ℤ) : Finset ℤ :=
   run 0 1 0 ∪ run (k + 3) (k + 3) 0 ∪ run (2 * k + 4) (2 * k + 4 + t) 0 ∪
     run 0 (2 * k + 4 + u) 1 ∪ run 0 0 2 ∪ run (2 * k + 4) (2 * k + 4) 2
@@ -83,59 +90,38 @@ private theorem family_add (k t u : ℤ) (hk : 1 ≤ k) (ht : 0 ≤ t) (ht' : t 
           run (4 * k + 8) (4 * k + 9 + t) 0 ∪
             run 0 (4 * k + 8 + t + u) 1 ∪ run 0 (4 * k + 8 + t + u) 2 ∪
               run 0 (4 * k + 8 + u) 3 := by
-  unfold family
-  simp (disch := omega) only [Finset.union_add, Finset.add_union, run_add]
-  ext x
-  simp only [Finset.mem_union, mem_run', or_assoc]
-  constructor
-  · intro h
-    rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-      h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-      omega
-  · intro h
+  apply Finset.Subset.antisymm
+  · simp (disch := omega) only [family, Finset.union_add, Finset.add_union, run_add]
+    intro x
+    simp only [Finset.mem_union, mem_run', or_imp]
+    repeat' apply And.intro
+    all_goals omega
+  · -- Keep the sumset unexpanded and choose the two contributing runs by residue.
+    generalize hS : family k t u = S
+    have sub : family k t u ⊆ S := hS.le
+    simp only [family, Finset.union_subset_iff] at sub
+    obtain ⟨⟨⟨⟨⟨lo₀, mid₀⟩, hi₀⟩, ones⟩, lo₂⟩, hi₂⟩ := sub
+    intro x h
+    simp only [Finset.mem_union, mem_run', or_assoc] at h
     rcases h with h | h | h | h | h | h | h | h
-    · left
-      omega
-    · right
-      left
-      omega
+    · apply mem_add_of_runs lo₀ lo₀ <;> omega
+    · apply mem_add_of_runs lo₀ mid₀ <;> omega
     · by_cases hx : x = 4 * (2 * k + 6)
-      · iterate 7 right
-        left
-        omega
-      · iterate 2 right
-        left
-        omega
-    · iterate 8 right
-      left
-      omega
+      · apply mem_add_of_runs mid₀ mid₀ <;> omega
+      · apply mem_add_of_runs lo₀ hi₀ <;> omega
+    · apply mem_add_of_runs mid₀ hi₀ <;> omega
     · by_cases hx : x = 4 * (4 * k + 9)
-      · iterate 35 right
-        omega
-      · iterate 14 right
-        left
-        omega
+      · apply mem_add_of_runs hi₂ hi₂ <;> omega
+      · apply mem_add_of_runs hi₀ hi₀ <;> omega
     · by_cases hx : x ≤ 4 * (2 * k + 5 + u) + 1
-      · iterate 3 right
-        left
-        omega
-      · iterate 15 right
-        left
-        omega
+      · apply mem_add_of_runs lo₀ ones <;> omega
+      · apply mem_add_of_runs hi₀ ones <;> omega
     · by_cases hx : x ≤ 4 * (4 * k + 8 + 2 * u) + 2
-      · iterate 21 right
-        left
-        omega
-      · iterate 17 right
-        left
-        omega
+      · apply mem_add_of_runs ones ones <;> omega
+      · apply mem_add_of_runs hi₀ hi₂ <;> omega
     · by_cases hx : x ≤ 4 * (2 * k + 4 + u) + 3
-      · iterate 22 right
-        left
-        omega
-      · iterate 23 right
-        left
-        omega
+      · apply mem_add_of_runs ones lo₂ <;> omega
+      · apply mem_add_of_runs ones hi₂ <;> omega
 
 private def differenceRuns (k t u : ℤ) : Finset ℤ :=
   run (-2 * k - 4 - t) (2 * k + 4 + t) 0 ∪
@@ -150,11 +136,10 @@ private theorem family_sub_subset (k t u : ℤ) (hk : 1 ≤ k) (ht : 0 ≤ t) (h
     family k t u - family k t u ⊆ differenceRuns k t u := by
   unfold family differenceRuns
   simp (disch := omega) only [Finset.union_sub, Finset.sub_union, run_sub]
-  intro x h
-  simp only [Finset.mem_union, mem_run', or_assoc] at h ⊢
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-    omega
+  intro x
+  simp only [Finset.mem_union, mem_run', or_imp]
+  repeat' apply And.intro
+  all_goals omega
 
 private theorem card_differenceRuns (k t u : ℤ) (hk : 1 ≤ k) (hu : 0 ≤ u) (hut : u ≤ t) :
     ((differenceRuns k t u).card : ℤ) = 12 * k + 37 + 4 * t + 2 * u := by
@@ -183,42 +168,24 @@ private theorem replicate_four (m : ℕ) (a : ℤ) (l : List ℕ) :
     setOfConsecutiveDifferences a (List.replicate m 4 ++ l) =
       run 0 ((m : ℤ) - 1) a ∪ setOfConsecutiveDifferences (a + 4 * m) l := by
   induction m generalizing a with
-  | zero =>
-      ext x
-      simp [mem_run]
-      omega
+  | zero => simp [run]
   | succ m ih =>
-      rw [List.replicate_succ, List.cons_append, setOfConsecutiveDifferences, ih]
-      simp only [Nat.cast_ofNat]
-      have he : a + 4 + 4 * (m : ℤ) = a + 4 * ((m + 1 : ℕ) : ℤ) := by omega
-      rw [he]
-      simp only [Int.natCast_add, Nat.cast_one]
-      rw [← Finset.insert_union]
-      congr 1
-      ext x
-      simp only [Finset.mem_insert, mem_run]
-      omega
+    rw [List.replicate_succ, List.cons_append, setOfConsecutiveDifferences, ih, Nat.cast_ofNat,
+      show a + 4 + 4 * (m : ℤ) = a + 4 * ((m + 1 : ℕ) : ℤ) by omega, ← Finset.insert_union]
+    congr 1
+    ext x
+    simp only [Finset.mem_insert, mem_run]
+    omega
 
 private theorem family_shape (k t u : ℕ) (ht : t ≤ 1) (hu : u ≤ t) :
     setOfConsecutiveDifferences 0
       ([1, 1, 2] ++ chuBlock (k + 1) ++ chuBlock k ++
         ([1, 1] ++ List.replicate t 2 ++ List.replicate u 1)) = family k t u := by
-  have htc : t = 0 ∨ t = 1 := by omega
-  rcases htc with rfl | rfl
-  · have hue : u = 0 := by omega
-    subst u
-    ext x
+  interval_cases t <;> interval_cases u <;> ext x <;>
     simp only [chuBlock, List.append_assoc, List.cons_append, List.nil_append,
-      List.replicate_zero, setOfConsecutiveDifferences, replicate_four, family,
-      Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, mem_run,
-      Int.natCast_add, Nat.cast_one, Nat.cast_ofNat]
-    omega
-  · have huc : u = 0 ∨ u = 1 := by omega
-    rcases huc with rfl | rfl <;> ext x <;>
-      simp only [chuBlock, List.append_assoc, List.cons_append, List.nil_append,
-        List.replicate_zero, List.replicate_one, setOfConsecutiveDifferences,
-        replicate_four, family, Finset.mem_union, Finset.mem_insert,
-        Finset.mem_singleton, mem_run, Int.natCast_add, Nat.cast_one, Nat.cast_ofNat] <;> omega
+      List.replicate_zero, List.replicate_one, setOfConsecutiveDifferences, replicate_four,
+      family, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, mem_run,
+      Int.natCast_add, Nat.cast_one, Nat.cast_ofNat] <;> omega
 
 private theorem tail_mstd (k t u : ℕ) (hk : 0 < k) (ht : t ≤ 1) (hu : u ≤ t) :
     let A := setOfConsecutiveDifferences 0
