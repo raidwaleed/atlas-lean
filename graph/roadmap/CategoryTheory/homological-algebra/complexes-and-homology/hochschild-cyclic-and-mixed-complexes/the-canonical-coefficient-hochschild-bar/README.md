@@ -8,7 +8,6 @@
 - [Bimodule Algebra](bimodule-algebra.md)
 - [Bar K](bar-k.md)
 - [Bar](bar.md)
-- [Fin Succ Sum Equiv](fin-succ-sum-equiv.md)
 - [Tensor Power Zero Equiv](tensor-power-zero-equiv.md)
 - [Tensor Power Cons Equiv](tensor-power-cons-equiv.md)
 - [Coefficient Underlying Iso](coefficient-underlying-iso.md)
