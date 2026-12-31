@@ -56,11 +56,12 @@ finite field of characteristic two, and the map is linear.
 
 ## References
 
-This refutation follows from the counterexample to Kaplansky's direct finiteness conjecture
-(OpenAI, manuscript dated 23 September 2026, not read; unverified; exposition and proof followed
-here: A. Jaikin-Zapirain, arXiv:2611.08268, §3), since over a finite field a failure of direct
-finiteness gives an injective cellular automaton that isn't surjective. This proof makes no claim
-of independence or priority.
+The first disproof of Gottschalk's surjunctivity conjecture itself is claimed in OpenAI,
+*A Counterexample to Kaplansky's Direct-Finiteness Conjecture in Characteristic Two*
+(manuscript dated 23 September 2026, not read; unverified; exposition and proof followed here:
+A. Jaikin-Zapirain, arXiv:2611.08268, §3). Over a finite field, a failure of Kaplansky's direct
+finiteness conjecture yields an injective non-surjective cellular automaton. This proof makes no
+claim of independence or priority.
 
 Source: W. Gottschalk, Some general dynamical notions, in Recent Advances in Topological Dynamics,
 Lecture Notes in Math. 318, Springer, 1973, 120–125, https://doi.org/10.1007/BFb0061728.
