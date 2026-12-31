@@ -69,21 +69,10 @@ private instance instPreservesHomologyModuleSpecΓ :
 
 variable {X : Scheme.{u}} (f : X ⟶ Spec (.of K))
 
--- The sections of a direct image over the spectrum of a field.
-private def pushSecEquiv (M : X.Modules) :
-    (moduleSpecΓFunctor (R := .of K)).obj ((Scheme.Modules.pushforward f).obj M) ≃ₗ[K]
-      Sec f M where
-  toFun s := s
-  invFun s := s
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 -- The sections of direct images over the spectrum of a field, naturally in the sheaf.
 private def pushSecIso : Scheme.Modules.pushforward f ⋙ moduleSpecΓFunctor (R := .of K) ≅
     sectionsFunctor f :=
-  NatIso.ofComponents (fun M ↦ (pushSecEquiv f M).toModuleIso) fun _ ↦ rfl
+  NatIso.ofComponents (fun M ↦ (LinearEquiv.refl K (Sec f M)).toModuleIso) fun _ ↦ rfl
 
 end Point
 
@@ -101,15 +90,6 @@ private def homologyIsoOfQIso {C D : CochainComplex A ℤ}
     (DerivedCategory.homologyFunctor A n).mapIso e ≪≫
       (DerivedCategory.homologyFunctorFactors A n).app D
 
-variable {B : Type*} [Category B] [Abelian B] (G : A ⥤ B) [G.PreservesZeroMorphisms]
-  [G.PreservesHomology]
-
-omit [HasDerivedCategory A] in
--- An exact functor commutes with homology.
-private def mapComplexHomologyIso (C : CochainComplex A ℤ) (n : ℤ) :
-    ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj C).homology n ≅ G.obj (C.homology n) :=
-  (C.sc n).mapHomologyIso G
-
 end Derived
 
 /-! ### Euler characteristics of bounded complexes -/
@@ -117,12 +97,6 @@ end Derived
 section Euler
 
 open BoundedProjectiveDeterminants ModelIntersectionDegrees
-
--- The sign of an integer degree.
-private abbrev sgn (i : ℤ) : ℤ := (i.negOnePow : ℤ)
-
-private theorem sgn_succ (i : ℤ) : sgn (i + 1) = -sgn i := by
-  rw [sgn, Int.negOnePow_succ, Units.val_neg]
 
 variable {K : Type} [Field K] (C : BoundedProjectiveDeterminants.Complex K)
 
@@ -133,87 +107,60 @@ private theorem finrank_X (i : ℤ) : (Module.finrank K (C.cochain.X i) : ℤ) =
     Module.finrank K (C.cochain.homology i) + rk C i + rk C (i + 1) := by
   let S := C.cochain.sc' (i - 1) i (i + 1)
   have : Module.Finite K S.X₂ := C.finite i
-  have h := finrank_homology S
-  have e : C.cochain.homology i ≅ S.homology :=
-    ShortComplex.homologyMapIso (C.cochain.isoSc' _ _ _ (by simp) (by simp))
-  have h₁ : Module.finrank K S.homology = Module.finrank K (C.cochain.homology i) :=
-    e.symm.toLinearEquiv.finrank_eq
-  have h₂ : rk C (i + 1) = Module.finrank K (LinearMap.range S.g.hom) := by
-    have (j : ℤ) (hj : j = i) : (Module.finrank K (LinearMap.range (C.cochain.d j (i + 1)).hom) :
-        ℤ) = Module.finrank K (LinearMap.range (C.cochain.d i (i + 1)).hom) := by rw [hj]
-    exact this _ (by ring)
-  have h₃ : rk C i = Module.finrank K (LinearMap.range S.f.hom) := rfl
-  rw [h₂, h₃, ← h₁]
-  exact_mod_cast h.symm
-
-private theorem sum_sgn (a : ℤ) (N : ℕ) : ∑ k ∈ Finset.range N, sgn (a + k) *
-      (Module.finrank K (C.cochain.X (a + k)) : ℤ) =
-    ∑ k ∈ Finset.range N, sgn (a + k) * (Module.finrank K (C.cochain.homology (a + k)) : ℤ) +
-      sgn a * rk C a - sgn (a + N) * rk C (a + N) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih, finrank_X, Nat.cast_succ, ← add_assoc,
-      sgn_succ]
-    ring
-
-private theorem rk_eq_zero_of_isZero {i : ℤ} (h : IsZero (C.cochain.X (i - 1))) : rk C i = 0 := by
-  have h₁ : C.cochain.d (i - 1) i = 0 := h.eq_of_src _ _
-  rw [rk, h₁]
-  simp
-
-private theorem rk_eq_zero_of_isZero' {i : ℤ} (h : IsZero (C.cochain.X i)) : rk C i = 0 := by
-  have h₁ : C.cochain.d (i - 1) i = 0 := h.eq_of_tgt _ _
-  rw [rk, h₁]
-  simp
+  have h₁ : Module.finrank K (C.cochain.homology i) = Module.finrank K S.homology :=
+    (C.cochain.homologyIsoSc' _ _ _ (by simp) (by simp)).toLinearEquiv.finrank_eq
+  rw [rk, rk, add_sub_cancel_right, h₁]
+  exact_mod_cast (finrank_homology S).symm
 
 private theorem finrank_eq_zero_of_isZero {M : ModuleCat.{0} K} (h : IsZero M) :
     Module.finrank K M = 0 := by
   have := ModuleCat.subsingleton_of_isZero h
   exact Module.finrank_zero_of_subsingleton
 
-private theorem boundedEuler_eq_sum (a : ℤ) (N : ℕ)
-    (h : ∀ i : ℤ, i < a ∨ a + N ≤ i → IsZero (C.cochain.X i)) :
-    boundedEuler C = ∑ k ∈ Finset.range N, sgn (a + k) *
-      (Module.finrank K (C.cochain.X (a + k)) : ℤ) := by
-  classical
-  let g (i : ℤ) : ℤ := sgn i * (Module.finrank K (C.cochain.X i) : ℤ)
-  have hg : (fun i : ℤ ↦ if Even i then (Module.finrank K (C.cochain.X i) : ℤ)
-      else -(Module.finrank K (C.cochain.X i) : ℤ)) = g := by
-    funext i
-    by_cases h : Even i
-    · simp only [g, sgn, h, ite_true, Int.negOnePow_even i h, Units.val_one, one_mul]
-    · simp only [g, sgn, h, ite_false, Int.negOnePow_odd i (Int.not_even_iff_odd.1 h),
-        Units.val_neg, Units.val_one, neg_one_mul]
-  let T := (support_finite K C).toFinset
-  have h₁ : boundedEuler C = ∑ i ∈ T, g i := by
-    rw [boundedEuler, hg, degrees]
-    have h₂ := Finset.sort_eq T (· ≤ ·)
-    rw [Finset.sum, ← h₂, Multiset.map_coe, Multiset.sum_coe]
-  have h₂ : ∑ k ∈ Finset.range N, g (a + k) =
-      ∑ i ∈ (Finset.range N).image fun k : ℕ ↦ a + (k : ℤ), g i :=
-    (Finset.sum_image fun k _ l _ hkl ↦ by simpa using hkl).symm
-  rw [h₁]
-  refine Eq.trans ?_ h₂.symm
-  refine Finset.sum_subset (fun i hi ↦ ?_) fun i _ hi ↦ ?_
-  · have hi' : ¬ IsZero (C.cochain.X i) := (support_finite K C).mem_toFinset.1 hi
-    have h₃ := mt (h i) hi'
-    rw [not_or, not_lt, not_le] at h₃
-    refine Finset.mem_image.2 ⟨(i - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
-  · have hi' : IsZero (C.cochain.X i) := by
-      by_contra h₃
-      exact hi ((support_finite K C).mem_toFinset.2 h₃)
-    simp only [g]
-    rw [finrank_eq_zero_of_isZero hi', Nat.cast_zero, mul_zero]
+/-- Let `C` be a bounded cochain complex of finite-dimensional vector spaces over a field `K`. If an
+integer-valued function `g` of the degree vanishes in every degree in which the term of `C` is zero,
+then the function that sends `i` to `(-1) ^ i * g i` has finite support. -/
+private theorem hasFiniteSupport_negOnePow_mul {g : ℤ → ℤ}
+    (h : ∀ i, IsZero (C.cochain.X i) → g i = 0) :
+    (fun i : ℤ ↦ (i.negOnePow : ℤ) * g i).HasFiniteSupport :=
+  (support_finite K C).subset fun i hi h₀ ↦ hi (by simp only [h i h₀, mul_zero])
 
--- The Euler number of a bounded complex is the alternating sum of the dimensions of its
--- homology.
-private theorem boundedEuler_eq_homology (a : ℤ) (N : ℕ)
-    (h : ∀ i : ℤ, i < a ∨ a + N ≤ i → IsZero (C.cochain.X i)) :
-    boundedEuler C = ∑ k ∈ Finset.range N, sgn (a + k) *
-      (Module.finrank K (C.cochain.homology (a + k)) : ℤ) := by
-  rw [boundedEuler_eq_sum C a N h, sum_sgn, rk_eq_zero_of_isZero C (h _ (Or.inl (by omega))),
-    rk_eq_zero_of_isZero' C (h _ (Or.inr le_rfl)), mul_zero, add_zero, mul_zero, sub_zero]
+/-- Let `C` be a bounded cochain complex of finite-dimensional vector spaces over a field `K`. The
+Euler number of `C` is the sum over all integers `i` of `(-1) ^ i` times the dimension of the term
+of `C` in degree `i`. -/
+private theorem boundedEuler_eq_finsum : boundedEuler C =
+    ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * (Module.finrank K (C.cochain.X i) : ℤ) := by
+  have h : (fun i : ℤ ↦ (i.negOnePow : ℤ) * (Module.finrank K (C.cochain.X i) : ℤ)).support ⊆
+      (support_finite K C).toFinset := fun i hi ↦ (support_finite K C).mem_toFinset.2 fun h₀ ↦
+    hi (by simp only [finrank_eq_zero_of_isZero h₀, Nat.cast_zero, mul_zero])
+  rw [finsum_eq_sum_of_support_subset _ h, boundedEuler, degrees,
+    ← List.sum_toFinset _ (Finset.sort_nodup _ _), Finset.sort_toFinset]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  split_ifs with hi
+  · rw [Int.negOnePow_even i hi, Units.val_one, one_mul]
+  · rw [Int.negOnePow_odd i (Int.not_even_iff_odd.1 hi), Units.val_neg, Units.val_one, neg_one_mul]
+
+/-- Let `C` be a bounded cochain complex of finite-dimensional vector spaces over a field `K`. The
+Euler number of `C` is the sum over all integers `i` of `(-1) ^ i` times the dimension of the
+homology of `C` in degree `i`. -/
+private theorem boundedEuler_eq_homology : boundedEuler C =
+    ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * (Module.finrank K (C.cochain.homology i) : ℤ) := by
+  let g (i : ℤ) : ℤ := (i.negOnePow : ℤ) * rk C i
+  have hg : g.HasFiniteSupport := hasFiniteSupport_negOnePow_mul C fun i h ↦ by
+    rw [rk, h.eq_of_tgt (C.cochain.d (i - 1) i) 0]
+    simp
+  have hX := hasFiniteSupport_negOnePow_mul C fun i h ↦
+    Nat.cast_eq_zero.2 (finrank_eq_zero_of_isZero h)
+  have hh := hasFiniteSupport_negOnePow_mul C fun i h ↦ Nat.cast_eq_zero.2
+    (finrank_eq_zero_of_isZero (HomologicalComplex.ExactAt.of_isZero h).isZero_homology)
+  have hg' : (fun i ↦ g (i + 1)).HasFiniteSupport :=
+    Set.Finite.preimage (add_left_injective (1 : ℤ)).injOn hg
+  have e : ∑ᶠ i, g (i + 1) = ∑ᶠ i, g i := finsum_comp_equiv (Equiv.addRight (1 : ℤ))
+  rw [boundedEuler_eq_finsum, ← add_left_inj (∑ᶠ i, g i), ← finsum_add_distrib hh hg, ← e,
+    ← finsum_add_distrib hX hg']
+  refine finsum_congr fun i ↦ ?_
+  simp only [g, finrank_X, Int.negOnePow_succ, Units.val_neg]
+  ring
 
 end Euler
 
@@ -248,8 +195,8 @@ private def presentationHomologyIso (I : InjectiveResolution E) (n : ℤ) :
         (ComplexShape.up ℤ)).app P.complex.cochain
   let e₃ : (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj J ≅ secComplex f I :=
     (NatIso.mapHomologicalComplex (pushSecIso f) (ComplexShape.up ℤ)).app I.cochainComplex
-  exact (HomologicalComplex.homologyMapIso e₂ n) ≪≫ mapComplexHomologyIso G T n ≪≫
-    G.mapIso (homologyIsoOfQIso e₁ n) ≪≫ (mapComplexHomologyIso G J n).symm ≪≫
+  exact (HomologicalComplex.homologyMapIso e₂ n) ≪≫ (T.sc n).mapHomologyIso G ≪≫
+    G.mapIso (homologyIsoOfQIso e₁ n) ≪≫ ((J.sc n).mapHomologyIso G).symm ≪≫
       HomologicalComplex.homologyMapIso e₃ n
 
 /-- **Euler number of a presentation of the derived direct image.** Assume that derived pullbacks
@@ -261,35 +208,17 @@ derived direct image of `E` (`AffinePresentation`). Then the sum over the degree
 times the dimension of the term of `C` in degree `i` is the Euler characteristic of `E` (`chi`). -/
 theorem boundedEuler_presentation : boundedEuler P.complex = chi f E := by
   let I := injectiveResolution E
-  let C := P.complex
-  obtain ⟨a, b, hab⟩ := C.bounded
-  let A := (-a).toNat
-  let B := (b + 1).toNat
-  have hzero (i : ℤ) (h : i < -(A : ℤ) ∨ (B : ℤ) ≤ i) : IsZero (C.cochain.X i) := hab i (by omega)
-  have hH (n : ℕ) : Module.finrank K (C.cochain.homology (n : ℤ)) = Module.finrank K (H f E n) :=
-    (presentationHomologyIso f E P I n).toLinearEquiv.finrank_eq.trans
-      (nonempty_homology_secComplex f I n).some.finrank_eq
-  have hneg (i : ℤ) (hi : i < 0) : Module.finrank K (C.cochain.homology i) = 0 :=
-    (presentationHomologyIso f E P I i).toLinearEquiv.finrank_eq.trans
-      (finrank_eq_zero_of_isZero (isZero_homology_secComplex f I hi))
-  have hsub (n : ℕ) (hn : n ≥ B) : Subsingleton (H f E n) := by
-    have h₁ : IsZero (C.cochain.homology (n : ℤ)) :=
-      (C.cochain.exactAt_iff_isZero_homology n).1 (HomologicalComplex.ExactAt.of_isZero
-        (hzero n (Or.inr (by exact_mod_cast hn))))
-    have := ModuleCat.subsingleton_of_isZero h₁
-    exact ((presentationHomologyIso f E P I n).toLinearEquiv.trans
-      (nonempty_homology_secComplex f I n).some).symm.injective.subsingleton
-  rw [chi_eq_sum hsub, boundedEuler_eq_homology P.complex (-(A : ℤ)) (A + B) fun i hi ↦
-    hzero i (by push_cast at hi; omega), Finset.sum_range_add]
-  have h₁ : ∑ k ∈ Finset.range A, sgn (-(A : ℤ) + k) *
-      (Module.finrank K (C.cochain.homology (-(A : ℤ) + k)) : ℤ) = 0 := by
-    refine Finset.sum_eq_zero fun k hk ↦ ?_
-    have := Finset.mem_range.1 hk
-    rw [hneg _ (by omega), Nat.cast_zero, mul_zero]
-  refine (congrArg (· + _) h₁).trans ((zero_add _).trans (Finset.sum_congr rfl fun k _ ↦ ?_))
-  have h₂ : (-(A : ℤ) + ((A + k : ℕ) : ℤ)) = k := by push_cast; ring
-  rw [h₂, sgn, Int.coe_negOnePow_natCast]
-  exact congrArg _ (congrArg _ (hH k))
+  have h (i : ℤ) (hi : i ∉ Set.range (Nat.cast : ℕ → ℤ)) :
+      Module.finrank K (P.complex.cochain.homology i) = 0 :=
+    (presentationHomologyIso f E P I i).toLinearEquiv.finrank_eq.trans (finrank_eq_zero_of_isZero
+      (isZero_homology_secComplex f I (not_le.1 fun h₀ ↦ hi ⟨i.toNat, Int.toNat_of_nonneg h₀⟩)))
+  rw [boundedEuler_eq_homology, chi, ← finsum_mem_univ,
+    finsum_mem_inter_support_eq' _ _ (Set.range (Nat.cast : ℕ → ℤ)) fun i hi ↦
+      iff_of_true trivial (by_contra fun h₀ ↦ hi (by simp only [h i h₀, Nat.cast_zero, mul_zero])),
+    finsum_mem_range Nat.cast_injective]
+  refine finsum_congr fun n ↦ ?_
+  rw [Int.coe_negOnePow_natCast, (presentationHomologyIso f E P I n).toLinearEquiv.finrank_eq,
+    (nonempty_homology_secComplex f I n).some.finrank_eq]
 
 end Presentation
 
