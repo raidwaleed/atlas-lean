@@ -53,8 +53,6 @@ private def ev (a : X ⟶ Y) (x : X.sheaf.obj.obj T) : Y.sheaf.obj.obj T := a.va
 private def res (X : Action J G) (f : T ⟶ U) (x : X.sheaf.obj.obj T) : X.sheaf.obj.obj U :=
   X.sheaf.obj.map f x
 
-private theorem act_one (x : X.sheaf.obj.obj T) : act X x 1 = x := X.unit T x
-
 private theorem ev_act (a : X ⟶ Y) (x : X.sheaf.obj.obj T) (g : (groupSets J G).obj.obj T) :
     ev a (act X x g) = act Y (ev a x) g := a.property T x g
 
@@ -77,9 +75,13 @@ private theorem exists_act_eq (h : IsIso (actionPair J G X)) (x y : X.sheaf.obj.
   obtain ⟨rfl, hy⟩ := Prod.ext_iff.1 hg
   exact ⟨g, hy⟩
 
-private theorem act_injective (h : IsIso (actionPair J G X)) {x : X.sheaf.obj.obj T}
-    {g g' : (groupSets J G).obj.obj T} (hg : act X x g = act X x g') : g = g' := by
-  have he : (x, g) = (x, g') := (actionPair_bijective h T).1 (Prod.ext rfl hg)
+/-- Acting on `x` by `g` fixes `x` exactly when `g = 1`, if the action-to-pair map of `X` is an
+isomorphism. -/
+private theorem act_eq_self_iff (h : IsIso (actionPair J G X)) {x : X.sheaf.obj.obj T}
+    {g : (groupSets J G).obj.obj T} : act X x g = x ↔ g = 1 := by
+  refine ⟨fun hg ↦ ?_, fun hg ↦ hg ▸ X.unit T x⟩
+  have he : (x, g) = (x, 1) :=
+    (actionPair_bijective h T).1 (Prod.ext rfl (hg.trans (X.unit T x).symm))
   exact (Prod.ext_iff.1 he).2
 
 -- Equivariant maps that agree at one section agree on all sections over every refinement.
@@ -149,47 +151,33 @@ private theorem coord_injective [IsAffine G.left] {φ : A ⟶ R} :
   rw [← cancel_mono G.left.isoSpec.hom]
   exact Spec.preimage_injective h
 
--- The ideal of the closed subscheme where a group point is trivial.
-private def trivialIdeal [IsAffine G.left] {φ : A ⟶ R} (g : Points G α φ) : Ideal R :=
-  Ideal.span (Set.range fun o ↦ coord g o - coord (1 : Points G α φ) o)
-
-private theorem resPoint_eq_one_iff [IsAffine G.left] {φ : A ⟶ R} {φ' : A ⟶ R'} (ψ : R ⟶ R')
-    (h : φ ≫ ψ = φ') (g : Points G α φ) :
-    resPoint ψ h g = 1 ↔ ∀ x ∈ trivialIdeal g, ψ x = 0 := by
-  have hker : resPoint ψ h g = 1 ↔ trivialIdeal g ≤ RingHom.ker ψ.hom := by
-    rw [← coord_injective.eq_iff, ← resPoint_one ψ h, coord_resPoint, coord_resPoint, trivialIdeal,
-      Ideal.span_le, Set.range_subset_iff, CommRingCat.hom_ext_iff, RingHom.ext_iff]
-    refine forall_congr' fun o ↦ ?_
-    change ψ (coord g o) = ψ (coord (1 : Points G α φ) o) ↔
-      ψ (coord g o - coord (1 : Points G α φ) o) = 0
-    rw [map_sub, sub_eq_zero]
-  exact hker
-
-private theorem eq_one_of_trivialIdeal_eq_bot [IsAffine G.left] {φ : A ⟶ R} (g : Points G α φ)
-    (h : trivialIdeal g = ⊥) : g = 1 := by
-  apply coord_injective
-  ext o
-  have : coord g o - coord (1 : Points G α φ) o ∈ trivialIdeal g := Ideal.subset_span ⟨o, rfl⟩
-  rw [h] at this
-  exact sub_eq_zero.1 this
-
--- Two equivariant maps agree at a restricted section exactly where their difference is trivial.
-private theorem ev_res_eq_iff
+/-- Two equivariant maps `a, b : N → N'` agree over a closed subscheme. Let `G` be an affine group
+scheme over a commutative ring `E`, `A` an `E`-algebra, `N` and `N'` sheaves with `G`-action over
+`Spec A` whose action-to-pair maps are isomorphisms, and `x` a section of `N` over `Spec R`, for a
+ring map `φ : A → R`. Then there is an ideal `I` of `R` such that, for every ring map `ψ : R → R'`
+and every section `y` of `N` over `Spec R'`, taken over `Spec A` through `φ` and `ψ`, the maps `a`
+and `b` agree at `y` exactly when `ψ` vanishes on `I`. -/
+private theorem exists_agreement_ideal [IsAffine G.left]
     {N N' : Action (topology E (Over.mk (Spec.map α))) (groupSheaf E G _)}
-    (hN' : IsIso (actionPair _ _ N')) (a b : N ⟶ N') {φ : A ⟶ R} {φ' : A ⟶ R'} (ψ : R ⟶ R')
-    (h : φ ≫ ψ = φ') {x : Sections G α N φ} {g : Points G α φ}
-    (hg : act N' (ev a x) g = ev b x) :
-    ev a (res N (testMap α ψ h).op x) = ev b (res N (testMap α ψ h).op x) ↔
-      resPoint ψ h g = 1 := by
-  rw [ev_res, ev_res, ← hg, res_act]
-  constructor
-  · intro he
-    apply act_injective hN' (x := res N' (testMap α ψ h).op (ev a x))
-    rw [act_one]
-    exact he.symm
-  · intro he
-    change _ = act N' _ (resPoint ψ h g)
-    rw [he, act_one]
+    (hN : IsIso (actionPair _ _ N)) (hN' : IsIso (actionPair _ _ N')) (a b : N ⟶ N')
+    {φ : A ⟶ R} (x : Sections G α N φ) :
+    ∃ I : Ideal R, ∀ {R' : CommRingCat.{0}} {φ' : A ⟶ R'} (ψ : R ⟶ R') (_ : φ ≫ ψ = φ')
+      (y : Sections G α N φ'), ev a y = ev b y ↔ ∀ r ∈ I, ψ r = 0 := by
+  obtain ⟨g, hg⟩ := exists_act_eq hN' (ev a x) (ev b x)
+  refine ⟨Ideal.span (Set.range fun o ↦ coord g o - coord (1 : Points G α φ) o),
+    fun {R' φ'} ψ h y ↦ ?_⟩
+  have hy : ev a y = ev b y ↔
+      ev a (res N (testMap α ψ h).op x) = ev b (res N (testMap α ψ h).op x) :=
+    ⟨fun e ↦ ev_eq_of_eq hN a b (𝟙 _) e _, fun e ↦ ev_eq_of_eq hN a b (𝟙 _) e _⟩
+  rw [hy, ev_res, ev_res, ← hg, res_act, eq_comm]
+  refine (act_eq_self_iff hN').trans ?_
+  change resPoint ψ h g = 1 ↔ Ideal.span _ ≤ RingHom.ker ψ.hom
+  rw [← coord_injective.eq_iff, ← resPoint_one ψ h, coord_resPoint, coord_resPoint,
+    Ideal.span_le, Set.range_subset_iff, CommRingCat.hom_ext_iff, RingHom.ext_iff]
+  refine forall_congr' fun o ↦ ?_
+  change ψ (coord g o) = ψ (coord (1 : Points G α φ) o) ↔
+    ψ (coord g o - coord (1 : Points G α φ) o) = 0
+  rw [map_sub, sub_eq_zero]
 
 end Points
 
@@ -218,7 +206,7 @@ include hs in
 private theorem ideal_eq_bot_of_flat_cover (I : ∀ j, Ideal (R j))
     (glue : ∀ j k, ∀ x ∈ I k, (x ⊗ₜ 1 : R k ⊗[A] (R j ⧸ I j)) = 0)
     {κ : Type*} (C : κ → Type*) [∀ i, CommRing (C i)] [∀ i, Algebra A (C i)]
-    (vanish : ∀ i j, ∀ x ∈ I j, (1 ⊗ₜ x : C i ⊗[A] R j) = 0)
+    (vanish : ∀ i j, ∀ x ∈ I j, (x ⊗ₜ 1 : R j ⊗[A] C i) = 0)
     (inj : ∀ a : A, (∀ i, algebraMap A (C i) a = 0) → a = 0) (k : ι) : I k = ⊥ := by
   classical
   cases nonempty_fintype ι
@@ -226,13 +214,11 @@ private theorem ideal_eq_bot_of_flat_cover (I : ∀ j, Ideal (R j))
   have small (a : A) (ha : ∀ j, algebraMap A (R j) a ∈ I j) : a = 0 := by
     refine inj a fun i ↦ ?_
     apply Module.FaithfullyFlat.tensorProduct_mk_injective (A := A) (B := ∀ j, R j) (C i)
-    apply (TensorProduct.comm A (∀ j, R j) (C i)).injective
-    apply (TensorProduct.piRight A A (C i) R).injective
+    apply (TensorProduct.piLeft A (C i) R).injective
     ext j
-    simp only [mk_apply, comm_tmul, piRight_apply, piRightHom_tmul, Pi.one_apply, map_zero,
-      Pi.zero_apply]
     have h := vanish i j _ (ha j)
-    rwa [Algebra.algebraMap_eq_smul_one, ← smul_tmul, ← Algebra.algebraMap_eq_smul_one] at h
+    rw [Algebra.algebraMap_eq_smul_one, smul_tmul, ← Algebra.algebraMap_eq_smul_one] at h
+    simpa using h
   refine (Submodule.eq_bot_iff _).2 fun x hx ↦ ?_
   let φ : A →ₗ[A] ∀ j, R j ⧸ I j := LinearMap.pi fun j ↦ Algebra.linearMap A (R j ⧸ I j)
   have hφ : Function.Injective φ :=
@@ -286,16 +272,17 @@ variable {E : Type} [CommRing E] {G : Over (Spec (.of E))} [GrpObj G]
   {A : CommRingCat.{0}} {α : CommRingCat.of E ⟶ A}
   {N N' : Action (topology E (Over.mk (Spec.map α))) (groupSheaf E G _)}
 
--- A torsor over `Spec A` has sections over a finite flat affine cover, whose members cover every
--- test.
+/-- For a group scheme `G` over a commutative ring `E` and an `E`-algebra `A`, an fpqc `G`-torsor
+`N` over `Spec A` has sections over every member of some finite, flat and jointly surjective family
+of affine schemes over `Spec A`, and this family covers the terminal object of the fpqc site of
+`Spec A`. -/
 private theorem exists_trivializing_cover
     (hN : IsTorsor _ _ N) :
     ∃ (ι : Type 1) (_ : Finite ι) (R : ι → CommRingCat.{0}) (φ : ∀ j, A ⟶ R j),
       (∀ j, (φ j).hom.Flat) ∧
       (∀ 𝔭 : PrimeSpectrum A, ∃ j, 𝔭 ∈ Set.range (PrimeSpectrum.comap (φ j).hom)) ∧
       (∀ j, Nonempty (Sections G α N (φ j))) ∧
-      ∀ Y : Site E (Over.mk (Spec.map α)), ∃ S ∈ topology E (Over.mk (Spec.map α)) Y,
-        ∀ ⦃Z⦄ (f : Z ⟶ Y), S f → ∃ j, Nonempty (Z ⟶ affineTest α (φ j)) := by
+      (topology E (Over.mk (Spec.map α))).CoversTop fun j ↦ affineTest α (φ j) := by
   let I : Site E (Over.mk (Spec.map α)) := Over.mk (𝟙 (Over.mk (Spec.map α)))
   have hs : Sheaf.IsLocallySurjective (terminal.from N.sheaf) :=
     (Sheaf.isLocallySurjective_iff_epi _).2 hN.1
@@ -306,33 +293,21 @@ private theorem exists_trivializing_cover
     (terminal.from N.sheaf).hom t
   rw [GrothendieckTopology.mem_over_iff, GrothendieckTopology.mem_over_iff] at hS
   obtain ⟨ι, hι, R, φ, hφ, hsurj, hmem, hgen⟩ := exists_finite_flat_cover hS
-  refine ⟨ι, hι, R, φ, hφ, hsurj, fun j ↦ ?_, fun Y ↦ ?_⟩
+  refine ⟨ι, hι, R, φ, hφ, hsurj, fun j ↦ ?_, ?_⟩
   · have h := hmem j
     rw [Sieve.overEquiv_iff, Sieve.overEquiv_iff] at h
     obtain ⟨x, -⟩ := h
     exact ⟨N.sheaf.obj.map (Over.homMk (𝟙 _) (by simp) : affineTest α (φ j) ⟶ _).op x⟩
-  · let T : Sieve I := (Sieve.overEquiv I).symm ((Sieve.overEquiv I.left).symm
-      (Sieve.ofArrows (fun j ↦ Spec (R j)) (fun j ↦ Spec.map (φ j))))
-    have hT : T ∈ topology E (Over.mk (Spec.map α)) I := by
-      rw [GrothendieckTopology.mem_over_iff, GrothendieckTopology.mem_over_iff]
-      simp only [T, OrderIso.apply_symm_apply]
+  · rw [GrothendieckTopology.coversTop_iff_of_isTerminal _ I Over.mkIdTerminal]
+    have hT : Sieve.ofArrows (fun j ↦ affineTest α (φ j))
+        (fun j ↦ (Over.homMk (affineTest α (φ j)).hom (Category.comp_id _) : _ ⟶ I)) ∈
+          topology E (Over.mk (Spec.map α)) I := by
+      rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows,
+        GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
       exact hgen
-    let u : Y ⟶ I := Over.homMk Y.hom (Category.comp_id _)
-    refine ⟨T.pullback u, (topology E _).pullback_stable u hT, fun Z f hf ↦ ?_⟩
-    have h : (Sieve.ofArrows (fun j ↦ Spec (R j)) (fun j ↦ Spec.map (φ j)))
-        (f ≫ u).left.left := by
-      rw [← Sieve.overEquiv_symm_iff (Y := I.left), ← Sieve.overEquiv_symm_iff]
-      exact hf
-    obtain ⟨j, v, hv⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 h
-    have hZ : v ≫ Spec.map (φ j) = Z.hom.left := by
-      rw [← hv]
-      exact congrArg CommaMorphism.left (Over.w f)
-    refine ⟨j, ⟨Over.homMk (Over.homMk v ?_) ?_⟩⟩
-    · change v ≫ Spec.map (φ j) ≫ Spec.map α = Z.left.hom
-      rw [← Category.assoc, hZ]
-      exact Over.w Z.hom
-    · apply Over.OverMorphism.ext
-      exact hZ
+    refine GrothendieckTopology.superset_covering _ (fun Z f hf ↦ ?_) hT
+    obtain ⟨j, v, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hf
+    exact ⟨j, ⟨v⟩⟩
 
 private theorem ev_eq_of_flat_cover [IsAffine G.left] (hN : IsIso (actionPair _ _ N))
     (hN' : IsIso (actionPair _ _ N')) (a b : N ⟶ N')
@@ -344,45 +319,29 @@ private theorem ev_eq_of_flat_cover [IsAffine G.left] (hN : IsIso (actionPair _ 
     (inj : ∀ r : A, (∀ i, ψ i r = 0) → r = 0)
     (test : ∀ i, ∃ y : Sections G α N (ψ i), ev a y = ev b y) (j : ι) :
     ev a (x j) = ev b (x j) := by
-  choose g hg using fun j ↦ exists_act_eq hN' (ev a (x j)) (ev b (x j))
+  choose I hI using fun j ↦ exists_agreement_ideal hN hN' a b (x j)
   let (j : ι) : Algebra A (R j) := (φ j).hom.toAlgebra
   let (i : κ) : Algebra A (C i) := (ψ i).hom.toAlgebra
   have (j : ι) : Module.Flat A (R j) := hφ j
-  have key : trivialIdeal (g j) = ⊥ := by
-    refine ideal_eq_bot_of_flat_cover (A := A) (fun j ↦ R j) hs (fun j ↦ trivialIdeal (g j)) ?_
-      (fun i ↦ C i) ?_ inj j
-    · intro j k r hr
-      let T : CommRingCat.{0} := .of (R k ⊗[A] (R j ⧸ trivialIdeal (g j)))
-      let u : R j ⟶ T := CommRingCat.ofHom ((Algebra.TensorProduct.includeRight.toRingHom).comp
-        (Ideal.Quotient.mk (trivialIdeal (g j))))
-      let v : R k ⟶ T := CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom
-      have huv : φ j ≫ u = φ k ≫ v := by
-        ext r
-        change (1 : R k) ⊗ₜ[A] (algebraMap A (R j ⧸ trivialIdeal (g j)) r) =
-          (algebraMap A (R k) r) ⊗ₜ[A] (1 : R j ⧸ trivialIdeal (g j))
-        rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_tmul]
-      have hu : resPoint u huv (g j) = 1 := by
-        rw [resPoint_eq_one_iff]
-        intro r hr
-        change (1 : R k) ⊗ₜ[A] (Ideal.Quotient.mk (trivialIdeal (g j)) r) = 0
-        rw [Ideal.Quotient.eq_zero_iff_mem.2 hr, tmul_zero]
-      have h₁ := (ev_res_eq_iff hN' a b u huv (hg j)).2 hu
-      have h₂ := ev_eq_of_eq hN a b (𝟙 _) h₁ (res N (testMap α v rfl).op (x k))
-      have h₃ := (ev_res_eq_iff hN' a b v rfl (hg k)).1 h₂
-      exact (resPoint_eq_one_iff v rfl (g k)).1 h₃ r hr
-    · intro i j r hr
-      let T : CommRingCat.{0} := .of (C i ⊗[A] R j)
-      let u : C i ⟶ T := CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom
-      let v : R j ⟶ T := CommRingCat.ofHom Algebra.TensorProduct.includeRight.toRingHom
-      have huv : ψ i ≫ u = φ j ≫ v := by
-        ext r
-        change (algebraMap A (C i) r) ⊗ₜ[A] (1 : R j) = (1 : C i) ⊗ₜ[A] (algebraMap A (R j) r)
-        rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_tmul]
-      obtain ⟨y, hy⟩ := test i
-      have h₂ := ev_eq_of_eq hN a b (testMap α u huv).op hy (res N (testMap α v rfl).op (x j))
-      have h₃ := (ev_res_eq_iff hN' a b v rfl (hg j)).1 h₂
-      exact (resPoint_eq_one_iff v rfl (g j)).1 h₃ r hr
-  rw [← hg j, eq_one_of_trivialIdeal_eq_bot _ key, act_one]
+  have vanish (B : Type) [CommRing B] [Algebra A B]
+      (y : Sections G α N (CommRingCat.ofHom (algebraMap A B))) (hy : ev a y = ev b y) (k : ι)
+      (r : R k) (hr : r ∈ I k) : (r ⊗ₜ 1 : R k ⊗[A] B) = 0 := by
+    let u : CommRingCat.of B ⟶ .of (R k ⊗[A] B) :=
+      CommRingCat.ofHom Algebra.TensorProduct.includeRight.toRingHom
+    let v : R k ⟶ .of (R k ⊗[A] B) := CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom
+    have huv : φ k ≫ v = CommRingCat.ofHom (algebraMap A B) ≫ u :=
+      CommRingCat.hom_ext Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
+    refine (hI k v huv (res N (testMap α u rfl).op y)).1 ?_ r hr
+    rw [ev_res, ev_res, hy]
+  have key : I j = ⊥ := by
+    refine ideal_eq_bot_of_flat_cover (A := A) (fun j ↦ R j) hs I (fun j ↦ ?_)
+      (fun i ↦ C i) (fun i ↦ ?_) inj j
+    · let q : R j ⟶ .of (R j ⧸ I j) := CommRingCat.ofHom (Ideal.Quotient.mk (I j))
+      exact vanish (R j ⧸ I j) (res N (testMap α q rfl).op (x j))
+        ((hI j q rfl _).2 fun r ↦ Ideal.Quotient.eq_zero_iff_mem.2)
+    · obtain ⟨y, hy⟩ := test i
+      exact vanish (C i) y hy
+  exact (hI j (𝟙 _) (Category.comp_id _) _).2 fun r hr ↦ by simpa [key] using hr
 
 /-- **Maps of fpqc torsors are detected by injective families of affine tests.** Let `E` be a
 commutative ring, `G` an affine group scheme over `E`, `A` an `E`-algebra with structure map `α`,
@@ -403,10 +362,8 @@ theorem hom_ext_of_injective_tests [IsAffineHom G.hom]
   apply Subtype.ext
   apply Sheaf.hom_ext
   ext Y y
-  obtain ⟨S, hS, hZ⟩ := hcov Y.unop
-  refine (((isSheaf_iff_isSheaf_of_type _ _).1 N'.sheaf.property).isSeparated S hS).ext
-    fun Z f hf ↦ ?_
-  obtain ⟨j, ⟨u⟩⟩ := hZ f hf
+  refine (((isSheaf_iff_isSheaf_of_type _ _).1 N'.sheaf.property).isSeparated _
+    (hcov Y.unop)).ext fun Z f ⟨j, ⟨u⟩⟩ ↦ ?_
   have he := ev_eq_of_eq hN.2 a b u.op (h j) (res N f.op y)
   rwa [ev_res, ev_res] at he
 
