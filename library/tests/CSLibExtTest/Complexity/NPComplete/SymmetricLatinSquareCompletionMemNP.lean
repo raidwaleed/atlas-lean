@@ -17,7 +17,7 @@ namespace CSLibExtTest.Complexity.NPComplete.SymmetricLatinSquareCompletionMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion
 
-private def accepts (n : ℕ) (G C : List (List ℕ)) := verify (bitEncode (n, G), bitEncode C)
+private def accepts (n : ℕ) (G C : Grid) := check (n, G) C
 
 example : entry [[1, 2], [2]] 1 1 = 0 := rfl
 
@@ -42,8 +42,12 @@ example : accepts 2 [[1, 0], [0, 0]] [[2, 1], [1, 2]] = false := by decide +kern
 example : accepts 0 [] [] = false := by decide +kernel
 example : accepts 1 [[]] [[1]] = false := by decide +kernel
 example : accepts 1 [[0]] [] = false := by decide +kernel
-example : verify ([true], bitEncode [[1]]) = false := by decide +kernel
-example : verify (bitEncode (1, [[0]]), [true]) = false := by decide +kernel
+
+-- The shared verifier decodes the instance and certificate as a pair.
+example : bitDecode (α := (ℕ × Grid) × Grid) (delimit [true] ++ bitEncode [[1]]) = none := by
+  decide +kernel
+example : bitDecode (α := (ℕ × Grid) × Grid) (delimit (bitEncode (1, [[0]])) ++ [true]) = none := by
+  decide +kernel
 
 example : symmetricLatinSquareCompletionDec ∈ Cslib.Complexity.NP :=
   symmetricLatinSquareCompletion_mem_NP

@@ -10,16 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SymmetricLatinSquareCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
 import CSLibExt.Computability.Complexity.Karp.CliqueEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.Perm.Subperm
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # Symmetric Latin square completion belongs to NP
@@ -30,14 +26,10 @@ The certificate is the completed grid.
 namespace MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion
 
 open LatinSquareCompletion (LatinSquareCompletionInstance)
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (frames_of_decode length_encode_list_le polyNatAdd)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Grid := List (List ℕ)
-private abbrev Bits := List Bool
 
 /-! ### A local criterion for a completion -/
 
@@ -112,144 +104,37 @@ private theorem complete {i : LatinSquareCompletionInstance} (hw : WellFormed i)
     ⟨hw.2.1 r h c hc, symmC r h c hc, agree r h c hc, (rows r h).mem_iff.mpr ?_⟩⟩
   exact List.mem_map_of_mem (List.mem_range.mpr hc)
 
-/-! ### Reading the grid by its row frames -/
+/-! ### Checking the decoded grids -/
 
-private def indices (G : Bits) : Bits :=
-  (((List.range (FrameMap.frameMarks G).length).map encodeNat).map delimit).flatten
+-- Bound both loops by the actual row count, even if the declared order is much larger.
+private def check (i : LatinSquareCompletionInstance) (C : Grid) : Bool :=
+  let square (G : Grid) := decide (G.length = i.1) && G.all fun row => decide (row.length = i.1)
+  let indices := List.range i.2.length
+  decide (0 < i.1) && square i.2 && square C &&
+    indices.all fun r => indices.all fun c =>
+      decide (entry i.2 r c = entry i.2 c r) && decide (entry C r c = entry C c r) &&
+        (decide (entry i.2 r c = 0) || decide (entry i.2 r c = entry C r c)) &&
+        decide (c + 1 ∈ C.getD r [])
 
-private theorem indices_spec {G : Bits} {M : Grid} (hg : bitDecode G = some M)
-    (P : Bits → Bits → Bool) (u : Bits) :
-    allF P u (indices G) = true ↔ ∀ j < M.length, P u (encodeNat j) = true := by
-  obtain ⟨bs, rfl, hb⟩ := frames_of_decode hg
-  have hm : (FrameMap.frameMarks (bs.map delimit).flatten).length = M.length := by
-    simp [FrameMap.frameMarks_frames, hb.length_eq]
-  rw [indices, hm, allF, undelimitBlocks_flatten_delimit]
-  simp
+private theorem check_spec {i : LatinSquareCompletionInstance} {C : Grid} :
+    check i C = true ↔ Fits i C := by
+  simp only [check, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, decide_eq_true_eq,
+    List.mem_range, Fits, Square, and_assoc]
+  exact and_congr_right' (and_congr_right fun h => by rw [h])
 
-private def shape (n G : Bits) : Bool := frameCountEq n G && allF frameCountEq n G
+private theorem polyCheck : PolyRaw (fun z : LatinSquareCompletionInstance × Grid =>
+    check z.1 z.2) := by
+  simp only [check, entry]
+  fun_prop
 
-private theorem shape_spec {G : Bits} {M : Grid} (hg : bitDecode G = some M) (n : Bits) :
-    shape n G = true ↔ Square (decodeNat n) M := by
-  unfold shape
-  rw [allF_decode (Q := fun row => decide (row.length = decodeNat n)) hg
-    (fun _ _ h => frameCountEq_decode h n)]
-  simp [Square, frameCountEq_decode hg]
-
-private def value (G r c : Bits) : ℕ := decodeNat (frameAt c (frameAt r G))
-
-private theorem row_decode {G : Bits} {M : Grid} {n r : ℕ} (hg : bitDecode G = some M)
-    (hs : Square n M) (hr : r < n) :
-    bitDecode (frameAt (encodeNat r) G) = some (M.getD r []) := by
-  have h := frameAt_decode (j := encodeNat r) hg (by rw [decode_encodeNat, hs.1]; exact hr)
-  simpa only [decode_encodeNat, List.getD_eq_getElem _ _ (hr.trans_eq hs.1.symm)] using h
-
-private theorem value_spec {G : Bits} {M : Grid} {n r c : ℕ} (hg : bitDecode G = some M)
-    (hs : Square n M) (hr : r < n) (hc : c < n) :
-    value G (encodeNat r) (encodeNat c) = entry M r c := by
-  have he := frameAt_decode (j := encodeNat c) (row_decode hg hs hr)
-    (by rw [decode_encodeNat, hs.row hr]; exact hc)
-  simp only [decode_encodeNat] at he
-  rw [entry, List.getD_eq_getElem _ _ (hc.trans_eq (hs.row hr).symm)]
-  exact Option.some.inj he
-
--- The context contains the row index, the partial grid and the completion, in that order.
-private def cell (u c : Bits) : Bool :=
-  let r := firstFrame u
-  let G := firstFrame (afterFrame u)
-  let C := afterFrame (afterFrame u)
-  decide (value G r c = value G c r) && (decide (value C r c = value C c r) &&
-    ((decide (value G r c = 0) || decide (value G r c = value C r c)) &&
-      anyF (fun j a => decide (decodeNat j + 1 = decodeNat a)) c (frameAt r C)))
-
-private def line (t r : Bits) : Bool := allF cell (delimit r ++ t) (indices (firstFrame t))
-
-private def check (x w : Bits) : Bool :=
-  let n := firstFrame x
-  let G := afterFrame x
-  decide (0 < decodeNat n) && (shape n G && (shape n w &&
-    allF line (delimit G ++ w) (indices G)))
-
-private def verify (p : Bits × Bits) : Bool :=
-  (bitDecode (α := LatinSquareCompletionInstance) p.1).isSome &&
-    ((bitDecode (α := Grid) p.2).isSome && check p.1 p.2)
-
-private theorem check_spec {x w : Bits} {i : LatinSquareCompletionInstance} {C : Grid}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some C) : check x w = true ↔ Fits i C := by
-  obtain ⟨hn, hg⟩ := decode_pair_fields hx
-  have en : decodeNat (firstFrame x) = i.1 := Option.some.inj hn
-  simp only [check, Bool.and_eq_true, shape_spec hg, shape_spec hw, en, decide_eq_true_eq, Fits]
-  refine and_congr_right' (and_congr_right fun hG => and_congr_right fun hC => ?_)
-  rw [indices_spec hg, hG.1]
-  refine forall_congr' fun r => forall_congr' fun hr => ?_
-  rw [line, firstFrame_delimit, indices_spec hg, hG.1]
-  refine forall_congr' fun c => forall_congr' fun hc => ?_
-  simp only [cell, firstFrame_delimit, afterFrame_delimit, value_spec hg hG hr hc,
-    value_spec hg hG hc hr, value_spec hw hC hr hc, value_spec hw hC hc hr, Bool.and_eq_true,
-    Bool.or_eq_true, decide_eq_true_eq]
-  rw [anyF_decode (Q := fun a => decide (c + 1 = a)) (row_decode hw hC hr)]
-  · simp
-  · intro b a ha
-    rw [decode_encodeNat, show decodeNat b = a from Option.some.inj ha]
-
-/-! ### Polynomial time, including on malformed strings -/
-
-private theorem polyIndices : IsPolyTime indices := by
-  have hm : IsPolyTime FrameMap.frameMarks := polyScan _ _ _
-  have ht := polyTabulate hm (polyConst []) (f := fun i _ => delimit (encodeNat i.length))
-    (polyFirstFrame.comp CardinalitySubsetSum.polyFramedLength)
-  unfold indices
-  simpa only [List.map_map, Function.comp_def, List.flatMap_def, List.length_replicate] using ht
-
-private theorem polyShape {n G : Bits → Bits} (hn : IsPolyTime n) (hg : IsPolyTime G) :
-    IsPolyTime fun s => shape (n s) (G s) :=
-  combine Bool.and (polyFrameCountEq hn hg)
-    (polyAllF (P := frameCountEq) (polyFrameCountEq polyFirstFrame polyAfterFrame) hn hg)
-
-private theorem polyCell : IsPolyTime fun s => cell (firstFrame s) (afterFrame s) := by
-  have r := polyFirstFrame.comp polyFirstFrame
-  have c := polyAfterFrame
-  have g := (polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame
-  have w := (polyFirstFrame.comp polyAfterFrame).comp polyAfterFrame
-  have clue := polyFrameAt c (polyFrameAt r g)
-  have row := polyFrameAt r w
-  have filled := polyFrameAt c row
-  have occurs := polyAnyF (P := fun j a => decide (decodeNat j + 1 = decodeNat a))
-    (polyNatAdd polyFirstFrame (polyConst [true]) polyAfterFrame) c row
-  exact combine Bool.and (polyNatEq clue (polyFrameAt r (polyFrameAt c g)))
-    (combine Bool.and (polyNatEq filled (polyFrameAt r (polyFrameAt c w)))
-      (combine Bool.and (combine Bool.or (polyNatEq clue (polyConst []))
-        (polyNatEq clue filled)) occurs))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have n := x.comp polyFirstFrame
-  have g := x.comp polyAfterFrame
-  have hline : IsPolyTime fun s => line (firstFrame s) (afterFrame s) :=
-    polyAllF polyCell (polyPack polyAfterFrame polyFirstFrame)
-      ((polyFirstFrame.comp polyFirstFrame).comp polyIndices)
-  have hcheck := combine Bool.and (polyNatLt (polyConst []) n)
-    (combine Bool.and (polyShape n g) (combine Bool.and (polyShape n w)
-      (polyAllF hline (polyPack g w) (g.comp polyIndices))))
-  have grid := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have raw := combine Bool.and (polyDecodable_prod polyDecodable_nat grid _ x)
-    (combine Bool.and (grid _ w) hcheck)
-  refine polyFromRaw raw fun ⟨a, b⟩ => ?_
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-/-! ### The completed grid has polynomial size -/
-
-private theorem Fits.size {x : Bits} {i : LatinSquareCompletionInstance} {C : Grid}
-    (h : Fits i C) (hx : bitDecode x = some i) :
-    (bitEncode C).length ≤ 7 * (x.length + 1) ^ 3 := by
-  have hn : i.1 ≤ x.length := h.2.1.1 ▸ decoded_snd_list_length_le hx
+private theorem Fits.size {i : LatinSquareCompletionInstance} {C : Grid} (h : Fits i C) :
+    (bitEncode C).length ≤ 7 * ((bitEncode i).length + 1) ^ 3 := by
+  have hn : i.1 ≤ (bitEncode i).length := h.2.1.1 ▸
+    (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
   have hc := h.2.2.1
   calc
     _ ≤ C.length * (2 * ((i.1 + 1) * (2 * (i.1 + 1) + 1)) + 1) := by
-      apply length_encode_list_le
+      apply PolyRaw.length_encode_list_le
       intro row hm
       refine bounded_nat_list_encode_length_le _ _ (by rw [hc.2 _ hm]; omega) ?_
       obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hm
@@ -263,23 +148,17 @@ private theorem Fits.size {x : Bits} {i : LatinSquareCompletionInstance} {C : Gr
 certificate checkable in polynomial time. -/
 public theorem symmetricLatinSquareCompletion_mem_NP :
     symmetricLatinSquareCompletionDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 7 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := LatinSquareCompletionInstance) x with
-  | none => simp [symmetricLatinSquareCompletionDec, hx, verify]
-  | some i =>
-    simp only [symmetricLatinSquareCompletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, fits⟩ := complete hw hf
-      refine ⟨bitEncode C, by simpa using fits.size hx, ?_⟩
-      simpa only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and] using
-        (check_spec hx (bitDecode_bitEncode C)).mpr fits
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Grid) w with
-      | none => simp [verify, hw] at hv
-      | some C =>
-        have hc : check x w = true := by simpa [verify, hx, hw] using hv
-        exact ((check_spec hx hw).mp hc).sound
+  have canon := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have dec := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SymmetricLatinSquareCompletionFeasible i)
+    (polyCanonical_prod polyCanonical_nat canon) (polyDecodable_prod polyDecodable_nat dec)
+    canon dec ?_ polyCheck (fun _ _ h => (check_spec.mp h).sound)
+    (Polynomial.C 7 * (Polynomial.X + 1) ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := LatinSquareCompletionInstance) x <;>
+      simp [symmetricLatinSquareCompletionDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨C, fits⟩ := complete hw hf
+    exact ⟨C, check_spec.mpr fits, by simpa using fits.size⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion
