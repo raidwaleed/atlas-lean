@@ -236,49 +236,14 @@ private theorem map_eq_zero_of_disjoint (F : RationalSheaf Y) (s : GlobalSection
   by_contra h'
   exact h h'
 
-private theorem directImage_eq_zero {C : TopCat.{0}} {i : C ⟶ Y} (G : RationalSheaf C) (V : Opens Y)
-    (hV : ∀ c, i c ∈ V) (s : GlobalSections ((directImage i).obj G))
-    (hs : ((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op s = 0) : s = 0 := by
-  have hle : (⊤ : Opens C) ≤ (Opens.map i).obj V := fun c _ => hV c
-  have h₁ := congrArg (G.obj.map (homOfLE hle).op) hs
-  have h₂ : G.obj.map (homOfLE hle).op
-      (((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op s) = s := by
-    refine (ConcreteCategory.congr_hom (G.obj.map_comp
-      ((Opens.map i).map (homOfLE (le_top : V ≤ ⊤))).op (homOfLE hle).op) s).symm.trans ?_
-    exact ConcreteCategory.congr_hom (G.obj.map_id (op ⊤)) s
-  rw [← h₂]
-  exact h₁.trans (map_zero _)
-
-private theorem directImage_ext {C : TopCat.{0}} {i : C ⟶ Y} (G : RationalSheaf C) (V : Opens Y)
-    (hV : ∀ c, i c ∈ V) (s t : GlobalSections ((directImage i).obj G))
-    (hs : ((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op s =
-      ((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op t) : s = t := by
-  rw [← sub_eq_zero]
-  apply directImage_eq_zero G V hV
-  exact (map_sub (((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op).hom s t).trans
-    (sub_eq_zero.2 hs)
-
-private theorem exists_directImage_extension {C : TopCat.{0}} {i : C ⟶ Y} (G : RationalSheaf C)
-    (V : Opens Y) (hV : ∀ c, i c ∈ V) (e : ((directImage i).obj G).obj.obj (op V)) :
-    ∃ s : GlobalSections ((directImage i).obj G),
-      ((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op s = e := by
-  have hle : (⊤ : Opens C) ≤ (Opens.map i).obj V := fun c _ => hV c
-  let e' : G.obj.obj (op ((Opens.map i).obj V)) := e
-  refine ⟨toDirectImage i G (G.obj.map (homOfLE hle).op e'), ?_⟩
-  refine (ConcreteCategory.congr_hom (G.obj.map_comp (homOfLE hle).op
-    ((Opens.map i).map (homOfLE (le_top : V ≤ ⊤))).op) e').symm.trans ?_
-  exact ConcreteCategory.congr_hom (G.obj.map_id (op ((Opens.map i).obj V))) e'
-
-private theorem mem_compactSections_directImage {C : TopCat.{0}} [CompactSpace C] {i : C ⟶ Y}
-    (hi : IsClosedEmbedding i) (G : RationalSheaf C)
-    (s : GlobalSections ((directImage i).obj G)) : s ∈ compactSections ((directImage i).obj G) := by
-  rw [mem_compactSections_iff]
-  have h : germSupport ((directImage i).obj G) (toDirectImage i G (ofDirectImage i G s)) =
-      i '' germSupport G (ofDirectImage i G s) := germSupport_directImage hi G _
-  have h' : IsCompact (i '' germSupport G (ofDirectImage i G s)) :=
-    (isClosed_germSupport G _).isCompact.image i.hom.continuous
-  rw [← h] at h'
-  exact h'
+/-- For a continuous map `i : C ⟶ Y` and a rational sheaf `G` on `C`, restriction of global
+sections of `i_* G` to an open set `V` containing the range of `i` is bijective. -/
+private theorem directImage_restrict_bijective {C : TopCat.{0}} {i : C ⟶ Y}
+    (G : RationalSheaf C) (V : Opens Y) (hV : ∀ c, i c ∈ V) :
+    Function.Bijective (((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op) := by
+  let f := (Opens.map i).map (homOfLE (le_top : V ≤ ⊤))
+  have : IsIso f := (PartialOrder.isIso_iff_eq f).2 (eq_top_iff.2 fun c _ => hV c)
+  exact ConcreteCategory.bijective_of_isIso (G.obj.map f.op)
 
 /-- A class with compact supports is trivial near infinity: there is a closed compact set `Q` such
 that, for every closed embedding `i` whose range is disjoint from `Q`, all morphisms `F ⟶ i_* G`
@@ -296,7 +261,9 @@ theorem exists_compact_forall_map_eq_zero (n : ℕ) {F : RationalSheaf Y} (α : 
     apply Subtype.ext
     let V : Opens Y := ⟨(germSupport F (hcZeroSection α).1)ᶜ,
       (isClosed_germSupport _ _).isOpen_compl⟩
-    refine directImage_eq_zero G V hQ _ ?_
+    apply (directImage_restrict_bijective (i := i) G V hQ).1
+    refine Eq.trans ?_
+      (map_zero (((directImage i).obj G).obj.map (homOfLE (le_top : V ≤ ⊤)).op).hom).symm
     have h := ConcreteCategory.congr_hom (a.hom.naturality (homOfLE (le_top : V ≤ ⊤)).op)
       (hcZeroSection α).1
     refine h.symm.trans ?_
@@ -327,15 +294,17 @@ theorem exists_open_forall_map_eq_zero (n : ℕ) {F : RationalSheaf Y} (α : (Hc
     obtain ⟨φ, rfl⟩ := exists_extension (injectiveSequence F)
       (directImageSequence hi (injectiveSequence G)) a
     let S' := directImageSequence hi (injectiveSequence G)
-    obtain ⟨s, hs⟩ := exists_directImage_extension (i := i) (injectiveSequence G).obj.X₂ V hiV
+    let I := (injectiveSequence G).obj.X₂
+    obtain ⟨s, hs⟩ := (directImage_restrict_bijective (i := i) I V hiV).2
       ((φ.hom.τ₂.hom.app (op V)).hom e)
     obtain ⟨γ, hγ⟩ := hcZeroSection_surjective (F := S'.obj.X₂)
-      ⟨s, mem_compactSections_directImage hi _ s⟩
+      (sectionsDirectImageEquiv hi I ⟨ofDirectImage i I s,
+        (mem_compactSections_iff I _).2 (isClosed_germSupport I _).isCompact⟩)
     have key : (Hc Y 0).map S'.obj.g γ = (Hc Y 0).map φ.hom.τ₃ β := by
       apply hcZeroSection_injective
       rw [hcZeroSection_map, hcZeroSection_map, hγ]
       apply Subtype.ext
-      refine directImage_ext (i := i) (injectiveSequence G).obj.X₃ V hiV _ _ ?_
+      apply (directImage_restrict_bijective (i := i) (injectiveSequence G).obj.X₃ V hiV).1
       have h₁ := ConcreteCategory.congr_hom (S'.obj.g.hom.naturality
         (homOfLE (le_top : V ≤ ⊤)).op) s
       have h₂ := ConcreteCategory.congr_hom (φ.hom.τ₃.hom.naturality
@@ -423,9 +392,8 @@ private theorem compactDelta_hom_ext
     {T : CohomologicalDeltaFunctor (RationalSheaf Y) (ModuleCat.{0} ℚ)} (φ ψ : compactDelta Y ⟶ T)
     (h : CohomologicalDeltaFunctor.Hom.app φ 0 = CohomologicalDeltaFunctor.Hom.app ψ 0) :
     φ = ψ :=
-  (CohomologicalDeltaFunctor.extendOfEffaceable_unique _ _ (compactDelta_isEffaceable Y) _ φ
-    rfl).trans (CohomologicalDeltaFunctor.extendOfEffaceable_unique _ _
-      (compactDelta_isEffaceable Y) _ ψ h.symm).symm
+  CohomologicalDeltaFunctor.hom_eq_of_app_zero _
+    (CohomologicalDeltaFunctor.isUniversal_of_effaceable _ (compactDelta_isEffaceable Y)) T φ ψ h
 
 variable {Y'' : TopCat.{0}}
 
@@ -435,26 +403,10 @@ theorem hcDirect_comp {f : Y ⟶ Y'} (hf : IsClosedEmbedding f) {g : Y' ⟶ Y''}
     (hg : IsClosedEmbedding g) (hfg : IsClosedEmbedding (f ≫ g)) (n : ℕ) (F : RationalSheaf Y) :
     hcDirect hfg n F = hcDirect hf n F ≫ hcDirect hg n ((directImage f).obj F) := by
   let ψ : compactDelta Y ⟶ directImageDelta hfg :=
-    CohomologicalDeltaFunctor.homMk _ _
-      (fun n =>
-        { app F := hcDirect hf n F ≫ hcDirect hg n ((directImage f).obj F)
-          naturality F G a := by
-            change (Hc Y n).map a ≫ hcDirect hf n G ≫ hcDirect hg n ((directImage f).obj G) =
-              (hcDirect hf n F ≫ hcDirect hg n ((directImage f).obj F)) ≫
-                (Hc Y'' n).map ((directImage g).map ((directImage f).map a))
-            rw [← Category.assoc, hcDirect_naturality, Category.assoc, hcDirect_naturality,
-              Category.assoc] })
-      (fun n S => by
-        change hcδ n S ≫ hcDirect hf (n + 1) S.obj.X₁ ≫
-          hcDirect hg (n + 1) ((directImage f).obj S.obj.X₁) =
-            (hcDirect hf n S.obj.X₃ ≫ hcDirect hg n ((directImage f).obj S.obj.X₃)) ≫
-              hcδ n (directImageSequence hg (directImageSequence hf S))
-        have h := hcDirect_δ hg n (directImageSequence hf S)
-        refine (Category.assoc _ _ _).symm.trans ?_
-        refine (congrArg (· ≫ hcDirect hg (n + 1) ((directImage f).obj S.obj.X₁))
-          (hcDirect_δ hf n S)).trans ?_
-        refine (Category.assoc _ _ _).trans ?_
-        exact (congrArg (hcDirect hf n S.obj.X₃ ≫ ·) h).trans (Category.assoc _ _ _).symm)
+    (closedDeltaIso hf).hom ≫ CohomologicalDeltaFunctor.homMk _ _
+      (fun n => Functor.whiskerLeft (directImage f)
+        (CohomologicalDeltaFunctor.Hom.app (closedDeltaIso hg).hom n))
+      (fun n S => hcDirect_δ hg n (directImageSequence hf S))
   have h : (closedDeltaIso hfg).hom = ψ := by
     apply compactDelta_hom_ext
     apply NatTrans.ext
