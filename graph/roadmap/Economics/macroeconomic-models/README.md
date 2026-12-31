@@ -22,3 +22,6 @@ Mathematics Subject Classification (MSC2020): 91B64.
 - [Economic dynamics](economic-dynamics/README.md)
 - [Economic growth](economic-growth/README.md)
 - [Two-period consumption and the Euler equation](two-period-consumption-and-the-euler-equation/README.md)
+- [Macroeconomic theory: core results](macroeconomic-theory-core-results.md)
+- [Forward solution for the price level in Cagan's model](forward-solution-for-the-price-level-in-cagans-model.md)
+- [Baumol–Tobin square-root demand for money](baumol-tobin-square-root-demand-for-money.md)
