@@ -102,28 +102,19 @@ theorem SupportSystem.ratCast {A B : M → N → ℚ} {I : Finset M} {J : Finset
     {y : N → ℚ} {u v : ℚ} (h : SupportSystem A B I J x y u v) :
     SupportSystem (realMatrix A) (realMatrix B) I J (fun i => (x i : ℝ)) (fun j => (y j : ℝ))
       (u : ℝ) (v : ℝ) := by
-  obtain ⟨hx0, hx1, hxI, hy0, hy1, hyJ, hAu, hAle, hBv, hBle⟩ := h
-  have cast_sum_x : ∑ i, ((x i : ℝ)) = ((∑ i, x i : ℚ) : ℝ) := (Rat.cast_sum _ _).symm
-  have cast_sum_y : ∑ j, ((y j : ℝ)) = ((∑ j, y j : ℚ) : ℝ) := (Rat.cast_sum _ _).symm
-  have cast_payoff_A : ∀ i, ∑ j, realMatrix A i j * ((y j : ℝ)) =
-      ((∑ j, A i j * y j : ℚ) : ℝ) := by
-    intro i
-    simp only [Rat.cast_sum, Rat.cast_mul, realMatrix]
-  have cast_payoff_B : ∀ j, ∑ i, ((x i : ℝ)) * realMatrix B i j =
-      ((∑ i, x i * B i j : ℚ) : ℝ) := by
-    intro j
-    simp only [Rat.cast_sum, Rat.cast_mul, realMatrix]
-  refine ⟨fun i => by change (0 : ℝ) ≤ (x i : ℝ); exact_mod_cast hx0 i, ?_,
-    fun i hi => by change ((x i : ℝ)) = 0; exact_mod_cast hxI i hi,
-    fun j => by change (0 : ℝ) ≤ (y j : ℝ); exact_mod_cast hy0 j, ?_,
-    fun j hj => by change ((y j : ℝ)) = 0; exact_mod_cast hyJ j hj,
-    fun i hi => ?_, fun i => ?_, fun j hj => ?_, fun j => ?_⟩
-  · rw [cast_sum_x, hx1, Rat.cast_one]
-  · rw [cast_sum_y, hy1, Rat.cast_one]
-  · rw [cast_payoff_A i, hAu i hi]
-  · rw [cast_payoff_A i]; exact_mod_cast hAle i
-  · rw [cast_payoff_B j, hBv j hj]
-  · rw [cast_payoff_B j]; exact_mod_cast hBle j
+  unfold SupportSystem at h ⊢
+  simp only [realMatrix]
+  exact_mod_cast h
+
+/-- A mixed pair whose weights solve the support system of some sets `I` and `J` at some levels
+`u` and `v` is a Nash equilibrium. -/
+private theorem SupportSystem.isBimatrixNash {A B : M → N → ℝ} {I : Finset M} {J : Finset N}
+    {σ : StdSimplex ℝ M} {τ : StdSimplex ℝ N} {u v : ℝ}
+    (h : SupportSystem A B I J σ.weights τ.weights u v) : IsBimatrixNash A B σ τ := by
+  obtain ⟨-, -, hxI, -, -, hyJ, hAu, hAle, hBv, hBle⟩ := h
+  refine (isBimatrixNash_iff A B σ τ).mpr ⟨fun i hi => ?_, fun j hj => ?_⟩
+  · simpa [bestResponses₁, hAu i (by_contra fun hc => hi (hxI i hc))] using hAle
+  · simpa [bestResponses₂, hBv j (by_contra fun hc => hj (hyJ j hc))] using hBle
 
 /-- **Soundness of support systems.** The weights of a real solution of any support system form a
 Nash equilibrium. -/
@@ -131,74 +122,32 @@ theorem SupportSystem.exists_isBimatrixNash {A B : M → N → ℝ} {I : Finset 
     {x : M → ℝ} {y : N → ℝ} {u v : ℝ} (h : SupportSystem A B I J x y u v) :
     ∃ (σ : StdSimplex ℝ M) (τ : StdSimplex ℝ N), ⇑σ.weights = x ∧ ⇑τ.weights = y ∧
       IsBimatrixNash A B σ τ := by
-  obtain ⟨hx0, hx1, hxI, hy0, hy1, hyJ, hAu, hAle, hBv, hBle⟩ := h
-  refine ⟨StdSimplex.ofWeights x hx0 hx1, StdSimplex.ofWeights y hy0 hy1, ?_, ?_, ?_⟩
-  · funext i; exact StdSimplex.ofWeights_weights x hx0 hx1 i
-  · funext j; exact StdSimplex.ofWeights_weights y hy0 hy1 j
-  · rw [isBimatrixNash_iff]
-    constructor
-    · intro i hi
-      rw [StdSimplex.ofWeights_weights] at hi
-      have hiI : i ∈ I := by
-        by_contra hc
-        exact hi (hxI i hc)
-      simp only [bestResponses₁, Finset.mem_filter, Finset.mem_univ, true_and]
-      intro i'
-      simp only [StdSimplex.ofWeights_weights]
-      calc ∑ j, A i' j * y j ≤ u := hAle i'
-        _ = ∑ j, A i j * y j := (hAu i hiI).symm
-    · intro j hj
-      rw [StdSimplex.ofWeights_weights] at hj
-      have hjJ : j ∈ J := by
-        by_contra hc
-        exact hj (hyJ j hc)
-      simp only [bestResponses₂, Finset.mem_filter, Finset.mem_univ, true_and]
-      intro j'
-      simp only [StdSimplex.ofWeights_weights]
-      calc ∑ i, x i * B i j' ≤ v := hBle j'
-        _ = ∑ i, x i * B i j := (hBv j hjJ).symm
+  have hσ := funext (StdSimplex.ofWeights_weights x h.1 h.2.1)
+  have hτ := funext (StdSimplex.ofWeights_weights y h.2.2.2.1 h.2.2.2.2.1)
+  refine ⟨_, _, hσ, hτ, SupportSystem.isBimatrixNash (I := I) (J := J) (u := u) (v := v) ?_⟩
+  rwa [hσ, hτ]
 
 /-- **The row level is the row player's expected payoff.** If the weights of `σ` and `τ` solve
 a support system with levels `u` and `v`, then `σᵀAτ = u`. -/
 theorem SupportSystem.bilinPayoff_eq_rowLevel {A B : M → N → ℝ} {I : Finset M} {J : Finset N}
     {σ : StdSimplex ℝ M} {τ : StdSimplex ℝ N} {u v : ℝ}
     (h : SupportSystem A B I J σ.weights τ.weights u v) : bilinPayoff A σ τ = u := by
-  obtain ⟨-, hx1, hxI, -, -, -, hAu, -, -, -⟩ := h
-  rw [bilinPayoff_eq_left]
-  have hterm : ∀ i, σ.weights i * ∑ j, A i j * τ.weights j = σ.weights i * u := by
-    intro i
-    by_cases hi : i ∈ I
-    · rw [hAu i hi]
-    · rw [hxI i hi, zero_mul, zero_mul]
-  rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.sum_mul, hx1, one_mul]
+  obtain ⟨i, hi⟩ := σ.support_weights_nonempty
+  have hi := Finsupp.mem_support_iff.mp hi
+  rw [← h.isBimatrixNash.row_payoff_eq_bilinPayoff hi]
+  obtain ⟨-, -, hxI, -, -, -, hAu, -, -, -⟩ := h
+  exact hAu i (by_contra fun hc => hi (hxI i hc))
 
 /-- **The column level is the column player's expected payoff.** If the weights of `σ` and `τ`
 solve a support system with levels `u` and `v`, then `σᵀBτ = v`. -/
 theorem SupportSystem.bilinPayoff_eq_colLevel {A B : M → N → ℝ} {I : Finset M} {J : Finset N}
     {σ : StdSimplex ℝ M} {τ : StdSimplex ℝ N} {u v : ℝ}
     (h : SupportSystem A B I J σ.weights τ.weights u v) : bilinPayoff B σ τ = v := by
-  obtain ⟨-, -, -, -, hy1, hyJ, -, -, hBv, -⟩ := h
-  rw [bilinPayoff_eq_right]
-  have hterm : ∀ j, τ.weights j * ∑ i, σ.weights i * B i j = τ.weights j * v := by
-    intro j
-    by_cases hj : j ∈ J
-    · rw [hBv j hj]
-    · rw [hyJ j hj, zero_mul, zero_mul]
-  rw [Finset.sum_congr rfl fun j _ => hterm j, ← Finset.sum_mul, hy1, one_mul]
-
-/-- Helper: a simplex-weighted average equals a uniform upper bound attained on the
-support. -/
-private theorem sum_weights_mul_eq {X : Type*} [Fintype X] (σ : StdSimplex ℝ X)
-    (p : X → ℝ) (u : ℝ)
-    (heq : ∀ i ∈ σ.weights.support, p i = u) :
-    ∑ i, σ.weights i * p i = u := by
-  have hterm : ∀ i ∈ (Finset.univ : Finset X), σ.weights i * p i = σ.weights i * u := by
-    intro i _
-    by_cases hi : σ.weights i = 0
-    · simp [hi]
-    · rw [heq i (Finsupp.mem_support_iff.mpr hi)]
-  calc ∑ i, σ.weights i * p i = ∑ i, σ.weights i * u := Finset.sum_congr rfl hterm
-    _ = u := by rw [← Finset.sum_mul, σ.total_of_fintype, one_mul]
+  obtain ⟨j, hj⟩ := τ.support_weights_nonempty
+  have hj := Finsupp.mem_support_iff.mp hj
+  rw [← h.isBimatrixNash.col_payoff_eq_bilinPayoff hj]
+  obtain ⟨-, -, -, -, -, hyJ, -, -, hBv, -⟩ := h
+  exact hBv j (by_contra fun hc => hj (hyJ j hc))
 
 /-- **Best-response condition as a support system** (Savani and von Stengel, Lemma 1, after
 Nash 1951). A mixed pair is a Nash equilibrium iff, for some levels `u` and `v`, it solves
@@ -207,86 +156,15 @@ theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : St
     (τ : StdSimplex ℝ N) :
     IsBimatrixNash A B σ τ ↔
       ∃ u v, SupportSystem A B σ.weights.support τ.weights.support σ.weights τ.weights u v := by
-  constructor
-  · intro hNash
-    obtain ⟨hrow, hcol⟩ := (isBimatrixNash_iff A B σ τ).mp hNash
-    have rowmax : ∀ i, σ.weights i ≠ 0 →
-        ∀ i', ∑ j, A i' j * τ.weights j ≤ ∑ j, A i j * τ.weights j := by
-      intro i hi i'
-      have hm := hrow i hi
-      simp only [bestResponses₁, Finset.mem_filter, Finset.mem_univ, true_and] at hm
-      exact hm i'
-    have colmax : ∀ j, τ.weights j ≠ 0 →
-        ∀ j', ∑ i, σ.weights i * B i j' ≤ ∑ i, σ.weights i * B i j := by
-      intro j hj j'
-      have hm := hcol j hj
-      simp only [bestResponses₂, Finset.mem_filter, Finset.mem_univ, true_and] at hm
-      exact hm j'
-    have hsuppσ := σ.support_weights_nonempty
-    have hsuppτ := τ.support_weights_nonempty
-    refine ⟨bilinPayoff A σ τ, bilinPayoff B σ τ, fun i => σ.weights_nonneg i,
-      σ.total_of_fintype, fun i hi => Finsupp.notMem_support_iff.mp hi,
-      fun j => τ.weights_nonneg j, τ.total_of_fintype,
-      fun j hj => Finsupp.notMem_support_iff.mp hj, ?_, ?_, ?_, ?_⟩
-    · intro i hi
-      change ∑ j, A i j * τ.weights j = bilinPayoff A σ τ
-      have hne : σ.weights i ≠ 0 := Finsupp.mem_support_iff.mp hi
-      have heq : ∀ i' ∈ σ.weights.support, (∑ j, A i' j * τ.weights j) =
-          ∑ j, A i j * τ.weights j := by
-        intro i' hi'
-        exact le_antisymm (rowmax i hne i') (rowmax i' (Finsupp.mem_support_iff.mp hi') i)
-      have havg := sum_weights_mul_eq σ (fun i' => ∑ j, A i' j * τ.weights j)
-        (∑ j, A i j * τ.weights j) heq
-      rw [bilinPayoff_eq_left]
-      exact havg.symm
-    · intro i'
-      change ∑ j, A i' j * τ.weights j ≤ bilinPayoff A σ τ
-      obtain ⟨i, hi⟩ := hsuppσ
-      have hne : σ.weights i ≠ 0 := Finsupp.mem_support_iff.mp hi
-      have heq : bilinPayoff A σ τ = ∑ j, A i j * τ.weights j := by
-        have heq' : ∀ i'' ∈ σ.weights.support, (∑ j, A i'' j * τ.weights j) =
-            ∑ j, A i j * τ.weights j := by
-          intro i'' hi''
-          exact le_antisymm (rowmax i hne i'') (rowmax i'' (Finsupp.mem_support_iff.mp hi'') i)
-        have havg := sum_weights_mul_eq σ (fun i'' => ∑ j, A i'' j * τ.weights j)
-          (∑ j, A i j * τ.weights j) heq'
-        rw [bilinPayoff_eq_left]
-        exact havg
-      rw [heq]
-      exact rowmax i hne i'
-    · intro j hj
-      change ∑ i, σ.weights i * B i j = bilinPayoff B σ τ
-      have hne : τ.weights j ≠ 0 := Finsupp.mem_support_iff.mp hj
-      have heq : ∀ j' ∈ τ.weights.support, (∑ i, σ.weights i * B i j') =
-          ∑ i, σ.weights i * B i j := by
-        intro j' hj'
-        exact le_antisymm (colmax j hne j') (colmax j' (Finsupp.mem_support_iff.mp hj') j)
-      have havg := sum_weights_mul_eq τ (fun j' => ∑ i, σ.weights i * B i j')
-        (∑ i, σ.weights i * B i j) heq
-      rw [bilinPayoff_eq_right]
-      exact havg.symm
-    · intro j'
-      change ∑ i, σ.weights i * B i j' ≤ bilinPayoff B σ τ
-      obtain ⟨j, hj⟩ := hsuppτ
-      have hne : τ.weights j ≠ 0 := Finsupp.mem_support_iff.mp hj
-      have heq : bilinPayoff B σ τ = ∑ i, σ.weights i * B i j := by
-        have heq' : ∀ j'' ∈ τ.weights.support, (∑ i, σ.weights i * B i j'') =
-            ∑ i, σ.weights i * B i j := by
-          intro j'' hj''
-          exact le_antisymm (colmax j hne j'') (colmax j'' (Finsupp.mem_support_iff.mp hj'') j)
-        have havg := sum_weights_mul_eq τ (fun j'' => ∑ i, σ.weights i * B i j'')
-          (∑ i, σ.weights i * B i j) heq'
-        rw [bilinPayoff_eq_right]
-        exact havg
-      rw [heq]
-      exact colmax j hne j'
-  · rintro ⟨u, v, hsys⟩
-    obtain ⟨σ', τ', hσ, hτ, hNash⟩ := SupportSystem.exists_isBimatrixNash hsys
-    have e1 : σ' = σ := StdSimplex.ext (Finsupp.ext fun i => congrFun hσ i)
-    have e2 : τ' = τ := StdSimplex.ext (Finsupp.ext fun j => congrFun hτ j)
-    subst e1
-    subst e2
-    exact hNash
+  classical
+  refine ⟨fun h => ⟨bilinPayoff A σ τ, bilinPayoff B σ τ, σ.weights_nonneg, σ.total_of_fintype,
+    fun i => Finsupp.notMem_support_iff.mp, τ.weights_nonneg, τ.total_of_fintype,
+    fun j => Finsupp.notMem_support_iff.mp,
+    fun i hi => h.row_payoff_eq_bilinPayoff (Finsupp.mem_support_iff.mp hi), fun i => ?_,
+    fun j hj => h.col_payoff_eq_bilinPayoff (Finsupp.mem_support_iff.mp hj), fun j => ?_⟩,
+    fun ⟨u, v, h⟩ => h.isBimatrixNash⟩
+  · simpa [bilinPayoff_eq_left, Finsupp.single_apply, ite_mul] using h.1 (.single i)
+  · simpa [bilinPayoff_eq_right, Finsupp.single_apply, ite_mul] using h.2 (.single j)
 
 variable {m n : ℕ}
 
@@ -304,31 +182,11 @@ private theorem mem_supports {m : ℕ} {I : Finset (Fin m)} :
     I ∈ supports m ↔ I.Nonempty := by
   constructor
   · intro h
-    rw [supports, List.mem_map] at h
-    obtain ⟨l, hl, rfl⟩ := h
-    rw [List.mem_filter] at hl
-    obtain ⟨-, hisempty⟩ := hl
-    have hne : l ≠ [] := by
-      rintro rfl
-      simp at hisempty
-    obtain ⟨b, l', rfl⟩ := List.exists_cons_of_ne_nil hne
-    refine ⟨b, ?_⟩
-    simp [List.mem_toFinset]
-  · intro h
-    obtain ⟨i, hi⟩ := h
-    rw [supports, List.mem_map]
-    refine ⟨(List.finRange m).filter (fun a => decide (a ∈ I)), ?_, ?_⟩
-    · rw [List.mem_filter]
-      refine ⟨List.mem_sublists.mpr List.filter_sublist, ?_⟩
-      have hmem : i ∈ (List.finRange m).filter (fun a => decide (a ∈ I)) :=
-        List.mem_filter.mpr ⟨List.mem_finRange i, by simp [hi]⟩
-      have hne : (List.finRange m).filter (fun a => decide (a ∈ I)) ≠ [] :=
-        List.ne_nil_of_mem hmem
-      obtain ⟨b, l', heq⟩ := List.exists_cons_of_ne_nil hne
-      rw [heq]
-      rfl
-    · ext a
-      simp
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 h
+    simpa [List.toFinset_nonempty_iff] using (List.mem_filter.1 hl).2
+  · rintro ⟨i, hi⟩
+    exact List.mem_map.2 ⟨(List.finRange m).filter (· ∈ I), List.mem_filter.2
+      ⟨List.mem_sublists.2 List.filter_sublist, by simpa using ⟨i, hi⟩⟩, by ext; simp⟩
 
 /-- Every pair of nonempty supports, of any cardinalities, is enumerated. -/
 theorem mem_supportPairs {p : Finset (Fin m) × Finset (Fin n)} :
@@ -438,15 +296,6 @@ theorem isSome_of_isBimatrixNash {O : SupportOracle m n} {A B : Fin m → Fin n 
     obtain ⟨u, v, hsys⟩ := (isBimatrixNash_iff_exists_supportSystem _ _ σ τ).mp h
     exact hO.infeasible _ _ hc _ _ _ _ hsys
 
-/-- Helper: `findSome?` succeeds when some element maps to `some`. -/
-private theorem isSome_findSome_of_mem {α β : Type*} {l : List α} {f : α → Option β}
-    {a : α} (hmem : a ∈ l) (hsome : (f a).isSome) : (l.findSome? f).isSome := by
-  by_contra hc
-  rw [Option.not_isSome_iff_eq_none, List.findSome?_eq_none_iff] at hc
-  have hnone := hc a hmem
-  rw [hnone] at hsome
-  simp at hsome
-
 /-- **Correctness.** Under the oracle laws, support enumeration returns a witness iff the real
 game has a Nash equilibrium. -/
 theorem isSome_supportEnumeration_iff {O : SupportOracle m n} {A B : Fin m → Fin n → ℚ}
@@ -456,14 +305,11 @@ theorem isSome_supportEnumeration_iff {O : SupportOracle m n} {A B : Fin m → F
         IsBimatrixNash (realMatrix A) (realMatrix B) σ τ := by
   constructor
   · intro h
-    rw [Option.isSome_iff_exists] at h
-    obtain ⟨w, hw⟩ := h
+    obtain ⟨w, hw⟩ := Option.isSome_iff_exists.1 h
     obtain ⟨σ, τ, -, -, hNash⟩ := supportEnumeration_sound hO hw
     exact ⟨σ, τ, hNash⟩
   · rintro ⟨σ, τ, hNash⟩
-    obtain ⟨hmem, hsome⟩ := isSome_of_isBimatrixNash hO hNash
-    rw [supportEnumeration]
-    exact isSome_findSome_of_mem hmem hsome
+    exact List.findSome?_isSome_iff.2 ⟨_, isSome_of_isBimatrixNash hO hNash⟩
 
 /-! ### Matching pennies -/
 
@@ -479,183 +325,49 @@ def matchingPenniesOracle : SupportOracle 2 2 := fun _ _ I J =>
   if I = Finset.univ ∧ J = Finset.univ then some ⟨![1 / 2, 1 / 2], ![1 / 2, 1 / 2], 0, 0⟩
   else none
 
-/-- Helper: every finset of `Fin 2` is `∅`, `{0}`, `{1}` or `univ`. -/
-private theorem fin2_classify (S : Finset (Fin 2)) :
-    S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = Finset.univ := by
-  by_cases h0 : (0 : Fin 2) ∈ S <;> by_cases h1 : (1 : Fin 2) ∈ S
-  · exact Or.inr (Or.inr (Or.inr (by ext a; fin_cases a <;> simp_all)))
-  · exact Or.inr (Or.inl (by ext a; fin_cases a <;> simp_all))
-  · exact Or.inr (Or.inr (Or.inl (by ext a; fin_cases a <;> simp_all)))
-  · exact Or.inl (by ext a; fin_cases a <;> simp_all)
-
 /-- Helper: every real solution of a matching-pennies support system has full supports. -/
 private theorem matchingPennies_forces_univ {I : Finset (Fin 2)} {J : Finset (Fin 2)}
     {x y : Fin 2 → ℝ} {u v : ℝ}
     (h : SupportSystem (realMatrix matchingPenniesA) (realMatrix matchingPenniesB) I J x y
       u v) :
     I = Finset.univ ∧ J = Finset.univ := by
-  obtain ⟨hx0, hx1, hxI, hy0, hy1, hyJ, hAu, hAle, hBv, hBle⟩ := h
-  have hx01 : x 0 + x 1 = 1 := by
-    have h' := hx1
-    rw [Fin.sum_univ_two] at h'
-    exact h'
-  have hy01 : y 0 + y 1 = 1 := by
-    have h' := hy1
-    rw [Fin.sum_univ_two] at h'
-    exact h'
-  have hR0 : ∑ j, realMatrix matchingPenniesA 0 j * y j = y 0 - y 1 := by
-    simp [realMatrix, matchingPenniesA, Fin.sum_univ_two]
-    ring
-  have hR1 : ∑ j, realMatrix matchingPenniesA 1 j * y j = y 1 - y 0 := by
-    simp [realMatrix, matchingPenniesA, Fin.sum_univ_two]
-    ring
-  have hC0 : ∑ i, x i * realMatrix matchingPenniesB i 0 = x 1 - x 0 := by
-    simp [realMatrix, matchingPenniesA, matchingPenniesB, Fin.sum_univ_two]
-    ring
-  have hC1 : ∑ i, x i * realMatrix matchingPenniesB i 1 = x 0 - x 1 := by
-    simp [realMatrix, matchingPenniesA, matchingPenniesB, Fin.sum_univ_two]
-    ring
-  rcases fin2_classify I with rfl | rfl | rfl | rfl
-  · have hx0' : ∀ i, x i = 0 := fun i => hxI i (Finset.notMem_empty i)
-    have hsum : ∑ i, x i = 0 := Finset.sum_eq_zero fun i _ => hx0' i
-    rw [hsum] at hx1
-    simp at hx1
-  · have hx1z : x 1 = 0 := hxI 1 (by decide)
-    have hx0o : x 0 = 1 := by linarith
-    have hC0' : ∑ i, x i * realMatrix matchingPenniesB i 0 = -1 := by
-      rw [hC0, hx1z, hx0o]
-      norm_num
-    have hC1' : ∑ i, x i * realMatrix matchingPenniesB i 1 = 1 := by
-      rw [hC1, hx1z, hx0o]
-      norm_num
-    by_cases hJ0 : (0 : Fin 2) ∈ J <;> by_cases hJ1 : (1 : Fin 2) ∈ J
-    · have h1 := hBv 0 hJ0
-      have h2 := hBv 1 hJ1
-      rw [hC0'] at h1
-      rw [hC1'] at h2
-      rw [← h1] at h2
-      norm_num at h2
-    · have h1 := hBv 0 hJ0
-      rw [hC0'] at h1
-      have h2 := hBle 1
-      rw [hC1'] at h2
-      rw [← h1] at h2
-      norm_num at h2
-    · have hy0z : y 0 = 0 := hyJ 0 hJ0
-      have hy1o : y 1 = 1 := by linarith
-      have h0 := hAu 0 (by decide)
-      rw [hR0, hy0z, hy1o] at h0
-      have h1 := hAle 1
-      rw [hR1, hy0z, hy1o] at h1
-      linarith
-    · have hy0' : ∀ j, y j = 0 := Fin.forall_fin_two.mpr ⟨hyJ 0 hJ0, hyJ 1 hJ1⟩
-      have hsum : ∑ j, y j = 0 := Finset.sum_eq_zero fun j _ => hy0' j
-      rw [hsum] at hy1
-      simp at hy1
-  · have hx0z : x 0 = 0 := hxI 0 (by decide)
-    have hx1o : x 1 = 1 := by linarith
-    have hC0' : ∑ i, x i * realMatrix matchingPenniesB i 0 = 1 := by
-      rw [hC0, hx0z, hx1o]
-      norm_num
-    have hC1' : ∑ i, x i * realMatrix matchingPenniesB i 1 = -1 := by
-      rw [hC1, hx0z, hx1o]
-      norm_num
-    by_cases hJ0 : (0 : Fin 2) ∈ J <;> by_cases hJ1 : (1 : Fin 2) ∈ J
-    · have h1 := hBv 0 hJ0
-      have h2 := hBv 1 hJ1
-      rw [hC0'] at h1
-      rw [hC1'] at h2
-      rw [← h1] at h2
-      norm_num at h2
-    · have hy1z : y 1 = 0 := hyJ 1 hJ1
-      have hy0o : y 0 = 1 := by linarith
-      have h1 := hAu 1 (by decide)
-      rw [hR1, hy1z, hy0o] at h1
-      have h0 := hAle 0
-      rw [hR0, hy1z, hy0o] at h0
-      linarith
-    · have h2 := hBv 1 hJ1
-      rw [hC1'] at h2
-      have h0 := hBle 0
-      rw [hC0'] at h0
-      rw [← h2] at h0
-      norm_num at h0
-    · have hy0' : ∀ j, y j = 0 := Fin.forall_fin_two.mpr ⟨hyJ 0 hJ0, hyJ 1 hJ1⟩
-      have hsum : ∑ j, y j = 0 := Finset.sum_eq_zero fun j _ => hy0' j
-      rw [hsum] at hy1
-      simp at hy1
-  · rcases fin2_classify J with rfl | rfl | rfl | rfl
-    · have hy0' : ∀ j, y j = 0 := fun j => hyJ j (Finset.notMem_empty j)
-      have hsum : ∑ j, y j = 0 := Finset.sum_eq_zero fun j _ => hy0' j
-      rw [hsum] at hy1
-      simp at hy1
-    · have hy1z : y 1 = 0 := hyJ 1 (by decide)
-      have hy0o : y 0 = 1 := by linarith
-      have h0 := hAu 0 (Finset.mem_univ 0)
-      have h1 := hAu 1 (Finset.mem_univ 1)
-      rw [hR0, hy0o, hy1z] at h0
-      rw [hR1, hy0o, hy1z] at h1
-      linarith
-    · have hy0z : y 0 = 0 := hyJ 0 (by decide)
-      have hy1o : y 1 = 1 := by linarith
-      have h0 := hAu 0 (Finset.mem_univ 0)
-      have h1 := hAu 1 (Finset.mem_univ 1)
-      rw [hR0, hy0z, hy1o] at h0
-      rw [hR1, hy0z, hy1o] at h1
-      linarith
-    · exact ⟨rfl, rfl⟩
+  obtain ⟨-, hx1, hxI, -, hy1, hyJ, hAu, hAle, hBv, hBle⟩ := h
+  have hA (i : Fin 2) : x i * (∑ j, realMatrix matchingPenniesA i j * y j - u) = 0 := by
+    by_cases hi : i ∈ I
+    · rw [hAu i hi, sub_self, mul_zero]
+    · rw [hxI i hi, zero_mul]
+  have hB (j : Fin 2) : y j * (∑ i, x i * realMatrix matchingPenniesB i j - v) = 0 := by
+    by_cases hj : j ∈ J
+    · rw [hBv j hj, sub_self, mul_zero]
+    · rw [hyJ j hj, zero_mul]
+  simp only [realMatrix, matchingPenniesA, matchingPenniesB, Fin.sum_univ_two, Fin.forall_fin_two,
+    Matrix.cons_val_zero, Matrix.cons_val_one] at hx1 hy1 hA hB hAle hBle
+  push_cast at hA hB hAle hBle
+  obtain ⟨hA0, hA1⟩ := hAle
+  obtain ⟨hB0, hB1⟩ := hBle
+  -- The game is zero-sum, so the levels add up to zero; both are nonnegative, hence both vanish.
+  have huv : u + v = 0 := by linear_combination -hA.1 - hA.2 - hB.1 - hB.2 - u * hx1 - v * hy1
+  have hx : ∀ i, x i ≠ 0 := Fin.forall_fin_two.2 ⟨fun _ => by linarith, fun _ => by linarith⟩
+  have hy : ∀ j, y j ≠ 0 := Fin.forall_fin_two.2 ⟨fun _ => by linarith, fun _ => by linarith⟩
+  exact ⟨Finset.eq_univ_of_forall fun i => by_contra fun hi => hx i (hxI i hi),
+    Finset.eq_univ_of_forall fun j => by_contra fun hj => hy j (hyJ j hj)⟩
 
 /-- The fixture oracle satisfies both laws on every query about matching pennies. -/
 theorem matchingPenniesOracle_lawful :
     matchingPenniesOracle.Lawful matchingPenniesA matchingPenniesB := by
-  constructor
-  · intro I J w h
-    by_cases hc : I = Finset.univ ∧ J = Finset.univ
-    · obtain ⟨hI, hJ⟩ := hc
-      subst hI
-      subst hJ
-      unfold matchingPenniesOracle at h
-      have hcond : (Finset.univ : Finset (Fin 2)) = Finset.univ ∧
-          (Finset.univ : Finset (Fin 2)) = Finset.univ := ⟨rfl, rfl⟩
-      rw [ite_eq_left hcond] at h
-      cases h
-      refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-        by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-        by decide +kernel, by decide +kernel⟩
-    · simp only [matchingPenniesOracle] at h
-      rw [ite_eq_right hc] at h
-      simp at h
-  · intro I J hnone x y u v hsys
-    by_cases hc : I = Finset.univ ∧ J = Finset.univ
-    · simp only [matchingPenniesOracle] at hnone
-      rw [ite_eq_left hc] at hnone
-      simp at hnone
-    · exact absurd (matchingPennies_forces_univ hsys) hc
+  refine ⟨fun I J w h => ?_, fun I J hnone x y u v hsys => ?_⟩
+  · unfold matchingPenniesOracle at h
+    split_ifs at h with hc
+    obtain ⟨rfl, rfl⟩ := hc
+    cases h
+    decide +kernel
+  · simp [matchingPenniesOracle, matchingPennies_forces_univ hsys] at hnone
 
 /-- Evaluated return of `matchingPenniesOracle` on matching pennies: `x = y = (1/2, 1/2)`
 with levels `u = v = 0`. -/
 theorem supportEnumeration_matchingPennies :
     supportEnumeration matchingPenniesOracle matchingPenniesA matchingPenniesB =
       some ⟨![1 / 2, 1 / 2], ![1 / 2, 1 / 2], 0, 0⟩ := by
-  have hmem : (Finset.univ, Finset.univ) ∈ supportPairs 2 2 :=
-    mem_supportPairs.mpr ⟨Finset.univ_nonempty, Finset.univ_nonempty⟩
-  obtain ⟨l₁, l₂, hsplit⟩ := List.append_of_mem hmem
-  rw [supportEnumeration, List.findSome?_eq_some_iff]
-  refine ⟨l₁, _, l₂, hsplit, ?_, ?_⟩
-  · simp only [matchingPenniesOracle]
-    have hcond : True ∧ True := ⟨trivial, trivial⟩
-    rw [ite_eq_left hcond]
-  · intro q hq
-    have hne : q ≠ (Finset.univ, Finset.univ) := by
-      rintro rfl
-      have hn := nodup_supportPairs (m := 2) (n := 2)
-      rw [hsplit, List.nodup_append] at hn
-      obtain ⟨-, -, hdisj⟩ := hn
-      exact hdisj _ hq _ (List.mem_cons.mpr (Or.inl rfl)) rfl
-    have hcond : ¬ (q.1 = Finset.univ ∧ q.2 = Finset.univ) := by
-      rintro ⟨h1, h2⟩
-      exact hne (Prod.ext h1 h2)
-    simp only [matchingPenniesOracle]
-    rw [ite_eq_right hcond]
+  decide +kernel
 
 end MathlibExt.GameTheory.SupportEnumeration
