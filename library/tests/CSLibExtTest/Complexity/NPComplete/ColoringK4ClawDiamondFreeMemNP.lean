@@ -14,15 +14,13 @@ import all CSLibExt.Complexity.NPComplete.ColoringK4ClawDiamondFreeMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.ColoringK4ClawDiamondFree
 
-open MetaMathlibExt.BitstringEncoding GraphColoring.Verification
-
 example : coloringK4ClawDiamondFreeDec ∈ Cslib.Complexity.NP :=
   coloringK4ClawDiamondFree_mem_NP
 
--- The verifier of `coloringK4ClawDiamondFree_mem_NP` on the encodings of an instance and of a
--- certificate, the colours of the two endpoints of each listed edge.
+-- The verifier of `coloringK4ClawDiamondFree_mem_NP` on an instance and on the certificate made
+-- from the colours of the two endpoints of each listed edge.
 private def run (i : GraphColoring.GraphColoringInstance) (w : List (ℕ × ℕ)) : Bool :=
-  gcCheck (bitEncode i) (bitEncode w) && restriction (bitEncode i)
+  check (i, w.map Prod.fst ++ w.map Prod.snd)
 
 -- A triangle with colours `0, 1, 2` passes with exactly three colours.
 example : run (3, [(0, 1), (1, 2), (0, 2)], 3) [(0, 1), (1, 2), (0, 2)] = true := by decide
@@ -30,32 +28,21 @@ example : run (3, [(0, 1), (1, 2), (0, 2)], 3) [(0, 1), (1, 2), (0, 2)] = true :
 -- The same certificate fails with two colours.
 example : run (3, [(0, 1), (1, 2), (0, 2)], 2) [(0, 1), (1, 2), (0, 2)] = false := by decide
 
--- A certificate giving vertex `1` two colours fails.
+-- A certificate giving vertex `1` two colours fails: the first colour of each vertex counts, and the
+-- adjacent vertices `0` and `2` get the same one.
 example : run (3, [(0, 1), (1, 2), (0, 2)], 3) [(0, 1), (2, 0), (0, 2)] = false := by decide
 
--- A string that decodes to no instance fails.
-example : (gcCheck [true, true] (bitEncode ([] : List (ℕ × ℕ))) && restriction [true, true]) =
-    false := by decide
-
--- A certificate string that decodes to no list of colour pairs fails.
-example : (gcCheck (bitEncode ((3, [(0, 1), (1, 2), (0, 2)], 3) :
-    GraphColoring.GraphColoringInstance)) [true, true] &&
-    restriction (bitEncode ((3, [(0, 1), (1, 2), (0, 2)], 3) :
-      GraphColoring.GraphColoringInstance))) = false := by decide
-
 -- The claw is properly coloured with two colours, but it is excluded.
-example : gcCheck
-    (bitEncode ((4, [(0, 1), (0, 2), (0, 3)], 2) : GraphColoring.GraphColoringInstance))
-    (bitEncode ([(0, 1), (0, 1), (0, 1)] : List (ℕ × ℕ))) = true := by decide
+example : ([(0, 1), (0, 2), (0, 3)].all fun e =>
+    color [(0, 1), (0, 2), (0, 3)] [0, 0, 0, 1, 1, 1] e.1 !=
+      color [(0, 1), (0, 2), (0, 3)] [0, 0, 0, 1, 1, 1] e.2) = true := by decide
 
 example : run (4, [(0, 1), (0, 2), (0, 3)], 2) [(0, 1), (0, 1), (0, 1)] = false := by decide
 
--- The diamond check finds the diamond, but not in the triangle.
-example : spans diamondTable (bitEncode ([(0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] : List (ℕ × ℕ))) =
-    true := by decide
+-- The check of three neighbours fails on the diamond, but not on the triangle.
+example : onePair (arcs [(0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]) = false := by decide
 
-example : spans diamondTable (bitEncode ([(0, 1), (1, 2), (0, 2)] : List (ℕ × ℕ))) = false := by
-  decide
+example : onePair (arcs [(0, 1), (1, 2), (0, 2)]) = true := by decide
 
 -- `K_4`, coloured `0, 1, 2, 3`, is excluded.
 example : run (4, [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)], 4)
