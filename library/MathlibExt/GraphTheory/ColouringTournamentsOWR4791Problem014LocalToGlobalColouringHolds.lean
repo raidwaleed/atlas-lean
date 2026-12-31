@@ -126,58 +126,16 @@ private theorem colourable_union {V : Type*} {G : Digraph V} {X Y : Set V}
   let col : ↥(X ∪ Y) → Fin (k + l) := fun v =>
     if h : v.val ∈ X then (a ⟨v, h⟩).castAdd l
     else (b ⟨v, v.property.resolve_left h⟩).natAdd k
-  refine ⟨col, ?_⟩
-  intro j
-  by_cases hj : j.val < k
-  · apply transitive_mono (ha ⟨j.val, hj⟩)
+  refine ⟨col, Fin.addCases (fun i => transitive_mono (ha i) ?_)
+    (fun j => transitive_mono (hb j) ?_)⟩
+  all_goals
     rintro v ⟨hv, he⟩
+    have hh := congrArg finSumFinEquiv.symm he
     by_cases hx : v ∈ X
-    · refine ⟨hx, Fin.ext ?_⟩
-      have hh := congrArg Fin.val he
-      simpa [col, hx] using hh
-    · have hh := congrArg Fin.val he
-      simp [col, hx] at hh
-      omega
-  · apply transitive_mono (hb ⟨j.val - k, by omega⟩)
-    rintro v ⟨hv, he⟩
-    by_cases hx : v ∈ X
-    · have hh := congrArg Fin.val he
-      simp [col, hx] at hh
-      have := (a ⟨v, hx⟩).isLt
-      omega
-    · refine ⟨hv.resolve_left hx, Fin.ext ?_⟩
-      have hh := congrArg Fin.val he
-      simp [col, hx] at hh
-      dsimp only
-      omega
-
-private theorem colourable_zero_iff {V : Type*} (G : Digraph V) (X : Set V) :
-    IsColourableOn G X 0 ↔ X = ∅ := by
-  constructor
-  · rintro ⟨col, _⟩
-    apply Set.eq_empty_iff_forall_notMem.mpr
-    intro v hv
-    exact (col ⟨v, hv⟩).elim0
-  · rintro rfl
-    exact colourable_empty G 0
-
-private theorem colourable_all_colours {V : Type*} {G : Digraph V} {X : Set V}
-    {k : ℕ} (hX : ¬ IsColourableOn G X k) (col : X → Fin (k + 1))
-    (hc : ∀ i, IsTransitiveSet G {v | ∃ h : v ∈ X, col ⟨v, h⟩ = i}) :
-    Function.Surjective col := by
-  classical
-  intro i
-  by_contra hi
-  have hne : ∀ v, col v ≠ i := by simpa using hi
-  apply hX
-  let e := finSuccAboveEquiv i
-  refine ⟨fun v => e.symm ⟨col v, hne v⟩, ?_⟩
-  intro j
-  apply transitive_mono (hc (e j).val)
-  rintro v ⟨hv, he⟩
-  refine ⟨hv, ?_⟩
-  have hh := congrArg (fun x => (e x).val) he
-  simpa only [Equiv.apply_symm_apply] using hh
+  · exact ⟨hx, by simpa [col, hx] using hh⟩
+  · simp [col, hx] at hh
+  · simp [col, hx] at hh
+  · exact ⟨hv.resolve_left hx, by simpa [col, hx] using hh⟩
 
 private def Dominates {V : Type*} (G : Digraph V) (D X : Finset V) : Prop :=
   ∀ v ∈ X, v ∈ D ∨ ∃ u ∈ D, G.Adj u v
@@ -207,21 +165,29 @@ private theorem minimal_dominating {V : Type*} (G : Digraph V) (X : Finset V) :
   exact Nat.find_min' hex ⟨R, hRX, hR, rfl⟩
 
 open scoped Classical in
+/-- If `E` contains both `W` and `R`, and `R` dominates the part of `Y` outside the closed
+out-neighbourhood of `W` in `X` in the digraph `G`, then `E` dominates `Y`. -/
+private theorem dominates_of_residual {V : Type*} {G : Digraph V} {X Y W R E : Finset V}
+    (hWE : W ⊆ E) (hRE : R ⊆ E) (hdom : Dominates G R (Y \ closedOut G X W)) :
+    Dominates G E Y := by
+  intro v hv
+  by_cases hc : v ∈ closedOut G X W
+  · obtain hw | ⟨u, hu, huv⟩ := (Finset.mem_filter.mp hc).2
+    · exact Or.inl (hWE hw)
+    · exact Or.inr ⟨u, hWE hu, huv⟩
+  · obtain hr | ⟨u, hu, huv⟩ := hdom v (Finset.mem_sdiff.mpr ⟨hv, hc⟩)
+    · exact Or.inl (hRE hr)
+    · exact Or.inr ⟨u, hRE hu, huv⟩
+
+open scoped Classical in
 private theorem residual_large {V : Type*} {G : Digraph V} {X W : Finset V}
     {K : ℕ} (hW : W ⊆ X) (hX : LargeDom G X (W.card + K)) :
     LargeDom G (X \ closedOut G X W) K := by
   classical
   intro R hR hdom
   have hRX : R ⊆ X := hR.trans Finset.sdiff_subset
-  have hcov : Dominates G (W ∪ R) X := by
-    intro v hv
-    by_cases hc : v ∈ closedOut G X W
-    · obtain hw | ⟨u, hu, huv⟩ := (Finset.mem_filter.mp hc).2
-      · exact Or.inl (Finset.mem_union_left _ hw)
-      · exact Or.inr ⟨u, Finset.mem_union_left _ hu, huv⟩
-    · obtain hr | ⟨u, hu, huv⟩ := hdom v (Finset.mem_sdiff.mpr ⟨hv, hc⟩)
-      · exact Or.inl (Finset.mem_union_right _ hr)
-      · exact Or.inr ⟨u, Finset.mem_union_right _ hu, huv⟩
+  have hcov : Dominates G (W ∪ R) X :=
+    dominates_of_residual Finset.subset_union_left Finset.subset_union_right hdom
   have hh := hX (W ∪ R) (Finset.union_subset hW hRX) hcov
   have hb := Finset.card_union_le W R
   omega
@@ -281,31 +247,20 @@ private theorem replacement_large {V : Type*} {G : Digraph V} {X D S A : Finset 
   let E := (D \ S) ∪ R ∪ A
   have hEX : E ⊆ X := Finset.union_subset
     (Finset.union_subset (Finset.sdiff_subset.trans hDX) hRX) hAX
+  have hAE : A ⊆ E := Finset.subset_union_right
+  have hkeep : D \ S ⊆ E := Finset.subset_union_left.trans Finset.subset_union_left
+  have hOut : Dominates G E (out G X S) :=
+    dominates_of_residual hAE (Finset.subset_union_right.trans Finset.subset_union_left) hdom
   have hE : Dominates G E X := by
     intro v hv
-    by_cases he : v ∈ E
-    · exact Or.inl he
-    have hnA : v ∉ A := fun h => he (Finset.mem_union_right _ h)
-    have hnR : v ∉ R := fun h => he (Finset.mem_union_left _ (Finset.mem_union_right _ h))
-    have hnd : v ∉ D \ S := fun h =>
-      he (Finset.mem_union_left _ (Finset.mem_union_left _ h))
     obtain hd | ⟨d, hd, hdv⟩ := hD v hv
-    · have hs : v ∈ S := by
-        by_contra hs
-        exact hnd (Finset.mem_sdiff.mpr ⟨hd, hs⟩)
-      obtain ⟨a, ha⟩ := hA
-      exact Or.inr ⟨a, Finset.mem_union_right _ ha, hAS a ha v hs⟩
+    · by_cases hs : v ∈ S
+      · obtain ⟨a, ha⟩ := hA
+        exact Or.inr ⟨a, hAE ha, hAS a ha v hs⟩
+      · exact Or.inl (hkeep (Finset.mem_sdiff.mpr ⟨hd, hs⟩))
     · by_cases hs : d ∈ S
-      · have ho : v ∈ out G X S := Finset.mem_filter.mpr ⟨hv, d, hs, hdv⟩
-        by_cases hc : v ∈ closedOut G X A
-        · obtain hm | ⟨a, ha, hav⟩ := (Finset.mem_filter.mp hc).2
-          · exact False.elim (hnA hm)
-          · exact Or.inr ⟨a, Finset.mem_union_right _ ha, hav⟩
-        · obtain hr | ⟨r, hr, hrv⟩ := hdom v (Finset.mem_sdiff.mpr ⟨ho, hc⟩)
-          · exact False.elim (hnR hr)
-          · exact Or.inr ⟨r, Finset.mem_union_left _ (Finset.mem_union_right _ hr), hrv⟩
-      · exact Or.inr ⟨d, Finset.mem_union_left _
-          (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hd, hs⟩)), hdv⟩
+      · exact hOut v (Finset.mem_filter.mpr ⟨hv, d, hs, hdv⟩)
+      · exact Or.inr ⟨d, hkeep (Finset.mem_sdiff.mpr ⟨hd, hs⟩), hdv⟩
   have hm := hmin E hEX hE
   have hb₁ := Finset.card_union_le (D \ S) R
   have hb₂ := Finset.card_union_le ((D \ S) ∪ R) A
@@ -326,14 +281,14 @@ private theorem restricted_surjective {V : Type*} {G : Digraph V} {A B : Finset 
     (col : ↥(B : Set V) → Fin (k + 1))
     (hc : ∀ i, IsTransitiveSet G {v | ∃ h : v ∈ (B : Set V), col ⟨v, h⟩ = i})
     (i : Fin (k + 1)) : ∃ a, ∃ ha : a ∈ A, col ⟨a, hAB ha⟩ = i := by
-  let f : ↥(A : Set V) → Fin (k + 1) := fun a => col ⟨a, hAB a.property⟩
-  have hf : ∀ j, IsTransitiveSet G {v | ∃ h : v ∈ (A : Set V), f ⟨v, h⟩ = j} := by
-    intro j
-    apply transitive_mono (hc j)
-    rintro v ⟨hv, he⟩
-    exact ⟨hAB hv, he⟩
-  obtain ⟨a, ha⟩ := colourable_all_colours hA f hf i
-  exact ⟨a, a.property, ha⟩
+  by_contra hi
+  apply hA
+  let e := finSuccAboveEquiv i
+  refine ⟨fun a => e.symm ⟨col ⟨a, hAB a.property⟩, fun h => hi ⟨a, a.property, h⟩⟩,
+    fun j => transitive_mono (hc (e j).val) ?_⟩
+  rintro v ⟨hv, he⟩
+  refine ⟨hAB hv, ?_⟩
+  simpa only [Equiv.apply_symm_apply] using congrArg (fun x => (e x).val) he
 
 private theorem large_dom_obstruction (k : ℕ) :
     ∃ K L : ℕ, 0 < K ∧ 0 < L ∧ ∀ {V : Type*} (G : Digraph V), IsTournament G →
@@ -347,10 +302,8 @@ private theorem large_dom_obstruction (k : ℕ) :
     have hxcard := hX X (Finset.Subset.refl _) (fun v hv => Or.inl hv)
     obtain ⟨v, hv⟩ := Finset.card_pos.mp (by omega : 0 < X.card)
     refine ⟨{v}, Finset.singleton_subset_iff.mpr hv, by simp, ?_⟩
-    intro h
-    have hh := (colourable_zero_iff G (({v} : Finset V) : Set V)).mp h
-    have hv' : v ∈ (({v} : Finset V) : Set V) := by simp
-    simp only [hh, Set.mem_empty_iff_false] at hv'
+    rintro ⟨col, _⟩
+    exact (col ⟨v, Finset.mem_singleton_self v⟩).elim0
   | succ k ih =>
     obtain ⟨K, L, hK, hL, ih⟩ := ih
     let m := K + L + 1
@@ -456,28 +409,18 @@ public theorem localToGlobalColouring_holds : localToGlobalColouring := by
   let := Fintype.ofFinite V
   let X : Finset V := Finset.univ
   obtain ⟨D, hDX, hD, hmin⟩ := minimal_dominating G X
-  by_cases hK : K ≤ D.card
-  · have hlarge : LargeDom G X K := fun R hRX hR => hK.trans (hmin R hRX hR)
-    obtain ⟨A, _, hAcard, hAbad⟩ := hob G ht X hlarge
-    have hdom : Dominates G A X := by
-      intro v _
-      by_cases hv : v ∈ A
-      · exact Or.inl hv
-      · by_cases he : ∃ a ∈ A, G.Adj a v
-        · exact Or.inr he
-        · exfalso
-          apply hAbad
-          apply colourable_mono_set (hloc v)
-          intro a ha
-          have hne : v ≠ a := fun h => hv (h.symm ▸ ha)
-          exact (ht.2 v a hne).mpr fun hav => he ⟨a, ha, hav⟩
-    have hc : IsColourableOn G Set.univ (A.card * (k + 1)) := by
-      simpa only [X, Finset.coe_univ] using colourable_dominating ht hloc hdom
-    exact colourable_mono hc (Nat.mul_le_mul_right (k + 1)
-      (hAcard.trans (Nat.le_max_right K L)))
-  · have hc : IsColourableOn G Set.univ (D.card * (k + 1)) := by
-      simpa only [X, Finset.coe_univ] using colourable_dominating ht hloc hD
-    exact colourable_mono hc (Nat.mul_le_mul_right (k + 1)
-      ((Nat.le_of_lt (Nat.lt_of_not_ge hK)).trans (Nat.le_max_left K L)))
+  have hbound : D.card ≤ max K L := by
+    by_cases hK : K ≤ D.card
+    · have hlarge : LargeDom G X K := fun R hRX hR => hK.trans (hmin R hRX hR)
+      obtain ⟨A, hAX, hAcard, hAbad⟩ := hob G ht X hlarge
+      refine (hmin A hAX ?_).trans (hAcard.trans (Nat.le_max_right K L))
+      intro v hv
+      by_contra hn
+      have hout : v ∉ closedOut G X A := fun h => hn (Finset.mem_filter.mp h).2
+      apply hAbad
+      exact colourable_mono_set (hloc v) fun _ ha => outside_closed_points_back ht hv hout ha
+    · exact (Nat.le_of_not_ge hK).trans (Nat.le_max_left K L)
+  simpa only [X, Finset.coe_univ] using colourable_mono (colourable_dominating ht hloc hD)
+    (Nat.mul_le_mul_right (k + 1) hbound)
 
 end MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted
