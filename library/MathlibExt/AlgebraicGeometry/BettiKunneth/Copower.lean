@@ -163,60 +163,18 @@ private theorem hasColimitsOfShape_rationalSheaf (Z : TopCat.{0}) (K : Type) [Sm
     HasColimitsOfShape K (RationalSheaf Z) :=
   hasColimitsOfShape_of_reflective (sheafToPresheaf _ _)
 
-private theorem hasFiniteBiproducts_rationalSheaf (Z : TopCat.{0}) :
-    HasFiniteBiproducts (RationalSheaf Z) := Abelian.hasFiniteBiproducts
-
-private theorem isGrothendieckAbelian_rationalSheaf (Z : TopCat.{0}) :
-    IsGrothendieckAbelian.{0} (RationalSheaf Z) := inferInstance
-
-private theorem hasExactColimitsOfShape_finset (Z : TopCat.{0}) (Λ : Type) :
-    @HasExactColimitsOfShape (Finset (Discrete Λ)) _ (RationalSheaf Z) _
-      (hasColimitsOfShape_rationalSheaf Z _) :=
-  (isGrothendieckAbelian_rationalSheaf Z).ab5OfSize.ofShape _
-
-private theorem hasExactColimitsOfShape_discrete_aux (Z : TopCat.{0}) (Λ : Type)
-    (h : @HasExactColimitsOfShape (Finset (Discrete Λ)) _ (RationalSheaf Z) _
-      (hasColimitsOfShape_rationalSheaf Z _)) :
-    @HasExactColimitsOfShape (Discrete Λ) _ (RationalSheaf Z) _
-      (hasColimitsOfShape_rationalSheaf Z _) := by
-  have := hasFiniteBiproducts_rationalSheaf Z
-  have := hasColimitsOfShape_rationalSheaf Z (Discrete Λ)
-  have := hasColimitsOfShape_rationalSheaf Z (Finset (Discrete Λ))
-  exact hasExactColimitsOfShape_discrete_of_hasExactColimitsOfShape_finset_discrete _ _
-
 /-- Rational sheaves have small coproducts. -/
 instance hasColimitsOfShape_discrete (Z : TopCat.{0}) (Λ : Type) :
     HasColimitsOfShape (Discrete Λ) (RationalSheaf Z) := hasColimitsOfShape_rationalSheaf Z _
 
-private theorem hasExactColimitsOfShape_discrete (Z : TopCat.{0}) (Λ : Type) :
-    HasExactColimitsOfShape (Discrete Λ) (RationalSheaf Z) :=
-  hasExactColimitsOfShape_discrete_aux Z Λ (hasExactColimitsOfShape_finset Z Λ)
-
 private theorem cop_preservesFiniteLimits (Z : TopCat.{0}) (Λ : Type) :
     PreservesFiniteLimits (cop Λ : RationalSheaf Z ⥤ RationalSheaf Z) := by
-  have := (hasExactColimitsOfShape_discrete Z Λ).preservesFiniteLimits
-  have h : PreservesLimitsOfSize.{0, 0}
-      (Functor.const (Discrete Λ) : RationalSheaf Z ⥤ Discrete Λ ⥤ RationalSheaf Z) :=
-    colimConstAdj.rightAdjoint_preservesLimits
-  have : PreservesFiniteLimits
-      (Functor.const (Discrete Λ) : RationalSheaf Z ⥤ Discrete Λ ⥤ RationalSheaf Z) :=
-    PreservesLimitsOfSize.preservesFiniteLimits _
+  have := ((IsGrothendieckAbelian.ab4OfSize.{0} (RationalSheaf Z)).ofShape Λ).preservesFiniteLimits
   exact comp_preservesFiniteLimits _ _
 
 private theorem cop_preservesFiniteColimits (Z : TopCat.{0}) (Λ : Type) :
-    PreservesFiniteColimits (cop Λ : RationalSheaf Z ⥤ RationalSheaf Z) := by
-  have : HasLimitsOfShape (Discrete Λ) (RationalSheaf Z) := inferInstance
-  have h : PreservesColimitsOfSize.{0, 0}
-      (Functor.const (Discrete Λ) : RationalSheaf Z ⥤ Discrete Λ ⥤ RationalSheaf Z) :=
-    constLimAdj.leftAdjoint_preservesColimits
-  have h' : PreservesColimitsOfSize.{0, 0} (colim : (Discrete Λ ⥤ RationalSheaf Z) ⥤ _) :=
-    colimConstAdj.leftAdjoint_preservesColimits
-  have : PreservesFiniteColimits
-      (Functor.const (Discrete Λ) : RationalSheaf Z ⥤ Discrete Λ ⥤ RationalSheaf Z) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  have : PreservesFiniteColimits (colim : (Discrete Λ ⥤ RationalSheaf Z) ⥤ _) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  exact comp_preservesFiniteColimits _ _
+    PreservesFiniteColimits (cop Λ : RationalSheaf Z ⥤ RationalSheaf Z) :=
+  comp_preservesFiniteColimits _ _
 
 /-- A copower of a sheaf has zero stalks where the sheaf has zero stalks. -/
 theorem isZero_st_cop {Z : TopCat.{0}} (Λ : Type) {A : RationalSheaf Z} {z : Z}
