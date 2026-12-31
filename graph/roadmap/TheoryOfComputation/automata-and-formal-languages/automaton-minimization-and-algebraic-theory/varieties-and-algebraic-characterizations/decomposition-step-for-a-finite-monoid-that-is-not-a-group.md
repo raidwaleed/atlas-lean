@@ -8,12 +8,12 @@ $$
 M^\sharp\quad\text{divides}\quad M_c^\sharp\circ\overline Y\circ\overline{\{0,1\}}\circ N^\sharp ,
 $$
 
-in the sense of [division of transformation semigroups](division-of-transformation-semigroups.md). Both $N$ and $M_c$ have fewer elements than $M$.
+in the sense of [division of transformation semigroups](semigroup-quotient-and-generator-test-for-division-of-right-actions.md). Both $N$ and $M_c$ have fewer elements than $M$.
 
 ## Depends on
 
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
-- [Division of transformation semigroups is compatible with wreath products](division-of-transformation-semigroups.md)
+- [Division of right actions](semigroup-quotient-and-generator-test-for-division-of-right-actions.md) and [its compatibility with wreath products](transitivity-and-wreath-compatibility-of-action-division.md)
 - [Local divisors of a monoid](local-divisors-of-a-monoid.md)
 - [Decomposing transformation monoids with resets](transformation-monoids-with-resets.md)
 
