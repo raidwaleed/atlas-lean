@@ -17,13 +17,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Car-following gain threshold
 
-For sensitivity `lambda > 0` and delay `T ≥ 0` in the delayed
+For sensitivity `lambda ≥ 0` and delay `T ≥ 0` in the delayed
 car-following model, the gain stays strictly below one at every
 positive frequency, in the form `omega > 2 * lambda * sin (omega * T)`
 for all `omega > 0`, if and only if `lambda * T ≤ 1 / 2`. The
 boundary `lambda * T = 1 / 2` is included: there `sin x < x` keeps
 the inequality strict, while any `lambda * T > 1 / 2` fails at a
-sufficiently small frequency.
+sufficiently small frequency. The physical setting of the model is
+`lambda > 0`; the degenerate sensitivity `lambda = 0` is also allowed,
+where both sides hold trivially.
 
 ## Main results
 
@@ -34,17 +36,22 @@ sufficiently small frequency.
 @[expose] public section
 
 /-- All-frequency gain threshold for the car-following model. For
-`lambda > 0` and `T ≥ 0`, the inequality
+`lambda ≥ 0` and `T ≥ 0`, the inequality
 `omega > 2 * lambda * sin (omega * T)` holds at every positive
 frequency `omega` if and only if `lambda * T ≤ 1 / 2`. By the
 frequency-response analysis of the model this is the condition
 that the transfer denominator never vanishes and the gain stays
 strictly below one at every positive frequency; the boundary
-`lambda * T = 1 / 2` is included. -/
+`lambda * T = 1 / 2` is included. The physical case `lambda > 0` is
+the special case of interest; at `lambda = 0` both sides hold
+trivially. -/
 theorem CarFollowingGain.gain_threshold_all_frequencies {lambda T : ℝ}
-    (hlambda : 0 < lambda) (hT : 0 ≤ T) :
+    (hlambda : 0 ≤ lambda) (hT : 0 ≤ T) :
     (∀ omega : ℝ, 0 < omega → omega > 2 * lambda * Real.sin (omega * T))
       ↔ lambda * T ≤ 1 / 2 := by
+  rcases hlambda.eq_or_lt with rfl | hlambda
+  · simp only [mul_zero, zero_mul, gt_iff_lt]
+    exact ⟨fun _ => by norm_num, fun _ _ h => h⟩
   constructor
   · intro hall
     by_contra hcon
@@ -112,20 +119,25 @@ theorem CarFollowingGain.gain_threshold_all_frequencies {lambda T : ℝ}
 
 
 /-- All-frequency gain threshold for the car-following transfer
-function: the gain `‖λ * exp (-(I * w * T))‖ < ‖denom λ T w‖`
-holds at every positive frequency `w` if and only if
-`lambda * T ≤ 1 / 2`. This composes `CarFollowingGain.gain_lt_one_iff`
+function: for `λ ≥ 0` and `T ≥ 0`, the gain
+`‖λ * exp (-(I * w * T))‖ < ‖denom λ T w‖` holds at every positive
+frequency `w` if and only if `lambda * T ≤ 1 / 2`. The physical case
+`λ > 0` is the special case of interest; at `λ = 0` both sides hold
+trivially. For `λ > 0` this composes `CarFollowingGain.gain_lt_one_iff`
 with `CarFollowingGain.gain_threshold_all_frequencies`. -/
 theorem CarFollowingGain.gain_lt_one_all_frequencies {lam T : ℝ}
-    (hlam : 0 < lam) (hT : 0 ≤ T) :
+    (hlam : 0 ≤ lam) (hT : 0 ≤ T) :
     (∀ w : ℝ, 0 < w → ‖(lam : ℂ) * Complex.exp (-(Complex.I * w * T))‖
         < ‖CarFollowingGain.denom lam T w‖)
       ↔ lam * T ≤ 1 / 2 := by
+  rcases hlam.eq_or_lt with rfl | hlam
+  · refine iff_of_true (fun w hw => ?_) (by norm_num)
+    simp [CarFollowingGain.denom, hw.ne']
   constructor
   · intro h
-    rw [← CarFollowingGain.gain_threshold_all_frequencies hlam hT]
+    rw [← CarFollowingGain.gain_threshold_all_frequencies hlam.le hT]
     intro w hw
     exact (CarFollowingGain.gain_lt_one_iff hlam hw).1 (h w hw)
   · intro h w hw
     exact (CarFollowingGain.gain_lt_one_iff hlam hw).2
-      ((CarFollowingGain.gain_threshold_all_frequencies hlam hT).2 h w hw)
+      ((CarFollowingGain.gain_threshold_all_frequencies hlam.le hT).2 h w hw)

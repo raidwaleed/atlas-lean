@@ -14,11 +14,11 @@ import Mathlib.Tactic.Ring
 
 open MetaMathlibExt
 
--- At the smallest allowed index the two harmonic sums are empty.
+-- At index one the two harmonic sums are empty.
 example :
     ∑' n : ℕ, (catalan n : ℝ) / (((n + 1).choose n : ℝ) * ((n + 1).centralBinom : ℝ)) =
       Real.log 2 := by
-  rw [tsum_catalan_div_choose_mul_centralBinom (by decide : 0 < 1)]
+  rw [tsum_catalan_div_choose_mul_centralBinom (m := 1)]
   norm_num [harmonic, Nat.centralBinom]
   ring
 
@@ -26,6 +26,6 @@ example :
 example :
     ∑' n : ℕ, (catalan n : ℝ) / (((n + 2).choose n : ℝ) * ((n + 2).centralBinom : ℝ)) =
       Real.log 2 - 1 / 2 := by
-  rw [tsum_catalan_div_choose_mul_centralBinom (by decide : 0 < 2)]
+  rw [tsum_catalan_div_choose_mul_centralBinom (m := 2)]
   norm_num [harmonic, Nat.centralBinom, Nat.choose]
   ring
