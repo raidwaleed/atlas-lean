@@ -1,7 +1,8 @@
 # Sampled-data systems
 
 - [Circle diffusions from one reversible transition](circle-diffusions-from-one-reversible-transition.md)
-- [Continuous-time embeddings of a planar Gaussian transition](continuous-time-embeddings-of-a-planar-gaussian-transition.md)
+- [Stationary whitening for Gaussian embeddings with possibly singular noise](stationary-whitening-for-gaussian-embeddings-with-possibly-singular-noise.md)
+- [All dissipative real logarithms in dimension two and every finite branch count](all-dissipative-real-logarithms-in-dimension-two-and-every-finite-branch-count.md)
 - [Zero-order-hold sampling of a linear time-invariant system](zero-order-hold-sampled-system.md)
 - [Recovering a bounded self-adjoint generator from two sampled transition operators](two-clock-stability-for-bounded-unitary-generators.md)
 
