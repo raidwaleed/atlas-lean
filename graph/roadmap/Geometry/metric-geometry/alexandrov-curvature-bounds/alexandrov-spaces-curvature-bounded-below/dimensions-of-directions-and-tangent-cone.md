@@ -19,7 +19,7 @@ where $\Sigma_pX$ is the completed space of directions, $T_pX$ is its Euclidean 
 
 - [Packing bound for small balls in an Alexandrov space](packing-bound-for-small-balls.md)
 - [Hausdorff dimensions of a Euclidean cone and its base](dimension-of-a-euclidean-cone-and-its-base.md)
-- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md)
+- [Hausdorff dimension cannot drop in the tangent cone](hausdorff-dimension-cannot-drop-in-the-tangent-cone.md)
 - [Model Angle of ne zero](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-of-ne-zero.md) and [Model Angle zero left](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-zero-left.md), the cosine laws of the model planes, for the limit of small hinges
 
 ## Related results
