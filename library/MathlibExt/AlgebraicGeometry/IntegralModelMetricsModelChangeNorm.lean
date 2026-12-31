@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.ModelLineMetrics
 public import MathlibExt.AlgebraicGeometry.RelativePolynomialProjectivity
 public import Mathlib.AlgebraicGeometry.Properties
-import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+import MathlibExt.AlgebraicGeometry.SphericalTwists.PullbackStalk
 import Mathlib.RingTheory.Valuation.ValuationSubring
 
 /-!
@@ -32,7 +32,8 @@ noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.IntegralModelMetrics
 
-open _root_.CategoryTheory _root_.AlgebraicGeometry Opposite IsLocalRing
+open _root_.CategoryTheory _root_.AlgebraicGeometry IsLocalRing
+open MathlibExt.AlgebraicGeometry.PullbackStalk
 open MathlibExt.AlgebraicGeometry.ValuedLineFibres
 open MathlibExt.AlgebraicGeometry.ModelLineMetrics
 open scoped TensorProduct
@@ -40,102 +41,33 @@ open scoped TensorProduct
 private abbrev St {S : Scheme.{0}} (N : S.Modules) (y : S) :=
   ↑(TopCat.Presheaf.stalk N.val.presheaf y : AddCommGrpCat.{0})
 
+/-- Given a scheme morphism $g : S \to T$ and an isomorphism $g^*A \cong B$ of module sheaves,
+transport a germ of $A$ at $g(y)$ to a germ of $B$ at $y \in S$. -/
 private def germMap {S T : Scheme.{0}} {A : T.Modules} {B : S.Modules} (g : S ⟶ T)
-    (φ : A ⟶ (Scheme.Modules.pushforward g).obj B) (y : S) (m : St A (g y)) : St B y :=
-  B.presheaf.stalkPushforward _ g.base y
-    ((TopCat.Presheaf.stalkFunctor _ (g y)).map φ.mapPresheaf m)
-
-private theorem germMap_germ {S T : Scheme.{0}} {A : T.Modules} {B : S.Modules} (g : S ⟶ T)
-    (φ : A ⟶ (Scheme.Modules.pushforward g).obj B) (y : S) {U : T.Opens} (hy : g y ∈ U)
-    (s : Γ(A, U)) :
-    germMap g φ y (A.presheaf.germ U (g y) hy s) =
-      B.presheaf.germ (g ⁻¹ᵁ U) y hy (φ.app U s) := by
-  unfold germMap
-  erw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-  exact TopCat.Presheaf.stalkPushforward_germ_apply _ _ _ _ _ _ _
-
-private theorem germMap_smul {S T : Scheme.{0}} {A : T.Modules} {B : S.Modules} (g : S ⟶ T)
-    (φ : A ⟶ (Scheme.Modules.pushforward g).obj B) (y : S)
-    (r : T.presheaf.stalk (g y)) (m : St A (g y)) :
-    germMap g φ y (r • m) = g.stalkMap y r • germMap g φ y m := by
-  obtain ⟨U, hy, s, rfl⟩ := A.presheaf.exists_germ_eq m
-  obtain ⟨V, i, hz, a, rfl⟩ := T.presheaf.exists_le_germ_eq r hy
-  have e := A.presheaf.germ_res_apply (homOfLE i) (g y) hz s
-  rw [← e]
-  erw [← PresheafOfModules.germ_smul (R := T.presheaf) A.val]
-  erw [germMap_germ g φ y hz (a • (A.presheaf.map (homOfLE i).op s)),
-    germMap_germ g φ y hz (A.presheaf.map (homOfLE i).op s)]
-  erw [Scheme.Hom.germ_stalkMap_apply]
-  exact (congrArg (B.presheaf.germ _ y hz) (Scheme.Modules.Hom.app_smul φ a _)).trans
-    (PresheafOfModules.germ_smul (R := S.presheaf) B.val y _ hz _ _)
-
-private def sectionsWithGerm {S : Scheme.{0}} (B : S.Modules) (y : S)
-    (P : Submodule (S.presheaf.stalk y) (St B y)) : SheafOfModules.Submodule B where
-  obj U := {
-    carrier := {s | ∀ h : y ∈ U.unop, B.presheaf.germ U.unop y h s ∈ P}
-    zero_mem' h := (map_zero (B.presheaf.germ U.unop y h).hom).symm ▸ P.zero_mem
-    add_mem' {s t} hs ht h :=
-      (map_add (B.presheaf.germ U.unop y h).hom s t).symm ▸ P.add_mem (hs h) (ht h)
-    smul_mem' := fun a s hs h => by
-      erw [PresheafOfModules.germ_smul (R := S.presheaf) B.val]
-      exact P.smul_mem _ (hs h) }
-  map := by
-    intro U V i s hs h
-    exact (B.presheaf.germ_res_apply i.unop y h s) ▸ hs (i.unop.le h)
-  isSheaf := by
-    intro U s cover h
-    obtain ⟨V, i, hi, hy⟩ := cover y h
-    exact (B.presheaf.germ_res_apply i y hy s) ▸ hi hy
-
-private abbrev adjointMap {S T : Scheme.{0}} (g : S ⟶ T) {A : T.Modules} {B : S.Modules}
-    (e : (Scheme.Modules.pullback g).obj A ≅ B) :=
-  ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv A B) e.hom
-
--- Sections of a pullback are generated on stalks by germs from the original sheaf.
-private theorem mem_of_pullback {S T : Scheme.{0}} (g : S ⟶ T) {A : T.Modules} {B : S.Modules}
-    (e : (Scheme.Modules.pullback g).obj A ≅ B) (y : S)
-    (P : Submodule (S.presheaf.stalk y) (St B y))
-    (hP : ∀ m, germMap g (adjointMap g e) y m ∈ P) (m : St B y) : m ∈ P := by
-  let Q := sectionsWithGerm B y P
-  let E : S.Modules := Q.toSheafOfModules
-  let j : E ⟶ B := Q.ι
-  have monic : Mono j := SheafOfModules.Submodule.instMonoι Q
-  have epic : Epi j := by
-    constructor
-    intro N u v huv
-    apply (cancel_epi e.hom).mp
-    apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv A N).injective
-    apply Scheme.Modules.hom_ext
-    intro U
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro s
-    let t := (adjointMap g e).app U s
-    have ht : t ∈ Q.obj (op (g ⁻¹ᵁ U)) := by
-      intro hy
-      exact germMap_germ g (adjointMap g e) y hy s ▸ hP (A.presheaf.germ U (g y) hy s)
-    exact congrArg (fun k : E ⟶ N => k.app (g ⁻¹ᵁ U) (show Γ(E, g ⁻¹ᵁ U) from ⟨t, ht⟩)) huv
-  have iso : IsIso j := isIso_of_mono_of_epi j
-  obtain ⟨U, hy, s, rfl⟩ := B.presheaf.exists_germ_eq m
-  let t := (inv j).app U s
-  have ht : j.app U t = s := congrArg (fun k : B ⟶ B => k.app U s) (IsIso.inv_hom_id j)
-  rw [← ht]
-  exact (show Q.obj (op U) from t).property hy
+    (e : (Scheme.Modules.pullback g).obj A ≅ B) (y : S) (m : St A (g y)) : St B y :=
+  stalkLin e.hom y (pullbackStalkMap g y A m)
 
 private theorem coordinate_smul {R V : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
     (b : Module.Basis Unit R V) (m : V) : b.repr m () • b () = m := by
   simpa using b.sum_repr m
 
+/-- For a scheme morphism $g : S \to T$, an isomorphism $g^*A \cong B$ of module sheaves and
+$y \in S$, every germ of $B$ at $y$ is a scalar multiple of the image of the unique basis vector
+of a given one-element basis of the stalk of $A$ at $g(y)$. -/
 private theorem pullbackGenerator {S T : Scheme.{0}} (g : S ⟶ T) {A : T.Modules} {B : S.Modules}
     (e : (Scheme.Modules.pullback g).obj A ≅ B) (y : S)
     (b : Module.Basis Unit (T.presheaf.stalk (g y)) (St A (g y))) (m : St B y) :
-    ∃ r : S.presheaf.stalk y, r • germMap g (adjointMap g e) y (b ()) = m := by
-  apply Submodule.mem_span_singleton.mp
-  apply mem_of_pullback g e y
-  intro a
-  apply Submodule.mem_span_singleton.mpr
-  exact ⟨g.stalkMap y (b.repr a ()), (germMap_smul ..).symm.trans
-    (congrArg (germMap g (adjointMap g e) y) (coordinate_smul b a))⟩
+    ∃ r : S.presheaf.stalk y, r • germMap g e y (b ()) = m := by
+  have h : Submodule.span (S.presheaf.stalk y) {pullbackStalkMap g y A (b ())} = ⊤ := by
+    rw [eq_top_iff, ← span_pullbackStalkMap g y A, Submodule.span_le]
+    rintro _ ⟨a, rfl⟩
+    exact Submodule.mem_span_singleton.mpr ⟨_, (pullbackStalkMap_smul g y A _ _).symm.trans
+      (congrArg (pullbackStalkMap g y A) (coordinate_smul b a))⟩
+  let F := Scheme.Modules.toPresheaf S ⋙ TopCat.Presheaf.stalkFunctor Ab y
+  obtain ⟨n, hn⟩ := (ConcreteCategory.bijective_of_isIso (F.map e.hom)).2 m
+  obtain ⟨r, hr⟩ := (Submodule.span_singleton_eq_top_iff _ _).mp h n
+  exact ⟨r, ((stalkLin e.hom y).map_smul r _).symm.trans
+    ((congrArg (stalkLin e.hom y) hr).trans hn)⟩
 
 private def specialize {S : Scheme.{0}} (B : S.Modules) {x y : S} (h : x ⤳ y)
     (m : St B y) : St B x := B.presheaf.stalkSpecializes h m
@@ -144,9 +76,7 @@ private theorem specialize_smul {S : Scheme.{0}} (B : S.Modules) {x y : S} (h : 
     (r : S.presheaf.stalk y) (m : St B y) :
     specialize B h (r • m) = S.presheaf.stalkSpecializes h r • specialize B h m := by
   unfold specialize
-  obtain ⟨U, hy, s, rfl⟩ := B.presheaf.exists_germ_eq m
-  obtain ⟨V, i, hz, a, rfl⟩ := S.presheaf.exists_le_germ_eq r hy
-  rw [← B.presheaf.germ_res_apply (homOfLE i) y hz s]
+  obtain ⟨V, hz, a, s, rfl, rfl⟩ := exists_germ_pair B y r m
   erw [← PresheafOfModules.germ_smul (R := S.presheaf) B.val]
   erw [TopCat.Presheaf.germ_stalkSpecializes_apply B.presheaf hz h,
     TopCat.Presheaf.germ_stalkSpecializes_apply S.presheaf hz h,
@@ -292,7 +222,7 @@ private abbrev tensorGerm (q : Point K X) (m : St L q.schemePoint) : Fibre K X L
 
 private def centreValue (D : Centre M p)
     (m : St M.line (D.map (closedPoint (residueIntegers K X p)))) : Fibre K X L p.val :=
-  tensorGerm p.val (germMap M.genericMap (adjointMap _ M.genericLine) p.val.schemePoint
+  tensorGerm p.val (germMap M.genericMap M.genericLine p.val.schemePoint
       (specialize M.line (centreSpecializes D) m))
 
 private theorem centreValue_smul (D : Centre M p)
@@ -301,7 +231,8 @@ private theorem centreValue_smul (D : Centre M p)
     centreValue D (r • m) = ((Scheme.stalkClosedPointTo D.map r).val : CompletedResidue K X p.val) •
       centreValue D m := by
   unfold centreValue
-  rw [specialize_smul, germMap_smul]
+  rw [specialize_smul, germMap]
+  erw [pullbackStalkMap_smul, map_smul]
   let a := M.genericMap.stalkMap p.val.schemePoint
     (M.scheme.presheaf.stalkSpecializes (centreSpecializes D) r)
   have scalar : localScalarMap K X p.val a = (Scheme.stalkClosedPointTo D.map r).val :=
@@ -314,8 +245,8 @@ private theorem centreValue_germ (D : Centre M p) (U : M.scheme.Opens)
     centreValue D (M.line.presheaf.germ U _ hy s) =
       evaluateSection K X L (pullbackModelSection M s) p.val
         ((centreSpecializes D).mem_open U.2 hy) := by
-  unfold centreValue specialize evaluateSection
-  erw [TopCat.Presheaf.germ_stalkSpecializes_apply, germMap_germ]
+  unfold centreValue specialize evaluateSection germMap
+  erw [TopCat.Presheaf.germ_stalkSpecializes_apply, pullbackStalkMap_germ, stalkLin_germ]
   rfl
 
 private theorem unit_coordinate {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
@@ -339,10 +270,10 @@ private abbrev centrePoint (D : Centre M p) := D.map (closedPoint (residueIntege
 
 private theorem value_pulled_frame (f : ModelMap M M') {C : Centre M p} (D : Centre M' p)
     (F : FrameAt M p C) (hy : f.map (centrePoint D) ∈ F.openSet) :
-    centreValue D (germMap f.map (adjointMap _ f.line) (centrePoint D) ((F.stalkBasis _ hy) ())) =
+    centreValue D (germMap f.map f.line (centrePoint D) ((F.stalkBasis _ hy) ())) =
       F.fibreBasis () := by
-  rw [F.stalkGenerator]
-  erw [germMap_germ, centreValue_germ, F.fibreGenerator]
+  rw [F.stalkGenerator, germMap]
+  erw [pullbackStalkMap_germ, stalkLin_germ, centreValue_germ, F.fibreGenerator]
   exact congrArg (tensorGerm (L := L) p.val)
     (genericGerm M'.genericMap f.map M.genericMap f.generic f.line M'.genericLine M.genericLine
       f.line_generic p.val.schemePoint F.openSet F.localSection F.point_mem)
@@ -357,7 +288,7 @@ private theorem frame_transition (f : ModelMap M M') {C : Centre M p} {D : Centr
     exact F.centre_mem _
   let b := F.stalkBasis _ hy
   let b' := G.stalkBasis y (G.centre_mem _)
-  let m := germMap f.map (adjointMap _ f.line) y (b ())
+  let m := germMap f.map f.line y (b ())
   let r := b'.repr m ()
   have hr : IsUnit r := unit_coordinate b' m (pullbackGenerator f.map f.line y b (b' ()))
   let a := Scheme.stalkClosedPointTo D.map r
