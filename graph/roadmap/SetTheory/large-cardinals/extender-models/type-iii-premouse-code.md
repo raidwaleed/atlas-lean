@@ -1,12 +1,14 @@
 # The Sigma-zero code of an active type III potential premouse
 
-Let $\alpha$ be an ordinal and let $\vec E=(E_\xi)_{\xi\leq\alpha}$ be a fine extender sequence that is active at $\alpha$, that is, with $E_\alpha\neq\varnothing$. Take the levels $J_\xi=J^{\vec E}_\xi$, for $\xi\leq\alpha$, of the Jensen hierarchy relative to $A=\{(\beta,z):z\in E_\beta\}$: $J_0=\varnothing$, $J_\lambda=\bigcup_{\xi<\lambda}J_\xi$ for limit $\lambda$, and $J_{\xi+1}$ is the closure of $J_\xi\cup\{J_\xi\}$ under the rudimentary functions and $x\mapsto A\cap x$. Thus $J_\alpha$ is transitive and rudimentarily closed as required of the base of a pre-extender, and $E_\alpha$ is a $(\kappa,\alpha)$ pre-extender over $J_\alpha$ with $\kappa<\alpha$ for which $(\kappa^+)^{J_\alpha}$ exists, meaning the least ordinal in $J_\alpha$ above $\kappa$ with no bijection in $J_\alpha$ to a smaller ordinal. For the active type III clause, the support $\nu=\nu(E_\alpha)$ is a limit ordinal with $(\kappa^+)^{J_\alpha}<\nu\leq\alpha$. Assume $0,\kappa\in J_\nu$ and that the sets
+Let $\alpha$ be an ordinal, and take families of sets $(J_\xi)_{\xi\leq\alpha}$ and $(E_\xi)_{\xi\leq\alpha}$ as the level sets and extender entries, respectively. Assume that $J_\alpha$ is transitive and rudimentarily closed as required of the base of a pre-extender, and that $E_\alpha$ is a nonempty $(\kappa,\alpha)$ pre-extender over $J_\alpha$ with $\kappa<\alpha$. Assume that $(\kappa^+)^{J_\alpha}$ exists, meaning the least ordinal in $J_\alpha$ above $\kappa$ with no bijection in $J_\alpha$ to a smaller ordinal. For the active type III clause, the support $\nu=\nu(E_\alpha)$ is a limit ordinal with $(\kappa^+)^{J_\alpha}<\nu\leq\alpha$. Assume $0,\kappa\in J_\nu$ and that the sets
 
 $$
 P=\{(\beta,z):\beta<\nu,\ z\in E_\beta\},\qquad Q=\{(a,x)\in E_\alpha:a\subseteq\nu\}
 $$
 
 are both subsets of $J_\nu$, using Kuratowski ordered pairs $(u,v)=\{\{u\},\{u,v\}\}$. The $\Sigma_0$ code $C_0$ in this clause is the $\mathcal L$-structure with universe $J_\nu$ and ordinary membership restricted to that universe. It interprets $\dot{\vec E}$ as $P$, $\dot F$ as $Q$, and $\dot\mu$, $\dot\nu$, and $\dot\gamma$ as $\kappa$, $0$, and $0$, respectively.
+
+In this generality $C_0$ is a structure, not necessarily the code of a premouse. For an active type III potential premouse, let $\vec E=(E_\xi)_{\xi\leq\alpha}$ be a fine extender sequence that is active at $\alpha$, that is, with $E_\alpha\neq\varnothing$. Take the levels $J_\xi=J^{\vec E}_\xi$, for $\xi\leq\alpha$, of the Jensen hierarchy relative to $A=\{(\beta,z):z\in E_\beta\}$: $J_0=\varnothing$, $J_\lambda=\bigcup_{\xi<\lambda}J_\xi$ for limit $\lambda$, and $J_{\xi+1}$ is the closure of $J_\xi\cup\{J_\xi\}$ under the rudimentary functions and $x\mapsto A\cap x$. Thus $J_\alpha$ is transitive and rudimentarily closed as required of the base of a pre-extender, and $E_\alpha$ is a $(\kappa,\alpha)$ pre-extender over $J_\alpha$ with $\kappa<\alpha$ for which $(\kappa^+)^{J_\alpha}$ exists.
 
 ## Depends on
 
