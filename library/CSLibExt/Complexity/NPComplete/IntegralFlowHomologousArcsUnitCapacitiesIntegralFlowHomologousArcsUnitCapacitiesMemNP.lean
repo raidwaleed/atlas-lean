@@ -12,23 +12,21 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IntegralFlowHomologousArcsUnitCapacitiesDefs
 
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacitiesIntegralFlowBundlesUnitCapacitiesMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameChains
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
-import CSLibExt.Computability.Complexity.PolyTimeKit.ListSlices
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Unit-capacity integral flow with homologous arcs belongs to NP
 
 `integralFlowHomologousArcsUnitCapacities_mem_NP` uses a certificate listing the arcs carrying
-one unit of flow, together with a unary count of the net inflow at the sink. The verifier checks
-that the listed arcs are distinct arcs of the graph, that the two arcs of every homologous pair
-are both listed or both unlisted, and balance at the endpoints of the arcs. Isolated vertices
-contribute zero, even when the binary vertex count is large.
+one unit of flow. The verifier checks that the instance is well formed, that the listed arcs are
+distinct arcs of the graph, that the two arcs of every homologous pair are both listed or both
+unlisted, that as many listed arcs enter as leave every endpoint of a listed arc other than `s`
+and `t`, and that the listed arcs into `t` outnumber those out of `t` by at least the requirement.
+A vertex on no listed arc carries no flow, so nothing is checked there, even when the binary vertex
+count is large.
 -/
 
 @[expose] public section
@@ -37,489 +35,127 @@ namespace MetaMathlibExt.Complexity.NPComplete.IntegralFlowHomologousArcsUnitCap
 
 open IntegralFlowHomologousArcs
   (IntegralFlowHomologousArcsInstance IntegralFlowHomologousArcsFeasible arcs capacity)
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolyTimeKit (polyAnd polyOr)
-open Cslib.Complexity.PolynomialEncoding.FrameChains (bitEncode_replicate_zero)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend unframeBits unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.PolyTime renaming decodeNat_of_decode → nat_decoded
-open scoped BigOperators
-
--- Both verifiers use a list of active arcs and a unary net inflow as their certificate.
-open IntegralFlowBundlesUnitCapacities
-  (Bits Arc Certificate polyFirst polyAfter countFrames polyCountFrames countFrames_decode
-    lengthEq polyLengthEq lengthEq_zero_append lengthEq_zero arcIn arcIn_decode onceRaw
-    onceRaw_decode endpointEq balancedRaw tailFrames polyArcIn polyOnce polyEndpoint polyBalanced
-    inCount outCount Balanced inCount_decode outCount_decode balancedRaw_decode frameLt_net_decode
-    indicator inCount_eq_sum outCount_eq_sum length_arcList)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 section Helpers
 
-private abbrev Rec := ℕ × ℕ × ℕ
+/-- The number of arcs in the list `F` that enter `v`. -/
+private abbrev inCount (F : List (ℕ × ℕ)) (v : ℕ) : ℕ := (F.map Prod.snd).count v
 
-/-- Compares an encoded arc `(u, v)` with the endpoints of an encoded record `(u', v', c)`. -/
-private def recArcEq (a r : Bits) : Bool :=
-  decide (decodeNat (firstFrame a) = decodeNat (firstFrame r)) &&
-    decide (decodeNat (afterFrame a) = decodeNat (firstFrame (afterFrame r)))
+/-- The number of arcs in the list `F` that leave `v`. -/
+private abbrev outCount (F : List (ℕ × ℕ)) (v : ℕ) : ℕ := (F.map Prod.fst).count v
 
-private theorem recArcEq_decode {a r : Bits} {e : Arc} {q : Rec}
-    (ha : bitDecode a = some e) (hr : bitDecode r = some q) :
-    recArcEq a r = decide (e = (q.1, q.2.1)) := by
-  obtain ⟨e₁, e₂⟩ := e
-  obtain ⟨q₁, q₂, q₃⟩ := q
-  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
-  obtain ⟨hr₁, hr'⟩ := decode_pair_fields hr
-  obtain ⟨hr₂, -⟩ := decode_pair_fields hr'
-  simp [recArcEq, nat_decoded ha₁, nat_decoded ha₂, nat_decoded hr₁, nat_decoded hr₂,
-    Bool.decide_and]
+/-- What the verifier checks for an instance `i` and a list `F` of arcs: `i` is well formed, `F`
+consists of distinct arcs of `i`, the two arcs of every homologous pair occur equally often in
+`F`, as many arcs of `F` enter as leave every endpoint of an arc of `F` other than the source and
+the sink, and the net number of arcs of `F` into the sink is at least the requirement. -/
+private def Accept (i : IntegralFlowHomologousArcsInstance) (F : List (ℕ × ℕ)) : Prop :=
+  WellFormed i ∧ F.Nodup ∧ (∀ a ∈ F, a ∈ arcs i) ∧
+    (∀ h ∈ i.2.2.2.2.2, F.count h.1 = F.count h.2) ∧
+    (∀ v ∈ F.map Prod.fst ++ F.map Prod.snd,
+      v = i.2.2.1 ∨ v = i.2.2.2.1 ∨ inCount F v = outCount F v) ∧
+    i.2.2.2.2.1 + outCount F i.2.2.2.1 ≤ inCount F i.2.2.2.1
 
-private def recIn (A a : Bits) : Bool := anyF recArcEq a A
+private theorem polyRaw_arcs : PolyRaw arcs := by
+  unfold arcs
+  fun_prop
 
-private theorem recIn_decode {A a : Bits} {L : List Rec} {e : Arc}
-    (hA : bitDecode A = some L) (ha : bitDecode a = some e) :
-    recIn A a = decide (e ∈ L.map fun q => (q.1, q.2.1)) := by
-  rw [recIn, anyF_decode hA (fun _ _ hb => recArcEq_decode ha hb)]
-  apply Bool.eq_iff_iff.mpr
-  simp only [List.any_eq_true, decide_eq_true_eq, List.mem_map]
-  exact ⟨fun ⟨q, hq, he⟩ => ⟨q, hq, he.symm⟩, fun ⟨q, hq, he⟩ => ⟨q, hq, he.symm⟩⟩
-
-/-- Compares the endpoints of two encoded records. -/
-private def recRecEq (r r' : Bits) : Bool :=
-  decide (decodeNat (firstFrame r) = decodeNat (firstFrame r')) &&
-    decide (decodeNat (firstFrame (afterFrame r)) = decodeNat (firstFrame (afterFrame r')))
-
-private theorem recRecEq_decode {r r' : Bits} {q q' : Rec}
-    (hr : bitDecode r = some q) (hr' : bitDecode r' = some q') :
-    recRecEq r r' = decide ((q.1, q.2.1) = (q'.1, q'.2.1)) := by
-  obtain ⟨q₁, q₂, q₃⟩ := q
-  obtain ⟨p₁, p₂, p₃⟩ := q'
-  obtain ⟨hr₁, hrt⟩ := decode_pair_fields hr
-  obtain ⟨hr₂, -⟩ := decode_pair_fields hrt
-  obtain ⟨hp₁, hpt⟩ := decode_pair_fields hr'
-  obtain ⟨hp₂, -⟩ := decode_pair_fields hpt
-  simp [recRecEq, nat_decoded hr₁, nat_decoded hr₂, nat_decoded hp₁, nat_decoded hp₂,
-    Bool.decide_and]
-
-private def recOnce (A r : Bits) : Bool := lengthEq (countFrames recRecEq r A) [false]
-
-private theorem recOnce_decode {A r : Bits} {L : List Rec} {q : Rec}
-    (hA : bitDecode A = some L) (hr : bitDecode r = some q) :
-    recOnce A r = decide ((L.map fun b => (b.1, b.2.1)).count (q.1, q.2.1) = 1) := by
-  rw [recOnce, countFrames_decode hA (fun _ _ hb => recRecEq_decode hr hb)]
-  have hcount : L.countP (fun b => decide ((q.1, q.2.1) = (b.1, b.2.1))) =
-      (L.map fun b => (b.1, b.2.1)).count (q.1, q.2.1) := by
-    rw [List.count_eq_countP, List.countP_map]
-    congr 1
-    funext b
-    apply Bool.eq_iff_iff.mpr
-    rw [Function.comp_apply, beq_iff_eq, decide_eq_true_eq]
-    exact ⟨Eq.symm, Eq.symm⟩
-  rw [hcount]
-  exact lengthEq_zero _ 1
-
-private def arcWellFormedRaw (c r : Bits) : Bool :=
-  decide (decodeNat (firstFrame r) < decodeNat (firstFrame c)) &&
-    decide (decodeNat (firstFrame (afterFrame r)) < decodeNat (firstFrame c)) &&
-    !decide (decodeNat (firstFrame r) = decodeNat (firstFrame (afterFrame r))) &&
-    decide (decodeNat (afterFrame (afterFrame r)) = 1) &&
-    recOnce (afterFrame c) r
-
-private def homWellFormedRaw (A h : Bits) : Bool :=
-  recIn A (firstFrame h) && recIn A (afterFrame h)
-
-private def wellFormedRaw (N A S T R H : Bits) : Bool :=
-  allF arcWellFormedRaw (delimit N ++ A) A &&
-    decide (decodeNat S < decodeNat N) && decide (decodeNat T < decodeNat N) &&
-    decide (0 < decodeNat R) && allF homWellFormedRaw A H
-
-private def homFlowRaw (F h : Bits) : Bool :=
-  (arcIn F (firstFrame h) && arcIn F (afterFrame h)) ||
-    (!arcIn F (firstFrame h) && !arcIn F (afterFrame h))
-
-private def arcBalancedRaw (c r : Bits) : Bool :=
-  balancedRaw c (firstFrame r) && balancedRaw c (firstFrame (afterFrame r))
-
-private def feasibleRaw (A S T R H F K : Bits) : Bool :=
-  allF recIn A F && allF onceRaw F F && allF homFlowRaw F H &&
-    allF arcBalancedRaw (delimit S ++ (delimit T ++ F)) A &&
-    lengthEq (countFrames (endpointEq true) T F) (countFrames (endpointEq false) T F ++ K) &&
-    frameLt R (false :: K)
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let N := firstFrame x
-  let A := firstFrame (tailFrames 1 x)
-  let S := firstFrame (tailFrames 2 x)
-  let T := firstFrame (tailFrames 3 x)
-  let R := firstFrame (tailFrames 4 x)
-  let H := tailFrames 5 x
-  (bitDecode (α := IntegralFlowHomologousArcsInstance) x).isSome &&
-    (bitDecode (α := Certificate) w).isSome &&
-    wellFormedRaw N A S T R H && feasibleRaw A S T R H (firstFrame w) (afterFrame w)
-
-private theorem polyRecArcEq : IsPolyTime fun s => recArcEq (firstFrame s) (afterFrame s) :=
-  polyAnd (polyNatEq (polyFirst polyFirstFrame) (polyFirst polyAfterFrame))
-    (polyNatEq (polyAfter polyFirstFrame) (polyFirst (polyAfter polyAfterFrame)))
-
-private theorem polyRecIn {A a : Bits → Bits} (hA : IsPolyTime A) (ha : IsPolyTime a) :
-    IsPolyTime fun s => recIn (A s) (a s) := polyAnyF polyRecArcEq ha hA
-
-private theorem polyRecRecEq : IsPolyTime fun s => recRecEq (firstFrame s) (afterFrame s) :=
-  polyAnd (polyNatEq (polyFirst polyFirstFrame) (polyFirst polyAfterFrame))
-    (polyNatEq (polyFirst (polyAfter polyFirstFrame)) (polyFirst (polyAfter polyAfterFrame)))
-
-private theorem polyRecOnce {A r : Bits → Bits} (hA : IsPolyTime A) (hr : IsPolyTime r) :
-    IsPolyTime fun s => recOnce (A s) (r s) :=
-  polyLengthEq (polyCountFrames polyRecRecEq hr hA) (polyConst [false])
-
-private theorem polyWellFormed {N A S T R H : Bits → Bits}
-    (hN : IsPolyTime N) (hA : IsPolyTime A) (hS : IsPolyTime S) (hT : IsPolyTime T)
-    (hR : IsPolyTime R) (hH : IsPolyTime H) :
-    IsPolyTime fun s => wellFormedRaw (N s) (A s) (S s) (T s) (R s) (H s) := by
-  have hF := polyFirstFrame
-  have hD := polyAfterFrame
-  have hArc : IsPolyTime fun s => arcWellFormedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyAnd (polyAnd (polyAnd
-      (polyNatLt (polyFirst hD) (polyFirst hF))
-      (polyNatLt (polyFirst (polyAfter hD)) (polyFirst hF)))
-      (polyNotB (polyNatEq (polyFirst hD) (polyFirst (polyAfter hD)))))
-      (polyNatEq (polyAfter (polyAfter hD)) (polyConst (encodeNat 1))))
-      (polyRecOnce (polyAfter hF) hD)
-  have hHom : IsPolyTime fun s => homWellFormedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyRecIn hF (polyFirst hD)) (polyRecIn hF (polyAfter hD))
-  exact polyAnd (polyAnd (polyAnd (polyAnd
-    (polyAllF hArc (polyPack hN hA) hA) (polyNatLt hS hN)) (polyNatLt hT hN))
-    (polyNatLt (polyConst []) hR)) (polyAllF hHom hA hH)
-
-private theorem polyFeasible {A S T R H F K : Bits → Bits}
-    (hA : IsPolyTime A) (hS : IsPolyTime S) (hT : IsPolyTime T) (hR : IsPolyTime R)
-    (hH : IsPolyTime H) (hF : IsPolyTime F) (hK : IsPolyTime K) :
-    IsPolyTime fun s => feasibleRaw (A s) (S s) (T s) (R s) (H s) (F s) (K s) := by
-  have hFirst := polyFirstFrame
-  have hAfter := polyAfterFrame
-  have hIn₁ := polyArcIn hFirst (polyFirst hAfter)
-  have hIn₂ := polyArcIn hFirst (polyAfter hAfter)
-  have hHom : IsPolyTime fun s => homFlowRaw (firstFrame s) (afterFrame s) :=
-    polyOr (polyAnd hIn₁ hIn₂) (polyAnd (polyNotB hIn₁) (polyNotB hIn₂))
-  have hBalanced : IsPolyTime fun s => arcBalancedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyBalanced hFirst (polyFirst hAfter))
-      (polyBalanced hFirst (polyFirst (polyAfter hAfter)))
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd
-    (polyAllF (polyRecIn hFirst hAfter) hA hF) (polyAllF (polyOnce hFirst hAfter) hF hF))
-    (polyAllF hHom hF hH)) (polyAllF hBalanced (polyPack hS (polyPack hT hF)) hA))
-    (polyLengthEq (polyCountFrames (polyEndpoint true) hT hF)
-      (polyAppend (polyCountFrames (polyEndpoint false) hT hF) hK)))
-    (polyFrameLt hR (polyAppend (polyConst [false]) hK))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX : IsPolyTime fun s => unframeBits (firstFrame s) := polyFirstFrame.comp hu
-  have hW : IsPolyTime fun s => unframeBits (afterFrame s) := polyAfterFrame.comp hu
-  have h₁ := polyAfter hX
-  have h₂ := polyAfter h₁
-  have h₃ := polyAfter h₂
-  have h₄ := polyAfter h₃
-  have hH := polyAfter h₄
-  have hArc : PolyDecodable Arc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hRec : PolyDecodable Rec :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hInst : PolyDecodable IntegralFlowHomologousArcsInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list hRec)
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat
-          (polyDecodable_list (polyDecodable_prod hArc hArc))))))
-  have hCert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list hArc) (polyDecodable_list polyDecodable_nat)
-  have h := polyAnd (polyAnd (polyAnd (hInst _ hX) (hCert _ hW))
-    (polyWellFormed (polyFirst hX) (polyFirst h₁) (polyFirst h₂) (polyFirst h₃) (polyFirst h₄) hH))
-    (polyFeasible (polyFirst h₁) (polyFirst h₂) (polyFirst h₃) (polyFirst h₄) hH
-      (polyFirst hW) (polyAfter hW))
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-private theorem wellFormedRaw_correct {N A S T R H : Bits} {n s t r : ℕ}
-    {recs : List Rec} {homs : List (Arc × Arc)}
-    (hn : bitDecode N = some n) (ha : bitDecode A = some recs) (hs : bitDecode S = some s)
-    (ht : bitDecode T = some t) (hr : bitDecode R = some r) (hh : bitDecode H = some homs) :
-    wellFormedRaw N A S T R H = true ↔ WellFormed (n, recs, s, t, r, homs) := by
-  have hArc (p : Bits) (q : Rec) (hp : bitDecode p = some q) :
-      arcWellFormedRaw (delimit N ++ A) p =
-        (decide (q.1 < n) && decide (q.2.1 < n) && !decide (q.1 = q.2.1) &&
-          decide (q.2.2 = 1) &&
-          decide ((recs.map fun b => (b.1, b.2.1)).count (q.1, q.2.1) = 1)) := by
-    obtain ⟨q₁, q₂, q₃⟩ := q
-    obtain ⟨h₁, h'⟩ := decode_pair_fields hp
-    obtain ⟨h₂, h₃⟩ := decode_pair_fields h'
-    simp only [arcWellFormedRaw, firstFrame_delimit, afterFrame_delimit, nat_decoded hn,
-      nat_decoded h₁, nat_decoded h₂, nat_decoded h₃, recOnce_decode ha hp]
-  have hHom (p : Bits) (h : Arc × Arc) (hp : bitDecode p = some h) :
-      homWellFormedRaw A p =
-        (decide (h.1 ∈ recs.map fun q => (q.1, q.2.1)) &&
-          decide (h.2 ∈ recs.map fun q => (q.1, q.2.1))) := by
-    obtain ⟨e₁, e₂⟩ := h
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    simp only [homWellFormedRaw, recIn_decode ha h₁, recIn_decode ha h₂]
-  simp only [wellFormedRaw, allF_decode ha hArc, allF_decode hh hHom,
-    nat_decoded hn, nat_decoded hs, nat_decoded ht, nat_decoded hr, Bool.and_eq_true,
-    Bool.not_eq_true', List.all_eq_true, decide_eq_true_eq,
-    decide_eq_false_iff_not, WellFormed, IntegralFlowHomologousArcs.WellFormed, arcs,
-    List.nodup_iff_count_of_mem, List.forall_mem_map]
-  constructor
-  · rintro ⟨⟨⟨⟨hA, hS⟩, hT⟩, hR⟩, hH⟩
-    refine ⟨⟨⟨fun q hq => (hA q hq).2, fun q hq => ?_⟩, fun q hq => ?_, hS, hT, hR, hH⟩,
-      fun q hq => (hA q hq).1.2⟩
-    · obtain ⟨⟨⟨⟨h₁, h₂⟩, hne⟩, -⟩, -⟩ := hA q hq
-      exact ⟨h₁, h₂, hne⟩
-    · rw [(hA q hq).1.2]
-      exact Nat.one_pos
-  · rintro ⟨⟨⟨hnodup, hA⟩, -, hS, hT, hR, hH⟩, hunit⟩
-    refine ⟨⟨⟨⟨fun q hq => ?_, hS⟩, hT⟩, hR⟩, hH⟩
-    obtain ⟨h₁, h₂, hne⟩ := hA q hq
-    exact ⟨⟨⟨⟨h₁, h₂⟩, hne⟩, hunit q hq⟩, hnodup q hq⟩
-
-private def SparseFlow (i : IntegralFlowHomologousArcsInstance) (F : List Arc) (k : ℕ) : Prop :=
-  F ⊆ arcs i ∧ F.Nodup ∧ (∀ h ∈ i.2.2.2.2.2, (h.1 ∈ F ↔ h.2 ∈ F)) ∧
-    (∀ a ∈ i.2.1, Balanced F i.2.2.1 i.2.2.2.1 a.1 ∧
-      Balanced F i.2.2.1 i.2.2.2.1 a.2.1) ∧
-    inCount F i.2.2.2.1 = outCount F i.2.2.2.1 + k ∧ i.2.2.2.2.1 ≤ k
-
-private theorem bool_iff (p q : Prop) [Decidable p] [Decidable q] :
-    (decide p && decide q || !decide p && !decide q) = decide (p ↔ q) := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
-
-private theorem feasibleRaw_correct {A S T R H F K : Bits} {n s t r : ℕ}
-    {recs : List Rec} {homs : List (Arc × Arc)} {flow : List Arc} {net : List ℕ}
-    (ha : bitDecode A = some recs) (hs : bitDecode S = some s)
-    (ht : bitDecode T = some t) (hr : bitDecode R = some r) (hh : bitDecode H = some homs)
-    (hf : bitDecode F = some flow) (hk : bitDecode K = some net) :
-    feasibleRaw A S T R H F K = true ↔
-      SparseFlow (n, recs, s, t, r, homs) flow net.length := by
-  have hHom (p : Bits) (h : Arc × Arc) (hp : bitDecode p = some h) :
-      homFlowRaw F p = decide (h.1 ∈ flow ↔ h.2 ∈ flow) := by
-    obtain ⟨e₁, e₂⟩ := h
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    rw [homFlowRaw, arcIn_decode hf h₁, arcIn_decode hf h₂, bool_iff]
-  have hArc (p : Bits) (q : Rec) (hp : bitDecode p = some q) :
-      arcBalancedRaw (delimit S ++ (delimit T ++ F)) p =
-        (decide (Balanced flow s t q.1) && decide (Balanced flow s t q.2.1)) := by
-    obtain ⟨u, v, c⟩ := q
-    obtain ⟨h₁, h'⟩ := decode_pair_fields hp
-    obtain ⟨h₂, -⟩ := decode_pair_fields h'
-    exact congrArg₂ (· && ·) (balancedRaw_decode hs ht hf h₁) (balancedRaw_decode hs ht hf h₂)
-  simp only [feasibleRaw, allF_decode hf (fun _ _ he => recIn_decode ha he),
-    allF_decode hf (fun _ _ he => onceRaw_decode hf he), allF_decode hh hHom,
-    allF_decode ha hArc, inCount_decode hf ht, outCount_decode hf ht, lengthEq_zero_append hk,
-    frameLt_net_decode hr hk, SparseFlow, arcs, Bool.and_eq_true, decide_eq_true_eq,
-    List.all_eq_true, List.nodup_iff_count_of_mem]
-  tauto
-
-private theorem verify_correct {x w : Bits} {i : IntegralFlowHomologousArcsInstance}
-    {c : Certificate} (hi : bitDecode x = some i) (hc : bitDecode w = some c) :
-    verify (x, w) = true ↔ WellFormed i ∧ SparseFlow i c.1 c.2.length := by
-  obtain ⟨n, A, s, t, r, H⟩ := i
-  obtain ⟨F, K⟩ := c
-  obtain ⟨hn, hi₁⟩ := decode_pair_fields hi
-  obtain ⟨ha, hi₂⟩ := decode_pair_fields hi₁
-  obtain ⟨hs, hi₃⟩ := decode_pair_fields hi₂
-  obtain ⟨ht, hi₄⟩ := decode_pair_fields hi₃
-  obtain ⟨hr, hh⟩ := decode_pair_fields hi₄
-  obtain ⟨hf, hk⟩ := decode_pair_fields hc
-  simp only [verify, hi, hc, Option.isSome_some, Bool.true_and, Bool.and_eq_true]
-  exact and_congr (wellFormedRaw_correct hn ha hs ht hr hh)
-    (feasibleRaw_correct ha hs ht hr hh hf hk)
-
-private theorem mem_arcs {i : IntegralFlowHomologousArcsInstance} {a : Arc} :
-    a ∈ arcs i ↔ ∃ q ∈ i.2.1, (q.1, q.2.1) = a := List.mem_map
-
-private theorem getD_find (L : List Rec) (p : Rec → Bool) (hu : ∀ a ∈ L, a.2.2 = 1) :
-    ((L.find? p).map fun a => a.2.2).getD 0 = if ∃ a ∈ L, p a = true then 1 else 0 := by
-  rcases h : L.find? p with _ | q
-  · have hn : ¬∃ a ∈ L, p a = true := fun ⟨a, ha, hp⟩ => List.find?_eq_none.mp h a ha hp
-    simp [hn]
-  · have hmem := List.mem_of_find?_eq_some h
-    have hp : ∃ a ∈ L, p a = true := ⟨q, hmem, List.find?_some h⟩
-    simp [hp, hu q hmem]
+open Classical in
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyRaw_accept :
+    PolyRaw fun z : IntegralFlowHomologousArcsInstance × List (ℕ × ℕ) =>
+      decide (Accept z.1 z.2) := by
+  simp only [Accept, WellFormed, IntegralFlowHomologousArcs.WellFormed, arcs, inCount, outCount,
+    ← List.dedup_eq_self, List.decide_forall_mem, Bool.decide_and, Bool.decide_or, decide_not,
+    ne_eq, List.count_eq_length_filter, beq_eq_decide]
+  fun_prop
 
 /-- With unit capacities, the capacity is the indicator of the arcs. -/
 private theorem capacity_unit {i : IntegralFlowHomologousArcsInstance}
     (hu : ∀ a ∈ i.2.1, a.2.2 = 1) (u v : ℕ) :
     capacity i u v = if (u, v) ∈ arcs i then 1 else 0 := by
-  have key : (∃ a ∈ i.2.1, a.1 = u ∧ a.2.1 = v) ↔ (u, v) ∈ arcs i := by
-    rw [mem_arcs]
-    simp only [Prod.mk.injEq]
   unfold capacity
-  rw [getD_find _ _ hu]
-  simp only [decide_eq_true_eq, key]
+  rcases h : i.2.1.find? _ with _ | q
+  · refine (ite_eq_right fun hm => ?_).symm
+    obtain ⟨a, ha, he⟩ := List.mem_map.mp hm
+    exact List.find?_eq_none.mp h a ha (decide_eq_true (Prod.mk.inj he))
+  · have hp : q.1 = u ∧ q.2.1 = v := by simpa only [decide_eq_true_eq] using List.find?_some h
+    have hq := List.mem_of_find?_eq_some h
+    have hm : (u, v) ∈ arcs i := List.mem_map.mpr ⟨q, hq, Prod.ext hp.1 hp.2⟩
+    exact (hu q hq).trans (ite_eq_left hm).symm
 
-private theorem sparse_sound {i : IntegralFlowHomologousArcsInstance} {F : List Arc} {k : ℕ}
-    (hw : WellFormed i) (h : SparseFlow i F k) : IntegralFlowHomologousArcsFeasible i := by
-  obtain ⟨hsub, hnodup, hhom, hbal, hnet, hreq⟩ := h
-  have hrange a (ha : a ∈ F) : a.1 < i.1 ∧ a.2 < i.1 :=
-    ⟨(hw.1.1.2 a (hsub ha)).1, (hw.1.1.2 a (hsub ha)).2.1⟩
-  let hs := hw.1.2.2.1
-  let ht := hw.1.2.2.2.1
-  refine ⟨hs, ht, indicator F, ⟨fun _ _ => Nat.cast_nonneg _, ?_, ?_⟩, ?_, ?_⟩
-  · intro u v
-    change ((indicator F u v : ℕ) : ℝ) ≤ (capacity i u v : ℝ)
-    rw [capacity_unit hw.2]
-    by_cases hm : ((u : ℕ), (v : ℕ)) ∈ F
-    · simp [indicator, hm, hsub hm]
-    · simp only [indicator, hm, ↓reduceIte, Nat.cast_zero]
-      exact Nat.cast_nonneg _
-  · intro v hvs hvt
-    change (∑ u, ((indicator F u v : ℕ) : ℝ)) = ∑ w, ((indicator F v w : ℕ) : ℝ)
-    rw [← Nat.cast_sum, ← Nat.cast_sum, Nat.cast_inj]
-    rw [inCount_eq_sum hnodup hrange, outCount_eq_sum hnodup hrange]
-    have hv₁ : v.val ≠ i.2.2.1 := fun h => hvs (Fin.ext h)
-    have hv₂ : v.val ≠ i.2.2.2.1 := fun h => hvt (Fin.ext h)
-    have fromBalance : Balanced F i.2.2.1 i.2.2.2.1 v.val →
-        inCount F v.val = outCount F v.val := by
-      rintro (he | he | he)
-      · exact (hv₁ he).elim
-      · exact (hv₂ he).elim
-      · exact he
-    by_cases hEnd : ∃ a ∈ i.2.1, v.val = a.1 ∨ v.val = a.2.1
-    · obtain ⟨a, ha, he | he⟩ := hEnd
-      · exact fromBalance (he ▸ (hbal a ha).1)
-      · exact fromBalance (he ▸ (hbal a ha).2)
-    · have hn₁ : inCount F v.val = 0 := List.countP_eq_zero.mpr fun a ha he => by
-        obtain ⟨q, hq, rfl⟩ := mem_arcs.mp (hsub ha)
-        exact hEnd ⟨q, hq, Or.inr (of_decide_eq_true he)⟩
-      have hn₂ : outCount F v.val = 0 := List.countP_eq_zero.mpr fun a ha he => by
-        obtain ⟨q, hq, rfl⟩ := mem_arcs.mp (hsub ha)
-        exact hEnd ⟨q, hq, Or.inl (of_decide_eq_true he)⟩
-      rw [hn₁, hn₂]
-  · intro h hh u v u' v' h₁ h₂
-    have hiff := hhom h hh
-    rw [← h₁, ← h₂] at hiff
-    by_cases hm : ((u : ℕ), (v : ℕ)) ∈ F
-    · simp only [indicator, hm, hiff.mp hm, ↓reduceIte]
-    · have hm' : ((u' : ℕ), (v' : ℕ)) ∉ F := fun h => hm (hiff.mpr h)
-      simp only [indicator, hm, hm', ↓reduceIte]
-  · rw [← Nat.cast_sum, ← Nat.cast_sum, inCount_eq_sum hnodup hrange,
-      outCount_eq_sum hnodup hrange]
-    change (i.2.2.2.2.1 : ℝ) ≤ (inCount F i.2.2.2.1 : ℝ) - (outCount F i.2.2.2.1 : ℝ)
-    have hk : (i.2.2.2.2.1 : ℝ) ≤ k := by exact_mod_cast hreq
-    rw [hnet, Nat.cast_add]
-    linarith
+/-- If both endpoints of every arc in `F` are below `n`, then the multiplicities in `F` of the
+pairs `(u, v)` with `u < n` add up to `inCount F v`, and those of the pairs `(v, u)` with `u < n`
+add up to `outCount F v`. -/
+private theorem sum_count {n : ℕ} {F : List (ℕ × ℕ)} (hF : ∀ a ∈ F, a.1 < n ∧ a.2 < n) (v : ℕ) :
+    ∑ u : Fin n, F.count (↑u, v) = inCount F v ∧ ∑ u : Fin n, F.count (v, ↑u) = outCount F v := by
+  induction F with
+  | nil => simp [inCount, outCount]
+  | cons a F ih =>
+    obtain ⟨⟨h₁, h₂⟩, h⟩ := List.forall_mem_cons.mp hF
+    obtain ⟨x, y⟩ := a
+    lift x to Fin n using h₁
+    lift y to Fin n using h₂
+    simp [inCount, outCount, List.count_cons, Finset.sum_add_distrib, ih h, ite_and, Fin.val_inj]
 
-private theorem sparse_complete {i : IntegralFlowHomologousArcsInstance}
+/-- If the verifier accepts some list `F` for `i`, then `i` is well formed and feasible. -/
+private theorem sound {i : IntegralFlowHomologousArcsInstance} {F : List (ℕ × ℕ)}
+    (h : Accept i F) : WellFormed i ∧ IntegralFlowHomologousArcsFeasible i := by
+  obtain ⟨hw, hd, hsub, hhom, hbal, hnet⟩ := h
+  have hsum := sum_count fun a ha => ⟨(hw.1.1.2 a (hsub a ha)).1, (hw.1.1.2 a (hsub a ha)).2.1⟩
+  refine ⟨hw, hw.1.2.2.1, hw.1.2.2.2.1, fun u v => F.count (↑u, ↑v),
+    ⟨fun _ _ => Nat.cast_nonneg _, fun u v => ?_, fun v hvs hvt => ?_⟩,
+    fun h hh u v u' v' h₁ h₂ => by simpa only [h₁, h₂] using hhom h hh, ?_⟩
+  · beta_reduce
+    rw [capacity_unit hw.2, Nat.cast_le]
+    split_ifs with ha
+    · exact List.nodup_iff_count_le_one.mp hd _
+    · exact (List.count_eq_zero.mpr fun h => ha (hsub _ h)).le
+  · beta_reduce
+    rw [← Nat.cast_sum, ← Nat.cast_sum, (hsum v).1, (hsum v).2, Nat.cast_inj]
+    by_cases hv : v.val ∈ F.map Prod.fst ++ F.map Prod.snd
+    · exact ((hbal v hv).resolve_left fun h => hvs (Fin.ext h)).resolve_left
+        fun h => hvt (Fin.ext h)
+    · rw [List.mem_append, not_or] at hv
+      rw [inCount, outCount, List.count_eq_zero.mpr hv.1, List.count_eq_zero.mpr hv.2]
+  · beta_reduce
+    rw [← Nat.cast_sum, ← Nat.cast_sum, (hsum _).1, (hsum _).2, le_sub_iff_add_le]
+    exact_mod_cast hnet
+
+/-- If `i` is well formed and feasible, then the verifier accepts some sublist of the arcs of
+`i`. -/
+private theorem complete {i : IntegralFlowHomologousArcsInstance}
     (hw : WellFormed i) (h : IntegralFlowHomologousArcsFeasible i) :
-    ∃ F k, SparseFlow i F k ∧ F.length ≤ i.2.1.length ∧ k ≤ F.length := by
+    ∃ F : List (ℕ × ℕ), Accept i F ∧ F.Sublist (arcs i) := by
   classical
   obtain ⟨hs, ht, f, ⟨-, hcap, hcons⟩, hhom, hnet⟩ := h
-  have hoff (u v : Fin i.1) (ha : ((u : ℕ), (v : ℕ)) ∉ arcs i) : f u v = 0 := by
-    have h : (f u v : ℝ) ≤ (capacity i u v : ℝ) := hcap u v
-    simp only [capacity_unit hw.2, ha, ↓reduceIte, Nat.cast_zero] at h
-    have h' : f u v ≤ 0 := by exact_mod_cast h
-    omega
-  have hbinary (u v : Fin i.1) : f u v ≤ 1 := by
-    by_cases ha : ((u : ℕ), (v : ℕ)) ∈ arcs i
-    · have h : (f u v : ℝ) ≤ (capacity i u v : ℝ) := hcap u v
-      simp only [capacity_unit hw.2, ha, ↓reduceIte, Nat.cast_one] at h
-      exact_mod_cast h
-    · rw [hoff u v ha]
-      exact Nat.zero_le _
-  have hcons' (v : Fin i.1) (hvs : v ≠ ⟨i.2.2.1, hs⟩) (hvt : v ≠ ⟨i.2.2.2.1, ht⟩) :
-      ∑ u, f u v = ∑ w, f v w := by
-    have h : (∑ u, (f u v : ℝ)) = ∑ w, (f v w : ℝ) := hcons v hvs hvt
-    rw [← Nat.cast_sum, ← Nat.cast_sum, Nat.cast_inj] at h
-    exact h
-  rw [← Nat.cast_sum, ← Nat.cast_sum] at hnet
-  let P (a : Arc) : Bool :=
-    if h : a.1 < i.1 ∧ a.2 < i.1 then
-      decide (f ⟨a.1, h.1⟩ ⟨a.2, h.2⟩ = 1)
-    else false
-  let F := (arcs i).filter P
-  have hsub : F ⊆ arcs i := by
-    intro a ha
-    exact (List.mem_filter.mp ha).1
-  have hnodup : F.Nodup := hw.1.1.1.filter P
-  have hrange a (ha : a ∈ F) : a.1 < i.1 ∧ a.2 < i.1 :=
-    ⟨(hw.1.1.2 a (hsub ha)).1, (hw.1.1.2 a (hsub ha)).2.1⟩
-  have heq : f = indicator F := by
-    funext u v
-    have hu : u.val < i.1 ∧ v.val < i.1 := ⟨u.isLt, v.isLt⟩
-    have hb := hbinary u v
-    by_cases ha : (u.val, v.val) ∈ arcs i
-    · have hmem : (u.val, v.val) ∈ F ↔ f u v = 1 := by
-        simp only [F, List.mem_filter, ha, true_and, P, dite_eq_left hu, decide_eq_true_eq]
-      rw [indicator]
-      by_cases h₁ : f u v = 1
-      · rw [ite_eq_left (hmem.mpr h₁), h₁]
-      · rw [ite_eq_right (fun h => h₁ (hmem.mp h))]
-        omega
-    · simp [indicator, F, ha, hoff u v ha]
-  rw [heq] at hcons' hhom hnet
-  have hbal' (v : Fin i.1) : Balanced F i.2.2.1 i.2.2.2.1 v.val := by
-    by_cases hv₁ : v.val = i.2.2.1
-    · exact Or.inl hv₁
-    by_cases hv₂ : v.val = i.2.2.2.1
-    · exact Or.inr (Or.inl hv₂)
-    · exact Or.inr (Or.inr (by
-        rw [← inCount_eq_sum hnodup hrange v, ← outCount_eq_sum hnodup hrange v]
-        exact hcons' v (fun h => hv₁ (congrArg Fin.val h)) (fun h => hv₂ (congrArg Fin.val h))))
-  rw [inCount_eq_sum hnodup hrange, outCount_eq_sum hnodup hrange] at hnet
-  change (i.2.2.2.2.1 : ℝ) ≤ (inCount F i.2.2.2.1 : ℝ) - (outCount F i.2.2.2.1 : ℝ) at hnet
-  have hnet₁ : (i.2.2.2.2.1 : ℝ) + outCount F i.2.2.2.1 ≤ inCount F i.2.2.2.1 := by linarith
-  have hnet₂ : i.2.2.2.2.1 + outCount F i.2.2.2.1 ≤ inCount F i.2.2.2.1 := by
-    exact_mod_cast hnet₁
-  let k := inCount F i.2.2.2.1 - outCount F i.2.2.2.1
-  have hcount : inCount F i.2.2.2.1 ≤ F.length := List.countP_le_length
-  refine ⟨F, k, ⟨hsub, hnodup, ?_, ?_, ?_, ?_⟩,
-    (List.length_filter_le _ _).trans (by simp [arcs]), ?_⟩
-  · intro h hh
-    obtain ⟨⟨a, b⟩, ⟨a', b'⟩⟩ := h
-    obtain ⟨h₁, h₂⟩ := hw.1.2.2.2.2.2 _ hh
-    have r₁ := hw.1.1.2 _ h₁
-    have r₂ := hw.1.1.2 _ h₂
-    have he := hhom _ hh ⟨a, r₁.1⟩ ⟨b, r₁.2.1⟩ ⟨a', r₂.1⟩ ⟨b', r₂.2.1⟩ rfl rfl
-    constructor
-    · intro m₁
-      by_contra m₂
-      simp [indicator, m₁, m₂] at he
-    · intro m₂
-      by_contra m₁
-      simp [indicator, m₁, m₂] at he
-  · intro a ha
-    have hr := hw.1.1.2 _ (mem_arcs.mpr ⟨a, ha, rfl⟩)
-    exact ⟨hbal' ⟨a.1, hr.1⟩, hbal' ⟨a.2.1, hr.2.1⟩⟩
-  · dsimp [k]
-    omega
-  · dsimp [k]
-    omega
-  · dsimp [k]
-    omega
-
-private theorem certificate_length {x : Bits} {i : IntegralFlowHomologousArcsInstance}
-    {F : List Arc} {k : ℕ} (hi : bitDecode x = some i) (hw : WellFormed i)
-    (hs : SparseFlow i F k) (hF : F.length ≤ i.2.1.length) (hk : k ≤ F.length) :
-    (bitEncode (F, List.replicate k (0 : ℕ))).length ≤ 20 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, A, s, t, r, H⟩ := i
-  obtain ⟨hn, htail⟩ := decode_pair_fields hi
-  have ha : A.length ≤ x.length :=
-    (decoded_fst_list_length_le htail).trans (length_afterFrame_le x)
-  have hn' : n.size ≤ x.length + 1 := by
-    have hb := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, nat_decoded hn,
-      BinaryNatEncoding.length_encodeNat] at hb
-    have := length_frames x
-    omega
-  have he (a : Arc) (ha' : a ∈ F) : a.1.size ≤ x.length + 1 ∧ a.2.size ≤ x.length + 1 := by
-    have h := hw.1.1.2 a (hs.1 ha')
-    exact ⟨(Nat.size_le_size h.1.le).trans hn', (Nat.size_le_size h.2.1.le).trans hn'⟩
-  have hb := (length_arcList F (x.length + 1) he).trans
-    (Nat.mul_le_mul_right (6 * (x.length + 1) + 3) (hF.trans ha))
-  change (delimit (bitEncode F) ++ bitEncode (List.replicate k (0 : ℕ))).length ≤ _
-  rw [List.length_append, length_delimit, bitEncode_replicate_zero, List.length_replicate]
-  have hk' := hk.trans (hF.trans ha)
-  nlinarith
+  let F := (arcs i).filter fun a => ∃ u v : Fin i.1, (↑u, ↑v) = a ∧ f u v ≠ 0
+  have hsub : ∀ a ∈ F, a ∈ arcs i := fun a ha => List.mem_of_mem_filter ha
+  have hd : F.Nodup := hw.1.1.1.filter _
+  have hr (a) (ha : a ∈ arcs i) : a.1 < i.1 ∧ a.2 < i.1 :=
+    ⟨(hw.1.1.2 a ha).1, (hw.1.1.2 a ha).2.1⟩
+  have hsum := sum_count fun a ha => hr a (hsub a ha)
+  have hf (u v : Fin i.1) : f u v = F.count (↑u, ↑v) := by
+    have hc := hcap u v
+    simp only [capacity_unit hw.2, Nat.cast_le] at hc
+    have hm : ((u : ℕ), (v : ℕ)) ∈ F ↔ (↑u, ↑v) ∈ arcs i ∧ f u v ≠ 0 := by
+      simp [F, Fin.val_inj]
+    rw [hd.count]
+    grind
+  simp only [hf, ← Nat.cast_sum, (hsum _).1, (hsum _).2, Nat.cast_inj] at hcons hhom hnet
+  refine ⟨F, ⟨hw, hd, hsub, fun h hh => ?_, fun v hv => ?_, ?_⟩, List.filter_sublist⟩
+  · obtain ⟨h₁, h₂⟩ := hw.1.2.2.2.2.2 h hh
+    exact hhom h hh ⟨_, (hr _ h₁).1⟩ ⟨_, (hr _ h₁).2⟩ ⟨_, (hr _ h₂).1⟩ ⟨_, (hr _ h₂).2⟩ rfl rfl
+  · have hv : v < i.1 := by
+      simp only [List.mem_append, List.mem_map] at hv
+      obtain ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ := hv
+      · exact (hr a (hsub a ha)).1
+      · exact (hr a (hsub a ha)).2
+    exact or_iff_not_imp_left.mpr fun h₁ => or_iff_not_imp_left.mpr fun h₂ =>
+      hcons ⟨v, hv⟩ (fun h => h₁ (congrArg Fin.val h)) fun h => h₂ (congrArg Fin.val h)
+  · rw [le_sub_iff_add_le] at hnet
+    exact_mod_cast hnet
 
 end Helpers
 
@@ -529,23 +165,20 @@ public theorem integralFlowHomologousArcsUnitCapacities_mem_NP :
     integralFlowHomologousArcsUnitCapacitiesDec ∈ Cslib.Complexity.NP
     := by
   classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hi : bitDecode (α := IntegralFlowHomologousArcsInstance) x with
-  | none => simp [integralFlowHomologousArcsUnitCapacitiesDec, verify, hi]
-  | some i =>
-    simp only [integralFlowHomologousArcsUnitCapacitiesDec, hi, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨F, k, hs, hF, hk⟩ := sparse_complete hw hf
-      refine ⟨bitEncode (F, List.replicate k (0 : ℕ)), ?_, ?_⟩
-      · simpa using certificate_length hi hw hs hF hk
-      · exact (verify_correct hi (bitDecode_bitEncode _)).mpr
-          ⟨hw, by simpa using hs⟩
-    · rintro ⟨w, -, h⟩
-      cases hc : bitDecode (α := Certificate) w with
-      | none => simp [verify, hc] at h
-      | some c =>
-        obtain ⟨hw, hs⟩ := (verify_correct hi hc).mp h
-        exact ⟨hw, sparse_sound hw hs⟩
+  -- The certificate that `complete` builds is a sublist of the list of arcs, so its encoding is no
+  -- longer than that of the list of arcs, which is polynomially bounded in that of the instance.
+  obtain ⟨q, hq⟩ := polyRaw_arcs.length_bound
+  refine mem_NP_of_polyRaw (α := IntegralFlowHomologousArcsInstance) (β := List (ℕ × ℕ))
+    ?_ ?_ ?_ ?_ (P := fun i => WellFormed i ∧ IntegralFlowHomologousArcsFeasible i) (fun x => ?_)
+    polyRaw_accept (fun _ _ h => sound (of_decide_eq_true h)) q ?_
+  iterate 2
+    · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases h : bitDecode (α := IntegralFlowHomologousArcsInstance) x <;>
+      simp [integralFlowHomologousArcsUnitCapacitiesDec, h]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨F, hF, hsub⟩ := complete hw hf
+    exact ⟨F, decide_eq_true hF,
+      (Cslib.Complexity.PolyTimeKit.length_bitEncode_sublist hsub).trans (hq i)⟩
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowHomologousArcsUnitCapacities
