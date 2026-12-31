@@ -4,7 +4,8 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 
 - [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
 - [Hilbert's tenth problem over every ring of integers is undecidable under the 2-parity conjecture](h10-over-rings-of-integers-under-2-parity.md)
-- [Over a cyclic extension of number fields of prime degree some elliptic curve keeps its rank, of rank one under the 2-parity conjecture](cyclic-prime-degree-rank-stability-under-2-parity.md)
+- [Over a cyclic extension of number fields of prime degree some elliptic curve keeps its rank](cyclic-prime-degree-rank-stability.md)
+- [Over a cyclic extension of number fields of prime degree some elliptic curve of rank one keeps its rank under the 2-parity conjecture](cyclic-prime-degree-rank-stability-under-2-parity.md)
 - [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
 - [Diophantine stability of a variety](diophantine-stability-of-a-variety.md)
 - [Diophantine stability primes for simple abelian varieties](diophantine-stability-primes-for-simple-abelian-varieties.md)
