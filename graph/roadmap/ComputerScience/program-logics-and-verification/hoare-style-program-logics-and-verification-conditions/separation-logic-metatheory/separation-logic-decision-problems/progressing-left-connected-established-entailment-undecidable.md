@@ -27,7 +27,7 @@ report version, Table 1).
 
 - [Entailment problem of a binary Greibach grammar](entailment-problem-of-a-greibach-grammar.md),
   for the reduction, which sends a grammar in Greibach normal form to its entailment problem
-- [The entailment problem of a binary Greibach grammar is progressing, left-connected and established](greibach-grammar-entailment-is-left-connected.md)
+- [Why the grammar entailment is left-connected but need not be right-connected](why-the-grammar-entailment-is-left-connected-but-need-not-be-right-connected.md)
 - [The entailment problem of a binary Greibach grammar is valid exactly when every nonempty word is generated](greibach-grammar-entailment-validity.md)
 - [Binary grammar universality excluding the empty word](../../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/binary-grammar-universality-excluding-the-empty-word.md)
 - [Greibach normal form of an encoded grammar is computable](../../../../../TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/computable-greibach-normal-form.md),
