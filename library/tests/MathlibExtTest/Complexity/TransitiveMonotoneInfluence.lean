@@ -19,4 +19,5 @@ example (f : BoolCube 1 → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) (hm : Monoto
     boolInfluence f 0 ≤ 1 := by
   have tr (i j : Fin 1) : ∃ e : Equiv.Perm (Fin 1), e i = j ∧ ∀ x, f (x ∘ e) = f x :=
     ⟨Equiv.refl _,Subsingleton.elim _ _,fun _ => rfl⟩
-  simpa using transitive_monotone_influence f hf hm tr 0
+  simpa using transitive_monotone_influence f
+    (fun x => by rcases hf x with h|h <;> simp [h]) hm tr 0

@@ -1,9 +1,11 @@
 # Influence bound from monotonicity and symmetry
 
-Suppose that a monotone sign-valued
-Boolean function is invariant under coordinate permutations acting transitively on its inputs'
-positions. With $n$ input bits, each coordinate has influence at most $1/\sqrt n$ under the
-uniform input law.
+Suppose that a monotone Boolean
+function with values in $[-1,1]$ is invariant under coordinate permutations acting transitively
+on its inputs' positions. With $n$ input bits, each coordinate has influence at most
+$1/\sqrt n$ under the uniform input law.
+
+The cited proposition is the special case of a sign-valued ($\pm 1$-valued) function.
 
 ## Sources
 
