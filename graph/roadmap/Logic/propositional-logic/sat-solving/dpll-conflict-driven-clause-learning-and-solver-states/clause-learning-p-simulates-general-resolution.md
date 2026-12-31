@@ -7,6 +7,7 @@ For every asserting learning scheme LS, the [proof system](clause-learning-as-a-
 ## Depends on
 
 - [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
+- [Asserting learning schemes](asserting-learning-scheme.md)
 
 ## Proof depends on
 

@@ -15,7 +15,9 @@ Let $M \parallel F$ be a normal CDCL conflict state at decision level $k \ge 1$ 
 ## Depends on
 
 - [Existence and uniqueness of the First UIP](existence-and-uniqueness-of-first-uip.md)
-- [Conflict clauses and asserting clauses](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
+- [Conflict clauses of a SAT state](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
+- [Asserting clauses of a SAT state](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/asserting-clause.md)
+- [Trivial resolution derivations](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/trivial-resolution-derivation.md)
 - [Reverse unit propagation (RUP)](../../../../propositional-logic/proof-certificates/is-rup.md)
 - [Resolvent of two clauses](../../../../propositional-logic/resolution/resolvent.md)
 

@@ -7,8 +7,13 @@ Let $S = (\Delta, \Gamma, D)$ be a normal 1-inconsistent [SAT state](unit-resolu
 ## Depends on
 
 - [Unit resolution and SAT-solver states](unit-resolution-and-sat-solver-states.md)
-- [Conflict clauses and asserting clauses](conflict-clauses-and-asserting-clauses.md)
+- [Conflict clauses of a SAT state](conflict-clauses-and-asserting-clauses.md)
+- [Trivial resolution derivations](trivial-resolution-derivation.md)
 - [Empowering and 1-provable clauses](empowering-and-1-provable-clauses.md)
+
+## Proof depends on
+
+- [Learning schemes for clause learning](learning-scheme.md)
 
 ## Sources
 

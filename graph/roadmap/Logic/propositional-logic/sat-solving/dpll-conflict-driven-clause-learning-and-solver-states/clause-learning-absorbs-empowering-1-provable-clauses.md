@@ -6,6 +6,7 @@ Let $\Delta$ be a CNF formula with $n$ variables and $C$ a clause that is [1-emp
 
 - [Empowering and 1-provable clauses](empowering-and-1-provable-clauses.md)
 - [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
+- [Asserting learning schemes](asserting-learning-scheme.md)
 
 ## Proof depends on
 
