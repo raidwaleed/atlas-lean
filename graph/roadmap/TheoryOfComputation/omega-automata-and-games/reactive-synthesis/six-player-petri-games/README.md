@@ -4,6 +4,7 @@ Petri games model distributed systems by tokens moving on a Petri net, the syste
 
 - [Petri games and winning strategies](petri-games-and-winning-strategies.md)
 - [The ω bipartite coloring problem](omega-bipartite-coloring-problem.md)
+- [Quadrant tiling reduces to the ω bipartite coloring problem](quadrant-tiling-reduces-to-omega-bipartite-coloring.md)
 - [Undecidability of the ω bipartite coloring problem](omega-bipartite-coloring-problem-is-undecidable.md)
 - [The ω bipartite coloring problem reduces to synthesis for six-player Petri games](omega-bipartite-coloring-reduces-to-six-player-petri-games.md)
 - [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-with-local-safety-is-undecidable.md)
