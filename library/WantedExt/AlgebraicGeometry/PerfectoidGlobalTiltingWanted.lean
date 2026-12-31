@@ -56,17 +56,4 @@ public def_wanted relativeTiltingEquivalence (p : ℕ) [Fact p.Prime]
     (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
     {e : RelativeAffine p K ≌ Over K.tilt.pair // e.functor = relativeTilting p K}
 
-/-- The tilting counit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt
-whose ring is a field, and assume the relative tilting functor continuous for the v-topologies and
-restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.
-Then for every v-sheaf of sets $F$ on affine perfectoid pairs of characteristic $p$ over the tilt of
-$K$, the counit $\mathrm{tilt}(\mathrm{untilt}\,F) \to F$ of this adjunction is an isomorphism. -/
-public theorem_wanted globalTiltingCounitIsIso (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring)
-    [(relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)]
-    [(untiltSheaves p K).IsRightAdjoint]
-    (F : Sheaf ((topology p).over K.tilt.pair) (Type 1)) :
-    IsIso ((tiltingCounit p K).app F)
-
 end WantedExt.AlgebraicGeometry.PerfectoidGlobalTilting
