@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd
+import MathlibExt.NumberTheory.RepetendTable.HalfPeriod
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum.Prime
 
@@ -20,7 +20,7 @@ remainders `3 ^ j % 7` run through `1, 3, 2, 6, 4, 5`, and `3 ^ 3 % 7 = 6 = 7 - 
 digit at position `3`.
 -/
 
-namespace MathlibExtTest.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd
+namespace MathlibExtTest.NumberTheory.RepetendTable.HalfPeriod
 
 open MetaMathlibExt
 
@@ -41,4 +41,4 @@ example : 3 ^ (1 + 6 / 2) % 7 = 7 - 3 ^ 1 % 7 ∧
 /-- The digits of `1/7` in base `3` are `0, 1, 0, 2, 1, 2`. -/
 example : (List.range 6).map (fun m => 3 ^ (m + 1) / 7 % 3) = [0, 1, 0, 2, 1, 2] := by decide
 
-end MathlibExtTest.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd
+end MathlibExtTest.NumberTheory.RepetendTable.HalfPeriod
