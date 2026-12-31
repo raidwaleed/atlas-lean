@@ -25,7 +25,8 @@ chosen functor.
 
 The derived restriction uses its fixed cochain source. Analytic and
 adic reflection comparison maps are uniquely induced by their actual
-units. Preservation of the relevant local conditions remains explicit.
+units. Preservation of the relevant local conditions remains explicit; the
+comparisons ask for it only at the one reflected object they compare.
 
 References: Anschuetz--Mann, arXiv:2403.01951v2, Sections 2.1--2.2;
 Clausen--Scholze, Lectures on Condensed Mathematics, Lectures II and V.
@@ -187,37 +188,43 @@ def PreservesAnalytic (S : Subring A) (T : Subring B)
   ∀ K : GeometricDerived B, IsAnalyticComplete B T F K →
     IsAnalyticComplete A S E ((derivedRestriction φ hφ).obj K)
 
-/-- The comparison is uniquely induced by the prescribed analytic units. -/
+/-- The comparison is uniquely induced by the prescribed analytic units. It only needs the
+restriction of the single reflection `M.functor.obj K` to be analytic complete; global
+preservation (`PreservesAnalytic`) is the special case `h _ (M.complete K)`. -/
 def analyticComparison {S : Subring A} {T : Subring B}
     {E : RestrictionInput A S} {F : RestrictionInput B T}
-    (L : AnalyticReflection A S E) (M : AnalyticReflection B T F)
-    (h : PreservesAnalytic φ hφ S T E F) (K : GeometricDerived B) :
+    (L : AnalyticReflection A S E) (M : AnalyticReflection B T F) (K : GeometricDerived B)
+    (h : IsAnalyticComplete A S E ((derivedRestriction φ hφ).obj (M.functor.obj K))) :
     L.functor.obj ((derivedRestriction φ hφ).obj K) ⟶
       (derivedRestriction φ hφ).obj (M.functor.obj K) :=
-  (Equiv.ofBijective _ (L.universal _ _ (h _ (M.complete K)))).symm
+  (Equiv.ofBijective _ (L.universal _ _ h)).symm
     ((derivedRestriction φ hφ).map (M.unit.app K))
 
-/-- The analytic comparison commutes with the actual source units. -/
+/-- The analytic comparison commutes with the actual source units. As for
+`analyticComparison`, only the restriction of `M.functor.obj K` needs to be analytic complete;
+`PreservesAnalytic` is the special case `h _ (M.complete K)`. -/
 theorem analyticComparison_unit {S : Subring A} {T : Subring B}
     {E : RestrictionInput A S} {F : RestrictionInput B T}
-    (L : AnalyticReflection A S E) (M : AnalyticReflection B T F)
-    (h : PreservesAnalytic φ hφ S T E F) (K : GeometricDerived B) :
-    L.unit.app ((derivedRestriction φ hφ).obj K) ≫ analyticComparison φ hφ L M h K =
+    (L : AnalyticReflection A S E) (M : AnalyticReflection B T F) (K : GeometricDerived B)
+    (h : IsAnalyticComplete A S E ((derivedRestriction φ hφ).obj (M.functor.obj K))) :
+    L.unit.app ((derivedRestriction φ hφ).obj K) ≫ analyticComparison φ hφ L M K h =
       (derivedRestriction φ hφ).map (M.unit.app K) :=
-  (Equiv.ofBijective _ (L.universal _ _ (h _ (M.complete K)))).apply_symm_apply _
+  (Equiv.ofBijective _ (L.universal _ _ h)).apply_symm_apply _
 
 /-- Internal adic preservation tests all actual localized profinite generators. -/
 def PreservesComplete (I : Ideal A) (J : Ideal B) : Prop :=
   ∀ K : GeometricDerived B, IsComplete B J K →
     IsComplete A I ((derivedRestriction φ hφ).obj K)
 
-/-- The fixed adic completion-unit comparison for the actual restrictions. -/
+/-- The fixed adic completion-unit comparison for the actual restrictions. It only needs the
+restriction of the single completion `M.functor.obj K` to be complete; global preservation
+(`PreservesComplete`) is the special case `h _ (M.complete K)`. -/
 def completionComparison {I : Ideal A} {J : Ideal B}
-    (L : CompletionModel A I) (M : CompletionModel B J)
-    (h : PreservesComplete φ hφ I J) (K : GeometricDerived B) :
+    (L : CompletionModel A I) (M : CompletionModel B J) (K : GeometricDerived B)
+    (h : IsComplete A I ((derivedRestriction φ hφ).obj (M.functor.obj K))) :
     L.functor.obj ((derivedRestriction φ hφ).obj K) ⟶
       (derivedRestriction φ hφ).obj (M.functor.obj K) :=
-  (Equiv.ofBijective _ (L.universal _ _ (h _ (M.complete K)))).symm
+  (Equiv.ofBijective _ (L.universal _ _ h)).symm
     ((derivedRestriction φ hφ).map (M.unit.app K))
 
 end MathlibExt.Condensed.GeometricTopologicalRestriction
