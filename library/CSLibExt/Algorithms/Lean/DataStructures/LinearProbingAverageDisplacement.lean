@@ -14,7 +14,6 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -113,75 +112,38 @@ private theorem displacement_of_mem {m : ℕ} {S : Finset (Fin (m + 1))} (hS : S
     displacementAux_succ_eq S m (finRotate (m + 1) h) ⟨t, by omega, key ▸ he⟩]
   simp only [hh, ↓reduceIte]
 
-private theorem sum_rotate (φ : Fin N → ℝ) : ∑ h, φ (finRotate N h) = ∑ h, φ h :=
-  Equiv.sum_comp (finRotate N) φ
-
-private theorem card_eq_sub (S : Finset (Fin N)) : (S.card : ℝ) = N - Sᶜ.card := by
-  have h := Finset.card_add_card_compl S
-  rw [Fintype.card_fin] at h
-  have h' : ((S.card + Sᶜ.card : ℕ) : ℝ) = N := by rw [h]
-  push_cast at h'
-  linarith
+-- In a table with a free cell, take a potential φ with φ(0) = 0 and successive differences δ.
+-- Around the cycle, each occupied cell contributes δ of its displacement and each free cell
+-- contributes minus φ of the gap that follows it.
+private theorem sum_gap_potential {S : Finset (Fin N)} (hS : Sᶜ.Nonempty)
+    (φ : ℝ → ℝ) (hφ : φ 0 = 0) (δ : ℝ → ℝ) (hδ : ∀ x, φ (x + 1) - φ x = δ (x + 1)) :
+    ∑ h ∈ S, δ (displacement S h) = ∑ f ∈ Sᶜ, φ (displacement S (finRotate N f)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Fin.pos hS.choose).ne'
+  let F := fun h => φ (displacement S h)
+  have h0 : ∑ h, (F h - F (finRotate (m + 1) h)) = 0 := by
+    rw [sum_sub_distrib, Equiv.sum_comp (finRotate (m + 1)) F, sub_self]
+  rw [← sum_add_sum_compl S] at h0
+  have hocc (h) (hh : h ∈ S) : F h - F (finRotate (m + 1) h) = δ (displacement S h) := by
+    simp [F, displacement_of_mem hS hh, hδ]
+  have hfree (f) (hf : f ∈ Sᶜ) : F f - F (finRotate (m + 1) f) = -F (finRotate (m + 1) f) := by
+    simp [F, displacement_of_not_mem (mem_compl.mp hf), hφ]
+  rwa [sum_congr rfl hocc, sum_congr rfl hfree, sum_neg_distrib, ← sub_eq_add_neg,
+    sub_eq_zero] at h0
 
 private theorem sum_gap {S : Finset (Fin N)} (hS : Sᶜ.Nonempty) :
     ∑ f ∈ Sᶜ, (displacement S (finRotate N f) : ℝ) = N - Sᶜ.card := by
-  obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 :=
-    Nat.exists_eq_succ_of_ne_zero (Fin.pos hS.choose).ne'
-  have h0 : ∑ h, ((displacement S h : ℝ) - displacement S (finRotate (m + 1) h)) = 0 := by
-    rw [Finset.sum_sub_distrib, sum_rotate (fun h => (displacement S h : ℝ)), sub_self]
-  rw [← Finset.sum_add_sum_compl S] at h0
-  have hin : ∀ h ∈ S, ((displacement S h : ℝ) - displacement S (finRotate (m + 1) h)) = 1 := by
-    intro h hh
-    rw [displacement_of_mem hS hh]
-    push_cast
-    ring
-  have hout : ∀ f ∈ Sᶜ, ((displacement S f : ℝ) - displacement S (finRotate (m + 1) f)) =
-      -(displacement S (finRotate (m + 1) f) : ℝ) := by
-    intro f hf
-    rw [displacement_of_not_mem (Finset.mem_compl.mp hf)]
-    simp
-  rw [Finset.sum_congr rfl hin, Finset.sum_congr rfl hout, Finset.sum_neg_distrib,
-    Finset.sum_const, nsmul_eq_mul, mul_one, card_eq_sub] at h0
-  linarith
+  rw [← sum_gap_potential hS (fun x => x) rfl (fun _ => 1) (by intro x; simp),
+    sum_const, nsmul_eq_mul, mul_one, eq_sub_iff_add_eq, ← Nat.cast_add,
+    card_add_card_compl, Fintype.card_fin]
 
 private theorem two_mul_sum_displacement {S : Finset (Fin N)} (hS : Sᶜ.Nonempty) :
     2 * ∑ h, (displacement S h : ℝ) =
       ∑ f ∈ Sᶜ, (displacement S (finRotate N f) : ℝ) * (displacement S (finRotate N f) + 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 :=
-    Nat.exists_eq_succ_of_ne_zero (Fin.pos hS.choose).ne'
-  have h0 : ∑ h, ((displacement S h : ℝ) ^ 2 -
-      (displacement S (finRotate (m + 1) h) : ℝ) ^ 2) = 0 := by
-    rw [Finset.sum_sub_distrib, sum_rotate (fun h => (displacement S h : ℝ) ^ 2), sub_self]
-  rw [← Finset.sum_add_sum_compl S] at h0
-  have hin : ∀ h ∈ S, ((displacement S h : ℝ) ^ 2 -
-      (displacement S (finRotate (m + 1) h) : ℝ) ^ 2) = 2 * (displacement S h : ℝ) - 1 := by
-    intro h hh
-    rw [displacement_of_mem hS hh]
-    push_cast
-    ring
-  have hout : ∀ f ∈ Sᶜ, ((displacement S f : ℝ) ^ 2 -
-      (displacement S (finRotate (m + 1) f) : ℝ) ^ 2) =
-        -(displacement S (finRotate (m + 1) f) : ℝ) ^ 2 := by
-    intro f hf
-    rw [displacement_of_not_mem (Finset.mem_compl.mp hf)]
-    simp
-  rw [Finset.sum_congr rfl hin, Finset.sum_congr rfl hout, Finset.sum_neg_distrib,
-    Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, mul_one,
-    card_eq_sub] at h0
-  have hzero : ∑ f ∈ Sᶜ, (displacement S f : ℝ) = 0 :=
-    Finset.sum_eq_zero fun f hf => by
-      rw [displacement_of_not_mem (Finset.mem_compl.mp hf)]
-      simp
-  have hsplit : ∑ h, (displacement S h : ℝ) = ∑ h ∈ S, (displacement S h : ℝ) := by
-    rw [← Finset.sum_add_sum_compl S, hzero, add_zero]
-  have hsq : ∑ f ∈ Sᶜ, (displacement S (finRotate (m + 1) f) : ℝ) *
-      (displacement S (finRotate (m + 1) f) + 1) =
-        ∑ f ∈ Sᶜ, (displacement S (finRotate (m + 1) f) : ℝ) ^ 2 +
-          ∑ f ∈ Sᶜ, (displacement S (finRotate (m + 1) f) : ℝ) := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun f _ => by ring
-  rw [hsplit, hsq, sum_gap hS]
-  linarith
+  rw [← sum_gap_potential hS (fun x => x * (x + 1)) (by simp) (fun x => 2 * x) (by intro x; ring),
+    ← mul_sum, sum_subset (subset_univ S)]
+  intro f _ hf
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Fin.pos f).ne'
+  simp [displacement_of_not_mem hf]
 
 /-- **The expected displacement as a sum over the gaps.** In a cyclic table of $N$ cells whose
 occupied cells form a set $S$ with at least one free cell, let $D(h)$ be the displacement from a
@@ -250,22 +212,9 @@ theorem expect_displacement_eq_sub_one_div_two_iff {S : Finset (Fin N)} (hS : S�
     𝔼 h, (displacement S h : ℝ) = (x - 1) / 2 ↔
       ∀ f ∈ Sᶜ, (displacement S (finRotate N f) : ℝ) = x - 1 := by
   have hn : (0 : ℝ) < N := Nat.cast_pos.mpr (Fin.pos hS.choose)
-  have h := two_mul_sub hS hx
-  constructor
-  · intro hE
-    have hzero : ∑ f ∈ Sᶜ, ((displacement S (finRotate N f) : ℝ) - (x - 1)) ^ 2 = 0 := by
-      rw [← h, hE]
-      ring
-    intro f hf
-    have hsq := (Finset.sum_eq_zero_iff_of_nonneg fun f _ => sq_nonneg _).mp hzero f hf
-    have := (pow_eq_zero_iff (n := 2) (by norm_num)).mp hsq
-    linarith
-  · intro hall
-    have hzero : ∑ f ∈ Sᶜ, ((displacement S (finRotate N f) : ℝ) - (x - 1)) ^ 2 = 0 :=
-      Finset.sum_eq_zero fun f hf => by rw [hall f hf]; ring
-    rw [hzero] at h
-    have := (mul_eq_zero.mp h).resolve_left (by positivity)
-    linarith
+  rw [← sub_eq_zero, ← mul_eq_zero_iff_left (by positivity : (2 : ℝ) * N ≠ 0),
+    two_mul_sub hS hx, sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)]
+  simp only [sq_eq_zero_iff, sub_eq_zero]
 
 /-- **Equality needs an integer ratio.** In a cyclic table of $N$ cells whose occupied cells form a
 set $S$ with $k \ge 1$ free cells, let $D(h)$ be the displacement from a cell $h$, the number of
@@ -320,11 +269,8 @@ theorem balanced_le_expect_displacement {S : Finset (Fin N)} (hS : Sᶜ.Nonempty
   have hn : (0 : ℝ) < N := Nat.cast_pos.mpr (Fin.pos hS.choose)
   have hk : Sᶜ.card ≤ N := (Finset.card_le_univ Sᶜ).trans_eq (Fintype.card_fin N)
   have hqr : (Sᶜ.card : ℝ) * q + r = N - Sᶜ.card := by
-    have h := Nat.div_add_mod (N - Sᶜ.card) Sᶜ.card
-    rw [← hq, ← hr] at h
-    have h' : ((Sᶜ.card * q + r : ℕ) : ℝ) = ((N - Sᶜ.card : ℕ) : ℝ) := by rw [h]
-    push_cast [Nat.cast_sub hk] at h'
-    linarith
+    rw [← Nat.cast_sub hk, hq, hr]
+    exact_mod_cast Nat.div_add_mod (N - Sᶜ.card) Sᶜ.card
   have hterm : ∀ f ∈ Sᶜ, 0 ≤ ((displacement S (finRotate N f) : ℝ) - q) *
       ((displacement S (finRotate N f) : ℝ) - q - 1) := by
     intro f _
