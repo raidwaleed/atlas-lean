@@ -4,7 +4,8 @@ Decision problems about morphisms between algebraic varieties given by equations
 
 - [Embeddability of the affine line in a real algebraic variety is undecidable](embeddability-of-the-affine-line-is-undecidable.md)
 - [Affine automorphisms of the integer lattice that preserve a suitable finite set](lattice-automorphisms-preserving-a-finite-subset.md)
-- [The automorphism orbit of a point on the exceptional divisor of a blown-up power of an elliptic curve](orbit-on-the-exceptional-divisor-of-a-blown-up-elliptic-power.md)
+- [Descent and lifting of automorphisms of a finite point blowup of an abelian variety](descent-and-lifting-of-automorphisms-of-a-finite-point-blowup-of-an-abelian-vari.md)
+- [Exceptional orbit of the last coordinate line on a non-CM power](exceptional-orbit-of-the-last-coordinate-line-on-a-non-cm-power.md)
 - [A smooth affine hypersurface with the same integer solvability as a given polynomial](integer-solvability-preserved-by-a-smooth-hypersurface.md)
 - [Hilbert's tenth problem stays undecidable for systems with a smooth projective closure](integer-solvability-undecidable-with-smooth-projective-closures.md)
 - [Whether an automorphism of a variety maps a point into a subvariety is undecidable](orbit-of-a-point-under-automorphisms-meeting-a-subvariety.md)
