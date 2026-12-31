@@ -15,6 +15,8 @@ automata whose state diagram has no cycles except self-loops, while it is decida
 - [Emptiness of distributed automata is undecidable, already on directed paths](emptiness-of-distributed-automata-is-undecidable.md)
 - [Quasi-acyclic distributed automata are closed under union and intersection](quasi-acyclic-distributed-automata-are-closed-under-union-and-intersection.md)
 - [Emptiness of quasi-acyclic distributed automata is undecidable](emptiness-of-quasi-acyclic-automata-is-undecidable.md)
+- [One step of a Turing machine is a local rule on the folded tape](one-step-of-a-turing-machine-on-the-folded-tape.md)
+- [Distributed automata iterate a local rule along a directed path](distributed-automata-iterate-a-local-rule-along-a-path.md)
 - [A distributed automaton that follows a Turing machine along a directed path](distributed-automata-following-a-turing-machine-along-a-path.md)
 - [Distributed automata whose graph emptiness agrees with their path emptiness](reducing-graph-emptiness-to-path-emptiness.md)
 - [Labeled Graph](labeled-graph.md)
