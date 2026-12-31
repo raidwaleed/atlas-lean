@@ -7,6 +7,7 @@ Classes of prenex first-order sentences, given by quantifier prefix and vocabula
 - [Finite satisfiability of sentences with one universal quantifier and two unary functions is undecidable](finite-satisfiability-with-one-universal-quantifier-and-two-unary-functions.md)
 - [The Gödel class with equality is undecidable](the-goedel-class-with-equality-is.md)
 - [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md)
 - [The Kalmár–Surányi class with prefix ∀*∃ is undecidable](kalmar-suranyi-forall-star-exists.md)
 - [Sentences with one binary relation symbol and no equality are undecidable](sentences-with-one-binary-relation-are-undecidable.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective.md)

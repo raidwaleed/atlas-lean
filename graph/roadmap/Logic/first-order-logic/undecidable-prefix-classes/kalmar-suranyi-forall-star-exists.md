@@ -28,20 +28,14 @@ model and numbering are conventions of this page.
 ## Proof depends on
 
 - [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md)
 - [Prefix decomposition and coded satisfiability](prefix-vocabulary-class-characterization.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md), for the computable translation of the codes as a mapping reduction
 
 ## Expansion
 
-The missing prerequisite is a computable reduction of satisfiability from
-[Kahr's class](the-prefix-class-forall-exists-forall-is.md) $[\forall\exists\forall,(\omega,1),(0)]$,
-which allows arbitrarily many unary predicates, to the class above. It must take each
-[structural code](prefix-vocabulary-class-characterization.md) of a Kahr sentence to the code,
-in the numbering above, of a sentence satisfiable exactly when the input is.
-
-An expansion should cover the single-predicate class of conjunctions of a $\forall\exists$
-sentence and a universal sentence (Theorem 3.1.23) and the corresponding prenex class
-(Corollary 3.1.24).
+The reduction from [Kahr's class](the-prefix-class-forall-exists-forall-is.md) to this class has a page, [Kahr sentences reduce to a ∀∃ sentence and a universal sentence with one binary predicate](kahr-sentences-reduce-to-one-binary-predicate.md), and the step from it to the statement is short. That page and the page on Kahr's class are still planned. It remains to settle them, and to compare the reduction with the proof of Theorem 3.1.23 in the book cited below.
 
 ## Sources
 
