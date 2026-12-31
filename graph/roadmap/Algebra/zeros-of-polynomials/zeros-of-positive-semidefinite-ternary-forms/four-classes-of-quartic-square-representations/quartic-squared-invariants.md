@@ -8,16 +8,6 @@ $$
 
 The ordered pair $(\xi^2,\eta^2)$ is independent of the normalization and is unchanged when $p$ is replaced by $Tp$ for any constant real $3\times3$ matrix $T$ with $T^{\mathsf T}T=I_3$.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Finite sums of squares](../../../rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md)
-- [The orthogonal group is compact](../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-orthogonal-group.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Albrecht Pfister and Claus Scheiderer, "An elementary proof of Hilbert's theorem on ternary quartics", Journal of Algebra 371 (2012), 1–25, doi:10.1016/j.jalgebra.2012.07.042; arXiv:1009.3144v1, §2.6, p. 8, and Proposition 2.9(a), p. 9.
