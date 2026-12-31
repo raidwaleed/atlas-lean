@@ -8,20 +8,11 @@ $$
 M(z)=\max_{\lambda\in T}u(\lambda z)
 $$
 
-is continuous and plurisubharmonic on $U$, and $M(\mu z)=M(z)$ for all $z\in U$ and $\mu\in T$. Here plurisubharmonicity means the submean inequality on every complex line disc whose closure lies in $U$.
+is continuous and plurisubharmonic on $U$, and $M(\mu z)=M(z)$ for all $z\in U$ and $\mu\in T$. Here a continuous function $f:U\to\mathbb R$ is plurisubharmonic if $f(a)\le\frac1{2\pi}\int_0^{2\pi}f(a+re^{i\theta}w)\,d\theta$ for all $a,w\in\mathbb C^n$ and $r>0$ such that $a+tw\in U$ for every complex $t$ with $|t|\le r$.
 
 If $u$ is an exhaustion, so is $M$: for every real $c$, the closure of $\{z\in U:M(z) < c\}$ in $\mathbb C^n$ is compact and contained in $U$.
 
-## Depends on
-
-- [Complete Reinhardt domain](complete-reinhardt-domain.md): the Reinhardt condition of invariance under coordinate rotations.
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): continuity and the complex-line submean inequality.
-- [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md): relative compactness of strict sublevels.
-
-## Proof depends on
-
-- [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md)
-- [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of angular means.
+See [Complete Reinhardt domain](complete-reinhardt-domain.md) for Reinhardt domains, [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md) for the maximum over the torus and [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md) for exhaustions.
 
 ## Sources
 

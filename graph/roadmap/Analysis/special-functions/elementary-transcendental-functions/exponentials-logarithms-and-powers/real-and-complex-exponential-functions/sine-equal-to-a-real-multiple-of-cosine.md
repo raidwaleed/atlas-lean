@@ -8,21 +8,11 @@ $$
 
 In particular every complex solution is real, and $\cos z\ne0$ at every solution.
 
-## Depends on
+See [Complex sine](complex-sine.md) and [Complex cosine](complex-cosine.md) for the two functions.
 
-- [Complex sine](complex-sine.md) and [complex cosine](complex-cosine.md)
+## Proof sketch
 
-## Proof depends on
-
-- [Sine of a complex difference](identities-for-complex-sine-and-cosine/sine-of-a-complex-difference.md)
-- [Zeros of the complex sine](zeros-of-the-complex-sine.md)
-- [Complex sine on the real axis](identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md) and [complex cosine on the real axis](identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md), for $\theta$
-- The real arctangent satisfies $\tan\theta=\beta$ and $\cos\theta>0$ (`Real.tan_arctan` and `Real.cos_arctan_pos` in Mathlib)
-- [Sum of squares of complex sine and cosine](identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md), for the last remark
-
-## Expansion
-
-- Source check: compare with a textbook on complex analysis, with an exact place.
+The real arctangent satisfies $\tan\theta=\beta$ and $\cos\theta>0$. By [Sine of a complex difference](identities-for-complex-sine-and-cosine/sine-of-a-complex-difference.md), [Complex sine on the real axis](identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md) and [complex cosine on the real axis](identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md), $\sin z=\beta\cos z$ is therefore equivalent to $\sin(z-\theta)=0$, and [Zeros of the complex sine](zeros-of-the-complex-sine.md) gives the solutions.
 
 ## Sources
 

@@ -8,32 +8,25 @@ $$
 
 where $(r_k)$ and $(s_k)$ are any two known sequences in $(0,R)$, each with distinct terms and tending to zero. The map is injective if and only if $\alpha/\pi$ is irrational. This is uniqueness from exact samples, not a stability estimate.
 
-Let $d_n,e_n$ be the Taylor coefficients at zero of $t\mapsto u(t)$ and $t\mapsto u(te^{i\alpha})$, respectively. The samples determine $u(0)=d_0=e_0$. In the term $r^n(a_n\cos(n\theta)+b_n\sin(n\theta))$ of each positive degree $n$ in the expansion of $u(re^{i\theta})$, one has $a_n=d_n$ and, whenever $\sin(n\alpha)\ne0$,
+Let $d_n,e_n$ be the Taylor coefficients at zero of $t\mapsto u(t)$ and $t\mapsto u(te^{i\alpha})$, respectively. Then $d_0=e_0=u(0)$. For $n\ge1$ let $b_n$ be the coefficient of $t^n$ in the Taylor series at zero of $t\mapsto u(te^{i\pi/(2n)})$. Whenever $n\ge1$ and $\sin(n\alpha)\ne0$,
 
 $$
 b_n=\frac{e_n-d_n\cos(n\alpha)}{\sin(n\alpha)}.
 $$
 
-If $\alpha/\pi=p/q$ for positive coprime integers $p,q$, the kernel consists exactly of the harmonic functions on the disk whose expansion has zero constant term and only terms of the form
+If $\alpha/\pi=p/q$ for positive coprime integers $p,q$, the kernel consists exactly of the real harmonic functions $u$ on the disk with $u(0)=0$, with $d_n=0$ for every $n\ge1$ and with $b_n=0$ for every $n\ge1$ that is not divisible by $q$. In particular, the kernel is independent of the two sequences and contains the nonzero function $z\mapsto\operatorname{Im}(z^q)$.
+
+See [Sampled restrictions of a harmonic function to two radii](sampled-restrictions-of-a-harmonic-function-to-two-radii.md) for the expansion of $u$ with the coefficients $u(0)$, $d_n$ and $b_n$, and [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md) for harmonic functions.
+
+## Proof sketch
+
+By [Sampled restrictions of a harmonic function to two radii](sampled-restrictions-of-a-harmonic-function-to-two-radii.md), the function $u$ has the expansion
 
 $$
-b_{jq}r^{jq}\sin(jq\theta),\qquad j\ge1.
+u(re^{i\theta})=u(0)+\sum_{n\ge1}r^n\bigl(d_n\cos(n\theta)+b_n\sin(n\theta)\bigr)\qquad(0\le r < R,\ \theta\in\mathbb R).
 $$
 
-In particular, the kernel is independent of the two sequences and contains the nonzero function $z\mapsto\operatorname{Im}(z^q)$.
-
-## Depends on
-
-- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
-
-## Proof depends on
-
-- [Sampled restrictions of a harmonic function to two radii](sampled-restrictions-of-a-harmonic-function-to-two-radii.md): at each positive degree the second coefficient is $e_n=d_n\cos(n\alpha)+b_n\sin(n\alpha)$. The expansion converges on the disk, so a series supported on the indicated sine modes vanishes along both rays.
-- [Equality of unit-circle exponentials](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md): $\sin(n\alpha)=0$ exactly when $e^{in\alpha}=e^{-in\alpha}$, that is, when $n\alpha/\pi$ is an integer.
-- [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md): for an irrational angle ratio, equality of the samples gives equal Taylor terms of every degree at the center.
-- [Divisibility of a product through the gcd](../../../NumberTheory/primes-primality/divisibility-factorization/divisor-sets-gcds-and-least-common-multiples/int-dvd-mul-iff-div-gcd-dvd.md): since $\gcd(p,q)=1$, the condition $q\mid np$ is equivalent to $q\mid n$.
-- [Harmonicity of the real and imaginary parts of a holomorphic function](../harmonic-functions-in-the-plane/harmonicity-of-real-and-imaginary-parts.md): apply this to $z^q$ for the nonzero kernel example.
+In each degree $n\ge1$ one has $e_n=d_n\cos(n\alpha)+b_n\sin(n\alpha)$, which gives $b_n$ when $\sin(n\alpha)\ne0$. The equation $\sin(n\alpha)=0$ is equivalent to $e^{in\alpha}=e^{-in\alpha}$, and by [Equality of unit-circle exponentials](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md) it holds exactly when $n\alpha/\pi$ is an integer. For $n\ge1$ this does not happen if $\alpha/\pi$ is irrational. If $\alpha/\pi=p/q$ in lowest terms, it happens exactly when $q$ divides $np$, that is, by [Divisibility of a product through the gcd](../../../NumberTheory/primes-primality/divisibility-factorization/divisor-sets-gcds-and-least-common-multiples/int-dvd-mul-iff-div-gcd-dvd.md), when $q$ divides $n$. A function whose expansion has zero constant term and only sine terms of degrees divisible by $q$ vanishes along both rays.
 
 ## Sources
 

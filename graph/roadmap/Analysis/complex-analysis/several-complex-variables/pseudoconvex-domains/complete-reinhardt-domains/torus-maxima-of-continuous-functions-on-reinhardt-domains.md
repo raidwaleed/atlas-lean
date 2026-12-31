@@ -15,18 +15,7 @@ $$
 
 is attained at each $z\in U$. The function $M$ is continuous on $U$ and satisfies $M(\mu z)=M(z)$ for all $\mu\in T$. If $u$ is an exhaustion, so is $M$. Here an exhaustion is a function whose strict sublevel sets have compact closure in $\mathbb C^n$ contained in $U$.
 
-## Depends on
-
-- [Complete Reinhardt domain](complete-reinhardt-domain.md): only invariance under coordinate rotations is required.
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md): the exhaustion condition alone.
-
-## Proof depends on
-
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md)
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): attainment of the maximum (`IsCompact.exists_isMaxOn`).
-- [Berge's maximum theorem: continuity of the value function](../../../../../Topology/ordered-topological-spaces/hemicontinuity-of-set-valued-maps/berge-maximum-continuous-value.md): the fixed compact set case (`IsCompact.continuous_sSup`).
-- [A closed subset of a compact space is compact](../../../../../Topology/compactness/closed-subset-compact.md)
+See [Complete Reinhardt domain](complete-reinhardt-domain.md) for Reinhardt domains and [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md) for exhaustions.
 
 ## Sources
 
