@@ -4,7 +4,8 @@ In an ordered metric Wu plane, choose distinct lines $\ell_0,m_0$ meeting at $O$
 
 ## Depends on
 
-- [Metric Wu planes and ordered origami planes](metric-wu-planes-and-ordered-origami-planes.md)
+- [Ordered metric Wu planes](../part-01/axioms-for-metric-wu-planes-and-origami-planes/is-ordered-metric-wu-plane.md)
+- [Parallel lines](../part-01/axioms-for-metric-wu-planes-and-origami-planes/parallel.md)
 
 ## Proof depends on
 

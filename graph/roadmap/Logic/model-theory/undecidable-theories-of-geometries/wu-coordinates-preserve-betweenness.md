@@ -4,7 +4,7 @@ Let $\Pi$ be an ordered metric Wu plane. Choose two distinct intersecting axes a
 
 ## Depends on
 
-- [Metric Wu planes and ordered origami planes](metric-wu-planes-and-ordered-origami-planes.md)
+- [Ordered metric Wu planes](../part-01/axioms-for-metric-wu-planes-and-origami-planes/is-ordered-metric-wu-plane.md)
 - [Axis coordinate structure of an ordered metric Wu plane](wu-axis-coordinate-structure.md)
 
 ## Proof depends on
