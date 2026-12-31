@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
@@ -18,9 +17,14 @@ public import Mathlib.Order.Interval.Finset.Nat
 
 The order-zero and higher-index elementary factors used to build
 Weierstrass products with prescribed zeros.
+
+## Main definitions
+
+* `WantedExt.Analysis.ElementaryFactorWanted.elementaryFactor`: the elementary factor of index
+  $m$, bundled with its defining formula.
 -/
 
-public section
+@[expose] public section
 
 namespace WantedExt.Analysis.ElementaryFactorWanted
 
@@ -33,8 +37,9 @@ The bundled subtype records the function together with this defining formula.
 Source: Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex
 Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026),
 §8.2.1, Definition 8.2.1, p. 200. -/
-def_wanted elementaryFactor (m : ℕ) :
+noncomputable def elementaryFactor (m : ℕ) :
     { E : ℂ → ℂ // ∀ w : ℂ,
-      E w = (1 - w) * Complex.exp (∑ j ∈ Finset.Icc 1 m, w ^ j / (j : ℂ)) }
+      E w = (1 - w) * Complex.exp (∑ j ∈ Finset.Icc 1 m, w ^ j / (j : ℂ)) } :=
+  ⟨fun w ↦ (1 - w) * Complex.exp (∑ j ∈ Finset.Icc 1 m, w ^ j / (j : ℂ)), fun _ ↦ rfl⟩
 
 end WantedExt.Analysis.ElementaryFactorWanted
