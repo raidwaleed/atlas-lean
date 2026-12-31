@@ -14,14 +14,12 @@ public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecificLimits.Basic
 import MathlibExt.Analysis.ODE.MaximalSolution
-import MathlibExt.Analysis.ODE.ScalarAutonomous
 
 /-!
 # Periodic solutions of a scalar impulsive differential equation
@@ -248,28 +246,6 @@ private theorem dist_le (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U) {x 
     (by simp [hφ.map_zero x hx, hφ.map_zero y hy]) t ⟨ht, le_rfl⟩
   simpa using this
 
-private theorem neg_time (hφ : IsFlowOn g U φ) : IsFlowOn (fun x => -g x) U (fun t => φ (-t)) where
-  map_zero x hx := by simpa using hφ.map_zero x hx
-  mapsTo t := hφ.mapsTo (-t)
-  hasDerivAt x hx t := by
-    have := (hφ.hasDerivAt x hx (-t)).comp t (hasDerivAt_neg t)
-    simpa [Function.comp_def] using this
-
-private theorem dist_le_neg (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U) {x y : ℝ}
-    (hx : x ∈ U)
-    (hy : y ∈ U) {t : ℝ} (ht : 0 ≤ t) :
-    dist (φ (-t) x) (φ (-t) y) ≤ dist x y * Real.exp (K * t) := by
-  have hg' : LipschitzOnWith K (fun x => -g x) U :=
-    LipschitzOnWith.of_dist_le_mul fun a ha b hb => by
-      simpa [dist_neg_neg] using hg.dist_le_mul a ha b hb
-  exact hφ.neg_time.dist_le hg' hx hy ht
-
-private theorem dist_le_dist_apply (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U) {x y : ℝ}
-    (hx : x ∈ U) (hy : y ∈ U) {t : ℝ} (ht : 0 ≤ t) :
-    dist x y ≤ dist (φ t x) (φ t y) * Real.exp (K * t) := by
-  have := hφ.dist_le_neg hg (hφ.mapsTo t hx) (hφ.mapsTo t hy) ht
-  rwa [hφ.neg_apply_apply hg hx, hφ.neg_apply_apply hg hy] at this
-
 private theorem continuousOn_apply (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U) {t : ℝ}
     (ht : 0 ≤ t) : ContinuousOn (φ t) U :=
   (LipschitzOnWith.of_dist_le_mul (K := ⟨Real.exp (K * t), (Real.exp_pos _).le⟩)
@@ -286,55 +262,15 @@ private theorem apply_eq_self_of_eq_zero (hφ : IsFlowOn g U φ) (hg : Lipschitz
   rw [sub_zero] at this
   exact this.symm
 
-private theorem apply_nat_mul_ne (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U) {x h : ℝ}
-    (hx : x ∈ U) (hne : φ h x ≠ x) {n : ℕ} (hn : 0 < n) : φ (n * h) x ≠ x := by
-  have hstep : ∀ j : ℕ, φ ((j + 1 : ℕ) * h) x = φ (j * h) (φ h x) := fun j => by
-    rw [← hφ.add_apply hg hx]; congr 1; push_cast; ring
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have hanti : StrictAnti fun j : ℕ => φ (j * h) x := by
-      apply strictAnti_nat_of_succ_lt
-      intro j
-      rw [hstep j]
-      exact hφ.strictMonoOn hg _ (hφ.mapsTo _ hx) hx hlt
-    have := hanti hn
-    simp only [Nat.cast_zero, zero_mul, hφ.map_zero x hx] at this
-    exact ne_of_lt this
-  · have hmono : StrictMono fun j : ℕ => φ (j * h) x := by
-      apply strictMono_nat_of_lt_succ
-      intro j
-      rw [hstep j]
-      exact hφ.strictMonoOn hg _ hx (hφ.mapsTo _ hx) hlt
-    have := hmono hn
-    simp only [Nat.cast_zero, zero_mul, hφ.map_zero x hx] at this
-    exact ne_of_gt this
-
 private theorem apply_eq_zero_of_apply_eq (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U)
     {x T : ℝ}
     (hx : x ∈ U) (hT : 0 < T) (hret : φ T x = x) : g x = 0 := by
-  by_contra hne
-  have hd := hφ.hasDerivAt x hx 0
-  rw [hφ.map_zero x hx] at hd
-  have hslope := hd.tendsto_slope_zero_right
-  have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ), φ h x ≠ x := by
-    have := hslope.eventually (isOpen_ne.mem_nhds hne)
-    filter_upwards [this] with h hh
-    simp only [zero_add, smul_eq_mul, hφ.map_zero x hx] at hh
-    intro heq
-    rw [heq, sub_self, mul_zero] at hh
-    exact hh rfl
-  have htend : Tendsto (fun n : ℕ => T / ((n : ℝ) + 1)) atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
-    · have := tendsto_const_nhds (x := T).div_atTop (tendsto_natCast_atTop_atTop.atTop_add
-        (tendsto_const_nhds (x := (1 : ℝ))))
-      simpa using this
-    · change 0 < T / ((n : ℝ) + 1)
-      positivity
-  obtain ⟨n, hn⟩ := (htend.eventually hev).exists
-  have := hφ.apply_nat_mul_ne hg hx hn (Nat.succ_pos n)
-  have heq : ((n + 1 : ℕ) : ℝ) * (T / ((n : ℝ) + 1)) = T := by
-    push_cast; field_simp
-  rw [heq] at this
-  exact this hret
+  -- By Rolle's theorem `g` vanishes at some `φ s x`. The flow fixes that point, so it is `x`.
+  obtain ⟨s, -, hs⟩ := exists_hasDerivAt_eq_zero hT (hφ.continuous_apply hx).continuousOn
+    ((hφ.map_zero x hx).trans hret.symm) fun s _ => hφ.hasDerivAt x hx s
+  have h := hφ.apply_eq_self_of_eq_zero hg (hφ.mapsTo s hx) hs (-s)
+  rw [hφ.neg_apply_apply hg hx] at h
+  exact (congrArg g h).trans hs
 
 end IsFlowOn
 
@@ -382,53 +318,22 @@ scalar impulsive differential equation* states that the flow is defined for all 
 theorem exists_isFlowOn (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWith K g U) :
     ∃ φ : ℝ → ℝ → ℝ, IsFlowOn g U φ := by
   -- Global existence for a globally Lipschitz field (`isFlowOn_univ_of_lipschitzWith`, from
-  -- `MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`), applied on a half-line `U` to
-  -- `g` extended by `g 0` outside `U`.
-  rcases hU with rfl | ⟨hg0, rfl | rfl⟩
-  · exact isFlowOn_univ_of_lipschitzWith (lipschitzOnWith_univ.1 hg)
-  · -- extend `g` by `g 0` to the left of `0`
-    have hext : LipschitzWith K fun x => g (max x 0) := by
-      refine LipschitzWith.of_dist_le_mul fun a b => ?_
-      calc dist (g (max a 0)) (g (max b 0)) ≤ K * dist (max a 0) (max b 0) :=
-            hg.dist_le_mul _ (le_max_right a 0) _ (le_max_right b 0)
-        _ ≤ K * dist a b := by
-            gcongr
-            simpa [Real.dist_eq] using abs_max_sub_max_le_abs a b 0
-    obtain ⟨φ, hφ⟩ := isFlowOn_univ_of_lipschitzWith hext
-    have hlip := lipschitzOnWith_univ.2 hext
-    have h0 : ∀ t, φ t 0 = 0 := hφ.apply_eq_self_of_eq_zero hlip trivial (by simpa using hg0)
-    have hnn : ∀ x : ℝ, 0 ≤ x → ∀ t, 0 ≤ φ t x := by
-      intro x hx t
-      rcases hx.eq_or_lt with rfl | hx
-      · rw [h0]
-      · have := hφ.strictMonoOn hlip t trivial trivial hx
-        rw [h0] at this
-        exact this.le
-    refine ⟨φ, fun x _ => hφ.map_zero x trivial, fun t x hx => hnn x hx t, fun x hx t => ?_⟩
-    have := hφ.hasDerivAt x trivial t
-    simpa [max_eq_left (hnn x hx t)] using this
-  · -- extend `g` by `g 0` to the right of `0`
-    have hext : LipschitzWith K fun x => g (min x 0) := by
-      refine LipschitzWith.of_dist_le_mul fun a b => ?_
-      calc dist (g (min a 0)) (g (min b 0)) ≤ K * dist (min a 0) (min b 0) :=
-            hg.dist_le_mul _ (min_le_right a 0) _ (min_le_right b 0)
-        _ ≤ K * dist a b := by
-            gcongr
-            have := abs_min_sub_min_le_max a 0 b 0
-            simpa [Real.dist_eq] using this
-    obtain ⟨φ, hφ⟩ := isFlowOn_univ_of_lipschitzWith hext
-    have hlip := lipschitzOnWith_univ.2 hext
-    have h0 : ∀ t, φ t 0 = 0 := hφ.apply_eq_self_of_eq_zero hlip trivial (by simpa using hg0)
-    have hnp : ∀ x : ℝ, x ≤ 0 → ∀ t, φ t x ≤ 0 := by
-      intro x hx t
-      rcases hx.eq_or_lt with rfl | hx
-      · rw [h0]
-      · have := hφ.strictMonoOn hlip t trivial trivial hx
-        rw [h0] at this
-        exact this.le
-    refine ⟨φ, fun x _ => hφ.map_zero x trivial, fun t x hx => hnp x hx t, fun x hx t => ?_⟩
-    have := hφ.hasDerivAt x trivial t
-    simpa [min_eq_left (hnp x hx t)] using this
+  -- `MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`), applied to a Lipschitz
+  -- extension `f` of `g`. If `U` is a half-line, the time maps of its flow are increasing and fix
+  -- `0`, so they map `U` into `U`.
+  obtain ⟨f, hf, heq⟩ := hg.extend_real
+  obtain ⟨φ, hφ⟩ := isFlowOn_univ_of_lipschitzWith hf
+  have hmaps : ∀ t, MapsTo (φ t) U U := by
+    intro t x hx
+    have hmono := (hφ.strictMonoOn hf.lipschitzOnWith t).monotoneOn
+    have h0 : g 0 = 0 → 0 ∈ U → φ t 0 = 0 := fun hg0 h0U =>
+      hφ.apply_eq_self_of_eq_zero hf.lipschitzOnWith trivial ((heq h0U).symm.trans hg0) t
+    rcases hU with rfl | ⟨hg0, rfl | rfl⟩
+    · trivial
+    · exact (h0 hg0 self_mem_Ici).ge.trans (hmono trivial trivial hx)
+    · exact (hmono trivial trivial hx).trans (h0 hg0 self_mem_Iic).le
+  exact ⟨φ, fun x _ => hφ.map_zero x trivial, hmaps, fun x hx t => by
+    simpa only [heq (hmaps t hx)] using hφ.hasDerivAt x trivial t⟩
 
 /-! ### The impulsive equation and its solution -/
 
@@ -489,26 +394,20 @@ section Solution
 
 variable {ω α X₀ : ℝ}
 
-private theorem floor_div_eq (hω : 0 < ω) (k : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (hsω : s < ω) :
-    ⌊(k * ω + s) / ω⌋₊ = k := by
-  rw [Nat.floor_eq_iff (by positivity)]
-  constructor
-  · rw [le_div_iff₀ hω]; linarith
-  · rw [div_lt_iff₀ hω]; linarith
-
 private theorem mem_Ico_floor (hω : 0 < ω) {t : ℝ} (ht : 0 ≤ t) :
-    t ∈ Ico (⌊t / ω⌋₊ * ω) ((⌊t / ω⌋₊ + 1) * ω) := by
-  have e : t / ω * ω = t := div_mul_cancel₀ t hω.ne'
-  have h1 := mul_le_mul_of_nonneg_right (Nat.floor_le (div_nonneg ht hω.le)) hω.le
-  have h2 := mul_lt_mul_of_pos_right (Nat.lt_floor_add_one (t / ω)) hω
-  rw [e] at h1 h2
-  exact ⟨h1, h2⟩
+    t ∈ Ico (⌊t / ω⌋₊ * ω) ((⌊t / ω⌋₊ + 1) * ω) :=
+  ⟨(le_div_iff₀ hω).1 (Nat.floor_le (div_nonneg ht hω.le)),
+    (div_lt_iff₀ hω).1 (Nat.lt_floor_add_one _)⟩
 
 private theorem floor_eq_of_mem_Ico (hω : 0 < ω) {k : ℕ} {t : ℝ} (ht : t ∈ Ico (k * ω)
     ((k + 1) * ω)) :
     ⌊t / ω⌋₊ = k := by
-  have h := floor_div_eq (s := t - k * ω) hω k (by linarith [ht.1]) (by linarith [ht.2])
-  rwa [add_sub_cancel] at h
+  have ht0 : 0 ≤ t := le_trans (by positivity) ht.1
+  exact (Nat.floor_eq_iff (div_nonneg ht0 hω.le)).2
+    ⟨(le_div_iff₀ hω).2 ht.1, (div_lt_iff₀ hω).2 ht.2⟩
+
+private theorem tendsto_floor_div (hω : 0 < ω) : Tendsto (fun t : ℝ => ⌊t / ω⌋₊) atTop atTop :=
+  tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hω)
 
 private theorem impulsiveSolution_eq_of_mem_Ico (hω : 0 < ω) (k : ℕ) {t : ℝ}
     (ht : t ∈ Ico (k * ω) ((k + 1) * ω)) :
@@ -519,13 +418,13 @@ private theorem impulsiveSolution_add (hω : 0 < ω) (k : ℕ) {s : ℝ} (hs0 : 
     impulsiveSolution φ ω α X₀ (k * ω + s) = φ s ((fun x => (1 + α) * φ ω x)^[k] X₀) := by
   rw [impulsiveSolution_eq_of_mem_Ico hω k ⟨by linarith, by linarith⟩, add_sub_cancel_left]
 
+private theorem mapsTo_stroboscopic (hU : IsAdmissibleDomain g U) (hφ : IsFlowOn g U φ)
+    (hα : -1 < α) : MapsTo (fun x => (1 + α) * φ ω x) U U :=
+  fun _ hx => hU.mul_mem (by linarith) (hφ.mapsTo ω hx)
+
 private theorem iterate_mem (hU : IsAdmissibleDomain g U) (hφ : IsFlowOn g U φ) (hα : -1 < α)
-    (hX₀ : X₀ ∈ U) (k : ℕ) : (fun x => (1 + α) * φ ω x)^[k] X₀ ∈ U := by
-  induction k with
-  | zero => simpa using hX₀
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact hU.mul_mem (by linarith) (hφ.mapsTo ω ih)
+    (hX₀ : X₀ ∈ U) (k : ℕ) : (fun x => (1 + α) * φ ω x)^[k] X₀ ∈ U :=
+  (mapsTo_stroboscopic hU hφ hα).iterate k hX₀
 
 /-- **Values at the impulse times.** Let $g : \mathbb{R} \to \mathbb{R}$ and
 $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is $[0, \infty)$ or
@@ -703,12 +602,8 @@ theorem IsImpulsiveSolution.eqOn_impulsiveSolution (hU : IsAdmissibleDomain g U)
     have hk0 : (0 : ℝ) ≤ k * ω := by positivity
     have h := eq_flow_of_hasDerivAt_Ioo hφ hg (Y := Y) (a := k * ω) (b := (k + 1) * ω)
       (fun v hv => hY.hasDerivAt v (hk0.trans_lt hv.1) fun j hj => by
-        have h1 : (k : ℝ) < j + 1 := by
-          have := hv.1; rw [hj] at this; exact lt_of_mul_lt_mul_right this hω.le
-        have h2 : (j : ℝ) + 1 < k + 1 := by
-          have := hv.2; rw [hj] at this; exact lt_of_mul_lt_mul_right this hω.le
-        have h1' : k < j + 1 := by exact_mod_cast h1
-        have h2' : j + 1 < k + 1 := by exact_mod_cast h2
+        rw [hj, mem_Ioo, mul_lt_mul_iff_left₀ hω, mul_lt_mul_iff_left₀ hω] at hv
+        norm_cast at hv
         omega)
       (fun v hv => hY.mem v (hk0.trans hv.1)) (hY.continuousWithinAt k) u hu
     rw [h, hk]
@@ -719,15 +614,12 @@ theorem IsImpulsiveSolution.eqOn_impulsiveSolution (hU : IsAdmissibleDomain g U)
     | succ k ih =>
       obtain ⟨L, hL, hjump⟩ := hY.jump k
       have hlt : (k : ℝ) * ω < (k + 1) * ω := by nlinarith
-      have heq : Y =ᶠ[𝓝[<] ((k + 1) * ω)] fun u => φ (u - k * ω) (x k) := by
+      have heq : impulsiveSolution φ ω α X₀ =ᶠ[𝓝[<] ((k + 1) * ω)] Y := by
         filter_upwards [Ioo_mem_nhdsLT hlt] with u hu
-        exact hpiece k ih u (Ioo_subset_Ico_self hu)
-      have hc := ((hφ.continuous_apply (iterate_mem (ω := ω) hU hφ hα hX₀ k)).comp
-        (continuous_sub_right ((k : ℝ) * ω))).tendsto ((k + 1) * ω)
-      have hv : ((k : ℝ) + 1) * ω - k * ω = ω := by ring
-      simp only [Function.comp_def, hv] at hc
+        rw [hpiece k ih u (Ioo_subset_Ico_self hu),
+          impulsiveSolution_eq_of_mem_Ico hω k (Ioo_subset_Ico_self hu)]
       have hL' : L = φ ω (x k) :=
-        tendsto_nhds_unique hL ((hc.mono_left nhdsWithin_le_nhds).congr' heq.symm)
+        tendsto_nhds_unique hL ((tendsto_impulsiveSolution_nhdsLT hω hφ hU hα hX₀ k).congr' heq)
       push_cast
       rw [hjump, hL', hx]
       simp only [Function.iterate_succ_apply']
@@ -754,23 +646,16 @@ theorem absolutelyContinuousOnInterval_impulsiveSolution (hU : IsAdmissibleDomai
     AbsolutelyContinuousOnInterval (impulsiveSolution φ ω α X₀) (k * ω) t := by
   have hxkU := iterate_mem (ω := ω) hU hφ hα hX₀ k
   set xk := (fun x => (1 + α) * φ ω x)^[k] X₀
-  have hcont : ContinuousOn (fun u => g (φ (u - k * ω) xk)) (Icc (k * ω) t) :=
-    hg.continuousOn.comp ((hφ.continuous_apply hxkU).comp (continuous_sub_right _)).continuousOn
-      (fun u _ => hφ.mapsTo _ hxkU)
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont
-  have hlip : LipschitzOnWith (Real.toNNReal C) (fun u => φ (u - k * ω) xk) (Icc (k * ω) t) :=
-    (convex_Icc _ _).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
-      (fun u _ => ((hφ.hasDerivAt xk hxkU (u - k * ω)).comp_sub_const u (k * ω)).hasDerivWithinAt)
-      (fun u hu => by
-        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
-        exact le_max_of_le_left (hC u hu))
-  have heq : EqOn (impulsiveSolution φ ω α X₀) (fun u => φ (u - k * ω) xk) (Icc (k * ω) t) :=
-    fun u hu => impulsiveSolution_eq_of_mem_Ico hω k ⟨hu.1, lt_of_le_of_lt hu.2 ht.2⟩
-  apply LipschitzOnWith.absolutelyContinuousOnInterval (K := Real.toNNReal C)
-  rw [uIcc_of_le ht.1]
-  intro u hu v hv
-  rw [heq hu, heq hv]
-  exact hlip hu hv
+  have hd (u : ℝ) : HasDerivAt (fun u => φ (u - k * ω) xk) (g (φ (u - k * ω) xk)) u :=
+    (hφ.hasDerivAt xk hxkU _).comp_sub_const u (k * ω)
+  have hC1 : ContDiff ℝ 1 fun u => φ (u - k * ω) xk := contDiff_one_iff_deriv.2
+    ⟨fun u => (hd u).differentiableAt, by
+      rw [funext fun u => (hd u).deriv]
+      exact hg.continuousOn.comp_continuous
+        ((hφ.continuous_apply hxkU).comp (continuous_sub_right _)) fun u => hφ.mapsTo _ hxkU⟩
+  refine hC1.contDiffOn.absolutelyContinuousOnInterval.congr fun u hu => ?_
+  rw [uIcc_of_le ht.1] at hu
+  exact (impulsiveSolution_eq_of_mem_Ico hω k ⟨hu.1, hu.2.trans_lt ht.2⟩).symm
 
 end Solution
 
@@ -783,26 +668,32 @@ variable {ω α X₀ : ℝ}
 private theorem strictMono_iterate_of_lt {F : ℝ → ℝ} (hF : StrictMonoOn F U)
     (hFU : MapsTo F U U) {x : ℝ} (hx : x ∈ U) (hlt : x < F x) :
     StrictMono fun k : ℕ => F^[k] x := by
-  apply strictMono_nat_of_lt_succ
-  intro k
-  induction k with
-  | zero => simpa using hlt
-  | succ k ih =>
-    rw [Function.iterate_succ_apply' F (k + 1), Function.iterate_succ_apply' F k]
-    rw [Function.iterate_succ_apply' F k] at ih
-    exact hF (hFU.iterate k hx) (hFU (hFU.iterate k hx)) ih
+  have h : StrictMono (hFU.restrict F U U) := fun a b hab => hF a.2 b.2 hab
+  intro i j hij
+  simpa only [← Subtype.coe_lt_coe, hFU.coe_iterate_restrict] using
+    h.strictMono_iterate_of_lt_map (x := ⟨x, hx⟩) hlt hij
 
 private theorem strictAnti_iterate_of_gt {F : ℝ → ℝ} (hF : StrictMonoOn F U)
     (hFU : MapsTo F U U) {x : ℝ} (hx : x ∈ U) (hlt : F x < x) :
     StrictAnti fun k : ℕ => F^[k] x := by
-  apply strictAnti_nat_of_succ_lt
-  intro k
-  induction k with
-  | zero => simpa using hlt
-  | succ k ih =>
-    rw [Function.iterate_succ_apply' F (k + 1), Function.iterate_succ_apply' F k]
-    rw [Function.iterate_succ_apply' F k] at ih
-    exact hF (hFU (hFU.iterate k hx)) (hFU.iterate k hx) ih
+  have h : StrictMono (hFU.restrict F U U) := fun a b hab => hF a.2 b.2 hab
+  intro i j hij
+  simpa only [← Subtype.coe_lt_coe, hFU.coe_iterate_restrict] using
+    h.strictAnti_iterate_of_map_lt (x := ⟨x, hx⟩) hlt hij
+
+private theorem exists_tendsto_iterate {F : ℝ → ℝ} (hF : StrictMonoOn F U) (hFU : MapsTo F U U)
+    {x m M : ℝ} (hx : x ∈ U) (hmM : ∃ᶠ k : ℕ in atTop, F^[k] x ∈ Icc m M) :
+    ∃ L, Tendsto (fun k : ℕ => F^[k] x) atTop (𝓝 L) := by
+  rcases lt_trichotomy x (F x) with h | h | h
+  · refine (tendsto_atTop_of_monotone
+      (strictMono_iterate_of_lt hF hFU hx h).monotone).resolve_left fun h' => ?_
+    obtain ⟨k, hk, hk'⟩ := (hmM.and_eventually (h'.eventually_gt_atTop M)).exists
+    exact hk'.not_ge hk.2
+  · exact ⟨x, by simpa only [Function.iterate_fixed h.symm] using tendsto_const_nhds⟩
+  · refine (tendsto_atTop_of_antitone
+      (strictAnti_iterate_of_gt hF hFU hx h).antitone).resolve_left fun h' => ?_
+    obtain ⟨k, hk, hk'⟩ := (hmM.and_eventually (h'.eventually_lt_atBot m)).exists
+    exact hk'.not_ge hk.1
 
 /-- **The map sending the value after an impulse to the value after the next one is increasing.**
 Let $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, let $\varphi$ be a
@@ -818,27 +709,23 @@ theorem strictMonoOn_stroboscopic (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith 
     (hα : -1 < α) : StrictMonoOn (fun x => (1 + α) * φ ω x) U :=
   fun x hx y hy hxy => mul_lt_mul_of_pos_left (hφ.strictMonoOn hg ω hx hy hxy) (by linarith)
 
-private theorem mapsTo_stroboscopic (hU : IsAdmissibleDomain g U) (hφ : IsFlowOn g U φ)
-    (hα : -1 < α) : MapsTo (fun x => (1 + α) * φ ω x) U U :=
-  fun _ hx => hU.mul_mem (by linarith) (hφ.mapsTo ω hx)
-
 private theorem continuousOn_stroboscopic (hφ : IsFlowOn g U φ) (hg : LipschitzOnWith K g U)
     (hω : 0 ≤ ω) : ContinuousOn (fun x => (1 + α) * φ ω x) U :=
   continuousOn_const.mul (hφ.continuousOn_apply hg hω)
 
-private theorem impulsiveSolution_add_period_of_fixed (hω : 0 < ω) (hfix : (1 + α) * φ ω X₀ = X₀)
-    {t : ℝ} (ht : 0 ≤ t) :
-    impulsiveSolution φ ω α X₀ (t + ω) = impulsiveSolution φ ω α X₀ t := by
-  have hit : ∀ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ = X₀ :=
-    fun k => Function.iterate_fixed hfix k
-  have hmem := mem_Ico_floor hω ht
-  have hmem' : t + ω ∈ Ico (((⌊t / ω⌋₊ + 1 : ℕ) : ℝ) * ω) ((((⌊t / ω⌋₊ + 1 : ℕ) : ℝ) + 1) * ω) := by
-    push_cast; constructor <;> nlinarith [hmem.1, hmem.2]
-  rw [impulsiveSolution_eq_of_mem_Ico hω _ hmem', impulsiveSolution_eq_of_mem_Ico hω _ hmem,
-    hit, hit]
+private theorem impulsiveSolution_add_period (hω : 0 < ω) {t : ℝ} (ht : 0 ≤ t) :
+    impulsiveSolution φ ω α X₀ (t + ω) = impulsiveSolution φ ω α ((1 + α) * φ ω X₀) t := by
+  have h : ⌊(t + ω) / ω⌋₊ = ⌊t / ω⌋₊ + 1 := by
+    rw [add_div, div_self hω.ne', Nat.floor_add_one (div_nonneg ht hω.le)]
+  simp only [impulsiveSolution, h, Function.iterate_succ_apply]
   congr 1
   push_cast
   ring
+
+private theorem impulsiveSolution_add_period_of_fixed (hω : 0 < ω) (hfix : (1 + α) * φ ω X₀ = X₀)
+    {t : ℝ} (ht : 0 ≤ t) :
+    impulsiveSolution φ ω α X₀ (t + ω) = impulsiveSolution φ ω α X₀ t := by
+  rw [impulsiveSolution_add_period hω ht, hfix]
 
 private theorem dist_impulsiveSolution_le (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWith K g U)
     (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α) {X₀ Y₀ : ℝ} (hX₀ : X₀ ∈ U) (hY₀ : Y₀ ∈ U)
@@ -855,121 +742,6 @@ private theorem dist_impulsiveSolution_le (hU : IsAdmissibleDomain g U) (hg : Li
         gcongr
         linarith [hmem.2]
 
-private theorem exists_abs_le_impulsiveSolution (hU : IsAdmissibleDomain g U) (hφ : IsFlowOn g U φ)
-    (hω : 0 < ω) (hα : -1 < α) (hX₀ : X₀ ∈ U) (T : ℝ) :
-    ∃ B, ∀ t ∈ Icc 0 T, |impulsiveSolution φ ω α X₀ t| ≤ B := by
-  set N := ⌊T / ω⌋₊
-  set S := ⋃ k ∈ Finset.range (N + 1),
-    (fun s => φ s ((fun x => (1 + α) * φ ω x)^[k] X₀)) '' Icc 0 ω
-  have hS : IsCompact S := (Finset.range (N + 1)).isCompact_biUnion fun k _ =>
-    isCompact_Icc.image (hφ.continuous_apply (iterate_mem (ω := ω) hU hφ hα hX₀ k))
-  obtain ⟨B, hB⟩ := hS.isBounded.exists_norm_le
-  refine ⟨B, fun t ht => ?_⟩
-  have hmem := mem_Ico_floor hω ht.1
-  rw [impulsiveSolution_eq_of_mem_Ico hω _ hmem, ← Real.norm_eq_abs]
-  apply hB
-  refine mem_iUnion₂.2 ⟨⌊t / ω⌋₊, Finset.mem_range.2 ?_,
-    ⟨t - ⌊t / ω⌋₊ * ω, ⟨by linarith [hmem.1], by linarith [hmem.2]⟩, rfl⟩⟩
-  exact Nat.lt_succ_of_le (Nat.floor_le_floor (div_le_div_of_nonneg_right ht.2 hω.le))
-
-private theorem mul_flow_eq_of_periodic (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWith K g U)
-    (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α) (hX₀ : X₀ ∈ U) {P : ℝ} (hP : 0 < P)
-    (hper : ∀ t, 0 ≤ t → impulsiveSolution φ ω α X₀ (t + P) = impulsiveSolution φ ω α X₀ t) :
-    (1 + α) * φ ω X₀ = X₀ := by
-  -- If `X(ω) ≠ X(0)`, the values `X(kω)` are strictly monotone and bounded, so they converge to a
-  -- point `L ∈ U` fixed by `F`; comparing `X(nP) = X₀` with the flow from `L` gives `X₀ = L`.
-  set X := impulsiveSolution φ ω α X₀ with hXdef
-  set F := fun x => (1 + α) * φ ω x with hF
-  set x : ℕ → ℝ := fun k => F^[k] X₀ with hxdef
-  have hxU : ∀ k, x k ∈ U := fun k => iterate_mem (ω := ω) hU hφ hα hX₀ k
-  have hXx : ∀ k : ℕ, X (k * ω) = x k := impulsiveSolution_nat_mul hU hφ hω hα hX₀
-  have hperN : ∀ n : ℕ, ∀ t, 0 ≤ t → X (t + n * P) = X t := by
-    intro n
-    induction n with
-    | zero => intro t _; simp
-    | succ n ih =>
-      intro t ht
-      push_cast
-      rw [show t + (n + 1) * P = (t + n * P) + P by ring, hper _ (by positivity), ih t ht]
-  by_contra hne
-  obtain ⟨B, hB⟩ := exists_abs_le_impulsiveSolution hU hφ hω hα hX₀ P
-  have hxB : ∀ k, |x k| ≤ B := by
-    intro k
-    rw [← hXx k]
-    have hmem := mem_Ico_floor hP (t := k * ω) (by positivity)
-    have h1 := hperN ⌊(k * ω) / P⌋₊ (k * ω - ⌊(k * ω) / P⌋₊ * P) (by linarith [hmem.1])
-    rw [sub_add_cancel] at h1
-    rw [h1]
-    exact hB _ ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
-  have hbddA : BddAbove (range x) := ⟨B, by rintro _ ⟨k, rfl⟩; exact (abs_le.1 (hxB k)).2⟩
-  have hbddB : BddBelow (range x) := ⟨-B, by rintro _ ⟨k, rfl⟩; exact (abs_le.1 (hxB k)).1⟩
-  have hx0 : x 0 = X₀ := rfl
-  have hx1 : x 1 = F X₀ := rfl
-  obtain ⟨L, hL, hLne⟩ : ∃ L, Tendsto x atTop (𝓝 L) ∧ L ≠ X₀ := by
-    rcases lt_or_gt_of_ne hne with h | h
-    · have hanti := strictAnti_iterate_of_gt (strictMonoOn_stroboscopic hφ hg hα)
-        (mapsTo_stroboscopic hU hφ hα) hX₀ h
-      refine ⟨⨅ k, x k, tendsto_atTop_ciInf hanti.antitone hbddB, fun heq => ?_⟩
-      have h1 : ⨅ k, x k ≤ x 1 := ciInf_le hbddB 1
-      have h2 : x 1 < x 0 := hanti zero_lt_one
-      rw [heq, hx0] at *
-      linarith
-    · have hmono := strictMono_iterate_of_lt (strictMonoOn_stroboscopic hφ hg hα)
-        (mapsTo_stroboscopic hU hφ hα) hX₀ h
-      refine ⟨⨆ k, x k, tendsto_atTop_ciSup hmono.monotone hbddA, fun heq => ?_⟩
-      have h1 : x 1 ≤ ⨆ k, x k := le_ciSup hbddA 1
-      have h2 : x 0 < x 1 := hmono zero_lt_one
-      rw [heq, hx0] at *
-      linarith
-  have hLU : L ∈ U := hU.isClosed.mem_of_tendsto hL (Eventually.of_forall hxU)
-  set kn : ℕ → ℕ := fun n => ⌊((n : ℝ) * P) / ω⌋₊ with hkn
-  set sn : ℕ → ℝ := fun n => n * P - kn n * ω with hsn
-  have hsn_mem : ∀ n, 0 ≤ sn n ∧ sn n < ω := fun n => by
-    have := mem_Ico_floor hω (t := n * P) (by positivity)
-    constructor
-    · change 0 ≤ (n : ℝ) * P - kn n * ω
-      linarith [this.1]
-    · change (n : ℝ) * P - kn n * ω < ω
-      linarith [this.2]
-  have hX1 : ∀ (n j : ℕ), x j = φ (sn n) (x (kn n + j)) := by
-    intro n j
-    have h1 : X (j * ω + n * P) = X (j * ω) := hperN n _ (by positivity)
-    rw [hXx j] at h1
-    rw [← h1, show (j : ℝ) * ω + n * P = ((kn n + j : ℕ) : ℝ) * ω + sn n by
-      simp only [hsn]; push_cast; ring]
-    exact impulsiveSolution_add hω _ (hsn_mem n).1 (hsn_mem n).2
-  have hfix : ∀ n, φ (sn n) L = L := by
-    intro n
-    have h1 : Tendsto (fun j => x (kn n + j)) atTop (𝓝 L) :=
-      hL.comp (tendsto_atTop_atTop_of_monotone (fun a b hab => by omega)
-        (fun b => ⟨b, by omega⟩))
-    have h2 : Tendsto (fun j => φ (sn n) (x (kn n + j))) atTop (𝓝 (φ (sn n) L)) :=
-      ((hφ.continuousOn_apply hg (hsn_mem n).1) L hLU).tendsto.comp
-        (tendsto_nhdsWithin_iff.2 ⟨h1, Eventually.of_forall fun j => hxU _⟩)
-    have h3 : (fun j => φ (sn n) (x (kn n + j))) = x := funext fun j => (hX1 n j).symm
-    rw [h3] at h2
-    exact tendsto_nhds_unique h2 hL
-  have hdist : ∀ n, dist X₀ L ≤ dist (x (kn n)) L * Real.exp (K * ω) := by
-    intro n
-    have h0 := hX1 n 0
-    simp only [add_zero] at h0
-    calc dist X₀ L = dist (φ (sn n) (x (kn n))) (φ (sn n) L) := by rw [hfix n, ← h0]; rfl
-      _ ≤ dist (x (kn n)) L * Real.exp (K * sn n) := hφ.dist_le hg (hxU _) hLU (hsn_mem n).1
-      _ ≤ dist (x (kn n)) L * Real.exp (K * ω) := by
-          gcongr
-          exact (hsn_mem n).2.le
-  have hknt : Tendsto kn atTop atTop :=
-    tendsto_nat_floor_atTop.comp
-      ((tendsto_natCast_atTop_atTop.atTop_mul_const hP).atTop_div_const hω)
-  have hlim : Tendsto (fun n => dist (x (kn n)) L * Real.exp (K * ω)) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun k => dist (x k) L) atTop (𝓝 0) := by
-      have := hL.dist (tendsto_const_nhds (x := L))
-      rwa [dist_self] at this
-    have := (h1.comp hknt).mul_const (Real.exp (K * ω))
-    rwa [zero_mul] at this
-  have hle : dist X₀ L ≤ 0 := ge_of_tendsto' hlim hdist
-  exact hLne (dist_le_zero.1 hle).symm
-
 private theorem impulsiveSolution_zero (hU : IsAdmissibleDomain g U) (hφ : IsFlowOn g U φ)
     (hω : 0 < ω) (hα : -1 < α) (hX₀ : X₀ ∈ U) : impulsiveSolution φ ω α X₀ 0 = X₀ := by
   have := impulsiveSolution_nat_mul hU hφ hω hα hX₀ 0
@@ -980,6 +752,47 @@ private theorem impulsiveSolution_period (hU : IsAdmissibleDomain g U) (hφ : Is
     impulsiveSolution φ ω α X₀ ω = (1 + α) * φ ω X₀ := by
   have := impulsiveSolution_nat_mul hU hφ hω hα hX₀ 1
   simpa using this
+
+private theorem mul_flow_eq_of_periodic (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWith K g U)
+    (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α) (hX₀ : X₀ ∈ U) {P : ℝ} (hP : 0 < P)
+    (hper : ∀ t, 0 ≤ t → impulsiveSolution φ ω α X₀ (t + P) = impulsiveSolution φ ω α X₀ t) :
+    (1 + α) * φ ω X₀ = X₀ := by
+  -- Let `x k = X(kω)` and `k n = ⌊nP / ω⌋`. As `X(nP) = X₀`, `x (k n) = φ (-s) X₀` with
+  -- `0 ≤ s < ω` is bounded, so the monotone sequence `x` converges. Hence the solutions from `x 1`
+  -- and `x 0` approach each other; at the times `nP` they are `x 1` and `x 0`.
+  set F := fun x => (1 + α) * φ ω x
+  have hperN (n : ℕ) : ∀ t, 0 ≤ t →
+      impulsiveSolution φ ω α X₀ (t + n * P) = impulsiveSolution φ ω α X₀ t := by
+    induction n with
+    | zero => intro t _; simp
+    | succ n ih =>
+      intro t ht
+      push_cast
+      rw [show t + (n + 1) * P = (t + n * P) + P by ring, hper _ (by positivity), ih t ht]
+  have hX (n : ℕ) : impulsiveSolution φ ω α X₀ (n * P) = X₀ := by
+    simpa only [zero_add, impulsiveSolution_zero hU hφ hω hα hX₀] using hperN n 0 le_rfl
+  have hnP (n : ℕ) : (0 : ℝ) ≤ n * P := by positivity
+  have hk : Tendsto (fun n : ℕ => ⌊n * P / ω⌋₊) atTop atTop :=
+    (tendsto_floor_div hω).comp (tendsto_natCast_atTop_atTop.atTop_mul_const hP)
+  obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := ω)).exists_bound_of_continuousOn
+    ((hφ.continuous_apply hX₀).comp continuous_neg).continuousOn
+  obtain ⟨L, hL⟩ := exists_tendsto_iterate (F := F) (m := -R) (M := R)
+    (strictMonoOn_stroboscopic hφ hg hα) (mapsTo_stroboscopic hU hφ hα) hX₀ <|
+      hk.frequently <| .of_forall fun n => by
+        have hmem := mem_Ico_floor hω (hnP n)
+        have h := hX n
+        rw [impulsiveSolution_eq_of_mem_Ico hω _ hmem] at h
+        rw [mem_Icc, ← abs_le, ← hφ.neg_apply_apply hg (iterate_mem hU hφ hα hX₀ _)
+          (n * P - ⌊n * P / ω⌋₊ * ω), h]
+        exact hR _ ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
+  have hle (n : ℕ) : dist (F X₀) X₀ ≤
+      dist (F^[⌊n * P / ω⌋₊] (F X₀)) (F^[⌊n * P / ω⌋₊] X₀) * Real.exp (K * ω) := by
+    have h := dist_impulsiveSolution_le hU hg hφ hω hα
+      (mapsTo_stroboscopic (ω := ω) hU hφ hα hX₀) hX₀ (hnP n)
+    rwa [← impulsiveSolution_add_period hω (hnP n), add_comm _ ω, hperN n ω hω.le, hX,
+      impulsiveSolution_period hU hφ hω hα hX₀] at h
+  refine dist_le_zero.1 (ge_of_tendsto' (x := atTop) ?_ hle)
+  simpa using (((hL.comp (tendsto_add_atTop_nat 1)).dist hL).comp hk).mul_const (Real.exp (K * ω))
 
 /-- **The values at the impulse times increase when $X(\omega) > X(0)$.** Let
 $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or
@@ -1094,15 +907,7 @@ theorem periodic_iff_eq_div_sub_one (hU : IsAdmissibleDomain g U) (hg : Lipschit
     (φ ω X₀ = 0 → g 0 ≠ 0 → ¬ ∃ P > 0, ∀ t, 0 ≤ t →
         impulsiveSolution φ ω α X₀ (t + P) = impulsiveSolution φ ω α X₀ t) := by
   refine ⟨fun hne => ?_, fun h0 hg0 => ?_, fun h0 hg0 => ?_⟩
-  · rw [periodic_iff_mul_flow_eq hU hg hφ hω hα hX₀]
-    constructor
-    · intro h
-      rw [eq_sub_iff_add_eq, eq_div_iff hne, add_comm]
-      exact h
-    · intro h
-      rw [h]
-      field_simp
-      ring
+  · rw [periodic_iff_mul_flow_eq hU hg hφ hω hα hX₀, eq_sub_iff_add_eq', eq_div_iff hne]
   · have h0U : (0 : ℝ) ∈ U := h0 ▸ hφ.mapsTo ω hX₀
     have hφ0 : ∀ t, φ t 0 = 0 := hφ.apply_eq_self_of_eq_zero hg h0U hg0
     have hX0 : X₀ = 0 := hφ.injOn hg ω hX₀ h0U (by rw [h0, hφ0])
@@ -1163,115 +968,48 @@ section Convergence
 
 variable {ω α X₀ : ℝ}
 
-private theorem fixed_of_tendsto_iterate (hU : IsAdmissibleDomain g U)
+private theorem periodic_of_tendsto_iterate (hU : IsAdmissibleDomain g U)
     (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α)
     (hX₀ : X₀ ∈ U) {L : ℝ}
     (hL : Tendsto (fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) atTop (𝓝 L)) :
-    L ∈ U ∧ (1 + α) * φ ω L = L := by
+    (L ∈ U ∧ (1 + α) * φ ω L = L) ∧
+      (∀ t, 0 ≤ t → impulsiveSolution φ ω α L (t + ω) = impulsiveSolution φ ω α L t) ∧
+      Tendsto (fun t => impulsiveSolution φ ω α X₀ t - impulsiveSolution φ ω α L t) atTop
+        (𝓝 0) := by
   have hxU := iterate_mem (ω := ω) hU hφ hα hX₀
   have hLU : L ∈ U := hU.isClosed.mem_of_tendsto hL (Eventually.of_forall hxU)
-  refine ⟨hLU, ?_⟩
+  -- `F` is continuous on `U`, so it fixes the limit `L` of its iterates
   have h1 := ((continuousOn_stroboscopic (α := α) hφ hg hω.le) L hLU).tendsto.comp
     (tendsto_nhdsWithin_iff.2 ⟨hL, Eventually.of_forall hxU⟩)
-  have h2 : ((fun x => (1 + α) * φ ω x) ∘ fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) =
-      fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k + 1] X₀ :=
-    funext fun k => by
-      simp only [Function.comp_apply]
-      exact (Function.iterate_succ_apply' (fun x => (1 + α) * φ ω x) k X₀).symm
-  rw [h2] at h1
-  exact tendsto_nhds_unique h1 (hL.comp (tendsto_add_atTop_nat 1))
-
-private theorem tendsto_sub_of_tendsto_iterate (hU : IsAdmissibleDomain g U)
-    (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α)
-    (hX₀ : X₀ ∈ U) {L : ℝ} (hLU : L ∈ U) (hfix : (1 + α) * φ ω L = L)
-    (hL : Tendsto (fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) atTop (𝓝 L)) :
-    Tendsto (fun t => impulsiveSolution φ ω α X₀ t - impulsiveSolution φ ω α L t) atTop
-      (𝓝 0) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have h2 : Tendsto (fun t : ℝ => ⌊t / ω⌋₊) atTop atTop :=
-    tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hω)
-  have h1 : Tendsto (fun k => dist ((fun x => (1 + α) * φ ω x)^[k] X₀) L) atTop (𝓝 0) := by
-    have := hL.dist (tendsto_const_nhds (x := L))
-    rwa [dist_self] at this
-  have h3 := (h1.comp h2).mul_const (Real.exp (K * ω))
-  rw [zero_mul] at h3
-  refine squeeze_zero' (Eventually.of_forall fun t => norm_nonneg _) ?_ h3
+  have hfix : (1 + α) * φ ω L = L := tendsto_nhds_unique
+    (h1.congr fun k => (Function.iterate_succ_apply' _ k X₀).symm)
+    (hL.comp (tendsto_add_atTop_nat 1))
+  have h2 := ((hL.dist (tendsto_const_nhds (x := L))).comp (tendsto_floor_div hω)).mul_const
+    (Real.exp (K * ω))
+  refine ⟨⟨hLU, hfix⟩, fun t ht => impulsiveSolution_add_period_of_fixed hω hfix ht,
+    squeeze_zero_norm' ?_ (by simpa using h2)⟩
   filter_upwards [eventually_ge_atTop 0] with t ht
-  rw [sub_zero, ← dist_eq_norm]
   have := dist_impulsiveSolution_le hU hg hφ hω hα hX₀ hLU ht
-  rwa [Function.iterate_fixed (f := fun x => (1 + α) * φ ω x) hfix] at this
+  rwa [Function.iterate_fixed (f := fun x => (1 + α) * φ ω x) hfix, dist_eq_norm] at this
 
-private theorem le_impulsiveSolution_of_monotone (hU : IsAdmissibleDomain g U)
-    (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α)
-    (hX₀ : X₀ ∈ U)
-    (hmono : Monotone fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) :
-    ∃ m, ∀ t, 0 ≤ t → m + ((fun x => (1 + α) * φ ω x)^[⌊t / ω⌋₊] X₀ - X₀) *
-      Real.exp (-(K * ω)) ≤ impulsiveSolution φ ω α X₀ t := by
-  obtain ⟨m, hm⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := ω)).bddBelow_image
-    (f := fun s => φ s X₀) (hφ.continuous_apply hX₀).continuousOn
-  refine ⟨m, fun t ht => ?_⟩
+private theorem tendsto_atTop_of_tendsto_iterate (hU : IsAdmissibleDomain g U)
+    (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α) (hX₀ : X₀ ∈ U)
+    (hx : Tendsto (fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) atTop atTop) :
+    Tendsto (impulsiveSolution φ ω α X₀) atTop atTop := by
+  have hxU := iterate_mem (ω := ω) hU hφ hα hX₀
+  refine tendsto_atTop.2 fun M => ?_
+  -- Let `y ≥ M` be a value at an impulse time and let `R` bound `φ (-s) y` above for `s ∈ [0, ω]`.
+  -- Once the values at the impulse times are `≥ R`, the solution is `≥ φ s (φ (-s) y) = y`.
+  obtain ⟨j, hj⟩ := (hx.eventually_ge_atTop M).exists
+  obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := ω)).bddAbove_image
+    ((hφ.continuous_apply (hxU j)).comp continuous_neg).continuousOn
+  filter_upwards [eventually_ge_atTop 0,
+    (tendsto_floor_div hω).eventually (hx.eventually_ge_atTop R)] with t ht hRt
   have hmem := mem_Ico_floor hω ht
-  set k := ⌊t / ω⌋₊
-  set s := t - k * ω with hs
-  have hs0 : 0 ≤ s := by linarith [hmem.1]
-  have hsω : s ≤ ω := by linarith [hmem.2]
-  set xk := (fun x => (1 + α) * φ ω x)^[k] X₀
-  have hxkU : xk ∈ U := iterate_mem (ω := ω) hU hφ hα hX₀ k
-  have hxk : X₀ ≤ xk := by
-    have := hmono (Nat.zero_le k)
-    simpa using this
   rw [impulsiveSolution_eq_of_mem_Ico hω _ hmem]
-  have hmono' : φ s X₀ ≤ φ s xk := (hφ.strictMonoOn hg s).monotoneOn hX₀ hxkU hxk
-  have hd := hφ.dist_le_dist_apply hg hxkU hX₀ hs0
-  rw [Real.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at hd
-  have hmX : m ≤ φ s X₀ := hm ⟨s, ⟨hs0, hsω⟩, rfl⟩
-  have he : Real.exp (-(K * ω)) ≤ Real.exp (-(K * s)) := by
-    gcongr
-  have hkey : (xk - X₀) * Real.exp (-(K * s)) ≤ φ s xk - φ s X₀ := by
-    have hpos := Real.exp_pos (K * s)
-    calc (xk - X₀) * Real.exp (-(K * s)) ≤ (φ s xk - φ s X₀) * Real.exp (K * s) *
-          Real.exp (-(K * s)) := by gcongr
-      _ = φ s xk - φ s X₀ := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-          mul_one]
-  have : (xk - X₀) * Real.exp (-(K * ω)) ≤ (xk - X₀) * Real.exp (-(K * s)) := by
-    gcongr
-  linarith
-
-private theorem impulsiveSolution_le_of_antitone (hU : IsAdmissibleDomain g U)
-    (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ) (hω : 0 < ω) (hα : -1 < α)
-    (hX₀ : X₀ ∈ U)
-    (hanti : Antitone fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) :
-    ∃ M, ∀ t, 0 ≤ t → impulsiveSolution φ ω α X₀ t ≤
-      M - (X₀ - (fun x => (1 + α) * φ ω x)^[⌊t / ω⌋₊] X₀) * Real.exp (-(K * ω)) := by
-  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := ω)).bddAbove_image
-    (f := fun s => φ s X₀) (hφ.continuous_apply hX₀).continuousOn
-  refine ⟨M, fun t ht => ?_⟩
-  have hmem := mem_Ico_floor hω ht
-  set k := ⌊t / ω⌋₊
-  set s := t - k * ω with hs
-  have hs0 : 0 ≤ s := by linarith [hmem.1]
-  have hsω : s ≤ ω := by linarith [hmem.2]
-  set xk := (fun x => (1 + α) * φ ω x)^[k] X₀
-  have hxkU : xk ∈ U := iterate_mem (ω := ω) hU hφ hα hX₀ k
-  have hxk : xk ≤ X₀ := by
-    have := hanti (Nat.zero_le k)
-    simpa using this
-  rw [impulsiveSolution_eq_of_mem_Ico hω _ hmem]
-  have hmono' : φ s xk ≤ φ s X₀ := (hφ.strictMonoOn hg s).monotoneOn hxkU hX₀ hxk
-  have hd := hφ.dist_le_dist_apply hg hX₀ hxkU hs0
-  rw [Real.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at hd
-  have hMX : φ s X₀ ≤ M := hM ⟨s, ⟨hs0, hsω⟩, rfl⟩
-  have he : Real.exp (-(K * ω)) ≤ Real.exp (-(K * s)) := by
-    gcongr
-  have hkey : (X₀ - xk) * Real.exp (-(K * s)) ≤ φ s X₀ - φ s xk := by
-    have hpos := Real.exp_pos (K * s)
-    calc (X₀ - xk) * Real.exp (-(K * s)) ≤ (φ s X₀ - φ s xk) * Real.exp (K * s) *
-          Real.exp (-(K * s)) := by gcongr
-      _ = φ s X₀ - φ s xk := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-          mul_one]
-  have : (X₀ - xk) * Real.exp (-(K * ω)) ≤ (X₀ - xk) * Real.exp (-(K * s)) := by
-    gcongr
-  linarith
+  refine (hj.trans (hφ.apply_neg_apply hg (hxU j) (t - ⌊t / ω⌋₊ * ω)).ge).trans ?_
+  exact (hφ.strictMonoOn hg _).monotoneOn (hφ.mapsTo _ (hxU j)) (hxU _)
+    ((hR ⟨_, ⟨by linarith [hmem.1], by linarith [hmem.2]⟩, rfl⟩).trans hRt)
 
 /-- **Convergence of a solution moving up.** Let $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on
 $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is $[0, \infty)$ or
@@ -1303,62 +1041,45 @@ theorem tendsto_of_lt_mul_flow (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWi
           (𝓝 0)) ∧
     ((¬ ∃ y ∈ U, X₀ < y ∧ (1 + α) * φ ω y = y) →
       Tendsto (impulsiveSolution φ ω α X₀) atTop atTop) := by
-  set F := fun x => (1 + α) * φ ω x with hF
-  set x : ℕ → ℝ := fun k => F^[k] X₀ with hx
-  have hxU : ∀ k, x k ∈ U := fun k => iterate_mem (ω := ω) hU hφ hα hX₀ k
-  have hFm : StrictMonoOn F U := strictMonoOn_stroboscopic hφ hg hα
-  have hFc : ContinuousOn F U := continuousOn_stroboscopic hφ hg hω.le
-  have hmono : StrictMono x := strictMono_iterate_of_lt hFm (mapsTo_stroboscopic hU hφ hα) hX₀ hlt
-  refine ⟨fun ⟨y, hyU, hXy, hyfix⟩ => ?_, fun hnone => ?_⟩
-  · set C := U ∩ (fun y => F y - y) ⁻¹' {0} ∩ Ici X₀ with hC
-    have hCclosed : IsClosed C :=
-      ((hFc.sub continuousOn_id).preimage_isClosed_of_isClosed hU.isClosed
-        isClosed_singleton).inter isClosed_Ici
-    have hCne : C.Nonempty := ⟨y, ⟨hyU, by simp [hF, hyfix]⟩, hXy.le⟩
-    have hCbdd : BddBelow C := ⟨X₀, fun z hz => hz.2⟩
-    have hYC : sInf C ∈ C := hCclosed.csInf_mem hCne hCbdd
-    have hYU : sInf C ∈ U := hYC.1.1
-    have hYfix : F (sInf C) = sInf C := by
-      have := hYC.1.2
-      simp only [mem_preimage, mem_singleton_iff, sub_eq_zero] at this
-      exact this
-    have hXY : X₀ < sInf C := by
-      refine lt_of_le_of_ne hYC.2 fun h => ?_
-      rw [← h] at hYfix
-      exact (ne_of_gt hlt) hYfix
-    have hleast : IsLeast {y | y ∈ U ∧ X₀ < y ∧ (1 + α) * φ ω y = y} (sInf C) :=
-      ⟨⟨hYU, hXY, hYfix⟩, fun z hz =>
-        csInf_le hCbdd ⟨⟨hz.1, by simp [hF, hz.2.2]⟩, hz.2.1.le⟩⟩
-    have hxlt : ∀ k, x k < sInf C := by
-      intro k
-      induction k with
-      | zero => exact hXY
-      | succ k ih =>
-        simp only [hx]
-        rw [Function.iterate_succ_apply', ← hYfix]
-        exact hFm (hxU k) hYU ih
-    have hbdd : BddAbove (range x) := ⟨sInf C, by rintro _ ⟨k, rfl⟩; exact (hxlt k).le⟩
-    have hL := tendsto_atTop_ciSup hmono.monotone hbdd
-    obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-    have hLle : ⨆ k, x k ≤ sInf C := ciSup_le fun k => (hxlt k).le
-    have hXL : X₀ < ⨆ k, x k := lt_of_lt_of_le (hmono zero_lt_one) (le_ciSup hbdd 1)
-    have hLeq : ⨆ k, x k = sInf C := le_antisymm hLle (hleast.2 ⟨hLU, hXL, hLfix⟩)
-    refine ⟨sInf C, hleast, fun t ht => impulsiveSolution_add_period_of_fixed hω hYfix ht, ?_⟩
-    rw [hLeq] at hL
-    exact tendsto_sub_of_tendsto_iterate hU hg hφ hω hα hX₀ hYU hYfix hL
-  · have hnotbdd : ¬ BddAbove (range x) := by
-      intro hbdd
-      have hL := tendsto_atTop_ciSup hmono.monotone hbdd
-      obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-      exact hnone ⟨_, hLU, lt_of_lt_of_le (hmono zero_lt_one) (le_ciSup hbdd 1), hLfix⟩
-    have hxtop : Tendsto x atTop atTop := tendsto_atTop_atTop_of_monotone' hmono.monotone hnotbdd
-    obtain ⟨m, hm⟩ := le_impulsiveSolution_of_monotone hU hg hφ hω hα hX₀ hmono.monotone
-    refine tendsto_atTop_mono' _ ((eventually_ge_atTop 0).mono fun t ht => hm t ht) ?_
-    have h2 : Tendsto (fun t : ℝ => ⌊t / ω⌋₊) atTop atTop :=
-      tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hω)
-    have h3 : Tendsto (fun t : ℝ => x ⌊t / ω⌋₊ - X₀) atTop atTop :=
-      tendsto_atTop_add_const_right _ (-X₀) (hxtop.comp h2)
-    exact tendsto_atTop_add_const_left _ m (h3.atTop_mul_const (Real.exp_pos _))
+  have hFm := strictMonoOn_stroboscopic (ω := ω) hφ hg hα
+  have hmono := strictMono_iterate_of_lt hFm (mapsTo_stroboscopic hU hφ hα) hX₀ hlt
+  -- the values at the impulse times increase and do not pass a fixed point of `F` above `X₀`
+  have hle {y : ℝ} (hy : y ∈ U ∧ X₀ < y ∧ (1 + α) * φ ω y = y) (k : ℕ) :
+      (fun x => (1 + α) * φ ω x)^[k] X₀ ≤ y := by
+    induction k with
+    | zero => exact hy.2.1.le
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', ← hy.2.2]
+      exact hFm.monotoneOn (iterate_mem hU hφ hα hX₀ k) hy.1 ih
+  rcases tendsto_atTop_of_monotone hmono.monotone with hx | ⟨L, hL⟩
+  · refine ⟨fun ⟨y, hy⟩ => ?_, fun _ => tendsto_atTop_of_tendsto_iterate hU hg hφ hω hα hX₀ hx⟩
+    obtain ⟨k, hk⟩ := (hx.eventually_gt_atTop y).exists
+    exact absurd (hle hy k) hk.not_ge
+  · obtain ⟨⟨hLU, hfix⟩, hlim⟩ := periodic_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
+    have hXL : X₀ < L := (hmono zero_lt_one).trans_le (hmono.monotone.ge_of_tendsto hL 1)
+    exact ⟨fun _ => ⟨L, ⟨⟨hLU, hXL, hfix⟩, fun y hy => le_of_tendsto' hL (hle hy)⟩, hlim⟩,
+      fun hn => absurd ⟨L, hLU, hXL, hfix⟩ hn⟩
+
+-- The substitution `x ↦ -x` turns a flow of `x' = g(x)` on `U` into a flow of `x' = -g(-x)` on
+-- `-U`, and the explicit solution `X` into `-X`.
+open scoped Pointwise in
+private theorem IsFlowOn.reflect (hφ : IsFlowOn g U φ) (hU : IsAdmissibleDomain g U)
+    (hg : LipschitzOnWith K g U) :
+    IsAdmissibleDomain (fun x => -g (-x)) (-U) ∧ LipschitzOnWith K (fun x => -g (-x)) (-U) ∧
+      IsFlowOn (fun x => -g (-x)) (-U) fun t x => -φ t (-x) := by
+  refine ⟨?_, .of_dist_le_mul fun x hx y hy => ?_, fun x hx => ?_, fun t x hx => ?_,
+    fun x hx t => ?_⟩
+  · rcases hU with rfl | ⟨h, rfl | rfl⟩ <;> simp [IsAdmissibleDomain, *]
+  · simpa [dist_neg_neg] using hg.dist_le_mul _ hx _ hy
+  · simp [hφ.map_zero _ hx]
+  · simpa using hφ.mapsTo t hx
+  · simpa using (hφ.hasDerivAt (-x) hx t).fun_neg
+
+private theorem impulsiveSolution_reflect (x t : ℝ) :
+    impulsiveSolution (fun t x => -φ t (-x)) ω α (-x) t = -impulsiveSolution φ ω α x t := by
+  have h : Function.Semiconj Neg.neg (fun x => (1 + α) * φ ω x) fun x => (1 + α) * -φ ω (-x) :=
+    fun x => by simp
+  simp only [impulsiveSolution, ← (h.iterate_right _).eq, neg_neg]
 
 /-- **Convergence of a solution moving down.** Let $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on
 $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is $[0, \infty)$ or
@@ -1390,75 +1111,20 @@ theorem tendsto_of_mul_flow_lt (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWi
           (𝓝 0)) ∧
     ((¬ ∃ y ∈ U, y < X₀ ∧ (1 + α) * φ ω y = y) →
       Tendsto (impulsiveSolution φ ω α X₀) atTop atBot) := by
-  set F := fun x => (1 + α) * φ ω x with hF
-  set x : ℕ → ℝ := fun k => F^[k] X₀ with hx
-  have hxU : ∀ k, x k ∈ U := fun k => iterate_mem (ω := ω) hU hφ hα hX₀ k
-  have hFm : StrictMonoOn F U := strictMonoOn_stroboscopic hφ hg hα
-  have hFc : ContinuousOn F U := continuousOn_stroboscopic hφ hg hω.le
-  have hanti : StrictAnti x :=
-    strictAnti_iterate_of_gt hFm (mapsTo_stroboscopic hU hφ hα) hX₀ hlt
-  refine ⟨fun ⟨y, hyU, hXy, hyfix⟩ => ?_, fun hnone => ?_⟩
-  · set C := U ∩ (fun y => F y - y) ⁻¹' {0} ∩ Iic X₀ with hC
-    have hCclosed : IsClosed C :=
-      ((hFc.sub continuousOn_id).preimage_isClosed_of_isClosed hU.isClosed
-        isClosed_singleton).inter isClosed_Iic
-    have hCne : C.Nonempty := ⟨y, ⟨hyU, by simp [hF, hyfix]⟩, hXy.le⟩
-    have hCbdd : BddAbove C := ⟨X₀, fun z hz => hz.2⟩
-    have hYC : sSup C ∈ C := hCclosed.csSup_mem hCne hCbdd
-    have hYU : sSup C ∈ U := hYC.1.1
-    have hYfix : F (sSup C) = sSup C := by
-      have := hYC.1.2
-      simp only [mem_preimage, mem_singleton_iff, sub_eq_zero] at this
-      exact this
-    have hXY : sSup C < X₀ := by
-      refine lt_of_le_of_ne hYC.2 fun h => ?_
-      rw [h] at hYfix
-      exact (ne_of_lt hlt) hYfix
-    have hgreatest : IsGreatest {y | y ∈ U ∧ y < X₀ ∧ (1 + α) * φ ω y = y} (sSup C) :=
-      ⟨⟨hYU, hXY, hYfix⟩, fun z hz =>
-        le_csSup hCbdd ⟨⟨hz.1, by simp [hF, hz.2.2]⟩, hz.2.1.le⟩⟩
-    have hxgt : ∀ k, sSup C < x k := by
-      intro k
-      induction k with
-      | zero => exact hXY
-      | succ k ih =>
-        simp only [hx]
-        rw [Function.iterate_succ_apply', ← hYfix]
-        exact hFm hYU (hxU k) ih
-    have hbdd : BddBelow (range x) := ⟨sSup C, by rintro _ ⟨k, rfl⟩; exact (hxgt k).le⟩
-    have hL := tendsto_atTop_ciInf hanti.antitone hbdd
-    obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-    have hLge : sSup C ≤ ⨅ k, x k := le_ciInf fun k => (hxgt k).le
-    have hXL : ⨅ k, x k < X₀ := lt_of_le_of_lt (ciInf_le hbdd 1) (hanti zero_lt_one)
-    have hLeq : ⨅ k, x k = sSup C := le_antisymm (hgreatest.2 ⟨hLU, hXL, hLfix⟩) hLge
-    refine ⟨sSup C, hgreatest, fun t ht => impulsiveSolution_add_period_of_fixed hω hYfix ht,
-      ?_⟩
-    rw [hLeq] at hL
-    exact tendsto_sub_of_tendsto_iterate hU hg hφ hω hα hX₀ hYU hYfix hL
-  · have hnotbdd : ¬ BddBelow (range x) := by
-      intro hbdd
-      have hL := tendsto_atTop_ciInf hanti.antitone hbdd
-      obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-      exact hnone ⟨_, hLU, lt_of_le_of_lt (ciInf_le hbdd 1) (hanti zero_lt_one), hLfix⟩
-    have hnotbdd' : ¬ BddAbove (range fun k => -x k) := by
-      rintro ⟨B, hB⟩
-      exact hnotbdd ⟨-B, by
-        rintro _ ⟨k, rfl⟩
-        have := hB ⟨k, rfl⟩
-        simp only at this
-        linarith⟩
-    have hxbot : Tendsto x atTop atBot := by
-      have := tendsto_neg_atTop_atBot.comp (tendsto_atTop_atTop_of_monotone'
-        (fun a b hab => neg_le_neg (hanti.antitone hab)) hnotbdd')
-      simpa [Function.comp_def] using this
-    obtain ⟨M, hM⟩ := impulsiveSolution_le_of_antitone hU hg hφ hω hα hX₀ hanti.antitone
-    refine tendsto_atBot_mono' _ ((eventually_ge_atTop 0).mono fun t ht => hM t ht) ?_
-    have h2 : Tendsto (fun t : ℝ => ⌊t / ω⌋₊) atTop atTop :=
-      tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hω)
-    have h3 : Tendsto (fun t : ℝ => X₀ - x ⌊t / ω⌋₊) atTop atTop :=
-      tendsto_atTop_add_const_left _ X₀ (tendsto_neg_atBot_atTop.comp (hxbot.comp h2))
-    have h4 := (h3.atTop_mul_const (Real.exp_pos (-(K * ω))))
-    exact tendsto_atBot_add_const_left _ M (tendsto_neg_atTop_atBot.comp h4)
+  -- `tendsto_of_lt_mul_flow` after the substitution `x ↦ -x`
+  obtain ⟨hU', hg', hφ'⟩ := hφ.reflect hU hg
+  have h := tendsto_of_lt_mul_flow (X₀ := -X₀) hU' hg' hφ' hω hα (by simpa using hX₀)
+    (by simpa using hlt)
+  refine ⟨fun ⟨y, hyU, hy, hfix⟩ => ?_, fun hn => ?_⟩
+  · obtain ⟨Y, hY, hper, hlim⟩ := h.1 ⟨-y, by simpa using hyU, neg_lt_neg hy, by simpa using hfix⟩
+    obtain ⟨Y, rfl⟩ := neg_surjective Y
+    simp only [impulsiveSolution_reflect, neg_inj] at hper hlim
+    refine ⟨Y, ⟨⟨by simpa using hY.1.1, neg_lt_neg_iff.1 hY.1.2.1, by simpa using hY.1.2.2⟩,
+      fun z hz => neg_le_neg_iff.1
+        (hY.2 ⟨by simpa using hz.1, neg_lt_neg hz.2.1, by simpa using hz.2.2⟩)⟩, hper, ?_⟩
+    simpa [neg_add_eq_sub] using hlim.neg
+  · have := h.2 fun ⟨y, hyU, hy, hf⟩ => hn ⟨-y, hyU, by linarith, by linarith⟩
+    simpa [Function.comp_def, impulsiveSolution_reflect] using tendsto_neg_atTop_atBot.comp this
 
 /-- **Every bounded solution converges to a periodic solution.** Let $g : \mathbb{R} \to \mathbb{R}$
 be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is
@@ -1481,28 +1147,12 @@ theorem exists_tendsto_periodic_of_bounded (hU : IsAdmissibleDomain g U)
         impulsiveSolution φ ω α Y₀ (t + ω) = impulsiveSolution φ ω α Y₀ t) ∧
       Tendsto (fun t => impulsiveSolution φ ω α X₀ t - impulsiveSolution φ ω α Y₀ t) atTop
         (𝓝 0) := by
-  have hxB : ∀ k, |(fun x => (1 + α) * φ ω x)^[k] X₀| ≤ B := fun k => by
-    rw [← impulsiveSolution_nat_mul hU hφ hω hα hX₀]
-    exact hB _ (by positivity)
-  set F := fun x => (1 + α) * φ ω x with hF
-  set x : ℕ → ℝ := fun k => F^[k] X₀ with hx
-  have hbddA : BddAbove (range x) := ⟨B, by rintro _ ⟨k, rfl⟩; exact (abs_le.1 (hxB k)).2⟩
-  have hbddB : BddBelow (range x) := ⟨-B, by rintro _ ⟨k, rfl⟩; exact (abs_le.1 (hxB k)).1⟩
-  have hFm : StrictMonoOn F U := strictMonoOn_stroboscopic hφ hg hα
-  rcases lt_trichotomy X₀ (F X₀) with h | h | h
-  · have hmono := strictMono_iterate_of_lt hFm (mapsTo_stroboscopic hU hφ hα) hX₀ h
-    have hL := tendsto_atTop_ciSup hmono.monotone hbddA
-    obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-    exact ⟨_, hLU, fun t ht => impulsiveSolution_add_period_of_fixed hω hLfix ht,
-      tendsto_sub_of_tendsto_iterate hU hg hφ hω hα hX₀ hLU hLfix hL⟩
-  · refine ⟨X₀, hX₀, fun t ht => impulsiveSolution_add_period_of_fixed hω h.symm ht, ?_⟩
-    simp only [sub_self]
-    exact tendsto_const_nhds
-  · have hanti := strictAnti_iterate_of_gt hFm (mapsTo_stroboscopic hU hφ hα) hX₀ h
-    have hL := tendsto_atTop_ciInf hanti.antitone hbddB
-    obtain ⟨hLU, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
-    exact ⟨_, hLU, fun t ht => impulsiveSolution_add_period_of_fixed hω hLfix ht,
-      tendsto_sub_of_tendsto_iterate hU hg hφ hω hα hX₀ hLU hLfix hL⟩
+  obtain ⟨L, hL⟩ := exists_tendsto_iterate (m := -B) (M := B) (strictMonoOn_stroboscopic hφ hg hα)
+    (mapsTo_stroboscopic hU hφ hα) hX₀ <| .of_forall fun k => by
+      rw [← impulsiveSolution_nat_mul hU hφ hω hα hX₀, mem_Icc, ← abs_le]
+      exact hB _ (by positivity)
+  obtain ⟨⟨hLU, -⟩, hlim⟩ := periodic_of_tendsto_iterate hU hg hφ hω hα hX₀ hL
+  exact ⟨L, hLU, hlim⟩
 
 end Convergence
 
@@ -1560,24 +1210,20 @@ theorem isRepulsiveOn_iff {Xstar : ℝ} {I : Set ℝ} :
   unfold IsRepulsiveOn
   exact Iff.rfl
 
-private theorem eq_zero_of_sign {f : ℝ → ℝ} {a b c : ℝ} (hc : c ∈ Ioo a b)
-    (hf : ContinuousAt f c) (hl : ∀ x ∈ Ioo a c, 0 ≤ f x) (hr : ∀ x ∈ Ioo c b, f x ≤ 0) :
-    f c = 0 := by
-  have h1 : 0 ≤ f c := ge_of_tendsto (hf.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio c)))
-    (by filter_upwards [Ioo_mem_nhdsLT hc.1] with x hx using hl x hx)
-  have h2 : f c ≤ 0 := le_of_tendsto (hf.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi c)))
-    (by filter_upwards [Ioo_mem_nhdsGT hc.2] with x hx using hr x hx)
-  linarith
-
 private theorem mul_flow_eq_of_sign (hg : LipschitzOnWith K g U) (hφ : IsFlowOn g U φ)
     (hω : 0 < ω) {a b Xs : ℝ} (hI : Ioo a b ⊆ U) (hXs : Xs ∈ Ioo a b)
-    (hl : ∀ x ∈ Ioo a Xs, 0 ≤ (1 + α) * φ ω x - x)
-    (hr : ∀ x ∈ Ioo Xs b, (1 + α) * φ ω x - x ≤ 0) : (1 + α) * φ ω Xs = Xs := by
+    (h : ∀ x ∈ Ioo a Xs, ∀ y ∈ Ioo Xs b,
+      ((1 + α) * φ ω x - x) * ((1 + α) * φ ω y - y) ≤ 0) : (1 + α) * φ ω Xs = Xs := by
   have hc : ContinuousAt (fun x => (1 + α) * φ ω x - x) Xs :=
-    (((continuousOn_stroboscopic (α := α) hφ hg hω.le).sub continuousOn_id) Xs
-      (hI hXs)).continuousAt (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hXs) hI)
-  have := eq_zero_of_sign hXs hc hl hr
-  linarith
+    ((continuousOn_stroboscopic hφ hg hω.le).sub continuousOn_id).continuousAt
+      (mem_of_superset (Ioo_mem_nhds hXs.1 hXs.2) hI)
+  -- let `x ↑ Xs` and `y ↓ Xs`
+  have h0 : ((1 + α) * φ ω Xs - Xs) * ((1 + α) * φ ω Xs - Xs) ≤ 0 :=
+    le_of_tendsto (((hc.mono_left nhdsWithin_le_nhds).comp tendsto_fst).mul
+      ((hc.mono_left nhdsWithin_le_nhds).comp tendsto_snd))
+      (mem_of_superset (prod_mem_prod (Ioo_mem_nhdsLT hXs.1) (Ioo_mem_nhdsGT hXs.2))
+        fun p hp => h p.1 hp.1 p.2 hp.2)
+  exact sub_eq_zero.1 (mul_self_eq_zero.1 (h0.antisymm (mul_self_nonneg _)))
 
 /-- **Attraction from the sign of $(1 + \alpha)\varphi_\omega - \mathrm{id}$.** Let
 $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or
@@ -1601,82 +1247,35 @@ theorem isAttractiveOn_of_sign (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWi
     (hXs : Xs ∈ Ioo a b) (hleft : ∀ x ∈ Ioo a Xs, x < (1 + α) * φ ω x)
     (hright : ∀ x ∈ Ioo Xs b, (1 + α) * φ ω x < x) :
     IsAttractiveOn φ ω α Xs (Ioo a b) := by
+  have hfix : (1 + α) * φ ω Xs = Xs := mul_flow_eq_of_sign hg hφ hω hI hXs fun x hx y hy =>
+    mul_nonpos_of_nonneg_of_nonpos (sub_pos.2 (hleft x hx)).le (sub_neg.2 (hright y hy)).le
   have hFm := strictMonoOn_stroboscopic (ω := ω) hφ hg hα
-  have hFU := mapsTo_stroboscopic (ω := ω) hU hφ hα
-  have hfix : (1 + α) * φ ω Xs = Xs := mul_flow_eq_of_sign hg hφ hω hI hXs
-    (fun x hx => by have := hleft x hx; linarith)
-    (fun x hx => by have := hright x hx; linarith)
-  have hXsU := hI hXs
+  -- `F` moves every point of `(a, b)` towards `Xs` and not beyond it
+  have hstep : ∀ x ∈ Ioo a b, (1 + α) * φ ω x ∈ uIcc x Xs := by
+    intro x hx
+    rcases lt_trichotomy x Xs with h | rfl | h
+    · exact Icc_subset_uIcc ⟨(hleft x ⟨hx.1, h⟩).le, (hFm (hI hx) (hI hXs) h).le.trans_eq hfix⟩
+    · simp [hfix]
+    · exact Icc_subset_uIcc' ⟨hfix.ge.trans (hFm (hI hXs) (hI hx) h).le, (hright x ⟨h, hx.2⟩).le⟩
   intro X₀ hX₀
-  have hX₀U := hI hX₀
-  simp only [impulsiveSolution_nat_mul hU hφ hω hα hX₀U]
-  have hxU : ∀ k, (fun x => (1 + α) * φ ω x)^[k] X₀ ∈ U :=
-    fun k => iterate_mem (ω := ω) hU hφ hα hX₀U k
-  rcases lt_trichotomy X₀ Xs with h | h | h
-  · have hmono := strictMono_iterate_of_lt hFm hFU hX₀U (hleft X₀ ⟨hX₀.1, h⟩)
-    have hxlt : ∀ k, (fun x => (1 + α) * φ ω x)^[k] X₀ < Xs := by
-      intro k
-      induction k with
-      | zero => exact h
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', ← hfix]
-        exact hFm (hxU k) hXsU ih
-    have hbdd : BddAbove (range fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) :=
-      ⟨Xs, by rintro _ ⟨k, rfl⟩; exact (hxlt k).le⟩
-    have hL := tendsto_atTop_ciSup hmono.monotone hbdd
-    obtain ⟨-, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀U hL
-    have hLle : ⨆ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ ≤ Xs :=
-      ciSup_le fun k => (hxlt k).le
-    have hLeq : ⨆ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ = Xs := by
-      by_contra hne
-      have hgt : a < ⨆ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ :=
-        lt_of_lt_of_le hX₀.1 (le_ciSup hbdd 0)
-      have := hleft _ ⟨hgt, lt_of_le_of_ne hLle hne⟩
-      rw [hLfix] at this
-      exact lt_irrefl _ this
-    have habs : ∀ k : ℕ, |(fun x => (1 + α) * φ ω x)^[k] X₀ - Xs| =
-        Xs - (fun x => (1 + α) * φ ω x)^[k] X₀ := fun k => by
-      rw [abs_sub_comm, abs_of_pos (sub_pos.2 (hxlt k))]
-    refine ⟨fun i j hij => ?_, ?_⟩
-    · simp only [habs]
-      linarith [hmono.monotone hij]
-    · simp only [habs]
-      have := (tendsto_const_nhds (x := Xs)).sub hL
-      rwa [hLeq, sub_self] at this
-  · subst h
-    have hc : ∀ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ = X₀ :=
-      fun k => Function.iterate_fixed (f := fun x => (1 + α) * φ ω x) hfix k
-    simp only [hc, sub_self, abs_zero]
-    exact ⟨fun _ _ _ => le_rfl, tendsto_const_nhds⟩
-  · have hanti := strictAnti_iterate_of_gt hFm hFU hX₀U (hright X₀ ⟨h, hX₀.2⟩)
-    have hxgt : ∀ k, Xs < (fun x => (1 + α) * φ ω x)^[k] X₀ := by
-      intro k
-      induction k with
-      | zero => exact h
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', ← hfix]
-        exact hFm hXsU (hxU k) ih
-    have hbdd : BddBelow (range fun k : ℕ => (fun x => (1 + α) * φ ω x)^[k] X₀) :=
-      ⟨Xs, by rintro _ ⟨k, rfl⟩; exact (hxgt k).le⟩
-    have hL := tendsto_atTop_ciInf hanti.antitone hbdd
-    obtain ⟨-, hLfix⟩ := fixed_of_tendsto_iterate hU hg hφ hω hα hX₀U hL
-    have hLge : Xs ≤ ⨅ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ :=
-      le_ciInf fun k => (hxgt k).le
-    have hLeq : ⨅ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ = Xs := by
-      by_contra hne
-      have hlt : ⨅ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ < b :=
-        lt_of_le_of_lt (ciInf_le hbdd 0) hX₀.2
-      have := hright _ ⟨lt_of_le_of_ne hLge (Ne.symm hne), hlt⟩
-      rw [hLfix] at this
-      exact lt_irrefl _ this
-    have habs : ∀ k : ℕ, |(fun x => (1 + α) * φ ω x)^[k] X₀ - Xs| =
-        (fun x => (1 + α) * φ ω x)^[k] X₀ - Xs := fun k => abs_of_pos (sub_pos.2 (hxgt k))
-    refine ⟨fun i j hij => ?_, ?_⟩
-    · simp only [habs]
-      linarith [hanti.antitone hij]
-    · simp only [habs]
-      have := hL.sub (tendsto_const_nhds (x := Xs))
-      rwa [hLeq, sub_self] at this
+  have hsub : uIcc X₀ Xs ⊆ Ioo a b := ordConnected_Ioo.uIcc_subset hX₀ hXs
+  have hmem : ∀ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ ∈ uIcc X₀ Xs := by
+    intro k
+    induction k with
+    | zero => exact left_mem_uIcc
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      exact uIcc_subset_uIcc_right ih (hstep _ (hsub ih))
+  simp only [impulsiveSolution_nat_mul hU hφ hω hα (hI hX₀)]
+  obtain ⟨L, hL⟩ :=
+    exists_tendsto_iterate hFm (mapsTo_stroboscopic hU hφ hα) (hI hX₀) (.of_forall hmem)
+  have hLfix := (periodic_of_tendsto_iterate hU hg hφ hω hα (hI hX₀) hL).1.2
+  have hLI := hsub (isClosed_Icc.mem_of_tendsto hL (Eventually.of_forall hmem))
+  obtain rfl : L = Xs := (not_lt.1 fun h => (hright L ⟨h, hLI.2⟩).ne hLfix).antisymm
+    (not_lt.1 fun h => (hleft L ⟨hLI.1, h⟩).ne' hLfix)
+  refine ⟨antitone_nat_of_succ_le fun k => ?_, by simpa using (hL.sub_const L).abs⟩
+  rw [Function.iterate_succ_apply']
+  simpa only [abs_sub_comm L] using abs_sub_right_of_mem_uIcc (hstep _ (hsub (hmem k)))
 
 /-- **Repulsion from the sign of $(1 + \alpha)\varphi_\omega - \mathrm{id}$.** Let
 $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or
@@ -1700,39 +1299,21 @@ theorem isRepulsiveOn_of_sign (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWit
     (hXs : Xs ∈ Ioo a b) (hleft : ∀ x ∈ Ioo a Xs, (1 + α) * φ ω x < x)
     (hright : ∀ x ∈ Ioo Xs b, x < (1 + α) * φ ω x) :
     IsRepulsiveOn φ ω α Xs (Ioo a b) := by
+  have hfix : (1 + α) * φ ω Xs = Xs := mul_flow_eq_of_sign hg hφ hω hI hXs fun x hx y hy =>
+    mul_nonpos_of_nonpos_of_nonneg (sub_neg.2 (hleft x hx)).le (sub_pos.2 (hright y hy)).le
   have hFm := strictMonoOn_stroboscopic (ω := ω) hφ hg hα
   have hFU := mapsTo_stroboscopic (ω := ω) hU hφ hα
-  have hfix : (1 + α) * φ ω Xs = Xs := by
-    have hc : ContinuousAt (fun x => x - (1 + α) * φ ω x) Xs :=
-      ((continuousOn_id.sub (continuousOn_stroboscopic (α := α) hφ hg hω.le)) Xs
-        (hI hXs)).continuousAt (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hXs) hI)
-    have := eq_zero_of_sign hXs hc (fun x hx => by have := hleft x hx; linarith)
-      (fun x hx => by have := hright x hx; linarith)
-    linarith
+  have habs {u : ℕ → ℝ} (hu : Monotone u) (h0 : 0 ≤ u 0) : Monotone fun k => |u k| :=
+    fun i j hij => abs_le_abs_of_nonneg (h0.trans (hu (Nat.zero_le i))) (hu hij)
   intro X₀ hX₀
-  have hX₀U := hI hX₀
-  simp only [impulsiveSolution_nat_mul hU hφ hω hα hX₀U]
-  rcases lt_trichotomy X₀ Xs with h | h | h
-  · have hanti := strictAnti_iterate_of_gt hFm hFU hX₀U (hleft X₀ ⟨hX₀.1, h⟩)
-    have hxlt : ∀ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ < Xs := fun k =>
-      lt_of_le_of_lt (by simpa using hanti.antitone (Nat.zero_le k)) h
-    intro i j hij
-    simp only
-    rw [abs_sub_comm, abs_of_pos (sub_pos.2 (hxlt i)), abs_sub_comm,
-      abs_of_pos (sub_pos.2 (hxlt j))]
-    linarith [hanti.antitone hij]
-  · subst h
-    have hc : ∀ k : ℕ, (fun x => (1 + α) * φ ω x)^[k] X₀ = X₀ :=
-      fun k => Function.iterate_fixed (f := fun x => (1 + α) * φ ω x) hfix k
-    intro i j _
-    simp only [hc, sub_self, abs_zero, le_refl]
-  · have hmono := strictMono_iterate_of_lt hFm hFU hX₀U (hright X₀ ⟨h, hX₀.2⟩)
-    have hxgt : ∀ k : ℕ, Xs < (fun x => (1 + α) * φ ω x)^[k] X₀ := fun k =>
-      lt_of_lt_of_le h (by simpa using hmono.monotone (Nat.zero_le k))
-    intro i j hij
-    simp only
-    rw [abs_of_pos (sub_pos.2 (hxgt i)), abs_of_pos (sub_pos.2 (hxgt j))]
-    linarith [hmono.monotone hij]
+  simp only [impulsiveSolution_nat_mul hU hφ hω hα (hI hX₀)]
+  rcases lt_trichotomy X₀ Xs with h | rfl | h
+  · have hx := (strictAnti_iterate_of_gt hFm hFU (hI hX₀) (hleft X₀ ⟨hX₀.1, h⟩)).antitone
+    simpa only [abs_sub_comm Xs] using
+      habs (fun i j hij => sub_le_sub_left (hx hij) Xs) (sub_nonneg.2 h.le)
+  · simpa only [Function.iterate_fixed (f := fun x => (1 + α) * φ ω x) hfix] using monotone_const
+  · have hx := (strictMono_iterate_of_lt hFm hFU (hI hX₀) (hright X₀ ⟨h, hX₀.2⟩)).monotone
+    exact habs (fun i j hij => sub_le_sub_right (hx hij) Xs) (sub_nonneg.2 h.le)
 
 /-- **Attraction from the sign of $\Gamma_\omega - \alpha$.** Let $g : \mathbb{R} \to \mathbb{R}$ be
 Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is
@@ -1759,16 +1340,10 @@ theorem isAttractiveOn_of_div (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWit
     (hleft : ∀ x ∈ Ioo a Xs, x / φ ω x - 1 < α) (hright : ∀ x ∈ Ioo Xs b, α < x / φ ω x - 1) :
     IsAttractiveOn φ ω α Xs (Ioo a b) :=
   isAttractiveOn_of_sign hU hg hφ hω hα hI hXs
-    (fun x hx => by
-      have hp := hpos x ⟨hx.1, hx.2.trans hXs.2⟩
-      have := hleft x hx
-      rw [sub_lt_iff_lt_add, div_lt_iff₀ hp] at this
-      linarith)
-    (fun x hx => by
-      have hp := hpos x ⟨hXs.1.trans hx.1, hx.2⟩
-      have := hright x hx
-      rw [lt_sub_iff_add_lt, lt_div_iff₀ hp] at this
-      linarith)
+    (fun x hx => (div_lt_iff₀ (hpos x ⟨hx.1, hx.2.trans hXs.2⟩)).1
+      (sub_lt_iff_lt_add'.1 (hleft x hx)))
+    (fun x hx => (lt_div_iff₀ (hpos x ⟨hXs.1.trans hx.1, hx.2⟩)).1
+      (lt_sub_iff_add_lt'.1 (hright x hx)))
 
 /-- **Repulsion from the sign of $\Gamma_\omega - \alpha$.** Let $g : \mathbb{R} \to \mathbb{R}$ be
 Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or $g(0) = 0$ and $U$ is
@@ -1795,16 +1370,10 @@ theorem isRepulsiveOn_of_div (hU : IsAdmissibleDomain g U) (hg : LipschitzOnWith
     (hleft : ∀ x ∈ Ioo a Xs, α < x / φ ω x - 1) (hright : ∀ x ∈ Ioo Xs b, x / φ ω x - 1 < α) :
     IsRepulsiveOn φ ω α Xs (Ioo a b) :=
   isRepulsiveOn_of_sign hU hg hφ hω hα hI hXs
-    (fun x hx => by
-      have hp := hpos x ⟨hx.1, hx.2.trans hXs.2⟩
-      have := hleft x hx
-      rw [lt_sub_iff_add_lt, lt_div_iff₀ hp] at this
-      linarith)
-    (fun x hx => by
-      have hp := hpos x ⟨hXs.1.trans hx.1, hx.2⟩
-      have := hright x hx
-      rw [sub_lt_iff_lt_add, div_lt_iff₀ hp] at this
-      linarith)
+    (fun x hx => (lt_div_iff₀ (hpos x ⟨hx.1, hx.2.trans hXs.2⟩)).1
+      (lt_sub_iff_add_lt'.1 (hleft x hx)))
+    (fun x hx => (div_lt_iff₀ (hpos x ⟨hXs.1.trans hx.1, hx.2⟩)).1
+      (sub_lt_iff_lt_add'.1 (hright x hx)))
 
 /-- **Attraction from the sign of $\Gamma_\omega - \alpha$ where $\varphi_\omega < 0$.** Let
 $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or
@@ -1833,16 +1402,10 @@ theorem isAttractiveOn_of_div_of_neg (hU : IsAdmissibleDomain g U) (hg : Lipschi
     (hleft : ∀ x ∈ Ioo a Xs, α < x / φ ω x - 1) (hright : ∀ x ∈ Ioo Xs b, x / φ ω x - 1 < α) :
     IsAttractiveOn φ ω α Xs (Ioo a b) :=
   isAttractiveOn_of_sign hU hg hφ hω hα hI hXs
-    (fun x hx => by
-      have hp := hneg x ⟨hx.1, hx.2.trans hXs.2⟩
-      have := hleft x hx
-      rw [lt_sub_iff_add_lt, lt_div_iff_of_neg hp] at this
-      linarith)
-    (fun x hx => by
-      have hp := hneg x ⟨hXs.1.trans hx.1, hx.2⟩
-      have := hright x hx
-      rw [sub_lt_iff_lt_add, div_lt_iff_of_neg hp] at this
-      linarith)
+    (fun x hx => (lt_div_iff_of_neg (hneg x ⟨hx.1, hx.2.trans hXs.2⟩)).1
+      (lt_sub_iff_add_lt'.1 (hleft x hx)))
+    (fun x hx => (div_lt_iff_of_neg (hneg x ⟨hXs.1.trans hx.1, hx.2⟩)).1
+      (sub_lt_iff_lt_add'.1 (hright x hx)))
 
 /-- **Repulsion from the sign of $\Gamma_\omega - \alpha$ where $\varphi_\omega < 0$.** Let
 $g : \mathbb{R} \to \mathbb{R}$ be Lipschitz on $U \subseteq \mathbb{R}$, where $U = \mathbb{R}$, or
@@ -1871,16 +1434,10 @@ theorem isRepulsiveOn_of_div_of_neg (hU : IsAdmissibleDomain g U) (hg : Lipschit
     (hleft : ∀ x ∈ Ioo a Xs, x / φ ω x - 1 < α) (hright : ∀ x ∈ Ioo Xs b, α < x / φ ω x - 1) :
     IsRepulsiveOn φ ω α Xs (Ioo a b) :=
   isRepulsiveOn_of_sign hU hg hφ hω hα hI hXs
-    (fun x hx => by
-      have hp := hneg x ⟨hx.1, hx.2.trans hXs.2⟩
-      have := hleft x hx
-      rw [sub_lt_iff_lt_add, div_lt_iff_of_neg hp] at this
-      linarith)
-    (fun x hx => by
-      have hp := hneg x ⟨hXs.1.trans hx.1, hx.2⟩
-      have := hright x hx
-      rw [lt_sub_iff_add_lt, lt_div_iff_of_neg hp] at this
-      linarith)
+    (fun x hx => (div_lt_iff_of_neg (hneg x ⟨hx.1, hx.2.trans hXs.2⟩)).1
+      (sub_lt_iff_lt_add'.1 (hleft x hx)))
+    (fun x hx => (lt_div_iff_of_neg (hneg x ⟨hXs.1.trans hx.1, hx.2⟩)).1
+      (lt_sub_iff_add_lt'.1 (hright x hx)))
 
 end Stability
 
@@ -1947,162 +1504,29 @@ theorem IsFlowOn.hasDerivAt_apply_of_ne_zero (hφ : IsFlowOn h univ φ) (hh : Li
   rw [div_eq_mul_inv]
   exact hd.congr_of_eventuallyEq heq
 
-private theorem mapsTo_Ioo_of_pos (hφ : IsFlowOn h univ φ) (hh : LipschitzWith K h) {a b t : ℝ}
-    (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (ht : 0 ≤ t) :
-    MapsTo (φ t) (Ioo a b) (Ioo a b) := by
-  have hlip : LipschitzOnWith K h univ := hh.lipschitzOnWith
-  intro y hy
-  have hφb : φ t b = b := hφ.apply_eq_self_of_eq_zero hlip trivial hb t
-  have h0 : φ 0 y = y := hφ.map_zero y trivial
-  have hcurve : IsIntegralCurveOn (fun s => φ s y) (fun _ => h) (Ici 0) := fun s _ =>
-    (hφ.hasDerivAt y trivial s).hasDerivWithinAt
-  have hmem := (MathlibExt.Analysis.ODE.tendsto_of_forall_mem_Ico_pos hh.locallyLipschitz hcurve
-    (a := b) (by rw [h0]; exact hy.2.le) hb
-    (fun z hz => hpos z ⟨hy.1.trans_le (h0 ▸ hz.1), hz.2⟩)).2.1 t ht
-  rw [h0] at hmem
-  refine ⟨hy.1.trans_le hmem.1, ?_⟩
-  have := hφ.strictMonoOn hlip t trivial trivial hy.2
-  rwa [hφb] at this
-
-private theorem iterate_deriv_flow (hφ : IsFlowOn h univ φ) (hh : LipschitzWith K h)
-    {a b t : ℝ} (hd : ContDiffOn ℝ 1 h (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0)
-    (ht : 0 ≤ t) {y : ℝ} (hy : y ∈ Ioo a b) :
-    deriv^[2] (φ t) y = h (φ t y) * (deriv h (φ t y) - deriv h y) / h y ^ 2 := by
-  have hdiff : ∀ z ∈ Ioo a b, HasDerivAt h (deriv h z) z := fun z hz =>
-    ((hd.differentiableOn one_ne_zero) z hz).differentiableAt (isOpen_Ioo.mem_nhds hz) |>.hasDerivAt
-  have hmaps := mapsTo_Ioo_of_pos hφ hh hpos hb ht
-  have heq : deriv (φ t) =ᶠ[𝓝 y] fun z => h (φ t z) / h z := by
-    filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz
-    exact (hφ.hasDerivAt_apply_of_ne_zero hh (hpos z hz).ne' t).deriv
-  have hc : HasDerivAt (fun z => h (φ t z)) (deriv h (φ t y) * (h (φ t y) / h y)) y :=
-    (hdiff _ (hmaps hy)).comp y (hφ.hasDerivAt_apply_of_ne_zero hh (hpos y hy).ne' t)
-  have hq : HasDerivAt (fun z => h (φ t z) / h z) _ y := hc.div (hdiff y hy) (hpos y hy).ne'
-  rw [show deriv^[2] (φ t) y = deriv (deriv (φ t)) y by simp [Function.iterate_succ],
-    heq.deriv_eq, hq.deriv]
-  have := (hpos y hy).ne'
-  field_simp
-
-private theorem strictConvexOn_flow_of_lipschitzWith (hh : LipschitzWith K h)
-    (hφ : IsFlowOn h univ φ)
-    {a b t X₀ : ℝ} (hd : ContDiffOn ℝ 1 h (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < h x)
-    (hb : h b = 0) (ht : 0 ≤ t) (hX₀ : X₀ ∈ Ioo a b) (hlt : deriv h X₀ < deriv h (φ t X₀)) :
-    ∃ ε > 0, StrictConvexOn ℝ (Icc (X₀ - ε) (X₀ + ε)) (φ t) := by
-  have hmaps := mapsTo_Ioo_of_pos hφ hh hpos hb ht
-  have hcd : ContinuousOn (deriv h) (Ioo a b) := hd.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl
-  have hφc : ∀ z ∈ Ioo a b, ContinuousAt (φ t) z := fun z hz =>
-    (hφ.hasDerivAt_apply_of_ne_zero hh (hpos z hz).ne' t).continuousAt
-  have hq : ContinuousAt (fun z => deriv h (φ t z) - deriv h z) X₀ :=
-    (((hcd _ (hmaps hX₀)).continuousAt (isOpen_Ioo.mem_nhds (hmaps hX₀))).comp (hφc X₀ hX₀)).sub
-      ((hcd X₀ hX₀).continuousAt (isOpen_Ioo.mem_nhds hX₀))
-  obtain ⟨ε₀, hε₀, hball⟩ := Metric.eventually_nhds_iff.1
-    (hq.eventually (lt_mem_nhds (sub_pos.2 hlt)))
-  set ε := min (ε₀ / 2) (min (X₀ - a) (b - X₀) / 2) with hε
-  have hεpos : 0 < ε := by
-    have := hX₀.1; have := hX₀.2
-    positivity
-  have hεa : X₀ - ε > a := by
-    have : ε ≤ min (X₀ - a) (b - X₀) / 2 := min_le_right _ _
-    have : min (X₀ - a) (b - X₀) ≤ X₀ - a := min_le_left _ _
-    linarith [hX₀.1]
-  have hεb : X₀ + ε < b := by
-    have : ε ≤ min (X₀ - a) (b - X₀) / 2 := min_le_right _ _
-    have : min (X₀ - a) (b - X₀) ≤ b - X₀ := min_le_right _ _
-    linarith [hX₀.2]
-  have hsub : Icc (X₀ - ε) (X₀ + ε) ⊆ Ioo a b := fun z hz =>
-    ⟨by linarith [hz.1], by linarith [hz.2]⟩
-  refine ⟨ε, hεpos, strictConvexOn_of_deriv2_pos (convex_Icc _ _)
-    (fun z hz => (hφc z (hsub hz)).continuousWithinAt) fun z hz => ?_⟩
-  rw [interior_Icc] at hz
-  have hzab : z ∈ Ioo a b := hsub (Ioo_subset_Icc_self hz)
-  rw [iterate_deriv_flow hφ hh hd hpos hb ht hzab]
-  have hdist : dist z X₀ < ε₀ := by
-    rw [Real.dist_eq, abs_lt]
-    have : ε ≤ ε₀ / 2 := min_le_left _ _
-    constructor <;> linarith [hz.1, hz.2]
-  have := hball hdist
-  have h1 := hpos _ (hmaps hzab)
-  have h2 := hpos z hzab
-  have h3 : 0 < deriv h (φ t z) - deriv h z := this
-  positivity
-
-private theorem strictConcaveOn_flow_of_lipschitzWith (hh : LipschitzWith K h)
-    (hφ : IsFlowOn h univ φ) {a b t X₀ : ℝ} (hd : ContDiffOn ℝ 1 h (Ioo a b))
-    (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (ht : 0 ≤ t) (hX₀ : X₀ ∈ Ioo a b)
-    (hlt : deriv h (φ t X₀) < deriv h X₀) :
-    ∃ ε > 0, StrictConcaveOn ℝ (Icc (X₀ - ε) (X₀ + ε)) (φ t) := by
-  have hmaps := mapsTo_Ioo_of_pos hφ hh hpos hb ht
-  have hcd : ContinuousOn (deriv h) (Ioo a b) := hd.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl
-  have hφc : ∀ z ∈ Ioo a b, ContinuousAt (φ t) z := fun z hz =>
-    (hφ.hasDerivAt_apply_of_ne_zero hh (hpos z hz).ne' t).continuousAt
-  have hq : ContinuousAt (fun z => deriv h z - deriv h (φ t z)) X₀ :=
-    ((hcd X₀ hX₀).continuousAt (isOpen_Ioo.mem_nhds hX₀)).sub
-      (((hcd _ (hmaps hX₀)).continuousAt (isOpen_Ioo.mem_nhds (hmaps hX₀))).comp (hφc X₀ hX₀))
-  obtain ⟨ε₀, hε₀, hball⟩ := Metric.eventually_nhds_iff.1
-    (hq.eventually (lt_mem_nhds (sub_pos.2 hlt)))
-  set ε := min (ε₀ / 2) (min (X₀ - a) (b - X₀) / 2) with hε
-  have hεpos : 0 < ε := by
-    have := hX₀.1; have := hX₀.2
-    positivity
-  have hεa : X₀ - ε > a := by
-    have : ε ≤ min (X₀ - a) (b - X₀) / 2 := min_le_right _ _
-    have : min (X₀ - a) (b - X₀) ≤ X₀ - a := min_le_left _ _
-    linarith [hX₀.1]
-  have hεb : X₀ + ε < b := by
-    have : ε ≤ min (X₀ - a) (b - X₀) / 2 := min_le_right _ _
-    have : min (X₀ - a) (b - X₀) ≤ b - X₀ := min_le_right _ _
-    linarith [hX₀.2]
-  have hsub : Icc (X₀ - ε) (X₀ + ε) ⊆ Ioo a b := fun z hz =>
-    ⟨by linarith [hz.1], by linarith [hz.2]⟩
-  refine ⟨ε, hεpos, strictConcaveOn_of_deriv2_neg (convex_Icc _ _)
-    (fun z hz => (hφc z (hsub hz)).continuousWithinAt) fun z hz => ?_⟩
-  rw [interior_Icc] at hz
-  have hzab : z ∈ Ioo a b := hsub (Ioo_subset_Icc_self hz)
-  rw [iterate_deriv_flow hφ hh hd hpos hb ht hzab]
-  have hdist : dist z X₀ < ε₀ := by
-    rw [Real.dist_eq, abs_lt]
-    have : ε ≤ ε₀ / 2 := min_le_left _ _
-    constructor <;> linarith [hz.1, hz.2]
-  have := hball hdist
-  have h1 := hpos _ (hmaps hzab)
-  have h2 := hpos z hzab
-  have h3' : 0 < deriv h z - deriv h (φ t z) := this
-  have h3 : deriv h (φ t z) - deriv h z < 0 := by linarith
-  have h4 : h (φ t z) * (deriv h (φ t z) - deriv h z) < 0 := mul_neg_of_pos_of_neg h1 h3
-  exact div_neg_of_neg_of_pos h4 (by positivity)
-
 private theorem exists_extension {a b : ℝ} (hab : a < b) (hd : ContDiffOn ℝ 1 h (Icc a b))
     (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) :
     ∃ (h' : ℝ → ℝ) (K : ℝ≥0) (ψ : ℝ → ℝ → ℝ), LipschitzWith K h' ∧ IsFlowOn h' univ ψ ∧
       EqOn h' h (Icc a b) ∧ (∀ x ∈ Icc a b, ∀ t, 0 ≤ t → ψ t x ∈ Icc a b) ∧
       LipschitzOnWith K h (Icc a b) := by
   obtain ⟨K, hK⟩ := hd.exists_lipschitzOnWith one_ne_zero (convex_Icc a b) isCompact_Icc
-  set c : ℝ → ℝ := fun y => (projIcc a b hab.le y : ℝ) with hc
-  have hcmem : ∀ y, c y ∈ Icc a b := fun y => (projIcc a b hab.le y).2
-  have hcid : ∀ y ∈ Icc a b, c y = y := fun y hy => by
-    simp only [hc, projIcc_of_mem hab.le hy]
-  have hclip : ∀ y z, dist (c y) (c z) ≤ dist y z := fun y z => by
-    simpa [hc, Subtype.dist_eq] using (LipschitzWith.projIcc hab.le).dist_le_mul y z
-  have hext : LipschitzWith K (h ∘ c) := LipschitzWith.of_dist_le_mul fun y z =>
-    (hK.dist_le_mul _ (hcmem y) _ (hcmem z)).trans (by gcongr; exact hclip y z)
+  have hext : LipschitzWith K (IccExtend hab.le ((Icc a b).domRestrict h)) := by
+    simpa only [mul_one] using! hK.to_restrict.comp (LipschitzWith.projIcc hab.le)
+  have heq : EqOn (IccExtend hab.le ((Icc a b).domRestrict h)) h (Icc a b) := fun y hy =>
+    IccExtend_of_mem hab.le _ hy
   obtain ⟨ψ, hψ⟩ := isFlowOn_univ_of_lipschitzWith hext
-  have hlip : LipschitzOnWith K (h ∘ c) univ := hext.lipschitzOnWith
-  have heq : EqOn (h ∘ c) h (Icc a b) := fun y hy => by simp only [Function.comp_apply, hcid y hy]
   have hnn : ∀ y ∈ Icc a b, 0 ≤ h y := by
     have hd' := hd.continuousOn
     rw [← closure_Ioo hab.ne] at hd' ⊢
     exact le_on_closure (fun x hx => (hpos x hx).le) continuousOn_const hd'
-  have hext_nn : ∀ y, 0 ≤ (h ∘ c) y := fun y => hnn _ (hcmem y)
-  have hψb : ∀ t, ψ t b = b := hψ.apply_eq_self_of_eq_zero hlip trivial
-    (by rw [heq ⟨hab.le, le_rfl⟩, hb])
-  refine ⟨h ∘ c, K, ψ, hext, hψ, heq, fun x hx t ht => ⟨?_, ?_⟩, hK⟩
-  · have hmono : Monotone fun s => ψ s x := monotone_of_deriv_nonneg
-      (fun s => (hψ.hasDerivAt x trivial s).differentiableAt)
-      (fun s => by rw [(hψ.hasDerivAt x trivial s).deriv]; exact hext_nn _)
-    have := hmono ht
-    simp only [hψ.map_zero x trivial] at this
-    exact hx.1.trans this
-  · have := (hψ.strictMonoOn hlip t).monotoneOn trivial trivial hx.2
-    rwa [hψb] at this
+  have hψb : ∀ t, ψ t b = b := hψ.apply_eq_self_of_eq_zero hext.lipschitzOnWith trivial
+    ((heq (right_mem_Icc.2 hab.le)).trans hb)
+  refine ⟨_, K, ψ, hext, hψ, heq, fun x hx t ht => ⟨?_, ?_⟩, hK⟩
+  · have hmono : Monotone fun s => ψ s x := monotone_of_hasDerivAt_nonneg
+      (hψ.hasDerivAt x trivial) fun s => hnn _ (projIcc a b hab.le _).2
+    exact hx.1.trans (by simpa only [hψ.map_zero x trivial] using hmono ht)
+  · simpa only [hψb] using
+      (hψ.strictMonoOn hext.lipschitzOnWith t).monotoneOn trivial trivial hx.2
 
 private theorem semiflow_eq_flow {a b : ℝ} {K : ℝ≥0} {h' : ℝ → ℝ} {ψ : ℝ → ℝ → ℝ}
     (hψ : IsFlowOn h' univ ψ) (heq : EqOn h' h (Icc a b))
@@ -2166,6 +1590,18 @@ theorem IsSemiflowOn.hasDerivAt_apply {a b t x : ℝ} (hd : ContDiffOn ℝ 1 h (
   rw [hφψ x hxI, ← heq (hψmem x hxI t ht), ← heq hxI]
   exact (hψ.hasDerivAt_apply_of_ne_zero hh' hh'x t).congr_of_eventuallyEq hev
 
+private theorem IsSemiflowOn.mapsTo_Ioo {a b t : ℝ} (hd : ContDiffOn ℝ 1 h (Icc a b))
+    (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (hφ : IsSemiflowOn h (Icc a b) φ)
+    (ht : 0 ≤ t) : MapsTo (φ t) (Ioo a b) (Ioo a b) := by
+  intro x hx
+  have hab : a < b := hx.1.trans hx.2
+  obtain ⟨h', K, ψ, hh', hψ, heq, hψmem, hK⟩ := exists_extension hab hd hpos hb
+  -- `ψ t` is increasing and maps `[a, b]` into itself
+  have hx' := ((hψ.strictMonoOn hh'.lipschitzOnWith t).mono (subset_univ _)).mapsTo_Ioo hx
+  rw [semiflow_eq_flow hψ heq hψmem hK hφ (Ioo_subset_Icc_self hx) ht]
+  exact ⟨(hψmem a (left_mem_Icc.2 hab.le) t ht).1.trans_lt hx'.1,
+    hx'.2.trans_le (hψmem b (right_mem_Icc.2 hab.le) t ht).2⟩
+
 /-- **Second derivative of the forward flow in the initial value.** Let $a$, $b$ be reals and let
 $h : \mathbb{R} \to \mathbb{R}$ be continuously differentiable on $[a, b]$, positive on $(a, b)$,
 with $h(b) = 0$; let $\varphi$ be a forward flow of $x' = h(x)$ on $[a, b]$: for every
@@ -2182,26 +1618,40 @@ theorem IsSemiflowOn.deriv_deriv_apply {a b t x : ℝ} (hd : ContDiffOn ℝ 1 h 
     (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (hφ : IsSemiflowOn h (Icc a b) φ)
     (ht : 0 ≤ t) (hx : x ∈ Ioo a b) :
     deriv (deriv (φ t)) x = h (φ t x) * (deriv h (φ t x) - deriv h x) / h x ^ 2 := by
-  have hab : a < b := hx.1.trans hx.2
-  obtain ⟨h', K, ψ, hh', hψ, heq, hψmem, hK⟩ := exists_extension hab hd hpos hb
-  have hxI : x ∈ Icc a b := Ioo_subset_Icc_self hx
-  have hφψ : ∀ y ∈ Icc a b, φ t y = ψ t y := fun y hy =>
-    semiflow_eq_flow hψ heq hψmem hK hφ hy ht
-  have hev : φ t =ᶠ[𝓝 x] ψ t := Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hx)
-    fun y hy => hφψ y (Ioo_subset_Icc_self hy)
-  have hderiv : ∀ y ∈ Ioo a b, deriv h' y = deriv h y := fun y hy =>
-    Filter.EventuallyEq.deriv_eq (Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hy)
-      fun z hz => heq (Ioo_subset_Icc_self hz))
-  have hpos' : ∀ y ∈ Ioo a b, 0 < h' y := fun y hy => by
-    rw [heq (Ioo_subset_Icc_self hy)]
-    exact hpos y hy
-  have hb' : h' b = 0 := by rw [heq ⟨hab.le, le_rfl⟩, hb]
-  have hmaps := mapsTo_Ioo_of_pos (h := h') hψ hh' hpos' hb' ht
-  have h2 := iterate_deriv_flow hψ hh'
-    ((hd.mono Ioo_subset_Icc_self).congr fun y hy => heq (Ioo_subset_Icc_self hy)) hpos' hb' ht hx
-  rw [hev.deriv.deriv_eq, show deriv (deriv (ψ t)) x = deriv^[2] (ψ t) x by
-      simp [Function.iterate_succ], h2, hderiv _ (hmaps hx), hderiv x hx,
-    heq (hψmem x hxI t ht), heq hxI, hφψ x hxI]
+  have hdiff : ∀ z ∈ Ioo a b, HasDerivAt h (deriv h z) z := fun z hz =>
+    ((hd.differentiableOn one_ne_zero).differentiableAt (Icc_mem_nhds hz.1 hz.2)).hasDerivAt
+  have heq : deriv (φ t) =ᶠ[𝓝 x] fun z => h (φ t z) / h z := by
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with z hz
+    exact (hφ.hasDerivAt_apply hd hpos hb ht hz).deriv
+  have hq : HasDerivAt (fun z => h (φ t z) / h z) _ x :=
+    ((hdiff _ (hφ.mapsTo_Ioo hd hpos hb ht hx)).comp x
+      (hφ.hasDerivAt_apply hd hpos hb ht hx)).div (hdiff x hx) (hpos x hx).ne'
+  rw [heq.deriv_eq, hq.deriv, Function.comp_apply]
+  have := (hpos x hx).ne'
+  field_simp
+
+private theorem IsSemiflowOn.exists_mul_deriv2_pos {a b t X₀ : ℝ} (hd : ContDiffOn ℝ 1 h (Icc a b))
+    (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (hφ : IsSemiflowOn h (Icc a b) φ)
+    (ht : 0 ≤ t) (hX₀ : X₀ ∈ Ioo a b) (hne : deriv h (φ t X₀) - deriv h X₀ ≠ 0) :
+    ∃ ε > 0, ContinuousOn (φ t) (Icc (X₀ - ε) (X₀ + ε)) ∧ ∀ z ∈ Icc (X₀ - ε) (X₀ + ε),
+      0 < (deriv h (φ t X₀) - deriv h X₀) * deriv^[2] (φ t) z := by
+  -- Near `X₀` the second derivative `h(φ_t z) (h'(φ_t z) - h'(z)) / h(z)²` of `φ_t` has the sign of
+  -- `h'(φ_t X₀) - h'(X₀)`, by continuity.
+  have hφc : ∀ z ∈ Ioo a b, ContinuousAt (φ t) z := fun z hz =>
+    (hφ.hasDerivAt_apply hd hpos hb ht hz).continuousAt
+  have hc : ∀ z ∈ Ioo a b, ContinuousAt (deriv h) z := fun z hz =>
+    ((hd.mono Ioo_subset_Icc_self).continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl).continuousAt
+      (isOpen_Ioo.mem_nhds hz)
+  have hq := (((hc _ (hφ.mapsTo_Ioo hd hpos hb ht hX₀)).comp (hφc X₀ hX₀)).sub
+    (hc X₀ hX₀)).const_mul (deriv h (φ t X₀) - deriv h X₀)
+  obtain ⟨ε, hε, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
+    ((isOpen_Ioo.eventually_mem hX₀).and (hq.eventually (lt_mem_nhds (mul_self_pos.2 hne))))
+  rw [Real.closedBall_eq_Icc] at hball
+  refine ⟨ε, hε, fun z hz => (hφc z (hball hz).1).continuousWithinAt, fun z hz => ?_⟩
+  obtain ⟨hz, hlt⟩ := hball hz
+  change 0 < _ * deriv (deriv (φ t)) z
+  rw [hφ.deriv_deriv_apply hd hpos hb ht hz, ← mul_div_assoc, mul_left_comm]
+  exact div_pos (mul_pos (hpos _ (hφ.mapsTo_Ioo hd hpos hb ht hz)) hlt) (pow_pos (hpos z hz) 2)
 
 /-- **Convexity of the flow.** Let $a$, $b$ be reals and let $h : \mathbb{R} \to \mathbb{R}$ be
 continuously differentiable on $[a, b]$, positive on $(a, b)$, with $h(b) = 0$; let $\varphi$ be a
@@ -2220,36 +1670,9 @@ theorem strictConvexOn_of_deriv_lt_deriv_apply {a b t X₀ : ℝ} (hd : ContDiff
     (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (hφ : IsSemiflowOn h (Icc a b) φ)
     (ht : 0 ≤ t) (hX₀ : X₀ ∈ Ioo a b) (hlt : deriv h X₀ < deriv h (φ t X₀)) :
     ∃ ε > 0, StrictConvexOn ℝ (Icc (X₀ - ε) (X₀ + ε)) (φ t) := by
-  -- `φ` agrees on `[a, b]` with the global flow `ψ` of `h` extended by constants outside `[a, b]`,
-  -- whose time maps have second derivative `h(ψ_t x) (h'(ψ_t x) - h'(x)) / h(x)²` on `(a, b)`.
-  have hab : a < b := hX₀.1.trans hX₀.2
-  obtain ⟨h', K, ψ, hh', hψ, heq, hψmem, hK⟩ := exists_extension hab hd hpos hb
-  have hφψ : ∀ x ∈ Icc a b, φ t x = ψ t x := fun x hx =>
-    semiflow_eq_flow hψ heq hψmem hK hφ hx ht
-  have hderiv : ∀ y ∈ Ioo a b, deriv h' y = deriv h y := fun y hy =>
-    Filter.EventuallyEq.deriv_eq (Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hy)
-      fun z hz => heq (Ioo_subset_Icc_self hz))
-  have hmaps := mapsTo_Ioo_of_pos (h := h') hψ hh'
-    (fun x hx => by rw [heq (Ioo_subset_Icc_self hx)]; exact hpos x hx)
-    (by rw [heq ⟨hab.le, le_rfl⟩, hb]) ht
-  have hψX : ψ t X₀ ∈ Ioo a b := hmaps hX₀
-  obtain ⟨ε₀, hε₀, hconv⟩ := strictConvexOn_flow_of_lipschitzWith hh' hψ
-    ((hd.mono Ioo_subset_Icc_self).congr fun y hy => heq (Ioo_subset_Icc_self hy))
-    (fun x hx => by rw [heq (Ioo_subset_Icc_self hx)]; exact hpos x hx)
-    (by rw [heq ⟨hab.le, le_rfl⟩, hb]) ht hX₀
-    (by rw [hderiv X₀ hX₀, hderiv _ hψX, ← hφψ X₀ (Ioo_subset_Icc_self hX₀)]; exact hlt)
-  set ε := min ε₀ (min (X₀ - a) (b - X₀)) with hε
-  have hεpos : 0 < ε := by
-    have := hX₀.1; have := hX₀.2
-    positivity
-  have hsub1 : Icc (X₀ - ε) (X₀ + ε) ⊆ Icc (X₀ - ε₀) (X₀ + ε₀) := Icc_subset_Icc
-    (by linarith [min_le_left ε₀ (min (X₀ - a) (b - X₀))])
-    (by linarith [min_le_left ε₀ (min (X₀ - a) (b - X₀))])
-  have hsub2 : Icc (X₀ - ε) (X₀ + ε) ⊆ Icc a b := Icc_subset_Icc
-    (by linarith [min_le_right ε₀ (min (X₀ - a) (b - X₀)), min_le_left (X₀ - a) (b - X₀)])
-    (by linarith [min_le_right ε₀ (min (X₀ - a) (b - X₀)), min_le_right (X₀ - a) (b - X₀)])
-  exact ⟨ε, hεpos, (hconv.subset hsub1 (convex_Icc _ _)).congr fun y hy =>
-    (hφψ y (hsub2 hy)).symm⟩
+  obtain ⟨ε, hε, hc, hs⟩ := hφ.exists_mul_deriv2_pos hd hpos hb ht hX₀ (sub_pos.2 hlt).ne'
+  exact ⟨ε, hε, strictConvexOn_of_deriv2_pos' (convex_Icc _ _) hc fun z hz =>
+    (pos_iff_pos_of_mul_pos (hs z hz)).1 (sub_pos.2 hlt)⟩
 
 /-- **Concavity of the flow.** Let $a$, $b$ be reals and let $h : \mathbb{R} \to \mathbb{R}$ be
 continuously differentiable on $[a, b]$, positive on $(a, b)$, with $h(b) = 0$; let $\varphi$ be a
@@ -2268,34 +1691,9 @@ theorem strictConcaveOn_of_deriv_apply_lt_deriv {a b t X₀ : ℝ} (hd : ContDif
     (hpos : ∀ x ∈ Ioo a b, 0 < h x) (hb : h b = 0) (hφ : IsSemiflowOn h (Icc a b) φ)
     (ht : 0 ≤ t) (hX₀ : X₀ ∈ Ioo a b) (hlt : deriv h (φ t X₀) < deriv h X₀) :
     ∃ ε > 0, StrictConcaveOn ℝ (Icc (X₀ - ε) (X₀ + ε)) (φ t) := by
-  have hab : a < b := hX₀.1.trans hX₀.2
-  obtain ⟨h', K, ψ, hh', hψ, heq, hψmem, hK⟩ := exists_extension hab hd hpos hb
-  have hφψ : ∀ x ∈ Icc a b, φ t x = ψ t x := fun x hx =>
-    semiflow_eq_flow hψ heq hψmem hK hφ hx ht
-  have hderiv : ∀ y ∈ Ioo a b, deriv h' y = deriv h y := fun y hy =>
-    Filter.EventuallyEq.deriv_eq (Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hy)
-      fun z hz => heq (Ioo_subset_Icc_self hz))
-  have hmaps := mapsTo_Ioo_of_pos (h := h') hψ hh'
-    (fun x hx => by rw [heq (Ioo_subset_Icc_self hx)]; exact hpos x hx)
-    (by rw [heq ⟨hab.le, le_rfl⟩, hb]) ht
-  have hψX : ψ t X₀ ∈ Ioo a b := hmaps hX₀
-  obtain ⟨ε₀, hε₀, hconc⟩ := strictConcaveOn_flow_of_lipschitzWith hh' hψ
-    ((hd.mono Ioo_subset_Icc_self).congr fun y hy => heq (Ioo_subset_Icc_self hy))
-    (fun x hx => by rw [heq (Ioo_subset_Icc_self hx)]; exact hpos x hx)
-    (by rw [heq ⟨hab.le, le_rfl⟩, hb]) ht hX₀
-    (by rw [hderiv X₀ hX₀, hderiv _ hψX, ← hφψ X₀ (Ioo_subset_Icc_self hX₀)]; exact hlt)
-  set ε := min ε₀ (min (X₀ - a) (b - X₀)) with hε
-  have hεpos : 0 < ε := by
-    have := hX₀.1; have := hX₀.2
-    positivity
-  have hsub1 : Icc (X₀ - ε) (X₀ + ε) ⊆ Icc (X₀ - ε₀) (X₀ + ε₀) := Icc_subset_Icc
-    (by linarith [min_le_left ε₀ (min (X₀ - a) (b - X₀))])
-    (by linarith [min_le_left ε₀ (min (X₀ - a) (b - X₀))])
-  have hsub2 : Icc (X₀ - ε) (X₀ + ε) ⊆ Icc a b := Icc_subset_Icc
-    (by linarith [min_le_right ε₀ (min (X₀ - a) (b - X₀)), min_le_left (X₀ - a) (b - X₀)])
-    (by linarith [min_le_right ε₀ (min (X₀ - a) (b - X₀)), min_le_right (X₀ - a) (b - X₀)])
-  exact ⟨ε, hεpos, (hconc.subset hsub1 (convex_Icc _ _)).congr fun y hy =>
-    (hφψ y (hsub2 hy)).symm⟩
+  obtain ⟨ε, hε, hc, hs⟩ := hφ.exists_mul_deriv2_pos hd hpos hb ht hX₀ (sub_neg.2 hlt).ne
+  exact ⟨ε, hε, strictConcaveOn_of_deriv2_neg' (convex_Icc _ _) hc fun z hz =>
+    (neg_iff_neg_of_mul_pos (hs z hz)).1 (sub_neg.2 hlt)⟩
 
 end Convexity
 
