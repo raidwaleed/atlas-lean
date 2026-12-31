@@ -43,12 +43,8 @@ private theorem Band.const (a : ℂ) : Band e A t u r (fun _ _ : ZMod L => a) :=
 
 private theorem Band.sum {ι : Type*} (S : Finset ι) (H : ι → ZMod L → Signal L)
     (hh : ∀ i ∈ S, Band e A t u r (H i)) : Band e A t u r (fun x z => ∑ i ∈ S, H i x z) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using (Band.const (e := e) (A := A) (t := t) (u := u) (r := r) (L := L) 0)
-  | @insert i S hi ih =>
-    simp only [sum_insert hi]
-    exact Band.add (hh i (mem_insert_self _ _)) (ih fun j hj => hh j (mem_insert_of_mem hj))
+  rw [show (fun x z => ∑ i ∈ S, H i x z) = ∑ i ∈ S, H i by ext; simp]
+  exact sum_induction H (Band e A t u r) (fun _ _ => Band.add) (Band.const 0) hh
 
 private theorem Band.mul (hf : Band e A t u r F) (hg : Band e A t v s G) :
     Band e A t (u + v) (r + s) (F * G) := by
@@ -115,35 +111,22 @@ private theorem lift_moment (e A u k : ℕ) :
     unfold F
     apply Band.sum
     intro b hb
-    let S := univ.filter fun j : ZMod l => 0 < mask e t j
-    have heq (x : ZMod l) : h b x =
-        ∑ j ∈ S, ((l : ℂ)⁻¹ * ZMod.dft (h b) j) * ZMod.stdAddChar (j * x) := by
-      calc
-        _ = ZMod.dft.symm (ZMod.dft (h b)) x := (congrFun (ZMod.dft.symm_apply_apply _) x).symm
-        _ = ∑ j, ((l : ℂ)⁻¹ * ZMod.dft (h b) j) * ZMod.stdAddChar (j * x) := by
-          rw [ZMod.invDFT_apply, smul_eq_mul, mul_sum]
-          exact sum_congr rfl fun j _ => by rw [smul_eq_mul]; ring
-        _ = _ := (sum_subset (subset_univ S) fun j _ hj => by rw [hh b hb j hj]; simp).symm
-    simp_rw [heq, mul_sum]
+    rw [← ZMod.dft.symm_apply_apply (h b)]
+    simp only [ZMod.invDFT_apply, smul_eq_mul, mul_sum]
     apply Band.sum
-    intro j hj
-    have hj' : widthDen e t * gap (freq j) ≤ ((1 : ℕ) : ℝ) := by
-      have h₁ := (mem_filter.mp hj).2
-      rw [mask, lt_max_iff] at h₁
-      exact_mod_cast (show (widthDen e t : ℝ) * gap (freq j) ≤ 1 by
-        linarith [h₁.resolve_left (lt_irrefl _)])
-    simp_rw [mul_comm (ZMod.stdAddChar (b * _))]
-    exact Band.atom hb hj' _
-  have heq (x z : ZMod l) : ((F * (fun x z => star (F x z))) ^ k) x z =
-      ((‖F x z‖ ^ (2 * k) : ℝ) : ℂ) := by
-    change (F x z * conj (F x z)) ^ k = _
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, pow_mul]
-    simp only [Complex.ofReal_pow]
-  have he := ((hf.mul hf.conj).pow k).diagonal (hsep l)
+    intro j _
+    by_cases hj : 0 < mask e t j
+    · have hgap : widthDen e t * gap (freq j) ≤ ((1 : ℕ) : ℝ) := by
+        rw [Nat.cast_one]
+        exact (sub_pos.mp ((lt_max_iff.mp hj).resolve_left (lt_irrefl _))).le
+      convert Band.atom hb hgap ((l : ℂ)⁻¹ * ZMod.dft (h b) j) using 1
+      ext x z; ring
+    · simp only [hh b hb j (by simp [hj]), mul_zero]
+      exact Band.const 0
   apply Complex.ofReal_injective
-  simp only [heq, expect_eq_sum_div_card] at he
-  simpa only [F, expect_eq_sum_div_card, Complex.ofReal_sum, Complex.ofReal_div,
-    Complex.ofReal_natCast] using he
+  simpa only [Pi.pow_apply, Pi.mul_apply, ← starRingEnd_apply, Complex.mul_conj,
+    Complex.normSq_eq_norm_sq, Complex.ofReal_expect, pow_mul, Complex.ofReal_pow, F]
+    using ((hf.mul hf.conj).pow k).diagonal (hsep l)
 
 private def demod (f : Signal L) (b x : ZMod L) := f x * ZMod.stdAddChar (-(b * x))
 
@@ -196,12 +179,9 @@ private theorem lift_estimate {k : ℕ} (hk : 2 ≤ k) (e A u : ℕ) :
     intro b hb hb'
     have he' : (∑ y, (K (y - x) : ℂ) * ZMod.stdAddChar (b * y)) =
         ZMod.stdAddChar (b * x) * ∑ y, (K y : ℂ) * ZMod.stdAddChar (b * y) := by
-      rw [mul_sum]
-      symm
-      refine Fintype.sum_equiv (Equiv.addLeft x) _ _ fun y => ?_
-      rw [show Equiv.addLeft x y = x + y from rfl, add_sub_cancel_left, mul_add,
-        AddChar.map_add_eq_mul]
-      ring
+      simpa only [ZMod.dft_apply, smul_eq_mul, mul_neg, neg_mul, neg_neg, mul_comm _ b,
+        mul_comm (ZMod.stdAddChar _), sub_eq_add_neg] using
+        dft_shift (fun y => (K y : ℂ)) (-b) (-x)
     have hh := hsep l b hb hb'
     rw [Nat.cast_one] at hh
     rw [he', hKF, mask, max_eq_left (by linarith), Complex.ofReal_zero, mul_zero]
@@ -214,30 +194,6 @@ private theorem lift_estimate {k : ℕ} (hk : 2 ≤ k) (e A u : ℕ) :
   refine sum_congr rfl fun y _ => ?_
   have h : ∑ x, K (y - x) = 1 := (Equiv.subLeft y).sum_comp K |>.trans hK₁
   rw [h, one_mul]
-
-private theorem multiplier_lift (a : Poly) (e A t u : ℕ) {K : ZMod L → ℝ}
-    (hK : ∀ b, (∑ y, (K y : ℂ) * ZMod.stdAddChar (b * y)) = mask e t b)
-    (w : Kernel) (f : Signal L) :
-    let h := fun b => a.complete (period A A t) (freq b) • applyKernel w (envelope K f b)
-    multiplier (model a e A t u w) f = fun x => lift (grid e A t u L) h x x := by
-  intro h
-  have he : (fun x => lift (grid e A t u L) h x x) =
-      ∑ b ∈ grid e A t u L, demod (h b) (-b) := by
-    ext x
-    simp [lift, demod, mul_comm]
-  rw [he]
-  apply ZMod.dft.injective
-  unfold multiplier
-  rw [LinearEquiv.apply_symm_apply, map_sum]
-  ext j
-  rw [Finset.sum_apply, model, sum_mul]
-  refine sum_congr rfl fun b _ => ?_
-  rw [demod_dft, ← sub_eq_add_neg]
-  unfold h
-  rw [map_smul, Pi.smul_apply, smul_eq_mul, ← multiplier_symbol]
-  unfold multiplier
-  rw [LinearEquiv.apply_symm_apply, Function.comp_apply, envelope_dft hK, sub_add_cancel]
-  ring
 
 theorem symbol_avg (a : ℕ → ℕ) (n : ℕ) (b : ZMod L) :
     symbol (avg a n) (freq b) = 𝔼 j ∈ range n, ZMod.stdAddChar ((a j : ZMod L) * b) := by
@@ -315,7 +271,7 @@ theorem model_signed_bound (a : Poly) (e A u k : ℕ)
   obtain ⟨K, hK, hK₁, hKF⟩ := mask_kernel ht hfit
   let E := grid e A t u l
   let D := period A A t
-  have hD : 0 < D := prod_pos fun p h => pow_pos (mem_filter.mp h).2.pos _
+  have hD : 0 < D := period_pos A A t
   have hpow (x : ℝ) : x ^ (2 * (k : ℝ)) = x ^ (2 * k) := by
     simpa only [Nat.cast_mul, Nat.cast_ofNat] using Real.rpow_natCast x (2 * k)
   simp only [Strong, moment, hpow] at hB ⊢
@@ -327,16 +283,26 @@ theorem model_signed_bound (a : Poly) (e A u k : ℕ)
   let H := envelope K f
   let V (b : ZMod l) := applyKernel w (H b)
   let W (b : ZMod l) := a.complete D (freq b) • V b
+  have hd (b j : ZMod l) : ZMod.dft (W b) j = a.complete D (freq b) *
+      (symbol w (freq j) * ((mask e t j : ℂ) * ZMod.dft f (j + b))) := by
+    simp only [W, V, H, map_smul, Pi.smul_apply, smul_eq_mul, ← multiplier_symbol,
+      multiplier, LinearEquiv.apply_symm_apply, Function.comp_apply, envelope_dft hKF]
   have hW : ∀ b ∈ E, spectrum (univ.filter fun j => 0 < mask e t j) (W b) := by
     intro b _ j hj
     have heq : mask e t j = 0 := le_antisymm (le_of_not_gt fun h =>
       hj (mem_filter.mpr ⟨mem_univ _, h⟩)) (le_max_left _ _)
-    unfold W V H
-    rw [map_smul, Pi.smul_apply, smul_eq_mul, ← multiplier_symbol]
-    simp only [multiplier, LinearEquiv.apply_symm_apply, envelope_dft hKF, heq,
-      Complex.ofReal_zero, zero_mul, mul_zero]
-  rw [multiplier_lift a e A t u hKF]
-  change (𝔼 x, ‖lift E W x x‖ ^ (2 * k)) ≤ C * B * _
+    simp only [hd, heq, Complex.ofReal_zero, zero_mul, mul_zero]
+  have hm : multiplier (model a e A t u w) f = fun x => lift E W x x := by
+    rw [show (fun x => lift E W x x) = ∑ b ∈ E, demod (W b) (-b) by
+      ext; simp [lift, demod, mul_comm]]
+    apply ZMod.dft.injective
+    funext j
+    rw [multiplier, LinearEquiv.apply_symm_apply, model, sum_mul, map_sum, Finset.sum_apply]
+    refine sum_congr rfl fun b _ => ?_
+    rw [demod_dft, ← sub_eq_add_neg, hd, sub_add_cancel]
+    unfold D
+    ring
+  rw [hm]
   refine (hlift l W hW).trans_le ?_
   change (𝔼 x, 𝔼 z, ‖lift E W x z‖ ^ (2 * k)) ≤ _
   calc
