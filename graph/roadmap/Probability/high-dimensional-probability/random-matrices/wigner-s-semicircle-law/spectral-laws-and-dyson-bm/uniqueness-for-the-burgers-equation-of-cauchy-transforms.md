@@ -15,7 +15,7 @@ Then $\mu_t=\tilde\mu_t$ for every $t\in[0,T]$.
 ## Proof depends on
 
 - [Lipschitz Picard–Lindelöf flow confined to a ball](../../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/local-existence-and-uniqueness-for-the-chordal-l/picard-exists-ball-family-lipschitz.md), for the characteristics
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md), for the measure determined by its transform
+- [Stieltjes inversion on an open interval](../../stieltjes-inversion/stieltjes-inversion-ioo.md), for the measure determined by its transform
 
 ## Proof sketch
 

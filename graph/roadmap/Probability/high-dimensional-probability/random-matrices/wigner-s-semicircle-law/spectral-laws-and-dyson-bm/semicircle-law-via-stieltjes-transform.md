@@ -22,7 +22,7 @@ with the branch of the square root for which $\Im s(z)$ has the sign of $\Im z$;
 - [Semicircle distribution defined by its density](../semicircle-real.md)
 - [Concentration of linear spectral statistics](../concentration-trace-lipschitz.md)
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion on an open interval](../../stieltjes-inversion/stieltjes-inversion-ioo.md)
 - [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
 
 ## Sources

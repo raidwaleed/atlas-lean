@@ -3,7 +3,6 @@
 Stieltjes-transform analysis of global spectral limits (Wigner semicircle, Marchenko–Pastur, and the Tao–Vu circular law via Girko Hermitization), invariant Gaussian eigenvalue densities, and Dyson Brownian motion with its non-collision and hydrodynamic limit theorems.
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
 - [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
 - [Herglotz functions with the finite-measure bound are Stieltjes transforms](finite-measure-representation-of-herglotz-functions.md)
 - [Wigner's semicircle law via the Stieltjes transform and Schur complement](semicircle-law-via-stieltjes-transform.md)
