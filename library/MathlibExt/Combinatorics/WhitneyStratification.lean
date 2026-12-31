@@ -7,9 +7,23 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import MathlibExt.Geometry.Manifold.Instances.Grassmannian
+
+/-!
+# Whitney stratifications of a closed set
+
+A Whitney stratification of a closed set `X ⊆ ℝⁿ`, in the finite convention: a partition of `X`
+into nonempty smooth embedded strata indexed by a finite partially ordered set, with the frontier
+condition and Whitney's condition (b) for secant lines and tangent spaces, the limits taken in
+the real Grassmannians. `WhitneyStratification n X hX` gives the type of such
+stratifications, `WhitneyStratificationType n X`, which may be empty, with its specification.
+
+## References
+
+* Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several
+  Variables*, expanded second edition, Cambridge University Press, 2024, Appendix D.
+-/
 
 @[expose] public section
 
@@ -87,7 +101,8 @@ Source: Robin Pemantle, Mark C. Wilson and Stephen Melczer,
 *Analytic Combinatorics in Several Variables*, expanded second edition
 (Cambridge University Press, 2024), Appendix D, (D.1.1), Definition D.3 and following remark,
 printed p. 534, https://acsvproject.com/PemantleWilsonMelczer23.pdf. -/
-public def_wanted WhitneyStratification (n : ℕ) (X : Set (Fin n → ℝ)) (_hX : IsClosed X) :
-    {T : Type // T = WhitneyStratificationType n X}
+public def WhitneyStratification (n : ℕ) (X : Set (Fin n → ℝ)) (_hX : IsClosed X) :
+    {T : Type // T = WhitneyStratificationType n X} :=
+  ⟨WhitneyStratificationType n X, rfl⟩
 
 end WantedExt.Combinatorics
