@@ -14,14 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. The ring of sequences under convolution and its field of quotients
-2. Shift and difference operators as elements of the quotient field
-3. Solution of linear recurrences with constant coefficients by rational operators
-4. One-sided z-transform and its shift, initial value and final value rules
-5. Fundamental solution of a linear recurrence and Duhamel's summation formula
-6. Convergence of power series in the shift operator
+- [The fraction field of the power series ring over a field](../../../../../RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/field-of-fractions.md), for sequences in a field written as formal power series
+- [Shift and difference of a sequence in the field of formal Laurent series](shift-and-difference-in-the-laurent-series-field.md)
+- [Linear recurrences with constant coefficients in the field of formal Laurent series](linear-recurrences-in-the-laurent-series-field.md)
+- [The z-transform: region of convergence, shifts and convolution](../../z-transform-region-of-convergence-shift-and-convolution.md), for the one-sided transform and its shift rule
+- [Initial and final value rules for the one-sided z-transform](initial-and-final-value-rules-for-the-one-sided-z-transform.md)
+- [Explicit formula for an inhomogeneous linear recurrence](../../../../../Combinatorics/binomial-coefficients/generalized-binomial-coefficients/generalized-hyperbolic-pascal-triangle/linear-recurrence-inhomogeneous-explicit.md), for complex sequences
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Convergence of power series in the shift operator; [Substituting a bounded operator into a scalar power series](../../../../sequences-and-series/power-series/power-series-at-a-bounded-operator.md) is about bounded operators on a complex Banach space
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
