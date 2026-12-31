@@ -12,14 +12,14 @@ Reversibility of the diffusion started from $\pi$ is the one-locus case without 
 
 ## Proof depends on
 
-
+- [Stationary marginals of a martingale problem annihilate the generator](../../../../Probability/markov-chains/martingale-problems/stationary-marginals-annihilate-the-generator.md), applied to the monomials
+- [The moment equations of the parent-independent Wright–Fisher generator determine the Dirichlet law](moment-equations-determine-the-dirichlet-law.md)
 - [Dirichlet-process stationary law of the Fleming–Viot process](../fleming-viot-processes/dirichlet-process-stationary-law.md)
 - [Wright–Fisher generator identity for death-process duality](../coupled-wright-fisher-diffusion-duality/wright-fisher-death-dual-generator.md)
 
 ## Expansion
 
-1. Uniqueness by moments: the [generator identity](../coupled-wright-fisher-diffusion-duality/wright-fisher-death-dual-generator.md) shows that $L$ preserves polynomials of degree at most $m$ and sends each monomial $x^n$ of positive degree $|n|$ to $-|n|(\theta+|n|-1)x^n/2$ plus terms of lower degree. It remains to justify that stationarity of $\mu$ implies $\int Lx^n\,d\mu=0$ for every monomial, use the nonzero diagonal coefficients to show that these equations determine all moments recursively from $\mu(\Delta_K)=1$, and show that polynomial moments determine Borel probability laws on the compact simplex.
-2. For $K=2$, the first coordinate of the Dirichlet law has Wright's [Beta stationary density](beta-pdfreal-eq-wright-density.md) with parameters $\theta_1$ and $\theta_2$. Uniqueness in this case is included in the moment argument in item 1.
+The moment argument has pages, listed above: a stationary law annihilates the generator on the monomials, and these moment equations determine the Dirichlet law. Here a law $\mu$ on $\Delta_K$ is stationary when some solution of the martingale problem for $L$ with initial law $\mu$ has law $\mu$ at every time. The linked stationarity page gives only $\int Lf\,d\pi=0$ for twice continuously differentiable $f$; that $\pi$ is stationary in this sense, that is, that some solution started from $\pi$ keeps law $\pi$, still needs Echeverría's theorem or well-posedness of the martingale problem and has no page yet. It remains to compare this notion and the result with the uniqueness clause in Section 2.1.2 of Papaspiliopoulos, Ruggiero and Spanò and with Ethier and Kurtz. For $K=2$, the first coordinate of the Dirichlet law has Wright's [Beta stationary density](beta-pdfreal-eq-wright-density.md) with parameters $\theta_1$ and $\theta_2$.
 
 ## Sources
 
