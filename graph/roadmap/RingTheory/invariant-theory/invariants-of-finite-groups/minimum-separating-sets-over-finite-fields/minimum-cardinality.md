@@ -32,10 +32,7 @@ form a separating set of minimum cardinality, with each polynomial of total degr
 - [The product of all translates lies in the fixed subring](../invariance-of-the-group-norm.md) places each $N_j$ in the invariant ring, and the orbit-indicator evaluations are unchanged by the product of translates in (1.3).
 - The evaluation formula in the proof of Theorem 1.1 (v1, pp. 3–4) gives column $j$ of the chosen matrix as the list of values at any representative of $W_j$.
 - Each point polynomial has $n(q-1)$ linear factors, and linear substitutions do not increase total degree, giving the stated bound for the products and their linear combinations in Theorem 1.1(2).
-
-## Expansion
-
-Formalize the cardinality lower bound and the invariant row combinations that attain it with the degree bound of Theorem 1.1.
+- [Multiplying all units in a domain with finitely many units](../../../../FieldTheory/finite-fields/structure-of-finite-fields/the-product-of-all-units-of-an-integral-domain-w/multiplying-all-units-in-a-domain-with-finitely.md) gives $-1$ for the product of the nonzero elements of $F$, so each point polynomial $f_w$ has the value one at $w$.
 
 ## Sources
 

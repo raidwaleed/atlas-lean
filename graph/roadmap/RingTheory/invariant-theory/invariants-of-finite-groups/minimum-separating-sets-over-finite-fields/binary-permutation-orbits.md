@@ -30,10 +30,7 @@ separates the $S_n$-orbits of $\mathbb F_2$-points of $V$ and has the least card
 - Remark 4.1 and Lemma 4.2(a) (v1, p. 9) use Legendre's formula for the exponent of two in a factorial to identify that parity with bit $r$ of $i$.
 - A binary vector's number of ones determines its orbit, and the selected digits recover that number (proof of Lemma 4.3, v1, p. 9).
 - [Minimum number of invariants separating finite-field orbits](minimum-cardinality.md) gives the lower bound $\lceil\log_2(n+1)\rceil$ for the $n+1$ orbits, the number of powers of two up to $n$ used in Lemma 4.3.
-
-## Expansion
-
-Formalize the bit evaluation of Lemma 4.2(a) and the cardinality-optimal separating family in Lemma 4.3 for the one-copy binary action.
+- [A digit product for a binomial coefficient modulo a prime](../../../../NumberTheory/special-numbers/binomial-coefficients/lucas-s-theorem-for-binomial-coefficients/a-digit-product-for-a-binomial-coefficient-modul.md) gives the same parity: the only nonzero binary digit of $2^r$ is the one in position $r$, so $\binom{i}{2^r}\equiv\xi_r(i)\pmod 2$.
 
 ## Sources
 
