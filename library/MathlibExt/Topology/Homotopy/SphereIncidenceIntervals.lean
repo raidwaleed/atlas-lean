@@ -27,26 +27,13 @@ local notation "I" => unitInterval
 -- Choose disjoint spherical neighborhoods, including when the index set is empty.
 private lemma finite_radius {ι : Type} [Finite ι] (m : ι → S) (hm : Injective m) :
     ∃ r : ℝ, 0 < r ∧ 2 * r < 1 ∧ ∀ a b, a ≠ b → 4 * r < dist (m a) (m b) := by
-  classical
-  let _ := Fintype.ofFinite ι
-  let L : Finset ℝ :=
-    insert 1
-      ((Finset.univ : Finset (ι × ι)).image
-        (fun p ↦ if p.1 = p.2 then 1 else dist (m p.1) (m p.2)))
-  have hL : L.Nonempty := ⟨1, Finset.mem_insert_self ..⟩; let d := L.min' hL
-  have positive : 0 < d := by
-    have h : d ∈ L := Finset.min'_mem L hL
-    rcases Finset.mem_insert.mp h with e | h
-    · rw [e]; exact zero_lt_one
-    · obtain ⟨⟨a, b⟩, _, e⟩ := Finset.mem_image.mp h; rw [← e]; split_ifs with eq
-      · exact zero_lt_one
-      · exact dist_pos.mpr (hm.ne eq)
-  have ub : d ≤ 1 := Finset.min'_le _ _ (Finset.mem_insert_self ..)
-  refine ⟨d / 8, by positivity, by linarith, ?_⟩; intro a b ne
-  have v : dist (m a) (m b) ∈ L :=
-    Finset.mem_insert_of_mem
-      (Finset.mem_image.mpr ⟨(a, b), Finset.mem_univ _, ite_eq_right ne⟩)
-  have := Finset.min'_le L _ v; change d ≤ _ at this; linarith
+  apply Filter.Eventually.exists (f := 𝓝[>] (0 : ℝ))
+  refine Filter.Eventually.and self_mem_nhdsWithin (Filter.Eventually.and ?_ ?_)
+  · exact (continuousWithinAt_id.const_mul (2 : ℝ)).tendsto.eventually_lt_const (by simp)
+  · refine Filter.eventually_all.mpr fun a ↦ Filter.eventually_all.mpr fun b ↦
+      Filter.eventually_all.mpr fun hab ↦ ?_
+    exact (continuousWithinAt_id.const_mul (4 : ℝ)).tendsto.eventually_lt_const
+      (by simpa using dist_pos.mpr (hm.ne hab))
 
 private def factor (r : ℝ) (a x : S) : ℝ :=
   min 1 (max 0 (2 - dist x a / r))
