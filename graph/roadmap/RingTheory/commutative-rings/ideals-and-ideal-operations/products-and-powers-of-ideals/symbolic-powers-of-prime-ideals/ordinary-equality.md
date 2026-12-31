@@ -9,17 +9,15 @@ positive exponent $n$, the following are equivalent:
 For a maximal ideal $\mathfrak m$ one has $\mathfrak m^n=\mathfrak m^{(n)}$ for every
 $n\geq0$, with both ideals equal to the whole ring when $n=0$.
 
-## Depends on
+All of this holds in every commutative ring with identity, Noetherian or not. For every
+prime ideal $P$, maximal or not, both $P^0$ and $P^{(0)}$ are the whole ring. The
+extension to rings that are not Noetherian is derived here.
 
-- [The symbolic power of a prime ideal](symbolic-power.md)
-- [Positive symbolic powers are primary and localize to ordinary powers](primary-and-localized.md)
+## Informally uses
+
 - [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../maximal-ideal-field.md)
-
-## Proof depends on
-
 - [The primary component selected by a symbolic power](isolated-component.md)
-- [Radical of an ideal](../radical-of-ideal.md)
 
 ## Sources
 

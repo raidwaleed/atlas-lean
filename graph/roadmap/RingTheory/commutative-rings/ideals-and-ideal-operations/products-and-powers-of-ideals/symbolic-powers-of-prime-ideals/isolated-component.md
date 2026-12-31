@@ -6,16 +6,14 @@ radicals, the component with radical $P$ is $P^{(n)}$. It is independent of the
 chosen decomposition. Moreover, $P^{(n)}$ is the least $P$-primary ideal containing
 $P^n$: any $P$-primary ideal that contains $P^n$ also contains $P^{(n)}$.
 
-## Depends on
+Both statements hold in every commutative ring with identity, Noetherian or not. The
+first one is about finite decompositions and does not claim that $P^n$ has one. The
+extension to rings that are not Noetherian is derived here.
 
-- [The symbolic power of a prime ideal](symbolic-power.md)
-- [Positive symbolic powers are primary and localize to ordinary powers](primary-and-localized.md)
+## Informally uses
+
 - [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Radical of an ideal](../radical-of-ideal.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../../noetherian-and-artinian-rings/lasker-noether-theorem.md)
-
-## Proof depends on
-
 - [Membership in the saturation](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../../../../noetherian-and-artinian-rings/associated-primes-of-modules/minimal-primes-associated.md)
