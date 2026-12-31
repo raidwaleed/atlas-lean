@@ -110,8 +110,11 @@ def QLambda (M : MDP S A ℝ) (γ lam : ℝ) (π μ : StochasticPolicy S A) (F U
 /-! ### Affine changes of variable -/
 
 omit [Fintype S] [Fintype A] in
--- `z ↦ (z - r)/γ` maps Lebesgue measure to `γ` times Lebesgue measure.
-private lemma map_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
+/-- **An affine map scales Lebesgue measure: for real numbers $r$ and $\gamma > 0$, the image of
+Lebesgue measure under $z \mapsto (z - r)/\gamma$ is $\gamma$ times Lebesgue measure.**
+
+Source: derived here. -/
+lemma map_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
     Measure.map (fun z : ℝ => (z - r) / γ) volume = ENNReal.ofReal γ • volume := by
   have h : (fun z : ℝ => (z - r) / γ) = (fun z => γ⁻¹ * z) ∘ (fun z => z + -r) := by
     funext z
