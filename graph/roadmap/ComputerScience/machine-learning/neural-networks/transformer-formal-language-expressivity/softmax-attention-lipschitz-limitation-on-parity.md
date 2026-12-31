@@ -1,36 +1,32 @@
 # Lipschitz sensitivity limitation of softmax transformers
 
-In a fixed-depth bounded-Lipschitz softmax transformer with full-row attention, flipping a single input symbol perturbs the last activation vector by $O(1/n)$; Hahn derives that such transformers cannot predict Parity asymptotically better than unigram chance.
+In a softmax transformer satisfying the assumptions below, flipping one bit **before the final position** of a string of length $n$ changes the last activation by at most $C/n$.
 
-Consider a fixed-depth ($L \ge 1$) softmax transformer encoder over $\{0, 1\}^n$ with $H \ge 1$ heads per layer, bounded token and positional embeddings, bounded-Lipschitz position-wise feed-forward maps and layer normalizations, and attention logits bounded in magnitude independently of input length $n$. Attention is softmax over the full row (Hahn's model), and $y^{(L)}_n(w) \in \mathbb{R}^d$ denotes the last-layer activation vector at the final position $n$.
+Fix [Hahn's transformer](../transformer-recognizers/hahn-transformers/hahn-transformer.md) with $L$ layers, $H$ heads per layer, embedding dimension $k$ and activation dimension $m$, where $L,H,k,m$ are nonnegative integers. Each head averages the previous layer's activations using softmax weights over the full row. For a binary string $w$ of length $n \ge 1$, with no end-of-sequence symbol appended, let $y^{(L)}_n(w) \in \mathbb{R}^m$ be the activation at the final position after $L$ layers. Use the sup norm throughout. Assume that:
 
-1. **Single-symbol stability of the last activation (Hahn, Lemma 5).** There exists a constant $C > 0$, independent of $n$, such that for any two strings $w, w' \in \{0, 1\}^n$ differing only at a single coordinate $k < n$ (distinct from the final position $n$, whose own embedding enters directly via the residual stream),
+- The positional embeddings are bounded, and the map combining the symbol and positional embeddings into the initial activation is continuous.
+- For every layer $\ell$ and head $h$, the attention score function $f^{\mathrm{att}}_{\ell,h} : \mathbb{R}^m \times \mathbb{R}^m \to \mathbb{R}$ is locally Lipschitz jointly in the two activations. No separate bound on the logits is assumed.
+- The activation map shared by all layers is locally Lipschitz jointly in the previous activation and the $H$ head outputs.
 
-    $$
-    \bigl\|y^{(L)}_n(w) - y^{(L)}_n(w')\bigr\| \le \frac{C}{n}.
-    $$
+**Single-symbol stability of the last activation.** There is a constant $C > 0$ depending only on the transformer with the following property. Let $w,w' \in \{0,1\}^n$ agree outside a position $1 \le j < n$ (there is no such position when $n=1$). Then
 
-    A scalar output $T(w) = r(y^{(L)}_n(w))$ inherits the bound $|T(w) - T(w')| \le \mathrm{Lip}(r)\, C / n$ when the output map $r$ is Lipschitz.
+$$
+\bigl\lVert y^{(L)}_n(w) - y^{(L)}_n(w')\bigr\rVert_\infty \le \frac{C}{n}.
+$$
 
-2. **Asymptotic cross-entropy limitations (Hahn, Theorem 6).** Under the next-symbol prediction distributions of Hahn (2020, Section 6), as $n \to \infty$ such transformers cannot predict $\mathrm{PARITY}$ better than the unigram baseline, and that on $\mathrm{Dyck}_2$ their cross-entropy stays at least a positive constant above the optimal entropy. This is a limitation on attainable prediction, not equality for every parameter setting.
+For every $K \ge 0$ and every $K$-Lipschitz readout $r : \mathbb{R}^m \to \mathbb{R}$, the same $C$ gives
+
+$$
+\bigl|r(y^{(L)}_n(w)) - r(y^{(L)}_n(w'))\bigr| \le \frac{K C}{n}.
+$$
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
+The sensitivity bounds do not address next-symbol prediction. In the setting of Hahn (2020, Section 6, Theorem 6) (not read; unverified), the separate prediction claims are that as $n \to \infty$ the transformer cannot beat the unigram baseline on $\mathrm{PARITY}$ and its cross-entropy on $\mathrm{Dyck}_2$ exceeds the optimal entropy by at least a fixed positive amount. These limits concern the best attainable performance, not equality for every parameter setting.
+
 - Hahn, Theorem 6, as printed: "As $n \to \infty$, cross-entropy on predicting the next symbol converges to unigram chance level (Parity), or is at least separated from the optimal cross-entropy by some constant $\epsilon > 0$ (2Dyck)." It is printed as a convergence statement.
-
-## Depends on
-
-- [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
-- [Single-head scaled dot-product attention](../../attention-and-low-rank-adaptation/softmax-attention-basics/attn.md)
-- [Hahn's transformer](../transformer-recognizers/hahn-transformers/hahn-transformer.md)
-- [Hahn's attention modes](../transformer-recognizers/hahn-transformers/hahn-attention.md)
-- [Activations of Hahn's transformer](../transformer-recognizers/hahn-transformers/activations.md)
-
-## Proof depends on
-
-- [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
-- [Single-head scaled dot-product attention](../../attention-and-low-rank-adaptation/softmax-attention-basics/attn.md)
-- [Attention weights of Hahn's models](../transformer-recognizers/hahn-transformers/weights.md)
 
 ## Sources
 
