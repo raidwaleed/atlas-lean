@@ -10,7 +10,7 @@ is Hayman admissible at infinity.
 
 ## Depends on
 
-- [Hayman admissibility for entire functions](entire-hayman-admissibility.md): the capture, locality, and decay conditions at infinite radius
+- [Hayman admissibility for entire functions](../../is-entire-hayman-admissible.md): the capture, locality, and decay conditions at infinite radius
 
 ## Proof depends on
 

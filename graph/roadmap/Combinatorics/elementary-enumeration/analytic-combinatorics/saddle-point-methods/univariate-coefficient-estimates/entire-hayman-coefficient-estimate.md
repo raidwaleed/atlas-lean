@@ -10,7 +10,7 @@ $$[z^n]G(z)\sim\frac{G(r_n)}{r_n^n\sqrt{2\pi b(r_n)}}\qquad(n\to\infty).$$
 
 ## Depends on
 
-- [Hayman admissibility for entire functions](entire-hayman-admissibility.md)
+- [Hayman admissibility for entire functions](../../is-entire-hayman-admissible.md)
 - [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
 - [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md)
 
