@@ -11,6 +11,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Straight-line transducer constraints](straight-line-transducer-expspace/README.md)
 - [Straight-line constraints with length and character constraints](straight-line-constraints-with-length-and-character-constraints.md)
 - [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
+- [replaceAll of a single letter multiplies unary words](replaceall-of-a-letter-multiplies-unary-words.md)
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
 - [replaceAll with variable patterns is undecidable](replaceall-with-variable-patterns-is-undecidable.md)
 - [Straight-line replaceAll with regular patterns is in EXPSPACE](straight-line-replaceall-with-regular-patterns-is-in-expspace.md)

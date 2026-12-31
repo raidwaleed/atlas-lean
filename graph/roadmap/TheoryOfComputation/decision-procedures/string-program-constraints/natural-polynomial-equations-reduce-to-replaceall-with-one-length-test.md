@@ -19,10 +19,16 @@ and every choice of words in $a^*$ for the source variables extends to exactly o
 ## Proof depends on
 
 - [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
+- [replaceAll of a single letter multiplies unary words](replaceall-of-a-letter-multiplies-unary-words.md): $\mathrm{replaceAll}(a^k,a,a^l)=a^{kl}$, for the products in $f$ and $g$.
+- Every polynomial with natural coefficients is a finite sum of monomials $c\,x_1^{e_1}\cdots x_n^{e_n}$ with natural $c$; concatenation of words of $a^*$ adds lengths, $a^pa^q=a^{p+q}$ (plain text).
+- A word over $\{a\}$ or with $x\in a^*$ is $a^p$ for a unique $p\ge0$, its length is $p$ and its number of letters $a$ is $p$ (plain text).
+- In a straight-line constraint, the assigned variables are determined one after another in assignment order, so an assignment of the source variables extends to at most one, and in fact exactly one, satisfying assignment (plain text, by induction on the assignment order).
+- For every $p\ge0$, including $p=0$, the word $a^p\sharp$ has the letter $\sharp$ exactly at position $p+1$, its last position (plain text).
+- For $p,q\ge1$, the word $a^p$ occurs in $a^q$ exactly when $p\le q$, and then first at position $1$; the padding $u=a\circ y$ makes both words of the indexOf test nonempty (plain text).
 
 ## Expansion
 
-A good expansion gives a page to the product of two words of $a^*$ as $\mathrm{replaceAll}(a^k,a,a^l)=a^{kl}$.
+- Formalize the reduction from polynomial equations over the natural numbers to replaceAll with one length, character or indexOf test.
 
 ## Sources
 
