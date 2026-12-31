@@ -133,37 +133,16 @@ end NonVanishing
 
 /-! ### Reduced fractions -/
 
+/-- On a complex scheme with a complex analytic manifold structure of dimension `d`, the
+preferred chart at `y` expressed in the product coordinates of `ℂᵈ`. -/
+private def coordChart (y : space X) : OpenPartialHomeomorph (space X) (Fin d → ℂ) :=
+  (chartAt (CoordinateSpace d) y).transHomeomorph (EuclideanSpace.equiv (Fin d) ℂ).toHomeomorph
+
 /-- The coordinates of a point in the preferred chart at `y`. -/
-private def crd (y q : space X) : Fin d → ℂ :=
-  EuclideanSpace.equiv (Fin d) ℂ (chartAt (CoordinateSpace d) y q)
+private def crd (y q : space X) : Fin d → ℂ := coordChart y q
 
 /-- The point with given coordinates in the preferred chart at `y`. -/
-private def pt (y : space X) (z : Fin d → ℂ) : space X :=
-  (chartAt (CoordinateSpace d) y).symm ((EuclideanSpace.equiv (Fin d) ℂ).symm z)
-
-private theorem pt_crd (y : space X) {q : space X}
-    (hq : q ∈ (chartAt (CoordinateSpace d) y).source) : pt y (crd (d := d) y q) = q := by
-  rw [pt, crd, ContinuousLinearEquiv.symm_apply_apply, OpenPartialHomeomorph.left_inv _ hq]
-
-private theorem tendsto_crd (y : space X) :
-    Tendsto (crd (d := d) y) (𝓝 y) (𝓝 (crd (d := d) y y)) :=
-  ((EuclideanSpace.equiv (Fin d) ℂ).continuous.tendsto _).comp
-    ((chartAt (CoordinateSpace d) y).continuousAt (mem_chart_source _ y))
-
-private theorem tendsto_pt (y : space X) :
-    Tendsto (pt (d := d) y) (𝓝 (crd (d := d) y y)) (𝓝 y) := by
-  have h₁ : (EuclideanSpace.equiv (Fin d) ℂ).symm (crd (d := d) y y) =
-      chartAt (CoordinateSpace d) y y := by
-    rw [crd, ContinuousLinearEquiv.symm_apply_apply]
-  have h₂ := (chartAt (CoordinateSpace d) y).continuousAt_symm
-    ((chartAt (CoordinateSpace d) y).map_source (mem_chart_source _ y))
-  have h₃ : Tendsto (chartAt (CoordinateSpace d) y).symm (𝓝 (chartAt (CoordinateSpace d) y y))
-      (𝓝 y) := by
-    have h₄ := h₂.tendsto
-    rwa [(chartAt (CoordinateSpace d) y).left_inv (mem_chart_source _ y)] at h₄
-  refine h₃.comp ?_
-  rw [← h₁]
-  exact (EuclideanSpace.equiv (Fin d) ℂ).symm.continuous.tendsto _
+private def pt (y : space X) (z : Fin d → ℂ) : space X := (coordChart y).symm z
 
 private theorem analyticAt_comp_pt {y : space X} {N : Opens (space X)} (hy : y ∈ N)
     {w : space X → ℂ} (hw : HolOn X d N w) :
@@ -198,19 +177,29 @@ private def toGerm {y : space X} {N : Opens (space X)} (hy : y ∈ N) {w : space
   ⟨((fun z ↦ w (pt (d := d) y z)) : Germ (𝓝 (crd (d := d) y y)) ℂ), _, analyticAt_comp_pt hy hw,
     rfl⟩
 
-private theorem coe_toGerm {y : space X} {N : Opens (space X)} (hy : y ∈ N) {w : space X → ℂ}
-    (hw : HolOn X d N w) : (toGerm hy hw : Germ (𝓝 (crd (d := d) y y)) ℂ) =
-      ((fun z ↦ w (pt (d := d) y z)) : (Fin d → ℂ) → ℂ) := by
-  rw [toGerm]
-
 /-- An equality of germs gives an equality of functions near the point. -/
-private theorem eventually_eq_of_germ {y : space X} {W W' : (Fin d → ℂ) → ℂ}
-    (h : (W : Germ (𝓝 (crd (d := d) y y)) ℂ) = W') : ∀ᶠ q in 𝓝 y, W (crd y q) = W' (crd y q) :=
-  (tendsto_crd y).eventually (Germ.coe_eq.1 h)
+private theorem eventually_eq_of_germ {y : space X} {W : (Fin d → ℂ) → ℂ} {w : space X → ℂ}
+    (h : (W : Germ (𝓝 (crd (d := d) y y)) ℂ) = (w ∘ pt y : (Fin d → ℂ) → ℂ)) :
+    ∀ᶠ q in 𝓝 y, w q = W (crd y q) := by
+  let e := coordChart (d := d) y
+  have hy : y ∈ e.source := mem_chart_source _ y
+  have he : W =ᶠ[𝓝 (e y)] w ∘ e.symm := Germ.coe_eq.1 h
+  filter_upwards [(e.continuousAt hy).tendsto.eventually he, e.eventually_left_inverse hy]
+    with q hq hq'
+  exact (congrArg w hq').symm.trans hq.symm
 
-private theorem eventually_pt_crd (y : space X) : ∀ᶠ q in 𝓝 y, pt y (crd (d := d) y q) = q :=
-  Filter.mem_of_superset ((chartAt (CoordinateSpace d) y).open_source.mem_nhds
-    (mem_chart_source _ y)) fun _ hq ↦ pt_crd y hq
+/-- On the complex points of a scheme with a complex manifold structure of dimension `d`, let
+`w` be holomorphic on an open neighbourhood `N` of `y`. If `A` and `B` represent holomorphic germs
+`a` and `b` at the coordinates of `y` and their product is the germ of `w` in this chart, then
+`w` agrees near `y` with the product of `A` and `B` evaluated in these coordinates. -/
+private theorem eventually_mul_of_germ {y : space X} {A B : (Fin d → ℂ) → ℂ}
+    {a b : holomorphicGermsAt (crd (d := d) y y)} (hA : (A : Germ _ ℂ) = a.val)
+    (hB : (B : Germ _ ℂ) = b.val) {N : Opens (space X)} {hy : y ∈ N} {w : space X → ℂ}
+    {hw : HolOn X d N w} (h : a * b = toGerm hy hw) :
+    ∀ᶠ q in 𝓝 y, w q = A (crd y q) * B (crd y q) := by
+  refine eventually_eq_of_germ (W := A * B) ?_
+  rw [Germ.coe_mul, hA, hB]
+  exact congrArg Subtype.val h
 
 /-- **Reduced fractions.** Let `u` and `v` be holomorphic near a point, with `v` not zero near the
 point. After division by a common factor, every holomorphic function `c` with `c * u` divisible
@@ -225,13 +214,9 @@ theorem exists_reduced_fraction {y : space X} {O : Opens (space X)} (hy : y ∈ 
           y ∈ N' ∧ HolOn X d N' e ∧ ∀ q ∈ N', c q = h q * e q := by
   have hV : toGerm hy hv ≠ 0 := by
     intro h₀
-    have h₁ : ((fun z ↦ v (pt (d := d) y z)) : Germ (𝓝 (crd (d := d) y y)) ℂ) =
-        ((fun _ ↦ 0 : (Fin d → ℂ) → ℂ) : Germ (𝓝 (crd (d := d) y y)) ℂ) :=
-      (coe_toGerm hy hv).symm.trans (congrArg Subtype.val h₀)
-    refine hv₀ ?_
-    filter_upwards [eventually_eq_of_germ h₁, eventually_pt_crd (d := d) y] with q hq hq'
-    rw [hq'] at hq
-    exact fun h ↦ h hq
+    have hz := eventually_eq_of_germ (y := y) (d := d) (w := v) (W := 0)
+      (congrArg Subtype.val h₀.symm)
+    exact hv₀ (hz.mono fun _ hq h ↦ h hq)
   obtain ⟨h₀, t₀, g₀, hrel, hgh, hgt⟩ :=
     UniqueFactorizationMonoid.exists_reduced_factors _ hV (toGerm hy hu)
   have hg₀ : g₀ ≠ 0 := fun h ↦ hV (by rw [← hgh, h, zero_mul])
@@ -241,33 +226,21 @@ theorem exists_reduced_fraction {y : space X} {O : Opens (space X)} (hy : y ∈ 
   obtain ⟨Nh, hyh, hNh⟩ := exists_holOn_comp_crd hHa
   obtain ⟨Nt, hyt, hNt⟩ := exists_holOn_comp_crd hTa
   obtain ⟨Ng, hyg, hNg⟩ := exists_holOn_comp_crd hGa
-  have h₁ : ∀ᶠ q in 𝓝 y, G (crd y q) * H (crd y q) = v (pt y (crd (d := d) y q)) := by
-    refine eventually_eq_of_germ (W := G * H) (W' := fun z ↦ v (pt (d := d) y z)) ?_
-    rw [Germ.coe_mul, hG, hH, ← coe_toGerm hy hv, ← hgh]
-    rfl
-  have h₂ : ∀ᶠ q in 𝓝 y, G (crd y q) * T (crd y q) = u (pt y (crd (d := d) y q)) := by
-    refine eventually_eq_of_germ (W := G * T) (W' := fun z ↦ u (pt (d := d) y z)) ?_
-    rw [Germ.coe_mul, hG, hT, ← coe_toGerm hy hu, ← hgt]
-    rfl
-  obtain ⟨S, hS, hSo, hyS⟩ := _root_.mem_nhds_iff.1 (h₁.and (h₂.and (eventually_pt_crd (d := d) y)))
+  obtain ⟨S, hS, hSo, hyS⟩ := _root_.mem_nhds_iff.1
+    ((eventually_mul_of_germ hG hT hgt).and (eventually_mul_of_germ hG hH hgh))
   let U : Opens (space X) := (Nh ⊓ (Nt ⊓ Ng)) ⊓ ⟨S, hSo⟩
   have hUh : (U : Set (space X)) ⊆ Nh := fun q hq ↦ hq.1.1
   have hUt : (U : Set (space X)) ⊆ Nt := fun q hq ↦ hq.1.2.1
   have hUg : (U : Set (space X)) ⊆ Ng := fun q hq ↦ hq.1.2.2
   refine ⟨U, fun q ↦ G (crd y q), fun q ↦ T (crd y q), fun q ↦ H (crd y q),
-    ⟨⟨hyh, hyt, hyg⟩, hyS⟩, hNg.mono hUg, hNt.mono hUt, hNh.mono hUh, fun q hq ↦ ?_,
+    ⟨⟨hyh, hyt, hyg⟩, hyS⟩, hNg.mono hUg, hNt.mono hUt, hNh.mono hUh, fun _ hq ↦ hS hq.2,
     fun N c s hyN hc hs hcs ↦ ?_⟩
-  · obtain ⟨h₃, h₄, h₅⟩ := hS hq.2
-    rw [h₅] at h₃ h₄
-    exact ⟨h₄.symm, h₃.symm⟩
   · -- Cancel the common factor in the ring of germs.
     have h₃ : toGerm hyN hc * toGerm hy hu = toGerm hyN hs * toGerm hy hv := by
-      refine Subtype.ext ?_
-      rw [Subring.coe_mul, Subring.coe_mul, coe_toGerm, coe_toGerm, coe_toGerm, coe_toGerm,
-        ← Germ.coe_mul, ← Germ.coe_mul]
-      refine Germ.coe_eq.2 ?_
-      filter_upwards [(tendsto_pt (d := d) y).eventually (N.2.mem_nhds hyN)] with z hz
-      exact hcs _ hz
+      let e := coordChart (d := d) y
+      refine Subtype.ext (Germ.coe_eq (f := (c * u) ∘ e.symm) (g := (s * v) ∘ e.symm) |>.2 ?_)
+      exact ((e.tendsto_symm (mem_chart_source _ y)).eventually (N.2.mem_nhds hyN)).mono
+        fun _ hz ↦ hcs _ hz
     have h₄ : toGerm hyN hc * t₀ = toGerm hyN hs * h₀ := by
       refine mul_left_cancel₀ hg₀ ?_
       rw [mul_left_comm, hgt, h₃, mul_left_comm, hgh]
@@ -275,18 +248,8 @@ theorem exists_reduced_fraction {y : space X} {O : Opens (space X)} (hy : y ∈ 
       hrel.dvd_of_dvd_mul_right (h₄ ▸ dvd_mul_left _ _)
     obtain ⟨E, hEa, hE⟩ := e₀.2
     obtain ⟨Ne, hye, hNe⟩ := exists_holOn_comp_crd hEa
-    have h₅ : ∀ᶠ q in 𝓝 y, H (crd y q) * E (crd y q) = c (pt y (crd (d := d) y q)) := by
-      refine eventually_eq_of_germ (W := H * E) (W' := fun z ↦ c (pt (d := d) y z)) ?_
-      rw [Germ.coe_mul, hH, hE, ← coe_toGerm hyN hc, he₀]
-      rfl
-    obtain ⟨S', hS', hSo', hyS'⟩ :=
-      _root_.mem_nhds_iff.1 (h₅.and (eventually_pt_crd (d := d) y))
-    refine ⟨Ne ⊓ ⟨S', hSo'⟩, fun q ↦ E (crd y q), ⟨hye, hyS'⟩,
-      hNe.mono (N' := ((Ne ⊓ ⟨S', hSo'⟩ : Opens (space X)) : Set (space X)))
-        (show ((Ne ⊓ ⟨S', hSo'⟩ : Opens (space X)) : Set (space X)) ⊆ Ne from fun q hq ↦ hq.1),
-      fun q hq ↦ ?_⟩
-    obtain ⟨h₆, h₇⟩ := hS' hq.2
-    rw [h₇] at h₆
-    exact h₆.symm
+    obtain ⟨S', hS', hSo', hyS'⟩ := _root_.mem_nhds_iff.1 (eventually_mul_of_germ hH hE he₀.symm)
+    exact ⟨Ne ⊓ ⟨S', hSo'⟩, fun q ↦ E (crd y q), ⟨hye, hyS'⟩,
+      hNe.mono fun _ hq ↦ hq.1, fun _ hq ↦ hS' hq.2⟩
 
 end MathlibExt.AlgebraicGeometry.AnalyticFunctionSheaf
