@@ -69,18 +69,12 @@ private theorem ECtxTy.of_plug :
     ∀ (E : ECtx Op) {Γ : List (VTy Op)} {c : Comp Op} {C : CTy Op},
       HasCTy sig Γ (E.plug c) C → ∃ C₀, HasCTy sig Γ c C₀ ∧ ECtxTy sig Γ E C₀ C
   | .hole, _, _, C, h => ⟨C, h, .hole⟩
-  | .bindF E c₂, Γ, c, _, h => by
-    change HasCTy sig Γ (.bind (E.plug c) c₂) _ at h
-    cases h with
-    | bind h₁ h₂ =>
-      obtain ⟨C₀, hc, hE⟩ := ECtxTy.of_plug E h₁
-      exact ⟨C₀, hc, .bindF hE h₂⟩
-  | .handleF cr cls E, Γ, c, _, h => by
-    change HasCTy sig Γ (.handle (.hdl cr cls) (E.plug c)) _ at h
-    cases h with
-    | handle hh hc =>
-      obtain ⟨C₀, hc₀, hE⟩ := ECtxTy.of_plug E hc
-      exact ⟨C₀, hc₀, .handleF hE hh⟩
+  | .bindF E _, _, _, _, .bind h₁ h₂ =>
+    let ⟨C₀, hc, hE⟩ := ECtxTy.of_plug E h₁
+    ⟨C₀, hc, .bindF hE h₂⟩
+  | .handleF _ _ E, _, _, _, .handle hh hc =>
+    let ⟨C₀, hc₀, hE⟩ := ECtxTy.of_plug E hc
+    ⟨C₀, hc₀, .handleF hE hh⟩
 
 /-- An operation of the hole's effect set that no handler of the context handles lies in the
 context's effect set. -/
@@ -129,10 +123,7 @@ private theorem ECtxTy.ren {Γ Γ' : List (VTy Op)} {E : ECtx Op} {C₀ C : CTy 
   induction hE with
   | hole => exact .hole
   | bindF _ h₂ ih =>
-    refine .bindF ih (HasCTy.ren h₂ fun i T hi => ?_)
-    cases i with
-    | zero => exact hi
-    | succ i => exact hρ i T hi
+    exact .bindF ih (HasCTy.ren h₂ fun | 0, _, hi => hi | i + 1, T, hi => hρ i T hi)
   | handleF _ hh ih => exact .handleF ih (HasVTy.ren hh hρ)
 
 /-- The first clause for `o` of typed operation clauses has the clause type of `o`, whether or not
@@ -140,19 +131,12 @@ later clauses for `o` follow. -/
 private theorem HasClauses.lookup {Γ : List (VTy Op)} {B : VTy Op} {Δ' : Finset Op} :
     ∀ {cls : List (Op × Comp Op)}, HasClauses sig Γ cls B Δ' → ∀ {o : Op} {c : Comp Op},
       cls.lookup o = some c → HasCTy sig (.fn (sig o).2 B Δ' :: (sig o).1 :: Γ) c ⟨B, Δ'⟩
-  | [], _, _, _, h => by simp at h
-  | (o', c') :: cls, hcls, o, c, h => by
-    cases hcls with
-    | cons hc hcls =>
-      by_cases ho : o = o'
-      · subst ho
-        simp only [List.lookup_cons, beq_self_eq_true, Option.some.injEq] at h
-        subst h
-        exact hc
-      · have hb : (o == o') = false := beq_false_of_ne ho
-        have h' : cls.lookup o = some c := by
-          simpa only [List.lookup_cons, hb] using h
-        exact HasClauses.lookup hcls h'
+  | (o', c') :: cls, .cons hc hcls, o, c, h => by
+    by_cases ho : o = o'
+    · subst ho
+      simp only [List.lookup_cons, beq_self_eq_true, Option.some.injEq] at h
+      exact h ▸ hc
+    · exact HasClauses.lookup hcls (by simpa [List.lookup_cons, beq_false_of_ne ho] using h)
 
 /-- **Preservation.** A step preserves the type of a computation in every context. This is an
 open-context analogue of preservation in Bauer and Pretnar 2014, Theorem 4.1, which is stated
@@ -160,69 +144,35 @@ for closed computations. -/
 theorem HasCTy.preservation {Γ : List (VTy Op)} {c c' : Comp Op} {C : CTy Op}
     (h : HasCTy sig Γ c C) (hs : Step c c') : HasCTy sig Γ c' C := by
   induction hs generalizing C with
-  | appLam =>
-    cases h with
-    | app hv hw =>
-      cases hv with
-      | lam hc => exact hc.inst hw
-  | iteTrue =>
-    cases h with
-    | ite _ h₁ _ => exact h₁
-  | iteFalse =>
-    cases h with
-    | ite _ _ h₂ => exact h₂
-  | bindRet =>
-    cases h with
-    | bind h₁ h₂ =>
-      cases h₁ with
-      | ret hv => exact h₂.inst hv
-  | handleRet =>
-    cases h with
-    | handle hh hc =>
-      cases hh with
-      | hdl hr _ _ =>
-        cases hc with
-        | ret hv => exact hr.inst hv
-  | handleOp hlook _ =>
-    cases h with
-    | handle hh hc =>
-      obtain ⟨C₀, hop, hE₀⟩ := ECtxTy.of_plug _ hc
-      cases hop with
-      | op _ hv =>
-        cases hh with
-        | hdl hr hcls hΔ =>
-          exact (hcls.lookup hlook).inst₂ hv
-            (.lam (.handle (HasVTy.ren (.hdl hr hcls hΔ) fun _ _ hi => hi)
-              ((hE₀.ren (Γ' := _ :: Γ) (ρ := (· + 1)) fun _ _ hi => hi).plug
-                (.ret (.var rfl)))))
-  | bindCong _ ih =>
-    cases h with
-    | bind h₁ h₂ => exact .bind (ih h₁) h₂
-  | handleCong _ ih =>
-    cases h with
-    | handle hh hc => exact .handle hh (ih hc)
+  | appLam => match h with | .app (.lam hc) hw => exact hc.inst hw
+  | iteTrue => match h with | .ite _ h₁ _ => exact h₁
+  | iteFalse => match h with | .ite _ _ h₂ => exact h₂
+  | bindRet => match h with | .bind (.ret hv) h₂ => exact h₂.inst hv
+  | handleRet => match h with | .handle (.hdl hr _ _) (.ret hv) => exact hr.inst hv
+  | handleOp hlook _ => match h with
+    | .handle hh@(.hdl _ hcls _) hc =>
+      match ECtxTy.of_plug _ hc with
+      | ⟨_, .op _ hv, hE₀⟩ =>
+        exact (hcls.lookup hlook).inst₂ hv
+          (.lam (.handle (HasVTy.ren hh fun _ _ hi => hi)
+            ((hE₀.ren (Γ' := _ :: Γ) (ρ := (· + 1)) fun _ _ hi => hi).plug (.ret (.var rfl)))))
+  | bindCong _ ih => match h with | .bind h₁ h₂ => exact .bind (ih h₁) h₂
+  | handleCong _ ih => match h with | .handle hh hc => exact .handle hh (ih hc)
 
 /-- A closed value of a function type is a function. -/
 private theorem HasVTy.eq_lam_of_closed {v : Val Op} {A B : VTy Op} {Δ : Finset Op}
     (h : HasVTy sig [] v (.fn A B Δ)) : ∃ c, v = .lam c := by
-  cases h with
-  | var hi => simp at hi
-  | lam _ => exact ⟨_, rfl⟩
+  cases h <;> first | contradiction | simp
 
 /-- A closed value of type `bool` is `true` or `false`. -/
 private theorem HasVTy.eq_tt_or_eq_ff_of_closed {v : Val Op} (h : HasVTy sig [] v .bool) :
     v = .tt ∨ v = .ff := by
-  cases h with
-  | var hi => simp at hi
-  | tt => exact .inl rfl
-  | ff => exact .inr rfl
+  cases h <;> first | contradiction | simp
 
 /-- A closed value of a handler type is a handler literal. -/
 private theorem HasVTy.eq_hdl_of_closed {v : Val Op} {A B : VTy Op} {Δ Δ' : Finset Op}
     (h : HasVTy sig [] v (.hand A Δ B Δ')) : ∃ cr cls, v = .hdl cr cls := by
-  cases h with
-  | var hi => simp at hi
-  | hdl _ _ _ => exact ⟨_, _, rfl⟩
+  cases h <;> first | contradiction | simp
 
 /-- **Progress.** A closed typed computation is an answer or takes a step (Bauer and Pretnar
 2014, Theorem 4.1). -/
@@ -259,26 +209,24 @@ theorem HasCTy.progress {c : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C) :
 /-- **Progress for closed pure computations.** A closed computation of type `A ! ∅` returns a
 value or takes a step (Pretnar 2015, Theorem 4.2, at the empty effect set). -/
 theorem HasCTy.progress_pure {c : Comp Op} {A : VTy Op} (h : HasCTy sig [] c ⟨A, ∅⟩) :
-    (∃ v, c = .ret v) ∨ ∃ c', Step c c' := by
-  rcases HasCTy.progress h with ha | hs
-  · exact .inl (HasCTy.ret_of_answer h ha)
-  · exact .inr hs
+    (∃ v, c = .ret v) ∨ ∃ c', Step c c' :=
+  (HasCTy.progress h).imp_left (HasCTy.ret_of_answer h)
 
 /-- **Closed typed computations reach only answers or reducible computations.** Every
 computation reachable from a closed typed computation is an answer or takes a step; this is the
 type-safety schema at progress and preservation. -/
 theorem final_or_step {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
-    (hr : Relation.ReflTransGen Step c c') : c'.Answer ∨ ∃ c'', Step c' c'' := by
-  exact TypeSafety.final_or_step_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
-    (fun hs => HasCTy.progress hs) (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
+    (hr : Relation.ReflTransGen Step c c') : c'.Answer ∨ ∃ c'', Step c' c'' :=
+  TypeSafety.final_or_step_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
+    HasCTy.progress (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
 
 /-- **Closed typed computations never get stuck.** No computation reachable from a closed typed
 computation is a normal form that is not an answer; this is the type-safety schema at progress
 and preservation. -/
 theorem not_stuck {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
-    (hr : Relation.ReflTransGen Step c c') : ¬ (¬ c'.Answer ∧ Relation.Normal Step c') := by
-  exact TypeSafety.not_stuck_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
-    (fun hs => HasCTy.progress hs) (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
+    (hr : Relation.ReflTransGen Step c c') : ¬ (¬ c'.Answer ∧ Relation.Normal Step c') :=
+  TypeSafety.not_stuck_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
+    HasCTy.progress (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
 
 /-- **Terminating closed pure computations return a typed value.** If a closed computation of type
 `A ! ∅` reaches a normal form, that normal form returns a closed value of type `A` (Bauer and
@@ -291,9 +239,7 @@ theorem ret_of_normal_pure {c c' : Comp Op} {A : VTy Op} (h : HasCTy sig [] c �
     induction hr with
     | refl => exact h
     | tail _ hs ih => exact ih.preservation hs
-  rcases HasCTy.progress_pure hc' with ⟨v, rfl⟩ | hs
-  · cases hc' with
-    | ret hv => exact ⟨v, rfl, hv⟩
-  · exact absurd hs hn
+  obtain ⟨v, rfl⟩ := (HasCTy.progress_pure hc').resolve_right hn
+  match hc' with | .ret hv => exact ⟨v, rfl, hv⟩
 
 end Cslib.Languages.LambdaCalculus.EffectHandlers
