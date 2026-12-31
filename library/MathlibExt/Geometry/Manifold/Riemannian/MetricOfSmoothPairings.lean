@@ -112,7 +112,7 @@ variable [T2Space M] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)] in
 /-- A section that is `C^n` on an open set `U` agrees near each point of `U` with a global `C^n`
 section, namely its product with a smooth bump function supported in `U`. -/
-private theorem exists_contMDiffSection_eventuallyEq {s : (x : M) → V x} {U : Set M}
+theorem exists_contMDiffSection_eventuallyEq {s : (x : M) → V x} {U : Set M}
     (hU : IsOpen U) (hs : CMDiff[U] n (T% s)) {x₀ : M} (hx₀ : x₀ ∈ U) :
     ∃ S : Cₛ^n⟮I; F, V⟯, ∀ᶠ y in 𝓝 x₀, S y = s y := by
   obtain ⟨f, -, hf⟩ :=

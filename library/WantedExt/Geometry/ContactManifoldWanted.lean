@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.WeinsteinConjecture3DWanted
+public import MathlibExt.Geometry.WeinsteinConjecture3DDefs
 
 /-!
 # Contact manifolds, contact structures and contactomorphisms
