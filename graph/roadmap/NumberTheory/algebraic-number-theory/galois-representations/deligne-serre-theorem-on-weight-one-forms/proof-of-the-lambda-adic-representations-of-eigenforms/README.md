@@ -6,6 +6,9 @@ cuspidal eigenform or of an Eisenstein series; in the first case the representat
 primitive forms, and in the second it is the direct sum of two characters.
 
 - [Eigenforms are cuspidal or Eisenstein](eigenforms-are-cuspidal-or-eisenstein.md)
+- [Decomposition of cusp forms into dilates of primitive forms](primitive-form-decomposition-of-the-cusp-space.md)
+- [The coefficient field of a primitive form from primes away from a multiple of its level](coefficient-field-of-a-primitive-form.md)
+- [Extending a two-dimensional Galois representation to a larger completion](extending-scalars-in-two-dimensional-galois-representations.md)
 - [λ-adic representations attached to cuspidal eigenforms of weight at least two](lambda-adic-representations-of-cuspidal-eigenforms.md)
 - [An arithmetic Frobenius element raises roots of unity of order prime to p to the p-th power](arithmetic-frobenius-on-roots-of-unity.md)
 - [λ-adic representations attached to eigenforms of weight at least two](lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md)
