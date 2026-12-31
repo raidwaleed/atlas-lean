@@ -34,7 +34,7 @@ This is the network above with $b_{\alpha\gamma}$ and $\beta_{\alpha\gamma}$ hav
 - (A1) $\chi$ is bounded and Lipschitz with compact support in $(0, 1)$; the functions $\rho_x, \zeta_x$ are Lipschitz and bounded, and $\rho_x(v) \wedge \zeta_x(v) \ge \nu > 0$ for all $v$;
 - (A2) $S_\alpha(v) = C/(1 + e^{-\lambda(v - \delta)})$ with $C, \lambda, \delta > 0$, and $a^\alpha_r, a^\alpha_d > 0$;
 - (A3) $F_\alpha$ is continuous, one-sided Lipschitz in $v$ and Lipschitz in $q$: there are $L > 0$ and $M \ge 0$ with $\big(F_\alpha(t, v, q) - F_\alpha(t, v', q)\big)(v - v') \le L(v - v')^2 - M(v, v')(v - v')^2$ and $|F_\alpha(t, v, q) - F_\alpha(t, v, q')| \le L\|q - q'\|$ for $t \in [0, T]$;
-- (A4) the initial conditions are independent and identically distributed within each population, $V^\alpha_0$ has moments of every order, and $y^\alpha_0$ and the gating variables take values in $[0, 1]$.
+- (A4) the initial conditions are independent and identically distributed within each population, $V^\alpha_0$ and, in the FitzHugh–Nagumo network, $w^\alpha_0$ have moments of every order, and $y^\alpha_0$ and the gating variables take values in $[0, 1]$.
 
 The FitzHugh–Nagumo drift $F_\alpha(v, w) = -\tfrac13 v^3 + v - w$ satisfies (A3) with $L = 1$ and $M(v, v') = \tfrac13(|v| - |v'|)^2$.
 
