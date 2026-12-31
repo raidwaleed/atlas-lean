@@ -27,12 +27,18 @@ Bellman fixed point `policyValue` of `σ`.
 
 * `HistoryPolicy.ofStationary σ`: the policy that plays `σ` at the current state after every
   history, with every action available.
+* `HistoryPolicy.ofMarkov σ`: the policy that plays `σ t` at the current state after every
+  history of length `t`, with every action available; for a constant `σ` it is
+  `HistoryPolicy.ofStationary` (`HistoryPolicy.ofMarkov_const`).
 
 ## Main results
 
 * `HistoryPolicy.sum_law_succ_mul`: integrating a function of a history of `t + 1` transitions
   against the trajectory law first over the last next state, then over the last action, and then
   over the history of `t` transitions.
+* `HistoryPolicy.sum_law_zero_mul` and `HistoryPolicy.sum_ofMarkov_actionLaw_mul`: the law of
+  the histories with no transition is the point mass at the initial state, and the action law of
+  a Markov policy is a point mass.
 * `HistoryPolicy.sum_law_succ_toReal` and `HistoryPolicy.map_fst_law_succ`: the trajectory laws
   marginalize consistently: forgetting the last action and next state of a history of `t + 1`
   transitions gives the law of the history of `t` transitions.
@@ -74,6 +80,35 @@ theorem ofStationary_actionLaw (σ : S → A) (t : ℕ) (h : History S A t) :
     (ofStationary σ).actionLaw t h = PMF.pure (σ (History.last t h)) :=
   rfl
 
+/-- **The history-dependent policy of a deterministic Markov policy $\sigma$, with every action
+available in every state, puts mass $1$ on the action $\sigma_t(s_t)$ after any history of length
+$t$ ending in the state $s_t$.**
+
+Source: introduced here as notation. -/
+noncomputable def ofMarkov (σ : ℕ → S → A) : HistoryPolicy (fun _ : S => (Set.univ : Set A)) where
+  actionLaw t h := PMF.pure (σ t (History.last t h))
+  available_mass _ _ _ ha := (ha (Set.mem_univ _)).elim
+
+/-- **For a deterministic stationary policy $\sigma$, the history-dependent policy of the Markov
+policy that plays $\sigma$ at every time is the history-dependent policy that plays $\sigma$.**
+
+Source: derived here. -/
+theorem ofMarkov_const (σ : S → A) : ofMarkov (fun _ => σ) = ofStationary σ :=
+  rfl
+
+/-- **For a deterministic Markov policy $\sigma$ with finitely many actions, a time $t$, a history
+$x$ of length $t$ ending in the state $s_t$ and a real function $G$ of the actions, the sum of $G$
+weighted by the action law of the history-dependent policy of $\sigma$ after $x$ is
+$G(\sigma_t(s_t))$.**
+
+Source: derived here. -/
+theorem sum_ofMarkov_actionLaw_mul [Fintype A] (σ : ℕ → S → A) (t : ℕ) (x : History S A t)
+    (G : A → ℝ) :
+    ∑ a, ((ofMarkov σ).actionLaw t x a).toReal * G a = G (σ t (History.last t x)) := by
+  classical
+  change ∑ a, (PMF.pure (σ t (History.last t x)) a).toReal * G a = _
+  simp [PMF.pure_apply, apply_ite ENNReal.toReal]
+
 variable [Fintype S] [Fintype A] [DecidableEq S]
 variable {available : S → Set A} (M : MDP S A ℝ) (hM : M.Stochastic)
   (π : HistoryPolicy available) (s₀ : S)
@@ -99,6 +134,20 @@ theorem sum_law_succ_mul (t : ℕ) (F : History S A t → A → S → ℝ) :
         ∑ a, (π.actionLaw t x a).toReal * ∑ s, M.prob (History.last t x) a s * F x a s := by
   rw [Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun x _ => sum_law_succ_extend_mul M hM π s₀ t x (F x)
+
+/-- **For a stochastic Markov decision process with finitely many states and actions, a
+history-dependent randomized policy, an initial state $s_0$ and a real function $f$ of the states,
+the expectation of $f$ at the last state of a history with no transition, under the trajectory law
+from $s_0$, is $f(s_0)$.**
+
+Source: derived here. -/
+theorem sum_law_zero_mul (f : S → ℝ) :
+    ∑ x : History S A 0, (law M hM π s₀ 0 x).toReal * f (History.last 0 x) = f s₀ := by
+  have h : ∀ x : History S A 0, (law M hM π s₀ 0 x).toReal * f (History.last 0 x) =
+      if x = s₀ then f x else 0 := fun x => by
+    rw [law_toReal_apply, weight, factors, History.origin, History.last, List.prod_nil, mul_one,
+      ite_mul, one_mul, zero_mul]
+  simp only [h, Fintype.sum_ite_eq']
 
 /-- **Marginal consistency.** For a stochastic MDP with finitely many states and actions,
 summing the trajectory law over the last action and next state of a history of `t + 1`
@@ -130,18 +179,12 @@ private noncomputable def histpol2r_mean (σ : S → A) (f : S → ℝ) (s : S) 
 
 private theorem histpol2r_pure_sum {S A : Type u} [Fintype A] (σ : S → A) (t : ℕ)
     (x : History S A t) (G : A → ℝ) :
-    ∑ a, ((ofStationary σ).actionLaw t x a).toReal * G a = G (σ (History.last t x)) := by
-  classical
-  simp [PMF.pure_apply, apply_ite ENNReal.toReal]
+    ∑ a, ((ofStationary σ).actionLaw t x a).toReal * G a = G (σ (History.last t x)) :=
+  sum_ofMarkov_actionLaw_mul (fun _ => σ) t x G
 
 private theorem histpol2r_mean_zero (σ : S → A) (f : S → ℝ) (s : S) :
-    histpol2r_mean M hM σ f s 0 = f s := by
-  have hlaw (x : History S A 0) : (law M hM (ofStationary σ) s 0 x).toReal =
-      (ofStationary σ).weight M s 0 x := law_toReal_apply M hM (ofStationary σ) s 0 x
-  unfold histpol2r_mean
-  simp only [hlaw]
-  change ∑ x : S, ((if x = s then 1 else 0) * List.prod ([] : List ℝ)) * f x = f s
-  simp
+    histpol2r_mean M hM σ f s 0 = f s :=
+  sum_law_zero_mul M hM (ofStationary σ) s f
 
 private theorem histpol2r_mean_succ (σ : S → A) (f : S → ℝ) (s : S) (u : ℕ) :
     histpol2r_mean M hM σ f s (u + 1) = histpol2r_mean M hM σ
