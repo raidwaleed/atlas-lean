@@ -17,4 +17,5 @@ These pages describe how a recurrent network assigns weights to words. They foll
 - [Consistency reduction with a delayed pulse](consistency-reduction-with-a-delayed-pulse.md)
 - [Undecidability of the best-string problem for recurrent neural networks](undecidability-of-rnn-best-string.md)
 - [Undecidability of equivalence for recurrent neural networks](undecidability-of-rnn-equivalence.md)
-- [Undecidability of minimizing recurrent neural networks](undecidability-of-rnn-minimization.md)
+- [Finite unary word weights recover each conditional end probability](finite-unary-word-weights-recover-each-conditional-end-probability.md)
+- [A single termination pulse rules out every bias-only recurrent network](a-single-termination-pulse-rules-out-every-bias-only-recurrent-network.md)
