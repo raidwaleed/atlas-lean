@@ -8,6 +8,8 @@ $$
 H_{\Lambda, 1, \epsilon h}^{+}(\sigma) = -\sum_{\{x, y\} \subset \Lambda,\, \|x - y\|_1 = 1} \sigma_x \sigma_y - \sum_{x \in \Lambda,\, y \in \partial \Lambda,\, \|x - y\|_1 = 1} \sigma_x - \epsilon \sum_{x \in \Lambda} h_x \sigma_x.
 $$
 
+Up to an additive constant, this is twice the energy of [Imbrie's convention](imbrie-local-ground-state.md) with $U=\Lambda$ and $\xi_x=\epsilon h_x$, so the two have the same minimizers.
+
 **Theorem (Imbrie, 1984, 1985).** There exists a threshold $\epsilon_0 > 0$ such that for every $0 < \epsilon < \epsilon_0$ and every finite box $\Lambda \subset \mathbb{Z}^3$ containing the origin $0$:
 
 1. (Uniform positive ground-state magnetization.) The probability that the origin spin flips to $-1$ in the plus-boundary ground state is uniformly small in $\Lambda$ and vanishes exponentially as $\epsilon \downarrow 0$: there exist constants $c_1, c_2 > 0$ independent of $\Lambda$ and $\epsilon$ such that
@@ -33,14 +35,12 @@ Thus the lower critical dimension of the RFIM at zero temperature is strictly le
 - [Dyadic aggregates of RFIM contour increments](imbrie-dyadic-contour-aggregate.md)
 - [Bounding a minus spin by negative contour aggregates](imbrie-spin-to-aggregate-bound.md)
 - [Lower tail of a dyadic RFIM contour aggregate](imbrie-aggregate-lower-tail.md)
+- [Plus and minus ground states of the RFIM in infinite volume](zero-temperature-plus-and-minus-ground-states.md): existence of both limits
+- [Coexistence of RFIM ground states from positive magnetization](zero-temperature-coexistence-from-positive-magnetization.md): the passage from centered cubes to all finite boxes in part 1, and part 2
 
 ## Expansion
 
 - The uniform summation bound (6.2) for the dyadic classes of boxes containing a fixed site.
-- Equivalence of the minimizers for the energy above and the normalization in (1.1).
-- Extension of the centered-rectangle estimate (1.3) to all finite boxes containing the origin.
-- Existence of both ground-state limits for the stated exhaustion, beyond the centered-cube plus limit (1.6).
-- The two strict mean magnetization inequalities and almost-sure distinctness of the limiting states.
 - The zero-temperature result in two dimensions needed for the lower critical dimension.
 
 ## Background

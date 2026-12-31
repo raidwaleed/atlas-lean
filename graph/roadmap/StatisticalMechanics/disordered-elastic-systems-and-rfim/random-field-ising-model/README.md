@@ -29,6 +29,8 @@ Ferromagnetic Ising spins on integer lattices coupled to i.i.d. quenched random 
 - [Auxiliary aggregates for the RFIM contour comparison](imbrie-auxiliary-aggregate.md)
 - [Comparison of RFIM contour aggregates](imbrie-aggregate-comparison.md)
 - [Lower tail of a dyadic RFIM contour aggregate](imbrie-aggregate-lower-tail.md)
+- [Plus and minus ground states of the RFIM in infinite volume](zero-temperature-plus-and-minus-ground-states.md)
+- [Coexistence of RFIM ground states from positive magnetization](zero-temperature-coexistence-from-positive-magnetization.md)
 - [Imbrie's ground-state long-range order in three dimensions](imbrie-plus-boundary-order-and-ground-state-coexistence.md)
 
 ## Positive temperature in higher dimensions
