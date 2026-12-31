@@ -9,3 +9,4 @@ The norm test controls size but cannot by itself guarantee that vector values ca
 ## Statements
 
 - [An integrable function](an-integrable-function.md) — `MeasureTheory.Integrable`.
+- [Integrability of the real projection of a nonnegative function](integrability-of-the-real-projection-of-a-nonnegative-function.md)

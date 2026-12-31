@@ -32,6 +32,7 @@ lemma and the dominated convergence theorem.
 - [Monotonicity of the integral of integrable functions](integral-mono.md): for integrable functions with values in an ordered space such as $\mathbb{R}$.
 - [Norm of an integral](norm-integral-le-integral-norm.md): the bound $\|\int f \, d\mu\| \le \int \|f\| \, d\mu$, for functions with values in a normed space.
 - [Integral of a nonnegative integrable function](of-real-integral-eq-lintegral-of-real.md): for an integrable real function that is nonnegative almost everywhere, the integral of real functions and the integral of functions with values in $[0, \infty]$ agree.
+- [Integrating the real projection of a nonnegative function](integrating-the-real-projection-of-a-nonnegative-function.md)
 - [Integral of a constant on a set](lintegral-indicator-const.md): the integral of $c$ times the indicator of a measurable set $B$ is $c \, \mu(B)$.
 - [Constant functions are integrable on a finite measure space](integrable-const.md): so that the integral of a constant below is that of an integrable function.
 - [Integral of a constant](integral-const.md): for the Bochner integral, a constant $c$ has integral $\mu(X) c$ when $\mu(X) < \infty$, which is $c$ on a probability space, and $0$ when $\mu(X) = \infty$; the nonnegative integral of a constant $c \ge 0$ is $c \, \mu(X)$ in $[0, \infty]$.

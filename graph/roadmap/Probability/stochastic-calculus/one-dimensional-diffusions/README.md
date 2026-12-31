@@ -11,6 +11,7 @@
 - [Mixed moments of two path functionals](mixed-moments-and-covariances.md)
 - [Green density on a stopping interval](interval-green-density.md)
 - [Occupation integral before exit from an interval](occupation-integral-before-exit.md)
+- [Signed tests for an occupation density](signed-tests-for-an-occupation-density.md)
 - [Mean occupation time of a frequency band](mean-band-occupation.md)
 - [Sojourn density from shrinking frequency bands](shrinking-frequency-bands.md)
 - [Second moment of time spent in an interior band](second-moment-of-time-spent-in-an-interior-band.md)
