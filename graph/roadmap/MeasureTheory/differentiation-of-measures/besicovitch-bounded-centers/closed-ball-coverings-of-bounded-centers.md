@@ -7,21 +7,11 @@ For each $n\ge1$ there are positive integers $P_n,Q_n$ with the following proper
 
 The balls retain their original radii. The set to be covered is $A$, not the union of all the original balls. The disjointness in the second assertion is within each subfamily, not between subfamilies.
 
-## Depends on
+## Proof sketch
 
-- [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
+Apply [Separated sets and the packing multiplicity](separated-sets-and-multiplicity.md) to the singleton at the origin to obtain a positive family count.
 
-## Proof depends on
-
-- [Indexed centers with positive bounded radii](indexed-centers-and-radii.md)
-- [Satellite configurations in a metric space](satellite-configurations.md)
-- [Packing multiplicity in a normed group](packing-multiplicity.md)
-- [Separated sets and the packing multiplicity](separated-sets-and-multiplicity.md): apply this to the singleton at the origin to obtain a positive family count.
-- [The satellite parameter of a finite-dimensional space](satellite-parameter.md)
-- [The satellite parameter exceeds one](satellite-parameter-exceeds-one.md)
-- [Exclusion of large satellite configurations](exclusion-of-large-satellites.md)
-- [Disjoint families under satellite exclusion](disjoint-families-under-satellite-exclusion.md)
-- Elementary facts on metric balls, diameters, countable sets and pairwise disjoint families: a chosen radius exceeding the diameter of $A$ gives a single-ball cover; open balls lie in the interiors of the closed balls, so each disjoint layer is countable in the separable space; images and countable unions of countable sets are countable; and each point lies in at most one ball of each layer.
+The proof also uses elementary facts on metric balls, diameters, countable sets and pairwise disjoint families: a chosen radius exceeding the diameter of $A$ gives a single-ball cover; open balls lie in the interiors of the closed balls, so each disjoint layer is countable in the separable space; images and countable unions of countable sets are countable; and each point lies in at most one ball of each layer.
 
 ## Sources
 

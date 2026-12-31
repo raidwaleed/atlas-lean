@@ -26,14 +26,6 @@ the first time after $\tau_\alpha$ that the cash balance falls further by the am
 
 The model coarsens management's information to the market's, so that a default time that management can predict is studied in the market's filtration, the setting of reduced-form credit models.
 
-## Depends on
-
-- The definitions use only the notions introduced on this page.
-
-## Proof depends on
-
-- The identity $\tau = \inf\{ t > \tau_\alpha : Y_t = 0 \}$ is the one-line computation given on the page, from the definition of $Y$.
-
 ## Sources
 
 - U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, “Modeling credit risk with partial information”, *The Annals of Applied Probability* 14(3) (2004), 1167–1178, <https://doi.org/10.1214/105051604000000251>; the publisher's electronic reprint (differing only in pagination and typographic detail): <https://arxiv.org/abs/math/0407060v1>: Section 2 (the cash-balance model, the distress time and the default time) and Section 3 (the process $Y$, the sign function and the market filtration).

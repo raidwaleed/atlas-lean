@@ -6,17 +6,9 @@ $$S^*(P) = \mathcal E(P),$$
 
 with the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md) and the [fix-point set](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md). Firms' preferences are arbitrary.
 
-## Depends on
+## Proof sketch
 
-- [Substitutable preference over partner sets](many-to-many-matching/definitions/substitutable-preference.md)
-- [The fixed-point set of the many-to-many operator](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
-- [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
-
-## Proof depends on
-
-- [Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise stability](fixed-points-are-strongly-pairwise-stable-and-strong-pairwise-stability-implies-pairwise-stability.md)
-
-The inclusion $\mathcal E(P) \subseteq S^*(P)$ holds in general. Let $\mu \in S^*(P)$.
+The inclusion $\mathcal E(P) \subseteq S^*(P)$ holds in general ([Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise stability](fixed-points-are-strongly-pairwise-stable-and-strong-pairwise-stability-implies-pairwise-stability.md)). Let $\mu \in S^*(P)$.
 
 - If $w \in \mu(f)$, then $f \in \mu(w)$, and individual rationality gives $\mathrm{Ch}(\mu(w) \cup \{f\}, P(w)) = \mu(w) \ni f$, so $w \in U(f, \mu)$. Hence $\mu(f) \subseteq U(f, \mu)$, and in the same way $\mu(w) \subseteq V(w, \mu)$.
 - If a choice $C = \mathrm{Ch}(U(f, \mu), P(f))$ lies inside $\mu(f)$, then $C = \mathrm{Ch}(\mu(f), P(f)) = \mu(f)$. The same holds for workers.

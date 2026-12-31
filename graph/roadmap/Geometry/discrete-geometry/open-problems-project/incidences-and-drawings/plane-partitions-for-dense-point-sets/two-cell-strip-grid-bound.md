@@ -2,13 +2,9 @@
 
 In a square divided into $k$ by $k$ congruent square cells, let $S$ and $T$ be the closures of two cells. The convex hull of $S\cup T$ meets the interiors of at most $4k$ grid cells. Boundary-only contacts are not counted.
 
-## Depends on
+## Proof sketch
 
-- The convex hull of two congruent parallel squares and the row and column decomposition of the grid.
-
-## Proof depends on
-
-- No other page of the graph; the source's per-strip estimate in the verification of Claim 12 (p. 9:6) bounds the cells met in each column, or in each row when the translation is steeper than 45 degrees, by four.
+The source's per-strip estimate in the verification of Claim 12 (p. 9:6) bounds the cells met in each column, or in each row when the translation is steeper than 45 degrees, by four.
 
 ## Sources
 

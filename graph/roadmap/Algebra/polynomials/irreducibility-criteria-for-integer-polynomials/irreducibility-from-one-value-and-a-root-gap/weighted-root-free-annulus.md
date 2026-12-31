@@ -8,15 +8,6 @@ $$|a_k|A^{d_k-d_j}\le \mu_k|a_j|\quad(0\le k<j),\qquad |a_k|B^{d_k-d_j}\le \mu_k
 
 Then $P(z)\ne 0$ for every $z\in\mathbb C$ with $A<|z|<B$. The conclusion does not exclude roots on the boundary circles.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- Monotonicity of positive and negative integer powers on the positive real axis.
-- Multiplicativity of complex modulus and the triangle inequality for finite sums.
-
 ## Proof
 
 Put $t=|z|$ for a point in the annulus. For $k<j$ the exponent $d_k-d_j$ is negative, so $t^{d_k-d_j}<A^{d_k-d_j}$. For $k>j$ it is positive, so $t^{d_k-d_j}<B^{d_k-d_j}$. In either case $|a_k|t^{d_k}<\mu_k|a_j|t^{d_j}$. Summing over the other terms and using the bound on the sum of the weights gives
@@ -24,6 +15,8 @@ Put $t=|z|$ for a point in the annulus. For $k<j$ the exponent $d_k-d_j$ is nega
 $$\sum_{k\ne j}|a_k|t^{d_k}<|a_j|t^{d_j}.$$
 
 The triangle inequality now prevents the other terms from canceling $a_jz^{d_j}$.
+
+The proof uses the monotonicity of positive and negative integer powers on the positive real axis, the multiplicativity of complex modulus and the triangle inequality for finite sums.
 
 ## Sources
 

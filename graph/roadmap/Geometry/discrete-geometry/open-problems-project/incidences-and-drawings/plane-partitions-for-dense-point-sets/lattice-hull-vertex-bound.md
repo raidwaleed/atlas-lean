@@ -2,13 +2,9 @@
 
 For every integer $k\geq1$ and every subset of $\{0,\ldots,k\}^2$, the convex hull has at most $Ck^{2/3}$ vertices for an absolute constant $C$. Only extreme points are counted as vertices; intermediate lattice points lying on a straight hull edge do not count. The bound applies also if the hull is a point or a segment.
 
-## Depends on
+## Remarks
 
-- The integer lattice, the convex hull, and the extreme vertices of a polygon.
-
-## Proof depends on
-
-- No other page of the graph; the source states the bound as established, citing J. Matoušek, *Lectures on Discrete Geometry*, Springer, 2002, Exercise 2, p. 34, and I. Bárány and M. Prodromou, *Israel J. Math.* 154 (2006), 337–360.
+The source states the bound as established, citing J. Matoušek, *Lectures on Discrete Geometry*, Springer, 2002, Exercise 2, p. 34, and I. Bárány and M. Prodromou, *Israel J. Math.* 154 (2006), 337–360.
 
 ## Sources
 

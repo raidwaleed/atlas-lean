@@ -4,13 +4,7 @@ In [college admission with multidimensional privileges](college-admission-with-m
 
 The source states this for every problem with $|X_{p,t}| \ge q^t_p$ for all $p$ and $t$. The page assumes that the reserved seats of $p$ add up to $q_p$, $q^{t'}_p \ge 1$, and there is a set $Y' \subseteq X_p$ with at most one contract per student containing the $q^t_p + 1$ top-grade contracts of $Y_{p,t}$, $q^{t'}_p$ contracts of $X_{p,t'}$ including the lower-grade contract of $Y_{p,t'}$, and $q^{t''}_p$ contracts of $X_{p,t''}$ for each remaining vector $t''$.
 
-## Depends on
-
-- [College admission with multidimensional privileges](college-admission-with-multidimensional-privileges.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 Let $x \in Y_{p,t}$ be the contract of the student with the $(q^t_p + 1)$-th highest grade at $p$ among $s(Y_{p,t})$, and $x' \in Y_{p,t'}$ a contract whose student has a lower grade at $p$ than $x_S$. Take $Y' \subseteq X_p$ with at most one contract per student consisting of the contracts in $Y_{p,t}$ of the $q^t_p + 1$ students with the highest grades among $s(Y_{p,t})$, $q^{t'}_p$ contracts in $X_{p,t'}$ including $x'$, and $q^{t''}_p$ contracts in $X_{p,t''}$ for every other vector $t''$.
 

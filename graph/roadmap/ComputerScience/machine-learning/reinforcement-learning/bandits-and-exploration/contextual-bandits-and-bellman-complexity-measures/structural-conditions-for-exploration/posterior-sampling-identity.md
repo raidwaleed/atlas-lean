@@ -14,10 +14,6 @@ The unconditional expectations agree as well. The assertion does not require the
 
 Both conditional expectations are given by $\int_E g(\omega,x)K(\omega,dx)$. For an indicator of a measurable rectangle this follows by pulling its $\mathcal H$-measurable factor out of the conditional expectation and applying the kernel property to the other factor. The monotone class theorem extends the formula to bounded product-measurable functions. The tower property gives the unconditional identity.
 
-## Proof depends on
-
-- Integration against a regular conditional law, the monotone class theorem, and the tower property of conditional expectation.
-
 ## Sources
 
 - I. Osband, D. Russo, and B. Van Roy, *(More) Efficient Reinforcement Learning via Posterior Sampling*, NeurIPS 2013, arXiv:1306.0940v5, §4, Lemma 1 and equation (2), p. 5. <https://arxiv.org/pdf/1306.0940v5>

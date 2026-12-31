@@ -13,13 +13,9 @@ $$
 
 The source of a preservation check satisfies **all** active candidates. Inductiveness here concerns normal loop-head states, not termination or absence of faults within the body.
 
-## Depends on
+## Remarks
 
-- [Safety by inductive invariants](../../../program-logics-and-verification/safety-verification/safety-by-inductive-invariants.md)
-
-## Proof depends on
-
-Definition only. The loop-head transition is the guard restricted body relation.
+The loop-head transition is the guard restricted body relation.
 
 ## Sources
 

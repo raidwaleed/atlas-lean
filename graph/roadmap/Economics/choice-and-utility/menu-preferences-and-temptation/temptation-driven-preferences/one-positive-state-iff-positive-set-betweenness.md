@@ -8,16 +8,10 @@ represents $\succsim$; the $w_i$ are its *positive states*. The preference satis
 
 **Lemma.** Suppose $\succsim$ has a finite additive EU representation. Then it has a finite additive EU representation with exactly one positive state ($I = 1$) if and only if it satisfies positive set betweenness.
 
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 - *Necessity.* For $I = 1$, $V(x \cup y) \le \max\{V(x), V(y)\}$.
-- *Sufficiency.* Suppose $I \ge 2$ positive states (without loss of generality, $w_1$ and $w_2$ represent different preferences, Appendix F). Take a sphere $\hat x$ in the interior of $\Delta(B)$ and let $x$ be the polytope cut out by the tangent half-spaces $\{\beta : w_k(\beta) \le \max_{\hat x} w_k\}$ and $\{\beta : v_j(\beta) \le \max_{\hat x} v_j\}$.
+- *Sufficiency.* First combine the $w_i$ and $v_j$ that represent the same preference, cancelling positive against negative ones, and absorb constants; if no positive state is left, add a constant one. Suppose $I \ge 2$ positive states are left (without loss of generality, $w_1$ and $w_2$ represent different preferences, Appendix F). Take a sphere $\hat x$ in the interior of $\Delta(B)$ and let $x$ be the polytope cut out by the tangent half-spaces $\{\beta : w_k(\beta) \le \max_{\hat x} w_k\}$ and $\{\beta : v_j(\beta) \le \max_{\hat x} v_j\}$.
     - Lower the $w_i$-half-space by a small $\varepsilon$ to get $y_i$ for $i = 1, 2$.
     - For small $\varepsilon$ every other maximum is unchanged: $\max_{y_i} w_k = \max_x w_k$ for $k \ne i$, and $\max_{y_i} v_j = \max_x v_j$.
     - Hence $x \sim y_1 \cup y_2$ and $x \succ y_i$, so $y_1 \cup y_2 \succ y_i$, contradicting positive set betweenness.

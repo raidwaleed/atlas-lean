@@ -12,14 +12,6 @@ When they hold, the centers $O_1, O_2, O_3$ are collinear.
 
 Condition 3 says that the power function of each circle is an affine combination of those of the other two: the circles lie in one pencil of circles. Proof sketch: $\Pi_i - \Pi_j$ is a nonconstant affine function whose zero set is the line $L_{ij}$; two affine functions with the same zero line are proportional, which gives 1 ⇒ 3, and a point of $L_{12}$ with $\Pi_1 = \Pi_2$ satisfies $\Pi_3 = \Pi_1$ under 3, which gives 3 ⇒ 2; 2 ⇒ 1 because a point with $\Pi_1 = \Pi_2 = \Pi_3$ lies on all three axes.
 
-## Depends on
-
-None among the pages; the power functions and radical axes are defined in the statement.
-
-## Proof depends on
-
-- [Radical axis theorem](radical-axis-theorem.md): each $L_{ij}$ is a line, the zero set of the nonconstant affine function $\Pi_i - \Pi_j$.
-
 ## Sources
 
 - K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 6.2 (coaxial families, after Corollary 6.2.2, and Fact 6.2.3: the centers of coaxial circles are collinear).

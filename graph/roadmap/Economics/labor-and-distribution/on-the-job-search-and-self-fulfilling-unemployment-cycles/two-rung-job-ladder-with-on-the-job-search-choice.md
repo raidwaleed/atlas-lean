@@ -25,13 +25,5 @@ $$\dot\gamma_t = u_t m(\theta_t) - \gamma_t[\delta + \lambda(\Omega_t)m(\theta_t
 
 and $\dot\xi_t = \gamma_t\lambda(\Omega_t)m(\theta_t) - \delta\xi_t$.
 
-## Depends on
-
-None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
-
-## Proof depends on
-
-None: this page is a definition and states no result to prove.
-
 ## Sources
 - J. Eeckhout and I. Lindenlaub, "Unemployment cycles", *American Economic Journal: Macroeconomics* 11(4):175–234, 2019, <https://doi.org/10.1257/mac.20180105>: Section I (agents and technology, market frictions and search, the Bellman equations (1)–(6), wage setting (7)–(8) and the laws of motion (9)–(11)).

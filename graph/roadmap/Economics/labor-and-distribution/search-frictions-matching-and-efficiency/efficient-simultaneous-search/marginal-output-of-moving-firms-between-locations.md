@@ -5,11 +5,7 @@ In the [two-location planning problem](two-location-planning-problem-with-two-ap
 
 $$\frac{1}{v}\, \frac{d \tilde M}{d r} = -h(\mu_1) + h(\mu_2)\, \bigl(1 - e^{-\mu_1}\bigr).$$
 
-## Depends on
-
-- [Two-location planning problem with two applications](two-location-planning-problem-with-two-applications.md)
-
-## Proof depends on
+## Proof sketch
 
 The proof is differentiation; it cites no outside theorem.
 

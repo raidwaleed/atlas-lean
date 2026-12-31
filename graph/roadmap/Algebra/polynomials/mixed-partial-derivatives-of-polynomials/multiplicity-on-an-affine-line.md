@@ -8,15 +8,9 @@ $$
 
 Both multiplicities use the least total degree after translation, with value $\infty$ for the zero polynomial. This includes $b=0$ and restrictions that vanish identically.
 
-## Depends on
+## Proof sketch
 
-- [Field](../../rings-and-fields/field.md)
-- [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
-
-## Proof depends on
-
-- Substitution in a formal polynomial: in the translate at $a+tb$, each increment $Z_i$ is replaced by $b_i U$, where $U$ is the increment at $t$. A monomial of total degree $k$ then contributes only to the coefficient of $U^k$.
+Substitution in a formal polynomial: in the translate at $a+tb$, each increment $Z_i$ is replaced by $b_i U$, where $U$ is the increment at $t$. A monomial of total degree $k$ then contributes only to the coefficient of $U^k$.
 
 ## Sources
 
