@@ -1,4 +1,4 @@
-# Geometric multiplicities of fg and gf agree, for endomorphisms
+# Geometric multiplicities of nonzero eigenvalues of fg and gf agree, for endomorphisms
 
 Let $V$ be a vector space over a field $\mathbb{K}$, of any dimension, let $A$ and $B$ be linear
 endomorphisms of $V$, and let $\mu \in \mathbb{K}$ be nonzero. Then the $\mu$-eigenspaces of $AB$

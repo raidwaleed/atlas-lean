@@ -28,7 +28,7 @@ The same pairing works for both bounds. Each list counts nonzero eigenvalues wit
 - [Hilbert–Schmidt norm of a rank-one matrix](../../../../Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq-hs-rank-one.md), in basis coordinates.
 - [Hilbert–Schmidt bound for matching compact operator spectra](hilbert-schmidt-spectral-matching.md)
 - [Nonzero eigenvalues of fg and gf coincide](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/has-eigenvalue-comp-iff.md)
-- [Geometric multiplicities of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
+- [Geometric multiplicities of nonzero eigenvalues of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
 - The concentration inequality for independent centred Hilbert space variables in equation (3) and the operator factorizations on pp. 912–913 of the source.
 
 ## Sources

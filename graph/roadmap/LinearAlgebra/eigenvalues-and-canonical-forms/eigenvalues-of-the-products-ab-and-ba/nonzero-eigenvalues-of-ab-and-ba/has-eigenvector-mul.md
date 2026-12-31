@@ -1,4 +1,4 @@
-# Eigenvectors of fg map to eigenvectors of gf, for endomorphisms
+# Eigenvectors of fg with nonzero eigenvalue map to eigenvectors of gf under g, for endomorphisms
 
 Let $V$ be a vector space over a field $\mathbb{K}$, of any dimension, let $A$ and $B$ be linear
 endomorphisms of $V$, and let $\mu \in \mathbb{K}$ be nonzero. If $x$ is an eigenvector of $AB$

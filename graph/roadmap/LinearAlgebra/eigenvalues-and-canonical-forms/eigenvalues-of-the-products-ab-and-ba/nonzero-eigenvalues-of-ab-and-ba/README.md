@@ -13,14 +13,14 @@ If $fg\,x = \mu x$ with $x \ne 0$ and $\mu \ne 0$, then $y = g x$ satisfies $gf\
 - [Nonzero eigenvalues of fg and gf coincide, for endomorphisms](has-eigenvalue-mul-iff-2.md): for endomorphisms
 - [Nonzero eigenvalues of ST and TS coincide](has-eigenvalue-mul-iff.md): for bounded operators on a normed space
 - [Nonzero eigenvalues of an operator times its adjoint, in either order](has-eigenvalue-adjoint-mul-self-iff.md): special case: $T^*T$ and $TT^*$
-- [Eigenvectors of fg map to eigenvectors of gf](has-eigenvector-comp.md): $g$ carries eigenvectors of $fg$ to eigenvectors of $gf$
-- [Eigenvectors of fg map to eigenvectors of gf, for endomorphisms](has-eigenvector-mul.md): the same, for endomorphisms
+- [Eigenvectors of fg with nonzero eigenvalue map to eigenvectors of gf under g](has-eigenvector-comp.md): $g$ carries eigenvectors of $fg$ to eigenvectors of $gf$
+- [Eigenvectors of fg with nonzero eigenvalue map to eigenvectors of gf under g, for endomorphisms](has-eigenvector-mul.md): the same, for endomorphisms
 - [Eigenspace of fg maps into the eigenspace of gf](maps-to-eigenspace-comp.md): $g$ maps the eigenspace of $fg$ into that of $gf$, also for $\mu = 0$
 - [Injectivity of g between eigenspaces of fg and gf](injective-restrict-eigenspace-comp.md): injectivity of this restriction
 - [Surjectivity of g between eigenspaces of fg and gf](surjective-restrict-eigenspace-comp.md): surjectivity of this restriction
 - [Linear equivalence of eigenspaces of fg and gf](eigenspace-comp-equiv.md): a stronger form: the eigenspaces are isomorphic
-- [Eigenspaces of fg and gf are equivalent, for endomorphisms](eigenspace-mul-equiv.md): the same, for endomorphisms
-- [Geometric multiplicities of fg and gf agree](finrank-eigenspace-comp-eq.md): a stronger form: equal geometric multiplicities
-- [Geometric multiplicities of fg and gf agree, for endomorphisms](finrank-eigenspace-mul-eq-2.md): the same, for endomorphisms
-- [Geometric multiplicities of matrix products AB and BA agree](finrank-eigenspace-mul-eq-3.md): the same, for matrices
+- [Eigenspaces of fg and gf for a nonzero eigenvalue are equivalent, for endomorphisms](eigenspace-mul-equiv.md): the same, for endomorphisms
+- [Geometric multiplicities of nonzero eigenvalues of fg and gf agree](finrank-eigenspace-comp-eq.md): a stronger form: equal geometric multiplicities
+- [Geometric multiplicities of nonzero eigenvalues of fg and gf agree, for endomorphisms](finrank-eigenspace-mul-eq-2.md): the same, for endomorphisms
+- [Geometric multiplicities of nonzero eigenvalues of matrix products AB and BA agree](finrank-eigenspace-mul-eq-3.md): the same, for matrices
 - [Equal geometric multiplicities of nonzero eigenvalues of ST and TS](finrank-eigenspace-mul-eq.md): the same, for bounded operators

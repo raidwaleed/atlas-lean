@@ -31,7 +31,7 @@ Here $\operatorname{tr}$ denotes the sum of the diagonal entries in an orthonorm
 - [Basis Trace rank One](../../../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/basis-trace-rank-one.md)
 - [Spectral theorem for compact normal operators](../../../../Analysis/operator-theory/spectral-theory/compact-normal-hilbert-basis.md)
 - [Nonzero eigenvalues of fg and gf coincide](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/has-eigenvalue-comp-iff.md)
-- [Geometric multiplicities of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
+- [Geometric multiplicities of nonzero eigenvalues of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - The spectral decompositions in Propositions 8 and 9 and the diagonal trace formulas in the direct proof of Proposition 11 of the source.
 

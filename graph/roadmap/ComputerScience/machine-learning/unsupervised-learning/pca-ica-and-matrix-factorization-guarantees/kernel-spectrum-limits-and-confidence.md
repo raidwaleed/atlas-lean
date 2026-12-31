@@ -40,7 +40,7 @@ For a probability space $(S,\mathcal S,P)$, take a symmetric measurable $h:S\tim
 - [Hilbert–Schmidt concentration of the sample kernel operator](concentration-in-reproducing-kernel-space.md)
 - [Hilbert–Schmidt bound for matching compact operator spectra](hilbert-schmidt-spectral-matching.md)
 - [Nonzero eigenvalues of fg and gf coincide](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/has-eigenvalue-comp-iff.md)
-- [Geometric multiplicities of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
+- [Geometric multiplicities of nonzero eigenvalues of fg and gf agree](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-comp-eq.md)
 - [Hoffman–Wielandt inequality for Hermitian matrices](../../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md)
 - [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md)
 - [U-statistic](../../../../Probability/nonparametric-survival/u-statistics/u-statistic.md)
