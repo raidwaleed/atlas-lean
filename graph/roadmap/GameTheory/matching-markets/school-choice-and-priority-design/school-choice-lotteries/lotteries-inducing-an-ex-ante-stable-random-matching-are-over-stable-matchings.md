@@ -1,22 +1,14 @@
 # Lotteries inducing an ex ante stable random matching are over stable matchings
 
-In a school-choice problem, let $\rho$ be an ex ante stable random matching and $\lambda$ a lottery over matchings that induces it, $\rho^\lambda = \rho$. Then every matching in the support of $\lambda$ is stable.
+In a [school-choice problem](problem.md), let $\rho$ be an [ex ante stable](is-ex-ante-stable.md) [random matching](is-random-matching.md), and let $\lambda$ be a [lottery over matchings](is-lottery.md) that [induces](induced.md) it, $\rho^\lambda = \rho$. Then every [matching](is-matching.md) $\mu$ in the support of $\lambda$, that is, with $\lambda_\mu > 0$, is [stable](is-stable.md).
 
-Combined with the existence of a lottery inducing any given random matching, which the source states as its school-choice form of the Birkhoff–von Neumann theorem, this gives that an ex ante stable random matching is ex post stable; that consequence is not stated here.
+## Remarks
 
-## Depends on
+Every random matching is induced by some lottery over matchings; this is a school-choice form of the Birkhoff–von Neumann theorem. Combined with the statement above, it gives that every ex ante stable random matching is [ex post stable](is-ex-post-stable.md). Neither of these two facts is part of the formal statement.
 
-- [School-choice problem](problem.md)
-- [Random matching](is-random-matching.md)
-- [Ex ante stability](is-ex-ante-stable.md)
-- [Matching](is-matching.md)
-- [Lottery over matchings](is-lottery.md)
-- [Matrix induced by weights on assignments](induced.md)
-- [Stable matching](is-stable.md)
+## Proof sketch
 
-## Proof depends on
-
-None beyond the statement prerequisites: an unstable matching $\mu$ in the support has a pair $i, j$ with $\mu_j \mathrel{P_i} \mu_i$ and $i \succ_{\mu_j} j$, and $\lambda_\mu > 0$ gives $\rho_{j,\mu_j} > 0$ and $\rho_{i,\mu_i} > 0$, which is ex ante justified envy.
+Suppose that a matching $\mu$ in the support is not stable. Then there are students $i$ and $j$ such that $i$ prefers $\mu_j$ to $\mu_i$ and has strictly higher priority than $j$ at $\mu_j$; in particular $i \ne j$. As $\lambda_\mu > 0$ and no weight is negative, $\rho_{j,\mu_j} > 0$ and $\rho_{i,\mu_i} > 0$. This is ex ante justified envy of $i$ toward $j$ at $\mu_j$, so $\rho$ is not ex ante stable.
 
 ## Sources
 

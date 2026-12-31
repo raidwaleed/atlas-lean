@@ -19,4 +19,4 @@
 - [Tsaknakis–Spirakis polynomial-time 0.3393-approximate Nash equilibria](tsaknakis-spirakis-polynomial-time-0-3393-approximate-nash-equilibria.md)
 - [Deligkas–Fasoulakis–Markakis polynomial-time 1/3-approximate Nash equilibria](polynomial-time-one-third-approximate-nash-equilibria.md)
 - [Nash's symmetric equilibrium theorem](nashs-symmetric-equilibrium-theorem.md)
-- [Symmetrization reduces bimatrix Nash equilibria to symmetric ones](symmetrization-reduces-bimatrix-nash-equilibria-to-symmetric-ones.md)
+- [Nash equilibria of a bimatrix game and of its symmetrization](symmetrization-reduces-bimatrix-nash-equilibria-to-symmetric-ones.md)

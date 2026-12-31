@@ -15,7 +15,7 @@ Each player's loss vector changes by at most the total movement of the other pla
 
 - [Regret bounded by variation in utilities for optimistic algorithms](rvu-property-optimistic-algorithms.md)
 - [No-regret dynamics converge to coarse correlated equilibria](../../no-regret-dynamics/is-coarse-correlated-eq-empirical.md)
-- [A player's loss variation is bounded by the other players' movement](loss-variation-bounded-by-opponents-movement.md)
+- [Loss variation of a player and movement of the other players](loss-variation-bounded-by-opponents-movement.md)
 
 ## Sources
 
