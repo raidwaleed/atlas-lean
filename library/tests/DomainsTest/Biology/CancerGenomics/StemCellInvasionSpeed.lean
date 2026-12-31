@@ -38,6 +38,38 @@ example {u₀ : ℝ → ℝ} {u : ℝ → ℝ → ℝ} (h₀ : IsInvasionData u�
   simpa [invasionSpeed] using
     (invasion_converges_to_minimal_front _ linear_smooth zero_lt_one zero_lt_one).2 u₀ u h₀ hu
 
+-- With death rate `1/4` the slow manifold starts at `(0, 3/4)`; `(0, 0)` is the excluded state.
+example : slowManifoldGraph VolumeLimitation.linear (1 / 4) 0 = 3 / 4 := by
+  obtain ⟨-, -, -, ⟨h, -⟩, -⟩ := invasion_paradox VolumeLimitation.linear
+    (α := 1 / 4) (d := 1) (by norm_num) one_pos
+  obtain ⟨hv, hF⟩ := h (by norm_num)
+  have hF' : max (1 - slowManifoldGraph VolumeLimitation.linear (1 / 4) 0) 0 = 1 / 4 := hF
+  rw [max_eq_left (sub_nonneg.2 hv.2.le)] at hF'
+  linarith
+
+-- At death rate `1/4` and motility `1` fronts exist exactly from speed `1`, half the speed `2` at
+-- death rate `1`.
+example : (∃ φ, IsTravellingFront VolumeLimitation.linear (1 / 4) 1 1 φ) ∧
+    ¬ ∃ φ, IsTravellingFront VolumeLimitation.linear 1 1 1 φ := by
+  obtain ⟨-, -, -, -, -, -, ⟨hs, -⟩, hf, -⟩ := invasion_paradox VolumeLimitation.linear
+    (α := 1 / 4) (d := 1) (by norm_num) one_pos
+  obtain ⟨-, -, -, -, -, -, ⟨-, hs'⟩, hf', -⟩ := invasion_paradox VolumeLimitation.linear
+    (α := 1) (d := 1) one_pos one_pos
+  have h : √(1 * (1 / 4) : ℝ) = 1 / 2 := by
+    rw [show (1 * (1 / 4) : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  rw [hf, hf', hs (by norm_num), hs' le_rfl, h, Real.sqrt_one]
+  norm_num
+
+-- The initial data need not be assumed continuous or bounded: a solution's trace is continuous.
+example {F : VolumeLimitation} {u₀ : ℝ → ℝ} {u : ℝ → ℝ → ℝ} (ha : Antitone u₀)
+    (hb : Tendsto u₀ atBot (𝓝 1)) (hx : ∃ a, ∀ x, a < x → u₀ x = 0)
+    (hu : IsReducedSolution F 3 1 u₀ u) : ∃ φ, IsTravellingFront F 3 1 2 φ ∧ ∃ m : ℝ → ℝ,
+      Tendsto (fun t => m t / t) atTop (𝓝 2) ∧
+      ∀ ε > 0, ∀ᶠ t in atTop, ∀ x, |u (x + m t) t - φ x| < ε := by
+  obtain ⟨-, -, -, -, -, -, ⟨-, hs⟩, -, hc, -⟩ := invasion_paradox F (α := 3) (d := 1)
+    (by norm_num) one_pos
+  simpa [hs (by norm_num)] using hc u₀ u ha hb hx hu
+
 -- A translating half-line needs only the finite boundary, also with the signs reversed.
 example {a c s l d L : ℝ} {w : ℝ → ℝ → ℝ}
     (h : LinearOn (movingStrip a c s (Ici l)) d L w) (hd : 0 < d) (hL : 0 ≤ L)
