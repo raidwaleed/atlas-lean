@@ -15,9 +15,9 @@ import MathlibExt.LinearAlgebra.TensorPower.Contraction
 /-!
 # Adic completion and a second ideal
 
-Let `I` and `J` be ideals of a Noetherian ring `R` and let `M` be a finite `R`-module. All
-completions are taken with respect to `I`. The completion of `JM` is a submodule of the completion
-of `M`, namely the multiple of the latter by `J`, and also by the completion of `J`.
+Let `I` and `J` be ideals of a commutative Noetherian ring `R` and let `M` be a finite `R`-module.
+All completions are taken with respect to `I`. The completion of `JM` is a submodule of the
+completion of `M`, namely the multiple of the latter by `J`, and also by the completion of `J`.
 
 The canonical map from the tensor product of the completed ring with a finite module to the
 completed module is onto and natural. So the image of the completed inclusion of `JM` is the image

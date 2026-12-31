@@ -16,10 +16,11 @@ import MathlibExt.GroupTheory.DihedralPresentations
 /-!
 # The free product of two groups of order two
 
-In the presentation of the infinite dihedral group by two reflections, the relators are the squares
-of the two generators. Hence this presentation has the universal property of the free product of two
-groups of order two. The two generators of the free product go to reflections and their product goes
-to a generator of the rotations. The semidirect product is then read off in the dihedral group.
+In the presentation of the infinite dihedral group by two reflections, the only nontrivial relators
+are the squares of the two generators. Hence this presentation has the universal property of the
+free product of two groups of order two. The two generators of the free product go to reflections
+and their product goes to a generator of the rotations. The semidirect product is then read off in
+the dihedral group.
 -/
 
 open Monoid.Coprod Multiplicative

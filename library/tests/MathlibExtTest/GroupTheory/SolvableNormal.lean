@@ -13,7 +13,7 @@ import MathlibExt.GroupTheory.SolvableNormal
 /-!
 # Tests of the two solvability results
 
-In a simple group the minimal normal subgroup may be the whole group. In the quotient test
+In a simple group the minimal normal subgroup is the whole group. In the quotient test
 the denominator may be trivial and the abelian subgroup may be the entire quotient.
 -/
 

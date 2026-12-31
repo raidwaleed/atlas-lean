@@ -16,8 +16,7 @@ public import Mathlib.GroupTheory.PresentedGroup
 Let `η : Γ → Q` be a homomorphism of groups. Its fibre product is the subgroup of the pairs
 `(u, v)` in `Γ × Γ` with `η u = η v`. A generating set of `Γ`, placed on the diagonal, generates
 the whole diagonal. Together with the pairs `(r, 1)` for a set of elements `r` whose normal closure
-is the kernel of `η`, it generates the fibre product: conjugation by the diagonal gives `(w, 1)`
-for all `w` in the kernel, and `(u, v)` is the product of `(u * v⁻¹, 1)` and `(v, v)`.
+is the kernel of `η`, it generates the fibre product.
 -/
 
 variable {Γ Q : Type*} [Group Γ] [Group Q]

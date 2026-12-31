@@ -13,15 +13,15 @@ import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.RingTheory.Ideal.Span
 
 /-!
-# Tests for the amalgamated duplication of a ring along an ideal
+# Tests for the amalgamated duplication of a commutative ring along an ideal
 
 * The pairs $(r, r + i)$ with $i \in I$ lie in $R \bowtie I$.
 * Along the zero ideal, $R \bowtie I$ is the diagonal, the bottom subalgebra; along the unit ideal,
   it is all of $R \times R$.
 * The algebra map is the diagonal map $r \mapsto (r, r)$.
 * Over $\mathbb{Z}$ along $(2)$: $(1, 3)$ lies in $\mathbb{Z} \bowtie (2)$ and $(1, 2)$ does not.
-* The coordinate maps are Mathlib's projections of the pullback. The first one is bijective along the
-  zero ideal, and the kernel of the second one is $R \times 0$ along the unit ideal.
+* The coordinate maps are Mathlib's projections of the pullback. The first one is bijective along
+  the zero ideal, and the kernel of the second one is $R \times 0$ along the unit ideal.
 -/
 
 namespace MathlibExtTest.RingTheory.AmalgamatedDuplication

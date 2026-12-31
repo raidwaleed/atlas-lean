@@ -15,8 +15,9 @@ import Mathlib.RingTheory.Finiteness.Basic
 /-!
 # Regularity in a power of the base implies regularity in the base
 
-Split a kernel exponent into a multiple of `r` and a remainder. The small-base kernel is the
-union of finitely many images of the large-base kernel under linear maps. We need equality,
+For sequences over a commutative ring, take bases `k` and `k ^ r`, with `k ≥ 2` and `r ≥ 1`. Split a
+kernel exponent for the small base into a multiple of `r` and a remainder. The small-base kernel is
+the union of finitely many images of the large-base kernel under linear maps. We need equality,
 not just containment, to pass to finite generation without assuming the ring is Noetherian.
 -/
 

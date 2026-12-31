@@ -41,7 +41,7 @@ the free group on `E` to `K`. To invert it, label every edge in `E` by its lette
 on `E`, and every other edge by its element of `H`. An element of `K` describes a path that starts
 and ends at the coset `H`, and the inverse of `ψ` maps it to the product of the labels on this
 path, in the order of the letters of the word, so that the last edge of the path gives the first
-factor.
+factor. An edge that the path traverses backwards contributes the inverse of its label.
 -/
 
 open FreeGroup (of mk)

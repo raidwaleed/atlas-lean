@@ -14,11 +14,10 @@ import Mathlib.Algebra.Group.Commute.Hom
 import Mathlib.GroupTheory.CoprodI
 
 /-!
-# The center of a free product of two groups
+# The center of a free product of two nontrivial groups
 
-Let `z` be a nontrivial element of a free product, written as a reduced word. Take a nontrivial
-element `x` of a factor other than the one of the last letter of `z`. Then the word `z x z⁻¹` is
-reduced as it stands, so it is not the word `x`, and `z` does not commute with `x`.
+If both groups have an element other than the identity, the center of their free product is trivial.
+The theorem is about `Monoid.Coprod`, and its proof uses the reduced words of `Monoid.CoprodI`.
 -/
 
 open Monoid
