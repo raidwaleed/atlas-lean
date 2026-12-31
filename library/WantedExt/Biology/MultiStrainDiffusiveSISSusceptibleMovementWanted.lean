@@ -207,8 +207,8 @@ recovery rates `β_i`, `γ_i` on `Ω̄`, and total population `N > 0`:
    for every `0 < ε < ε₀`, with infected diffusion rates `d_i = ε D_i`, there is
    `d_{S,0} > 0` such that a coexistence endemic equilibrium exists for every
    `0 < d_S < d_{S,0}`, and these equilibria converge uniformly on `Ω̄`, as `d_S → 0` from
-   above, to a limit that is positive on `Ω̄`: restricting susceptible movement need not
-   reduce infection.
+   above, to a limit that is continuous and positive on `Ω̄`: restricting susceptible
+   movement need not reduce infection.
 4. (One strain under lock-down, Theorems 2.6(ii) and 2.8.) For a single strain with
    positive Hölder continuous rates `β_1`, `γ_1`, infected diffusion rate `d_1 > 0` and
    `𝕽_1 > 1` on `Ω̄`, the constant `I_e = N / ∫_Ω 𝕽_1/(𝕽_1 − 1)` is positive, the pair
@@ -217,7 +217,9 @@ recovery rates `β_i`, `γ_i` on `Ω̄`, and total population `N > 0`:
    with positive initial data satisfies `‖S(t, ·) − S_e‖_∞ + ‖I(t, ·) − I_e‖_∞ → 0`.
 
 Positivity of an infected density is pointwise on `Ω̄`, as in the source's display (6);
-convergence is in the uniform norm on `Ω̄`.
+convergence is in the uniform norm on `Ω̄`. The limit in item 3 is required to be continuous
+on `Ω̄` because `spatialSupNorm` of an unbounded function is `0`, the supremum of a set of
+reals that is not bounded above, so without this the convergence would hold for any limit.
 
 Source: Y. Lou and R. B. Salako, *Control strategies for a multi-strain epidemic model*,
 Bull. Math. Biol. 84 (2022), 10, Theorems 2.3, 2.4, 2.5, 2.6 and 2.8,
@@ -257,6 +259,7 @@ theorem_wanted restricting_susceptible_movement {n k : ℕ} (hn : 0 < n) (hk : 1
             (∀ dS : ℝ, 0 < dS → dS < dS₀ →
               IsCoexistenceEquilibrium Ω ν dS ![ε * D₁, ε * D₂] ![β₁, β₂] ![γ₁, γ₂] N
                 (S dS) fun i => I i dS) ∧
+            ContinuousOn Slim (closure Ω) ∧ (∀ i, ContinuousOn (Ilim i) (closure Ω)) ∧
             (∀ x ∈ closure Ω, 0 < Slim x ∧ ∀ i, 0 < Ilim i x) ∧
             Tendsto (fun dS => spatialSupNorm Ω (fun x => S dS x - Slim x) +
               ∑ i, spatialSupNorm Ω fun x => I i dS x - Ilim i x) (𝓝[>] (0 : ℝ)) (𝓝 0)) ∧

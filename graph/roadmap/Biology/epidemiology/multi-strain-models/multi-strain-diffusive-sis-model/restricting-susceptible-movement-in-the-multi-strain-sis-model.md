@@ -16,7 +16,7 @@ Thus the total infected population at equilibrium is of order $d_S$ and vanishes
 
 2. **Lock-down of susceptibles.** If $d_S = 0$, $d_i > 0$ for all $i$, and $\min_{\overline\Omega} R < 1$, then every positive classical solution satisfies $\|S(t, \cdot) - S^*\|_\infty + \sum_i \|I_i(t, \cdot)\|_\infty \to 0$ for some nonnegative $S^* \in C(\overline\Omega)$: all strains are eradicated.
 
-3. **No common safety region.** For $k = 2$, if $R > 1$ on $\overline\Omega$, $R_1 - R_2$ changes sign (each strain has a nonempty region where it dominates), $\beta_1/\beta_2$ is constant and the rates are $C^2$, then for small $d_i = \varepsilon D_i$ a coexistence endemic equilibrium persists for all small $d_S > 0$ and converges, as $d_S \to 0$, to a positive limit. Restricting susceptible movement then need not reduce infection.
+3. **No common safety region.** For $k = 2$, if $R > 1$ on $\overline\Omega$, $R_1 - R_2$ changes sign (each strain has a nonempty region where it dominates), $\beta_1/\beta_2$ is constant and the rates are $C^2$, then for small $d_i = \varepsilon D_i$ a coexistence endemic equilibrium persists for all small $d_S > 0$ and converges, as $d_S \to 0$, to a limit that is continuous and positive on $\overline\Omega$. Restricting susceptible movement then need not reduce infection.
 
 For one strain with $d_S = 0$ and $\min R_1 > 1$, the unique endemic equilibrium is $I_e = N/\int_\Omega \frac{R_1}{R_1 - 1}$, $S_e = I_e/(R_1 - 1)$, and it attracts every positive solution.
 
