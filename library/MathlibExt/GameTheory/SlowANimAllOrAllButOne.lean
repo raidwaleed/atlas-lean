@@ -230,27 +230,18 @@ private theorem reduction_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n →
     have := hle i
     simp only [slowANimAfter, Finset.mem_univ, ite_true]
     split_ifs <;> omega
-  have hsupq : Finset.univ.sup (slowANimAfter p Finset.univ) ≤ Finset.univ.sup p - 1 := by
-    apply Finset.sup_le
-    intro i _
-    have := hle i
-    simp only [slowANimAfter, Finset.mem_univ, ite_true]
-    omega
-  have hsupq' : Finset.univ.sup p - 1 ≤ Finset.univ.sup (slowANimAfter p Finset.univ) := by
-    have h : slowANimAfter p Finset.univ j = Finset.univ.sup p - 1 := by
-      simp only [slowANimAfter, Finset.mem_univ, ite_true, hj]
-    exact h ▸ Finset.le_sup (Finset.mem_univ j)
+  have hsupq : Finset.univ.sup (slowANimAfter p Finset.univ) = Finset.univ.sup p - 1 := by
+    rw [after_univ_eq]
+    exact (Finset.apply_sup_eq_sup_comp_of_linearOrder (fun x : ℕ => x - 1)
+      (fun _ _ h => Nat.sub_le_sub_right h 1) rfl).symm
   rw [slowANimReduction_eq_min n {n - 1} hA _ (Finset.univ.sup p - 2) (by omega)
     (by rw [hcap, ← hr']; exact slowANimReduced_slowANimReduction hA _)]
   · exact hcap
-  · intro m hm htop
-    have hm1 : m = Finset.univ.sup p - 1 := by omega
+  · intro m hm _
+    have hbound : Finset.univ.sup (slowANimAfter p Finset.univ) ≤ m := by omega
     have hfull :
-        (fun i => min (slowANimAfter p Finset.univ i) m) = slowANimAfter p Finset.univ := by
-      funext i
-      have := hle i
-      simp only [slowANimAfter, Finset.mem_univ, ite_true]
-      omega
+        (fun i => min (slowANimAfter p Finset.univ i) m) = slowANimAfter p Finset.univ :=
+      funext fun i => min_eq_left ((Finset.le_sup (Finset.mem_univ i)).trans hbound)
     rw [hfull]
     exact hq
 
@@ -297,41 +288,18 @@ private theorem exists_move_of_move_to_q {n : ℕ} (hn : 2 ≤ n) {p q : Fin n �
     by_contra! h
     rw [Finset.eq_univ_of_forall h, Finset.card_univ, Fintype.card_fin] at hScard
     omega
-  have hall : insert j S = Finset.univ := by
-    apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
-    rw [Finset.card_insert_of_notMem hj, hScard, Finset.card_univ, Fintype.card_fin]
+  have hall : insert j S = Finset.univ := Finset.eq_univ_of_card _ <| by
+    rw [Finset.card_insert_of_notMem hj, hScard, Fintype.card_fin]
     omega
   obtain ⟨hQs, hQo⟩ := hQ
   generalize hs : (∑ i, p i) % (2 * (n - 1)) = s
   generalize ho : (Finset.univ.filter fun i => Odd (p i)).card = o
   have hslt : s < 2 * (n - 1) := hs ▸ residue_lt hn p
   have hole : o ≤ n := ho ▸ oddCount_le p
-  have key : s = 2 * (n - 1) - 1 ∧ o = 1 ∧ p j % 2 = 1 := by
-    rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hj hs ho rfl hQs hQo with
-      ⟨-, h1, h2, h3, h4⟩ | ⟨-, -, -, -, hne, ha, h0, hk⟩
-    · rcases Nat.mod_two_eq_zero_or_one (p j) with hb | hb
-      · have := h4 hb
-        omega
-      · have := h3 hb
-        rcases Nat.lt_or_ge s (n - 1) with h | h
-        · have := h1 h
-          omega
-        · have := h2 h
-          omega
-    · exfalso
-      by_cases hs0 : s = 0
-      · have := h0 hs0
-        omega
-      by_cases hsk : s = n - 1
-      · have := hk hsk
-        omega
-      obtain ⟨-, h2, h3⟩ := hne hs0 hsk
-      rcases Nat.lt_or_ge s (n - 1) with h | h
-      · have := h2 h
-        omega
-      · have := h3 (by omega)
-        omega
-  obtain ⟨hs1, ho1, hj1⟩ := key
+  obtain ⟨hs1, ho1, hj1⟩ : s = 2 * (n - 1) - 1 ∧ o = 1 ∧ p j % 2 = 1 := by
+    have h := slowANim_n_sub_one_option_cases hn hp hScard hSp hj hs ho rfl hQs hQo
+    clear * - hn hslt hole h
+    grind only
   obtain ⟨e, he⟩ : ∃ e, ¬ Odd (p e) := by
     by_contra! h
     have := oddCount_eq_of_forall_odd h
@@ -448,23 +416,9 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
     · change y = _ at hyeq
       rw [slowANimReduction_eq_self_of_reduced hq] at hyeq
       subst hyeq
-      change Cond n ((∑ i, x i) % (2 * (n - 1))) (Finset.univ.filter fun i => Odd (x i)).card
-        at hxP
-      change ¬ ((∑ i, x i) % (2 * (n - 1)) = n - 2 ∧
-        (Finset.univ.filter fun i => Odd (x i)).card = n) at hxQ
-      change Cond n ((∑ i, slowANimAfter x Finset.univ i) % (2 * (n - 1)))
-        (Finset.univ.filter fun i => Odd (slowANimAfter x Finset.univ i)).card at hyP
-      change ¬ ((∑ i, slowANimAfter x Finset.univ i) % (2 * (n - 1)) = n - 2 ∧
-        (Finset.univ.filter fun i => Odd (slowANimAfter x Finset.univ i)).card = n) at hyQ
-      have hslt := residue_lt hn x
-      have hole := oddCount_le x
-      generalize hs : (∑ i, x i) % (2 * (n - 1)) = s at hxP hxQ hslt
-      generalize ho : (Finset.univ.filter fun i => Odd (x i)).card = o at hxP hxQ hole
-      generalize hs' : (∑ i, slowANimAfter x Finset.univ i) % (2 * (n - 1)) = s' at hyP hyQ
-      generalize ho' : (Finset.univ.filter fun i => Odd (slowANimAfter x Finset.univ i)).card =
-        o' at hyP hyQ
-      obtain ⟨f1, f2, f3⟩ := after_univ_facts hn hpos hs ho hs' ho'
-      exact not_cond_of_after_univ hn hslt hole ⟨hxP, hxQ⟩ f1 f2 f3 ⟨hyP, hyQ⟩
+      obtain ⟨f1, f2, f3⟩ := after_univ_facts hn hpos rfl rfl rfl rfl
+      exact not_cond_of_after_univ hn (residue_lt hn x) (oddCount_le x) ⟨hxP, hxQ⟩ f1 f2 f3
+        ⟨hyP, hyQ⟩
     · obtain ⟨q', hq', hr⟩ := reduction_of_not_reduced hn hx hpos hq
       exact hPM.1 ⟨x, hx2⟩ ⟨y, hy2⟩ hxP ⟨q', hq', hyeq.trans hr⟩ hyP
   have h2 : ∀ x, x ∉ P → (∃ y ∈ Q, M x y) → ∃ y ∈ P \ Q, M x y ∨ E x y := by
@@ -484,18 +438,9 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
   have key := isPPositionSet_extend M E P Q hPM hQP h1 h2 h3
   have hrel : (fun x y => M x y ∨ E x y) = SlowANimReducedGraphMove {n - 1, n} := by
     funext x y
-    apply propext
-    constructor
-    · rintro (⟨q, hq, h⟩ | ⟨hpos, h⟩)
-      · exact ⟨q, (mem_moves_n_sub_one_n_iff (by omega)).mpr (Or.inl hq),
-          h.trans (reduction_n_sub_one_n hn q).symm⟩
-      · exact ⟨_, (mem_moves_n_sub_one_n_iff (by omega)).mpr (Or.inr ⟨hpos, rfl⟩),
-          h.trans (reduction_n_sub_one_n hn _).symm⟩
-    · rintro ⟨q, hq, h⟩
-      rw [reduction_n_sub_one_n hn] at h
-      rcases (mem_moves_n_sub_one_n_iff (by omega)).mp hq with hq | ⟨hpos, rfl⟩
-      · exact Or.inl ⟨q, hq, h⟩
-      · exact Or.inr ⟨hpos, h⟩
+    simp only [M, E, e, SlowANimReducedGraphMove, reduction_n_sub_one_n hn,
+      mem_moves_n_sub_one_n_iff (show 1 ≤ n by omega), or_and_right, exists_or, and_assoc,
+      exists_and_left, exists_eq_left]
   have hset : P \ Q = {q : {p : Fin n → ℕ // SlowANimReduced {n - 1, n} p} |
       let s := (∑ i, q.1 i) % (2 * n - 2)
       let o := (Finset.univ.filter fun i => Odd (q.1 i)).card
