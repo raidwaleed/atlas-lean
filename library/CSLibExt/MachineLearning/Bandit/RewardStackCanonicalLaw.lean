@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Bandit.RewardStack
+public import MathlibExt.Probability.Independence.AdaptiveDraws
 
 /-!
 # The reward-stack model has the canonical law
@@ -32,9 +33,11 @@ the policy's kernel reads the history and not the stacks.
 ## Proof outline
 
 By induction on the horizon. At round `n + 1`, the policy's kernel reads the history only, so
-the arm is drawn independently of the unused entries given the history; the reward is the first
-unused entry of the chosen arm's stack, which is independent of the history, the arm and the
-other unused entries, with the arm's reward law, by `map_stack_shift`.
+the arm is drawn independently of the unused entries given the history. Given the history and the
+arm, the reward has the arm's law. By `map_stack_shift`, the remaining stacks are independent of
+the history, the arm and the reward, with their original law. The stacks are a table
+with one column per arm, so `map_stack_shift` is the table source `isDrawSource_table` read in the
+column of an arm, and one round is its adaptive read `IsDrawSource.map_read`.
 
 ## References
 
@@ -44,7 +47,7 @@ other unused entries, with the arm's reward law, by `map_stack_shift`.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory MathlibExt.Probability
 
 namespace Cslib.MachineLearning.Bandit
 
@@ -59,54 +62,61 @@ private theorem measurable_snoc_stack_shift {n : ℕ} :
     Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
       ((Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1)),
         fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) :=
-  ((History.measurable_snoc n).comp (measurable_fst.prodMk (measurable_stack_apply.comp
-    (measurable_snd.prodMk (measurable_const.prodMk measurable_fst.snd))))).prodMk
-    (.of_eval fun s ↦ .of_eval fun i ↦ measurable_stack_apply.comp (measurable_snd.prodMk
-      (((Measurable.of_discrete (f := fun a : Fin k ↦ s + if a = i then 1 else 0)).comp
-        measurable_fst.snd).prodMk measurable_const)))
+  measurable_read (Φ := fun (a : Fin k) (x : ℕ → Fin k → ℝ) ↦
+      (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i))
+    measurable_first_stack_shift (c := fun p : History k n × Fin k ↦ p.2) measurable_snd
+    (u := fun p : (History k n × Fin k) × ℝ ↦ (Fin.snoc p.1.1 (p.1.2, p.2) : History k (n + 1)))
+    (History.measurable_snoc n)
 
 /- Under the law of the stacks, the first entry of arm `a`'s stack is independent of the stacks
 with that entry removed, which have the law of the stacks: the entry has the law `P_a` and the
-shifted stacks the product law. -/
+shifted stacks the product law. The stacks are a table with one column per arm, and reading arm
+`a` is reading its column, so this is `isDrawSource_table` after exchanging the two indices. -/
 theorem map_stack_shift (a : Fin k) :
     (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law).map
         (fun x : ℕ → Fin k → ℝ ↦ (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) =
       (ν.law a).prod (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) := by
   have hpair := measurable_first_stack_shift a
-  have hmem (s : ℕ) (i : Fin k) :
-      (s + (if a = i then 1 else 0), i) ∈ ({(0, a)} : Set (ℕ × Fin k))ᶜ := by
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-    rintro ⟨h, rfl⟩
-    simp at h
-  have hIndep : IndepFun (fun x : ℕ → Fin k → ℝ ↦ x 0 a)
-      (fun x s i ↦ x (s + if a = i then 1 else 0) i)
-      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) :=
-    (iIndepFun.indepFun_set {(0, a)} {(0, a)}ᶜ disjoint_compl_right (iIndepFun_stack ν)
-      fun p ↦ by fun_prop).comp
-        (φ := fun y : ({(0, a)} : Set (ℕ × Fin k)) → ℝ ↦ y ⟨(0, a), Set.mem_singleton _⟩)
-        (ψ := fun (y : ({(0, a)}ᶜ : Set (ℕ × Fin k)) → ℝ) s i ↦
-          y ⟨(s + if a = i then 1 else 0, i), hmem s i⟩)
-        (measurable_pi_apply _) (by fun_prop)
-  refine ((indepFun_iff_map_prod_eq_prod_map_map hpair.fst.aemeasurable
-    hpair.snd.aemeasurable).1 hIndep).trans ?_
-  rw [map_stack_apply ν 0 a]
-  congr 1
+  have he : Measurable fun (T : Fin k × ℕ → ℝ) (s : ℕ) (i : Fin k) ↦ T (i, s) :=
+    measurable_pi_iff.2 fun _ ↦ measurable_pi_iff.2 fun _ ↦ measurable_pi_apply _
   have hmu : (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) =
       (Measure.infinitePi fun p : ℕ × Fin k ↦ ν.law p.2).map
         (MeasurableEquiv.curry ℕ (Fin k) ℝ) := by
     simpa only [Measure.infinitePi_eq_pi] using
       (Measure.infinitePi_map_curry fun (_ : ℕ) (i : Fin k) ↦ ν.law i).symm
-  have hinj : Function.Injective
-      (fun q : ℕ × Fin k ↦ (q.1 + (if a = q.2 then 1 else 0), q.2)) := by
-    rintro ⟨s, i⟩ ⟨s', i'⟩ h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨h, rfl⟩ := h
-    simpa using h
-  rw [hmu, Measure.map_map hpair.snd (MeasurableEquiv.measurable _)]
-  conv_rhs => rw [← Measure.map_infinitePi_infinitePi_of_inj
-    (P := fun p : ℕ × Fin k ↦ ν.law p.2) hinj,
-    Measure.map_map (MeasurableEquiv.measurable _) (by fun_prop)]
-  rfl
+  have hswap : (Measure.infinitePi fun p : Fin k × ℕ ↦ ν.law p.1).map
+      (fun T (q : ℕ × Fin k) ↦ T (q.2, q.1)) = Measure.infinitePi fun q : ℕ × Fin k ↦ ν.law q.2 :=
+    Measure.map_infinitePi_infinitePi_of_inj (P := fun p : Fin k × ℕ ↦ ν.law p.1)
+      (f := fun q : ℕ × Fin k ↦ (q.2, q.1)) fun q q' h ↦ by
+        simp only [Prod.mk.injEq] at h
+        exact Prod.ext h.2 h.1
+  have hlaw : (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) =
+      (Measure.infinitePi fun p : Fin k × ℕ ↦ ν.law p.1).map
+        fun (T : Fin k × ℕ → ℝ) (s : ℕ) (i : Fin k) ↦ T (i, s) := by
+    rw [hmu, ← hswap, Measure.map_map (g := ⇑(MeasurableEquiv.curry ℕ (Fin k) ℝ))
+      (f := fun (T : Fin k × ℕ → ℝ) (q : ℕ × Fin k) ↦ T (q.2, q.1)) (MeasurableEquiv.measurable _)
+      (measurable_pi_iff.2 fun _ ↦ measurable_pi_apply _)]
+    rfl
+  have hs := isDrawSource_table ν.law
+  have hcomp : (fun x : ℕ → Fin k → ℝ ↦ (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) ∘
+      (fun (T : Fin k × ℕ → ℝ) (s : ℕ) (i : Fin k) ↦ T (i, s)) =
+      Prod.map id (fun (T : Fin k × ℕ → ℝ) (s : ℕ) (i : Fin k) ↦ T (i, s)) ∘
+        fun T ↦ (T (a, 0), fun j ↦ T (j.1, j.2 + if j.1 = a then 1 else 0)) := by
+    funext T
+    refine Prod.ext rfl (funext fun s ↦ funext fun i ↦ ?_)
+    by_cases h : a = i
+    · subst h
+      simp
+    · simp [h, Ne.symm h]
+  rw [hlaw, Measure.map_map hpair he, hcomp,
+    ← Measure.map_map (measurable_id.prodMap he) (hs.1 a), hs.2 a,
+    ← Measure.map_prod_map _ _ measurable_id he, Measure.map_id]
+
+-- The stacks form a source of independent draws for the laws of the arms.
+private theorem isDrawSource_stack :
+    IsDrawSource (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) ν.law
+      (fun a x ↦ (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) :=
+  ⟨measurable_first_stack_shift, map_stack_shift ν⟩
 
 /- A composition-product with a kernel that reads only the second coordinate: if the second
 coordinate `h` and a function `S` of both coordinates are independent with laws `ρ` and `Q`, then
@@ -138,7 +148,7 @@ private theorem map_compProd_prodMkLeft_eq_prod {X H A Y : Type*} [MeasurableSpa
 `ρ` and is independent of stacks with the law of the stacks, then appending the arm and the first
 entry of its stack, and removing that entry from the stacks, gives a history of `n + 1` rounds
 with law the image of `ρ ⊗ₘ ν.rewardKernel n`, independent of the remaining stacks, which have
-the law of the stacks. -/
+the law of the stacks. This is `IsDrawSource.map_read` with the update `Fin.snoc`. -/
 private theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n × Fin k))
     [IsProbabilityMeasure ρ] :
     (ρ.prod (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law)).map
@@ -146,20 +156,10 @@ private theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n �
           fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) =
       ((ρ ⊗ₘ ν.rewardKernel n).map
           fun p ↦ (Fin.snoc p.1.1 (p.1.2, p.2) : History k (n + 1))).prod
-        (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) := by
-  refine (Measure.prod_eq fun T U hT hU ↦ ?_).symm
-  have hsnoc := History.measurable_snoc (k := k) n
-  rw [Measure.map_apply measurable_snoc_stack_shift (hT.prod hU),
-    Measure.prod_apply (measurable_snoc_stack_shift (hT.prod hU)), Measure.map_apply hsnoc hT,
-    Measure.compProd_apply (hsnoc hT),
-    ← lintegral_mul_const _ (Kernel.measurable_kernel_prodMk_left (hsnoc hT))]
-  refine lintegral_congr fun q ↦ ?_
-  have hV : MeasurableSet {r | (Fin.snoc q.1 (q.2, r) : History k (n + 1)) ∈ T} :=
-    (hsnoc.comp measurable_prodMk_left) hT
-  have h := congrArg (· ({r | (Fin.snoc q.1 (q.2, r) : History k (n + 1)) ∈ T} ×ˢ U))
-    (map_stack_shift ν q.2)
-  rw [Measure.map_apply (measurable_first_stack_shift q.2) (hV.prod hU), Measure.prod_prod] at h
-  exact h
+        (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) :=
+  (isDrawSource_stack ν).map_read ρ measurable_snd
+    (u := fun p : (History k n × Fin k) × ℝ ↦ (Fin.snoc p.1.1 (p.1.2, p.2) : History k (n + 1)))
+    (History.measurable_snoc n)
 
 private theorem measurable_history_unusedStack {n : ℕ} :
     Measurable (fun p : (ℕ → Fin k → ℝ) × History k n ↦
