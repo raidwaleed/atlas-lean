@@ -1,6 +1,6 @@
 # Transversality, field magnitudes and energy flux of a vacuum plane wave
 
-A source-free vacuum field depending only on $s\cdot x - ct$ that vanishes far ahead has $E$ and $B$ perpendicular to $s$ and to each other, $B = s\times E/c$, equal electric and magnetic energy densities, and Poynting vector $c\,u\,s$; a harmonic wave with $B = s\times E/c$ carries the mean flux $\tfrac12 c\epsilon_0|E_0|^2$.
+A source-free vacuum field depending only on $s\cdot x - ct$ that vanishes far ahead has $E$ and $B$ perpendicular to $s$ and to each other, $B = s\times E/c$, equal electric and magnetic energy densities, and Poynting vector $c\,u\,s$; a transverse harmonic wave with $B = s\times E/c$ carries the mean flux $\tfrac12 c\epsilon_0|E_0|^2$.
 
 Let $\epsilon_0, \mu_0 > 0$, $c = 1/\sqrt{\epsilon_0\mu_0}$ and $s \in \mathbb R^3$ a unit vector. For fields $E, B$ write the energy density and the Poynting vector
 
@@ -12,7 +12,7 @@ $$u = \frac{\epsilon_0}{2}|E|^2 + \frac{1}{2\mu_0}|B|^2, \qquad S = \frac{1}{\mu
 
     the electric and magnetic energy densities agree, so $u = \epsilon_0 |E|^2$, and $S = c\,u\,s$.
 
-2. (Without decay.) For profiles as in part 1 without the decay condition, $a=s\cdot e$ is a constant scalar and $B_c=b-s\times e/c$ is a constant vector. Removing the uniform fields $a\,s$ and $B_c$ leaves transverse fields $E-a\,s$ and $B-B_c$ satisfying the identities in part 1. More generally, adding uniform fields $E_c,B_c$ to the zero-mean harmonic wave of part 3 increases its mean energy density by $\tfrac{\epsilon_0}{2}|E_c|^2+\tfrac{1}{2\mu_0}|B_c|^2$.
+2. (Without decay.) For profiles as in part 1 without the decay condition, $a=s\cdot e$ is a constant scalar and $B_c=b-s\times e/c$ is a constant vector. Removing the uniform fields $a\,s$ and $B_c$ leaves transverse fields $E-a\,s$ and $B-B_c$ satisfying the identities in part 1. Separately, adding any uniform fields $E_1,B_1$ to the zero-mean harmonic wave of part 3 increases its mean energy density over any interval of length $T$ by $\tfrac{\epsilon_0}{2}|E_1|^2+\tfrac{1}{2\mu_0}|B_1|^2$.
 
 3. (Harmonic waves.) Let $k > 0$, $\delta \in \mathbb R$ and $E_0 \in \mathbb R^3$ with $E_0 \perp s$, and put
 
@@ -22,19 +22,11 @@ $$u = \frac{\epsilon_0}{2}|E|^2 + \frac{1}{2\mu_0}|B|^2, \qquad S = \frac{1}{\mu
 
     $$\langle u\rangle = \tfrac12\epsilon_0|E_0|^2, \qquad \langle S\rangle = \tfrac12 c\,\epsilon_0|E_0|^2\, s .$$
 
-    For $E_0=0$ both fields vanish. At $k=0$ the fields are constant; there is no oscillation frequency or distinguished period, and the factor $1/2$ from averaging a varying cosine squared does not apply.
-
-## Depends on
-
-- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
-
-## Proof depends on
-
-- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
+    For $E_0=0$ both fields vanish. At $k=0$ the fields are constant.
 
 ## Expansion
 
-Write $\xi = s\cdot x - ct$. The divergence equations give $s\cdot e' = s\cdot b' = 0$ and Faraday's law gives $s\times e' = c\, b'$; integrating gives part 2, and the decay condition sets the constants to zero, which gives part 1. The identities are vector algebra with $|s| = 1$ and $\epsilon_0\mu_0 c^2 = 1$. For part 3, substitute into the four equations, using $s\times(s\times E_0) = -E_0$; then $u = \epsilon_0|E_0|^2\cos^2(\cdot)$, and the mean of $\cos^2$ over a period is $\tfrac12$. Transversality is derived from the divergence equations, not assumed.
+Write $\xi = s\cdot x - ct$. The divergence equations give $s\cdot e' = s\cdot b' = 0$ and Faraday's law gives $s\times e' = c\, b'$; integrating gives the two constants of part 2, and the decay condition sets them to zero, which gives part 1. The identities are vector algebra with $|s| = 1$ and $\epsilon_0\mu_0 c^2 = 1$. For part 3, substitute into the four equations, using $s\times(s\times E_0) = -E_0$; then $u = \epsilon_0|E_0|^2\cos^2(\cdot)$, and the mean of $\cos^2$ over a period is $\tfrac12$. The cosine has mean zero over a period, which gives the last statement of part 2. In parts 1 and 2, transversality is derived from the divergence equations, not assumed; part 3 assumes $E_0\perp s$.
 
 ## Sources
 

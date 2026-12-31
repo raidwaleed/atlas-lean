@@ -1,6 +1,6 @@
 # Normal modes of a string with fixed ends
 
-On $[0,L]$ with fixed ends, the separated solutions of $u_{tt} = c^2u_{xx}$ are the standing waves $\sin(n\pi x/L)\cos(\omega_nt+\varphi_n)$ with $\omega_n = n\pi c/L$; finite sums of them solve the problem with finite-sum initial data, and d'Alembert's formula with odd periodic extensions solves it for regular data.
+On $[0,L]$ with fixed ends, the nonzero separated solutions of $u_{tt} = c^2u_{xx}$ are the nonzero multiples of the standing waves $\sin(n\pi x/L)\cos(\omega_nt+\varphi_n)$ with $\omega_n = n\pi c/L$; finite sums of them solve the problem with finite-sum initial data, and d'Alembert's formula with odd periodic extensions solves it for regular data that satisfy the end conditions of part 3.
 
 Let $c,L>0$ and $\omega_n = n\pi c/L$.
 
@@ -18,17 +18,9 @@ Let $c,L>0$ and $\omega_n = n\pi c/L$.
 
     is a $C^2$ solution on $[0,L]\times\mathbb R$ with fixed ends and initial data $f$, $g$: a sum of two waves travelling in opposite directions, reflected at each end with a change of sign.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [The travelling wave solves the wave equation](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md)
-
 ## Expansion
 
-Part 1: separation gives $X''/X = T''/(c^2T)$, a constant, and the boundary conditions leave the Dirichlet eigenfunctions $\sin(n\pi x/L)$. Part 2: each term solves the equation and vanishes at both ends, and the sums are finite. Part 3: $F$ is odd and $2L$-periodic, so $F'$ is even and continuous and $F''$ is odd, which is continuous at $0$ and $L$ exactly when $f''(0) = f''(L) = 0$; likewise $G$ is continuous iff $g(0) = g(L) = 0$. Differentiating the formula gives the equation and the initial data. The odd periodic extensions are odd about each endpoint. At $x=0$ or $x=L$, the two values of $F$ cancel, and the integral of $G$ over the interval symmetric about that endpoint vanishes. This gives the fixed-end conditions; the formula is a sum of [travelling waves](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md) of speed $c$. The page does not state the infinite sine-series form of the solution of part 3. An expansion to that form must establish the uniform convergence of the sine series of $F$ and $G$ under the hypotheses of part 3, identify the resulting series with the formula of part 3, and prove uniqueness among $C^2$ solutions, for instance from energy conservation for the difference of two solutions.
+Part 1: separation gives $X''=\mu X$ and $T''=\mu c^2T$ for a constant $\mu$, and the boundary conditions leave the Dirichlet eigenfunctions $\sin(n\pi x/L)$. Part 2: each term solves the equation and vanishes at both ends, and the sums are finite. Part 3: $F$ is odd and $2L$-periodic, so $F'$ is even and continuous and $F''$ is odd, which is continuous at $0$ and $L$ exactly when $f''(0) = f''(L) = 0$; likewise $G$ exists and is continuous exactly when $g(0) = g(L) = 0$, and then $G'$ is even and continuous, so $G\in C^1$. Differentiating the formula gives the equation and the initial data. The odd periodic extensions are odd about each endpoint. At $x=0$ or $x=L$, the two values of $F$ cancel, and the integral of $G$ over the interval symmetric about that endpoint vanishes. This gives the fixed-end conditions; the formula is a sum of [travelling waves](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md) of speed $c$. The page does not state the infinite sine-series form of the solution of part 3, nor uniqueness.
 
 ## Sources
 
