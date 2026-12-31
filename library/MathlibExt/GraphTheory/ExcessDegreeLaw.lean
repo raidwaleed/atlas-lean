@@ -38,20 +38,16 @@ open scoped Topology
 
 private abbrev mass (p : PMF ℕ) (k : ℕ) := (p k).toReal
 
-private theorem mass_sum (p : PMF ℕ) : HasSum (mass p) 1 := by
-  have h := (ENNReal.summable_toReal p.tsum_coe_ne_top).hasSum
-  simpa only [← ENNReal.tsum_toReal_eq p.apply_ne_top, p.tsum_coe, ENNReal.toReal_one] using h
-
 private theorem mass_pgf (p : PMF ℕ) (x : ℝ) (hx : |x| ≤ 1) :
     HasSum (fun k ↦ x ^ k * mass p k) (pgf id p.toMeasure x) := by
-  have sum := (mass_sum p).summable.of_norm_bounded (f := fun k ↦ x ^ k * mass p k) (fun k ↦ by
-    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg ENNReal.toReal_nonneg]
-    exact mul_le_of_le_one_left ENNReal.toReal_nonneg (pow_le_one₀ (abs_nonneg x) hx))
-  rw [pgf_eq_tsum _ _ measurable_id hx]
-  apply sum.hasSum_iff.mpr
-  apply tsum_congr; intro k
-  have eq : {ω : ℕ | id ω = k} = {k} := rfl
-  rw [eq, Measure.real_def, p.toMeasure_apply_singleton _ (measurableSet_singleton _)]
+  have hi := integrable_pow_of_abs_le_one (μ := p.toMeasure) measurable_id hx
+  unfold pgf
+  rw [← Measure.sum_smul_dirac p.toMeasure] at hi ⊢
+  simpa [mass, integral_smul_measure, p.toMeasure_apply_singleton _ (measurableSet_singleton _),
+    mul_comm] using hasSum_integral_measure hi
+
+private theorem mass_sum (p : PMF ℕ) : HasSum (mass p) 1 := by
+  simpa using mass_pgf p 1 (by simp)
 
 private def ofRealMass (f : ℕ → ℝ) (hn : ∀ k, 0 ≤ f k) (hs : HasSum f 1) : PMF ℕ :=
   ⟨fun k ↦ ENNReal.ofReal (f k), by
@@ -81,17 +77,25 @@ private theorem excess_mass {p : PMF ℕ} {μ : ℝ} (pos mean) (k : ℕ) :
     mass (excessDegreeLaw p μ pos mean) k = ((k + 1 : ℕ) : ℝ) * mass p (k + 1) / μ :=
   ofRealMass_apply ..
 
+/-- For a degree law $p$ with finite positive mean $μ$, a real weight $w$ sums to $b$ under
+its excess law iff the degree times the shifted weight sums to $μ b$ under $p$. -/
+private theorem excess_hasSum_iff {p : PMF ℕ} {μ b : ℝ} (pos mean) (w : ℕ → ℝ) :
+    HasSum (fun k ↦ w k * mass (excessDegreeLaw p μ pos mean) k) b ↔
+      HasSum (fun k : ℕ ↦ k * w (k - 1) * mass p k) (μ * b) := by
+  rw [← hasSum_mul_left_iff pos.ne']
+  conv_rhs => rw [← hasSum_nat_add_iff' 1]
+  simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero, Nat.add_sub_cancel,
+    excess_mass]
+  apply Iff.of_eq; congr 1; funext k; field_simp
+
 -- On the entire closed interval the secant of z^k is bounded by k. This allows the first
 -- moment alone to dominate the difference quotients, also when the series has radius one.
 private theorem slope_bound {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (ne : y ≠ x) (k : ℕ) :
     |slope (fun z : ℝ ↦ z ^ k) x y| ≤ k := by
   rw [slope_def_field, abs_div, div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr ne))]
-  have h := abs_pow_sub_pow_le y x k
-  have pow := pow_le_one₀ (le_max_of_le_left (abs_nonneg y)) (max_le hy hx) (n := k - 1)
-  calc
-    |y ^ k - x ^ k| ≤ |y - x| * k * max |y| |x| ^ (k - 1) := h
-    _ ≤ |y - x| * k * 1 := mul_le_mul_of_nonneg_left pow (by positivity)
-    _ = _ := by ring
+  rw [mul_comm]
+  exact (abs_pow_sub_pow_le y x k).trans (mul_le_of_le_one_right (by positivity)
+    (pow_le_one₀ (le_max_of_le_left (abs_nonneg y)) (max_le hy hx)))
 
 private theorem pgf_deriv_raw (p : PMF ℕ) {μ : ℝ} (mean : HasSum (fun k ↦ k * mass p k) μ)
     (x : ℝ) (hx : x ∈ Icc (-1 : ℝ) 1) :
@@ -139,16 +143,9 @@ theorem excessDegree_generating_function (p : PMF ℕ) (μ : ℝ) (pos : 0 < μ)
   intro q G₀ G₁
   have bounds (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) : x ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hx.1], hx.2⟩
   have d (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) : HasDerivWithinAt G₀ (μ * G₁ x) (Icc (-1) 1) x := by
-    have sq := (mass_pgf q x (abs_le.mpr (bounds x hx))).mul_left μ
-    have tail : HasSum (fun k : ℕ ↦ (((k + 1 : ℕ) : ℝ) * x ^ k) * mass p (k + 1)) (μ * G₁ x) := by
-      convert sq using 1; funext k
-      change _ = μ * (x ^ k * mass (excessDegreeLaw p μ pos mean) k)
-      rw [excess_mass]; field_simp
-    have total : HasSum (fun k : ℕ ↦ (k * x ^ (k - 1)) * mass p k) (μ * G₁ x) := by
-      have h := (hasSum_nat_add_iff (f := fun k : ℕ ↦ (k * x ^ (k - 1)) * mass p k) 1).mp
-        (by simpa using tail)
-      simpa using h
-    rw [← total.tsum_eq]; exact pgf_deriv_raw p mean x (bounds x hx)
+    have total := (excess_hasSum_iff pos mean (fun k ↦ x ^ k)).mp
+      (mass_pgf q x (abs_le.mpr (bounds x hx)))
+    exact (pgf_deriv_raw p mean x (bounds x hx)).congr_deriv total.tsum_eq
   refine ⟨excess_mass pos mean, pgf_one .., pgf_one .., ?_,
     fun x hx ↦ (d x hx).mono (fun y ↦ bounds y), ?_⟩
   · have endpoint := (d 1 (by constructor <;> norm_num)).mono_of_mem_nhdsWithin
@@ -164,13 +161,9 @@ private theorem reciprocal_summable (q : PMF ℕ) : Summable (reciprocal q) :=
     (fun k ↦ div_le_self ENNReal.toReal_nonneg (by exact_mod_cast Nat.succ_pos k))
 
 private theorem reciprocal_pos (q : PMF ℕ) : 0 < ∑' k, reciprocal q k := by
-  have ex : ∃ k, 0 < mass q k := by
-    by_contra! no
-    have zero : mass q = fun _ ↦ 0 := funext fun k ↦ le_antisymm (no k) ENNReal.toReal_nonneg
-    have eq := (mass_sum q).tsum_eq; simp [zero] at eq
-  obtain ⟨k, hk⟩ := ex
+  obtain ⟨k, hk⟩ := q.support_nonempty
   exact (reciprocal_summable q).tsum_pos (fun i ↦ div_nonneg ENNReal.toReal_nonneg (by positivity))
-    k (div_pos hk (by positivity))
+    k (div_pos (ENNReal.toReal_pos hk (q.apply_ne_top k)) (by positivity))
 
 private theorem mass_ext {p r : PMF ℕ} (h : ∀ k, mass p k = mass r k) : p = r := by
   apply PMF.ext; intro k
@@ -184,10 +177,8 @@ private theorem invert_mean {p q : PMF ℕ} {μ : ℝ} (pos mean)
     (h : excessDegreeLaw p μ pos mean = q) :
     μ = (1 - mass p 0) / (∑' k, reciprocal q k) := by
   apply (eq_div_iff (reciprocal_pos q).ne').mpr
-  have tot := (mass_sum p).summable.sum_add_tsum_nat_add 1
-  simp only [Finset.sum_range_one, (mass_sum p).tsum_eq, invert_tail pos mean h,
-    (reciprocal_summable q).tsum_mul_left] at tot
-  linarith
+  simpa only [Finset.sum_range_one, invert_tail pos mean h, tsum_mul_left] using
+    ((hasSum_nat_add_iff' 1).mpr (mass_sum p)).tsum_eq
 
 /-- **Recovering a degree distribution from its excess law and isolate mass.** Fix any
 probability law $q$ on the natural numbers and any isolate probability $0\le a<1$. There is
@@ -215,20 +206,18 @@ theorem excessDegree_inverse (q : PMF ℕ) (a : ℝ) (ha : a ∈ Ico (0 : ℝ) 1
     cases n with
     | zero => exact ha.1
     | succ k => exact mul_nonneg pos.le (div_nonneg ENNReal.toReal_nonneg (by positivity))
-  have tail : HasSum (fun k ↦ f (k + 1)) (1 - a) := by
-    have eq : μ * h = 1 - a := div_mul_cancel₀ _ hpos.ne'
-    exact eq ▸ (reciprocal_summable q).hasSum.mul_left μ
   have prob : HasSum f 1 := by
-    have hs := (hasSum_nat_add_iff (f := f) 1).mp tail
-    simpa only [Finset.sum_range_one, show f 0 = a from rfl, sub_add_cancel] using hs
+    rw [← hasSum_nat_add_iff' 1, Finset.sum_range_one, show f 0 = a from rfl,
+      ← div_mul_cancel₀ (1 - a) hpos.ne']
+    exact (reciprocal_summable q).hasSum.mul_left μ
   let p := ofRealMass f fn prob
   have pm (n : ℕ) : mass p n = f n := ofRealMass_apply ..
   have cancel (k : ℕ) : ((k + 1 : ℕ) : ℝ) * mass p (k + 1) = μ * mass q k := by
     rw [pm]; change _ * (μ * (mass q k / _)) = _; field_simp
   have mean : HasSum (fun k : ℕ ↦ k * mass p k) μ := by
-    have hs : HasSum (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ) * mass p (k + 1)) μ := by
-      simp only [cancel]; simpa using (mass_sum q).mul_left μ
-    simpa using (hasSum_nat_add_iff (f := fun k : ℕ ↦ k * mass p k) 1).mp hs
+    rw [← hasSum_nat_add_iff' 1]
+    simpa only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero, cancel, mul_one] using
+      (mass_sum q).mul_left μ
   have ex : realizes (μ, p) := by
     refine ⟨pm 0, pos, mean, mass_ext (fun k ↦ ?_)⟩
     rw [excess_mass, cancel]; field_simp
@@ -262,21 +251,17 @@ theorem uniformHalfEdge_excessDegree {V : Type*} [Fintype V] (d : V → ℕ) (no
           Fintype.card (Σ v, Fin (d v)) := by
   classical
   intro μ
-  have nv : 0 < Fintype.card V := by
-    by_contra! zero; have := Fintype.card_eq_zero_iff.mp (by omega : Fintype.card V = 0)
-    simp at nonzero
+  have nv : 0 < Fintype.card V :=
+    Finset.card_pos.mpr (Finset.nonempty_of_sum_ne_zero nonzero.ne')
   have tot : Fintype.card (Σ v, Fin (d v)) = ∑ v, d v := by simp [Fintype.card_sigma]
   have pos : 0 < μ := div_pos (by exact_mod_cast nonzero) (by exact_mod_cast nv)
   let J := fun k ↦ (Finset.univ.filter (fun v ↦ d v = k)).card
   have group (w : ℕ → ℝ) : HasSum (fun k ↦ (J k : ℝ) * w k) (∑ v, w (d v)) := by
-    have hs := hasSum_sum (s := (Finset.univ : Finset V)) (fun v _ ↦ hasSum_ite_eq (d v) (w (d v)))
-    refine hs.congr_fun (fun k ↦ ?_)
-    dsimp only [J]
-    rw [← nsmul_eq_mul, ← Finset.sum_const, Finset.sum_filter]
-    apply Finset.sum_congr rfl; intro v _
-    by_cases h : d v = k
-    · simp [h]
-    · simp [h, Ne.symm h]
+    have hs := hasSum_sum (s := (Finset.univ : Finset V)) (fun v _ ↦ hasSum_ite_eq' (d v) (w (d v)))
+    refine hs.congr_fun fun k ↦ ?_
+    unfold J
+    rw [← Finset.sum_filter, ← nsmul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_congr rfl fun v hv ↦ congrArg w (Finset.mem_filter.mp hv).2.symm
   let f := fun k ↦ (J k : ℝ) / Fintype.card V
   have prob : HasSum f 1 := by
     simpa [f, ne_of_gt (show (0 : ℝ) < Fintype.card V by exact_mod_cast nv)] using
@@ -290,14 +275,9 @@ theorem uniformHalfEdge_excessDegree {V : Type*} [Fintype V] (d : V → ℕ) (no
   refine ⟨p, pos, mean, pval, fun k ↦ ?_⟩
   have count : (Finset.univ.filter (fun e : Σ v, Fin (d v) ↦ d e.1 - 1 = k)).card =
       (k + 1) * J (k + 1) := by
-    rw [Finset.card_filter, Fintype.sum_sigma]
-    rw [show J (k + 1) = ∑ v, if d v = k + 1 then 1 else 0 from Finset.card_filter ..,
-      Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro v _
-    by_cases h : d v = 0
-    · simp [h]
-    · have iff : d v - 1 = k ↔ d v = k + 1 := by omega
-      by_cases eq : d v = k + 1 <;> simp [iff, eq]
+    simp only [J, Finset.card_filter, Fintype.sum_sigma, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun v _ ↦ ?_
+    split_ifs <;> simp <;> omega
   rw [count, tot, show (excessDegreeLaw p μ pos mean k).toReal = _ from excess_mass pos mean k,
     pval]; dsimp [μ, f]; push_cast; field_simp
 
@@ -327,12 +307,10 @@ theorem excessDegree_eq_self_iff_poisson (p : PMF ℕ) (rate : NNReal) (pos : 0 
       | succ n ih =>
         rw [invert_tail pos mean fixed n, reciprocal, ih, pow_succ, Nat.factorial_succ]
         push_cast; field_simp; dsimp [μ]; ring
-    have normalized := (NormedSpace.expSeries_div_hasSum_exp μ).mul_left (mass p 0)
-    have eq : mass p 0 * Real.exp μ = 1 := by
-      rw [Real.exp_eq_exp_ℝ]
-      exact normalized.unique ((mass_sum p).congr_fun (fun n ↦ (expn n).symm))
     have zero : mass p 0 = Real.exp (-μ) := by
-      rw [Real.exp_neg, ← one_div]; exact (eq_div_iff (Real.exp_pos μ).ne').mpr eq
+      rw [Real.exp_neg, ← one_div, eq_div_iff (Real.exp_pos μ).ne', Real.exp_eq_exp_ℝ]
+      exact ((NormedSpace.expSeries_div_hasSum_exp μ).mul_left (mass p 0)).unique
+        ((mass_sum p).congr_fun fun n ↦ (expn n).symm)
     apply mass_ext; intro n; change mass p n = mass r n
     rw [expn n, zero, coeff]; ring
   · intro eq; apply mass_ext; intro n
@@ -353,15 +331,6 @@ theorem excessDegree_mean_iff_factorialMoment (p : PMF ℕ) (μ : ℝ) (pos : 0 
     (mean : HasSum (fun k : ℕ ↦ (k : ℝ) * (p k).toReal) μ) (b : ℝ) :
     HasSum (fun k : ℕ ↦ (k : ℝ) * (excessDegreeLaw p μ pos mean k).toReal) b ↔
       HasSum (fun k : ℕ ↦ (k : ℝ) * (k - 1 : ℕ) * (p k).toReal) (μ * b) := by
-  let q := excessDegreeLaw p μ pos mean
-  let f := fun k : ℕ ↦ (k : ℝ) * (k - 1 : ℕ) * (p k).toReal
-  have step (k : ℕ) : f (k + 1) = μ * (k * mass q k) := by
-    dsimp only [f, q]; rw [excess_mass]; simp only [Nat.add_sub_cancel]; field_simp
-  have shift : HasSum f (μ * b) ↔ HasSum (fun k ↦ f (k + 1)) (μ * b) := by
-    simpa [f] using (hasSum_nat_add_iff (f := f) (g := μ * b) 1).symm
-  change HasSum (fun k : ℕ ↦ k * mass q k) b ↔ HasSum f (μ * b)
-  rw [shift]; simp only [step]; constructor
-  · exact fun hs ↦ hs.mul_left μ
-  · intro hs; simpa only [← mul_assoc, inv_mul_cancel₀ pos.ne', one_mul] using hs.mul_left μ⁻¹
+  exact excess_hasSum_iff pos mean (fun k ↦ k)
 
 end MathlibExt.Probability
