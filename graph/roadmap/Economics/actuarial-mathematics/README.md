@@ -33,3 +33,5 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Exact conditional process variance under Mack's assumptions](mack-conditional-process-variance.md)
 - [Conditional unbiasedness of a Mack development factor](mack-development-factor-conditional-unbiasedness.md)
 - [Mack's approximation to squared chain-ladder parameter error](mack-squared-parameter-error-approximation.md)
+- [Actuarial mathematics: core results](actuarial-mathematics-core-results.md)
+- [Additivity of the Esscher premium for independent risks](additivity-of-the-esscher-premium.md)

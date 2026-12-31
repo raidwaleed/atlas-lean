@@ -13,3 +13,4 @@ Survival probabilities from a life table and the expected present values of life
 - [Survives](survives.md)
 - [Life Annuity Value](life-annuity-value.md)
 - [Life Annuity Value eq sum](life-annuity-value-eq-sum.md)
+- [Law of uniform seniority for joint lives under Makeham mortality](uniform-seniority-for-joint-lives.md)
