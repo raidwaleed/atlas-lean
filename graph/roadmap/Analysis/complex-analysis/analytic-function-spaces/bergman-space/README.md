@@ -33,3 +33,6 @@ Mathematics Subject Classification (MSC2020): 30H20.
 - [Density of polynomial multiples in $A^2$](dense.md)
 - [Bergman cyclicity conjecture](conjecture.md)
 - [Invertible non-cyclic functions in the Bergman space $A^2$](conjecture-refuted.md)
+- [Weighted Bergman spaces $A^p_\alpha$ of the unit disc](weighted-bergman-space.md)
+- [The Bergman projection of the unit disc is bounded on $L^p$ for $1 < p < \infty$](bergman-projection-bounded-on-lp.md)
+- [Carleson measures for weighted Bergman spaces of the unit disc](carleson-measures-for-weighted-bergman-spaces.md)
