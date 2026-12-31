@@ -134,8 +134,8 @@ infection and vaccination are positive, the susceptible and infected fractions s
 and the reinfection rate exceeds the first-infection rate. For any normal candidate with the
 bounded measurable inputs, positive rates, simplex dynamics and terminal costate `(1,0,0)` of
 `IsCandidate`, the two switching functions cannot both vanish throughout a nonempty open
-interval in `[0,T]`. This includes `pMin = 1`. Positivity of the infection cost is retained
-from the problem although the exclusion does not need its sign.
+interval in `[0,T]`. This includes `pMin = 1`. The source assumes $c_I > 0$, though the exclusion
+does not depend on the sign of $c_I$.
 
 Source: Urmee Maitra, Ashish R. Hota, Rohit Gupta, Alfred O. Hero, *Optimal protection and
 vaccination against epidemics with reinfection risk*, AIMS Mathematics 10 (2025), 10140–10162,
@@ -143,7 +143,7 @@ DOI 10.3934/math.2025462; arXiv:2504.08191 (2025), §§2–3 and §4, Propositio
 Assumption 4.1, restricted here to positive initial susceptible and infected fractions. -/
 theorem no_simultaneous_singular_arcs
     (h : IsCandidate T β βr γ cP cI cV pMin vMax p v s i r x lC lS lR)
-    (hcP : 0 < cP) (_hcI : 0 < cI) (hcV : 0 < cV) (hs : 0 < s 0) (hi : 0 < i 0)
+    (hcP : 0 < cP) (hcV : 0 < cV) (hs : 0 < s 0) (hi : 0 < i 0)
     (hlt : β < βr) :
     ¬ ∃ a b : ℝ, a < b ∧ Ioo a b ⊆ Icc 0 T ∧ ∀ t ∈ Ioo a b,
       -cP * (s t + r t) * lC t - i t * (β * s t * lS t + βr * r t * lR t) = 0 ∧

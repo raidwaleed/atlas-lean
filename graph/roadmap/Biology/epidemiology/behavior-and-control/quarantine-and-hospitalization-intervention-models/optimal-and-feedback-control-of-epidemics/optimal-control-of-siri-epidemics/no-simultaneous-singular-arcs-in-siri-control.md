@@ -20,7 +20,7 @@ $$\mathbf f=\begin{pmatrix}c_P(x_S+x_R)+c_Ix_I\\0\\\gamma x_I\end{pmatrix},\qqua
 
 The candidate optimal inputs $u_P^*,u_V^*$ are inputs that, with their state $\mathbf z^*$ and a costate $\boldsymbol\lambda^*=(\lambda_C,\lambda_S,\lambda_R)$ solving $\dot{\boldsymbol\lambda}^*=-\partial H/\partial\mathbf z$ with $\boldsymbol\lambda^*(T)=(1,0,0)$, minimize the Hamiltonian $H(\mathbf z,\mathbf u,\boldsymbol\lambda)=\langle\boldsymbol\lambda,\mathbf f(\mathbf z)+\mathbf g_P(\mathbf z)u_P+\mathbf g_V(\mathbf z)u_V\rangle$ over the input box for almost every $t$ (Pontryagin's principle). With the switching functions $\phi_P=\langle\boldsymbol\lambda^*,\mathbf g_P(\mathbf z^*)\rangle$ and $\phi_V=\langle\boldsymbol\lambda^*,\mathbf g_V(\mathbf z^*)\rangle$, this gives $u_P^*=u_{P\min}$ where $\phi_P>0$, $u_P^*=1$ where $\phi_P<0$, $u_V^*=u_{V\max}$ where $\phi_V<0$ and $u_V^*=0$ where $\phi_V>0$. An input is singular on an open time interval $I\subset[0,T]$ if its switching function vanishes identically on $I$.
 
-**Proposition.** Suppose the cost weights are positive, $c_P>0$, $c_I>0$ and $c_V>0$, and the initial state has $x_S(0)>0$ and $x_I(0)>0$. If reinfection is more transmissible than first infection, $\hat\beta>\beta$, the candidate optimal inputs $u_P^*$ and $u_V^*$ cannot both be singular on any open time interval.
+**Proposition.** Suppose $c_P>0$ and $c_V>0$ (the source also takes $c_I>0$, though the sign of $c_I$ is not needed here), and the initial state has $x_S(0)>0$ and $x_I(0)>0$. If reinfection is more transmissible than first infection, $\hat\beta>\beta$, the candidate optimal inputs $u_P^*$ and $u_V^*$ cannot both be singular on any open time interval.
 
 ## Remarks
 

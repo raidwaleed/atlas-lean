@@ -1,6 +1,6 @@
 # Differentiability and singleton subdifferentials
 
-Let $E$ be a finite-dimensional real inner product space and let $f : E \to \mathbb R \cup \{+\infty\}$ be finite somewhere, with closed convex epigraph
+Let $E$ be a finite-dimensional real inner product space and let $f : E \to \mathbb R \cup \{+\infty\}$ have closed convex epigraph (the source also assumes $f$ is finite somewhere, though if $f \equiv +\infty$ both sides of the equivalence are false)
 
 $$
 \{(y,t) \in E \times \mathbb R : f(y) \le t\}.

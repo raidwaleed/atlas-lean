@@ -780,7 +780,7 @@ for the stochastic logistic process*, arXiv:1704.02168, Propositions 1, 2 and 3 
 <https://doi.org/10.48550/arXiv.1704.02168> Published version: Journal of Mathematical Biology
 77 (2018) 1193–1231, <https://doi.org/10.1007/s00285-018-1250-x> (not read; unverified). -/
 theorem invasion_and_barrier {κ : ℝ} (hκ : 0 < κ)
-    (hlo : ∀ x, 0 < x → x < κ → r.death x < r.birth x) (_heq : r.birth κ = r.death κ)
+    (hlo : ∀ x, 0 < x → x < κ → r.death x < r.birth x)
     (hhi : ∀ x, κ < x → r.birth x < r.death x)
     (hfin : r.death 0 = 0 →
       IntervalIntegrable (fun t => log (r.death t / r.birth t)) volume 0 κ) :
@@ -908,7 +908,7 @@ with `η = 2`, `x = 4`, `ν = 7/2` and `mₙ = 3n`, the initial density exceeds 
 The eventual bounds are the added hypothesis for this clause alone. This correction is
 derived here. The source credited at `invasion_and_barrier` was not read. -/
 theorem tendsto_everAbove_iff {κ η : ℝ} (hκ : 0 < κ)
-    (hlo : ∀ x, 0 < x → x < κ → r.death x < r.birth x) (heq : r.birth κ = r.death κ)
+    (hlo : ∀ x, 0 < x → x < κ → r.death x < r.birth x)
     (hhi : ∀ x, κ < x → r.birth x < r.death x)
     (hfin : r.death 0 = 0 →
       IntervalIntegrable (fun t => log (r.death t / r.birth t)) volume 0 κ)
@@ -931,7 +931,7 @@ theorem tendsto_everAbove_iff {κ η : ℝ} (hκ : 0 < κ)
     have hstart : ∀ᶠ n : ℕ in atTop, (m n : ℝ) < (η + ε / 2) * n := by
       filter_upwards [h (ε / 4) (by positivity), eventually_gt_atTop (0 : ℕ)] with n hm hn
       exact (div_lt_iff₀ (by positivity : (0 : ℝ) < n)).mp (hm.trans_lt (by linarith))
-    have hlim := ((r.invasion_and_barrier hκ hlo heq hhi hfin).2.2.2.2 η hη hv).2.2
+    have hlim := ((r.invasion_and_barrier hκ hlo hhi hfin).2.2.2.2 η hη hv).2.2
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (hlim (η + ε) (by linarith) m (η + ε / 2) (by linarith) hstart).2
       (Eventually.of_forall fun _ => measureReal_nonneg) ?_

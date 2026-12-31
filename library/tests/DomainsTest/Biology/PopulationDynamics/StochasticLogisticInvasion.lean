@@ -55,7 +55,7 @@ example :
     Tendsto (fun n : ℕ => model.reachFirst n ⌊(3 / 2 : ℝ) * n⌋₊ n) atTop (𝓝 1) ∧
     Tendsto (fun n : ℕ => model.extinctionFirst n ⌊(3 : ℝ) * n⌋₊ n) atTop (𝓝 1) := by
   have h := model.invasion_and_barrier (κ := 1) one_pos
-    (fun _ _ hx => exp_lt_one_iff.mpr (sub_neg.mpr hx)) (by simp [model])
+    (fun _ _ hx => exp_lt_one_iff.mpr (sub_neg.mpr hx))
     (fun _ hx => one_lt_exp_iff.mpr (sub_pos.mpr hx)) (fun h => ((exp_pos _).ne' h).elim)
   obtain ⟨ha, hb, hc⟩ := h.2.2.2.2 2 (by norm_num) barrier
   refine ⟨?_, (hb (3 / 2) (by norm_num) (by norm_num) id tendsto_id).2,
@@ -87,7 +87,7 @@ example : model.everAbove 2 (5 / 2) 5 = model.reachFirst 2 6 5 := by
 example (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n => model.everAbove n (2 + ε) (2 * n)) atTop (𝓝 0) := by
   have h := model.tendsto_everAbove_iff (κ := 1) one_pos
-    (fun _ _ hx => exp_lt_one_iff.mpr (sub_neg.mpr hx)) (by simp [model])
+    (fun _ _ hx => exp_lt_one_iff.mpr (sub_neg.mpr hx))
     (fun _ hx => one_lt_exp_iff.mpr (sub_pos.mpr hx)) (fun h => ((exp_pos _).ne' h).elim)
     (by norm_num) barrier (fun n => 2 * n)
   refine h.mpr ?_ ε hε
@@ -112,7 +112,7 @@ private def singular : Rates where
   death_pos := fun _ h => h
 
 example : Tendsto (fun n : ℕ => singular.reachFirst n ⌊(1 : ℝ) * n⌋₊ 1) atTop (𝓝 1) := by
-  have h := singular.invasion_and_barrier (κ := 1) one_pos (fun _ _ hx => hx) rfl
+  have h := singular.invasion_and_barrier (κ := 1) one_pos (fun _ _ hx => hx)
     (fun _ hx => hx) (fun _ => by simp [singular])
   have hv : singular.V (exp 1) = 0 := by
     simp [Rates.V, singular]

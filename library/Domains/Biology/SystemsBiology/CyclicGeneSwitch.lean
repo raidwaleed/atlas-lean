@@ -772,8 +772,7 @@ theorem gamma_half_convexity_criterion_for_cyclic_odes (n : ℕ) (F : ℕ → �
     (hc : ∀ i < n + 2, ContDiffOn ℝ 3 (F i) (Ici 0))
     (hm : ∀ i < n + 2, MapsTo (F i) (Ici 0) (Ici 0))
     (ho : ∀ i < n + 2, MonotoneOn (F i) (Ici 0) ∨ AntitoneOn (F i) (Ici 0))
-    (hd : ∀ i < n + 2, ∀ z ∈ Ici (0 : ℝ), 0 < |derivWithin (F i) (Ici 0) z|)
-    (_heven : Even {i : Fin (n + 2) | StrictAntiOn (F i.val) (Ici 0)}.ncard) :
+    (hd : ∀ i < n + 2, ∀ z ∈ Ici (0 : ℝ), 0 < |derivWithin (F i) (Ici 0) z|) :
     let G := cascade F (n + 2)
     let V := field F (n + 1)
     let eqs := {q ∈ Ici 0 | V q = 0}

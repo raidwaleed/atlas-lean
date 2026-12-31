@@ -25,12 +25,12 @@ example : {x : Fin 2 → ℝ | (x - 0) ⬝ᵥ (x - 0) ≤ (1 / 2 : ℝ) ^ 2} ⊆
 /-! One rounded step: an exact central cut keeps the ball, and rounding shrinks its radius. -/
 
 example {n : ℕ} {z a a' c : Fin n → ℝ} {A A' : Matrix (Fin n) (Fin n) ℝ} {ρ δ η : ℝ}
-    (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 < ρ) (hc : c ≠ 0)
+    (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 < ρ)
     (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) (hδ : 0 ≤ δ) (hη : 0 ≤ η)
     (ha : ∀ i, |a' i - nextCenter a A c i| ≤ δ)
     (hA' : ∀ i j, |A' i j - nextMatrix A c i j| ≤ η) :
     BallIn z (ρ - n * δ - n * η / ρ) a' A' :=
-  (h.next hn hA hρ.le hc hcut).perturb hρ hδ hη ha hA'
+  (h.next hn hA hρ.le hcut).perturb hρ hδ hη ha hA'
 
 /-! The determinant is monotone in the Loewner order; the smaller matrix need only be positive
 semidefinite and the larger one symmetric. -/
@@ -46,7 +46,7 @@ example {n : ℕ} {z a c : Fin n → ℝ} {A : Matrix (Fin n) (Fin n) ℝ} {ρ :
     (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 < ρ) (hc : c ≠ 0)
     (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
     ρ ^ (2 * n) ≤ Real.exp (-1 / ((n : ℝ) + 1)) * A.det :=
-  ((h.next hn hA hρ.le hc hcut).pow_le_det (nextMatrix_posDef hn hA (c := c)) hρ).trans
+  ((h.next hn hA hρ.le hcut).pow_le_det (nextMatrix_posDef hn hA (c := c)) hρ).trans
     (det_nextMatrix_le hn hA hc)
 
 /-- A rounded matrix within `η` of `A` has determinant at most `(1 + n η / ρ²)ⁿ det A`. -/

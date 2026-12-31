@@ -274,7 +274,7 @@ Optimization* (§3.1, (3.1.7), p. 68, and (3.1.10)–(3.1.12), p. 70)][grotschel
 [M. X. Goemans, *Lecture notes on the ellipsoid algorithm* (equations (3)–(5),
 p. 4)][goemans2009ellipsoid]. -/
 theorem BallIn.next (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 ≤ ρ)
-    (_hc : c ≠ 0) (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
+    (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
     BallIn z ρ (nextCenter a A c) (nextMatrix A c) := by
   rw [ballIn_iff_subset (nextMatrix_posDef hn hA (c := c)) hρ]
   intro x hx

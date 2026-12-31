@@ -41,7 +41,7 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDime
   have h := isClosed_and_convex_epigraph (E := E) (g := fun y => ‖y‖ ^ 2) (by fun_prop)
     (convexOn_univ_norm.pow (fun _ _ => norm_nonneg _) 2)
   refine (differentiableAt_iff_existsUnique_mem_convexSubdifferential
-    (fun _ => EReal.coe_ne_bot _) ⟨0, EReal.coe_ne_top _⟩ h.1 h.2 x).2 _
+    (fun _ => EReal.coe_ne_bot _) h.1 h.2 x).2 _
     (Eventually.of_forall fun _ => EReal.coe_ne_top _) ?_
   simp only [EReal.toReal_coe]
   convert (hasStrictFDerivAt_norm_sq x).hasFDerivAt using 1
@@ -53,7 +53,7 @@ example : ¬ DifferentiableAt ℝ (fun y : ℝ => |y|) 0 := by
   have h := isClosed_and_convex_epigraph (g := fun y : ℝ => |y|) continuous_abs convexOn_univ_norm
   intro hd
   obtain ⟨v, -, hv⟩ := (differentiableAt_iff_existsUnique_mem_convexSubdifferential
-    (fun _ => EReal.coe_ne_bot _) ⟨0, EReal.coe_ne_top _⟩ h.1 h.2 0).1.1
+    (fun _ => EReal.coe_ne_bot _) h.1 h.2 0).1.1
     ⟨Eventually.of_forall fun _ => EReal.coe_ne_top _, by simpa only [EReal.toReal_coe] using hd⟩
   have h1 : (1 : ℝ) = v := hv 1 <| mem_convexSubdifferential_iff.2
     ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, fun y => by
@@ -87,7 +87,7 @@ example : ¬ ∃! v : ℝ, InnerProductSpace.toDual ℝ ℝ v ∈ convexSubdiffe
   have hbot (y : ℝ) : halfLine y ≠ ⊥ := by
     by_cases hy : 0 ≤ y <;> simp [halfLine, hy]
   rw [← (differentiableAt_iff_existsUnique_mem_convexSubdifferential hbot
-    ⟨0, by simp [halfLine]⟩ (by rw [halfLine_epigraph]; exact isClosed_Ici.prod isClosed_Ici)
+    (by rw [halfLine_epigraph]; exact isClosed_Ici.prod isClosed_Ici)
     (by rw [halfLine_epigraph]; exact (convex_Ici 0).prod (convex_Ici 0)) 0).1]
   rintro ⟨hnear, -⟩
   have h0 : Ici (0 : ℝ) ∈ 𝓝 0 := by
