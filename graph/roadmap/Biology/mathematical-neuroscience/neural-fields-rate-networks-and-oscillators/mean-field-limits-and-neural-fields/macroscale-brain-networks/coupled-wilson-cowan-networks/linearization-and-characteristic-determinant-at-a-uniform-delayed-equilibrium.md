@@ -1,6 +1,6 @@
 # Linearization and characteristic determinant at a uniform delayed equilibrium
 
-Consider the refractory-free [Wilson–Cowan connectome](wilson-cowan-connectome-with-conduction-delays.md)
+Consider the refractory-free [Wilson–Cowan connectome](the-delayed-regional-equations-as-a-discrete-delay-solution.md)
 with $N\ge 1$ regions, positive time constants $\tau_E,\tau_I$, smooth strictly increasing gains
 $S_E,S_I:\mathbb R\to[0,1]$, nonnegative local weights $c_{EE},c_{EI},c_{IE},c_{II}$ and coupling
 strength $\kappa\ge 0$. Only the excitatory coupling from region $j$ to region $k$ is delayed, by
@@ -42,13 +42,14 @@ $$
 
 ## Depends on
 
-- [Wilson–Cowan connectome with conduction delays](wilson-cowan-connectome-with-conduction-delays.md): the equations, continuous histories and right derivative at zero.
+- [Wilson–Cowan connectome with conduction delays](the-delayed-regional-equations-as-a-discrete-delay-solution.md): the equations, continuous histories and right derivative at zero.
 - [Fréchet derivative at a point](../../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): linearization of the rate field on histories with the supremum norm.
 - [Complex exponential](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential.md)
 - [Leibniz formula for the determinant](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
+- [Delayed excitatory drive on a regional history](delayed-excitatory-drive-on-a-regional-history.md): the bounded linear input to the excitatory gain.
 - [Fréchet derivative of a composition](../../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): the gain applied to each affine history functional.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Addition law for the complex exponential](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): each delayed term has its own factor $e^{-\lambda\tau_{kj}}$.
