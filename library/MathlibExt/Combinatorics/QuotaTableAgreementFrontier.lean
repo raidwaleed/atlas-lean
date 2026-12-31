@@ -39,7 +39,11 @@ def kept (x y : I → B) (σ : Equiv.Perm I) (b : B) :=
 the same keys, allow the target slots to be assigned by any permutation. Each bucket
 can retain at most the lesser of its old and target size. Some permutation reaches
 these bounds everywhere at once. It thus minimizes the total address-change penalty
-for every assignment of natural-number costs depending on the original bucket.
+for every assignment of nonnegative costs depending on the original bucket. The theorem states
+this for natural-number costs. Fractional and arbitrary nonnegative real costs follow: the number
+of keys leaving a bucket is its fixed old size minus the number it retains, so one permutation
+makes it as small as possible for every bucket at once, and multiplying by nonnegative weights and
+summing keeps the inequalities. Empty buckets and zero weights are allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, finite dictionary tables, pp. 66–67. Vadhan specifies finite address tables for hashing.
