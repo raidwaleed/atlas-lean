@@ -127,12 +127,13 @@ lemma affine_no_supersaturation_layers {n : ℕ} {psat : ℝ → ℝ}
 /-- Layerwise no-supersaturation certificate for the
 EarthScience Clausius-Clapeyron saturation-pressure curve
 `T ↦ es0 * exp ((L / Rv) * (1 / T0 - 1 / T))`, with positive
-parameters `es0`, `L`, `Rv`, and reference temperature `T0`. This is the generic layerwise
+parameters `es0`, `L`, `Rv` and real reference temperature `T0` (taken positive in the physical
+setting, though the monotonicity holds for any real `T0`). This is the generic layerwise
 certificate instantiated with the saturation curve's strict
 monotonicity on positive temperatures. -/
 lemma affine_no_supersaturation_layers_saturationPressure
     {n : ℕ} {es0 L Rv T0 : ℝ} (hes0 : 0 < es0) (hL : 0 < L)
-    (hRv : 0 < Rv) (_hT0 : 0 < T0) {Tface Pface : ℕ → ℝ}
+    (hRv : 0 < Rv) {Tface Pface : ℕ → ℝ}
     (hT : ∀ i : ℕ, i ≤ n → 0 < Tface i)
     (hcert : ∀ i : ℕ, i < n
       → max (Pface i) (Pface (i + 1))

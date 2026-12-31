@@ -72,9 +72,7 @@ Source: as stated on the repository page `graph/roadmap/Biology/mathematical-neu
 network model with adaptive state-dependent delays* (Section Synchronized state and stability
 with plastic delays, Eqs. (15)–(17) (the non-plastic case $\kappa = 0$))][park2020synchronization]
 (not read; unverified). -/
-theorem re_neg_of_det_characteristicMatrix_eq_zero (_hN : 2 ≤ N)
-    (_hloop : ∀ i, i ∉ G.incoming i) {Ω : ℝ}
-    (_hsync : IsSolution G.radius G.field (inPhase N Ω 0))
+theorem re_neg_of_det_characteristicMatrix_eq_zero {Ω : ℝ}
     (hcos : ∀ i, ∀ j ∈ G.incoming i, 0 < Real.cos (Ω * G.lag i j)) :
     ∀ z : ℂ, (G.characteristicMatrix Ω z).det = 0 → z ≠ 0 → z.re < 0 := by
   intro z hz hz0
