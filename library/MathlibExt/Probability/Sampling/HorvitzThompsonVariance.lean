@@ -360,139 +360,34 @@ theorem variance_horvitzThompsonTotal_fixed {α : Type*} [Fintype α]
     (hfix : ∀ s, p s ≠ 0 → s.card = n) :
     ∫ s, (horvitzThompsonTotal p y s - ∑ i, y i) ^ 2 ∂p.toMeasure
       = senYatesGrundyVariance p y := by
-  have hne : ∀ i, inclusionProbability p i ≠ 0 :=
-    fun i => ne_of_gt (hpos i)
-  have hR : ∀ i, (∑ j ∈ Finset.univ.erase i,
-      (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j))
-      = inclusionProbability p i * (1 - inclusionProbability p i) := by
-    intro i
-    have h := row_sum_fixed p n hfix i
-    have hneg : ∀ j ∈ Finset.univ.erase i,
-        (inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-        = -((pairInclusionProbability p i j)
-          - inclusionProbability p i * inclusionProbability p j) := by
-      intro j _
-      ring
-    rw [Finset.sum_congr rfl hneg, Finset.sum_neg_distrib, h, neg_neg]
-  have hsym : ∀ i j, pairInclusionProbability p i j
-      = pairInclusionProbability p j i := by
-    intro i j
-    apply Finset.sum_congr rfl
-    intro s _
-    by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> simp [hi, hj]
-  have hexp : ∀ i j, (inclusionProbability p i * inclusionProbability p j
-      - pairInclusionProbability p i j)
-      * (y i / inclusionProbability p i
-        - y j / inclusionProbability p j) ^ 2
-      = ((inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * (y i / inclusionProbability p i) ^ 2
-        + (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * (y j / inclusionProbability p j) ^ 2)
-        - 2 * ((inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * ((y i / inclusionProbability p i)
-        * (y j / inclusionProbability p j))) := by
-    intro i j
+  let w (i j : α) := inclusionProbability p i * inclusionProbability p j
+    - pairInclusionProbability p i j
+  let z (i : α) := y i / inclusionProbability p i
+  have hsym (i j : α) : w i j = w j i := by
+    simp [w, pairInclusionProbability, mul_comm, and_comm]
+  have hrow (i : α) : ∑ j ∈ Finset.univ.erase i, w i j =
+      inclusionProbability p i * (1 - inclusionProbability p i) := by
+    simpa only [w, ← Finset.sum_neg_distrib, neg_sub, neg_neg] using
+      congrArg Neg.neg (row_sum_fixed p n hfix i)
+  have hdiag : (∑ i, ∑ j ∈ Finset.univ.erase i, w i j * z i ^ 2) =
+      ∑ i, (1 - inclusionProbability p i) / inclusionProbability p i * y i ^ 2 := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Finset.sum_mul, hrow]
+    unfold z
+    field_simp [(hpos i).ne']
+  -- Reverse the indices on the second square so both squares use the same row sum.
+  have hexp (i j : α) : w i j * (z i - z j) ^ 2 = w i j * z i ^ 2 + w j i * z j ^ 2 +
+      2 * ((pairInclusionProbability p i j - inclusionProbability p i * inclusionProbability p j)
+        / (inclusionProbability p i * inclusionProbability p j) * (y i * y j)) := by
+    rw [hsym j i]
+    unfold w z
+    rw [div_mul_eq_mul_div, mul_div_assoc, ← div_mul_div_comm]
     ring
-  have hexp_all : (∑ i, ∑ j ∈ Finset.univ.erase i,
-      (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * (y i / inclusionProbability p i
-        - y j / inclusionProbability p j) ^ 2)
-      = (∑ i, ∑ j ∈ Finset.univ.erase i,
-          (inclusionProbability p i * inclusionProbability p j
-            - pairInclusionProbability p i j)
-            * (y i / inclusionProbability p i) ^ 2)
-        + (∑ i, ∑ j ∈ Finset.univ.erase i,
-          (inclusionProbability p i * inclusionProbability p j
-            - pairInclusionProbability p i j)
-            * (y j / inclusionProbability p j) ^ 2)
-        - (∑ i, ∑ j ∈ Finset.univ.erase i,
-          2 * ((inclusionProbability p i * inclusionProbability p j
-            - pairInclusionProbability p i j)
-            * ((y i / inclusionProbability p i)
-            * (y j / inclusionProbability p j)))) := by
-    simp only [hexp, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  have hT1 : (∑ i, ∑ j ∈ Finset.univ.erase i,
-      (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * (y i / inclusionProbability p i) ^ 2)
-      = ∑ i, (inclusionProbability p i * (1 - inclusionProbability p i))
-        * (y i / inclusionProbability p i) ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← Finset.sum_mul, hR i]
-  have hmid : (∑ i, ∑ j ∈ Finset.univ.erase i,
-      (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * (y j / inclusionProbability p j) ^ 2)
-      = ∑ i, (inclusionProbability p i * (1 - inclusionProbability p i))
-        * (y i / inclusionProbability p i) ^ 2 := by
-    rw [sum_erase_swap]
-    apply Finset.sum_congr rfl
-    intro j _
-    have hsymm : ∀ i ∈ Finset.univ.erase j,
-        (inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          * (y j / inclusionProbability p j) ^ 2
-        = (inclusionProbability p j * inclusionProbability p i
-          - pairInclusionProbability p j i)
-          * (y j / inclusionProbability p j) ^ 2 := by
-      intro k _
-      rw [hsym k j, mul_comm (inclusionProbability p k)
-        (inclusionProbability p j)]
-    rw [Finset.sum_congr rfl hsymm, ← Finset.sum_mul, hR j]
-  have hhalf : ∀ A B : ℝ, (1 / 2) * (A + A - B)
-      = A + (-((1 / 2) * B)) := by
-    intro A B
-    ring
-  have hD : (∑ i, (1 - inclusionProbability p i) / inclusionProbability p i
-      * y i ^ 2)
-      = ∑ i, (inclusionProbability p i * (1 - inclusionProbability p i))
-        * (y i / inclusionProbability p i) ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro i _
-    have hni := hne i
-    field_simp
-  have hOT : (∑ i, ∑ j ∈ Finset.univ.erase i,
-      (pairInclusionProbability p i j
-        - inclusionProbability p i * inclusionProbability p j)
-        / (inclusionProbability p i * inclusionProbability p j)
-        * (y i * y j))
-      + (1 / 2) * (∑ i, ∑ j ∈ Finset.univ.erase i,
-        2 * ((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          * ((y i / inclusionProbability p i)
-          * (y j / inclusionProbability p j)))) = 0 := by
-    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_eq_zero
-    intro i _
-    apply Finset.sum_eq_zero
-    intro j _
-    have hni := hne i
-    have hnj := hne j
-    have hnijm : inclusionProbability p i * inclusionProbability p j ≠ 0 :=
-      mul_ne_zero hni hnj
-    field_simp
-    ring
-  have hOeq : (∑ i, ∑ j ∈ Finset.univ.erase i,
-      (pairInclusionProbability p i j
-        - inclusionProbability p i * inclusionProbability p j)
-        / (inclusionProbability p i * inclusionProbability p j)
-        * (y i * y j))
-      = -((1 / 2) * (∑ i, ∑ j ∈ Finset.univ.erase i,
-        2 * ((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          * ((y i / inclusionProbability p i)
-          * (y j / inclusionProbability p j))))) :=
-    eq_neg_of_add_eq_zero_left hOT
   rw [variance_horvitzThompsonTotal p y hpos]
-  unfold senYatesGrundyVariance
-  rw [hexp_all, hT1, hmid, hhalf, hD, hOeq]
+  change _ = (1 / 2) * ∑ i, ∑ j ∈ Finset.univ.erase i, w i j * (z i - z j) ^ 2
+  simp only [hexp, Finset.sum_add_distrib, ← Finset.mul_sum,
+    sum_erase_swap (fun i j => w j i * z j ^ 2), hdiag]
+  ring
 
 /-- Expectation of the Sen-Yates-Grundy variance estimator: whenever every
     pair has positive inclusion probability, its expectation is the
@@ -506,93 +401,29 @@ theorem integral_senYatesGrundyEstimate {α : Type*} [Fintype α]
     (hpij : ∀ i j, i ≠ j → 0 < pairInclusionProbability p i j) :
     ∫ s, senYatesGrundyEstimate p y s ∂p.toMeasure
       = senYatesGrundyVariance p y := by
-  have hconv1 : ∀ (F : α → α → ℝ) (s : Finset α),
-      (∑ i ∈ s, ∑ j ∈ s.erase i, F i j)
-      = ∑ i, ∑ j ∈ Finset.univ.erase i,
-        (if i ∈ s ∧ j ∈ s then F i j else 0) := by
-    intro F s
+  let F (i j : α) := ((inclusionProbability p i * inclusionProbability p j
+    - pairInclusionProbability p i j) / pairInclusionProbability p i j)
+    * (y i / inclusionProbability p i - y j / inclusionProbability p j) ^ 2
+  have hsample (s : Finset α) : (∑ i ∈ s, ∑ j ∈ s.erase i, F i j) =
+      ∑ i, ∑ j ∈ Finset.univ.erase i, if i ∈ s ∧ j ∈ s then F i j else 0 := by
     simp [ite_and, Finset.sum_ite_irrel, Finset.sum_ite_mem, Finset.erase_inter]
-  have hper : ∀ i j, i ≠ j →
-      (∑ s, (p s).toReal * (if i ∈ s ∧ j ∈ s
-        then (((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j)
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2)) else 0))
-      = (inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        * ((y i / inclusionProbability p i
-        - y j / inclusionProbability p j) ^ 2) := by
-    intro i j hij
-    have hρ : pairInclusionProbability p i j ≠ 0 :=
-      ne_of_gt (hpij i j hij)
-    have hsplit : ∀ s : Finset α, (p s).toReal
-        * (if i ∈ s ∧ j ∈ s
-          then (((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j)
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2)) else 0)
-        = ((if i ∈ s ∧ j ∈ s then (p s).toReal else 0))
-          * ((((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j))
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2)) := by
-      intro s
-      by_cases h : i ∈ s ∧ j ∈ s <;> simp [h]
-    have hE0 : (∑ s, (if i ∈ s ∧ j ∈ s then (p s).toReal else 0))
-        = pairInclusionProbability p i j := rfl
-    rw [Finset.sum_congr rfl (fun s _ => hsplit s), ← Finset.sum_mul,
-      hE0]
-    field_simp
-  have hstep : (∑ s, (p s).toReal * (∑ i ∈ s, ∑ j ∈ s.erase i,
-      (((inclusionProbability p i * inclusionProbability p j
-        - pairInclusionProbability p i j)
-        / pairInclusionProbability p i j))
-        * ((y i / inclusionProbability p i
-        - y j / inclusionProbability p j) ^ 2)))
-      = (∑ s, (p s).toReal * (∑ i, ∑ j ∈ Finset.univ.erase i,
-        (if i ∈ s ∧ j ∈ s
-          then (((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j))
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2) else 0))) := by
-    apply Finset.sum_congr rfl
-    intro s _
-    congr 1
-    exact hconv1 _ s
-  have hfactor : ∀ s : Finset α, (p s).toReal
-      * ((1 / 2) * ∑ i ∈ s, ∑ j ∈ s.erase i,
-        (((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j))
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2))
-      = (1 / 2) * ((p s).toReal * (∑ i ∈ s, ∑ j ∈ s.erase i,
-        (((inclusionProbability p i * inclusionProbability p j
-          - pairInclusionProbability p i j)
-          / pairInclusionProbability p i j))
-          * ((y i / inclusionProbability p i
-          - y j / inclusionProbability p j) ^ 2))) := by
-    intro s
-    ring
   rw [PMF.integral_eq_sum]
   simp only [smul_eq_mul]
   unfold senYatesGrundyEstimate senYatesGrundyVariance
-  simp only [hfactor, ← Finset.mul_sum]
+  simp_rw [mul_left_comm (ENNReal.toReal _) (1 / 2 : ℝ), ← Finset.mul_sum]
   congr 1
-  rw [hstep]
-  simp only [Finset.mul_sum]
+  change (∑ s, (p s).toReal * ∑ i ∈ s, ∑ j ∈ s.erase i, F i j) = _
+  simp_rw [hsample, Finset.mul_sum]
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_erase] at hj
-  exact hper i j (fun h => hj.1 h.symm)
+  refine Finset.sum_congr rfl fun j hj => ?_
+  -- The total mass of samples containing this pair cancels its denominator.
+  simp_rw [mul_ite_zero, ← ite_zero_mul, ← Finset.sum_mul]
+  change pairInclusionProbability p i j * F i j = _
+  have hρ := (hpij i j (Finset.mem_erase.mp hj).1.symm).ne'
+  unfold F
+  rw [← mul_assoc, mul_div_cancel₀ _ hρ]
 
 /-- For fixed-size designs with positive pair inclusion probabilities, the
     Sen-Yates-Grundy estimator is unbiased for the mean-squared error
