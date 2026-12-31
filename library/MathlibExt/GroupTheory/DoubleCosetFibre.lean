@@ -39,114 +39,26 @@ open scoped Pointwise
 
 namespace DoubleCoset
 
-private def conjStab {G : Type*} [Group G] (V : Subgroup G) (β : G) : Subgroup G :=
-  V.map (MulAut.conj β).toMonoidHom
-
-private theorem mem_conjStab {G : Type*} [Group G] {V : Subgroup G} {β x : G} :
-    x ∈ conjStab V β ↔ ∃ μ ∈ V, β * μ * β⁻¹ = x := by
-  simp only [conjStab, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-
-private def fibrationMap {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U) :
-    DoubleCoset.Quotient (Γ : Set G) (V : Set G) →
-      DoubleCoset.Quotient (U : Set G) (V : Set G) :=
-  Quotient.lift (fun g => DoubleCoset.mk U V g) fun a b hab => by
-    obtain ⟨γ, hγ, v, hv, rfl⟩ := DoubleCoset.rel_iff.mp hab
-    exact (DoubleCoset.eq.mpr ⟨γ, hΓU hγ, v, hv, rfl⟩)
-
-private theorem fibrationMap_mk {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U)
-    (g : G) :
-    fibrationMap (V := V) hΓU (DoubleCoset.mk Γ V g) = DoubleCoset.mk U V g :=
-  rfl
-
-private def Fibre {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U)
-    (q : DoubleCoset.Quotient (U : Set G) (V : Set G)) : Type _ :=
-  {x : DoubleCoset.Quotient (Γ : Set G) (V : Set G) // fibrationMap hΓU x = q}
-
-private theorem toFibre_mem {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U)
-    (β : G) (ν : U) :
-    fibrationMap (V := V) hΓU (DoubleCoset.mk Γ V ((ν : G) * β)) =
-      DoubleCoset.mk U V β := by
-  rw [fibrationMap_mk]
-  exact DoubleCoset.eq.mpr
-    ⟨(ν : G)⁻¹, U.inv_mem ν.2, 1, V.one_mem, by group⟩
-
-private noncomputable def fibreEquiv {G : Type*} [Group G] {Γ U V : Subgroup G}
-    (hΓU : Γ ≤ U) (β : G) :
-    DoubleCoset.Quotient ((Γ.subgroupOf U : Subgroup U) : Set U)
-        (((U ⊓ conjStab V β).subgroupOf U : Subgroup U) : Set U) ≃
-      Fibre (V := V) hΓU (DoubleCoset.mk U V β) := by
-  refine Equiv.ofBijective
-    (Quotient.lift
-      (fun ν : U =>
-        (⟨DoubleCoset.mk Γ V ((ν : G) * β), toFibre_mem hΓU β ν⟩ :
-          Fibre (V := V) hΓU (DoubleCoset.mk U V β)))
-      ?_) ⟨?_, ?_⟩
-  · intro ν ν' hrel
-    obtain ⟨a, ha, b, hb, hb'⟩ := DoubleCoset.rel_iff.mp hrel
-    obtain ⟨μ, hμ, hμ'⟩ := mem_conjStab.mp (Subgroup.mem_subgroupOf.mp hb).2
-    refine Subtype.ext ?_
-    refine DoubleCoset.eq.mpr
-      ⟨(a : G), Subgroup.mem_subgroupOf.mp ha, μ, hμ, ?_⟩
-    have hcoe : (ν' : G) = (a : G) * (ν : G) * (b : G) := congrArg Subtype.val hb'
-    rw [hcoe, ← hμ']
+/-- For subgroups `Γ ≤ U` and `V` of a group `G`, an element `β` of `G` and elements `ν`, `ν'` of
+`U`, the double cosets `Γ ν β V` and `Γ ν' β V` agree if and only if `ν` and `ν'` have the same
+double coset in `U` by `Γ` and `U ∩ β V β⁻¹`. -/
+private theorem mk_mul_eq_iff {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U) (β : G)
+    (ν ν' : U) :
+    DoubleCoset.mk Γ V ((ν : G) * β) = DoubleCoset.mk Γ V ((ν' : G) * β) ↔
+      DoubleCoset.mk (Γ.subgroupOf U) ((U ⊓ V.map (MulAut.conj β).toMonoidHom).subgroupOf U) ν =
+        DoubleCoset.mk _ _ ν' := by
+  rw [DoubleCoset.eq, DoubleCoset.eq]
+  constructor
+  · rintro ⟨γ, hγ, μ, hμ, h⟩
+    have hν : (ν' : G) = γ * ν * (β * μ * β⁻¹) := (eq_mul_inv_of_mul_eq h).trans (by group)
+    have hU : β * μ * β⁻¹ ∈ U := by
+      rw [eq_inv_mul_of_mul_eq hν.symm]
+      exact U.mul_mem (U.inv_mem (U.mul_mem (hΓU hγ) ν.2)) ν'.2
+    exact ⟨⟨γ, hΓU hγ⟩, hγ, ⟨_, hU⟩, ⟨hU, μ, hμ, rfl⟩, Subtype.ext hν⟩
+  · rintro ⟨a, ha, b, ⟨_, μ, hμ, hb⟩, rfl⟩
+    refine ⟨a, ha, μ, hμ, ?_⟩
+    rw [U.coe_mul, U.coe_mul, ← show β * μ * β⁻¹ = b from hb]
     group
-  · intro q q'
-    induction q using Quotient.inductionOn' with
-    | h ν =>
-      induction q' using Quotient.inductionOn' with
-      | h ν' =>
-        intro hqq'
-        have h1 : DoubleCoset.mk Γ V ((ν : G) * β) = DoubleCoset.mk Γ V ((ν' : G) * β) :=
-          congrArg Subtype.val hqq'
-        obtain ⟨γ, hγ, μ, hμ, key⟩ := DoubleCoset.eq.mp h1
-        have h2 : (ν' : G) = γ * ((ν : G) * β) * μ * β⁻¹ := by
-          rw [← key]; group
-        have hkey : (ν : G)⁻¹ * γ⁻¹ * (ν' : G) = β * μ * β⁻¹ := by
-          rw [h2]; group
-        have hsU : (ν : G)⁻¹ * γ⁻¹ * (ν' : G) ∈ U :=
-          U.mul_mem (U.mul_mem (U.inv_mem ν.2) (U.inv_mem (hΓU hγ))) ν'.2
-        have hsconj : (ν : G)⁻¹ * γ⁻¹ * (ν' : G) ∈ conjStab V β :=
-          mem_conjStab.mpr ⟨μ, hμ, hkey.symm⟩
-        refine DoubleCoset.eq.mpr
-          ⟨⟨γ, hΓU hγ⟩, Subgroup.mem_subgroupOf.mpr hγ,
-           ⟨(ν : G)⁻¹ * γ⁻¹ * (ν' : G), hsU⟩,
-           Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hsU, hsconj⟩), ?_⟩
-        refine Subtype.ext ?_
-        show (ν' : G) = γ * (ν : G) * ((ν : G)⁻¹ * γ⁻¹ * (ν' : G))
-        group
-  · rintro ⟨x, hx⟩
-    induction x using Quotient.inductionOn' with
-    | h g =>
-      rw [show (Quotient.mk'' g : DoubleCoset.Quotient (Γ : Set G) (V : Set G)) =
-            DoubleCoset.mk Γ V g from rfl, fibrationMap_mk] at hx
-      obtain ⟨u, hu, v, hv, hβ⟩ := DoubleCoset.eq.mp hx
-      refine ⟨Quotient.mk'' ⟨u⁻¹, U.inv_mem hu⟩, Subtype.ext ?_⟩
-      show DoubleCoset.mk Γ V (u⁻¹ * β) = DoubleCoset.mk Γ V g
-      exact DoubleCoset.eq.mpr
-        ⟨1, Γ.one_mem, v⁻¹, V.inv_mem hv, by rw [hβ]; group⟩
-
-private theorem card_fibre {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U)
-    (β : G) :
-    Nat.card (Fibre (V := V) hΓU (DoubleCoset.mk U V β)) =
-      Nat.card (DoubleCoset.Quotient ((Γ.subgroupOf U : Subgroup U) : Set U)
-        (((U ⊓ conjStab V β).subgroupOf U : Subgroup U) : Set U)) :=
-  (Nat.card_congr (fibreEquiv hΓU β)).symm
-
-private def fibreInlineEquiv {G : Type*} [Group G] {Γ U V : Subgroup G} (hΓU : Γ ≤ U)
-    (β : G) :
-    {q : DoubleCoset.Quotient (Γ : Set G) (V : Set G) //
-        ∃ g : G, DoubleCoset.mk Γ V g = q ∧ DoubleCoset.mk U V g = DoubleCoset.mk U V β} ≃
-      Fibre (V := V) hΓU (DoubleCoset.mk U V β) :=
-  Equiv.subtypeEquivRight fun q => by
-    constructor
-    · rintro ⟨g, rfl, hg⟩
-      rw [show DoubleCoset.mk Γ V g =
-          (Quotient.mk'' g : DoubleCoset.Quotient (Γ : Set G) (V : Set G)) from rfl,
-        fibrationMap_mk]
-      exact hg
-    · intro hq
-      induction q using Quotient.inductionOn' with
-      | h g => exact ⟨g, rfl, by rwa [fibrationMap_mk] at hq⟩
 
 /-- The fibre of the natural map `Γ \ G / V → U \ G / V` over the double coset
 of `β` has the cardinality of the double-coset quotient of `U` by
@@ -156,7 +68,18 @@ public theorem natCard_fibre_quotient_eq_natCard_quotient_inf_map_conj
     Nat.card {q : DoubleCoset.Quotient (Γ : Set G) (V : Set G) //
         ∃ g : G, DoubleCoset.mk Γ V g = q ∧ DoubleCoset.mk U V g = DoubleCoset.mk U V β}
       = Nat.card (DoubleCoset.Quotient ((Γ.subgroupOf U : Subgroup U) : Set U)
-          (((U ⊓ V.map (MulAut.conj β).toMonoidHom).subgroupOf U : Subgroup U) : Set U)) :=
-  (Nat.card_congr (fibreInlineEquiv (V := V) hΓU β)).trans (card_fibre hΓU β)
+          (((U ⊓ V.map (MulAut.conj β).toMonoidHom).subgroupOf U : Subgroup U) : Set U)) := by
+  symm
+  have hmem (ν : U) : DoubleCoset.mk U V ((ν : G) * β) = DoubleCoset.mk U V β :=
+    DoubleCoset.eq.mpr ⟨(ν : G)⁻¹, U.inv_mem ν.2, 1, V.one_mem, by group⟩
+  refine Nat.card_eq_of_bijective
+    (Quotient.lift (fun ν : U => ⟨DoubleCoset.mk Γ V ((ν : G) * β), _, rfl, hmem ν⟩)
+      fun ν ν' h => Subtype.ext ((mk_mul_eq_iff hΓU β ν ν').mpr (Quotient.sound h))) ⟨?_, ?_⟩
+  · rintro ⟨ν⟩ ⟨ν'⟩ h
+    exact (mk_mul_eq_iff hΓU β ν ν').mp (congrArg Subtype.val h)
+  · rintro ⟨_, g, rfl, hg⟩
+    obtain ⟨u, hu, v, hv, rfl⟩ := DoubleCoset.eq.mp hg
+    exact ⟨DoubleCoset.mk _ _ ⟨u⁻¹, U.inv_mem hu⟩, Subtype.ext (DoubleCoset.eq.mpr
+      ⟨1, Γ.one_mem, v⁻¹, V.inv_mem hv, by group⟩)⟩
 
 end DoubleCoset
