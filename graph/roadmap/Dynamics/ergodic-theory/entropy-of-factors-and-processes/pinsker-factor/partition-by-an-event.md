@@ -1,10 +1,12 @@
 # Partition of a space by an event and its complement
 
-Let $(X, \mathcal{B})$ be a measurable space and $B \in \mathcal{B}$. The partition of $X$ by $B$ is
+Let $X$ be a set and $B \subseteq X$. The partition of $X$ by $B$, written $\{B, {}^cB\}$ with ${}^cB = X \setminus B$, is the family indexed by $\{\mathrm{true}, \mathrm{false}\}$ whose members are $B$ at $\mathrm{true}$ and ${}^cB$ at $\mathrm{false}$. Both members are kept, also when they are empty.
 
-$$\{B, {}^cB\} = \{B,\ X \setminus B\},$$
+See [The partition by a measurable event is a measurable partition](partition-by-a-measurable-event-is-a-measurable-partition.md) for a measurable set $B$.
 
-the partition of $X$ into $B$ and its complement ${}^cB = X \setminus B$, with the convention that it is the trivial partition $\{X\}$ when $B = \emptyset$ or $B = X$. It is a finite measurable partition of $X$: a finite family of nonempty, pairwise disjoint sets of $\mathcal{B}$ whose union is $X$.
+## Remarks
+
+The two sets are disjoint and their union is $X$. When $X$ is not empty and $B = \emptyset$ or $B = X$, one of them is empty and the other is $X$: after the empty set is discarded, the partition is the trivial partition $\{X\}$. When $X$ is empty, both members are empty. This is not part of the definition.
 
 ## Sources
 
