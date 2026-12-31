@@ -16,7 +16,7 @@ For every $d \ge 3$, deciding whether a given sofic subshift of $\Sigma^{\mathbb
 - [Non-recurrence of a Turing machine on the empty word is Π¹₁-complete](../../../../ComputerScience/databases/dependency-reasoning/chase-termination/empty-word-machine-nonrecurrence.md), for the
   recurrence problem that is reduced
 - [Machine recurrence as aperiodicity of a three-dimensional sofic subshift](machine-recurrence-as-aperiodicity-in-dimension-three.md), for the case $d = 3$
-- [Aperiodic configurations of three-dimensional sofic subshifts in higher dimension](aperiodic-configurations-in-higher-dimensional-lifts.md), for $d > 3$
+- [Raising dimension preserves the existence of an aperiodic sofic configuration](raising-dimension-preserves-the-existence-of-an-aperiodic-sofic-configuration.md), for $d > 3$
 
 ## Remarks
 
