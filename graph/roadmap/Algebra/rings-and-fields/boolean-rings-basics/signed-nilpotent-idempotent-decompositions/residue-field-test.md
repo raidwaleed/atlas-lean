@@ -24,7 +24,9 @@ In terms of the decomposition property alone, $R$ is weakly nil clean exactly wh
 
 ## Proof depends on
 
-- [Weak nil cleanness across a nil ideal](nil-quotients.md)
+- [Homomorphic images of weakly nil clean rings](homomorphic-images.md), for surjections onto products of residue fields.
+- [Weak nil cleanness across a nil ideal](nil-ideal-criterion.md), for the radical quotients.
+- [Failure of weak nil cleanness for the square of the three-element field](three-element-field-product.md), for the obstruction to two three-element residue fields.
 - [Weak nil cleanness in a reduced commutative ring](weak-nil-cleanness-in-a-reduced-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md), for the quotient onto the product of the residue fields at two distinct maximal ideals.
 - [Distinct maximal ideals are pairwise comaximal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/distinct-maximal-ideals-are-comaximal.md)
@@ -34,14 +36,15 @@ In terms of the decomposition property alone, $R$ is weakly nil clean exactly wh
 - [The nilradical is the intersection of the prime ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md)
 - [First isomorphism theorem for commutative rings](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md), for the image of the map to the product of all residue fields at maximal ideals.
 - [Subring containing the identity](../../subring-with-identity.md), for the subring structure on that image.
-- The proof of Theorem 1.17, pp. 415–416, uses the residue-field embedding of the reduced quotient and the fact that the signed-idempotent condition passes to subrings of a reduced weakly nil clean ring. Two distinct three-element residue fields are ruled out by Proposition 1.9(ii).
 
 ## Expansion
 
 - The cardinality bound $|D|\le 3$ for a weakly nil clean integral domain $D$.
 - Equality of $N$ and $J$ when every prime ideal of $R$ is maximal.
 - The signed-idempotent condition for a product of any number of two-element fields and at most one three-element field, including the empty product.
+- The embedding of $R/N$ into the product of the residue fields when every prime ideal is maximal.
 - Inheritance of the signed-idempotent condition by unital subrings.
+- The residue-field and radical criteria of Danchev–McGovern, Theorem 1.17 and Corollary 1.18 (pp. 415–416).
 
 ## Related results
 

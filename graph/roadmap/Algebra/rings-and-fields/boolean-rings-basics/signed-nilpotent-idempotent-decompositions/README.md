@@ -3,7 +3,10 @@
 Allowing the idempotent in a decomposition to enter with either sign leads to a classification by the quotient modulo nilpotents. Besides Boolean rings, the reduced possibilities allow one three-element residue field. The tests below distinguish a nil ideal from a nilpotent ideal and count maximal ideals, not just isomorphism types of fields.
 
 - [Weakly nil clean decompositions in a commutative ring](signed-decompositions.md)
-- [Weak nil cleanness across a nil ideal](nil-quotients.md)
+- [Homomorphic images of weakly nil clean rings](homomorphic-images.md)
+- [Nilpotence of an element with a nilpotent power](nilpotent-power.md)
+- [Weak nil cleanness across a nil ideal](nil-ideal-criterion.md)
+- [Failure of weak nil cleanness for the square of the three-element field](three-element-field-product.md)
 - [The signed-idempotent condition](signed-idempotent-condition.md)
 - [Eliminating the nilpotent summand in a reduced ring](eliminating-the-nilpotent-summand.md)
 - [Ring types for the signed-idempotent condition](ring-types-for-signed-idempotents.md)
