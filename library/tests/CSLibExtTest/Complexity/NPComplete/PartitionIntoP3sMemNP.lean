@@ -18,35 +18,34 @@ namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoP3sMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PartitionIntoP3s
 
--- No final comparison with the sentinel is needed for the empty partition.
-example : verify (bitEncode ((0, []) : PartitionIntoP3sInstance),
-    bitEncode (([], [], []) : Certificate)) = true := by decide
+example : partitionIntoP3sDec ∈ Cslib.Complexity.NP := partitionIntoP3s_mem_NP
+
+example : check (0, []) [] = true := by decide
 
 -- Edges can be traversed backwards and the path need not be induced.
-example : verify (bitEncode ((3, [(1, 0), (2, 1), (0, 2)]) : PartitionIntoP3sInstance),
-    bitEncode (([(1, 0), (2, 1), (0, 2)], [0, 1, 2], [(0, 1, 2)]) : Certificate)) = true := by
-  rw [verify_iff]
-  exact ⟨_, _, bitDecode_bitEncode _, bitDecode_bitEncode _, by decide⟩
+example : check (3, [(1, 0), (2, 1), (0, 2)]) [(0, 1, 2)] = true := by decide
+
+-- The triples themselves enumerate the vertices, in any order.
+example : check (6, [(0, 1), (1, 2), (3, 4), (4, 5)]) [(5, 4, 3), (0, 1, 2)] = true := by
+  decide
 
 -- Two paths have six slots but both use vertex 2 and neither uses vertex 5.
-example : check (6, [(0, 1), (1, 2), (2, 3), (3, 4)])
-    ([(0, 1), (1, 2), (2, 3), (3, 4)], [0, 1, 2, 3, 4, 5], [(0, 1, 2), (2, 3, 4)]) = false := by
+example : check (6, [(0, 1), (1, 2), (2, 3), (3, 4)]) [(0, 1, 2), (2, 3, 4)] = false := by
   decide
 
--- Repeating a vertex in the purported enumeration cannot hide missing coverage.
-example : check (6, [(0, 1), (1, 2), (2, 3), (3, 4)])
-    ([(0, 1), (1, 2), (2, 3), (3, 4)], [0, 1, 2, 2, 3, 4], [(0, 1, 2), (2, 3, 4)]) = false := by
-  decide
+-- Even without repeats, too few triples leave vertices uncovered.
+example : check (6, [(0, 1), (1, 2), (2, 3), (3, 4)]) [(0, 1, 2)] = false := by decide
 
 -- A triple with all vertices but only one edge fails the path test.
-example : check (3, [(0, 1)]) ([(0, 1)], [0, 1, 2], [(0, 1, 2)]) = false := by decide
+example : check (3, [(0, 1)]) [(0, 1, 2)] = false := by decide
 
-example (w : List Bool) : verify ([true], w) = false := by
-  have hd : bitDecode (α := PartitionIntoP3sInstance) [true] = none := rfl
-  simp [verify, hd]
+-- A path does not excuse a malformed edge list.
+example : check (3, [(0, 1), (1, 2), (1, 0)]) [(0, 1, 2)] = false := by decide
+example : check (3, [(0, 1), (1, 2), (0, 1)]) [(0, 1, 2)] = false := by decide
+example : check (3, [(0, 1), (1, 2), (2, 2)]) [(0, 1, 2)] = false := by decide
+example : check (3, [(0, 1), (1, 3)]) [(0, 1, 3)] = false := by decide
 
-example (x : List Bool) : verify (x, [true]) = false := by
-  have hd : bitDecode (α := Certificate) [true] = none := rfl
-  simp [verify, hd]
+example : partitionIntoP3sDec [true] = false := rfl
+example : bitDecode (α := Certificate) [true] = none := rfl
 
 end CSLibExtTest.Complexity.NPComplete.PartitionIntoP3sMemNP
