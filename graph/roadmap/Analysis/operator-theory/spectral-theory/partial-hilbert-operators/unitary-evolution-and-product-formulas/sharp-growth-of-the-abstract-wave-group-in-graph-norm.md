@@ -25,20 +25,36 @@ If $0\in\sigma(H)$, equality holds at every $t$, whether or not $H$ has a zero e
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
 - [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
+- [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md): use the lower bound zero.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Sine propagator for an abstract wave equation](../../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-evolution-by-spectral-square-roots/abstract-wave-sine-propagator.md): take $A=-H$.
+- [Inner product on a finite ℓ² product of inner product spaces](../../../../hilbert-spaces/hilbert-direct-sum-finite.md)
 
 ## Proof depends on
 
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
 - [The spectral norm is the largest singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+- [Spectrum in the multiplication model of a nonnegative operator](spectrum-in-the-multiplication-model-of-a-nonnegative-operator.md)
+- [Norm of a continuous two-by-two multiplier on a spectral set](norm-of-a-continuous-two-by-two-multiplier-on-a-spectral-set.md)
+- [Norm of a single wave mode in graph coordinates](norm-of-a-single-wave-mode-in-graph-coordinates.md)
+- [Strong time derivative of the wave state](strong-time-derivative-of-the-wave-state.md)
+- [Limit of the sine quotient at zero](../../../../inequalities/hilbert-s-inequality/sine-quotient-limit-at-zero.md): continuity of $q$ at $\lambda=0$ for fixed $t$ (with $t=0$ immediate).
+- [Complex sine on the real axis](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md)
+- [Complex cosine on the real axis](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md)
+- [Sum of squares of complex sine and cosine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md)
+- [Sine of a complex sum](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sine-of-a-complex-sum.md)
+- [Cosine of a complex sum](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/cosine-of-a-complex-sum.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for continuity of the state on each vector, using the local uniform bound on the matrices.
+- [Integrating the pointwise inner product](../../../../../MeasureTheory/lp-spaces/the-inner-product-of-square-integrable-functions/integrating-the-pointwise-inner-product.md)
 
 ## Expansion
 
-A good expansion links these prerequisites:
-
-- The spectrum of a multiplication operator: in the multiplication representation by a function $m$, a real $\lambda$ lies in $\sigma(H)$ exactly when $\{|m-\lambda|<\varepsilon\}$ has positive measure for every $\varepsilon>0$.
-- The spectrum of a nonnegative self-adjoint operator on a nonzero space is nonempty, closed and contained in $[0,\infty)$.
-- A multiplication operator by a bounded measurable $2\times2$ matrix function on $L^2(\mu;\mathbb C^2)$ has norm at most the essential supremum of the pointwise matrix norms.
-- Strong differentiability of the spectral propagator on $D(H)\oplus D(\sqrt H)$ (Teschl, Problem 5.3, printed pp. 148–149).
+Identify the graph space isometrically with two copies of $L^2$ by multiplying the displacement by $\sqrt{1+m}$. Apply the single-mode norm formula and test every point of the spectrum by localization. In the gapless case do not assume an eigenvector at zero. Check the strong derivative on the smaller data domain separately.
 
 ## Sources
 
