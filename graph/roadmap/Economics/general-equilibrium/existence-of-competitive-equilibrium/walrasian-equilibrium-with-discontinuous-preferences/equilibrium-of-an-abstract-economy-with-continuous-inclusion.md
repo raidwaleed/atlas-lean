@@ -1,6 +1,6 @@
 # Equilibrium of an abstract economy with the continuous inclusion property
 
-An *abstract economy* has finitely many agents $i \in I$; agent $i$ has a set of actions $X_i$, a constraint correspondence $A_i$ and a preference correspondence $P_i$, both from $X = \prod_{i \in I}X_i$ to $X_i$. An *equilibrium* is a point $x^* \in X$ such that, for every $i$, $x^*_i \in A_i(x^*)$ and $A_i(x^*) \cap P_i(x^*) = \emptyset$. Let $\psi_i(x) = A_i(x) \cap P_i(x)$, and use the [continuous inclusion property](continuous-inclusion-property.md).
+An *abstract economy* has finitely many agents $i \in I$; agent $i$ has a set of actions $X_i$, a constraint correspondence $A_i$ and a preference correspondence $P_i$, both from $X = \prod_{i \in I}X_i$ to $X_i$. An *equilibrium* is a point $x^* \in X$ such that, for every $i$, $x^*_i \in A_i(x^*)$ and $A_i(x^*) \cap P_i(x^*) = \emptyset$. Let $\psi_i(x) = A_i(x) \cap P_i(x)$, and use the [continuous inclusion property](continuous-inclusion-property.md) of $\psi_i$ relative to $X$: the set $O_x$ is open in $X$.
 
 **Theorem.** Suppose that, for every $i \in I$:
 
@@ -11,22 +11,16 @@ An *abstract economy* has finitely many agents $i \in I$; agent $i$ has a set of
 
 Then the abstract economy has an equilibrium.
 
-## Depends on
-
-- [Continuous inclusion property](continuous-inclusion-property.md)
-
-## Proof depends on
-
-- [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md)
-
 ## Proof sketch
 
-A proof must:
+A proof can:
 
 - show that $U_i = \{x : \psi_i(x) \ne \emptyset\}$ is open, as a union of the sets $O_x$ of the continuous inclusion property, and take a locally finite closed refinement $\{E^i_k\}$ of the cover of $U_i$ by these sets, choosing $x_k$ with $E^i_k \subseteq O_{x_k}$;
 - define $H_i(x)$ as the convex hull of $\bigcup_{k : x \in E^i_k}\operatorname{co}F_{x_k}(x)$ for $x \in U_i$ and as $A_i(x)$ otherwise, and show that $H_i$ has nonempty compact convex values contained in $A_i(x)$, and on $U_i$ in $\operatorname{co}\psi_i(x)$, and is upper hemicontinuous;
 - apply the [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md) to $\prod_iH_i$ on the compact convex set $X$ to get $x^* \in \prod_iH_i(x^*)$;
 - conclude from assumption 4 that $x^* \notin U_i$ for every $i$, so that $x^*_i \in A_i(x^*)$ and $\psi_i(x^*) = \emptyset$.
+
+The proof uses [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md).
 
 ## Sources
 

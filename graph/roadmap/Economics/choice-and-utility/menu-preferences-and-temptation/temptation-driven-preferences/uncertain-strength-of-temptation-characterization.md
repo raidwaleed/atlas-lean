@@ -26,7 +26,7 @@ None beyond the definitions on this page.
 ## Proof depends on
 
 - [One negative state if and only if negative set betweenness](one-negative-state-iff-negative-set-betweenness.md)
-- [Desire for commitment decomposes the positive states](desire-for-commitment-decomposes-positive-states.md)
+- [Decomposition of the positive states under desire for commitment](desire-for-commitment-decomposes-positive-states.md)
 
 ## Sources
 

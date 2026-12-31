@@ -7,22 +7,16 @@ In the setting of [weighted analytic center and self-dual weighted analytic cent
 
 **Theorem.** There are weights $w_1, \dots, w_l \ge 0$ with $\sum_{j \le l} w_j = 1$ and a self-dual weighted analytic center $(x, y, s)$ with $y_j = w_j$ for $j \le l$.
 
-## Depends on
-
-- [Weighted analytic center and self-dual weighted analytic center](weighted-analytic-center.md)
-
-## Proof depends on
-
-- [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md)
-
 ## Proof sketch
 
-A proof must:
+A proof can:
 
-- show that, for $w$ in the simplex $\{w \ge 0 : \sum_{j \le l} w_j = 1\}$, the program has an optimal solution and the conditions with weights $w$ are necessary and sufficient for optimality, using boundedness and the positive feasible point;
-- show that any solution has $b^{\top} y = \sum_{j \le l} y_j = 1$, since $\sum_j s_j x_j = x^{\top} A^{\top} y = b^{\top} y$, and that the set $\{y : A^{\top} y \ge 0, \ b^{\top} y = 1\}$ is bounded, using $s^{\top} x^0 = 1$ and full row rank;
+- show that, for $w$ in the simplex $\{w \ge 0 : \sum_{j \le l} w_j = 1\}$, the program that maximizes $\sum_{j \le l,\, w_j > 0} w_j \log x_j$ over the feasible set has an optimal solution, and the conditions of a self-dual weighted analytic center with $s_j x_j = w_j$ in place of $s_j x_j = y_j$ for $j \le l$ are necessary and sufficient for optimality, using boundedness and the positive feasible point;
+- show that any solution of these conditions has $b^{\top} y = \sum_{j \le l} y_j = 1$, since $\sum_{j \le l} w_j = \sum_j s_j x_j = x^{\top} A^{\top} y = b^{\top} y$, and that the set $\{y : A^{\top} y \ge 0, \ b^{\top} y = 1\}$ is bounded, using $s^{\top} x^0 = 1$ and full row rank;
 - conclude that the correspondence sending $w$ to the vectors $(y_1, \dots, y_l)$ of dual solutions maps the simplex into itself, by the second assumption, and has a closed graph and nonempty convex values;
 - apply the [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md) on the simplex to obtain $w$ among its own images.
+
+The proof uses [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md).
 
 ## Sources
 

@@ -4,11 +4,11 @@ In a capital–resource economy with directed technical change and an elasticity
 
 ## Idea
 
-The Hotelling rule makes the resource price grow, so balanced growth with constant factor shares requires technical progress that offsets resource scarcity, and competition directs innovation entirely to resource saving.
+In a balanced growth equilibrium the augmented capital–resource ratio $x$ and the intensive output $f(x)$ grow at constant rates. If the rate of $x$ were not zero, $x f_x(x)/f(x)$ would be constant while $x$ varies, but it is strictly decreasing in $x$ when the elasticity of substitution is below one. So $x$ is constant.
 
 ## Statements
 
-- [Balanced growth requires purely resource-augmenting progress](balanced-growth-requires-purely-resource-augmenting-progress.md)
+- [Balanced growth in the capital–resource economy with directed technical change](balanced-growth-requires-purely-resource-augmenting-progress.md)
 - [Capital–resource economy with directed technical change](capital-resource-economy-with-directed-technical-change.md)
 
 ## Sources

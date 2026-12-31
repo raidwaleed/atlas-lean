@@ -18,7 +18,7 @@ The representation generalizes the self-control model with one temptation in two
 - [The tangent polytope inherits the finite critical subset](tangent-polytope-has-the-critical-subset.md)
 - [Equal support on the tangent directions gives indifference to the polytope](equal-support-on-tangent-directions-gives-indifference-to-the-polytope.md)
 - [Menus with equal support on the tangent directions are indifferent](equal-support-on-tangent-directions-gives-indifference.md)
-- [Desire for commitment decomposes the positive states](desire-for-commitment-decomposes-positive-states.md)
+- [Decomposition of the positive states under desire for commitment](desire-for-commitment-decomposes-positive-states.md)
 - [Desire for commitment characterizes weak temptation representations](weak-temptation-representation-characterization.md)
 - [One positive state if and only if positive set betweenness](one-positive-state-iff-positive-set-betweenness.md)
 - [Positive set betweenness characterizes no-uncertainty temptation representations](no-uncertainty-representation-characterization.md)

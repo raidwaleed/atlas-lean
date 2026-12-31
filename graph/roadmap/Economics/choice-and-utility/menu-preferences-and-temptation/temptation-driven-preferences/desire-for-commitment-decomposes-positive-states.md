@@ -1,22 +1,20 @@
-# Desire for commitment decomposes the positive states
+# Decomposition of the positive states under desire for commitment
 
 *Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $\succsim$ a preference on the set of closed nonempty subsets of $\Delta(B)$ (menus). Expected-utility functions on $\Delta(B)$ are identified with vectors in $\mathbb R^B$, and $\mathbf 1$ is the expected-utility function with value $1$ everywhere. Suppose $\succsim$ is represented by
 
 $$V(x) = \sum_{i=1}^{I} \max_{\beta \in x} w_i(\beta) - \sum_{j=1}^{J} \max_{\beta \in x} v_j(\beta)$$
 
-for expected-utility functions $w_1, \dots, w_I$ and $v_1, \dots, v_J$ with $I \ge 1$. Define $u(\beta) = V(\{\beta\})$, so $u = \sum_i w_i - \sum_j v_j$. Suppose $\succsim$ satisfies *desire for commitment*: every menu $x$ contains some $\alpha$ with $\{\alpha\} \succsim x$.
+for expected-utility functions $w_1, \dots, w_I$ and $v_1, \dots, v_J$, with integers $I \ge 1$ and $J \ge 0$. Define $u(\beta) = V(\{\beta\})$, so $u = \sum_i w_i - \sum_j v_j$. Suppose $\succsim$ satisfies *desire for commitment*: every menu $x$ contains some $\alpha$ with $\{\alpha\} \succsim x$.
 
 **Lemma.** There are scalars $a_i \ge 0$ and $c_i$ for $i = 1, \dots, I$, and $b_{ij} \ge 0$ for $i = 1, \dots, I$ and $j = 1, \dots, J$, such that $\sum_i a_i = 1$, $\sum_i b_{ij} = 1$ for every $j$, and
 
 $$w_i = a_i u + \sum_{j=1}^{J} b_{ij} v_j + c_i \mathbf 1 \qquad \text{for every } i.$$
 
-## Depends on
+If $J = 0$, there are no scalars $b_{ij}$ and no conditions on them.
 
-None beyond the definitions on this page.
+## Proof sketch
 
-## Proof depends on
-
-- [Strict separation of a point from a closed convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
+The proof uses [Strict separation of a point from a closed convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md).
 
 ## Sources
 
