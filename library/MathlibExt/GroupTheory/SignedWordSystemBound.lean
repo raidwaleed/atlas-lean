@@ -32,17 +32,7 @@ theorem mem_listsUpTo {β : Type*} {l : List β} {n : ℕ} {u : List β} :
     u ∈ listsUpTo l n ↔ u.length ≤ n ∧ ∀ b ∈ u, b ∈ l := by
   induction n generalizing u with
   | zero => cases u <;> simp [listsUpTo]
-  | succ n ih =>
-    cases u with
-    | nil => simp [listsUpTo]
-    | cons b u =>
-      simp only [listsUpTo, List.mem_cons, reduceCtorEq, List.mem_flatMap, List.mem_map,
-        List.cons.injEq, false_or, List.length_cons, Nat.add_le_add_iff_right, forall_eq_or_imp]
-      constructor
-      · rintro ⟨c, hc, v, hv, rfl, rfl⟩
-        exact (fun h => ⟨h.1, hc, h.2⟩) (ih.1 hv)
-      · rintro ⟨hlen, hb, hu⟩
-        exact ⟨b, hb, u, ih.2 ⟨hlen, hu⟩, rfl, rfl⟩
+  | succ n ih => cases u <;> simp [listsUpTo, ih, and_assoc, and_left_comm, and_comm]
 
 theorem primrec_listsUpTo {β : Type*} [Primcodable β] : Primrec₂ (listsUpTo (β := β)) := by
   have hstep : Primrec₂ fun (l : List β) (p : ℕ × List (List β)) =>
@@ -61,13 +51,9 @@ variable {A B V : Type}
 private def names (S : System A V) : List (A ⊕ V) :=
   S.flatMap fun e => (e.1 ++ e.2).map Prod.fst
 
-private theorem names_length (S : System A V) : (names S).length ≤ size S := by
-  induction S with
-  | nil => exact le_rfl
-  | cons e S ih =>
-    simp only [names, List.flatMap_cons, List.length_append, List.length_map, size,
-      List.map_cons, List.sum_cons] at ih ⊢
-    omega
+private theorem names_size (S : System A V) : (names S).length + S.length = size S := by
+  induction S <;> simp [names, size] at *
+  omega
 
 private theorem names_mem {S : System A V} {e : Side A V × Side A V} (he : e ∈ S)
     {x : (A ⊕ V) × Bool} (hx : x ∈ e.1 ++ e.2) : x.1 ∈ names S :=
@@ -78,15 +64,10 @@ private theorem bounded_good {S : System A V} {σ : V → Word A} (h : Good σ S
   classical
   let τ : V → Word A := fun i => if Sum.inr i ∈ names S then σ i else []
   have hs (w : Side A V) (hw : ∀ x ∈ w, x.1 ∈ names S) : eval τ w = eval σ w := by
-    induction w with
-    | nil => rfl
-    | cons x w ih =>
-      simp only [eval, List.flatMap_cons] at ih ⊢
-      rw [ih (fun _ hx => hw _ (List.mem_cons_of_mem _ hx))]
-      obtain ⟨a|i,b⟩ := x
-      · rfl
-      · have hi : Sum.inr i ∈ names S := hw _ List.mem_cons_self
-        simp [read, τ, hi]
+    apply List.flatMap_congr
+    rintro ⟨a | i, b⟩ hx
+    · rfl
+    · simp [read, τ, show Sum.inr i ∈ names S from hw _ hx]
   let lens := (names S).map (Sum.elim (fun _ => 0) fun i => (σ i).length)
   refine ⟨lens.sum, τ, fun e he => ?_, fun i => ?_⟩
   · rw [hs e.1 (fun _ hx => names_mem he (List.mem_append_left _ hx)),
@@ -114,10 +95,7 @@ private theorem transport {f : A ⊕ V → ℕ} {S : System A V} {σ : V → Wor
     (∀ e ∈ S, left (eval σ e.1) = left (eval σ e.2)) ↔
     (∀ e ∈ renameSystem f S, right (eval τ e.1) = right (eval τ e.2)) := by
   simp only [renameSystem, List.forall_mem_map]
-  apply forall_congr'
-  intro e
-  apply forall_congr'
-  intro h
+  refine forall_congr' fun e => forall_congr' fun h => ?_
   rw [he e.1 (fun _ hx => names_mem h (List.mem_append_left _ hx)),
       he e.2 (fun _ hx => names_mem h (List.mem_append_right _ hx))]
 
@@ -132,17 +110,13 @@ private theorem small_rename {f : A ⊕ V → ℕ} {g : ℕ → Option (A ⊕ V)
     refine ⟨τ, ?_, fun i => ?_⟩
     · have he (w : Side A V) (hw : ∀ x ∈ w, x.1 ∈ names S) :
           expand d (eval σ w) = eval τ (w.map (renameLetter f)) := by
-        induction w with
-        | nil => rfl
-        | cons x w ih =>
-          simp only [eval, List.map_cons, List.flatMap_cons] at ih ⊢
-          rw [expand_append, ih (fun _ hx => hw _ (List.mem_cons_of_mem _ hx))]
-          have hx := h _ (hw x List.mem_cons_self)
-          obtain ⟨a|i,c⟩ := x
-          · cases c <;> rfl
-          · change expand d (orient c (σ i)) ++ _ = orient c (τ (f (.inr i))) ++ _
-            change g (f (.inr i)) = _ at hx
-            rw [expand_orient, show τ (f (.inr i)) = expand d (σ i) by simp [τ, hx]]
+        simp only [eval, expand, List.flatMap_assoc, List.flatMap_map]
+        apply List.flatMap_congr
+        rintro ⟨a | i, c⟩ hx
+        · cases c <;> rfl
+        · have hi : g (f (.inr i)) = some (.inr i) := h _ (hw _ hx)
+          change expand d (orient c (σ i)) = orient c (τ (f (.inr i)))
+          simp [expand_orient, τ, hi]
       exact (transport (S := S) (σ := σ) (τ := τ) (f := f) (expand d) id he).mp
         (fun e hm => congrArg _ (hs e hm))
     · unfold τ
@@ -158,18 +132,12 @@ private theorem small_rename {f : A ⊕ V → ℕ} {g : ℕ → Option (A ⊕ V)
     refine ⟨σ, ?_, fun i => ?_⟩
     · have he (w : Side A V) (hw : ∀ x ∈ w, x.1 ∈ names S) :
           eval σ w = expand d (eval τ (w.map (renameLetter f))) := by
-        induction w with
-        | nil => rfl
-        | cons x w ih =>
-          simp only [eval, List.map_cons, List.flatMap_cons] at ih ⊢
-          rw [expand_append, ih (fun _ hx => hw _ (List.mem_cons_of_mem _ hx))]
-          have hx := h _ (hw x List.mem_cons_self)
-          obtain ⟨a|i,c⟩ := x
-          · change g (f (.inl a)) = some (.inl a) at hx
-            cases c <;> simp [expand, renameLetter, read, d, hx, orient, FreeGroup.invRev]
-          · change orient c (expand d (τ (f (.inr i)))) ++ _ =
-              expand d (orient c (τ (f (.inr i)))) ++ _
-            rw [expand_orient]
+        simp only [eval, expand, List.flatMap_assoc, List.flatMap_map]
+        apply List.flatMap_congr
+        rintro ⟨a | i, c⟩ hx
+        · have ha : g (f (.inl a)) = some (.inl a) := h _ (hw _ hx)
+          cases c <;> simp [renameLetter, read, d, ha, orient, FreeGroup.invRev]
+        · exact (expand_orient d c (τ (f (.inr i)))).symm
       exact (transport (S := S) (σ := σ) (τ := τ) (f := f) id (expand d) he).mpr
         (fun e hm => congrArg _ (ht e hm))
     · have hd (i) : (d i).length ≤ 1 := by unfold d; split <;> simp
@@ -206,15 +174,9 @@ private theorem representative (S : System A V) {n : ℕ} (hn : size S ≤ n) :
   let f := fun a => (names S).idxOf a
   refine ⟨renameSystem f S, ?_, small_rename (g := fun i => (names S)[i]?)
     (fun _ hx => List.getElem?_idxOf hx)⟩
-  have hlen : S.length ≤ size S := by
-    clear hn f
-    induction S with
-    | nil => exact le_rfl
-    | cons e S ih =>
-      simp only [size, List.map_cons, List.sum_cons, List.length_cons] at ih ⊢
-      omega
-  apply mem_listsUpTo.mpr
-  refine ⟨by simpa [renameSystem] using hlen.trans hn, fun e he => ?_⟩
+  have hlen := (names_size S).trans_le hn
+  refine mem_listsUpTo.mpr ⟨?_, fun e he => ?_⟩
+  · simpa [renameSystem] using (Nat.le_add_left _ _).trans hlen
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp he
   have hp' : p.1.length + p.2.length ≤ n := by
     obtain ⟨l,r,h⟩ := List.append_of_mem hp
@@ -226,7 +188,7 @@ private theorem representative (S : System A V) {n : ℕ} (hn : size S ≤ n) :
     refine mem_listsUpTo.mpr ⟨by simpa using hwn, fun y hy => ?_⟩
     obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
     have hm : f x.1 ∈ List.range n := List.mem_range.mpr
-      ((List.idxOf_lt_length_of_mem (hw _ hx)).trans_le ((names_length _).trans hn))
+      ((List.idxOf_lt_length_of_mem (hw _ hx)).trans_le ((Nat.le_add_right _ _).trans hlen))
     apply mem_pairs
     · obtain ⟨a|i,b⟩ := x
       · exact List.mem_append_left _ (List.mem_map.mpr ⟨_,hm,rfl⟩)
@@ -241,14 +203,10 @@ private theorem plateau (l : List A) (P : A → ℕ → Prop) (hm : ∀ a j, P a
   let s (j : ℕ) := l.toFinset.filter (fun a => P a j)
   by_contra! h
   have grow (j : ℕ) (hj : j ≤ l.length) : (s j).card < (s (j + 1)).card := by
-    apply Finset.card_lt_card
-    constructor
-    · intro a ha
-      obtain ⟨ha,hp⟩ := Finset.mem_filter.mp ha
-      exact Finset.mem_filter.mpr ⟨ha, hm a j hp⟩
-    · obtain ⟨a, ha, hp, hn⟩ := h j hj
-      exact fun hsub => hn (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr
-        ⟨List.mem_toFinset.mpr ha, hp⟩))).2
+    obtain ⟨a, ha, hp, hn⟩ := h j hj
+    refine Finset.card_lt_card ⟨Finset.monotone_filter_right _ (fun x _ => hm x j), ?_⟩
+    exact fun hsub => hn (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr
+      ⟨List.mem_toFinset.mpr ha, hp⟩))).2
   have low (j : ℕ) (hj : j ≤ l.length) : j ≤ (s j).card := by
     induction j with
     | zero => exact Nat.zero_le _
