@@ -89,13 +89,8 @@ private lemma eq_cvec (z : ℂ ⊗[ℝ] V) : z = cvec (re z) (re ((-Complex.I) �
 
 private lemma smul_cvec (l : ℂ) (x y : V) :
     l • cvec x y = cvec (l.re • x - l.im • y) (l.im • x + l.re • y) := by
-  rw [cvec, cvec, smul_add, TensorProduct.smul_tmul', TensorProduct.smul_tmul',
-    TensorProduct.tmul_sub, TensorProduct.tmul_add, ← TensorProduct.smul_tmul,
-    ← TensorProduct.smul_tmul, ← TensorProduct.smul_tmul, ← TensorProduct.smul_tmul,
-    show l • (1 : ℂ) = l.re • (1 : ℂ) + l.im • Complex.I by apply Complex.ext <;> simp,
-    show l • Complex.I = l.re • Complex.I - l.im • (1 : ℂ) by apply Complex.ext <;> simp,
-    TensorProduct.add_tmul, TensorProduct.sub_tmul]
-  abel
+  rw [eq_cvec (l • cvec x y)]
+  congr 1 <;> simp [cvec, TensorProduct.smul_tmul', re_tmul, sub_eq_add_neg]
 
 private lemma eigenPair_iff {A : V →ₗ[ℝ] V} {l : ℂ} {x y : V} :
     EigenPair A l x y ↔ A.baseChange ℂ (cvec x y) = l • cvec x y := by
@@ -146,25 +141,19 @@ lemma cEigenvalue_iff_isRoot {A : V →ₗ[ℝ] V} {l : ℂ} :
 
 end Finite
 
+private lemma EigenPair.symm {A : V ≃ₗ[ℝ] V} {l : ℂ} {x y : V} (hl : l ≠ 0)
+    (h : EigenPair A.toLinearMap l x y) : EigenPair A.symm.toLinearMap l⁻¹ x y := by
+  rw [eigenPair_iff, eq_inv_smul_iff₀ hl, ← map_smul, ← eigenPair_iff.mp h]
+  simp [cvec]
+
 /-- Inverses of complex eigenvalues are complex eigenvalues of the inverse. -/
 lemma CEigenvalue.symm {A : V ≃ₗ[ℝ] V} {l : ℂ} (h : CEigenvalue A.toLinearMap l) :
     l ≠ 0 ∧ CEigenvalue A.symm.toLinearMap l⁻¹ := by
-  obtain ⟨x, y, h0, hx, hy⟩ := h
+  obtain ⟨x, y, h0, h⟩ := h
   have hl : l ≠ 0 := by
     rintro rfl
-    simp only [Complex.zero_re, Complex.zero_im, zero_smul, sub_self, add_zero,
-      LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff] at hx hy
-    exact h0.elim (· hx) (· hy)
-  have hn : l.re ^ 2 + l.im ^ 2 ≠ 0 := by
-    rw [pow_two, pow_two, ← Complex.normSq_apply]; exact (Complex.normSq_pos.mpr hl).ne'
-  have hr : (l⁻¹).re = l.re / (l.re ^ 2 + l.im ^ 2) := by
-    rw [Complex.inv_re, Complex.normSq_apply, pow_two, pow_two]
-  have hi : (l⁻¹).im = -l.im / (l.re ^ 2 + l.im ^ 2) := by
-    rw [Complex.inv_im, Complex.normSq_apply, pow_two, pow_two]
-  simp only [LinearEquiv.coe_coe] at hx hy
-  refine ⟨hl, x, y, h0, A.injective ?_, A.injective ?_⟩ <;>
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, map_sub, map_add, map_smul, hx,
-      hy, hr, hi] <;> match_scalars <;> field_simp <;> ring
+    exact h0.elim (· (by simpa using h.1)) (· (by simpa using h.2))
+  exact ⟨hl, x, y, h0, h.symm hl⟩
 
 /-! ### Slow vectors -/
 
@@ -262,10 +251,8 @@ private lemma mem_maxGenEigenspace_symm (A : V ≃ₗ[ℝ] V) {l : ℂ} (hl : l 
   refine (Module.End.mem_maxGenEigenspace _ _ _).mpr ⟨m, ?_⟩
   set B : End ℂ (ℂ ⊗[ℝ] V) := A.toLinearMap.baseChange ℂ
   set B' : End ℂ (ℂ ⊗[ℝ] V) := A.symm.toLinearMap.baseChange ℂ
-  have h1 : B' * B = 1 := by
-    rw [← LinearMap.baseChange_mul, ← LinearMap.baseChange_one]; congr 1; ext; simp
-  have h2 : B * B' = 1 := by
-    rw [← LinearMap.baseChange_mul, ← LinearMap.baseChange_one]; congr 1; ext; simp
+  have h1 : B' * B = 1 := by ext; simp [B, B']
+  have h2 : B * B' = 1 := by ext; simp [B, B']
   have he : B' - l⁻¹ • 1 = ((-l⁻¹) • B') * (B - l • 1) := by
     rw [mul_sub, smul_mul_assoc, h1, mul_smul_comm, mul_one, smul_smul,
       show l * -l⁻¹ = -1 by field_simp]
@@ -308,23 +295,18 @@ lemma EigenPair.mem_slow_symm {A : V ≃ₗ[ℝ] V} {l : ℂ} {x y : V} (hl : l 
 
 private lemma EigenPair.zpow {A : V ≃ₗ[ℝ] V} {l : ℂ} {x y : V} (hl : l ≠ 0)
     (h : EigenPair A.toLinearMap l x y) (j : ℤ) : (A ^ j) x = re (l ^ j • cvec x y) := by
-  have hn (m : ℕ) (w : ℂ ⊗[ℝ] V) (hw : A.toLinearMap.baseChange ℂ w = l • w) :
-      (A ^ m) (re w) = re (l ^ m • w) := by
+  have hn {B : V ≃ₗ[ℝ] V} {k : ℂ} (hB : EigenPair B.toLinearMap k x y) (m : ℕ) :
+      (B ^ m) x = re (k ^ m • cvec x y) := by
     induction m with
-    | zero => simp
+    | zero => simp [re_cvec]
     | succ m ih =>
-      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_comm l, mul_smul, ← hw, ← map_smul,
+      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ, mul_smul, ← eigenPair_iff.mp hB, ← map_smul,
         re_baseChange]
       rfl
-  have hv := eigenPair_iff.mp h
-  cases j with
-  | ofNat m => simpa [re_cvec] using hn m _ hv
-  | negSucc m =>
-    rw [zpow_negSucc, zpow_negSucc]
-    apply (A ^ (m + 1)).injective
-    rw [hn (m + 1) _ (by rw [map_smul, hv, smul_comm]), smul_smul,
-      mul_inv_cancel₀ (pow_ne_zero _ hl), one_smul, re_cvec, ← mul_apply_eq_comp, mul_inv_cancel]
-    rfl
+  obtain ⟨m, rfl | rfl⟩ := j.eq_nat_or_neg
+  · simpa using hn h m
+  · simp only [zpow_neg, zpow_natCast, ← inv_pow]
+    exact hn (h.symm hl) m
 
 /-- Eigenvectors for eigenvalues of modulus one have bounded orbits. -/
 lemma EigenPair.bounded {A : V ≃ₗ[ℝ] V} {l : ℂ} {x y : V} (hl : ‖l‖ = 1)
