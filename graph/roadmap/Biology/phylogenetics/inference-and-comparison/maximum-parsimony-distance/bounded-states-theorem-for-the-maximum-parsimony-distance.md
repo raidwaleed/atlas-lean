@@ -7,12 +7,14 @@ $$d_{\mathrm{MP}}(T_1, T_2) = \max_\chi \bigl|\ell(T_1, \chi) - \ell(T_2, \chi)\
 A character is *convex* on $T$ if $\ell(T, \chi) = |\chi(X)| - 1$, equivalently if $\chi$ extends to a labelling of all vertices of $T$ in which each state class induces a connected subtree. The maximum is always attained by a character convex on one of the trees (an *optimal convex character*).
 
 **Theorem.**
-1. *(Improved bounded states theorem.)* Every pair with $d_{\mathrm{MP}}(T_1, T_2) \ge 1$ admits an optimal convex character with at most $2\, d_{\mathrm{MP}}(T_1, T_2)$ states, improving the earlier bound $7\, d_{\mathrm{MP}}(T_1, T_2) - 5$.
+1. *(Improved bounded states theorem.)* Every pair with $d_{\mathrm{MP}}(T_1, T_2) \ge 1$ admits an optimal convex character with at most $2\, d_{\mathrm{MP}}(T_1, T_2)$ states.
 2. *(Lower bound.)* For every $r \ge 1$ there are binary trees $T_1, T_2$ on $n = 4r$ leaves with $d_{\mathrm{MP}}(T_1, T_2) = r$ such that some character convex on $T_1$ or $T_2$ with exactly $r + 1$ states attains the distance, while every character with at most $r$ states that is convex on $T_1$ or on $T_2$ gives a difference $< r$. Hence an optimal *convex* character sometimes needs $d_{\mathrm{MP}} + 1$ states.
 
-## Depends on
+## Remarks
 
-- [Fitch's algorithm](../../likelihood-and-parsimony/small-parsimony-problem/fitch.md)
+The source's claims beyond the statement above.
+
+*Part 1, on the number of states.* Improving the earlier bound $7\, d_{\mathrm{MP}}(T_1, T_2) - 5$.
 
 ## Expansion
 

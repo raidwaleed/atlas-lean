@@ -8,13 +8,9 @@ $$
 
 hold together if and only if $r\le 2$. The second bound includes $x\ge 2$, where $h(x)\le 0<f_r(x)$ for every $r>0$.
 
-## Depends on
+## Proof sketch
 
-- [The Ricker map](ricker-map.md)
-
-## Proof depends on
-
-- [The multiplier of the Ricker map at 1](ricker-multiplier.md)
+The proof uses [The multiplier of the Ricker map at 1](ricker-multiplier.md).
 
 ## Sources
 

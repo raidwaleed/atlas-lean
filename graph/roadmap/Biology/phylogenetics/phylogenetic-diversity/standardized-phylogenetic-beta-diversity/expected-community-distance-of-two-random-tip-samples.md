@@ -6,14 +6,9 @@ $$\mathbb{E}\,\mathrm{CD}(T,A,B) = \frac{2}{s^2}\,\mathrm{TC}(T),$$
 
 whatever the sample sizes $a$ and $b$.
 
-## Depends on
+## Proof sketch
 
-- [Community distance](community-distance.md)
-
-## Proof depends on
-
-- [Community distance](community-distance.md), for the sum of sampled path costs.
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $a/s$ that a uniform $a$-element sample contains a given tip.
+The proof uses [Community distance](community-distance.md), for the sum of sampled path costs; and [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $a/s$ that a uniform $a$-element sample contains a given tip.
 
 ## Expansion
 

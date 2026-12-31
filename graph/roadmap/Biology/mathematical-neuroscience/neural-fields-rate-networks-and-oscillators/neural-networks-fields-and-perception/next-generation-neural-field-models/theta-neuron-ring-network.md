@@ -10,10 +10,6 @@ $$
 
 The excitabilities $\eta_j$ are fixed numbers here, and the phases $\theta_j$ are real numbers, not taken modulo $2\pi$.
 
-## Depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. The $N$ theta neurons are equally spaced on a ring, and $K$ is their coupling kernel, for example $K(x)=(1+A\cos x)/(2\pi)$. The excitabilities are independent, all with the Lorentzian law with centre $\eta_0$ and half-width $\gamma>0$. Each theta neuron is the normal form of a saddle-node-on-invariant-circle bifurcation.

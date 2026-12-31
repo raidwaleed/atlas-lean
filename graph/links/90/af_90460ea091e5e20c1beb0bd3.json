@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/inbreeding-and-regular-systems-of-mating/mean-fitness-under-inbreeding.md"}], "id": "af_90460ea091e5e20c1beb0bd3", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/inbreeding-and-regular-systems-of-mating/mean-fitness-under-inbreeding.md"}], "id": "af_90460ea091e5e20c1beb0bd3", "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.InbreedingMeanFitness.meanFitness_inbreeding"}}]}
