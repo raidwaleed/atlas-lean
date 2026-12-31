@@ -13,7 +13,7 @@ For Parikh automata over infinite words, nonemptiness is NP-complete under reach
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md), for the safety
   condition
-- [Whether a counter machine has an infinite run from some configuration is undecidable](../../../equivalence-of-models/counter-machines/infinite-runs-from-arbitrary-configurations.md), for the
+- [Whether a counter machine has an infinite run from some configuration is undecidable](../../../equivalence-of-models/counter-machines/arbitrary-initial-lines-cannot-fake-an-infinite-run-in-the-bounded-simulator.md), for the
   co-Büchi condition
 - [Deterministic Parikh automata check infinite runs of counter machines](safe-words-of-parikh-automata-and-counter-machines.md)
 
