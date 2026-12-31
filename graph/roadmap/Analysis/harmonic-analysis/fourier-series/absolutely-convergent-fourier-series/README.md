@@ -9,6 +9,7 @@
 - [Coefficient identity for a $C^1$ periodic function](fourier-coeff-on-eq-of-has-deriv-at.md)
 - [Norm form of the coefficient identity](norm-fourier-coeff-on-eq-of-has-deriv-at.md)
 - [Fourier coefficients of a $C^1$ periodic function are absolutely summable](summable-fourier-coeff-on-of-has-deriv-a.md)
+- [Bernstein's theorem: a periodic Hölder function of order above one half has an absolutely convergent Fourier series](bernstein-absolute-convergence-for-holder-functions.md)
 - [Decay rate of the Fourier coefficients of a $C^1$ periodic function](tendsto-mul-norm-fourier-coeff-on-of-has.md)
 - [Uniform convergence of the Fourier series of a $C^1$ periodic function](has-sum-fourier-series-of-has-deriv-at.md)
 - [Pointwise convergence on one period](has-sum-fourier-series-of-has-deriv-at-a.md)
