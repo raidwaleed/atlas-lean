@@ -37,7 +37,7 @@ $$
 
 ## Proof depends on
 
-- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md)
+- [Obligations, claims and net positions under compression](compression-reduces-obligations-and-gross-positions.md)
 - [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md)
 - [Compression lowers a proportional default threshold](compression-lowers-a-proportional-default-threshold.md)
 - [Iteration from the initial equity converges to the greatest re-evaluated equity](iteration-from-the-initial-equity-converges-to-the-greatest-re-evaluated-equity.md)

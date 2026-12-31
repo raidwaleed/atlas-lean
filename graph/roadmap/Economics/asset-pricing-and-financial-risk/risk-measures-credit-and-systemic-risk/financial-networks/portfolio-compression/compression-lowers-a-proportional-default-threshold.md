@@ -16,7 +16,7 @@ With $k = 0$ the threshold is $0$ in both systems, so compression does not chang
 
 ## Proof depends on
 
-- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md): the compressed total obligations (part 3).
+- [Obligations, claims and net positions under compression](compression-reduces-obligations-and-gross-positions.md): the compressed total obligations.
 
 ## Sources
 

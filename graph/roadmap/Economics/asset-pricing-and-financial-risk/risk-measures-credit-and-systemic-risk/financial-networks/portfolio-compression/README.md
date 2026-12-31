@@ -10,7 +10,7 @@ Portfolio compression removes a cycle of obligations from a payment network with
 - [Sufficient conditions for compression to reduce systemic risk](sufficient-conditions-for-compression-to-reduce-systemic-risk.md)
 - [What must fail when compression adds a default](necessary-conditions-for-compression-to-be-harmful.md)
 - [Portfolio compression and systemic risk](portfolio-compression-and-systemic-risk.md)
-- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md)
+- [Obligations, claims and net positions under compression](compression-reduces-obligations-and-gross-positions.md)
 - [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md)
 - [Compression shifts relative obligations away from the cycle](compression-shifts-relative-obligations-away-from-the-cycle.md)
 - [Conservative compression optimization problem](conservative-compression-optimization-problem.md)
