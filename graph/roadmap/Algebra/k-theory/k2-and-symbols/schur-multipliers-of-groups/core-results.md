@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Both the source and target of a universal central extension are perfect: [Perfectness of the source and target of a universal central extension](perfectness-of-a-universal-central-extension.md)
+- Recognition criterion: a perfect central extension is universal exactly when all its central extensions split: [Recognition criterion for universal central extensions of groups](recognition-of-universal-central-extensions.md)
+- Hopf's formula for the second homology of a group from a presentation: [Hopf's formula for the Schur multiplier of a group](hopf-formula.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Universal coefficient sequence relating central extensions to the Schur multiplier and the abelianisation of the group
-2. Both the source and target of a universal central extension are perfect
-3. Recognition criterion: a perfect central extension is universal exactly when all its central extensions split
-4. Hopf's formula for the second homology of a group from a presentation
-5. Schur covering groups of a finite group and their existence
-6. Schur multipliers of abelian groups, dihedral groups and generalised quaternion groups
-7. Ganea's exact sequence for a central extension
-8. Schur multipliers of symmetric and alternating groups
-9. Schur multiplier of a direct product via the two multipliers and the tensor product of the abelianisations
+2. Schur covering groups of a finite group and their existence
+3. Schur multipliers of abelian groups, dihedral groups and generalised quaternion groups
+4. Ganea's exact sequence for a central extension
+5. Schur multipliers of symmetric and alternating groups
+6. Schur multiplier of a direct product via the two multipliers and the tensor product of the abelianisations
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
