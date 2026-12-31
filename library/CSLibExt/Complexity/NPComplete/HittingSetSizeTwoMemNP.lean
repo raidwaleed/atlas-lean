@@ -10,11 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.HittingSetSizeTwoDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # HITTING SET with subsets of size at most 2 belongs to NP
@@ -22,14 +20,13 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 A certificate is a list `L` of natural numbers. The check `check i L` asks that the instance
 `(n, C, K)` is well formed (`0 < K ≤ n`, and each subset in `C` has at most two entries, each
 below `n`, and two different entries when it has two), that `L` has at most `K` entries, and that
-each subset in `C` has an entry that `L` lists. Elements are only compared, never enumerated, so
-the certificate stays short when `n` and `K` are large.
+each subset in `C` has an entry that `L` lists.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
-  hitting set of at most `K` elements, the elements of `{0, …, n - 1}` that `L` lists; and a
-  well-formed instance with a hitting set `S'` of at most `K` elements passes the certificate that
-  lists, without repetition, the entries of the subsets in `C` that lie in `S'`, which has at most
-  `(|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
+  hitting set of at most `K` elements, the elements of `{0, …, n - 1}` that `L` lists. Conversely,
+  for a well-formed instance with a hitting set `S'` of at most `K` elements, `check_complete`
+  lists the elements of `S'` that occur in a subset in `C`, without repetition. This witness is a
+  sublist of `C.flatten`, so its encoding is no longer than the canonical encoding of the instance.
 * `checkPoly`: bounded quantifiers test the subsets and their intersections with `L`. Two
   indexed lookups check that the entries of a two-element list differ.
 * `hittingSetSizeTwo_mem_NP`: HITTING SET with subsets of size at most 2 belongs to NP.
@@ -39,9 +36,9 @@ the certificate stays short when `n` and `K` are large.
 
 namespace MetaMathlibExt.Complexity.NPComplete.HittingSetSizeTwo
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit
 open HittingSet (HittingSetInstance HittingSetFeasible)
 
 /-! ### The check on decoded instances -/
@@ -121,77 +118,42 @@ private theorem check_complete {i : HittingSetInstance} (hw : WellFormed i)
 /-! ### Polynomial-time check -/
 
 private theorem checkPoly :
-    Checks (fun z : HittingSetInstance × List ℕ => check z.1 z.2 = true) := by
-  have h : Reads (fun z : HittingSetInstance × List ℕ => z) := Reads.self
-  have hn := h.fst.fst
-  have hC := h.fst.snd.fst
-  have hK := h.fst.snd.snd
-  simp only [check, subsetOk, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    decide_eq_true_eq, decide_eq_false_iff_not, List.all_eq_true, List.any_eq_true, not_lt,
-    and_assoc]
-  apply Checks.and (Checks.lt (Reads.const 0) hK)
-  apply Checks.and (Decoded.Reads.le hK hn)
-  apply Checks.and
-  · apply Checks.all hC
-    apply Checks.and (Checks.lengthLe Reads.self.snd (Reads.const 2))
-    apply Checks.and
-    · apply Checks.all Reads.self.snd
-      exact Checks.lt Reads.self.snd hn.lift.lift
-    · apply Checks.or (Checks.lengthLe Reads.self.snd (Reads.const 1))
-      exact (Checks.eq (Decoded.source.right.getD (Decoded.fixed 0) 0)
-        (Decoded.source.right.getD (Decoded.fixed 1) 0)).not
-  apply Checks.and (Checks.lengthLe h.snd hK)
-  apply Checks.all hC
-  apply Checks.any Reads.self.snd
-  simp only [exists_eq_right]
-  exact Checks.mem Reads.self.snd h.snd.lift.lift
+    PolyRaw (fun z : HittingSetInstance × List ℕ => check z.1 z.2) := by
+  unfold check subsetOk
+  fun_prop
 
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** The certificate of a set `T` against a well-formed instance is
-at most `(|x| + 1)²` bits long on an encoding `x`. -/
-private theorem length_certificateOf_le_of_decode {x : List Bool} {i : HittingSetInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (T : Finset ℕ) :
-    (bitEncode (certificateOf i.2.1 T)).length ≤ (x.length + 1) ^ 2 := by
-  obtain ⟨n, C, K⟩ := i
-  obtain ⟨Np, r, rfl, hNp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Cp, Kp, rfl, hCp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-  have en : decodeNat Np = n := Option.some.inj hNp
-  dsimp only at hw ⊢
-  have hcount : (certificateOf C T).length ≤ Cp.length :=
-    calc (certificateOf C T).length ≤ C.flatten.length :=
-          ((List.dedup_sublist _).trans List.filter_sublist).length_le
-      _ = (C.map List.length).sum := List.length_flatten
-      _ ≤ Cp.length := sum_le_of_decode List.length
-          (fun b a hb => Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hb) hCp
-  have hl := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le
-    (l := certificateOf C T) (m := n.size) fun y hy => by
-      obtain ⟨c, hc, hyc⟩ := List.mem_flatten.mp (mem_certificateOf.mp hy).1
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact Nat.size_le_size ((hw.1.1 c hc).2 y hyc).le
-  have hsn : n.size ≤ Np.length + 1 := by
-    rw [← en, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le Np
-  refine hl.trans ?_
-  simp only [List.length_append, length_delimit, sq]
-  exact Nat.mul_le_mul (by omega) (by omega)
+private theorem length_certificateOf_le (i : HittingSetInstance) (T : Finset ℕ) :
+    (bitEncode (certificateOf i.2.1 T)).length ≤ (bitEncode i).length := by
+  have hsub : (certificateOf i.2.1 T).Sublist i.2.1.flatten :=
+    (List.dedup_sublist _).trans List.filter_sublist
+  have hflat (C : List (List ℕ)) : (bitEncode C.flatten).length ≤ (bitEncode C).length := by
+    induction C with
+    | nil => exact le_rfl
+    | cons c C ih =>
+      rw [List.flatten_cons, PolyRaw.encode_append, List.length_append, length_bitEncode_cons]
+      omega
+  refine (length_bitEncode_sublist hsub).trans ((hflat i.2.1).trans ?_)
+  rw [length_bitEncode_prod i, length_bitEncode_prod i.2]
+  omega
 
 /-- **HITTING SET with subsets of size at most 2 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hittingSetSizeTwo_mem_NP :
     hittingSetSizeTwoDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have hc := polyDecodable_list hn
-  have hi : PolyDecodable HittingSetInstance :=
-    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hc) hn)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ HittingSetFeasible i)
-    (check := fun i c => check i c = true) hi hc ((Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) ?_
+  have hn := polyCanonical_nat
+  have hc := polyCanonical_list hn
+  have hi : PolyCanonical HittingSetInstance :=
+    polyCanonical_prod hn (polyCanonical_prod (polyCanonical_list hc) hn)
+  have hn' := polyDecodable_nat
+  have hc' := polyDecodable_list hn'
+  have hi' : PolyDecodable HittingSetInstance :=
+    polyDecodable_prod hn' (polyDecodable_prod (polyDecodable_list hc') hn')
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HittingSetFeasible i)
+    hi hi' hc hc' (fun x => ?_) checkPoly (fun _ _ h => check_sound h) Polynomial.X ?_
   · cases hx : bitDecode (α := HittingSetInstance) x <;> simp [hittingSetSizeTwoDec, hx]
-  · rintro x i hx ⟨hw, S, hS, hhit⟩
+  · rintro i ⟨hw, S, hS, hhit⟩
     refine ⟨_, check_complete hw hS hhit, ?_⟩
-    simpa using length_certificateOf_le_of_decode hx hw (S.map Fin.valEmbedding)
+    rw [Polynomial.eval_X]
+    exact length_certificateOf_le i (S.map Fin.valEmbedding)
 
 end MetaMathlibExt.Complexity.NPComplete.HittingSetSizeTwo
