@@ -4,4 +4,6 @@ Closed one-dimensional complex manifolds, their meromorphic functions and coveri
 
 Mathematics Subject Classification (MSC2020): 30F10.
 
+- [Every compact connected Riemann surface has a nonconstant meromorphic function](nonconstant-meromorphic-functions-on-compact-riemann-surfaces.md)
+- [A compact connected Riemann surface has genus zero if and only if it is biholomorphic to the Riemann sphere](genus-zero-surfaces-are-the-riemann-sphere.md)
 - [Compact Riemann surfaces and the uniformization theorem: core results](core-results.md)
