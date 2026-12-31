@@ -13,9 +13,17 @@ A point $p\in Z$ is isolated if some open Euclidean ball about $p$ of positive r
 - [Multivariate polynomials over a commutative semiring](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 
+## Proof depends on
+
+- [Affine root count after a pure-power perturbation](affine-root-count-after-a-pure-power-perturbation.md), with $K=\mathbb C$ and $d_i=D_i$, for a bound on all distinct affine solutions outside finitely many parameter values.
+
 ## Expansion
 
-Separate the deformation to a system with a known root count from the control of isolated roots under perturbation, following the deformation approach mentioned after Theorem 4.2. The argument must allow nonisolated components and cannot assume that the homogenized system has finite intersection.
+Prove persistence at each isolated zero, including singular ones: every sufficiently small
+ball isolating it must contain a zero of the perturbed system for all sufficiently small
+$|t|$. Apply this to disjoint balls about any $D_1\cdots D_n+1$ distinct isolated zeros
+and choose one small parameter outside the finite exceptional set. This step must allow
+nonisolated components elsewhere and cannot assume finite intersection after homogenization.
 
 ## Sources
 
