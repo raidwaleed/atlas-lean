@@ -12,7 +12,7 @@ $$\sum_{i=1}^n d_i = \dim \overline{\mathcal{M}}_{g,n} = 3g - 3 + n;$$
 
 otherwise $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_g := 0$ (including whenever any $d_i < 0$ or $2g - 2 + n \le 0$). Because permuting the $n$ marked points acts by automorphisms of $\overline{\mathcal{M}}_{g,n}$ preserving orientation, the correlator is completely symmetric in $(d_1, \dots, d_n)$.
 
-At the base case $(g, n) = (0, 3)$, $\overline{\mathcal{M}}_{0,3} \cong \operatorname{Spec} \mathbb{Z}$ is a single reduced point with trivial stabilizer, giving the initial value
+At the base case $(g, n) = (0, 3)$, each geometric fibre of $\overline{\mathcal{M}}_{0,3} \cong \operatorname{Spec} \mathbb{Z}$ is a single reduced point with trivial stabilizer, giving the initial value
 
 $$\langle \tau_0^3 \rangle_0 = \int_{\overline{\mathcal{M}}_{0,3}} 1 = 1.$$
 
