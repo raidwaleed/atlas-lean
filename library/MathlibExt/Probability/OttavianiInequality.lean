@@ -74,118 +74,65 @@ namespace MathlibExt.Probability.OttavianiInequality
 variable {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
 
--- First passage: if on the event that `S_k` enters `U` for the first time at `k`, the increment
--- `S_n - S_k` in `W` forces the event `T`, and `S_n - S_k ∈ W` has probability at least `1 - a`
--- for every `1 ≤ k ≤ n`, then `(1 - a) P(∃ k ∈ [1, n], S_k ∈ U) ≤ P(T)`.
+-- For the independent measurable increments on the probability space above, let `U` and `B`
+-- be measurable subsets of `E`. Suppose for each `1 ≤ k ≤ n` that `S_k ∈ U` and `S_n - S_k ∉ B`
+-- imply `T`, and that `P(S_n - S_k ∈ B) ≤ a`. Split the event of hitting `U` by the first such `k`.
 private theorem first_passage {X : ℕ → Ω → E} (hX : ∀ i, Measurable (X i))
-    (hind : iIndepFun X P) (n : ℕ) {U W : Set E} (hU : MeasurableSet U) (hW : MeasurableSet W)
+    (hind : iIndepFun X P) (n : ℕ) {U B : Set E} (hU : MeasurableSet U) (hB : MeasurableSet B)
     {T : Set Ω} {a : ℝ}
     (hsub : ∀ k ∈ Icc 1 n, ∀ ω, ∑ i ∈ range k, X i ω ∈ U →
-      ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ W → ω ∈ T)
-    (hG : ∀ k ∈ Icc 1 n,
-      1 - a ≤ P.real {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ W}) :
+      ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∉ B → ω ∈ T)
+    (hbad : ∀ k ∈ Icc 1 n, P.real {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ B} ≤ a) :
     (1 - a) * P.real {ω | ∃ k ∈ Icc 1 n, ∑ i ∈ range k, X i ω ∈ U} ≤ P.real T := by
-  classical
-  set L : ℕ → Set Ω := fun k => {ω | 1 ≤ k ∧ ∑ i ∈ range k, X i ω ∈ U} with hL_def
-  set G : ℕ → Set Ω := fun k => {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ W}
-    with hG_def
-  set D : ℕ → Set Ω := disjointed L with hD_def
-  -- the σ-algebras of the first `k` variables and of the others
-  set m : ℕ → MeasurableSpace Ω := fun i => MeasurableSpace.comap (X i) inferInstance
-    with hm_def
+  let S (k : ℕ) (ω : Ω) := ∑ i ∈ range k, X i ω
+  let L (k : Icc 1 n) := S k ⁻¹' U
+  let D := disjointed L
+  let F (k : Icc 1 n) := {ω | S n ω - S k ω ∈ B}
+  -- The first hit `D k` depends only on the first `k` variables, the bad increment `F k`
+  -- only on the remaining ones.
+  let m (i : ℕ) := MeasurableSpace.comap (X i) inferInstance
   have hle : ∀ i, m i ≤ (inferInstance : MeasurableSpace Ω) := fun i => (hX i).comap_le
-  have hmeas_low : ∀ k j, j ≤ k →
-      Measurable[⨆ i ∈ {i | i < k}, m i] fun ω => ∑ i ∈ range j, X i ω := fun k j hj =>
+  have hmeas_sum (s : Set ℕ) (t : Finset ℕ) (ht : ∀ i ∈ t, i ∈ s) :
+      Measurable[⨆ i ∈ s, m i] fun ω => ∑ i ∈ t, X i ω :=
     Finset.measurable_sum _ fun i hi => (comap_measurable (X i)).mono
-      (le_iSup₂ (f := fun i (_ : i ∈ {i | i < k}) => m i) i
-        (lt_of_lt_of_le (mem_range.1 hi) hj)) le_rfl
-  have hmeas_high : ∀ k, k ≤ n →
-      Measurable[⨆ i ∈ {i | k ≤ i}, m i]
-        fun ω => ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω := fun k hk => by
-    have h : (fun ω => ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω) =
-        fun ω => ∑ i ∈ Ico k n, X i ω := by
-      funext ω
-      rw [Finset.sum_Ico_eq_sub _ hk]
+      (le_iSup₂ (f := fun i (_ : i ∈ s) => m i) i (ht i hi)) le_rfl
+  have hD (k : Icc 1 n) : MeasurableSet[⨆ i ∈ Set.Iio k.val, m i] (D k) := by
+    have hL (j : Icc 1 n) (hj : j ≤ k) : MeasurableSet[⨆ i ∈ Set.Iio k.val, m i] (L j) :=
+      hmeas_sum _ (range j.val) (fun i hi => (mem_range.1 hi).trans_le hj) hU
+    simp only [D, disjointed_eq_inter_compl]
+    exact (hL k le_rfl).inter (MeasurableSet.iInter fun j => MeasurableSet.iInter fun hj =>
+      (hL j hj.le).compl)
+  have hF (k : Icc 1 n) : MeasurableSet[⨆ i ∈ Set.Ici k.val, m i] (F k) := by
+    have h : F k = (fun ω => ∑ i ∈ Ico k.val n, X i ω) ⁻¹' B := by
+      ext ω
+      simp [F, S, Finset.sum_Ico_eq_sub _ (mem_Icc.1 k.property).2]
     rw [h]
-    exact Finset.measurable_sum _ fun i hi => (comap_measurable (X i)).mono
-      (le_iSup₂ (f := fun i (_ : i ∈ {i | k ≤ i}) => m i) i (mem_Ico.1 hi).1) le_rfl
-  have hLm : ∀ k j, j ≤ k → MeasurableSet[⨆ i ∈ {i | i < k}, m i] (L j) := fun k j hj => by
-    by_cases h1 : 1 ≤ j
-    · have : L j = (fun ω => ∑ i ∈ range j, X i ω) ⁻¹' U := by
-        ext ω
-        simp [hL_def, h1]
-      rw [this]
-      exact hmeas_low k j hj hU
-    · have : L j = ∅ := by
-        ext ω
-        simp [hL_def, h1]
-      rw [this]
-      exact @MeasurableSet.empty _ (⨆ i ∈ {i | i < k}, m i)
-  have hDm : ∀ k, MeasurableSet[⨆ i ∈ {i | i < k}, m i] (D k) := fun k => by
-    rw [hD_def, disjointed_eq_inter_compl]
-    refine (hLm k k le_rfl).inter (MeasurableSet.iInter fun j => MeasurableSet.iInter fun hj =>
-      (hLm k j hj.le).compl)
-  have hGm : ∀ k, k ≤ n → MeasurableSet[⨆ i ∈ {i | k ≤ i}, m i] (G k) := fun k hk =>
-    hmeas_high k hk hW
-  have hindep : ∀ k, k ≤ n → P (D k ∩ G k) = P (D k) * P (G k) := fun k hk => by
-    have hI := indep_iSup_of_disjoint hle hind.iIndep (S := {i | i < k}) (T := {i | k ≤ i})
-      (Set.disjoint_left.2 fun i (hi : i < k) (hi' : k ≤ i) => absurd hi' (not_le.2 hi))
-    exact (Indep_iff _ _ _).1 hI _ _ (hDm k) (hGm k hk)
-  have hamb : ∀ k, MeasurableSet (D k) := fun k =>
-    (iSup₂_le fun i _ => hle i : (⨆ i ∈ {i | i < k}, m i) ≤ _) _ (hDm k)
-  have hGamb : ∀ k, k ≤ n → MeasurableSet (G k) := fun k hk =>
-    (iSup₂_le fun i _ => hle i : (⨆ i ∈ {i | k ≤ i}, m i) ≤ _) _ (hGm k hk)
-  -- the event of the left side is the disjoint union of the first-passage events
-  have hunion : {ω | ∃ k ∈ Icc 1 n, ∑ i ∈ range k, X i ω ∈ U} = ⋃ k ∈ range (n + 1), D k := by
-    rw [hD_def, biUnion_range_succ_disjointed, partialSups_apply, Finset.sup'_eq_sup,
-      Finset.sup_set_eq_biUnion]
+    exact hmeas_sum _ _ (fun i hi => (mem_Ico.1 hi).1) hB
+  have hamb {s : Set ℕ} {A : Set Ω} (hA : MeasurableSet[⨆ i ∈ s, m i] A) : MeasurableSet A :=
+    (iSup₂_le fun i _ => hle i : (⨆ i ∈ s, m i) ≤ _) _ hA
+  have hstep (k : Icc 1 n) : (1 - a) * P.real (D k) ≤ P.real (D k ∩ (F k)ᶜ) := by
+    have hI := indep_iSup_of_disjoint hle hind.iIndep
+      (S := Set.Iio k.val) (T := Set.Ici k.val) (Set.Iio_disjoint_Ici le_rfl)
+    have hgood : 1 - a ≤ P.real (F k)ᶜ := by
+      rw [probReal_compl_eq_one_sub (hamb (hF k))]
+      exact sub_le_sub_left (hbad k k.property) 1
+    rw [measureReal_def, measureReal_def, (Indep_iff _ _ _).1 hI _ _ (hD k) (hF k).compl,
+      ENNReal.toReal_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_left hgood ENNReal.toReal_nonneg
+  have hunion : {ω | ∃ k ∈ Icc 1 n, S k ω ∈ U} = ⋃ k, D k := by
+    unfold D
+    rw [iUnion_disjointed]
     ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, mem_Iic, exists_prop, hL_def, mem_Icc]
-    constructor
-    · rintro ⟨k, ⟨h1, h2⟩, h3⟩
-      exact ⟨k, h2, h1, h3⟩
-    · rintro ⟨k, h2, h1, h3⟩
-      exact ⟨k, ⟨h1, h2⟩, h3⟩
-  have hdisj : Set.PairwiseDisjoint (↑(range (n + 1))) D :=
-    fun i _ j _ hij => disjoint_disjointed L hij
-  have hsum : P.real (⋃ k ∈ range (n + 1), D k) = ∑ k ∈ range (n + 1), P.real (D k) :=
-    measureReal_biUnion_finset hdisj fun k _ => hamb k
-  have hD0 : ∀ k, k ∉ Icc 1 n → k ∈ range (n + 1) → D k = ∅ := fun k hk hk' => by
-    have hk0 : k = 0 := by
-      simp only [mem_Icc, not_and_or, not_le] at hk
-      rcases hk with hk | hk
-      · omega
-      · exact absurd (mem_range.1 hk') (by omega)
-    refine Set.eq_empty_of_subset_empty fun ω hω => ?_
-    have := disjointed_subset L k hω
-    simp [hL_def, hk0] at this
-  -- the first-passage events with a good increment lie in `T` and are disjoint
-  have hT : ⋃ k ∈ Icc 1 n, (D k ∩ G k) ⊆ T := by
-    intro ω hω
-    simp only [Set.mem_iUnion] at hω
-    obtain ⟨k, hk, hD, hGk⟩ := hω
-    have hL := disjointed_subset L k hD
-    exact hsub k hk ω hL.2 hGk
-  have hdisj2 : Set.PairwiseDisjoint (↑(Icc 1 n)) fun k => D k ∩ G k :=
-    fun i _ j _ hij => (disjoint_disjointed L hij).mono Set.inter_subset_left
-      Set.inter_subset_left
-  have hsum2 : P.real (⋃ k ∈ Icc 1 n, (D k ∩ G k)) = ∑ k ∈ Icc 1 n, P.real (D k ∩ G k) :=
-    measureReal_biUnion_finset hdisj2 fun k hk =>
-      (hamb k).inter (hGamb k (mem_Icc.1 hk).2)
-  have hsub_range : Icc 1 n ⊆ range (n + 1) := fun k hk =>
-    mem_range.2 (Nat.lt_succ_of_le (mem_Icc.1 hk).2)
-  have hsum3 : ∑ k ∈ range (n + 1), P.real (D k) = ∑ k ∈ Icc 1 n, P.real (D k) := by
-    refine (sum_subset hsub_range fun k hk hk' => ?_).symm
-    rw [hD0 k hk' hk, measureReal_empty]
-  rw [hunion, hsum, hsum3, mul_sum]
-  calc ∑ k ∈ Icc 1 n, (1 - a) * P.real (D k) ≤ ∑ k ∈ Icc 1 n, P.real (D k ∩ G k) := by
-        refine sum_le_sum fun k hk => ?_
-        rw [measureReal_def, measureReal_def, hindep k (mem_Icc.1 hk).2, ENNReal.toReal_mul,
-          mul_comm]
-        exact mul_le_mul_of_nonneg_left (by simpa [measureReal_def] using hG k hk)
-          ENNReal.toReal_nonneg
-    _ = P.real (⋃ k ∈ Icc 1 n, (D k ∩ G k)) := hsum2.symm
-    _ ≤ P.real T := measureReal_mono hT
+    simp [L, Set.mem_iUnion]
+  rw [hunion, measureReal_iUnion_fintype (disjoint_disjointed L) (fun k => hamb (hD k)), mul_sum]
+  calc ∑ k, (1 - a) * P.real (D k) ≤ ∑ k, P.real (D k ∩ (F k)ᶜ) := sum_le_sum fun k _ => hstep k
+    _ = P.real (⋃ k, D k ∩ (F k)ᶜ) := by
+        symm
+        exact measureReal_iUnion_fintype (fun i j hij =>
+          (disjoint_disjointed L hij).mono Set.inter_subset_left Set.inter_subset_left)
+          fun k => (hamb (hD k)).inter (hamb (hF k)).compl
+    _ ≤ P.real T := measureReal_mono (Set.iUnion_subset fun k ω h =>
+        hsub k k.property ω (disjointed_subset L k h.1) h.2)
 
 /-- **For independent random variables with values in a separable normed abelian group, a natural
 number $n$ and real numbers $s$, $t$ and $a$: if for every $1 \le k \le n$ the later sum $S_n - S_k$
@@ -221,51 +168,17 @@ theorem max_norm_partial_sum_le {X : ℕ → Ω → E} (hX : ∀ i, Measurable (
         P.real {ω | s < ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} ≤ a) →
       (1 - a) * P.real {ω | ∃ k ∈ Icc 1 n, s + t ≤ ‖∑ i ∈ range k, X i ω‖} ≤
         P.real {ω | t ≤ ‖∑ i ∈ range n, X i ω‖}) := by
-  have hdm : ∀ k, Measurable fun ω => ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω := fun k =>
-    (Finset.measurable_sum _ fun i _ => hX i).sub (Finset.measurable_sum _ fun i _ => hX i)
-  have hc : ∀ (r : ℝ) (k : ℕ),
-      P.real {ω | ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖ < r} =
-        1 - P.real {ω | r ≤ ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} := fun r k => by
-    have hm : MeasurableSet {ω | r ≤ ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} :=
-      measurableSet_le measurable_const
-        (hdm k).norm
-    rw [← probReal_compl_eq_one_sub hm]
-    congr 1
-    ext ω
-    simp
-  have hc' : ∀ (r : ℝ) (k : ℕ),
-      P.real {ω | ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖ ≤ r} =
-        1 - P.real {ω | r < ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} := fun r k => by
-    have hm : MeasurableSet {ω | r < ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} :=
-      measurableSet_lt measurable_const
-        (hdm k).norm
-    rw [← probReal_compl_eq_one_sub hm]
-    congr 1
-    ext ω
-    simp
   have hmU : MeasurableSet {x : E | s + t ≤ ‖x‖} := measurableSet_le measurable_const
     measurable_norm
-  refine ⟨fun ha => ?_, fun ha => ?_⟩
-  · refine first_passage hX hind n hmU (measurableSet_lt measurable_norm measurable_const)
-      (W := {x : E | ‖x‖ < s}) (fun k _ ω hU hW => ?_) (fun k hk => ?_)
-    · simp only [Set.mem_ofPred_eq] at hU hW ⊢
-      have := norm_sub_norm_le (∑ i ∈ range k, X i ω)
-        (∑ i ∈ range k, X i ω - ∑ i ∈ range n, X i ω)
-      rw [sub_sub_cancel, norm_sub_rev] at this
-      linarith
-    · simp only [Set.mem_ofPred_eq]
-      rw [hc]
-      linarith [ha k hk]
-  · refine first_passage hX hind n hmU (measurableSet_le measurable_norm measurable_const)
-      (W := {x : E | ‖x‖ ≤ s}) (fun k _ ω hU hW => ?_) (fun k hk => ?_)
-    · simp only [Set.mem_ofPred_eq] at hU hW ⊢
-      have := norm_sub_norm_le (∑ i ∈ range k, X i ω)
-        (∑ i ∈ range k, X i ω - ∑ i ∈ range n, X i ω)
-      rw [sub_sub_cancel, norm_sub_rev] at this
-      linarith
-    · simp only [Set.mem_ofPred_eq]
-      rw [hc']
-      linarith [ha k hk]
+  refine ⟨fun ha => first_passage hX hind n hmU (B := {x : E | s ≤ ‖x‖})
+      (measurableSet_le measurable_const measurable_norm) (fun k _ ω hU hB => ?_) ha,
+    fun ha => first_passage hX hind n hmU (B := {x : E | s < ‖x‖})
+      (measurableSet_lt measurable_const measurable_norm) (fun k _ ω hU hB => ?_) ha⟩
+  all_goals
+    simp only [Set.mem_ofPred_eq] at hU hB ⊢
+    have := norm_sub_norm_le (∑ i ∈ range k, X i ω) (∑ i ∈ range n, X i ω)
+    rw [norm_sub_rev] at this
+    linarith
 
 /-- **For independent real random variables, a natural number $n$ and real numbers $s$, $t$ and $a$:
 if for every $1 \le k \le n$ the later sum $S_n - S_k$ is at most $-s$ with probability at most $a$,
@@ -297,38 +210,14 @@ theorem max_partial_sum_le {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i
         P.real {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω < -s} ≤ a) →
       (1 - a) * P.real {ω | ∃ k ∈ Icc 1 n, s + t ≤ ∑ i ∈ range k, X i ω} ≤
         P.real {ω | t ≤ ∑ i ∈ range n, X i ω}) := by
-  have hdm : ∀ k, Measurable fun ω => ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω := fun k =>
-    (Finset.measurable_sum _ fun i _ => hX i).sub (Finset.measurable_sum _ fun i _ => hX i)
   have hmU : MeasurableSet {x : ℝ | s + t ≤ x} := measurableSet_le measurable_const measurable_id
-  refine ⟨fun ha => ?_, fun ha => ?_⟩
-  · refine first_passage hX hind n hmU (measurableSet_lt measurable_const measurable_id)
-      (W := {x : ℝ | -s < x}) (fun k _ ω hU hW => ?_) (fun k hk => ?_)
-    · simp only [Set.mem_ofPred_eq] at hU hW ⊢
-      linarith
-    · have hm : MeasurableSet {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ≤ -s} :=
-        measurableSet_le (hdm k) measurable_const
-      have h := probReal_compl_eq_one_sub (μ := P) hm
-      have hset : {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ≤ -s}ᶜ =
-          {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ {x : ℝ | -s < x}} := by
-        ext ω
-        simp
-      rw [hset] at h
-      rw [h]
-      linarith [ha k hk]
-  · refine first_passage hX hind n hmU (measurableSet_le measurable_const measurable_id)
-      (W := {x : ℝ | -s ≤ x}) (fun k _ ω hU hW => ?_) (fun k hk => ?_)
-    · simp only [Set.mem_ofPred_eq] at hU hW ⊢
-      linarith
-    · have hm : MeasurableSet {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω < -s} :=
-        measurableSet_lt (hdm k) measurable_const
-      have h := probReal_compl_eq_one_sub (μ := P) hm
-      have hset : {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω < -s}ᶜ =
-          {ω | ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω ∈ {x : ℝ | -s ≤ x}} := by
-        ext ω
-        simp
-      rw [hset] at h
-      rw [h]
-      linarith [ha k hk]
+  refine ⟨fun ha => first_passage hX hind n hmU (B := {x : ℝ | x ≤ -s})
+      (measurableSet_le measurable_id measurable_const) (fun k _ ω hU hB => ?_) ha,
+    fun ha => first_passage hX hind n hmU (B := {x : ℝ | x < -s})
+      (measurableSet_lt measurable_id measurable_const) (fun k _ ω hU hB => ?_) ha⟩
+  all_goals
+    simp only [Set.mem_ofPred_eq] at hU hB ⊢
+    linarith
 
 /-- **For independent real random variables with mean $0$ and finite second moments, a natural
 number $n$, a real number $v$ with $\sum_{i < n} \mathbb{E}[X_i^2] \le v$ and every real number $t$,
@@ -354,55 +243,32 @@ theorem max_partial_sum_le_of_variance {X : ℕ → Ω → ℝ} (hX : ∀ i, Mea
   have hY : ∀ k ∈ Icc 1 n, P.real {ω | √(2 * v) <
       ‖∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω‖} ≤ 1 / 2 := fun k hk => by
     have hkn := (mem_Icc.1 hk).2
-    set Y : Ω → ℝ := fun ω => ∑ i ∈ Ico k n, X i ω with hY_def
+    set Y : Ω → ℝ := ∑ i ∈ Ico k n, X i with hY_def
     have hYeq : ∀ ω, ∑ i ∈ range n, X i ω - ∑ i ∈ range k, X i ω = Y ω := fun ω => by
-      simp only [hY_def]
-      rw [Finset.sum_Ico_eq_sub _ hkn]
+      simp [hY_def, Finset.sum_Ico_eq_sub _ hkn]
     simp only [hYeq, Real.norm_eq_abs]
-    have hYL2 : MemLp Y 2 P := by
-      exact memLp_finsetSum (Ico k n) fun i _ => hL2 i
+    have hYL2 : MemLp Y 2 P := memLp_finsetSum' (Ico k n) fun i _ => hL2 i
     have hYmean : ∫ ω, Y ω ∂P = 0 := by
-      rw [hY_def, integral_finsetSum _ fun i _ => (hL2 i).integrable one_le_two]
-      exact sum_eq_zero fun i _ => hmean i
+      simp [hY_def, integral_finsetSum _ fun i _ => (hL2 i).integrable one_le_two, hmean]
     have hvar : Var[Y; P] ≤ v := by
-      have hsum : Y = ∑ i ∈ Ico k n, X i := by
-        funext ω
-        simp [hY_def]
-      rw [hsum, IndepFun.variance_sum (fun i _ => hL2 i)
-        (fun i _ j _ hij => hind.indepFun hij)]
+      rw [hY_def, IndepFun.variance_sum (fun i _ => hL2 i) fun i _ j _ hij => hind.indepFun hij]
       calc ∑ i ∈ Ico k n, Var[X i; P] = ∑ i ∈ Ico k n, ∫ ω, X i ω ^ 2 ∂P :=
             sum_congr rfl fun i _ => variance_of_integral_eq_zero (hX i).aemeasurable (hmean i)
         _ ≤ ∑ i ∈ range n, ∫ ω, X i ω ^ 2 ∂P :=
             sum_le_sum_of_subset_of_nonneg (fun i hi => mem_range.2 (mem_Ico.1 hi).2)
               fun i _ _ => integral_nonneg fun ω => sq_nonneg _
         _ ≤ v := hv
-    have hset : ∀ r : ℝ, {ω | r < |Y ω|} = {ω | r < |Y ω - ∫ ω', Y ω' ∂P|} := fun r => by
-      simp [hYmean]
-    rcases hv0.eq_or_lt with hv0 | hvpos
+    rcases hv0.eq_or_lt with rfl | hvpos
     · -- `v = 0`: the increment is `0` almost surely
-      rw [← hv0, mul_zero, Real.sqrt_zero]
-      have hnull : ∀ m : ℕ, P.real {ω | 1 / ((m : ℝ) + 1) < |Y ω|} = 0 := fun m => by
-        refine le_antisymm ?_ measureReal_nonneg
-        rw [hset]
-        refine (CDIS.chebyshev_abs_sub hYL2 (by positivity)).trans ?_
-        rw [← hv0] at hvar
-        exact div_nonpos_of_nonpos_of_nonneg hvar (sq_nonneg _)
-      have hunion : {ω | 0 < |Y ω|} = ⋃ m : ℕ, {ω | 1 / ((m : ℝ) + 1) < |Y ω|} := by
-        ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-        constructor
-        · intro h
-          obtain ⟨m, hm⟩ := exists_nat_one_div_lt h
-          exact ⟨m, hm⟩
-        · rintro ⟨m, hm⟩
-          exact lt_trans (by positivity) hm
-      rw [hunion, measureReal_def, measure_iUnion_null fun m => ?_]
-      · norm_num
-      · have := hnull m
-        rw [measureReal_eq_zero_iff] at this
-        exact this
-    · rw [hset]
-      refine (CDIS.chebyshev_abs_sub hYL2 (by positivity)).trans ?_
+      have h0 := ae_eq_integral_of_variance_eq_zero hYL2 (hvar.antisymm (variance_nonneg _ _))
+      have hzero : P {ω | 0 < |Y ω|} = 0 := by
+        refine measure_eq_zero_iff_ae_notMem.2 (h0.mono fun ω hω => ?_)
+        simp [hω, hYmean]
+      rw [mul_zero, Real.sqrt_zero, measureReal_def, hzero]
+      norm_num
+    · have hcheb := CDIS.chebyshev_abs_sub hYL2 (by positivity : 0 < √(2 * v))
+      simp only [hYmean, sub_zero] at hcheb
+      refine hcheb.trans ?_
       rw [Real.sq_sqrt (by positivity), div_le_iff₀ (by positivity)]
       linarith
   have h1 := (max_norm_partial_sum_le hX hind n (√(2 * v)) t (1 / 2)).2 hY
