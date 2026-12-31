@@ -174,8 +174,7 @@ private theorem alternating_case {w x y z : ℤ} (h₀₂ : w ≡ y [ZMOD 2])
       (¬ (w - y ≡ 2 [ZMOD 4] ∧ x - z ≡ 2 [ZMOD 4]) →
         ¬ ((w ≡ 0 [ZMOD 2] → w ≡ y [ZMOD 4]) ∧ (x ≡ 0 [ZMOD 2] → x ≡ z [ZMOD 4])) →
         2 ^ 7 ∣ circulantDetFour ![w, x, y, z]) := by
-  have hres : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-  rcases hres with hw | hw
+  obtain hw | hw : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := Int.emod_two_eq_zero_or_one w
   · have hx : x ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at *; omega
     obtain ⟨hcase, hhigh⟩ := even_odd_even_odd_case hw hx (h₀₂.symm.trans hw) (h₁₃.symm.trans hx)
     refine ⟨hcase, fun hd he => hhigh hd (fun hh => he ⟨fun _ => hh, ?_⟩)⟩
@@ -199,23 +198,14 @@ private theorem even_even_odd_odd_case {w x y z : ℤ}
     (hz : z ≡ 1 [ZMOD 2]) :
     TwoPowerCase (circulantDetFour ![w, x, y, z]) 4 5
       ((w + y) * (x + z) ≡ 3 [ZMOD 8] ∨ (w + y) * (x + z) ≡ -3 [ZMOD 8]) := by
+  have hodd := (hw.add hy).mul (hx.add hz)
   obtain ⟨k, rfl⟩ := Int.modEq_iff_add_fac.mp hw.symm
   obtain ⟨l, rfl⟩ := Int.modEq_iff_add_fac.mp hx.symm
   obtain ⟨m, rfl⟩ := Int.modEq_iff_add_fac.mp hy.symm
   obtain ⟨n, rfl⟩ := Int.modEq_iff_add_fac.mp hz.symm
-  simp only [zero_add, add_comm (1 : ℤ)]
-  let u := (2 * k + 2 * m + 1) * (2 * l + 2 * n + 1)
-  have hu : (2 * k + (2 * m + 1)) * (2 * l + (2 * n + 1)) = u := by
-    dsimp only [u]
-    ring
-  rw [hu]
+  simp only [zero_add, add_comm (1 : ℤ), ← add_assoc] at hodd ⊢
   have h := (circulantDetFour_two_power_cases k l m n).2.2.2
   refine ⟨h.1, fun hn => h.2 ?_⟩
-  have hodd : u ≡ 1 [ZMOD 2] := by
-    have hk : 2 * k + 2 * m + 1 ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-    have hl : 2 * l + 2 * n + 1 ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-    simpa only [one_mul] using hk.mul hl
-  change u ≡ 1 [ZMOD 8] ∨ u ≡ -1 [ZMOD 8]
   simp only [Int.ModEq] at hn hodd ⊢
   omega
 
@@ -359,10 +349,14 @@ private theorem odd_mul_mod_four {x y : ℤ} (hx : x ≡ 1 [ZMOD 2]) (hy : y ≡
   obtain ⟨l, rfl⟩ := Int.modEq_iff_add_fac.mp hy.symm
   exact Int.modEq_iff_dvd.mpr ⟨-(k * l), by ring⟩
 
-private theorem even_mul_mod_four {x y : ℤ} (hx : x ≡ 0 [ZMOD 2]) (hy : y ≡ 0 [ZMOD 2]) :
-    x * y ≡ 0 [ZMOD 4] :=
-  Int.modEq_zero_iff_dvd.mpr
-    (mul_dvd_mul (Int.modEq_zero_iff_dvd.mp hx) (Int.modEq_zero_iff_dvd.mp hy))
+/-- For integers $x,y$ of the same parity, $xy$ is congruent modulo $4$ to $0$ if $x$ is
+even and to $x+y-1$ if $x$ is odd. -/
+private theorem pair_mul_mod_four {x y : ℤ} (h : x ≡ y [ZMOD 2]) :
+    (x ≡ 0 [ZMOD 2] ∧ x * y ≡ 0 [ZMOD 4]) ∨ (x ≡ 1 [ZMOD 2] ∧ x * y ≡ x + y - 1 [ZMOD 4]) := by
+  obtain hx | hx : x ≡ 0 [ZMOD 2] ∨ x ≡ 1 [ZMOD 2] := Int.emod_two_eq_zero_or_one x
+  · refine Or.inl ⟨hx, Int.modEq_zero_iff_dvd.mpr ?_⟩
+    exact mul_dvd_mul (Int.modEq_zero_iff_dvd.mp hx) (Int.modEq_zero_iff_dvd.mp (h.symm.trans hx))
+  · exact Or.inr ⟨hx, odd_mul_mod_four hx (h.symm.trans hx)⟩
 
 -- Opposite products of an alternating vector reduce to the sum of its odd entries minus one.
 private theorem cross_mod_four_of_alternating {w x y z : ℤ}
@@ -372,35 +366,14 @@ private theorem cross_mod_four_of_alternating {w x y z : ℤ}
     ((w - y ≡ 2 [ZMOD 4] ∧ x - z ≡ 2 [ZMOD 4]) → (s ≡ 2 [ZMOD 4] ∧ q ≡ -1 [ZMOD 4])) ∧
     ((w ≡ 0 [ZMOD 2] → w ≡ y [ZMOD 4]) ∧ (x ≡ 0 [ZMOD 2] → x ≡ z [ZMOD 4]) →
       (¬ s ≡ 2 [ZMOD 4]) → q ≡ -1 [ZMOD 4]) := by
-  dsimp only
-  have hres : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-  rcases hres with hw | hw
-  · have hx : x ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at hw h ⊢; omega
-    have hy' := hy.symm.trans hw
-    have hz' := hz.symm.trans hx
-    have hq := (even_mul_mod_four hw hy').add (odd_mul_mod_four hx hz')
-    simp only [zero_add] at hq
-    constructor
-    · rintro ⟨he, ho⟩
-      simp only [Int.ModEq] at *
-      exact ⟨by omega, by omega⟩
-    · intro he hs
-      have he' := he.1 hw
-      simp only [Int.ModEq] at *
-      omega
-  · have hx : x ≡ 0 [ZMOD 2] := by simp only [Int.ModEq] at hw h ⊢; omega
-    have hy' := hy.symm.trans hw
-    have hz' := hz.symm.trans hx
-    have hq := (odd_mul_mod_four hw hy').add (even_mul_mod_four hx hz')
-    simp only [add_zero] at hq
-    constructor
-    · rintro ⟨ho, he⟩
-      simp only [Int.ModEq] at *
-      exact ⟨by omega, by omega⟩
-    · intro he hs
-      have he' := he.2 hx
-      simp only [Int.ModEq] at *
-      omega
+  have hwy := pair_mul_mod_four hy
+  have hxz := pair_mul_mod_four hz
+  simp only [Int.ModEq] at *
+  constructor
+  · rintro ⟨hw, hx⟩
+    exact ⟨by omega, by omega⟩
+  · rintro ⟨hw, hx⟩ hs
+    omega
 
 /-- **Two conditions forcing $b_0 b_2 + b_1 b_3 + c_0 c_2 + c_1 c_3 \equiv 2 \pmod 4$.** Let
 $a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$, alternating sums
@@ -445,20 +418,12 @@ public theorem c4Sq_cross_sum_mod_four_of_two_power (a : Fin 4 × Fin 4 → ℤ)
       exact not_dvd_succ_of_exact_pow hvw (hnext.trans hdvd)
     dsimp only [Q]
     rcases hbCase.one_low_of_product hcCase (by decide) (by decide) hD with h | h
-    · have hp : c 0 + c 2 ≡ 0 [ZMOD 4] ∧ c 1 + c 3 ≡ 0 [ZMOD 4] := by
-        by_contra hn
-        exact pairs hbCase (hcHigh h.2 hn) hD
-      obtain ⟨h₀, h₁⟩ := hp
-      have hs := h.1
-      simp only [Int.ModEq] at hq h₀ h₁ hs ⊢
+    · obtain ⟨h₀, h₁⟩ := of_not_not fun hn => pairs hbCase (hcHigh h.2 hn) hD
+      simp only [Int.ModEq] at hq h₀ h₁ h ⊢
       omega
-    · have hp : b 0 + b 2 ≡ 0 [ZMOD 4] ∧ b 1 + b 3 ≡ 0 [ZMOD 4] := by
-        by_contra hn
-        apply pairs hcCase (hbHigh h.2 hn)
-        simpa only [mul_comm (circulantDetFour c)] using hD
-      obtain ⟨h₀, h₁⟩ := hp
-      have hs := h.1
-      simp only [Int.ModEq] at hq h₀ h₁ hs ⊢
+    · obtain ⟨h₀, h₁⟩ := of_not_not fun hn =>
+        pairs hcCase (hbHigh h.2 hn) (by simpa only [mul_comm (circulantDetFour c)] using hD)
+      simp only [Int.ModEq] at hq h₀ h₁ h ⊢
       omega
   · intro h₀₂ h₁₃ h₀₁ hD hN
     have hc₀₂ := (hbc 0).symm.trans (h₀₂.trans (hbc 2))
