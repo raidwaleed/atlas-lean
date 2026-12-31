@@ -37,10 +37,11 @@ None.
 
 ## Expansion
 
-Locate the width and input layout, the rule for repeated column indices and
-the output order in the definition of the matrix-vector hint.
+Check the word width, the storage of the input by rows with one word per
+entry, the rounding $t=\lfloor n^\tau\rfloor$ and the placement of the answer
+after $j$ against the cited Lean formalization, `AchievesMvHinted`.
 
 ## Sources
 
-- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), §5.4, unrefereed preprint.
+- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), §5.4, item *Mv-hinted Mv* (phases, output $N_{[n],I}V_{[t],j}$ with the $k$-th column of $N_{[n],I}$ equal to column $I_k$ of $N$) and proof of Corollary 40 (repeated columns), unrefereed preprint.
 - Lean formalization, anthropics/formal-math at `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, [`AchievesMvHinted`, `3sum-apsp/PaperStatements.lean`, lines 3621–3694](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L3621-L3694).
