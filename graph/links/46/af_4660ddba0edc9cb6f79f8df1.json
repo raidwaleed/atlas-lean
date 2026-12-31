@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/c-finite-sequences/eq-sequence-iff.md"}], "id": "af_4660ddba0edc9cb6f79f8df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IntegerLinearRecurrencePresentation.eq_sequence_iff"}}]}

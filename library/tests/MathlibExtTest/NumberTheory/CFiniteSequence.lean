@@ -8,11 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.CFiniteSequence
+import MathlibExt.NumberTheory.CFiniteSequence
+meta import MathlibExt.NumberTheory.CFiniteSequence
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-@[expose] public section
 
 namespace MetaMathlibExt
 
@@ -66,5 +65,41 @@ example :
     have hn0 : n ≠ 0 := by omega
     simp [s, hn0, pow_succ, mul_comm]
   simpa [s] using isSolution_tail_of_cFiniteWitness s 1 1 (fun _ => 2) hs
+
+example (P : IntegerLinearRecurrencePresentation) :
+    ∃! u : ℕ → ℤ, (∀ i : Fin P.order, u i = P.init i) ∧
+      ∀ n, u (n + P.order) = ∑ i, P.coeffs i * u (n + (P.order - (i.val + 1))) := by
+  simp_rw [← Fin.val_rev, ← P.eq_sequence_iff]
+  exact ⟨P.sequence, rfl, fun _ h => h⟩
+
+-- All four entries are independent, so reversing either tuple changes the assertion.
+example (a b x y : ℤ) (n : ℕ) :
+    let P : IntegerLinearRecurrencePresentation := ⟨2, by decide, ![a, b], ![x, y]⟩
+    P.sequence 0 = x ∧ P.sequence 1 = y ∧
+      P.sequence (n + 2) = a * P.sequence (n + 1) + b * P.sequence n := by
+  intro P
+  obtain ⟨hi, hr⟩ := P.eq_sequence_iff.mp rfl
+  refine ⟨hi (0 : Fin 2), hi (1 : Fin 2), ?_⟩
+  simpa [P, Fin.sum_univ_two, Fin.val_rev] using hr n
+
+#guard
+  let P : IntegerLinearRecurrencePresentation := ⟨3, by decide, ![2, -1, 3], ![3, -2, 1]⟩
+  (List.range 6).map P.sequence == [3, -2, 1, 13, 19, 28]
+
+-- A zero coefficient is allowed even at order one.
+example (b : ℤ) :
+    let P : IntegerLinearRecurrencePresentation := ⟨1, by decide, ![0], ![b]⟩
+    (fun n => if n = 0 then b else 0) = P.sequence := by
+  intro P
+  rw [P.eq_sequence_iff]
+  simp [P]
+
+example (s : ℕ → ℤ) (h : ∀ n ≥ 3, s n = 0) :
+    ∃ P : IntegerLinearRecurrencePresentation, s = P.sequence := by
+  apply (isIntegerCFiniteSequence_iff_exists_presentation s).mp
+  exact ⟨0, 3, Fin.elim0, fun n hn => by simpa using h n hn⟩
+
+example (P : IntegerLinearRecurrencePresentation) : IsIntegerCFiniteSequence P.sequence :=
+  (isIntegerCFiniteSequence_iff_exists_presentation _).mpr ⟨P, rfl⟩
 
 end MetaMathlibExt

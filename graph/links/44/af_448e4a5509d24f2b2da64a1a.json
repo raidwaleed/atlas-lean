@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/c-finite-sequences/is-integer-cfinite-sequence-iff-exists-p.md"}], "id": "af_448e4a5509d24f2b2da64a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isIntegerCFiniteSequence_iff_exists_presentation"}}]}
