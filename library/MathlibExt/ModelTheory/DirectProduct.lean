@@ -47,13 +47,39 @@ namespace DirectProduct
 
 variable {L : Language.{u, v}} {I : Type w} (A : I → Type x) [∀ i, L.Structure (A i)]
 
--- The operations and relations of the product are taken coordinatewise.
+/-- **Coordinatewise structure on a direct product.** Let $L$ be a first-order language, for
+instance a finite type, and let $(A_i)_{i \in I}$ be a family of $L$-structures, for instance
+algebras of type $L$. The direct product $\prod_{i \in I} A_i$, whose universe is the set of all
+functions $a$ on $I$ with $a(i) \in A_i$ for every $i \in I$, carries the operations defined
+coordinatewise: for each operation symbol $\omega$ of arity $n$ and all
+$a_1, \dots, a_n \in \prod_{i \in I} A_i$,
+$\omega^{\prod_i A_i}(a_1, \dots, a_n)(i) = \omega^{A_i}(a_1(i), \dots, a_n(i))$ for every
+$i \in I$.
+
+A relation symbol, which an algebra does not have, holds of a tuple when it holds in every
+coordinate; this Lean form is introduced here.
+
+Source: as defined on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 public instance instStructure : L.Structure (DirectProduct A) where
   funMap f a i := Structure.funMap f fun k => (a k : ∀ i, A i) i
   RelMap r a := ∀ i, Structure.RelMap r fun k => (a k : ∀ i, A i) i
 
 variable {A}
 
+/-- **Operations of a direct product are coordinatewise.** Let $(A_i)_{i \in I}$ be a family of
+structures for a first-order language, for instance algebras of a finite type. For each operation
+symbol $\omega$ of arity $n$, all $a_1, \dots, a_n \in \prod_{i \in I} A_i$ and every $i \in I$,
+$\omega^{\prod_i A_i}(a_1, \dots, a_n)(i) = \omega^{A_i}(a_1(i), \dots, a_n(i))$.
+
+Source: as stated on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 public theorem funMap_apply {n : ℕ} (f : L.Functions n) (a : Fin n → DirectProduct A) (i : I) :
     ((Structure.funMap f a : DirectProduct A) : ∀ i, A i) i =
       Structure.funMap f fun k => (a k : ∀ i, A i) i :=
@@ -95,20 +121,49 @@ public theorem proj_funMap {n : ℕ} (j : I) (f : L.Functions n) (a : Fin n → 
     proj j (Structure.funMap f a) = Structure.funMap f fun k => proj j (a k) :=
   funMap_apply (L := L) f a j
 
--- The empty product has exactly one element, the empty function.
+/-- **The empty direct product.** Let $(A_i)_{i \in I}$ be a family of structures for a
+first-order language, for instance algebras of a finite type, indexed by an empty set $I$. The
+direct product $\prod_{i \in I} A_i$ has exactly one element, the empty function.
+
+Source: as stated on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 public instance instUnique [IsEmpty I] : Unique (DirectProduct A) :=
   inferInstanceAs (Unique (∀ i, A i))
 
 variable (A) in
--- A product of algebras of a finite type `L` is an algebra of type `L`. The hypotheses on `L` are
--- needed for the empty family, which has no factor to supply them.
+/-- **A direct product of algebras is an algebra of the same type.** Let $L$ be a finite type and
+let $(A_i)_{i \in I}$ be a family of algebras of type $L$. The direct product
+$\prod_{i \in I} A_i$, with the operations defined coordinatewise, is an algebra of type $L$.
+
+The conditions that make $L$ a finite type are taken as hypotheses, so that the statement also
+covers the empty family, which has no factor to supply them.
+
+Source: as stated on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 public theorem isFiniteTypeAlgebra (hL : L.IsAlgebraic) (hfin : Finite (Σ n, L.Functions n))
     [∀ i, Nonempty (A i)] : IsFiniteTypeAlgebra L (DirectProduct A) where
   isAlgebraic := hL
   finite_functions := hfin
   nonempty := inferInstanceAs (Nonempty (∀ i, A i))
 
--- For a nonempty family, the factors supply the hypotheses on `L`.
+/-- **A direct product of a nonempty family of algebras is an algebra of the same type.** Let $L$
+be a finite type and let $(A_i)_{i \in I}$ be a family of algebras of type $L$ with $I$ nonempty.
+The direct product $\prod_{i \in I} A_i$, with the operations defined coordinatewise, is an
+algebra of type $L$.
+
+Here $I$ is taken nonempty, so that the factors supply the conditions that make $L$ a finite type.
+
+Source: as stated on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 public instance instIsFiniteTypeAlgebra [Nonempty I] [∀ i, IsFiniteTypeAlgebra L (A i)] :
     IsFiniteTypeAlgebra L (DirectProduct A) :=
   have i := Classical.arbitrary I
