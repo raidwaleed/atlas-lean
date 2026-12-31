@@ -28,3 +28,4 @@ Under stabilizability and detectability, every positive semidefinite solution of
 ## Sources
 
 - D. Ocone, E. Pardoux, *Asymptotic stability of the optimal filter with respect to its initial condition*, SIAM Journal on Control and Optimization 34(1):226-243, 1996. The linear-Gaussian (Kalman-Bucy) stability result.
+- R. van Handel, *The stability of conditional Markov processes and Markov chains in random environments*, The Annals of Probability 37(5):1876-1925, 2009. Section 1 (survey of filter stability results). <https://doi.org/10.1214/08-AOP448>

@@ -12,4 +12,4 @@ Let $p$ be a [prime number](../../../../NumberTheory/primes-primality/prime-numb
 
 ## Sources
 
-- The Stacks Project, pinned Fields source, [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2 and proof (not read; unverified).
+- The Stacks Project, pinned Fields source, [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2 and proof.

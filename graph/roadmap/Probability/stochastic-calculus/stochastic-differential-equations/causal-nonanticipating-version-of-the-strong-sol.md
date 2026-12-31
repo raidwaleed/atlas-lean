@@ -22,5 +22,5 @@ Apply [the conditional law of the past](conditional-law-of-the-past-of-a-weak-so
 
 ## Sources
 
-- T. Yamada and S. Watanabe, *On the uniqueness of solutions of stochastic differential equations*, J. Math. Kyoto Univ. 11 (1971), 155–167, main theorem argument.
+- T. Yamada and S. Watanabe, *On the uniqueness of solutions of stochastic differential equations*, J. Math. Kyoto Univ. 11 (1971), 155–167, Definition 1 and Remark 1 (pp. 156–157) and Lemma 1 in the proof of Proposition 1 (pp. 159–160).
 - N. Ikeda and S. Watanabe, *Stochastic Differential Equations and Diffusion Processes*, 2nd ed., North-Holland, 1989, <https://books.google.com/books?id=QZbOBQAAQBAJ>, exposition (topic).

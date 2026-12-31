@@ -58,4 +58,4 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- A. L. Strehl, L. Li and M. L. Littman, "Reinforcement Learning in Finite MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009), 2413–2444, [jmlr.org](https://jmlr.org/papers/volume10/strehl09a/strehl09a.pdf): Sections 1.2–1.3 (pp. 2416–2417), Section 2.1, Propositions 3–4 and Algorithm 1 (pp. 2419–2422), Theorem 11, Lemmas 12–15 and the proof of Theorem 11 (Section 3.2, pp. 2428–2432); Theorem 26 (Section 4, p. 2437).
+- A. L. Strehl, L. Li and M. L. Littman, "Reinforcement Learning in Finite MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009), 2413–2444, [jmlr.org](https://jmlr.org/papers/volume10/strehl09a/strehl09a.pdf): Sections 1.2–1.3 (pp. 2416–2417), Section 2.1, Propositions 3–4 and Algorithm 1 (pp. 2419–2422), Theorem 11, Lemmas 12–15 and the proof of Theorem 11 (Section 3.2, pp. 2428–2432); Theorem 26 (Section 4, p. 2437). The proof of Lemma 14 (p. 2431) credits the transition estimate to Weissman et al. (2003), Theorem 2.1 (not read; unverified).

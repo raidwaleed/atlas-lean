@@ -4,7 +4,7 @@ In an exact possibly nonunital complex C*-algebra $A$ with the star order, suppo
 
 $$\|s^*a^2s-a^2\|<\epsilon,\qquad \|t^*b^2t-b^2\|<\epsilon,\qquad \|s^*ab t\|<\epsilon.$$
 
-Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remark 3.2(iii)), write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
+Kirchberg and Sierakowski give the linked two-corner formulation of strong pure infiniteness in their accepted Münster J. Math. manuscript (Section 1, equation (1), p. 199). The displayed inequalities follow by taking $a_1=a^2$, $a_2=b^2$, $c=ab$ and $\tau=\epsilon$ in that formulation. In Remark 3.2(iii) they write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
 
 ## Depends on
 
@@ -23,6 +23,6 @@ The linked definition gives the two-corner formulation of strong pure infinitene
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.WeakPureInfiniteness.exact_weaklyPurelyInfinite_stronglyPurelyInfinite` in the challenge file [lean/ComparatorChallenges/ExactInfiniteness.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactInfiniteness.lean#L170-L173), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactInfiniteness.json), which permits only the axioms propext, Quot.sound and Classical.choice.
-- E. Kirchberg and A. Sierakowski, *Filling families and strong pure infiniteness*, Münster J. Math., accepted manuscript, <https://www.uni-muenster.de/FB10/mjm/acc/mjm-Sierakowski.pdf>: Remark 3.2(iii).
+- E. Kirchberg and A. Sierakowski, *Filling families and strong pure infiniteness*, Münster J. Math., accepted manuscript, <https://www.uni-muenster.de/FB10/mjm/acc/mjm-Sierakowski.pdf>: Section 1, equation (1), p. 199, and Remark 3.2(iii).
 - OpenAI, *Weak pure infiniteness and O∞ absorption* (25 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Weak-pure-infiniteness-and-O-infinity-absorption-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
 - One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

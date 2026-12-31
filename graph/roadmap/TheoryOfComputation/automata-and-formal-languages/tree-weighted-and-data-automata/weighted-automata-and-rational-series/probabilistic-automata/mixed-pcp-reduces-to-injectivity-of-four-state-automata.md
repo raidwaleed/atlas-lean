@@ -45,4 +45,4 @@ expansion.
 
 ## Sources
 
-- The result is derived here from the definitions on the linked pages. The reduction goes back to P. C. Bell, "Polynomially ambiguous probabilistic automata on restricted languages", *Journal of Computer and System Sciences* 127 (2022), 53–65, doi:[10.1016/j.jcss.2022.02.002](https://doi.org/10.1016/j.jcss.2022.02.002), proof of Theorem 2 in Section 4.1 of arXiv:1902.09407v3, where one base with separate digits for the two words takes the place of two coprime bases.
+- The result is derived here from the definitions on the linked pages. The reduction goes back to P. C. Bell, "Polynomially ambiguous probabilistic automata on restricted languages", *Journal of Computer and System Sciences* 127 (2022), 53–65, doi:[10.1016/j.jcss.2022.02.002](https://doi.org/10.1016/j.jcss.2022.02.002), in the version read, [arXiv:1902.09407v3](https://arxiv.org/abs/1902.09407v3), Sections 2.2–2.3 and Theorem 2 with its proof in Section 4.1, where one base with separate digits for the two words takes the place of two coprime bases.

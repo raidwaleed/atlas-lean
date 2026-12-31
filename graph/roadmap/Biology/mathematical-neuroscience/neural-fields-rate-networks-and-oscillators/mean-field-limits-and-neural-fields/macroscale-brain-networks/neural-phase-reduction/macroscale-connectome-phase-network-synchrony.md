@@ -36,6 +36,6 @@ where $\tau_{ij} = d_{ij} / v_{\mathrm{cond}} \ge 0$ are tract-length conduction
 
 ## Sources
 
-- M. Breakspear, S. Heitmann, and A. Daffertshofer, "Generative models of cortical oscillations: neurobiological implications of the Kuramoto model," *Frontiers in Human Neuroscience* 4 (2010), 190. <https://doi.org/10.3389/fnhum.2010.00190>
+- M. Breakspear, S. Heitmann, and A. Daffertshofer, "Generative models of cortical oscillations: neurobiological implications of the Kuramoto model," *Frontiers in Human Neuroscience* 4 (2010), 190, §2.2, p. 2, Eq. (4), and its discussion on p. 3. <https://doi.org/10.3389/fnhum.2010.00190>
 - J. Cabral, E. Hugues, O. Sporns, and G. Deco, "Role of local network oscillations in resting-state functional connectivity," *NeuroImage* 57(1) (2011), 130–139. <https://doi.org/10.1016/j.neuroimage.2011.04.010>
 - G. B. Ermentrout and D. H. Terman, *Mathematical Foundations of Neuroscience*, Springer, 2010, Ch. 8. <https://doi.org/10.1007/978-0-387-87708-2>
