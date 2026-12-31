@@ -23,4 +23,4 @@ $$
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 07ZB](https://stacks.math.columbia.edu/tag/07ZB), free module calculation; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1508-L1514).
+- The Stacks Project Authors, [Tag 07ZB](https://stacks.math.columbia.edu/tag/07ZB), free module calculation; source at 58aa52616ac4 (more-algebra.tex, lines 1508–1514).

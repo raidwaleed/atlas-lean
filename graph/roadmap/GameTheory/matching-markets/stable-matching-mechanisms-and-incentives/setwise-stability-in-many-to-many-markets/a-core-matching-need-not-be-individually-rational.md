@@ -18,4 +18,4 @@ Let $\hat\mu$ match $w_1$ with $\{f_2, f_3\}$, $w_2$ with $\{f_1, f_3\}$ and $w_
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 2.1, Example 2.1, and Section 4.1, the discussion of setwise stability in that example. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 2.1, Example 2.1, and Section 4.1, the discussion of setwise stability in that example.

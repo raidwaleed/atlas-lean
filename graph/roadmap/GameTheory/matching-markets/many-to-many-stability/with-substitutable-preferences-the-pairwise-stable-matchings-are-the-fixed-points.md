@@ -23,4 +23,4 @@ Let $\mu$ be an individually rational matching not in $\mathcal E(P)$. Then $\mu
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, the first part of Theorem 6.1(ii), and Section 11, Lemma 11.8 and its proof. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, the first part of Theorem 6.1(ii), and Section 11, Lemma 11.8 and its proof.

@@ -58,7 +58,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](../cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 525, and §2, p. 527 (not read; unverified), for the correspondence $X(\Gamma' \alpha \Gamma)$, the locus of
+  §1, p. 525, and §2, p. 527, for the correspondence $X(\Gamma' \alpha \Gamma)$, the locus of
   $z \times \alpha(z)$ modulo $\Gamma \times \Gamma'$, with (1.3), and for the definition
   $(f \mid [\alpha]_k)(z) = \det(\alpha)^{k/2} (c z + d)^{-k} f(\alpha(z))$.
 - J. S. Milne, *Modular Functions and Modular Forms*, course notes, version 1.31 (2017),

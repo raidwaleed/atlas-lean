@@ -37,7 +37,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](../cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 525 (not read; unverified), for the quotient $(A, \nu)$ with $C = \mathrm{Ker}(\nu)$, and for (1.2).
+  §1, p. 525, for the quotient $(A, \nu)$ with $C = \mathrm{Ker}(\nu)$, and for (1.2).
 - J. S. Milne, *Algebraic Groups: The theory of group schemes of finite type over a field*, Cambridge Studies in
   Advanced Mathematics 170, Cambridge University Press, 2017; author's version
   <https://www.jmilne.org/math/Books/iAG2017.pdf>, page numbers of that version: proof of Proposition 1.63, p. 25 (for a

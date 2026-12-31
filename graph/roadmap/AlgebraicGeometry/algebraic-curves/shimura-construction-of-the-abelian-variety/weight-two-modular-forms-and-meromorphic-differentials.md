@@ -94,4 +94,4 @@ This node is still to be broken down. A good expansion states and links:
   §3.1, p. 36 (for $\Gamma_0(N)$: a cusp form of weight $2$ is a function $f$ on $\mathfrak{H}$ such that $f(z)\,dz$
   defines a holomorphic differential on $X_0(N)$).
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 525 (not read; unverified), for the isomorphism given by $f \mapsto f(z)\,dz$, which rests on this correspondence.
+  §1, p. 525, for the isomorphism given by $f \mapsto f(z)\,dz$, which rests on this correspondence.

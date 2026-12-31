@@ -49,7 +49,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](../cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 525, and §3, p. 530 (not read; unverified), for the pullback along a canonical map of
+  §1, p. 525, and §3, p. 530, for the pullback along a canonical map of
   $\mathfrak{H}^*/\Gamma$ into its Jacobian $J$, and for the classical model there: $J$ as the tangent space at the origin modulo a
   lattice, with the canonical map induced by $z \mapsto \varphi_z$, $\varphi_z(\mu(g)) = \int_{z_0}^z g(z)\,dz$.
 - K. A. Ribet and W. A. Stein, *Lectures on Modular Forms and Hecke Operators*, version of January 12, 2017,

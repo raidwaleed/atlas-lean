@@ -28,6 +28,6 @@ index in the second condition is $-1$, where the Fitting ideal is defined to be 
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 07ZD](https://stacks.math.columbia.edu/tag/07ZD), criterion for constant local rank; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1549-L1577).
+- The Stacks Project Authors, [Tag 07ZD](https://stacks.math.columbia.edu/tag/07ZD), criterion for constant local rank; source at 58aa52616ac4 (more-algebra.tex, lines 1549–1577).
 - The Stacks Project Authors, [Tag 00NW](https://stacks.math.columbia.edu/tag/00NW), part (3), finite local freeness of a specified rank; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
-- The Stacks Project Authors, [Tag 07Z9](https://stacks.math.columbia.edu/tag/07Z9), definition, including index $-1$; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1413-L1418).
+- The Stacks Project Authors, [Tag 07Z9](https://stacks.math.columbia.edu/tag/07Z9), definition, including index $-1$; source at 58aa52616ac4 (more-algebra.tex, lines 1413–1418).

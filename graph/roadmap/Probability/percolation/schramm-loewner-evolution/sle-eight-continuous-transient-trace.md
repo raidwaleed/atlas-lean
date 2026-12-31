@@ -28,4 +28,4 @@ Map the discrete Peano curves to the half-plane with their start at zero and end
 ## Sources
 
 - G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, [published article](https://doi.org/10.1214/aop/1079021469), abstract (p. 939), Theorem 4.4 and Proposition 4.5 (§4.3), and Theorem 4.7 and its proof (§4.4).
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, [published text](https://annals.math.princeton.edu/wp-content/uploads/annals-v161-n2-p07.pdf), update on p. 886, update following Theorem 5.1 (p. 899), and §7 update (p. 911).
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, https://doi.org/10.4007/annals.2005.161.883, update on p. 886, update following Theorem 5.1 (p. 899), and §7 update (p. 911).

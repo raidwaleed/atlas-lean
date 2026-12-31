@@ -15,4 +15,4 @@ For a firm, $\nu(f) = \mathrm{Ch}(\nu(f) \cup \nu'(f), P(f))$ is the best subset
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.2, Remark 9.4. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.2, Remark 9.4.

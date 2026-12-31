@@ -25,4 +25,4 @@ Let $\mu \in S^*(P)$, and suppose $\langle W', F', \hat\mu \rangle$ is a Blair b
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, the inclusion in Theorem 6.1(i), and Section 11, Lemma 11.7 and its proof. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, the inclusion in Theorem 6.1(i), and Section 11, Lemma 11.7 and its proof.

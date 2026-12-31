@@ -28,5 +28,5 @@ For $\kappa\ne 8$, joint continuity supplies the continuous vertical limits simu
 
 ## Sources
 
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, [published text](https://annals.math.princeton.edu/wp-content/uploads/annals-v161-n2-p07.pdf), Theorem 5.1 and its update (p. 899), Theorem 7.1 and the update in §7 (pp. 909, 911), and the update on p. 886.
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, https://doi.org/10.4007/annals.2005.161.883, Theorem 5.1 and its update (p. 899), Theorem 7.1 and the update in §7 (pp. 909, 911), and the update on p. 886.
 - G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, [published article](https://doi.org/10.1214/aop/1079021469), abstract (p. 939) and Theorem 4.7 (§4.4).

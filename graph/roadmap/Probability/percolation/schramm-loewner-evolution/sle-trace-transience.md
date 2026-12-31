@@ -26,4 +26,4 @@ For $\kappa>4$, the initial half-disk inclusion gives $r>0$ such that $H_1$ is d
 
 ## Sources
 
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, [published text](https://annals.math.princeton.edu/wp-content/uploads/annals-v161-n2-p07.pdf), §2.1, Corollary 5.3, Theorem 6.1, Theorem 6.4 and Lemmas 6.5–6.6 (§6), and Theorem 7.1, Lemmas 7.2–7.3, and the update in §7 (pp. 909–911).
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, https://doi.org/10.4007/annals.2005.161.883, §2.1, Corollary 5.3, Theorem 6.1, Theorem 6.4 and Lemmas 6.5–6.6 (§6), and Theorem 7.1, Lemmas 7.2–7.3, and the update in §7 (pp. 909–911).

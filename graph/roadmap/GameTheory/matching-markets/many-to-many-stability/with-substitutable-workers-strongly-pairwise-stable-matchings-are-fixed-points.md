@@ -31,4 +31,4 @@ The inclusion $\mathcal E(P) \subseteq S^*(P)$ holds in general. Let $\mu \in S^
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, Theorem 6.1(i), and Section 11, Lemma 11.6 and its proof. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.1, Theorem 6.1(i), and Section 11, Lemma 11.6 and its proof.

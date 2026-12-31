@@ -26,4 +26,4 @@ In a [finite many-to-many matching market](../../many-to-many-stability/many-to-
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.3, Theorem 9.8, and Section 14.2, its proof. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.3, Theorem 9.8, and Section 14.2, its proof.

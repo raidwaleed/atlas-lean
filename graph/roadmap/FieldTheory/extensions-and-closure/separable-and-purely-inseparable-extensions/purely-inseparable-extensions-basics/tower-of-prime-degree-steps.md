@@ -23,5 +23,5 @@ Let $F$ be a field of prime characteristic $p$ and $L/F$ a finite purely insepar
 
 ## Sources
 
-- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1668-L1701), [Tag 09HI](https://stacks.math.columbia.edu/tag/09HI), Lemma 9.14.5 and proof, including the degree-one case.
-- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1616-L1633), [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2, the irreducibility step.
+- The Stacks Project, pinned Fields source (fields.tex, lines 1668–1701, commit 58aa52616ac4), [Tag 09HI](https://stacks.math.columbia.edu/tag/09HI), Lemma 9.14.5 and proof, including the degree-one case.
+- The Stacks Project, pinned Fields source (fields.tex, lines 1616–1633, commit 58aa52616ac4), [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2, the irreducibility step.

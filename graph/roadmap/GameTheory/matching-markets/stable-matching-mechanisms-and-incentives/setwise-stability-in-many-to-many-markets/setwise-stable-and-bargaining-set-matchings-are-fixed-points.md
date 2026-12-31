@@ -34,4 +34,4 @@ So $\langle W', F', \mu' \rangle$ is a setwise block, and $\mu \notin \mathrm{SW
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the first statement of Theorem 6.4, and Section 12, Lemmas 12.1 and 12.2 with their proofs. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the first statement of Theorem 6.4, and Section 12, Lemmas 12.1 and 12.2 with their proofs.

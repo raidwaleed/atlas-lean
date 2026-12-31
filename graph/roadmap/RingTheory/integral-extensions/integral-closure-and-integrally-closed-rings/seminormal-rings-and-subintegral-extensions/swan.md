@@ -11,4 +11,4 @@ This is a condition on equations in $A$; no overring is specified.
 ## Sources
 
 - M. A. Vitulli, [*Weak Normality and Seminormality*](https://arxiv.org/pdf/0906.3334v1), arXiv:0906.3334v1 (2009), Definition 2.17, p. 10.
-- The Stacks Project Authors, [Tag 0EUL](https://stacks.math.columbia.edu/tag/0EUL), part (1) and the observation immediately following the definition; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/morphisms.tex#L11997-L12019).
+- The Stacks Project Authors, [Tag 0EUL](https://stacks.math.columbia.edu/tag/0EUL), part (1) and the observation immediately following the definition; versioned text (morphisms.tex, lines 11997–12019, commit 58aa52616ac4).
