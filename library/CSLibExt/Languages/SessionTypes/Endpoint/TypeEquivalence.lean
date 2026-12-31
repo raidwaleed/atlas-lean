@@ -72,21 +72,12 @@ theorem Protocol.TreeEquiv.trans {p q r : Protocol} (h : p.TreeEquiv q)
 /-- Root unfolding exposes exactly the same observation edges. -/
 theorem typeEdge_unfold {p q : Protocol} {l : TypeLabel} :
     TypeEdge p.unfold l q ↔ TypeEdge p l q := by
-  constructor <;> intro h <;> cases h with
-  | sendName h => exact TypeEdge.sendName (by simpa only [Protocol.unfold_unfold] using h)
-  | recvName h => exact TypeEdge.recvName (by simpa only [Protocol.unfold_unfold] using h)
-  | sendPayload h => exact TypeEdge.sendPayload (by simpa only [Protocol.unfold_unfold] using h)
-  | sendNext h => exact TypeEdge.sendNext (by simpa only [Protocol.unfold_unfold] using h)
-  | recvPayload h => exact TypeEdge.recvPayload (by simpa only [Protocol.unfold_unfold] using h)
-  | recvNext h => exact TypeEdge.recvNext (by simpa only [Protocol.unfold_unfold] using h)
+  constructor <;> intro h <;> cases h <;> rename_i he <;>
+    constructor <;> simpa only [Protocol.unfold_unfold] using he
 
 /-- One unfolding is semantically equivalent even though its code changes. -/
-theorem Protocol.treeEquiv_unfold (p : Protocol) : p.TreeEquiv p.unfold := by
-  apply Cslib.LTS.HomBisimilarity.of_image_eq
-  funext l
-  apply Set.ext
-  intro q
-  exact typeEdge_unfold.symm
+theorem Protocol.treeEquiv_unfold (p : Protocol) : p.TreeEquiv p.unfold :=
+  Cslib.LTS.HomBisimilarity.of_image_eq (funext fun _ => Set.ext fun _ => typeEdge_unfold.symm)
 
 /-- Exact head and branch correspondence for a relation on child trees.
 Payload and continuation are related separately; only metadata is literal. -/
@@ -102,12 +93,7 @@ inductive HeadMatch (R : Protocol → Protocol → Prop) : Protocol → Protocol
 /-- Head matching is monotone in the child relation. -/
 theorem HeadMatch.mono {R S : Protocol → Protocol → Prop} {p q : Protocol}
     (h : HeadMatch R p q) (hrs : ∀ a b, R a b → S a b) : HeadMatch S p q := by
-  cases h with
-  | done => exact HeadMatch.done
-  | sendName h => exact HeadMatch.sendName (hrs _ _ h)
-  | recvName h => exact HeadMatch.recvName (hrs _ _ h)
-  | sendEndpoint hp hs => exact HeadMatch.sendEndpoint (hrs _ _ hp) (hrs _ _ hs)
-  | recvEndpoint hp hs => exact HeadMatch.recvEndpoint (hrs _ _ hp) (hrs _ _ hs)
+  cases h <;> constructor <;> exact hrs _ _ ‹_›
 
 /-- A relation matching literal unfolded heads and both child branches is a
 canonical CSLib bisimulation. This is the coinductive proof rule, not an axiom. -/
@@ -166,11 +152,7 @@ theorem Protocol.treeEquiv_iff_head {p q : Protocol} :
 /-- Unfolding on either or both sides leaves the regular tree unchanged. -/
 theorem Protocol.treeEquiv_unfold_iff {p q : Protocol} :
     p.unfold.TreeEquiv q.unfold ↔ p.TreeEquiv q := by
-  constructor
-  · intro h
-    exact (p.treeEquiv_unfold.trans h).trans q.treeEquiv_unfold.symm
-  · intro h
-    exact (p.treeEquiv_unfold.symm.trans h).trans q.treeEquiv_unfold
+  simp only [treeEquiv_iff_head, unfold_unfold]
 
 /-- Constructor congruence matches same-direction name continuations. -/
 theorem Protocol.TreeEquiv.sendName {p q : Protocol} (h : p.TreeEquiv q) :
@@ -199,12 +181,7 @@ but leaves payload orientation and role/rank metadata untouched. -/
 theorem HeadMatch.dual {R S : Protocol → Protocol → Prop} {p q : Protocol}
     (h : HeadMatch R p q) (hpayload : ∀ a b, R a b → S a b)
     (hnext : ∀ a b, R a b → S a.dual b.dual) : HeadMatch S p.dual q.dual := by
-  cases h with
-  | done => exact HeadMatch.done
-  | sendName hs => exact HeadMatch.recvName (hnext _ _ hs)
-  | recvName hs => exact HeadMatch.sendName (hnext _ _ hs)
-  | sendEndpoint hp hs => exact HeadMatch.recvEndpoint (hpayload _ _ hp) (hnext _ _ hs)
-  | recvEndpoint hp hs => exact HeadMatch.sendEndpoint (hpayload _ _ hp) (hnext _ _ hs)
+  cases h <;> constructor <;> solve_by_elim
 
 /-- Semantic equivalence is preserved by actual protocol duality, including
 recursive payloads with independently chosen orientation. -/
@@ -236,42 +213,24 @@ theorem Protocol.treeEquiv_sendEndpoint_iff {r r' : Role} {k k' : Nat}
     {p q s t : Protocol} :
     (Protocol.sendEndpoint r k p s).TreeEquiv (.sendEndpoint r' k' q t) ↔
       r = r' ∧ k = k' ∧ p.TreeEquiv q ∧ s.TreeEquiv t := by
-  constructor
-  · intro h
-    have hh := h.head
-    cases hh with
-    | sendEndpoint hp hs => exact ⟨rfl, rfl, hp, hs⟩
-  · rintro ⟨rfl, rfl, hp, hs⟩
-    exact hp.sendEndpoint hs _ _
+  refine ⟨fun h => ?_, fun ⟨hr, hk, hp, hs⟩ => hr ▸ hk ▸ hp.sendEndpoint hs _ _⟩
+  cases h.head with
+  | sendEndpoint hp hs => exact ⟨rfl, rfl, hp, hs⟩
 
 /-- Receive characterization preserves the same independent payload metadata. -/
 theorem Protocol.treeEquiv_recvEndpoint_iff {r r' : Role} {k k' : Nat}
     {p q s t : Protocol} :
     (Protocol.recvEndpoint r k p s).TreeEquiv (.recvEndpoint r' k' q t) ↔
       r = r' ∧ k = k' ∧ p.TreeEquiv q ∧ s.TreeEquiv t := by
-  constructor
-  · intro h
-    have hh := h.head
-    cases hh with
-    | recvEndpoint hp hs => exact ⟨rfl, rfl, hp, hs⟩
-  · rintro ⟨rfl, rfl, hp, hs⟩
-    exact hp.recvEndpoint hs _ _
+  refine ⟨fun h => ?_, fun ⟨hr, hk, hp, hs⟩ => hr ▸ hk ▸ hp.recvEndpoint hs _ _⟩
+  cases h.head with
+  | recvEndpoint hp hs => exact ⟨rfl, rfl, hp, hs⟩
 
 /-- Activity/completion is invariant under semantic type equivalence. -/
 theorem Protocol.TreeEquiv.done_iff {p q : Protocol} (h : p.TreeEquiv q) :
     p.unfold = .done ↔ q.unfold = .done := by
-  constructor
-  · intro hp
-    have hh := h.head
-    rw [hp] at hh
-    generalize hq : q.unfold = qu at hh
-    cases hh
-    rfl
-  · intro hq
-    have hh := h.symm.head
-    rw [hq] at hh
-    generalize hp : p.unfold = pu at hh
-    cases hh
-    rfl
+  have hh := h.head
+  generalize p.unfold = a, q.unfold = b at hh ⊢
+  cases hh <;> simp
 
 end Cslib.SessionTypes.Endpoint
