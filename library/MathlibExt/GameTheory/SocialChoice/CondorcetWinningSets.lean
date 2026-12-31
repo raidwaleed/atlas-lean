@@ -126,16 +126,14 @@ open Classical in
 Condorcet winning set of `P` exactly when, for every alternative `a ∉ S`, more than half of the
 voters rank some member of `S` above `a`:
 $|\mathrm{Voter}| < 2 \cdot |\{i : s \succ_i a \text{ for some } s \in S\}|$. Different voters may
-rank different members of `S` above `a`. The hypotheses that the voters and the alternatives form
-nonempty finite sets are the page's; the arguments `_hV`, `_hA` and `_hA'` are not used in the
-proof.
+rank different members of `S` above `a`. The cited setting assumes nonempty finite voter and
+alternative sets; the equivalence holds without those hypotheses.
 
 Source: [E. Elkind, J. Lang and A. Saffidine, *Choosing collectively optimal sets of alternatives
 based on the Condorcet criterion* (§2, Definition 1, p. 187)][elkind2011choosing], whose definition
 is the condition on the right; the ATLAS roadmap page *Condorcet winning sets and the Condorcet
 dimension*. -/
-theorem isCondorcetWinningSet_iff [Fintype Voter] (P : Profile Alt Voter) (S : Finset Alt)
-    (_hV : Nonempty Voter) (_hA : Finite Alt) (_hA' : Nonempty Alt) :
+theorem isCondorcetWinningSet_iff [Fintype Voter] (P : Profile Alt Voter) (S : Finset Alt) :
     IsCondorcetWinningSet P S ↔
       ∀ a ∉ S, Fintype.card Voter <
         2 * (Finset.univ.filter fun i => ∃ s ∈ S, (P i).lt s a).card :=
@@ -147,12 +145,12 @@ private theorem isCondorcetWinningSet_univ_gen [Fintype Alt] [Fintype Voter]
   fun a ha => absurd (Finset.mem_univ a) ha
 
 /-- **All alternatives form a Condorcet winning set.** With finitely many alternatives, the set of
-all alternatives is a Condorcet winning set of every profile `P`. The hypotheses that there are
-voters and alternatives are the page's; the arguments `_hV` and `_hA'` are not used in the proof.
+all alternatives is a Condorcet winning set of every profile `P` (nonemptiness of voters and
+alternatives is not needed).
 
 Source: the ATLAS roadmap page *Condorcet winning sets and the Condorcet dimension*. -/
-theorem isCondorcetWinningSet_univ [Fintype Alt] [Fintype Voter] (P : Profile Alt Voter)
-    (_hV : Nonempty Voter) (_hA' : Nonempty Alt) : IsCondorcetWinningSet P Finset.univ :=
+theorem isCondorcetWinningSet_univ [Fintype Alt] [Fintype Voter] (P : Profile Alt Voter) :
+    IsCondorcetWinningSet P Finset.univ :=
   isCondorcetWinningSet_univ_gen P
 
 /-- The empty set is not a Condorcet winning set when there is an alternative, for any type of
@@ -168,14 +166,13 @@ private theorem not_isCondorcetWinningSet_empty_gen [Nonempty Alt] [Fintype Vote
   omega
 
 /-- **The empty set is not a Condorcet winning set.** When there is at least one alternative, the
-empty set is not a Condorcet winning set of any profile `P`. The hypotheses that there are voters
-and that the alternatives form a finite set are the page's; the arguments `_hV` and `_hA` are not
-used in the proof.
+empty set is not a Condorcet winning set of any profile `P` (neither nonemptiness of voters nor
+finiteness of alternatives is needed).
 
 Source: the ATLAS roadmap page *Condorcet winning sets and the Condorcet dimension*, for a
 nonempty set of voters. -/
-theorem not_isCondorcetWinningSet_empty [Nonempty Alt] [Fintype Voter] (P : Profile Alt Voter)
-    (_hV : Nonempty Voter) (_hA : Finite Alt) : ¬ IsCondorcetWinningSet P ∅ :=
+theorem not_isCondorcetWinningSet_empty [Nonempty Alt] [Fintype Voter] (P : Profile Alt Voter) :
+    ¬ IsCondorcetWinningSet P ∅ :=
   not_isCondorcetWinningSet_empty_gen P
 
 /-- **The Condorcet dimension is at most the size of every Condorcet winning set.** If `S` is a
@@ -198,26 +195,26 @@ private theorem exists_isCondorcetWinningSet_card_eq_condorcetDimension_gen [Fin
     ⟨Finset.univ.card, Finset.univ, isCondorcetWinningSet_univ_gen P, rfl⟩
 
 /-- **The Condorcet dimension is attained.** With finitely many alternatives, every profile `P` has
-a Condorcet winning set whose size is the Condorcet dimension of `P`. The hypotheses that there are
-voters and alternatives are the page's; the arguments `_hV` and `_hA'` are not used in the proof.
+a Condorcet winning set whose size is the Condorcet dimension of `P` (nonemptiness of voters and
+alternatives is not needed).
 
 Source: [E. Elkind, J. Lang and A. Saffidine, *Choosing collectively optimal sets of alternatives
 based on the Condorcet criterion* (§2, the Condorcet dimension $\dim_C(P)$,
 p. 187)][elkind2011choosing]; the ATLAS roadmap page *Condorcet winning sets and the Condorcet
 dimension*. -/
 theorem exists_isCondorcetWinningSet_card_eq_condorcetDimension [Finite Alt] [Fintype Voter]
-    (P : Profile Alt Voter) (_hV : Nonempty Voter) (_hA' : Nonempty Alt) :
+    (P : Profile Alt Voter) :
     ∃ S : Finset Alt, IsCondorcetWinningSet P S ∧ S.card = condorcetDimension P :=
   exists_isCondorcetWinningSet_card_eq_condorcetDimension_gen P
 
 /-- **The Condorcet dimension is at least one.** With finitely many alternatives and at least one,
-the Condorcet dimension of every profile `P` is at least `1`. The hypothesis that there are voters
-is the page's; the argument `_hV` is not used in the proof.
+the Condorcet dimension of every profile `P` is at least `1` (nonemptiness of voters is not
+needed).
 
 Source: the ATLAS roadmap page *Condorcet winning sets and the Condorcet dimension*, for a
 nonempty set of voters. -/
 theorem one_le_condorcetDimension [Finite Alt] [Nonempty Alt] [Fintype Voter]
-    (P : Profile Alt Voter) (_hV : Nonempty Voter) : 1 ≤ condorcetDimension P := by
+    (P : Profile Alt Voter) : 1 ≤ condorcetDimension P := by
   obtain ⟨S, hS, hcard⟩ := exists_isCondorcetWinningSet_card_eq_condorcetDimension_gen P
   rw [← hcard, Nat.one_le_iff_ne_zero, Ne, Finset.card_eq_zero]
   rintro rfl
@@ -235,28 +232,24 @@ private theorem isCondorcetWinningSet_singleton_iff_gen [Fintype Voter] (P : Pro
 
 /-- **Singleton Condorcet winning sets are Condorcet winners.** For every profile `P` and every
 alternative `a`, the set `{a}` is a Condorcet winning set of `P` exactly when `a` is a Condorcet
-winner of `P` (`IsCondorcetWinner`). The hypotheses that the voters and the alternatives form
-nonempty finite sets are the page's; the arguments `_hV`, `_hA` and `_hA'` are not used in the
-proof.
+winner of `P` (`IsCondorcetWinner`). Nonemptiness of voters and finiteness/nonemptiness of
+alternatives are not needed.
 
 Source: [E. Elkind, J. Lang and A. Saffidine, *Choosing collectively optimal sets of alternatives
 based on the Condorcet criterion* (§2, the example $\theta = \tfrac12$, $k = 1$,
 p. 187)][elkind2011choosing]. -/
-theorem isCondorcetWinningSet_singleton_iff [Fintype Voter] (P : Profile Alt Voter) (a : Alt)
-    (_hV : Nonempty Voter) (_hA : Finite Alt) (_hA' : Nonempty Alt) :
+theorem isCondorcetWinningSet_singleton_iff [Fintype Voter] (P : Profile Alt Voter) (a : Alt) :
     IsCondorcetWinningSet P {a} ↔ IsCondorcetWinner P a :=
   isCondorcetWinningSet_singleton_iff_gen P a
 
 /-- **Condorcet dimension one.** The Condorcet dimension of a profile `P` is `1` exactly when `P`
-has a Condorcet winner (`IsCondorcetWinner`). The hypotheses that the voters and the alternatives
-form nonempty finite sets are the page's; the arguments `_hV`, `_hA` and `_hA'` are not used in the
-proof.
+has a Condorcet winner (`IsCondorcetWinner`). Nonemptiness of voters and finiteness/nonemptiness of
+alternatives are not needed.
 
 Source: [E. Elkind, J. Lang and A. Saffidine, *Choosing collectively optimal sets of alternatives
 based on the Condorcet criterion* (§2, the example $\theta = \tfrac12$, $k = 1$,
 p. 187)][elkind2011choosing]. -/
-theorem condorcetDimension_eq_one_iff [Fintype Voter] (P : Profile Alt Voter)
-    (_hV : Nonempty Voter) (_hA : Finite Alt) (_hA' : Nonempty Alt) :
+theorem condorcetDimension_eq_one_iff [Fintype Voter] (P : Profile Alt Voter) :
     condorcetDimension P = 1 ↔ ∃ a, IsCondorcetWinner P a := by
   constructor
   · intro h
