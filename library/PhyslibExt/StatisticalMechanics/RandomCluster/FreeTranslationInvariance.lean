@@ -418,14 +418,14 @@ lemma bdp_wired_per_edge_lower (n : ℕ) (e : Sym2 (boxVerts d n)) {p : ℝ}
 
 /-! ## D. Off-centre sandwiches and bulk deviation -/
 
-/-- For every edge `e'` of `Λ_N` and every `t`, there are interior edge sets `I_n` of `Λ_n`
-carrying
-asymptotically all edges on which the free density equals that of `e'` and the free box
-marginals
-are at least that density minus `δ_n → 0`.
--/
+/-- At `q = 2`, for each nearest-neighbour edge `e'` of `Λ_N` and each real `t`, there are sets
+`I_n` of edges of `Λ_n` and numbers `δ_n ≥ 0` with `δ_n → 0` such that, at
+`p = exp t / (1 + exp t)`, every edge in `I_n` has the same free infinite-volume density as `e'`,
+and its marginal under the free box measure of `Λ_n` is at least that density minus `δ_n`. The
+fraction of edges of `Λ_n` outside `I_n` tends to zero, counting it as zero in an edgeless box. If
+`Λ_N` has no edges, there is no condition. -/
 def bdp_FreeOffCentreSandwich (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     ∃ (In : (n : ℕ) → Finset (Sym2 (boxVerts d n))) (δ : ℕ → ℝ),
       (∀ n, In n ⊆ (boxGraph d n).edgeFinset) ∧
       (∀ n, 0 ≤ δ n) ∧ Tendsto δ atTop (𝓝 0) ∧
@@ -439,14 +439,14 @@ def bdp_FreeOffCentreSandwich (N : ℕ) : Prop :=
         (((boxGraph d n).edgeFinset.card - (In n).card : ℝ)) / (boxGraph d n).edgeFinset.card)
         atTop (𝓝 0)
 
-/-- For every edge `e'` of `Λ_N` and every `t`, there are interior edge sets `I_n` of `Λ_n`
-carrying
-asymptotically all edges on which the wired density equals that of `e'` and the wired box
-marginals
-are at most that density plus `δ_n → 0`.
--/
+/-- At `q = 2`, for each nearest-neighbour edge `e'` of `Λ_N` and each real `t`, there are sets
+`I_n` of edges of `Λ_n` and numbers `δ_n ≥ 0` with `δ_n → 0` such that, at
+`p = exp t / (1 + exp t)`, every edge in `I_n` has the same wired infinite-volume density as `e'`,
+and its marginal under the box measure of `Λ_n` with wired boundary is at most that density plus
+`δ_n`. The fraction of edges of `Λ_n` outside `I_n` tends to zero, counting it as zero in an
+edgeless box. If `Λ_N` has no edges, there is no condition. -/
 def bdp_WiredOffCentreSandwich (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     ∃ (In : (n : ℕ) → Finset (Sym2 (boxVerts d n))) (δ : ℕ → ℝ),
       (∀ n, In n ⊆ (boxGraph d n).edgeFinset) ∧
       (∀ n, 0 ≤ δ n) ∧ Tendsto δ atTop (𝓝 0) ∧
@@ -463,8 +463,8 @@ def bdp_WiredOffCentreSandwich (N : ℕ) : Prop :=
 lemma bdp_freeUniformBulkDeviation_of_sandwich (N : ℕ)
     (hsand : bdp_FreeOffCentreSandwich (d := d) N) :
     ubd_FreeUniformBulkDeviation (d := d) N := by
-  intro e' _ t
-  obtain ⟨In, δ, hIE, hδ0, hδlim, hhom, hlow, hbdy⟩ := hsand e' t
+  intro e' he' t
+  obtain ⟨In, δ, hIE, hδ0, hδlim, hhom, hlow, hbdy⟩ := hsand e' he' t
   refine ⟨In, δ, hIE, hδ0, hδlim, ?_, hbdy⟩
   intro n e he
   set L := freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) with hL
@@ -478,8 +478,8 @@ lemma bdp_freeUniformBulkDeviation_of_sandwich (N : ℕ)
 lemma bdp_wiredUniformBulkDeviation_of_sandwich (N : ℕ)
     (hsand : bdp_WiredOffCentreSandwich (d := d) N) :
     ubd_WiredUniformBulkDeviation (d := d) N := by
-  intro e' t
-  obtain ⟨In, δ, hIE, hδ0, hδlim, hhom, hup, hbdy⟩ := hsand e' t
+  intro e' he' t
+  obtain ⟨In, δ, hIE, hδ0, hδlim, hhom, hup, hbdy⟩ := hsand e' he' t
   refine ⟨In, δ, hIE, hδ0, hδlim, ?_, hbdy⟩
   intro n e he
   set L := wiredEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) with hL

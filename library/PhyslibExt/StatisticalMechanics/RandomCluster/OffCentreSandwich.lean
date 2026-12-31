@@ -34,8 +34,9 @@ The *rotation residue* for a box edge `e'` says that every lattice edge has the 
 `e'`. Under it, the unit-edge marginals converge to the density of `e'`, which gives the off-centre
 sandwiches `bdp_FreeOffCentreSandwich` and `bdp_WiredOffCentreSandwich`.
 
-The residues are assumed for every `e' ∈ Sym2 Λ_N`, including non-edges such as `s(x, x)`, whose
-density is `1/2`; so they cannot hold for `p < 1/2`.
+The two sandwich lemmas assume the residues only for the nearest-neighbour edges `e'` of `Λ_N`. A
+pair that is not an edge, such as `s(x, x)`, has free and wired density `1/2` for every
+`0 < p < 1`.
 
 ## ii. Key results
 
@@ -489,19 +490,20 @@ lemma ocs_free_bulk_lower (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ) (n : �
   rw [hue, ← hmarg] at hlow
   exact (sub_le_comm.1 ((le_abs_self _).trans hterm)).trans hlow
 
-/-- The free off-centre sandwich from the free rotation residues for all pairs `e'` of `Λ_N`. -/
+/-- For `d ≥ 1`, the free off-centre sandwich on `Λ_N` follows from the free rotation residues at
+every real `t` for the nearest-neighbour edges `e'` of `Λ_N`. -/
 lemma ocs_freeOffCentreSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ)
-    (hres : ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ), ocs_FreeRotationResidue (d := d) N e' t) :
+    (hres : ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ, ocs_FreeRotationResidue (d := d) N e' t) :
     bdp_FreeOffCentreSandwich (d := d) N := by
-  intro e' t
+  intro e' he' t
   refine ⟨ocs_bulkSet d, ocs_freeDelta N e' t, ?_,
     fun _ => Finset.sum_nonneg fun _ _ => abs_nonneg _,
-    ocs_freeDelta_tendsto_zero N e' t (hres e' t), ?_, ?_, ?_⟩
+    ocs_freeDelta_tendsto_zero N e' t (hres e' he' t), ?_, ?_, ?_⟩
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     rw [edgeIncl_innerEdgeLE]
-    exact hres e' t (n - Nat.sqrt n) eb heb
+    exact hres e' he' t (n - Nat.sqrt n) eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     induction eb with
     | h u v =>
@@ -595,19 +597,19 @@ lemma ocs_wired_bulk_upper (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ) (n : �
   rw [hue, ← hmarg] at hup
   exact hup.trans (sub_le_iff_le_add'.1 ((le_abs_self _).trans hterm))
 
-/-- The wired off-centre sandwich from the wired rotation residues for all pairs `e'` of
-`Λ_N`. -/
+/-- For `d ≥ 1`, the wired off-centre sandwich on `Λ_N` follows from the wired rotation residues
+at every real `t` for the nearest-neighbour edges `e'` of `Λ_N`. -/
 lemma ocs_wiredOffCentreSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ)
-    (hres : ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ), ocs_WiredRotationResidue (d := d) N e' t) :
+    (hres : ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ, ocs_WiredRotationResidue (d := d) N e' t) :
     bdp_WiredOffCentreSandwich (d := d) N := by
-  intro e' t
+  intro e' he' t
   refine ⟨ocs_wiredBulkSet d, ocs_wiredDelta N e' t, ?_, ocs_wiredDelta_nonneg N e' t,
-    ocs_wiredDelta_tendsto_zero N e' t (hres e' t), ?_, ?_, ?_⟩
+    ocs_wiredDelta_tendsto_zero N e' t (hres e' he' t), ?_, ?_, ?_⟩
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     rw [edgeIncl_innerEdgeLE]
-    exact hres e' t (n - Nat.sqrt n - 1) eb heb
+    exact hres e' he' t (n - Nat.sqrt n - 1) eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     induction eb with
     | h u v =>

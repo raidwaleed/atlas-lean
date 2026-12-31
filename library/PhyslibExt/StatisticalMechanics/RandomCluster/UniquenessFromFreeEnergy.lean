@@ -18,35 +18,37 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Limits
 public import MathlibExt.Probability.StochasticOrder.Strassen
 
 /-!
-# Uniqueness of the `q = 2` infinite-volume measure on a box from free-energy data
+# Free-energy data and monotone couplings for the `q = 2` infinite-volume measures on a box
 
 Restricting the free and wired `q = 2` infinite-volume measures to a box `Λ_N` gives two families
-of mass functions, parametrized by `t` with `p = logistic(t)`, that are monotonically coupled; if
-their edge densities are the one-sided derivatives of one convex function, they agree on all
-increasing events of `Λ_N` for all but countably many `t`.
+of mass functions, parametrized by `t` with `p = logistic(t)`, that are monotonically coupled. The
+file also defines the condition that the densities of the edges of `Λ_N` are the one-sided
+derivatives of one convex function.
 
 ## i. Overview
 
 The restrictions `fuc_freeMass d N t` and `fuc_wiredMass d N t` of the free and wired measures to
 `Λ_N` are probability mass functions with `free ≼ wired`; Strassen's theorem gives a monotone
 coupling. The wired edge density is monotone in `t`. Under `fuc_HomogeneousFreeEnergyData` (the
-wired and free edge densities are the right and left derivatives of one convex `g`), the abstract
-argument of `FKUniquenessDensity` applies.
+wired and free densities of the nearest-neighbour edges of `Λ_N` are the right and left
+derivatives of one convex `g`), the two measures agree on the increasing events of `Λ_N` for all
+but countably many `t`: this is `fuc_fk_uniqueness`, in the module `FKUniqPerEdge`, which also
+treats the pairs of vertices that are not edges.
 
 ## ii. Key results
 
 - `fuc_isMonotoneCouplingFun_of_dominated` : stochastic domination of mass functions gives a
   monotone coupling.
 - `fuc_dominated` : the free restriction is dominated by the wired one.
-- `fuc_fk_uniqueness` : countable-exception uniqueness on increasing box events, given
-  `fuc_HomogeneousFreeEnergyData`.
+- `fuc_HomogeneousFreeEnergyData` : the densities of the edges of `Λ_N` as one-sided derivatives
+  of one convex function.
 
 ## iii. Table of contents
 
 - A. Mass functions of finite pushforwards
 - B. Monotone couplings from stochastic domination
 - C. Box restrictions of the infinite-volume measures
-- D. Uniqueness from free-energy data
+- D. Free-energy data
 
 ## iv. References
 
@@ -269,44 +271,25 @@ lemma fuc_hmono (d N : ℕ) (eb : Sym2 (boxVerts d N)) :
   exact wiredEdgeDensity_q2_monotoneOn d N eb (fsc_logistic_mem_Ioo t1)
     (fsc_logistic_mem_Ioo t2) (fsc_logistic_strictMono.monotone hle)
 
-/-! ## D. Uniqueness from free-energy data -/
+/-! ## D. Free-energy data -/
 
-/-- There is a convex `g` whose right and left derivatives at `t` are the wired and free `q = 2`
-edge
-densities at `p = logistic(t)`, for every edge of `Λ_N`.
--/
+/-- There is a convex `g : ℝ → ℝ` such that, for each nearest-neighbour edge `e'` of `Λ_N` and
+each real `t`, the wired and free `q = 2` infinite-volume densities of `e'` at
+`p = exp t / (1 + exp t)` are the right and left derivatives of `g` at `t`. If `Λ_N` has no edges,
+this always holds. -/
 def fuc_HomogeneousFreeEnergyData (d N : ℕ) : Prop :=
   ∃ g : ℝ → ℝ, ConvexOn ℝ univ g
-    ∧ (∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+    ∧ (∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
         wiredEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) = pressureRightDeriv g t)
-    ∧ (∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+    ∧ (∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
         freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) = pressureLeftDeriv g t)
 
-/-- Given `fuc_HomogeneousFreeEnergyData`, the free and wired `q = 2` measures agree on every
-increasing event of `Λ_N` for all but countably many `t`.
--/
-lemma fuc_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N))
-    (hdata : fuc_HomogeneousFreeEnergyData d N) :
-    {t : ℝ | ∃ A : Set (ConfigSpace (Sym2 (boxVerts d N))), IsIncreasing A ∧
-        eventMassProb (fuc_freeMass d N t) A
-          ≠ eventMassProb (fuc_wiredMass d N t) A}.Countable := by
-  obtain ⟨g, hg, hwired, hfree⟩ := hdata
-  choose P hP using fuc_hcoup d N
-  exact fud_countable_phi_ne_of_homogeneous
-    (fun t => fuc_freeMass d N t) (fun t => fuc_wiredMass d N t) eb P hP
-    (a := pressureLeftDeriv g) (b := pressureRightDeriv g) (g := g)
-    (fuc_hmono d N eb)
-    hg
-    (fun e' t => by rw [fuc_edgeMargProb_free]; exact hfree e' t)
-    (fun e' t => by rw [fuc_edgeMargProb_wired]; exact hwired e' t)
-    (fun _ => rfl)
-    (fun _ => rfl)
-
 lemma fuc_homogeneousData_imp_fsc (d N : ℕ) (eb : Sym2 (boxVerts d N))
+    (heb : eb ∈ (boxGraph d N).edgeFinset)
     (hdata : fuc_HomogeneousFreeEnergyData d N) :
     fsc_FreeEnergyData d N eb := by
   obtain ⟨g, hg, hwired, hfree⟩ := hdata
-  exact ⟨g, hg, fun t => hwired eb t, fun t => hfree eb t⟩
+  exact ⟨g, hg, hwired eb heb, hfree eb heb⟩
 
 end FK
 

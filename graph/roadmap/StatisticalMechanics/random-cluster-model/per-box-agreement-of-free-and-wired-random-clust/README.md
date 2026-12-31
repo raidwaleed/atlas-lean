@@ -45,7 +45,6 @@
 - [Every lattice edge has the wired $q = 2$ density of $\{0, e_1\}$](rot-wired-edge-const.md)
 - [All box edges have the same free $q = 2$ density](rot-free-rotation-residue.md)
 - [All box edges have the same wired $q = 2$ density](rot-wired-rotation-residue.md)
-- [Free growing-box collapse at $q = 2$](ubd-free-growing-box-collapse.md)
 - [Free $q = 2$ edge density lies in $[0, 1]$](ubd-free-edge-density-mem-icc.md)
 - [Nonnegativity of wired FK edge marginals](ubd-edge-marg-prob-wired-fk-prob-nonneg.md)
 - [Wired FK edge marginals are at most one](ubd-edge-marg-prob-wired-fk-prob-le-one.md)

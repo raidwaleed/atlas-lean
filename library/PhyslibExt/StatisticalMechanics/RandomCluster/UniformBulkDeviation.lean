@@ -20,9 +20,11 @@ Fix `q = 2` and `p = e^t / (1 + e^t)`. A *uniform bulk deviation* bound says tha
 `Λ_n`, a bulk set of edges has marginals uniformly close to the infinite-volume density, with a
 vanishing boundary fraction (`ubd_FreeUniformBulkDeviation`, `ubd_WiredUniformBulkDeviation`).
 *Growing-box collapse* says that the average free edge density of `Λ_n` converges to the free
-infinite-volume density (`ubd_FreeGrowingBoxCollapse`). The file also records that edge marginals
-and edge densities lie in `[0, 1]` and that the average wired density is the average of the wired
-edge marginals.
+infinite-volume density (`ubd_FreeGrowingBoxCollapse`). Each of the three predicates compares with
+the infinite-volume densities of the nearest-neighbour edges of a fixed box `Λ_N`. Other pairs of
+vertices have density `1/2` for every `t` and are left out. The file also records that edge
+marginals and edge densities lie in `[0, 1]` and that the average wired density is the average of
+the wired edge marginals.
 
 ## ii. Key results
 
@@ -63,10 +65,12 @@ variable {d : ℕ}
 ## A. Growing-box collapse
 -/
 
-/-- Free growing-box collapse: for every edge `e'` of `Λ_N` and every `t`, the average free edge
-density of `Λ_n` converges to the free infinite-volume density of `e'`. -/
+/-- Free growing-box collapse at `q = 2`: for each nearest-neighbour edge `e'` of `Λ_N` and each
+real `t`, the average edge density of `Λ_n` at `t` under the free box measure converges as `n → ∞`
+to the free infinite-volume density of `e'` at `p = exp t / (1 + exp t)`. If `Λ_N` has no edges,
+there is no condition. -/
 def ubd_FreeGrowingBoxCollapse (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     Tendsto (fun n => fpd_avgDensity (boxGraph d n) t) atTop
       (𝓝 (freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t)))
 
@@ -159,11 +163,13 @@ def ubd_FreeUniformBulkDeviation (N : ℕ) : Prop :=
         (((boxGraph d n).edgeFinset.card - (In n).card : ℝ)) / (boxGraph d n).edgeFinset.card)
         atTop (𝓝 0)
 
-/-- Wired uniform bulk deviation: for every edge `e'` and `t`, each box `Λ_n` has a bulk edge set
-with wired marginals within `δ_n → 0` of the wired density of `e'`, and the non-bulk edge
-fraction tends to zero. -/
+/-- At `q = 2`, for each nearest-neighbour edge `e'` of `Λ_N` and each real `t`, the marginals at
+`p = exp t / (1 + exp t)` of the box measure with wired boundary on a set of edges of `Λ_n` differ
+from the wired infinite-volume density of `e'` by at most `δ_n ≥ 0`, where `δ_n → 0`. The fraction
+of edges outside that set tends to zero, counting it as zero in an edgeless box. If `Λ_N` has no
+edges, there is no condition. -/
 def ubd_WiredUniformBulkDeviation (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     ∃ (In : (n : ℕ) → Finset (Sym2 (boxVerts d n))) (δ : ℕ → ℝ),
       (∀ n, In n ⊆ (boxGraph d n).edgeFinset) ∧
       (∀ n, 0 ≤ δ n) ∧ Tendsto δ atTop (𝓝 0) ∧
