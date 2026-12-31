@@ -25,7 +25,7 @@ First find the place of the theorem in the two cited books, and compare its assu
 
 ## Related topics
 
-- [Regular conditional laws of a martingale-problem solution at a stopping time](regular-conditional-laws-of-a-martingale-problem.md)
+- [From a countable stopped-path test family to the full martingale problem](from-a-countable-stopped-path-test-family-to-the-full-martingale-problem.md)
 - [Strong Markov property of the Wright–Fisher diffusion with selection](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/strong-markov-wright-fisher-with-selection/README.md)
 
 ## Sources

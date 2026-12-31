@@ -17,7 +17,7 @@ Fix $d \ge 1$ and use the notation of the [Stroock–Varadhan martingale problem
 
 - [Well-posedness for continuous uniformly elliptic diffusion matrices without drift](well-posedness-continuous-elliptic-zero-drift.md)
 - [Girsanov's formula adds a bounded drift to a uniformly elliptic martingale problem](girsanov-adds-bounded-drift-to-elliptic-problem.md)
-- [Regular conditional laws of a martingale-problem solution at a stopping time](../../../markov-chains/martingale-problems/regular-conditional-laws-of-a-martingale-problem.md)
+- [Regular conditional laws of a martingale-problem solution at a stopping time](../../../markov-chains/martingale-problems/from-a-countable-stopped-path-test-family-to-the-full-martingale-problem.md)
 - [Well-posed martingale problems give strong Markov families](../../../markov-chains/martingale-problems/well-posed-martingale-problems-yield-strong-mark.md)
 
 ## Expansion
@@ -25,7 +25,7 @@ Fix $d \ge 1$ and use the notation of the [Stroock–Varadhan martingale problem
 A proof page must establish:
 
 - Item 1 from [well-posedness without drift](well-posedness-continuous-elliptic-zero-drift.md) and the [Girsanov transfer](girsanov-adds-bounded-drift-to-elliptic-problem.md), whose hypotheses hold with $\Lambda = \sup_{t, y} \|a(t, y)\|$.
-- Item 2: for $\mathbb P_{s, x}$-almost every $\omega$, $\mathbb Q_\omega$ solves the martingale problem for $(b, a)$ after time $\tau(\omega)$, starting from $\omega(\tau(\omega))$, by the [regular-conditional-law theorem](../../../markov-chains/martingale-problems/regular-conditional-laws-of-a-martingale-problem.md) applied to the space-time process $(t, X_t)$, whose generator adds $\partial_t$ to $L_t$. Uniqueness from item 1 then identifies it with $\mathbb P_{\tau(\omega), \omega(\tau(\omega))}$ on the paths after $\tau(\omega)$, as in [the strong Markov theorem for well-posed problems](../../../markov-chains/martingale-problems/well-posed-martingale-problems-yield-strong-mark.md).
+- Item 2: for $\mathbb P_{s, x}$-almost every $\omega$, $\mathbb Q_\omega$ solves the martingale problem for $(b, a)$ after time $\tau(\omega)$, starting from $\omega(\tau(\omega))$, by the [regular-conditional-law theorem](../../../markov-chains/martingale-problems/from-a-countable-stopped-path-test-family-to-the-full-martingale-problem.md) applied to the space-time process $(t, X_t)$, whose generator adds $\partial_t$ to $L_t$. Uniqueness from item 1 then identifies it with $\mathbb P_{\tau(\omega), \omega(\tau(\omega))}$ on the paths after $\tau(\omega)$, as in [the strong Markov theorem for well-posed problems](../../../markov-chains/martingale-problems/well-posed-martingale-problems-yield-strong-mark.md).
 
 ## Sources
 
