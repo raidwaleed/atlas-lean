@@ -172,32 +172,17 @@ theorem isPreflow_and_conserved_iff_isFeasibleFlow {c : Fin n → Fin n → ℕ}
       IsFeasibleFlow (fun u v => (c u v : ℝ)) s t (fun u v => (f u v : ℝ)) ∧
         (∑ u, f t u) ≤ ∑ u, f u t := by
   rw [isPreflow_iff]
+  unfold IsFeasibleFlow
+  beta_reduce
+  norm_cast
   constructor
   · rintro ⟨⟨hb, he⟩, hc⟩
-    refine ⟨⟨fun u v => ?_, fun u v => ?_, fun v hs ht => ?_⟩, he t hst.symm⟩
-    · change (0 : ℝ) ≤ (f u v : ℝ)
-      exact_mod_cast (hb u v).1
-    · change (f u v : ℝ) ≤ (c u v : ℝ)
-      exact_mod_cast (hb u v).2
-    · change (∑ u, (f u v : ℝ)) = ∑ u, (f v u : ℝ)
-      rw [← Int.cast_sum, ← Int.cast_sum, hc v hs ht]
+    exact ⟨⟨fun u v => (hb u v).1, fun u v => (hb u v).2, hc⟩, he t hst.symm⟩
   · rintro ⟨⟨hn, hb, hc⟩, he⟩
-    have hcons (v : Fin n) (hs : v ≠ s) (ht : v ≠ t) : (∑ u, f u v) = ∑ u, f v u := by
-      have hv := hc v hs ht
-      change (∑ u, (f u v : ℝ)) = ∑ u, (f v u : ℝ) at hv
-      rw [← Int.cast_sum, ← Int.cast_sum] at hv
-      exact_mod_cast hv
-    refine ⟨⟨fun u v => ⟨?_, ?_⟩, fun v hs => ?_⟩, hcons⟩
-    · have hv := hn u v
-      change (0 : ℝ) ≤ (f u v : ℝ) at hv
-      exact_mod_cast hv
-    · have hv := hb u v
-      change (f u v : ℝ) ≤ (c u v : ℝ) at hv
-      exact_mod_cast hv
-    · by_cases ht : v = t
-      · subst v
-        exact he
-      · exact (hcons v hs ht).ge
+    refine ⟨⟨fun u v => ⟨hn u v, hb u v⟩, fun v hs => ?_⟩, hc⟩
+    rcases eq_or_ne v t with rfl | ht
+    · exact he
+    · exact (hc v hs ht).ge
 
 /-- **Valid-labeling criterion.** For natural capacities `c` and arbitrary integer arc
 entries `f` on `Fin n`, the natural heights `h` are valid exactly when they are `n` at `s`,
@@ -232,12 +217,9 @@ theorem isLegalMove_push_iff {c : Fin n → Fin n → ℕ} {s t u v : Fin n} {f 
         ∀ i j, g i j = if (i, j) = (v, u) then f i j - cancel
           else if (i, j) = (u, v) then f i j + (d - cancel) else f i j := by
   constructor
-  · intro step
-    refine ⟨step.preflow, step.valid, step.active, ?_⟩
-    simpa only [edge_iff, residual] using step.update
-  · rintro ⟨hp, hv, ha, hu⟩
-    refine { preflow := hp, valid := hv, active := ha, update := ?_ }
-    simpa only [edge_iff, residual] using hu
+  · exact fun step => ⟨step.preflow, step.valid, step.active, by
+      simpa only [edge_iff, residual] using step.update⟩
+  · exact fun ⟨hp, hv, ha, hu⟩ => ⟨hp, hv, ha, by simpa only [edge_iff, residual] using hu⟩
 
 /-- **Amount and saturation of a legal push.** On a natural-capacity network on `Fin n`
 with integer arc entries and natural heights, if a push from `u` to `v` is legal, its amount
@@ -266,12 +248,9 @@ theorem isLegalMove_relabel_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f
         (∀ v, edge u v → h u ≠ h v + 1) ∧ (∀ v, v ≠ u → k v = h v) ∧
         ∃ v, edge u v ∧ k u = h v + 1 ∧ ∀ w, edge u w → h v ≤ h w := by
   constructor
-  · intro step
-    refine ⟨step.preflow, step.valid, step.active, ?_⟩
-    simpa only [edge_iff, residual] using step.update
-  · rintro ⟨hp, hv, ha, hu⟩
-    refine { preflow := hp, valid := hv, active := ha, update := ?_ }
-    simpa only [edge_iff, residual] using hu
+  · exact fun step => ⟨step.preflow, step.valid, step.active, by
+      simpa only [edge_iff, residual] using step.update⟩
+  · exact fun ⟨hp, hv, ha, hu⟩ => ⟨hp, hv, ha, by simpa only [edge_iff, residual] using hu⟩
 
 end
 
