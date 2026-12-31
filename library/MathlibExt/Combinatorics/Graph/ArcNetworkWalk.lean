@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Graph.ArcNetwork
 
+import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -67,16 +68,6 @@ def edgeVolume {P E : Type*} [Fintype P] [DecidableEq E] (edges : P → List E) 
     (e : E) : ℝ :=
   ∑ p, f p * ((edges p).count e : ℝ)
 
-private lemma count_cons_add {E : Type*} [DecidableEq E] (a : E) (l : List E) (e : E) :
-    ((List.count e (a :: l) : ℕ) : ℝ) =
-      (List.count e l : ℝ) + (if e = a then (1 : ℝ) else 0) := by
-  by_cases h : e = a
-  · subst h
-    rw [List.count_cons_self]
-    push_cast
-    rw [ite_eq_left rfl]
-  · rw [List.count_cons_of_ne (Ne.symm h), ite_eq_right h, add_zero]
-
 /-- The first arc of a nonempty valid walk leaves the origin. -/
 lemma arcWalk_tail_head {V E : Type*} {tail head : E → V} {o d : V} {a : E}
     {l : List E} (h : IsArcWalk tail head o d (a :: l)) : tail a = o :=
@@ -129,7 +120,7 @@ private lemma arcWalk_boundary_aux {V E : Type*} [Fintype V] [DecidableEq V] [Fi
       have hcount : (fun e => ((a :: l').count e : ℝ)) =
           (fun e => (l'.count e : ℝ)) + Pi.single a 1 := by
         funext e
-        simp [count_cons_add, Pi.single_apply]
+        simp [List.count_cons, Pi.single_apply, @eq_comm _ a e]
       rw [hcount, Matrix.mulVec_add, Pi.add_apply, ih (head a) d (walk_tail hl) v,
         Matrix.mulVec_single_one, ← arcWalk_tail_head hl]
       simp only [Matrix.col_apply, incidenceMatrix]
@@ -165,29 +156,11 @@ theorem incidenceMatrix_mulVec_edgeVolume {V E P : Type*} [Fintype V] [Decidable
     (f : P → ℝ) (v : V) :
     (incidenceMatrix tail head).mulVec (edgeVolume edges f) v =
       ∑ p, f p * ((if dest p = v then 1 else 0) - (if orig p = v then 1 else 0)) := by
-  have h2 : ∀ p, (∑ e,
-        (((if head e = v then (1 : ℝ) else 0) - (if tail e = v then 1 else 0)) *
-          ((List.count e (edges p) : ℕ) : ℝ))) =
-        (if dest p = v then (1 : ℝ) else 0) - (if orig p = v then 1 else 0) := by
-    intro p
-    simpa [Matrix.mulVec, dotProduct, incidenceMatrix] using
-      (IsArcWalk.incidenceMatrix_mulVec_count (hwalk p) v)
-  simp only [Matrix.mulVec, dotProduct, incidenceMatrix, edgeVolume]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro p _
-  have hfac : (∑ e,
-        (((if head e = v then (1 : ℝ) else 0) - (if tail e = v then 1 else 0)) *
-          (f p * ((List.count e (edges p) : ℕ) : ℝ)))) =
-        f p * (∑ e,
-          (((if head e = v then (1 : ℝ) else 0) - (if tail e = v then 1 else 0)) *
-            ((List.count e (edges p) : ℕ) : ℝ))) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro e _
-    ring
-  rw [hfac, h2 p]
+  have hvol : edgeVolume edges f = ∑ p, f p • (fun e => ((edges p).count e : ℝ)) :=
+    (Finset.sum_fn _ _).symm
+  rw [hvol, Matrix.mulVec_sum, Finset.sum_apply]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, arcWalk_boundary_aux _ _ _ (hwalk p)]
 
 /-! ### Walk construction and decomposition
 
@@ -221,31 +194,13 @@ theorem walk_append_mk {V E : Type*} {tail head : E → V} {o m d : V} {l1 l2 : 
     rw [List.append_eq_nil_iff] at hnil
     obtain ⟨rfl, rfl⟩ := hnil
     exact (h1e rfl).trans (h2e rfl)
-  · intro e he
-    cases l1 with
-    | nil =>
-        rw [List.nil_append] at he
-        exact (h2h e he).trans (h1e rfl).symm
-    | cons a rest =>
-        rw [List.cons_append, List.head?_cons, Option.mem_some] at he
-        rw [← he]
-        exact h1h a (by simp [List.head?_cons])
+  · by_cases h : l1 = []
+    · rwa [h, List.nil_append, h1e h]
+    rwa [List.head?_append_of_ne_nil _ h]
   · exact List.IsChain.append h1c h2c (fun x hx y hy => (h1t x hx).trans (h2h y hy).symm)
-  · intro e he
-    cases l2 with
-    | nil =>
-        rw [List.append_nil] at he
-        exact (h1t e he).trans (h2e rfl)
-    | cons b rest' =>
-        rw [List.getLast?_append] at he
-        cases hX : (b :: rest').getLast? with
-        | none =>
-            rw [List.getLast?_eq_none_iff] at hX
-            cases hX
-        | some x =>
-            rw [hX] at he
-            have he' : e ∈ (b :: rest').getLast? := by rw [hX]; exact he
-            exact h2t e he'
+  · by_cases h : l2 = []
+    · rwa [h, List.append_nil, ← h2e h]
+    rwa [List.getLast?_append_of_ne_nil _ h]
 
 /-- Prepending an arc leaving the origin to a walk out of its head gives a walk from the
 origin, when the arc meets the first arc of the walk. -/
