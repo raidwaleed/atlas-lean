@@ -10,4 +10,5 @@ These pages cover two residues of the quotient and its integrals on circles encl
 - [Residues of the exponential over sine at zero and $\pi$](exponential-over-sine-residues-at-zero-and-pi.md)
 - [Unit-circle integral of the exponential divided by sine](unit-circle-integral-of-the-exponential-divided-by-sine.md)
 - [Circle integral of the exponential divided by sine around $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-pi.md)
-- [Circle integral of the exponential divided by sine around zero and $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-zero-and-pi.md)
+- [Principal parts of exp divided by sine within the disk about two](principal-parts-of-exp-divided-by-sine-within-the-disk-about-two.md)
+- [Positive circle integral from the two sine principal parts](positive-circle-integral-from-the-two-sine-principal-parts.md)
