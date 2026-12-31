@@ -11,3 +11,5 @@ Mathematics Subject Classification (MSC2020): 91B51.
 - [New Keynesian DSGE models and determinacy](new-keynesian-dsge-and-determinacy/README.md)
 - [Heterogeneous agent models](heterogeneous-agent-models/README.md)
 - [Growth, OLG, heterogeneous agents and fluctuations](macro-growth-and-fluctuation-theorems/README.md)
+- [Growth, asset prices and policy under random shocks: core results](growth-asset-prices-and-policy-core-results.md)
+- [First-order perturbation of a rational expectations model in the size of the shocks](first-order-perturbation-in-the-size-of-the-shocks.md)
