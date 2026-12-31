@@ -27,14 +27,6 @@ The sequence $(\xi_t)$ satisfies **Phillips's Assumption 1** if:
 
 The source's claims beyond the statement above. Phillips notes that the conditions allow weakly dependent and heterogeneously distributed innovations, so that the integrated processes they generate include ARIMA$(p, 1, q)$ models under general conditions on the errors; that the summability condition (d) holds when $\alpha_m = O(m^{-\lambda})$ for some $\lambda > \beta / (\beta - 2)$; and that for a weakly stationary sequence $\Sigma$ is a series of autocovariance matrices whose convergence follows from (d) (Section 2, pp. 313–314, equation (3)). Bradley notes that the strong mixing condition was introduced by Rosenblatt (Section 2.1, p. 111).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. C. B. Phillips, "Understanding spurious regressions in econometrics", *Journal of Econometrics* 33:311–340, 1986, [doi:10.1016/0304-4076(86)90001-1](https://doi.org/10.1016/0304-4076(86)90001-1), Section 2, Assumption 1 and equation (3), pp. 313–314; author's copy: http://korora.econ.yale.edu/phillips/pubs/art/a044.pdf.

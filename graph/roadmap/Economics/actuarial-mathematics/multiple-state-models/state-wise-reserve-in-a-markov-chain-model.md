@@ -27,14 +27,6 @@ The source's claims beyond the statement above. The source takes one Markov chai
 
 This page's own choices: the state space is nonempty; $i > -1$, so that $v$ is defined; no payment is made after a horizon $n$, so that every sum is finite; and the chain is started in $s$ at date $\tau$, so that $V_\tau^s$ is defined for every state $s$, also for a state that a chain started at date $0$ reaches at date $\tau$ with probability zero.
 
-## Depends on
-
-- [Stochastic matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Sources
 
 - W. Hürlimann, "Biometric Solvency Risk for Portfolios of General Life Contracts (II) The Markov Chain Approach", in N. Banaitiene (ed.), *Risk Management: Current Issues and Challenges*, IntechOpen, 2012, Chapter 1, pp. 3–30, doi:10.5772/48374, <https://www.intechopen.com/chapters/38969>: Section 3, pp. 6–7 (state space, payment functions with $a_{jj} = 0$, benefit and premium split with $\pi_j(k) \ge 0$, flat interest rate, equations (11) to (15) for the transition probabilities, the cash flow, the prospective loss and the state-wise reserve); Section 7.2, pp. 21–22 (payments of an $n$-year contract, ending at date $n$).

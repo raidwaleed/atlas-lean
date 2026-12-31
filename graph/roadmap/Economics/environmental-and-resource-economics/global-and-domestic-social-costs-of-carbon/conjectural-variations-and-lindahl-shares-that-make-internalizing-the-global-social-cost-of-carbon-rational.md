@@ -8,14 +8,6 @@ In the setting of [global and domestic social costs of carbon](global-and-domest
 
 This is the source's Section 4.1, equation (9) and its footnote 11.
 
-## Depends on
-
-- [Global and domestic social costs of carbon in efficient and Nash emissions](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md)
-
-## Proof depends on
-
-None beyond the page linked under Depends on.
-
 ## Sources
 
 - M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource Economists* 5(3):673–694, 2018, <https://doi.org/10.1086/697241>; version of record (author-hosted copy of the published article): Section 4.1, equation (9) and footnote 11, printed pp. 681–683.

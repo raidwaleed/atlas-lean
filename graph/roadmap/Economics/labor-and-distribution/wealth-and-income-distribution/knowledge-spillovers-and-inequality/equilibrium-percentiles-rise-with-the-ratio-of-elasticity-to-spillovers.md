@@ -7,14 +7,6 @@ In the [growth model with copying from leaders](growth-with-copying-from-leaders
 2. for every $p \in [0, 1)$, the percentile $z^p$ depends on $(\varepsilon, \beta)$ only through $a$ and is strictly increasing in $a$;
 3. consequently, for fixed $\varepsilon$, every percentile $z^p$, and in particular the lower end $z_m$ of the support, is strictly decreasing in $\beta$: stronger spillovers raise inequality; and for fixed $\beta$, every percentile is strictly increasing in $\varepsilon$.
 
-## Depends on
-
-- [Growth with copying from leaders](growth-with-copying-from-leaders.md)
-
-## Proof depends on
-
-The proof is not yet broken down into graph pages; see Expansion.
-
 ## Expansion
 
 The proof is not yet broken down into graph pages; it needs:

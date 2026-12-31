@@ -36,14 +36,6 @@ The alternative plans face the equilibrium prices in every state at date 1. So t
 
 The page assumes condition 2. The source lists only social feasibility, that the plans 'given date 0 decisions, respect each consumer's budget set at every state s at date 1 at the given equilibrium prices', and deliveries equal to 'the minimum of the promise and the value of collateral'; its proof uses condition 2.
 
-## Depends on
-
-- [Economy with collateralized securities](economy-with-collateralized-securities.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Geanakoplos and W. R. Zame, "Collateral equilibrium, I: a basic framework", *Economic Theory* 56:443–492, 2014, <https://doi.org/10.1007/s00199-013-0797-4>: Section 7, Theorem 4 (constrained efficiency) and its proof, and the discussion after it, p. 485, with the budget sets of Section 2.6 and Assumption 3, pp. 450–451.

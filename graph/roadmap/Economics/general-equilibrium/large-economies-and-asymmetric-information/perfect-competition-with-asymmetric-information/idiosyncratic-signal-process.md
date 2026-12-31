@@ -15,15 +15,6 @@ Let $G^0 = \{g_1, \dots, g_M\}$ be a finite set and $F : I \times T \to G^0$ a p
 
 Condition 1 says that misreporting one's own signal changes the derived signals of only a null set of agents. The process $F(i, t) = t_i$ satisfies condition 1 with $A_i = I \setminus \{i\}$, which has $\lambda(A_i) = 1$ because the atomless measure $\lambda$ gives the single point $i$ measure zero.
 
-## Depends on
-
-- [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-fubini-extension.md)
-- [Essential pairwise independence](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-ess-pairwise-indep.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Y. Sun and N. C. Yannelis, "Perfect competition in asymmetric information economies: compatibility of efficiency and incentives", *Journal of Economic Theory* 134:175–194, 2007, <https://doi.org/10.1016/j.jet.2006.03.001>: Section 2 (agents, states, signals and the conditional Fubini extensions), Section 3.1 (Definitions 2 and 3) and Section 3.2 (Definition 4). Condition 2 is the source's "essentially pairwise independent conditioned on $\tilde s$", which its Appendix (Definition 7) defines exactly as essential pairwise independence on

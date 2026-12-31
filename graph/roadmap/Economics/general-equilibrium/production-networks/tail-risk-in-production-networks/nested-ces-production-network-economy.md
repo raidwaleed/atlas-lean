@@ -10,14 +10,6 @@ A *competitive equilibrium* is a set of prices $P_1, \dots, P_N$ and wage $W$ an
 
 Section 2.1 of the source derives a recursion for log prices and a formula for log GDP, and its Lemma 1 describes the limit of log prices under large shocks; this page states no such result.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 2 (the production functions (1), preferences (2), the competitive equilibrium and the price recursion (3)–(4)) and Section 3.1 (the polar representation (5) and Lemma 1). Locators are to the published article: pages 2093–2095.

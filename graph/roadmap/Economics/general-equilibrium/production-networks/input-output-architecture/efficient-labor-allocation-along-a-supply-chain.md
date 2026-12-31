@@ -10,14 +10,6 @@ the infinite product being understood through the series of logarithms, which co
 
 In the source (page 570), this is the planner's problem for a single supply chain, which the source uses to show that every countably stable equilibrium is efficient.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 2.4, the discussion of efficiency after Proposition 1. Page 570.

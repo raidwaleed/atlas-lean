@@ -18,14 +18,6 @@ With the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.m
 
     has $g'(a) < 0$ at every $a > 0$ with $(r + \sigma)/\lambda_1 > f(a)/a$.
 
-## Depends on
-
-- [Urn-ball hiring and employment probabilities](urn-ball-hiring-and-employment-probabilities.md)
-
-## Proof depends on
-
-The proof is not yet broken down into graph pages; see Expansion.
-
 ## Expansion
 
 The proof is not yet broken down into graph pages; it needs:

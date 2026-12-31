@@ -22,14 +22,6 @@ and the term $l = k$ comes from the factor $F(x)$ in $f(x)$. The substitution $u
 
 $$\Pr(k^\ast = k) = \int_0^\infty e^{-Q u}\, du = \frac{1}{Q} = \frac{e^{v_k/\sigma}}{\sum_{l} e^{v_l/\sigma}}. \qquad \blacksquare$$
 
-## Depends on
-
-- [Gumbel CDF](../../../../Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Acemoglu and P. D. Azar, "Endogenous production networks", *Econometrica* 88(1):33–82, 2020, <https://doi.org/10.3982/ECTA15899>: Appendix A, the proof of Lemma 4, which refers to the derivation of these probabilities in Lemma 1 of McFadden (1973), p. 79.
