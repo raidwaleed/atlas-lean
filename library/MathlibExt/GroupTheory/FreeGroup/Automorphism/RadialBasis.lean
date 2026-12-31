@@ -34,12 +34,13 @@ namespace MathlibExt.GroupTheory.FreeGroupAutomorphism.Internal.Punctures
 
 open Multiplicative
 
-/-- A basis of the kernel of the abelianization by conjugates of the commutator over the points of
-`ℤ²`, on which the square of `β` acts, up to an inner automorphism, through the square of an affine
-permutation of `ℤ²`. The linear part `A` of the action of `β` on `ℤ²` has no nonzero periodic
-vectors, and `β` sends the commutator to a conjugate of the commutator or of its inverse by an
-element over the translation part `offset`. -/
-private structure Radial (β : MulAut F) where
+-- A basis of the kernel of the abelianization by conjugates of the commutator over the points of
+-- `ℤ²`, on which the square of `β` acts, up to an inner automorphism, through the square of an
+-- affine permutation of `ℤ²`. The linear part `A` of the action of `β` on `ℤ²` has no nonzero
+-- periodic vectors, and `β` sends the commutator to a conjugate of the commutator or of its inverse
+-- by an element over the translation part `offset`.
+@[nolint docBlame]
+public structure Radial (β : MulAut F) where
   /-- The action of `β` on `ℤ²`. -/
   A : MulAut Deck
   equiv : ∀ w, pos (β w) = A (pos w)
@@ -82,8 +83,8 @@ private theorem kernel_inner {β : MulAut F} (R : Radial β) (u : F) (hu : pos u
     simp only [map_mul, map_inv, hr]
     group
 
-/- An injective endomorphism of `ℤ²` is invertible up to multiplication by a positive integer. -/
-private theorem dilate (L : Deck →* Deck) (hi : Function.Injective L) :
+-- An injective endomorphism of `ℤ²` is invertible up to multiplication by a positive integer.
+public theorem dilate (L : Deck →* Deck) (hi : Function.Injective L) :
     ∃ d : ℕ, 0 < d ∧ ∃ B : Deck →* Deck, (∀ z, L (B z) = z ^ d) ∧ (∀ z, B (L z) = z ^ d) := by
   let a := (L (point 1 0)).1.toAdd
   let b := (L (point 0 1)).1.toAdd
@@ -117,14 +118,15 @@ private theorem dilate (L : Deck →* Deck) (hi : Function.Injective L) :
     rw [h, point_pow, ← hs']; congr 1 <;> ring
   exact ⟨Δ.natAbs, Int.natAbs_pos.mpr hn, B, hB, fun z => hi (by rw [hB, map_pow])⟩
 
-/- The endomorphism `z ↦ A z / z` of `ℤ²`. -/
-private def displacement (A : MulAut Deck) : Deck →* Deck := A.toMonoidHom / MonoidHom.id _
+-- The endomorphism `z ↦ A z / z` of `ℤ²`.
+@[expose, nolint docBlame]
+public def displacement (A : MulAut Deck) : Deck →* Deck := A.toMonoidHom / MonoidHom.id _
 
-/- The values of the displacement. -/
-private theorem displacement_apply (A : MulAut Deck) (z : Deck) : displacement A z = A z / z := rfl
+-- The values of the displacement.
+public theorem displacement_apply (A : MulAut Deck) (z : Deck) : displacement A z = A z / z := rfl
 
-/- If `A` fixes only the trivial point, the displacement is injective. -/
-private theorem displacement_inj {A : MulAut Deck} (h : ∀ z, A z = z → z = 1) :
+-- If `A` fixes only the trivial point, the displacement is injective.
+public theorem displacement_inj {A : MulAut Deck} (h : ∀ z, A z = z → z = 1) :
     Function.Injective (displacement A) := by
   exact (injective_iff_map_eq_one _).mpr fun z hz => h z (div_eq_one.mp hz)
 
@@ -140,8 +142,12 @@ private theorem edgeRead_repeat {G : Type} [Group G] {f : Fin 2 → Deck → G} 
 private def digit (d : ℕ) (x : ℤ) := (x % d).toNat
 /- The number of multiples of `d` passed by a unit step. -/
 private def cross (d : ℕ) (x : ℤ) := (x + 1) / d - x / d
-/- The integral part of the quotient of a point by `d`. -/
-private def floorDeck (d : ℕ) (z : Deck) := point (z.1.toAdd / d) (z.2.toAdd / d)
+-- The integral part of the quotient of a point by `d`.
+@[expose, nolint docBlame]
+public def floorDeck (d : ℕ) (z : Deck) := point (z.1.toAdd / d) (z.2.toAdd / d)
+-- The remainders of the coordinates modulo `d`, for positive `d`.
+@[nolint docBlame]
+public def corner (d : ℕ) (z : Deck) := point (digit d z.1.toAdd) (digit d z.2.toAdd)
 
 private theorem digit_lt {d : ℕ} (hd : 0 < d) (x : ℤ) : digit d x < d := by
   have := Int.emod_lt_of_pos x (show (0 : ℤ) < d by omega)
@@ -149,6 +155,18 @@ private theorem digit_lt {d : ℕ} (hd : 0 < d) (x : ℤ) : digit d x < d := by
 
 private theorem digit_cast {d : ℕ} (hd : 0 < d) (x : ℤ) : (digit d x : ℤ) = x % d :=
   Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
+
+-- A point is its remainder plus `d` times the integral part of its quotient by `d`.
+public theorem coord_split {d : ℕ} (hd : 0 < d) (z : Deck) :
+    z = corner d z * (floorDeck d z) ^ d := by
+  unfold corner floorDeck
+  rw [point_pow, pnt_mul, digit_cast hd, digit_cast hd, Int.emod_add_mul_ediv,
+    Int.emod_add_mul_ediv]; rfl
+
+-- Remainders are invariant under translations by multiples of `d`.
+public theorem corner_mul (d : ℕ) (z r : Deck) : corner d (z * r ^ d) = corner d z := by
+  simp only [corner, digit, Prod.fst_mul, Prod.snd_mul, Prod.pow_fst, Prod.pow_snd, toAdd_mul,
+    toAdd_pow, nsmul_eq_mul, Int.add_mul_emod_self_left]
 
 private theorem cross_period {d : ℕ} (hd : 0 < d) (x y : ℤ) :
     cross d (x + d * y) = cross d x := by
@@ -651,7 +669,7 @@ private theorem dilated_basis {γ : MulAut F} {A : MulAut Deck}
   exact kernel_inner R s hs
 
 -- An automorphism without nonzero periodic vectors in the abelianization has a radial basis.
-private theorem radial_basis (β : MulAut F) (h : ExpandingPlane β) : Nonempty (Radial β) := by
+public theorem radial_basis (β : MulAut F) (h : ExpandingPlane β) : Nonempty (Radial β) := by
   obtain ⟨γ, he, ⟨A, hg, ha⟩, hc⟩ := normalized h
   obtain ⟨v, hv⟩ := nielsen _ _ he
   rw [hv]
@@ -659,9 +677,9 @@ private theorem radial_basis (β : MulAut F) (h : ExpandingPlane β) : Nonempty 
 
 end Radial
 
-/- The abelianization of the free group of rank two is `ℤ²` through `pos`, and the kernel of `pos`
-is the commutator subgroup. -/
-private theorem abelianization_deck : ∃ e : Group.Abelianization F ≃* Deck,
+-- The abelianization of the free group of rank two is `ℤ²` through `pos`, and the kernel of `pos`
+-- is the commutator subgroup.
+public theorem abelianization_deck : ∃ e : Group.Abelianization F ≃* Deck,
     (∀ w, e (Group.Abelianization.of w) = pos w) ∧ pos.ker = commutator F := by
   have ho (w : F) (h : pos w = 1) : Group.Abelianization.of w = 1 := by
     rw [abelian_read Group.Abelianization.of w, h]; simp
@@ -672,9 +690,9 @@ private theorem abelianization_deck : ∃ e : Group.Abelianization F ≃* Deck,
     fun w => rfl, le_antisymm (fun w hw => by rw [← Group.Abelianization.ker_of]; exact ho w hw)
       (Group.Abelianization.commutator_le_ker pos)⟩
 
-/- An automorphism whose positive powers fix modulo the commutator subgroup no element outside it
-acts on `ℤ²` without nonzero periodic vectors. -/
-private theorem expanding_of_commutator {β : MulAut F}
+-- An automorphism whose positive powers fix modulo the commutator subgroup no element outside it
+-- acts on `ℤ²` without nonzero periodic vectors.
+public theorem expanding_of_commutator {β : MulAut F}
     (hβ : ∀ m : ℕ, 0 < m → ∀ w, w⁻¹ * (β ^ m) w ∈ commutator F → w ∈ commutator F) :
     ExpandingPlane β := by
   obtain ⟨e, he, hk⟩ := abelianization_deck

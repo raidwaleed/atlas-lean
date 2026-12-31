@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/profinite-and-topological-groups/conjugacy-separability/hyperbolic-rank-two-monodromy.md"}], "id": "af_b7cdef342311b6524803d083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.isConjugacySeparable_semidirectProduct_of_fin_two_hyperbolic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/profinite-and-topological-groups/conjugacy-separability/closed-twisted-classes-in-rank-two.md"}], "id": "af_43b584cec63a1bc71fb9865c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.exists_twisted_eq_of_fin_two"}}]}
