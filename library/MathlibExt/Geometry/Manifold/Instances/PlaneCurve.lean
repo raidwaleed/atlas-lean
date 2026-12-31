@@ -78,10 +78,7 @@ variable {f : ℂ × ℂ → ℂ}
 `(0, 1)`. -/
 private theorem clm_eq_zero_iff {𝕜 : Type*} [NontriviallyNormedField 𝕜] (φ : 𝕜 × 𝕜 →L[𝕜] 𝕜) :
     φ = 0 ↔ φ (1, 0) = 0 ∧ φ (0, 1) = 0 := by
-  refine ⟨fun h ↦ by simp [h], fun ⟨h₁, h₂⟩ ↦ ?_⟩
-  ext
-  · simpa using h₁
-  · simpa using h₂
+  simp [ContinuousLinearMap.prod_ext_iff, ContinuousLinearMap.ext_ring_iff]
 
 /-- **Nonsingularity in terms of partial derivatives.** Let `𝕜` be a nontrivially normed field. If
 `φ : 𝕜 × 𝕜 → 𝕜` is differentiable at `p`, then `fderiv 𝕜 φ p ≠ 0` if and only if one of the
@@ -373,31 +370,6 @@ section Polynomial
 
 open MvPolynomial
 
-/-- Differentiating a polynomial function in one variable gives the partial derivative. -/
-private theorem hasDerivAt_eval_update {σ : Type*} [DecidableEq σ] (P : MvPolynomial σ ℂ)
-    (v : σ → ℂ) (j : σ) :
-    HasDerivAt (fun t ↦ eval (Function.update v j t) P) (eval v (pderiv j P)) (v j) := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simpa using hasDerivAt_const (v j) a
-  | add p q hp hq =>
-    simp only [map_add]
-    exact hp.add hq
-  | mul_X p i hp =>
-    have hX : HasDerivAt (fun t ↦ Function.update v j t i) (Pi.single (M := fun _ ↦ ℂ) j 1 i)
-        (v j) := by
-      by_cases h : i = j
-      · subst h
-        simpa using hasDerivAt_id' (v i)
-      · simpa [Function.update_of_ne h, h] using hasDerivAt_const (v j) (v i)
-    have := hp.mul hX
-    simp only [map_mul, eval_X, pderiv_mul, pderiv_X, map_add]
-    convert this using 1
-    rw [Function.update_eq_self]
-    by_cases h : i = j
-    · subst h
-      simp
-    · simp [h]
-
 /-- The polynomial function `(z, w) ↦ P (z, w)` of a polynomial `P` in two variables. -/
 noncomputable def polynomialFun (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ) : ℂ :=
   eval ![p.1, p.2] P
@@ -411,70 +383,45 @@ theorem analyticAt_polynomialFun (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ)
     · exact analyticAt_snd
   exact AnalyticAt.aeval_mvPolynomial h P
 
+/-- For every complex polynomial `P` in two variables and every `p : ℂ × ℂ`, the polynomial function
+of `P` has Fréchet derivative `(h, k) ↦ a * h + b * k` at `p`, where `a` and `b` are the values at
+`p` of `pderiv 0 P` and `pderiv 1 P`. -/
+private theorem hasFDerivAt_polynomialFun (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ) :
+    HasFDerivAt (polynomialFun P) (eval ![p.1, p.2] (pderiv 0 P) • ContinuousLinearMap.fst ℂ ℂ ℂ +
+      eval ![p.1, p.2] (pderiv 1 P) • ContinuousLinearMap.snd ℂ ℂ ℂ) p := by
+  unfold polynomialFun
+  induction P using MvPolynomial.induction_on with
+  | C a =>
+    simp only [eval_C]
+    exact (hasFDerivAt_const a p).congr_fderiv (by ext <;> simp)
+  | add P Q hP hQ =>
+    simp only [map_add]
+    exact (hP.add hQ).congr_fderiv (by ext <;> simp)
+  | mul_X P i hP =>
+    simp only [map_mul, eval_X]
+    fin_cases i
+    · exact (hP.mul (hasFDerivAt_fst (𝕜 := ℂ))).congr_fderiv (by ext <;> simp [pderiv_X, mul_comm])
+    · exact (hP.mul (hasFDerivAt_snd (𝕜 := ℂ))).congr_fderiv (by ext <;> simp [pderiv_X, mul_comm])
+
 /-- **Nonsingular points of a plane curve.** The derivative of the polynomial function of `P` at
 `(z, w)` is nonzero exactly when one of the partial derivatives `pderiv 0 P` and `pderiv 1 P` does
 not vanish at `(z, w)`. -/
 theorem fderiv_polynomialFun_ne_zero_iff (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ) :
     fderiv ℂ (polynomialFun P) p ≠ 0 ↔
       eval ![p.1, p.2] (pderiv 0 P) ≠ 0 ∨ eval ![p.1, p.2] (pderiv 1 P) ≠ 0 := by
-  rw [fderiv_ne_zero_iff (analyticAt_polynomialFun P p).differentiableAt]
-  have h₀ := hasDerivAt_eval_update P ![p.1, p.2] 0
-  have h₁ := hasDerivAt_eval_update P ![p.1, p.2] 1
-  have e₀ : (fun z ↦ polynomialFun P (z, p.2)) =
-      fun t ↦ eval (Function.update ![p.1, p.2] 0 t) P := by
-    funext t
-    simp only [polynomialFun]
-    congr 2
-    funext i
-    fin_cases i <;> simp
-  have e₁ : (fun w ↦ polynomialFun P (p.1, w)) =
-      fun t ↦ eval (Function.update ![p.1, p.2] 1 t) P := by
-    funext t
-    simp only [polynomialFun]
-    congr 2
-    funext i
-    fin_cases i <;> simp
-  rw [e₀, e₁]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h₀ h₁
-  rw [h₀.deriv, h₁.deriv]
+  simp [(hasFDerivAt_polynomialFun P p).fderiv, clm_eq_zero_iff, imp_iff_not_or]
 
 /-- The partial derivative in the first variable: `fderiv ℂ (polynomialFun P) p (1, 0)` is the value
 of `pderiv 0 P` at `(z, w) = p`. -/
 theorem fderiv_polynomialFun_apply_fst (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ) :
     fderiv ℂ (polynomialFun P) p (1, 0) = eval ![p.1, p.2] (pderiv 0 P) := by
-  have h := HasFDerivAt.comp_hasDerivAt p.1
-    (analyticAt_polynomialFun P p).differentiableAt.hasFDerivAt
-    (HasDerivAt.prodMk (hasDerivAt_id p.1) (hasDerivAt_const p.1 p.2))
-  have h₀ := hasDerivAt_eval_update P ![p.1, p.2] 0
-  have e₀ : (polynomialFun P ∘ fun z ↦ (id z, p.2)) =
-      fun t ↦ eval (Function.update ![p.1, p.2] 0 t) P := by
-    funext t
-    simp only [Function.comp_apply, id, polynomialFun]
-    congr 2
-    funext i
-    fin_cases i <;> simp
-  rw [e₀] at h
-  simp only [Matrix.cons_val_zero] at h₀
-  simpa using h.unique h₀
+  simp [(hasFDerivAt_polynomialFun P p).fderiv]
 
 /-- The partial derivative in the second variable: `fderiv ℂ (polynomialFun P) p (0, 1)` is the
 value of `pderiv 1 P` at `(z, w) = p`. -/
 theorem fderiv_polynomialFun_apply_snd (P : MvPolynomial (Fin 2) ℂ) (p : ℂ × ℂ) :
     fderiv ℂ (polynomialFun P) p (0, 1) = eval ![p.1, p.2] (pderiv 1 P) := by
-  have h := HasFDerivAt.comp_hasDerivAt p.2
-    (analyticAt_polynomialFun P p).differentiableAt.hasFDerivAt
-    (HasDerivAt.prodMk (hasDerivAt_const p.2 p.1) (hasDerivAt_id p.2))
-  have h₁ := hasDerivAt_eval_update P ![p.1, p.2] 1
-  have e₁ : (polynomialFun P ∘ fun w ↦ (p.1, id w)) =
-      fun t ↦ eval (Function.update ![p.1, p.2] 1 t) P := by
-    funext t
-    simp only [Function.comp_apply, id, polynomialFun]
-    congr 2
-    funext i
-    fin_cases i <;> simp
-  rw [e₁] at h
-  simp only [Matrix.cons_val_one] at h₁
-  simpa using h.unique h₁
+  simp [(hasFDerivAt_polynomialFun P p).fderiv]
 
 variable (P : MvPolynomial (Fin 2) ℂ)
   (hP : ∀ p : ℂ × ℂ, polynomialFun P p = 0 →
