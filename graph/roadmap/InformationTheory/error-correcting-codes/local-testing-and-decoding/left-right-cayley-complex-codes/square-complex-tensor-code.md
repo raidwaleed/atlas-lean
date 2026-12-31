@@ -10,7 +10,9 @@ where $C_A \otimes C_B$ is the tensor code of $A \times B$ matrices whose column
 
 ## Depends on
 
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
+- [Square](square.md)
+- [Incident Squares Equiv](incident-squares-equiv.md)
 - [Sipser-Spielman expander codes](../../graph-based-and-expander-codes/sipser-spielman-expander-codes.md)
 
 ## Sources

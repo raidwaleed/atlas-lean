@@ -1,6 +1,6 @@
 # Spectral expansion of the two Cayley graphs implies square-complex expansion
 
-Let $X = \mathrm{Cay}^2(A, G, B)$ with $|A| = |B| = \Delta$ and suppose the Cayley graphs $\mathrm{Cay}(G, A)$ and $\mathrm{Cay}(G, B)$ are both $\lambda$-spectral expanders, i.e. all nontrivial eigenvalues of their adjacency matrices have absolute value at most $\lambda$. For $a \in A$ call two $A$-edges with label $\{a, a^{-1}\}$ parallel when they are opposite sides of a square; crossing the square $\{g, ag, gb, agb\}$ sends $\{g, ag\}$ to $\{gb, agb\}$. The graph of parallel edges with label $\{a, a^{-1}\}$ is $\Delta$-regular and isomorphic to $\mathrm{Cay}(G, B)$, or to its quotient by left multiplication by $a$ when $a^2 = 1$, so every eigenvalue of its random-walk operator $M^{\parallel}_{\{a, a^{-1}\}}$ other than $1$ is at most $\lambda/\Delta$; symmetrically for $B$-edges and $\mathrm{Cay}(G, A)$.
+Let $X = \mathrm{Cay}^2(A, G, B)$ with $|A| = |B| = \Delta$ and suppose the Cayley graphs $\mathrm{Cay}(G, A)$ and $\mathrm{Cay}(G, B)$ are both $\lambda$-spectral expanders, i.e. all nontrivial eigenvalues of their adjacency matrices have absolute value at most $\lambda$. For $a \in A$ call two $A$-edges with label $\{a, a^{-1}\}$ parallel when they are opposite sides of a square; crossing the square $[a, g, b]$ sends $\{g, ag\}$ to $\{gb, agb\}$. Here $[a,g,b]$ denotes the class of $(a,g,b)$ under the re-rootings $(a,g,b)\mapsto(a^{-1},ag,b)$ and $(a,g,b)\mapsto(a,gb,b^{-1})$. The graph of parallel edges with label $\{a, a^{-1}\}$, with one edge for each such square, is $\Delta$-regular and isomorphic to $\mathrm{Cay}(G, B)$, or to its quotient by left multiplication by $a$ when $a^2 = 1$, so every eigenvalue of its random-walk operator $M^{\parallel}_{\{a, a^{-1}\}}$ other than $1$ is at most $\lambda/\Delta$; symmetrically for $B$-edges and $\mathrm{Cay}(G, A)$.
 
 Consequently the parallel walk mixes on squares. Let $X^{\sigma}(1)$ be the set of edges with label $\sigma$, let $M^{\parallel}$ act on functions $f : X(1) \to \mathbb{R}$ as $M^{\parallel}_\sigma$ on each $X^{\sigma}(1)$ (move from an edge, through a uniformly random square containing it, to the opposite edge), and let
 
@@ -20,7 +20,8 @@ Identify the edge $\{g, ag\}$ with $g$; it is the only presentation with this $a
 
 ## Depends on
 
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
+- [Square](square.md)
 
 ## Proof depends on
 

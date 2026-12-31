@@ -14,7 +14,7 @@ Given $f$, replace each local view by its nearest tensor codeword; vertices whos
 
 - [The local tester of a left-right Cayley complex code](lr-local-tester.md)
 - [Agreement testability and robustness of tensor codes](agreement-testability-tensor.md)
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
 - [Tensor codes on the squares of a left-right Cayley complex](square-complex-tensor-code.md)
 
 ## Proof depends on
