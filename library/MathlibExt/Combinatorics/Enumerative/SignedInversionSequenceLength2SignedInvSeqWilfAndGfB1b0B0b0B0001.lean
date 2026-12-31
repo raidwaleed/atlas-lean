@@ -585,81 +585,33 @@ private noncomputable def specialEquiv (n : ℕ) : Special n ≃ Proper n where
 
 private theorem special_card (n : ℕ) : Nat.card (Special n) + 1 = 2 ^ n := by
   classical
-  have hp (s : Finset (Fin n)) : s.card < n ↔ s ≠ Finset.univ := by
-    have hs : s.card ≤ n := by simpa using Finset.card_le_card (Finset.subset_univ s)
-    constructor
-    · intro h he
-      simp [he] at h
-    · intro h
-      by_contra! hc
-      have he : s = Finset.univ := Finset.eq_of_subset_of_card_le (Finset.subset_univ s)
-        (by simpa using hc)
-      exact h he
-  have he := Nat.card_congr (Equiv.sumCompl
-    (fun s : Finset (Fin n) => s ≠ Finset.univ))
-  have hc : Nat.card {s : Finset (Fin n) // ¬s ≠ Finset.univ} = 1 := by
-    simp only [not_not]
-    rw [Nat.card_eq_one_iff_unique]
-    exact ⟨⟨fun a b => Subtype.ext (a.property.trans b.property.symm)⟩,
-      ⟨⟨Finset.univ, rfl⟩⟩⟩
-  have ht : Nat.card {s : Finset (Fin n) // s ≠ Finset.univ} = Nat.card (Proper n) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun s => (hp s).symm)
-  rw [Nat.card_sum, ht, hc] at he
-  have hv : Nat.card (Finset (Fin n)) = 2 ^ n := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_finset, Fintype.card_fin]
-  rw [hv] at he
-  rw [Nat.card_congr (specialEquiv n)]
-  exact he
-
-private theorem clean_first {n : ℕ} (w : Clean (n + 1)) : (w.val.val 0).2 = false := by
-  apply Bool.eq_false_iff.mpr
-  intro h
-  have hp := w.property.2 0 h
-  have hb := w.val.property.bound 0
-  change (w.val.val 0).1 ≤ 0 at hb
-  omega
-
-private theorem clean_nozero {n : ℕ} (w : Clean n) : ¬∃ k, w.val.val k = (0, true) := by
-  rintro ⟨k, hk⟩
-  have hp := w.property.2 k (by simp [hk])
-  simp [hk] at hp
+  have hs : Nat.card {s : Finset (Fin n) // ¬s = Finset.univ} = Nat.card (Special n) :=
+    Nat.card_congr ((Equiv.subtypeEquivRight fun s => by
+      simpa using (Finset.card_lt_iff_ne_univ s).symm).trans (specialEquiv n).symm)
+  have he := Nat.card_congr (Equiv.sumCompl fun s : Finset (Fin n) => s = Finset.univ)
+  rw [Nat.card_sum, hs] at he
+  simpa [add_comm] using he
 
 private noncomputable def splitB (n : ℕ) :
-    Word false (n + 1) ≃ Word false n ⊕ (Clean (n + 1) ⊕ Special n) := by
+    Word false (n + 1) ≃ Word false n ⊕ (Special n ⊕ Clean (n + 1)) := by
   classical
-  let f (w : Word false (n + 1)) : Word false n ⊕ (Clean (n + 1) ⊕ Special n) :=
-    if hb : (w.val 0).2 = true then Sum.inl ((firstBarEquiv n).symm ⟨w, hb⟩)
-    else if hz : ∃ k, w.val k = (0, true) then
-      Sum.inr (Sum.inr ⟨w, Bool.eq_false_iff.mpr hb, hz⟩)
-    else Sum.inr (Sum.inl ⟨w,
-      firstPlain_zero w (Bool.eq_false_iff.mpr hb),
-      fun i hi => Nat.pos_of_ne_zero (fun he => hz ⟨i, Prod.ext he hi⟩)⟩)
-  refine {
-    toFun := f
-    invFun := fun s => match s with
-      | Sum.inl w => ((firstBarEquiv n) w).val
-      | Sum.inr (Sum.inl w) => w.val
-      | Sum.inr (Sum.inr w) => w.val
-    left_inv := ?_
-    right_inv := ?_ }
-  · intro w
-    dsimp [f]
-    split_ifs with hb hz
-    · exact congrArg Subtype.val ((firstBarEquiv n).apply_symm_apply ⟨w, hb⟩)
-    · rfl
-    · rfl
-  · intro s
-    rcases s with w | (w | w)
-    · have hb : ((((firstBarEquiv n) w).val).val 0).2 = true :=
-        ((firstBarEquiv n) w).property
-      simp [f, hb]
-    · have hb : ¬(w.val.val 0).2 = true := by simp [clean_first w]
-      have hz := clean_nozero w
-      simp only [f, hb, ↓reduceDIte, hz]
-      rfl
-    · have hb : ¬(w.val.val 0).2 = true := by simp [w.property.1]
-      simp only [f, hb, ↓reduceDIte, w.property.2]
-      rfl
+  let firstBar (w : Word false (n + 1)) : Prop := (w.val 0).2 = true
+  let hasZero (w : Word false (n + 1)) : Prop := ∃ k, w.val k = (0, true)
+  have hs (w) : ¬firstBar w ∧ hasZero w ↔
+      (w.val 0).2 = false ∧ ∃ k, w.val k = (0, true) := by simp [firstBar, hasZero]
+  have hc (w) : ¬firstBar w ∧ ¬hasZero w ↔ (∀ i, (w.val i).2 = false → (w.val i).1 = 0) ∧
+      ∀ i, (w.val i).2 = true → 0 < (w.val i).1 := by
+    constructor
+    · rintro ⟨hb, hz⟩
+      exact ⟨firstPlain_zero w (Bool.eq_false_iff.mpr hb),
+        fun i hi => Nat.pos_of_ne_zero fun he => hz ⟨i, Prod.ext he hi⟩⟩
+    · rintro ⟨-, hp⟩
+      exact ⟨fun hb => (hp 0 hb).not_ge (w.property.bound 0),
+        fun ⟨k, hk⟩ => by simpa [hk] using hp k (by simp [hk])⟩
+  exact (Equiv.sumCompl firstBar).symm.trans (.sumCongr (firstBarEquiv n).symm
+    ((Equiv.sumCompl fun w : {w // ¬firstBar w} => hasZero w.val).symm.trans (.sumCongr
+      ((Equiv.subtypeSubtypeEquivSubtypeInter _ hasZero).trans (.subtypeEquivRight hs))
+      ((Equiv.subtypeSubtypeEquivSubtypeInter _ (¬hasZero ·)).trans (.subtypeEquivRight hc)))))
 
 private theorem recurrenceB (n : ℕ) :
     signedInvAvoidCount (patterns false) (n + 1) + 1 =
@@ -803,38 +755,19 @@ private theorem positive_card (n : ℕ) : Nat.card (Positive n) + 1 = catalan (n
 private noncomputable def splitC (n : ℕ) :
     Word true (n + 1) ≃ Word true n ⊕ ((Fin n → Bool) ⊕ Positive n) := by
   classical
-  let f (w : Word true (n + 1)) : Word true n ⊕ ((Fin n → Bool) ⊕ Positive n) :=
-    if hp : (w.val (Fin.last n)).2 = false then
-      Sum.inl ((plainLastEquiv n).symm ⟨w, hp⟩)
-    else if hz : (w.val (Fin.last n)).1 = 0 then
-      Sum.inr (Sum.inl ((zeroLastEquiv n).symm
-        ⟨w, Prod.ext hz (Bool.eq_true_of_ne_false hp)⟩))
-    else Sum.inr (Sum.inr ((positiveLastEquiv n) ⟨w, Nat.pos_of_ne_zero hz⟩))
-  refine {
-    toFun := f
-    invFun := fun s => match s with
-      | Sum.inl w => ((plainLastEquiv n) w).val
-      | Sum.inr (Sum.inl w) => ((zeroLastEquiv n) w).val
-      | Sum.inr (Sum.inr w) => ((positiveLastEquiv n).symm w).val
-    left_inv := ?_
-    right_inv := ?_ }
-  · intro w
-    dsimp [f]
-    split_ifs with hp hz
-    · exact congrArg Subtype.val ((plainLastEquiv n).apply_symm_apply ⟨w, hp⟩)
-    · exact congrArg Subtype.val ((zeroLastEquiv n).apply_symm_apply
-        ⟨w, Prod.ext hz (Bool.eq_true_of_ne_false hp)⟩)
-    · exact congrArg Subtype.val ((positiveLastEquiv n).symm_apply_apply
-        ⟨w, Nat.pos_of_ne_zero hz⟩)
-  · intro s
-    rcases s with w | (w | w)
-    · simp [f, appendPlain, plainLastEquiv, dropLast]
-    · simp [f, zeroLastEquiv]
-    · have hp : 0 < (((positiveLastEquiv n).symm w).val.val (Fin.last n)).1 :=
-        ((positiveLastEquiv n).symm w).property
-      have hb := lastPositive_bar ((positiveLastEquiv n).symm w).val hp (Fin.last n)
-      simp only [f, hb, Bool.true_eq_false, ↓reduceDIte, Nat.ne_of_gt hp]
-      simp
+  let lastPlain (w : Word true (n + 1)) : Prop := (w.val (Fin.last n)).2 = false
+  let lastZero (w : Word true (n + 1)) : Prop := (w.val (Fin.last n)).1 = 0
+  have hz (w) : ¬lastPlain w ∧ lastZero w ↔ w.val (Fin.last n) = (0, true) := by
+    simp [lastPlain, lastZero, Prod.ext_iff, and_comm]
+  have hp (w) : ¬lastPlain w ∧ ¬lastZero w ↔ 0 < (w.val (Fin.last n)).1 :=
+    ⟨fun h => Nat.pos_of_ne_zero h.2,
+      fun h => ⟨by simp [lastPlain, lastPositive_bar w h], h.ne'⟩⟩
+  exact (Equiv.sumCompl lastPlain).symm.trans (.sumCongr (plainLastEquiv n).symm
+    ((Equiv.sumCompl fun w : {w // ¬lastPlain w} => lastZero w.val).symm.trans (.sumCongr
+      (((Equiv.subtypeSubtypeEquivSubtypeInter _ lastZero).trans
+        (.subtypeEquivRight hz)).trans (zeroLastEquiv n).symm)
+      (((Equiv.subtypeSubtypeEquivSubtypeInter _ (¬lastZero ·)).trans
+        (.subtypeEquivRight hp)).trans (positiveLastEquiv n)))))
 
 private theorem recurrenceC (n : ℕ) :
     signedInvAvoidCount (patterns true) (n + 1) + 1 =
