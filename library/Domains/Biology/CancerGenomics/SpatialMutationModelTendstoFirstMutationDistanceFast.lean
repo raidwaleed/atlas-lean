@@ -11,7 +11,6 @@ module
 public import Domains.Biology.CancerGenomics.SpatialMutationModel
 
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.SetAlgebra
@@ -64,10 +63,13 @@ variable {E : Type*} [MeasurableSpace E]
 private def IsCounting (m : Measure E) : Prop :=
   ∀ B, MeasurableSet B → ∃ n : ℕ, m B = n
 
-private theorem IsCounting.isFiniteMeasure {m : Measure E} (hm : IsCounting m) :
-    IsFiniteMeasure m := by
-  obtain ⟨n, hn⟩ := hm univ .univ
-  exact ⟨by rw [hn]; exact ENNReal.natCast_lt_top n⟩
+/- Adding a point to a measure with values in `ℕ` keeps its values in `ℕ`. -/
+private theorem IsCounting.add_dirac {m : Measure E} (hm : IsCounting m) (q : E) :
+    IsCounting (m + Measure.dirac q) := fun B hB => by
+  obtain ⟨n, hn⟩ := hm B hB
+  by_cases h : q ∈ B
+  · exact ⟨n + 1, by simp [hn, hB, h]⟩
+  · exact ⟨n, by simp [hn, hB, h]⟩
 
 private theorem IsCounting.one_le {m : Measure E} (hm : IsCounting m) {B : Set E}
     (hB : MeasurableSet B) (h : m B ≠ 0) : 1 ≤ m B := by
@@ -79,46 +81,34 @@ private theorem IsCounting.one_le {m : Measure E} (hm : IsCounting m) {B : Set E
 private theorem IsCounting.exists_atom [MeasurableSpace.CountablySeparated E] {m : Measure E}
     (hm : IsCounting m) {Q : Set E} (hQ : MeasurableSet Q) (h : m Q ≠ 0) :
     ∃ q ∈ Q, m {q} ≠ 0 := by
-  classical
-  -- `A` is a measurable subset of `Q` of least positive mass `n`.
-  have hex : ∃ n : ℕ, n ≠ 0 ∧ ∃ A ⊆ Q, MeasurableSet A ∧ m A = n := by
-    obtain ⟨n, hn⟩ := hm Q hQ
-    exact ⟨n, by rintro rfl; exact h (by simpa using hn), Q, subset_rfl, hQ, hn⟩
-  obtain ⟨h0, A, hAQ, hA, hAn⟩ := Nat.find_spec hex
-  have hmin := fun j => Nat.find_min hex (m := j)
-  set n := Nat.find hex
-  have hAne : A.Nonempty := by
-    rw [nonempty_iff_ne_empty]
-    rintro rfl
-    rw [measure_empty] at hAn
-    exact h0 (by exact_mod_cast hAn.symm)
+  choose c hc using hm
+  -- `A` is a measurable subset of `Q` of least positive mass.
+  obtain ⟨⟨A, hA⟩, ⟨hAQ, hA0⟩, hmin⟩ :=
+    (measure fun B : {B // MeasurableSet B} => c B.1 B.2).wf.has_min
+      {B | B.1 ⊆ Q ∧ m B.1 ≠ 0} ⟨⟨Q, hQ⟩, subset_rfl, h⟩
+  have hle : ∀ B ⊆ A, MeasurableSet B → m B ≠ 0 → m A ≤ m B := fun B hBA hB hB0 => by
+    rw [hc A hA, hc B hB]
+    exact_mod_cast not_lt.1 (hmin ⟨B, hB⟩ ⟨hBA.trans hAQ, hB0⟩)
   -- By minimality every measurable set or its complement is null in `A`.
   have hsep : ∀ U, MeasurableSet U → U ∈ ae (m.restrict A) ∨ Uᶜ ∈ ae (m.restrict A) := by
     intro U hU
     simp only [mem_ae_iff, compl_compl, Measure.restrict_apply hU, Measure.restrict_apply hU.compl]
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨a, ha⟩ := hm (U ∩ A) (hU.inter hA)
-    obtain ⟨b, hb⟩ := hm (Uᶜ ∩ A) (hU.compl.inter hA)
-    have hab : a + b = n := by
-      have := measure_inter_add_sdiff (μ := m) A hU
-      rw [inter_comm A U, sdiff_eq, inter_comm A Uᶜ, ha, hb, hAn] at this
-      exact_mod_cast this
-    have ha0 : a ≠ 0 := by rintro rfl; exact hcon.2 (by simpa using ha)
-    have hb0 : b ≠ 0 := by rintro rfl; exact hcon.1 (by simpa using hb)
-    exact hmin a (by omega) ⟨ha0, U ∩ A, inter_subset_right.trans hAQ, hU.inter hA, ha⟩
+    by_contra! hcon
+    have h1 := add_le_add (hle _ inter_subset_right (hU.inter hA) hcon.2)
+      (hle _ inter_subset_right (hU.compl.inter hA) hcon.1)
+    rw [inter_comm U, inter_comm Uᶜ, ← sdiff_eq, measure_inter_add_sdiff A hU, hc A hA] at h1
+    rw [hc A hA] at hA0
+    norm_cast at h1 hA0
+    omega
   have hAmem : A ∈ ae (m.restrict A) := by
     rw [mem_ae_iff, Measure.restrict_apply hA.compl, compl_inter_self, measure_empty]
   have : HasCountableSeparatingOn E MeasurableSet A :=
     HasCountableSeparatingOn.mono (fun _ => id) (subset_univ A)
   obtain ⟨a, haA, ha⟩ := exists_mem_singleton_mem_of_mem_of_nonempty_of_forall_separating
-    MeasurableSet hAmem hAne hsep
-  refine ⟨a, hAQ haA, fun h1 => h0 ?_⟩
-  have h2 : m A ≤ m {a} + m.restrict A {a}ᶜ := by
-    rw [← Measure.restrict_apply_univ A]
-    exact (measure_univ_le_add_compl {a}).trans (add_le_add (Measure.restrict_le_self _) le_rfl)
-  rw [h1, mem_ae_iff.1 ha, add_zero, hAn] at h2
-  exact_mod_cast le_antisymm h2 zero_le
+    MeasurableSet hAmem (nonempty_of_measure_ne_zero hA0) hsep
+  refine ⟨a, hAQ haA, fun h1 => hA0 (measure_mono_null (fun x hx => ?_) (measure_union_null h1
+    (le_zero_iff.1 ((Measure.le_restrict_apply A {a}ᶜ).trans_eq (mem_ae_iff.1 ha)))))⟩
+  exact (em (x = a)).imp id fun h2 => ⟨h2, hx⟩
 
 /- Almost every configuration of a Poisson point process takes values in `ℕ`. -/
 private theorem ae_isCounting [MeasurableSpace.CountablyGenerated E] (ν : Measure E)
@@ -161,40 +151,28 @@ private theorem ae_isCounting [MeasurableSpace.CountablyGenerated E] (ν : Measu
     lift a to ℕ using by rintro rfl; exact hlt _ (by rw [← ha]; simp)
     exact ⟨a, by rw [← ha]; simp⟩
 
-/- The identity kernel on finite measures, extended by `0`. It is s-finite, so that evaluations
-of a random measure on sets that depend measurably on a parameter are measurable. -/
-private noncomputable def finPart : Kernel (Measure E) E where
-  toFun m := if m univ < ∞ then m else 0
-  measurable' := Measurable.ite (measurableSet_lt (Measure.measurable_coe .univ) measurable_const)
-    measurable_id measurable_const
+/- The identity kernel on measures with values in `ℕ`, extended by `0` when `m(E) ∉ ℕ`.
+It is s-finite, so that evaluations of a random measure on sets that depend measurably on a
+parameter are measurable. -/
+private noncomputable def finPart : Kernel (Measure E) E :=
+  Kernel.sum fun n : ℕ =>
+    { toFun := fun m => if m univ = n then m else 0
+      measurable' := .ite (Measure.measurable_coe .univ (measurableSet_singleton _)) measurable_id
+        measurable_const }
 
-private theorem finPart_apply (m : Measure E) [IsFiniteMeasure m] : finPart m = m :=
-  ite_eq_left (measure_lt_top m univ)
+private theorem finPart_apply {m : Measure E} (hm : IsCounting m) : finPart m = m := by
+  obtain ⟨n, hn⟩ := hm univ .univ
+  ext s hs
+  rw [finPart, Kernel.sum_apply' _ _ hs, tsum_eq_single n fun j hj => ?_]
+  · simp [hn]
+  · simp [hn, hj.symm]
 
 private instance instIsSFiniteKernelFinPart : IsSFiniteKernel (finPart (E := E)) := by
-  have hmeas : Measurable fun m : Measure E => ⌊(m univ).toReal⌋₊ :=
-    (Measure.measurable_coe .univ).ennreal_toReal.nat_floor
-  -- the restriction to the measures of total mass in `[n, n + 1)`
-  let κ : ℕ → Kernel (Measure E) E := fun n =>
-    { toFun := fun m => if m univ < ∞ ∧ ⌊(m univ).toReal⌋₊ = n then m else 0
-      measurable' := Measurable.ite ((measurableSet_lt (Measure.measurable_coe .univ)
-        measurable_const).inter (hmeas (measurableSet_singleton n))) measurable_id
-          measurable_const }
-  have hκ : ∀ n m, κ n m = if m univ < ∞ ∧ ⌊(m univ).toReal⌋₊ = n then m else 0 := fun _ _ => rfl
-  have hfin : ∀ n, IsFiniteKernel (κ n) := fun n => by
-    refine ⟨⟨ENNReal.ofReal (n + 1), ENNReal.ofReal_lt_top, fun m => ?_⟩⟩
-    rw [hκ]
-    split_ifs with h
-    · rw [← ENNReal.ofReal_toReal h.1.ne, ← h.2]
-      exact ENNReal.ofReal_le_ofReal (Nat.lt_floor_add_one _).le
-    · simp
-  have hsum : finPart = Kernel.sum κ := by
-    ext m s hs
-    rw [Kernel.sum_apply' _ _ hs, tsum_eq_single ⌊(m univ).toReal⌋₊ fun j hj => by
-      rw [hκ, ite_eq_right fun h => hj h.2.symm]; rfl, hκ]
-    simp [finPart]
-  rw [hsum]
-  infer_instance
+  refine Kernel.isSFiniteKernel_sum (hκs := fun n =>
+    @Kernel.IsFiniteKernel.isSFiniteKernel _ _ _ _ _ ⟨⟨n, ENNReal.natCast_lt_top n, fun m => ?_⟩⟩)
+  change (if m univ = n then m else 0) univ ≤ n
+  split_ifs with h
+  exacts [h.le, by simp]
 
 end Counting
 
@@ -267,13 +245,12 @@ private theorem eq_of_mem_isolated {x : A × Measure E} (hx : IsCounting x.2) (h
     (hq : q ∈ isolated S R τ ρ x) (hq0 : x.2 {q} ≠ 0) {z : E} (hz : (x.1, z) ∈ S)
     (hzq : τ z ≤ τ q + ρ) (hz0 : x.2 {z} ≠ 0) : z = q := by
   by_contra hne
-  have hfin := hx.isFiniteMeasure
   have h1 := hq.2
   have h2 : ({z} ∪ {q} : Set E) ⊆ {z | (x.1, z) ∈ S ∧ τ z ≤ τ q + ρ} := by
     rintro y (rfl | rfl)
     exacts [⟨hz, hzq⟩, ⟨hq.1.1, by linarith⟩]
   have h3 := measure_mono (μ := x.2) h2
-  rw [← finPart_apply x.2, h1, finPart_apply, measure_union (by simpa using hne)
+  rw [← finPart_apply hx, h1, finPart_apply hx, measure_union (by simpa using hne)
     (measurableSet_singleton q)] at h3
   have h4 := (add_le_add (hx.one_le (measurableSet_singleton z) hz0)
     (hx.one_le (measurableSet_singleton q) hq0)).trans h3
@@ -285,13 +262,12 @@ private theorem pick_spec {x : A × Measure E} (hx : IsCounting x.2) (hS : Measu
     (h : finPart x.2 (isolated S R τ ρ x) ≠ 0) :
     pick S R τ ρ x ∈ isolated S R τ ρ x ∧ x.2 {pick S R τ ρ x} = 1 ∧
       isolated S R τ ρ x =ᵐ[x.2] ({pick S R τ ρ x} : Set E) := by
-  have hfin := hx.isFiniteMeasure
   have hI := measurableSet_isolated_apply (ρ := ρ) hS hR hτ x
-  rw [finPart_apply] at h
+  rw [finPart_apply hx] at h
   obtain ⟨q, hq, hq0⟩ := hx.exists_atom hI h
   have hq1 : x.2 {q} = 1 := by
     refine le_antisymm ?_ (hx.one_le (measurableSet_singleton q) hq0)
-    rw [← hq.2, finPart_apply]
+    rw [← hq.2, finPart_apply hx]
     exact measure_mono (singleton_subset_iff.2 ⟨hq.1.1, by linarith⟩)
   have h1 : x.2 (isolated S R τ ρ x \ {q}) = 0 := by
     by_contra h2
@@ -302,7 +278,8 @@ private theorem pick_spec {x : A × Measure E} (hx : IsCounting x.2) (hS : Measu
   have hae : isolated S R τ ρ x =ᵐ[x.2] ({q} : Set E) := (ae_subset.2 h1).antisymm
     (ae_subset.2 (by rw [sdiff_eq_empty.2 (singleton_subset_iff.2 hq), measure_empty]))
   have h2 : pick S R τ ρ x = q := by
-    rw [pick, finPart_apply, setIntegral_congr_set hae, integral_singleton, measureReal_def, hq1]
+    rw [pick, finPart_apply hx, setIntegral_congr_set hae, integral_singleton, measureReal_def,
+      hq1]
     simp
   rw [h2]
   exact ⟨hq, hq1, hae⟩
@@ -314,7 +291,6 @@ private theorem isolated_inter_ne_zero_iff {x : A × Measure E} (hx : IsCounting
     {R' : Set (A × E)} :
     finPart x.2 (isolated S (R ∩ R') τ ρ x) ≠ 0 ↔
       finPart x.2 (isolated S R τ ρ x) ≠ 0 ∧ (x.1, pick S R τ ρ x) ∈ R' := by
-  have hfin := hx.isFiniteMeasure
   have hsub : isolated S (R ∩ R') τ ρ x = isolated S R τ ρ x ∩ {q | (x.1, q) ∈ R'} := by
     ext q
     simp only [isolated, mem_inter_iff, mem_ofPred_eq]
@@ -325,13 +301,13 @@ private theorem isolated_inter_ne_zero_iff {x : A × Measure E} (hx : IsCounting
       h (measure_mono_null (hsub ▸ inter_subset_left) h0)
     obtain ⟨-, -, hae⟩ := pick_spec hx hS hR hτ hρ h1
     refine ⟨h1, by_contra fun h2 => h ?_⟩
-    rw [finPart_apply]
+    rw [finPart_apply hx]
     refine measure_mono_null (fun z hz => ?_) (ae_subset.1 hae.subset)
     rw [hsub] at hz
     exact ⟨hz.1, fun hzq => h2 (mem_singleton_iff.1 hzq ▸ hz.2)⟩
   · rintro ⟨h1, h2⟩ h0
     obtain ⟨h3, h4, -⟩ := pick_spec hx hS hR hτ hρ h1
-    rw [finPart_apply] at h0
+    rw [finPart_apply hx] at h0
     refine one_ne_zero (h4.symm.trans (measure_mono_null (singleton_subset_iff.2 ?_) h0))
     rw [hsub]
     exact ⟨h3, h2⟩
@@ -368,11 +344,10 @@ private theorem poisson_isolated (ν : Measure E) [IsFiniteMeasure ν] (hS : Mea
     _ = ∫⁻ m, ∫⁻ q, h q m ∂m ∂poissonPointProcess ν := by
       refine lintegral_congr_ae ?_
       filter_upwards [ae_isCounting ν] with m hm
-      have hfin := hm.isFiniteMeasure
       rw [lintegral_indicator_one (measurableSet_isolated_apply hS hR hτ (a, m))]
       by_cases h0 : finPart m (isolated S R τ ρ (a, m)) = 0
       · rw [indicator_of_notMem (by simpa using h0)]
-        rw [finPart_apply] at h0
+        rw [finPart_apply hm] at h0
         exact h0.symm
       · obtain ⟨-, h1, hae⟩ := pick_spec (x := (a, m)) hm hS hR hτ hρ h0
         rw [indicator_of_mem h0, measure_congr hae, h1, Pi.one_apply]
@@ -390,10 +365,9 @@ private theorem poisson_isolated (ν : Measure E) [IsFiniteMeasure ν] (hS : Mea
         rw [indicator_of_mem (by exact hq), ← poisson_void ν hV, ← lintegral_indicator_one hV0]
         refine lintegral_congr_ae ?_
         filter_upwards [ae_isCounting ν] with m hm
-        have hfin := hm.isFiniteMeasure
         have hiff : q ∈ isolated S R τ ρ (a, m + Measure.dirac q) ↔ m V = 0 := by
           change (a, q) ∈ S ∩ R ∧ finPart (m + Measure.dirac q) V = 1 ↔ _
-          rw [finPart_apply, add_apply, Measure.dirac_apply' _ hV,
+          rw [finPart_apply (hm.add_dirac q), add_apply, Measure.dirac_apply' _ hV,
             indicator_of_mem (show q ∈ V from ⟨hq.1, by linarith⟩)]
           simp [hq.1, hq.2]
         by_cases h0 : m ∈ {m : Measure E | m V = 0}
@@ -417,8 +391,7 @@ private theorem measurableSet_cube (d : ℕ) (L : ℝ) : MeasurableSet (cube d L
 private theorem continuous_torusDist (L : ℝ) :
     Continuous fun p : (Fin d → ℝ) × (Fin d → ℝ) => torusDist L p.1 p.2 := by
   simp only [torusDist_eq]
-  refine Real.continuous_sqrt.comp (continuous_finsetSum _ fun i _ => ?_)
-  exact (continuous_norm.comp ((AddCircle.continuous_mk' L).comp (by fun_prop))).pow 2
+  fun_prop
 
 /- A ball of radius `r < L / 2` in the torus has the volume of a Euclidean ball. -/
 private theorem volume_torusBall {L : ℝ} (hL : 0 < L) (y : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r)
@@ -428,9 +401,7 @@ private theorem volume_torusBall {L : ℝ} (hL : 0 < L) (y : Fin d → ℝ) {r :
   let π : (Fin d → ℝ) → (Fin d → AddCircle L) := fun x i => (x i : AddCircle L)
   let A : Set (Fin d → AddCircle L) := {u | √(∑ i, ‖u i - (y i : AddCircle L)‖ ^ 2) ≤ r}
   let B : (Fin d → ℝ) → Set (Fin d → ℝ) := fun a => univ.pi fun i => Ioc (a i) (a i + L)
-  have hA : MeasurableSet A := measurableSet_le (Real.continuous_sqrt.comp
-    (continuous_finsetSum _ fun i _ => (continuous_norm.comp
-      ((continuous_apply i).sub continuous_const)).pow 2)).measurable measurable_const
+  have hA : MeasurableSet A := measurableSet_le (by fun_prop) measurable_const
   -- The ball can be measured in any cube of side `L`.
   have hB : ∀ a, volume (B a ∩ π ⁻¹' A) = (Measure.pi fun _ : Fin d => volume) A := fun a => by
     have hπ : MeasurePreserving π
@@ -560,13 +531,8 @@ private theorem poisson_step {L c H : ℝ} {S R : Set (SpaceTime d × SpaceTime 
     intro t ht
     have h0 : MeasurableSet {z : SpaceTime d | (p, z) ∈ S ∧ z.2 ≤ t} :=
       hSp.inter (measurableSet_le measurable_snd measurable_const)
-    have h1 : horizonIntensity d L c H {z | (p, z) ∈ S ∧ z.2 ≤ t} =
-        ∫⁻ q in {z | (p, z) ∈ S}, (Iic t).indicator 1 q.2 ∂horizonIntensity d L c H := by
-      rw [← lintegral_indicator_one h0, ← lintegral_indicator hSp]
-      refine lintegral_congr fun q => ?_
-      by_cases h2 : (p, q) ∈ S <;> by_cases h3 : q.2 ≤ t <;> simp [indicator_apply, h2, h3]
-    rw [measureReal_def, h1, setLIntegral_horizonIntensity hSp
-      (measurable_one.indicator measurableSet_Iic), setLIntegral_Icc_eq (a := p.2) (b := t)
+    rw [measureReal_def, ← setLIntegral_one, setLIntegral_horizonIntensity (f := fun _ => 1) h0
+      measurable_const, setLIntegral_Icc_eq (a := p.2) (b := t)
       (G := fun s => ENNReal.ofReal (l * unitBallVolume e * (s - p.2) ^ e))]
     · rw [lintegral_Icc_ofReal (by fun_prop) ht.1 fun s hs => by
         have := sub_nonneg.2 hs.1
@@ -582,12 +548,13 @@ private theorem poisson_step {L c H : ℝ} {S R : Set (SpaceTime d × SpaceTime 
       positivity
     · exact Icc_subset_Icc hp0 (ht.2.trans hH)
     · intro s hs
-      rw [indicator_of_mem (by exact hs.2), Pi.one_apply, mul_one]
-      exact hSv s ⟨hs.1, hs.2.trans ht.2⟩
+      simpa [hs.2] using hSv s ⟨hs.1, hs.2.trans ht.2⟩
     · intro s hs hs'
       rcases lt_or_ge s p.2 with h2 | h2
-      · exact mul_eq_zero_of_left (mul_eq_zero_of_right _ (hS0 s ⟨hs.1, h2⟩)) _
-      · rw [indicator_of_notMem fun h3 => hs' ⟨h2, h3⟩, mul_zero]
+      · have h3 : volume (cube d L ∩ {x | (p, x, s) ∈ S ∧ s ≤ t}) = 0 :=
+          measure_mono_null (inter_subset_inter_right _ fun _ hx => hx.1) (hS0 s ⟨hs.1, h2⟩)
+        simp [h3]
+      · simp [show ¬ s ≤ t from fun h3 => hs' ⟨h2, h3⟩]
   let f : ℝ → ℝ := fun s =>
     Real.exp (-(l * unitBallVolume e * (s + δ * θ - p.2) ^ (e + 1) / (e + 1)))
   calc poissonPointProcess (horizonIntensity d L c H)
@@ -649,17 +616,14 @@ private def window (d : ℕ) (w : ℝ) : Set (SpaceTime d × SpaceTime d) :=
 private def near (d : ℕ) (L r : ℝ) : Set (SpaceTime d × SpaceTime d) :=
   {y | torusDist L y.2.1 y.1.1 ≤ r}
 
-private theorem measurableSet_window (d : ℕ) (w : ℝ) : MeasurableSet (window d w) := by
-  have h1 : Measurable fun y : SpaceTime d × SpaceTime d => y.1.2 := by fun_prop
-  have h2 : Measurable fun y : SpaceTime d × SpaceTime d => y.2.2 := by fun_prop
-  exact (measurableSet_le h1 h2).inter (measurableSet_le h2 (h1.add_const w))
+private theorem measurableSet_window (d : ℕ) (w : ℝ) : MeasurableSet (window d w) :=
+  (measurableSet_le measurable_fst.snd measurable_snd.snd).inter
+    (measurableSet_le measurable_snd.snd (measurable_fst.snd.add_const w))
 
 private theorem measurable_torusDist_pair (d : ℕ) (L : ℝ) :
-    Measurable fun y : SpaceTime d × SpaceTime d => torusDist L y.2.1 y.1.1 := by
-  have h1 : Measurable fun y : SpaceTime d × SpaceTime d => (y.2.1, y.1.1) :=
-    (measurable_fst.comp measurable_snd).prodMk (measurable_fst.comp measurable_fst)
-  have h2 := (continuous_torusDist (d := d) L).measurable.comp h1
-  exact h2
+    Measurable fun y : SpaceTime d × SpaceTime d => torusDist L y.2.1 y.1.1 :=
+  (continuous_torusDist L).measurable.comp (f := fun y : SpaceTime d × SpaceTime d =>
+    (y.2.1, y.1.1)) (by fun_prop)
 
 private theorem measurableSet_near (d : ℕ) (L r : ℝ) : MeasurableSet (near d L r) :=
   measurableSet_le (measurable_torusDist_pair d L) measurable_const
@@ -671,10 +635,8 @@ private theorem measurableSet_region (d : ℕ) (L a : ℝ) (i : ℕ) :
   cases i with
   | zero => exact h1
   | succ i =>
-    have h2 : Measurable fun y : SpaceTime d × SpaceTime d => y.1.2 := by fun_prop
-    have h3 : Measurable fun y : SpaceTime d × SpaceTime d => y.2.2 := by fun_prop
-    exact h1.inter ((measurableSet_le h2 h3).inter
-      (measurableSet_le (measurable_torusDist_pair d L) ((h3.sub h2).const_mul a)))
+    exact h1.inter ((measurableSet_le measurable_fst.snd measurable_snd.snd).inter (measurableSet_le
+      (measurable_torusDist_pair d L) ((measurable_snd.snd.sub measurable_fst.snd).const_mul a)))
 
 /- The step awaiting the first mutation: its rate is constant, as in dimension `0`. -/
 private theorem poisson_step_zero {L a c H θ K δ : ℝ} (hL : 0 < L) (hc : 0 < c)
@@ -933,23 +895,26 @@ section Law
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
 
-omit [IsProbabilityMeasure P] in
-/- The `i`-th point of the chain depends only on the configurations before the `i`-th. -/
-private theorem measurable_chain_iSup {L a : ℝ} {w ρ : ℕ → ℝ}
-    {M : ℕ → Ω → Measure (SpaceTime d)} (i : ℕ) :
-    @Measurable Ω (SpaceTime d) (⨆ l ∈ Iio i, MeasurableSpace.comap (M l) inferInstance) _
-      fun ω => chain d L a w ρ (fun l => M l ω) i := by
+/- The `i`-th point of the chain is a measurable function of the configurations before the
+`i`-th. -/
+private theorem exists_measurable_chain_eq (d : ℕ) (L a : ℝ) (w ρ : ℕ → ℝ) (i : ℕ) :
+    ∃ g : (Finset.range i → Measure (SpaceTime d)) → SpaceTime d, Measurable g ∧
+      ∀ m, chain d L a w ρ m i = g fun l => m l := by
   induction i with
-  | zero => exact @measurable_const _ _ _ (_) _
+  | zero => exact ⟨fun _ => 0, measurable_const, fun _ => rfl⟩
   | succ i ih =>
-    have h1 := ih.mono (biSup_mono (f := fun l => MeasurableSpace.comap (M l) inferInstance)
-      fun l (hl : l < i) => (hl.trans (Nat.lt_succ_self i) : l < i + 1)) le_rfl
-    have h2 : @Measurable Ω (Measure (SpaceTime d))
-        (⨆ l ∈ Iio (i + 1), MeasurableSpace.comap (M l) inferInstance) _ (M i) :=
-      (comap_measurable (M i)).mono (le_iSup₂ (f := fun l (_ : l ∈ Iio (i + 1)) =>
-        MeasurableSpace.comap (M l) inferInstance) i (Nat.lt_succ_self i)) le_rfl
-    exact (measurable_pick (measurableSet_region d L a i) (measurableSet_window d _)
-      measurable_snd).comp (@Measurable.prodMk _ _ _ _ _ (_) _ _ h1 h2)
+    obtain ⟨g, hg, h⟩ := ih
+    refine ⟨fun m => pick (region d L a i) (window d (w i)) Prod.snd (ρ i)
+      (g fun l => m ⟨l, by grind⟩, m ⟨i, by simp⟩), (measurable_pick (measurableSet_region d L a i)
+        (measurableSet_window d _) measurable_snd).comp ((hg.comp (by fun_prop)).prodMk
+          (by fun_prop)), fun m => by rw [chain, h]⟩
+
+/- Every point of the chain is a measurable function of the sequence of configurations. -/
+private theorem measurable_chain (d : ℕ) (L a : ℝ) (w ρ : ℕ → ℝ) (i : ℕ) :
+    Measurable fun m => chain d L a w ρ m i := by
+  obtain ⟨g, hg, h⟩ := exists_measurable_chain_eq d L a w ρ i
+  simp only [h]
+  exact hg.comp (by fun_prop)
 
 /- Let `T` be an event for the `i`-th point of the chain and the `i`-th configuration. If it has the
 same probability `q` for almost every fixed value of the point, it has probability `q`. -/
@@ -959,14 +924,12 @@ private theorem measure_chain_eq {L a : ℝ} {w ρ : ℕ → ℝ} {M : ℕ → �
     (h : ∀ᵐ ω ∂P, P.map (M i) {m | (chain d L a w ρ (fun l => M l ω) i, m) ∈ T} = q) :
     P {ω | (chain d L a w ρ (fun l => M l ω) i, M i ω) ∈ T} = q := by
   have hY : Measurable fun ω => chain d L a w ρ (fun l => M l ω) i :=
-    (measurable_chain_iSup i).mono (iSup₂_le fun l _ => (hM l).comap_le) le_rfl
+    (measurable_chain d L a w ρ i).comp (measurable_pi_iff.2 hM)
   have hindep : IndepFun (fun ω => chain d L a w ρ (fun l => M l ω) i) (M i) P := by
-    rw [IndepFun_iff_Indep]
-    refine indep_of_indep_of_le_right (indep_of_indep_of_le_left
-      (indep_iSup_of_disjoint (fun l => (hM l).comap_le) hind.iIndep (S := Iio i) (T := {i})
-        (by simp)) (measurable_chain_iSup i).comap_le) ?_
-    exact le_iSup₂ (f := fun l (_ : l ∈ ({i} : Set ℕ)) =>
-      MeasurableSpace.comap (M l) inferInstance) i rfl
+    obtain ⟨g, hg, h⟩ := exists_measurable_chain_eq d L a w ρ i
+    simp only [h]
+    exact (hind.indepFun_finset (Finset.range i) {i} (by simp) hM).comp hg
+      (measurable_pi_apply ⟨i, by simp⟩)
   have : IsProbabilityMeasure (P.map (M i)) :=
     (Measure.isProbabilityMeasure_map_iff (hM i).aemeasurable).2 inferInstance
   have h2 := Measure.map_apply (μ := P) (hY.prodMk (hM i)) hT
@@ -1021,6 +984,15 @@ private theorem exists_measurable_version {L H : ℝ} (hL : 0 < L) (hH : 0 < H) 
   filter_upwards [ae_of_ae_map (hae i).measurable_mk.aemeasurable h1, (hae i).ae_eq_mk]
     with ω h2 h3
   exact ⟨h2, h3.symm⟩
+
+/- If almost every outcome of `A` outside `bad` lies in `B`, and `P(bad) ≤ b`, then
+`P(A) ≤ P(B) + b` for the probability measure `P`. -/
+private theorem measureReal_le_add {A B bad : Set Ω} {b : ℝ}
+    (hbad : P.real bad ≤ b) (h : ∀ᵐ ω ∂P, ω ∉ bad → ω ∈ A → ω ∈ B) : P.real A ≤ P.real B + b := by
+  refine le_trans (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_))
+    ((measureReal_union_le B bad).trans (add_le_add le_rfl hbad))
+  filter_upwards [h] with ω hω hA
+  exact or_iff_not_imp_right.2 fun hωb => hω hωb hA
 
 /- Bounds for the law of `D_{j,k}` on a torus of fixed size: up to the probability that some step
 fails, it is the law `stepProb` of the distance in a single step, at a slightly different
@@ -1090,9 +1062,8 @@ private theorem chain_bounds (hd : 1 ≤ d) {L a : ℝ} (hL : 0 < L) (ha : 0 < a
       refine h1.2.2.trans ?_
       nlinarith [h2.2]
   have hmeas : ∀ i, MeasurableSet {ω | Succeeds d L a w ρ (fun l => M l ω) i} := fun i =>
-    measurableSet_preimage ((((measurable_chain_iSup i).mono
-      (iSup₂_le fun l _ => (hM l).comap_le) le_rfl)).prodMk (hM i))
-      (measurableSet_finPart_isolated_ne_zero (measurableSet_region d L a i)
+    measurableSet_preimage (((measurable_chain d L a w ρ i).comp (measurable_pi_iff.2 hM)).prodMk
+      (hM i)) (measurableSet_finPart_isolated_ne_zero (measurableSet_region d L a i)
         (measurableSet_window d _) measurable_snd)
   -- the event that some step fails
   let bad : Set Ω := ⋃ i ∈ Finset.range k, {ω | Succeeds d L a w ρ (fun l => M l ω) i}ᶜ
@@ -1112,23 +1083,13 @@ private theorem chain_bounds (hd : 1 ≤ d) {L a : ℝ} (hL : 0 < L) (ha : 0 < a
       (p ω j, p ω (j + 1)) ∈ near d L (r * (a * θ j))} = stepProb d K (δ j) r := by
     rw [measureReal_def, hnear j hj hjk r hr, ENNReal.toReal_ofReal (stepProb_nonneg _ hK.le hr)]
   rw [← hnearj, sub_le_iff_le_add]
-  constructor
-  · refine le_trans (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_))
-      ((measureReal_union_le _ bad).trans (add_le_add le_rfl hbad))
-    filter_upwards [hdist] with ω hω h1
-    by_cases hωb : ω ∈ bad
-    · exact Or.inr hωb
-    · have h2 : torusDist L (p ω (j + 1)).1 (p ω j).1 ≤ r * (a * θ j) := h1.2
-      refine Or.inl (?_ : _ ≤ _)
-      linarith [(abs_le.1 (hω hωb).2).2]
-  · refine le_trans (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_))
-      ((measureReal_union_le _ bad).trans (add_le_add le_rfl hbad))
-    filter_upwards [hdist] with ω hω h1
-    by_cases hωb : ω ∈ bad
-    · exact Or.inr hωb
-    · have h2 : mutationDistance L a (fun i => atoms (η i ω)) j k ≤ (r - δ j) * (a * θ j) := h1
-      refine Or.inl ⟨(hω hωb).1, (?_ : _ ≤ _)⟩
-      linarith [(abs_le.1 (hω hωb).2).1]
+  constructor <;> refine measureReal_le_add hbad (hdist.mono fun ω hω hωb h1 => ?_)
+  · have h2 : torusDist L (p ω (j + 1)).1 (p ω j).1 ≤ r * (a * θ j) := h1.2
+    change mutationDistance _ _ _ _ _ ≤ _
+    linarith [(abs_le.1 (hω hωb).2).2]
+  · have h2 : mutationDistance L a (fun i => atoms (η i ω)) j k ≤ (r - δ j) * (a * θ j) := h1
+    refine ⟨(hω hωb).1, (?_ : _ ≤ _)⟩
+    linarith [(abs_le.1 (hω hωb).2).1]
 
 end Law
 
@@ -1207,11 +1168,11 @@ private theorem kappa_pow {i N : ℕ} (hα : 0 < α N) (hμ : 0 < μ N i) :
 private theorem kappa_pos {i N : ℕ} (hα : 0 < α N) (hμ : 0 < μ N i) : 0 < kappa d α μ i N :=
   Real.rpow_pos_of_pos (by positivity) _
 
-private theorem tendsto_zero_of_pow {x : ℕ → ℝ} (n : ℕ) (hx : ∀ N, 0 ≤ x N)
+private theorem tendsto_zero_of_pow {x : ℕ → ℝ} (n : ℕ) (hx : ∀ᶠ N in atTop, 0 ≤ x N)
     (h : Tendsto (fun N => x N ^ (n + 1)) atTop (𝓝 0)) : Tendsto x atTop (𝓝 0) := by
   have h1 := h.rpow_const (p := ((n + 1 : ℕ) : ℝ)⁻¹) (Or.inr (by positivity))
   rw [Real.zero_rpow (by positivity)] at h1
-  exact h1.congr fun N => Real.pow_rpow_inv_natCast (hx N) (Nat.succ_ne_zero n)
+  exact h1.congr' (hx.mono fun N hN => Real.pow_rpow_inv_natCast hN (Nat.succ_ne_zero n))
 
 /- The time scale of the `i`-th step: `1 / (N μ_1)` for the first mutation, `κ_{i+1}` later. -/
 private noncomputable def scale (d : ℕ) (α : ℕ → ℝ) (μ : ℕ → ℕ → ℝ) (N i : ℕ) : ℝ :=
@@ -1231,13 +1192,8 @@ private theorem tendsto_scale_succ_div (hα : ∀ N, 0 < α N) (hμ : ∀ N i, 1
     (hsep : ∀ i, 2 ≤ i → MuchLess (fun N => μ N i) (fun N => μ N (i + 1)))
     (hsweep : MuchGreater (fun N => μ N 2) (sweepThreshold d α μ)) (i : ℕ) :
     Tendsto (fun N => scale d α μ N (i + 1) / scale d α μ N i) atTop (𝓝 0) := by
-  have hnn : ∀ N i, 0 ≤ scale d α μ N i := fun N i => by
-    rw [scale]
-    split_ifs
-    · have := hμ N 1 le_rfl
-      positivity
-    · exact (kappa_pos (hα N) (hμ N _ (by omega))).le
-  refine tendsto_zero_of_pow d (fun N => div_nonneg (hnn N _) (hnn N _)) ?_
+  refine tendsto_zero_of_pow d ((eventually_gt_atTop 0).mono fun (N : ℕ) hN =>
+    (div_pos (scale_pos hα hμ hN _) (scale_pos hα hμ hN _)).le) ?_
   rcases Nat.eq_zero_or_pos i with rfl | hi
   · refine hsweep.inv_tendsto_atTop.congr' ?_
     filter_upwards [eventually_gt_atTop 0] with N hN
