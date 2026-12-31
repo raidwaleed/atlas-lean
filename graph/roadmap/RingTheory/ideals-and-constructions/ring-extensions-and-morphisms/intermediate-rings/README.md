@@ -5,3 +5,6 @@ The set of rings lying between two commutative rings: minimal extensions, extens
 Mathematics Subject Classification (MSC2020): 13B02.
 
 - [Extensions of commutative rings and intermediate rings: core results](core-results.md)
+- [Intermediate rings of a finite power of a field and partitions](intermediate-rings-of-a-power-of-a-field.md)
+- [Prime ideals of rings of the form D + M](prime-ideals-of-rings-d-plus-m.md)
+- [Noetherian pullbacks of commutative rings along a surjection](noetherian-pullbacks-along-a-surjection.md)
