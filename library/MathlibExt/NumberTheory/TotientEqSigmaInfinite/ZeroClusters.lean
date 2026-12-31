@@ -55,14 +55,19 @@ noncomputable def zeroCount (r : ℕ) (σ U : ℝ) : ℕ :=
 
 open Finset Real
 
+private lemma finite_disc_zeros {r : ℕ} [hr : NeZero r] {χ : DirichletCharacter ℂ r}
+    (hχ : χ ≠ 1) {c : ℂ} (hc : 1 ≤ c.re) {R : ℝ} (hR : 0 < R) :
+    {z | z ∈ Metric.closedBall c R ∧ χ.LFunction z = 0}.Finite := by
+  have ha : AnalyticOnNhd ℂ χ.LFunction (Metric.closedBall c (2 * R)) := fun z _ =>
+    (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
+  simpa only [two_mul, add_self_div_two] using zeros_closedBall_finite (by positivity) ha
+    (χ.LFunction_ne_zero_of_one_le_re (Or.inl hχ) hc)
+
 /-- For every nonprincipal Dirichlet character `χ` of nonzero modulus and real `σ, T`,
 the set `lZeros χ σ T` is finite. -/
 lemma lZeros_finite {r : ℕ} [NeZero r] {χ : DirichletCharacter ℂ r}
     (hχ : χ ≠ 1) (σ T : ℝ) : (lZeros χ σ T).Finite := by
-  have hn := χ.LFunction_ne_zero_of_one_le_re (Or.inl hχ) (by simp : 1 ≤ (1 : ℂ).re)
-  have ha : AnalyticOnNhd ℂ χ.LFunction (Metric.closedBall 1 (2 * (1 + |T|))) :=
-    fun z _ => (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
-  apply (zeros_closedBall_finite (by positivity) ha hn).subset
+  apply (finite_disc_zeros hχ (c := 1) (by simp) (R := 1 + |T|) (by positivity)).subset
   rintro z ⟨-, hp, hlt, hi, hz⟩
   refine ⟨?_, hz⟩
   rw [Metric.mem_closedBall, dist_eq_norm]
@@ -197,21 +202,15 @@ private noncomputable def discZeros {r : ℕ} [NeZero r] (χ : DirichletCharacte
 
 private lemma disc_finite {r : ℕ} [NeZero r] {χ : DirichletCharacter ℂ r} (hχ : χ ≠ 1)
     (t R : ℝ) (hR : 0 < R) : (discZeros χ t R).Finite := by
-  have ha : AnalyticOnNhd ℂ χ.LFunction (Metric.closedBall (centre t) (2 * R)) := fun z _ =>
-    (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
-  have hn := χ.LFunction_ne_zero_of_one_le_re (Or.inl hχ)
-    (show 1 ≤ (centre t).re by rw [centre_re]; norm_num)
-  simpa only [discZeros, two_mul, add_self_div_two] using
-    zeros_closedBall_finite (by positivity) ha hn
+  exact finite_disc_zeros hχ (c := centre t) (by rw [centre_re]; norm_num) hR
 
-private lemma local_geometry {d t : ℝ} (hd : 0 < d) (hd' : d ≤ 1 / 1000)
-    {z : ℂ} (h₁ : 1 - d ≤ z.re) (h₂ : z.re < 1) (h₃ : |z.im - t| ≤ d) :
-    z ∈ Metric.closedBall (centre t) (1 / 2) := by
+private lemma mem_centre_ball {t R : ℝ} {z : ℂ}
+    (hre : z.re ≤ 1 + 1 / 16) (h : 1 + 1 / 16 - z.re + |z.im - t| ≤ R) :
+    z ∈ Metric.closedBall (centre t) R := by
   rw [Metric.mem_closedBall, dist_eq_norm]
   refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-  rw [Complex.sub_re, Complex.sub_im, centre_re, centre_im,
-    abs_of_nonpos (show z.re - (1 + 1 / 16) ≤ 0 by linarith)]
-  linarith
+  rwa [Complex.sub_re, Complex.sub_im, centre_re, centre_im, abs_sub_comm,
+    abs_of_nonneg (sub_nonneg.mpr hre)]
 
 private lemma local_kernel {s z : ℂ} {d : ℝ} (hd : 0 < d) (hs : s.re = 1 + d)
     (hz : z.re < 1) (n : ℕ) :
@@ -246,11 +245,9 @@ private lemma local_disc_count : ∃ H : ℝ, 0 < H ∧ ∀ {T d : ℝ}, 2 ≤ T
   have hs : s.re = 1 + d := by simp [s]
   have hi : s.im = t := by simp [s]
   have hs0 : s ∈ Metric.closedBall (centre t) (1 / 4) := by
-    rw [Metric.mem_closedBall, dist_eq_norm]
-    refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-    rw [Complex.sub_re, Complex.sub_im, centre_re, centre_im, hs, hi, sub_self, abs_zero,
-      add_zero, abs_le]
-    constructor <;> linarith
+    apply mem_centre_ball (by linarith)
+    rw [hi, sub_self, abs_zero]
+    linarith
   have hn (z : ℂ) (hz : 1 ≤ z.re) := χ.LFunction_ne_zero_of_one_le_re (Or.inl hχ) hz
   have hmain := hC' χ.LFunction (centre t) 1 (exp (A * log T)) one_pos
     (fun z _ => (DirichletCharacter.differentiable_LFunction hχ).analyticAt z)
@@ -345,6 +342,13 @@ private lemma disc_count : ∃ K : ℝ, 0 < K ∧ ∀ {T : ℝ}, 2 ≤ T → ∀
     log_exp] at hJ
   exact hJ.trans_eq (by ring)
 
+private lemma sum_le_of_card_le {α : Type*} {s : Finset α} {f : α → ℝ} {N B : ℝ}
+    (hs : (s.card : ℝ) ≤ N) (hB : 0 ≤ B) (hf : ∀ i ∈ s, f i ≤ B) :
+    ∑ i ∈ s, f i ≤ N * B := by
+  refine (sum_le_card_nsmul s f B hf).trans ?_
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right hs hB
+
 private lemma right_count : ∃ K : ℝ, 0 < K ∧ ∀ {T : ℝ}, 2 ≤ T → ∀ (r : ℕ) [NeZero r],
     (r : ℝ) ≤ T → ∀ (χ : DirichletCharacter ℂ r), χ ≠ 1 → ∀ Z : Finset ℂ,
     (∀ z ∈ Z, 1 / 2 ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T) →
@@ -354,60 +358,41 @@ private lemma right_count : ∃ K : ℝ, 0 < K ∧ ∀ {T : ℝ}, 2 ≤ T → �
   refine ⟨17 * K, by positivity, ?_⟩
   intro T hT r _ hrT χ hχ Z hz
   have ht : 0 < T := by linarith
-  have hl := log_nonneg (show 1 ≤ T by linarith)
   let J := range (⌊16 * T⌋₊ + 1)
   let bin (z : ℂ) : ℕ := ⌊8 * (z.im + T)⌋₊
   have hbin (z) (h : z ∈ Z) : bin z ∈ J := by
     apply mem_range.mpr
     exact Nat.lt_succ_of_le (Nat.floor_mono (by linarith [(abs_le.mp (hz z h).2.2).2]))
-  rw [← sum_fiberwise_of_maps_to hbin]
-  calc
-    _ ≤ ∑ _k ∈ J, K * log T := by
-      refine sum_le_sum fun k h => ?_
-      let t := (k : ℝ) / 8 - T
-      have hkt : (k : ℝ) ≤ 16 * T := (Nat.cast_le.mpr
-        (Nat.le_of_lt_succ (mem_range.mp h))).trans (Nat.floor_le (by positivity))
-      have hkt' : |t| ≤ T := by
-        unfold t
-        rw [abs_le]
-        constructor <;> linarith [Nat.cast_nonneg (α := ℝ) k]
-      have hd := hk hT r hrT χ hχ t hkt'
-      let D := (disc_finite hχ t (3 / 4) (by norm_num)).toFinset
-      let Y := Z.filter (fun z => bin z = k)
-      let F (z : ℂ) := ((analyticOrderAt χ.LFunction z).toNat : ℝ)
-      calc
-        _ = ∑ z ∈ Y.filter (fun z => χ.LFunction z = 0), F z := by
-          symm
-          refine sum_subset (filter_subset _ _) fun z hz' hn => ?_
-          have hn' : χ.LFunction z ≠ 0 := fun h0 => hn (mem_filter.mpr ⟨hz', h0⟩)
-          have ha := (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
-          simp [F, ha.analyticOrderAt_eq_zero.mpr hn']
-        _ ≤ ∑ z ∈ D, F z := by
-          refine sum_le_sum_of_subset_of_nonneg ?_ (fun z _ _ => Nat.cast_nonneg _)
-          intro z h'
-          obtain ⟨hY, hzero⟩ := mem_filter.mp h'
-          obtain ⟨hZ, he⟩ := mem_filter.mp hY
-          obtain ⟨h1, h2, h3⟩ := hz z hZ
-          refine (Set.Finite.mem_toFinset _).mpr ⟨?_, hzero⟩
-          have hb : (k : ℝ) ≤ 8 * (z.im + T) ∧ 8 * (z.im + T) < k + 1 := by
-            rw [← he]
-            exact ⟨Nat.floor_le (by linarith [(abs_le.mp h3).1]), Nat.lt_floor_add_one _⟩
-          rw [Metric.mem_closedBall, dist_eq_norm]
-          refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-          rw [Complex.sub_re, Complex.sub_im, centre_re, centre_im,
-            abs_of_nonpos (show z.re - (1 + 1 / 16) ≤ 0 by linarith)]
-          unfold t
-          rw [abs_of_nonneg (show 0 ≤ z.im - ((k : ℝ) / 8 - T) by linarith)]
-          linarith
-        _ ≤ _ := hd
-    _ ≤ 17 * T * (K * T) := by
-      rw [sum_const, nsmul_eq_mul]
-      have hJ : (J.card : ℝ) ≤ 17 * T := by
-        rw [show J = range (⌊16 * T⌋₊ + 1) from rfl, card_range, Nat.cast_add, Nat.cast_one]
-        linarith [Nat.floor_le (show 0 ≤ 16 * T by positivity)]
-      exact mul_le_mul hJ (mul_le_mul_of_nonneg_left (by linarith [log_le_sub_one_of_pos ht]) hK.le)
-        (by positivity) (by positivity)
-    _ = _ := by ring
+  have hJ : (J.card : ℝ) ≤ 17 * T := by
+    simp only [J, card_range, Nat.cast_add, Nat.cast_one]
+    linarith [Nat.floor_le (show 0 ≤ 16 * T by positivity)]
+  rw [← sum_fiberwise_of_maps_to hbin, show 17 * K * T ^ 2 = 17 * T * (K * T) by ring]
+  refine sum_le_of_card_le hJ (by positivity) fun k h => ?_
+  let t := (k : ℝ) / 8 - T
+  have hkt := (Nat.le_floor_iff (by positivity : 0 ≤ 16 * T)).mp
+    (Nat.le_of_lt_succ (mem_range.mp h))
+  have ht' : |t| ≤ T := by
+    unfold t
+    rw [abs_le]
+    constructor <;> linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hlog : log T ≤ T := by linarith [log_le_sub_one_of_pos ht]
+  refine le_trans ?_ ((hk hT r hrT χ hχ t ht').trans (mul_le_mul_of_nonneg_left hlog hK.le))
+  rw [← Nat.cast_sum, ← Nat.cast_sum, Nat.cast_le]
+  refine sum_le_sum_of_ne_zero fun z hz' hn => ?_
+  obtain ⟨hZ, he⟩ := mem_filter.mp hz'
+  obtain ⟨h1, h2, h3⟩ := hz z hZ
+  refine (Set.Finite.mem_toFinset _).mpr ⟨mem_centre_ball (by linarith) ?_, ?_⟩
+  · have hb := (Nat.floor_eq_iff (a := 8 * (z.im + T)) (by linarith [(abs_le.mp h3).1])).mp he
+    unfold t
+    rw [abs_of_nonneg (show 0 ≤ z.im - ((k : ℝ) / 8 - T) by linarith)]
+    linarith
+  · by_contra hne
+    have ha := (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
+    exact hn (by simp [ha.analyticOrderAt_eq_zero.mpr hne])
+
+private lemma modulus_le {T : ℝ} (r : ↥(Nat.primesLE ⌊T⌋₊)) : (r.val : ℝ) ≤ T :=
+  (Nat.le_floor_iff' (Nat.prime_of_mem_primesLE r.property).ne_zero).mp
+    (Nat.le_of_mem_primesLE r.property)
 
 /-- There is an absolute `A > 0` such that `totalZeros T σ ≤ A T ^ 4` for every real
 `T ≥ 2` and every real `σ`. -/
@@ -421,9 +406,7 @@ lemma totalZeros_crude : ∃ A : ℝ, 0 < A ∧ ∀ T : ℝ, 2 ≤ T → ∀ σ 
     have hr := family_prime i
     have : NeZero i.1.val := ⟨hr.ne_zero⟩
     have hχ := family_nontriv i
-    have hrT : (i.1.val : ℝ) ≤ T := by
-      have h := Nat.le_of_mem_primesLE i.1.property
-      exact (Nat.cast_le.mpr h).trans (Nat.floor_le ht.le)
+    have hrT := modulus_le i.1
     let Z := (roots_finite i σ).toFinset
     let P (z : ℂ) := 1 / 2 ≤ z.re
     let g (z : ℂ) := 1 - z
@@ -452,39 +435,21 @@ lemma totalZeros_crude : ∃ A : ℝ, 0 < A ∧ ∀ T : ℝ, 2 ≤ T → ∀ σ 
     refine sum_congr rfl fun z h => ?_
     obtain ⟨h1, h2, -⟩ := hz _ (mem_filter.mp h).1
     exact congrArg (fun e : ENat => (e.toNat : ℝ)) (reflect_order hr hχ h1 h2)
-  have hf : (Fintype.card (Family T) : ℝ) ≤ 2 * T ^ 2 := by
-    rw [Fintype.card_sigma, Nat.cast_sum]
-    calc
-      _ ≤ ∑ _i : ↥(Nat.primesLE ⌊T⌋₊), T := by
-        refine sum_le_sum fun r _ => ?_
-        have hr := (Nat.prime_of_mem_primesLE r.property)
-        have : NeZero r.val := ⟨hr.ne_zero⟩
-        rw [Fintype.card_coe]
-        have h := Nat.le_of_mem_primesLE r.property
-        refine le_trans (b := (r.val : ℝ)) (Nat.cast_le.mpr ?_)
-          ((Nat.cast_le.mpr h).trans (Nat.floor_le ht.le))
-        unfold nonprincipal
-        refine (card_le_card (erase_subset _ _)).trans ?_
-        rw [card_univ]
-        exact (Nat.card_eq_fintype_card.symm.trans
-          (DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ r.val)).le.trans
-          (Nat.totient_le _)
-      _ ≤ _ := by
-        rw [sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul, sq, ← mul_assoc]
-        apply mul_le_mul_of_nonneg_right _ ht.le
-        have h : (Nat.primesLE ⌊T⌋₊).card ≤ ⌊T⌋₊ + 1 := by
-          rw [Nat.primesLE_eq_filter_range]
-          exact (card_filter_le _ _).trans_eq (card_range _)
-        have h' := Nat.cast_le (α := ℝ) |>.mpr h
-        push_cast at h'
-        linarith [Nat.floor_le ht.le]
+  have hf : ((univ : Finset (Family T)).card : ℝ) ≤ 2 * T ^ 2 := by
+    rw [card_univ, Fintype.card_sigma, Nat.cast_sum, sq, ← mul_assoc]
+    refine sum_le_of_card_le ?_ ht.le fun r _ => ?_
+    · rw [card_univ, Fintype.card_coe, Nat.primesLE_eq_filter_range]
+      refine (Nat.cast_le.mpr (card_filter_le _ _)).trans ?_
+      rw [card_range, Nat.cast_add, Nat.cast_one]
+      linarith [Nat.floor_le ht.le]
+    · have : NeZero r.val := ⟨(Nat.prime_of_mem_primesLE r.property).ne_zero⟩
+      rw [Fintype.card_coe, nonprincipal]
+      refine (Nat.cast_le.mpr ((card_le_card (erase_subset _ _)).trans ?_)).trans (modulus_le r)
+      rw [card_univ, ← Nat.card_eq_fintype_card,
+        DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+      exact Nat.totient_le _
   rw [← events_card, events, card_sigma, Nat.cast_sum]
-  calc
-    _ ≤ ∑ _i : Family T, 2 * K * T ^ 2 := sum_le_sum fun i _ => hc i
-    _ ≤ 2 * T ^ 2 * (2 * K * T ^ 2) := by
-      rw [sum_const, card_univ, nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right hf (by positivity)
-    _ = _ := by ring
+  exact (sum_le_of_card_le hf (by positivity) (fun i _ => hc i)).trans_eq (by ring)
 
 -- The effective horizontal scale is at least 1/log T, even for σ arbitrarily near one.
 /-- The quantity `1 + (1 - σ) log T` for real `T, σ`. -/
@@ -503,11 +468,7 @@ lemma event_mem {T σ : ℝ} {p : Event T} (hp : p ∈ events T σ) :
 
 /-- The modulus of each member of `Family T` is at most `T`. -/
 lemma family_le {T : ℝ} (i : Family T) : (i.1.val : ℝ) ≤ T := by
-  have h : i.1.val ≤ ⌊T⌋₊ := Nat.le_of_mem_primesLE i.1.property
-  have hT : 0 ≤ T := by
-    by_contra! ht
-    exact (family_prime i).pos.not_ge (h.trans_eq (Nat.floor_of_nonpos ht.le))
-  exact (Nat.cast_le.mpr h).trans (Nat.floor_le hT)
+  exact modulus_le i.1
 
 private lemma count_slice {T σ : ℝ} (i : Family T) (u : Finset (Event T))
     (hu : u ⊆ events T σ) (hi : ∀ p ∈ u, p.1 = i) (Z : Finset ℂ)
@@ -560,7 +521,7 @@ private lemma same_cluster : ∃ H : ℝ, 0 < H ∧ ∀ {T σ : ℝ}, 2 ≤ T �
     rw [hdlog]
     exact (hdist p hp q hq).trans h1
   exact mem_filter.mpr ⟨(Set.Finite.mem_toFinset _).mpr
-    ⟨local_geometry hd hd' (hσd.trans hre) hlt him, he⟩, hσd.trans hre, him⟩
+    ⟨mem_centre_ball (by linarith) (by linarith), he⟩, hσd.trans hre, him⟩
 
 -- Each distance shell can meet two intervals of length 1 / log T.
 open scoped Classical in
@@ -575,11 +536,10 @@ lemma local_occupancy : ∃ H : ℝ, 0 < H ∧ ∀ T : ℝ, 2 ≤ T → ∀ σ :
   refine ⟨2 * H, by positivity, fun T ht σ hσ hnear i _ k => ?_⟩
   let S := ((events T σ).filter fun j : Event T => j.1 = i.1).filter fun j => separation i j = k
   let P (j : Event T) := i.2.1.im ≤ j.2.1.im
+  have hlog := log_nonneg (show 1 ≤ T by linarith)
   have hg (p) (hp : p ∈ S) : (k : ℝ) ≤ |p.2.1.im - i.2.1.im| * log T ∧
-      |p.2.1.im - i.2.1.im| * log T < k + 1 := by
-    rw [← (mem_filter.mp hp).2]
-    exact ⟨Nat.floor_le (mul_nonneg (abs_nonneg _) (log_nonneg (by linarith))),
-      Nat.lt_floor_add_one _⟩
+      |p.2.1.im - i.2.1.im| * log T < k + 1 :=
+    (Nat.floor_eq_iff (mul_nonneg (abs_nonneg _) hlog)).mp (mem_filter.mp hp).2
   have side (u : Finset (Event T)) (hu : u ⊆ S)
       (hs : ∀ p ∈ u, ∀ q ∈ u, P p ↔ P q) : (u.card : ℝ) ≤ H * depth T σ := by
     refine h ht hσ hnear i.1 u (fun p hp => (mem_filter.mp (mem_filter.mp (hu hp)).1).1)
@@ -589,17 +549,14 @@ lemma local_occupancy : ∃ H : ℝ, 0 < H ∧ ∀ T : ℝ, 2 ≤ T → ∀ σ :
     have hq' := hg _ (hu hq)
     have hh := hs p hp q hq
     unfold P at hh
+    rw [← abs_of_nonneg hlog, ← abs_mul, abs_le]
     by_cases e : i.2.1.im ≤ p.2.1.im
     · rw [abs_of_nonneg (sub_nonneg.mpr e)] at hp'
       rw [abs_of_nonneg (sub_nonneg.mpr (hh.mp e))] at hq'
-      cases le_total p.2.1.im q.2.1.im with
-      | inl h => rw [abs_of_nonpos (sub_nonpos.mpr h)]; linarith
-      | inr h => rw [abs_of_nonneg (sub_nonneg.mpr h)]; linarith
+      constructor <;> linarith
     · rw [abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge e))] at hp'
       rw [abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge (mt hh.mpr e)))] at hq'
-      cases le_total p.2.1.im q.2.1.im with
-      | inl h => rw [abs_of_nonpos (sub_nonpos.mpr h)]; linarith
-      | inr h => rw [abs_of_nonneg (sub_nonneg.mpr h)]; linarith
+      constructor <;> linarith
   have ha := side (S.filter P) (filter_subset _ _) fun p hp q hq =>
     iff_of_true (mem_filter.mp hp).2 (mem_filter.mp hq).2
   have hb := side (S.filter (fun j => ¬P j)) (filter_subset _ _) fun p hp q hq =>
