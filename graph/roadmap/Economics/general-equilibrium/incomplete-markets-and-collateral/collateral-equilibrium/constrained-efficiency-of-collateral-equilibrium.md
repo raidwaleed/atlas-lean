@@ -32,9 +32,9 @@ $$p_0 \cdot \sum_i \hat x^i_0 + q \cdot \sum_i \hat\varphi^i > p_0 \cdot \sum_i 
 
 Social feasibility gives $\sum_i \hat x^i_0 = \sum_i e^i_0$ in the date-$0$ components and $\sum_i \hat\varphi^i = \sum_i \hat\psi^i$, so the two sides are equal, a contradiction. ∎
 
-The alternative plans face the equilibrium prices in every state at date 1. So the theorem compares security structures and trades that leave date-1 prices unchanged: among those, the market's choice cannot be Pareto improved.
+The alternative plans face the equilibrium prices in every state at date 1. So the theorem compares consumption plans and trades in the given securities that leave date-1 prices unchanged: among those, the market's choice cannot be Pareto improved.
 
-The page assumes condition 2. The source lists only social feasibility, that the plans 'given date 0 decisions, respect each consumer's budget set at every state s at date 1 at the given equilibrium prices', and deliveries equal to 'the minimum of the promise and the value of collateral'; its proof uses condition 2.
+The page assumes condition 2. The source lists only social feasibility, the budget constraint of every consumer in every state at date 1 (given the choices at date 0, at the equilibrium prices), and deliveries equal to the smaller of the promise and what the collateral is worth; its proof uses condition 2.
 
 ## Sources
 

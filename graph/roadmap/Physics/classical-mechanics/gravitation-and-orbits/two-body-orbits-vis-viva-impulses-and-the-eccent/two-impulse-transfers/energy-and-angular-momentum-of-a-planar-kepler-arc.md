@@ -1,6 +1,6 @@
 # Energy and angular momentum of a planar Kepler arc
 
-On a collision-free planar Kepler arc with parameter $\mu>0$, write the position as $(x,y)$, the velocity as $(v_x,v_y)$ and the radius as $r=\sqrt{x^2+y^2}$. Both the specific energy $E$ and the signed specific angular momentum $h$ are constant throughout the arc:
+On a collision-free [planar Kepler arc](../is-planar-kepler-arc.md) with parameter $\mu>0$, write the position as $(x,y)$, the velocity as $(v_x,v_y)$ and the radius as $r=\sqrt{x^2+y^2}$. Both the specific energy $E$ and the signed specific angular momentum $h$ are constant throughout the arc:
 
 $$
 E=\frac{v_x^2+v_y^2}{2}-\frac{\mu}{r},\qquad h=xv_y-yv_x.

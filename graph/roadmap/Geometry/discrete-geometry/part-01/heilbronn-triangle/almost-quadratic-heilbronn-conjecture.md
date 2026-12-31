@@ -14,6 +14,8 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 
 **An unrefereed claim.** OpenAI (2026), unrefereed preprint, is cited for this page's question; its claim is not stated here.
 
+See also [the form of this conjecture for the unit disk](../../small-triangles-unit-disk/conjecture.md).
+
 ## Sources
 
 - Dmitrii Zakharov, "Small triangles", *Journal of the London Mathematical Society* 113(3) (2026), e70447, Sections 1–3 and 6, <https://doi.org/10.1112/jlms.70447>.

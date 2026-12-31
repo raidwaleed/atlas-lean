@@ -15,4 +15,4 @@ The proof also uses elementary facts on metric balls, diameters, countable sets 
 
 ## Sources
 
-- Juha Kinnunen, [*Real Analysis*](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=90), Aalto University, 2 April 2026, §4.1, Theorem 4.2(1–2), p. 87, and interpretation, p. 88 (both conclusions and the original radii). The proof on pp. 90–93 uses Lemma 4.5, pp. 89–90, and compares Euclidean volumes. The dependencies above give the alternative satellite-configuration approach.
+- Juha Kinnunen, [*Real Analysis*](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=90), Aalto University, 2 April 2026, §4.1, Theorem 4.2(1–2), p. 87, and interpretation, p. 88 (both conclusions and the original radii). The proof on pp. 90–93 uses Lemma 4.5, pp. 89–90, and compares Euclidean volumes. The proof here takes the alternative approach through [satellite configurations](satellite-configurations.md).

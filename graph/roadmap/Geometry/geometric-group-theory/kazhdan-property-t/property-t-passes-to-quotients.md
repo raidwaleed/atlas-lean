@@ -1,6 +1,6 @@
 # Property (T) passes to quotients
 
-If a locally compact group $G$ has Kazhdan's property (T), then so does every quotient $G / N$ by a closed normal subgroup $N$.
+If a locally compact Hausdorff group $G$ has Kazhdan's property (T), then so does every quotient $G / N$ by a closed normal subgroup $N$.
 
 **Theorem.** Let $G$ be a locally compact Hausdorff group with Kazhdan's property (T) and let $N \trianglelefteq G$ be a closed normal subgroup. Then the quotient group $G / N$ has property (T).
 

@@ -1,10 +1,14 @@
 # Elements outside a prime of a valuation domain divide that prime
 
-Let $V$ be a valuation domain and $\mathfrak p$ a prime ideal of $V$. For every $s\in V\setminus\mathfrak p$ and every $x\in\mathfrak p$, the fraction $x/s$ in the fraction field of $V$ belongs to $\mathfrak p$, viewed inside that field. Equivalently, $s\mathfrak p=\mathfrak p$, where $s\mathfrak p=\{su:u\in\mathfrak p\}$.
+Let $V$ be a valuation domain and $\mathfrak p$ a prime ideal of $V$. For every $s\in V\setminus\mathfrak p$ and every $x\in\mathfrak p$, the fraction $x/s$ in the fraction field of $V$ belongs to $\mathfrak p$, viewed inside that field.
 
 ## Proof
 
 Since $0\in\mathfrak p$, the denominator $s$ is nonzero. If $x=0$, the quotient is zero. Otherwise, if $x/s$ were outside $V$, the valuation-subring criterion would give $s/x\in V$. This would imply $s=x(s/x)\in\mathfrak p$, contrary to the choice of $s$. Thus $x/s\in V$, and primeness applied to $s(x/s)=x\in\mathfrak p$ gives $x/s\in\mathfrak p$ because $s\notin\mathfrak p$.
+
+## Remarks
+
+Equivalently, $s\mathfrak p=\mathfrak p$ for every $s\in V\setminus\mathfrak p$, where $s\mathfrak p=\{su:u\in\mathfrak p\}$.
 
 ## Sources
 

@@ -13,7 +13,9 @@ Let $G^0 = \{g_1, \dots, g_M\}$ be a finite set and $F : I \times T \to G^0$ a p
 
     $$(I \times T, \mathcal I \boxtimes \mathcal T, \lambda \boxtimes P^T_s).$$
 
-Condition 1 says that misreporting one's own signal changes the derived signals of only a null set of agents. The process $F(i, t) = t_i$ satisfies condition 1 with $A_i = I \setminus \{i\}$, which has $\lambda(A_i) = 1$ because the atomless measure $\lambda$ gives the single point $i$ measure zero.
+## Remarks
+
+Condition 1 says that, for almost every agent, misreporting one's own signal changes the derived signals of only a null set of agents. If every single point of $I$ is measurable, the process $F(i, t) = t_i$ satisfies condition 1 with $A_i = I \setminus \{i\}$, which has $\lambda(A_i) = 1$ because the atomless measure $\lambda$ gives the single point $i$ measure zero.
 
 ## Sources
 

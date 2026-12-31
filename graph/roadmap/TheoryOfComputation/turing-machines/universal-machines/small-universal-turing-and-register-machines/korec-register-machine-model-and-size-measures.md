@@ -11,9 +11,9 @@ In Korec's framework for small universal register machines, a deterministic regi
   - *Conditional decrement:* $j : (\mathrm{SUB}(r), k, \ell)$: if $R_r > 0$, decrement $R_r \leftarrow R_r - 1$ and jump to $k \in B$; if $R_r = 0$, leave $R_r = 0$ and jump to $\ell \in B$;
   while the halt label $h$ carries the sole halting instruction $h : \mathrm{HALT}$.
 
-The *size* of $M$ is measured by its register count $m$ and its non-halting instruction count $s = |B \setminus \{h\}|$ (so $|B| = s + 1$ including $h : \mathrm{HALT}$). Following Korec's I/O convention (inputs placed in $R_1, R_2$ with remaining registers zero, output read from $R_0$ upon reaching $h$):
+The *size* of $M$ is measured by its register count $m$ and its non-halting instruction count $s = |B \setminus \{h\}|$ (so $|B| = s + 1$ including $h : \mathrm{HALT}$). Following Korec's I/O convention (inputs placed in $R_1, R_2$ with remaining registers zero, output read from $R_0$ upon reaching $h$; here an input whose register does not exist is ignored):
 
-- $U$ is *strongly universal* for unary partial computable functions if there exist an effective numbering $\phi_e$ of all unary partial computable functions and a computable program code $g(e)$ such that $U$ started on $(R_0, R_1, R_2, \dots) = (0, g(e), x, 0, \dots, 0)$ halts with unencoded output $R_0 = \phi_e(x)$ whenever $\phi_e(x)$ is defined, and diverges otherwise;
+- $U$ is *strongly universal* for unary partial computable functions if there exist an effective numbering $\phi_e$ of all unary partial computable functions and a computable program code $g(e)$ such that $U$ started on $(R_0, R_1, R_2, \dots) = (0, g(e), x, 0, \dots, 0)$ halts with unencoded output $R_0 = \phi_e(x)$ whenever $\phi_e(x)$ is defined, and diverges otherwise.
 
 ## Sources
 

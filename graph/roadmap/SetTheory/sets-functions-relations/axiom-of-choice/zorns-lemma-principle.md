@@ -1,6 +1,6 @@
 # Zorn's lemma as a sentence of set theory
 
-In the first-order language of set theory with equality and membership, **Zorn's lemma** (ZL) is the sentence: every partially ordered set in which every chain, the empty chain included, has an upper bound has a maximal element. Here a chain is a subset linearly ordered by the partial order, an upper bound of a subset is an element above each of its members, and a maximal element is one with no element strictly above it.
+In the first-order language of set theory with equality and membership, **Zorn's lemma** (ZL) is the sentence: every partially ordered set in which every chain, the empty chain included, has an upper bound has a maximal element. Here a partial order on a set $A$ is a set $R$ of Kuratowski pairs $\{\{x\}, \{x, y\}\}$ with $x, y \in A$, where $x \le y$ means that this pair belongs to $R$, and $\le$ is reflexive, antisymmetric and transitive on $A$. A chain is a subset linearly ordered by the partial order, an upper bound of a subset is an element above each of its members, and a maximal element is one with no element strictly above it.
 
 ## Sources
 

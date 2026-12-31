@@ -1,6 +1,6 @@
 # Bernoulli surfaces in steady flow
 
-Consider a classical three-dimensional inviscid Euler flow with velocity $u$ satisfying $\partial_t u=0$. Assume $u$ is finite and continuous with finite first spatial derivatives. Write $p$ for pressure and $-\nabla\Omega$ for the body force per unit mass, with single-valued potential $\Omega$. The density $\rho>0$ is either uniform and constant or determined by pressure alone. Take $p$ and $\Omega$ differentiable in space. Write $\omega=\nabla\times u$ for vorticity. For a primitive $H$ satisfying $H'(p)=1/\rho(p)$, put
+Consider a classical three-dimensional inviscid Euler flow with velocity $u$ satisfying $\partial_t u=0$. Assume $u$ is differentiable in space. Write $p$ for pressure and $-\nabla\Omega$ for the body force per unit mass, with single-valued potential $\Omega$. The density $\rho>0$ is either uniform and constant or determined by pressure alone. Take $p$ and $\Omega$ differentiable in space. Write $\omega=\nabla\times u$ for vorticity. For a primitive $H$ satisfying $H'(p)=1/\rho(p)$, put
 
 $$
 B=H(p)+\tfrac12|u|^2+\Omega.
@@ -13,17 +13,6 @@ $$
 $$
 
 Thus each streamline and each vortex line lies in a level set of $B$. More precisely, $B\circ\gamma$ is constant for every differentiable curve $\gamma$ in the fluid on an interval satisfying $\gamma'=u\circ\gamma$ or $\gamma'=\omega\circ\gamma$ throughout that interval.
-
-## Depends on
-
-- [Euclidean curl](../rotational-fluid-motion/euclidean-curl.md)
-- [Euclidean cross product](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
-
-## Proof depends on
-
-- [Orthogonality to the first factor](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-self-cross.md)
-- [Orthogonality to the second factor](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-self.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

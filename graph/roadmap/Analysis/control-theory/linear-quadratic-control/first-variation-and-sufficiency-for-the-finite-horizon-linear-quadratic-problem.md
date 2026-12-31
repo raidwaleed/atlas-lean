@@ -1,10 +1,10 @@
 # First variation and sufficiency for the finite-horizon linear-quadratic problem
 
-Let $T > 0$, let $A \in \mathbb{R}^{n \times n}$ and $B \in \mathbb{R}^{n \times m}$, let $Q, Q_T \in \mathbb{R}^{n \times n}$ and $R \in \mathbb{R}^{m \times m}$ be symmetric, and fix an initial state $x_0 \in \mathbb{R}^n$. For a continuous control $u : [0, T] \to \mathbb{R}^m$, let $x_u$ be the solution of $\dot x = Ax + Bu$ on $[0, T]$ with $x_u(0) = x_0$, let
+Let $T > 0$, let $A \in \mathbb{R}^{n \times n}$ and $B \in \mathbb{R}^{n \times m}$, let $Q, Q_T \in \mathbb{R}^{n \times n}$ and $R \in \mathbb{R}^{m \times m}$ be symmetric, and fix an initial state $x_0 \in \mathbb{R}^n$. For a continuous control $u : [0, T] \to \mathbb{R}^m$, let $x_u$ be a given solution of $\dot x = Ax + Bu$ on $[0, T]$ with $x_u(0) = x_0$, let
 
 $$J(u) = \frac12 \int_0^T \big(x_u(t)^\top Q\, x_u(t) + u(t)^\top R\, u(t)\big)\, dt + \frac12 x_u(T)^\top Q_T\, x_u(T),$$
 
-and let the adjoint $\lambda_u$ be the solution of $\dot\lambda = -A^\top \lambda - Q x_u$ on $[0, T]$ with $\lambda_u(T) = Q_T x_u(T)$. For continuous controls $u$ and $v$, let $\delta x = x_{u+v} - x_u$, the solution of $\dot{\delta x} = A\,\delta x + B v$ with $\delta x(0) = 0$, so that $\delta x(t) = \int_0^t e^{(t - s)A} B v(s)\, ds$.
+and let the adjoint $\lambda_u$ be a given solution of $\dot\lambda = -A^\top \lambda - Q x_u$ on $[0, T]$ with $\lambda_u(T) = Q_T x_u(T)$. For continuous controls $u$ and $v$, let $\delta x = x_{u+v} - x_u$, the solution of $\dot{\delta x} = A\,\delta x + B v$ with $\delta x(0) = 0$, so that $\delta x(t) = \int_0^t e^{(t - s)A} B v(s)\, ds$.
 
 1. **Exact increment.** For all continuous $u$ and $v$,
 

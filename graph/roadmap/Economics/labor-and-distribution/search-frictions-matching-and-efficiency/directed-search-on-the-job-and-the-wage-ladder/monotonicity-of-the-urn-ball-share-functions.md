@@ -18,11 +18,9 @@ With the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.m
 
     has $g'(a) < 0$ at every $a > 0$ with $(r + \sigma)/\lambda_1 > f(a)/a$.
 
-## Expansion
+## Proof sketch
 
-The proof is not yet broken down into graph pages; it needs:
-
-- each of the five parts is proved by direct computation with the exponential function; the source omits the proof and refers to an earlier working paper of the authors (proof obligation).
+Each of the five parts is proved by direct computation with the exponential function; the source omits the proof and refers to an earlier working paper of the authors.
 
 ## Sources
 - A. Delacroix and S. Shi, "Directed search on the job and the wage ladder", *International Economic Review* 47(2):651–699, 2006, <https://doi.org/10.1111/j.1468-2354.2006.00392.x> (version read: the typeset journal article): Appendix B, Lemma B.1 with (B.1) and (B.2). The source states the lemma without proof.

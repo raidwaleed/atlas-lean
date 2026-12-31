@@ -2,7 +2,7 @@
 
 For an ideal lattice-gas intercalation electrode the equilibrium voltage $V(x)=V_0-\frac{k_BT}{e}\ln\frac{x}{1-x}$ is a strictly decreasing bijection from $(0,1)$ onto $\mathbb R$, with inverse $x(V)=\tfrac12\big(1-\tanh\frac{e(V-V_0)}{2k_BT}\big)$.
 
-Let the electrode's equilibrium (Nernst) voltage be $V(x)=V_0-\mu(x)/e$, with $\mu$ the chemical potential of the
+Let $k_B>0$ be the Boltzmann constant, $T>0$ the temperature and $e>0$ the charge of an inserted ion. Let the electrode's equilibrium (Nernst) voltage be $V(x)=V_0-\mu(x)/e$, with $\mu$ the chemical potential of the
 [regular-solution model](regular-solution-model-of-an-intercalation-host.md) for $\Omega=0$ and $V_0$ the voltage at half filling (activities of the
 other reactants held fixed). Then
 
