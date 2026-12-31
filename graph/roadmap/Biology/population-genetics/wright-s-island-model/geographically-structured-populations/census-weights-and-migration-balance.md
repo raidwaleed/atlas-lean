@@ -33,7 +33,11 @@ census frequency for any $N_1,N_2>0$.
 
 ## Proof depends on
 
-No additional prerequisites.
+- [Backward migration and conserved frequencies](backward-migration-and-conserved-frequencies.md), for the criterion $w^{\mathsf T}P=w^{\mathsf T}$
+
+## Expansion
+
+The statement and its proof are derived here; no further steps need pages.
 
 ## Sources
 
