@@ -17,8 +17,11 @@ $$\Delta_rG=\Delta_rG^\circ+RT\ln Q_{\mathrm{rxn}},$$
 with $\Delta_rG$ the [molar reaction Gibbs energy](molar-reaction-gibbs-energy.md), $\Delta_rG^\circ$ the
 [standard molar reaction Gibbs energy](molar-reaction-gibbs-energy-2.md)
 and $Q_{\mathrm{rxn}}$ the [reaction quotient](reaction-quotient-and-equilibrium-constant.md). In particular
-$\Delta_rG$ depends only on $T$ and the activities, not on $\phi'$. Without hypothesis 2 the identity fails
-in general; a galvanic cell is the case where ions sit at different potentials.
+$\Delta_rG$ depends only on $T$ and the activities, not on $\phi'$. Without hypothesis 2, the right side has the
+additional term $F\sum_i\nu_iz_i\phi_i$, and the identity fails unless this term is zero. For example, the term is
+nonzero for the reaction of a galvanic cell in which each electrode reaction is balanced in charge when its
+electrons are counted, the ions of the left electrode reaction are in one solution and those of the right electrode
+reaction in another, and these two solutions are at different electric potentials.
 
 ## Context
 
