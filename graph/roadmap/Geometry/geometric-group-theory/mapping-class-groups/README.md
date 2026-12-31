@@ -19,6 +19,8 @@ The pages introduce mapping classes, intersection numbers, Dehn twists and their
 - [Symplectic representation and the Torelli group](symplectic-representation-and-torelli-group.md)
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
 - [Teichmüller displacement of a mapping class](teichmuller-displacement-of-a-mapping-class.md)
+- [Lengths of closed geodesics change by at most the dilatation](lengths-of-geodesics-and-the-teichmuller-distance.md)
+- [Closed geodesics that cross are not both short](short-closed-geodesics-do-not-cross.md)
 - [Short curves along a minimizing sequence for an unattained displacement](short-curves-along-minimizing-sequences.md)
 - [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
 - [Continuation of a marked Teichmüller segment](continuation-of-a-marked-teichmuller-segment.md)
