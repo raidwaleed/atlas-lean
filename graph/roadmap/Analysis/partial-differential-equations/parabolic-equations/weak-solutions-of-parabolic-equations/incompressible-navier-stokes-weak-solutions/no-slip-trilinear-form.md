@@ -32,10 +32,7 @@ $$
 - [Planar Ladyzhenskaya inequality for zero-trace fields](planar-ladyzhenskaya.md)
 - [Moving a line derivative across a bilinear pairing](../../../../calculus-in-normed-spaces/integration-by-parts-for-directional-derivatives/moving-a-line-derivative-across-a-bilinear-pairi.md)
 - [Hölder's inequality for nonnegative functions](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
-
-## Expansion
-
-The remaining results are skew symmetry on divergence-free test fields and continuity of the trilinear integral in the $H^1_0$ topology.
+- [Skew symmetry of planar transport with an $L^4$ drift](planar-transport-pairing.md)
 
 ## Sources
 

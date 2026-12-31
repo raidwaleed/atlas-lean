@@ -13,6 +13,7 @@ Divergence-free Sobolev spaces $H$ and $V$, the Helmholtz–Leray projection, Le
 - [Leray–Hopf weak solution of the incompressible Navier–Stokes equations](leray-hopf-weak-solution-of-navier-stokes.md)
 - [Global existence of Leray–Hopf weak solutions of the Navier–Stokes equations](existence-of-leray-hopf-weak-solutions-3d.md)
 - [Planar Ladyzhenskaya inequality for zero-trace fields](planar-ladyzhenskaya.md)
+- [Skew symmetry of planar transport with an $L^4$ drift](planar-transport-pairing.md)
 - [The no-slip Navier–Stokes trilinear form in two dimensions](no-slip-trilinear-form.md)
 - [The solenoidal dual primitive from the time average](dual-primitive-from-the-time-average.md)
 - [Solenoidal Lions–Magenes continuity and energy identity](solenoidal-lions-magenes.md)
