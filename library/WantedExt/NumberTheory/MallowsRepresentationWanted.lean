@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.MallowsRepresentationBijOnMallowsT
 public import MathlibExt.NumberTheory.MallowsRepresentationMallowsTMallowsQSternBrocotRep
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
 public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlternatingIff
+public import MathlibExt.NumberTheory.MallowsRepresentationIsEventuallyPeriodicMallowsRepIffQuadratic
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -30,8 +31,8 @@ public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlter
 Statements from Takanori Hida, *The Mallows Representation of the Irrational Numbers*,
 INTEGERS 25 (2025), Article A78.
 
-Proved targets (`mallowsRep_ae_matchingFraction_one`) are re-exported via the module
-header above.
+Proved targets (`mallowsRep_ae_matchingFraction_one`,
+`isEventuallyPeriodic_mallowsRep_iff_quadratic`) are re-exported via the module header above.
 
 Fractions are pairs `(n, m) : ℕ × ℕ` (numerator, denominator); a vertex of the Stern–Brocot
 or Mallows tree is encoded by its path from the root (a list of letters) or by the gap
@@ -494,16 +495,6 @@ public theorem_wanted mallowsT_eq_M_iff_runEnd (α : ℝ) (hα : α ∈ Set.Ioo 
     (i : ℕ) :
     mallowsT (mallowsQ (sternBrocotRep α)) i = .M ↔
       ∃ k, 1 ≤ k ∧ i + 1 = ∑ t ∈ Finset.range k, e t
-
-/-- **Lagrange's theorem for Mallows representations.** For every irrational $\alpha \in (0, 1)$,
-the Mallows representation $M(\alpha)$ is eventually periodic if and only if $\alpha$ is a real
-quadratic irrational, that is, algebraic of degree $2$ over $\mathbb{Q}$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 2 (`integers-2025-A78-cor-2`). -/
-public theorem_wanted isEventuallyPeriodic_mallowsRep_iff_quadratic (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    IsEventuallyPeriodic (mallowsRep α) ↔ IsRealQuadraticIrrational α
 
 /-- **Poisson stability of the Mallows and Stern–Brocot representations.** For every irrational
 $\alpha \in (0, 1)$, the Mallows representation of $\alpha$ is positively Poisson stable if and
