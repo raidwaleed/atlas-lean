@@ -30,7 +30,9 @@
 - [Unitary frames and complex bundle classes](unitary-frame-correspondence.md)
 - [The tautological complex bundle in the Grassmannian model](tautological-complex-bundle.md)
 - [Connectivity of finite complex Stiefel manifolds](complex-stiefel-connectivity.md)
-- [The contractible complex Stiefel space](complex-stiefel-contractibility.md)
+- [Relative smooth triangulations of complex frame manifolds](relative-smooth-triangulations-of-complex-frame-manifolds.md)
+- [A compatible CW exhaustion of stable complex frames](a-compatible-cw-exhaustion-of-stable-complex-frames.md)
+- [Local unitary gauges in the weak Grassmannian union](local-unitary-gauges-in-the-weak-grassmannian-union.md)
 
 ## Complex bundle conventions
 

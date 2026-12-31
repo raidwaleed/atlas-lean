@@ -28,7 +28,8 @@ $m^*H\cong\operatorname{pr}_1^*H\otimes\operatorname{pr}_2^*H$.
 
 - [Homotopic maps give isomorphic complex bundle pullbacks](bundle-classification-prerequisites/complex-bundle-homotopy.md)
 - [Unitary frames and complex bundle classes](bundle-classification-prerequisites/unitary-frame-correspondence.md)
-- [The contractible complex Stiefel space](bundle-classification-prerequisites/complex-stiefel-contractibility.md)
+- [A compatible CW exhaustion of stable complex frames](bundle-classification-prerequisites/a-compatible-cw-exhaustion-of-stable-complex-frames.md)
+- [Local unitary gauges in the weak Grassmannian union](bundle-classification-prerequisites/local-unitary-gauges-in-the-weak-grassmannian-union.md)
 - [Classifying principal bundles by a weakly contractible total space](bundle-classification-prerequisites/principal-bundle-classification.md)
 
 ## Sources
