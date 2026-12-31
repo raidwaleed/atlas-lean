@@ -14,14 +14,13 @@ In particular, every eigenvalue $\lambda$ of $H$ is strictly negative.
 
 ## Proof depends on
 
-None.
+- [Energy balance for a degree-minus-one potential](../dilations-and-the-hydrogen-virial-identity/energy-balance-for-a-degree-minus-one-potential.md): the same statement. For $H=H_0+V$ on $D(H_0)=H^2(\mathbb R^n)$ with $H_0=-\Delta$, $V$ symmetric and relatively $H_0$-bounded and $U(-s)VU(s)=e^{-s}V$, every eigenfunction $\psi\in D(H)$ with $\|\psi\|_2=1$ satisfies $\lambda=-T_\psi=\frac12V_\psi<0$.
+- [Schrödinger sums with a degree-minus-one perturbation](../dilations-and-the-hydrogen-virial-identity/schrodinger-sums-with-a-degree-minus-one-perturbation.md): its setting matches this node's hypotheses one by one. Relative boundedness gives $D(H_0)\subseteq D(V)$, so $H=H_0+V$ is taken on $D(H_0)$ as here; symmetry and the degree-minus-one identity are stated in the same form; and $T_\psi=\langle\psi,H_0\psi\rangle$, $V_\psi=\langle\psi,V\psi\rangle$, so the two conclusions read identically.
+- [Normalized spatial dilation](../dilations-and-the-hydrogen-virial-identity/normalized-spatial-dilation.md): the dilation $(U(s)\psi)(x)=e^{-ns/2}\psi(e^{-s}x)$ is the one used in this node's statement, so the homogeneity hypotheses agree.
 
 ## Expansion
 
-- Prove that the dilation group $U(s)\psi(x) = e^{-ns/2}\psi(e^{-s}x)$ conjugates $H$ to $H(s) = U(-s) H U(s) = e^{-2s} H_0 + e^{-s} V$ with domain $D(H(s)) = D(H)$ for every $s \in \mathbb{R}$ (Teschl, 2014, Section 10.2, p. 259, (10.8)–(10.10)).
-- Prove that for an eigenfunction $\psi \in D(H)$ with $H\psi = \lambda\psi$, $\langle \psi, [U(s), H]\psi \rangle = 0$ for every $s \in \mathbb{R}$ (Teschl, 2014, Section 10.2, p. 259, (10.11)).
-- Prove that $\lim_{s \to 0} s^{-1} \langle \psi, [U(s), H]\psi \rangle = -\langle \psi, (2 H_0 + V)\psi \rangle$ (Teschl, 2014, Section 10.2, p. 259, (10.12)).
-- Prove that $\langle \psi, H_0 \psi \rangle > 0$ for every nonzero $\psi \in D(H_0)$ (used without proof in Teschl, 2014, Section 10.2, p. 259, Theorem 10.4).
+- Formalize the statement, derived here.
 
 ## Sources
 
