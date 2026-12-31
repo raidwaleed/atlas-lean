@@ -53,13 +53,14 @@ $$
 
 ## Proof depends on
 
+- [Coefficient bounds for quotients of nonnegative lag polynomials](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/coefficient-bounds-for-quotients-of-nonnegative-lag-polynomials.md): for the coefficients of the infinite ARCH representation and their geometric decay, uniformly over $\Theta$.
 - [A logarithmic moment and exponentially weighted random series](../../../laws-of-large-numbers/log-moment-and-exponentially-weighted-random-series.md): for convergence of the infinite-past filter once the logarithmic moment and geometric coefficient bounds have been established.
 - [Martingale CLT under the conditional-variance normalization](../../../central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md): for scalar projections of the score after verifying conditional variance convergence and the Lindeberg condition.
 - [Cramér–Wold device](../../../convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md): to pass from the projections to a vector limit.
 
 ## Expansion
 
-First specify the stationary solution and its dependence on the past. Establish a finite logarithmic moment for the squared observations. For the infinite ARCH representation, derive the coefficient generating function, bound its coefficients geometrically uniformly over $\Theta$, and identify the resulting series with the stationary variance filter. Compare this filter with the recursion started at the prescribed initial values.
+First specify the stationary solution and its dependence on the past. Establish a finite logarithmic moment for the squared observations. For the infinite ARCH representation, identify the series whose coefficients the lag quotient gives with the stationary variance filter. Compare this filter with the recursion started at the prescribed initial values.
 
 Prove identifiability from the polynomial assumptions and establish the uniform convergence needed for consistency. Control the initialization error also for derivatives, bound the score and Hessian ratios, and prove nonsingularity of $J$. Check the predictable quadratic variation and the conditional Lindeberg condition for each score projection. Establish convergence of the Hessian in a neighborhood of $\theta_0$ before passing to the estimator limit.
 
