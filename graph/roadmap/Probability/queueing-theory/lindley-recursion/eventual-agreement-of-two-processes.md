@@ -6,7 +6,8 @@ If, in addition, $(W_n)_{n\ge 0}$ is stationary and ergodic, then $(U_n)_{n\ge 0
 
 ## Depends on
 
-- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): stationarity and ergodicity of the one-sided reference process.
+- [Stationary sequences of real random variables](stationary-sequences.md): stationarity of the one-sided reference process.
+- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): ergodicity of the one-sided reference process.
 
 ## Sources
 

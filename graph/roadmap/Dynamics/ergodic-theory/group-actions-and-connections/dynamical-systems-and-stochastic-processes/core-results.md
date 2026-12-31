@@ -6,7 +6,10 @@ Mathematics Subject Classification (MSC2020): 37A50.
 
 ## Depends on
 
+- [Stationary sequences of real random variables](../../../../Probability/queueing-theory/lindley-recursion/stationary-sequences.md)
 - [Stationary ergodic sequences and their shifts](../../../../Probability/queueing-theory/lindley-recursion/stationary-ergodic-sequences-and-their-shifts.md)
+- [Shift representation of a one-sided sequence of real random variables](../../../../Probability/queueing-theory/lindley-recursion/shift-representation-of-a-one-sided-sequence.md)
+- [Shift representation of a two-sided sequence of real random variables](../../../../Probability/queueing-theory/lindley-recursion/shift-representation-of-a-two-sided-sequence.md)
 - [Central limit theorem for stationary ergodic martingale differences](../../../../Probability/central-limit-theorems/stationary-ergodic-martingale-difference-clt.md)
 - [Strong law of large numbers from the ergodic theorem](../../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 

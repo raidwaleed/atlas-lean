@@ -36,11 +36,13 @@ At $n=m+1$ this is the recursion itself. For the induction step, adding $Z_{n+1}
 
 ## Depends on
 
-- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): the meaning of the stationarity and ergodicity hypotheses and conclusion.
+- [Stationary sequences of real random variables](stationary-sequences.md): the meaning of the stationarity hypothesis and conclusion.
+- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): the meaning of the ergodicity hypothesis and conclusion.
 - [Eventual agreement of two processes](eventual-agreement-of-two-processes.md): the almost-sure agreement required of the two workloads.
 
 ## Proof depends on
 
+- [Shift representation of a two-sided sequence of real random variables](shift-representation-of-a-two-sided-sequence.md): the left shift on the two-sided path space.
 - [Time reversal preserves stationarity and ergodicity](time-reversal-preserves-stationary-ergodicity.md): stationarity and ergodicity of the input when read backward.
 - [Birkhoff pointwise ergodic theorem (ergodic case)](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md): convergence of the backward and forward averages to the negative mean.
 - [Total variation bound from eventual agreement](total-variation-bound-from-eventual-agreement.md): passage from agreement on the same probability space to convergence of the laws.
