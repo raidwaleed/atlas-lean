@@ -16,7 +16,7 @@ The return condition includes a stationary solution.
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Forward limit set of an integral curve](forward-limit-set.md)
 - [Backward limit set of an integral curve](backward-limit-set.md)
-- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Fixed point of an autonomous vector field](fixed-and-regular-points.md)
 
 ## Proof depends on
 

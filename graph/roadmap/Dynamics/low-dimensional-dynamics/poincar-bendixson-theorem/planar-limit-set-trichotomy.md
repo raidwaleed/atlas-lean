@@ -21,7 +21,7 @@ Fix $x\in M$ and $\sigma\in\{+,-\}$. Suppose $L=\omega_\sigma(x)$ is nonempty, c
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
-- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Fixed point of an autonomous vector field](fixed-and-regular-points.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 

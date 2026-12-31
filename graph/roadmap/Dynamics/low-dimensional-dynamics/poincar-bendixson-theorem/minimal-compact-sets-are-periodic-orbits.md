@@ -10,7 +10,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Minimal compact invariant sets in one time direction](minimal-compact-invariant-sets.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Fixed point of an autonomous vector field](fixed-and-regular-points.md)
 
 ## Proof depends on
 
