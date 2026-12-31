@@ -90,15 +90,10 @@ private abbrev qZero : Q := (0, 0, 0, 0)
 
 private theorem mat_inj : Function.Injective mat := by
   rintro ⟨a,b,c,d⟩ ⟨e,f,g,h⟩ w
-  have h₀₀ : a = e := congrArg (fun z : M => z 0 0) w
-  have h₀₁ : b = f := congrArg (fun z : M => z 0 1) w
-  have h₁₀ : c = g := congrArg (fun z : M => z 1 0) w
-  have h₁₁ : d = h := congrArg (fun z : M => z 1 1) w
-  simp [h₀₀, h₀₁, h₁₀, h₁₁]
+  simpa [mat, ← Matrix.ext_iff, Fin.forall_fin_two, and_assoc] using w
 
-private theorem mat_mul (x y : Q) : mat (times x y) = mat x * mat y := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [mat, times, Matrix.mul_apply, Fin.sum_univ_two]
+private theorem mat_mul (x y : Q) : mat (times x y) = mat x * mat y :=
+  (Matrix.mul_fin_two ..).symm
 
 private theorem mat_sub (x y : Q) : mat (minus x y) = mat x - mat y := by
   ext i j
@@ -184,12 +179,6 @@ private def frame (i : Bool) (a : I) (u v : Mˣ) : Set M :=
   Set.range fun k => act u v (mat (delta i a k))
 private def Covered (R : Set M) : Prop := ∃ i a u v, R = frame i a u v ∧ (1 : M) ∈ R
 
-private theorem act_inj (u v : Mˣ) : Function.Injective (act u v) := by
-  intro x y h
-  simpa [act, mul_assoc] using congrArg (act u⁻¹ v⁻¹) h
-
-private theorem inv_unit (u : Mˣ) : (↑u : M)⁻¹ = ↑(u⁻¹) := Matrix.inv_eq_right_inv u.mul_inv
-
 private theorem inv_act (i : Bool) (a k : I) (u v : Mˣ) :
     (act u v (mat (delta i a k)))⁻¹ = act v⁻¹ u⁻¹ (mat (rev (delta i a k))) := by
   by_cases h : k = a
@@ -199,7 +188,7 @@ private theorem inv_act (i : Bool) (a k : I) (u v : Mˣ) :
   · let w := asUnit _ (differences i a k h)
     calc
       _ = (↑(u * w * v) : M)⁻¹ := rfl
-      _ = ↑((u * w * v)⁻¹) := inv_unit _
+      _ = ↑((u * w * v)⁻¹) := (Matrix.coe_units_inv _).symm
       _ = _ := by simp [mul_assoc, act, w, asUnit]
 
 private theorem frame_zero (i : Bool) (a : I) (u v : Mˣ) : (0 : M) ∈ frame i a u v :=
@@ -214,28 +203,14 @@ private theorem inverted (i : Bool) (a : I) (u v : Mˣ) :
   have image_eq (k : I) :
       act v⁻¹ u⁻¹ (mat (dest t k)) = act (v⁻¹ * l) (r * u⁻¹) (mat (delta t.1 t.2.1 k)) := by
     simp [dest, act, mat_mul, l, r, asUnit, mul_assoc]
-  ext x
-  constructor
-  · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
-    refine ⟨fwd i a k, ?_⟩
-    change _ = (act u v (mat (delta i a k)))⁻¹
-    rw [inv_act, route_fwd i a k]
-    exact (image_eq _).symm
-  · rintro ⟨k, rfl⟩
-    refine ⟨_, ⟨back i a k, rfl⟩, ?_⟩
-    change (act u v (mat (delta i a (back i a k))))⁻¹ = _
-    rw [inv_act, route_back]
-    exact image_eq _
+  refine (Set.range_comp ..).symm.trans (Set.Subset.antisymm ?_ ?_) <;> rintro _ ⟨k, rfl⟩
+  · exact ⟨fwd i a k, by rw [Function.comp_apply, inv_act, route_fwd, image_eq]⟩
+  · exact ⟨back i a k, by rw [Function.comp_apply, inv_act, route_back, image_eq]⟩
 
 private theorem recenter (u v : Mˣ) (A C X : M) :
     act u v (C - A) - act u v (X - A) = act (-u) v (X - C) := by
-  have h : C - A - (X - A) = -(X - C) := by abel
-  calc
-    _ = ↑u * (C - A - (X - A)) * ↑v := by simp only [act, mul_sub, sub_mul]
-    _ = _ := by
-      rw [h]
-      change (↑u * -(X - C)) * ↑v = (-(↑u : M) * (X - C)) * ↑v
-      simp only [mul_neg, neg_mul]
+  simp only [act, Units.val_neg, mul_sub, sub_mul, neg_mul]
+  abel
 
 private theorem step_covered {R R' : Set M} (hR : Covered R) (h : RegularStep R R') :
     Covered R' := by
@@ -249,27 +224,18 @@ private theorem step_covered {R R' : Set M} (hR : Covered R) (h : RegularStep R 
       rw [← hc]
       simpa only [delta, mat_sub] using
         recenter u v (mat (chart i a)) (mat (chart i c)) (mat (chart i k))
-    refine ⟨i, c, -u, v, ?_, 0, frame_zero .., by simp⟩
-    ext x
-    constructor
-    · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
-      exact ⟨k, (he k).symm⟩
-    · rintro ⟨k, rfl⟩
-      exact ⟨_, ⟨k, rfl⟩, he k⟩
+    exact ⟨i, c, -u, v, (Set.range_comp ..).symm.trans (congrArg Set.range (funext he)),
+      0, frame_zero .., by simp⟩
   · have hka : k ≠ a := by
       rintro rfl
       exact hk (by simp [act, delta_self, mat_zero])
     let w := u * asUnit _ (differences i a k hka) * v
     have hgw : act u v (mat (delta i a k)) = (↑w : M) := rfl
     change Covered ((fun x : M => x * (act u v (mat (delta i a k)))⁻¹) '' frame i a u v)
-    rw [hgw, inv_unit]
+    rw [hgw, ← Matrix.coe_units_inv]
     refine ⟨i, a, u, v * w⁻¹, ?_, ↑w, ⟨k, hgw⟩, w.mul_inv⟩
-    ext x
-    constructor
-    · rintro ⟨_, ⟨j, rfl⟩, rfl⟩
-      exact ⟨j, by simp [act, mul_assoc]⟩
-    · rintro ⟨j, rfl⟩
-      exact ⟨_, ⟨j, rfl⟩, by simp [act, mul_assoc]⟩
+    exact (Set.range_comp ..).symm.trans
+      (congrArg Set.range (funext fun j => by simp [act, mul_assoc]))
 
 private def hall : Set M := Set.range fun k => mat (chart false k)
 private theorem hall_center (k : I) : delta false 0 k = chart false k := by
@@ -309,17 +275,14 @@ private def groupSet (G : Subgroup Mˣ) : Set M := (fun g : Mˣ => (g : M)) '' (
 private theorem group_triple (G : Subgroup Mˣ) {x y z : M}
     (hx : x ∈ groupSet G) (hy : y ∈ groupSet G) (hz : z ∈ groupSet G) :
     x * y⁻¹ * z ∈ groupSet G := by
-  rcases hx with ⟨x, hx, rfl⟩ | hx
-  · rcases hy with ⟨y, hy, rfl⟩ | hy
-    · rcases hz with ⟨z, hz, rfl⟩ | hz
-      · rw [inv_unit]
+  obtain ⟨x, hx, rfl⟩ | rfl := hx
+  · obtain ⟨y, hy, rfl⟩ | rfl := hy
+    · obtain ⟨z, hz, rfl⟩ | rfl := hz
+      · rw [← Matrix.coe_units_inv]
         exact Or.inl ⟨x * y⁻¹ * z, G.mul_mem (G.mul_mem hx (G.inv_mem hy)) hz, rfl⟩
-      · obtain rfl : z = 0 := hz
-        exact Or.inr (by simp)
-    · obtain rfl : y = 0 := hy
-      exact Or.inr (by simp)
-  · obtain rfl : x = 0 := hx
-    exact Or.inr (by simp)
+      · exact Or.inr (mul_zero _)
+    · exact Or.inr (by simp)
+  · exact Or.inr (by simp)
 
 private theorem not_covered (G : Subgroup Mˣ) : ¬ Covered (groupSet G) := by
   rintro ⟨i, a, u, v, hs, -⟩
@@ -331,9 +294,8 @@ private theorem not_covered (G : Subgroup Mˣ) : ¬ Covered (groupSet G) := by
   obtain ⟨k, hk⟩ := hc
   change act u v (mat (delta i a k)) = act u v _ * (act u v _)⁻¹ * act u v _ at hk
   rw [inv_act] at hk
-  have eq : act u v (mat (delta i a k)) = act u v (mat (triple i a)) := by
-    simpa [act, triple, mat_mul, mul_assoc, w] using hk
-  exact missing i a k (mat_inj (act_inj u v eq).symm)
+  refine missing i a k (mat_inj (v.mul_left_inj.1 ?_)).symm
+  simpa [act, triple, mat_mul, mul_assoc, w] using hk
 
 private theorem reachable_covered {R S : Set M} (hR : Covered R)
     (h : Relation.ReflTransGen RegularStep R S) : Covered S := by
