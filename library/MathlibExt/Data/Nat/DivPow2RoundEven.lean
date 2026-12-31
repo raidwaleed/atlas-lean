@@ -119,11 +119,34 @@ theorem div_le_divPow2RoundEven (a k : Nat) : a / 2 ^ k ≤ divPow2RoundEven a k
   · subst_vars; simp
   · dsimp only; split <;> omega
 
-/-- A numerator strictly below `c * 2^k` rounds to at most `c`. -/
-theorem divPow2RoundEven_le_of_lt (a k c : Nat) (h : a < c * 2 ^ k) : divPow2RoundEven a k ≤ c := by
-  have h1 := divPow2RoundEven_le_div_add_one a k
-  have h2 : a / 2 ^ k < c := (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos k)).mpr h
-  omega
+/-- A numerator strictly below the halfway point between `c * 2^k` and `(c + 1) * 2^k`, that is
+`2 * a < (2 * c + 1) * 2 ^ k`, rounds to at most `c`. A numerator strictly below `c * 2^k` is the
+special case. At the halfway point itself the bound can fail: `a = 3`, `k = 1`, `c = 1` is a tie
+with odd quotient and rounds to `2`. -/
+theorem divPow2RoundEven_le_of_lt (a k c : Nat) (h : 2 * a < (2 * c + 1) * 2 ^ k) :
+    divPow2RoundEven a k ≤ c := by
+  have hpos := Nat.two_pow_pos k
+  have h' : 2 * a < 2 * (c * 2 ^ k) + 2 ^ k := by
+    rw [Nat.add_mul, Nat.mul_assoc, Nat.one_mul] at h; exact h
+  have hq : a / 2 ^ k ≤ c :=
+    Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hpos).mpr (by rw [Nat.succ_mul]; omega))
+  unfold divPow2RoundEven
+  split
+  · rename_i hk
+    subst hk
+    simp only [Nat.pow_zero, Nat.mul_one] at h'
+    omega
+  · rename_i hk
+    have hp := two_pow_pred k (by omega)
+    have hd := Nat.div_add_mod a (2 ^ k)
+    dsimp only
+    split
+    · rename_i hup
+      by_cases hqc : a / 2 ^ k = c
+      · rw [hqc, Nat.mul_comm] at hd
+        omega
+      · omega
+    · exact hq
 
 /-- An exact multiple of the divisor rounds to its exact quotient. -/
 theorem divPow2RoundEven_exact (c k : Nat) : divPow2RoundEven (c * 2 ^ k) k = c := by
@@ -132,16 +155,42 @@ theorem divPow2RoundEven_exact (c k : Nat) : divPow2RoundEven (c * 2 ^ k) k = c 
   rw [this]; unfold divPow2RoundEven; simp
 
 /-- A numerator at most `c * 2^k` rounds to at most `c`. -/
-theorem divPow2RoundEven_le_of_le (a k c : Nat) (h : a ≤ c * 2 ^ k) : divPow2RoundEven a k ≤ c := by
-  rcases Nat.lt_or_eq_of_le h with h | h
-  · exact divPow2RoundEven_le_of_lt a k c h
-  · rw [h, divPow2RoundEven_exact]; exact Nat.le_refl _
+theorem divPow2RoundEven_le_of_le (a k c : Nat) (h : a ≤ c * 2 ^ k) : divPow2RoundEven a k ≤ c :=
+  divPow2RoundEven_le_of_lt a k c
+    (by have := Nat.two_pow_pos k; rw [Nat.add_mul, Nat.mul_assoc, Nat.one_mul]; omega)
 
-/-- A numerator at least `c * 2^k` rounds to at least `c`. -/
-theorem le_divPow2RoundEven_of_le (a k c : Nat) (h : c * 2 ^ k ≤ a) : c ≤ divPow2RoundEven a k := by
-  have h1 := div_le_divPow2RoundEven a k
-  have h2 : c ≤ a / 2 ^ k := (Nat.le_div_iff_mul_le (Nat.two_pow_pos k)).mpr h
-  omega
+/-- A numerator strictly above the halfway point between `(c - 1) * 2^k` and `c * 2^k`, that is
+`2 * c * 2 ^ k < 2 * a + 2 ^ k`, rounds to at least `c`. A numerator at least `c * 2^k` is the
+special case. At the halfway point itself the bound can fail: `c = 1`, `k = 1`, `a = 1` is a tie
+with even quotient `0` and rounds to `0`. -/
+theorem le_divPow2RoundEven_of_le (a k c : Nat) (h : 2 * c * 2 ^ k < 2 * a + 2 ^ k) :
+    c ≤ divPow2RoundEven a k := by
+  have hpos := Nat.two_pow_pos k
+  rw [Nat.mul_assoc] at h
+  have hq : c - 1 ≤ a / 2 ^ k :=
+    (Nat.le_div_iff_mul_le hpos).mpr (by rw [Nat.sub_mul, Nat.one_mul]; omega)
+  unfold divPow2RoundEven
+  split
+  · rename_i hk
+    subst hk
+    simp only [Nat.pow_zero, Nat.mul_one] at h
+    omega
+  · rename_i hk
+    have hp := two_pow_pred k (by omega)
+    have hd := Nat.div_add_mod a (2 ^ k)
+    dsimp only
+    split
+    · omega
+    · rename_i hdown
+      by_cases hcq : c = a / 2 ^ k + 1
+      · have e : (a / 2 ^ k + 1) * 2 ^ k = 2 ^ k * (a / 2 ^ k) + 2 ^ k := by
+          rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm]
+        rw [hcq, e] at h
+        exfalso
+        apply hdown
+        left
+        omega
+      · omega
 
 /-- Adding an even multiple of the divisor adds that even number to the rounded result. -/
 theorem divPow2RoundEven_add_even (t a k : Nat) :
@@ -160,16 +209,24 @@ theorem divPow2RoundEven_add_even (t a k : Nat) :
     rw [e3]
     split <;> omega
 
-/-- A numerator strictly below half the divisor rounds to zero when `k` is positive. -/
-theorem divPow2RoundEven_eq_zero (n k : Nat) (hk : 0 < k) (h : n < 2 ^ (k - 1)) :
+/-- A numerator at most half the divisor, that is `2 * n ≤ 2 ^ k`, rounds to zero: at the tie
+`2 * n = 2 ^ k` the even quotient `0` is chosen. A numerator strictly below half the divisor with
+`k` positive is the special case; for `k = 0` the hypothesis forces `n = 0`. Just above half the
+divisor the result fails: `k = 2`, `n = 3` rounds to `1`. -/
+theorem divPow2RoundEven_eq_zero (n k : Nat) (h : 2 * n ≤ 2 ^ k) :
     divPow2RoundEven n k = 0 := by
-  unfold divPow2RoundEven
-  have hp := two_pow_pred k hk
-  have h1 : n / 2 ^ k = 0 := Nat.div_eq_of_lt (by omega)
-  have h2 : n % 2 ^ k = n := Nat.mod_eq_of_lt (by omega)
-  simp only [show k ≠ 0 by omega, ↓reduceIte, h1, h2]
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (fun hc => hc.elim (fun h' => by omega)
-    (fun h' => by omega)))]
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp only [Nat.pow_zero] at h
+    obtain rfl : n = 0 := by omega
+    exact divPow2RoundEven_zero 0
+  · unfold divPow2RoundEven
+    have hp := two_pow_pred k hk
+    have hpos := Nat.two_pow_pos (k - 1)
+    have h1 : n / 2 ^ k = 0 := Nat.div_eq_of_lt (by omega)
+    have h2 : n % 2 ^ k = n := Nat.mod_eq_of_lt (by omega)
+    simp only [show k ≠ 0 by omega, ↓reduceIte, h1, h2]
+    rw [ite_eq_right_of_eq_false _ _ (eq_false (fun hc => hc.elim (fun h' => by omega)
+      (fun h' => by simp at h')))]
 
 /-- At a positive exponent, the result is the unique quotient whose multiple is within half
 the divisor of `a`, with even parity required at equality. -/
