@@ -4,6 +4,9 @@ Satisfiability, entailment and related decision problems for fragments of separa
 
 - [Satisfiability of quantifier-free separation logic with list segments and magic wand is undecidable](sl-with-list-segments-and-wand-undecidable.md)
 - [Bernays–Schönfinkel–Ramsey separation logic with integer arithmetic is undecidable](bsr-separation-logic-with-integer-arithmetic.md)
+- [Unfoldings of the two-list tiling predicate](pcp-tiling-predicate-unfoldings.md)
+- [The letter-mismatch predicate on two selector lists](pcp-letter-mismatch-predicate.md)
+- [The unequal-length predicate on two selector lists](pcp-unequal-length-predicate.md)
 - [Correctness of the two-list reduction from binary PCP to separation-logic non-entailment](pcp-two-list-reduction.md)
 - [Entailment in separation logic with general inductive predicates is undecidable](entailment-with-general-inductive-predicates.md)
 - [Progressing, connected and established entailment problems](progressing-connected-established-entailment.md)
