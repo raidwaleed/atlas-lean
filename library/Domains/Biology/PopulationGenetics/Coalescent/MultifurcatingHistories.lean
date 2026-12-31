@@ -166,12 +166,7 @@ is a child of the node with cluster $C$ if and only if $D \in H$, $D \subsetneq 
 $E \in H$ with $D \subseteq E \subsetneq C$ equals $D$. -/
 theorem mem_children {H : Finset (Finset α)} {C D : Finset α} :
     D ∈ children H C ↔ D ∈ H ∧ D ⊂ C ∧ ∀ E ∈ H, E ⊂ C → D ⊆ E → E = D := by
-  rw [children, FinPoset.mem_maximalElements, mem_filter]
-  constructor
-  · rintro ⟨⟨hD, hDC⟩, h⟩
-    exact ⟨hD, hDC, fun E hE hEC hDE => h E (mem_filter.2 ⟨hE, hEC⟩) hDE⟩
-  · rintro ⟨hD, hDC, h⟩
-    exact ⟨⟨hD, hDC⟩, fun E hE hDE => h E (mem_filter.1 hE).1 (mem_filter.1 hE).2 hDE⟩
+  simp only [children, FinPoset.mem_maximalElements, mem_filter, and_imp, and_assoc]
 
 /-- **Every internal node has at least two children.** In a labeled topology on a finite set
 $\alpha$, recorded by its clusters $H$ (a hierarchy on $\alpha$), every internal node has at least
@@ -303,48 +298,54 @@ private theorem children_block (hH : IsTreeOver L H) {B : Finset α} (hB : B ∈
 end IsTreeOver
 
 omit [DecidableEq α] in
+/-- For a family `L` of disjoint nonempty sets, two members `B` and `B'` of `L` with a common
+element `x` are equal. -/
+private theorem IsLineages.eq_of_mem {L : Finset (Finset α)} (hL : IsLineages L) {B B' : Finset α}
+    (hB : B ∈ L) (hB' : B' ∈ L) {x : α} (hx : x ∈ B) (hx' : x ∈ B') : B = B' :=
+  by_contra fun h => disjoint_left.1 (hL.2 B hB B' hB' h) hx hx'
+
+omit [DecidableEq α] in
 /-- A lineage meeting a union of lineages lies inside it. -/
 private theorem subset_of_not_disjoint {L : Finset (Finset α)} (hL : IsLineages L)
     {C : Finset α} (hC : ∀ x ∈ C, ∃ B ∈ L, x ∈ B ∧ B ⊆ C) {B : Finset α} (hB : B ∈ L)
     (hBC : ¬ Disjoint B C) : B ⊆ C := by
   obtain ⟨x, hxB, hxC⟩ := not_disjoint_iff.1 hBC
   obtain ⟨B', hB', hxB', hB'C⟩ := hC x hxC
-  by_cases h : B = B'
-  · exact h ▸ hB'C
-  · exact absurd hxB' (disjoint_left.1 (hL.2 B hB B' hB' h) hxB)
+  exact hL.eq_of_mem hB hB' hxB hxB' ▸ hB'C
 
 omit [DecidableEq α] in
 /-- A lineage contained in another is that lineage. -/
 private theorem eq_of_subset_of_isLineages {L : Finset (Finset α)} (hL : IsLineages L)
     {B B' : Finset α} (hB : B ∈ L) (hB' : B' ∈ L) (h : B ⊆ B') : B = B' := by
-  by_contra hne
   obtain ⟨x, hx⟩ := hL.1 B hB
-  exact disjoint_left.1 (hL.2 B hB B' hB' hne) hx (h hx)
+  exact hL.eq_of_mem hB hB' hx (h hx)
+
+/-- For a family `L` of disjoint nonempty sets, a subset `C` of a member `B` of `L` contains at most
+one member of `L`. -/
+private theorem card_blocksIn_le_one {L : Finset (Finset α)} (hL : IsLineages L) {B C : Finset α}
+    (hB : B ∈ L) (hCB : C ⊆ B) : #(blocksIn L C) ≤ 1 := by
+  refine card_le_one_iff_subset_singleton.2 ⟨B, fun D hD => mem_singleton.2 ?_⟩
+  exact eq_of_subset_of_isLineages hL (mem_filter.1 hD).1 hB ((mem_filter.1 hD).2.trans hCB)
 
 /-- If there are at least two lineages, the root is none of them. -/
 private theorem root_notMem {L : Finset (Finset α)} (hL : IsLineages L) (h2 : 2 ≤ #L) :
     L.biUnion id ∉ L := by
   intro hU
-  obtain ⟨B, hB, hne⟩ := exists_mem_ne (by omega : 1 < #L) (L.biUnion id)
-  obtain ⟨x, hx⟩ := hL.1 B hB
-  have hxU : x ∈ L.biUnion id := mem_biUnion.2 ⟨B, hB, hx⟩
-  exact disjoint_left.1 (hL.2 B hB _ hU hne) hx hxU
+  have h1 := card_blocksIn_le_one hL hU Subset.rfl
+  rw [blocksIn, filter_true_of_mem fun B (hB : B ∈ L) => show B ⊆ _ from
+    subset_biUnion_of_mem id hB] at h1
+  omega
 
 /-- A union of lineages that is not a lineage contains at least two of them. -/
 private theorem two_le_card_blocksIn {L : Finset (Finset α)} {C : Finset α}
     (hCne : C.Nonempty) (hC : ∀ x ∈ C, ∃ B ∈ L, x ∈ B ∧ B ⊆ C) (hCL : C ∉ L) :
     2 ≤ #(blocksIn L C) := by
-  by_contra h
-  have h1 : #(blocksIn L C) ≤ 1 := by omega
   obtain ⟨x, hx⟩ := hCne
-  obtain ⟨B, hB, hxB, hBC⟩ := hC x hx
-  have hBin : B ∈ blocksIn L C := mem_filter.2 ⟨hB, hBC⟩
-  have hCB : C ⊆ B := by
-    intro y hy
-    obtain ⟨B', hB', hyB', hB'C⟩ := hC y hy
-    rw [card_le_one.1 h1 B' (mem_filter.2 ⟨hB', hB'C⟩) B hBin] at hyB'
-    exact hyB'
-  exact hCL (subset_antisymm hCB hBC ▸ hB)
+  obtain ⟨B, hB, -, hBC⟩ := hC x hx
+  obtain ⟨y, hy, hyB⟩ := exists_of_ssubset (hBC.ssubset_of_ne fun h => hCL (h ▸ hB))
+  obtain ⟨B', hB', hyB', hB'C⟩ := hC y hy
+  exact one_lt_card.2 ⟨B, mem_filter.2 ⟨hB, hBC⟩, B', mem_filter.2 ⟨hB', hB'C⟩,
+    fun h => hyB (h ▸ hyB')⟩
 
 section Events
 
@@ -353,36 +354,21 @@ variable {r : ℕ} {L H E M : Finset (Finset α)}
 private theorem mem_minimal {L H : Finset (Finset α)} {C : Finset α} :
     C ∈ FinPoset.minimalElements (H \ L) ↔
       C ∈ H ∧ C ∉ L ∧ ∀ D ∈ H, D ∉ L → D ⊆ C → D = C := by
-  rw [FinPoset.mem_minimalElements, mem_sdiff]
-  constructor
-  · rintro ⟨⟨hC, hCL⟩, h⟩
-    exact ⟨hC, hCL, fun D hD hDL hDC => h D (mem_sdiff.2 ⟨hD, hDL⟩) hDC⟩
-  · rintro ⟨hC, hCL, h⟩
-    exact ⟨⟨hC, hCL⟩, fun D hD hDC => h D (mem_sdiff.1 hD).1 (mem_sdiff.1 hD).2 hDC⟩
+  simp only [FinPoset.mem_minimalElements, mem_sdiff, and_imp, and_assoc]
 
 /-- The children of a node of the most recent event are the lineages inside it. -/
 private theorem children_eq_blocksIn (hH : IsTreeOver L H) {C : Finset α}
     (hC : C ∈ FinPoset.minimalElements (H \ L)) : children H C = blocksIn L C := by
   obtain ⟨hCH, hCL, hmin⟩ := mem_minimal.1 hC
-  have hfilter : H.filter (· ⊂ C) = blocksIn L C := by
-    ext D
-    simp only [blocksIn, mem_filter]
-    constructor
-    · rintro ⟨hD, hDC⟩
-      by_cases hDL : D ∈ L
-      · exact ⟨hDL, hDC.subset⟩
-      · exact absurd (hmin D hD hDL hDC.subset) hDC.ne
-    · rintro ⟨hDL, hDC⟩
-      exact ⟨hH.sub hDL, ssubset_of_subset_of_ne hDC fun h => hCL (h ▸ hDL)⟩
-  rw [children, hfilter]
   ext D
-  rw [FinPoset.mem_maximalElements]
+  rw [mem_children, blocksIn, mem_filter]
   constructor
-  · exact fun h => h.1
-  · intro hD
-    refine ⟨hD, fun D' hD' hDD' => ?_⟩
-    exact (eq_of_subset_of_isLineages hH.isLineages (mem_filter.1 hD).1 (mem_filter.1 hD').1
-      hDD').symm
+  · rintro ⟨hD, hDC, -⟩
+    exact ⟨by_contra fun hDL => hDC.ne (hmin D hD hDL hDC.subset), hDC.subset⟩
+  · rintro ⟨hDL, hDC⟩
+    refine ⟨hH.sub hDL, hDC.ssubset_of_ne fun h => hCL (h ▸ hDL), fun E hE hEC hDE => ?_⟩
+    have hEL : E ∈ L := by_contra fun h => hEC.ne (hmin E hE h hEC.subset)
+    exact (hH.eq_of_subset D (hH.sub hDL) E hEL hDE).symm
 
 /-- Removing lineages from a tree only removes children. -/
 private theorem children_subset_of_subset (hH : IsTreeOver L H) {H' : Finset (Finset α)}
@@ -407,30 +393,14 @@ private theorem atMost_contract (hH : IsTreeOver L H) (hr : AtMost r H) :
 
 private theorem union_contract (hLH : L ⊆ H) : contract L E H ∪ L = H := by
   ext C
+  have := @hLH C
   rw [mem_union, mem_contract]
-  constructor
-  · rintro (⟨h, -⟩ | h)
-    · exact h
-    · exact hLH h
-  · intro hC
-    by_cases hCL : C ∈ L
-    · exact Or.inr hCL
-    · exact Or.inl ⟨hC, Or.inl hCL⟩
+  tauto
 
 private theorem contract_sdiff : contract L E H \ afterEvent L E = (H \ L) \ E := by
   ext C
   simp only [mem_sdiff, mem_contract, mem_afterEvent]
-  constructor
-  · rintro ⟨⟨hC, hc⟩, hn⟩
-    refine ⟨⟨hC, fun hCL => ?_⟩, fun hCE => hn (Or.inr hCE)⟩
-    rcases hc with h | h
-    · exact h hCL
-    · exact hn (Or.inl ⟨hCL, h⟩)
-  · rintro ⟨⟨hC, hCL⟩, hCE⟩
-    refine ⟨⟨hC, Or.inl hCL⟩, ?_⟩
-    rintro (⟨h, -⟩ | h)
-    · exact hCL h
-    · exact hCE h
+  tauto
 
 variable [Fintype α]
 
@@ -456,10 +426,7 @@ private theorem notMem_of_mem_events (hL : IsLineages L) (hM : M ∈ events r L)
     (hC : C ∈ M) : C ∉ L := by
   intro hCL
   have h2 := ((mem_events.1 hM).2.1 C hC).2.1
-  have h1 : #(blocksIn L C) ≤ 1 := by
-    refine card_le_one.2 fun B hB B' hB' => ?_
-    rw [eq_of_subset_of_isLineages hL (mem_filter.1 hB).1 hCL (mem_filter.1 hB).2,
-      eq_of_subset_of_isLineages hL (mem_filter.1 hB').1 hCL (mem_filter.1 hB').2]
+  have h1 := card_blocksIn_le_one hL hCL Subset.rfl
   omega
 
 private theorem nonempty_of_mem_events (hL : IsLineages L) (hM : M ∈ events r L) {C : Finset α}
@@ -482,6 +449,25 @@ private theorem isLineages_afterEvent (hL : IsLineages L) (hM : M ∈ events r L
     · exact (hBd' B hBM).symm
     · exact (mem_events.1 hM).2.2 B hBM B' hBM' hne
 
+/-- For a family `L` of disjoint nonempty sets and an event `M` of `L`, every lineage `B` in `L`
+lies inside a lineage after the event: itself, or the union of lineages that swallows it. -/
+private theorem exists_subset_afterEvent (hL : IsLineages L) (hM : M ∈ events r L) {B : Finset α}
+    (hB : B ∈ L) : ∃ K ∈ afterEvent L M, B ⊆ K := by
+  by_cases hd : ∀ C ∈ M, Disjoint B C
+  · exact ⟨B, mem_afterEvent.2 (Or.inl ⟨hB, hd⟩), Subset.rfl⟩
+  · simp only [not_forall] at hd
+    obtain ⟨C, hC, hBC⟩ := hd
+    exact ⟨C, mem_afterEvent.2 (Or.inr hC),
+      subset_of_not_disjoint hL ((mem_events.1 hM).2.1 C hC).1 hB hBC⟩
+
+omit [Fintype α] in
+/-- For a family `L` of disjoint nonempty sets and disjoint sets `C` and `D`, no member of `L` lies
+inside both `C` and `D`. -/
+private theorem disjoint_blocksIn (hL : IsLineages L) {C D : Finset α} (hCD : Disjoint C D) :
+    Disjoint (blocksIn L C) (blocksIn L D) := by
+  refine disjoint_left.2 fun B hBC hBD => (hL.1 B (mem_filter.1 hBC).1).ne_empty ?_
+  exact disjoint_self.1 (hCD.mono (mem_filter.1 hBC).2 (mem_filter.1 hBD).2)
+
 /-- An event leaves the leaves below the lineages unchanged. -/
 private theorem biUnion_afterEvent (hL : IsLineages L) (hM : M ∈ events r L) :
     (afterEvent L M).biUnion id = L.biUnion id := by
@@ -494,12 +480,8 @@ private theorem biUnion_afterEvent (hL : IsLineages L) (hM : M ∈ events r L) :
     · obtain ⟨B', hB', hxB', -⟩ := ((mem_events.1 hM).2.1 B hBM).1 x hxB
       exact ⟨B', hB', hxB'⟩
   · rintro ⟨B, hBL, hxB⟩
-    by_cases hd : ∀ C ∈ M, Disjoint B C
-    · exact ⟨B, mem_afterEvent.2 (Or.inl ⟨hBL, hd⟩), hxB⟩
-    · simp only [not_forall] at hd
-      obtain ⟨C, hC, hBC⟩ := hd
-      exact ⟨C, mem_afterEvent.2 (Or.inr hC),
-        subset_of_not_disjoint hL ((mem_events.1 hM).2.1 C hC).1 hBL hBC hxB⟩
+    obtain ⟨K, hK, hBK⟩ := exists_subset_afterEvent hL hM hBL
+    exact ⟨K, hK, hBK hxB⟩
 
 /-- An event of `#M` nodes merging `∑_{C ∈ M} #(blocksIn L C)` lineages: the number of lineages
 after it. -/
@@ -522,13 +504,8 @@ private theorem card_afterEvent (hL : IsLineages L) (hM : M ∈ events r L) :
       refine ⟨hBL, fun h => ?_⟩
       obtain ⟨x, hx⟩ := hL.1 B hBL
       exact disjoint_left.1 (h C hC) hx (hBC hx)
-  have hpair : (M : Set (Finset α)).PairwiseDisjoint (blocksIn L) := by
-    intro C hC D hD hCD
-    rw [Function.onFun, disjoint_left]
-    intro B hBC hBD
-    obtain ⟨x, hx⟩ := hL.1 B (mem_filter.1 hBC).1
-    exact disjoint_left.1 ((mem_events.1 hM).2.2 C hC D hD hCD) ((mem_filter.1 hBC).2 hx)
-      ((mem_filter.1 hBD).2 hx)
+  have hpair : (M : Set (Finset α)).PairwiseDisjoint (blocksIn L) := fun C hC D hD hCD =>
+    disjoint_blocksIn hL ((mem_events.1 hM).2.2 C hC D hD hCD)
   rw [afterEvent, card_union_of_disjoint hdisj, ← card_biUnion hpair, ← hneg]
   have := card_filter_add_card_filter_not (s := L) (fun B => Disjoint B (M.biUnion id))
   omega
@@ -577,17 +554,11 @@ event. -/
 private theorem laminar_block (hL : IsLineages L) (hM : M ∈ events r L)
     (hH' : IsTreeOver (afterEvent L M) H') {B : Finset α} (hB : B ∈ L) {D : Finset α}
     (hD : D ∈ H') : B ⊆ D ∨ D ⊆ B ∨ Disjoint B D := by
-  by_cases hd : ∀ C ∈ M, Disjoint B C
-  · exact hH'.laminar B (hH'.sub (mem_afterEvent.2 (Or.inl ⟨hB, hd⟩))) D hD
-  · simp only [not_forall] at hd
-    obtain ⟨K, hK, hBK⟩ := hd
-    have hBK' := subset_of_not_disjoint hL ((mem_events.1 hM).2.1 K hK).1 hB hBK
-    have hKa : K ∈ afterEvent L M := mem_afterEvent.2 (Or.inr hK)
-    rcases hH'.laminar K (hH'.sub hKa) D hD with h | h | h
-    · exact Or.inl (hBK'.trans h)
-    · rw [hH'.eq_of_subset D hD K hKa h]
-      exact Or.inl hBK'
-    · exact Or.inr (Or.inr (h.mono_left hBK'))
+  obtain ⟨K, hK, hBK⟩ := exists_subset_afterEvent hL hM hB
+  rcases hH'.laminar K (hH'.sub hK) D hD with h | h | h
+  · exact Or.inl (hBK.trans h)
+  · exact Or.inl (hH'.eq_of_subset D hD K hK h ▸ hBK)
+  · exact Or.inr (Or.inr (h.mono_left hBK))
 
 /-- Adding back the lineages merged by an event gives a tree over the lineages before it. -/
 private theorem isTreeOver_union (hL : IsLineages L) (hM : M ∈ events r L)
@@ -615,12 +586,8 @@ private theorem isTreeOver_union (hL : IsLineages L) (hM : M ∈ events r L)
         exact subset_antisymm hCB hB'C
       · exfalso
         have h2 := ((mem_events.1 hM).2.1 B' hB'M).2.1
-        obtain ⟨B₁, hB₁, B₂, hB₂, hne⟩ := one_lt_card.1 (by omega : 1 < #(blocksIn L B'))
-        have e₁ := eq_of_subset_of_isLineages hL (mem_filter.1 hB₁).1 hB
-          ((mem_filter.1 hB₁).2.trans (hB'C.trans hCB))
-        have e₂ := eq_of_subset_of_isLineages hL (mem_filter.1 hB₂).1 hB
-          ((mem_filter.1 hB₂).2.trans (hB'C.trans hCB))
-        exact hne (e₁.trans e₂.symm)
+        have h1 := card_blocksIn_le_one hL hB (hB'C.trans hCB)
+        omega
     · exact eq_of_subset_of_isLineages hL h hB hCB
   · intro C hC D hD
     rcases mem_union.1 hC with hC' | hC' <;> rcases mem_union.1 hD with hD' | hD'
@@ -639,8 +606,7 @@ private theorem atMost_union (hL : IsLineages L) (hM : M ∈ events r L)
   have hT := isTreeOver_union hL hM hH'
   intro C hC
   by_cases hCL : C ∈ L
-  · rw [hT.children_block hCL, card_empty]
-    exact Nat.zero_le _
+  · simp [hT.children_block hCL]
   have hCH' : C ∈ H' := (mem_union.1 hC).resolve_right hCL
   by_cases hCM : C ∈ M
   · refine (card_le_card fun D hD => ?_).trans ((mem_events.1 hM).2.1 C hCM).2.2
@@ -659,20 +625,14 @@ private theorem atMost_union (hL : IsLineages L) (hM : M ∈ events r L)
     rcases mem_union.1 hDH with h | hDL
     · exact h
     by_contra hDH'
-    have hnk : ¬ ∀ K ∈ M, Disjoint D K :=
-      fun hd => hDH' (hH'.sub (mem_afterEvent.2 (Or.inl ⟨hDL, hd⟩)))
-    simp only [not_forall] at hnk
-    obtain ⟨K, hK, hDK⟩ := hnk
-    have hDK' := subset_of_not_disjoint hL ((mem_events.1 hM).2.1 K hK).1 hDL hDK
-    have hKa : K ∈ afterEvent L M := mem_afterEvent.2 (Or.inr hK)
-    have hKH := hH'.sub hKa
+    obtain ⟨K, hK, hDK⟩ := exists_subset_afterEvent hL hM hDL
+    have hKH := hH'.sub hK
     rcases hH'.laminar K hKH C hCH' with h | h | h
-    · have hKC : K ⊂ C := ssubset_of_subset_of_ne h fun e => hCa (by rw [← e]; exact hKa)
-      have e := hmax K (mem_union_left _ hKH) hKC hDK'
-      exact notMem_of_mem_events hL hM hK (by rw [e]; exact hDL)
-    · exact hCa (by rw [hH'.eq_of_subset C hCH' K hKa h]; exact hKa)
+    · have hKC : K ⊂ C := h.ssubset_of_ne fun e => hCa (e ▸ hK)
+      exact hDH' (hmax K (mem_union_left _ hKH) hKC hDK ▸ hKH)
+    · exact hCa (hH'.eq_of_subset C hCH' K hK h ▸ hK)
     · obtain ⟨x, hx⟩ := hL.1 D hDL
-      exact disjoint_left.1 h (hDK' hx) (hDC.subset hx)
+      exact disjoint_left.1 h (hDK hx) (hDC.subset hx)
   exact mem_children.2 ⟨hDH', hDC, fun E hE hEC hDE => hmax E (mem_union_left _ hE) hEC hDE⟩
 
 private theorem subset_minimal_union (hL : IsLineages L) (hM : M ∈ events r L)
@@ -766,13 +726,9 @@ private theorem numLin_eq_sum {s : Finset (Finset α)} (hs : s.Nonempty) :
 
 omit [DecidableEq α] in
 private theorem numTie_empty : numTie (∅ : Finset (Finset α)) = 1 := by
-  have : FinPoset.strictSurjections (∅ : Finset (Finset α)) 0 = univ := by
-    ext σ
-    simp only [FinPoset.mem_strictSurjections, mem_univ, iff_true]
-    exact ⟨fun b => b.elim0, fun a => (notMem_empty _ a.2).elim⟩
-  rw [numTie, card_empty, zero_add, sum_range_one, this, card_univ]
-  exact Fintype.card_eq_one_iff.2 ⟨fun a => (notMem_empty _ a.2).elim,
-    fun f => funext fun a => (notMem_empty _ a.2).elim⟩
+  rw [numTie, card_empty, zero_add, sum_range_one,
+    FinPoset.card_strictSurjections_of_card_eq _ (by simp),
+    FinPoset.card_linearExtensions_of_isEmpty]
 
 omit [DecidableEq α] in
 private theorem numLin_empty : numLin (∅ : Finset (Finset α)) = 1 :=
@@ -800,9 +756,7 @@ private theorem blocksIn_biUnion {L : Finset (Finset α)} (hL : IsLineages L)
   · rintro ⟨hBL, hBS⟩
     obtain ⟨x, hx⟩ := hL.1 B hBL
     obtain ⟨B', hB', hxB'⟩ := mem_biUnion.1 (hBS hx)
-    by_cases h : B = B'
-    · exact h ▸ hB'
-    · exact absurd hxB' (disjoint_left.1 (hL.2 B hBL B' (hS hB') h) hx)
+    exact hL.eq_of_mem hBL (hS hB') hx hxB' ▸ hB'
   · intro hB
     exact ⟨hS hB, subset_biUnion_of_mem id hB⟩
 
@@ -822,11 +776,7 @@ private theorem image_blocksIn_mem (hL : IsLineages L) {M : Finset (Finset α)}
     exact mem_Icc.2 (hMC C hC).2
   · obtain ⟨C, hC, rfl⟩ := mem_image.1 hS
     obtain ⟨D, hD, rfl⟩ := mem_image.1 hT
-    have hCD : C ≠ D := fun h => hST (h ▸ rfl)
-    rw [disjoint_left]
-    intro B hBC hBD
-    obtain ⟨x, hx⟩ := hL.1 B (mem_filter.1 hBC).1
-    exact disjoint_left.1 (hMd C hC D hD hCD) ((mem_filter.1 hBC).2 hx) ((mem_filter.1 hBD).2 hx)
+    exact disjoint_blocksIn hL (hMd C hC D hD fun h => hST (h ▸ rfl))
 
 private theorem image_biUnion_mem (hL : IsLineages L) {F : Finset (Finset (Finset α))}
     (hF : F ∈ (disjointFamilies L (Icc 2 r)).filter (·.Nonempty)) :
@@ -846,10 +796,8 @@ private theorem image_biUnion_mem (hL : IsLineages L) {F : Finset (Finset (Finse
     intro x hxS hxT
     obtain ⟨B, hB, hxB⟩ := mem_biUnion.1 hxS
     obtain ⟨B', hB', hxB'⟩ := mem_biUnion.1 hxT
-    by_cases h : B = B'
-    · subst h
-      exact disjoint_left.1 (hFd S hS T hT hST) hB hB'
-    · exact disjoint_left.1 (hL.2 B (hFL S hS hB) B' (hFL T hT hB') h) hxB hxB'
+    obtain rfl := hL.eq_of_mem (hFL S hS hB) (hFL T hT hB') hxB hxB'
+    exact disjoint_left.1 (hFd S hS T hT hST) hB hB'
 
 /-- Events of `L` are the nonempty families of disjoint sets of between `2` and `r` lineages. -/
 private theorem sum_events_eq_sum_families (hL : IsLineages L) (g : ℕ → ℕ → ℕ) :
@@ -879,11 +827,15 @@ private theorem card_afterEvent_eq (hL : IsLineages L) {M : Finset (Finset α)}
   have := card_afterEvent hL hM
   omega
 
-/-- An event of `#M` nodes merges at least `2 #M` lineages. -/
-private theorem two_mul_card_le {M : Finset (Finset α)} (hM : M ∈ events r L) :
-    2 * #M ≤ ∑ C ∈ M, #(blocksIn L C) := by
-  rw [mul_comm, ← smul_eq_mul, ← sum_const]
-  exact sum_le_sum fun C hC => ((mem_events.1 hM).2.1 C hC).2.1
+/-- For a family `L` of disjoint nonempty sets, an event `M` of `L` leaves fewer lineages than
+`L`. -/
+private theorem card_afterEvent_lt (hL : IsLineages L) {M : Finset (Finset α)}
+    (hM : M ∈ events r L) : #(afterEvent L M) < #L := by
+  have hc := card_afterEvent hL hM
+  have h2 := card_nsmul_le_sum M _ 2 fun C hC => ((mem_events.1 hM).2.1 C hC).2.1
+  have hM0 := (mem_events.1 hM).1.card_pos
+  rw [smul_eq_mul] at h2
+  omega
 
 end Families
 
@@ -934,17 +886,9 @@ private theorem treesOver_singleton {r : ℕ} {B : Finset α} (hB : B.Nonempty) 
     have hCB : C ⊆ B := by simpa using hT.subset_root C hC
     exact mem_singleton.2 (hT.eq_of_subset C hC B (mem_singleton_self B) hCB)
   · rintro rfl
-    refine ⟨⟨Subset.rfl, by simp, by simpa using hB, by simp, by simp, by simp⟩, ?_⟩
-    intro C hC
-    rw [mem_singleton] at hC
-    subst hC
-    have : children {C} C = ∅ := by
-      refine eq_empty_of_forall_notMem fun D hD => ?_
-      obtain ⟨hD, hDC, -⟩ := mem_children.1 hD
-      rw [mem_singleton] at hD
-      exact hDC.ne hD
-    rw [this, card_empty]
-    exact Nat.zero_le _
+    have hT : IsTreeOver {B} {B} :=
+      ⟨Subset.rfl, by simp, by simpa using hB, by simp, by simp, by simp⟩
+    exact ⟨hT, fun C hC => by simp [hT.children_block hC]⟩
 
 private theorem totalTie_of_card_eq_one {r : ℕ} {L : Finset (Finset α)} (hL : IsLineages L)
     (h1 : #L = 1) : totalTie r L = 1 := by
@@ -977,9 +921,7 @@ private theorem totalLin_eq_sum_choose {r : ℕ} {L : Finset (Finset α)} (hL : 
     intro M hM
     simp only
     split_ifs with h1
-    · have hc := card_afterEvent hL hM
-      have h2M := two_mul_card_le hM
-      rw [ih _ (isLineages_afterEvent hL hM) (by omega), card_afterEvent_eq hL hM]
+    · rw [ih _ (isLineages_afterEvent hL hM) (card_afterEvent_lt hL hM), card_afterEvent_eq hL hM]
     · rfl
   rw [sum_congr rfl hterm,
     sum_events_eq_sum_families hL (fun m t => if m = 1 then A (#L + m - t) else 0), sum_filter,
@@ -999,18 +941,12 @@ private theorem totalLin_eq_sum_choose {r : ℕ} {L : Finset (Finset α)} (hL : 
 exactly when at least two lineages merge. -/
 private theorem sum_ne_zero_iff_two_le {r : ℕ} (x : Icc 2 r → ℕ) :
     ∑ j, x j ≠ 0 ↔ 2 ≤ ∑ j : Icc 2 r, (j : ℕ) * x j := by
-  constructor
-  · intro h
-    obtain ⟨j, -, hj⟩ := exists_ne_zero_of_sum_ne_zero h
-    have h2 := (mem_Icc.1 j.2).1
-    calc 2 ≤ (j : ℕ) * 1 := by omega
-      _ ≤ (j : ℕ) * x j := Nat.mul_le_mul_left _ (Nat.one_le_iff_ne_zero.2 hj)
-      _ ≤ ∑ j : Icc 2 r, (j : ℕ) * x j :=
-        single_le_sum (f := fun j : Icc 2 r => (j : ℕ) * x j) (fun _ _ => Nat.zero_le _)
-          (mem_univ j)
-  · intro h h0
-    have hx0 : ∀ j, x j = 0 := fun j => (sum_eq_zero_iff.1 h0) j (mem_univ j)
-    simp [hx0] at h
+  have h2 : 2 * ∑ j, x j ≤ ∑ j : Icc 2 r, (j : ℕ) * x j := by
+    rw [mul_sum]
+    exact sum_le_sum fun j _ => Nat.mul_le_mul_right _ (mem_Icc.1 j.2).1
+  refine ⟨fun h => by omega, fun h h0 => ?_⟩
+  have hx0 : ∀ j, x j = 0 := fun j => sum_eq_zero_iff.1 h0 j (mem_univ j)
+  simp [hx0] at h
 
 /-- **Most recent events, simultaneity permitted, counted by their type.** If the number of
 tie-permitting histories over fewer lineages than `L` depends only on that number, as `S`, then
@@ -1029,10 +965,7 @@ private theorem totalTie_eq_sum_types {r : ℕ} {L : Finset (Finset α)} (hL : I
   have hterm : ∀ M ∈ events r L, totalTie r (afterEvent L M) =
       (fun m t => S (#L + m - t)) #M (∑ C ∈ M, #(blocksIn L C)) := by
     intro M hM
-    have hc := card_afterEvent hL hM
-    have h2M := two_mul_card_le hM
-    have hMne := (mem_events.1 hM).1.card_pos
-    rw [ih _ (isLineages_afterEvent hL hM) (by omega), card_afterEvent_eq hL hM]
+    rw [ih _ (isLineages_afterEvent hL hM) (card_afterEvent_lt hL hM), card_afterEvent_eq hL hM]
   have hne : ∀ F ∈ disjointFamilies L (Icc 2 r),
       (if F.Nonempty then (fun m t => S (#L + m - t)) #F (∑ T ∈ F, #T) else 0) =
         (fun m t => if m = 0 then 0 else S (#L + m - t)) #F (∑ T ∈ F, #T) := by
@@ -1080,8 +1013,7 @@ omit [DecidableEq α] in
 private theorem mem_leaves [Fintype α] {C : Finset α} : C ∈ leaves α ↔ ∃ a, C = {a} := by
   simp [leaves, eq_comm]
 
-omit [DecidableEq α] in
-private theorem card_leaves [Fintype α] : #(leaves α) = Fintype.card α := by
+private theorem card_leaves (n : ℕ) : #(leaves (Fin n)) = n := by
   simp [leaves]
 
 omit [DecidableEq α] in
@@ -1135,12 +1067,9 @@ private theorem treesOver_leaves [Fintype α] {r : ℕ} :
     exact ⟨isTreeOver_leaves_iff.1 hT, fun C hC => hr C (mem_internalNodes.1 hC).1⟩
   · rintro ⟨hH, hr⟩
     refine ⟨isTreeOver_leaves_iff.2 hH, fun C hC => ?_⟩
-    by_cases hC1 : 1 < #C
-    · exact hr C (mem_internalNodes.2 ⟨hC, hC1⟩)
-    · have hpos := (hH.2.1 C hC).1.card_pos
-      obtain ⟨a, rfl⟩ := card_eq_one.1 (by omega : #C = 1)
-      rw [(isTreeOver_leaves_iff.2 hH).children_block (mem_leaves.2 ⟨a, rfl⟩), card_empty]
-      exact Nat.zero_le _
+    by_cases hCl : C ∈ leaves α
+    · simp [(isTreeOver_leaves_iff.2 hH).children_block hCl]
+    · exact hr C (sdiff_leaves hH ▸ mem_sdiff.2 ⟨hC, hCl⟩)
 
 /-- For a finite type `α` with decidable equality, the sum of `g` of the internal nodes over the
 at-most-`r`-furcating labeled topologies on `α` is the sum of `g` of the non-leaf clusters over the
@@ -1179,7 +1108,7 @@ private theorem eq_leaves_of_recursion
   induction k using Nat.strong_induction_on with
   | _ k ih =>
   intro β _ _ L hL hk
-  have hleaves : #(leaves (Fin k)) = k := by rw [card_leaves, Fintype.card_fin]
+  have hleaves := card_leaves k
   rcases Nat.lt_or_ge k 2 with hk2 | hk2
   · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
     · rw [card_eq_zero.1 hk, card_eq_zero.1 hleaves, h0, h0]
@@ -1205,7 +1134,7 @@ private theorem totalLin_eq_totalLabeledHistories (r k : ℕ) :
 internal node and one (empty) labeled history. -/
 theorem totalLabeledHistories_one (r : ℕ) : totalLabeledHistories r 1 = 1 := by
   rw [totalLabeledHistories_eq_totalLin,
-    totalLin_of_card_eq_one isLineages_leaves (by rw [card_leaves, Fintype.card_fin])]
+    totalLin_of_card_eq_one isLineages_leaves (card_leaves 1)]
 
 /-- **Recursion for the total number of labeled histories** (Dickey and Rosenberg, Proposition 1).
 For $r \in \mathbb{N}$ and $n \ge 2$, the total number $A_r(n)$ of labeled histories, without
@@ -1214,9 +1143,9 @@ $$A_r(n) = \sum_{i=2}^{\min\{n, r\}} \binom{n}{i} A_r(n + 1 - i).$$ -/
 theorem totalLabeledHistories_eq_sum (r : ℕ) {n : ℕ} (hn : 2 ≤ n) :
     totalLabeledHistories r n =
       ∑ i ∈ Icc 2 (min n r), n.choose i * totalLabeledHistories r (n + 1 - i) := by
-  have hc : #(leaves (Fin n)) = n := by rw [card_leaves, Fintype.card_fin]
   rw [totalLabeledHistories_eq_totalLin, totalLin_eq_sum_choose isLineages_leaves
-    (by rw [hc]; exact hn) _ fun L' hL' _ => totalLin_eq_totalLabeledHistories r _ L' hL' rfl, hc]
+    (by rwa [card_leaves]) _ fun L' hL' _ => totalLin_eq_totalLabeledHistories r _ L' hL' rfl,
+    card_leaves]
 
 /-- **Labeled histories of a fixed topology, product form** (Dickey and Rosenberg,
 Proposition 2). For a labeled topology $T$ on a finite leaf set, recorded by its clusters (a
@@ -1270,7 +1199,7 @@ private theorem totalTie_eq_totalTiePermittingHistories (r k : ℕ) :
 /-- **One leaf has one tie-permitting labeled history.** For every $r$, $S_r(1) = 1$. -/
 theorem totalTiePermittingHistories_one (r : ℕ) : totalTiePermittingHistories r 1 = 1 := by
   rw [totalTiePermittingHistories_eq_totalTie,
-    totalTie_of_card_eq_one isLineages_leaves (by rw [card_leaves, Fintype.card_fin])]
+    totalTie_of_card_eq_one isLineages_leaves (card_leaves 1)]
 
 /-- **Recursion for the total number of tie-permitting labeled histories** (Dickey and
 Rosenberg, Proposition 10). For $r \in \mathbb{N}$ and $n \ge 2$, the total number $S_r(n)$ of
@@ -1288,10 +1217,9 @@ theorem totalTiePermittingHistories_eq_sum (r : ℕ) {n : ℕ} (hn : 2 ≤ n) :
         (n ! : ℚ) / ((∏ j : Icc 2 r, (((j : ℕ)! : ℚ) ^ x j * ((x j)! : ℚ))) *
             ((n - ∑ j : Icc 2 r, (j : ℕ) * x j)! : ℚ)) *
           totalTiePermittingHistories r (n - ∑ j : Icc 2 r, ((j : ℕ) - 1) * x j) := by
-  have hc : #(leaves (Fin n)) = n := by rw [card_leaves, Fintype.card_fin]
   rw [totalTiePermittingHistories_eq_totalTie, totalTie_eq_sum_types isLineages_leaves
-    (by rw [hc]; exact hn) _ fun L' hL' _ => totalTie_eq_totalTiePermittingHistories r _ L' hL' rfl,
-    hc]
+    (by rwa [card_leaves]) _ fun L' hL' _ => totalTie_eq_totalTiePermittingHistories r _ L' hL' rfl,
+    card_leaves]
   rw [Nat.cast_sum]
   refine sum_congr rfl fun x hx => ?_
   have hle := (mem_filter.1 hx).2.2
