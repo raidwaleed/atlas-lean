@@ -21,16 +21,9 @@ The sum ranges over all labelled spanning trees on $\{0,1,\ldots,d\}$ with edges
 - [Cycle cancellation leaves only trees directed toward the root](cycle-cancellation.md)
 - [Formal partial derivatives commute](../../partial-derivatives-of-multivariate-power-series/pderiv-pderiv.md)
 - [Factorial-weighted coefficient of an iterated partial derivative](../../partial-derivatives-of-multivariate-power-series/factorial-smul-coeff-iterated-pderiv.md), for the coefficient shift when a missing variable derivative is introduced.
-
-## Expansion
-
-Expand the determinant using signed partial permutations. After shifting each exponent down by one, use formal differentiation and the power rule to absorb the factors $n_i$. Distribute the remaining derivatives across the factors by the product rule; the target of each edge records the factor chosen. The cycle cancellation leaves the rooted trees. The coefficient-level passage in equation (4) is the remaining bridge.
-
-## Related results
-
-- [Formal differentiation in one chosen variable](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/first-partial-as-a-derivation.md), for the product rule.
-- [The coefficient shift for one formal partial derivative](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/coefficient-of-a-first-partial.md), for the first-partial coefficient shift.
-- [The power rule for a formal partial derivative](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/power-rule-for-a-first-partial.md), for the derivative of the powered series.
+- [Formal differentiation in one chosen variable](../../partial-derivatives-of-multivariate-power-series/formal-partial-derivative/first-partial-as-a-derivation.md), for the product rule.
+- [The coefficient shift for one formal partial derivative](../../partial-derivatives-of-multivariate-power-series/formal-partial-derivative/coefficient-of-a-first-partial.md), for the first-partial coefficient shift.
+- [The power rule for a formal partial derivative](../../partial-derivatives-of-multivariate-power-series/formal-partial-derivative/power-rule-for-a-first-partial.md), for the derivative of the powered series.
 
 ## Sources
 

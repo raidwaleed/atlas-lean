@@ -17,10 +17,6 @@ Each $w_i$ has zero constant coefficient, so substitution of the whole tuple int
 
 None; this is a definition.
 
-## Expansion
-
-Take the target to be $\mathbb C[[t_1,\ldots,t_d]]$ with maximal ideal $J=(t_1,\ldots,t_d)$. It is complete for the powers of $J$. The factor $t_i$ puts each $w_i$ in $J$, hence $w_i^m\in J^m$; these are valid arguments for simultaneous formal substitution. Equivalently, a coefficient of total degree $m$ can receive contributions only from source monomials of total degree at most $m$, of which there are finitely many.
-
 ## Sources
 
 - E. A. Bender and L. B. Richmond, [*A Multivariate Lagrange Inversion Formula for Asymptotic Calculations*](https://mathweb.ucsd.edu/~ebender/reprints/99.pdf), *Electronic Journal of Combinatorics* 5 (1998), R33, §1, p. 2, multi-index conventions and the system in Theorems 1 and 2.
