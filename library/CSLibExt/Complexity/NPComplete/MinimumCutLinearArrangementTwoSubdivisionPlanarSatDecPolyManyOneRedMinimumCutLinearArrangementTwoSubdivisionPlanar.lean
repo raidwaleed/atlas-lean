@@ -113,35 +113,42 @@ variable (n : ℕ) (es : List (ℕ × ℕ))
 
 -- Columns: two pivots, two balancing columns, `3n` color choices, `3m` slacks and `n + m`
 -- forced columns, where `m` is the number of edges.
-private def Nc : ℕ := 4 + 4 * (n + es.length)
+@[nolint docBlame] def Nc : ℕ := 4 + 4 * (n + es.length)
 
 -- Rows: `n` vertex rows, `3m` edge rows and `n + m` forced rows.
-private def Rc : ℕ := 2 * n + 4 * es.length
+@[nolint docBlame] def Rc : ℕ := 2 * n + 4 * es.length
 
-private def xc (v c : ℕ) : ℕ := 4 + 3 * v + c
+-- The column of the choice of color `c` for vertex `v`.
+@[nolint docBlame] def xc (v c : ℕ) : ℕ := 4 + 3 * v + c
 
-private def sc (e c : ℕ) : ℕ := 4 + 3 * n + 3 * e + c
+-- The slack column of edge `e` and color `c`.
+@[nolint docBlame] def sc (e c : ℕ) : ℕ := 4 + 3 * n + 3 * e + c
 
-private def dc (d : ℕ) : ℕ := 4 + 3 * n + 3 * es.length + d
+-- The `d`-th forced column.
+@[nolint docBlame] def dc (d : ℕ) : ℕ := 4 + 3 * n + 3 * es.length + d
 
 -- The columns with a one in row `i` of the exact cover system.
-private def supp (i : ℕ) : List ℕ :=
+@[nolint docBlame] def supp (i : ℕ) : List ℕ :=
   if i < n then [xc i 0, xc i 1, xc i 2]
   else if i < n + 3 * es.length then
     [xc (es.getD ((i - n) / 3) (0, 0)).1 ((i - n) % 3),
       xc (es.getD ((i - n) / 3) (0, 0)).2 ((i - n) % 3), sc n ((i - n) / 3) ((i - n) % 3)]
   else [dc n es (i - n - 3 * es.length)]
 
-private def kk (i : ℕ) : ℕ := (supp n es i).length
+-- The number of ones in row `i` of the exact cover system.
+@[nolint docBlame] def kk (i : ℕ) : ℕ := (supp n es i).length
 
-private def base (i j : ℕ) : ℕ :=
+-- The entry of row `i` and column `j` before the shift of the row.
+@[nolint docBlame] def base (i j : ℕ) : ℕ :=
   (if j = 0 then 4 * kk n es i + 2 else 0) + (if j = 1 then 4 * kk n es i + 2 else 0) +
     (if j = 2 then 2 * kk n es i else 0) + (if j = 3 then kk n es i + 2 else 0) +
       (supp n es i).count j
 
-private def ac (i j : ℕ) : ℕ := base n es i j + (Rc n es - i) * 22
+-- The weight of column `j` in row `i`: the entry plus the shift of the row.
+@[nolint docBlame] def ac (i j : ℕ) : ℕ := base n es i j + (Rc n es - i) * 22
 
-private def bc (i : ℕ) : ℕ := (6 * kk n es i + 3) + (Nc n es / 2) * (Rc n es - i) * 22
+-- The target of row `i`.
+@[nolint docBlame] def bc (i : ℕ) : ℕ := (6 * kk n es i + 3) + (Nc n es / 2) * (Rc n es - i) * 22
 
 end System
 
@@ -151,33 +158,45 @@ section Spider
 
 variable (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ)
 
-private def cl : ℕ := 2 * R - 1
+-- The number of vertices of each chain of the spider.
+@[nolint docBlame] def cl : ℕ := 2 * R - 1
 
-private def eW (i : ℕ) : ℕ := b 0 - b i + a i 0
+-- The weight of the heavy edge of level `i` of a chain.
+@[nolint docBlame] def eW (i : ℕ) : ℕ := b 0 - b i + a i 0
 
-private def wt (j s : ℕ) : ℕ :=
+-- The weight of the `s`-th edge of chain `j`.
+@[nolint docBlame] def wt (j s : ℕ) : ℕ :=
   if s = 0 then a 0 j else if s % 2 = 1 then a ((s + 1) / 2) j else eW a b (s / 2)
 
-private def dv (j t : ℕ) : ℕ := 1 + j * cl R + t
+-- The `t`-th vertex of chain `j`.
+@[nolint docBlame] def dv (j t : ℕ) : ℕ := 1 + j * cl R + t
 
-private def eu (j s : ℕ) : ℕ := if s = 0 then 0 else dv R j (s - 1)
+-- The inner endpoint of the `s`-th edge of chain `j` (the center for `s = 0`).
+@[nolint docBlame] def eu (j s : ℕ) : ℕ := if s = 0 then 0 else dv R j (s - 1)
 
-private def ev (j s : ℕ) : ℕ := dv R j s
+-- The outer endpoint of the `s`-th edge of chain `j`.
+@[nolint docBlame] def ev (j s : ℕ) : ℕ := dv R j s
 
-private def nS : ℕ := 1 + N * cl R
+-- The number of vertices of the spider.
+@[nolint docBlame] def nS : ℕ := 1 + N * cl R
 
-private def wB : ℕ := b 0 + a 0 0
+-- The number of midpoint slots of each spider edge.
+@[nolint docBlame] def wB : ℕ := b 0 + a 0 0
 
-private def mid (j s k : ℕ) : ℕ := nS N R + (j * cl R + s) * wB a b + k
+-- The `k`-th midpoint slot of the `s`-th edge of chain `j`.
+@[nolint docBlame] def mid (j s k : ℕ) : ℕ := nS N R + (j * cl R + s) * wB a b + k
 
-private def hE (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ) : List (ℕ × ℕ) :=
+-- The padded graph: a spider edge of weight `w` becomes `w` paths of length two.
+@[nolint docBlame] def hE (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ) : List (ℕ × ℕ) :=
   (List.range N).flatMap fun j => (List.range (cl R)).flatMap fun s =>
     (List.range (wt a b j s)).flatMap fun k =>
       [(eu R j s, mid N R a b j s k), (mid N R a b j s k, ev R j s)]
 
-private def nH : ℕ := nS N R + N * cl R * wB a b
+-- The number of vertices of the padded graph.
+@[nolint docBlame] def nH : ℕ := nS N R + N * cl R * wB a b
 
-private def inst : MinimumCutLinearArrangementInstance :=
+-- The instance: the 2-subdivision of the padded graph, with bound `b 0`.
+@[nolint docBlame] def inst : MinimumCutLinearArrangementInstance :=
   (nH N R a b + 2 * (hE N R a b).length, twoSubdivisionEdges (nH N R a b) (hE N R a b), b 0)
 
 private def sub3 (m : ℕ) (p : (ℕ × ℕ) × ℕ) : List (ℕ × ℕ) :=
@@ -192,13 +211,16 @@ end Spider
 
 section Cross
 
-private def Sep (pos : ℕ → ℕ) (J x y : ℕ) : Prop :=
+-- The cut after position `J` separates `x` and `y`.
+@[nolint docBlame] def Sep (pos : ℕ → ℕ) (J x y : ℕ) : Prop :=
   (pos x ≤ J ∧ J < pos y) ∨ (pos y ≤ J ∧ J < pos x)
 
-private instance (pos : ℕ → ℕ) (J x y : ℕ) : Decidable (Sep pos J x y) := by
+-- Separation is decidable.
+instance (pos : ℕ → ℕ) (J x y : ℕ) : Decidable (Sep pos J x y) := by
   unfold Sep; infer_instance
 
-private def cross (pos : ℕ → ℕ) (es : List (ℕ × ℕ)) (J : ℕ) : ℕ :=
+-- The number of entries of the edge list separated by the cut after position `J`.
+@[nolint docBlame] def cross (pos : ℕ → ℕ) (es : List (ℕ × ℕ)) (J : ℕ) : ℕ :=
   (es.filter fun e => decide (Sep pos J e.1 e.2)).length
 
 private theorem sep_split {pos : ℕ → ℕ} {J x y z : ℕ} (h : Sep pos J x z) :
@@ -259,11 +281,13 @@ section Lower
 
 variable (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ)
 
-private def spiderCross (pos : ℕ → ℕ) (J : ℕ) : ℕ :=
+-- The weighted cut of the spider after position `J`.
+@[nolint docBlame] def spiderCross (pos : ℕ → ℕ) (J : ℕ) : ℕ :=
   ∑ j ∈ range N, ∑ s ∈ range (cl R),
     if Sep pos J (eu R j s) (ev R j s) then wt a b j s else 0
 
-private theorem spiderCross_le (pos : ℕ → ℕ) (J : ℕ) :
+-- The weighted cut of the spider is at most the cut of the instance.
+theorem spiderCross_le (pos : ℕ → ℕ) (J : ℕ) :
     spiderCross N R a b pos J ≤ cross pos (inst N R a b).2.1 J := by
   refine le_trans ?_ (cross_twoSub pos J _ _)
   unfold spiderCross hE
@@ -280,7 +304,8 @@ end Lower
 
 /-! ### The hypotheses on the weights -/
 
-private structure Hyp (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ) : Prop where
+-- The hypotheses on the weights of the spider.
+@[nolint docBlame] structure Hyp (N R : ℕ) (a : ℕ → ℕ → ℕ) (b : ℕ → ℕ) : Prop where
   hN : 2 ≤ N
   hR : 1 ≤ R
   pos : ∀ i < R, ∀ j < N, 1 ≤ a i j
@@ -293,7 +318,8 @@ variable {N R : ℕ} {a : ℕ → ℕ → ℕ} {b : ℕ → ℕ}
 
 section Basic
 
-private theorem cl_pos (H : Hyp N R a b) : 1 ≤ cl R := by
+-- Every chain has a vertex.
+theorem cl_pos (H : Hyp N R a b) : 1 ≤ cl R := by
   have := H.hR; unfold cl; omega
 
 private theorem cl_eq : cl R = 2 * R - 1 := rfl
@@ -357,7 +383,8 @@ private theorem wt_ge (H : Hyp N R a b) {r q s : ℕ} (hr : 1 ≤ r) (hrR : r < 
     · exact H.row (i + 1) r q q h hrR hq hq
     · rw [show i + 1 = r by omega]
 
-private theorem dv_lt {j t : ℕ} (hj : j < N) (ht : t < cl R) :
+-- Chain vertices are vertices of the spider.
+theorem dv_lt {j t : ℕ} (hj : j < N) (ht : t < cl R) :
     dv R j t < nS N R := by
   unfold dv nS
   have : j * cl R + t < N * cl R := by
@@ -366,15 +393,20 @@ private theorem dv_lt {j t : ℕ} (hj : j < N) (ht : t < cl R) :
       _ ≤ N * cl R := Nat.mul_le_mul_right _ hj
   omega
 
-private theorem dv_ne_zero (j t : ℕ) : dv R j t ≠ 0 := by unfold dv; omega
+-- No chain vertex is the center.
+theorem dv_ne_zero (j t : ℕ) : dv R j t ≠ 0 := by unfold dv; omega
 
-private theorem eu_zero (j : ℕ) : eu R j 0 = 0 := by simp [eu]
+-- The first edge of a chain starts at the center.
+theorem eu_zero (j : ℕ) : eu R j 0 = 0 := by simp [eu]
 
-private theorem eu_succ (j t : ℕ) : eu R j (t + 1) = dv R j t := by simp [eu]
+-- The later edges of a chain start at its previous vertex.
+theorem eu_succ (j t : ℕ) : eu R j (t + 1) = dv R j t := by simp [eu]
 
-private theorem ev_eq (j s : ℕ) : ev R j s = dv R j s := rfl
+-- An edge of a chain ends at its vertex of the same index.
+theorem ev_eq (j s : ℕ) : ev R j s = dv R j s := rfl
 
-private theorem dv_inj (H : Hyp N R a b) {j j' t t' : ℕ} (ht : t < cl R) (ht' : t' < cl R)
+-- Chain vertices are distinct.
+theorem dv_inj (H : Hyp N R a b) {j j' t t' : ℕ} (ht : t < cl R) (ht' : t' < cl R)
     (h : dv R j t = dv R j' t') : j = j' ∧ t = t' := by
   unfold dv at h
   have h1 : j * cl R + t = j' * cl R + t' := by omega
@@ -387,7 +419,8 @@ private theorem dv_inj (H : Hyp N R a b) {j j' t t' : ℕ} (ht : t < cl R) (ht' 
   subst hj
   exact ⟨rfl, by omega⟩
 
-private theorem nS_le_n : nS N R ≤ (inst N R a b).1 := by
+-- The vertices of the spider are vertices of the instance.
+theorem nS_le_n : nS N R ≤ (inst N R a b).1 := by
   unfold inst nH; simp only; omega
 
 end Basic
@@ -428,7 +461,9 @@ private theorem path_cross (pos : ℕ → ℕ) {J q : ℕ} (h0 : pos 0 ≤ J) :
       rw [eu_succ, ev_eq]
       exact Or.inl ⟨by omega, h⟩
 
-private theorem right_side (H : Hyp N R a b) (pos : ℕ → ℕ)
+-- In a layout with spider cuts at most `b 0`, the chains right of the center have sum `b 0`
+-- in row `0` and at most `b r` in each later row `r`.
+theorem right_side (H : Hyp N R a b) (pos : ℕ → ℕ)
     (hrange : ∀ v < (inst N R a b).1, pos v < (inst N R a b).1)
     (hinj : ∀ v < (inst N R a b).1, ∀ w < (inst N R a b).1, pos v = pos w → v = w)
     (hcut : ∀ J, J + 1 < (inst N R a b).1 → spiderCross N R a b pos J ≤ b 0) :
@@ -614,7 +649,8 @@ private theorem ev_lt {j s : ℕ} (hj : j < N) (hs : s < cl R) :
     ev R j s < (inst N R a b).1 :=
   lt_of_lt_of_le (dv_lt hj hs) nS_le_n
 
-private theorem spiderCross_rev (pos : ℕ → ℕ)
+-- Reversing a layout reverses its spider cuts.
+theorem spiderCross_rev (pos : ℕ → ℕ)
     (hrange : ∀ v < (inst N R a b).1, pos v < (inst N R a b).1) (J : ℕ)
     (hJ : J + 1 < (inst N R a b).1) :
     spiderCross N R a b (fun v => (inst N R a b).1 - 1 - pos v) J =
@@ -698,8 +734,8 @@ private theorem forward (H : Hyp N R a b)
 
 /-! ### Layouts given by sort keys -/
 
-/-- A layout given by injective sort keys. -/
-private theorem keys_feasible (n K : ℕ) (es : List (ℕ × ℕ)) (key : ℕ → ℕ)
+/- A layout given by injective sort keys. -/
+theorem keys_feasible (n K : ℕ) (es : List (ℕ × ℕ)) (key : ℕ → ℕ)
     (hinj : ∀ v < n, ∀ w < n, key v = key w → v = w)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
     (hcut : ∀ θ, cross key es θ ≤ K) : MinimumCutLinearArrangementFeasible (n, es, K) := by
@@ -1439,7 +1475,8 @@ section Keys
 private theorem wB_pos (H : Hyp N R a b) : 1 ≤ wB a b := by
   have := b0_pos H; unfold wB; omega
 
-private theorem wt_le (H : Hyp N R a b) {j s : ℕ} (hj : j < N) (hs : s < cl R) :
+-- Every weight of the spider is at most `wB a b`.
+theorem wt_le (H : Hyp N R a b) {j s : ℕ} (hj : j < N) (hs : s < cl R) :
     wt a b j s ≤ wB a b := by
   have hN := H.hN
   have hcl := cl_eq (R := R)
@@ -1903,7 +1940,9 @@ private theorem key_inj (H : Hyp N R a b) (h0 : 0 ∈ U) (h1 : 1 ∉ U) {v w : �
     obtain ⟨-, -, h5⟩ := off_inj hk hk' hi hi' h4
     rw [subIdx_inj hβ hβ' h5]
 
-private theorem backward (H : Hyp N R a b) (h0 : 0 ∈ U) (h1 : 1 ∉ U)
+-- Under `Hyp`, a set `U ⊆ range N` of columns with the target sums, containing `0` but not `1`,
+-- gives a layout of the instance with cuts at most `b 0`.
+theorem backward (H : Hyp N R a b) (h0 : 0 ∈ U) (h1 : 1 ∉ U)
     (hU : U ⊆ range N) (hbal : ∀ i < R, ∑ j ∈ U, a i j = b i) :
     MinimumCutLinearArrangementFeasible (inst N R a b) := by
   have hS := nS_le_nH (N := N) (R := R) (a := a) (b := b)
@@ -2748,7 +2787,8 @@ private theorem sum_base_all (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n) {i : ℕ}
   unfold kk
   ring
 
-private theorem src_hyp (hn : 1 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
+-- The weights built from a graph satisfy the hypotheses.
+theorem src_hyp (hn : 1 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
     Hyp (Nc n es) (Rc n es) (ac n es) (bc n es) := by
   refine ⟨by unfold Nc; omega, by unfold Rc; omega, ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi j _
@@ -2962,7 +3002,8 @@ private theorem getD_adj (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.
   exact ⟨(hes _ (List.getElem_mem he)).1, (hes _ (List.getElem_mem he)).2.1,
     (hes _ (List.getElem_mem he)).2.2, List.getElem_mem he⟩
 
-private theorem col_to_U (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
+-- A 3-coloring gives a set of columns with the target sums, containing `0` but not `1`.
+theorem col_to_U (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
     (hcol : (edgeGraph n es).Colorable 3) :
     ∃ U ⊆ range (Nc n es), 0 ∈ U ∧ 1 ∉ U ∧ ∀ i < Rc n es, ∑ j ∈ U, ac n es i j = bc n es i := by
   obtain ⟨C⟩ := hcol
@@ -3010,7 +3051,8 @@ private theorem col_to_U (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.
   unfold bc
   ring
 
-private theorem U_to_col (hn : 1 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
+-- A set of columns with the target sums gives a 3-coloring.
+theorem U_to_col (hn : 1 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
     (U : Finset ℕ) (hU : U ⊆ range (Nc n es))
     (hbal : ∀ i < Rc n es, ∑ j ∈ U, ac n es i j = bc n es i) : (edgeGraph n es).Colorable 3 := by
   have hes' : ∀ e ∈ es, e.1 < n ∧ e.2 < n := fun e he => ⟨(hes e he).1, (hes e he).2.1⟩
@@ -3136,11 +3178,11 @@ open MetaMathlibExt.Complexity.NPComplete.KemenyScore
   (arcCode frames pack unary)
 
 -- A graph whose vertex count is the length of a list.
-private abbrev CountedGraph := List (List Bool) × List (ℕ × ℕ)
+@[nolint docBlame] abbrev CountedGraph := List (List Bool) × List (ℕ × ℕ)
 
 -- A number as a list of that many empty words. Its canonical encoding is the unary word
 -- written by `KemenyScore.parseGraph`, so the output of that map is itself an encoding.
-private def blanks (k : ℕ) : List (List Bool) := List.replicate k []
+@[nolint docBlame] def blanks (k : ℕ) : List (List Bool) := List.replicate k []
 
 private theorem bitEncode_blanks (k : ℕ) : bitEncode (blanks k) = unary k := by
   induction k with
@@ -3183,17 +3225,20 @@ private theorem enc_fst {β γ : Type} [BitstringEncoding β] [BitstringEncoding
   rw [PolyRaw.encode_prod, List.length_append, length_delimit]
   omega
 
-private theorem kk_le_three (n : ℕ) (es : List (ℕ × ℕ)) (i : ℕ) : kk n es i ≤ 3 := by
+-- A row has at most three ones.
+theorem kk_le_three (n : ℕ) (es : List (ℕ × ℕ)) (i : ℕ) : kk n es i ≤ 3 := by
   unfold kk supp; split_ifs <;> simp
 
-private theorem base_le_any (n : ℕ) (es : List (ℕ × ℕ)) (i j : ℕ) : base n es i j ≤ 17 := by
+-- An entry before the shift is at most `17`.
+theorem base_le_any (n : ℕ) (es : List (ℕ × ℕ)) (i j : ℕ) : base n es i j ≤ 17 := by
   have h1 := kk_le_three n es i
   have h2 : (supp n es i).count j ≤ 3 := le_trans List.count_le_length (by
     have := kk_le_three n es i; unfold kk at this; exact this)
   unfold base
   split_ifs <;> omega
 
-private theorem wt_le_any (n : ℕ) (es : List (ℕ × ℕ)) (j s : ℕ) :
+-- A weight of the spider of a graph is at most `500 (n + m + 1) ^ 2`.
+theorem wt_le_any (n : ℕ) (es : List (ℕ × ℕ)) (j s : ℕ) :
     wt (ac n es) (bc n es) j s ≤ 500 * (n + es.length + 1) ^ 2 := by
   have hR : Rc n es ≤ 4 * (n + es.length) := by unfold Rc; omega
   have hN : Nc n es / 2 = 2 + 2 * (n + es.length) := by unfold Nc; omega
