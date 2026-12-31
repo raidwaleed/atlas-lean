@@ -36,7 +36,7 @@ ranges over `1 ≤ m ≤ n`, which contains every possible cycle length of $\sig
 
 Source: P. Etingof et al., *Introduction to Representation Theory*,
 §5.22, trace calculation preceding
-Theorem 5.22.1, p. 132 (not read; unverified). -/
+Theorem 5.22.1, p. 132. -/
 public theorem_wanted trace_glAction_mul_symAction
     {k : Type*} [Field k] [CharZero k] [IsAlgClosed k]
     {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
