@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.RootWeightEvaluations
-import Mathlib.Tactic.CategoryTheory.Slice
 
 /-!
 # Functoriality of groupified root-weight line arrows
@@ -37,65 +36,9 @@ set_option backward.isDefEq.respectTransparency.instanceSearchTypes false
 
 @[expose] public noncomputable section
 
-private instance counit_isIso (X : Scheme.{u}) (M : X.Modules) :
-    IsIso ((moduleAdjunction X).counit.app M) := by
-  let adj := PresheafOfModules.sheafificationAdjunction (𝟙 X.ringCatSheaf.obj)
-  let : IsIso adj.counit := by dsimp [adj]; infer_instance
-  exact NatIso.isIso_app_of_isIso adj.counit M
-
 private def insertSection {X : Scheme.{u}} {L : X.Modules}
     (s : Section L) (M : X.Modules) : M ⟶ moduleTensor X L M :=
   (tensorLeftUnit X M).inv ≫ tensorMap s (𝟙 M)
-
-private theorem insertSection_eq {X : Scheme.{u}} {L : X.Modules}
-    (s : Section L) (M : X.Modules) :
-    insertSection s M = inv ((moduleAdjunction X).counit.app M) ≫
-      (sheafifyModules X).map ((λ_ ((forgetModules X).obj M)).inv ≫
-        ((forgetModules X).map s ⊗ₘ 𝟙 ((forgetModules X).obj M))) := by
-  dsimp only [insertSection, tensorLeftUnit, Iso.trans_inv, Functor.mapIso_inv, asIso_inv]
-  rw [tensorMap_eq, CategoryTheory.Functor.map_id, Category.assoc,
-    ← CategoryTheory.Functor.map_comp]
-
-private theorem forget_insertSection {X : Scheme.{u}} {L : X.Modules}
-    (s : Section L) (M : X.Modules) :
-    (forgetModules X).map (insertSection s M) =
-      (λ_ ((forgetModules X).obj M)).inv ≫
-        ((forgetModules X).map s ⊗ₘ 𝟙 ((forgetModules X).obj M)) ≫
-          (moduleAdjunction X).unit.app
-            ((forgetModules X).obj L ⊗ (forgetModules X).obj M) := by
-  rw [insertSection_eq, CategoryTheory.Functor.map_comp]
-  have h : (forgetModules X).map (inv ((moduleAdjunction X).counit.app M)) =
-      (moduleAdjunction X).unit.app ((forgetModules X).obj M) := by
-    apply (cancel_mono ((forgetModules X).map ((moduleAdjunction X).counit.app M))).1
-    rw [← CategoryTheory.Functor.map_comp, IsIso.inv_hom_id, CategoryTheory.Functor.map_id]
-    exact ((moduleAdjunction X).right_triangle_components M).symm
-  rw [h]
-  exact (moduleAdjunction X).unit_naturality _
-
-private theorem insertSection_natural {X : Scheme.{u}} {L M N : X.Modules}
-    (s : Section L) (f : M ⟶ N) :
-    f ≫ insertSection s N = insertSection s M ≫ tensorMap (𝟙 L) f := by
-  apply SheafOfModules.hom_ext
-  change (forgetModules X).map (f ≫ insertSection s N) =
-    (forgetModules X).map (insertSection s M ≫ tensorMap (𝟙 L) f)
-  simp only [CategoryTheory.Functor.map_comp, forget_insertSection, tensorMap_eq,
-    CategoryTheory.Functor.map_id, Category.assoc]
-  rw [(moduleAdjunction X).unit_naturality
-    (𝟙 ((forgetModules X).obj L) ⊗ₘ (forgetModules X).map f)]
-  rw [← Category.assoc, leftUnitor_inv_naturality]
-  simp only [Category.assoc, ← id_tensorHom]
-  rw [tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc]
-  simp only [Category.id_comp, Category.comp_id]
-
-private theorem insertSection_apply {X : Scheme.{u}} {L : X.Modules}
-    (s : Section L) (M : X.Modules) (U : X.Opensᵒᵖ)
-    (m : ((forgetModules X).obj M).obj U) :
-    ((forgetModules X).map (insertSection s M)).app' U m =
-      ((moduleAdjunction X).unit.app
-        ((forgetModules X).obj L ⊗ (forgetModules X).obj M)).app' U
-          (((forgetModules X).map s).app' U (1 : X.sheaf.obj.obj U) ⊗ₜ m) := by
-  rw [forget_insertSection]
-  rfl
 
 private theorem tensorMap_apply {X : Scheme.{u}} {L L' M M' : X.Modules}
     (f : L ⟶ L') (g : M ⟶ M') (U : X.Opensᵒᵖ)
@@ -110,13 +53,32 @@ private theorem tensorMap_apply {X : Scheme.{u}} {L L' M M' : X.Modules}
   exact unit_naturality_apply X
     ((forgetModules X).map f ⊗ₘ (forgetModules X).map g) U (l ⊗ₜ m)
 
-private theorem tensorSection_eq {X : Scheme.{u}} {L M : X.Modules}
-    (s : Section L) (t : Section M) :
-    tensorSection s t = insertSection s (structureModule X) ≫ tensorMap (𝟙 L) t := by
-  dsimp only [tensorSection, insertSection]
-  rw [Category.assoc, ← tensorMap_comp]
-  simp only [Category.comp_id, Category.id_comp]
+/-- For every scheme `X`, module `M`, open `U` and section `m` of `M` over `U`, the inverse of the
+left unit isomorphism sends `m` to the class of `1 ⊗ m` in the sheaf tensor product. -/
+private theorem leftUnit_inv_apply (X : Scheme.{u}) (M : X.Modules) (U : X.Opensᵒᵖ)
+    (m : ((forgetModules X).obj M).obj U) :
+    ((forgetModules X).map (tensorLeftUnit X M).inv).app' U m =
+      ((moduleAdjunction X).unit.app
+        ((forgetModules X).obj (structureModule X) ⊗ (forgetModules X).obj M)).app' U
+          ((1 : X.sheaf.obj.obj U) ⊗ₜ m) := by
+  have h : (forgetModules X).map (tensorLeftUnit X M).inv =
+      (λ_ ((forgetModules X).obj M)).inv ≫ (moduleAdjunction X).unit.app _ := by
+    rw [← cancel_mono ((forgetModules X).map (tensorLeftUnit X M).hom),
+      ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
+      Category.assoc, Iso.eq_inv_comp, Category.comp_id]
+    exact (((moduleAdjunction X).homEquiv _ M).apply_symm_apply
+      (λ_ ((forgetModules X).obj M)).hom).symm
+  rw [h]
   rfl
+
+private theorem insertSection_apply {X : Scheme.{u}} {L : X.Modules}
+    (s : Section L) (M : X.Modules) (U : X.Opensᵒᵖ)
+    (m : ((forgetModules X).obj M).obj U) :
+    ((forgetModules X).map (insertSection s M)).app' U m =
+      ((moduleAdjunction X).unit.app
+        ((forgetModules X).obj L ⊗ (forgetModules X).obj M)).app' U
+          (((forgetModules X).map s).app' U (1 : X.sheaf.obj.obj U) ⊗ₜ m) :=
+  (congrArg _ (leftUnit_inv_apply X M U m)).trans (tensorMap_apply s (𝟙 M) U _ m)
 
 private theorem tensorSection_apply {X : Scheme.{u}} {L M : X.Modules}
     (s : Section L) (t : Section M) (U : X.Opensᵒᵖ) :
@@ -124,31 +86,27 @@ private theorem tensorSection_apply {X : Scheme.{u}} {L M : X.Modules}
       ((moduleAdjunction X).unit.app
         ((forgetModules X).obj L ⊗ (forgetModules X).obj M)).app' U
           (((forgetModules X).map s).app' U (1 : X.sheaf.obj.obj U) ⊗ₜ
-            ((forgetModules X).map t).app' U (1 : X.sheaf.obj.obj U)) := by
-  rw [tensorSection_eq, CategoryTheory.Functor.map_comp]
-  change ((forgetModules X).map (tensorMap (𝟙 L) t)).app' U
-    (((forgetModules X).map (insertSection s (structureModule X))).app' U
-      (1 : X.sheaf.obj.obj U)) = _
-  rw [insertSection_apply, tensorMap_apply]
-  rfl
+            ((forgetModules X).map t).app' U (1 : X.sheaf.obj.obj U)) :=
+  (congrArg _ (leftUnit_inv_apply X (structureModule X) U _)).trans (tensorMap_apply s t U _ _)
+
+private theorem insertSection_natural {X : Scheme.{u}} {L M N : X.Modules}
+    (s : Section L) (f : M ⟶ N) :
+    f ≫ insertSection s N = insertSection s M ≫ tensorMap (𝟙 L) f := by
+  ext U m
+  exact (insertSection_apply s N (.op U) _).trans ((congrArg _
+    (insertSection_apply s M (.op U) m)).trans (tensorMap_apply (𝟙 L) f (.op U) _ m)).symm
 
 private theorem insertSection_assoc {X : Scheme.{u}} {L M : X.Modules}
     (s : Section L) (t : Section M) (N : X.Modules) :
     insertSection t N ≫ insertSection s (moduleTensor X M N) =
       insertSection (tensorSection s t) N ≫ (tensorAssociator X L M N).hom := by
-  apply SheafOfModules.hom_ext
-  apply PresheafOfModules.hom_ext
-  intro U
-  apply ModuleCat.hom_ext
-  ext n
-  change ((forgetModules X).map (insertSection s (moduleTensor X M N))).app' U
-    (((forgetModules X).map (insertSection t N)).app' U n) =
-      ((forgetModules X).map (tensorAssociator X L M N).hom).app' U
-        (((forgetModules X).map (insertSection (tensorSection s t) N)).app' U n)
+  ext U n
+  change ((forgetModules X).map (insertSection s (moduleTensor X M N))).app' (.op U)
+    (((forgetModules X).map (insertSection t N)).app' (.op U) n) =
+      ((forgetModules X).map (tensorAssociator X L M N).hom).app' (.op U)
+        (((forgetModules X).map (insertSection (tensorSection s t) N)).app' (.op U) n)
   rw [insertSection_apply, insertSection_apply, insertSection_apply, tensorSection_apply]
-  exact (tensorAssociator_hom_apply_tmul X L M N U
-    (((forgetModules X).map s).app' U (1 : X.sheaf.obj.obj U))
-    (((forgetModules X).map t).app' U (1 : X.sheaf.obj.obj U)) n).symm
+  exact (tensorAssociator_hom_apply_tmul X L M N (.op U) _ _ n).symm
 
 private theorem insertSection_post {X : Scheme.{u}} {L L' : X.Modules}
     (s : Section L) (f : L ⟶ L') (M : X.Modules) :
@@ -209,105 +167,52 @@ private theorem groupAssociativity {Y : Scheme.{u}} {P : CommMonCat.{u}}
   apply (cancel_epi (tripleLeft Y (G.line p) (G.line q) (G.line r))).1
   simpa only [← Category.assoc, tripleLeft_comp_tensorAssociator_hom] using G.associativity p q r
 
-private theorem multiplication_transport {Y : Scheme.{u}} {P : CommMonCat.{u}}
-    {D : DeligneFaltingsChart Y P} (G : GroupifiedChart D)
-    {p p' q q' : Groupification P} (hp : p = p') (hq : q = q') :
-    tensorMap (eqToHom (congrArg G.line hp)) (eqToHom (congrArg G.line hq)) ≫
-      (G.multiplication p' q').hom = (G.multiplication p q).hom ≫
-        eqToHom (congrArg G.line (congrArg₂ (· * ·) hp hq)) := by
+/-- For a groupified chart `G`, a section `s` of the line of a weight `p`, and weights with `p = p'`
+(hypothesis `hp`) and `p' * q = r` (hypothesis `h`), tensoring the line of `q` with `s` transported
+to the line of `p'` and multiplying into the line of `r` equals tensoring with `s` itself and
+multiplying into the line of `r`. -/
+private theorem insertSection_transport {Y : Scheme.{u}} {P : CommMonCat.{u}}
+    {D : DeligneFaltingsChart Y P} (G : GroupifiedChart D) {p p' q r : Groupification P}
+    (s : Section (G.line p)) (hp : p = p') (h : p' * q = r) :
+    insertSection (s ≫ eqToHom (congrArg G.line hp)) (G.line q) ≫
+      (G.multiplication p' q).hom ≫ eqToHom (congrArg G.line h) =
+    insertSection s (G.line q) ≫ (G.multiplication p q).hom ≫
+      eqToHom (congrArg G.line (by rw [hp, h])) := by
   subst p'
-  subst q'
-  simp only [eqToHom_refl, tensorMap_id, Category.id_comp, Category.comp_id]
+  rw [eqToHom_refl, Category.comp_id]
 
 private theorem groupified_identity {Y : Scheme.{u}} {P : CommMonCat.{u}}
     {D : DeligneFaltingsChart Y P} (G : GroupifiedChart D) (v : Weight P) :
     lineArrow G (𝟙 v) = 𝟙 (G.line v.value) := by
   rw [lineArrow_eq]
-  change insertSection (groupSection G 1) (G.line v.value) ≫
-    (G.multiplication (Algebra.GrothendieckGroup.of 1) v.value).hom ≫
-      eqToHom (congrArg G.line (𝟙 v : v ⟶ v).equation) = _
-  have h := multiplication_transport G (map_one Algebra.GrothendieckGroup.of)
-    (rfl : v.value = v.value)
-  simp only [eqToHom_refl] at h
-  have hc : eqToHom (congrArg G.line (𝟙 v : v ⟶ v).equation) =
-      eqToHom (congrArg G.line (congrArg₂ (· * ·)
-        (map_one Algebra.GrothendieckGroup.of) (rfl : v.value = v.value))) ≫
-      eqToHom (congrArg G.line (one_mul v.value)) := by
-    rw [eqToHom_trans]
-  rw [hc, ← Category.assoc (G.multiplication _ _).hom, ← h]
-  simp only [Category.assoc]
-  rw [G.left_unit]
-  slice_lhs 1 3 =>
-    rw [← Category.assoc, ← insertSection_post, ← insertSection_post,
-      Category.assoc, groupSection_unit]
+  refine (insertSection_transport G (groupSection G 1) (map_one Algebra.GrothendieckGroup.of)
+    (one_mul v.value)).symm.trans ?_
+  rw [G.left_unit, ← Category.assoc, ← insertSection_post, Category.assoc, groupSection_unit]
   simp only [insertSection, tensorMap_id, Category.comp_id, Iso.inv_hom_id]
-
-private theorem groupStep_composition {Y : Scheme.{u}} {P : CommMonCat.{u}}
-    {D : DeligneFaltingsChart Y P} (G : GroupifiedChart D) (p q : P)
-    (v : Groupification P) :
-    insertSection (groupSection G (q*p)) (G.line v) ≫
-      (G.multiplication (Algebra.GrothendieckGroup.of (q*p)) v).hom ≫
-        eqToHom (congrArg G.line (by rw [map_mul, mul_assoc])) =
-    insertSection (groupSection G p) (G.line v) ≫
-      (G.multiplication (Algebra.GrothendieckGroup.of p) v).hom ≫
-        insertSection (groupSection G q) (G.line (Algebra.GrothendieckGroup.of p * v)) ≫
-          (G.multiplication (Algebra.GrothendieckGroup.of q)
-            (Algebra.GrothendieckGroup.of p * v)).hom := by
-  have hs := groupSection_mul G q p
-  rw [← Category.assoc] at hs
-  rw [← hs, insertSection_post, insertSection_post]
-  have h := multiplication_transport G (map_mul Algebra.GrothendieckGroup.of q p).symm
-    (rfl : v = v)
-  simp only [eqToHom_refl] at h
-  have hc : eqToHom (congrArg G.line (by rw [map_mul, mul_assoc] :
-      Algebra.GrothendieckGroup.of (q*p) * v =
-        Algebra.GrothendieckGroup.of q * (Algebra.GrothendieckGroup.of p * v))) =
-      eqToHom (congrArg G.line (congrArg₂ (· * ·)
-        (map_mul Algebra.GrothendieckGroup.of q p) (rfl : v = v))) ≫
-      eqToHom (congrArg G.line (mul_assoc (Algebra.GrothendieckGroup.of q)
-        (Algebra.GrothendieckGroup.of p) v)) := by
-    rw [eqToHom_trans]
-  rw [hc]
-  simp only [Category.assoc]
-  slice_lhs 3 4 => rw [h]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  slice_lhs 2 3 => rw [groupAssociativity]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  slice_lhs 1 2 => rw [← insertSection_assoc]
-  simp only [Category.assoc]
-  slice_lhs 2 3 => rw [← insertSection_natural]
-  simp only [Category.assoc]
 
 private theorem groupified_composition {Y : Scheme.{u}} {P : CommMonCat.{u}}
     {D : DeligneFaltingsChart Y P} (G : GroupifiedChart D)
     {v w z : Weight P} (a : v ⟶ w) (b : w ⟶ z) :
     lineArrow G (a ≫ b) = lineArrow G a ≫ lineArrow G b := by
+  have h : a ≫ b = (⟨b.label * a.label, by
+      rw [map_mul, mul_assoc, a.equation, b.equation]⟩ : WeightHom P v z) :=
+    WeightHom.ext (mul_comm a.label b.label)
+  rw [h, lineArrow_eq, lineArrow_eq, lineArrow_eq]
   rcases v with ⟨v⟩
   rcases w with ⟨w⟩
   rcases z with ⟨z⟩
   rcases a with ⟨p, hp⟩
   rcases b with ⟨q, hq⟩
-  dsimp at hp hq
-  subst w
-  subst z
-  let c : (⟨v⟩ : Weight P) ⟶
-      ⟨Algebra.GrothendieckGroup.of q * (Algebra.GrothendieckGroup.of p * v)⟩ :=
-    ⟨q*p, by dsimp; rw [map_mul, mul_assoc]⟩
-  have h : (⟨p, rfl⟩ : (⟨v⟩ : Weight P) ⟶ ⟨Algebra.GrothendieckGroup.of p * v⟩) ≫
-      (⟨q, rfl⟩ : (⟨Algebra.GrothendieckGroup.of p * v⟩ : Weight P) ⟶
-        ⟨Algebra.GrothendieckGroup.of q * (Algebra.GrothendieckGroup.of p * v)⟩) = c := by
-    apply WeightHom.ext
-    exact mul_comm p q
-  rw [h, lineArrow_eq, lineArrow_eq, lineArrow_eq]
-  change insertSection (groupSection G (q*p)) (G.line v) ≫
-    (G.multiplication (Algebra.GrothendieckGroup.of (q*p)) v).hom ≫
-      eqToHom (congrArg G.line (by rw [map_mul, mul_assoc])) =
-    (insertSection (groupSection G p) (G.line v) ≫
-      (G.multiplication (Algebra.GrothendieckGroup.of p) v).hom ≫ 𝟙 _) ≫
-    insertSection (groupSection G q) (G.line (Algebra.GrothendieckGroup.of p * v)) ≫
-      (G.multiplication (Algebra.GrothendieckGroup.of q)
-        (Algebra.GrothendieckGroup.of p * v)).hom ≫ 𝟙 _
-  simpa only [Category.comp_id, Category.assoc] using groupStep_composition G p q v
+  obtain rfl : Algebra.GrothendieckGroup.of p * v = w := hp
+  obtain rfl : Algebra.GrothendieckGroup.of q * (Algebra.GrothendieckGroup.of p * v) = z := hq
+  dsimp only
+  rw [← groupSection_mul, ← Category.assoc (tensorSection _ _),
+    insertSection_transport G _ (map_mul _ q p).symm (by rw [map_mul, mul_assoc]),
+    insertSection_post]
+  simp only [Category.assoc, eqToHom_refl, Category.comp_id]
+  rw [reassoc_of% groupAssociativity G, ← reassoc_of% insertSection_assoc,
+    ← reassoc_of% insertSection_natural]
+  simp only [eqToHom_trans, eqToHom_refl, Category.comp_id]
 
 /-- **Root-weight line arrows of a groupified chart are functorial.** Let $Y$ be a scheme, $P$ a
 commutative monoid, $D$ a Deligne–Faltings chart of $Y$ over $P$ (line bundles $L_p$ with sections
