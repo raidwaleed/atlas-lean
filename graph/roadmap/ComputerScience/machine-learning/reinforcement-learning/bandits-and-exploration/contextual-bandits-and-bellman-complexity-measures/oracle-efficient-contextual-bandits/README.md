@@ -26,7 +26,8 @@ Contextual bandits with policy classes and regression oracles: Exp4 for expert a
 - [The policy optimisation problem in ILOVETOCONBANDITS](smoothed-policy-optimization.md)
 - [Coordinate descent for the bandit policy constraints](bandit-coordinate-descent.md)
 - [Oracle calls per pass of bandit coordinate descent](arg-max-calls-per-pass.md)
-- [Regret and oracle-call bounds for ILOVETOCONBANDITS](regret-and-oracle-call-bounds.md)
+- [Oracle calls of ILOVETOCONBANDITS from zero starts](oracle-calls-from-zero-starts.md)
+- [Regret and warm-start oracle-call bounds for ILOVETOCONBANDITS](regret-and-oracle-call-bounds.md)
 
 ## Exp4 and expert advice
 

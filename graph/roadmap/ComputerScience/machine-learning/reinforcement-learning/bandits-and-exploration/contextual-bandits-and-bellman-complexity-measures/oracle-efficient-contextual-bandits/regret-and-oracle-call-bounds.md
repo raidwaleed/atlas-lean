@@ -1,4 +1,4 @@
-# Regret and oracle-call bounds for ILOVETOCONBANDITS
+# Regret and warm-start oracle-call bounds for ILOVETOCONBANDITS
 
 Consider the i.i.d. contextual bandit with policy class $\Pi$, $0<\delta<1$ and fixed integer endpoints $0=\tau_0<\tau_1<\cdots$.
 The epoch length condition is $\tau_{m+1}-\tau_m=O(\tau_m)$; the analysis takes $\tau_1=O(1)$ and $\tau_{m+1}\le 2\tau_m$ for $m\ge1$.
@@ -22,22 +22,6 @@ $$
 \operatorname{Reg}_T\le O\left(\sqrt{KT\ln(T|\Pi|/\delta)}+K\ln(T|\Pi|/\delta)\right).
 $$
 
-**Coordinate descent from zero.** At an endpoint $t=\tau_m$, Theorem 3 states that coordinate descent started with every policy weight zero halts with a solution of (OP) after at most
-
-$$
-\frac{4\ln(1/(K\mu_m))}{\mu_m}
-$$
-
-iterations; the argument after Lemma 7 bounds by this number the passes that increase a coordinate. With the arg max oracle implementation, the number of AMO queries in one run is the number of passes plus one, and the number of passes is the number of coordinate increases plus one.
-
-**Doubling epochs.** With $\tau_m=2^{m-1}$ and coordinate descent started from zero at each endpoint, Lemma 2 states that the total number of AMO queries over $T$ rounds is
-
-$$
-\widetilde O\left(\sqrt{\frac{KT}{\ln(|\Pi|/\delta)}}\right).
-$$
-
-For comparison, §3.3 gives $\widetilde O(\sqrt{KT^3/\ln(|\Pi|/\delta)})$ queries when coordinate descent runs from zero every round ($\tau_m=m$).
-
 **Warm starts.** Take $\tau_1=3$, $\tau_2=5$ and $\tau_m=m^2$ for $m\ge3$. At $\tau_m$ start coordinate descent at $Q_{m-1}$.
 Lemma 3 states that with high probability the algorithm makes $\widetilde O(\sqrt{KT/\ln(|\Pi|/\delta)})$ AMO calls over $T$ rounds, spread over $O(\sqrt T)$ runs of coordinate descent.
 
@@ -57,8 +41,6 @@ $$
 
 ## Expansion
 
-- Establish feasibility at termination, nonincrease of $\Phi_m$ under rescaling and a drop of at least $t\mu^2/(4(1-K\mu))$ on each coordinate update (Lemmas 5-7), and derive the iteration bound of Theorem 3 from the initial potential.
-- Sum the iteration bound over the doubling epochs for Lemma 2, counting the query before each loop and the final pass.
 - Bound the variance of the inverse propensity scores and compare empirical and population averages of reciprocal action probabilities.
 - Obtain simultaneous reward deviations by Freedman's inequality and compare estimated and true policy regrets across epochs.
 - Sum the epoch regret bounds, accounting for smoothing, and control the difference from realized regret.
@@ -76,6 +58,7 @@ $$
 - [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - Freedman's inequality for martingale differences (long version, Lemma 9).
 - The feasibility, rescaling and coordinate decrease bounds and the bound on the total increase between epochs (Lemmas 5-8).
+- [Oracle calls of ILOVETOCONBANDITS from zero starts](oracle-calls-from-zero-starts.md), for the coordinate-descent iteration bound.
 
 ## Sources
 
