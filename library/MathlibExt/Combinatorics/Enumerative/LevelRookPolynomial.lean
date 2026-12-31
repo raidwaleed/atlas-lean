@@ -100,25 +100,9 @@ theorem levelRookPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : �
   classical
   unfold levelRookPolynomial levelRookOccupiedPolynomial
   simp only [List.length_append, List.length_singleton]
-  rw [sum_levelRookPlacements_append]
-  calc
-    _ = ∑ F ∈ levelRookPlacements m b,
-        mFallingFactorial x (b.length - F.card) m *
-          (x + h - (m : ℤ) * b.length + ((m : ℤ) - (h % m : ℕ)) *
-            (if h / m ∈ F.image (fun c => c.2 / m) then 1 else 0)) :=
-      sum_congr rfl fun F hF => extension_sum m hm b h hmax F hF x
-    _ = _ := by
-      have hp (F : Finset (ℕ × ℕ)) :
-          mFallingFactorial x (b.length - F.card) m *
-            (x + h - (m : ℤ) * b.length + ((m : ℤ) - (h % m : ℕ)) *
-              (if h / m ∈ F.image (fun c => c.2 / m) then 1 else 0)) =
-          (x + h - (m : ℤ) * b.length) * mFallingFactorial x (b.length - F.card) m +
-            ((m : ℤ) - (h % m : ℕ)) *
-              (if h / m ∈ F.image (fun c => c.2 / m) then
-                mFallingFactorial x (b.length - F.card) m else 0) := by
-        by_cases hc : h / m ∈ F.image (fun c => c.2 / m) <;> simp [hc] <;> ring
-      simp_rw [hp]
-      rw [sum_add_distrib, ← mul_sum, ← mul_sum, sum_filter]
+  rw [sum_levelRookPlacements_append, sum_filter, mul_sum, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun F hF => (extension_sum m hm b h hmax F hF x).trans ?_
+  by_cases hc : h / m ∈ F.image (fun c => c.2 / m) <;> simp [hc] <;> ring
 
 private theorem occupied_extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (F : Finset (ℕ × ℕ)) (hF : F ∈ levelRookPlacements m b)
@@ -137,12 +121,8 @@ private theorem occupied_extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h 
   · simp only [hc, ite_eq_left, image_insert, mem_insert, or_true]
     have hext := extension_sum m hm b h hmax F hF x
     simp only [hc, ite_eq_left, mul_one] at hext
-    rw [hext]
-    have hd := Nat.div_add_mod h m
-    rw [Nat.mul_comm m (h / m)] at hd
-    have hd' : (h : ℤ) = (h / m * m : ℕ) + (h % m : ℕ) := by
-      exact_mod_cast hd.symm
-    rw [hd']
+    rw [hext, show (h : ℤ) = (h / m * m : ℕ) + (h % m : ℕ) by
+      exact_mod_cast (Nat.div_add_mod' h m).symm]
     ring
   · have hnew (r : ℕ) : (b.length, r) ∉ F :=
       fun hr => (cell_lt (mem_filter.mp hF).1 hr).1.false
@@ -170,15 +150,8 @@ theorem levelRookOccupiedPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ)
   classical
   simp only [levelRookOccupiedPolynomial, levelRookPolynomial, sum_filter,
     List.length_append, List.length_singleton]
-  rw [sum_levelRookPlacements_append]
-  calc
-    _ = ∑ F ∈ levelRookPlacements m b,
-        ((h % m : ℕ) * mFallingFactorial x (b.length - F.card) m +
-          (x + (h / m * m : ℕ) - (m : ℤ) * b.length + m - (h % m : ℕ)) *
-            (if h / m ∈ F.image (fun c => c.2 / m) then
-              mFallingFactorial x (b.length - F.card) m else 0)) :=
-      sum_congr rfl fun F hF => occupied_extension_sum m hm b h hmax F hF x
-    _ = _ := by rw [sum_add_distrib, ← mul_sum, ← mul_sum]
+  rw [sum_levelRookPlacements_append, mul_sum, mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl fun F hF => occupied_extension_sum m hm b h hmax F hF x
 
 /-- A level at or above every column is unoccupied in every placement. -/
 theorem levelRookOccupiedPolynomial_eq_zero (m : ℕ) (hm : 0 < m) (b : List ℕ) (l : ℕ)

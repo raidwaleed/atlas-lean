@@ -53,10 +53,7 @@ theorem levelRookZoneRemainder_append (m : ℕ) (b : List ℕ) (h l : ℕ) :
       if h / m = l then ((h % m : ℕ) : ℤ) else 0 := by
   unfold levelRookZoneRemainder
   simp only [List.length_append, List.length_singleton, sum_range_succ]
-  have he : (b ++ [h]).getD b.length 0 = h := by
-    rw [List.getD_append_right _ _ _ _ le_rfl]
-    simp
-  rw [he]
+  rw [show (b ++ [h]).getD b.length 0 = h by simp]
   congr 1
   apply sum_congr rfl
   intro i hi
@@ -109,26 +106,17 @@ theorem levelRookZonePrefix_append_same (m : ℕ) (b : List ℕ) (h : ℕ) (x : 
     (hfloor : h / m = b.getD (b.length - 1) 0 / m) :
     levelRookZonePrefix m (b ++ [h]) x = levelRookZonePrefix m b x *
       (x + (b.getD (b.length - 1) 0 / m * m : ℕ) - m * ((b.length - 1 : ℕ) : ℤ)) := by
-  change (∏ i ∈ range ((b ++ [h]).length - 1), levelRookZoneFactor m (b ++ [h]) x i) = _
-  rw [show (b ++ [h]).length - 1 = b.length by simp]
-  have hh := prod_range_succ (fun i => levelRookZoneFactor m (b ++ [h]) x i) (b.length - 1)
-  rw [show b.length - 1 + 1 = b.length by omega] at hh
-  rw [hh]
-  have hp : (∏ i ∈ range (b.length - 1), levelRookZoneFactor m (b ++ [h]) x i) =
-      levelRookZonePrefix m b x := by
-    apply prod_congr rfl
-    intro i hi
-    exact earlier_factor_append m b h x hb hfloor.symm.le i (by have hh := mem_range.mp hi; omega)
-  rw [hp]
+  have hlen : b.length - 1 + 1 = b.length := by omega
+  have hh := prod_range_succ (levelRookZoneFactor m (b ++ [h]) x) (b.length - 1)
+  rw [hlen] at hh
+  rw [levelRookZonePrefix, show (b ++ [h]).length - 1 = b.length by simp, hh]
   congr 1
-  have hget : (b ++ [h]).getD (b.length - 1) 0 = b.getD (b.length - 1) 0 :=
-    List.getD_append _ _ _ _ (by omega)
-  have hn : (b ++ [h]).getD b.length 0 = h := by
-    rw [List.getD_append_right _ _ _ _ le_rfl]
+  · refine prod_congr rfl fun i hi => earlier_factor_append m b h x hb hfloor.symm.le i ?_
+    have := mem_range.mp hi
+    omega
+  · rw [levelRookZoneFactor, hlen, List.getD_append b [h] 0 (b.length - 1) (by omega),
+      show (b ++ [h]).getD b.length 0 = h by simp, hfloor]
     simp
-  simp only [levelRookZoneFactor, hget, List.length_append, List.length_singleton,
-    show b.length - 1 + 1 = b.length by omega, hn, hfloor, ne_eq, not_true_eq_false,
-    show ¬b.length = b.length + 1 by omega, or_self, ite_false, add_zero]
 
 /-- Starting a new zone leaves the old complete product as the new prefix. -/
 theorem levelRookZonePrefix_append_lt (m : ℕ) (b : List ℕ) (h : ℕ) (x : ℤ)
@@ -142,17 +130,12 @@ theorem levelRookZonePrefix_append_lt (m : ℕ) (b : List ℕ) (h : ℕ) (x : �
   intro i hi
   have hi := mem_range.mp hi
   by_cases hil : i + 1 = b.length
-  · have hget : (b ++ [h]).getD i 0 = b.getD i 0 := List.getD_append _ _ _ _ hi
-    have hn : (b ++ [h]).getD (i + 1) 0 = h := by
-      rw [hil, List.getD_append_right _ _ _ _ le_rfl]
-      simp
-    have hi' : i = b.length - 1 := by omega
+  · have hi' : i = b.length - 1 := by omega
     have hne : h / m ≠ b.getD i 0 / m := by simpa [hi'] using hfloor.ne'
     unfold levelRookZoneFactor
-    rw [hget, hn]
-    simp only [List.length_append, List.length_singleton, hil,
-      show ¬b.length = b.length + 1 by omega, true_or, false_or, ite_true]
-    rw [levelRookZoneRemainder_append, ite_eq_right hne, add_zero, ite_eq_left hne]
+    rw [List.getD_append b [h] 0 i hi, hil, show (b ++ [h]).getD b.length 0 = h by simp,
+      levelRookZoneRemainder_append, ite_eq_right hne, add_zero, ite_eq_left (Or.inr hne),
+      ite_eq_left (Or.inl rfl)]
   · exact earlier_factor_append m b h x hb hfloor.le i (by omega)
 
 end

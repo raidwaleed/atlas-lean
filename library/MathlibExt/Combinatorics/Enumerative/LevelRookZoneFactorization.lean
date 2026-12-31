@@ -58,11 +58,7 @@ private theorem product_shape (m : ℕ) (b : List ℕ) (x : ℤ) (hb : 0 < b.len
 private theorem product_append_shape (m : ℕ) (b : List ℕ) (h : ℕ) (x : ℤ) :
     levelRookZoneProduct m (b ++ [h]) x = levelRookZonePrefix m (b ++ [h]) x *
       (x + (h / m * m : ℕ) - m * b.length + levelRookZoneRemainder m (b ++ [h]) (h / m)) := by
-  have hl : (b ++ [h]).getD b.length 0 = h := by
-    rw [List.getD_append_right _ _ _ _ le_rfl]
-    simp
-  simpa only [List.length_append, List.length_singleton, Nat.add_sub_cancel, hl] using
-    product_shape m (b ++ [h]) x (by simp)
+  simpa using product_shape m (b ++ [h]) x (by simp)
 
 private theorem remainder_zero_above_last (m : ℕ) (b : List ℕ) (l : ℕ)
     (hb : b.Pairwise (· ≤ ·)) (hlt : b.getD (b.length - 1) 0 / m < l) :
@@ -93,30 +89,16 @@ theorem levelRook_zone_invariant (m : ℕ) (hm : 0 < m) (x : ℤ) (b : List ℕ)
   | append_singleton b h ih =>
     obtain ⟨hbold, _, hmax⟩ := List.pairwise_append.mp hb
     simp only [List.mem_singleton, forall_eq] at hmax
-    have hlast : (b ++ [h]).getD ((b ++ [h]).length - 1) 0 = h := by
-      simp only [List.length_append, List.length_singleton, Nat.add_sub_cancel]
-      rw [List.getD_append_right _ _ _ _ le_rfl]
-      simp
-    rw [hlast]
+    rw [List.length_append, List.length_singleton, Nat.add_sub_cancel,
+      show (b ++ [h]).getD b.length 0 = h by simp]
     have hp := levelRookPolynomial_append m hm b h hmax x
     have hh := levelRookOccupiedPolynomial_append m hm b h hmax x
-    have hd := Nat.div_add_mod h m
-    rw [Nat.mul_comm m (h / m)] at hd
-    have hd' : (h : ℤ) = (h / m * m : ℕ) + (h % m : ℕ) := by exact_mod_cast hd.symm
+    have hd : (h : ℤ) = (h / m * m : ℕ) + (h % m : ℕ) := by
+      exact_mod_cast (Nat.div_add_mod' h m).symm
     by_cases hbempty : b = []
     · subst b
-      simp only [List.nil_append] at hp hh ⊢
-      have hprefix : levelRookZonePrefix m [h] x = 1 := by simp [levelRookZonePrefix]
-      have hrem : levelRookZoneRemainder m [h] (h / m) = (h % m : ℕ) := by
-        simp [levelRookZoneRemainder]
-      have hprod := product_append_shape m [] h x
-      simp only [List.nil_append] at hprod
-      constructor
-      · rw [hp, hprod, hprefix, hrem, polynomial_nil, occupied_nil]
-        simp only [List.length_nil, Nat.cast_zero, mul_zero, sub_zero, mul_one, add_zero, one_mul]
-        omega
-      · rw [hh, hprefix, hrem, polynomial_nil, occupied_nil]
-        simp
+      rw [hp, hh, product_append_shape, polynomial_nil, occupied_nil, hd]
+      simp [levelRookZonePrefix, levelRookZoneRemainder, add_assoc]
     · have hb0 : 0 < b.length := List.length_pos_iff.mpr hbempty
       obtain ⟨ihp, ihh⟩ := ih hbold hbempty
       have hmLast : b.getD (b.length - 1) 0 ∈ b := by
@@ -128,16 +110,13 @@ theorem levelRook_zone_invariant (m : ℕ) (hm : 0 < m) (x : ℤ) (b : List ℕ)
       · have hprefix := levelRookZonePrefix_append_same m b h x hbold hb0 he
         have hrem : levelRookZoneRemainder m (b ++ [h]) (b.getD (b.length - 1) 0 / m) =
             levelRookZoneRemainder m b (b.getD (b.length - 1) 0 / m) + (h % m : ℕ) := by
-          rw [levelRookZoneRemainder_append]
-          simp [he]
-        have hd'' : (h : ℤ) = (b.getD (b.length - 1) 0 / m * m : ℕ) + (h % m : ℕ) := by
-          simpa only [he] using hd'
+          rw [levelRookZoneRemainder_append, ite_eq_left he]
         constructor
-        · rw [hp, product_append_shape, ihp, he, ihh, product_shape m b x hb0, hprefix, hrem,
-            Nat.cast_sub (show 1 ≤ b.length by omega), hd'']
+        · rw [hp, product_append_shape, ihp, hd, he, ihh, product_shape m b x hb0, hprefix, hrem,
+            Nat.cast_sub hb0]
           ring
         · rw [hh, ihp, he, ihh, product_shape m b x hb0, hprefix, hrem,
-            Nat.cast_sub (show 1 ≤ b.length by omega)]
+            Nat.cast_sub hb0]
           ring
       · have hlt : b.getD (b.length - 1) 0 / m < h / m := by omega
         have hzero : levelRookOccupiedPolynomial m b (h / m) x = 0 := by
@@ -151,7 +130,7 @@ theorem levelRook_zone_invariant (m : ℕ) (hm : 0 < m) (x : ℤ) (b : List ℕ)
           rw [levelRookZoneRemainder_append, remainder_zero_above_last m b (h / m) hbold hlt]
           simp
         constructor
-        · rw [hp, product_append_shape, hzero, ihp, hprefix, hrem, hd']
+        · rw [hp, product_append_shape, hzero, ihp, hprefix, hrem, hd]
           ring
         · rw [hh, hzero, ihp, hprefix, hrem]
           ring
