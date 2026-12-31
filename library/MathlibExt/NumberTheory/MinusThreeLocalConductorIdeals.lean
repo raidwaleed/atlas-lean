@@ -56,52 +56,31 @@ private lemma normUnit (b : B) : IsUnit b ↔ δ b ≠ (0,0) := by
   change _ ↔ (ρ b.re,ρ b.im)≠(0,0)
   rw [QuadraticAlgebra.norm_def]; simp only [map_add,map_sub,map_mul,map_neg,map_one]
   generalize ρ b.re=a; generalize ρ b.im=c; fin_cases a <;> fin_cases c <;> decide
-private lemma scaleRe (k : ℕ) (z : B) : (((2:B)^k*z).re,((2:B)^k*z).im)=
-    ((2:D)^k*z.re,(2:D)^k*z.im) := by
-  have h : (2:B)^k=algebraMap D B ((2:D)^k) := by rw [map_pow,map_ofNat]
-  rw [h,← Algebra.smul_def]; rfl
+private lemma powDvd (k : ℕ) (b : B) : (2:B)^k ∣ b ↔ (2:D)^k ∣ b.re ∧ (2:D)^k ∣ b.im := by
+  rw [← QuadraticAlgebra.algebraMap_dvd_iff, map_pow, map_ofNat]
 private lemma twoDvd (b : B) : (2:B) ∣ b ↔ (2:D) ∣ b.re ∧ (2:D) ∣ b.im := by
-  have sc (z : B) : (((2:B)*z).re, ((2:B)*z).im)=(2*z.re, 2*z.im) := by
-    simpa only [pow_one] using scaleRe 1 z
-  constructor
-  · rintro ⟨a,rfl⟩; exact ⟨⟨_,congrArg Prod.fst (sc a)⟩,⟨_,congrArg Prod.snd (sc a)⟩⟩
-  · rintro ⟨⟨x,hx⟩,⟨y,hy⟩⟩
-    exact ⟨⟨x, y⟩, QuadraticAlgebra.ext (hx.trans (congrArg Prod.fst (sc ⟨x, y⟩)).symm)
-        (hy.trans (congrArg Prod.snd (sc ⟨x, y⟩)).symm)⟩
+  simpa only [pow_one] using powDvd 1 b
 private lemma cancelTwo (k : ℕ) : Function.Injective (fun z : B => (2:B)^k*z) := by
-  intro z y h; have e := congrArg (fun a : B => (a.re,a.im)) h
-  rw [scaleRe,scaleRe] at e
-  exact QuadraticAlgebra.ext (mul_left_cancel₀ (pow_ne_zero _ piIrr.ne_zero) (congrArg Prod.fst e))
-    (mul_left_cancel₀ (pow_ne_zero _ piIrr.ne_zero) (congrArg Prod.snd e))
+  intro z y h
+  have e : (2:D)^k • z = (2:D)^k • y := by
+    rw [Algebra.smul_def, Algebra.smul_def, map_pow, map_ofNat]; exact h
+  exact QuadraticAlgebra.ext
+    (mul_left_cancel₀ (pow_ne_zero _ piIrr.ne_zero) (congrArg QuadraticAlgebra.re e))
+    (mul_left_cancel₀ (pow_ne_zero _ piIrr.ne_zero) (congrArg QuadraticAlgebra.im e))
 -- A nonzero pair has finite simultaneous divisibility by two. After the last division,
 -- its reduction is nonzero in the four-element residue field and its norm is a unit.
 private lemma powerUnit (z : B) (hz : z ≠ 0) : ∃ k : ℕ, ∃ u : Bˣ, z = (2 : B) ^ k * u := by
-  have bound (c : D) (hc : c≠0) : ∃ n : ℕ, ¬(2:D)^n ∣ c := by
-    obtain ⟨m,u,eq⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hc piIrr
-    refine ⟨m+1,?_⟩; rw [eq,IsUnit.dvd_mul_left u.isUnit,pow_succ]; intro e
-    exact piIrr.not_isUnit (isUnit_iff_dvd_one.mpr ((mul_dvd_mul_iff_left (pow_ne_zero m
-        piIrr.ne_zero)).mp (by simpa only [mul_one] using e)))
-  have ex : ∃ n : ℕ, ¬(2:B)^n ∣ z := by
-    have get {n : ℕ} (h : (2:B)^n∣z) : (2:D)^n∣z.re ∧ (2:D)^n∣z.im := by
-      obtain ⟨a, rfl⟩ := h
-      exact ⟨⟨_, congrArg Prod.fst (scaleRe n a)⟩, ⟨_, congrArg Prod.snd (scaleRe n a)⟩⟩
+  have fin : FiniteMultiplicity (2:B) z := by
     by_cases r : z.re=0
-    · obtain ⟨n,h⟩ := bound z.im (fun e => hz (QuadraticAlgebra.ext r e))
-      exact ⟨n,fun d => h (get d).2⟩
-    · obtain ⟨n,h⟩ := bound z.re r; exact ⟨n,fun d => h (get d).1⟩
-  classical
-  let n := Nat.find ex
-  have no := Nat.find_spec ex
-  have pos : 0<n := by
-    by_contra! h; apply no; change (2:B)^n ∣ z; rw [show n=0 by omega,pow_zero]; exact one_dvd _
-  obtain ⟨a,h⟩ := not_not.mp (Nat.find_min ex (show n-1<n by omega))
-  have unit : IsUnit a := by
-    apply normUnit a |>.mpr; intro eq; obtain ⟨v,hv⟩ := (twoDvd a).mpr
-      ⟨(rzero _).mp (congrArg Prod.fst eq),(rzero _).mp (congrArg Prod.snd eq)⟩
-    apply no; refine ⟨v,?_⟩; change z=(2:B)^n*v
-    calc z = 2^(n-1)*(2*v) := h.trans (congrArg _ hv)
-         _ = _ := by rw [← mul_assoc,←pow_succ,Nat.sub_add_cancel pos]
-  exact ⟨n-1,unit.unit,h⟩
+    · obtain ⟨n,h⟩ := FiniteMultiplicity.of_not_isUnit piIrr.not_isUnit
+        (fun e : z.im=0 => hz (QuadraticAlgebra.ext r e))
+      exact ⟨n,fun d => h ((powDvd _ z).mp d).2⟩
+    · obtain ⟨n,h⟩ := FiniteMultiplicity.of_not_isUnit piIrr.not_isUnit r
+      exact ⟨n,fun d => h ((powDvd _ z).mp d).1⟩
+  obtain ⟨a,h,nd⟩ := fin.exists_eq_pow_mul_and_not_dvd
+  have unit : IsUnit a := (normUnit a).mpr fun eq => nd ((twoDvd a).mpr
+    ⟨(rzero _).mp (congrArg Prod.fst eq),(rzero _).mp (congrArg Prod.snd eq)⟩)
+  exact ⟨_,unit.unit,h⟩
 
 private noncomputable abbrev E := QuadraticAlgebra (ZMod 2) (ρ (-1)) (ρ (-1))
 private noncomputable abbrev barE : B →+* E := QuadraticAlgebra.mapRingHom ρ _ _
@@ -154,39 +133,32 @@ private lemma residues (u : Bˣ) : ∃! j : Fin 3, barE (u:B)=barE ((W^j.val:Bˣ
   exact ⟨j,(iff j).mpr hj,fun i h => uniq i ((iff i).mp h)⟩
 private lemma lineIncl (k : ℕ) (u : Bˣ) : line k u ≤ bk k := by
   rintro _ ⟨r,_,rfl⟩; exact ⟨(u:B)*r,(mul_assoc _ _ _).symm⟩
+private lemma kerIndex {A : Type} [AddGroup A] (f : B →+ A) (hf : Function.Surjective f) :
+    f.ker.index = Nat.card A := by
+  rw [AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr hf, AddSubgroup.card_top]
 private lemma levelIndex (k : ℕ) : (bk k).index = 4^k := by
   let proj : B →+ ZMod 2 × ZMod 2 :=
     { toFun := δ, map_zero' := by simp [δ], map_add' := fun x y => by ext <;> simp [δ] }
-  have sur : Function.Surjective ρ := fun a => ⟨(a.val:D), by rw [map_natCast,
-      ZMod.natCast_zmod_val]⟩
   have all : Function.Surjective proj := fun ⟨a,b⟩ => by
-    obtain ⟨x,hx⟩ := sur a; obtain ⟨y,hy⟩ := sur b; exact ⟨⟨x,y⟩,Prod.ext hx hy⟩
-  have ker : proj.ker = bk 1 := by
-    ext z; change (ρ z.re,ρ z.im)=(0,0) ↔ ∃ a : B, (2:B)^1*a=z
-    rw [pow_one,Prod.mk.injEq,rzero,rzero,←twoDvd]; exact exists_congr (fun _ => eq_comm)
-  have idx : (bk 1).index=4 := by
-    rw [← ker, AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr all,
-        AddSubgroup.card_top, Nat.card_prod]
-    simp [Nat.card_eq_fintype_card, ZMod.card]
+    obtain ⟨x,hx⟩ := ZMod.ringHom_surjective ρ a; obtain ⟨y,hy⟩ := ZMod.ringHom_surjective ρ b
+    exact ⟨⟨x,y⟩,Prod.ext hx hy⟩
+  have ker : proj.ker = (μ 2).range := by
+    ext z; change (ρ z.re,ρ z.im)=(0,0) ↔ ∃ a : B, 2*a=z
+    rw [Prod.mk.injEq,rzero,rzero,←twoDvd]; exact exists_congr (fun _ => eq_comm)
   induction k with
   | zero => have eq : bk 0=⊤ := by ext z; simp [bk,μ]
             simp [eq]
   | succ k ih =>
     have e : bk (k+1) = (bk k).map (μ 2) := by
-      ext z; constructor
-      · rintro ⟨r,hr⟩; exact ⟨2^k*r,⟨r,rfl⟩,by simpa [μ,pow_succ',mul_assoc] using hr⟩
-      · rintro ⟨_,⟨r,rfl⟩,rfl⟩; exact ⟨r,by simp [μ,pow_succ',mul_assoc]⟩
+      rw [bk,bk,AddMonoidHom.map_range]; congr 1; ext1 z; simp [μ,pow_succ',mul_assoc]
     have inj : Function.Injective (μ 2) := by simpa [μ] using cancelTwo 1
-    rw [e,AddSubgroup.index_map_of_injective _ inj,ih,pow_succ]; congr 1
-    simpa only [bk,pow_one] using idx
+    rw [e,AddSubgroup.index_map_of_injective _ inj,ih,← ker,kerIndex _ all,Nat.card_prod,
+      Nat.card_zmod,pow_succ]
 private lemma baseIndex : O.toAddSubgroup.index=2 := by
   let proj : B →+ ZMod 2 :=
     { toFun := fun z => ρ z.im, map_zero' := map_zero _, map_add' := fun x y => map_add .. }
-  have ker : proj.ker=O.toAddSubgroup := rfl
-  have sur : Function.Surjective proj := fun a => ⟨⟨0,(a.val:D)⟩,by
-    change ρ (a.val:D)=a; rw [map_natCast,ZMod.natCast_zmod_val]⟩
-  rw [← ker, AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr sur, AddSubgroup.card_top]
-  simp [Nat.card_eq_fintype_card, ZMod.card]
+  exact (kerIndex proj fun a => (ZMod.ringHom_surjective ρ a).imp' (⟨0,·⟩) fun _ h => h).trans
+    (Nat.card_zmod 2)
 private lemma lineIndex (k : ℕ) (u : Bˣ) : (line k u).index=2*4^k := by
   have inj : Function.Injective (μ ((2:B)^k*(u:B))) := by
     intro a b h; exact u.isUnit.mul_left_cancel (cancelTwo k (by simpa [μ,mul_assoc] using h))
@@ -212,21 +184,12 @@ private lemma noMiddle (k : ℕ) (u : Bˣ) (G : AddSubgroup B) (lo : line k u �
   rw [levelIndex,lineIndex] at h
   have two := Nat.eq_of_mul_eq_mul_right (by positivity : 0<4^k) h
   have prod := AddSubgroup.relIndex_mul_relIndex _ _ _ lo hi; rw [two] at prod
-  have h : (line k u).relIndex G=1 ∨ G.relIndex (bk k)=1 := by
-    have a := Nat.dvd_prime (by decide : Nat.Prime 2) |>.mp (dvd_of_mul_right_eq _ prod)
-    rcases a with a|a
-    · exact Or.inl a
-    · right; rw [a] at prod; omega
-  rcases h with h|h
-  · exact Or.inl (le_antisymm ((AddSubgroup.relIndex_eq_one.mp h)) lo)
-  · exact Or.inr (le_antisymm hi (AddSubgroup.relIndex_eq_one.mp h))
+  rcases Nat.prime_two.eq_one_or_self_of_dvd _ (Dvd.intro _ prod) with a|a
+  · exact Or.inl (le_antisymm (AddSubgroup.relIndex_eq_one.mp a) lo)
+  · exact Or.inr (le_antisymm hi (AddSubgroup.relIndex_eq_one.mp (by rw [a] at prod; omega)))
 private lemma levelLe (k : ℕ) (hk : 0 < k) : bk k ≤ O.toAddSubgroup := by
-  rintro _ ⟨r, rfl⟩
-  change ρ (((2:B)^k*r).im)=0
-  rw [show ((2:B)^k*r).im=(2:D)^k*r.im from congrArg Prod.snd (scaleRe k r), map_mul,
-      map_pow, map_ofNat]
-  have zz : (2:ZMod 2)=0 := by decide
-  rw [zz,zero_pow hk.ne',zero_mul]
+  rintro _ ⟨r,rfl⟩
+  exact (rzero _).mpr ((dvd_pow_self _ hk.ne').trans ((powDvd k _).mp ⟨r,rfl⟩).2)
 private lemma imageLe (I : Ideal O) : downstairs I ≤ O.toAddSubgroup := by
   rintro _ ⟨r,_,rfl⟩; exact r.property
 private lemma memberImage (I : Ideal O) (x : O) : (x:B) ∈ downstairs I ↔ x∈I :=
@@ -261,16 +224,12 @@ private lemma classify (I : Ideal O) (hn : I ≠ ⊥) (ht : I ≠ ⊤) : ∃ k :
       exact ⟨2^(n-k)*(v:B), by change (2:B)^k*(_*_) = y; rw [← mul_assoc, ←pow_add,
           Nat.add_sub_of_le le, e]⟩
   have pos : 0<k := by
-    by_contra! bad; have zero : k=0 := by omega
+    refine Nat.pos_of_ne_zero fun zero => ht ((Ideal.eq_top_iff_one _).mpr
+      ((memberImage I 1).mp (lo ?_)))
     have incl : (u:B)∈downstairs I := by
       simpa only [show Nat.find ex=k from rfl, zero, pow_zero, one_mul] using hu
-    have um := (residue _).mp (imageLe I incl)
-    have ub := um.resolve_left (u.isUnit.map barE).ne_zero
-    have inv : (↑u⁻¹:B)∈O := (residue _).mpr (Or.inr (by
-      have eq := congrArg barE (Units.inv_mul u); rw [map_mul,ub,mul_one,map_one] at eq; exact eq))
-    let v : O := ⟨u,imageLe I incl⟩; have mem := (memberImage I v).mp incl
-    apply ht; apply (Ideal.eq_top_iff_one _).mpr
-    convert I.mul_mem_left (⟨_,inv⟩ : O) mem using 1; exact Subtype.ext u.inv_mul.symm
+    have ub := ((residue _).mp (imageLe I incl)).resolve_left (u.isUnit.map barE).ne_zero
+    simpa [zero] using (mulLine k u 1).mpr (Or.inr ((map_one barE).trans ub.symm))
   refine ⟨k,pos,?_⟩; rcases noMiddle k u _ lo hi with e|e
   · obtain ⟨j,hj,_⟩ := residues u; exact Or.inr ⟨j,e.trans ((sameLine k).mpr hj)⟩
   · exact Or.inl e
@@ -299,54 +258,55 @@ private lemma shapeImg (k : ℕ) (s : Option (Fin 3)) : downstairs (idealAt k s)
   cases s with
   | none => exact fullImg _ (by omega)
   | some j => exact linImg (k+1) (by omega) _
+private lemma fourPow (k : ℕ) : 4^k = 2^(2*k) := by rw [pow_mul]; norm_num
 private lemma shapeIndex (k : ℕ) (s : Option (Fin 3)) : (idealAt k s).toAddSubgroup.index =
     2^(2*k+(if s.isSome then 2 else 1)) := by
   have h := idx (idealAt k s); rw [shapeImg] at h
-  have e : (4:ℕ)^k=2^(2*k) := by rw [pow_mul]; norm_num
-  cases s with
-  | none => change _ * 2=(bk (k+1)).index at h; rw [levelIndex,pow_succ,e] at h
-            change _ = 2^(2*k+1); rw [pow_succ]; omega
-  | some j => change _ * 2=(line (k+1) (W^j.val)).index at h; rw [lineIndex,pow_succ,e] at h
-              change _ = 2^(2*k+2); rw [pow_succ,pow_succ]; omega
+  cases s <;> simp [levelIndex,lineIndex,pow_succ,fourPow] at h ⊢ <;> omega
+private lemma indexExp {I : Ideal O} {m n : ℕ} (hm : I.toAddSubgroup.index = 2 ^ m)
+    (hn : I.toAddSubgroup.index = 2 ^ n) : m = n :=
+  Nat.pow_right_injective le_rfl (hm.symm.trans hn)
+private lemma properOfIndex {I : Ideal O} {n : ℕ} (hn : 0 < n)
+    (h : I.toAddSubgroup.index = 2 ^ n) : I ≠ ⊥ ∧ I ≠ ⊤ := by
+  constructor <;> rintro rfl
+  · have : CharZero D := charZero_of_injective_algebraMap (R := ℤ)
+      (IsLocalization.injective D twoP.primeCompl_le_nonZeroDivisors)
+    have : Infinite O := Infinite.of_injective (Nat.cast : ℕ → O)
+      fun _ _ e => Nat.cast_injective (R := B) (congrArg Subtype.val e)
+    exact pow_ne_zero n two_ne_zero
+      (h.symm.trans (AddSubgroup.index_bot.trans Nat.card_eq_zero_of_infinite))
+  · have top : (⊤ : Ideal O).toAddSubgroup.index=2^0 := AddSubgroup.index_top
+    exact hn.ne (indexExp top h)
+private lemma proper (k : ℕ) (s : Option (Fin 3)) : idealAt k s ≠ ⊥ ∧ idealAt k s ≠ ⊤ :=
+  properOfIndex (by split <;> omega) (shapeIndex k s)
 private lemma shapeInj : Function.Injective (fun v : ℕ × Option (Fin 3) => idealAt v.1 v.2) := by
   rintro ⟨k,s⟩ ⟨l,t⟩ h
-  have eq := congrArg (fun I : Ideal O => I.toAddSubgroup.index) h
-  change (idealAt k s).toAddSubgroup.index = (idealAt l t).toAddSubgroup.index at eq
-  rw [shapeIndex,shapeIndex] at eq
-  have ex := Nat.pow_right_injective (by decide : 1<(2:ℕ)) eq
-  cases s with
-  | none => cases t with
-            | none => simp at ex; congr 1
-            | some t => simp at ex; omega
-  | some s => cases t with
-              | none => simp at ex; omega
-              | some t =>
-                change 2*k+2=2*l+2 at ex; have same : k=l := by omega
-                subst l
-                have lines : line (k+1) (W^s.val) = line (k+1) (W^t.val) := by
-                  simpa only [shapeImg,Option.elim_some] using congrArg downstairs h
-                obtain ⟨_,_,uniq⟩ := residues (W^s.val)
-                have e := (uniq _ rfl).trans (uniq _ ((sameLine _).mp lines)).symm
-                rw [e]
+  change idealAt k s = idealAt l t at h
+  have ex := indexExp (shapeIndex k s) (h ▸ shapeIndex l t)
+  obtain rfl : k=l := by split at ex <;> split at ex <;> omega
+  rcases s with _|s <;> rcases t with _|t
+  · rfl
+  · simp at ex
+  · simp at ex
+  · have lines : line (k+1) (W^s.val) = line (k+1) (W^t.val) := by
+      simpa only [shapeImg,Option.elim_some] using congrArg downstairs h
+    obtain ⟨_,_,uniq⟩ := residues (W^s.val)
+    rw [(uniq _ rfl).trans (uniq _ ((sameLine _).mp lines)).symm]
 private lemma shapePrincipal (k : ℕ) (s : Option (Fin 3)) : (idealAt k s).IsPrincipal ↔
     s.isSome := by
   cases s with
   | some j => exact ⟨fun _ => rfl,fun _ => ⟨_,rfl⟩⟩
   | none =>
     refine ⟨fun ⟨z,h⟩ => ?_,fun h => by cases h⟩
-    have eq : bk (k+1) = O.toAddSubgroup.map (μ (z:B)) := by
-      rw [← fullImg _ (by omega),← generated]; exact congrArg downstairs h
-    have nz : (z:B)≠0 := by
-      intro hz; have h₁ : (2:B)^(k+1)*1∈bk (k+1) := ⟨1,rfl⟩
-      rw [eq] at h₁; obtain ⟨r,_,er⟩ := h₁
-      change z.val*r=2^(k+1)*1 at er; rw [hz,zero_mul] at er
-      exact one_ne_zero (cancelTwo (k+1) (by simpa only [mul_zero] using er.symm))
+    have nz : (z:B)≠0 := fun hz => (proper k none).1
+      (h.trans (Ideal.span_singleton_eq_bot.mpr (Subtype.ext hz)))
     obtain ⟨l,u,zu⟩ := powerUnit z.val nz
-    rw [zu] at eq; have i := congrArg AddSubgroup.index eq
-    change (bk (k+1)).index=(line l u).index at i; rw [levelIndex,lineIndex] at i
-    have powfour (j : ℕ) : 4^j=2^(2*j) := by rw [pow_mul]; norm_num
-    rw [powfour,powfour,← pow_succ'] at i
-    have impossible := Nat.pow_right_injective (by decide : 1<(2:ℕ)) i; omega
+    have eq : downstairs (idealAt k none) = line l u := by
+      rw [line,← zu,← generated]; exact congrArg downstairs h
+    have i := idx (idealAt k none)
+    rw [eq,shapeIndex,lineIndex,fourPow,mul_comm] at i
+    have impossible := Nat.pow_right_injective le_rfl (Nat.eq_of_mul_eq_mul_left two_pos i)
+    simp at impossible; omega
 private lemma complete (I : Ideal O) (hn : I ≠ ⊥) (ht : I ≠ ⊤) :
     ∃! v : ℕ × Option (Fin 3), I=idealAt v.1 v.2 := by
   obtain ⟨k,hk,shape⟩ := classify I hn ht
@@ -356,34 +316,12 @@ private lemma complete (I : Ideal O) (hn : I ≠ ⊥) (ht : I ≠ ⊤) :
     · exact ⟨none,downstairs_inj (e.trans (fullImg _ hk).symm)⟩
     · exact ⟨some j,downstairs_inj (e.trans (linImg _ hk _).symm)⟩
   exact ⟨(l,v),hv,fun _ e => shapeInj (e.symm.trans hv)⟩
-private lemma proper (k : ℕ) (s : Option (Fin 3)) : idealAt k s ≠ ⊥ ∧ idealAt k s ≠ ⊤ := by
-  constructor
-  · let z : B := (2:B)^(k+1)*(s.elim 1 (fun j => ((W^j.val:Bˣ):B)))
-    have hz : z ∈ downstairs (idealAt k s) := by
-      rw [shapeImg]; cases s with
-      | none => exact ⟨1,rfl⟩
-      | some j => exact (mulLine _ _ _).mpr (Or.inr rfl)
-    have nz : z ≠ 0 := by
-      intro h; have e := cancelTwo (k+1) (h.trans (mul_zero _).symm)
-      cases s with
-      | none => exact one_ne_zero e
-      | some j => exact (W^j.val).ne_zero e
-    intro b; rw [b] at hz; obtain ⟨r,hr,eq⟩ := hz
-    exact nz (eq.symm.trans (congrArg Subtype.val (show r=0 from hr)))
-  · intro h; have q := shapeIndex k s; rw [h] at q
-    change (⊤ : AddSubgroup O).index=_ at q; rw [AddSubgroup.index_top] at q
-    have pos : 0<2*k+(if s.isSome then 2 else 1) := by split <;> omega
-    exact (one_lt_pow₀ (by decide : 1 < (2:ℕ)) pos.ne').ne q
 
 private abbrev byIndex (n : ℕ) := {I : Ideal O // I≠⊥ ∧ I.toAddSubgroup.index=2^n}
 private lemma indexWitness {n : ℕ} (hn : 0 < n) (I : byIndex n) :
     ∃ (k : ℕ) (s : Option (Fin 3)), I.val=idealAt k s ∧ 2*k+(if s.isSome then 2 else 1)=n := by
-  have htop : I.val≠⊤ := by
-    intro z; have e := I.2.2; rw [z] at e; change (⊤ : AddSubgroup O).index=2^n at e
-    exact (one_lt_pow₀ (by decide : 1<(2:ℕ)) hn.ne').ne (AddSubgroup.index_top.symm.trans e)
-  obtain ⟨v,ev,_⟩ := complete I.val I.2.1 htop
-  exact ⟨v.1,v.2,ev,Nat.pow_right_injective (by decide : 1<2) ((shapeIndex ..).symm.trans
-    ((congrArg (fun J : Ideal O => J.toAddSubgroup.index) ev).symm.trans I.2.2))⟩
+  obtain ⟨v,ev,_⟩ := complete I.val I.2.1 (properOfIndex hn I.2.2).2
+  exact ⟨v.1,v.2,ev,indexExp (shapeIndex ..) (ev ▸ I.2.2)⟩
 private lemma c0 : Nat.card (byIndex 0)=1 := by
   apply Nat.card_eq_one_iff_exists.mpr
   refine ⟨⟨⊤,top_ne_bot,AddSubgroup.index_top⟩,fun I => Subtype.ext ?_⟩
