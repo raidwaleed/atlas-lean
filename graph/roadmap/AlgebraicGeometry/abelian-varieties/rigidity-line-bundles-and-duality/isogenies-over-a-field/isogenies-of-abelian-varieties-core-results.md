@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Representability of the quotient of an abelian variety by any finite subgroup scheme by an abelian variety
-2. Characteristic polynomial of an endomorphism on the $\ell$-adic Tate module has integer coefficients independent of $\ell$ for $\ell$ different from the characteristic
-3. Positivity of the Rosati trace form on rational endomorphisms in positive characteristic
-4. Albert's classification of endomorphism algebras with positive involution
-5. Dual isogeny and Cartier duality of kernels
-6. Newton polygon of an abelian variety as an isogeny invariant
+- Representability of the quotient of an abelian variety by any finite subgroup scheme by an abelian variety: [Quotient of an abelian scheme by a finite locally free subgroup](../../deformations-and-p-divisible-groups/quotient-by-a-finite-locally-free-subgroup.md), over any base scheme
+- Characteristic polynomial of an endomorphism on the $\ell$-adic Tate module has integer coefficients independent of $\ell$ for $\ell$ different from the characteristic: [Characteristic polynomial of an endomorphism of an abelian variety over any field](characteristic-polynomial-over-any-field.md)
+- Dual isogeny and Cartier duality of kernels: [Dual abelian scheme](../../abelian-schemes/dual-abelian-scheme.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Positivity of the Rosati trace form on rational endomorphisms in positive characteristic; a part, a special case or a related result is on [Positivity of Rosati squares by mixed intersection](../positivity-of-rosati-squares-by-mixed-intersection.md), for endomorphisms of the abelian variety
+2. Albert's classification of endomorphism algebras with positive involution
+3. Newton polygon of an abelian variety as an isogeny invariant
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

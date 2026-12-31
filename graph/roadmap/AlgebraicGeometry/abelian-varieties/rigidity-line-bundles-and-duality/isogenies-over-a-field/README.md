@@ -27,3 +27,4 @@ Mathematics Subject Classification (MSC2020): 14K02.
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
 - [Degree of the isogeny associated to a line bundle](degree-of-the-isogeny-associated-to-a-line-bundle.md)
 - [Tate-module criterion for descending a Néron–Severi class](tate-module-criterion-for-descending-a-neron-severi-class.md)
+- [Characteristic polynomial of an endomorphism of an abelian variety over any field](characteristic-polynomial-over-any-field.md)
