@@ -71,304 +71,106 @@ open Equiv
 
 private abbrev P := Equiv.Perm (Fin 23)
 
-/- The permutation data list the images in base 32, with the image of 0 in the
-least significant digit. Each entry supplies an inverse whose two compositions
-with the forward permutation are checked on all 23 points. -/
+/- A permutation is coded by its images in base 32, with the image of 0 in the
+least significant digit. The functions on `Nat` are applied directly, without operators,
+because the kernel evaluates them faster in this form. -/
 private def unpack (code : Nat) (i : Fin 23) : Fin 23 :=
-  ⟨((code >>> (5 * i.val)) &&& 31) % 23, Nat.mod_lt _ (by decide)⟩
+  ⟨Nat.mod (Nat.land (Nat.shiftRight code (Nat.mul 5 i.val)) 31) 23, Nat.mod_lt _ (by decide)⟩
 
-private def packed (code inverse : Nat)
-    (h : (∀ i, unpack inverse (unpack code i) = i) ∧
-      (∀ i, unpack code (unpack inverse i) = i)) : P :=
-  ⟨unpack code, unpack inverse, h.1, h.2⟩
+/- The permutation with the given code. The code of the inverse is computed and checked on
+all 23 points; if the check fails, the result is the identity. -/
+private def packed (code : Nat) : P :=
+  let inverse := (List.finRange 23).foldl (fun s i => s ||| i.val <<< (5 * (unpack code i).val)) 0
+  if h : ∀ i, unpack inverse (unpack code i) = i then
+    ⟨unpack code, unpack inverse, h, Function.LeftInverse.rightInverse_of_card_le h le_rfl⟩ else 1
 
-/- A stabilizer-chain level records a base point, the extra generators at this
-level, and left coset representatives paired with words in the generators.
+/- The permutation `p` itself, with its images read from their code. The kernel computes the
+code once and does not evaluate a product of permutations again at every use. -/
+private def recode (p : P) : P :=
+  let code := (List.finRange 23).foldl (fun s i => s ||| (p i).val <<< (5 * i.val)) 0
+  if h : ∀ i, unpack code i = p i then
+    ⟨unpack code, p.symm, fun i => by rw [h, p.symm_apply_apply], fun i => by
+      rw [h, p.apply_symm_apply]⟩ else p
+
+private theorem recode_eq (p : P) : recode p = p := by
+  dsimp only [recode]
+  split_ifs with h
+  exacts [Equiv.ext h, rfl]
+
+/- A stabilizer-chain level records a base point, the codes of the extra generators at
+this level, and words giving the left coset representatives. A word lists positions among
+the generators of this level followed by those of the later levels.
 The levels are listed from the whole group down to the trivial group. -/
 private structure Level where
   point : Fin 23
-  lifts : List P
-  reps : List (P × List Nat)
+  codes : List Nat
+  words : List (List Nat)
 
 private def pair0 : Level where
   point := 5
-  lifts := [
-    packed 21149014882718007510795999145723936
-      17224023597723684935085480707459104 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 21149014882718007510795999145723936
-      17224023597723684935085480707459104 (by decide +kernel), [0]),
-    (packed 17224023597723684935085480707459104
-      21149014882718007510795999145723936 (by decide +kernel), [0, 0])]
+  codes := [21149014882718007510795999145723936]
+  words := [[], [0], [0, 0]]
 
 private def pair1 : Level where
   point := 4
-  lifts := [
-    packed 9746232050451908501780066813970464
-      9746232050451908501780066813970464 (by decide +kernel),
-    packed 8339264913346975636621282356856864
-      8339264913346975636621282356856864 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 9746232050451908501780066813970464
-      9746232050451908501780066813970464 (by decide +kernel), [0]),
-    (packed 8339264913346975636621282356856864
-      8339264913346975636621282356856864 (by decide +kernel), [1]),
-    (packed 16445493887627351993936736990365728
-      20346086079600431876274273725286432 (by decide +kernel), [1, 2, 0]),
-    (packed 26133266016585805119667280265971744
-      9480099582244954774698510831945760 (by decide +kernel), [1, 0, 2, 1]),
-    (packed 20371673964484842669988457203468320
-      27888680184962752334443789918767136 (by decide +kernel), [2, 1]),
-    (packed 23655125450927563503526748921890848
-      13238855680449285518178617634424864 (by decide +kernel), [0, 2, 1]),
-    (packed 24034283315618573087829625399248928
-      25121772452457763312800911875737632 (by decide +kernel), [2, 2, 1]),
-    (packed 5646444389193062444091493351262240
-      17296427879406494959971276756715552 (by decide +kernel), [2, 2, 1, 0]),
-    (packed 13535599455901124075072634242566176
-      25491604893941797862406101447837728 (by decide +kernel), [2, 0]),
-    (packed 6026793697417781017620123956119584
-      21526475516956751246909948494448672 (by decide +kernel), [2, 1, 0]),
-    (packed 15070126411289325635615674521978912
-      11982670887287376714964203415373856 (by decide +kernel), [0, 2, 0]),
-    (packed 8199971786665308201317631209343008
-      12355958966072381278280338871781408 (by decide +kernel), [2, 0, 2, 1]),
-    (packed 12355958966072381278280338871781408
-      8199971786665308201317631209343008 (by decide +kernel), [1, 0, 2, 0]),
-    (packed 8132473978768993794263732077037600
-      14454276356560267748269578306816032 (by decide +kernel), [0, 2, 1, 0]),
-    (packed 5982885655848120470344932700293152
-      5982885655848120470344932700293152 (by decide +kernel), [1, 0])]
+  codes := [9746232050451908501780066813970464, 8339264913346975636621282356856864]
+  words := [[], [0], [1], [1, 2, 0], [1, 0, 2, 1], [2, 1], [0, 2, 1], [2, 2, 1], [2, 2, 1, 0],
+    [2, 0], [2, 1, 0], [0, 2, 0], [2, 0, 2, 1], [1, 0, 2, 0], [0, 2, 1, 0], [1, 0]]
 
 private def pair2 : Level where
   point := 3
-  lifts := [
-    packed 22321094333208014997106376689453088
-      18439536166448984518321637084891168 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 22321094333208014997106376689453088
-      18439536166448984518321637084891168 (by decide +kernel), [0]),
-    (packed 17740265617453417743212560060155936
-      17740265617453417743212560060155936 (by decide +kernel), [0, 0]),
-    (packed 22255756089917247885745278738958368
-      24892275101534057238314048894273568 (by decide +kernel), [1, 0]),
-    (packed 22978883985993180636728849964697632
-      27962058153478692044096880588097568 (by decide +kernel), [2, 0]),
-    (packed 22884230703974010370441351171147808
-      13494475753191259157577018101991456 (by decide +kernel), [3, 1, 3, 3, 2, 0]),
-    (packed 22581116287950079340610394915112992
-      11202634034112171575021556560562208 (by decide +kernel), [3, 3, 2, 3, 1, 0]),
-    (packed 22538052261268209158440351968856096
-      16004889401733664673175916058773536 (by decide +kernel), [3, 2, 3, 3, 0]),
-    (packed 22489769660198694658371798831564832
-      19926919891566173398240611930736672 (by decide +kernel), [3, 2, 3, 3, 1, 0]),
-    (packed 22453050268928471392462583671162912
-      12420898256453154516473586541660192 (by decide +kernel), [3, 3, 2, 3, 0]),
-    (packed 22852781804489810799839963914864672
-      7272095176193669210881269563918368 (by decide +kernel), [3, 3, 2, 1, 3, 0]),
-    (packed 20146944983099834036853653608269856
-      8620434523583009193481064382892064 (by decide +kernel), [3, 0, 0, 2]),
-    (packed 22806646448576353192152333205080096
-      23748787413519650650161438583687200 (by decide +kernel), [3, 1, 3, 3, 0]),
-    (packed 18644930765349261608514054662916128
-      18644930765349261608514054662916128 (by decide +kernel), [3, 2, 1, 3, 0]),
-    (packed 9513264885904104040016395193845792
-      19658114106476692182561598510106656 (by decide +kernel), [3, 1, 3, 2, 0, 0]),
-    (packed 18359910197598529884369643395156000
-      8407854939806122548181496560617504 (by decide +kernel), [3, 3, 1, 0]),
-    (packed 18561539526256435391920881438132256
-      15788731992045256177750067984730144 (by decide +kernel), [3, 1, 3, 2, 0]),
-    (packed 7398547991451487267986502981388320
-      27588612146144558575139404079695904 (by decide +kernel), [2, 1, 3, 1, 0]),
-    (packed 22728237725033436153095829507967008
-      9227794096546495382497070466730016 (by decide +kernel), [0, 0, 1, 0, 0, 0]),
-    (packed 22374289970633997496708239128725536
-      4192383850574162936088311257106464 (by decide +kernel), [2, 1, 0])]
+  codes := [22321094333208014997106376689453088]
+  words := [[], [0], [0, 0], [1, 0], [2, 0], [3, 1, 3, 3, 2, 0], [3, 3, 2, 3, 1, 0],
+    [3, 2, 3, 3, 0], [3, 2, 3, 3, 1, 0], [3, 3, 2, 3, 0], [3, 3, 2, 1, 3, 0], [3, 0, 0, 2],
+    [3, 1, 3, 3, 0], [3, 2, 1, 3, 0], [3, 1, 3, 2, 0, 0], [3, 3, 1, 0], [3, 1, 3, 2, 0],
+    [2, 1, 3, 1, 0], [0, 0, 1, 0, 0, 0], [2, 1, 0]]
 
 private def pair3 : Level where
   point := 2
-  lifts := [
-    packed 12142329352256925737560884765690912
-      10879746875111526014201489561556000 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 12142329352256925737560884765690912
-      10879746875111526014201489561556000 (by decide +kernel), [0]),
-    (packed 26298889071561161272808105626308640
-      18809569672065262017736225409471520 (by decide +kernel), [1, 3, 0, 3]),
-    (packed 27591865074298862094695313475933216
-      13892907253669720738066406009508896 (by decide +kernel), [0, 4, 4, 0, 4]),
-    (packed 22723077228102966558251015485429792
-      11824063843853639990625654604895264 (by decide +kernel), [2, 1, 3, 2, 0, 2]),
-    (packed 20214615873223735902859209456852000
-      13693307226744951357107281047295008 (by decide +kernel), [3, 1, 0, 3]),
-    (packed 28161420555530108010540297844301856
-      28157310783193104679679786281735200 (by decide +kernel), [0, 3, 0, 2, 0, 1, 2, 0]),
-    (packed 22599256871949215392215137356588064
-      15067789834487886009270403111457824 (by decide +kernel), [1, 1, 4, 2, 1, 0, 2]),
-    (packed 21516693371452385496898621391808544
-      24154474695522259216113855514514464 (by decide +kernel), [4, 3, 1, 4, 4, 0]),
-    (packed 26623447219801940309547655974104096
-      12197985837763886293925630173123616 (by decide +kernel), [2, 4, 3, 1, 0]),
-    (packed 13273104805563314461066618656731168
-      4608557971007982509987343305449504 (by decide +kernel), [0, 2, 4, 3, 1, 0]),
-    (packed 25117594822477630881709373705565216
-      18432527506234861839969072331592736 (by decide +kernel), [4, 4, 1, 4, 1, 1, 0]),
-    (packed 21284650946146325192739834764113952
-      26310696605098395716231137665258528 (by decide +kernel), [0, 0, 4, 0, 3, 0]),
-    (packed 17382862288162094139031387173960736
-      8563629902077438684751756272047136 (by decide +kernel), [4, 2, 4, 1, 0, 3]),
-    (packed 19605786751124688336799608807833632
-      4404223420392584245757384797623328 (by decide +kernel), [1, 2, 1, 4, 1, 2, 0]),
-    (packed 13723095298492062931023931017479200
-      5702671151384429854989353991312416 (by decide +kernel), [3, 2, 1, 3, 2, 1, 0]),
-    (packed 11899059097003663784756069059119136
-      25279808103857296521978732758864928 (by decide +kernel), [3, 1, 2, 4, 2, 1, 0]),
-    (packed 17349205055706834310886719965809696
-      26092148266775101889726265955030048 (by decide +kernel), [1, 3, 1, 2, 4, 2, 0]),
-    (packed 9540483854353830196388969921728544
-      20204064566945632481446137479926816 (by decide +kernel), [4, 1, 3, 1, 0, 3]),
-    (packed 13324920701530921323054118255940640
-      13070048673240884379729512590971936 (by decide +kernel), [1, 2, 1, 3, 0, 3]),
-    (packed 27487190317613587705270464994007072
-      3498264254771072043267679265920032 (by decide +kernel), [3, 2, 1, 3, 0, 2])]
+  codes := [12142329352256925737560884765690912]
+  words := [[], [0], [1, 3, 0, 3], [0, 4, 4, 0, 4], [2, 1, 3, 2, 0, 2], [3, 1, 0, 3],
+    [0, 3, 0, 2, 0, 1, 2, 0], [1, 1, 4, 2, 1, 0, 2], [4, 3, 1, 4, 4, 0], [2, 4, 3, 1, 0],
+    [0, 2, 4, 3, 1, 0], [4, 4, 1, 4, 1, 1, 0], [0, 0, 4, 0, 3, 0], [4, 2, 4, 1, 0, 3],
+    [1, 2, 1, 4, 1, 2, 0], [3, 2, 1, 3, 2, 1, 0], [3, 1, 2, 4, 2, 1, 0], [1, 3, 1, 2, 4, 2, 0],
+    [4, 1, 3, 1, 0, 3], [1, 2, 1, 3, 0, 3], [3, 2, 1, 3, 0, 2]]
 
 private def pair4 : Level where
   point := 0
-  lifts := [
-    packed 27837830884967958515780263127156737
-      22983158015137777959272342021703681 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 27837830884967958515780263127156737
-      22983158015137777959272342021703681 (by decide +kernel), [0])]
+  codes := [27837830884967958515780263127156737]
+  words := [[], [0]]
 
 private def block0 : Level where
   point := 1
-  lifts := [
-    packed 29435102469747468020541888070160771
-      29435102469747468020541888070160771 (by decide +kernel),
-    packed 29434967107524823098911104328910406
-      29434967107524823098911104328910406 (by decide +kernel),
-    packed 29435304441351363498195551193891914
-      29435304441351363498195551193891914 (by decide +kernel),
-    packed 29435017774808905839674087284578833
-      29435017774808905839674087284578833 (by decide +kernel)]
-  reps := [
-    (packed 29435409602188605818360983165741057
-      29435409602188605818360983165741057 (by decide +kernel), [3, 2, 1]),
-    (1, []),
-    (packed 29435304441351363498195551193891914
-      29435304441351363498195551193891914 (by decide +kernel), [2]),
-    (packed 29435583953455144104154371096353900
-      29435583953455144104154371096353900 (by decide +kernel), [3, 2, 1, 0]),
-    (packed 29435497420975889931431760488640647
-      29435497420975889931431760488640647 (by decide +kernel), [2, 0]),
-    (packed 29435322696119192281003122935414994
-      29435322696119192281003122935414994 (by decide +kernel), [3, 2]),
-    (packed 29435534746558956885479779851111652
-      29435534746558956885479779851111652 (by decide +kernel), [3, 1, 0]),
-    (packed 29435381981851260144456858055344450
-      29435381981851260144456858055344450 (by decide +kernel), [3, 1]),
-    (packed 29434934962184772876145996484627821
-      29434934962184772876145996484627821 (by decide +kernel), [3, 0]),
-    (packed 29435102469747468020541888070160771
-      29435102469747468020541888070160771 (by decide +kernel), [0]),
-    (packed 29435248498295609032881291873761707
-      29435248498295609032881291873761707 (by decide +kernel), [2, 1, 0]),
-    (packed 29434861956352903257419016171632083
-      29434861956352903257419016171632083 (by decide +kernel), [1, 0]),
-    (packed 29435017774808905839674087284578833
-      29435017774808905839674087284578833 (by decide +kernel), [3]),
-    (packed 29435126751005855595796174905657904
-      29435126751005855595796174905657904 (by decide +kernel), [2, 1]),
-    (packed 29434967107524823098911104328910406
-      29434967107524823098911104328910406 (by decide +kernel), [1]),
-    (packed 29434890541403008480573726443253358
-      29434890541403008480573726443253358 (by decide +kernel), [3, 2, 0])]
+  codes := [29435102469747468020541888070160771, 29434967107524823098911104328910406,
+    29435304441351363498195551193891914, 29435017774808905839674087284578833]
+  words := [[3, 2, 1], [], [2], [3, 2, 1, 0], [2, 0], [3, 2], [3, 1, 0], [3, 1], [3, 0], [0],
+    [2, 1, 0], [1, 0], [3], [2, 1], [1], [3, 2, 0]]
 
 private def block1 : Level where
   point := 20
-  lifts := [
-    packed 26880781754364979604467285409511648
-      28098883493816395243574450663402624 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 26880781754364979604467285409511648
-      28098883493816395243574450663402624 (by decide +kernel), [0]),
-    (packed 28098883493816395243574450663402624
-      26880781754364979604467285409511648 (by decide +kernel), [0, 0])]
+  codes := [26880781754364979604467285409511648]
+  words := [[], [0], [0, 0]]
 
 private def block2 : Level where
   point := 15
-  lifts := [
-    packed 26598303592678480101242731841896640
-      26598303592678480101242731841896640 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 28171013657713305950029231005637732
-      28171687742666331703648130770713011 (by decide +kernel), [1, 1, 0, 3, 1]),
-    (packed 26598303592678480101242731841896640
-      26598303592678480101242731841896640 (by decide +kernel), [0]),
-    (packed 20309440768737675725268241606555076
-      20309709138173945095810689976704107 (by decide +kernel), [1, 1, 0, 3, 1, 0])]
+  codes := [26598303592678480101242731841896640]
+  words := [[], [1, 1, 0, 3, 1], [0], [1, 1, 0, 3, 1, 0]]
 
 private def block3 : Level where
   point := 9
-  lifts := [
-    packed 27650514022438072166720624938929376
-      12600544002479377469913096510846080 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 26353677838757378173396173851867750
-      20310350536904937335714634515460557 (by decide +kernel), [4, 2, 1, 2, 2, 0]),
-    (packed 19864220578091679234063316103179712
-      26582056687504203274589275283892736 (by decide +kernel), [1, 0]),
-    (packed 28941912968367779156040970045627745
-      28942456920915108283496458352105485 (by decide +kernel), [2, 0, 1, 0, 3, 1]),
-    (packed 27650514022438072166720624938929376
-      12600544002479377469913096510846080 (by decide +kernel), [0])]
+  codes := [27650514022438072166720624938929376]
+  words := [[], [4, 2, 1, 2, 2, 0], [1, 0], [2, 0, 1, 0, 3, 1], [0]]
 
 private def block4 : Level where
   point := 8
-  lifts := [
-    packed 20390576407724898669620548414770240
-      28081280961133684188298778318538176 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 28090011164523578409863002486839360
-      20390697565528096735528994084587008 (by decide +kernel), [0, 0, 1, 0, 0]),
-    (packed 29435521785422271051858421961010368
-      29435013571114582427275140443388480 (by decide +kernel), [0, 0, 1, 0, 0, 0]),
-    (packed 20390576407724898669620548414770240
-      28081280961133684188298778318538176 (by decide +kernel), [0]),
-    (packed 11021126446001084928026285224445024
-      26305547529094897208590231531469344 (by decide +kernel), [0, 0]),
-    (packed 26305547529094897208590231531469344
-      11021126446001084928026285224445024 (by decide +kernel), [0, 0, 0])]
+  codes := [20390576407724898669620548414770240]
+  words := [[], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 0], [0], [0, 0], [0, 0, 0]]
 
 private def block5 : Level where
   point := 5
-  lifts := [
-    packed 27482085820573748070708653474613280
-      7394378777512557222885207143811104 (by decide +kernel)]
-  reps := [
-    (1, []),
-    (packed 7313243668788779640149985275251139
-      19822385062526216481080740102015501 (by decide +kernel), [5, 4, 1, 4, 3, 0, 0]),
-    (packed 28162763527233357618162336180679744
-      28171413403090535963610280131888352 (by decide +kernel), [0, 1, 0]),
-    (packed 26820400942689681560294451290911137
-      20351362020213926180122002614463504 (by decide +kernel), [2, 4, 1, 0, 5, 4, 2]),
-    (packed 12602158263839635055152898016364641
-      28077592307891766919431217184025616 (by decide +kernel), [3, 6, 0, 4, 1, 1, 2]),
-    (packed 7394378777512557222885207143811104
-      27482085820573748070708653474613280 (by decide +kernel), [0, 0]),
-    (packed 27482085820573748070708653474613280
-      7394378777512557222885207143811104 (by decide +kernel), [0])]
+  codes := [27482085820573748070708653474613280]
+  words := [[], [5, 4, 1, 4, 3, 0, 0], [0, 1, 0], [2, 4, 1, 0, 5, 4, 2], [3, 6, 0, 4, 1, 1, 2],
+    [0, 0], [0]]
 
 section
 
@@ -442,16 +244,20 @@ private theorem chain_enumerates {x : α} {rs gs : List (Perm α)}
         ⟨s, hs, l * k, (hK _).2 (mul_mem ((hK _).1 hl) ((hK _).1 hk)), by
           rw [← mul_assoc, h, mul_assoc]⟩
 
-private def generators (ls : List Level) : List P := ls.flatMap Level.lifts
+private def generators (ls : List Level) : List P := ls.flatMap fun l => l.codes.map packed
 
 private def subgroup (ls : List Level) : Subgroup P :=
   Subgroup.closure {g | g ∈ generators ls}
 
-private def coords (ls : List Level) : List (Fin 23 × List P) :=
-  ls.map fun l => (l.point, l.reps.map Prod.fst)
-
 private def word (gs : List P) (w : List Nat) : P :=
   (w.map (gs[·]?.getD 1)).prod
+
+private def reps (l : Level) (ls : List Level) : List P :=
+  l.words.map fun w => recode (word (generators (l :: ls)) w)
+
+private def coords : List Level → List (Fin 23 × List P)
+  | [] => []
+  | l :: ls => (l.point, reps l ls) :: coords ls
 
 private theorem word_mem (ls : List Level) (w : List Nat) :
     word (generators ls) w ∈ subgroup ls := by
@@ -466,17 +272,21 @@ private theorem word_mem (ls : List Level) (w : List Nat) :
     · rw [List.getElem?_eq_none (by omega), Option.getD_none]
       exact one_mem _
 
+private theorem rep_mem (l : Level) (ls : List Level) {r : P} (hr : r ∈ reps l ls) :
+    r ∈ subgroup (l :: ls) := by
+  obtain ⟨w, _, rfl⟩ := List.mem_map.mp hr
+  exact (recode_eq _).symm ▸ word_mem _ _
+
 /- The tail generators fix the base point and the representatives have distinct
-images there. The word and sifting checks certify closure of the enumeration
+images there. The sifting checks certify closure of the enumeration
 under left multiplication by the generators and their inverses. -/
 private def validLevel (l : Level) (ls : List Level) : Bool :=
-  let rs := l.reps.map Prod.fst
+  let rs := reps l ls
   let gs := generators (l :: ls)
   let cs := coords (l :: ls)
   decide ((rs.map (· l.point)).Nodup) &&
   rs.contains 1 &&
   (generators ls).all (fun g => g l.point == l.point) &&
-  l.reps.all (fun (r, w) => r == word gs w) &&
   gs.all (fun g => rs.all (fun r => sift cs (g * r) && sift cs (g⁻¹ * r)))
 
 private def validChain : List Level → Bool
@@ -504,7 +314,7 @@ private theorem subgroup_mono_cons (l : Level) (ls : List Level) :
     subgroup ls ≤ subgroup (l :: ls) := by
   apply Subgroup.closure_mono
   intro g hg
-  change g ∈ l.lifts ++ generators ls
+  change g ∈ l.codes.map packed ++ generators ls
   exact List.mem_append_right _ hg
 
 private theorem validChain_spec (ls : List Level) (h : validChain ls = true) :
@@ -517,17 +327,13 @@ private theorem validChain_spec (ls : List Level) (h : validChain ls = true) :
     specialize ih htail
     simp only [validLevel, Bool.and_eq_true, List.contains_eq_mem, decide_eq_true_eq,
       List.all_eq_true, beq_iff_eq] at hstep
-    obtain ⟨⟨⟨⟨hR, hId⟩, hfix⟩, hwords⟩, hclosure⟩ := hstep
-    have hRgs : ∀ r ∈ l.reps.map Prod.fst, r ∈ subgroup (l :: ls) := by
-      intro r hr
-      obtain ⟨⟨s, w⟩, hs, rfl⟩ := List.mem_map.mp hr
-      exact (hwords (s, w) hs).symm ▸ word_mem _ _
+    obtain ⟨⟨⟨hR, hId⟩, hfix⟩, hclosure⟩ := hstep
     have hfix' : ∀ g ∈ enumerated (coords ls), g l.point = l.point := by
       intro g hg
       have h := (ih.1 g).mp hg
       apply Subgroup.closure_le (K := MulAction.stabilizer P l.point) |>.2 ?_ h
       exact hfix
-    refine ⟨chain_enumerates ih.1 (subgroup_mono_cons l ls) hRgs ?_ ?_,
+    refine ⟨chain_enumerates ih.1 (subgroup_mono_cons l ls) (fun _ => rep_mem l ls) ?_ ?_,
       nodup_enumerated_cons hR ih.2 hfix'⟩
     · simpa using hId
     · exact hclosure
@@ -552,17 +358,11 @@ private abbrev PairSimple := subgroup pairSimpleChain
 private abbrev PointGroup := subgroup pointChain
 private abbrev BlockGroup := subgroup blockChain
 
-private theorem rep_mem (l : Level) (ls : List Level) (h : validLevel l ls = true)
-    {r : P} (hr : r ∈ l.reps.map Prod.fst) : r ∈ subgroup (l :: ls) := by
-  simp only [validLevel, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
-  obtain ⟨⟨s, w⟩, hs, rfl⟩ := List.mem_map.mp hr
-  exact (h.1.2 (s, w) hs).symm ▸ word_mem _ _
-
 private theorem tail_fixed {l : Level} {ls : List Level} (h : validLevel l ls = true) :
     subgroup ls ≤ MulAction.stabilizer P l.point := by
   simp only [validLevel, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   apply (Subgroup.closure_le _).mpr
-  exact h.1.1.2
+  exact h.1.2
 
 private theorem tail_eq_stabilizer {l : Level} {ls : List Level}
     (h : validChain (l :: ls) = true) :
@@ -576,9 +376,9 @@ private theorem tail_eq_stabilizer {l : Level} {ls : List Level}
   have hst : r (k l.point) = l.point := hp.2
   rw [hfix] at hst
   simp only [validLevel, Bool.and_eq_true, decide_eq_true_eq, List.contains_eq_mem] at hl
-  have hnodup := hl.1.1.1.1
+  have hnodup := hl.1.1.1
   have hinj := (List.nodup_map_iff_inj_on (List.Nodup.of_map _ hnodup)).mp hnodup
-  have h1 : (1 : P) ∈ l.reps.map Prod.fst := hl.1.1.1.2
+  have h1 : (1 : P) ∈ reps l ls := hl.1.1.2
   have hr1 : r = 1 := hinj r hr 1 h1 hst
   simpa [hr1] using hk'
 
@@ -636,27 +436,25 @@ private instance pairSimpleAction : MulAction PairSimple ChainPoint where
 private def firstPoint : ChainPoint := ⟨2, by decide⟩
 private def secondPoint : ChainPoint := ⟨3, by decide⟩
 
-private theorem reach_from (l : Level) (ls : List Level)
-    (hl : validLevel l ls = true) {i : Fin 23}
-    (hi : (l.reps.map fun r => r.1 l.point).contains i = true) :
+private theorem reach_from (l : Level) (ls : List Level) {i : Fin 23}
+    (hi : ((reps l ls).map (· l.point)).contains i = true) :
     ∃ g : subgroup (l :: ls), (g : P) l.point = i := by
   rw [List.contains_eq_mem, decide_eq_true_eq] at hi
-  obtain ⟨⟨r, w⟩, hr, he⟩ := List.mem_map.mp hi
-  exact ⟨⟨r, rep_mem _ _ hl (List.mem_map.mpr ⟨(r, w), hr, rfl⟩)⟩, he⟩
+  obtain ⟨r, hr, he⟩ := List.mem_map.mp hi
+  exact ⟨⟨r, rep_mem _ _ hr⟩, he⟩
 
 private theorem point_reachable (x : ChainPoint) :
     ∃ g : PairSimple, g • firstPoint = x := by
   have cover : ∀ i : Fin 23, i ∉ binarySet →
-      (pair3.reps.map (fun r => r.1 pair3.point)).contains i = true := by decide +kernel
-  obtain ⟨g, hg⟩ := reach_from pair3 pointChain ((Bool.and_eq_true_iff.mp simple_valid).1)
-    (cover x.1 x.2)
+      ((reps pair3 pointChain).map (· pair3.point)).contains i = true := by decide +kernel
+  obtain ⟨g, hg⟩ := reach_from pair3 pointChain (cover x.1 x.2)
   exact ⟨g, Subtype.ext hg⟩
 
 private theorem second_reachable (x : ChainPoint) (hx : x ≠ firstPoint) :
     ∃ g : PairSimple, g • firstPoint = firstPoint ∧ g • secondPoint = x := by
   have cover : ∀ i : Fin 23, i ∉ binarySet → i ≠ 2 →
-      (pair2.reps.map (fun r => r.1 pair2.point)).contains i = true := by decide +kernel
-  obtain ⟨g, hg⟩ := reach_from pair2 [pair1, pair0] ((Bool.and_eq_true_iff.mp point_valid).1)
+      ((reps pair2 [pair1, pair0]).map (· pair2.point)).contains i = true := by decide +kernel
+  obtain ⟨g, hg⟩ := reach_from pair2 [pair1, pair0]
     (cover x.1 x.2 (fun h => hx (Subtype.ext h)))
   exact ⟨⟨g.1, subgroup_mono_cons pair3 pointChain g.2⟩,
     Subtype.ext (tail_fixed (Bool.and_eq_true_iff.mp simple_valid).1 g.2), Subtype.ext hg⟩
@@ -934,62 +732,23 @@ private theorem no_abelian_normal {G : Type*} [Group G] (S : Subgroup G) [S.Norm
 /- These data give the abelian subgroup used in Iwasawa's argument for the
 pointwise pair stabilizer. Words in conjugates recover its generators and
 the supplied commutators recover the generators of the abelian subgroup. -/
-private def radicalGenerators : List P := [
-  packed 21066070898969451620813713620174880
-    21066070898969451620813713620174880 (by decide +kernel),
-  packed 17130054139679784263161636991371296
-    17130054139679784263161636991371296 (by decide +kernel),
-  packed 28820329111755796455432788379863072
-    28820329111755796455432788379863072 (by decide +kernel),
-  packed 29341886519044415565869421682952224
-    29341886519044415565869421682952224 (by decide +kernel)]
+private def radicalGenerators : List P :=
+  [21066070898969451620813713620174880, 17130054139679784263161636991371296,
+    28820329111755796455432788379863072, 29341886519044415565869421682952224].map packed
 
-private def conjugatePairs : List (P × P) := [
-  (packed 3416643228142634634802433778762784
-    13250967211719113798433917130692640 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel)),
-  (packed 3231582668564904357019976541541408
-    22883091538192719983976413073528864 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel)),
-  (packed 22843471876317667251714472853181472
-    18641638546000745020777047391745056 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel)),
-  (packed 6680898094532035171741801570911264
-    26536188150773426144401727654641696 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel)),
-  (packed 23613133480433837454418674891566112
-    4359834725175745182855430199194656 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel)),
-  (packed 20147528154612167052801007934444576
-    7323987851941011900268575253408800 (by decide +kernel),
-   packed 29341886519044415565869421682952224
-     29341886519044415565869421682952224 (by decide +kernel))]
+private def conjugatePairs : List (P × P) :=
+  [3416643228142634634802433778762784, 3231582668564904357019976541541408,
+    22843471876317667251714472853181472, 6680898094532035171741801570911264,
+    23613133480433837454418674891566112, 20147528154612167052801007934444576].map fun g =>
+    (packed g, packed 29341886519044415565869421682952224)
 
 private def normalWords : List (List Nat) :=
   [[5, 4, 3, 2, 1, 4, 1], [3, 2, 4, 3, 4, 0], [0], [1], [4, 0, 4, 2, 1, 4, 0]]
 
-private def commutatorPairs : List (P × P) := [
-  (packed 8425184840837959030557287093045280
-    26618308603368029062866912492947488 (by decide +kernel),
-   packed 17130054139679784263161636991371296
-     17130054139679784263161636991371296 (by decide +kernel)),
-  (packed 8425184840837959030557287093045280
-    26618308603368029062866912492947488 (by decide +kernel),
-   packed 5982885655848120470344932700293152
-     5982885655848120470344932700293152 (by decide +kernel)),
-  (packed 8425184840837959030557287093045280
-    26618308603368029062866912492947488 (by decide +kernel),
-   packed 21640829824795307529570713222023200
-     21640829824795307529570713222023200 (by decide +kernel)),
-  (packed 8425184840837959030557287093045280
-    26618308603368029062866912492947488 (by decide +kernel),
-   packed 17740265617453417743212560060155936
-     17740265617453417743212560060155936 (by decide +kernel))]
+private def commutatorPairs : List (P × P) :=
+  [17130054139679784263161636991371296, 5982885655848120470344932700293152,
+    21640829824795307529570713222023200, 17740265617453417743212560060155936].map fun g =>
+    (packed 8425184840837959030557287093045280, packed g)
 
 private def radicalAmbient : Subgroup P := Subgroup.closure {g | g ∈ radicalGenerators}
 private def Radical := radicalAmbient.subgroupOf PairSimple
@@ -1343,10 +1102,10 @@ private structure BatchFamily where
 private abbrev BatchFamily.levels (B : BatchFamily) := B.first :: B.second :: B.tail
 
 private def BatchFamily.prefixes (B : BatchFamily) : List P :=
-  (B.first.reps.map Prod.fst).flatMap fun r => (B.second.reps.map Prod.fst).map (r * ·)
+  (reps B.first (B.second :: B.tail)).flatMap fun r => (reps B.second B.tail).map (r * ·)
 
 private def BatchFamily.batch (B : BatchFamily) (r : P) : List P :=
-  (enumerated (coords B.tail)).map (r * ·)
+  (enumerated (coords B.tail)).map fun k => recode r * recode k
 
 private def lookup {A : Type*} [Inhabited A] (xs : List A) (i : Nat) : A :=
   xs[i]?.getD default
@@ -1369,15 +1128,13 @@ private theorem enumerated_batches (B : BatchFamily) :
     enumerated (coords B.levels) = B.prefixes.flatMap B.batch := by
   simp [BatchFamily.prefixes, BatchFamily.batch, coords, enumerated,
     List.map_flatMap, List.flatMap_assoc, List.flatMap_map, List.map_map, Function.comp_def,
-    mul_assoc]
+    mul_assoc, recode_eq]
 
-private theorem prefix_mem (B : BatchFamily) (hB : validChain B.levels = true)
-    {p : P} (hp : p ∈ B.prefixes) : p ∈ subgroup B.levels := by
-  obtain ⟨h1, ht⟩ := Bool.and_eq_true_iff.mp hB
-  obtain ⟨h2, _⟩ := Bool.and_eq_true_iff.mp ht
+private theorem prefix_mem (B : BatchFamily) {p : P} (hp : p ∈ B.prefixes) :
+    p ∈ subgroup B.levels := by
   obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hp
   obtain ⟨s, hs0, rfl⟩ := List.mem_map.mp hs
-  exact mul_mem (rep_mem _ _ h1 hr) (subgroup_mono_cons _ _ (rep_mem _ _ h2 hs0))
+  exact mul_mem (rep_mem _ _ hr) (subgroup_mono_cons _ _ (rep_mem _ _ hs0))
 
 private theorem mem_batch (B : BatchFamily) (hB : validChain B.levels = true)
     {p g : P} (hp : p ∈ B.prefixes) :
@@ -1391,11 +1148,12 @@ private theorem mem_batch (B : BatchFamily) (hB : validChain B.levels = true)
     rw [tail_eq_stabilizer hB', tail_eq_stabilizer hB]
     exact and_assoc
   have hmem : g ∈ B.batch p ↔ p⁻¹ * g ∈ subgroup B.tail := by
-    rw [BatchFamily.batch, List.mem_map]
+    simp only [BatchFamily.batch, recode_eq]
+    rw [List.mem_map]
     refine ⟨?_, fun h => ⟨p⁻¹ * g, ((validChain_spec _ ht).1 _).mpr h, by simp⟩⟩
     rintro ⟨k, hk, rfl⟩
     simpa using ((validChain_spec _ ht).1 _).mp hk
-  rw [hmem, stab, (subgroup B.levels).mul_mem_cancel_left (inv_mem (prefix_mem B hB hp))]
+  rw [hmem, stab, (subgroup B.levels).mul_mem_cancel_left (inv_mem (prefix_mem B hp))]
   constructor
   · rintro ⟨hg, h1, h2⟩
     exact ⟨hg, by simpa [Perm.mul_apply] using congrArg p h1,
@@ -1410,8 +1168,9 @@ private theorem batch_perm (B : BatchFamily) (hB : validChain B.levels = true)
     ((B.batch p).map (fun g => k * g * k⁻¹)).Perm (B.batch q) := by
   have ht := (Bool.and_eq_true_iff.mp hB).2
   have htail := (Bool.and_eq_true_iff.mp ht).2
-  have nodup (r : P) : (B.batch r).Nodup :=
-    (validChain_spec _ htail).2.map (mul_right_injective r)
+  have nodup (r : P) : (B.batch r).Nodup := by
+    simpa only [BatchFamily.batch, recode_eq] using
+      (validChain_spec _ htail).2.map (mul_right_injective r)
   have hkg := ((subgroup_mono_cons B.second B.tail).trans
     (subgroup_mono_cons B.first (B.second :: B.tail))) hk
   have k1 : k B.first.point = B.first.point :=
@@ -1500,96 +1259,25 @@ private theorem total_count (B : BatchFamily) (hB : validChain B.levels = true)
 
 private def pairFamily : BatchFamily := ⟨pair4, pair3, [pair2, pair1, pair0]⟩
 private def blockFamily : BatchFamily := ⟨block5, block4, [block3, block2, block1, block0]⟩
-/- A profile gives a batch index and a histogram of its orders. Each
-transport entry selects a profile and gives the conjugating permutation
-for the corresponding batch. Bucket 15 records every order at least 15. -/
+/- A profile gives a batch index and a histogram of its orders. Bucket 15 records
+every order at least 15. The transport entry `(i, n)` for a batch selects profile `i` and
+the conjugating permutation at position `n` in the enumeration of the common tail subgroup. -/
+private def BatchFamily.transport (B : BatchFamily) (entries : List (Nat × Nat)) :
+    List (Nat × P) :=
+  entries.map fun (i, n) => (i, (enumerated (coords B.tail))[n]?.getD 1)
+
 private def pairProfiles : List (Nat × List Nat) := [
   (0, [0, 1, 75, 320, 180, 384, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
   (1, [0, 0, 12, 96, 180, 384, 0, 288, 0, 0, 0, 0, 0, 0, 0, 0]),
   (21, [0, 0, 40, 0, 360, 0, 320, 0, 240, 0, 0, 0, 0, 0, 0, 0]),
   (22, [0, 0, 4, 0, 108, 0, 320, 0, 240, 0, 0, 0, 0, 0, 288, 0])]
 
-private def pairTransport : List (Nat × P) := [
-  (0, 1),
-  (1, 1),
-  (1, packed 22321094333208014997106376689453088
-    18439536166448984518321637084891168 (by decide +kernel)),
-  (1, packed 17740265617453417743212560060155936
-    17740265617453417743212560060155936 (by decide +kernel)),
-  (1, packed 22255756089917247885745278738958368
-    24892275101534057238314048894273568 (by decide +kernel)),
-  (1, packed 22978883985993180636728849964697632
-    27962058153478692044096880588097568 (by decide +kernel)),
-  (1, packed 22884230703974010370441351171147808
-    13494475753191259157577018101991456 (by decide +kernel)),
-  (1, packed 22581116287950079340610394915112992
-    11202634034112171575021556560562208 (by decide +kernel)),
-  (1, packed 22538052261268209158440351968856096
-    16004889401733664673175916058773536 (by decide +kernel)),
-  (1, packed 22489769660198694658371798831564832
-    19926919891566173398240611930736672 (by decide +kernel)),
-  (1, packed 22453050268928471392462583671162912
-    12420898256453154516473586541660192 (by decide +kernel)),
-  (1, packed 22852781804489810799839963914864672
-    7272095176193669210881269563918368 (by decide +kernel)),
-  (1, packed 20146944983099834036853653608269856
-    8620434523583009193481064382892064 (by decide +kernel)),
-  (1, packed 22806646448576353192152333205080096
-    23748787413519650650161438583687200 (by decide +kernel)),
-  (1, packed 18644930765349261608514054662916128
-    18644930765349261608514054662916128 (by decide +kernel)),
-  (1, packed 9513264885904104040016395193845792
-    19658114106476692182561598510106656 (by decide +kernel)),
-  (1, packed 18359910197598529884369643395156000
-    8407854939806122548181496560617504 (by decide +kernel)),
-  (1, packed 18561539526256435391920881438132256
-    15788731992045256177750067984730144 (by decide +kernel)),
-  (1, packed 7398547991451487267986502981388320
-    27588612146144558575139404079695904 (by decide +kernel)),
-  (1, packed 22728237725033436153095829507967008
-    9227794096546495382497070466730016 (by decide +kernel)),
-  (1, packed 22374289970633997496708239128725536
-    4192383850574162936088311257106464 (by decide +kernel)),
-  (2, 1),
-  (3, 1),
-  (3, packed 8339264913346975636621282356856864
-    8339264913346975636621282356856864 (by decide +kernel)),
-  (3, packed 6026793697417781017620123956119584
-    21526475516956751246909948494448672 (by decide +kernel)),
-  (3, packed 6789787198876767537668992403638304
-    18467382931332763568158902016444448 (by decide +kernel)),
-  (3, packed 6840686461469905537198061597624352
-    6840686461469905537198061597624352 (by decide +kernel)),
-  (3, packed 26133266016585805119667280265971744
-    9480099582244954774698510831945760 (by decide +kernel)),
-  (3, packed 23655125450927563503526748921890848
-    13238855680449285518178617634424864 (by decide +kernel)),
-  (3, packed 24034283315618573087829625399248928
-    25121772452457763312800911875737632 (by decide +kernel)),
-  (3, packed 13535599455901124075072634242566176
-    25491604893941797862406101447837728 (by decide +kernel)),
-  (3, packed 20371673964484842669988457203468320
-    27888680184962752334443789918767136 (by decide +kernel)),
-  (3, packed 9746232050451908501780066813970464
-    9746232050451908501780066813970464 (by decide +kernel)),
-  (3, packed 5646444389193062444091493351262240
-    17296427879406494959971276756715552 (by decide +kernel)),
-  (3, packed 15070126411289325635615674521978912
-    11982670887287376714964203415373856 (by decide +kernel)),
-  (3, packed 8199971786665308201317631209343008
-    12355958966072381278280338871781408 (by decide +kernel)),
-  (3, packed 5982885655848120470344932700293152
-    5982885655848120470344932700293152 (by decide +kernel)),
-  (3, packed 12355958966072381278280338871781408
-    8199971786665308201317631209343008 (by decide +kernel)),
-  (3, packed 22321094333208014997106376689453088
-    18439536166448984518321637084891168 (by decide +kernel)),
-  (3, packed 16445493887627351993936736990365728
-    20346086079600431876274273725286432 (by decide +kernel)),
-  (3, packed 7125874637030414451825648838248480
-    22887802251828804903568732145059872 (by decide +kernel)),
-  (3, packed 8132473978768993794263732077037600
-    14454276356560267748269578306816032 (by decide +kernel))]
+private def pairTransport : List (Nat × P) := pairFamily.transport
+  [(0, 0), (1, 0), (1, 48), (1, 96), (1, 144), (1, 192), (1, 240), (1, 288), (1, 336), (1, 384),
+    (1, 432), (1, 480), (1, 528), (1, 576), (1, 624), (1, 672), (1, 720), (1, 768), (1, 816),
+    (1, 864), (1, 912), (2, 0), (3, 0), (3, 6), (3, 30), (3, 93), (3, 78), (3, 12), (3, 18),
+    (3, 21), (3, 27), (3, 15), (3, 3), (3, 24), (3, 33), (3, 36), (3, 45), (3, 39), (3, 48), (3, 9),
+    (3, 72), (3, 42)]
 
 private def blockProfiles : List (Nat × List Nat) := [
   (0, [0, 1, 75, 320, 180, 384, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
@@ -1600,84 +1288,12 @@ private def blockProfiles : List (Nat × List Nat) := [
   (13, [0, 0, 0, 48, 96, 192, 144, 192, 96, 0, 0, 0, 0, 0, 192, 0]),
   (15, [0, 0, 24, 96, 216, 384, 96, 0, 144, 0, 0, 0, 0, 0, 0, 0])]
 
-private def blockTransport : List (Nat × P) := [
-  (0, 1),
-  (1, 1),
-  (1, packed 26353248423483647160200251537705171
-    20310301072505503629449424571633259 (by decide +kernel)),
-  (1, packed 19864810400891648332586247690684430
-    26582022912533028410577879576283681 (by decide +kernel)),
-  (1, packed 28941971676221544621322035922487339
-    28941971676221544621322035922487339 (by decide +kernel)),
-  (1, packed 27650720571035592946062003265912839
-    12600866746998031488705306862759137 (by decide +kernel)),
-  (2, 1),
-  (2, packed 29193003682847635256678133884038289
-    29388202612292163361307446492673138 (by decide +kernel)),
-  (2, packed 26880970971801220150071450378191879
-    28099238462251807437080639392265441 (by decide +kernel)),
-  (2, packed 26353248423483647160200251537705171
-    20310301072505503629449424571633259 (by decide +kernel)),
-  (2, packed 28098846430569716296643601541548036
-    26881246753176415118077987687713921 (by decide +kernel)),
-  (3, 1),
-  (4, 1),
-  (5, 1),
-  (4, packed 28171096374833703844607207506784387
-    28171637114076126402064149994556782 (by decide +kernel)),
-  (6, 1),
-  (4, packed 20309271959176042218424450104733838
-    20309672887323423026477658292162957 (by decide +kernel)),
-  (4, packed 26598123529227600069181671716562950
-    26598367936543096806410601127855681 (by decide +kernel)),
-  (4, packed 28177638918961427373498233460705488
-    28178053458432738311145373088291980 (by decide +kernel)),
-  (6, packed 26353248423483647160200251537705171
-    20310301072505503629449424571633259 (by decide +kernel)),
-  (4, packed 26353248423483647160200251537705171
-    20310301072505503629449424571633259 (by decide +kernel)),
-  (5, packed 26353248423483647160200251537705171
-    20310301072505503629449424571633259 (by decide +kernel)),
-  (4, packed 12522408479440324493367505255237956
-    26597029560928756685795640872208977 (by decide +kernel)),
-  (4, packed 29421541843840814030507338912663873
-    29429001833290322348621359483127818 (by decide +kernel)),
-  (4, packed 28163798660086772480106624697615570
-    28163512317555983758737170533726573 (by decide +kernel)),
-  (6, packed 19864810400891648332586247690684430
-    26582022912533028410577879576283681 (by decide +kernel)),
-  (5, packed 19864810400891648332586247690684430
-    26582022912533028410577879576283681 (by decide +kernel)),
-  (4, packed 19864810400891648332586247690684430
-    26582022912533028410577879576283681 (by decide +kernel)),
-  (4, packed 12318219543660249746089157690049735
-    20294118139272689915835287115150734 (by decide +kernel)),
-  (4, packed 29429001833290322348621359483127818
-    29421541843840814030507338912663873 (by decide +kernel)),
-  (6, packed 28941971676221544621322035922487339
-    28941971676221544621322035922487339 (by decide +kernel)),
-  (4, packed 12600731697881887831643431075692876
-    27650130294866499836449523551670737 (by decide +kernel)),
-  (4, packed 28941971676221544621322035922487339
-    28941971676221544621322035922487339 (by decide +kernel)),
-  (4, packed 20310866406116390616869811473696802
-    26353428884685122990654532739399724 (by decide +kernel)),
-  (4, packed 26581460066915635813718202067829062
-    19864379964079114959911842184547754 (by decide +kernel)),
-  (5, packed 28941971676221544621322035922487339
-    28941971676221544621322035922487339 (by decide +kernel)),
-  (6, packed 27650720571035592946062003265912839
-    12600866746998031488705306862759137 (by decide +kernel)),
-  (4, packed 12554318938368212629487336787395630
-    12554318938368212629487336787395630 (by decide +kernel)),
-  (4, packed 26596745113973526859941047038951434
-    12522531294220054059476188709204065 (by decide +kernel)),
-  (4, packed 27650720571035592946062003265912839
-    12600866746998031488705306862759137 (by decide +kernel)),
-  (5, packed 27650720571035592946062003265912839
-    12600866746998031488705306862759137 (by decide +kernel)),
-  (4, packed 20294232102297641695946913139246130
-    12317919433891932046648482204985389 (by decide +kernel))]
+private def blockTransport : List (Nat × P) := blockFamily.transport
+  [(0, 0), (1, 0), (1, 192), (1, 384), (1, 576), (1, 768), (2, 0), (2, 80), (2, 16), (2, 192),
+    (2, 32), (3, 0), (4, 0), (5, 0), (4, 48), (6, 0), (4, 144), (4, 96), (4, 288), (6, 192),
+    (4, 192), (5, 192), (4, 240), (4, 336), (4, 528), (6, 384), (5, 384), (4, 384), (4, 432),
+    (4, 480), (6, 576), (4, 624), (4, 576), (4, 672), (4, 720), (5, 576), (6, 768), (4, 816),
+    (4, 864), (4, 768), (5, 768), (4, 912)]
 
 private theorem equation_card (K : Subgroup P) (ps : List P) (hn : ps.Nodup)
     (hK : ∀ g, g ∈ ps ↔ g ∈ K) (n : Nat) :
