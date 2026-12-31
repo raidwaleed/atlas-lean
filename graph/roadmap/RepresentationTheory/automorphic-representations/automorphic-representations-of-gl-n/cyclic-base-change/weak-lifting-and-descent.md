@@ -26,8 +26,7 @@ $\Pi$ for representations of $\mathrm{GL}_n(\mathbb A_E)$, up to isomorphism.
 ## Expansion
 
 Separate the isolation of Hecke characters in the discrete trace identity (p. 204) from the pole
-comparisons using Lemma 4.3 (pp. 204–207). For (e), include the count of Levi subgroups and the
-comparison of intertwining operators under permutation of the blocks, (4.3)–(4.5), pp. 207–210.
+comparisons using Lemma 4.3 (pp. 204–207). For (e), separate the equal-block count and the regular Weyl weights from the comparison of intertwining operators under permutations of the blocks. The operator comparison still needs a page; check the normalization against Arthur and Clozel, Chapter 3, (4.3)–(4.5), pp. 207–210 (not read; unverified).
 
 ## Depends on
 
@@ -38,6 +37,7 @@ comparison of intertwining operators under permutation of the blocks, (4.3)–(4
 ## Proof depends on
 
 - [Discrete trace comparison for cyclic base change](discrete-trace-comparison.md), for the identity (4.1)–(4.2) used in both directions
+- [Regular Weyl weight of the equal-block coordinate Levis](equal-block-levi-weight.md), for the count and scalar weights in (e) with $\ell$ blocks of size $m$
 - [Cuspidal twists from equality of Satake powers](cuspidal-twists.md), for the twists that contribute to the same Hecke character after base change
 - [Partial L-functions of two weak lifts](partial-l-functions.md), for the product over the twists in Lemma 4.3
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](../rankin-selberg-l-functions-for-gl-n.md), for (2.1)–(2.3) and the comparison of pole orders at $1$

@@ -11,6 +11,7 @@ larger field and rank $n\ell$ over the smaller one.
 - [Automorphic representations induced from unitary cuspidal data](induced-from-cuspidal.md)
 - [Cuspidal twists from equality of Satake powers](cuspidal-twists.md)
 - [Partial L-functions of two weak lifts](partial-l-functions.md)
+- [Regular Weyl weight of the equal-block coordinate Levis](equal-block-levi-weight.md)
 - [Weak lifting and descent in prime degree](weak-lifting-and-descent.md)
 - [Automorphic induction at unramified places in prime degree](automorphic-induction-parameters.md)
 - [A multiplicity criterion for the inert induction parameter](inert-parameter-multiplicities.md)
