@@ -11,6 +11,7 @@ public import MathlibExt.Algebra.Category.ModuleCat.Sheaf.SectionRestriction
 public import MathlibExt.AlgebraicGeometry.AffineResidueModule
 public import MathlibExt.AlgebraicGeometry.AnalyticLocalParameters
 
+import MathlibExt.AlgebraicGeometry.ComplexAnalytificationProper
 import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -90,15 +91,10 @@ theorem exists_local_smul [Epi q] {U : Opens (space X)} (s : Q.val.obj (op U)) (
 all sections over smaller open sets are zero. -/
 theorem section_eq_zero [Epi q] {D : Opens (space X)} (hD : canonicalSection Q q D = 0)
     {U : Opens (space X)} (hU : U ≤ D) (s : Q.val.obj (op U)) : s = 0 := by
-  have h (x : U) : ∃ (V : Opens (space X)) (_ : (x : space X) ∈ V) (h : V ≤ U),
-      res Q h s = 0 := by
-    obtain ⟨V, hxV, hV, f, hf⟩ := exists_local_smul Q q s x x.2
-    refine ⟨V, hxV, hV, ?_⟩
-    rw [← hf, ← res_canonicalSection Q q (hV.trans hU), hD, res_zero, smul_zero]
-  choose V hxV hV hs using h
-  refine TopCat.Sheaf.eq_of_locally_eq' ((SheafOfModules.toSheaf _).obj Q) V U
-    (fun x ↦ homOfLE (hV x)) (fun x hx ↦ Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxV ⟨x, hx⟩⟩) s 0 fun x ↦ ?_
-  exact (hs x).trans (res_zero Q (hV x)).symm
+  refine eq_zero_of_locally s fun x hx ↦ ?_
+  obtain ⟨V, hxV, hV, f, hf⟩ := exists_local_smul Q q s x hx
+  refine ⟨V, hxV, hV, ?_⟩
+  rw [← hf, ← res_canonicalSection Q q (hV.trans hU), hD, res_zero, smul_zero]
 
 variable [RegularFunctions X d]
 
@@ -185,29 +181,30 @@ private theorem regularUnit_comp {F : X.left.Modules}
   rw [← h₁, ← Adjunction.homEquiv_naturality_right, pullbackUnitMap, Iso.hom_inv_id_assoc,
     Adjunction.homEquiv_unit, Adjunction.unit_naturality]
 
+/-- On a complex scheme with a complex manifold structure and holomorphic regular functions,
+applying the pullback of a morphism from the structure sheaf to a regular function on an open set
+agrees with applying the adjunction unit to its image under the morphism. -/
+private theorem pullbackUnitMap_regular {F : X.left.Modules}
+    (s : AffineModuleVanishing.unitModule X.left ⟶ F) {V : X.left.Opens} (r : Γ(X.left, V)) :
+    (pullbackUnitMap (d := d) s).val.app (op (analyticOpen X V)) (regular X d r) =
+      ((pullbackPushforwardAdjunction X d).unit.app F).val.app (op V) (s.val.app (op V) r) := by
+  rw [regular_def]
+  exact congr($(regularUnit_comp (d := d) s).val.app (op V) r)
+
 /-- The value of the pulled back morphism on a regular function that the original morphism sends to
 zero is zero. -/
 private theorem regular_smul_eq_zero {F : X.left.Modules}
     (s : AffineModuleVanishing.unitModule X.left ⟶ F) {V : X.left.Opens} (r : Γ(X.left, V))
     (hr : s.val.app (op V) r = 0) :
     regular X d r • canonicalSection _ (pullbackUnitMap (d := d) s) (analyticOpen X V) = 0 := by
-  rw [← app_eq_smul, regular_def]
-  have h₁ := congr($(regularUnit_comp (d := d) s).val.app (op V) r)
-  have h₂ : (s ≫ (pullbackPushforwardAdjunction X d).unit.app F).val.app (op V) r = 0 := by
-    change ((pullbackPushforwardAdjunction X d).unit.app F).val.app (op V) (s.val.app (op V) r) = 0
-    rw [hr]
-    exact map_zero (((pullbackPushforwardAdjunction X d).unit.app F).val.app (op V)).hom
-  exact h₁.trans h₂
+  rw [← app_eq_smul, pullbackUnitMap_regular, hr]
+  exact map_zero (((pullbackPushforwardAdjunction X d).unit.app F).val.app (op V)).hom
 
-/-- Complex points of a scheme locally of finite type with the same image are equal. -/
-private theorem eq_of_schemePoint_eq [LocallyOfFiniteType X.hom] {p z : space X}
-    (h : ComplexPoints.schemePoint p = ComplexPoints.schemePoint z) : p = z := by
-  apply ComplexPoints.ext
-  refine ext_of_apply_closedPoint_eq X.hom p.hom_comp z.hom_comp ?_
-  have : Subsingleton (Spec (.of ℂ)) := inferInstanceAs (Subsingleton (PrimeSpectrum ℂ))
-  have h₁ (p : space X) : p.hom (IsLocalRing.closedPoint ℂ) = ComplexPoints.schemePoint p :=
-    congrArg p.hom (Subsingleton.elim _ _)
-  rw [h₁, h₁, h]
+/-- On a complex scheme with a complex manifold structure and holomorphic regular functions,
+the regular function one on any open set gives the holomorphic function one. -/
+private theorem regular_one (V : X.left.Opens) : regular X d (1 : Γ(X.left, V)) = 1 := by
+  rw [regular_def]
+  exact map_one (RegularFunctions.regularMap.app (op V)).hom
 
 section Residue
 
@@ -235,12 +232,8 @@ private theorem exists_point :
   · have h₁ := regular_smul_eq_zero (d := d) (AffineResidueModule.residueMap hW p)
       (V := D') (1 : Γ(X.left, D'))
       (AffineResidueModule.residueModule_section_eq_zero hW p (V := D') (fun h ↦ h rfl) _)
-    have h₂ : regular X d (1 : Γ(X.left, D')) = 1 := by
-      rw [regular_def]
-      exact map_one (RegularFunctions.regularMap.app (op D')).hom
-    rwa [h₂, one_smul] at h₁
-  · intro h
-    exact hy (eq_of_schemePoint_eq (h.trans hz.symm))
+    rwa [regular_one, one_smul] at h₁
+  · exact fun h ↦ hy (ComplexPoints.schemePoint_injective (h.trans hz.symm))
   · refine regular_smul_eq_zero (d := d) (AffineResidueModule.residueMap hW p) u
       (AffineResidueModule.residueMap_app_eq_zero hW p u fun h ↦ ?_)
     refine (eval_ne_zero_iff u z ((ComplexPoints.schemePoint_mem_iff z V).mp hzV)).2 ?_ hu
@@ -265,29 +258,6 @@ theorem isFlasque_pullback_residueModule :
   have := epi_pullbackUnitMap (d := d) hW p
   exact isFlasque_of_canonicalSection _ _ z hD hzD hz
 
-/-- Two morphisms from the structure sheaf are equal if they agree on the global section one. -/
-private theorem unit_hom_ext {Y : TopCat.{0}} {R : TopCat.Sheaf RingCat.{0} Y}
-    {M : SheafOfModules.{0} R} (f g : SheafOfModules.unit R ⟶ M)
-    (h : f.val.app (op ⊤) (1 : R.obj.obj (op ⊤)) = g.val.app (op ⊤) (1 : R.obj.obj (op ⊤))) :
-    f = g := by
-  apply M.unitHomEquiv.injective
-  refine Subtype.ext (funext fun V ↦ ?_)
-  have h₁ (f : SheafOfModules.unit R ⟶ M) : f.val.app V (1 : R.obj.obj V) =
-      M.val.map (homOfLE (le_top : V.unop ≤ ⊤)).op (f.val.app (op ⊤) (1 : R.obj.obj (op ⊤))) := by
-    refine Eq.trans ?_ (PresheafOfModules.naturality_apply f.val
-      (homOfLE (le_top : V.unop ≤ ⊤)).op (1 : R.obj.obj (op ⊤)))
-    refine congrArg (f.val.app V) ?_
-    exact (map_one (R.obj.map (homOfLE (le_top : V.unop ≤ ⊤)).op).hom).symm
-  exact (h₁ f).trans ((congrArg _ h).trans (h₁ g).symm)
-
-omit [SmoothOfRelativeDimension d X.hom] [LocallyOfFiniteType X.hom] in
-private theorem pullbackUnitMap_regular {F : X.left.Modules}
-    (s : AffineModuleVanishing.unitModule X.left ⟶ F) {V : X.left.Opens} (r : Γ(X.left, V)) :
-    (pullbackUnitMap (d := d) s).val.app (op (analyticOpen X V)) (regular X d r) =
-      ((pullbackPushforwardAdjunction X d).unit.app F).val.app (op V) (s.val.app (op V) r) := by
-  rw [regular_def]
-  exact congr($(regularUnit_comp (d := d) s).val.app (op V) r)
-
 /-- Every morphism from the holomorphic structure sheaf to the analytic pullback of the residue
 module of a closed point is the pullback of a morphism from the algebraic structure sheaf. -/
 theorem exists_pullback_map_eq
@@ -305,30 +275,29 @@ theorem exists_pullback_map_eq
       (1 : (holomorphicRingSheaf X d).obj.obj (op (analyticOpen X ⊤))))
   let π := AffineResidueModule.residueMap hW p
   -- Multiply the canonical morphism by the constant `c`.
-  let s : AffineModuleVanishing.unitModule X.left ⟶ AffineResidueModule.residueModule hW p :=
-    (AffineResidueModule.residueModule hW p).unitHomEquiv.symm
-      ⟨fun V ↦ π.val.app V (ComplexPoints.constHom (y := X.hom) V.unop c), fun {V V'} i ↦ by
-        refine (PresheafOfModules.naturality_apply π.val i _).symm.trans ?_
-        exact congrArg (π.val.app V') (ComplexPoints.map_constHom (y := X.hom) i.unop.le c)⟩
-  have hs : s.val.app (op ⊤) (1 : Γ(X.left, ⊤)) =
+  obtain ⟨s, hs⟩ := (AffineResidueModule.residueModule hW p).unitHomEquiv.surjective
+    ⟨fun V ↦ π.val.app V (ComplexPoints.constHom (y := X.hom) V.unop c), fun {V V'} i ↦ by
+      refine (PresheafOfModules.naturality_apply π.val i _).symm.trans ?_
+      exact congrArg (π.val.app V') (ComplexPoints.map_constHom (y := X.hom) i.unop.le c)⟩
+  have hs₁ : s.val.app (op ⊤) (1 : Γ(X.left, ⊤)) =
       π.val.app (op ⊤) (ComplexPoints.constHom (y := X.hom) ⊤ c) :=
-    congrArg (fun t ↦ t.val (op ⊤))
-      ((AffineResidueModule.residueModule hW p).unitHomEquiv.apply_symm_apply
-        ⟨fun V ↦ π.val.app V (ComplexPoints.constHom (y := X.hom) V.unop c), _⟩)
+    congrArg (fun t ↦ t.val (op ⊤)) hs
   refine ⟨s, ?_⟩
   have h₁ : pullbackUnitMap (d := d) s = g' := by
-    refine unit_hom_ext _ _ (Eq.trans ?_ hc.symm)
-    have h₂ : regular X d (1 : Γ(X.left, ⊤)) = 1 := by
-      rw [regular_def]
-      exact map_one (RegularFunctions.regularMap.app (op ⊤)).hom
-    have h₃ : regular X d (ComplexPoints.constHom (y := X.hom) ⊤ c) =
+    apply (SheafOfModules.unitHomEquiv _).injective
+    refine PresheafOfModules.sections_ext _ _ fun V ↦ ?_
+    have hV : V.unop ≤ analyticOpen X ⊤ := le_top
+    refine (res_canonicalSection _ _ hV).symm.trans ((congrArg (res _ hV) ?_).trans
+      (res_canonicalSection _ g' hV))
+    refine Eq.trans ?_ hc.symm
+    have hconst : regular X d (ComplexPoints.constHom (y := X.hom) ⊤ c) =
         constant X d (analyticOpen X ⊤) c :=
       ext_of_valueAt X d _ _ _ fun z hz ↦ by
         rw [valueAt_regular, valueAt_constant]
         exact ComplexPoints.eval_constHom c z _
-    have h₄ := pullbackUnitMap_regular (d := d) s (1 : Γ(X.left, ⊤))
-    rw [hs, ← pullbackUnitMap_regular (d := d) π, h₂, h₃] at h₄
-    exact h₄.trans (app_eq_smul _ _ _ _)
+    have h := pullbackUnitMap_regular (d := d) s (1 : Γ(X.left, ⊤))
+    rw [hs₁, ← pullbackUnitMap_regular (d := d) π, regular_one, hconst] at h
+    exact h.trans (app_eq_smul _ _ _ _)
   exact (cancel_epi _).1 h₁
 
 end Residue
