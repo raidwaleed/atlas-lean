@@ -1,8 +1,10 @@
 # Power bounds for excess classification risk
 
+Excess misclassification risk is controlled by a power of the excess convex surrogate risk: linearly for the hinge loss and through a square root for logistic, exponential and squared losses.
+
 Consider the classification and surrogate risks $R$ and $R_\phi$ for a binary law on $\mathcal X\times\{-1,1\}$, with either fixed label at score zero. Let $\phi:\mathbb R\to[0,\infty)$ be convex and differentiable at zero with $\phi'(0)<0$. Write $H(\eta)$ for its optimal conditional risk at positive-label probability $\eta$.
 
-The power comparison to verify is that if $c>0$ and $s\ge 1$ are real and
+**Theorem (Zhang's comparison inequality).** If $c>0$ and $s\ge 1$ are real and
 
 $$
 |\tfrac12-\eta|^s\le c^s\big(\phi(0)-H(\eta)\big)\qquad(0\le\eta\le 1),
@@ -14,9 +16,11 @@ $$
 R(f)-R^*\le 2c\,\big(R_\phi(f)-R_\phi^*\big)^{1/s},
 $$
 
-where the starred risks are infima over all measurable real scores.
+where the starred risks are infima over all measurable real scores. The hypothesis holds with $s=1$ for the hinge loss $\phi(v)=(1-v)_+$, and with $s=2$ for the logistic loss $\log(1+e^{-v})$, the exponential loss $e^{-v}$ and the squared loss $(1-v)^2$.
 
 ## Expansion
+
+Define the conditional surrogate risk $Q_\eta(\alpha)=\eta\phi(\alpha)+(1-\eta)\phi(-\alpha)$ and its infimum $H$. Show that on the event where $\operatorname{sign}f(x)$ disagrees with the Bayes label, convexity and $\phi'(0)<0$ give $Q_{\eta}(f(x))\ge\phi(0)$. Combine the excess-risk identity for classifiers with the hypothesis and Jensen's inequality for the convex map $t\mapsto t^s$ to obtain the bound. Verify the hypothesis for the four losses by computing $H$ explicitly.
 
 - Verify the power comparison with the factor $2c$, including the case of infinite surrogate risk.
 - Check the hypothesis with $s=1$ for $\max\{1-\alpha,0\}$ and $s=2$ for $e^{-\alpha}$ using their conditional infima.
