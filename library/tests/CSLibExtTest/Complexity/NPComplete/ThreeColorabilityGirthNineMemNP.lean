@@ -21,6 +21,9 @@ example : threeColorabilityGirthNineDec ∈ Cslib.Complexity.NP :=
 example : girthTest (MetaMathlibExt.BitstringEncoding.bitEncode
     ((2 ^ 40, [(0, 1)], 3) : ℕ × List (ℕ × ℕ) × ℕ)) = true := by decide
 
+-- One frame that is not a pair of numbers makes the edge list undecodable, so no edge is read.
+example : edgeFrames (MetaMathlibExt.BitstringEncoding.delimit [true]) = [] := by decide
+
 -- Both sides of the cutoff, with some edges listed backwards.
 example : shortCycle [(0, 1), (2, 1), (2, 3), (3, 4), (5, 4), (5, 6), (6, 7), (7, 0)] =
     true := by decide
