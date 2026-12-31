@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Compound aggregate loss distribution as a mixture of convolution powers and composition of probability generating functions for integer severities
-2. Subexponential distributions and the principle of a single big jump
-3. Fréchet–Hoeffding bounds for joint distributions with given marginals
-4. Comonotonic sums are largest in convex order among sums with given integrable marginals
-5. Tail dependence coefficients of a copula, and their values for Gaussian and Student copulas
-6. Full allocation by marginal risk contributions for a differentiable positively homogeneous risk measure of degree one
+- Compound aggregate loss distribution as a mixture of convolution powers and composition of probability generating functions for integer severities: [Law and generating function of a compound sum](law-and-generating-function-of-a-compound-sum.md)
+- Fréchet–Hoeffding bounds for joint distributions with given marginals: [Fréchet-Hoeffding bounds for copulas](../../../Probability/distributions/copulas-and-dependence-measures/frechet-hoeffding-bounds-for-copulas.md)
+- Comonotonic sums are largest in convex order among sums with given integrable marginals: [Comonotonic sums are convex-order maximal](../../actuarial-mathematics/reinsurance-and-risk-sharing/actuarial-risk-and-ruin-theorems/comonotonic-sum-convex-order-bound.md)
+- Full allocation by marginal risk contributions for a differentiable positively homogeneous risk measure of degree one: [Marginal risk contributions add up to the total risk for a differentiable risk measure that is positively homogeneous of degree one](marginal-risk-contributions-add-up-to-the-total-risk.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Subexponential distributions and the principle of a single big jump; a part, a special case or a related result is on [Subexponential distribution](../../actuarial-mathematics/reinsurance-and-risk-sharing/actuarial-risk-and-ruin-theorems/subexponential-distribution.md) and on [Breiman's lemma and the single-big-jump principle for regularly varying sums](../../../Probability/infinite-divisibility-regular-variation/multivariate-regular-variation-extremal-graphs/breiman-lemma-and-single-big-jump.md)
+2. Tail dependence coefficients of a copula, and their values for Gaussian and Student copulas; a part, a special case or a related result is on [Upper tail dependence coefficient and extremal correlation](../../../Probability/infinite-divisibility-regular-variation/multivariate-regular-variation-extremal-graphs/tail-dependence-coefficient-and-extremal-correlation.md)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
