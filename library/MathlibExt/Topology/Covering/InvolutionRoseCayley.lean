@@ -276,7 +276,9 @@ lemma regular : IsQuotientCoveringMap (project c) D where
 
 end Drawing
 
--- The shared marking reads the inverse of a positively oriented petal.
+-- The shared marking reads the inverse of a positively oriented petal: the homomorphism records
+-- words in multiplication order, so a positive letter uses the reverse petal, and reading its
+-- inverse traverses the positive edge.
 private lemma mark_of (i : Bool) : marking (FreeGroup.of i) = (positive i)⁻¹ :=
   roseWords_of i
 
@@ -334,6 +336,15 @@ lemma endpoint (w : Word) (g : D) :
 
 end Drawing
 
+/- Injectivity of `marking` also follows from `Drawing.endpoint` alone, without van Kampen's
+theorem: distinct rose words act differently on the covering labelled by the free group itself.
+Label the covering by `c = FreeGroup.of` and start at `1`. The lift of `c` is the identity, since
+the two homomorphisms agree on the generators, so `marking u` ends at the point labelled `u⁻¹`.
+If `marking u = marking v`, the two end points agree; `Drawing.fibreLabels` is injective, so
+`u⁻¹ = v⁻¹` and `u = v`. The tests check this proof. -/
+
+-- The proof behind `roseWords` cuts one petal away from the hub in each of two patches. Its signed
+-- argument contracts the cut petal, which leaves powers of the uncut one.
 private lemma marking_surj : Surjective marking := roseWords.surjective
 
 abbrev Total :=

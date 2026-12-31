@@ -40,8 +40,8 @@ Each worker's miss count starts at `Cache.start` and uses only that worker's tra
 These separate traces model noninterference; the statement does not specify hardware,
 shared-memory semantics or a replacement policy. The hypothesis `K.IsStable C` bounds the
 difference in miss counts on a fixed trace from any two initial states. It does not set
-the cache capacity. The bound retains `_hC : 0 < C` and uses `NeZero P` to supply an
-initial worker.
+the cache capacity. The source's `C ≥ 1` is kept as `_hC : 0 < C`, although the bound does
+not use it, and its `P ≥ 1` as `NeZero P`, which supplies the initial worker.
 
 Source: Umut A. Acar, Guy E. Blelloch and Robert D. Blumofe, "The Data Locality of Work
 Stealing", *Theory of Computing Systems* 35(3):321-347, 2002,

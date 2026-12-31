@@ -23,6 +23,12 @@ has exactly one maximizing positive radius. Two pairs with the same maximizing r
 and the same peak height have identical slopes. No separate reading of either law's
 coverage is required.
 
+The two readings also separate; this is not part of the formal statement. With $s=at$ the gap
+is $\tanh((b/a)s)-\tanh s$, and at every $s>0$ it strictly increases with the ratio $b/a$. So a
+larger ratio already has a larger gap at the smaller ratio's maximizing $s$: across pairs of
+scales the peak height strictly orders the slope ratios. At a given ratio the maximizing $s$ is
+fixed, and the maximizing radius $t=s/a$ then distinguishes the overall scale.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 11.57, p. 352, uses a real interval to test a random
 variable. The scale inverse obtained from the largest centered-window probability gap for

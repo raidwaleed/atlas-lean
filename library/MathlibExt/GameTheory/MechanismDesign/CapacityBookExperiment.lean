@@ -21,6 +21,11 @@ intercept $x$, stipulate the response $r_t(x)=x^2-\max(0,x-t)^2$ for saturation 
 Sum the responses at levels one, two, three and four with nonnegative portfolio weights.
 The experiment takes these responses as inputs and does not model a seller's strategy.
 
+One interpretation, which the definition does not need: a linear market with inverse demand
+$P(q)=x-q/2$ sells at most the quantity $t\ge0$. Its revenue satisfies $2qP(q)=x^2-(q-x)^2$,
+which over $0\le q\le t$ is largest at $q=\min(x,t)$. So $r_t(x)$ is twice the optimized
+revenue, and the weights absorb common scale factors.
+
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares attainable
 payoffs. The capped-market response and its observation scheme are specified here. -/

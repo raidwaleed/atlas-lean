@@ -19,6 +19,10 @@ Independent Poisson streams with jumps of sizes one, two and three motivate the 
 no probability law is derived here. For real $a,b,c$, take the readings
 $h=\exp(-2(a+c))$ and $z=\exp(-(a+c+2b)+(a-c)i)$. Define the four bins by
 $(1+h+2\Re z,1-h+2\Im z,1+h-2\Re z,1-h-2\Im z)/4$.
+In the motivating model, which is not formalised here, one exposure gives independent Poisson
+counts $X,Y,Z$ of single, double and triple jumps, with means $a,b,c\ge0$, and only the total
+$S=X+2Y+3Z$ modulo four is kept. Then $\mathbb E[(-1)^S]=h$ and $\mathbb E[i^S]=z$, so by Fourier
+inversion the bins are the probabilities of $S\equiv0,1,2,3\pmod 4$, in this order.
 Two triples have the same bins exactly when their readings agree, equivalently when
 $a+c$ and $b$ agree and the imbalances $a-c$ agree modulo $2\pi$. Among triples with
 $a,c\ge0$, the readings identify the triple if $a+c<\pi$. At the boundary the triples
