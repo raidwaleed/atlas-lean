@@ -66,130 +66,47 @@ open scoped Interval Topology
 
 namespace MathlibExt.MeasureTheory.DerivIntegralSeriesAbsContWanted
 
+/-- If `g : ℝ → ℂ` is absolutely continuous on the closed interval with endpoints `u` and `v`, and
+`deriv g` is interval integrable from `u` to `v`, then the integral of `deriv g` from `u` to `v` is
+`g v - g u`. -/
 private theorem integral_deriv_complex {g : ℝ → ℂ} {u v : ℝ}
     (hg : AbsolutelyContinuousOnInterval g u v)
     (hd : IntervalIntegrable (deriv g) volume u v) :
     (∫ t in u..v, deriv g t) = g v - g u := by
-  have hre : AbsolutelyContinuousOnInterval (fun t => (g t).re) u v :=
-    Complex.reCLM.lipschitzWith.comp_absolutelyContinuousOnInterval hg
-  have him : AbsolutelyContinuousOnInterval (fun t => (g t).im) u v :=
-    Complex.imCLM.lipschitzWith.comp_absolutelyContinuousOnInterval hg
-  have hdiff : ∀ᵐ x ∂(volume.restrict (uIoc u v)), DifferentiableAt ℝ g x := by
-    have h := (hre.ae_differentiableAt.and him.ae_differentiableAt).filter_mono
-      (ae_mono (Measure.restrict_le_self (s := uIoc u v)))
-    filter_upwards [h, ae_restrict_mem measurableSet_uIoc] with x hx hmem
-    have hr := Complex.ofRealCLM.differentiableAt.comp x (hx.1 (uIoc_subset_uIcc hmem))
-    have hi := Complex.ofRealCLM.differentiableAt.comp x (hx.2 (uIoc_subset_uIcc hmem))
-    have hadd := hr.fun_add (hi.fun_mul (differentiableAt_const Complex.I))
-    simpa only [Function.comp_apply, Complex.ofRealCLM_apply, Complex.re_add_im] using hadd
-  have hrEq : (fun t => (deriv g t).re) =ᵐ[volume.restrict (uIoc u v)]
-      deriv (fun t => (g t).re) := by
-    filter_upwards [hdiff] with x hx
-    exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hx.hasDerivAt).deriv.symm
-  have hiEq : (fun t => (deriv g t).im) =ᵐ[volume.restrict (uIoc u v)]
-      deriv (fun t => (g t).im) := by
-    filter_upwards [hdiff] with x hx
-    exact (Complex.imCLM.hasFDerivAt.comp_hasDerivAt x hx.hasDerivAt).deriv.symm
-  apply Complex.ext
-  · change Complex.reCLM (∫ t in u..v, deriv g t) = (g v - g u).re
-    rw [← Complex.reCLM.intervalIntegral_comp_comm hd]
-    change (∫ t in u..v, (deriv g t).re) = (g v - g u).re
-    rw [intervalIntegral.integral_congr_ae_restrict hrEq, hre.integral_deriv_eq_sub, Complex.sub_re]
-  · change Complex.imCLM (∫ t in u..v, deriv g t) = (g v - g u).im
-    rw [← Complex.imCLM.intervalIntegral_comp_comm hd]
-    change (∫ t in u..v, (deriv g t).im) = (g v - g u).im
-    rw [intervalIntegral.integral_congr_ae_restrict hiEq, him.integral_deriv_eq_sub, Complex.sub_im]
+  have key (L : ℂ →L[ℝ] ℝ) : L (∫ t in u..v, deriv g t) = L (g v) - L (g u) := by
+    rw [← L.intervalIntegral_comp_comm hd]
+    refine (intervalIntegral.integral_congr_ae ?_).trans
+      (L.lipschitzWith.comp_absolutelyContinuousOnInterval hg).integral_deriv_eq_sub
+    filter_upwards [hg.boundedVariationOn.ae_differentiableAt_of_mem_uIcc] with x hx hmem
+    exact (L.hasFDerivAt.comp_hasDerivAt x (hx (uIoc_subset_uIcc hmem)).hasDerivAt).deriv.symm
+  exact Complex.ext (key Complex.reCLM) (key Complex.imCLM)
 
-private theorem integrable_series {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] {μ : Measure α} {g : ℕ → α → E}
-    (hm : ∀ n, AEStronglyMeasurable (g n) μ)
-    (hs : ∀ᵐ x ∂μ, Summable (fun n => ‖g n x‖))
-    (hint : Integrable (fun x => ∑' n, ‖g n x‖) μ) :
-    (∀ n, Integrable (g n) μ) ∧ Integrable (fun x => ∑' n, g n x) μ ∧
-    HasSum (fun n => ∫ x, ‖g n x‖ ∂μ) (∫ x, ∑' n, ‖g n x‖ ∂μ) ∧
-    HasSum (fun n => ∫ x, g n x ∂μ) (∫ x, ∑' n, g n x ∂μ) := by
-  refine ⟨fun n => hint.mono' (hm n) ?_, hint.mono' (AEStronglyMeasurable.tsum hm) ?_, ?_, ?_⟩
-  · filter_upwards [hs] with x hx
-    exact hx.le_tsum n (fun i _ => norm_nonneg (g i x))
-  · exact hs.mono fun _ hx => norm_tsum_le_tsum_norm hx
-  · apply hasSum_integral_of_dominated_convergence (fun n x => ‖g n x‖)
-      (fun n => (hm n).norm) (fun n => Eventually.of_forall fun x => by simp) hs hint
-    exact hs.mono fun _ hx => hx.hasSum
-  · exact hasSum_integral_of_dominated_convergence (fun n x => ‖g n x‖) hm
-      (fun n => Eventually.of_forall fun _ => le_rfl) hs hint
-      (hs.mono fun _ hx => hx.of_norm.hasSum)
-
-private theorem hasSum_interval_series {D : ℕ → ℝ → ℂ} {a b u v : ℝ}
-    (hu : u ∈ Icc a b) (hv : v ∈ Icc a b)
-    (hm : ∀ n, AEStronglyMeasurable (D n) (volume.restrict (Icc a b)))
-    (hs : ∀ᵐ t ∂volume.restrict (Icc a b), Summable (fun n => ‖D n t‖))
-    (hint : IntegrableOn (fun t => ∑' n, ‖D n t‖) (Icc a b)) :
-    HasSum (fun n => ∫ t in u..v, D n t) (∫ t in u..v, ∑' n, D n t) := by
-  have h (s : Set ℝ) (hsub : s ⊆ Icc a b) :
-      HasSum (fun n => ∫ t in s, D n t) (∫ t in s, ∑' n, D n t) := by
-    have hμ : (volume.restrict s : Measure ℝ) ≤ volume.restrict (Icc a b) :=
-      Measure.restrict_mono hsub le_rfl
-    exact (integrable_series (fun n => (hm n).mono_measure hμ) (hs.filter_mono (ae_mono hμ))
-      (hint.mono_set hsub)).2.2.2
-  simpa only [intervalIntegral] using
-    (h (Ioc u v) (Ioc_subset_Icc_self.trans (Icc_subset_Icc hu.1 hv.2))).sub
-      (h (Ioc v u) (Ioc_subset_Icc_self.trans (Icc_subset_Icc hv.1 hu.2)))
-
-private theorem sum_eq_anchor_add_integral {f : ℕ → ℝ → ℂ} {a b c : ℝ}
-    (hab : a ≤ b) (hc : c ∈ Icc a b)
+/-- Let `c` and `y` lie in `[a, b]`. Suppose that each `f n` is absolutely continuous on the closed
+interval with endpoints `a` and `b`, that each `deriv (f n)` is almost everywhere strongly
+measurable on `[a, b]`, that the norms of the `deriv (f n) t` are summable for almost every `t` in
+`[a, b]` with a sum integrable on `[a, b]`, and that the norms of the `f n c` are summable. Then the
+sum of the `f n y` is the sum of the `f n c` plus the integral from `c` to `y` of the sum of the
+`deriv (f n)`. -/
+private theorem sum_eq_anchor_add_integral {f : ℕ → ℝ → ℂ} {a b c : ℝ} (hc : c ∈ Icc a b)
     (ha : ∀ n, AbsolutelyContinuousOnInterval (f n) a b)
     (hm : ∀ n, AEStronglyMeasurable (deriv (f n)) (volume.restrict (Icc a b)))
     (hs : ∀ᵐ t ∂volume.restrict (Icc a b), Summable (fun n => ‖deriv (f n) t‖))
     (hi : IntegrableOn (fun t => ∑' n, ‖deriv (f n) t‖) (Icc a b))
     (hbase : Summable (fun n => ‖f n c‖)) {y : ℝ} (hy : y ∈ Icc a b) :
-    (Summable (fun n => ‖f n y‖) ∧
-      ∑' n, ‖f n y‖ ≤ (∑' n, ‖f n c‖) + ∫ t in Icc a b, ∑' n, ‖deriv (f n) t‖) ∧
     (∑' n, f n y) = (∑' n, f n c) + ∫ t in c..y, ∑' n, deriv (f n) t := by
-  obtain ⟨hDi, _, hnormsum, _⟩ := integrable_series hm hs hi
   have hsub : uIoc c y ⊆ Icc a b := uIoc_subset_uIcc.trans (uIcc_subset_Icc hc hy)
-  have hftc (n : ℕ) : (∫ t in c..y, deriv (f n) t) = f n y - f n c := by
-    have hcont : AbsolutelyContinuousOnInterval (f n) c y := (ha n).mono (by
-      simpa only [uIcc_of_le hab] using uIcc_subset_Icc hc hy)
-    have hD_on : IntegrableOn (deriv (f n)) (Icc a b) volume := hDi n
-    exact integral_deriv_complex hcont (intervalIntegrable_iff.2 (hD_on.mono_set hsub))
-  have hbound (n : ℕ) : ‖f n y‖ ≤ ‖f n c‖ + ∫ t in Icc a b, ‖deriv (f n) t‖ := by
-    calc
-      ‖f n y‖ = ‖f n c + ∫ t in c..y, deriv (f n) t‖ := by
-        rw [hftc n, add_comm (f n c), sub_add_cancel]
-      _ ≤ ‖f n c‖ + ‖∫ t in c..y, deriv (f n) t‖ := norm_add_le _ _
-      _ ≤ _ := by
-        gcongr
-        refine (intervalIntegral.norm_integral_le_integral_norm_uIoc (μ := volume)).trans ?_
-        exact setIntegral_mono_set (hDi n).norm (Eventually.of_forall fun t => norm_nonneg _)
-          (Eventually.of_forall hsub)
-  have hsum := hbase.add hnormsum.summable
-  have hnorm := Summable.of_nonneg_of_le (fun n => norm_nonneg (f n y)) hbound hsum
-  refine ⟨⟨hnorm, ?_⟩, ?_⟩
-  · exact (hnorm.tsum_le_tsum hbound hsum).trans_eq
-      ((hbase.tsum_add hnormsum.summable).trans (congrArg (_ + ·) hnormsum.tsum_eq))
-  have heq := (hasSum_interval_series hc hy hm hs hi).tsum_eq
-  simp_rw [hftc] at heq
-  rw [hnorm.of_norm.tsum_sub hbase.of_norm] at heq
-  exact eq_add_of_sub_eq' heq
-
-private theorem integral_interval_swap {α : Type*} [MeasurableSpace α] {μ : Measure α}
-    [SFinite μ] {D : α → ℝ → ℂ} {a b u v : ℝ}
-    (hD : Integrable (Function.uncurry D) (μ.prod (volume.restrict (Icc a b))))
-    (hu : u ∈ Icc a b) (hv : v ∈ Icc a b) :
-    Integrable (fun x => ∫ t in u..v, D x t) μ ∧
-      (∫ x, (∫ t in u..v, D x t) ∂μ) = ∫ t in u..v, ∫ x, D x t ∂μ := by
-  have hJ {l r : ℝ} (hl : l ∈ Icc a b) (hr : r ∈ Icc a b) :
-      Integrable (Function.uncurry D) (μ.prod (volume.restrict (Ioc l r))) :=
-    hD.mono_measure (Measure.prod_mono le_rfl
-      (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc hl.1 hr.2)) le_rfl))
-  have h1 : Integrable (fun x => ∫ t in Ioc u v, D x t) μ := (hJ hu hv).integral_prod_left
-  have h2 : Integrable (fun x => ∫ t in Ioc v u, D x t) μ := (hJ hv hu).integral_prod_left
-  constructor
-  · exact h1.sub h2
-  · change (∫ x, ((∫ t in Ioc u v, D x t) - (∫ t in Ioc v u, D x t)) ∂μ) =
-      (∫ t in Ioc u v, ∫ x, D x t ∂μ) - (∫ t in Ioc v u, ∫ x, D x t ∂μ)
-    rw [integral_sub h1 h2]
-    exact congrArg₂ (· - ·) (integral_integral_swap (hJ hu hv)) (integral_integral_swap (hJ hv hu))
+  have hs' := (ae_restrict_iff' measurableSet_uIoc).1 (ae_restrict_of_ae_restrict_of_subset hsub hs)
+  have h := intervalIntegral.hasSum_integral_of_dominated_convergence
+    (fun n t => ‖deriv (f n) t‖) (fun n => (hm n).mono_set hsub)
+    (fun n => Eventually.of_forall fun _ _ => le_rfl) hs'
+    (intervalIntegrable_iff.2 (hi.mono_set hsub))
+    (hs'.mono fun _ ht hmem => (ht hmem).of_norm.hasSum)
+  rw [← (hbase.of_norm.hasSum.add h).tsum_eq]
+  refine tsum_congr fun n => ?_
+  have hD : IntegrableOn (deriv (f n)) (Icc a b) := hi.mono' (hm n)
+    (hs.mono fun _ ht => ht.le_tsum n fun _ _ => norm_nonneg _)
+  rw [integral_deriv_complex ((ha n).mono (uIcc_subset_uIcc (Icc_subset_uIcc hc)
+    (Icc_subset_uIcc hy))) (intervalIntegrable_iff.2 (hD.mono_set hsub)), add_sub_cancel]
 
 private theorem exists_integrated_series {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ]
     {a b c : ℝ} (hab : a < b) (hc : c ∈ Icc a b) (f : ℕ → α → ℝ → ℂ)
@@ -214,23 +131,23 @@ private theorem exists_integrated_series {α : Type*} [MeasurableSpace α] (μ :
   let D (x : α) (t : ℝ) := ∑' n, deriv (f n x) t
   let A (y : ℝ) (x : α) := ∫ t in c..y, D x t
   let G (t : ℝ) := ∫ x, D x t ∂μ
-  have hD : Integrable (Function.uncurry D) (μ.prod ν) := (integrable_series hdm hds hdi).2.1
+  have hD : Integrable (Function.uncurry D) (μ.prod ν) :=
+    hdi.mono' (AEStronglyMeasurable.tsum hdm) (hds.mono fun _ hz => norm_tsum_le_tsum_norm hz)
   have hpoint : ∀ᵐ x ∂μ, ∀ y ∈ Icc a b, S y x = S c x + A y x := by
     have hmx := ae_all_iff.2 (fun n => (hdm n).prodMk_left)
     filter_upwards [ae_all_iff.2 hac, hmx, Measure.ae_ae_of_ae_prod hds, hdi.prod_right_ae, hcs]
       with x hax hdx hsumx hintx hbase
     intro y hy
-    exact (sum_eq_anchor_add_integral hab.le hc hax hdx hsumx hintx hbase hy).2
+    exact sum_eq_anchor_add_integral hc hax hdx hsumx hintx hbase hy
   have hAm (y : ℝ) (hy : y ∈ Icc a b) : Integrable (A y) μ ∧
-      (∫ x, A y x ∂μ) = ∫ t in c..y, G t := integral_interval_swap hD hc hy
-  have hνne : ν ≠ 0 := by
-    intro hzero
-    have hpos : 0 < ν univ := by
-      dsimp only [ν]
-      rw [Measure.restrict_apply_univ, Real.volume_Icc]
-      exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
-    simp [hzero] at hpos
-  let : NeZero ν := ⟨hνne⟩
+      (∫ x, A y x ∂μ) = ∫ t in c..y, G t := by
+    have hDy : Integrable (Function.uncurry D) (μ.prod (volume.restrict (uIoc c y))) :=
+      hD.mono_measure (Measure.prod_mono le_rfl
+        (Measure.restrict_mono (uIoc_subset_uIcc.trans (uIcc_subset_Icc hc hy)) le_rfl))
+    refine ⟨?_, (intervalIntegral_integral_swap (f := fun t x => D x t) hDy.swap).symm⟩
+    simp only [A, intervalIntegral.intervalIntegral_eq_integral_uIoc]
+    exact hDy.integral_prod_left.smul (if c ≤ y then (1 : ℝ) else -1)
+  have : NeZero ν := ⟨by simpa [ν] using hab⟩
   have hm : ∀ᵐ y ∂ν, AEStronglyMeasurable (S y) μ := by
     exact (ae_all_iff.2 (fun n => (hfm n).prodMk_right)).mono fun y hy =>
       AEStronglyMeasurable.tsum hy
@@ -263,7 +180,9 @@ private theorem exists_integrated_series {α : Type*} [MeasurableSpace α] (μ :
   have hSwapSlice := Measure.ae_ae_of_ae_prod hds_swap
   have hdm_slice := ae_all_iff.2 (fun n => (hdm n).prodMk_right)
   filter_upwards [hF, hSwapSlice, hdm_slice, hdi.prod_left_ae] with y hy hs' hm' hi'
-  have hterm := (integrable_series hm' hs' hi').2.2.2.tsum_eq
+  have hterm := (hasSum_integral_of_dominated_convergence (fun n x => ‖deriv (f n x) y‖) hm'
+    (fun n => Eventually.of_forall fun _ => le_rfl) hs' hi'
+    (hs'.mono fun _ hx => hx.of_norm.hasSum)).tsum_eq
   change HasDerivAt F (∑' n, ∫ x, deriv (f n x) y ∂μ) y
   rw [hterm]
   exact hy
