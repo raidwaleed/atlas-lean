@@ -15,14 +15,17 @@ Fix a binary symbol $f$ and the single associativity axiom $\mathcal A_f$. The i
 
 ## Proof depends on
 
+- [A coherent execution for derivability of semigroup equations modulo associativity](coherent-execution-for-semigroup-derivability.md)
 - [Derivability from some fixed finite set of semigroup equations is undecidable](../../../../../Logic/modal-logic/undecidable-modal-logics/products-of-modal-logics/logics-between-the-commutator-of-s5-and-s5n/undecidable-derivability-from-semigroup-relations.md)
-- [Derivability using the associative law is truth in all semigroups](../../../../../Logic/modal-logic/undecidable-modal-logics/products-of-modal-logics/logics-between-the-commutator-of-s5-and-s5n/derivability-is-truth-in-all-semigroups.md)
+- [Derivability using the associative law is truth in all semigroups](../../../../../Logic/modal-logic/undecidable-modal-logics/products-of-modal-logics/logics-between-the-commutator-of-s5-and-s5n/derivability-is-truth-in-all-semigroups.md), through the page above
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md), for the complement of a decidable set of pairs
 
 ## Expansion
 
-Appendix C.1 uses the word problem for semigroups. The premises are equations $u_i=v_i$ between nonempty words over finitely many generators. The question is whether every assignment satisfying the premises in a semigroup also satisfies $u_0=v_0$. The two proof links give the fixed-presentation version in terms of derivability and its semantic interpretation.
+Appendix C.1 uses the word problem for semigroups. The premises are equations $u_i=v_i$ between terms over finitely many generators. The question is whether every assignment satisfying the premises in a semigroup also satisfies $u_0=v_0$. The two proof links on semigroups give the fixed-presentation version in terms of derivability and its semantic interpretation.
 
-The intended reduction computes products with $f$, assumes the premises and tests the query by assuming $u_0\ne v_0$. A full expansion needs a sourced construction giving a coherent execution on **both** answers, infeasible exactly for a positive answer. In particular, the early-assume check at the last test must account for the initial terms of overwritten variables, not just the products retained in Figure 6.
+A coherent execution for both answers, infeasible exactly for a positive answer, has a page, listed above. It assumes, before each auxiliary variable is overwritten, that it equals the variable of the first generator, so that no computed term is ever dropped, also at the last test. It remains to compare this execution with Figure 6 and Theorem 12 of the source, and to settle the page on undecidable derivability.
 
 ## Sources
 

@@ -11,6 +11,7 @@ While programs whose expressions are uninterpreted function symbols, verified ag
 - [Verification of uninterpreted programs with early assumes is undecidable](verification-of-early-assume-programs.md)
 - [Verification of uninterpreted programs modulo axioms](verification-modulo-axioms.md)
 - [The associativity axiom for one function symbol](associativity-axiom.md)
+- [A coherent execution for derivability of semigroup equations modulo associativity](coherent-execution-for-semigroup-derivability.md)
 - [Feasibility of a coherent execution modulo associativity is undecidable](coherent-execution-feasibility-modulo-associativity.md)
 - [Coherent program verification modulo associativity is undecidable](coherent-verification-modulo-associativity.md)
 - [Effectively propositional axioms](effectively-propositional-axioms.md)
