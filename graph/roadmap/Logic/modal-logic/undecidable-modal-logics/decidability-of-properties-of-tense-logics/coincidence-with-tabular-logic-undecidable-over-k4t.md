@@ -30,6 +30,7 @@ In its item (iii) on tense logics $L$, the source calls $L$ tabular when $L = \m
 - [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
 - [The general frame of the configurations a Minsky program reaches](general-frame-of-minsky-reachability.md)
 - [General frames for tense logic](general-frames-for-tense-logic.md)
+- [Validity in a general frame](validity-in-a-general-frame.md)
 
 ## Sources
 

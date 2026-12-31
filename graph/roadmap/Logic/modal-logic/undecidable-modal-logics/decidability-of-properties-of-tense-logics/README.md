@@ -3,6 +3,9 @@
 A property of tense logics is decidable in the lattice $\mathrm{NExt}\,L_0$ of normal extensions of a tense logic $L_0$ when some algorithm decides, given a formula $\varphi$, whether $L_0 \oplus \varphi$ has the property. Chen and Takahashi show that Kripke completeness, canonicity, first-order definability, the finite model property, local tabularity, tabularity, decidability, coincidence with a fixed tabular transitive tense logic and consistency are undecidable in $\mathrm{NExt}\,\mathsf{K4}_t$, the lattice of transitive tense logics, and in $\mathrm{NExt}\,\mathsf{K}_t$.
 
 - [General frames for tense logic](general-frames-for-tense-logic.md)
+- [Extension of a valuation in a general frame](extension-of-a-valuation-in-a-general-frame.md)
+- [Validity in a general frame](validity-in-a-general-frame.md)
+- [Kripke frames as general frames](kripke-frames-as-general-frames.md)
 - [The general frame of the configurations a Minsky program reaches](general-frame-of-minsky-reachability.md)
 - [Undecidability of a property passes from a finitely axiomatized extension to its base](undecidability-passes-to-weaker-base-logics.md)
 - [A sufficient condition for a property to be undecidable in NExt K4ₜ](criterion-for-undecidable-properties-over-k4t.md)
