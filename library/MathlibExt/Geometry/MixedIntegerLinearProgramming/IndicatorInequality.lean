@@ -7,15 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.Linarith
 
 /-!
 # A valid big-M bound for an indicator inequality
 
 For a set $X \subseteq \mathbb{R}^n$ and a constant $M$ that bounds $a^{\mathsf T} x - b$ on $X$,
-the statement below says that, at points of $X$ and for $z \in \{0, 1\}$, the implication
+the theorem below says that, at points of $X$ and for $z \in \{0, 1\}$, the implication
 $z = 1 \implies a^{\mathsf T} x \le b$ is the single linear row $a^{\mathsf T} x \le b + M (1 - z)$.
 It belongs with the mixed-integer linear models of
 `MathlibExt.Geometry.MixedIntegerLinearProgram`, but its statement uses only a dot product.
@@ -41,9 +41,13 @@ Sources:
 - [J. Linderoth, *Computational Integer Programming* (slide 22)][linderoth2007computational],
   where the indicator variable is written $\delta$ and $M$ is an upper bound on
   $a^{\mathsf T} x - b$. -/
-public theorem_wanted indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
+public theorem indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
     {b M : ℝ} (hM : ∀ y ∈ X, a ⬝ᵥ y - b ≤ M) {x : Fin n → ℝ} (hx : x ∈ X) {z : ℝ}
     (hz : z ∈ ({0, 1} : Set ℝ)) :
-    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z)
+    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z) := by
+  rcases hz with rfl | rfl
+  · simp only [zero_ne_one, false_imp_iff, true_iff, sub_zero, mul_one]
+    linarith [hM x hx]
+  · simp
 
 end MathlibExt.Geometry.MixedIntegerLinearProgram
