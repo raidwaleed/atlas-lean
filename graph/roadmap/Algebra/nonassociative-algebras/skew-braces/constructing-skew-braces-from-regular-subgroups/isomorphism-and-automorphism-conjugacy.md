@@ -32,13 +32,11 @@ Thus the isomorphism classes correspond to the orbits under this conjugation act
 - [The regular subgroup of a skew left brace](regular-subgroup-of-a-skew-brace.md), for the graph pairs of the given law.
 - [The second projection of a regular subgroup of the holomorph](second-projection.md), for uniqueness of the pair over each element.
 - [The skew left brace induced by a regular subgroup](skew-brace-from-a-regular-subgroup.md), for recovering the product from those pairs.
-- [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), applied to the embedded automorphism in the holomorph.
-- [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for computing conjugation in the pair coordinates.
-- Guarnieri–Vendramin, proof of Proposition 4.3 (v3, p. 10): an isomorphism $\varphi$ carries the graph pair $(\lambda_a,a)$ to $(\varphi\lambda_a\varphi^{-1},\varphi(a))$. In the reverse direction the unique pair above $\varphi(a)$ recovers the second product there.
+- [Transport of a brace law under a fixed relabeling](transport-of-a-brace-law-under-relabeling.md): the conjugation formula for each specified relabeling.
 
 ## Expansion
 
-Formalize Proposition 4.3 (arXiv:1511.03171v3, p. 10) in two stages: first the bijection for a fixed group, then the isomorphism criterion with the stated conjugators.
+First check the two inverse constructions on actual laws and regular subgroups. Then use transport by a fixed automorphism to pass to the orbit statement. Check the source for the convention on regularity and the subgroup of allowed conjugators.
 
 ## Sources
 
