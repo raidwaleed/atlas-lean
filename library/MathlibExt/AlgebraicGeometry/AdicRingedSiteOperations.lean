@@ -21,7 +21,7 @@ schemes, through the ring map `E_X → f_* E_Y` given by precomposition with the
 base change, and inverse image, Mathlib's left adjoint of direct image (when it exists). The unit
 maps are Mathlib's `SheafOfModules.unitToPushforwardObjUnit` and its mate
 `SheafOfModules.pullbackObjUnitToUnit`. Global sections, their right derived functors, derived
-direct and inverse images (the latter for inverse images preserving finite limits) and
+direct and inverse images (right derived functors of direct and inverse image) and
 coefficient change along a continuous ring map are defined as well.
 
 When inverse image preserves finite limits, it is exact and its derived unit is an isomorphism
@@ -168,10 +168,12 @@ def derivedPushforward {Y X : Scheme} (f : Y ⟶ X)
     Derived E Y ⥤ Derived E X :=
   (pushforward E f).rightDerivedFunctorPlus
 
-/-- Derived inverse image, for an inverse image preserving finite limits (hence exact). -/
+/-- Derived inverse image: the right derived functor of inverse image on bounded-below complexes.
+No exactness assumption is needed to define it. The intended case, an inverse image preserving
+finite limits (hence exact), is the special case in which it is computed degreewise
+(`pullbackNormalization`). -/
 def derivedPullback {Y X : Scheme} (f : Y ⟶ X)
     [(pushforward E f).IsRightAdjoint]
-    [PreservesFiniteLimits (pullback E f)]
     [EnoughInjectives (ModuleSheaf E X)] :
     Derived E X ⥤ Derived E Y :=
   (pullback E f).rightDerivedFunctorPlus
@@ -190,11 +192,10 @@ def cohomologyMap (X : Scheme) [EnoughInjectives (ModuleSheaf E X)]
     DerivedCategory.Plus.homologyFunctor (ModuleCat.{1} E) n).map f
 
 /-- The derived unit of inverse image along `f` is an isomorphism on every complex: the derived
-inverse image is computed degreewise. It holds whenever inverse image preserves finite limits
-(`pullbackNormalization`). -/
+inverse image is computed degreewise. The statement needs no exactness assumption; it holds
+whenever inverse image preserves finite limits (`pullbackNormalization`). -/
 class PullbackNormalization {Y X : Scheme} (f : Y ⟶ X)
     [(pushforward E f).IsRightAdjoint]
-    [PreservesFiniteLimits (pullback E f)]
     [EnoughInjectives (ModuleSheaf E X)] : Prop where
   unitIsIso : ∀ K : Cochains E X, IsIso
     ((pullback E f).rightDerivedFunctorPlusUnit.app K)

@@ -81,10 +81,9 @@ private theorem map_mem_smul_top {A : Type*} [CommRing A] {P Q : Type*} [AddComm
 
 private theorem exists_away_map_bijective {R C D : Type u} [CommRing R] [CommRing C] [CommRing D]
     [Algebra R C] [IsNoetherianRing C] (φ : C →+* D) (hφ : φ.Finite) (I : Ideal R)
-    (hinj : ∀ (n : ℕ) (c : C), φ c ∈ (I ^ (n + 1)).map (φ.comp (algebraMap R C)) →
-      c ∈ (I ^ (n + 1)).map (algebraMap R C))
+    (hinj : ∀ (n : ℕ) (c : C), φ c = 0 → c ∈ (I ^ (n + 1)).map (algebraMap R C))
     (hsurj : ∀ d : D, ∃ c : C, d - φ c ∈ I.map (φ.comp (algebraMap R C)))
-    (𝔮 : Ideal C) [𝔮.IsPrime] (h𝔮 : I.map (algebraMap R C) ≤ 𝔮) :
+    (𝔮 : Ideal C) (h𝔮top : 𝔮 ≠ ⊤) (h𝔮 : I.map (algebraMap R C) ≤ 𝔮) :
     ∃ s : C, s ∉ 𝔮 ∧ ∀ (Cₛ Dₛ : Type u) [CommRing Cₛ] [CommRing Dₛ] [Algebra C Cₛ] [Algebra D Dₛ]
       [IsLocalization.Away s Cₛ] [IsLocalization.Away (φ s) Dₛ],
       Function.Bijective (IsLocalization.Away.map Cₛ Dₛ φ s) := by
@@ -104,7 +103,7 @@ private theorem exists_away_map_bijective {R C D : Type u} [CommRing R] [CommRin
         cases i with
         | zero => simp
         | succ n =>
-          have := hinj n k (by rw [RingHom.mem_ker.mp hk]; exact zero_mem _)
+          have := hinj n k (RingHom.mem_ker.mp hk)
           rwa [Ideal.map_pow] at this
       obtain ⟨r, hr⟩ := (Ideal.mem_iInf_smul_pow_eq_bot_iff J k).mp hkJ
       rw [← hr]
@@ -143,9 +142,12 @@ private theorem exists_away_map_bijective {R C D : Type u} [CommRing R] [CommRin
     have : (1 : C) ∈ 𝔮 := by
       have := 𝔮.sub_mem htq (h𝔮 ht)
       rwa [sub_sub_cancel] at this
-    exact (Ideal.ne_top_iff_one 𝔮).mp (Ideal.IsPrime.ne_top ‹_›) this
+    exact (Ideal.ne_top_iff_one 𝔮).mp h𝔮top this
   refine ⟨sK * sQ, ?_, ?_⟩
-  · exact fun h => ((Ideal.IsPrime.mem_or_mem ‹_› h).elim (hnot sK hK1) (hnot sQ hQ1))
+  · apply hnot
+    have : sK * sQ - 1 = (sK - 1) * sQ + (sQ - 1) := by ring
+    rw [this]
+    exact J.add_mem (J.mul_mem_right _ hK1) hQ1
   · intro Cₛ Dₛ _ _ _ _ _ _
     refine ⟨(IsLocalization.Away.map_injective_iff Dₛ φ (sK * sQ)).mpr ?_,
       (IsLocalization.Away.map_surjective_iff Cₛ Dₛ φ (sK * sQ)).mpr ?_⟩
@@ -271,7 +273,7 @@ private theorem quotientMap_bijective_of_square {D C DX CΓ : Type u} [CommRing 
     [CommRing DX]
     [CommRing CΓ] (φ : D →+* C) (πX : D →+* DX) (πΓ : C →+* CΓ) (β : DX →+* CΓ)
     (hsq : πΓ.comp φ = β.comp πX) (hX : Function.Surjective πX) (hβ : Function.Bijective β)
-    (J : Ideal D) (hJ : RingHom.ker πX = J) (hJ' : RingHom.ker πΓ = J.map φ) :
+    (J : Ideal D) (hJ : RingHom.ker πX ≤ J) (hJ' : RingHom.ker πΓ = J.map φ) :
     Function.Bijective (Ideal.quotientMap (J.map φ) φ Ideal.le_comap_map) := by
   constructor
   · rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
@@ -280,8 +282,8 @@ private theorem quotientMap_bijective_of_square {D C DX CΓ : Type u} [CommRing 
     rw [Ideal.quotientMap_mk, Ideal.Quotient.eq_zero_iff_mem, ← hJ', RingHom.mem_ker] at hq
     have h1 : β (πX d) = 0 := by rw [← RingHom.comp_apply, ← hsq, RingHom.comp_apply, hq]
     have h2 : πX d = 0 := hβ.1 (h1.trans (map_zero β).symm)
-    rw [Ideal.Quotient.eq_zero_iff_mem, ← hJ]
-    exact h2
+    rw [Ideal.Quotient.eq_zero_iff_mem]
+    exact hJ h2
   · intro q
     obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective q
     obtain ⟨e, he⟩ := hβ.2 (πΓ c)
@@ -296,7 +298,6 @@ variable {R : Type u} [CommRing R] (I : Ideal R) {Γ X : Scheme.{u}}
   (γ : Γ ⟶ Spec (CommRingCat.of R)) (f : X ⟶ Spec (CommRingCat.of R)) (ψ : Γ ⟶ X) (hψ : ψ ≫ f = γ)
   (ψn : ∀ n : ℕ, adicThickening γ I n ⟶ adicThickening f I n)
   (hψn : ∀ n : ℕ, ψn n ≫ adicThickeningι f I n = adicThickeningι γ I n ≫ ψ)
-  (hψn' : ∀ n : ℕ, ψn n ≫ adicThickeningToBase f I n = adicThickeningToBase γ I n)
 
 include hψ hψn in
 private theorem preimage_singleton_eq_of_isIso_zero [IsIso (ψn 0)] (x : X)
@@ -314,7 +315,7 @@ private theorem preimage_singleton_eq_of_isIso_zero [IsIso (ψn 0)] (x : X)
     change ψ (adicThickeningι γ I 0 q) = x
     rw [← Scheme.Hom.comp_apply, ← hψn 0, Scheme.Hom.comp_apply, hq, hx0]
 
-include hψ hψn hψn' in
+include hψ hψn in
 private theorem quotientMap_bijective_of_isIso_thickening (n : ℕ) [IsIso (ψn n)] (U : X.Opens)
     (hU : IsAffineOpen U) (hV : IsAffineOpen (ψ ⁻¹ᵁ U)) :
     Function.Bijective (Ideal.quotientMap
@@ -337,7 +338,8 @@ private theorem quotientMap_bijective_of_isIso_thickening (n : ℕ) [IsIso (ψn 
         (adicThickeningToBase f I n) ((ψn n) x) ∈ (⊤ : (Spec _).Opens)) ↔
       (ψ ((adicThickeningι (ψ ≫ f) I n) x) ∈ U ∧
         (adicThickeningToBase (ψ ≫ f) I n) x ∈ (⊤ : (Spec _).Opens))
-    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hψn n, hψn' n]
+    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hψn n]
+    exact and_congr Iff.rfl (iff_of_true trivial trivial)
   have hleW : (ψn n) ⁻¹ᵁ UX ≤ (adicThickeningι (ψ ≫ f) I n) ⁻¹ᵁ (ψ ⁻¹ᵁ U) := by
     rw [hW]; exact inf_le_left
   obtain ⟨hsΓ, hkΓ⟩ := thickening_appLE_surjective_and_ker I (ψ ≫ f) n (ψ ⁻¹ᵁ U) hV
@@ -360,13 +362,13 @@ private theorem quotientMap_bijective_of_isIso_thickening (n : ℕ) [IsIso (ψn 
     rw [Category.assoc]
     exact congrArg _ (Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _).symm
   rw [hρ, CommRingCat.hom_comp, ← Ideal.map_map] at hkΓ
-  exact quotientMap_bijective_of_square _ _ _ _ hsq' hsX hβ _ hkX hkΓ
+  exact quotientMap_bijective_of_square _ _ _ _ hsq' hsX hβ _ hkX.le hkΓ
 
 end Thickening
 
 private theorem opens_eq_top_of_forall_mem_of_le {R : Type u} [CommRing R] (I : Ideal R)
-    [IsAdicComplete I R]
-    {Y : Scheme.{u}} (g : Y ⟶ Spec (CommRingCat.of R)) [UniversallyClosed g] (W : Y.Opens)
+    (hI : I ≤ Ring.jacobson R)
+    {Y : Scheme.{u}} (g : Y ⟶ Spec (CommRingCat.of R)) (hg : IsClosedMap g.base) (W : Y.Opens)
     (hW : ∀ y : Y, I ≤ (g.base y).asIdeal → y ∈ W) : W = ⊤ := by
   by_contra hne
   have hZne : ((W : Set Y)ᶜ).Nonempty := by
@@ -374,7 +376,7 @@ private theorem opens_eq_top_of_forall_mem_of_le {R : Type u} [CommRing R] (I : 
     intro h
     exact hne (TopologicalSpace.Opens.ext (by rw [h]; rfl))
   have hZc : IsClosed ((W : Set Y)ᶜ) := W.2.isClosed_compl
-  have himg : IsClosed (g.base '' (W : Set Y)ᶜ) := g.isClosedMap _ hZc
+  have himg : IsClosed (g.base '' (W : Set Y)ᶜ) := hg _ hZc
   obtain ⟨y, hy⟩ := hZne
   obtain ⟨m, hmax, hle⟩ := Ideal.exists_le_maximal (g.base y).asIdeal (g.base y).2.ne_top
   let m' : PrimeSpectrum R := ⟨m, hmax.isPrime⟩
@@ -387,7 +389,7 @@ private theorem opens_eq_top_of_forall_mem_of_le {R : Type u} [CommRing R] (I : 
     by_contra him
     obtain ⟨b, c, hc, hbc⟩ := hmax.exists_inv him
     have hu : IsUnit (i * (-b) + 1) :=
-      Ideal.mem_jacobson_bot.mp (IsAdicComplete.le_jacobson_bot I hi) (-b)
+      Ring.mem_jacobson_iff.mp (hI hi) (-b)
     have : i * (-b) + 1 = c := by rw [← hbc]; ring
     rw [this] at hu
     exact hmax.ne_top (Ideal.eq_top_of_isUnit_mem m hc hu)
@@ -483,7 +485,12 @@ end AdicThickeningIsIso
 open AdicThickeningIsIso in
 /-- Let `R` be a Noetherian `I`-adically complete ring, and let `Γ` and `X` be closed subschemes
 of projective spaces over `R`. A morphism `ψ : Γ ⟶ X` over `Spec R` that induces isomorphisms
-`ψn n` between all adic thickenings of `Γ` and `X` along `I` is an isomorphism. -/
+`ψn n` between all adic thickenings of `Γ` and `X` along `I`, compatible with `ψ` under the
+inclusions of the thickenings, is an isomorphism.
+
+Compatibility of `ψn n` with the structure morphisms to `Spec (R ⧸ I ^ (n + 1))` is not assumed:
+it follows from `hψ` and `hψn`, because `Spec (R ⧸ I ^ (n + 1)) ⟶ Spec R` is a monomorphism. The
+cited source statement, which also assumes that compatibility, is the special case. -/
 theorem isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmersion_proj
     {R : Type u} [CommRing R] [IsNoetherianRing R] (I : Ideal R) [IsAdicComplete I R]
     {Γ X : Scheme.{u}} (γ : Γ ⟶ Spec (CommRingCat.of R)) (f : X ⟶ Spec (CommRingCat.of R))
@@ -496,7 +503,6 @@ theorem isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmers
     (ψ : Γ ⟶ X) (hψ : ψ ≫ f = γ)
     (ψn : ∀ n : ℕ, adicThickening γ I n ⟶ adicThickening f I n)
     (hψn : ∀ n : ℕ, ψn n ≫ adicThickeningι f I n = adicThickeningι γ I n ≫ ψ)
-    (hψn' : ∀ n : ℕ, ψn n ≫ adicThickeningToBase f I n = adicThickeningToBase γ I n)
     (hiso : ∀ n : ℕ, IsIso (ψn n)) :
     IsIso ψ := by
   have := hιΓ
@@ -510,7 +516,8 @@ theorem isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmers
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hqf : LocallyQuasiFinite ψ := by
     rw [← Scheme.Hom.quasiFiniteLocus_eq_top_iff]
-    apply opens_eq_top_of_forall_mem_of_le I γ ψ.quasiFiniteLocus
+    apply opens_eq_top_of_forall_mem_of_le I (IsAdicComplete.le_jacobson I) γ γ.isClosedMap
+      ψ.quasiFiniteLocus
     intro y hy
     change ψ.QuasiFiniteAt y
     have hx : I ≤ (f.base (ψ.base y)).asIdeal := by
@@ -538,7 +545,7 @@ theorem isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmers
     have hbij : ∀ n : ℕ, Function.Bijective
         (Ideal.quotientMap (((I ^ (n + 1)).map ρ.hom).map φ.hom) φ.hom
           Ideal.le_comap_map) := fun n => by
-      have := quotientMap_bijective_of_isIso_thickening I γ f ψ hψ ψn hψn hψn' n U hU hV
+      have := quotientMap_bijective_of_isIso_thickening I γ f ψ hψ ψn hψn n U hU hV
       rw [hφ] at this
       exact this
     have hinj : ∀ (n : ℕ) (c : Γ(X, U)), φ.hom c ∈ (I ^ (n + 1)).map (φ.hom.comp (algebraMap R _)) →
@@ -564,14 +571,17 @@ theorem isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmers
       rw [Ideal.map_le_iff_le_comap, hρ, h𝔮def, comap_primeIdealOf_eq f U hU x hxU]
       exact hx
     obtain ⟨s, hs𝔮, hs⟩ :=
-      exists_away_map_bijective φ.hom (IsFinite.finite_app ψ U hU) I hinj hsurj 𝔮 h𝔮
+      exists_away_map_bijective φ.hom (IsFinite.finite_app ψ U hU) I
+        (fun n c hc => hinj n c (by rw [hc]; exact zero_mem _)) hsurj 𝔮
+        (Ideal.IsPrime.ne_top inferInstance) h𝔮
     refine ⟨X.basicOpen s, (mem_basicOpen_iff_not_mem_primeIdealOf U hU x hxU s).mpr hs𝔮,
       isIso_morphismRestrict_basicOpen ψ U hU hV s ?_⟩
     have := hU.isLocalization_basicOpen s
     have := hV.isLocalization_basicOpen (ψ.app U s)
     exact hs Γ(X, X.basicOpen s) Γ(Γ, Γ.basicOpen (ψ.app U s))
   let W : X.Opens := ⨆ V : {V : X.Opens // IsIso (ψ ∣_ V)}, V.1
-  have hW : W = ⊤ := opens_eq_top_of_forall_mem_of_le I f W (fun x hx => by
+  have hW : W = ⊤ := opens_eq_top_of_forall_mem_of_le I (IsAdicComplete.le_jacobson I) f
+    f.isClosedMap W (fun x hx => by
     obtain ⟨V, hxV, hV⟩ := hloc x hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨V, hV⟩, hxV⟩)
   apply isIso_of_forall_exists_isIso_morphismRestrict ψ
