@@ -724,7 +724,7 @@ private lemma exists_pivot [DecidableEq ι] [DecidableEq κ]
       omega
     rw [hx''eq, le_antisymm hst hts]
 
-/-- The label sets of the vertices of the polytope. -/
+/-- The label sets with exactly `card ι` elements of points of the polytope. -/
 private def VS (C : ι → κ → ℝ) (S : Finset (ι ⊕ κ)) : Prop :=
   ∃ x, InPoly C x ∧ tightLabels C x = S ∧ S.card = Fintype.card ι
 
@@ -1326,14 +1326,14 @@ theorem isCompletelyLabelled_correspondence (A B : M → N → ℝ) (hA : ∀ i 
 
 variable [Nonempty M] [Nonempty N]
 
-/-- The labels of player 1's mixed strategy `x`: the pure strategies it does not use and
-player 2's pure best responses to it. They are the labels of the corresponding point of player
-1's best response polytope. -/
+/-- For a payoff matrix `B` with positive entries, the labels of player 1's mixed strategy `x`: the
+pure strategies it does not use and player 2's pure best responses to it. They are the labels of
+the corresponding point of player 1's best response polytope. -/
 private noncomputable def labS (B : M → N → ℝ) (x : StdSimplex ℝ M) : Finset (M ⊕ N) :=
   tightLabels B (toPoly B x)
 
-/-- The labels of player 2's mixed strategy `y`: player 1's pure best responses to it and the
-pure strategies it does not use. -/
+/-- For a payoff matrix `A` with positive entries, the labels of player 2's mixed strategy `y`:
+player 1's pure best responses to it and the pure strategies it does not use. -/
 private noncomputable abbrev labT (A : M → N → ℝ) (y : StdSimplex ℝ N) : Finset (M ⊕ N) :=
   columnTightLabels A (toPoly (Function.swap A) y)
 

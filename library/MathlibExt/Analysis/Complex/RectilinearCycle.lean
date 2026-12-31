@@ -303,8 +303,7 @@ end Complex
 
 /-- An axis-parallel rectangle, recorded by a pair of opposite corners.
 
-The order of the corners determines the orientation of the displayed
-boundary integral.  Degenerate rectangles are retained: their boundary
+Degenerate rectangles are retained: their boundary
 integral is zero and allowing them makes finite-chain operations cleaner. -/
 structure RectilinearRectangle where
   first : ℂ
@@ -363,7 +362,7 @@ i \int_{\operatorname{Im} z}^{\operatorname{Im} w} f(\operatorname{Re} w + iy)\,
 i \int_{\operatorname{Im} z}^{\operatorname{Im} w} f(\operatorname{Re} z + iy)\,dy,$$
 where each integral is an oriented Bochner interval integral, so $\int_a^b = -\int_b^a$.
 
-The corner order determines the sign; when $\operatorname{Re} z \le \operatorname{Re} w$ and
+When $\operatorname{Re} z \le \operatorname{Re} w$ and
 $\operatorname{Im} z \le \operatorname{Im} w$ this is the integral of $f$ over the positively
 oriented boundary of the rectangle. -/
 noncomputable def boundaryIntegral {E : Type*} [NormedAddCommGroup E]
@@ -642,7 +641,7 @@ namespace RectilinearCycle
 
 /-- **The cycle of a single rectangle.** For a rectilinear rectangle $r$, this is the rectilinear
 cycle in which $r$ has coefficient $1$ and every other rectangle has coefficient $0$, that is, the
-boundary of $r$ with the orientation given by its corner order. -/
+boundary of $r$ with the orientation used in its boundary integral. -/
 noncomputable def ofRectangle (r : RectilinearRectangle) : RectilinearCycle :=
   Finsupp.single r 1
 

@@ -451,8 +451,9 @@ private theorem normsq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   ring
 
 /-- Transversal data at a point `p` with `G p ≠ 0`: a radius `r` such that `G` stays within
-`‖G p‖ / 2` of `G p` on the closed ball of radius `r` about `p`, and the half-length `δ` of the
-transversal segment through `p` orthogonal to `G p`, which lies in the ball of radius `r / 4`. -/
+`‖G p‖ / 2` of `G p` on the closed ball of radius `r` about `p`, and the half-length `δ`, in units
+of `‖G p‖`, of the transversal segment through `p` orthogonal to `G p`, which lies in the closed
+ball of radius `r / 4` about `p`. -/
 private structure TData (G : ℂ → ℂ) (p : ℂ) : Type where
   r : ℝ
   δ : ℝ

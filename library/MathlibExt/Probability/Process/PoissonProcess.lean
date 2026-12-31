@@ -1586,9 +1586,9 @@ private lemma integral_mul_integral_pow {h : ℝ → ℝ} (hh : Continuous h) (a
     not_false_eq_true, zero_pow, neg_zero, zero_div, zero_sub, neg_div, neg_neg]
 
 /-- On the gap event `S n ≤ t < S (n + 1)`, where `S j = partialSum x j` are the arrival times
-of the interarrival sequence `x`, the product of `h` over `S 1, …, S n` shifted by `a`; zero off
-that event. For nonnegative interarrival times the gap event is empty when `t < 0`, and for
-`t ≥ 0` it says that exactly `n` arrivals fall in `[0, t]`. -/
+of the interarrival sequence `x`, the product of `ENNReal.ofReal ∘ h` (that is, of `h` when `h ≥ 0`)
+over `S 1, …, S n` shifted by `a`; zero off that event. For nonnegative interarrival times the gap
+event is empty when `t < 0`, and for `t ≥ 0` it says that exactly `n` arrivals fall in `[0, t]`. -/
 private noncomputable def gapProd (h : ℝ → ℝ) (n : ℕ) (a t : ℝ) (x : ℕ → ℝ) : ℝ≥0∞ :=
   {x : ℕ → ℝ | partialSum x n ≤ t ∧ t < partialSum x (n + 1)}.indicator
     (fun x ↦ ∏ j : Fin n, ENNReal.ofReal (h (a + partialSum x (j + 1)))) x

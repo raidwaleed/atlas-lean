@@ -14,8 +14,9 @@ Portions of this file are adapted from:
 c496df0d9beea9deaeabcea8492605f9a0a2313b):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Modifications: module paths and outer namespace are adapted for Atlas; source-only documentation
-cross-reference attributes are omitted. Original mathematical statements and proof bodies are
-retained; one scalar-associativity rewrite is made explicit for Lean 4.35 inference.
+cross-reference attributes are omitted; the description of `restrictScalarsMap` is corrected.
+Original mathematical statements and proof bodies are retained; one scalar-associativity rewrite is
+made explicit for Lean 4.35 inference.
 -/
 
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
@@ -1171,7 +1172,7 @@ def SatisfiesRule
 end SourceDeRham
 
 /-- A `B`-linear map read as an `A`-linear map between the `RestrictScalars` synonyms of its
-source and target.  It is the identity on underlying elements. -/
+source and target.  On underlying elements it is `g`. -/
 private noncomputable def restrictScalarsMap {M N : Type u} [AddCommGroup M] [Module B M]
     [AddCommGroup N] [Module B N] (g : M →ₗ[B] N) :
     RestrictScalars A B M →ₗ[A] RestrictScalars A B N where

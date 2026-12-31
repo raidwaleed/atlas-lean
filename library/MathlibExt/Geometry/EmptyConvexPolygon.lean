@@ -36,8 +36,8 @@ def IsEmptyConvexPolygon (s t : Finset (EuclideanSpace ℝ (Fin 2))) (k : ℕ) :
     (∀ p ∈ t, p ∉ convexHull ℝ ((t.erase p : Finset _) : Set (EuclideanSpace ℝ (Fin 2)))) ∧
     ∀ p ∈ s, p ∉ interior (convexHull ℝ (t : Set (EuclideanSpace ℝ (Fin 2))))
 
-/-- `g(k)` exists: for some `N`, every set of at least `N` points of `ℝ²` in general position (no
-three collinear, `EuclideanGeometry.NonTrilinear`) contains an empty convex `k`-gon. -/
+/-- `g(k)` exists: for some `N`, every finite set of at least `N` points of `ℝ²` in general position
+(no three collinear, `EuclideanGeometry.NonTrilinear`) contains an empty convex `k`-gon. -/
 def EmptyConvexPolygonNumberExists (k : ℕ) : Prop :=
   ∃ N : ℕ, ∀ s : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ s.card →
     EuclideanGeometry.NonTrilinear (s : Set (EuclideanSpace ℝ (Fin 2))) →

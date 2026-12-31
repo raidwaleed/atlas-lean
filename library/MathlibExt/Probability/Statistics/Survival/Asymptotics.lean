@@ -507,7 +507,7 @@ section Variance
 /-- The **population Greenwood sum** at grid index `m` of the cell-probability vector `p`:
 `τ² = ∑_{j ≤ m} eⱼ / (Yⱼ (Yⱼ - eⱼ))`, with `eⱼ = p(j, true)` and `Yⱼ = cellAtRisk j p`. At the cell
 probabilities of a law `μ` it is `∑_{j ≤ m} P(X = j, δ = 1) / (P(X ≥ j) P(X ≥ j, ¬(X = j, δ = 1)))`
-(`greenwoodSum_cellProbs`), the limit of Greenwood's sum. -/
+(`greenwoodSum_cellProbs`). -/
 noncomputable def greenwoodSum (m : Fin k) (p : CellSpace k) : ℝ :=
   ∑ j with j ≤ m, p (j, true) / (cellAtRisk j p * (cellAtRisk j p - p (j, true)))
 

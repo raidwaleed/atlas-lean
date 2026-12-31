@@ -136,8 +136,9 @@ section FundamentalSequence
 
 open Finset
 
-/-- The standing hypotheses of Theorem 6 of the source: `Q` is a strictly decreasing sequence in
-`(0, 1)` whose evaluation map is a bijection from `lStarCollection L` onto `(0, 1)`. -/
+/-- The standing hypotheses of Theorem 6 of the source: `L` has length at least `2` and a
+nonzero first entry, and `Q` is a strictly decreasing sequence in `(0, 1)` whose evaluation
+map is a bijection from `lStarCollection L` onto `(0, 1)`. -/
 private structure FundHyp (L : List ℕ) (Q : ℕ → ℝ) : Prop where
   two_le : 2 ≤ L.length
   head_ne : L.getD 0 0 ≠ 0

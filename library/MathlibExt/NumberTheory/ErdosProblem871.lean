@@ -146,14 +146,16 @@ private def scale (k : ℕ) : ℕ := 2 ^ (k * k + 2 * k + 1)
 /-- The block of the `2k + 1` indices of level `k`. -/
 private def block (k : ℕ) : Finset ℕ := Finset.Ico (k * k) (k * k + 2 * k + 1)
 
-/-- A set of indices is admissible at level `k` if it holds more than half of the block. -/
+/-- A set of indices is admissible at level `k` if it is a subset of the block with more than half
+of its elements. -/
 private def Adm (k : ℕ) (U : Finset ℕ) : Prop := U ⊆ block k ∧ k + 1 ≤ U.card
 
 /-- The special point of the set of indices `U` at level `k`, congruent to `3` modulo `8`. -/
 private def special (k : ℕ) (U : Finset ℕ) : ℕ :=
   8 * ((top k + 1) * (scale k + ∑ i ∈ U, 2 ^ i)) + 3
 
-/-- The holes: the numbers `special k U - gen i` with `i ∉ U` and `i < (k + 1)²`. -/
+/-- The holes: the numbers `special k U - gen i` with `U` admissible at level `k`, `i ∉ U` and
+`i < (k + 1)²`. -/
 private def holes : Set ℕ :=
   {h | ∃ k U i, Adm k U ∧ i < k * k + 2 * k + 1 ∧ i ∉ U ∧ h + gen i = special k U}
 

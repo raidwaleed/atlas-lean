@@ -147,8 +147,9 @@ def crossEdge : Sym2 (Site 2) ≃ Sym2 (Site 2) := sym2Congr rot90Equiv
     crossEdge s(x, y) = s(rot90Fun x, rot90Fun y) := by simp [crossEdge]
 
 /-- The configuration in which `e` is open exactly when the inverse quarter turn `crossEdge.symm e`
-of `e` is closed in `ω`. This is the dual configuration only up to the rotation: applying it twice
-gives the half-turn of `ω` (`dualConfig_dualConfig`), not `ω`. -/
+of `e` is closed in `ω`. This is the complement of `ω` turned by a quarter turn, not the planar dual
+configuration: `crossEdge` does not in general give the crossing dual edge. Applying `dualConfig`
+twice gives the half-turn of `ω` (`dualConfig_dualConfig`), not `ω`. -/
 def dualConfig (ω : ConfigSpace (Sym2 (Site 2))) : ConfigSpace (Sym2 (Site 2)) :=
   fun e => !(ω (crossEdge.symm e))
 

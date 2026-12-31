@@ -31,7 +31,8 @@ boundary conditions `∂ₙ f = 0` and `w · n = 0` on `∂U`.
   (`sobolevNorm`).
 * `‖f‖_{L^q(0,T;W^{k,p}(U))}` is the `L^q(0, T)` norm of `t ↦ ‖f t‖_{W^{k,p}(U)}`; membership also
   asks for almost everywhere strong measurability on the cylinder.
-* Integrals are Lebesgue integrals, `0` for an integrand that is not integrable.
+* Integrals of real-valued functions are Lebesgue integrals, `0` for an integrand that is not
+  integrable; the integral in `l2H1Norm` is the lower integral of a `[0, ∞]`-valued function.
 
 ## References
 

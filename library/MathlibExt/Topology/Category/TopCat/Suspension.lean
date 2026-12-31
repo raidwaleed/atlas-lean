@@ -787,7 +787,8 @@ noncomputable def coneBaseToLower (X : TopCat.{u}) :
         norm_num [TopCat.const]⟩
       continuous_toFun := by fun_prop }
 
-/-- The cone/base pair includes naturally into the lower member of the cone height cover. -/
+/-- The cone/base pair includes naturally into the pair formed by the cone and the lower member of
+its height cover. -/
 noncomputable def conePairToHeightCoverNatTrans :
     TopCat.pointedConeTripleFunctor ⋙ topTriplePair12 ⟶
       Under.forget (TopCat.of PUnit) ⋙ TopCat.coneHeightCoverFunctor ⋙
@@ -827,8 +828,8 @@ noncomputable def suspensionPointToUpper (X : TopCat.{u}) :
         norm_num [TopCat.const]⟩
       continuous_toFun := by fun_prop }
 
-/-- The pointed suspension pair includes naturally into the upper member of the suspension
-height cover. -/
+/-- The pointed suspension pair includes naturally into the pair formed by the suspension and the
+upper member of its height cover. -/
 noncomputable def suspensionPairToHeightCoverNatTrans :
     Under.forget (TopCat.of PUnit) ⋙ TopCat.suspensionFunctor ⋙
         PointedTopCat.pointedPair ⟶

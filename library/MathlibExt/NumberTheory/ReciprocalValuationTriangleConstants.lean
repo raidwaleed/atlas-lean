@@ -26,7 +26,8 @@ public def reciprocalOrderWeight (a : ℝ) (x : R) : ℝ := by
 /-- The quotient by a uniformizer power. -/
 public abbrev clarkTruncation (π : R) (m : ℕ) := R ⧸ Ideal.span ({π^m} : Set R)
 
-/-- The largest power less than the truncation depth which divides a nonzero residue. -/
+/-- The weight `a ^ i` of a nonzero residue, where `i` is the largest exponent less than the
+truncation depth `m` such that `π ^ i` divides it, extended by zero. -/
 public def truncatedOrderWeight (a : ℝ) (π : R) (m : ℕ) (x : clarkTruncation π m) : ℝ := by
   classical exact if x = 0 then 0 else a ^ ((Finset.range m).filter fun i ↦
     (Ideal.Quotient.mk _ π)^i ∣ x).sup id

@@ -36,7 +36,7 @@ open scoped EuclideanGeometry Finset
 /-- Oriented angles make sense in 2d.
 
 Note: this can't blindly be added to mathlib as it creates an "instance diamond"
-with an instance for modules satisfying `is_empty`. -/
+with the scoped instance in `Module.Oriented.Arbitrary`, which chooses an arbitrary orientation. -/
 noncomputable instance Module.orientedEuclideanSpaceFinTwo : Module.Oriented ℝ ℝ² (Fin 2) :=
   ⟨Basis.orientation <| PiLp.basisFun 2 _ _⟩
 

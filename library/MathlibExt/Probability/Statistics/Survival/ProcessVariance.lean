@@ -126,9 +126,10 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtrat
 /-! ### Conditional square sums of the scaled Nelson–Aalen process -/
 
 /-- The **scaled Nelson–Aalen process** `√n (Â - Λ*)`, with `Â = nelsonAalenProcess N Y` and
-`Λ* = restrictedHazard Y α` the cumulative hazard restricted to the risk set. It is a martingale
-when `N - ∫ Y dα` is one (`martingale_nelsonAalenProcess_sub`); nothing in this file assumes
-that. -/
+`Λ* = restrictedHazard Y α` the cumulative hazard restricted to the risk set. For a finite measure
+and a strongly predictable `Y` with values in `{0} ∪ [1, ∞)`, it is a martingale when `N - ∫ Y dα`
+is one (`martingale_nelsonAalenProcess_sub`); in this file only
+`condExp_sq_increment_of_hasUnitJumps` assumes that. -/
 noncomputable def naScaledProcess (n : ℕ) (N Y : ℕ → Ω → ℝ) (α : ℕ → ℝ) (k : ℕ) (ω : Ω) : ℝ :=
   Real.sqrt n * (nelsonAalenProcess N Y k ω - restrictedHazard Y α k ω)
 

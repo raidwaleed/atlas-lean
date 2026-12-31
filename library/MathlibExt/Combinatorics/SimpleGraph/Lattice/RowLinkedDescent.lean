@@ -29,7 +29,8 @@ the least site as seed, and it can fail even then (`sdc_segmentDown_false`).
 
 ## Main definitions
 
-* `StatMech.Lattice.rlc_lexMeasure M z`: row-major index of `z` in the box `(-M, M]²`.
+* `StatMech.Lattice.rlc_lexMeasure M z`: a number that increases in row-major order on the box
+  `(-M, M]²`.
 * `StatMech.Lattice.rlc_DownLink Vc seed M`: every off-support interior site other than `seed`
   descends by a path avoiding `Vc`.
 * `StatMech.Lattice.rlc_LeftEndDescends Vc seed M`: the same, only for sites whose left neighbour
@@ -139,8 +140,9 @@ theorem rlc_offSupportInterior_finite {a : Site 2} (Vc : (hypercubicLattice 2).W
   rw [Set.mem_Icc]
   fin_cases i <;> simp <;> constructor <;> omega
 
-/-- Row-major index of `z` in the box `(-M, M]²`: rows bottom to top, and sites of a row left to
-right. On the box it orders sites lexicographically by (row, column). -/
+/-- A natural number that increases in row-major order on the box `(-M, M]²`, with row stride
+`2 * M + 2`: rows bottom to top, and sites of a row left to right. On the box it orders sites
+lexicographically by (row, column). -/
 noncomputable def rlc_lexMeasure (M : ℤ) (z : Site 2) : ℕ :=
   (z 1 + M).toNat * (2 * M + 2).toNat + (z 0 + M).toNat
 

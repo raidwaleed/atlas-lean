@@ -87,9 +87,8 @@ def killingRate (Q : Matrix S S ℝ) (x : S) : ℝ :=
 with `k = killingRate Q` (Fukushima, Oshima and Takeda, *Dirichlet Forms and Symmetric Markov
 Processes*, 2nd ed., 2011, Example 1.2.5, equation (1.2.27), on a finite set). The diagonal
 entries of `Q` contribute only through `k`. FOT assume `m` symmetrising (`m(x) Q(x, y) = m(y)
-Q(y, x)`, their (1.2.26)); the definition here makes sense for every `(m, Q)`, and without detailed
-balance it is the form of the `m`-symmetrised generator (the Markov property below does not need
-detailed balance). -/
+Q(y, x)`, their (1.2.26)); the definition here makes sense for every `(m, Q)` (the Markov property
+below does not need detailed balance). -/
 noncomputable def form (m : S → ℝ) (Q : Matrix S S ℝ) (f g : S → ℝ) : ℝ :=
   1 / 2 * ∑ x, ∑ y, m x * Q x y * (f x - f y) * (g x - g y) +
     ∑ x, m x * killingRate Q x * f x * g x

@@ -201,8 +201,8 @@ private lemma norm_tprod_one_add_le_exp {ι : Type*} {f : ι → ℂ} (hf : Summ
     _ ≤ Real.exp (∑' i, ‖f i‖) :=
         Real.exp_le_exp.mpr (hf.sum_le_tsum _ fun _ _ => norm_nonneg _)
 
-/-- The canonical product `z ↦ ∏' n, (1 - z * a n)`; for `a n = 1 / z n` it vanishes exactly at
-the points `z n`. -/
+/-- The canonical product `z ↦ ∏' n, (1 - z * a n)`; for `a n = 1 / z n` with all `z n ≠ 0` and
+`∑ 1 / ‖z n‖ < ∞` it vanishes exactly at the points `z n`. -/
 private noncomputable def prodFn (a : ℕ → ℂ) (z : ℂ) : ℂ :=
   ∏' n, (1 - z * a n)
 

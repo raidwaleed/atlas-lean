@@ -491,8 +491,9 @@ private theorem star_improvement {M : Set (Finset ℕ)} (hM : IsMatching starEdg
   · exact star_improvement_of_infinite hM hfin
 
 
-/-- The vertex type of the gadget hypergraph: the original vertices of `ℕ`, together with a
-pair of new vertices for every edge `e` of the unbounded hypergraph and every `x ∈ e`. -/
+/-- The vertex type of the gadget hypergraph: the original vertices of `ℕ`, together with a pair of
+new vertices for every finite set `e` of naturals and every natural `x`. The edges
+(`gadgetEdgeSet`) use only those with `e` in `starEdges` and `x ∈ e`. -/
 private abbrev GadgetV := ℕ ⊕ (Finset ℕ × ℕ × Bool)
 
 /-- A new gadget vertex: the vertex of sign `b` attached to `x` in the gadget on `e`. -/

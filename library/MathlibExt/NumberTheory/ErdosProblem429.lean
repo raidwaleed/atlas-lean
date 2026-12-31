@@ -30,7 +30,7 @@ For every function $f : \mathbb{N} \to \mathbb{N}$ with $f(N) \to \infty$, the m
 `erdos429_refuted` produces an infinite set $A$ of natural numbers, sparse with respect to
 $f$, meeting no residue class obstruction and admitting no translate consisting entirely
 of primes. The set is a sparse subsequence of the even squares $4k^2$: even squares miss
-a residue class modulo every prime, and the exponents are chosen diagonally so that every
+a residue class modulo every prime, and the numbers $k$ are chosen diagonally so that every
 integer translate of $A$ contains a composite value.
 -/
 
@@ -79,9 +79,8 @@ private lemma threshold_spec {f : ℕ → ℕ}
   Classical.choose_spec (Filter.eventually_atTop.mp
     (hf.eventually (Filter.eventually_ge_atTop M))) N hN
 
-/-- The modulus forced on the exponent for the translate `enumIdx j`: a multiple of it
-makes the translate factor, except for the translate `1`, where the exponent is forced
-to be `1` modulo `5`. -/
+/-- The modulus forced on the number `k` for the translate `enumIdx j`: a multiple of it makes the
+translate factor, except for the translate `1`, where `k` is forced to be `1` modulo `5`. -/
 private def modulus (n : ℤ) : ℕ := if n = 1 then 5 else max 1 n.natAbs
 
 private def residue (n : ℤ) : ℕ := if n = 1 then 1 else 0
@@ -97,7 +96,7 @@ private lemma residue_le_one (n : ℤ) : residue n ≤ 1 := by
 private lemma residue_eq_zero_of_ne {n : ℤ} (h : n ≠ 1) : residue n = 0 := by
   simp [residue, h]
 
-/-- The product of the moduli up to `j`, used to make the exponents grow. -/
+/-- The product of the moduli up to `j`, used to make the numbers `k` grow. -/
 private def cumProd (j : ℕ) : ℕ :=
   ∏ i ∈ Finset.range (j + 1), modulus (enumIdx i)
 
@@ -137,7 +136,7 @@ private lemma level_strictMono {f : ℕ → ℕ}
   unfold level
   omega
 
-/-- The exponent of the `j`-th element of the sparse set. -/
+/-- The number `k` whose even square `4 * k ^ 2` is the `j`-th element of the sparse set. -/
 private noncomputable def expSeq (f : ℕ → ℕ)
     (hf : Filter.Tendsto f Filter.atTop Filter.atTop) (j : ℕ) : ℕ :=
   cumProd j * (level f hf j + 1) + residue (enumIdx j)
