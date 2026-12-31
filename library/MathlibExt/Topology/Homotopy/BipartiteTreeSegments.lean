@@ -25,64 +25,36 @@ variable {L J : Type}
 private abbrev Bary (L J : Type) :=
   (L → ℝ) × (J → ℝ)
 
-private def delta {A : Type} (a : A) (u : ℝ) (x : A) : ℝ := by
-  classical exact if x = a then u else 0
-
-private lemma delta_at {A : Type} (a : A) (s : ℝ) : delta a s a = s := by simp [delta]
-
-private lemma delta_eq {A : Type} {a b : A} {s t : ℝ} (h : delta a s = delta b t)
-    (nz : s ≠ 0) : a = b ∧ s = t := by
-  have e := congrFun h a; rw [delta_at] at e
-  by_cases ab : a = b
-  · subst b; exact ⟨rfl, e.trans (delta_at ..)⟩
-  · exact (nz (by simpa [delta, ab] using e)).elim
-
 -- Embed the two vertex classes on different coordinate axes.
+open scoped Classical in
 private def pt : L ⊕ J → Bary L J
-  | .inl i => (delta i 1, 0)
-  | .inr j => (0, delta j 1)
+  | .inl i => (Pi.single i 1, 0)
+  | .inr j => (0, Pi.single j 1)
 
+open scoped Classical in
 private def arc (a : L × J) (s : ℝ) : Bary L J :=
-  (delta a.1 (1 - s), delta a.2 s)
+  (Pi.single a.1 (1 - s), Pi.single a.2 s)
 
 private lemma arcC (a : L × J) : Continuous (arc a) := by
-  apply Continuous.prodMk <;> apply continuous_pi <;> intro i <;> simp only [delta] <;>
-      split_ifs <;>
-    fun_prop
+  classical
+  exact ((continuous_single a.1).comp (continuous_sub_left (1 : ℝ))).prodMk
+    (continuous_const.update a.2 continuous_id)
 
-private lemma delta_zero {A : Type} (a : A) : delta a 0 = 0 := by funext x; simp [delta]
+private lemma arc0 (a : L × J) : arc a 0 = pt (.inl a.1) := by simp [arc, pt]
 
-private lemma arc0 (a : L × J) : arc a 0 = pt (.inl a.1) := by
-  simp [arc, pt, delta_zero]
-
-private lemma arc1 (a : L × J) : arc a 1 = pt (.inr a.2) := by
-  simp [arc, pt, delta_zero]
+private lemma arc1 (a : L × J) : arc a 1 = pt (.inr a.2) := by simp [arc, pt]
 
 private lemma pt_inj : Injective (@pt L J) := by
-  rintro (i | j) (k | l) e
-  · exact congrArg Sum.inl (delta_eq (congrArg Prod.fst e) one_ne_zero).1
-  · have h := congrFun (congrArg Prod.fst e) i
-    exact (one_ne_zero ((delta_at i 1).symm.trans h)).elim
-  · have h := congrFun (congrArg Prod.snd e) j
-    exact (one_ne_zero ((delta_at j 1).symm.trans h)).elim
-  · exact congrArg Sum.inr (delta_eq (congrArg Prod.snd e) one_ne_zero).1
+  rintro (i | j) (k | l) e <;> simp_all [pt, Pi.single_eq_single_iff]
 
 private lemma arc_eq {a b : L × J} {s t : ℝ} (h : arc a s = arc b t)
     (hs : 0 < s ∧ s < 1) : a = b ∧ s = t := by
-  have et := delta_eq (congrArg Prod.snd h) hs.1.ne'
-  have ei := delta_eq (congrArg Prod.fst h) (sub_ne_zero.mpr hs.2.ne.symm)
-  exact ⟨Prod.ext ei.1 et.1, et.2⟩
+  simp only [arc, Prod.mk.injEq, Pi.single_eq_single_iff] at h
+  grind
 
 private lemma nonvertex (a : L × J) {s : ℝ} (hs : 0 < s ∧ s < 1) (v : L ⊕ J) :
     arc a s ≠ pt v := by
-  rcases v with i | j
-  · intro h
-    exact hs.1.ne' ((delta_at a.2 s).symm.trans (congrFun (congrArg Prod.snd h) a.2))
-  · intro h
-    exact
-      hs.2.ne.symm
-        (sub_eq_zero.mp
-          ((delta_at a.1 (1 - s)).symm.trans (congrFun (congrArg Prod.fst h) a.1)))
+  rcases v with i | j <;> simp [arc, pt, hs.1.ne', sub_eq_zero, hs.2.ne']
 
 variable (F : Set (L × J))
 
@@ -137,13 +109,12 @@ private lemma in_ball (u : Fin 1 → ℝ) :
   rw [eq, abs_lt]; constructor <;> rintro ⟨a, b⟩ <;> constructor <;> linarith
 
 private lemma inject (d : ℕ) (c : Cells F d) : InjOn (eval F d c) (ball 0 1) := by
-  intro u _ v _ h
+  intro u hu v _ h
   match d, c with
   | 0, _ => exact Subsingleton.elim _ _
   | 1, c =>
-    have e := congrFun (congrArg Prod.snd h) c.val.2
-    change delta c.val.2 _ c.val.2 = delta c.val.2 _ c.val.2 at e
-    rw [delta_at, delta_at] at e; funext i; fin_cases i; change u 0 = v 0; linarith
+    funext i; fin_cases i; change u 0 = v 0
+    linarith [(arc_eq h ((in_ball u).mp hu)).2]
   | _ + 2, c => exact c.elim
 
 -- On an open edge, a single barycentric coordinate recovers its parameter.
@@ -153,21 +124,12 @@ private def chart (d : ℕ) (c : Cells F d) : PartialEquiv (Fin d → ℝ) (Bary
 private lemma invC (d : ℕ) (c : Cells F d) :
     ContinuousOn (chart F d c).symm (chart F d c).target := by
   match d, c with
-  | 0, c =>
-    exact
-      (continuous_const (y := (0 : Fin 0 → ℝ))).continuousOn.congr
-        (fun _ _ ↦ Subsingleton.elim _ _)
+  | 0, _ => exact continuousOn_const.congr fun _ _ ↦ Subsingleton.elim _ 0
   | 1, c =>
-    let read (z : Bary L J) (_ : Fin 1) : ℝ := 2 * z.2 c.val.2 - 1
-    have h : Continuous read :=
-      continuous_pi
-        (fun _ ↦
-          (continuous_const.mul ((continuous_apply _).comp continuous_snd)).sub
-            continuous_const)
+    have h : Continuous fun (z : Bary L J) (_ : Fin 1) ↦ 2 * z.2 c.val.2 - 1 := by fun_prop
     apply h.continuousOn.congr; rintro _ ⟨u, hu, rfl⟩
     rw [show (chart F 1 c).symm (eval F 1 c u) = u from (chart F 1 c).left_inv hu]
-    funext i; fin_cases i; change u 0 = 2 * delta c.val.2 _ c.val.2 - 1; rw [delta_at]
-    ring
+    funext i; fin_cases i; simp [eval, walkMap, arc]; ring
   | _ + 2, c => exact c.elim
 
 private lemma zero_image (v : L ⊕ J) : eval F 0 v '' closedBall 0 1 = {pt v} := by
@@ -178,15 +140,12 @@ private lemma one_image (e : F) :
     eval F 1 e '' closedBall 0 1 = range (fun t : I ↦ arc e.val t.val) := by
   ext z; constructor
   · rintro ⟨u, hu, rfl⟩
-    have h : |u 0| ≤ 1 := by simpa [mem_closedBall_zero_iff, Pi.norm_def] using hu
-    exact
-      ⟨⟨(u 0 + 1) / 2, by rcases abs_le.mp h with ⟨a, b⟩; constructor <;> linarith⟩,
-        rfl⟩
-  · rintro ⟨s, rfl⟩; let u : Fin 1 → ℝ := fun _ ↦ 2 * s.val - 1; refine ⟨u, ?_, ?_⟩
-    · have hu : ‖u‖ = |2 * s.val - 1| := by simp [u, Pi.norm_def]
-      rw [mem_closedBall_zero_iff, hu, abs_le]
-      constructor <;> linarith [s.property.1, s.property.2]
-    · change arc e.val ((2 * s.val - 1 + 1) / 2) = _; congr 1; ring
+    have h : -1 ≤ u 0 ∧ u 0 ≤ 1 := by simpa [Pi.norm_def, abs_le] using hu
+    exact ⟨⟨(u 0 + 1) / 2, by constructor <;> linarith⟩, rfl⟩
+  · rintro ⟨s, rfl⟩
+    refine ⟨fun _ ↦ 2 * s.val - 1, ?_, by simp [eval, walkMap]⟩
+    simp only [mem_closedBall_zero_iff, pi_norm_const, Real.norm_eq_abs, abs_le]
+    constructor <;> linarith [s.property.1, s.property.2]
 
 private lemma chart_disjoint :
     (univ : Set (Σ d, Cells F d)).PairwiseDisjoint
@@ -208,13 +167,11 @@ private lemma bound (d : ℕ) (c : Cells F d) :
   match d, c with
   | 0, _ => simp [Pi.norm_def] at h
   | 1, e =>
-    have hu : |u 0| = 1 := by simpa [Pi.norm_def, mem_sphere_zero_iff_norm] using h
-    apply mem_iUnion.mpr; refine ⟨0, mem_iUnion.mpr ⟨by decide, ?_⟩⟩
-    rcases (abs_eq (by norm_num : 0 ≤ (1 : ℝ))).mp hu with h | h
-    · apply mem_iUnion.mpr; refine ⟨.inr e.val.2, ?_⟩; rw [zero_image]
-      change arc e.val ((u 0 + 1) / 2) = _; rw [h]; norm_num; exact arc1 _
-    · apply mem_iUnion.mpr; refine ⟨.inl e.val.1, ?_⟩; rw [zero_image]
-      change arc e.val ((u 0 + 1) / 2) = _; rw [h]; norm_num; exact arc0 _
+    have hu : u 0 = 1 ∨ u 0 = -1 := by simpa [Pi.norm_def, abs_eq] using h
+    refine mem_iUnion₂.mpr ⟨0, one_pos, mem_iUnion.mpr ?_⟩
+    rcases hu with h | h
+    · exact ⟨.inr e.val.2, by simp [eval, walkMap, h, arc1]⟩
+    · exact ⟨.inl e.val.1, by simp [eval, walkMap, h, arc0]⟩
   | _ + 2, c => exact c.elim
 
 private lemma exhaust :
@@ -296,29 +253,11 @@ private lemma simple :
     letI := cw F
     (CWComplex.OneSkeletonGraph (carrier F)).Simple := by
   let _ : CWComplex (carrier F) := cw F
-  refine { not_isLoopAt := ?_, eq_of_isLink := ?_ }
-  · intro e a h
-    change
-      (CWComplex.OneSkeletonGraph (carrier F)).IsLink (CW F 1 e) (CW F 0 a)
-        (CW F 0 a) at h
-    rcases (link F).mp h with ⟨u, v⟩ | ⟨u, v⟩ <;> exact Sum.inl_ne_inr (u.trans v.symm)
-  · intro e f a b h k
-    change
-      (CWComplex.OneSkeletonGraph (carrier F)).IsLink (CW F 1 e) (CW F 0 a)
-        (CW F 0 b) at h
-    change
-      (CWComplex.OneSkeletonGraph (carrier F)).IsLink (CW F 1 f) (CW F 0 a)
-        (CW F 0 b) at k
-    rcases (link F).mp h with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;>
-      rcases (link F).mp k with ⟨ku, kv⟩ | ⟨ku, kv⟩
-    · exact
-        Subtype.ext
-          (Prod.ext (Sum.inl.inj (hu.trans ku.symm)) (Sum.inr.inj (hv.trans kv.symm)))
-    · exact (Sum.inl_ne_inr (hu.trans kv.symm)).elim
-    · exact (Sum.inl_ne_inr (hu.trans kv.symm)).elim
-    · exact
-        Subtype.ext
-          (Prod.ext (Sum.inl.inj (hu.trans ku.symm)) (Sum.inr.inj (hv.trans kv.symm)))
+  refine { not_isLoopAt := fun e a h ↦ ?_, eq_of_isLink := fun e f a b h k ↦ ?_ }
+  · rcases (link F).mp h with ⟨u, v⟩ | ⟨u, v⟩ <;> exact Sum.inl_ne_inr (u.trans v.symm)
+  · have h := (link F (e := e)).mp h
+    have k := (link F (e := f)).mp k
+    exact Subtype.ext (by grind)
 
 private def ident :
     letI := cw F
@@ -326,19 +265,15 @@ private def ident :
   let _ : CWComplex (carrier F) := cw F
   let v : (CWComplex.OneSkeletonGraph (carrier F)).vertexSet ≃ (L ⊕ J) :=
     ⟨fun x ↦ x.val, fun x ↦ ⟨CW F 0 x, mem_univ _⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
-  refine { toEquiv := v, map_rel_iff' := ?_ }; intro x y; constructor
-  · intro h; rcases x with ⟨i | j, _⟩ <;> rcases y with ⟨k | l, _⟩
-    · exact (False.elim h)
-    · exact ⟨(fun e ↦ by cases e), ⟨(i, l), h⟩, (link F).mpr (.inl ⟨rfl, rfl⟩)⟩
-    · exact ⟨(fun e ↦ by cases e), ⟨(k, j), h⟩, (link F).mpr (.inr ⟨rfl, rfl⟩)⟩
-    · exact (False.elim h)
+  refine { toEquiv := v, map_rel_iff' := fun {x y} ↦ ⟨fun h ↦ ?_, ?_⟩ }
+  · rcases x with ⟨i | j, _⟩ <;> rcases y with ⟨k | l, _⟩
+    · exact h.elim
+    · exact ⟨nofun, ⟨(i, l), h⟩, (link F).mpr (.inl ⟨rfl, rfl⟩)⟩
+    · exact ⟨nofun, ⟨(k, j), h⟩, (link F).mpr (.inr ⟨rfl, rfl⟩)⟩
+    · exact h.elim
   · rintro ⟨_, e, h⟩
-    change
-      (CWComplex.OneSkeletonGraph (carrier F)).IsLink (CW F 1 e) (CW F 0 x.val)
-        (CW F 0 y.val) at h
-    rcases (link F).mp h with ⟨a, b⟩ | ⟨a, b⟩
-    · change (graph F).Adj x.val y.val; rw [← a, ← b]; exact e.property
-    · change (graph F).Adj x.val y.val; rw [← a, ← b]; exact e.property
+    change (graph F).Adj x.val y.val
+    rcases (link F (e := e)).mp h with ⟨a, b⟩ | ⟨a, b⟩ <;> exact a ▸ b ▸ e.property
 
 /-- **A finite bipartite segment tree contracts to any vertex.**
 
@@ -363,12 +298,15 @@ lemma rooted_contraction (tree : (graph F).IsTree) (root : L ⊕ J) :
 private abbrev dirSum :=
   (Σ _ : L ⊕ J, Unit) ⊕ (Σ _ : F, I)
 
+-- The vertex images `a` and the paths `g`, as one map on the disjoint union.
+private def sew {Z : Type} [TopologicalSpace Z] (a : L ⊕ J → Z) (g : F → C(I, Z)) :
+    C(dirSum F, Z) :=
+  ⟨Sum.elim (fun v ↦ a v.1) (fun p ↦ g p.1 p.2),
+    (continuous_sigma fun v ↦ continuous_const (y := a v)).sumElim
+      (continuous_sigma fun e ↦ (g e).continuous)⟩
+
 private def join : C(dirSum F, carrier F) :=
-  ⟨Sum.elim (fun v ↦ vertex F v.1) (fun p ↦ segment F p.1 p.2),
-    (continuous_sigma
-          (fun v : L ⊕ J ↦
-            (continuous_const : Continuous (fun _ : Unit ↦ vertex F v)))).sumElim
-      (continuous_sigma (fun e : F ↦ (segment F e).continuous))⟩
+  sew F (vertex F) (segment F)
 
 -- Compactness and the Hausdorff coordinate space give the quotient topology.
 private lemma joinQ : IsQuotientMap (join F) := by
@@ -377,50 +315,32 @@ private lemma joinQ : IsQuotientMap (join F) := by
   · exact ⟨.inl ⟨v, ()⟩, rfl⟩
   · obtain ⟨e, t, rfl⟩ := mem_iUnion.mp h; exact ⟨.inr ⟨e, t⟩, rfl⟩
 
-private lemma open_t {t : I} (h : t ≠ 0 ∧ t ≠ 1) : 0 < t.val ∧ t.val < 1 :=
-  ⟨lt_of_le_of_ne t.property.1 (fun e ↦ h.1 (Subtype.ext e.symm)),
-    lt_of_le_of_ne t.property.2 (fun e ↦ h.2 (Subtype.ext e))⟩
+private lemma open_t {t : I} (h0 : t ≠ 0) (h1 : t ≠ 1) : 0 < t.val ∧ t.val < 1 :=
+  ⟨unitInterval.pos_iff_ne_zero.mpr h0, unitInterval.lt_one_iff_ne_one.mpr h1⟩
 
 lemma glue {Z : Type} [TopologicalSpace Z] (a : L ⊕ J → Z) (g : F → C(I, Z))
     (h : ∀ e : F, g e 0 = a (.inl e.val.1) ∧ g e 1 = a (.inr e.val.2)) :
     ∃ f : C(carrier F, Z),
       (∀ v, f (vertex F v) = a v) ∧ ∀ e t, f (segment F e t) = g e t := by
-  let B : C(dirSum F, Z) :=
-    ⟨Sum.elim (fun v ↦ a v.1) (fun p ↦ g p.1 p.2),
-      (continuous_sigma
-            (fun v : L ⊕ J ↦
-              (continuous_const : Continuous (fun _ : Unit ↦ a v)))).sumElim
-        (continuous_sigma (fun e : F ↦ (g e).continuous))⟩
-  have nf (u : dirSum F) :
-    (∃ v : L ⊕ J, join F u = vertex F v ∧ B u = a v) ∨
-      ∃ (e : F) (t : I),
-        0 < t.val ∧ t.val < 1 ∧ join F u = segment F e t ∧ B u = g e t := by
-    rcases u with ⟨v, _⟩ | ⟨e, t⟩
-    · exact .inl ⟨v, rfl, rfl⟩
+  have key {e : F} {t : I} {v : L ⊕ J} (q : arc e.val t.val = pt v) : g e t = a v := by
+    by_cases h0 : t = 0
+    · subst t; exact (h e).1.trans (congrArg a (pt_inj ((arc0 _).symm.trans q)))
+    by_cases h1 : t = 1
+    · subst t; exact (h e).2.trans (congrArg a (pt_inj ((arc1 _).symm.trans q)))
+    exact (nonvertex _ (open_t h0 h1) v q).elim
+  have fac : FactorsThrough (sew F a g) (join F) := by
+    rintro (⟨v, _⟩ | ⟨e, t⟩) (⟨w, _⟩ | ⟨b, s⟩) q <;> replace q := congrArg Subtype.val q
+    · exact congrArg a (pt_inj q)
+    · exact (key q.symm).symm
+    · exact key q
     · by_cases h0 : t = 0
-      · subst t; exact .inl ⟨_, (ends F e).1, (h e).1⟩
-      · by_cases h1 : t = 1
-        · subst t; exact .inl ⟨_, (ends F e).2, (h e).2⟩
-        · have op := open_t ⟨h0, h1⟩; exact .inr ⟨e, t, op.1, op.2, rfl, rfl⟩
-  have fac : FactorsThrough B (join F) := by
-    intro x y e
-    rcases nf x with ⟨v, xv, fx⟩ | ⟨a, t, lo, hi, xa, fx⟩ <;>
-      rcases nf y with ⟨w, yw, fy⟩ | ⟨b, s, ls, hs, yb, fy⟩
-    · have eq := pt_inj (congrArg Subtype.val (xv.symm.trans (e.trans yw)))
-      exact fx.trans (eq ▸ fy.symm)
-    · exact
-        (nonvertex b.val ⟨ls, hs⟩ v
-            (congrArg Subtype.val (yb.symm.trans (e.symm.trans xv)))).elim
-    · exact
-        (nonvertex a.val ⟨lo, hi⟩ w
-            (congrArg Subtype.val (xa.symm.trans (e.trans yw)))).elim
-    · have eq := arc_eq (congrArg Subtype.val (xa.symm.trans (e.trans yb))) ⟨lo, hi⟩
-      have ab : a = b := Subtype.ext eq.1; have ts : t = s := Subtype.ext eq.2; subst b
-      subst s; exact fx.trans fy.symm
-  let f := (joinQ F).lift B fac
-  have ev (v : dirSum F) : f (join F v) = B v :=
-    DFunLike.congr_fun ((joinQ F).lift_comp B fac) v
-  exact ⟨f, fun v ↦ ev (.inl ⟨v, ()⟩), fun e t ↦ ev (.inr ⟨e, t⟩)⟩
+      · subst t; exact (h e).1.trans (key (q.symm.trans (arc0 _))).symm
+      by_cases h1 : t = 1
+      · subst t; exact (h e).2.trans (key (q.symm.trans (arc1 _))).symm
+      obtain ⟨eb, ts⟩ := arc_eq q (open_t h0 h1)
+      obtain rfl := Subtype.ext eb; obtain rfl := Subtype.ext ts; rfl
+  have ev := DFunLike.congr_fun ((joinQ F).lift_comp (sew F a g) fac)
+  exact ⟨(joinQ F).lift (sew F a g) fac, fun v ↦ ev (.inl ⟨v, ()⟩), fun e t ↦ ev (.inr ⟨e, t⟩)⟩
 
 lemma covers (z : carrier F) : (∃ v, vertex F v = z) ∨ ∃ e t, segment F e t = z := by
   obtain ⟨⟨v, _⟩ | ⟨e, t⟩, h⟩ := (joinQ F).surjective z
