@@ -15,6 +15,7 @@ public import Mathlib.Topology.Algebra.Group.CompactOpen
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Tactic
+import MathlibExt.Topology.Homotopy.CirclePhase
 
 /-! # Homotopy classes of maps between product tori
 
@@ -280,29 +281,10 @@ theorem coeff_character (m : I →₀ ℤ) : coeff (character m) = m := by
 
 theorem hom_char (f : C(UnitAddTorus I, UnitAddCircle)) : f.Homotopic (character (coeff f)) := by
   obtain ⟨c, hc⟩ := (AddCircle.isAddQuotientCoveringMap_coe (1 : ℝ)).surjective (f 0)
-  refine ⟨{
-    toFun := fun z ↦ character (coeff f) z.2 +
-      (((1 - (z.1 : ℝ)) * (c + phase f z.2) : ℝ) : UnitAddCircle)
-    continuous_toFun := by fun_prop
-    map_zero_left := ?_
-    map_one_left := ?_ }⟩
-  · intro x; change _ + (↑((1 - (0 : ℝ)) * (c + phase f x)) : UnitAddCircle) = _
-    rw [sub_zero, one_mul, AddCircle.coe_add, hc, (represents f).2 x]; abel
-  · intro x; simp
-
-private lemma lift_diff {f g : C(UnitAddTorus I, UnitAddCircle)} (he : f.Homotopic g) :
-    ∃ u : C(UnitAddTorus I, ℝ), ∀ x, (u x : UnitAddCircle) = g x - f x := by
-  obtain ⟨h⟩ := he
-  let H : C(unitInterval × UnitAddTorus I, UnitAddCircle) :=
-    ⟨fun z ↦ h z - f z.2, h.continuous.sub (f.continuous.comp continuous_snd)⟩
-  have start (a : UnitAddTorus I) :
-      H (0, a) = ((↑) : ℝ → UnitAddCircle) ((0 : C(UnitAddTorus I, ℝ)) a) := by
-    change h (0, a) - f a = (↑(0 : ℝ) : UnitAddCircle)
-    rw [show h (0, a) = f a from h.map_zero_left a, sub_self]; rfl
-  let L := (AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy H 0 start
-  refine ⟨⟨fun x ↦ L (1, x), L.continuous.comp (continuous_const.prodMk continuous_id)⟩, fun x ↦ ?_⟩
-  exact (congrFun ((AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy_lifts H 0 start) (1, x)).trans
-    (congrArg (· - f x) (h.map_one_left x))
+  symm
+  refine (AddCircle.Phase.homotopic_iff ..).mpr ⟨.const _ c + phase f, fun x ↦ ?_⟩
+  change (↑(c + phase f x) : UnitAddCircle) = _
+  rw [AddCircle.coe_add, hc, (represents f).2 x]; abel
 
 /-- **Coordinate winding numbers classify circle-valued maps on a product torus.**
 
@@ -318,13 +300,12 @@ circle cover is Proposition 1.30, p. 60. -/
 theorem homotopic_iff (f g : C(UnitAddTorus I, UnitAddCircle)) :
     f.Homotopic g ↔ coeff f = coeff g := by
   constructor
-  · intro h; obtain ⟨v, hv⟩ := lift_diff h
+  · intro h; obtain ⟨v, hv⟩ := (AddCircle.Phase.homotopic_iff f g).mp h
     let u : C(UnitAddTorus I, ℝ) := phase f + v - .const _ (v 0)
     apply (unique (f := g) (m := coeff f) (u := u) ?_).1; constructor
     · change phase f 0 + v 0 - v 0 = 0; rw [(represents f).1]; abel
     · intro x; change _ = g 0 + character (coeff f) x + (↑(phase f x + v x - v 0) : UnitAddCircle)
-      rw [AddCircle.coe_sub, AddCircle.coe_add, hv, hv]
-      have hf := (represents f).2 x; abel_nf at *; grind
+      rw [AddCircle.coe_sub, AddCircle.coe_add, hv, hv, (represents f).2 x]; abel
   · intro h; exact (hom_char f).trans (h ▸ (hom_char g).symm)
 
 def axis (i : I) : Path (0 : UnitAddTorus I) 0 := by

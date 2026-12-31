@@ -13,6 +13,7 @@ public import Mathlib.Topology.Homotopy.Basic
 public import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Tactic
+import MathlibExt.Topology.Homotopy.CirclePhase
 
 /-! # Planar separation of diagonal torus antipodes
 
@@ -57,9 +58,7 @@ private lemma int_zero (n : ℤ) : modOne (n : ℝ) = 0 :=
 private lemma lift_exists (f : C(T, UnitAddCircle)) :
     ∃ F : C(V, ℝ), ∀ z, modOne (F z) = f (project z) := by
   let g := f.comp (⟨project, cproj⟩ : C(V, T))
-  obtain ⟨a, ha⟩ := (QuotientAddGroup.mk_surjective (g 0) : ∃ a, modOne a = g 0)
-  obtain ⟨F, h, _⟩ := cov.existsUnique_continuousMap_lifts g 0 a ha
-  exact ⟨F, fun z ↦ congrFun h.2 z⟩
+  exact (AddCircle.Phase.nullhomotopic_iff_lift g).mp ((id_nullhomotopic V).comp_right g)
 
 private lemma increment (F : C(V, ℝ)) (v : V) {a : UnitAddCircle}
     (h : ∀ z, modOne (F (z + v)) = modOne (F z) + a) (z : V) :
@@ -172,21 +171,20 @@ private lemma residual_lift (f : C(T, UnitAddCircle)) (hf : Equivariant f) :
   let m := (windings f).1
   let n := (windings f).2
   let g : C(V, ℝ) := F - linear m n
+  have hw : windings (character m n) = windings f := windings_character m n
+  have per (v : V) (hv : project v = 0) (eq : w (character m n) v hv = w f v hv)
+      (z : V) : g (z + v) = g z := by
+    change F (z + v) - linear m n (z + v) = F z - linear m n z
+    rw [period f F h v hv, period _ _ (proj_linear m n) v hv, eq, add_sub_add_right_eq_sub]
   have px : Periodic g e₁ := by
-    intro z; change F (z + e₁) - _ = F z - _
-    rw [period f F h e₁ proj_e₁]
-    change F z + (m : ℝ) - ((m : ℝ) * (z.1+1) + (n : ℝ) * (z.2+0)) = _
-    change _ = F z - ((m : ℝ) * z.1 + (n : ℝ) * z.2); ring
+    exact per e₁ proj_e₁ (congrArg Prod.fst hw)
   have py : Periodic g e₂ := by
-    intro z; change F (z + e₂) - _ = F z - _
-    rw [period f F h e₂ proj_e₂]
-    change F z + (n : ℝ) - ((m : ℝ) * (z.1+0) + (n : ℝ) * (z.2+1)) = _
-    change _ = F z - ((m : ℝ) * z.1 + (n : ℝ) * z.2); ring
+    exact per e₂ proj_e₂ (congrArg Prod.snd hw)
   have ph : Periodic g d := by
-    intro z; have e := half_increment hf F h z
-    change F (z+d) - F z = ((m : ℝ) + n)/2 at e
-    change F (z+d) - ((m : ℝ)*(z.1+1/2) + (n : ℝ)*(z.2+1/2)) =
-      F z - ((m : ℝ)*z.1 + (n : ℝ)*z.2); linarith
+    intro z
+    have hc := (character_equivariant_iff m n).mpr (odd_sum hf)
+    rw [ContinuousMap.sub_apply, ContinuousMap.sub_apply, sub_eq_sub_iff_sub_eq_sub,
+      half_increment hf F h, half_increment hc _ (proj_linear m n), hw]
   have fiber {u v : V} (hu : project u = project v) : g u = g v := by
     have diff {x y : ℝ} (eq : modOne x = modOne y) : ∃ k : ℤ, (k : ℝ) = x-y :=
       ints (show modOne x - modOne y = 0 from sub_eq_zero.mpr eq)
@@ -234,26 +232,15 @@ theorem straighten {f : C(T, UnitAddCircle)} (hf : Equivariant f) :
 private lemma windings_fixed {f g : C(T, UnitAddCircle)} (H : f.Homotopy g) :
     windings f = windings g := by
   obtain ⟨F, h⟩ := lift_exists f
-  let K : C(I × V, UnitAddCircle) :=
-    H.toContinuousMap.comp ((ContinuousMap.id I).prodMap ⟨project, cproj⟩)
-  have hk (z : V) : K (0, z) = modOne (F z) := (H.apply_zero (project z)).trans (h z).symm
-  let A := cov.liftHomotopy K F hk
-  have ha (t : I) (z : V) : modOne (A (t, z)) = H (t, project z) :=
-    congrFun (cov.liftHomotopy_lifts K F hk) (t, z)
-  let G : C(V, ℝ) := ⟨fun z ↦ A (1, z), A.continuous.comp (continuous_const.prodMk continuous_id)⟩
-  have hg (z : V) : modOne (G z) = g (project z) := (ha 1 z).trans (H.apply_one _)
+  obtain ⟨L, hL⟩ := (AddCircle.Phase.homotopic_iff f g).mp ⟨H⟩
+  let G := F + L.comp ⟨project, cproj⟩
+  have hg (z : V) : modOne (G z) = g (project z) := by
+    change modOne (F z) + (L (project z) : UnitAddCircle) = _
+    rw [h, hL, add_sub_cancel]
   have read (v : V) (hv : project v = 0) : w f v hv = w g v hv := by
     apply Int.cast_injective (α := ℝ); rw [calc_w f F h, calc_w g G hg]
-    let D (t : I) := A (t, v) - A (t, 0)
-    have cD : Continuous D := (A.continuous.comp (continuous_id.prodMk continuous_const)).sub
-      (A.continuous.comp (continuous_id.prodMk continuous_const))
-    have eq (t : I) : modOne (D t) = 0 := by
-      change modOne (A (t, v)) - modOne (A (t, 0)) = 0
-      rw [ha, ha, hv, show project 0 = 0 from rfl, sub_self]
-    have e := cov.const_of_comp cD (fun t u ↦ (eq t).trans (eq u).symm) 0 1
-    change A (0, v) - A (0, 0) = G v - G 0 at e
-    have e₀ (z : V) : A (0, z) = F z := cov.liftHomotopy_zero K F hk z
-    simpa only [e₀] using e
+    change _ = (F v + L (project v)) - (F 0 + L (project 0))
+    rw [hv, show project 0 = 0 from rfl, add_sub_add_right_eq_sub]
   exact Prod.ext (read e₁ proj_e₁) (read e₂ proj_e₂)
 
 /-- **Antipodal torus phases are classified by two winding numbers.**
