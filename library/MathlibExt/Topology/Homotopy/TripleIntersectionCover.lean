@@ -55,34 +55,23 @@ private lemma binary {A B : Set X} (oa : IsOpen A) (ob : IsOpen B)
     cases i
     · exact (eqv B subset_union_right).toHomotopyEquiv.simplyConnectedSpace_iff.mpr sb
     · exact (eqv A subset_union_left).toHomotopyEquiv.simplyConnectedSpace_iff.mpr sa
-  have ov (i j : Bool) : IsPathConnected ((U i : Set Y) ∩ U j) := by
+  have ov (i j : Bool) (hne : i ≠ j) : IsPathConnected ((U i : Set Y) ∩ U j) := by
     have hab := inter.preimage_coe (inter_subset_left.trans subset_union_left : A ∩ B ⊆ A ∪ B)
-    cases i <;> cases j
-    · rw [inter_self]
-      exact (show IsSimplyConnected (U false : Set Y) from ss false).isPathConnected
+    cases i <;> cases j <;> try contradiction
     · rw [inter_comm]; exact hab
     · exact hab
-    · rw [inter_self]
-      exact (show IsSimplyConnected (U true : Set Y) from ss true).isPathConnected
   have cover : IsOpenCover U := by
-    apply IsOpenCover.mk; apply top_unique; intro y _
-    rcases y.property with hy | hy
-    · exact Opens.mem_iSup.mpr ⟨true, hy⟩
-    · exact Opens.mem_iSup.mpr ⟨false, hy⟩
+    rw [IsOpenCover, iSup_bool_eq]
+    exact top_unique fun y _ ↦ y.property
   obtain ⟨z, za, zb⟩ := inter.nonempty
   let x : Y := ⟨z, Or.inl za⟩
   have hx (i : Bool) : x ∈ U i := by cases i <;> assumption
-  apply based_trivial x
-  intro g
-  obtain ⟨w, rfl⟩ := FundamentalGroup.vanKampen_surjective U hx cover (fun i j _ => ov i j) g
-  let lift : (Monoid.CoprodI (fun i ↦ FundamentalGroup (U i) ⟨x, hx i⟩)) →* FundamentalGroup Y x :=
-    Monoid.CoprodI.lift (fun i ↦ FundamentalGroup.map (ContinuousMap.subtypeVal _) ⟨x, hx i⟩)
-  change lift w = 1
-  induction w using Monoid.CoprodI.induction_left with
-  | one => exact map_one _
-  | @mul i c w ih =>
-    have := ss i
-    rw [Subsingleton.elim c 1, map_one, one_mul]; exact ih
+  refine based_trivial x fun g ↦ (Subgroup.eq_bot_iff_forall ⊤).mp ?_ g (Subgroup.mem_top g)
+  erw [← MonoidHom.range_eq_top.mpr (FundamentalGroup.vanKampen_surjective U hx cover ov),
+    Monoid.CoprodI.range_eq_iSup, iSup_eq_bot]
+  intro i
+  have := ss i
+  exact MonoidHom.range_eq_bot_iff.mpr (Subsingleton.elim ..)
 
 private lemma attached_paths {B : Set X} (hb : IsPathConnected B) (V : ι → Set X)
     (piece : ∀ i, (V i).Nonempty → IsPathConnected (V i) ∧ (B ∩ V i).Nonempty) :

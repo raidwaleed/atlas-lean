@@ -156,7 +156,6 @@ private lemma rim_vertex (z : outer) (hz : z.val = vertex) (t : I) : family (t,z
 
 
 private lemma onto_outer (b : outer) : Surjective (map (ContinuousMap.subtypeVal outer) b) := by
-  classical
   have : ContractibleSpace (ball (0 : Fin 2 → ℝ) 1) := Metric.contractibleSpace_ball zero_lt_one
   have hfc : ContractibleSpace face := open_face.some.symm.contractibleSpace
   let W : Bool → Opens (Quotient poles) := fun i ↦ cond i
@@ -165,37 +164,22 @@ private lemma onto_outer (b : outer) : Surjective (map (ContinuousMap.subtypeVal
   obtain ⟨x,hx⟩ := overlap_conn.nonempty
   have mem (i) : x ∈ W i := by cases i; exacts [hx.1,hx.2]
   have cover : IsOpenCover W := by
-    apply IsOpenCover.mk; ext y
-    simp only [Opens.coe_iSup, mem_iUnion, SetLike.mem_coe, Bool.exists_bool, Opens.coe_top,
-      mem_univ, iff_true]
-    change y ∈ outer ∨ y ∈ face
-    by_cases h : y ∈ outer
-    · exact Or.inl h
-    · right; change y ∉ range meridian; rintro ⟨a,rfl⟩; exact h (edge_in a)
-  have pc (i j) : IsPathConnected ((W i : Set (Quotient poles)) ∩ W j) := by
-    cases i <;> cases j <;> dsimp [W] <;> try rw [inter_self]
-    exacts [outer_conn, overlap_conn, inter_comm outer face ▸ overlap_conn,
-      isPathConnected_iff_pathConnectedSpace.mpr (inferInstanceAs (PathConnectedSpace face))]
+    rw [IsOpenCover, iSup_bool_eq]
+    apply top_unique
+    intro y _
+    change y ∉ range meridian ∨ y ∈ outer
+    exact imp_iff_not_or.mp (by rintro ⟨a, rfl⟩; exact edge_in a)
+  have pc (i j) (hne : i ≠ j) : IsPathConnected ((W i : Set (Quotient poles)) ∩ W j) := by
+    cases i <;> cases j <;> try contradiction
+    · exact overlap_conn
+    · rw [inter_comm]; exact overlap_conn
   let a : outer := ⟨x,hx.1⟩
   let l := map (ContinuousMap.subtypeVal outer) a
-  let inc (i : Bool) : FundamentalGroup (W i) ⟨x,mem i⟩ →* FundamentalGroup _ x :=
-    map (ContinuousMap.subtypeVal (W i : Set (Quotient poles))) (⟨x,mem i⟩ : W i)
-  let factor : ∀ i, FundamentalGroup (W i) ⟨x,mem i⟩ →* FundamentalGroup outer a
-    | false => MonoidHom.id _
-    | true => 1
-  have fac : l.comp (Monoid.CoprodI.lift factor) = Monoid.CoprodI.lift inc := by
-    apply Monoid.CoprodI.ext_hom; intro i; ext1 q
-    change l (Monoid.CoprodI.lift factor (.of q)) = Monoid.CoprodI.lift inc (.of q)
-    rw [Monoid.CoprodI.lift_of,Monoid.CoprodI.lift_of]; cases i
-    · rfl
-    · have : Subsingleton (FundamentalGroup (W true) ⟨x,mem true⟩) :=
-        inferInstanceAs (Subsingleton (FundamentalGroup face ⟨x,hx.2⟩))
-      change l 1 = inc true q
-      exact l.map_one.trans
-        ((congrArg (inc true) (Subsingleton.elim q 1)).trans (inc true).map_one).symm
-  have onto : Surjective l := fun p ↦ by
-    obtain ⟨z,hz⟩ := vanKampen_surjective W mem cover (fun i j _ ↦ pc i j) p
-    exact ⟨Monoid.CoprodI.lift factor z,(DFunLike.congr_fun fac z).trans hz⟩
+  have h := MonoidHom.range_eq_top.mpr (vanKampen_surjective W mem cover pc)
+  have hf : (map (ContinuousMap.subtypeVal face) (⟨x, hx.2⟩ : face)).range = ⊥ :=
+    MonoidHom.range_eq_bot_iff.mpr (Subsingleton.elim ..)
+  erw [Monoid.CoprodI.range_eq_iSup, iSup_bool_eq, hf, bot_sup_eq] at h
+  have onto : Surjective l := MonoidHom.range_eq_top.mp h
   let := isPathConnected_iff_pathConnectedSpace.mp outer_conn
   let path := PathConnectedSpace.somePath a b
   let H := fundamentalGroupMulEquivOfPath (path.map continuous_subtype_val)
