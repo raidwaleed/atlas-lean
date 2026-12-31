@@ -12,11 +12,11 @@ $$
 
 A rectangle $I \times J$ corresponds to the pair $(I, J)$, independent rectangles to disjoint pairs, a vertical line at $x$ to the point $x$ on the line of the first
 intervals, and a horizontal line at $y$ to the point $y$ on the line of the second ones. So the bound $2\nu$ for the transversals of
-[separated 2-intervals](transversals-of-separated-2-intervals.md) cannot be improved for any $\nu$.
+[separated 2-intervals](gap-matchings-for-separated-pairs-and-derived-variants.md) cannot be improved for any $\nu$.
 
 ## Depends on
 
-- [Transversals of separated 2-intervals](transversals-of-separated-2-intervals.md), for the bound that is compared
+- [Transversals of separated 2-intervals](gap-matchings-for-separated-pairs-and-derived-variants.md), for the bound that is compared
 
 ## Proof depends on
 

@@ -17,7 +17,7 @@ Every such family is met by at most $m - 1$ vertical and at most $m - 1$ horizon
 
 ## Proof depends on
 
-- [Transversals of separated 2-intervals](../../../convex-geometry/combinatorial-convexity/transversals-of-separated-2-intervals.md), for the upper bound
+- [Transversals of separated 2-intervals](../../../convex-geometry/combinatorial-convexity/gap-matchings-for-separated-pairs-and-derived-variants.md), for the upper bound
 - [Families of rectangles that need twice as many lines as they have independent members](../../../convex-geometry/combinatorial-convexity/rectangles-that-need-two-lines-for-each-independent-one.md), for the lower bound
 
 ## Expansion
