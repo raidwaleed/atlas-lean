@@ -525,8 +525,6 @@ private abbrev S (a b c : ℕ) := Fin (a + b + c + 1)
 
 private def ix {L : ℕ} (j : ℕ) : Fin (L + 1) := ⟨min j L, by omega⟩
 
-private lemma ix_val {L j} (h : j ≤ L) : (ix (L := L) j).val = j := min_eq_left h
-
 private abbrev ok (a b c : ℕ) := 0 < a + b ∧ 0 < a + c ∧ 0 < b + c
 
 private def zpos (a b c : ℕ) := if c = 0 then a else a + b + c

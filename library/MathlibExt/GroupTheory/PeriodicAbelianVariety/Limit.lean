@@ -117,16 +117,6 @@ public theorem nonabelian : ∃ a b : F ⧸ D.killed, a * b ≠ b * a := by
   obtain ⟨i, hi⟩ := (D.comm_iff _ _).mp he
   exact (D.level i).nc (by simpa only [Marked.eval, pairMap_first, pairMap_second] using hi)
 
-/-- Every element of the limit of a marked tower has finite order. -/
-private theorem periodic : IsMulTorsion (F ⧸ D.killed) := by
-  intro x
-  obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective D.killed x
-  obtain ⟨i, hi⟩ := D.eventual_torsion w
-  obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp hi
-  refine isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, ?_⟩
-  rw [← map_pow]
-  exact (D.eq_one _).mpr ⟨i, by rwa [map_pow]⟩
-
 /-- In the limit of a marked tower, a marker on a noncommuting pair with label from two to
 eight and tail `1` or `y` satisfies the labelled power relation and does not commute with the
 input commutator. -/

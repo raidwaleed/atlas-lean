@@ -395,9 +395,6 @@ theorem wp_nsmul (n : ℕ) (e : Fin s → ℤ) : wp u (n • e) = wp u e ^ n := 
   | zero => simp [wp_zero]
   | succ n ih => rw [succ_nsmul, wp_add, ih, pow_succ]
 
-private theorem wp_neg (e : Fin s → ℤ) : wp u (-e) = (wp u e)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← wp_add, neg_add_cancel, wp_zero]
-
 private theorem mat_add (e f : Fin s → ℤ) : mat ρ u (e + f) = mat ρ u e * mat ρ u f := by
   simp [mat, wp_add]
 
