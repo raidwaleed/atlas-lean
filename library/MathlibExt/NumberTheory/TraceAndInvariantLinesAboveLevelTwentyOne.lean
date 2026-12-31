@@ -104,82 +104,65 @@ private lemma unitCount {p : ℕ} (P : p.Prime) (odd : p ≠ 2) (a : ℤ) (A : (
   · rw [Set.ncard_eq_zero]; apply Set.eq_empty_iff_forall_notMem.mpr; intro x X; apply H;
     use j x; change x ^ 2 = (a : ZMod n) at X; rw [← sq]; simpa using (congrArg j X).symm
 
+/-- Let `a`, `b`, `c` be positive and `n = c * (b * a)`. If every residue in `T` modulo `n`
+has least nonnegative representative divisible by `c`, and for every natural `y`, `c * y` lies
+in `T` exactly when `y` modulo `a` lies in `S`, then `T` has `b * S.ncard` elements. -/
+private lemma ncardScaledLifts {a b c n : ℕ} (A : 0 < a) (B : 0 < b) (C : 0 < c)
+    (N : n = c * (b * a)) (S : Set (ZMod a)) (T : Set (ZMod n))
+    (div : ∀ x ∈ T, c ∣ x.val) (mem : ∀ y : ℕ, (↑(c * y) : ZMod n) ∈ T ↔ (y : ZMod a) ∈ S) :
+    T.ncard = b * S.ncard := by
+  let na : NeZero a := ⟨A.ne'⟩
+  let nn : NeZero n := ⟨(N.symm ▸ Nat.mul_pos C (Nat.mul_pos B A)).ne'⟩
+  let f (s : Fin b × ZMod a) : ZMod n := ↑(c * (s.2.val + a * s.1.val))
+  have val (s) : (f s).val = c * (s.2.val + a * s.1.val) := by
+    apply ZMod.val_natCast_of_lt
+    rw [N]
+    exact Nat.mul_lt_mul_of_pos_left (finProdFinEquiv (s.1, ⟨s.2.val, s.2.val_lt⟩)).isLt C
+  have count : ((Set.univ : Set (Fin b)) ×ˢ S).ncard = T.ncard := by
+    refine Set.ncard_congr (fun s _ ↦ f s) ?_ ?_ ?_
+    · intro s hs
+      apply (mem _).mpr
+      rw [Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero, ZMod.natCast_zmod_val]
+      exact hs.2
+    · intro s t _ _ h
+      have e := congrArg ZMod.val h
+      rw [val, val] at e
+      have eq : (s.2, s.1.val) = (t.2, t.1.val) :=
+        (Nat.residueClassesEquiv a).symm.injective (Nat.eq_of_mul_eq_mul_left C e)
+      exact Prod.ext (Fin.ext (congrArg Prod.snd eq)) (congrArg Prod.fst eq)
+    · intro x hx
+      obtain ⟨y, hy⟩ := div x hx
+      have lt := x.val_lt
+      rw [hy, N] at lt
+      have bound := (Nat.div_lt_iff_lt_mul A).mpr (Nat.lt_of_mul_lt_mul_left lt)
+      refine ⟨(⟨y / a, bound⟩, ↑y), ⟨Set.mem_univ _, (mem y).mp ?_⟩, ZMod.val_injective n ?_⟩
+      · rwa [← hy, ZMod.natCast_zmod_val]
+      · rw [val, hy, ZMod.val_natCast, Nat.mod_add_div]
+  rwa [Set.ncard_prod, Set.ncard_univ, Nat.card_fin, eq_comm] at count
+
 private lemma doubleStep (p d : ℕ) (P : p.Prime) (D : 0 < d) (A : ℤ) :
     (roots (p ^ 2 * d) ((p : ℤ) ^ 2 * A)).ncard = p * (roots d A).ncard := by
-  classical
-  let np : NeZero p := ⟨P.ne_zero⟩; let nd : NeZero d := ⟨D.ne'⟩; let n := p ^ 2 * d;
-  let nn : NeZero n := ⟨(Nat.mul_pos (pow_pos P.pos _) D).ne'⟩
-  let f (s : Fin p × roots d A) : ZMod n := ((p * (s.2.val.val + d * s.1.val) : ℕ) : ZMod n)
-  have small (s : Fin p × roots d A) : p * (s.2.val.val + d * s.1.val) < n := by
-    have h := s.2.val.val_lt; have L := Nat.mul_le_mul_left d s.1.isLt;
-    rw [Nat.mul_succ] at L; have e : s.2.val.val + d * s.1.val < d * p := by omega
-    exact (show p * (d * p) = n by dsimp [n]; ring) ▸ Nat.mul_lt_mul_of_pos_left e P.pos
-  have val (s) : (f s).val = p * (s.2.val.val + d * s.1.val) := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (small _)]
-  have root (s) : f s ∈ roots n ((p : ℤ) ^ 2 * A) := by
-    have h : (d : ℤ) ∣ A - (s.2.val.val : ℤ) ^ 2 :=
-      Int.modEq_iff_dvd.mp
-        ((ZMod.intCast_eq_intCast_iff ..).mp
-          (by push_cast; rw [ZMod.natCast_zmod_val]; exact s.2.property))
-    obtain ⟨u, U⟩ := h; change (f s) ^ 2 = (_ : ZMod n); dsimp [f]; push_cast
-    have T : (n : ℤ) ∣ (p : ℤ) ^ 2 * A - ((p : ℤ) * (s.2.val.val + d * s.1.val)) ^ 2 :=
-      ⟨u - 2 * s.2.val.val * s.1.val - (d : ℤ) * s.1.val ^ 2, by
-        dsimp [n];
-        linear_combination (p : ℤ) ^ 2 * U⟩
-    simpa only [Int.cast_pow, Int.cast_mul, Int.cast_add, Int.cast_natCast] using
-      (ZMod.intCast_eq_intCast_iff ..).mpr (Int.modEq_iff_dvd.mpr T)
-  let g (s : Fin p × roots d A) : roots n ((p : ℤ) ^ 2 * A) := ⟨f s, root s⟩
-  have inj : Function.Injective g := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ H;
-    have E := congrArg (fun z : roots n ((p : ℤ) ^ 2 * A) ↦ z.val.val) H;
-    change (f _).val = (f _).val at E; rw [val, val] at E;
-    have V := Nat.eq_of_mul_eq_mul_left P.pos E
-    obtain X : x.val = y.val :=
-      ZMod.val_injective d
-        (by
-          have T := congrArg (· % d) V;
-          simpa [Nat.mod_eq_of_lt x.val.val_lt, Nat.mod_eq_of_lt y.val.val_lt] using T)
-    apply
-      Prod.ext (Fin.ext (Nat.eq_of_mul_eq_mul_left D (Nat.add_left_cancel (X ▸ V))))
-        (Subtype.ext X)
-  have onto : Function.Surjective g := by
-    rintro ⟨x, X⟩;
-    let modp : ZMod n →+* ZMod p :=
-      ZMod.castHom (show p ∣ n from ⟨p * d, by dsimp [n]; ring⟩) (ZMod p)
-    have pr : Fact p.Prime := ⟨P⟩; have E := congrArg modp X;
-    change modp (x ^ 2) = modp (((p : ℤ) ^ 2 * A : ℤ) : ZMod n) at E;
+  let n := p ^ 2 * d
+  have N : n = p * (p * d) := by rw [← mul_assoc, ← sq]
+  refine ncardScaledLifts D P.pos P.pos N _ _ ?_ ?_
+  · intro x X
+    let modp := ZMod.castHom (show p ∣ n from ⟨p * d, N⟩) (ZMod p)
+    have pr : Fact p.Prime := ⟨P⟩
+    have E := congrArg modp X
+    change modp (x ^ 2) = modp (((p : ℤ) ^ 2 * A : ℤ) : ZMod n) at E
     rw [map_pow, map_intCast, Int.cast_mul, Int.cast_pow, Int.cast_natCast, ZMod.natCast_self,
       zero_pow (by decide : 2 ≠ 0), zero_mul] at E
-    have q0 : modp x = 0 := (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp E;
-    have div : p ∣ x.val :=
-      (ZMod.natCast_eq_zero_iff ..).mp
-        (by rw [← ZMod.natCast_zmod_val x] at q0; rw [map_natCast] at q0; exact q0)
-    obtain ⟨y, Y⟩ := div; have I := x.val_lt;
-    rw [Y, show n = p * (d * p) by dsimp [n]; ring] at I;
-    have small := Nat.lt_of_mul_lt_mul_left I
-    let z : ZMod d := y;
-    have Z : z ∈ roots d A := by
-      have K :=
-        Int.modEq_iff_dvd.mp
-          ((ZMod.intCast_eq_intCast_iff ((x.val : ℤ) ^ 2) ((p : ℤ) ^ 2 * A) n).mp
-            (by
-              push_cast; rw [ZMod.natCast_zmod_val];
-              simpa only [roots, Set.mem_ofPred_eq, Int.cast_mul, Int.cast_pow,
-                Int.cast_natCast] using X));
-      obtain ⟨c, C⟩ := K; rw [Y] at C; dsimp only [n] at C; push_cast at C
-      have U : A - (y : ℤ) ^ 2 = d * c := by
-        apply mul_left_cancel₀ (pow_ne_zero 2 (by exact_mod_cast P.ne_zero : (p : ℤ) ≠ 0));
-        linear_combination C
-      have rel :=
-        (ZMod.intCast_eq_intCast_iff ((y : ℤ) ^ 2) A d).mpr (Int.modEq_iff_dvd.mpr ⟨c, U⟩);
-      simpa [z, roots] using rel
-    refine
-      ⟨(⟨y / d, (Nat.div_lt_iff_lt_mul D).mpr (by simpa [Nat.mul_comm] using small)⟩, ⟨z, Z⟩),
-        Subtype.ext (ZMod.val_injective n ?_)⟩;
-    change (f _).val = _; rw [val, Y]; change p * ((y : ZMod d).val + d * (y / d)) = p * y;
-    rw [ZMod.val_natCast, Nat.mod_add_div]
-  rw [← Nat.card_coe_set_eq, Nat.card_congr (Equiv.ofBijective g ⟨inj, onto⟩).symm,
-    Nat.card_prod, Nat.card_fin, Nat.card_coe_set_eq]
+    have q0 : modp x = 0 := (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp E
+    let nn : NeZero n := ⟨(Nat.mul_pos (pow_pos P.pos _) D).ne'⟩
+    exact (ZMod.natCast_eq_zero_iff ..).mp (by rw [ZMod.natCast_val]; exact q0)
+  · intro y
+    change (↑(p * y) : ZMod (p ^ 2 * d)) ^ 2 = ↑((p : ℤ) ^ 2 * A) ↔ (y : ZMod d) ^ 2 = ↑A
+    have h := Int.ModEq.mul_left_cancel_iff' (a := (y : ℤ) ^ 2) (b := A) (m := (d : ℤ))
+      (pow_ne_zero 2 (by exact_mod_cast P.ne_zero : (p : ℤ) ≠ 0))
+    rw [← Nat.cast_pow, ← Nat.cast_mul, ← ZMod.intCast_eq_intCast_iff,
+      ← ZMod.intCast_eq_intCast_iff] at h
+    simpa only [Nat.cast_mul, Nat.cast_pow, Int.cast_mul, Int.cast_pow, Int.cast_natCast,
+      mul_pow] using h
 
 private lemma recursion (p : ℕ) (P : p.Prime) (s n : ℕ) (a : ℤ) :
     (roots (p ^ (2 * s + n)) ((p : ℤ) ^ (2 * s) * a)).ncard =
@@ -288,26 +271,13 @@ private lemma count3 {k t : ℕ} (_K : 0 < k) (T : t % 21 = 20) :
 private lemma squareCRT {m n : ℕ} (C : m.Coprime n) (a : ℤ) :
     (roots (m * n) a).ncard = (roots m a).ncard * (roots n a).ncard := by
   let e := ZMod.chineseRemainder C
-  have iso : roots (m * n) a ≃ roots m a × roots n a :=
-    { toFun := fun x ↦
-        (⟨(e x.val).1, by
-            change (e x.val).1 ^ 2 = (a : ZMod m);
-            have H := congrArg e x.property; rw [map_pow, map_intCast] at H;
-            exact congrArg Prod.fst H⟩,
-          ⟨(e x.val).2, by
-            change (e x.val).2 ^ 2 = (a : ZMod n);
-            have H := congrArg e x.property; rw [map_pow, map_intCast] at H;
-            exact congrArg Prod.snd H⟩)
-      invFun := fun (x, y) ↦
-        ⟨e.symm (x, y), by
-          apply e.injective; rw [map_pow, map_intCast, e.apply_symm_apply];
-          exact Prod.ext x.property y.property⟩
-      left_inv := fun _ ↦ Subtype.ext (e.symm_apply_apply _)
-      right_inv := fun ⟨_, _⟩ ↦
-        Prod.ext (Subtype.ext (congrArg Prod.fst (e.apply_symm_apply _)))
-          (Subtype.ext (congrArg Prod.snd (e.apply_symm_apply _))) }
-  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, Nat.card_congr iso,
-    Nat.card_prod]
+  have preimage : roots (m * n) a = e ⁻¹' (roots m a ×ˢ roots n a) := by
+    ext x
+    change x ^ 2 = (a : ZMod (m * n)) ↔ _
+    rw [← e.injective.eq_iff, map_pow, map_intCast, Prod.ext_iff]
+    rfl
+  rw [preimage, Set.ncard_preimage_of_injective_subset_range e.injective
+    (by rw [e.surjective.range_eq]; exact Set.subset_univ _), Set.ncard_prod]
 
 private lemma count7 {k t : ℕ} (K : 0 < k) (T : t % 21 = 20) :
     (roots (7 ^ k) ((t : ℤ) ^ 2 - 4)).ncard = 2 := by
@@ -320,29 +290,11 @@ private lemma count7 {k t : ℕ} (K : 0 < k) (T : t % 21 = 20) :
 
 private lemma lifts {a b : ℕ} (A : 0 < a) (B : 0 < b) (u : ZMod a) :
     ({x : ZMod (a * b) | ZMod.castHom (dvd_mul_right a b) (ZMod a) x = u}).ncard = b := by
-  let na : NeZero a := ⟨A.ne'⟩; let nab : NeZero (a * b) := ⟨(Nat.mul_pos A B).ne'⟩
-  let f (i : Fin b) : ZMod (a * b) := ((u.val + a * i.val : ℕ) : ZMod (a * b))
-  have fv (i : Fin b) : (f i).val = u.val + a * i.val := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt]; have h := u.val_lt;
-    have t := Nat.mul_le_mul_left a (show i.val + 1 ≤ b from i.isLt); rw [Nat.mul_succ] at t;
-    omega
-  have inj : Function.Injective f := by
-    intro i j H; have t := congrArg ZMod.val H;
-    rw [fv, fv] at t; apply Fin.ext; exact Nat.eq_of_mul_eq_mul_left A (Nat.add_left_cancel t)
-  have ran :
-    Set.range f = {x : ZMod (a * b) | ZMod.castHom (dvd_mul_right a b) (ZMod a) x = u} := by
-    ext x; constructor
-    · rintro ⟨i, rfl⟩; change ZMod.castHom _ _ ((u.val + a * i.val : ℕ) : ZMod (a * b)) = u;
-      rw [map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero,
-        ZMod.natCast_zmod_val]
-    · intro h; change ZMod.castHom _ _ x = u at h; have E := congrArg ZMod.val h;
-      rw [← ZMod.natCast_zmod_val x, map_natCast, ZMod.val_natCast] at E
-      have bound : x.val / a < b :=
-        (Nat.div_lt_iff_lt_mul A).mpr (by simpa only [mul_comm b a] using x.val_lt)
-      refine ⟨⟨x.val / a, bound⟩, ZMod.val_injective _ ?_⟩; rw [fv, ← E];
-      exact Nat.mod_add_div ..
-  rw [← ran, ← Nat.card_coe_set_eq, Nat.card_congr (Equiv.ofInjective f inj).symm,
-    Nat.card_fin]
+  have N : a * b = 1 * (b * a) := by rw [one_mul, mul_comm]
+  rw [ncardScaledLifts A B Nat.one_pos N {u} _ (fun _ _ ↦ one_dvd _) ?_,
+    Set.ncard_singleton, mul_one]
+  intro y
+  rw [one_mul, Set.mem_ofPred_eq, map_natCast, Set.mem_singleton_iff]
 
 private abbrev vec (R : Type*) :=
   Fin 2 → R
