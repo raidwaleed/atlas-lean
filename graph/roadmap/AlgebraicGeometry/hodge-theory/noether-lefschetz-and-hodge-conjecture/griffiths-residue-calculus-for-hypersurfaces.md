@@ -1,12 +1,12 @@
 # Griffiths residue calculus for smooth projective hypersurfaces
 
-For a smooth hypersurface $X = \{F = 0\} \subset \mathbb{CP}^{n+1}$ of degree $d \ge 1$, the Poincaré residue identifies the primitive Hodge group $H^{n-q, q}_{\mathrm{prim}}(X)$ with the graded component $(R_F)_{(q+1)d - n - 2}$ of the Jacobian ring $R_F = \mathbb{C}[x_0, \dots, x_{n+1}]/J_F$, and translates the infinitesimal variation of Hodge structure into polynomial multiplication.
+For a smooth hypersurface $X = \{F = 0\} \subset \mathbb{CP}^{n+1}$ of degree $d \ge 1$, the $(n-q,q)$ component of the cohomological Poincaré residue identifies the primitive Hodge group $H^{n-q, q}_{\mathrm{prim}}(X)$ with the graded component $(R_F)_{(q+1)d - n - 2}$ of the Jacobian ring $R_F = \mathbb{C}[x_0, \dots, x_{n+1}]/J_F$, and translates the infinitesimal variation of Hodge structure into polynomial multiplication.
 
 Let $n \ge 1$, $d \ge 1$, and let $X = \{F = 0\} \subset \mathbb{CP}^{n+1}$ be a smooth complex projective hypersurface defined by a homogeneous polynomial $F \in S_d = \mathbb{C}[x_0, \dots, x_{n+1}]_d$. Let $J_F = (\partial F / \partial x_0, \dots, \partial F / \partial x_{n+1}) \subset S$ be the Jacobian ideal of $F$, and let $R_F = S / J_F = \bigoplus_{m \ge 0} (R_F)_m$ be the **Jacobian ring** (which vanishes for $d = 1$, and for $d \ge 2$ is an Artinian Gorenstein graded algebra with socle in degree $(n + 2)(d - 2)$). Let $\Omega = \sum_{j=0}^{n+1} (-1)^j x_j\, dx_0 \wedge \cdots \wedge \widehat{dx_j} \wedge \cdots \wedge dx_{n+1}$.
 
 **Theorem (Griffiths 1969, Theorem 8.3; Carlson–Griffiths 1980).**
 
-1. **Residue isomorphism.** For every $0 \le q \le n$, sending a homogeneous polynomial $A \in S_{(q+1)d - n - 2}$ to the Poincaré residue of the rational $(n+1)$-form $A\,\Omega / F^{q+1}$ on $\mathbb{CP}^{n+1} \setminus X$ induces a canonical isomorphism
+1. **Residue isomorphism.** For every $0 \le q \le n$, sending a homogeneous polynomial $A \in S_{(q+1)d - n - 2}$ to the $(n-q,q)$ component of the cohomological Poincaré residue of the rational $(n+1)$-form $A\,\Omega / F^{q+1}$ on $\mathbb{CP}^{n+1} \setminus X$ induces a canonical isomorphism
 
 $$\lambda_q : (R_F)_{(q+1)d - n - 2} \xrightarrow{\;\sim\;} H^{n-q, q}_{\mathrm{prim}}(X),$$
 
