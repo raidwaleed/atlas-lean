@@ -33,9 +33,11 @@ is a separate deterministic result.
 
 ## Expansion
 
-The link between the recursion and the projected solution requires identifying
-the trace observation's matrix and reward column, checking strict negativity in
-parameter space, and identifying the zero of the limiting mean.
+The proof only combines the pages listed under Proof depends on: it identifies
+the matrix and the reward column of the trace observation, checks the strict
+negativity in parameter space and identifies the zero of the limiting mean. No
+further steps need pages. It remains to compare the statement with Theorem 1 of
+the paper cited below.
 
 ## Depends on
 
