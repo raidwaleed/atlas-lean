@@ -13,6 +13,7 @@ import Mathlib.NumberTheory.PrimeCounting
 import Batteries.Util.ProofWanted
 import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstant
 import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantUpperBoundDlVP1899Holds
+import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantUpperBoundMTY2022Holds
 
 /-!
 # Optimization Problem 8a: classical zero-free region constant
@@ -59,11 +60,6 @@ def upperBound_JK2014 : Prop :=
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
 def upperBound_MT2014 : Prop :=
   classicalZeroFreeRegionConstant ≤ 5.5666305
-
-/-- The statement that `C₈ ≤ 5.558691`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def upperBound_MTY2022 : Prop :=
-  classicalZeroFreeRegionConstant ≤ 5.558691
 
 /-- The statement that `C₈ ≤ 4.896`. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
@@ -249,18 +245,6 @@ Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riem
 Res. Number Theory 10 (2024), no. 1, paper no. 11, https://doi.org/10.1007/s40993-023-00498-y.
 -/
 theorem_wanted upperBound_MT2014_holds : upperBound_MT2014
-
-/--
-The statement that `classicalZeroFreeRegionConstant ≤ 5.558691` (`upperBound_MTY2022`).
-
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
-
-Source: M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann
-zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
-https://doi.org/10.1007/s40993-023-00498-y.
--/
-theorem_wanted upperBound_MTY2022_holds : upperBound_MTY2022
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 4.896` (`upperBound_BTY2026`).
