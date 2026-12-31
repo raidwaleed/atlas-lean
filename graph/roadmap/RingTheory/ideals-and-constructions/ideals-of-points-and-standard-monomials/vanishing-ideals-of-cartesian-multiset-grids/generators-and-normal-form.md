@@ -22,10 +22,6 @@ For every polynomial $f$ its remainder modulo this ideal with exponents $u_i<d_i
 - [A linearly independent family is no larger than a finite spanning set](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
-## Expansion
-
-Each coordinate polynomial lies in every point ideal. Bounded monomials span the quotient by the generated ideal, with at most the product of the $d_i$ elements. Compare the surjection onto the grid quotient of that same dimension. Equality of the ideals and independence of the bounded classes give the uniqueness and membership assertions.
-
 ## Sources
 
 - G. Kós and L. Rónyai, [*Alon’s Nullstellensatz for multisets*](https://arxiv.org/pdf/1008.2901v2), arXiv:1008.2901v2 (23 September 2011), §1, inclusion (4), Theorem 1 and Remark 2, p. 3; §2, proof on p. 5. Published in *Combinatorica* 32 (2012), 589–605.

@@ -16,10 +16,6 @@ Over a field $F$, let $S$ be a Cartesian multiset grid in $n\geq1$ variables, wi
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md)
 
-## Expansion
-
-Each replacement of a pure power in a monomial produces only smaller monomials for the chosen order. A leading monomial not divisible by any of the pure leading powers would survive reduction, contradicting the zero remainder.
-
 ## Sources
 
 - G. Kós and L. Rónyai, [*Alon’s Nullstellensatz for multisets*](https://arxiv.org/pdf/1008.2901v2), arXiv:1008.2901v2 (23 September 2011), §1, Corollary 3, p. 3, and its proof in §2 on p. 5. Published in *Combinatorica* 32 (2012), 589–605.

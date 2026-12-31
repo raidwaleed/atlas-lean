@@ -19,10 +19,6 @@ $$\sum_{s\in S}\prod_{i=1}^n m_i(s_i)=\prod_{i=1}^n d_i,\qquad d_i=\sum_{a\in S_
 - [A shifted monomial basis for the quotient at one point](local-quotient-basis.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
-## Expansion
-
-Apply the Chinese remainder isomorphism to the pairwise comaximal point ideals. For the dimension calculation assemble the local bases in the finite product and distribute the product of sums over the Cartesian support.
-
 ## Sources
 
 - G. Kós and L. Rónyai, [*Alon’s Nullstellensatz for multisets*](https://arxiv.org/pdf/1008.2901v2), arXiv:1008.2901v2 (23 September 2011), §2, equation (6) and its proof, p. 5. Published in *Combinatorica* 32 (2012), 589–605.

@@ -19,10 +19,6 @@ Equivalently $f\notin I(S)$. The witness may have positive order: it need not be
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)
 - [Polynomial coefficients centered at a point](shifted-coefficients.md)
 
-## Expansion
-
-If $f$ were in the grid ideal its bounded remainder would vanish. In the degree-controlled combination of the $g_i$, a term at the total degree of $f$ must take the leading pure power from its coordinate generator. No such term contributes to the specified exponent vector.
-
 ## Related results
 
 - [Combinatorial Nullstellensatz, Theorem 1.2](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eval-ne-zero.md), where a nonzero value itself is the witness.

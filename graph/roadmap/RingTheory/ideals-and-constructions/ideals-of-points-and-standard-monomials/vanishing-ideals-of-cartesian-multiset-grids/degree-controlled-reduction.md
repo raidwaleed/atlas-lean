@@ -17,10 +17,6 @@ Every monomial of $r$ has exponent less than $d_i$ in coordinate $i$, simultaneo
 - [Division algorithm for multivariate polynomials](../../gr-bner-bases/division-algorithm.md)
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
 
-## Expansion
-
-Replace a factor $x_i^{d_i}$ by $x_i^{d_i}-g_i$ and record the removed multiple. The replacement strictly lowers the degree of that factor. Track the degrees of the recorded multiples; monicity avoids division by nonunits of the coefficient subring.
-
 ## Related results
 
 - [Combinatorial Nullstellensatz, Theorem 1.1](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eq-sum-mul-of-vanishing.md), for the degree control in the ordinary vanishing case.
