@@ -12,7 +12,17 @@ For $l = 0$ the empty products equal $1$, and $p_0(t) = e^{-u_0 t}$.
 
 ## Remarks
 
-For $1 \le l \le k$ the independent founder indicators give a binomial count of mean $N p_l(t)$ (Zhang and Bozic, Results, "Population Sizes", Equation (2)). The source separately treats small-rate approximations and the first growing type in Appendix A.2.
+The source's claims beyond the statement above. For $1 \le l \le k$ and a fixed time $t$, the type-$l$ population is binomial with parameters $N$ and $p_l(t)$, because the founders' lineages are independent, so its mean is $N p_l(t)$. When $t \max_{0 \le i \le l} u_i$ is small, $p_l(t)$ is approximately $\big(\prod_{i=0}^{l-1} u_i\big)\, t^l/l!$ and the mean approximately $N \big(\prod_{i=0}^{l-1} u_i\big)\, t^l/l!$ (Zhang and Bozic, Results, "Population Sizes", Equation (2)).
+
+For the first growing type the source works under its Assumptions 1–4, which include $d_i = 0$ for $k+1 \le i \le q$. So type-$(k+1)$ cells do not die, and they divide at rate $\lambda = b_{k+1} > 0$, the source's growth rate $\lambda_{k+1}$. In the source's limit of large times and small mutation rates, further mutation of these cells, which in the model removes them from the type-$(k+1)$ count, is neglected. Let $Y(s)$ be the resulting pure birth process: it starts from one type-$(k+1)$ cell, and each cell divides at rate $\lambda$. Then $V = V_{k+1} := \lim_{s \to \infty} e^{-\lambda s}\, Y(s)$ exists almost surely, with Laplace transform $\mathbb E[e^{-\theta V}] = 1/(1+\theta)$ for $\theta \ge 0$ (Equation (A2)), and the source approximates $Y(s)$ by $Z^*_{k+1}(s) = e^{\lambda s} V$ (Appendix A.1). In a lineage this growth starts at the arrival time $\tau = \tau'_{k+1}$ of type $k+1$ and is independent of $\tau$. The limit
+
+$$X := \lim_{t \to \infty} e^{-\lambda t} Z^*_{k+1}(t - \tau) = V e^{-\lambda \tau}$$
+
+exists almost surely in this approximation (Appendix A.2, Lemma 1). Since $V$ and $\tau$ are independent, the Laplace transform of $X$ is, for $\theta \ge 0$,
+
+$$\mathbb E\big[e^{-\theta X}\big] = \sum_{i=0}^{k} \Big(\prod_{j \ne i,\, j \le k} \frac{u_j}{u_j - u_i}\Big)\, {}_2F_1\Big(1, \frac{u_i}{\lambda};\, 1 + \frac{u_i}{\lambda};\, -\theta\Big),$$
+
+where ${}_2F_1$ is the Gauss hypergeometric function (Appendix A.2, Equation (A7)).
 
 ## Expansion
 
@@ -20,4 +30,4 @@ Being in type $l$ at time $t$ means having made exactly $l$ of the steps. Subtra
 
 ## Sources
 
-- R. Zhang, I. Bozic, "Accumulation of Oncogenic Mutations During Progression from Healthy Tissue to Cancer", Bulletin of Mathematical Biology 86(12) (2024) 142: model (1); Results, "Population Sizes", Equation (2); Appendix A.2, Equations (A5)–(A7) and Lemma 1. <https://doi.org/10.1007/s11538-024-01372-3>, PMCID PMC11522190.
+- R. Zhang, I. Bozic, "Accumulation of Oncogenic Mutations During Progression from Healthy Tissue to Cancer", Bulletin of Mathematical Biology 86(12) (2024) 142: model (1); Results, "Population Sizes", Equation (2); Appendix A, Assumptions 1–4; Appendix A.1, Equation (A2); Appendix A.2, Equations (A5)–(A7) and Lemma 1. <https://doi.org/10.1007/s11538-024-01372-3>, PMCID PMC11522190.
