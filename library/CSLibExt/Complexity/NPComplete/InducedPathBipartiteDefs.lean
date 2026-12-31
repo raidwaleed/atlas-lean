@@ -24,7 +24,7 @@ INSTANCE: a bipartite graph `G = (V, E)` and a positive integer `K ≤ |V|`.
 QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph induced by `V'` is a
 simple path on `|V'|` vertices?
 
-This is INDUCED PATH (Garey and Johnson [GT23], `InducedPathWanted`) restricted to bipartite
+This is INDUCED PATH (Garey and Johnson [GT23], `InducedPathDefs`) restricted to bipartite
 graphs; the comment to [GT23] reads "Remains NP-complete if G is bipartite", with the reference
 [Yannakakis, 1978c]. The instance type, the graph, the parent's well-formedness (a simple edge
 list and `0 < K ≤ |V|`) and the question are those of `InducedPathDefs`; the restriction adds

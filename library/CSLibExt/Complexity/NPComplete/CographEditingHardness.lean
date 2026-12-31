@@ -25,7 +25,7 @@ QUESTION: can `G` be made `P₄`-free (a cograph) by adding and deleting at most
 The edited graph is a `SimpleGraph` `H` on the same vertices; the edges added or deleted are the
 symmetric difference `symmDiff G.edgeSet H.edgeSet`. `H` is `P₄`-free when the path on four
 vertices (Mathlib's `SimpleGraph.pathGraph 4`) is not an induced subgraph of `H` (Mathlib's
-`SimpleGraph.IsIndContained`, as in `InducedPathWanted`); the `P₄`-free graphs are exactly the
+`SimpleGraph.IsIndContained`, as in `InducedPathDefs`); the `P₄`-free graphs are exactly the
 cographs.
 
 Encoding: the instance is decoded from a bitstring with the repository's
