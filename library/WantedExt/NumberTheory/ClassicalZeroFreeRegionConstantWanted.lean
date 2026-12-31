@@ -175,11 +175,17 @@ theorem_wanted classicalZeroFreeRegionConstant_isLeast_holds : classicalZeroFree
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 5.69693` (`upperBound_K2005`).
+The constant $C_8$ on the left is the infimum of the real numbers $R > 0$ such that
+$\zeta(\sigma + it) \ne 0$ whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-Jang and Kwon (2014, abstract) write: "In 2005 Kadiri proved that the Riemann zeta function ζ(s)
-does not vanish in the region Re(s) ≥ 1 − 1/(R₀ log|Im(s)|), |Im(s)| ≥ 2 with R₀ = 5.69693."
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
+Record 8a of Optimization Constants in Mathematics (teorth/optimizationproblems at commit 2c1968cd,
+26 September 2026) lists the bound $C_8 \le 5.69693$, with reference H. Kadiri, Une région explicite
+sans zéros pour la fonction ζ de Riemann, *Acta Arith.* 117 (2005), 303–339.
+
+Jang and Kwon (2014, abstract) recall a result of Kadiri from 2005: the zeta function has no zero
+$\sigma + it$ with $|t| \ge 2$ and $\sigma \ge 1 - 1/(5.69693 \log |t|)$. Mossinghoff, Trudgian and
+Yang (2024; arXiv:2212.06867, abstract) prove that the zeta function has no zero $\sigma + it$ with
+$|t| \ge 2$ and $\sigma \ge 1 - 1/(5.558691 \log |t|)$.
 
 Source: H. Kadiri, Une région explicite sans zéros pour la fonction ζ de Riemann, Acta Arith. 117
 (2005), no. 4, 303–339, https://doi.org/10.4064/aa117-4-1; W.-J. Jang and S.-H. Kwon, A note on
@@ -192,12 +198,20 @@ theorem_wanted upperBound_K2005_holds : upperBound_K2005
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 5.68371` (`upperBound_JK2014`).
+The constant $C_8$ on the left is the infimum of the real numbers $R > 0$ such that
+$\zeta(\sigma + it) \ne 0$ whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-Jang and Kwon (2014, abstract), after recalling Kadiri's region for |Im(s)| ≥ 2, write: "In this
-paper we will show that R₀ can be taken R₀=5.68371 using Kadiri's method together with Platt's
-numerical verification of Riemann Hypothesis." Mossinghoff, Trudgian and Yang (2024;
-arXiv:2212.06867, abstract) show "that the zeta-function has no zeros in the region
-σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
+Record 8a of Optimization Constants in Mathematics (teorth/optimizationproblems at commit 2c1968cd,
+26 September 2026) lists the bound $C_8 \le 5.68371$, with reference W.-J. Jang and S. Kwon, A note
+on Kadiri's explicit zero free region for Riemann zeta function, *J. Korean Math. Soc.* 51 (2014),
+1291–1304.
+
+Jang and Kwon (2014, abstract) recall Kadiri's zero-free region for $|t| \ge 2$ and show that the
+constant in it can be lowered to $5.68371$: the zeta function has no zero $\sigma + it$ with
+$|t| \ge 2$ and $\sigma \ge 1 - 1/(5.68371 \log |t|)$. They combine Kadiri's method with Platt's
+numerical verification of the Riemann hypothesis. Mossinghoff, Trudgian and Yang (2024;
+arXiv:2212.06867, abstract) prove that the zeta function has no zero $\sigma + it$ with $|t| \ge 2$
+and $\sigma \ge 1 - 1/(5.558691 \log |t|)$.
 
 Source: W.-J. Jang and S.-H. Kwon, A note on Kadiri's explicit zero free region for Riemann zeta
 function, J. Korean Math. Soc. 51 (2014), no. 6, 1291–1304,
