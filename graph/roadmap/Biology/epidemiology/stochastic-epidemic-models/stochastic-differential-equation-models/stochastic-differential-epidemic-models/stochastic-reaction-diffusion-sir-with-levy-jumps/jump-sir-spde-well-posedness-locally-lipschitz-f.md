@@ -20,6 +20,7 @@ The symbols in this system are as follows.
 - The noise lives on a filtered probability space $(\Omega, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})$ that satisfies the usual conditions.
 - $\tilde N$ is a compensated Poisson random measure, with $\tilde N((0,t] \times B) = N((0,t] \times B) - t\,\nu(B)$ for $B \in \mathcal{Z}$. Here $N$ is a Poisson random measure, and its intensity $\nu$ is a finite measure on a measurable space $(\mathbb{Z}, \mathcal{Z})$.
 - The jump intensities $\mathcal{C}_i(z, x)$ are measurable and essentially bounded in $(z, x)$.
+- Assumed here, since the source's (1.10) does not state them: $\mathcal{C}_i(z, x) > -1$ for all $i$, $z$ and $x$, and the initial data $u_0 = (S_0, I_0, R_0)$ are nonnegative.
 
 The incidence $F : [0,\infty)^2 \to [0,\infty)$ satisfies
 - **(P2)** $F$ is locally Lipschitz, and $F(s, i) \le C_F s$ for a constant $C_F > 0$. An example is Crowley–Martin incidence $\beta(x)\,si/(1 + ai + bsi)$. Here $\beta$ is a positive essentially bounded transmission rate, and $a, b \ge 0$ are constants with $a + b \ne 0$.
@@ -30,7 +31,7 @@ A global mild solution is an $(\mathcal{F}_t)$-adapted càdlàg process $u$, tha
 
 Let $\hat u$ be the mild solution with initial datum $\hat u_0$. Continuous dependence on $u_0$ means that $\sup_{0 \le t \le T} \mathbb{E}\|u(t) - \hat u(t)\|_{L^\infty(\mathcal{U})^3}^2 \to 0$ for every $T > 0$, when $\|u_0 - \hat u_0\|_{L^\infty(\mathcal{U})^3} \to 0$.
 
-**Theorem.** Assume (P2). Then for every $u_0 \in L^\infty(\mathcal{U})^3$, the system has a pathwise unique global càdlàg mild solution $u(t) = \mathcal{S}(t)u_0 + \int_0^t \mathcal{S}(t-s)\mathcal{F}(u(s))\,ds + \int_0^t\!\int_{\mathbb{Z}} \mathcal{S}(t-s)\mathcal{G}(z, u(s-))\,\tilde N(ds, dz)$, depending continuously on $u_0$; here $\mathcal{S}$ is the Neumann heat semigroup.
+**Theorem.** Assume (P2). Then for every nonnegative $u_0 \in L^\infty(\mathcal{U})^3$, the system has a pathwise unique global càdlàg mild solution $u(t) = \mathcal{S}(t)u_0 + \int_0^t \mathcal{S}(t-s)\mathcal{F}(u(s))\,ds + \int_0^t\!\int_{\mathbb{Z}} \mathcal{S}(t-s)\mathcal{G}(z, u(s-))\,\tilde N(ds, dz)$, depending continuously on $u_0$; here $\mathcal{S}$ is the Neumann heat semigroup.
 
 ## Remarks
 
