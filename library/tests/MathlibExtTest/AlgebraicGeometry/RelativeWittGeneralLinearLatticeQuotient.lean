@@ -53,13 +53,11 @@ private abbrev W₂ := WittVector 2 (ZMod 2)
 private noncomputable def binaryCoefficients : CoefficientData 2 (ZMod 2) W₂ 2 where
   perfect := PerfectRing.bijective_frobenius
   complete := WittVector.isAdicCompleteIdealSpanP (p := 2) (k := ZMod 2)
-  uniformizer_nonzero := (WittVector.irreducible 2).ne_zero
   maximal := (WittVector.irreducible 2).maximalIdeal_eq
   residue := (Ideal.quotEquivOfEq (WittVector.irreducible 2).maximalIdeal_eq).trans
     WittVector.quotientPEquiv
   residue_normalized := by ext x; rfl
   ramification := 1
-  ramification_positive := Nat.zero_lt_one
   ramification_ideal := (pow_one _).symm
 
 -- For rank one over the Witt vectors of the binary field, use the actual orbit map.
