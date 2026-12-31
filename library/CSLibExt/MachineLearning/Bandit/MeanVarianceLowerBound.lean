@@ -14,6 +14,7 @@ import CSLibExt.MachineLearning.Bandit.StoppedChangeOfMeasure
 import CSLibExt.MachineLearning.Bandit.Trajectory
 import MathlibExt.InformationTheory.BinaryRelativeEntropy
 import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
+import MathlibExt.InformationTheory.BinaryRelativeEntropyFundamental
 import MathlibExt.InformationTheory.Pinsker
 
 /-!
@@ -195,30 +196,6 @@ private theorem bre_event_le (ν ν' : StochasticBandit 2) (π : Policy 2)
   calc ∫⁻ ω, stoppedPullCount (fun ω => (hit M n ω : WithTop ℕ)) 1 ω ∂trajectoryLaw ν π
       ≤ ∫⁻ _ω, (M : ℝ≥0∞) ∂trajectoryLaw ν π := lintegral_mono (stoppedPullCount_hit_le M n)
     _ = M := by rw [lintegral_const, measure_univ, mul_one]
-
--- The relative entropy of two Bernoulli laws is at most their chi-square divergence.
-private theorem bre_le_chiSq {p q : I} (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
-    MathlibExt.InformationTheory.binaryRelativeEntropy p q ≤
-      ENNReal.ofReal (((p : ℝ) - q) ^ 2 / (q * (1 - q))) := by
-  rw [MathlibExt.InformationTheory.binaryRelativeEntropy_eq_ofReal p q
-    (fun h => absurd (congrArg Subtype.val h) hq0.ne') (fun h => absurd (congrArg Subtype.val h)
-      hq1.ne)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have hp0 : 0 ≤ (p : ℝ) := p.2.1
-  have hp1 : (p : ℝ) ≤ 1 := p.2.2
-  have key : ∀ {a b : ℝ}, 0 ≤ a → 0 < b → a * Real.log (a / b) ≤ a * (a / b - 1) := by
-    intro a b ha hb
-    rcases ha.eq_or_lt with h | h
-    · rw [← h]; simp
-    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) ha
-  have h1 := key hp0 hq0
-  have h2 := key (sub_nonneg.2 hp1) (sub_pos.2 hq1)
-  have e : (p : ℝ) * ((p : ℝ) / q - 1) + (1 - p) * ((1 - (p : ℝ)) / (1 - q) - 1) =
-      ((p : ℝ) - q) ^ 2 / (q * (1 - q)) := by
-    have : (1 : ℝ) - q ≠ 0 := (sub_pos.2 hq1).ne'
-    field_simp
-    ring
-  linarith
 
 -- Binary Pinsker: if `d(u, v) ≤ D ≤ 27/256` and `u > 7/8`, then `v > 1/2`.
 private theorem half_lt_of_bre_le {u v : I} {D : ℝ} (hu : 7 / 8 < (u : ℝ)) (hD : D ≤ 27 / 256)
@@ -625,7 +602,7 @@ theorem meanVariance_regret_ge (ρ : ℝ) (hρ : 0 ≤ ρ) {n : ℕ} (hn : 1 ≤
       refine hbre.trans ?_
       rw [hD, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
       gcongr
-      exact bre_le_chiSq hqB0 hqB1
+      exact MathlibExt.InformationTheory.binaryRelativeEntropy_le_sq hqB0 hqB1
     have hPA' : 7 / 8 < (canonicalLaw νA π n).real {h | pullCount 1 h < M} := by
       rw [← hSM]; exact hPA
     have hPB := half_lt_of_bre_le (h := hbre') hPA' hDle

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.InformationTheory.BinaryTestKLConverse
 import MathlibExt.InformationTheory.SharpKLAffinityGap
+import MathlibExt.InformationTheory.BinaryRelativeEntropyFundamental
 import MathlibExt.InformationTheory.ChernoffInformation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -298,17 +299,9 @@ private theorem binaryRelativeEntropy_le_of_step {x y : unitInterval} {d δ : �
   have hvar := pos_of_mul_pos_right hpos (sq_nonneg _)
   have hy := pos_of_mul_pos_left hvar (sub_nonneg.mpr y.2.2)
   have hy' := pos_of_mul_pos_right hvar y.2.1
-  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ by simp [h] at hy)
-    (fun h ↦ by simp [h] at hy'), ENNReal.ofReal_le_ofReal_iff', ← le_max_iff, ← Real.sq_sqrt']
-  have term {u v : ℝ} (hu : 0 ≤ u) (hv : 0 < v) : u * log (u / v) ≤ u * (u / v - 1) := by
-    rcases hu.eq_or_lt with rfl | hu'
-    · simp
-    exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hu' hv)) hu
-  refine (add_le_add (term x.2.1 hy) (term (sub_nonneg.mpr x.2.2) hy')).trans ?_
-  calc
-    _ = ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by field_simp; ring
-    _ ≤ d ^ 2 := (div_le_iff₀ hvar).2 hstep
-    _ ≤ √δ ^ 2 := pow_le_pow_left₀ hd hδ 2
+  refine (binaryRelativeEntropy_le_sq hy (sub_pos.1 hy')).trans ?_
+  rw [ENNReal.ofReal_le_ofReal_iff', ← le_max_iff, ← Real.sq_sqrt']
+  exact ((div_le_iff₀ hvar).2 hstep).trans (pow_le_pow_left₀ hd hδ 2)
 
 -- `sin² a - sin² b = sin (a + b) sin (a - b)`.
 private theorem sin_sq_sub_sin_sq (a b : ℝ) :

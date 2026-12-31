@@ -15,7 +15,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import MathlibExt.InformationTheory.BinaryRelativeEntropyFundamental
 import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
 import MathlibExt.InformationTheory.BinaryTestingSeparation
-import MathlibExt.InformationTheory.LogSum
+import CSLibExt.MachineLearning.Bandit.HypercubeLowerBound
 
 /-!
 # Lower bounds on the samples needed to estimate optimal values from a generative model
@@ -46,8 +46,7 @@ the family when it must estimate $k$ values at once.
 open MeasureTheory ProbabilityTheory Finset Cslib.MachineLearning.Bandit
   Cslib.MachineLearning.KLUCB
 open MathlibExt.InformationTheory (binaryRelativeEntropy binaryRelativeEntropy_eq_ofReal
-  binaryRelativeEntropy_le_of_separated klDiv_bernoulliMeasure
-  ofReal_mul_log_inv_le_binaryRelativeEntropy_add_log_two)
+  binaryRelativeEntropy_le_of_separated binaryRelativeEntropy_le_sq klDiv_bernoulliMeasure)
 open scoped ENNReal
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
@@ -111,31 +110,6 @@ theorem optimalValue_liveState (p : Fin k → unitInterval) {γ : ℝ} (hγ0 : 0
 
 /-! ### Relative entropies of Bernoulli laws -/
 
--- The relative entropy of two Bernoulli laws is at most the chi-square divergence.
-private theorem binaryRelativeEntropy_le_sq {x y : unitInterval} (hy0 : 0 < (y : ℝ))
-    (hy1 : (y : ℝ) < 1) :
-    binaryRelativeEntropy x y ≤ ENNReal.ofReal (((x : ℝ) - y) ^ 2 / (y * (1 - y))) := by
-  have hy0' : y ≠ 0 := fun h ↦ by simp [h] at hy0
-  have hy1' : y ≠ 1 := fun h ↦ by simp [h] at hy1
-  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ absurd h hy0') (fun h ↦ absurd h hy1')]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have hx0 : 0 ≤ (x : ℝ) := x.2.1
-  have hx1 : (x : ℝ) ≤ 1 := x.2.2
-  have h1y : 0 < 1 - (y : ℝ) := by linarith
-  have t1 : (x : ℝ) * Real.log (x / y) ≤ x * (x / y - 1) := by
-    rcases hx0.eq_or_lt with h | h
-    · rw [← h]; simp
-    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) hx0
-  have t2 : (1 - (x : ℝ)) * Real.log ((1 - x) / (1 - y)) ≤ (1 - x) * ((1 - x) / (1 - y) - 1) := by
-    rcases (sub_nonneg.2 hx1).eq_or_lt with h | h
-    · rw [← h]; simp
-    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) h.le
-  have heq : (x : ℝ) * (x / y - 1) + (1 - x) * ((1 - x) / (1 - y) - 1) =
-      ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by
-    field_simp
-    ring
-  linarith
-
 -- `log (1 / (4δ)) ≤ (1 - 2δ) log ((1 - δ) / δ)` for `0 < δ < 1/2`.
 private theorem log_le_kl {δ : ℝ} (hδ : 0 < δ) (hδ2 : δ < 1 / 2) :
     Real.log (1 / (4 * δ)) ≤ (1 - 2 * δ) * Real.log ((1 - δ) / δ) := by
@@ -160,13 +134,10 @@ private theorem binaryRelativeEntropy_le_of_update [NeZero k] (π : Policy k)
       ⟨(trajectoryLaw (bernoulliBandit p') π).real E, by simp⟩ ≤
       (∫⁻ ω, stoppedPullCount τ z ω ∂trajectoryLaw (bernoulliBandit p) π) *
         binaryRelativeEntropy (p z) (p' z) := by
-  refine (binaryRelativeEntropy_le_stoppedPullCount _ _ π hτ hfin hfin' hE).trans_eq ?_
-  rw [Finset.sum_eq_single z]
+  refine (binaryRelativeEntropy_le_lintegral_mul_klDiv π hτ (a := z) (fun a ha ↦ ?_) hfin hfin'
+    hE).trans_eq ?_
+  · rw [law_bernoulliBandit, law_bernoulliBandit, hpp' a ha]
   · rw [law_bernoulliBandit, law_bernoulliBandit, klDiv_bernoulliMeasure one_ne_zero]
-  · intro a _ ha
-    rw [law_bernoulliBandit, law_bernoulliBandit, hpp' a ha, InformationTheory.klDiv_self,
-      mul_zero]
-  · simp
 
 -- A bound of the form `x ≤ T κ` with `κ = 1024 ε² (1 - γ)³ / (9γ)`, solved for `T`.
 private theorem ofReal_le_of_le_mul {γ ε x : ℝ} {T : ℝ≥0∞} (hγ : 0 < γ) (h1γ : 0 < 1 - γ)
@@ -367,157 +338,38 @@ private theorem ofReal_le_sum_mul
         ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
   classical
   obtain ⟨hγ0, h1γ, hne, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  set κ := 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)
-  have hκ : 0 < κ := by positivity
   set pc : (Fin k → Bool) → Fin k → unitInterval := fun c z ↦ if c z then q₁ else q₀
   have hpc : ∀ c z, pc c z = q₀ ∨ pc c z = q₁ := fun c z ↦ by
     by_cases h : c z <;> simp [pc, h]
   have hpc_ne : ∀ c c' z, c z ≠ c' z → pc c z ≠ pc c' z := fun c c' z h ↦ by
     cases hc : c z <;> cases hc' : c' z <;> simp_all [pc, hne.symm]
-  set P : (Fin k → Bool) → Measure (Trajectory k) :=
-    fun c ↦ trajectoryLaw (bernoulliBandit (pc c)) π
-  set fl : (Fin k → Bool) → Fin k → (Fin k → Bool) := fun c z ↦ Function.update c z (!c z)
   set E : (Fin k → Bool) → Set (Trajectory k) :=
     fun c ↦ {ω | ∀ z, |V ω z - 1 / (1 - γ * pc c z)| ≤ ε}
   have hEm : ∀ c, MeasurableSet[hτ.measurableSpace] (E c) := fun c ↦ by
     simp only [E, Set.ofPred_forall]
     exact MeasurableSet.iInter fun z ↦ hV z (measurableSet_le
       (f := fun x ↦ |x - 1 / (1 - γ * pc c z)|) (by fun_prop) measurable_const)
-  have hEm' : ∀ c, MeasurableSet (E c) := fun c ↦ hτ.measurableSpace_le _ (hEm c)
   -- no estimates are accurate for two different processes
   have hdisj : ∀ c c', c ≠ c' → Disjoint (E c) (E c') := by
     intro c c' hcc'
     obtain ⟨z, hz⟩ := Function.ne_iff.1 hcc'
     exact Set.disjoint_left.2 fun ω h h' ↦ (lt_abs_sub_of_ne hγ hγ1 hε hεγ hq₀ hq₁ (hpc c z)
       (hpc c' z) (hpc_ne c c' z hz) (h z)).not_ge (h' z)
-  -- the changed process differs exactly at the changed pair
-  have hfl_ne : ∀ c z, fl c z ≠ c := fun c z h ↦ by
-    have := congrFun h z
-    simp [fl] at this
-  have hfl_inj : ∀ c, Function.Injective (fl c) := fun c z z' h ↦ by
-    by_contra hzz
-    have := congrFun h z
-    simp [fl, Function.update_of_ne hzz] at this
-  have hfl_fl : ∀ c z, fl (fl c z) z = c := fun c z ↦ by
-    simp [fl, Function.update_idem]
-  have hpc_fl : ∀ c z, ∀ a ≠ z, pc (fl c z) a = pc c a := fun c z a ha ↦ by
-    simp [pc, fl, Function.update_of_ne ha]
-  have hcorr : ∀ c, 1 - δ ≤ (P c).real (E c) := fun c ↦ hcorrect (pc c) (hpc c)
-  -- for each process, the probability that exactly one pair is wrong, summed over the pairs
-  have hwrong : ∀ c, ∑ z, (P c).real (E (fl c z)) ≤ δ := by
-    intro c
-    rw [← measureReal_biUnion_finset (fun z _ z' _ hzz' ↦ hdisj _ _ fun h ↦ hzz' (hfl_inj c h))
-      (fun z _ ↦ hEm' _)]
-    have hsub : (⋃ z ∈ (Finset.univ : Finset (Fin k)), E (fl c z)) ⊆ (E c)ᶜ := by
-      intro ω hω
-      simp only [Set.mem_iUnion] at hω
-      obtain ⟨z, -, hz⟩ := hω
-      exact Set.disjoint_left.1 (hdisj _ _ (hfl_ne c z)) hz
-    calc (P c).real (⋃ z ∈ (Finset.univ : Finset (Fin k)), E (fl c z)) ≤ (P c).real (E c)ᶜ :=
-          measureReal_mono hsub
-      _ = 1 - (P c).real (E c) := by rw [measureReal_compl (hEm' c), probReal_univ]
-      _ ≤ δ := by linarith [hcorr c]
-  set b : (Fin k → Bool) → Fin k → ℝ := fun c z ↦ (P (fl c z)).real (E c) with hbdef
-  have hbsum : ∑ c, ∑ z, b c z ≤ 2 ^ k * δ := by
-    have hre : ∑ c, ∑ z, b c z = ∑ c, ∑ z, (P c).real (E (fl c z)) := by
-      rw [Finset.sum_comm, Finset.sum_comm (f := fun c z ↦ (P c).real (E (fl c z)))]
-      refine Finset.sum_congr rfl fun z _ ↦ ?_
-      exact Fintype.sum_equiv (Function.Involutive.toPerm (fun c ↦ fl c z) (hfl_fl · z)) _ _
-        fun c ↦ by
-          change (P (fl c z)).real (E c) = (P (fl c z)).real (E (fl (fl c z) z))
-          rw [hfl_fl]
-    rw [hre]
-    calc ∑ c, ∑ z, (P c).real (E (fl c z)) ≤ ∑ _c : Fin k → Bool, δ :=
-          Finset.sum_le_sum fun c _ ↦ hwrong c
-      _ = 2 ^ k * δ := by simp [Finset.card_univ]
-  have hble : ∀ c z, b c z ≤ δ := by
-    intro c z
-    calc b c z ≤ (P (fl c z)).real (E (fl c z))ᶜ :=
-          measureReal_mono (Set.disjoint_left.1 (hdisj _ _ (hfl_ne c z).symm))
-      _ = 1 - (P (fl c z)).real (E (fl c z)) := by
-          rw [measureReal_compl (hEm' _), probReal_univ]
-      _ ≤ δ := by linarith [hcorr (fl c z)]
-  -- the information bound for each process and pair
-  set T : (Fin k → Bool) → Fin k → ℝ≥0∞ := fun c z ↦ ∫⁻ ω, stoppedPullCount τ z ω ∂P c
-  have hinfo : ∀ c z, binaryRelativeEntropy ⟨(P c).real (E c), by simp⟩ ⟨b c z, by simp [b]⟩ ≤
-      T c z * ENNReal.ofReal κ := fun c z ↦
-    (binaryRelativeEntropy_le_of_update π hτ (hpc_fl c z) (hfin _ (hpc c))
-      (hfin _ (hpc (fl c z))) (hEm c)).trans (mul_le_mul_right (binaryRelativeEntropy_le_const
-        hγ hγ1 hε hεγ hq₀ hq₁ (hpc c z) (hpc _ z) (hpc_ne c _ z (by simp [fl]))) _)
-  have hgoal_sum : ∑ c : Fin k → Bool, ∫⁻ ω, ENat.toENNReal (τ ω)
-      ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π = ∑ c, ∑ z, T c z :=
-    Finset.sum_congr rfl fun c _ ↦ lintegral_eq_sum_stoppedPullCount _ π hτ (hfin _ (hpc c))
-  rw [hgoal_sum]
-  by_cases h0 : ∃ c z, b c z = 0
-  · -- an infinite expected count
-    obtain ⟨c, z, hcz⟩ := h0
-    have htop : T c z = ⊤ := by
-      have h := hinfo c z
-      have hkl : binaryRelativeEntropy ⟨(P c).real (E c), by simp⟩ ⟨b c z, by simp [b]⟩ = ⊤ := by
-        rw [MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff]
-        left
-        refine ⟨Subtype.ext hcz, fun he ↦ ?_⟩
-        have := congrArg Subtype.val he
-        simp only [Set.Icc.coe_zero] at this
-        linarith [hcorr c]
-      rw [hkl, top_le_iff] at h
-      by_contra hT
-      exact ENNReal.mul_ne_top hT ENNReal.ofReal_ne_top h
-    have : ∑ c, ∑ z, T c z = ⊤ := by
-      simp only [ENNReal.sum_eq_top]
-      exact ⟨c, Finset.mem_univ c, z, Finset.mem_univ z, htop⟩
-    rw [this, ENNReal.top_mul (by simpa using hκ)]
-    exact le_top
-  · push Not at h0
-    have hbpos : ∀ c z, 0 < b c z := fun c z ↦
-      lt_of_le_of_ne measureReal_nonneg (Ne.symm (h0 c z))
-    -- each term
-    have hterm : ∀ c z, ENNReal.ofReal ((1 - δ) * Real.log (1 / b c z) - Real.log 2) ≤
-        T c z * ENNReal.ofReal κ := by
-      intro c z
-      refine le_trans ?_ (hinfo c z)
-      have hl : 0 ≤ Real.log (1 / b c z) := Real.log_nonneg (by
-        rw [le_div_iff₀ (hbpos c z)]; linarith [hble c z])
-      rw [ENNReal.ofReal_sub _ (Real.log_nonneg one_le_two), tsub_le_iff_right]
-      exact (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (hcorr c) hl)).trans
-        (ofReal_mul_log_inv_le_binaryRelativeEntropy_add_log_two ⟨(P c).real (E c), by simp⟩
-          ⟨b c z, by simp [b]⟩ fun h ↦ h0 c z (congrArg Subtype.val h))
-    -- the sum of the real parts
-    have hcard : (Fintype.card ((Fin k → Bool) × Fin k) : ℝ) = 2 ^ k * k := by
-      simp [Fintype.card_prod]
-    have hjensen := Real.sum_mul_log_sum_div_sum_le_sum_mul_log_div univ (fun _ ↦ 1)
-      (fun x : (Fin k → Bool) × Fin k ↦ b x.1 x.2) (fun _ _ ↦ zero_le_one)
-      (fun x _ ↦ hbpos x.1 x.2)
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, one_mul] at hjensen
-    rw [hcard, Fintype.sum_prod_type, Fintype.sum_prod_type] at hjensen
-    have hk : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
-    have hS : 0 < ∑ c, ∑ z, b c z := Finset.sum_pos (fun c _ ↦ Finset.sum_pos
-      (fun z _ ↦ hbpos c z) Finset.univ_nonempty) Finset.univ_nonempty
-    have hlogS : Real.log (k / δ) ≤ Real.log (2 ^ k * k / ∑ c, ∑ z, b c z) := by
-      refine Real.log_le_log (by positivity) ?_
-      rw [div_le_div_iff₀ hδ hS]
-      calc (k : ℝ) * ∑ c, ∑ z, b c z ≤ k * (2 ^ k * δ) :=
-            mul_le_mul_of_nonneg_left hbsum hk.le
-        _ = 2 ^ k * k * δ := by ring
-    have hreal : 2 ^ k * k * ((1 - δ) * Real.log (k / δ) - Real.log 2) ≤
-        ∑ c, ∑ z, ((1 - δ) * Real.log (1 / b c z) - Real.log 2) := by
-      have e : ∑ c, ∑ z, ((1 - δ) * Real.log (1 / b c z) - Real.log 2) =
-          (1 - δ) * ∑ c, ∑ z, Real.log (1 / b c z) - 2 ^ k * k * Real.log 2 := by
-        simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
-          Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
-        push_cast
-        ring
-      rw [e]
-      have h1δ : 0 ≤ 1 - δ := by linarith
-      have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlogS
-        (by positivity : (0 : ℝ) ≤ 2 ^ k * k)) h1δ
-      nlinarith
-    -- in `ℝ≥0∞`
-    simp only [Finset.sum_mul]
-    refine ((ENNReal.ofReal_le_ofReal hreal).trans (Finset.le_sum_of_subadditive _
-      ENNReal.ofReal_zero.le (fun _ _ ↦ ENNReal.ofReal_add_le) _ _)).trans
-      (Finset.sum_le_sum fun c _ ↦ (Finset.le_sum_of_subadditive _ ENNReal.ofReal_zero.le
-        (fun _ _ ↦ ENNReal.ofReal_add_le) _ _).trans (Finset.sum_le_sum fun z _ ↦ hterm c z))
+  -- the hypercube bound, with every arm informative
+  have hsame : ∀ c z, ∀ a ≠ id z, (bernoulliBandit (pc (Function.update c z (!c z)))).law a =
+      (bernoulliBandit (pc c)).law a := fun c z a ha ↦ by
+    change a ≠ z at ha
+    rw [law_bernoulliBandit, law_bernoulliBandit]
+    simp [pc, Function.update_of_ne ha]
+  have hkl : ∀ c z, InformationTheory.klDiv ((bernoulliBandit (pc c)).law (id z))
+      ((bernoulliBandit (pc (Function.update c z (!c z)))).law (id z)) ≤
+        ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := fun c z ↦ by
+    rw [id_eq, law_bernoulliBandit, law_bernoulliBandit, klDiv_bernoulliMeasure one_ne_zero]
+    exact binaryRelativeEntropy_le_const hγ hγ1 hε hεγ hq₀ hq₁ (hpc c z) (hpc _ z)
+      (hpc_ne c _ z (by simp))
+  simpa only [Fintype.card_fin] using ofReal_le_sum_lintegral_stop_mul hδ (by linarith)
+    (by positivity) (fun c ↦ bernoulliBandit (pc c)) Function.injective_id hsame hkl π hτ
+    (fun c ↦ hfin _ (hpc c)) E hEm hdisj (fun c ↦ hcorrect (pc c) (hpc c))
 
 end LowerBounds
 
