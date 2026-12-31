@@ -145,17 +145,21 @@ def primeNumberTheoremErrorTerm : Prop :=
 The statement that `admissibleConstants` is nonempty and bounded below and that
 `classicalZeroFreeRegionConstant`, its infimum, is its least element
 (`classicalZeroFreeRegionConstant_isLeast`).
+Here `admissibleConstants` is the set of real numbers $R > 0$ such that $\zeta(\sigma + it) \ne 0$
+whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$; its infimum is called $C_8$ below.
 
-The catalogue Optimization Constants in Mathematics describes its constant `C₈ = R` as "the least
-constant such that there are no zeroes σ+it of the Riemann zeta function with |t| ≥ 2 and
-σ > 1 − 1/(R log|t|)".
+The catalogue Optimization Constants in Mathematics describes its constant $C_8 = R$ as the smallest
+one for which the Riemann zeta function has no zero $\sigma + it$ with $|t| \ge 2$ and
+$\sigma > 1 - 1/(R \log |t|)$.
 
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". As of commit 2c1968cd
-(26 September 2026), the catalogue lists for C₈ the lower bound 2/log γ₁ ≈ 0.755106, which it calls
-"Optimal assuming RH", and the upper bound 4.896 from Bellotti, Trudgian and Yang (2026,
-unrefereed). Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.1: "One has ζ(σ + it) ≠ 0
-if t ≥ 2 and σ > 1 − 1/(4.862 log t)."
+Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) prove that the zeta function has
+no zero $\sigma + it$ with $|t| \ge 2$ and $\sigma \ge 1 - 1/(5.558691 \log |t|)$. As of commit
+2c1968cd (26 September 2026), the catalogue lists for $C_8$ the lower bound
+$2/\log\gamma_1 \approx 0.755106$, where $\gamma_1$ is the ordinate of the lowest zero of the zeta
+function, with the remark that it is optimal if the Riemann hypothesis holds, and the upper bound
+$4.896$ from Bellotti, Trudgian and Yang (2026, unrefereed). Yang's PhD thesis (2025, §1.3, p. 11)
+states, as its Theorem 1.1, that $\zeta(\sigma + it)$ has no zero with $t \ge 2$ and
+$\sigma > 1 - 1/(4.862 \log t)$.
 
 Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
 constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
@@ -223,13 +227,16 @@ theorem_wanted upperBound_MT2014_holds : upperBound_MT2014
 
 /--
 The statement that `classicalZeroFreeRegionConstant ≤ 4.896` (`upperBound_BTY2026`).
+The constant $C_8$ on the left is the infimum of the real numbers $R > 0$ such that
+$\zeta(\sigma + it) \ne 0$ whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". In an unrefereed preprint of
-23 March 2026, Bellotti, Trudgian and Yang state as their Theorem 1: "If t ≥ 3 then ζ(σ+it) ≠ 0 in
-the region σ > 1−1/(4.896 log t)", and write that this constant "improves on the previous best
-5.559". Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.1: "One has ζ(σ + it) ≠ 0 if
-t ≥ 2 and σ > 1 − 1/(4.862 log t)."
+Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) prove that the zeta function has
+no zero $\sigma + it$ with $|t| \ge 2$ and $\sigma \ge 1 - 1/(5.558691 \log |t|)$. In an unrefereed
+preprint of 23 March 2026, Bellotti, Trudgian and Yang state, as their Theorem 1, that
+$\zeta(\sigma + it)$ has no zero with $t \ge 3$ and $\sigma > 1 - 1/(4.896 \log t)$, and they point
+out that the best constant before was $5.559$. Yang's PhD thesis (2025, §1.3, p. 11) states, as its
+Theorem 1.1, that $\zeta(\sigma + it)$ has no zero with $t \ge 2$ and
+$\sigma > 1 - 1/(4.862 \log t)$.
 
 Source: M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann
 zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
@@ -245,11 +252,12 @@ theorem_wanted upperBound_BTY2026_holds : upperBound_BTY2026
 The statement that `riemannZeta s ≠ 0` for every `s` with `3 ≤ s.im` and
 `1 - log (log s.im) / (19.62 * log s.im) < s.re` (`ImprovedLittlewoodZeroFree`).
 
-Yang (2024; arXiv:2301.03165v2, abstract) shows "that the zeta-function has no zeroes in the region
-σ > 1 − log log|t|/(21.233 log|t|), |t| ≥ 3". In an unrefereed preprint of 23 March 2026, Bellotti,
-Trudgian and Yang report that the constant 21.233 was "improved in the third author's thesis", where
-it is "replaced by 19.62". Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.2: "One has
-ζ(σ + it) ≠ 0 if t ≥ 3 and σ > 1 − log log t/(19.62 log t)."
+Yang (2024; arXiv:2301.03165v2, abstract) proves that the zeta function has no zero $\sigma + it$
+with $|t| \ge 3$ and $\sigma > 1 - \log\log |t|/(21.233 \log |t|)$. In an unrefereed preprint of
+23 March 2026, Bellotti, Trudgian and Yang report that the thesis of the third author, Yang,
+improves the constant $21.233$ to $19.62$. Yang's PhD thesis (2025, §1.3, p. 11) states, as its
+Theorem 1.2, that $\zeta(\sigma + it)$ has no zero with $t \ge 3$ and
+$\sigma > 1 - \log\log t/(19.62 \log t)$.
 
 Source: A. Yang, Explicit bounds on ζ(s) in the critical strip and a zero-free region, J. Math.
 Anal. Appl. 534 (2024), no. 2, 128124, https://doi.org/10.1016/j.jmaa.2024.128124; C. Bellotti, T.
@@ -265,11 +273,12 @@ theorem_wanted ImprovedLittlewoodZeroFree_holds : ImprovedLittlewoodZeroFree
 The statement that `riemannZeta s ≠ 0` for every `s` with `3 ≤ s.im ≤ Real.exp 56.693` and
 `classicalZeroFreeThreshold 4.8594 s.im < s.re` (`BTYFinite48594ZeroFree`).
 
-In an unrefereed preprint of 23 March 2026, Bellotti, Trudgian and Yang state this as their Lemma 2
-("If 3 ≤ t ≤ exp(56.693) then ζ(σ+it) ≠ 0 in the region σ > 1−1/(4.8594 log t)") and write: "once
-Lemma 2 is established in the range 3 ≤ t ≤ exp(56.693), the improved Littlewood zero-free region
-covers the remaining range of t, and Theorem 2 would follow." Bellotti, Trudgian and Yang state
-Lemma 2 without proving it: their outline ends "Finally, in §5 we prove Lemma 1."
+In an unrefereed preprint of 23 March 2026, Bellotti, Trudgian and Yang state this as their Lemma 2:
+$\zeta(\sigma + it)$ has no zero with $3 \le t \le \exp(56.693)$ and
+$\sigma > 1 - 1/(4.8594 \log t)$. They explain that, once Lemma 2 is known on this range, the
+improved Littlewood zero-free region takes care of the other values of $t$, which would give their
+Theorem 2, the same region for all $t \ge 3$. They state Lemma 2 without proving it: the last step
+that their outline announces is the proof of Lemma 1, in §5.
 
 Source: C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown,
 arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
@@ -293,12 +302,19 @@ theorem_wanted verifiedCriticalLineThroughThreeTrillion_holds : verifiedCritical
 The statement that `BTY2026ConditionalInputs` (`ImprovedLittlewoodZeroFree`,
 `BTYFinite48594ZeroFree` and `verifiedCriticalLineThroughThreeTrillion`) implies
 `classicalZeroFreeRegionConstant ≤ 4.8594` (`upperBound_BTY2026_unpublishedConditional`).
+The three inputs say, for $s = \sigma + it$: $\zeta(s) \ne 0$ when $t \ge 3$ and
+$\sigma > 1 - \log\log t/(19.62 \log t)$; $\zeta(s) \ne 0$ when $3 \le t \le \exp(56.693)$ and
+$\sigma > 1 - 1/(4.8594 \log t)$; and $\sigma = 1/2$ at every zero with
+$0 < t \le 3 \cdot 10^{12}$. The constant $C_8$ on the left of the bound is the infimum of the real
+numbers $R > 0$ such that $\zeta(\sigma + it) \ne 0$ whenever $|t| \ge 2$ and
+$\sigma > 1 - 1/(R \log |t|)$.
 
-In an unrefereed preprint of 23 March 2026, Bellotti, Trudgian and Yang write that the improved
-Littlewood zero-free region of the third author's thesis "would yield the following stronger
-classical zero-free region", their Theorem 2: "If t ≥ 3 then ζ(σ+it) ≠ 0 in the region
-σ > 1−1/(4.8594 log t)"; and: "once Lemma 2 is established in the range 3 ≤ t ≤ exp(56.693), the
-improved Littlewood zero-free region covers the remaining range of t, and Theorem 2 would follow."
+In an unrefereed preprint of 23 March 2026, Bellotti, Trudgian and Yang explain that the improved
+Littlewood zero-free region of the third author's thesis would lead to a stronger classical
+zero-free region, their Theorem 2: $\zeta(\sigma + it)$ has no zero with $t \ge 3$ and
+$\sigma > 1 - 1/(4.8594 \log t)$. Theorem 2 would follow once their Lemma 2 is known for
+$3 \le t \le \exp(56.693)$, because the improved Littlewood region takes care of the other values of
+$t$.
 
 Source: C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown,
 arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
@@ -346,10 +362,14 @@ theorem_wanted lowerBound_optimal_assumingRH_holds : lowerBound_optimal_assuming
 The statement that `primeCountingReal x - offsetLogarithmicIntegral x` is
 `O(x * exp (-√(log x / classicalZeroFreeRegionConstant)))` as `x → ∞`
 (`primeNumberTheoremErrorTerm`).
+Here `primeCountingReal x` is $\pi(x)$, the number of primes up to $x$,
+`offsetLogarithmicIntegral x` is $\int_2^x dt/\log t$, and `classicalZeroFreeRegionConstant` is
+$C_8$, the infimum of the real numbers $R > 0$ such that $\zeta(\sigma + it) \ne 0$ whenever
+$|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-The catalogue Optimization Constants in Mathematics writes, for its constant C₈: "This constant is
-relevant to the classical error term in the prime number theorem; in particular, π(x) = Li(x) + O(x
-exp(−√(log x / R)))."
+The catalogue Optimization Constants in Mathematics remarks that the prime number theorem holds with
+an error term of classical form that depends on its constant $C_8 = R$:
+$\pi(x) = \mathrm{Li}(x) + O(x \exp(-\sqrt{(\log x)/R}))$.
 
 Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
 constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
