@@ -43,29 +43,27 @@ private theorem hasRoot_mul_iff {p : ℕ} (hp : 0 < p) {s : Multiset ℕ}
   · rintro ⟨u, hu, k, rfl⟩
     exact ⟨u, hu, k + 1, by rw [pow_succ', Nat.mul_assoc]⟩
 
+/-- For $p$-equivalent multisets $s,t$, the images under $f$ are related by the equivalence
+relation $r$ if $r$ relates the images of $m$ with $p$ copies of $u$ and $m$ with one copy
+of $pu$, for every multiset $m$ and every $u \ge 1$. -/
+private theorem partsEquiv_lift {p : ℕ} {s t : Multiset ℕ} (h : PartsEquiv p s t)
+    {α : Type*} (f : Multiset ℕ → α) (r : α → α → Prop) [hr : IsEquiv α r]
+    (step : ∀ u, 1 ≤ u → ∀ m : Multiset ℕ, r (f (m + replicate p u)) (f (p * u ::ₘ m))) :
+    r (f s) (f t) := by
+  refine Relation.EqvGen.eqvGen_le (r' := InvImage r f) ?_ s t h
+  rintro _ b ⟨u, hu, hb, rfl⟩
+  simpa only [InvImage, Multiset.cons_erase hb] using step u hu (b.erase (p * u))
+
 private theorem partsEquiv_sum {p : ℕ} {s t : Multiset ℕ} (h : PartsEquiv p s t) :
     s.sum = t.sum := by
-  induction h with
-  | rel s t h =>
-    obtain ⟨u, -, hu, rfl⟩ := h
-    have he := congrArg Multiset.sum (Multiset.cons_erase hu)
-    simpa [Multiset.sum_add, Multiset.sum_replicate, Nat.add_comm] using he
-  | refl => rfl
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  refine partsEquiv_lift h Multiset.sum Eq fun u _ m => ?_
+  simp [Multiset.sum_replicate, Nat.add_comm]
 
 private theorem partsEquiv_add_right {p : ℕ} {s t : Multiset ℕ} (h : PartsEquiv p s t)
     (r : Multiset ℕ) : PartsEquiv p (s + r) (t + r) := by
-  induction h with
-  | rel s t h =>
-    obtain ⟨u, hu, hut, rfl⟩ := h
-    apply Relation.EqvGen.rel
-    refine ⟨u, hu, Multiset.mem_add.mpr (Or.inl hut), ?_⟩
-    rw [Multiset.erase_add_left_pos _ hut]
-    ac_rfl
-  | refl => exact Relation.EqvGen.refl _
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+  refine partsEquiv_lift h (· + r) (PartsEquiv p) fun u hu m => ?_
+  rw [Multiset.cons_add, add_right_comm]
+  exact Relation.EqvGen.rel _ _ ⟨u, hu, Multiset.mem_cons_self .., by rw [erase_cons_head]⟩
 
 private theorem partsEquiv_add {p : ℕ} {a b s t : Multiset ℕ}
     (ha : PartsEquiv p a s) (hb : PartsEquiv p b t) : PartsEquiv p (a + b) (s + t) :=
@@ -76,26 +74,16 @@ private theorem partsEquiv_add {p : ℕ} {a b s t : Multiset ℕ}
 private theorem partsEquiv_filter {p : ℕ} (q : ℕ → Prop) [DecidablePred q]
     (hq : ∀ u, q (p * u) ↔ q u) {s t : Multiset ℕ} (h : PartsEquiv p s t) :
     PartsEquiv p (s.filter q) (t.filter q) := by
-  induction h with
-  | rel s t h =>
-    obtain ⟨u, hu, hut, rfl⟩ := h
-    have he := congrArg (Multiset.filter q) (Multiset.cons_erase hut)
-    rw [Multiset.filter_add]
-    by_cases hqu : q u
-    · rw [Multiset.filter_cons_of_pos _ ((hq u).mpr hqu)] at he
-      have hrep : (Multiset.replicate p u).filter q = Multiset.replicate p u :=
-        Multiset.filter_eq_self.mpr fun a ha => (Multiset.eq_of_mem_replicate ha).symm ▸ hqu
-      rw [hrep]
-      exact Relation.EqvGen.rel _ _ ⟨u, hu, Multiset.mem_filter.mpr ⟨hut, (hq u).mpr hqu⟩,
-        by rw [← he, Multiset.erase_cons_head]⟩
-    · rw [Multiset.filter_cons_of_neg _ (mt (hq u).mp hqu)] at he
-      have hrep : (Multiset.replicate p u).filter q = 0 :=
-        Multiset.filter_eq_nil.mpr fun a ha => (Multiset.eq_of_mem_replicate ha).symm ▸ hqu
-      rw [hrep, add_zero, he]
-      exact Relation.EqvGen.refl _
-  | refl => exact Relation.EqvGen.refl _
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+  refine partsEquiv_lift h (Multiset.filter q) (PartsEquiv p) fun u hu m => ?_
+  rw [Multiset.filter_add, ← Multiset.nsmul_singleton, Multiset.filter_nsmul,
+    Multiset.filter_singleton]
+  by_cases hqu : q u
+  · rw [ite_eq_left hqu, Multiset.nsmul_singleton, Multiset.filter_cons_of_pos _ ((hq u).mpr hqu),
+      add_comm, ← Multiset.singleton_add]
+    exact partsEquiv_add_right (Relation.EqvGen.rel _ _ (isPSplitting_replicate_singleton p hu)) _
+  · rw [ite_eq_right hqu, Multiset.filter_cons_of_neg _ (mt (hq u).mp hqu)]
+    simp only [Multiset.empty_eq_zero, smul_zero, add_zero]
+    exact Relation.EqvGen.refl _
 
 private theorem filter_eq_zero_of_partsEquiv {p : ℕ} {q : ℕ → Prop} [DecidablePred q]
     (hq : ∀ u, q (p * u) ↔ q u) {n : ℕ} {a : n.Partition} {s : Multiset ℕ}
@@ -122,12 +110,8 @@ private def classDen (s : Multiset ℕ) : ℕ :=
 private theorem classDen_add {s t : Multiset ℕ} (h : ∀ a ∈ s, a ∉ t) :
     classDen (s + t) = classDen s * classDen t := by
   have hdis : Disjoint s.toFinset t.toFinset :=
-    Finset.disjoint_left.mpr fun a ha hb =>
-      h a (Multiset.mem_toFinset.mp ha) (Multiset.mem_toFinset.mp hb)
-  have hsupp : (s + t).toFinset = s.toFinset ∪ t.toFinset := by
-    ext a
-    simp
-  rw [classDen, hsupp, Finset.prod_union hdis, classDen, classDen]
+    Multiset.disjoint_toFinset.mpr (Multiset.disjoint_left.mpr fun {_} => h _)
+  rw [classDen, Multiset.toFinset_add, Finset.prod_union hdis, classDen, classDen]
   congr 1
   · refine Finset.prod_congr rfl fun a ha => ?_
     rw [Multiset.count_add,
@@ -148,10 +132,7 @@ private theorem classWeight_join (σ : Type*) [Fintype σ] {s t : Multiset ℕ}
     simpa [b.parts_sum] using Multiset.card_nsmul_le_sum (a := 1) fun _ hu => b.parts_pos hu
   have hexp : (s + t).sum - (a.1.parts + a.2.parts).card =
       (s.sum - a.1.parts.card) + (t.sum - a.2.parts.card) := by
-    have h₁ := hcard a.1
-    have h₂ := hcard a.2
-    rw [Multiset.sum_add, Multiset.card_add]
-    omega
+    rw [Multiset.sum_add, Multiset.card_add, tsub_add_tsub_comm (hcard a.1) (hcard a.2)]
   simp only [classWeight, joinPartition, hexp, classDen_add h, Nat.cast_mul, pow_add,
     Multiset.map_add, Multiset.prod_add, ← div_mul_div_comm, Algebra.smul_def, map_mul]
   ac_rfl
@@ -159,16 +140,8 @@ private theorem classWeight_join (σ : Type*) [Fintype σ] {s t : Multiset ℕ}
 /-- A $0$-splitting only deletes zero parts. -/
 private theorem partsEquiv_zero_filter {s t : Multiset ℕ} (h : PartsEquiv 0 s t) :
     s.filter (· ≠ 0) = t.filter (· ≠ 0) := by
-  induction h with
-  | rel s t h =>
-    obtain ⟨u, -, hu, rfl⟩ := h
-    rw [Nat.zero_mul] at hu ⊢
-    have he := congrArg (Multiset.filter (· ≠ 0)) (Multiset.cons_erase hu)
-    rw [Multiset.filter_cons_of_neg _ (fun h => h rfl)] at he
-    rw [Multiset.replicate_zero, add_zero, he]
-  | refl => rfl
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  refine partsEquiv_lift h (Multiset.filter (· ≠ 0)) Eq fun u _ m => ?_
+  simp
 
 /-- For $p = 0$ the class of a zero-free multiset is a singleton. -/
 private theorem pEquivClass_zero_eq {s : Multiset ℕ} (hs : ∀ a ∈ s, a ≠ 0) :
@@ -272,25 +245,15 @@ private theorem classSum_prod_counts (σ : Type*) [Fintype σ] {p : ℕ}
   generalize hF : s.toFinset = F
   induction F using Finset.induction_on generalizing s with
   | empty =>
-    have he : s = 0 := Multiset.eq_zero_of_forall_notMem fun a ha => by
-      have := Multiset.mem_toFinset.mpr ha
-      simp [hF] at this
-    subst s
-    simp [pEquivClassSum_zero]
+    simp [Multiset.toFinset_eq_empty.mp hF, pEquivClassSum_zero]
   | @insert a F ha ih =>
-    let r := s.filter (fun u => ¬ a = u)
+    let r := s.filter (fun u => a ≠ u)
     have hsplit : Multiset.replicate (s.count a) a + r = s := by
       rw [← Multiset.filter_eq]
       exact Multiset.filter_add_not (a = ·) s
     have hr : r.toFinset = F := by
-      ext u
-      simp only [r, Multiset.mem_toFinset, Multiset.mem_filter, ← Multiset.mem_toFinset (s := s),
-        hF, Finset.mem_insert]
-      constructor
-      · rintro ⟨hu | hu, hne⟩
-        · exact (hne hu.symm).elim
-        · exact hu
-      · exact fun hu => ⟨Or.inr hu, fun he => ha (he ▸ hu)⟩
+      unfold r
+      rw [Multiset.toFinset_filter, hF, Finset.filter_ne, Finset.erase_insert ha]
     have hsa : a ∈ s := Multiset.mem_toFinset.mp (by simp [hF])
     have hsr : ∀ u ∈ r, ¬ p ∣ u := fun u hu => hs u (Multiset.mem_of_mem_filter hu)
     calc
