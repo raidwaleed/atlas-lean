@@ -16,11 +16,6 @@ The law of $B(0)$ is the *initial distribution* of the process, $\mu$ its *drift
 matrix*. With drift $\mu = 0$ and diffusion matrix $\Sigma = I_d$, the $d \times d$ identity matrix, the process is a
 *Brownian motion*, and a *standard Brownian motion* when moreover $B(0) = 0$.
 
-## Depends on
-
-- [Independence of σ-fields, random variables and events](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Multivariate normal distribution](../../../distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md)
-
 ## Sources
 
 - P. Mörters and Y. Peres, *Brownian Motion*, Cambridge Series in Statistical and Probabilistic Mathematics 30, Cambridge University Press (2010), Motivation, pp. 1–2: properties (1)–(4) of a process with values in $\mathbb R^d$ and the names given after them (copy read: the authors' revised manuscript of January 2010, linked from the book's web page; its chapter page ranges agree with the published edition's).
