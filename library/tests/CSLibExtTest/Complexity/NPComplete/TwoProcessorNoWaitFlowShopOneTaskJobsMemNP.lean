@@ -25,7 +25,6 @@ private abbrev example₀ : TwoProcessorNoWaitFlowShopOneTaskJobsInstance :=
 
 -- The schedule above is accepted.
 private theorem accepts_example : Accepts (example₀, ([0, 0], [2, 0], [0, 1])) := by
-  simp only [Accepts, Spans, JobOk, PairOk, job]
   decide
 
 -- An accepted certificate gives a well-formed instance with a schedule meeting the deadline.
@@ -34,22 +33,18 @@ example : WellFormed example₀ ∧ TwoProcessorNoWaitFlowShopOneTaskJobsFeasibl
 
 -- The index list may repeat indices and list them in any order.
 example : Accepts (example₀, ([0, 0], [2, 0], [1, 0, 1])) := by
-  unfold Accepts Spans JobOk PairOk job
   decide
 
 -- Job `0` would wait between its tasks.
 example : ¬ Accepts (example₀, ([0, 0], [3, 0], [0, 1])) := by
-  unfold Accepts Spans JobOk PairOk job
   decide
 
 -- Both second tasks would start at time `2`.
 example : ¬ Accepts (example₀, ([0, 0], [2, 2], [0, 1])) := by
-  unfold Accepts Spans JobOk PairOk job
   decide
 
 -- Without index `1` the list does not cover the jobs.
 example : ¬ Accepts (example₀, ([0, 0], [2, 0], [0])) := by
-  unfold Accepts Spans JobOk PairOk job
   decide
 
 example : twoProcessorNoWaitFlowShopOneTaskJobsDec ∈ Cslib.Complexity.NP :=
