@@ -4,6 +4,7 @@
 - [Bessel's inequality](bessel-inequality.md)
 - [Orthogonal decomposition and best approximation along an orthonormal family](orthogonal-decomposition-along-an-orthonormal-family.md)
 - [Characterizations of a maximal orthonormal family](characterizations-of-a-maximal-orthonormal-family.md)
+- [Two orthonormal bases of a real or complex Hilbert space have the same cardinality](orthonormal-bases-have-the-same-cardinality.md)
 - [A Hilbert space with a countable orthonormal basis is separable](separable-space-of-countable-hilbert-bas.md)
 - [An orthonormal family in a separable space is countable](countable-of-orthonormal.md)
 - [A separable Hilbert space admits a countable Hilbert basis](exists-countable-hilbert-basis.md)
