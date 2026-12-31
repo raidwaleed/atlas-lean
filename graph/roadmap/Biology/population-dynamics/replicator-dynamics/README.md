@@ -22,7 +22,8 @@
 - [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
 
 - [Lyapunov characterization of evolutionarily stable states for the replicator equation](ess-lyapunov-function-for-the-replicator-equation.md)
-- [Payoff-monotonic dynamics of a matrix game](payoff-monotonic-dynamics.md)
+- [Normalizing coordinate growth rates off the simplex](normalizing-coordinate-growth-rates-off-the-simplex.md)
+- [Comparison and ties in payoff-monotonic coordinate dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md)
 - [Linearization of a payoff-monotonic dynamics at a regular evolutionarily stable strategy](linearization-of-payoff-monotonic-dynamics-at-a-regular-ess.md)
 - [Simplex invariance for smooth coordinate growth fields](simplex-invariance-for-smooth-coordinate-growth-fields.md)
 - [Exponential decay from nondegenerate face linearization at a regular ESS](exponential-decay-from-nondegenerate-face-linearization-at-a-regular-ess.md)

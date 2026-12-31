@@ -1,6 +1,6 @@
 # Exponential decay from nondegenerate face linearization at a regular ESS
 
-Let $A$ be a real $n\times n$ payoff matrix with $n\ge 1$. Put $H=\{x\in\mathbb R^n:\sum_i x_i=1\}$ and let $\Delta$ be the set of points of $H$ with nonnegative coordinates. Consider [payoff-monotonic dynamics](payoff-monotonic-dynamics.md) for $A$:
+Let $A$ be a real $n\times n$ payoff matrix with $n\ge 1$. Put $H=\{x\in\mathbb R^n:\sum_i x_i=1\}$ and let $\Delta$ be the set of points of $H$ with nonnegative coordinates. Consider [payoff-monotonic dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md) for $A$:
 
 $$
 \dot x_i=x_i g_i(x),\qquad 1\le i\le n.
@@ -28,7 +28,7 @@ In particular, $p$ is asymptotically stable on $\Delta$: it is Lyapunov stable a
 
 ## Depends on
 
-- [Payoff-monotonic dynamics of a matrix game](payoff-monotonic-dynamics.md)
+- [Comparison and ties in payoff-monotonic coordinate dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md)
 - [Is Regular ESS](../stability-of-boundary-evolutionarily-stable-stra/is-regular-ess.md)
 - [Replicator Field](../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
