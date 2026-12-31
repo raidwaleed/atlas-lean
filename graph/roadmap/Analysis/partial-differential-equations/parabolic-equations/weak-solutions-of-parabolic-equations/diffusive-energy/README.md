@@ -7,6 +7,8 @@
 - [Optimal finite-time diffusion under a linear shear](optimal-finite-time-diffusion-under-a-linear-shear.md)
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
 - [How a junction partitions heat among semi-infinite rods](heat-partition-at-a-junction-of-semi-infinite-rods.md)
+- [Hyperbolic tangent from two hyperbolic cotangents](hyperbolic-tangent-from-two-cotangents.md)
+- [Independence of hyperbolic cotangents on unbounded samples](independence-of-hyperbolic-cotangents-on-unbounded-samples.md)
 - [Recovery of parallel heat intervals from the hub flux](recovery-of-parallel-heat-intervals-from-the-hub-flux.md)
 - [Energy balance for the forced Dirichlet heat equation](energy-balance-for-the-forced-dirichlet-heat-equation.md)
 - [A modal variance identity for periodically driven cylinder diffusion](a-modal-variance-identity-for-periodically-driven-cylinder-diffusion.md)

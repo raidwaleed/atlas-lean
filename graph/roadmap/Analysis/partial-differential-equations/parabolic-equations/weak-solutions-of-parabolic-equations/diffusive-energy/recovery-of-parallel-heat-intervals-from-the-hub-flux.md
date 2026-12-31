@@ -37,6 +37,8 @@ where $h$ is any finitely supported nonnegative function on the positive lengths
 
 ## Proof depends on
 
+- [Hyperbolic tangent from two hyperbolic cotangents](hyperbolic-tangent-from-two-cotangents.md), for regrouping the insulated branches at their own and twice their scaled lengths.
+- [Independence of hyperbolic cotangents on unbounded samples](independence-of-hyperbolic-cotangents-on-unbounded-samples.md), applied to the difference of two candidate lists on the union of their supports.
 - [Anisotropic Fourier law of heat conduction and positive entropy production](../../../../../Physics/thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/anisotropic-fourier-heat-conduction-and-entropy-production.md)
 - [Laplace transform of a derivative](../../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
@@ -46,8 +48,6 @@ where $h$ is any finitely supported nonnegative function on the positive lengths
 A good expansion links:
 
 - A page stating that, for $s=z^2>0$, the separated profile $W_i$ with $W_i(0)=1$ exists and is unique, with $-k_iW_i'(0)/z=e_i\coth(\ell_iz)$ for D ends and $e_i\tanh(\ell_iz)$ for N ends.
-- A page stating the identity $\tanh x=2\coth(2x)-\coth x$ for $x>0$.
-- A page stating that if $\sum_kb_k\coth(\lambda_kz)$, with distinct $\lambda_k>0$, vanishes along a sequence $z_j\to+\infty$, then every $b_k$ is zero.
 - A page stating that on one dyadic class the recursion $N^*_j=[2N^*_{j-1}-a_j]_+$, $D^*_j=[a_j-2N^*_{j-1}]_+$ gives the least nonnegative solution of $a_j=D_j-N_j+2N_{j-1}$, and that it has finite support exactly when every weighted suffix $\sum_{i=j}^m2^{j-i}a_i$ is nonnegative.
 - A page stating that every other finitely supported nonnegative solution on a class is obtained from the least one by a finitely supported $h\ge0$ as in the statement.
 - A page stating that the one-sided Laplace transform in $t$ commutes with $\partial_x$ and $\partial_x^2$ for functions bounded with these derivatives by $Me^{\alpha t}$, used with [Laplace transform of a derivative](../../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md).
