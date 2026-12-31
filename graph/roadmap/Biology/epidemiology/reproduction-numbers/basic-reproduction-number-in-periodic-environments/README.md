@@ -8,4 +8,6 @@ Seasonally forced epidemic models whose threshold is the spectral radius of the 
 - [Monodromy matrices for two orders of transmission and removal](monodromy-matrices-for-two-orders-of-transmission-and-removal.md)
 - [The next-generation operator with constant coefficients](next-generation-operator-with-constant-coefficients.md)
 - [The time-averaged reproduction number can overestimate and underestimate the periodic one](averaged-reproduction-number-errs-in-both-directions.md)
-- [Seasonal brucellosis model with livestock vaccination](seasonal-brucellosis-model-with-livestock-vaccination.md)
+- [Seasonal model of brucellosis in livestock and humans](seasonal-model-of-brucellosis-in-livestock-and-humans.md)
+- [The disease-free state bounds the livestock populations in the seasonal brucellosis model](disease-free-state-bounds-the-livestock-populations.md)
+- [Threshold of the seasonal brucellosis model with livestock vaccination](threshold-of-the-seasonal-brucellosis-model.md)
