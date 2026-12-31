@@ -13,6 +13,7 @@ Alon, Fischer, Newman and Shapira characterized the graph properties that are te
 - [A random sample keeps the regular equipartitions of a graph](sampling-preserves-regular-equipartitions.md)
 - [Satisfying a regularity instance is testable](satisfying-a-regularity-instance-is-testable.md)
 - [Testable graph properties have constant-query distance estimation](testable-properties-admit-distance-estimation.md)
+- [Uniform tolerant testing from a common query bound](uniform-tolerant-testing.md)
 - [Randomized simulation on an induced sample](randomized-simulation-on-an-induced-sample.md)
 - [Two vertices do not suffice for a deterministic decision on edgelessness](two-vertices-do-not-suffice-for-edgelessness.md)
 - [Canonical testers for two-sided testing in the dense graph model](canonical-testers-for-two-sided-testing.md)
