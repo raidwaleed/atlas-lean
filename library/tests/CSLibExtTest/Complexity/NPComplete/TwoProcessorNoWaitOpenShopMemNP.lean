@@ -14,47 +14,48 @@ import all CSLibExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShopMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShop
 
-open BitstringEncoding OpenShopScheduling
+open OpenShopScheduling
 
 example : twoProcessorNoWaitOpenShopDec ∈ Cslib.Complexity.NP :=
   twoProcessorNoWaitOpenShop_mem_NP
 
--- No jobs need no rows, but there must be two processors and a positive deadline.
-example : verify (bitEncode ((2, [], 1) : OpenShopSchedulingInstance), []) = true := by decide
-example : verify (bitEncode ((2, [], 0) : OpenShopSchedulingInstance), []) = false := by decide
-example : verify (bitEncode ((3, [], 1) : OpenShopSchedulingInstance), []) = false := by decide
-example : verify ([true], []) = false := by decide
+-- No jobs need no starts, but there must be two processors and a positive deadline.
+example : check (2, [], 1) [] = true := by decide
+example : check (2, [], 0) [] = false := by decide
+example : check (3, [], 1) [] = false := by decide
 
 -- One job: its task on processor `1` runs on `[0, 1)`, then its task on processor `0` on `[1, 3)`.
-private def single : List Bool := bitEncode ((2, [[2, 1]], 3) : OpenShopSchedulingInstance)
+private def single : OpenShopSchedulingInstance := (2, [[2, 1]], 3)
 
-example : verify (single, bitEncode ([(0, (1, 3), (0, 1))] : List Slots)) = true := by decide
+example : check single [[1], [0]] = true := by decide
 
 -- The other order also fits: processor `0` on `[0, 2)`, then processor `1` on `[2, 3)`.
-example : verify (single, bitEncode ([(0, (0, 2), (2, 3))] : List Slots)) = true := by decide
+example : check single [[0], [2]] = true := by decide
 
 -- A gap between the two tasks of the job is rejected, even when the deadline is met.
-example : verify (bitEncode ((2, [[2, 1]], 4) : OpenShopSchedulingInstance),
-    bitEncode ([(0, (2, 4), (0, 1))] : List Slots)) = false := by decide
+example : check (2, [[2, 1]], 4) [[2], [0]] = false := by decide
 
 -- A task ending after the deadline is rejected.
-example : verify (bitEncode ((2, [[2, 1]], 2) : OpenShopSchedulingInstance),
-    bitEncode ([(0, (0, 2), (2, 3))] : List Slots)) = false := by decide
+example : check (2, [[2, 1]], 2) [[0], [2]] = false := by decide
 
--- A row whose end is not its start plus the task length is rejected.
-example : verify (single, bitEncode ([(0, (1, 2), (0, 1))] : List Slots)) = false := by decide
+-- Two tasks of the job that overlap are rejected.
+example : check single [[0], [1]] = false := by decide
+
+-- A job that does not have exactly two tasks is rejected.
+example : check (2, [[0]], 1) [[0], [0]] = false := by decide
 
 -- Two jobs with zero lengths: they must start at different times on each processor.
-private def twins : List Bool := bitEncode ((2, [[0, 0], [0, 0]], 1) : OpenShopSchedulingInstance)
+private def twins : OpenShopSchedulingInstance := (2, [[0, 0], [0, 0]], 1)
 
--- A row with tag `t` whose two tasks both start and end at time `s`.
-private def still (t s : ℕ) : Slots := (t, (s, s), (s, s))
+example : check twins [[0, 1], [0, 1]] = true := by decide
+example : check twins [[0, 0], [0, 0]] = false := by decide
 
-example : verify (twins, bitEncode [still 0 0, still 1 1]) = true := by decide
-example : verify (twins, bitEncode [still 0 0, still 1 0]) = false := by decide
+-- A missing start reads as `0`, so it cannot evade the comparison of the two jobs.
+example : check twins [[0], [0]] = false := by decide
 
--- Equal or decreasing tags cannot evade the comparison of the two rows.
-example : verify (twins, bitEncode [still 0 0, still 0 0]) = false := by decide
-example : verify (twins, bitEncode [still 1 0, still 0 1]) = false := by decide
+-- Two jobs with different starts on processor `0`: the first task there must end by the start of
+-- the other.
+example : check (2, [[2, 0], [1, 1]], 3) [[0, 2], [2, 1]] = true := by decide
+example : check (2, [[2, 0], [1, 1]], 3) [[0, 1], [2, 0]] = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShop
