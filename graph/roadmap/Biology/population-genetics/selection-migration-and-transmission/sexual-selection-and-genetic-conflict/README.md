@@ -19,6 +19,7 @@
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
 - [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
 - [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
+- [Direction of frequency change under maternal transmission](maternal-transmission-direction-of-change.md)
 - [Reciprocal frequency under maternal transmission](maternal-transmission-reciprocals.md)
 - [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
 - [Invasion and loss in a specified maternal-transmission model](invasion-of-a-maternally-inherited-element.md)

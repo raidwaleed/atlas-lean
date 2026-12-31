@@ -45,6 +45,7 @@ incompatibility can change the recurrence and are outside this model.
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
 - [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
 - [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
+- [Direction of frequency change under maternal transmission](maternal-transmission-direction-of-change.md)
 - [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
 - [Convergence criterion for monotone real sequences](../../../../Analysis/sequences-and-series/limits-of-real-sequences/monotone-convergence.md)
 - [A function with a derivative at a point is continuous there](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
