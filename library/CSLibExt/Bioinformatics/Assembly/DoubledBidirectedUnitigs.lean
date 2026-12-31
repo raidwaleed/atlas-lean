@@ -336,8 +336,8 @@ section Words
 
 variable {c : α → α}
 
-private theorem rc_injective (hc : Function.Involutive c) : Function.Injective (rc c) :=
-  fun x y h => by rw [← rc_rc hc x, h, rc_rc hc]
+private theorem rc_involutive (hc : Function.Involutive c) : Function.Involutive (rc c) :=
+  rc_rc hc
 
 private theorem length_rc (w : List α) : (rc c w).length = w.length := by
   simp [rc]
@@ -373,12 +373,7 @@ private theorem mirror_concat (w : List (List α)) (a : List α) :
 
 private theorem mem_mirror (hc : Function.Involutive c) {w : List (List α)} {x : List α} :
     x ∈ mirror c w ↔ rc c x ∈ w := by
-  simp only [mirror, List.mem_reverse, List.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rwa [rc_rc hc]
-  · intro h
-    exact ⟨_, h, rc_rc hc x⟩
+  simp [mirror, (rc_involutive hc).eq_iff]
 
 private theorem isChain_mirror {R : List α → List α → Prop} {w : List (List α)} :
     (mirror c w).IsChain R ↔ w.IsChain fun x y => R (rc c y) (rc c x) := by
@@ -398,47 +393,20 @@ private def MirrorFree (c : α → α) (w : List (List α)) : Prop :=
   w.IsChain fun x y => y ≠ rc c x
 
 private theorem mirrorFree_cons {u : List α} {w : List (List α)} :
-    MirrorFree c (u :: w) ↔ (∀ x ∈ w.head?, x ≠ rc c u) ∧ MirrorFree c w := by
-  unfold MirrorFree
-  cases w with
-  | nil => simp
-  | cons x w => simp [List.isChain_cons_cons]
+    MirrorFree c (u :: w) ↔ (∀ x ∈ w.head?, x ≠ rc c u) ∧ MirrorFree c w :=
+  List.isChain_cons
 
 private theorem mirrorFree_concat {u : List α} {w : List (List α)} :
     MirrorFree c (w ++ [u]) ↔ MirrorFree c w ∧ ∀ x ∈ w.getLast?, u ≠ rc c x := by
-  unfold MirrorFree
-  rw [List.isChain_append]
-  simp
+  simp [MirrorFree, List.isChain_append]
 
 private theorem kmers_rc (k : ℕ) (s : List α) : kmers k (rc c s) = mirror c (kmers k s) := by
-  apply List.ext_getElem
-  · simp [kmers, mirror, length_rc]
-  · intro i h1 h2
-    have hi : i + k ≤ s.length := by
-      simp only [kmers, length_rc, List.length_map, List.length_range] at h1
-      omega
-    have e1 : (kmers k (rc c s))[i] = ((rc c s).drop i).take k := by
-      simp [kmers]
-    have e2 : (mirror c (kmers k s))[i] = rc c ((s.drop (s.length - k - i)).take k) := by
-      simp only [mirror, kmers, List.getElem_reverse, List.getElem_map, List.getElem_range,
-        List.length_map, List.length_range]
-      congr 3
-      omega
-    rw [e1, e2]
-    apply List.ext_getElem
-    · simp [rc]
-      omega
-    · intro j hj1 hj2
-      have hj : j < k := by
-        simp only [List.length_take, List.length_drop, length_rc] at hj1
-        omega
-      have hlen : (List.take k (List.drop (s.length - k - i) s)).length = k := by
-        simp only [List.length_take, List.length_drop]
-        omega
-      simp only [rc, List.getElem_take, List.getElem_drop, List.getElem_reverse, List.getElem_map,
-        List.length_map, hlen]
-      congr 2
-      omega
+  refine List.ext_getElem (by simp [kmers, mirror, length_rc]) fun i h1 h2 => ?_
+  simp only [kmers, length_rc, List.length_map, List.length_range] at h1
+  simp only [kmers, mirror, rc, List.getElem_map, List.getElem_range, List.getElem_reverse,
+    List.length_map, List.length_range, List.drop_reverse, List.take_reverse, List.length_take,
+    List.drop_take, List.map_take, List.map_drop]
+  congr 3 <;> omega
 
 private theorem head?_mirror (w : List (List α)) :
     (mirror c w).head? = w.getLast?.map (rc c) := by
@@ -464,14 +432,7 @@ variable [DecidableEq α] {c : α → α} {K : Finset (List α)}
 
 private theorem mem_doubled (hc : Function.Involutive c) {x : List α} :
     x ∈ doubled c K ↔ x ∈ K ∨ rc c x ∈ K := by
-  simp only [doubled, Finset.mem_union, Finset.mem_image]
-  constructor
-  · rintro (h | ⟨y, hy, rfl⟩)
-    · exact Or.inl h
-    · exact Or.inr (by rwa [rc_rc hc])
-  · rintro (h | h)
-    · exact Or.inl h
-    · exact Or.inr ⟨rc c x, h, rc_rc hc x⟩
+  simp [doubled, (rc_involutive hc).eq_iff]
 
 private theorem rc_mem_doubled (hc : Function.Involutive c) {x : List α} :
     rc c x ∈ doubled c K ↔ x ∈ doubled c K := by
@@ -480,38 +441,20 @@ private theorem rc_mem_doubled (hc : Function.Involutive c) {x : List α} :
 private theorem length_of_mem_doubled {k : ℕ} (hK : ∀ x ∈ K, x.length = k) {x : List α}
     (hx : x ∈ doubled c K) : x.length = k := by
   simp only [doubled, Finset.mem_union, Finset.mem_image] at hx
-  rcases hx with h | ⟨y, hy, rfl⟩
-  · exact hK x h
-  · rw [length_rc]
-    exact hK y hy
+  obtain h | ⟨y, hy, rfl⟩ := hx
+  exacts [hK x h, (length_rc y).trans (hK y hy)]
 
 private theorem adj_rc (hc : Function.Involutive c) {u v : List α} :
     deBruijnAdj (doubled c K) (rc c v) (rc c u) ↔ deBruijnAdj (doubled c K) u v := by
-  simp only [deBruijnAdj, kmerEdge, rc_mem_doubled hc, rc_tail, rc_dropLast]
-  constructor
-  · rintro ⟨hv, hu, h⟩
-    exact ⟨hu, hv, (rc_injective hc h).symm⟩
-  · rintro ⟨hu, hv, h⟩
-    exact ⟨hv, hu, by rw [h]⟩
+  simp only [deBruijnAdj, kmerEdge, rc_mem_doubled hc, rc_tail, rc_dropLast,
+    (rc_involutive hc).injective.eq_iff]
+  exact ⟨fun ⟨hv, hu, h⟩ => ⟨hu, hv, h.symm⟩, fun ⟨hu, hv, h⟩ => ⟨hv, hu, h.symm⟩⟩
 
 private theorem inDeg_rc (hc : Function.Involutive c) (u : List α) :
     inDeg (doubled c K) (rc c u) = outDeg (doubled c K) u := by
-  unfold inDeg outDeg
-  apply Finset.card_nbij' (rc c) (rc c)
-  · intro y hy
-    simp only [Finset.mem_coe, Finset.mem_filter] at hy ⊢
-    refine ⟨(rc_mem_doubled hc).2 hy.1, ?_⟩
-    rw [← adj_rc hc, rc_rc hc]
-    exact hy.2
-  · intro y hy
-    simp only [Finset.mem_coe, Finset.mem_filter] at hy ⊢
-    refine ⟨(rc_mem_doubled hc).2 hy.1, ?_⟩
-    rw [← adj_rc hc] at hy
-    exact hy.2
-  · intro y _
-    exact rc_rc hc y
-  · intro y _
-    exact rc_rc hc y
+  refine Finset.card_equiv (rc_involutive hc).toPerm fun y => ?_
+  rw [Finset.mem_filter, Finset.mem_filter, ← adj_rc hc, rc_rc hc]
+  exact and_congr_left' (rc_mem_doubled hc).symm
 
 private theorem outDeg_rc (hc : Function.Involutive c) (u : List α) :
     outDeg (doubled c K) (rc c u) = inDeg (doubled c K) u := by
@@ -528,7 +471,7 @@ private theorem isNonBranching_mirror_of (hc : Function.Involutive c) {w : List 
   refine ⟨?_, fun v hv => ?_, ?_, ?_⟩
   · simpa [mirror] using h.ne_nil
   · exact (rc_mem_doubled hc).1 (h.mem ((mem_mirror hc).1 hv))
-  · exact List.nodup_reverse.2 ((List.nodup_map_iff (rc_injective hc)).2 h.nodup)
+  · exact List.nodup_reverse.2 (h.nodup.map (rc_involutive hc).injective)
   · exact isChain_mirror.2 (h.2.2.2.imp fun x y hxy => (forced_rc hc).2 hxy)
 
 private theorem isNonBranching_mirror (hc : Function.Involutive c) {w : List (List α)} :
@@ -538,13 +481,10 @@ private theorem isNonBranching_mirror (hc : Function.Involutive c) {w : List (Li
 
 private theorem isUnitig_mirror (hc : Function.Involutive c) {w : List (List α)}
     (h : IsUnitig (doubled c K) w) : IsUnitig (doubled c K) (mirror c w) := by
-  refine ⟨(isNonBranching_mirror hc).2 h.1, fun u hu => ⟨fun h' => ?_, fun h' => ?_⟩⟩
-  · have e := (isNonBranching_mirror hc).2 h'
-    rw [mirror_cons, mirror_mirror hc] at e
-    exact (h.2 (rc c u) ((rc_mem_doubled hc).2 hu)).2 e
-  · have e := (isNonBranching_mirror hc).2 h'
-    rw [mirror_concat, mirror_mirror hc] at e
-    exact (h.2 (rc c u) ((rc_mem_doubled hc).2 hu)).1 e
+  refine ⟨(isNonBranching_mirror hc).2 h.1, fun u hu => ?_⟩
+  rw [← rc_rc hc u, ← mirror_concat, ← mirror_cons, isNonBranching_mirror hc,
+    isNonBranching_mirror hc]
+  exact (h.2 (rc c u) ((rc_mem_doubled hc).2 hu)).symm
 
 end DoubledLemmas
 
@@ -561,12 +501,7 @@ Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly beca
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
 doi:10.1101/gr.276601.122, Methods (Preliminaries: Bidirected dBG). -/
 theorem mem_sides {p : Endpt α} : p ∈ sides K ↔ (ofLex p).1 ∈ K := by
-  constructor
-  · intro h
-    obtain ⟨⟨u, b⟩, hu, rfl⟩ := Finset.mem_map.1 h
-    exact (Finset.mem_product.1 hu).1
-  · intro h
-    exact Finset.mem_map.2 ⟨ofLex p, Finset.mem_product.2 ⟨h, Finset.mem_univ _⟩, by simp⟩
+  simp [sides, Finset.mem_map_equiv]
 
 private theorem toggle_toggle (p : Endpt α) : toggle (toggle p) = p := by
   simp [toggle]
@@ -622,30 +557,11 @@ private theorem Setup.signed_rc_of_mem {k : ℕ} (H : Setup c K k) {x : List α}
 
 private theorem Setup.signed_mem_sides {k : ℕ} (H : Setup c K k) {x : List α} :
     signed c x ∈ sides K ↔ x ∈ doubled c K := by
-  constructor
-  · intro h
-    rw [mem_sides] at h
-    unfold signed at h
-    split_ifs at h
-    · exact (mem_doubled H.inv).2 (Or.inl (by simpa using h))
-    · exact (mem_doubled H.inv).2 (Or.inr (by simpa using h))
-  · intro h
-    rcases (mem_doubled H.inv).1 h with h | h
-    · rw [H.signed_of_mem h, mem_sides]
-      simpa using h
-    · have e := H.signed_rc_of_mem h
-      rw [rc_rc H.inv] at e
-      rw [e, mem_sides]
-      simpa using h
-
-private theorem Setup.decode_mem {k : ℕ} (H : Setup c K k) {p : Endpt α} (hp : p ∈ sides K) :
-    decode c p ∈ doubled c K := by
-  obtain ⟨⟨u, b⟩, rfl⟩ : ∃ q, toLex q = p := ⟨ofLex p, toLex_ofLex p⟩
-  rw [mem_sides] at hp
-  simp only [ofLex_toLex] at hp
-  cases b
-  · simpa [decode] using (mem_doubled H.inv).2 (Or.inl hp)
-  · simpa [decode] using (mem_doubled H.inv).2 (Or.inr (by rwa [rc_rc H.inv]))
+  rw [mem_sides, mem_doubled H.inv, signed]
+  split_ifs with hx
+  · refine ⟨Or.inl, fun h => h.elim id fun h => ?_⟩
+    rwa [hx.antisymm (by simpa [rc_rc H.inv] using H.can _ h)]
+  · exact ⟨Or.inr, fun h => h.resolve_left fun h => hx (H.can x h)⟩
 
 private theorem Setup.signed_decode {k : ℕ} (H : Setup c K k) {p : Endpt α} (hp : p ∈ sides K) :
     signed c (decode c p) = p := by
@@ -656,15 +572,15 @@ private theorem Setup.signed_decode {k : ℕ} (H : Setup c K k) {p : Endpt α} (
   · simpa [decode] using H.signed_of_mem hp
   · simpa [decode] using H.signed_rc_of_mem hp
 
+private theorem Setup.decode_mem {k : ℕ} (H : Setup c K k) {p : Endpt α} (hp : p ∈ sides K) :
+    decode c p ∈ doubled c K :=
+  H.signed_mem_sides.1 (by rwa [H.signed_decode hp])
+
 private theorem Setup.toggle_signed {k : ℕ} (H : Setup c K k) {x : List α}
     (hx : x ∈ doubled c K) : toggle (signed c x) = signed c (rc c x) := by
-  rcases (mem_doubled H.inv).1 hx with h | h
-  · rw [H.signed_of_mem h, H.signed_rc_of_mem h]
-    simp [toggle]
-  · have e := H.signed_rc_of_mem h
-    rw [rc_rc H.inv] at e
-    rw [e, H.signed_of_mem h]
-    simp [toggle]
+  obtain h | h := (mem_doubled H.inv).1 hx
+  · simp [H.signed_of_mem h, H.signed_rc_of_mem h, toggle]
+  · simpa [rc_rc H.inv, H.signed_of_mem h, toggle] using congrArg toggle (H.signed_rc_of_mem h)
 
 omit [LinearOrder α] in
 private theorem isOverlap_comm (hc : Function.Involutive c) {p q : Endpt α} :
@@ -744,23 +660,13 @@ private theorem Setup.degree_signed_eq_one {k : ℕ} (H : Setup c K k) {x : List
 private theorem Setup.isLonelyLoop_signed {k : ℕ} (H : Setup c K k) {x : List α}
     (hx : x ∈ doubled c K) :
     IsLonelyLoop c K (signed c x) ↔ Forced (doubled c K) (rc c x) x := by
-  unfold IsLonelyLoop Forced
-  rw [outDeg_rc H.inv]
-  constructor
-  · intro h
-    have hmem : s(signed c x, signed c x) ∈ edges c K := by
-      have h1 := Finset.mem_singleton_self (s(signed c x, signed c x))
-      rw [← h] at h1
-      exact (Finset.mem_filter.1 h1).1
-    have hcard := congrArg Finset.card h
-    rw [Finset.card_singleton, H.card_filter_mem x] at hcard
-    exact ⟨(H.loop_mem_edges hx).1 hmem, hcard, hcard⟩
-  · rintro ⟨hadj, -, hin⟩
-    have hmem : s(signed c x, signed c x) ∈ (edges c K).filter (signed c x ∈ ·) :=
-      Finset.mem_filter.2 ⟨(H.loop_mem_edges hx).2 hadj, Sym2.mem_mk_left _ _⟩
-    obtain ⟨e, he⟩ := Finset.card_eq_one.1 ((H.card_filter_mem x).trans hin)
-    rw [he] at hmem ⊢
-    rw [Finset.mem_singleton.1 hmem]
+  rw [IsLonelyLoop, Forced, outDeg_rc H.inv, and_self, ← H.loop_mem_edges hx,
+    ← H.card_filter_mem x]
+  refine ⟨fun h => ⟨?_, by rw [h, Finset.card_singleton]⟩, fun ⟨hmem, hcard⟩ => ?_⟩
+  · exact (Finset.mem_filter.1 (h ▸ Finset.mem_singleton_self _)).1
+  · have hs : {s(signed c x, signed c x)} ⊆ (edges c K).filter (signed c x ∈ ·) :=
+      Finset.singleton_subset_iff.2 (Finset.mem_filter.2 ⟨hmem, Sym2.mem_mk_left _ _⟩)
+    exact (Finset.eq_of_subset_of_card_le hs hcard.le).symm
 
 end BidirectedLemmas
 
@@ -821,27 +727,17 @@ private theorem NoCircularUnitig.concat (hnc : NoCircularUnitig c K) {u : List �
     {w : List (List α)} (hw : IsNonBranching (doubled c K) w)
     (h : ∀ x ∈ w.getLast?, Forced (doubled c K) x u) :
     IsNonBranching (doubled c K) (w ++ [u]) := by
-  have hl := List.getLast?_eq_some_getLast hw.ne_nil
   refine hnc.isNonBranching (by simp) ?_ (hw.2.2.2.append (List.isChain_singleton u) ?_)
   · intro y hy
     rcases List.mem_append.1 hy with hy | hy
     · exact hw.mem hy
     · rw [List.mem_singleton.1 hy]
-      exact (h _ hl).1.2.1
-  · intro x hx y hy
-    rw [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-    rw [← hy]
-    exact h x hx
+      exact (h _ (List.getLast?_eq_some_getLast hw.ne_nil)).1.2.1
+  · exact fun x hx y hy => Option.some.inj hy ▸ h x hx
 
 private theorem forced_of_cons {u : List α} {w : List (List α)}
-    (h : IsNonBranching K (u :: w)) : ∀ x ∈ w.head?, Forced K u x := by
-  intro x hx
-  cases w with
-  | nil => simp at hx
-  | cons y w =>
-    rw [List.head?_cons, Option.mem_def, Option.some.injEq] at hx
-    rw [← hx]
-    exact (List.isChain_cons_cons.1 h.2.2.2).1
+    (h : IsNonBranching K (u :: w)) : ∀ x ∈ w.head?, Forced K u x :=
+  (List.isChain_cons.1 h.2.2.2).1
 
 private theorem forced_of_concat {u : List α} {w : List (List α)}
     (h : IsNonBranching K (w ++ [u])) : ∀ x ∈ w.getLast?, Forced K x u :=
@@ -870,9 +766,8 @@ private theorem NoCircularUnitig.append_mirror (hc : Function.Involutive c)
     · exact (rc_mem_doubled hc).1 (hw.mem ((mem_mirror hc).1 hy))
   · refine hw.2.2.2.append ((isNonBranching_mirror hc).2 hw).2.2.2 ?_
     intro a ha b hb
-    rw [head?_mirror, ha, Option.map_some, Option.mem_def, Option.some.injEq] at hb
-    rw [← hb]
-    exact h a ha
+    rw [head?_mirror, ha] at hb
+    exact Option.some.inj hb ▸ h a ha
 
 end NoCircular
 
@@ -888,17 +783,14 @@ private theorem Setup.isBidWalk_walkMap (H : Setup c K k) {w : List (List α)} :
   simp only [ne_eq, List.map_eq_nil_iff, List.forall_mem_map, H.signed_mem_sides,
     List.isChain_map, H.mk_edges]
 
-private theorem Setup.walkMap_map_decode (H : Setup c K k) {t : List (Endpt α)}
-    (ht : ∀ p ∈ t, p ∈ sides K) : walkMap c (t.map (decode c)) = t := by
-  unfold walkMap
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id t]
-  exact List.map_congr_left fun p hp => H.signed_decode (ht p hp)
-
-private theorem Setup.mem_map_decode (H : Setup c K k) {t : List (Endpt α)}
-    (ht : ∀ p ∈ t, p ∈ sides K) : ∀ x ∈ t.map (decode c), x ∈ doubled c K := by
-  simp only [List.forall_mem_map]
-  exact fun p hp => H.decode_mem (ht p hp)
+/-- **Lists of vertex sides are walk maps.** For an involutive complement `c` that fixes no letter
+and a canonical set `K` of words of odd length `k` (`Setup`), every list `t` of vertex sides of
+`G_bid(K)` is the walk map of a list `w` of vertices of `G_dbl(K)`. -/
+private theorem Setup.exists_walkMap_eq (H : Setup c K k) {t : List (Endpt α)}
+    (ht : ∀ p ∈ t, p ∈ sides K) : ∃ w, (∀ x ∈ w, x ∈ doubled c K) ∧ walkMap c w = t := by
+  refine ⟨t.map (decode c), List.forall_mem_map.2 fun p hp => H.decode_mem (ht p hp), ?_⟩
+  rw [walkMap, List.map_map]
+  exact (List.map_congr_left fun p hp => H.signed_decode (ht p hp)).trans (List.map_id t)
 
 private theorem walkMap_injective (hc : Function.Involutive c) :
     Function.Injective (walkMap c : List (List α) → List (Endpt α)) :=
@@ -921,22 +813,19 @@ private theorem Setup.step_iff (H : Setup c K k) {x y : List α} (hx : x ∈ dou
 
 private theorem Setup.isBidUnitig_walkMap (H : Setup c K k) {w : List (List α)} :
     IsBidUnitig c K (walkMap c w) ↔ IsNonBranching (doubled c K) w ∧ MirrorFree c w := by
-  unfold IsBidUnitig
-  rw [H.isBidWalk_walkMap]
+  rw [IsBidUnitig, H.isBidWalk_walkMap]
   unfold IsWalk IsNonBranching MirrorFree walkMap
   rw [List.nodup_map_iff (signed_injective H.inv), List.isChain_map]
+  have key (hmem : ∀ x ∈ w, x ∈ doubled c K) := List.IsChain.iff_of_mem_imp (l := w)
+    fun a b ha hb => H.step_iff (hmem a ha) (hmem b hb)
+  simp only [isChain_and (l := w)] at key ⊢
   constructor
   · rintro ⟨⟨hne, hmem, hadj⟩, hnd, hdeg⟩
-    have h2 : w.IsChain fun a b => Forced (doubled c K) a b ∧ b ≠ rc c a :=
-      (isChain_and.2 ⟨hadj, hdeg⟩).imp_of_mem_imp fun a b ha hb h =>
-        (H.step_iff (hmem a ha) (hmem b hb)).1 h
-    exact ⟨⟨hne, hmem, hnd, (isChain_and.1 h2).1⟩, (isChain_and.1 h2).2⟩
+    have h := (key hmem).1 ⟨hadj, hdeg⟩
+    exact ⟨⟨hne, hmem, hnd, h.1⟩, h.2⟩
   · rintro ⟨⟨hne, hmem, hnd, hF⟩, hmf⟩
-    have h2 : w.IsChain fun a b => deBruijnAdj (doubled c K) a b ∧
-        (degree c K (toggle (signed c a)) = 1 ∧ degree c K (signed c b) = 1) :=
-      (isChain_and.2 ⟨hF, hmf⟩).imp_of_mem_imp fun a b ha hb h =>
-        (H.step_iff (hmem a ha) (hmem b hb)).2 h
-    exact ⟨⟨hne, hmem, (isChain_and.1 h2).1⟩, hnd, (isChain_and.1 h2).2⟩
+    have h := (key hmem).2 ⟨hF, hmf⟩
+    exact ⟨⟨hne, hmem, h.1⟩, hnd, h.2⟩
 
 private theorem Setup.isMaximalBidUnitig_walkMap (H : Setup c K k) {w : List (List α)} :
     IsMaximalBidUnitig c K (walkMap c w) ↔
@@ -957,23 +846,17 @@ private theorem Setup.isMaximalBidUnitig_walkMap (H : Setup c K k) {w : List (Li
 private theorem Setup.firstLoop_walkMap (H : Setup c K k) {w : List (List α)}
     (hw : ∀ x ∈ w, x ∈ doubled c K) :
     FirstLoop c K (walkMap c w) ↔ ∃ x ∈ w.head?, Forced (doubled c K) (rc c x) x := by
-  cases w with
-  | nil => simp [FirstLoop, walkMap]
-  | cons x w =>
-    simp only [FirstLoop, walkMap, List.map_cons, List.head?_cons, Option.mem_def,
-      Option.some.injEq, exists_eq_left']
-    exact H.isLonelyLoop_signed (hw x (by simp))
+  simp only [FirstLoop, walkMap, List.head?_map, Option.mem_map, exists_exists_and_eq_and]
+  exact exists_congr fun x => and_congr_right fun hx =>
+    H.isLonelyLoop_signed (hw x (List.mem_of_mem_head? hx))
 
 private theorem Setup.lastLoop_walkMap (H : Setup c K k) {w : List (List α)}
     (hw : ∀ x ∈ w, x ∈ doubled c K) :
     LastLoop c K (walkMap c w) ↔ ∃ x ∈ w.getLast?, Forced (doubled c K) x (rc c x) := by
-  rcases List.eq_nil_or_concat w with rfl | ⟨l, x, rfl⟩
-  · simp [LastLoop, walkMap]
-  · have hx : x ∈ doubled c K := hw x (by simp)
-    rw [List.concat_eq_append]
-    simp only [LastLoop, walkMap, List.map_append, List.map_cons, List.map_nil,
-      List.getLast?_concat, Option.mem_def, Option.some.injEq, exists_eq_left']
-    rw [H.toggle_signed hx, H.isLonelyLoop_signed ((rc_mem_doubled H.inv).2 hx), rc_rc H.inv]
+  simp only [LastLoop, walkMap, List.getLast?_map, Option.mem_map, exists_exists_and_eq_and]
+  refine exists_congr fun x => and_congr_right fun hx => ?_
+  have hxK := hw x (List.mem_of_mem_getLast? hx)
+  rw [H.toggle_signed hxK, H.isLonelyLoop_signed ((rc_mem_doubled H.inv).2 hxK), rc_rc H.inv]
 
 private theorem Setup.spell_eq_rc_iff (H : Setup c K k) {w : List (List α)}
     (hw : IsNonBranching (doubled c K) w) : spell w = rc c (spell w) ↔ mirror c w = w := by
@@ -1009,11 +892,9 @@ private theorem Setup.mirror_eq_of_not_mirrorFree (H : Setup c K k) (hnc : NoCir
 
 private theorem Setup.even_length (H : Setup c K k) {w : List (List α)}
     (hw : ∀ x ∈ w, x ∈ doubled c K) (h : mirror c w = w) : ∃ m, w.length = m + m := by
-  rcases Nat.even_or_odd w.length with ⟨m, hm⟩ | ⟨m, hm⟩
-  · exact ⟨m, hm⟩
-  · exfalso
-    have e := getElem_mirror_eq h (i := m) (j := m) (by omega) (by omega) (by omega)
-    exact H.rc_ne (hw _ (List.getElem_mem _)) e.symm
+  refine Nat.not_odd_iff_even.1 fun ⟨m, hm⟩ => ?_
+  exact H.rc_ne (hw _ (List.getElem_mem _))
+    (getElem_mirror_eq h (i := m) (j := m) (by omega) (by omega) (by omega)).symm
 
 private theorem Setup.not_mirrorFree_of_mirror_eq (H : Setup c K k) {w : List (List α)}
     (hw : ∀ x ∈ w, x ∈ doubled c K) (hne : w ≠ []) (h : mirror c w = w) : ¬MirrorFree c w := by
@@ -1093,8 +974,7 @@ private theorem isBidUnitig_rev_of {t : List (Endpt α)} (h : IsBidUnitig c K t)
     IsBidUnitig c K (rev t) := by
   obtain ⟨⟨hne, hs, hch⟩, hnd, hdeg⟩ := h
   refine ⟨⟨by simpa [rev] using hne, fun p hp => ?_, ?_⟩, ?_, ?_⟩
-  · simp only [rev, List.mem_reverse, List.mem_map] at hp
-    obtain ⟨q, hq, rfl⟩ := hp
+  · obtain ⟨q, hq, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 hp)
     exact toggle_mem_sides.2 (hs q hq)
   · rw [isChain_rev]
     exact hch.imp fun p q h => by rw [toggle_toggle, Sym2.eq_swap]; exact h
@@ -1108,31 +988,20 @@ private theorem isBidUnitig_rev {t : List (Endpt α)} :
 
 private theorem isMaximalBidUnitig_rev_of {t : List (Endpt α)} (h : IsMaximalBidUnitig c K t) :
     IsMaximalBidUnitig c K (rev t) := by
-  refine ⟨isBidUnitig_rev.2 h.1, fun p hp => ⟨fun h' => ?_, fun h' => ?_⟩⟩
-  · rw [← toggle_toggle p, ← rev_concat, isBidUnitig_rev] at h'
-    exact (h.2 (toggle p) (toggle_mem_sides.2 hp)).2 h'
-  · rw [← toggle_toggle p, ← rev_cons, isBidUnitig_rev] at h'
-    exact (h.2 (toggle p) (toggle_mem_sides.2 hp)).1 h'
+  refine ⟨isBidUnitig_rev.2 h.1, fun p hp => ?_⟩
+  rw [← toggle_toggle p, ← rev_concat, ← rev_cons, isBidUnitig_rev, isBidUnitig_rev]
+  exact (h.2 (toggle p) (toggle_mem_sides.2 hp)).symm
 
 private theorem isMaximalBidUnitig_rev {t : List (Endpt α)} :
     IsMaximalBidUnitig c K (rev t) ↔ IsMaximalBidUnitig c K t :=
   ⟨fun h => by simpa [rev_rev] using isMaximalBidUnitig_rev_of h, isMaximalBidUnitig_rev_of⟩
 
 private theorem firstLoop_rev {t : List (Endpt α)} : FirstLoop c K (rev t) ↔ LastLoop c K t := by
-  unfold FirstLoop LastLoop
-  rw [rev, List.head?_reverse, List.getLast?_map]
-  cases t.getLast? with
-  | none => constructor <;> rintro ⟨p, hp, -⟩ <;> simp at hp
-  | some q => simp only [Option.map_some, Option.mem_def, Option.some.injEq, exists_eq_left']
+  simp only [FirstLoop, LastLoop, rev, List.head?_reverse, List.getLast?_map, Option.mem_map,
+    exists_exists_and_eq_and]
 
 private theorem lastLoop_rev {t : List (Endpt α)} : LastLoop c K (rev t) ↔ FirstLoop c K t := by
-  unfold FirstLoop LastLoop
-  rw [rev, List.getLast?_reverse, List.head?_map]
-  cases t.head? with
-  | none => constructor <;> rintro ⟨p, hp, -⟩ <;> simp at hp
-  | some q =>
-    simp only [Option.map_some, Option.mem_def, Option.some.injEq, exists_eq_left']
-    rw [toggle_toggle]
+  rw [← firstLoop_rev, rev_rev]
 
 private theorem exists_extend {β : Type*} {t t' : List β} (h : t <:+: t') (hne : t' ≠ t) :
     (∃ a, a :: t <:+: t') ∨ ∃ a, t ++ [a] <:+: t' := by
@@ -1233,10 +1102,8 @@ theorem bijOn_walkMap (hc : Function.Involutive c) (hf : ∀ a, c a ≠ a) {k : 
     Set.BijOn (walkMap c) {w | IsWalk (doubled c K) w} {t | IsBidWalk c K t} := by
   have H : Setup c K k := ⟨hc, hf, hk, hK, hcan⟩
   refine ⟨fun w hw => H.isBidWalk_walkMap.2 hw, (walkMap_injective hc).injOn, fun t ht => ?_⟩
-  have hs : ∀ p ∈ t, p ∈ sides K := ht.2.1
-  refine ⟨t.map (decode c), ?_, H.walkMap_map_decode hs⟩
-  rw [Set.mem_ofPred_eq, ← H.isBidWalk_walkMap, H.walkMap_map_decode hs]
-  exact ht
+  obtain ⟨w, -, rfl⟩ := H.exists_walkMap_eq ht.2.1
+  exact ⟨w, H.isBidWalk_walkMap.1 ht, rfl⟩
 
 /-- **Bidirected walks with unitig degrees repeat no vertex side.** For a canonical set `K` of
 `k`-mers with `k` odd over an alphabet with an involutive complement that fixes no letter, if the
@@ -1255,16 +1122,13 @@ theorem nodup_of_isBidWalk (hc : Function.Involutive c) (hf : ∀ a, c a ≠ a) 
     (hnc : NoCircularUnitig c K) {t : List (Endpt α)} (ht : IsBidWalk c K t)
     (hdeg : t.IsChain fun p q => degree c K (toggle p) = 1 ∧ degree c K q = 1) : t.Nodup := by
   have H : Setup c K k := ⟨hc, hf, hk, hK, hcan⟩
-  have hs : ∀ p ∈ t, p ∈ sides K := ht.2.1
-  have hmem := H.mem_map_decode hs
-  rw [← H.walkMap_map_decode hs] at ht hdeg ⊢
+  obtain ⟨w, hmem, rfl⟩ := H.exists_walkMap_eq ht.2.1
   rw [H.isBidWalk_walkMap] at ht
-  unfold walkMap at hdeg ⊢
-  rw [List.isChain_map] at hdeg
-  have hF : (t.map (decode c)).IsChain (Forced (doubled c K)) :=
+  rw [walkMap, List.isChain_map] at hdeg
+  have hF : w.IsChain (Forced (doubled c K)) :=
     (isChain_and.2 ⟨ht.2.2, hdeg⟩).imp_of_mem_imp fun a b ha hb h =>
       ((H.step_iff (hmem a ha) (hmem b hb)).1 h).1
-  exact (List.nodup_map_iff (signed_injective hc)).2 (hnc.nodup_of_isChain _ hmem hF)
+  exact (hnc.nodup_of_isChain w hmem hF).map (signed_injective hc)
 
 end Results
 
@@ -1277,18 +1141,11 @@ variable [LinearOrder α] {c : α → α} {K : Finset (List α)} {k : ℕ}
 private theorem Setup.not_first_and_last (H : Setup c K k) (hnc : NoCircularUnitig c K)
     {t : List (Endpt α)} (ht : IsMaximalBidUnitig c K t) :
     ¬(FirstLoop c K t ∧ LastLoop c K t) := by
-  have hs : ∀ p ∈ t, p ∈ sides K := ht.1.1.2.1
-  have hmem := H.mem_map_decode hs
-  rw [← H.walkMap_map_decode hs] at ht ⊢
-  rintro ⟨h1, h2⟩
-  rw [H.firstLoop_walkMap hmem] at h1
-  rw [H.lastLoop_walkMap hmem] at h2
+  obtain ⟨w, hmem, rfl⟩ := H.exists_walkMap_eq ht.1.1.2.1
+  rw [H.firstLoop_walkMap hmem, H.lastLoop_walkMap hmem]
+  rintro ⟨⟨x, hx, hFx⟩, z, hz, hFz⟩
   obtain ⟨⟨hnb, -⟩, -⟩ := H.isMaximalBidUnitig_walkMap.1 ht
-  obtain ⟨x, hx, hFx⟩ := h1
-  have hnbp := hnc.append_mirror H.inv hnb fun y hy => by
-    obtain ⟨z, hz, hFz⟩ := h2
-    rw [Option.mem_unique hy hz]
-    exact hFz
+  have hnbp := hnc.append_mirror H.inv hnb fun y hy => Option.mem_unique hz hy ▸ hFz
   refine hnc _ hnbp ⟨x, ?_, rc c x, ?_, hFx⟩
   · rw [List.head?_append_of_ne_nil _ hnb.ne_nil]
     exact hx
@@ -1308,14 +1165,24 @@ private theorem Setup.mapsTo_nonPal (H : Setup c K k) (hnc : NoCircularUnitig c 
     ⟨fun h => (hw.2 u hu).1 h.1, fun h => (hw.2 u hu).2 h.1⟩⟩, ?_, ?_⟩
   · rw [H.firstLoop_walkMap hmem]
     rintro ⟨x, hx, hF⟩
-    exact (hw.2 (rc c x) hF.1.1).1 (hnc.cons hw.1 fun y hy => by
-      rw [Option.mem_unique hy hx]
-      exact hF)
+    exact (hw.2 _ hF.1.1).1 (hnc.cons hw.1 fun y hy => Option.mem_unique hx hy ▸ hF)
   · rw [H.lastLoop_walkMap hmem]
     rintro ⟨x, hx, hF⟩
-    exact (hw.2 (rc c x) hF.1.2.1).2 (hnc.concat hw.1 fun y hy => by
-      rw [Option.mem_unique hy hx]
-      exact hF)
+    exact (hw.2 _ hF.1.2.1).2 (hnc.concat hw.1 fun y hy => Option.mem_unique hx hy ▸ hF)
+
+/-- **No non-branching extension at the front.** For an involutive complement `c` that fixes no
+letter and a canonical set `K` of words of odd length `k` (`Setup`), let `w` be a list of vertices
+of `G_dbl(K)` whose walk map is a maximal unitig of `G_bid(K)` with no lonely inverted loop at its
+first endpoint side. Then `u :: w` is a non-branching path of `G_dbl(K)` for no word `u`. -/
+private theorem Setup.not_isNonBranching_cons (H : Setup c K k)
+    {w : List (List α)} (hmem : ∀ x ∈ w, x ∈ doubled c K)
+    (hmax : IsMaximalBidUnitig c K (walkMap c w)) (h1 : ¬FirstLoop c K (walkMap c w))
+    (u : List α) : ¬IsNonBranching (doubled c K) (u :: w) := by
+  intro h
+  obtain ⟨⟨-, hmf⟩, hext⟩ := H.isMaximalBidUnitig_walkMap.1 hmax
+  refine (hext u (h.mem (by simp))).1 ⟨h, mirrorFree_cons.2 ⟨fun x hx hxu => h1 ?_, hmf⟩⟩
+  exact (H.firstLoop_walkMap hmem).2
+    ⟨x, hx, by simpa [hxu, rc_rc H.inv] using forced_of_cons h x hx⟩
 
 private theorem Setup.surj_nonPal (H : Setup c K k)
     {w : List (List α)} (hmem : ∀ x ∈ w, x ∈ doubled c K)
@@ -1323,27 +1190,10 @@ private theorem Setup.surj_nonPal (H : Setup c K k)
     (h2 : ¬LastLoop c K (walkMap c w)) :
     IsUnitig (doubled c K) w ∧ spell w ≠ rc c (spell w) := by
   obtain ⟨⟨hnb, hmf⟩, hext⟩ := H.isMaximalBidUnitig_walkMap.1 hmax
-  rw [H.firstLoop_walkMap hmem] at h1
-  rw [H.lastLoop_walkMap hmem] at h2
-  refine ⟨⟨hnb, fun u hu => ⟨fun h => ?_, fun h => ?_⟩⟩, fun hp => ?_⟩
-  · obtain ⟨x, w', rfl⟩ := List.exists_cons_of_ne_nil hnb.ne_nil
-    have hFx := forced_of_cons h x rfl
-    by_cases hux : u = rc c x
-    · exact h1 ⟨x, rfl, hux ▸ hFx⟩
-    · refine (hext u hu).1 ⟨h, mirrorFree_cons.2 ⟨fun y hy => ?_, hmf⟩⟩
-      rw [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-      rw [← hy]
-      intro hxu
-      exact hux (by rw [hxu, rc_rc H.inv])
-  · obtain ⟨x, hx⟩ : ∃ x, w.getLast? = some x :=
-      ⟨_, List.getLast?_eq_some_getLast hnb.ne_nil⟩
-    have hFx := forced_of_concat h x hx
-    by_cases hux : u = rc c x
-    · exact h2 ⟨x, hx, hux ▸ hFx⟩
-    · refine (hext u hu).2 ⟨h, mirrorFree_concat.2 ⟨hmf, fun y hy => ?_⟩⟩
-      rw [Option.mem_unique hy hx]
-      exact hux
-  · exact H.not_mirrorFree_of_mirror_eq hmem hnb.ne_nil ((H.spell_eq_rc_iff hnb).1 hp) hmf
+  refine ⟨⟨hnb, fun u hu => ⟨H.not_isNonBranching_cons hmem hmax h1 u, fun h => ?_⟩⟩, fun hp =>
+    H.not_mirrorFree_of_mirror_eq hmem hnb.ne_nil ((H.spell_eq_rc_iff hnb).1 hp) hmf⟩
+  refine (hext u hu).2 ⟨h, mirrorFree_concat.2 ⟨hmf, fun x hx hux => h2 ?_⟩⟩
+  exact (H.lastLoop_walkMap hmem).2 ⟨x, hx, hux ▸ forced_of_concat h x hx⟩
 
 private theorem headMap_eq {c : α → α} {w : List (List α)} {m : ℕ} (h : w.length = 2 * m) :
     headMap c w = walkMap c (w.take m) := by
@@ -1373,9 +1223,7 @@ private theorem Setup.mapsTo_pal (H : Setup c K k) (hnc : NoCircularUnitig c K)
     exact (mirrorFree_concat.1 hmf').2 x hx hu
   · rw [H.firstLoop_walkMap hmemh, hhead]
     rintro ⟨y, hy, hF⟩
-    exact (hw.2 (rc c y) hF.1.1).1 (hnc.cons hw.1 fun z hz => by
-      rw [Option.mem_unique hz hy]
-      exact hF)
+    exact (hw.2 _ hF.1.1).1 (hnc.cons hw.1 fun z hz => Option.mem_unique hy hz ▸ hF)
 
 private theorem Setup.eq_of_headMap_eq (H : Setup c K k) {w₁ w₂ : List (List α)}
     (hw₁ : IsUnitig (doubled c K) w₁) (hp₁ : spell w₁ = rc c (spell w₁))
@@ -1394,34 +1242,16 @@ private theorem Setup.surj_pal (H : Setup c K k) (hnc : NoCircularUnitig c K)
     IsUnitig (doubled c K) (h ++ mirror c h) ∧
       spell (h ++ mirror c h) = rc c (spell (h ++ mirror c h)) ∧
       headMap c (h ++ mirror c h) = walkMap c h := by
-  obtain ⟨⟨hnb, hmf⟩, hext⟩ := H.isMaximalBidUnitig_walkMap.1 hmax
-  rw [H.firstLoop_walkMap hmem] at h1
-  have hlast := (H.lastLoop_walkMap hmem).1 h2
+  have hnb := (H.isMaximalBidUnitig_walkMap.1 hmax).1.1
+  obtain ⟨z, hz, hFz⟩ := (H.lastLoop_walkMap hmem).1 h2
   have hmw : mirror c (h ++ mirror c h) = h ++ mirror c h := by
     rw [mirror_append, mirror_mirror H.inv]
-  have hnbw : IsNonBranching (doubled c K) (h ++ mirror c h) :=
-    hnc.append_mirror H.inv hnb fun y hy => by
-      obtain ⟨z, hz, hFz⟩ := hlast
-      rw [Option.mem_unique hy hz]
-      exact hFz
-  have front : ∀ u ∈ doubled c K, ¬IsNonBranching (doubled c K) (u :: (h ++ mirror c h)) := by
-    intro u hu hc
-    obtain ⟨x, h', rfl⟩ := List.exists_cons_of_ne_nil hnb.ne_nil
-    have hFx := forced_of_cons hc x (by simp)
-    by_cases hux : u = rc c x
-    · exact h1 ⟨x, rfl, hux ▸ hFx⟩
-    · refine (hext u hu).1 ⟨hnc.cons hnb fun y hy => ?_, mirrorFree_cons.2 ⟨fun y hy => ?_, hmf⟩⟩
-      · rw [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-        rw [← hy]
-        exact hFx
-      · rw [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-        rw [← hy]
-        intro hxu
-        exact hux (by rw [hxu, rc_rc H.inv])
-  refine ⟨⟨hnbw, fun u hu => ⟨front u hu, fun hc => ?_⟩⟩, (H.spell_eq_rc_iff hnbw).2 hmw, ?_⟩
-  · have e := (isNonBranching_mirror H.inv).2 hc
-    rw [mirror_concat, hmw] at e
-    exact front (rc c u) ((rc_mem_doubled H.inv).2 hu) e
+  have hnbw := hnc.append_mirror H.inv hnb fun y hy => Option.mem_unique hz hy ▸ hFz
+  have front (u : List α) (hu : IsNonBranching (doubled c K) (u :: (h ++ mirror c h))) : False :=
+    H.not_isNonBranching_cons hmem hmax h1 u (hu.infix ⟨[], mirror c h, by simp⟩ (by simp))
+  refine ⟨⟨hnbw, fun u _ => ⟨front u, fun hu => front (rc c u) ?_⟩⟩,
+    (H.spell_eq_rc_iff hnbw).2 hmw, ?_⟩
+  · rwa [← isNonBranching_mirror H.inv, mirror_concat, hmw] at hu
   · rw [headMap_eq (m := h.length) (by simp [length_mirror]; omega), List.take_left]
 
 /-- **No maximal bidirected unitig has lonely inverted loops at both ends.** For a canonical set
@@ -1476,21 +1306,15 @@ theorem maximalUnitigs_doubled_bidirected (hc : Function.Involutive c) (hf : ∀
     fun a _ b _ hab => by rw [← rev_rev a, hab, rev_rev], fun t ht => ?_⟩,
     ⟨fun w hw => H.mapsTo_pal hnc hw.1 hw.2,
     fun a ha b hb hab => H.eq_of_headMap_eq ha.1 ha.2 hb.1 hb.2 hab, fun t ht => ?_⟩⟩
-  · have hs : ∀ p ∈ t, p ∈ sides K := ht.1.1.1.2.1
-    have hmem := H.mem_map_decode hs
-    have e := H.walkMap_map_decode hs
-    refine ⟨t.map (decode c), H.surj_nonPal hmem (by rw [e]; exact ht.1)
-      (by rw [e]; exact ht.2.1) (by rw [e]; exact ht.2.2), e⟩
+  · obtain ⟨w, hmem, rfl⟩ := H.exists_walkMap_eq ht.1.1.1.2.1
+    exact ⟨w, H.surj_nonPal hmem ht.1 ht.2.1 ht.2.2, rfl⟩
   · exact ⟨isMaximalBidUnitig_rev.2 ht.1, firstLoop_rev.2 ht.2.2,
       fun h => ht.2.1 (lastLoop_rev.1 h)⟩
   · exact ⟨rev t, ⟨isMaximalBidUnitig_rev.2 ht.1, fun h => ht.2.2 (firstLoop_rev.1 h),
       lastLoop_rev.2 ht.2.1⟩, rev_rev t⟩
-  · have hs : ∀ p ∈ t, p ∈ sides K := ht.1.1.1.2.1
-    have hmem := H.mem_map_decode hs
-    have e := H.walkMap_map_decode hs
-    obtain ⟨hU, hP, hH⟩ := H.surj_pal hnc hmem (by rw [e]; exact ht.1)
-      (by rw [e]; exact ht.2.1) (by rw [e]; exact ht.2.2)
-    exact ⟨_, ⟨hU, hP⟩, hH.trans e⟩
+  · obtain ⟨w, hmem, rfl⟩ := H.exists_walkMap_eq ht.1.1.1.2.1
+    obtain ⟨hU, hP, hH⟩ := H.surj_pal hnc hmem ht.1 ht.2.1 ht.2.2
+    exact ⟨_, ⟨hU, hP⟩, hH⟩
 
 /-- **Without palindromic suffixes both graphs have the same maximal unitigs.** For a canonical
 set `K` of `k`-mers with `k` odd over an alphabet with an involutive complement that fixes no
@@ -1522,15 +1346,11 @@ theorem bijOn_walkMap_of_forall_tail_ne (hc : Function.Involutive c) (hf : ∀ a
   have e2 : {t | IsMaximalBidUnitig c K t} =
       {t | IsMaximalBidUnitig c K t ∧ ¬FirstLoop c K t ∧ ¬LastLoop c K t} := by
     ext t
-    refine ⟨fun ht => ⟨ht, fun h1 => ?_, fun h2 => ?_⟩, fun h => h.1⟩
-    · have hs : ∀ p ∈ t, p ∈ sides K := ht.1.1.2.1
-      rw [← H.walkMap_map_decode hs, H.firstLoop_walkMap (H.mem_map_decode hs)] at h1
-      obtain ⟨x, -, hF⟩ := h1
-      exact hno (rc c x) (by rw [rc_rc hc]; exact hF.1)
-    · have hs : ∀ p ∈ t, p ∈ sides K := ht.1.1.2.1
-      rw [← H.walkMap_map_decode hs, H.lastLoop_walkMap (H.mem_map_decode hs)] at h2
-      obtain ⟨x, -, hF⟩ := h2
-      exact hno x hF.1
+    refine ⟨fun ht => ⟨ht, ?_⟩, fun h => h.1⟩
+    obtain ⟨w, hmem, rfl⟩ := H.exists_walkMap_eq ht.1.1.2.1
+    rw [H.firstLoop_walkMap hmem, H.lastLoop_walkMap hmem]
+    exact ⟨fun ⟨x, _, hF⟩ => hno (rc c x) (by rw [rc_rc hc]; exact hF.1),
+      fun ⟨x, _, hF⟩ => hno x hF.1⟩
   rw [e1, e2]
   exact (maximalUnitigs_doubled_bidirected hc hf hk hK hcan hnc).2.1
 
