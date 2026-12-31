@@ -71,19 +71,7 @@ public theorem mem_join {α : Type u} {x : α} {left right : BinaryTree α} :
     x ∈ join left right ↔ x ∈ left ∨ x ∈ right := by
   induction left with
   | nil => simp [join]
-  | node key leftLeft leftRight _ ihRight =>
-    simp only [join, mem_node, ihRight]
-    constructor
-    · rintro (hx | hx | hx | hx)
-      · exact Or.inl (Or.inl hx)
-      · exact Or.inl (Or.inr (Or.inl hx))
-      · exact Or.inl (Or.inr (Or.inr hx))
-      · exact Or.inr hx
-    · rintro ((hx | hx | hx) | hx)
-      · exact Or.inl hx
-      · exact Or.inr (Or.inl hx)
-      · exact Or.inr (Or.inr (Or.inl hx))
-      · exact Or.inr (Or.inr (Or.inr hx))
+  | node key leftLeft leftRight _ ihRight => simp only [join, mem_node, ihRight, or_assoc]
 
 /--
 **Inorder traversal of a join.** For binary trees $L$ and $R$, the inorder traversal of the join
@@ -97,14 +85,6 @@ public theorem inorder_join {α : Type u} {left right : BinaryTree α} :
     simp only [join, inorder_node, ihRight]
     rw [List.append_assoc, List.cons_append]
 
-private theorem all_join {α : Type u} {p : α → Prop} {left right : BinaryTree α}
-    (hLeft : All p left) (hRight : All p right) : All p (join left right) := by
-  refine all_iff_forall_mem.mpr (fun x hx => ?_)
-  rw [mem_join] at hx
-  rcases hx with hx | hx
-  · exact (all_iff_forall_mem.mp hLeft) x hx
-  · exact (all_iff_forall_mem.mp hRight) x hx
-
 /--
 **Joining separated ordered trees.** Let $L$ and $R$ be ordered binary search trees over a type
 with a relation $<$. If $a < b$ for every key $a$ of $L$ and every key $b$ of $R$, then the join
@@ -116,39 +96,15 @@ public theorem ordered_join {α : Type u} [LT α] {left right : BinaryTree α}
     Ordered (join left right) := by
   induction left with
   | nil => simpa [join] using hRight
-  | node key leftLeft leftRight _ ihRight =>
-    rcases hLeft with ⟨hLeftLeft, hLeftRight, hAllLeftLeft, hAllLeftRight⟩
-    have hSeparatedRight : ∀ a ∈ leftRight, ∀ b ∈ right, a < b :=
-      fun a ha b hb => hSeparated a (Or.inr (Or.inr ha)) b hb
-    have hKeyRight : All (key < ·) right :=
-      all_iff_forall_mem.mpr
-        (fun b hb => hSeparated key (Or.inr (Or.inl rfl)) b hb)
-    simp only [join]
-    exact ⟨hLeftLeft, ihRight hLeftRight hSeparatedRight, hAllLeftLeft,
-      all_join hAllLeftRight hKeyRight⟩
+  | node =>
+    simp only [join, Ordered, all_iff_forall_mem, mem_join] at *
+    grind only [mem_node]
 
 private theorem mem_of_mem_delete {α : Type u} [LinearOrder α] {x y : α}
     {tree : BinaryTree α} (hy : y ∈ delete x tree) : y ∈ tree := by
   induction tree with
   | nil => simp [delete] at hy
-  | node key left right ihLeft ihRight =>
-    by_cases hxKey : x < key
-    · simp only [delete, ite_eq_left hxKey, mem_node] at hy
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hKeyX : key < x
-      · simp only [delete, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node] at hy
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · simp only [delete, ite_eq_right hxKey, ite_eq_right hKeyX] at hy
-        rw [mem_join] at hy
-        rcases hy with hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inr hy)
+  | node => grind only [delete, mem_node, mem_join]
 
 /--
 **Deletion keeps the other keys.** Let $t$ be a binary tree over a linearly ordered type, not
@@ -160,27 +116,7 @@ public theorem mem_delete_of_mem {α : Type u} [LinearOrder α] {x y : α}
     y ∈ delete x tree := by
   induction tree with
   | nil => exact (mem_nil.mp hy).elim
-  | node key left right ihLeft ihRight =>
-    rw [mem_node] at hy
-    by_cases hxKey : x < key
-    · simp only [delete, ite_eq_left hxKey, mem_node]
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hKeyX : key < x
-      · simp only [delete, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node]
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        simp only [delete, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact absurd (hy.trans hxEq.symm) hxy
-        · exact Or.inr hy
+  | node => grind only [delete, mem_node, mem_join]
 
 /--
 **The deleted key is gone.** If $t$ is an ordered binary search tree over a linearly ordered type
@@ -190,27 +126,9 @@ public theorem not_mem_delete_self {α : Type u} [LinearOrder α] {x : α}
     {tree : BinaryTree α} (hTree : Ordered tree) : x ∉ delete x tree := by
   induction tree with
   | nil => simp [delete]
-  | node key left right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · simp only [delete, ite_eq_left hxKey, mem_node]
-      rintro (hx | hx | hx)
-      · exact ihLeft hLeft hx
-      · exact ne_of_lt hxKey hx
-      · exact lt_asymm hxKey ((all_iff_forall_mem.mp hAllRight) x hx)
-    · by_cases hKeyX : key < x
-      · simp only [delete, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node]
-        rintro (hx | hx | hx)
-        · exact lt_asymm hKeyX ((all_iff_forall_mem.mp hAllLeft) x hx)
-        · exact ne_of_gt hKeyX hx
-        · exact ihRight hRight hx
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        simp only [delete, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
-        subst x
-        rintro (hx | hx)
-        · exact lt_irrefl key ((all_iff_forall_mem.mp hAllLeft) key hx)
-        · exact lt_irrefl key ((all_iff_forall_mem.mp hAllRight) key hx)
+  | node =>
+    simp only [Ordered, all_iff_forall_mem] at hTree
+    grind only [delete, mem_node, mem_join]
 
 /--
 **Membership after deletion.** If $t$ is an ordered binary search tree over a linearly ordered
@@ -228,11 +146,6 @@ public theorem mem_delete {α : Type u} [LinearOrder α] {x y : α}
   · rintro ⟨hy, hxy⟩
     exact mem_delete_of_mem hy hxy
 
-private theorem all_delete {α : Type u} [LinearOrder α] {p : α → Prop} {x : α}
-    {tree : BinaryTree α} (hTree : All p tree) : All p (delete x tree) :=
-  all_iff_forall_mem.mpr
-    (fun y hy => (all_iff_forall_mem.mp hTree) y (mem_of_mem_delete hy))
-
 /--
 **Deletion preserves the search-tree order.** If $t$ is an ordered binary search tree over a
 linearly ordered type, then for every key $x$ the tree obtained by deleting $x$ from $t$ is
@@ -243,18 +156,10 @@ public theorem ordered_delete {α : Type u} [LinearOrder α] {x : α}
     Ordered (delete x tree) := by
   induction tree with
   | nil => simp [delete, Ordered]
-  | node key left right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · simp only [delete, ite_eq_left hxKey]
-      exact ⟨ihLeft hLeft, hRight, all_delete hAllLeft, hAllRight⟩
-    · by_cases hKeyX : key < x
-      · simp only [delete, ite_eq_right hxKey, ite_eq_left hKeyX]
-        exact ⟨hLeft, ihRight hRight, hAllLeft, all_delete hAllRight⟩
-      · simp only [delete, ite_eq_right hxKey, ite_eq_right hKeyX]
-        exact ordered_join hLeft hRight (fun a ha b hb =>
-          lt_trans ((all_iff_forall_mem.mp hAllLeft) a ha)
-            ((all_iff_forall_mem.mp hAllRight) b hb))
+  | node =>
+    simp only [delete]
+    split_ifs <;> simp only [Ordered, all_iff_forall_mem] at * <;>
+      grind only [mem_of_mem_delete, ordered_join]
 
 /--
 **Inorder traversal after deletion.** If $t$ is an ordered binary search tree over a linearly
