@@ -90,9 +90,14 @@ private lemma boundary_component (n : ℕ) (j : ℤ) : ((boundary A n).f j).hom 
   simp only [Functor.map_sum, Functor.map_zsmul, ModuleCat.hom_sum, ModuleCat.hom_zsmul]
   rfl
 
-private lemma incl_D_zero {j r : ℤ} (h : j = r + (0 : ℕ)) :
-    incl A 0 h ≫ D A r = (bar A 0).d j (j + 1) ≫ incl A 0 (r := r + 1) (by omega) := by
-  subst j
+private def totalD (r s : ℤ) (h : r + 1 = s) : values A r ⟶ values A s :=
+  D A r ≫ eqToHom (congrArg (values A) h)
+
+private lemma incl_d_zero {j r s : ℤ} (h : j = r + (0 : ℕ)) (hs : r + 1 = s) :
+    incl A 0 h ≫ totalD A r s hs =
+      (bar A 0).d j (j + 1) ≫ incl A 0 (r := s) (by omega) := by
+  subst s j
+  rw [totalD, eqToHom_refl, Category.comp_id]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -100,11 +105,12 @@ private lemma incl_D_zero {j r : ℤ} (h : j = r + (0 : ℕ)) :
   rw [hochschildDifferential, includeHochschild, DirectSum.toModule_lof, pow_zero, one_smul,
     faceBlock, add_zero]
 
-private lemma incl_D_succ (n : ℕ) {j r : ℤ} (h : j = r + (n + 1 : ℕ)) :
-    incl A (n + 1) h ≫ D A r =
-      (-1 : ℤ) ^ (n + 1) • ((bar A (n + 1)).d j (j + 1) ≫ incl A (n + 1) (r := r + 1) (by omega)) +
-      (boundary A n).f j ≫ incl A n (r := r + 1) (by omega) := by
-  subst j
+private lemma incl_d_succ (n : ℕ) {j r s : ℤ} (h : j = r + (n + 1 : ℕ)) (hs : r + 1 = s) :
+    incl A (n + 1) h ≫ totalD A r s hs =
+      (-1 : ℤ) ^ (n + 1) • ((bar A (n + 1)).d j (j + 1) ≫ incl A (n + 1) (r := s) (by omega)) +
+      (boundary A n).f j ≫ incl A n (r := s) (by omega) := by
+  subst s j
+  rw [totalD, eqToHom_refl, Category.comp_id]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -122,25 +128,24 @@ private lemma values_ext {r : ℤ} {M : ModuleCat.{u} k} {f g : values A r ⟶ M
   exact congrArg ModuleCat.Hom.hom (h n)
 
 private lemma D_sq (r : ℤ) : D A r ≫ D A (r + 1) = 0 := by
+  suffices h : totalD A r (r + 1) rfl ≫ totalD A (r + 1) (r + 1 + 1) rfl = 0 by
+    simpa [totalD] using h
   apply values_ext A
   intro n
   rw [comp_zero, ← Category.assoc]
   cases n with
   | zero =>
-    rw [incl_D_zero, Category.assoc, incl_D_zero, HomologicalComplex.d_comp_d_assoc, zero_comp]
+    rw [incl_d_zero, Category.assoc, incl_d_zero, HomologicalComplex.d_comp_d_assoc, zero_comp]
   | succ n =>
-    rw [incl_D_succ, add_comp, zsmul_comp, Category.assoc, Category.assoc, incl_D_succ,
+    rw [incl_d_succ, add_comp, zsmul_comp, Category.assoc, Category.assoc, incl_d_succ,
       comp_add, comp_zsmul, HomologicalComplex.d_comp_d_assoc, zero_comp, smul_zero, zero_add]
     cases n with
     | zero =>
-      rw [incl_D_zero, ← HomologicalComplex.Hom.comm_assoc]
+      rw [incl_d_zero, ← HomologicalComplex.Hom.comm_assoc]
       simp
     | succ n =>
-      rw [incl_D_succ, comp_add, comp_zsmul, HomologicalComplex.Hom.comm_assoc]
-      have h := congrArg (fun f : bar A (n + 2) ⟶ bar A n => f.f (r + (n + 2 : ℕ)))
-        (boundary_sq A n)
-      simp only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] at h
-      rw [reassoc_of% h]
+      rw [incl_d_succ, comp_add, comp_zsmul, HomologicalComplex.Hom.comm_assoc,
+        ← HomologicalComplex.comp_f_assoc, boundary_sq, HomologicalComplex.zero_f, zero_comp]
       simp [pow_succ]
 
 private def totalComplex : Cochains k :=
@@ -152,119 +157,71 @@ def hochschildTotalModel : HochschildTotalModel A where
   termIso _ := Iso.refl _
   differential_eq r := by simp [totalComplex, CochainComplex.of_d]
 
-private def totalD (r s : ℤ) (h : r + 1 = s) : values A r ⟶ values A s :=
-  D A r ≫ eqToHom (congrArg (values A) h)
-
 private lemma total_d (r s : ℤ) (h : r + 1 = s) : (totalComplex A).d r s = totalD A r s h := by
   subst s
   simp [totalComplex, CochainComplex.of_d, totalD]
-
-private lemma incl_d_zero {j r s : ℤ} (h : j = r + (0 : ℕ)) (hs : r + 1 = s) :
-    incl A 0 h ≫ totalD A r s hs =
-      (bar A 0).d j (j + 1) ≫ incl A 0 (r := s) (by omega) := by
-  subst s
-  rw [totalD, eqToHom_refl, Category.comp_id]
-  exact incl_D_zero A h
-
-private lemma incl_d_succ (n : ℕ) {j r s : ℤ} (h : j = r + (n + 1 : ℕ)) (hs : r + 1 = s) :
-    incl A (n + 1) h ≫ totalD A r s hs =
-      (-1 : ℤ) ^ (n + 1) • ((bar A (n + 1)).d j (j + 1) ≫ incl A (n + 1) (r := s) (by omega)) +
-      (boundary A n).f j ≫ incl A n (r := s) (by omega) := by
-  subst s
-  rw [totalD, eqToHom_refl, Category.comp_id]
-  exact incl_D_succ A n h
-
-private lemma eval_zero {K L M : Cochains k} (f : K ⟶ L) (g : L ⟶ M)
-    (h : f ≫ g = 0) (j : ℤ) : f.f j ≫ g.f j = 0 :=
-  congrArg (fun u : K ⟶ M => u.f j) h
-
-private lemma eval_mixed {K L M : Cochains k} (a : K ⟶ L) (b : L ⟶ K) (c : K ⟶ M) (d : M ⟶ K)
-    (h : a ≫ b + c ≫ d = 0) (j : ℤ) {V : ModuleCat.{u} k} (i : K.X j ⟶ V) :
-    a.f j ≫ b.f j ≫ i = -(c.f j ≫ d.f j ≫ i) := by
-  have e : a.f j ≫ b.f j + c.f j ≫ d.f j = 0 := congrArg (fun u : K ⟶ K => u.f j) h
-  rw [← Category.assoc, ← Category.assoc, eq_neg_of_add_eq_zero_left e, neg_comp]
 
 private lemma total_square (r s t : ℤ) (hs : r - 1 = s) (ht : s - 1 = t) :
     B A r s hs ≫ B A s t ht = 0 := by
   apply values_ext A
   intro n
   rw [comp_zero, ← Category.assoc, incl_B, Category.assoc, incl_B,
-    reassoc_of% (eval_zero _ _ (connesBar_comp_succ A n) (r + n)), zero_comp]
-
--- With the column family abstract, this computation uses only cochain-map naturality and
--- the bar identities: no reduction of the components of a tensor product is needed.
-private lemma diagonal_anticomm (K : ℕ → Cochains k) (V : ℤ → ModuleCat.{u} k)
-    (inc : ∀ (n : ℕ) {j r : ℤ}, j = r + n → ((K (n + 1)).X j ⟶ V r))
-    (d : ∀ r s : ℤ, r + 1 = s → (V r ⟶ V s)) (B : ∀ r s : ℤ, r - 1 = s → (V r ⟶ V s))
-    (down : ∀ n, K (n + 2) ⟶ K (n + 1)) (up : ∀ n, K (n + 1) ⟶ K (n + 2))
-    (extEnd : ∀ r {f g : V r ⟶ V r}, (∀ n, inc n rfl ≫ f = inc n rfl ≫ g) → f = g)
-    (hB : ∀ (n : ℕ) {j r s : ℤ} (h : j = r + n) (hs : r - 1 = s), inc n h ≫ B r s hs =
-      (up n).f j ≫ inc (n + 1) (r := s) (by omega))
-    (hd0 : ∀ {j r s : ℤ} (h : j = r + (0 : ℕ)) (hs : r + 1 = s), inc 0 h ≫ d r s hs =
-      (K 1).d j (j + 1) ≫ inc 0 (r := s) (by omega))
-    (hdS : ∀ (n : ℕ) {j r s : ℤ} (h : j = r + (n + 1 : ℕ)) (hs : r + 1 = s),
-      inc (n + 1) h ≫ d r s hs = (-1 : ℤ) ^ (n + 1) •
-        ((K (n + 2)).d j (j + 1) ≫ inc (n + 1) (r := s) (by omega)) +
-        (down n).f j ≫ inc n (r := s) (by omega))
-    (h0 : up 0 ≫ down 0 = 0) (hmix : ∀ n, up (n + 1) ≫ down (n + 1) + down n ≫ up n = 0)
-    (r : ℤ) : B r (r - 1) rfl ≫ d (r - 1) r (by omega) +
-      d r (r + 1) rfl ≫ B (r + 1) r (by omega) = 0 := by
-  apply extEnd r
-  intro n
-  rw [comp_zero, comp_add, ← Category.assoc, hB, Category.assoc,
-    hdS n _ (by omega), comp_add, comp_zsmul, ← Category.assoc (inc n _)]
-  cases n with
-  | zero =>
-    rw [hd0 _ rfl, Category.assoc, hB, HomologicalComplex.Hom.comm_assoc]
-    rw [reassoc_of% (eval_zero _ _ h0 (r + (0 : ℕ))), zero_comp, add_zero]
-    simp
-  | succ n =>
-    rw [hdS n _ rfl, add_comp, zsmul_comp, Category.assoc, Category.assoc,
-      hB, hB, HomologicalComplex.Hom.comm_assoc,
-      eval_mixed _ _ _ _ (hmix n) (r + (n + 1 : ℕ))]
-    rw [pow_succ (-1 : ℤ) (n + 1), mul_neg_one, neg_smul]
-    abel
-
-private lemma total_anticomm (r : ℤ) : B A r (r - 1) rfl ≫ totalD A (r - 1) r (by omega) +
-    totalD A r (r + 1) rfl ≫ B A (r + 1) r (by omega) = 0 := by
-  exact diagonal_anticomm (tensorPower A.X) (values A) (incl A) (totalD A) (B A)
-    (boundary A) (connesBar A) (fun _ => values_ext A) (incl_B A) (incl_d_zero A) (incl_d_succ A)
-    (connesBar_zero_comp_boundary A) (bar_anticomm A) r
+    ← HomologicalComplex.comp_f_assoc, connesBar_comp_succ, HomologicalComplex.zero_f, zero_comp]
 
 open CochainComplex.HomComplex
 
-private def lowerCochain {C : Type*} [Category* C] [Preadditive C] (K : CochainComplex C ℤ)
-    (f : ∀ r s : ℤ, r - 1 = s → (K.X r ⟶ K.X s)) : Cochain K K (-1) :=
-  Cochain.mk fun r s h => f r s (by omega)
+private def connesCochain : Cochain (totalComplex A) (totalComplex A) (-1) :=
+  Cochain.mk fun r s _ => B A r s (by omega)
 
-private lemma lower_closed {C : Type*} [Category* C] [Preadditive C] (K : CochainComplex C ℤ)
-    (f : ∀ r s : ℤ, r - 1 = s → (K.X r ⟶ K.X s))
-    (d : ∀ r s : ℤ, r + 1 = s → (K.X r ⟶ K.X s)) (hd : ∀ r s h, K.d r s = d r s h)
-    (hm : ∀ r, f r (r - 1) rfl ≫ d (r - 1) r (by omega) +
-      d r (r + 1) rfl ≫ f (r + 1) r (by omega) = 0) (z : Cochain K K (-1))
-    (hz : ∀ p q h, z.v p q h = f p q (by omega)) : δ (-1) 0 z = 0 := by
+/-- A degree `-1` cochain `z` on `C` is closed under these hypotheses. For `j = r + n`, the map
+`inc n` sends `(K (n + 1)).X j` to `C.X r`, and endomorphisms of `C.X r` that agree after
+precomposing with every `inc n` are equal (`extEnd`). Following `inc n` by `z` is the cochain map
+`up n` followed by `inc (n + 1)` (`hB`). Following `inc 0` by the differential of `C` is the
+differential of `K 1` followed by `inc 0` (`hd0`), and following `inc (n + 1)` by it is `(-1)^(n+1)`
+times the differential of `K (n + 2)` followed by `inc (n + 1)`, plus the cochain map `down n`
+followed by `inc n` (`hdS`). Finally `up 0 ≫ down 0 = 0` (`h0`), and
+`up (n + 1) ≫ down (n + 1) + down n ≫ up n = 0` for every `n` (`hmix`).
+The family `K` is abstract, so no component of a tensor product is reduced. -/
+private lemma diagonal_closed (K : ℕ → Cochains k) (C : Cochains k) (z : Cochain C C (-1))
+    (inc : ∀ (n : ℕ) {j r : ℤ}, j = r + n → ((K (n + 1)).X j ⟶ C.X r))
+    (down : ∀ n, K (n + 2) ⟶ K (n + 1)) (up : ∀ n, K (n + 1) ⟶ K (n + 2))
+    (extEnd : ∀ r {f g : C.X r ⟶ C.X r}, (∀ n, inc n rfl ≫ f = inc n rfl ≫ g) → f = g)
+    (hB : ∀ (n : ℕ) {j r s : ℤ} (h : j = r + n) (hs : r - 1 = s), inc n h ≫ z.v r s (by omega) =
+      (up n).f j ≫ inc (n + 1) (r := s) (by omega))
+    (hd0 : ∀ {j r s : ℤ} (h : j = r + (0 : ℕ)) (hs : r + 1 = s), inc 0 h ≫ C.d r s =
+      (K 1).d j (j + 1) ≫ inc 0 (r := s) (by omega))
+    (hdS : ∀ (n : ℕ) {j r s : ℤ} (h : j = r + (n + 1 : ℕ)) (hs : r + 1 = s),
+      inc (n + 1) h ≫ C.d r s = (-1 : ℤ) ^ (n + 1) •
+        ((K (n + 2)).d j (j + 1) ≫ inc (n + 1) (r := s) (by omega)) +
+        (down n).f j ≫ inc n (r := s) (by omega))
+    (h0 : up 0 ≫ down 0 = 0) (hmix : ∀ n, up (n + 1) ≫ down (n + 1) + down n ≫ up n = 0) :
+    δ (-1) 0 z = 0 := by
   apply Cochain.ext₀
   intro r
   rw [δ_v (-1) 0 (by omega) _ r r (by omega) (r - 1) (r + 1) rfl rfl,
-    Int.negOnePow_zero, one_smul, Cochain.zero_v, hd (r - 1) r (by omega), hd r (r + 1) rfl,
-    hz, hz, hm]
-
-private def connesCochain : Cochain (totalComplex A) (totalComplex A) (-1) :=
-  lowerCochain (totalComplex A) (B A)
-
-private lemma of_closed {C : Type*} [Category* C] [Preadditive C] (V : ℤ → C)
-    (D : ∀ r : ℤ, V r ⟶ V (r + 1)) (sq : ∀ r, D r ≫ D (r + 1) = 0)
-    (f : ∀ r s : ℤ, r - 1 = s → (V r ⟶ V s)) (d : ∀ r s : ℤ, r + 1 = s → (V r ⟶ V s))
-    (hd : ∀ r s h, (CochainComplex.of V D sq).d r s = d r s h)
-    (hm : ∀ r, f r (r - 1) rfl ≫ d (r - 1) r (by omega) +
-      d r (r + 1) rfl ≫ f (r + 1) r (by omega) = 0)
-    (z : Cochain (CochainComplex.of V D sq) (CochainComplex.of V D sq) (-1))
-    (hz : ∀ p q h, z.v p q h = f p q (by omega)) : δ (-1) 0 z = 0 :=
-  lower_closed (CochainComplex.of V D sq) f d hd hm z hz
+    Int.negOnePow_zero, one_smul, Cochain.zero_v]
+  apply extEnd r
+  intro n
+  rw [comp_zero, comp_add, ← Category.assoc, hB _ _ rfl, Category.assoc,
+    hdS n _ (by omega), comp_add, comp_zsmul, ← Category.assoc (inc n _)]
+  cases n with
+  | zero =>
+    rw [hd0 _ rfl, Category.assoc, hB _ _ (by omega), HomologicalComplex.Hom.comm_assoc,
+      ← HomologicalComplex.comp_f_assoc, h0]
+    simp
+  | succ n =>
+    rw [hdS n _ rfl, add_comp, zsmul_comp, Category.assoc, Category.assoc, hB _ _ (by omega),
+      hB _ _ (by omega), HomologicalComplex.Hom.comm_assoc, ← HomologicalComplex.comp_f_assoc,
+      eq_neg_of_add_eq_zero_left (hmix n), pow_succ]
+    simp
+    abel
 
 private lemma closed : δ (-1) 0 (connesCochain A) = 0 :=
-  of_closed (values A) (D A) (D_sq A) (B A) (totalD A) (total_d A) (total_anticomm A)
-    (connesCochain A) (fun _ _ _ => rfl)
+  diagonal_closed (tensorPower A.X) (totalComplex A) (connesCochain A) (incl A) (boundary A)
+    (connesBar A) (fun _ => values_ext A) (incl_B A)
+    (fun h hs => (congrArg _ (total_d A _ _ hs)).trans (incl_d_zero A h hs))
+    (fun n _ _ _ h hs => (congrArg _ (total_d A _ _ hs)).trans (incl_d_succ A n h hs))
+    (connesBar_zero_comp_boundary A) (bar_anticomm A)
 
 private lemma square :
     (connesCochain A).comp (connesCochain A) (show (-1 : ℤ) + (-1) = -2 from rfl) = 0 := by
