@@ -21,6 +21,7 @@ These articles relate Desargues’s and Pappus’s incidence theorems to coordin
 - [Affine coordinates from translations](affine-translation-coordinates.md)
 - [Homogeneous coordinates for the completed affine plane](homogeneous-coordinates-for-the-completion.md)
 - [Coordinatization of Desarguesian projective planes](desarguesian-projective-plane-coordinates.md)
+- [Uniqueness of the coordinate division ring](uniqueness-of-the-coordinate-division-ring.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 - [Pappus's theorem characterizes commutativity](pappus-iff-commutativity.md)
 - [Hessenberg's theorem: Pappus implies Desargues](hessenberg-theorem.md)
