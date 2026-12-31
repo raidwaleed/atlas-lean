@@ -15,6 +15,9 @@ Mathematics Subject Classification (MSC2020): 03B10.
 - [Truth of an existential formula](truth-of-an-existential-formula.md)
 - [Complete theory of a first-order structure](theory-of-structure.md)
 - [Elementary equivalence and agreement on sentences](elementary-equivalence-and-agreement-on-sentences.md)
+- [Robinson's joint consistency theorem](robinson-joint-consistency-theorem.md)
+- [Skolem functions and conservative extensions of first-order theories](skolem-functions-conservativity.md)
+- [Reduction of many-sorted logic to one-sorted logic with sort predicates](many-sorted-to-one-sorted-logic.md)
 - [Background theories in typed first-order logic](background-theories-in-typed-first-order-logic.md)
 
 - [Intuitionistic first-order logic](intuitionistic-first-order-logic/README.md)
