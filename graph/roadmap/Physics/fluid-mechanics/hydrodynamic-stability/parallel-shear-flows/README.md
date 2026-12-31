@@ -5,3 +5,4 @@ Growth or decay of perturbations to a flow in one fixed direction whose speed va
 Mathematics Subject Classification (MSC2020): 76E05.
 
 - [Unstable modes, transient growth and damping in parallel shear: core results](core-results.md)
+- [Squire's theorem for viscous parallel shear flows](squire-s-theorem-for-viscous-parallel-shear-flows.md)

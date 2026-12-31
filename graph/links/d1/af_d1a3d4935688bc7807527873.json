@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/hydrodynamic-stability/parallel-shear-flows/squire-s-theorem-for-viscous-parallel-shear-flows.md"}], "id": "af_d1a3d4935688bc7807527873", "object": [{"location": {"declaration": "FluidDynamics.HydrodynamicStability.NavierStokesMode.squire_of_im_nonneg"}}]}
