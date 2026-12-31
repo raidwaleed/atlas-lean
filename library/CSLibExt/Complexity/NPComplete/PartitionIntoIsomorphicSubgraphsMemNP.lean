@@ -9,105 +9,30 @@ module
 
 public import CSLibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.InducedPathMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Membership in NP for PARTITION INTO ISOMORPHIC SUBGRAPHS
 
 Both vertex counts are binary. A certificate listing all vertices, or even one row per
-copy of an edgeless pattern, can be exponentially long. Instead, an addition chain certifies
-`q * m = n` and a partial bijection records only the vertices incident to pattern edges.
-Its image lies among host edge endpoints. The partial bijection extends arbitrarily over
-isolated vertices: copies need not be induced.
+copy of an edgeless pattern, can be exponentially long. Instead, a certificate gives the number
+`q` of copies, with `q * m = n` checked by multiplication, and a partial bijection. The one built
+for a yes-instance records only the vertices incident to pattern edges, and its image lies among
+host edge endpoints. The partial bijection extends arbitrarily over isolated vertices: copies
+need not be induced.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphs
 
 open MetaMathlibExt BitstringEncoding
-open DecodedInputTests
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
 
-private abbrev Pairs := List (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × ℕ
-private abbrev Cert := ℕ × Pairs × List Row
+private abbrev Cert := ℕ × List Row
 private abbrev Inst := PartitionIntoIsomorphicSubgraphsInstance
-
-/-! ### Certifying binary multiplication by addition -/
-
--- Each pair is either (1, m) or a sum of two pairs with strictly smaller first coordinates.
-private def Chain (m : ℕ) (s : Pairs) : Prop :=
-  ∀ p ∈ s, (p.1 = 1 ∧ p.2 = m) ∨ ∃ a ∈ s, ∃ b ∈ s,
-    a.1 < p.1 ∧ b.1 < p.1 ∧ a.1 + b.1 = p.1 ∧ a.2 + b.2 = p.2
-
-private theorem Chain.correct {m : ℕ} {s : Pairs} (h : Chain m s) {q n : ℕ}
-    (hp : (q, n) ∈ s) : n = q * m := by
-  induction q using Nat.strong_induction_on generalizing n with
-  | ind q ih =>
-    rcases h _ hp with ⟨rfl, rfl⟩ | ⟨a, ha, b, hb, h₁, h₂, h₃, h₄⟩
-    · simp
-    · change a.1 + b.1 = q at h₃
-      change a.2 + b.2 = n at h₄
-      rw [← h₄, ← h₃, Nat.add_mul, ih _ h₁ ha, ih _ h₂ hb]
-
-private theorem Chain.extend {m : ℕ} {s : Pairs} (h : Chain m s) {a b : ℕ}
-    (ha : (a, a * m) ∈ s) (hb : (b, b * m) ∈ s) (ha' : 0 < a) (hb' : 0 < b) :
-    Chain m ((a + b, (a + b) * m) :: s) := by
-  intro p hp
-  rcases List.mem_cons.mp hp with rfl | hp
-  · exact .inr ⟨_, List.mem_cons_of_mem _ ha, _, List.mem_cons_of_mem _ hb,
-      Nat.lt_add_of_pos_right hb', Nat.lt_add_of_pos_left ha', rfl, (Nat.add_mul a b m).symm⟩
-  rcases h p hp with h₁ | ⟨x, hx, y, hy, hxy⟩
-  · exact .inl h₁
-  · exact .inr ⟨x, List.mem_cons_of_mem _ hx, y, List.mem_cons_of_mem _ hy, hxy⟩
-
-private theorem short_chain (m q : ℕ) (hq : 0 < q) :
-    ∃ s : Pairs, Chain m s ∧ (1, 1 * m) ∈ s ∧ (q, q * m) ∈ s ∧ s.length ≤ 2 * q.size ∧
-      ∀ p ∈ s, p.1 ≤ q ∧ p.2 ≤ q * m := by
-  induction q using Nat.strong_induction_on with
-  | ind q ih =>
-    by_cases hq1 : q = 1
-    · subst q
-      refine ⟨[(1, 1 * m)], ?_, by simp, by simp, ?_, ?_⟩
-      · simp [Chain]
-      · change 1 ≤ 2 * Nat.size 1
-        decide
-      · simp
-    let k := q / 2
-    have hk : 0 < k := by unfold k; omega
-    have hd : k + k ≤ q := by unfold k; omega
-    have hs : k.size.succ ≤ q.size := by
-      have hn : Nat.bit false k ≠ 0 := by rw [Nat.bit_false]; dsimp; omega
-      rw [← Nat.size_bit hn, Nat.bit_false]
-      exact Nat.size_le_size (by dsimp; omega)
-    obtain ⟨s, hc, h1, hkm, hl, hb⟩ := ih k (by omega) hk
-    let d := (k + k, (k + k) * m)
-    have hc' : Chain m (d :: s) := hc.extend hkm hkm hk hk
-    have hb' : ∀ p ∈ d :: s, p.1 ≤ q ∧ p.2 ≤ q * m := by
-      intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp
-      · exact ⟨hd, Nat.mul_le_mul_right _ hd⟩
-      · exact ⟨(hb _ hp).1.trans (by omega), (hb _ hp).2.trans (Nat.mul_le_mul_right _ (by omega))⟩
-    have h1' := List.mem_cons_of_mem d h1
-    rcases show q = k + k ∨ q = k + k + 1 by unfold k; omega with he | he
-    · refine ⟨d :: s, hc', h1', ?_, by simp only [List.length_cons]; omega, hb'⟩
-      rw [he]
-      exact List.mem_cons_self
-    · refine ⟨(q, q * m) :: d :: s, ?_, List.mem_cons_of_mem _ h1', List.mem_cons_self,
-        by simp only [List.length_cons]; omega, ?_⟩
-      · rw [he]
-        exact hc'.extend (a := k + k) List.mem_cons_self h1' (by omega) (by decide)
-      · intro p hp
-        rcases List.mem_cons.mp hp with rfl | hp
-        · exact ⟨le_rfl, le_rfl⟩
-        · exact hb' p hp
 
 /-! ### Partial bijections on the non-isolated vertices -/
 
@@ -122,11 +47,22 @@ private def Table (i : Inst) (q : ℕ) (t : List Row) : Prop :=
     b.1 = a.1 ∧ c.1 = a.1 ∧ b.2.1 = e.1 ∧ c.2.1 = e.2 ∧
       ∃ g ∈ i.2.1, (b.2.2 = g.1 ∧ c.2.2 = g.2) ∨ (b.2.2 = g.2 ∧ c.2.2 = g.1)
 
+-- E lists the edges of a simple graph on the vertices below n, each in one orientation only.
+private def Simple (n : ℕ) (E : List (ℕ × ℕ)) : Prop :=
+  E.Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E
+
+-- A certificate holds the number of copies and the rows of the partial bijection.
 private def Check (i : Inst) (w : Cert) : Prop :=
-  GraphColoring.WellFormed (i.1, i.2.1, i.1) ∧
-  GraphColoring.WellFormed (i.2.2.1, i.2.2.2, i.2.2.1) ∧
-  0 < w.1 ∧ (∃ p ∈ w.2.1, p.1 = w.1 ∧ p.2 = i.1) ∧
-  Chain i.2.2.1 w.2.1 ∧ Table i w.1 w.2.2
+  Simple i.1 i.2.1 ∧ Simple i.2.2.1 i.2.2.2 ∧ 0 < w.1 ∧ i.1 = w.1 * i.2.2.1 ∧ Table i w.1 w.2
+
+private instance instDecidableTable (i : Inst) (q : ℕ) (t : List Row) :
+    Decidable (Table i q t) := by
+  unfold Table
+  infer_instance
+
+private instance instDecidableCheck (i : Inst) (w : Cert) : Decidable (Check i w) := by
+  unfold Check Simple
+  infer_instance
 
 private theorem Table.extend {i : Inst} {q : ℕ} {t : List Row} (h : Table i q t)
     (hn : i.1 = q * i.2.2.1) :
@@ -158,9 +94,8 @@ private theorem Table.extend {i : Inst} {q : ℕ} {t : List Row} (h : Table i q 
 
 private theorem check_sound {i : Inst} {w : Cert} (h : Check i w) :
     WellFormed i ∧ PartitionIntoIsomorphicSubgraphsFeasible i := by
-  obtain ⟨q, s, t⟩ := w
-  obtain ⟨hg, hh, hq, ⟨⟨a, b⟩, hp, rfl, he⟩, hc, ht⟩ := h
-  have hn : i.1 = a * i.2.2.1 := he.symm.trans (hc.correct hp)
+  obtain ⟨a, t⟩ := w
+  obtain ⟨hg, hh, hq, hn, ht⟩ := h
   obtain ⟨f, hf⟩ := ht.extend hn
   obtain ⟨-, -, hz, hs, hed⟩ := ht
   have edges (k : Fin a) (e : ℕ × ℕ) (he : e ∈ i.2.2.2) (u v : Fin i.2.2.1)
@@ -284,91 +219,56 @@ private theorem short_table {i : Inst} (hw : WellFormed i) {q : ℕ} (hq : 0 < q
       · exact List.mem_append_right _ (List.mem_map_of_mem h)
     simpa [t, ends, two_mul] using hcard.trans (List.toFinset_card_le ends)
 
-/-! ### Polynomial-time checks on decoded fields -/
+/-! ### Certificate size and the polynomial-time check -/
 
--- Using the edge list as its own colour pairs tests well-formedness of either graph.
-private theorem testGraph {A : Type} [enc : BitstringEncoding A] {n : A → ℕ} {es : A → Pairs}
-    (hn : Reads n) (he : Reads es) : Checks fun a => GraphColoring.WellFormed (n a, es a, n a) := by
-  obtain ⟨P, hp, hP⟩ := Checks.colour hn he he
-  refine ⟨P, hp, fun h => (hP h).trans ?_⟩
-  exact ⟨fun h => (GraphColoring.Verification.sound h).1, InducedPath.ok_self⟩
-
-private theorem testCheck : Checks (fun z : Inst × Cert => Check z.1 z.2) := by
-  have i := (Reads.self (α := Inst × Cert)).fst
-  unfold Check
-  apply Checks.and (testGraph i.fst i.snd.fst)
-  apply Checks.and (testGraph i.snd.snd.fst i.snd.snd.snd)
-  simp only [Chain, Table, iff_iff_implies_and_implies]
-  repeat' first
-    | apply Checks.all | apply Checks.any | apply Checks.or | apply Checks.and | apply Checks.imp
-    | apply Checks.lt | apply Checks.eq | apply Decoded.Reads.add
-    | apply Reads.fst | apply Reads.snd | exact Reads.self | apply Reads.const
-
-/-! ### Certificate size and the bit-string verifier -/
-
-private theorem check_complete {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : PartitionIntoIsomorphicSubgraphsFeasible i) :
-    ∃ w, Check i w ∧ (bitEncode w).length ≤ 100 * (x.length + 2) ^ 2 := by
+private theorem check_complete {i : Inst} (hw : WellFormed i)
+    (hf : PartitionIntoIsomorphicSubgraphsFeasible i) :
+    ∃ w, Check i w ∧ (bitEncode w).length ≤ 9 * (bitEncode i).length ^ 2 + 1 := by
   obtain ⟨q, hq, hqn, hn, f, hadj⟩ := packing hf
-  obtain ⟨s, hc, -, hs, hls, hbs⟩ := short_chain i.2.2.1 q hq
   obtain ⟨t, ht, hlt⟩ := short_table hw hq f hadj
-  refine ⟨(q, s, t), ⟨hw.1, hw.2.1, hq, ⟨_, hs, rfl, hn.symm⟩, hc, ht⟩, ?_⟩
-  have hE : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  obtain ⟨hnx, hrest⟩ := decode_pair_fields hx
-  obtain ⟨hmx, -⟩ := decode_pair_fields (decode_pair_fields hrest).2
-  have h₁ := length_frames x
-  have h₂ := length_frames (afterFrame x)
-  have h₃ := length_frames (afterFrame (afterFrame x))
-  have hn' := size_decodeNat_le (firstFrame x)
-  have hm' := size_decodeNat_le (firstFrame (afterFrame (afterFrame x)))
-  rw [Option.some.inj hnx] at hn'
-  rw [Option.some.inj hmx] at hm'
-  have hq' : q.size ≤ x.length + 2 := by
-    apply Nat.size_le.mpr
-    have hpow : i.1 < 2 ^ (x.length + 1) := Nat.size_le.mp (by omega)
-    rw [pow_succ]
-    have : 0 < 2 ^ (x.length + 1) := by positivity
+  refine ⟨(q, t), ⟨hw.1, hw.2.1, hq, hn, ht⟩, ?_⟩
+  have hE := PolyRaw.length_le_encode_list i.2.1
+  have hq' := (PolyRaw.length_encode_nat_mono hqn).trans (PolyRaw.length_encode_add_le i.1 1)
+  rw [show (bitEncode 1).length = 1 by simp] at hq'
+  have hi := PolyRaw.length_encode_prod i
+  rw [PolyRaw.length_encode_prod i.2, PolyRaw.length_encode_prod i.2.2] at hi
+  have hT := PolyRaw.length_encode_list_le t (2 * (bitEncode i).length) fun a ha => by
+    obtain ⟨hk, hu, hv⟩ := ht.1 a ha
+    have := PolyRaw.length_encode_nat_mono (show a.1 ≤ i.1 by omega)
+    have := PolyRaw.length_encode_nat_mono hu.le
+    have := PolyRaw.length_encode_nat_mono hv.le
+    simp only [PolyRaw.length_encode_prod]
     omega
-  have hS := length_bitEncode_list_le (l := s) (m := 3 * (x.length + 2) + 1) (by
-    intro p hp
-    obtain ⟨ha, hb⟩ := hbs p hp
-    have hsa := Nat.size_le_size ha
-    have hsb := Nat.size_le_size (hb.trans hn.ge)
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    omega)
-  have hsm : i.2.2.1.size ≤ x.length + 2 := hm'.trans (by omega)
-  have hsn : i.1.size ≤ x.length + 2 := by omega
-  have hT := length_bitEncode_list_le (l := t) (m := 5 * (x.length + 2) + 2) (by
-    intro a ha
-    obtain ⟨hk, hu, hv⟩ := ht.1 _ ha
-    have hsk := (Nat.size_le_size hk.le).trans hq'
-    have hsu := (Nat.size_le_size hu.le).trans hsm
-    have hsv := (Nat.size_le_size hv.le).trans hsn
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    omega)
-  have hS' := hS.trans (Nat.mul_le_mul_right _ (hls.trans (Nat.mul_le_mul_left _ hq')))
-  have hT' := hT.trans (Nat.mul_le_mul_right _ (hlt.trans (Nat.mul_le_mul_left _ hE)))
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  nlinarith only [hS', hT', hq', Nat.zero_le x.length, Nat.zero_le (x.length ^ 2)]
+  have := hT.trans (Nat.mul_le_mul_right _ (show t.length ≤ (bitEncode i).length by omega))
+  rw [PolyRaw.length_encode_prod]
+  dsimp only
+  nlinarith
+
+private theorem polyCheck : PolyRaw fun z : Inst × Cert => decide (Check z.1 z.2) := by
+  simp only [Check, Simple, Bool.decide_and]
+  simp only [Table, ← List.dedup_eq_self, ne_eq, Bool.decide_and, Bool.decide_or, decide_not,
+    Bool.decide_iff_dist, beq_eq_decide, List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 /-- **PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form, belongs to NP.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem partitionIntoIsomorphicSubgraphs_mem_NP :
     partitionIntoIsomorphicSubgraphsDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hes := polyDecodable_list hp
-  have hi : PolyDecodable Inst := polyDecodable_prod hn
-    (polyDecodable_prod hes (polyDecodable_prod hn hes))
-  have hc : PolyDecodable Cert := polyDecodable_prod hn
-    (polyDecodable_prod hes (polyDecodable_list (polyDecodable_prod hn hp)))
-  refine mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ PartitionIntoIsomorphicSubgraphsFeasible i)
-    hi hc (Polynomial.C 100 * (Polynomial.X + Polynomial.C 2) ^ 2) (fun x => ?_)
-    testCheck (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := Inst) x <;> simp [partitionIntoIsomorphicSubgraphsDec, hx]
-  · obtain ⟨w, hc, hl⟩ := check_complete hx hg.1 hg.2
-    exact ⟨w, hc, by simpa using hl⟩
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (α := Inst) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp)
+      (polyCanonical_prod cn (polyCanonical_list cp))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp)
+      (polyDecodable_prod dn (polyDecodable_list dp))))
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cp)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dp)))
+    (P := fun i => WellFormed i ∧ PartitionIntoIsomorphicSubgraphsFeasible i) (fun x => ?_)
+    polyCheck (fun _ _ h => check_sound (of_decide_eq_true h)) (9 * Polynomial.X ^ 2 + 1)
+    fun i h => ?_
+  · cases h : bitDecode (α := Inst) x <;> simp [partitionIntoIsomorphicSubgraphsDec, h]
+  · simpa using check_complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphs
