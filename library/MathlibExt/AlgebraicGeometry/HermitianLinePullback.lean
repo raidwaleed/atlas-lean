@@ -7,11 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
 public import MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 public import MathlibExt.AlgebraicGeometry.Modules.IsFrameOn
 import MathlibExt.AlgebraicGeometry.CompletedFibreIsomorphism
 import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 import MathlibExt.AlgebraicGeometry.LineBundlePullback
+import MathlibExt.AlgebraicGeometry.LinePullbackMetric
 import MathlibExt.AlgebraicGeometry.Modules.FrameGerm
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import Mathlib.LinearAlgebra.TensorProduct.Tower
@@ -1013,3 +1015,34 @@ public noncomputable def hermitianPullback {Y Z : Scheme.{0}} (f : Y ⟶ Z) {L :
   normalized := transport_norm _ _ _
 
 end WantedExt.AlgebraicGeometry.HermitianModels
+
+namespace WantedExt.AlgebraicGeometry.RationalAdelicModelOperations
+
+open MathlibExt.AlgebraicGeometry.AdelicArithmeticModelFrames
+open MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
+open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
+open WantedExt.AlgebraicGeometry.HermitianModels
+open WantedExt.AlgebraicGeometry.MetrizedLineOperations (linePullbackMetric)
+
+/-- A supplied full compactification metric restricts by the actual native open and fibre maps. -/
+public noncomputable def compactificationRestriction {K : Type} [Field K] (A : AdelicField K)
+    (X : Over (Spec (.of K))) (L : X.left.Modules) (M : ArithmeticModel A X L)
+    (P : PlacewiseMetrizedLineModels.MetrizedLine A M.compactification (compactLine M)) :
+    Σ N : PlacewiseMetrizedLineModels.MetrizedLine A X L,
+      {E : Extension M N // E.metric = P} := by
+  let F (v : A.places) := fibreOfUnit (placeOpen M v) _ (P.metric v).line (pb_eq_unit _ _)
+  let H (v : A.places) := linePullbackMetric (A.completion v)
+    (placeScheme A M.compactification v) _ (placeOpen M v) (F v) (P.metric v)
+  let I (v : A.places) := lineFibreIso (A.completion v) (placeScheme A X v) _ _ (placeOpenLine M v)
+  let N : PlacewiseMetrizedLineModels.MetrizedLine A X L := {
+    line := line_iso M.genericLine (M.isLine.pullback (M.openMap.left ≫ M.genericMap))
+    metric v := transportMetric (placeOpenLine M v) (I v) (H v).metric }
+  let E : Extension M N := {
+    metric := P
+    fibre := F
+    pullback := H
+    lineFibre := I
+    norm_normalized v := transport_norm (placeOpenLine M v) (I v) (H v).metric }
+  exact ⟨N, E, rfl⟩
+
+end WantedExt.AlgebraicGeometry.RationalAdelicModelOperations

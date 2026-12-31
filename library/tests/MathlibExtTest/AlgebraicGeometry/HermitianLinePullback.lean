@@ -56,3 +56,32 @@ example (U : (complexScheme Z).left.Opens) (s : Γ(complexLine L, U))
   refine (P.pullback.normalized p (1 : CompletedResidue ℂ (complexScheme Y) p) v).trans ?_
   exact (congrArg (fun x : ℝ ↦ x * (H.metric.fibreNorm _).norm v)
     (norm_one : ‖(1 : CompletedResidue ℂ (complexScheme Y) p)‖ = 1)).trans (one_mul _)
+
+section Compactification
+
+open MathlibExt.AlgebraicGeometry.AdelicArithmeticModelFrames
+open MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
+open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
+open WantedExt.AlgebraicGeometry.RationalAdelicModelOperations
+
+-- Test the restricted norm against the supplied metric, not just the one in the witness.
+example {K : Type} [Field K] (A : AdelicField K) (X : Over (Spec (.of K)))
+    (L : X.left.Modules) (M : ArithmeticModel A X L)
+    (P : PlacewiseMetrizedLineModels.MetrizedLine A M.compactification (compactLine M))
+    (v : A.places) (p : Point (A.completion v) (placeScheme A X v))
+    (a : CompletedResidue (A.completion v) (placeScheme A X v) p)
+    (z : PlacewiseMetrizedLineModels.Fibre P v (mapPoint _ _ (placeOpen M v) p)) :
+    let R := compactificationRestriction A X L M P
+    let E := R.2.val
+    letI := ((E.fibre v).embedding p).toAlgebra
+    PlacewiseMetrizedLineModels.norm R.1 v p
+        ((E.lineFibre v).map p ((E.fibre v).comparison p (a ⊗ₜ z))) =
+      ‖a‖ * PlacewiseMetrizedLineModels.norm P v (mapPoint _ _ (placeOpen M v) p) z := by
+  let R := compactificationRestriction A X L M P
+  let E := R.2.val
+  refine (E.norm_normalized v p _).trans (((E.pullback v).normalized p a z).trans ?_)
+  exact congrArg (fun Q : PlacewiseMetrizedLineModels.MetrizedLine A M.compactification
+    (compactLine M) ↦ ‖a‖ * PlacewiseMetrizedLineModels.norm Q v (mapPoint _ _ (placeOpen M v) p) z)
+    R.2.property
+
+end Compactification

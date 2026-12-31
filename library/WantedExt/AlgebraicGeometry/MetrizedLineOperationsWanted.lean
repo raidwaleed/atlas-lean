@@ -58,20 +58,3 @@ open MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 
 end WantedExt.AlgebraicGeometry.MeasuredLinePointHeights
-
-namespace WantedExt.AlgebraicGeometry.RationalAdelicModelOperations
-
-open CategoryTheory _root_.AlgebraicGeometry
-open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
-open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
-open MathlibExt.AlgebraicGeometry.AdelicArithmeticModelFrames
-open MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
-
-/-- A supplied full compactification metric restricts by the actual native open and fibre maps. -/
-public def_wanted compactificationRestriction {K : Type} [Field K] (A : AdelicField K)
-    (X : Over (Spec (.of K))) (L : X.left.Modules) (M : ArithmeticModel A X L)
-    (P : MetrizedLine A M.compactification (compactLine M)) :
-    Σ N : MetrizedLine A X L,
-      {E : Extension M N // E.metric = P}
-
-end WantedExt.AlgebraicGeometry.RationalAdelicModelOperations
