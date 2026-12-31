@@ -1,31 +1,22 @@
 # Contact width and peak pressure at a wall footing
 
-Consider the triangular pressure model for a rigid wall footing of width $B>0$. Let $N>0$ be the effective normal force per unit wall length. Its line of action is displaced toward the toe from the center by $|e|$, where $e$ is the signed eccentricity and $B/6<|e|<B/2$.
-
-There is exactly one equilibrium pair consisting of a compression width $0<b<B$ and a maximum pressure $P>0$. It is given by
+Take the data of the [triangular pressure model](triangular-pressure-under-a-wall-footing.md) for a rigid wall footing: the width $B>0$ of the base, the effective normal force $N>0$ per unit length of wall and its signed eccentricity $e$ from the center, with $B/6<|e|<B/2$. Let $0<b<B$ be a compression width and $P>0$ a peak pressure, taken at the toe. The pair $(b,P)$ is in equilibrium for these data if and only if
 
 $$
-b=3(B/2-|e|),\qquad P=\frac{2N}{b}.
+b=3(B/2-|e|)\qquad\text{and}\qquad P=\frac{2N}{b}.
 $$
 
-The pressure decreases linearly from $P$ at the toe to zero at distance $b$ and vanishes over the rest of the base.
+In particular, since $0<3(B/2-|e|)<B$, there is exactly one equilibrium pair.
 
-## Depends on
+## Proof sketch
 
-- [Triangular pressure under a wall footing in partial contact](triangular-pressure-under-a-wall-footing.md) for the support, sign convention and both equilibrium equations.
-
-## Proof depends on
-
-- [Resultant of a triangular pressure diagram](resultant-of-a-triangular-pressure-diagram.md) for the force and first moment on the compressed interval.
+Let $d=B/2-|e|$. By [Resultant of a triangular pressure diagram](resultant-of-a-triangular-pressure-diagram.md), the two equilibrium equations are $Pb/2=N$ and $Pb^2/6=Nd$. The left side of the second is $(Pb/2)(b/3)$. As $N>0$, the two equations hold if and only if $Pb/2=N$ and $b/3=d$, that is, $P=2N/b$ and $b=3d$.
 
 ## Related results
 
-- [Kern rule for eccentrically loaded footings](../kern-condition-iff.md) tests the edge pressures under full contact.
-- [The full-contact criterion for a rigid footing on a Winkler foundation](../rigid-footing-on-a-winkler-foundation/footing-pressure-nonneg-iff.md) concerns an affine pressure over the entire base, without a cutoff.
-
-## Expansion
-
-With the two integrals given on their own page, what is left is to solve the two equilibrium equations for $b$ and $P$ and to check that the solution satisfies $0<b<B$ and $P>0$ exactly because $B/6<|e|<B/2$. The load resultant here is given. Determining uplift and its effect on the resultant requires a separate model. The pressure calculation does not give a bearing capacity; see [Bearing capacity by limit analysis](bearing-capacity-by-limit-analysis.md).
+- [Kern rule for eccentrically loaded footings](../kern-condition-iff.md)
+- [The full-contact criterion for a rigid footing on a Winkler foundation](../rigid-footing-on-a-winkler-foundation/footing-pressure-nonneg-iff.md)
+- [Bearing capacity by limit analysis](bearing-capacity-by-limit-analysis.md)
 
 ## Sources
 
