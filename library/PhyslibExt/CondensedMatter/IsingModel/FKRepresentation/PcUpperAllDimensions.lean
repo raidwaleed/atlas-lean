@@ -329,6 +329,11 @@ lemma fkPc_le_of_fkTheta_pos_general
     rw [hrzero] at hmono
     linarith
 
+/-- For `d ≥ 2`, Bernoulli bond percolation on `ℤ^d` has positive percolation probability at some
+density `0 < r < 1`. The proof takes a planar density below one that percolates; it is positive,
+because it is at least `p_c(2) > 0`. Monotonicity of the percolation probability in the density
+(`Percolation.theta_mono_parameter`) gives a positive one without `p_c(2) > 0`: the maximum of
+the planar density and `1/2` still percolates and is still below one. -/
 private lemma exists_bernoulliTheta_pos_of_two_le {d : ℕ} (hd : 2 ≤ d) :
     ∃ r : ℝ≥0, 0 < r ∧ ∃ hr1 : r < 1, 0 < Percolation.theta d r hr1.le := by
   obtain ⟨r, hr1, htheta2⟩ := Percolation.exists_theta_two_pos_below_one
