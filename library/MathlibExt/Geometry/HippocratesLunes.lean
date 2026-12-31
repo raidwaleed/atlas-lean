@@ -40,7 +40,6 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -181,14 +180,13 @@ private lemma volume_leftHalfDisk (p q : Plane) (hpq : 0 < euclideanDistSq p q) 
   have hdet : LinearMap.det L = euclideanDistSq p q := by
     simp only [L, LinearMap.det_toLin, Matrix.det_fin_two_of, euclideanDistSq, u, v]
     ring
-  have hsurj : Function.Surjective L := (L.equivOfDetNeZero (hdet ▸ hpq.ne')).surjective
+  have hbij : Function.Bijective L := (L.equivOfDetNeZero (hdet ▸ hpq.ne')).bijective
   have himage : closedHalfDisk p q (0 ≤ ·) =
       (midpoint p q + ·) '' (L '' unitHalfDisk) := by
     ext x
-    obtain ⟨z, rfl⟩ := ((Equiv.addLeft (midpoint p q)).surjective.comp hsurj) x
+    obtain ⟨z, rfl⟩ := ((Equiv.addLeft (midpoint p q)).surjective.comp hbij.surjective) x
     change midpoint p q + L z ∈ _ ↔ midpoint p q + L z ∈ _
-    have hinj : Function.Injective L := (L.equivOfDetNeZero (hdet ▸ hpq.ne')).injective
-    rw [(add_right_injective (midpoint p q)).mem_set_image, hinj.mem_set_image]
+    rw [(add_right_injective (midpoint p q)).mem_set_image, hbij.injective.mem_set_image]
     have hnorm : euclideanDistSq (midpoint p q + L z) (midpoint p q) =
         euclideanDistSq p q * (z.1 ^ 2 + z.2 ^ 2) := by
       simp [euclideanDistSq, L, u, v]
@@ -207,24 +205,6 @@ private lemma volume_leftHalfDisk (p q : Plane) (hpq : 0 < euclideanDistSq p q) 
 private abbrev horizontalHalf (a : ℝ) := closedHalfDisk A (B a) (· ≤ 0)
 private abbrev verticalHalf (b : ℝ) := closedHalfDisk A (C b) (0 ≤ ·)
 
-private lemma mem_horizontalHalf {a : ℝ} (ha : 0 < a) (z : Plane) :
-    z ∈ horizontalHalf a ↔ z.1 ^ 2 + z.2 ^ 2 ≤ a * z.1 ∧ z.2 ≤ 0 := by
-  simp only [horizontalHalf, closedHalfDisk, Set.mem_ofPred_eq, euclideanDistSq, det2, vec,
-    midpoint, A, B, sub_zero, zero_add, zero_mul, sub_self, zero_div, mul_nonpos_iff,
-    ha.not_ge, ha.le]
-  apply and_congr
-  · constructor <;> intro h <;> nlinarith only [h]
-  · simp
-
-private lemma mem_verticalHalf {b : ℝ} (hb : 0 < b) (z : Plane) :
-    z ∈ verticalHalf b ↔ z.1 ^ 2 + z.2 ^ 2 ≤ b * z.2 ∧ z.1 ≤ 0 := by
-  simp only [verticalHalf, closedHalfDisk, Set.mem_ofPred_eq, euclideanDistSq, det2, vec,
-    midpoint, A, C, sub_zero, zero_add, zero_mul, zero_sub, zero_div, neg_nonneg,
-    mul_nonpos_iff, hb.not_ge, hb.le]
-  apply and_congr
-  · constructor <;> intro h <;> nlinarith only [h]
-  · simp
-
 private lemma mem_hypotenuse (a b : ℝ) (z : Plane) :
     z ∈ hypotenuseSemidisk a b ↔
       z.1 ^ 2 + z.2 ^ 2 ≤ a * z.1 + b * z.2 ∧ b * z.1 + a * z.2 ≤ a * b := by
@@ -240,46 +220,39 @@ private lemma mem_rightTriangle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : Plane
   · apply convexHull_min
     · rintro _ (rfl | rfl | h) <;> simp_all [region, A, B, C, ha.le, hb.le, mul_comm,
         mul_nonneg ha.le hb.le]
-    · intro x hx y hy s t hs ht hst
-      obtain ⟨hx₁, hx₂, hx₃⟩ := hx
-      obtain ⟨hy₁, hy₂, hy₃⟩ := hy
-      change 0 ≤ s * x.1 + t * y.1 ∧ 0 ≤ s * x.2 + t * y.2 ∧
-        b * (s * x.1 + t * y.1) + a * (s * x.2 + t * y.2) ≤ a * b
-      refine ⟨by positivity, by positivity, ?_⟩
-      calc
-        _ = s * (b * x.1 + a * x.2) + t * (b * y.1 + a * y.2) := by ring
-        _ ≤ s * (a * b) + t * (a * b) := by gcongr
-        _ = a * b := by rw [← add_mul, hst, one_mul]
+    · let x := LinearMap.fst ℝ ℝ ℝ
+      let y := LinearMap.snd ℝ ℝ ℝ
+      exact (convex_halfSpace_ge x.isLinear 0).inter ((convex_halfSpace_ge y.isLinear 0).inter
+        (convex_halfSpace_le (b • x + a • y).isLinear (a * b)))
   · rintro ⟨hx, hy, hxy⟩
-    let w : Fin 3 → ℝ := ![1 - z.1 / a - z.2 / b, z.1 / a, z.2 / b]
-    apply mem_convexHull_of_exists_fintype w ![A, B a, C b]
-    · intro i
-      fin_cases i
-      · change 0 ≤ 1 - z.1 / a - z.2 / b
-        rw [sub_nonneg]
-        field_simp [ha, hb]
-        nlinarith only [hxy]
-      · exact div_nonneg hx ha.le
-      · exact div_nonneg hy hb.le
-    · simp [Fin.sum_univ_succ, w]
-    · intro i
-      fin_cases i <;> simp
-    · ext <;> simp [Fin.sum_univ_succ, w, A, B, C, ha.ne', hb.ne']
+    have hw : 0 ≤ 1 - z.1 / a - z.2 / b := by
+      field_simp
+      linarith only [hxy]
+    apply mem_convexHull_of_exists_fintype ![1 - z.1 / a - z.2 / b, z.1 / a, z.2 / b] ![A, B a, C b]
+    · simp [Fin.forall_fin_succ, hw, div_nonneg hx ha.le, div_nonneg hy hb.le]
+    · simp [Fin.sum_univ_succ]
+    · simp [Fin.forall_fin_succ]
+    · ext <;> simp [Fin.sum_univ_succ, A, B, C, ha.ne', hb.ne']
 
 private lemma measurable_halfDisk (p q : Plane) {side : ℝ → Prop}
     (hs : MeasurableSet {t | side t}) : MeasurableSet (closedHalfDisk p q side) := by
-  change MeasurableSet ({x | euclideanDistSq x (midpoint p q) ≤ euclideanDistSq p q / 4} ∩
-    (fun x ↦ det2 (vec p q) (vec p x)) ⁻¹' {t | side t})
-  apply MeasurableSet.inter
-  · apply measurableSet_le <;> unfold euclideanDistSq <;> fun_prop
-  · apply hs.preimage
-    unfold det2 vec
-    fun_prop
+  unfold closedHalfDisk euclideanDistSq det2 vec
+  rw [Set.ofPred_and]
+  exact (measurableSet_le (by fun_prop) measurable_const).inter (hs.preimage (by fun_prop))
 
 private lemma horizontalHalf_reverse (a : ℝ) :
     horizontalHalf a = closedHalfDisk (B a) A (0 ≤ ·) := by
   ext z
   simp [horizontalHalf, closedHalfDisk, A, B, midpoint, det2, vec, euclideanDistSq]
+
+private lemma mem_horizontalHalf {a : ℝ} (ha : 0 < a) (z : Plane) :
+    z ∈ horizontalHalf a ↔ z.1 ^ 2 + z.2 ^ 2 ≤ a * z.1 ∧ z.2 ≤ 0 := by
+  rw [horizontalHalf_reverse]
+  simpa [mul_nonpos_iff, ha.le, ha.not_ge] using! mem_hypotenuse a 0 z
+
+private lemma mem_verticalHalf {b : ℝ} (hb : 0 < b) (z : Plane) :
+    z ∈ verticalHalf b ↔ z.1 ^ 2 + z.2 ^ 2 ≤ b * z.2 ∧ z.1 ≤ 0 := by
+  simpa [mul_nonpos_iff, hb.le, hb.not_ge] using! mem_hypotenuse 0 b z
 
 private lemma halfDisk_areas {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     volume (horizontalHalf a) + volume (verticalHalf b) = volume (hypotenuseSemidisk a b) ∧
@@ -289,11 +262,9 @@ private lemma halfDisk_areas {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have hC : euclideanDistSq (B a) (C b) = a ^ 2 + b ^ 2 := by simp [euclideanDistSq, B, C]
   rw [horizontalHalf_reverse, verticalHalf, hypotenuseSemidisk,
     volume_leftHalfDisk _ _ (hA ▸ by positivity), volume_leftHalfDisk _ _ (hB ▸ by positivity),
-    volume_leftHalfDisk _ _ (hC ▸ by positivity), hA, hB, hC,
-    ENNReal.ofReal_add (sq_nonneg a) (sq_nonneg b), add_mul]
-  exact ⟨rfl, ENNReal.add_ne_top.mpr
-    ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top unitHalfDisk_finite,
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top unitHalfDisk_finite⟩⟩
+    volume_leftHalfDisk _ _ (hC ▸ by positivity), hA, hB, hC]
+  refine ⟨?_, ENNReal.mul_ne_top ENNReal.ofReal_ne_top unitHalfDisk_finite⟩
+  rw [ENNReal.ofReal_add (sq_nonneg a) (sq_nonneg b), add_mul]
 
 private lemma ae_off_axes : ∀ᵐ z : Plane, z.1 ≠ 0 ∧ z.2 ≠ 0 := by
   exact (Measure.quasiMeasurePreserving_fst.ae (volume.ae_ne (0 : ℝ))).and
@@ -327,9 +298,7 @@ private lemma triangle_ae_sdiff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     have hyb : z.2 ≤ b := (mul_le_mul_iff_right₀ ha).mp (by nlinarith [mul_nonneg hb.le hx])
     refine ⟨⟨?_, hs⟩, ?_⟩
     · nlinarith [mul_nonneg (sub_nonneg.mpr hxa) hx, mul_nonneg (sub_nonneg.mpr hyb) hy]
-    · rintro (hh | hv)
-      · exact hz.2 (le_antisymm hh.2 hy)
-      · exact hz.1 (le_antisymm hv.2 hx)
+    · simp [(hx.lt_of_ne hz.1.symm).not_ge, (hy.lt_of_ne hz.2.symm).not_ge]
 
 set_option linter.dupNamespace false in
 /-- **Hippocrates' theorem on lunes.** Let $a, b > 0$ and consider the right triangle with
