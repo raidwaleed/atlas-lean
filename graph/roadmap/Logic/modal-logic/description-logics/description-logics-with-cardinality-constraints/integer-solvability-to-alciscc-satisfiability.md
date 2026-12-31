@@ -19,14 +19,13 @@ So [Hilbert's tenth problem over $\mathbb Z$](../../../../TheoryOfComputation/un
 ## Proof depends on
 
 - [Integer zeros of a polynomial as solutions of a system of products in positive integers](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/integer-zeros-as-products-of-positive-integers.md)
-- [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
-- [Inverse-role multiplication constraints force the product cardinality](alciscc-product-constraints-cardinality.md)
-- [Realizing the inverse-role product constraints for given concept extensions](realizing-the-product-constraints.md)
-- [Concept inclusions as constraint expressions in ALCSCC++](concept-inclusions-as-constraint-expressions.md)
+- [The ALCISCC++ concept of a system of products](concept-of-a-system-of-products.md), for the concept $E_f$
+- [A finite model of the product concept gives a solution in nonnegative integers](solutions-from-a-model-of-the-product-concept.md)
+- [Finite models of the product concept from solutions in positive integers](models-of-the-product-concept-from-positive-solutions.md)
 
 ## Expansion
 
-A good expansion first compares the statement with the reduction announced before Theorem 9 in the paper of Baader, Bednarczyk and Rudolph, then gives the construction of $E_f$, the integer zero obtained from an interpretation, and the interpretation obtained from an integer zero as separate steps.
+The construction of $E_f$, the integer zero obtained from an interpretation and the interpretation obtained from an integer zero have pages, listed above, for systems of products. It remains to compare the statement with the reduction announced before Theorem 9 in the paper of Baader, Bednarczyk and Rudolph.
 
 ## Sources
 
