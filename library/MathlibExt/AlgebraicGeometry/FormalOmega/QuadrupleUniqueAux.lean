@@ -69,32 +69,25 @@ section Generic
 
 variable {B : Type*} [CommRing B]
 
-private theorem exists_notMem_forall_exists_pow_smul_eq {T : Type*} [AddCommGroup T] [Module B T]
-    [Module.Finite B T] (x : PrimeSpectrum B) (t : T)
-    (ht : ∀ m : T, ∃ (b : B) (s : B), s ∉ x.asIdeal ∧ s • m = b • t) :
-    ∃ g : B, g ∉ x.asIdeal ∧ ∀ m : T, ∃ (b : B) (n : ℕ), g ^ n • m = b • t := by
-  classical
-  obtain ⟨S, hS⟩ := Module.Finite.fg_top (R := B) (M := T)
-  choose b s hs hsm using ht
-  refine ⟨∏ m ∈ S, s m, ?_, ?_⟩
-  · have : (∏ m ∈ S, s m) ∈ x.asIdeal.primeCompl :=
-      Submonoid.prod_mem _ fun m _ => show s m ∈ x.asIdeal.primeCompl from hs m
-    exact this
-  · intro m
-    have hm : m ∈ Submodule.span B (S : Set T) := by rw [hS]; trivial
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hm
-    · intro m' hm'
-      refine ⟨(∏ m'' ∈ S.erase m', s m'') * b m', 1, ?_⟩
-      rw [pow_one, ← Finset.prod_erase_mul S (fun m'' => s m'') hm', mul_smul, hsm m',
-        ← mul_smul]
-    · exact ⟨0, 0, by simp⟩
-    · rintro m₁ m₂ _ _ ⟨b₁, n₁, h₁⟩ ⟨b₂, n₂, h₂⟩
-      refine ⟨(∏ m ∈ S, s m) ^ n₂ * b₁ + (∏ m ∈ S, s m) ^ n₁ * b₂, n₁ + n₂, ?_⟩
-      rw [smul_add, pow_add, mul_smul, mul_smul,
-        smul_comm ((∏ m ∈ S, s m) ^ n₁) ((∏ m ∈ S, s m) ^ n₂) m₁, h₁, h₂, smul_smul, smul_smul,
-        ← add_smul]
-    · rintro c m' _ ⟨b₁, n₁, h₁⟩
-      exact ⟨c * b₁, n₁, by rw [smul_comm, h₁, mul_smul]⟩
+/-- Let $T$ be a finitely generated module over a commutative ring $B$, $x$ a prime ideal of $B$,
+$t ∈ T$ and $s ∈ B$ outside $x$. If $t/s$ generates $T_x$ over $B_x$, some $g ∈ B$ outside $x$
+sends all of $T$ into the span of $t$. -/
+private theorem exists_smul_mem_span_of_stalk_generator {T : Type*} [AddCommGroup T] [Module B T]
+    [Module.Finite B T] (x : PrimeSpectrum B) (t : T) (s : x.asIdeal.primeCompl)
+    (ht : ∀ m : LocalizedModule x.asIdeal.primeCompl T, ∃ r : Localization x.asIdeal.primeCompl,
+      m = r • LocalizedModule.mk t s) :
+    ∃ g : B, g ∉ x.asIdeal ∧ ∀ m : T, g • m ∈ B ∙ t := by
+  let P := B ∙ t
+  have hx : x ∉ Module.support B (T ⧸ P) := by
+    refine Module.notMem_support_iff.mpr ((subsingleton_iff_forall_eq 0).mpr fun z => ?_)
+    obtain ⟨m, rfl⟩ := LocalizedModule.map_surjective x.asIdeal.primeCompl P.mkQ P.mkQ_surjective z
+    obtain ⟨r, rfl⟩ := ht m
+    have hzero : P.mkQ t = 0 :=
+      (Submodule.Quotient.mk_eq_zero P).mpr (Submodule.mem_span_singleton_self t)
+    rw [map_smul, LocalizedModule.map_mk, hzero, LocalizedModule.zero_mk, smul_zero]
+  rw [Module.mem_support_iff_of_finite, Submodule.annihilator_quotient] at hx
+  obtain ⟨g, hg, hgx⟩ := IsConcreteLE.not_le_iff_exists.mp hx
+  exact ⟨g, hgx, fun m => Submodule.mem_colon.mp hg m trivial⟩
 
 private theorem exists_isUnit_of_span_eq_top {R : Type*} [CommRing R] [IsLocalRing R] {ι : Type*}
     (a : ι → R) (h : Ideal.span (Set.range a) = ⊤) : ∃ i, IsUnit (a i) := by
@@ -107,13 +100,17 @@ private theorem exists_isUnit_of_span_eq_top {R : Type*} [CommRing R] [IsLocalRi
   rw [h] at this
   exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top (top_le_iff.mp this)
 
-private theorem notMem_left {y : PrimeSpectrum B} {a b : B} (h : a * b ∉ y.asIdeal) :
-    a ∉ y.asIdeal :=
-  fun ha => h (y.asIdeal.mul_mem_right b ha)
-
-private theorem notMem_right {y : PrimeSpectrum B} {a b : B} (h : a * b ∉ y.asIdeal) :
-    b ∉ y.asIdeal :=
-  fun hb => h (y.asIdeal.mul_mem_left a hb)
+/-- Let $M$ be a module over a commutative ring $B$ and $S ≤ P$ submonoids of $B$.
+For $b ∈ B$, $m,t ∈ M$ and $d,e ∈ S$, if $(b/d) • (m/1) = t/e$ in the localization at $S$,
+the same equality holds in the localization at $P$. -/
+private theorem smul_mk_of_le {M : Type*} [AddCommGroup M] [Module B M] {S P : Submonoid B}
+    (hle : S ≤ P) {b : B} {d e : S} {m t : M}
+    (h : Localization.mk b d • LocalizedModule.mk m 1 = LocalizedModule.mk t e) :
+    Localization.mk b ⟨d.val, hle d.2⟩ • LocalizedModule.mk m 1 =
+      LocalizedModule.mk t ⟨e.val, hle e.2⟩ := by
+  rw [LocalizedModule.mk_smul_mk, mul_one] at h ⊢
+  simpa only [LocalizedModule.liftOfLE, IsLocalizedModule.mk_eq_mk',
+    IsLocalizedModule.liftOfLE_mk'] using congrArg (LocalizedModule.liftOfLE S P hle) h
 
 end Generic
 
@@ -161,50 +158,10 @@ private theorem exists_generator {L : FullLattice 𝒪 K} (x : PrimeSpectrum B) 
   apply e.injective
   rw [map_smul, smul_eq_mul, mul_assoc, IsUnit.val_inv_mul, mul_one]
 
-omit [Algebra 𝒪 K] in
-private theorem gen_of_stalk {M : Type} [AddCommGroup M] [Module B M] (x : PrimeSpectrum B)
-    (a : M) (e : B) (he : e ∉ x.asIdeal)
-    (hgen : ∀ m' : stalk B x M, ∃ r : locRing B x, m' = r • LocalizedModule.mk a ⟨e, he⟩) :
-    ∀ m : M, ∃ (b : B) (s : B), s ∉ x.asIdeal ∧ s • m = b • a := by
-  intro m
-  obtain ⟨r, hr⟩ := hgen (LocalizedModule.mk m 1)
-  revert hr
-  induction r using Localization.induction_on with
-  | H p =>
-    obtain ⟨c, s₁⟩ := p
-    intro hr
-    rw [LocalizedModule.mk_smul_mk, LocalizedModule.mk_eq] at hr
-    obtain ⟨w, hw⟩ := hr
-    refine ⟨(w : B) * c, (w : B) * (s₁ : B) * e, ?_, ?_⟩
-    · exact x.isPrime.mul_notMem (x.isPrime.mul_notMem w.2 s₁.2) he
-    · simp only [Submonoid.smul_def, Submonoid.coe_mul, one_smul, smul_smul] at hw
-      rw [mul_assoc]
-      exact hw
-
-omit [Algebra 𝒪 K] in
-private theorem pow_smul_of_mul {M : Type} [AddCommGroup M] [Module B M] {g c : B} {m a : M}
-    {b : B} {n : ℕ} (h : g ^ n • m = b • a) : (g * c) ^ n • m = (c ^ n * b) • a := by
-  rw [mul_pow, mul_comm, mul_smul, h, smul_smul]
-
-omit [Algebra 𝒪 K] in
-private theorem toSpanSingleton_surjective {M : Type} [AddCommGroup M] [Module B M] (h : B)
-    (a : M) (H : ∀ m : M, ∃ (b : B) (n : ℕ), h ^ n • m = b • a) :
-    Function.Surjective (LinearMap.toSpanSingleton (Localization (Submonoid.powers h))
-      (LocalizedModule (Submonoid.powers h) M) (LocalizedModule.mk a 1)) := by
-  intro w
-  induction w using LocalizedModule.induction_on with
-  | h m s =>
-    obtain ⟨b, n, hb⟩ := H m
-    have hn : h ^ n ∈ Submonoid.powers h := (Submonoid.mem_powers_iff _ _).mpr ⟨n, rfl⟩
-    refine ⟨Localization.mk b (s * ⟨h ^ n, hn⟩), ?_⟩
-    rw [LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one, ← hb,
-      ← Submonoid.smul_def (⟨h ^ n, hn⟩ : Submonoid.powers h), mul_comm,
-      LocalizedModule.mk_cancel_common_left]
-
 private theorem exists_chart
     (N : PrimeSpectrum B → Submodule 𝒪 (Fin 2 → K)) (full : ∀ x, Submodule.IsFullLattice K (N x))
     (T T' : Type) [AddCommGroup T] [Module B T] [AddCommGroup T'] [Module B T']
-    [Module.Invertible B T] [Module.Invertible B T']
+    [Module.Invertible B T']
     (u : ∀ x : PrimeSpectrum B,
       latticeBaseChange 𝒪 K (locRing B x) ⟨N x, full x⟩ →ₗ[locRing B x] stalk B x T)
     (u' : ∀ x : PrimeSpectrum B,
@@ -229,97 +186,55 @@ private theorem exists_chart
   obtain ⟨v₀, hv₀⟩ := exists_generator x (u' x) (hu' x)
   obtain ⟨f, t, hf, H⟩ := hc x v₀ v₀.2
   obtain ⟨f', t', hf', H'⟩ := hc' x v₀ v₀.2
-  have Ha : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
-      u y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
-        LocalizedModule.mk (f' • t) ⟨f * f', y.isPrime.mul_notMem hy hy'⟩ := by
-    intro y hy hy'
-    rw [(H y hy).2]
-    exact (LocalizedModule.mk_cancel_common_right ⟨f, hy⟩ ⟨f', hy'⟩ t).symm
-  have Ha' : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
-      u' y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
-        LocalizedModule.mk (f • t') ⟨f * f', y.isPrime.mul_notMem hy hy'⟩ := by
-    intro y hy hy'
-    have := (H' y hy').2
-    rw [show (⟨(v₀ : Fin 2 → K), (H' y hy').1⟩ : ↥(N y)) =
-      ⟨(v₀ : Fin 2 → K), (H y hy).1⟩ from rfl] at this
-    rw [this]
-    exact (LocalizedModule.mk_cancel_common_left ⟨f, hy⟩ ⟨f', hy'⟩ t').symm
-  have Hφa : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
-      φ y (LocalizedModule.mk (f • t') 1) = LocalizedModule.mk (f' • t) 1 := by
-    intro y hy hy'
-    let s : y.asIdeal.primeCompl := ⟨f * f', y.isPrime.mul_notMem hy hy'⟩
-    have hfrac : φ y (LocalizedModule.mk (f • t') s) =
-        LocalizedModule.mk (f' • t) s := by
-      rw [← Ha' y hy hy', hφ, Ha y hy hy']
-    simpa only [Localization.mk, ← (φ y).map_smul, OreLocalization.smul_cancel] using
-      congrArg (fun z : stalk B y T => (Localization.mk (s : B) 1 : locRing B y) • z) hfrac
-  have hx : f * f' ∉ x.asIdeal := x.isPrime.mul_notMem hf hf'
-  have hvx : u' x ((1 : locRing B x) ⊗ₜ[𝒪] v₀) =
-      LocalizedModule.mk (f • t') ⟨f * f', hx⟩ := Ha' x hf hf'
-  have gen' : ∀ m : T', ∃ (b : B) (s : B), s ∉ x.asIdeal ∧ s • m = b • (f • t') :=
-    gen_of_stalk x (f • t') (f * f') hx fun m' => by
-      obtain ⟨r, hr⟩ := hv₀ m'; exact ⟨r, by rw [hr, hvx]⟩
-  have gen : ∀ m : T, ∃ (b : B) (s : B), s ∉ x.asIdeal ∧ s • m = b • (f' • t) :=
-    gen_of_stalk x (f' • t) (f * f') hx fun m' => by
-      obtain ⟨r, hr⟩ := hv₀ ((φ x).symm m')
-      refine ⟨r, ?_⟩
-      have hux : u x ((1 : locRing B x) ⊗ₜ[𝒪] v₀) =
-          LocalizedModule.mk (f' • t) ⟨f * f', hx⟩ := Ha x hf hf'
-      have := congrArg (φ x) hr
-      rw [LinearEquiv.apply_symm_apply, map_smul, hφ, hux] at this
-      exact this
-  obtain ⟨g, hg, HG⟩ := exists_notMem_forall_exists_pow_smul_eq x (f' • t) gen
-  obtain ⟨g', hg', HG'⟩ := exists_notMem_forall_exists_pow_smul_eq x (f • t') gen'
-  set h : B := f * f' * g * g' with hh_def
-  have hh : h ∉ x.asIdeal := x.isPrime.mul_notMem (x.isPrime.mul_notMem hx hg) hg'
-  have HH' : ∀ m : T', ∃ (b : B) (n : ℕ), h ^ n • m = b • (f • t') := fun m => by
-    obtain ⟨b, n, hb⟩ := HG' m
-    refine ⟨(f * f' * g) ^ n * b, n, ?_⟩
-    rw [show h = g' * (f * f' * g) from by rw [hh_def]; ring]
-    exact pow_smul_of_mul hb
+  have hvx : u' x ((1 : locRing B x) ⊗ₜ[𝒪] v₀) = LocalizedModule.mk t' ⟨f', hf'⟩ :=
+    (H' x hf').2
+  rw [hvx] at hv₀
+  obtain ⟨g, hg, hgen⟩ := exists_smul_mem_span_of_stalk_generator x t' ⟨f', hf'⟩ hv₀
+  let h := f * f' * g
+  have hh : h ∉ x.asIdeal := x.isPrime.mul_notMem (x.isPrime.mul_notMem hf hf') hg
   let S := Submonoid.powers h
   let ψ := LinearMap.toSpanSingleton (Localization S) (LocalizedModule S T)
     (LocalizedModule.mk (f' • t) 1)
   let ψ' := LinearMap.toSpanSingleton (Localization S) (LocalizedModule S T')
     (LocalizedModule.mk (f • t') 1)
-  have hbij' : Function.Bijective ψ' :=
-    Module.Invertible.bijective_of_surjective (toSpanSingleton_surjective h _ HH')
+  have hbij' : Function.Bijective ψ' := by
+    refine Module.Invertible.bijective_of_surjective fun w => ?_
+    induction w using LocalizedModule.induction_on with
+    | h m s =>
+      obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (hgen m)
+      let d : S := ⟨h, Submonoid.mem_powers h⟩
+      have he : (f' * b) • (f • t') = d • m := by
+        change _ = (f * f' * g) • m
+        rw [mul_smul (f * f'), ← hb, mul_smul, mul_smul, smul_comm b f, smul_comm f' f]
+      refine ⟨Localization.mk (f' * b) (d * s), ?_⟩
+      rw [LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one, he,
+        LocalizedModule.mk_cancel_common_left]
   let e' := LinearEquiv.ofBijective ψ' hbij'
   refine ⟨h, hh, (ψ.restrictScalars B) ∘ₗ (e'.symm.toLinearMap.restrictScalars B) ∘ₗ
     LocalizedModule.mkLinearMap S T', ?_⟩
   intro y hy a₁ t₁ n hΦ s hs
-  have hfy : f ∉ y.asIdeal := notMem_left (notMem_left (notMem_left hy))
-  have hf'y : f' ∉ y.asIdeal := notMem_right (notMem_left (notMem_left hy))
-  obtain ⟨b, ⟨_, k, rfl⟩, hr⟩ :=
-    IsLocalization.exists_mk'_eq (.powers h) (e'.symm (LocalizedModule.mk a₁ 1))
+  have hle : S ≤ y.asIdeal.primeCompl := Submonoid.powers_le.mpr hy
+  simp only [h, y.isPrime.mul_mem_iff_mem_or_mem, not_or] at hy
+  obtain ⟨⟨hfy, hf'y⟩, -⟩ := hy
+  have Hφa : φ y (LocalizedModule.mk (f • t') 1) = LocalizedModule.mk (f' • t) 1 := by
+    let d : y.asIdeal.primeCompl := ⟨f, hfy⟩ * ⟨f', hf'y⟩
+    have hfrac : φ y (LocalizedModule.mk (f • t') d) = LocalizedModule.mk (f' • t) d := by
+      refine (congrArg (φ y)
+        (LocalizedModule.mk_cancel_common_left ⟨f, hfy⟩ ⟨f', hf'y⟩ t')).trans ?_
+      rw [← (H' y hf'y).2, hφ]
+      exact (H y hfy).2.trans (LocalizedModule.mk_cancel_common_right ⟨f, hfy⟩ ⟨f', hf'y⟩ t).symm
+    simpa only [Localization.mk, ← (φ y).map_smul, OreLocalization.smul_cancel] using
+      congrArg (fun z : stalk B y T => (Localization.mk (d : B) 1 : locRing B y) • z) hfrac
+  obtain ⟨b, d, hr⟩ := IsLocalization.exists_mk'_eq S (e'.symm (LocalizedModule.mk a₁ 1))
   rw [← Localization.mk_eq_mk'_apply] at hr
-  have e1 : ψ' (e'.symm (LocalizedModule.mk a₁ 1)) = LocalizedModule.mk a₁ 1 := by
-    have := e'.apply_symm_apply (LocalizedModule.mk a₁ 1)
-    rwa [LinearEquiv.ofBijective_apply] at this
-  rw [← hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
-    LocalizedModule.mk_eq] at e1
-  obtain ⟨w₁, hw₁⟩ := e1
+  have e1 : ψ' (e'.symm (LocalizedModule.mk a₁ 1)) = LocalizedModule.mk a₁ 1 :=
+    e'.apply_symm_apply _
   have e2 : ψ (e'.symm (LocalizedModule.mk a₁ 1)) =
       LocalizedModule.mk t₁ ⟨h ^ n, Submonoid.mem_powers_iff _ _ |>.mpr ⟨n, rfl⟩⟩ := hΦ
-  rw [← hr, LinearMap.toSpanSingleton_apply, LocalizedModule.mk_smul_mk, mul_one,
-    LocalizedModule.mk_eq] at e2
-  obtain ⟨w₂, hw₂⟩ := e2
-  obtain ⟨j₁, hj₁⟩ := (Submonoid.mem_powers_iff _ _).mp w₁.2
-  obtain ⟨j₂, hj₂⟩ := (Submonoid.mem_powers_iff _ _).mp w₂.2
-  simp only [Submonoid.smul_def, one_smul, ← hj₁] at hw₁
-  simp only [Submonoid.smul_def, ← hj₂] at hw₂
-  have hhk' : h ^ k ∈ y.asIdeal.primeCompl := mt (y.isPrime.mem_of_pow_mem k) hy
-  have step1 : (LocalizedModule.mk a₁ 1 : stalk B y T') =
-      (Localization.mk b ⟨h ^ k, hhk'⟩ : locRing B y) • LocalizedModule.mk (f • t') 1 := by
-    rw [LocalizedModule.mk_smul_mk, mul_one, LocalizedModule.mk_eq]
-    refine ⟨⟨h ^ j₁, mt (y.isPrime.mem_of_pow_mem j₁) hy⟩, ?_⟩
-    simp only [Submonoid.smul_def, one_smul]
-    exact hw₁.symm
-  rw [LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, step1, map_smul, Hφa y hfy hf'y,
-    LocalizedModule.mk_smul_mk, mul_one, LocalizedModule.mk_eq]
-  refine ⟨⟨h ^ j₂, mt (y.isPrime.mem_of_pow_mem j₂) hy⟩, ?_⟩
-  simp only [Submonoid.smul_def, hs]
-  exact hw₂
+  rw [← hr, LinearMap.toSpanSingleton_apply] at e1 e2
+  refine (congrArg (φ y) (smul_mk_of_le hle e1).symm).trans ?_
+  rw [map_smul, Hφa, smul_mk_of_le hle e2]
+  exact congrArg (LocalizedModule.mk t₁) (Subtype.ext hs.symm)
 
 /-- Two families of stalkwise surjections `u x`, `u' x` from the base changes of a family of full
 lattices `N x` onto the stalks of invertible modules `T` and `T'`, with equal kernels and values
@@ -362,11 +277,10 @@ theorem exists_linearEquiv_map_comp_eq
       rw [h1, map_smul, map_smul, LocalizedModule.map_mk]
       exact congrArg _ (hτ₀ x a)
   have hbij : Function.Bijective τ₀ := by
-    refine bijective_of_localized_maximal τ₀ fun J hJ => ?_
-    have := hmap ⟨J, hJ.isPrime⟩
-    have heq : ⇑(LocalizedModule.map J.primeCompl τ₀) = ⇑(φ ⟨J, hJ.isPrime⟩) := funext this
-    rw [heq]
-    exact (φ ⟨J, hJ.isPrime⟩).bijective
+    apply Module.Invertible.bijective_of_surjective
+    refine surjective_of_localized_maximal τ₀ fun J hJ => ?_
+    rw [funext (hmap ⟨J, hJ.isPrime⟩)]
+    exact (φ ⟨J, hJ.isPrime⟩).surjective
   refine ⟨LinearEquiv.ofBijective τ₀ hbij, fun x w => ?_⟩
   have hτ : (LinearEquiv.ofBijective τ₀ hbij).toLinearMap = τ₀ := LinearMap.ext fun _ => rfl
   rw [hτ, hmap, hφ]
