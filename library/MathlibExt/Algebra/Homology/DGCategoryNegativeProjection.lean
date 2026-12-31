@@ -33,9 +33,11 @@ open MathlibExt.Algebra.Homology.WeightedClosedFormSpaces
 
 universe u
 
-/-- The source forgetful cochain map is the fixed u^0 coefficient projection. -/
+/-- The source forgetful cochain map is the fixed u^0 coefficient projection, over any
+commutative ring `k`. The field setting of the series' source (Brav--Dyckerhoff,
+arXiv:1606.00619v1) is a special case. -/
 @[nolint defsWithUnderscore]
-def dg_category_negative_projection (k : Type u) [Field k] (C : DGCat k)
+def dg_category_negative_projection (k : Type u) [CommRing k] (C : DGCat k)
     (M : TraceMixedModel C) (N : NegativeTraceModel M) : NegativeProjectionModel N where
   map := weightProjection N
   normalized _ := rfl

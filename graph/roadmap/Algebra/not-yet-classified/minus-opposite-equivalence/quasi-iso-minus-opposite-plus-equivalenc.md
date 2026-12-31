@@ -1,3 +1,4 @@
 # Quasi Iso minus Opposite Plus Equivalence inverse map
 
-Over abelian `C`, inverse bounded reflection preserves quasi-isomorphisms.
+Over a category `C` with zero morphisms and homology, inverse bounded reflection
+preserves quasi-isomorphisms. The case of an abelian category `C` is a special case.
