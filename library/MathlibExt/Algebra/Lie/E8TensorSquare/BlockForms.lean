@@ -77,11 +77,7 @@ noncomputable def wedge (k : ℕ) (x : Fin k → Ad) : ℂ :=
 
 private theorem sum_det_updateCol {k : ℕ} (M N : Matrix (Fin k) (Fin k) ℂ) :
     ∑ j, (M.updateCol j ((N * M).col j)).det = N.trace * M.det := by
-  have h1 : ∀ j, (M.updateCol j ((N * M).col j)).det = (M.adjugate * (N * M)) j j := by
-    intro j
-    rw [← Matrix.cramer_apply, Matrix.cramer_eq_adjugate_mulVec]
-    rfl
-  rw [Finset.sum_congr rfl fun j _ => h1 j]
+  simp only [← Matrix.cramer_apply, Matrix.cramer_eq_adjugate_mulVec]
   change Matrix.trace (M.adjugate * (N * M)) = _
   rw [Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_smul, Matrix.mul_one,
     Matrix.trace_smul, smul_eq_mul, mul_comm]
@@ -110,22 +106,12 @@ private theorem cf_gen_bt {k : ℕ} (hk : k ≤ 5) (g : Fin 8 ⊕ Fin 8) (x : Fi
   rcases g with i | i
   · simp only [gen, Sum.elim_inl, topMat, Matrix.of_apply]
     rcases bt_step l hl i with h | ⟨h, h0, h1⟩
-    · rw [cf_X_nonneg (isRoot_al i) (bt_isRoot l hl) h, Finset.sum_eq_zero]
-      intro l' _
-      rw [ite_eq_right (by omega), zero_mul]
-    · rw [cf_X_neg_one (isRoot_al i) (bt_isRoot l hl) h, h1,
-        Finset.sum_eq_single (⟨(l : ℕ) - 1, by omega⟩ : Fin k)]
-      · rw [ite_eq_left ⟨Nat.sub_add_cancel h0, h⟩]
-      · intro l' _ hne
-        rw [ite_eq_right, zero_mul]
-        rintro ⟨h2, -⟩
-        exact hne (Fin.ext (by simp only; omega))
-      · intro h; exact absurd (Finset.mem_univ _) h
-  · simp only [gen, Sum.elim_inr, topMat, Matrix.of_apply]
-    rw [cf_K (bt_isRoot l hl), Finset.sum_eq_single l]
-    · rw [ite_eq_left rfl]
-    · intro l' _ hne; rw [ite_eq_right (Ne.symm hne), zero_mul]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    · simp [cf_X_nonneg (isRoot_al i) (bt_isRoot l hl) h, show ip (al i) (bt l) ≠ -1 by omega]
+    · let p : Fin k := ⟨(l : ℕ) - 1, by omega⟩
+      have hp (r : Fin k) : (r : ℕ) + 1 = l ↔ r = p := by
+        rw [← Fin.val_inj]; dsimp [p]; omega
+      simp [cf_X_neg_one (isRoot_al i) (bt_isRoot l hl) h, h1, hp, h, ite_mul, p]
+  · simp [gen, topMat, cf_K (bt_isRoot l hl), ite_mul]
 
 /-- For `k ≤ 5` the form `wedge k` is invariant, of weight the sum of its `k` roots. -/
 theorem invForm_wedge {k : ℕ} (hk : k ≤ 5) : InvForm (∑ l : Fin k, bt l) (wedge k) where
@@ -136,25 +122,10 @@ theorem invForm_wedge {k : ℕ} (hk : k ≤ 5) : InvForm (∑ l : Fin k, bt l) (
     simp only [wedge_updateCol, map_smul]
     exact Matrix.det_updateCol_smul _ _ _ _
   act g x := by
-    have h1 : ∀ j, wedge k (update x j (gen g (x j))) =
-        ((Matrix.of fun (l j : Fin k) => cf (bt l) (x j)).updateCol j
-          ((topMat k g * Matrix.of fun (l j : Fin k) => cf (bt l) (x j)).col j)).det := by
-      intro j
-      rw [wedge_updateCol]
-      congr 2
-      funext l
-      exact cf_gen_bt hk g x l j
-    rw [Finset.sum_congr rfl fun j _ => h1 j, sum_det_updateCol]
+    simp only [wedge_updateCol, cf_gen_bt hk g x]
+    refine (sum_det_updateCol (Matrix.of fun l j : Fin k => cf (bt l) (x j)) (topMat k g)).trans ?_
     congr 1
-    rw [Matrix.trace]
-    rcases g with i | i
-    · simp only [Matrix.diag_apply, topMat, Matrix.of_apply, chi, Sum.elim_inl]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      rw [ite_eq_right (by omega)]
-    · simp only [Matrix.diag_apply, topMat, Matrix.of_apply, chi, Sum.elim_inr, ite_true]
-      rw [← Int.cast_sum]
-      congr 1
-      exact (ip_sum_right _ _ _).symm
+    rcases g with i | i <;> simp [Matrix.trace, topMat, chi, ip_sum_right]
 
 /-- The bilinear form on the adjoint module given by the extremal vector of weight `ω₁`. -/
 noncomputable def form1 (x : Fin 2 → Ad) : ℂ := Qf (fw 0) (x 0) (x 1)
@@ -162,10 +133,6 @@ noncomputable def form1 (x : Fin 2 → Ad) : ℂ := Qf (fw 0) (x 0) (x 1)
 private theorem gen_Qf_inl {i : Fin 8} {m : Q} (hm : ip m m = 4) (h : 0 ≤ ip (al i) m) (x y : Ad) :
     Qf m (gen (Sum.inl i) x) y + Qf m x (gen (Sum.inl i) y) = 0 :=
   Qf_X_nonneg (isRoot_al i) hm h x y
-
-private theorem gen_Qf_inr (i : Fin 8) (m : Q) (x y : Ad) :
-    Qf m (gen (Sum.inr i) x) y + Qf m x (gen (Sum.inr i) y) = (ip (al i) m : ℂ) * Qf m x y :=
-  Qf_K (al i) m x y
 
 private theorem dominant_fw0 : ∀ i, 0 ≤ ip (al i) (fw 0) := by decide
 
@@ -179,7 +146,7 @@ theorem invForm_form1 : InvForm (fw 0) form1 where
       update_of_ne, one_ne_zero]
     rcases g with i | i
     · rw [gen_Qf_inl (by decide) (dominant_fw0 i)]; simp [chi]
-    · rw [gen_Qf_inr]; rfl
+    · exact Qf_K (al i) (fw 0) _ _
 
 /-- The weight `ω₁ - α₁`. -/
 def m1 : Q := ![3, 5, 7, 10, 8, 6, 4, 2]
@@ -213,7 +180,7 @@ theorem invForm_form3 : InvForm (fw 2) form3 where
             - eps (al i) m1 * Qf (fw 0) x y := fun x y => by
           rw [← h1]; exact Qf_X_neg_one (isRoot_al i) (by decide) h x y
         rw [h2, h2]; simp [chi]; ring
-    · rw [gen_Qf_inr, gen_Qf_inr, gen_Qf_inr, gen_Qf_inr]
+    · simp only [gen, Sum.elim_inr, Qf_K]
       have h : ip (al i) (fw 0) + ip (al i) m1 = ip (al i) (fw 2) := by
         rw [← ip_add_right, show fw 0 + m1 = fw 2 by decide]
       simp only [chi, Sum.elim_inr, form3, ← h]
@@ -286,37 +253,22 @@ theorem invForm_form2 : InvForm (fw 1) form2 where
     refine Finset.sum_congr rfl fun n _ => ?_
     fin_cases j <;> simp [Qf_smul_left, Qf_smul_right] <;> ring
   act g x := by
-    have hsum : ∑ j, form2 (update x j (gen g (x j))) = ∑ n ∈ Finset.range 8, (-1) ^ n *
-        ((Qf (mu2 n) (gen g (x 0)) (x 1) + Qf (mu2 n) (x 0) (gen g (x 1))) * cf (be2 n) (x 2) +
-          Qf (mu2 n) (x 0) (x 1) * cf (be2 n) (gen g (x 2))) := by
-      rw [Fin.sum_univ_three]
-      simp only [form2, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun n _ => ?_
-      simp
-      ring
-    rw [hsum]
+    -- Group the first two slots into the action on the bilinear factor of each summand.
+    simp only [form2, Fin.isValue, Fin.sum_univ_three, update_self, ne_eq, one_ne_zero,
+      not_false_eq_true, update_of_ne, Fin.reduceEq, zero_ne_one, ← Finset.sum_add_distrib,
+      ← mul_add, ← add_mul]
     rcases g with i | i
     · obtain ⟨h0, h7, hs⟩ := cm2_cb2 i
-      have h1 : ∀ n ∈ Finset.range 8, (-1 : ℂ) ^ n *
-          ((Qf (mu2 n) (gen (Sum.inl i) (x 0)) (x 1) + Qf (mu2 n) (x 0) (gen (Sum.inl i) (x 1))) *
-            cf (be2 n) (x 2) + Qf (mu2 n) (x 0) (x 1) * cf (be2 n) (gen (Sum.inl i) (x 2))) =
-          (-1) ^ n * (cm2 i n * (Qf (mu2 (n - 1)) (x 0) (x 1) * cf (be2 n) (x 2))) +
-          (-1) ^ n * (cb2 i n * (Qf (mu2 n) (x 0) (x 1) * cf (be2 (n + 1)) (x 2))) := by
-        intro n hn
-        rw [Qf_mu2 hn, cf_be2 hn]; ring
-      rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_range_succ',
-        Finset.sum_range_succ (n := 7), h0, h7]
+      simp (disch := assumption) only [Qf_mu2, cf_be2, mul_add, Finset.sum_add_distrib]
+      rw [Finset.sum_range_succ', Finset.sum_range_succ (n := 7), h0, h7]
       simp only [Int.cast_zero, zero_mul, mul_zero, add_zero, chi, Sum.elim_inl]
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_eq_zero fun n hn => ?_
       rw [hs n hn, Nat.add_sub_cancel, pow_succ]
       ring
-    · simp only [form2, chi, Sum.elim_inr, Finset.mul_sum]
+    · simp only [gen, chi, Sum.elim_inr, Qf_K, Finset.mul_sum]
       refine Finset.sum_congr rfl fun n hn => ?_
-      have h : ip (al i) (mu2 n) + ip (al i) (be2 n) = ip (al i) (fw 1) := by
-        rw [be2, ip_sub_right]; ring
-      rw [gen_Qf_inr, show gen (Sum.inr i) (x 2) = K (vec (al i)) (x 2) from rfl,
-        cf_K (mu2_norm n hn).2, ← h]
+      rw [cf_K (mu2_norm n hn).2, be2, ip_sub_right]
       push_cast
       ring
 
