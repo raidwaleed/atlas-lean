@@ -1,10 +1,12 @@
 # Relational contracts with hidden information
 
-In [relational contracts](relational-contracts-between-a-principal-and-an-agent.md), suppose the principal observes $e_t$ and $y_t$ but not $\theta_t$; $\mathcal E = [0, \bar e]$; $c$ is differentiable with $c_e, c_{ee} > 0$, $c_\theta \ge 0$, $c_{e\theta} > 0$ and $c_{\theta ee}, c_{\theta e\theta} \ge 0$; for each $\theta$, $S(e, \theta)$ is differentiable and concave in $e$ with an interior maximizer $e^{FB}(\theta)$; and $P$ is concave with a density $p$. Then an effort schedule $e(\theta)$ with expected surplus $s$ can be implemented by a stationary contract if and only if $e$ is non-increasing and
+In [relational contracts](relational-contracts-between-a-principal-and-an-agent.md), suppose the principal observes $e_t$ and $y_t$ but not $\theta_t$; $\mathcal E = [0, \bar e]$; $c$ is differentiable with $c_e, c_{ee} > 0$, $c_\theta \ge 0$, $c_{e\theta} > 0$ and $c_{\theta ee}, c_{\theta e\theta} \ge 0$; for each $\theta$, $S(e, \theta)$ is differentiable and concave in $e$ with an interior maximizer $e^{FB}(\theta)$; and $P$ is concave with a density $p$. Then an effort schedule $e(\theta)$ with expected surplus $s$ can be implemented by a bounded self-enforcing stationary contract if and only if $s \ge \bar s$ and, after a change on a $P$-null set if necessary, $e$ is non-increasing and
 
 $$
 \frac{\delta}{1 - \delta}(s - \bar s) \ge c(e(\underline\theta), \underline\theta) + \int_{\underline\theta}^{\bar\theta} c_\theta(e(\tilde\theta), \tilde\theta)\, d\tilde\theta.
 $$
+
+Here *bounded* is meant as for [dynamic enforcement](stationary-relational-contracts-are-limited-by-dynamic-enforcement.md). Boundedness, the condition $s \ge \bar s$ and the change on a null set are added here, for the reasons given there. If $\delta > 0$, the condition follows from the inequality, whose right-hand side is nonnegative.
 
 ## Depends on
 
