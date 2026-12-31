@@ -8905,16 +8905,6 @@ pr	head	commit	note
 61076	666b850c4a9deb983c5354d6d3f4055e2ccb5c31	c211ef1a7be705c99ac1cd1f01deba6f496d90e5	
 38986	eccd63011233dbbd6cbfba5d0378de08e1830c70	184e095d45d50df1e29a1b428c7a1a81c63777b1	
 59992	bf90583df3a665437fb608c781b9b556f67c2de2	6b811013b93de64058e10ca173db5456fe5d97c9	
-38453	a08df66d8882d8cb83202e119f04f26ab7cb341a	-	The page 'Unconditional exponential stability of chemostat washout' on main now links to the theorem you named, Domains.Biology.Dynamics.Chemostat.washout_exponentially_stable.
-59950	f601f00e1f7921610d89409c286aa9b883b294ba	-	All four topics are on main under Measures: Outer measures, Outer measures from covering costs, Measure subtraction as an infimum, and Separating test algebras determine finite measures, which is under Regular measures.
-11591	0c6ffd817ae1d0f8edbd18946f8f1114026a1d20	-	Main already has the cokernel homotopies, mapping cylinder and short complex results, together with the contractible example modulo six and the comparison tests modulo eleven.
-12571	c54671a49e79c8b2e9df3b2c2b216c64401493b0	-	Main proves the same unique smooth ancestor theorem with the same definition of ancestor, and both tests now check the full labelled ancestor, not just its path length.
-57394	369216c7195690feb5287e4e30b136e1610db18c	-	Main now uses Mathlib's Set.preimage_eq_iff_eq_image and the rotation's bijectivity for all three region proofs in FourTriangularNumbers.lean, so the repeated proof is gone without the two private helpers.
-56364	d9016a583716fcbcccd7f785282b082b31a89c79	-	The page 'Powers of a regular multigraph: the spectral expansion is multiplicative' now states this result with finite vertex and label sets and credits the same theorem, MathlibExt.Combinatorics.RotationMap.spectral_expansion_power.
-21573	36084cb0b64c3f3cbfbe8aa69b813d430e28124f	-	Thank you for this statement: main has proved it since, because the theorem `probEquilibria_randomSocialDilemma` (library/Domains/Biology/Dynamics/RandomSocialDilemmaMutation.lean) contains your `probThree_randomSocialDilemma` word for word as its last two parts, the probabilities of three equilibria in the Stag Hunt and the Prisoner's Dilemma and p₁ = 1 − p₂ − p₃, and the page "Probability of three equilibria in random social dilemmas with mutation" is linked to that theorem, so nothing of your change is left to land.
-61413	afd1f965aab45de8b0e47f3657059f30dc0fbb70	-	All of its declarations are there under the same names, in the folder library/MathlibExt/Algebra/Homology/HomotopyCofiber/HomotopyChange.
-30926	838f47f585d6bd2474fff31055ab7f429624c5a0	-	Main has your optimal prover, the closure, padding and encoding results it uses, and both test files.
-43825	23d0e4521402a986fcc166e4cbcb8cb0a075d03f	-	The equiprojectivity proof on main now defines the two chains, describes how they swap on the facet and its possible opposite, and explains why all other silhouette edges stay unchanged.
 58571	1c0eb718392eea16bc28cc5d1d189dd3e763c805	-	It landed there on 21 December 2026.
 44171	a11b7c5559af44ca959de5698f8229f096339cd0	-	It landed there on 13 December 2026.
 44611	74caab23e9846d6ea57c751a118fc8071f25732b	-	It landed there on 13 December 2026.
@@ -8939,7 +8929,6 @@ pr	head	commit	note
 35672	d53cc6b763fb7ee9e6e022b3ceef02fe2eda21f9	1e101941f6620dccdee6dd070270698e8464f8d2	
 36253	48fdc83dbefa2420ece293e9fb50d3c0e868df12	f5341c575ec3de1605af1e99f90ef5d9e20f0dfe	
 38810	d45e3e89d9a1306aeed45a8d2451e5f0237dfd3d	7c2cf098cdb4ebb43b64e91d3bfc2e6ab6c9d7a9	
-38816	90d0447019f69181cf491c0696a7c2b3a96acd33	597aa3539253390a215b3f9f58779d57fc805d13	
 29512	270d8d48de2e97c8568ab4c12db560520e148c41	d70fe6713ca2a65af197c33ed3cb2658a5655cd5	
 31644	bb7ee440e3e038f4c9c246439892e37afff71d40	32b4502278abf0e58f0ec47a48dc86001e1b81fb	
 31651	6a4f7cbf9a6455debe08298d8c76a8d251812254	9346663eeb53831a0613a4bdd1404d891acd24f2	

@@ -14,9 +14,9 @@ closes it only if:
 
 If the head moves during the close, it reopens the pull request, and never touches it again. The first FIRST rows go
 alone: the others follow an hour after the last of them was closed or reopened, and wait as long as none was. Once
-REOPENED pull requests were reopened after the script's comment, it closes nothing more until the list or this file is
-changed. A run closes at most CLOSES pull requests. It stops at an answer from GitHub that it doesn't expect, and the
-next run goes on from there. Needs `gh` and GH_TOKEN.
+REOPENED pull requests are open again after the script's comment, it closes nothing more until the list or this file is
+changed. One that was reopened and then closed again doesn't count. A run closes at most CLOSES pull requests. It stops
+at an answer from GitHub that it doesn't expect, and the next run goes on from there. Needs `gh` and GH_TOKEN.
 """
 
 import json
@@ -32,18 +32,26 @@ REPO = "repos/facebookresearch/atlas-lean"
 # A note has at most 600 characters, and no mention, link or number of a pull request. After `-` there must be one.
 ROW = re.compile(r"([1-9][0-9]*)\t([0-9a-f]{40})\t([0-9a-f]{40}|-(?=\t\S))\t"
                  r"((?!.*(?:@|://|www\.|\]\(|#\d|GH-\d))[^\t]{,600})")
-MOST = 8957  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
+MOST = 8946  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
 CLOSES = 50
 FIRST = 5
 PAUSE = 60 * 60  # seconds
 REOPENED = 10
 SINCE = "2026-12-31"  # No run was before this day.
 MINUTES = 8  # No close starts later than this, so that the workflow's limit of ten minutes cuts none off.
-FIELDS = """state isDraft headRefOid closedAt
-timelineItems(itemTypes: [REOPENED_EVENT], first: 1) { nodes { ... on ReopenedEvent { createdAt } } }"""
-READY = """closedAt timelineItems(itemTypes: [READY_FOR_REVIEW_EVENT, HEAD_REF_FORCE_PUSHED_EVENT], last: 1) { nodes {
-... on ReadyForReviewEvent { createdAt } ... on HeadRefForcePushedEvent { createdAt } } }"""
+SLOW = 5  # The run ends when GitHub was too slow this many times.
+STATE = "state isDraft headRefOid closedAt"
+FIELDS = f"""{STATE}
+timelineItems(itemTypes: [REOPENED_EVENT], first: 1) {{ nodes {{ ... on ReopenedEvent {{ createdAt }} }} }}"""
+EVENTS = """timelineItems(itemTypes: [REOPENED_EVENT, READY_FOR_REVIEW_EVENT, HEAD_REF_FORCE_PUSHED_EVENT], last: 100) {
+nodes { __typename ... on ReopenedEvent { createdAt } ... on ReadyForReviewEvent { createdAt }
+... on HeadRefForcePushedEvent { createdAt } } }"""
 COMMENTS = "comments(last: 20) { nodes { body } }"
+
+
+class Run:
+    """How many changes this run has sent to GitHub, and how many of its questions GitHub was too slow for."""
+    writes = slow = 0
 
 
 class Row(NamedTuple):
@@ -67,30 +75,53 @@ def read_list() -> list[Row]:
 
 
 def gh(*args: str) -> dict:
-    """GitHub's answer to `gh api`."""
-    return json.loads(subprocess.run(["gh", "api", *args], check=True, stdout=subprocess.PIPE).stdout)
+    """GitHub's answer to `gh api`. If that fails, what it says goes to the log."""
+    try:
+        return json.loads(subprocess.run(["gh", "api", *args], check=True, capture_output=True).stdout)
+    except subprocess.CalledProcessError as error:
+        print(error.stderr.decode(), file=sys.stderr)
+        raise
 
 
 def write(*args: str) -> dict:
-    """GitHub's answer to a change, then a second's pause."""
+    """GitHub's answer to a change, then a second's pause. A change is never sent again."""
+    Run.writes += 1
     answer = gh(*args)
     time.sleep(1)
     return answer
 
 
-def pulls(rows: list[Row], fields: str = FIELDS) -> list[dict]:
-    """Each row's pull request as it is now, 100 a query. GitHub refuses queries without a pause between them, and all
-    workflows share 1,000 points an hour. A query costs one for every 100 lists of comments or events in it, so only
-    those that need the comments ask for them."""
+def read(*args: str) -> dict | None:
+    """GitHub's answer to a question, or None after a pause if GitHub was too slow: it gives up after ten seconds, and
+    answers with a 502, 503 or 504. The run ends at SLOW such answers. That's an error only if it changed anything."""
+    try:
+        return gh(*args)
+    except subprocess.CalledProcessError as error:
+        if not re.search(rb"HTTP 50[234]\b", error.stderr):
+            raise
+    Run.slow += 1
+    if Run.slow == SLOW:
+        print(f"stopped, as GitHub was too slow {SLOW} times")
+        sys.exit(1 if Run.writes else 0)
+    time.sleep(5)
+    return None
+
+
+def pulls(rows: list[Row], fields: str = FIELDS, most: int = 10) -> list[dict]:
+    """Each row's pull request as it is now, *most* a query. GitHub is too slow for the events or comments of 100 at
+    once, so only STATE is read for that many. Each time that it was too slow, the rest of the run asks for half as
+    many, down to five. GitHub refuses queries without a pause between them, and all workflows share 1,000 points an
+    hour."""
     found = []
-    for start in range(0, len(rows), 100):
-        if start:
+    while len(found) < len(rows):
+        if found:
             time.sleep(1)
-        batch = rows[start:start + 100]
+        batch = rows[len(found):][:max(most >> Run.slow, min(most, 5))]
         asked = " ".join(f"p{row.pr}: pullRequest(number: {row.pr}) {{ {fields} }}" for row in batch)
         query = f'query {{ repository(owner: "facebookresearch", name: "atlas-lean") {{ {asked} }} }}'
-        answer = gh("graphql", "-f", f"query={query}")["data"]["repository"]
-        found += [answer[f"p{row.pr}"] for row in batch]
+        answer = read("graphql", "-f", f"query={query}")
+        if answer:
+            found += [answer["data"]["repository"][f"p{row.pr}"] for row in batch]
     return found
 
 
@@ -101,34 +132,42 @@ def due(row: Row, pull: dict) -> bool:
 
 
 def changed(pull: dict) -> str:
-    """When the pull request was closed, or first reopened: GitHub drops the date of the close when that happens. With
-    READY, when it was last marked as ready or got another head by force. It's empty for one that never was."""
+    """When the pull request was closed, or first reopened: GitHub drops the date of the close when that happens. It's
+    empty for one that never was."""
     return max([pull["closedAt"] or "", *(event["createdAt"] for event in pull["timelineItems"]["nodes"])])
 
 
-def look(rows: list[Row]) -> list[dict]:
-    """The pull requests of the first rows, as far down as this run needs them: to a hundred of which at least CLOSES
-    are due, and were all the time since SINCE. The script works from the top and leaves none of those open, so it has
-    never got any further: every pull request that it has ever closed is found here, and is counted before the next
-    close. That is so only while new rows go at the end of the list."""
-    found = []
+def look(rows: list[Row], end: float) -> list[dict]:
+    """The pull requests of the first rows, as far down as this run needs them: until CLOSES of them are due, and were
+    all the time since SINCE. The script works from the top and leaves none of those open, so it has never got past
+    them: every pull request that it closed and that is open again is found here, and is counted before the next close.
+    That is so only while new rows go at the end of the list. The events are read only for those that are open. After
+    *end*, the script reads no further, and closes nothing."""
+    found, still_open, steady = [], [], 0
     for start in range(0, len(rows), 100):
+        if time.monotonic() > end:
+            break
         if start:
             time.sleep(1)
-        batch = rows[start:start + 100]
-        hundred = pulls(batch)
-        found += hundred
-        if sum(map(due, batch, hundred)) >= CLOSES:
+        found += [{**pull, "timelineItems": {"nodes": []}} for pull in pulls(rows[start:start + 100], STATE, 100)]
+        still_open += [place for place in range(start, len(found)) if found[place]["state"] == "OPEN"]
+        while len(still_open) >= 10 or still_open and len(found) == len(rows):
             time.sleep(1)
-            ready = map(changed, pulls(batch, READY))
-            if sum(due(row, pull) and date < SINCE for row, pull, date in zip(batch, hundred, ready)) >= CLOSES:
-                break
+            ten, still_open = still_open[:10], still_open[10:]
+            for place, pull in zip(ten, pulls([rows[place] for place in ten], EVENTS)):
+                events = pull["timelineItems"]["nodes"]
+                found[place]["timelineItems"]["nodes"] = [one for one in events if one["__typename"] == "ReopenedEvent"]
+                late = any(one["createdAt"] >= SINCE for one in events)  # it became ready, or its head came back
+                steady += due(rows[place], found[place]) and not late
+            if steady >= CLOSES:
+                return found[:ten[-1] + 1]
     return found
 
 
 def landed(commit: str) -> bool:
     """Whether the commit is on main and has one parent."""
-    found = gh(f"{REPO}/compare/main...{commit}")
+    while not (found := read(f"{REPO}/compare/main...{commit}")):
+        pass
     base = found["merge_base_commit"]
     return found["status"] in ("behind", "identical") and base["sha"] == commit and len(base["parents"]) == 1
 
@@ -173,7 +212,7 @@ def close(row: Row) -> bool:
 def main() -> None:
     end = time.monotonic() + MINUTES * 60
     rows = read_list()
-    found = look(rows)
+    found = look(rows, end)
     again = [row for row, pull in zip(rows, found) if pull["timelineItems"]["nodes"]]
     reopened = [f"#{row.pr}" for row, pull in zip(again, pulls(again, COMMENTS)) if commented(row, pull)]
     if len(reopened) >= REOPENED:
