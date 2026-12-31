@@ -16,19 +16,18 @@ example : twoProcessorNoWaitJobShopTotalCompletionTimeDec ∈ Cslib.Complexity.N
   twoProcessorNoWaitJobShopTotalCompletionTime_mem_NP
 
 -- A zero-length first task and a unit second task may start together on different processors.
-example : check (2, [[(0, 1), (1, 2)]], 1) ([0, 1, 2], [0, 1], [[0, 0, 1]]) := by
-  simp [check, checkJob, Walk, machine, cell, row, time, List.getD_eq_getElem?_getD]
+example : check ((2, [[(0, 1), (1, 2)]], 1), [0]) = true := by decide
 
--- Omitting the second position's successor must not hide the job's completion time.
-example : ¬ check (2, [[(0, 1), (1, 2)]], 1) ([0, 1], [0, 1], [[0, 0, 1]]) := by
-  simp [check, checkJob, Walk, machine, cell, row, time, List.getD_eq_getElem?_getD]
+-- The completion time of a job counts its last task.
+example : check ((2, [[(0, 1), (1, 2)]], 1), [1]) = false := by decide
 
 -- Even two zero-length tasks on the same processor cannot share a start.
-example : ¬ check (2, [[(0, 1)], [(0, 1)]], 1) ([0, 1, 2], [0, 0, 0], [[0, 0], [0, 0]]) := by
-  simp [check, checkJob, Walk, machine, cell, row, time, List.getD_eq_getElem?_getD]
+example : check ((2, [[(0, 1)], [(0, 1)]], 1), [0, 0]) = false := by decide
 
--- An incorrect prefix sum cannot make the two completion times fit a bound of one.
-example : ¬ check (2, [[(1, 1)], [(1, 2)]], 1) ([0, 1, 2], [0, 1, 1], [[0, 1], [0, 1]]) := by
-  simp [check, checkJob, Walk, machine, cell, row, time, List.getD_eq_getElem?_getD]
+-- A task cannot start while another task runs on its processor.
+example : check ((2, [[(2, 1)], [(1, 1)]], 4), [0, 1]) = false := by decide
+
+-- Two completion times of one do not fit a bound of one.
+example : check ((2, [[(1, 1)], [(1, 2)]], 1), [0, 0]) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitJobShopTotalCompletionTime
