@@ -38,18 +38,11 @@ private theorem pump {α R : Type} [Finite R] (step : R → α → R) (a : R) (l
   wlog lt : u < v generalizing u v with ih
   · exact ih v u (Ne.symm huv) eq.symm (lt_of_le_of_ne (le_of_not_gt lt) (Ne.symm huv))
   refine ⟨l.take u ++ l.drop v, ?_, ?_, ?_⟩
-  · have ht : (l.take u).Sublist (l.take v) := by
-      simpa [List.take_take, Nat.min_eq_left lt.le] using (List.take_sublist (l := l.take v) u)
-    simpa using ht.append_right (l.drop v)
+  · simpa using (List.take_sublist_take_left (l := l) lt.le).append_right (l.drop v)
   · simp only [List.length_append, List.length_take, List.length_drop]
-    have hu := u.isLt
-    have hv := v.isLt
-    change u.val < v.val at lt
     omega
-  · calc
-      _ = (l.drop v).foldl step (f u) := List.foldl_append
-      _ = (l.drop v).foldl step (f v) := congrArg (fun b => (l.drop v).foldl step b) eq
-      _ = _ := by simp only [f, ← List.foldl_append, List.take_append_drop]
+  · unfold f at eq
+    rw [List.foldl_append, eq, ← List.foldl_append, List.take_append_drop]
 
 private def cuts (k : ℕ) := ((List.range k).sublists.filter (fun t => t.length < k)).zipIdx
 
@@ -69,31 +62,14 @@ private theorem has_cut {R : Type} [NonUnitalRing R] [Finite R] (x : ℕ → R) 
   obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hfst
   exact ⟨t, ht, he⟩
 
-private theorem fold_kill {R I : Type} [NonUnitalRing R] (l : List I) (v u : I → R)
-    (a : R) (h : a = 0 ∨ ∃ i ∈ l, v i = 0) : l.foldl (fun b i => b * v i * u i) a = 0 := by
-  induction l generalizing a with
-  | nil => simpa using h
-  | cons i l ih =>
-    apply ih
-    rcases h with rfl | ⟨j, hj, hz⟩
-    · exact Or.inl (by simp)
-    · rcases List.mem_cons.mp hj with rfl | ht
-      · exact Or.inl (by simp [hz])
-      · exact Or.inr ⟨j, ht, hz⟩
-
 private theorem prefixVal_zero (R : Type) [NonUnitalRing R] [Finite R] (k : ℕ)
     (hk : Nat.card R ≤ k) (x : ℕ → R) : prefixVal k x = 0 := by
   obtain ⟨t, ht, he⟩ := has_cut x k hk
-  exact fold_kill _ _ _ _ (Or.inr ⟨t, ht, sub_eq_zero.mpr he.symm⟩)
+  obtain ⟨p, s, hcut⟩ := List.append_of_mem ht
+  rw [prefixVal, hcut, List.foldl_append, List.foldl_cons, he, sub_self, mul_zero, zero_mul]
+  exact List.foldl_fixed' (fun _ => by simp) s
 
 private noncomputable def gen (i : ℕ) : RingWord := MonoidAlgebra.ofMagma ℤ _ (FreeSemigroup.of i)
-
-private theorem map_fold {R T α : Type} (f : R → T) (s : R → α → R) (t : T → α → T)
-    (h : ∀ b i, f (s b i) = t (f b) i) (b : R) (l : List α) :
-    f (l.foldl s b) = l.foldl t (f b) := by
-  induction l generalizing b with
-  | nil => rfl
-  | cons i l ih => simp only [List.foldl_cons, ih, h]
 
 private noncomputable abbrev ev {R : Type} [NonUnitalRing R] (x : ℕ → R) :=
   MonoidAlgebra.liftMagma ℤ (FreeSemigroup.lift x)
@@ -106,12 +82,14 @@ private theorem eval_prefixVal {R : Type} [NonUnitalRing R] (x : ℕ → R) (k :
     ev x (prefixVal k gen) = prefixVal k x := by
   have hseg (l : List ℕ) : ev x (segment gen l) = segment x l := by
     unfold segment
-    rw [map_fold (ev x) _ (fun a i => a * x (i + 1)) (by
-      intro b i
-      rw [map_mul, eval_gen]), eval_gen]
+    rw [← List.foldl_hom (ev x) (g₂ := fun a i => a * x (i + 1)) ?_, eval_gen]
+    intro b i
+    rw [map_mul, eval_gen]
   unfold prefixVal
-  rw [map_fold (ev x) _ (fun a t => a * (segment x (List.range k) - segment x t.1) * x (k+1+t.2))
-    (by intro b t; rw [map_mul, map_mul, map_sub, hseg, hseg, eval_gen]), eval_gen]
+  rw [← List.foldl_hom (ev x) (g₂ := fun a (t : List ℕ × ℕ) =>
+    a * (segment x (List.range k) - segment x t.1) * x (k + 1 + t.2)) ?_, eval_gen]
+  intro b t
+  rw [map_mul, map_mul, map_sub, hseg, hseg, eval_gen]
 
 private theorem prefixLaw (A : Type) [NonUnitalRing A] [Finite A] :
     IsRingIdentity A (prefixVal (Nat.card A) gen) := fun x =>
@@ -174,25 +152,19 @@ public theorem exists_repeated_blocks (α : Type) [Finite α] (w r : ℕ) :
   refine ⟨t * (w + 1), ?_⟩
   intro l hl
   obtain ⟨v, s, hv, he⟩ := chop w t l hl
-  have hsum : ∑ b : Block α w, (v.map Prod.fst).count b = v.length := by
-    clear he hv
-    induction v with
-    | nil => simp
-    | cons a v ih => simp [List.count_cons, Finset.sum_add_distrib, ih]
-  have hex : ∃ b : Block α w, r ≤ (v.map Prod.fst).count b := by
-    by_contra! h
-    have hle := Finset.sum_le_sum fun (b : Block α w) (_ : b ∈ Finset.univ) => (h b).le
-    rw [hsum, hv] at hle
-    simp [t] at hle
-  obtain ⟨b, hb⟩ := hex
-  obtain ⟨p, g, hg, hh⟩ := extract b r v s hb
+  have hsum : ∑ b : Block α w, (v.map Prod.fst).count b = t := by
+    simpa [hv] using Multiset.sum_count_eq_card (m := (v.map Prod.fst : Multiset (Block α w)))
+      (fun b _ => Finset.mem_univ b)
+  have hlt : ∑ _ : Block α w, r < ∑ b : Block α w, (v.map Prod.fst).count b := by
+    rw [hsum]; simp [t]
+  obtain ⟨b, _, hb⟩ := Finset.exists_lt_of_sum_lt hlt
+  obtain ⟨p, g, hg, hh⟩ := extract b r v s hb.le
   exact ⟨b, p, g, hg, he.trans hh⟩
 
 private def act {α R : Type} [NonUnitalRing R] (x : α → R) (s : List α) : R →+ R :=
-  AddMonoidHom.mk' (fun a => s.foldl (fun b i => b * x i) a) fun a b => by
-    induction s generalizing a b with
-    | nil => rfl
-    | cons i s ih => simp only [List.foldl_cons, add_mul, ih]
+  let step (b : R) (i : α) := b * x i
+  AddMonoidHom.mk' (s.foldl step) fun a b =>
+    s.foldl_hom₂ (· + ·) step step step a b fun u v i => (add_mul u v (x i)).symm
 
 private def val {α R : Type} [NonUnitalRing R] (x : α → R) (w : α × List α) := act x w.2 (x w.1)
 
@@ -201,16 +173,10 @@ private def seq {α : Type} (w : α × List α) := w.1 :: w.2
 private theorem act_append {α R : Type} [NonUnitalRing R] (x : α → R) (l m : List α) (a : R) :
     act x (l ++ m) a = act x m (act x l a) := List.foldl_append
 
-private theorem act_mul {α R : Type} [NonUnitalRing R] (x : α → R) (l : List α) (a b : R) :
-    act x l (a * b) = a * act x l b := by
-  induction l generalizing b with
-  | nil => rfl
-  | cons i l ih =>
-    change act x l (a * b * x i) = a * act x l (b * x i)
-    rw [mul_assoc, ih]
-
 private theorem act_seq {α R : Type} [NonUnitalRing R] (x : α → R) (a : R) (w : α × List α) :
-    act x (seq w) a = a * val x w := act_mul x _ _ _
+    act x (seq w) a = a * val x w :=
+  List.foldl_hom (a * ·) (g₁ := fun b i => b * x i) (g₂ := fun b i => b * x i)
+    (l := w.2) (init := x w.1) fun b i => mul_assoc a b (x i)
 
 private structure Row (α : Type) where
   big : α × List α
@@ -251,14 +217,6 @@ private theorem correction {α R : Type} [NonUnitalRing R] (x : α → R) (a : R
     rw [he]
     convert hsum using 1
     abel
-
-private theorem fold_congr {α R : Type} (s t : R → α → R) (l : List α)
-    (h : ∀ i ∈ l, ∀ a, s a i = t a i) (a : R) : l.foldl s a = l.foldl t a := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons i l ih =>
-    rw [List.foldl_cons, List.foldl_cons, h i List.mem_cons_self]
-    exact ih (fun j hj => h j (List.mem_cons_of_mem _ hj)) _
 
 private theorem shorten_window {α R : Type} [NonUnitalRing R] (k : ℕ)
     (ok : IsRingIdentity R (prefixVal k gen)) (b : Block α (k + 1)) (p : List α)
@@ -303,8 +261,7 @@ private theorem shorten_window {α R : Type} [NonUnitalRing R] (k : ℕ)
     rw [List.foldl_map]
     have h₀ : y 0 = x (b 0) := by simp [y, letter]
     rw [h₀]
-    apply fold_congr
-    intro i hi u
+    refine List.foldl_ext _ _ _ fun u i hi => ?_
     have lt := List.mem_range.mp (hs.subset hi)
     simp [y, lt]
   have hgval (i : ℕ) (hi : i < (cuts k).length) : y (k + 1 + i) = val x (gap i) := by
@@ -317,8 +274,7 @@ private theorem shorten_window {α R : Type} [NonUnitalRing R] (k : ℕ)
     apply Eq.trans _ orig
     change ((cuts k).map row).foldl _ _ = _
     rw [List.foldl_map]
-    apply fold_congr
-    intro t ht u
+    refine List.foldl_ext _ _ _ fun u t ht => ?_
     have ht' := good t ht
     rw [sg _ (List.Sublist.refl _), sg _ ht'.2.1, hgval _ ht'.1]
     exact (mul_assoc ..).symm
@@ -352,7 +308,7 @@ private theorem closure_finite {R : Type} [NonUnitalRing R] (k : ℕ)
     | mul a b _ _ ha hb =>
       obtain ⟨j, l, rfl⟩ := ha
       obtain ⟨i, m, rfl⟩ := hb
-      exact ⟨j, l ++ i :: m, by rw [act_append]; exact (act_mul x m _ (x i)).symm⟩
+      exact ⟨j, l ++ seq (i, m), by rw [act_append, act_seq]; rfl⟩
   have incl : AddSubgroup.closure (Subsemigroup.closure (s : Set R) : Set R) ≤ H := by
     rw [AddSubgroup.closure_le]
     intro u hu
