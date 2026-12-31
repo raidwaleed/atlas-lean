@@ -10,16 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.LineGraphHamiltonianCircuitDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Combinatorics.SimpleGraph.ClawFreeDomination
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Order.Sym2
 
 /-!
@@ -31,10 +24,9 @@ graphs belongs to NP.
 
 namespace MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianCircuit
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open BanksWinner (natEqRaw arcEqRaw nodupRaw nodupRaw_pair polyNodupRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance Graph
   HamiltonianCycleUndirectedFeasible)
 
@@ -252,262 +244,113 @@ private theorem le_of_feasible {i : Inst} (hf : HamiltonianCycleUndirectedFeasib
   change n ≤ 2 * es.length
   omega
 
-/-! ### The check on raw bit strings -/
+/-! ### A Hamiltonian tour and a labelling as a single certificate -/
 
--- A raw instance is `δ(n) E` with the raw edges `E`; raw labels and raw edges are raw pairs.
+-- List the starting vertex again at the end. The tail must list n distinct vertices.
+private def Tour (i : Inst) (t : List ℕ) : Prop :=
+  2 < i.1 ∧ t.length = i.1 + 1 ∧ (∀ v ∈ t, v < i.1) ∧ t.headD 0 = t.getLastD 0 ∧
+    t.tail.Nodup ∧ t.IsChain fun a b => a ≠ b ∧ ((a, b) ∈ i.2 ∨ (b, a) ∈ i.2)
 
--- The raw pair `l` is increasing.
-private def increasingRaw (_ l : List Bool) : Bool :=
-  decide (decodeNat (firstFrame l) < decodeNat (afterFrame l))
+private theorem tour_map (i : Inst) {l : List (Fin i.1)} (hne : l ≠ []) :
+    Tour i (l.map Fin.val) ↔ 3 ≤ i.1 ∧ l.length = i.1 + 1 ∧ l.head hne = l.getLast hne ∧
+      l.tail.Nodup ∧ l.IsChain (Graph i).Adj := by
+  have hm : l.map Fin.val ≠ [] := mt List.map_eq_nil_iff.mp hne
+  simp only [Tour, List.length_map, List.forall_mem_map, Fin.isLt, implies_true, true_and,
+    List.headD_eq_head?_getD, List.getLastD_eq_getLast?, List.head?_eq_some_head hm,
+    List.getLast?_eq_some_getLast hm, Option.getD_some, List.head_map, List.getLast_map,
+    Fin.val_inj, ← List.map_tail, List.nodup_map_iff Fin.val_injective, List.isChain_map,
+    Fin.val_ne_iff]
+  rfl
 
--- The raw labels `l` and `m` share an entry, compared by value.
-private def meetRaw (l m : List Bool) : Bool :=
-  natEqRaw (firstFrame m) (firstFrame l) || natEqRaw (afterFrame m) (firstFrame l) ||
-    natEqRaw (firstFrame m) (afterFrame l) || natEqRaw (afterFrame m) (afterFrame l)
+private theorem feasible_of_tour {i : Inst} {t : List ℕ} (ht : Tour i t) :
+    HamiltonianCycleUndirectedFeasible i := by
+  obtain ⟨l, rfl⟩ : ∃ l : List (Fin i.1), l.map Fin.val = t := by
+    refine ⟨t.pmap Fin.mk ht.2.2.1, ?_⟩
+    rw [List.map_pmap, List.pmap_eq_map]; exact List.map_id _
+  have hne : l ≠ [] := List.ne_nil_of_length_eq_add_one (n := i.1) (by simpa using ht.2.1)
+  obtain ⟨h₃, hlen, hclosed, hnd, hadj⟩ := (tour_map i hne).mp ht
+  let p := (SimpleGraph.Walk.ofSupport l hne hadj).copy rfl hclosed.symm
+  have hp : p.length = i.1 := by simp [p, hlen]
+  refine ⟨h₃, fun _ => ⟨_, p, ?_⟩⟩
+  rw [SimpleGraph.Walk.isHamiltonianCycle_iff_isCycle_and_length_eq,
+    SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length, hp, Fintype.card_fin]
+  refine ⟨⟨?_, h₃⟩, rfl⟩
+  rw [SimpleGraph.Walk.isPath_def, p.support_tail_of_not_nil
+    (SimpleGraph.Walk.not_nil_iff_lt_length.mpr (by omega))]
+  simpa [p] using hnd
 
--- The labels, in the raw labels `c`, of the two endpoints of the raw edge `e` meet.
-private def edgeMeetsRaw (c e : List Bool) : Bool :=
-  meetRaw (frameAt (firstFrame e) c) (frameAt (afterFrame e) c)
+private theorem tour_of_feasible {i : Inst} (hf : HamiltonianCycleUndirectedFeasible i) :
+    ∃ t, Tour i t := by
+  obtain ⟨h₃, hH⟩ := hf
+  obtain ⟨v, p, hp⟩ := hH (by rw [Fintype.card_fin]; omega)
+  exact ⟨p.support.map Fin.val, (tour_map i p.support_ne_nil).mpr ⟨h₃,
+    by simp [hp.length_eq], by simp, hp.isCycle.support_nodup, p.isChain_adj_support⟩⟩
 
--- In the context `δ(c) δ(l) m`, the raw edge `e` joins the vertices labelled `l` and `m` in the raw
--- labels `c`.
-private def joinsRaw (k e : List Bool) : Bool :=
-  let c := firstFrame k
-  let l := firstFrame (afterFrame k)
-  let m := afterFrame (afterFrame k)
-  arcEqRaw l (frameAt (firstFrame e) c) && arcEqRaw m (frameAt (afterFrame e) c) ||
-    arcEqRaw m (frameAt (firstFrame e) c) && arcEqRaw l (frameAt (afterFrame e) c)
+private def check (q : Inst × List ℕ × List (ℕ × ℕ)) : Bool :=
+  @decide (HamiltonianCycleUndirected.WellFormed q.1)
+      (by unfold HamiltonianCycleUndirected.WellFormed; infer_instance) &&
+    @decide (Tour q.1 q.2.1) (by unfold Tour; infer_instance) &&
+    @decide (Rooted q.1 q.2.2) (by unfold Rooted; infer_instance)
 
--- In the context `δ(c) δ(E) l`, the raw label `m` equals `l`, does not meet it, or labels a vertex
--- joined by an edge of the raw edges `E` to the vertex labelled `l`.
-private def pairOkRaw (k m : List Bool) : Bool :=
-  let c := firstFrame k
-  let l := afterFrame (afterFrame k)
-  arcEqRaw l m || !meetRaw l m ||
-    anyF joinsRaw (delimit c ++ (delimit l ++ m)) (firstFrame (afterFrame k))
+attribute [local fun_prop] PolyRaw.zip
 
--- In the context `δ(c) E`, every raw label of `c` passes `pairOkRaw` with the raw label `l`.
-private def labelOkRaw (k l : List Bool) : Bool :=
-  allF pairOkRaw (delimit (firstFrame k) ++ (delimit (afterFrame k) ++ l)) (firstFrame k)
-
--- The raw labels `c` exhibit the graph of the raw instance `x` as a line graph.
-private def rootedRaw (x c : List Bool) : Bool :=
-  (bitDecode (α := List (ℕ × ℕ)) c).isSome && frameCountEq (firstFrame x) c &&
-    allF increasingRaw [] c && nodupRaw false c && allF edgeMeetsRaw c (afterFrame x) &&
-    allF labelOkRaw (delimit c ++ afterFrame x) c
-
-private theorem rootedRaw_iff {x c : List Bool} {i : Inst} {L : List (ℕ × ℕ)}
-    (hx : bitDecode x = some i) (hc : bitDecode c = some L) :
-    rootedRaw x c = true ↔ Rooted i L := by
-  obtain ⟨n, es⟩ := i
-  obtain ⟨hn, hE⟩ := decode_pair_fields hx
-  -- The two entries of a raw pair.
-  have pair_fields {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) :
-      decodeNat (firstFrame p) = a.1 ∧ decodeNat (afterFrame p) = a.2 := by
-    obtain ⟨a₁, a₂⟩ := a
-    exact ⟨Option.some.inj (decode_pair_fields h).1, Option.some.inj (decode_pair_fields h).2⟩
-  -- A lookup in the raw labels reads the decoded label at that index, `(0, 0)` past the end.
-  have lookup_fields (j : List Bool) :
-      decodeNat (firstFrame (frameAt j c)) = (L.getD (decodeNat j) (0, 0)).1 ∧
-        decodeNat (afterFrame (frameAt j c)) = (L.getD (decodeNat j) (0, 0)).2 := by
-    by_cases hj : decodeNat j < L.length
-    · rw [List.getD_eq_getElem _ _ hj]
-      exact pair_fields (frameAt_decode hc hj)
-    · obtain ⟨bs, hb, hf⟩ := ResourceConstrainedScheduling.blocks_of_decode hc
-      have hnil : frameAt j c = [] := by
-        simp only [frameAt, hb, undelimitBlocks_flatten_delimit]
-        exact List.getD_eq_default _ _ (by rw [hf.length_eq]; omega)
-      rw [hnil, List.getD_eq_default _ _ (by omega)]
-      exact ⟨(decodeNat_eq_zero_iff _).mpr rfl, (decodeNat_eq_zero_iff _).mpr rfl⟩
-  have arcEqRaw_eq {p q : List Bool} {a b : ℕ × ℕ}
-      (hp : decodeNat (firstFrame p) = a.1 ∧ decodeNat (afterFrame p) = a.2)
-      (hq : decodeNat (firstFrame q) = b.1 ∧ decodeNat (afterFrame q) = b.2) :
-      arcEqRaw p q = decide (b = a) := by
-    rw [arcEqRaw, hp.1, hp.2, hq.1, hq.2, Bool.eq_iff_iff, Bool.and_eq_true,
-      decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq, Prod.ext_iff]
-  have meetRaw_eq {p q : List Bool} {a b : ℕ × ℕ}
-      (hp : decodeNat (firstFrame p) = a.1 ∧ decodeNat (afterFrame p) = a.2)
-      (hq : decodeNat (firstFrame q) = b.1 ∧ decodeNat (afterFrame q) = b.2) :
-      meetRaw p q = decide (Meet a b) := by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    simp only [meetRaw, natEqRaw, hp.1, hp.2, hq.1, hq.2, Bool.or_eq_true, decide_eq_true_eq,
-      or_assoc]
-  have hA : allF edgeMeetsRaw c (afterFrame x) =
-      es.all fun e => decide (Meet (L.getD e.1 (0, 0)) (L.getD e.2 (0, 0))) :=
-    allF_decode hE fun f e hf => by
-      rw [edgeMeetsRaw, meetRaw_eq (lookup_fields _) (lookup_fields _), (pair_fields hf).1,
-        (pair_fields hf).2]
-  have hB : allF labelOkRaw (delimit c ++ afterFrame x) c = L.all fun l => L.all fun m =>
-      decide (m = l) || !decide (Meet l m) || es.any fun e =>
-        decide (L.getD e.1 (0, 0) = l) && decide (L.getD e.2 (0, 0) = m) ||
-          decide (L.getD e.1 (0, 0) = m) && decide (L.getD e.2 (0, 0) = l) :=
-    allF_decode hc fun b l hb => by
-      simp only [labelOkRaw, firstFrame_delimit, afterFrame_delimit]
-      exact allF_decode hc fun b' m hb' => by
-        simp only [pairOkRaw, firstFrame_delimit, afterFrame_delimit]
-        rw [arcEqRaw_eq (pair_fields hb) (pair_fields hb'),
-          meetRaw_eq (pair_fields hb) (pair_fields hb'), anyF_decode hE fun f e hf => by
-            simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit]
-            rw [arcEqRaw_eq (pair_fields hb) (lookup_fields _),
-              arcEqRaw_eq (pair_fields hb') (lookup_fields _),
-              arcEqRaw_eq (pair_fields hb') (lookup_fields _),
-              arcEqRaw_eq (pair_fields hb) (lookup_fields _), (pair_fields hf).1,
-              (pair_fields hf).2]]
-  unfold rootedRaw Rooted
-  rw [hc, Option.isSome_some, Bool.true_and, frameCountEq_decode hc, Option.some.inj hn,
-    allF_decode (Q := fun l => decide (l.1 < l.2)) hc fun b l hb => by
-      rw [increasingRaw, (pair_fields hb).1, (pair_fields hb).2],
-    nodupRaw_pair hc, hA, hB]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', decide_eq_false_iff_not, List.any_eq_true, and_assoc]
-  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-    and_congr_right fun _ => forall₂_congr fun l _ => forall₂_congr fun m _ => ?_
-  constructor
-  · rintro ((h | h) | h) hne hm
-    · exact absurd h.symm hne
-    · exact absurd hm h
-    · exact h
-  · intro h
-    by_cases hlm : l = m
-    · exact Or.inl (Or.inl hlm.symm)
-    · by_cases hmt : Meet l m
-      · exact Or.inr (h hlm hmt)
-      · exact Or.inl (Or.inr hmt)
-
-/-! ### The raw check is polynomial-time -/
-
-private theorem polyRootedRaw {X C : List Bool → List Bool} (hX : IsPolyTime X)
-    (hC : IsPolyTime C) : IsPolyTime fun s => rootedRaw (X s) (C s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have pArc {u v : List Bool → List Bool} (hu : IsPolyTime u) (hv : IsPolyTime v) :
-      IsPolyTime fun s => arcEqRaw (u s) (v s) :=
-    combine Bool.and (polyNatEq (hv.comp hF) (hu.comp hF)) (polyNatEq (hv.comp hA) (hu.comp hA))
-  have pMeet {u v : List Bool → List Bool} (hu : IsPolyTime u) (hv : IsPolyTime v) :
-      IsPolyTime fun s => meetRaw (u s) (v s) :=
-    combine Bool.or (combine Bool.or (combine Bool.or (polyNatEq (hu.comp hF) (hv.comp hF))
-      (polyNatEq (hu.comp hF) (hv.comp hA))) (polyNatEq (hu.comp hA) (hv.comp hF)))
-      (polyNatEq (hu.comp hA) (hv.comp hA))
-  have hinc : IsPolyTime fun s => increasingRaw (firstFrame s) (afterFrame s) :=
-    polyNatLt (hA.comp hF) (hA.comp hA)
-  have hedge : IsPolyTime fun s => edgeMeetsRaw (firstFrame s) (afterFrame s) :=
-    pMeet (polyFrameAt (hA.comp hF) hF) (polyFrameAt (hA.comp hA) hF)
-  have hjoin : IsPolyTime fun s => joinsRaw (firstFrame s) (afterFrame s) := by
-    have hc := hF.comp hF
-    have hl := (hF.comp hA).comp hF
-    have hm := (hF.comp hA).comp hA
-    have h₁ := polyFrameAt (hA.comp hF) hc
-    have h₂ := polyFrameAt (hA.comp hA) hc
-    exact combine Bool.or (combine Bool.and (pArc hl h₁) (pArc hm h₂))
-      (combine Bool.and (pArc hm h₁) (pArc hl h₂))
-  have hpair : IsPolyTime fun s => pairOkRaw (firstFrame s) (afterFrame s) := by
-    have hl := (hF.comp hA).comp hA
-    exact combine Bool.or (combine Bool.or (pArc hl hA) (polyNotB (pMeet hl hA)))
-      (polyAnyF hjoin (polyPack (hF.comp hF) (polyPack hl hA)) ((hF.comp hA).comp hF))
-  have hlabel : IsPolyTime fun s => labelOkRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hpair (polyPack (hF.comp hF) (polyPack (hF.comp hA) hA)) (hF.comp hF)
-  have hdec : IsPolyTime fun s => (bitDecode (α := List (ℕ × ℕ)) (C s)).isSome :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat) C hC
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and hdec (polyFrameCountEq (hX.comp hF) hC))
-    (polyAllF hinc (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hC))
-    (polyNodupRaw false hC)) (polyAllF hedge hC (hX.comp hA)))
-    (polyAllF hlabel (polyPack hC (hX.comp hA)) hC)
+private theorem polyCheck : PolyRaw check := by
+  have chain (t : List ℕ) (es : List (ℕ × ℕ)) :
+      decide (t.IsChain fun a b => a ≠ b ∧ ((a, b) ∈ es ∨ (b, a) ∈ es)) =
+        (t.dropLast.zip t.tail).all fun e =>
+          decide (e.1 ≠ e.2 ∧ ((e.1, e.2) ∈ es ∨ (e.2, e.1) ∈ es)) := by
+    rw [Bool.eq_iff_iff]
+    simp [List.isChain_iff_forall₂, List.forall₂_iff_zip, Prod.forall]
+  unfold check HamiltonianCycleUndirected.WellFormed Tour Rooted Meet
+  simp only [↓Bool.decide_and, ↓List.decide_forall_mem, ↓List.decide_exists_mem, ↓chain,
+    ↓Bool.decide_or, ne_eq, decide_not, imp_iff_not_or, ← List.dedup_eq_self,
+    List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, ← List.getD_eq_getElem?_getD,
+    List.dropLast_eq_take, ← List.drop_one]
+  fun_prop
 
 /-! ### Membership in NP -/
-
--- A certificate `δ(w) c` pairs a certificate `w` of HAMILTONIAN CIRCUIT on claw-free graphs,
--- checked by its verifier `V` within its length bound `p`, with raw labels `c` exhibiting a line
--- graph.
-private def accepts (p : Polynomial ℕ) (V : List Bool × List Bool → Bool) (x w : List Bool) :
-    Bool :=
-  decide ((firstFrame w).length ≤ (List.replicate (p.eval x.length) false).length) &&
-    V (x, firstFrame w) && rootedRaw x (afterFrame w)
-
-private theorem polyAccepts (p : Polynomial ℕ) {V : List Bool × List Bool → Bool}
-    (hV : IsPolyTime V) {X W : List Bool → List Bool} (hX : IsPolyTime X) (hW : IsPolyTime W) :
-    IsPolyTime fun s => accepts p V (X s) (W s) :=
-  combine Bool.and (combine Bool.and
-    ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-      (hX.comp (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polySize p))
-      (hW.comp polyFirstFrame)).comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyLengthLe)
-    ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hX (hW.comp polyFirstFrame)).comp hV))
-    (polyRootedRaw hX (hW.comp polyAfterFrame))
 
 /-- **HAMILTONIAN CIRCUIT on line graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem lineGraphHamiltonianCircuit_mem_NP :
     lineGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨p, V, hV, hv⟩ := HamiltonianCircuitClawFree.hamiltonianCircuitClawFree_mem_NP
-  have hacc : IsPolyTime fun q : List Bool × List Bool => accepts p V q.1 q.2 := by
-    have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-      Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-    refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-      (polyAccepts p hV (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)) fun q => ?_
-    obtain ⟨x, w⟩ := q
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode]
-  refine ⟨Polynomial.C 2 * p + Polynomial.C 60 * (Polynomial.X + 1) ^ 2 + 1,
-    fun q => accepts p V q.1 q.2, hacc, fun x => ?_⟩
-  constructor
-  · intro hx
-    unfold lineGraphHamiltonianCircuitDec at hx
-    cases hd : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-    | none => simp [hd] at hx
-    | some i =>
-      simp only [hd, decide_eq_true_eq] at hx
-      obtain ⟨⟨hw, hl⟩, hf⟩ := hx
-      -- The instance is a yes-instance of HAMILTONIAN CIRCUIT on claw-free graphs.
-      obtain ⟨w, hwl, hwV⟩ := (hv x).mp (by
-        simp only [HamiltonianCircuitClawFree.hamiltonianCircuitClawFreeDec, hd, decide_eq_true_eq]
-        -- A line graph embeds into a claw-free line graph, so it is claw-free.
-        obtain ⟨k, H, ⟨φ⟩⟩ := hl
-        exact ⟨⟨hw, (SimpleGraph.isClawFree_lineGraph H).of_isIndContained ⟨φ.toEmbedding⟩⟩, hf⟩)
-      obtain ⟨L, hL, hlt⟩ := rooted_of_isLineGraph hw hl
-      refine ⟨delimit w ++ bitEncode L, ?_, ?_⟩
-      · -- Every label is below `2 n ≤ 4 |x|`, and there are `n ≤ 2 |x|` labels.
-        obtain ⟨n, es⟩ := i
-        have hn : n ≤ 2 * x.length :=
-          (le_of_feasible hf).trans (Nat.mul_le_mul_left 2
-            (Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hd))
-        have hsize (m : ℕ) : m.size ≤ m := Nat.size_le.mpr Nat.lt_two_pow_self
-        have hL' := MinimumEquivalentDigraph.length_encode_list_le L (12 * x.length + 1)
-          fun l hl => by
-            have h₁ := hL.2.1 l hl
-            have h₂ := hlt l hl
-            change (delimit (bitEncode l.1) ++ bitEncode l.2).length ≤ _
-            simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-            have := hsize l.1
-            have := hsize l.2
-            change l.2 < 2 * n at h₂
-            omega
-        rw [hL.1] at hL'
-        change n * _ ≥ _ at hL'
-        simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]
-        have hb : n * (2 * (12 * x.length + 1) + 1) ≤ 60 * (x.length + 1) ^ 2 := by
-          calc n * (2 * (12 * x.length + 1) + 1) ≤ 2 * x.length * (2 * (12 * x.length + 1) + 1) :=
-                Nat.mul_le_mul_right _ hn
-            _ ≤ 60 * (x.length + 1) ^ 2 := by nlinarith
-        omega
-      · simp only [accepts, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true,
-          decide_eq_true_eq, List.length_replicate]
-        exact ⟨⟨hwl, hwV⟩, (rootedRaw_iff hd (bitDecode_bitEncode L)).mpr hL⟩
-  · rintro ⟨w, -, hw⟩
-    simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, List.length_replicate] at hw
-    obtain ⟨⟨hwl, hwV⟩, hr⟩ := hw
-    have hcf := (hv x).mpr ⟨firstFrame w, hwl, hwV⟩
-    unfold HamiltonianCircuitClawFree.hamiltonianCircuitClawFreeDec at hcf
-    cases hd : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-    | none => simp [hd] at hcf
-    | some i =>
-      simp only [hd, decide_eq_true_eq] at hcf
-      obtain ⟨⟨hwf, -⟩, hf⟩ := hcf
-      obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp
-        (by simp only [rootedRaw, Bool.and_eq_true] at hr; exact hr.1.1.1.1.1)
-      simp only [lineGraphHamiltonianCircuitDec, hd, decide_eq_true_eq]
-      exact ⟨⟨hwf, isLineGraph_of_rooted hwf ((rootedRaw_iff hd hL).mp hr)⟩, hf⟩
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod polyCanonical_nat hc) (polyDecodable_prod polyDecodable_nat hd)
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat) hc)
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat) hd) ?_ polyCheck ?_
+    (Polynomial.C 64 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    unfold lineGraphHamiltonianCircuitDec
+    cases bitDecode (α := Inst) x <;> simp
+  · intro i c h
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
+    obtain ⟨hw, ht, hL⟩ := h
+    exact ⟨⟨hw, isLineGraph_of_rooted hw hL⟩, feasible_of_tour ht⟩
+  · rintro i ⟨⟨hw, hl⟩, hf⟩
+    obtain ⟨t, ht⟩ := tour_of_feasible hf
+    obtain ⟨L, hL, hlt⟩ := rooted_of_isLineGraph hw hl
+    refine ⟨(t, L), by simp [check, hw, ht, hL], ?_⟩
+    -- The tour uses n + 1 indices below n. The n labels chosen above have endpoints below 2n.
+    have hn : i.1 ≤ 2 * (bitEncode i).length := by
+      rw [length_bitEncode_prod]
+      exact (le_of_feasible hf).trans (Nat.mul_le_mul_left _
+        ((length_le_length_bitEncode i.2).trans (Nat.le_add_left _ _)))
+    have htlen := length_bitEncode_list_le (l := t) (m := i.1) fun v hv => by
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact (size_le_self v).trans (ht.2.2.1 v hv).le
+    have hLlen := length_bitEncode_list_le (l := L) (m := 6 * i.1 + 1) fun l hl => by
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have := hL.2.1 l hl
+      have := hlt l hl
+      have := size_le_self l.1
+      have := size_le_self l.2
+      omega
+    rw [ht.2.1] at htlen
+    rw [hL.1] at hLlen
+    simp only [length_bitEncode_prod (t, L), Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith [Nat.mul_self_le_mul_self hn]
 
 end MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianCircuit
