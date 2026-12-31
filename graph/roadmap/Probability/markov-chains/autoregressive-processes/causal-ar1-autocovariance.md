@@ -10,6 +10,14 @@ $$
 
 The convention $\phi^0=1$ applies also when $\phi=0$.
 
+The formula follows by matching innovations. Let $h\ge0$. Keep the first $N$ terms of the series for $X_t$ and the first $N+h$ terms of the series for $X_{t+h}$. The innovations are independent with mean zero, so a pair of terms contributes only if both contain the same innovation. The indices $t-j$ and $t+h-k$ agree exactly when $k=j+h$, and for $0\le j<N$ this $k$ occurs in the second sum. Hence
+
+$$
+\operatorname{Cov}\Bigl(\sum_{j=0}^{N-1}\phi^j\varepsilon_{t-j},\ \sum_{k=0}^{N+h-1}\phi^k\varepsilon_{t+h-k}\Bigr)=\sigma^2\sum_{j=0}^{N-1}\phi^j\phi^{j+h}.
+$$
+
+Both truncated sums converge in $L^2$, to $X_t$ and $X_{t+h}$, and covariance is continuous in $L^2$. Letting $N\to\infty$ gives $\operatorname{Cov}(X_t,X_{t+h})=\sigma^2\phi^h\sum_{j=0}^{\infty}\phi^{2j}=\sigma^2\phi^h/(1-\phi^2)$. For $h<0$, exchange the two times.
+
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
