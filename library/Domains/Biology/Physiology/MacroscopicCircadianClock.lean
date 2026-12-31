@@ -30,20 +30,35 @@ are the coupling strength and phase lag, `ω₀` is the median angular frequency
 `A₂`, `βL₁` and `βL₂` are light-response constants; these last eight parameters have no sign
 restrictions. Time is in hours and phase is in radians. -/
 structure Params where
+  /-- The light-processing constant $\alpha_0$. -/
   α₀ : ℝ
+  /-- The light-processing constant $\delta$. -/
   δ : ℝ
+  /-- The light-processing constant $G$. -/
   G : ℝ
+  /-- The light-processing constant $I_0$. -/
   I₀ : ℝ
+  /-- The light-processing constant $p$. -/
   p : ℝ
+  /-- The noise strength $D$. -/
   D : ℝ
+  /-- The width $\gamma$ of the distribution of natural frequencies. -/
   γ : ℝ
+  /-- The coupling strength $K$. -/
   K : ℝ
+  /-- The phase lag $\beta$. -/
   β : ℝ
+  /-- The median angular frequency $\omega_0$. -/
   ω₀ : ℝ
+  /-- The light-response constant $\sigma$. -/
   σ : ℝ
+  /-- The light-response constant $A_1$. -/
   A₁ : ℝ
+  /-- The light-response constant $A_2$. -/
   A₂ : ℝ
+  /-- The light-response constant $\beta_{L_1}$. -/
   βL₁ : ℝ
+  /-- The light-response constant $\beta_{L_2}$. -/
   βL₂ : ℝ
   alpha0_pos : 0 < α₀
   delta_pos : 0 < δ
