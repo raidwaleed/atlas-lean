@@ -53,9 +53,9 @@ it:
 - "There are corestriction maps $\mathrm{Cor} \colon H^r(H, M) \to H^r(G, M)$, given on $H^0$ by
   $m \mapsto \sum_{s \in G/H} s m$, such that $\mathrm{Cor} \circ \mathrm{Res}$ is multiplication by the index
   $(G : H)$ (Milne, Proposition II.1.30)": [Corestriction for subgroups of finite index](continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/corestriction-for-subgroups-of-finite-index.md)
-  and [Corestriction after restriction for subgroups of finite index](continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/corestriction-after-restriction-for-subgroups-of-finite-index.md).
+  and [Corestriction after restriction is multiplication by the index](group-homology-and-cohomology/map-subtype-comp-cor.md).
 - "Consequently $|G|$ kills $H^r(G, M)$ for $r > 0$, these groups are finite when $M$ is finitely generated":
-  [Corestriction after restriction for subgroups of finite index](continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/corestriction-after-restriction-for-subgroups-of-finite-index.md)
+  [Multiplication by the order kills positive-degree cohomology](group-homology-and-cohomology/card-smul-eq-zero.md)
   and [Cohomology in positive degrees is torsion](continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-in-positive-degrees-is-torsion.md).
 - "Restriction and corestriction extend to Tate cohomology with the same properties, and Shapiro's lemma holds for it
   (Milne, Section II.3, before Proposition 3.2)": [Res](tate-cohomology-and-the-herbrand-quotient/res.md),
