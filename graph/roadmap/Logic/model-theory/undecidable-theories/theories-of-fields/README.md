@@ -4,6 +4,8 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 
 - [The asymptotic theory of p-adic fields with a cross-section is undecidable](asymptotic-theory-of-p-adic-fields-is.md)
 - [An existentially undecidable complete discretely valued field with decidable residue field](existentially-undecidable-complete-valued-field.md)
+- [The existential theory of a residue field reduces to that of the field](existential-theory-of-a-residue-field-reduces-to-the-field.md)
+- [The existential theory of a quadratic extension reduces to that of the base field](existential-theory-of-a-quadratic-extension-reduces-to-the-base.md)
 - [An existentially decidable field with an existentially undecidable quadratic extension](existentially-undecidable-quadratic-extension.md)
 - [Finite Alphabet](finite-alphabet.md)
 - [Sentence Code](sentence-code.md)
