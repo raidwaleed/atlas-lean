@@ -144,32 +144,21 @@ lemma abs_convolution_sub_le_of_isApertureKernel {x w : ℝ → ℝ} {L : ℝ≥
   have hint_d : Integrable (fun τ => w τ * (h τ - x t)) :=
     (hint_w.mul_const ((L : ℝ) * (A / 2))).mono'
       (hint_w.aestronglyMeasurable.mul (hmeas.sub aestronglyMeasurable_const))
-      (Filter.Eventually.of_forall fun τ => by
-        rw [Real.norm_eq_abs]
-        exact hbound τ)
+      (.of_forall hbound)
   have hint_c : Integrable (fun τ => w τ * x t) := hint_w.mul_const _
   have hint_h : Integrable (fun τ => w τ * h τ) := by
     refine (hint_d.add hint_c).congr (Filter.Eventually.of_forall fun τ => ?_)
     simp only [Pi.add_apply]
     ring
-  have hconv : (w ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] x) t = ∫ τ, w τ * h τ := by
-    rw [convolution_lsmul]
+  have hdiff : (w ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] x) t - x t =
+      ∫ τ, w τ * (h τ - x t) := by
+    simp only [mul_sub]
+    rw [integral_sub hint_h hint_c, integral_mul_const, hw.integral_eq_one, one_mul,
+      convolution_lsmul]
     simp only [smul_eq_mul, heq]
-  have hxt : x t = ∫ τ, w τ * x t := by
-    rw [integral_mul_const, hw.integral_eq_one, one_mul]
-  rw [hconv, hxt, ← integral_sub hint_h hint_c]
-  calc |∫ τ, (w τ * h τ - w τ * x t)| = |∫ τ, w τ * (h τ - x t)| := by
-        congr 1
-        congr 1
-        funext τ
-        ring
-    _ ≤ ∫ τ, w τ * ((L : ℝ) * (A / 2)) := by
-        rw [← Real.norm_eq_abs]
-        exact norm_integral_le_of_norm_le (hint_w.mul_const _)
-          (Filter.Eventually.of_forall fun τ => by
-            rw [Real.norm_eq_abs]
-            exact hbound τ)
-    _ = (L : ℝ) * (A / 2) := by rw [integral_mul_const, hw.integral_eq_one, one_mul]
+  rw [hdiff, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le (hint_w.mul_const _) (.of_forall hbound)).trans_eq ?_
+  rw [integral_mul_const, hw.integral_eq_one, one_mul]
 
 /-- **Jitter plus aperture.** With `|j| ≤ J`, an aperture kernel of width `A`, and `x`
 `L`-Lipschitz on `[t₀ - (J + A/2), t₀ + (J + A/2)]`, the aperture acquisition at the jittered
@@ -351,17 +340,12 @@ lemma boxKernel_isApertureKernel {A : ℝ} (hA : 0 < A) : IsApertureKernel A (bo
 /-- `∫ x in -a..a, |x| = a ^ 2` for `a ≥ 0`. -/
 private lemma integral_abs_symm_aux {a : ℝ} (ha : 0 ≤ a) : ∫ x in (-a)..a, |x| = a ^ 2 := by
   have hc : Continuous fun x : ℝ => |x| := continuous_abs
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hc.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _)]
   have hneg : ∫ x in (-a)..0, |x| = ∫ x in (0 : ℝ)..a, |x| := by
-    have := intervalIntegral.integral_comp_neg (a := 0) (b := a) (fun x => |x|)
-    simp only [abs_neg, neg_zero] at this
-    exact this.symm
-  have hpos : ∫ x in (0 : ℝ)..a, |x| = ∫ x in (0 : ℝ)..a, x := by
-    refine intervalIntegral.integral_congr fun x hx => ?_
-    rw [uIcc_of_le ha] at hx
-    exact abs_of_nonneg hx.1
-  rw [hneg, hpos, integral_id]
+    simpa using (intervalIntegral.integral_comp_neg (a := 0) (b := a) (fun x => |x|)).symm
+  have hpos : ∫ x in (0 : ℝ)..a, |x| = ∫ x in (0 : ℝ)..a, x :=
+    intervalIntegral.integral_congr fun x hx => abs_of_nonneg (uIcc_of_le ha ▸ hx).1
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hc.intervalIntegrable _ _)
+    (hc.intervalIntegrable _ _), hneg, hpos, integral_id]
   ring
 
 /-- **Nonzero aperture bias.** The box kernel acquires the `1`-Lipschitz signal `|t|` at
