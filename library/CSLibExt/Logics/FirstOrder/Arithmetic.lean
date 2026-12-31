@@ -162,7 +162,7 @@ def qAxiomSix : ArithmeticLanguage.Sentence :=
   (eqF (tMul (bvar (0 : Fin 2)) (tSucc (bvar (1 : Fin 2))))
     (tAdd (tMul (bvar (0 : Fin 2)) (bvar (1 : Fin 2))) (bvar (0 : Fin 2)))).all.all
 
-/-- Q7: `∀x. x = 0 ∨ ∃y. x = S y`. -/
+/-- Q7: `∀x. ¬ x = 0 → ∃y. x = S y`, classically equivalent to `∀x. x = 0 ∨ ∃y. x = S y`. -/
 def qAxiomSeven : ArithmeticLanguage.Sentence :=
   ((eqF (bvar (0 : Fin 1)) zeroTermBound).not.imp
     ((eqF (bvar (0 : Fin 2)) (tSucc (bvar (1 : Fin 2)))).ex)).all
