@@ -115,10 +115,6 @@ open ModularForm
 
 variable {N : ℕ}
 
-private lemma analyticOnNhd_comp_ofComplex {f : ℍ → ℂ} (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) :
-    AnalyticOnNhd ℂ (f ∘ ofComplex) upperHalfPlaneSet :=
-  (UpperHalfPlane.mdifferentiable_iff.mp hf).analyticOnNhd isOpen_upperHalfPlaneSet
-
 private theorem mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ → ℂ}
     (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g)
     (hfg : f * g = 0) : f = 0 ∨ g = 0 := by
