@@ -28,6 +28,10 @@ $$
 - [Multiplicity of the Hurwitz component in the branch locus](multiplicity-of-the-hurwitz-component.md)
 - [Virtual localization](../../../../../enumerative-geometry/virtual-classes/virtual-localization-sources/virtual-localization.md)
 - The localization theorem for equivariant Chow groups of Deligne–Mumford stacks (Edidin–Graham, Kresch).
+- [The point class on fixed branch divisors](point-class-filter-on-fixed-branch-divisors.md)
+- [Contracted loci and the residual branch discriminant](contracted-loci-and-the-residual-branch-discriminant.md)
+- [Support of localized component shares](support-of-localized-component-shares.md)
+- Geometric incidence inputs to check against Graber and Vakil: each irreducible component of $M^\mu$ meets $F_0$; no irreducible component of $M$ meets two distinct fixed components with branch multiplicity exactly $k$ at infinity; each irreducible component of $M$ meeting $F_0$ but not contained in $M^\mu$ has a general map with a contracted component away from infinity.
 
 ## Expansion
 
@@ -36,6 +40,8 @@ Localize each component's share $\Gamma_j$ of $[M]^{\mathrm{vir}}$ to classes $\
 The integral over such a $\Gamma_j$ is zero for this reason. If the general map contracts a component to $q \neq \infty$, the special locus there has ramification number at least $2$, so $q$ is a multiple point of $D$ in the branch divisor $k \cdot \infty + D$. The image of $M_j$ in $L_\infty$ therefore misses a general point $k \cdot \infty + p_1 + \dots + p_r$, with $p_1, \dots, p_r$ distinct. The integral is a number, so it can be computed without the torus action. There $[p]$ is also the class of that general point, and testing against that point gives $0$.
 
 Together, these steps identify the contribution of $m_\mu [M^\mu]$ with the integral of $\mathrm{br}^*[p]$ against the full class $\nu_0$. They do not show that the other summands of $[M]^{\mathrm{vir}}$ vanish as classes.
+
+Check the incidence statements and the equivariant component decomposition against the source. In the sum on $M$ take only fixed components lying in $M$, using reduced fixed supports for Chow groups. Decompose the virtual class into unlocalized dimension-$r$ shares $\Gamma_j$ on the irreducible components $M_j$. For those meeting $F_0$, the support and point-class restrictions identify each share's integral with its contribution at $F_0$. The residual discriminant kills the integral for every such component outside $M^\mu$. Sum the remaining shares using the multiplicity lemma. Components missing $F_0$ contribute nothing there, even if their integrals elsewhere do not vanish.
 
 ## Sources
 
