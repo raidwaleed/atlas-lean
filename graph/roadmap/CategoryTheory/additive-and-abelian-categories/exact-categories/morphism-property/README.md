@@ -8,5 +8,4 @@
 ## Is Admissible Epi
 
 - [Id](id.md)
-- [Of is Iso](of-is-iso.md)
 - [To Zero](to-zero.md)

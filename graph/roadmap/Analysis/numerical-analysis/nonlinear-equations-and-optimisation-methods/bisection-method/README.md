@@ -14,6 +14,5 @@
 ## Existence and convergence of bisection sequences
 
 - [Existence of bisection sequences](exists-is-bisection-sequence.md)
-- [Nested bisection intervals from a sign bracket](exists-is-bisection-sequence-nested.md)
 - [Bisection method: nested intervals](bisection-nested-intervals.md)
 - [Bisection method converges at a linear rate](bisection-approximate-root-with-rate.md)
