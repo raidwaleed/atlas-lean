@@ -14,19 +14,22 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Refutational completeness of set-of-support resolution when the clauses outside the support are satisfiable
-2. Refutational completeness of linear resolution
-3. Hyperresolution and its completeness
-4. Subsumption deletion in resolution with the subsuming clause retained
-5. Refutational completeness of resolution with paramodulation for first-order logic with equality
-6. Free-variable tableaux and their completeness
-7. Bibel's matrix characterisation of first-order validity by spanning sets of connections
-8. Model elimination and its completeness
-9. Huet's constrained resolution for higher-order logic
-10. Soundness of Wu's polynomial pseudo-remainder test for geometric identities under nonvanishing initial conditions
-11. Kernel with an abstract type of theorems and its soundness
+- Refutational completeness of set-of-support resolution when the clauses outside the support are satisfiable: [The set-of-support strategy for first-order resolution](set-of-support-resolution.md)
+- Refutational completeness of linear resolution: [Linear resolution for first-order clauses](linear-resolution.md)
+- Soundness of Wu's polynomial pseudo-remainder test for geometric identities under nonvanishing initial conditions: [Wu's pseudo-remainder test](wu-pseudo-remainder-test.md), for hypotheses and conclusions that are given as polynomial equations over a field
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Hyperresolution and its completeness
+2. Subsumption deletion in resolution with the subsuming clause retained
+3. Refutational completeness of resolution with paramodulation for first-order logic with equality
+4. Free-variable tableaux and their completeness; a part, a special case or a related result is on [Completeness of propositional tableaux](../../propositional-logic/semantic-tableaux/completeness-of-propositional-tableaux.md)
+5. Bibel's matrix characterisation of first-order validity by spanning sets of connections
+6. Model elimination and its completeness
+7. Huet's constrained resolution for higher-order logic
+8. Kernel with an abstract type of theorems and its soundness
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
