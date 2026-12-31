@@ -10,15 +10,13 @@ Maker and Breaker start from empty finite sets of cells of $\mathbb Z^2$. There 
 
 ## Proof depends on
 
-- [Legal Snaky strategy by the twenty-first Maker move](snaky-legal-strategy-twenty-one-moves.md)
+- [Legal Snaky strategy by the twenty-first Maker move](snaky-legal-strategy-twenty-one-moves.md): a fresh policy $\sigma$ whose play with 21 Maker moves reaches a Snaky placement against every reply list legal for it.
+- [Shifting the count of remaining moves](maker-policies-on-infinite-boards/shifting-the-count-of-remaining-moves.md): the policy $\sigma^{+14}$ is fresh, and its play with 35 Maker moves has the same positions as the play of $\sigma$ with 21 Maker moves through 21 complete rounds, so a reply list legal for the first is legal for the second.
+- [Disjointness and counts in legal play with a fresh policy](maker-policies-on-infinite-boards/legal-play-with-a-fresh-policy.md): Maker's sets increase, so the placement in Maker's set after 21 moves stays in it after 35; the disjointness and cardinality claims, with $m=35$.
 
 ## Expansion
 
-A good expansion gives this theorem its own Lean proof. It should contain:
-
-- the twenty-one-move theorem linked above, stated with the [fresh policies](maker-policies-on-infinite-boards/fresh-maker-policies.md), [positions and legal reply lists](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md);
-- the comparison of the two counts of remaining moves: in rounds $0,\dots,20$ a play with 35 Maker moves has $r=35-k$ where a play with 21 Maker moves has $r=21-k$;
-- the disjointness and cardinality claims, stated once for every policy that always supplies a new cell and every legal reply list.
+A good expansion gives this theorem its own Lean proof. The [twenty-one-move theorem](snaky-legal-strategy-twenty-one-moves.md) remains to be stated with the [fresh policies](maker-policies-on-infinite-boards/fresh-maker-policies.md), [positions and legal reply lists](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md).
 
 ## Related topics
 
@@ -26,6 +24,6 @@ A good expansion gives this theorem its own Lean proof. It should contain:
 
 ## Sources
 
-- The deduction from the [21-move theorem](snaky-legal-strategy-twenty-one-moves.md) is derived here.
+- The deduction from the [21-move theorem](snaky-legal-strategy-twenty-one-moves.md), through the policy $\sigma^{+14}$ and the two steps above, is derived here.
 - OpenAI, work on the game Snaky (not read; unverified).
 - The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

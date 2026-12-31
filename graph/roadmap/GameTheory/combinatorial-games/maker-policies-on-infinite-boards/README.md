@@ -5,6 +5,8 @@ Maker and Breaker alternate, starting with Maker. Maker aims to claim every cell
 - [Fresh Maker policies](fresh-maker-policies.md)
 - [Finite play and legal reply prefixes](finite-play-and-legal-reply-prefixes.md)
 - [Reaching a family of targets](reaching-a-family-of-targets.md)
+- [Disjointness and counts in legal play with a fresh policy](legal-play-with-a-fresh-policy.md)
+- [Shifting the count of remaining moves](shifting-the-count-of-remaining-moves.md)
 
 ## Related results
 
