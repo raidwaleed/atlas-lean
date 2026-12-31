@@ -17,10 +17,13 @@ counter-clockwise order
 $$A_i = \frac12 \sum_{\mu=1}^{m} (\mathbf r_\mu \times \mathbf r_{\mu+1})\cdot \mathbf e_z, \qquad
 P_i = \sum_{\mu=1}^{m} |\mathbf r_{\mu+1} - \mathbf r_\mu|, \qquad \mathbf r_{m+1} = \mathbf r_1 .$$
 
-If all junctions of cell $i$ have the same tension, the junction term contributes a multiple of
-$P_i$, and with $\Lambda = -\tilde\Gamma P_i^0$ (and $\Gamma_i = \tilde\Gamma$) the energy equals,
-up to an additive constant, the preferred-perimeter form
-$\sum_i \frac{K_i}{2}(A_i - A_i^0)^2 + \sum_i \frac{\tilde\Gamma}{2}(P_i - P_i^0)^2$. In the
+If each junction occurs exactly twice among the sides of the cells and all sides of cell $i$ have
+the same tension, the junction term contributes a multiple of $P_i$, and with
+$\Lambda = -\tilde\Gamma P_i^0$ on the sides of cell $i$ (and $\Gamma_i = \tilde\Gamma$) the energy
+equals, up to the additive constant $-\sum_i \frac{\tilde\Gamma}{2}(P_i^0)^2$, the preferred-perimeter form
+$\sum_i \frac{K_i}{2}(A_i - A_i^0)^2 + \sum_i \frac{\tilde\Gamma}{2}(P_i - P_i^0)^2$. On a finite
+patch whose boundary junctions occur only once among the sides, the same tensions add the boundary
+term $\sum_e \Lambda_e l_e$ over those junctions, which in general depends on the vertex positions. In the
 overdamped dynamics each vertex moves as
 
 $$\gamma\, \frac{d\mathbf r_\mu}{dt} = -\nabla_{\mathbf r_\mu} E_{\mathrm{VM}},$$
@@ -32,8 +35,9 @@ with a single friction coefficient $\gamma > 0$.
 The area term keeps cells near a preferred size (bulk elasticity in the plane), the perimeter
 term models contractility of the cortical actomyosin ring, and the junction term models adhesion
 (negative tension) or contraction (positive tension) along each cell–cell contact. Expanding
-$\frac{\tilde\Gamma}{2}(P_i - P_i^0)^2 = \frac{\tilde\Gamma}{2}P_i^2 - \tilde\Gamma P_i^0 P_i + \frac{\tilde\Gamma}{2}(P_i^0)^2$ shows the equivalence with the preferred-perimeter form: the
-linear term is a uniform line tension and the constant does not change forces. The area formula is
+$\frac{\tilde\Gamma}{2}(P_i - P_i^0)^2 = \frac{\tilde\Gamma}{2}P_i^2 - \tilde\Gamma P_i^0 P_i + \frac{\tilde\Gamma}{2}(P_i^0)^2$ shows the equivalence with the preferred-perimeter form when each junction occurs exactly twice
+among the sides of the cells: the linear term is a uniform line tension and the constant does not
+change forces. The area formula is
 the discrete Green (shoelace) formula. Quasi-static versions minimize $E_{\mathrm{VM}}$ directly;
 the overdamped equation neglects inertia, which is small at cellular scales. Cell rearrangements
 require additional topology-changing (T1) moves.
