@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/control-moment-gyroscopes/cmg-projection-deficit.md"}], "id": "af_1dcf20fd98b458cf486211ae", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/control-moment-gyroscopes/cmg-projection-deficit.md"}], "id": "af_1dcf20fd98b458cf486211ae", "object": [{"location": {"declaration": "DampedTorque.deficit"}}]}

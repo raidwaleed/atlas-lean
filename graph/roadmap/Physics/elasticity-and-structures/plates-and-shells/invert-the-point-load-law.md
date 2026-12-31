@@ -12,19 +12,9 @@ $$
 z\longmapsto \frac{1}{D}\left(\frac{P}{8z}\right)^2.
 $$
 
-This is an algebraic assertion about the specified law.
+## Proof sketch
 
-## Depends on
-
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-
-## Proof depends on
-
-- [Equality with a real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt-eq-iff-eq-sq.md)
-
-## Expansion
-
-Check the radius convention in equation (1) and the product used for recovery in equations (17) and (18).
+For $k>0$ one has $k\ell^2=k\sqrt{D/k}=\sqrt{Dk}$, so the map is $k\mapsto P/(8\sqrt{Dk})$ and has positive values. For $k,z>0$ the equation $z=P/(8\sqrt{Dk})$ is equivalent to $\sqrt{Dk}=P/(8z)$ and, as both sides are positive, to $Dk=(P/(8z))^2$.
 
 ## Sources
 
