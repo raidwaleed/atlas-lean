@@ -44,66 +44,59 @@ open MeasureTheory ProbabilityTheory Matrix WithLp Filter Topology Real Set Fins
 open scoped RealInnerProductSpace MatrixOrder
 
 
--- Complete the square before integrating. The shift contributes a separate exponential.
-private lemma scalar_mgf (d t : ℝ) (ht : 0 < 1 - 2 * t) :
-    (∫ x : ℝ, exp (t * (x + d) ^ 2) ∂gaussianReal 0 1) =
-      (√(1 - 2 * t))⁻¹ * exp (t * d ^ 2 / (1 - 2 * t)) := by
-  let c := 1 - 2 * t
-  let a := 2 * t * d / c
-  have hc : 0 < c := ht
-  have complete (x : ℝ) :
-      -x ^ 2 / 2 + t * (x + d) ^ 2 = -(c / 2) * (x - a) ^ 2 + t * d ^ 2 / c := by
-    dsimp [a, c]; field_simp [ht.ne']; ring
-  rw [integral_gaussianReal_eq_integral_smul (by norm_num : (1 : NNReal) ≠ 0)]
-  simp only [smul_eq_mul, gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, mul_assoc]
-  have factor (x : ℝ) : exp (-x ^ 2 / 2) * exp (t * (x + d) ^ 2) =
-      exp (-(c / 2) * (x - a) ^ 2) * exp (t * d ^ 2 / c) := by
-    rw [← exp_add, complete, exp_add]
-  simp_rw [factor]
-  rw [integral_const_mul, integral_mul_const, show (∫ x : ℝ, exp (-(c / 2) * (x - a) ^ 2)) =
-    ∫ x : ℝ, exp (-(c / 2) * x ^ 2) from
-      integral_add_right_eq_self (fun x : ℝ => exp (-(c / 2) * x ^ 2)) (-a),
-    integral_gaussian]
-  change _ = (√c)⁻¹ * exp (t * d ^ 2 / c)
-  rw [sqrt_div pi_pos.le, sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), sqrt_div hc.le]
-  field_simp [(sqrt_pos.mpr pi_pos).ne', (sqrt_pos.mpr hc).ne',
-    (sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne']
-
 private noncomputable def term (l d t : ℝ) :=
   -(log (1 - 2 * l * t)) / 2 + t * l * d ^ 2 / (1 - 2 * l * t)
 
--- Differentiate only where the denominator is positive. The two inverse powers
--- track the central and noncentral contributions at every order.
-private lemma term_jet (l d : ℝ) (j : ℕ) {x : ℝ} (hx : 0 < 1 - 2 * l * x) :
-    iteratedDeriv (j + 1) (term l d) x =
-      2 ^ j * j.factorial * l ^ (j + 1) *
-        ((1 - 2 * l * x)⁻¹ ^ (j + 1) + (j + 1 : ℕ) * d ^ 2 * (1 - 2 * l * x)⁻¹ ^ (j + 2)) := by
-  let U := fun t : ℝ => 1 - 2 * l * t
-  have slope (x : ℝ) : HasDerivAt U (-(2 * l)) x := by
-    simpa [U] using (((hasDerivAt_id x).const_mul (2 * l)).const_sub 1)
-  induction j generalizing x with
-  | zero =>
-    rw [iteratedDeriv_one]
-    have D := (((slope x).log hx.ne').neg.div_const 2).add
-      (((((hasDerivAt_id x).mul_const l).mul_const (d ^ 2)).div (slope x) hx.ne'))
-    change deriv (fun t => -(log (U t)) / 2 + t * l * d ^ 2 / U t) x = _
-    apply D.congr_deriv ?_ |>.deriv
-    dsimp [U]; push_cast; field_simp [hx.ne']; ring
-  | succ j ih =>
-    have he : iteratedDeriv (j + 1) (term l d) =ᶠ[𝓝 x] fun y =>
-        2 ^ j * j.factorial * l ^ (j + 1) *
-        ((U y)⁻¹ ^ (j + 1) + ((j + 1 : ℕ) : ℝ) * d ^ 2 * (U y)⁻¹ ^ (j + 2)) :=
-      ((slope x).continuousAt.eventually (lt_mem_nhds hx)).mono fun y hy => ih hy
-    rw [iteratedDeriv_succ, he.deriv_eq]
-    have invD := (slope x).inv hx.ne'
-    have D := ((invD.pow (j + 1)).add ((invD.pow (j + 2)).const_mul
-      (((j + 1 : ℕ) : ℝ) * d ^ 2))).const_mul ((2 : ℝ) ^ j * j.factorial * l ^ (j + 1))
-    apply D.congr_deriv ?_ |>.deriv
-    dsimp only [U, Pi.inv_apply]
-    simp only [div_eq_mul_inv, ← inv_pow]
-    simp only [show j + 2 - 1 = j + 1 by omega, Nat.add_sub_cancel,
-      Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat,
-      pow_succ, neg_neg]; ring
+-- Near `t = 0` the denominator in `term l d t` is positive.
+private lemma eventually_denominator_pos (l : ℝ) : ∀ᶠ t : ℝ in 𝓝 0, 0 < 1 - 2 * l * t :=
+  (show ContinuousAt (fun t : ℝ => 1 - 2 * l * t) 0 by fun_prop).eventually
+    (lt_mem_nhds (by norm_num))
+
+-- Complete the square: when `c = 1 - 2 * l * t` is positive, the tilted standard Gaussian
+-- density is a multiple of the density with mean `2 * t * l * d / c` and variance `c⁻¹`.
+private lemma scalar_mgf (l d t : ℝ) (ht : 0 < 1 - 2 * l * t) :
+    (∫ x : ℝ, exp (t * (l * (x + d) ^ 2)) ∂gaussianReal 0 1) = exp (term l d t) := by
+  let c : NNReal := ⟨1 - 2 * l * t, ht.le⟩
+  have hc : (c : ℝ) = 1 - 2 * l * t := rfl
+  have pos : 0 < (c : ℝ) := ht
+  have tilt (x : ℝ) : gaussianPDFReal 0 1 x • exp (t * (l * (x + d) ^ 2)) =
+      exp (term l d t) * gaussianPDFReal (2 * t * l * d / c) c⁻¹ x := by
+    have root : (√(2 * π * (c : ℝ)⁻¹))⁻¹ = (√(2 * π))⁻¹ * exp (log c / 2) := by
+      rw [← log_sqrt pos.le, exp_log (sqrt_pos.mpr pos), sqrt_mul (by positivity), sqrt_inv,
+        mul_inv, inv_inv]
+    simp only [gaussianPDFReal, NNReal.coe_inv, root, smul_eq_mul, NNReal.coe_one, mul_one]
+    rw [mul_assoc, mul_assoc, mul_left_comm (exp (term l d t)), ← exp_add, ← exp_add, ← exp_add]
+    congr 2
+    rw [term, ← hc]; field_simp [pos.ne']; rw [hc]; ring
+  rw [integral_gaussianReal_eq_integral_smul one_ne_zero]
+  simp_rw [tilt]
+  rw [integral_const_mul,
+    integral_gaussianPDFReal_eq_one _ (inv_ne_zero (NNReal.coe_pos.mp pos).ne'), mul_one]
+
+-- Near zero the derivative of `term` combines the reciprocal of the denominator and that
+-- reciprocal's own derivative, whose higher derivatives are known.
+private lemma term_jet (l d : ℝ) (j : ℕ) : iteratedDeriv (j + 1) (term l d) 0 =
+    2 ^ j * j.factorial * l ^ (j + 1) * (1 + (j + 1 : ℕ) * d ^ 2) := by
+  let W := fun t : ℝ => (-(2 * l) * t + 1)⁻¹
+  have jet (k : ℕ) : iteratedDeriv k W 0 = k.factorial * (2 * l) ^ k := by
+    rw [iteratedDeriv_eq_iterate, iter_deriv_inv_linear]
+    simp only [mul_zero, zero_add, _root_.one_zpow, mul_one]
+    rw [mul_right_comm, ← mul_pow, neg_one_mul, neg_neg, mul_comm]
+  have slope : deriv (term l d) =ᶠ[𝓝 0] fun t => l * W t + d ^ 2 / 2 * deriv W t := by
+    filter_upwards [eventually_denominator_pos l] with t ht
+    have U : HasDerivAt (fun t : ℝ => 1 - 2 * l * t) (-(2 * l)) t := by
+      simpa using ((hasDerivAt_id t).const_mul (2 * l)).const_sub 1
+    have eq : W = (fun t : ℝ => 1 - 2 * l * t)⁻¹ := by ext t; simp only [W, Pi.inv_apply]; ring
+    rw [eq, (U.inv ht.ne').deriv]
+    apply (((U.log ht.ne').neg.div_const 2).add
+      ((((hasDerivAt_id t).mul_const l).mul_const (d ^ 2)).div U ht.ne')).congr_deriv ?_ |>.deriv
+    simp only [id_eq, Pi.inv_apply]; field_simp [ht.ne']; ring
+  have smooth : AnalyticAt ℝ W 0 := by unfold W; fun_prop (disch := norm_num)
+  rw [iteratedDeriv_succ', slope.iteratedDeriv_eq, iteratedDeriv_fun_add
+    (contDiffAt_const.mul smooth.contDiffAt) (contDiffAt_const.mul smooth.deriv.contDiffAt),
+    iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field, ← iteratedDeriv_succ', jet, jet,
+    Nat.factorial_succ]
+  push_cast; ring
 
 private lemma quadratic_cumulants {n Ω : Type*} [Fintype n] [MeasurableSpace Ω]
     {ν : Measure Ω} (Q : Ω → ℝ) (hq : Measurable Q) (l d : n → ℝ)
@@ -111,47 +104,25 @@ private lemma quadratic_cumulants {n Ω : Type*} [Fintype n] [MeasurableSpace Ω
       (fun z => ∑ j, l j * (z j + d j) ^ 2)) : 0 ∈ interior (integrableExpSet Q ν) ∧
     ∀ k : ℕ, 1 ≤ k → cumulant Q ν k = 2 ^ (k - 1) * ((k - 1).factorial : ℝ) *
       ((∑ j, l j ^ k) + (k : ℝ) * ∑ j, l j ^ k * d j ^ 2) := by
-  let Y (z : n → ℝ) := ∑ j, l j * (z j + d j) ^ 2
-  have hy : Measurable Y := by dsimp [Y]; fun_prop
-  have nb : ∀ᶠ t : ℝ in 𝓝 0, ∀ j, 0 < 1 - 2 * l j * t := by
-    rw [Filter.eventually_all]; intro j
-    exact (show ContinuousAt (fun t : ℝ => 1 - 2 * l j * t) 0 by fun_prop).eventually
-      (lt_mem_nhds (by norm_num))
-  have M (t : ℝ) (ht : ∀ j, 0 < 1 - 2 * l j * t) : mgf Q ν t =
-      ∏ j, ((√(1 - 2 * l j * t))⁻¹ * exp ((t * l j) * d j ^ 2 / (1 - 2 * l j * t))) := by
-    have eq (z : n → ℝ) : exp (t * Y z) = ∏ j, exp ((t * l j) * (z j + d j) ^ 2) := by
-      dsimp only [Y]; rw [mul_sum, exp_sum]; apply prod_congr rfl; intro i _; rw [mul_assoc]
-    have I := integral_map (μ := ν) hq.aemeasurable (f := fun x : ℝ => exp (t * x)) (by fun_prop)
-    rw [law, integral_map hy.aemeasurable (by fun_prop)] at I
-    change (∫ x, exp (t * Q x) ∂ν) = _; rw [← I]; simp_rw [eq]
-    rw [integral_fintype_prod_eq_prod (fun j (x : ℝ) => exp ((t * l j) * (x + d j) ^ 2))]
-    apply prod_congr rfl; intro j _
-    simpa only [show 2 * (t * l j) = 2 * l j * t by ring] using scalar_mgf (d j) (t * l j)
-      (by convert ht j using 1; ring)
-  have hi : 0 ∈ interior (integrableExpSet Q ν) := mem_interior_iff_mem_nhds.mpr <|
-    nb.mono fun t ht => by
-      change Integrable (fun x => exp (t * Q x)) ν
-      apply Integrable.of_integral_ne_zero; change mgf Q ν t ≠ 0; rw [M t ht]
-      exact prod_ne_zero_iff.mpr fun j _ =>
-        mul_ne_zero (inv_ne_zero (sqrt_pos.mpr (ht j)).ne') (exp_pos _).ne'
-  refine ⟨hi, fun k hk => ?_⟩
+  have M : ∀ᶠ t : ℝ in 𝓝 0, mgf Q ν t = exp (∑ j, term (l j) (d j) t) := by
+    filter_upwards [Filter.eventually_all.mpr fun j => eventually_denominator_pos (l j)] with t ht
+    rw [← mgf_id_map hq.aemeasurable, law,
+      mgf_id_map (Measurable.aemeasurable (by fun_prop)), mgf]
+    simp_rw [mul_sum, exp_sum]
+    rw [integral_fintype_prod_eq_prod (fun j (x : ℝ) => exp (t * (l j * (x + d j) ^ 2)))]
+    exact prod_congr rfl fun j _ => scalar_mgf _ _ _ (ht j)
+  refine ⟨mem_interior_iff_mem_nhds.mpr <| M.mono fun t ht =>
+    Integrable.of_integral_ne_zero (ht.trans_ne (exp_pos _).ne'), fun k hk => ?_⟩
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   have E : cgf Q ν =ᶠ[𝓝 0] ∑ i, term (l i) (d i) := by
-    filter_upwards [nb] with t ht
-    rw [cgf, M t ht, log_prod (fun i _ =>
-      mul_ne_zero (inv_ne_zero (sqrt_pos.mpr (ht i)).ne') (exp_pos _).ne')]
-    rw [Finset.sum_apply]; apply sum_congr rfl; intro i _
-    rw [log_mul (inv_ne_zero (sqrt_pos.mpr (ht i)).ne') (exp_pos _).ne', log_inv,
-      log_sqrt (ht i).le, log_exp]
-    unfold term; ring
+    filter_upwards [M] with t ht
+    rw [cgf, ht, log_exp, Finset.sum_apply]
   rw [cumulant, E.iteratedDeriv_eq, iteratedDeriv_sum (fun i _ => by
     unfold term
     fun_prop (disch := norm_num))]
-  simp only [term_jet _ _ _ (x := 0) (by norm_num), mul_zero, sub_zero, inv_one, one_pow,
-    Nat.cast_add, Nat.cast_one]
-  simp only [mul_add, mul_one, mul_sum, Nat.succ_sub_one, Nat.cast_succ, ← sum_add_distrib]
-  apply sum_congr rfl; intro i _
-  simp only [Nat.succ_eq_add_one]; ring
+  simp only [Nat.succ_eq_add_one, term_jet, Nat.add_sub_cancel, mul_add, mul_one, mul_sum,
+    ← sum_add_distrib]
+  apply sum_congr rfl; intro i _; ring
 
 section Spectral
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -179,6 +150,11 @@ private lemma sandwich (A S : Mat n) (v : n → ℝ) :
     (S *ᵥ v) ⬝ᵥ A *ᵥ (S *ᵥ v) = v ⬝ᵥ (Sᵀ * A * S) *ᵥ v := by
   rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec v, vecMul_transpose]
 
+-- An invertible matrix `S` undoes `S⁻¹` on the mean vector.
+private lemma whitened_mean (μ : EuclideanSpace ℝ n) {S : Mat n} (hs : IsUnit S) :
+    S *ᵥ S⁻¹ *ᵥ ofLp μ = ofLp μ := by
+  rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hs), one_mulVec]
+
 private lemma shifted_law (μ : EuclideanSpace ℝ n) (V A : Mat n)
     (S : Mat n) (hS : S = CFC.sqrt V) (hs : IsUnit S)
     (b : OrthonormalBasis n ℝ (EuclideanSpace ℝ n)) (l : n → ℝ)
@@ -189,9 +165,7 @@ private lemma shifted_law (μ : EuclideanSpace ℝ n) (V A : Mat n)
   let δ (j : n) := ⟪b j, w⟫
   have hw : ∑ j, δ j • b j = w := by
     simpa only [OrthonormalBasis.repr_apply_apply] using b.sum_repr w
-  have sw : S *ᵥ ofLp w = ofLp μ := by
-    change S *ᵥ S⁻¹ *ᵥ _ = _
-    rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hs), one_mulVec]
+  have sw : S *ᵥ ofLp w = ofLp μ := whitened_mean μ hs
   rw [multivariateGaussian, ← hS, stdGaussian_eq_map_pi_orthonormalBasis b,
     Measure.map_map (meas_form A) (by fun_prop),
     Measure.map_map ((meas_form A).comp (by fun_prop)) (by fun_prop)]
@@ -220,18 +194,13 @@ private lemma power_parts (μ : EuclideanSpace ℝ n) (V A S : Mat n) (hss : S *
         ∑ j, l j ^ (k + 1) * ⟪b j, toLp 2 (S⁻¹ *ᵥ ofLp μ)⟫ ^ 2 := by
   let M := Sᵀ * A * S
   have eq (k : ℕ) : M ^ (k + 1) = S * ((A * V) ^ k * A) * S := by
-    induction k with
-    | zero => simp [M, ht, mul_assoc]
-    | succ k ih =>
-      rw [pow_succ M (k + 1), ih, pow_succ (A * V) k]
-      dsimp only [M]; rw [ht, ← hss]; simp only [mul_assoc]
+    rw [← hss, ← mul_assoc A, ← mul_assoc S, ← mul_pow_mul]
+    simp only [M, ht, pow_succ, mul_assoc]
   constructor
   · change _ = trace (M ^ (k + 1))
     rw [eq, trace_mul_cycle, hss, trace_mul_comm V, pow_succ, mul_assoc]
   · let w := toLp 2 (S⁻¹ *ᵥ ofLp μ)
-    have sw : S *ᵥ ofLp w = ofLp μ := by
-      change S *ᵥ S⁻¹ *ᵥ _ = _
-      rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hs), one_mulVec]
+    have sw : S *ᵥ ofLp w = ofLp μ := whitened_mean μ hs
     have eigen (i : ℕ) (j : n) : M ^ i *ᵥ ofLp (b j) = l j ^ i • ofLp (b j) := by
       induction i with
       | zero => simp
@@ -290,8 +259,7 @@ private lemma moment_identities {X : Ω → ℝ} (h : 0 ∈ interior (integrable
     rw [← mean]; exact central_sum hi k
   have c₂ := cm 2; have c₃ := cm 3; have c₄ := cm 4
   norm_num [sum_range_succ, Nat.choose, z, r₁, r₂, r₃, r₄] at c₂ c₃ c₄
-  have e₂ : variance X ν = centralMoment X 2 ν := by
-    rw [variance_eq_integral (hi 1 |>.aestronglyMeasurable.aemeasurable.congr (by simp))]; rfl
+  have e₂ := (centralMoment_two_eq_variance (aemeasurable_of_mem_interior_integrableExpSet h)).symm
   refine ⟨mean, ?_, ?_, ?_⟩
   · rw [e₂, c₂]; change _ = K 2; ring
   · rw [c₃]; change _ = K 3; ring
