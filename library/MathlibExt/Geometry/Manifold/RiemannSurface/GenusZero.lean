@@ -89,42 +89,22 @@ universe u
 finite dimension greater than the rank of the abelianization of `G`. Then some nonzero linear form
 on `V` vanishes on the image of `P`. -/
 private lemma exists_linearForm_of_finrank_lt {G V : Type*} [Group G] [Group.FG G] [AddCommGroup V]
-    [Module ℝ V] [Module.Finite ℝ V] (P : G →* Multiplicative V)
+    [Module ℝ V] (P : G →* Multiplicative V)
     (h : Module.finrank ℤ (Additive (Group.Abelianization G)) < Module.finrank ℝ V) :
     ∃ L : V →ₗ[ℝ] ℝ, L ≠ 0 ∧ ∀ g, L (P g).toAdd = 0 := by
-  have hfin : Module.Finite ℤ (Additive (Group.Abelianization G)) := by
+  have : Module.Finite ℤ (Additive (Group.Abelianization G)) := by
     have := Group.fg_of_surjective (Group.Abelianization.surjective_of (G := G))
     exact Module.Finite.iff_addGroup_fg.mpr (AddGroup.fg_iff_mul_fg.mpr this)
-  let Q : Additive (Group.Abelianization G) →+ V :=
-    MonoidHom.toAdditiveLeft (Group.Abelianization.lift P)
-  -- the span of the image of `P` has a basis of elements `Q (y b)`, with `y b` independent
-  obtain ⟨b, hbQ, hspan, hli⟩ := exists_linearIndependent ℝ (range Q)
-  have hS : Submodule.span ℝ (range Q) < ⊤ := by
+  let Q : Additive (Group.Abelianization G) →ₗ[ℤ] V :=
+    (MonoidHom.toAdditiveLeft (Group.Abelianization.lift P)).toIntLinearMap
+  have hS : Submodule.span ℝ (Q.range : Set V) < ⊤ := by
     refine lt_top_iff_ne_top.mpr fun htop ↦ h.not_ge ?_
-    choose y hy using fun v : b ↦ hbQ v.2
-    have hyli : LinearIndependent ℤ y := by
-      refine LinearIndependent.of_comp Q.toIntLinearMap ?_
-      have : Q.toIntLinearMap ∘ y = ((↑) : b → V) := funext hy
-      rw [this]
-      exact hli.restrict_scalars (R := ℤ) fun m n hmn ↦ by simpa using hmn
-    have := hli.finite
-    have := Fintype.ofFinite b
-    rw [Module.finrank_eq_card_basis
-      (Module.Basis.mk hli (by rw [Subtype.range_coe, hspan, htop]))]
-    exact hyli.fintype_card_le_finrank
+    rw [← finrank_top ℝ V, ← htop]
+    exact (Submodule.finrank_span_le_finrank _ (Module.Finite.iff_fg.mp inferInstance)).trans
+      Q.finrank_range_le
   obtain ⟨L, hL, hLS⟩ := Submodule.exists_le_ker_of_lt_top _ hS
   exact ⟨L, hL, fun g ↦ hLS (Submodule.subset_span
     ⟨Additive.ofMul (Group.Abelianization.of g), rfl⟩)⟩
-
-/-- A second countable `T₀` space has the cardinality of a type in the lowest universe. -/
-private lemma small_of_secondCountableTopology (X : Type u) [TopologicalSpace X] [T0Space X]
-    [SecondCountableTopology X] : Small.{0} X := by
-  have h := TopologicalSpace.countable_countableBasis X
-  have : Small.{0} (TopologicalSpace.countableBasis X) := Countable.toSmall _
-  refine small_of_injective (β := Set (TopologicalSpace.countableBasis X))
-    (f := fun x ↦ {s | x ∈ (s : Set X)}) fun x y hxy ↦ ?_
-  refine ((TopologicalSpace.isBasis_countableBasis X).inseparable_iff.mpr fun s hs ↦ ?_).eq
-  exact Set.ext_iff.mp hxy ⟨s, hs⟩
 
 namespace RiemannSurface
 
@@ -140,23 +120,17 @@ private lemma eventually_eq_of_re_eq_zero {F : X → ℂ} {q : X}
     ∀ᶠ y in 𝓝 q, F y = F q := by
   set φ := chartAt ℂ q
   have hq : q ∈ φ.source := mem_chart_source ℂ q
-  have hself : φ.symm (φ q) = q := φ.left_inv hq
   have ha : AnalyticAt ℂ (F ∘ φ.symm) (φ q) :=
     analyticAt_comp_comp_symm (e' := chartAt ℂ (F q))
       (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℂ)) (n := 1) q)
       (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℂ)) (n := 1) (F q)) hq (mem_chart_source ℂ _)
       (h.mono fun _ hy ↦ hy.1)
-  have hsymm : Tendsto φ.symm (𝓝 (φ q)) (𝓝 q) := by
-    simpa [ContinuousAt, hself] using φ.continuousAt_symm (φ.map_source hq)
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-    (ha.eventually_analyticAt.and (hsymm.eventually (h.mono fun _ hy ↦ hy.2)))
-  obtain ⟨c, hc⟩ := AnalyticOnNhd.eq_const_of_re_eq_const (f := F ∘ φ.symm) (c₀ := 0)
-    (fun z hz ↦ (hball z hz).1) (fun z hz ↦ (hball z hz).2) isOpen_ball
-    ((convex_ball _ _).isConnected ⟨_, mem_ball_self hr⟩)
-  have hcq : F q = c := by simpa [hself] using hc (φ q) (mem_ball_self hr)
-  filter_upwards [φ.open_source.mem_nhds hq,
-    (φ.continuousAt hq).preimage_mem_nhds (ball_mem_nhds _ hr)] with y hy hy'
-  simpa [φ.left_inv hy, hcq] using hc (φ y) hy'
+  rcases ha.eventually_constant_or_nhds_le_map_nhds with hc | hc
+  · filter_upwards [φ.open_source.mem_nhds hq, (φ.continuousAt hq).eventually hc] with y hy hy'
+    simpa [φ.left_inv hy, φ.left_inv hq] using hy'
+  · have h0 : Complex.re ⁻¹' {0} ∈ 𝓝 _ :=
+      hc ((φ.tendsto_symm hq).eventually (h.mono fun _ hy ↦ hy.2))
+    simp [← mem_interior_iff_mem_nhds, Complex.interior_preimage_re] at h0
 
 /-- A harmonic function on `X` with a simple pole at `p` is locally, near every point `x`, the real
 part of a holomorphic function with a simple pole at `p`. -/
@@ -171,44 +145,41 @@ private lemma exists_local_holomorphic [T1Space X] {u : X → ℝ} {p : X} {c : 
   set φ := chartAt ℂ x with hφ
   have hx : x ∈ φ.source := mem_chart_source ℂ x
   have hxt : φ x ∈ φ.target := mem_chart_target ℂ x
-  -- a function of the coordinate at `x` is holomorphic on `X` where it is analytic
-  have hcomp : ∀ (F : ℂ → ℂ) (y : X), y ∈ φ.source → AnalyticAt ℂ F (φ y) →
-      MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (F ∘ φ) y := fun F y hy hF ↦
-    hF.differentiableAt.mdifferentiableAt.comp y
-      (mdifferentiableAt_atlas (chart_mem_atlas ℂ x) hy)
-  have hdisc : ∀ r > 0, φ.source ∩ φ ⁻¹' ball (φ x) r ∈ 𝓝 x := fun r hr ↦
-    (φ.isOpen_inter_preimage isOpen_ball).mem_nhds ⟨hx, mem_ball_self hr⟩
-  by_cases hxp : x = p
+  -- in the coordinate at `x`, `u` is `Re (c' / (z - φ x))` plus a harmonic function, away from `p`
+  obtain ⟨c', k, hc', hk, huk⟩ : ∃ (c' : ℂ) (k : ℂ → ℝ), (x = p ∧ c' = c ∨ x ≠ p ∧ c' = 0) ∧
+      HarmonicAt k (φ x) ∧ ∀ᶠ z in 𝓝 (φ x), (φ.symm z = p → x = p) ∧
+        (φ.symm z ≠ p → u (φ.symm z) = (c' / (z - φ x)).re + k z) := by
+    by_cases hxp : x = p
+    · subst hxp
+      refine ⟨c, h, .inl ⟨rfl, rfl⟩, hh, ?_⟩
+      filter_upwards [eventually_nhdsWithin_iff.mp hup] with z hz
+      exact ⟨fun _ ↦ rfl, fun hne ↦ hz fun h' ↦ hne (by rw [h', φ.left_inv hx])⟩
+    · refine ⟨0, u ∘ φ.symm, .inr ⟨hxp, rfl⟩, hu x hxp, ?_⟩
+      filter_upwards [(φ.tendsto_symm hx).eventually (isOpen_ne.mem_nhds hxp)] with z hz
+      exact ⟨fun h' ↦ absurd h' hz, fun _ ↦ by simp⟩
+  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp (hk.eventually.and huk)
+  obtain ⟨H, hH, hHk⟩ := HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq
+    (f := k) (z := φ x) (R := r) fun z hz ↦ (hball z hz).1
+  have hW := φ.isOpen_inter_preimage (isOpen_ball (x := φ x) (ε := r))
+  refine ⟨φ.source ∩ φ ⁻¹' ball (φ x) r, (fun z ↦ c' / (z - φ x) + H z) ∘ φ,
+    hW.mem_nhds ⟨hx, mem_ball_self hr⟩, hW, fun hp ↦ (hball _ hp.2).2.1 (φ.left_inv hp.1),
+    fun y hy hyp ↦ ⟨?_, ?_⟩, fun hxp ↦ ?_⟩
+  · have hF : AnalyticAt ℂ (fun z ↦ c' / (z - φ x) + H z) (φ y) := by
+      refine .add ?_ (hH _ hy.2)
+      by_cases hyx : y = x
+      · simp [(hc'.resolve_left fun h' ↦ hyp (hyx.trans h'.1)).2, analyticAt_const]
+      · exact analyticAt_const.div (by fun_prop)
+          (sub_ne_zero.mpr fun h' ↦ hyx (φ.injOn hy.1 hx h'))
+    exact hF.differentiableAt.mdifferentiableAt.comp y
+      (mdifferentiableAt_atlas (chart_mem_atlas ℂ x) hy.1)
+  · have h1 := (hball _ hy.2).2.2
+    rw [φ.left_inv hy.1] at h1
+    rw [h1 hyp, Function.comp_apply, Complex.add_re]
+    exact congrArg _ (hHk hy.2)
   · subst hxp
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-      (hh.eventually.and ((eventually_nhdsWithin_iff.mp hup).and (φ.open_target.mem_nhds hxt)))
-    obtain ⟨H, hH, hHh⟩ := HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq
-      (f := h) (z := φ x) (R := r) fun z hz ↦ (hball z hz).1
-    refine ⟨φ.source ∩ φ ⁻¹' ball (φ x) r, (fun z ↦ c / (z - φ x) + H z) ∘ φ, hdisc r hr,
-      φ.isOpen_inter_preimage isOpen_ball, fun _ ↦ rfl, fun y hy hyx ↦ ?_, fun _ ↦ ?_⟩
-    · have hne : φ y ≠ φ x := fun h' ↦ hyx (φ.injOn hy.1 hx h')
-      refine ⟨hcomp _ y hy.1 ((analyticAt_const.div (analyticAt_id.sub analyticAt_const)
-        (sub_ne_zero.mpr hne)).add (hH _ hy.2)), ?_⟩
-      have h1 := (hball _ hy.2).2.1 hne
-      rw [φ.left_inv hy.1] at h1
-      rw [h1, Function.comp_apply, Complex.add_re]
-      exact congrArg _ (hHh hy.2)
-    · refine ⟨H, hH _ (mem_ball_self hr), ?_⟩
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (φ.open_target.mem_nhds hxt)] with z hz
-      change c / (φ (φ.symm z) - φ x) + H (φ (φ.symm z)) = _
-      rw [φ.right_inv hz]
-  · have hsymm : Tendsto φ.symm (𝓝 (φ x)) (𝓝 x) := by
-      simpa [ContinuousAt, φ.left_inv hx] using φ.continuousAt_symm hxt
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-      ((hu x hxp).eventually.and (hsymm.eventually (isOpen_ne.mem_nhds hxp)))
-    obtain ⟨F, hF, hFu⟩ := HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq
-      (f := u ∘ φ.symm) (z := φ x) (R := r) fun z hz ↦ (hball z hz).1
-    refine ⟨φ.source ∩ φ ⁻¹' ball (φ x) r, F ∘ φ, hdisc r hr,
-      φ.isOpen_inter_preimage isOpen_ball, fun hp ↦ ?_, fun y hy _ ↦ ?_, fun h' ↦ absurd h' hxp⟩
-    · exact absurd (φ.left_inv hp.1) (hball _ hp.2).2
-    · refine ⟨hcomp F y hy.1 (hF _ hy.2), ?_⟩
-      have h1 : (F (φ y)).re = u (φ.symm (φ y)) := hFu hy.2
-      rwa [φ.left_inv hy.1] at h1
+    refine ⟨H, hH _ (mem_ball_self hr), ?_⟩
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (φ.open_target.mem_nhds hxt)] with z hz
+    simp [hφ, (chartAt ℂ x).right_inv hz, (hc'.resolve_right fun h' ↦ h'.1 rfl).2]
 
 end Local
 
@@ -223,7 +194,8 @@ private theorem genus_eq_finrank_abelianization_div_two (x : X) :
   have : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
   have : PathConnectedSpace X := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
   have : SecondCountableTopology X := ChartedSpace.secondCountable_of_sigmaCompact ℂ X
-  have : Small.{0} X := small_of_secondCountableTopology X
+  obtain ⟨f, hf⟩ := TopologicalSpace.exists_isInducing_l_infty X
+  have : Small.{0} X := small_of_injective hf.injective
   rw [genus, AlgebraicTopology.finrank_singularHomology_one X x]
 
 /-- A compact connected Riemann surface whose fundamental group has an abelianization of rank at
@@ -280,19 +252,14 @@ private lemma nonempty_diffeomorph_onePoint_of_finrank_le_one (p : X)
     simp)
   -- so the corresponding function is the real part of one meromorphic function `F`
   set F : X → ℂ := fun y ↦ ((a * u₁ y + b * u₂ y : ℝ) : ℂ) + Complex.I * (V y : ℂ)
-  have hF : ∀ x, ∀ y ∈ W₁ x ∩ W₂ x, y ≠ p → F y = a * f₁ x y + b * f₂ x y +
-      Complex.I * ((V y - (a * (f₁ x y).im + b * (f₂ x y).im) : ℝ) : ℂ) := by
-    intro x y hy hyp
-    simp only [F, ← (hf₁ x y hy.1 hyp).2, ← (hf₂ x y hy.2 hyp).2]
-    apply Complex.ext <;> simp
   set C : X → ℂ := fun x ↦ Complex.I * ((V x - (a * (f₁ x x).im + b * (f₂ x x).im) : ℝ) : ℂ)
   have hFC : ∀ x, ∀ᶠ y in 𝓝 x, y ≠ p → F y = a * f₁ x y + b * f₂ x y + C x := by
     intro x
     filter_upwards [hxW₁ x, hxW₂ x, hV x x ⟨mem_of_mem_nhds (hxW₁ x), mem_of_mem_nhds (hxW₂ x)⟩]
       with y hy₁ hy₂ hy hyp
-    rw [hF x y ⟨hy₁, hy₂⟩ hyp]
     simp only [LinearMap.toAddMonoidHom_coe, hLab] at hy
-    rw [hy]
+    simp only [F, C, ← hy, ← (hf₁ x y hy₁ hyp).2, ← (hf₂ x y hy₂ hyp).2]
+    apply Complex.ext <;> simp
   have hFd : ∀ x, x ≠ p → MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) F x := by
     intro x hx
     have h : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (fun y ↦ (a : ℂ) * f₁ x y + (b : ℂ) * f₂ x y + C x) x :=
@@ -304,15 +271,13 @@ private lemma nonempty_diffeomorph_onePoint_of_finrank_le_one (p : X)
   -- the singular part of `F` at `p` is `(a + i b) / z`
   have hFp : meromorphicOrderAt (F ∘ (chartAt ℂ p).symm) (chartAt ℂ p p) = -1 := by
     set z₀ := chartAt ℂ p p
-    have hsymm : Tendsto (chartAt ℂ p).symm (𝓝 z₀) (𝓝 p) := by
-      simpa [ContinuousAt, z₀, (chartAt ℂ p).left_inv (mem_chart_source ℂ p)] using
-        (chartAt ℂ p).continuousAt_symm (mem_chart_target ℂ p)
     obtain ⟨H₁, hH₁, e₁⟩ := hfp₁ p rfl
     obtain ⟨H₂, hH₂, e₂⟩ := hfp₂ p rfl
     let g : ℂ → ℂ := fun z ↦ a + b * Complex.I + (z - z₀) * (a * H₁ z + b * H₂ z + C p)
     have hg : AnalyticAt ℂ g z₀ := by fun_prop
     have heq : ∀ᶠ z in 𝓝[≠] z₀, (F ∘ (chartAt ℂ p).symm) z = (z - z₀) ^ (-1 : ℤ) • g z := by
-      filter_upwards [e₁, e₂, mem_nhdsWithin_of_mem_nhds (hsymm.eventually (hFC p)),
+      filter_upwards [e₁, e₂, mem_nhdsWithin_of_mem_nhds
+          (((chartAt ℂ p).tendsto_symm (mem_chart_source ℂ p)).eventually (hFC p)),
         mem_nhdsWithin_of_mem_nhds ((chartAt ℂ p).open_target.mem_nhds (mem_chart_target ℂ p)),
         self_mem_nhdsWithin] with z e₁ e₂ hz hzt hz₀
       have hne : (chartAt ℂ p).symm z ≠ p := fun h ↦ hz₀ (by
@@ -321,9 +286,8 @@ private lemma nonempty_diffeomorph_onePoint_of_finrank_le_one (p : X)
       rw [Function.comp_apply, hz hne, e₁, e₂, zpow_neg_one, smul_eq_mul]
       field_simp
       ring
-    have hm : MeromorphicAt (fun z ↦ (z - z₀) ^ (-1 : ℤ)) z₀ := by fun_prop
     exact (meromorphicOrderAt_eq_int_iff (n := -1)
-      ((hm.smul hg.meromorphicAt).congr (EventuallyEq.symm heq))).mpr
+      (MeromorphicAt.congr (by fun_prop) (EventuallyEq.symm heq))).mpr
       ⟨g, hg, by simpa [g] using hab, heq⟩
   obtain ⟨Φ, -⟩ := exists_diffeomorph_onePoint_of_meromorphicOrderAt_eq_neg_one hFd hFp
   exact ⟨Φ⟩
