@@ -5,3 +5,4 @@ Estimating a hidden process from observations up to the present and detecting si
 Mathematics Subject Classification (MSC2020): 60G35, 93E11.
 
 - [Conditional laws and causal estimates of signals in white noise: core results](core-results.md)
+- [Likelihood ratio of a random signal in independent white noise through its causal estimate](likelihood-ratio-of-a-random-signal-in-white-noise.md)

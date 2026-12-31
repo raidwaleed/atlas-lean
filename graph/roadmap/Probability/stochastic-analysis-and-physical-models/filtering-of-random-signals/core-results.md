@@ -17,17 +17,22 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. The innovations process of an observation in white noise is a Brownian motion in the observation filtration
-2. Kalman–Bucy filter and its Riccati equation in continuous time
-3. Kallianpur–Striebel formula for the conditional law of a signal
-4. Zakai's equation for the unnormalised conditional law
-5. Kushner–Stratonovich equation for the normalised filter
-6. Wonham filter for a finite-state Markov chain
-7. Beneš filter with a drift that satisfies a Riccati equation
-8. Likelihood ratio for detecting a random signal in white noise through its causal estimate
-9. Exponential forgetting of the initial law in a finite-state hidden Markov filter with strictly positive transitions and observation densities
+- [Fujisaki-Kallianpur-Kunita: the innovation process of nonlinear filtering is a Brownian motion](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/innovation-process-of-nonlinear-filtering-is-brownian.md)
+- [Kalman-Bucy filter and its Riccati differential equation](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/linear-gaussian-filtering-and-smoothing/kalman-bucy-filter-and-riccati-equation.md), for independent noises of the state and of the observation
+- [Kallianpur-Striebel formula: the nonlinear filter as a Bayes formula on path space](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/kallianpur-striebel-formula.md)
+- [Zakai equation for the unnormalized conditional distribution](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/zakai-equation-for-the-unnormalized-filter.md)
+- [Kushner-Stratonovich equation for the normalized nonlinear filter](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/kushner-stratonovich-equation.md)
+- [Wonham filter for a finite-state Markov chain observed in white noise](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/wonham-filter-for-a-markov-chain-in-white-noise.md)
+- [Benes filter: an exactly finite-dimensional nonlinear filter](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/benes-finite-dimensional-nonlinear-filter.md)
+- [Likelihood ratio of a random signal in independent white noise through its causal estimate](likelihood-ratio-of-a-random-signal-in-white-noise.md)
+- [Uniform exponential forgetting of the initial law in strongly mixing hidden Markov filters](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/hidden-markov-learning-and-structured-prediction/exponential-forgetting-in-hidden-markov-filters.md), with the case of a finite state space and a transition matrix whose entries are positive
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Filtering equations for a diffusion signal whose driving noise is correlated with the observation noise; [Liptser-Shiryaev: conditionally Gaussian filtering equations](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/nonlinear-filtering-equations-and-stability/conditionally-gaussian-filtering-equations.md) is about the conditionally Gaussian case
+2. Uniqueness of the solution of Zakai's equation in a class of measure-valued processes
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
