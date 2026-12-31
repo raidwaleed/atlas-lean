@@ -41,7 +41,8 @@ concerns `F`, not `E`: nondegeneracy only kills the annihilator of the range
 inside the image of the canonical embedding `F → F''`, and a closed proper
 subspace of `F'` can be weak-* dense (e.g. `c₀ ⊂ ℓ∞`) without being all of `F'`.
 The Hilbert structure on `F` lets the orthogonal-complement argument close this
-gap. The initial dual-norm and hypothesis APIs need only real normed spaces.
+gap. The initial dual-norm and hypothesis APIs need only real normed spaces, and
+`norm_apply_eq_iSup` and `IsNondegenerate` need no norm on the trial space `E` at all.
 
 The proof follows the Lax–Milgram pattern. Writing `T : E →L[ℝ] F` for the
 operator `bilinearFormSharp B` with `⟪T x, y⟫ = B x y` (the two-space analogue of
@@ -86,25 +87,22 @@ open scoped InnerProductSpace NNReal
 
 namespace MathlibExt.Analysis.InnerProductSpace.BanachNecasBabuska
 
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F]
+variable {E F : Type*}
 
 section Normed
 
-variable [NormedSpace ℝ F]
+section TopologicalTrial
 
-/-- The **inf–sup condition**: there is `β > 0` such that
-`β * ‖x‖ ≤ ‖B x‖` for every `x`. The right-hand side is the dual norm of the
-functional `B x`, i.e. `sup_{‖y‖ ≤ 1} |B x y|` (see `norm_apply_eq_iSup`). -/
-abbrev IsInfSup (B : E →L[ℝ] F →L[ℝ] ℝ) : Prop :=
-  ∃ β : ℝ, 0 < β ∧ ∀ x : E, β * ‖x‖ ≤ ‖B x‖
+variable [TopologicalSpace E] [AddCommGroup E] [Module ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- **Nondegeneracy in the second variable**: the only `y` annihilated by every
-`B x` is `y = 0`. -/
+`B x` is `y = 0`. No norm on `E` is needed: `E` may be any topological real module. -/
 abbrev IsNondegenerate (B : E →L[ℝ] F →L[ℝ] ℝ) : Prop :=
   ∀ y : F, (∀ x : E, B x y = 0) → y = 0
 
-/-- The dual norm is the supremum over the closed unit ball. -/
+/-- The dual norm is the supremum over the closed unit ball. No norm on `E` is needed:
+`E` may be any topological real module. -/
 theorem norm_apply_eq_iSup (B : E →L[ℝ] F →L[ℝ] ℝ) (x : E) :
     ‖B x‖ = ⨆ y : {y : F // ‖y‖ ≤ 1}, ‖B x y‖ := by
   have hball : BddAbove (Set.range fun y : {y : F // ‖y‖ ≤ 1} => ‖B x (y : F)‖) := by
@@ -144,6 +142,16 @@ theorem norm_apply_eq_iSup (B : E →L[ℝ] F →L[ℝ] ℝ) (x : E) :
           apply mul_le_mul_of_nonneg_left y.2 (norm_nonneg _)
       _ = ‖B x‖ := mul_one _
 
+end TopologicalTrial
+
+variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The **inf–sup condition**: there is `β > 0` such that
+`β * ‖x‖ ≤ ‖B x‖` for every `x`. The right-hand side is the dual norm of the
+functional `B x`, i.e. `sup_{‖y‖ ≤ 1} |B x y|` (see `norm_apply_eq_iSup`). -/
+abbrev IsInfSup (B : E →L[ℝ] F →L[ℝ] ℝ) : Prop :=
+  ∃ β : ℝ, 0 < β ∧ ∀ x : E, β * ‖x‖ ≤ ‖B x‖
+
 /-- The inf–sup condition in classical supremum form. -/
 theorem isInfSup_iff (B : E →L[ℝ] F →L[ℝ] ℝ) :
     IsInfSup B ↔ ∃ β : ℝ, 0 < β ∧
@@ -155,6 +163,8 @@ theorem isInfSup_iff (B : E →L[ℝ] F →L[ℝ] ℝ) :
     exact ⟨β, hβ, fun x => by rw [norm_apply_eq_iSup B x]; exact hB x⟩
 
 end Normed
+
+variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
 
 variable [InnerProductSpace ℝ F]
 

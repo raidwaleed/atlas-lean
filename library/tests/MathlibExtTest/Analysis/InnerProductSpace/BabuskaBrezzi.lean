@@ -72,8 +72,13 @@ private theorem coupling_lower (p : ℝ) : 1 * ‖p‖ ≤ ‖coupling.flip p‖
 example : ∃! z : (ℝ × ℝ) × ℝ, IsSolution energy coupling load target z.1 z.2 := by
   refine ⟨((2, 5), 3), solution, ?_⟩
   rintro ⟨u, p⟩ h
-  exact eq_of_isSolution (α := 1) (β := 1) zero_lt_one zero_lt_one
-    energy_lower coupling_lower h solution
+  refine eq_of_isSolution (fun x hx => ?_) (fun x hx => ?_) h solution
+  · have hl := energy_lower x
+    rw [hx, ContinuousLinearMap.opNorm_zero, one_mul] at hl
+    exact norm_le_zero_iff.mp hl
+  · have hl := coupling_lower x
+    rw [hx, ContinuousLinearMap.opNorm_zero, one_mul] at hl
+    exact norm_le_zero_iff.mp hl
 
 -- Without a multiplier lower bound, the same nonzero load can admit distinct pressures.
 example : ∃ u : ℝ × ℝ, ∃ p q : ℝ, p ≠ q ∧

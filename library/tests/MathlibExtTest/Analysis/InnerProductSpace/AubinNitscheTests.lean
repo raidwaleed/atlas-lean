@@ -104,21 +104,20 @@ example :
 ‖B‖ * ‖3‖ * ‖6 - 0‖ = 2 * 3 * 6`. -/
 example :
     ‖scale 2 (3 : ℝ)‖ ^ 2 ≤ ‖bilin 2‖ * ‖(3 : ℝ)‖ * ‖(6 : ℝ) - (0 : ℝ)‖ :=
-  aubinNitsche_pointwise (Vh := (⊥ : Submodule ℝ ℝ)) (Submodule.zero_mem ⊥)
-    orth_bot adj_eq
+  aubinNitsche_pointwise (orth_bot 0 (Submodule.zero_mem ⊥)) (adj_eq 3)
 
 /-- The infimum-form Aubin–Nitsche bound with `Vh = ⊥`. -/
 example :
     ‖scale 2 (3 : ℝ)‖ ^ 2 ≤ ‖bilin 2‖ * ‖(3 : ℝ)‖
       * Metric.infDist (6 : ℝ) ((⊥ : Submodule ℝ ℝ) : Set ℝ) :=
-  aubinNitsche_core (Vh := (⊥ : Submodule ℝ ℝ)) orth_bot adj_eq
+  aubinNitsche_core (Vh := (⊥ : Submodule ℝ ℝ)) orth_bot (adj_eq 3)
 
 /-- Adjoint stability, tight: `α * ‖z‖ = 2 * 6 = 12 =
 ‖J‖ * ‖J e‖ = 2 * 6`. -/
 example :
     (2 : ℝ) * ‖(6 : ℝ)‖ ≤ ‖scale 2‖ * ‖scale 2 (3 : ℝ)‖ :=
   adjointSolution_norm_le (α := 2) (Cemb := ‖scale 2‖)
-    coercive_bilin_two le_rfl adj_eq
+    (coercive_bilin_two 6) le_rfl (adj_eq 6)
 
 /-- The rate-form Aubin–Nitsche bound, tight: `α * ‖J e‖ = 12 =
 ‖B‖ * ‖J‖ * 1 * 1 * ‖e‖ = 2 * 2 * 1 * 1 * 3`. The adjoint solution
@@ -126,8 +125,7 @@ example :
 example :
     (2 : ℝ) * ‖scale 2 (3 : ℝ)‖ ≤ ‖bilin 2‖ * ‖scale 2‖ * 1 * 1 * ‖(3 : ℝ)‖ := by
   apply aubinNitsche_rate (α := 2) (Cemb := ‖scale 2‖) (Capp := 1) (h := 1)
-    (by norm_num) coercive_bilin_two le_rfl (norm_nonneg _) (by norm_num)
-    (by norm_num) orth_bot adj_eq
+    coercive_bilin_two le_rfl (by norm_num) orth_bot adj_eq
   exact ⟨0, Submodule.zero_mem ⊥, by norm_num⟩
 
 /-- The trivial discrete space `Vh = ⊤`: the error is `0` and the
@@ -138,8 +136,6 @@ example :
   apply aubinNitsche_core (Vh := (⊤ : Submodule ℝ ℝ))
   · intro wh _
     simp
-  · intro v
-    rw [bilin_apply, scale_apply, scale_apply, real_inner_mul]
-    simp
+  · simp [scale_apply]
 
 end MathlibExt.Analysis.InnerProductSpace.AubinNitscheTests

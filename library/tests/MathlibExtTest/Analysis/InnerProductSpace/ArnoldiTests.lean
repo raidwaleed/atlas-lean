@@ -23,14 +23,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 example (T : E →ₗ[ℝ] E) (r : E) : krylovVec T r 3 0 = r := by simp [krylovVec]
 
 /-- The Arnoldi matrix is upper Hessenberg: entry `(3, 1)` vanishes for `k = 4`. -/
-example (T : E →ₗ[ℝ] E) (r : E) (h : LinearIndependent ℝ (krylovVec T r 4)) :
+example (T : E →ₗ[ℝ] E) (r : E) :
     hessenberg T r 4 3 1 = 0 :=
-  hessenberg_eq_zero h (by decide)
+  hessenberg_eq_zero (by decide)
 
 /-- For symmetric `T` the Arnoldi matrix is tridiagonal: entry `(0, 2)` vanishes too. -/
-example (T : E →ₗ[ℝ] E) (hT : T.IsSymmetric) (r : E)
-    (h : LinearIndependent ℝ (krylovVec T r 3)) : hessenberg T r 3 0 2 = 0 :=
-  hessenberg_eq_zero_of_isSymmetric hT h (by decide)
+example (T : E →ₗ[ℝ] E) (hT : T.IsSymmetric) (r : E) : hessenberg T r 3 0 2 = 0 :=
+  hessenberg_eq_zero_of_isSymmetric hT (by decide)
 
 /-- Entries on and next to the diagonal are not forced to vanish: for `T = 2 • id` and a unit
 vector `r`, `h_00 = ⟪q_0, T q_0⟫ = 2`. -/

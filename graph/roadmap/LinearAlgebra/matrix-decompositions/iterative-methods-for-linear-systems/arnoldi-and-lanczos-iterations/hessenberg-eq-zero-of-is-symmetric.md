@@ -1,8 +1,9 @@
 # Lanczos: for symmetric operators the Arnoldi matrix is tridiagonal
 
-If $T$ is symmetric (self-adjoint) and the Krylov vectors are linearly independent, then also
-$h_{ij} = 0$ for $j > i + 1$; together with the Hessenberg property, $H_k$ is tridiagonal and the
-Arnoldi iteration reduces to the three-term Lanczos recurrence.
+If $T$ is symmetric (self-adjoint), then also $h_{ij} = 0$ for $j > i + 1$; together with the
+Hessenberg property, $H_k$ is tridiagonal and the Arnoldi iteration reduces to the three-term Lanczos
+recurrence. No linear independence of the Krylov vectors is needed; the breakdown-free case of
+Trefethen and Bau is a special case.
 
 ## Background
 
