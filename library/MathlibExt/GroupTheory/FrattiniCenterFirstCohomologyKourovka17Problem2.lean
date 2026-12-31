@@ -239,10 +239,6 @@ private theorem inv_sup23 (g : G5) : (g⁻¹).1 2 3 = g.1 2 3 := by
   have hi : (g⁻¹).1 = invMat g.1 := rfl
   rw [hi]; simp [invMat]
 
-private theorem inv_entry02 (g : G5) : (g⁻¹).1 0 2 = g.1 0 2 + g.1 0 1 * g.1 1 2 := by
-  have hi : (g⁻¹).1 = invMat g.1 := rfl
-  rw [hi]; simp [invMat]
-
 private theorem inv_entry24 (g : G5) : (g⁻¹).1 2 4 = g.1 2 4 + g.1 2 3 * g.1 3 4 := by
   have hi : (g⁻¹).1 = invMat g.1 := rfl
   rw [hi]; simp [invMat]
