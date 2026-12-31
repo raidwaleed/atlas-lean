@@ -146,6 +146,11 @@ private def near (L v : ℝ) (z : ℂ) : Prop :=
 private lemma intervalMass_nonneg (a b : ℕ) : 0 ≤ intervalMass a b :=
   Finset.sum_nonneg fun _ _ => by positivity
 
+/-- If `b ≤ c`, the harmonic mass of `(a, b]` is at most that of `(0, c]`. -/
+private lemma intervalMass_le {a b c : ℕ} (h : b ≤ c) : intervalMass a b ≤ intervalMass 0 c :=
+  Finset.sum_le_sum_of_subset_of_nonneg (Ioc_subset_Ioc (Nat.zero_le _) h)
+    (fun _ _ _ => by positivity)
+
 private lemma intervalMass_zero (n : ℕ) : intervalMass 0 n = (harmonic n : ℝ) := by
   rw [intervalMass, ← Finset.Icc_add_one_left_eq_Ioc, zero_add, harmonic_eq_sum_Icc]
   push_cast
@@ -203,20 +208,22 @@ private lemma sum_harmonic_div_le (N : ℕ) :
   field_simp
   exact hdiv
 
+/-- For positive interval mass, the absolute coefficient is bounded by the normalized
+harmonic sum up to `b / d`. -/
+private lemma abs_coeff_le {a b : ℕ} (hm : 0 < intervalMass a b) (d : ℕ) :
+    |coeff a b d| ≤ intervalMass 0 (b / d) / intervalMass a b := by
+  rw [coeff, abs_div, abs_mul, abs_of_pos hm, abs_of_nonneg (intervalMass_nonneg _ _)]
+  apply div_le_div_of_nonneg_right _ hm.le
+  have hμ : |((ArithmeticFunction.moebius d : ℤ) : ℝ)| ≤ 1 := by
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+  exact (mul_le_of_le_one_left (intervalMass_nonneg _ _) hμ).trans (intervalMass_le le_rfl)
+
 private lemma coeff_l1 {a b : ℕ} (hab : 2 ≤ intervalMass a b) :
     ∑ d ∈ Ioc 0 b, |coeff a b d| ≤ b := by
   have hm : 0 < intervalMass a b := by linarith
   calc
-    _ ≤ ∑ d ∈ Ioc 0 b, intervalMass 0 (b / d) / intervalMass a b := by
-      refine Finset.sum_le_sum fun d _ => ?_
-      rw [coeff, abs_div, abs_mul, abs_of_pos hm, abs_of_nonneg (intervalMass_nonneg _ _)]
-      apply div_le_div_of_nonneg_right _ hm.le
-      have hμ : |((ArithmeticFunction.moebius d : ℤ) : ℝ)| ≤ 1 := by
-        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
-      refine (mul_le_of_le_one_left (intervalMass_nonneg _ _) hμ).trans ?_
-      exact Finset.sum_le_sum_of_subset_of_nonneg
-        (fun i hi => mem_Ioc.mpr ⟨Nat.zero_lt_of_lt (mem_Ioc.mp hi).1, (mem_Ioc.mp hi).2⟩)
-        (fun _ _ _ => by positivity)
+    _ ≤ ∑ d ∈ Ioc 0 b, intervalMass 0 (b / d) / intervalMass a b :=
+      Finset.sum_le_sum fun d _ => abs_coeff_le hm d
     _ ≤ b := by
       rw [← Finset.sum_div, div_le_iff₀ hm, mul_comm]
       exact (sum_harmonic_div_le b).trans (mul_le_mul_of_nonneg_right hab (Nat.cast_nonneg _))
@@ -292,9 +299,11 @@ private lemma mob_dvd {n : ℕ} (hn : 0 < n) (k : ℕ) :
       (Nat.primeFactors_mono (Nat.dvd_of_mem_divisors hd') hn.ne')
   simp [mob, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hnsq]
 
-private lemma harmonic_multiples {d : ℕ} (hd : 0 < d) (a b : ℕ) :
-    (∑ n ∈ Ioc a b with d ∣ n, (n : ℝ)⁻¹) = intervalMass (a / d) (b / d) / d := by
-  rw [intervalMass, Finset.sum_div]
+/-- In an additive commutative monoid, reindex a sum over multiples of a positive `d` in
+`(a, b]` by their quotients. -/
+private lemma sum_Ioc_multiples {M : Type*} [inst : AddCommMonoid M] {d : ℕ} (hd : 0 < d)
+    (a b : ℕ) (f : ℕ → M) :
+    (∑ n ∈ Ioc a b with d ∣ n, f n) = ∑ m ∈ Ioc (a / d) (b / d), f (m * d) := by
   symm
   refine Finset.sum_bij (fun m _ => m * d) ?_ ?_ ?_ ?_
   · intro m hm
@@ -307,8 +316,20 @@ private lemma harmonic_multiples {d : ℕ} (hd : 0 < d) (a b : ℕ) :
     rw [Nat.mul_comm d m] at hn' ⊢
     exact ⟨m, mem_Ioc.mpr ⟨(Nat.div_lt_iff_lt_mul hd).mpr (mem_Ioc.mp hn').1,
       (Nat.le_div_iff_mul_le hd).mpr (mem_Ioc.mp hn').2⟩, rfl⟩
-  · intro m _
-    rw [Nat.cast_mul, div_eq_mul_inv, mul_inv]
+  · exact fun _ _ => rfl
+
+private lemma harmonic_multiples {d : ℕ} (hd : 0 < d) (a b : ℕ) :
+    (∑ n ∈ Ioc a b with d ∣ n, (n : ℝ)⁻¹) = intervalMass (a / d) (b / d) / d := by
+  rw [sum_Ioc_multiples hd, intervalMass, Finset.sum_div]
+  simp only [Nat.cast_mul, mul_inv, div_eq_mul_inv]
+
+/-- When `0 < n ≤ b`, filtering `(0, b]` by divisibility into `n` gives all its divisors. -/
+private lemma filter_dvd_Ioc {n b : ℕ} (hn : 0 < n) (hnb : n ≤ b) :
+    (Ioc 0 b).filter (fun d => d ∣ n) = n.divisors := by
+  ext d
+  rw [mem_filter, Nat.mem_divisors]
+  exact ⟨fun h => ⟨h.2, hn.ne'⟩, fun h => ⟨mem_Ioc.mpr ⟨Nat.pos_of_dvd_of_pos h.1 hn,
+    (Nat.le_of_dvd hn h.1).trans hnb⟩, h.1⟩⟩
 
 private def projection (a b k : ℕ) :=
   ∑ d ∈ Ioc 0 b with k ∣ d, coeff a b d / d
@@ -327,14 +348,8 @@ private lemma projection_eq (a b k : ℕ) :
   congr 1
   refine Finset.sum_congr rfl fun n hn => ?_
   have hn0 := Nat.zero_lt_of_lt (mem_Ioc.mp hn).1
-  have he : ((Ioc 0 b).filter (fun j => k ∣ j)).filter (fun j => j ∣ n) =
-      n.divisors.filter (fun j => k ∣ j) := by
-    ext j
-    simp only [mem_filter, mem_Ioc, Nat.mem_divisors]
-    exact ⟨fun h => ⟨⟨h.2, hn0.ne'⟩, h.1.2⟩, fun h =>
-      ⟨⟨⟨Nat.pos_of_dvd_of_pos h.1.1 hn0, (Nat.le_of_dvd hn0 h.1.1).trans (mem_Ioc.mp hn).2⟩,
-        h.2⟩, h.1.1⟩⟩
-  rw [← Finset.sum_filter, he, ← Finset.mul_sum, mob_dvd hn0]
+  rw [← Finset.sum_filter, Finset.filter_comm, filter_dvd_Ioc hn0 (mem_Ioc.mp hn).2,
+    ← Finset.mul_sum, mob_dvd hn0]
   split <;> ring
 
 private lemma residue_projection (a b c f : ℕ) :
@@ -353,10 +368,8 @@ private lemma residue_projection (a b c f : ℕ) :
     have hde : (Nat.gcd d e : ℝ) * Nat.lcm d e = (d : ℝ) * e := by
       exact_mod_cast Nat.gcd_mul_lcm d e
     have hset : (Ioc 0 f).filter (fun k => k ∣ d ∧ k ∣ e) = (Nat.gcd d e).divisors := by
-      ext k
-      rw [mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
-      refine ⟨fun h => ⟨h.2, hg.ne'⟩, fun h => ⟨mem_Ioc.mpr ⟨Nat.pos_of_dvd_of_pos h.1.2 he0,
-        (Nat.le_of_dvd he0 h.1.2).trans (mem_Ioc.mp he).2⟩, h.1⟩⟩
+      simpa only [Nat.dvd_gcd_iff] using
+        filter_dvd_Ioc hg ((Nat.gcd_le_right d he0).trans (mem_Ioc.mp he).2)
     symm
     calc
       _ = ∑ k ∈ (Nat.gcd d e).divisors, (k.totient : ℝ) * A d * B e := by
@@ -458,12 +471,10 @@ private lemma residue_le_bucket_sum (a b c f : ℕ) (hab : 0 < intervalMass a b)
     have hm : mob k ^ 2 ≤ 1 := by
       have h : |mob k| ≤ 1 := by unfold mob; exact_mod_cast ArithmeticFunction.abs_moebius_le_one
       simpa using pow_le_pow_left₀ (abs_nonneg _) h 2
-    have hle : bucket c f k ≤ bucket 0 f k := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ => by positivity)
-      intro n hn
-      obtain ⟨hn', hk'⟩ := mem_filter.mp hn
-      exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨Nat.zero_lt_of_lt (mem_Ioc.mp hn').1,
-        (mem_Ioc.mp hn').2⟩, hk'⟩
+    have hle : bucket c f k ≤ bucket 0 f k :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.filter_subset_filter _ (Ioc_subset_Ioc_left (Nat.zero_le c)))
+        (fun _ _ _ => by positivity)
     have hkk := (mul_le_mul_of_nonneg_left hle (Nat.cast_nonneg k.totient)).trans
       (bucket_bound (mem_Ioc.mp hk).1 f)
     have hkb := bucket_nonneg c f k
@@ -479,6 +490,17 @@ private lemma bucket_sum (a b f : ℕ) :
   refine Finset.sum_congr rfl fun n _ => ?_
   have hn : 0 < core n := Nat.pos_of_ne_zero (Nat.squarefree_prod_primeFactors n).ne_zero
   simp [Finset.sum_ite_eq, mem_Ioc, hn]
+
+/-- If the interval mass is positive, the diagonal residue is nonnegative and at most the
+reciprocal of the mass. -/
+private lemma diagonal_residue {a b : ℕ} (hm : 0 < intervalMass a b) :
+    0 ≤ residue (Ioc 0 b) (Ioc 0 b) (coeff a b) (coeff a b) ∧
+      residue (Ioc 0 b) (Ioc 0 b) (coeff a b) (coeff a b) ≤ 1 / intervalMass a b := by
+  obtain ⟨hpos, hr⟩ := residue_le_bucket_sum _ _ _ _ hm hm
+  refine ⟨hpos, hr.trans (div_le_div_of_nonneg_right ((div_le_one₀ hm).mpr ?_) hm.le)⟩
+  rw [bucket_sum]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => by positivity)
 
 private lemma core_large_square {L : ℝ} {n : ℕ} (hn : n ∈ Ioc (U L) (V L))
     (hcore : core n ≤ W L) :
@@ -509,8 +531,7 @@ private lemma small_core_mass (L : ℝ) :
   let F := (Ioc (U L) (V L)).filter (fun n => core n ≤ W L)
   let f (n a : ℕ) : ℝ := if a ^ 2 ∣ n then (n : ℝ)⁻¹ * a else 0
   have hf (n a : ℕ) : 0 ≤ f n a := by unfold f; split <;> positivity
-  have hFI : F ⊆ I := fun _ hn => mem_Ioc.mpr
-    ⟨Nat.zero_lt_of_lt (mem_Ioc.mp (mem_filter.mp hn).1).1, (mem_Ioc.mp (mem_filter.mp hn).1).2⟩
+  have hFI : F ⊆ I := (Finset.filter_subset _ _).trans (Ioc_subset_Ioc_left (Nat.zero_le _))
   rw [bucket_sum, Finset.sum_mul]
   calc
     _ ≤ ∑ n ∈ F, ∑ a ∈ I, f n a := by
@@ -526,17 +547,12 @@ private lemma small_core_mass (L : ℝ) :
       rw [sq, intervalMass, Finset.mul_sum]
       refine Finset.sum_le_sum fun a ha => ?_
       have ha0 := (mem_Ioc.mp ha).1
-      have hle : intervalMass (0 / a ^ 2) (V L / a ^ 2) ≤ intervalMass 0 (V L) := by
-        rw [Nat.zero_div]
-        exact Finset.sum_le_sum_of_subset_of_nonneg (fun i hi => mem_Ioc.mpr
-          ⟨(mem_Ioc.mp hi).1, (mem_Ioc.mp hi).2.trans (Nat.div_le_self _ _)⟩)
-          (fun _ _ _ => by positivity)
       unfold f I
       rw [← Finset.sum_filter, ← Finset.sum_mul, harmonic_multiples (pow_pos ha0 2), Nat.cast_pow]
       change _ ≤ intervalMass 0 (V L) * (a : ℝ)⁻¹
       rw [← div_eq_mul_inv]
       field_simp
-      exact hle
+      exact intervalMass_le (Nat.div_le_self _ _)
 
 private lemma cross_residue {L : ℝ} (hL : 17 ≤ L) :
     |residue (Ioc 0 (V L)) (Ioc 0 (W L)) (coeff (U L) (V L)) (coeff 0 (W L))| ≤
@@ -661,31 +677,19 @@ private lemma power_sum_real {r : ℂ} (hr : -1 < r.re) (hr' : r.re ≤ 0)
 private lemma sum_multiples_power (A : ℝ) (r : ℂ) {k : ℕ} (hk : 0 < k) :
     (∑ n ∈ Ioc 0 ⌊exp A⌋₊ with k ∣ n, (n : ℂ) ^ r) =
       (k : ℂ) ^ r * chapter7PowerSum r ⌊exp A / k⌋₊ := by
-  rw [Nat.floor_div_natCast, chapter7PowerSum, Finset.mul_sum]
-  symm
-  refine Finset.sum_bij (fun i _ => i * k) ?_ ?_ ?_ ?_
-  · intro i hi
-    obtain ⟨hi0, hi1⟩ := Finset.mem_Icc.mp hi
-    exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨Nat.mul_pos hi0 hk, (Nat.le_div_iff_mul_le hk).mp hi1⟩,
-      dvd_mul_left _ _⟩
-  · intro i _ j _ hij
-    exact Nat.eq_of_mul_eq_mul_right hk hij
-  · intro n hn
-    obtain ⟨hn', hkn⟩ := mem_filter.mp hn
-    obtain ⟨hn0, hn1⟩ := mem_Ioc.mp hn'
-    obtain ⟨i, rfl⟩ := hkn
-    rw [Nat.mul_comm k i] at hn0 hn1 ⊢
-    exact ⟨i, mem_Icc.mpr ⟨Nat.pos_of_mul_pos_right hn0, (Nat.le_div_iff_mul_le hk).mpr hn1⟩,
-      rfl⟩
-  · intro i _
-    rw [Nat.cast_mul, Complex.natCast_mul_natCast_cpow, mul_comm]
-    rfl
+  rw [sum_Ioc_multiples hk, Nat.zero_div, ← Finset.Icc_add_one_left_eq_Ioc, zero_add,
+    Nat.floor_div_natCast, chapter7PowerSum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Nat.cast_mul, Complex.natCast_mul_natCast_cpow, mul_comm]
+  rfl
+
+/-- For a natural `n ≤ x`, `2.7 ^ n` is a lower bound for `exp x`. -/
+private lemma pow_le_exp_of_nat_le (n : ℕ) {x : ℝ} (hx : n ≤ x) : (2.7 : ℝ) ^ n ≤ exp x := by
+  refine (pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9] : 2.7 ≤ exp 1) n).trans ?_
+  rwa [← exp_nat_mul, mul_one, exp_le_exp]
 
 private lemma level_large {L : ℝ} (hL : 17 ≤ L) : 1000000 ≤ exp L := by
-  calc
-    _ ≤ (2.7 : ℝ) ^ 14 := by norm_num
-    _ ≤ exp 1 ^ 14 := pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9]) _
-    _ ≤ _ := by rw [← exp_nat_mul]; exact exp_le_exp.mpr (by norm_num; linarith)
+  exact le_trans (by norm_num) (pow_le_exp_of_nat_le 14 (by norm_num; linarith))
 
 private def primitive (A : ℝ) (r : ℂ) : ℂ := Complex.exp ((A : ℂ) * (r + 1)) / (r + 1)
 
@@ -787,11 +791,8 @@ private lemma cross_pole {L v : ℝ} (hL : 17 ≤ L) (hv : v < 9 / 100 * L)
     simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.im_ofNat,
       Complex.re_ofNat, Complex.sub_re, Complex.one_re, Complex.mul_im]
     linarith only [hL, hv, hz.2.2]
-  have he : 1000000 ≤ exp (7 / 8 * L) := by
-    calc
-      _ ≤ (2.7 : ℝ) ^ 14 := by norm_num
-      _ ≤ exp 1 ^ 14 := pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9]) _
-      _ ≤ _ := by rw [← exp_nat_mul]; exact exp_le_exp.mpr (by norm_num; linarith)
+  have he : 1000000 ≤ exp (7 / 8 * L) :=
+    le_trans (by norm_num) (pow_le_exp_of_nat_le 14 (by norm_num; linarith))
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
   refine (mul_le_mul (cross_residue hL) hp (norm_nonneg _) (by positivity)).trans ?_
   rw [show 13 / 8 * L = 7 / 8 * L + 3 / 4 * L by ring, exp_add]
@@ -859,10 +860,10 @@ private lemma harmonic_discrepancy {x : ℝ} (hx : 4 ≤ x) :
   change |(harmonic n : ℝ) - _ - _| ≤ _
   exact abs_le.mpr ⟨by linarith [log_le_log hx0 hxn.le], by linarith [log_le_log hn0 hnx]⟩
 
-private lemma coeff_approx {L : ℝ} (hL : 17 ≤ L) {d : ℕ} (hd : d ∈ Ioc 0 (X L)) :
-    |coeff (U L) (V L) d - ((ArithmeticFunction.moebius d : ℤ) : ℝ) *
-      (7 / 4 * L) / intervalMass (U L) (V L)| ≤
-      2 * d / exp (15 / 4 * L) / intervalMass (U L) (V L) := by
+/-- For `L ≥ 17` and `0 < d ≤ X L`, the long interval with endpoints divided by `d`
+has harmonic mass within `2d / exp (15L / 4)` of `7L / 4`. -/
+private lemma long_mass_discrepancy {L : ℝ} (hL : 17 ≤ L) {d : ℕ} (hd : d ∈ Ioc 0 (X L)) :
+    |intervalMass (U L / d) (V L / d) - 7 / 4 * L| ≤ 2 * d / exp (15 / 4 * L) := by
   obtain ⟨hd0, hd1⟩ := mem_Ioc.mp hd
   have hdp : 0 < (d : ℝ) := by positivity
   have hd' : (d : ℝ) ≤ exp (3 * L) := (Nat.le_floor_iff (exp_pos _).le).mp hd1
@@ -887,21 +888,26 @@ private lemma coeff_approx {L : ℝ} (hL : 17 ≤ L) {d : ℕ} (hd : d ∈ Ioc 0
     unfold x y
     rw [log_div (exp_pos _).ne' hdp.ne', log_div (exp_pos _).ne' hdp.ne', log_exp, log_exp]
     ring
-  have hdis : |intervalMass (U L / d) (V L / d) - 7 / 4 * L| ≤ 2 * d / exp (15 / 4 * L) := by
-    rw [intervalMass_sub (Nat.div_le_div_right huv), ← hdiff]
-    have he₁ : ⌊x⌋₊ = U L / d := Nat.floor_div_natCast _ _
-    have he₂ : ⌊y⌋₊ = V L / d := Nat.floor_div_natCast _ _
-    rw [← he₁, ← he₂, show (harmonic ⌊y⌋₊ : ℝ) - harmonic ⌊x⌋₊ - (log y - log x) =
-      ((harmonic ⌊y⌋₊ : ℝ) - log y - eulerMascheroniConstant) -
-      ((harmonic ⌊x⌋₊ : ℝ) - log x - eulerMascheroniConstant) by ring]
-    refine (abs_sub _ _).trans ((add_le_add (harmonic_discrepancy hy)
-      (harmonic_discrepancy hx)).trans ?_)
-    have hx0 : 0 < x := by linarith
-    have h : 4 / (3 * y) ≤ 4 / (3 * (2 * x)) := by gcongr
-    refine (add_le_add_left h _).trans ?_
-    unfold x
-    field_simp
-    norm_num
+  rw [intervalMass_sub (Nat.div_le_div_right huv), ← hdiff]
+  have he₁ : ⌊x⌋₊ = U L / d := Nat.floor_div_natCast _ _
+  have he₂ : ⌊y⌋₊ = V L / d := Nat.floor_div_natCast _ _
+  rw [← he₁, ← he₂, show (harmonic ⌊y⌋₊ : ℝ) - harmonic ⌊x⌋₊ - (log y - log x) =
+    ((harmonic ⌊y⌋₊ : ℝ) - log y - eulerMascheroniConstant) -
+    ((harmonic ⌊x⌋₊ : ℝ) - log x - eulerMascheroniConstant) by ring]
+  refine (abs_sub _ _).trans ((add_le_add (harmonic_discrepancy hy)
+    (harmonic_discrepancy hx)).trans ?_)
+  have hx0 : 0 < x := by linarith
+  have h : 4 / (3 * y) ≤ 4 / (3 * (2 * x)) := by gcongr
+  refine (add_le_add_left h _).trans ?_
+  unfold x
+  field_simp
+  norm_num
+
+private lemma coeff_approx {L : ℝ} (hL : 17 ≤ L) {d : ℕ} (hd : d ∈ Ioc 0 (X L)) :
+    |coeff (U L) (V L) d - ((ArithmeticFunction.moebius d : ℤ) : ℝ) *
+      (7 / 4 * L) / intervalMass (U L) (V L)| ≤
+      2 * d / exp (15 / 4 * L) / intervalMass (U L) (V L) := by
+  have hdis := long_mass_discrepancy hL hd
   have hmass : 0 < intervalMass (U L) (V L) := by linarith [long_mass hL]
   rw [coeff, ← sub_div, ← mul_sub, abs_div, abs_mul, abs_of_pos hmass]
   refine div_le_div_of_nonneg_right ((mul_le_of_le_one_left (abs_nonneg _) ?_).trans hdis) hmass.le
@@ -912,20 +918,9 @@ private lemma long_pointwise {L : ℝ} (hL : 17 ≤ L) {n : ℕ} (hn : n ∈ Ioc
       2 * n * (1 + 3 * L) / exp (15 / 4 * L) / intervalMass (U L) (V L) := by
   have hn0 := (mem_Ioc.mp hn).1
   have hnv : n ≤ V L := (mem_Ioc.mp hn).2.trans (Nat.floor_mono (exp_le_exp.mpr (by linarith)))
-  have hd (d : ℕ) (hd : d ∈ n.divisors) : d ∈ Ioc 0 (X L) :=
-    mem_Ioc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn0
-      (Nat.dvd_of_mem_divisors hd)).trans (mem_Ioc.mp hn).2⟩
-  have hf : (Ioc 0 (V L)).filter (fun d => d ∣ n) = n.divisors := by
-    ext d
-    rw [mem_filter, Nat.mem_divisors]
-    exact ⟨fun h => ⟨h.2, hn0.ne'⟩, fun h => ⟨mem_Ioc.mpr ⟨Nat.pos_of_dvd_of_pos h.1 hn0,
-      (Nat.le_of_dvd hn0 h.1).trans hnv⟩, h.1⟩⟩
-  have hmu : ∑ d ∈ n.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℝ) = 0 := by
-    rw [← Int.cast_sum]
-    have h := congrArg (fun f : ArithmeticFunction ℤ => f n) ArithmeticFunction.moebius_mul_coe_zeta
-    simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply, hn1,
-      ite_false] at h
-    exact_mod_cast h
+  have hd : n.divisors ⊆ Ioc 0 (X L) := by
+    rw [← filter_dvd_Ioc hn0 (mem_Ioc.mp hn).2]
+    exact Finset.filter_subset _ _
   have hdn : ∑ d ∈ n.divisors, (d : ℝ) ≤ n * (1 + 3 * L) := by
     have hs : ∑ d ∈ n.divisors, (d : ℝ) = (n : ℝ) * ∑ d ∈ n.divisors, (d : ℝ)⁻¹ := by
       rw [← Nat.sum_div_divisors n (fun d => (d : ℝ)), Finset.mul_sum]
@@ -934,21 +929,18 @@ private lemma long_pointwise {L : ℝ} (hL : 17 ≤ L) {n : ℕ} (hn : n ∈ Ioc
         have := Nat.pos_of_mem_divisors hd'; positivity), div_eq_mul_inv]
     rw [hs]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    refine (Finset.sum_le_sum_of_subset_of_nonneg (show n.divisors ⊆ Ioc 0 (X L) from
-      fun _ h => hd _ h) (fun _ _ _ => inv_nonneg.mpr (Nat.cast_nonneg _))).trans ?_
+    refine (Finset.sum_le_sum_of_subset_of_nonneg hd (fun _ _ _ => by positivity)).trans ?_
     change intervalMass 0 (X L) ≤ _
     rw [intervalMass_zero]
     simpa only [X, log_exp] using harmonic_floor_le_one_add_log (exp (3 * L))
       (one_le_exp (by linarith))
   have hm : 0 < intervalMass (U L) (V L) := by linarith [long_mass hL]
-  rw [long, divWeight, ← Finset.sum_filter, hf]
-  let c := 7 / 4 * L
-  let H := intervalMass (U L) (V L)
-  have hz : (∑ d ∈ n.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℝ) * c / H) = 0 := by
-    rw [← Finset.sum_div, ← Finset.sum_mul, hmu, zero_mul, zero_div]
+  rw [long, divWeight, ← Finset.sum_filter, filter_dvd_Ioc hn0 hnv]
+  have hz : (∑ d ∈ n.divisors, mob d * (7 / 4 * L) / intervalMass (U L) (V L)) = 0 := by
+    rw [← Finset.sum_div, ← Finset.sum_mul, mob_sum, ite_eq_right hn1, zero_mul, zero_div]
   rw [← sub_zero (∑ d ∈ n.divisors, coeff (U L) (V L) d), ← hz, ← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum
-    (fun d hd' => coeff_approx hL (hd d hd'))).trans ?_)
+    (fun _ hd' => coeff_approx hL (hd hd'))).trans ?_)
   rw [← Finset.sum_div, ← Finset.sum_div, ← Finset.mul_sum, mul_assoc]
   gcongr
 
@@ -964,15 +956,8 @@ private lemma coeff_one {a b : ℕ} (hb : 0 < b) (hm : 0 < intervalMass a b) :
 private lemma short_average {L : ℝ} (hL : 17 ≤ L) :
     ∑ n ∈ Ioc 0 (X L), |short L n| ≤ exp (3 * L) * (1 + L / 2) := by
   have hm : 0 < intervalMass 0 (W L) := by linarith [short_mass (L := L)]
-  have hc (d : ℕ) : |coeff 0 (W L) d| ≤ 1 := by
-    have hμ : |((ArithmeticFunction.moebius d : ℤ) : ℝ)| ≤ 1 := by
-      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
-    rw [coeff, Nat.zero_div, abs_div, abs_mul, abs_of_nonneg (intervalMass_nonneg _ _),
-      abs_of_pos hm, div_le_iff₀ hm, one_mul]
-    refine (mul_le_of_le_one_left (intervalMass_nonneg _ _) hμ).trans ?_
-    exact Finset.sum_le_sum_of_subset_of_nonneg
-      (fun i hi => mem_Ioc.mpr ⟨(mem_Ioc.mp hi).1, (mem_Ioc.mp hi).2.trans (Nat.div_le_self _ _)⟩)
-      (fun _ _ _ => by positivity)
+  have hc (d : ℕ) : |coeff 0 (W L) d| ≤ 1 :=
+    (abs_coeff_le hm d).trans ((div_le_one₀ hm).mpr (intervalMass_le (Nat.div_le_self _ _)))
   calc
     _ ≤ ∑ n ∈ Ioc 0 (X L), ∑ d ∈ Ioc 0 (W L), if d ∣ n then (1 : ℝ) else 0 := by
       refine Finset.sum_le_sum fun n _ => ?_
@@ -996,11 +981,7 @@ private lemma short_average {L : ℝ} (hL : 17 ≤ L) :
 
 private lemma low_numeric {L : ℝ} (hL : 17 ≤ L) :
     4 * (1 + L / 2) * exp (-(12 / 25 * L)) ≤ 3 / 200 := by
-  have hb : 2800 ≤ exp 8 := by
-    calc
-      _ ≤ (2.7 : ℝ) ^ 8 := by norm_num
-      _ ≤ exp 1 ^ 8 := pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9]) _
-      _ = _ := by rw [← exp_nat_mul]; norm_num
+  have hb : 2800 ≤ exp 8 := le_trans (by norm_num) (pow_le_exp_of_nat_le 8 (by norm_num))
   have he := add_one_le_exp (12 / 25 * L - 8)
   rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
   have h : 2800 * (12 / 25 * L - 8 + 1) ≤ exp (12 / 25 * L) := by
@@ -1112,10 +1093,7 @@ private lemma log_recip_tail {b : ℕ} (hb : 1 ≤ b) :
     | base => norm_num
     | succ b hb ih =>
       have hb' : 0 < (b : ℝ) := by positivity
-      have he (h : ℕ → ℝ) : ∑ n ∈ Ioc 1 (b + 1), h n = (∑ n ∈ Ioc 1 b, h n) + h (b + 1) := by
-        have hs : Ioc b (b + 1) = {b + 1} := by ext; simp
-        rw [← Finset.sum_Ioc_consecutive h hb (Nat.le_succ b), hs, Finset.sum_singleton]
-      rw [he g, he f]
+      rw [Finset.sum_Ioc_succ_top hb g, Finset.sum_Ioc_succ_top hb f]
       have h : g (b + 1) + log ((↑(b + 1 : ℕ) : ℝ) + 1) / ↑(b + 1 : ℕ) ≤
           log (b + 1 : ℝ) / b + f (b + 1) := by
         have hd := log_le_sub_one_of_pos
@@ -1152,10 +1130,8 @@ private lemma prime_log_over_p {b : ℕ} (hb : 1 ≤ b) :
       (∑ p ∈ primesTo b, if p ∣ n then log p else 0) ≤ log b := by
     have hn0 := (mem_Ioc.mp hn).1
     have hs : (primesTo b).filter (fun p => p ∣ n) = n.primeFactors := by
-      ext p
-      simp only [primesTo, mem_filter, mem_Ioc, Nat.mem_primeFactors]
-      exact ⟨fun h => ⟨h.1.2, h.2, hn0.ne'⟩, fun h => ⟨⟨⟨h.1.pos,
-        (Nat.le_of_dvd hn0 h.2.1).trans (mem_Ioc.mp hn).2⟩, h.1⟩, h.2.1⟩⟩
+      rw [primesTo, Finset.filter_comm, filter_dvd_Ioc hn0 (mem_Ioc.mp hn).2,
+        Nat.primeFactors_eq_to_filter_divisors_prime]
     have hne (p : ℕ) (hp : p ∈ n.primeFactors) : (p : ℝ) ≠ 0 := by
       exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero
     rw [← Finset.sum_filter, hs, ← Real.log_prod (f := fun p : ℕ => (p : ℝ)) hne,
@@ -1243,10 +1219,9 @@ private lemma prime_support_lcm {d e : ℕ} (hd : Squarefree d) (he : Squarefree
         (Finset.prod_dvd_prod_of_subset _ _ _ Finset.subset_union_right)
 
 private lemma prime_support_subset {d b : ℕ} (hd : d ∈ Ioc 0 b) : d.primeFactors ⊆ primesTo b := by
-  intro p hp
-  have h := Nat.prime_of_mem_primeFactors hp
-  exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨h.pos,
-    (Nat.le_of_dvd (mem_Ioc.mp hd).1 (Nat.dvd_of_mem_primeFactors hp)).trans (mem_Ioc.mp hd).2⟩, h⟩
+  rw [Nat.primeFactors_eq_to_filter_divisors_prime,
+    ← filter_dvd_Ioc (mem_Ioc.mp hd).1 (mem_Ioc.mp hd).2]
+  exact Finset.filter_subset_filter _ (Finset.filter_subset _ _)
 
 private lemma prod_nat_rpow (P : Finset ℕ) (x : ℝ) :
     (∏ p ∈ P, (p : ℝ) ^ x) = (↑(∏ p ∈ P, p) : ℝ) ^ x := by
@@ -1417,19 +1392,13 @@ private lemma divisor_square_tilt {b : ℕ} (a : ℕ → ℝ)
 
 private lemma sharp_long_mass {L : ℝ} (hL : 17 ≤ L) :
     7 / 4 * L - 1 / 100 ≤ intervalMass (U L) (V L) := by
-  have hl := level_large hL
-  have hd (x : ℝ) (hx : L ≤ x) :
-      |(harmonic ⌊exp x⌋₊ : ℝ) - x - eulerMascheroniConstant| ≤ 1 / 200 := by
-    have hxe := hl.trans (exp_le_exp.mpr hx)
-    have h := harmonic_discrepancy (by linarith : 4 ≤ exp x)
-    rw [log_exp] at h
-    refine h.trans ?_
-    rw [div_le_iff₀ (by positivity)]
-    linarith
-  have huv : U L ≤ V L := Nat.floor_mono (exp_le_exp.mpr (by linarith))
-  rw [intervalMass_sub huv, U, V]
-  linarith only [(abs_le.mp (hd (11 / 2 * L) (by linarith))).1,
-    (abs_le.mp (hd (15 / 4 * L) (by linarith))).2]
+  have hx : 1 ≤ X L := Nat.floor_pos.mpr (one_le_exp (by linarith))
+  have hd := long_mass_discrepancy hL (mem_Ioc.mpr ⟨one_pos, hx⟩)
+  rw [Nat.div_one, Nat.div_one, Nat.cast_one, mul_one] at hd
+  have he : 2 / exp (15 / 4 * L) ≤ 1 / 100 := by
+    rw [div_le_iff₀ (exp_pos _)]
+    linarith [(level_large hL).trans (exp_le_exp.mpr (by linarith : L ≤ 15 / 4 * L))]
+  linarith only [(abs_le.mp (hd.trans he)).1]
 
 private lemma long_tilt_factor {L : ℝ} (hL : 17 ≤ L) :
     (1 + 1 / eta L) * exp (eta L * (log (V L) + 3)) ≤ 9 * intervalMass (U L) (V L) := by
@@ -1466,13 +1435,7 @@ private lemma long_energy {L : ℝ} (hL : 17 ≤ L) :
   have h₁ : long L 1 = 1 := coeff_one (by omega) hm
   change (∑ n ∈ insert 1 (band L), long L n ^ 2 / scale L n) ≤ _ at he
   rw [Finset.sum_insert hne, h₁, show scale L 1 = 1 by simp [scale], one_pow, div_one] at he
-  obtain ⟨hpos, hr⟩ := residue_le_bucket_sum _ _ _ _ hm hm
-  have hsum : (∑ k ∈ Ioc 0 (V L), bucket (U L) (V L) k) ≤ intervalMass (U L) (V L) := by
-    rw [bucket_sum]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      (fun _ _ _ => by positivity)
-  have hr' := hr.trans (div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hsum hm.le) hm.le)
-  rw [div_self hm.ne'] at hr'
+  obtain ⟨hpos, hr'⟩ := diagonal_residue hm
   have heta : 0 < eta L := by unfold eta; positivity
   have htilt := (mul_le_mul_of_nonneg_left (exp_le_exp.mpr
     (mul_le_mul_of_nonneg_left (prime_shift_bound hv) heta.le))
@@ -1488,13 +1451,9 @@ private lemma short_residue_bounds {L : ℝ} (hL : 17 ≤ L) :
     0 ≤ shortResidue L ∧ shortResidue L ≤ 2 / L := by
   have hL' : 0 < L := by linarith
   have hm : 0 < intervalMass 0 (W L) := by linarith [short_mass (L := L)]
-  obtain ⟨h₁, h₂⟩ := residue_le_bucket_sum _ _ _ _ hm hm
+  obtain ⟨h₁, h₂⟩ := diagonal_residue hm
   refine ⟨h₁, h₂.trans ?_⟩
-  rw [bucket_sum]
-  have h : (∑ n ∈ Ioc 0 (W L) with core n ≤ W L, (n : ℝ)⁻¹) ≤ intervalMass 0 (W L) :=
-    Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => by positivity)
-  refine (div_le_div_of_nonneg_right (div_le_div_of_nonneg_right h hm.le) hm.le).trans ?_
-  rw [div_self hm.ne', div_le_div_iff₀ hm hL']
+  rw [div_le_div_iff₀ hm hL']
   linarith [short_mass (L := L)]
 
 private def shift (L : ℝ) (z : ℂ) := 1 + (eta L : ℂ) / 2 - z
