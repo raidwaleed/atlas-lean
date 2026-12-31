@@ -132,14 +132,14 @@ private theorem approximate_oddPowerSine (n : ℕ) (y : Fin n → ℝ) (ε B : �
       apply (abs_sub_le _ (oddPowerSine n a i) _).trans_lt
       exact (add_lt_add hd (h i)).trans_eq (add_halves ε)
 
-/-- For every positive integer $n$, the image of the odd-power sine map meets every
-nonempty open set in $ℝ^n$ with its Euclidean topology. The positivity hypothesis is
-kept as in the statement, although the approximation also holds for the empty tuple.
+/-- For every natural number $n$, the image of the odd-power sine map meets every
+nonempty open set in $ℝ^n$ with its Euclidean topology (the source states $n > 0$; the empty tuple
+case $n = 0$ also holds).
 
 Source: [B. Poonen, *Undecidable problems: a sampler* (arXiv:1204.0299v2, §9.1.3, p. 15,
 paragraph immediately before Theorem 9.4, citing Denef and Lipshitz,
 Lemma 3.2)][poonen2014undecidableProblemsSampler] (not read; unverified) -/
-public theorem denseRange_oddPowerSine (n : ℕ) (_hn : 0 < n) :
+public theorem denseRange_oddPowerSine (n : ℕ) :
     DenseRange (oddPowerSine n) := by
   rw [Metric.denseRange_iff]
   intro y ε hε

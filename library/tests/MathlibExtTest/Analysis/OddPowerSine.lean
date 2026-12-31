@@ -21,4 +21,4 @@ example : Real.oddPowerSine 2 0 = 0 := by
 
 -- A single parameter approximates both target coordinates.
 example : ∃ x, dist (![2, -3] : Fin 2 → ℝ) (Real.oddPowerSine 2 x) < 1 / 100 :=
-  Metric.denseRange_iff.mp (Real.denseRange_oddPowerSine 2 (by decide)) _ _ (by norm_num)
+  Metric.denseRange_iff.mp (Real.denseRange_oddPowerSine 2) _ _ (by norm_num)

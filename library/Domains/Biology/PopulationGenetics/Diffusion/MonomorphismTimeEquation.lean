@@ -184,14 +184,14 @@ private theorem weighted_time (r : ℝ) (x : StdSimplex ℝ (Fin K)) (hx : ∀ i
 
 /-- At any nonvertex of the simplex with at least two alleles, the neutral backward generator
 takes each time contribution to the negative of that allele's frequency and the sum to `-1`.
-The lower bound on the number of alleles records the model's range and also follows from the
-nonvertex condition. The time unit is the population size in gene copies.
+The cited model takes $K \ge 2$ alleles, which already follows from the nonvertex condition.
+The time unit is the population size in gene copies.
 
 Source: L. Ferretti and P. Ribeca, "Allelic entropy and times until loss or fixation of neutral
 polymorphisms", *Genes* 14 (2023), 1751, <https://doi.org/10.3390/genes14091751>, Section 2.1,
 Eqs. (6), (7) and (13) (p. 3) and Eq. (14) (p. 4), two-allele case Eq. (23) (p. 5)
 (not read; unverified) -/
-theorem monomorphismTime_equation (_hK : 2 ≤ K) (x : StdSimplex ℝ (Fin K))
+theorem monomorphismTime_equation (x : StdSimplex ℝ (Fin K))
     (hx : ∀ i, x.weights i < 1) :
     (∀ i, neutralSimplexGenerator (monomorphismTerm i) x.weights = -x.weights i) ∧
       neutralSimplexGenerator monomorphismTime x.weights = -1 := by

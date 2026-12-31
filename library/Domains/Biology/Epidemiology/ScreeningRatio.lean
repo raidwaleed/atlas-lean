@@ -156,9 +156,8 @@ time for COVID-19 screening*, Science Advances 7 (2021), eabd5393, Materials and
 targeted R0 and estimation of R”, <https://doi.org/10.1126/sciadv.abd5393>, PMCID: PMC7775777
 (not read; unverified). -/
 theorem ratio (μ : Measure Ω) [IsProbabilityMeasure μ] (z : Ω → Daily) (φ : Ω → Fin D)
-    (_hD : 0 < D) (hz : Measurable fun ω => (z ω).data) (hφ : Measurable φ)
-    (_uniform : ∀ i, μ {ω | φ ω = i} = (D : ℝ≥0∞)⁻¹)
-    (_indep : IndepFun (fun ω => (z ω).data) φ μ) (L T c : ℝ≥0) (hc : 0 < c)
+    (hz : Measurable fun ω => (z ω).data) (hφ : Measurable φ)
+    (L T c : ℝ≥0) (hc : 0 < c)
     (ht : (∫⁻ ω, total (z ω) ∂μ) < ⊤) (hb : 0 < ∫⁻ ω, baseline z ω ∂μ) :
     (∀ ω, (first (z ω) (φ ω) L = ⊤ ↔ eligible (z ω) (φ ω) L = ∅) ∧
       ∀ d : ℤ, first (z ω) (φ ω) L = d ↔ IsLeast (eligible (z ω) (φ ω) L) d) ∧

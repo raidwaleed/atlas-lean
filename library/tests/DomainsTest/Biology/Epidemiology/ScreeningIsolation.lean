@@ -127,17 +127,12 @@ example : isolationDay load (1 : Fin 2) 50 1 (3 : ℤ) = (3 : ℤ) ∧
 /-- The infection satisfies the hypotheses of the theorem. -/
 example (T : ℕ) (ts : WithTop ℤ) : AntitoneOn
     (fun L => removedFraction infectiousness (isolationDay load (1 : Fin 2) L T ts)) (Ici 0) := by
-  refine antitoneOn_removedFraction_isolationDay (t₀ := 1) (fun t => ?_) (fun t ht => ?_)
-    (fun t => ?_) (fun t ht => ?_) ?_ _ T ts
-  · unfold load
-    split_ifs <;> norm_num
+  refine antitoneOn_removedFraction_isolationDay (t₀ := 1) (fun t ht => ?_)
+    (fun t => ?_) ?_ _ T ts
   · unfold load
     split_ifs <;> first | omega | rfl
   · unfold infectiousness
     split_ifs <;> norm_num
-  · unfold infectiousness
-    simp only [Finset.mem_Icc]
-    split_ifs <;> first | omega | rfl
   · rw [tsum_infectiousness]
     norm_num
 

@@ -49,15 +49,8 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
     μ.real (Y ⁻¹' {![1]}) = ∑ j, (z j : ℝ) * ctmcTransition (rateMatrix β δ) 1 1 j := by
   let v : Fin 2 → Fin 3 → ℝ :=
     ![fun j ↦ if j = 1 then 1 else 0, fun j ↦ (z j : ℝ) * ctmcTransition (rateMatrix β δ) 1 1 j]
-  refine likelihood_eq_sum_forward z ![1] ![1] β δ (by decide) ?_ rfl rfl 1
-    (by decide) 1 (by norm_num [z]) (by decide) ![1] ?_ (by decide) (by decide) ?_ hc v
+  refine likelihood_eq_sum_forward z ![1] ![1] β δ 1 ![1] ?_ hc v
     (fun _ ↦ rfl) ?_
-  · intro i j h
-    change (z i : ℝ) < (z j : ℝ)
-    fin_cases i <;> fin_cases j <;> norm_num [z] at *
-  · intro k
-    fin_cases k
-    simp
   · simpa using hJ
   · intro k j
     fin_cases k

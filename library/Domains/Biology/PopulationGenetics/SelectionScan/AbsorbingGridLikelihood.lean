@@ -166,12 +166,8 @@ only the sampled path law, the conditional count law and the forward equations.
 Source: [A.-S. Malaspinas, O. Malaspinas, S. N. Evans and M. Slatkin, *Estimating Allele Age
 and Selection Coefficient from Time-Serial Data* (Materials and Methods, Theory, Eqs. (1)–(4),
 (6)–(7) and (8) with its surrounding text)][malaspinas2012alleleage] (not read; unverified) -/
-theorem likelihood_eq_sum_forward (hH : 3 ≤ H) (_hz : StrictMono z)
-    (_hzero : z ⟨0, by omega⟩ = 0) (_hone : z ⟨H - 1, by omega⟩ = 1)
-    (j₀ : Fin H) (_hj : 0 < j₀.val ∧ j₀.val + 1 < H)
-    (Ne : ℝ) (_hstart : (z j₀ : ℝ) = 1 / (2 * Ne))
-    (_hm : 1 ≤ m) (s : Fin m → ℝ≥0) (_hs : ∀ k, 0 < s k)
-    (_hn : ∀ k, 0 < n k) (_hy : ∀ k, y k ≤ n k)
+theorem likelihood_eq_sum_forward
+    (j₀ : Fin H) (s : Fin m → ℝ≥0)
     (hJ : μ.map J = (ctmcInputMeasure (isRateMatrix_rateMatrix β δ)).map fun ω k ↦
       ctmcPath (rateMatrix β δ) j₀ ω (∑ l ∈ Iic k, s l))
     (hc : IsRegularConditionalDistribution (countKernel z n) Y J μ)

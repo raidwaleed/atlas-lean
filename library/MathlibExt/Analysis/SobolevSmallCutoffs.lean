@@ -64,8 +64,8 @@ Source: as stated on the repository page `graph/roadmap/Analysis/potential-theor
 `small-bounded-cutoffs-in-a-fixed-sobolev-gradient-term.md`, which credits [Juha Kinnunen,
 *Sobolev Spaces* (§4.5, proof of Theorem 4.34, step (3), p. 116, the subsequence and
 dominated-convergence estimate for $v_i \nabla u$)][kinnunen2026sobolev] (not read; unverified). -/
-theorem small_bounded_cutoffs_sobolev_gradient {n : ℕ} (_hn : 1 ≤ n) {p : ℝ≥0∞} (hp1 : 1 < p)
-    (hp : p < ∞) {u : E n → ℝ} (_hu : MemSobolevWk 1 p u) {G : E n → E n}
+theorem small_bounded_cutoffs_sobolev_gradient {n : ℕ} {p : ℝ≥0∞} (hp1 : 1 < p)
+    (hp : p < ∞) {u : E n → ℝ} {G : E n → E n}
     (hG : ∀ i : Fin n, IsWeakDeriv u (fun x => G x i) (Pi.single i 1) ∧
       MemLp (fun x => G x i) p volume)
     {v : ℕ → E n → ℝ} (hv : ∀ j, MemSobolevWk 1 p (v j))
