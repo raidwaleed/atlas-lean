@@ -18,10 +18,11 @@ Here $\Sigma^1_1$ is the [analytical class $\Sigma^1_1$](../../../../TheoryOfCom
 - [Countable submodels for asynchronous HyperLTL](countable-ahltl-submodels.md)
 - [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
 - [HyperLTL embeds into existential asynchronous HyperLTL](hyperltl-into-existential-ahltl.md)
+- [Satisfiability of existential asynchronous HyperLTL is in Σ¹₁](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1/existential-asynchronous-hyperltl-satisfiability-is-in-sigma-1-1.md), the upper bound for E-AHLTL
 
 ## Expansion
 
-*Upper bounds.* The countable-submodel theorem and the arithmetic consistency check for an individual truth table supply two ingredients. The uniform sentence-level encoding must still combine a set-of-naturals code for an enumeration of the nonempty trace model, codes for the trace Skolem functions, and codes for trajectories and tables. In the existential fragment the trajectory witness may depend on the complete trace assignment. The arithmetic check must verify the codes and require the matrix to be true at position zero with zeroed pointers for every assignment consistent with the Skolem functions. For the universal fragment, the remaining encoding uses universal quantification over both the trajectory and the table, testing truth when the table satisfies its consistency conditions; the existence and uniqueness of the correct table justify this test.
+*Upper bounds.* The upper bound for E-AHLTL is on [Satisfiability of existential asynchronous HyperLTL is in Σ¹₁](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1/existential-asynchronous-hyperltl-satisfiability-is-in-sigma-1-1.md). For the universal fragment, the remaining encoding uses universal quantification over both the trajectory and the table, testing truth when the table satisfies its consistency conditions; the existence and uniqueness of the correct table justify this test.
 
 *Lower bounds.* The existential embedding and the existing synchronous HyperLTL hardness theorem give the existential lower bound. For the universal lower bound, the guarded implication in the proof of Theorem 3 still needs a condition ensuring that a trajectory can satisfy its guard. If the fresh proposition is constant on all traces, the guard is false on every trajectory, so the displayed implication alone does not reflect synchronous satisfiability.
 
