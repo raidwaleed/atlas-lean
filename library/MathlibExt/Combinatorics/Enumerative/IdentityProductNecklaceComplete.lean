@@ -350,7 +350,7 @@ public theorem card_traceZero_conjClasses_size_eq (n : ℕ)
         O.ncard = n} := by
   classical
   obtain ⟨β, hβ'⟩ := exists_frobenius_normalBasis_aux F K n hn
-  have hbij := (normalBasisMap_bijective_frobenius F K n hn β hβ').1
+  have hbij := (normalBasisMap_bijective_frobenius F K n hn.le β hβ').1
   let e : (Fin n → F) ≃ K := Equiv.ofBijective _ hbij
   have htrace (a : Fin n → F) : (∑ i, a i) = 0 ↔ Algebra.trace F K (e a) = 0 :=
     normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ' a
