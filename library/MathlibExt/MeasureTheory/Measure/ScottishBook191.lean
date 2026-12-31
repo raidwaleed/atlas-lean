@@ -190,69 +190,34 @@ private theorem generateFrom_coinEvent (ι : Type*) :
     exact measurableSet_coinEvent i
   · rw [MeasurableSpace.pi_eq_generateFrom_projections]
     refine generateFrom_le ?_
-    rintro _ ⟨i, U, _, rfl⟩
-    classical
+    rintro _ ⟨i, U, hU, rfl⟩
     have he : MeasurableSet[generateFrom (range (@coinEvent ι))] (coinEvent i) :=
       measurableSet_generateFrom (mem_range_self i)
-    by_cases ht : true ∈ U <;> by_cases hf : false ∈ U
-    · convert MeasurableSet.univ using 1
-      ext x
-      cases h : x i <;> simp [h, ht, hf]
-    · convert he using 1
-      ext x
-      cases h : x i <;> simp [coinEvent, h, ht, hf]
-    · convert he.compl using 1
-      ext x
-      cases h : x i <;> simp [coinEvent, h, ht, hf]
-    · convert MeasurableSet.empty using 1
-      ext x
-      cases h : x i <;> simp [h, ht, hf]
+    exact measurable_to_bool (f := fun x : ι → Bool ↦ x i) he hU
 
-private theorem coinProduct_nat_singleton (b : ℕ → Bool) : coinProduct ℕ {b} = 0 := by
-  rw [coinProduct, Measure.infinitePi_singleton]
-  simp only [fairCoin_singleton]
-  rw [ENNReal.tprod_eq_iInf_prod (fun _ ↦ by norm_num)]
-  apply le_antisymm _ zero_le
+-- An atom fixes each coordinate almost everywhere, so its mass is at most 2⁻ⁿ for every n.
+private theorem coinProduct_noAtoms (ι : Type*) [Infinite ι] : NoAtoms (coinProduct ι) := by
+  refine ⟨fun A hA ↦ ?_⟩
+  have hfixed (i : ι) : ∃ b : Bool, ∀ᵐ x ∂coinProduct ι, x ∈ A → x i = b := by
+    rcases hA.measure_eq_zero_or_eq (t := coinEvent i ∩ A) inter_subset_right with hz | hf
+    · refine ⟨false, (measure_eq_zero_iff_ae_notMem.mp hz).mono fun x hx h ↦ ?_⟩
+      exact Bool.eq_false_iff.mpr fun ht ↦ hx ⟨ht, h⟩
+    · have he := ae_eq_of_subset_of_measure_ge inter_subset_right hf.ge
+        ((measurableSet_coinEvent i).inter hA.measurableSet).nullMeasurableSet (measure_ne_top _ _)
+      exact ⟨true, he.mono fun _ hx h ↦ (hx.mpr h).1⟩
+  choose b hb using hfixed
+  apply hA.pos.not_ge
   have hhalf : (1 / 2 : ℝ≥0∞) < 1 := by norm_num
   refine ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hhalf) fun n ↦ ?_
-  simpa using iInf_le (fun s : Finset ℕ ↦ ∏ _ ∈ s, (1 / 2 : ℝ≥0∞)) (Finset.range n)
-
--- An atom would fix the values of infinitely many distinct coordinates.
-private theorem coinProduct_noAtoms (ι : Type*) [Infinite ι] : NoAtoms (coinProduct ι) := by
-  classical
-  refine ⟨fun A hA ↦ ?_⟩
-  let μ := coinProduct ι
-  let e := Infinite.natEmbedding ι
-  have hfixed (n : ℕ) : ∃ b : Bool, ∀ᵐ x ∂μ.restrict A, x (e n) = b := by
-    let E := coinEvent (e n)
-    have hE : MeasurableSet E := measurableSet_coinEvent _
-    rcases hA.measure_eq_zero_or_eq (t := E ∩ A) inter_subset_right with hzero | hfull
-    · refine ⟨false, ae_iff.mpr ?_⟩
-      have heq : {x : ι → Bool | ¬ x (e n) = false} = E := by
-        ext x
-        cases hx : x (e n) <;> simp [E, coinEvent, hx]
-      rw [heq, Measure.restrict_apply hE]
-      exact hzero
-    · refine ⟨true, ?_⟩
-      apply Filter.eventuallyEqSet_univ.mp
-        ((ae_eq_univ_iff_measure_eq hE.nullMeasurableSet).mpr ?_ : E =ᵐ[μ.restrict A] univ)
-      rw [Measure.restrict_apply hE, Measure.restrict_apply MeasurableSet.univ, univ_inter]
-      exact hfull
-  choose b hb using hfixed
-  let f : (ι → Bool) → (ℕ → Bool) := fun x n ↦ x (e n)
-  have hf : Measurable f := measurable_pi_iff.mpr fun n ↦ measurable_pi_apply (e n)
-  have hpre : MeasurableSet (f ⁻¹' {b}) := hf (measurableSet_singleton b)
-  have hnull : μ (f ⁻¹' {b}) = 0 := by
-    rw [← Measure.map_apply hf (measurableSet_singleton b)]
-    change (Measure.map (fun x n ↦ x (e n)) (Measure.infinitePi fun _ : ι ↦ fairCoin)) {b} = 0
-    rw [Measure.map_infinitePi_infinitePi_of_inj e.injective]
-    exact coinProduct_nat_singleton b
-  have hfull : f ⁻¹' {b} =ᵐ[μ.restrict A] univ :=
-    Filter.eventuallyEqSet_univ.mpr ((ae_all_iff.mpr hb).mono fun x hx ↦
-      mem_singleton_iff.mpr (funext hx))
-  have hz := (ae_eq_univ_iff_measure_eq hpre.nullMeasurableSet).mp hfull
-  rw [Measure.restrict_apply hpre, Measure.restrict_apply MeasurableSet.univ, univ_inter] at hz
-  exact hA.pos.not_ge (hz ▸ measure_mono_null inter_subset_left hnull).le
+  obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq ι n
+  have h : ∀ᵐ x ∂coinProduct ι, ∀ i ∈ s, x ∈ A → x i = b i :=
+    s.eventually_all.mpr fun i _ ↦ hb i
+  calc
+    coinProduct ι A ≤ coinProduct ι (Set.pi ↑s fun i ↦ {b i}) :=
+      measure_mono_ae (h.mono fun _ hx ha i hi ↦ hx i hi ha)
+    _ = (1 / 2) ^ n := by
+      rw [coinProduct, Measure.infinitePi_pi _ (fun i _ ↦ measurableSet_singleton (b i))]
+      simp [fairCoin_singleton, hs]
 
 private instance setsOfNatUncountable : Uncountable (Set ℕ) :=
   uncountable_iff_forall_not_surjective.mpr Function.cantor_surjective
