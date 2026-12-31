@@ -67,19 +67,8 @@ theorem four_point_of_basepoint {o : X} {δ : ℝ}
   have h2 := h t x y
   have h3 := h z t x
   have h4 := h z y x
-  rw [gromovProduct_comm o z y] at h1
-  rw [gromovProduct_comm o t x] at h2 h3
-  rw [gromovProduct_comm o x y] at h2
-  rw [gromovProduct_comm o z t] at h3
-  rw [gromovProduct_comm o z y] at h4
-  generalize gromovProduct o t z = a at *
-  generalize gromovProduct o y x = b at *
-  generalize gromovProduct o x t = c at *
-  generalize gromovProduct o y z = d at *
-  generalize gromovProduct o t y = P at *
-  generalize gromovProduct o z x = Q at *
-  simp only [min_def] at *
-  split_ifs at * <;> linarith
+  simp only [gromovProduct_comm, min_def] at h1 h2 h3 h4 ⊢
+  split_ifs at h1 h2 h3 h4 ⊢ <;> linarith
 
 /-- **Hyperbolicity with respect to one base point gives hyperbolicity** (Gromov, *Hyperbolic
 groups*, 1987, Corollary 1.1.B). If `X` is `δ`-hyperbolic with respect to one base point `o`
@@ -102,11 +91,8 @@ distances in `X` are at most `d` and `0 ≤ d`, then `X` is `d`-hyperbolic. -/
 theorem isDeltaHyperbolic_of_forall_dist_le {d : ℝ} (hd : 0 ≤ d)
     (h : ∀ x y : X, dist x y ≤ d) : IsDeltaHyperbolic X d := by
   refine ⟨hd, fun w x y z => ?_⟩
-  have h1 := min_le_left (gromovProduct w x y) (gromovProduct w y z)
-  have h2 := gromovProduct_le_dist_left w x y
-  have h3 := gromovProduct_nonneg w x z
-  have h4 := h w x
-  linarith
+  linarith [min_le_left (gromovProduct w x y) (gromovProduct w y z),
+    gromovProduct_le_dist_left w x y, h w x, gromovProduct_nonneg w x z]
 
 /-- **Hyperbolicity passes to subspaces.** If `f : Y → X` is an isometric embedding and `X` is
 `δ`-hyperbolic, then `Y` is `δ`-hyperbolic. -/
@@ -119,14 +105,7 @@ theorem IsDeltaHyperbolic.of_isometry {Y : Type*} [PseudoMetricSpace Y] {f : Y �
 /-- **The real line is `0`-hyperbolic** (Gromov, *Hyperbolic groups*, 1987, §1.2(a)). -/
 theorem isDeltaHyperbolic_real : IsDeltaHyperbolic ℝ 0 := by
   refine ⟨le_rfl, fun w x y z => ?_⟩
-  simp only [gromovProduct_eq, Real.dist_eq, sub_zero]
-  rcases abs_cases (w - x) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
-  rcases abs_cases (w - y) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-  rcases abs_cases (w - z) with ⟨h3, _⟩ | ⟨h3, _⟩ <;>
-  rcases abs_cases (x - y) with ⟨h4, _⟩ | ⟨h4, _⟩ <;>
-  rcases abs_cases (y - z) with ⟨h5, _⟩ | ⟨h5, _⟩ <;>
-  rcases abs_cases (x - z) with ⟨h6, _⟩ | ⟨h6, _⟩ <;>
-  rw [h1, h2, h3, h4, h5, h6, min_def] <;>
+  simp only [gromovProduct_eq, Real.dist_eq, sub_zero, abs_eq_max_neg, max_def, min_def]
   split_ifs <;> linarith
 
 /-- **The integers are `0`-hyperbolic.** `ℤ` with its usual metric (the simplicial line, a tree)
@@ -163,20 +142,9 @@ theorem IsDeltaHyperbolic.trianglesThin {δ : ℝ} (h : IsDeltaHyperbolic X δ) 
     rw [gromovProduct_eq, hv1, dist_comm z (γ' t), hv2]; ring
   have k1 := h.four_point x (γ t) y (γ' t)
   have k2 := h.four_point x y z (γ' t)
-  rw [e1] at k1
-  rw [e2] at k2
-  have k3 : t - δ ≤ gromovProduct x y (γ' t) := by
-    rcases le_total (gromovProduct x y z) t with a | a
-    · have : gromovProduct x y z = t := le_antisymm a ht
-      rw [this, min_self] at k2; exact k2
-    · rw [min_eq_right a] at k2; exact k2
-  have hδ := h.nonneg
-  have k4 : t - 2 * δ ≤ gromovProduct x (γ t) (γ' t) := by
-    rcases le_total t (gromovProduct x y (γ' t)) with a | a
-    · rw [min_eq_left a] at k1; linarith
-    · rw [min_eq_right a] at k1; linarith
-  rw [gromovProduct_eq, hu1, hv1] at k4
-  linarith
+  rw [e2, min_eq_right ht] at k2
+  rw [e1, min_def, gromovProduct_eq x (γ t) (γ' t), hu1, hv1] at k1
+  split_ifs at k1 <;> linarith [h.nonneg]
 
 /-- **Thin triangles imply hyperbolicity** (compare Gromov, *Hyperbolic groups*, 1987,
 Lemma 6.3.B and Proposition 6.3.C, which give the weaker conclusion `2δ`). If `X` is a geodesic
@@ -195,15 +163,9 @@ theorem isDeltaHyperbolic_of_trianglesThin {δ : ℝ} (hδ : 0 ≤ δ) (hX : IsG
   have htz : t ≤ dist w z := htyz.trans (gromovProduct_le_dist_right _ _ _)
   have d1 := h w x y γx γy hx hy t ht₀ htxy
   have d2 := h w y z γy γz hy hz t ht₀ htyz
-  have d3 := hx.dist_right ht₀ htx
-  have d4 := hz.dist_right ht₀ htz
-  have tri : dist x z ≤ dist x (γx t) + dist (γx t) (γy t) + dist (γy t) (γz t) +
-      dist (γz t) z := by
-    have := dist_triangle4 x (γx t) (γz t) z
-    have := dist_triangle (γx t) (γy t) (γz t)
-    linarith
-  rw [dist_comm x (γx t)] at tri
+  have tri := dist_triangle4 x (γx t) (γz t) z
+  rw [dist_comm x (γx t), hx.dist_right ht₀ htx, hz.dist_right ht₀ htz] at tri
   rw [gromovProduct_eq]
-  linarith
+  linarith [dist_triangle (γx t) (γy t) (γz t)]
 
 end Metric
