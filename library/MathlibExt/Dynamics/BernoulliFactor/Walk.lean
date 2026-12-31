@@ -40,18 +40,13 @@ private lemma layers {m n : ℕ} (hm : m ≤ n) :
 private lemma layers_sub {a b n : ℕ} (ha : a ≤ n) (hb : b ≤ n) :
     (∑ k ∈ range n, if (k < a ∧ ¬ k < b) ∨ (k < b ∧ ¬ k < a) then (1 : ℝ) else 0) =
       |(a : ℝ) - b| := by
-  have aux (u v : ℕ) (hu : u ≤ n) (hv : v ≤ n) (h : v ≤ u) :
-      (∑ k ∈ range n, if (k < u ∧ ¬ k < v) ∨ (k < v ∧ ¬ k < u) then (1 : ℝ) else 0) =
-        |(u : ℝ) - v| := by
-    rw [abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast h)), ← layers hu, ← layers hv,
-      ← sum_sub_distrib]
-    refine sum_congr rfl fun k _ => ?_
-    by_cases h₁ : k < v
-    · simp [h₁, h₁.trans_le h]
-    · simp [h₁]
-  rcases le_total b a with h | h
-  · exact aux a b ha hb h
-  · simpa only [or_comm, abs_sub_comm (b : ℝ) a] using aux b a hb ha h
+  have h : (range n).filter (fun k => (k < a ∧ ¬ k < b) ∨ (k < b ∧ ¬ k < a)) =
+      Ico (min b a) (max b a) := by
+    ext k
+    simp only [mem_filter, mem_range, mem_Ico]
+    omega
+  rw [sum_boole, h, Nat.card_Ico, Nat.cast_sub (min_le_max ..), Nat.cast_max, Nat.cast_min,
+    max_sub_min_eq_abs]
 
 private def energy (F : Finset G) (f : G → ℕ) : ℝ := ∑ g ∈ F, (f g : ℝ) ^ 2
 
@@ -83,16 +78,11 @@ private lemma coarea (f : G → ℕ) (F T : Finset G) (hf : ∀ g, g ∉ F → f
     rw [sum_boole]
     congr 2
     ext g
-    have ht : g ∈ s i • A k ↔ (s i)⁻¹ * g ∈ A k := by
-      rw [← mul_mem_smul_finset_iff (s i) (b := (s i)⁻¹ * g), mul_inv_cancel_left]
-    have hm (a : G) (h : a ∈ A k) : a ∈ F := (mem_filter.mp h).1
-    have sub : g ∈ (s i • A k) ∆ A k → g ∈ T := by
-      intro h
-      rcases mem_symmDiff.mp h with h | h
-      · apply hT i
-        simpa using (mul_mem_smul_finset_iff (s i)).mpr (hm _ (ht.mp h.1))
-      · exact hF (hm _ h.1)
-    rw [mem_filter, ← memA, ← memA, ← ht, ← mem_symmDiff, and_iff_right_of_imp sub]
+    have hA : A k ⊆ F := filter_subset _ _
+    have sub : (s i • A k) ∆ A k ⊆ T := symmDiff_subset_union.trans
+      (union_subset ((smul_finset_subset_smul_finset hA).trans (hT i)) (hA.trans hF))
+    have ht : (s i)⁻¹ * g ∈ A k ↔ g ∈ s i • A k := inv_smul_mem_iff (a := s i) (b := g)
+    rw [mem_filter, ← memA, ← memA, ht, ← mem_symmDiff, and_iff_right_of_imp (@sub g)]
   simp_rw [he]
   rw [sum_comm]
   exact sum_congr rfl fun g _ => by simpa using layers_sub (hn ((s i)⁻¹ * g)) (hn g)
@@ -109,15 +99,10 @@ open Classical in
 private lemma translate_energy (f : G → ℕ) (F T : Finset G) (hf : ∀ g, g ∉ F → f g = 0)
     (a : G) (ha : a • F ⊆ T) :
     ∑ g ∈ T, (f (a⁻¹ * g) : ℝ) ^ 2 = energy F f := by
-  unfold energy
-  symm
-  refine Eq.trans ?_ (sum_subset ha ?_)
-  · refine sum_bijective (a * ·) (Equiv.mulLeft a).bijective
-      (fun g => (mul_mem_smul_finset_iff _).symm) fun g _ => ?_
-    simp
+  rw [← sum_subset ha, smul_finset_def, sum_image (MulAction.injective a).injOn]
+  · simp [energy, smul_eq_mul]
   · intro g _ hg
-    have h : a⁻¹ * g ∉ F := fun h' => hg (by simpa using (mul_mem_smul_finset_iff a).mpr h')
-    simp [hf _ h]
+    simp [hf (a⁻¹ * g) (mt (inv_smul_mem_iff (a := a) (b := g)).mp hg)]
 
 private def Bounded (f : G → ℕ) (v : ℝ) : Prop :=
   ∃ F : Finset G, (∀ g, g ∉ F → f g = 0) ∧ energy F f ≤ v
@@ -143,8 +128,7 @@ private lemma lazy_contracts (s : I → G) (δ : ℝ) (hd : 0 < δ) (hd' : δ < 
   refine ⟨T, fun g hg => ?_, ?_⟩
   · rw [he]
     refine sum_eq_zero fun i _ => ?_
-    have h : (s i)⁻¹ * g ∉ F := fun h' => hg <| hT i <| by
-      simpa using (mul_mem_smul_finset_iff (s i)).mpr h'
+    have h : (s i)⁻¹ * g ∉ F := mt (inv_smul_mem_iff (a := s i) (b := g)).mp (mt (@hT i g) hg)
     simp [hf _ h, hf _ (mt (@hF g) hg)]
   let N : ℝ := Fintype.card I
   let w (i : I) (g : G) := (f ((s i)⁻¹ * g) : ℝ)
@@ -244,62 +228,45 @@ private lemma Contracts.signed (h : Contracts s c) (e : I ≃ I) (he : ∀ i, s 
   unfold energy at hsum
   linarith
 
+/-- In a nonamenable group there is a family of steps with $2^b$ labels for some $b > 0$,
+a contraction factor $0 ≤ c < 1$, and a permutation of the labels that inverts each step. -/
 private lemma base_walk (hna : ¬ IsAmenable G) :
     ∃ (I : Type) (_ : Fintype I) (b : ℕ) (s : I → G) (c : ℝ),
       0 < b ∧ Fintype.card I = 2 ^ b ∧ 0 ≤ c ∧ c < 1 ∧
-        Contracts s c ∧ Contracts (fun i => (s i)⁻¹) c := by
+        Contracts s c ∧ ∃ σ : I ≃ I, ∀ i, s (σ i) = (s i)⁻¹ := by
   classical
   unfold IsAmenable at hna
   push Not at hna
   obtain ⟨K, ε, hε, hK⟩ := hna
-  let L := K ∪ K⁻¹
-  let I := Fin (2 ^ L.card)
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := ↥L) (β := I)
-    (by simpa [I] using (Nat.lt_two_pow_self (n := L.card)).le)
-  let s : I → G := Function.extend e Subtype.val (fun _ => 1)
-  have hs (x : ↥L) : s (e x) = x := e.injective.extend_apply _ _ x
-  let N : ℝ := Fintype.card I
+  let I := Fin (2 ^ K.card)
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := ↥K) (β := I)
+    (by simpa [I] using (Nat.lt_two_pow_self (n := K.card)).le)
+  let u : I → G := Function.extend e Subtype.val (fun _ => 1)
+  let s (i : I × Bool) := if i.2 then u i.1 else (u i.1)⁻¹
+  let N : ℝ := Fintype.card (I × Bool)
   have hn : 0 < N := by simp [N, I]
   let δ := min (1 / 2) (ε / (4 * N))
   have hd : 0 < δ := by unfold δ; positivity
   have hd' : δ < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
-  have hexp (u : I → G) (hu : ∀ x ∈ K, ∃ i, u i = x) (A : Finset G) :
-      4 * N * δ * A.card ≤ ∑ i, (((u i • A) ∆ A).card : ℝ) := by
+  -- Flip the direction bit, leaving the bit that determines whether to stay put unchanged.
+  let flip := Equiv.prodCongr (Equiv.refl I) (Equiv.swap true false)
+  refine ⟨(I × Bool) × Bool, inferInstance, K.card + 2, lazyStep s, Real.sqrt (1 - δ ^ 2),
+    Nat.succ_pos _, by simp [I, pow_succ], Real.sqrt_nonneg _,
+    (Real.sqrt_lt' (by norm_num)).mpr (by nlinarith), lazy_contracts s δ hd hd' ?_,
+    flip.prodCongr (Equiv.refl Bool), ?_⟩
+  · intro A
     rcases A.eq_empty_or_nonempty with rfl | hA
     · simp
     obtain ⟨x, hx, hb⟩ := hK A hA
-    obtain ⟨i, rfl⟩ := hu x hx
+    let i := (e ⟨x, hx⟩, true)
+    have hi : s i = x := e.injective.extend_apply Subtype.val (fun _ => 1) ⟨x, hx⟩
     have hle : 4 * N * δ ≤ ε := (le_div_iff₀' (by positivity : 0 < 4 * N)).mp (min_le_right _ _)
     have hpos : 0 < (A.card : ℝ) := by exact_mod_cast hA.card_pos
+    rw [← hi] at hb
     exact ((mul_le_mul_of_nonneg_right hle hpos.le).trans ((le_div_iff₀ hpos).mp hb)).trans
-      (single_le_sum (f := fun j => (((u j • A) ∆ A).card : ℝ)) (fun _ _ => by positivity)
+      (single_le_sum (f := fun j => (((s j • A) ∆ A).card : ℝ)) (fun _ _ => by positivity)
         (mem_univ i))
-  refine ⟨I × Bool, inferInstance, L.card + 1, lazyStep s, Real.sqrt (1 - δ ^ 2),
-    Nat.succ_pos _, by simp [I, pow_succ], Real.sqrt_nonneg _,
-    (Real.sqrt_lt' (by norm_num)).mpr (by nlinarith), ?_, ?_⟩
-  · exact lazy_contracts s δ hd hd' (hexp _ fun x hx =>
-      ⟨e ⟨x, mem_union_left _ hx⟩, hs ⟨x, mem_union_left _ hx⟩⟩)
-  · have he : (fun i => (lazyStep s i)⁻¹) = lazyStep (fun i => (s i)⁻¹) := by
-      funext i; simp [lazyStep, apply_ite Inv.inv]
-    rw [he]
-    apply lazy_contracts _ δ hd hd' (hexp _ ?_)
-    intro x hx
-    let a : ↥L := ⟨x⁻¹, mem_union_right _ (by simpa)⟩
-    exact ⟨e a, by rw [hs]; simp [a]⟩
-
-private lemma Contracts.inv_pow (h : Contracts (fun i => (s i)⁻¹) c) (n : ℕ) :
-    Contracts (fun p : Fin n → I => (List.ofFn fun i => s (p i)).prod⁻¹) (c ^ n) := by
-  induction n with
-  | zero =>
-    intro f v hv
-    have he : act (fun _ : Fin 0 → I => (1 : G)) f = f := by ext g; simp [act]
-    simpa [he] using hv
-  | succ n ih =>
-    rw [pow_succ]
-    refine (ih.mul h).reindex ((Fin.consEquiv (fun _ : Fin (n + 1) => I)).symm.trans
-      (Equiv.prodComm _ _)) ?_
-    intro p
-    simp [List.ofFn_succ, Fin.tail]
+  · rintro ⟨⟨j, _ | _⟩, b⟩ <;> simp [flip, lazyStep, s, apply_ite Inv.inv]
 
 open Filter
 
@@ -313,29 +280,27 @@ public theorem exists_spread (hna : ¬ IsAmenable G) :
       ∀ n : ℕ, (∑ p : Fin n → Bool × (Fin (b * r) → Fin 2),
         if (List.ofFn fun j => if (p j).1 then w (p j).2 else (w (p j).2)⁻¹).prod = 1
         then (1 : ℝ) else 0) ≤ (2 * 2 ^ (b * r) * (1 / 16) ^ r) ^ n := by
-  obtain ⟨I, hI, b, s, c, hb, hi, hc, hc', hs, hs'⟩ := base_walk hna
-  obtain ⟨k, hk, hk'⟩ := ((eventually_ge_atTop 2).and
+  obtain ⟨I, hI, b, s, c, hb, hi, hc, hc', hs, σ, hσ⟩ := base_walk hna
+  obtain ⟨k, hk, hk'⟩ := ((eventually_ge_atTop 4).and
     ((tendsto_pow_atTop_nhds_zero_of_lt_one hc hc').eventually
       (gt_mem_nhds (show (0 : ℝ) < 1 / 16 by norm_num)))).exists
-  refine ⟨2 * b * k, by nlinarith, fun r => ?_⟩
-  let J := Fin (k * r) → I
-  let S := Fin (2 * b * k * r) → Fin 2
-  let e : S ≃ J × J := Fintype.equivOfCardEq (by
-    simp only [S, J, Fintype.card_fun, Fintype.card_fin, Fintype.card_prod, hi, ← pow_mul,
-      ← pow_add]
-    congr 1; ring)
-  let u (p : J) := (List.ofFn fun i => s (p i)).prod
-  let w (i : S) := u (e i).1 * (u (e i).2)⁻¹
-  let a := c ^ (k * r) * c ^ (k * r)
-  have hw : Contracts w a := ((hs.pow (k * r)).mul (Contracts.inv_pow hs' (k * r))).reindex e
-    (fun _ => rfl)
-  have ha : 0 ≤ a := by unfold a; positivity
-  have hle : a ≤ (1 / 16 : ℝ) ^ r := by
-    rw [show a = (c ^ k * c ^ k) ^ r by rw [mul_pow, ← pow_mul]]
-    apply pow_le_pow_left₀ (by positivity)
-    nlinarith [show 0 ≤ c ^ k by positivity]
-  let swap := (e.trans (Equiv.prodComm J J)).trans e.symm
-  have his (i : S) : w (swap i) = (w i)⁻¹ := by simp [w, swap]
+  refine ⟨b * k, hk.trans (Nat.le_mul_of_pos_left _ hb), fun r => ?_⟩
+  let S := Fin (b * k * r) → Fin 2
+  let e : S ≃ (Fin (k * r) → I) := Fintype.equivOfCardEq (by
+    simp [S, hi, ← pow_mul, mul_assoc])
+  let w (i : S) := (List.ofFn fun j => s (e i j)).prod
+  have hw : Contracts w (c ^ (k * r)) := (hs.pow (k * r)).reindex e (fun _ => rfl)
+  have ha := pow_nonneg hc (k * r)
+  have hle : c ^ (k * r) ≤ (1 / 16 : ℝ) ^ r := by
+    rw [pow_mul]; exact pow_le_pow_left₀ (pow_nonneg hc k) hk'.le _
+  -- Invert a word by reversing its positions and inverting each step.
+  let swap := (e.trans (Equiv.arrowCongr Fin.revPerm σ)).trans e.symm
+  have his (i : S) : w (swap i) = (w i)⁻¹ := by
+    simp only [w, swap, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.arrowCongr_apply,
+      List.prod_inv_reverse, List.map_ofFn]
+    congr 1
+    refine List.ext_getElem (by simp) fun j _ _ => ?_
+    simp [hσ, Fin.rev, Fin.revPerm, Nat.sub_sub, Nat.add_comm 1]
   refine ⟨w, fun g => (hw.atom ha g).trans ?_, fun n =>
     (((hw.signed swap his).pow n).atom (pow_nonneg ha n) 1).trans ?_⟩
   · simp only [S, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat]
