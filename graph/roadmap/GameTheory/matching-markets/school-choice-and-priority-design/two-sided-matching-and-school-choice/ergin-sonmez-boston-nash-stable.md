@@ -8,6 +8,8 @@ Under complete information, the pure-strategy Nash equilibrium outcomes of the p
 
 **Corollary.** Every student weakly prefers her assignment in the student-optimal stable matching, which truthful reporting under student-proposing deferred acceptance achieves, to her assignment in any pure-strategy Nash equilibrium of the Boston game.
 
+**Mixed strategies.** The theorem also holds for mixed equilibria with a certain outcome: a matching is the outcome with probability one of a mixed-strategy Nash equilibrium if and only if it is stable. For the new direction let $\mu$ be such an outcome. A student with an unacceptable assignment would gain by an empty list. Suppose that a student $i$ prefers a school $s$ to $\mu(i)$ and that $s$ has a free seat in $\mu$ or a student of lower priority than $i$. Let $i$ list $s$ first. She is rejected only if at least $q_s$ other students of higher priority list $s$ first too. But then the seats of $s$ in $\mu$ would all belong to such students. So she gets $s$ whatever the others play in this equilibrium, and the deviation pays. Equilibria with a random outcome are not covered.
+
 ## Depends on
 
 - [Boston (immediate acceptance) mechanism](boston-immediate-acceptance.md)

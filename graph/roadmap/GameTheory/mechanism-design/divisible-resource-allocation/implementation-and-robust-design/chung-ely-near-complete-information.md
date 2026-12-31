@@ -14,7 +14,7 @@ $$
 \mu_k\bigl\{(\theta,t):g(\sigma^k(t))=f(\theta)\bigr\}\longrightarrow 1 .
 $$
 
-Existence is part of the requirement, because a mechanism without undominated equilibria, such as a game in which the higher of two announced numbers wins, would satisfy the limit condition for every $f$.
+Existence is part of the requirement, because a mechanism without undominated equilibria, such as a game in which the higher of two announced numbers wins, would satisfy the limit condition for every $f$. The first requirement, implementation under complete information, follows from the two others, if mixed strategies are allowed in both cases or in neither. For let every agent have one type only, and let the state be a fixed $\theta$. This is an $\varepsilon$-perturbation for every $\varepsilon$, and its undominated Bayesian equilibria are the undominated Nash equilibria of $\Gamma$ at $\theta$. So there is one, and along the constant sequence of this perturbation the limit condition says that each of them yields $f(\theta)$. So if undominated Bayesian equilibria are known to exist on all $\varepsilon$-perturbations with small $\varepsilon$, robust implementation is the limit condition alone.
 
 **Theorem (Chung and Ely 2003).** If some mechanism robustly implements $f$ in undominated Bayesian equilibrium in this sense, then $f$ is Maskin monotone: whenever $\{b:f(\theta)\,R_i(\theta)\,b\}\subseteq\{b:f(\theta)\,R_i(\theta')\,b\}$ for every $i$, $f(\theta')=f(\theta)$.
 

@@ -9,6 +9,8 @@ When students may list at most $k$ schools, with $k$ at least two and smaller th
 - for every profile of true preferences, every pure-strategy Nash equilibrium outcome is stable with respect to true preferences and priorities;
 - the priority structure $(\succ,q)$ is Ergin-acyclic.
 
+For $k=1$ mixed strategies can be included: the matchings that are the outcome with probability one of a mixed-strategy Nash equilibrium are exactly the stable ones. The theorem gives one direction. For the other, note that with at most one listed school each, a school $s$ admits its $q_s$ applicants of highest priority. Suppose that in such a matching $s$ has a free seat or a student of lower priority than $i$, and that $i$ prefers $s$ to her assignment. Then, whatever the others play in this equilibrium, fewer than $q_s$ of them apply to $s$ with a higher priority than $i$, so she would get $s$ by listing it. A student with an unacceptable assignment would gain by listing no school.
+
 ## Expansion
 
 - Show that under Ergin-acyclicity any equilibrium outcome with justified envy admits a profitable deviation in which the envious student lists the envied school within her $k$ slots.

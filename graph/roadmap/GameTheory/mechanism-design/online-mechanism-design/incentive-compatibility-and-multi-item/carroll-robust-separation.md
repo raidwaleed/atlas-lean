@@ -28,7 +28,7 @@ None.
 
 ## Expansion
 
-- Separate selling earns $\sum_i R_i^*$ under every coupling, because each good's revenue depends only on its marginal.
+- Separate selling earns $\sum_i R_i^*$ under every coupling, because each good's revenue depends only on its marginal. For the same reason exact maximizers are not needed: if the price of each good $i$ earns at least $R_i^*-\varepsilon/k$, separate sales earn at least $\sum_iR_i^*-\varepsilon$ against every joint distribution. If an indifferent buyer does not buy, prices slightly below the optimal ones achieve this.
 - For an arbitrary mechanism, construct a joint distribution with the given marginals, via a duality argument for the seller's problem, under which the mechanism's revenue is at most $\sum_i R_i^*$.
 - The construction couples the goods so that, in a suitable dual, the buyer's incentive constraints decompose good by good, reducing the bound to the one-good monopoly problem for each marginal.
 

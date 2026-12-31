@@ -20,6 +20,10 @@ $$
 
 **Remark.** It is not enough that $\pi_i(\cdot\mid t_i)$ lies outside the closed convex hull of the beliefs of the types outside each neighborhood of $t_i$. Let $n=2$, let both type sets be $\{0\}\cup\{1/j:j\ge1\}$, let $p$ give mass $2^{-j}$ to $1/j$, and let type $0$ have the belief $p$ and type $1/j$ the belief $\frac j{j+1}p+\frac1{j+1}\delta_{1/j}$. This weaker condition holds, but $p$ is the mixture of the beliefs of the types $1/j$ with the weights $\frac{j+1}3\,2^{-j}$. If $U_i$ is $1$ at the type $1$ and $0$ at all others, the expected charge of type $0$ would have to be at least $\frac13-\varepsilon$, although this type has no rent to give up.
 
+The weaker condition is enough if the beliefs of agent $i$ span a space of finite dimension, in particular if $T_{-i}$ is finite. For let $\mu\ne\delta_{t_i}$ satisfy the displayed equation. Then so does $\mu$ conditioned on the types other than $t_i$. In a space of finite dimension the mean of a probability measure is a convex combination of finitely many points from any given set of measure one. So $\pi_i(\cdot\mid t_i)$ is a convex combination of the beliefs of finitely many other types. These types lie outside some neighborhood of $t_i$, which contradicts the weaker condition.
+
+**Remark.** It does not matter whether the side payments are booked before or after the base mechanism, as long as no agent learns the reports or the amounts before all actions are complete, because utility is quasilinear in money and no limit on payments is assumed. An agent who learned her payment earlier could infer something about the reports of the others and act differently in the base mechanism.
+
 ## Depends on
 
 - [Cremer-McLean spanning condition](cremer-mclean-spanning-condition.md)

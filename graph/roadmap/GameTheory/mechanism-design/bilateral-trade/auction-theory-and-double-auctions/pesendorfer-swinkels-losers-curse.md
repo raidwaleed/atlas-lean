@@ -12,7 +12,7 @@ $$ k_r\to\infty\quad\text{and}\quad n_r-k_r\to\infty. $$
 
 - Characterize the symmetric equilibrium bid as $b(x)=\mathbb E[V\mid X_1=x,\,Y_k=x]$, where $Y_k$ is the $k$-th highest rival signal, so a bidder conditions both on winning and on losing.
 - If $k$ stays bounded, show the winner's curse keeps bids from tracking $V$; if $n-k$ stays bounded, show the loser's curse does the same.
-- When both grow, show that the $(k+1)$-st highest of the $n$ signals, whose owner sets the price, estimates a quantile that identifies $V$, by concentration of the number of signals in the relevant tail also when $k/n$ tends to $0$ or $1$; so the price converges to $V$.
+- When both grow, show that the $(k+1)$-st highest of the $n$ signals, whose owner sets the price, estimates a quantile that identifies $V$, by concentration of the number of signals in the relevant tail also when $k/n$ tends to $0$ or $1$; so the price converges to $V$. One can work with the $k$-th highest signal instead in this step, although it does not set the price. Given $V=v$, consider the probabilities that a signal exceeds the $k$-th and the $(k+1)$-st highest one. They are neighbouring order statistics of $n$ independent uniform variables, so their difference has the mean $\frac1{n+1}$. The tails below and above them have the means $\frac k{n+1}$ and $\frac{n-k}{n+1}$, which are much larger if $k\to\infty$ and $n-k\to\infty$.
 
 ## Depends on
 

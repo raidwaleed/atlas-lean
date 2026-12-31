@@ -12,7 +12,7 @@ $$
 g\bigl(\mathrm{SPE}(\Gamma,\theta)\bigr)=\{f(\theta)\}\qquad\text{for every }\theta\in\Theta .
 $$
 
-**Remark.** The chain in condition C+ witnesses that a state $\phi$ can be distinguished from $\theta$ by a sequence of tests along which some agent's preference reverses; with $\ell=0$ the clause reduces to the familiar reversal used for Maskin monotonicity, and longer chains let a finite-stage mechanism exploit reversals at outcomes other than $f(\theta)$ itself.
+**Remark.** The chain in condition C+ witnesses that a state $\phi$ can be distinguished from $\theta$ by a sequence of tests along which some agent's preference reverses; with $\ell=0$ the clause reduces to the familiar reversal used for Maskin monotonicity, and longer chains let a finite-stage mechanism exploit reversals at outcomes other than $f(\theta)$ itself. Another sufficient condition for $n\ge3$ does without disjoint maximal sets: [condition $\alpha$ of Abreu and Sen](abreu-sen-spe-condition-alpha.md) with bounded chains, together with no veto power relative to the same set $B$. It applies to $f$ as the correspondence with the values $\{f(\theta)\}$.
 
 ## Depends on
 

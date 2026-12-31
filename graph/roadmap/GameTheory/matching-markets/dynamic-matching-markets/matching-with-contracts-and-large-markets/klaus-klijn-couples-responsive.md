@@ -16,6 +16,7 @@ In a finite labor market with single workers, couples and unit-capacity hospital
 - In a pair with which a couple blocks, a job that is unacceptable to the spouse concerned can be replaced by unemployment; if both jobs are unacceptable, the last part of the definition excludes the block.
 - Let $\mu$ be stable for the singles and let $c$ have the jobs $(a,b)$. If $c$ blocks with $(h,h')$, stability gives $a\succeq_mh$ and $b\succeq_wh'$. Weak responsiveness, used for one spouse at a time, then gives $(a,b)\succeq_c(h,h')$, a contradiction, unless $(h,h')=(b,a)$, where neither step is feasible.
 - If $(b,a)\succ_c(a,b)$ and both hospitals prefer it too, let the couple exchange its jobs. The hospitals only gain and nobody else moves, so no single doctor and no other couple gets a new way to block, and this couple has none left either. Each couple exchanges at most once, and the final matching is stable.
+- The exchange is needed only if a couple can prefer $(b,a)$ to $(a,b)$ for two hospitals with $a\succ_mb$ and $b\succ_wa$. If no couple does, every matching that is stable for the singles is stable with the couples too. This is so, for example, if a feasible pair of acceptable jobs that is at least as good for each spouse individually is always at least as good for the couple.
 
 ## Depends on
 

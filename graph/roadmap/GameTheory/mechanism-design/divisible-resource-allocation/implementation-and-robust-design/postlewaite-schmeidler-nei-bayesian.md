@@ -12,6 +12,12 @@ so the types of the other agents determine agent $i$'s type. This holds in parti
 
 **Theorem (special case).** Suppose that $n\ge 3$ and that each agent's own type determines the profile. If a social choice set $F$ satisfies incentive compatibility, closure, Bayesian monotonicity and no veto power at every profile, then $F$ is Bayesian implementable.
 
+**Bayesian no veto power.** This is a condition on whole rules: $F$ contains every SCF $x$ such that, for every $t\in T$, the outcome $x(t)$ maximizes $u_i(\cdot,t)$ over $A$ for at least $n-1$ agents. Write $F(t)=\{x(t):x\in F\}$.
+
+- It follows from no veto power at every profile if $F$ contains every rule $x$ with $x(t)\in F(t)$ for all $t\in T$, as in the theorem, where closure gives this.
+- It implies no veto power at every profile if for every $t\in T$ some outcome is best for at least $n-1$ agents. For then an outcome that is best for $n-1$ agents at one profile can be completed to a rule of this kind.
+- If there is no such outcome at some profile, the condition holds for every $F$ and says nothing.
+
 **Nonexclusive information in general.**
 
 - Nonexclusivity lets a mechanism cross-check each agent's reported type against the reports of the others: a unilateral misreport leads out of $T$, so it is detected whenever the others report truthfully. If some outcome is worst for all agents at every profile, incentive compatibility is therefore no restriction, since the rules can be extended by this outcome outside $T$.

@@ -10,7 +10,7 @@ When bidders' valuations satisfy gross substitutes, an ascending auction reaches
 
 - Use the submodularity of the Lyapunov function, the sum of bidders indirect utilities plus revenue, to show Walrasian prices form a lattice under gross substitutes.
 - Show each auction step decreases the Lyapunov function and never overshoots $\underline p$, generalizing the unit-demand auction.
-- Explain the extra condition under which the minimum prices give Vickrey payoffs, as they do for unit demand by Leonard's theorem, and exhibit the failure under gross substitutes alone. For two goods, a bidder with additive values $2$ each and a unit-demand bidder with value $1$ for either good, the minimum prices $(1,1)$ charge the first bidder $2$, while her Vickrey payment is $1$.
+- Explain the extra condition under which the minimum prices give Vickrey payoffs, as they do for unit demand by Leonard's theorem and if all bidders have additive valuations, and exhibit the failure under gross substitutes alone. If all valuations are additive, every item goes to a bidder with the highest value for it. Its lowest Walrasian price is the highest value among the other bidders, or $0$ if there are none, and this is also what the winner pays for it in the Vickrey auction. For two goods, a bidder with additive values $2$ each and a unit-demand bidder with value $1$ for either good, the minimum prices $(1,1)$ charge the first bidder $2$, while her Vickrey payment is $1$.
 
 ## Depends on
 

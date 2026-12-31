@@ -10,6 +10,8 @@ Bergemann, Morris and Tercieux studied implementation in rationalizable strategi
 
 **Theorem (Bergemann, Morris and Tercieux 2011).** (a) Every rationalizably implementable social choice function satisfies strict Maskin monotonicity. (b) If $n\ge 3$ and $f$ is responsive and satisfies strict Maskin monotonicity and no worst alternative, then $f$ is rationalizably implementable.
 
+**Remark.** Consider the version of strict Maskin monotonicity with a strict inequality at $\theta'$ too, that is, with $u_i(f(\theta),\theta')>u_i(y,\theta')$ in the premise. It asks for less, so it is necessary as well, but by the example above it does not suffice in (b). It does suffice if no value $f(\theta)$ is a best lottery for any agent at any state, because the two versions then agree. For suppose that $y$ is strictly worse than $f(\theta)$ for $i$ at $\theta$ and ties with it at $\theta'$. Mix $y$ with a small probability of a lottery that is better than $f(\theta)$ for $i$ at $\theta'$. The mixture is still worse than $f(\theta)$ at $\theta$, but it is better at $\theta'$. So if the premise with $\ge$ holds, there are no such ties, and the premise with $>$ holds too.
+
 ## Depends on
 
 None.

@@ -8,9 +8,12 @@ A rule for allocating indivisible objects without money is group strategy-proof,
 
 **Remark.** The inheritance must not depend on other departures. Let $A$ own $x$ and $y$, let $B$ own $z$, and let $y$ pass from $A$ to $C$ if $B$ has left by then, and to $D$ otherwise. Let $A$ rank $x$ first, $B$ rank $z$ first, and $C$ and $D$ rank $y$ first. Then $C$ gets $y$. If $B$ puts $x$ above $z$ instead, $A$ leaves alone, $D$ gets $y$ and $B$ still gets $z$, so $B$ and $D$ can manipulate this rule together.
 
+**Agents who may prefer nothing.** Suppose that an agent may also rank receiving nothing above some of the objects. Then serial dictatorship is still group strategy-proof, Pareto efficient and reallocation-proof. Here the agents choose one after the other, in a fixed order, what they like best among the remaining objects and receiving nothing. In terms of ownership, every object passes along the same line of agents, also when an agent leaves with nothing. This is an example and no characterization for such preferences.
+
 ## Expansion
 
 - Show each hierarchical exchange rule is group strategy-proof, efficient and reallocation-proof by the top-trading-cycles argument applied round by round.
+- For serial dictatorship with the option of receiving nothing, let some agents misreport together, and let $i$ be the first agent in the order whose outcome changes. The same objects are left for her as before, so she has misreported, and she now has something worse than her best choice. So if nobody in the group loses, nothing changes. In the same way every other allocation is worse for the first agent whose outcome differs, which gives efficiency. For reallocation-proofness let $i$ choose before $j$. If they swap, $i$ gets something that was available to her when she chose, so she loses unless this is her assignment under truth. By the last condition in the definition, and since $j$ chooses later, she had the same assignment before the swap. So both agents had it, which is possible only if it is nothing, and then $j$ has not gained.
 - Conversely, recover the initial ownership from which agent receives each object when all agents rank it first.
 - Recover the inheritance structure inductively and show the rule must coincide with the associated hierarchical exchange rule.
 

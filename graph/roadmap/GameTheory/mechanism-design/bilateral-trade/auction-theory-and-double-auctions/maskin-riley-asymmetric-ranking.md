@@ -10,7 +10,7 @@ $$ \frac{F_s(x)}{F_s(v)}\leq\frac{F_w(x)}{F_w(v)}. $$
 
 $$ \beta_w(v)\geq\beta_s(v). $$
 
-Consequently, whenever the inequality is strict on a set of values of positive probability, the first-price auction awards the object to the lower-value bidder with positive probability, whereas the second-price auction awards the object to the highest-value bidder whenever that bidder meets the reserve. A positive reserve can still prevent an unrestricted welfare-maximizing sale.
+The inequality is strict at every $v$ in the interior of $I$ with $f_s(v)/F_s(v)>f_w(v)/F_w(v)$; the dominance assumed above gives only $\ge$ for these ratios. Consequently, whenever the inequality is strict on a set of values of positive probability, the first-price auction awards the object to the lower-value bidder with positive probability, whereas the second-price auction awards the object to the highest-value bidder whenever that bidder meets the reserve. A positive reserve can still prevent an unrestricted welfare-maximizing sale.
 
 **Remark.** Maskin and Riley also exhibit classes of distribution pairs, obtained by shifting or stretching a common distribution, under which first-price revenue exceeds second-price revenue, and classes under which the ranking reverses; revenue equivalence fails under asymmetry.
 
@@ -20,6 +20,7 @@ Consequently, whenever the inequality is strict on a set of values of positive p
 - Show that for the continuous representatives on the active interval both bidders share the same lowest and highest equilibrium bids. Optimality holds for almost every value only, so a bid at a single value can be changed freely, and continuity on the set of values at which a bidder bids at least $r$ is no help when that set is a single point: for identical uniform values on $[0,1]$ and $r=2$, let both bid $0$ except at the value $1$, where $w$ bids $2$ and $s$ bids $3$.
 - Use conditional stochastic dominance to rule out a crossing of $\phi_s$ below $\phi_w$, comparing the two differential equations at a putative crossing point, which yields $\phi_s(b)\geq\phi_w(b)$ for all bids $b$.
 - Translate $\phi_s\geq\phi_w$ into $\beta_w(v)\geq\beta_s(v)$ in the interior of $I$.
+- For the strict inequality suppose that $\beta_s(v)=\beta_w(v)=b$ at an interior $v$. Then $\phi_s-\phi_w$ is nonnegative near $b$ and vanishes at $b$, so $\phi_s'(b)=\phi_w'(b)$. But the first-order conditions give $\phi_j'(b)=\frac{F_j(v)}{f_j(v)\,(v-b)}$ for $j=s,w$, and these two numbers are different.
 
 ## Depends on
 
