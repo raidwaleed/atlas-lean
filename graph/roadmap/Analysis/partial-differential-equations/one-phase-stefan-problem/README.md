@@ -2,6 +2,10 @@
 
 - [Neumann similarity solution of the one-phase Stefan problem](neumann-similarity-solution-of-the-one-phase-stefan-problem.md)
 
+## Small Stefan numbers
+
+- [Bounds for the front parameter of the one-phase Stefan problem](small-stefan-number-bounds-for-the-front-parameter.md)
+
 ## Binary alloys
 
 The Neumann problem fixes the melting temperature. In a binary melt, the liquid composition sets the freezing temperature. The first two pages below treat a sharp front; the third describes a region where crystals and liquid coexist.
