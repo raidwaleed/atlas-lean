@@ -4,14 +4,6 @@ Let $d\ge 2$ and $p=(p',p_d)\in(\mathbb C^*)^d$. Write $T(p')$ for the torus $\{
 
 $$\int_{C_-}F(z',w)w^{-r_d-1}\,dw=\int_{C_{\mathrm{off}}}F(z',w)w^{-r_d-1}\,dw.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
-
 ## Sources
 
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, proof of Lemma 10.57, printed pp. 345–346. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=346).
