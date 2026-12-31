@@ -8,21 +8,9 @@ $$
 
 More precisely, every finite family of elements of $E_0$ linearly independent over $E$ remains linearly independent over $E(T)$ inside $L$. The elements $z_j$ need not be algebraically independent, and $T$ can be empty.
 
-## Depends on
+## Informally uses
 
-- [The intermediate field underlying the integral closure](../../extensions-and-closure/relative-algebraic-closure/relative-closure.md)
-- [Degree of a field extension](../../extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
-- [Transcendence basis](../transcendence-bases-and-transcendence-degree/transcendence-basis.md)
-- [Adjoining a subset to the base field](../../extensions-and-closure/generated-subfield.md) specifies $E$ inside $L$ and $E(T)$ inside $L$.
-
-## Proof depends on
-
-- [Finitely many algebraic elements generate a finite extension](../../extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md)
 - [Independence over the relative algebraic closure](../algebraic-independence-over-algebraic-bases/relative-algebraic-closure.md)
-
-## Expansion
-
-Clear the denominators of a finite linear relation over $E(T)$ and compare its polynomial coefficients over $E_0$.
 
 ## Sources
 

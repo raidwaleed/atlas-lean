@@ -4,19 +4,9 @@ Let $L/E$ be any field extension. Write $E_0$ for the subfield of $L$ consisting
 
 In particular the correspondence distinguishes distinct subfields of $L$ even when they are isomorphic as abstract extensions of $E$. No finiteness or separability hypothesis is needed.
 
-## Depends on
-
-- [Subfields containing the image of the base field](../../extensions-and-closure/intermediate-fields-and-adjunction/intermediate-fields-of-an-extension/subfields-containing-the-image-of-the-base-field.md)
-- [The intermediate field underlying the integral closure](../../extensions-and-closure/relative-algebraic-closure/relative-closure.md)
-- [Algebraic extension of fields](../../extensions-and-closure/algebraic-extensions-and-degree/algebraic-extension.md)
-
-## Proof depends on
+## Informally uses
 
 - [The elements algebraic over a subfield form a subfield](../../extensions-and-closure/algebraic-extensions-and-degree/algebraic-elements-form-a-subfield.md)
-
-## Expansion
-
-Use `IntermediateField.lift` along the inclusion and `le_algebraicClosure_iff` to identify its image. Check the two composites on the underlying sets.
 
 ## Sources
 
