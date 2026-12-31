@@ -19,8 +19,13 @@ Here a bar means conjugation in $K$, and divisibility by $v$ refers to the prime
 
 ## Expansion
 
-Separate the criterion for ordinary reduction of a CM curve from the determination of the kernel in the special
-fibre. III §3 uses the étale kernel in the first case and the multiplicative part of order $p^e$ in the second.
+The criterion for ordinary reduction of a CM curve and the determination of the kernel in the special fibre are on
+[Ordinary reduction of a CM elliptic curve at a split prime](ordinary-reduction-of-cm-curves-at-split-primes.md) and
+[Torsion of a CM elliptic curve in the special fibre at a split prime](cm-torsion-in-the-special-fibre-at-split-primes.md).
+III §3 uses the étale kernel in the first case and the multiplicative part of order $p^e$ in the second. A good
+expansion still gives pages to the passage to a finite extension of $H_v$ over which $E$ and $E'$ have good reduction,
+and to the identification of the reduction of the section of $x$ with the point of the special fibre given by the
+reduced isogeny.
 
 ## Depends on
 
@@ -30,6 +35,11 @@ fibre. III §3 uses the étale kernel in the first case and the multiplicative p
 ## Proof depends on
 
 - [Decomposition of rational primes in a quadratic field](../../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for splitting at $p$
+- [Ordinary reduction of a CM elliptic curve at a split prime](ordinary-reduction-of-cm-curves-at-split-primes.md)
+- [Torsion of a CM elliptic curve in the special fibre at a split prime](cm-torsion-in-the-special-fibre-at-split-primes.md),
+  for the kernel type of the $p$-part $E[\mathfrak n+p^e\mathcal O_K]$ of $\ker\phi$
+- [Potential good reduction of abelian varieties with complex multiplication](../../../../AlgebraicGeometry/abelian-varieties/complex-multiplication/good-reduction-of-cm-abelian-varieties.md),
+  for good reduction of $E$ and $E'$ after a finite extension of $H_v$
 
 The CM reduction criterion and the kernel calculation are the inputs in III §3. The annihilator ideal is unchanged
 because $\sigma$ fixes $K$.

@@ -5,6 +5,8 @@ The integral model of $X_0(N)$, intersections of Heegner sections and the local 
 - [The integral moduli model of $X_0(N)$](integral-moduli-model-of-x0-n.md)
 - [Homomorphisms between cyclic isogeny diagrams](homomorphisms-of-cyclic-isogeny-diagrams.md)
 - [Multiplicity of a Heegner point in a Hecke divisor](multiplicity-in-a-hecke-divisor.md)
+- [Ordinary reduction of a CM elliptic curve at a split prime](ordinary-reduction-of-cm-curves-at-split-primes.md)
+- [Torsion of a CM elliptic curve in the special fibre at a split prime](cm-torsion-in-the-special-fibre-at-split-primes.md)
 - [Reduction of Heegner sections at primes dividing the level](reduction-of-heegner-sections-at-the-level.md)
 - [Néron's local symbol as an intersection of Heegner sections](neron-symbol-as-a-heegner-intersection.md)
 - [Components of a Hecke divisor over the unramified base](components-of-a-hecke-divisor.md)
