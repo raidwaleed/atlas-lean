@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -225,73 +226,14 @@ private theorem le_oldestTip {n : ℕ} (a : Fin n → ℝ) (ha : Monotone a) (j 
   change j.val ≤ n - 1
   omega
 
-private theorem sortInterior_spec {m : ℕ} (x : Fin m → ℝ) :
-    Monotone (sortInterior x) ∧ (List.ofFn (sortInterior x)).Perm (List.ofFn x) := by
-  let l := (List.ofFn x).mergeSort fun u v => decide (u ≤ v)
-  have hp : l.Perm (List.ofFn x) := List.mergeSort_perm _ _
-  have hl : l.length = m := hp.length_eq.trans List.length_ofFn
-  have he : List.ofFn (sortInterior x) = l := by
-    apply List.ext_getElem
-    · simp [hl]
-    · intro i hi hj
-      simp only [List.getElem_ofFn, sortInterior]
-      exact List.getD_eq_getElem l 0 hj
-  refine ⟨?_, by rw [he]; exact hp⟩
-  have hs : l.Pairwise (· ≤ ·) := by
-    simpa only [decide_eq_true_eq] using
-      (List.pairwise_mergeSort
-        (le := fun u v : ℝ => decide (u ≤ v))
-        (fun _ _ _ hij hjk => decide_eq_true (le_trans (of_decide_eq_true hij)
-          (of_decide_eq_true hjk)))
-        (fun u v => by simpa using le_total u v) (List.ofFn x))
-  rw [← he, List.pairwise_ofFn] at hs
-  exact fun i j hij => (eq_or_lt_of_le hij).elim (fun h => h ▸ le_rfl) (fun h => hs h)
-
-private theorem sorting_perm_exists {m : ℕ} (x : Fin m → ℝ) :
-    ∃ σ : Equiv.Perm (Fin m), sortInterior x = x ∘ σ := by
-  classical
-  let l := tipOrder x
-  have hp : l.Perm (List.finRange m) := tipOrder_perm x
-  have hl : l.length = m := hp.length_eq.trans List.length_finRange
-  let e : Fin m → Fin m := fun i => l[i.val]'(by simpa only [hl] using i.isLt)
-  have hei : Function.Injective e := by
-    intro i j hij
-    have hd := List.nodup_iff_injective_getElem.mp
-      (hp.nodup_iff.mpr (List.nodup_finRange m))
-    have hi : i.val < l.length := by simpa only [hl] using i.isLt
-    have hj : j.val < l.length := by simpa only [hl] using j.isLt
-    exact Fin.ext (congrArg (Fin.val : Fin l.length → ℕ) (hd (a₁ := ⟨i.val, hi⟩)
-      (a₂ := ⟨j.val, hj⟩) hij))
-  let σ := Equiv.ofBijective e (Finite.injective_iff_bijective.mp hei)
-  have he : x ∘ σ = sortedTips x := by
-    funext i
-    have hi : i.val < l.length := by simpa only [hl] using i.isLt
-    exact congrArg x (List.getD_eq_getElem l i hi).symm
-  refine ⟨σ, List.ofFn_injective ?_⟩
-  apply List.Perm.eq_of_pairwise' (r := (· ≤ ·))
-  · exact List.pairwise_ofFn.mpr fun _ _ h => (sortInterior_spec x).1 h.le
-  · rw [he]
-    exact List.pairwise_ofFn.mpr fun _ _ h => sortedTips_monotone x h.le
-  · exact (sortInterior_spec x).2.trans (Equiv.Perm.ofFn_comp_perm σ x).symm
-
-private theorem sortInterior_comp {m : ℕ} (t : Fin m → ℝ) (ht : Monotone t)
-    (σ : Equiv.Perm (Fin m)) : sortInterior (t ∘ σ) = t := by
-  apply List.ofFn_injective
-  exact List.Perm.eq_of_pairwise' (r := (· ≤ ·))
-    (List.pairwise_ofFn.mpr fun _ _ h => (sortInterior_spec _).1 h.le)
-    (List.pairwise_ofFn.mpr fun _ _ h => ht h.le)
-    ((sortInterior_spec (t ∘ σ)).2.trans (Equiv.Perm.ofFn_comp_perm σ t))
-
-private theorem measurableSet_monotone {m : ℕ} :
-    MeasurableSet {t : Fin m → ℝ | Monotone t} := by
-  rw [show {t : Fin m → ℝ | Monotone t} = ⋂ (i : Fin m) (j : Fin m),
-    {t | i ≤ j → t i ≤ t j} by ext; simp [Monotone]]
-  refine MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_
-  by_cases hij : i ≤ j
-  · simpa only [hij, true_implies] using
-      (measurableSet_le (measurable_pi_apply i) (measurable_pi_apply j) :
-        MeasurableSet {t : Fin m → ℝ | t i ≤ t j})
-  · simp [hij]
+/-- If a permutation `σ` makes `x ∘ σ` monotone, it gives the interior order statistics. -/
+private theorem sortInterior_eq_of_monotone {m : ℕ} {x : Fin m → ℝ} {σ : Equiv.Perm (Fin m)}
+    (hσ : Monotone (x ∘ σ)) : sortInterior x = x ∘ σ := by
+  have he : (List.ofFn x).mergeSort (fun u v => decide (u ≤ v)) = List.ofFn (x ∘ σ) :=
+    ((List.mergeSort_perm _ _).trans (σ.ofFn_comp_perm x).symm).eq_of_pairwise'
+      (List.pairwise_mergeSort' (· ≤ ·) _) hσ.sortedLE_ofFn.pairwise
+  funext i
+  rw [sortInterior, he, List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
 
 private theorem measurable_sortInterior {m : ℕ} : Measurable (sortInterior (m := m)) := by
   classical
@@ -302,17 +244,15 @@ private theorem measurable_sortInterior {m : ℕ} : Measurable (sortInterior (m 
     simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
     constructor
     · intro hx
-      obtain ⟨σ, hσ⟩ := sorting_perm_exists x
-      exact ⟨σ, hσ ▸ (sortInterior_spec x).1, hσ ▸ hx⟩
+      have hm := Tuple.monotone_sort x
+      exact ⟨Tuple.sort x, hm, sortInterior_eq_of_monotone hm ▸ hx⟩
     · rintro ⟨σ, hm, hx⟩
-      have he : x = (x ∘ σ) ∘ σ.symm := by ext i; simp
-      rw [he, sortInterior_comp _ hm]
-      exact hx
+      rwa [sortInterior_eq_of_monotone hm]
   rw [he]
   exact MeasurableSet.iUnion fun σ =>
     let hm : Measurable (fun (x : Fin m → ℝ) => x ∘ σ) :=
       Measurable.of_eval fun i => measurable_pi_apply (σ i)
-    (hm measurableSet_monotone).inter (hm hS)
+    (hm isClosed_monotone.measurableSet).inter (hm hS)
 
 -- Removing the first assigned draw removes exactly one choice at every later rank.
 private theorem card_nested_assignments {α : Type*} [Finite α] :
@@ -714,15 +654,6 @@ private theorem measurable_sortedWeight {n : ℕ} (a : Fin n → ℝ) :
   funext p
   by_cases h : StrictMono p.2 ∧ avoidsTips a p.2 <;> simp [Set.indicator, h]
 
-private theorem sorting_chamber_unique {m : ℕ} {x : Fin m → ℝ} (hx : Function.Injective x)
-    {σ τ : Equiv.Perm (Fin m)} (hσ : Monotone (x ∘ σ)) (hτ : Monotone (x ∘ τ)) : σ = τ := by
-  have hs (ρ : Equiv.Perm (Fin m)) (hρ : Monotone (x ∘ ρ)) : sortInterior x = x ∘ ρ := by
-    have he : x = (x ∘ ρ) ∘ ρ.symm := by ext i; simp
-    calc
-      sortInterior x = sortInterior ((x ∘ ρ) ∘ ρ.symm) := congrArg sortInterior he
-      _ = x ∘ ρ := sortInterior_comp _ hρ _
-  exact Equiv.ext fun i => hx (congrFun ((hs σ hσ).symm.trans (hs τ hτ)) i)
-
 -- Away from ties, the sorting map is a coordinate permutation on each chamber.
 private theorem map_sortInterior_density {n : ℕ} (a : Fin n → ℝ) (r : ℝ) :
     (drawLaw a r).map sortInterior =
@@ -745,8 +676,9 @@ private theorem map_sortInterior_density {n : ℕ} (a : Fin n → ℝ) (r : ℝ)
       (fun x => ∑ σ, F σ x) := by
     filter_upwards [ae_injective_ageVolume (n - 2), ae_avoidsTips_ageVolume (m := n - 2) a]
       with x hx htip
-    obtain ⟨σ, hσ⟩ := sorting_perm_exists x
-    have hm : Monotone (x ∘ σ) := hσ ▸ (sortInterior_spec x).1
+    let σ := Tuple.sort x
+    have hm : Monotone (x ∘ σ) := Tuple.monotone_sort x
+    have hσ := sortInterior_eq_of_monotone hm
     have hc : x ∘ σ ∈ C := by
       refine ⟨?_, fun i j => htip (σ i) j⟩
       intro i j hij
@@ -757,7 +689,7 @@ private theorem map_sortInterior_density {n : ℕ} (a : Fin n → ℝ) (r : ℝ)
       · simp [F, I, hσ, hs, Set.indicator_of_notMem]
     · intro τ _ hne
       have ht : x ∘ τ ∉ C ∩ S := fun ht =>
-        hne (sorting_chamber_unique hx ht.1.1.monotone hm)
+        hne (Equiv.ext fun i => hx (congrFun (Tuple.unique_monotone ht.1.1.monotone hm) i))
       simp [F, I, Set.indicator_of_notMem ht]
     · simp
   rw [drawLaw_density, Measure.map_apply measurable_sortInterior hS,
@@ -864,14 +796,18 @@ private theorem measurable_rootWeight {n : ℕ} {h : ℝ → ℝ} (hm : Measurab
     Measurable (rootWeight h a) :=
   (hm.ennreal_ofReal.div_const _).indicator measurableSet_Ioi
 
+/-- For integrable, everywhere nonnegative `h`, the mass above `oldestTip a` is `rootTail h a`. -/
+private theorem rootTail_mass {n : ℕ} {h : ℝ → ℝ} (a : Fin n → ℝ)
+    (hi : Integrable h volume) (hn : ∀ u, 0 ≤ h u) :
+    (volume.withDensity fun u => ENNReal.ofReal (h u)) (Set.Ioi (oldestTip a)) =
+      ENNReal.ofReal (rootTail h a) := by
+  rw [withDensity_apply _ measurableSet_Ioi, rootTail,
+    ofReal_integral_eq_lintegral_ofReal hi.integrableOn (ae_of_all _ hn)]
+
 private theorem rootLaw_density {n : ℕ} {h : ℝ → ℝ} (a : Fin n → ℝ)
     (hm : Measurable h) (hi : Integrable h volume) (hn : ∀ u, 0 ≤ h u) :
     rootLaw h a = volume.withDensity (rootWeight h a) := by
-  have he : (volume.withDensity fun u => ENNReal.ofReal (h u)) (Set.Ioi (oldestTip a)) =
-      ENNReal.ofReal (rootTail h a) := by
-    rw [withDensity_apply _ measurableSet_Ioi, rootTail,
-      ofReal_integral_eq_lintegral_ofReal hi.integrableOn (ae_of_all _ hn)]
-  rw [rootLaw, ProbabilityTheory.cond, he]
+  rw [rootLaw, ProbabilityTheory.cond, rootTail_mass a hi hn]
   unfold rootWeight
   rw [withDensity_indicator measurableSet_Ioi, restrict_withDensity measurableSet_Ioi,
     ← withDensity_smul _ hm.ennreal_ofReal]
@@ -887,12 +823,8 @@ private theorem rootLaw_probability {n : ℕ} {h : ℝ → ℝ} (a : Fin n → �
     constructor
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hn), h_norm, ENNReal.ofReal_one]
-  have he : (volume.withDensity fun u => ENNReal.ofReal (h u)) (Set.Ioi (oldestTip a)) =
-      ENNReal.ofReal (rootTail h a) := by
-    rw [withDensity_apply _ measurableSet_Ioi, rootTail,
-      ofReal_integral_eq_lintegral_ofReal hi.integrableOn (ae_of_all _ hn)]
   apply cond_isProbabilityMeasure
-  rw [he]
+  rw [rootTail_mass a hi hn]
   exact (ENNReal.ofReal_pos.mpr ht).ne'
 
 private noncomputable def samplingWeight {n : ℕ} (h : ℝ → ℝ) (a : Fin n → ℝ)
@@ -903,6 +835,30 @@ private theorem measurable_samplingWeight {n : ℕ} {h : ℝ → ℝ} (hm : Meas
     Measurable (samplingWeight h a) :=
   ((measurable_rootWeight hm a).comp (measurable_fst.comp measurable_fst)).mul
     (measurable_fixedRootWeight a)
+
+/-- For any tip ages, pairing a root age with its fixed-root law gives a measurable kernel. -/
+private theorem measurable_root_kernel {n : ℕ} (a : Fin n → ℝ) :
+    Measurable (fun r => (fixedRootLaw a r).map (Prod.mk r)) := by
+  let ν := (ageVolume (n - 2)).prod (Measure.count : Measure (RankedHistory n))
+  let W : (ℝ × ((Fin (n - 2) → ℝ) × RankedHistory n)) → ℝ≥0∞ :=
+    fixedRootWeight a ∘ MeasurableEquiv.prodAssoc.symm
+  have hW : Measurable W := (measurable_fixedRootWeight a).comp
+    MeasurableEquiv.prodAssoc.symm.measurable
+  have he (r : ℝ) : fixedRootLaw a r = ν.withDensity (fun p => W (r, p)) := by
+    rw [fixedRootLaw_density]
+    rfl
+  simp_rw [he]
+  exact measurable_pair_kernel hW
+
+/-- For any root function and tip ages, one can pair the root with the fixed-root sample
+before regrouping the ages and history. -/
+private theorem generatedLaw_eq_map_bind {n : ℕ} (h : ℝ → ℝ) (a : Fin n → ℝ) :
+    generatedLaw h a = ((rootLaw h a).bind fun r =>
+      (fixedRootLaw a r).map (Prod.mk r)).map MeasurableEquiv.prodAssoc.symm := by
+  rw [Measure.map_bind (measurable_root_kernel a).aemeasurable
+    MeasurableEquiv.prodAssoc.symm.measurable.aemeasurable]
+  simp_rw [Measure.map_map MeasurableEquiv.prodAssoc.symm.measurable measurable_prodMk_left]
+  rfl
 
 private theorem generatedLaw_density {n : ℕ} {h : ℝ → ℝ} (a : Fin n → ℝ)
     (hm : Measurable h) (hi : Integrable h volume) (hn : ∀ u, 0 ≤ h u) :
@@ -917,11 +873,7 @@ private theorem generatedLaw_density {n : ℕ} {h : ℝ → ℝ} (a : Fin n → 
     measurePreserving_prodAssoc _ _ _
   have he : generatedLaw h a = ((rootLaw h a).bind
       (fun r => (ν.withDensity (fun p => W (r, p))).map (Prod.mk r))).map e.symm := by
-    rw [Measure.map_bind (measurable_pair_kernel hW).aemeasurable e.symm.measurable.aemeasurable]
-    unfold generatedLaw
-    congr 1
-    funext r
-    rw [fixedRootLaw_density, Measure.map_map e.symm.measurable measurable_prodMk_left]
+    simp_rw [generatedLaw_eq_map_bind, fixedRootLaw_density]
     rfl
   rw [he, bind_pair_density _ _ hW, rootLaw_density a hm hi hn,
     prod_withDensity_left (measurable_rootWeight hm a),
@@ -1348,41 +1300,18 @@ private theorem fixedRootLaw_probability {n : ℕ} {a : Fin n → ℝ} (ha : Mon
     change IsProbabilityMeasure (Measure.pi D)
     infer_instance
   let μ := (drawLaw a r).map sortInterior
-  have hμ : IsProbabilityMeasure μ :=
-    (Measure.isProbabilityMeasure_map_iff measurable_sortInterior.aemeasurable).mpr hdraw
   have hgood : ∀ᵐ t ∂μ, feasibleAges a t :=
     ae_map_sortInterior a r fun _ ht => sortedWeight_support ht
-  constructor
-  rw [fixedRootLaw_eq_bind_sorted, Measure.bind_apply MeasurableSet.univ
-    (measurable_fixedRoot_kernel a r).aemeasurable]
-  calc
-    _ = ∫⁻ _t, (1 : ℝ≥0∞) ∂μ := by
-      apply lintegral_congr_ae
-      filter_upwards [hgood] with t ht
-      have := joiningLaw_probability_of_feasible ha (c := (r, t)) hr ht
-      rw [Measure.map_apply measurable_prodMk_left MeasurableSet.univ, Set.preimage_univ,
-        measure_univ]
-    _ = 1 := by simp
+  rw [fixedRootLaw_eq_bind_sorted]
+  apply isProbabilityMeasure_bind (measurable_fixedRoot_kernel a r).aemeasurable
+  filter_upwards [hgood] with t ht
+  have := joiningLaw_probability_of_feasible ha (c := (r, t)) hr ht
+  infer_instance
 
 private theorem generatedLaw_probability {n : ℕ} {h : ℝ → ℝ} (a : Fin n → ℝ)
     (ha : Monotone a) (ha0 : 0 ≤ oldestTip a) (hm : Measurable h) (hi : Integrable h volume)
     (hn : ∀ u, 0 ≤ h u) (h_norm : ∫ u, h u = 1) (ht : 0 < rootTail h a) :
     IsProbabilityMeasure (generatedLaw h a) := by
-  let ν := (ageVolume (n - 2)).prod (Measure.count : Measure (RankedHistory n))
-  let e : RankedClockTree n ≃ᵐ ℝ × ((Fin (n - 2) → ℝ) × RankedHistory n) :=
-    MeasurableEquiv.prodAssoc
-  let W : (ℝ × ((Fin (n - 2) → ℝ) × RankedHistory n)) → ℝ≥0∞ :=
-    fixedRootWeight a ∘ e.symm
-  have hW : Measurable W := (measurable_fixedRootWeight a).comp e.symm.measurable
-  have hk : Measurable (fun r : ℝ =>
-      (fixedRootLaw a r).map (fun p => ((r, p.1), p.2))) := by
-    have hkernel := measurable_pair_kernel (ν := ν) hW
-    have he (r : ℝ) : (fixedRootLaw a r).map (fun p => ((r, p.1), p.2)) =
-        ((ν.withDensity (fun p => W (r, p))).map (Prod.mk r)).map e.symm := by
-      rw [fixedRootLaw_density, Measure.map_map e.symm.measurable measurable_prodMk_left]
-      rfl
-    simp_rw [he]
-    exact (Measure.measurable_map _ e.symm.measurable).comp hkernel
   have := rootLaw_probability a hi hn h_norm ht
   have hroot : ∀ᵐ r ∂rootLaw h a, max 0 (oldestTip a) < r := by
     rw [max_eq_right ha0, rootLaw_density a hm hi hn,
@@ -1390,17 +1319,12 @@ private theorem generatedLaw_probability {n : ℕ} {h : ℝ → ℝ} (a : Fin n 
     exact ae_of_all _ fun r hr => by
       by_contra hlt
       exact hr (Set.indicator_of_notMem hlt _)
-  constructor
-  rw [generatedLaw, Measure.bind_apply MeasurableSet.univ hk.aemeasurable]
-  calc
-    _ = ∫⁻ _r, (1 : ℝ≥0∞) ∂rootLaw h a := by
-      apply lintegral_congr_ae
-      filter_upwards [hroot] with r hr
-      have := fixedRootLaw_probability ha (lt_of_le_of_lt (le_max_right _ _) hr)
-      have hf : Measurable (fun p : (Fin (n - 2) → ℝ) × RankedHistory n => ((r, p.1), p.2)) :=
-        (measurable_const.prodMk measurable_fst).prodMk measurable_snd
-      rw [Measure.map_apply hf MeasurableSet.univ, Set.preimage_univ, measure_univ]
-    _ = 1 := by simp
+  rw [generatedLaw_eq_map_bind, Measure.isProbabilityMeasure_map_iff
+    MeasurableEquiv.prodAssoc.symm.measurable.aemeasurable]
+  apply isProbabilityMeasure_bind (measurable_root_kernel a).aemeasurable
+  filter_upwards [hroot] with r hr
+  have := fixedRootLaw_probability ha (lt_of_le_of_lt (le_max_right _ _) hr)
+  infer_instance
 
 private theorem joiningLaw_extant {n : ℕ} {c : AgeCoordinates n}
     (hc : ∀ i, 0 < mergerAge c i) :
@@ -1441,17 +1365,7 @@ private theorem fixedRootLaw_extant (n : ℕ) (r : ℝ) (hr : 0 < r) :
     · exact ht _
     · exact hr
   rw [fixedRootLaw_eq_bind_sorted, hbind]
-  change μ.bind (fun t => (randomJoining n).map (Prod.mk t)) = μ.prod (randomJoining n)
-  refine Measure.ext fun S hS => ?_
-  have hm : Measurable (fun t : Fin (n - 2) → ℝ => (randomJoining n).map (Prod.mk t)) := by
-    rw [Measure.measurable_measure]
-    intro T hT
-    simp_rw [Measure.map_apply measurable_prodMk_left hT]
-    exact measurable_measure_prodMk_left hT
-  rw [Measure.bind_apply (m := μ) hS hm.aemeasurable, Measure.prod_apply hS]
-  apply lintegral_congr
-  intro t
-  rw [Measure.map_apply measurable_prodMk_left hS]
+  exact (Measure.prod_eq_of_sfinite μ (randomJoining n)).symm
 
 /-- **Uniform clock-tree prior with dated tips.** For `n ≥ 3`, nonnegative sorted labelled
 tip ages, and a measurable, nonnegative, integrable probability density `h` with positive mass
