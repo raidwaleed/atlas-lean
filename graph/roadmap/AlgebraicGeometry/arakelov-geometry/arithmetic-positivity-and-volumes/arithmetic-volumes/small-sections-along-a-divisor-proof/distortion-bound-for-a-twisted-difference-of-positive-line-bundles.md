@@ -1,8 +1,8 @@
 # Distortion bound for a twisted difference of positive line bundles
 
 Let $X$ be a compact complex manifold, every connected component of the same dimension $m$, with a
-probability measure $d\mu$. For a hermitian line bundle $\bar{\mathcal{F}}$ on $X$, the $L^2$ norm
-for $d\mu$ makes $\Gamma(\mathcal{F})$ a Hilbert space, and the *distortion function* of
+probability measure $d\mu$ of full support. For a hermitian line bundle $\bar{\mathcal{F}}$ on $X$, the
+$L^2$ norm for $d\mu$ makes $\Gamma(\mathcal{F})$ a Hilbert space, and the *distortion function* of
 $\bar{\mathcal{F}}$ is
 
 $$b(\bar{\mathcal{F}})(z) = |s_1(z)|^2 + \dots + |s_r(z)|^2$$
@@ -26,9 +26,9 @@ asymptotics of distortion functions of Bouche and Tian (Yuan's Theorem 2.11) for
 give $|s^j(z)|^2 = \dim \Gamma(j\mathcal{M})
 (1 + O(1/j))$ and the same bound for $\lVert s^j \rVert_{\sup}^2$, so $|s^j(z)| / \lVert s^j
 \rVert_{\sup} = 1 + O(1/j)$, whatever the measure. Now use the measure of $\bar{\mathcal{L}}$. Take
-a basis $t_1, \dots, t_r$ of $\Gamma(N\mathcal{L} - j\mathcal{M})$ orthonormal for the $L^2$ norm and
-orthogonal for the norm $\lVert s^j t \rVert_{L^2}$. The sections $s^j t_k$ are orthogonal in
-$\Gamma(N\mathcal{L})$; normalizing them and applying the asymptotics for $N\bar{\mathcal{L}}$
+an $L^2$-orthonormal basis $t_k$ of $\Gamma(N\mathcal{L} - j\mathcal{M})$ diagonalizing the form
+$\langle s^j t,s^j u\rangle_{L^2}$. Omit zero products $s^j t_k$, since then $t_k(z)=0$.
+Normalizing the remaining orthogonal products and applying the asymptotics for $N\bar{\mathcal{L}}$
 bounds $\sum_k |s^j(z) t_k(z)|^2 / \lVert s^j t_k \rVert_{L^2}^2$ by $\dim \Gamma(N\mathcal{L})(1 +
 O(1/N))$. Since $\lVert s^j t_k \rVert_{L^2}^2 \le \lVert s^j \rVert_{\sup}^2 = |s^j(z)|^2 (1 +
 O(1/j))$, this gives $\sum_k |t_k(z)|^2 \le \dim \Gamma(N\mathcal{L}) (1 + O(1/N + 1/j))$, which is
