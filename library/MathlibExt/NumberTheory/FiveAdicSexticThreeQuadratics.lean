@@ -95,19 +95,15 @@ private lemma sqn (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (i) :
   · exact (numNorm (E := E) 5 1 1 (by decide) (by decide)).trans (pow_one _)
   · exact (numNorm (E := E) 5 1 1 (by decide) (by decide)).trans (pow_one _)
 
-omit [NormedAlgebra K E] in
-private lemma ultraRight {x y : E} (h : ‖x‖ < ‖y‖) : ‖x + y‖ = ‖y‖ := by
-  have l := IsUltrametricDist.norm_add_le_max x y; rw [max_eq_right h.le] at l
-  refine le_antisymm l ?_; have m := IsUltrametricDist.norm_add_le_max (x + y) (-x)
-  rw [add_neg_cancel_comm, norm_neg] at m; exact (le_max_iff.mp m).resolve_right h.not_ge
+omit [IsUltrametricDist E] in
+private lemma bbNorm (i : Fin 3) : ‖(bb i : E)‖ = (1 / 5 : ℝ) ^ i.val := by
+  fin_cases i
+  · exact numNorm (E := E) 4289216472001 0 4289216472001 (by decide) (by decide)
+  · exact numNorm (E := E) 416971831370410 1 83394366274082 (by decide) (by decide)
+  · exact numNorm (E := E) 165615082498925 2 6624603299957 (by decide) (by decide)
 
 private lemma size (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (i s) :
     ‖cen u i s‖ ^ 2 = (1 / 5 : ℝ) ^ (vals i) := by
-  have bs : ‖(bb i : E)‖ = (1 / 5 : ℝ) ^ i.val := by
-    fin_cases i
-    · exact numNorm (E := E) 4289216472001 0 4289216472001 (by decide) (by decide)
-    · exact numNorm (E := E) 416971831370410 1 83394366274082 (by decide) (by decide)
-    · exact numNorm (E := E) 165615082498925 2 6624603299957 (by decide) (by decide)
   have as : ‖(aa i : E)‖ ≤ (1 / 5 : ℝ) ^ (i.val + 1) := by
     fin_cases i
     · change ‖(aa 0 : E)‖ ≤ (1 / 5 : ℝ) ^ 1
@@ -123,10 +119,12 @@ private lemma size (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (i s) :
       norm_num
   have uv := sqn u hu i; have un := norm_nonneg (u i)
   have ut : (1 / 5 : ℝ) < ‖u i‖ := by nlinarith
-  have lt : ‖(aa i : E)‖ < ‖(bb i : E)‖ * ‖u i‖ :=
-    as.trans_lt (by rw [bs, pow_succ]; exact mul_lt_mul_of_pos_left ut (by positivity))
-  dsimp only [cen]; have sn : ‖(if s then -(u i) else u i)‖ = ‖u i‖ := by cases s <;> simp
-  rw [ultraRight (by rw [norm_mul, sn]; exact lt), norm_mul, sn, mul_pow, bs, uv]
+  have sn : ‖(if s then -(u i) else u i)‖ = ‖u i‖ := by cases s <;> simp
+  have lt : ‖(aa i : E)‖ < ‖(bb i : E) * (if s then -u i else u i)‖ := by
+    rw [norm_mul, sn, bbNorm]
+    exact as.trans_lt (by rw [pow_succ]; exact mul_lt_mul_of_pos_left ut (by positivity))
+  rw [cen, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm lt.ne, max_eq_right lt.le,
+    norm_mul, sn, mul_pow, bbNorm, uv]
   fin_cases i <;> norm_num [vals]
 
 private lemma errorBound (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (i s) :
@@ -174,16 +172,12 @@ private lemma errorBound (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (
   rw [e, norm_mul, norm_pow,
     show ‖(5 : E)‖ = 1 / 5 from
       (numNorm (E := E) 5 1 1 (by decide) (by decide)).trans (pow_one _)]
-  have sm := IsUltrametricDist.norm_add_le_max (a : E) ((b : E) * v)
-  have hf : ‖(a : E) + (b : E) * v‖ ≤ 1 :=
-    sm.trans
-      (max_le (IsUltrametricDist.norm_natCast_le_one E _)
-        (by
-          rw [norm_mul]
-          exact
-            (mul_le_mul_of_nonneg_right (IsUltrametricDist.norm_natCast_le_one E _)
-                  (norm_nonneg _)).trans
-              (by simpa using hv)))
+  have hf : ‖(a : E) + (b : E) * v‖ ≤ 1 := by
+    refine (IsUltrametricDist.norm_add_le_max ..).trans
+      (max_le (IsUltrametricDist.norm_natCast_le_one E _) ?_)
+    rw [norm_mul]
+    exact (mul_le_of_le_one_left (norm_nonneg v)
+      (IsUltrametricDist.norm_natCast_le_one E b)).trans hv
   change _ < (1 / 125 : ℝ) ^ 6; linarith
 
 private abbrev J :=
@@ -191,8 +185,9 @@ private abbrev J :=
 
 omit [NormedAlgebra K E] in
 private lemma diffSmall {a b : E} (h : ‖a - b‖ < ‖a‖) : ‖b‖ = ‖a‖ := by
-  have hn : ‖-(a - b)‖ < ‖a‖ := by rwa [norm_neg]
-  have e := ultraRight hn; simpa [sub_eq_add_neg, add_comm] using e
+  rw [sub_eq_add_neg] at h
+  simpa only [norm_neg] using
+    (IsUltrametricDist.norm_eq_of_add_norm_lt_max (h.trans_le (le_max_left _ _))).symm
 
 private lemma sizeMin (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (t : J) :
     ε < ‖cen u t.1 t.2‖ := by
@@ -203,55 +198,50 @@ private lemma sizeMin (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (t :
   rw [← h] at bound
   exact lt_of_not_ge (fun bad => bound.not_ge (pow_le_pow_left₀ (norm_nonneg _) bad 2))
 
+omit [NormedAlgebra K E] [IsUltrametricDist E] in
+private lemma index_of_norm_eq {i j : Fin 3} {x y : E}
+    (hx : ‖x‖ ^ 2 = (1 / 5 : ℝ) ^ vals i) (hy : ‖y‖ ^ 2 = (1 / 5 : ℝ) ^ vals j)
+    (eq : ‖x‖ = ‖y‖) : i = j := by
+  rw [eq, hy] at hx
+  fin_cases i <;> fin_cases j <;>
+    first
+    | rfl
+    | norm_num [vals] at hx
+
 private lemma sepC (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) {a b : J}
     (ne : a ≠ b) : ε ≤ ‖cen u a.1 a.2 - cen u b.1 b.2‖ := by
   rcases a with ⟨i, s⟩; rcases b with ⟨j, t⟩; by_contra! small
   have eq := diffSmall (small.trans (sizeMin u hu (i, s)))
-  have sv := congrArg (fun y : ℝ => y ^ 2) eq
-  change ‖cen u j t‖ ^ 2 = ‖cen u i s‖ ^ 2 at sv; rw [size u hu, size u hu] at sv
-  have ij : i = j := by
-    fin_cases i <;> fin_cases j <;>
-      first
-      | rfl
-      | norm_num [vals] at sv
+  have ij := index_of_norm_eq (size u hu i s) (size u hu j t) eq.symm
   subst j
-  have bs : ‖(bb i : E)‖ = (1 / 5 : ℝ) ^ i.val := by
-    fin_cases i
-    · exact numNorm (E := E) 4289216472001 0 4289216472001 (by decide) (by decide)
-    · exact numNorm (E := E) 416971831370410 1 83394366274082 (by decide) (by decide)
-    · exact numNorm (E := E) 165615082498925 2 6624603299957 (by decide) (by decide)
   have twice : ‖(2 : E)‖ = 1 := numNorm (E := E) 2 0 2 (by decide) (by decide)
   have low : (1 / 5 : ℝ) < ‖u i‖ := by nlinarith [sqn u hu i, norm_nonneg (u i)]
   have pp : (1 / 25 : ℝ) ≤ (1 / 5 : ℝ) ^ i.val := by fin_cases i <;> norm_num
   have gt : ε < ‖(2 : E) * (bb i : E) * u i‖ := by
-    rw [norm_mul, norm_mul, twice, one_mul, bs]
+    rw [norm_mul, norm_mul, twice, one_mul, bbNorm]
     exact
       lt_of_lt_of_le (show ε < 1 / 25 * ‖u i‖ by dsimp [ε]; linarith)
         (mul_le_mul_of_nonneg_right pp (norm_nonneg _))
+  have far : ε < ‖cen u i false - cen u i true‖ := by
+    dsimp [cen]
+    rw [add_sub_add_left_eq_sub, mul_neg, sub_neg_eq_add, ← two_mul, ← mul_assoc]
+    exact gt
   cases s <;> cases t <;> try exact ne rfl
-  · dsimp [cen] at small
-    rw [show (aa i : E) + bb i * u i - ((aa i : E) + bb i * (-u i)) = 2 * (bb i : E) * u i
-        by
-    ring] at small
-    exact gt.not_ge small.le
-  · dsimp [cen] at small
-    rw [show
-        (aa i : E) + bb i * (-u i) - ((aa i : E) + bb i * u i) = -(2 * (bb i : E) * u i)
-        by ring,
-      norm_neg] at small
-    exact gt.not_ge small.le
+  · exact far.not_ge small.le
+  · rw [norm_sub_rev] at small
+    exact far.not_ge small.le
 
-omit [NormedAlgebra K E] [IsUltrametricDist E] in
-private lemma prodBound (l : Multiset E) (c : E) (h : ∀ x ∈ l, ε ≤ ‖c - x‖) :
-    ε ^ l.card ≤ ‖(l.map (c - ·)).prod‖ := by
-  induction l using Multiset.induction_on with
-  | empty => simp
-  | cons x s ih =>
-    simp only [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons, norm_mul,
-      pow_succ']
-    exact
-      mul_le_mul (h _ (Multiset.mem_cons_self ..))
-        (ih fun y hy => h y (Multiset.mem_cons_of_mem hy)) (by positivity) (norm_nonneg _)
+omit [NormedAlgebra K E] in
+private lemma near_trans {x y z : E} (h : ‖x - y‖ < ε) (h' : ‖y - z‖ < ε) : ‖x - z‖ < ε := by
+  have t := IsUltrametricDist.norm_add_le_max (x - y) (y - z)
+  rw [sub_add_sub_cancel] at t
+  exact t.trans_lt (max_lt h h')
+
+omit [IsUltrametricDist E] in
+private lemma radicalConj (g : Gal(E/K)) {v : E} {n : ℕ} (hv : v ^ 2 = (n : E)) :
+    g v = v ∨ g v = -v := by
+  apply sq_eq_sq_iff_eq_or_eq_neg.mp
+  rw [← map_pow, hv, map_natCast]
 
 variable [IsAlgClosed E] [Algebra.IsAlgebraic K E]
 
@@ -264,17 +254,20 @@ private lemma matchRoots (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) :
     by_contra! no
     have all (x) (hx : x ∈ f.roots) : ε ≤ ‖centers t - x‖ :=
       no ⟨x, by simpa [rootSet, aroots] using hx⟩
-    have bound := prodBound f.roots (centers t) all
+    have bound : ε ^ f.roots.card ≤ ‖(f.roots.map (centers t - ·)).prod‖ := by
+      rw [Multiset.norm_prod_map]
+      simpa only [Multiset.map_const', Multiset.prod_replicate] using
+        Multiset.prod_map_le_prod_map₀ (fun _ => ε) (fun x => ‖centers t - x‖)
+          (fun _ _ => by positivity) all
     rw [← (IsAlgClosed.splits f).eval_eq_prod_roots_of_monic (mon E), ←
       (IsAlgClosed.splits f).natDegree_eq_card_roots, degreeF] at bound
     exact (errorBound u hu t.1 t.2).not_ge bound
   choose b near using ex
   have inj : Function.Injective b := by
     intro i j eq; by_contra neq
-    have h :=
-      IsUltrametricDist.norm_add_le_max (centers i - (b i).val) ((b j).val - centers j)
-    rw [eq, sub_add_sub_cancel, norm_sub_rev (b j).val] at h
-    exact (sepC u hu neq).not_gt (h.trans_lt (max_lt (eq ▸ near i) (near j)))
+    have hi := near i
+    rw [eq] at hi
+    exact (sepC u hu neq).not_gt (near_trans hi ((norm_sub_rev ..).trans_lt (near j)))
   have n : Nat.card J = 6 := by simp [J]
   have le : Nat.card (f.rootSet E) ≤ Nat.card J := by
     rw [n, ← degreeF E]
@@ -319,26 +312,18 @@ private lemma dquad (i : Fin 3) (v : E) (hv : v ^ 2 = (rad i : E)) :
 omit [IsUltrametricDist E] [IsAlgClosed E] [Algebra.IsAlgebraic K E] in
 private lemma centerConj (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E)) (g : Gal(E/K))
     (i s) : ∃ t, g (cen u i s) = cen u i t := by
-  have h : (g (u i)) ^ 2 = (u i) ^ 2 := by rw [← map_pow, hu, map_natCast]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h | h
+  rcases radicalConj g (hu i) with h | h
   · exact ⟨s, by cases s <;> simp [cen, h]⟩
   · exact ⟨!s, by cases s <;> simp [cen, h]⟩
 
 omit [IsUltrametricDist E] [IsAlgClosed E] [Algebra.IsAlgebraic K E] in
 private lemma radicalField (u : Fin 3 → E) (i : Fin 3) : K⟮cen u i false⟯ = K⟮u i⟯ := by
   have ch : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  let L := K⟮cen u i false⟯; have nz : (bb i : E) ≠ 0 := by fin_cases i <;> norm_num [bb]
-  apply le_antisymm
-  · apply adjoin_simple_le_iff.mpr; change (aa i : E) + (bb i : E) * u i ∈ K⟮u i⟯
-    exact
-      add_mem (IntermediateField.natCast_mem ..)
-        (mul_mem (IntermediateField.natCast_mem ..) (mem_adjoin_simple_self K _))
-  · apply adjoin_simple_le_iff.mpr
-    have eq : u i = (cen u i false - aa i) / bb i := by dsimp [cen]; field_simp; ring
-    rw [eq]
-    exact
-      L.div_mem (L.sub_mem (mem_adjoin_simple_self K _) (L.natCast_mem _))
-        (L.natCast_mem _)
+  have nz : (bb i : E) ≠ 0 := by fin_cases i <;> norm_num [bb]
+  have nzK : (bb i : K) ≠ 0 := fun h => nz (by simpa using congrArg (algebraMap K E) h)
+  dsimp [cen]
+  rw [add_comm, mul_comm, ← map_natCast (algebraMap K E) (aa i), adjoin_simple_add_algebraMap,
+    ← map_natCast (algebraMap K E) (bb i), adjoin_simple_mul_algebraMap _ _ nzK]
 
 omit [IsUltrametricDist E] in
 private lemma conjNorm {x y : E} (e : IsConjRoot K x y) : ‖x‖ = ‖y‖ := by
@@ -361,14 +346,10 @@ private lemma localFactors (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E))
   obtain ⟨b, near⟩ := matchRoots u hu; let a (t : J) := cen u t.1 t.2
   let y (t : J) := (b t).val
   have yn (t) : ‖a t - y t‖ < ε := near t
-  have tri {x y z : E} (h : ‖x - y‖ < ε) (h' : ‖y - z‖ < ε) : ‖x - z‖ < ε := by
-    have t := IsUltrametricDist.norm_add_le_max (x - y) (y - z)
-    rw [sub_add_sub_cancel] at t; exact t.trans_lt (max_lt h h')
   have sy (t t' : J) (e : t ≠ t') : ε ≤ ‖y t - y t'‖ := by
     by_contra! lt
-    exact
-      (sepC u hu e).not_gt
-        (tri (tri (yn t) lt) (by simpa only [norm_sub_rev] using yn t'))
+    exact (sepC u hu e).not_gt
+      (near_trans (near_trans (yn t) lt) ((norm_sub_rev ..).trans_lt (yn t')))
   have vy (t) : ‖y t‖ = ‖a t‖ := diffSmall ((yn t).trans (sizeMin u hu t))
   have root (t) : aeval (y t) (F K) = 0 := by
     have h := (mem_rootSet.mp (b t).prop).2
@@ -397,14 +378,7 @@ private lemma localFactors (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E))
     rw [vy]; exact size u hu i false
   have inj : Function.Injective f := by
     intro i j e
-    have en :=
-      congrArg (fun r : ℝ => r ^ 2)
-        (conjNorm (isConjRoot_def.mpr e : IsConjRoot K (z i) (z j)))
-    change ‖z i‖ ^ 2 = ‖z j‖ ^ 2 at en; rw [sz, sz] at en
-    fin_cases i <;> fin_cases j <;>
-      first
-      | rfl
-      | norm_num [vals] at en
+    exact index_of_norm_eq (sz i) (sz j) (conjNorm (isConjRoot_def.mpr e))
   have cop (i j : Fin 3) (ij : i ≠ j) : IsCoprime (f i) (f j) := by
     apply (minpoly.irreducible (int i)).coprime_iff_not_dvd.mpr; intro d; apply ij
     apply inj
@@ -425,22 +399,16 @@ private lemma localFactors (u : Fin 3 → E) (hu : ∀ i, u i ^ 2 = (rad i : E))
       ?_⟩
   intro i; refine ⟨minpoly.monic (int i), minpoly.irreducible (int i), dg i, ?_⟩
   intro x hx
-  have hc :=
-    (isConjRoot_iff_mem_minpoly_rootSet (int i)).mpr
-      (mem_rootSet.mpr ⟨(minpoly.monic (int i)).ne_zero, hx⟩)
+  have hc := (isConjRoot_iff_aeval_eq_zero (int i)).mpr hx
   refine ⟨by rw [← conjNorm hc]; exact sz i, ?_⟩
   obtain ⟨g, hg⟩ := isConjRoot_iff_exists_algEquiv.mp hc.symm
   have e := congrArg (IntermediateField.map g.toAlgHom) (fld i)
   simp only [adjoin_map, Set.image_singleton, AlgEquiv.coe_toAlgHom, hg] at e
-  have q : (g (u i)) ^ 2 = (u i) ^ 2 := by rw [← map_pow, hu, map_natCast]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp q with h | h
+  rcases radicalConj g (hu i) with h | h
   · simpa only [h] using e
   · rw [h] at e
-    refine
-      e.trans
-        (le_antisymm (adjoin_simple_le_iff.mpr (neg_mem (mem_adjoin_simple_self K _)))
-          (adjoin_simple_le_iff.mpr ?_))
-    simpa only [neg_neg] using (K⟮-u i⟯).neg_mem (mem_adjoin_simple_self K (-u i))
+    apply e.trans
+    simpa using adjoin_simple_mul_algebraMap (u i) (-1 : K) (neg_ne_zero.mpr one_ne_zero)
 
 /-- **The sextic of Milne's Exercise 7-8(b), Eisenstein at $3$, splits over $\mathbb Q_5$ into three
 ramified quadratics.** The polynomial $X^6+15X^5+15X^4+1875X^3+1875X^2+5859375X+5859375$ is
