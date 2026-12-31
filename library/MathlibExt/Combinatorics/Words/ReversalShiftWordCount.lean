@@ -307,19 +307,11 @@ def coordWord (w : Word) : List EdgeCoord := w.map edgeCoord
 
 @[simp] lemma map_edgeValue_coordWord (w : Word) :
     (coordWord w).map edgeValue = w := by
-  induction w with
-  | nil => rfl
-  | cons x xs ih =>
-      change edgeValue (edgeCoord x) :: (coordWord xs).map edgeValue = x :: xs
-      simp [ih]
+  simp [coordWord, Function.comp_def]
 
 @[simp] lemma coordWord_map_edgeValue (w : List EdgeCoord) :
     coordWord (w.map edgeValue) = w := by
-  induction w with
-  | nil => rfl
-  | cons x xs ih =>
-      change edgeCoord (edgeValue x) :: coordWord (xs.map edgeValue) = x :: xs
-      simp [ih]
+  simp [coordWord, Function.comp_def]
 
 @[simp] lemma edgeValue_coordLeft (q : EdgeCoord) :
     edgeValue (coordLeft q) = leftChild (edgeValue q) := by
@@ -723,24 +715,8 @@ lemma XWord.endpoints {w : Word} (hw : XWord w) :
         rcases ihv with ⟨hvf | hvf, hvl | hvl⟩ <;>
         simp_all [r, List.head?_append, List.getLast?_append]
 
-lemma coordWord_injective : Function.Injective coordWord := by
-  intro u
-  induction u with
-  | nil =>
-      intro v h
-      cases v <;> simp_all [coordWord]
-  | cons x u ih =>
-      intro v h
-      cases v with
-      | nil => simp [coordWord] at h
-      | cons y v =>
-          simp only [coordWord, List.map_cons, List.cons.injEq] at h
-          obtain ⟨hxy, huv⟩ := h
-          have : x = y := by
-            have := congrArg edgeValue hxy
-            simpa using this
-          subst y
-          rw [ih huv]
+lemma coordWord_injective : Function.Injective coordWord :=
+  Function.LeftInverse.injective map_edgeValue_coordWord
 
 lemma XWord.coord_endpoints {w : Word} (hw : XWord w) :
     ((coordWord w).head? = some (0, true) ∨
@@ -948,36 +924,16 @@ lemma rightIndex_last_bitsToCoords (k : ℤ) (m : ℕ) (b : List Bool)
     (hlen : b.length = 2 * m + 1) :
     (bitsToCoords k b).getLast?.map rightIndex =
       some (k + (m : ℤ) - (b.count true : ℤ)) := by
-  induction m generalizing k b with
-  | zero =>
-      have hb : ∃ e, b = [e] := by
-        cases b with
-        | nil => simp at hlen
-        | cons e t =>
-            cases t with
-            | nil => exact ⟨e, rfl⟩
-            | cons f t => simp at hlen
-      obtain ⟨e, rfl⟩ := hb
+  induction b using List.twoStepInduction generalizing k m with
+  | nil => simp at hlen
+  | singleton e =>
+      obtain rfl : m = 0 := by simpa using hlen
       cases e <;> simp [bitsToCoords, rightIndex]
-  | succ m ih =>
-      cases b with
-      | nil => simp at hlen
-      | cons e t =>
-          cases t with
-          | nil => simp at hlen
-          | cons y cs =>
-              have hcs : cs.length = 2 * m + 1 := by simp at hlen ⊢; omega
-              cases cs with
-              | nil => simp at hcs
-              | cons f ds =>
-                  rw [bitsToCoords_cons]
-                  have hne : bitsToCoords (bitStep k e y) (f :: ds) ≠ [] := by
-                    rw [bitsToCoords_cons]
-                    simp
-                  rw [List.getLast?_cons_of_ne_nil hne]
-                  rw [ih (bitStep k e y) (f :: ds) hcs]
-                  cases e <;> cases y <;> simp [bitStep]
-                  all_goals omega
+  | cons_cons e y b ih =>
+      simp only [List.length_cons] at hlen
+      have hne : bitsToCoords (bitStep k e y) b ≠ [] := by cases b <;> simp at hlen ⊢
+      rw [bitsToCoords_cons, List.getLast?_cons_of_ne_nil hne, ih _ (m - 1) (by omega)]
+      cases e <;> cases y <;> simp [bitStep] <;> omega
 
 
 
@@ -1019,29 +975,15 @@ lemma coordMovementBit_bitStep (k : ℤ) (e y f : Bool) :
 
 lemma coordsToBits_bitsToCoords (k : ℤ) (m : ℕ) (b : List Bool)
     (hlen : b.length = 2 * m + 1) : coordsToBits (bitsToCoords k b) = b := by
-  induction m generalizing k b with
-  | zero =>
+  induction b using List.twoStepInduction generalizing k m with
+  | nil => rfl
+  | singleton e => rfl
+  | cons_cons e y b ih =>
       cases b with
       | nil => simp at hlen
-      | cons e t =>
-          cases t with
-          | nil => simp [bitsToCoords, coordsToBits]
-          | cons y t => simp at hlen
-  | succ m ih =>
-      cases b with
-      | nil => simp at hlen
-      | cons e t =>
-          cases t with
-          | nil => simp at hlen
-          | cons y cs =>
-              have hcs : cs.length = 2 * m + 1 := by simp at hlen ⊢; omega
-              cases cs with
-              | nil => simp at hcs
-              | cons f ds =>
-                  simp only [bitsToCoords_cons, coordsToBits,
-                    coordMovementBit_bitStep]
-                  rw [← bitsToCoords_cons]
-                  rw [ih (bitStep k e y) (f :: ds) hcs]
+      | cons f b =>
+          simp only [bitsToCoords_cons, coordsToBits, coordMovementBit_bitStep]
+          rw [← bitsToCoords_cons, ih _ (m - 1) (by simp at hlen ⊢; omega)]
 
 lemma bitsToCoords_coordsToBits {w : List EdgeCoord} (hw : CoordPath w) :
     bitsToCoords ((w.head?.map Prod.fst).getD 0) (coordsToBits w) = w := by
@@ -3150,17 +3092,8 @@ lemma rightSide_end_before_rootLevel {root q r : EdgeCoord}
     simp [CoordRightSide, CoordAdjacent, rightIndex, coordRight] at * <;> omega
 
 lemma split_first_eq {a : EdgeCoord} {w : List EdgeCoord} (ha : a ∈ w) :
-    ∃ L t, w = L ++ a :: t ∧ a ∉ L := by
-  induction w with
-  | nil => simp at ha
-  | cons q w ih =>
-      by_cases hq : q = a
-      · subst q
-        exact ⟨[], w, rfl, by simp⟩
-      · have haw : a ∈ w := (List.mem_cons.mp ha).resolve_left (Ne.symm hq)
-        rcases ih haw with ⟨L, t, heq, hnot⟩
-        exact ⟨q :: L, t, by simp [heq], by
-          simpa only [List.mem_cons, not_or] using And.intro (Ne.symm hq) hnot⟩
+    ∃ L t, w = L ++ a :: t ∧ a ∉ L :=
+  List.eq_append_cons_of_mem ha
 
 lemma split_first_fst (k : ℤ) (w : List EdgeCoord) :
     ∃ R v, w = R ++ v ∧ (∀ q ∈ R, q.1 ≠ k) ∧
@@ -3177,47 +3110,19 @@ lemma leftSide_chain {root q : EdgeCoord} {w : List EdgeCoord}
     (hc : List.IsChain CoordAdjacent (q :: w))
     (hq : CoordLeftSide root q) (havoid : root ∉ q :: w) :
     ∀ z ∈ q :: w, CoordLeftSide root z := by
-  induction w generalizing q with
-  | nil => simpa using hq
-  | cons r s ih =>
-      rw [List.isChain_cons] at hc
-      have hqr : CoordAdjacent q r := by simpa using hc.1 r rfl
-      have hqn : q ≠ root := by
-        intro he
-        subst q
-        exact havoid (by simp)
-      have hrn : r ≠ root := by
-        intro he
-        subst r
-        exact havoid (by simp)
-      have hr := leftSide_step hq hqn hrn hqr
-      intro z hz
-      simp only [List.mem_cons] at hz
-      rcases hz with hz | hz
-      · subst z
-        exact hq
-      · exact ih hc.2 hr (fun hmem => havoid (List.mem_cons_of_mem q hmem))
-          z (by simpa only [List.mem_cons] using hz)
+  have hc' : List.IsChain (fun x y => CoordAdjacent x y ∧ x ≠ root ∧ y ≠ root) (q :: w) :=
+    hc.imp_of_mem_imp fun _ _ hx hy h =>
+      ⟨h, ne_of_mem_of_not_mem hx havoid, ne_of_mem_of_not_mem hy havoid⟩
+  exact hc'.induction _ _ (fun _ _ h hx => leftSide_step hx h.2.1 h.2.2 h.1) fun _ => hq
 
 lemma rightSide_chain {root q : EdgeCoord} {w : List EdgeCoord}
     (hc : List.IsChain CoordAdjacent (q :: w))
     (hq : CoordRightSide root q)
     (havoid : ∀ z ∈ q :: w, z.1 ≠ root.1) :
     ∀ z ∈ q :: w, CoordRightSide root z := by
-  induction w generalizing q with
-  | nil => simpa using hq
-  | cons r s ih =>
-      rw [List.isChain_cons] at hc
-      have hqr : CoordAdjacent q r := by simpa using hc.1 r rfl
-      have hr := rightSide_step hq (havoid r (by simp)) hqr
-      intro z hz
-      simp only [List.mem_cons] at hz
-      rcases hz with hz | hz
-      · subst z
-        exact hq
-      · exact ih hc.2 hr
-          (fun y hy => havoid y (List.mem_cons_of_mem q hy)) z
-          (by simpa only [List.mem_cons] using hz)
+  have hc' : List.IsChain (fun x y => CoordAdjacent x y ∧ y.1 ≠ root.1) (q :: w) :=
+    hc.imp_of_mem_imp fun _ y _ hy h => ⟨h, havoid y hy⟩
+  exact hc'.induction _ _ (fun _ _ h hx => rightSide_step hx h.2 h.1) fun _ => hq
 
 lemma CoordPath.leftSide_of_avoids {root : EdgeCoord} {w : List EdgeCoord}
     (hp : CoordPath w) (hhead : w.head? = some (coordLeft root))
