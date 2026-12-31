@@ -19,11 +19,6 @@ A *timed Büchi automaton* is a timed transition table together with a set $F \s
 accepting when $\inf(r) \cap F \ne \emptyset$, and the automaton accepts the timed language $L(\mathcal{A})$ of the timed words
 over which it has an accepting run. A timed language is *timed regular* if it is accepted by some timed Büchi automaton.
 
-## Depends on
-
-- [Timed word](timed-words/timed-word.md)
-- [Timed language](timed-words/timed-language.md)
-
 ## Sources
 
 - R. Alur and D. L. Dill, "A theory of timed automata", *Theoretical Computer Science* 126(2):183–235, 1994: Definition 3.6 (clock constraints and clock interpretations), Definition 3.7 (timed transition tables), Definition 3.8 (runs), Definition 3.10 (timed Büchi automata) and Definition 3.11 (timed regular languages).
