@@ -12,9 +12,17 @@ over $\Sigma \cup \{c\}$. Call a system over a signature *terminating* when its 
 
 ## Remarks
 
-The source states: "step a) If there is a non-constant ground term $u$ that is a proper subterm of a left-hand side of a rule in $R$, then create a new constant $c$, replace all occurrences of $u$ in the left-hand sides of the rules of $R$ by $c$, and add the rule $u \to c$ to $R$. Formally, the new TRS $R'$ is $\{u \to c\} \cup \{\mathrm{NF}_{u \to c}(l) \to r \mid (l \to r) \in R\}$." (p. 6), where "When there is a unique normal form reachable from a given term $t$ using $R$, it is denoted by $\mathrm{NF}_R(t)$. When $R$ is singleton, say $R = \{l \to r\}$, then $\mathrm{NF}_R(t)$ will also be written as $\mathrm{NF}_{l \to r}(t)$." (p. 4).
+The source writes $\mathrm{NF}_{u \to c}(l)$ for $l[u := c]$ (step a), p. 6), where $\mathrm{NF}_R(t)$ is the normal form that $t$ reaches under $R$ if there is only one, and $\mathrm{NF}_{l \to r}(t)$ the same for the single rule $l \to r$ (p. 4). Both are the same term: $c$ does not occur in $u$, so replacing $u$ by $c$ never creates a new occurrence of $u$.
 
-The source's claims beyond the statement above. "**Lemma 3.2.** *Let $R$ be a TRS. Let $E$ be a permutative theory. Let $R'$ be obtained from $R$ by applying step a). Then, $R/E$ is (innermost) terminating if and only if $R'/E$ is (innermost) terminating.*" (p. 6), with "Given a TRS $R$ and a set of equations $E$, a term $s$ rewrites into a term $t$ with $R$ modulo $E$ in one step, denoted $s \to_{R/E} t$, if $s \to_E^* \to_R \to_E^* t$ holds." and "When $E$ contains just permutative rules we say that $E$ is a permutative theory." (p. 4). The page states the lemma for the empty theory $E$, for which $\to_{R/E}$ is $\to_R$, the case the source uses for flat systems: "Combining Theorem 8.1 with Lemmas 3.2 and 3.3, we have the following result." (p. 19).
+The source's claims beyond the statement above. Lemma 3.2 (p. 6) is more general. It is about rewriting modulo a permutative theory $E$, a set of permutative rules only. There $s \to_{R/E} t$ means $s \to_E^* \to_R \to_E^* t$: one step with $R$, with any number of steps with $E$ before and after it (p. 4). The lemma says that $R/E$ is terminating if and only if $R'/E$ is, and the same for innermost termination. For innermost termination, the statement as given here does not hold without a further assumption, as the example below shows. Whether the source makes such an assumption elsewhere has not been checked. This page has the case of the empty theory $E$, for which $\to_{R/E}$ is $\to_R$. The source uses that case for flat systems, where it combines Lemmas 3.2 and 3.3 with Theorem 8.1 (p. 19).
+
+In the example $E$ is empty, and innermost termination is that of [Innermost rewriting and innermost termination](innermost-rewriting-and-innermost-termination.md): from every term over the signature of the system. Take constants $a, b$, a unary symbol $g$, binary symbols $h, k$, and let $R$ consist of the rules
+
+$$
+a \to b, \qquad h(g(a), x) \to k(x, x), \qquad k(x, y) \to h(x, y).
+$$
+
+No innermost step uses the second rule, because the $a$ in $h(g(a), x)$ can be reduced. A step with one of the other two rules copies nothing and lowers the number of symbols $a$ and $k$ in the term by one, so $R$ is innermost terminating. Step a) with $u = g(a)$ adds the rule $g(a) \to c$ and turns the second rule into $h(c, x) \to k(x, x)$. No rule of $R'$ applies to $c$, so both steps of $h(c, c) \to k(c, c) \to h(c, c)$ are innermost, and $R'$ is not innermost terminating. The example does not carry over to step b) of [the right-hand version](replacing-ground-subterms-of-right-hand-sides.md), where $c$ can be reduced.
 
 ## Depends on
 
