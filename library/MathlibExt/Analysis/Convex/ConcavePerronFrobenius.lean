@@ -15,12 +15,9 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Topology.Order.Compact
 import Mathlib.Algebra.Order.Pi
-import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
 
 /-!
 # Perron–Frobenius theory for homogeneous concave maps
@@ -42,16 +39,17 @@ where `e_J` is the indicator vector of `J`.
 * `ConcavePerronFrobenius.IsConcaveHomogeneous.nonlinear_perron_frobenius`: for `F` continuous on
   the cone and satisfying condition C2, on at least two coordinates, `F` has an eigenvector with
   positive entries, unique up to scaling among the nonzero vectors of the cone, its eigenvalue is
-  positive, and the shifted normalized power iteration converges to it from every start with
-  positive entries.
+  positive, and for every positive shift the shifted normalized power iteration converges to the
+  positive eigenvector of unit Euclidean norm from every start with positive entries.
 
 ## Implementation notes
 
 Existence follows Wielandt's proof of the Perron–Frobenius theorem: it maximizes `t` over the
-compact set of pairs `(t, x)`, with `x` a probability vector and `t • x ≤ x + F x`, and uses that
-some iterate of `x ↦ x + F x` maps a given nonzero vector of the cone to a vector with positive
-entries. Convergence follows from the monotonicity of the least and largest ratios to the
-eigenvector along the iteration, and from the same strict positivity at a cluster point.
+compact set of pairs `(t, x)`, with `t ≥ 0`, `x` a probability vector and `t • x ≤ x + F x`, and
+uses that some iterate of `x ↦ x + F x` maps a given nonzero vector of the cone to a vector with
+positive entries. Convergence follows from the monotonicity of the least ratio to the eigenvector
+along the iterates of `x ↦ c • x + F x`, with the shift `c > 0`, scaled to fix the eigenvector, and
+from the same strict positivity at a cluster point.
 
 ## References
 
@@ -104,13 +102,9 @@ theorem map_zero (hF : IsConcaveHomogeneous F) : F 0 = 0 := by
 -- Superadditivity on the cone (the source's Lemma 1).
 theorem add_le (hF : IsConcaveHomogeneous F) {x y : ι → ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     F x + F y ≤ F (x + y) := by
-  have h := hF.concave.2 (show x ∈ Set.Ici 0 from hx) (show y ∈ Set.Ici 0 from hy)
-    (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num) (by norm_num)
-  have hxy : (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y = (1 / 2 : ℝ) • (x + y) := by
-    rw [smul_add]
-  rw [hxy, hF.homogeneous _ (add_nonneg hx hy) _ (by norm_num), ← smul_add] at h
-  have h2 := smul_le_smul_of_nonneg_left h (show (0 : ℝ) ≤ 2 by norm_num)
-  simpa [smul_smul] using h2
+  have h := hF.concave.2 hx hy one_half_pos.le one_half_pos.le (add_halves 1)
+  rw [← smul_add, ← smul_add, hF.homogeneous _ (add_nonneg hx hy) _ one_half_pos.le] at h
+  exact le_of_smul_le_smul_of_pos_left h one_half_pos
 
 -- Monotonicity on the cone (the source's Lemma 1).
 theorem mono (hF : IsConcaveHomogeneous F) {x y : ι → ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
@@ -137,56 +131,37 @@ theorem exists_smul_indicatorVec_le [DecidableEq ι] {x : ι → ℝ} (hx : 0 �
   · simp only [Pi.smul_apply, indicatorVec, hj, ite_false, smul_zero]
     exact hx j
 
+-- Indicator vectors of finite sets lie in the nonnegative cone.
+private theorem indicatorVec_nonneg [DecidableEq ι] (J : Finset ι) : 0 ≤ indicatorVec J :=
+  fun j => by unfold indicatorVec; split_ifs <;> norm_num
+
 -- Under condition C2, a nonzero vector of the cone with a zero entry has an entry `i` with
 -- `x i = 0` and `F x i > 0` (the support grows).
 theorem exists_zero_pos_of_C2 [Fintype ι] [DecidableEq ι] (hF : IsConcaveHomogeneous F)
     (hC2 : SatisfiesC2 F) {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0) (hz : ∃ i, x i = 0) :
     ∃ i, x i = 0 ∧ 0 < F x i := by
-  classical
-  set J := Finset.univ.filter (fun j => 0 < x j) with hJdef
-  have hJne : J.Nonempty := by
-    by_contra hne
-    apply hx0
-    funext j
-    have : j ∉ J := fun hj => hne ⟨j, hj⟩
-    simp only [hJdef, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at this
-    exact le_antisymm this (hx j)
-  have hJuniv : J ≠ Finset.univ := by
-    obtain ⟨i, hi⟩ := hz
-    intro h
-    have : i ∈ J := h ▸ Finset.mem_univ i
-    simp [hJdef, hi] at this
-  obtain ⟨i, hiJ, hi⟩ := hC2 J hJne hJuniv
-  obtain ⟨ε, hε, hle⟩ := exists_smul_indicatorVec_le hx hJne (fun j hj => by
-    simpa [hJdef] using hj)
-  have hind : 0 ≤ indicatorVec J := fun j => by unfold indicatorVec; split_ifs <;> norm_num
-  have h := hF.smul_le hε.le hind hle
-  refine ⟨i, ?_, ?_⟩
-  · simp only [hJdef, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hiJ
-    exact le_antisymm hiJ (hx i)
-  · have := h i
-    simp only [Pi.smul_apply, smul_eq_mul] at this
-    nlinarith
+  obtain ⟨i₀, hi₀⟩ := hz
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 hx0
+  have hJ : (Finset.univ.filter fun j => 0 < x j).Nonempty :=
+    ⟨j, by simpa using (hx j).lt_of_ne' hj⟩
+  obtain ⟨i, hiJ, hi⟩ := hC2 _ hJ fun h => by simpa [hi₀] using Finset.eq_univ_iff_forall.1 h i₀
+  obtain ⟨ε, hε, hle⟩ := exists_smul_indicatorVec_le hx hJ fun j hj => by simpa using hj
+  exact ⟨i, le_antisymm (by simpa using hiJ) (hx i),
+    (mul_pos hε hi).trans_le (hF.smul_le hε.le (indicatorVec_nonneg _) hle i)⟩
 
 -- Under condition C2, a nonzero eigenvector in the cone has positive entries.
 theorem pos_of_eigenvector [Fintype ι] [DecidableEq ι] (hF : IsConcaveHomogeneous F)
     (hC2 : SatisfiesC2 F) {z : ι → ℝ} {μ : ℝ} (hz : 0 ≤ z) (hz0 : z ≠ 0)
     (hFz : F z = μ • z) : ∀ i, 0 < z i := by
-  by_contra h
-  simp only [not_forall, not_lt] at h
-  obtain ⟨i₀, hi₀⟩ := h
-  obtain ⟨i, hi, hpos⟩ :=
-    hF.exists_zero_pos_of_C2 hC2 hz hz0 ⟨i₀, le_antisymm hi₀ (hz i₀)⟩
-  rw [hFz] at hpos
-  simp [hi] at hpos
+  by_contra! ⟨i₀, hi₀⟩
+  obtain ⟨i, hi, hpos⟩ := hF.exists_zero_pos_of_C2 hC2 hz hz0 ⟨i₀, le_antisymm hi₀ (hz i₀)⟩
+  simp [hFz, hi] at hpos
 
 -- Eigenvalues of positive eigenvectors are nonnegative.
 theorem eigenvalue_nonneg [Nonempty ι] (hF : IsConcaveHomogeneous F) {z : ι → ℝ} {μ : ℝ}
     (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) : 0 ≤ μ := by
   obtain ⟨i⟩ := ‹Nonempty ι›
-  have h := hF.nonneg z (fun j => (hz j).le) i
-  rw [hFz] at h
-  simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h
+  have h : 0 ≤ μ * z i := by simpa [hFz] using hF.nonneg z (fun j => (hz j).le) i
   exact nonneg_of_mul_nonneg_left h (hz i)
 
 -- Under condition C2, on at least two coordinates, the eigenvalue of a positive eigenvector is
@@ -195,117 +170,54 @@ theorem eigenvalue_pos [Fintype ι] [DecidableEq ι] [Nontrivial ι] (hF : IsCon
     (hC2 : SatisfiesC2 F) {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) :
     0 < μ := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne ι
-  have hJuniv : ({a} : Finset ι) ≠ Finset.univ := by
-    intro h
-    have : b ∈ ({a} : Finset ι) := h ▸ Finset.mem_univ b
-    exact hab (Finset.mem_singleton.1 this).symm
-  obtain ⟨i, -, hi⟩ := hC2 {a} (Finset.singleton_nonempty a) hJuniv
-  have hind : 0 ≤ indicatorVec ({a} : Finset ι) := fun j => by
-    unfold indicatorVec; split_ifs <;> norm_num
-  have hle : (z a) • indicatorVec ({a} : Finset ι) ≤ z := fun j => by
-    by_cases hj : j = a
-    · subst hj; simp [indicatorVec]
-    · simp [indicatorVec, hj, (hz j).le]
-  have h := hF.smul_le (hz a).le hind hle i
+  obtain ⟨i, -, hi⟩ := hC2 {a} (Finset.singleton_nonempty a) fun h =>
+    hab (Finset.mem_singleton.1 (h ▸ Finset.mem_univ b : b ∈ ({a} : Finset ι))).symm
+  obtain ⟨ε, hε, hle⟩ := exists_smul_indicatorVec_le (fun j => (hz j).le) (J := {a})
+    (Finset.singleton_nonempty a) fun j _ => hz j
+  have h := (mul_pos hε hi).trans_le (hF.smul_le hε.le (indicatorVec_nonneg _) hle i)
   rw [hFz] at h
-  simp only [Pi.smul_apply, smul_eq_mul] at h
-  have hμ : 0 ≤ μ := hF.eigenvalue_nonneg hz hFz
-  rcases hμ.lt_or_eq with hμ | hμ
-  · exact hμ
-  · rw [← hμ] at h
-    have := mul_pos (hz a) hi
-    linarith
+  exact pos_of_mul_pos_left h (hz i).le
+
+-- Let `F` be a homogeneous concave self-map of the cone, for a finite nonempty `ι`, and let
+-- `F y ≤ t • y` for some `y` with positive entries. Then every `x` in the cone has a coordinate `k`
+-- with `F x k ≤ t * x k`, and with `x k > 0` if `x ≠ 0`.
+private theorem exists_apply_le [Finite ι] [Nonempty ι] (hF : IsConcaveHomogeneous F)
+    {y : ι → ℝ} (hy : ∀ i, 0 < y i) {t : ℝ} (ht : F y ≤ t • y) {x : ι → ℝ} (hx : 0 ≤ x) :
+    ∃ k, F x k ≤ t * x k ∧ (x ≠ 0 → 0 < x k) := by
+  -- take the coordinate with the largest ratio `x k / y k`
+  obtain ⟨k, hk⟩ := Finite.exists_max fun i => x i / y i
+  have hxy : x ≤ (x k / y k) • y := fun i => (div_le_iff₀ (hy i)).1 (hk i)
+  have hs : 0 ≤ x k / y k := div_nonneg (hx k) (hy k).le
+  refine ⟨k, ?_, fun h0 => (hx k).lt_of_ne' fun h => h0 (le_antisymm (by simpa [h] using hxy) hx)⟩
+  have h := hF.mono hx hxy k
+  rw [hF.homogeneous y (fun i => (hy i).le) _ hs] at h
+  refine (h.trans (mul_le_mul_of_nonneg_left (ht k) hs)).trans_eq ?_
+  simp [mul_left_comm _ t, (hy k).ne']
 
 -- Collatz–Wielandt bound: if `t * x i < F x i` wherever `x i > 0`, for some nonzero `x` in the
 -- cone, then `t < μ`.
 theorem lt_eigenvalue [Finite ι] (hF : IsConcaveHomogeneous F) {z : ι → ℝ} {μ : ℝ}
     (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0) {t : ℝ}
     (ht : ∀ i, 0 < x i → t * x i < F x i) : t < μ := by
-  have := Fintype.ofFinite ι
-  have hne : (Finset.univ : Finset ι).Nonempty := by
-    by_contra h
-    apply hx0
-    funext i
-    exact absurd ⟨i, Finset.mem_univ i⟩ h
-  obtain ⟨k, -, hk⟩ := Finset.univ.exists_max_image (fun i => x i / z i) hne
-  set s := x k / z k with hs
-  have hxs : x ≤ s • z := fun i => by
-    have := hk i (Finset.mem_univ i)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    rw [div_le_iff₀ (hz i)] at this
-    linarith
-  have hxk : x k = s * z k := by rw [hs, div_mul_cancel₀ _ (hz k).ne']
-  have hxkpos : 0 < x k := by
-    by_contra hle
-    rw [not_lt] at hle
-    apply hx0
-    funext i
-    have h1 := hk i (Finset.mem_univ i)
-    have h2 : x k / z k ≤ 0 := div_nonpos_of_nonpos_of_nonneg hle (hz k).le
-    have h3 : x i / z i ≤ 0 := le_trans h1 h2
-    have h4 : x i ≤ 0 := by
-      rwa [div_le_iff₀ (hz i), zero_mul] at h3
-    exact le_antisymm h4 (hx i)
-  have hs0 : 0 ≤ s := div_nonneg hxkpos.le (hz k).le
-  have h1 := hF.mono hx hxs k
-  rw [hF.homogeneous z (fun i => (hz i).le) s hs0, hFz] at h1
-  simp only [Pi.smul_apply, smul_eq_mul] at h1
-  have h2 := ht k hxkpos
-  have : t * x k < μ * x k := by
-    calc t * x k < F x k := h2
-      _ ≤ s * (μ * z k) := h1
-      _ = μ * x k := by rw [hxk]; ring
-  exact lt_of_mul_lt_mul_right this hxkpos.le
+  obtain ⟨j, -⟩ := Function.ne_iff.1 hx0
+  have : Nonempty ι := ⟨j⟩
+  obtain ⟨k, hk, hk0⟩ := hF.exists_apply_le hz hFz.le hx
+  exact lt_of_mul_lt_mul_right ((ht k (hk0 hx0)).trans_le hk) (hx k)
 
 -- Two-sided Collatz–Wielandt bounds: if `t • x ≤ F x` (resp. `F x ≤ t • x`) for some `x` with
 -- positive entries, then `t ≤ μ` (resp. `μ ≤ t`).
 theorem le_eigenvalue_of_smul_le [Finite ι] [Nonempty ι] (hF : IsConcaveHomogeneous F)
     {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) {x : ι → ℝ}
     (hx : ∀ i, 0 < x i) {t : ℝ} (ht : t • x ≤ F x) : t ≤ μ := by
-  have := Fintype.ofFinite ι
-  obtain ⟨k, -, hk⟩ := Finset.univ.exists_max_image (fun i => x i / z i) Finset.univ_nonempty
-  set s := x k / z k with hs
-  have hs0 : 0 < s := div_pos (hx k) (hz k)
-  have hxs : x ≤ s • z := fun i => by
-    have := hk i (Finset.mem_univ i)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    rw [div_le_iff₀ (hz i)] at this
-    linarith
-  have hxk : x k = s * z k := by rw [hs, div_mul_cancel₀ _ (hz k).ne']
-  have h1 := hF.mono (fun i => (hx i).le) hxs k
-  rw [hF.homogeneous z (fun i => (hz i).le) s hs0.le, hFz] at h1
-  simp only [Pi.smul_apply, smul_eq_mul] at h1
-  have h2 := ht k
-  simp only [Pi.smul_apply, smul_eq_mul] at h2
-  have : t * x k ≤ μ * x k := by
-    calc t * x k ≤ F x k := h2
-      _ ≤ s * (μ * z k) := h1
-      _ = μ * x k := by rw [hxk]; ring
-  exact le_of_mul_le_mul_right this (hx k)
+  obtain ⟨k, hk, -⟩ := hF.exists_apply_le hz hFz.le fun i => (hx i).le
+  exact le_of_mul_le_mul_right ((ht k).trans hk) (hx k)
 
 theorem eigenvalue_le_of_le_smul [Finite ι] [Nonempty ι] (hF : IsConcaveHomogeneous F)
     {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) {x : ι → ℝ}
     (hx : ∀ i, 0 < x i) {t : ℝ} (ht : F x ≤ t • x) : μ ≤ t := by
-  have := Fintype.ofFinite ι
-  obtain ⟨k, -, hk⟩ := Finset.univ.exists_min_image (fun i => x i / z i) Finset.univ_nonempty
-  set s := x k / z k with hs
-  have hs0 : 0 < s := div_pos (hx k) (hz k)
-  have hxs : s • z ≤ x := fun i => by
-    have := hk i (Finset.mem_univ i)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    rw [le_div_iff₀ (hz i)] at this
-    linarith
-  have hxk : x k = s * z k := by rw [hs, div_mul_cancel₀ _ (hz k).ne']
-  have h1 := hF.smul_le hs0.le (fun i => (hz i).le) hxs k
-  rw [hFz] at h1
-  simp only [Pi.smul_apply, smul_eq_mul] at h1
-  have h2 := ht k
-  simp only [Pi.smul_apply, smul_eq_mul] at h2
-  have : μ * x k ≤ t * x k := by
-    calc μ * x k = s * (μ * z k) := by rw [hxk]; ring
-      _ ≤ F x k := h1
-      _ ≤ t * x k := h2
-  exact le_of_mul_le_mul_right this (hx k)
+  obtain ⟨k, hk, -⟩ := hF.exists_apply_le hx ht fun i => (hz i).le
+  rw [hFz] at hk
+  exact le_of_mul_le_mul_right hk (hz k)
 
 -- If `z` and `w` are eigenvectors with positive entries, for `μ` and `ν`, then `ν ≤ μ`.
 theorem eigenvalue_le_of_eigenvector [Finite ι] [Nonempty ι] (hF : IsConcaveHomogeneous F)
@@ -323,32 +235,18 @@ theorem eq_smul_of_eigenvector [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (hF.eigenvalue_le_of_eigenvector hz hw hFz hFw)
   refine ⟨hμν, ?_⟩
   subst hμν
-  obtain ⟨k, -, hk⟩ := Finset.univ.exists_min_image (fun i => z i / w i) Finset.univ_nonempty
+  obtain ⟨k, hk⟩ := Finite.exists_min fun i => z i / w i
   set t := z k / w k with ht
   have ht0 : 0 < t := div_pos (hz k) (hw k)
   refine ⟨t, ht0, ?_⟩
-  set d := z - t • w with hd
-  have hd0 : 0 ≤ d := fun i => by
-    have := hk i (Finset.mem_univ i)
-    simp only [hd, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    rw [le_div_iff₀ (hw i)] at this
-    linarith
-  have hdk : d k = 0 := by
-    simp only [hd, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    rw [ht, div_mul_cancel₀ _ (hw k).ne', sub_self]
+  have hd0 : 0 ≤ z - t • w := sub_nonneg.2 fun i => (le_div_iff₀ (hw i)).1 (hk i)
   by_contra hne
-  have hd_ne : d ≠ 0 := fun h => hne (by rw [← sub_eq_zero]; exact h)
-  obtain ⟨i, hi0, hipos⟩ := hF.exists_zero_pos_of_C2 hC2 hd0 hd_ne ⟨k, hdk⟩
-  have htw : 0 ≤ t • w := smul_nonneg ht0.le (fun j => (hw j).le)
-  have hsum := hF.add_le htw hd0 i
-  have hzd : t • w + d = z := by rw [hd]; abel
-  rw [hzd, hFz, hF.homogeneous w (fun j => (hw j).le) t ht0.le, hFw] at hsum
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hsum
-  have hdi : z i = t * w i := by
-    have := hi0
-    simp only [hd, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at this
-    linarith
-  rw [hdi] at hsum
+  obtain ⟨i, hi0, hipos⟩ := hF.exists_zero_pos_of_C2 hC2 hd0 (sub_ne_zero.2 hne)
+    ⟨k, by simp [ht, div_mul_cancel₀ _ (hw k).ne']⟩
+  have hsum := hF.add_le (smul_nonneg ht0.le fun j => (hw j).le) hd0 i
+  rw [add_sub_cancel, hFz, hF.homogeneous w (fun j => (hw j).le) t ht0.le, hFw] at hsum
+  simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hsum hi0
+  rw [sub_eq_zero.1 hi0] at hsum
   linarith
 
 -- The shifted map `x ↦ c • x + F x` is again a homogeneous concave self-map of the cone.
@@ -357,10 +255,14 @@ theorem shift (hF : IsConcaveHomogeneous F) {c : ℝ} (hc : 0 ≤ c) :
   nonneg x hx := add_nonneg (smul_nonneg hc hx) (hF.nonneg x hx)
   homogeneous x hx a ha := by
     rw [hF.homogeneous x hx a ha, smul_add, smul_comm c a x]
-  concave := by
-    have hlin : ConcaveOn ℝ (Set.Ici (0 : ι → ℝ)) (fun x => c • x) :=
-      (c • LinearMap.id : (ι → ℝ) →ₗ[ℝ] ι → ℝ).concaveOn (convex_Ici 0)
-    exact hlin.add hF.concave
+  concave := ((concaveOn_id (convex_Ici 0)).smul hc).add hF.concave
+
+-- If `F` is a homogeneous concave self-map of the cone and `c ≥ 0`, then so is `x ↦ c • F x`.
+private theorem smul (hF : IsConcaveHomogeneous F) {c : ℝ} (hc : 0 ≤ c) :
+    IsConcaveHomogeneous (fun x => c • F x) where
+  nonneg x hx := smul_nonneg hc (hF.nonneg x hx)
+  homogeneous x hx a ha := by rw [hF.homogeneous x hx a ha, smul_comm]
+  concave := hF.concave.smul hc
 
 -- Iterates of a homogeneous concave self-map of the cone are homogeneous concave self-maps.
 theorem iterate (hF : IsConcaveHomogeneous F) (m : ℕ) : IsConcaveHomogeneous F^[m] := by
@@ -370,201 +272,109 @@ theorem iterate (hF : IsConcaveHomogeneous F) (m : ℕ) : IsConcaveHomogeneous F
   | succ m ih =>
     rw [Function.iterate_succ']
     refine ⟨fun x hx => hF.nonneg _ (ih.nonneg x hx), fun x hx c hc => ?_, ?_⟩
-    · simp only [Function.comp_apply]
-      rw [ih.homogeneous x hx c hc, hF.homogeneous _ (ih.nonneg x hx) c hc]
+    · rw [Function.comp_apply, ih.homogeneous x hx c hc, hF.homogeneous _ (ih.nonneg x hx) c hc,
+        Function.comp_apply]
     · refine ⟨convex_Ici 0, fun x hx y hy a b ha hb hab => ?_⟩
-      simp only [Function.comp_apply]
-      have hx' : (0 : ι → ℝ) ≤ F^[m] x := ih.nonneg x hx
-      have hy' : (0 : ι → ℝ) ≤ F^[m] y := ih.nonneg y hy
-      calc a • F (F^[m] x) + b • F (F^[m] y) ≤ F (a • F^[m] x + b • F^[m] y) :=
-            hF.concave.2 (show F^[m] x ∈ Set.Ici 0 from hx') (show F^[m] y ∈ Set.Ici 0 from hy')
-              ha hb hab
-        _ ≤ F (F^[m] (a • x + b • y)) :=
-            hF.mono (add_nonneg (smul_nonneg ha hx') (smul_nonneg hb hy'))
-              (ih.concave.2 hx hy ha hb hab)
+      have hx' := ih.nonneg x hx
+      have hy' := ih.nonneg y hy
+      exact (hF.concave.2 hx' hy' ha hb hab).trans
+        (hF.mono (add_nonneg (smul_nonneg ha hx') (smul_nonneg hb hy'))
+          (ih.concave.2 hx hy ha hb hab))
 
 -- Under condition C2, some iterate of `x ↦ c • x + F x`, with `c > 0`, maps a given nonzero
 -- vector of the cone to a vector with positive entries (the source's Theorem 3).
 theorem exists_iterate_shift_pos [Fintype ι] [DecidableEq ι] (hF : IsConcaveHomogeneous F)
     (hC2 : SatisfiesC2 F) {c : ℝ} (hc : 0 < c) {b : ι → ℝ} (hb : 0 ≤ b) (hb0 : b ≠ 0) :
     ∃ m : ℕ, ∀ i, 0 < (fun x => c • x + F x)^[m] b i := by
-  classical
-  induction hn : (Finset.univ.filter (fun i => b i = 0)).card using Nat.strong_induction_on
+  induction hs : Finset.univ.filter (fun i => b i = 0) using Finset.strongInduction
     generalizing b with
-  | _ n ih =>
+  | H s ih =>
     by_cases hz : ∃ i, b i = 0
     · obtain ⟨i, hi0, hipos⟩ := hF.exists_zero_pos_of_C2 hC2 hb hb0 hz
-      set b' := c • b + F b with hb'def
-      have hFb : 0 ≤ F b := hF.nonneg b hb
-      have hb' : 0 ≤ b' := add_nonneg (smul_nonneg hc.le hb) hFb
-      have hsupp : ∀ j, 0 < b j → 0 < b' j := fun j hj => by
-        simp only [hb'def, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        exact add_pos_of_pos_of_nonneg (mul_pos hc hj) (hFb j)
-      have hb'i : 0 < b' i := by
-        simp only [hb'def, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hi0, mul_zero, zero_add]
-        exact hipos
-      have hlt : (Finset.univ.filter (fun j => b' j = 0)).card < n := by
-        rw [← hn]
-        apply Finset.card_lt_card
-        rw [Finset.ssubset_iff_of_subset]
-        · exact ⟨i, by simp [hi0], by simp [hb'i.ne']⟩
-        · intro j hj
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-          by_contra hne
-          exact (hsupp j (lt_of_le_of_ne (hb j) (Ne.symm hne))).ne' hj
-      have hb'0 : b' ≠ 0 := fun h => by simp [h] at hb'i
-      obtain ⟨m, hm⟩ := ih _ hlt hb' hb'0 rfl
-      exact ⟨m + 1, by rw [Function.iterate_succ_apply]; exact hm⟩
-    · simp only [not_exists] at hz
-      exact ⟨0, fun i => lt_of_le_of_ne (hb i) (Ne.symm (hz i))⟩
+      have hFb := hF.nonneg b hb
+      have hb'i : 0 < (c • b + F b) i := by simpa [hi0] using hipos
+      have hss : Finset.univ.filter (fun j => (c • b + F b) j = 0) ⊂ s := by
+        refine hs ▸ (Finset.ssubset_iff_of_subset fun j hj => ?_).2
+          ⟨i, by simp [hi0], fun h => hb'i.ne' (Finset.mem_filter.1 h).2⟩
+        rw [Finset.mem_filter_univ] at hj ⊢
+        by_contra hne
+        exact (add_pos_of_pos_of_nonneg (mul_pos hc ((hb j).lt_of_ne' hne)) (hFb j)).ne' hj
+      obtain ⟨m, hm⟩ := ih _ hss (add_nonneg (smul_nonneg hc.le hb) hFb)
+        (fun h => hb'i.ne' (congrFun h i)) rfl
+      exact ⟨m + 1, hm⟩
+    · exact ⟨0, fun i => (hb i).lt_of_ne' fun h => hz ⟨i, h⟩⟩
+
+-- Let `F` be a homogeneous concave self-map of the cone satisfying condition C2, for a finite `ι`,
+-- and let `r • w ≤ u` and `u ≠ r • w`, with `r ≥ 0` and `w` in the cone. Then, for every `c > 0`,
+-- some iterate `G` of `x ↦ c • x + F x` and some `t > r` have `t * G w i < G u i` for every `i`.
+private theorem exists_iterate_shift_mul_lt [Fintype ι] [DecidableEq ι]
+    (hF : IsConcaveHomogeneous F) (hC2 : SatisfiesC2 F) {c : ℝ} (hc : 0 < c) {w u : ι → ℝ}
+    (hw : 0 ≤ w) {r : ℝ} (hr : 0 ≤ r) (hle : r • w ≤ u) (hne : u ≠ r • w) :
+    ∃ m : ℕ, ∃ t > r, ∀ i,
+      t * (fun x => c • x + F x)^[m] w i < (fun x => c • x + F x)^[m] u i := by
+  obtain ⟨m, hm⟩ := hF.exists_iterate_shift_pos hC2 hc (sub_nonneg.2 hle) (sub_ne_zero.2 hne)
+  have hG := (hF.shift hc.le).iterate m
+  refine ⟨m, (eventually_all.2 fun i => ?_).exists_gt⟩
+  have h := hG.add_le (smul_nonneg hr hw) (sub_nonneg.2 hle) i
+  rw [add_sub_cancel, hG.homogeneous w hw r hr] at h
+  exact (continuous_mul_const _).continuousAt.eventually_lt_const
+    ((lt_add_of_pos_right _ (hm i)).trans_le h)
 
 -- The compact set of probability vectors.
 private theorem isCompact_probVec [Fintype ι] :
     IsCompact {x : ι → ℝ | 0 ≤ x ∧ ∑ i, x i = 1} := by
-  have hclosed : IsClosed {x : ι → ℝ | 0 ≤ x ∧ ∑ i, x i = 1} :=
-    (isClosed_le continuous_const continuous_id).inter
-      (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
-  refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset hclosed ?_
-  rintro x ⟨hx0, hx1⟩
-  refine ⟨hx0, fun i => ?_⟩
-  have := Finset.single_le_sum (fun j _ => hx0 j) (Finset.mem_univ i)
-  simp only [Pi.one_apply]
-  linarith
+  refine isCompact_Icc.of_isClosed_subset ((isClosed_le continuous_const continuous_id).inter
+    (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const))
+    fun x hx => (⟨hx.1, fun i => ?_⟩ : x ∈ Set.Icc (0 : ι → ℝ) 1)
+  exact (Finset.single_le_sum (fun j _ => hx.1 j) (Finset.mem_univ i)).trans_eq hx.2
 
 -- Under condition C2 and continuity on the cone, `F` has an eigenvector with positive entries.
 theorem exists_pos_eigenvector [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (hF : IsConcaveHomogeneous F) (hC2 : SatisfiesC2 F) (hcont : ContinuousOn F (Set.Ici 0)) :
     ∃ z : ι → ℝ, (∀ i, 0 < z i) ∧ ∃ μ : ℝ, F z = μ • z := by
-  classical
   set H : (ι → ℝ) → ι → ℝ := fun x => (1 : ℝ) • x + F x with hHdef
   have hH : IsConcaveHomogeneous H := hF.shift zero_le_one
-  set Δ : Set (ι → ℝ) := {x | 0 ≤ x ∧ ∑ i, x i = 1} with hΔdef
+  have hHcont : ContinuousOn H (Set.Ici 0) := (continuousOn_id.const_smul (1 : ℝ)).add hcont
+  set Δ : Set (ι → ℝ) := {x | 0 ≤ x ∧ ∑ i, x i = 1}
   have hΔ : IsCompact Δ := isCompact_probVec
-  have hΔcone : Δ ⊆ Set.Ici 0 := fun x hx => hx.1
-  have hHcont : ContinuousOn H (Set.Ici 0) :=
-    (continuousOn_id.const_smul (1 : ℝ)).add hcont
   obtain ⟨i₀⟩ := ‹Nonempty ι›
-  have hΔne : (Pi.single i₀ 1 : ι → ℝ) ∈ Δ := by
-    refine ⟨fun j => ?_, by simp⟩
-    by_cases hj : j = i₀
-    · subst hj; simp
-    · simp [hj]
-  obtain ⟨C, hC⟩ := hΔ.exists_bound_of_continuousOn (hHcont.mono hΔcone)
-  have hC0 : 0 ≤ C := le_trans (norm_nonneg _) (hC _ hΔne)
-  have hHle : ∀ x ∈ Δ, ∀ i, H x i ≤ C := fun x hx i =>
-    le_trans (le_trans (le_abs_self _) (le_of_eq (Real.norm_eq_abs _).symm))
-      (le_trans (norm_le_pi_norm (H x) i) (hC x hx))
-  set n : ℝ := (Fintype.card ι : ℝ) with hn
-  have hnpos : 0 < n := by rw [hn]; exact_mod_cast Fintype.card_pos
-  set B : ℝ := n * C with hB
-  -- every `t ≥ 0` with `t • x ≤ H x` for some `x ∈ Δ` is at most `B`
-  have hbound : ∀ t : ℝ, ∀ x ∈ Δ, 0 ≤ t → t • x ≤ H x → t ≤ B := by
-    intro t x hx ht htx
-    obtain ⟨i, hi⟩ : ∃ i, 1 / n ≤ x i := by
-      by_contra h
-      simp only [not_exists, not_le] at h
-      have hlt : ∑ i, x i < ∑ _i : ι, 1 / n :=
-        Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun i _ => h i)
-      rw [hx.2, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hn] at hlt
-      rw [mul_one_div_cancel hnpos.ne'] at hlt
-      exact lt_irrefl _ hlt
-    have h1 := htx i
-    simp only [Pi.smul_apply, smul_eq_mul] at h1
-    have h2 := hHle x hx i
-    have h3 : t * (1 / n) ≤ t * x i := mul_le_mul_of_nonneg_left hi ht
-    have h4 : t / n ≤ C := by rw [div_eq_mul_one_div]; linarith
-    rw [div_le_iff₀ hnpos] at h4
-    rw [hB]; linarith
-  set K : Set (ℝ × (ι → ℝ)) :=
-    (Set.Icc 0 B ×ˢ Δ) ∩ (fun p => H p.2 - p.1 • p.2) ⁻¹' Set.Ici 0 with hKdef
-  have hKcompact : IsCompact K := by
-    refine (isCompact_Icc.prod hΔ).of_isClosed_subset ?_ Set.inter_subset_left
-    refine ContinuousOn.preimage_isClosed_of_isClosed ?_ (isClosed_Icc.prod hΔ.isClosed)
-      isClosed_Ici
-    refine ContinuousOn.sub ?_ (continuous_fst.smul continuous_snd).continuousOn
-    exact hHcont.comp continuous_snd.continuousOn (fun p hp => hΔcone hp.2)
-  have hKne : K.Nonempty := by
-    refine ⟨(0, Pi.single i₀ 1), ⟨⟨⟨le_rfl, mul_nonneg hnpos.le hC0⟩, hΔne⟩, ?_⟩⟩
-    simp only [Set.mem_preimage, Set.mem_Ici, zero_smul, sub_zero]
-    exact hH.nonneg _ hΔne.1
-  obtain ⟨⟨r, z⟩, hrz, hmax⟩ := hKcompact.exists_isMaxOn hKne continuous_fst.continuousOn
-  obtain ⟨⟨⟨hr0, -⟩, hzΔ⟩, hrzle⟩ := hrz
-  simp only [Set.mem_preimage, Set.mem_Ici, sub_nonneg] at hrzle
-  have hz0 : 0 ≤ z := hzΔ.1
-  have hzne : z ≠ 0 := fun h => by
-    have := hzΔ.2
-    simp [h] at this
+  have hΔne : (Pi.single i₀ 1 : ι → ℝ) ∈ Δ := ⟨Pi.single_nonneg.2 zero_le_one, by simp⟩
+  -- summing over the coordinates, every `t` with `t • x ≤ H x` for some `x ∈ Δ` is at most `B`
+  obtain ⟨B, hB⟩ := hΔ.bddAbove_image (f := fun x => ∑ i, H x i)
+    ((continuousOn_finsetSum _ fun i _ => (continuous_apply i).comp_continuousOn hHcont).mono
+      fun x hx => hx.1)
+  set K : Set (ℝ × (ι → ℝ)) := {p ∈ Set.Icc 0 B ×ˢ Δ | p.1 • p.2 ≤ H p.2}
+  have hK : IsCompact K := (isCompact_Icc.prod hΔ).of_isClosed_subset
+    ((isClosed_Icc.prod hΔ.isClosed).isClosed_le (continuous_fst.smul continuous_snd).continuousOn
+      (hHcont.comp continuous_snd.continuousOn fun p hp => hp.2.1)) (Set.sep_subset _ _)
+  have hmem : ∀ {t : ℝ} {x : ι → ℝ}, 0 ≤ t → x ∈ Δ → t • x ≤ H x → (t, x) ∈ K := by
+    intro t x ht hx htx
+    have h := (Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => htx i).trans (hB ⟨x, hx, rfl⟩)
+    exact ⟨⟨⟨ht, by simpa [← Finset.mul_sum, hx.2] using h⟩, hx⟩, htx⟩
+  obtain ⟨⟨r, z⟩, ⟨⟨⟨hr0, -⟩, hz0, hz1⟩, hrz⟩, hmax⟩ := hK.exists_isMaxOn
+    ⟨(0, Pi.single i₀ 1), hmem le_rfl hΔne (by simpa using hH.nonneg _ hΔne.1)⟩
+    continuous_fst.continuousOn
+  have hzne : z ≠ 0 := fun h => by simp [h] at hz1
+  -- `r` is maximal also among the vectors of the cone that are not normalized
+  have hmax' : ∀ {t : ℝ} {w : ι → ℝ}, 0 ≤ t → 0 ≤ w → w ≠ 0 → t • w ≤ H w → t ≤ r := by
+    intro t w ht hw hw0 htw
+    have hS : 0 < ∑ i, w i := Fintype.sum_pos (hw.lt_of_ne' hw0)
+    refine hmax (hmem (x := (∑ i, w i)⁻¹ • w) ht ⟨smul_nonneg (inv_pos.2 hS).le hw, ?_⟩ ?_)
+    · simp [← Finset.mul_sum, inv_mul_cancel₀ hS.ne']
+    · rw [hH.homogeneous w hw _ (inv_pos.2 hS).le, smul_comm]
+      exact smul_le_smul_of_nonneg_left htw (inv_pos.2 hS).le
   -- `z` is an eigenvector of `H` for `r`
   have hHz : H z = r • z := by
     by_contra hne
-    set d := H z - r • z with hd
-    have hd0 : 0 ≤ d := sub_nonneg.2 hrzle
-    have hdne : d ≠ 0 := fun h => hne (sub_eq_zero.1 h)
-    obtain ⟨m, hm⟩ := hF.exists_iterate_shift_pos hC2 one_pos hd0 hdne
-    have hGm := hH.iterate m
-    set w := H^[m] z with hw
-    have hw0 : 0 ≤ w := hGm.nonneg z hz0
-    have hrz' : 0 ≤ r • z := smul_nonneg hr0 hz0
-    have hsplit : H w = H^[m] (r • z + d) := by
-      rw [hw, ← Function.iterate_succ_apply' H m z, Function.iterate_succ_apply, hd,
-        add_sub_cancel]
-    have hgt : ∀ i, r * w i < H w i := fun i => by
-      have h1 := hGm.add_le hrz' hd0 i
-      rw [← hsplit, hGm.homogeneous z hz0 r hr0] at h1
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h1
-      have h2 := hm i
-      linarith
-    have hwne : w ≠ 0 := fun h => by
-      have := hgt i₀
-      rw [h, hH.map_zero] at this
-      simp at this
-    set S := ∑ i, w i with hS
-    have hSpos : 0 < S := by
-      obtain ⟨j, hj⟩ : ∃ j, w j ≠ 0 := by
-        by_contra h
-        simp only [not_exists, not_not] at h
-        exact hwne (funext h)
-      exact lt_of_lt_of_le (lt_of_le_of_ne (hw0 j) (Ne.symm hj))
-        (Finset.single_le_sum (fun k _ => hw0 k) (Finset.mem_univ j))
-    set w' := (1 / S) • w with hw'
-    have hw'0 : 0 ≤ w' := smul_nonneg (by positivity) hw0
-    have hw'Δ : w' ∈ Δ := by
-      refine ⟨hw'0, ?_⟩
-      simp only [hw', Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, ← hS]
-      field_simp
-    have hHw' : H w' = (1 / S) • H w := hH.homogeneous w hw0 _ (by positivity)
-    have hgt' : ∀ i, r * w' i < H w' i := fun i => by
-      rw [hHw']
-      simp only [hw', Pi.smul_apply, smul_eq_mul]
-      have := hgt i
-      have hS' : 0 < 1 / S := by positivity
-      nlinarith
-    obtain ⟨k, -, hk⟩ := Finset.univ.exists_min_image (fun i => H w' i - r * w' i)
-      Finset.univ_nonempty
-    set ε := H w' k - r * w' k with hε
-    have hεpos : 0 < ε := by have := hgt' k; rw [hε]; linarith
-    have hle1 : ∀ i, w' i ≤ 1 := fun i => by
-      have := Finset.single_le_sum (fun j _ => hw'0 j) (Finset.mem_univ i)
-      rw [hw'Δ.2] at this
-      exact this
-    have hmem : (r + ε) • w' ≤ H w' := fun i => by
-      simp only [Pi.smul_apply, smul_eq_mul]
-      have h1 := hk i (Finset.mem_univ i)
-      have h2 : ε * w' i ≤ ε := by
-        have := mul_le_mul_of_nonneg_left (hle1 i) hεpos.le
-        linarith
-      linarith
-    have hK' : (r + ε, w') ∈ K := by
-      refine ⟨⟨⟨by linarith, hbound _ _ hw'Δ (by linarith) hmem⟩, hw'Δ⟩, ?_⟩
-      simp only [Set.mem_preimage, Set.mem_Ici, sub_nonneg]
-      exact hmem
-    have h' : r + ε ≤ r := hmax hK'
-    linarith
-  refine ⟨z, hF.pos_of_eigenvector hC2 hz0 hzne (μ := r - 1) ?_, r - 1, ?_⟩ <;>
-  · have h := hHz
-    simp only [hHdef, one_smul] at h
-    rw [sub_smul, one_smul, ← h]
-    abel
+    obtain ⟨m, t, hrt, ht⟩ := hF.exists_iterate_shift_mul_lt hC2 one_pos hz0 hr0 hrz hne
+    have ht' : ∀ i, t * H^[m] z i < H (H^[m] z) i := fun i =>
+      (ht i).trans_eq (congrFun (Function.iterate_succ_apply' H m z) i)
+    exact (hmax' (hr0.trans hrt.le) ((hH.iterate m).nonneg z hz0) (fun h => by
+      simpa [h, hH.map_zero] using ht' i₀) fun i => (ht' i).le).not_gt hrt
+  have hFz : F z = (r - 1) • z := by
+    rw [sub_smul, ← hHz]
+    simp [hHdef]
+  exact ⟨z, hF.pos_of_eigenvector hC2 hz0 hzne hFz, r - 1, hFz⟩
 
 end IsConcaveHomogeneous
 
@@ -636,16 +446,24 @@ theorem IsMConnected.exists_both {A B : ι → ι → ℝ} (h : IsMConnected A B
     (hJ : J.Nonempty) (hJ' : J ≠ Set.univ) :
     ∃ i ∉ J, ∃ j₁ ∈ J, ∃ j₂ ∈ J, 0 < A i j₁ ∧ 0 < B i j₂ := by
   by_contra hno
-  simp only [not_exists, not_and] at hno
   have hJ2 : ∀ i ∉ J, ∀ j₁ ∈ J, ∀ j₂ ∈ J, ¬(0 < A i j₁ ∧ 0 < B i j₂) :=
-    fun i hi j₁ h₁ j₂ h₂ hAB => hno i hi j₁ h₁ j₂ h₂ hAB.1 hAB.2
+    fun i hi j₁ h₁ j₂ h₂ hAB => hno ⟨i, hi, j₁, h₁, j₂, h₂, hAB⟩
   obtain ⟨k, hk⟩ := h
   obtain ⟨a, ha⟩ := hJ
-  obtain ⟨b, hb⟩ : ∃ b, b ∉ J := by
-    by_contra hall
-    simp only [not_exists, not_not] at hall
-    exact hJ' (Set.eq_univ_of_forall hall)
+  obtain ⟨b, hb⟩ := (Set.ne_univ_iff_exists_notMem _).1 hJ'
   exact hb (hyperReach_mem hJ2 (hyperRel_mem hJ2 k) (hk a b) ha)
+
+-- M-connectivity does not depend on the order of the two layers.
+private theorem IsMConnected.symm {A B : ι → ι → ℝ} (h : IsMConnected A B) :
+    IsMConnected B A := by
+  have hreach : ∀ {R S : ι → ι → Prop}, R ≤ S → hyperReach A B R ≤ hyperReach B A S := fun hRS =>
+    Relation.ReflTransGen.mono fun a b => Or.imp (hRS a b) fun ⟨i, hi, j, k, hj, hk, hA, hB⟩ =>
+      ⟨i, hRS _ _ hi, k, j, hRS _ _ hk, hRS _ _ hj, hB, hA⟩
+  have hrel : ∀ k, hyperRel A B k ≤ hyperRel B A k := fun k => by
+    induction k with
+    | zero => exact le_rfl
+    | succ k ih => exact fun a b h => ⟨hreach ih a b h.1, hreach ih b a h.2⟩
+  exact h.imp fun k hk a b => hreach (hrel k) a b (hk a b)
 
 /-- **A strongly connected intersection graph gives M-connectivity.** Let `(A, B)` be a two-layer
 network on the nodes `ι`, and give its intersection graph a link `j → i` when `A i j > 0` and
@@ -659,12 +477,9 @@ Engineering 6 (2019), Section 3.2, the paragraph after Definition 5, which state
 sufficient condition for a finite set of nodes. -/
 theorem isMConnected_of_intersection {A B : ι → ι → ℝ}
     (h : ∀ a b, Relation.ReflTransGen (fun j i => 0 < A i j ∧ 0 < B i j) a b) :
-    IsMConnected A B := by
-  refine ⟨0, fun a b => ?_⟩
-  induction h a b with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hji ih =>
-    exact Relation.ReflTransGen.tail ih (Or.inr ⟨_, rfl, _, _, rfl, rfl, hji.1, hji.2⟩)
+    IsMConnected A B :=
+  ⟨0, fun a b => Relation.ReflTransGen.mono
+    (fun _ _ hji => Or.inr ⟨_, rfl, _, _, rfl, rfl, hji.1, hji.2⟩) a b (h a b)⟩
 
 /-- **The first layer of an M-connected network is strongly connected.** If a two-layer network
 `(A, B)` on the nodes `ι` is M-connected (`IsMConnected`), then its first layer, with a link
@@ -678,11 +493,10 @@ finite set of nodes, that both layers being strongly connected is necessary for 
 theorem IsMConnected.reflTransGen_left {A B : ι → ι → ℝ} (h : IsMConnected A B) (a b : ι) :
     Relation.ReflTransGen (fun j i => 0 < A i j) a b := by
   by_contra hab
-  set J : Set ι := {c | Relation.ReflTransGen (fun j i => 0 < A i j) a c} with hJ
-  have hJne : J.Nonempty := ⟨a, Relation.ReflTransGen.refl⟩
-  have hJ' : J ≠ Set.univ := fun hu => hab (hu ▸ Set.mem_univ b : b ∈ J)
-  obtain ⟨i, hi, j₁, hj₁, -, -, hA, -⟩ := h.exists_both J hJne hJ'
-  exact hi (Relation.ReflTransGen.tail hj₁ hA)
+  obtain ⟨i, hi, j₁, hj₁, -, -, hA, -⟩ := h.exists_both
+    {c | Relation.ReflTransGen (fun j i => 0 < A i j) a c} ⟨a, .refl⟩
+    ((Set.ne_univ_iff_exists_notMem _).2 ⟨b, hab⟩)
+  exact hi (hj₁.tail hA)
 
 /-- **The second layer of an M-connected network is strongly connected.** If a two-layer network
 `(A, B)` on the nodes `ι` is M-connected (`IsMConnected`), then its second layer, with a link
@@ -694,13 +508,8 @@ epidemics: a multilayer network formulation approach", IEEE Transactions on Netw
 Engineering 6 (2019), Section 3.2, the paragraph after Definition 5, which states, for a
 finite set of nodes, that both layers being strongly connected is necessary for M-connectivity. -/
 theorem IsMConnected.reflTransGen_right {A B : ι → ι → ℝ} (h : IsMConnected A B) (a b : ι) :
-    Relation.ReflTransGen (fun j i => 0 < B i j) a b := by
-  by_contra hab
-  set J : Set ι := {c | Relation.ReflTransGen (fun j i => 0 < B i j) a c} with hJ
-  have hJne : J.Nonempty := ⟨a, Relation.ReflTransGen.refl⟩
-  have hJ' : J ≠ Set.univ := fun hu => hab (hu ▸ Set.mem_univ b : b ∈ J)
-  obtain ⟨i, hi, -, -, j₂, hj₂, -, hB⟩ := h.exists_both J hJne hJ'
-  exact hi (Relation.ReflTransGen.tail hj₂ hB)
+    Relation.ReflTransGen (fun j i => 0 < B i j) a b :=
+  h.symm.reflTransGen_left a b
 
 -- Chains of positive entries give positive entries of powers.
 private theorem pow_apply_pos_of_transGen [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}
@@ -724,35 +533,13 @@ theorem IsMConnected.isIrreducible_left [Finite ι] [Nontrivial ι] {A B : Matri
   have := Fintype.ofFinite ι
   rw [Matrix.isIrreducible_iff_exists_pow_pos hA]
   intro i j
-  have ht : Relation.TransGen (fun j i => 0 < A i j) j i := by
-    by_cases hij : i = j
-    · subst hij
-      obtain ⟨k, hk⟩ := exists_ne i
-      exact ((Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_left i k)).resolve_left
-        hk).trans
-        ((Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_left k i)).resolve_left
-          (Ne.symm hk))
-    · exact (Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_left j i)).resolve_left
-        hij
-  exact pow_apply_pos_of_transGen hA ht
+  obtain ⟨k, hk⟩ := exists_ne j
+  exact pow_apply_pos_of_transGen hA (((Relation.reflTransGen_iff_eq_or_transGen.1
+    (h.reflTransGen_left j k)).resolve_left hk).trans_left (h.reflTransGen_left k i))
 
 theorem IsMConnected.isIrreducible_right [Finite ι] [Nontrivial ι] {A B : Matrix ι ι ℝ}
-    (hB : ∀ i j, 0 ≤ B i j) (h : IsMConnected A B) : B.IsIrreducible := by
-  classical
-  have := Fintype.ofFinite ι
-  rw [Matrix.isIrreducible_iff_exists_pow_pos hB]
-  intro i j
-  have ht : Relation.TransGen (fun j i => 0 < B i j) j i := by
-    by_cases hij : i = j
-    · subst hij
-      obtain ⟨k, hk⟩ := exists_ne i
-      exact ((Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_right i k)).resolve_left
-        hk).trans
-        ((Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_right k i)).resolve_left
-          (Ne.symm hk))
-    · exact (Relation.reflTransGen_iff_eq_or_transGen.1 (h.reflTransGen_right j i)).resolve_left
-        hij
-  exact pow_apply_pos_of_transGen hB ht
+    (hB : ∀ i j, 0 ≤ B i j) (h : IsMConnected A B) : B.IsIrreducible :=
+  h.symm.isIrreducible_left hB
 
 end MConnectivity
 
@@ -772,85 +559,79 @@ noncomputable def shiftedPowerIter [Fintype ι] (F : (ι → ℝ) → ι → ℝ
 -- Normalization ignores positive factors.
 theorem l2Normalize_smul [Fintype ι] (y : ι → ℝ) {a : ℝ} (ha : 0 < a) :
     l2Normalize (a • y) = l2Normalize y := by
-  unfold l2Normalize
   have hsum : ∑ i, (a • y) i ^ 2 = a ^ 2 * ∑ i, y i ^ 2 := by
     simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
-  rw [hsum, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le, smul_smul, mul_inv]
-  congr 1
-  field_simp
+  rw [l2Normalize, hsum, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le, smul_smul, mul_inv,
+    mul_right_comm, inv_mul_cancel₀ ha.ne', one_mul, l2Normalize]
+
+-- A nonzero vector of `ι → ℝ`, for a finite `ι`, has a positive sum of squares.
+private theorem sum_sq_pos [Fintype ι] {y : ι → ℝ} (hy : y ≠ 0) : 0 < ∑ i, y i ^ 2 := by
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 hy
+  exact Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero hj⟩
 
 -- `l2Normalize` is continuous at every nonzero vector.
 theorem continuousAt_l2Normalize [Fintype ι] {y : ι → ℝ} (hy : y ≠ 0) :
     ContinuousAt l2Normalize y := by
-  have hs : 0 < ∑ i, y i ^ 2 := by
-    obtain ⟨j, hj⟩ : ∃ j, y j ≠ 0 := by
-      by_contra h
-      simp only [not_exists, not_not] at h
-      exact hy (funext h)
-    exact lt_of_lt_of_le (by positivity) (Finset.single_le_sum (fun k _ => sq_nonneg (y k))
-      (Finset.mem_univ j))
-  have hcont : Continuous fun y : ι → ℝ => √(∑ i, y i ^ 2) :=
-    Real.continuous_sqrt.comp (continuous_finsetSum _ fun i _ => (continuous_apply i).pow 2)
-  exact ((hcont.continuousAt.inv₀ (Real.sqrt_pos.2 hs).ne').smul continuousAt_id)
+  have hc : Continuous fun y : ι → ℝ => √(∑ i, y i ^ 2) :=
+    (continuous_finsetSum _ fun i _ => (continuous_apply i).pow 2).sqrt
+  exact (hc.continuousAt.inv₀ (Real.sqrt_pos.2 (sum_sq_pos hy)).ne').smul continuousAt_id
 
 variable {F : (ι → ℝ) → ι → ℝ}
 
--- The least ratio `x i / z i`.
-private noncomputable def minRatio [Fintype ι] [Nonempty ι] (z x : ι → ℝ) : ℝ :=
-  Finset.univ.inf' Finset.univ_nonempty fun i => x i / z i
-
--- The largest ratio `x i / z i`.
-private noncomputable def maxRatio [Fintype ι] [Nonempty ι] (z x : ι → ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty fun i => x i / z i
-
-private theorem minRatio_smul_le [Fintype ι] [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 < z i)
-    (x : ι → ℝ) : minRatio z x • z ≤ x := fun i => by
-  have h := Finset.inf'_le (fun i => x i / z i) (Finset.mem_univ i)
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [← le_div_iff₀ (hz i)]
-  exact h
-
-private theorem le_minRatio [Fintype ι] [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 < z i)
-    {x : ι → ℝ} {t : ℝ} (h : t • z ≤ x) : t ≤ minRatio z x := by
-  refine Finset.le_inf' _ _ fun i _ => ?_
-  rw [le_div_iff₀ (hz i)]
-  simpa using h i
-
-private theorem le_maxRatio_smul [Fintype ι] [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 < z i)
-    (x : ι → ℝ) : x ≤ maxRatio z x • z := fun i => by
-  have h := Finset.le_sup' (fun i => x i / z i) (Finset.mem_univ i)
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [← div_le_iff₀ (hz i)]
-  exact h
-
-private theorem maxRatio_le [Fintype ι] [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 < z i)
-    {x : ι → ℝ} {t : ℝ} (h : x ≤ t • z) : maxRatio z x ≤ t := by
-  refine Finset.sup'_le _ _ fun i _ => ?_
-  rw [div_le_iff₀ (hz i)]
-  simpa using h i
-
-private theorem minRatio_le_maxRatio [Fintype ι] [Nonempty ι] {z : ι → ℝ} (hz : ∀ i, 0 < z i)
-    (x : ι → ℝ) : minRatio z x ≤ maxRatio z x := by
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  have h1 := minRatio_smul_le hz x i
-  have h2 := le_maxRatio_smul hz x i
-  simp only [Pi.smul_apply, smul_eq_mul] at h1 h2
-  exact le_of_mul_le_mul_right (h1.trans h2) (hz i)
-
--- Iterates of a map continuous on the cone and mapping it into itself are continuous there.
-private theorem continuousOn_iterate {G : (ι → ℝ) → ι → ℝ} (hG : ContinuousOn G (Set.Ici 0))
-    (hmaps : ∀ x, 0 ≤ x → 0 ≤ G x) (m : ℕ) : ContinuousOn G^[m] (Set.Ici 0) := by
-  induction m with
-  | zero => exact continuousOn_id
-  | succ m ih =>
-    rw [Function.iterate_succ']
-    refine hG.comp ih fun x hx => ?_
-    clear ih
-    induction m generalizing x with
-    | zero => exact hx
-    | succ m ihm =>
-      rw [Function.iterate_succ_apply']
-      exact hmaps _ (ihm x hx)
+-- Let `F` be a homogeneous concave self-map of the cone that is continuous there and satisfies
+-- condition C2, for a finite nonempty `ι`, and let `G x = c • x + F x`, with `c > 0`, fix a vector
+-- `z` with positive entries. Then the iterates of `G` from every start with positive entries have
+-- positive entries and converge to a positive multiple of `z`.
+private theorem exists_tendsto_iterate [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (hF : IsConcaveHomogeneous F) (hC2 : SatisfiesC2 F) (hcont : ContinuousOn F (Set.Ici 0))
+    {z : ι → ℝ} (hz : ∀ i, 0 < z i) {c : ℝ} (hc : 0 < c) (hGz : c • z + F z = z)
+    {z₀ : ι → ℝ} (hz₀ : ∀ i, 0 < z₀ i) :
+    (∀ k i, 0 < (fun x => c • x + F x)^[k] z₀ i) ∧
+      ∃ α : ℝ, 0 < α ∧ Tendsto (fun k => (fun x => c • x + F x)^[k] z₀) atTop (𝓝 (α • z)) := by
+  set G : (ι → ℝ) → ι → ℝ := fun x => c • x + F x
+  have hG : IsConcaveHomogeneous G := hF.shift hc.le
+  have hz0 : 0 ≤ z := fun i => (hz i).le
+  have hfix : ∀ m, G^[m] z = z := Function.iterate_fixed hGz
+  -- a lower bound by a multiple of `z` persists along the iteration
+  have hlow : ∀ {t : ℝ} {j k : ℕ}, 0 ≤ t → j ≤ k → t • z ≤ G^[j] z₀ → t • z ≤ G^[k] z₀ := by
+    intro t j k ht hjk h
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hjk
+    have h := (hG.iterate m).smul_le ht hz0 h
+    rwa [hfix, ← Function.iterate_add_apply] at h
+  obtain ⟨i, hi⟩ := Finite.exists_min fun i => z₀ i / z i
+  obtain ⟨a, ha, haz⟩ : ∃ a : ℝ, 0 < a ∧ a • z ≤ z₀ :=
+    ⟨_, div_pos (hz₀ i) (hz i), fun j => (le_div_iff₀ (hz j)).1 (hi j)⟩
+  have hpos : ∀ k i, 0 < G^[k] z₀ i := fun k i =>
+    (mul_pos ha (hz i)).trans_le (hlow (j := 0) ha.le k.zero_le haz i)
+  obtain ⟨i, hi⟩ := Finite.exists_max fun i => z₀ i / z i
+  obtain ⟨b, hb, hbz⟩ : ∃ b : ℝ, 0 < b ∧ z₀ ≤ b • z :=
+    ⟨_, div_pos (hz₀ i) (hz i), fun j => (div_le_iff₀ (hz j)).1 (hi j)⟩
+  have hup : ∀ k, G^[k] z₀ ≤ b • z := fun k => by
+    have h := (hG.iterate k).mono (fun i => (hz₀ i).le) hbz
+    rwa [(hG.iterate k).homogeneous z hz0 b hb.le, hfix] at h
+  -- the limit is `sSup S • z`, for the set `S` of the `t ≥ 0` with `t • z` below some iterate
+  set S : Set ℝ := {t | 0 ≤ t ∧ ∃ k, t • z ≤ G^[k] z₀}
+  have haS : a ∈ S := ⟨ha.le, 0, haz⟩
+  have hS : BddAbove S :=
+    ⟨b, fun t ⟨_, k, ht⟩ => le_of_mul_le_mul_right ((ht i).trans (hup k i)) (hz i)⟩
+  have hα : 0 < sSup S := ha.trans_le (le_csSup hS haS)
+  refine ⟨hpos, sSup S, hα, isCompact_Icc.tendsto_nhds_of_unique_mapClusterPt (s := Set.Icc 0 _)
+    (Eventually.of_forall fun k => ⟨fun i => (hpos k i).le, hup k⟩) fun y hy hcl => ?_⟩
+  have hSy : S ⊆ {t | t • z ≤ y} := fun t ⟨ht0, k, hk⟩ => isClosed_Ici.mem_of_mapClusterPt hcl
+    ((eventually_ge_atTop k).mono fun j hj => hlow ht0 hj hk)
+  have hle : sSup S • z ≤ y := closure_minimal hSy (isClosed_le
+    (continuous_id.smul continuous_const) continuous_const) (csSup_mem_closure ⟨_, haS⟩ hS)
+  -- if the cluster point `y` were not `sSup S • z`, some iterate would exceed a larger multiple
+  by_contra hne
+  obtain ⟨m, t, hαt, ht⟩ := hF.exists_iterate_shift_mul_lt hC2 hc hz0 hα.le hle hne
+  rw [hfix] at ht
+  have hGm : ContinuousOn G^[m] (Set.Ici 0) :=
+    ((continuousOn_id.const_smul c).add hcont).iterate hG.nonneg m
+  obtain ⟨k, hk⟩ := (hcl.frequently (eventually_nhdsWithin_iff.1 (eventually_all.2 fun i =>
+    (tendsto_pi_nhds.1 (hGm y hy.1) i).eventually_const_lt (ht i)))).exists
+  refine (le_csSup hS ⟨hα.le.trans hαt.le, m + k, fun i => ?_⟩).not_gt hαt
+  rw [Function.iterate_add_apply]
+  exact (hk (fun i => (hpos k i).le) i).le
 
 -- Convergence of the shifted normalized power iteration to the normalized Perron eigenvector.
 theorem tendsto_shiftedPowerIter [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -858,226 +639,31 @@ theorem tendsto_shiftedPowerIter [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i) (hFz : F z = μ • z) {c : ℝ} (hc : 0 < c)
     {z₀ : ι → ℝ} (hz₀ : ∀ i, 0 < z₀ i) :
     Tendsto (shiftedPowerIter F c z₀) atTop (𝓝 (l2Normalize z)) := by
-  classical
-  set H : (ι → ℝ) → ι → ℝ := fun x => c • x + F x with hHdef
-  have hH : IsConcaveHomogeneous H := hF.shift hc.le
-  have hHcont : ContinuousOn H (Set.Ici 0) := (continuousOn_id.const_smul c).add hcont
-  have hz0 : 0 ≤ z := fun i => (hz i).le
-  have hμ : 0 ≤ μ := hF.eigenvalue_nonneg hz hFz
-  set ρ : ℝ := c + μ with hρ
-  have hρpos : 0 < ρ := by rw [hρ]; linarith
-  have hHz : H z = ρ • z := by simp only [hHdef, hFz, hρ, add_smul]
-  have hHmz : ∀ m : ℕ, H^[m] z = (ρ ^ m) • z := fun m => by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Function.iterate_succ_apply', ih, hH.homogeneous z hz0 _ (by positivity), hHz,
-        smul_smul, pow_succ]
-  -- iterates of `z₀` have positive entries
-  have hpos : ∀ k : ℕ, ∀ y : ι → ℝ, (∀ i, 0 < y i) → ∀ i, 0 < H^[k] y i := by
-    intro k
+  have hμ : 0 < c + μ := add_pos_of_pos_of_nonneg hc (hF.eigenvalue_nonneg hz hFz)
+  -- a positive multiple `G` of `x ↦ c • x + F x` fixes `z`
+  obtain ⟨ρ, hρ, hfix⟩ : ∃ ρ : ℝ, 0 < ρ ∧ (ρ * c) • z + ρ • F z = z :=
+    ⟨(c + μ)⁻¹, inv_pos.2 hμ, by rw [hFz, mul_smul, ← smul_add, ← add_smul, inv_smul_smul₀ hμ.ne']⟩
+  have hC2' : SatisfiesC2 fun x => ρ • F x := fun J hJ hJ' =>
+    (hC2 J hJ hJ').imp fun i ⟨hi, h⟩ => ⟨hi, mul_pos hρ h⟩
+  obtain ⟨hpos, α, hα, hlim⟩ := exists_tendsto_iterate (hF.smul hρ.le) hC2' (hcont.const_smul ρ) hz
+    (mul_pos hρ hc) hfix hz₀
+  set G : (ι → ℝ) → ι → ℝ := fun x => (ρ * c) • x + ρ • F x
+  -- the iteration is the normalization of the iterates of `G`
+  have hstep : ∀ {a : ℝ} {y : ι → ℝ}, 0 < a → 0 ≤ y →
+      l2Normalize (F (a • y) + c • a • y) = l2Normalize (G y) := fun {a y} ha hy => by
+    rw [hF.homogeneous y hy a ha.le, smul_comm c, ← smul_add, l2Normalize_smul _ ha,
+      ← l2Normalize_smul _ hρ, smul_add, smul_smul, add_comm]
+  have hiter : ∀ k, shiftedPowerIter F c z₀ (k + 1) = l2Normalize (G^[k + 1] z₀) := fun k => by
     induction k with
-    | zero => intro y hy; exact hy
+    | zero => simpa [shiftedPowerIter] using hstep one_pos fun i => (hz₀ i).le
     | succ k ih =>
-      intro y hy i
-      rw [Function.iterate_succ_apply]
-      apply ih
-      intro j
-      simp only [hHdef, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      exact add_pos_of_pos_of_nonneg (mul_pos hc (hy j)) (hF.nonneg y (fun l => (hy l).le) j)
-  -- the scaled iterates `x k = ρ⁻ᵏ • Hᵏ z₀`
-  set x : ℕ → ι → ℝ := fun k => (ρ ^ k)⁻¹ • H^[k] z₀ with hxdef
-  have hxpos : ∀ k i, 0 < x k i := fun k i => by
-    simp only [hxdef, Pi.smul_apply, smul_eq_mul]
-    exact mul_pos (by positivity) (hpos k z₀ hz₀ i)
-  have hx0 : ∀ k, 0 ≤ x k := fun k i => (hxpos k i).le
-  have hxshift : ∀ k m, x (k + m) = (ρ ^ m)⁻¹ • H^[m] (x k) := fun k m => by
-    simp only [hxdef]
-    rw [(hH.iterate m).homogeneous _ ((hH.iterate k).nonneg z₀ fun i => (hz₀ i).le) _
-      (by positivity), smul_smul, ← Function.iterate_add_apply, add_comm m k, pow_add,
-      mul_inv]
-    congr 1
-    ring
-  have hxsucc : ∀ k, x (k + 1) = ρ⁻¹ • H (x k) := fun k => by
-    rw [hxshift k 1]; simp
-  -- the iteration is the normalization of the scaled iterates
-  have hiter : ∀ k, shiftedPowerIter F c z₀ (k + 1) = l2Normalize (x (k + 1)) := by
-    intro k
-    induction k with
-    | zero =>
-      simp only [shiftedPowerIter, hxdef, zero_add, pow_one, Function.iterate_one]
-      rw [l2Normalize_smul _ (inv_pos.2 hρpos), hHdef, add_comm]
-    | succ k ih =>
-      rw [shiftedPowerIter, ih]
-      have hsum : F (l2Normalize (x (k + 1))) + c • l2Normalize (x (k + 1)) =
-          H (l2Normalize (x (k + 1))) := by rw [hHdef, add_comm]
-      rw [hsum]
-      unfold l2Normalize
-      set s := √(∑ i, x (k + 1) i ^ 2) with hs
-      have hspos : 0 < s := by
-        rw [hs]; apply Real.sqrt_pos.2
-        obtain ⟨i⟩ := ‹Nonempty ι›
-        exact lt_of_lt_of_le (pow_pos (hxpos (k + 1) i) 2)
-          (Finset.single_le_sum (fun j _ => sq_nonneg (x (k + 1) j)) (Finset.mem_univ i))
-      rw [hH.homogeneous _ (hx0 (k + 1)) _ (inv_pos.2 hspos).le]
-      change l2Normalize (s⁻¹ • H (x (k + 1))) = l2Normalize (x (k + 1 + 1))
-      rw [l2Normalize_smul _ (inv_pos.2 hspos), hxsucc (k + 1),
-        l2Normalize_smul _ (inv_pos.2 hρpos)]
-  -- ratio bounds
-  set a : ℕ → ℝ := fun k => minRatio z (x k) with hadef
-  set b : ℕ → ℝ := fun k => maxRatio z (x k) with hbdef
-  have ha_le : ∀ k, a k • z ≤ x k := fun k => minRatio_smul_le hz (x k)
-  have hle_b : ∀ k, x k ≤ b k • z := fun k => le_maxRatio_smul hz (x k)
-  have ha_pos : ∀ k, 0 < a k := fun k => by
-    obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-      (fun i => x k i / z i)
-    change minRatio z (x k) > 0
-    unfold minRatio
-    rw [hi]
-    exact div_pos (hxpos k i) (hz i)
-  have ha_mono : Monotone a := by
-    refine monotone_nat_of_le_succ fun k => ?_
-    apply le_minRatio hz
-    rw [hxsucc k]
-    have h1 := hH.smul_le (ha_pos k).le hz0 (ha_le k)
-    rw [hHz, smul_smul] at h1
-    have h2 := smul_le_smul_of_nonneg_left h1 (inv_nonneg.2 hρpos.le)
-    rwa [smul_smul, mul_comm (a k) ρ, ← mul_assoc, inv_mul_cancel₀ hρpos.ne', one_mul] at h2
-  have hb_anti : Antitone b := by
-    refine antitone_nat_of_succ_le fun k => ?_
-    apply maxRatio_le hz
-    rw [hxsucc k]
-    have hb0 : 0 ≤ b k := le_trans (ha_pos k).le (minRatio_le_maxRatio hz (x k))
-    have h1 := hH.mono (hx0 k) (hle_b k)
-    rw [hH.homogeneous z hz0 _ hb0, hHz, smul_smul] at h1
-    have h2 := smul_le_smul_of_nonneg_left h1 (inv_nonneg.2 hρpos.le)
-    rwa [smul_smul, mul_comm (b k) ρ, ← mul_assoc, inv_mul_cancel₀ hρpos.ne', one_mul] at h2
-  have hab : ∀ k, a k ≤ b k := fun k => minRatio_le_maxRatio hz (x k)
-  have ha_bdd : BddAbove (Set.range a) := ⟨b 0, by
-    rintro _ ⟨k, rfl⟩; exact (hab k).trans (hb_anti (Nat.zero_le k))⟩
-  have hb_bdd : BddBelow (Set.range b) := ⟨a 0, by
-    rintro _ ⟨k, rfl⟩; exact (ha_mono (Nat.zero_le k)).trans (hab k)⟩
-  set α := ⨆ k, a k with hα
-  set β := ⨅ k, b k with hβ
-  have ha_tend : Tendsto a atTop (𝓝 α) := tendsto_atTop_ciSup ha_mono ha_bdd
-  have hb_tend : Tendsto b atTop (𝓝 β) := tendsto_atTop_ciInf hb_anti hb_bdd
-  have ha_le_α : ∀ k, a k ≤ α := fun k => le_ciSup ha_bdd k
-  have hβ_le_b : ∀ k, β ≤ b k := fun k => ciInf_le hb_bdd k
-  have hαpos : 0 < α := lt_of_lt_of_le (ha_pos 0) (ha_le_α 0)
-  -- a cluster point of the scaled iterates
-  have hxmem : ∀ k, x k ∈ Set.Icc (a 0 • z) (b 0 • z) := fun k =>
-    ⟨le_trans (smul_le_smul_of_nonneg_right (ha_mono (Nat.zero_le k)) hz0) (ha_le k),
-      le_trans (hle_b k) (smul_le_smul_of_nonneg_right (hb_anti (Nat.zero_le k)) hz0)⟩
-  obtain ⟨xbar, -, φ, hφ, hφlim⟩ := isCompact_Icc.tendsto_subseq hxmem
-  have hxbar0 : 0 ≤ xbar := ge_of_tendsto' hφlim fun j => hx0 (φ j)
-  -- `α • z ≤ xbar`
-  have hαxbar : α • z ≤ xbar := fun i => by
-    have hk : ∀ k, a k * z i ≤ xbar i := fun k => by
-      have hev : ∀ᶠ j in atTop, a k * z i ≤ x (φ j) i := by
-        filter_upwards [eventually_ge_atTop k] with j hj
-        have := ha_le (φ j) i
-        simp only [Pi.smul_apply, smul_eq_mul] at this
-        exact le_trans (mul_le_mul_of_nonneg_right (ha_mono (hj.trans (hφ.id_le j))) (hz i).le)
-          this
-      exact ge_of_tendsto ((continuous_apply i).continuousAt.tendsto.comp hφlim) hev
-    simp only [Pi.smul_apply, smul_eq_mul]
-    exact le_of_tendsto' (ha_tend.mul_const (z i)) hk
-  -- `xbar = α • z`, by primitivity
-  have hxbar : xbar = α • z := by
-    by_contra hne
-    set d := xbar - α • z with hd
-    have hd0 : 0 ≤ d := sub_nonneg.2 hαxbar
-    have hdne : d ≠ 0 := fun h => hne (sub_eq_zero.1 h)
-    obtain ⟨m, hm⟩ := hF.exists_iterate_shift_pos hC2 hc hd0 hdne
-    have hGm := hH.iterate m
-    set y := (ρ ^ m)⁻¹ • H^[m] xbar with hy
-    have hαz0 : 0 ≤ α • z := smul_nonneg hαpos.le hz0
-    have hy_gt : ∀ i, α * z i < y i := fun i => by
-      have h1 := hGm.add_le hαz0 hd0 i
-      rw [show α • z + d = xbar by rw [hd]; abel, hGm.homogeneous z hz0 α hαpos.le,
-        hHmz m] at h1
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h1
-      have h2 := hm i
-      simp only [hy, Pi.smul_apply, smul_eq_mul]
-      have hρm : 0 < ρ ^ m := by positivity
-      rw [lt_inv_mul_iff₀ hρm]
-      nlinarith
-    set t := minRatio z y with ht
-    have htα : α < t := by
-      obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-        (fun i => y i / z i)
-      change α < minRatio z y
-      unfold minRatio
-      rw [hi, lt_div_iff₀ (hz i)]
-      exact hy_gt i
-    have hyt : t • z ≤ y := minRatio_smul_le hz y
-    set t' := (α + t) / 2 with ht'
-    have hlim : Tendsto (fun j => x (φ j + m)) atTop (𝓝 y) := by
-      have hc' : ContinuousWithinAt (fun v => (ρ ^ m)⁻¹ • H^[m] v) (Set.Ici 0) xbar :=
-        ((continuousOn_iterate hHcont hH.nonneg m).const_smul ((ρ ^ m)⁻¹)) xbar hxbar0
-      have := hc'.tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hφlim, Eventually.of_forall
-        fun j => hx0 (φ j)⟩)
-      refine this.congr fun j => ?_
-      simp only [Function.comp_apply, hxshift]
-    have hev : ∀ᶠ j in atTop, ∀ i, t' * z i < x (φ j + m) i := by
-      rw [eventually_all]
-      intro i
-      have hi : t' * z i < y i := by
-        have := hyt i
-        simp only [Pi.smul_apply, smul_eq_mul] at this
-        have : t' * z i < t * z i := by
-          apply mul_lt_mul_of_pos_right _ (hz i); rw [ht']; linarith
-        linarith
-      exact ((continuous_apply i).continuousAt.tendsto.comp hlim).eventually
-        (lt_mem_nhds hi)
-    obtain ⟨j, hj⟩ := hev.exists
-    have h1 : t' ≤ a (φ j + m) := le_minRatio hz fun i => by
-      simp only [Pi.smul_apply, smul_eq_mul]; exact (hj i).le
-    have h2 := ha_le_α (φ j + m)
-    have : α < t' := by rw [ht']; linarith
-    linarith
-  -- `β = α`
-  have hβα : β = α := by
-    refine le_antisymm ?_ ?_
-    · refine le_of_forall_pos_lt_add fun ε hε => ?_
-      have hev : ∀ᶠ j in atTop, ∀ i, x (φ j) i < (α + ε / 2) * z i := by
-        rw [eventually_all]
-        intro i
-        have hi : xbar i < (α + ε / 2) * z i := by
-          rw [hxbar]
-          simp only [Pi.smul_apply, smul_eq_mul]
-          nlinarith [hz i]
-        exact ((continuous_apply i).continuousAt.tendsto.comp hφlim).eventually
-          (gt_mem_nhds hi)
-      obtain ⟨j, hj⟩ := hev.exists
-      have h1 : b (φ j) ≤ α + ε / 2 := maxRatio_le hz fun i => by
-        simp only [Pi.smul_apply, smul_eq_mul]; exact (hj i).le
-      linarith [hβ_le_b (φ j)]
-    · exact ciSup_le fun k => le_ciInf fun k' =>
-        (ha_mono (le_max_left k k')).trans ((hab _).trans (hb_anti (le_max_right k k')))
-  -- the scaled iterates converge to `α • z`
-  have hxlim : Tendsto x atTop (𝓝 (α • z)) := by
-    rw [tendsto_pi_nhds]
-    intro i
-    have h1 : Tendsto (fun k => a k * z i) atTop (𝓝 (α * z i)) := ha_tend.mul_const (z i)
-    have h2 : Tendsto (fun k => b k * z i) atTop (𝓝 (α * z i)) := by
-      rw [← hβα]; exact hb_tend.mul_const (z i)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le h1 h2 (fun k => ?_) (fun k => ?_)
-    · have := ha_le k i; simpa using this
-    · have := hle_b k i; simpa using this
-  have hαz_ne : α • z ≠ 0 := by
-    obtain ⟨i⟩ := ‹Nonempty ι›
-    intro h
-    have := congr_fun h i
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at this
-    exact (mul_pos hαpos (hz i)).ne' this
-  have hnorm : Tendsto (fun k => l2Normalize (x k)) atTop (𝓝 (l2Normalize z)) := by
-    rw [← l2Normalize_smul z hαpos]
-    exact (continuousAt_l2Normalize hαz_ne).tendsto.comp hxlim
-  rw [← tendsto_add_atTop_iff_nat 1]
+      rw [shiftedPowerIter, ih, Function.iterate_succ_apply' G (k + 1)]
+      exact hstep (inv_pos.2 (Real.sqrt_pos.2 (sum_sq_pos (lt_of_strongLT (hpos _)).ne')))
+        fun i => (hpos _ i).le
+  rw [← tendsto_add_atTop_iff_nat 1, ← l2Normalize_smul z hα]
   simp only [hiter]
-  exact hnorm.comp (tendsto_add_atTop_nat 1)
+  exact ((continuousAt_l2Normalize (smul_ne_zero hα.ne' (lt_of_strongLT hz).ne')).tendsto.comp
+    hlim).comp (tendsto_add_atTop_nat 1)
 
 /-- **Nonlinear Perron–Frobenius theorem for homogeneous concave maps.** Let `ι` be a finite set
 with at least two elements, and `F` a map of `ι → ℝ` that maps the nonnegative cone into itself,
@@ -1102,30 +688,18 @@ theorem IsConcaveHomogeneous.nonlinear_perron_frobenius [Fintype ι] [DecidableE
       ∀ c : ℝ, 0 < c → ∀ z₀ : ι → ℝ, (∀ i, 0 < z₀ i) →
         Tendsto (shiftedPowerIter F c z₀) atTop (𝓝 z) := by
   obtain ⟨w, hw, μ, hFw⟩ := hF.exists_pos_eigenvector hC2 hcont
-  set s := ∑ i, w i ^ 2 with hs
-  have hspos : 0 < s := by
-    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
-    exact lt_of_lt_of_le (pow_pos (hw i) 2)
-      (Finset.single_le_sum (fun j _ => sq_nonneg (w j)) (Finset.mem_univ i))
-  have hsq : 0 < √s := Real.sqrt_pos.2 hspos
-  set z := (√s)⁻¹ • w with hzdef
-  have hz : ∀ i, 0 < z i := fun i => by
-    simp only [hzdef, Pi.smul_apply, smul_eq_mul]
-    exact mul_pos (inv_pos.2 hsq) (hw i)
-  have hz1 : ∑ i, z i ^ 2 = 1 := by
-    simp only [hzdef, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum, ← hs, inv_pow,
-      Real.sq_sqrt hspos.le]
-    field_simp
-  have hFz : F z = μ • z := by
-    rw [hzdef, hF.homogeneous w (fun i => (hw i).le) _ (inv_pos.2 hsq).le, hFw, smul_comm]
-  refine ⟨z, μ, hz, hz1, hFz, hF.eigenvalue_pos hC2 hz hFz, fun w' ν hw'0 hw'ne hFw' => ?_,
+  have hs : 0 < ∑ i, w i ^ 2 := sum_sq_pos (lt_of_strongLT hw).ne'
+  have hsq : 0 < (√(∑ i, w i ^ 2))⁻¹ := inv_pos.2 (Real.sqrt_pos.2 hs)
+  have hz : ∀ i, 0 < l2Normalize w i := fun i => mul_pos hsq (hw i)
+  have hFz : F (l2Normalize w) = μ • l2Normalize w := by
+    rw [l2Normalize, hF.homogeneous w (fun i => (hw i).le) _ hsq.le, hFw, smul_comm]
+  refine ⟨l2Normalize w, μ, hz, ?_, hFz, hF.eigenvalue_pos hC2 hz hFz, fun w' ν hw'0 hw'ne hFw' =>
+    hF.eq_smul_of_eigenvector hC2 (hF.pos_of_eigenvector hC2 hw'0 hw'ne hFw') hz hFw' hFz,
     fun c hc z₀ hz₀ => ?_⟩
-  · have hw'pos := hF.pos_of_eigenvector hC2 hw'0 hw'ne hFw'
-    exact hF.eq_smul_of_eigenvector hC2 hw'pos hz hFw' hFz
-  · have h := tendsto_shiftedPowerIter hF hC2 hcont hz hFz hc hz₀
-    have hn : l2Normalize z = z := by
-      simp only [l2Normalize, hz1, Real.sqrt_one, inv_one, one_smul]
-    rwa [hn] at h
+  · simp only [l2Normalize, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum, inv_pow,
+      Real.sq_sqrt hs.le, inv_mul_cancel₀ hs.ne']
+  · rw [← l2Normalize_smul w hsq]
+    exact tendsto_shiftedPowerIter hF hC2 hcont hz hFz hc hz₀
 
 end Convergence
 
