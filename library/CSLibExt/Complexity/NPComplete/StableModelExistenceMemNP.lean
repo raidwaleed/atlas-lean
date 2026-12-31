@@ -10,21 +10,17 @@ module
 
 public import CSLibExt.Complexity.NPComplete.StableModelExistenceDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # STABLE MODEL EXISTENCE belongs to NP
 
-A certificate lists the atoms of a stable model `M`, each with a rank. The check `check P c` asks
-that every rule of `P` holds in `M` (a negated atom lies in `M`, a positive body atom does not, or
-the head does), and that every listed atom `a` is supported: some rule with head `a` has no
-negated atom in `M`, and each of its positive body atoms is listed with a smaller rank than `a`.
+A certificate `c` lists atoms with ranks. Let `M` be the set of listed atoms. The check `check P c`
+asks that every rule of `P` holds in `M` (a negated atom lies in `M`, a positive body atom does not,
+or the head does), and that every entry `(a, k)` is supported: some rule with head `a` has no
+negated atom in `M`, and each of its positive body atoms is listed with a rank below `k`.
 
 * `check_sound`: the first condition says that `M` is closed under the forward-chaining step of
   the reduct `P^M` (`mem_derive_reduct`), so the least model of `P^M` lies in `M`
@@ -32,29 +28,20 @@ negated atom in `M`, and each of its positive body atoms is listed with a smalle
   model, by induction on the rank (`Cslib.Algorithms.SAT.Horn.derive_close_subset`). So `M` is
   the least model of `P^M`.
 * `check_complete`: a stable model passes with ranks given by the stages of forward chaining from
-  the empty set (`stage`, `rank`). A rank is at most the size of the model, and the model consists
-  of heads of rules, so the certificate has at most `6 (|x| + 1)²` bits on an encoding `x`
-  (`length_certOf_le`).
-* `checkRaw`: the check on bit strings, read on the raw input with the loops over frames of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop`; it only compares binary numbers, so the input
-  may write them in more than one way (`checkRaw_eq`).
-* `stableModelExistence_mem_NP`: STABLE MODEL EXISTENCE belongs to NP.
-
-The three declarations in the section Copied from other modules, `belowRaw`, `verify` and
-`polyVerify`, copy or adapt private declarations of
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, and the proof of
-`stableModelExistence_mem_NP` follows that module's final proof.
+  the empty set (`stage`, `rank`). Each such rank is at most the size of the model, and every atom
+  in the model is a rule head. Thus for a stable model `M` of `P`, `certOf P M` has at most
+  `n (4 n + 1)` bits, where `n` is the length of the canonical encoding of `P` (`length_certOf_le`).
+* `stableModelExistence_mem_NP`: the list scans and comparisons in `check` run in polynomial time.
+  `mem_NP_of_polyRaw` turns this check on decoded programs and certificates into an NP verifier.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.StableModelExistence
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Logic.LegacyPL (CNF)
 open Cslib.Algorithms.SAT.Horn (derive close mem_derive derive_mono derive_subset_vars
   derive_close_subset close_subset)
@@ -300,146 +287,7 @@ private theorem check_complete {P : StableModelExistenceInstance} {M : Finset �
       simp only
       omega
 
-/-! ### Copied from other modules
-
-The three declarations of this section copy or adapt private declarations of
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; `verify` and `polyVerify` take the
-raw check as an argument. -/
-
--- Adapted from the private `pairEqRaw` of `ConjunctiveBooleanQueryMemNP`, with `<` for the rank.
-/-- The raw certificate entry `u` gives the atom `b` a rank below `k`, read on
-`delimit (delimit b ++ k) ++ u`. -/
-private def belowRaw (ctx u : List Bool) : Bool :=
-  decide (decodeNat (firstFrame u) = decodeNat (firstFrame ctx)) &&
-    decide (decodeNat (afterFrame u) < decodeNat (afterFrame ctx))
-
--- Copy of the private `verify` of `ConjunctiveBooleanQueryMemNP`, with its docstring, for a raw
--- check given as an argument.
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (checkRaw : List Bool → List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := StableModelExistenceInstance) q.1).isSome &&
-    (bitDecode (α := List (ℕ × ℕ)) q.2).isSome && checkRaw q.1 q.2
-
--- Copy of the private `polyVerify` of `ConjunctiveBooleanQueryMemNP`, for a raw check given as an
--- argument.
-private theorem polyVerify {checkRaw : List Bool → List Bool → Bool}
-    (hcheck : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => checkRaw (X s) (W s)) : IsPolyTime (verify checkRaw) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable StableModelExistenceInstance :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list polyDecodable_nat) (polyDecodable_list polyDecodable_nat)))
-  have hcert : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (hcheck hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-/-! ### The check on raw bit strings -/
-
-/-- The raw atom `a` is the atom of the raw certificate entry `t`. -/
-private def eqAtomRaw (a t : List Bool) : Bool := decide (decodeNat (firstFrame t) = decodeNat a)
-
-/-- `inM`, read on the raw certificate `W` and the raw atom `a`. -/
-private def inMRaw (W a : List Bool) : Bool := anyF eqAtomRaw a W
-
-/-- `closedOk`, read on the raw certificate `W` and the raw rule `r`. -/
-private def closedRaw (W r : List Bool) : Bool :=
-  anyF inMRaw W (afterFrame (afterFrame r)) ||
-    anyF (fun W b => !inMRaw W b) W (firstFrame (afterFrame r)) || inMRaw W (firstFrame r)
-
-/-- Some entry of the raw certificate `W` gives the atom `b` a rank below that of the entry `t`,
-read on `delimit (delimit t ++ W) ++ b`. -/
-private def lowerRaw (ctx b : List Bool) : Bool :=
-  anyF belowRaw (delimit b ++ afterFrame (firstFrame ctx)) (afterFrame ctx)
-
-/-- The raw rule `r` supports the entry `t` of the raw certificate `W`, read on
-`delimit (delimit t ++ W) ++ r`. -/
-private def ruleSupRaw (ctx r : List Bool) : Bool :=
-  decide (decodeNat (firstFrame r) = decodeNat (firstFrame (firstFrame ctx))) &&
-    allF (fun W x => !inMRaw W x) (afterFrame ctx) (afterFrame (afterFrame r)) &&
-    allF lowerRaw ctx (firstFrame (afterFrame r))
-
-/-- `supportOk`, read on `delimit (delimit W ++ x) ++ t` for the raw instance `x`. -/
-private def supRaw (ctx t : List Bool) : Bool :=
-  anyF ruleSupRaw (delimit t ++ firstFrame ctx) (afterFrame ctx)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF closedRaw w x && allF supRaw (delimit w ++ x) w
-
-private theorem inMRaw_eq {W : List Bool} {c : List (ℕ × ℕ)} (h : bitDecode W = some c)
-    (a : List Bool) :
-    inMRaw W a = inM c (decodeNat a) := by
-  rw [inMRaw, anyF_decode h (Q := fun u => decide (u.1 = decodeNat a)) fun t u ht => by
-    rw [eqAtomRaw, Option.some.inj (decode_pair_fields ht).1]]
-  rfl
-
-private theorem closedRaw_eq {W r : List Bool} {c : List (ℕ × ℕ)} {rl : ℕ × List ℕ × List ℕ}
-    (hW : bitDecode W = some c) (hr : bitDecode r = some rl) : closedRaw W r = closedOk c rl := by
-  obtain ⟨hh, hr₁⟩ := decode_pair_fields hr
-  obtain ⟨hB, hC⟩ := decode_pair_fields hr₁
-  rw [closedRaw, closedOk,
-    anyF_decode hC (Q := inM c) fun x n hx => by rw [inMRaw_eq hW, Option.some.inj hx],
-    anyF_decode hB (Q := fun b => !inM c b) fun x n hx => by rw [inMRaw_eq hW, Option.some.inj hx],
-    inMRaw_eq hW, Option.some.inj hh]
-
-private theorem supRaw_eq {W x t : List Bool} {c : List (ℕ × ℕ)} {P : StableModelExistenceInstance}
-    {tt : ℕ × ℕ} (hW : bitDecode W = some c) (hx : bitDecode x = some P)
-    (ht : bitDecode t = some tt) : supRaw (delimit W ++ x) t = supportOk P c tt := by
-  obtain ⟨ha, hk⟩ := decode_pair_fields ht
-  rw [supRaw, firstFrame_delimit, afterFrame_delimit, supportOk]
-  refine anyF_decode hx fun r rl hr => ?_
-  obtain ⟨hh, hr₁⟩ := decode_pair_fields hr
-  obtain ⟨hB, hC⟩ := decode_pair_fields hr₁
-  rw [ruleSupRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hh, Option.some.inj ha,
-    allF_decode hC (Q := fun x => !inM c x) fun y n hy => by rw [inMRaw_eq hW, Option.some.inj hy]]
-  congr 1
-  refine allF_decode hB fun b n hb => ?_
-  rw [lowerRaw, firstFrame_delimit, afterFrame_delimit]
-  refine anyF_decode hW fun u uu hu => ?_
-  obtain ⟨hu₁, hu₂⟩ := decode_pair_fields hu
-  rw [belowRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hu₁, Option.some.inj hu₂,
-    Option.some.inj hb, Option.some.inj hk]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {P : StableModelExistenceInstance} {c : List (ℕ × ℕ)}
-    (hx : bitDecode x = some P) (hw : bitDecode w = some c) : checkRaw x w = check P c := by
-  rw [checkRaw, check, allF_decode hx fun r rl hr => closedRaw_eq hw hr,
-    allF_decode hw fun t tt ht => supRaw_eq hw hx ht]
-
-/-! ### The raw check is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  -- Membership of a raw atom in a raw certificate.
-  have hin : ∀ {V a : List Bool → List Bool}, IsPolyTime V → IsPolyTime a →
-      IsPolyTime fun s => inMRaw (V s) (a s) := fun hV ha =>
-    polyAnyF (P := eqAtomRaw) (polyNatEq (hA.comp hF) hF) ha hV
-  -- The loop bodies, each read on a context frame followed by an item.
-  have hclosed : IsPolyTime fun s => closedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (polyAnyF (hin hF hA) hF ((hA.comp hA).comp hA))
-      (polyAnyF (polyNotB (hin hF hA)) hF ((hA.comp hA).comp hF))) (hin hF (hA.comp hF))
-  have hbelow : IsPolyTime fun s => belowRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatLt (hA.comp hA) (hF.comp hA))
-  have hlower : IsPolyTime fun s => lowerRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hbelow (polyPack hA ((hF.comp hF).comp hA)) (hF.comp hA)
-  have hrule : IsPolyTime fun s => ruleSupRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatEq (hA.comp hF) ((hF.comp hF).comp hF))
-      (polyAllF (polyNotB (hin hF hA)) (hF.comp hA) ((hA.comp hA).comp hA)))
-      (polyAllF hlower hF ((hA.comp hA).comp hF))
-  have hsup : IsPolyTime fun s => supRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hrule (polyPack hA (hF.comp hF)) (hF.comp hA)
-  exact combine Bool.and (polyAllF hclosed hW hX) (polyAllF hsup (polyPack hW hX) hW)
-
-/-! ### The certificate is short -/
+/-! ### The length of the certificate constructed from a stable model -/
 
 -- The atoms of the least model of a reduct are heads of rules.
 private theorem close_subset_heads (P : StableModelExistenceInstance) (M : Finset ℕ) :
@@ -448,81 +296,47 @@ private theorem close_subset_heads (P : StableModelExistenceInstance) (M : Finse
     obtain ⟨r, hr, -, -, rfl⟩ := mem_derive_reduct.1 hx
     exact List.mem_toFinset.2 (List.mem_map_of_mem hr)
 
--- The binary code of a head is no longer than the input.
-private theorem size_head_le {x : List Bool} {P : StableModelExistenceInstance}
-    (hx : bitDecode x = some P) {r : ℕ × List ℕ × List ℕ} (hr : r ∈ P) : r.1.size ≤ x.length := by
-  have hs := sum_le_of_decode (fun r : ℕ × List ℕ × List ℕ => r.1.size) (fun b rl hb => by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hb
-    have h1 : decodeNat p = rl.1 := Option.some.inj hp
-    have h2 := FramedCNF.length_normalizeNat_le p
-    rw [FramedCNF.normalizeNat_eq_encode_decode, h1, BinaryNatEncoding.length_encodeNat] at h2
-    simp only [List.length_append, length_delimit]
-    omega) hx
-  exact (List.le_sum_of_mem (List.mem_map_of_mem hr)).trans hs
-
--- The certificate of a stable model has at most `6 (|x| + 1)²` bits on an encoding `x`.
-private theorem length_certOf_le {x : List Bool} {P : StableModelExistenceInstance} {M : Finset ℕ}
-    (hx : bitDecode x = some P) (hM : IsStableModel P M) :
-    (bitEncode (certOf P M)).length ≤ 6 * (x.length + 1) ^ 2 := by
+private theorem length_certOf_le {P : StableModelExistenceInstance} {M : Finset ℕ}
+    (hM : IsStableModel P M) :
+    (bitEncode (certOf P M)).length ≤ (bitEncode P).length * (4 * (bitEncode P).length + 1) := by
   have hMc : close (reduct P M) ∅ = M := hM
-  have hcard : M.card ≤ x.length := by
-    have h1 := Finset.card_le_card (close_subset_heads P M)
-    have h2 := List.toFinset_card_le (P.map Prod.fst)
-    have h3 := decoded_list_length_le hx
-    rw [hMc] at h1
-    simp only [List.length_map] at h2
-    omega
-  have hent : ∀ e ∈ certOf P M, (bitEncode e).length ≤ 3 * x.length + 1 := by
-    intro e he
-    obtain ⟨a, ha, rfl⟩ := List.mem_map.1 he
-    have haC : a ∈ close (reduct P M) ∅ := by rw [hMc]; exact Finset.mem_toList.1 ha
-    obtain ⟨r, hr, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 (close_subset_heads P M haC))
-    have h1 := size_head_le hx hr
-    have h2 := rank_le_card (exists_stage haC)
-    rw [hMc] at h2
-    have h3 : (rank (reduct P M) r.1).size ≤ rank (reduct P M) r.1 :=
-      Nat.size_le.2 Nat.lt_two_pow_self
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    simp only
-    omega
-  have hlen : (certOf P M).length ≤ x.length := by simpa [certOf] using hcard
-  have hsum : (bitEncode (certOf P M)).length =
-      ((certOf P M).map fun e => 2 * (bitEncode e).length + 1).sum := by
-    change (((certOf P M).map bitEncode).map delimit).flatten.length = _
-    simp [List.length_flatten, List.map_map, Function.comp_def, length_delimit]
-  have hle := List.sum_le_length_nsmul ((certOf P M).map fun e => 2 * (bitEncode e).length + 1)
-    (2 * (3 * x.length + 1) + 1) (by
-      simp only [List.mem_map]
-      rintro _ ⟨e, he, rfl⟩
-      have := hent e he
-      omega)
-  rw [hsum]
-  simp only [List.length_map, smul_eq_mul] at hle
-  calc _ ≤ (certOf P M).length * (2 * (3 * x.length + 1) + 1) := hle
-    _ ≤ x.length * (2 * (3 * x.length + 1) + 1) := Nat.mul_le_mul_right _ hlen
-    _ ≤ 6 * (x.length + 1) ^ 2 := by nlinarith
+  have hcard : M.card ≤ (bitEncode P).length := by
+    rw [← hMc]
+    refine (Finset.card_le_card (close_subset_heads P M)).trans ((List.toFinset_card_le _).trans ?_)
+    rw [List.length_map]
+    exact PolyRaw.length_le_encode_list P
+  have hlen : (certOf P M).length ≤ (bitEncode P).length := by simpa [certOf] using hcard
+  refine (PolyTimeKit.length_bitEncode_list_le (m := 2 * (bitEncode P).length) ?_).trans
+    (Nat.mul_le_mul hlen (by omega))
+  intro e he
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.1 he
+  have haC : a ∈ close (reduct P M) ∅ := by rw [hMc]; exact Finset.mem_toList.1 ha
+  obtain ⟨r, hr, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 (close_subset_heads P M haC))
+  have hhead := PolyTimeKit.length_bitEncode_le_of_mem hr
+  have hrank := (PolyTimeKit.size_le_self _).trans (rank_le_card (exists_stage haC))
+  rw [hMc] at hrank
+  simp only [PolyTimeKit.length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hhead ⊢
+  omega
 
 /-- **STABLE MODEL EXISTENCE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem stableModelExistence_mem_NP :
     stableModelExistenceDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 6 * (Polynomial.X + 1) ^ 2, verify checkRaw,
-    polyVerify fun hX hW => polyCheckRaw hX hW, fun x => ?_⟩
-  cases hx : bitDecode (α := StableModelExistenceInstance) x with
-  | none => simp [stableModelExistenceDec, hx, verify]
-  | some P =>
-    simp only [stableModelExistenceDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨M, hM⟩
-      refine ⟨bitEncode (certOf P M), by simpa using length_certOf_le hx hM, ?_⟩
-      simp [verify, hx, bitDecode_bitEncode, checkRaw_eq hx (bitDecode_bitEncode _),
-        check_complete hM]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw_eq hx hw] at hv
-        exact ⟨_, check_sound hv⟩
+  refine mem_NP_of_polyRaw (P := StableModelExistenceFeasible)
+    (V := fun z : StableModelExistenceInstance × List (ℕ × ℕ) => check z.1 z.2)
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
+      (polyCanonical_list polyCanonical_nat) (polyCanonical_list polyCanonical_nat))))
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list polyDecodable_nat) (polyDecodable_list polyDecodable_nat))))
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+    (fun x => ?_) ?_ (fun _ _ h => ⟨_, check_sound h⟩)
+    (Polynomial.X * (Polynomial.C 4 * Polynomial.X + 1)) ?_
+  · cases hx : bitDecode (α := StableModelExistenceInstance) x <;>
+      simp [stableModelExistenceDec, hx]
+  · unfold check closedOk supportOk inM
+    fun_prop
+  · rintro P ⟨M, hM⟩
+    exact ⟨certOf P M, check_complete hM, by simpa using length_certOf_le hM⟩
 
 end MetaMathlibExt.Complexity.NPComplete.StableModelExistence
