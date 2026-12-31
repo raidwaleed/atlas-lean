@@ -28,6 +28,10 @@ $$
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [Uniqueness of a stationary vector of mass one with a state reachable from all](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/eq-of-vec-mul-eq-self-of-reachable.md)
 
+## Expansion
+
+The proof uses only the pages listed above: the conserved weights are the left fixed vectors of $P$ by the page on backward migration, Perron–Frobenius for the irreducible transpose gives a positive one, its eigenvalue is $1$ as the rows of $P$ sum to one, and the uniqueness of a fixed vector of mass one gives the rest, also for signed weights. The page on backward migration is still planned; it remains to settle it. The result is derived here and has no formal proof yet.
+
 ## Sources
 
 The classification of conserved frequencies, including the extension to signed weights, is derived here.
