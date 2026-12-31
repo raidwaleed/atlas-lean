@@ -10,13 +10,13 @@ $$ P_{nm}(t) = \sum_{j=0}^{\min(m,n)} \binom{n}{j} \binom{n+m-j-1}{n-1} A(t)^{n-
 
 equivalently $P_{nm}(t) = \sum_{j=1}^{\min(n,m)} \binom{m-1}{j-1} \binom{n}{j} A(t)^{n-j} B(t)^{m-j} \bigl[1 - A(t)\bigr]^j \bigl[1 - B(t)\bigr]^j$, and $P_{n0}(t) = A(t)^n$.
 
-**Galton-Watson estimator.** If the process is observed at equidistant times $0, \tau, 2\tau, \dots, k\tau$, the skeleton $X(j\tau)$ is a linear-fractional Galton-Watson process, and the maximum likelihood estimator of $\alpha$ is
+**Galton-Watson estimator.** If the process is observed at equidistant times $0, \tau, 2\tau, \dots, k\tau$, with $k \ge 1$ and $X(0) \ge 1$, the skeleton $X(j\tau)$ is a linear-fractional Galton-Watson process. If the likelihood of the observations, as a function of $(\lambda, \mu)$ with $\lambda, \mu > 0$ and $\lambda \ne \mu$, has a maximum point, then at every maximum point $\lambda - \mu$ equals
 
 $$ \widehat\alpha = \frac{1}{\tau} \log \frac{X(\tau) + X(2\tau) + \dots + X(k\tau)}{X(0) + X(\tau) + \dots + X((k-1)\tau)}. $$
 
 ## Expansion
 
-Each of the $n$ initial individuals independently either has no descendants at time $t$, with probability $A(t)$, or survives, and conditionally on survival its progeny size is geometric on $\{1, 2, \dots\}$ with success probability $1 - B(t)$. Choosing which $j$ ancestors survive gives $\binom{n}{j} A^{n-j} (1-A)^j$, and the total progeny of $j$ survivors is a sum of $j$ independent geometric variables, a negative binomial with probability $\binom{m-1}{j-1} (1-B)^j B^{m-j}$ of equaling $m$; summing over $j$ gives the second form. At equidistant times $A$ and $B$ are constants, the likelihood depends on $\alpha$ through the offspring mean $e^{\alpha\tau}$ of the embedded Galton-Watson process, and the classical ratio estimator of that mean (total offspring over total parents) gives $\widehat\alpha$.
+Each of the $n$ initial individuals independently either has no descendants at time $t$, with probability $A(t)$, or survives, and conditionally on survival its progeny size is geometric on $\{1, 2, \dots\}$ with success probability $1 - B(t)$. Choosing which $j$ ancestors survive gives $\binom{n}{j} A^{n-j} (1-A)^j$, and the total progeny of $j$ survivors is a sum of $j$ independent geometric variables, a negative binomial with probability $\binom{m-1}{j-1} (1-B)^j B^{m-j}$ of equaling $m$; summing over $j$ gives the second form. At equidistant times $A$ and $B$ are constants, the likelihood depends on $\alpha$ through the offspring mean $e^{\alpha\tau}$ of the embedded Galton-Watson process, and at a maximum point the likelihood equation for that mean is solved by the classical ratio estimator (total offspring over total parents), which gives $\widehat\alpha$.
 
 ## Sources
 
