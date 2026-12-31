@@ -89,4 +89,3 @@
 - [Closed decorated walk of a valid Kac-Ward loop](ons-dec-loop-walk.md)
 - [Dart list of a rooted decorated cycle](ons-dec-cycle-dart-list.md)
 - [Closed dart walk of a rooted decorated cycle](ons-dec-cycle-dart-loop.md)
-- [Simple graph spanned by an edge set](ons-edge-subgraph.md)
