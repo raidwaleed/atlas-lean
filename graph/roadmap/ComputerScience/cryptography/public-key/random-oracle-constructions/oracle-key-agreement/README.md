@@ -10,6 +10,7 @@ The quadratic bound counts queries to a uniformly random function. The permutati
 
 ## Sampling and inversion
 
+- [Uniform witness generation with a Σ₂ᵖ oracle](uniform-generation-with-a-sigma-two-oracle.md)
 - [Uniform witness generation if P equals NP](uniform-generation.md)
 - [Sampling a local computation consistent with a conversation](sampling-a-local-computation.md)
 - [Inverting a random function on a uniform target](random-function-inversion.md)

@@ -16,11 +16,11 @@ There is a probabilistic Turing machine with a worst-case polynomial time bound 
 
 - [The class $\Sigma_k^p$](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sigma-k.md)
 - [If P = NP then the polynomial hierarchy collapses to P](../../../../../TheoryOfComputation/complexity-classes/polynomial-hierarchy/ph-collapses.md)
-- Uniform generation with a $\Sigma_2^p$ oracle (Jerrum, Valiant and Vazirani, as stated in Rudich’s Theorem 5.1).
+- [Uniform witness generation with a Σ₂ᵖ oracle](uniform-generation-with-a-sigma-two-oracle.md), whose oracle language is decidable in polynomial time when $\mathsf{P}=\mathsf{NP}$
 
 ## Expansion
 
-- State uniform generation with a $\Sigma_2^p$ oracle (Jerrum, Valiant and Vazirani, as stated in Rudich’s Theorem 5.1) on its own page and link it under Proof depends on.
+Uniform generation with a $\Sigma_2^p$ oracle has a page, listed above. It remains to compare the derivation, through the collapse of the polynomial hierarchy, with Theorem 5.2 of Rudich's dissertation.
 
 ## Sources
 
