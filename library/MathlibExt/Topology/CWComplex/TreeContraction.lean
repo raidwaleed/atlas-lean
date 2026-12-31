@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.Graph.Delete
 public import Mathlib.Combinatorics.Graph.Simple
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Topology.Homotopy.Contractible
+import MathlibExt.Topology.CWComplex.CellularCompactHomotopies
 import Mathlib.Topology.CompactOpen
 
 /-!
@@ -134,11 +135,20 @@ private lemma norm_arg (s : I) : ‖arg s‖ = |2 * s.val - 1| := by simp [arg, 
 private lemma arg_mem (s : I) : arg s ∈ closedBall (0 : Fin 1 → ℝ) 1 := by
   rw [mem_closedBall_zero_iff, norm_arg, abs_le]; constructor <;> linarith [s.2.1, s.2.2]
 
-private lemma arg_interior (s : I) (h0 : s ≠ 0) (h1 : s ≠ 1) : arg s ∈ ball (0 : Fin 1 → ℝ) 1 := by
-  rw [mem_ball_zero_iff, norm_arg, abs_lt]
-  have ha : (0 : ℝ) < s := lt_of_le_of_ne s.2.1 (fun h ↦ h0 (Subtype.ext h.symm))
-  have hb : (s : ℝ) < 1 := lt_of_le_of_ne s.2.2 (fun h ↦ h1 (Subtype.ext h))
-  constructor <;> linarith
+-- The inverse parametrization, from the closed disk of a one-cell to the unit interval.
+private def coord : C(closedBall (0 : Fin 1 → ℝ) 1, I) where
+  toFun w := ⟨(w.val 0 + 1) / 2, by
+    obtain ⟨h1, h2⟩ := abs_le.mp ((norm_le_pi_norm w.val 0).trans (mem_closedBall_zero_iff.mp w.2))
+    constructor <;> linarith⟩
+  continuous_toFun := by
+    refine Continuous.subtype_mk ?_ _
+    exact (((continuous_apply 0).comp continuous_subtype_val).add_const 1).div_const 2
+
+private lemma arg_coord (w : closedBall (0 : Fin 1 → ℝ) 1) : arg (coord w) = w.val := by
+  funext i
+  fin_cases i
+  dsimp [arg, coord]
+  ring
 
 private def arc (e : cell C 1) : C(I, C) where
   toFun s := ⟨RelCWComplex.map 1 e (arg s), closedCell_subset_complex _ _ ⟨_, arg_mem s, rfl⟩⟩
@@ -152,15 +162,7 @@ private lemma range_arc (e : cell C 1) : range (fun s : I ↦ (arc e s).val) = c
   · rintro ⟨s, rfl⟩
     exact ⟨_, arg_mem s, rfl⟩
   · rintro ⟨w, hw, rfl⟩
-    have hw' : |w 0| ≤ 1 := by simpa [mem_closedBall_zero_iff, Pi.norm_def] using hw
-    let s : I := ⟨(w 0 + 1) / 2, by
-      obtain ⟨h1, h2⟩ := abs_le.mp hw'
-      constructor <;> linarith⟩
-    refine ⟨s, congrArg (RelCWComplex.map 1 e) ?_⟩
-    funext i
-    fin_cases i
-    dsimp [arg, s]
-    ring
+    exact ⟨coord ⟨w, hw⟩, congrArg (RelCWComplex.map 1 e) (arg_coord _)⟩
 
 private lemma ends_arc (e : cell C 1) : cellFrontier 1 e = {(arc e 0).val, (arc e 1).val} := by
   rw [cellFrontier_one_eq, image_pair]
@@ -196,17 +198,6 @@ private def path (e : cell C 1) : Path (pt (src e)) (pt (dst e)) :=
 
 private lemma pt_inj : Injective (pt (C := C)) := fun _ _ h ↦ Subtype.ext <|
   injective_map_zero C (congrArg Subtype.val h)
-
-private lemma arc_mem_openCell (e : cell C 1) {s : I} (h0 : s ≠ 0) (h1 : s ≠ 1) :
-    (arc e s).val ∈ openCell 1 e := ⟨_, arg_interior s h0 h1, rfl⟩
-
-private lemma arc_inj_interior (e : cell C 1) {s t : I} (hs : s ≠ 0 ∧ s ≠ 1)
-    (ht : t ≠ 0 ∧ t ≠ 1) (h : arc e s = arc e t) : s = t := by
-  have ha (z : I) (hz : z ≠ 0 ∧ z ≠ 1) : arg z ∈ (RelCWComplex.map 1 e).source := by
-    rw [source_eq]
-    exact arg_interior z hz.1 hz.2
-  have heq := (RelCWComplex.map 1 e).injOn (ha s hs) (ha t ht) (congrArg Subtype.val h)
-  exact Subtype.ext (by have := congrFun heq 0; dsimp [arg] at this; linarith)
 
 private lemma edge_rep [hs : (OneSkeletonGraph C).Simple] {u v : Vx C} (h : (gr C).Adj u v) :
     ∃ c : Path (pt u) (pt v), ∀ e : cell C 1,
@@ -300,89 +291,52 @@ private lemma onto (hd : ∀ n, IsEmpty (cell C (n + 2))) : Surjective (atPoint 
     exact ⟨.inr (e, s), Subtype.ext hs⟩
   | n + 2 => exact (hd n).false e |>.elim
 
-private lemma arc_ne_vertex (e : cell C 1) {s : I} (hs : s ≠ 0 ∧ s ≠ 1) (v : Vx C) :
-    arc e s ≠ pt v := by
-  intro h
-  have a := arc_mem_openCell e hs.1 hs.2
-  rw [h] at a
-  have b : (pt v).val ∈ openCell 0 v.val := by simp [pt, openCell_zero_eq_singleton]
-  exact (disjoint_openCell_of_ne (show (⟨1, e⟩ : Σ n, cell C n) ≠ ⟨0, v.val⟩ by simp)).le_bot ⟨a, b⟩
-
--- The CW weak topology gives continuity from compatible maps on vertices and closed edges.
+-- Compatible maps on the vertices and the closed edges glue: extend over the one-cells from the
+-- zero-skeleton to the one-skeleton, which is the whole complex.
 
 private lemma paste [T2Space X] (hd : ∀ n, IsEmpty (cell C (n + 2)))
     {Y : Type*} [TopologicalSpace Y] (vMap : Vx C → Y) (cMap : cell C 1 → C(I, Y))
     (h0 : ∀ e, cMap e 0 = vMap (src e)) (h1 : ∀ e, cMap e 1 = vMap (dst e)) :
     ∃ F : C(C, Y), (∀ v, F (pt v) = vMap v) ∧ (∀ e s, F (arc e s) = cMap e s) := by
-  let val : Present C → Y := Sum.elim vMap (fun es ↦ cMap es.1 es.2)
-  have cases' (P : C → Y → Prop) (hv : ∀ v, P (pt v) (vMap v))
-      (hi : ∀ e (s : I), (s ≠ 0 ∧ s ≠ 1) → P (arc e s) (cMap e s)) (z : Present C) :
-      P (atPoint z) (val z) := by
-    rcases z with v | ⟨e, s⟩
-    · exact hv v
-    · change P (arc e s) (cMap e s)
-      by_cases a : s = 0
-      · simpa [a, h0, ← pt_src] using hv (src e)
-      by_cases b : s = 1
-      · simpa [b, h1, ← pt_dst] using hv (dst e)
-      exact hi e s ⟨a, b⟩
-  have compat : ∀ a b : Present C, atPoint a = atPoint b → val a = val b := by
-    apply fun a ↦ cases' (fun x v ↦ ∀ b : Present C, x = atPoint b → v = val b) ?_ ?_ a
-    · intro v b
-      apply cases' (fun x y ↦ pt v = x → vMap v = y) ?_ ?_ b
-      · intro w he
-        rw [pt_inj he]
-      · intro e s hs he
-        exact (arc_ne_vertex e hs v he.symm).elim
-    · intro e s hs b
-      apply cases' (fun x y ↦ arc e s = x → cMap e s = y) ?_ ?_ b
-      · intro v he
-        exact (arc_ne_vertex e hs v he).elim
-      · intro e' t ht he
-        have ha := arc_mem_openCell e hs.1 hs.2
-        have hb := arc_mem_openCell e' ht.1 ht.2
-        rw [← he] at hb
-        have hh := eq_of_not_disjoint_openCell (Set.not_disjoint_iff.mpr ⟨_, ha, hb⟩)
-        have : e = e' := sigma_mk_injective hh
-        subst e'
-        rw [arc_inj_interior e hs ht he]
-  let F : C → Y := fun x ↦ val ((onto hd x).choose)
-  have hF (a : Present C) : F (atPoint a) = val a := compat _ a (onto hd (atPoint a)).choose_spec
-  have hv (v : Vx C) : F (pt v) = vMap v := hF (.inl v)
-  have he (e : cell C 1) (s : I) : F (arc e s) = cMap e s := hF (.inr (e, s))
-  refine ⟨⟨F, continuous_iff_isClosed.mpr fun A hA ↦ ?_⟩, hv, he⟩
-  -- Check inverse images of closed sets on each closed cell, not by local finiteness.
-  let S := Subtype.val '' (F ⁻¹' A)
-  have hS : IsClosed S := by
-    apply (CWComplex.closed C S (by rintro x ⟨y, hy, rfl⟩; exact y.2)).mpr
+  -- The vertices are the points of the zero-skeleton, on which every map is continuous.
+  have hsk (x : (skeleton C ((0 : ℕ) : ℕ∞) : Set X)) : ∃ v : Vx C, (pt v).val = x.val := by
+    obtain ⟨n, hn, i, hi⟩ := mem_skeleton_iff.mp x.2
+    obtain rfl : n = 0 := by simpa using hn
+    rw [openCell_zero_eq_singleton] at hi
+    exact ⟨⟨i, mem_univ _⟩, hi.symm⟩
+  choose vx hvx using hsk
+  have hc : Continuous (vMap ∘ vx) := by
+    apply CWContraction.continuous_of_comp_characteristicDiskMap
+      (C := (skeleton C ((0 : ℕ) : ℕ∞) : Set X)) _ continuous_of_discreteTopology
     intro n i
-    match n with
-    | 0 =>
-      rw [closedCell_zero_eq_singleton]
-      by_cases h : RelCWComplex.map 0 i ![] ∈ S
-      · rw [inter_eq_right.mpr (singleton_subset_iff.mpr h)]; exact isClosed_singleton
-      · have h' : Disjoint S {RelCWComplex.map 0 i ![]} := by simpa using h
-        rw [h'.inter_eq]
-        exact isClosed_empty
-    | 1 =>
-      have eqn : S ∩ closedCell 1 i = (fun t : I ↦ (arc i t).val) '' ((cMap i) ⁻¹' A) := by
-        ext x
-        constructor
-        · rintro ⟨⟨y, hy, rfl⟩, hc⟩
-          obtain ⟨s, hs⟩ := (range_arc i).symm ▸ hc
-          have hh : arc i s = y := Subtype.ext hs
-          refine ⟨s, ?_, hs⟩
-          change cMap i s ∈ A
-          rwa [← he, hh]
-        · rintro ⟨s, hs, rfl⟩
-          refine ⟨⟨arc i s, ?_, rfl⟩, (range_arc i) ▸ mem_range_self s⟩
-          change F (arc i s) ∈ A
-          rwa [he]
-      rw [eqn]
-      exact (continuous_subtype_val.comp (arc i).continuous).isClosedMap _
-        (hA.preimage (cMap i).continuous)
-    | n + 2 => exact ((hd n).false i).elim
-  simpa [S] using hS.preimage (continuous_subtype_val (p := fun x ↦ x ∈ C))
+    change (skeleton C ((0 : ℕ) : ℕ∞)).I n at i
+    have hn : (n : ℕ∞) < ((0 : ℕ) : ℕ∞) + 1 := (RelCWComplex.skeletonLT_I C _ n).le i.2
+    obtain rfl : n = 0 := by simpa using hn
+    exact continuous_of_discreteTopology
+  have hp (v : Vx C) : (pt v).val ∈ (skeleton C ((0 : ℕ) : ℕ∞) : Set X) :=
+    (CWContraction.skeletonPointOfDisk v.val ⟨![], by simp⟩).2
+  obtain ⟨F, hv, he⟩ := CWContraction.exists_extension_skeleton_succ 0 ⟨_, hc⟩
+    (fun e ↦ (cMap e).comp coord) (fun e t ↦ by
+      let s := coord ⟨t.val, sphere_subset_closedBall t.2⟩
+      have hs : arg s = t.val := arg_coord _
+      have hx : pt (vx (CWContraction.skeletonPointOfSphere 0 e t)) = arc e s :=
+        Subtype.ext ((hvx _).trans (congrArg (RelCWComplex.map 1 e) hs.symm))
+      change cMap e s = vMap (vx _)
+      have ha : |2 * s.val - 1| = 1 := by rw [← norm_arg, hs, mem_sphere_zero_iff_norm.mp t.2]
+      rcases (abs_eq zero_le_one).mp ha with h | h
+      · have h' : s = 1 := Subtype.ext (by linarith : s.val = 1)
+        rw [h', h1, pt_inj (hx.trans (h' ▸ (pt_dst e).symm))]
+      · have h' : s = 0 := Subtype.ext (by linarith : s.val = 0)
+        rw [h', h0, pt_inj (hx.trans (h' ▸ (pt_src e).symm))])
+  have hC (x : C) : x.val ∈ (skeleton C ((0 + 1 : ℕ) : ℕ∞) : Set X) := by
+    obtain ⟨v | ⟨e, s⟩, rfl⟩ := onto hd x
+    · exact (CWContraction.skeletonInclusion (Nat.le_succ 0) ⟨_, hp v⟩).2
+    · exact (CWContraction.skeletonPointOfDisk e ⟨arg s, arg_mem s⟩).2
+  refine ⟨F.comp ⟨fun x ↦ ⟨x.val, hC x⟩, by fun_prop⟩, fun v ↦ ?_, fun e s ↦ ?_⟩
+  · exact (hv ⟨_, hp v⟩).trans (congrArg vMap (pt_inj (Subtype.ext (hvx _))))
+  · refine (he e ⟨arg s, arg_mem s⟩).trans (congrArg (cMap e) (Subtype.ext ?_))
+    dsimp [arg, coord]
+    ring
 
 private lemma contract [T2Space X] [(OneSkeletonGraph C).Simple]
     (hd : ∀ n, IsEmpty (cell C (n + 2)))
