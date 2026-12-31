@@ -184,19 +184,11 @@ private lemma twoTors (red : Reduction) (b : Bool) (x : (E b ℚ).Point)
     (h : IsOfFinAddOrder x) : 2 • x=0 := by
   have cop (p r : ℕ) [Fact p.Prime] [Fact r.Prime] (hr : r=3 ∨ r=11) (rp : r.Coprime p)
       (pn : p.Coprime (Nat.card (E b (ZMod r)).Point)) : p.Coprime (addOrderOf x) := by
-    apply (Nat.Prime.coprime_iff_not_dvd Fact.out).mpr; rintro ⟨k,e⟩
-    let y := k • x; have hy : p • y=0 := by rw [←mul_nsmul,mul_comm,←e,addOrderOf_nsmul_eq_zero]
-    have dv := addOrderOf_dvd_of_nsmul_eq_zero hy
-    have onto := ordDvd red b r hr y (rp.of_dvd_right dv)
-    have eq : addOrderOf y=1 := Nat.eq_one_of_dvd_one
-      (by simpa only [pn.gcd_eq_one] using Nat.dvd_gcd dv onto)
-    have kd := addOrderOf_dvd_of_nsmul_eq_zero
-      (show k • x=0 from AddMonoid.addOrderOf_eq_one_iff.mp eq)
-    have pos := h.addOrderOf_pos; have pp := (Fact.out : p.Prime).two_le
-    have kp : 0<k := by
-      by_contra! bad; have kz : k=0 := by omega
-      rw [kz,mul_zero] at e; omega
-    have le := Nat.le_of_dvd kp kd; nlinarith
+    rw [Nat.Prime.coprime_iff_not_dvd (Fact.out : p.Prime)] at pn ⊢
+    intro hd
+    have ord := addOrderOf_nsmul_addOrderOf_sub h.addOrderOf_pos.ne' hd
+    have dv := ordDvd red b r hr ((addOrderOf x / p) • x) (by rwa [ord])
+    exact pn (ord ▸ dv)
   have k := ordDvd red b 3 (Or.inl rfl) x
     (cop 3 11 (Or.inr rfl) (by decide) (by rw [(orders b).2]; decide))
   have t := ordDvd red b 11 (Or.inr rfl) x
@@ -318,39 +310,51 @@ private def torsionHom {G : Type*} [AddCommGroup G] (t : G)
   toFun a := a.val • t
   map_zero' := by simp
   map_add' a b := by
-    rw [ZMod.val_add,←add_nsmul]; let z := a.val+b.val
-    nth_rw 2 [show a.val+b.val=z%2+2*(z/2) from (Nat.mod_add_div z 2).symm]
-    rw [add_nsmul,mul_nsmul,k,nsmul_zero,add_zero]
+    rw [ZMod.val_add, ← add_nsmul]
+    exact nsmul_eq_nsmul_of_modEq (Nat.mod_modEq _ _) k
 private def form {G : Type*} [AddCommGroup G] (p t : G) (k : (2 : ℕ) • t = 0) :=
   (zmultiplesHom G p).coprod (torsionHom t k)
 private lemma presentationOf {G : Type*} [AddCommGroup G] (p t : G) (tne : t ≠ 0)
     (k : (2 : ℕ) • t = 0)
     (gen : Primitive p) (tor : ∀ x : G,IsOfFinAddOrder x ↔ x=0 ∨ x=t) :
     Function.Bijective (form p t k) := by
-  have hzero (n : ℤ) (b : ZMod 2) (e : n • p+b.val • t=0) : n=0 ∧ b=0 := by
-    have eq : (2*n) • p=0 := by
-      have z := congrArg ((2:ℤ) • ·) e; rw [smul_add,←mul_zsmul,smul_zero] at z
-      have t2 : (2:ℤ) • (b.val • t)=0 := by
-        rw [smul_comm,show (2:ℤ) • t=(2:ℕ) • t by norm_cast,k,nsmul_zero]
-      simpa only [t2,add_zero] using z
-    have ord := addOrderOf_dvd_iff_zsmul_eq_zero.mpr eq
-    rw [addOrderOf_eq_zero gen.1,Int.natCast_zero,zero_dvd_iff] at ord
-    have nz : n=0 := by omega
-    subst n; simp only [zero_zsmul,zero_add] at e; refine ⟨rfl,?_⟩; fin_cases b
+  constructor
+  · apply (injective_iff_map_eq_zero _).mpr
+    rintro ⟨n, b⟩ e
+    change n • p + b.val • t = 0 at e
+    have z := congrArg ((2 : ℕ) • ·) e
+    rw [nsmul_add, smul_comm (2 : ℕ) b.val, k, nsmul_zero, add_zero, smul_zero,
+      ← natCast_zsmul, ← mul_zsmul] at z
+    have nz : n = 0 := by
+      by_contra hn
+      exact gen.1 (isOfFinAddOrder_iff_zsmul_eq_zero.mpr ⟨2 * n, mul_ne_zero two_ne_zero hn, z⟩)
+    subst n
+    fin_cases b
     · rfl
     · exact (tne (by simpa [ZMod.val] using e)).elim
-  constructor
-  · apply (AddMonoidHom.ker_eq_bot_iff _).mp
-    apply eq_bot_iff.mpr
-    rintro ⟨n,b⟩ e
-    obtain ⟨rfl,rfl⟩ := hzero n b e
-    rfl
   · intro x; obtain ⟨n,e⟩ := gen.2 x; rcases (tor _).mp e with e|e
     · exact ⟨(n,0),by change n • p+(0:ℕ) • t=x; simp [sub_eq_zero.mp e]⟩
     · exact ⟨(n,1),by change n • p+(1:ℕ) • t=x; rw [one_nsmul,←e]; abel⟩
 private abbrev Z2 := ZMod 2
 private def forwardIndex : (ℤ × Z2) →+ Z2 × Z2 := (Int.castAddHom Z2).prodMap (AddMonoidHom.id Z2)
 private def reverseIndex : (ℤ × Z2) →+ Z2 := AddMonoidHom.snd _ _
+
+/-- For an additive map between abelian groups presented as `ℤ × Z2`, a surjective additive
+index into an abelian group that vanishes exactly on the image in coordinates gives the cokernel. -/
+private lemma cokerOfIndex {G H K : Type*} [AddCommGroup G] [AddCommGroup H] [AddCommGroup K]
+    (f : G →+ H) (i : ℤ × Z2 ≃+ G) (j : ℤ × Z2 ≃+ H) (idx : ℤ × Z2 →+ K)
+    (onto : Function.Surjective idx)
+    (image : ∀ n b, (∃ m a, f (i (m, a)) = j (n, b)) ↔ idx (n, b) = 0) :
+    Nonempty ((H ⧸ f.range) ≃+ K) := by
+  let F := idx.comp j.symm.toAddMonoidHom
+  have ker : f.range = F.ker := by
+    ext x
+    obtain ⟨⟨n, b⟩, rfl⟩ := j.surjective x
+    change (∃ y, f y = j (n, b)) ↔ idx (j.symm (j (n, b))) = 0
+    rw [i.surjective.exists, Prod.exists, j.symm_apply_apply, image]
+  rw [ker]
+  exact ⟨QuotientAddGroup.quotientKerEquivOfSurjective F (onto.comp j.symm.surjective)⟩
+
 private lemma coker (f : A →+ B) (g : B →+ A) (h : Formulas f g) (red : Reduction)
     (ap : Primitive P) (bq : Primitive Q) :
     Nonempty ((B ⧸ f.range) ≃+ Z2 × Z2) ∧ Nonempty ((A ⧸ g.range) ≃+ Z2) := by
@@ -360,60 +364,26 @@ private lemma coker (f : A →+ B) (g : B →+ A) (h : Formulas f g) (red : Redu
     (presentationOf P T (by decide +kernel) _ ap (classifyA red))
   let j := AddEquiv.ofBijective (form Q U (by decide +kernel))
     (presentationOf Q U (by decide +kernel) _ bq (classifyB red))
-  let F := forwardIndex.comp j.symm.toAddMonoidHom; let G := reverseIndex.comp i.symm.toAddMonoidHom
   have ff (n : ℤ) (b : Z2) : f (i (n,b))=j (2*n,0) := by
     change f (n • P+b.val • T)=(2*n) • Q+(0:ℕ) • U
     rw [map_add,map_nsmul,map_zsmul,ft,alpha]
     simp [mul_comm,mul_zsmul,show (2:ℤ) • Q=(2:ℕ) • Q by norm_cast]
   have gg (n : ℤ) (b : Z2) : g (j (n,b))=i (n,0) := by
     change g (n • Q+b.val • U)=n • P+(0:ℕ) • T; rw [map_add,map_nsmul,map_zsmul,gu,beta]; simp
-  have fr : f.range=F.ker := by
-    ext x; constructor
-    · rintro ⟨x,rfl⟩
-      obtain ⟨⟨n,b⟩,rfl⟩ := i.surjective x
-      rw [ff]
-      change forwardIndex (j.symm (j _))=0
-      rw [j.symm_apply_apply]
-      change (((2*n:ℤ):Z2),0)=0
+  refine ⟨cokerOfIndex f i j forwardIndex
+      (ZMod.intCast_surjective.prodMap Function.surjective_id) ?_,
+    cokerOfIndex g j i reverseIndex Prod.snd_surjective ?_⟩
+  · intro n b
+    change _ ↔ ((n : Z2), b) = (0, 0)
+    simp only [ff, j.injective.eq_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨m, _, rfl, rfl⟩
       simp [show (2:Z2)=0 by decide]
-    · obtain ⟨⟨n,b⟩,rfl⟩ := j.surjective x
-      intro z
-      change forwardIndex (j.symm (j _))=0 at z
-      rw [j.symm_apply_apply] at z
-      obtain ⟨zn,zb⟩ := Prod.mk.inj z
-      change (n:Z2)=0 at zn
-      obtain ⟨k,rfl⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp zn
-      change b=0 at zb; subst b; exact ⟨i (k,0),ff _ _⟩
-  have gr : g.range=G.ker := by
-    ext x; constructor
-    · rintro ⟨x,rfl⟩
-      obtain ⟨⟨n,b⟩,rfl⟩ := j.surjective x
-      rw [gg]
-      change reverseIndex (i.symm (i _))=0
-      rw [i.symm_apply_apply]
-      rfl
-    · obtain ⟨⟨n,b⟩,rfl⟩ := i.surjective x
-      intro z
-      change reverseIndex (i.symm (i _))=0 at z
-      rw [i.symm_apply_apply] at z
-      change b=0 at z
-      subst b
-      exact ⟨j (n,0),gg _ _⟩
-  have Fs : Function.Surjective F := by
-    rintro ⟨a,b⟩
-    refine ⟨j ((a.val:ℤ),b),?_⟩
-    change forwardIndex (j.symm (j _))=_
-    rw [j.symm_apply_apply]
-    change ((((a.val:ℕ):ℤ):Z2),b)=(a,b)
-    simp
-  have Gs : Function.Surjective G := by
-    intro b
-    refine ⟨i (0,b),?_⟩
-    change reverseIndex (i.symm (i _))=b
-    rw [i.symm_apply_apply]
-    rfl
-  rw [fr,gr]; exact ⟨⟨QuotientAddGroup.quotientKerEquivOfSurjective F Fs⟩,
-    ⟨QuotientAddGroup.quotientKerEquivOfSurjective G Gs⟩⟩
+    · rintro ⟨hn, rfl⟩
+      obtain ⟨m, rfl⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp hn
+      exact ⟨m, 0, rfl, rfl⟩
+  · intro n b
+    simp [gg, reverseIndex, eq_comm]
 
 /-- Equality of rational Kummer values modulo nonzero squares. -/
 public def squareRep (b : Bool) (q : ℚ) := q≠0 ∧ ∃ p : (E b ℚ).Point,
