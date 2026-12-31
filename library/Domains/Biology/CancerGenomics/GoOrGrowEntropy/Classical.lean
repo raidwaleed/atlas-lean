@@ -20,9 +20,11 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Upper bounds for the classical regularizations
 
-Test the two scalar diffusion equations with a smooth monotone function of the excess over the
-proposed bound. Its primitive has nonincreasing integral and vanishes at and below the bound.
-The remaining estimate follows by integrating the migrating equation and using zero normal flux.
+Test a scalar diffusion equation with drift against a smooth monotone function of the excess over
+the proposed bound. The primitive of that function vanishes at and below the bound, and its
+integral grows at most at the rate `K` when the divergence of the drift is at least `-K`; without
+drift it is nonincreasing. This bounds the proliferating and tissue densities. The remaining
+estimate follows by integrating the migrating equation and using zero normal flux.
 -/
 
 open MeasureTheory Real Filter Set Topology
@@ -95,22 +97,46 @@ private lemma time_integral {Φ d : ℝ → ℝ} (hu : IsC21 M.Ω u)
     intro x hx r hr
     exact (hΦ _).comp r ((hu.2.2.2.2.1 x (subset_closure hx)).hasDerivAt (Ici_mem_nhds hr.1))
 
-private lemma dx_smooth {f : E n → ℝ} (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (i : Fin n) :
+/-- The coordinate derivatives of a `C²` field on the closure are `C¹` there. -/
+lemma dx_smooth {f : E n → ℝ} (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (i : Fin n) :
     ContDiffOn ℝ 1 (M.dx f i) (closure M.Ω) :=
   (hf.fderivWithin M.domain.uniqueDiffOn_closure (by norm_num :
     (1 : WithTop ℕ∞) + 1 ≤ 2)).clm_apply contDiffOn_const
 
-private lemma dx_interior (f : E n → ℝ) (i : Fin n) {x : E n} (hx : x ∈ M.Ω) :
+/-- In the open domain the derivative within the closure is the partial derivative. -/
+lemma dx_interior (f : E n → ℝ) (i : Fin n) {x : E n} (hx : x ∈ M.Ω) :
     M.dx f i x = partialDeriv i f x := by
   rw [dx, partialDeriv, fderivWithin_of_mem_nhds (mem_of_superset
     (M.open_domain.mem_nhds hx) subset_closure)]
 
-private lemma div_interior (f g : Fin n → E n → ℝ) (he : ∀ i, EqOn (f i) (g i) M.Ω)
+/-- In the open domain `divField` is the sum of partial derivatives of any field that agrees
+with the given one there. -/
+lemma div_interior (f g : Fin n → E n → ℝ) (he : ∀ i, EqOn (f i) (g i) M.Ω)
     {x : E n} (hx : x ∈ M.Ω) : M.divField f x = ∑ i, partialDeriv i (g i) x := by
   apply Finset.sum_congr rfl
   intro i _
   have h : f i =ᶠ[𝓝 x] g i := (M.open_domain.eventually_mem hx).mono fun _ hy => he i hy
   rw [M.dx_interior _ _ hx, partialDeriv, partialDeriv, h.fderiv_eq]
+
+/-- A constant factor comes out of the coordinate derivatives of a `C¹` field on the closure. -/
+lemma dx_const_mul {f : E n → ℝ} (hf : ContDiffOn ℝ 1 f (closure M.Ω)) (c : ℝ)
+    (i : Fin n) {x : E n} (hx : x ∈ closure M.Ω) :
+    M.dx (fun y => c * f y) i x = c * M.dx f i x := by
+  unfold dx
+  rw [fderivWithin_const_mul (M.domain.uniqueDiffOn_closure x hx)
+    (hf.differentiableOn one_ne_zero x hx)]
+  rfl
+
+/-- In the open domain `ε` times the Laplacian is the divergence of `ε` times the gradient. -/
+lemma laplacian {f : E n → ℝ} (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (ε : ℝ) {x : E n}
+    (hx : x ∈ M.Ω) : ε * (∑ i, partialDeriv i (partialDeriv i f) x) =
+      M.divField (fun i y => ε * M.dx f i y) x := by
+  rw [← M.div_interior (M.dx f) (fun i => partialDeriv i f)
+    (fun i _ hy => M.dx_interior f i hy) hx]
+  unfold divField
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ =>
+    (M.dx_const_mul (M.dx_smooth hf i) ε i (subset_closure hx)).symm
 
 namespace Excess
 
@@ -140,46 +166,76 @@ private lemma nonneg (A s : ℝ) : 0 ≤ primitive A s := by
   · exact (zero h).ge
   · exact (positive h).le
 
-private noncomputable def flux (A : ℝ) (f : E n → ℝ) (i : Fin n) (x : E n) :=
-  smoothTransition (f x - A) * M.dx f i x
+private lemma smooth (A : ℝ) : ContDiff ℝ 1 (primitive A) := by
+  refine contDiff_one_iff_deriv.mpr ⟨fun s => (prime A s).differentiableAt, ?_⟩
+  rw [show deriv (primitive A) = fun s => smoothTransition (s - A) from
+    funext fun s => (prime A s).deriv]
+  exact smoothTransition.continuous.comp (continuous_id.sub continuous_const)
 
-private lemma flux_smooth {f : E n → ℝ} (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (i : Fin n) :
-    ContDiffOn ℝ 1 (flux M A f i) (closure M.Ω) := by
+private noncomputable def flux (A : ℝ) (f a : E n → ℝ) (b : Fin n → E n → ℝ) (i : Fin n)
+    (x : E n) :=
+  smoothTransition (f x - A) * (a x * M.dx f i x) + primitive A (f x) * b i x
+
+private lemma flux_smooth {f a : E n → ℝ} {b : Fin n → E n → ℝ}
+    (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (ha : ContDiffOn ℝ 1 a (closure M.Ω))
+    (hb : ∀ i, ContDiffOn ℝ 1 (b i) (closure M.Ω)) (i : Fin n) :
+    ContDiffOn ℝ 1 (flux M A f a b i) (closure M.Ω) := by
   have hc : ContDiffOn ℝ 1 f (closure M.Ω) := hf.of_le (by norm_num)
-  exact ((smoothTransition.contDiff (n := 1)).comp_contDiffOn
-    (hc.sub contDiffOn_const)).mul (M.dx_smooth hf i)
+  exact (((smoothTransition.contDiff (n := 1)).comp_contDiffOn
+    (hc.sub contDiffOn_const)).mul (ha.mul (M.dx_smooth hf i))).add
+      (((smooth A).comp_contDiffOn hc).mul (hb i))
 
-private lemma normal {f : E n → ℝ} {x : E n} (hz : normalDeriv M.Ω M.ρ f x = 0) :
-    M.normalField (flux M A f) x = 0 := by
+private lemma normal {f a : E n → ℝ} {b : Fin n → E n → ℝ} {x : E n}
+    (hz : normalDeriv M.Ω M.ρ f x = 0) (hb : M.normalField b x = 0) :
+    M.normalField (flux M A f a b) x = 0 := by
+  have h₁ : (∑ i, M.dx f i x * partialDeriv i M.ρ x) = 0 := (M.normal_gradient f x).trans hz
+  have h₂ : (∑ i, b i x * partialDeriv i M.ρ x) = 0 := hb
   unfold normalField flux
-  simp_rw [mul_assoc, ← Finset.mul_sum]
-  rw [show (∑ i, M.dx f i x * partialDeriv i M.ρ x) = 0 from
-    (M.normal_gradient f x).trans hz, mul_zero]
+  simp only [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum, h₁, h₂, mul_zero,
+    add_zero]
 
-private lemma div_le {f : E n → ℝ} (hf : ContDiffOn ℝ 2 f (closure M.Ω)) {x : E n}
-    (hx : x ∈ M.Ω) : smoothTransition (f x - A) * (∑ i, partialDeriv i (partialDeriv i f) x) ≤
-      M.divField (flux M A f) x := by
+private lemma div_le {f a : E n → ℝ} {b : Fin n → E n → ℝ} {K : ℝ}
+    (hf : ContDiffOn ℝ 2 f (closure M.Ω)) (ha : ContDiffOn ℝ 1 a (closure M.Ω))
+    (hb : ∀ i, ContDiffOn ℝ 1 (b i) (closure M.Ω)) {x : E n} (hx : x ∈ M.Ω)
+    (ha₀ : 0 ≤ a x) (hK : -K ≤ M.divField b x) :
+    smoothTransition (f x - A) *
+        (M.divField (fun i y => a y * M.dx f i y) x + ∑ i, b i x * M.dx f i x) ≤
+      M.divField (flux M A f a b) x + K * primitive A (f x) := by
   have hc : ContDiffOn ℝ 1 f (closure M.Ω) := hf.of_le (by norm_num)
-  have he := M.div_interior (M.dx f) (fun i => partialDeriv i f)
-    (fun i _ hy => M.dx_interior f i hy) hx
-  rw [← he]
-  unfold divField
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro i _
   have h₁ := M.hasFDerivAt_interior hc hx
-  have h₂ := M.hasFDerivAt_interior (M.dx_smooth hf i) hx
-  have h₃ := ((smoothTransition.contDiff (n := 1)).differentiable one_ne_zero
+  have hs := ((smoothTransition.contDiff (n := 1)).differentiable one_ne_zero
     (f x - A)).hasDerivAt.comp_hasFDerivAt x (h₁.sub_const A)
-  have heq := ((h₃.mul h₂).hasFDerivWithinAt.fderivWithin
-    (M.domain.uniqueDiffOn_closure x (subset_closure hx)))
-  have hd := congrArg (fun L : E n →L[ℝ] ℝ => L (EuclideanSpace.single i 1)) heq
-  change M.dx (flux M A f i) i x = smoothTransition (f x - A) * M.dx (M.dx f i) i x +
-    M.dx f i x * (deriv smoothTransition (f x - A) * M.dx f i x) at hd
-  rw [hd]
-  exact le_add_of_nonneg_right (by
-    rw [mul_left_comm, ← sq]
-    exact mul_nonneg smoothTransition.monotone.deriv_nonneg (sq_nonneg _))
+  have hp := (prime A (f x)).comp_hasFDerivAt x h₁
+  have hd (i : Fin n) : M.dx (flux M A f a b i) i x =
+      smoothTransition (f x - A) * M.dx (fun y => a y * M.dx f i y) i x +
+        a x * (deriv smoothTransition (f x - A) * M.dx f i x ^ 2) +
+        (primitive A (f x) * M.dx (b i) i x +
+          smoothTransition (f x - A) * (b i x * M.dx f i x)) := by
+    have hq := M.hasFDerivAt_interior (ha.mul (M.dx_smooth hf i)) hx
+    have hb' := M.hasFDerivAt_interior (hb i) hx
+    have heq := (((hs.mul hq).add (hp.mul hb')).hasFDerivWithinAt.fderivWithin
+      (M.domain.uniqueDiffOn_closure x (subset_closure hx)))
+    have he := congrArg (fun L : E n →L[ℝ] ℝ => L (EuclideanSpace.single i 1)) heq
+    change M.dx (flux M A f a b i) i x =
+      (smoothTransition (f x - A) * M.dx (fun y => a y * M.dx f i y) i x +
+        (a x * M.dx f i x) * (deriv smoothTransition (f x - A) * M.dx f i x)) +
+      (primitive A (f x) * M.dx (b i) i x +
+        b i x * (smoothTransition (f x - A) * M.dx f i x)) at he
+    rw [he]
+    ring
+  have h₂ : 0 ≤ ∑ i, a x * (deriv smoothTransition (f x - A) * M.dx f i x ^ 2) :=
+    Finset.sum_nonneg fun i _ =>
+      mul_nonneg ha₀ (mul_nonneg smoothTransition.monotone.deriv_nonneg (sq_nonneg _))
+  have h₃ : M.divField (flux M A f a b) x =
+      smoothTransition (f x - A) * M.divField (fun i y => a y * M.dx f i y) x +
+        (∑ i, a x * (deriv smoothTransition (f x - A) * M.dx f i x ^ 2)) +
+        (primitive A (f x) * M.divField b x +
+          smoothTransition (f x - A) * ∑ i, b i x * M.dx f i x) := by
+    unfold divField
+    rw [Finset.sum_congr rfl fun i _ => hd i]
+    simp only [Finset.sum_add_distrib, Finset.mul_sum]
+  rw [h₃]
+  linarith only [h₂, mul_le_mul_of_nonneg_left hK (nonneg A (f x))]
 
 private lemma upper {f : E n → ℝ} (hf : ContinuousOn f (closure M.Ω))
     (h : (∫ x in M.Ω, primitive A (f x)) ≤ 0) : ∀ x ∈ closure M.Ω, f x ≤ A := by
@@ -196,6 +252,67 @@ private lemma upper {f : E n → ℝ} (hf : ContinuousOn f (closure M.Ω))
 
 end Excess
 
+/-- Let a scalar field of class `IsC21` have initial upper bound `A` on the open domain and zero
+normal derivative on the boundary at every time in `(0, T)`. At each such time let `a` be a
+nonnegative `C¹` diffusivity and `b` a `C¹` field with zero normal component on the boundary and
+divergence at least `-K`. If the time derivative of the field `u` is at most
+`∇·(a ∇u) + b·∇u` in the domain at the times in `(0, T)`, wherever `u` exceeds `A`, then `u` is
+at most `A` on the closure at all times in `[0, T]`. -/
+theorem neumann_upper_of_drift {T K : ℝ} {a : ℝ → E n → ℝ} {b : ℝ → Fin n → E n → ℝ}
+    (hu : IsC21 M.Ω u)
+    (ha : ∀ s ∈ Ioo 0 T, ContDiffOn ℝ 1 (a s) (closure M.Ω) ∧ ∀ x ∈ M.Ω, 0 ≤ a s x)
+    (hb : ∀ s ∈ Ioo 0 T, (∀ i, ContDiffOn ℝ 1 (b s i) (closure M.Ω)) ∧
+      (∀ x ∈ frontier M.Ω, M.normalField (b s) x = 0) ∧ ∀ x ∈ M.Ω, -K ≤ M.divField (b s) x)
+    (hi : ∀ x ∈ M.Ω, u x 0 ≤ A)
+    (hz : ∀ x ∈ frontier M.Ω, ∀ s ∈ Ioo 0 T, normalDeriv M.Ω M.ρ (fun y => u y s) x = 0)
+    (he : ∀ x ∈ M.Ω, ∀ s ∈ Ioo 0 T, A < u x s → deriv (u x) s ≤
+      M.divField (fun i y => a s y * M.dx (fun y' => u y' s) i y) x +
+        ∑ i, b s i x * M.dx (fun y => u y s) i x)
+    (ht : t ∈ Icc 0 T) : ∀ x ∈ closure M.Ω, u x t ≤ A := by
+  let Y := fun s => ∫ x in M.Ω, Excess.primitive A (u x s)
+  obtain ⟨hc, hd⟩ := M.time_integral hu (Excess.prime A)
+    (smoothTransition.continuous.comp (continuous_id.sub continuous_const))
+  have hY (s : ℝ) (hs : s ∈ Ioo 0 T) :
+      (∫ x in M.Ω, smoothTransition (u x s - A) * deriv (u x) s) ≤ K * Y s := by
+    have hf := hu.2.1 s hs.1.le
+    have hflux := Excess.flux_smooth M (A := A) hf (ha s hs).1 (hb s hs).1
+    have hzero := M.zero_flux hflux fun x hx =>
+      Excess.normal M (hz x hx s hs) ((hb s hs).2.1 x hx)
+    have h₁ := M.on_domain (M.div_continuous hflux)
+    have h₂ : IntegrableOn (fun x => Excess.primitive A (u x s)) M.Ω :=
+      M.on_domain ((Excess.smooth A).continuous.comp_continuousOn (M.slice hu.1 hs.1.le))
+    apply le_trans (setIntegral_mono_on (hd s hs.1).1 (h₁.add (h₂.const_mul K))
+      M.open_domain.measurableSet ?_)
+    · simp only [Pi.add_apply]
+      rw [integral_add h₁ (h₂.const_mul K), hzero, zero_add, integral_const_mul]
+    · intro x hx
+      apply le_trans _ (Excess.div_le M hf (ha s hs).1 (hb s hs).1 hx ((ha s hs).2 x hx)
+        ((hb s hs).2.2 x hx))
+      rcases le_or_gt (u x s) A with h | h
+      · simp only [smoothTransition.zero_of_nonpos (sub_nonpos.mpr h), zero_mul, le_refl]
+      · exact mul_le_mul_of_nonneg_left (he x hx s hs h) (smoothTransition.nonneg _)
+  have hder (s : ℝ) (hs : s ∈ Ioo 0 T) : HasDerivAt (fun r => rexp (-K * r) * Y r)
+      (rexp (-K * s) * -K * Y s +
+        rexp (-K * s) * ∫ x in M.Ω, smoothTransition (u x s - A) * deriv (u x) s) s := by
+    have h := ((hasDerivAt_id' s).const_mul (-K)).exp
+    rw [mul_one] at h
+    exact h.mul (hd s hs.1).2
+  have hanti : AntitoneOn (fun s => rexp (-K * s) * Y s) (Icc 0 T) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc 0 T)
+    · exact (continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.mul
+        (hc.mono Icc_subset_Ici_self)
+    · rw [interior_Icc]
+      exact fun s hs => (hder s hs).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro s hs
+      rw [(hder s hs).deriv]
+      linarith only [mul_le_mul_of_nonneg_left (hY s hs) (exp_pos (-K * s)).le]
+  have h₀ : Y 0 = 0 :=
+    setIntegral_eq_zero_of_forall_eq_zero fun x hx => Excess.zero (hi x hx)
+  have h := hanti (left_mem_Icc.mpr (ht.1.trans ht.2)) ht ht.1
+  simp only [h₀, mul_zero] at h
+  exact Excess.upper M (M.slice hu.1 ht.1) (nonpos_of_mul_nonpos_right h (exp_pos _))
+
 /-- Let a scalar field of class `IsC21` have initial upper bound `A` on the open domain and
 zero normal derivative on the boundary at every positive time. If its time derivative in the
 domain at positive times is at most `ε` times its Laplacian wherever its value exceeds `A`,
@@ -206,32 +323,14 @@ theorem neumann_upper (hu : IsC21 M.Ω u) (hε : 0 ≤ ε)
     (he : ∀ x ∈ M.Ω, ∀ s, 0 < s → A < u x s → deriv (u x) s ≤
       ε * ∑ i, partialDeriv i (partialDeriv i (fun y => u y s)) x)
     (ht : 0 ≤ t) : ∀ x ∈ closure M.Ω, u x t ≤ A := by
-  let Y := fun s => ∫ x in M.Ω, Excess.primitive A (u x s)
-  obtain ⟨hc, hd⟩ := M.time_integral hu (Excess.prime A)
-    (smoothTransition.continuous.comp (continuous_id.sub continuous_const))
-  have hanti : AntitoneOn Y (Ici 0) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Ici 0) hc
-    · rw [interior_Ici]
-      exact fun s hs => (hd s hs).2.differentiableAt.differentiableWithinAt
-    rw [interior_Ici]
-    intro s hs
-    have hf := hu.2.1 s (le_of_lt hs)
-    have hflux := Excess.flux_smooth M (A := A) hf
-    have hzero := M.zero_flux hflux (fun x hx => Excess.normal M (hz x hx s hs))
-    rw [(hd s hs).2.deriv]
-    apply le_trans (b := ∫ x in M.Ω, ε * M.divField (Excess.flux M A (fun y => u y s)) x)
-    · apply setIntegral_mono_on (hd s hs).1 ((M.on_domain (M.div_continuous hflux)).const_mul ε)
-        M.open_domain.measurableSet
-      intro x hx
-      apply le_trans _ (mul_le_mul_of_nonneg_left (Excess.div_le M (A := A) hf hx) hε)
-      rw [mul_left_comm ε]
-      rcases le_or_gt (u x s) A with h | h
-      · rw [smoothTransition.zero_of_nonpos (sub_nonpos.mpr h), zero_mul, zero_mul]
-      · exact mul_le_mul_of_nonneg_left (he x hx s hs h) (smoothTransition.nonneg _)
-    · rw [integral_const_mul, hzero, mul_zero]
-  apply Excess.upper M (M.slice hu.1 ht)
-  apply (hanti (show (0 : ℝ) ∈ Ici 0 from le_rfl) ht ht).trans
-  exact le_of_eq (setIntegral_eq_zero_of_forall_eq_zero fun x hx => Excess.zero (hi x hx))
+  apply M.neumann_upper_of_drift (K := 0) (T := t) (a := fun _ _ => ε) (b := fun _ _ _ => 0) hu
+    (fun _ _ => ⟨contDiffOn_const, fun _ _ => hε⟩) (fun s _ => ⟨fun _ => contDiffOn_const, ?_, ?_⟩)
+    hi (fun x hx s hs => hz x hx s hs.1) ?_ ⟨ht, le_rfl⟩
+  · intro x hx s hs h
+    simp only [zero_mul, Finset.sum_const_zero, add_zero]
+    exact (he x hx s hs.1 h).trans_eq (M.laplacian (hu.2.1 s hs.1.le) ε hx)
+  · exact fun x _ => by simp [normalField]
+  · exact fun x _ => by simp [divField, dx]
 
 section Regularized
 
