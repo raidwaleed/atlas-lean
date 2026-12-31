@@ -20,7 +20,8 @@ import Mathlib.Tactic.NormNum
 Check entries of the alternating matrix (and where it differs from the simultaneous one), the
 error map, stationary distributions and payoffs of unconditional strategies, the reactive
 marginalization of the source's non-uniqueness example, and use the Nash criterion to show that
-ALLD is a Nash equilibrium.
+ALLD is a Nash equilibrium. Check that a mixed opening law can be needed to select a stationary
+distribution.
 -/
 
 namespace DomainsTest.Biology.Ecology.AlternatingDonationGame
@@ -108,5 +109,31 @@ example {b c : ℝ} (hc : 0 < c) :
   rw [dotProduct_payoffX_donation, dotProduct_payoffX_donation, h0, h2]
   norm_num
   exact mul_nonneg (hv.2.1 1) hc.le
+
+/- For `q = (0, 0, 1, 1)` against itself play alternates between `CC` and `DD`. -/
+example : (![1, 0, 0, 0] : Fin 4 → ℝ) ᵥ* alternatingMatrix ![0, 0, 1, 1] ![0, 0, 1, 1] =
+      ![0, 0, 0, 1] ∧
+    (![0, 0, 0, 1] : Fin 4 → ℝ) ᵥ* alternatingMatrix ![0, 0, 1, 1] ![0, 0, 1, 1] =
+      ![1, 0, 0, 0] := by
+  constructor <;> rw [vecMul_alternatingMatrix] <;> ext j <;> fin_cases j <;> norm_num
+
+/- The mixed opening law `(1/2, 0, 0, 1/2)` is stationary there, so it is the law of every round;
+so is `(0, 1/2, 1/2, 0)`, and both give player 1 the payoff `(b - c) / 2`. -/
+example {b c : ℝ} (hc : 0 < c) (hcb : c < b) (m : ℕ) :
+    (![1 / 2, 0, 0, 1 / 2] : Fin 4 → ℝ) ᵥ* alternatingMatrix ![0, 0, 1, 1] ![0, 0, 1, 1] ^ m =
+        ![1 / 2, 0, 0, 1 / 2] ∧
+      IsStationary (alternatingMatrix ![0, 0, 1, 1] ![0, 0, 1, 1]) ![0, 1 / 2, 1 / 2, 0] ∧
+      (![1 / 2, 0, 0, 1 / 2] : Fin 4 → ℝ) ⬝ᵥ payoffX (b - c) (-c) b 0 = (b - c) / 2 ∧
+      (![0, 1 / 2, 1 / 2, 0] : Fin 4 → ℝ) ⬝ᵥ payoffX (b - c) (-c) b 0 = (b - c) / 2 := by
+  obtain ⟨-, -, -, -, -, hstat, -⟩ := alternatingMatrix_opening hc hcb
+  refine ⟨hstat _ _ _ ⟨?_, ?_, ?_⟩ m, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · rw [vecMul_alternatingMatrix]; ext j; fin_cases j <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · norm_num [Fin.sum_univ_four]
+  · rw [vecMul_alternatingMatrix]; ext j; fin_cases j <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · norm_num [Fin.sum_univ_four]
+  · rw [dotProduct_payoffX_donation]; norm_num; ring
+  · rw [dotProduct_payoffX_donation]; norm_num; ring
 
 end DomainsTest.Biology.Ecology.AlternatingDonationGame
