@@ -7,3 +7,7 @@ every $z \in F$. See [Stichtenoth, Definition 1.1.4 and 1.1.8].
 
 Stichtenoth calls the maximal ideal of $\mathcal{O}$ the place; it determines $\mathcal{O}$.
 He also requires $\mathcal{O} \neq K$, which follows from the other conditions.
+
+## Sources
+
+- Henning Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Graduate Texts in Mathematics 254, Springer, 2009, Definitions 1.1.4 and 1.1.8 (not read; unverified).
