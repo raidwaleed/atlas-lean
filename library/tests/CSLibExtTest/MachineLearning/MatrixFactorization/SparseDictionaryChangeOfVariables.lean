@@ -46,6 +46,6 @@ example (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : IsUnit A.det) (X : Matrix (Fin 2)
     IsMinOn (fun z => ∑ j, |(z ᵥ* X) j|) {z | (A⁻¹ *ᵥ r) ⬝ᵥ z = 1} (Aᵀ *ᵥ w) :=
   ((bijOn_transpose_mulVec_and_isMinOn_iff A hA X r).2.2 w).1 hw
 
--- For `r = 0` both hyperplanes are empty, which is why the theorem does not need `r ≠ 0`.
+-- For `r = 0` the first hyperplane `{w | r ⬝ᵥ w = 1}` is empty; this example checks only that one.
 example (w : Fin 2 → ℝ) : ¬ ((0 : Fin 2 → ℝ) ⬝ᵥ w = 1) := by
   simp
