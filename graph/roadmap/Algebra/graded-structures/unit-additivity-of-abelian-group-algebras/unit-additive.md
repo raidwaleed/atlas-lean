@@ -6,7 +6,7 @@ A commutative ring $R$ with identity is **unit-additive** if, for every $u,v\in 
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the nilradical as the ideal of nilpotent elements.
+- [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 
 ## Proof depends on
 

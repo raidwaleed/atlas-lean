@@ -7,13 +7,13 @@ Let $I$ be an ideal in a commutative ring $R$ with identity. Suppose each elemen
 - [Unit-additive rings](unit-additive.md)
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the nilradical as the ideal of nilpotent elements.
+- [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 
 ## Proof depends on
 
 - [Unit-additive rings](unit-additive.md)
 - [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the nilradical as the ideal of nilpotent elements.
+- [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 
 ## Expansion
 
