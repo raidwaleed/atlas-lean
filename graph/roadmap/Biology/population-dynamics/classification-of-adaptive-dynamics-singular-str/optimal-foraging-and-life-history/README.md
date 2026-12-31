@@ -20,7 +20,8 @@ and the empty-patch payoffs $r_i=V_i(0)$ are ordered $r_1>\cdots>r_H$.
 The following two results assume continuity of each $V_i$, allow ties among the $r_i$
 and do not require a zero.
 
-- [Existence and uniqueness of the ideal free distribution](existence-and-uniqueness-of-the-ideal-free-distribution.md)
+- [Cumulative payoff maximization characterizes ideal free states](cumulative-payoff-maximization-characterizes-ideal-free-states.md): equilibrium, part 1.
+- [The exact occupied prefix at an ideal free distribution](the-exact-occupied-prefix-at-an-ideal-free-distribution.md): equilibrium, part 2.
 - [Convergence of pairwise migration to the ideal free distribution](convergence-of-pairwise-migration-to-the-ideal-free-distribution.md)
 
 For an IFD occupying the first $k$ patches, the [evolutionary stability inequality](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/ideal-free-distribution/ifd-is-ess.md)

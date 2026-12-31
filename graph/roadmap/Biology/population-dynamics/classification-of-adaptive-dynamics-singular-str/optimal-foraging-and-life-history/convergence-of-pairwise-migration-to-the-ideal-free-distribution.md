@@ -30,7 +30,8 @@ unique ideal free distribution $p^*$, whether it occupies all patches or only so
 
 - [Standard simplex](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
 - [Ideal free distribution](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/ideal-free-distribution/is-ifd.md)
-- [Existence and uniqueness of the ideal free distribution](existence-and-uniqueness-of-the-ideal-free-distribution.md)
+- [Cumulative payoff maximization characterizes ideal free states](cumulative-payoff-maximization-characterizes-ideal-free-states.md): existence and uniqueness of $p^*$.
+- [The exact occupied prefix at an ideal free distribution](the-exact-occupied-prefix-at-an-ideal-free-distribution.md): the support of $p^*$ excludes patches tied at the cutoff.
 - [Impartial pairwise comparison protocol](../../../../GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/ipc-protocol.md)
 - [Mean dynamic of a revision protocol](../../../../GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/mean-dynamic.md)
 - [Continuous map](../../../../Topology/topological-spaces/continuous-map.md)
