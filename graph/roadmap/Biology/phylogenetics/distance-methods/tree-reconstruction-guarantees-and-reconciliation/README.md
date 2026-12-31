@@ -9,6 +9,8 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [The depth of a binary tree is at most logarithmic in the number of its leaves](the-depth-of-a-binary-tree-is-at-most-logarithmic.md)
 - [One quartet per internal edge with consistent representatives determines a binary tree](consistent-edge-quartets-determine-a-binary-tree.md)
 - [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
+- [Splits of a binary tree from approximate path products](splits-from-approximate-path-products.md)
+- [Approximate path products return a binary tree by its short quartets](short-quartets-from-approximate-path-products.md)
 - [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
 - [Edge sides of uniform binary trees with only distant leaves](edges-of-uniform-binary-trees-with-distant-leaves-on-one-side.md)
 - [The nearest leaf to the root of a growing Yule–Harding tree](the-nearest-leaf-to-the-root-of-a-yule-harding-tree.md)

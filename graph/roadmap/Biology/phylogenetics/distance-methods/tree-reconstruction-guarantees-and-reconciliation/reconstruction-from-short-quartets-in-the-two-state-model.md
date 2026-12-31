@@ -29,13 +29,14 @@ No bound for the running time is claimed. The dyadic closure method of the sourc
 
 ## Proof depends on
 
+- [Approximate path products return a binary tree by its short quartets](short-quartets-from-approximate-path-products.md), with $x=1-2g$ and $y=1-2f$
 - [Depth and short quartets of a binary tree](depth-and-short-quartets-of-a-binary-tree.md)
-- [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
+- [The CFN probability law on a tree](cfn-tree-law.md), for the independent changes along the edges, with the edge lengths $d(e)=-\frac12\log(1-2p(e))$
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 
 ## Expansion
 
-A good expansion shows that all splits in $Q_t$ are correct for $t$ above a certain value, and that at this value $Q_t$ contains the splits of all short quartets.
+The page on approximate path products, listed above, shows that all splits in $Q_t$ are correct for $t$ above a certain value, that at this value $Q_t$ contains the splits of all short quartets, and that the method then returns $T$. It remains to compare the statement with Theorem 9 of the source.
 
 ## Sources
 
