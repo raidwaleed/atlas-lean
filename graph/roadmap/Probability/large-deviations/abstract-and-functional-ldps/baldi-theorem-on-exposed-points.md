@@ -1,8 +1,8 @@
 # Baldi's theorem on exposed points
 
-In a Banach space, exponential tightness and the existence of a limiting scaled cumulant generating function give the large deviation upper bound, and the lower bound on open sets intersected with the exposed points of the Legendre transform.
+In a locally convex space, exponential tightness and the existence of a limiting scaled cumulant generating function give the large deviation upper bound, and the lower bound on open sets intersected with the exposed points of the Legendre transform.
 
-**Theorem (Baldi).** Let $\mathcal X$ be a Banach space with topological dual $\mathcal X^*$, and let $(\mu_\varepsilon)_{\varepsilon>0}$ be an exponentially tight family of Borel probability measures on $\mathcal X$. Suppose that for every $\lambda\in\mathcal X^*$ the limit
+**Theorem (Baldi).** Let $\mathcal X$ be a locally convex Hausdorff topological vector space with topological dual $\mathcal X^*$, and let $(\mu_\varepsilon)_{\varepsilon>0}$ be an exponentially tight family of Borel probability measures on $\mathcal X$. Suppose that for every $\lambda\in\mathcal X^*$ the limit
 
 $$
 \Lambda(\lambda)=\lim_{\varepsilon\to0}\varepsilon\log\int_{\mathcal X}e^{\langle\lambda,x\rangle/\varepsilon}\,\mu_\varepsilon(dx)
