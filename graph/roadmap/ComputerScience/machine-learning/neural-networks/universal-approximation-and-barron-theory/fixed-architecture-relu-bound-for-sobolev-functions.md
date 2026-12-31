@@ -18,6 +18,8 @@ $$
 ## Depends on
 
 - [Yarotsky's feedforward ReLU architectures](yarotsky-relu-architecture.md)
+- [Unit values of a feedforward ReLU architecture](relu-architecture-unit-values.md)
+- [Weight count of a feedforward ReLU architecture](relu-architecture-weight-count.md)
 - [Sobolev unit ball for uniform approximation on the cube](sobolev-unit-ball-on-the-cube.md)
 
 ## Proof depends on

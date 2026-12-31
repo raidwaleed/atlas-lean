@@ -20,6 +20,8 @@ As $\delta$ decreases to zero, the depth, weight count and computation unit coun
 ## Depends on
 
 - [Yarotsky's feedforward ReLU architectures](yarotsky-relu-architecture.md)
+- [Unit values of a feedforward ReLU architecture](relu-architecture-unit-values.md)
+- [Weight count of a feedforward ReLU architecture](relu-architecture-weight-count.md)
 - [Grid cutoffs on the cube](grid-cutoffs-on-the-cube.md)
 - [Multi-indices of order at most `k`](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/multi-indices.md)
 

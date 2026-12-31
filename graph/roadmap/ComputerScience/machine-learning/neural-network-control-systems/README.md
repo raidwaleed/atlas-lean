@@ -3,6 +3,10 @@
 A controller maps the current state to a control vector. A plant uses both to compute the next state. Can an algorithm determine whether this loop ever reaches a given target?
 
 - [Neural-network control systems](neural-network-control-systems.md)
+- [Deep neural networks with rational weights](deep-neural-network.md)
+- [Map computed by a deep neural network](deep-neural-network-map.md)
+- [States of a neural-network control system](states-of-a-neural-network-control-system.md)
+- [Reachability problem for neural-network control systems](nncs-reachability-problem.md)
 - [NNCS reachability with a projection plant](projection-plant-reachability.md)
 - [NNCS reachability in three dimensions with six hidden layers](six-hidden-layer-reachability.md)
 - [NNCS reachability with one hidden layer](one-hidden-layer-reachability.md)

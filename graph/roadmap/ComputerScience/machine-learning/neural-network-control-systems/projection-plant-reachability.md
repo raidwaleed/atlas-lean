@@ -21,6 +21,9 @@ For the restrictions to a singleton and a coordinate test, replace field 3 by th
 ## Depends on
 
 - [Neural-network control systems](neural-network-control-systems.md)
+- [Deep neural networks with rational weights](deep-neural-network.md)
+- [Map computed by a deep neural network](deep-neural-network-map.md)
+- [Reachability problem for neural-network control systems](nncs-reachability-problem.md)
 - [Feedforward network](../supervised-learning/backpropagation/net.md)
 - [The forward pass](../supervised-learning/backpropagation/forward.md)
 - [Rectified linear unit](../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)

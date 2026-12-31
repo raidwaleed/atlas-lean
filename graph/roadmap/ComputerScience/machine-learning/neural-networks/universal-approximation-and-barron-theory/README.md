@@ -11,6 +11,8 @@ Functional-analytic and quantitative approximation foundations for shallow and d
 - [Barron's dimension-free $O(m^{-1/2})$ approximation bound](barron-dimension-free-approximation-bound.md)
 - [Deep ReLU approximation of squaring and multiplication](relu-squaring-and-multiplication-approximation.md)
 - [Yarotsky's feedforward ReLU architectures](yarotsky-relu-architecture.md)
+- [Unit values of a feedforward ReLU architecture](relu-architecture-unit-values.md)
+- [Weight count of a feedforward ReLU architecture](relu-architecture-weight-count.md)
 - [Sobolev unit ball for uniform approximation on the cube](sobolev-unit-ball-on-the-cube.md)
 - [Grid cutoffs on the cube](grid-cutoffs-on-the-cube.md)
 - [Partition of unity and overlap of the grid cutoffs](grid-partition-of-unity-on-the-cube.md)
