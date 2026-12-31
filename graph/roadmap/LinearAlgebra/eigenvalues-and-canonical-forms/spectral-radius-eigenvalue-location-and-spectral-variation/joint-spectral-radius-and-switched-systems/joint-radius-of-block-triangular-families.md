@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): use the product limit for the full family and each family of diagonal blocks.
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): use the product limit for the full family and each family of diagonal blocks.
 
 ## Expansion
 

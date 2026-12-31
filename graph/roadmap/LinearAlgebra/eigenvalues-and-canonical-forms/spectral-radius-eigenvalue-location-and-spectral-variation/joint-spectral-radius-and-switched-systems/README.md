@@ -6,6 +6,7 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 
 - [Absolute asymptotic stability under arbitrary switching](absolute-asymptotic-stability-under-switching.md)
 - [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md)
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md)
 - [Joint spectral radius criterion for switching stability](joint-spectral-radius-criterion-for-switching-stability.md)
 - [Complexity of common Lyapunov certificates](common-lyapunov-certificate-complexity.md)
 - [Existence of a common polynomial Lyapunov function](existence-of-a-common-polynomial-lyapunov-function.md)

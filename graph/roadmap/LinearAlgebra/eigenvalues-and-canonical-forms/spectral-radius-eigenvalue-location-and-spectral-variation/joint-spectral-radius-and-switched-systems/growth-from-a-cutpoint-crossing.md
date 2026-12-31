@@ -22,7 +22,7 @@ $$
 
 ## Proof depends on
 
-- [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): use the limit over product lengths.
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): use the limit over product lengths.
 - [Eigenvectors of linear maps](../../eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): use the action on row vectors.
 
 ## Sources

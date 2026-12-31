@@ -21,6 +21,7 @@ Only the two end runs of $B$ contribute factors of $D$.
 
 ## Proof depends on
 
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): with the Euclidean operator norm, $\|B^j\|^{1/j}\to\rho(B)$.
 - [Products between rank-one factors](products-between-rank-one-factors.md)
 
 ## Expansion
