@@ -18,6 +18,8 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 
 - [Polynomial remainder sequences up to scalar factors](remainder-sequence.md)
 - [Missing subresultant orders at a drop in remainder degree](vanishing-between-remainders.md)
+- [Over a field the last remainder is a scalar multiple of the gcd](last-remainder-and-the-gcd.md)
+- [Subresultants below the degree of an exact divisor vanish](exact-divisor-vanishing.md)
 - [The first nonzero proper subresultant recovers the polynomial gcd](first-nonzero.md)
 
 ## Related results
