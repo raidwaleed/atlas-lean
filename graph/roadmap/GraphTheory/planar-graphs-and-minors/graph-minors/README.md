@@ -18,6 +18,8 @@ Mathematics Subject Classification (MSC2020): 05C83.
 - [An isomorphic copy is a minor](of-iso.md)
 - [Robertson–Seymour theorem](robertson-seymour.md)
 - [Graph minor theorem (Robertson–Seymour)](graph-minor-theorem.md)
+- [Dirac's theorem on subdivisions of $K_4$](dirac-subdivision-of-k4.md)
+- [Three-colourings of finite graphs without a $K_4$ minor](three-colouring-without-k4-minor.md)
 - [Wood's question on cliques in $K_t$-minor-free graphs](cliques-minor-free.md)
 - [$K_t$-minor-free graphs have at most $c^t n$ cliques](cliques-minor-free-holds.md)
 - [Number of cliques of a graph](num-cliques.md)
