@@ -98,14 +98,6 @@ noncomputable def informationShare (H : ℕ) (p : ℝ) : ℝ :=
 
 /-! ### Where the score moves -/
 
--- For `p ≥ 0` and `c ≥ 0`, `c ≤ p ^ H` exactly when `c ^ (1 / H) ≤ p`.
-private theorem le_pow_iff_rpow_le {H : ℕ} (hH : 1 ≤ H) {c : ℝ} (hc : 0 ≤ c) {p : ℝ}
-    (hp : 0 ≤ p) : c ≤ p ^ H ↔ c ^ (H : ℝ)⁻¹ ≤ p := by
-  have hH0 : H ≠ 0 := by omega
-  have hroot := Real.rpow_inv_natCast_pow hc hH0
-  conv_lhs => rw [← hroot]
-  exact pow_le_pow_iff_left₀ (Real.rpow_nonneg hc _) hp hH0
-
 /-- **For $H \ge 1$ parts and $0 < \varepsilon < 1/2$, the score $p^H$ of a probability $p \ge 0$ is
 at least $\varepsilon$ exactly when $p \ge \varepsilon^{1/H}$ and at least $1 - \varepsilon$ exactly
 when $p \ge (1 - \varepsilon)^{1/H}$; the values $p \ge 0$ with
@@ -132,101 +124,57 @@ theorem all_or_nothing_window {H : ℕ} (hH : 1 ≤ H) {ε : ℝ} (hε : 0 < ε)
       Set.Icc (ε ^ (H : ℝ)⁻¹) ((1 - ε) ^ (H : ℝ)⁻¹) ∧
     (1 - ε) ^ (H : ℝ)⁻¹ - ε ^ (H : ℝ)⁻¹ ≤ Real.log ((1 - ε) / ε) / H ∧
     ∀ p : ℝ, p ^ H = 1 / 2 → p * deriv (fun q ↦ q ^ H) p = H / 2 := by
-  have hH0 : (0 : ℝ) < H := by exact_mod_cast hH
+  have hH0 : (0 : ℝ) < H := by positivity
   have h1ε : 0 ≤ 1 - ε := by linarith
-  set a := ε ^ (H : ℝ)⁻¹ with ha
-  set b := (1 - ε) ^ (H : ℝ)⁻¹ with hb
-  have ha0 : 0 < a := Real.rpow_pos_of_pos hε _
-  have hb0 : 0 < b := Real.rpow_pos_of_pos (by linarith) _
-  have hb1 : b ≤ 1 := Real.rpow_le_one h1ε (by linarith) (by positivity)
-  have hab : a < b := Real.rpow_lt_rpow hε.le (by linarith) (by positivity)
-  refine ⟨fun p hp ↦ le_pow_iff_rpow_le hH hε.le hp,
-    fun p hp ↦ le_pow_iff_rpow_le hH h1ε hp, ?_, ?_, ?_⟩
+  have lower {c : ℝ} (hc : 0 ≤ c) (p : ℝ) (hp : 0 ≤ p) : c ≤ p ^ H ↔ c ^ (H : ℝ)⁻¹ ≤ p := by
+    rw [Real.rpow_inv_le_iff_of_pos hc hp hH0, Real.rpow_natCast]
+  refine ⟨lower hε.le, lower h1ε, ?_, ?_, fun p hp ↦ ?_⟩
   · ext p
-    simp only [Set.mem_ofPred_eq, Set.mem_Icc]
-    constructor
-    · rintro ⟨hp, h1, h2⟩
-      refine ⟨(le_pow_iff_rpow_le hH hε.le hp).1 h1, ?_⟩
-      by_contra h
-      push Not at h
-      have := (le_pow_iff_rpow_le hH h1ε (hb0.le.trans h.le)).2 h.le
-      have hlt : (1 - ε) < p ^ H := by
-        have hH0' : H ≠ 0 := by omega
-        rw [← Real.rpow_inv_natCast_pow h1ε hH0']
-        exact pow_lt_pow_left₀ h hb0.le hH0'
-      linarith
-    · rintro ⟨h1, h2⟩
-      have hp : 0 ≤ p := ha0.le.trans h1
-      refine ⟨hp, (le_pow_iff_rpow_le hH hε.le hp).2 h1, ?_⟩
-      have hH0' : H ≠ 0 := by omega
-      rw [← Real.rpow_inv_natCast_pow h1ε hH0']
-      exact pow_le_pow_left₀ hp h2 H
+    have bounds (hp : 0 ≤ p) : ε ≤ p ^ H ∧ p ^ H ≤ 1 - ε ↔
+        p ∈ Set.Icc (ε ^ (H : ℝ)⁻¹) ((1 - ε) ^ (H : ℝ)⁻¹) := by
+      rw [Set.mem_Icc, lower hε.le p hp, Real.le_rpow_inv_iff_of_pos hp h1ε hH0, Real.rpow_natCast]
+    refine ⟨fun ⟨hp, h⟩ ↦ (bounds hp).1 h, fun h ↦ ?_⟩
+    have hp : 0 ≤ p := (Real.rpow_nonneg hε.le _).trans h.1
+    exact ⟨hp, (bounds hp).2 h⟩
   · -- `b - a ≤ (b - a) / b ≤ log (b / a) = log ((1 - ε) / ε) / H`
-    have hlog : Real.log (b / a) = Real.log ((1 - ε) / ε) / H := by
-      rw [ha, hb, ← Real.div_rpow h1ε hε.le, Real.log_rpow (div_pos (by linarith) hε)]
-      field_simp
-    have h1 : 1 - (b / a)⁻¹ ≤ Real.log (b / a) := Real.one_sub_inv_le_log_of_pos (by positivity)
-    have h2 : 1 - (b / a)⁻¹ = (b - a) / b := by field_simp
-    have h3 : b - a ≤ (b - a) / b := by
-      rw [le_div_iff₀ hb0]
-      nlinarith
-    linarith
-  · intro p hp
-    rw [(hasDerivAt_pow H p).deriv]
-    rcases Nat.eq_zero_or_pos H with h0 | hpos
-    · omega
-    · have : p * (H * p ^ (H - 1)) = H * p ^ H := by
-        rw [← mul_assoc, mul_comm p, mul_assoc, ← pow_succ', Nat.sub_add_cancel hpos]
-      rw [this, hp]
-      ring
+    set a := ε ^ (H : ℝ)⁻¹ with ha
+    set b := (1 - ε) ^ (H : ℝ)⁻¹ with hb
+    have ha0 : 0 < a := Real.rpow_pos_of_pos hε _
+    have hb1 : b ≤ 1 := Real.rpow_le_one h1ε (by linarith) (by positivity)
+    have hab : a < b := Real.rpow_lt_rpow hε.le (by linarith) (by positivity)
+    have hb0 := ha0.trans hab
+    calc b - a ≤ (b - a) / b := le_div_self (sub_nonneg.2 hab.le) hb0 hb1
+      _ = 1 - (b / a)⁻¹ := by field_simp
+      _ ≤ Real.log (b / a) := Real.one_sub_inv_le_log_of_pos (by positivity)
+      _ = _ := by
+        rw [ha, hb, ← Real.div_rpow h1ε hε.le, Real.log_rpow (div_pos (by linarith) hε),
+          inv_mul_eq_div]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hH
+    rw [(hasDerivAt_pow _ p).deriv, mul_left_comm, Nat.add_sub_cancel, ← pow_succ', hp,
+      mul_one_div]
 
 /-! ### The log-odds of a part -/
 
--- The maximum of `H (1 - q) q ^ H` on `[0, 1]`, by Bernoulli's inequality.
-private theorem mul_one_sub_mul_pow_lt {H : ℕ} (hH : 1 ≤ H) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+-- For `H ≥ 1` and `q ≥ 0` away from `H / (H + 1)`, strict Bernoulli gives the strict bound.
+private theorem mul_one_sub_mul_pow_lt {H : ℕ} (hH : 1 ≤ H) {q : ℝ} (hq0 : 0 ≤ q)
     (hne : q ≠ H / (H + 1)) : H * (1 - q) * q ^ H < (H / (H + 1) : ℝ) ^ (H + 1) := by
-  have hH0 : (0 : ℝ) < H := by exact_mod_cast hH
   set s : ℝ := H / (H + 1) with hs
   have hs0 : 0 < s := by positivity
-  have hs1 : s < 1 := by rw [hs, div_lt_one (by positivity)]; linarith
-  rcases hq0.eq_or_lt with h0 | hqpos
-  · subst h0
-    rw [zero_pow (by omega), mul_zero]
+  rcases hq0.eq_or_lt with rfl | hqpos
+  · rw [zero_pow (by omega), mul_zero]
     positivity
-  -- with `t = q / s`, the claim is `t ^ H (H + 1 - H t) < 1`
-  set t := q / s with ht
-  have ht0 : 0 < t := div_pos hqpos hs0
-  have ht1 : t ≠ 1 := by
-    intro h
-    apply hne
-    rw [ht, div_eq_one_iff_eq hs0.ne'] at h
-    exact h
-  have hq : q = s * t := by rw [ht]; field_simp
-  have hbern : 1 + H * (t⁻¹ - 1) ≤ (1 + (t⁻¹ - 1)) ^ H :=
-    one_add_mul_le_pow (by have := inv_pos.2 ht0; linarith) H
-  rw [add_sub_cancel, inv_pow] at hbern
-  have hamgm : 2 < t + t⁻¹ := by
-    have : 0 < (t - 1) ^ 2 := by positivity
-    have : t + t⁻¹ - 2 = (t - 1) ^ 2 / t := by field_simp; ring
-    have : 0 < (t - 1) ^ 2 / t := by positivity
-    linarith
-  have htH : 0 < t ^ H := pow_pos ht0 H
-  have key : (H + 1 - H * t) * t ^ H < 1 := by
-    have h1 : H + 1 - H * t < (t ^ H)⁻¹ := by nlinarith
-    calc (H + 1 - H * t) * t ^ H < (t ^ H)⁻¹ * t ^ H :=
-          mul_lt_mul_of_pos_right h1 htH
-      _ = 1 := inv_mul_cancel₀ htH.ne'
-  have hsH : s ^ (H + 1) = s ^ H * s := pow_succ s H
-  rw [hq, mul_pow, hsH]
-  have hss : H * (1 - s * t) = (H + 1 - H * t) * s := by
-    rw [hs]
-    field_simp
-  rw [hss]
-  have : 0 < s ^ H * s := by positivity
-  calc (H + 1 - H * t) * s * (s ^ H * t ^ H) = ((H + 1 - H * t) * t ^ H) * (s ^ H * s) := by
+  have hbern := one_add_mul_self_lt_rpow_one_add (s := s / q - 1) (p := H + 1)
+    (by linarith [div_pos hs0 hqpos])
+    (sub_ne_zero.mpr (mt (div_eq_one_iff_eq hqpos.ne').mp hne.symm))
+    (lt_add_of_pos_left _ (by positivity))
+  rw [add_sub_cancel, ← Nat.cast_succ, Real.rpow_natCast] at hbern
+  calc H * (1 - q) * q ^ H = (1 + (H + 1 : ℕ) * (s / q - 1)) * q ^ (H + 1) := by
+        rw [hs]
+        push_cast
+        field_simp
         ring
-    _ < 1 * (s ^ H * s) := mul_lt_mul_of_pos_right key this
-    _ = s ^ H * s := one_mul _
+    _ < (s / q) ^ (H + 1) * q ^ (H + 1) := mul_lt_mul_of_pos_right hbern (pow_pos hqpos _)
+    _ = s ^ (H + 1) := by rw [← mul_pow, div_mul_cancel₀ _ hqpos.ne']
 
 /-- **With the probability of a part written as $p = \sigma(\theta) = 1/(1 + e^{-\theta})$ through
 its log-odds $\theta$, the derivative of the score $p^H$ in $\theta$ is $H(1 - p)p^H$; for $H \ge 1$
@@ -248,24 +196,15 @@ theorem all_or_nothing_logit (H : ℕ) :
       ∀ q ∈ Set.Icc (0 : ℝ) 1, q ≠ H / (H + 1) →
         H * (1 - q) * q ^ H < (H / (H + 1) : ℝ) ^ (H + 1)) ∧
     ∀ p : ℝ, 0 ≤ p → p < 1 → Tendsto (fun n : ℕ ↦ n * (1 - p) * p ^ n) atTop (𝓝 0) := by
-  refine ⟨fun θ ↦ ?_, fun hH ↦ ⟨?_, fun q hq hne ↦ mul_one_sub_mul_pow_lt hH hq.1 hq.2 hne⟩,
+  refine ⟨fun θ ↦ ?_, fun hH ↦ ⟨?_, fun q hq hne ↦ mul_one_sub_mul_pow_lt hH hq.1 hne⟩,
     fun p hp0 hp1 ↦ ?_⟩
-  · have h := (Real.hasDerivAt_sigmoid θ).pow H
-    convert h using 1
-    rcases Nat.eq_zero_or_pos H with h0 | hpos
-    · subst h0
-      simp
-    · have : Real.sigmoid θ ^ H = Real.sigmoid θ ^ (H - 1) * Real.sigmoid θ := by
-        rw [← pow_succ, Nat.sub_add_cancel hpos]
-      rw [this]
-      ring
-  · have hH0 : (0 : ℝ) < H + 1 := by positivity
-    rw [pow_succ]
+  · refine ((Real.hasDerivAt_sigmoid θ).pow H).congr_deriv ?_
+    cases H <;> simp [pow_succ]
+    ring
+  · rw [pow_succ]
     field_simp
     ring
-  · have h := (tendsto_self_mul_const_pow_of_lt_one hp0 hp1).mul_const (1 - p)
-    rw [zero_mul] at h
-    exact h.congr fun n ↦ by ring
+  · simpa [mul_right_comm] using (tendsto_self_mul_const_pow_of_lt_one hp0 hp1).mul_const (1 - p)
 
 /-! ### What the score tells -/
 
@@ -280,20 +219,23 @@ private theorem fisherInformation_bool (f : ℝ → Bool → ℝ) (p : ℝ) :
       deriv (fun q ↦ f q true) p ^ 2 / f p true + deriv (fun q ↦ f q false) p ^ 2 / f p false := by
   simp only [fisherInformation, integral_count, Fintype.sum_bool]
 
+-- Compute the score's information for `H ≥ 1` and `0 < p < 1`; one part is the case `H = 1`.
+private theorem fisherInformation_allOrNothing {H : ℕ} (hH : 1 ≤ H) {p : ℝ} (hp : 0 < p)
+    (hp' : p < 1) : fisherInformation Measure.count (allOrNothingDensity H) p =
+      (H * p ^ (H - 1)) ^ 2 / (p ^ H * (1 - p ^ H)) := by
+  have h : 1 - p ^ H ≠ 0 := (sub_pos.2 (pow_lt_one₀ hp.le hp' (by omega))).ne'
+  simp only [fisherInformation_bool, allOrNothingDensity, ↓reduceIte, Bool.false_eq_true,
+    deriv_const_sub, (hasDerivAt_pow H p).deriv]
+  field_simp
+  ring
+
 -- The information of one part is `1 / (p (1 - p))`.
 private theorem fisherInformation_part {p : ℝ} (hp : 0 < p) (hp' : p < 1) :
     fisherInformation Measure.count partDensity p = 1 / (p * (1 - p)) := by
-  rw [fisherInformation_bool]
-  have h1 : deriv (fun q ↦ partDensity q true) p = 1 := by
-    simp only [partDensity, ↓reduceIte, deriv_id'']
-  have h2 : deriv (fun q ↦ partDensity q false) p = -1 := by
-    simp only [partDensity, Bool.false_eq_true, ↓reduceIte]
-    rw [deriv_const_sub, deriv_id'']
-  rw [h1, h2]
-  simp only [partDensity, ↓reduceIte, Bool.false_eq_true]
-  have : 1 - p ≠ 0 := by linarith
-  field_simp
-  ring
+  have h : partDensity = allOrNothingDensity 1 := by
+    funext q b; simp [partDensity, allOrNothingDensity]
+  rw [h, fisherInformation_allOrNothing le_rfl hp hp']
+  simp
 
 -- The law of one part is a probability law.
 private theorem isProbabilityMeasure_part {p : ℝ} (hp : 0 < p) (hp' : p < 1) :
@@ -301,9 +243,7 @@ private theorem isProbabilityMeasure_part {p : ℝ} (hp : 0 < p) (hp' : p < 1) :
   constructor
   rw [lawOf, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, lintegral_count,
     tsum_fintype, Fintype.sum_bool]
-  simp only [partDensity, ↓reduceIte, Bool.false_eq_true]
-  rw [← ENNReal.ofReal_add hp.le (by linarith)]
-  simp
+  simp [partDensity, ← ENNReal.ofReal_add hp.le (sub_nonneg.2 hp'.le)]
 
 -- The mass of a point under the law of one part.
 private theorem lawOf_part_real {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (b : Bool) :
@@ -317,15 +257,17 @@ private theorem lawOf_part_real {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (b : Bo
 private theorem score_part {p : ℝ} (hp' : p < 1) (b : Bool) :
     MathlibExt.Probability.Statistics.MLEAsymptoticNormality.score partDensity p b =
       if b then p⁻¹ else -(1 - p)⁻¹ := by
-  simp only [MathlibExt.Probability.Statistics.MLEAsymptoticNormality.score]
   cases b
-  · simp only [partDensity, Bool.false_eq_true, ↓reduceIte]
-    have h : HasDerivAt (fun t ↦ Real.log (1 - t)) (-1 / (1 - p)) p :=
-      ((hasDerivAt_id p).const_sub 1).log (by simp; linarith)
-    rw [h.deriv]
-    field_simp
-  · simp only [partDensity, ↓reduceIte]
-    exact Real.deriv_log p
+  · have h : HasDerivAt (fun t ↦ Real.log (1 - t)) (-1 / (1 - p)) p :=
+      ((hasDerivAt_id p).const_sub 1).log (sub_pos.2 hp').ne'
+    simp [MathlibExt.Probability.Statistics.MLEAsymptoticNormality.score, partDensity, h.deriv,
+      neg_div]
+  · simp [MathlibExt.Probability.Statistics.MLEAsymptoticNormality.score, partDensity]
+
+-- The share for `H = m + 1` parts.
+private theorem informationShare_succ (m : ℕ) (p : ℝ) :
+    informationShare (m + 1) p = (m + 1 : ℕ) * p ^ m / ∑ j ∈ Finset.range (m + 1), p ^ j := by
+  simp only [informationShare, Nat.add_sub_cancel]
 
 /-- **For $H \ge 1$ independent parts, each right with probability $0 < p < 1$, the Fisher
 information on $p$ of the all-or-nothing score is $(H p^{H-1})^2/(p^H(1 - p^H))$, that of the $H$
@@ -354,85 +296,42 @@ theorem all_or_nothing_information {H : ℕ} (hH : 1 ≤ H) {p : ℝ} (hp : 0 < 
     fisherInformation Measure.count (allOrNothingDensity H) p /
       fisherInformation (Measure.pi fun _ : Fin H ↦ Measure.count) (partsDensity H) p =
       informationShare H p := by
-  obtain ⟨m, rfl⟩ : ∃ m, H = m + 1 := ⟨H - 1, by omega⟩
-  have hpH : p ^ (m + 1) < 1 := pow_lt_one₀ hp.le hp' (by omega)
-  have hpH0 : 0 < p ^ (m + 1) := pow_pos hp _
-  -- the all-or-nothing score
-  have hA : fisherInformation Measure.count (allOrNothingDensity (m + 1)) p =
-      ((m + 1 : ℕ) * p ^ (m + 1 - 1)) ^ 2 / (p ^ (m + 1) * (1 - p ^ (m + 1))) := by
-    rw [fisherInformation_bool]
-    have h1 : deriv (fun q ↦ allOrNothingDensity (m + 1) q true) p = (m + 1 : ℕ) * p ^ m := by
-      simp only [allOrNothingDensity, ↓reduceIte]
-      rw [(hasDerivAt_pow (m + 1) p).deriv]
-      simp
-    have h2 : deriv (fun q ↦ allOrNothingDensity (m + 1) q false) p = -((m + 1 : ℕ) * p ^ m) := by
-      simp only [allOrNothingDensity, Bool.false_eq_true, ↓reduceIte]
-      rw [deriv_const_sub, (hasDerivAt_pow (m + 1) p).deriv]
-      simp
-    rw [h1, h2]
-    simp only [allOrNothingDensity, ↓reduceIte, Bool.false_eq_true, Nat.add_sub_cancel]
-    have : 1 - p ^ (m + 1) ≠ 0 := by linarith
-    field_simp
-    ring
-  -- the separate parts
-  have hP : fisherInformation (Measure.pi fun _ : Fin (m + 1) ↦ Measure.count)
-      (partsDensity (m + 1)) p = (m + 1 : ℕ) / (p * (1 - p)) := by
-    have hpos : ∀ b, 0 < partDensity p b := fun b ↦ by
-      cases b <;> simp only [partDensity, ↓reduceIte, Bool.false_eq_true] <;> linarith
-    have hdiff : ∀ b, DifferentiableAt ℝ (fun t ↦ partDensity t b) p := fun b ↦ by
-      cases b
-      · simp only [partDensity, Bool.false_eq_true, ↓reduceIte]
-        exact (differentiableAt_id).const_sub 1
-      · simp only [partDensity, ↓reduceIte]
-        exact differentiableAt_id
+  have hP : fisherInformation (Measure.pi fun _ : Fin H ↦ Measure.count) (partsDensity H) p =
+      H / (p * (1 - p)) := by
     have hnorm := isProbabilityMeasure_part hp hp'
     have hmean : ∫ x, MathlibExt.Probability.Statistics.MLEAsymptoticNormality.score
         partDensity p x ∂lawOf Measure.count partDensity p = 0 := by
       rw [integral_fintype (Integrable.of_finite), Fintype.sum_bool, lawOf_part_real hp.le hp'.le,
         lawOf_part_real hp.le hp'.le, score_part hp', score_part hp']
-      simp only [partDensity, ↓reduceIte, Bool.false_eq_true, smul_eq_mul]
-      have : 1 - p ≠ 0 := by linarith
-      field_simp
-      ring
-    have h := MathlibExt.Probability.Statistics.FisherInformation.fisherInformation_iid (m + 1)
-      (ν := Measure.count) (p := partDensity) (θ := p) hpos (Measurable.of_discrete) hdiff hnorm
-      hmean Integrable.of_finite Integrable.of_finite
-    have hfun : partsDensity (m + 1) = fun θ' x ↦ ∏ i, partDensity θ' (x i) := rfl
-    rw [hfun, h, fisherInformation_part hp hp']
-    ring
-  have hshare : informationShare (m + 1) p =
-      (m + 1 : ℕ) * p ^ m / ∑ j ∈ Finset.range (m + 1), p ^ j := by
-    simp only [informationShare, Nat.add_sub_cancel]
+      simp [partDensity, hp.ne', (sub_pos.2 hp').ne']
+    have hpos : ∀ b, 0 < partDensity p b := by
+      intro b
+      cases b <;> simp [partDensity, hp, hp']
+    have hdiff : ∀ b, DifferentiableAt ℝ (fun t ↦ partDensity t b) p := by
+      intro b
+      cases b
+      · exact differentiableAt_id.const_sub 1
+      · exact differentiableAt_id
+    refine (MathlibExt.Probability.Statistics.FisherInformation.fisherInformation_iid H
+      (ν := Measure.count) hpos Measurable.of_discrete hdiff hnorm hmean
+      Integrable.of_finite Integrable.of_finite).trans ?_
+    rw [fisherInformation_part hp hp', mul_one_div]
+  have hA := fisherInformation_allOrNothing hH hp hp'
   refine ⟨hA, hP, ?_⟩
-  rw [hA, hP, hshare]
-  have hgeom := geom_sum_mul_neg p (m + 1)
-  have hS : 0 < ∑ j ∈ Finset.range (m + 1), p ^ j :=
-    Finset.sum_pos (fun j _ ↦ pow_pos hp j) (by simp)
-  have h1p : 0 < 1 - p := by linarith
-  have h1pH : 1 - p ^ (m + 1) = (∑ j ∈ Finset.range (m + 1), p ^ j) * (1 - p) := hgeom.symm
-  simp only [Nat.add_sub_cancel]
-  rw [h1pH]
-  have hm : (0 : ℝ) < (m + 1 : ℕ) := by positivity
-  have hpm : 0 < p ^ m := pow_pos hp m
-  have hpm1 : p ^ (m + 1) = p ^ m * p := pow_succ p m
-  rw [hpm1]
+  rw [hA, hP]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hH
+  have hS := geom_sum_pos hp.le (Nat.succ_ne_zero m)
+  have h1p : 0 < 1 - p := sub_pos.2 hp'
+  rw [← geom_sum_mul_neg, informationShare_succ, Nat.add_sub_cancel, pow_succ p m]
   field_simp
 
 /-! ### The share kept -/
 
--- The share for `H = m + 1` parts.
-private theorem informationShare_succ (m : ℕ) (p : ℝ) :
-    informationShare (m + 1) p = (m + 1 : ℕ) * p ^ m / ∑ j ∈ Finset.range (m + 1), p ^ j := by
-  simp only [informationShare, Nat.add_sub_cancel]
-
 -- The sum `1 + p + ⋯ + p ^ m` is at least `1` for `p ≥ 0`.
 private theorem one_le_geom {p : ℝ} (hp : 0 ≤ p) (m : ℕ) :
     1 ≤ ∑ j ∈ Finset.range (m + 1), p ^ j := by
-  rw [Finset.sum_range_succ']
-  simp only [pow_zero]
-  have : 0 ≤ ∑ j ∈ Finset.range m, p ^ (j + 1) :=
-    Finset.sum_nonneg fun j _ ↦ pow_nonneg hp _
-  linarith
+  rw [Finset.sum_range_succ', pow_zero]
+  exact le_add_of_nonneg_left (Finset.sum_nonneg fun j _ ↦ pow_nonneg hp _)
 
 /-- **The share $S_H(p) = H p^{H-1}/(1 + p + \dots + p^{H-1})$ is $1$ for $H = 1$; for $H \ge 1$ and
 $0 < p < 1$ it is positive and strictly larger than $S_{H+1}(p)$; for $H \ge 2$ it is below $1$ when
@@ -458,103 +357,55 @@ theorem informationShare_properties :
   refine ⟨fun p ↦ by simp [informationShare], fun {H p} hH hp hp' ↦ ?_,
     fun {H p} hH hp hp' ↦ ?_, fun {H} hH ↦ ?_, fun {H} hH ↦ ?_, fun {p} hp hp' ↦ ?_⟩
   · -- positivity, and the decrease in the number of parts from the parity fraction
-    obtain ⟨m, rfl⟩ : ∃ m, H = m + 1 := ⟨H - 1, by omega⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hH
     refine ⟨?_, ?_⟩
     · rw [informationShare_succ]
-      exact div_pos (by positivity) (lt_of_lt_of_le one_pos (one_le_geom hp.le m))
-    · set q := (1 - Real.sqrt p) / 2 with hq
-      have hsp : 0 < Real.sqrt p := Real.sqrt_pos.2 hp
-      have hsp1 : Real.sqrt p < 1 := (Real.sqrt_lt' one_pos).2 (by simpa using hp')
-      have hqI : q ∈ Set.Ioo (0 : ℝ) 1 := ⟨by rw [hq]; linarith, by rw [hq]; linarith⟩
-      have hz : (1 - 2 * q) ^ 2 = p := by
-        rw [hq, show 1 - 2 * ((1 - Real.sqrt p) / 2) = Real.sqrt p by ring,
-          Real.sq_sqrt hp.le]
-      have h := (InformationTheory.parity_block_fisher_loss q hqI).2.2.2 m
-      simp only [hz] at h
-      have hne : q ≠ 1 / 2 := by intro h'; rw [hq] at h'; linarith
-      rw [show m + 1 + 1 = (m + 1) + 1 from rfl, informationShare_succ, informationShare_succ]
-      exact h.2.2 (Or.inl hne)
+      exact div_pos (by positivity) (one_pos.trans_le (one_le_geom hp.le m))
+    · have hsp : 0 < √p := Real.sqrt_pos.2 hp
+      have hsp1 : √p < 1 := (Real.sqrt_lt' one_pos).2 (by simpa using hp')
+      have h := (InformationTheory.parity_block_fisher_loss ((1 - √p) / 2)
+        ⟨by linarith, by linarith⟩).2.2.2 m
+      rw [show 1 - 2 * ((1 - √p) / 2) = √p by ring, Real.sq_sqrt hp.le] at h
+      rw [informationShare_succ, informationShare_succ]
+      exact h.2.2 (Or.inl fun h' ↦ by linarith)
   · -- below one: every term of the sum is at least the last one, the first one more
-    obtain ⟨m, rfl⟩ : ∃ m, H = m + 1 := ⟨H - 1, by omega⟩
-    rw [informationShare_succ, div_lt_one (lt_of_lt_of_le one_pos (one_le_geom hp m))]
-    have hlt : ∑ j ∈ Finset.range (m + 1), p ^ m < ∑ j ∈ Finset.range (m + 1), p ^ j := by
-      refine Finset.sum_lt_sum (fun j hj ↦ ?_) ⟨0, by simp, ?_⟩
-      · exact pow_le_pow_of_le_one hp hp'.le (by simp at hj; omega)
-      · rw [pow_zero]
-        exact pow_lt_one₀ hp hp' (by omega)
-    simpa [Finset.sum_const, Finset.card_range, nsmul_eq_mul] using hlt
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (one_le_two.trans hH)
+    rw [informationShare_succ, div_lt_one (one_pos.trans_le (one_le_geom hp m))]
+    have hlt : ∑ j ∈ Finset.range (m + 1), p ^ m < ∑ j ∈ Finset.range (m + 1), p ^ j :=
+      Finset.sum_lt_sum
+        (fun j hj ↦ pow_le_pow_of_le_one hp hp'.le (Finset.mem_range_succ_iff.1 hj))
+        ⟨0, by simp, by simpa using pow_lt_one₀ hp hp' (by omega)⟩
+    simpa using hlt
   · -- increasing: compare the two cross products term by term
-    obtain ⟨m, rfl⟩ : ∃ m, H = m + 1 := ⟨H - 1, by omega⟩
-    intro a ha b hb hab
-    have ha0 : 0 ≤ a := ha.1
-    have hb0 : 0 < b := lt_of_le_of_lt ha0 hab
-    have hSa := lt_of_lt_of_le one_pos (one_le_geom ha0 m)
-    have hSb := lt_of_lt_of_le one_pos (one_le_geom hb0.le m)
-    rw [informationShare_succ, informationShare_succ, div_lt_div_iff₀ hSa hSb]
-    have hm : (0 : ℝ) < (m + 1 : ℕ) := by positivity
-    rw [mul_assoc, mul_assoc]
-    refine mul_lt_mul_of_pos_left ?_ hm
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (one_le_two.trans hH)
+    intro a ⟨ha0, _⟩ b _ hab
+    have hb0 : 0 < b := ha0.trans_lt hab
+    rw [informationShare_succ, informationShare_succ,
+      div_lt_div_iff₀ (one_pos.trans_le (one_le_geom ha0 m))
+        (one_pos.trans_le (one_le_geom hb0.le m)), mul_assoc, mul_assoc]
+    refine mul_lt_mul_of_pos_left ?_ (by positivity)
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_lt_sum (fun j hj ↦ ?_) ⟨0, by simp, ?_⟩
-    · have hjm : j ≤ m := by simp at hj; omega
-      obtain ⟨k, rfl⟩ : ∃ k, m = j + k := ⟨m - j, by omega⟩
-      have h1 : a ^ (j + k) * b ^ j = (a * b) ^ j * a ^ k := by ring
-      have h2 : b ^ (j + k) * a ^ j = (a * b) ^ j * b ^ k := by ring
-      rw [h1, h2]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ha0 hab.le k)
-        (pow_nonneg (mul_nonneg ha0 hb0.le) j)
-    · simp only [pow_zero, mul_one]
-      exact pow_lt_pow_left₀ hab ha0 (by omega)
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.1 hj)
+      calc a ^ (j + k) * b ^ j = (a * b) ^ j * a ^ k := by ring
+        _ ≤ (a * b) ^ j * b ^ k := by gcongr
+        _ = b ^ (j + k) * a ^ j := by ring
+    · simpa using pow_lt_pow_left₀ hab ha0 (by omega)
   · -- continuity at `1`, where the share is `1`
-    have hval : informationShare H 1 = 1 := by
-      have hH0 : (H : ℝ) ≠ 0 := by have : (0 : ℝ) < H := by exact_mod_cast hH
-                                   exact this.ne'
-      simp [informationShare, hH0]
-    have hcont : ContinuousAt (informationShare H) 1 := by
-      have hden : ContinuousAt (fun p : ℝ ↦ ∑ j ∈ Finset.range H, p ^ j) 1 :=
-        (continuous_finsetSum _ fun j _ ↦ continuous_pow j).continuousAt
-      have hnum : ContinuousAt (fun p : ℝ ↦ (H : ℝ) * p ^ (H - 1)) 1 :=
-        (continuous_const.mul (continuous_pow _)).continuousAt
-      refine hnum.div hden ?_
-      have : (0 : ℝ) < H := by exact_mod_cast hH
-      simpa using this.ne'
-    have h := hcont.tendsto
-    rwa [hval] at h
+    have hH0 : (H : ℝ) ≠ 0 := by positivity
+    have hcont : ContinuousAt (informationShare H) 1 :=
+      ContinuousAt.div (by fun_prop) (by fun_prop) (by simpa using hH0)
+    simpa [ContinuousAt, informationShare, hH0] using hcont
   · -- `0 ≤ share ≤ (m + 1) p ^ m → 0`
     refine (tendsto_add_atTop_iff_nat 1).1 ?_
     have hlim : Tendsto (fun m : ℕ ↦ (m + 1 : ℕ) * p ^ m) atTop (𝓝 0) := by
-      have h1 := tendsto_self_mul_const_pow_of_lt_one hp hp'
-      have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one hp hp'
-      have := h1.add h2
-      rw [add_zero] at this
-      exact this.congr fun m ↦ by push_cast; ring
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun m ↦ ?_) (fun m ↦ ?_)
-    · rw [informationShare_succ]
-      exact div_nonneg (by positivity) (le_trans zero_le_one (one_le_geom hp m))
-    · rw [informationShare_succ]
-      exact div_le_self (by positivity) (one_le_geom hp m)
+      simpa [add_mul] using (tendsto_self_mul_const_pow_of_lt_one hp hp').add
+        (tendsto_pow_atTop_nhds_zero_of_lt_one hp hp')
+    refine squeeze_zero (fun m ↦ ?_) (fun m ↦ ?_) hlim <;> rw [informationShare_succ]
+    · exact div_nonneg (by positivity) (zero_le_one.trans (one_le_geom hp m))
+    · exact div_le_self (by positivity) (one_le_geom hp m)
 
 /-! ### Numbers -/
-
--- For `x ≥ 0` and `c ≥ 0`, `x < c ^ (1 / H)` exactly when `x ^ H < c`.
-private theorem lt_rpow_iff {H : ℕ} (hH : 1 ≤ H) {c : ℝ} (hc : 0 ≤ c) {x : ℝ} (hx : 0 ≤ x) :
-    x < c ^ (H : ℝ)⁻¹ ↔ x ^ H < c := by
-  have hH0 : H ≠ 0 := by omega
-  conv_rhs => rw [← Real.rpow_inv_natCast_pow hc hH0]
-  exact (pow_lt_pow_iff_left₀ hx (Real.rpow_nonneg hc _) hH0).symm
-
--- For `x ≥ 0` and `c ≥ 0`, `c ^ (1 / H) < x` exactly when `c < x ^ H`.
-private theorem rpow_lt_iff {H : ℕ} (hH : 1 ≤ H) {c : ℝ} (hc : 0 ≤ c) {x : ℝ} (hx : 0 ≤ x) :
-    c ^ (H : ℝ)⁻¹ < x ↔ c < x ^ H := by
-  have hH0 : H ≠ 0 := by omega
-  conv_rhs => rw [← Real.rpow_inv_natCast_pow hc hH0]
-  exact (pow_lt_pow_iff_left₀ (Real.rpow_nonneg hc _) hx hH0).symm
-
--- The share as a quotient of powers, for `p ≠ 1`.
-private theorem informationShare_eq_geom {H : ℕ} {p : ℝ} (hp : p ≠ 1) :
-    informationShare H p = H * p ^ (H - 1) / ((p ^ H - 1) / (p - 1)) := by
-  rw [informationShare, geom_sum_eq hp]
 
 /-- **For $H = 100$ parts, the score $p^{100}$ goes from $1/100$ to $99/100$ while $p$ goes from a
 point between $0.9549$ and $0.955$ to a point between $0.9998$ and $0.9999$, and the share
@@ -572,17 +423,11 @@ theorem all_or_nothing_examples :
     (0.9998 : ℝ) < (99 / 100 : ℝ) ^ (100 : ℝ)⁻¹ ∧ (99 / 100 : ℝ) ^ (100 : ℝ)⁻¹ < 0.9999 ∧
     (0.031 : ℝ) < informationShare 100 0.95 ∧ informationShare 100 0.95 < 0.032 ∧
     (0.58 : ℝ) < informationShare 100 0.99 ∧ informationShare 100 0.99 < 0.59 := by
-  have h100 : (100 : ℝ)⁻¹ = ((100 : ℕ) : ℝ)⁻¹ := by norm_num
-  have hH : 1 ≤ 100 := by norm_num
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [h100, lt_rpow_iff hH (by norm_num) (by norm_num)]
-    norm_num
-  · rw [h100, rpow_lt_iff hH (by norm_num) (by norm_num)]
-    norm_num
-  · rw [h100, lt_rpow_iff hH (by norm_num) (by norm_num)]
-    norm_num
-  · rw [h100, rpow_lt_iff hH (by norm_num) (by norm_num)]
-    norm_num
-  all_goals rw [informationShare_eq_geom (by norm_num)]; norm_num
+  · rw [Real.lt_rpow_inv_iff_of_pos, Real.rpow_ofNat] <;> norm_num
+  · rw [Real.rpow_inv_lt_iff_of_pos, Real.rpow_ofNat] <;> norm_num
+  · rw [Real.lt_rpow_inv_iff_of_pos, Real.rpow_ofNat] <;> norm_num
+  · rw [Real.rpow_inv_lt_iff_of_pos, Real.rpow_ofNat] <;> norm_num
+  all_goals rw [informationShare, geom_sum_eq (by norm_num)]; norm_num
 
 end MathlibExt.Probability.Statistics.AllOrNothingScore
