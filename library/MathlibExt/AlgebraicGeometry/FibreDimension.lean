@@ -93,7 +93,8 @@ section Charts
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-private lemma affine_charts [LocallyOfFiniteType f] (x : X) :
+-- Affine neighbourhoods of a point and its image with the finite type ring map between them.
+public lemma Internal.affine_charts [LocallyOfFiniteType f] (x : X) :
     ∃ (A B : CommRingCat.{u}) (i : Spec B ⟶ X) (j : Spec A ⟶ Y) (g : A ⟶ B),
       IsOpenImmersion i ∧ IsOpenImmersion j ∧ x ∈ Set.range i ∧
         i ≫ f = Spec.map g ≫ j ∧ g.hom.FiniteType := by
@@ -145,7 +146,7 @@ private lemma quotient_dim_le [IsOpenImmersion i] (h : i ≫ f = Spec.map g ≫ 
 private lemma coheight_le_add_fiber [IsLocallyNoetherian Y] [LocallyOfFiniteType f]
     (x : X) (hx : IsClosed {f x}) :
     (coheight x : WithBot ℕ∞) ≤ coheight (f x) + topologicalKrullDim (f.fiber (f x)) := by
-  obtain ⟨A, B, i, j, g, hi, hj, ⟨b, rfl⟩, h, hft⟩ := affine_charts f x
+  obtain ⟨A, B, i, j, g, hi, hj, ⟨b, rfl⟩, h, hft⟩ := Internal.affine_charts f x
   let p := Spec.map g b
   have he : f (i b) = j p := chart_apply f i j g h b
   rw [he] at hx ⊢
@@ -218,7 +219,7 @@ variable (f : X ⟶ Y) [LocallyOfFiniteType f] [IsLocallyNoetherian Y]
 private lemma local_coheight_bound [IsIntegral Y] (x : X) :
     ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ ∀ᶠ y in 𝓝 (genericPoint Y),
       ∀ t ∈ U, f t = y → coheight y ≤ coheight t := by
-  obtain ⟨A, B, i, j, g, hi, hj, hx, he, hft⟩ := affine_charts f x
+  obtain ⟨A, B, i, j, g, hi, hj, hx, he, hft⟩ := Internal.affine_charts f x
   have : Nonempty (Spec A) := ⟨Spec.map g hx.choose⟩
   have : IsDomain A := (affine_isIntegral_iff A).mp (isIntegral_of_isOpenImmersion j)
   have : IsNoetherianRing A := isLocallyNoetherian_Spec.mp
