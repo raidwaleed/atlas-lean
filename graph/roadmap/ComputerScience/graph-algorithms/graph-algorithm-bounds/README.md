@@ -5,3 +5,4 @@
 - [Articulation points and bridges via depth-first search](articulation-points-and-bridges/README.md)
 - [Dijkstra's algorithm with a binary heap](dijkstra-with-a-binary-heap/README.md)
 - [Lipton–Tarjan planar separator theorem](lipton-tarjan-planar-separator.md)
+- [The median heuristic for one-sided two-layer crossing minimisation](median-heuristic-for-two-layer-crossings.md)
