@@ -106,40 +106,24 @@ public theorem cubicSameTwo_eq (M : Matrix (Fin 3) (Fin 3) CubicPoly) :
         pderiv 2 (pderiv 2 (cubicQSum M))) := by
   simp only [cubicSameTwo, cubicQSum, Fin.sum_univ_three]
 
-private lemma c10 (f : CubicPoly) : pderiv 1 (pderiv 0 f) = pderiv 0 (pderiv 1 f) :=
-  MvPolynomial.pderiv_comm 1 0 f
-private lemma c20 (f : CubicPoly) : pderiv 2 (pderiv 0 f) = pderiv 0 (pderiv 2 f) :=
-  MvPolynomial.pderiv_comm 2 0 f
-private lemma c21 (f : CubicPoly) : pderiv 2 (pderiv 1 f) = pderiv 1 (pderiv 2 f) :=
-  MvPolynomial.pderiv_comm 2 1 f
+/-- Expands `cubicXi`, puts iterated partial derivatives in increasing index order, and
+closes the resulting polynomial identity by `ring`. -/
+local macro "expand_cubicXi" : tactic => `(tactic| (
+  simp only [cubicXi, Matrix.of_apply, Fin.isValue, Fin.reduceEq, ite_true, ite_false,
+    max_def, min_def, Fin.reduceLE, Matrix.cons_val, map_add, map_sub, map_neg, pderiv_mul,
+    pderiv_C, pderiv_X, Pi.single_apply, zero_mul, add_zero, zero_add, one_mul,
+    pderiv_comm (1 : Fin 3) 0, pderiv_comm (2 : Fin 3) 0, pderiv_comm (2 : Fin 3) 1]
+  simp only [map_add, map_mul, map_neg, map_one, map_ofNat]
+  ring))
 
-private lemma max01 : max (0 : Fin 3) 1 = 1 := by decide
-private lemma max02 : max (0 : Fin 3) 2 = 2 := by decide
-private lemma max12 : max (1 : Fin 3) 2 = 2 := by decide
-private lemma max10 : max (1 : Fin 3) 0 = 1 := by decide
-private lemma max20 : max (2 : Fin 3) 0 = 2 := by decide
-private lemma max21 : max (2 : Fin 3) 1 = 2 := by decide
-private lemma min01 : min (0 : Fin 3) 1 = 0 := by decide
-private lemma min02 : min (0 : Fin 3) 2 = 0 := by decide
-private lemma min12 : min (1 : Fin 3) 2 = 1 := by decide
-private lemma min10 : min (1 : Fin 3) 0 = 0 := by decide
-private lemma min20 : min (2 : Fin 3) 0 = 0 := by decide
-private lemma min21 : min (2 : Fin 3) 1 = 1 := by decide
-
-private lemma pdX (i j : Fin 3) : pderiv i (X j : CubicPoly) = if j = i then 1 else 0 := by
-  classical
-  rw [pderiv_X]; simp [Pi.single_apply]
-
-private lemma pdXsq (i j : Fin 3) :
-    pderiv i (X j ^ 2 : CubicPoly) = if j = i then C 2 * X j else 0 := by
-  rw [sq, pderiv_mul, pdX]
-  split_ifs
-  · simp only [map_ofNat]; ring
-  · ring
-
-private lemma pd_ofNat (i : Fin 3) (n : ℕ) [n.AtLeastTwo] :
-    pderiv i (no_index (OfNat.ofNat n) : CubicPoly) = 0 := by
-  rw [← map_ofNat (C : ℂ →+* CubicPoly) n]; exact pderiv_C
+/-- Evaluates the partial derivatives of an explicit quadratic with constant coefficients
+and closes the resulting polynomial identity by `ring`. -/
+local macro "pderiv_quadratic" : tactic => `(tactic| (
+  simp only [sq, Fin.isValue, map_add, map_sub, mul_add, mul_sub, pderiv_mul, pderiv_C,
+    pderiv_X, pderiv_one, Pi.single_apply, map_zero, Fin.reduceEq, ite_true, ite_false,
+    mul_zero, zero_mul, add_zero, zero_add, sub_zero, mul_one]
+  simp only [map_add, map_sub, map_mul, map_neg, map_one, map_ofNat]
+  ring))
 
 /-- Explicit formula for `cubicLowerTwo (cubicXi ν p)`. -/
 public theorem cubicLowerTwo_cubicXi (ν : Fin 3 → ℂ) (p : CubicPoly) :
@@ -149,13 +133,8 @@ public theorem cubicLowerTwo_cubicXi (ν : Fin 3 → ℂ) (p : CubicPoly) :
       - X 1 * pderiv 1 (pderiv 0 (pderiv 0 p)) + X 1 * pderiv 1 (pderiv 2 (pderiv 2 p))
       - X 2 * pderiv 2 (pderiv 0 (pderiv 0 p)) -
         X 2 * pderiv 2 (pderiv 1 (pderiv 1 p))) := by
-  simp only [cubicLowerTwo, cubicXi, Fin.sum_univ_three, Matrix.of_apply, Fin.isValue,
-    Fin.reduceEq, ite_true, ite_false, max01, max02, max12, max10, max20, max21, min01,
-    min02, min12, min10, min20, min21, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, map_add, map_sub, map_neg,
-    pderiv_mul, pderiv_C, pdX, zero_mul, add_zero, zero_add, one_mul, c10, c20, c21]
-  simp only [map_add, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  simp only [cubicLowerTwo, Fin.sum_univ_three]
+  expand_cubicXi
 
 /-- Explicit expansion of `cubicLowerOne`. -/
 public theorem cubicLowerOne_eq (M : Matrix (Fin 3) (Fin 3) CubicPoly) :
@@ -173,7 +152,8 @@ public theorem cubicLowerOne_eq (M : Matrix (Fin 3) (Fin 3) CubicPoly) :
       - (X 1 * pderiv 0 (pderiv 0 (M 2 0)) + X 1 * pderiv 0 (pderiv 1 (M 2 1)) +
         X 1 * pderiv 0 (pderiv 2 (M 2 2))) := by
   simp only [cubicLowerOne, Fin.sum_univ_three, Fin.isValue, Fin.val_zero, Fin.val_one,
-    Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, c10, c20, c21]
+    Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat,
+    pderiv_comm (1 : Fin 3) 0, pderiv_comm (2 : Fin 3) 0, pderiv_comm (2 : Fin 3) 1]
   norm_num
   ring
 
@@ -187,13 +167,7 @@ public theorem cubicLowerOne_cubicXi (ν : Fin 3 → ℂ) (p : CubicPoly) :
       - X 0 * (X 2 * pderiv 1 (pderiv 1 (pderiv 1 p)))
       + X 0 * (X 1 * pderiv 1 (pderiv 1 (pderiv 2 p)))) := by
   rw [cubicLowerOne_eq]
-  simp only [cubicXi, Matrix.of_apply, Fin.isValue, Fin.reduceEq, ite_true, ite_false,
-    max01, max02, max12, max10, max20, max21, min01, min02, min12, min10, min20, min21,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons, map_add, map_sub, map_neg, pderiv_mul, pderiv_C, pdX, zero_mul,
-    add_zero, zero_add, one_mul, c10, c20, c21]
-  simp only [map_add, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  expand_cubicXi
 
 /-- Explicit formula for `cubicQSum (cubicXi ν p)`. -/
 public theorem cubicQSum_cubicXi (ν : Fin 3 → ℂ) (p : CubicPoly) :
@@ -202,25 +176,15 @@ public theorem cubicQSum_cubicXi (ν : Fin 3 → ℂ) (p : CubicPoly) :
       + X 0 ^ 2 * (pderiv 1 (pderiv 1 p) + pderiv 2 (pderiv 2 p))
       + X 1 ^ 2 * (pderiv 2 (pderiv 2 p) - pderiv 0 (pderiv 0 p))
       - X 2 ^ 2 * (pderiv 0 (pderiv 0 p) + pderiv 1 (pderiv 1 p)) := by
-  simp only [cubicQSum, cubicXi, Fin.sum_univ_three, Matrix.of_apply, Fin.isValue,
-    Fin.reduceEq, ite_true, ite_false, max01, max02, max12, max10, max20, max21, min01,
-    min02, min12, min10, min20, min21, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, map_add, map_sub, map_neg,
-    pderiv_mul, pderiv_C, pdX, zero_mul, add_zero, zero_add, one_mul, c10, c20, c21]
-  simp only [map_add, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  simp only [cubicQSum, Fin.sum_univ_three]
+  expand_cubicXi
 
 /-- `cubicLowerTwo ∘ cubicXi ν` on diagonal quadratics is a constant. -/
 public theorem cubicLowerTwo_cubicXi_diagQuad (ν : Fin 3 → ℂ) (α β : ℂ) :
     cubicLowerTwo (cubicXi ν (C α * (X 0 ^ 2 - X 2 ^ 2) + C β * (X 1 ^ 2 - X 2 ^ 2))) =
       C (4 * (α * (ν 0 - ν 2 - 2) + β * (ν 1 - ν 2 - 1))) := by
   rw [cubicLowerTwo_cubicXi]
-  simp only [Fin.isValue, map_add, map_sub, mul_add, mul_sub, pderiv_C_mul, pderiv_C,
-    pd_ofNat, pdXsq, pdX, pderiv_mul, pderiv_one, map_zero, Fin.reduceEq,
-    eq_self_iff_true, ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add,
-    sub_zero, map_neg, mul_neg, neg_mul, neg_zero, mul_one]
-  simp only [map_add, map_sub, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  pderiv_quadratic
 
 /-- `cubicSameTwo ∘ cubicXi ν` preserves the diagonal-quadratic plane, with the
 explicit scalar action below. -/
@@ -231,39 +195,19 @@ public theorem cubicSameTwo_cubicXi_diagQuad (ν : Fin 3 → ℂ) (α β : ℂ) 
       + C (-8 * α * ν 0 + 8 * α * ν 2 - 8 * α + 16 * β * ν 1 + 8 * β * ν 2 - 4 * β) *
         (X 1 ^ 2 - X 2 ^ 2) := by
   rw [cubicSameTwo_eq, cubicQSum_cubicXi]
-  simp only [Fin.isValue, map_add, map_sub, mul_add, mul_sub, pderiv_C_mul, pderiv_C,
-    pd_ofNat, pdXsq, pdX, pderiv_mul, pderiv_one, map_zero, Fin.reduceEq,
-    eq_self_iff_true, ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add,
-    sub_zero, map_neg, mul_neg, neg_mul, neg_zero, mul_one]
-  simp only [map_add, map_sub, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  pderiv_quadratic
 
 /-- `cubicLowerOne ∘ cubicXi ν` sends `X_0 X_1` to a multiple of `X_2`. -/
 public theorem cubicLowerOne_cubicXi_X01 (ν : Fin 3 → ℂ) (z : ℂ) :
     cubicLowerOne (cubicXi ν (C z * (X 0 * X 1))) = C (-2 * z * (ν 0 - ν 1 - 1)) * X 2 := by
   rw [cubicLowerOne_cubicXi]
-  simp only [Fin.isValue, map_add, map_sub, mul_add, mul_sub, pderiv_C_mul, pderiv_C,
-    pd_ofNat, pdX, pderiv_mul, pderiv_one, map_zero, Fin.reduceEq, eq_self_iff_true,
-    ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add, sub_zero, map_neg,
-    mul_neg, neg_mul, neg_zero, mul_one, one_mul]
-  simp only [map_add, map_sub, map_mul, map_neg, map_one, map_ofNat]
-  ring
+  pderiv_quadratic
 
 /-- `cubicLowerOne ∘ cubicXi ν` sends `X_0 X_2` to a multiple of `X_1`. -/
 public theorem cubicLowerOne_cubicXi_X02 (ν : Fin 3 → ℂ) (z : ℂ) :
     cubicLowerOne (cubicXi ν (C z * (X 0 * X 2))) = C (2 * z * (ν 0 - ν 2 - 1)) * X 1 := by
   rw [cubicLowerOne_cubicXi]
-  simp only [Fin.isValue, map_add, map_sub, mul_add, mul_sub, pderiv_C_mul, pderiv_C,
-    pd_ofNat, pdX, pderiv_mul, pderiv_one, map_zero, Fin.reduceEq, eq_self_iff_true,
-    ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add, sub_zero, map_neg,
-    mul_neg, neg_mul, neg_zero, mul_one, one_mul]
-  simp only [map_add, map_sub, map_mul, map_neg, map_one, map_ofNat]
-  ring
-
-private lemma mem_of_C_mul_mem (S : Submodule ℂ CubicPoly) (v : CubicPoly) (L : ℂ)
-    (hL : L ≠ 0) (h : C L * v ∈ S) : v ∈ S := by
-  have := S.smul_mem L⁻¹ h
-  rwa [smul_eq_C_mul, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hL, map_one, one_mul] at this
+  pderiv_quadratic
 
 /-- A nonzero submodule contained in the line `span ℂ {v}` contains `v`. -/
 private lemma mem_of_le_span_singleton_of_ne_bot (S : Submodule ℂ CubicPoly) (v : CubicPoly)
@@ -280,11 +224,9 @@ private theorem one_mem_of_stable (ν : Fin 3 → ℂ)
     (hS₂ : S₂ ≤ Submodule.span ℂ {(X 0 ^ 2 - X 2 ^ 2 : CubicPoly), X 1 ^ 2 - X 2 ^ 2})
     (hst : ∀ p ∈ S₂, cubicLowerTwo (cubicXi ν p) ∈ S₀ ∧ cubicSameTwo (cubicXi ν p) ∈ S₂)
     (hne : S₀ ≠ ⊥ ∨ S₂ ≠ ⊥) : (1 : CubicPoly) ∈ S₀ := by
-  have key : ∀ L : ℂ, C L ∈ S₀ → L = 0 ∨ (1 : CubicPoly) ∈ S₀ := by
-    intro L hmem
-    rcases eq_or_ne L 0 with hL | hL
-    · exact Or.inl hL
-    · exact Or.inr (mem_of_C_mul_mem S₀ 1 L hL (by rwa [mul_one]))
+  have key (L : ℂ) (h : C L ∈ S₀) : L = 0 ∨ (1 : CubicPoly) ∈ S₀ :=
+    or_iff_not_imp_left.2 fun hL =>
+      (S₀.smul_mem_iff hL).1 (by rwa [smul_eq_C_mul, mul_one])
   rcases hne with h0 | h2
   · exact mem_of_le_span_singleton_of_ne_bot S₀ 1 hS₀ h0
   · obtain ⟨p, hp, hp0⟩ := (Submodule.ne_bot_iff _).1 h2
@@ -294,12 +236,8 @@ private theorem one_mem_of_stable (ν : Fin 3 → ℂ)
     obtain ⟨hL2, -⟩ := hst _ hS
     rw [cubicLowerTwo_cubicXi_diagQuad] at hL1
     rw [cubicSameTwo_cubicXi_diagQuad, cubicLowerTwo_cubicXi_diagQuad] at hL2
-    rcases key _ hL1 with hz1 | h
-    swap; · exact h
-    rcases key _ hL2 with hz2 | h
-    swap; · exact h
-    exfalso
-    apply hp0
+    refine (key _ hL1).elim (fun hz1 => ?_) id
+    refine (key _ hL2).elim (fun hz2 => absurd ?_ hp0) id
     have hdet : (ν 0 - ν 1 - 1) * (ν 0 - ν 2 - 1) * (ν 1 - ν 2 - 1) ≠ 0 :=
       mul_ne_zero (mul_ne_zero h01 h02) h12
     have hα : α = 0 := by
@@ -318,32 +256,18 @@ private theorem one_mem_of_stable (ν : Fin 3 → ℂ)
       exact (mul_eq_zero.1 e).resolve_right hdet
     simp [hα, hβ]
 
-private theorem X_two_mem_of_stable (ν : Fin 3 → ℂ) (h01 : ν 0 - ν 1 - 1 ≠ 0)
-    (S₁ S₂ : Submodule ℂ CubicPoly)
-    (hS₁ : S₁ ≤ Submodule.span ℂ {(X 2 : CubicPoly)})
-    (hS₂ : S₂ ≤ Submodule.span ℂ {(X 0 * X 1 : CubicPoly)})
-    (hst : ∀ p ∈ S₂, cubicLowerOne (cubicXi ν p) ∈ S₁)
-    (hne : S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) : (X 2 : CubicPoly) ∈ S₁ := by
+/-- Let `S₁` and `S₂` lie in the lines spanned by `v` and `w`, and let `cubicLowerOne (cubicXi ν ·)`
+map `S₂` into `S₁` and `C 1 * w` to `C L * v` with `L ≠ 0`. If `S₁` or `S₂` is nonzero,
+then `S₁` contains `v`. -/
+private theorem mem_of_lowerOne_stable (ν : Fin 3 → ℂ) {v w : CubicPoly} {L : ℂ} (hL : L ≠ 0)
+    (hw : cubicLowerOne (cubicXi ν (C 1 * w)) = C L * v) (S₁ S₂ : Submodule ℂ CubicPoly)
+    (hS₁ : S₁ ≤ Submodule.span ℂ {v}) (hS₂ : S₂ ≤ Submodule.span ℂ {w})
+    (hst : ∀ p ∈ S₂, cubicLowerOne (cubicXi ν p) ∈ S₁) (hne : S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) : v ∈ S₁ := by
   rcases hne with h1 | h2
-  · exact mem_of_le_span_singleton_of_ne_bot S₁ (X 2) hS₁ h1
-  · have h := hst _ (mem_of_le_span_singleton_of_ne_bot S₂ (X 0 * X 1) hS₂ h2)
-    rw [← one_mul (X 0 * X 1 : CubicPoly), ← C_1, cubicLowerOne_cubicXi_X01] at h
-    exact mem_of_C_mul_mem S₁ _ _ (mul_ne_zero (by norm_num) h01) h
-
-private theorem X_one_mem_of_stable (ν : Fin 3 → ℂ) (h02 : ν 0 - ν 2 - 1 ≠ 0)
-    (S₁ S₂ : Submodule ℂ CubicPoly)
-    (hS₁ : S₁ ≤ Submodule.span ℂ {(X 1 : CubicPoly)})
-    (hS₂ : S₂ ≤ Submodule.span ℂ {(X 0 * X 2 : CubicPoly)})
-    (hst : ∀ p ∈ S₂, cubicLowerOne (cubicXi ν p) ∈ S₁)
-    (hne : S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) : (X 1 : CubicPoly) ∈ S₁ := by
-  rcases hne with h1 | h2
-  · exact mem_of_le_span_singleton_of_ne_bot S₁ (X 1) hS₁ h1
-  · have h := hst _ (mem_of_le_span_singleton_of_ne_bot S₂ (X 0 * X 2) hS₂ h2)
-    rw [← one_mul (X 0 * X 2 : CubicPoly), ← C_1, cubicLowerOne_cubicXi_X02] at h
-    exact mem_of_C_mul_mem S₁ _ _ (mul_ne_zero (by norm_num) h02) h
-
-private lemma ne_zero_of_re_ne_zero {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
-  fun hz => h (by simp [hz])
+  · exact mem_of_le_span_singleton_of_ne_bot S₁ v hS₁ h1
+  · have h := hst _ (mem_of_le_span_singleton_of_ne_bot S₂ w hS₂ h2)
+    rw [← one_mul w, ← C_1, hw, ← smul_eq_C_mul] at h
+    exact (S₁.smul_mem_iff hL).1 h
 
 /-- Transition stability at the two weight parameters forces the bottom
 vectors into the stable subspaces: a stable pair on constants and diagonal
@@ -376,21 +300,11 @@ public theorem cubicBottom_mem_of_transitionStable_degree_le_two (τ τ₃ : ℝ
         MvPolynomial (Fin 3) ℂ)} →
       (∀ p ∈ S₂, cubicLowerOne (cubicXi (cubicNu13 τ τ₃) p) ∈ S₁) →
       (S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) → (MvPolynomial.X 1 : MvPolynomial (Fin 3) ℂ) ∈ S₁) := by
-  have A01 : cubicNu12 τ τ₃ 0 - cubicNu12 τ τ₃ 1 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu12]; norm_num
-  have A02 : cubicNu12 τ τ₃ 0 - cubicNu12 τ τ₃ 2 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu12]; norm_num
-  have A12 : cubicNu12 τ τ₃ 1 - cubicNu12 τ τ₃ 2 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu12]; norm_num
-  have B01 : cubicNu13 τ τ₃ 0 - cubicNu13 τ τ₃ 1 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu13]; norm_num
-  have B02 : cubicNu13 τ τ₃ 0 - cubicNu13 τ τ₃ 2 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu13]; norm_num
-  have B12 : cubicNu13 τ τ₃ 1 - cubicNu13 τ τ₃ 2 - 1 ≠ 0 := by
-    apply ne_zero_of_re_ne_zero; simp [cubicNu13]; norm_num
-  refine ⟨fun S₀ S₂ h0 h2 hst hne => ?_, fun S₁ S₂ h1 h2 hst hne => ?_,
-    fun S₀ S₂ h0 h2 hst hne => ?_, fun S₁ S₂ h1 h2 hst hne => ?_⟩
-  · exact one_mem_of_stable _ A01 A02 A12 S₀ S₂ h0 h2 hst hne
-  · exact X_two_mem_of_stable _ A01 S₁ S₂ h1 h2 hst hne
-  · exact one_mem_of_stable _ B01 B02 B12 S₀ S₂ h0 h2 hst hne
-  · exact X_one_mem_of_stable _ B02 S₁ S₂ h1 h2 hst hne
+  refine ⟨one_mem_of_stable _ ?_ ?_ ?_,
+    mem_of_lowerOne_stable _ (mul_ne_zero (by norm_num) ?_) (cubicLowerOne_cubicXi_X01 _ 1),
+    one_mem_of_stable _ ?_ ?_ ?_,
+    mem_of_lowerOne_stable _ (mul_ne_zero (by norm_num) ?_) (cubicLowerOne_cubicXi_X02 _ 1)⟩
+  all_goals
+    refine ne_of_apply_ne Complex.re ?_
+    simp [cubicNu12, cubicNu13]
+    norm_num
