@@ -238,6 +238,11 @@ private theorem count_insertIdx (a b : ℕ) {u : List ℕ} {g : ℕ} (hg : g ≤
   rw [(List.perm_insertIdx b u hg).count_eq, List.count_cons]
   simp [beq_iff_eq]
 
+/-- If the first occurrence is in bounds, reinserting it after erasure restores the list. -/
+private theorem reinsert_idxOf {v : List ℕ} {i : ℕ} (h : v.idxOf i < v.length) :
+    (v.eraseIdx (v.idxOf i)).insertIdx (v.idxOf i) i = v := by
+  simpa only [List.getElem_idxOf h] using List.insertIdx_eraseIdx_getElem h
+
 end ListLemmas
 
 /-- **Tree representations of rooted binary phylogenetic trees.** A list `v` of natural numbers
@@ -327,6 +332,47 @@ private theorem idx_insert_append {b x g : ℕ} {w : List ℕ} (hxb : x ≠ b) (
     idxOf_insertIdx hxb hg, secondIdx_insertIdx hxb hg, hlen]
   constructor <;> split_ifs <;> omega
 
+private theorem IsTreeRep.one_le_idxOf {n : ℕ} {v : List ℕ} (hv : IsTreeRep n v) {i : ℕ}
+    (hi : i ≠ 1) : 1 ≤ v.idxOf i := by
+  obtain ⟨c, l, rfl⟩ := List.exists_cons_of_ne_nil hv.ne_nil
+  have hc : c = 1 := by simpa using hv.2.2.1
+  simp only [idxOf_cons', show c ≠ i by omega, ↓reduceIte]
+  omega
+
+/-- Inserting after the head of a nonempty list and appending preserves its head. -/
+private theorem head_insert_append {w : List ℕ} {g b : ℕ} (hw : w ≠ []) (hg : 1 ≤ g) :
+    (w.insertIdx g b ++ [b]).head? = w.head? := by
+  cases w <;> cases g <;> simp_all
+
+/-- If each of `1, …, k` occurs twice, inserting `k + 1` at a valid slot and appending it
+preserves and reflects both order conditions for each `i` from `2` through `k`. -/
+private theorem insert_append_order {w v : List ℕ} {g k : ℕ}
+    (hv : v = w.insertIdx g (k + 1) ++ [k + 1]) (hg : g ≤ w.length)
+    (hc : ∀ x ∈ Finset.Icc 1 k, w.count x = 2) (i : ℕ) (hi : i ∈ Finset.Icc 2 k) :
+    (v.idxOf i < secondIdx (i - 1) v ↔ w.idxOf i < secondIdx (i - 1) w) ∧
+    (secondIdx (i - 1) v < secondIdx i v ↔ secondIdx (i - 1) w < secondIdx i w) := by
+  rw [Finset.mem_Icc] at hi
+  have h := idx_insert_append (b := k + 1) (x := i) (by omega) hg (hc i (by simp; omega)).ge
+  have hp := idx_insert_append (b := k + 1) (x := i - 1) (by omega) hg
+    (hc (i - 1) (by simp; omega)).ge
+  rw [hv, h.1, h.2, hp.2, shift_lt_shift, shift_lt_shift]
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- In a representation on `1, …, k` with `k ≥ 1`, inserting `k + 1` at `g ≤ 2k - 1` and
+appending it puts its first copy at `g` and the second copy of `k` at `2k`. -/
+private theorem IsTreeRep.extend_positions {k g : ℕ} {w : List ℕ} (hw : IsTreeRep k w)
+    (hk : 1 ≤ k) (hg : g ≤ 2 * k - 1) :
+    (w.insertIdx g (k + 1) ++ [k + 1]).idxOf (k + 1) = g ∧
+    secondIdx k (w.insertIdx g (k + 1) ++ [k + 1]) = 2 * k := by
+  have hgle : g ≤ w.length := by rw [hw.length_eq]; omega
+  constructor
+  · have hnotin : k + 1 ∉ w := fun h => by have := hw.1 _ h; simp at this
+    rw [List.idxOf_append_of_mem ((List.mem_insertIdx hgle).mpr (.inl rfl)),
+      idxOf_insertIdx_self (by rw [List.idxOf_eq_length hnotin]; exact hgle)]
+  · rw [(idx_insert_append (by omega) hgle (by rw [hw.2.1 k (by simp; omega)])).2,
+      hw.secondIdx_top hk, ite_eq_right (not_lt.mpr hg)]
+    omega
+
 private theorem count_insert_append (x b g : ℕ) {w : List ℕ} (hg : g ≤ w.length) :
     (w.insertIdx g b ++ [b]).count x = w.count x + 2 * if b = x then 1 else 0 := by
   rw [List.count_append, count_insertIdx x b hg]
@@ -380,27 +426,16 @@ private theorem isTreeRep_succ_iff {k : ℕ} (hk : 1 ≤ k) {v : List ℕ} :
     have huw : u = w.insertIdx f (k + 1) := by
       rw [hw, ← huf]; exact (List.insertIdx_eraseIdx_getElem hfu).symm
     have hvw : v = w.insertIdx f (k + 1) ++ [k + 1] := by rw [hvu, huw]
-    have hf0 : f ≠ 0 := by
-      intro h0
-      obtain ⟨c, l, rfl⟩ : ∃ c l, v = c :: l := List.exists_cons_of_ne_nil hne
-      have hc : c = 1 := by simpa using hv.2.2.1
-      have : (c :: l).idxOf (k + 1) = 0 := by rw [← hf]; exact h0
-      rw [idxOf_cons'] at this
-      split_ifs at this with h'
-      omega
+    have hf1 : 1 ≤ f := hv.one_le_idxOf (by omega)
     have hfle : f ≤ w.length := by omega
     have hcw : ∀ x, w.count x = v.count x - 2 * if k + 1 = x then 1 else 0 := by
       intro x; rw [hvw, count_insert_append x (k + 1) f hfle]; omega
-    have hpos : ∀ x ∈ Finset.Icc 1 k,
-        v.idxOf x = (if w.idxOf x < f then w.idxOf x else w.idxOf x + 1) ∧
-        secondIdx x v = if secondIdx x w < f then secondIdx x w else secondIdx x w + 1 := by
-      intro x hx
-      rw [Finset.mem_Icc] at hx
-      have hcx : v.count x = 2 := hv.2.1 x (by simp; omega)
-      rw [hvw]
-      exact idx_insert_append (by omega) hfle
-        (by rw [hcw x]; simp [show k + 1 ≠ x by omega]; omega)
-    refine ⟨w, f, ⟨?_, ?_, ?_, ?_, ?_⟩, by omega, by omega, hvw⟩
+    have hcount : ∀ i ∈ Finset.Icc 1 k, w.count i = 2 := by
+      intro i hi
+      rw [Finset.mem_Icc] at hi
+      rw [hcw i, hv.2.1 i (by simp; omega)]; simp [show k + 1 ≠ i by omega]
+    have horder := insert_append_order hvw hfle hcount
+    refine ⟨w, f, ⟨?_, hcount, ?_, ?_, ?_⟩, hf1, by omega, hvw⟩
     · intro x hx
       have hc := hcw x
       have hxw : 0 < w.count x := List.count_pos_iff.mpr hx
@@ -410,34 +445,13 @@ private theorem isTreeRep_succ_iff {k : ℕ} (hk : 1 ≤ k) {v : List ℕ} :
       have hxm := hv.1 x hxv
       rw [Finset.mem_Icc] at hxm ⊢
       omega
+    · have hwne : w ≠ [] := by intro h; simp [h] at hwlen; omega
+      rw [← head_insert_append (b := k + 1) hwne hf1, ← hvw]
+      exact hv.2.2.1
     · intro i hi
-      rw [Finset.mem_Icc] at hi
-      rw [hcw i, hv.2.1 i (by simp; omega)]; simp [show k + 1 ≠ i by omega]
-    · obtain ⟨c, l, hcl⟩ : ∃ c l, w = c :: l :=
-        List.exists_cons_of_ne_nil (by intro h; simp [h] at hwlen; omega)
-      have hv1 : v.idxOf 1 = 0 := by
-        obtain ⟨c', l', rfl⟩ : ∃ c l, v = c :: l := List.exists_cons_of_ne_nil hne
-        have : c' = 1 := by simpa using hv.2.2.1
-        simp [this]
-      have h1 := (hpos 1 (by simp; omega)).1
-      rw [hv1] at h1
-      have hw0 : w.idxOf 1 = 0 := by
-        split_ifs at h1
-        omega
-      rw [hcl, idxOf_cons'] at hw0
-      by_cases h' : c = 1
-      · simp [hcl, h']
-      · simp [h'] at hw0
+      exact (horder i hi).1.mp (hv.2.2.2.1 i (Finset.Icc_subset_Icc_right k.le_succ hi))
     · intro i hi
-      rw [Finset.mem_Icc] at hi
-      have h := hv.2.2.2.1 i (by simp; omega)
-      rw [(hpos i (by simp; omega)).1, (hpos (i - 1) (by simp; omega)).2] at h
-      exact shift_lt_shift.mp h
-    · intro i hi
-      rw [Finset.mem_Icc] at hi
-      have h := hv.2.2.2.2 i (by simp; omega)
-      rw [(hpos i (by simp; omega)).2, (hpos (i - 1) (by simp; omega)).2] at h
-      exact shift_lt_shift.mp h
+      exact (horder i hi).2.mp (hv.2.2.2.2 i (Finset.Icc_subset_Icc_right k.le_succ hi))
   · rintro ⟨w, g, hw, hg1, hg2, rfl⟩
     have hwlen := hw.length_eq
     have hgle : g ≤ w.length := by omega
@@ -445,25 +459,11 @@ private theorem isTreeRep_succ_iff {k : ℕ} (hk : 1 ≤ k) {v : List ℕ} :
         w.count x + 2 * if k + 1 = x then 1 else 0 := fun x => count_insert_append x _ g hgle
     have hnotin : k + 1 ∉ w := fun h => by
       have := hw.1 _ h; simp at this
-    have hpos : ∀ x ∈ Finset.Icc 1 k,
-        (w.insertIdx g (k + 1) ++ [k + 1]).idxOf x =
-          (if w.idxOf x < g then w.idxOf x else w.idxOf x + 1) ∧
-        secondIdx x (w.insertIdx g (k + 1) ++ [k + 1]) =
-          if secondIdx x w < g then secondIdx x w else secondIdx x w + 1 := by
-      intro x hx
-      rw [Finset.mem_Icc] at hx
-      exact idx_insert_append (by omega) hgle (by rw [hw.2.1 x (by simp; omega)])
-    have hwtop := hw.secondIdx_top hk
-    have hfirst : (w.insertIdx g (k + 1) ++ [k + 1]).idxOf (k + 1) = g := by
-      have hmem : k + 1 ∈ w.insertIdx g (k + 1) := by
-        rw [List.mem_insertIdx hgle]; simp
-      rw [List.idxOf_append_of_mem hmem, idxOf_insertIdx_self]
-      rw [List.idxOf_eq_length hnotin]; exact hgle
+    have horder := insert_append_order rfl hgle hw.2.1
+    obtain ⟨hfirst, hk2⟩ := hw.extend_positions hk hg2
     have hsecond : secondIdx (k + 1) (w.insertIdx g (k + 1) ++ [k + 1]) = 2 * k + 1 := by
       rw [secondIdx_append_self, List.length_insertIdx_of_le_length hgle, hwlen]
       rw [count_insertIdx _ _ hgle, List.count_eq_zero_of_not_mem hnotin]; simp
-    have hk2 : secondIdx k (w.insertIdx g (k + 1) ++ [k + 1]) = 2 * k := by
-      rw [(hpos k (by simp; omega)).2, hwtop]; split_ifs <;> omega
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro x hx
       rw [List.mem_append, List.mem_insertIdx hgle] at hx
@@ -477,24 +477,19 @@ private theorem isTreeRep_succ_iff {k : ℕ} (hk : 1 ≤ k) {v : List ℕ} :
       by_cases hik : k + 1 = i
       · subst hik; rw [List.count_eq_zero_of_not_mem hnotin]; simp
       · rw [hw.2.1 i (by simp; omega)]; simp [hik]
-    · obtain ⟨c, l, hcl⟩ : ∃ c l, w = c :: l := List.exists_cons_of_ne_nil hw.ne_nil
-      have hc : c = 1 := by have := hw.2.2.1; rw [hcl] at this; simpa using this
-      obtain ⟨g', rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
-      simp [hcl, hc, List.insertIdx_succ_cons]
+    · rw [head_insert_append hw.ne_nil hg1, hw.2.2.1]
     · intro i hi
       rw [Finset.mem_Icc] at hi
       by_cases hik : i = k + 1
       · subst hik; simp only [Nat.add_sub_cancel]; rw [hfirst, hk2]; omega
-      · have h := hw.2.2.2.1 i (by simp; omega)
-        rw [(hpos i (by simp; omega)).1, (hpos (i - 1) (by simp; omega)).2]
-        exact shift_lt_shift.mpr h
+      · have hi' : i ∈ Finset.Icc 2 k := by simp; omega
+        exact (horder i hi').1.mpr (hw.2.2.2.1 i hi')
     · intro i hi
       rw [Finset.mem_Icc] at hi
       by_cases hik : i = k + 1
       · subst hik; simp only [Nat.add_sub_cancel]; rw [hsecond, hk2]; omega
-      · have h := hw.2.2.2.2 i (by simp; omega)
-        rw [(hpos i (by simp; omega)).2, (hpos (i - 1) (by simp; omega)).2]
-        exact shift_lt_shift.mpr h
+      · have hi' : i ∈ Finset.Icc 2 k := by simp; omega
+        exact (horder i hi').2.mpr (hw.2.2.2.2 i hi')
 
 private theorem isTreeRep_one_iff : IsTreeRep 1 v ↔ v = [1, 1] := by
   constructor
@@ -545,9 +540,7 @@ private theorem insert_append_inj {b : ℕ} {w w' : List ℕ} {g g' : ℕ} (hw :
       idxOf_insertIdx_self (by rw [List.idxOf_eq_length hw']; exact hg')
     rw [← e1, ← e2, h1]
   subst h2
-  refine ⟨?_, rfl⟩
-  have := congrArg (fun l => l.eraseIdx g) h1
-  simpa [List.eraseIdx_insertIdx_self] using this
+  exact ⟨List.insertIdx_injective g b h1, rfl⟩
 
 private theorem doubleFactorial_step (k : ℕ) :
     (2 * (k + 2) - 3)‼ = (2 * k + 1) * (2 * (k + 1) - 3)‼ := by
@@ -716,10 +709,10 @@ private theorem isTreeRep_blocks : ∀ {n : ℕ} {s : ℕ → List ℕ}, 1 ≤ n
     rw [List.mem_range'_1] at hj₀
     set o := (s j₀).idxOf (m + 2) with ho
     have hol : o < (s j₀).length := List.idxOf_lt_length_iff.mpr hxj₀
-    have hget : (s j₀)[o]'hol = m + 2 := List.getElem_idxOf hol
     set s' := Function.update s j₀ ((s j₀).eraseIdx o) with hs'
     have hsj : s j₀ = (s' j₀).insertIdx o (m + 2) := by
-      rw [hs', Function.update_self, ← hget, List.insertIdx_eraseIdx_getElem hol]
+      rw [hs', Function.update_self]
+      exact (reinsert_idxOf hol).symm
     have hss : s = Function.update s' j₀ ((s' j₀).insertIdx o (m + 2)) := by
       rw [← hsj, hs', Function.update_idem, Function.update_eq_self]
     have hlen' : o ≤ (s' j₀).length := by
@@ -830,11 +823,9 @@ private theorem labellingSeq_eq_nil : ∀ {t : PlaneTree ℕ} {j : ℕ}, j ∉ t
     labellingSeq t j = []
   | .leaf _, _, _ => rfl
   | .node l r, j, h => by
-    simp only [PlaneTree.leaves, Multiset.mem_add, not_or] at h
     have hj : j ≠ min (minLeaf l) (minLeaf r) := by
-      rcases min_choice (minLeaf l) (minLeaf r) with e | e <;> rw [e] <;> rintro rfl
-      · exact h.1 (minLeaf_mem l)
-      · exact h.2 (minLeaf_mem r)
+      rintro rfl; exact h (minLeaf_mem (.node l r))
+    simp only [PlaneTree.leaves, Multiset.mem_add, not_or] at h
     simp [labellingSeq, hj, labellingSeq_eq_nil h.1, labellingSeq_eq_nil h.2]
 
 private theorem minLeaf_ne {l r : PlaneTree ℕ} (h : (l.leaves + r.leaves).Nodup) :
@@ -895,18 +886,12 @@ private theorem labellingSeq_eqvGen {s t : PlaneTree ℕ} (h : Relation.EqvGen P
 
 private theorem flatMap_ite_singleton {μ M : ℕ} : ∀ {J : List ℕ}, J.Nodup → μ ∈ J →
     (J.flatMap fun j => if j = μ then [M] else []) = [M]
-  | [], _, h => by simp at h
-  | c :: J, hn, h => by
-    rw [List.nodup_cons] at hn
-    rw [List.flatMap_cons]
-    by_cases hc : c = μ
-    · subst hc
-      have : (J.flatMap fun j => if j = c then [M] else []) = [] :=
-        List.flatMap_eq_nil_iff.mpr fun j hj => by
-          have : j ≠ c := by rintro rfl; exact hn.1 hj
-          simp [this]
-      simp [this]
-    · simp [hc, flatMap_ite_singleton hn.2 (by simpa [Ne.symm hc] using h)]
+  | J, hn, h => by
+    have hp := flatMap_update_perm (f := fun _ => []) (x := M) (L := [M]) (.refl _) hn h
+    rw [List.flatMap_eq_nil_iff.mpr (fun _ _ => rfl)] at hp
+    rw [List.flatMap_congr (g := Function.update (fun _ => []) μ [M])
+      (fun j _ => (Function.update_apply ..).symm)]
+    exact List.perm_singleton.mp hp
 
 private theorem coe_flatMap_node (J : List ℕ) (l r : PlaneTree ℕ) :
     ((J.flatMap (labellingSeq (.node l r)) : List ℕ) : Multiset ℕ) =
@@ -932,10 +917,7 @@ private theorem coe_flatMap_labellingSeq : ∀ {t : PlaneTree ℕ}, t.leaves.Nod
     have hne := minLeaf_ne hn
     have hlJ : ∀ x ∈ l.leaves, x ∈ J := fun x hx => hsub x (by simp [PlaneTree.leaves, hx])
     have hrJ : ∀ x ∈ r.leaves, x ∈ J := fun x hx => hsub x (by simp [PlaneTree.leaves, hx])
-    have hμ : min (minLeaf l) (minLeaf r) ∈ J := by
-      rcases min_choice (minLeaf l) (minLeaf r) with e | e <;> rw [e]
-      · exact hlJ _ (minLeaf_mem l)
-      · exact hrJ _ (minLeaf_mem r)
+    have hμ : min (minLeaf l) (minLeaf r) ∈ J := hsub _ (minLeaf_mem (.node l r))
     rw [coe_flatMap_node, flatMap_ite_singleton hJ hμ, coe_flatMap_labellingSeq hl hJ hlJ,
       coe_flatMap_labellingSeq hr hJ hrJ]
     simp only [PlaneTree.leaves, minLeaf]
@@ -981,76 +963,45 @@ private theorem exists_graft {x : ℕ} : ∀ {t : PlaneTree ℕ}, t.leaves.Nodup
     (∀ y ∈ t.leaves, y < x) → ∀ {j o : ℕ}, j ∈ t.leaves → o ≤ (labellingSeq t j).length →
     ∃ t' : PlaneTree ℕ, t'.leaves = t.leaves + {x} ∧ minLeaf t' = minLeaf t ∧
       labellingSeq t' = Function.update (labellingSeq t) j ((labellingSeq t j).insertIdx o x)
-  | .leaf a, _, hx, j, o, hj, ho => by
-    have hja : j = a := by simpa [PlaneTree.leaves] using hj
-    subst hja
-    have hax : j < x := hx j (by simp [PlaneTree.leaves])
-    have ho0 : o = 0 := by simpa [labellingSeq] using ho
-    subst ho0
-    refine ⟨.node (.leaf j) (.leaf x), by simp [PlaneTree.leaves], by simp [minLeaf]; omega, ?_⟩
-    funext j'
-    simp only [labellingSeq, minLeaf, min_eq_left hax.le, max_eq_right hax.le, List.append_nil,
-      Function.update_apply]
-    split_ifs <;> simp
-  | .node l r, hn, hx, j, o, hj, ho => by
-    have hl := (Multiset.nodup_add.mp hn).1
-    have hr := (Multiset.nodup_add.mp hn).2.1
-    have hd := (Multiset.nodup_add.mp hn).2.2
-    have hxl : ∀ y ∈ l.leaves, y < x := fun y hy => hx y (by simp [PlaneTree.leaves, hy])
-    have hxr : ∀ y ∈ r.leaves, y < x := fun y hy => hx y (by simp [PlaneTree.leaves, hy])
-    set μ := min (minLeaf l) (minLeaf r) with hμ
-    set M := max (minLeaf l) (minLeaf r) with hM
-    have hμx : μ < x := by
-      have := hx _ (minLeaf_mem (.node l r)); simpa [minLeaf, hμ] using this
-    by_cases h0 : j = μ ∧ o = 0
+  | t, hn, hx, j, o, hj, ho => by
+    by_cases h0 : j = minLeaf t ∧ o = 0
     · obtain ⟨rfl, rfl⟩ := h0
-      refine ⟨.node (.node l r) (.leaf x), by simp [PlaneTree.leaves], ?_, ?_⟩
-      · simp only [minLeaf]; omega
-      · funext j'
-        have e1 : minLeaf (.node l r) = μ := rfl
-        have e2 : minLeaf (.leaf x) = x := rfl
-        have e3 : labellingSeq (.leaf x) j' = [] := rfl
-        rw [labellingSeq.eq_2, e1, e2, e3, min_eq_left hμx.le, max_eq_right hμx.le,
-          List.append_nil, Function.update_apply, List.insertIdx_zero]
-        split_ifs with h' <;> simp [h']
-    · simp only [PlaneTree.leaves, Multiset.mem_add] at hj
-      rcases hj with hj | hj
-      · have hjr : labellingSeq r j = [] := labellingSeq_eq_nil (Multiset.disjoint_left.mp hd hj)
-        have hlen : (labellingSeq (.node l r) j).length =
-            (if j = μ then 1 else 0) + (labellingSeq l j).length := by
-          simp only [labellingSeq, ← hμ, ← hM, hjr]; split_ifs <;> simp [Nat.add_comm]
-        obtain ⟨l', hl'1, hl'2, hl'3⟩ := exists_graft (x := x) hl hxl hj
-          (o := if j = μ then o - 1 else o) (by split_ifs at hlen ⊢ <;> omega)
+      have hmin := (hx _ (minLeaf_mem t)).le
+      refine ⟨.node t (.leaf x), rfl, min_eq_left hmin, ?_⟩
+      funext i
+      by_cases hi : i = minLeaf t <;>
+        simp [labellingSeq, minLeaf, min_eq_left hmin, max_eq_right hmin, hi]
+    cases t with
+    | leaf a =>
+      refine (h0 ?_).elim
+      exact ⟨by simpa [PlaneTree.leaves, minLeaf] using hj, by simpa [labellingSeq] using ho⟩
+    | node l r =>
+      obtain ⟨hl, hr, hd⟩ := Multiset.nodup_add.mp hn
+      -- Skip the root label, if present, before descending into either child.
+      let p := if j = min (minLeaf l) (minLeaf r) then [max (minLeaf l) (minLeaf r)] else []
+      have hp : p.length ≤ o := by
+        simp only [minLeaf] at h0
+        unfold p; split <;> simp
+        omega
+      obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le hp
+      have hseq : labellingSeq (.node l r) j = p ++ (labellingSeq l j ++ labellingSeq r j) := rfl
+      rw [hseq, List.length_append, Nat.add_le_add_iff_left] at ho
+      rw [hseq, insertIdx_append_right]
+      rcases Multiset.mem_add.mp hj with hj | hj
+      · have hjr := labellingSeq_eq_nil (Multiset.disjoint_left.mp hd hj)
+        obtain ⟨l', hl'1, hl'2, hl'3⟩ := exists_graft (x := x) hl
+          (fun y hy => hx y (Multiset.mem_add.mpr (.inl hy))) hj (o := q) (by simpa [hjr] using ho)
         refine ⟨.node l' r, by simp [PlaneTree.leaves, hl'1, add_right_comm], ?_, ?_⟩
         · simp [minLeaf, hl'2]
-        · funext j'
-          simp only [labellingSeq, hl'2, hl'3, ← hμ, ← hM, Function.update_apply]
-          by_cases hj' : j' = j
-          · subst hj'
-            simp only [ite_true, hjr, List.append_nil]
-            by_cases hjμ : j' = μ
-            · obtain ⟨o', rfl⟩ : ∃ o', o = o' + 1 := ⟨o - 1, by omega⟩
-              simp [hjμ, List.insertIdx_succ_cons]
-            · simp [hjμ]
-          · simp [hj']
-      · have hjl : labellingSeq l j = [] := labellingSeq_eq_nil (Multiset.disjoint_right.mp hd hj)
-        have hlen : (labellingSeq (.node l r) j).length =
-            (if j = μ then 1 else 0) + (labellingSeq r j).length := by
-          simp only [labellingSeq, ← hμ, ← hM, hjl]; split_ifs <;> simp [Nat.add_comm]
-        obtain ⟨r', hr'1, hr'2, hr'3⟩ := exists_graft (x := x) hr hxr hj
-          (o := if j = μ then o - 1 else o) (by split_ifs at hlen ⊢ <;> omega)
+        · funext i
+          by_cases hi : i = j <;> simp [labellingSeq, hl'2, hl'3, hi, hjr, p]
+      · have hjl := labellingSeq_eq_nil (Multiset.disjoint_right.mp hd hj)
+        obtain ⟨r', hr'1, hr'2, hr'3⟩ := exists_graft (x := x) hr
+          (fun y hy => hx y (Multiset.mem_add.mpr (.inr hy))) hj (o := q) (by simpa [hjl] using ho)
         refine ⟨.node l r', by simp [PlaneTree.leaves, hr'1, add_assoc], ?_, ?_⟩
         · simp [minLeaf, hr'2]
-        · funext j'
-          simp only [labellingSeq, hr'2, hr'3, ← hμ, ← hM, Function.update_apply]
-          by_cases hj' : j' = j
-          · subst hj'
-            simp only [ite_true, hjl, List.nil_append]
-            by_cases hjμ : j' = μ
-            · obtain ⟨o', rfl⟩ : ∃ o', o = o' + 1 := ⟨o - 1, by omega⟩
-              simp [hjμ, List.insertIdx_succ_cons]
-            · simp [hjμ]
-          · simp [hj']
+        · funext i
+          by_cases hi : i = j <;> simp [labellingSeq, hr'2, hr'3, hi, hjl, p]
 
 private theorem exists_treeVector : ∀ {n : ℕ} {v : List ℕ}, IsTreeRep n v →
     ∃ t : PlaneTree ℕ, t.leaves = (Finset.Icc 1 n).val ∧ treeVector n t = v
@@ -1172,13 +1123,6 @@ end Hop
 
 section HopGraph
 
-private theorem IsTreeRep.one_le_idxOf {n : ℕ} {v : List ℕ} (hv : IsTreeRep n v) {i : ℕ}
-    (hi : i ≠ 1) : 1 ≤ v.idxOf i := by
-  obtain ⟨c, l, rfl⟩ := List.exists_cons_of_ne_nil hv.ne_nil
-  have hc : c = 1 := by simpa using hv.2.2.1
-  simp only [idxOf_cons', show c ≠ i by omega, ↓reduceIte]
-  omega
-
 /-- A HOP of a tree representation is undone by a HOP. -/
 private theorem IsTreeRep.isHop_symm {n : ℕ} {x y : List ℕ} (hx : IsTreeRep n x)
     (h : IsHop n x y) : IsHop n y x := by
@@ -1190,9 +1134,7 @@ private theorem IsTreeRep.isHop_symm {n : ℕ} {x y : List ℕ} (hx : IsTreeRep 
   have hsl : secondIdx i x < x.length := secondIdx_lt_length (by rw [hx.2.1 i (by simp; omega)])
   have hf1 := hx.one_le_idxOf (show i ≠ 1 by omega)
   have hfl : x.idxOf i < x.length := by omega
-  have hxz : (x.eraseIdx (x.idxOf i)).insertIdx (x.idxOf i) i = x := by
-    have := List.insertIdx_eraseIdx_getElem hfl
-    rwa [List.getElem_idxOf hfl] at this
+  have hxz := reinsert_idxOf hfl
   set f := x.idxOf i with hf
   set z := x.eraseIdx f with hz
   have hzl : z.length = x.length - 1 := List.length_eraseIdx_of_lt hfl
@@ -1229,9 +1171,7 @@ private theorem IsTreeRep.isHop_extend {k : ℕ} {x y : List ℕ} (hx : IsTreeRe
   have hsk : secondIdx i x ≤ secondIdx k x := hx.secondIdx_mono (by omega) hi'.2 le_rfl
   have hf1 := hx.one_le_idxOf (show i ≠ 1 by omega)
   have hfl : x.idxOf i < x.length := by omega
-  have hxz : (x.eraseIdx (x.idxOf i)).insertIdx (x.idxOf i) i = x := by
-    have := List.insertIdx_eraseIdx_getElem hfl
-    rwa [List.getElem_idxOf hfl] at this
+  have hxz := reinsert_idxOf hfl
   have hX := idx_insert_append (b := k + 1) (x := i) (g := a) (w := x) (by omega) (by omega)
     (by rw [hx.2.1 i (by simp; omega)])
   have hX' := idx_insert_append (b := k + 1) (x := i - 1) (g := a) (w := x) (by omega) (by omega)
@@ -1284,14 +1224,7 @@ private theorem IsTreeRep.isHop_reslot {k : ℕ} (hk : 1 ≤ k) {w : List ℕ} (
     (hab : a ≠ b) :
     IsHop (k + 1) (w.insertIdx a (k + 1) ++ [k + 1]) (w.insertIdx b (k + 1) ++ [k + 1]) := by
   have hwlen := hw.length_eq
-  have hnotin : k + 1 ∉ w := fun h => by have := hw.1 _ h; simp at this
-  have hfirst : (w.insertIdx a (k + 1) ++ [k + 1]).idxOf (k + 1) = a := by
-    rw [List.idxOf_append_of_mem ((List.mem_insertIdx (by omega)).mpr (.inl rfl)),
-      idxOf_insertIdx_self (by rw [List.idxOf_eq_length hnotin]; omega)]
-  have hk2 : secondIdx k (w.insertIdx a (k + 1) ++ [k + 1]) = 2 * k := by
-    rw [(idx_insert_append (by omega) (by omega) (by rw [hw.2.1 k (by simp; omega)])).2,
-      hw.secondIdx_top hk]
-    split_ifs <;> omega
+  obtain ⟨hfirst, hk2⟩ := hw.extend_positions hk ha2
   refine ⟨k + 1, by simp; omega, b, hb1, by rw [Nat.add_sub_cancel, hk2]; omega,
     by rw [hfirst]; exact Ne.symm hab, ?_⟩
   rw [hop, hfirst, List.eraseIdx_append_of_lt_length
