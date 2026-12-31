@@ -21,6 +21,8 @@ The following are equivalent (Lemma 31):
 ## Depends on
 
 - [Frame consequence for ALC concepts](alc-frame-consequence.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
+- [Pointed frame validity for ALC concepts](alc-pointed-frame-validity.md)
 - [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
 - [ABox](../../../alc-description-logic/abox.md)
 

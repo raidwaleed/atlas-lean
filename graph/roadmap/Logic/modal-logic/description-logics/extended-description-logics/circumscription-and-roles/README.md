@@ -7,13 +7,17 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 ## Basic notions
 
 - [ALCI concepts](alci-concepts.md)
+- [Interpretation of ALCI concepts](interpretation-of-alci-concepts.md)
 - [Circumscribed knowledge bases over ALCI](circumscribed-knowledge-bases-over-alci.md)
 - [Non-instance checking reduces to concept satisfiability in a cKB](non-instance-reduces-to-concept-satisfiability.md)
 - [Frame consequence for ALC concepts](alc-frame-consequence.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
+- [Pointed frame validity for ALC concepts](alc-pointed-frame-validity.md)
 
 ## Minimized roles
 
 - [The ALC tiling TBox for role-minimizing circumscription](alc-tiling-tbox-for-role-minimizing-circumscription.md)
+- [The circumscription pattern of the ALC tiling TBox](circumscription-pattern-of-the-alc-tiling-tbox.md)
 - [Total successors with commuting squares give a map from the quadrant grid](commuting-successors-give-a-quadrant-grid-map.md)
 - [Preferred models of the ALC tiling TBox that avoid D at an individual have commuting grid squares](tiling-tbox-preferred-models-have-commuting-squares.md)
 - [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-reduces-to-role-minimizing-alc-non-instance.md)

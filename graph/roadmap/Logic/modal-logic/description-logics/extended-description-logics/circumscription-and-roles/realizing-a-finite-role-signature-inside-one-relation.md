@@ -17,6 +17,7 @@ An empty conjunction denotes $\top$. On each side, [frame consequence](alc-frame
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [Frame consequence for ALC concepts](alc-frame-consequence.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
 - [Depth tests, decoding and translation](truth-under-the-one-role-frame-translation.md)
 
 ## Proof depends on

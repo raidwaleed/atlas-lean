@@ -18,6 +18,7 @@ Then $C\models_{\mathrm{fr}}D$ if and only if $a$ is an instance of $(\neg\foral
 ## Proof depends on
 
 - [Interpretation](../../../alc-description-logic/interpretation.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
 
 ## Proof sketch
 

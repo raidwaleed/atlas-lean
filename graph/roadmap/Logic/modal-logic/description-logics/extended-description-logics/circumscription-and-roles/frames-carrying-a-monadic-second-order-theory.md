@@ -2,13 +2,13 @@
 
 There are a finite set $R$ of role names, a concept $\Gamma\in\mathrm{ALC}^R$ and a computable map $T$ from the sentences of [$\mathrm{MSO}(r)$](../../../../model-theory/undecidable-theories/monadic-second-order-theories/monadic-second-order-logic-one-binary-relation.md) to $\mathrm{ALC}^R$ concepts without concept names with the following properties. As $T(\varphi)$ has no concept names, its extension $T(\varphi)^{\mathcal G}$ depends only on the $R$-frame $\mathcal G$.
 
-1. If $\mathcal G$ is an $R$-frame with [$\mathcal G\models\Gamma$](alc-frame-consequence.md) and $x\in\Delta^{\mathcal G}$, then there is an $\mathrm{MSO}(r)$ structure $\mathfrak A$ such that, for every sentence $\varphi$, $x\in T(\varphi)^{\mathcal G}$ if and only if $\mathfrak A\models\varphi$.
+1. If $\mathcal G$ is an $R$-frame with [$\mathcal G\models\Gamma$](alc-frame-validity.md) and $x\in\Delta^{\mathcal G}$, then there is an $\mathrm{MSO}(r)$ structure $\mathfrak A$ such that, for every sentence $\varphi$, $x\in T(\varphi)^{\mathcal G}$ if and only if $\mathfrak A\models\varphi$.
 2. For every $\mathrm{MSO}(r)$ structure $\mathfrak A$ there is an $R$-frame $\mathcal G$ with $\mathcal G\models\Gamma$ such that, for every sentence $\varphi$ and every $x\in\Delta^{\mathcal G}$, $x\in T(\varphi)^{\mathcal G}$ if and only if $\mathfrak A\models\varphi$.
 
 ## Depends on
 
 - [Monadic second-order logic with one binary relation](../../../../model-theory/undecidable-theories/monadic-second-order-theories/monadic-second-order-logic-one-binary-relation.md)
-- [Frame consequence for ALC concepts](alc-frame-consequence.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
 
 ## Proof depends on
 

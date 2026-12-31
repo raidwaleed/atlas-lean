@@ -10,6 +10,7 @@ A circumscribed knowledge base over ALCI is a circumscribed knowledge base whose
 
 - [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
 - [ALCI concepts](alci-concepts.md)
+- [Interpretation of ALCI concepts](interpretation-of-alci-concepts.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
 
 ## Proof depends on
