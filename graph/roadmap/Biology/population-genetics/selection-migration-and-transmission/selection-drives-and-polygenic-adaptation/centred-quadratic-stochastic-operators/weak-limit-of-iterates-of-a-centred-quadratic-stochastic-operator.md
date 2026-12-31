@@ -1,6 +1,6 @@
 # Weak limit of iterates of a centred quadratic stochastic operator
 
-A **quadratic stochastic operator** on finite signed measures is a symmetric bilinear map $\mathbf{Q}$ with $\|\mathbf{Q}(F_1,F_2)\|_{TV} = \|F_1\|_{TV}\|F_2\|_{TV}$ that maps pairs of non-negative measures to non-negative measures; its iterates on probability measures are $\mathbb{Q}^{n+1}(F) = \mathbf{Q}(\mathbb{Q}^n(F), \mathbb{Q}^n(F))$. For a probability measure $G$ on $\mathbb{R}^d$ the **centred** quadratic stochastic operator is
+A **quadratic stochastic operator** on finite signed measures is a symmetric bilinear map $\mathbf{Q}$ with $\|\mathbf{Q}(F_1,F_2)\|_{TV} = \|F_1\|_{TV}\|F_2\|_{TV}$ for all non-negative $F_1, F_2$, that maps pairs of non-negative measures to non-negative measures; its iterates on probability measures are $\mathbb{Q}^{n+1}(F) = \mathbf{Q}(\mathbb{Q}^n(F), \mathbb{Q}^n(F))$. For a probability measure $G$ on $\mathbb{R}^d$ the **centred** quadratic stochastic operator is
 
 $$\mathbf{Q}_G(F_1,F_2) = \dot F_1 * \dot F_2 * G, \qquad \dot F(A) := F(2A),$$
 
