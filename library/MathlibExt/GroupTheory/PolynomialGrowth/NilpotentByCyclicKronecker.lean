@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+import Mathlib.Analysis.Polynomial.CauchyBound
 
 /-!
 # Unipotent powers of endomorphisms with small orbit relations
@@ -58,45 +59,26 @@ namespace MathlibExt.GroupTheory.PolynomialGrowth
 
 open Polynomial
 
-private lemma sum_range_pow_le {t : ℝ} (ht : 2 ≤ t) (d : ℕ) :
-    ∑ j ∈ Finset.range d, t ^ j ≤ t ^ d - 1 := by
-  induction d with
-  | zero => simp
-  | succ d ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    have : 0 ≤ t ^ d := by positivity
-    nlinarith
-
 /-- A nonzero integer polynomial all of whose coefficients lie in `{-1, 0, 1}` has no complex
 root of absolute value at least `2`. -/
 theorem _root_.Polynomial.norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one {p : ℤ[X]}
     (hp : p ≠ 0)
     (hc : ∀ j, |p.coeff j| ≤ 1) {z : ℂ} (hz : aeval z p = 0) : ‖z‖ < 2 := by
-  by_contra hlt
-  push Not at hlt
-  set d := p.natDegree
-  have hlead : |p.coeff d| = 1 := by
-    have h1 := hc d
-    have h0 : p.coeff d ≠ 0 := leadingCoeff_ne_zero.mpr hp
-    have : 0 < |p.coeff d| := abs_pos.mpr h0
-    omega
-  rw [aeval_eq_sum_range, Finset.sum_range_succ] at hz
-  have key : ‖(p.coeff d : ℂ) * z ^ d‖ ≤ ∑ j ∈ Finset.range d, ‖z‖ ^ j := by
-    have : (p.coeff d : ℂ) * z ^ d = -∑ j ∈ Finset.range d, (p.coeff j : ℂ) * z ^ j := by
-      simp only [zsmul_eq_mul] at hz
-      linear_combination hz
-    rw [this, norm_neg]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-    rw [norm_mul, norm_pow]
-    have : ‖(p.coeff j : ℂ)‖ ≤ 1 := by
-      rw [Complex.norm_intCast]
-      exact_mod_cast hc j
-    exact mul_le_of_le_one_left (by positivity) this
-  rw [norm_mul, norm_pow, Complex.norm_intCast] at key
-  have h1 : ((|p.coeff d| : ℤ) : ℝ) = 1 := by exact_mod_cast hlead
-  rw [Int.cast_abs] at h1
-  rw [h1, one_mul] at key
-  linarith [sum_range_pow_le hlt d]
+  have hinj := RingHom.injective_int (algebraMap ℤ ℂ)
+  have hroot := IsRoot.norm_lt_cauchyBound ((Polynomial.map_ne_zero_iff hinj).mpr hp)
+    (a := z) (by rwa [IsRoot.def, eval_map_algebraMap])
+  have hlead : 1 ≤ ‖(p.map (algebraMap ℤ ℂ)).leadingCoeff‖₊ := by
+    rw [leadingCoeff_map_of_injective hinj, eq_intCast, Complex.nnNorm_intCast,
+      ← NNReal.natCast_natAbs]
+    norm_cast
+    exact Int.natAbs_pos.mpr (leadingCoeff_ne_zero.mpr hp)
+  refine (NNReal.coe_lt_coe.mpr hroot).trans_le ?_
+  unfold cauchyBound
+  rw [← NNReal.coe_ofNat, NNReal.coe_le_coe, ← one_add_one_eq_two, add_le_add_iff_right,
+    div_le_one (one_pos.trans_le hlead)]
+  refine le_trans (Finset.sup_le fun j _ => ?_) hlead
+  rw [coeff_map, eq_intCast, Complex.nnNorm_intCast, ← Int.abs_le_floor_nnreal_iff]
+  simpa using hc j
 
 private lemma pow_eq_one_of_aeval_eq_zero {χ : ℤ[X]} (hχ : χ.Monic)
     (h1 : ∀ z : ℂ, aeval z χ = 0 → ‖z‖ ≤ 1) {z : ℂ} (hz0 : z ≠ 0) (hz : aeval z χ = 0) :
@@ -271,24 +253,12 @@ private lemma exists_pow_eq_self_on_torsion {A : Type*} [AddCommGroup A] [Module
     ∃ e : ℕ, 0 < e ∧ ∀ y ∈ Submodule.torsion ℤ A, (T ^ e) y = y := by
   set t := Submodule.torsion ℤ A
   have : Finite t := Module.finite_of_fg_torsion t (Submodule.torsion_isTorsion)
-  let R := T.restrict hmaps
-  have hR : Function.Injective R := fun x y hxy => Subtype.ext (hT (congrArg Subtype.val hxy))
-  have : Finite (Module.End ℤ t) := Finite.of_injective _ LinearMap.coe_injective
-  have key : ∀ i j : ℕ, i < j → R ^ i = R ^ j →
-      ∃ e : ℕ, 0 < e ∧ ∀ y ∈ t, (T ^ e) y = y := by
-    intro i j hlt heq
-    refine ⟨j - i, by omega, fun y hy => ?_⟩
-    have hRi : Function.Injective (R ^ i) := by
-      rw [FunLike.coe_pow_eq_iterate]
-      exact hR.iterate i
-    have h1 : (R ^ i) ((R ^ (j - i)) ⟨y, hy⟩) = (R ^ i) ⟨y, hy⟩ := by
-      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hlt.le, ← heq]
-    have h2 := congrArg Subtype.val (hRi h1)
-    rwa [Module.End.pow_restrict, LinearMap.restrict_apply] at h2
-  obtain ⟨i, j, hij, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => R ^ n)
-  rcases hij.lt_or_gt with hlt | hlt
-  · exact key i j hlt heq
-  · exact key j i hlt heq.symm
+  let σ : Equiv.Perm t := Equiv.ofBijective (T.restrict hmaps) (Finite.injective_iff_bijective.mp
+    fun x y hxy => Subtype.ext (hT (congrArg Subtype.val hxy)))
+  have hσ : Function.Semiconj (Subtype.val : t → A) σ T := fun _ => rfl
+  refine ⟨orderOf σ, orderOf_pos σ, fun y hy => ?_⟩
+  rw [FunLike.coe_pow_eq_iterate, ← hσ.iterate_right _ ⟨y, hy⟩, Equiv.Perm.iterate_eq_pow,
+    pow_orderOf_eq_one, Equiv.Perm.one_apply]
 
 /-- Let `T` be an injective endomorphism of a finitely generated abelian group `A`. Suppose that
 for every `a > 0` every `v : A` is annihilated by `p (T ^ a)` for some nonzero integer polynomial
@@ -344,11 +314,9 @@ theorem _root_.Module.End.exists_pow_sub_one_pow_eq_zero {A : Type*} [AddCommGro
   rw [pow_succ', mul_apply_eq_comp, ← hPT]
   have hy := hPt x
   set y := aeval T P x
-  have hpow : ∀ n, ((T ^ e) ^ n) y = y := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hte y hy, ih]
+  have hpow (n : ℕ) : ((T ^ e) ^ n) y = y := by
+    rw [FunLike.coe_pow_eq_iterate]
+    exact Function.IsFixedPt.iterate (hte y hy) n
   rw [LinearMap.sub_apply, one_apply_eq_self, mul_comm b e, pow_mul, hpow, sub_self,
     LinearMap.zero_apply]
 
