@@ -22,10 +22,6 @@ Let $P$ be a prime ideal of a Boolean ring $B$: it is proper, and $xy\in P$ impl
 - [Two-element commutative rings with identity are isomorphic to Z/2Z](two-element-ring-is-z-mod-2.md)
 - [Prime moduli characterize integer residue fields and domains](../integral-domains-and-fields-of-fractions/integer-residue-fields-and-domains.md)
 
-## Expansion
-
-The argument in Altman–Kleiman (2.19) uses that a quotient by a prime ideal is a domain and that a ring with two elements has the field operations of $\mathbb F_2$.
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, p. 9: the result is posed as an exercise in (2.19) and proved in the published solution on p. 165. See also (1.2), p. 1, (2.9), p. 8, and (2.17), p. 9.
