@@ -29,7 +29,7 @@ with absolute upper and positive lower constants. Count one node per variable oc
 
 ## Expansion
 
-The remaining results are computability of the finite syntax constructors on codes and uniform bounds on the size and modal depth of the counter and emulation formulas.
+The computability of the finite syntax constructors on codes and the bounds on the size and modal depth of the grid, counter and emulation formulas are short counts and need no further pages: the depth four comes from the grid formula, the term $s^2$ from the formulas $\widehat S_q$ in the transition and halting parts of $\varphi_{\mathcal M}$, the term $n$ from the counter formulas, and the term $r(s+n)$ from the disjuncts of the transition part. The result is derived here and has no formal proof yet.
 
 ## Sources
 
