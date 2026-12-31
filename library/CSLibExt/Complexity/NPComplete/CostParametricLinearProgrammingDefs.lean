@@ -18,9 +18,7 @@ public import CSLibExt.Complexity.NPComplete.IntegerProgrammingDefs
 /-!
 # COST-PARAMETRIC LINEAR PROGRAMMING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CostParametricLinearProgrammingWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+This module defines the instances and decision problem of COST-PARAMETRIC LINEAR PROGRAMMING.
 `CostParametricLinearProgrammingFixedQDefs` builds on them.
 
 INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
