@@ -75,7 +75,7 @@ private theorem even_pair_sums (a : Fin 4 × Fin 4 → ℤ)
           omega
         simp only [Int.ModEq] at hs hbc ⊢
         omega
-      · exact Or.inr ⟨hd.2 hs, hQ.2 h₀₂ h₁₃ h⟩
+      · exact Or.inr ⟨hd.2 hs, hQ.2⟩
   rcases bounds with ⟨hd, hs⟩ | ⟨hd, hcross⟩
   · exact Or.inl (mul_dvd_mul hd (hN.2 hs))
   by_cases hs : b 0 + b 1 + b 2 + b 3 ≡ c 0 + c 1 + c 2 + c 3 [ZMOD 4]
@@ -119,7 +119,7 @@ private theorem odd_pair_sums (a : Fin 4 × Fin 4 → ℤ)
   by_cases h : x * y ≡ 2 [ZMOD 4]
   · have hn := hN.1 h
     rcases hd with hd | hd
-    · exact Or.inr (c4Sq_groupDet_factors_prime_factor a h₀ h₁ hd hn)
+    · exact Or.inr (c4Sq_groupDet_factors_prime_factor a hd hn)
     · obtain ⟨s, hs⟩ := hn
       exact Or.inl (mul_dvd_mul hd (show 2 ^ 7 ∣ N from ⟨_, hs⟩))
   · have hzero : x * y ≡ 0 [ZMOD 4] := by

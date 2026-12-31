@@ -184,8 +184,8 @@ example :
     ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
       circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
         ((c4SqBeta a).norm * (c4SqGamma a).norm) = 2 ^ 15 * p * (2 * m + 1) := by
-  obtain ⟨_, h₀, h₁, _, _, hD, hβ, hγ, _⟩ := prime_in_gamma_computation
-  exact c4Sq_groupDet_factors_prime_factor primeInGamma h₀ h₁
+  obtain ⟨_, _, _, _, _, hD, hβ, hγ, _⟩ := prime_in_gamma_computation
+  exact c4Sq_groupDet_factors_prime_factor primeInGamma
     ⟨0, by rw [hD]; decide⟩ ⟨2, by rw [hβ, hγ]; decide⟩
 
 end MetaMathlibExt.C4SqParityTest
