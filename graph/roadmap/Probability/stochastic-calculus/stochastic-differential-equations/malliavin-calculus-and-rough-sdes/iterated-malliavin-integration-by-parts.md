@@ -21,16 +21,48 @@ and both the test function and all its partial derivatives are bounded.
 ## Depends on
 
 - [Malliavin derivative and Gaussian Sobolev spaces](malliavin-derivative-and-sobolev-spaces.md)
-- [Malliavin covariance and nondegeneracy](malliavin-nondegeneracy.md)
+- [Malliavin nondegeneracy](malliavin-nondegeneracy.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Completion of a measure](../../../../MeasureTheory/measures/completion-of-measures-and-null-measurable-sets/completed-measure.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Recording pairwise inner products](../../../../LinearAlgebra/positive-definite-matrices/gram-matrices/recording-pairwise-inner-products.md)
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Inverse of a square matrix](../../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [The successive derivative criterion](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/higher-differentiability-in-normed-spaces/the-successive-derivative-criterion.md)
+- [Bounded smooth functions](../../../../Analysis/partial-differential-equations/parabolic-equations/gaussian-smoothing/bdd-smooth.md)
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
 - [Skorokhod divergence and Malliavin integration by parts](skorokhod-divergence-and-malliavin-integration-by-parts.md)
+- [Malliavin smooth tensor fields](malliavin-smooth-tensor-fields.md)
+- [Pairing slots of Malliavin smooth tensors](pairing-slots-of-malliavin-smooth-tensors.md)
+- [A multivariate chain rule for smooth Wiener functionals](a-multivariate-chain-rule-for-smooth-wiener-functionals.md)
+- [Smooth entries of the inverse Malliavin covariance](smooth-entries-of-the-inverse-malliavin-covariance.md)
+- [Smoothness of the divergence by even moments](smoothness-of-the-divergence-by-even-moments.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Hölder’s inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
+- [Expansion of a determinant along a row](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/determinant-expansion-along-a-row.md)
+- [A matrix with two equal rows has determinant zero](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/determinant-of-a-matrix-with-two-equal-rows.md)
 
 ## Expansion
 
-- The multivariate Malliavin chain rule.
-- Malliavin smoothness of the entries of $\gamma_F^{-1}$.
+Start with $G$ and replace the current scalar $Z$ at index $i$ by
+
+$$
+\delta\!\left(Z\sum_{j=1}^n (\gamma_F^{-1})_{ji}\,DF^j\right).
+$$
+
+Process the indices in list order. The even-moment bound suffices to
+keep every intermediate weight smooth. The sharper estimate remains a
+separate goal:
+
 - Meyer's inequalities for the divergence from $\mathbb D^{k+1,p}(H)$ to $\mathbb D^{k,p}$ for integers $k\ge0$ and $1<p<\infty$.
 
 ## Sources
