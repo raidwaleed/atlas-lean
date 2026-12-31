@@ -2,6 +2,9 @@
 
 A weak perturbation changes the amplitude and phase of an oscillator over many cycles. For a linear equation with a large parameter, the WKB estimate below applies away from a zero of the leading coefficient; the Airy estimate covers a simple zero. See [Airy’s equation at zero](../../special-functions/airy-equation-at-zero/README.md) for the local series solutions.
 
+Mathematics Subject Classification (MSC2020): 34E20.
+
+- [Semiclassical connection formulae near turning points and potential barriers: core results](semiclassical-connection-formulae-core-results.md)
 - [First-order averaging of oscillator amplitude and phase](averaged-amplitude-and-phase.md)
 - [Oscillatory Liouville–Green approximation on a finite interval](oscillatory-wkb.md)
 - [Real-axis estimates for the Airy functions](airy-real-axis-estimates.md)

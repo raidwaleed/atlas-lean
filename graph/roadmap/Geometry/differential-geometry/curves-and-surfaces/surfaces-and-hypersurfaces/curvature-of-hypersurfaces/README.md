@@ -2,6 +2,9 @@
 
 The articles treat curvature through local defining functions, the shape operator and normal sections, followed by examples of principal curves and parallel surfaces. Further topics include the Gauss map, total curvature, minimal surfaces and mean curvature flow.
 
+Mathematics Subject Classification (MSC2020): 53A07.
+
+- [Principal curvatures, Gauss maps and rigidity of Euclidean submanifolds: core results](principal-curvatures-gauss-maps-core-results.md)
 - [Curvature of regular level sets](curvature-of-regular-level-sets/README.md)
 - [How a changing tangent space determines the shape operator](normal-derivative.md)
 - [Reading principal curvatures from second-order contact](quadratic-contact.md)

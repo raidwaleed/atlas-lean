@@ -21,4 +21,6 @@ Linear waves and acoustics: frequency, wavenumber and wavelength, travelling-wav
 - [Superposition, beats and group velocity](superposition-beats-and-group-velocity/README.md)
 - [Travelling-wave solutions of the wave equation](travelling-wave-solutions-of-the-wave-equation/README.md)
 - [Two-path interference](two-path-interference/README.md)
+- [Body, surface and guided waves in elastic media](elastic-waves-in-solids/README.md)
+- [Aeroacoustics and underwater sound](aeroacoustics-and-underwater-sound/README.md)
 - [Wave action and slowly varying dispersive waves](wave-action-and-dispersive-waves/README.md)

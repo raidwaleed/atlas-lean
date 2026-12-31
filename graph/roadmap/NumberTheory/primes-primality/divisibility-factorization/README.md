@@ -3,6 +3,9 @@
 This subfield covers divisibility in the natural numbers and integers, including greatest common
 divisors, coprimality and prime factorization.
 
+Mathematics Subject Classification (MSC2020): 11A05.
+
+- [Divisibility and greatest common divisors: core results](divisibility-and-greatest-common-core-results.md)
 - [Graham's gcd problem](graham-s-gcd-problem/README.md)
 - [Largest prime factors of consecutive integers](largest-prime-factors-of-consecutive-integers/README.md)
 - [Least common multiples of consecutive integers](least-common-multiples-of-consecutive-integers/README.md)

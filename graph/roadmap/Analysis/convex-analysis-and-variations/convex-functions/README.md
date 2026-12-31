@@ -2,6 +2,10 @@
 
 Convex, concave, quasiconvex and strongly convex functions: operations preserving convexity, second-order conditions, secant slopes, continuity, affine minorants, extrema and minimizers, sublinear and supermodular compositions, convexity of powers, exponentials, logarithms and falling factorials.
 
+Mathematics Subject Classification (MSC2020): 26B25, 52A41.
+
+- [Convex functions of several variables: core results](convex-functions-of-several-core-results.md)
+- [Convex functions and convex programming in geometry: core results](convex-functions-and-convex-core-results.md)
 - [Affine minorants of convex functions](affine-minorants-of-convex-functions/README.md)
 - [Continuity of convex functions](continuity-of-convex-functions/README.md)
 - [Local and global extrema of convex functions](local-and-global-extrema-of-convex-functions/README.md)

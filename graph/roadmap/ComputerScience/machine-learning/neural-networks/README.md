@@ -2,6 +2,9 @@
 
 Expressivity and training of neural networks: piece counts and depth separation for ReLU networks, the iterated tent map as a ReLU network, universal approximation and Barron theory, formal-language and circuit expressivity of transformers, equivariance of circular convolution, and backpropagation as a finite-horizon adjoint.
 
+Mathematics Subject Classification (MSC2020): 68T07.
+
+- [Expressive power, training and generalisation of deep networks: core results](expressive-power-training-core-results.md)
 - [Circular convolution equivariance](circular-convolution-equivariance/README.md)
 - [Finite-horizon adjoint via augmented-state backpropagation](finite-horizon-adjoint-via-augmented-state-backp/README.md)
 - [Iterated tent map as a feedforward ReLU network](iterated-tent-map-as-a-feedforward-relu-network/README.md)

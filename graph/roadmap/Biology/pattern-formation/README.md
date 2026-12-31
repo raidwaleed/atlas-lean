@@ -2,6 +2,9 @@
 
 Reaction–diffusion models of biological spread and spatial patterning, including travelling waves, morphogen gradients and Turing instabilities.
 
+Mathematics Subject Classification (MSC2020): 92C15.
+
+- [Morphogenesis: Turing patterns and positional information: core results](morphogenesis-turing-patterns-core-results.md)
 - [Fisher–KPP travelling waves](fisher-kpp-travelling-waves/README.md)
 - [Morphogen gradients and the French flag model](morphogen-gradients-and-the-french-flag-model/README.md)
 - [Turing instability with cross-diffusion](turing-instability-with-cross-diffusion/README.md)

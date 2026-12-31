@@ -2,6 +2,9 @@
 
 Divisibility and valuations of binomial coefficients, Lucas-type theorems, factorial ratios and Fibonomial coefficients; b-nomial, totienomial and other generalized binomial coefficients go to Combinatorics.
 
+Mathematics Subject Classification (MSC2020): 11B65.
+
+- [Arithmetic of binomial coefficients and factorials: core results](arithmetic-of-binomial-coefficients-core-results.md)
 - [Binomial coefficient sums modulo 2](binomial-coefficient-sums-modulo-2/README.md)
 - [Binomid indices and generalized binomial coefficients](binomid-indices-and-generalized-binomial-coeffic/README.md)
 - [Common divisors of binomial coefficients](common-divisors-of-binomial-coefficients/README.md)

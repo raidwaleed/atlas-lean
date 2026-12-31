@@ -1,5 +1,8 @@
 # Regular measures
 
+Mathematics Subject Classification (MSC2020): 28C15.
+
+- [Tightness, supports and Radon extensions of Borel and Baire measures: core results](tightness-supports-and-radon-core-results.md)
 - [Supports and positivity of measures](supports-and-positivity-of-measures/README.md)
 - [Outer regularity of Lebesgue measure](outer-regularity-of-lebesgue-measure/README.md)
 - [Radon measures](radon-measures/README.md)
@@ -15,4 +18,5 @@
 - [Contents on compact sets](contents-on-compact-sets/README.md)
 - [Resolvent transform of a measure](resolvent-transform-of-a-measure/README.md)
 - [The measure associated to a Stieltjes function](the-measure-associated-to-a-stieltjes-function/README.md)
+- [Daniell–Stone representation and duals of continuous function spaces](daniell-integration-and-representation/README.md)
 - [Convergence in measure of preimages under measure-preserving maps](convergence-in-measure-of-preimages-under-measur/README.md)

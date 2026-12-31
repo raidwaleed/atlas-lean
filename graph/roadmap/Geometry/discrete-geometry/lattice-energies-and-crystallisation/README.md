@@ -2,6 +2,9 @@
 
 Which point configurations minimise an interaction energy, and when the minimisers are lattices or crystals.
 
+Mathematics Subject Classification (MSC2020): 82D25.
+
+- [Crystals and crystallisation: core results](crystals-and-crystallisation-core-results.md)
 - [AIMGeometry Problem81](aimgeometry-problem81/README.md)
 - [Classical Coulomb jellium and the Wigner crystal](classical-coulomb-jellium-and-the-wigner-crystal/README.md)
 - [Crystallization for the Lennard-Jones potential in the plane](crystallization-for-the-lennard-jones-potential/README.md)

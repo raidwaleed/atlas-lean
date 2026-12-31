@@ -2,6 +2,9 @@
 
 Liggett's Hille–Yosida construction of infinite-volume Feller semigroups, Harris's percolative graphical construction, voter-model coalescing duality and clustering dichotomy, and simple exclusion processes (SSEP, ASEP, TASEP) with hydrodynamic Burgers limits and Tracy–Widom fluctuations.
 
+Mathematics Subject Classification (MSC2020): 60K35.
+
+- [Interacting particle systems, lattice growth and percolation: core results](interacting-particle-systems-core-results.md)
 - [Liggett's Hille–Yosida construction of infinite-volume interacting particle systems](liggett-feller-semigroup-existence-for-ips.md)
 - [Harris graphical construction of interacting particle systems](harris-graphical-construction-of-ips.md)
 - [Coalescing duality of the voter model on $\mathbb{Z}^d$](voter-model-infinite-coalescing-duality.md)

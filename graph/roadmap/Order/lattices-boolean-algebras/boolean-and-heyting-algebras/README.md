@@ -2,6 +2,10 @@
 
 Boolean and Heyting algebras: complements, disjointness and symmetric difference, Boolean subalgebras and generators, Booleanisation, prime ideals and the prime separation theorem, and Birkhoff's representation theorem.
 
+Mathematics Subject Classification (MSC2020): 06D20, 06E05.
+
+- [Heyting algebras: core results](heyting-algebras-core-results.md)
+- [Atoms, interval representations and automorphisms of Boolean algebras: core results](atoms-interval-representations-core-results.md)
 - [Complementary pairs of an order ideal and an order filter](complementary-pairs-of-an-order-ideal-and-an-ord/README.md)
 - [Stone representation theorem](stone-representation-theorem.md)
 - [Boolean algebra](boolean-algebra.md)

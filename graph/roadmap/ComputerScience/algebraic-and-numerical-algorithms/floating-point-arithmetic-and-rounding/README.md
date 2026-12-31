@@ -2,6 +2,9 @@
 
 Floating-point formats and their rounding, exact values in binary32 and binary64 models, interval bounds for rounded operations, and rounding error analysis.
 
+Mathematics Subject Classification (MSC2020): 65Y04.
+
+- [Computer arithmetic: core results](computer-arithmetic-core-results.md)
 - [Floating-point rounding](floating-point-rounding/README.md)
 - [Rounding error analysis](rounding-error-analysis/README.md)
 - [Exact values in Lean's binary32 model](exact-values-in-lean-s-binary32-model/README.md)

@@ -1,5 +1,8 @@
 # Numerical range and numerical radius
 
+Mathematics Subject Classification (MSC2020): 47A12.
+
+- [Numerical range of an operator and Toeplitz–Hausdorff theorem: core results](numerical-range-of-an-operator-core-results.md)
 - [Numerical radius](numerical-radius.md)
 - [Real Cartesian part of an operator](cartesian-real-part.md)
 - [Imaginary Cartesian part of an operator](cartesian-imag-part.md)

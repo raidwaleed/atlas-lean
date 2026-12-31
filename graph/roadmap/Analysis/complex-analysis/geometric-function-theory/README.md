@@ -26,4 +26,5 @@ Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz
 - [Automorphisms of the open unit disc](unit-disc-automorphisms.md)
 
 - [Circle-domain uniformization](circle-domain-uniformization.md)
+- [Conformal and quasiconformal mapping](conformal-and-quasiconformal-mapping/README.md)
 - [Circle-domain rigidity from a removable source boundary](removable-circle-domain-rigidity.md)

@@ -2,6 +2,9 @@
 
 Word-hyperbolic groups (Gromov, *Hyperbolic groups*, 1987, §2): examples, and the first theorems of the theory.
 
+Mathematics Subject Classification (MSC2020): 20F67.
+
+- [Gromov-hyperbolic groups, their boundaries, and actions on CAT(0) spaces: core results](gromov-hyperbolic-groups-core-results.md)
 - [Word-hyperbolic groups](is-hyperbolic.md)
 - [Word-hyperbolic groups are finitely generated](fg.md)
 - [The trivial group is word-hyperbolic](of-subsingleton.md)

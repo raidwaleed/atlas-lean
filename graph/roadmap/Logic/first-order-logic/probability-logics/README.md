@@ -2,6 +2,9 @@
 
 First-order logics whose models carry probability measures, and the computability of their satisfiability and validity problems.
 
+Mathematics Subject Classification (MSC2020): 03B48.
+
+- [Probability logics and inductive reasoning: core results](probability-logics-and-inductive-core-results.md)
 - [Satisfiability and validity of ε-logic over finite models are Σ⁰₁- and Π⁰₁-complete](finite-satisfiability-of-epsilon-logic.md)
 - [ε-truth in a structure with a probability measure](epsilon-truth.md)
 - [ε-models](epsilon-model.md)

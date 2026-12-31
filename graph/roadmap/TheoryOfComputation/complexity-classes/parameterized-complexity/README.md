@@ -1,5 +1,8 @@
 # Parameterized complexity
 
+Mathematics Subject Classification (MSC2020): 68Q27.
+
+- [Fixed-parameter algorithms and bounds on kernel size for graph problems: core results](fixed-parameter-algorithms-core-results.md)
 - [Parameterized problems](param-problem.md)
 - [FPT time](fpttime.md)
 - [Fixed-parameter tractable problems](fpt.md)

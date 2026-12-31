@@ -2,6 +2,9 @@
 
 Spectra and spectral radius in Banach algebras, the Riesz holomorphic and continuous functional calculi, exponentials and square roots, operator monotone functions, and the Gelfand transform and character spaces of nonunital Banach algebras.
 
+Mathematics Subject Classification (MSC2020): 46H05.
+
+- [Topological algebras: spectrum, invertible elements and resolvents: core results](spectra-resolvents-core-results.md)
 - [Continuous functional calculus](continuous-functional-calculus/README.md)
 - [Self-adjoint elements as differences of positive parts](self-adjoint-elements-as-differences-of-positive/README.md)
 - [The formal exponential series in an algebra](the-formal-exponential-series-in-an-algebra/README.md)
@@ -26,4 +29,5 @@ Spectra and spectral radius in Banach algebras, the Riesz holomorphic and contin
 - [The Riesz calculus sends the scalar exponential to the algebra exponential](riesz-functional-calculus-exp.md)
 - [Riesz integrals over grid contours around the spectrum](riesz-integral/README.md)
 - [Spectral order and quasispectrum in the opposite algebra](spectral-order-opposite/README.md)
+- [Structure, representations and involutions of normed algebras](banach-and-topological-algebras/README.md)
 - [The square complement of an element of norm at most one](square-complement/README.md)

@@ -1,5 +1,8 @@
 # Convergence of Fourier series
 
+Mathematics Subject Classification (MSC2020): 42A20.
+
+- [Convergence of Fourier series: core results](convergence-of-fourier-series-core-results.md)
 - [Half-range Fourier sine and cosine series](half-range-series/README.md)
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)

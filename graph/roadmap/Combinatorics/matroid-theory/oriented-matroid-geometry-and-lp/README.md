@@ -2,6 +2,9 @@
 
 Topological representation of finite oriented matroids by pseudosphere arrangements (Folkman–Lawrence), realizability and non-realizable rank-3 configurations (non-Pappus and Ringel), Mnëv's universality theorem for realization spaces, combinatorial linear programming duality and finite pivoting (Bland and Terlaky), and the Bohne–Dress bijection between zonotopal tilings and single-element liftings.
 
+Mathematics Subject Classification (MSC2020): 52C40.
+
+- [Oriented matroids: core results](oriented-matroids-core-results.md)
 - [Realizable oriented matroids, hyperplane arrangements, and realization spaces](realizable-oriented-matroids-and-hyperplane-arrangements.md)
 - [Pseudosphere arrangements](pseudosphere-arrangements.md)
 - [Folkman–Lawrence topological representation theorem](folkman-lawrence-topological-representation.md)

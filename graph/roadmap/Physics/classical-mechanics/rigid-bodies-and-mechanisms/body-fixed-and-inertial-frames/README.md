@@ -1,5 +1,9 @@
 # Body-fixed and inertial frames
 
+Mathematics Subject Classification (MSC2020): 70B10.
+
+- [Rigid body kinematics: core results](rigid-body-kinematics-core-results.md)
+
 ## The body-to-inertial convention
 
 - [Inertial coordinates of a point given in body coordinates](body-to-inertial.md)

@@ -6,5 +6,8 @@ differential bundles and connections in tangent categories, and differential and
 differential categories. Synthetic differential geometry and its models are under
 [synthetic differential geometry](../../Geometry/differential-geometry/synthetic-differential-geometry/README.md).
 
+Mathematics Subject Classification (MSC2020): 18F40.
+
+- [Tangent bundles, derivatives and infinitesimals in categories: core results](tangent-bundles-derivatives-core-results.md)
 - [Tangent categories](tangent-categories/README.md)
 - [Differential and cartesian differential categories](differential-categories/README.md)

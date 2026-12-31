@@ -1,5 +1,9 @@
 # Preference relations and choice
 
+Mathematics Subject Classification (MSC2020): 91B08.
+
+- [Individual preferences and choice: core results](individual-preferences-and-choice-core-results.md)
+
 ## Arbitrary preference relations
 
 - [Strict part of an arbitrary preference relation](strict-pref.md)

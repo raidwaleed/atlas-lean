@@ -1,5 +1,9 @@
 # Axiomatic L-functions
 
+Mathematics Subject Classification (MSC2020): 11M41.
+
+- [General Dirichlet series and the Selberg class: core results](general-dirichlet-series-core-results.md)
+
 ## Langlands Tunnell
 
 - [L-data](ldatum.md)

@@ -2,6 +2,9 @@
 
 Maps between charted spaces are studied through their regularity in local coordinates.
 
+Mathematics Subject Classification (MSC2020): 58C25.
+
+- [Constant rank, transverse fibre products and Riemannian submersions: core results](constant-rank-transverse-fibre-core-results.md)
 - [Smooth map between manifolds](smooth-map-between-manifolds/README.md)
 - [Smoothness of atlas charts](smoothness-of-atlas-charts/README.md)
 - [Composition of smooth maps](composition-of-smooth-maps/README.md)

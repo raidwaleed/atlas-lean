@@ -2,6 +2,9 @@
 
 Algorithms and statistical models on biological sequences and data: sequence alignment, genome assembly, motifs, RNA secondary structure, clustering and network reconstruction.
 
+Mathematics Subject Classification (MSC2020): 92D20.
+
+- [Substitution scores and Markov models for biological sequence alignment: core results](substitution-scores-and-markov-core-results.md)
 - [Sequence alignment](sequence-alignment/README.md)
 - [ARACNE gene network reconstruction](aracne-gene-network-reconstruction/README.md)
 - [Optimal leaf ordering of dendrograms](optimal-leaf-ordering-of-dendrograms/README.md)

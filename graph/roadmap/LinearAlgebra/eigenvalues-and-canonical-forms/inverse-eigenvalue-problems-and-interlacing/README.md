@@ -2,6 +2,9 @@
 
 Matrices with prescribed eigenvalues and diagonal (Mirsky, nonnegative realizations), bordering and Cauchy interlacing, Jacobi and tridiagonal matrices (Sturm counts, reconstruction from spectra), and eigenvector entries from eigenvalues of principal submatrices.
 
+Mathematics Subject Classification (MSC2020): 15A29, 65F18.
+
+- [Structured matrices with prescribed spectra and diagonals: core results](structured-matrices-with-prescribed-core-results.md)
 - [Squared eigenvector coordinate from the resolvent of a principal submatrix](eigenvector-coordinate-norm-sq-eq-resolv.md)
 - [Nonnegative Realization Diagonal](exists-nonneg-charpoly-eq-diag-eq-of-sec.md)
 - [Real symmetric bordering for weakly interlacing spectra](exists-symmetric-border-of-interlacing.md)

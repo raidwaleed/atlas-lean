@@ -1,5 +1,8 @@
 # Adic completion
 
+Mathematics Subject Classification (MSC2020): 13B35.
+
+- [Adic completion of commutative rings and modules: core results](adic-completion-of-commutative-core-results.md)
 - [Artin–Rees and Krull intersection](artin-rees-and-krull-intersection/README.md)
 - [Fontaine's lemma on log(1 - β)](fontaine-s-lemma-on-log-1/README.md)
 - [Functoriality of adic completions](functoriality-of-adic-completions/README.md)

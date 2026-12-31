@@ -6,6 +6,9 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 A fourteen-week course on information elicitation runs through five folders of this topic. It starts with [proper scoring rules for observed outcomes](proper-scoring-rules-quadratic-logarithmic-and-l/README.md#a-semester-on-scoring-rules-peer-prediction-and-prediction-markets), continues to [peer prediction and the Bayesian truth serum](reputation-and-peer-to-peer-incentives/README.md#weeks-6-to-10-of-the-course) and [market scoring rules](standard-scoring-rules/README.md#weeks-11-and-14-of-the-course), and ends with a capstone that separates truthful reports, peer equilibria, price construction and calibration.
 
+Mathematics Subject Classification (MSC2020): 91B03.
+
+- [Mechanism design: core results](mechanism-design-core-results.md)
 - [Revelation principle](revelation-principle/README.md)
 - [Myerson's lemma and revenue equivalence](myerson-s-lemma-and-revenue-equivalence/README.md)
 - [Optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md)

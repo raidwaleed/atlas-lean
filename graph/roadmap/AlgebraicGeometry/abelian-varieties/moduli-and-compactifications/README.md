@@ -5,6 +5,9 @@ polarized abelian varieties and their toroidal compactifications, the Hodge bund
 compactifications of Siegel moduli schemes, toroidal compactifications of unitary Shimura varieties,
 and Mumford's good hermitian metrics with Hirzebruch–Mumford proportionality.
 
+Mathematics Subject Classification (MSC2020): 14K10.
+
+- [Moduli spaces of polarised abelian varieties with level structure: core results](moduli-spaces-of-polarised-abelian-core-results.md)
 - [Mumford's construction of degenerating abelian varieties](mumford-construction-of-degenerating-abelian-varieties.md)
 - [Moduli of principally polarized abelian varieties and their compactifications](moduli-of-principally-polarized-abelian-varieties.md)
 - [Spreading out a homomorphism of generic fibres of group schemes](spreading-out-a-generic-group-homomorphism.md)

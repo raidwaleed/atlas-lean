@@ -2,6 +2,9 @@
 
 Discrete-time martingales, sub- and supermartingales: convergence theorems (almost sure, L^p, backwards, Lévy's downward theorem), uniform integrability, Doob's maximal inequalities, orthogonality and conditional variance of increments, optional stopping in all its forms, and Wald's equations for stopped sums. Finite-horizon optimal stopping by the Snell envelope, and the secretary problem. Martingale measures and the fundamental theorem of asset pricing.
 
+Mathematics Subject Classification (MSC2020): 60G42.
+
+- [Convergence, decomposition and optional sampling for martingale sequences: core results](convergence-decomposition-core-results.md)
 - [Backwards martingale convergence theorem](backwards-martingales-and-l-vy-s-downward-theore/README.md)
 - [Convex functions of martingales](convex-functions-of-martingales/README.md)
 - [Doob's $L^2$ maximal inequality](doob-s-maximal-inequalities/README.md)
@@ -22,6 +25,9 @@ Discrete-time martingales, sub- and supermartingales: convergence theorems (almo
 - [Quadratic variation of continuous local martingales](quadratic-variation-of-continuous-local-martingales/README.md)
 - [Conditional Borel–Cantelli for an adapted sequence](conditional-borel-cantelli-for-an-adapted-sequen/README.md)
 - [Doob decomposition of a discrete-time process](doob-decomposition-of-a-discrete-time-process/README.md)
+- [Martingale path regularity, Doob–Meyer decomposition and Brownian time changes](continuous-time-martingales/README.md)
+- [Martingale transforms, square function bounds and Hardy spaces](martingale-inequalities-in-analysis/README.md)
+- [Quasimartingales, amarts and vector-valued martingales](quasimartingales-amarts-and-vector-martingales/README.md)
 - [Doob's upcrossing bound](doob-s-upcrossing-bound/README.md)
 
 ## Related topics

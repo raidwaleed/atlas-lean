@@ -1,5 +1,8 @@
 # Log-rank test
 
+Mathematics Subject Classification (MSC2020): 62N03.
+
+- [Tests for censored lifetimes: core results](tests-for-censored-lifetimes-core-results.md)
 - [Tied log-rank variance term](tied-log-rank-variance-term.md)
 - [The tied log-rank variance term is nonnegative](tied-log-rank-variance-term-nonneg.md)
 - [Factored form of the tied log-rank variance term](tied-log-rank-variance-term-eq-mul.md)

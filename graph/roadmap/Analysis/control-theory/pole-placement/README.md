@@ -4,6 +4,9 @@ For a controllable linear system $\dot x = A x + B u$, a linear state feedback $
 
 Coron proves the single-input case through the controller (companion) form of $(A, b)$ (Lemma 10.2) and reduces several inputs to one with Heymann's lemma (Lemma 10.3, in Hautus's proof). The pages below give the theorem over an arbitrary field. The single-input case uses Ackermann's formula $K = -q \, P(A)$, where $q$ is the linear form equal to $1$ on $A^{n-1} b$ and to $0$ on $b, \dots, A^{n-2} b$, instead of the controller form; Heymann's lemma follows Coron's proof. The stabilisation of controllable linear systems by linear feedback (Coron, Corollary 10.12) follows, with the exponential decay of Hurwitz semigroups from Lyapunov's indirect method. Uniqueness of the feedback for one input (Coron, Remark 10.5), the converse (Sontag, Theorem 13) and the local stabilisation of nonlinear systems with controllable linearisation (Coron, Theorem 10.14) lie beyond these pages.
 
+Mathematics Subject Classification (MSC2020): 93B55.
+
+- [Closed-loop eigenstructure and invariant zeros under feedback: core results](closed-loop-eigenstructure-core-results.md)
 - [Pole placement for single-input systems](exists-charpoly-add-smul-right-eq.md)
 - [Heymann's lemma](exists-span-pow-add-comp-eq-top.md)
 - [Pole-shifting theorem](exists-charpoly-add-comp-eq.md)

@@ -4,6 +4,10 @@ In the Gaussian location model a parameter $\mu$ is drawn from a prior $g$ and o
 
 Robbins' formula $\mathbb E[\theta \mid x] = (x + 1) f(x + 1)/f(x)$ is the Poisson counterpart, where $f$ is the marginal mass of the count $x$ (its probability when the prior is a probability measure). Tweedie's formulas below hold for a prior that is any finite nonzero measure (for example any probability prior, atoms allowed), and the posterior mean is identified with the conditional expectation $\mathbb E[\mu \mid x]$ when the prior has a finite first moment.
 
+Mathematics Subject Classification (MSC2020): 62C12.
+
+- [Empirical Bayes methods: core results](empirical-bayes-methods-core-results.md)
+
 ## The model
 
 - [Marginal density of a Gaussian location mixture](gaussian-mixture-density.md)

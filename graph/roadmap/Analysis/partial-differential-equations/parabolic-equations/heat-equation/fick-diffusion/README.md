@@ -1,5 +1,9 @@
 # Fick diffusion
 
+Mathematics Subject Classification (MSC2020): 76R50.
+
+- [Diffusion in fluids: core results](diffusion-in-fluids-core-results.md)
+
 ## A. Fick's first law and the diffusion equation
 
 - [Fick's first law](fick-flux.md)

@@ -2,6 +2,9 @@
 
 Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (Blelloch, Kogge-Stone) and pointer-jumping list ranking.
 
+Mathematics Subject Classification (MSC2020): 68W10.
+
+- [Parallel algorithms: core results](parallel-algorithms-core-results.md)
 - [Cole–Vishkin deterministic coin tossing](cole-vishkin-deterministic-coin-tossing/README.md)
 - [Combining CRCW write resolution: maximum and OR](combining-crcw-write-resolution-maximum-and-or/README.md)
 - [Interleavings of register operations](interleavings-of-register-operations/README.md)
@@ -17,4 +20,6 @@ Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (B
 - [Precedence-Constrained List Scheduling](precedence-constrained-list-scheduling/README.md)
 - [Massively Parallel Computation for Graph Problems](massively-parallel-computation-graph-algorithms/README.md)
 - [Parallel connectivity and tree contraction](parallel-connectivity-and-tree-contraction/README.md)
+- [Parallel numerical algorithms](parallel-numerical-algorithms/README.md)
+- [Numerical algorithms adapted to machine architecture](architecture-aware-numerical-algorithms/README.md)
 - [Parallel evaluation of bounded fan-in circuits by layers](circuit-layers/README.md)

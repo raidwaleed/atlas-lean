@@ -2,6 +2,9 @@
 
 Spaces of continuous maps with the compact-open topology, bounded continuous functions, functions vanishing at infinity or with compact support, algebras and ideals of continuous functions, locally constant functions, and the Stone–Weierstrass theorem; Banach-space theory of function spaces is in Analysis.
 
+Mathematics Subject Classification (MSC2020): 54C35.
+
+- [Spaces of continuous maps: core results](spaces-of-continuous-maps-core-results.md)
 - [Stone–Weierstrass theorem for star subalgebras](stone-weierstrass-star-subalgebra.md)
 - [Compact-open maps into a discrete space](discrete-topology-of-compact-domain.md)
 - [Stone–Weierstrass theorem for lattices of continuous functions](stone-weierstrass-lattice.md)
@@ -25,4 +28,5 @@ Spaces of continuous maps with the compact-open topology, bounded continuous fun
 - [Real and complex algebras of continuous functions](real-and-complex-algebras-of-continuous-function/README.md)
 - [Continuous square roots and the star order](continuous-square-roots-and-the-star-order/README.md)
 - [Stone–Weierstrass theorem](stone-weierstrass-theorem/README.md)
+- [Real-valued functions, extensions and selections](real-valued-functions-and-extensions/README.md)
 - [Units and spectra in algebras of continuous functions](units-and-spectra-in-algebras-of-continuous-func/README.md)

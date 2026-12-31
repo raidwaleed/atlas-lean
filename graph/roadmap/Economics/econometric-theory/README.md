@@ -4,6 +4,9 @@ Econometric theory studies what the distribution of observed economic data revea
 
 For canonical LATE identification, Hahn's ATE variance bound, and fixed-effects panel regressions, see [Causal inference and missing data](../../Probability/causal-inference/README.md) and [Linear models and multivariate analysis](../../Probability/linear-models-multivariate/README.md).
 
+Mathematics Subject Classification (MSC2020): 62P20.
+
+- [Econometrics: core results](econometrics-core-results.md)
 - [Generalized method of moments](gmm-and-moment-conditions/README.md)
 - [Weak instruments and IV asymptotics](weak-instruments-and-iv-asymptotics/README.md)
 - [Staggered difference-in-differences](staggered-difference-in-differences/README.md)
@@ -23,4 +26,5 @@ For canonical LATE identification, Hahn's ATE variance bound, and fixed-effects 
 - [Discrete choice econometrics](discrete-choice-econometrics/README.md)
 - [Structural auction identification](structural-auction-identification/README.md)
 
+- [Economic time series](economic-time-series/README.md)
 - [Bibliography: mathematical econometric theory, 2001–2026](bibliography-2001-2026-econometrics.md)

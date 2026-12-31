@@ -1,4 +1,8 @@
 # Best approximation in normed spaces
+
+Mathematics Subject Classification (MSC2020): 41A65.
+
+- [Abstract approximation in normed and metric spaces: core results](abstract-approximation-in-normed-core-results.md)
 - [Best scalar approximation and maximal vector variance](operator-variance-and-best-scalar-approximation.md)
 - [Squared deviation from a scalar at a unit vector is the vector variance plus the squared distance to the expectation](deviation-from-a-scalar-at-a-unit-vector.md)
 - [If no scalar shift of the inclusion lowers the norm of a map from a nonzero finite-dimensional subspace, some norming unit vector is orthogonal to its image](norming-vector-orthogonal-to-its-image-in-finite-dimension.md)

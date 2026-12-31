@@ -2,6 +2,9 @@
 
 Projection-valued measures and their scalar measures, bounded spectral integrals as star homomorphisms, strong sums of orthogonal projections, multiplication representations of normal and self-adjoint operators, and consequences of the measurable calculus: polar decomposition and closed forms.
 
+Mathematics Subject Classification (MSC2020): 47B15.
+
+- [Diagonalisation of normal operators by projections and Borel functions: core results](diagonalisation-of-normal-operators-core-results.md)
 - [Projection-valued measures](projection-valued-measures.md)
 - [Spectral integration](spectral-integration-against-a-pvm.md)
 - [The cyclic subspace of a vector for a projection-valued measure is unitarily equivalent to $L^2$ of its spectral measure](cyclic-subspace-of-a-vector-and-its-l2-model.md)

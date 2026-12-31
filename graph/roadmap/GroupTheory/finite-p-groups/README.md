@@ -2,6 +2,9 @@
 
 Groups of prime-power order: composition series, Frattini subgroups and Φ-extensions, special, powerful, metacyclic and Camina p-groups, conjugacy class sizes of p-groups, generalized quaternion groups, coclass and rank analogues, derived length bounds, and orders of automorphism groups of p-groups only when the p-group structure is the point.
 
+Mathematics Subject Classification (MSC2020): 20D15.
+
+- [Finite p-groups: classes, coclass and power structure: core results](finite-p-groups-classes-coclass-core-results.md)
 - [2-groups in which normal closures determine conjugacy](2-groups-in-which-normal-closures-determine-conj/README.md)
 - [Abelian subgroups of p-groups](abelian-subgroups-of-p-groups/README.md)
 - [Basic structure of finite p-groups](basic-structure-of-finite-p-groups/README.md)

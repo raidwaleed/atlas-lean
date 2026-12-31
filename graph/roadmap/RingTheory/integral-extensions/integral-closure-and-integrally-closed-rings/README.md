@@ -1,4 +1,9 @@
 # Integral closure and integrally closed rings
+
+Mathematics Subject Classification (MSC2020): 13B22.
+
+- [Integral closure of rings and ideals: core results](integral-closure-of-rings-core-results.md)
+
 ## Almost integrality and complete integral closure
 
 For ordinary integrality, see [The elements integral over a commutative ring form a subalgebra](../algebraic-integers-ring.md). The pages below instead ask when one denominator works for every power of an element.

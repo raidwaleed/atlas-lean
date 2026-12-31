@@ -1,5 +1,8 @@
 # Hamiltonian cycles
 
+Mathematics Subject Classification (MSC2020): 05C45.
+
+- [Hamiltonian cycles and Euler tours in graphs: core results](hamiltonian-cycles-and-euler-tours-core-results.md)
 - [Dirac's theorem](dirac.md)
 - [A cyclic listing of the vertices gives a Hamiltonian cycle](of-cyclic-list.md)
 - [Bondy–Chvátal single-edge lemma](is-hamiltonian-sup-edge-iff-of-degree-su.md)

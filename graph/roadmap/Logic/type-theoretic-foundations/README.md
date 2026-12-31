@@ -1,5 +1,8 @@
 # Type-theoretic foundations
 
+Mathematics Subject Classification (MSC2020): 03B38.
+
+- [Type theory: core results](type-theory-core-results.md)
 - [Intuitionistic type theory](intuitionistic-type-theory.md)
 - [Syntax and judgments of intensional type theory](syntax-and-judgments-of-intensional-type-theory/README.md)
 - [Dependent functions and application](dependent-functions-and-application.md)

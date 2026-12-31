@@ -1,5 +1,8 @@
 # Subharmonic functions
 
+Mathematics Subject Classification (MSC2020): 31B05.
+
+- [Harmonic functions in space: mean values, expansions and singularities: core results](harmonic-functions-in-space-mean-core-results.md)
 - [Is Continuous Subharmonic On](is-continuous-subharmonic-on.md)
 - [Is Open](is-open.md)
 - [Continuous On](continuous-on.md)

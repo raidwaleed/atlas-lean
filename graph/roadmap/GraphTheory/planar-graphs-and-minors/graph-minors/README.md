@@ -1,5 +1,8 @@
 # Graph minors
 
+Mathematics Subject Classification (MSC2020): 05C83.
+
+- [Graph minors: core results](graph-minors-core-results.md)
 - [Finite simple graph](fin-graph.md)
 - [Complete graph as a finite graph](clique-fin-graph.md)
 - [Adjacency in the complete graph](clique-fin-graph-adj.md)

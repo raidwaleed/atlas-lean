@@ -29,4 +29,5 @@ Start with the undergraduate [reading path from empirical distributions to ranks
 - [Residual lifetime variance staircases](residual-variance-staircase/README.md)
 - [Unique least-squares split of a lifetime below a finite deadline](truncated-lifetime-centroid-split.md)
 - [Which positive entry and failure margins can arise after independent left truncation?](truncated-margin-range.md)
+- [Nonparametric inference](nonparametric-inference/README.md)
 - [Structural and system reliability](structural-and-system-reliability/README.md)

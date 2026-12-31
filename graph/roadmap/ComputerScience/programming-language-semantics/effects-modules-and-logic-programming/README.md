@@ -1,5 +1,8 @@
 # Effects modules and logic programming
 
+Mathematics Subject Classification (MSC2020): 68N17.
+
+- [Logic programming: core results](logic-programming-core-results.md)
 - [Type safety for a calculus of effect handlers](type-safety-for-a-calculus-of-effect-handlers.md)
 - [Generative ML module elaboration](generative-ml-elaboration/README.md)
 - [Type soundness of Featherweight Java](type-soundness-of-featherweight-java.md)

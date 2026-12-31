@@ -2,6 +2,11 @@
 
 Vertex, edge, list and fractional colorings of graphs and the chromatic number, from Brooks' and Vizing's theorems to perfect graphs and the four color theorem.
 
+Mathematics Subject Classification (MSC2020): 05C15.
+
+- [Chromatic bounds and the structure of colour-critical graphs: core results](chromatic-bounds-and-the-structure-core-results.md)
+- [Fractional matchings, vertex covers and chromatic numbers](fractional-graph-theory/README.md)
+
 ## [Part 1 of 2](part-01/README.md)
 
 - [Centered colorings](part-01/centered-colorings/README.md)

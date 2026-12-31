@@ -1,5 +1,8 @@
 # Simplex Dictionaries and Pivot Rules
 
+Mathematics Subject Classification (MSC2020): 90C49.
+
+- [Pivoting methods for linear programs: core results](pivoting-methods-for-linear-core-results.md)
 - [Simplex dictionaries and pivoting](simplex-dictionaries.md)
 - [Soundness of the simplex method with Dantzig's rule](dantzig-rule-soundness.md)
 - [The Klee-Minty program](klee-minty-program.md)

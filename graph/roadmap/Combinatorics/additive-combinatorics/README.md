@@ -2,6 +2,9 @@
 
 The additive structure of sets in integers and abelian groups: sumsets and inverse theorems, sum-product growth, Sidon sets and difference sets, sum-free sets, additive bases, zero-sum problems, and arithmetic progressions in dense sets; colouring (Ramsey-type) versions go to Ramsey theory.
 
+Mathematics Subject Classification (MSC2020): 11B30.
+
+- [Arithmetic combinatorics and uniformity norms: core results](arithmetic-combinatorics-core-results.md)
 - [Sumsets and inverse theorems](sumsets-inverse-theorems/README.md)
 - [Sets with more sums than differences](more-sums-than-differences/README.md)
 - [Sidon sets and difference sets](sidon-sets-difference-sets/README.md)

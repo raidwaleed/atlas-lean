@@ -1,5 +1,8 @@
 # Superalgebras and parity gradings
 
+Mathematics Subject Classification (MSC2020): 16W55.
+
+- [Associative superalgebras: core results](associative-superalgebras-core-results.md)
 - [Super Comm Algebra](super-comm-algebra.md)
 - [Eq zero or one](eq-zero-or-one.md)
 - [Parity Piece](parity-piece.md)

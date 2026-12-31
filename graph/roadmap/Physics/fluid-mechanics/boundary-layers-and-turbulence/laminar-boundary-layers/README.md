@@ -1,5 +1,8 @@
 # Laminar boundary layers
 
+Mathematics Subject Classification (MSC2020): 76D10.
+
+- [Prandtl equations and velocity profiles near solid walls: core results](prandtl-equations-and-velocity-core-results.md)
 - [Blasius similarity reduction for the flat-plate boundary layer](blasius-similarity-reduction.md)
 - [Scaling symmetry of the Blasius equation](scaling-symmetry-of-the-blasius-equation.md)
 - [Global solution of the Blasius shooting problem](global-solution-of-the-blasius-shooting-problem.md)

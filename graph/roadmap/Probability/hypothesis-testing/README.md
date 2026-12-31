@@ -2,6 +2,10 @@
 
 Tests and their validity and power: Neyman–Pearson, likelihood-ratio, score and Wald tests, monotone likelihood ratio, exact conditional tests (Fisher, Hardy–Weinberg), rank tests and ROC area (Mann–Whitney), permutation p-values, sequential tests (Wald's sequential probability ratio test) and quickest change detection (Shiryaev's rule and CUSUM), multiple testing (familywise error control by Bonferroni, Holm and closed testing; false discovery rate control by Benjamini–Hochberg; and the two-groups model with local and tail-area false discovery rates, Storey's positive false discovery rate and q-values), and meta-analysis and heterogeneity statistics.
 
+Mathematics Subject Classification (MSC2020): 62F03.
+
+- [Tests of parametric hypotheses: core results](tests-of-parametric-hypotheses-core-results.md)
+
 ## Multiple testing and error-rate control
 
 These methods keep testing valid when many hypotheses are tested at once, by controlling the familywise error rate or the false discovery rate.

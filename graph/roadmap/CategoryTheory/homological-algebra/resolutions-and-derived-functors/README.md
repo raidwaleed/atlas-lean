@@ -2,6 +2,9 @@
 
 Projective and injective objects, resolutions and dimensions, left and right derived functors of additive functors, Ext and Tor, and derived functors between localized categories via derivability structures.
 
+Mathematics Subject Classification (MSC2020): 18G10.
+
+- [Derived functors and resolutions in abelian categories: core results](derived-functors-and-resolutions-core-results.md)
 - [δ-functors and effaceable functors](delta-functors/README.md)
 - [Koszul complexes](koszul-complexes/README.md)
 - [Projective and injective objects and resolutions](projective-and-injective-resolutions/README.md)

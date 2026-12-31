@@ -4,6 +4,9 @@ Compatible almost complex structures, Maslov indices, symplectic manifolds, Lagr
 
 Builds on the symplectic linear algebra pages in [Symplectic vector spaces](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/README.md), [Almost complex structures on vector spaces](../../../complex-geometry/almost-complex-structures-on-vector-spaces/README.md), and [Darboux's theorem](../../darboux-s-theorem/README.md).
 
+Mathematics Subject Classification (MSC2020): 53D05.
+
+- [Symplectic manifolds: core results](symplectic-manifolds-core-results.md)
 - [Compatible and tame almost complex structures on a symplectic vector space](compatible-almost-complex-structure.md)
 - [Contractibility of compatible almost complex structures](contractibility-of-compatible-almost-complex-structures.md)
 - [Lagrangian Grassmannian and the Maslov index](lagrangian-grassmannian-and-maslov-index.md)

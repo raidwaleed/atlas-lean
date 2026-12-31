@@ -2,6 +2,9 @@
 
 Dynamics of biochemical reaction networks and gene regulatory circuits: mass-action kinetics, enzyme kinetics, ultrasensitivity, feedback, metabolic flux analysis and gene expression noise.
 
+Mathematics Subject Classification (MSC2020): 92C42.
+
+- [Feedback, adaptation and observability in cellular networks: core results](feedback-adaptation-core-results.md)
 - [Integral feedback and perfect adaptation](integral-feedback-and-perfect-adaptation/README.md)
 - [Stochastic mass action, metabolic control and flux balance](stochastic-mass-action-metabolic-control-and-flu/README.md)
 

@@ -2,6 +2,9 @@
 
 Rings of invariants of finite groups acting on commutative rings: finiteness of invariant rings and Hilbert–Poincaré series of modular invariant rings of polynomial algebras.
 
+Mathematics Subject Classification (MSC2020): 13A50.
+
+- [Rings of invariants of groups acting on commutative rings: core results](rings-of-invariants-of-groups-core-results.md)
 - [Invariant extensions of rings](invariant-extensions-of-rings/README.md)
 - [Faithful actions on rings and their fraction fields](faithful-actions-and-invariant-fraction-fields/README.md)
 - [Polynomials fixed by a scalar dilation over a finite field](polynomials-fixed-by-a-scalar-dilation/README.md)

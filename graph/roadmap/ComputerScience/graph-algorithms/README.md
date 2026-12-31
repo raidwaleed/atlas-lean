@@ -2,6 +2,10 @@
 
 Algorithms computing properties of explicit graphs (traversal, connectivity, shortest paths, spanning trees, flows, matchings, Euler circuits) with correctness and cost proofs; pure graph theory belongs to GraphTheory, and verifiers or reductions for NP problems belong to TheoryOfComputation.
 
+Mathematics Subject Classification (MSC2020): 05C85, 68R10.
+
+- [Graph algorithms: core results](graph-algorithms-core-results.md)
+- [Graph algorithms and graph drawing: core results](graph-algorithms-and-graph-drawing-core-results.md)
 - [Graph traversal and connectivity](traversal-and-connectivity/README.md)
 - [Shortest paths](shortest-paths/README.md)
 - [Spanning trees, flows and matchings](spanning-trees-flows-matchings/README.md)

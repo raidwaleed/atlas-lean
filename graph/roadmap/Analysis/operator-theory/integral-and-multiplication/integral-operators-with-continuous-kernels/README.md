@@ -1,5 +1,8 @@
 # Integral operators with continuous kernels
 
+Mathematics Subject Classification (MSC2020): 47B34.
+
+- [Kernel expansions, diagonal traces and eigenvalue decay: core results](kernel-expansions-diagonal-traces-core-results.md)
 - [Continuous functions on the unit interval](kernel-space.md)
 - [Continuous kernels on the unit square](kernel-type.md)
 - [Clamped extension](kernel-extend.md)

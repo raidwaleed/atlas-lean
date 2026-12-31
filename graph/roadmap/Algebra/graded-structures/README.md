@@ -2,6 +2,9 @@
 
 Direct sums of groups and modules, internal direct sum decompositions, and graded monoids, rings, algebras and modules, including gradings of monoid algebras. Homogeneous ideals and projective spectra are under ring theory; tensor products are under linear algebra.
 
+Mathematics Subject Classification (MSC2020): 16W50.
+
+- [Strong group gradings, homogeneous radicals and graded module dimensions: core results](strong-group-gradings-homogeneous-core-results.md)
 - [Associated graded module pieces and first-order maps](associated-graded-module-pieces-and-first-order/README.md)
 - [Associated-graded pieces of an ideal](associated-graded-pieces-of-an-ideal/README.md)
 - [Centrally symmetric toric rings](centrally-symmetric-toric-rings/README.md)
@@ -28,4 +31,5 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Adding the components of a graded direct sum](adding-the-components-of-a-graded-direct-sum/README.md)
 - [The module structure on a graded direct sum](the-module-structure-on-a-graded-direct-sum/README.md)
 - [From additive monoid algebra coefficients to a direct sum](from-additive-monoid-algebra-coefficients-to-a-d/README.md)
+- [Commutative graded rings](commutative-graded-rings/README.md)
 - [Graded monoids](graded-monoids/README.md)

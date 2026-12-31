@@ -2,6 +2,9 @@
 
 C-finite, P-recursive and MC-finite sequences, Binet formulas, Skolem–Mahler–Lech, growth, generating functions and decomposable forms.
 
+Mathematics Subject Classification (MSC2020): 11B37.
+
+- [Linear and nonlinear recurrences: core results](linear-and-nonlinear-recurrences-core-results.md)
 - [P-recursive sequences](is-precursive-sequence.md)
 - [Annihilators and recursions of the circuit array](annihilators-and-recursions-of-the-circuit-array/README.md)
 - [C-finite sequences](c-finite-sequences/README.md)

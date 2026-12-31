@@ -41,4 +41,5 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Surjections onto finite free Hopf algebras are Hopf–Galois](hopf-galois/README.md)
 - [Hopf kernels of bialgebra maps](hopf-ker/README.md)
 - [Infinite repetition of a matrix in the cone ring](infinite-sum/README.md)
+- [Noncommutative ring theory](noncommutative-ring-theory/README.md)
 - [Images of Hopf orders and Hopf kernels of integral maps](map/README.md)

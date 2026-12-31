@@ -2,6 +2,9 @@
 
 The complex irreducible representations of the symmetric group $S_n$, following Etingof et al., *Introduction to Representation Theory*, §§5.12–5.17 and Problem 5.24.1: the Specht modules $V_\lambda$, built from the Young projectors of a partition $\lambda$ of $n$, their classification, the Frobenius character formula, the hook length formula, the branching rule and the effect of tensoring with the sign representation.
 
+Mathematics Subject Classification (MSC2020): 20C30.
+
+- [Specht modules, Young tableaux and branching for symmetric groups: core results](specht-modules-young-tableaux-core-results.md)
 - [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Row and column subgroups of a Young tableau](row-and-column-subgroups.md)
 - [Young projectors](young-projectors.md)

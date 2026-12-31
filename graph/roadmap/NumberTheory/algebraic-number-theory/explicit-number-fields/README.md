@@ -2,6 +2,9 @@
 
 Worked computations in specific cubic, quartic and higher-degree number fields: prime decomposition and Frobenius tables, class numbers, indices of orders and principalization; quadratic and cyclotomic fields have their own subfields.
 
+Mathematics Subject Classification (MSC2020): 11R21.
+
+- [Particular number fields of higher degree: core results](particular-number-fields-of-higher-core-results.md)
 - [Frobenius on the two quadratic generators modulo twenty](biquadratic-frobenius-signs-mod-twenty.md)
 - [Prime decomposition in the cubic field of X³ + X + 1](cubic-minus-thirty-one-splitting/README.md)
 - [The cubic field defined by X³ − 9X − 6 has class number one](cubic-nine-six-class-number.md)

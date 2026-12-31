@@ -2,6 +2,9 @@
 
 The pages cover Coxeter word moves, the Davis complex, apartments in buildings and the role of a BN-pair.
 
+Mathematics Subject Classification (MSC2020): 20E42.
+
+- [Chamber systems, Moufang polygons and Tits buildings: core results](chamber-systems-moufang-polygons-core-results.md)
 - [Strong exchange and deletion conditions for Coxeter groups](coxeter-strong-exchange-and-deletion-conditions.md)
 - [Matsumoto–Tits word theorem for Coxeter groups](matsumoto-tits-word-theorem-coxeter-groups.md)
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)

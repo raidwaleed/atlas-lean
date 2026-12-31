@@ -2,6 +2,9 @@
 
 A convex polytope is the convex hull $P = \operatorname{conv} s$ of a finite set $s$ of points. Its faces are the empty set and the sets of points of $P$ at which a linear functional attains its maximum over $P$; they include $P$ itself. Ordered by inclusion they form the face lattice of $P$, a finite lattice whose isomorphism class is the combinatorial type of $P$. Every face is the convex hull of the points of $s$ it contains, so there are finitely many. The face numbers $f_k$ count the faces of each dimension, and the vertices and edges form the graph of the polytope.
 
+Mathematics Subject Classification (MSC2020): 52B11.
+
+- [General theory of convex polytopes in arbitrary dimension: core results](general-theory-of-convex-polytopes-core-results.md)
 - [Faces of a convex polytope](faces.md)
 - [A face of a polytope is the convex hull of the vertices it contains](eq-convex-hull-inter-of-mem-faces.md)
 - [A polytope has finitely many faces](faces-finite.md)

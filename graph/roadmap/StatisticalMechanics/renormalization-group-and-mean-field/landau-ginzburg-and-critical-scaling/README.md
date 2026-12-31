@@ -2,6 +2,9 @@
 
 Landau quartic free energy, Landau–Ginzburg continuum functional and Ornstein–Zernike correlations, Ginzburg criterion and upper critical dimension d = 4, Widom scaling, scaling/hyperscaling identities, Rushbrooke/Griffiths inequalities, and exact 1D Ising decimation.
 
+Mathematics Subject Classification (MSC2020): 82B27.
+
+- [Equilibrium critical phenomena and critical exponents: core results](equilibrium-critical-phenomena-core-results.md)
 - [Landau free-energy functional and classical mean-field exponents](landau-free-energy-and-mean-field-exponents.md)
 - [Landau–Ginzburg functional and Ornstein–Zernike correlation length](landau-ginzburg-functional-and-ornstein-zernike.md)
 - [Ginzburg criterion and upper critical dimension d_u = 4](ginzburg-criterion-and-upper-critical-dimension.md)

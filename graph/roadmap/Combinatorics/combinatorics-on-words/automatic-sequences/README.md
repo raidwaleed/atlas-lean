@@ -2,6 +2,9 @@
 
 $k$-automatic and $k$-regular sequences, Cobham's theorem and kernels, meta-automatic sequences, results proved with the Walnut prover, and numeration systems (Dumont–Thomas, Tribonacci and Zeckendorf representations) whose digit words define such sequences.
 
+Mathematics Subject Classification (MSC2020): 11B85.
+
+- [Automatic and regular sequences: core results](automatic-and-regular-sequences-core-results.md)
 - [Automatic sequences](automatic-sequences/README.md)
 - [Christol's theorem](christol-s-theorem/README.md)
 - [Dumont–Thomas numeration](dumont-thomas-numeration/README.md)

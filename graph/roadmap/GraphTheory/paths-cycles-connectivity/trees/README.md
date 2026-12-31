@@ -2,6 +2,9 @@
 
 Finite and embedded trees: the tripod lemma, the Helly property of subtrees, independent sets of low-degree vertices, separation of leaves in amalgams, block–cutvertex trees, and rewriting of rooted ternary trees.
 
+Mathematics Subject Classification (MSC2020): 05C05.
+
+- [Trees and forests: core results](trees-and-forests-core-results.md)
 - [Tree (undirected simple graph)](tree.md)
 - [Block–cutvertex trees](block-graph/README.md)
 - [Subtree Helly property](exists-forall-mem-of-pairwise-inter-none.md)

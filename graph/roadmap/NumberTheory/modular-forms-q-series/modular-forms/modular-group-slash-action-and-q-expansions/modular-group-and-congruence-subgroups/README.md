@@ -1,5 +1,8 @@
 # Modular group and congruence subgroups
 
+Mathematics Subject Classification (MSC2020): 11F06.
+
+- [Modular groups and arithmetic groups: core results](modular-groups-and-arithmetic-core-results.md)
 - [Membership in a subgroup joined with a central involution](mem-sup-zpowers-iff-of-central-sq-eq-one.md)
 - [Reduction mod $p$ maps $\Gamma(N)$ onto $\mathrm{SL}(2, \mathbb{Z}/p\mathbb{Z})$ when $p$ does not divide $N$](exists-mem-gamma-map-eq-of-not-dvd.md)
 - [$-1$ lies in $\Gamma_1(N)$ exactly when $N \le 2$](neg-one-mem-gamma1-iff.md)

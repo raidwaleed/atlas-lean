@@ -2,6 +2,9 @@
 
 Combinatorial group theory: presentations, one-relator groups, HNN extensions and embeddings, SQ-universality, finitely presented simple groups, the word and conjugacy problems (Novikov–Boone, Boone–Higman), Andrews–Curtis moves, generic properties of presentations and torsion quotients.
 
+Mathematics Subject Classification (MSC2020): 20F10.
+
+- [Decidability of word and conjugacy problems in finitely presented groups: core results](decidability-of-word-and-conjugacy-core-results.md)
 - [Products, extensions and words in presented groups](products-extensions-and-words-in-presented-group/README.md)
 - [Braid and Artin groups](braid-and-artin/README.md)
 - [Andrews–Curtis moves](andrews-curtis-moves/README.md)

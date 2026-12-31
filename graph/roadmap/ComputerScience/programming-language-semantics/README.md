@@ -2,6 +2,9 @@
 
 Operational and denotational semantics of programming languages and correctness of compilation: the IMP language (syntax, big- and small-step, heap semantics, denotational semantics, stack-machine compilation), PCF with adequacy and contextual equivalence, models of the untyped λ-calculus in Scott's graph model, CPS translation and closure conversion.
 
+Mathematics Subject Classification (MSC2020): 68Q55.
+
+- [Semantics of programs: core results](semantics-of-programs-core-results.md)
 - [0-CFA control-flow analysis](0-cfa-control-flow-analysis/README.md)
 - [Abstract interpretation](abstract-interpretation/README.md)
 - [Abstract rewriting systems](abstract-rewriting-systems/README.md)

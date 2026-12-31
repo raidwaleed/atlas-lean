@@ -1,5 +1,8 @@
 # Entropy, dimension and Lyapunov exponents
 
+Mathematics Subject Classification (MSC2020): 37C40.
+
+- [Smooth ergodic theory: core results](smooth-ergodic-theory-core-results.md)
 - [Euclidean plane](euc-plane.md)
 - [Hausdorff dimension of a measure](dim-measure.md)
 - [Measurable partition modulo null sets](is-measurable-partition.md)

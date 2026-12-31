@@ -1,5 +1,8 @@
 # Analysis of variance
 
+Mathematics Subject Classification (MSC2020): 62J10.
+
+- [Analysis of variance: F tests, blocks and covariates: core results](analysis-of-variance-f-tests-blocks-core-results.md)
 - [Sum-of-squares split for nested projections](sum-sq-split-nested.md)
 - [The increment of nested projections is a projection](increment-projection-eq.md)
 - [Chi-square law of the nested-model increment](has-law-increment-chi-sq.md)

@@ -2,6 +2,10 @@
 
 How do we get from a recording or a passage to a claim about a language? A millisecond, a contrasting sound, a plural ending and a counted word are four different units. This undergraduate route follows the decisions that connect them. It assumes only familiarity with sequences, fractions and basic linguistic terminology.
 
+Mathematics Subject Classification (MSC2020): 91F20.
+
+- [Mathematical linguistics: core results](mathematical-linguistics-core-results.md)
+
 ## Reading order
 
 1. [Speech sounds and contrasts](speech-sounds-and-contrasts/README.md). Mark two events in a recording. Then use words and their meanings, not a threshold in milliseconds, to decide what would count as evidence for a contrast.

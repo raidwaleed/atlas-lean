@@ -1,5 +1,8 @@
 # Real-rooted polynomials
 
+Mathematics Subject Classification (MSC2020): 26C10.
+
+- [Real-rooted polynomials and bounds for real zeros: core results](real-rooted-polynomials-and-bounds-core-results.md)
 - [Sign-independent multiplier sequences](sign-independent-multiplier-sequences/README.md)
 - [Real-rooted polynomials](is-real-rooted.md)
 - [Second quotients and real-rooted polynomials](second-quotients-and-real-rooted-polynomials/README.md)

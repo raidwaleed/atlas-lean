@@ -2,6 +2,9 @@
 
 From Maxwell's equations to electromagnetic waves: potentials and gauge, conserved sources, the wave equation and the speed of light, plane waves and their energy flux, and dispersion.
 
+Mathematics Subject Classification (MSC2020): 78A02.
+
+- [Maxwell’s equations, gauge potentials and the short-wave limit of light: core results](maxwell-s-equations-gauge-core-results.md)
 - [Fields obeying the homogeneous Maxwell equations on all of space and time have potentials](potentials-from-the-homogeneous-maxwell-equations.md)
 - [Gauge invariance of the source coupling is equivalent to charge conservation](gauge-invariance-of-the-source-coupling-forces-charge-conservation.md)
 - [Source-free fields in a homogeneous medium obey the wave or telegraph equation](wave-and-telegraph-equations-in-a-homogeneous-medium.md)

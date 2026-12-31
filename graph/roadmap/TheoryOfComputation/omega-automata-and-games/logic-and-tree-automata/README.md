@@ -1,5 +1,8 @@
 # Logic and tree automata
 
+Mathematics Subject Classification (MSC2020): 03D05.
+
+- [Definability of word languages and decidability on trees and pushdown graphs: core results](definability-of-word-languages-core-results.md)
 - [Monadic second-order logic over words](monadic-second-order-logic-over-words.md)
 - [Word models and satisfaction](word-models-and-satisfaction/README.md)
 - [Büchi–Elgot–Trakhtenbrot theorem](../monadic-logic-on-infinite-words/mso-definable-languages-are-regular.md)

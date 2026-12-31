@@ -2,6 +2,9 @@
 
 Ray paths, refraction and paraxial imaging by refracting surfaces and thin lenses.
 
+Mathematics Subject Classification (MSC2020): 78A05.
+
+- [Geometrical optics: core results](geometrical-optics-core-results.md)
 - [Fermat's principle for eikonal rays](fermat-principle-for-eikonal-rays.md)
 - [Paraxial refraction at a spherical surface](paraxial-refraction-at-a-spherical-surface.md)
 - [Thin-lens equation and lensmaker's formula](thin-lens-equation.md)

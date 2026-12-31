@@ -24,6 +24,8 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 - [Existence of a holomorphic function with prescribed harmonic real part](exists-analytic-on-nhd-re-eq-of-is-simpl.md)
 - [Harmonic functions on simply connected domains are real parts](exists-differentiable-on-re-eq-of-harmon.md)
 - [Quasicontinuity of Sobolev functions](quasicontinuity-of-sobolev-functions/README.md)
+- [Generalised potential theory](generalised-potential-theory/README.md)
+- [Potential operators](potential-operators/README.md)
 - [Graph Dirichlet Form Contraction](tsum-graph-energy-comp-le-of-lipschitz.md)
 
 ## Related topics

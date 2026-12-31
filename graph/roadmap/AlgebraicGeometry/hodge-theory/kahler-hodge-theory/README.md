@@ -2,6 +2,9 @@
 
 Hermitian and Kähler geometry on complex manifolds, Dolbeault cohomology, the Kähler identities and equality of Laplacians, the Hodge decomposition, Frölicher $E_1$-degeneration and the $\partial\bar\partial$-lemma, the Hard Lefschetz theorem, the Hodge–Riemann bilinear relations, polarized Hodge structures, analytic Kodaira–Nakano vanishing, and the Kodaira embedding theorem.
 
+Mathematics Subject Classification (MSC2020): 32Q15.
+
+- [Kähler manifolds: core results](kahler-manifolds-core-results.md)
 - [Hermitian and Kähler manifolds](hermitian-and-kahler-manifolds.md)
 - [Dolbeault complex and cohomology](dolbeault-complex-and-cohomology.md)
 - [Hermitian Laplacians and the Dolbeault Hodge theorem](hermitian-laplacians-and-dolbeault-hodge-theorem.md)

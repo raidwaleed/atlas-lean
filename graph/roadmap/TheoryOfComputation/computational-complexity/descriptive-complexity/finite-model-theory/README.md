@@ -1,5 +1,8 @@
 # Finite model theory
 
+Mathematics Subject Classification (MSC2020): 03C13.
+
+- [Finite model theory: core results](finite-model-theory-core-results.md)
 - [A one-sided stopping rule for the bijective pebble game](bijective-pebble-game-stopping-rule.md)
 - [Ehrenfeucht–Fraïssé theorem](ehrenfeuchtfraisse-theorem.md)
 - [Bounded-rank equivalence of long finite linear orders](bounded-rank-equivalence-of-long-finite-linear-orders.md)

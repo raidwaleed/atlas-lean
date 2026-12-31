@@ -1,5 +1,8 @@
 # Sturm–Liouville Dirichlet problem
 
+Mathematics Subject Classification (MSC2020): 34B24.
+
+- [Sturm–Liouville theory: core results](sturm-liouville-theory-core-results.md)
 - [Sine expansion with a fixed value and a fixed slope](mixed-endpoint-sine-series/README.md)
 
 - [Existence for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-existence.md)

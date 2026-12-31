@@ -2,6 +2,9 @@
 
 Fusion rings, skeletal $F$- and $R$-symbols satisfying the pentagon and hexagon equations, pivotal, spherical, and ribbon structures, Frobenius–Perron and quantum dimensions, modular $S$- and $T$-matrices, the Verlinde formula, Drinfeld centers and Müger's modularity theorem, together with the Ising modular tensor category calculations and a symmetric non-degeneracy counterexample.
 
+Mathematics Subject Classification (MSC2020): 18M20.
+
+- [Fusion categories, modular data and modular functors: core results](fusion-categories-modular-data-core-results.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 - [F-symbols and the skeletal pentagon equation](f-symbols-and-pentagon-equation.md)
 - [Braiding R-symbols and the skeletal hexagon equations](braiding-r-symbols-and-hexagon-equations.md)

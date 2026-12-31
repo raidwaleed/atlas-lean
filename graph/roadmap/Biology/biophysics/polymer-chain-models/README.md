@@ -2,6 +2,9 @@
 
 The freely jointed chain uses a continuous canonical ensemble. Its [partition function](../freely-jointed-chain/partition-function.md) integrates over segment directions using [surface area on the unit sphere](../freely-jointed-chain/sigma.md). The [finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/canonical-ensemble.md) uses counting measure and serves only as an analogy here.
 
+Mathematics Subject Classification (MSC2020): 82D60.
+
+- [Polymer chains: scaling, collapse and elasticity: core results](polymer-chains-scaling-collapse-core-results.md)
 - [Mean-square end-to-end distance of the worm-like chain](worm-like-chain-mean-square-end-to-end-distance-kratky-porod.md)
 - [Boltzmann weight of a freely jointed chain](freely-jointed-chain-boltzmann-weight.md)
 - [Force–extension of the freely jointed chain](freely-jointed-chain-force-extension-langevin-function.md)

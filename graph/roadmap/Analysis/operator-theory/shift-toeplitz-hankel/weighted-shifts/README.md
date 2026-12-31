@@ -1,5 +1,8 @@
 # Weighted shifts
 
+Mathematics Subject Classification (MSC2020): 47B37.
+
+- [Spectra, similarity and hypercyclicity of weighted shifts: core results](spectra-similarity-core-results.md)
 - [Weighted forward shift of a sequence](weighted-shift-fun.md)
 - [Weighted backward shift of a sequence](weighted-backward-fun.md)
 - [Weighted forward shift at index zero](weighted-shift-fun-zero.md)

@@ -2,6 +2,9 @@
 
 The consumer's problem and its duality: budget sets, Marshallian demand and its properties, demand for standard utility families, the expenditure and indirect utility functions, Shephard's lemma, the Slutsky equation and matrix, the envelope theorem, and money measures of welfare change such as compensating variation and consumer surplus.
 
+Mathematics Subject Classification (MSC2020): 91B42.
+
+- [Consumer behaviour and demand: core results](consumer-behaviour-and-demand-core-results.md)
 - [Budget sets](budget-sets/README.md)
 - [Cobb–Douglas demand](cobb-douglas-demand/README.md)
 - [Compensating variation](compensating-variation/README.md)

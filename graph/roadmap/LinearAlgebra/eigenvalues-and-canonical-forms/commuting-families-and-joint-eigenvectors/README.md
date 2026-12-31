@@ -2,6 +2,9 @@
 
 Common eigenvectors and simultaneous triangularization of commuting operators, joint eigenvectors, simultaneously diagonalizable matrices as polynomials in one another, the commutant of a cyclic endomorphism, and characters from eigenvalues of commuting actions.
 
+Mathematics Subject Classification (MSC2020): 15A27.
+
+- [Commuting matrices: core results](commuting-matrices-core-results.md)
 - [The centralizer of a cyclic endomorphism is its polynomial algebra](centralizer-eq-adjoin-of-span-pow-apply.md)
 - [Diagonal Combination Commute](commute-diagonal-of-commute-diagonal-add.md)
 - [Characters from eigenvalues of two commuting group actions](commuting-character-eigenvalues/README.md)

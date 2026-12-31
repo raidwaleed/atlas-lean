@@ -2,6 +2,9 @@
 
 Dominated and bounded convergence, Scheffé's lemma, almost-everywhere convergence and convergence in measure, Egorov's theorem, and Lusin's theorem on continuity off a small set; the monotone convergence theorem stays with the nonnegative Lebesgue integral.
 
+Mathematics Subject Classification (MSC2020): 28A20.
+
+- [Almost everywhere limits, approximation and convergence in measure: core results](almost-everywhere-limits-core-results.md)
 - [Dominated convergence theorem for nonnegative functions](dominated-convergence-theorem/README.md)
 - [Almost everywhere convergence](almost-everywhere-convergence/README.md)
 - [Bounded convergence theorem](bounded-convergence-theorem/README.md)

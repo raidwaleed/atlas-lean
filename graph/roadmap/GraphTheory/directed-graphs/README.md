@@ -2,6 +2,9 @@
 
 Directed graphs, orientations of undirected graphs, digraph colorings and tournaments.
 
+Mathematics Subject Classification (MSC2020): 05C20.
+
+- [Hamiltonian paths in tournaments and strong connectivity in digraphs: core results](hamiltonian-paths-in-tournaments-core-results.md)
 - [Acyclic orientations](acyclic-orientations/README.md)
 - [Acyclic sets in planar oriented graphs](acyclic-sets-in-planar-oriented-graphs/README.md)
 - [Tournaments and oriented graphs](tournaments/README.md)

@@ -1,5 +1,8 @@
 # Binary quadratic forms
 
+Mathematics Subject Classification (MSC2020): 11E16.
+
+- [Binary quadratic forms: core results](binary-quadratic-forms-core-results.md)
 - [Number of primitive reduced forms with $b = 0$, $b = a$ or $a = c$](ncard-ambiguous-reduced-forms.md)
 - [Real quadratic form of an integer coefficient triple](of-coefficients.md)
 - [Evaluation of the real quadratic form of a coefficient triple](of-coefficients-apply.md)

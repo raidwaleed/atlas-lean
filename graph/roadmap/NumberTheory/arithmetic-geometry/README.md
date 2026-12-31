@@ -26,4 +26,5 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Birch and Swinnerton-Dyer conjecture](birch-and-swinnerton-dyer-conjecture/README.md)
 - [Local-to-global principles and obstructions](local-to-global-principles-and-obstructions/README.md)
 - [An order-five rational point and the trace of its curve at thirteen](milne-five-torsion-curve-at-thirteen.md)
+- [Brauer–Manin obstructions and counts of rational points of bounded height](rational-points-on-higher-dimensional-varieties/README.md)
 - [Root number of the −139 twist in the level-37 Fricke −1 case](minus-139-twist-negative-root-number.md)

@@ -1,5 +1,8 @@
 # Cut elimination for the classical sequent calculus
 
+Mathematics Subject Classification (MSC2020): 03F05.
+
+- [Cut elimination and normalisation: core results](cut-elimination-and-normalisation-core-results.md)
 - [A classical sequent calculus for first-order logic with cut](sequent.md)
 - [The cut-free sequent calculus for first-order logic](cut-free-sequent.md)
 - [Cut elimination for the classical sequent calculus with single-formula succedents](fol-cut-elimination.md)

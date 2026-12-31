@@ -4,4 +4,8 @@ Definitions and theorems inside the proposed frameworks of Chapter 31 of Penrose
 
 - [Supersymmetry and supergeometry](supersymmetry-and-supergeometry/README.md)
 - [Kaluza–Klein theory and higher-dimensional gravity](kaluza-klein-and-higher-dimensional-gravity/README.md)
+- [Compactification of extra dimensions in field theory](dimensional-compactification/README.md)
+- [Holographic duality](holographic-duality/README.md)
+- [String theory as a theory of gravity](strings-and-gravity/README.md)
+- [Supergravity](supergravity/README.md)
 - [String dynamics and holographic geometry](string-dynamics-and-holographic-geometry/README.md)

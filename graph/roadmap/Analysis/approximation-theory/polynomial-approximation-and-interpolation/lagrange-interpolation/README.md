@@ -1,5 +1,8 @@
 # Lagrange interpolation
 
+Mathematics Subject Classification (MSC2020): 41A05.
+
+- [Interpolation of functions in approximation theory: core results](interpolation-of-functions-core-results.md)
 - [Evaluated Lagrange basis polynomial](eval-basis.md)
 - [Lebesgue function](lebesgue-function.md)
 - [Lagrange interpolant](eval-interpolant.md)

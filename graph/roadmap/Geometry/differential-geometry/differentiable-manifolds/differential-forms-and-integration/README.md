@@ -2,6 +2,10 @@
 
 Differential forms on manifolds and up to a smooth boundary, orientations, integration of compactly supported forms, Stokes' theorem, de Rham cohomology, degree and periods.
 
+Mathematics Subject Classification (MSC2020): 58A10, 58C35.
+
+- [Lie derivatives, fibre integration and vector-valued differential forms: core results](lie-derivatives-fibre-integration-core-results.md)
+- [Stokes' theorem and densities on manifolds: core results](stokes-theorem-and-densities-core-results.md)
 - [Differential forms up to a smooth boundary](differential-forms-up-to-a-smooth-boundary/README.md)
 - [Local primitives of closed forms](local-primitives-of-closed-forms.md)
 - [Smooth primitives of a smooth family of exact one-forms](smooth-primitives-of-a-family-of-exact-one-forms.md)
@@ -9,6 +13,7 @@ Differential forms on manifolds and up to a smooth boundary, orientations, integ
 - [Stokes’ theorem on a manifold with smooth boundary](stokes-theorem-on-manifolds-with-boundary/README.md)
 - [Compactly supported forms and wedge duality](compactly-supported-forms-and-duality/README.md)
 - [Mapping degree by integration](mapping-degree-by-integration/README.md)
+- [Currents on manifolds](currents-on-manifolds/README.md)
 - [Periods of differential forms](periods-of-differential-forms/README.md)
 
 ## Sources

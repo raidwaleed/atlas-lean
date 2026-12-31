@@ -2,6 +2,9 @@
 
 General rectangular TE and TM waveguide mode families, nonexistence of hollow-guide TEM modes, resonant cavity eigenfrequencies and quality factor, and parallel-polarization Fresnel transmission.
 
+Mathematics Subject Classification (MSC2020): 78A50.
+
+- [Antennas and waveguides: core results](antennas-and-waveguides-core-results.md)
 - [TE and TM modes of a rectangular PEC waveguide and nonexistence of TEM modes](rectangular-waveguide-te-and-tm-modes.md)
 - [Eigenmodes and eigenfrequencies of a rectangular PEC resonant cavity](rectangular-pec-resonant-cavity-modes.md)
 - [Perturbative quality factor of a resonant cavity with conducting walls](cavity-quality-factor-from-wall-losses.md)

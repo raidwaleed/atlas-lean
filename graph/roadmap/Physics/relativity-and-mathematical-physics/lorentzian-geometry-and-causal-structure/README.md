@@ -1,5 +1,8 @@
 # Lorentzian geometry and causal structure
 
+Mathematics Subject Classification (MSC2020): 53B30.
+
+- [Local geometry of Lorentzian and indefinite metrics: core results](local-geometry-of-lorentzian-core-results.md)
 - [Lorentzian metric](lorentzian-metric.md)
 - [A Lorentzian metric is nondegenerate](nondegenerate.md)
 - [Spacetime](spacetime.md)

@@ -23,4 +23,6 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Worked capstone: wavefront sets and multiplication on the real line](wavefront-sets-worked-capstone/README.md)
 - [Fourier series of periodic distributions](fourier-series-of-periodic-distributions/README.md)
 - [Vector-valued tempered distributions](vector-valued-tempered-distributions/README.md)
+- [Calculus of distributions: products, convolution and regularisation](operations-on-generalised-functions/README.md)
+- [Generalised functions beyond Schwartz's theory](generalised-functions-beyond-schwartz/README.md)
 - [Sato hyperfunctions and frequency splitting](sato-hyperfunctions-and-frequency-splitting/README.md)

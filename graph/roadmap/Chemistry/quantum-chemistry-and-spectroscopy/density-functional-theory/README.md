@@ -2,6 +2,9 @@
 
 The Hohenberg–Kohn theorem, the constrained-search formulation, N-representability of densities, the Kohn–Sham equations, the Lieb–Oxford bound, Lieb's convex duality, fractional electron numbers and Janak's theorem.
 
+Mathematics Subject Classification (MSC2020): 82M36.
+
+- [Energy minimisation and numerical approximation of electron densities: core results](energy-minimisation-and-numerical-core-results.md)
 - [Many-body Schrödinger Hamiltonian](many-body-schrodinger-hamiltonian.md)
 - [Vanishing to infinite order](vanishing-to-infinite-order.md)
 - [Strong unique continuation](strong-unique-continuation.md)

@@ -10,6 +10,9 @@ estimate. Smooth muscle couples a latch-state kinetic model to the mechanics of 
 These pages state model definitions and the results proved about them, each with its hypotheses. Model predictions and
 numerical observations are not stated as general laws of physiology.
 
+Mathematics Subject Classification (MSC2020): 74L15.
+
+- [Tissue growth, residual stress and elastic deformation of arteries: core results](tissue-growth-residual-stress-core-results.md)
 - [Crossbridge kinetics](crossbridge-kinetics/README.md)
 - [Hill-type musculotendon models](hill-type-musculotendon-models/README.md)
 - [Fibre-reinforced hyperelasticity](fibre-reinforced-hyperelasticity/README.md)

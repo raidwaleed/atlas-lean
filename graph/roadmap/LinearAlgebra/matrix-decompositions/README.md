@@ -2,6 +2,9 @@
 
 Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, randomized low-rank approximation (the randomized range finder), and randomized methods for linear systems and traces (the randomized Kaczmarz method and trace estimation).
 
+Mathematics Subject Classification (MSC2020): 15A23.
+
+- [Matrix factorisations: core results](matrix-factorisations-core-results.md)
 - [Condition numbers of sign matrices](condition-numbers-of-sign-matrices/README.md)
 - [Iterative methods for linear systems](iterative-methods-for-linear-systems/README.md)
 - [Gaussian elimination and reduced row echelon form](gaussian-elimination-and-row-echelon-form/README.md)
@@ -22,6 +25,7 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Bounds on the optimal conditioning of sign matrices](sign-condition-number-exponent-upper/README.md)
 - [Factorization into two symmetric matrices](symmetric-factors/README.md)
 - [Upper Hessenberg matrices](upper-hessenberg-matrices/README.md)
+- [Solvability tests for linear systems over fields and commutative rings](systems-of-linear-equations/README.md)
 - [LDL factorization of a positive definite matrix](ldl-factorization-of-a-positive-definite-matrix/README.md)
 
 ## Related topics

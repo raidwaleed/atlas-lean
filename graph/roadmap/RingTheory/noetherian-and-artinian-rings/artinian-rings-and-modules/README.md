@@ -2,6 +2,10 @@
 
 Rings and modules satisfying the descending chain condition: Artinian modules and rings, the Akizuki–Hopkins theorem, finite length, and the decomposition of an Artinian ring as a finite product of Artinian local rings.
 
+Mathematics Subject Classification (MSC2020): 13E10, 16P20.
+
+- [Artinian commutative rings and finite-length modules: core results](artinian-commutative-rings-core-results.md)
+- [Artinian rings, their modules and nilpotent radicals: core results](artinian-rings-their-modules-core-results.md)
 - [Artinian ring](artinian-ring.md)
 - [Artinian module](artinian-module.md)
 - [A finite-dimensional algebra over a field is Artinian](finite-dimensional-algebra-artinian.md)

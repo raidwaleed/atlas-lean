@@ -1,5 +1,8 @@
 # Integer programming
 
+Mathematics Subject Classification (MSC2020): 90C10.
+
+- [Integer programming: core results](integer-programming-core-results.md)
 - [Mixed-integer linear models](mixed-integer-linear-models/README.md)
 - [Correctness of branch and bound and validity of Chvátal–Gomory cuts](branch-and-bound-and-chvatal-gomory-cuts.md)
 - [Time-indexed project schedules](time-indexed-project-schedules/README.md): [Binary start variables for project schedules](time-indexed-project-schedules/binary-start-formulation.md).

@@ -2,6 +2,9 @@
 
 Contracts for an agent whose effort the principal cannot observe: the classical results on informativeness, teams, the first-order approach and linear contracts; when the first-order approach to incentive compatibility is valid, how incentive compatibility looks when the agent controls the whole distribution of output, and how to give a team robust incentives. Algorithmic and combinatorial contract design, and the robustness of linear contracts, are under Game theory.
 
+Mathematics Subject Classification (MSC2020): 91B43.
+
+- [Principal–agent models: core results](principal-agent-models-core-results.md)
 - [Classical moral hazard and teams](classical-moral-hazard-and-teams/README.md)
 - [Linearized sufficient condition for global incentive compatibility](linearized-sufficient-condition-for-global-incentive-compatibility.md)
 - [Multiplicative separability iff incentives are ordered](multiplicative-separability-iff-incentives-are-ordered.md)

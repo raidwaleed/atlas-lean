@@ -2,6 +2,9 @@
 
 Ramanujan-type congruences, dissections and densities for partition functions and their variants (overpartitions, regular, cubic, core, colored, mex, designated-summand and smallest-part partitions), proved with q-series and eta quotients.
 
+Mathematics Subject Classification (MSC2020): 11P83.
+
+- [Partition congruences: core results](partition-congruences-core-results.md)
 - [(ℓ, k)-regular partitions](k-regular-partitions/README.md)
 - [Analogs of the 5-core partition function](analogs-of-the-5-core-partition-function/README.md)
 - [Generalized cubic partitions](generalized-cubic-partitions/README.md)

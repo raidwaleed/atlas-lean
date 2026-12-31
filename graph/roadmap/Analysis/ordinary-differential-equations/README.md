@@ -23,6 +23,8 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Nonresonant forced oscillator](exists-unique-periodic-solution-and-is-b.md)
 
 - [Variation of constants on a compact interval](variation-of-constants-on-a-compact-interval.md)
+- [Quadratures, comparison and equations with jumps, memory or noise](general-theory-and-special-classes/README.md)
+- [Phase portraits, periodic orbits and long-time behaviour](qualitative-theory/README.md)
 - [A flow that does not decrease an infinite measure has no compact set that absorbs every orbit](absorbing-sets-of-flows-that-do-not-decrease-a-measure.md)
 
 ## Logistic traveling-wave profiles

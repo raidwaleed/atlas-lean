@@ -1,4 +1,4 @@
-# Ideals, characters and automatic continuity of normed algebras
+# Structure, representations and involutions of normed algebras
 
 Algebras with a norm or a compatible topology, commutative or not, with or without an involution: ideals, representations, modules, functional calculi, automatic continuity, function algebras and radical algebras.
 

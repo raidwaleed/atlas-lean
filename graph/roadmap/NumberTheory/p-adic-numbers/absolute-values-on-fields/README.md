@@ -1,5 +1,8 @@
 # Absolute values on fields
 
+Mathematics Subject Classification (MSC2020): 12J05.
+
+- [Fields with an absolute value: core results](fields-with-an-absolute-value-core-results.md)
 - [Absolute values in positive characteristic are nonarchimedean](is-nonarchimedean-of-char-p.md)
 - [Absolute values on finite semirings are trivial](eq-one-of-ne-zero-of-finite.md)
 - [Topology induced by an absolute value](induced-topology.md)

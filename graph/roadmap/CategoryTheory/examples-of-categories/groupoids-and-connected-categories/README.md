@@ -2,6 +2,9 @@
 
 Groupoids, vertex groups and connected groupoids, groupoid completions of categories and path categories, subgroupoids, and connected categories and their components.
 
+Mathematics Subject Classification (MSC2020): 20L05.
+
+- [Groupoids: core results](groupoids-core-results.md)
 - [Connected groupoids are equivalent to their automorphism groups](connected-groupoid-equivalent-to-automorphism-group.md)
 - [Groupoid](groupoid.md)
 - [Inversion identifies a groupoid with its opposite](inversion-equivalence.md)

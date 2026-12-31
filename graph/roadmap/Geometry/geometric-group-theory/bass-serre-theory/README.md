@@ -2,6 +2,9 @@
 
 Serre graphs and inversion-free actions on trees, graphs of groups, path groups and fundamental groups, independence of spanning tree and basepoint, the Higgins–Serre normal form, the Bass–Serre universal covering tree, amalgam and HNN tree characterizations, the Fundamental Theorem of Bass–Serre theory, tree automorphism classification, Serre's fixed-point lemma and Property (FA), the Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh, and the modular group $\mathrm{PSL}_2(\mathbb{Z})$ tree splitting.
 
+Mathematics Subject Classification (MSC2020): 20E08.
+
+- [Tree automorphisms, fixed points and group splittings: core results](tree-automorphisms-fixed-points-core-results.md)
 - [Serre graphs and inversion-free group actions on trees](serre-graph-and-inversion-free-action.md)
 - [Graph of groups](graph-of-groups.md)
 - [Path group and reduced paths of a graph of groups](path-group-of-graph-of-groups.md)

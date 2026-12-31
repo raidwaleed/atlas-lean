@@ -1,5 +1,8 @@
 # Sampled-data systems
 
+Mathematics Subject Classification (MSC2020): 93C57.
+
+- [Sampled-data systems: core results](sampled-data-systems-core-results.md)
 - [Circle diffusions from one reversible transition](circle-diffusions-from-one-reversible-transition.md)
 - [Stationary whitening for Gaussian embeddings with possibly singular noise](stationary-whitening-for-gaussian-embeddings-with-possibly-singular-noise.md)
 - [All dissipative real logarithms in dimension two and every finite branch count](all-dissipative-real-logarithms-in-dimension-two-and-every-finite-branch-count.md)

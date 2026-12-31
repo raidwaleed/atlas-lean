@@ -2,6 +2,9 @@
 
 Multilinear and alternating maps, tensor products of modules and of families of modules, tensor, symmetric and exterior powers and algebras, and Clifford algebras with their spin groups. Bilinear and quadratic forms have their own field.
 
+Mathematics Subject Classification (MSC2020): 15A69.
+
+- [Tensor rank, orthogonal decompositions and higher-order eigenvectors: core results](tensor-rank-orthogonal-core-results.md)
 - [Exterior powers, exterior algebras and alternating maps](exterior-powers-exterior-algebras-and-alternating-maps/README.md)
 - [Base change and Hom comparisons for tensor products](base-change-and-hom-comparisons-for-tensor-products/README.md)
 - [Bilinear maps](bilinear-maps/README.md)

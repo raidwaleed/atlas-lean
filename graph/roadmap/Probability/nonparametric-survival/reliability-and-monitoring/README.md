@@ -1,5 +1,9 @@
 # Reliability and monitoring
 
+Mathematics Subject Classification (MSC2020): 62N05, 90B25.
+
+- [Coherent systems, ageing distributions and life tests: core results](coherent-systems-ageing-core-results.md)
+- [System failure probabilities and the costs of inspection and replacement: core results](system-failure-probabilities-core-results.md)
 - [Monte Carlo estimate of a failure probability](monte-carlo-estimate-of-a-failure-probability.md)
 - [Reliability indices and design points](reliability-indices-and-design-points.md)
 - [The least-probability supporting half-space for a standardized failure region](the-least-probability-supporting-half-space-for-a-standardized-failure-region.md)

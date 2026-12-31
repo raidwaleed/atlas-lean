@@ -2,6 +2,9 @@
 
 Sets and their operations, images and preimages, products, disjoint unions, quotients, functions, bijections, partial maps, relations and countability. Finite subsets and cardinal numbers have separate fields.
 
+Mathematics Subject Classification (MSC2020): 03E20.
+
+- [Cardinal division without choice and decompositions of Cartesian powers: core results](cardinal-division-without-choice-core-results.md)
 - [Functions, composition and inverses](functions-composition-and-inverses/README.md)
 - [Binary relations as sets of pairs](binary-relations-as-sets-of-pairs/README.md)
 - [Axiom of choice and its equivalents](axiom-of-choice/README.md)

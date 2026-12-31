@@ -2,6 +2,9 @@
 
 Infinite-volume states of the Ising model and its phase transition: weak limits of box measures and the DLR condition, translation invariance, ergodicity and extremality of the plus state, spontaneous magnetization and the critical temperature, and Peierls' contour argument for long-range order.
 
+Mathematics Subject Classification (MSC2020): 82B26.
+
+- [Equilibrium phase transitions and coexistence: core results](equilibrium-phase-transitions-core-results.md)
 - [DLR states of the Ising model](dlr-states-of-the-ising-model/README.md)
 - [Peierls argument for the Ising model](peierls-argument-for-the-ising-model/README.md)
 - [Translation invariance and ergodicity of the plus state](translation-invariance-and-ergodicity-of-the-plu/README.md)

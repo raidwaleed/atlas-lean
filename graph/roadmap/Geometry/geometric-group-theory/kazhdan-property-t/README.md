@@ -2,6 +2,9 @@
 
 The pages cover almost-invariant vectors, relative property (T), fixed points of continuous affine isometric actions on real Hilbert spaces and examples from lattices and Lie groups.
 
+Mathematics Subject Classification (MSC2020): 22D55.
+
+- [Spectral gap tests for property (T) and proper affine actions on Hilbert space: core results](spectral-gap-tests-for-property-t-core-results.md)
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
 - [Characterisations of Kazhdan's property (T) for locally compact groups](has-property-t-spec.md)
 - [Locally compact groups with property (T) are compactly generated](property-t-groups-are-compactly-generated.md)

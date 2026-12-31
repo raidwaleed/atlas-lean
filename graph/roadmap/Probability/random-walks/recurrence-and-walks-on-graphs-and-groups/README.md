@@ -2,6 +2,9 @@
 
 Recurrence criteria and Green sums of lattice walks, return probabilities, hitting and cover times of walks on graphs (Eulerian and Ramanujan graphs among them), and random walks on finite, Cayley and compact groups.
 
+Mathematics Subject Classification (MSC2020): 05C81.
+
+- [Hitting times, cover times and spanning trees from random walks: core results](hitting-times-cover-times-core-results.md)
 - [Random products in compact groups](random-products-in-compact-groups/README.md)
 - [Return probabilities of random walks on Cayley graphs](return-probabilities-of-random-walks-on-cayley-g/README.md)
 - [Cover times of random walks on graphs](cover-times-of-random-walks-on-graphs/README.md)

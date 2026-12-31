@@ -7,6 +7,9 @@ that every S-polynomial reduces to zero, turns this into an algorithm. For the l
 Gröbner basis contains Gröbner bases of all elimination ideals, which is how Gröbner bases eliminate
 variables.
 
+Mathematics Subject Classification (MSC2020): 13P10.
+
+- [Gröbner and related bases for ideals and modules: core results](grobner-and-related-bases-core-results.md)
 - [Monomial ideals](monomial-ideals/README.md)
 - [Gröbner basis](is-groebner-basis.md)
 - [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)

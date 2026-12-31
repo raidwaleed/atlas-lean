@@ -1,5 +1,8 @@
 # Elliptic functions
 
+Mathematics Subject Classification (MSC2020): 33E05.
+
+- [Elliptic integrals, Jacobi's and Weierstrass's elliptic functions: core results](elliptic-integrals-jacobi-s-core-results.md)
 - [Lattice-periodic functions](is-lattice-periodic.md)
 - [Elliptic functions](is-elliptic-function.md)
 - [Abel's theorem on a complex torus](abel-s-theorem-on-a-complex-torus/README.md)

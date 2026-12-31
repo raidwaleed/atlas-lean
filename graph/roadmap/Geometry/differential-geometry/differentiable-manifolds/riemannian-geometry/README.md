@@ -2,6 +2,9 @@
 
 Manifolds with smoothly varying inner products on tangent spaces: connections, curvature, geodesics, differential operators and rigidity theorems.
 
+Mathematics Subject Classification (MSC2020): 53C20.
+
+- [Global Riemannian geometry: core results](global-riemannian-geometry-core-results.md)
 - [Riemannian manifolds: distance as infimum of path lengths](riemannian-distance-and-lengths-of-curves/README.md)
 - [Conformal classes of Riemannian metrics](conformal-classes-of-riemannian-metrics/README.md)
 - [Conformal group](conformal-group/README.md)
@@ -22,6 +25,8 @@ Manifolds with smoothly varying inner products on tangent spaces: connections, c
 - [Sphere theorem](sphere-theorem/README.md)
 - [The unit tangent bundle](the-unit-tangent-bundle/README.md)
 
+- [Riemannian geometry in the large](global-riemannian-geometry/README.md)
+- [Geometric evolution equations](geometric-flows/README.md)
 - [Hyperboloidal end replacement](hyperboloidal-end-replacement/README.md)
 
 ## Sources

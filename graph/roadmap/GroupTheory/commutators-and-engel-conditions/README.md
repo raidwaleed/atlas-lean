@@ -2,6 +2,9 @@
 
 Commutator calculus and nilpotency in (often infinite) groups: basic commutators, Engel elements, locally nilpotent and hypercentral groups, metabelian and polycyclic groups, localization of nilpotent groups, commutator width and length, word maps and their images, and local word identities.
 
+Mathematics Subject Classification (MSC2020): 20F12.
+
+- [Hall collection, basic commutators and commutator width in groups: core results](hall-collection-basic-commutators-core-results.md)
 - [Basic commutators](basic-commutators/README.md)
 - [Commutator power identities](commutator-power-identities/README.md)
 - [Commutator width](commutator-width/README.md)

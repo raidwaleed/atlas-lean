@@ -25,4 +25,5 @@ Diophantine m-tuples, Erdős–Straus problem, Egyptian fraction representations
 - [Consecutive telescoping expansions](card-consecutive-reciprocal-intervals.md)
 - [Mordell's sufficient condition modulo 840](erdos-straus-of-mod-840.md)
 
+- [Egyptian fractions](egyptian-fraction-expansions/README.md)
 - [Triples of reciprocal integers with sum above one](triples-of-reciprocal-integers-with-sum-above-on/README.md)

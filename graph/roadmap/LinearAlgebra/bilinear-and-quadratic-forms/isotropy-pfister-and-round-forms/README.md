@@ -2,6 +2,9 @@
 
 Isotropic and anisotropic quadratic forms over a field, totally isotropic subspaces, quasi-Pfister forms with their isotropic subspaces and successor decompositions, and round forms.
 
+Mathematics Subject Classification (MSC2020): 11E04.
+
+- [Isometry extension, anisotropy and invariants of quadratic forms: core results](isometry-extension-anisotropy-core-results.md)
 - [Isotropic quadratic forms over a field](isotropic-quadratic-forms-over-a-field/README.md)
 - [Quasi-Pfister forms](quasi-pfister-forms/README.md)
 - [Quasi-Pfister isotropic subspaces](quasi-pfister-isotropic-subspaces/README.md)

@@ -2,6 +2,9 @@
 
 A kernel assigns a measure to each input so that the mass of each measurable event is a measurable function of the input. Composition averages successive transitions, while disintegration starts with a joint measure and recovers conditional transitions.
 
+Mathematics Subject Classification (MSC2020): 60A10.
+
+- [Measure theory of probability spaces and kernels: core results](measure-theory-of-probability-core-results.md)
 - [The category of Markov kernels](the-category-of-markov-kernels/README.md)
 - [The integral formula for kernel composition](the-integral-formula-for-kernel-composition/README.md)
 - [Joint kernels from sequential transitions](joint-kernels-from-sequential-transitions/README.md)
@@ -19,4 +22,5 @@ A kernel assigns a measure to each input so that the mass of each measurable eve
 - [Kernels of deterministic maps](kernels-of-deterministic-maps/README.md)
 - [Proper kernels](proper-kernels/README.md)
 - [Product measures from parallel kernels](product-measures-from-parallel-kernels/README.md)
+- [Conditional measures on fibres of maps and measurable partitions](disintegration-and-integration-of-families/README.md)
 - [Randomization representation of Markov kernels](randomization-representation-of-markov-kernels/README.md)

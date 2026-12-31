@@ -2,6 +2,9 @@
 
 Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's formula, discrete Jordan curve and turning-number theorems, and the theory of graph minors.
 
+Mathematics Subject Classification (MSC2020): 05C10.
+
+- [Planarity tests, crossing numbers and graph embeddings on surfaces: core results](planarity-tests-crossing-numbers-core-results.md)
 - [Jordan curves and boundary contours in the square lattice](square-lattice-jordan-curves/README.md)
 - [Euler's formula and cycle rank](euler-s-formula-and-cycle-rank/README.md)
 - [Euler's formula for connected plane graphs](euler-s-formula-for-connected-plane-graphs.md)

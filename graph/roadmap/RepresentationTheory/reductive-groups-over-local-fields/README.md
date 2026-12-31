@@ -2,6 +2,10 @@
 
 Reductive groups over archimedean and non-archimedean local fields and their representations: structure theory (parabolic subgroups and their Langlands decompositions, Cartan, Iwasawa and Bruhat decompositions, symmetric spaces of real groups, Bruhat–Tits buildings, parahoric subgroups and Moy–Prasad filtrations, dual and L-groups); smooth and admissible representations of p-adic groups (parabolic induction and Jacquet modules, cuspidal, square-integrable and tempered representations, the Bernstein–Zelevinsky and Zelevinsky classifications for GL(n), Iwahori-fixed vectors and depth); admissible representations, Harish-Chandra modules and smooth globalizations of real reductive groups such as U(p, q), with their discrete series; and the classical and p-adic local Langlands correspondences. Representations of compact and general topological groups and of Lie algebras, and Schur–Weyl duality, are under representations of topological and Lie groups; the Weil representation and the theta correspondence, local and global, are under automorphic forms and representations.
 
+Mathematics Subject Classification (MSC2020): 20G25, 22E50.
+
+- [Compact subgroups, buildings and integral models of p-adic groups: core results](compact-subgroups-buildings-core-results.md)
+- [Parabolic induction, supercuspidals and types for reductive p-adic groups: core results](parabolic-induction-supercuspidals-core-results.md)
 - [Smooth representations of p-adic reductive groups](representations-of-p-adic-reductive-groups/README.md)
 - [Representations of p-adic GLₙ and the local Langlands correspondence](representations-of-p-adic-gl-n/README.md)
 - [Partial local Langlands correspondence for GLₙ over completions of number fields](partial-local-langlands-correspondence-for-gl-n.md)
@@ -24,4 +28,7 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Local Arthur parameters for quasi-split unitary groups](local-arthur-parameters-for-quasi-split-unitary-groups.md)
 - [Induction of local Arthur packets for unitary groups](induction-of-local-arthur-packets-for-unitary-groups.md)
 - [Pairing for induced local Arthur packets of unitary groups](pairing-for-induced-local-arthur-packets-of-unitary-groups.md)
+- [Local Langlands correspondence](local-langlands-correspondence/README.md)
+- [Orbital integrals, character expansions and Plancherel measure on p-adic groups](harmonic-analysis-on-p-adic-groups/README.md)
+- [Harish-Chandra characters, intertwining integrals and matrix coefficients](analytic-representation-theory-of-real-groups/README.md)
 - [Maximal compact subgroups meet every component of the real points of a connected reductive group](maximal-compact-meets-real-components.md)

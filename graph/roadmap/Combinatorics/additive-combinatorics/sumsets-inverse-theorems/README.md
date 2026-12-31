@@ -2,6 +2,9 @@
 
 Size and structure of A+B, hA and restricted or signed sumsets: Cauchy–Davenport and Vosper, Freiman-type, Balog–Szemerédi–Gowers and polynomial Freiman–Ruzsa theorems, small doubling, sums of dilates, h-fold sumsets with distinct terms, rectification, sets determined by k-sums, max-min (lunar) decompositions, and sum-product and product-set growth.
 
+Mathematics Subject Classification (MSC2020): 11P70.
+
+- [Inverse problems for sumsets: core results](inverse-problems-for-sumsets-core-results.md)
 - [Difference sets of full-dimensional lattice sets](difference-sets-of-full-dimensional-lattice-sets/README.md)
 - [Distinct consecutive sums](distinct-consecutive-sums/README.md)
 - [Explicit sum-product expanders over prime fields](explicit-sum-product-expanders-over-prime-fields/README.md)

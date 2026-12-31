@@ -4,6 +4,9 @@ Density versions: Szemerédi's and Roth's theorems and Roth-number bounds, Gower
 
 The eight pages below from "The signed square-difference functional" to "Power decay of the signed square-difference functional" state, as claims, the definitions and intermediate estimates of an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026; unrefereed (not read; unverified)); "A fixed power bound for square-difference-free sets" states Bloom and Maynard's open question, for which that preprint claims a proof.
 
+Mathematics Subject Classification (MSC2020): 11B25.
+
+- [Arithmetic progressions in sets of integers: core results](arithmetic-progressions-in-sets-core-results.md)
 - [Arithmetic progressions and progression-free sets](arithmetic-progressions-and-progression-free-set/README.md)
 - [Roth numbers and three-term progressions](roth-numbers-and-three-term-progressions/README.md)
 - [Furstenberg–Sárközy theorem](furstenberg-s-rk-zy-theorem/README.md)

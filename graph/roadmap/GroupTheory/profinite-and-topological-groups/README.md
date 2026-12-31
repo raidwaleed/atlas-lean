@@ -2,6 +2,9 @@
 
 Groups with topology or approximated by finite quotients: profinite and pro-p groups, residual finiteness and separability, profinite rigidity, Golod–Shafarevich inequality, just-infinite groups, totally disconnected locally compact groups, group topologies, Lie groups and their dense subgroups.
 
+Mathematics Subject Classification (MSC2020): 20E18.
+
+- [Sylow theory, generators and cohomological dimension of profinite groups: core results](sylow-theory-generators-core-results.md)
 - [Arcwise connectedness of metric groups](arcwise-connectedness-of-metric-groups/README.md)
 - [Boundedness properties of topological groups](boundedness-properties-of-topological-groups/README.md)
 - [Compact periodic groups](compact-periodic-groups/README.md)
@@ -29,4 +32,5 @@ Groups with topology or approximated by finite quotients: profinite and pro-p gr
 - [Profinite groups and residual finiteness](profinite-groups-and-residual-finiteness/README.md)
 - [Kourovka 15.92: residually alternating triangle groups (2, 3, n)](kourovka15-problem92/README.md)
 - [Kourovka 9.47: spaces of closed non-compact subgroups](kourovka9-problem47/README.md)
+- [Locally compact groups](locally-compact-groups/README.md)
 - [Simple discrete modules over pro-p groups](simple-modules-pro-pgroup/README.md)

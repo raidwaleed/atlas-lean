@@ -28,4 +28,6 @@ finite-dimensional real division algebras and Jacobson's commutativity theorem.
 - [Finite sums and products](big-operators/README.md)
 - [Star rings and involutions](star-structures/README.md)
 - [Modules over rings](modules/README.md)
+- [Universal algebra](universal-algebra/README.md)
+- [Algebraic K-theory](k-theory/README.md)
 - [Divisibility and greatest common divisors](divisibility-and-gcd/README.md)

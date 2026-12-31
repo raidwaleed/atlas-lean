@@ -1,5 +1,8 @@
 # Jacobian conjecture and polynomial automorphisms
 
+Mathematics Subject Classification (MSC2020): 14R15.
+
+- [The Jacobian conjecture: core results](the-jacobian-conjecture-core-results.md)
 - [Jacobian minors and square-free elements](jacobian-minors-and-square-free-elements/README.md)
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Polynomial quasi-translations](polynomial-quasi-translations/README.md)

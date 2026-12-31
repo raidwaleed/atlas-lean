@@ -2,6 +2,9 @@
 
 Principal bundles and connections, curvature two-forms and the Bianchi identity, Ad-invariant polynomials, the Chern–Weil homomorphism, Chern, Pontryagin, and Euler classes in de Rham cohomology, and the Gauss–Bonnet–Chern theorem.
 
+Mathematics Subject Classification (MSC2020): 57R20.
+
+- [Stiefel–Whitney classes, genera and the Hirzebruch signature formula: core results](stiefel-whitney-classes-genera-core-results.md)
 - [Principal G-bundle and connection one-form](principal-bundle-and-connection-form.md)
 - [Curvature two-form and Bianchi identity of a bundle connection](curvature-two-form-and-bianchi-identity.md)
 - [Ad-invariant polynomials on a Lie algebra](invariant-polynomials-on-lie-algebras.md)

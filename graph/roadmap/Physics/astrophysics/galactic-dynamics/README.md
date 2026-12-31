@@ -2,6 +2,9 @@
 
 Gravitational fields and equilibria of galaxies: rotation curves of spherical and disk mass models, the Jeans equations of collisionless systems, and gravitational instability.
 
+Mathematics Subject Classification (MSC2020): 85A05.
+
+- [Phase-space equilibria, dynamical friction and disc stability: core results](phase-space-equilibria-dynamical-core-results.md)
 - [Gravitational field and circular velocity of a spherical mass distribution](circular-velocity-of-a-spherical-mass-distribution.md)
 - [A spherical system has a flat rotation curve exactly when its density falls as the inverse square of radius](flat-rotation-curve-and-the-singular-isothermal-sphere.md)
 - [The potential and circular velocity of a razor-thin axisymmetric disk through the Hankel transform](razor-thin-disk-potential.md)

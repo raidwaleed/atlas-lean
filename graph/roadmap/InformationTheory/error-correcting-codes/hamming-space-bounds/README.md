@@ -2,6 +2,9 @@
 
 Bounds on codes from the geometry of Hamming space: size bounds and their asymptotics, linear programming bounds, spherical embeddings, close pairs and triangles in Hamming graphs, weight spectra of random codes, ranks of perturbed identities.
 
+Mathematics Subject Classification (MSC2020): 94B65.
+
+- [Maximum code size at a prescribed minimum distance: core results](maximum-code-size-at-a-prescribed-core-results.md)
 - [Bounds on code size](bounds-on-code-size/README.md)
 - [Delsarte's Linear Programming Bound and the MRRW Bounds](delsarte-linear-programming-bounds/README.md)
 - [Asymptotic bounds and existence of linear codes](asymptotic-bounds-and-linear-code-existence/README.md)

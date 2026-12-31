@@ -2,6 +2,9 @@
 
 Strong-operator closures, commutants and the bicommutant theorem, Kaplansky density, generated von Neumann algebras, the bidual of B(H), finite von Neumann algebras and free group factors.
 
+Mathematics Subject Classification (MSC2020): 46L10.
+
+- [Von Neumann algebras: core results](von-neumann-algebras-core-results.md)
 - [Concrete von Neumann algebras](concrete-von-neumann-algebras/README.md)
 - [Fuglede–Putnam theorem](fuglede-putnam-theorem/README.md)
 - [Kaplansky density theorem](kaplansky-density-theorem/README.md)
@@ -23,4 +26,8 @@ Strong-operator closures, commutants and the bicommutant theorem, Kaplansky dens
 - [Near-identity unitary conjugacy when one von Neumann algebra is amenable](amenable-kadison-kastler-conjugacy.md)
 - [Bounded Hochschild cohomology with self coefficients](bounded-hochschild-cohomology-with-self-coefficients.md)
 - [Joint tracial continuity of scalar matrix coefficients of separately normal multilinear maps](joint-tracial-continuity-of-multilinear-matrix-coefficients.md)
+- [Hyperfiniteness and modular invariants of von Neumann factors](classification-of-factors/README.md)
+- [Subfactors of von Neumann algebras and their classification](subfactors/README.md)
+- [Noncommutative measure theory](noncommutative-measure-theory/README.md)
+- [Duality, convexity and martingale inequalities for measurable operators](noncommutative-lp-spaces/README.md)
 - [Vanishing of bounded Hochschild cohomology for property Γ factors](property-gamma-bounded-hochschild-vanishing.md)

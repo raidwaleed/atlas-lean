@@ -2,6 +2,9 @@
 
 How subgroups sit inside a group: subnormal, permutable, propermutable, pronormal, polynormal and paranormal subgroups, maximal subgroups and their conjugates, intersections of conjugates of nilpotent subgroups and injectors with the Fitting subgroup, centralizer lattices and complemented subgroup lattices.
 
+Mathematics Subject Classification (MSC2020): 20E15.
+
+- [Subnormality, joins and bounded defect in infinite and finite groups: core results](subnormality-joins-and-bounded-core-results.md)
 - [Abelian subgroups inside proper normal subgroups](abelian-subgroups-inside-proper-normal-subgroups/README.md)
 - [Block lattices of groups](block-lattices-of-groups/README.md)
 - [Conjugacy of maximal subgroups](conjugacy-of-maximal-subgroups/README.md)

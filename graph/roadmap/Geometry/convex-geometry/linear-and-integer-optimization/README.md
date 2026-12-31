@@ -11,4 +11,8 @@ Linear and integer programming, duality and polyhedra.
 - [Linear programming integrality](exists-int-vec-of-basic-feasible.md)
 - [Linear-programming optimality certificate](feasible-pair-equal-objectives-optimal.md)
 - [Linear programming duality in mixed form](mixed-form-duality/README.md)
+- [Decomposition methods for large optimization problems](decomposition-of-large-problems/README.md)
+- [Transportation problems and special linear programs](transportation-and-special-linear-programs/README.md)
+- [Boolean programming and pseudo-Boolean optimization](boolean-programming/README.md)
+- [Combinatorial optimization](combinatorial-optimization/README.md)
 - [Soundness of Farkas certificates](farkas-infeasible.md)

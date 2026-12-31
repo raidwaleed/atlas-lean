@@ -2,6 +2,10 @@
 
 Two power tests play different roles. In an integral extension, one tests whether an element whose square and cube lie in the base must already belong to it. Inside a single ring, Swan’s test asks whether a compatible pair is the square and cube of one element. The equal-values example at the end separates seminormality from normality for a domain.
 
+Mathematics Subject Classification (MSC2020): 13F45.
+
+- [Seminormal rings: core results](seminormal-rings-core-results.md)
+
 ## Subintegral and seminormal extensions
 
 - [Subintegral extension of rings](subintegral.md)

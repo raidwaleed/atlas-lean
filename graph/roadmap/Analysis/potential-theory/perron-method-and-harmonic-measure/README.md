@@ -1,5 +1,8 @@
 # Perron method and harmonic measure
 
+Mathematics Subject Classification (MSC2020): 31B20.
+
+- [Boundary data and inverse problems in higher-dimensional potential theory: core results](boundary-data-and-inverse-problems-core-results.md)
 - [Exact ratio and consistency test for blind disk profiles](exact-ratio-and-consistency-test-for-blind-disk-profiles.md)
 - [Sharp angular registration stability from two or three labeled poles](sharp-angular-registration-stability-from-two-or-three-labeled-poles.md)
 - [Sharp radial bounds for disc temperatures](sharp-radial-bounds-for-disc-temperatures.md)

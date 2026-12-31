@@ -2,6 +2,9 @@
 
 Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, wave mechanics in electromagnetic potentials, the symmetrized and antisymmetrized states of identical particles, and exactly solvable models such as the particle in a box and the harmonic oscillator. Canonical quantization, the relativistic Dirac electron, thermal statistics and exchange energies of identical particles, and topological phases of potentials are under Quantum theory and particle statistics; quantum chemistry is under Chemistry and quantum information under Quantum Information.
 
+Mathematics Subject Classification (MSC2020): 81Q05.
+
+- [Bound states and relativistic wave functions in external fields: core results](bound-states-and-relativistic-wave-core-results.md)
 - [Harmonic oscillator eigenstates](harmonic-oscillator-eigenstates/README.md)
 - [Particle in a box and one-dimensional models](particle-in-a-box-and-one-dimensional-models/README.md)
 - [Postulates of finite-dimensional quantum mechanics](postulates-of-finite-dimensional-quantum-mechani/README.md)
@@ -30,4 +33,5 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Electronic models in solids](electronic-models-in-solids/README.md)
 - [Finite fermionic Fock space](finite-fermionic-fock-space/README.md)
 - [Stability of matter and Coulomb spectra](stability-of-matter-and-coulomb-spectra/README.md)
+- [Many-body electron systems](many-body-electron-systems/README.md)
 - [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)

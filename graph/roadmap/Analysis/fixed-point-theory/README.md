@@ -2,6 +2,9 @@
 
 Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–Kirk theorem and Kirk's normal structure, Markov–Kakutani, Browder's demiclosedness principle, maps with contracting iterates.
 
+Mathematics Subject Classification (MSC2020): 47H10.
+
+- [Fixed-point theorems for nonlinear maps: core results](fixed-point-theorems-for-nonlinear-core-results.md)
 - [Banach contraction principle](banach-contraction-principle/README.md)
 - [Browder's demiclosedness principle](browder-s-demiclosedness-principle/README.md)
 - [Browder–Göhde–Kirk fixed-point theorem](browder-g-hde-kirk-fixed-point-theorem/README.md)
@@ -11,6 +14,8 @@ Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–
 - [Markov–Kakutani fixed-point theorem](markov-kakutani-common-fixed-point.md)
 - [Fixed points by finite-dimensional approximation](fixed-points-by-finite-dimensional-approximation/README.md)
 - [Fixed points of nonexpansive maps in real reflexive Banach spaces](nonexpansive-fixed-point-in-reflexive-banach-spaces.md)
+- [Nonexpansive and contraction-type maps](nonexpansive-and-contraction-type-maps/README.md)
+- [Fixed points and coincidences of maps of spaces](fixed-points-in-metric-and-topological-spaces/README.md)
 - [Radii-polynomial methods and computer-assisted proofs for nonlinear PDEs](radii-polynomial-and-pde-cap/README.md)
 
 ## Fixed points of flows

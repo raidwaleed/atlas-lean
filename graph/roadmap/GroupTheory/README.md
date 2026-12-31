@@ -117,4 +117,5 @@ Frobenius groups to highly homogeneous and cofinitary groups on infinite sets, a
 - [Group extensions and cohomology](extensions-and-cohomology/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
 - [Groups, subgroups and quotients](group-basics/README.md)
+- [Soluble and nilpotent groups, chain conditions and subgroup growth](structure-theory/README.md)
 - [Semigroups and monoids](semigroups-and-monoids/README.md)

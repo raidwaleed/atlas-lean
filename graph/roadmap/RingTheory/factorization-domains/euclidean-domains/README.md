@@ -5,6 +5,11 @@ constraint on ideals: in a Euclidean domain one element suffices to generate eac
 In a principal ideal domain, gcds are realized as linear combinations, and factorizations
 into irreducibles are unique up to order and unit factors.
 
+Mathematics Subject Classification (MSC2020): 13F07.
+
+- [Euclidean rings and generalised division algorithms: core results](euclidean-rings-and-generalised-core-results.md)
+- [Principal ideal rings](principal-ideal-rings/README.md)
+
 ## Euclidean division
 
 - [A natural-number Euclidean function on an integral domain](euclidean-division.md)

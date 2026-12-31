@@ -2,6 +2,9 @@
 
 ℓ^p and c₀: duality, Schauder bases, compactness criteria, Schur and Rosenthal ℓ¹ theorems, Pitt's theorem, quotients of ℓ¹, finite ℓ^p geometry, convolution on ℓ^p(ℤ).
 
+Mathematics Subject Classification (MSC2020): 46B45.
+
+- [Banach sequence spaces: core results](banach-sequence-spaces-core-results.md)
 - [Membership in an ℓᵖ space](membership-in-an-space/README.md)
 - [The ℓᵖ distance on finitely supported functions](the-distance-on-finitely-supported-functions/README.md)
 - [Duals of ℓ^p and c₀](duals-of-p-and-c/README.md)

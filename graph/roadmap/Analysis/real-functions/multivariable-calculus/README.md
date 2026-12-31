@@ -18,4 +18,7 @@ Functions on R^n: partial derivatives and the symmetry of mixed partials, gradie
 - [Integration in several variables](integration-in-several-variables/README.md)
 - [Path independence of line integrals and potentials](path-independence/README.md)
 - [Derivative of a quadratic form along a curve](quadratic-derivative/README.md)
+- [Vector calculus](vector-calculus/README.md)
+- [Integral theorems of vector analysis](integral-theorems-of-vector-analysis/README.md)
+- [Hölder and Zygmund regularity, finite differences and Whitney extension](smoothness-classes-in-several-variables/README.md)
 - [Almost everywhere differentiability within a set](almost-everywhere-differentiability-within-a-set.md)

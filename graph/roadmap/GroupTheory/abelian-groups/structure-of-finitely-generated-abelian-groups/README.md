@@ -1,5 +1,8 @@
 # Structure of finitely generated abelian groups
 
+Mathematics Subject Classification (MSC2020): 20K01.
+
+- [Finite abelian groups: core results](finite-abelian-groups-core-results.md)
 - [Element orders and cyclic factors in finite products](element-orders-and-cyclic-factors/README.md)
 - [Uniqueness of elementary divisors](elementary-divisors-unique.md)
 - [Torsion subgroup of a finitely generated abelian group is finitely generated](fg-torsion.md)

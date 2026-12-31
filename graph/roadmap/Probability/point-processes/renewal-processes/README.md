@@ -2,6 +2,9 @@
 
 Point processes with i.i.d. interarrival times: the elementary renewal theorem and the renewal-reward theorem for long-run rates.
 
+Mathematics Subject Classification (MSC2020): 60K05.
+
+- [Renewal theory: core results](renewal-theory-core-results.md)
 - [Renewal processes](renewal-processes.md)
 - [Elementary renewal theorem](elementary-renewal-theorem.md)
 - [Renewal-reward theorem](renewal-reward-theorem.md)

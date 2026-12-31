@@ -2,6 +2,10 @@
 
 Transcendental methods for complex algebraic varieties: the complex analytic space of a scheme, GAGA and coherent analytic cohomology, algebraic and holomorphic de Rham cohomology, Hodge structures on the cohomology of smooth proper varieties, limits of variations of Hodge structure and Hodge modules on curves, lattices and periods of K3 surfaces and hyperkähler manifolds, flat bundles and their monodromy, and nonabelian Hodge theory. Complex manifolds as such are under complex and symplectic geometry.
 
+Mathematics Subject Classification (MSC2020): 14C30, 32J25.
+
+- [Hodge classes, algebraic cycles and Mumford–Tate groups: core results](hodge-classes-algebraic-cycles-core-results.md)
+- [Hodge theory and other analytic methods for projective varieties: core results](hodge-theory-and-other-analytic-core-results.md)
 - [Constant coefficients in Deligne lattice coordinates](constant-coefficients-in-deligne-lattice-coordin/README.md)
 - [Kähler manifolds and Hodge decomposition](kahler-hodge-theory/README.md)
 - [Algebraic cycles, Lefschetz theorems, and standard conjectures](algebraic-cycles-and-lefschetz/README.md)
@@ -20,4 +24,8 @@ Transcendental methods for complex algebraic varieties: the complex analytic spa
 - [Betti and de Rham cohomology of a complex manifold with its Hodge filtration](hodge-realization/README.md)
 - [Holomorphic de Rham complex and its brutal Hodge filtration](holomorphic-de-rham/README.md)
 - [Schmid's limiting mixed Hodge structure for a unipotent one-variable variation](limiting-mixed-hodge-structures/README.md)
+- [Torelli theorems and recovery of varieties from their periods](torelli-problems/README.md)
+- [Differential forms on varieties, de Rham comparison and Gauss–Manin connections](algebraic-de-rham-cohomology/README.md)
+- [Deligne cycle classes, regulators and unramified cohomology of varieties](deligne-and-intersection-cohomology/README.md)
+- [Topology of algebraic varieties](topology-of-algebraic-varieties/README.md)
 - [Right D-modules with Hodge and weight filtrations](right-filtered-weight-modules/README.md)

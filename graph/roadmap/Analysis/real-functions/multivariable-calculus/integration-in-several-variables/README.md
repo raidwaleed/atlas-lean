@@ -2,6 +2,9 @@
 
 Multiple integrals, line integrals of differential forms and integral theorems in several variables: changes of variables for an injective differentiable map and to spherical coordinates, the length of a curve as the integral of its speed, Green's theorem, the divergence theorem on a bounded domain in $\mathbb R^3$ with $C^1$ boundary, and the Poincaré lemma for closed differential forms on star-shaped open sets with its radial homotopy formula. [Conservative curve integrals](../../integration/conservative-curve-integrals/README.md) are in Riemann integration and definite integrals.
 
+Mathematics Subject Classification (MSC2020): 26B15.
+
+- [Surface area, cross-sections and solids of revolution: core results](surface-area-cross-sections-core-results.md)
 - [Divergence theorem on a rectangle](divergence-theorem-on-a-rectangle/README.md)
 - [The Jacobian change of variables formula](the-jacobian-change-of-variables-formula/README.md)
 - [Integration in planar polar coordinates](integration-in-planar-polar-coordinates/README.md)

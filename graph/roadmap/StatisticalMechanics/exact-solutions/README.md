@@ -2,6 +2,9 @@
 
 Exact results for Ising models: the transfer-matrix solution of the one-dimensional chain and, for the two-dimensional model, Kramers–Wannier duality between high- and low-temperature expansions, and Onsager's formula for the free energy through Kac–Ward determinants, Sherman's loop identities and the homology of the torus.
 
+Mathematics Subject Classification (MSC2020): 82B23.
+
+- [Exactly solvable equilibrium models and the Bethe ansatz: core results](exactly-solvable-equilibrium-models-core-results.md)
 - [Transfer-matrix solution of the Ising chain](transfer-matrix-solution-of-the-ising-chain.md)
 - [Energy of the periodic Ising chain](chain-energy.md)
 - [Partition function of the periodic Ising chain](chain-z.md)

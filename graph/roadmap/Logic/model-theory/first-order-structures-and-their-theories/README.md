@@ -2,6 +2,9 @@
 
 Languages and their interpretations, definable sets and types, maps and constructions of first-order structures, and theories of fields, orders, graphs and arithmetic.
 
+Mathematics Subject Classification (MSC2020): 03C07.
+
+- [First-order languages, structures and types: core results](first-order-languages-structures-core-results.md)
 - [First-order structures](first-order-structures/README.md)
 - [Substructures of a first-order structure](substructures-of-a-first-order-structure/README.md)
 - [Elementary embeddings](elementary-embeddings/README.md)
@@ -21,4 +24,7 @@ Languages and their interpretations, definable sets and types, maps and construc
 - [Dense linear orders without endpoints](dense-linear-orders-without-endpoints/README.md)
 - [Semilinear sets are the Presburger-definable sets](semilinear-sets-are-the-presburger-definable-set/README.md)
 - [A basis for the topology on complete types](a-basis-for-the-topology-on-complete-types/README.md)
+- [General first-order model theory and model constructions](general-theory-and-model-constructions/README.md)
+- [Theories of particular structures](theories-of-particular-structures/README.md)
+- [Nonstandard models](nonstandard-models/README.md)
 - [Finitely generated first-order substructures](finitely-generated-first-order-substructures/README.md)

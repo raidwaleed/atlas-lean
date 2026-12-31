@@ -2,6 +2,9 @@
 
 The Euler–Maclaurin summation formula with its periodic Bernoulli kernels and their continuity, periodicity, values at integers and norm bounds, the explicit formula for the Bernoulli polynomials, and the error of the trapezoidal rule.
 
+Mathematics Subject Classification (MSC2020): 65B15.
+
+- [Euler–Maclaurin corrections and error bounds for quadrature: core results](euler-maclaurin-corrections-core-results.md)
 - [Raw Bernoulli kernel through the fractional part](bernoulli-kernel-apply.md)
 - [Bernoulli Kernel int Cast](bernoulli-kernel-int-cast.md)
 - [Bernoulli Kernel periodic](bernoulli-kernel-periodic.md)

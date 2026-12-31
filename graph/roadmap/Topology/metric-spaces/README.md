@@ -2,6 +2,9 @@
 
 Metric, pseudometric and extended metric spaces: balls, boundedness and diameter, Cauchy sequences and completeness, Lipschitz, Hölder and antilipschitz maps, isometries and dilations, Hausdorff distance and thickenings, covering numbers, ultrametrics and metrizability; curvature, geodesics and Gromov–Hausdorff convergence are in Geometry's metric geometry.
 
+Mathematics Subject Classification (MSC2020): 54E35.
+
+- [Metrisation by bases and extension of compatible metrics: core results](metrisation-by-bases-and-extension-core-results.md)
 - [Distances between integers](distances-between-integers/README.md)
 - [Extended diameter](extended-diameter/README.md)
 - [Extended pseudometric spaces](extended-pseudometric-spaces/README.md)
@@ -26,4 +29,5 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
 - [Minkowski dimension](minkowski-dimension/README.md)
 - [Weighted Jaccard distance](weighted-jaccard-distance/README.md)
+- [Special and generalised metric spaces](special-and-generalised-metric-spaces/README.md)
 - [Lipschitz explanations of noisy reports with discarded sites](lipschitz-report-repair-frontier/README.md)

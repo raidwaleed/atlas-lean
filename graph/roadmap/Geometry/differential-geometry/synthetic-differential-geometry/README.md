@@ -17,6 +17,10 @@ and internal logic, and
 contain abstract differential structure; [differential topology](../differentiable-manifolds/differential-topology/README.md)
 contains smooth manifolds as such.
 
+Mathematics Subject Classification (MSC2020): 51K10, 58A03.
+
+- [Synthetic differential geometry: core results](synthetic-differential-geometry-core-results.md)
+- [Infinitesimals and synthetic differential geometry in the Cahiers topos: core results](infinitesimals-and-synthetic-core-results.md)
 - [Infinitesimal objects and the Kock–Lawvere axiom](kock-lawvere-axiom/README.md)
 - [Calculus, integration and order](synthetic-calculus-and-integration/README.md)
 - [Microlinear objects, tangent bundles and vector fields](microlinearity-and-tangent-bundles/README.md)

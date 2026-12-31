@@ -1,5 +1,8 @@
 # Generalized linear models
 
+Mathematics Subject Classification (MSC2020): 62J12.
+
+- [Generalised linear models: core results](generalised-linear-models-core-results.md)
 - [Cumulant specification of a canonical-link generalized linear model](canonical-cumulant.md)
 - [Dispersion parameter](dispersion.md)
 - [Linear predictor of a generalized linear model](glm-predictor.md)

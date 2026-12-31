@@ -21,4 +21,6 @@ Register (URM), counter and RAM machines, and theorems that Turing machines and 
 - [Partial recursive functions](partial-recursive-functions.md)
 - [Every partial recursive function is URM-computable](partrec-to-urm.md)
 - [RAM machines compute exactly the computable predicates](ram-decidable-iff-computable-pred.md)
+- [Universality and language recognition in splicing and membrane systems](biologically-inspired-models/README.md)
+- [Infinite-time, analogue and reversible computation](nonclassical-models/README.md)
 - [P systems with array insertion](p-systems-with-array-insertion/README.md)

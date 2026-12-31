@@ -1,5 +1,8 @@
 # Holomorphic dynamics on projective space
 
+Mathematics Subject Classification (MSC2020): 37F80.
+
+- [Holomorphic dynamics in several variables: core results](holomorphic-dynamics-in-several-core-results.md)
 - [Polynomial lift map $\mathbb{C}^{k+1} \to \mathbb{C}^{k+1}$](lift-map.md)
 - [Homogeneous lifts of holomorphic self-maps of projective space](is-holomorphic-self-map-lift.md)
 - [Repelling periodic points of self-maps of projective space](has-repelling-periodic-point.md)

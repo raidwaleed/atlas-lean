@@ -1,5 +1,8 @@
 # Connectedness
 
+Mathematics Subject Classification (MSC2020): 54D05.
+
+- [Connectedness, path connectedness and local connectedness: core results](connectedness-path-connectedness-core-results.md)
 - [Connected sets](connected-sets/README.md)
 - [Connected component of a point](connected-component.md)
 - [Connectedness of a closed interval](is-connected-icc.md)

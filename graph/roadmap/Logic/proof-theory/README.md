@@ -2,6 +2,9 @@
 
 Structural study of formal proofs and provability: sequent calculi, linear logic and translations into it, and Gödel's incompleteness theorems.
 
+Mathematics Subject Classification (MSC2020): 03F03.
+
+- [Proof theory: core results](proof-theory-core-results.md)
 - [Congruence closure](congruence-closure/README.md)
 - [Cut elimination for classical linear logic](cut-elimination-for-classical-linear-logic/README.md)
 - [Girard's translation into linear logic](girard-s-translation-into-linear-logic/README.md)
@@ -27,4 +30,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Recovering a finite sequence with the beta function](recovering-a-finite-sequence-with-the-beta-funct/README.md)
 - [The two-sided propositional MALL sequent calculus](mall-sequent-calculus.md)
 - [The two-sided propositional linear affine sequent calculus](linear-affine-sequent-calculus.md)
+- [Structure and identity of formal proofs](structure-and-identity-of-proofs/README.md)
+- [Ordinal analysis and consistency proofs](ordinal-analysis-and-consistency-proofs/README.md)
+- [Constructive mathematics](constructive-mathematics/README.md)
 - [Deleting an LJ cut against an initial sequent](lj-cut-against-an-initial-sequent.md)

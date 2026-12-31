@@ -1,5 +1,8 @@
 # Ordered fields and semifields
 
+Mathematics Subject Classification (MSC2020): 12J15.
+
+- [Ordered fields: core results](ordered-fields-core-results.md)
 - [Difference of two values of a ratio of affine functions](affine-ratio-sub-affine-ratio.md)
 - [A ratio of affine functions with positive determinant is strictly increasing](strict-mono-on-affine-ratio.md)
 - [A ratio of affine functions with negative determinant is strictly decreasing](strict-anti-on-affine-ratio.md)

@@ -2,6 +2,9 @@
 
 Upper-half-plane analyticity of causal linear susceptibilities, Kramers–Kronig Hilbert-transform relations, the optical theorem, Rayleigh scattering by a dielectric sphere, and Mie partial-wave scattering.
 
+Mathematics Subject Classification (MSC2020): 78A45.
+
+- [Electromagnetic diffraction by edges, conducting obstacles and gratings: core results](electromagnetic-diffraction-core-results.md)
 - [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
 - [Kramers–Kronig dispersion relations](kramers-kronig-dispersion-relations.md)
 - [Optical theorem for time-harmonic wave scattering](optical-theorem-for-wave-scattering.md)

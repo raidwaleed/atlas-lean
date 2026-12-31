@@ -2,6 +2,9 @@
 
 p-divisible groups over a base scheme: point functors, base change and Frobenius, homomorphisms, Cartier dual towers and Frobenius–Verschiebung, tangent and formal Lie modules, Tate modules and the Hodge–Tate map; deformations of abelian varieties stay with abelian varieties.
 
+Mathematics Subject Classification (MSC2020): 14L05.
+
+- [Heights of formal group laws, Newton polygons and Lubin–Tate deformations: core results](heights-of-formal-group-laws-newton-core-results.md)
 - [Torsion points of a p-divisible group via its finite levels](finite-to-torsion-bijective.md)
 - [Representability of the formal tangent functor of a p-divisible group](formal-lie-model.md)
 - [The Cartier dual of a p-divisible group](geometric-cartier-dual-tower.md)

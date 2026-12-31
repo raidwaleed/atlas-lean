@@ -2,6 +2,9 @@
 
 Syntax, proof calculi and semantics of first-order predicate logic, including soundness and Gödel's completeness theorem.
 
+Mathematics Subject Classification (MSC2020): 03B10.
+
+- [First-order logic: syntax, semantics and completeness: core results](first-order-logic-syntax-semantics-core-results.md)
 - [Embedding propositional logic into first-order logic](embedding-propositional-logic-into-first-order-l/README.md)
 - [First-order syntax](first-order-syntax/README.md)
 - [First-order natural deduction](first-order-natural-deduction/README.md)

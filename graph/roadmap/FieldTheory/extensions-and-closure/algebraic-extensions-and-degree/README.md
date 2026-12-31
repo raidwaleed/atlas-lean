@@ -5,6 +5,10 @@ algebraic elements and minimal polynomials, simple algebraic extensions and thei
 extensions relate, and a bound on the degree of a splitting field. The tower law for degrees is stated in
 [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md).
 
+Mathematics Subject Classification (MSC2020): 12F05.
+
+- [Degrees, simple generators and intermediate fields of algebraic extensions: core results](degrees-simple-generators-core-results.md)
+
 ## Characteristic
 
 - [Every field has a smallest subfield, a copy of the rationals or of a prime field](smallest-subfield-of-a-field.md)

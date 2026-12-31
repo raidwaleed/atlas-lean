@@ -2,6 +2,9 @@
 
 Compartmental, renewal and branching-process models of infectious disease transmission and their reproduction numbers, the reporting of incidence, and the accuracy of diagnostic tests.
 
+Mathematics Subject Classification (MSC2020): 92D30.
+
+- [Mathematical epidemiology: core results](mathematical-epidemiology-core-results.md)
 - [Parasite relatedness and genomic epidemiology](parasite-relatedness-and-genomic-epidemiology/README.md)
 - [Treatment, drug resistance and immune escape](treatment-resistance-and-immune-escape/README.md)
 - [Chronic disease and social contagion](chronic-disease-and-social-contagion/README.md)

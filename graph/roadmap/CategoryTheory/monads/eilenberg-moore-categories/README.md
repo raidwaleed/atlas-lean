@@ -1,5 +1,8 @@
 # Eilenberg–Moore categories
 
+Mathematics Subject Classification (MSC2020): 18C20.
+
+- [Eilenberg–Moore and Kleisli categories: core results](eilenberg-moore-and-kleisli-core-results.md)
 - [Mixed Distributive Law](mixed-distributive-law.md)
 - [Naturality map](naturality-map.md)
 - [Lift Algebra Obj](lift-algebra-obj.md)

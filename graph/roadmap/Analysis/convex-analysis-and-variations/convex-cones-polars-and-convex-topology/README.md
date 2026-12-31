@@ -2,6 +2,9 @@
 
 Closed, proper and dual convex cones with Farkas' lemma, asymptotic cones and tensor products of pointed cones, polar and origin-symmetric sets, convex bodies and Minkowski functionals, and topological and metric properties of convex sets: contractibility, radial maps, length spaces, ample sets.
 
+Mathematics Subject Classification (MSC2020): 52A07.
+
+- [Convexity in topological vector spaces: core results](convexity-in-topological-vector-core-results.md)
 - [Ample sets in real vector spaces](ample-sets-in-real-vector-spaces/README.md)
 - [Convex bodies](convex-bodies/README.md)
 - [Closed and proper convex cones](closed-and-proper-convex-cones/README.md)

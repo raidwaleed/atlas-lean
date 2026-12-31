@@ -2,6 +2,9 @@
 
 The Bochner–Weitzenböck identity and vanishing theorem for harmonic one-forms and Killing fields, the Riemannian Hodge star, codifferential, Hodge Laplacian, elliptic regularity, Hodge decomposition, and the Hodge isomorphism with de Rham cohomology.
 
+Mathematics Subject Classification (MSC2020): 58A14.
+
+- [Harmonic representatives, boundary conditions and Hodge decomposition: core results](harmonic-representatives-boundary-core-results.md)
 - [Bochner–Weitzenböck identity](bochner-weitzenbock-identity.md)
 - [Bochner vanishing theorem](bochner-vanishing-theorem.md)
 - [Riemannian Hodge star, codifferential, and Hodge Laplacian](riemannian-hodge-star-and-codifferential.md)

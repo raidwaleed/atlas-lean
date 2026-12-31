@@ -1,5 +1,8 @@
 # Turán's power sum method
 
+Mathematics Subject Classification (MSC2020): 11N30.
+
+- [Turán's power sum method: core results](turan-s-power-sum-method-core-results.md)
 - [Erdős Problem 519 on Turán's power sums](power-sum-max-bounded-below.md)
 - [Atkinson's lower bound for power sums](power-sum-max-bounded-below-holds.md)
 - [Tijdeman's configurations on the unit circle](is-turan-configuration.md)

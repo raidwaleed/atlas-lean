@@ -1,5 +1,9 @@
 # Cauchy stress, small strain, and Mohr's circle
 
+Mathematics Subject Classification (MSC2020): 74A10.
+
+- [Stress in continuous bodies: core results](stress-in-continuous-bodies-core-results.md)
+
 ## A. Symmetric stress and traction
 
 - [Symmetric stress](is-symmetric-stress.md)

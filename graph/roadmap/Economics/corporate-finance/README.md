@@ -2,6 +2,9 @@
 
 Valuation of firms and their securities: dividend discount and Gordon growth models, retained earnings and the value of growth, capital structure and the Modigliani–Miller theorems, the debt tax shield, payout policy, debt and equity as claims on the firm's assets, and real options. Pricing of forwards and options by absence of arbitrage, and asset and portfolio returns, are under Asset pricing and financial risk; present values of deterministic cash flows are under Interest theory and fixed income. Research results cover capital structure with regime switching, managerial discretion and leverage, bank competition and failure risk, bank liquidity and interest-rate policy under maturity mismatch, bank runs with monitoring incentives, governance through exit, multiple blockholders and family firms, and the bibliography lists 100 research articles from 2001 to 2026.
 
+Mathematics Subject Classification (MSC2020): 91G50.
+
+- [Corporate finance: core results](corporate-finance-core-results.md)
 - [Bank competition and the risk of bank failure](bank-competition-and-failure-risk/README.md)
 - [Bank runs with monitoring incentives](bank-runs-with-monitoring-incentives/README.md)
 - [Capital structure with macroeconomic regime switching](capital-structure-with-regime-switching/README.md)

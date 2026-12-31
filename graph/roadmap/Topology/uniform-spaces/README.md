@@ -2,6 +2,9 @@
 
 Uniform structures and uniform continuity, Cauchy filters, completeness and Hausdorff completion, total boundedness, uniform, locally uniform and compact convergence, equicontinuity and the Arzelà–Ascoli theorem; uniform groups and rings are under Topological groups and Topological rings, fields and algebras.
 
+Mathematics Subject Classification (MSC2020): 54E15.
+
+- [Uniform spaces: core results](uniform-spaces-core-results.md)
 - [Uniformity from a generalized distance](uniformity-from-a-generalized-distance/README.md)
 - [Uniformity from a compact R1 topology](uniformity-from-a-compact-r1-topology/README.md)
 - [Abstract completions of uniform spaces](abstract-completions-of-uniform-spaces/README.md)
@@ -26,4 +29,5 @@ Uniform structures and uniform continuity, Cauchy filters, completeness and Haus
 - [Pointwise and uniform convergence of equicontinuous families](pointwise-and-uniform-convergence-of-equicontinuous-families/README.md)
 - [Arzelà–Ascoli for sequences](arzela-ascoli-for-sequences.md)
 - [Uniform continuity of a function on a subset](uniform-continuity-real.md)
+- [Proximity, nearness and pairs of topologies](proximity-nearness-and-bitopologies/README.md)
 - [A subset of a uniform space is compact if and only if it is complete and totally bounded](compact-iff-complete-totally-bounded.md)

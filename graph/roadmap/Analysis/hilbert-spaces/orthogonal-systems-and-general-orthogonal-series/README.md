@@ -16,4 +16,8 @@
 - [Lebesgue measure on the unit interval (Scottish Book Problem 86)](scottish-book86-measure.md)
 - [Scottish Book Problem 86 (Banach)](scottish-book-problem86-claim.md)
 - [Banach's Scottish Book Problem 86 fails](banach86-refuted.md)
+- [Orthogonal expansions and polynomials orthogonal on a line or circle](orthogonal-functions-and-polynomials/README.md)
+- [Expansions in classical orthogonal functions](expansions-in-classical-orthogonal-functions/README.md)
+- [Convergence, uniqueness and Riemann's localisation for orthogonal expansions](convergence-and-uniqueness-of-orthogonal-series/README.md)
+- [Completeness of orthogonal systems](completeness-of-orthogonal-systems/README.md)
 - [Cartesian Hermite eigenbases](cartesian-hermite-eigenbases/README.md)

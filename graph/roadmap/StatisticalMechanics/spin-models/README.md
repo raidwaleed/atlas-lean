@@ -2,6 +2,10 @@
 
 Spin models on finite graphs: the Ising Hamiltonian, Gibbs distribution and partition function and their agreement with the canonical ensemble, the pressure and its independence of boundary conditions, the Lee–Yang theorem on the zeros of the partition function, the Curie–Weiss mean-field magnet, and the correspondence between lattice gases and Ising models.
 
+Mathematics Subject Classification (MSC2020): 82B20.
+
+- [Equilibrium lattice and graph models: core results](equilibrium-lattice-and-graph-core-results.md)
+
 ## First calculations
 
 At fixed energy, first specify the law on the shell and compute its size. In a heat bath, group the Boltzmann weights by energy before taking the mean.

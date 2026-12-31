@@ -2,6 +2,10 @@
 
 This field covers algebraic independence, transcendence bases and degree, separably generated extensions, rational function fields and Lüroth’s theorem, and differential fields and elementary integration. Algebraic extensions are under field extensions and algebraic closure; the arithmetic of global function fields is under number theory.
 
+Mathematics Subject Classification (MSC2020): 12F20.
+
+- [Transcendental field extensions: core results](transcendental-field-extensions-core-results.md)
+
 ## Algebraic independence and rational function fields
 - [Separably generated extensions](separably-generated-extensions/README.md)
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)

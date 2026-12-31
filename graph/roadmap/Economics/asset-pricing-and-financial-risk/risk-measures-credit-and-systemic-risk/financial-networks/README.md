@@ -2,6 +2,9 @@
 
 Networks of interlinked balance sheets: the clearing payments of the Eisenberg–Noe model; payment equilibria with senior debt and costly liquidation; price-payment equilibria with bankruptcy costs, fire sales and cross-holdings, their greatest and least equilibria and the fictitious default algorithm that finds the greatest; portfolio compression and when it reduces systemic risk; and a game of interbank lending with its Nash equilibria and systemic event.
 
+Mathematics Subject Classification (MSC2020): 91G45.
+
+- [Financial networks and systemic risk: core results](financial-networks-and-systemic-core-results.md)
 - [Eisenberg–Noe clearing vectors](eisenberg-noe-clearing-vectors.md)
 - [Payment equilibria with senior debt and costly liquidation](payment-equilibria-with-senior-debt-and-costly-liquidation.md)
 - [Price-payment equilibrium with bankruptcy costs, fire sales and cross-holdings](price-payment-equilibrium-with-bankruptcy-costs-fire-sales-and-cross-holdings.md)

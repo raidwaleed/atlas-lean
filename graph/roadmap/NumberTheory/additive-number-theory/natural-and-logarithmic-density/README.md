@@ -1,5 +1,9 @@
 # Natural and logarithmic density
 
+Mathematics Subject Classification (MSC2020): 11B05.
+
+- [Densities and gaps of integer sequences: core results](densities-and-gaps-of-integer-core-results.md)
+
 ## Densities
 
 - [Partial density](partial-density.md)

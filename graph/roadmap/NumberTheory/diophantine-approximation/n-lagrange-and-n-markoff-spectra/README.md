@@ -1,5 +1,8 @@
 # n-Lagrange and n-Markoff spectra
 
+Mathematics Subject Classification (MSC2020): 11J06.
+
+- [The Markov spectrum, the Lagrange spectrum and their gaps: core results](the-markov-spectrum-the-lagrange-core-results.md)
 - [$n$-Lagrange approximability](n-lagrange-approximability.md)
 - [The $1$-Lagrange approximability is the classical one](n-lagrange-approximability-one.md)
 - [$n$-Markoff approximability](n-markoff-approximability.md)

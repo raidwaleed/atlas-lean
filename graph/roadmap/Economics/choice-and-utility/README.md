@@ -2,6 +2,9 @@
 
 Individual decision making: preference relations and choice, ordinal utility representations, revealed preference and Afriat's theorem, expected utility and its paradoxes, risk aversion, certainty equivalents, insurance and stochastic dominance as seen by an expected-utility maximizer. Stochastic orders of measures in general are under Correlation inequalities and stochastic domination in Probability.
 
+Mathematics Subject Classification (MSC2020): 91B16.
+
+- [Utility theory: core results](utility-theory-core-results.md)
 - [Allais paradox](allais-paradox/README.md)
 - [Arrow–Pratt measures of risk aversion](arrow-pratt-measures-of-risk-aversion/README.md)
 - [Certainty equivalents](certainty-equivalents/README.md)

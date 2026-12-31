@@ -1,5 +1,9 @@
 # Topological entropy
 
+Mathematics Subject Classification (MSC2020): 37B40, 54C70.
+
+- [Topological entropy: core results](topological-entropy-core-results.md)
+- [Entropy of continuous maps: core results](entropy-of-continuous-maps-core-results.md)
 - [Topological entropy of a self-map of a compact space](topological-entropy.md)
 - [Topological entropy does not depend on the compatible uniformity](cover-entropy-eq-topological-entropy.md)
 - [Independent-line extensions preserve subshift entropy](independent-line-extensions-preserve-entropy.md)

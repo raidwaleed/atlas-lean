@@ -4,6 +4,10 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 
 [Mathematical Cryptanalysis: a semester course](#mathematical-cryptanalysis) starts with these questions: What did the observer see? Under which alternative and which baseline? With what advantage, resources, and assumptions?
 
+Mathematics Subject Classification (MSC2020): 68P25, 94A60.
+
+- [Data encryption and its security proofs: core results](data-encryption-and-its-security-core-results.md)
+- [Cryptography: core results](cryptography-core-results.md)
 - [Security games and proof techniques](security-games/README.md)
 - [Post-quantum cryptography](post-quantum-cryptography/README.md)
 - [Symmetric-key cryptography](symmetric-key/README.md)

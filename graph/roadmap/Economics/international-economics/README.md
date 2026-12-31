@@ -2,6 +2,9 @@
 
 Trade between countries and the prices that link them: comparative advantage and Ricardian gains from trade, the Stolper–Samuelson theorem, tariffs, and real exchange rates.
 
+Mathematics Subject Classification (MSC2020): 91B60.
+
+- [Models of international trade: core results](models-of-international-trade-core-results.md)
 - [Real exchange rate](real-exchange-rate/README.md)
 - [Ricardian gains from trade](ricardian-gains-from-trade/README.md)
 - [Small-country tariff](small-country-tariff/README.md)

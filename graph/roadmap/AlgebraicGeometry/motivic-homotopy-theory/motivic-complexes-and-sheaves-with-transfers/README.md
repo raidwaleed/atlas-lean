@@ -2,6 +2,9 @@
 
 The Nisnevich topology, finite correspondences and Nisnevich sheaves with transfers, standard schemes, the motivic complexes Z(q) and motivic cohomology as hypercohomology, reduced motivic cohomology, cofiber sequences, cup and external products and multiplication by coefficients.
 
+Mathematics Subject Classification (MSC2020): 19E15.
+
+- [Higher Chow groups, Milnor K-theory and comparison with étale cohomology: core results](higher-chow-groups-milnor-k-theory-core-results.md)
 - [Motivic complexes Z(q) and motivic cohomology as Nisnevich hypercohomology](effective-motivic-complex-models/README.md)
 - [Finite correspondences between smooth schemes and their composition](finite-transfer-cycle-models/README.md)
 - [External products of finite correspondences](finite-transfer-product-models/README.md)

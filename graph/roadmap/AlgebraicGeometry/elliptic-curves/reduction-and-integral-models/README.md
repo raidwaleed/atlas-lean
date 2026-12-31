@@ -2,6 +2,9 @@
 
 Reduction of elliptic curves modulo primes: minimal, semistable and modular Weierstrass models with their conductors, the Néron–Ogg–Shafarevich criterion, nodal reduction, the formal group and its formal group law, and the Tate curve. Néron models of abelian varieties are under abelian varieties.
 
+Mathematics Subject Classification (MSC2020): 11G07.
+
+- [Arithmetic of elliptic curves over local fields: core results](arithmetic-of-elliptic-curves-over-core-results.md)
 - [Minimal Weierstrass equations](minimal-weierstrass-equations/README.md)
 - [Tate curve](tate-curve/README.md)
 - [The points near the origin form a subgroup](near-origin-add-subgroup.md)

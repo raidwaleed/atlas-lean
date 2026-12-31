@@ -4,6 +4,9 @@ Compartment models of drug absorption, distribution and elimination, linear and 
 bolus, infusion and repeated dosing; receptor occupancy and response, dose–response laws, reference models for drug combinations and
 models of concentration measurements. Enzyme kinetics as such is under Systems biology.
 
+Mathematics Subject Classification (MSC2020): 92C45.
+
+- [Enzyme rate laws and compartment models of drug absorption: core results](enzyme-rate-laws-and-compartment-core-results.md)
 - [Critical infusion rate in saturable elimination](critical-infusion-rate-in-saturable-elimination/README.md)
 - [First-order oral absorption](first-order-oral-absorption/README.md)
 - [One-compartment linear pharmacokinetics](one-compartment-linear-pharmacokinetics/README.md)

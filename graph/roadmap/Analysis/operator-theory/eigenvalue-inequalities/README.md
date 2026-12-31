@@ -2,6 +2,10 @@
 
 Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Young, Bauer–Fike, Peierls–Klein for self-adjoint operators; statements only about finite matrices move to LinearAlgebra.
 
+Mathematics Subject Classification (MSC2020): 15A42, 49R05.
+
+- [Matrix majorisation, singular value bounds and angles between subspaces: core results](matrix-majorisation-singular-value-core-results.md)
+- [Minimax principles and Rayleigh–Ritz bounds for self-adjoint spectra: core results](minimax-principles-and-rayleigh-core-results.md)
 - [Schur's theorem on diagonals of self-adjoint operators](schur-diagonal-eigenvalues-doubly-stocha.md)
 - [Testing the Schatten norm with two orthonormal families](testing-the-schatten-norm-with-two-orthonormal-families.md)
 - [A two-sided operator order bound controls the Schatten norm](schatten-norm-bound-from-two-sided-operator-order.md)

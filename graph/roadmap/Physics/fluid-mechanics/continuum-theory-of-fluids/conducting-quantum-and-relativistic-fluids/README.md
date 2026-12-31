@@ -1,4 +1,4 @@
-# Magnetohydrodynamics, plasmas and superfluid models
+# Magnetohydrodynamics, plasmas, and quantum and relativistic fluid models
 
 Fluids whose motion is tied to electromagnetic fields, to quantum mechanics or to relativity: magnetohydrodynamics, ionised gases, quantum hydrodynamics and relativistic perfect and viscous fluids.
 

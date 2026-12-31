@@ -2,6 +2,9 @@
 
 Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugacy and subgroups (Dickson's classification), Jordan, Malcev and Selberg theorems, transvections, eigenvalues of elements of prime order, and linearity of specific groups.
 
+Mathematics Subject Classification (MSC2020): 20H20.
+
+- [Finiteness, solubility and the Tits alternative for linear groups: core results](finiteness-solubility-and-the-tits-core-results.md)
 - [Subgroups of linear groups](subgroups-of-linear-groups/README.md)
 - [Conjugacy by eigenvalues in SL₂](conjugacy-by-eigenvalues-in-sl/README.md)
 - [Dickson's classification of finite subgroups of PGL₂](dickson-s-classification-of-finite-subgroups-of/README.md)
@@ -41,4 +44,5 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Bounded Word Length](exists-forall-word-length-le-of-not-fini.md)
 - [Parabolic subgroups over a field](parabolic-k-subgroup.md)
 - [Levi decompositions of parabolic subgroups](parabolic-levi-decomposition.md)
+- [Matrix groups over rings and finite fields](matrix-groups-over-rings-and-finite-fields/README.md)
 - [Standard parabolic subgroups](standard-parabolic-k-subgroup.md)

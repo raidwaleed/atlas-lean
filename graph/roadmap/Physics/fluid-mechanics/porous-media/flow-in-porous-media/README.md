@@ -1,5 +1,8 @@
 # Flow in porous media
 
+Mathematics Subject Classification (MSC2020): 76S05.
+
+- [Darcy’s law, dam seepage and transport through permeable materials: core results](darcy-s-law-dam-seepage-core-results.md)
 - [Darcy's law with intrinsic permeability and hydraulic head](darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 - [Gas reservoir material balance](gas-reservoir-material-balance.md)
 - [Oil reservoir material balance with dissolved gas](oil-reservoir-material-balance-with-dissolved-gas.md)

@@ -2,6 +2,9 @@
 
 Undecidable, existentially undecidable and finitely undecidable theories of fields, including valued, p-adic, PAC, PRC and separably closed fields.
 
+Mathematics Subject Classification (MSC2020): 12L05.
+
+- [Decidability for fields and the ring of all algebraic integers: core results](decidability-for-fields-core-results.md)
 - [The asymptotic theory of p-adic fields with a cross-section is undecidable](asymptotic-theory-of-p-adic-fields-is.md)
 - [An existentially undecidable complete discretely valued field with decidable residue field](existentially-undecidable-complete-valued-field.md)
 - [The existential theory of a residue field reduces to that of the field](existential-theory-of-a-residue-field-reduces-to-the-field.md)

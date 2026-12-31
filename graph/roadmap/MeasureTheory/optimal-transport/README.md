@@ -2,6 +2,9 @@
 
 Couplings of probability measures, transport costs, existence of optimal couplings, Kantorovich duality, Wasserstein distances and Brenier's theorem, displacement convexity and Wasserstein gradient flows (the JKO scheme).
 
+Mathematics Subject Classification (MSC2020): 49Q22.
+
+- [Optimal transport: core results](optimal-transport-core-results.md)
 - [Kantorovich duality](kantorovich-duality/README.md)
 - [Monge–Kantorovich existence theorem](monge-kantorovich-existence-theorem/README.md)
 - [Wasserstein distances](wasserstein-distances/README.md)

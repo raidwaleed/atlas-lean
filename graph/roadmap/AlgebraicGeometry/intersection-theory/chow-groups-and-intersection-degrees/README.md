@@ -2,6 +2,9 @@
 
 Chow groups of schemes over fields and Noetherian bases, integral and rational, with flat pullback, proper pushforward and Chern classes, curve classes, degrees of zero-cycles, component multiplicities, and intersection degrees of line bundles on models via Euler characteristics.
 
+Mathematics Subject Classification (MSC2020): 14C15.
+
+- [Cycle correspondences, diagonal decompositions and pure Chow motives: core results](cycle-correspondences-diagonal-core-results.md)
 - [Integer Scheme Chow](degree-comparison.md)
 - [Rational Chow groups over arbitrary fields with flat pullback and proper push](field-chow-operators/README.md)
 - [Algebraic cycles and rational equivalence in geometric Chow groups](geometric-chow/README.md)

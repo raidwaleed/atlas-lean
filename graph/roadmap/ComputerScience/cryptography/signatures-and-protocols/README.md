@@ -2,6 +2,9 @@
 
 Lamport one-time signatures, Schnorr identification and Sigma protocols, and zero-knowledge proofs, among them the protocols for graph isomorphism and quadratic residuosity.
 
+Mathematics Subject Classification (MSC2020): 94A62.
+
+- [Authentication, signatures and shared secrets: core results](authentication-signatures-core-results.md)
 - [Commitment schemes](commitment-schemes/README.md)
 - [Lamport signature](lamport-signature/README.md)
 - [Merkle signature scheme](merkle-signature-scheme/README.md)

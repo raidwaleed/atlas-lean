@@ -2,6 +2,9 @@
 
 Vertex and spectral expansion of graphs and bipartite graphs: expander families and constructions, the expander mixing lemma and its converse, double covers and tensor walks, dispersers and random bipartite expanders; codes from expanders go to InformationTheory.
 
+Mathematics Subject Classification (MSC2020): 05C48.
+
+- [Expander graphs: core results](expander-graphs-core-results.md)
 - [Expander graphs](expander-graphs/README.md)
 - [Zig-zag product and explicit expanders](zig-zag-product-and-explicit-expanders/README.md)
 - [Explicit and random expander constructions](explicit-and-random-expander-constructions/README.md)

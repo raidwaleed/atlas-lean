@@ -4,6 +4,9 @@ Explicit homological mirror symmetry equivalences and worked computations: Novik
 
 Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-categories/README.md), [Open–closed maps and generation criteria](../open-closed-maps-and-generation-criteria/README.md), [Complex tori as complex manifolds](../../../complex-geometry/complex-tori-as-complex-manifolds/README.md), [Riemann forms of complex tori](../../../complex-geometry/riemann-forms-of-complex-tori/README.md), and [Jacobi theta functions](../../../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/README.md).
 
+Mathematics Subject Classification (MSC2020): 53D37.
+
+- [Mirror symmetry via dual torus fibrations, disc counts and superpotentials: core results](mirror-symmetry-via-dual-torus-core-results.md)
 - [Novikov rings, valuation convergence, and non-exact Fukaya weighting](novikov-ring-and-non-exact-fukaya-weighting.md)
 - [Linear Lagrangian branes on the symplectic $2$-torus](linear-lagrangian-branes-on-the-symplectic-two-torus.md)
 - [Holomorphic triangle count and theta-function structure constants on $(T^2, \omega)$](holomorphic-triangle-count-and-theta-structure-constants-on-two-torus.md)

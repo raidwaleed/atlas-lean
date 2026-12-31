@@ -2,6 +2,10 @@
 
 In characteristic $p>0$ the elementwise test asks whether a high enough $p$-power lands in the base field. The required power can depend on the element. For example, adjoining a $p$th root of the indeterminate to the rational function field $\mathbb F_p(t)$ gives a purely inseparable extension (Stacks §9.14, example between Definition 9.14.1 and Lemma 9.14.2).
 
+Mathematics Subject Classification (MSC2020): 12F15.
+
+- [Inseparable field extensions: core results](inseparable-field-extensions-core-results.md)
+
 ## Recognizing pure inseparability
 
 - [Purely inseparable algebra](purely-inseparable-algebra.md)

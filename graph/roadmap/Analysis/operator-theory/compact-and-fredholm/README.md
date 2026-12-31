@@ -2,6 +2,9 @@
 
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
 
+Mathematics Subject Classification (MSC2020): 47A53.
+
+- [Fredholm index stability, composition laws and essential spectra: core results](fredholm-index-stability-core-results.md)
 - [Strictness and closed range under finite-rank perturbation](strictness-and-closed-range-under-finite-rank-pe/README.md)
 - [The Fredholm condition for a continuous linear map](the-fredholm-condition-for-a-continuous-linear-m/README.md)
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
@@ -25,4 +28,5 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Adjoints and finite-rank approximation of compact Hilbert-space operators](compact-operator/README.md)
 - [Essential spectrum and compact perturbations](essential-spectrum/README.md)
 - [Compact operators as the closure of finite-rank operators](finite-rank-closure/README.md)
+- [Operator ideals and singular numbers](operator-ideals-and-s-numbers/README.md)
 - [Finite Range](is-compact-operator.md)

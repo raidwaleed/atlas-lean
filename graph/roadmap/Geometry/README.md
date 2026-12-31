@@ -50,4 +50,6 @@ is unknotted.
 - [Geometric group theory](geometric-group-theory/README.md)
 - [Differential geometry](differential-geometry/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
+- [Coordinate and descriptive geometry](coordinate-and-descriptive-geometry/README.md)
+- [Noncommutative geometry](noncommutative-geometry/README.md)
 - [Ringed spaces](ringed-spaces/README.md)

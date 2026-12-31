@@ -1,6 +1,6 @@
 # Nonlinear parabolic equations
 
-Nonlinear second-order parabolic equations: reaction–diffusion, semilinear, quasilinear and fully nonlinear equations, geometric flows of graphs and nonlinear boundary conditions.
+Nonlinear parabolic equations, mainly of second order: reaction–diffusion, semilinear, quasilinear and fully nonlinear equations, geometric flows of graphs, nonlinear boundary conditions, and semilinear equations of higher order.
 
 Mathematics Subject Classification (MSC2020): subjects of class 35K.
 

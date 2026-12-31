@@ -2,6 +2,9 @@
 
 Polynomials and polynomial functions over finite fields: permutation polynomials, evaluation and the Frobenius power, common zeros and the Chevalley–Warning theorem, irreducible and primitive polynomials, their search and use in fingerprinting, and factors of cyclotomic polynomials.
 
+Mathematics Subject Classification (MSC2020): 11T06.
+
+- [Factorisation, prescribed coefficients and permutations over finite fields: core results](factorisation-prescribed-core-results.md)
 - [Fingerprinting with irreducible polynomials](fingerprinting-with-irreducible-polynomials/README.md)
 - [Permutation polynomials](permutation-polynomials/README.md)
 - [Primitive polynomials over finite fields](primitive-polynomials-over-finite-fields/README.md)

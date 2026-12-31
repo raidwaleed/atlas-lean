@@ -1,5 +1,8 @@
 # Chebyshev equioscillation theorem
 
+Mathematics Subject Classification (MSC2020): 41A50.
+
+- [Best uniform approximation and Chebyshev systems: core results](best-uniform-approximation-core-results.md)
 - [Equioscillation of a polynomial approximation](equioscillates.md)
 - [Uniqueness of the equioscillating best approximation](eq-of-equioscillates.md)
 - [Best polynomial approximation to a resolvent on a real interval](best-polynomial-approximation-to-a-resolvent.md)

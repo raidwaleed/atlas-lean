@@ -2,6 +2,9 @@
 
 Logical characterizations of complexity classes on finite structures: Fagin's theorem, Immerman–Vardi (least fixed point and P), and transitive closure logic and NL.
 
+Mathematics Subject Classification (MSC2020): 68Q19.
+
+- [Logical characterisations of resource bounds on finite structures: core results](logical-characterisations-core-results.md)
 - [Fagin's theorem](fagin-s-theorem/README.md)
 - [Immerman–Vardi theorem](immerman-vardi-theorem/README.md)
 - [Transitive closure logic and NL](transitive-closure-logic-and-nl/README.md)

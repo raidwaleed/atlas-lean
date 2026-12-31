@@ -2,6 +2,9 @@
 
 Periodic-lattice electronic band models and localized-carrier hopping models, with the assumptions of each model stated separately.
 
+Mathematics Subject Classification (MSC2020): 82D20.
+
+- [Electrons and vibrations in solids: core results](electrons-and-vibrations-in-solids-core-results.md)
 - [Tight-binding lattice models](tight-binding-lattice-models/README.md)
 - [Random lattice Schrödinger operators](random-lattice-schrodinger-operators/README.md)
 - [Localized-carrier transport](localized-carrier-transport/README.md)

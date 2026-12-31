@@ -2,6 +2,10 @@
 
 Which interval points have a prescribed sequence of branch choices, and how much probability do they carry? Binary inverse sampling fixes the mass of a whole mesh in finitely many steps. The right-closed Lüroth branches admit every infinite itinerary, whereas a nonintegral dilation admits only some digit strings. In the latter case the orbit of the excluded endpoint determines the invariant density as well as the growth rate of the admissible prefixes.
 
+Mathematics Subject Classification (MSC2020): 37E05.
+
+- [Dynamics of interval maps: core results](dynamics-of-interval-maps-core-results.md)
+
 ## Sampling backwards under doubling
 
 The two preimages lie in different halves of the circle. Give the upper half probability $p\in(0,1)$ at each step. The finite-time calculation concerns the masses of half-open intervals, even when the starting law has atoms.

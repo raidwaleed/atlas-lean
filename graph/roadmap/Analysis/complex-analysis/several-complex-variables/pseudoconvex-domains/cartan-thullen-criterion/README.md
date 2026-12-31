@@ -2,6 +2,9 @@
 
 These pages describe the relative holomorphic hull of a set, its distance from the boundary, and the relation between holomorphic convexity and extension of holomorphic functions on a proper domain.
 
+Mathematics Subject Classification (MSC2020): 32D05.
+
+- [Domains of holomorphy and holomorphic hulls: core results](domains-of-holomorphy-core-results.md)
 - [Holomorphic hull relative to a domain](relative-holomorphic-hull.md)
 - [Holomorphic convexity for relatively compact sets](holomorphic-convexity-for-relatively-compact-sets.md)
 - [Preservation of distance to the boundary by holomorphic hulls](boundary-distance-condition.md)

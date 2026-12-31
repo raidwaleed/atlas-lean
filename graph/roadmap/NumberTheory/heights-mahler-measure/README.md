@@ -2,6 +2,9 @@
 
 Absolute heights of algebraic numbers, Mahler measure, Lehmer's problem, Dobrowolski bounds, Schinzel–Zassenhaus, house and trace problems.
 
+Mathematics Subject Classification (MSC2020): 11G50.
+
+- [Heights of algebraic points: core results](heights-of-algebraic-points-core-results.md)
 - [Absolute height and Mahler measure](absolute-height-and-mahler-measure/README.md)
 - [Asymptotic Dobrowolski constant](asymptotic-dobrowolski-constant/README.md)
 - [Cyclotomic integers of small house](cyclotomic-integers-of-small-house/README.md)
@@ -25,4 +28,5 @@ Absolute heights of algebraic numbers, Mahler measure, Lehmer's problem, Dobrowo
 - [Coefficient supremum norm of a polynomial](coefficient-supremum-norm-of-a-polynomial/README.md)
 - [The house of an algebraic number](the-house-of-an-algebraic-number/README.md)
 - [Multiplicative height in homogeneous coordinates](multiplicative-height-in-homogeneous-coordinates/README.md)
+- [Pisot, Salem and Perron numbers and Mahler measure](special-algebraic-numbers-and-mahler-measure/README.md)
 - [Northcott finiteness in a fixed number field](northcott-finiteness-in-a-fixed-number-field/README.md)

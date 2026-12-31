@@ -2,6 +2,9 @@
 
 The pages treat actions on rooted trees, their sections and stabilizers, growth in branch groups, and piecewise linear and higher-dimensional Thompson groups.
 
+Mathematics Subject Classification (MSC2020): 20F38.
+
+- [Thompson groups, self-similar actions and iterated monodromy: core results](thompson-groups-self-similar-core-results.md)
 - [Maximal subgroups of branch groups](maximal-subgroups-of-branch-groups/README.md)
 - [Finite-state automorphisms of rooted trees](finite-state-automorphisms-of-rooted-trees/README.md)
 - [Just infinite groups, heredity and growth](just-infinite-groups/README.md)

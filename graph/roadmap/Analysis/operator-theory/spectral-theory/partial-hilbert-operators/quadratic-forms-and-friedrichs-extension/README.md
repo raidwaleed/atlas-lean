@@ -2,6 +2,9 @@
 
 The pages here define the shifted norm, closability and closure of semibounded forms, relate the form completion to the Hilbert space, and give the Friedrichs extension and the boundedness criteria for forms and their operators.
 
+Mathematics Subject Classification (MSC2020): 47A07.
+
+- [Closed forms, coercivity and representation by Hilbert space operators: core results](closed-forms-coercivity-core-results.md)
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
 - [Closability and closure of a semibounded quadratic form](closure-of-a-semibounded-form.md)
 - [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)

@@ -2,6 +2,9 @@
 
 Models of excitable membranes and neurons: the Nernst potential and passive cable theory, the Hodgkin–Huxley and FitzHugh–Nagumo equations, integrate-and-fire neurons and Wilson–Cowan models of neural populations. Also coupled biological oscillators and their synchronization, Hopfield and other attractor networks, neural field models, neural coding, and first-passage times of neuron models.
 
+Mathematics Subject Classification (MSC2020): 92C20.
+
+- [Mathematical neuroscience: core results](mathematical-neuroscience-core-results.md)
 - [Nernst potential and the steady-state cable equation](nernst-potential-and-the-steady-state-cable-equa/README.md)
 - [Ott–Antonsen ansatz for the continuum Kuramoto model](ott-antonsen-ansatz-for-the-continuum-kuramoto-m/README.md)
 - [Siegert mean first-passage formula](siegert-mean-first-passage-formula/README.md)

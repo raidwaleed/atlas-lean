@@ -17,4 +17,7 @@ Complex dynamics studies the iteration of holomorphic maps, especially polynomia
 - [Siegel linearization theorem](siegel-linearization-theorem/README.md)
 - [Tricorn](tricorn/README.md)
 - [Wandering domains in higher-dimensional complex dynamics](wandering-domains-in-higher-dimensional-complex/README.md)
+- [Kleinian groups, correspondences and foliations](kleinian-groups-and-foliations/README.md)
+- [Fatou and Julia sets in one-variable meromorphic dynamics](fatou-and-julia-sets/README.md)
+- [Structure of rational maps](structure-of-rational-maps/README.md)
 - [Computability in complex dynamics](computability-in-complex-dynamics/README.md)

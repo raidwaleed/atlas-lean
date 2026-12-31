@@ -4,6 +4,8 @@ Simplicity tests the two-sided ideals of a ring. Semisimplicity asks a different
 question: do all left ideals have complements? The Artin–Wedderburn theorem describes
 the latter rings as finite products of matrix rings over division rings.
 
+- [Simple rings beyond the Artinian case](infinite-dimensional-simple-rings/README.md)
+
 ## Homomorphisms from simple rings
 
 - [Testing simplicity of a ring by its homomorphisms](simplicity-by-homomorphisms/README.md)

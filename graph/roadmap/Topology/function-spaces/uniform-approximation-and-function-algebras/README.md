@@ -2,6 +2,9 @@
 
 Algebras of real- or complex-valued functions, their uniform closures, and the hypotheses used in Stone–Weierstrass approximation.
 
+Mathematics Subject Classification (MSC2020): 46J10.
+
+- [Peak points, Gleason parts and rational approximation in uniform algebras: core results](peak-points-gleason-parts-core-results.md)
 - [Real and complex function algebras](algebra-of-functions.md)
 - [Point separation by a family of functions](separation-of-points.md)
 - [Function families with no common zero](no-common-zero.md)

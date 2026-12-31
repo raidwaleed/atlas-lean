@@ -2,6 +2,9 @@
 
 Ideals and the ideals they generate, sums, products, intersections and colon ideals, radicals, the nilradical and the Jacobson radical, extension and contraction, principal and finitely generated ideals, prime, maximal and minimal primes, quotient rings, augmentation ideals and divided powers.
 
+Mathematics Subject Classification (MSC2020): 13A15.
+
+- [Products of ideals, invertibility and star operations: core results](products-of-ideals-invertibility-core-results.md)
 - [Membership in an arbitrary infimum of left ideals of a semiring](membership-in-an-arbitrary-infimum-of-left-ideal/README.md)
 - [The quotient by any intersection of two-sided ideals embeds in the product of quotients](the-quotient-by-any-intersection-of-two-sided-id/README.md)
 - [The quotient projection as an algebra homomorphism](quotient-algebra-projection.md)

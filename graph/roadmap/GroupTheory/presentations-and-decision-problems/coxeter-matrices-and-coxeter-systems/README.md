@@ -1,5 +1,8 @@
 # Coxeter matrices and Coxeter systems
 
+Mathematics Subject Classification (MSC2020): 20F55.
+
+- [Coxeter diagrams, root systems and Bruhat order: core results](coxeter-diagrams-root-systems-core-results.md)
 - [The canonical form and simple reflections of a Coxeter matrix](canonical-form-and-simple-reflections.md)
 - [Positivity of the Coxeter form on a coordinate plane](positivity-of-the-canonical-form-on-a-coordinate-plane.md)
 - [Order of two simple reflections on their coordinate plane](order-of-two-geometric-reflections-on-their-plane.md)

@@ -1,5 +1,8 @@
 # Fokker–Planck equation
 
+Mathematics Subject Classification (MSC2020): 35Q84.
+
+- [Fokker–Planck equations: core results](fokker-planck-equations-core-results.md)
 - [Free energy of a Fokker–Planck density](free-energy.md)
 - [Negative probability flux of the Fokker–Planck equation](neg-flux.md)
 - [No-flux solution of the gradient-drift Fokker–Planck equation](is-no-flux-solution-on.md)

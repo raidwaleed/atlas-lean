@@ -2,6 +2,9 @@
 
 Modules over monoid objects and in cartesian monoidal categories, extension and restriction of scalars, free modules, internal Hom with scalar actions, limits of modules, internal bimodules and balanced tensor products, and actions of monoidal categories with their module functors.
 
+Mathematics Subject Classification (MSC2020): 18D25.
+
+- [Module categories and tensorial strength: core results](module-categories-and-tensorial-core-results.md)
 - [Balanced extension of scalars](balanced-extension-of-scalars/README.md)
 - [Categories of internal modules](categories-of-internal-modules/README.md)
 - [Coherence of extension and restriction of scalars](coherence-of-extension-and-restriction-of-scalar/README.md)

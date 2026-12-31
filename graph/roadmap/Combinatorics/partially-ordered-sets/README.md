@@ -2,6 +2,9 @@
 
 Finite posets as combinatorial objects: Dilworth's and Mirsky's theorems, Erdős–Szekeres monotone subsequences, linear extensions and order polynomials, Möbius algebras and flag vectors, chain polynomials and Neggers' conjecture, Sperner properties of the weak order, rowmotion and toggle homomesy, poset matrices and rooted trees; lattice theory goes to Order.
 
+Mathematics Subject Classification (MSC2020): 06A07.
+
+- [Combinatorics of finite posets: core results](combinatorics-of-finite-posets-core-results.md)
 - [Chain polynomials of posets](chain-polynomials-of-posets/README.md)
 - [Dilworth's theorem](dilworth-s-theorem/README.md)
 - [Erdős–Szekeres theorem](erd-s-szekeres-theorem/README.md)

@@ -2,6 +2,9 @@
 
 Likelihood and maximum likelihood estimators with their existence, consistency and asymptotic normality, scores and Fisher information, the Cramér–Rao bound, exponential families, one-step estimators, contiguity and Le Cam's lemmas, and asymptotic efficiency.
 
+Mathematics Subject Classification (MSC2020): 62F12.
+
+- [Large-sample bias, superefficiency and limit laws of parameter estimates: core results](large-sample-bias-superefficiency-core-results.md)
 - [Contiguity and Le Cam's lemmas](contiguity-and-le-cam-s-lemmas/README.md)
 - [Exponential families](exponential-families/README.md)
 - [Fisher information and the Cramér–Rao bound](fisher-information-and-the-cram-r-rao-bound/README.md)
@@ -13,4 +16,6 @@ Likelihood and maximum likelihood estimators with their existence, consistency a
 - [Likelihood equations and efficiency of the Gamma–Poisson MLE](likelihood-equations-and-efficiency-of-the-gamma/README.md)
 - [One-step Newton estimators and their asymptotic normality](one-step/README.md)
 - [Fisher information adds over iid observations](fisher-information-iid.md)
+- [Information measures in statistics](information-measures-in-statistics/README.md)
+- [Algebraic statistics](algebraic-statistics/README.md)
 - [Score has mean zero under regularity](integral-score-mean-zero.md)

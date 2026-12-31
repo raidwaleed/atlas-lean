@@ -1,5 +1,8 @@
 # Eilenberg varieties, pseudovarieties, and Schützenberger's theorem
 
+Mathematics Subject Classification (MSC2020): 20M07.
+
+- [Identity bases, free semigroups and products of pseudovarieties: core results](identity-bases-free-semigroups-core-results.md)
 - [Aperiodicity of a finite monoid is uniform](exists-uniform.md)
 - [Quotients of aperiodic monoids are aperiodic](of-surjective.md)
 - [Submonoids of aperiodic monoids are aperiodic](submonoid.md)

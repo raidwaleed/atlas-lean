@@ -1,5 +1,8 @@
 # Poisson algebras and Poisson ideals
 
+Mathematics Subject Classification (MSC2020): 17B63.
+
+- [Poisson algebras: core results](poisson-algebras-core-results.md)
 - [Poisson bracket](poisson-bracket.md)
 - [Poisson ideal](is-poisson-ideal.md)
 - [Poisson prime ideal](is-poisson-prime.md)

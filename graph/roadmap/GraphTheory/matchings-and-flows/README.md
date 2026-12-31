@@ -2,6 +2,9 @@
 
 Matchings and factors in graphs, stable matchings, and flows in networks, including Kőnig's theorem, Berge's lemma and the max-flow min-cut theorem.
 
+Mathematics Subject Classification (MSC2020): 05C70.
+
+- [Perfect matchings and decompositions of regular graphs into factors: core results](perfect-matchings-core-results.md)
 - [Maximum matchings, blossoms and the Gallai–Edmonds decomposition](maximum-matchings-blossoms-and-gallai-edmonds/README.md)
 - [Flows and cuts in networks](network-flows/README.md)
 - [Kőnig's theorem](k-nig-s-theorem/README.md)

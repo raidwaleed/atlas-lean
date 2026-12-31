@@ -6,6 +6,9 @@ For neural networks, begin with [the forward pass](supervised-learning/backpropa
 [Backpropagation](supervised-learning/backpropagation/backward-eq.md) explains how to differentiate it;
 [universal approximation](../../Analysis/approximation-theory/universal-approximation.md) asks which functions a network can represent.
 
+Mathematics Subject Classification (MSC2020): 68T05.
+
+- [Supervised, unsupervised and reinforcement learning: core results](supervised-unsupervised-core-results.md)
 - [Deep learning fundamentals](deep-learning-foundations/README.md)
 - [PAC learning](pac-learning/README.md)
 - [Cryptographic hardness of learning](cryptographic-hardness-of-learning/README.md)

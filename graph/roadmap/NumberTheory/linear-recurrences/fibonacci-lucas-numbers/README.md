@@ -2,6 +2,9 @@
 
 Identities, sums, reciprocal series, determinants and generating functions specifically for Fibonacci and Lucas numbers.
 
+Mathematics Subject Classification (MSC2020): 11B39.
+
+- [Fibonacci numbers, Lucas numbers and their identities: core results](fibonacci-numbers-lucas-numbers-core-results.md)
 - [Bernoulli–Fibonacci and Euler–Lucas double sums](bernoulli-fibonacci-and-euler-lucas-double-sums/README.md)
 - [Binomial sums of Fibonacci and Lucas numbers](binomial-sums-of-fibonacci-and-lucas-numbers/README.md)
 - [Fibonacci identities via Fibonacci functions](fibonacci-identities-via-fibonacci-functions/README.md)

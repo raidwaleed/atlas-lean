@@ -2,6 +2,11 @@
 
 Kodaira, Kawamata–Viehweg and Nadel vanishing, Nadel vanishing for pairs and for singular hermitian metrics with separation of points, local and relative vanishing, multiplier ideals of Q-divisors, and logarithmic de Rham complexes with E₁-degeneration as their Hodge-theoretic input.
 
+Mathematics Subject Classification (MSC2020): 14F17, 14F18, 32L20.
+
+- [Cohomology vanishing theorems in algebraic geometry: core results](cohomology-vanishing-theorems-core-results.md)
+- [Multiplier ideals: core results](multiplier-ideals-core-results.md)
+- [Vanishing theorems in complex geometry: core results](vanishing-theorems-in-complex-core-results.md)
 - [Multiplier ideal of an effective Q-divisor](multiplier-ideal-of-a-q-divisor.md)
 - [Nadel vanishing theorem for singular hermitian metrics](nadel-vanishing-for-singular-hermitian-metrics.md)
 - [Logarithmic de Rham complexes and E₁-degeneration](logarithmic-de-rham-complexes-and-e1-degeneration.md)

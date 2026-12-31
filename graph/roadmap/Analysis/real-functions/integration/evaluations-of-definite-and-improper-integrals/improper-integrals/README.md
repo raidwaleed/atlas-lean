@@ -1,5 +1,8 @@
 # Improper integrals
 
+Mathematics Subject Classification (MSC2020): 40A10.
+
+- [Improper integrals, Dirichlet and Abel tests and Cauchy principal values: core results](improper-integrals-dirichlet-core-results.md)
 - [Improper Riemann integral at a finite singularity](improper-riemann-integral-at-a-finite-singularity.md)
 - [Conditional convergence of the Dirichlet integral on $(1, \infty)$](dirichlet-integral-conditionally-converg.md)
 - [Comparison test for improper integrals](improper-integral-comparison-test.md)

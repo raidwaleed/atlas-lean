@@ -4,6 +4,10 @@ Lasry and Lions (2006–2007) model games with a continuum of identical, individ
 
 This topic covers the one-shot equilibrium on a finite state space, its characterisation, the Lasry–Lions uniqueness theorem and existence, and the second-order mean field game system on $\mathbb{R}^d$ with its uniqueness theorem and the pointwise identity behind it.
 
+Mathematics Subject Classification (MSC2020): 35Q89, 49N80, 91A16.
+
+- [Coupled Hamilton–Jacobi and Fokker–Planck systems for Nash equilibria: core results](coupled-hamilton-jacobi-and-fokker-core-results.md)
+- [Large-population Nash equilibria and optimal control of McKean–Vlasov dynamics: core results](large-population-nash-equilibria-core-results.md)
 - [Mean field equilibrium on a finite state space](is-mean-field-equilibrium.md)
 - [Equilibria are supported on minimisers](is-mean-field-equilibrium-iff.md)
 - [Lasry–Lions uniqueness of mean field equilibria](eq-of-is-mean-field-equilibrium.md)

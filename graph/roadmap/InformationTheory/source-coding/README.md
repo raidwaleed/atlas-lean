@@ -2,6 +2,10 @@
 
 Lossless compression of information sources by variable-length codes, including prefix codes, the Kraft–McMillan inequality and Shannon's source coding bounds.
 
+Mathematics Subject Classification (MSC2020): 68P30, 94A29.
+
+- [Universal coding, dictionary methods and random access to compressed strings: core results](universal-coding-dictionary-methods-core-results.md)
+- [Source coding: core results](source-coding-core-results.md)
 - [Prefix codes](prefix-codes/README.md)
 - [Huffman coding](huffman-coding/README.md)
 - [Lossless codec instances](lossless-codec-instances/README.md)

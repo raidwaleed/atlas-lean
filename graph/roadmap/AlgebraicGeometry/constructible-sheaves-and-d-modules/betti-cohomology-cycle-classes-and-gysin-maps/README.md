@@ -2,6 +2,9 @@
 
 Rational, integral and field-coefficient Betti cohomology of complex varieties: cup products, pullback and proper pushforward, compact supports and Borel–Moore homology, Verdier duality, Gysin maps and excess intersection, Chern classes, cycle class maps, blowups and Borel equivariant cohomology.
 
+Mathematics Subject Classification (MSC2020): 14F25.
+
+- [Betti cohomology of algebraic varieties: core results](betti-cohomology-of-algebraic-core-results.md)
 - [Excess intersection formula for Betti Gysin maps on affine squares](affine-excess-betti/README.md)
 - [Chern and Segre classes in Betti cohomology through the projective bundle formula](betti-characteristic-classes/README.md)
 - [Betti cycle class map from Chow groups to Borel–Moore homology](betti-cycle-realization/README.md)

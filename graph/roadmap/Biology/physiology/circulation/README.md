@@ -6,6 +6,9 @@ inverse fourth power of its radius, and Bernoulli's equation relates pressure to
 losses are neglected; neither idealization describes the whole circulation. The Frank–Starling mechanism, which links
 ventricular filling to stroke volume within physiological limits, is presented as a source-qualified empirical relation.
 
+Mathematics Subject Classification (MSC2020): 92C35.
+
+- [Arterial pressure waves, capillary transport and filtration: core results](arterial-pressure-waves-capillary-core-results.md)
 - [Stroke volume](stroke-volume.md)
 - [Cardiac output](cardiac-output.md)
 - [Mean arterial pressure](mean-arterial-pressure.md)

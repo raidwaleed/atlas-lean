@@ -10,6 +10,9 @@ $n$ on the tangent space, which gives the
 These are the field case of the page on
 [isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md).
 
+Mathematics Subject Classification (MSC2020): 14K02.
+
+- [Isogenies of abelian varieties: core results](isogenies-of-abelian-varieties-core-results.md)
 - [Characterizations of isogenies of abelian varieties](characterizations-of-isogenies.md)
 - [Proof of the characterizations of isogenies](characterizations-of-isogenies-proof/README.md)
 - [A symmetric very ample line bundle on an abelian variety](symmetric-very-ample-line-bundle.md)

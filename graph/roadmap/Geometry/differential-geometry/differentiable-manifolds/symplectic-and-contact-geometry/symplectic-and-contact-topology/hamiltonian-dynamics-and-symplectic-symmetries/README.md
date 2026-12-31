@@ -4,6 +4,10 @@ Hamiltonian vector fields, the Hamiltonian diffeomorphism group, Flux homomorphi
 
 Extends the Euclidean integrability pages in [Liouville–Arnold theorem](../../liouville-arnold-theorem/README.md) and [Liouville's theorem for Hamiltonian flows](../../../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md).
 
+Mathematics Subject Classification (MSC2020): 37J06, 53D20.
+
+- [Symplectic and Poisson formulation of mechanics, momentum maps and reduction: core results](symplectic-and-poisson-formulation-core-results.md)
+- [Hamiltonian group actions, momentum maps and reduced spaces: core results](hamiltonian-group-actions-momentum-core-results.md)
 - [Hamiltonian vector fields and the symplectic Poisson bracket](hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](hamiltonian-diffeomorphism-group.md)
 - [The Flux homomorphism and the flux group](flux-homomorphism-and-flux-group.md)

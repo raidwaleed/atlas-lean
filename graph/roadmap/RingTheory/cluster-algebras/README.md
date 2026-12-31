@@ -2,6 +2,9 @@
 
 Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation, seeds and seed mutation, the Laurent phenomenon, rank-two cluster algebras and their periodicity in finite type, Somos sequences, and the finite type classification by Cartan–Killing types. Total positivity of matrices is under Linear algebra.
 
+Mathematics Subject Classification (MSC2020): 13F60.
+
+- [Cluster algebras: core results](cluster-algebras-core-results.md)
 - [Louise property of Postnikov diagrams](louise-property-of-postnikov-diagrams/README.md)
 - [Linear independence of cluster monomials](linear-independence-of-cluster-monomials.md)
 - [Cluster localizations and local acyclicity](cluster-localizations-and-local-acyclicity/README.md)

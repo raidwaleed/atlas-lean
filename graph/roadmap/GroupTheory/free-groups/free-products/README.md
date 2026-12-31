@@ -2,6 +2,9 @@
 
 Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residual finiteness of free products; amalgamated free products, HNN extensions and Britton’s lemma, with their normal forms and embedding theorems linked in Mathlib below.
 
+Mathematics Subject Classification (MSC2020): 20E06.
+
+- [Conjugacy and torsion in group splittings with amalgams and stable letters: core results](conjugacy-and-torsion-in-group-core-results.md)
 - [Finite-quotient reduction for nontrivial reduced words](free-product-finite-quotient-reduction.md)
 - [(Residually finite)-by-finite groups are residually finite](residually-finite-by-finite.md)
 - [Free products of two finite groups are residually finite](free-product-of-finite-groups-residually-finite.md)

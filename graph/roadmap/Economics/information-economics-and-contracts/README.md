@@ -2,6 +2,10 @@
 
 How information and incentives shape economic outcomes when parties are asymmetrically informed: what a designer can achieve by choosing what others learn (information design and Bayes correlated equilibrium), how informed parties communicate through cheap talk or verifiable evidence, and how a principal provides incentives through contracts under moral hazard and adverse selection, in static, dynamic and relational settings, or delegates decisions instead. Mechanism design with many agents, auctions and the general revelation principle are under Game theory.
 
+Mathematics Subject Classification (MSC2020): 91B41, 91B44.
+
+- [Contract theory: core results](contract-theory-core-results.md)
+- [Economics of information: core results](economics-of-information-core-results.md)
 - [Information design in games](information-design-in-games/README.md)
 - [Bayesian persuasion](bayesian-persuasion/README.md)
 - [Competition in persuasion](competition-in-persuasion/README.md)

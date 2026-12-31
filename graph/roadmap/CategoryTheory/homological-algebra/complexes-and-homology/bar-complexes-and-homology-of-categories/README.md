@@ -2,6 +2,9 @@
 
 Homology of small categories, the simplicial coefficient bar of a category with its face and degeneracy identities and functoriality, the Roos cochain complex and cosimplicial object of a coefficient diagram, and the Alexander–Whitney map.
 
+Mathematics Subject Classification (MSC2020): 18G90.
+
+- [Cohomology of small categories and related theories: core results](cohomology-of-small-categories-core-results.md)
 - [The Alexander–Whitney map for simplicial objects in a monoidal category](alexander-whitney/README.md)
 - [Degeneracy identities for the coefficient bar of a category](bar-degeneracies/README.md)
 - [Mixed face–degeneracy identities for the coefficient bar of a category](bar-face-degeneracies/README.md)

@@ -2,6 +2,9 @@
 
 The Lebesgue integral and its convergence theorems, modes of convergence of measurable functions, approximation by simple functions, product measures and the limits of the Fubini–Tonelli theorem, convolution, differentiation under the integral sign and integral inequalities.
 
+Mathematics Subject Classification (MSC2020): 28A25.
+
+- [Dominated convergence, uniform integrability and finitely additive integrals: core results](dominated-convergence-uniform-core-results.md)
 - [Bochner integration and integrability](bochner-integration-and-integrability/README.md)
 - [Nonnegative Lebesgue integral](nonnegative-lebesgue-integral/README.md)
 - [Integrability of sums and constant multiples](integrability-of-sums-and-constant-multiples/README.md)

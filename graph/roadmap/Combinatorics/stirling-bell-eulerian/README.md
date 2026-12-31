@@ -2,6 +2,9 @@
 
 The number triangles and sequences that count set partitions, permutations by cycles, descents and excedances, and their relatives: Stirling and Lah numbers and their generalizations, Bell and Fubini numbers and Bell polynomials, Eulerian numbers and polynomials, and Bernoulli, Euler and Genocchi numbers studied combinatorially.
 
+Mathematics Subject Classification (MSC2020): 11B73.
+
+- [Stirling numbers, Bell numbers and set partitions: core results](stirling-numbers-bell-numbers-core-results.md)
 - [Stirling and Lah numbers](stirling-lah-numbers/README.md)
 - [Generalized Stirling numbers](generalized-stirling-numbers/README.md)
 - [Bell numbers, Fubini numbers and Bell polynomials](bell-fubini-numbers/README.md)

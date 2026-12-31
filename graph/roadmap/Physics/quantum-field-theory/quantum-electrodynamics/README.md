@@ -4,6 +4,10 @@
 
 **Before starting:** assume elementary QFT (external states, vertices and propagators), special relativity, four-vectors and Dirac spinors. For a refresher, use Tong's [§4, “The Dirac Equation”](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S4.html) and [§6.2, photon quantization](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S6.html#SS2). The [MIT 8.324 syllabus](https://ocw.mit.edu/courses/8-324-relativistic-quantum-field-theory-ii-fall-2010/pages/syllabus/) places the QED gauge principle in lecture 2, after a first QFT course and before Yang–Mills theory. This route takes the Abelian interaction from [Tong, §6](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S6.html); free-field quantization, general variational calculus and non-Abelian color belong to other modules.
 
+Mathematics Subject Classification (MSC2020): 81V10.
+
+- [Quantum electrodynamics: core results](quantum-electrodynamics-core-results.md)
+
 ## 1. Couple a photon to a current (classical fields)
 
 Use $\hbar=c=1$, $\eta=\mathrm{diag}(1,-1,-1,-1)$ and a signed charge coupling $e$. Let $\chi(x)$ be a smooth real function. A local $U(1)$ change is $\psi'=e^{-ie\chi}\psi$, $A'_\mu=A_\mu+\partial_\mu\chi$. The ordinary derivative differentiates the phase as well as the spinor. With $D_\mu=\partial_\mu+ieA_\mu$, the two extra terms cancel:

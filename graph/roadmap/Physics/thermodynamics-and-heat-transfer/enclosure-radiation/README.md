@@ -1,5 +1,8 @@
 # Enclosure radiation
 
+Mathematics Subject Classification (MSC2020): 80A21.
+
+- [Heat transfer by radiation: core results](heat-transfer-by-radiation-core-results.md)
 - [Diffuse enclosures](is-black-enclosure.md)
 - [Net radiative power of a black surface](net-power.md)
 - [Net radiative flux of a black surface](net-flux.md)

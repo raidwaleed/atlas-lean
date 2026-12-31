@@ -2,6 +2,9 @@
 
 The pages introduce lattices and their covolumes, discrete hyperbolic isometry groups and rigidity questions for Lie groups and solvable lattices.
 
+Mathematics Subject Classification (MSC2020): 22E40.
+
+- [Lattices in Lie groups and volumes of arithmetic quotients: core results](lattices-in-lie-groups-and-volumes-core-results.md)
 - [Lattices in Lie groups and rigidity theorems](lie-group-lattices-and-rigidity/README.md)
 - [Small displacement and the Margulis lemma](small-displacement-subgroups-compactness-step-of/README.md)
 - [Paradoxical decompositions, Banach–Tarski, and Fuchsian and Kleinian groups](paradoxicality-and-fuchsian-kleinian/README.md)

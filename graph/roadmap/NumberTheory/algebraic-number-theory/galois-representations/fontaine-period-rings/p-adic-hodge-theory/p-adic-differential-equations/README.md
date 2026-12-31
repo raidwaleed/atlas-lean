@@ -15,6 +15,9 @@ The [steps of the equivalence](../phi-gamma-modules-proof/README.md) include the
 Galois group over the cyclotomic tower by the Fontaine–Wintenberger theorem, unramified lifts and
 the integral and rational equivalences for étale $\varphi$-modules.
 
+Mathematics Subject Classification (MSC2020): 12H25.
+
+- [Differential equations with $p$-adic coefficients: core results](differential-equations-with-p-adic-core-results.md)
 - [Overconvergent coefficients and the Robba ring](robba-ring.md)
 - [Overconvergence of étale (φ, Γ)-modules](overconvergence.md)
 - [Differential equations with Frobenius structure](frobenius-differential-equations.md)

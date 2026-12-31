@@ -6,4 +6,5 @@ Infinite lower-triangular arrays and operators on sequences studied through gene
 - [Hankel determinants and continued fractions](hankel-continued-fractions/README.md)
 - [Sequence transforms and generating functions](sequence-transforms/README.md)
 - [Holonomic functions and P-recursive sequences](holonomic-and-p-recursive-theory/README.md)
+- [Umbral calculus and polynomial sequences of binomial type](umbral-calculus/README.md)
 - [Ore algebras, symbolic integration, and certified replay](ore-algebras-and-symbolic-integration/README.md)

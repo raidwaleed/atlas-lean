@@ -2,6 +2,9 @@
 
 This folder covers global stable and unstable manifolds for invertible maps, transverse homoclinic orbits, and the two-sided symbolic subsystem in the Smale–Birkhoff theorem.
 
+Mathematics Subject Classification (MSC2020): 37C29.
+
+- [Orbits asymptotic to hyperbolic sets, and homoclinic chaos: core results](orbits-asymptotic-to-hyperbolic-core-results.md)
 - [Stable and unstable manifolds by exponential convergence of iterates](stable-and-unstable-manifolds-by-iteration.md)
 - [Invariance of the global manifolds under a diffeomorphism](invariance-of-both-global-manifolds.md)
 - [Homoclinic point of a diffeomorphism](homoclinic-point-of-a-diffeomorphism.md)

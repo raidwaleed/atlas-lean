@@ -2,6 +2,9 @@
 
 Partitions of a finite set into blocks: block sizes and pull-backs, ordered and cyclic set partitions, restricted-growth words, peaks and rises, noncrossing partitions, merging-free and marriageable-singles partitions, genus of a partition, and linear chord diagrams and hypermonopoles.
 
+Mathematics Subject Classification (MSC2020): 05A18.
+
+- [Set partitions: core results](set-partitions-core-results.md)
 - [Equipartitions of finite sets](equipartitions-of-finite-sets/README.md)
 - [Partitions by membership patterns](partitions-by-membership-patterns/README.md)
 - [Block sizes and pullbacks of set partitions](block-sizes-and-pullbacks-of-set-partitions/README.md)

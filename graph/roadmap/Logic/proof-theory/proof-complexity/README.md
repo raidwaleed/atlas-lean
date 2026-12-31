@@ -2,6 +2,9 @@
 
 Lower bounds and simulations for propositional proof systems: resolution with pebbling and tradeoffs, k-DNF resolution, bounded-depth and extended Frege, algebraic and semialgebraic systems, stabbing planes, automatability; Cook–Reckhow systems and resolution width are under propositional logic.
 
+Mathematics Subject Classification (MSC2020): 03F20.
+
+- [Proof complexity: core results](proof-complexity-core-results.md)
 - [k-DNF resolution](k-dnf-resolution/README.md)
 - [Pebbling contradictions of directed acyclic graphs](pebbling-contradictions-of-directed-acyclic-grap/README.md)
 - [Superpolynomial lower bounds for Frege proofs](superpolynomial-lower-bounds-for-frege-proofs.md)

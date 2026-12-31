@@ -2,6 +2,9 @@
 
 Classical and combinatorial families of polynomials, their recurrences and generating functions, and orthogonality via Favard's theorem, J-fractions and Riordan arrays.
 
+Mathematics Subject Classification (MSC2020): 33C45.
+
+- [Classical orthogonal polynomials: core results](classical-orthogonal-polynomials-core-results.md)
 - [Arithmetic of diagonal Laguerre polynomials](diagonal-laguerre-polynomials/README.md)
 - [Bessel polynomials](bessel-polynomials/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)

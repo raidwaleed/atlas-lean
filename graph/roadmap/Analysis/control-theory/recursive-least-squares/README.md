@@ -14,6 +14,10 @@ stochastic convergence rate $|\theta_{t+1} - \theta|^2 = O(\log r_t / \lambda_{\
 noise, on the event $\sum_k |\varphi_k|^2 = \infty$ (no persistent excitation is assumed), and the logarithmic regret of the least-squares adaptive predictor are stated
 as well.
 
+Mathematics Subject Classification (MSC2020): 93E24.
+
+- [Recursive least squares, forgetting and tracking of noisy parameters: core results](recursive-least-squares-forgetting-core-results.md)
+
 ## The algorithm
 
 - [One step of recursive least squares](rls-step.md)

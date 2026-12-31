@@ -2,6 +2,9 @@
 
 Selberg, Brun and large sieves, almost primes, parity problem, counting integers with restricted prime factors via sieves.
 
+Mathematics Subject Classification (MSC2020): 11N35.
+
+- [Sieve theory: core results](sieve-theory-core-results.md)
 - [Almost primes](almost-primes/README.md)
 - [Almost primes of almost prime index](almost-primes-of-almost-prime-index/README.md)
 - [Counting integers in residue classes modulo primes](counting-integers-in-residue-classes-modulo-prim/README.md)
@@ -14,4 +17,5 @@ Selberg, Brun and large sieves, almost primes, parity problem, counting integers
 - [Jacobsthal bounds](jacobsthal-bounds/README.md)
 - [Sifting by sets with bounded reciprocal sum](sifting-by-sets-with-bounded-reciprocal-sum/README.md)
 - [Sieve theory and prime gaps](sieve-theory-and-prime-gaps/README.md)
+- [Applications of sieves in number theory](applications-of-sieves/README.md)
 - [Small primes dividing a block of shifted integers (Erdős Problem 457)](erdos-problem457/README.md)

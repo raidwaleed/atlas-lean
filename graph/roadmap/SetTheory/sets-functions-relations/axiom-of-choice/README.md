@@ -2,6 +2,9 @@
 
 The axiom of choice and the principles equivalent to it over Zermelo–Fraenkel set theory without choice, stated as results about derivability in ZF, with Hartogs' lemma, which ZF proves without choice.
 
+Mathematics Subject Classification (MSC2020): 03E25.
+
+- [Countable and dependent choice, ultrafilters and vector space bases: core results](countable-and-dependent-choice-core-results.md)
 - [Axiom of choice for indexed families of sets](choice-for-indexed-families.md) (the choice principle itself, rather than a statement about derivability in ZF)
 - [Hartogs number of a set in ZF](hartogs-number.md)
 - [Hartogs' lemma in ZF: for every set, some ordinal does not inject into it](hartogs-lemma.md)

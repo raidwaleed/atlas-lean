@@ -2,6 +2,9 @@
 
 Two-sided matching markets: stable matchings of marriage and college-admissions markets, the lattice of stable matchings and the opposition of the two sides' interests, properties shared by all stable matchings such as the rural hospitals theorem, and the incentives of stable matching mechanisms, from Roth's impossibility theorem to the strategy-proofness of deferred acceptance for the proposing side. The stable marriage problem and the Gale–Shapley existence theorem are under GraphTheory/matchings-and-flows, and the deferred-acceptance algorithm under ComputerScience/graph-algorithms.
 
+Mathematics Subject Classification (MSC2020): 91B68.
+
+- [Stable matching, assignment games and housing exchanges: core results](stable-matching-assignment-games-core-results.md)
 - [Lattice of stable matchings](lattice-of-stable-matchings/README.md)
 - [Proposer-optimal stable matching](proposer-optimal-stable-matching/README.md)
 - [Responsive admissions and hospital choice](responsive-admissions-and-hospital-choice/README.md)

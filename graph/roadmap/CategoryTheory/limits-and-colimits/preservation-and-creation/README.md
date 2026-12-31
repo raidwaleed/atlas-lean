@@ -2,6 +2,9 @@
 
 Continuity and exactness properties of functors, including preservation, reflection and creation of limits and colimits of particular shapes.
 
+Mathematics Subject Classification (MSC2020): 18A35.
+
+- [Complete categories, continuous functors and completions: core results](complete-categories-continuous-core-results.md)
 - [Finite products for postcomposition between slices](finite-products-for-postcomposition-between-slic/README.md)
 - [Fixed-base pullback preservation along monomorphisms](fixed-base-pullback-preservation-along-monomorph/README.md)
 - [Conservative pullback base change](is-iso-right-of-reflects-isomorphisms.md)

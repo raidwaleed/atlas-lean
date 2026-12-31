@@ -2,6 +2,9 @@
 
 Rings of formal power series in one or several variables and Hahn series, with formal exponentials, derivatives, coefficient operators and Lagrange inversion.
 
+Mathematics Subject Classification (MSC2020): 13F25.
+
+- [Rings of formal power series over a commutative ring: core results](rings-of-formal-power-series-over-core-results.md)
 - [Units, order and completion of formal power series](units-order-and-completion/README.md)
 - [Formal group laws and Cartier modules](formal-group-laws-and-cartier-modules/README.md)
 - [Exponential of multivariate formal power series](exponential-of-multivariate-formal-power-series/README.md)

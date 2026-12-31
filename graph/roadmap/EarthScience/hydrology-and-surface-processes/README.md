@@ -2,6 +2,12 @@
 
 Water at and below the land surface and the materials it moves through: catchment budgets, infiltration, hydrographs and flood routing, flood frequency, open-channel hydraulics, groundwater flow and solute transport, river water quality, hillslope evolution and soil mechanics.
 
+Mathematics Subject Classification (MSC2020): 86A05.
+
+- [Rivers, groundwater, tides and ocean circulation: core results](rivers-groundwater-tides-and-ocean-core-results.md)
+- [Ice sheets and glaciers](ice-sheets-and-glaciers/README.md)
+- [Models of pebble shapes, rock fracture, drainage and radiocarbon dating](pebble-shapes-fracture-and-dating/README.md)
+
 ## [Surface water, catchments and open channels](part-01/README.md)
 
 - [Catchment budgets in depth and volume units](part-01/catchment-budgets-in-depth-and-volume-units/README.md)

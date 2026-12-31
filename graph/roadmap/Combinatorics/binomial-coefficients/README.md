@@ -2,6 +2,9 @@
 
 Binomial, multinomial and generalized binomial coefficients and closed-form evaluation of finite sums built from them (alternating, reciprocal, harmonic-weighted, hypergeometric), including Apéry-like sequences such as Franel, Domb and Zagier numbers; q-binomials go to symmetric functions and q-analogues, Catalan-type numbers to Catalan numbers, Stirling-weighted sums to Stirling numbers.
 
+Mathematics Subject Classification (MSC2020): 05A10.
+
+- [Factorials and binomial coefficients: core results](factorials-and-binomial-core-results.md)
 - [Binomial sums and hypergeometric identities](binomial-sums/README.md)
 - [Central binomial coefficients and harmonic sums](central-binomial-harmonic-sums/README.md)
 - [Generalized binomial coefficients and Pascal-like triangles](generalized-binomial-coefficients/README.md)
@@ -10,4 +13,5 @@ Binomial, multinomial and generalized binomial coefficients and closed-form eval
 - [q-Analogues and multivariate Wilf–Zeilberger telescoping](q-and-multivariate-wz-telescoping/README.md)
 - [Choosing one element](choosing-one-element.md)
 - [Choose Dvd Classification](choose-sub-one-dvd-mul-iff.md)
+- [Combinatorial identities and bijective proofs](bijective-combinatorics/README.md)
 - [Central Binom Wallis Bounds](two-mul-sixteen-pow-lt-central-binom-sq.md)

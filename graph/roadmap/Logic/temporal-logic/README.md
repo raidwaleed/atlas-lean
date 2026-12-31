@@ -2,6 +2,9 @@
 
 Linear and branching-time temporal logics interpreted over infinite words and transition systems, with automata-theoretic and fixed-point model-checking procedures.
 
+Mathematics Subject Classification (MSC2020): 03B44.
+
+- [Temporal logic: core results](temporal-logic-core-results.md)
 - [Computation tree logic](computation-tree-logic/README.md)
 - [CTL star formula substitution](ctl-star-formula-substitution/README.md)
 - [Linear temporal logic](linear-temporal-logic/README.md)

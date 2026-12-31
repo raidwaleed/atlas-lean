@@ -2,6 +2,9 @@
 
 Classical string actions and boundary conditions, the Virasoro algebra and the no-ghost theorem of the bosonic string, the asymptotic growth of states in two-dimensional conformal field theory, and the asymptotic geometry of anti-de Sitter and Poincaré–Einstein metrics used in holographic dualities.
 
+Mathematics Subject Classification (MSC2020): 81T30.
+
+- [Strings, superstrings and branes: core results](strings-superstrings-and-branes-core-results.md)
 - [Nambu–Goto and Polyakov string actions](nambu-goto-and-polyakov-string-actions.md)
 - [Open-string boundary conditions, D-branes and T-duality](open-string-boundary-conditions-and-d-branes.md)
 - [Virasoro Lie algebra](virasoro-lie-algebra.md)

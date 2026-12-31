@@ -4,6 +4,9 @@ Spectral collocation differentiates a function by differentiating a global inter
 
 Spectral Galerkin methods for elliptic problems instead seek the approximation in a space of trigonometric or algebraic polynomials and test the weak form of the equation against that space; [Céa's lemma](../../discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md) then reduces the error to a projection estimate. For the periodic problem $-u'' + \gamma u = f$ with $\gamma > 0$, the Galerkin approximation $u_N$ in trigonometric polynomials with frequencies $-N/2 \le k \le N/2 - 1$ satisfies $\|u - u_N\|_{H^1(\mathbb{T})} \le C N^{1-s} |u|_{H^s(\mathbb{T})}$ for $s \ge 1$ (Canuto, Hussaini, Quarteroni and Zang, Sections 6.4.1–6.4.3 (not read; unverified)). With the Chebyshev weight, the homogeneous Dirichlet problem is analysed through the nonsymmetric form $\int_{-1}^{1} u' (v \omega)' \, dx$, which a Hardy-type inequality makes continuous and coercive.
 
+Mathematics Subject Classification (MSC2020): 65N35.
+
+- [Legendre discretisation and Gauss–Lobatto quadrature for elliptic equations: core results](legendre-discretisation-and-gauss-core-results.md)
 - [Chebyshev spectral differentiation matrix](chebyshev-spectral-differentiation-matrix.md)
 - [Entries of the Chebyshev differentiation matrix](entries-of-the-chebyshev-differentiation-matrix.md)
 - [Periodic Fourier spectral interpolation, differentiation and aliasing identity](periodic-fourier-spectral-differentiation-and-aliasing.md)

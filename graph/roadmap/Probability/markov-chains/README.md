@@ -2,6 +2,9 @@
 
 Discrete-time Markov chains (construction, path measures, finite-dimensional distributions, Chapman–Kolmogorov, Markov and strong Markov properties), finite chains, ergodicity and convergence to stationarity, mixing, reversibility and Kolmogorov's cycle criterion, finite continuous-time Markov chains with rate matrices, semigroups and hitting times, and Dirichlet forms of symmetric Markov processes.
 
+Mathematics Subject Classification (MSC2020): 60J10.
+
+- [Recurrence, occupation counts and invariant measures of countable Markov chains: core results](recurrence-occupation-counts-core-results.md)
 - [Mixing times and card shuffling](mixing-times-and-card-shuffling/README.md)
 - [Chapman–Kolmogorov equations](chapman-kolmogorov-equations/README.md)
 - [Coalescing walks and voter chains](coalescing-walks-and-voter-chains/README.md)
@@ -25,4 +28,6 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Discounted resolvents of a compact-state Feller process are bounded supermartingales](discounted-resolvent-supermartingale.md)
 - [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests.md)
 - [Invariant measures of transition kernels](invariant-measures-of-transition-kernels/README.md)
+- [General Markov processes](general-markov-processes/README.md)
+- [Markov models and their computation](markov-models-and-computation/README.md)
 - [Kernel irreducibility relative to a measure](kernel-irreducibility-relative-to-a-measure/README.md)

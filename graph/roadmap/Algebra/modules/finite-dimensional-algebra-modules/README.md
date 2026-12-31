@@ -2,6 +2,9 @@
 
 These pages study representations of associative algebras as left modules. The statements distinguish finiteness over the ground field from finiteness over the acting algebra; the scalar ring or field is specified on each page.
 
+Mathematics Subject Classification (MSC2020): 16G10.
+
+- [Modules over finite-dimensional and Artin algebras: core results](modules-over-finite-dimensional-core-results.md)
 - [Semisimple modules and their centralizers](semisimple-modules-and-centralizers/README.md)
 - [Radicals, filtrations and indecomposable modules](radicals-filtrations-and-indecomposables/README.md)
 

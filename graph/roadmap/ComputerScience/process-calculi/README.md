@@ -2,6 +2,9 @@
 
 Algebraic models of concurrent processes: labelled transition systems and their runs, strong and weak bisimulation, observational congruence, CCS (choice, parallel composition, restriction, recursion, finite-state agents) and the pi-calculus.
 
+Mathematics Subject Classification (MSC2020): 68Q85.
+
+- [Models of concurrency: core results](models-of-concurrency-core-results.md)
 - [Session types](session-types/README.md)
 - [Bisimulation](bisimulation/README.md)
 - [Testing equivalences](testing-equivalences/README.md)

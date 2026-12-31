@@ -2,6 +2,9 @@
 
 A root pairing relates a family of roots to a family of coroots. Reflecting in one of the roots permutes both families; these reflections generate its Weyl group, a subgroup of the automorphisms of the pairing.
 
+Mathematics Subject Classification (MSC2020): 17B22.
+
+- [Root systems: core results](root-systems-core-results.md)
 - [Bases and simple roots](bases-and-simple-roots/README.md)
 - [Finite Cartan matrices](finite-cartan-matrices/README.md)
 - [Realizations of Cartan matrices](realizations-of-cartan-matrices/README.md)

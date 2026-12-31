@@ -4,6 +4,10 @@ Why can a quark scatter weakly at short distances even though no isolated quark 
 
 For the group notation, specialize the [special unitary group](../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-unitary-group.md) to three complex coordinates; compactness itself is not needed here.
 
+Mathematics Subject Classification (MSC2020): 81V05.
+
+- [Strong interaction and quantum chromodynamics: core results](strong-interaction-and-quantum-core-results.md)
+
 ## 1. What carries color?
 
 The color group $SU(3)$ consists of unitary $3\times3$ complex matrices of determinant one. For each flavor, a quark has a color index in the fundamental representation $\mathbf 3$: its color column transforms as $q\mapsto Uq$. An antiquark carries the conjugate representation $\bar{\mathbf 3}$. A color rotation mixes the three components of one flavor; it does not turn an up quark into a down quark. A singlet is unchanged by every color rotation. For instance, contracting a quark with an antiquark gives a singlet because $U^\dagger U=1$.

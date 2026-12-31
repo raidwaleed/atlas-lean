@@ -2,6 +2,10 @@
 
 Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya, Sendov's problem, Jentzsch), flat and Littlewood polynomials, complementary polynomials and sup norms on the unit circle. Algebraic properties of polynomials go to Algebra; Mahler measure goes to NumberTheory.
 
+Mathematics Subject Classification (MSC2020): 30C10, 30C15.
+
+- [Polynomials and rational functions in the complex plane: core results](polynomials-and-rational-functions-core-results.md)
+- [Location of zeros in the complex plane: core results](location-of-zeros-in-the-complex-core-results.md)
 - [Characteristic roots of delay equations](characteristic-roots-of-delay-equations/README.md)
 - [Critical points of polynomials with arithmetic roots](critical-points-of-polynomials-with-arithmetic-r/README.md)
 - [Flat Littlewood polynomials](flat-littlewood-polynomials/README.md)

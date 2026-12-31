@@ -1,5 +1,8 @@
 # Semialgebraic sets over ordered rings and their sign-condition normal form
 
+Mathematics Subject Classification (MSC2020): 14P10.
+
+- [Semialgebraic geometry: core results](semialgebraic-geometry-core-results.md)
 - [Is Semialgebraic](is-semialgebraic.md)
 - [Is Semialgebraic def](is-semialgebraic-def.md)
 - [Is Semialgebraic eval eq zero](is-semialgebraic-eval-eq-zero.md)

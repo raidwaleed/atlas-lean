@@ -2,6 +2,9 @@
 
 Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable manifolds and shadowing, Lyapunov exponents and entropy, Hamiltonian perturbation theory, and stability of flows given by differential equations.
 
+Mathematics Subject Classification (MSC2020): 37C05.
+
+- [Smooth maps and diffeomorphisms: core results](smooth-maps-and-diffeomorphisms-core-results.md)
 - [Action and angle in a one-dimensional potential well](action-and-angle-in-a-potential-well/README.md)
 - [Elliptic billiards and Poncelet orbits](elliptic-billiards-and-poncelet-orbits/README.md)
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
@@ -29,6 +32,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 
 - [Bifurcations and chaotic attractors](bifurcations-and-chaotic-attractors/README.md)
 
+- [Flows, maps and group actions on manifolds](flows-maps-and-group-actions/README.md)
 - [Synchronization and collective motion](synchronization-and-collective-motion/README.md)
 
 ## Research directions

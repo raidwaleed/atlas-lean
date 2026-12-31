@@ -1,5 +1,9 @@
 # Statics of force systems
 
+Mathematics Subject Classification (MSC2020): 70C20.
+
+- [Statics of particles and rigid bodies: core results](statics-of-particles-and-rigid-core-results.md)
+
 ## Moments and wrenches of load systems
 
 - [Moment of a finite load system about a reference point](moment-about.md)

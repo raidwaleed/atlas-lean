@@ -2,6 +2,8 @@
 
 Logics of necessity and possibility interpreted on Kripke models, their axiomatizations, completeness and decidability, and extensions such as epistemic logic, dynamic logic and the modal μ-calculus.
 
+Mathematics Subject Classification (MSC2020): 03B45.
+
 - [Epistemic logic, model change and belief revision](epistemic-logic-model-change-and-belief-revision/README.md)
 - [Kripke semantics](kripke-semantics/README.md)
 - [ALC description logic](alc-description-logic/README.md)
@@ -33,4 +35,5 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Undecidable modal logics](undecidable-modal-logics/README.md)
 - [Unifiable formulas in hybrid modal logic](unification/README.md)
 - [Modal and deontic logic: core results](modal-and-deontic-logic-core-results.md)
+- [Combinations of modal and other logics](combined-logics/README.md)
 - [Soundness and completeness of the minimal classical modal logic for neighbourhood models](neighbourhood-completeness-of-minimal-classical-modal-logic.md)

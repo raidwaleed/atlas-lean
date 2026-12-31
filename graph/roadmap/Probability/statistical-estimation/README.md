@@ -2,6 +2,9 @@
 
 Point estimation theory and confidence sets: bias, risk and mean squared error, likelihood and maximum likelihood (consistency and asymptotic normality), Fisher information and Cramér–Rao, sufficiency, factorization (Fisher–Neyman, Halmos–Savage) and Rao–Blackwell, Stein's lemma and James–Stein shrinkage, contiguity and Le Cam's lemmas, asymptotic efficiency (Hájek's convolution theorem and adaptive estimation), and the bootstrap with the Mallows metric. The local asymptotic normality of the log-likelihood ratio is under [local power of the likelihood-ratio test](../hypothesis-testing/local-power-of-the-likelihood-ratio-test/README.md) in Hypothesis testing. Penalized least squares (ridge regression, and the lasso with its soft-thresholding solution for an orthonormal design) is under [least squares, ridge and lasso regression](../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md) in Machine learning.
 
+Mathematics Subject Classification (MSC2020): 62F10.
+
+- [Point estimation: core results](point-estimation-core-results.md)
 - [Bias and mean squared error of estimators](bias-and-mean-squared-error-of-estimators/README.md)
 - [Bootstrap and the Mallows metric](bootstrap-and-the-mallows-metric/README.md)
 - [Completeness, ancillarity and the Lehmann–Scheffé theorem](completeness-ancillarity-and-the-lehmann-scheff/README.md)
@@ -30,4 +33,5 @@ Point estimation theory and confidence sets: bias, risk and mean squared error, 
 - [Four list-count histograms identify the baseline law jointly with two binary items](two-item-list-histogram-inverse.md)
 - [Fieller's confidence set for a ratio of Gaussian means](fieller-ratio/README.md)
 - [Explicit shape and exact level of Fieller's set](fieller-ratio-intervals/README.md)
+- [Regions, constraints and robustness in parametric inference](parametric-inference/README.md)
 - [Decision-theoretic risk](decision-theoretic-risk/README.md)

@@ -2,6 +2,9 @@
 
 Characteristic functions, probability generating functions and positive-definite functions (Bochner), Taylor bounds for characteristic functions, lattice support, Lévy's continuity theorem and Cramér's decomposition theorem for the normal law.
 
+Mathematics Subject Classification (MSC2020): 60E10.
+
+- [Fourier, Laplace and Mellin transforms of probability laws: core results](fourier-laplace-and-mellin-core-results.md)
 - [Bochner's theorem](bochner-s-theorem/README.md)
 - [Lattice distributions](lattice-distributions/README.md)
 - [Probability generating function](probability-generating-functions/README.md)

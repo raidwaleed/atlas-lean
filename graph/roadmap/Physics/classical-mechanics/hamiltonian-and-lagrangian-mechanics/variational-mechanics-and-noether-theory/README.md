@@ -2,6 +2,9 @@
 
 Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, Poisson manifolds and their symplectic foliation, and geometric Hamilton–Jacobi theory.
 
+Mathematics Subject Classification (MSC2020): 70H20.
+
+- [Complete integrals of the Hamilton–Jacobi equation and canonical transformations: core results](complete-integrals-of-the-hamilton-core-results.md)
 - [Legendre Form In Chart](legendre-form-in-chart.md)
 - [Legendre Smooth Form](legendre-smooth-form.md)
 - [Legendre Exterior Derivative](legendre-exterior-derivative.md)
@@ -15,6 +18,7 @@ Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, 
 - [Geometric Hamilton–Jacobi theorem](hamilton-jacobi-equation-and-lagrangian-submanifolds.md)
 - [Hamilton–Jacobi equation for the action along extremals](hamilton-jacobi-equation-for-the-action-along-extremals.md)
 - [Jacobi's complete integral theorem](jacobi-complete-integral-theorem.md)
+- [Canonical transformations in Hamiltonian mechanics](canonical-transformations/README.md)
 - [Local generators for canonical transformations](local-generators-for-canonical-transformations/README.md)
 
 ## Related topics

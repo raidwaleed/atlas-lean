@@ -2,6 +2,9 @@
 
 Bayes risk, posterior expected loss and Bayes actions for decision problems with finite action spaces, unequal-cost binary decisions and randomized tests, and the expected value of information.
 
+Mathematics Subject Classification (MSC2020): 62C10.
+
+- [Bayes procedures: core results](bayes-procedures-core-results.md)
 - [Binary unequal-cost Bayes adapter](binary-unequal-cost-bayes-adapter/README.md)
 - [Measurable Bayes actions over a finite action space](measurable-bayes-actions-over-a-finite-action-sp/README.md)
 - [Clinical decision making](clinical-decision-making/README.md)

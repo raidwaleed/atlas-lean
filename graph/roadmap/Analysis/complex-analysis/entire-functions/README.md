@@ -2,6 +2,10 @@
 
 Growth and value distribution of entire and meromorphic functions: Wiman–Valiron theory and maximum term, Hayman admissibility, Weierstrass factorization, Mittag-Leffler, Liouville-type rigidity, preimages and zeros/ones on lines.
 
+Mathematics Subject Classification (MSC2020): 30D20, 30D30.
+
+- [Entire functions: core results](entire-functions-core-results.md)
+- [Meromorphic functions: core results](meromorphic-functions-core-results.md)
 - [Asymptotic paths of entire functions](asymptotic-paths-of-entire-functions/README.md)
 - [Briot–Bouquet equations](briot-bouquet-equations/README.md)
 - [Countable dense sets as preimages under entire functions](countable-dense-sets-as-preimages-under-entire-f/README.md)
@@ -23,4 +27,5 @@ Growth and value distribution of entire and meromorphic functions: Wiman–Valir
 - [Weierstrass theorem on prescribed simple zeros](weierstrass-factorization.md)
 - [An entire function whose Hadamard convexity slope vanishes on both sides](hadamard-convexity-equality/README.md)
 - [Periodic Entire Fourier](interval-integral-mul-exp-eq-zero-of-per.md)
+- [Growth, representation and functional equations](growth-representation-and-functional-equations/README.md)
 - [Explicit uniform tail bound for genus-one factors on a disk](genus-one-product-explicit-tail.md)

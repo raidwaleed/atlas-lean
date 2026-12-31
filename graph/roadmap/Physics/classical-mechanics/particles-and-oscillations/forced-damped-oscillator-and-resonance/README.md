@@ -1,5 +1,9 @@
 # Forced damped oscillator and resonance
 
+Mathematics Subject Classification (MSC2020): 70J35.
+
+- [Forced linear vibrations: core results](forced-linear-vibrations-core-results.md)
+
 ## Steady state in the forced-oscillator convention
 
 - [Steady-state coefficients of the forced damped oscillator](damped-oscillator-coefficients.md)

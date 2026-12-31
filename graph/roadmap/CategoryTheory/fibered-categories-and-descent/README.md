@@ -2,6 +2,9 @@
 
 Functors viewed as families of categories: cartesian and cocartesian morphisms, fibered and cofibered categories, the Grothendieck construction for pseudofunctors, descent data, prestacks and stacks, and descent of properties of morphisms.
 
+Mathematics Subject Classification (MSC2020): 18D30.
+
+- [Fibred categories: core results](fibred-categories-core-results.md)
 - [Fibered categories and descent: a graduate reading guide](curriculum/README.md)
 - [Cofibered categories via strongly cocartesian lifts](cofibered/README.md)
 - [Fibers of a cofibered functor and right comma categories](cofibered-comma/README.md)

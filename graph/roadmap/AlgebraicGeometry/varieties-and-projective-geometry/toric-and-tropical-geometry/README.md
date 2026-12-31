@@ -2,6 +2,9 @@
 
 Toric varieties of fans and their homogeneous coordinate rings, Cox's quotient construction, Minkowski weights and operational Chow rings of toric varieties, tropicalizations and balanced polyhedral complexes, tropical intersection multiplicities and the lifting of tropical intersections, and degrees of tropicalizations on skeletons. Tropical varieties of polynomial systems as such are in the parent field.
 
+Mathematics Subject Classification (MSC2020): 14M25.
+
+- [Toric varieties and Newton–Okounkov bodies: core results](toric-varieties-and-newton-okounkov-core-results.md)
 - [Balanced tropical cycles, stable products and subdivisions](balanced-tropical-cycles/README.md)
 - [Toric divisorial sheaves and shifts of the Cox ring](cox-divisorial-modules/README.md)
 - [Diagonalizable gauge group scheme of the Cox construction](cox-gauge-schemes/README.md)
@@ -19,4 +22,7 @@ Toric varieties of fans and their homogeneous coordinate rings, Cox's quotient c
 - [Primitive facet normals and integral Minkowski weights on rational fans](toric-minkowski-weights/README.md)
 - [Weighted tropical cycles and proper intersections of tropicalizations](tropical-cycle-intersections/README.md)
 - [Tor-length intersection multiplicities for tropical intersections](tropical-tor-intersection/README.md)
+- [Combinatorics of tropical varieties](combinatorics-of-tropical-varieties/README.md)
+- [Geometry of tropical varieties](geometry-of-tropical-varieties/README.md)
+- [Tropical methods in scheduling, games and statistics](tropical-methods-in-other-fields/README.md)
 - [Valued torus points, tropicalization and initial degenerations](valuative-tropicalization/README.md)

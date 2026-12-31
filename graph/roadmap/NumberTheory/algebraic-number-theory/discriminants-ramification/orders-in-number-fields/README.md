@@ -1,5 +1,8 @@
 # Orders in number fields
 
+Mathematics Subject Classification (MSC2020): 11R65.
+
+- [Invertible ideals and class groups of non-maximal orders: core results](invertible-ideals-and-class-groups-core-results.md)
 - [Orders lie in the ring of integers](le-integral-closure.md)
 - [The fraction field of an order](is-fraction-ring.md)
 - [Elements of a number field are quotients of elements of an order](exists-div-eq.md)

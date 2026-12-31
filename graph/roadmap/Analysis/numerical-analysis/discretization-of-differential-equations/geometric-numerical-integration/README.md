@@ -2,6 +2,9 @@
 
 One-step methods that reproduce a structural property of the exact flow: time reversibility, symplecticity of Hamiltonian flows, or conservation of first integrals. The Störmer–Verlet (leapfrog) method is the basic example: it is symmetric, reversible and symplectic, it preserves linear first integrals and the quadratic ones of the form $v^{\mathsf T}(Cq + c)$, such as angular momentum, and it keeps the energy of a Hamiltonian system within $O(h^2)$ over very long times. Among Runge–Kutta methods, the algebraic condition $b_i a_{ij} + b_j a_{ji} = b_i b_j$ gives conservation of every quadratic invariant and symplecticity; the Gauss methods satisfy it.
 
+Mathematics Subject Classification (MSC2020): 37M15, 65P10.
+
+- [Structure-preserving time stepping and long-term energy error: core results](structure-preserving-time-stepping-core-results.md)
 - [Störmer–Verlet method](stormer-verlet-method.md)
 - [Symmetry and reversibility of the Störmer–Verlet method](symmetry-and-reversibility-of-the-stormer-verlet-method.md)
 - [Symplecticity of the Störmer–Verlet method](symplecticity-of-the-stormer-verlet-method.md)

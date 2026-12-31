@@ -25,4 +25,5 @@ Homotopy groups, singular homology and other algebraic invariants of spaces and 
 - [Subsingleton homotopy Group iff](subsingleton-homotopy-group-iff.md)
 - [Subsingleton homotopy Group](subsingleton-homotopy-group.md)
 - [Subsingleton homotopy Group](subsingleton-homotopy-group-2.md)
+- [Bundles, cohomology operations and group actions](bundles-operations-and-group-actions/README.md)
 - [Subsingleton homotopy Group of module](subsingleton-homotopy-group-of-module.md)

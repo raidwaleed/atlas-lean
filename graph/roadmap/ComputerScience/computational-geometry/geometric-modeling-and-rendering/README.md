@@ -1,5 +1,8 @@
 # Geometric modeling and rendering
 
+Mathematics Subject Classification (MSC2020): 65D17.
+
+- [Curves and surfaces for computer-aided design: core results](curves-and-surfaces-for-computer-core-results.md)
 - [Edge-function test for points in a triangle](edge-functions-bresenham-s-algorithm-and.md)
 - [Unit quaternions represent rotations](unit-quaternion-conjugation-is-onto-so-3.md)
 - [The rendering equation as a fixed-point equation](the-rendering-equation-as-a-fixed-point-equation.md)
@@ -17,6 +20,8 @@
 - [Convex-hull property](curve-mem-convex-hull.md)
 - [Subdivision, left part](curve-de-casteljau-left.md)
 - [Subdivision, right part](curve-de-casteljau-right.md)
+- [Numerical methods in graphics, imaging and geometry](numerical-geometric-computing/README.md)
+- [Solid modelling and design systems](solid-modelling/README.md)
 - [Delaunay algorithms and mesh generation](delaunay-algorithms-and-mesh-generation/README.md)
 
 ## Sources

@@ -1,5 +1,8 @@
 # Regular local rings
 
+Mathematics Subject Classification (MSC2020): 13H05.
+
+- [Regular local rings: core results](regular-local-rings-core-results.md)
 - [Regular local ring](regular-local-ring.md)
 - [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
 - [Polynomial ring graded by total degree](graded-polynomial-ring.md)

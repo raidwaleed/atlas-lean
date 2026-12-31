@@ -32,4 +32,5 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Density of smooth K-finite vectors for real reductive groups](density-of-smooth-k-finite-vectors-for-real-reductive-groups.md)
 
 - [Representations by continuous linear maps](representations-by-continuous-linear-maps/README.md)
+- [Induced, admissible and infinite-dimensional group representations](unitary-representation-theory/README.md)
 - [Weight spaces of Lie algebra representations](weight-spaces-of-lie-algebra-representations/README.md)

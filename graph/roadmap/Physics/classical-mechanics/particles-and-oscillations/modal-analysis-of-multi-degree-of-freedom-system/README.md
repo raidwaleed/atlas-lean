@@ -1,5 +1,9 @@
 # Modal analysis of multi-degree-of-freedom systems
 
+Mathematics Subject Classification (MSC2020): 70J10.
+
+- [Modal analysis of linear vibrations: core results](modal-analysis-of-linear-vibrations-core-results.md)
+
 ## Modal basis and decoupling
 
 - [A mass-orthonormal modal basis exists](exists-modal-basis.md)

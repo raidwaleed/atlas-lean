@@ -2,6 +2,9 @@
 
 The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, the affine Grassmannian and Schubert varieties, perverse sheaf convolution, the Mirković–Vilonen geometric Satake equivalence, Hecke correspondences and eigensheaves, the Arinkin–Gaitsgory categorical geometric Langlands conjecture, the Fargues–Fontaine curve with Fargues's B(G)-classification, and the Fargues–Scholze geometrization bridge for local Langlands.
 
+Mathematics Subject Classification (MSC2020): 14D24, 22E57.
+
+- [Geometric Langlands correspondence: core results](geometric-langlands-correspondence-core-results.md)
 - [Moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization](moduli-stack-bun-g-and-adelic-uniformization.md)
 - [Affine Grassmannian and spherical Schubert varieties](affine-grassmannian-and-schubert-varieties.md)
 - [Convolution category of equivariant perverse sheaves on the affine Grassmannian](convolution-category-of-perverse-sheaves-on-gr-g.md)

@@ -2,6 +2,9 @@
 
 The articles introduce projectivities, frames and the projective linear group. They distinguish the theorem on projective frames from the fundamental theorem on collineations and semilinear maps. For cross-ratios and harmonic conjugates see [The projective line](../projective-line/README.md); for Steiner’s construction see [Projective conics](../projective-conics/README.md).
 
+Mathematics Subject Classification (MSC2020): 51A10.
+
+- [Homomorphisms, collineations and dualities of incidence spaces: core results](homomorphisms-collineations-core-results.md)
 - [Map of projective spaces induced by a semilinear map](map-of-projective-spaces-induced-by-a-semilinear-map.md)
 - [Projectivity and projective linear group](projectivity-and-projective-linear-group.md)
 - [Projective frame and general position](projective-frame-and-general-position.md)

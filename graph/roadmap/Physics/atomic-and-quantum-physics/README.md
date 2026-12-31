@@ -2,6 +2,9 @@
 
 Physical models and experimental observables of atoms, radiation and matter, including spectra, scattering, magnetic response and the quantum statistics of particles.
 
+Mathematics Subject Classification (MSC2020): 81V45.
+
+- [Atomic physics: core results](atomic-physics-core-results.md)
 - [Bohr's one-electron atom](bohr-atom/README.md)
 - [Bound states of the radial Coulomb equation](bound-states-of-the-radial-coulomb-equation/README.md)
 - [Deflection and scattering of charged particles](charged-particle-deflection-and-scattering/README.md)
@@ -17,6 +20,9 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 - [Angular channels and the radial origin condition](angular-channels-and-the-radial-origin-condition/README.md)
 - [Helium threshold and embedded product states](helium-threshold-and-embedded-product-states/README.md)
 - [First-order factors of radial Coulomb channels](first-order-factors-of-radial-coulomb-channels/README.md)
+- [Nuclear physics](nuclear-structure/README.md)
+- [Angular momentum selection rules and magnetic moments of particles and nuclei](electromagnetic-moments/README.md)
+- [Quantum optics](quantum-optics/README.md)
 - [Free center of mass and Coulomb spectrum](free-center-of-mass-and-coulomb-spectrum/README.md)
 
 Curie's symmetry principle for responses to electric and magnetic fields is under [symmetry of physical phenomena](../fields-electromagnetism/symmetry-of-physical-phenomena/README.md) in electromagnetism.

@@ -4,6 +4,9 @@ Social choice theory studies rules that aggregate individual preferences into a 
 
 For a semester course with worked problems, start with [Social choice and rank aggregation](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/social-choice-rank-aggregation.md).
 
+Mathematics Subject Classification (MSC2020): 91B14.
+
+- [Social choice: core results](social-choice-core-results.md)
 - [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
 - [Binary voting rules on three labeled voters](binary-voting-rules-on-three-labeled-voters/README.md)

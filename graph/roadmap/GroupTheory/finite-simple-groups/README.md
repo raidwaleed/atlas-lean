@@ -2,6 +2,9 @@
 
 Finite simple and almost simple groups and the local analysis behind their classification: specific simple groups (Mathieu, Suzuki, PSL), strongly embedded subgroups (Bender–Suzuki), classification by Sylow 2-subgroups (Gorenstein–Walter, Brauer–Suzuki), Baer–Suzuki, Glauberman Z*, Brauer–Fowler, involution centralizers and 3-transpositions; generation questions go to Generation of groups and spectrum recognition to Group orders, element orders and spectra.
 
+Mathematics Subject Classification (MSC2020): 20D05.
+
+- [Involution centralisers and Sylow subgroups in the study of simple groups: core results](involution-centralisers-and-sylow-core-results.md)
 - [3-transposition groups](3-transposition-groups/README.md)
 - [Baer–Suzuki theorem](baer-suzuki-theorem/README.md)
 - [Bender–Suzuki theorem](bender-suzuki-theorem/README.md)
@@ -19,4 +22,6 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Sylow 2-subgroups of simple groups](sylow-2-subgroups-of-simple-groups/README.md)
 - [Brauer–Fowler theorem](brauer-fowler.md)
 - [Gorenstein–Walter theorem](gorenstein-walter.md)
+- [Orders and simplicity of classical and twisted groups over finite fields](alternating-groups-and-groups-of-lie-type/README.md)
+- [Sporadic simple groups](sporadic-groups/README.md)
 - [Babai's diameter conjecture for finite simple groups](babai-diameter-conjecture/README.md)

@@ -2,6 +2,9 @@
 
 Higher-rank Krull valuations, convex subgroups, composite valuations, Abhyankar's inequality, Zariski–Riemann spaces and Zariski's quasi-compactness theorem, Milnor $K$-groups $K_n^M(F)$, Steinberg identities, tame symbols, Milnor's exact sequence for $K_n^M(F(t))$, Bass–Tate transfers, Matsumoto's theorem, Galois and Hilbert symbols, Merkurjev–Suslin, and the Bloch–Kato norm-residue isomorphism theorem.
 
+Mathematics Subject Classification (MSC2020): 19D45.
+
+- [Milnor K-groups, norm maps and residue symbols: core results](milnor-k-groups-norm-maps-core-results.md)
 - [Rank of a Krull valuation and correspondence with convex subgroups](krull-valuation-rank-and-convex-subgroups.md)
 - [Composite valuation and coarsening of higher-rank valuations](composite-valuation-and-coarsening.md)
 - [Abhyankar's inequality for valuations on function fields](abhyankar-inequality-for-valuations.md)

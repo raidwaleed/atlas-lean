@@ -2,6 +2,9 @@
 
 Core geometry of algebraic stacks: representable diagonals, 2-fiber products, smooth groupoid presentations, quotient and classifying stack algebraicity, inertia stacks, Deligne–Mumford stacks, smooth-local stability, Rim–Schlessinger pushouts, Artin's criterion, and the $B\mu_n$ dichotomy.
 
+Mathematics Subject Classification (MSC2020): 14D23.
+
+- [Moduli stacks: core results](moduli-stacks-core-results.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 - [Two-fiber products of algebraic stacks and lifting morphisms to presentations](two-fiber-products-of-algebraic-stacks.md)
 - [Smooth groupoid presentation of an algebraic stack](smooth-groupoid-presentation-of-an-algebraic-stack.md)

@@ -10,6 +10,9 @@ energy budget of exercise. Elastic structures are under Elasticity and structura
 - [Particles, work and oscillations](particles-and-oscillations/README.md)
 - [Rigid bodies, frames and mechanisms](rigid-bodies-and-mechanisms/README.md)
 - [Gravitation and orbital mechanics](gravitation-and-orbits/README.md)
+- [Foundations of classical particle mechanics](foundations-of-mechanics/README.md)
+- [Systems of particles](systems-of-particles/README.md)
+- [Geometric and analytic methods in mechanics](geometric-and-analytic-methods/README.md)
 - [Flight mechanics and spaceflight](flight-and-spaceflight/README.md)
 
 ## Robotics

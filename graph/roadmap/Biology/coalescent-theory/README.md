@@ -2,6 +2,9 @@
 
 Backward-in-time models of the genealogy of a sample of genes, from Kingman's coalescent and its generalizations to the site frequency spectrum, recombination and population structure.
 
+Mathematics Subject Classification (MSC2020): 60J90.
+
+- [Coalescent processes: core results](coalescent-processes-core-results.md)
 - [Hudson–Kaplan bound on recombination events](hudson-kaplan-bound-on-recombination-events/README.md)
 - [Kingman's coalescent and Watterson's estimator](kingman-s-coalescent-and-watterson-s-estimator/README.md)
 - [Ancestral lineage counting and Tavaré's formula](ancestral-lineage-counting-and-tavar-s-formula/README.md)

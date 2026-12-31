@@ -2,6 +2,9 @@
 
 Projective and injective objects and dimensions, projective and injective resolutions with their comparison maps and augmentations, functorial injective embeddings, and finite resolutions by a class of objects. Derived functors computed from resolutions have their own subfields.
 
+Mathematics Subject Classification (MSC2020): 18G05.
+
+- [Projective and injective objects: core results](projective-and-injective-objects-core-results.md)
 - [Injective split short complexes](injective.md)
 - [Opposites of single complexes and resolutions](opposites-of-single-complexes-and-resolutions/README.md)
 - [Projective resolutions](projective-resolutions/README.md)

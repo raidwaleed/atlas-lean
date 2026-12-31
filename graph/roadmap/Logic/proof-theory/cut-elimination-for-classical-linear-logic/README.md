@@ -1,5 +1,8 @@
 # Cut elimination for classical linear logic
 
+Mathematics Subject Classification (MSC2020): 03F52.
+
+- [Linear logic and substructural proof theory: core results](linear-logic-and-substructural-core-results.md)
 - [List representative of a submultiset by scanning a list](scan-to-list.md)
 - [Why-not sequents and proof height](prerequisite-apis-for-the-frozen-cut-elimination/README.md)
 - [Cut-free proofs, cut admissibility, and cut elimination for classical linear logic](cut-free-proofs-cut-admissibility-and-cut-elimin/README.md)

@@ -4,6 +4,13 @@ The deviatoric return map sends a trial deviator to its nearest point in a fixed
 pressure-independent yield set of symmetric trace-free stresses. The yield set is nonempty,
 closed and convex.
 
+Mathematics Subject Classification (MSC2020): 74C05.
+
+- [Rate-independent plasticity at small strain: core results](rate-independent-plasticity-core-results.md)
+- [Viscoplasticity and creep at small strain](viscoplasticity-and-creep/README.md)
+- [Rate-independent plasticity at finite strain](finite-strain-plasticity/README.md)
+- [Finite-strain viscoplasticity](finite-strain-viscoplasticity/README.md)
+
 ## Isotropic elasticity
 
 For shear modulus $\mu>0$, the associative return is the unique

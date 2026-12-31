@@ -2,6 +2,9 @@
 
 The Blaschke selection theorem for convex bodies, Minkowski's mixed volumes and Steiner's formula, Minkowski's first and second inequalities, the Aleksandrov–Fenchel inequality, the n-dimensional Euclidean isoperimetric inequality, and Urysohn's mean-width inequality.
 
+Mathematics Subject Classification (MSC2020): 52A39.
+
+- [Mixed volumes: core results](mixed-volumes-core-results.md)
 - [Blaschke selection theorem](blaschke-selection-theorem.md)
 - [Minkowski mixed volumes and Steiner's formula](minkowski-mixed-volumes-and-steiner-formula.md)
 - [Integral representation of the mixed volume $V_1(K,L)$](volume-from-the-support-function-and-surface-area-measure.md)

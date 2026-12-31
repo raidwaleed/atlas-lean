@@ -2,6 +2,9 @@
 
 Comparison and distribution sorting algorithms (including their expected-cost analyses), and searching and selection in lists and arrays (binary and linear search, quickselect, median of medians, simultaneous min-max). Comparator sorting networks, their depth and the 0-1 principle form the Sorting networks subfield.
 
+Mathematics Subject Classification (MSC2020): 68P10.
+
+- [Searching and sorting: core results](searching-and-sorting-core-results.md)
 - [Sorting networks](sorting-networks/README.md)
 - [Binary search](binary-search/README.md)
 - [Counting sort](counting-sort/README.md)

@@ -2,6 +2,9 @@
 
 The Noetherian condition is preserved by taking submodules, quotients and extensions of modules. For a commutative base ring, the quotient-ring and localization results give two basic ways to construct new Noetherian rings.
 
+Mathematics Subject Classification (MSC2020): 16P40.
+
+- [One-sided Noetherian conditions on rings and modules: core results](one-sided-noetherian-conditions-core-results.md)
 - [Submodules inherit the Noetherian property](submodules.md)
 - [Quotients of Noetherian modules are Noetherian](quotient-modules.md)
 - [The submodule and quotient criterion for a Noetherian module](submodule-quotient-criterion.md)

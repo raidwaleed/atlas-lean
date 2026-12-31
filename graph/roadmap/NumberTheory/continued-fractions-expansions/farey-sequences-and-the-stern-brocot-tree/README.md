@@ -2,6 +2,9 @@
 
 Farey sequences: their lengths and denominator layers, neighbours and next terms, fractions with a given numerator, Farey staircases and Hata's formula; continued fractions themselves stay in the parent.
 
+Mathematics Subject Classification (MSC2020): 11B57.
+
+- [Farey sequences: core results](farey-sequences-core-results.md)
 - [Farey fractions with a given numerator](farey-fractions-with-a-given-numerator/README.md)
 - [Farey sequences](farey-sequences/README.md)
 - [Farey staircase](farey-staircase/README.md)

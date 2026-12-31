@@ -2,6 +2,9 @@
 
 Graph-theoretic models of social and information networks: degree statistics and the friendship paradox, clustering and centrality measures, structural balance of signed graphs, and deterministic threshold processes on weighted graphs.
 
+Mathematics Subject Classification (MSC2020): 91D30.
+
+- [Centrality, community detection and the spread of social influence: core results](centrality-community-detection-core-results.md)
 - [Bibliometrics: from catalog records to citation indicators](bibliometrics/README.md)
 - [Degree bias at a uniform edge end](degree-bias-at-a-uniform-edge-end.md)
 - [The mean-degree friendship paradox](the-mean-degree-friendship-paradox.md)

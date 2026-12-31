@@ -2,6 +2,9 @@
 
 Certified proof theory for definite hypergeometric summation: proper hypergeometric terms, Wilf–Zeilberger pairs and rational certificates, finite-support telescoping, the companion identity and the swapped pair, the worked central-binomial capstone, Sister Celine's method, and Zeilberger's fast creative telescoping algorithm.
 
+Mathematics Subject Classification (MSC2020): 33F10.
+
+- [Symbolic summation and holonomic functions: core results](symbolic-summation-and-holonomic-core-results.md)
 - [Proper hypergeometric term](proper-hypergeometric-term.md)
 - [Wilf–Zeilberger pair and rational certificate](wilf-zeilberger-pair.md)
 - [Finite-support Wilf–Zeilberger telescoping theorem](wz-compact-support-telescoping-theorem.md)

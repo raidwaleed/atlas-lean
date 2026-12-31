@@ -2,6 +2,9 @@
 
 The basic language of category theory: categories, functors, natural transformations and isomorphisms, monomorphisms and epimorphisms, equivalences, full and faithful functors, opposite and functor categories, the Yoneda lemma and representable functors, skeleta and size conditions.
 
+Mathematics Subject Classification (MSC2020): 18A05.
+
+- [Basic notions of category theory: core results](basic-notions-of-category-theory-core-results.md)
 - [Natural transformation](natural-transformation.md)
 - [Category](category.md)
 - [Functor](functor.md)
@@ -24,4 +27,8 @@ The basic language of category theory: categories, functors, natural transformat
 - [Frame Preserving Functor Models](frame-map.md)
 - [Nerve Monomorphism](nerve-map-mono-of-faithful.md)
 - [Transport of relative projectivity and injectivity along functors](relative-projectivity-transport/README.md)
+- [Foundations of category theory and deductive systems](foundations-and-deductive-systems/README.md)
+- [Full, faithful, conservative and other special functors](special-classes-of-functors/README.md)
+- [Natural and dinatural transformations](natural-and-dinatural-transformations/README.md)
+- [Graded categories](graded-categories/README.md)
 - [The centre of a category](the-centre-of-a-category/README.md)

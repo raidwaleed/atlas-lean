@@ -2,6 +2,9 @@
 
 Ideal sheaves and the closed subschemes they cut out, reduced induced structures and vanishing ideals, gluing ideal sheaves over covers, effective Cartier divisors, strict normal crossings divisors, and algebraic cycles and Weil divisors.
 
+Mathematics Subject Classification (MSC2020): 14C20.
+
+- [Divisors, linear systems and line bundles: core results](divisors-linear-systems-and-line-core-results.md)
 - [Pulling back the subscheme of an ideal sheaf](pulling-back-the-subscheme-of-an-ideal-sheaf/README.md)
 - [Algebraic cycles as locally finite coefficients](algebraic-cycles-as-locally-finite-coefficients/README.md)
 - [Reduced induced closed subschemes](reduced-induced-closed-subschemes/README.md)

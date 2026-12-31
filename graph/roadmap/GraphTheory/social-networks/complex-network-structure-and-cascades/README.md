@@ -2,6 +2,10 @@
 
 Random-graph ensembles for heterogeneous complex networks, small-world clustering and distance scaling, preferential attachment and heavy-tailed degree distributions, percolation robustness under random failure versus targeted attack, threshold cascades, and network contagion thresholds.
 
+Mathematics Subject Classification (MSC2020): 05C82.
+
+- [Distances, greedy routing and communities in random network models: core results](distances-greedy-routing-core-results.md)
+
 ## Degree-heterogeneous and small-world network models
 
 - [Undirected configuration model](undirected-configuration-model.md)

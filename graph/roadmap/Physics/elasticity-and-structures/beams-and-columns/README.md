@@ -1,5 +1,8 @@
 # Beams and columns
 
+Mathematics Subject Classification (MSC2020): 74K10.
+
+- [Rods, beams, arches and shafts: core results](rods-beams-arches-and-shafts-core-results.md)
 - [Three-point bending of a simply supported beam](three-point-static-bending/README.md)
 - [End forces and energy of a Hermite beam element](end-forces-and-energy-of-a-hermite-beam-element.md)
 - [Which of three half-line beam boundary conditions conserve energy?](endpoint-power-for-three-half-line-beam-traces.md)
@@ -16,4 +19,5 @@
 - [Is Half Line Jet](is-half-line-jet.md)
 - [Is Point Load Solution](is-point-load-solution.md)
 - [Kirchhoff elastic rods and nonlinear buckling](kirchhoff-elastic-rods/README.md)
+- [Mechanics of elastic strings](elastic-strings/README.md)
 - [Positive modes of clamped and free beams](positive-modes-of-clamped-and-free-beams/README.md)

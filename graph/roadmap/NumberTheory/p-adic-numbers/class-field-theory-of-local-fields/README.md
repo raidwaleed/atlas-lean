@@ -6,6 +6,9 @@ construction and the local existence theorem. The global reciprocity law uses bo
 
 with norms and the explicit action on roots of unity over $\mathbb{Q}_p$.
 
+Mathematics Subject Classification (MSC2020): 11S31.
+
+- [Local class field theory and formal groups: core results](local-class-field-theory-and-formal-core-results.md)
 - [Local class field theory: the local Artin map](local-class-field-theory.md)
 - [Local reciprocity over a quasi-finite residue field](local-reciprocity-over-a-quasi-finite-residue-field.md)
 - [Local class field theory: cohomology and the existence theorem](local-class-field-theory-cohomology.md)

@@ -2,6 +2,9 @@
 
 Conformal compactification, conformal diagrams, conformal flatness of Robertson–Walker models and conformal boundary conditions for the Big Bang, including conformal cyclic cosmology.
 
+Mathematics Subject Classification (MSC2020): 83C30.
+
+- [Asymptotic structure of spacetime: core results](asymptotic-structure-of-spacetime-core-results.md)
 - [Conformal compactification of Minkowski space](compactified-minkowski-space.md)
 - [Conformal diagram of Minkowski space](minkowski-conformal-diagram.md)
 - [Robertson–Walker spacetimes are conformally flat](flrw-conformally-flat.md)

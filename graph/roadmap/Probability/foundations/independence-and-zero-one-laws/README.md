@@ -2,6 +2,9 @@
 
 Independent events and random variables, functions of disjoint blocks, product and cross-ratio criteria, the Borel–Cantelli lemmas with their almost-sure consequences, and the Kolmogorov and Hewitt–Savage zero–one laws for sequences. Zero–one laws for continuous processes are under Brownian motion.
 
+Mathematics Subject Classification (MSC2020): 60F20.
+
+- [Zero–one laws: core results](zero-one-laws-core-results.md)
 - [Independent events and random variables](independent-events-and-random-variables/README.md)
 - [Borel–Cantelli lemmas](borel-cantelli-lemmas/README.md)
 - [Kolmogorov's zero–one law](kolmogorov-s-zero-one-law/README.md)

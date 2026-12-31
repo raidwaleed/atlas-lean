@@ -2,6 +2,9 @@
 
 Markov and strong Markov properties, reflection, Blumenthal and tail zero–one laws, time inversion, extrema, laws of the iterated logarithm, last zeros and arcsine laws, exit problems, bridges, integrated Brownian motion and resolvents. Quadratic variation is under the construction subfield.
 
+Mathematics Subject Classification (MSC2020): 60J65.
+
+- [Brownian motion: core results](brownian-motion-core-results.md)
 - [Blumenthal zero–one law](blumenthal-zero-one-law/README.md)
 - [Markov property of processes with independent increments](markov-property-of-processes-with-independent-in/README.md)
 - [Strong Markov property and reflection principle](strong-markov-property-and-reflection-principle/README.md)

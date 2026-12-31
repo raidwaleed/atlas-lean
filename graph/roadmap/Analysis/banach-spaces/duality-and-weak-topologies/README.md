@@ -2,6 +2,9 @@
 
 Hahn–Banach, annihilators and bipolars, weak and weak-star convergence and topologies, Goldstine, James, Eberlein–Šmulian, Krein–Šmulian, Banach–Alaoglu, Mazur's lemma, Banach limits, Hamel bases and discontinuous functionals, F-spaces and locally convex spaces, Choquet theory.
 
+Mathematics Subject Classification (MSC2020): 46B10.
+
+- [Duality and reflexivity of Banach spaces: core results](duality-and-reflexivity-of-banach-core-results.md)
 - [Goldstine's theorem](goldstine.md)
 - [Banach–Alaoglu theorem](banach-alaoglu-theorem/README.md)
 - [Choquet theory](choquet-theory/README.md)

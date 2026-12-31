@@ -1,5 +1,8 @@
 # Singular homology
 
+Mathematics Subject Classification (MSC2020): 55N10.
+
+- [The singular chain complex, excision and first computations: core results](the-singular-chain-complex-excision-core-results.md)
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](weak-equivalence-homology-isomorphism.md)
 - [Maps of pairs of topological spaces](map-of-pairs.md)

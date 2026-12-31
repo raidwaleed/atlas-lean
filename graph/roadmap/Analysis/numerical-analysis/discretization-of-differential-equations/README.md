@@ -14,4 +14,6 @@ Time stepping by Euler, Runge–Kutta, multistep, theta, geometric, splitting an
 - [Numerical methods for boundary value problems](numerical-boundary-value-problems/README.md)
 - [Numerical methods for stochastic differential equations](numerical-methods-for-stochastic-differential-equations/README.md)
 - [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
+- [Runge–Kutta, multistep and shooting schemes](runge-kutta-and-multistep-schemes/README.md)
+- [Time stepping and moving meshes for evolution equations](time-dependent-partial-differential-equations/README.md)
 - [Output data for a $k$-step method](linear-multistep-data.md)

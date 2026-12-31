@@ -2,6 +2,9 @@
 
 Markets in which firms have market power: monopoly pricing and the Lerner rule, monopsony, and oligopoly models such as Cournot and Bertrand competition. Equilibrium concepts for strategic games in general are under Game theory.
 
+Mathematics Subject Classification (MSC2020): 91B54.
+
+- [Oligopoly and other imperfect markets: core results](oligopoly-and-other-imperfect-core-results.md)
 - [Bertrand duopoly](bertrand-duopoly/README.md)
 - [Cournot duopoly](cournot-duopoly/README.md)
 - [Lerner rule](lerner-rule/README.md)

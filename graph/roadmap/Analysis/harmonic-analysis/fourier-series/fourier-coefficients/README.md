@@ -2,6 +2,9 @@
 
 Fourier coefficients on the circle and torus: uniqueness, the Riemann–Lebesgue lemma and decay, coefficients of derivatives, products, measures and convolutions.
 
+Mathematics Subject Classification (MSC2020): 42A16.
+
+- [Fourier coefficients and special Fourier series on the circle: core results](fourier-coefficients-and-special-core-results.md)
 - [Polynomial coefficients as Fourier coefficients](polynomial-coefficients-as-fourier-coefficients/README.md)
 - [Fourier coefficients on a product of circles](fourier-coefficients-on-a-product-of-circles/README.md)
 - [Convolutions and translates on the circle](convolutions-and-translates-on-the-circle/README.md)

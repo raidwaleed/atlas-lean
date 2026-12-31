@@ -2,6 +2,9 @@
 
 Flows in directed and undirected networks: max-flow min-cut, flows on arc networks with demands and stock updates, paths carrying a flow, generalized and circular flows, flow polynomials, T-joins and multiway cuts; matchings stay in the parent.
 
+Mathematics Subject Classification (MSC2020): 05C21.
+
+- [Nowhere-zero flows, network capacities and cut criteria: core results](nowhere-zero-flows-network-core-results.md)
 - [Circular flow numbers](circular-flow-numbers/README.md)
 - [Flow polynomials](flow-polynomials/README.md)
 - [Flows on arc networks](flows-on-arc-networks/README.md)

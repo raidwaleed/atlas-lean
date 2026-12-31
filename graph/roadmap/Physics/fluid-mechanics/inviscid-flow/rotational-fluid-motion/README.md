@@ -2,6 +2,9 @@
 
 Circulation and vorticity connect the motion of material loops to the stability of shear layers. Exact examples include ideal flow around a sphere and viscous flow between rotating cylinders.
 
+Mathematics Subject Classification (MSC2020): 76B47.
+
+- [Dynamics of point vortices, sheets, rings and filaments: core results](dynamics-of-point-vortices-sheets-core-results.md)
 - [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md)
 - [Circular Couette flow between rotating cylinders](circular-couette-flow-between-rotating-cylinders.md)
 - [D'Alembert's paradox for a sphere](d-alembert-s-paradox-for-a-sphere.md)

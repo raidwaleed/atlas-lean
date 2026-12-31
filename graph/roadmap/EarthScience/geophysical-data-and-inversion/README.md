@@ -2,6 +2,9 @@
 
 Observation and analysis of geophysical data: coordinates and grids on the sphere, satellite positioning, sampling and filtering of time series, spatial interpolation and kriging, remote-sensing indices and the null space of tomographic inverse problems.
 
+Mathematics Subject Classification (MSC2020): 86A22.
+
+- [Geophysical inverse problems: core results](geophysical-inverse-problems-core-results.md)
 - [Aliasing of uniformly sampled signals](aliasing-of-uniformly-sampled-signals/README.md)
 - [Area weights of spherical grid cells](area-weights-of-spherical-grid-cells/README.md)
 - [Coordinates, mapping and surveying](coordinates-mapping-and-surveying/README.md)

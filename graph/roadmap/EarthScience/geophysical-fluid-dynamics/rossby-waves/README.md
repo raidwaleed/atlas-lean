@@ -1,5 +1,8 @@
 # Rossby waves
 
+Mathematics Subject Classification (MSC2020): 76U65.
+
+- [Rossby waves: core results](rossby-waves-core-results.md)
 - [Plane Rossby mode solves the beta-plane vorticity equation](rossby-mode-satisfies-dispersion.md)
 - [Rossby dispersion relation with the denominator cleared](rossby-dispersion-clear-denom.md)
 - [Rossby–Haurwitz spherical waves](rossby-haurwitz-spherical-waves.md)

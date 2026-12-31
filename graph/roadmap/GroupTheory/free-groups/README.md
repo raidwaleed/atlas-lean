@@ -2,6 +2,9 @@
 
 Free groups and free metabelian groups: subgroups (inert, compressed, retracts, fixed subgroups), elements (primitive, test, orbit-blocking words, normal closures), and the groups Aut(F_n), Out(F_n) and IA-automorphisms; equations over free groups go to Varieties, quasivarieties and equations, and commutator length to Commutators, word maps and Engel conditions.
 
+Mathematics Subject Classification (MSC2020): 20E05.
+
+- [Nonabelian free groups: core results](nonabelian-free-groups-core-results.md)
 - [Confluence of free-group word reduction](confluence-of-free-group-word-reduction/README.md)
 - [Indexed free bases of groups](indexed-free-bases-of-groups/README.md)
 - [Comparing free generators via abelianization](comparing-free-generators-via-abelianization/README.md)

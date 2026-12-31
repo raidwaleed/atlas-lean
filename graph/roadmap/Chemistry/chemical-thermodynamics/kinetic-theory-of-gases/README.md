@@ -1,5 +1,9 @@
 # Kinetic theory of gases
 
+Mathematics Subject Classification (MSC2020): 82B40.
+
+- [Maxwell's velocity distribution, collision rates and effusion: core results](maxwell-s-velocity-distribution-core-results.md)
+
 ## Maxwell–Boltzmann speed density
 
 - [Maxwell–Boltzmann speed distribution](mb-speed.md)

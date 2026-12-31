@@ -1,5 +1,8 @@
 # Additive representation functions
 
+Mathematics Subject Classification (MSC2020): 11B34.
+
+- [Additive representation functions: core results](additive-representation-functions-core-results.md)
 - [Sum convolution](sum-conv.md)
 - [Total of a sum convolution of finitely supported sequences](sum-range-sum-conv.md)
 - [Sum convolution as the discrete convolution on the natural numbers](sum-conv-eq-add-ring-convolution.md)

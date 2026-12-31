@@ -2,6 +2,9 @@
 
 Collective and single-copy quantum state tomography complexity, the quantum Chernoff bound, unitary t-designs, Weingarten integration, the Clifford 3-design theorem, parameter-shift gradients, barren-plateau concentration, Lévy concentration on Haar-random states, and Choi-state process tomography.
 
+Mathematics Subject Classification (MSC2020): 81P18.
+
+- [Density matrix reconstruction and optimal tests between quantum states: core results](density-matrix-reconstruction-core-results.md)
 - [Sample-efficient collective quantum state tomography](collective-quantum-state-tomography-sample-complexity.md)
 - [Lower bound for collective quantum state tomography](lower-bound-for-collective-quantum-state-tomography.md)
 - [Lower bound for non-adaptive single-copy quantum state tomography](incoherent-single-copy-tomography-lower-bound.md)

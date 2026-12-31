@@ -2,6 +2,9 @@
 
 Uniform convergence of sequences and series of functions: criteria, the supremum norm, normal convergence, equicontinuity and counterexamples.
 
+Mathematics Subject Classification (MSC2020): 40A30.
+
+- [Pointwise and uniform limits of families of functions: core results](pointwise-and-uniform-limits-core-results.md)
 - [Dominated convergence for infinite products of one plus a term](dominated-convergence-for-infinite-products-of-o/README.md)
 - [Local uniform convergence of products near one](local-uniform-convergence-of-products-near-one/README.md)
 - [Uniform convergence from a summable majorant](uniform-convergence-from-a-summable-majorant/README.md)

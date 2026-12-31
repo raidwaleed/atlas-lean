@@ -1,5 +1,8 @@
 # Linear programming
 
+Mathematics Subject Classification (MSC2020): 90C05.
+
+- [Linear programming: core results](linear-programming-core-results.md)
 - [Linear program](linear-program.md)
 - [Feasible region of a linear program](feasible.md)
 - [Linear-program feasibility criterion](mem-feasible-iff.md)

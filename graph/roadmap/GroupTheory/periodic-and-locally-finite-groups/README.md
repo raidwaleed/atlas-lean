@@ -2,6 +2,9 @@
 
 Infinite groups defined by torsion and finiteness conditions: Burnside problems and free Burnside groups, Golod groups, Tarski monsters, locally finite simple groups, periodic Frobenius groups, minimal and weak chain conditions, and embeddings into simple periodic groups.
 
+Mathematics Subject Classification (MSC2020): 20F50.
+
+- [Burnside problems, bounded exponents and local finiteness in groups: core results](burnside-problems-bounded-exponents-core-results.md)
 - [Centralizer dimension of locally finite groups](centralizer-dimension-of-locally-finite-groups/README.md)
 - [Direct decompositions of periodic groups](direct-decompositions-of-periodic-groups/README.md)
 - [Embeddings into simple periodic groups](embeddings-into-simple-periodic-groups/README.md)

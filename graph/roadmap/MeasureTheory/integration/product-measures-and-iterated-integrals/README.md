@@ -2,6 +2,9 @@
 
 Binary and finite product measures, products of measures with densities, the Fubini–Tonelli theorem and its counterexamples, swapping iterated and interval integrals, and integrals of products of coordinate functions.
 
+Mathematics Subject Classification (MSC2020): 28A35.
+
+- [Interchanging iterated integrals and extending probabilities from rectangles: core results](interchanging-iterated-integrals-core-results.md)
 - [Fubini–Tonelli theorem for iterated integrals](iterated-integrals/README.md)
 - [Counting measure on \[0, 1\] is not s-finite](fubini-tonelli-theorem/README.md)
 - [Joint measure of a measure and a kernel](measure-kernel-product.md)

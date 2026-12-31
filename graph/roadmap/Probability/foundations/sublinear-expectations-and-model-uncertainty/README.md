@@ -5,6 +5,8 @@ Probability under model uncertainty, after S. Peng: the primitive object is a *s
 - [Sublinear expectations](sublinear-expectations/README.md)
 - [Coherent risk measures](coherent-risk-measures/README.md)
 - [Sublinear expectation spaces](sublinear-expectation-spaces/README.md)
+- [Probability of fuzzy events and possibility theory](fuzzy-probability/README.md)
+- [Stochastic integration and martingales under volatility uncertainty](g-brownian-motion/README.md)
 - [One-dimensional G-normal distribution](g-normal-distribution/README.md)
 
 ## Related topics

@@ -2,6 +2,9 @@
 
 The Fréchet derivative and the derivative of functions of one variable over a normed field: rules for sums, products, compositions, inverses and linear and bilinear maps, strict differentiability, mean value inequalities, tangent cones and unique differentiability, and line (Gateaux) derivatives.
 
+Mathematics Subject Classification (MSC2020): 46G05.
+
+- [Gâteaux and Fréchet differentiability of Lipschitz and convex maps: core results](gateaux-and-frechet-core-results.md)
 - [Derivatives of linear and affine maps](derivatives-of-linear-and-affine-maps/README.md)
 - [Product-valued derivatives](product-valued-derivatives/README.md)
 - [Strict product rule in a normed algebra](strict-product-rule-in-a-normed-algebra/README.md)

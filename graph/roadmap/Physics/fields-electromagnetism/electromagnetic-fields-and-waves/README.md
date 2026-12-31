@@ -4,6 +4,9 @@ Electrostatics, Maxwell's equations and electromagnetic waves: plane waves at in
 conductors, the skin depth, separable vacuum fields and the modes of rectangular waveguides, the Yee
 scheme, dipole radiation and the Friis formula, charge conservation and Ohm's law in conductors.
 
+Mathematics Subject Classification (MSC2020): 78A40.
+
+- [Radiation from moving charges and far-field patterns of Maxwell solutions: core results](radiation-from-moving-charges-core-results.md)
 - [Charge conservation through the faces of a box](charge-conservation-through-the-faces-of-a-box/README.md)
 - [Electrostatics, plane waves and Fresnel coefficients](electrostatics-plane-waves-and-fresnel-coefficie/README.md)
 - [Evanescent TE10 field below cutoff](evanescent-te10-field-below-cutoff/README.md)

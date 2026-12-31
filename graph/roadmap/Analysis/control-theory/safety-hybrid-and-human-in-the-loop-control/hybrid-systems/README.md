@@ -1,5 +1,8 @@
 # Hybrid systems
 
+Mathematics Subject Classification (MSC2020): 34A38, 93C30.
+
+- [Hybrid flows and jumps, dwell time and Lyapunov stability under switching: core results](hybrid-flows-and-jumps-dwell-time-core-results.md)
 - [Barrier certificates for discrete-time systems](barrier-certificates-for-discrete-time-systems.md)
 - [Disturbance words and the reflexive reachability relation](disturbance-words-and-the-reflexive-reachability-relation.md)
 - [A forward-invariant nonpositive sublevel excludes unsafe states](a-forward-invariant-nonpositive-sublevel-excludes-unsafe-states.md)

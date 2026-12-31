@@ -2,6 +2,10 @@
 
 Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
+Mathematics Subject Classification (MSC2020): 92C40.
+
+- [Enzyme kinetics, binding and molecular machines: core results](enzyme-kinetics-binding-core-results.md)
+
 ## Reading order
 
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.

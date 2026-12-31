@@ -1,5 +1,9 @@
 # Birational maps and the Cremona group
 
+Mathematics Subject Classification (MSC2020): 14E07.
+
+- [Cremona groups and birational automorphisms: core results](cremona-groups-and-birational-core-results.md)
+
 ## Birational maps
 
 - [Birational map](birational-map.md)

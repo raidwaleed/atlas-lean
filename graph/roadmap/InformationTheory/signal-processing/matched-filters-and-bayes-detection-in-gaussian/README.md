@@ -1,5 +1,9 @@
 # Matched filters and Bayes detection in Gaussian noise
 
+Mathematics Subject Classification (MSC2020): 94A13.
+
+- [Detection of signals in noise: core results](detection-of-signals-in-noise-core-results.md)
+
 ## Statistic, threshold and decision rule
 
 - [Matched-filter statistic](matched-statistic.md)

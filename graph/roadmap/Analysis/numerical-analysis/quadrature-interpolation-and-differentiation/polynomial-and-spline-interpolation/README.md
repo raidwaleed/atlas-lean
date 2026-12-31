@@ -2,6 +2,10 @@
 
 Error analysis of interpolation: divided differences and Newton's form of the interpolating polynomial, the error formula $f(x) - Q_n(x) = f^{(n+1)}(\xi) \prod_j (x - x_j)/(n+1)!$ and its form at the Chebyshev points, Hermite interpolation, and natural cubic splines with their minimal curvature.
 
+Mathematics Subject Classification (MSC2020): 65D05.
+
+- [Polynomial, rational and spline interpolants: node choice and stability: core results](polynomial-rational-and-spline-core-results.md)
+
 ## Divided differences
 
 - [Divided differences](divided-differences.md)

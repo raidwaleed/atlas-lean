@@ -2,6 +2,9 @@
 
 Exponential, logarithmic and trigonometric-type functions and their relatives: exponential integral E1 and Ein, logarithmic integral, Lambert W, logistic function, x^y = y^x, exponential sums, Mittag-Leffler expansion of 1/(e^u − 1), modified Bessel functions, Dickman–de Bruijn function, Bell-polynomial functions.
 
+Mathematics Subject Classification (MSC2020): 33B10.
+
+- [Exponential, logarithmic and trigonometric functions: core results](exponential-logarithmic-core-results.md)
 - [Principal real arcsine](principal-real-arcsine/README.md)
 - [Principal real arctangent](principal-real-arctangent/README.md)
 - [Gaussian regularisation of the identity](gaussian-regularisation-of-the-identity/README.md)

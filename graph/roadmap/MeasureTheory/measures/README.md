@@ -2,6 +2,9 @@
 
 Construction and uniqueness of measures, atomless and vector measures, measures on Boolean algebras, and the limits of measurability shown by non-measurable sets and paradoxical decompositions.
 
+Mathematics Subject Classification (MSC2020): 28A12.
+
+- [Measurable hulls, extension of premeasures and Choquet capacitability: core results](measurable-hulls-extension-core-results.md)
 - [Outer measures](outer-measures/README.md)
 - [Outer measures from covering costs](outer-measures-from-covering-costs/README.md)
 - [Measures and countable additivity](measures-and-countable-additivity/README.md)
@@ -27,4 +30,5 @@ Construction and uniqueness of measures, atomless and vector measures, measures 
 - [Completion of measures and null-measurable sets](completion-of-measures-and-null-measurable-sets/README.md)
 - [Map Add Cancel](map-eq-map-iff-map-eq-map-of-add-eq-add.md)
 - [Measurable injections from standard Borel spaces into countably separated spaces are measurable embeddings](measurable-embeddings-of-standard-borel-spaces.md)
+- [Measure algebras, liftings and set theory](measure-algebras-and-set-theory/README.md)
 - [Fourier uniqueness for finite signed measures](signed-measure-fourier-uniqueness/README.md)

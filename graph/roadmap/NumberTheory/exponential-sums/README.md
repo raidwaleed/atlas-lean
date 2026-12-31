@@ -2,6 +2,9 @@
 
 Gauss sums, Weyl and Vinogradov sums, incomplete exponential sums, Burgess bounds, Dirichlet polynomials, trigonometric and cotangent sums.
 
+Mathematics Subject Classification (MSC2020): 11L03.
+
+- [Exponential sums: core results](exponential-sums-core-results.md)
 - [Cotangent power sums](cotangent-power-sums/README.md)
 - [Exponential sums of sequences in the unit interval](exponential-sums-of-sequences-in-the-unit-interv/README.md)
 - [Incomplete exponential sums](incomplete-exponential-sums/README.md)
@@ -25,4 +28,5 @@ Gauss sums, Weyl and Vinogradov sums, incomplete exponential sums, Burgess bound
 - [Gauss sums of characters](gauss-sums-of-characters/README.md)
 - [Jacobi sums](jacobi-sums/README.md)
 - [Primitivity of an additive character](primitivity-of-an-additive-character/README.md)
+- [Classical exponential and character sums](classical-exponential-and-character-sums/README.md)
 - [Multiplicative characters extended by zero](multiplicative-characters-extended-by-zero/README.md)

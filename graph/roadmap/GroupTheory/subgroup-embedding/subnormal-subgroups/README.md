@@ -1,5 +1,8 @@
 # Subnormal subgroups
 
+Mathematics Subject Classification (MSC2020): 20D35.
+
+- [Wielandt’s subnormality criteria and joins in finite group theory: core results](wielandt-s-subnormality-criteria-core-results.md)
 - [Subnormal Hall subgroups are normal](subnormal-hall-subgroups-are-normal.md)
 - [Good subnormal subgroups](is-good-subnormal.md)
 - [Kourovka Problem 8.74 (intersections of good subnormal subgroups)](good-subnormal-inter-good.md)

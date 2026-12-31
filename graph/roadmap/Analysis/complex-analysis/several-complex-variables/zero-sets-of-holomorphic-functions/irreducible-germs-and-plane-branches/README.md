@@ -2,6 +2,9 @@
 
 These pages cover decomposition of analytic set germs and convergent power parametrization of a branch of a plane curve.
 
+Mathematics Subject Classification (MSC2020): 32B10.
+
+- [Local parametrisation and irreducible germs of analytic sets: core results](local-parametrisation-core-results.md)
 - [Reducibility and irreducibility of an analytic set germ](reducibility-of-an-analytic-set-germ.md)
 - [Finite irreducible decomposition of an analytic germ](finite-irreducible-decomposition.md)
 - [A globally irreducible plane curve with a locally reducible germ](local-and-global-reducibility.md)

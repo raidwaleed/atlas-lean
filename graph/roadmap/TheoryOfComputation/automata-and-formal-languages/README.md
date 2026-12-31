@@ -6,10 +6,14 @@ How can an automaton accept a word with no last letter? See [automata on infinit
 
 An automaton or grammar can itself be the input to an algorithm. Among the [decision procedures for automata and grammars](../decision-procedures/README.md), an emptiness test asks whether the language contains any word at all, rather than whether it contains a particular word.
 
+Mathematics Subject Classification (MSC2020): 68Q45.
+
+- [Finite automata, regular languages and the Chomsky hierarchy: core results](finite-automata-regular-languages-core-results.md)
 - [Regular languages and finite automata](regular-languages-and-finite-automata/README.md)
 - [Formal languages](formal-languages/README.md)
 - [Automaton minimization and algebraic language theory](automaton-minimization-and-algebraic-theory/README.md)
 - [Context-free grammars, parsing and pushdown automata](context-free-grammars-and-parsing/README.md)
 - [Context-free closure, pumping and grammar extensions](context-free-closure-pumping-and-extensions/README.md)
 - [Context-sensitive languages and the Chomsky hierarchy](context-sensitive-and-chomsky-hierarchy/README.md)
+- [Functors, final coalgebras and minimal realisations of automata](automata-in-categories/README.md)
 - [Tree, weighted and data automata](tree-weighted-and-data-automata/README.md)

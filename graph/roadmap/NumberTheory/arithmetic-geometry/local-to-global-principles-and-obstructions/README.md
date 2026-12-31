@@ -2,6 +2,10 @@
 
 A graduate-to-frontier roadmap for the Hasse principle and its cohomological obstructions: Hasse–Minkowski over number fields, Brauer groups of schemes, Manin's Brauer–Manin pairing, Selmer's cubic counterexample, Colliot-Thélène–Sansuc descent, étale Brauer–Manin obstructions, and Skorobogatov's bielliptic surface.
 
+Mathematics Subject Classification (MSC2020): 14G12.
+
+- [Local–global principles, approximation and the Brauer–Manin obstruction: core results](local-global-principles-core-results.md)
+
 ## Chapters
 
 - [Hasse principle and Brauer groups of schemes](hasse-principle-and-brauer-groups/README.md)

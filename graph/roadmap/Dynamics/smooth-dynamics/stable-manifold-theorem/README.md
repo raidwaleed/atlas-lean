@@ -1,5 +1,8 @@
 # Stable manifold theorem
 
+Mathematics Subject Classification (MSC2020): 34C45, 37D10.
+
+- [Invariant manifolds of flows and maps: core results](invariant-manifolds-of-flows-core-results.md)
 - [Melnikov splitting of a planar homoclinic orbit](melnikov-splitting-of-a-planar-homoclinic-orbit/README.md)
 - [Asymptotic phase at hyperbolic periodic orbits](phase-tracking-at-periodic-orbits/README.md)
 - [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](e.md)

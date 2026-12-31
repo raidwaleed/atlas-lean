@@ -2,6 +2,10 @@
 
 Which factors can be cancelled in a ring? How does the characteristic constrain a domain? The first pages treat these questions and the example of the integers modulo a positive integer. The remaining pages construct the fraction field and describe how an embedding of the domain extends to fractions.
 
+Mathematics Subject Classification (MSC2020): 13G05.
+
+- [Finite character, coherence and overrings of integral domains: core results](finite-character-coherence-core-results.md)
+
 ## Statements
 
 - [Cancellation by a nonzero element that is not a zero divisor](cancel-a-non-zero-divisor.md)

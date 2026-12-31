@@ -2,6 +2,9 @@
 
 Stein's two-stage procedure uses the pilot variance to choose the total sample size. Chow and Robbins instead consider a sequential stopping rule.
 
+Mathematics Subject Classification (MSC2020): 62L12.
+
+- [Sequential estimation: core results](sequential-estimation-core-results.md)
 - [Exact Student pivot for Stein's two-stage interval](student-pivot-at-pilot-variance-sample-size.md)
 - [Coverage of Stein's two-stage fixed-width interval](stein-two-stage-interval-coverage.md)
 

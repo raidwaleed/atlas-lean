@@ -4,6 +4,9 @@ A [convex body in Euclidean space](hyperplane-sections/hyperplane-slicing-proble
 
 Convex bodies: their sections, projections, volumes and valuations.
 
+Mathematics Subject Classification (MSC2020): 52A20.
+
+- [Convex bodies in Euclidean space: core results](convex-bodies-in-euclidean-space-core-results.md)
 - [Ellipsoidal bodies](is-ellipsoidal-body.md)
 - [Hanner polytopes](hanner-polytopes/README.md)
 - [Projectively unique polytopes](projectively-unique-polytopes/README.md)
@@ -16,4 +19,5 @@ Convex bodies: their sections, projections, volumes and valuations.
 - [Extremal volume and area bounds](extremal-volume-and-area-bounds/README.md)
 - [Hadwiger's theorem on valuations](hadwiger-s-theorem-on-valuations/README.md)
 - [Equichordal point problem](equichordal-point-problem/README.md)
+- [Volume, surface area and projections of convex sets](volume-surface-area-and-shadows/README.md)
 - [Ulam's floating body problem](ulam-s-floating-body-problem/README.md)

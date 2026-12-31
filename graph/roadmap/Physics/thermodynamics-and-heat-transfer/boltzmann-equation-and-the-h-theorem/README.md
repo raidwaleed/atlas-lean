@@ -2,6 +2,9 @@
 
 The spatially homogeneous Boltzmann equation for a dilute gas with elastic binary collisions: the collision operator, Boltzmann's 1872 H-theorem on entropy dissipation, and the characterization of its equality case by Maxwellian distributions.
 
+Mathematics Subject Classification (MSC2020): 35Q20.
+
+- [Boltzmann equations: core results](boltzmann-equations-core-results.md)
 - [Elastic Boltzmann collision operator](elastic-boltzmann-collision-operator.md)
 - [Boltzmann's H-theorem for the spatially homogeneous equation](boltzmann-h-theorem.md)
 - [Product balance gives a collision invariant for the logarithm](product-balance-and-logarithms.md)

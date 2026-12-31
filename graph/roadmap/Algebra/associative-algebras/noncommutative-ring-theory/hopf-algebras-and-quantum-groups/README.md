@@ -1,4 +1,4 @@
-# Bialgebras, coalgebras and quantised coordinate rings
+# Hopf algebras, quantum groups and Yang–Baxter solutions
 
 Algebras with a compatible comultiplication: general theory of bialgebras, coalgebras and Hopf algebras, quantised coordinate rings, the Yang–Baxter equation and combinatorial examples.
 

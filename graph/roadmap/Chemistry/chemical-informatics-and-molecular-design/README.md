@@ -9,4 +9,5 @@ Chemical representations, molecular comparison and generative design, and chemis
 - [Autonomous experiment planning](autonomous-experiment-planning/README.md)
 - [Chemical graph theory](chemical-graph-theory/README.md)
 - [Benzenoids, fullerenes and aromatic sextets](benzenoids-fullerenes-and-aromatic-sextets/README.md)
+- [Chirality, rigidity and topological indices of molecular graphs](topology-and-geometry-of-molecules/README.md)
 - [Chemical enumeration and molecular topology](chemical-enumeration-and-molecular-topology/README.md)

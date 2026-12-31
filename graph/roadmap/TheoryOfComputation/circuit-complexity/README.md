@@ -6,6 +6,9 @@ Evaluating a Boolean circuit computes its output for a specified input.
 The [CIRCUIT SAT decision problem](../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/circuit-sat-dec.md) asks a different question: does some input make the output 1?
 For the complexity of that existence question, see [why CIRCUIT SAT is NP-complete](../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/circuit-sat-np-complete.md).
 
+Mathematics Subject Classification (MSC2020): 68Q06.
+
+- [Size and depth bounds for Boolean circuits and formulas: core results](size-and-depth-bounds-for-boolean-core-results.md)
 - [Boolean circuits](boolean-circuits/README.md)
 - [Lower bounds for restricted circuits](lower-bounds-for-restricted-circuits/README.md)
 - [Parallel complexity class NC](parallel-complexity-class-nc/README.md)
@@ -22,4 +25,6 @@ For the complexity of that existence question, see [why CIRCUIT SAT is NP-comple
 - [Learning under the uniform distribution](learning-under-the-uniform-distribution/README.md)
 - [Meta-Complexity and Circuit Minimization](meta-complexity-and-circuit-minimization/README.md)
 - [Circuit lower bounds by failure frequency](circuit-lower-bounds-by-failure-frequency/README.md)
+- [Prime implicants, complete gate sets and hazards in Boolean logic](switching-theory/README.md)
+- [Stuck-at faults in digital logic and experiments on finite-state machines](fault-testing-of-circuits/README.md)
 - [Non-trivial circuit analysis](non-trivial-circuit-analysis/README.md)

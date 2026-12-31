@@ -2,6 +2,9 @@
 
 Primality criteria (Proth, Pocklington, Lucas–Lehmer), Fermat, Lucas, Frobenius and strong pseudoprimes, Carmichael and Korselt numbers.
 
+Mathematics Subject Classification (MSC2020): 11A51.
+
+- [Factorisation and primality tests: core results](factorisation-and-primality-tests-core-results.md)
 - [Trial division for binary numerals](trial-division-for-binary-numerals/README.md)
 - [Lucas primality criterion](lucas-primality-criterion/README.md)
 - [Pseudoprimes and Carmichael numbers](pseudoprimes-and-carmichael-numbers/README.md)

@@ -2,6 +2,9 @@
 
 Multigrid solves the linear systems of discretized elliptic problems in a number of operations proportional to the number of unknowns. Classical iterations such as weighted Jacobi damp the oscillatory components of the error quickly but the smooth ones very slowly; a smooth error is well represented on a coarser grid, where a correction is computed and interpolated back. On the one-dimensional model problem the eigenvalues of weighted Jacobi show the smoothing (damping factor at most $1/3$ on the upper half of the spectrum for the weight $2/3$), and the Galerkin coarse-grid operator built from linear interpolation and full weighting is again the second-difference matrix on the coarse grid, which is what makes the recursion to a hierarchy of grids possible.
 
+Mathematics Subject Classification (MSC2020): 65N55.
+
+- [Schwarz preconditioners and coarse grid correction for elliptic solvers: core results](schwarz-preconditioners-and-coarse-core-results.md)
 - [Weighted Jacobi smoothing for the one-dimensional model problem](weighted-jacobi-smoothing-for-the-one-dimensional-model-problem.md)
 - [Two-grid iteration](two-grid-iteration.md)
 - [Galerkin coarse-grid operator for the one-dimensional model problem](galerkin-coarse-grid-operator-for-the-one-dimensional-model-problem.md)

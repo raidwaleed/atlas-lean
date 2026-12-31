@@ -2,6 +2,10 @@
 
 Phase-oscillator synchronization in finite and continuum Kuramoto models, a worked two-oscillator phase-locking and drift-period capstone, linear synchronization stability of coupled oscillator networks via the master stability function, and collective velocity alignment in the Cucker–Smale and Vicsek flocking models.
 
+Mathematics Subject Classification (MSC2020): 34D06.
+
+- [Synchronisation of solutions of differential equations: core results](synchronisation-of-solutions-core-results.md)
+
 ## Kuramoto synchronization and worked two-oscillator capstone
 
 - [Finite-N Kuramoto oscillator model](finite-kuramoto-model.md)

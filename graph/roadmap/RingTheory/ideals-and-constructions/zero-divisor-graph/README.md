@@ -1,5 +1,8 @@
 # Zero-divisor graph
 
+Mathematics Subject Classification (MSC2020): 13A70.
+
+- [Graphs attached to commutative rings: core results](graphs-attached-to-commutative-core-results.md)
 - [Annihilating ideals and chain conditions](annihilating-ideals-and-chain-conditions/README.md)
 - [Nonzero zero divisors](vertex.md)
 - [The zero-divisor graph](zero-divisor-graph.md)

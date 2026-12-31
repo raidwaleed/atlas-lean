@@ -1,5 +1,8 @@
 # Topology of infinite-dimensional Banach and Hilbert spaces
 
+Mathematics Subject Classification (MSC2020): 57N17.
+
+- [Homeomorphisms of Fréchet spaces, unit spheres and compact convex sets: core results](homeomorphisms-of-frechet-spaces-core-results.md)
 - [Scottish Book Problem 167](scottish-book-problem167-claim.md)
 - [Negation of Scottish Book Problem 167, as a statement](ulam167-refuted.md)
 - [Projective Hilbert space](projective-hilbert-space.md)

@@ -2,6 +2,9 @@
 
 Representations of collections with their invariants, operations and worst-case or amortized costs: linear structures, balanced and adaptive search trees, heaps, hashing, tries and integer dictionaries, range-query and spatial structures, disjoint sets, dynamic trees and persistent/kinetic/retroactive structures.
 
+Mathematics Subject Classification (MSC2020): 68P05.
+
+- [Data structures: core results](data-structures-core-results.md)
 - [Lists, stacks, queues and dynamic arrays](linear-structures/README.md)
 - [Binary search trees and balanced trees](binary-search-trees-and-balanced-trees/README.md)
 - [B-trees, skip lists and adaptive search trees](b-trees-skip-lists-and-adaptive-trees/README.md)

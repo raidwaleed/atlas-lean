@@ -1,5 +1,8 @@
 # Probabilistic analysis tools
 
+Mathematics Subject Classification (MSC2020): 68Q87.
+
+- [Probability in the theory of computing: core results](probability-in-the-theory-core-results.md)
 - [Error amplification](error-amplification/README.md)
 - [Distributional Johnson–Lindenstrauss lemma](distributional-johnsonlindenstrauss-lemma.md)
 - [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms-in-machine-models.md)

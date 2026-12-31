@@ -2,6 +2,9 @@
 
 Lie groups as smooth manifolds, smooth monoids and actions, and the Lie algebras of Lie groups.
 
+Mathematics Subject Classification (MSC2020): 22E15.
+
+- [Real Lie groups: core results](real-lie-groups-core-results.md)
 - [Lie group](lie-group/README.md)
 - [Smooth monoids and smooth rings](smooth-monoids-and-smooth-rings/README.md)
 - [Smooth action on a manifold](smooth-action-on-a-manifold/README.md)

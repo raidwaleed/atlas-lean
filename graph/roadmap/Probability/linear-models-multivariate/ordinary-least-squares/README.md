@@ -1,5 +1,8 @@
 # Ordinary least squares
 
+Mathematics Subject Classification (MSC2020): 62J05.
+
+- [Least squares, prediction risk and multivariate regression: core results](least-squares-prediction-risk-core-results.md)
 - [Heteroskedasticity-robust covariance estimation](heteroskedasticity-robust-covariance-estimation/README.md)
 - [Saturated two-by-two regression](saturated-two-by-two-regression/README.md)
 - [Omitted-variable bias](omitted-variable-bias/README.md)
@@ -27,4 +30,5 @@
 - [A saturated cell-indicator regression reproduces cell means](saturated-cell-regression-reproduces-cell-means.md)
 - [Design matrix for a full two-level factorial experiment](factorial-design.md)
 - [Factorial effects from ±1 coding in a balanced two-level design](factorial-effects-from-plus-minus-coding.md)
+- [Regression diagnostics](regression-diagnostics/README.md)
 - [Population least-squares slope and intercept](is-min-on-population-least-squares-iff.md)

@@ -2,6 +2,10 @@
 
 Lorentzian causal structure and the causal hierarchy, smooth orthogonal splitting of globally hyperbolic spacetimes, timelike Raychaudhuri focusing and Hawking's cosmological incompleteness theorem, the Einstein constraint equations, harmonic gauge reduction, and Choquet-Bruhat–Geroch well-posedness.
 
+Mathematics Subject Classification (MSC2020): 35Q76, 83C05.
+
+- [Einstein equations: core results](einstein-equations-core-results.md)
+- [Canonical structure and initial data for Einstein's equations: core results](canonical-structure-and-initial-core-results.md)
 - [Chronological and causal futures and the push-up property](chronological-and-causal-futures.md)
 - [Lorentzian causal hierarchy of spacetimes](lorentzian-causal-hierarchy.md)
 - [Geroch–Bernal–Sánchez smooth orthogonal splitting theorem](geroch-bernal-sanchez-splitting-theorem.md)

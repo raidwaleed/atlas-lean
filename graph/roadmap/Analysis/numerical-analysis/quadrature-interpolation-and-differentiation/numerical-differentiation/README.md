@@ -2,6 +2,9 @@
 
 Difference quotients approximate derivatives from function values at nearby points, with a truncation error given by Taylor's theorem: the one-sided quotient is first order, the centered quotient and the standard second difference are second order. Differentiating an interpolating polynomial produces such formulas systematically, with an error term from the interpolation error formula, and Richardson extrapolation combines one formula at two step sizes to cancel the leading error term.
 
+Mathematics Subject Classification (MSC2020): 65D25.
+
+- [Numerical differentiation: core results](numerical-differentiation-core-results.md)
 - [Error of the one-sided difference quotient](one-sided-difference-quotient-error.md)
 - [Error of the centered difference quotient](centered-difference-quotient-error.md)
 - [Second-order one-sided difference quotient](second-order-one-sided-difference-quotient.md)

@@ -16,6 +16,10 @@ on $\mathbb R^n$ is unit-contractive exactly when it is of this kind. The spectr
 log-Sobolev constant of a finite chain are the best constants (when the optimisation domains are nonempty) in $\lambda \operatorname{Var}(f) \le
 \mathcal E(f, f)$ and $\alpha \mathcal L(f) \le \mathcal E(f, f)$.
 
+Mathematics Subject Classification (MSC2020): 31C25, 60J46.
+
+- [Energy decompositions and heat kernel bounds for Dirichlet forms: core results](energy-decompositions-and-heat-core-results.md)
+
 ## Finite state spaces
 
 - [Dirichlet form of a sub-Markovian generator on a finite set](form.md)

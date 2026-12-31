@@ -3,6 +3,9 @@
 
 Unique factorization domains and monoids, principal ideal domains, Euclidean and Bézout domains, multiplicities and radicals of elements, contents of polynomials and Gauss's lemma, and criteria for factoriality and irreducibility over integral domains. Divisibility and GCD monoids as such are under algebra; factorization of ideals in Dedekind domains is under Dedekind domains.
 
+Mathematics Subject Classification (MSC2020): 13A05.
+
+- [Divisibility, gcd and unique factorisation in commutative rings: core results](divisibility-gcd-and-unique-core-results.md)
 - [Multiplicativity from prime powers and coprime pairs](multiplicativity-from-prime-powers-and-coprime-p/README.md)
 - [Finite enumeration of divisors in a factorial monoid](finite-enumeration-of-divisors-in-a-factorial-mo/README.md)
 - [Multisets of irreducible associate classes](multisets-of-irreducible-associate-classes/README.md)

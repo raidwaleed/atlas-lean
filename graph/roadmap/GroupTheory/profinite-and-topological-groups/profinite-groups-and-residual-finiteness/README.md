@@ -2,6 +2,9 @@
 
 Residually finite groups and residual finiteness of SL(2, Z). Profinite groups, the universal property of the profinite completion, the density of a group in its completion, and the characterization of residual finiteness by injectivity into the completion are linked in Mathlib below.
 
+Mathematics Subject Classification (MSC2020): 20E26.
+
+- [Separating elements, subgroups and conjugacy classes in finite quotients: core results](separating-elements-subgroups-core-results.md)
 - [Residually finite group](residually-finite-group.md)
 - [The modular group SL(2, Z) is residually finite](sl2z-is-residually-finite.md)
 

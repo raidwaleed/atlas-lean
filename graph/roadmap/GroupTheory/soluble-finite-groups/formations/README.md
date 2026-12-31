@@ -2,6 +2,9 @@
 
 Classes of finite groups: formations, local and hereditary formations, Fitting and radical classes, injectors, subgroup functors, residuals, and lattices of formations; varieties defined by laws go to Varieties, quasivarieties and equations.
 
+Mathematics Subject Classification (MSC2020): 20F17.
+
+- [Saturated formations, projectors and injectors in finite soluble groups: core results](saturated-formations-projectors-core-results.md)
 - [Fitting classes of supersoluble groups](fitting-classes-of-supersoluble-groups/README.md)
 - [Formations of p-groups and varieties](formations-of-p-groups-and-varieties/README.md)
 - [Hereditary formations and Shmidt groups](hereditary-formations-and-shmidt-groups/README.md)

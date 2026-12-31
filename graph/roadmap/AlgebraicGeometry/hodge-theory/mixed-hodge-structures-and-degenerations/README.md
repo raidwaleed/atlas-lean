@@ -2,6 +2,9 @@
 
 Strictness of morphisms of mixed Hodge structures, Deligne's cohomological mixed Hodge complexes, logarithmic de Rham complexes and Poincaré residues, Deligne's mixed Hodge structures on smooth open and singular complex algebraic varieties, semistable degenerations, Steenbrink's complex, invariant cycle theorems, and the Clemens–Schmid exact sequence.
 
+Mathematics Subject Classification (MSC2020): 32S35.
+
+- [Hodge filtrations on Milnor fibres and links of isolated singularities: core results](hodge-filtrations-on-milnor-fibres-core-results.md)
 - [Strictness of morphisms of mixed Hodge structures](strictness-of-morphisms-of-mixed-hodge-structures.md)
 - [Deligne's cohomological mixed Hodge complexes](deligne-mixed-hodge-complexes.md)
 - [Logarithmic de Rham complex and Poincaré residue](logarithmic-de-rham-complex-and-residue.md)

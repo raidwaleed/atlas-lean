@@ -2,6 +2,9 @@
 
 Smooth manifolds of finite dimension, with or without boundary: charts and atlases, smooth maps, tangent spaces and bundles, vector bundles, Lie groups, integral curves, and the geometric structures manifolds carry.
 
+Mathematics Subject Classification (MSC2020): 58A05.
+
+- [Smooth manifolds, atlases and tangent spaces: core results](smooth-manifolds-atlases-core-results.md)
 - [Charts, atlases and structure groupoids](charts-atlases-and-structure-groupoids/README.md)
 - [Smooth structures](smooth-structures/README.md)
 - [Tangent spaces and point derivations](tangent-spaces-and-point-derivations/README.md)
@@ -22,6 +25,8 @@ Smooth manifolds of finite dimension, with or without boundary: charts and atlas
 - [Symplectic and contact geometry](symplectic-and-contact-geometry/README.md)
 - [Differential topology](differential-topology/README.md)
 - [Sheaves of smooth functions](sheaves-of-smooth-functions/README.md)
+- [Global analysis](global-analysis/README.md)
+- [Connections and geometric structures](connections-and-geometric-structures/README.md)
 - [Categories of manifolds](categories-of-manifolds/README.md)
 
 ## Sources

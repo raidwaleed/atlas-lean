@@ -1,5 +1,8 @@
 # Operators on Hilbert tensor products
 
+Mathematics Subject Classification (MSC2020): 47A80.
+
+- [Spectra, traces and second quantisation on tensor and Fock spaces: core results](spectra-traces-and-second-core-results.md)
 - [Adjoint of a completed tensor operator](adjoint-map-lcompletion.md)
 - [Operator star of a completed tensor endomorphism](star-map-lcompletion.md)
 - [Map LCompletion Linear mul](map-lcompletion-linear-mul.md)

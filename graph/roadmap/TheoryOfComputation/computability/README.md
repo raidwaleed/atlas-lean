@@ -27,6 +27,10 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Recursive upper bounds of partial recursive functions](recursive-upper-bounds-of-partial-functions/README.md)
 - [Computation with atoms](computation-with-atoms/README.md)
 - [Enumerating the integral roots of integer polynomials](integral-root-enumeration/README.md)
+- [Primitive recursion, growth rates and the Grzegorczyk hierarchy](primitive-recursion-and-growth-rates/README.md)
+- [Computability in mathematics](computability-in-mathematics/README.md)
+- [Numberings and effective presentations of structures](numberings-and-effective-presentations/README.md)
+- [Generalised computability theory](generalized-computability-theory/README.md)
 - [Decidability of bounded suffix search](suffix-witness/README.md)
 
 Whether an algorithm exists is separate from how its running time grows. For a family of divide-and-conquer recurrences that model running time using calls on smaller inputs, see the [Akra–Bazzi recurrence pages](../../Analysis/asymptotic-analysis/akra-bazzi-theorem/README.md).

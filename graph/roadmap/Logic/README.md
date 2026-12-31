@@ -40,4 +40,7 @@ transcendental part of a definable set by a polynomial in $g$ and $\log H$.
 - [Temporal logic and model checking](temporal-logic/README.md)
 - [Model theory](model-theory/README.md)
 
+- [Philosophical and applied logic](philosophical-and-applied-logic/README.md)
+- [Higher-order, infinitary and generalised logics](beyond-first-order-logic/README.md)
+- [Algebraic logic](algebraic-logic/README.md)
 - [Type-theoretic foundations](type-theoretic-foundations/README.md)

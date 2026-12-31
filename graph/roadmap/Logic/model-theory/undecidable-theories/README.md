@@ -2,6 +2,9 @@
 
 Theories of particular structures, such as fields, lattices, metric spaces, expansions of Presburger arithmetic and monadic second-order theories, and essentially undecidable theories of arithmetic, that are undecidable or r.e.-complete.
 
+Mathematics Subject Classification (MSC2020): 03D35.
+
+- [Undecidable theories and degrees of unsolvability for sentences: core results](undecidable-theories-and-degrees-core-results.md)
 - [Essentially undecidable theories](essentially-undecidable-theories/README.md)
 - [Expansions of Presburger arithmetic](expansions-of-presburger-arithmetic/README.md)
 - [Monadic second-order theories](monadic-second-order-theories/README.md)

@@ -4,6 +4,11 @@ Quadrature rules $\int_a^b f(x) w(x)\, dx \approx \sum_i A_i f(x_i)$: interpolat
 
 The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) + \dots + f(b - h) + \tfrac12 f(b)\bigr)$, $h = (b - a)/N$. For $N \ge 1$ and a twice continuously differentiable integrand its error is at most $|b - a|^3 \max|f''| / (12 N^2)$ ([`trapezoidal_error_le_of_c2`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/TrapezoidalRule.lean#L252 "trapezoidal_error_le_of_c2") in Mathlib); for a periodic integrand that extends analytically to a strip the error decays geometrically in $N$.
 
+Mathematics Subject Classification (MSC2020): 41A55, 65D30.
+
+- [Weights, exactness and node counts in quadrature and cubature rules: core results](weights-exactness-and-node-counts-core-results.md)
+- [Numerical integration: core results](numerical-integration-core-results.md)
+
 ## Quadrature rules
 
 - [Quadrature rule](quadrature-rule.md)

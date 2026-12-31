@@ -2,6 +2,9 @@
 
 Categories with a shift functor and distinguished triangles: shifts and functors commuting with them, pretriangulated and triangulated categories, triangulated functors and subcategories, Verdier localization, homological functors and t-structures with their hearts; derived categories of abelian categories are in homological algebra.
 
+Mathematics Subject Classification (MSC2020): 18G80.
+
+- [Derived categories, triangulated categories and t-structures: core results](derived-categories-triangulated-core-results.md)
 - [Triangulated categories: a curriculum guide](curriculum/README.md)
 - [Bridgeland stability conditions on triangulated categories](bridgeland-stability/README.md)
 - [Stability conditions on the bounded derived category of a finite quiver](derived-quiver-stability/README.md)

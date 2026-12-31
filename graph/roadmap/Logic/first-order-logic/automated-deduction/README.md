@@ -1,5 +1,8 @@
 # Automated deduction
 
+Mathematics Subject Classification (MSC2020): 03B35, 68V15.
+
+- [Machine proof: resolution, tableaux and proof assistants: core results](machine-proof-resolution-tableaux-core-results.md)
 - [Critical pair lemma](critical-pair-lemma.md)
 - [Critical pairs of a term rewriting system](critical-pairs-of-a-term-rewriting-system.md)
 - [Term rewriting systems](term-rewriting-systems.md)

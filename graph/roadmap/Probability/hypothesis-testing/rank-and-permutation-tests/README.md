@@ -2,6 +2,9 @@
 
 Distribution-free tests built on ranks and permutations: the Mann–Whitney statistic and ROC area, the Kruskal–Wallis statistic with its group rank projector and null moments, fourth moments of centered ranks, and permutation p-values.
 
+Mathematics Subject Classification (MSC2020): 62G10.
+
+- [Nonparametric tests: core results](nonparametric-tests-core-results.md)
 - [Mann–Whitney statistic and ROC area](mann-whitney-statistic-and-roc-area/README.md)
 - [Permutation tests](permutation-tests/README.md)
 - [The fourth-moment tensor of centered ranks](centered-rank-fourth-moment-kernel.md)

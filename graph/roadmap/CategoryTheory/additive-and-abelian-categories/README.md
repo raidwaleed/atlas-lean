@@ -2,6 +2,9 @@
 
 Categories enriched in abelian groups and modules: preadditive, additive and linear categories, biproducts and additive functors, abelian categories and their embedding theorems, Grothendieck abelian categories and the AB axioms, and Serre classes; complexes, resolutions and derived functors are in homological algebra.
 
+Mathematics Subject Classification (MSC2020): 18E05.
+
+- [Additive categories, biproducts and idempotent completion: core results](additive-categories-biproducts-core-results.md)
 - [Additive and linear functors and linear categories](additive-and-linear-functors/README.md)
 - [Essential epimorphisms and projective covers](essential-epimorphisms-and-projective-covers/README.md)
 - [Biproducts, split idempotents and decompositions](biproducts-and-split-decompositions/README.md)
@@ -21,4 +24,7 @@ Categories enriched in abelian groups and modules: preadditive, additive and lin
 - [Schur’s lemma for morphisms of simple objects](schur-s-lemma-for-morphisms-of-simple-objects/README.md)
 - [The equivalence with commutative group objects](the-equivalence-with-commutative-group-objects/README.md)
 - [The right Freyd category](the-right-freyd-category/README.md)
+- [Torsion pairs and radicals in abelian categories](torsion-theories/README.md)
+- [Definable subcategories and model theory of modules](definable-subcategories/README.md)
+- [Stable module categories](stable-module-categories/README.md)
 - [The ind-completion of a small abelian category is abelian](the-ind-completion-of-a-small-abelian-category-i/README.md)

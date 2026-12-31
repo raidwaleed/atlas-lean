@@ -5,6 +5,10 @@ with vanishing maximal error probability, and no rate above $C$ is. Achievabilit
 Gallager's random coding bound and a maximum-likelihood decoder; the weak and strong converses bound
 the rates from above.
 
+Mathematics Subject Classification (MSC2020): 94A24.
+
+- [Reliable transmission rates, channel dispersion and error exponents: core results](reliable-transmission-rates-channel-core-results.md)
+
 ## Achievability
 
 - [Shannon's channel coding theorem, achievability](channel-coding-achievability.md)

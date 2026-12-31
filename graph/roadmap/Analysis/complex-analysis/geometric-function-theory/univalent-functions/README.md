@@ -2,6 +2,9 @@
 
 Univalent and starlike functions: coefficient problems (Bieberbach, Robertson), Koebe's quarter theorem, radius of convexity, Hadamard products, integral means and Brennan's conjecture.
 
+Mathematics Subject Classification (MSC2020): 30C55.
+
+- [Univalent and multivalent holomorphic maps: core results](univalent-and-multivalent-core-results.md)
 - [Rigidity in the Schwarz lemma](rigidity-in-the-schwarz-lemma/README.md)
 - [Classical problems on univalent functions](classical-problems-on-univalent-functions/README.md)
 - [Hadamard products of univalent functions](hadamard-products-of-univalent-functions/README.md)
@@ -14,4 +17,6 @@ Univalent and starlike functions: coefficient problems (Bieberbach, Robertson), 
 - [Brennan's conjecture on the integrability of derivatives of conformal maps](brennan-integrability/README.md)
 - [Hayman problem 6.85 on coefficients of univalent functions](hayman-problem685/README.md)
 - [Hayman problem 6.94 on universal integral means exponents](hayman-problem694-source-formulation/README.md)
+- [Starlike, convex and related univalent and multivalent functions](starlike-convex-and-related-functions/README.md)
+- [Coefficient bounds for univalent and multivalent functions](coefficient-problems-for-univalent-functions/README.md)
 - [A univalent normalized quartic composition](normalized-quartic-composition/README.md)

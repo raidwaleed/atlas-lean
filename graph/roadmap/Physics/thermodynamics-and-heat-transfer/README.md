@@ -22,4 +22,7 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Macroscopic second law, Legendre potentials and Maxwell relations](macroscopic-second-law-and-potentials/README.md)
 - [Phase boundaries, throttling and third-law response limits](phase-boundaries-and-throttling/README.md)
 - [Linear irreversible transport and Onsager reciprocal relations](linear-irreversible-transport-and-onsager/README.md)
+- [Thermodynamics of continua](thermodynamics-of-continua/README.md)
+- [Diffusion and convection of heat and mass](heat-conduction-and-convection/README.md)
+- [Computational and inverse heat transfer](computational-and-inverse-heat-transfer/README.md)
 - [Transient conduction in a finite bar](transient-conduction-in-a-finite-bar/README.md)

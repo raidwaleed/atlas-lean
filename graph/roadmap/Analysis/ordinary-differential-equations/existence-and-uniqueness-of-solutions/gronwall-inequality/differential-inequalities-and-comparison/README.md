@@ -1,5 +1,8 @@
 # Differential inequalities and comparison
 
+Mathematics Subject Classification (MSC2020): 34A40.
+
+- [Comparison principles and sharp bounds from derivative inequalities: core results](comparison-principles-and-sharp-core-results.md)
 - [A local Lipschitz estimate for observation time, starting time, and initial state](joint-lipschitz-estimate-for-two-clocks-and-the-initial-state.md)
 - [Order comparison for scalar differential equations](order-comparison-for-scalar-equations/README.md)
 - [Comparison with a strict barrier on an interval](le-of-lt-on-eq.md)

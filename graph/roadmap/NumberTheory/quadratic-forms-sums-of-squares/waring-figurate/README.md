@@ -2,6 +2,9 @@
 
 Hilbert–Waring, g(3)=9, Fermat polygonal theorem, polygonal, triangular and polytopic numbers and their sums.
 
+Mathematics Subject Classification (MSC2020): 11P05.
+
+- [Waring's problem: core results](waring-s-problem-core-results.md)
 - [Lucas-polytopic numbers](lucas-polytopic-numbers/README.md)
 - [Nicomachus's theorem and its generalizations](nicomachus-s-theorem-and-its-generalizations/README.md)
 - [Polygonal numbers](polygonal-numbers/README.md)

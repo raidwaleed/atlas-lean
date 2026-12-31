@@ -2,6 +2,10 @@
 
 The Serre spectral sequence relates the homology or cohomology of a fibration to its base and fibres. The Atiyah–Hirzebruch spectral sequence computes a generalized theory from the skeleta of a space. Their common algebraic tools are collected under [spectral sequences in homological algebra](../../../CategoryTheory/homological-algebra/spectral-sequences/README.md).
 
+Mathematics Subject Classification (MSC2020): 55T05.
+
+- [Spectral sequences in topology: core results](spectral-sequences-in-topology-core-results.md)
+
 ## Concepts
 
 - [Lifting a disk homotopy with prescribed boundary values](relative-disk-lifting.md) allows control of the boundary in a path pullback.
@@ -19,6 +23,9 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 - [Generalized homology and cohomology of a skeletal cofiber](skeletal-cofiber-groups.md): the contribution of each cell to the first page.
 - [Cellular cochains compute singular cohomology](cellular-cochain-comparison.md): the comparison for a row of cellular cochains.
 - [Abutment filtrations for a finite CW filtration](finite-filtration-abutments.md): the subquotients computed by the limiting page.
+- [Serre spectral sequence](serre-spectral-sequence/README.md)
+- [Eilenberg–Moore spectral sequence and Cotor](eilenberg-moore-and-cotor/README.md)
+- [Spectral sequences for generalised cohomology](generalised-cohomology-spectral-sequences/README.md)
 - [Atiyah–Hirzebruch spectral sequence](atiyah-hirzebruch-spectral-sequence.md) uses the skeleta of a space to compute a generalized theory.
 
 The [Leibniz rule](serre-differentials-as-derivations.md) lets one compute a differential on products from its values on generators. In the [Hopf fibration](worked-hopf-fibration.md), the transgression goes from the fibre edge to the base edge. More generally, let $R$ be a commutative ring. For an $R$-oriented spherical fibration with fibre an $R$-homology $(n-1)$-sphere, $n\ge 2$, the differential $d_n$ on the orientation class in bidegree $(0,n-1)$ gives the Euler class in bidegree $(n,0)$ (Miller, §29, p. 102).

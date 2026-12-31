@@ -1,4 +1,9 @@
 # Irreducibility criteria for integer polynomials
+
+Mathematics Subject Classification (MSC2020): 11R09.
+
+- [Irreducibility of polynomials over number fields: core results](irreducibility-of-polynomials-over-core-results.md)
+
 ## Prime-power constant terms
 
 - [Factorization of integer trinomials with prime-power constant term](factorization-of-integer-trinomials-with-prime-p/README.md)

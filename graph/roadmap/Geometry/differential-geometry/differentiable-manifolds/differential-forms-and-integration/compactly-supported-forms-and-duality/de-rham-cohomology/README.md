@@ -2,6 +2,9 @@
 
 The smooth de Rham complex and ordinary and compactly supported de Rham cohomology, the Poincaré lemma, homotopy invariance, Mayer–Vietoris exact sequences, the Künneth formula, de Rham's theorem comparing smooth and singular cohomology, and de Rham Poincaré duality.
 
+Mathematics Subject Classification (MSC2020): 58A12.
+
+- [Relative, twisted and compactly supported de Rham cohomology: core results](relative-twisted-and-compactly-core-results.md)
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
 - [Poincaré lemma for de Rham cohomology of Euclidean space](poincare-lemma-euclidean.md)
 - [Homotopy invariance of de Rham cohomology](homotopy-invariance-of-de-rham-cohomology.md)

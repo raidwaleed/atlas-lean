@@ -1,5 +1,8 @@
 # Modular functions
 
+Mathematics Subject Classification (MSC2020): 11F03.
+
+- [Modular functions and the j-invariant: core results](modular-functions-and-the-j-core-results.md)
 - [Meromorphy at infinity](is-meromorphic-at-infty.md)
 - [Meromorphy at the cusps](is-meromorphic-at-cusps.md)
 - [Meromorphy on the upper half-plane](is-meromorphic-on-h.md)

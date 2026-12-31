@@ -2,6 +2,9 @@
 
 Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spectral theorems, approximate and essential spectrum, numerical range and radius, Cayley transform, spectra of finite-rank and rank-one operators, almost Mathieu operator.
 
+Mathematics Subject Classification (MSC2020): 47A10.
+
+- [Spectral decomposition by Riesz projections and resolvent poles: core results](spectral-decomposition-by-riesz-core-results.md)
 - [Rayleigh quotient](rayleigh-quotient/README.md)
 - [Simultaneous eigenspaces of commuting symmetric operators](simultaneous-eigenspaces-of-commuting-symmetric/README.md)
 - [Almost Mathieu operator](almost-mathieu-operator/README.md)
@@ -16,6 +19,7 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Spectrum of self-adjoint operators](spectrum-of-self-adjoint-operators/README.md)
 - [Krein–Rutman theorem for $C(K)$](krein-rutman.md)
 - [Numerical range of a matrix](numerical-range.md)
+- [Functional calculi, scattering, and Jacobi and dissipative operators](spectral-analysis-of-operator-classes/README.md)
 - [Spectral theorem for compact normal operators](compact-normal-hilbert-basis.md)
 
 ## Domains, spectral integrals and trace ideals

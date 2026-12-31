@@ -1,5 +1,8 @@
 # Observability of linear systems
 
+Mathematics Subject Classification (MSC2020): 93B07.
+
+- [Observability of control systems: core results](observability-of-control-systems-core-results.md)
 - [Locating a point on a flat torus from one heat record](locating-a-point-on-a-flat-torus-from-one-heat-record.md)
 - [The flat two-torus of a planar lattice](flat-two-torus-of-a-planar-lattice.md)
 - [Completeness of the characters of a flat two-torus](completeness-of-the-characters-of-a-flat-two-torus.md)

@@ -1,5 +1,8 @@
 # Normal numbers
 
+Mathematics Subject Classification (MSC2020): 11K16.
+
+- [Normal numbers and digits of real numbers: core results](normal-numbers-and-digits-of-real-core-results.md)
 - [Base-$b$ digits of a real number](digit-seq.md)
 - [Simply normal numbers](is-simply-normal-in-base.md)
 - [Normal numbers](is-normal-in-base.md)

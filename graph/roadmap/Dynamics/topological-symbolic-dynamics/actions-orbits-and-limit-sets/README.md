@@ -2,6 +2,9 @@
 
 Fixed points, flows and actions on topological spaces: invariant sets, orbit closures and dense orbits, minimality, topological transitivity and omega-limit sets.
 
+Mathematics Subject Classification (MSC2020): 37B02.
+
+- [Orbits, minimal sets and transitivity in topological dynamics: core results](orbits-minimal-sets-core-results.md)
 - [Fixed points of a self-map](fixed-points-of-a-self-map/README.md)
 - [Flows on topological spaces](flows-on-topological-spaces/README.md)
 - [Minimal monoid actions](minimal-monoid-actions/README.md)

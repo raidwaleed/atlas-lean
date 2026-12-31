@@ -2,6 +2,9 @@
 
 Eigenvalues, eigenspaces and characteristic polynomials of matrices and endomorphisms, the normal forms they lead to (diagonalization, triangularization, Jordan and Smith normal forms), and eigenvalue algorithms (power iteration and the Rayleigh quotient).
 
+Mathematics Subject Classification (MSC2020): 15A18.
+
+- [Localisation and perturbation of matrix spectra and singular subspaces: core results](localisation-and-perturbation-core-results.md)
 - [Canonical and normal forms of matrices](canonical-and-normal-forms-of-matrices/README.md)
 - [Power iteration](power-iteration-and-the-rayleigh-quotient/README.md)
 - [Eigenvalues and spectral norm of Hermitian matrices](eigenvalues-and-spectral-norm-of-hermitian-matri/README.md)

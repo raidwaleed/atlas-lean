@@ -2,6 +2,9 @@
 
 Homology, cohomology and Tate cohomology of groups with coefficients in modules, with their functoriality, additivity, periodicity and the Herbrand quotient.
 
+Mathematics Subject Classification (MSC2020): 20J06.
+
+- [Cohomology of groups: core results](cohomology-of-groups-core-results.md)
 - [Tate–Shafarevich subgroups of Galois cohomology](tate-shafarevich-subgroups-of-galois-cohomology/README.md)
 - [Periodic resolution of a finite cyclic group](periodic-resolution-of-a-finite-cyclic-group/README.md)
 - [Exactness at a group cohomology connecting map](exactness-at-a-group-cohomology-connecting-map/README.md)

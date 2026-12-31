@@ -2,6 +2,9 @@
 
 Hausdorff measures and dimension, dimension functions and codimension, fractal sets such as attractors of iterated function systems, and the measure and dimension of distance sets.
 
+Mathematics Subject Classification (MSC2020): 28A75.
+
+- [Geometric measure theory: core results](geometric-measure-theory-core-results.md)
 - [Hausdorff measure](hausdorff-measure/README.md)
 - [Null images of differentiable maps](null-images-of-differentiable-maps/README.md)
 - [Hausdorff dimension function](dimension-functions-for-hausdorff-measures/README.md)
@@ -22,6 +25,9 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 - [Weak gradient of the exterior distance cutoff](weak-gradient-of-the-exterior-distance-cutoff.md)
 - [One-sided collar volume and surface area](one-sided-collar-volume-and-surface-area.md)
 - [Exterior collars transfer the Sobolev constant to surface area](surface-area-bound-with-the-endpoint-sobolev-constant.md)
+- [Fractals](fractals/README.md)
+- [Currents and area minimisation](currents/README.md)
+- [Sets of finite perimeter, varifolds and regularity of area minimisers](finite-perimeter-varifolds-and-regularity/README.md)
 - [Modulus Of Continuity Null Image](null-image-iff-lintegral-inverse-power-e.md)
 
 ## Related topics

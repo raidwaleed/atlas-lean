@@ -14,6 +14,7 @@
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
 - [Reciprocal cell averages of lattice translates](reciprocal-cell-averages-of-lattice-translates/README.md)
+- [Fourier transforms in several variables](fourier-transforms-in-several-variables/README.md)
 - [Sine integral for a radial spatial Fourier transform](sine-integral-for-a-radial-spatial-fourier-transform.md)
 
 ## Derivatives and decay for Schwartz functions

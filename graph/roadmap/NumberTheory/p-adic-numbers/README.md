@@ -25,4 +25,5 @@ p-adic integers and expansions, valuations of integer sequences, Hensel lifting,
 - [A family whose integer combinations detect divisibility by `p` is `p`-adically independent, with `p`-saturated span](linear-independent-and-saturated-of-dvd.md)
 - [The p-adic valuations of products of 1 + ki (conjecture)](oeis-a105751/README.md)
 - [The exact seven-adic digits of one fifth](seven-adic-one-fifth-digits.md)
+- [Arithmetic and analysis over local fields](arithmetic-and-analysis-over-local-fields/README.md)
 - [Three-adic digit streams of five rational numbers](three-adic-five-rational-digit-streams.md)

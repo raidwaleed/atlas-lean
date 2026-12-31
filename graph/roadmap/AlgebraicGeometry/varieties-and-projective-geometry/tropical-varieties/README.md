@@ -2,6 +2,9 @@
 
 Over a field $K$ with a valuation $\mathrm{val} : K \to \mathbb{R} \cup \{\infty\}$, a Laurent polynomial $f = \sum_u c_u x^u$ tropicalizes to the piecewise-linear function $\operatorname{trop}(f)(w) = \min_{u : c_u \neq 0} (\mathrm{val}(c_u) + u \cdot w)$ on $\mathbb{R}^n$, and its tropical hypersurface is where this minimum is attained at least twice. When $K$ is algebraically closed and the valuation is nontrivial, Kapranov's theorem identifies the tropical hypersurface of a nonzero $f$ with the closure of the coordinatewise valuations of the zeros of $f$ in the torus $(K^*)^n$. The tropicalization of an ideal $I$ of Laurent polynomials is the intersection of the tropical hypersurfaces of its nonzero polynomials (so the zero ideal tropicalizes to $\mathbb{R}^n$), and under the same hypotheses on $K$ the Fundamental Theorem of tropical algebraic geometry identifies it, in the same way, with the closure of the valuations of the points of the variety $V(I)$.
 
+Mathematics Subject Classification (MSC2020): 14T10.
+
+- [The min-plus semiring, valuations and tropical varieties: core results](the-min-plus-semiring-valuations-core-results.md)
 - [Laurent polynomials](laurent-poly.md)
 - [Value of one term of a tropical polynomial](trop-term.md)
 - [Tropical hypersurface](tropical-hypersurface.md)

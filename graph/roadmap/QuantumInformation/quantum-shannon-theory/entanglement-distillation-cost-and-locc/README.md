@@ -2,6 +2,9 @@
 
 LOCC and separable operations, Nielsen's majorization theorem for pure-state transformations, entanglement monotones and asymptotic continuity, squashed entanglement, distillable entanglement and entanglement cost, BBPS pure-state reversibility, regularized entanglement of formation, and the hashing bound and bound entanglement of PPT states.
 
+Mathematics Subject Classification (MSC2020): 81P48.
+
+- [Teleportation fidelity, entanglement conversion and local distinguishability: core results](teleportation-fidelity-entanglement-core-results.md)
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
 - [Nielsen's majorization theorem for pure-state LOCC transformations](nielsen-majorization-theorem-for-pure-state-locc.md)
 - [Entanglement monotones, LOCC monotonicity and asymptotic continuity](entanglement-monotones-and-locc-monotonicity.md)

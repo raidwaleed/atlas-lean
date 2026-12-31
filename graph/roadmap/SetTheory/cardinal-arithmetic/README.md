@@ -2,6 +2,9 @@
 
 The arithmetic of infinite cardinals, including the continuum hypothesis and the singular cardinals hypothesis, together with cardinal invariants of the continuum and the cofinal structure of directed sets.
 
+Mathematics Subject Classification (MSC2020): 03E10.
+
+- [Cofinality, cardinal exponentiation and indecomposable ordinals: core results](cofinality-cardinal-exponentiation-core-results.md)
 - [Bounding number](bounding-number/README.md)
 - [Continuum hypothesis](continuum-hypothesis/README.md)
 - [Tukey reducibility and cofinal types](tukey-reducibility-and-cofinal-types/README.md)

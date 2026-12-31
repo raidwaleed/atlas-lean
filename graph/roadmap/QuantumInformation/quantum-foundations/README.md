@@ -2,6 +2,9 @@
 
 Quantum foundations studies what quantum mechanics rules out and allows at the level of measurement outcomes, including contextuality, Bell nonlocality and bounds on quantum correlations.
 
+Mathematics Subject Classification (MSC2020): 81P05.
+
+- [Foundations and interpretation of quantum mechanics: core results](foundations-and-interpretation-core-results.md)
 - [Gleason's theorem](gleason-s-theorem/README.md)
 - [The CHSH game](the-chsh-game/README.md)
 - [Tsirelson's bound](tsirelson-s-bound/README.md)
@@ -41,4 +44,5 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Finite-dimensional pure quantum state](finite-dimensional-pure-state.md)
 - [Finite-outcome projective measurement](finite-projective-measurement.md)
 - [Joint Born rule for local projective measurements](joint-projective-born-rule.md)
+- [Hidden variables and contextuality](hidden-variables-and-contextuality/README.md)
 - [Joint projective Born probabilities form a distribution](joint-projective-born-normalization.md)

@@ -5,6 +5,9 @@ unitary, so the Clifford gates together with $T$ are universal; this is the gate
 Solovay–Kitaev theorem makes the approximation efficient: for gates of a fixed width, accuracy $\varepsilon$ costs only
 polylogarithmically many gates in $1/\varepsilon$, and its key step is the approximation of group commutators.
 
+Mathematics Subject Classification (MSC2020): 81P65.
+
+- [Quantum gates: core results](quantum-gates-core-results.md)
 - [Instruction set for $SU(d)$](instruction-set.md)
 - [Universal gate set](universal-gate-set.md)
 - [$H$ and $T$ approximate every single-qubit unitary](h-and-t-approximate-every-single-qubit-unitary.md)

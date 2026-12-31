@@ -2,6 +2,10 @@
 
 Characteristic sets and ellipticity, microlocal and global elliptic parametrices, microlocal and Sobolev elliptic regularity, coordinate invariance on smooth manifolds, Fredholmness and index stability on compact manifolds, and the Atiyah–Singer index theorem.
 
+Mathematics Subject Classification (MSC2020): 47F10, 58J40.
+
+- [Elliptic operators: core results](elliptic-operators-core-results.md)
+- [Symbol calculus on vector bundles and quantisation of canonical maps: core results](symbol-calculus-on-vector-bundles-core-results.md)
 - [Characteristic set and elliptic pseudodifferential symbols](characteristic-set-and-elliptic-symbols.md)
 - [Elliptic parametrix construction](elliptic-parametrix-construction.md)
 - [Microlocal elliptic regularity](microlocal-elliptic-regularity.md)

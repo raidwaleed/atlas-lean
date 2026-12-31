@@ -2,6 +2,9 @@
 
 Two-, three- and four-square theorems, Jacobi-type counts, Gaussian and Hurwitz integer methods, x²+2y² and similar representations.
 
+Mathematics Subject Classification (MSC2020): 11E25.
+
+- [Sums of squares: core results](sums-of-squares-core-results.md)
 - [Geometric sums as sums of two squares](geometric-sums-as-sums-of-two-squares/README.md)
 - [Representation numbers of sums of squares](representation-numbers-of-sums-of-squares/README.md)
 - [Jacobi's two-square theorem](jacobi-s-two-square-theorem/README.md)

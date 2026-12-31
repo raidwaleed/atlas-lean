@@ -2,6 +2,9 @@
 
 Categories generated under highly filtered colimits by a set of small objects: κ-filtered categories, presentable objects and accessible functors, locally presentable and accessible categories, and the orthogonal-reflection construction.
 
+Mathematics Subject Classification (MSC2020): 18C35.
+
+- [Locally presentable categories and accessible functors: core results](locally-presentable-categories-core-results.md)
 - [Accessible and locally presentable categories: a curriculum guide](curriculum/README.md)
 - [Accessibility of the stages of a transfinite iteration of an accessible pointed endofunctor](accessible/README.md)
 - [Accessibility of right adjoints whose left adjoints preserve compact objects](accessible-adjunction/README.md)

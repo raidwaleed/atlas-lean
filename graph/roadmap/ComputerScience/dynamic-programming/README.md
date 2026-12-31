@@ -2,6 +2,9 @@
 
 Optimization problems solved by tabulated recurrences: knapsack variants, subset sum, rod cutting, matrix-chain ordering, optimal binary search trees, longest common and longest increasing subsequences (including patience sorting) and maximum subarray (Kadane and divide-and-conquer); string edit distance goes to String algorithms.
 
+Mathematics Subject Classification (MSC2020): 90C39.
+
+- [Dynamic programming: core results](dynamic-programming-core-results.md)
 - [Deterministic finite-horizon control problem](control-problem.md)
 - [Admissible sequence of a deterministic control problem](is-admissible-sequence.md)
 - [Total cost of a control sequence from a stage](total-cost.md)

@@ -2,6 +2,9 @@
 
 Mathematical models of natural resources and the environment: optimal extraction of exhaustible resources and harvesting of renewable ones, climate–economy models and the social cost of carbon, emission taxes, permits and quotas as equilibrium instruments, international environmental agreements as games, catastrophes, irreversibility and tipping points under uncertainty, sustainability and intergenerational welfare, and growth with environmental constraints. Pigouvian taxes and the Coase theorem for a single market are under Partial equilibrium and public economics; general growth models are under Macroeconomic models.
 
+Mathematics Subject Classification (MSC2020): 91B76.
+
+- [Environmental and resource economics: core results](environmental-and-resource-core-results.md)
 - [Intergenerational equity and infinite utility streams](intergenerational-equity/README.md)
 - [Irreversibility and optimal timing](irreversibility-and-optimal-timing/README.md)
 - [Exhaustible resources and climate policy](exhaustible-resources-and-climate-policy/README.md)

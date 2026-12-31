@@ -8,6 +8,9 @@ A presentation is finite when $A$ and the set of relations are finite, for [mono
 
 The word problem of a free inverse monoid is decidable (Scheiblich, Munn): its elements are represented by Munn trees, finite subtrees of the Cayley graph of the free group. A word over $A \cup A^{-1}$ represents an idempotent of the free inverse monoid on $A$ exactly when it freely reduces to the empty word, that is, when its image in the [free group](to-free-group.md) on $A$ is $1$. The relator of a special inverse monoid need not be freely reduced: $\mathrm{Inv}\langle a \mid \rangle$ is the free inverse monoid of rank one, while $\mathrm{Inv}\langle a \mid aa^{-1} = 1 \rangle$ is the bicyclic monoid.
 
+Mathematics Subject Classification (MSC2020): 20M05.
+
+- [Monoid factorisation, decipherable codes and undecidability in semigroups: core results](monoid-factorisation-decipherable-core-results.md)
 - [Semigroup presentations and the word problem](semigroup-presentations-and-the-word-problem.md)
 - [Some one-relator inverse monoid has undecidable word problem](one-relator-inverse-monoid-undecidable-word.md)
 - [Positive two-relator inverse monoids encode submonoid membership](positive-two-relator-inverse-monoid-membership-encoding.md)

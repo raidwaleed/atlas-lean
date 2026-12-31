@@ -31,4 +31,6 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Relative Dieudonné parametrization of one-dimensional ϖ-divisible modules](relative-dieudonne-parametrization-of-varpi-divisible-modules.md)
 - [Drinfeld level structures on one-dimensional ϖ-divisible modules](drinfeld-level-structures-on-varpi-divisible-modules.md)
 - [Geometry of Scholze's Drinfeld level deformation spaces](scholze-drinfeld-level-deformation-space-geometry.md)
+- [The modular surface spectrum, trace identities and prime geodesics](automorphic-spectra-and-trace-formulas/README.md)
+- [Global Langlands correspondence](global-langlands-correspondence/README.md)
 - [Equivariant algebraization of Scholze's Drinfeld level deformation spaces](scholze-equivariant-algebraization-of-drinfeld-level-spaces.md)

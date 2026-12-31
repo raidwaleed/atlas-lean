@@ -1,5 +1,8 @@
 # Perfect graphs
 
+Mathematics Subject Classification (MSC2020): 05C17.
+
+- [Perfect graphs: core results](perfect-graphs-core-results.md)
 - [Perfect graph](is-perfect.md)
 - [Gasparian's condition (P)](perf-ineq.md)
 - [Perfect graphs satisfy condition (P)](perfect-implies-ineq.md)

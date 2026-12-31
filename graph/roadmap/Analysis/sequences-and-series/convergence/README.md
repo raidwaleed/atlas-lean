@@ -2,6 +2,9 @@
 
 Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal and uniform convergence of series of functions, and specific limits of sequences and partial sums.
 
+Mathematics Subject Classification (MSC2020): 40A05.
+
+- [Tests for infinite sums, rearrangements and Cauchy products: core results](tests-for-infinite-sums-core-results.md)
 - [Decomposition by residue-class indicators](decomposition-by-residue-class-indicators/README.md)
 - [Alternating harmonic series](alternating-harmonic-series/README.md)
 - [Averaged Cauchy products of convergent sequences](averaged-cauchy-products-of-convergent-sequences/README.md)

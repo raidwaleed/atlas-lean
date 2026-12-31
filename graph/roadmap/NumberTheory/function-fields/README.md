@@ -2,6 +2,9 @@
 
 Number-theoretic analogues over $\mathbb{F}_q[T]$ and finite fields: polynomial primes, $h$-free polynomials, function-field adeles, positive-characteristic zeta values.
 
+Mathematics Subject Classification (MSC2020): 11R58, 14H05.
+
+- [Algebraic function fields of one variable: core results](algebraic-function-fields-of-one-core-results.md)
 - [Adeles of function fields](adeles-of-function-fields/README.md)
 - [Divisor problems for B-free polynomials](divisor-problems-for-b-free-polynomials/README.md)
 - [Higher $a$-numbers in $\mathbb{Z}_p$-towers](higher-a-numbers-in-p-towers/README.md)
@@ -21,4 +24,7 @@ Number-theoretic analogues over $\mathbb{F}_q[T]$ and finite fields: polynomial 
 - [Algebraic function fields in one variable](algebraic-function-fields-in-one-variable/README.md)
 - [Class number one for function fields](class-number-one-for-function-fields/README.md)
 - [The Mason–Stothers polynomial degree bound](the-mason-stothers-polynomial-degree-bound/README.md)
+- [Drinfeld modules and their arithmetic](drinfeld-modules-and-their-arithmetic/README.md)
+- [Zeta and L-functions over finite constant fields](zeta-and-l-functions-over-finite-constant-fields/README.md)
+- [Arithmetic of polynomials over a finite field](arithmetic-of-polynomials-over-finite-fields/README.md)
 - [A rational-function valuation determined by degree](a-rational-function-valuation-determined-by-degr/README.md)

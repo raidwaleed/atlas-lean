@@ -1,5 +1,8 @@
 # Linear elastostatics
 
+Mathematics Subject Classification (MSC2020): 74B05.
+
+- [Classical linear elasticity: core results](classical-linear-elasticity-core-results.md)
 - [Poincaré inequality for partially fixed displacements](poincare-inequality-for-partially-fixed-displacements.md)
 - [Korn’s inequality with a displacement term](korn-inequality-with-a-displacement-term.md)
 - [Korn’s inequality for partially fixed displacements](korn-inequality-for-partially-fixed-displacements.md)

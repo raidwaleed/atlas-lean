@@ -1,5 +1,8 @@
 # Pseudoconvex domains
 
+Mathematics Subject Classification (MSC2020): 32T05.
+
+- [Pseudoconvex domains and domains of holomorphy: core results](pseudoconvex-domains-and-domains-core-results.md)
 - [Boundary locality and the Levi criterion](boundary-locality-and-the-levi-criterion/README.md)
 - [Complete Reinhardt domains](complete-reinhardt-domains/README.md)
 - [Analytic discs and the boundary-distance test for Hartogs pseudoconvexity](analytic-discs-and-boundary-distance/README.md)

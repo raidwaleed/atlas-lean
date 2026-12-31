@@ -2,6 +2,10 @@
 
 Functions from {0,1}^n to {0,1}: counting monotone, self-dual and unate Boolean functions and Dedekind numbers, enumeration of k-SAT functions, noise stability and juntas, and parity and small-bias counts over finite fields.
 
+Mathematics Subject Classification (MSC2020): 06E30, 94D10.
+
+- [Boolean equations, normal forms and classes of Boolean functions: core results](boolean-equations-normal-forms-core-results.md)
+- [Boolean functions in information theory: core results](boolean-functions-in-information-core-results.md)
 - [Certificates from decision-tree computation paths](certificates-from-decision-tree-computation-path/README.md)
 - [Dedekind numbers](dedekind-numbers/README.md)
 - [Enumeration of k-SAT functions](enumeration-of-k-sat-functions/README.md)

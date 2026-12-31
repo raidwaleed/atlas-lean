@@ -2,6 +2,9 @@
 
 Combinatorics of infinite and uncountable sets: clubs and stationary sets, partition relations, Δ-systems, almost disjoint families, combinatorial principles such as diamond and square, set-theoretic trees, Ramsey ultrafilters and the structure of P(ω)/fin.
 
+Mathematics Subject Classification (MSC2020): 03E05.
+
+- [Infinitary combinatorics: core results](infinitary-combinatorics-core-results.md)
 - [Almost disjoint families](almost-disjoint-families/README.md)
 - [Aronszajn, Suslin and special trees](aronszajn-suslin-and-special-trees/README.md)
 - [Automorphisms of P(ω)/fin](automorphisms-of-p-fin/README.md)
@@ -17,4 +20,8 @@ Combinatorics of infinite and uncountable sets: clubs and stationary sets, parti
 - [Ramsey ultrafilter](is-ramsey-ultrafilter.md)
 - [Δ-system](is-delta-system.md)
 - [Monochromatic sub-boxes of ℵ₁³ colourings (Erdős Problem 1128, disproved)](erdos-problem1128/README.md)
+- [Cofinality of partial orders, scales and Shelah's pcf theory](scales-and-possible-cofinalities/README.md)
+- [Cichoń’s diagram and cardinal invariants of families of sets of integers](cichon-diagram-and-cardinal-invariants/README.md)
+- [Diamond principles, stationary reflection and singular cardinals](combinatorial-principles-as-hypotheses/README.md)
+- [Independence of Whitehead’s problem and rigidity of quotient algebras](applications-of-set-theory-in-algebra-analysis/README.md)
 - [Ordinal partition relations for powers of ω (Erdős Problem 590)](erdos-problem590/README.md)

@@ -1,6 +1,6 @@
 # Mixed-type equations
 
-Equations and systems that change type within the domain, from elliptic to hyperbolic or parabolic, with their initial, boundary and unilateral problems, and transonic flow as the main example.
+Equations that change type within the domain, from elliptic to hyperbolic or parabolic, and systems that couple equations of different types, with their initial, boundary and unilateral problems, and transonic flow as the main example.
 
 Mathematics Subject Classification (MSC2020): subjects of class 35M.
 

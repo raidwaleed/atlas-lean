@@ -1,5 +1,8 @@
 # Mechanical systems and passivity
 
+Mathematics Subject Classification (MSC2020): 70Q05.
+
+- [Controlled mechanical systems: stabilisation and energy shaping: core results](controlled-mechanical-systems-core-results.md)
 - [First-kind Christoffel symbols of a mass matrix](christoffel.md)
 - [Christoffel correction matrix](christoffel-matrix.md)
 - [Rate of change of a mass matrix along a velocity](mass-matrix-rate.md)

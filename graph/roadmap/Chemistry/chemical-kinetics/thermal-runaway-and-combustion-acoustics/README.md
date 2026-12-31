@@ -1,5 +1,9 @@
 # Thermal runaway and combustion acoustics
 
+Mathematics Subject Classification (MSC2020): 80A25.
+
+- [Combustion: core results](combustion-core-results.md)
+
 ## Arrhenius equilibrium and trapping
 
 - [Net Arrhenius heating rate with Newton cooling](arrhenius-rate.md)

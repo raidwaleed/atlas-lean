@@ -2,6 +2,10 @@
 
 These articles relate Desargues’s and Pappus’s incidence theorems to coordinates over division rings and fields. They include the Moulton affine plane and its projective completion, and Hessenberg’s theorem. The duality pages describe the parameter space of projective hyperplanes and its linear subspaces.
 
+Mathematics Subject Classification (MSC2020): 51A20, 51A30.
+
+- [Configurations and closure theorems in linear incidence geometry: core results](configurations-and-closure-theorems-core-results.md)
+- [Desarguesian and Pappian planes and spaces: core results](desarguesian-and-pappian-planes-core-results.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 - [The projective completion of the Moulton plane is a non-Desarguesian projective plane](non-desarguesian-moulton-plane.md)
 - [The group of affine dilatations](affine-dilatation-group.md)

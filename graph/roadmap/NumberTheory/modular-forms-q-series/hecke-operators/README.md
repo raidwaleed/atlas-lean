@@ -1,5 +1,9 @@
 # Hecke operators
 
+Mathematics Subject Classification (MSC2020): 11F25.
+
+- [Hecke and differential operators on modular forms in one variable: core results](hecke-and-differential-operators-core-results.md)
+
 ## Congruence Subgroup
 
 - [Dvd mul mul one zero](dvd-mul-mul-one-zero.md)

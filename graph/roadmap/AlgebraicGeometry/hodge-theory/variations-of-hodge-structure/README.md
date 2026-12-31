@@ -2,6 +2,10 @@
 
 Polarized variations of Hodge structure, the Gauss–Manin connection and Griffiths transversality, period domains and compact duals, period maps, Deligne's theorem of the fixed part and semisimplicity, Torelli theorems for curves and K3 surfaces, and Schmid's monodromy, nilpotent orbit, and $\mathrm{SL}_2$-orbit theorems.
 
+Mathematics Subject Classification (MSC2020): 14D07, 32G20.
+
+- [Curvature of Hodge bundles and algebraicity of period map images: core results](curvature-of-hodge-bundles-core-results.md)
+- [Rauch’s formula and limiting periods of curves acquiring a node: core results](rauch-s-formula-and-limiting-core-results.md)
 - [Polarized variation of Hodge structure](variation-of-hodge-structure.md)
 - [Gauss–Manin connection](gauss-manin-connection.md)
 - [Griffiths transversality for geometric variations of Hodge structure](griffiths-transversality-for-geometric-vhs.md)

@@ -2,6 +2,9 @@
 
 Moduli spaces and sheaf cohomology on algebraic stacks: coarse, tame, and good moduli spaces, the Keel–Mori theorem, lisse-étale and flat-fppf sites, quasi-coherent and coherent sheaves, stack cohomology, and representability of Coherent, Quot, Hilbert, and Picard moduli functors.
 
+Mathematics Subject Classification (MSC2020): 14D22.
+
+- [Representability of moduli functors, universal families and projectivity: core results](representability-of-moduli-functors-core-results.md)
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
 - [Finite locally free groupoid presentation of well-nigh affine stacks](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md)

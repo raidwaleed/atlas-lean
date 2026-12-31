@@ -2,6 +2,10 @@
 
 Hochschild cochains and cohomology of algebras, Connes' cyclic cochains and cyclic cohomology, the operators B and S, the cyclic bicomplex, the SBI sequence and the Hochschild–Kostant–Rosenberg map. Complexes and homology as such are under category theory.
 
+Mathematics Subject Classification (MSC2020): 13D03, 16E40.
+
+- [Homology and cohomology of commutative algebras: core results](homology-and-cohomology-core-results.md)
+- [Hochschild and cyclic homology of algebras: core results](hochschild-and-cyclic-homology-core-results.md)
 - [Connes' operator B, the cyclic operator and the bar complex](connes-operator/README.md)
 - [The cyclic bicomplex and its total complex](cyclic-bicomplex/README.md)
 - [Cyclic cochains and the Hochschild coboundary](cyclic-cochains/README.md)

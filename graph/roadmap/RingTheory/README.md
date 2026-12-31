@@ -30,4 +30,8 @@ For a first graduate course with examples and exercises, follow the
 - [Integral extensions and integral closure](integral-extensions/README.md)
 - [Commutative rings and ideals](commutative-rings/README.md)
 - [Noetherian and Artinian rings](noetherian-and-artinian-rings/README.md)
+- [Combinatorial commutative algebra](combinatorial-commutative-algebra/README.md)
+- [Homological methods for commutative rings](homological-methods/README.md)
+- [Topological, analytic and ordered rings](topological-and-ordered-rings/README.md)
+- [Computational commutative algebra](computational-commutative-algebra/README.md)
 - [Factorization in integral domains](factorization-domains/README.md)

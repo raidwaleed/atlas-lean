@@ -2,6 +2,9 @@
 
 Kinematics and dynamics of inertial frames related by Lorentz boosts: time dilation, length contraction, velocity composition, energy and momentum, the Doppler shift of light, the proper-time action of a free particle, and the coordinates adapted to uniformly accelerated observers.
 
+Mathematics Subject Classification (MSC2020): 83A05.
+
+- [Special relativity and Minkowski geometry: core results](special-relativity-and-minkowski-core-results.md)
 - [Relativistic Doppler shift and aberration of light](relativistic-doppler-shift-and-aberration.md)
 - [Relativistic energy and momentum of a particle](relativistic-energy-and-momentum.md)
 - [Relativistic composition of velocities](relativistic-velocity-addition.md)

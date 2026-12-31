@@ -2,6 +2,9 @@
 
 Control of systems with unknown parameters: model-reference adaptive control, Lyapunov-based adaptation laws and Barbălat-type convergence arguments.
 
+Mathematics Subject Classification (MSC2020): 93C40.
+
+- [Adaptive control: core results](adaptive-control-core-results.md)
 - [Barbălat's lemma](barbalat-s-lemma.md)
 - [Barbălat's lemma for the uniformly continuous derivative of a convergent function](tendsto-zero-of-has-deriv-at-of-uniform.md)
 - [Barbălat's lemma for the Lipschitz derivative of a convergent function](tendsto-zero-of-has-deriv-at-of-lipschit.md)

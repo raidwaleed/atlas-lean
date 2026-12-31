@@ -2,6 +2,9 @@
 
 Decision problems about the lattices of closed subspaces of Hilbert spaces, the logic of quantum propositions.
 
+Mathematics Subject Classification (MSC2020): 03G12, 81P10.
+
+- [Quantum logic: core results](quantum-logic-core-results.md)
 - [Quantum solutions of linear systems correspond to quantum representations of hypergraphs](linear-systems-to-hypergraph-representations.md)
 - [Quasi-identities of Hilbert lattices are undecidable](hilbert-lattice-quasi-identities-are-undecidable.md)
 - [Satisfiability in the projector algebras of all finite-dimensional or all Hilbert spaces is undecidable](projector-algebra-satisfiability-undecidable.md)

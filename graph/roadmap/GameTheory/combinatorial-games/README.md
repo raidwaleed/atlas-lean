@@ -2,6 +2,9 @@
 
 Combinatorial game theory studies two-player games of perfect information without chance: impartial games such as Nim and its variants (P-positions, Sprague–Grundy values, remoteness), partizan games such as Snort, and Maker–Breaker positional games.
 
+Mathematics Subject Classification (MSC2020): 91A46.
+
+- [Combinatorial games: core results](combinatorial-games-core-results.md)
 - [Accelerated Zeckendorf game](accelerated-zeckendorf-game/README.md)
 - [Chocolate bar games](chocolate-bar-games/README.md)
 - [Fast van der Waerden game](fast-van-der-waerden-game/README.md)

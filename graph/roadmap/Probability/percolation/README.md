@@ -2,6 +2,9 @@
 
 Bernoulli bond and site percolation: percolation probability, critical points, number and uniqueness of infinite clusters, sharpness and sharp thresholds, and crossing estimates in two dimensions.
 
+Mathematics Subject Classification (MSC2020): 82B43.
+
+- [Percolation: core results](percolation-core-results.md)
 - [Phase transition and critical probability](phase-transition/README.md)
 - [Sharpness of the phase transition](sharpness/README.md)
 - [Crossing probabilities in two dimensions](crossings/README.md)
@@ -11,6 +14,7 @@ Bernoulli bond and site percolation: percolation probability, critical points, n
 - [Discrete complex analysis and critical planar Ising](discrete-complex-analysis-and-planar-ising/README.md)
 - [Sharpness via the OSSS inequality](sharpness-via-the-osss-inequality/README.md)
 - [Critical exponents, slabs, and first-passage percolation](critical-exponents-slabs-and-first-passage/README.md)
+- [Exceptional times and cluster growth in dynamical and invasion percolation](time-dependent-percolation/README.md)
 - [Loop-erased walks, conformal loop ensembles, and Brownian exponents](loop-erasure-cle-and-brownian-exponents/README.md)
 
 ## Related topics

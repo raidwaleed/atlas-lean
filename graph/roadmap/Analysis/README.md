@@ -62,4 +62,6 @@ stabilisation for nonlinear ones.
 - [Approximation theory](approximation-theory/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
 - [Differential calculus in normed spaces](calculus-in-normed-spaces/README.md)
+- [Difference equations](difference-equations/README.md)
+- [Integral equations](integral-equations/README.md)
 - [Normed groups, rings and fields](normed-groups-and-fields/README.md)

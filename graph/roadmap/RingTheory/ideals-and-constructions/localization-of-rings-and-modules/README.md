@@ -2,6 +2,9 @@
 
 Localizations of commutative rings at submonoids, at prime ideals and away from an element, fraction rings and total quotient rings, numerators and denominators, saturation, and localizations of ring extensions, of products, of polynomial rings and of graded algebras.
 
+Mathematics Subject Classification (MSC2020): 13B30.
+
+- [Localisation of commutative rings and local-global principles: core results](localisation-of-commutative-rings-core-results.md)
 - [The canonical algebra isomorphism between localizations at the same submonoid](the-canonical-algebra-isomorphism-between-locali/README.md)
 - [Localization of ideals and submodules](localization-of-ideals-and-submodules/README.md)
 - [Lifting a homomorphism through a localization](lift-from-localization.md)

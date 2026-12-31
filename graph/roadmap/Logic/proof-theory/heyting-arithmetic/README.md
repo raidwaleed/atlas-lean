@@ -2,6 +2,9 @@
 
 Intuitionistic first-order arithmetic: its definition, its disjunction and existence properties and Markov's rule for decidable formulas, Kreisel's theorem relating provable totality in Peano and Heyting arithmetic, and Kleene's realizability interpretation.
 
+Mathematics Subject Classification (MSC2020): 03F50.
+
+- [Heyting arithmetic and the proof theory of constructive theories: core results](heyting-arithmetic-and-the-proof-core-results.md)
 - [Heyting arithmetic](heyting-arithmetic.md)
 - [Basic properties of Heyting arithmetic](basic-properties/README.md)
 - [Kreisel's theorem on provably total functions](kreisel-s-theorem-on-provably-total-functions.md)

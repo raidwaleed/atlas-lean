@@ -5,6 +5,9 @@ random coding bound makes achievability quantitative: averaged over random codes
 probability is at most $(M - 1)^\rho e^{-N E_0(\rho, p)}$, and the exponent is positive at every
 rate below the mutual information.
 
+Mathematics Subject Classification (MSC2020): 94A40.
+
+- [Capacity of channels with memory, varying states or feedback: core results](capacity-of-channels-with-memory-core-results.md)
 - [Gaussian MIMO channel](gaussian-mimo-channel/README.md)
 - [Mutual-information capacity of finite symmetric channels](mutual-information-capacity-of-finite-symmetric/README.md)
 - [Shannon's channel coding theorem](shannon-s-channel-coding-theorem/README.md)
@@ -32,4 +35,5 @@ rate below the mutual information.
 - [Binary symmetric channel capacity computation](binary-symmetric-channel-capacity-computation/README.md)
 - [Nearest-codeword decoding](nearest-codeword-decoding/README.md)
 - [Computability of channel capacity](computability-of-channel-capacity/README.md)
+- [Communication systems](communication-systems/README.md)
 - [Network coding solvability](network-coding-solvability/README.md)

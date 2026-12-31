@@ -4,4 +4,7 @@ Monoids, groups, rings, fields and modules with compatible orders: monotone oper
 
 - [Ordered rings and fields](ordered-rings-and-fields/README.md)
 - [Archimedean structures and floor functions](archimedean-and-floor/README.md)
+- [Noether lattices](multiplicative-lattices/README.md)
+- [Vector lattices, Riesz decomposition and representation by functions](ordered-abelian-groups-and-vector-lattices/README.md)
+- [Order, ideals and residuation in algebras of implication and subtraction](algebras-of-implication-bck-and-bci/README.md)
 - [Ordered monoids and groups](ordered-monoids-and-groups/README.md)

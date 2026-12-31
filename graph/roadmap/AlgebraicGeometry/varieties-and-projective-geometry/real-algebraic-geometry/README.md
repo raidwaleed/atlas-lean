@@ -2,6 +2,9 @@
 
 Real algebraic and semialgebraic geometry: semialgebraic sets and maps over ordered rings and real closed fields, closure under projection (Tarski–Seidenberg), Hardt's semialgebraic triviality, real algebraic varieties with their nonsingular stratifications, and real algebraic and stratified-algebraic vector bundles. Quantifier elimination for real closed fields is under model theory.
 
+Mathematics Subject Classification (MSC2020): 14P05.
+
+- [Real algebraic sets and their regular maps: core results](real-algebraic-sets-core-results.md)
 - [Real projective quadrics](real-projective-quadrics/README.md)
 - [Undecidability in real algebraic geometry](undecidability-in-real-algebraic-geometry/README.md)
 - [Polynomial identity soundness on basic closed sets](polynomial-identity-soundness-on-basic-closed-se/README.md)
@@ -10,4 +13,6 @@ Real algebraic and semialgebraic geometry: semialgebraic sets and maps over orde
 - [Semialgebraic functions and maps between coordinate spaces](semialgebraic-maps/README.md)
 - [Projection closure and composition of semialgebraic maps](semialgebraic-projection/README.md)
 - [Semialgebraic sets over ordered rings and their sign-condition normal form](semialgebraic-sets/README.md)
+- [Semialgebraic analytic functions and Nash manifolds](semialgebraic-analytic-functions-and-nash/README.md)
+- [Topology of real algebraic varieties and their real points](topology-of-real-varieties/README.md)
 - [Hardt triviality for continuous semialgebraic maps](semialgebraic-triviality/README.md)

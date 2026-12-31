@@ -8,6 +8,10 @@ Coset spaces. Let $H$ be a subgroup of a topological group $G$, and give the cos
 
 A [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/README.md) gives a topological group by forgetting its smooth structure. Local compactness covers both finite-dimensional real Lie groups and [profinite groups](profinite-groups-and-their-finite-quotients/README.md), without requiring either structure. The [circle group](circle-group/README.md) is compact and connected, so it is not profinite: profinite groups are totally disconnected.
 
+Mathematics Subject Classification (MSC2020): 22A05, 54H11.
+
+- [Topological groups: core results](topological-groups-core-results.md)
+- [Automatic continuity, completion and pseudocompactness in topological groups: core results](automatic-continuity-completion-core-results.md)
 - [Topology on the units of a monoid](topology-on-the-units-of-a-monoid/README.md)
 - [Completion of topological groups](completion-of-topological-groups/README.md)
 - [Continuous general linear groups and kernel commutators](continuous-general-linear-groups-and-kernel-comm/README.md)
@@ -32,4 +36,7 @@ A [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-
 - [Pontryagin dual groups](pontryagin-dual-groups/README.md)
 - [Topological monoids](topological-monoids/README.md)
 - [Limit of a finite sum](limit-of-a-finite-sum.md)
+- [Topological semigroups, groupoids and analysis on topological groups](topological-semigroups-and-groupoids/README.md)
+- [Topological and smooth transformation groups](transformation-groups/README.md)
+- [Orbit spaces, transitive Polish group actions and equivariant compactification](orbit-spaces-and-transitive-actions/README.md)
 - [Limit of a constant multiple](limit-of-a-constant-multiple.md)

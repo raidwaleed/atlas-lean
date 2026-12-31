@@ -2,6 +2,9 @@
 
 Divergence-free Sobolev spaces $H$ and $V$, the Helmholtz–Leray projection, Leray–Hopf weak solutions of the incompressible Navier–Stokes equations, global 2D/3D existence, and 2D uniqueness and energy equality.
 
+Mathematics Subject Classification (MSC2020): 76D03.
+
+- [Well-posedness of the incompressible Navier–Stokes equations: core results](well-posedness-core-results.md)
 - [Velocity L2](velocity-l2.md)
 - [Gradient L2](gradient-l2.md)
 - [Is Test Velocity](is-test-velocity.md)

@@ -2,6 +2,9 @@
 
 Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex and edge connectivity, including Menger's theorem and Fleischner's theorem on squares of 2-connected graphs.
 
+Mathematics Subject Classification (MSC2020): 05C38.
+
+- [Long paths, disjoint cycles and edge decompositions in graphs: core results](long-paths-disjoint-cycles-and-edge-core-results.md)
 - [Connectivity, cuts and Menger's theorem](connectivity-cuts-and-menger/README.md)
 - [Cycles, cycle lengths and cycle covers](cycles-cycle-lengths-and-cycle-covers/README.md)
 - [Eulerian circuits](eulerian-circuits/README.md)
@@ -23,4 +26,5 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Enumerating graph walks of a prescribed length](enumerating-graph-walks-of-a-prescribed-length/README.md)
 - [Reachability by a walk shorter than the vertex count](reachability-by-a-walk-shorter-than-the-vertex-c/README.md)
 - [Contiguous subwalks of a graph walk](contiguous-subwalks-of-a-graph-walk/README.md)
+- [Graph toughness, binding numbers and densest subgraphs](toughness-and-density/README.md)
 - [Extended distance between vertices of a simple graph](extended-distance-between-vertices-of-a-simple-g/README.md)

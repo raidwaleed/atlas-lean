@@ -2,6 +2,10 @@
 
 A coordinate tells you where a sample was taken. It does not tell you how much ground it represents, which neighbors are informative, or what uncertainty to attach to a prediction. Work through these questions for one property, such as concentration per unit volume, in a fixed region.
 
+Mathematics Subject Classification (MSC2020): 86A32.
+
+- [Geostatistics: core results](geostatistics-core-results.md)
+
 ## Reading order
 
 1. **Describe the measurement.** Start with [spatial support of an observation](observation-support.md). Mark samples and target on the same coordinate system, record their footprints, and draw the lag vectors. The [surveying route](../coordinates-mapping-and-surveying/README.md) covers coordinate conventions if you need them.

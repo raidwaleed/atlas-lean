@@ -2,6 +2,9 @@
 
 Kadanoff block-spin maps, linearized RG scaling dimensions and universality, Dyson's hierarchical model and Bleher–Sinai fixed points, Wilson momentum-shell RG and the Wilson–Fisher epsilon-expansion, the Brydges–Mitter–Scoppola fixed point, and RG non-Gibbsianness.
 
+Mathematics Subject Classification (MSC2020): 82B28.
+
+- [The renormalisation group for equilibrium systems: core results](the-renormalisation-group-core-results.md)
 - [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md)
 - [Linearized RG operator, scaling dimensions, and Widom scaling](linearized-rg-and-scaling-dimensions.md)
 - [Dyson's hierarchical spin model and exact block-spin recursion](dyson-hierarchical-spin-model.md)

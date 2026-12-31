@@ -2,6 +2,9 @@
 
 Étale, weakly étale, smooth and formally unramified morphisms of schemes: étale loci, flatness with étale fibres, smoothness through fibres and relative dimension, and cotangent maps for squares of schemes. Behaviour under composition and base change is under properties of morphisms.
 
+Mathematics Subject Classification (MSC2020): 14B25.
+
+- [Local structure of étale, smooth and flat morphisms: core results](local-structure-of-etale-smooth-core-results.md)
 - [Formally unramified morphisms](formally-unramified-morphisms/README.md)
 - [Weakly étale morphisms](weakly-tale-morphisms/README.md)
 - [Etale morphisms](etale-morphisms/README.md)

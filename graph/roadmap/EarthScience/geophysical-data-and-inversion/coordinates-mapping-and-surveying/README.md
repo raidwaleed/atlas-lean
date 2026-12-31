@@ -2,6 +2,10 @@
 
 This undergraduate route moves from coordinate conventions to observations, map distortion and area-weighted raster summaries. It uses a spherical Earth model for the capstone. Its areas are reference-surface areas, not terrain areas including slopes.
 
+Mathematics Subject Classification (MSC2020): 86A30.
+
+- [Geodesy and map projections: core results](geodesy-and-map-projections-core-results.md)
+
 ## Reading route
 
 1. **Coordinates and datums.** Read the [reference-surface comparison](#reference-surfaces-and-latitudes), the [geodetic latitude definition](geodetic-latitude.md), and the [datum context](#datums-and-coordinate-reference-systems). Identify the surface, latitude convention, prime meridian, units, axis order and datum before comparing two coordinate tuples. A projection changes the coordinate representation; it does not by itself transform the datum.

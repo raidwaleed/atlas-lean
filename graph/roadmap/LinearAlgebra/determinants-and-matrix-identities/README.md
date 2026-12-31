@@ -2,6 +2,9 @@
 
 Determinant expansions and identities, determinants of special products and exponentials, derivatives of determinants, and algebraic identities between matrices.
 
+Mathematics Subject Classification (MSC2020): 15A15.
+
+- [Minors, Pfaffians, immanants and inequalities for permanents: core results](minors-pfaffians-immanants-core-results.md)
 - [Determinants of matrices](determinants-of-matrices/README.md)
 - [Cramer's rule](cramer-s-rule.md)
 - [Determinants of linear maps](determinants-of-linear-maps/README.md)

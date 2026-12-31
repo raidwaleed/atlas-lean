@@ -2,6 +2,10 @@
 
 A Boolean ring requires all elements, not just a chosen family, to be idempotent. For a concrete example, the subsets of a set form a ring: multiplication is intersection and addition is symmetric difference. The characteristic function of each subset identifies this ring with the ring of functions to the two-element field (Altman–Kleiman, (1.2), pp. 1–2).
 
+Mathematics Subject Classification (MSC2020): 06E20.
+
+- [Boolean rings: core results](boolean-rings-core-results.md)
+
 ## Ring operations
 
 - [Boolean ring](boolean-ring.md)

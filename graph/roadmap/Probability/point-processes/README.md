@@ -2,6 +2,9 @@
 
 Poisson processes on the line and Poisson point processes on general spaces (arrival times, counts, restriction theorem), and stationary random functions.
 
+Mathematics Subject Classification (MSC2020): 60G55.
+
+- [Point processes: core results](point-processes-core-results.md)
 - [Causal AR(1) moving-average representation](causal-ar-1-moving-average-representation/README.md)
 - [Cox processes and survival hazards](cox-processes-and-survival-hazards/README.md)
 - [Discrete key renewal theorem and the ladder-height limit for a score walk](discrete-key-renewal-theorem-and-the-ladder-heig/README.md)
@@ -26,4 +29,5 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Central limit theorem for renewal counts](count-clt/README.md)
 - [Mean-one exponential Poisson martingale](exponential-martingale.md)
 - [Poisson point process with σ-finite intensity](is-poisson-point-process.md)
+- [Markov renewal processes and reliability](markov-renewal-and-reliability/README.md)
 - [Multivariate autoregressive processes and their companion form](mvar/README.md)

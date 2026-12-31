@@ -2,6 +2,9 @@
 
 The partition calculus for colourings of the finite subsets of infinite cardinals: the arrow notation, the Dushnik–Miller theorem, the Erdős–Rado theorem and the negative relation showing that Ramsey's theorem does not extend naively to uncountable cardinals.
 
+Mathematics Subject Classification (MSC2020): 03E02.
+
+- [Partition relations: core results](partition-relations-core-results.md)
 - [Partition relation for cardinals](partition-relation.md)
 - [Partition arrows can use any ground type of the given cardinality](partition-relation-iff-forall-coloring.md)
 - [The two-colour arrow for pairs is the symmetric pair relation](partition-relation-two-two-iff-arrows-pa.md)

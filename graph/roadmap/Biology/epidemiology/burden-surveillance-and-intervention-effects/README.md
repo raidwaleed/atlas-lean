@@ -2,6 +2,9 @@
 
 Population measures of disease and of interventions: infection risk by age, attributable fractions and burden, burden-of-disease measures with age standardization, cause-of-death envelopes, delay-adjusted case fatality, screening and viral-load kinetics, and vaccine efficacy from person-time incidence.
 
+Mathematics Subject Classification (MSC2020): 92C60.
+
+- [Medical epidemiology: core results](medical-epidemiology-core-results.md)
 - [Annual risk of infection models](annual-risk-of-infection-models/README.md)
 - [Attributable burden of antimicrobial resistance](attributable-burden-of-antimicrobial-resistance/README.md)
 - [Burden-of-disease measures](burden-of-disease-measures/README.md)

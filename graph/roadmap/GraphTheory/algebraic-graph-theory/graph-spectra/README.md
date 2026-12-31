@@ -2,6 +2,9 @@
 
 Eigenvalues of adjacency, Laplacian, signless Laplacian and distance matrices of graphs and digraphs: inertia and Fiedler bounds, Grone–Merris, switching, Sachs formulas, walk-operator eigenspaces, and interlacing families with Ramanujan lifts; expansion goes to Graph families.
 
+Mathematics Subject Classification (MSC2020): 05C50.
+
+- [Eigenvalues, interlacing and cut and cycle spaces of graphs: core results](eigenvalues-interlacing-and-cut-core-results.md)
 - [Alon–Boppana bound for regular normal digraphs](alon-boppana-bound-for-regular-normal-digraphs/README.md)
 - [Distance matrix determinants and the Graham–Hoffman–Hosoya identity](distance-matrix-determinants-and-the-graham-hoff/README.md)
 - [Expected characteristic polynomial of random edge signings](expected-characteristic-polynomial-of-random-edg/README.md)

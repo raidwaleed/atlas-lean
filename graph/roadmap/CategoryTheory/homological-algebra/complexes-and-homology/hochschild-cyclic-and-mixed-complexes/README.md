@@ -2,6 +2,9 @@
 
 Hochschild chain complexes with unital and nonunital coefficients, mixed complexes, Connes bicomplexes and SBI sequences, cyclic homology, and derived Hochschild homology with Morita invariance, excision and Hodge decompositions.
 
+Mathematics Subject Classification (MSC2020): 19D55.
+
+- [Cyclic homology and trace maps from K-theory: core results](cyclic-homology-and-trace-maps-core-results.md)
 - [Canonical generators of mixed-complex Connes tails](canonical-generators-of-mixed-complex-connes-tai/README.md)
 - [Canonical SBI morphisms of the actual Connes construction](canonical-sbi-morphisms-of-the-actual-connes-con/README.md)
 - [Chain-level presentations of connective SBI sequences](chain-level-presentations-of-connective-sbi-sequ/README.md)

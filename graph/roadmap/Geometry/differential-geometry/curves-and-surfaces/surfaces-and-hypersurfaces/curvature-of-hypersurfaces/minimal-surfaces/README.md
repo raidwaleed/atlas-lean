@@ -2,6 +2,10 @@
 
 A minimal surface has zero first-order change of area when its boundary is held fixed. This condition can be read from the slope field of a graph or, in conformal parameters, from the ordinary Laplacian of the position vector. Holomorphic primitives give explicit immersions on which one can compare the induced metric, curvature and global behaviour of a parametrisation.
 
+Mathematics Subject Classification (MSC2020): 49Q05, 53A10.
+
+- [Minimal surfaces as solutions of a variational problem: core results](minimal-surfaces-as-solutions-core-results.md)
+- [Minimal immersions, Delaunay surfaces and the Wente torus: core results](minimal-immersions-delaunay-core-results.md)
 - [First variation of the area density on one sheet](area-density-variation.md)
 - [Boundary flux of a tangent field on a surface](tangential-boundary-flux.md)
 - [Area variation with the boundary held fixed](area-variation.md)

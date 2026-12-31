@@ -1,5 +1,8 @@
 # Korovkin's theorem
 
+Mathematics Subject Classification (MSC2020): 41A36.
+
+- [Positive approximation operators and Korovkin's theorem: core results](positive-approximation-operators-core-results.md)
 - [The identity test function](korovkin-id.md)
 - [The square test function](korovkin-id-sq.md)
 - [The shifted square](korovkin-shift-sq.md)

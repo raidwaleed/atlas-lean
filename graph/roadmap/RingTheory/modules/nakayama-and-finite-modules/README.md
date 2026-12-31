@@ -5,6 +5,10 @@ module has no basis. Over a local ring, a second simplification is possible: whe
 generates can be tested by linear algebra over the residue field. Finite presentation adds a
 separate condition, that the relations too have a finite generating set.
 
+Mathematics Subject Classification (MSC2020): 13E15.
+
+- [Finite generation and presentation over commutative rings: core results](finite-generation-and-presentation-core-results.md)
+
 ## Lifting finiteness from a quotient
 
 - [Lifting module-finiteness across a surjection with finitely generated nil kernel](finite-over-a-quotient-by-a-nil-ideal.md)

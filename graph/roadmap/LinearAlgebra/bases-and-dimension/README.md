@@ -2,6 +2,9 @@
 
 Linear independence, spanning families and bases of modules and vector spaces, rank and dimension (finite and infinite), finite-dimensional vector spaces, free modules and free modules over principal ideal domains, and the invariant basis number property.
 
+Mathematics Subject Classification (MSC2020): 15A03.
+
+- [Basis exchange and dimension formulas for subspaces and quotients: core results](basis-exchange-and-dimension-core-results.md)
 - [Bases and coordinates](bases-and-coordinates/README.md)
 - [Free module](free-module.md)
 - [Division-ring scalar change](division-ring-scalar-change/README.md)

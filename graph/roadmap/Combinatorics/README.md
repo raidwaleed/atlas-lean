@@ -52,4 +52,5 @@ sums, [Catalan numbers and lattice paths](catalan-numbers-lattice-paths/README.m
 - [Probabilistic combinatorics](probabilistic-combinatorics/README.md)
 - [Boolean functions](boolean-functions/README.md)
 - [Elementary enumeration](elementary-enumeration/README.md)
+- [Finite geometry](finite-geometry/README.md)
 - [Unsorted yet](not-yet-classified/README.md)

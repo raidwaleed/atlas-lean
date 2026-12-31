@@ -4,6 +4,9 @@ Euclidean volume inequalities, volume products and projections, and planar isope
 
 For volume products, see the [symmetric Mahler conjecture](../symmetric-mahler-volume-bound/symmetric-mahler-sharp-bound.md) and the [general Mahler conjecture](../nonsymmetric-mahler-volume/general-mahler-volume-product.md).
 
+Mathematics Subject Classification (MSC2020): 52A40.
+
+- [Isoperimetric and affine inequalities for convex bodies: core results](isoperimetric-and-affine-core-results.md)
 - [Isoperimetric inequality](isoperimetric-inequality.md)
 - [Isodiametric inequality](isodiametric-inequality.md)
 - [Isodiametric inequality in an inner product space](isodiametric-inequality-2.md)

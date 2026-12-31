@@ -15,4 +15,5 @@ Interval arithmetic over the reals, rationals and floats with directed rounding,
 - [Soundness of Gram-matrix sum-of-squares certificates over the rationals](soundness-of-gram-matrix-sum-of-squares-certific/README.md)
 - [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
 - [Certified interval results](real-arithmetic-result.md)
+- [Range enclosures and interval Newton tests for roots in boxes](interval-analysis-methods/README.md)
 - [Interval evaluation of real expressions](interval-expressions/README.md)

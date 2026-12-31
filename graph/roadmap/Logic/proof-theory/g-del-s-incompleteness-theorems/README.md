@@ -1,5 +1,8 @@
 # Gödel's incompleteness theorems
 
+Mathematics Subject Classification (MSC2020): 03F40.
+
+- [Incompleteness and arithmetisation: core results](incompleteness-and-arithmetisation-core-results.md)
 - [Abstract Gödel–Rosser incompleteness theorem](godel-rosser-abstract-schema.md)
 - [Gödel's second incompleteness theorem, abstract Hilbert–Bernays–Löb form](hilbert-bernays-lob-second-incompletenes.md)
 - [Undecidability of the theories of the natural numbers and the integers](undecidability-of-the-ring-of-integers/README.md)

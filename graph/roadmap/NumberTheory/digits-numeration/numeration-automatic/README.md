@@ -2,6 +2,9 @@
 
 Zeckendorf, base-φ, negative and signed bases, Cobham's theorem, base-recognizable sets, Mahler substitution, regular sequences.
 
+Mathematics Subject Classification (MSC2020): 11A67.
+
+- [Non-standard numeration systems: core results](non-standard-numeration-systems-core-results.md)
 - [Basis-digit Zeckendorf collection](basis-digit-zeckendorf-collection/README.md)
 - [Cobham's theorems on recognizable sets](cobham-s-theorems-on-recognizable-sets/README.md)
 - [Constant terms of powers of Laurent polynomials](constant-terms-of-powers-of-laurent-polynomials/README.md)

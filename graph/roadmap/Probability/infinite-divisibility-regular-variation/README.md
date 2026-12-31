@@ -2,6 +2,9 @@
 
 Infinitely divisible and stable distributions, convolution powers, the Lévy–Khintchin representation, and regularly varying and slowly varying functions (Karamata's theorem, Potter bounds, generalized inverses) with the truncated moments and tail integrals of heavy-tailed laws.
 
+Mathematics Subject Classification (MSC2020): 60E07.
+
+- [Convolution roots, stable laws and limits of independent sums: core results](convolution-roots-stable-laws-core-results.md)
 - [Infinitely divisible distributions](infinitely-divisible-distributions/README.md)
 - [Regular variation](regular-variation/README.md)
 - [Stable distributions and domains of attraction](stable-distributions-and-domains-of-attraction/README.md)
@@ -19,4 +22,5 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Infinitely divisible limit theorems](infinitely-divisible-limit-theorems/README.md)
 - [Karamata theory of regular variation](karamata-theory/README.md)
 - [Stable, self-decomposable and infinitely divisible classes](stable-and-self-decomposable-laws/README.md)
+- [Stable processes](stable-processes/README.md)
 - [Subexponential sums and heavy tails](subexponential-sums-and-heavy-tails/README.md)

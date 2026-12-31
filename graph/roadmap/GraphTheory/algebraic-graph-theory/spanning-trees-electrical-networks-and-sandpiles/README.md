@@ -2,6 +2,9 @@
 
 Laplacian methods for spanning trees and currents: Kirchhoff's matrix-tree theorem, oriented incidence matrices, effective resistance, the transfer-current theorem, spanning trees of complete multipartite graphs, recurrent sandpile configurations and arithmetical structures.
 
+Mathematics Subject Classification (MSC2020): 94C15.
+
+- [Spanning trees, impedance and boundary response in electrical networks: core results](spanning-trees-impedance-core-results.md)
 - [Kirchhoff's matrix-tree theorem](kirchhoff-s-matrix-tree-theorem/README.md)
 - [Effective resistance and electrical networks](effective-resistance-and-electrical-networks/README.md)
 - [Spanning trees of complete multipartite graphs](spanning-trees-of-complete-multipartite-graphs/README.md)

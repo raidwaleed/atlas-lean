@@ -1,5 +1,8 @@
 # Jump–hold chains
 
+Mathematics Subject Classification (MSC2020): 60J74.
+
+- [Holding times, transition counts and likelihoods for jump chains: core results](holding-times-transition-counts-core-results.md)
 - [Total event rate](total-rate.md)
 - [Holding rate](hold-rate.md)
 - [Positivity of the holding rate](hold-rate-pos.md)

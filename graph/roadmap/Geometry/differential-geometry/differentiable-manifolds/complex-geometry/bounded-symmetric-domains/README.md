@@ -2,6 +2,9 @@
 
 Here positive planes and positive Lagrangian planes give two bounded matrix models. The linked article compares their closures and closed orbits.
 
+Mathematics Subject Classification (MSC2020): 32M15.
+
+- [Cartan classification, compact duals and embeddings of symmetric domains: core results](cartan-classification-compact-duals-core-results.md)
 - [Boundary strata of the unitary and symmetric matrix balls](boundary-strata-of-the-unitary-and-symmetric-matrix-balls.md)
 
 ## Sources

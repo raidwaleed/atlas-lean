@@ -2,6 +2,9 @@
 
 Abstract reduction systems, confluence and termination, reduction and simplification orderings (lexicographic path and Knuth–Bendix orderings), and Knuth–Bendix completion, which has its own chapter. Term rewriting systems and critical pairs themselves are in [Automated deduction](../automated-deduction/README.md).
 
+Mathematics Subject Classification (MSC2020): 68Q42.
+
+- [Term rewriting, graph rewriting and grammar families: core results](term-rewriting-graph-rewriting-core-results.md)
 - [Abstract reduction system](abstract-reduction-system.md)
 - [Terminating relations are normalizing](terminating-relations-are-normalizing.md)
 - [Termination via well-founded orderings](termination-via-well-founded-orderings.md)

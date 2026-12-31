@@ -2,6 +2,10 @@
 
 Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic reduction, symplectic rigidity and Hofer geometry, pseudoholomorphic curves and Gromov–Witten theory, Floer homology and Fukaya categories, and contact topology.
 
+Mathematics Subject Classification (MSC2020): 53D35, 57R17.
+
+- [Symplectic embeddings, Lefschetz pencils and loose Legendrians: core results](symplectic-embeddings-lefschetz-core-results.md)
+- [Donaldson hypersurfaces, overtwisted contact structures and open books: core results](donaldson-hypersurfaces-overtwisted-core-results.md)
 - [Gromov width of symmetric polar products](gromov-width-symmetric-polar-product.md)
 - [Symplectic ball packing](symplectic-ball-packing/README.md)
 - [From taming to compatibility on closed four-manifolds](tamed-almost-complex-structure-compatible.md)
@@ -16,4 +20,6 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [Contact topology](contact-topology/README.md)
 - [Exact and wrapped Fukaya categories](exact-and-wrapped-fukaya-categories/README.md)
 - [Open–closed maps and generation criteria](open-closed-maps-and-generation-criteria/README.md)
+- [Contact homology and holomorphic curves in symplectisations](symplectic-field-theory/README.md)
+- [Quantum products on projective spaces, flag varieties and Grassmannians](quantum-cohomology/README.md)
 - [Computable homological mirror symmetry](computable-homological-mirror-symmetry/README.md)

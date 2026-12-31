@@ -2,6 +2,9 @@
 
 Ramsey numbers of graphs, their known small values, and Ramsey–Turán problems.
 
+Mathematics Subject Classification (MSC2020): 05C55.
+
+- [Ramsey numbers and monochromatic subgraphs in edge colourings: core results](ramsey-numbers-and-monochromatic-core-results.md)
 - [Anti-Ramsey numbers](anti-ramsey-numbers/README.md)
 - [Folkman graphs](folkman-graphs/README.md)
 - [Generalized Ramsey numbers](generalized-ramsey-numbers/README.md)

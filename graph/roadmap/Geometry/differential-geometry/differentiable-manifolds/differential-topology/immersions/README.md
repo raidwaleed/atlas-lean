@@ -1,5 +1,8 @@
 # Immersions
 
+Mathematics Subject Classification (MSC2020): 57R42.
+
+- [Immersions of smooth manifolds: core results](immersions-of-smooth-manifolds-core-results.md)
 - [Immersion](immersion/README.md)
 - [Composition of immersions at a point with fixed complements](comp.md)
 - [Composition of immersions at a point over boundaryless models](comp-2.md)

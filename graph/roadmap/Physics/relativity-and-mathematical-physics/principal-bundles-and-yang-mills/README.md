@@ -2,6 +2,10 @@
 
 Differential-geometric foundations of classical gauge theory: principal $G$-bundles, Ehresmann connections, curvature and the Bianchi identity, gauge transformations, associated covariant derivatives, Yang–Mills field equations, and the self-dual instanton bound.
 
+Mathematics Subject Classification (MSC2020): 53C05, 70S15, 81T13.
+
+- [Connections on principal bundles: core results](connections-on-principal-bundles-core-results.md)
+- [Yang–Mills fields and gauge theory: core results](yang-mills-fields-and-gauge-theory-core-results.md)
 - [Smooth Manifold](smooth-manifold.md)
 - [Principal Bundle](principal-bundle.md)
 - [Lie Algebra](lie-algebra.md)

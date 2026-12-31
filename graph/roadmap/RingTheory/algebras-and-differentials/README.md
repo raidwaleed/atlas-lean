@@ -18,4 +18,6 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [Finitely generated subalgebras of a tensor product over a field](injective-map-val-and-exists-fg-subset-r.md)
 - [Augmented Weil algebras](augmented-weil-algebras/README.md)
 - [Hochschild and cyclic cohomology](hochschild-and-cyclic-cohomology/README.md)
+- [Deformations of commutative algebras](deformations-of-commutative-algebras/README.md)
+- [Differential operators on commutative algebras and their modules](differential-operators-on-commutative-algebras/README.md)
 - [Finite presentation lifts along a nilpotent thickening of flat algebras](of-surjective-of-is-nilpotent-ker-of-fla.md)

@@ -2,6 +2,9 @@
 
 Inequalities comparing probabilities of monotone or disjointly occurring events under product measures, and stochastic orderings and monotone couplings of measures.
 
+Mathematics Subject Classification (MSC2020): 60E15.
+
+- [Orders on random variables, monotone couplings and correlation bounds: core results](orders-on-random-variables-monotone-core-results.md)
 - [Harris, FKG and BK inequalities](harris-fkg-bk/README.md)
 - [Reimer's inequality](reimer-inequality/README.md)
 - [Stochastic domination and Strassen's theorem](stochastic-domination-and-strassen-s-theorem/README.md)

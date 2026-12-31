@@ -1,5 +1,9 @@
 # Queueing theory
 
+Mathematics Subject Classification (MSC2020): 60K25, 90B22.
+
+- [Queueing theory: core results](queueing-theory-core-results.md)
+- [Waiting times, workloads and customer choices in queueing systems: core results](waiting-times-workloads-core-results.md)
 - [Lindley recursion](lindley-recursion/README.md)
 - [The M/G/1 queue](mg1-queue/README.md)
 - [Non-preemptive priority queues](non-preemptive-priority-queue/README.md)
@@ -20,4 +24,5 @@
 - [A failure sees the repair queue with one fewer machine](finite-source-arrival-law.md)
 - [The embedded Markov chain of the M/G/1 queue](mg1-embedded-departure-chain.md)
 - [Variance of the waiting time in the M/G/1 queue](mg1-waiting-time-variance.md)
+- [Blocking, buffer overflow and waiting times in network and traffic queues](congestion-storage-and-traffic-models/README.md)
 - [Multiclass networks, heavy traffic, and stability](multiclass-networks-heavy-traffic-and-stability/README.md)

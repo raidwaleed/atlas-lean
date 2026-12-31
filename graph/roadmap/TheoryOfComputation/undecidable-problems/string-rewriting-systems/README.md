@@ -1,5 +1,8 @@
 # String rewriting systems
 
+Mathematics Subject Classification (MSC2020): 03D03.
+
+- [String rewriting: semi-Thue, Post and tag systems and their decision problems: core results](string-rewriting-semi-thue-post-core-results.md)
 - [Rewriting rules](rule.md)
 - [One-step rewriting](step.md)
 - [Derivations in a string rewriting system](derives.md)

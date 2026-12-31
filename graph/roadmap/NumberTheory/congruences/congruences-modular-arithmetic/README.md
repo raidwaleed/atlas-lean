@@ -2,6 +2,9 @@
 
 Congruences for factorials, quotients and power sums (Wilson, Wolstenholme, Fermat quotients), lifting the exponent, multiplicative order, primitive roots, residue systems.
 
+Mathematics Subject Classification (MSC2020): 11A07.
+
+- [Congruences and residue systems: core results](congruences-and-residue-systems-core-results.md)
 - [Arithmetic progressions in reduced residue systems](arithmetic-progressions-in-reduced-residue-syste/README.md)
 - [Euler–Fermat congruences modulo prime powers](euler-fermat-congruences-modulo-prime-powers/README.md)
 - [Fermat quotients](fermat-quotients/README.md)

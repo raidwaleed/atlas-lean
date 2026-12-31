@@ -1,4 +1,4 @@
-# Automorphisms, derivations and filtrations of rings
+# Automorphisms, derivations, group actions and valuations of rings
 
 Rings equipped with automorphisms, group actions, derivations or a complete filtration, and what these operations reveal about the ring.
 

@@ -2,6 +2,9 @@
 
 Probabilistic methods and random discrete structures outside random graphs: the first and second moment methods, Janson's inequalities, the Lovász local lemma, Littlewood–Offord and Tomaszewski anti-concentration for signed sums, concentration of subset sums, the isolation lemma, thresholds and expectation thresholds, random k-SAT thresholds, perfect matchings in random hypergraphs, the Chvátal–Sankoff constant for longest common subsequences, and moment-based counting bounds.
 
+Mathematics Subject Classification (MSC2020): 05D40.
+
+- [Probabilistic and polynomial methods in combinatorics: core results](probabilistic-and-polynomial-core-results.md)
 - [Chvátal–Sankoff constant](chv-tal-sankoff-constant/README.md)
 - [Concentration of subset sums](concentration-of-subset-sums/README.md)
 - [First and second moment methods](first-and-second-moment-methods/README.md)
@@ -17,6 +20,7 @@ Probabilistic methods and random discrete structures outside random graphs: the 
 - [Symmetric Lovász Local Lemma](lovasz-local-lemma-symmetric-finite.md)
 - [Lovász local lemma, general form](lovasz-local-lemma-general-finite.md)
 - [Proper random k-SAT](random-k-sat/README.md)
+- [Combinatorial probability and random structures](random-combinatorial-structures/README.md)
 - [The Park-Pham Expectation-Threshold Theorem and Applications](expectation-threshold-theorem-and-applications/README.md)
 
 ## Related topics

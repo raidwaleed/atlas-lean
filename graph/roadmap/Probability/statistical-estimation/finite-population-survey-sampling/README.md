@@ -1,5 +1,8 @@
 # Finite-population survey sampling
 
+Mathematics Subject Classification (MSC2020): 62D05.
+
+- [Survey sampling: core results](survey-sampling-core-results.md)
 - [Inclusion probability of a unit under a sampling design](inclusion-probability.md)
 - [Horvitz–Thompson estimator of a population total](horvitz-thompson-total.md)
 - [Unbiasedness of the Horvitz–Thompson total](integral-horvitz-thompson-total.md)

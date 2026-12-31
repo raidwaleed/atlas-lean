@@ -4,6 +4,10 @@ Crandall and Lions introduced viscosity solutions (1983) to give first-order Ham
 
 The pages below give the definitions, consistency with classical solutions, the eikonal example of the user's guide, stability under locally uniform limits, the comparison principle (for continuous sub- and supersolutions, in the model case $\gamma u + H(Du) = f(x)$ and under the general structure conditions of the user's guide, and for semicontinuous ones) and the Hopf–Lax formula. Perron's method, second-order equations (the theorem on sums) and half-relaxed limits lie beyond this topic.
 
+Mathematics Subject Classification (MSC2020): 35F21, 49L25.
+
+- [Hamilton–Jacobi equations: core results](hamilton-jacobi-equations-core-results.md)
+- [Viscosity characterisations of Bellman and Isaacs value functions: core results](viscosity-characterisations-core-results.md)
 - [Viscosity subsolution of a first-order equation](is-viscosity-subsolution.md)
 - [Viscosity supersolution of a first-order equation](is-viscosity-supersolution.md)
 - [Viscosity solution of a first-order equation](is-viscosity-solution.md)

@@ -20,4 +20,5 @@ Continuous cochains and cohomology of topological and profinite groups with coef
 - [Degree-one continuous cohomology with trivial action](h1-iso-of-is-trivial.md)
 - [Inflation, restriction and conjugation](inflation-restriction-conjugation.md)
 - [Map Additive](map-nsmul.md)
+- [Smooth cochains, the van Est isomorphism and lattice cohomology](continuous-cohomology-of-lie-groups-and-relative/README.md)
 - [Long Exact Sequence](untitled.md)

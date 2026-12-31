@@ -2,6 +2,9 @@
 
 Herglotz and Cramer spectral representations, the Kolmogorov-Szego prediction formula, periodogram asymptotics, consistent spectral density estimation and Whittle-type estimators including long memory.
 
+Mathematics Subject Classification (MSC2020): 62M15.
+
+- [Frequency estimation, hidden periodicity and coherence in time series: core results](frequency-estimation-hidden-core-results.md)
 - [Asymptotic distribution of the periodogram](asymptotic-distribution-of-the-periodogram.md)
 - [Asymptotic normality of the Whittle estimator](whittle-estimation-for-causal-invertible-arma-processes.md)
 - [Consistency and asymptotic variance of smoothed periodogram estimators](consistency-of-the-smoothed-periodogram.md)

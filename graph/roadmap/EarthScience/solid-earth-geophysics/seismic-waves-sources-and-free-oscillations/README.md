@@ -2,6 +2,9 @@
 
 Theorems on guided and surface seismic waves, the representation of seismic sources, reflection and transmission at interfaces, transient half-space response, and the splitting of the Earth's free oscillations.
 
+Mathematics Subject Classification (MSC2020): 86A15.
+
+- [Seismic waves, fault displacement, aftershocks and tsunami run-up: core results](seismic-waves-fault-displacement-core-results.md)
 - [Love surface-wave existence and dispersion](love-surface-wave-dispersion-theorem.md)
 - [Burridge–Knopoff elastodynamic representation theorem](burridge-knopoff-elastodynamic-representation.md)
 - [Backus–Mulcahy indigenous source and double-couple moment tensor](backus-mulcahy-double-couple-moment-tensor.md)

@@ -2,6 +2,9 @@
 
 Statistical methods for genotyping quality control, haplotype phasing and imputation, linkage and family-based studies, genome-wide association studies, confounding control, multiple testing, fine-mapping, heritability from summary statistics, polygenic scores, and Mendelian randomization.
 
+Mathematics Subject Classification (MSC2020): 92D10.
+
+- [Genetics and epigenetics: core results](genetics-and-epigenetics-core-results.md)
 - [Variant calling, interpretation and gene constraint](variant-calling-and-interpretation/README.md)
 - [Haplotype phasing and imputation](haplotype-phasing-and-imputation/README.md)
 - [Family-based and pedigree methods](family-based-and-pedigree-methods/README.md)

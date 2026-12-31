@@ -7,6 +7,9 @@ Noetherian local ring the injective hull $E$ of the residue field gives Matlis d
 Noetherian local ring a dualizing complex gives local duality, which identifies local cohomology with the Matlis dual of
 $\operatorname{Ext}$ into the dualizing complex.
 
+Mathematics Subject Classification (MSC2020): 13D45.
+
+- [Local cohomology and local duality over Noetherian rings: core results](local-cohomology-and-local-duality-core-results.md)
 - [Ext groups of modules](ext-groups-of-modules.md)
 - [Powers of regular sequences](powers-of-regular-sequences.md)
 - [Annihilation of Ext groups](annihilation-of-ext-groups.md)

@@ -11,4 +11,8 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Theta functions on the Drinfeld upper half plane](theta-functions-on-the-drinfeld-upper-half-plane/README.md)
 - [Elliptic curve in Weierstrass form over a field of characteristic not 2 or 3: the projective curve y^2 = x^3 + ax + b with 4a^3 + 27b^2 ≠ 0, with its point at infinity](elliptic-curve-weierstrass.md)
 - [Stable curves and their moduli](stable-curves-and-their-moduli/README.md)
+- [Curves over finite fields and local fields: points and reduction](points-and-reduction-of-curves/README.md)
+- [Belyi maps and dessins d'enfants](belyi-maps-and-dessins-d-enfants/README.md)
+- [Riemann surfaces, theta functions and integrable systems](riemann-surfaces-and-integrable-systems/README.md)
+- [Geometry and arithmetic of curves](geometry-of-curves/README.md)
 - [The affine coordinate ring of a smooth complex elliptic cubic has uncountable class group](uncountable-affine-elliptic-coordinate-c.md)

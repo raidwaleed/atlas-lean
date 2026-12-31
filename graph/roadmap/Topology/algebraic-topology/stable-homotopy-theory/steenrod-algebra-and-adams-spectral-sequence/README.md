@@ -2,6 +2,11 @@
 
 This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dual $\mathcal{A}_*$, and the classical mod-$p$ Adams spectral sequence, concluding with the exact computation of the first three stable homotopy stems $\pi_0^s$ through $\pi_3^s$.
 
+Mathematics Subject Classification (MSC2020): 55S10, 55T15.
+
+- [The Steenrod algebra: core results](the-steenrod-algebra-core-results.md)
+- [Adams spectral sequences: core results](adams-spectral-sequences-core-results.md)
+
 ## Pages
 
 - [Relative cup pairing for an excisive CW triad](relative-cup-pairing-mod-two.md)

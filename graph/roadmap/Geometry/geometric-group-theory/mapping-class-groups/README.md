@@ -2,6 +2,9 @@
 
 The pages introduce mapping classes, intersection numbers, Dehn twists and their relations. They also discuss generation and the curve complex, as well as the action of mapping classes on first homology and their outer action on the surface fundamental group.
 
+Mathematics Subject Classification (MSC2020): 57K20.
+
+- [Isotopy, geodesics and measured foliations on surfaces: core results](isotopy-geodesics-and-measured-core-results.md)
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
 - [Extended mapping class group of an orientable surface](extended-mapping-class-group-of-a-surface.md)
 - [Pure mapping class group of an orientable surface](pure-mapping-class-group-of-a-surface.md)

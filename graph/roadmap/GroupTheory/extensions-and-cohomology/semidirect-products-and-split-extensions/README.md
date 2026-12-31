@@ -2,6 +2,9 @@
 
 Semidirect products and their recognition inside a group, isomorphism criteria for semidirect products, standard examples and non-examples (dihedral and symmetric groups, cyclic groups of prime-power order, the quaternion group), Z-groups and groups of squarefree order, group extensions and splittings, central extensions and extensions with complete kernel. The subfolder on groups of small order lists the groups of several small orders, including examples that do not split. The equivalence of extensions, the equivalence of a split extension with a semidirect product, and the existence part of the Schur–Zassenhaus theorem are proved in Mathlib and linked below; conjugacy of complements is the Schur–Zassenhaus page in the parent folder. The classification of extensions with abelian kernel by second cohomology belongs to group cohomology.
 
+Mathematics Subject Classification (MSC2020): 20E22.
+
+- [Schreier factor sets, complements and finiteness tests for wreath products: core results](schreier-factor-sets-complements-core-results.md)
 - [Semidirect product of groups](semidirect-product.md)
 - [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md)
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md)

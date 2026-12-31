@@ -1,5 +1,8 @@
 # Evolutionary dynamics and revision protocols
 
+Mathematics Subject Classification (MSC2020): 91A22.
+
+- [Evolutionary games: core results](evolutionary-games-core-results.md)
 - [Mean dynamic of a revision protocol](mean-dynamic.md)
 - [Best responses to a payoff vector](best-responses.md)
 - [Nash stationary revision protocol](is-nash-stationary.md)

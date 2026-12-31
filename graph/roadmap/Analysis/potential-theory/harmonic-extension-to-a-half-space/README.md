@@ -22,4 +22,5 @@
 - [Young’s convolution bound for an integrable kernel](young-lp-l1-convolution-bound.md)
 - [Mass and tails of dilated integrable kernels](../../../MeasureTheory/integration/convolution/convolutions-with-radial-decreasing-kernels/mass-and-concentration-of-dilated-integrable-kernels.md)
 - [Maximal bound for radially nonincreasing convolution kernels](../../../MeasureTheory/integration/convolution/convolutions-with-radial-decreasing-kernels/maximal-bound-for-radial-decreasing-convolutions.md)
+- [Boundary limits of harmonic functions in space](boundary-limits-in-space/README.md)
 - [A logarithmic normal slope for the harmonic extension of an exponential cusp](logarithmic-normal-slope-of-a-harmonic-extension.md)

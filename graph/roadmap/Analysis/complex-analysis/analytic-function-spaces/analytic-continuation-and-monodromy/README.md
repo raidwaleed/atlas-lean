@@ -2,6 +2,9 @@
 
 The pages here define function elements, direct continuation, continuation along chains and curves, and generalized analytic functions, relate continuations along homotopic curves, and give uniqueness of continuation, the monodromy theorem and the global extension of a continuable element.
 
+Mathematics Subject Classification (MSC2020): 30B40.
+
+- [Analytic continuation in one variable: core results](analytic-continuation-in-one-core-results.md)
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
 - [The principal logarithm continues from one side of its slit](the-principal-logarithm-continues-from-one-side-of-its-slit.md)

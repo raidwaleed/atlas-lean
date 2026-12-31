@@ -2,6 +2,9 @@
 
 The Schwarzschild black hole: its geometry, light orbits and horizon structure, the regularity of its Euclidean section and the semiclassical entropy and evaporation of its horizon.
 
+Mathematics Subject Classification (MSC2020): 83C57.
+
+- [Black holes: core results](black-holes-core-results.md)
 - [Schwarzschild metric](schwarzschild-metric.md)
 - [Photon sphere of a Schwarzschild black hole](photon-sphere-of-a-schwarzschild-black-hole.md)
 - [Rindler limit near the Schwarzschild horizon](rindler-limit-near-the-schwarzschild-horizon.md)

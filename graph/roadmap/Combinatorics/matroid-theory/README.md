@@ -2,6 +2,9 @@
 
 Matroids and their invariants: algebraic matroids, Edmonds' intersection and partition theorems, Rado's theorem, characteristic polynomials and log-concavity, the Mason conjectures, Hodge theory for matroids, Lorentzian polynomials and M-convex sets, lines in weighted matroids, and finite and infinite oriented matroids.
 
+Mathematics Subject Classification (MSC2020): 05B35.
+
+- [Matroids: independence, circuits, flats and duality: core results](matroids-independence-circuits-core-results.md)
 - [Matroid closure](matroid-closure/README.md)
 - [Matroid circuits](matroid-circuits/README.md)
 - [The dual matroid](the-dual-matroid/README.md)

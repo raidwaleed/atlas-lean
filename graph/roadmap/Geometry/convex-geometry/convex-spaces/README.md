@@ -2,6 +2,9 @@
 
 Convex spaces, which admit finite weighted averages whose weights form a standard simplex.
 
+Mathematics Subject Classification (MSC2020): 52A01.
+
+- [Axiomatic convexity: core results](axiomatic-convexity-core-results.md)
 - [Adjoining an apex to an affine simplex](adjoining-an-apex-to-an-affine-simplex/README.md)
 - [Barycentre of a nonempty finite set of vertices](barycentre-of-a-nonempty-finite-set-of-vertices/README.md)
 - [The simplicial set of affine simplices](the-simplicial-set-of-affine-simplices/README.md)

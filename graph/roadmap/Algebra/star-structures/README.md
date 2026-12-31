@@ -2,6 +2,9 @@
 
 Involutions on monoids, rings and algebras; self-adjoint, skew-adjoint, normal and unitary elements, projections, star homomorphisms and star subalgebras. Star-ordered rings are under ordered algebraic structures, and C⋆-algebras under analysis.
 
+Mathematics Subject Classification (MSC2020): 16W10.
+
+- [Adjoint involutions, symmetric elements and commutators in simple algebras: core results](adjoint-involutions-symmetric-core-results.md)
 - [Involutions of rings and semirings](involutions-of-rings-and-semirings/README.md)
 - [Self-adjoint, skew-adjoint and normal elements](self-adjoint-skew-adjoint-and-normal-elements/README.md)
 - [Unitary elements and unitary conjugation](unitary-elements-and-unitary-conjugation/README.md)

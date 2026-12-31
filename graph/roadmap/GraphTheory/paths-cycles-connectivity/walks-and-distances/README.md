@@ -2,6 +2,9 @@
 
 Walks and paths in graphs and the distances they define: concatenation and overlap of walks, weighted walk lengths, distance bounds from minimum degree, separated vertex sets, and odd closed walks.
 
+Mathematics Subject Classification (MSC2020): 05C12.
+
+- [Distances in graphs: core results](distances-in-graphs-core-results.md)
 - [Walks and paths](walks-and-paths/README.md)
 - [Concatenation of paths meeting at one endpoint is a path](is-path-append-of-is-path.md)
 - [Extended distance is bounded by the length of any connecting walk](edist-le.md)

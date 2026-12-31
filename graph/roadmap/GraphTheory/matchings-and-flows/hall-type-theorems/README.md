@@ -2,6 +2,9 @@
 
 Hall's marriage theorem and its variants: multiplicities, fractional and weighted forms, biregular relations, equal-label relations, supports of substochastic matrices and Hall surplus.
 
+Mathematics Subject Classification (MSC2020): 05D15.
+
+- [Transversals and systems of representatives: core results](transversals-and-systems-core-results.md)
 - [Hall Fractional](card-le-sum-bi-union-iff.md)
 - [Substochastic Support](exists-injective-apply-ne-zero-of-sum-eq.md)
 - [Hall's theorem with multiplicities](exists-injective-sigma-of-sum-le-card-bi.md)

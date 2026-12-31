@@ -1,5 +1,8 @@
 # Riemann mapping theorem
 
+Mathematics Subject Classification (MSC2020): 30C35.
+
+- [General theory of conformal maps: core results](general-theory-of-conformal-maps-core-results.md)
 - [Square roots and extremal disc maps](square-roots-and-extremal-disc-maps/README.md)
 - [Riemann mapping theorem](riemann-mapping-normalized.md)
 - [Exterior winding characterizes simply connected plane domains](exterior-winding-characterizes-simply-connected-plane-domains.md)

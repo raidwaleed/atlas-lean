@@ -10,6 +10,9 @@ value problem.
 The pages below give the properties of $\Phi$ in every finite dimension, the weak maximum principle for
 subsolutions, uniqueness on bounded domains, and the one-dimensional Cauchy problem.
 
+Mathematics Subject Classification (MSC2020): 35K05.
+
+- [The heat equation: core results](the-heat-equation-core-results.md)
 - [Heat-kernel solution](heat-solution.md)
 - [The one-dimensional heat solution as a heat-kernel convolution](heat-solution-eq-kernel.md)
 - [The Gaussian heat kernel solves the heat equation](heat-kernel-solves-heat-equation.md)

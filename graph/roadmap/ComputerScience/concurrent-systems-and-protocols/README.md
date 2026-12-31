@@ -2,6 +2,9 @@
 
 Specific concurrent or distributed systems and their verified properties: deadlock and its detection, the banker's algorithm, dining philosophers, communication protocols such as the alternating-bit protocol and go-back-N, mutual exclusion (the bakery algorithm), logical time (Lamport and vector clocks), and fault-tolerant agreement with its algorithms and impossibility results (Paxos, Byzantine generals and Byzantine agreement, FLP, the round bound for crash failures). Each page on fault tolerance states its model: synchrony, failure type and message delivery.
 
+Mathematics Subject Classification (MSC2020): 68M14.
+
+- [Distributed systems: core results](distributed-systems-core-results.md)
 - [Alternating bit protocol](alternating-bit-protocol/README.md)
 - [Mutual exclusion and deadlock](mutual-exclusion-and-deadlock/README.md)
 - [Consensus, agreement and leader election](consensus-agreement-and-leader-election/README.md)

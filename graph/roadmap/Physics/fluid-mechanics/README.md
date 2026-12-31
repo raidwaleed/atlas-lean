@@ -13,4 +13,5 @@ Hydrostatics and fluid dynamics: hydrostatic pressure and buoyancy, Bernoulli's 
 - [Traffic flow](traffic-flow/README.md)
 - [Effective incompressible transport](effective-incompressible-transport/README.md)
 - [Hydrodynamic stability](hydrodynamic-stability/README.md)
+- [Continuum theory of fluids](continuum-theory-of-fluids/README.md)
 - [Reynolds transport theorem](reynolds-transport-theorem/README.md)

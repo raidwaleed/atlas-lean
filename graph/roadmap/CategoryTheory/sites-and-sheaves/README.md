@@ -4,6 +4,9 @@ Grothendieck topologies, sieves, coverages and pretopologies, sheaves on sites w
 category, sheafification, continuous and cocontinuous functors, dense subsites, the coherent and
 canonical topologies, hypercovers, points of sites and sheaf cohomology.
 
+Mathematics Subject Classification (MSC2020): 18F20.
+
+- [Sheaves, stacks and descent: core results](sheaves-stacks-and-descent-core-results.md)
 - [Functors of sites, slice sites and pullback of sheaves](functors-of-sites-and-pullback/README.md)
 - [The sheaf of morphisms between two sheaves](sheaf-of-morphisms-of-sheaves.md)
 - [Sheaf cohomology, hypercovers and torsors](sheaf-cohomology-hypercovers-and-torsors/README.md)
@@ -19,4 +22,5 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Algebra-valued sheaves](comm-alg-hom-presheaf-is-sheaf-for.md)
 - [Gluing along a family of arrows](gluing-along-a-family-of-arrows/README.md)
 - [The empty-family sheaf test and terminal objects](the-empty-family-sheaf-test-and-terminal-objects/README.md)
+- [Local categories and functors respecting restriction](local-categories-and-local-structures/README.md)
 - [Unique gluing over covering sieves](unique-gluing-over-covering-sieves/README.md)

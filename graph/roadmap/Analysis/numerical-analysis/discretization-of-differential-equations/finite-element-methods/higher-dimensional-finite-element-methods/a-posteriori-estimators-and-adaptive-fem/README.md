@@ -2,6 +2,9 @@
 
 Residual-based a posteriori error indicators and data oscillation, Verfürth's global reliability and local efficiency theorems, Dörfler bulk marking and the SOLVE–ESTIMATE–MARK–REFINE loop, and, for conforming bisection refinements, contraction of the quasi-error and quasi-optimal convergence rates of adaptive FEM with their ingredients.
 
+Mathematics Subject Classification (MSC2020): 65N50.
+
+- [Shape control and error estimation for adaptive triangulations: core results](shape-control-and-error-estimation-core-results.md)
 - [Residual-based a posteriori error estimator and data oscillation](residual-a-posteriori-error-estimator.md)
 - [Global reliability and local efficiency of the residual a posteriori estimator](global-reliability-and-local-efficiency-of-residual-estimator.md)
 - [Dörfler bulk marking and the adaptive finite element loop (AFEM)](dorfler-marking-and-adaptive-fem-loop.md)

@@ -18,6 +18,7 @@ Low-dimensional dynamics covers maps of the interval and circle, continued-fract
 - [Computability of attractors](computability-of-attractors/README.md)
 - [Entropy of the quadratic family](entropy-of-the-quadratic-family/README.md)
 - [Decidability of chaos](decidability-of-chaos/README.md)
+- [Surfaces, graphs and rotation theory](surfaces-graphs-and-rotation-theory/README.md)
 - [Reachability problems for piecewise maps](reachability-problems-for-piecewise-maps/README.md)
 
 ## Ulam's method for interval maps

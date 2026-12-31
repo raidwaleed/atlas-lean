@@ -2,6 +2,9 @@
 
 Algorithms on numbers, polynomials and matrices: integer and polynomial multiplication (Karatsuba, FFT and convolution), matrix multiplication (iterative, recursive, Strassen), Horner evaluation, floating-point rounding, modular exponentiation and linear congruences, Miller-Rabin primality testing, and bit-level polynomial and bitvector arithmetic.
 
+Mathematics Subject Classification (MSC2020): 68W30.
+
+- [Computer algebra: polynomial and symbolic algorithms: core results](computer-algebra-polynomial-core-results.md)
 - [Bitvectors and Boolean lists](bitvectors-and-boolean-lists/README.md)
 - [Communication lower bounds](communication-lower-bounds/README.md)
 - [Binary polynomial arithmetic on bitvectors](binary-polynomial-arithmetic-on-bitvectors/README.md)
@@ -22,4 +25,5 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Reductions for 3SUM](three-sum-reductions/README.md)
 - [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)
 - [Orbit-finite linear programming](orbit-finite-linear-programming/README.md)
+- [Computational number theory](computational-number-theory/README.md)
 - [Smoothed Analysis of the Simplex Method](smoothed-analysis-of-the-simplex-method/README.md)

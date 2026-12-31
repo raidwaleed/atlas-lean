@@ -2,6 +2,9 @@
 
 Random graph models such as Erdős–Rényi, random regular and random k-out graphs, the typical values of their invariants (chromatic number, independence ratio, connectivity, spectra), and graphons as limits of dense graph sequences.
 
+Mathematics Subject Classification (MSC2020): 05C80.
+
+- [Random graphs: core results](random-graphs-core-results.md)
 - [Bipartite decompositions of random graphs](bipartite-decompositions-of-random-graphs/README.md)
 - [Chromatic number of random graphs](chromatic-number-of-random-graphs/README.md)
 - [Connectivity of random k-out graphs](connectivity-of-random-k-out-graphs/README.md)

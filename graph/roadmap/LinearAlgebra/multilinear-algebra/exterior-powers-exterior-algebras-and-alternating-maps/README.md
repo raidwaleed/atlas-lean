@@ -2,6 +2,9 @@
 
 Exterior powers and their bases, the exterior algebra, alternating maps with restriction of scalars and antisymmetrization; the Hodge star, wedge pairings, exterior coproduct and shuffles, contraction, products and the mixed-weight filtration, base change, Lefschetz operators and the Plücker map.
 
+Mathematics Subject Classification (MSC2020): 15A75.
+
+- [Exterior algebra: core results](exterior-algebra-core-results.md)
 - [Antisymmetrization and the factorial identity](antisymmetrization-and-the-factorial-identity/README.md)
 - [Base change and functoriality of exterior powers](base-change-and-functoriality-of-exterior-powers/README.md)
 - [Contraction and left exterior multiplication](contraction-and-left-exterior-multiplication/README.md)

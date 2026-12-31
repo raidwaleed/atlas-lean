@@ -2,6 +2,9 @@
 
 Holomorphic functions on C^n: Hartogs extension and separate analyticity, Weierstrass preparation, the strong Noetherian property of coherent analytic sheaves, complex Hessians.
 
+Mathematics Subject Classification (MSC2020): 32A10.
+
+- [Holomorphy in several complex variables: core results](holomorphy-in-several-complex-core-results.md)
 - [Analytic Nullstellensatz](analytic-nullstellensatz/README.md)
 - [Complex Hessian](complex-hessian/README.md)
 - [Hartogs extension theorem](hartogs-extension-theorem/README.md)

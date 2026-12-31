@@ -1,5 +1,8 @@
 # Adeles and ideles
 
+Mathematics Subject Classification (MSC2020): 11R56.
+
+- [Adeles and ideles: core results](adeles-and-ideles-core-results.md)
 - [Finite adelic box](finite-adele-box.md)
 - [Lattice of a finite idele](of-finite-idele.md)
 - [Stabilizer of the finite adelic box](finite-idele-stabilizer.md)

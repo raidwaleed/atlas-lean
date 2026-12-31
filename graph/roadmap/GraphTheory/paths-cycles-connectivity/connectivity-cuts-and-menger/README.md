@@ -2,6 +2,9 @@
 
 Vertex and edge connectivity, bridges, minimum cuts and their cactus representation, highly connected subgraphs, and Menger's theorem with linkages and separators; walks and distances stay in the parent.
 
+Mathematics Subject Classification (MSC2020): 05C40.
+
+- [Connectivity of graphs: core results](connectivity-of-graphs-core-results.md)
 - [Bridges and bridgeless graphs](bridges-and-bridgeless-graphs/README.md)
 - [Menger's theorem](menger-s-theorem/README.md)
 - [Vertex connectivity](vertex-connectivity/README.md)

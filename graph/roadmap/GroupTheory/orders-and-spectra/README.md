@@ -2,6 +2,9 @@
 
 Arithmetic of finite groups through orders: cyclic numbers and groups of a given order (groups of order 10, dihedral groups from an index-two cyclic subgroup), counts of elements of each order, the spectrum (set of element orders), recognition of groups by spectrum or by order and spectrum, Thompson's type, and totient sums; conjugacy-class sizes go to Conjugacy classes.
 
+Mathematics Subject Classification (MSC2020): 20D60.
+
+- [Element orders, class sizes and other numbers attached to finite groups: core results](element-orders-class-sizes-core-results.md)
 - [The exponent of a group](the-exponent-of-a-group/README.md)
 - [Orders of group elements](orders-of-group-elements/README.md)
 - [Dihedral groups from a cyclic subgroup of index two](nonempty-mul-equiv-dihedral-group-of-ind.md)

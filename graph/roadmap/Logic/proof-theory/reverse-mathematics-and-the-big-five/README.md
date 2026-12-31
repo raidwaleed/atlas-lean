@@ -7,6 +7,10 @@ recover the stronger system. Both directions matter: the first gives sufficient 
 the second explains why they are needed. Examples come from analysis, algebra,
 infinitary combinatorics, logic and topology.
 
+Mathematics Subject Classification (MSC2020): 03B30.
+
+- [Reverse mathematics and axiom systems for geometry and analysis: core results](reverse-mathematics-and-axiom-core-results.md)
+
 ## Language and axioms
 
 - [The two sorts of second-order arithmetic](language.md)

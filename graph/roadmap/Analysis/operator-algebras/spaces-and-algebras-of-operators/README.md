@@ -1,4 +1,4 @@
-# Nest algebras, reflexivity, operator spaces and preduals
+# Operator spaces, nest algebras and other families of operators
 
 Linear spaces, convex sets and algebras made of operators, mostly not closed under adjoints: operator spaces, nest and limit algebras, dual algebras, crossed products, Jordan algebras of operators, and single elements of such algebras.
 

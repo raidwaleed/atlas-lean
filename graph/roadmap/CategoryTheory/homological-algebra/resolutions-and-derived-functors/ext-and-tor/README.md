@@ -2,6 +2,10 @@
 
 Ext groups of abelian categories, from the derived category and by resolutions, Yoneda extensions and their classification by Ext¹, long exact Ext sequences, functoriality and module structures, and Tor as a derived tensor product.
 
+Mathematics Subject Classification (MSC2020): 16E30, 18G15.
+
+- [Ext and Tor of modules: core results](ext-and-tor-of-modules-core-results.md)
+- [Ext and Tor: core results](ext-and-tor-core-results.md)
 - [Changing the carrier universe of Ext](changing-the-carrier-universe-of-ext/README.md)
 - [Classes of short exact extensions](classes-of-short-exact-extensions/README.md)
 - [Classification of short exact extensions by Ext¹](classification-of-short-exact-extensions-by-ext/README.md)

@@ -2,6 +2,9 @@
 
 Symmetric logarithmic derivative and quantum Fisher information, convexity and data-processing monotonicity, the Bures metric, single- and multi-parameter quantum Cramér–Rao bounds, the standard quantum limit versus the Heisenberg limit, and noisy metrology bounds.
 
+Mathematics Subject Classification (MSC2020): 81P50.
+
+- [Optimal fidelity for copying and estimating unknown qubit states: core results](optimal-fidelity-for-copying-core-results.md)
 - [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
 - [Quantum Fisher information of a pure unitary family](quantum-fisher-information-of-a-pure-unitary-family.md)
 - [Additivity of quantum Fisher information on tensor products](convexity-and-additivity-of-quantum-fisher-information.md)
