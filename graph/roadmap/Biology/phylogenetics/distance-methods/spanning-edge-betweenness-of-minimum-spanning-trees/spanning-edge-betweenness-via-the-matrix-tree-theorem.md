@@ -10,7 +10,9 @@ Let $L$ be the (unweighted) Laplacian of $G$, $L_{(i)}$ the matrix $L$ with row 
 
 **Theorem (spanning trees through an edge).** For $e=(i,j)\in E$, $\det L_{(ij)}$ equals the number of spanning trees of $G$ that contain $e$.
 
-**Weighted case (Lemmas 1-2).** Process the edges in increasing weight as in Kruskal's algorithm. At each distinct weight $c$, let $H$ be the graph whose vertices are the components of the forest built from edges of weight $<c$, with all edges of weight $c$ added. Then $\tau_G=\prod_C\tau_C$ over the connected components $C$ of these graphs $H$ across all weight levels, and for an edge $e$ of weight $c$ lying in component $C$, $\delta_G(e)=\delta_C(e)$. Hence every $\delta_G(e)$ is a ratio of two determinants of contracted Laplacians.
+## Remarks
+
+The source's claims beyond the statement above. Teixeira, Monteiro, Carriço, Ramirez and Francisco treat the weighted case (Lemmas 1–2) (not read; unverified). Process the edges in increasing weight as in Kruskal's algorithm. At each distinct weight $c$, let $H$ be the graph whose vertices are the components of the forest built from edges of weight $<c$, with all edges of weight $c$ added. Then $\tau_G=\prod_C\tau_C$ over the connected components $C$ of these graphs $H$ across all weight levels, and for an edge $e$ of weight $c$ lying in component $C$, $\delta_G(e)=\delta_C(e)$. Hence every $\delta_G(e)$ is a ratio of two determinants of contracted Laplacians.
 
 ## Proof depends on
 
