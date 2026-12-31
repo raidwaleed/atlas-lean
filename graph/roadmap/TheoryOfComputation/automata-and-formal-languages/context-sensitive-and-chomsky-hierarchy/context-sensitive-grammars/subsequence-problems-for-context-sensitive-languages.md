@@ -25,7 +25,7 @@ By contrast, the source shows that all five problems are decidable for context-f
 ## Proof depends on
 
 - [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
-- [Context-sensitive grammars for halting on fenced input slices](../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/context-sensitive-grammars-for-fenced-slices.md)
+- [A single input-dependent context-sensitive production for a fenced language](../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/a-single-input-dependent-context-sensitive-production-for-a-fenced-language.md)
 - [Equivalence of multi-stack decidability and computability](../../../computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 
 ## Sources
