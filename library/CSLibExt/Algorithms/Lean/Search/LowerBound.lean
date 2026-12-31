@@ -93,32 +93,18 @@ private theorem lowerBound_loop_spec (xs : Array α) (key : α)
       (∀ j (_hj : result.ret ≤ j) (_hjs : j < xs.size), key ≤ xs[j]) := by
   fun_induction lowerBound.loop xs key lo hi hlohi hhi with
   | case1 lo hi hlohi hhi hlt mid hmidhi hmid ihabove ihbelow =>
-      simp only [TimeM.ret_bind]
-      split
-      next hcmp =>
-        have hrec := ihabove
-          (by
-            intro j hj hjs
-            by_cases hjlo : j < lo
-            · exact hlow j hjlo hjs
-            · exact (pairwise_getElem_le xs hs j mid hjs hmid (by omega)).trans_lt hcmp)
-          hhigh
-        rcases hrec with ⟨hl, hu, hbelow, habove⟩
-        exact ⟨by omega, hu, hbelow, habove⟩
-      next hcmp =>
-        have hrec := ihbelow hlow
-          (by
-            intro j hj hjs
-            exact (le_of_not_gt hcmp).trans (pairwise_getElem_le xs hs mid j hmid hjs hj))
-        rcases hrec with ⟨hl, hu, hbelow, habove⟩
-        exact ⟨hl, by omega, hbelow, habove⟩
+    simp only [TimeM.ret_bind]
+    split
+    next hcmp =>
+      obtain ⟨hl, hrec⟩ := ihabove (fun j hj hjs =>
+        (pairwise_getElem_le xs hs j mid hjs hmid (by omega)).trans_lt hcmp) hhigh
+      exact ⟨by omega, hrec⟩
+    next hcmp =>
+      obtain ⟨hl, hu, hrec⟩ := ihbelow hlow fun j hj hjs =>
+        (le_of_not_gt hcmp).trans (pairwise_getElem_le xs hs mid j hmid hjs hj)
+      exact ⟨hl, by omega, hrec⟩
   | case2 lo hi hlohi hhi hlt =>
-      simp only [TimeM.ret_pure]
-      constructor
-      · omega
-      constructor
-      · omega
-      exact ⟨hlow, fun j hj hjs => hhigh j (by omega) hjs⟩
+    exact ⟨le_rfl, hlohi, hlow, fun j hj => hhigh j ((Nat.le_of_not_lt hlt).trans hj)⟩
 
 /--
 **Correctness of lower-bound search.** Let $a = (a_0, \dots, a_{n-1})$ be an array over a linearly
@@ -147,30 +133,14 @@ private theorem lowerBound_loop_time_le (xs : Array α) (key : α) (lo hi : Nat)
     (lowerBound.loop xs key lo hi hlohi hhi).time ≤ Nat.clog 2 (hi - lo + 1) := by
   fun_induction lowerBound.loop xs key lo hi hlohi hhi with
   | case1 lo hi hlohi hhi hlt mid hmidhi hmid ihabove ihbelow =>
-      simp only [TimeM.time_bind, TimeM.time_tick]
-      have hhalf : 1 + Nat.clog 2 ((hi - lo) / 2 + 1) = Nat.clog 2 (hi - lo + 1) := by
-        rw [Nat.add_comm 1, clog_two_half (hi - lo) (by omega)]
-      split
-      next hcmp =>
-        calc
-          1 + (lowerBound.loop xs key (mid + 1) hi _ hhi).time ≤
-              1 + Nat.clog 2 (hi - (mid + 1) + 1) :=
-            Nat.add_le_add_left ihabove 1
-          _ ≤ 1 + Nat.clog 2 ((hi - lo) / 2 + 1) :=
-            Nat.add_le_add_left (Nat.clog_mono_right 2 (by omega)) 1
-          _ = Nat.clog 2 (hi - lo + 1) := hhalf
-      next hcmp =>
-        calc
-          1 + (lowerBound.loop xs key lo mid _ _).time ≤
-              1 + Nat.clog 2 (mid - lo + 1) :=
-            Nat.add_le_add_left ihbelow 1
-          _ = 1 + Nat.clog 2 ((hi - lo) / 2 + 1) := by
-            congr 3
-            omega
-          _ = Nat.clog 2 (hi - lo + 1) := hhalf
-  | case2 lo hi hlohi hhi hlt =>
-      simp only [TimeM.time_pure]
-      exact Nat.zero_le _
+    simp only [TimeM.time_bind, TimeM.time_tick]
+    have hhalf := clog_two_half (hi - lo) (by omega)
+    split
+    · have := Nat.clog_mono_right 2 (show hi - (mid + 1) + 1 ≤ (hi - lo) / 2 + 1 by omega)
+      omega
+    · have := Nat.clog_mono_right 2 (show mid - lo + 1 ≤ (hi - lo) / 2 + 1 by omega)
+      omega
+  | case2 => exact Nat.zero_le _
 
 /-- **Comparison bound for lower-bound search.** For every array $a$ of length $n$ over a linearly
 ordered type and every key $k$, lower-bound search for $k$ in $a$ makes at most
@@ -207,23 +177,16 @@ then lower-bound search returns an index at most `i`. -/
 private theorem lowerBound_ret_le_of_getElem_eq (xs : Array α) (key : α)
     (hs : xs.Pairwise (fun x y => x ≤ y)) (i : Nat) (hi : i < xs.size)
     (hkey : xs[i] = key) :
-    (lowerBound xs key).ret ≤ i := by
-  apply Nat.le_of_not_gt
-  intro hir
-  exact ((lowerBound_spec xs key hs).2.1 i hir hi).ne hkey
+    (lowerBound xs key).ret ≤ i :=
+  Nat.le_of_not_gt fun hir => ((lowerBound_spec xs key hs).2.1 i hir hi).ne hkey
 
 private theorem lowerBound_eq_of_first (xs : Array α) (key : α)
     (hs : xs.Pairwise (fun x y => x ≤ y)) (i : Nat) (hi : i < xs.size)
     (hkey : xs[i] = key)
     (hfirst : ∀ j (_hj : j < i) (_hjs : j < xs.size), xs[j] < key) :
-    (lowerBound xs key).ret = i := by
-  have hspec := lowerBound_spec xs key hs
-  apply Nat.le_antisymm
-  · exact lowerBound_ret_le_of_getElem_eq xs key hs i hi hkey
-  · apply Nat.le_of_not_gt
-    intro hri
-    have hrsize : (lowerBound xs key).ret < xs.size := hri.trans hi
-    exact (not_lt_of_ge (hspec.2.2 _ le_rfl hrsize)) (hfirst _ hri hrsize)
+    (lowerBound xs key).ret = i :=
+  (lowerBound_ret_le_of_getElem_eq xs key hs i hi hkey).antisymm <| Nat.le_of_not_gt fun hri =>
+    ((lowerBound_spec xs key hs).2.2 _ le_rfl (hri.trans hi)).not_gt (hfirst _ hri (hri.trans hi))
 
 /-- **Binary search returns the first occurrence of the key.** Let $a = (a_0, \dots, a_{n-1})$ be
 an array over a linearly ordered type, sorted in nondecreasing order, let $k$ be a key and let $i$
@@ -242,14 +205,12 @@ theorem binarySearchFirst?_eq_some_iff (xs : Array α) (key : α)
     next hr =>
       split at h
       next hkey =>
-        have hir : (lowerBound xs key).ret = i := by simpa using h
-        subst i
+        obtain rfl := Option.some.inj h
         exact ⟨hr, hkey, (lowerBound_spec xs key hs).2.1⟩
       next hkey => simp at h
     next hr => simp at h
   · rintro ⟨hi, hkey, hfirst⟩
-    have hr := lowerBound_eq_of_first xs key hs i hi hkey hfirst
-    simp [binarySearchFirst?, hr, hi, hkey]
+    simp [binarySearchFirst?, lowerBound_eq_of_first xs key hs i hi hkey hfirst, hi, hkey]
 
 /-- **Binary search reports absence exactly when the key is absent.** Let
 $a = (a_0, \dots, a_{n-1})$ be an array over a linearly ordered type, sorted in nondecreasing
@@ -261,16 +222,12 @@ theorem binarySearchFirst?_eq_none_iff (xs : Array α) (key : α)
       ∀ i (hi : i < xs.size), xs[i] ≠ key := by
   constructor
   · intro hnone i hi hkey
-    have hspec := lowerBound_spec xs key hs
     have hri := lowerBound_ret_le_of_getElem_eq xs key hs i hi hkey
-    have hrsize : (lowerBound xs key).ret < xs.size := hri.trans_lt hi
-    have hrkey : xs[(lowerBound xs key).ret] = key := by
-      apply le_antisymm
-      · exact (pairwise_getElem_le xs hs _ i hrsize hi hri).trans_eq hkey
-      · exact hspec.2.2 _ le_rfl hrsize
-    have hsome : (binarySearchFirst? xs key).ret = some (lowerBound xs key).ret := by
-      simp [binarySearchFirst?, hrsize, hrkey]
-    simp [hnone] at hsome
+    have hrsize := hri.trans_lt hi
+    have hrkey : xs[(lowerBound xs key).ret] = key :=
+      ((pairwise_getElem_le xs hs _ i hrsize hi hri).trans_eq hkey).antisymm
+        ((lowerBound_spec xs key hs).2.2 _ le_rfl hrsize)
+    simp [binarySearchFirst?, hrsize, hrkey] at hnone
   · intro habsent
     cases hresult : (binarySearchFirst? xs key).ret with
     | none => rfl
@@ -288,8 +245,7 @@ theorem binarySearchFirst?_time (xs : Array α) (key : α) :
       (lowerBound xs key).time + if (lowerBound xs key).ret < xs.size then 1 else 0 := by
   simp only [binarySearchFirst?, TimeM.time_bind]
   split
-  · simp only [TimeM.time_bind, TimeM.time_tick]
-    split <;> rfl
+  · split <;> rfl
   · rfl
 
 /-- **Comparison bound for binary search for the first occurrence.** For every array $a$ of length
