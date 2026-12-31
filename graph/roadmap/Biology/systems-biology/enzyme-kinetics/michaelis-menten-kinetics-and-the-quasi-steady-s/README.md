@@ -8,6 +8,7 @@
 - [Mass conservation](substrate-conservation.md)
 - [Quasi-steady-state value of the complex](qss-complex.md)
 - [Michaelis–Menten rate law](mm-rate.md)
+- [Integrated form of Michaelis–Menten depletion](integrated-michaelis-menten-depletion.md)
 - [Quasi-steady-state manifold](complex-rate-eq-zero-iff.md)
 - [Briggs–Haldane rate law](product-rate-qss.md)
 - [Substrate consumption at the Michaelis–Menten rate under QSSA](substrate-rate-qss.md)
