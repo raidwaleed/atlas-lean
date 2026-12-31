@@ -29,10 +29,11 @@ $$
 
 ## Expansion
 
-A good expansion finds an explicit constant in assertion 2 for two biallelic loci, and compares the estimate in assertion 3 with the maximum likelihood estimate.
+An explicit constant in assertion 2 for two biallelic loci, $c=12$, has a page, listed under Related topics. It remains to compare the estimate in assertion 3 with the maximum likelihood estimate.
 
 ## Related topics
 
+- [An explicit constant for haplotype frequencies at two biallelic loci](explicit-constant-for-two-biallelic-loci.md): assertion 2 with $c=12$
 - [Two-locus haplotype frequencies are identified by genotype frequencies](two-locus-haplotype-frequencies-are-identified-b.md): assertion 1 for two biallelic loci
 - [Haplotype-frequency EM from unphased genotypes](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/haplotype-frequency-em-from-unphased-genotypes-a.md)
 
