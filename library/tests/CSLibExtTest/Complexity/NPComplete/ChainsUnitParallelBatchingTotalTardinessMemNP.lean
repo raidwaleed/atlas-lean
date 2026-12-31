@@ -22,33 +22,29 @@ example : chainsUnitParallelBatchingTotalTardinessDec ∈ Cslib.Complexity.NP :=
 -- Two jobs share the first batch. The third follows job zero and is one unit late.
 private abbrev jobs : Instance := ((([(1, 1, 1), (1, 1, 1), (1, 1, 1)], 1), [(0, 2)]), 2)
 
-private abbrev batches : Cert :=
-  (3, [makeRow 0 1 0 1 0, makeRow 1 1 1 1 0, makeRow 2 2 0 1 0])
-
-private theorem accepts : Valid jobs batches := by
-  simp [Valid, InputOk, Shape, Direct, RowOk, Compatible, makeRow,
-    idx, ticks, finish, lane, total, spent, delay, date, due]
+private theorem accepts : check jobs [0, 0, 1] = true := by decide
 
 example : chainsUnitParallelBatchingTotalTardinessDec (bitEncode jobs) = true := by
   simpa [chainsUnitParallelBatchingTotalTardinessDec] using sound accepts
 
--- Sharing a lane in the same batch is forbidden, even without a precedence edge.
-example : ¬Compatible [] (makeRow 0 1 0 1 0) (makeRow 1 1 0 1 0) := by
-  unfold Compatible
-  decide
+-- Three jobs do not fit in a batch of two, even without a precedence edge.
+example : check ((jobs.1.1, []), 2) [0, 0, 0] = false := by decide
 
--- A fabricated later due date cannot erase the third job's delay.
-example : ¬RowOk jobs (makeRow 2 2 0 2 0) := by
-  unfold RowOk
-  decide
+-- The third job cannot start with job zero, although the total tardiness is at most one.
+example : check jobs [0, 1, 0] = false := by decide
 
--- The next job must carry forward the previous job's charge.
-example : ¬Compatible [] (makeRow 0 2 0 1 0) (makeRow 1 1 1 1 0) := by
-  unfold Compatible
-  decide
+-- A third job two units late exceeds the bound.
+example : check jobs [0, 0, 2] = false := by decide
+
+-- Two jobs one unit late each exceed the bound together.
+example : check jobs [0, 1, 1] = false := by decide
+
+-- Every job needs a start time.
+example : check jobs [0, 0] = false := by decide
 
 -- The precedence list must include transitive pairs and must not fork.
-example : ¬Shape [(0, 1), (1, 2)] 3 ∧ ¬Shape [(0, 1), (0, 2)] 3 := by
-  simp [Shape, Direct]
+example : chains [(0, 1), (1, 2), (0, 2)] [0, 1, 2] = true ∧
+    chains [(0, 1), (1, 2)] [0, 1, 2] = false ∧ chains [(0, 1), (0, 2)] [0, 1, 2] = false := by
+  decide
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness
