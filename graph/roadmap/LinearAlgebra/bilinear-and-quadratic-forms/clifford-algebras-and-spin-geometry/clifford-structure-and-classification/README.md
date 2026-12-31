@@ -21,6 +21,10 @@ Multivector grade projection via the exterior-algebra isomorphism, volume elemen
 - [Hopf and Bott classes from graded Clifford modules](clifford-classes-of-hopf-and-bott-generators.md)
 - [Atiyah–Bott–Shapiro isomorphisms for spheres](clifford-difference-ring-isomorphisms.md)
 - [Collapse of the Clifford algebra to the exterior algebra when Q vanishes](degenerate-clifford-collapse-to-exterior-algebra.md)
+- [Basis of ordered monomials of the Clifford algebra of a free module](basis-of-ordered-monomials.md)
+- [Even Clifford algebra of a nonsingular ternary quadratic form](even-clifford-algebra-of-a-ternary-form.md)
+- [Ternary quadratic forms with isomorphic even Clifford algebras](ternary-forms-with-isomorphic-even-clifford-algebras.md)
+- [Spinor module of a hyperbolic quadratic space on the exterior algebra](spinor-module-of-a-hyperbolic-space.md)
 
 ## Related topics
 
