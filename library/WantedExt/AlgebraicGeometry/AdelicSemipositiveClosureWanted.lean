@@ -15,7 +15,7 @@ public import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 # Hermitian degree and semipositive completion construction requests
 
 The requests include assembling archimedean points from prescribed places and classifying model
-curves. On finite horizontal curves they ask for integral sections with finite cokernel and for
+curves. On finite horizontal curves they ask for
 independence of the horizontal degree from the chosen section. For schemes proper over a field,
 they ask that the cohomology of a line bundle and of the structure sheaf be finite-dimensional
 in degrees 0 and 1.
@@ -33,21 +33,6 @@ claimed here.
 set_option autoImplicit false
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.HermitianModels
-
-open CategoryTheory _root_.AlgebraicGeometry
-open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
-open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
-open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
-open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
-open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
-
-/-- Finite horizontal line modules have an actual integral section and finite cokernel. -/
-public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
-    (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
-
-end WantedExt.AlgebraicGeometry.HermitianModels
-
 namespace WantedExt.AlgebraicGeometry.AdelicSemipositiveClosures
 
 open CategoryTheory _root_.AlgebraicGeometry
@@ -59,11 +44,6 @@ open MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
 
 variable {K : Type} [Field K] {A : AdelicField K} {X : Over (Spec (.of K))}
   {L M : X.left.Modules} (G : GroundBase (K := K)) (B : EffectiveBoundary A X)
-
-/-- Strongly nef model limits satisfy the source's auxiliary-line nef definition. -/
-public theorem_wanted stronglyNefNef (m : FixedGaugeAdelicMetric (L := L) B)
-    (H : IsStronglyNef G B m) :
-    IsNef G B m
 
 /-- Strongly nef model limits are isometric differences with the trivial strongly nef line. -/
 public theorem_wanted stronglyNefIntegrable (m : FixedGaugeAdelicMetric (L := L) B)

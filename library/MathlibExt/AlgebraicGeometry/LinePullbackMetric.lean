@@ -90,7 +90,8 @@ private theorem exists_pullbackNorm (p : Point K Y) :
   change ‖c (F.comparison p (a ⊗ₜ b r))‖ * w = ‖a‖ * (N.fibreNorm q).norm (b r)
   rw [hc, norm_mul, F.isometry, hb, mul_comm ‖r‖, mul_assoc]
 
-private abbrev points (K : Type) [NormedField K] {X : Over (Spec (.of K))} (U : X.left.Opens) :=
+/-- The valued points of `X` whose underlying scheme point lies in the open subset `U`. -/
+public abbrev points (K : Type) [NormedField K] {X : Over (Spec (.of K))} (U : X.left.Opens) :=
   {p : Point K X // p.schemePoint ∈ U}
 
 private theorem continuous_mapPoint (f : Y ⟶ X) : Continuous (mapPoint K Y f) := by
@@ -133,7 +134,10 @@ private theorem norm_restrict (n : ∀ p : Point K X, FibreNorm K X L p)
 
 -- A section with continuous, nowhere zero norm determines the norm of any section
 -- locally: divide their coefficients in a common algebraic frame.
-private theorem continuous_of_nonvanishing (hL : IsLineBundle L)
+/-- For norms on the completed fibres of a line bundle at all valued points, if every point of the
+scheme has an open neighbourhood with a section whose norm is continuous and nowhere zero, then the
+norm of every section over an open subset is continuous. -/
+public theorem continuous_of_nonvanishing (hL : IsLineBundle L)
     (n : ∀ p : Point K X, FibreNorm K X L p)
     (loc : ∀ x : X.left, ∃ (W : X.left.Opens) (_ : x ∈ W) (u : Γ(L, W)),
       Continuous (fun p : points K W ↦ (n p.val).norm (evaluateSection K X L u p.val p.property)) ∧

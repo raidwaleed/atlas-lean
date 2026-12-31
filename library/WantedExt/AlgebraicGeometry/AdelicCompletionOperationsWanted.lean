@@ -42,18 +42,10 @@ open MathlibExt.AlgebraicGeometry.AdelicCompletionOperations
 variable {K : Type} [Field K] (A : AdelicField K) (X : Over (Spec (.of K)))
   (L M : X.left.Modules) (B : EffectiveBoundary A X)
 
-/-- Native tensor fibres retain every original algebraic local-section germ. -/
-public def_wanted allPlaceTensor (hL : IsLineBundle L) (hM : IsLineBundle M) :
-    AllPlaceTensor (A := A) (X := X) (L := L) (M := M)
-
 /-- Tensor model refinements produce a class in the same boundary completion. -/
 public def_wanted tensor (F : AllPlaceTensor (A := A) (X := X) (L := L) (M := M))
     (m : FixedGaugeAdelicMetric (L := L) B) (n : FixedGaugeAdelicMetric (L := M) B) :
     TensorResult B F m n
-
-/-- Power norms and rational model denominators are retained on the same quotient. -/
-public def_wanted power (m : FixedGaugeAdelicMetric (L := L) B) (r : ℕ)
-    (F : AllPlacePower (A := A) (X := X) (L := L) r) : PowerResult B m r F
 
 /-- Boundary domination preserves Cauchy convergence under the actual scheme pullback. -/
 public def_wanted pullback {Y : Over (Spec (.of K))} (f : Y ⟶ X)
