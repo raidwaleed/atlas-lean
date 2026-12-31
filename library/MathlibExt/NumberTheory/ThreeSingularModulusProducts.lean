@@ -21,6 +21,18 @@ private lemma remStep (f g h a : ℤ[X]) (s c : ℤ) (m n k d : ℕ)
     resultant_C_mul_left,resultant_comm h g m n]
   conv_lhs => enter [2,2]; rw [deg,resultant_add_right_deg _ _ _ _ _ hh]
   ring
+/-- One Euclidean division step for the resultant of integer polynomials. Suppose
+`s * f = c * h + g * a` with `s ≠ 0`, where `g`, `h`, `a` have degrees at most `n`, `k`, `e`, and
+let `m = e + n = k + d`. If `l` is the coefficient of `X ^ n` in `g`, `r` is the resultant of `g`
+and `h` in degrees `n`, `k`, and `s ^ n * v = c ^ n * (-1) ^ (m * n) * l ^ d * r`, then `v` is the
+resultant of `f` and `g` in degrees `m`, `n`. -/
+private lemma resultant_eq_of_division {f g h a : ℤ[X]} {s c l r v : ℤ} {m n k : ℕ} (e d : ℕ)
+    (eq : C s * f = C c * h + g * a) (lc : g.coeff n = l) (hr : resultant g h n k = r)
+    (ha : a.natDegree ≤ e) (hg : g.natDegree ≤ n) (hh : h.natDegree ≤ k) (hs : s ≠ 0)
+    (hv : s ^ n * v = c ^ n * (-1) ^ (m * n) * l ^ d * r)
+    (he : m = e + n := by rfl) (hd : m = k + d := by rfl) : resultant f g m n = v := by
+  refine mul_left_cancel₀ (pow_ne_zero n hs) ?_
+  rw [remStep f g h a s c m n k d hd (by omega) hg hh eq, lc, hr, hv]
 /-- The Hilbert class polynomial of discriminant $-47$. -/
 public noncomputable def gzQuintic47 : ℤ[X] :=
   X ^ 5 + C (2257834125) * X ^ 4 + C (-9987963828125) * X ^ 3 + C (5115161850595703125) * X
@@ -61,9 +73,6 @@ private noncomputable def gz47x79rem4 : ℤ[X]  :=
 private noncomputable def gz47x79quo4 : ℤ[X]  :=
   C (-1571736471421171060676641548960216780931195100604) * X + C
       (5622789588333392569461219647343264201517134709182133)
-private lemma gz47x79rem4Last :
-    resultant gz47x79rem3 gz47x79rem4 1 0=-1 := by
-  unfold gz47x79rem4; rw [resultant_C_right]; norm_num
 private lemma gz47x79Step2_1 :
     resultant gz47x79rem2 gz47x79rem3 2 1 =
         -2107423455335039532391231209643959079381681129081907793603862035635856 := by
@@ -72,17 +81,10 @@ private lemma gz47x79Step2_1 :
       gz47x79rem3 * gz47x79quo4 := by
     unfold gz47x79rem2 gz47x79rem3 gz47x79quo4 gz47x79rem4
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz47x79quo4.natDegree+1≤2 := by
-    have l : gz47x79quo4.natDegree≤1 := by
-      unfold gz47x79quo4; compute_degree!
-    omega
-  have z := remStep gz47x79rem2 gz47x79rem3 gz47x79rem4 gz47x79quo4
-      104327225793851389052273837329
-      2107423455335039532391231209643959079381681129081907793603862035635856 2 1 0 2 rfl hd
-    (by unfold gz47x79rem3; compute_degree!) (by unfold gz47x79rem4; compute_degree!) eq
-  have lc : gz47x79rem3.coeff 1=322997253539177 := by
-    unfold gz47x79rem3; simp [coeff_X]
-  rw [lc,gz47x79rem4Last] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := 322997253539177) 1 2 eq
+    (by unfold gz47x79rem3; simp [coeff_X]) ((resultant_C_zero_right ..).trans (pow_one _))
+    (by unfold gz47x79quo4; compute_degree!) (by unfold gz47x79rem3; compute_degree!)
+    (by unfold gz47x79rem4; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x79Step3_2 :
     resultant gz47x79rem1 gz47x79rem2 3 2 = -((((67537892479 * 10 ^ 35 +
         65791512051634955834411987605664225) * 10 ^ 35 + 55895122626643940679413929772578238) *
@@ -94,17 +96,10 @@ private lemma gz47x79Step3_2 :
       gz47x79rem3 + gz47x79rem2 * gz47x79quo3 := by
     unfold gz47x79rem1 gz47x79rem2 gz47x79quo3 gz47x79rem3
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x79quo3.natDegree+2≤3 := by
-    have l : gz47x79quo3.natDegree≤1 := by
-      unfold gz47x79quo3; compute_degree!
-    omega
-  have z := remStep gz47x79rem1 gz47x79rem2 gz47x79rem3 gz47x79quo3
-      23678915228483590251586867524089427858221136281819188692178225119504
-      275472816170768176967598762713599084389381707248342621550984526140252177479 3 2 1 2 rfl hd
-    (by unfold gz47x79rem2; compute_degree!) (by unfold gz47x79rem3; compute_degree!) eq
-  have lc : gz47x79rem2.coeff 2=-4866098563375344358026517036764252 := by
-    unfold gz47x79rem2; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x79Step2_1] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -4866098563375344358026517036764252) 1 2 eq
+    (by unfold gz47x79rem2; simp [coeff_X_pow,coeff_X]) gz47x79Step2_1
+    (by unfold gz47x79quo3; compute_degree!) (by unfold gz47x79rem2; compute_degree!)
+    (by unfold gz47x79rem3; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x79Step4_3 :
     resultant gz47x79rem0 gz47x79rem1 4 3 = -((((118999243959536094526624022974 * 10 ^ 35 +
         88643537128241421316812659023639447) * 10 ^ 35 + 38187823181109916443440608049380830) *
@@ -114,16 +109,10 @@ private lemma gz47x79Step4_3 :
       (1021369246030847789450498882925) * gz47x79rem2 + gz47x79rem1 * gz47x79quo2 := by
     unfold gz47x79rem0 gz47x79rem1 gz47x79quo2 gz47x79rem2
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x79quo2.natDegree+3≤4 := by
-    have l : gz47x79quo2.natDegree≤1 := by
-      unfold gz47x79quo2; compute_degree!
-    omega
-  have z := remStep gz47x79rem0 gz47x79rem1 gz47x79rem2 gz47x79quo2
-      7336194208192687997262088570826178689 1021369246030847789450498882925 4 3 2 2 rfl hd
-    (by unfold gz47x79rem1; compute_degree!) (by unfold gz47x79rem2; compute_degree!) eq
-  have lc : gz47x79rem1.coeff 3=-25552324444737884389 := by
-    unfold gz47x79rem1; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x79Step3_2] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -25552324444737884389) 1 2 eq
+    (by unfold gz47x79rem1; simp [coeff_X_pow,coeff_X]) gz47x79Step3_2
+    (by unfold gz47x79quo2; compute_degree!) (by unfold gz47x79rem1; compute_degree!)
+    (by unfold gz47x79rem2; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x79Step5_4 :
     resultant gzQuintic79 gz47x79rem0 5 4 = -((((23769158316971 * 10 ^ 35 +
         87728451169633112934030949549661617) * 10 ^ 35 + 26342144353595885780502993258811973) *
@@ -133,16 +122,10 @@ private lemma gz47x79Step5_4 :
       gz47x79quo1 := by
     unfold gzQuintic79 gz47x79rem0 gz47x79quo1 gz47x79rem1
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x79quo1.natDegree+4≤5 := by
-    have l : gz47x79quo1.natDegree≤1 := by
-      unfold gz47x79quo1; compute_degree!
-    omega
-  have z := remStep gzQuintic79 gz47x79rem0 gz47x79rem1 gz47x79quo1 683783014070025 15896669
-      5 4 3 2 rfl hd
-    (by unfold gz47x79rem0; compute_degree!) (by unfold gz47x79rem1; compute_degree!) eq
-  have lc : gz47x79rem0.coeff 4=-26149245 := by
-    unfold gz47x79rem0; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x79Step4_3] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -26149245) 1 2 eq
+    (by unfold gz47x79rem0; simp [coeff_X_pow,coeff_X]) gz47x79Step4_3
+    (by unfold gz47x79quo1; compute_degree!) (by unfold gz47x79rem0; compute_degree!)
+    (by unfold gz47x79rem1; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x79Step5_5 :
     resultant gzQuintic47 gzQuintic79 5 5 = (((((83 * 10 ^ 35 +
         3579619971411509873583157186773326) * 10 ^ 35 + 29652868425320222236831911867846725) *
@@ -152,15 +135,10 @@ private lemma gz47x79Step5_5 :
   have eq : C (1:ℤ) * gzQuintic47 = C (51127) * gz47x79rem0+gzQuintic79*gz47x79quo0 := by
     unfold gzQuintic47 gzQuintic79 gz47x79quo0 gz47x79rem0
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz47x79quo0.natDegree+5≤5 := by
-    have l : gz47x79quo0.natDegree≤0 := by
-      unfold gz47x79quo0; compute_degree!
-    omega
-  have z := remStep gzQuintic47 gzQuintic79 gz47x79rem0 gz47x79quo0 1 51127 5 5 4 1 rfl hd
-    (by unfold gzQuintic79; compute_degree!) (by unfold gz47x79rem0; compute_degree!) eq
-  have lc : gzQuintic79.coeff 5=1 := by
-    unfold gzQuintic79; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x79Step5_4] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := 1) 0 1 eq
+    (by unfold gzQuintic79; simp [coeff_X_pow,coeff_X]) gz47x79Step5_4
+    (by unfold gz47x79quo0; compute_degree!) (by unfold gzQuintic79; compute_degree!)
+    (by unfold gz47x79rem0; compute_degree!) (by norm_num) (by norm_num)
 private lemma result47x79 :
     resultant gzQuintic47 gzQuintic79 5 5 =
     29^11 * 41^9 * 43^8 * 47^4 * 107^4 * 109^4 * 113^2 * 127^3 * 137^3 * 139^2 * 193^3 *
@@ -192,9 +170,6 @@ private noncomputable def gz47x103rem4 : ℤ[X]  :=
 private noncomputable def gz47x103quo4 : ℤ[X]  :=
   C (48847422368256920952918532425239746780152) * X + C
       (108335075571327860604847256254828378872897775)
-private lemma gz47x103rem4Last :
-    resultant gz47x103rem3 gz47x103rem4 1 0=-1 := by
-  unfold gz47x103rem4; rw [resultant_C_right]; norm_num
 private lemma gz47x103Step2_1 :
     resultant gz47x103rem2 gz47x103rem3 2 1 =
         -221122568993117756339929503742308165189955794354412448490703125 := by
@@ -203,17 +178,10 @@ private lemma gz47x103Step2_1 :
       gz47x103rem3 * gz47x103quo4 := by
     unfold gz47x103rem2 gz47x103rem3 gz47x103quo4 gz47x103rem4
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz47x103quo4.natDegree+1≤2 := by
-    have l : gz47x103quo4.natDegree≤1 := by
-      unfold gz47x103quo4; compute_degree!
-    omega
-  have z := remStep gz47x103rem2 gz47x103rem3 gz47x103rem4 gz47x103quo4
-      905247431718927654972222485056
-      221122568993117756339929503742308165189955794354412448490703125 2 1 0 2 rfl hd
-    (by unfold gz47x103rem3; compute_degree!) (by unfold gz47x103rem4; compute_degree!) eq
-  have lc : gz47x103rem3.coeff 1=-951444917858584 := by
-    unfold gz47x103rem3; simp [coeff_X]
-  rw [lc,gz47x103rem4Last] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -951444917858584) 1 2 eq
+    (by unfold gz47x103rem3; simp [coeff_X]) ((resultant_C_zero_right ..).trans (pow_one _))
+    (by unfold gz47x103quo4; compute_degree!) (by unfold gz47x103rem3; compute_degree!)
+    (by unfold gz47x103rem4; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x103Step3_2 :
     resultant gz47x103rem1 gz47x103rem2 3 2 = -(((245430990583468039358 * 10 ^ 35 +
         38731592640590664040747598425546736) * 10 ^ 35 + 1664476481319140972655413005723264) *
@@ -223,17 +191,10 @@ private lemma gz47x103Step3_2 :
       * gz47x103quo3 := by
     unfold gz47x103rem1 gz47x103rem2 gz47x103quo3 gz47x103rem3
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x103quo3.natDegree+2≤3 := by
-    have l : gz47x103quo3.natDegree≤1 := by
-      unfold gz47x103quo3; compute_degree!
-    omega
-  have z := remStep gz47x103rem1 gz47x103rem2 gz47x103rem3 gz47x103quo3
-      2635821531680128664549372977784265650996996828799609
-      1710433386688587928825588750606339022619984918134057180000 3 2 1 2 rfl hd
-    (by unfold gz47x103rem2; compute_degree!) (by unfold gz47x103rem3; compute_degree!) eq
-  have lc : gz47x103rem2.coeff 2=-51340252547880290540612853 := by
-    unfold gz47x103rem2; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x103Step2_1] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -51340252547880290540612853) 1 2 eq
+    (by unfold gz47x103rem2; simp [coeff_X_pow,coeff_X]) gz47x103Step2_1
+    (by unfold gz47x103quo3; compute_degree!) (by unfold gz47x103rem2; compute_degree!)
+    (by unfold gz47x103rem3; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x103Step4_3 :
     resultant gz47x103rem0 gz47x103rem1 4 3 = -((((1954423893016666885084 * 10 ^ 35 +
         19072893454530105710313236901068769) * 10 ^ 35 + 21254420046760656292507792436601381) *
@@ -243,16 +204,10 @@ private lemma gz47x103Step4_3 :
       (9698111695632512819443238712421875) * gz47x103rem2 + gz47x103rem1 * gz47x103quo2 := by
     unfold gz47x103rem0 gz47x103rem1 gz47x103quo2 gz47x103rem2
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x103quo2.natDegree+3≤4 := by
-    have l : gz47x103quo2.natDegree≤1 := by
-      unfold gz47x103quo2; compute_degree!
-    omega
-  have z := remStep gz47x103rem0 gz47x103rem1 gz47x103rem2 gz47x103quo2
-      2140504211575561228622331147558841 9698111695632512819443238712421875 4 3 2 2 rfl hd
-    (by unfold gz47x103rem1; compute_degree!) (by unfold gz47x103rem2; compute_degree!) eq
-  have lc : gz47x103rem1.coeff 3=-92531166891497942 := by
-    unfold gz47x103rem1; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x103Step3_2] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -92531166891497942) 1 2 eq
+    (by unfold gz47x103rem1; simp [coeff_X_pow,coeff_X]) gz47x103Step3_2
+    (by unfold gz47x103quo2; compute_degree!) (by unfold gz47x103rem1; compute_degree!)
+    (by unfold gz47x103rem2; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x103Step5_4 :
     resultant gzQuintic103 gz47x103rem0 5 4 = -((((5134818035785474697992369 * 10 ^ 35 +
         69149069520906182624952026505216093) * 10 ^ 35 + 5913508981547468632207813306567741) *
@@ -262,16 +217,10 @@ private lemma gz47x103Step5_4 :
       gz47x103rem0 * gz47x103quo1 := by
     unfold gzQuintic103 gz47x103rem0 gz47x103quo1 gz47x103rem1
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz47x103quo1.natDegree+4≤5 := by
-    have l : gz47x103quo1.natDegree≤1 := by
-      unfold gz47x103quo1; compute_degree!
-    omega
-  have z := remStep gzQuintic103 gz47x103rem0 gz47x103rem1 gz47x103quo1 506595076049952
-      454568984375 5 4 3 2 rfl hd
-    (by unfold gz47x103rem0; compute_degree!) (by unfold gz47x103rem1; compute_degree!) eq
-  have lc : gz47x103rem0.coeff 4=-63661296 := by
-    unfold gz47x103rem0; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x103Step4_3] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -63661296) 1 2 eq
+    (by unfold gz47x103rem0; simp [coeff_X_pow,coeff_X]) gz47x103Step4_3
+    (by unfold gz47x103quo1; compute_degree!) (by unfold gz47x103rem0; compute_degree!)
+    (by unfold gz47x103rem1; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz47x103Step5_5 :
     resultant gzQuintic47 gzQuintic103 5 5 = (((((84258995082690326136 * 10 ^ 35 +
         99200195574615216850778143544988751) * 10 ^ 35 + 69723345147030353096785317747950118) *
@@ -281,15 +230,10 @@ private lemma gz47x103Step5_5 :
   have eq : C (1:ℤ) * gzQuintic47 = C (1104125) * gz47x103rem0+gzQuintic103*gz47x103quo0 := by
     unfold gzQuintic47 gzQuintic103 gz47x103quo0 gz47x103rem0
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz47x103quo0.natDegree+5≤5 := by
-    have l : gz47x103quo0.natDegree≤0 := by
-      unfold gz47x103quo0; compute_degree!
-    omega
-  have z := remStep gzQuintic47 gzQuintic103 gz47x103rem0 gz47x103quo0 1 1104125 5 5 4 1 rfl hd
-    (by unfold gzQuintic103; compute_degree!) (by unfold gz47x103rem0; compute_degree!) eq
-  have lc : gzQuintic103.coeff 5=1 := by
-    unfold gzQuintic103; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz47x103Step5_4] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := 1) 0 1 eq
+    (by unfold gzQuintic103; simp [coeff_X_pow,coeff_X]) gz47x103Step5_4
+    (by unfold gz47x103quo0; compute_degree!) (by unfold gzQuintic103; compute_degree!)
+    (by unfold gz47x103rem0; compute_degree!) (by norm_num) (by norm_num)
 private lemma result47x103 :
     resultant gzQuintic47 gzQuintic103 5 5 =
     5^79 * 11^30 * 31^10 * 43^6 * 47^4 * 67^4 * 73^5 * 109^2 * 113^4 * 127^3 * 151^4 * 199^2
@@ -320,9 +264,6 @@ private noncomputable def gz79x103rem4 : ℤ[X]  :=
 private noncomputable def gz79x103quo4 : ℤ[X]  :=
   C (16042947224389913496520617809598574004616167) * X + C
       (37724573985780714670811287275630378526703703141)
-private lemma gz79x103rem4Last :
-    resultant gz79x103rem3 gz79x103rem4 1 0=-1 := by
-  unfold gz79x103rem4; rw [resultant_C_right]; norm_num
 private lemma gz79x103Step2_1 :
     resultant gz79x103rem2 gz79x103rem3 2 1 =
         -104933342825214797985341877807295077399968241965973120415445438319 := by
@@ -331,17 +272,10 @@ private lemma gz79x103Step2_1 :
       gz79x103rem3 * gz79x103quo4 := by
     unfold gz79x103rem2 gz79x103rem3 gz79x103quo4 gz79x103rem4
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz79x103quo4.natDegree+1≤2 := by
-    have l : gz79x103quo4.natDegree≤1 := by
-      unfold gz79x103quo4; compute_degree!
-    omega
-  have z := remStep gz79x103rem2 gz79x103rem3 gz79x103rem4 gz79x103quo4
-      1865303442759631090342337110201
-      104933342825214797985341877807295077399968241965973120415445438319 2 1 0 2 rfl hd
-    (by unfold gz79x103rem3; compute_degree!) (by unfold gz79x103rem4; compute_degree!) eq
-  have lc : gz79x103rem3.coeff 1=-1365761122143851 := by
-    unfold gz79x103rem3; simp [coeff_X]
-  rw [lc,gz79x103rem4Last] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -1365761122143851) 1 2 eq
+    (by unfold gz79x103rem3; simp [coeff_X]) ((resultant_C_zero_right ..).trans (pow_one _))
+    (by unfold gz79x103quo4; compute_degree!) (by unfold gz79x103rem3; compute_degree!)
+    (by unfold gz79x103rem4; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz79x103Step3_2 :
     resultant gz79x103rem1 gz79x103rem2 3 2 = -(((2397605393990380398649075623142616 * 10 ^
         35 + 98785704951899441457579656149634) * 10 ^ 35 + 20566158024936779635086727927985852)
@@ -351,17 +285,10 @@ private lemma gz79x103Step3_2 :
       gz79x103rem2 * gz79x103quo3 := by
     unfold gz79x103rem1 gz79x103rem2 gz79x103quo3 gz79x103rem3
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz79x103quo3.natDegree+2≤3 := by
-    have l : gz79x103quo3.natDegree≤1 := by
-      unfold gz79x103quo3; compute_degree!
-    omega
-  have z := remStep gz79x103rem1 gz79x103rem2 gz79x103rem3 gz79x103quo3
-      137980850592214521570392385862620094825378188546522164089
-      56148933068876147778516152546161840851536346472732872843453175488 3 2 1 2 rfl hd
-    (by unfold gz79x103rem2; compute_degree!) (by unfold gz79x103rem3; compute_degree!) eq
-  have lc : gz79x103rem2.coeff 2=-11746525043271925939711225717 := by
-    unfold gz79x103rem2; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz79x103Step2_1] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -11746525043271925939711225717) 1 2 eq
+    (by unfold gz79x103rem2; simp [coeff_X_pow,coeff_X]) gz79x103Step2_1
+    (by unfold gz79x103quo3; compute_degree!) (by unfold gz79x103rem2; compute_degree!)
+    (by unfold gz79x103rem3; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz79x103Step4_3 :
     resultant gz79x103rem0 gz79x103rem1 4 3 = -((((6133693033639792467939102486086 * 10 ^ 35
         + 49871206397680942843407697735716462) * 10 ^ 35 + 15910640198297758061495444295926168)
@@ -371,16 +298,10 @@ private lemma gz79x103Step4_3 :
       (45634326326737450266409902083775825) * gz79x103rem2 + gz79x103rem1 * gz79x103quo2 := by
     unfold gz79x103rem0 gz79x103rem1 gz79x103quo2 gz79x103rem2
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz79x103quo2.natDegree+3≤4 := by
-    have l : gz79x103quo2.natDegree≤1 := by
-      unfold gz79x103quo2; compute_degree!
-    omega
-  have z := remStep gz79x103rem0 gz79x103rem1 gz79x103rem2 gz79x103quo2
-      609488197713856324878969183616361536 45634326326737450266409902083775825 4 3 2 2 rfl hd
-    (by unfold gz79x103rem1; compute_degree!) (by unfold gz79x103rem2; compute_degree!) eq
-  have lc : gz79x103rem1.coeff 3=-780697250996733256 := by
-    unfold gz79x103rem1; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz79x103Step3_2] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -780697250996733256) 1 2 eq
+    (by unfold gz79x103rem1; simp [coeff_X_pow,coeff_X]) gz79x103Step3_2
+    (by unfold gz79x103quo2; compute_degree!) (by unfold gz79x103rem1; compute_degree!)
+    (by unfold gz79x103rem2; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz79x103Step5_4 :
     resultant gzQuintic103 gz79x103rem0 5 4 = -(((((33 * 10 ^ 35 +
         97175206524745866157124426348262761) * 10 ^ 35 + 8164440824967435044921531336954558) *
@@ -391,16 +312,10 @@ private lemma gz79x103Step5_4 :
       gz79x103rem0 * gz79x103quo1 := by
     unfold gzQuintic103 gz79x103rem0 gz79x103quo1 gz79x103rem1
     simp only [map_neg, map_ofNat]; ring
-  have hd : gz79x103quo1.natDegree+4≤5 := by
-    have l : gz79x103quo1.natDegree≤1 := by
-      unfold gz79x103quo1; compute_degree!
-    omega
-  have z := remStep gzQuintic103 gz79x103rem0 gz79x103rem1 gz79x103quo1 45019336026025
-      474130934001 5 4 3 2 rfl hd
-    (by unfold gz79x103rem0; compute_degree!) (by unfold gz79x103rem1; compute_degree!) eq
-  have lc : gz79x103rem0.coeff 4=-6709645 := by
-    unfold gz79x103rem0; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz79x103Step4_3] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := -6709645) 1 2 eq
+    (by unfold gz79x103rem0; simp [coeff_X_pow,coeff_X]) gz79x103Step4_3
+    (by unfold gz79x103quo1; compute_degree!) (by unfold gz79x103rem0; compute_degree!)
+    (by unfold gz79x103rem1; compute_degree!) (by norm_num) (by norm_num)
 private lemma gz79x103Step5_5 :
     resultant gzQuintic79 gzQuintic103 5 5 = ((((((38 * 10 ^ 35 +
         93938482468424558964418721758579845) * 10 ^ 35 + 4580343681628325498967240122382103) *
@@ -410,15 +325,10 @@ private lemma gz79x103Step5_5 :
   have eq : C (1:ℤ) * gzQuintic79 = C (10276713) * gz79x103rem0+gzQuintic103*gz79x103quo0 := by
     unfold gzQuintic79 gzQuintic103 gz79x103quo0 gz79x103rem0
     simp only [map_neg, map_ofNat, map_one]; ring
-  have hd : gz79x103quo0.natDegree+5≤5 := by
-    have l : gz79x103quo0.natDegree≤0 := by
-      unfold gz79x103quo0; compute_degree!
-    omega
-  have z := remStep gzQuintic79 gzQuintic103 gz79x103rem0 gz79x103quo0 1 10276713 5 5 4 1 rfl hd
-    (by unfold gzQuintic103; compute_degree!) (by unfold gz79x103rem0; compute_degree!) eq
-  have lc : gzQuintic103.coeff 5=1 := by
-    unfold gzQuintic103; simp [coeff_X_pow,coeff_X]
-  rw [lc,gz79x103Step5_4] at z; norm_num at z ⊢; omega
+  exact resultant_eq_of_division (l := 1) 0 1 eq
+    (by unfold gzQuintic103; simp [coeff_X_pow,coeff_X]) gz79x103Step5_4
+    (by unfold gz79x103quo0; compute_degree!) (by unfold gzQuintic103; compute_degree!)
+    (by unfold gz79x103rem0; compute_degree!) (by norm_num) (by norm_num)
 private lemma result79x103 :
     resultant gzQuintic79 gzQuintic103 5 5 =
     3^171 * 37^9 * 43^6 * 47^7 * 53^4 * 71^4 * 109^2 * 113^2 * 127^5 * 157^3 * 173^4 * 191^4
