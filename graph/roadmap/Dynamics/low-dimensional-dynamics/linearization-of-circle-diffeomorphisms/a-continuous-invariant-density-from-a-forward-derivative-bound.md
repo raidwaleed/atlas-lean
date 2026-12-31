@@ -54,7 +54,7 @@ $e^{\psi+c}$, with $c$ chosen to give integral one.
 
 ## Related topics
 
-- [Positive circle velocities from sampled flow maps](../../../Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/positive-circle-velocities-from-sampled-flow-maps.md)
+- [Optimal positive speed profile for one sampled circle flow](../../../Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/optimal-positive-speed-profile-for-one-sampled-circle-flow.md)
   uses a derivative bound over all integer iterates, rather than just the forward ones, to
   characterize time-one maps of positive velocities.
 
