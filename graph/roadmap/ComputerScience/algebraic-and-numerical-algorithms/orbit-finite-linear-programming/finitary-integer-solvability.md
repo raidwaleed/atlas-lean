@@ -20,6 +20,10 @@ For definiteness this page uses the following encoding. Number atoms and list po
 
 For each pair of indices $j,k$, check coverage as follows. Record the cross-tuple equalities as the set of pairs of positions $(r,s)$ with $a_r=b_s$. Enumerate all partial matchings between the two sets of positions, meaning sets of pairs in which no position on either side occurs twice. Include the empty matching. Identify two matchings exactly when applying a listed row permutation to the first positions and a listed column permutation to the second positions carries one matching to the other. Require exactly one product representative for each resulting class. Malformed strings count as negative instances.
 
+## Remarks
+
+In particular, the run-to-solution direction needs justification for non-edges in (49).
+
 ## Depends on
 
 - [Orbit-finite systems of linear inequalities](orbit-finite-systems-of-linear-inequalities.md)
@@ -31,10 +35,8 @@ For each pair of indices $j,k$, check coverage as follows. Record the cross-tupl
 - [Counter machines with simultaneous updates and zero tests](simultaneous-counter-instructions.md)
 - [Undecidability of reachability for simultaneous zero-test instructions](undecidability-of-reachability-for-simultaneous-zero-test-instructions.md)
 - [The degree constraints on atoms give a path and disjoint cycles](degree-constraints-on-atoms.md)
-
-## Expansion
-
-Complete the reduction in §9. The system must enforce nonnegativity by inequalities, assign one instruction to each internal path vertex and encode each counter on an edge by a sum of indicators indexed by a third distinct atom. Specify the endpoint constraints and the update equations. Supply a zero-test constraint that works on edges without excluding non-edges, and establish both directions of the run correspondence in Lemma 68, including the one-edge path for an empty run. In particular, the run-to-solution direction needs justification for non-edges in (49).
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
