@@ -11,6 +11,7 @@ module
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import MathlibExt.RingTheory.DiscreteValuationRing.LocalizationAway
 
@@ -21,7 +22,8 @@ Let `R` be a domain with fraction field `K` and let `f : X ⟶ Spec R` be flat. 
 `X_K = X ×_{Spec R} Spec K`, with its projection `X_K ⟶ X`, is scheme-theoretically dense in `X`:
 the projection is scheme-theoretically dominant, so it is injective on sections over every open of
 `X`, and it is dominant. Topologically, the fibre of `f` over the generic point of `Spec R` is dense
-in `X`. When `R` is a discrete valuation ring, the projection `X_K ⟶ X` is moreover an open
+in `X`; for this it suffices that `Spec R` be irreducible, a domain being the special case. When
+`R` is a discrete valuation ring, the projection `X_K ⟶ X` is moreover an open
 immersion.
 
 The proof: `Spec K ⟶ Spec R` hits the generic point of the integral scheme `Spec R`, so it is
@@ -35,8 +37,8 @@ of a quasi-compact morphism is preserved by flat base change
   generic point.
 * `AlgebraicGeometry.isSchemeTheoreticallyDominant_pullback_fst_fractionRing`: `X_K ⟶ X` is
   scheme-theoretically dominant.
-* `AlgebraicGeometry.dense_preimage_genericPoint_of_flat`: the fibre of `f` over the generic point
-  of `Spec R` is dense in `X`.
+* `AlgebraicGeometry.dense_preimage_genericPoint_of_flat`: for `Spec R` irreducible, the fibre of
+  `f` over the generic point of `Spec R` is dense in `X` (flat morphisms are generalizing).
 * `AlgebraicGeometry.isOpenImmersion_and_isSchemeTheoreticallyDominant_pullback_fst`: for `R` a
   discrete valuation ring, `X_K ⟶ X` is a scheme-theoretically dominant open immersion (hence
   dominant, and injective on sections over every open: Mathlib's instance for quasi-compact
@@ -62,12 +64,13 @@ namespace AlgebraicGeometry
 
 section FractionRing
 
-variable {R : Type u} [CommRing R] [IsDomain R] (K : Type u) [Field K] [Algebra R K]
+variable {R : Type u} [CommRing R] (K : Type u) [Field K] [Algebra R K]
   [IsFractionRing R K]
 
 /-- For a domain `R` with fraction field `K`, the morphism `Spec K ⟶ Spec R` sends the point of
-`Spec K` to the generic point of `Spec R`. -/
-theorem specMap_algebraMap_fractionRing_apply (y : Spec (CommRingCat.of K)) :
+`Spec K` to the generic point of `Spec R`. (`[IsDomain R]` follows from `[IsFractionRing R K]`; it
+is taken as an instance argument only because the statement's `genericPoint (Spec R)` needs it.) -/
+theorem specMap_algebraMap_fractionRing_apply [IsDomain R] (y : Spec (CommRingCat.of K)) :
     Spec.map (CommRingCat.ofHom (algebraMap R K)) y = genericPoint (Spec (CommRingCat.of R)) := by
   have : IsDomain (CommRingCat.of R) := ‹_›
   rw [genericPoint_eq_bot_of_affine]
@@ -81,8 +84,9 @@ theorem specMap_algebraMap_fractionRing_apply (y : Spec (CommRingCat.of K)) :
   exact Ideal.comap_bot_of_injective _ (IsFractionRing.injective R K)
 
 /-- For a domain `R` with fraction field `K`, the image of `Spec K ⟶ Spec R` is the generic
-point of `Spec R`. -/
-theorem range_specMap_algebraMap_fractionRing :
+point of `Spec R`. (`[IsDomain R]` follows from `[IsFractionRing R K]`; it is taken as an instance
+argument only because the statement's `genericPoint (Spec R)` needs it.) -/
+theorem range_specMap_algebraMap_fractionRing [IsDomain R] :
     Set.range (Spec.map (CommRingCat.ofHom (algebraMap R K))) =
       {genericPoint (Spec (CommRingCat.of R))} := by
   ext x
@@ -93,17 +97,20 @@ theorem range_specMap_algebraMap_fractionRing :
     obtain ⟨y⟩ : Nonempty (Spec (CommRingCat.of K)) := inferInstance
     exact ⟨y, specMap_algebraMap_fractionRing_apply K y⟩
 
-/-- For a domain `R` with fraction field `K`, the morphism `Spec K ⟶ Spec R` is dominant. -/
+/-- For a ring `R` with fraction field `K` (`R` is then a domain), the morphism
+`Spec K ⟶ Spec R` is dominant. -/
 instance isDominant_specMap_algebraMap_fractionRing :
     IsDominant (Spec.map (CommRingCat.ofHom (algebraMap R K))) := by
+  have : IsDomain R := (IsFractionRing.injective R K).isDomain
   have : IsDomain (CommRingCat.of R) := ‹_›
   refine ⟨?_⟩
   rw [DenseRange, range_specMap_algebraMap_fractionRing, Dense, ← Set.eq_univ_iff_forall]
   exact genericPoint_spec _
 
-/-- Let `R` be a domain with fraction field `K` and `f : X ⟶ Spec R` a flat morphism. Then the
-projection `X ×_{Spec R} Spec K ⟶ X` from the generic fibre is scheme-theoretically dominant: its
-kernel ideal sheaf is zero, i.e. its scheme-theoretic image is all of `X`.
+/-- Let `R` be a ring with fraction field `K` (so `R` is a domain) and `f : X ⟶ Spec R` a flat
+morphism. Then the projection `X ×_{Spec R} Spec K ⟶ X` from the generic fibre is
+scheme-theoretically dominant: its kernel ideal sheaf is zero, i.e. its scheme-theoretic image is
+all of `X`.
 
 This is the density step in the argument of B. Conrad, *Minimal models for elliptic curves*,
 Example 2.5, p. 2 ("`R`-flatness forces the `K`-fibers to be dense"), strengthened to
@@ -117,26 +124,29 @@ theorem isSchemeTheoreticallyDominant_pullback_fst_fractionRing {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of R)) [Flat f] :
     IsSchemeTheoreticallyDominant
       (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap R K)))) := by
+  have : IsDomain R := (IsFractionRing.injective R K).isDomain
   have : IsDomain (CommRingCat.of R) := ‹_›
+  have := isDominant_specMap_algebraMap_fractionRing (R := R) K
   have := IsSchemeTheoreticallyDominant.of_isDominant
     (Spec.map (CommRingCat.ofHom (algebraMap R K)))
   exact IsSchemeTheoreticallyDominant.pullbackFst _ _
 
 end FractionRing
 
-/-- Let `R` be a domain and `f : X ⟶ Spec R` a flat morphism. Then the fibre of `f` over the
-generic point of `Spec R` is dense in `X`.
+/-- Let `R` be a ring whose spectrum is irreducible and `f : X ⟶ Spec R` a flat morphism. Then
+the fibre of `f` over the generic point of `Spec R` is dense in `X`: flat morphisms are
+generalizing, so every point of `X` is a specialization of a point over the generic point.
 
 This is the topological form of the density step in the argument of B. Conrad, *Minimal models
-for elliptic curves*, Example 2.5, p. 2 (stated there for `R` a discrete valuation ring; here `R`
-is any domain). -/
-theorem dense_preimage_genericPoint_of_flat {R : Type u} [CommRing R] [IsDomain R]
+for elliptic curves*, Example 2.5, p. 2 (stated there for `R` a discrete valuation ring); that case,
+and more generally the case of a domain `R`, is the special case. -/
+theorem dense_preimage_genericPoint_of_flat {R : Type u} [CommRing R]
+    [IrreducibleSpace (Spec (CommRingCat.of R))]
     {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of R)) [Flat f] :
     Dense (f ⁻¹' {genericPoint (Spec (CommRingCat.of R))}) := by
-  have := isSchemeTheoreticallyDominant_pullback_fst_fractionRing (FractionRing R) f
-  have h := (pullback.fst f
-    (Spec.map (CommRingCat.ofHom (algebraMap R (FractionRing R))))).denseRange
-  rwa [DenseRange, Scheme.Pullback.range_fst, range_specMap_algebraMap_fractionRing] at h
+  intro x
+  obtain ⟨x', hx', hfx'⟩ := Flat.generalizingMap f (genericPoint_specializes (f x))
+  exact closure_mono (Set.singleton_subset_iff.mpr hfx') (specializes_iff_mem_closure.mp hx')
 
 /-- Let `R` be a discrete valuation ring with fraction field `K` and `f : X ⟶ Spec R` a flat
 morphism. Then the projection `X ×_{Spec R} Spec K ⟶ X` from the generic fibre is an open

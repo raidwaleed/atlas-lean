@@ -46,9 +46,14 @@ structure LocalCoefficientFrame (G : CoefficientSheaf (M := M)) (U : Opens M) (r
       coordinates W b ((G.obj.map (homOfLE c).op).hom s) x =
         coordinates V a s ⟨x.val, c x.property⟩
 
-/-- Stalk coordinates evaluate the actual native germ of every local section. -/
+/-- Stalk coordinates evaluate the actual native germ of every local section.
+
+The membership `_hx : x ∈ U` is used by no field (`normalized` quantifies over its own
+`hV : x ∈ V`). It is retained only because the Wanted interface
+`native_local_system_stalk_coordinates` and `StalkMonodromySource.normalized` pass it
+positionally; removing it would change that Wanted statement. -/
 structure LocalStalkCoordinates {G : CoefficientSheaf (M := M)} {U : Opens M} {r : ℕ}
-    (F : LocalCoefficientFrame G U r) (x : M) (hx : x ∈ U) where
+    (F : LocalCoefficientFrame G U r) (x : M) (_hx : x ∈ U) where
   iso : coefficientStalk G x ≃ₗ[ℂ] FiberCoordinates r
   normalized : ∀ (V : Opens M) (a : V ≤ U) (hV : x ∈ V) (s : G.obj.obj (op V)),
     iso ((TopCat.Presheaf.germ (X := TopCat.of M) G.obj V x hV).hom s) = F.coordinates V a s ⟨x, hV⟩

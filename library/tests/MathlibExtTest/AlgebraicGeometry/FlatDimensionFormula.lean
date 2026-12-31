@@ -29,7 +29,7 @@ example (X : Scheme.{0}) (g : X ⟶ Spec (.of ℤ)) [Flat g] [LocallyOfFiniteTyp
   ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain g x hx
 
 /-- The dimension formula for a flat morphism, in unfolded form. -/
-example {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] (x : X) [IsNoetherianRing (Y.presheaf.stalk (f x))]
+example {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] (x : X)
     [IsNoetherianRing (X.presheaf.stalk x)] :
     ringKrullDim (X.presheaf.stalk x) = ringKrullDim (Y.presheaf.stalk (f x)) +
       ringKrullDim (X.presheaf.stalk x ⧸
