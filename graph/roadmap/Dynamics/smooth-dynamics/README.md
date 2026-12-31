@@ -35,6 +35,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 
 - [Normalized planar central configuration](normalized-planar-central-configuration.md)
 - [A normalized planar central configuration has center of mass at the origin](zero-center-of-mass-for-normalized-central-configurations.md)
+- [Similarity classes of planar central configurations and normalized solutions](similarity-classes-of-planar-central-configurations-and-normalized-solutions.md)
 - [The planar six-body finiteness question](six-body-finiteness-question.md)
 
 ## The fold of the zeros of a one-parameter family

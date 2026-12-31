@@ -21,7 +21,11 @@ Compare tuples under a common translation, rotation and positive change of scale
 
 ## Expansion
 
-Relate similarity classes to the [normalized equations](normalized-planar-central-configuration.md), accounting for the remaining choices of orientation of the horizontal line. In that system the [center of mass is zero](zero-center-of-mass-for-normalized-central-configurations.md). A positive answer must cover all positive mass tuples, not only generic ones. A negative answer requires one fixed positive tuple with infinitely many classes.
+- The question itself remains open here. A positive answer must cover all positive mass tuples, not only generic ones. A negative answer requires one fixed positive tuple with infinitely many classes.
+
+## Related results
+
+- [Similarity classes of planar central configurations and normalized solutions](similarity-classes-of-planar-central-configurations-and-normalized-solutions.md): each similarity class contains exactly two [normalized configurations](normalized-planar-central-configuration.md), $q$ and $-q$, which have [center of mass zero](zero-center-of-mass-for-normalized-central-configurations.md); so for fixed masses the question asks whether the normalized equations have finitely many solutions.
 
 ## Background
 
