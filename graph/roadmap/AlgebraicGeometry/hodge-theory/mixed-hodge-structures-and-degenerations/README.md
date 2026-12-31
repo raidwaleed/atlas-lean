@@ -9,6 +9,8 @@ Strictness of morphisms of mixed Hodge structures, Deligne's cohomological mixed
 - [Deligne's mixed Hodge structure on singular complex algebraic varieties](deligne-mhs-on-singular-varieties.md)
 - [Semistable degeneration and Steenbrink's mixed Hodge complex](semistable-degeneration-and-steenbrink-complex.md)
 - [Clemens’s deformation retraction onto the central fibre](clemens-retraction.md)
+- [A radial lift with decaying speed near a crossings divisor](a-radial-lift-with-decaying-speed-near-a-crossings-divisor.md)
+- [Finite length collapse of a compact tube](finite-length-collapse-of-a-compact-tube.md)
 - [Wang sequence for a semistable degeneration](wang-sequence-for-a-semistable-degeneration.md)
 - [Positive loop evaluation for local coefficients](positive-loop-evaluation-for-local-coefficients.md)
 - [The Wang filtration over a circle or a punctured disc](the-wang-filtration-over-a-circle-or-a-punctured-disc.md)
