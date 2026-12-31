@@ -63,16 +63,11 @@ noncomputable def jeb_induceLF {V : Type*} (H : SimpleGraph V) [SimpleGraph.Loca
 theorem jeb_degree_induce_eq_of_neighborSet_subset {V : Type*} (H : SimpleGraph V)
     [SimpleGraph.LocallyFinite H] (s : Set V) (v : s) (hsub : H.neighborSet ↑v ⊆ s) :
     @SimpleGraph.degree _ (H.induce s) v (jeb_induceLF H s v) = H.degree ↑v := by
-  classical
-  have e : ((H.induce s).neighborSet v) ≃ (H.neighborSet ↑v) :=
-    (Set.equivOfEq (H.neighborSet_induce s v)).trans
-      { toFun := fun w => ⟨↑(w : s), w.2⟩
-        invFun := fun w => ⟨⟨↑(w : V), hsub w.2⟩, w.2⟩
-        left_inv := fun w => by ext; rfl
-        right_inv := fun w => by ext; rfl }
-  rw [← @SimpleGraph.card_neighborSet_eq_degree _ (H.induce s) v (jeb_induceLF H s v)]
-  rw [← SimpleGraph.card_neighborSet_eq_degree]
-  exact @Fintype.card_congr _ _ (jeb_induceLF H s v) _ e
+  let := jeb_induceLF H s v
+  symm
+  apply SimpleGraph.Embedding.degree_eq_of_neighborSet_subset_range
+    (f := SimpleGraph.Embedding.induce (G := H) s)
+  exact fun w hw => ⟨⟨w, hsub hw⟩, rfl⟩
 
 theorem jeb_degree_induce_eq {V : Type*} (H : SimpleGraph V) [SimpleGraph.LocallyFinite H]
     (s : Set V) (hsupp : H.support ⊆ s) (v : s) :
@@ -84,15 +79,10 @@ theorem jeb_degree_induce_eq' {V : Type*} (H : SimpleGraph V) [SimpleGraph.Local
     (s : Set V) (v : s) (hsub : H.neighborSet ↑v ⊆ s)
     [inst : Fintype ((H.induce s).neighborSet v)] :
     (H.induce s).degree v = H.degree ↑v := by
-  classical
-  have e : ((H.induce s).neighborSet v) ≃ (H.neighborSet ↑v) :=
-    (Set.equivOfEq (H.neighborSet_induce s v)).trans
-      { toFun := fun w => ⟨↑(w : s), w.2⟩
-        invFun := fun w => ⟨⟨↑(w : V), hsub w.2⟩, w.2⟩
-        left_inv := fun w => by ext; rfl
-        right_inv := fun w => by ext; rfl }
-  rw [← SimpleGraph.card_neighborSet_eq_degree, ← SimpleGraph.card_neighborSet_eq_degree]
-  exact Fintype.card_congr e
+  symm
+  apply SimpleGraph.Embedding.degree_eq_of_neighborSet_subset_range
+    (f := SimpleGraph.Embedding.induce (G := H) s)
+  exact fun w hw => ⟨⟨w, hsub hw⟩, rfl⟩
 
 theorem jeb_neighborSet_subset_component {V : Type*} (G : SimpleGraph V)
     (C : G.ConnectedComponent) (v : (C.supp : Set V)) :
@@ -225,64 +215,23 @@ theorem jeb_jce_degree_eq_degree (H : SimpleGraph (Site 2)) [SimpleGraph.Locally
 theorem jeb_jce_degree_insert_endpoint (E : Set (Sym2 (Site 2)))
     (p q : Site 2) (hpq : (hypercubicLattice 2).Adj p q) (hnpq : s(p, q) ∉ E) :
     jce_degree (insert (s(p,q)) E) p = jce_degree E p + 1 := by
-  classical
-  obtain ⟨i0, hi0⟩ := jeb_exists_jce_nbr p q hpq
-  have hpq_ne : p ≠ q := hpq.ne
-  have hnotE : s(p, jce_nbr p i0) ∉ E := by rw [← hi0]; exact hnpq
-  have memInsert : ∀ i : Fin 4, (s(p, jce_nbr p i) ∈ insert (s(p,q)) E)
-      ↔ (i = i0 ∨ s(p, jce_nbr p i) ∈ E) := by
-    intro i
-    rw [Set.mem_insert_iff]
-    refine ⟨?_, ?_⟩
-    · rintro (heq | hmem)
-      · left; apply jeb_jce_nbr_inj p; rw [← hi0]
-        rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨_, h2⟩ | ⟨h1, _⟩
-        · exact h2
-        · exact absurd h1 hpq_ne
-      · right; exact hmem
-    · rintro (rfl | hmem)
-      · left; rw [← hi0]
-      · right; exact hmem
-  have key : ∀ i : Fin 4, (if s(p, jce_nbr p i) ∈ insert (s(p,q)) E then (1:ℕ) else 0)
-      = (if s(p, jce_nbr p i) ∈ E then 1 else 0) + (if i = i0 then 1 else 0) := by
-    intro i
-    by_cases hi : i = i0
-    · subst hi; rw [ite_eq_left ((memInsert i).mpr (Or.inl rfl)), ite_eq_right hnotE,
-        ite_eq_left rfl]
-    · rw [ite_eq_right hi, add_zero]
-      by_cases hmem : s(p, jce_nbr p i) ∈ E
-      · rw [ite_eq_left ((memInsert i).mpr (Or.inr hmem)), ite_eq_left hmem]
-      · rw [ite_eq_right hmem, ite_eq_right (fun h => ((memInsert i).mp h).elim hi hmem)]
-  have step1 : (∑ i : Fin 4, if s(p, jce_nbr p i) ∈ insert (s(p,q)) E then (1:ℕ) else 0)
-      = ∑ i : Fin 4, ((if s(p, jce_nbr p i) ∈ E then (1:ℕ) else 0)
-          + (if i = i0 then (1:ℕ) else 0)) := Finset.sum_congr rfl (fun i _ => key i)
-  have step2 : (∑ i : Fin 4, ((if s(p, jce_nbr p i) ∈ E then (1:ℕ) else 0)
-          + (if i = i0 then (1:ℕ) else 0)))
-      = (∑ i : Fin 4, if s(p, jce_nbr p i) ∈ E then (1:ℕ) else 0) + 1 := by
-    rw [Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ i0 (fun _ => (1:ℕ)),
-      ite_eq_left (Finset.mem_univ _)]
+  obtain ⟨i₀, rfl⟩ := jeb_exists_jce_nbr p q hpq
   simp only [jce_degree, Finset.card_filter]
-  convert step1.trans step2 using 3
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i₀),
+    ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i₀)]
+  simp only [Set.mem_insert, ite_true, ite_eq_right hnpq, add_zero]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i hi
+  congr 1
+  simp [hpq.ne, (jeb_jce_nbr_inj p).eq_iff, (Finset.mem_erase.mp hi).1]
 
 theorem jeb_jce_degree_insert_other (E : Set (Sym2 (Site 2)))
     (p q v : Site 2) (hvp : v ≠ p) (hvq : v ≠ q) :
     jce_degree (insert (s(p,q)) E) v = jce_degree E v := by
-  classical
-  have key : ∀ i : Fin 4, (if s(v, jce_nbr v i) ∈ insert (s(p,q)) E then (1:ℕ) else 0)
-      = (if s(v, jce_nbr v i) ∈ E then 1 else 0) := by
-    intro i
-    have hne : s(v, jce_nbr v i) ≠ s(p, q) := by
-      rw [ne_eq, Sym2.eq_iff]; push Not
-      exact ⟨fun h1 _ => hvp h1, fun h1 _ => hvq h1⟩
-    by_cases hmem : s(v, jce_nbr v i) ∈ E
-    · rw [ite_eq_left (Set.mem_insert_of_mem _ hmem), ite_eq_left hmem]
-    · rw [ite_eq_right hmem, ite_eq_right (by rw [Set.mem_insert_iff]; push Not; exact ⟨hne, hmem⟩)]
-  have step : (∑ i : Fin 4, if s(v, jce_nbr v i) ∈ insert (s(p,q)) E then (1:ℕ) else 0)
-      = ∑ i : Fin 4, if s(v, jce_nbr v i) ∈ E then (1:ℕ) else 0 :=
-    Finset.sum_congr rfl (fun i _ => key i)
-  simp only [jce_degree, Finset.card_filter]
-  convert step using 3
+  apply Finset.card_bijective id Function.bijective_id
+  intro i
+  simp [hvp, hvq]
 
 theorem jeb_degree_data_of_closedContour (H : SimpleGraph (Site 2))
     [SimpleGraph.LocallyFinite H] (hsub : H ≤ hypercubicLattice 2)
