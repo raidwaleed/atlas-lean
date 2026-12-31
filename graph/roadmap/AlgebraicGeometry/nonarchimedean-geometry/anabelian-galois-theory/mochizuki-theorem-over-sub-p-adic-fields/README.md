@@ -8,7 +8,8 @@ differentials of a curve from its fundamental group, and is then extended to cur
 ## The theorem
 
 - [Mochizuki's Hom-theorem for smooth varieties over a sub-$p$-adic field](hom-theorem-for-smooth-varieties.md)
-- [Grothendieck's Hom- and Isom-conjectures over sub-$p$-adic fields](hom-and-isom-conjectures-over-sub-p-adic-fields.md)
+- [Grothendieck's Hom-conjecture over sub-$p$-adic fields](grothendieck-hom-conjecture-over-sub-p-adic-fields.md)
+- [Grothendieck's Isom-conjecture over sub-$p$-adic fields](grothendieck-isom-conjecture-over-sub-p-adic-fields.md)
 
 ## Fields and fundamental groups
 
