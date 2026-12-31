@@ -54,20 +54,6 @@ times as longest path lengths from the source in an activity-on-arc network).
 every arc occurs no earlier than its tail event plus the arc's duration. -/
 def IsFeasibleSchedule {V E : Type*} (tail head : E → V) (dur : E → ℕ) (τ : V → ℕ) : Prop :=
   ∀ e, τ (tail e) + dur e ≤ τ (head e)
-private theorem mem_of_mem_or {E : Type*} {o1 o2 : Option E} {a : E} (h : a ∈ o1.or o2) :
-    a ∈ o1 ∨ (o1 = none ∧ a ∈ o2) := by
-  cases o1 with
-  | none => exact Or.inr ⟨rfl, h⟩
-  | some b => exact Or.inl h
-private theorem mem_or_left {E : Type*} {o1 o2 : Option E} {a : E} (h : a ∈ o1) :
-    a ∈ o1.or o2 := by
-  cases o1 with
-  | none => exact absurd h (Option.not_mem_none a)
-  | some b => exact h
-private theorem getLast?_cons_or {E : Type*} (a : E) (l : List E) :
-    (a :: l).getLast? = l.getLast?.or (some a) := by
-  have h : (a :: l) = [a] ++ l := by simp
-  rw [h, List.getLast?_append, List.getLast?_singleton]
 /-- Critical-path lower bound: under a feasible schedule of an activity-on-arc network, the
 duration of every walk `l` from `o` to `d` fits between the two events,
 `τ o + (l.map dur).sum ≤ τ d`. In particular the sink event follows the source event by at least
@@ -94,125 +80,23 @@ theorem IsFeasibleSchedule.add_sum_map_le {V E : Type*} {tail head : E → V} {d
     rw [htail] at he
     simp only [List.map_cons, List.sum_cons]
     omega
-private theorem isChain_middle_singleton {E : Type*} {r : E → E → Prop} {B : List E} {a : E}
-    {C : List E} (h : (B ++ a :: C).IsChain r) : (B ++ [a]).IsChain r := by
-  revert h
-  induction B with
-  | nil =>
-    intro h
-    simp only [List.nil_append] at h ⊢
-    exact List.isChain_singleton a
-  | cons b B' ih =>
-    intro h
-    simp only [List.cons_append] at h ⊢
-    rw [List.isChain_cons] at h ⊢
-    obtain ⟨hpw, hch⟩ := h
-    refine ⟨?_, ih hch⟩
-    intro x hx
-    have hhd : (B' ++ [a]).head? = (B' ++ a :: C).head? := by simp [List.head?_append]
-    rw [hhd] at hx
-    exact hpw x hx
-private theorem exists_append_cons_of_mem {E : Type*} {a : E} {l : List E} (h : a ∈ l) :
-    ∃ B C, l = B ++ a :: C := by
-  revert h
-  induction l with
-  | nil =>
-    intro h
-    simp at h
-  | cons f fs ih =>
-    intro h
-    simp at h
-    rcases h with rfl | h
-    · exact ⟨[], fs, rfl⟩
-    · obtain ⟨B, C, rfl⟩ := ih h
-      exact ⟨f :: B, C, rfl⟩
 private theorem nodup_of_isArcWalk {V E : Type*} {tail head : E → V}
     (hacyc : ∀ v (l : List E), IsArcWalk tail head v v l → l = [])
     {o d : V} {l : List E} (hl : IsArcWalk tail head o d l) : l.Nodup := by
-  revert o hl
-  induction l with
-  | nil =>
-    intro o hl
-    exact List.nodup_nil
+  induction l generalizing o with
+  | nil => exact List.nodup_nil
   | cons a rest ih =>
-    intro o hl
-    rw [List.nodup_cons]
-    refine ⟨?_, ih (walk_tail hl)⟩
-    intro hmem
-    obtain ⟨B, C, rfl⟩ := exists_append_cons_of_mem hmem
-    have hclosed : IsArcWalk tail head (head a) (head a) (B ++ [a]) := by
-      have hchain' : (B ++ a :: C).IsChain (fun a b => head a = tail b) := by
-        have hc := hl.2.2.1
-        rw [List.isChain_cons] at hc
-        exact hc.2
-      refine ⟨fun _ => rfl, ?_, isChain_middle_singleton hchain', ?_⟩
-      · clear hchain'
-        revert hl
-        cases B with
-        | nil =>
-          intro hl
-          have hc := hl.2.2.1
-          simp only [List.nil_append] at hc ⊢
-          intro f hf
-          rw [List.head?_cons, Option.mem_def] at hf
-          simp at hf
-          subst hf
-          rw [List.isChain_cons] at hc
-          have h2 := hc.1 a (by rw [List.head?_cons, Option.mem_def])
-          exact h2.symm
-        | cons b B' =>
-          intro hl
-          have hc := hl.2.2.1
-          have hhd : ((b :: B') ++ [a]).head? = some b := by simp [List.cons_append]
-          rw [hhd]
-          intro f hf
-          rw [Option.mem_def] at hf
-          simp at hf
-          subst hf
-          have h1 : (a :: ((b :: B') ++ a :: C)) = a :: b :: (B' ++ a :: C) := by
-            simp [List.cons_append]
-          rw [h1, List.isChain_cons] at hc
-          have h2 := hc.1 b (by rw [List.head?_cons, Option.mem_def])
-          exact h2.symm
-      · have hg : (B ++ [a]).getLast? = some a := by
-          rw [List.getLast?_append, List.getLast?_singleton]
-          rfl
-        rw [hg]
-        intro f hf
-        rw [Option.mem_def] at hf
-        simp at hf
-        subst hf
-        rfl
-    have hempty := hacyc (head a) (B ++ [a]) hclosed
+    have hrest := walk_tail hl
+    refine List.nodup_cons.2 ⟨fun hmem => ?_, ih hrest⟩
+    obtain ⟨B, C, rfl⟩ := List.append_of_mem hmem
+    have hempty := hacyc (head a) (B ++ [a])
+      ⟨fun _ => rfl, by simpa using hrest.2.1, (List.isChain_split.1 hrest.2.2.1).1, by simp⟩
     simp at hempty
 private theorem length_le_card_of_isArcWalk {V E : Type*} [Fintype E] {tail head : E → V}
     (hacyc : ∀ v (l : List E), IsArcWalk tail head v v l → l = [])
     {o d : V} {l : List E} (hl : IsArcWalk tail head o d l) :
     l.length ≤ Fintype.card E :=
   List.Nodup.length_le_card (nodup_of_isArcWalk hacyc hl)
-private theorem exists_max_of_bounded : ∀ (B : ℕ) (S : Set ℕ),
-    S.Nonempty → (∀ k ∈ S, k ≤ B) → ∃ m ∈ S, ∀ k ∈ S, k ≤ m := by
-  intro B
-  induction B with
-  | zero =>
-    intro S ne hB
-    obtain ⟨k0, hk0⟩ := ne
-    refine ⟨k0, hk0, fun k hk => ?_⟩
-    have h0 : k0 = 0 := Nat.le_zero.mp (hB k0 hk0)
-    have h1 : k = 0 := Nat.le_zero.mp (hB k hk)
-    omega
-  | succ B ih =>
-    intro S ne hB
-    by_cases hmem : B + 1 ∈ S
-    · exact ⟨B + 1, hmem, fun k hk => hB k hk⟩
-    · refine ih S ne ?_
-      intro k hk
-      have hle : k ≤ B + 1 := hB k hk
-      have hne : k ≠ B + 1 := by
-        intro heq
-        rw [heq] at hk
-        exact hmem hk
-      omega
 /-- Earliest event dates exist: in an activity-on-arc network with finitely many arcs, no
 nonempty closed walk, and every event reachable from the source event `s`, some feasible
 schedule puts `s` at tick `0` and every event `v` at the duration of a walk from `s` to `v`. With
@@ -254,24 +138,19 @@ theorem exists_isFeasibleSchedule_eq_sum {V E : Type*} [Finite E] {tail head : E
       have hle := hlen_le hl
       have hmono : l.length * Dmax ≤ Fintype.card E * Dmax := by gcongr
       exact Nat.le_trans (hsum_le l) hmono
-    obtain ⟨m, hm, hmax'⟩ := exists_max_of_bounded _ _ hne hbdd
-    exact ⟨m, hm, fun k hk => hmax' k hk⟩
-  refine ⟨fun v => Classical.choose (hmax v), ?_, ?_, ?_⟩
+    exact ⟨_, Nat.sSup_mem hne ⟨_, hbdd⟩, fun k hk => le_csSup ⟨_, hbdd⟩ hk⟩
+  choose τ hτ hmax using hmax
+  refine ⟨τ, ?_, ?_, hτ⟩
   · intro e
-    show Classical.choose (hmax (tail e)) + dur e ≤ Classical.choose (hmax (head e))
-    obtain ⟨l, hl, hsum⟩ := (Classical.choose_spec (hmax (tail e))).1
+    obtain ⟨l, hl, hsum⟩ := hτ (tail e)
     have hl' : IsArcWalk tail head s (head e) (l ++ [e]) := walk_snoc hl rfl
-    have hle := (Classical.choose_spec (hmax (head e))).2 ((l.map dur).sum + dur e)
+    have hle := hmax (head e) ((l.map dur).sum + dur e)
       ⟨l ++ [e], hl', by simp [List.map_append, List.sum_append]⟩
     omega
-  · show Classical.choose (hmax s) = 0
-    obtain ⟨⟨l, hl, hsum⟩, -⟩ := Classical.choose_spec (hmax s)
+  · obtain ⟨l, hl, hsum⟩ := hτ s
     have hempty : l = [] := hacyc s l hl
     subst hempty
     simp only [List.map_nil, List.sum_nil] at hsum
     exact hsum.symm
-  · intro v
-    show ∃ l, IsArcWalk tail head s v l ∧ (l.map dur).sum = Classical.choose (hmax v)
-    exact (Classical.choose_spec (hmax v)).1
 
 end MathlibExt.Combinatorics.Graph.ArcNetwork
