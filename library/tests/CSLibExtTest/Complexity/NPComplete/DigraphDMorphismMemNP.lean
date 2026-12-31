@@ -24,6 +24,11 @@ open MetaMathlibExt.Complexity.NPComplete.DigraphDMorphism
 
 example : digraphDMorphismDec ∈ Cslib.Complexity.NP := digraphDMorphism_mem_NP
 
+-- Use the same paired decoding and rejection on failure as `mem_NP_of_polyRaw`.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := DigraphDMorphismInstance × ℕ × Table) (delimit q.1 ++ q.2)).elim false
+    fun z => decide (Valid z.1 z.2.1 z.2.2)
+
 private def run (i : DigraphDMorphismInstance) (d : ℕ) (T : List (ℕ × ℕ)) : Bool :=
   verify (bitEncode i, bitEncode (d, T))
 
