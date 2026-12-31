@@ -12,6 +12,7 @@ public import MathlibExt.Probability.ProportionalStratification
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 import MathlibExt.Probability.Distributions.Uniform
+import MathlibExt.Probability.Moments.LipschitzVariance
 
 /-!
 # Stratified Monte Carlo for integrands of small oscillation
@@ -122,21 +123,8 @@ private theorem memLp_of_lipschitz {ν : Measure ℝ} [IsFiniteMeasure ν] (hid 
 -- `Var f ≤ E[(f - f c)²] ≤ L² E[(x - c)²] = L² Var x`.
 private theorem variance_le_of_lipschitz {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hid : MemLp id 2 ν) {f : ℝ → ℝ} {L : ℝ≥0} (hf : LipschitzWith L f) :
-    Var[f; ν] ≤ (L : ℝ) ^ 2 * Var[id; ν] := by
-  set c := ν[id]
-  have hfm : AEStronglyMeasurable f ν := hf.continuous.aestronglyMeasurable
-  rw [← variance_sub_const hfm (f c), variance_eq_integral measurable_id.aemeasurable]
-  refine (variance_le_expectation_sq
-    (hf.continuous.sub continuous_const).aestronglyMeasurable).trans ?_
-  rw [← integral_const_mul]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
-    (((hid.sub (memLp_const c)).integrable_sq).const_mul _) (ae_of_all _ fun x => ?_)
-  have h := hf.dist_le_mul x c
-  rw [Real.dist_eq, Real.dist_eq] at h
-  simp only [Pi.pow_apply, id]
-  calc (f x - f c) ^ 2 = |f x - f c| ^ 2 := (sq_abs _).symm
-    _ ≤ (L * |x - c|) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h 2
-    _ = (L : ℝ) ^ 2 * (x - c) ^ 2 := by rw [mul_pow, sq_abs]
+    Var[f; ν] ≤ (L : ℝ) ^ 2 * Var[id; ν] :=
+  variance_comp_le_of_lipschitzWith hid hf
 
 -- The uniform law on an interval of length `ℓ` inside `[0, 1)` has variance `ℓ² / 12`: conditioned
 -- on `[a, a + ℓ)`, the uniform law on `[0, 1)` is the uniform law on `[a, a + ℓ]`, whose variance
