@@ -17,7 +17,10 @@ automata is undecidable as well, and the result shows that residuality does not 
 ## Proof depends on
 
 - [Universality of non-guessing two-support nominal automata](universality-of-non-guessing-two-support-nominal-automata.md)
-- [Two residual nominal automata that are equivalent exactly when a given one is universal](residual-nominal-automata-from-a-universality-question.md)
+- [Fixed-start companions of a nominal automaton](fixed-start-companions-of-a-nominal-automaton.md)
+- [The fixed-start companions are residual](fixed-start-companions-are-residual.md)
+- [The fixed-start companions of a non-guessing automaton are non-guessing](fixed-start-companions-are-non-guessing.md)
+- [The fixed-start companions are equivalent exactly when the automaton is universal](fixed-start-companions-and-universality.md)
 
 ## Sources
 
