@@ -26,7 +26,12 @@ $$
 
 ## Proof depends on
 
+- [Energy of circular orbits as a function of angular momentum](energy-of-circular-orbits-as-a-function-of-angular-momentum.md)
 - [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+The results that the proof uses are linked above. The finite bounds still need a Lean proof or a settling source.
 
 ## Sources
 

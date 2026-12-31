@@ -4,6 +4,7 @@ Circular orbits set the frequencies for resonant forcing. A local patch of the d
 
 - [The fixed-momentum Hessian and planar decoupling of circular orbits](the-fixed-momentum-hessian-and-planar-decoupling-of-circular-orbits.md)
 - [Radial and vertical frequencies for central potentials including the point mass](radial-and-vertical-frequencies-for-central-potentials-including-the-point-mass.md)
+- [Energy of circular orbits as a function of angular momentum](energy-of-circular-orbits-as-a-function-of-angular-momentum.md)
 - [Energy released by an outward transfer of angular momentum](energy-cost-of-angular-momentum-transfer.md)
 - [Scale height and column density of an isothermal disk](isothermal-vertical-column.md)
 - [Shearing sheet](shearing-sheet/README.md)
