@@ -34,10 +34,6 @@ not be assumed equal.
 - [Common equitable colorings](../../../../ComputerScience/machine-learning/graph-neural-network-verification/is-common-equitable-coloring.md)
 - [All-round color agreement and common equitable colorings](../../../../ComputerScience/machine-learning/graph-neural-network-verification/wl-colors-forall-eq-iff-exists-is-common.md)
 
-## Related topics
-
-- [The vertex-refinement comparison in the pebble games account](../pebble-games/logical-characterizations/vertex-refinement.md)
-
 ## Sources
 
 - M. Grohe and M. Otto, [*Pebble Games and Linear Equations*](https://arxiv.org/pdf/1204.1990v3),
