@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Order.Preorder.Finite
+public import MathlibExt.Order.Preference
 
 @[expose] public section
 
@@ -22,7 +23,8 @@ rule `C(B; ≿)`, and Proposition 1(1): for every finite nonempty `B`, `C(B; ≿
 Atlas's `ExpectedUtility.IsPreferenceRelation` and `ExpectedUtility.StrictPref`
 (`Domains/Economics/ExpectedUtility/VonNeumannMorgenstern.lean`) are the same two notions
 specialized to relations on lotteries `StdSimplex ℝ X`. Unifying them as instances of the generic
-`Preference` here is future work; it would make the lottery file import this one, not conversely.
+`Preference` of `MathlibExt/Order/Preference` is future work; it would make the lottery file
+import this one, not conversely.
 -/
 
 namespace MathlibExt.Economics
@@ -59,17 +61,6 @@ theorem maximal_eq_choice {α : Type*} (R : α → α → Prop)
     exact hstrict.2 (hg y hyB)
 
 end PreferenceRelation
-
-/-- A rational preference relation on a set of alternatives `α` (Levin–Milgrom, *Introduction to
-Choice Theory*, §2): `R x y` reads "`x` is at least as good as `y`" (`x ≿ y`). The relation is
-complete (Definition 1) and transitive (Definition 2). -/
-structure Preference (α : Type*) where
-  /-- `R x y` means `x ≿ y`: `x` is at least as good as `y`. -/
-  R : α → α → Prop
-  /-- Completeness (Definition 1): for all `x y`, `x ≿ y` or `y ≿ x`, or both. -/
-  complete : ∀ x y, R x y ∨ R y x
-  /-- Transitivity (Definition 2): `x ≿ y` and `y ≿ z` imply `x ≿ z`. -/
-  trans : ∀ {x y z}, R x y → R y z → R x z
 
 namespace Preference
 
