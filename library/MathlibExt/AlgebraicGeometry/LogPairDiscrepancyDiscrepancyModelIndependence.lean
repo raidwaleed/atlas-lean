@@ -34,25 +34,19 @@ open _root_.AlgebraicGeometry Order IsLocalRing CategoryTheory
 
 universe u
 
+attribute [local instance] localAlgebra fractionAlgebra
+
 private theorem prime_dvr (k : Type u) [Field k] (n : ℕ)
     (V : NormalVariety k n) (p : PrimePoint V) :
     IsDiscreteValuationRing (LocalRing V p.val) := by
   let : IsIntegrallyClosed (LocalRing V p.val) := V.normal p.val
   let : Ring.KrullDimLE 1 (LocalRing V p.val) := krullDimLE_of_coheight_le p.property.le
-  have hdim : ringKrullDim (LocalRing V p.val) = 1 := by
-    rw [ringKrullDim_stalk_eq_coheight, p.property]
-    rfl
-  have hfield : ¬IsField (LocalRing V p.val) := by
-    intro h
-    let := h.toField
-    have hz : ringKrullDim (LocalRing V p.val) = 0 := by simp
-    rw [hdim] at hz
-    exact one_ne_zero hz
-  apply ((IsDiscreteValuationRing.TFAE (LocalRing V p.val) hfield).out 4 1).mp
-  refine ⟨inferInstance, maximalIdeal (LocalRing V p.val), ⟨?_, inferInstance⟩, ?_⟩
-  · exact isField_iff_maximalIdeal_eq.not.mp hfield
-  · intro I hI
-    exact eq_maximalIdeal (Ring.krullDimLE_one_iff_of_isPrime_bot.mp inferInstance I hI.1 hI.2)
+  let : IsDedekindDomain (LocalRing V p.val) :=
+    { maximalOfPrime := Ring.krullDimLE_one_iff_of_isPrime_bot.mp inferInstance _ }
+  refine { not_a_field' := fun h => ?_ }
+  have hdim := ringKrullDim_stalk_eq_coheight p.val
+  rw [ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.mpr h), p.property] at hdim
+  exact zero_ne_one hdim
 
 private theorem same_order (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
     (M N : BirationalModel P) (p : PrimePoint M.variety) (q : PrimePoint N.variety)
@@ -82,19 +76,9 @@ private theorem same_local_range (k : Type u) [Field k] (n : ℕ) (P : LogPair k
 private def localEquiv (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
     (M N : BirationalModel P) (p : PrimePoint M.variety) (q : PrimePoint N.variety)
     (same : ∀ a, valuationOnBase M p a = valuationOnBase N q a) :
-    letI := localAlgebra M.variety p.val
-    letI := localAlgebra N.variety q.val
-    letI := fractionAlgebra P.variety
-    letI := fractionAlgebra M.variety
-    letI := fractionAlgebra N.variety
     {e : LocalRing M.variety p.val ≃ₐ[k] LocalRing N.variety q.val //
       ∀ x, N.data.fieldIso.symm (localToField N.variety q.val (e x)) =
         M.data.fieldIso.symm (localToField M.variety p.val x)} := by
-  letI := localAlgebra M.variety p.val
-  letI := localAlgebra N.variety q.val
-  letI := fractionAlgebra P.variety
-  letI := fractionAlgebra M.variety
-  letI := fractionAlgebra N.variety
   let f := M.data.fieldIso.symm.toAlgHom.comp (localToField M.variety p.val)
   let g := N.data.fieldIso.symm.toAlgHom.comp (localToField N.variety q.val)
   have hf : Function.Injective f := M.data.fieldIso.symm.injective.comp
@@ -126,19 +110,12 @@ private theorem differential_comp (k R S T : Type u) [Field k]
     (f : R →ₐ[k] S) (g : S →ₐ[k] T) (h : R →ₐ[k] T)
     (hh : ∀ a, h a = g (f a)) (x : KaehlerDifferential k R) :
     differentialMap h x = differentialMap g (differentialMap f x) := by
-  have hx : x ∈ Submodule.span R (Set.range (KaehlerDifferential.D k R)) := by
-    rw [KaehlerDifferential.span_range_derivation]
-    trivial
-  induction hx using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨a, rfl⟩ := hx
-    rw [differential_D, differential_D, differential_D, hh]
-  | zero => simp only [map_zero]
-  | add x y _ _ hx hy => simp only [map_add, hx, hy]
-  | smul a x _ hx =>
-    rw [(differentialMap h).map_smulₛₗ, (differentialMap f).map_smulₛₗ,
-      (differentialMap g).map_smulₛₗ, hx]
-    exact congrArg (fun t => t • differentialMap g (differentialMap f x)) (hh a)
+  let : RingHomCompTriple f.toRingHom g.toRingHom h.toRingHom :=
+    ⟨RingHom.ext fun a => (hh a).symm⟩
+  refine DFunLike.congr_fun (g := (differentialMap g).comp (differentialMap f))
+    (LinearMap.ext_on (KaehlerDifferential.span_range_derivation k R) ?_) x
+  rintro _ ⟨a, rfl⟩
+  simp only [LinearMap.comp_apply, differential_D, hh]
 
 private theorem top_comp (k R S T : Type u) [Field k]
     [CommRing R] [CommRing S] [CommRing T] [Algebra k R] [Algebra k S] [Algebra k T]
@@ -154,11 +131,6 @@ private theorem canonical_le (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
     (M N : BirationalModel P) (p : PrimePoint M.variety) (q : PrimePoint N.variety)
     (same : ∀ a, valuationOnBase M p a = valuationOnBase N q a) :
     canonicalDivisor M.data.canonical p ≤ canonicalDivisor N.data.canonical q := by
-  let := localAlgebra M.variety p.val
-  let := localAlgebra N.variety q.val
-  let := fractionAlgebra P.variety
-  let := fractionAlgebra M.variety
-  let := fractionAlgebra N.variety
   let E := localEquiv k n P M N p q same
   let e := E.val
   let φ := M.data.fieldIso.symm.trans N.data.fieldIso
@@ -193,12 +165,8 @@ private theorem canonical_le (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
       ← hB, (localTopMap N.variety q.val).map_smulₛₗ,
       ← B.normalized, smul_smul]
     simp
-  have hb : B.rationalBasis.repr N.data.canonical.form () ≠ 0 := by
-    intro hz
-    have h := B.rationalBasis.sum_repr N.data.canonical.form
-    simp only [Finset.univ_unique, Finset.sum_singleton] at h
-    rw [hz, zero_smul] at h
-    exact N.data.canonical.nonzero h.symm
+  have hb : B.rationalBasis.repr N.data.canonical.form () ≠ 0 := fun hz =>
+    N.data.canonical.nonzero (B.rationalBasis.repr.map_eq_zero_iff.mp (Finsupp.ext fun _ => hz))
   have hc : localToField N.variety q.val c ≠ 0 := by
     exact (mul_ne_zero_iff.mp (hcoeff ▸ hb)).2
   have ha : φ a ≠ 0 := (mul_ne_zero_iff.mp (hcoeff ▸ hb)).1
@@ -240,74 +208,36 @@ private theorem same_center (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
     (M N : BirationalModel P) (p : PrimePoint M.variety) (q : PrimePoint N.variety)
     (same : ∀ a, valuationOnBase M p a = valuationOnBase N q a) :
     M.map.left p.val = N.map.left q.val := by
-  let := localAlgebra M.variety p.val
-  let := localAlgebra N.variety q.val
-  let := fractionAlgebra P.variety
-  let := fractionAlgebra M.variety
-  let := fractionAlgebra N.variety
-  let E := localEquiv k n P M N p q same
-  let e := E.val
-  let φ := M.data.fieldIso.symm.trans N.data.fieldIso
+  let E := localEquiv k n P N M q p (fun a => (same a).symm)
+  let e := CommRingCat.ofHom E.val.toRingHom
   let jM := CommRingCat.ofHom (algebraMap (LocalRing M.variety p.val) (FunctionField M.variety))
   let jN := CommRingCat.ofHom (algebraMap (LocalRing N.variety q.val) (FunctionField N.variety))
-  let F := M.variety.X.left.fromSpecStalk p.val ≫ M.map.left
-  let G := Spec.map (CommRingCat.ofHom e.symm.toRingHom) ≫
-    N.variety.X.left.fromSpecStalk q.val ≫ N.map.left
-  have he (x : LocalRing N.variety q.val) :
-      localToField M.variety p.val (e.symm x) = φ.symm (localToField N.variety q.val x) := by
-    apply φ.injective
-    rw [AlgEquiv.apply_symm_apply]
-    have h := N.data.fieldIso.symm_apply_eq.mp (E.property (e.symm x))
-    change localToField N.variety q.val (e (e.symm x)) =
-      φ (localToField M.variety p.val (e.symm x)) at h
-    simpa only [AlgEquiv.apply_symm_apply] using h.symm
-  have hecat : CommRingCat.ofHom e.symm.toRingHom ≫ jM =
-      jN ≫ CommRingCat.ofHom φ.symm.toRingHom := by
+  let φ := CommRingCat.ofHom (N.data.fieldIso.symm.trans M.data.fieldIso).toRingHom
+  have he : e ≫ jM = jN ≫ φ := by
     ext x
-    exact he x
-  have hU : Spec.map jM ≫ F = Spec.map jM ≫ G := by
-    calc
-      Spec.map jM ≫ F = Spec.map (CommRingCat.ofHom M.data.fieldIso.toRingHom) ≫
-          P.variety.X.left.fromSpecStalk (genericPoint P.variety.X.left) := by
-        simp only [F, jM]
-        rw [← Category.assoc, local_generic k n M.variety p, generic_comparison]
-      _ = Spec.map (CommRingCat.ofHom φ.symm.toRingHom) ≫
-          Spec.map (CommRingCat.ofHom N.data.fieldIso.toRingHom) ≫
-          P.variety.X.left.fromSpecStalk (genericPoint P.variety.X.left) := by
-        have hc : CommRingCat.ofHom N.data.fieldIso.toRingHom ≫
-            CommRingCat.ofHom φ.symm.toRingHom =
-            CommRingCat.ofHom M.data.fieldIso.toRingHom := by
-          ext a
-          simp [φ]
-        rw [← Spec.map_comp_assoc, hc]
-      _ = Spec.map (CommRingCat.ofHom φ.symm.toRingHom) ≫
-          Spec.map jN ≫ N.variety.X.left.fromSpecStalk q.val ≫ N.map.left := by
-        rw [← generic_comparison, ← local_generic k n N.variety q]
-        simp only [Category.assoc, jN]
-      _ = Spec.map jM ≫ G := by
-        simp only [G]
-        rw [← Spec.map_comp_assoc, ← hecat, Spec.map_comp_assoc]
+    exact M.data.fieldIso.symm_apply_eq.mp (E.property x)
+  have hφ : CommRingCat.ofHom N.data.fieldIso.toRingHom ≫ φ =
+      CommRingCat.ofHom M.data.fieldIso.toRingHom := by
+    ext a
+    simp [φ]
+  have hU : Spec.map jM ≫ M.variety.X.left.fromSpecStalk p.val ≫ M.map.left =
+      Spec.map jM ≫ Spec.map e ≫ N.variety.X.left.fromSpecStalk q.val ≫ N.map.left := by
+    rw [← Spec.map_comp_assoc, he, Spec.map_comp_assoc, reassoc_of% local_generic k n M.variety p,
+      reassoc_of% local_generic k n N.variety q, generic_comparison, generic_comparison,
+      ← Spec.map_comp_assoc, hφ]
   have hj : Function.Injective jM.hom :=
     FaithfulSMul.algebraMap_injective (LocalRing M.variety p.val) (FunctionField M.variety)
-  have hbase : F ≫ P.variety.X.hom = G ≫ P.variety.X.hom := by
-    apply eq_of_SpecMap_comp_eq_of_isAffineOpen jM hj ⊤ (isAffineOpen_top _) <;>
-      first | simp | exact congrArg (fun f => f ≫ P.variety.X.hom) hU
-  let : IsDominant (Spec.map jM) := ⟨by
-    change DenseRange (PrimeSpectrum.comap jM.hom)
-    rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical]
-    intro x hx
-    have hz : x = 0 := hj (by simpa using hx)
-    simp [hz]⟩
-  have hFG : F = G := ext_of_isDominant_of_isSeparated P.variety.X.hom hbase
-    (Spec.map jM) hU
-  let : IsLocalHom (CommRingCat.ofHom e.symm.toRingHom).hom := ⟨fun x hx => by
-    have hu := hx.map e.toRingHom
-    change IsUnit (e (e.symm x)) at hu
-    simpa only [AlgEquiv.apply_symm_apply] using hu⟩
-  have hpt := congrArg (fun f => f (closedPoint (LocalRing M.variety p.val))) hFG
+  let : IsDominant (Spec.map jM) :=
+    ⟨(PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).mpr
+      (((RingHom.injective_iff_ker_eq_bot _).mp hj).trans_le bot_le)⟩
+  let : P.variety.X.left.IsSeparated := ⟨by
+    rw [← Limits.terminal.comp_from P.variety.X.hom]
+    infer_instance⟩
+  have hpt := congrArg (fun f => f (closedPoint (LocalRing M.variety p.val)))
+    (ext_of_isDominant (Spec.map jM) hU)
   change M.map.left (M.variety.X.left.fromSpecStalk p.val (closedPoint _)) =
-    N.map.left (N.variety.X.left.fromSpecStalk q.val
-      (Spec.map (CommRingCat.ofHom e.symm.toRingHom) (closedPoint _))) at hpt
+    N.map.left (N.variety.X.left.fromSpecStalk q.val (Spec.map e (closedPoint _))) at hpt
+  let : IsLocalHom e.hom := ⟨(isLocalHom_equiv E.val).map_nonunit⟩
   simpa only [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint] using hpt
 
 private theorem pulled_eq (k : Type u) [Field k] (n : ℕ) (P : LogPair k n)
