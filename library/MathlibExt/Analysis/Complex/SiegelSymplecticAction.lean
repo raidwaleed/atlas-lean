@@ -217,45 +217,54 @@ theorem isUnit_det_smul_denom {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) �
   · rw [h, Complex.zero_re] at hpos
     exact lt_irrefl _ hpos
 
-/-- **`γ · τ` is symmetric**, for `γ ∈ Sp_{2g}(ℤ)` and `τ ∈ 𝔖_g`. -/
+/-- **`γ · τ` is symmetric**, for `γ ∈ Sp_{2g}(ℤ)` and every symmetric complex `g × g` matrix
+`τ`. The case `τ ∈ 𝔖_g` is a special case, since the points of `𝔖_g` are symmetric. When
+`λ τ + μ` is singular, `γ · τ = 0` by Mathlib's convention `M⁻¹ = 0`. -/
 theorem smul_isSymm {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ} (hγ : γ ∈ Sp g)
-    {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g) : (smul γ τ).IsSymm := by
-  have hM := isUnit_det_smul_denom hγ hτ
+    {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ.IsSymm) : (smul γ τ).IsSymm := by
   obtain ⟨h₁, h₂, h₃⟩ := toBlocks_relations_complex hγ
-  have h := transpose_denom_mul_num hτ.1 h₁ h₂ h₃
+  have h := transpose_denom_mul_num hτ h₁ h₂ h₃
   set A := γ.toBlocks₁₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₁₂.map (Int.cast : ℤ → ℂ)
   set M := γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
-  have hMt : IsUnit Mᵀ.det := by rwa [det_transpose]
   change (A * M⁻¹)ᵀ = A * M⁻¹
-  rw [transpose_mul, transpose_nonsing_inv]
-  calc Mᵀ⁻¹ * Aᵀ = Mᵀ⁻¹ * (Aᵀ * M) * M⁻¹ := by
-        rw [Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hM, Matrix.mul_one]
-    _ = Mᵀ⁻¹ * (Mᵀ * A) * M⁻¹ := by rw [h]
-    _ = A * M⁻¹ := by rw [← Matrix.mul_assoc, nonsing_inv_mul _ hMt, Matrix.one_mul]
+  by_cases hM : IsUnit M.det
+  · have hMt : IsUnit Mᵀ.det := by rwa [det_transpose]
+    rw [transpose_mul, transpose_nonsing_inv]
+    calc Mᵀ⁻¹ * Aᵀ = Mᵀ⁻¹ * (Aᵀ * M) * M⁻¹ := by
+          rw [Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hM, Matrix.mul_one]
+      _ = Mᵀ⁻¹ * (Mᵀ * A) * M⁻¹ := by rw [h]
+      _ = A * M⁻¹ := by rw [← Matrix.mul_assoc, nonsing_inv_mul _ hMt, Matrix.one_mul]
+  · rw [nonsing_inv_apply_not_isUnit _ hM, Matrix.mul_zero, transpose_zero]
 
-/-- **The imaginary part of `γ · τ`**: for `γ ∈ Sp_{2g}(ℤ)`, `τ ∈ 𝔖_g` and `M = λ τ + μ`,
-`Im(γ · τ) = (M⁻¹)^* (Im τ) M⁻¹`, as complex matrices (`^*` the conjugate transpose). -/
+/-- **The imaginary part of `γ · τ`**: for `γ ∈ Sp_{2g}(ℤ)`, a symmetric complex `g × g` matrix
+`τ` and `M = λ τ + μ`, `Im(γ · τ) = (M⁻¹)^* (Im τ) M⁻¹`, as complex matrices (`^*` the conjugate
+transpose). The case `τ ∈ 𝔖_g` is a special case, since the points of `𝔖_g` are symmetric. When
+`M` is singular, both sides are `0` by Mathlib's convention `M⁻¹ = 0`. -/
 theorem map_im_smul {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ} (hγ : γ ∈ Sp g)
-    {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g) :
+    {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ.IsSymm) :
     ((smul γ τ).map Complex.im).map ((↑) : ℝ → ℂ) =
       (γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ))⁻¹ᴴ *
         (τ.map Complex.im).map ((↑) : ℝ → ℂ) *
         (γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ))⁻¹ := by
-  have hM := isUnit_det_smul_denom hγ hτ
   have hS := sub_conjTranspose_of_isSymm (smul_isSymm hγ hτ)
   have key := conjTranspose_smul_denom_mul_num_sub hγ τ
-  rw [sub_conjTranspose_of_isSymm hτ.1] at key
+  rw [sub_conjTranspose_of_isSymm hτ] at key
   set A := γ.toBlocks₁₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₁₂.map (Int.cast : ℤ → ℂ)
   set M := γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
-  have hMh : IsUnit Mᴴ.det := by rw [det_conjTranspose]; exact hM.star
-  change A * M⁻¹ - (A * M⁻¹)ᴴ = _ at hS
-  have e : A * M⁻¹ - (A * M⁻¹)ᴴ = M⁻¹ᴴ * (Mᴴ * A - Aᴴ * M) * M⁻¹ := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, conjTranspose_mul]
-    congr 1
-    · rw [← Matrix.mul_assoc, conjTranspose_nonsing_inv, nonsing_inv_mul _ hMh, Matrix.one_mul]
-    · rw [← Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hM, Matrix.mul_one]
-  rw [e, key, Matrix.mul_smul, Matrix.smul_mul] at hS
-  exact smul_right_injective _ (by simp) hS.symm
+  by_cases hM : IsUnit M.det
+  · have hMh : IsUnit Mᴴ.det := by rw [det_conjTranspose]; exact hM.star
+    change A * M⁻¹ - (A * M⁻¹)ᴴ = _ at hS
+    have e : A * M⁻¹ - (A * M⁻¹)ᴴ = M⁻¹ᴴ * (Mᴴ * A - Aᴴ * M) * M⁻¹ := by
+      rw [Matrix.mul_sub, Matrix.sub_mul, conjTranspose_mul]
+      congr 1
+      · rw [← Matrix.mul_assoc, conjTranspose_nonsing_inv, nonsing_inv_mul _ hMh, Matrix.one_mul]
+      · rw [← Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hM, Matrix.mul_one]
+    rw [e, key, Matrix.mul_smul, Matrix.smul_mul] at hS
+    exact smul_right_injective _ (by simp) hS.symm
+  · change ((A * M⁻¹).map Complex.im).map ((↑) : ℝ → ℂ) = _
+    rw [nonsing_inv_apply_not_isUnit _ hM, Matrix.mul_zero, Matrix.mul_zero]
+    ext i j
+    simp
 
 /-- **`γ · τ ∈ 𝔖_g`**: for `γ ∈ Sp_{2g}(ℤ)` and `τ ∈ 𝔖_g`, the matrix
 `γ · τ = (α τ + β)(λ τ + μ)⁻¹` is symmetric with positive definite imaginary part. -/
@@ -263,8 +272,8 @@ theorem smul_mem_upperHalfSpace_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g 
     (hγ : γ ∈ Sp g) {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g) :
     smul γ τ ∈ upperHalfSpace g := by
   have hM := isUnit_det_smul_denom hγ hτ
-  have hsymm := smul_isSymm hγ hτ
-  have him := map_im_smul hγ hτ
+  have hsymm := smul_isSymm hγ hτ.1
+  have him := map_im_smul hγ hτ.1
   refine ⟨hsymm, posDef_iff_dotProduct_mulVec.mpr ⟨?_, fun x hx ↦ ?_⟩⟩
   · ext i j
     simp only [conjTranspose_apply, map_apply, star_trivial]
@@ -366,7 +375,7 @@ theorem smul_properties_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin 
         smul γ τ ∈ upperHalfSpace g) ∧
       smul 1 τ = τ ∧
       ∀ γ₁ ∈ Sp g, ∀ γ₂ ∈ Sp g, smul (γ₁ * γ₂) τ = smul γ₁ (smul γ₂ τ) :=
-  ⟨isUnit_det_smul_denom hγ hτ, ⟨smul_isSymm hγ hτ, (smul_mem_upperHalfSpace_of_mem_Sp hγ hτ).2,
+  ⟨isUnit_det_smul_denom hγ hτ, ⟨smul_isSymm hγ hτ.1, (smul_mem_upperHalfSpace_of_mem_Sp hγ hτ).2,
     smul_mem_upperHalfSpace_of_mem_Sp hγ hτ⟩, one_smul_eq_self τ,
     fun γ₁ _ _ hγ₂ ↦ mul_smul_eq_smul_smul γ₁ hγ₂ hτ⟩
 

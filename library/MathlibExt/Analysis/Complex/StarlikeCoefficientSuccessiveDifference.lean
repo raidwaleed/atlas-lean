@@ -121,8 +121,9 @@ open scoped Topology
 
 /-! ### The Lebedev–Milin inequalities
 
-Throughout, `β : ℕ → ℂ` satisfies `β 0 = 1` and `m β m = ∑_{k=1}^m w k β (m - k)` for every `m`,
-that is, `∑ β m z^m = exp (∑_{k ≥ 1} (w k / k) z^k)` as formal power series. -/
+Throughout, `β : ℕ → ℂ` satisfies `‖β 0‖ ≤ 1` and `m β m = ∑_{k=1}^m w k β (m - k)` for every
+`m`; when `β 0 = 1` this says `∑ β m z^m = exp (∑_{k ≥ 1} (w k / k) z^k)` as formal power series,
+the classical setting of the inequalities, which is the special case used below. -/
 
 /-- The exponent `∑_{k=1}^{n+1} (1 - k / (n + 1)) (|w k|² - 1) / k` of the second Lebedev–Milin
 inequality; its last term vanishes. -/
@@ -171,13 +172,17 @@ private theorem lmExp_add (w : ℕ → ℂ) (n : ℕ) :
   field_simp
   ring
 
-/-- **Second Lebedev–Milin inequality.** If `β 0 = 1` and `m β m = ∑_{k=1}^m w k β (m - k)`,
-then `∑_{j ≤ n} |β j|² ≤ (n + 1) exp (∑_{k=1}^n (1 - k / (n + 1)) (|w k|² - 1) / k)`. -/
-private theorem lebedev_milin_second (w β : ℕ → ℂ) (h0 : β 0 = 1)
+/-- **Second Lebedev–Milin inequality.** If `‖β 0‖ ≤ 1` and
+`m β m = ∑_{k=1}^m w k β (m - k)`, then
+`∑_{j ≤ n} |β j|² ≤ (n + 1) exp (∑_{k=1}^n (1 - k / (n + 1)) (|w k|² - 1) / k)`. The classical
+inequality, with `β 0 = 1`, is a special case. -/
+private theorem lebedev_milin_second (w β : ℕ → ℂ) (h0 : ‖β 0‖ ≤ 1)
     (hrec : ∀ m : ℕ, (m : ℂ) * β m = ∑ k ∈ range m, w (k + 1) * β (m - 1 - k)) (n : ℕ) :
     ∑ j ∈ range (n + 1), ‖β j‖ ^ 2 ≤ (n + 1) * Real.exp (lmExp w n) := by
   induction n with
-  | zero => simp [lmExp, h0]
+  | zero =>
+    simp [lmExp]
+    nlinarith [norm_nonneg (β 0), h0]
   | succ n ih =>
     have hcs := sq_mul_norm_le w β hrec (n + 1)
     set B := ∑ k ∈ range (n + 1), ‖w (k + 1)‖ ^ 2 with hB
@@ -206,9 +211,10 @@ private theorem lebedev_milin_second (w β : ℕ → ℂ) (h0 : β 0 = 1)
       _ = (n + 1 + 1) * Real.exp (lmExp w (n + 1)) := by
           rw [key, Real.exp_add]; field_simp; ring
 
-/-- **Third Lebedev–Milin inequality.** If `β 0 = 1` and `m β m = ∑_{k=1}^m w k β (m - k)`,
-then `|β (n + 1)|² ≤ exp (∑_{k=1}^{n+1} (|w k|² - 1) / k)`. -/
-private theorem lebedev_milin_third (w β : ℕ → ℂ) (h0 : β 0 = 1)
+/-- **Third Lebedev–Milin inequality.** If `‖β 0‖ ≤ 1` and `m β m = ∑_{k=1}^m w k β (m - k)`,
+then `|β (n + 1)|² ≤ exp (∑_{k=1}^{n+1} (|w k|² - 1) / k)`. The classical inequality, with
+`β 0 = 1`, is a special case. -/
+private theorem lebedev_milin_third (w β : ℕ → ℂ) (h0 : ‖β 0‖ ≤ 1)
     (hrec : ∀ m : ℕ, (m : ℂ) * β m = ∑ k ∈ range m, w (k + 1) * β (m - 1 - k)) (n : ℕ) :
     ‖β (n + 1)‖ ^ 2 ≤ Real.exp (∑ k ∈ range (n + 1), (‖w (k + 1)‖ ^ 2 - 1) / (k + 1)) := by
   have hcs := sq_mul_norm_le w β hrec (n + 1)
@@ -285,11 +291,11 @@ private theorem shift_rec (C E : ℕ → ℂ) (x : ℂ)
 /-! ### Circle averages of a function with positive real part -/
 
 /-- `∫_0^{2π} z^{j+1} p(z) dθ = 0` on the circle `z = r e^{iθ}` (Cauchy's theorem). -/
-private theorem integral_circleMap_pow_mul_eq_zero (p : ℂ → ℂ) {r : ℝ} (hr : 0 < r)
+private theorem integral_circleMap_pow_mul_eq_zero (p : ℂ → ℂ) {r : ℝ} (hr : 0 ≤ r)
     (hp : DifferentiableOn ℂ p (closedBall 0 r)) (j : ℕ) :
     ∫ θ in (0 : ℝ)..2 * π, circleMap 0 r θ ^ (j + 1) * p (circleMap 0 r θ) = 0 := by
   have h := Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable
-    (f := fun z ↦ z ^ j * p z) (c := 0) hr.le Set.countable_empty
+    (f := fun z ↦ z ^ j * p z) (c := 0) hr Set.countable_empty
     ((continuousOn_pow j).mul hp.continuousOn)
     (fun z hz ↦ (differentiableAt_pow j).mul
       (hp.differentiableAt (closedBall_mem_nhds_of_mem (mem_ball.1 hz.1))))
@@ -324,33 +330,37 @@ private theorem integral_circleMap_div_pow (p : ℂ → ℂ) {r : ℝ} (hr : 0 <
   rw [h]
   field_simp
 
-/-- **Averaging inequality.** Let `p` be analytic on the unit disc with `Re p > 0` and
-`p 0 = 1`, with Taylor coefficients `c k`, and let `0 < r < 1`. Then some unimodular `e`
-satisfies `∑_{k=1}^n |c k|² r^{2k} / (2k) ≤ ∑_{k=1}^n Re (c k r^k e^k) / k`.
+/-- **Averaging inequality.** Let `0 ≤ r`, and let `p` be complex differentiable on the closed disc
+of radius `r` with `Re p > 0` on the circle of radius `r` and `Re (p 0) ≤ 1`, with Taylor
+coefficients `c k`. Then some unimodular `e` satisfies
+`∑_{k=1}^n |c k|² r^{2k} / (2k) ≤ ∑_{k=1}^n Re (c k r^k e^k) / k`.
 
 Source: Arora, Ponnusamy and Sahoo, https://arxiv.org/abs/1903.10232, Lemma 3.1 (with
-`α = γ = 0`). -/
-private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn ℂ p (ball 0 1))
-    (hpos : ∀ z ∈ ball (0 : ℂ) 1, 0 < (p z).re) (hp0 : p 0 = 1) {r : ℝ} (hr0 : 0 < r)
-    (hr1 : r < 1) (n : ℕ) :
+`α = γ = 0`), whose setting, `p` analytic on the unit disc with `Re p > 0` and `p 0 = 1` and
+`0 < r < 1`, is a special case. -/
+private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) {r : ℝ}
+    (hp : DifferentiableOn ℂ p (closedBall 0 r))
+    (hpos : ∀ z ∈ sphere (0 : ℂ) r, 0 < (p z).re) (hp0 : (p 0).re ≤ 1) (hr0 : 0 ≤ r) (n : ℕ) :
     ∃ e : ℂ, ‖e‖ = 1 ∧
       ∑ k ∈ range n, ‖iteratedDeriv (k + 1) p 0 / (k + 1).factorial‖ ^ 2 * r ^ (2 * (k + 1)) /
           (2 * (k + 1)) ≤
         ∑ k ∈ range n,
           (iteratedDeriv (k + 1) p 0 / (k + 1).factorial * r ^ (k + 1) * e ^ (k + 1)).re /
             (k + 1) := by
+  rcases hr0.eq_or_lt with rfl | hr0
+  · exact ⟨1, norm_one, by simp⟩
   set c : ℕ → ℂ := fun k ↦ iteratedDeriv k p 0 / k.factorial
-  have hpc : DifferentiableOn ℂ p (closedBall 0 r) := hp.mono (closedBall_subset_ball hr1)
+  have hpc : DifferentiableOn ℂ p (closedBall 0 r) := hp
   set z : ℝ → ℂ := fun θ ↦ circleMap 0 r θ with hz
-  have hzball : ∀ θ, z θ ∈ ball (0 : ℂ) 1 := by
+  have hzball : ∀ θ, z θ ∈ sphere (0 : ℂ) r := by
     intro θ
-    rw [mem_ball, dist_zero_right, hz]
+    rw [mem_sphere, dist_zero_right, hz]
     simp only
     rw [norm_circleMap_zero, abs_of_pos hr0]
-    exact hr1
   have hzne : ∀ θ, z θ ≠ 0 := fun _ ↦ circleMap_ne_center hr0.ne'
   have hzcont : Continuous z := continuous_circleMap 0 r
-  have hPcont : Continuous fun θ ↦ p (z θ) := hp.continuousOn.comp_continuous hzcont hzball
+  have hPcont : Continuous fun θ ↦ p (z θ) :=
+    hp.continuousOn.comp_continuous hzcont fun θ ↦ sphere_subset_closedBall (hzball θ)
   set S : ℝ → ℝ := fun θ ↦ ∑ k ∈ range n, (c (k + 1) * z θ ^ (k + 1)).re / (k + 1) with hS
   have hScont : Continuous S := by
     rw [hS]
@@ -359,11 +369,10 @@ private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn
   obtain ⟨θ₀, -, hmax⟩ := isCompact_Icc.exists_isMaxOn
     (Set.nonempty_Icc.2 (by positivity : (0 : ℝ) ≤ 2 * π)) hScont.continuousOn
   refine ⟨Complex.exp (θ₀ * I), Complex.norm_exp_ofReal_mul_I θ₀, ?_⟩
-  -- The mean value of `Re p` over the circle is `Re (p 0) = 1`.
-  have hI1 : ∫ θ in (0 : ℝ)..2 * π, (p (z θ)).re = 2 * π := by
+  -- The mean value of `Re p` over the circle is `Re (p 0)`.
+  have hI1 : ∫ θ in (0 : ℝ)..2 * π, (p (z θ)).re = 2 * π * (p 0).re := by
     have h0 := integral_circleMap_div_pow p hr0 hpc 0
-    simp only [pow_zero, div_one, iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one,
-      hp0] at h0
+    simp only [pow_zero, div_one, iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one] at h0
     have := intervalIntegral.intervalIntegral_re (μ := MeasureTheory.volume) (a := 0)
       (b := 2 * π) (hPcont.intervalIntegrable _ _)
     simp only [RCLike.re_to_complex] at this
@@ -415,7 +424,7 @@ private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn
     rw [this, intervalIntegral.integral_div, intervalIntegral.integral_add hint1 hint2,
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
     have e1 : ∫ θ in (0 : ℝ)..2 * π, z θ ^ (k + 1) * p (z θ) = 0 :=
-      integral_circleMap_pow_mul_eq_zero p hr0 hpc k
+      integral_circleMap_pow_mul_eq_zero p hr0.le hpc k
     have e2 : ∫ θ in (0 : ℝ)..2 * π, p (z θ) / z θ ^ (k + 1) = 2 * π * c (k + 1) :=
       integral_circleMap_div_pow p hr0 hpc (k + 1)
     rw [e1, e2]
@@ -441,8 +450,8 @@ private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn
     rw [intervalIntegral.integral_finsetSum hint]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [intervalIntegral.integral_div, hI2 k]
-  -- Since `Re p > 0`, the integral of `Re p · S` is at most `2π max S`.
-  have hI4 : ∫ θ in (0 : ℝ)..2 * π, (p (z θ)).re * S θ ≤ 2 * π * S θ₀ := by
+  -- Since `Re p > 0` on the circle, the integral of `Re p · S` is at most `2π Re (p 0) max S`.
+  have hI4 : ∫ θ in (0 : ℝ)..2 * π, (p (z θ)).re * S θ ≤ 2 * π * (p 0).re * S θ₀ := by
     have hmono := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume)
       (f := fun θ ↦ (p (z θ)).re * S θ) (g := fun θ ↦ (p (z θ)).re * S θ₀)
       (by positivity : (0 : ℝ) ≤ 2 * π)
@@ -452,6 +461,43 @@ private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn
     rw [intervalIntegral.integral_mul_const, hI1] at hmono
     exact hmono
   rw [hI3] at hI4
+  -- The trigonometric polynomial `S` has mean zero, so its maximum is nonnegative.
+  have hSint : ∫ θ in (0 : ℝ)..2 * π, S θ = 0 := by
+    simp only [hS]
+    rw [intervalIntegral.integral_finsetSum]
+    swap
+    · intro k _
+      exact ((continuous_re.comp (continuous_const.mul (hzcont.pow _))).div_const _
+        ).intervalIntegrable _ _
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    rw [intervalIntegral.integral_div]
+    have hci : IntervalIntegrable (fun θ ↦ c (k + 1) * z θ ^ (k + 1)) MeasureTheory.volume 0
+        (2 * π) := (continuous_const.mul (hzcont.pow _)).intervalIntegrable _ _
+    have := intervalIntegral.intervalIntegral_re (μ := MeasureTheory.volume) (a := 0)
+      (b := 2 * π) hci
+    simp only [RCLike.re_to_complex] at this
+    rw [this, intervalIntegral.integral_const_mul]
+    have h0 := integral_circleMap_pow_mul_eq_zero (fun _ ↦ (1 : ℂ)) hr0.le
+      (differentiableOn_const 1) k
+    simp only [mul_one] at h0
+    rw [hz]
+    simp only
+    rw [h0]
+    simp
+  have hSnn : 0 ≤ S θ₀ := by
+    have hmono := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume)
+      (f := S) (g := fun _ ↦ S θ₀) (by positivity : (0 : ℝ) ≤ 2 * π)
+      (hScont.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _)
+      (fun θ hθ ↦ hmax hθ)
+    rw [hSint, intervalIntegral.integral_const, smul_eq_mul] at hmono
+    have hπ : (0 : ℝ) < 2 * π - 0 := by linarith [Real.pi_pos]
+    nlinarith
+  have hI4' : ∑ k ∈ range n, π * r ^ (2 * (k + 1)) * ‖c (k + 1)‖ ^ 2 / (k + 1) ≤
+      2 * π * S θ₀ := by
+    refine hI4.trans ?_
+    have := mul_le_mul_of_nonneg_right hp0 hSnn
+    nlinarith [Real.pi_pos]
+  clear hI4
   have hS0 : S θ₀ = ∑ k ∈ range n,
       (c (k + 1) * r ^ (k + 1) * Complex.exp (θ₀ * I) ^ (k + 1)).re / (k + 1) := by
     rw [hS]
@@ -466,8 +512,8 @@ private theorem exists_sum_sq_le_sum_re (p : ℂ → ℂ) (hp : DifferentiableOn
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     field_simp
-  rw [hsum] at hI4
-  exact le_of_mul_le_mul_left hI4 (by positivity)
+  rw [hsum] at hI4'
+  exact le_of_mul_le_mul_left hI4' (by positivity)
 
 /-! ### Proof of Leung's theorem -/
 
@@ -506,23 +552,44 @@ private theorem mul_taylorCoeff_eq_sum (f p : ℂ → ℂ) (hfa : AnalyticAt ℂ
   field_simp
 
 /-- **Leung's bound on a circle of radius `r < 1`.** Let `p` be analytic on the unit disc with
-`Re p > 0` and `p 0 = 1`, with Taylor coefficients `c i`, and let `a` satisfy `a 0 = 0`,
-`a 1 = 1` and `m a m = ∑_{i ≤ m} c i a (m - i)`. Then
-`| |a (n + 1)| r^n - |a n| r^(n-1) | ≤ 1` for `n ≥ 1` and `0 < r < 1`.
+`Re p > 0`, with Taylor coefficients `c i`, and let `a` satisfy `a 1 = 1` and
+`m a m = ∑_{i ≤ m} c i a (m - i)`. Then `| |a (n + 1)| r^n - |a n| r^(n-1) | ≤ 1` for every `n`
+and `0 ≤ r < 1`. The normalisations `p 0 = 1` and `a 0 = 0` follow from the recursion at `m = 0`
+and `m = 1`, and the case `n = 0` is `|1 - 0| = 1`.
 
 Source: Arora, Ponnusamy and Sahoo, https://arxiv.org/abs/1903.10232, proof of Theorem 1.1
-(with `α = γ = 0`). -/
+(with `α = γ = 0`); its case, with `p 0 = 1`, `a 0 = 0`, `n ≥ 1` and `0 < r < 1`, is a special
+case. -/
 private theorem abs_norm_mul_pow_sub_le_one (a : ℕ → ℂ) (p : ℂ → ℂ)
     (hpd : DifferentiableOn ℂ p (ball 0 1)) (hppos : ∀ z ∈ ball (0 : ℂ) 1, 0 < (p z).re)
-    (hp0 : p 0 = 1)
     (hrec : ∀ m : ℕ, (m : ℂ) * a m =
       ∑ i ∈ range (m + 1), iteratedDeriv i p 0 / i.factorial * a (m - i))
-    (ha0 : a 0 = 0) (ha1 : a 1 = 1) {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    (ha1 : a 1 = 1) {n : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     |‖a (n + 1)‖ * r ^ n - ‖a n‖ * r ^ (n - 1)| ≤ 1 := by
+  have hp00 : p 0 ≠ 0 := fun h ↦ by
+    have := hppos 0 (mem_ball_self one_pos)
+    rw [h, Complex.zero_re] at this
+    exact lt_irrefl _ this
+  have ha0 : a 0 = 0 := by
+    have h := hrec 0
+    rw [Finset.sum_range_one] at h
+    simp only [Nat.cast_zero, zero_mul, iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one,
+      div_one, Nat.sub_zero] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left hp00
+  have hp0 : p 0 = 1 := by
+    have h := hrec 1
+    rw [Finset.sum_range_succ, Finset.sum_range_one] at h
+    simp only [Nat.cast_one, iteratedDeriv_zero, Nat.factorial_zero, div_one,
+      Nat.sub_zero, Nat.sub_self, ha0, mul_zero, add_zero, ha1, mul_one] at h
+    exact h.symm
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [ha0, ha1]
   set c : ℕ → ℂ := fun k ↦ iteratedDeriv k p 0 / k.factorial
   have hc0 : c 0 = 1 := by simp [c, hp0]
   have hn' : n - 1 + 1 = n := Nat.sub_add_cancel hn
-  obtain ⟨e, he, hherg⟩ := exists_sum_sq_le_sum_re p hpd hppos hp0 hr0 hr1 n
+  obtain ⟨e, he, hherg⟩ := exists_sum_sq_le_sum_re p (hpd.mono (closedBall_subset_ball hr1))
+    (fun z hz ↦ hppos z (closedBall_subset_ball hr1 (sphere_subset_closedBall hz)))
+    (by simp [hp0]) hr0 n
   have hherg' : ∑ k ∈ range n, ‖c (k + 1)‖ ^ 2 * r ^ (2 * (k + 1)) / (2 * (k + 1)) ≤
       ∑ k ∈ range n, (c (k + 1) * r ^ (k + 1) * e ^ (k + 1)).re / (k + 1) := hherg
   set E : ℕ → ℂ := fun j ↦ a (j + 1) * (r : ℂ) ^ j with hE
@@ -557,7 +624,7 @@ private theorem abs_norm_mul_pow_sub_le_one (a : ℕ → ℂ) (p : ℂ → ℂ)
         rw [show j - 1 - i + 1 = j - i by omega, h2]
         ring
   set x := (starRingEnd ℂ) e with hx
-  have hb0 : E 0 - x * shiftSeq E 0 = 1 := by simp [shiftSeq, hE, ha1]
+  have hb0 : ‖E 0 - x * shiftSeq E 0‖ ≤ 1 := by simp [shiftSeq, hE, ha1]
   have hLM := lebedev_milin_third (fun k ↦ C k - x ^ k) (fun m ↦ E m - x * shiftSeq E m) hb0
     (shift_rec C E x hErec) (n - 1)
   rw [hn'] at hLM
@@ -572,7 +639,7 @@ private theorem abs_norm_mul_pow_sub_le_one (a : ℕ → ℂ) (p : ℂ → ℂ)
       rw [Complex.sq_norm, Complex.normSq_sub, ← Complex.sq_norm, ← Complex.sq_norm, hxk,
         hconj]
       simp only [hC]
-      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0]
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
       field_simp
       ring
     rw [Finset.sum_congr rfl fun k _ ↦ hterm k, ← Finset.mul_sum, Finset.sum_sub_distrib]
@@ -589,7 +656,7 @@ private theorem abs_norm_mul_pow_sub_le_one (a : ℕ → ℂ) (p : ℂ → ℂ)
   calc |‖a (n + 1)‖ * r ^ n - ‖a n‖ * r ^ (n - 1)| =
         |‖E n‖ - ‖x * (a n * (r : ℂ) ^ (n - 1))‖| := by
         simp only [hE, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos hr0, hxn, one_mul]
+          abs_of_nonneg hr0, hxn, one_mul]
     _ ≤ ‖E n - x * (a n * (r : ℂ) ^ (n - 1))‖ := abs_norm_sub_norm_le _ _
     _ ≤ 1 := hb1
 
@@ -611,7 +678,7 @@ https://arxiv.org/abs/2603.17600. Moved from
 `OpenConjectures/Analysis/StarlikeCoefficientSuccessiveDifference`.
 -/
 theorem conjecture_holds : conjecture := by
-  intro f hS hstar n hn
+  intro f hS hstar n _hn
   obtain ⟨hf, hf0, hf1, -⟩ := hS
   obtain ⟨-, hpos⟩ := hstar
   have hball : ball (0 : ℂ) 1 ∈ 𝓝 0 := ball_mem_nhds 0 one_pos
@@ -662,11 +729,10 @@ theorem conjecture_holds : conjecture := by
       ∑ i ∈ range (m + 1), iteratedDeriv i p 0 / i.factorial *
         wimanTaylorCoefficient f (m - i) :=
     mul_taylorCoeff_eq_sum f p (hfa 0 (mem_ball_self one_pos)) (hpd.analyticAt hball) hid
-  have ha0 : wimanTaylorCoefficient f 0 = 0 := by simp [wimanTaylorCoefficient, hf0]
   have ha1 : wimanTaylorCoefficient f 1 = 1 := by simp [wimanTaylorCoefficient, hd0]
   have hr_bound : ∀ r ∈ Set.Ioo (0 : ℝ) 1, |‖wimanTaylorCoefficient f (n + 1)‖ * r ^ n -
       ‖wimanTaylorCoefficient f n‖ * r ^ (n - 1)| ≤ 1 := fun r hr ↦
-    abs_norm_mul_pow_sub_le_one _ p hpd hppos hp0 hrec ha0 ha1 hn hr.1 hr.2
+    abs_norm_mul_pow_sub_le_one _ p hpd hppos hrec ha1 hr.1.le hr.2
   -- Let `r → 1`.
   have hcont : Continuous fun r : ℝ ↦ |‖wimanTaylorCoefficient f (n + 1)‖ * r ^ n -
       ‖wimanTaylorCoefficient f n‖ * r ^ (n - 1)| := by
