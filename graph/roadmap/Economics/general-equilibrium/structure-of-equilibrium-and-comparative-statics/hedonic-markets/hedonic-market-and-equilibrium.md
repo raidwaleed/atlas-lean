@@ -2,7 +2,7 @@
 
 In a [hedonic market](hedonic-market.md) with types $X$, $Y$, qualities $Z_0$ and $Z=Z_0\cup\{\emptyset_d,\emptyset_s\}$:
 
-An *equilibrium* is a triple $(p, \alpha, \beta)$ of an [admissible](bid-and-ask-prices-and-admissible-price-systems.md) [price system](price-system-demand-and-supply.md) and [demand and supply distributions](demand-and-supply-distributions.md) for it whose marginals on $Z$ agree on $Z_0$: $\alpha(X \times A) = \beta(Y \times A)$ for every Borel set $A \subseteq Z_0$.
+An *equilibrium* is a triple $(p, \alpha, \beta)$ of an [admissible](bid-and-ask-prices-and-admissible-price-systems.md) [price system](price-system-demand-and-supply.md) and [demand](demand-and-supply-distributions.md) and [supply distributions](supply-distributions.md) for it whose marginals on $Z$ agree on $Z_0$: $\alpha(X \times A) = \beta(Y \times A)$ for every Borel set $A \subseteq Z_0$.
 
 ## Remarks
 
@@ -11,9 +11,10 @@ The source's claims beyond the statement above. In an equilibrium, agents of the
 ## Depends on
 
 - [Hedonic market](hedonic-market.md)
-- [Price system, demand and supply in a hedonic market](price-system-demand-and-supply.md)
+- [Price system of a hedonic market](price-system-demand-and-supply.md)
 - [Bid and ask prices and admissible price systems](bid-and-ask-prices-and-admissible-price-systems.md)
-- [Demand and supply distributions](demand-and-supply-distributions.md)
+- [Demand distributions in a hedonic market](demand-and-supply-distributions.md)
+- [Supply distributions in a hedonic market](supply-distributions.md)
 
 ## Proof depends on
 

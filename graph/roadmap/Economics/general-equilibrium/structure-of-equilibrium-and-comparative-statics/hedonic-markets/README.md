@@ -10,9 +10,12 @@ Hedonic pricing treats a good as a bundle of attributes priced nonlinearly. Ekel
 
 - [Equilibrium of a hedonic market](hedonic-market-and-equilibrium.md)
 - [Hedonic market](hedonic-market.md)
-- [Price system, demand and supply in a hedonic market](price-system-demand-and-supply.md)
+- [Price system of a hedonic market](price-system-demand-and-supply.md)
+- [Demand in a hedonic market](demand-in-a-hedonic-market.md)
+- [Supply in a hedonic market](supply-in-a-hedonic-market.md)
 - [Bid and ask prices and admissible price systems](bid-and-ask-prices-and-admissible-price-systems.md)
-- [Demand and supply distributions](demand-and-supply-distributions.md)
+- [Demand distributions in a hedonic market](demand-and-supply-distributions.md)
+- [Supply distributions in a hedonic market](supply-distributions.md)
 
 ## Sources
 
