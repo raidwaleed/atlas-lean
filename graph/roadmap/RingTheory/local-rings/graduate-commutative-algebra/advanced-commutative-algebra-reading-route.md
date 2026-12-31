@@ -131,7 +131,7 @@ $k[[x,y,z]]$.
 
 1. [Local cohomology](local-cohomology-and-duality/local-cohomology.md).
 2. [Depth as the first nonvanishing local cohomology](local-cohomology-and-duality/depth-via-local-cohomology.md).
-3. [Grothendieck's vanishing theorem](local-cohomology-and-duality/grothendieck-vanishing.md)
+3. [Grothendieck's vanishing theorem](local-cohomology-and-duality/vanishing-beyond-module-support-by-cutting-prime-factors.md)
    and [nonvanishing in the top degree](local-cohomology-and-duality/top-local-cohomology-nonvanishing.md).
 4. [Injective hulls](local-cohomology-and-duality/injective-hull.md),
    [the endomorphisms of the injective hull of the residue field](local-cohomology-and-duality/matlis-endomorphism-ring.md)
