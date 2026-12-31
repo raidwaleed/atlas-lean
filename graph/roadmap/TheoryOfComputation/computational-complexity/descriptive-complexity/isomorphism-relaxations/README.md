@@ -38,5 +38,6 @@
 
 ## Boolean levels and plain play
 
+- [Boolean solutions of the intermediate levels and the plain pebble game](boolean-half-levels-and-the-plain-game.md)
 - [Intermediate Boolean feasibility and plain equivalence](plain-half-level.md)
 - [Integer Boolean levels and the weak plain game](weak-plain-level.md)
