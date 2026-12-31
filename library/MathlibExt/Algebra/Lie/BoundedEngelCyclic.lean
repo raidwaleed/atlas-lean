@@ -117,51 +117,22 @@ private def skip {α : Type} : List α → List Bool → List α
   | _ :: xs, true :: bs => skip xs bs
   | _, _ => []
 
-private theorem pick_skip_length {α : Type} (xs : List α) (bs : List Bool)
+/-- If the Boolean mask has the same length as the list, both parts contain only letters
+of the list and their lengths sum to its length. -/
+private theorem pick_skip_spec {α : Type} (xs : List α) (bs : List Bool)
     (h : bs.length = xs.length) :
-    (pick xs bs).length + (skip xs bs).length = xs.length := by
+    pick xs bs ⊆ xs ∧ skip xs bs ⊆ xs ∧ (pick xs bs).length + (skip xs bs).length = xs.length := by
   induction xs generalizing bs with
   | nil => cases bs <;> simp [pick, skip]
   | cons x xs ih =>
     cases bs with
     | nil => simp at h
     | cons b bs =>
-      simp only [List.length_cons, add_left_inj] at h
+      obtain ⟨hp, hs, hl⟩ := ih bs (Nat.succ.inj h)
       cases b
-      · simp only [pick, skip, List.length_cons]; have := ih bs h; omega
-      · simp only [pick, skip, List.length_cons]; have := ih bs h; omega
-
-private theorem mem_of_mem_pick {α : Type} {xs : List α} {bs : List Bool} {z : α}
-    (hz : z ∈ pick xs bs) :
-    z ∈ xs := by
-  induction xs generalizing bs with
-  | nil => cases bs <;> simp [pick] at hz
-  | cons x xs ih =>
-    cases bs with
-    | nil => simp [pick] at hz
-    | cons b bs =>
-      cases b
-      · exact List.mem_cons_of_mem _ (ih (bs := bs) (by simpa [pick] using hz))
-      · simp only [pick, List.mem_cons] at hz
-        rcases hz with rfl | hz
-        · simp
-        · exact List.mem_cons_of_mem _ (ih (bs := bs) hz)
-
-private theorem mem_of_mem_skip {α : Type} {xs : List α} {bs : List Bool} {z : α}
-    (hz : z ∈ skip xs bs) :
-    z ∈ xs := by
-  induction xs generalizing bs with
-  | nil => cases bs <;> simp [skip] at hz
-  | cons x xs ih =>
-    cases bs with
-    | nil => simp [skip] at hz
-    | cons b bs =>
-      cases b
-      · simp only [skip, List.mem_cons] at hz
-        rcases hz with rfl | hz
-        · simp
-        · exact List.mem_cons_of_mem _ (ih (bs := bs) hz)
-      · exact List.mem_cons_of_mem _ (ih (bs := bs) (by simpa [skip] using hz))
+      · exact ⟨List.subset_cons_of_subset x hp, List.cons_subset_cons x hs, congrArg Nat.succ hl⟩
+      · exact ⟨List.cons_subset_cons x hp, List.subset_cons_of_subset x hs,
+          by rw [pick, skip, List.length_cons, List.length_cons, Nat.succ_add, hl]⟩
 
 /- Distribute a product of letters over a bracket, one letter at a time. -/
 private theorem leibniz_split (xs : List L) (y : L) (w : M) (U : Submodule K M)
@@ -185,16 +156,6 @@ private theorem leibniz_split (xs : List L) (y : L) (w : M) (U : Submodule K M)
       simpa only [pick, skip, List.map_cons, List.prod_cons, mul_apply_eq_comp,
         toEnd_apply_apply] using this
 
-omit [Module K M] [LieModule K L M] in
-private theorem stab_ad {v : M} (zs : List L) (hzs : ∀ z ∈ zs, ⁅z, v⁆ = 0) {c : L}
-    (hc : ⁅c, v⁆ = 0) : ⁅(zs.map (ad K L)).prod c, v⁆ = 0 := by
-  induction zs with
-  | nil => simpa using hc
-  | cons z zs ih =>
-    rw [List.forall_mem_cons] at hzs
-    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ad_apply, lie_lie, hzs.1, ih hzs.2,
-      lie_zero, lie_zero, sub_zero]
-
 private theorem word_lie_v {v : M} (zs : List L) (hzs : ∀ z ∈ zs, ⁅z, v⁆ = 0) (y : L) :
     (zs.map (toEnd K L M)).prod ⁅y, v⁆ = ⁅(zs.map (ad K L)).prod y, v⁆ := by
   induction zs with
@@ -213,15 +174,6 @@ private theorem tangent_word {v : M} (xs : List (stabilizer K L v)) (w : tangent
     simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, toEnd_apply_apply,
       LieSubmodule.coe_bracket, LieSubalgebra.coe_bracket_of_module, ih]
 
-private theorem lift_stab {v : M} (ws : List L) (hws : ∀ z ∈ ws, ⁅z, v⁆ = 0) :
-    ∃ xs : List (stabilizer K L v), xs.map Subtype.val = ws := by
-  induction ws with
-  | nil => exact ⟨[], rfl⟩
-  | cons y ws ih =>
-    rw [List.forall_mem_cons] at hws
-    obtain ⟨xs, hxs⟩ := ih hws.2
-    exact ⟨⟨y, hws.1⟩ :: xs, by simp [hxs]⟩
-
 /-- The uniform bound at the lower exponent, in the shape it is used here. -/
 private def LowerBound (K : Type) [Field K] (d N : ℕ) : Prop :=
   ∀ (L' : Type) [LieRing L'] [LieAlgebra K L'] (M' : Type) [AddCommGroup M'] [Module K M']
@@ -235,18 +187,16 @@ private theorem kill_long [CharZero K] (d N : ℕ) (hq : LowerBound K d N)
     ⁅(zs.map (ad K L)).prod y, v⁆ = 0 := by
   have exact_len (ws : List L) (hws : ∀ z ∈ ws, ⁅z, v⁆ = 0) (hl : ws.length = N) (y : L) :
       ⁅(ws.map (ad K L)).prod y, v⁆ = 0 := by
-    obtain ⟨xs, rfl⟩ := lift_stab (K := K) ws hws
+    obtain ⟨xs, rfl⟩ : ∃ xs : List (stabilizer K L v), xs.map Subtype.val = ws :=
+      ⟨_, List.attachWith_map_subtype_val (p := (· ∈ stabilizer K L v)) hws⟩
     have he := hq (stabilizer K L v) (tangent K L v) (tangent_bound d h v) xs
       (by simpa using hl) ⟨⁅y, v⁆, y, rfl⟩
     have hv := congrArg Subtype.val he
     rw [tangent_word xs] at hv
     rw [← word_lie_v (xs.map Subtype.val) hws y]
     exact hv
-  rw [← List.take_append_drop (zs.length - N) zs, List.map_append, List.prod_append,
-    mul_apply_eq_comp]
-  apply stab_ad _ (fun z hz => hzs z (List.mem_of_mem_take hz))
-  exact exact_len _ (fun z hz => hzs z (List.mem_of_mem_drop hz))
-    (by rw [List.length_drop]; omega) y
+  rw [← List.take_append_drop N zs, List.map_append, List.prod_append, mul_apply_eq_comp]
+  exact exact_len _ (fun z hz => hzs z (List.mem_of_mem_take hz)) (List.length_take_of_le hN) _
 
 private theorem prod_v {v : M} (xs : List L) (hxs : ∀ x ∈ xs, ⁅x, v⁆ = 0) (hne : xs ≠ []) :
     (xs.map (toEnd K L M)).prod v = 0 := by
@@ -277,9 +227,9 @@ private theorem core [CharZero K] (d N : ℕ) (hq : LowerBound K d N)
     rw [word_cons (K := K) (M := M)]
     apply leibniz_split
     intro bs hbs
-    have hlen := pick_skip_length xs bs hbs
-    have hp : ∀ z ∈ pick xs bs, ⁅z, v⁆ = 0 := fun z hz => hxs z (mem_of_mem_pick hz)
-    have hs : ∀ z ∈ skip xs bs, ⁅z, v⁆ = 0 := fun z hz => hxs z (mem_of_mem_skip hz)
+    obtain ⟨hpick, hskip, hlen⟩ := pick_skip_spec xs bs hbs
+    have hp : ∀ z ∈ pick xs bs, ⁅z, v⁆ = 0 := fun z hz => hxs z (hpick hz)
+    have hs : ∀ z ∈ skip xs bs, ⁅z, v⁆ = 0 := fun z hz => hxs z (hskip hz)
     by_cases hc : N ≤ (pick xs bs).length
     · apply stab_layer (kill_long d N hq h _ hp hc y)
       exact prod_layer _ hs (word_mem_layer (by omega))
@@ -379,14 +329,6 @@ theorem product_mul_mem_span [CharZero K] (d N : ℕ)
     convert he using 2
     rw [List.map_ofFn]
     rfl
-  have hlift (l : List A) (hl : ∀ y ∈ l, y ∈ (L : Set A)) :
-      ∃ ys : List E, ys.map Subtype.val = l := by
-    induction l with
-    | nil => exact ⟨[], rfl⟩
-    | cons y l ih =>
-      rw [List.forall_mem_cons] at hl
-      obtain ⟨ys, hys⟩ := ih hl.2
-      exact ⟨⟨y, hl.1⟩ :: ys, by simp [hys]⟩
   have hall (a' : A) : (List.ofFn X).prod * a' * b ∈ J := by
     have ha : a' ∈ Subalgebra.toSubmodule (Algebra.adjoin K (L : Set A)) := by
       rw [hgen]
@@ -396,8 +338,7 @@ theorem product_mul_mem_span [CharZero K] (d N : ℕ)
     induction ha using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨l, hl, rfl⟩ := Submonoid.exists_list_of_mem_closure hx
-      obtain ⟨ys, rfl⟩ := hlift l hl
-      exact key ys
+      simpa only [List.attachWith_map_subtype_val] using key (l.attachWith (· ∈ E) hl)
     | zero => rw [mul_zero, zero_mul]; exact J.zero_mem
     | add x y _ _ hx hy => rw [mul_add, add_mul]; exact J.add_mem hx hy
     | smul r x _ hx => rw [mul_smul_comm, smul_mul_assoc]; exact J.smul_of_tower_mem r hx
