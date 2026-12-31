@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostDefs
 /-!
 # EXPECTED RETRIEVAL COST with a fixed number of sectors: definitions
 
-The membership proof in `CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsMemNP`
-and the reduction statement in
-`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` share these definitions.
+This module defines the instances and the decision problem of EXPECTED RETRIEVAL COST with a
+fixed number of sectors.
 
 For a fixed number `m ≥ 2` of sectors:
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
@@ -29,8 +28,8 @@ of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
 
 This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`) with
 the number of sectors a constant `m` of the problem rather than part of the instance. For each
-fixed `m ≥ 2` the problem belongs to NP; the reduction from SAT is still wanted. The allocation
-(a surjective map
+fixed `m ≥ 2` the problem belongs to NP, and SAT reduces to it by a polynomial-time many-one
+reduction. The allocation (a surjective map
 `f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
 (`retrievalCost`) are the parent's.
 
