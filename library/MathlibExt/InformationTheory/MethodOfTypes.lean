@@ -95,11 +95,8 @@ theorem count_seqType (x : Fin n → α) (a : α) :
 
 /-- **Letter counts add up to the length.** For an `n`-type `s`, `∑ₐ count a s = n` (Csiszár, "The
 method of types", IEEE Trans. Inform. Theory 44 (1998), Section II). -/
-theorem sum_count (s : Sym α n) : ∑ a, (s : Multiset α).count a = n := by
-  have h := Multiset.toFinset_sum_count_eq (s : Multiset α)
-  rw [Sym.card_coe] at h
-  exact (Finset.sum_subset (Finset.subset_univ _) fun a _ ha => by
-    simpa using ha).symm.trans h
+theorem sum_count (s : Sym α n) : ∑ a, (s : Multiset α).count a = n :=
+  (Multiset.sum_count_eq_card fun a _ => Finset.mem_univ a).trans s.card_coe
 
 omit [Fintype α] in
 /-- **A letter count is at most the length.** For an `n`-type `s`, `count a s ≤ n` (Csiszár, "The
@@ -115,29 +112,17 @@ types", IEEE Trans. Inform. Theory 44 (1998), Lemma II.1, gives the exact count
 used in the exponential estimates. -/
 theorem card_sym_le_pow : Fintype.card (Sym α n) ≤ (n + 1) ^ Fintype.card α := by
   have hinj : Function.Injective fun (s : Sym α n) (a : α) =>
-      (⟨(s : Multiset α).count a, Nat.lt_succ_of_le (count_le s a)⟩ : Fin (n + 1)) := by
-    intro s t h
-    apply Subtype.ext
-    ext a
-    have := congrFun h a
-    simpa using this
-  simpa [Fintype.card_fun, Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
+      (⟨(s : Multiset α).count a, Nat.lt_succ_of_le (count_le s a)⟩ : Fin (n + 1)) :=
+    fun s t h => Subtype.ext (Multiset.ext.2 fun a => congrArg Fin.val (congrFun h a))
+  simpa using Fintype.card_le_of_injective _ hinj
 
 omit [Fintype α] [DecidableEq α] in
 /-- **Every type is realised.** Every `n`-type, that is every multiset of size `n`, is the type of
 some sequence of length `n`, so type classes are nonempty (Csiszár, "The method of types", IEEE
 Trans. Inform. Theory 44 (1998), Section II). -/
 theorem exists_seqType_eq (s : Sym α n) : ∃ x : Fin n → α, seqType x = s := by
-  obtain ⟨m, hm⟩ := s
-  have hl : (m.toList).length = n := by simp [hm]
-  refine ⟨fun i => m.toList.get (Fin.cast hl.symm i), ?_⟩
-  apply Subtype.ext
-  simp only [seqType, Fin.univ_val_map]
-  conv_rhs => rw [← Multiset.coe_toList m]
-  congr 1
-  apply List.ext_get (by simp [hl])
-  intro i h1 h2
-  simp
+  obtain ⟨⟨l⟩, rfl⟩ := s
+  exact ⟨l.get, Subtype.ext ((Fin.univ_val_map _).trans (congrArg _ (List.ofFn_get l)))⟩
 
 omit [Fintype α] [DecidableEq α] in
 /-- **Sequences of the same type are rearrangements.** Two sequences of length `n` with the same
@@ -149,12 +134,9 @@ theorem exists_perm_of_seqType_eq {x y : Fin n → α} (h : seqType x = seqType 
   have hc : ∀ a, Fintype.card {i // x i = a} = Fintype.card {i // y i = a} := fun a => by
     rw [← count_seqType, ← count_seqType, h]
   let e : ∀ a, {i // x i = a} ≃ {i // y i = a} := fun a => Fintype.equivOfCardEq (hc a)
-  refine ⟨(Equiv.sigmaFiberEquiv x).symm.trans
-    ((Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv y)), ?_⟩
-  funext i
-  simp only [Function.comp_apply, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
-    Equiv.sigmaFiberEquiv_apply]
-  exact ((e (x i)) ⟨i, rfl⟩).2
+  exact ⟨(Equiv.sigmaFiberEquiv x).symm.trans
+    ((Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv y)),
+    funext fun i => (e (x i) ⟨i, rfl⟩).2⟩
 
 omit [Fintype α] [DecidableEq α] in
 /-- **Permuting positions preserves the type.** `seqType (x ∘ σ) = seqType x` for every permutation
@@ -179,25 +161,11 @@ theorem card_typeClass_mul_prod_factorial (s : Sym α n) :
         ∏ a, ((s : Multiset α).count a).factorial := by
     intro y hy
     rw [mem_typeClass, ← hx₀] at hy
-    obtain ⟨τ, hτ⟩ := exists_perm_of_seqType_eq hy
+    obtain ⟨τ, rfl⟩ := exists_perm_of_seqType_eq hy
     -- `σ ↦ σ ∘ τ⁻¹` identifies the fibre over `y = x₀ ∘ τ` with the stabilizer of `x₀`
-    have e : {σ : Equiv.Perm (Fin n) // x₀ ∘ σ = y} ≃ {g : Equiv.Perm (Fin n) // x₀ ∘ g = x₀} :=
-      { toFun := fun σ => ⟨τ.symm.trans σ.1, by
-          funext i
-          have h1 := congrFun σ.2 (τ.symm i)
-          have h2 := congrFun hτ (τ.symm i)
-          simp only [Function.comp_apply, Equiv.apply_symm_apply] at h1 h2
-          simp only [Function.comp_apply, Equiv.trans_apply]
-          rw [h1, ← h2]⟩
-        invFun := fun g => ⟨τ.trans g.1, by
-          funext i
-          have h1 := congrFun g.2 (τ i)
-          have h2 := congrFun hτ i
-          simp only [Function.comp_apply] at h1 h2
-          simp only [Function.comp_apply, Equiv.trans_apply]
-          rw [h1, h2]⟩
-        left_inv := fun σ => by ext; simp
-        right_inv := fun g => by ext; simp }
+    have e : {σ : Equiv.Perm (Fin n) // x₀ ∘ σ = x₀ ∘ τ} ≃
+        {g : Equiv.Perm (Fin n) // x₀ ∘ g = x₀} :=
+      (Equiv.mulRight τ⁻¹).subtypeEquiv fun σ => (Equiv.comp_symm_eq τ x₀ (x₀ ∘ σ)).symm
     rw [← Fintype.card_subtype, Fintype.card_congr e, DomMulAct.stabilizer_card]
     refine Finset.prod_congr rfl fun a _ => ?_
     rw [← count_seqType, hx₀]
@@ -216,11 +184,7 @@ theorem card_typeClass_mul_prod_factorial (s : Sym α n) :
 (1998), first line of (II.1)). -/
 theorem prod_apply_eq_prod_pow (Q : α → ℝ) (x : Fin n → α) :
     ∏ i, Q (x i) = ∏ a, Q a ^ ((seqType x : Multiset α)).count a := by
-  rw [← Finset.prod_fiberwise univ x (fun i => Q (x i))]
-  refine Finset.prod_congr rfl fun a _ => ?_
-  rw [count_seqType, Fintype.card_subtype]
-  rw [Finset.prod_congr rfl (g := fun _ => Q a) (fun i hi => by rw [(Finset.mem_filter.mp hi).2])]
-  simp
+  simp_rw [count_seqType, Fintype.card_subtype, ← Finset.prod_const, Finset.prod_fiberwise']
 
 omit [DecidableEq α] in
 /-- **Total mass of the product law.** `∑_{x ∈ αⁿ} ∏ᵢ Q(xᵢ) = (∑ₐ Q(a)) ^ n`, which is `1` when `Q`
@@ -394,17 +358,13 @@ theorem pow_mul_factorial_le (j k : ℕ) : k ^ j * k.factorial ≤ k ^ k * j.fac
     rw [Nat.sub_sub_self hjk] at h
     rw [← h, ← Nat.pow_sub_mul_pow k hjk]
     calc k ^ j * (j.factorial * k.descFactorial (k - j))
-        = k ^ j * j.factorial * k.descFactorial (k - j) := by ring
-      _ ≤ k ^ j * j.factorial * k ^ (k - j) :=
-          Nat.mul_le_mul_left _ (Nat.descFactorial_le_pow k (k - j))
+        ≤ k ^ j * (j.factorial * k ^ (k - j)) :=
+          Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.descFactorial_le_pow k _))
       _ = k ^ (k - j) * k ^ j * j.factorial := by ring
-  · have h := Nat.factorial_mul_pow_le_factorial (m := k) (n := j - k)
-    rw [Nat.add_sub_cancel' hkj] at h
-    calc k ^ j * k.factorial = k ^ k * (k.factorial * k ^ (j - k)) := by
+  · calc k ^ j * k.factorial = k ^ k * (k.factorial * k ^ (j - k)) := by
           rw [← Nat.pow_sub_mul_pow k hkj]; ring
-      _ ≤ k ^ k * (k.factorial * (k + 1) ^ (j - k)) :=
-          Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ k) _))
-      _ ≤ k ^ k * j.factorial := Nat.mul_le_mul_left _ h
+      _ ≤ k ^ k * j.factorial :=
+          Nat.mul_le_mul_left _ (Nat.factorial_mul_pow_sub_le_factorial hkj)
 
 /-- **The type class of `P` is the most likely one under `Pⁿ`** (Csiszár, "The method of types",
 IEEE Trans. Inform. Theory 44 (1998), proof of Lemma II.2; Csiszár–Shields, *Information Theory and
@@ -412,38 +372,28 @@ Statistics: A Tutorial*, 2004, proof of Lemma 2.2, "the largest term"). For `n`-
 `P` the empirical distribution of `s`, `Pⁿ(T_t) ≤ Pⁿ(T_s)`. -/
 theorem iidProb_empirical_typeClass_le (s t : Sym α n) :
     iidProb (empirical s) (typeClass t) ≤ iidProb (empirical s) (typeClass s) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [Subsingleton.elim t s]
-  set k : α → ℕ := fun a => (s : Multiset α).count a
-  set j : α → ℕ := fun a => (t : Multiset α).count a
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hprod : ∀ m : α → ℕ, ∑ a, m a = n →
-      ∏ a, empirical s a ^ m a = (∏ a, (k a : ℝ) ^ m a) / (n : ℝ) ^ n := by
-    intro m hm
-    simp only [empirical, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hm]
-    rfl
-  rw [iidProb_typeClass, iidProb_typeClass, hprod j (sum_count t), hprod k (sum_count s),
-    ← mul_div_assoc, ← mul_div_assoc, div_le_div_iff_of_pos_right (pow_pos hnR n)]
+  have hprod : ∀ u : Sym α n, iidProb (empirical s) (typeClass u) =
+      (#(typeClass u) * ∏ a, (s : Multiset α).count a ^ (u : Multiset α).count a : ℕ) /
+        (n : ℝ) ^ n := fun u => by
+    simp [iidProb_typeClass, empirical, div_pow, Finset.prod_div_distrib,
+      Finset.prod_pow_eq_pow_sum, mul_div_assoc]
+  rw [hprod, hprod]
+  gcongr ?_ / _
   -- reduce to a statement about natural numbers
   have hT := card_typeClass_mul_prod_factorial t
   have hS := card_typeClass_mul_prod_factorial s
-  set Fj : ℕ := ∏ a, (j a).factorial with hFj
-  set Fk : ℕ := ∏ a, (k a).factorial with hFk
-  set Pj : ℕ := ∏ a, (k a) ^ (j a) with hPj
-  set Pk : ℕ := ∏ a, (k a) ^ (k a) with hPk
-  have key : Pj * Fk ≤ Pk * Fj := by
-    rw [hPj, hFk, hPk, hFj, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-    exact Finset.prod_le_prod fun a _ => pow_mul_factorial_le (j a) (k a)
-  have hfac : 0 < Fj * Fk :=
-    Nat.mul_pos (Finset.prod_pos fun a _ => Nat.factorial_pos _)
-      (Finset.prod_pos fun a _ => Nat.factorial_pos _)
-  have hnat : #(typeClass t) * Pj ≤ #(typeClass s) * Pk := by
-    refine Nat.le_of_mul_le_mul_right ?_ hfac
-    calc #(typeClass t) * Pj * (Fj * Fk) = (#(typeClass t) * Fj) * (Pj * Fk) := by ring
-      _ ≤ (#(typeClass s) * Fk) * (Pk * Fj) := by
-          rw [hT, hS]; exact Nat.mul_le_mul_left _ key
-      _ = #(typeClass s) * Pk * (Fj * Fk) := by ring
-  exact_mod_cast hnat
+  have key : (∏ a, (s : Multiset α).count a ^ (t : Multiset α).count a) *
+      ∏ a, ((s : Multiset α).count a).factorial ≤
+      (∏ a, (s : Multiset α).count a ^ (s : Multiset α).count a) *
+        ∏ a, ((t : Multiset α).count a).factorial := by
+    rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+    exact Finset.prod_le_prod fun a _ => pow_mul_factorial_le _ _
+  have hfac : 0 < (∏ a, ((t : Multiset α).count a).factorial) *
+      ∏ a, ((s : Multiset α).count a).factorial := by positivity
+  refine Nat.cast_le.2 (Nat.le_of_mul_le_mul_right ?_ hfac)
+  calc _ = n.factorial * _ := by rw [mul_mul_mul_comm, hT]
+    _ ≤ n.factorial * _ := Nat.mul_le_mul_left _ key
+    _ = _ := by rw [← hS]; ring
 
 /-- **Lower bound on the size of a type class** (Csiszár, "The method of types", IEEE Trans.
 Inform. Theory 44 (1998), Lemma II.2, left half of (II.4)). For `n ≥ 1` and an `n`-type with
@@ -453,20 +403,12 @@ theorem exp_le_card_sym_mul_card_typeClass (hn : n ≠ 0) (s : Sym α n) :
     exp ((n : ℝ) * ∑ a, negMulLog (empirical s a)) ≤
       Fintype.card (Sym α n) * (#(typeClass s) : ℝ) := by
   have h1 : (1 : ℝ) ≤ Fintype.card (Sym α n) * iidProb (empirical s) (typeClass s) := by
-    calc (1 : ℝ) = iidProb (empirical s) univ := by
-          rw [iidProb_univ, sum_empirical hn, one_pow]
-      _ = ∑ t : Sym α n, iidProb (empirical s) (typeClass t) := (sum_iidProb_typeClass _).symm
-      _ ≤ ∑ _t : Sym α n, iidProb (empirical s) (typeClass s) :=
-          Finset.sum_le_sum fun t _ => iidProb_empirical_typeClass_le s t
-      _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [iidProb_empirical_typeClass hn, neg_mul, exp_neg] at h1
-  have he := exp_pos ((n : ℝ) * ∑ a, negMulLog (empirical s a))
-  calc exp ((n : ℝ) * ∑ a, negMulLog (empirical s a))
-      ≤ exp ((n : ℝ) * ∑ a, negMulLog (empirical s a)) *
-          (Fintype.card (Sym α n) * (#(typeClass s) *
-            (exp ((n : ℝ) * ∑ a, negMulLog (empirical s a)))⁻¹)) :=
-        le_mul_of_one_le_right he.le h1
-    _ = _ := by field_simp
+    rw [← nsmul_eq_mul]
+    calc (1 : ℝ) = ∑ t : Sym α n, iidProb (empirical s) (typeClass t) := by
+          rw [sum_iidProb_typeClass, iidProb_univ, sum_empirical hn, one_pow]
+      _ ≤ _ := Finset.sum_le_card_nsmul _ _ _ fun t _ => iidProb_empirical_typeClass_le s t
+  rwa [iidProb_empirical_typeClass hn, neg_mul, exp_neg, ← mul_assoc, ← div_eq_mul_inv,
+    one_le_div (exp_pos _)] at h1
 
 /-- **Lower bound on the size of a type class, polynomial form** (Csiszár, "The method of types",
 IEEE Trans. Inform. Theory 44 (1998), (II.4) combined with Lemma II.1). For `n ≥ 1` and an
@@ -489,16 +431,12 @@ theorem exp_le_card_sym_mul_iidProb_typeClass (hn : n ≠ 0) (s : Sym α n) {Q :
       Fintype.card (Sym α n) * iidProb Q (typeClass s) := by
   have hQ' : ∀ a, 0 < (s : Multiset α).count a → 0 < Q a :=
     fun a h => hQ a ((empirical_pos_iff hn s a).mpr h)
-  rw [iidProb_typeClass, prod_pow_count_eq_exp hn s hQ', mul_add, exp_add]
-  have h := exp_le_card_sym_mul_card_typeClass hn s
-  set H := ∑ a, negMulLog (empirical s a)
-  set D := ∑ a, empirical s a * log (empirical s a / Q a)
-  have : exp (-(n : ℝ) * H) * exp ((n : ℝ) * H) = 1 := by rw [← exp_add]; simp
-  calc exp (-(n : ℝ) * D) = exp (-(n : ℝ) * D) * (exp (-(n : ℝ) * H) * exp ((n : ℝ) * H)) := by
-        rw [this, mul_one]
-    _ ≤ exp (-(n : ℝ) * D) * (exp (-(n : ℝ) * H) * (Fintype.card (Sym α n) * #(typeClass s))) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h (exp_pos _).le) (exp_pos _).le
-    _ = _ := by ring
+  rw [iidProb_typeClass, prod_pow_count_eq_exp hn s hQ', ← mul_assoc]
+  refine (le_of_eq ?_).trans (mul_le_mul_of_nonneg_right
+    (exp_le_card_sym_mul_card_typeClass hn s) (exp_pos _).le)
+  rw [← exp_add]
+  congr 1
+  ring
 
 /-- **Lower bound on the probability of a type class, polynomial form** (Csiszár, "The method of
 types", IEEE Trans. Inform. Theory 44 (1998), (II.5) combined with Lemma II.1). For `n ≥ 1`, an
