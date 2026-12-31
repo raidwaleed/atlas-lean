@@ -10,17 +10,10 @@ $$
 
 This homomorphism is an isomorphism. If $t=0$, the product is the zero ring.
 
-## Depends on
+## Informally uses
 
-- [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
-- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Total Quotient](../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Finite products of commutative rings](finite-products-of-rings.md)
-
-## Proof depends on
-
-- [The prime spectrum of the total ring of fractions](total-fraction-spectrum.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 
 ## Sources
