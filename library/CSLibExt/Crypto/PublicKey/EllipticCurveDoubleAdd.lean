@@ -77,8 +77,11 @@ open Cslib.Algorithms.Lean WeierstrassCurve WeierstrassCurve.Affine
 -- computation performs, added up field by field.
 @[ext]
 structure FieldOpCount where
+  /-- The number of field multiplications. -/
   mul : ℕ
+  /-- The number of field squarings. -/
   sq : ℕ
+  /-- The number of field divisions. -/
   div : ℕ
   deriving DecidableEq
 

@@ -128,10 +128,15 @@ in the folder `two-state-intron-gain-and-loss-model/` of
 intron evolution*][nguyen2005new] (Methods, Proposition 1) (not read;
 unverified). -/
 structure RootParams where
+  /-- The probability $\pi$ that the root $\rho$ is in state $1$ (intron present). -/
   pi : ℝ
+  /-- The gain probability $g_1$ ($0 \to 1$) of the branch from $\rho$ to its child $c_1$. -/
   gain₁ : ℝ
+  /-- The loss probability $l_1$ ($1 \to 0$) of the branch from $\rho$ to its child $c_1$. -/
   loss₁ : ℝ
+  /-- The gain probability $g_2$ ($0 \to 1$) of the branch from $\rho$ to its child $c_2$. -/
   gain₂ : ℝ
+  /-- The loss probability $l_2$ ($1 \to 0$) of the branch from $\rho$ to its child $c_2$. -/
   loss₂ : ℝ
 
 namespace RootParams

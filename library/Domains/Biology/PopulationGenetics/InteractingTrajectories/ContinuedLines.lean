@@ -52,8 +52,11 @@ namespace Domains.Biology.PopulationGenetics.InteractingTrajectories
 
 -- A line through the point `(start, y)` with slope `b`, standing for a half-line from `start` on.
 structure Line where
+  /-- The first coordinate of the point `(start, y)`; the half-line starts there. -/
   start : ℝ
+  /-- The second coordinate of the point `(start, y)` on the line. -/
   y : ℝ
+  /-- The slope of the line. -/
   b : ℝ
 
 namespace Line
