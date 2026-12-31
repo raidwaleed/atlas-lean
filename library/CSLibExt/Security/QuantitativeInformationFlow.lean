@@ -71,93 +71,43 @@ public theorem uniformFintype_apply_toReal (X : Type*) [Fintype X]
 /-- Vulnerability of the uniform prior is `1 / |X|`. -/
 public theorem vulnerability_uniformFintype (X : Type*) [Fintype X]
   [Nonempty X] :
-  vulnerability (PMF.uniformFintype X) = 1 / (Fintype.card X : Real) := by
-  unfold vulnerability
-  apply Finset.sup'_eq_of_forall
-  intro x _
-  exact uniformFintype_apply_toReal X x
+  vulnerability (PMF.uniformFintype X) = 1 / (Fintype.card X : Real) :=
+  Finset.sup'_eq_of_forall _ _ fun x _ => uniformFintype_apply_toReal X x
 
 /-- A single real mass of a `PMF` is at most one. -/
 theorem PMF_toReal_le_one {X : Type*} (p : PMF X) (x : X) :
   (p x).toReal ≤ 1 := by
-  have h := ENNReal.toReal_mono ENNReal.one_ne_top (p.coe_le_one x)
-  simpa using h
+  simpa using ENNReal.toReal_mono ENNReal.one_ne_top (p.coe_le_one x)
 
 /-- The real masses of a `PMF` on a finite type sum to one. -/
 theorem PMF_sum_toReal_eq_one (Y : Type*) [Fintype Y] (p : PMF Y) :
   (∑ y, (p y).toReal) = 1 := by
-  have hsum : (∑ y, p y) = 1 := by simpa using p.tsum_coe
-  have h := congrArg ENNReal.toReal hsum
-  have h2 : (∑ y, p y).toReal = ∑ y, (p y).toReal :=
-    ENNReal.toReal_sum (fun y _ => p.apply_ne_top y)
-  rw [h2] at h
-  simpa using h
-
-/-- `sup'` of a function scaled by a nonnegative constant. -/
-theorem sup'_mul_const_nonneg {X : Type*} [Fintype X] [Nonempty X]
-  (f : X → Real) (c : Real) (hc : 0 ≤ c) :
-  Finset.univ.sup' Finset.univ_nonempty (fun x => f x * c) =
-  Finset.univ.sup' Finset.univ_nonempty f * c := by
-  apply le_antisymm
-  · refine Finset.sup'_le Finset.univ_nonempty (fun x => f x * c) ?_
-    intro x _
-    have hle : f x ≤ Finset.univ.sup' Finset.univ_nonempty f :=
-      Finset.le_sup' _ (Finset.mem_univ x)
-    exact mul_le_mul_of_nonneg_right hle hc
-  · obtain ⟨x0, hx0, hmax⟩ :=
-    Finset.exists_mem_eq_sup' Finset.univ_nonempty f
-    rw [hmax]
-    exact Finset.le_sup' (fun x => f x * c) hx0
+  rw [← ENNReal.toReal_sum fun y _ => p.apply_ne_top y,
+    (tsum_fintype _).symm.trans p.tsum_coe, ENNReal.toReal_one]
 
 /-- Posterior vulnerability is at most `|Y|` times the prior. -/
 public theorem posterior_le_card_mul {X Y : Type*} [Fintype X]
   [Nonempty X] [Fintype Y] (pi : PMF X) (C : X → PMF Y) :
   posteriorVulnerability pi C ≤
   (Fintype.card Y : Real) * vulnerability pi := by
-  have hle : ∀ y ∈ (Finset.univ : Finset Y),
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => (pi x).toReal * ((C x y).toReal)) ≤
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => (pi x).toReal) := by
-    intro y _
-    apply Finset.sup'_le
-    intro x _
-    calc (pi x).toReal * ((C x y).toReal) ≤ (pi x).toReal :=
-      mul_le_of_le_one_right ENNReal.toReal_nonneg (PMF_toReal_le_one (C x) y)
-    _ ≤ Finset.univ.sup' Finset.univ_nonempty (fun x => (pi x).toReal) :=
-      Finset.le_sup' (fun x => (pi x).toReal) (Finset.mem_univ x)
-  unfold posteriorVulnerability vulnerability
-  have hsum := Finset.sum_le_sum hle
-  rwa [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hsum
+  rw [posteriorVulnerability, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
+  exact Finset.sum_le_sum fun y _ => Finset.sup'_mono_fun fun x _ =>
+    mul_le_of_le_one_right ENNReal.toReal_nonneg (PMF_toReal_le_one (C x) y)
 
 /-- Min-entropy leakage is at most `log2 |Y|`. -/
 public theorem leakage_le_log_card {X Y : Type*} [Fintype X]
   [Nonempty X] [Fintype Y] [Nonempty Y] (pi : PMF X) (C : X → PMF Y)
   (hv : 0 < vulnerability pi) :
   minEntropyLeakage pi C ≤ Real.logb 2 (Fintype.card Y) := by
-  have hQ4 := posterior_le_card_mul pi C
-  have hpost_nonneg : 0 ≤ posteriorVulnerability pi C := by
-    unfold posteriorVulnerability
-    apply Finset.sum_nonneg
-    intro y _
-    obtain ⟨x, hx⟩ := Finset.univ_nonempty (α := X)
-    calc (0 : Real) ≤ (pi x).toReal * ((C x y).toReal) :=
-      mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
-    _ ≤ Finset.univ.sup' Finset.univ_nonempty (fun x => (pi x).toReal * ((C x y).toReal)) :=
-      Finset.le_sup' (fun x => (pi x).toReal * ((C x y).toReal)) hx
-  have hnonneg : 0 ≤ posteriorVulnerability pi C / vulnerability pi :=
-    div_nonneg hpost_nonneg (le_of_lt hv)
-  have hle : posteriorVulnerability pi C / vulnerability pi ≤
-    (Fintype.card Y : Real) := by
-    rw [div_le_iff₀ hv]
-    exact hQ4
-  unfold minEntropyLeakage
-  by_cases hr : posteriorVulnerability pi C / vulnerability pi = 0
-  · rw [hr, Real.logb_zero]
-    apply Real.logb_nonneg (by norm_num)
-    have h1 : 1 ≤ Fintype.card Y := Fintype.card_pos
-    exact_mod_cast h1
-  · exact Real.logb_le_logb_of_le (by norm_num) (lt_of_le_of_ne hnonneg (Ne.symm hr)) hle
+  obtain ⟨x, hx⟩ := Finset.univ_nonempty (α := X)
+  have hpost : 0 ≤ posteriorVulnerability pi C :=
+    Finset.sum_nonneg fun y _ => Finset.le_sup'_of_le _ hx
+      (mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
+  rcases (div_nonneg hpost hv.le).eq_or_lt with h | h
+  · rw [minEntropyLeakage, ← h, Real.logb_zero]
+    exact Real.logb_nonneg one_lt_two (by exact_mod_cast Fintype.card_pos (α := Y))
+  · exact Real.logb_le_logb_of_le one_lt_two h
+      ((div_le_iff₀ hv).mpr (posterior_le_card_mul pi C))
 
 /-- Posterior of a deterministic channel under the uniform prior. -/
 public theorem posterior_det_uniform {X Y : Type*} [Fintype X]
@@ -185,47 +135,24 @@ public theorem leakage_det_uniform {X Y : Type*} [Fintype X] [Nonempty X]
   [Fintype Y] [DecidableEq Y] (f : X → Y) :
   minEntropyLeakage (PMF.uniformFintype X) (fun x => PMF.pure (f x)) =
   Real.logb 2 (Finset.card (Finset.image f Finset.univ)) := by
-  have hcard : (0 : Real) < (Fintype.card X : Real) := by
-    exact_mod_cast Fintype.card_pos
-  have hc0 : (1 / (Fintype.card X : Real)) ≠ 0 :=
-    ne_of_gt (div_pos zero_lt_one hcard)
-  unfold minEntropyLeakage
-  rw [posterior_det_uniform, vulnerability_uniformFintype,
-    mul_div_cancel_right₀ _ hc0]
+  rw [minEntropyLeakage, posterior_det_uniform, vulnerability_uniformFintype,
+    mul_div_cancel_right₀ _ (one_div_ne_zero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))]
 
 /-- A channel independent of the secret preserves vulnerability. -/
 public theorem posterior_const_channel {X Y : Type*} [Fintype X]
   [Nonempty X] [Fintype Y] (pi : PMF X) (C : X → PMF Y) (x0 : X)
   (hC : ∀ x, C x = C x0) :
   posteriorVulnerability pi C = vulnerability pi := by
-  have hDy : ∀ (x : X) (y : Y),
-    ((C x y).toReal) = ((C x0 y).toReal) := by
-    intro x y
-    rw [hC x]
-  have per_y : ∀ y : Y,
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => (pi x).toReal * ((C x y).toReal)) =
-    Finset.univ.sup' Finset.univ_nonempty (fun x => (pi x).toReal) *
-      ((C x0 y).toReal) := by
-    intro y
-    have hfun : (fun x => (pi x).toReal * ((C x y).toReal)) =
-      (fun x => (pi x).toReal * ((C x0 y).toReal)) := by
-      funext x
-      rw [hDy x y]
-    rw [hfun]
-    exact sup'_mul_const_nonneg _ _ ENNReal.toReal_nonneg
-  unfold posteriorVulnerability vulnerability
-  simp only [per_y]
-  rw [← Finset.mul_sum, PMF_sum_toReal_eq_one, mul_one]
+  rw [show C = fun _ => C x0 from funext hC]
+  simp only [posteriorVulnerability, ← Finset.sup'_mul₀ ENNReal.toReal_nonneg]
+  rw [← Finset.mul_sum, PMF_sum_toReal_eq_one, mul_one, vulnerability]
 
 /-- A channel independent of the secret leaks nothing. -/
 public theorem leakage_const_channel {X Y : Type*} [Fintype X]
   [Nonempty X] [Fintype Y] (pi : PMF X) (C : X → PMF Y) (x0 : X)
   (hC : ∀ x, C x = C x0) (hv : 0 < vulnerability pi) :
   minEntropyLeakage pi C = 0 := by
-  unfold minEntropyLeakage
-  rw [posterior_const_channel pi C x0 hC, div_self (ne_of_gt hv),
-    Real.logb_one]
+  rw [minEntropyLeakage, posterior_const_channel pi C x0 hC, div_self hv.ne', Real.logb_one]
 
 end
 
