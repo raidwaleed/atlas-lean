@@ -20,7 +20,7 @@ open scoped Topology
 example : ∃ δ > (0 : ℝ), Ioo (-δ) δ ⊆ Ioo (-1) 1 ∧
     ∀ t ∈ Ioo (-δ) δ, ∀ z ≥ (3 : ℝ), 1 < z - Real.exp t ∧ 3 / 2 < z / Real.exp t := by
   obtain ⟨δ, hδ, hI, _, _, h⟩ := uniform_cutoff_margin (Ioo (-1) 1) Real.exp 3 isOpen_Ioo
-    inferInstance (by norm_num) (fun t _ => Real.exp_pos t) Real.continuous_exp.continuousAt
+    (by norm_num) (fun t _ => Real.exp_pos t) Real.continuous_exp.continuousAt
     (by norm_num)
   refine ⟨δ, hδ, hI, fun t ht z hz => ?_⟩
   simpa only [Real.exp_zero, show ((3 : ℝ) - 1) / 2 = 1 by norm_num,
@@ -29,7 +29,7 @@ example : ∃ δ > (0 : ℝ), Ioo (-δ) δ ⊆ Ioo (-1) 1 ∧
 -- Unit log growth of cost and cutoff with markup elasticity two gives log price slope −1.
 example : HasDerivAt (fun t => Real.log (Real.exp t / 3 * (3 / Real.exp t) ^ 2)) (-1) 0 := by
   have h := hasDerivAt_log_price univ Real.exp Real.exp (fun x => x ^ 2) 3 isOpen_univ
-    inferInstance (mem_univ _) (Real.exp_pos _) (Real.exp_pos _)
+    (mem_univ _) (Real.exp_pos _) (Real.exp_pos _)
     Real.differentiableAt_exp Real.differentiableAt_exp (by norm_num)
     (fun _ hx => pow_pos (zero_lt_one.trans hx) 2) (differentiableAt_id.pow 2)
   have hd := h.2

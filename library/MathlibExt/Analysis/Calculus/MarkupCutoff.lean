@@ -63,14 +63,14 @@ private theorem margin_of_mem_nhds {I : Set ℝ} {s : ℝ → ℝ} {z₀ : ℝ} 
 For each $z_*>s(0)$ let $\eta=(z_*-s(0))/2$ and $\varepsilon=(z_*-s(0))/(z_*+s(0))$.
 Both are positive. Some $\delta>0$ satisfies $(-\delta,\delta)\subseteq I$, and for every
 $|t|<\delta$ we have $s(t)>0$ and, simultaneously for all $z\ge z_*$,
-$z-s(t)>\eta$ and $z/s(t)>1+\varepsilon$. The interval condition `_hinterval` is retained
-although any neighborhood of zero suffices.
+$z-s(t)>\eta$ and $z/s(t)>1+\varepsilon$. Any open neighborhood of zero suffices (the cited
+setting takes an open interval).
 
 Source: The mathlib Community, mathlib4, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`,
 `Mathlib/Topology/Order/OrderClosed.lean`, lines 702–704, for persistence of strict inequalities.
 The margin estimates are derived here. -/
 theorem uniform_cutoff_margin (I : Set ℝ) (s : ℝ → ℝ) (z₀ : ℝ) (hI : IsOpen I)
-    (_hinterval : I.OrdConnected) (h0 : 0 ∈ I) (hs : ∀ t ∈ I, 0 < s t)
+    (h0 : 0 ∈ I) (hs : ∀ t ∈ I, 0 < s t)
     (hcont : ContinuousAt s 0) (hz : s 0 < z₀) :
     let η := (z₀ - s 0) / 2
     let ε := (z₀ - s 0) / (z₀ + s 0)
@@ -116,7 +116,7 @@ C. Arkolakis, A. Costinot, D. Donaldson, and A. Rodríguez-Clare, *The Elusive P
 Effects of Trade*, authors' version, July 2017, §3.2, pricing rule (14) (not read; unverified).
 The pricing rule is assumed and its derivative at fixed productivity is derived here. -/
 theorem hasDerivAt_log_price (I : Set ℝ) (s c μ : ℝ → ℝ) (z : ℝ) (hI : IsOpen I)
-    (_hinterval : I.OrdConnected) (h0 : 0 ∈ I) (hs : 0 < s 0) (hc : 0 < c 0)
+    (h0 : 0 ∈ I) (hs : 0 < s 0) (hc : 0 < c 0)
     (ds : DifferentiableAt ℝ s 0) (dc : DifferentiableAt ℝ c 0) (hz : s 0 < z)
     (hμ : MapsTo μ (Ioi 1) (Ioi 0)) (dμ : DifferentiableAt ℝ μ (z / s 0)) :
     let v := fun t => z / s t
