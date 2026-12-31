@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.GeometricPerfectTestModels
+import MathlibExt.AlgebraicGeometry.GeometricEnvelopeCoefficients
 import MathlibExt.AlgebraicGeometry.GeometricPerfectSmallness
 import MathlibExt.CategoryTheory.Enriched.OfObjectFunction
-import Mathlib.Algebra.Homology.DerivedCategory.KInjective
+import MathlibExt.HomologicalAlgebra.InjectiveSingleHom
 import Mathlib.CategoryTheory.Abelian.Transfer
+import Mathlib.CategoryTheory.Localization.Linear
 import Mathlib.CategoryTheory.ObjectProperty.Small
 
 /-!
@@ -29,6 +31,7 @@ namespace WantedExt.AlgebraicGeometry.GeometricPerfectTestsWanted
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite _root_.AlgebraicGeometry
 open _root_.AlgebraicGeometry.EtaleSpacePresentations
+open MathlibExt.AlgebraicGeometry MathlibExt.HomologicalAlgebra
 open MathlibExt.DGSource MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.AlgebraicGeometry.DerivedQCohEnhancementModels
 open MathlibExt.AlgebraicGeometry.AlgebraicSpaceComplexSourceSites
@@ -92,18 +95,10 @@ private theorem homClass_comp {X Y : DGFullSubcategory P} (f : X.obj ⟶ Y.obj)
 private theorem homotopyOfDerived (X Y : CochainComplex A ℤ) [X.IsKInjective]
     [Y.IsKInjective] (e : DerivedCategory.Q.obj X ≅ DerivedCategory.Q.obj Y) :
     Nonempty (HomotopyEquiv X Y) := by
-  let a := DerivedCategory.quotientCompQhIso A
-  let b := a.app X ≪≫ e ≪≫ (a.app Y).symm
-  let Q := HomotopyCategory.quotient A (ComplexShape.up ℤ)
-  obtain ⟨f, hf⟩ := (CochainComplex.IsKInjective.Qh_map_bijective (Q.obj X) Y).2 b.hom
-  obtain ⟨g, hg⟩ := (CochainComplex.IsKInjective.Qh_map_bijective (Q.obj Y) X).2 b.inv
-  refine ⟨HomotopyCategory.homotopyEquivOfIso ⟨f, g, ?_, ?_⟩⟩
-  · apply (CochainComplex.IsKInjective.Qh_map_bijective _ X).1
-    rw [Functor.map_comp, hf, hg, b.hom_inv_id, DerivedCategory.Qh.map_id]
-    rfl
-  · apply (CochainComplex.IsKInjective.Qh_map_bijective _ Y).1
-    rw [Functor.map_comp, hf, hg, b.inv_hom_id, DerivedCategory.Qh.map_id]
-    rfl
+  obtain ⟨f, hf⟩ := InjectiveSingleHom.DerivedCategory.Q_map_surjective_of_isKInjective X Y e.hom
+  have : QuasiIso f := (DerivedCategory.isIso_Q_map_iff_quasiIso _ f).1 (hf ▸ inferInstance)
+  obtain ⟨h, _⟩ := (CochainComplex.IsKInjective.quasiIso_iff f).1 this
+  exact ⟨h⟩
 
 end Homotopy
 
@@ -149,36 +144,31 @@ variable {k : Type u} [CommRing k] {A : Type*} [Category.{u + 1} A]
 local notation "down" => ShrinkHoms.functor A
 local notation "back" => ShrinkHoms.inverse A
 
-private def homEquiv (X Y : ShrinkHoms A) : (X ⟶ Y) ≃+ ((back).obj X ⟶ (back).obj Y) where
-  toEquiv := (ShrinkHoms.equivalence.{u} A).fullyFaithfulInverse.homEquiv
-  map_add' _ _ := (back).map_add
+omit [Preadditive A] in
+/-- For a category whose Hom types are small in universe `u`, the functor to the category with
+shrunk Hom types is a localization at the isomorphisms, since it is an equivalence. -/
+private instance shrinkIsLocalization : (down).IsLocalization (.isomorphisms A) :=
+  .of_isEquivalence _ _ le_rfl
 
+/-- For a commutative ring `k` and a preadditive category linear over the lift of `k` to the next
+universe, with Hom types small in universe `u`, the `k`-linear structure on the category with
+shrunk Hom types in which a scalar acts through its lift. -/
 @[instance_reducible]
-private def homModule (X Y : ShrinkHoms A) : Module k (X ⟶ Y) := by
-  letI := Module.compHom ((back).obj X ⟶ (back).obj Y)
-    (ULift.ringEquiv : LargeScalar k ≃+* k).symm.toRingHom
-  exact (homEquiv X Y).module k
-
-private theorem back_smul {X Y : ShrinkHoms A} (a : k) (f : X ⟶ Y) :
-    letI := homModule (k := k) X Y
-    (back).map (a • f) = (ULift.up a : LargeScalar k) • (back).map f := by
-  exact (homEquiv X Y).apply_symm_apply _
-
-@[instance_reducible]
-private def shrunkLinear (k : Type u) [CommRing k] (A : Type*) [Category.{u + 1} A]
-    [Preadditive A] [Linear (LargeScalar k) A] [LocallySmall.{u} A] :
-    Linear k (ShrinkHoms A) where
-  homModule := homModule
-  smul_comp X Y Z a f g := by
-    apply (homEquiv X Z).injective
-    change (ShrinkHoms.inverse.{u} A).map _ = (ShrinkHoms.inverse.{u} A).map _
-    rw [Functor.map_comp, back_smul, back_smul, Functor.map_comp, Linear.smul_comp]
-  comp_smul X Y Z f a g := by
-    apply (homEquiv X Z).injective
-    change (ShrinkHoms.inverse.{u} A).map _ = (ShrinkHoms.inverse.{u} A).map _
-    rw [Functor.map_comp, back_smul, back_smul, Functor.map_comp, Linear.comp_smul]
+private def shrunkLinear : Linear k (ShrinkHoms A) :=
+  .ofRingMorphism ((CatCenter.localizationRingHom down (.isomorphisms A)).comp
+    ((Linear.toCatCenter (LargeScalar k) A).comp ULift.ringEquiv.symm.toRingHom))
 
 attribute [local instance] shrunkLinear
+
+/-- For a commutative ring `k` and a preadditive category linear over the lift of `k` to the next
+universe, with Hom types small in universe `u`, the functor to the category with shrunk Hom types
+sends the multiple of an arrow by a lifted scalar to the multiple of its image by the underlying
+scalar. -/
+private theorem shrink_smul {X Y : A} (a : LargeScalar k) (f : X ⟶ Y) :
+    (down).map (a • f) = a.down • (down).map f := by
+  change _ = ((Linear.toCatCenter _ A a).localization down (.isomorphisms A)).app _ ≫ _
+  rw [CatCenter.localization_app, ← Functor.map_comp]
+  exact congrArg (down).map (by simp)
 
 private abbrev low (X : CochainComplex A ℤ) :=
   ((ShrinkHoms.functor.{u} A).mapHomologicalComplex (.up ℤ)).obj X
@@ -203,31 +193,9 @@ private def shrinkMap (X Y : CochainComplex A ℤ) (n : ℤ) :
     change ((a • (f : Cochain X Y n)).map down) =
       a.down • (f : Cochain X Y n).map down
     ext i j h
-    rw [Cochain.map_v, Cochain.smul_v, Cochain.smul_v, Cochain.map_v]
-    apply (homEquiv _ _).injective
-    change (back).map _ = (back).map _
-    rw [back_smul]
-    exact ((equivShrink.{u} _).symm_apply_apply _).trans
-      (congrArg (fun x => a • x) ((equivShrink.{u} _).symm_apply_apply _)).symm
+    rw [Cochain.map_v, Cochain.smul_v, Cochain.smul_v, Cochain.map_v, shrink_smul]
 
 variable (C : CochainLiftModel k)
-
-private theorem liftedId {B : Type u} [DGCategory k B] (x : B) :
-    dgId (LargeScalar k) (C := liftedDGCategory C B) (ULift.up x) = ULift.up (dgId k x) := by
-  let := C.monoidal
-  rw [dgId_def, dgId_def]
-  exact congrArg (fun a => ((largeCochainLift k).map (eId (Cochains k) x)).f 0 a)
-    (C.unit_normalized 1)
-
-private theorem liftedComp {B : Type u} [DGCategory k B] {x y z : B} {p q n : ℤ}
-    (f : DGHom k p x y) (g : DGHom k q y z) (h : p + q = n) :
-    dgComp (LargeScalar k) (C := liftedDGCategory C B) (X := ULift.up x)
-      (Y := ULift.up y) (Z := ULift.up z) (p := p) (q := q) (ULift.up f) (ULift.up g) h =
-      ULift.up (dgComp k f g h) := by
-  let := C.monoidal
-  rw [← dgCompMap_tmul, ← dgCompMap_tmul, dgCompMap_def, dgCompMap_def]
-  exact congrArg (fun a => ((largeCochainLift k).map (eComp (Cochains k) x y z)).f n a)
-    (C.tensor_normalized _ _ p q n h f g)
 
 variable {P : CochainComplex A ℤ → Prop} {ι : Type u} (r : ι → DGFullSubcategory P)
 
@@ -256,7 +224,7 @@ private theorem compare_d (i j : Lift) (n : ℤ) (f : DGHom (LargeScalar k) n (r
 private theorem compare_id (i : Lift) :
     compare C r i i 0 (dgId (LargeScalar k) (r i.down)) = dgId (LargeScalar k) i := by
   rw [DGFullSubcategory.dgId_eq, dgId_linearHomComplex]
-  refine Eq.trans ?_ (liftedId C (B := modelCat k r) i.down).symm
+  refine Eq.trans ?_ (GeometricEnvelopeCoefficients.lift_dgId (C := modelCat k r) C i.down).symm
   rw [show dgId k (C := modelCat k r) i.down = dgId k (low (r i.down).obj) by
         rw [dgId_def, dgId_def]; rfl, dgId_linearHomComplex]
   apply ULift.ext
@@ -271,8 +239,8 @@ private theorem compare_comp (i j l : Lift) {p q n : ℤ}
   rw [DGFullSubcategory.dgComp_eq, dgComp_linearHomComplex]
   let a := (f : Cochain _ _ p).map down
   let b := (g : Cochain _ _ q).map down
-  refine Eq.trans ?_ (liftedComp C (B := modelCat k r) (x := i.down) (y := j.down) (z := l.down)
-    (p := p) (q := q) a b h).symm
+  refine Eq.trans ?_ (GeometricEnvelopeCoefficients.lift_dgComp (C := modelCat k r) C
+    (x := i.down) (y := j.down) (z := l.down) (p := p) (q := q) a b h).symm
   have hcomp : dgComp k (C := modelCat k r) (X := i.down) (Y := j.down) (Z := l.down)
       (p := p) (q := q) a b h = dgComp k (X := low (r i.down).obj) (Y := low (r j.down).obj)
         (Z := low (r l.down).obj) (p := p) (q := q) a b h := by
