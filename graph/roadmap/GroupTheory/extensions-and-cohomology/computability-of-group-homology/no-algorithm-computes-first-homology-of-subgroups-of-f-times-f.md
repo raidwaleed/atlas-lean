@@ -19,15 +19,19 @@ The source's claims beyond the statement above. The same results hold for any tw
 
 ## Proof depends on
 
-- [No algorithm decides whether the second homology of a finitely presented group vanishes](gordon-undecidability-of-vanishing-second-homology.md)
+- [Triviality is undecidable for perfect groups that are trivial or have second homology $\mathbb Z\oplus\mathbb Z/2\mathbb Z$](triviality-undecidable-for-perfect-groups-with-second-homology-z-plus-z-2.md)
 - [First homology of subdirect products in a product of two free groups](first-homology-of-a-subdirect-product-of-two-free-groups.md)
 - [Generators of the fibre product of a finite presentation with itself](fibre-product-of-a-finite-presentation.md)
 - [A free group on at least two generators contains free subgroups with arbitrarily large finite bases](../../free-groups/free-groups-and-actions-on-trees/free-groups-contain-free-subgroups-of-large-finite-rank.md)
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 
+## Related results
+
+- [No algorithm decides whether the second homology of a finitely presented group vanishes](gordon-undecidability-of-vanishing-second-homology.md), for presentations on one finite set of generators
+
 ## Expansion
 
-A good expansion adds a page for a recursive family of finite presentations of perfect groups, each trivial or with second homology isomorphic to $\mathbb Z \oplus \mathbb Z/2\mathbb Z$, with no algorithm deciding which, from a source that settles it.
+The recursive family of perfect groups has the page listed first under Proof depends on, with a construction that does not use the one of Gordon. With it the statement follows from the other pages in that list. What is left: expand those of them that are still planned, in particular the formula for the first homology of a subdirect product, and compare the family with the one of the article cited below.
 
 ## Sources
 
