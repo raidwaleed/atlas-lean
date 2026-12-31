@@ -143,12 +143,6 @@ lemma strip_eq (u v : T) (t s : I) :
       (unitInterval.symm_symm _)
   exact (doubled switchI inv (u, t) (v, s)).trans (by simp [switchI, Prod.mk.injEq])
 
-private lemma rim_inj : Injective rim := by
-  intro u v e
-  rcases (strip_eq ..).mp e with ⟨e, _⟩ | ⟨_, e⟩
-  · exact e
-  · exact (zero_ne_one (congrArg Subtype.val (e.trans unitInterval.symm_zero))).elim
-
 variable (h : T ≃ₜ T)
 
 def attachRel (x y : (T × T) ⊕ Band) : Prop :=

@@ -322,8 +322,6 @@ private lemma nodes_or_edge (x : Tree) :
   · subst t; exact .inl ⟨_, (finish_at _).symm⟩
   · exact .inr ⟨_, _, s, u, rfl⟩
 
-private lemma proj_node (v : V) : forget (node v) = joint v.2 := by rfl
-
 private lemma same_fibre (x y : Tree) : forget x = forget y ↔ ∃ g : F, g • y = x := by
   constructor
   · intro eq
