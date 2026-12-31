@@ -472,39 +472,6 @@ private lemma contF_eq_series (Λ : Crystallography.BravaisLattice)
   rw [epsteinZetaSeries, ← tsum_mul_left]
   exact hS5.tsum_eq.symm
 
-private lemma differentiableAt_contF (Λ : Crystallography.BravaisLattice)
-    (hvol : |Λ.basisMatrix.det| = 1) {s : ℂ} (hs : s ≠ 3) :
-    DifferentiableAt ℂ (contF Λ hvol) s := by
-  have h3 : (3 / 2 : ℂ) - s / 2 ≠ 0 := by
-    intro h
-    apply hs
-    linear_combination -2 * h
-  have hpi : DifferentiableAt ℂ (fun s : ℂ => (π : ℂ) ^ (s / 2)) s :=
-    (differentiableAt_id.div_const 2).const_cpow
-      (Or.inl (Complex.ofReal_ne_zero.2 Real.pi_ne_zero))
-  have hΛ₀ : DifferentiableAt ℂ (fun s : ℂ => (thetaFEPair Λ hvol).Λ₀ (s / 2)) s := by
-    have := (thetaFEPair Λ hvol).differentiable_Λ₀.comp (differentiable_id.div_const (2 : ℂ))
-    exact this s
-  have hdiv : DifferentiableAt ℂ (fun s : ℂ => 1 / (3 / 2 - s / 2)) s :=
-    (differentiableAt_const _).div ((differentiableAt_const _).sub
-      (differentiableAt_id.div_const 2)) h3
-  have hG : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma (s / 2))⁻¹) s := by
-    have := Complex.differentiable_one_div_Gamma.comp (differentiable_id.div_const (2 : ℂ))
-    exact this s
-  have hG1 : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma (s / 2 + 1))⁻¹) s := by
-    have := Complex.differentiable_one_div_Gamma.comp
-      ((differentiable_id.div_const (2 : ℂ)).add_const (1 : ℂ))
-    exact this s
-  unfold contF
-  exact (differentiableAt_const _).mul (hpi.mul (((hΛ₀.sub hdiv).mul hG).sub hG1))
-
-private lemma analyticOnNhd_contF (Λ : Crystallography.BravaisLattice)
-    (hvol : |Λ.basisMatrix.det| = 1) : AnalyticOnNhd ℂ (contF Λ hvol) {3}ᶜ := by
-  intro s hs
-  refine DifferentiableOn.analyticAt (s := {3}ᶜ) (fun w hw => ?_)
-    (isOpen_compl_singleton.mem_nhds hs)
-  exact (differentiableAt_contF Λ hvol hw).differentiableWithinAt
-
 /-- The residue part of the continuation near `s = 3`. -/
 private noncomputable def contG (Λ : Crystallography.BravaisLattice)
     (hvol : |Λ.basisMatrix.det| = 1) (s : ℂ) : ℂ :=
@@ -514,44 +481,40 @@ private noncomputable def contG (Λ : Crystallography.BravaisLattice)
 
 private lemma differentiable_contG (Λ : Crystallography.BravaisLattice)
     (hvol : |Λ.basisMatrix.det| = 1) : Differentiable ℂ (contG Λ hvol) := by
-  intro s
-  have hpi : DifferentiableAt ℂ (fun s : ℂ => (π : ℂ) ^ (s / 2)) s :=
-    (differentiableAt_id.div_const 2).const_cpow
-      (Or.inl (Complex.ofReal_ne_zero.2 Real.pi_ne_zero))
-  have hΛ₀ : DifferentiableAt ℂ (fun s : ℂ => (thetaFEPair Λ hvol).Λ₀ (s / 2)) s := by
-    have := (thetaFEPair Λ hvol).differentiable_Λ₀.comp (differentiable_id.div_const (2 : ℂ))
-    exact this s
-  have hG : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma (s / 2))⁻¹) s := by
-    have := Complex.differentiable_one_div_Gamma.comp (differentiable_id.div_const (2 : ℂ))
-    exact this s
-  have hG1 : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma (s / 2 + 1))⁻¹) s := by
-    have := Complex.differentiable_one_div_Gamma.comp
-      ((differentiable_id.div_const (2 : ℂ)).add_const (1 : ℂ))
-    exact this s
-  unfold contG
-  exact ((differentiableAt_id.sub_const 3).mul ((differentiableAt_const _).mul
-    (hpi.mul ((hΛ₀.mul hG).sub hG1)))).add (hpi.mul hG)
+  have hw : Differentiable ℂ fun s : ℂ => s / 2 := differentiable_id.div_const 2
+  have hπ : Differentiable ℂ fun s : ℂ => (π : ℂ) ^ (s / 2) :=
+    hw.const_cpow (Or.inl (Complex.ofReal_ne_zero.2 Real.pi_ne_zero))
+  have hΛ₀ := (thetaFEPair Λ hvol).differentiable_Λ₀.comp hw
+  have hinvΓ := Complex.differentiable_one_div_Gamma.comp hw
+  have hinvΓ₁ := Complex.differentiable_one_div_Gamma.comp (hw.add_const 1)
+  have hmain := (hπ.mul ((hΛ₀.mul hinvΓ).sub hinvΓ₁)).const_mul (1 / 2)
+  exact ((differentiable_id.sub_const 3).mul hmain).add (hπ.mul hinvΓ)
 
 private lemma contF_eq_contG (Λ : Crystallography.BravaisLattice)
     (hvol : |Λ.basisMatrix.det| = 1) :
-    ∀ᶠ z in nhdsWithin (3 : ℂ) {3}ᶜ, contF Λ hvol z = (z - 3) ^ (-1 : ℤ) • contG Λ hvol z := by
-  filter_upwards [self_mem_nhdsWithin] with z hz
+    Set.EqOn (contF Λ hvol) (fun z => (z - 3) ^ (-1 : ℤ) • contG Λ hvol z) {3}ᶜ := by
+  intro z hz
   have hz3 : z - 3 ≠ 0 := sub_ne_zero.2 hz
   have h1 : (1 : ℂ) / (3 / 2 - z / 2) = -2 * (z - 3)⁻¹ := by
     rw [show (3 / 2 : ℂ) - z / 2 = -((z - 3) / 2) by ring, one_div, inv_neg, inv_div,
       div_eq_mul_inv]
     ring
-  rw [zpow_neg_one, smul_eq_mul, contF, contG, h1]
+  simp only [zpow_neg_one, smul_eq_mul, contF, contG, h1]
   field_simp
   ring
 
+private lemma analyticOnNhd_contF (Λ : Crystallography.BravaisLattice)
+    (hvol : |Λ.basisMatrix.det| = 1) : AnalyticOnNhd ℂ (contF Λ hvol) {3}ᶜ := by
+  refine AnalyticOnNhd.congr isOpen_compl_singleton ?_ (contF_eq_contG Λ hvol).symm
+  intro z hz
+  exact ((analyticAt_id.sub analyticAt_const).zpow (sub_ne_zero.2 hz)).smul
+    ((differentiable_contG Λ hvol).analyticAt z)
+
 private lemma meromorphicAt_contF_three (Λ : Crystallography.BravaisLattice)
-    (hvol : |Λ.basisMatrix.det| = 1) : MeromorphicAt (contF Λ hvol) 3 := by
-  have hG : MeromorphicAt (contG Λ hvol) 3 :=
-    ((differentiable_contG Λ hvol).analyticAt 3).meromorphicAt
-  have hm : MeromorphicAt (fun z : ℂ => (z - 3) ^ (-1 : ℤ) • contG Λ hvol z) 3 := by
-    fun_prop
-  exact hm.congr (Filter.EventuallyEq.symm (contF_eq_contG Λ hvol))
+    (hvol : |Λ.basisMatrix.det| = 1) : MeromorphicAt (contF Λ hvol) 3 :=
+  MeromorphicAt.iff_eventuallyEq_zpow_smul_analyticAt.2
+    ⟨-1, contG Λ hvol, (differentiable_contG Λ hvol).analyticAt 3,
+      (contF_eq_contG Λ hvol).eventuallyEq_nhdsWithin⟩
 
 private lemma meromorphicOn_contF (Λ : Crystallography.BravaisLattice)
     (hvol : |Λ.basisMatrix.det| = 1) : MeromorphicOn (contF Λ hvol) Set.univ := by
@@ -572,7 +535,8 @@ private lemma meromorphicOrderAt_contF (Λ : Crystallography.BravaisLattice)
     simp only [contG, sub_self, zero_mul, zero_add]
     exact mul_ne_zero hπ (inv_ne_zero hΓ)
   have key := (meromorphicOrderAt_eq_int_iff (n := -1) (meromorphicAt_contF_three Λ hvol)).2
-    ⟨contG Λ hvol, (differentiable_contG Λ hvol).analyticAt 3, hG3, contF_eq_contG Λ hvol⟩
+    ⟨contG Λ hvol, (differentiable_contG Λ hvol).analyticAt 3, hG3,
+      (contF_eq_contG Λ hvol).eventuallyEq_nhdsWithin⟩
   exact_mod_cast key
 
 end Helpers
