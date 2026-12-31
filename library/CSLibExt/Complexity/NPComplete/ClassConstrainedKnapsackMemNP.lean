@@ -40,16 +40,6 @@ open Cslib.Complexity.PolyTimeKit
 
 private def occupied (q : ℕ) := (decide (q ≠ 0)).toNat
 
-/- Credit for the former raw normalization, now handled by the typed verifier.
-
-Source: the closing bits for volume follow `normList` in
-`CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`. -/
-
-/- Credit for the former raw sum check, now handled by `PolyRaw.listSum`.
-
-Source: the all-true mask follows `sumRaw` in
-`CSLibExt.Complexity.NPComplete.KFacilityLocationMemNP`. -/
-
 private def checkPacking (z : ClassConstrainedKnapsackInstance × List (List ℕ)) : Bool :=
   let i := z.1
   let ks := List.range i.1.length
