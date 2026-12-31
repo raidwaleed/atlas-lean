@@ -52,62 +52,21 @@ variable {R : Type u} [CommRing R]
   {M : ℕ → Type v} [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)]
   (t : ∀ n : ℕ, M (n + 1) →ₗ[R] M n)
 
-private theorem exists_partial (n : ℕ) (y : M n) :
-    ∃ x : ∀ k, M k, (∀ k, k < n → t k (x (k + 1)) = x k) ∧ x n = y := by
-  induction n with
-  | zero =>
-    refine ⟨Function.update 0 0 y, fun k hk => (Nat.not_lt_zero k hk).elim, ?_⟩
-    simp
-  | succ n ih =>
-    obtain ⟨x, hx, hxn⟩ := ih (t n y)
-    refine ⟨Function.update x (n + 1) y, fun k hk => ?_, by simp⟩
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk' | rfl
-    · have h1 : k + 1 ≠ n + 1 := by omega
-      have h2 : k ≠ n + 1 := by omega
-      rw [Function.update_of_ne h1, Function.update_of_ne h2]
-      exact hx k hk'
-    · have h2 : k ≠ k + 1 := by omega
-      rw [Function.update_self, Function.update_of_ne h2, hxn]
-
-private theorem update_compat {m : ℕ} (s : M m → M (m + 1)) (hs : ∀ z, t m (s z) = z)
-    (z : ∀ k, M k) (hz : ∀ k, k < m → t k (z (k + 1)) = z k) :
-    ∀ k, k < m + 1 → t k (Function.update z (m + 1) (s (z m)) (k + 1)) =
-      Function.update z (m + 1) (s (z m)) k := by
-  intro k hk
-  rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk' | rfl
-  · have h1 : k + 1 ≠ m + 1 := by omega
-    have h2 : k ≠ m + 1 := by omega
-    rw [Function.update_of_ne h1, Function.update_of_ne h2]
-    exact hz k hk'
-  · have h2 : k ≠ k + 1 := by omega
-    rw [Function.update_self, Function.update_of_ne h2, hs]
-
+/-- For a tower of modules over a commutative ring with surjective linear transitions,
+every element at level `n` extends to a compatible family. -/
 private theorem exists_forall_eq_of_surjective (ht : ∀ n, Surjective (t n)) (n : ℕ) (y : M n) :
     ∃ x : ∀ k, M k, (∀ k, t k (x (k + 1)) = x k) ∧ x n = y := by
-  obtain ⟨x, hx, hxn⟩ := exists_partial t n y
-  have hs : ∀ k, ∃ s : M k → M (k + 1), ∀ z, t k (s z) = z := fun k =>
-    ⟨surjInv (ht k), surjInv_eq (ht k)⟩
-  choose s hs using hs
-  let G : ∀ j : ℕ, {z : ∀ k, M k // ∀ k, k < n + j → t k (z (k + 1)) = z k} :=
-    fun j => Nat.rec (motive := fun j => {z : ∀ k, M k // ∀ k, k < n + j → t k (z (k + 1)) = z k})
-      ⟨x, hx⟩
-      (fun j zj => ⟨Function.update zj.1 (n + j + 1) (s (n + j) (zj.1 (n + j))),
-        update_compat t (s (n + j)) (hs (n + j)) zj.1 zj.2⟩) j
-  have hG_succ : ∀ j k, k ≤ n + j → (G (j + 1)).1 k = (G j).1 k := by
-    intro j k hk
-    have h2 : k ≠ n + j + 1 := by omega
-    change Function.update (G j).1 (n + j + 1) _ k = _
-    rw [Function.update_of_ne h2]
-  have hG_le : ∀ j j', j ≤ j' → ∀ k, k ≤ n + j → (G j').1 k = (G j).1 k := by
-    intro j j' hjj' k hk
-    induction j', hjj' using Nat.le_induction with
-    | base => rfl
-    | succ j' hj' ih => rw [hG_succ j' k (by omega), ih]
-  refine ⟨fun k => (G k).1 k, fun k => ?_, ?_⟩
-  · rw [(G (k + 1)).2 k (by omega), hG_succ k k (by omega)]
-  · change (G n).1 n = y
-    rw [hG_le 0 n (Nat.zero_le n) n (by omega)]
-    exact hxn
+  induction n generalizing M with
+  | zero =>
+    let x : ∀ k, M k := Nat.rec (motive := M) y (fun k => surjInv (ht k))
+    exact ⟨x, fun k => surjInv_eq (ht k) (x k), rfl⟩
+  | succ n ih =>
+    obtain ⟨x, hx, hxn⟩ := ih (M := fun k => M (k + 1)) (fun k => t (k + 1))
+      (fun k => ht (k + 1)) y
+    refine ⟨fun k => Nat.casesOn (motive := M) k (t 0 (x 0)) x, ?_, hxn⟩
+    rintro (_ | k)
+    · rfl
+    · exact hx k
 
 private theorem eq_of_eq_of_le {x x' : ∀ k, M k} (hx : ∀ k, t k (x (k + 1)) = x k)
     (hx' : ∀ k, t k (x' (k + 1)) = x' k) {m : ℕ} (h : x m = x' m) {k : ℕ} (hk : k ≤ m) :
