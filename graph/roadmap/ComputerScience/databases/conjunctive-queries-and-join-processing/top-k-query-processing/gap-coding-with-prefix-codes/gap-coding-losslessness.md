@@ -2,11 +2,11 @@
 
 Let $L = (d_1, \dots, d_m)$ ($m \ge 0$, empty list included) be a strictly increasing finite list of positive document identifiers ($1 \le d_1 < d_2 < \dots < d_m$), and let $\mathrm{gaps}(L)$ and $\mathrm{prefixSums}$ be the [d-gap and prefix-sum transforms](d-gaps-and-prefix-sums.md). Consider each of the following three stream codecs on finite lists of positive integers:
 
-1. the [variable-byte code](variable-byte-code.md) ($\mathrm{vbEncodeList}$, $\mathrm{vbDecodePosList}$ over $\mathcal{B} = \{0, \dots, 255\}$),
+1. the variable-byte code ([$\mathrm{vbEncodeList}$](variable-byte-stream-encoder.md), [$\mathrm{vbDecodePosList}$](variable-byte-positive-gap-decoder.md) over $\mathcal{B} = \{0, \dots, 255\}$),
 2. the [Elias gamma code](elias-gamma-code.md) ($\mathrm{gammaEncodeList}$, $\mathrm{gammaDecodeList}$ over $\{0, 1\}$), and
 3. the [Golomb code](golomb-code.md) with parameter $b \ge 1$ ($\mathrm{golombEncodeList}_b$, $\mathrm{golombDecodeList}_b$ over $\{0, 1\}$).
 
-For each of these three codecs, define the gap-coded encoder $\mathrm{encode}(L) = \mathrm{encodeList}(\mathrm{gaps}(L))$ and the gap-coded decoder $\mathrm{decode}(w)$, which runs the corresponding positive-gap stream decoder ($\mathrm{vbDecodePosList}$, $\mathrm{gammaDecodeList}$, or $\mathrm{golombDecodeList}_b$) and returns $\mathrm{some}(\mathrm{prefixSums}(G))$ when stream decoding returns $\mathrm{some}(G)$ and $\mathrm{none}$ otherwise. (For variable-byte, $\mathrm{vbDecodePosList}$ rejects any stream containing a zero-valued codeword, such as $(128)$ or $(129, 128)$, whereas the raw natural-number decoder $\mathrm{vbDecodeList}$ accepts them and need not yield a strictly increasing postings list after prefix sums.) Then:
+For each of these three codecs, define the gap-coded encoder $\mathrm{encode}(L) = \mathrm{encodeList}(\mathrm{gaps}(L))$ and the gap-coded decoder $\mathrm{decode}(w)$, which runs the corresponding positive-gap stream decoder ($\mathrm{vbDecodePosList}$, $\mathrm{gammaDecodeList}$, or $\mathrm{golombDecodeList}_b$) and returns $\mathrm{some}(\mathrm{prefixSums}(G))$ when stream decoding returns $\mathrm{some}(G)$ and $\mathrm{none}$ otherwise. (For variable-byte, $\mathrm{vbDecodePosList}$ rejects every stream for which the [raw natural-number decoder](variable-byte-raw-stream-decoder.md) $\mathrm{vbDecodeList}$ returns a list containing zero. For example, the raw decoder returns $(0)$ on $(128)$ and $(1, 0)$ on $(129, 128)$. The corresponding prefix sums $(0)$ and $(1, 1)$ are not strictly increasing lists of positive integers.) Then:
 
 1. $\mathrm{decode}(\mathrm{encode}(L)) = \mathrm{some}(L)$ for every strictly increasing finite list $L$ of positive integers.
 2. Whenever $\mathrm{decode}(w) = \mathrm{some}(L)$, the list $L$ is strictly increasing with positive entries.
@@ -15,7 +15,10 @@ For each of these three codecs, define the gap-coded encoder $\mathrm{encode}(L)
 ## Depends on
 
 - [d-gap and prefix-sum transforms](d-gaps-and-prefix-sums.md)
-- [Variable-byte code](variable-byte-code.md)
+- [Variable-byte encoding of one positive integer](variable-byte-code.md)
+- [Variable-byte encoding of a list of positive integers](variable-byte-stream-encoder.md)
+- [Raw variable-byte stream decoding](variable-byte-raw-stream-decoder.md)
+- [Variable-byte stream decoding for positive gaps](variable-byte-positive-gap-decoder.md)
 - [Elias gamma code](elias-gamma-code.md)
 - [Golomb code](golomb-code.md)
 
