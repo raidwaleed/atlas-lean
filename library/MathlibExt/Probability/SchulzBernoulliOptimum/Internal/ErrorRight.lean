@@ -175,481 +175,29 @@ private lemma bracket_anti {κ h k t₁ t₂ : ℝ} (hκ0 : 0 < κ) (hκ3 : κ �
     nlinarith only [hκ3, hk1, h₁, h₁₂, h₂]
   linarith
 
-/-! The lemmas `cert_*` establish polynomial nonnegativity under their stated parameter bounds. -/
-
-private lemma cert_low_one_a_1 {κ t : ℝ} (h₀ : 0 ≤ 1 - 5 * κ - 4 / 3 * t)
-    (h₁ : 0 ≤ 5 * κ - 4 / 3 * t) (h₂ : 0 ≤ 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 5 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 5 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 26766939503 / 32812500000 * x ^ 5 + y * (16498150096 / 5126953125 * x ^ 4 + y *
-        (19601622289 / 3906250000 * x ^ 3 + y * (22682671969 / 5859375000 * x ^ 2 + y *
-        (243014946563 / 164062500000 * x + y * (3088513501 / 13671875000))))) + z *
-        (156786416521 / 46875000000 * x ^ 4 + y * (235950682201 / 23437500000 * x ^ 3 + y *
-        (122173630477 / 10937500000 * x ^ 2 + y * (890427106883 / 164062500000 * x + y *
-        (321449934623 / 328125000000)))) + z * (292686337173 / 54687500000 * x ^ 3 + y *
-        (2494942826177 / 218750000000 * x ^ 2 + y * (1728955491903 / 218750000000 * x + y *
-        (391166311293 / 218750000000))) + z * (21803428933637 / 5250000000000 * x ^ 2 + y *
-        (11592751283731 / 2100000000000 * x + y * (6201084189877 / 3500000000000)) + z *
-        (65480566193039 / 42000000000000 * x + y * (20281605748823 / 21000000000000) + z *
-        (6375150475679 / 28000000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_one_a_2 {κ t : ℝ} (h₀ : 0 ≤ 2 - 10 * κ) (h₁ : 0 ≤ 1 - 8 / 3 * t)
-    (h₂ : 0 ≤ -2 + 10 * κ + 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 2 - 10 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 1 - 8 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = -2 + 10 * κ + 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 6375150475679 / 28000000000000 * x ^ 5 + y * (20281605748823 / 21000000000000 * x ^ 4 +
-        y * (6201084189877 / 3500000000000 * x ^ 3 + y * (391166311293 / 218750000000 * x ^ 2 + y *
-        (321449934623 / 328125000000 * x + y * (3088513501 / 13671875000))))) + z *
-        (631338414641 / 750000000000 * x ^ 4 + y * (20123057238633 / 7000000000000 * x ^ 3 + y *
-        (14159600105439 / 3500000000000 * x ^ 2 + y * (462985848121 / 164062500000 * x + y *
-        (313983093 / 390625000)))) + z * (16679633920883 / 14000000000000 * x ^ 3 + y *
-        (21490206428253 / 7000000000000 * x ^ 2 + y * (10386203323247 / 3500000000000 * x + y *
-        (47474740507 / 43750000000))) + z * (2774004519063 / 3500000000000 * x ^ 2 + y *
-        (28722909417113 / 21000000000000 * x + y * (482661881537 / 700000000000)) + z *
-        (20131158963113 / 84000000000000 * x + y * (144661869981 / 700000000000) + z *
-        (3048218777 / 125000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_one_a_3 {κ t : ℝ} (h₀ : 0 ≤ 2 - 10 * κ) (h₁ : 0 ≤ 10 * κ - 8 / 3 * t)
-    (h₂ : 0 ≤ -1 + 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 2 - 10 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 10 * κ - 8 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = -1 + 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 6375150475679 / 28000000000000 * x ^ 5 + y * (631338414641 / 750000000000 * x ^ 4 + y *
-        (16679633920883 / 14000000000000 * x ^ 3 + y * (2774004519063 / 3500000000000 * x ^ 2 + y *
-        (20131158963113 / 84000000000000 * x + y * (3048218777 / 125000000000))))) + z *
-        (15073345471073 / 21000000000000 * x ^ 4 + y * (1890887229019 / 1000000000000 * x ^ 3 + y *
-        (11797847800503 / 7000000000000 * x ^ 2 + y * (11539408509113 / 21000000000000 * x + y *
-        (26038381531 / 700000000000)))) + z * (393951553161 / 500000000000 * x ^ 3 + y *
-        (4467241477689 / 3500000000000 * x ^ 2 + y * (1794452869247 / 3500000000000 * x + y *
-        (8167927737 / 700000000000))) + z * (318040631547 / 875000000000 * x ^ 2 + y *
-        (1595262474497 / 5250000000000 * x + y * (15046286831 / 350000000000)) + z *
-        (514664742593 / 5250000000000 * x + y * (1879966477 / 25000000000) + z *
-        (13591286907 / 437500000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_one_a {κ t : ℝ} (h₀ : 0 ≤ 1 - 5 * κ) (h₁ : 0 ≤ 5 * κ - 4 / 3 * t)
-    (h₂ : 0 ≤ 4 / 3 * t) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  rcases le_total (4 / 3 * t) (1 - 5 * κ) with h | h
-  · exact cert_low_one_a_1 (by linarith) (by linarith) (by linarith)
-  · rcases le_total (-1 + 5 * κ + 4 / 3 * t) (5 * κ - 4 / 3 * t) with h | h
-    · exact cert_low_one_a_2 (by linarith) (by linarith) (by linarith)
-    · exact cert_low_one_a_3 (by linarith) (by linarith) (by linarith)
-
-private lemma cert_low_one_b {κ t : ℝ} (h₀ : 0 ≤ 1 - 4 / 3 * t) (h₁ : 0 ≤ -(5 * κ) + 4 / 3 * t)
-    (h₂ : 0 ≤ 5 * κ) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = -(5 * κ) + 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 5 * κ := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 26766939503 / 32812500000 * x ^ 5 + y * (22782564503 / 6562500000 * x ^ 4 + y *
-        (5160973157 / 820312500 * x ^ 3 + y * (159379656649 / 26250000000 * x ^ 2 + y *
-        (45357078239 / 15000000000 * x + y * (308593297673 / 525000000000))))) + z *
-        (53541428509 / 20507812500 * x ^ 4 + y * (721453045519 / 82031250000 * x ^ 3 + y *
-        (2602053017701 / 218750000000 * x ^ 2 + y * (9874927366429 / 1312500000000 * x + y *
-        (331976495743 / 187500000000)))) + z * (76760559773 / 27343750000 * x ^ 3 + y *
-        (213645766311 / 31250000000 * x ^ 2 + y * (95810163843 / 15625000000 * x + y *
-        (838492893743 / 437500000000))) + z * (91903779379 / 93750000000 * x ^ 2 + y *
-        (2195333809987 / 1312500000000 * x + y * (84725556379 / 93750000000)) + z *
-        (106926135383 / 2625000000000 * x + y * (527610389633 / 2625000000000) + z *
-        (13591286907 / 437500000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_one {κ t : ℝ} (h₁ : 0 ≤ κ) (h₂ : κ ≤ 1 / 5) (h₃ : 0 ≤ t) (h₄ : t ≤ 3 / 4) :
-    0 ≤ 2054 / 1000 * 1 * (4188 / 10000 - κ - t * κ) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t - 2 *
-      (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 1 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  rcases le_total t (15 / 4 * κ) with h | h
-  · exact cert_low_one_a (by linarith) (by linarith) (by linarith)
-  · exact cert_low_one_b (by linarith) (by linarith) (by linarith)
-
-private lemma cert_low_two_a_1 {κ t : ℝ} (h₀ : 0 ≤ 1 - 7 / 2 * κ - 4 / 3 * t)
-    (h₁ : 0 ≤ 7 / 2 * κ - 4 / 3 * t) (h₂ : 0 ≤ 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 7 / 2 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 7 / 2 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 25204439503 / 16406250000 * x ^ 5 + y * (604377513599 / 114843750000 * x ^ 4 + y *
-        (927718000717 / 133984375000 * x ^ 3 + y * (1755596899109 / 401953125000 * x ^ 2 + y *
-        (152992326581 / 114843750000 * x + y * (8695695507 / 53593750000))))) + z *
-        (177100791713 / 28710937500 * x ^ 4 + y * (12853487801563 / 803906250000 * x ^ 3 + y *
-        (789670826377 / 53593750000 * x ^ 2 + y * (4599081308477 / 803906250000 * x + y *
-        (648684546421 / 803906250000)))) + z * (10330232156973 / 1071875000000 * x ^ 3 + y *
-        (767464894159 / 43750000000 * x ^ 2 + y * (10649253080997 / 1071875000000 * x + y *
-        (3773898474649 / 2143750000000))) + z * (750383654641907 / 102900000000000 * x ^ 2 + y *
-        (84535983816631 / 10290000000000 * x + y * (72972178463551 / 34300000000000)) + z *
-        (2198691985275749 / 823200000000000 * x + y * (1147908610266991 / 823200000000000) + z *
-        (52355322140629 / 137200000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_two_a_2 {κ t : ℝ} (h₀ : 0 ≤ 2 - 7 * κ) (h₁ : 0 ≤ 1 - 8 / 3 * t)
-    (h₂ : 0 ≤ -2 + 7 * κ + 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 2 - 7 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 1 - 8 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = -2 + 7 * κ + 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 52355322140629 / 137200000000000 * x ^ 5 + y * (1147908610266991 / 823200000000000 *
-        x ^ 4 + y * (72972178463551 / 34300000000000 * x ^ 3 + y * (3773898474649 / 2143750000000 *
-        x ^ 2 + y * (648684546421 / 803906250000 * x + y * (8695695507 / 53593750000))))) + z *
-        (1045267976714491 / 823200000000000 * x ^ 4 + y * (246793947627329 / 68600000000000 *
-        x ^ 3 + y * (139102049486277 / 34300000000000 * x ^ 2 + y * (7313009178361 / 3215625000000 *
-        x + y * (209190469 / 382812500)))) + z * (107302773512727 / 68600000000000 * x ^ 3 + y *
-        (434142482116983 / 137200000000000 * x ^ 2 + y * (79980104901901 / 34300000000000 * x + y *
-        (58237985237 / 85750000000))) + z * (16781078324023 / 19600000000000 * x ^ 2 + y *
-        (217482727971979 / 205800000000000 * x + y * (521145355167 / 1372000000000)) + z *
-        (78561487699427 / 411600000000000 * x + y * (149894819899 / 1568000000000) + z *
-        (587661604793 / 54880000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_two_a_3 {κ t : ℝ} (h₀ : 0 ≤ 2 - 7 * κ) (h₁ : 0 ≤ 7 * κ - 8 / 3 * t)
-    (h₂ : 0 ≤ -1 + 8 / 3 * t) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 2 - 7 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 7 * κ - 8 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = -1 + 8 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 52355322140629 / 137200000000000 * x ^ 5 + y * (1045267976714491 / 823200000000000 *
-        x ^ 4 + y * (107302773512727 / 68600000000000 * x ^ 3 + y *
-        (16781078324023 / 19600000000000 * x ^ 2 + y * (78561487699427 / 411600000000000 * x + y *
-        (587661604793 / 54880000000000))))) + z * (942627343161991 / 823200000000000 * x ^ 4 + y *
-        (182417146423579 / 68600000000000 * x ^ 3 + y * (270662807491983 / 137200000000000 * x ^ 2 +
-        y * (96763222825729 / 205800000000000 * x + y * (126059470293 / 10976000000000)))) + z *
-        (10195944465419 / 8575000000000 * x ^ 3 + y * (8194601739111 / 4900000000000 * x ^ 2 + y *
-        (2452544041097 / 4287500000000 * x + y * (8506174381 / 196000000000))) + z *
-        (18614337797509 / 34300000000000 * x ^ 2 + y * (24670249439401 / 51450000000000 * x + y *
-        (222596358917 / 1372000000000)) + z * (4768833064847 / 25725000000000 * x + y *
-        (127260050073 / 686000000000) + z * (226002670573 / 3430000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_two_a {κ t : ℝ} (h₀ : 0 ≤ 1 - 7 / 2 * κ) (h₁ : 0 ≤ 7 / 2 * κ - 4 / 3 * t)
-    (h₂ : 0 ≤ 4 / 3 * t) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  rcases le_total (4 / 3 * t) (1 - 7 / 2 * κ) with h | h
-  · exact cert_low_two_a_1 (by linarith) (by linarith) (by linarith)
-  · rcases le_total (-1 + 7 / 2 * κ + 4 / 3 * t) (7 / 2 * κ - 4 / 3 * t) with h | h
-    · exact cert_low_two_a_2 (by linarith) (by linarith) (by linarith)
-    · exact cert_low_two_a_3 (by linarith) (by linarith) (by linarith)
-
-private lemma cert_low_two_b {κ t : ℝ} (h₀ : 0 ≤ 1 - 4 / 3 * t) (h₁ : 0 ≤ -(7 / 2 * κ) + 4 / 3 * t)
-    (h₂ : 0 ≤ 7 / 2 * κ) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = -(7 / 2 * κ) + 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 7 / 2 * κ := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 25204439503 / 16406250000 * x ^ 5 + y * (23212252003 / 3281250000 * x ^ 4 + y *
-        (44285832131 / 3281250000 * x ^ 3 + y * (696766673471 / 52500000000 * x ^ 2 + y *
-        (1394968893817 / 210000000000 * x + y * (1396140768817 / 1050000000000))))) + z *
-        (534650951099 / 114843750000 * x ^ 4 + y * (483086084849 / 28710937500 * x ^ 3 + y *
-        (14491149698293 / 612500000000 * x ^ 2 + y * (28050642097211 / 1837500000000 * x + y *
-        (27622721125961 / 7350000000000)))) + z * (1223431494559 / 267968750000 * x ^ 3 + y *
-        (51130794415707 / 4287500000000 * x ^ 2 + y * (95795292075789 / 8575000000000 * x + y *
-        (31940307945263 / 8575000000000))) + z * (17321274583363 / 12862500000000 * x ^ 2 + y *
-        (33311571171101 / 12862500000000 * x + y * (5731441603193 / 3675000000000)) + z *
-        (2125131966413 / 51450000000000 * x + y * (16936525041413 / 51450000000000) + z *
-        (226002670573 / 3430000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_two {κ t : ℝ} (h₁ : 0 ≤ κ) (h₂ : κ ≤ 2 / 7) (h₃ : 0 ≤ t) (h₄ : t ≤ 3 / 4) :
-    0 ≤ 2054 / 1000 * 2 * (4188 / 10000 - κ - t * (κ / 2)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-      κ ^ 2 * t ^ 3 / 4) / 2 - κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 -
-      t ^ 3 / 3 := by
-  rcases le_total t (21 / 8 * κ) with h | h
-  · exact cert_low_two_a (by linarith) (by linarith) (by linarith)
-  · exact cert_low_two_b (by linarith) (by linarith) (by linarith)
-
-private lemma cert_low_three_a_a {κ t : ℝ} (h₀ : 0 ≤ 1 - 10 / 3 * κ)
-    (h₁ : 0 ≤ 10 / 3 * κ - 4 / 3 * t) (h₂ : 0 ≤ 4 / 3 * t) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (κ / 3)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 10 / 3 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 10 / 3 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 4 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 74050818509 / 32812500000 * x ^ 5 + y * (351367394989 / 46875000000 * x ^ 4 + y *
-        (775848336323 / 82031250000 * x ^ 3 + y * (924324179869 / 164062500000 * x ^ 2 + y *
-        (261431408921 / 164062500000 * x + y * (8363460509 / 46875000000))))) + z *
-        (2260353014923 / 328125000000 * x ^ 4 + y * (2620127194667 / 164062500000 * x ^ 3 + y *
-        (1366613976113 / 109375000000 * x ^ 2 + y * (89098243187 / 23437500000 * x + y *
-        (1820497867 / 4687500000)))) + z * (1157024272021 / 164062500000 * x ^ 3 + y *
-        (130506042811 / 13671875000 * x ^ 2 + y * (701963834743 / 218750000000 * x + y *
-        (7342963297 / 37500000000))) + z * (59629205767 / 23437500000 * x ^ 2 + y *
-        (3316519603319 / 2625000000000 * x + y * (1639689763 / 150000000000)) + z *
-        (689054280611 / 2625000000000 * x + y * (7186089397 / 75000000000) + z *
-        (53057420519 / 750000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_three_a_b {κ t : ℝ} (h₀ : 0 ≤ 1 - 4 / 3 * t)
-    (h₁ : 0 ≤ -(10 / 3 * κ) + 4 / 3 * t) (h₂ : 0 ≤ 10 / 3 * κ) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (κ / 3)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = -(10 / 3 * κ) + 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 10 / 3 * κ := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 74050818509 / 32812500000 * x ^ 5 + y * (70066443509 / 6562500000 * x ^ 4 + y *
-        (67853943509 / 3281250000 * x ^ 3 + y * (267807570911 / 13125000000 * x ^ 2 + y *
-        (8362358173 / 820312500 * x + y * (134466871393 / 65625000000))))) + z *
-        (2260353014923 / 328125000000 * x ^ 4 + y * (602089625603 / 23437500000 * x ^ 3 + y *
-        (4021874900471 / 109375000000 * x ^ 2 + y * (62753964606911 / 2625000000000 * x + y *
-        (15580180943759 / 2625000000000)))) + z * (1157024272021 / 164062500000 * x ^ 3 + y *
-        (75171752939 / 3906250000 * x ^ 2 + y * (16034001261211 / 875000000000 * x + y *
-        (32037962775047 / 5250000000000))) + z * (59629205767 / 23437500000 * x ^ 2 + y *
-        (12796639610933 / 2625000000000 * x + y * (13995640676933 / 5250000000000)) + z *
-        (689054280611 / 2625000000000 * x + y * (2732092021597 / 5250000000000) + z *
-        (53057420519 / 750000000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_three_a {κ t : ℝ} (h₁ : 0 ≤ κ) (h₂ : κ ≤ 3 / 10) (h₃ : 0 ≤ t)
-    (h₄ : t ≤ 3 / 4) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (κ / 3)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) * t -
-      2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  rcases le_total t (5 / 2 * κ) with h | h
-  · exact cert_low_three_a_a (by linarith) (by linarith) (by linarith)
-  · exact cert_low_three_a_b (by linarith) (by linarith) (by linarith)
-
-private lemma cert_low_three_b_a {κ t : ℝ} (h₀ : 0 ≤ 10 - 30 * κ) (h₁ : 0 ≤ -9 + 30 * κ - 4 / 3 * t)
-    (h₂ : 0 ≤ 4 / 3 * t) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (1 - 3 * κ)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) *
-      t - 2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 10 - 30 * κ := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = -9 + 30 * κ - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 4 / 3 * t := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 8363460509 / 46875000000 * x ^ 5 + y * (66787454453 / 82031250000 * x ^ 4 + y *
-        (313320311183 / 210937500000 * x ^ 3 + y * (6946172033 / 5126953125 * x ^ 2 + y *
-        (608480164409 / 984375000000 * x + y * (16673970527 / 147656250000))))) + z *
-        (101863550687 / 328125000000 * x ^ 4 + y * (877504766531 / 738281250000 * x ^ 3 + y *
-        (184612248987 / 109375000000 * x ^ 2 + y * (64780456571 / 61523437500 * x + y *
-        (7181783027 / 29531250000)))) + z * (1532474260123 / 11812500000000 * x ^ 3 + y *
-        (7398107641 / 15625000000 * x ^ 2 + y * (12843444737 / 23437500000 * x + y *
-        (3005220527 / 14765625000))) + z * (577270830917 / 5250000000000 * x ^ 2 + y *
-        (2801583941713 / 7875000000000 * x + y * (60623762807 / 236250000000)) + z *
-        (1910243635897 / 7875000000000 * x + y * (36711116483 / 118125000000) + z *
-        (21504348013 / 168750000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_three_b_b {κ t : ℝ} (h₀ : 0 ≤ 1 - 4 / 3 * t)
-    (h₁ : 0 ≤ 9 - 30 * κ + 4 / 3 * t) (h₂ : 0 ≤ -9 + 30 * κ) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (1 - 3 * κ)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) *
-      t - 2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 - 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = 9 - 30 * κ + 4 / 3 * t := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = -9 + 30 * κ := ⟨_, rfl⟩
-  rw [← hx] at h₀
-  rw [← hy] at h₁
-  rw [← hz] at h₂
-  calc 0 ≤ 8363460509 / 46875000000 * x ^ 5 + y * (1820497867 / 4687500000 * x ^ 4 + y *
-        (7342963297 / 37500000000 * x ^ 3 + y * (1639689763 / 150000000000 * x ^ 2 + y *
-        (7186089397 / 75000000000 * x + y * (53057420519 / 750000000000))))) + z *
-        (101863550687 / 328125000000 * x ^ 4 + y * (29311298053 / 93750000000 * x ^ 3 + y *
-        (255689772109 / 1750000000000 * x ^ 2 + y * (711463474367 / 1312500000000 * x + y *
-        (2090400461117 / 5250000000000)))) + z * (1532474260123 / 11812500000000 * x ^ 3 + y *
-        (3868042016617 / 15750000000000 * x ^ 2 + y * (4087600459123 / 3937500000000 * x + y *
-        (42440023375117 / 47250000000000))) + z * (577270830917 / 5250000000000 * x ^ 2 + y *
-        (1095200515771 / 1312500000000 * x + y * (5314546857167 / 5250000000000)) + z *
-        (1910243635897 / 7875000000000 * x + y * (4480517073397 / 7875000000000) + z *
-        (21504348013 / 168750000000))))) := by positivity
-    _ = _ := by rw [hx, hy, hz]; ring
-
-private lemma cert_low_three_b {κ t : ℝ} (h₁ : 3 / 10 ≤ κ) (h₂ : κ ≤ 1 / 3) (h₃ : 0 ≤ t)
-    (h₄ : t ≤ 3 / 4) :
-    0 ≤ 2054 / 1000 * 3 * (4188 / 10000 - κ - t * (1 - 3 * κ)) ^ 2 * (2 * (1 - κ)) - ((1 - 2 * κ) *
-      t - 2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - 2 * (1 - κ) * t ^ 2 / 50 - κ * (t / 3 - (2 / 3 -
-      9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3 := by
-  rcases le_total t (45 / 2 * (κ - 3 / 10)) with h | h
-  · exact cert_low_three_b_a (by linarith) (by linarith) (by linarith)
-  · exact cert_low_three_b_b (by linarith) (by linarith) (by linarith)
-
-/-- For `0 < κ ≤ 1/3`, `k > 0`, `k₀ ≤ k`, `h ≤ 1/5`, `0 ≤ t ≤ 3/4` and
-`0 ≤ δ₀ ≤ 4188/10000 - (κ + t * h)`, the stated bound `c₃` on the bracket correction and the
-lower-degree inequality imply the polynomial estimate in `err_window_low`. -/
-private lemma window_poly {κ t h k δ₀ k₀ c₃ : ℝ} (hκ0 : 0 < κ) (hκ3 : κ ≤ 1 / 3) (hk0 : 0 < k)
-    (hkk : k₀ ≤ k) (hh1 : h ≤ 1 / 5) (ht : 0 ≤ t) (ht1 : t ≤ 3 / 4) (hδ : 0 ≤ δ₀)
-    (hδ1 : δ₀ ≤ 4188 / 10000 - (κ + t * h))
-    (h₃ : ((1 - 2 * κ) * t - 2 * (1 - κ) / 14) *
-      (t ^ 3 / (3 * k * (2 * (1 - κ))) - t ^ 2 * h / (2 * (1 - κ))) ≤ c₃)
-    (hS : 0 ≤ 2054 / 1000 * k₀ * δ₀ ^ 2 * (2 * (1 - κ)) -
-      ((1 - 2 * κ) * t - 2 * (1 - κ) / 14) * ((2 - κ) / 3 - t) - c₃ -
-      κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) * (2 * (1 - κ)) + κ * t ^ 2 - t ^ 3 / 3) :
-    0 ≤ 2054 / 1000 * k * (4188 / 10000 - (κ + t * h)) ^ 2 -
-      ((1 - 2 * κ) * t / (2 * (1 - κ)) - 1 / 14) *
-        ((2 - κ) / 3 - t - t ^ 2 * h / (2 * (1 - κ)) + t ^ 3 / (3 * k * (2 * (1 - κ)))) -
-      κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h) + κ * t ^ 2 / (2 * (1 - κ)) -
-      t ^ 3 / 3 / (2 * (1 - κ)) := by
-  obtain ⟨D, hD⟩ : ∃ D, D = 2 * (1 - κ) := ⟨_, rfl⟩
-  have hD' : 0 < D := by linarith only [hD, hκ3]
-  rw [← hD] at hS h₃ ⊢
-  -- the quadratic term
-  have h₁ : 2054 / 1000 * k₀ * δ₀ ^ 2 ≤ 2054 / 1000 * k * (4188 / 10000 - (κ + t * h)) ^ 2 :=
-    mul_le_mul (by linarith only [hkk]) (pow_le_pow_left₀ hδ hδ1 2) (sq_nonneg _)
-      (by linarith only [hk0])
-  -- the fifth order term
-  have h₂ : κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h) ≤
-      κ * (t / 3 - (2 / 3 - 9 / 200) * t ^ 3) := by
-    apply mul_le_mul_of_nonneg_left _ hκ0.le
-    have h₄ := mul_le_mul_of_nonneg_left hh1 (show 0 ≤ 2 / 5 * t ^ 5 by positivity)
-    have h₅ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht ht1 2) (pow_nonneg ht 3)
-    linarith only [h₄, h₅]
-  -- multiply by `D`
-  have key : 0 ≤ D * (2054 / 1000 * k * (4188 / 10000 - (κ + t * h)) ^ 2 -
-      ((1 - 2 * κ) * t / D - 1 / 14) *
-        ((2 - κ) / 3 - t - t ^ 2 * h / D + t ^ 3 / (3 * k * D)) -
-      κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h) + κ * t ^ 2 / D - t ^ 3 / 3 / D) := by
-    have e : D * (2054 / 1000 * k * (4188 / 10000 - (κ + t * h)) ^ 2 -
-        ((1 - 2 * κ) * t / D - 1 / 14) *
-          ((2 - κ) / 3 - t - t ^ 2 * h / D + t ^ 3 / (3 * k * D)) -
-        κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h) + κ * t ^ 2 / D - t ^ 3 / 3 / D) =
-        D * (2054 / 1000 * k * (4188 / 10000 - (κ + t * h)) ^ 2) -
-        ((1 - 2 * κ) * t - D / 14) * ((2 - κ) / 3 - t) -
-        ((1 - 2 * κ) * t - D / 14) * (t ^ 3 / (3 * k * D) - t ^ 2 * h / D) -
-        D * (κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h)) + κ * t ^ 2 - t ^ 3 / 3 := by
-      field_simp
-      ring
-    rw [e]
-    have h₅ := mul_le_mul_of_nonneg_left h₁ hD'.le
-    have h₆ := mul_le_mul_of_nonneg_left h₂ hD'.le
-    linarith only [h₃, h₅, h₆, hS]
-  exact nonneg_of_mul_nonneg_right key hD'
-
-/-- A bound for the bracket correction when `0 < κ ≤ 1/3`, `k > 0`, `k * h = κ` and `t ≥ 0`. -/
-private lemma window_correction {κ t h k : ℝ} (hκ0 : 0 < κ) (hκ3 : κ ≤ 1 / 3) (hk0 : 0 < k)
-    (hkh : k * h = κ) (ht : 0 ≤ t) :
-    ((1 - 2 * κ) * t - 2 * (1 - κ) / 14) *
-      (t ^ 3 / (3 * k * (2 * (1 - κ))) - t ^ 2 * h / (2 * (1 - κ))) ≤
-      (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) + κ ^ 2 * t ^ 3 / 4) / k := by
-  have hq : 0 < 1 - κ := by linarith only [hκ3]
-  have e : ((1 - 2 * κ) * t - 2 * (1 - κ) / 14) *
-      (t ^ 3 / (3 * k * (2 * (1 - κ))) - t ^ 2 * h / (2 * (1 - κ))) =
-      (t ^ 2 * (t / 3 - κ) * ((1 - κ) * t / 2 - 1 / 14) +
-        t ^ 3 * (κ - t / 3) * (κ ^ 2 / (2 * (1 - κ)))) / k := by
-    have hh : h = κ / k := by rw [← hkh]; field_simp
-    rw [hh]
-    field_simp
-    ring
-  rw [e]
-  apply div_le_div_of_nonneg_right _ hk0.le
-  have h₁ : κ ^ 2 / (2 * (1 - κ)) ≤ 3 / 4 * κ ^ 2 := by
-    rw [div_le_iff₀ (by linarith only [hq])]
-    have := mul_nonneg (sq_nonneg κ) (show 0 ≤ 1 / 3 - κ by linarith only [hκ3])
-    linarith only [this]
-  have h₂ : 0 ≤ κ ^ 2 / (2 * (1 - κ)) := by positivity
-  have h₃ : t ^ 3 * (κ - t / 3) * (κ ^ 2 / (2 * (1 - κ))) ≤ t ^ 3 * (1 / 3) * (3 / 4 * κ ^ 2) := by
-    have h₄ : t ^ 3 * (κ - t / 3) ≤ t ^ 3 * (1 / 3) :=
-      mul_le_mul_of_nonneg_left (by linarith only [hκ3, ht]) (pow_nonneg ht 3)
-    exact (mul_le_mul_of_nonneg_right h₄ h₂).trans
-      (mul_le_mul_of_nonneg_left h₁ (by positivity))
-  linarith only [h₃]
-
-/-- A bound for the bracket correction when `0 < κ ≤ 1/3`, `k ≥ 3`, `k * h = κ` and
-`0 ≤ t ≤ 3/4`. -/
-private lemma window_correction_ge_three {κ t h k : ℝ} (hκ0 : 0 < κ) (hκ3 : κ ≤ 1 / 3) (hk : 3 ≤ k)
-    (hkh : k * h = κ) (ht : 0 ≤ t) (ht1 : t ≤ 3 / 4) :
-    ((1 - 2 * κ) * t - 2 * (1 - κ) / 14) *
-      (t ^ 3 / (3 * k * (2 * (1 - κ))) - t ^ 2 * h / (2 * (1 - κ))) ≤
-      2 * (1 - κ) * t ^ 2 / 50 := by
-  obtain ⟨D, hD⟩ : ∃ D, D = 2 * (1 - κ) := ⟨_, rfl⟩
-  have hD0 : 4 / 3 ≤ D := by linarith only [hD, hκ3]
-  rw [← hD]
-  have hD' : 0 < D := by linarith only [hD0]
-  have hk0 : 0 < k := by linarith only [hk]
-  have e : ((1 - 2 * κ) * t - D / 14) * (t ^ 3 / (3 * k * D) - t ^ 2 * h / D) =
-      t ^ 2 / (k * D) * (((1 - 2 * κ) * t - D / 14) * (t / 3 - κ)) := by
-    rw [← hkh]; field_simp
-  have h₃ : ((1 - 2 * κ) * t - D / 14) * (t / 3 - κ) ≤ k * D * D / 50 := by
-    have h₄ : 3 * D * D / 50 ≤ k * D * D / 50 := by
-      have := mul_le_mul_of_nonneg_right hk (mul_pos hD' hD').le
-      linarith only [this]
-    refine le_trans ?_ h₄
-    rcases le_total κ (t / 3) with h | h
-    · have h₅ : t * (t / 3 - κ) ≤ 3 / 4 * (1 / 4) :=
-        mul_le_mul ht1 (by linarith only [ht1, hκ0]) (by linarith only [h]) (by norm_num)
-      have h₆ := mul_le_mul_of_nonneg_left h₅ (show 0 ≤ 1 - 2 * κ by linarith only [hκ3])
-      have h₇ : 0 ≤ D / 14 * (t / 3 - κ) :=
-        mul_nonneg (by linarith only [hD']) (by linarith only [h])
-      rw [hD] at h₇ ⊢
-      linarith only [h₆, h₇, sq_nonneg κ, hκ3]
-    · have h₅ : 0 ≤ (1 - 2 * κ) * t * (κ - t / 3) :=
-        mul_nonneg (mul_nonneg (by linarith only [hκ3]) ht) (by linarith only [h])
-      have h₆ : D / 14 * (κ - t / 3) ≤ D / 14 * (1 / 3) :=
-        mul_le_mul_of_nonneg_left (by linarith only [hκ3, ht]) (by linarith only [hD'])
-      have h₇ := mul_le_mul_of_nonneg_left hD0 hD'.le
-      linarith only [h₅, h₆, h₇, hD']
-  rw [e, div_mul_eq_mul_div, div_le_iff₀ (mul_pos hk0 hD')]
-  have := mul_le_mul_of_nonneg_left h₃ (sq_nonneg t)
-  linarith only [this]
+/-- The polynomial below is nonnegative when `D = 2 * (1 - κ)`, `E = (1 - 2 * κ) * t - D / 14 * r`,
+`B = t / 3 - κ * r`, `0 ≤ t ≤ 3/4 * r` and `κ` is at most `1/5`, `2/7`, `3/10` or `1/3` for `m = 1`,
+`2`, `3` or `4`, respectively. -/
+private lemma cert_low {m κ t r D E B : ℝ}
+    (hm : m = 1 ∧ κ ≤ 1 / 5 ∨ m = 2 ∧ κ ≤ 2 / 7 ∨ m = 3 ∧ κ ≤ 3 / 10 ∨ m = 4 ∧ κ ≤ 1 / 3)
+    (ht : 0 ≤ t) (ht1 : t ≤ 3 / 4 * r) (hD : D = 2 * (1 - κ))
+    (hE : E = (1 - 2 * κ) * t - D / 14 * r) (hB : B = t / 3 - κ * r) :
+    0 ≤ 2054 / 1000 * m * ((4188 / 10000 - κ) * r - t * (κ / m)) ^ 2 * D ^ 2 * r ^ 3 -
+      E * ((2 - κ) / 3 * r - t) * D * r ^ 3 - t ^ 2 * (((E + B) / 2) ^ 2 / m) * r -
+      κ * (t / 3 * r ^ 4 - 2 / 3 * t ^ 3 * r ^ 2 + 2 / 5 * t ^ 5 * (κ / m)) * D ^ 2 +
+      (κ * t ^ 2 * r ^ 3 - t ^ 3 / 3 * r ^ 2) * D := by
+  -- `x` and `y` are the distances from `t` to the end points of its half of `[0, 3/4 * r]`; the
+  -- factors `r`, equal to `1` in the application, keep the polynomial homogeneous in `x, y`
+  obtain ⟨e, x, y, he, hx, hy, rfl, rfl⟩ : ∃ e x y : ℝ, (e = 0 ∨ e = 1) ∧ 0 ≤ x ∧ 0 ≤ y ∧
+      t = x + e * (x + y) ∧ r = 8 / 3 * (x + y) := by
+    rcases le_total t (3 / 8 * r) with h | h
+    · exact ⟨0, t, 3 / 8 * r - t, .inl rfl, ht, by linarith, by ring, by ring⟩
+    · exact ⟨1, t - 3 / 8 * r, 3 / 4 * r - t, .inr rfl, by linarith, by linarith, by ring, by ring⟩
+  -- `z` is the distance from `κ` to its upper bound; every coefficient in `x, y, z` is nonnegative
+  subst hB hE hD
+  rcases he with rfl | rfl <;> rcases hm with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ <;>
+    obtain ⟨z, hz, h⟩ := exists_nonneg_add_of_le h <;> obtain rfl := eq_sub_of_add_eq h <;>
+    ring_nf <;> positivity
 
 /-- For `k > 0`, `3 * k < n`, `n ≥ 5`, `κ = k / n`, `p = κ + t/n` and `0 ≤ t ≤ 3/4`, the target
 holds whenever the bracket is nonnegative. -/
@@ -659,75 +207,54 @@ private lemma err_window_low_all {n k : ℕ} (hk : 0 < k) (hkn : 3 * k < n) (hn5
       t ^ 3 / (3 * k * (2 * (1 - κ)))) :
     err n k p ≤ cE * (1 - 2 * (p * (1 - p))) := by
   have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
-  have hn5' : (5 : ℝ) ≤ n := by exact_mod_cast hn5
-  have hkn' : 3 * (k : ℝ) + 1 ≤ n := by exact_mod_cast hkn
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (0 : ℝ) < k := Nat.cast_pos.mpr hk
   obtain ⟨h, hh⟩ : ∃ h : ℝ, h = 1 / n := ⟨_, rfl⟩
   have hh0 : 0 < h := by rw [hh]; positivity
-  have hh5 : h ≤ 1 / 5 := by rw [hh]; exact one_div_le_one_div_of_le (by norm_num) hn5'
-  have hκ0 : 0 < κ := by rw [hκ]; exact div_pos (by linarith) hn
+  have hh5 : h ≤ 1 / 5 := by
+    rw [hh]; exact one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hn5)
   have hkh : k * h = κ := by rw [hκ, hh]; ring
+  have hκ0 : 0 < κ := by rw [← hkh]; positivity
   have hκh : 3 * κ + h ≤ 1 := by
-    have : (3 * k + 1 : ℝ) * h ≤ n * h := mul_le_mul_of_nonneg_right hkn' hh0.le
-    have hnh : n * h = 1 := by rw [hh]; field_simp
-    rw [hnh] at this
-    linarith
-  have hdiv (x : ℝ) : x / n = x * h := by rw [hh]; ring
-  have hp' : p = κ + t * h := by rw [hp, hdiv]
-  rw [← hh] at hbr
-  have hth : t * h ≤ 3 / 4 * h := mul_le_mul_of_nonneg_right ht1 hh0.le
-  have hq : 0 < 1 - κ := by linarith
-  have hD : 0 < 2 * (1 - κ) := by linarith
-  have hk0 : (0 : ℝ) < k := by linarith only [hk1]
-  have hh3 : h ≤ 1 / 3 := by linarith only [hh5]
+    rw [← hkh, hh]
+    field_simp
+    exact_mod_cast hkn
   have hκ3 : κ ≤ 1 / 3 := by linarith only [hκh, hh0]
-  rcases (show k = 1 ∨ k = 2 ∨ 3 ≤ k by omega) with rfl | rfl | hk3
-  · -- `k = 1`
-    have hκe : h = κ := by rw [← hkh]; push_cast; ring
-    have hκ5 : κ ≤ 1 / 5 := by rw [← hκe]; exact hh5
-    have hδ : p ≤ 7 / 20 := by
-      rw [hκe] at hp' hth
-      linarith only [hp', hth, hκ5]
-    refine err_window_low hk (by omega) hκ hh hκ3 (by linarith only [hδ]) ht ht1 hh3 hp hbr ?_
-    rw [hp']
-    refine window_poly (k₀ := 1) (δ₀ := 4188 / 10000 - κ - t * κ) hκ0 hκ3 hk0 hk1 hh5 ht ht1
-      (by rw [hκe] at hp'; linarith only [hp', hδ]) (by rw [hκe]; linarith only)
-      (window_correction hκ0 hκ3 hk0 hkh ht) ?_
-    push_cast
-    exact cert_low_one hκ0.le hκ5 ht ht1
-  · -- `k = 2`
-    have hκe : h = κ / 2 := by rw [← hkh]; push_cast; ring
-    have hκ7 : κ ≤ 2 / 7 := by rw [hκe] at hκh; linarith only [hκh]
-    have hδ : p ≤ 2 / 5 := by
-      rw [hκe] at hp' hth
-      linarith only [hp', hth, hκ7]
-    refine err_window_low hk (by omega) hκ hh hκ3 (by linarith only [hδ]) ht ht1 hh3 hp hbr ?_
-    rw [hp']
-    refine window_poly (k₀ := 2) (δ₀ := 4188 / 10000 - κ - t * (κ / 2)) hκ0 hκ3 hk0
-      (by norm_num) hh5 ht ht1 (by rw [hκe] at hp'; linarith only [hp', hδ])
-      (by rw [hκe]; linarith only) (window_correction hκ0 hκ3 hk0 hkh ht) ?_
-    push_cast
-    exact cert_low_two hκ0.le hκ7 ht ht1
-  · -- `k ≥ 3`
-    have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk3
-    have h3h : h ≤ κ / 3 := by
-      have := mul_le_mul_of_nonneg_right hk3' hh0.le
-      linarith only [this, hkh]
-    have hδ : p ≤ 2 / 5 := by linarith only [hp', hth, hκh, h3h, hκ0, hh0]
-    refine err_window_low hk (by omega) hκ hh hκ3 (by linarith only [hδ]) ht ht1 hh3 hp hbr ?_
-    rw [hp']
-    have hcorr := window_correction_ge_three hκ0 hκ3 hk3' hkh ht ht1
-    rcases le_total κ (3 / 10) with h' | h'
-    · have hle := mul_le_mul_of_nonneg_left h3h ht
-      have hle' := mul_le_mul_of_nonneg_right ht1 (show 0 ≤ κ / 3 by linarith only [hκ0])
-      exact window_poly (k₀ := 3) (δ₀ := 4188 / 10000 - κ - t * (κ / 3)) hκ0 hκ3 hk0
-        hk3' hh5 ht ht1 (by linarith only [hle', h']) (by linarith only [hle]) hcorr
-        (cert_low_three_a hκ0.le h' ht ht1)
-    · have hle := mul_le_mul_of_nonneg_left (show h ≤ 1 - 3 * κ by linarith only [hκh]) ht
-      have hle' := mul_le_mul_of_nonneg_right ht1 (show 0 ≤ 1 - 3 * κ by linarith only [hκ3])
-      exact window_poly (k₀ := 3) (δ₀ := 4188 / 10000 - κ - t * (1 - 3 * κ)) hκ0 hκ3 hk0
-        hk3' hh5 ht ht1 (by linarith only [hle', h', hκ3]) (by linarith only [hle])
-        hcorr (cert_low_three_b h' hκ3 ht ht1)
+  have hp' : p = κ + t * h := by rw [hp, hh]; ring
+  rw [← hh] at hbr
+  -- it suffices to treat `m = min k 4` in place of `k`
+  obtain ⟨m, hm0, hmk, hm⟩ : ∃ m : ℝ, 0 < m ∧ m ≤ k ∧ (m = 1 ∧ κ ≤ 1 / 5 ∨ m = 2 ∧ κ ≤ 2 / 7 ∨
+      m = 3 ∧ κ ≤ 3 / 10 ∨ m = 4 ∧ κ ≤ 1 / 3) := by
+    rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ 4 ≤ k by omega) with rfl | rfl | rfl | hk4
+    · exact ⟨1, by simp, by simp, .inl ⟨rfl, by norm_num at hkh; linarith⟩⟩
+    · exact ⟨2, by simp, by simp, .inr (.inl ⟨rfl, by norm_num at hkh; linarith⟩)⟩
+    · exact ⟨3, by simp, by simp, .inr (.inr (.inl ⟨rfl, by norm_num at hkh; linarith⟩))⟩
+    · exact ⟨4, by simp, by exact_mod_cast hk4, .inr (.inr (.inr ⟨rfl, hκ3⟩))⟩
+  have hw : h ≤ κ / m :=
+    (le_div_iff₀' hm0).2 ((mul_le_mul_of_nonneg_right hmk hh0.le).trans_eq hkh)
+  have hδ0 : 0 ≤ 4188 / 10000 - κ - t * (κ / m) := by
+    have := mul_le_mul_of_nonneg_right ht1 (div_pos hκ0 hm0).le
+    rcases hm with ⟨rfl, h'⟩ | ⟨rfl, h'⟩ | ⟨rfl, h'⟩ | ⟨rfl, h'⟩ <;> linarith only [h', this]
+  have hδ1 : 4188 / 10000 - κ - t * (κ / m) ≤ 4188 / 10000 - p := by
+    linarith only [hp', mul_le_mul_of_nonneg_left hw ht]
+  refine err_window_low hk (by omega) hκ hh hκ3 (by linarith only [hδ0, hδ1]) ht ht1
+    (by linarith only [hh5]) hp hbr ?_
+  obtain ⟨D, E, B, hD, hE, hB⟩ : ∃ D E B : ℝ, D = 2 * (1 - κ) ∧
+      E = (1 - 2 * κ) * t - D / 14 * 1 ∧ B = t / 3 - κ * 1 := ⟨_, _, _, rfl, rfl, rfl⟩
+  have hD0 : 0 < D := by linarith only [hD, hκ3]
+  have h₁ := mul_le_mul hmk (pow_le_pow_left₀ hδ0 hδ1 2) (sq_nonneg _) hk0.le
+  have h₂ : E * B / k ≤ ((E + B) / 2) ^ 2 / m :=
+    div_le_div₀ (sq_nonneg _) (by linarith only [sq_nonneg (E - B)]) hm0 hmk
+  -- the polynomial of `err_window_low`, multiplied by `D ^ 2`
+  have key : 0 ≤ 2054 / 1000 * D ^ 2 * (k * (4188 / 10000 - p) ^ 2) -
+      E * ((2 - κ) / 3 - t) * D - t ^ 2 * (E * B / k) -
+      κ * (t / 3 - 2 / 3 * t ^ 3 + 2 / 5 * t ^ 5 * h) * D ^ 2 + (κ * t ^ 2 - t ^ 3 / 3) * D := by
+    linarith only [cert_low hm ht (by linarith) hD hE hB,
+      mul_le_mul_of_nonneg_left h₁ (sq_nonneg D), mul_le_mul_of_nonneg_left h₂ (sq_nonneg t),
+      mul_le_mul_of_nonneg_left hw (by positivity : 0 ≤ κ * t ^ 5 * D ^ 2)]
+  refine (mul_nonneg_iff_of_pos_left (pow_pos hD0 2)).1 (key.trans_eq ?_)
+  rw [← hD, hE, hB, ← hkh]
+  field_simp
+  ring
 
 /-! ### The error beyond the window -/
 
@@ -742,37 +269,12 @@ private lemma window_gain {n w A z : ℝ} (hn : 0 < n) (hw : 5 / 4 ≤ w) (hw4 :
   -- monotonicity in `A`
   have h₁ : (1 / 8 + 3 / 4 * z + 3 / 2 * z ^ 2) / 6 - (1 / 2 + z) ^ 5 / 50 ≤
       (A ^ 3 + 3 * A ^ 2 * z + 3 * A * z ^ 2) / 6 - (z + A) ^ 5 / 50 := by
-    obtain ⟨a, ha⟩ : ∃ a, a = A - 1 / 2 := ⟨_, rfl⟩
-    obtain ⟨W, hW⟩ : ∃ W, W = z + A := ⟨_, rfl⟩
-    obtain ⟨V, hV⟩ : ∃ V, V = 1 / 2 + z := ⟨_, rfl⟩
-    have ha0 : 0 ≤ a := by linarith
-    have hV0 : 0 ≤ V := by linarith
-    have hVW : V ≤ W := by linarith
-    have hW1 : W ≤ 1 := by linarith
-    have hW0 : 0 ≤ W := hV0.trans hVW
-    have hV1 : V ≤ 1 := hVW.trans hW1
-    have e₁ : (A ^ 3 + 3 * A ^ 2 * z + 3 * A * z ^ 2) / 6 - (z + A) ^ 5 / 50 -
-        ((1 / 8 + 3 / 4 * z + 3 / 2 * z ^ 2) / 6 - (1 / 2 + z) ^ 5 / 50) =
-        a * ((W ^ 2 + W * V + V ^ 2) / 6 -
-          (W ^ 4 + W ^ 3 * V + W ^ 2 * V ^ 2 + W * V ^ 3 + V ^ 4) / 50) := by
-      rw [ha, hW, hV]; ring
-    have p₁ : W ^ 4 ≤ W ^ 2 := pow_le_pow_of_le_one hW0 hW1 (by norm_num)
-    have p₂ : V ^ 4 ≤ V ^ 2 := pow_le_pow_of_le_one hV0 hV1 (by norm_num)
-    have hWV : 0 ≤ W * V := mul_nonneg hW0 hV0
-    have p₃ : W ^ 3 * V ≤ W * V := by
-      have := mul_le_mul_of_nonneg_left (pow_le_one₀ (n := 2) hW0 hW1) hWV
-      linarith
-    have p₄ : W ^ 2 * V ^ 2 ≤ W * V := by
-      have h₇ : W * V ≤ 1 * 1 := mul_le_mul hW1 hV1 hV0 zero_le_one
-      have := mul_le_mul_of_nonneg_left h₇ hWV
-      linarith only [this]
-    have p₅ : W * V ^ 3 ≤ W * V := by
-      have := mul_le_mul_of_nonneg_left (pow_le_one₀ (n := 2) hV0 hV1) hWV
-      linarith
-    have := mul_nonneg ha0 (show 0 ≤ (W ^ 2 + W * V + V ^ 2) / 6 -
-      (W ^ 4 + W ^ 3 * V + W ^ 2 * V ^ 2 + W * V ^ 3 + V ^ 4) / 50 by
-        linarith only [sq_nonneg W, sq_nonneg V, p₁, p₂, hWV, p₃, p₄, p₅])
-    linarith
+    have key (x y u : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) :
+        0 ≤ 25 * ((x + y) ^ 3 - x ^ 3) * (x + y + u) ^ 2 - 3 * ((x + y) ^ 5 - x ^ 5) := by
+      ring_nf
+      positivity
+    linarith only [key (1 / 2 + z) (A - 1 / 2) (1 - z - A) (by linarith) (by linarith)
+      (by linarith)]
   have h₂ : 0 ≤ (1 / 8 + 3 / 4 * z + 3 / 2 * z ^ 2) / 6 - (1 / 2 + z) ^ 5 / 50 := by
     have hz1 : z ≤ 1 / 2 := by linarith
     have p₁ : (1 / 2 + z) ^ 5 ≤ (1 / 2 + z) ^ 3 :=
@@ -887,16 +389,9 @@ private lemma err_right_low_mid {n k : ℕ} (hkn : 3 * k < n) (hn8 : 8 ≤ n) {�
     -- the polynomial in `ζ`
     have h₃ : 101 / 1250 + 3 / 10 * ζ ≤ 4 * ((1 / 8 + 3 / 4 * ζ + 3 / 2 * ζ ^ 2) / 6 -
         (1 / 2 + ζ) ^ 5 / 50) - ζ / 6 := by
-      have p₂ : ζ ^ 3 ≤ ζ ^ 2 * (1 / 4) := by
-        have := mul_le_mul_of_nonneg_left h' (sq_nonneg ζ)
-        linarith only [this]
-      have p₃ : ζ ^ 4 ≤ ζ ^ 2 * (1 / 16) := by
-        have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hζ0 h' 2) (sq_nonneg ζ)
-        linarith only [this]
-      have p₄ : ζ ^ 5 ≤ ζ ^ 2 * (1 / 64) := by
-        have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hζ0 h' 3) (sq_nonneg ζ)
-        linarith only [this]
-      linarith only [sq_nonneg ζ, hζ0, p₂, p₃, p₄]
+      have b (i j : ℕ) : 0 ≤ ζ ^ i * (1 / 4 - ζ) ^ j :=
+        mul_nonneg (pow_nonneg hζ0 i) (pow_nonneg (sub_nonneg.mpr h') j)
+      linarith only [b 5 0, b 4 1, b 3 2, b 2 3, b 1 4, b 0 5]
     -- the parabola
     have h₄ : 2054 / 1000 * (2 * (73 / 1000) * (4188 / 10000 * n - (k + t + ζ)) -
         (73 / 1000) ^ 2 * n) ≤ n * (2054 / 1000 * (4188 / 10000 - p) ^ 2) := by
@@ -1205,57 +700,6 @@ private lemma err_right_low_b {n k : ℕ} (hk : 0 < k) (hkn : 3 * k < n) (hn8 : 
 
 /-! ### Small numbers of trials -/
 
-private lemma cert_pair_three_a {p : ℝ} (h₀ : 1 / 3 ≤ p) (h₁ : p ≤ 1 / 2) :
-    0 ≤ 1027 / 1000 * (1 - 2 * (p * (1 - p))) - (25067 / 10000 * ((3 * (p * (1 - p)) +
-      (21 / 25) ^ 2) / (2 * (21 / 25))) * (((1 - p) ^ 2 * (1 + 2 * p)) - 1 / 2) + (3 * p - 1 -
-      2 / 3 * (3 * p - 1) ^ 3 / 3 + 2 / 5 * (3 * p - 1) ^ 5 / 3 ^ 2)) := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 / 2 - p := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = p - 1 / 3 := ⟨_, rfl⟩
-  have hx0 : 0 ≤ x := by linarith
-  have hy0 : 0 ≤ y := by linarith
-  calc 0 ≤ 18864131 / 31250 * x ^ 5 + y * (82221597 / 62500 * x ^ 4 + y * (96759639 / 125000 *
-        x ^ 3 + y * (23307021 / 62500 * x ^ 2 + y * (155688021 / 250000 * x + y *
-        (38772 / 125))))) := by positivity
-    _ = _ := by rw [hx, hy]; ring
-
-private lemma cert_pair_three_b {p : ℝ} (h₀ : 1 / 3 ≤ p) (h₁ : p ≤ 1 / 2) :
-    0 ≤ 1027 / 1000 * (1 - 2 * (p * (1 - p))) - (3 * p - 1 - 2 / 3 * (3 * p - 1) ^ 3 / 3 + 2 / 5 *
-      (3 * p - 1) ^ 5 / 3 ^ 2) := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 1 / 2 - p := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = p - 1 / 3 := ⟨_, rfl⟩
-  have hx0 : 0 ≤ x := by linarith
-  have hy0 : 0 ≤ y := by linarith
-  calc 0 ≤ 110916 / 25 * x ^ 5 + y * (2175984 / 125 * x ^ 4 + y * (3213594 / 125 * x ^ 3 + y *
-        (2157678 / 125 * x ^ 2 + y * (121122 / 25 * x + y * (38772 / 125))))) := by positivity
-    _ = _ := by rw [hx, hy]; ring
-
-private lemma cert_pair_four_a {p : ℝ} (h₀ : 1 / 4 ≤ p) (h₁ : p ≤ 97 / 250) :
-    0 ≤ 1027 / 1000 * (1 - 2 * (p * (1 - p))) - (25067 / 10000 * ((4 * (p * (1 - p)) +
-      (19 / 20) ^ 2) / (2 * (19 / 20))) * (((1 - p) ^ 3 * (1 + 3 * p)) - 1 / 2) + (4 * p - 1 -
-      2 / 3 * (4 * p - 1) ^ 3 / 4 + 2 / 5 * (4 * p - 1) ^ 5 / 4 ^ 2)) := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 97 / 250 - p := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = p - 1 / 4 := ⟨_, rfl⟩
-  have hx0 : 0 ≤ x := by linarith
-  have hy0 : 0 ≤ y := by linarith
-  calc 0 ≤ 290656119384765625 / 16403560788312 * x ^ 6 + y * (182678845498046875 / 2733926798052 *
-        x ^ 5 + y * (527542259817734375 / 5467853596104 * x ^ 4 + y *
-        (143047599109159375 / 2050445098539 * x ^ 3 + y * (21976108607105095 / 683481699513 *
-        x ^ 2 + y * (9034320999435208 / 683481699513 * x + y *
-        (879818229976419922 / 256305637317375)))))) := by positivity
-    _ = _ := by rw [hx, hy]; ring
-
-private lemma cert_pair_four_b {p : ℝ} (h₀ : 1 / 4 ≤ p) (h₁ : p ≤ 97 / 250) :
-    0 ≤ 1027 / 1000 * (1 - 2 * (p * (1 - p))) - (4 * p - 1 - 2 / 3 * (4 * p - 1) ^ 3 / 4 + 2 / 5 *
-      (4 * p - 1) ^ 5 / 4 ^ 2) := by
-  obtain ⟨x, hx⟩ : ∃ x, x = 97 / 250 - p := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = p - 1 / 4 := ⟨_, rfl⟩
-  have hx0 : 0 ≤ x := by linarith
-  have hy0 : 0 ≤ y := by linarith
-  calc 0 ≤ 20058593750000 / 1564031349 * x ^ 5 + y * (78614031250000 / 1564031349 * x ^ 4 + y *
-        (115092574250000 / 1564031349 * x ^ 3 + y * (75055496750000 / 1564031349 * x ^ 2 + y *
-        (18996427000000 / 1564031349 * x + y * (2190138987328 / 7820156745))))) := by positivity
-    _ = _ := by rw [hx, hy]; ring
-
 /-- For `n ≥ 3`, `s₀ > 0`, `1/n ≤ p ≤ 1/2`, `n * p - 1 ≤ 3/4` and `n * p * (1 - p) ≥ 1/2`, the two
 stated inequalities imply the target at `k = 1`. -/
 private lemma err_window_pair {n : ℕ} (hn : 3 ≤ n) {p s₀ : ℝ} (hs₀ : 0 < s₀)
@@ -1339,15 +783,12 @@ private lemma err_right_pairs {n k : ℕ} (hk : 0 < k) (hkn : 2 * k < n) (hn7 : 
     have hp1 : 1 / 3 ≤ p := by have := hp.1; rw [hκ] at this; norm_num at this; linarith
     have hF : 1 - binomTail 3 2 p = (1 - p) ^ 2 * (1 + 2 * p) := by
       simp [binomTail, Finset.sum_Icc_succ_top, Nat.choose]; ring
+    -- the three inequalities are nonnegative combinations of such products
+    have b (i j : ℕ) : 0 ≤ (1 / 2 - p) ^ i * (p - 1 / 3) ^ j :=
+      mul_nonneg (pow_nonneg (sub_nonneg.mpr hp.2) i) (pow_nonneg (sub_nonneg.mpr hp1) j)
     refine err_window_pair (n := 3) (s₀ := 21 / 25) (by norm_num) (by norm_num)
-      ⟨by norm_num; linarith, hp.2⟩ (by norm_num; linarith [hp.2]) ?_ ?_ ?_
-    · norm_num
-      nlinarith [hp.2, mul_nonneg (sub_nonneg.mpr hp1) (sub_nonneg.mpr hp.2)]
-    · rw [hF]
-      push_cast
-      exact cert_pair_three_a hp1 hp.2
-    · push_cast
-      exact cert_pair_three_b hp1 hp.2
+      ⟨by norm_num; linarith, hp.2⟩ (by norm_num; linarith [hp.2]) ?_ ?_ ?_ <;>
+      norm_num [hF] <;> linarith only [b 5 0, b 4 1, b 3 2, b 2 3, b 1 4, b 0 5]
   · -- `(4, 1)`
     refine split (97 / 250) (11 / 750) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num [binomTail, Finset.sum_Icc_succ_top, Nat.choose]) ?_
@@ -1355,15 +796,11 @@ private lemma err_right_pairs {n k : ℕ} (hk : 0 < k) (hkn : 2 * k < n) (hn7 : 
     have hp1 : 1 / 4 ≤ p := by have := hp.1; rw [hκ] at this; norm_num at this; linarith
     have hF : 1 - binomTail 4 2 p = (1 - p) ^ 3 * (1 + 3 * p) := by
       simp [binomTail, Finset.sum_Icc_succ_top, Nat.choose]; ring
+    have b (i j : ℕ) : 0 ≤ (97 / 250 - p) ^ i * (p - 1 / 4) ^ j :=
+      mul_nonneg (pow_nonneg (sub_nonneg.mpr hp.2) i) (pow_nonneg (sub_nonneg.mpr hp1) j)
     refine err_window_pair (n := 4) (s₀ := 19 / 20) (by norm_num) (by norm_num)
-      ⟨by norm_num; linarith, by linarith [hp.2]⟩ (by norm_num; linarith [hp.2]) ?_ ?_ ?_
-    · norm_num
-      nlinarith [hp.2, mul_nonneg (sub_nonneg.mpr hp1) (sub_nonneg.mpr hp.2)]
-    · rw [hF]
-      push_cast
-      exact cert_pair_four_a hp1 hp.2
-    · push_cast
-      exact cert_pair_four_b hp1 hp.2
+      ⟨by norm_num; linarith, by linarith [hp.2]⟩ (by norm_num; linarith [hp.2]) ?_ ?_ ?_ <;>
+      norm_num [hF] <;> linarith only [b 6 0, b 5 1, b 4 2, b 3 3, b 2 4, b 1 5, b 0 6]
   · -- `(5, 1)`
     have hκ' : κ = 1 / 5 := by rw [hκ]; norm_num
     refine split (157 / 500) (3 / 375) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
