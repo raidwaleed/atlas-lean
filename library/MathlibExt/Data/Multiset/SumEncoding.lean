@@ -45,93 +45,33 @@ universe u v
 private theorem split_zero {E : Multiset ℕ} :
     E = Multiset.replicate (Multiset.count 0 E) 0 +
       Multiset.filter (fun k => k ≠ 0) E := by
-  have h := Multiset.filter_add_not (fun k : ℕ => k = 0) E
-  have h0 : Multiset.filter (fun k : ℕ => k = 0) E =
-      Multiset.replicate (Multiset.count 0 E) 0 :=
-    Multiset.filter_eq' E 0
-  have h1 : Multiset.filter (fun k : ℕ => ¬ k = 0) E =
-      Multiset.filter (fun k => k ≠ 0) E := rfl
-  rw [h0, h1] at h
-  exact h.symm
+  rw [← filter_eq' E 0]
+  exact (filter_add_not (fun k => k = 0) E).symm
 
-private theorem sum_replicate_zero {b c : ℕ} :
-    ((Multiset.replicate c 0).map (fun k => b ^ k)).sum = c := by
-  have h1 : Multiset.map (fun k : ℕ => b ^ k) (Multiset.replicate c 0) =
-      Multiset.replicate c 1 := by
-    rw [Multiset.map_replicate]
-    simp
-  rw [h1, Multiset.sum_replicate]
-  simp
-
-private theorem sum_filter_ne {b : ℕ} {R : Multiset ℕ}
+/-- If every entry of a multiset of natural numbers is nonzero, subtracting one from
+all entries and then adding one recovers the multiset. -/
+private theorem shift_roundtrip {R : Multiset ℕ}
     (hR : ∀ k ∈ R, k ≠ 0) :
-    (R.map (fun k => b ^ k)).sum =
-      b * ((R.map (fun k => k - 1)).map (fun k => b ^ k)).sum := by
-  have hpow : ∀ k ∈ R, b ^ k = b * b ^ (k - 1) := by
-    intro k hk
-    have hk0 : k ≠ 0 := hR k hk
-    have h1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-    have h2 : k = (k - 1) + 1 := (Nat.sub_add_cancel h1).symm
-    conv_lhs => rw [h2, pow_succ]
-    exact mul_comm _ _
-  have hmap : R.map (fun k : ℕ => b ^ k) =
-      R.map (fun k => b * b ^ (k - 1)) :=
-    Multiset.map_congr rfl (fun k hk => hpow k hk)
-  have hmap3 : Multiset.map (fun k : ℕ => b ^ (k - 1)) R =
-      Multiset.map (fun k => b ^ k) (R.map (fun k => k - 1)) :=
-    (Multiset.map_map _ _ _).symm
-  rw [hmap, Multiset.sum_map_mul_left, hmap3]
+    (R.map (fun k => k - 1)).map (fun k => k + 1) = R := by
+  rw [map_map]
+  refine (map_congr rfl ?_).trans (map_id R)
+  exact fun k hk => Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (hR k hk))
 
 private theorem sum_split {b : ℕ} {E : Multiset ℕ} :
     (E.map (fun k => b ^ k)).sum = Multiset.count 0 E +
       b * (((Multiset.filter (fun k => k ≠ 0) E).map
         (fun k => k - 1)).map (fun k => b ^ k)).sum := by
-  have hE : E.map (fun k : ℕ => b ^ k) =
-      (Multiset.replicate (Multiset.count 0 E) 0).map (fun k => b ^ k) +
-        (Multiset.filter (fun k => k ≠ 0) E).map (fun k => b ^ k) := by
-    conv_lhs => rw [@split_zero E, Multiset.map_add]
-  rw [hE, Multiset.sum_add, sum_replicate_zero]
-  have hR : ∀ k ∈ Multiset.filter (fun k : ℕ => k ≠ 0) E, k ≠ 0 := by
-    intro k hk
-    exact (Multiset.mem_filter.mp hk).2
-  rw [sum_filter_ne hR]
-
-private theorem shift_roundtrip {R : Multiset ℕ}
-    (hR : ∀ k ∈ R, k ≠ 0) :
-    (R.map (fun k => k - 1)).map (fun k => k + 1) = R := by
-  have h : R.map (fun k : ℕ => (k - 1) + 1) = R := by
-    have hmap : R.map (fun k : ℕ => (k - 1) + 1) = R.map id := by
-      apply Multiset.map_congr rfl
-      intro k hk
-      have hk0 : k ≠ 0 := hR k hk
-      have h1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-      exact Nat.sub_add_cancel h1
-    rw [hmap]
-    simp
-  have hmm : (R.map (fun k : ℕ => k - 1)).map (fun k => k + 1) =
-      R.map (fun k : ℕ => (k - 1) + 1) := Multiset.map_map _ _ _
-  rw [hmm, h]
+  have hR : ∀ k ∈ E.filter (· ≠ 0), k ≠ 0 := fun _ hk => (mem_filter.mp hk).2
+  conv_lhs => rw [@split_zero E, map_add, sum_add, ← shift_roundtrip hR]
+  simp only [map_replicate, pow_zero, sum_replicate, nsmul_one, Nat.cast_id,
+    map_map, Function.comp_def, pow_succ', sum_map_mul_left]
 
 private theorem eq_zero_of_powSum_zero {b : ℕ} (hb : 0 < b)
     {E : Multiset ℕ}
     (h : (E.map (fun k => b ^ k)).sum = 0) : E = 0 := by
   by_contra hne
-  have hcard : 0 < E.card := by
-    have hne0 : E.card ≠ 0 := by
-      intro hc0
-      exact hne (Multiset.card_eq_zero.mp hc0)
-    exact Nat.pos_of_ne_zero hne0
-  have hle : ∀ x ∈ E.map (fun k : ℕ => b ^ k), 1 ≤ x := by
-    intro x hx
-    obtain ⟨k, _, rfl⟩ := Multiset.mem_map.mp hx
-    exact Nat.one_le_pow k b hb
-  have hsum : E.card • (1 : ℕ) ≤ (E.map (fun k => b ^ k)).sum := by
-    have hcard_eq : E.card = (E.map (fun k : ℕ => b ^ k)).card := by
-      rw [Multiset.card_map]
-    rw [hcard_eq]
-    exact Multiset.card_nsmul_le_sum hle
-  rw [h, nsmul_one, Nat.cast_id] at hsum
-  omega
+  obtain ⟨k, hk⟩ := exists_mem_of_ne_zero hne
+  exact (pow_ne_zero k hb.ne') (sum_eq_zero_iff.mp h _ (mem_map_of_mem _ hk))
 
 private theorem powSum_inj_aux {b : ℕ} (hb : 2 ≤ b) :
     ∀ (n : ℕ) (E1 E2 : Multiset ℕ),
@@ -175,30 +115,19 @@ private theorem powSum_inj_aux {b : ℕ} (hb : 2 ≤ b) :
       have ht : tail E1 = tail E2 := ih _ hlt _ _ rfl hq.symm ht1 ht2
       rw [hr1, hr2, ht]
 
+/-- If `α` is inhabited and `s : α → γ` is injective on `S`, every `g : α → β`
+factors through `s` on `S`. -/
 private theorem exists_factor_of_injOn {α γ β : Type*}
     [Inhabited α] (s : α → γ) (S : Set α) (hs : Set.InjOn s S)
     (g : α → β) :
     ∃ φ : γ → β, ∀ x ∈ S, g x = φ (s x) := by
-  classical
-  refine ⟨fun y => if h : ∃ x ∈ S, s x = y then g h.choose else g default,
-    fun x hx => ?_⟩
-  have hex : ∃ x' ∈ S, s x' = s x := ⟨x, hx, rfl⟩
-  simp only
-  rw [dite_eq_left hex]
-  have hspec := Classical.choose_spec hex
-  obtain ⟨hmem, hseq⟩ := hspec
-  have heq : Classical.choose hex = x := hs hmem hx hseq
-  simp only [heq]
+  exact ⟨g ∘ Function.invFunOn s S, fun _ hx => congrArg g (hs.leftInvOn_invFunOn hx).symm⟩
 
 /-- Summing the real casts of a rational-valued function over a multiset is the cast
 of the rational sum. -/
 theorem sum_map_ratCast {X : Type*} (f : X → ℚ) (M : Multiset X) :
     (M.map (fun x => (f x : ℝ))).sum = (((M.map f).sum : ℚ) : ℝ) := by
-  have hmm : M.map (fun x : X => (f x : ℝ)) =
-      (M.map f).map Rat.cast := by
-    rw [Multiset.map_map]
-    rfl
-  rw [hmm, ← Rat.cast_multiset_sum]
+  exact M.sum_hom' (Rat.castHom ℝ) f
 
 /-- If the `i`-th coordinate of `fv x` is `fs x` for every `x`, then the `i`-th coordinate
 of the sum of `fv` over a multiset is the sum of `fs`. -/
@@ -206,20 +135,8 @@ theorem sum_map_apply_eq {X : Type*} {n : ℕ} (fs : X → ℝ)
     (fv : X → Fin n → ℝ) (M : Multiset X) (i : Fin n)
     (h : ∀ x, fv x i = fs x) :
     ((M.map fv).sum) i = (M.map fs).sum := by
-  have hev : ∀ v : Fin n → ℝ, (Pi.evalAddMonoidHom (fun _ => ℝ) i) v = v i :=
-    fun v => rfl
-  have hsum := AddMonoidHom.map_multiset_sum
-    (Pi.evalAddMonoidHom (fun _ => ℝ) i) (M.map fv)
-  simp only [hev] at hsum
-  rw [hsum]
-  have hmm : (M.map fv).map (fun v : Fin n → ℝ => v i) = M.map fs := by
-    have h1 : (M.map fv).map (fun v : Fin n → ℝ => v i) =
-        M.map (fun x => fv x i) := Multiset.map_map _ _ _
-    rw [h1]
-    apply Multiset.map_congr rfl
-    intro x _
-    exact h x
-  rw [hmm]
+  rw [← funext h]
+  exact (M.sum_hom' (Pi.evalAddMonoidHom (fun _ => ℝ) i) fv).symm
 
 /-- If `X` is countable then some idealized update function `f : X → ℚ` is
 injective and its multiset sum `M ↦ (M.map f).sum` is injective on
@@ -238,41 +155,14 @@ theorem exists_rat_sum_injOn_bounded_multiset {X : Type u} [Countable X] (N : �
     apply Function.Injective.comp _ he
     exact Nat.pow_right_injective hb
   · intro M1 hM1 M2 hM2 heq
-    have hm1 : M1.card < N := hM1
-    have hm2 : M2.card < N := hM2
-    have hc1 : M1.card < b := lt_of_lt_of_le hm1 hNb
-    have hc2 : M2.card < b := lt_of_lt_of_le hm2 hNb
-    have hE1 : (M1.map e).card < b := by
-      rw [Multiset.card_map]; exact hc1
-    have hE2 : (M2.map e).card < b := by
-      rw [Multiset.card_map]; exact hc2
-    have hcast1 : (M1.map (fun x : X => ((b ^ e x : ℕ) : ℚ))).sum =
-        (((M1.map (fun x : X => b ^ e x)).sum : ℕ) : ℚ) := by
-      have hmm : M1.map (fun x : X => ((b ^ e x : ℕ) : ℚ)) =
-          (M1.map (fun x : X => b ^ e x)).map Nat.cast := by
-        rw [Multiset.map_map]
-        rfl
-      rw [hmm, ← Nat.cast_multiset_sum]
-    have hcast2 : (M2.map (fun x : X => ((b ^ e x : ℕ) : ℚ))).sum =
-        (((M2.map (fun x : X => b ^ e x)).sum : ℕ) : ℚ) := by
-      have hmm : M2.map (fun x : X => ((b ^ e x : ℕ) : ℚ)) =
-          (M2.map (fun x : X => b ^ e x)).map Nat.cast := by
-        rw [Multiset.map_map]
-        rfl
-      rw [hmm, ← Nat.cast_multiset_sum]
-    simp only at heq
-    rw [hcast1, hcast2] at heq
-    have hnat : (M1.map (fun x : X => b ^ e x)).sum =
-        (M2.map (fun x : X => b ^ e x)).sum :=
-      Nat.cast_injective heq
-    have hmap1 : M1.map (fun x : X => b ^ e x) =
-        (M1.map e).map (fun k => b ^ k) := (Multiset.map_map _ _ _).symm
-    have hmap2 : M2.map (fun x : X => b ^ e x) =
-        (M2.map e).map (fun k => b ^ k) := (Multiset.map_map _ _ _).symm
-    rw [hmap1, hmap2] at hnat
-    have hE : M1.map e = M2.map e :=
-      powSum_inj_aux hb _ _ _ hnat rfl hE1 hE2
-    exact Multiset.map_injective he hE
+    have hnat : ((M1.map e).map (fun k => b ^ k)).sum =
+        ((M2.map e).map (fun k => b ^ k)).sum := by
+      apply Nat.cast_injective (R := ℚ)
+      simpa only [Nat.cast_multiset_sum, map_map, Function.comp_def] using heq
+    apply map_injective he
+    refine powSum_inj_aux hb _ _ _ hnat rfl ?_ ?_
+    · rw [card_map]; exact lt_of_lt_of_le hM1 hNb
+    · rw [card_map]; exact lt_of_lt_of_le hM2 hNb
 
 /-- If `X` is countable then some idealized update function `f : X → ℝ` has an
 injective multiset sum `M ↦ (M.map f).sum` on `{M | M.card < N}`, and every
@@ -291,17 +181,8 @@ theorem exists_sum_universal_bounded_multiset {X : Type u} [Countable X] (N : �
     intro M1 hM1 M2 hM2 heq
     simp only at heq
     rw [sum_map_ratCast fq M1, sum_map_ratCast fq M2] at heq
-    have hq : (M1.map fq).sum = (M2.map fq).sum :=
-      Rat.cast_injective heq
-    have heq2 : (fun M : Multiset X => (M.map fq).sum) M1 =
-        (fun M : Multiset X => (M.map fq).sum) M2 := by
-      simp only
-      exact hq
-    exact hfinjOn hM1 hM2 heq2
-  refine ⟨_, hs, ?_⟩
-  intro β g
-  obtain ⟨φ, hφ⟩ := exists_factor_of_injOn _ _ hs g
-  exact ⟨φ, fun M hm => hφ M hm⟩
+    exact hfinjOn hM1 hM2 (Rat.cast_injective heq)
+  exact ⟨_, hs, fun g => exists_factor_of_injOn _ _ hs g⟩
 
 /-- If `X` is countable and `n ≠ 0` (`[NeZero n]`) then some idealized update
 function `f : X → Fin n → ℝ` has an injective multiset sum on
@@ -314,32 +195,12 @@ theorem exists_vec_sum_universal_bounded_multiset {X : Type u} [Countable X]
       Set.InjOn (fun M : Multiset X => (M.map f).sum) {M | M.card < N} ∧
       ∀ {β : Type v} (g : Multiset X → β),
         ∃ φ : (Fin n → ℝ) → β, ∀ M : Multiset X, M.card < N → g M = φ (M.map f).sum := by
-  obtain ⟨fs, hsInj, hsUniv⟩ :=
-    exists_sum_universal_bounded_multiset (X := X) (N := N)
-  have hi0 : 0 < n := NeZero.pos n
-  set i0 : Fin n := ⟨0, hi0⟩
-  have hs : Set.InjOn (fun M : Multiset X =>
-      (M.map (fun x : X => fun _ : Fin n => fs x)).sum)
-      {M | M.card < N} := by
+  obtain ⟨fs, hsInj, _⟩ := exists_sum_universal_bounded_multiset.{u, v} (X := X) N
+  let fv (x : X) (_ : Fin n) := fs x
+  have hs : Set.InjOn (fun M : Multiset X => (M.map fv).sum) {M | M.card < N} := by
     intro M1 hM1 M2 hM2 heq
-    simp only at heq
-    have heq0 : ((M1.map
-        (fun x : X => fun _ : Fin n => fs x)).sum) i0 =
-        ((M2.map (fun x : X => fun _ : Fin n => fs x)).sum) i0 :=
-      congrArg (fun v => v i0) heq
-    rw [sum_map_apply_eq fs _ M1 i0 (fun x => rfl),
-      sum_map_apply_eq fs _ M2 i0 (fun x => rfl)] at heq0
-    have heq2 : (fun M : Multiset X => (M.map fs).sum) M1 =
-        (fun M : Multiset X => (M.map fs).sum) M2 := by
-      simp only
-      exact heq0
-    exact hsInj hM1 hM2 heq2
-  refine ⟨_, hs, ?_⟩
-  intro β g
-  obtain ⟨φs, hφs⟩ := hsUniv g
-  refine ⟨fun v => φs (v i0), fun M hm => ?_⟩
-  simp only
-  rw [sum_map_apply_eq fs _ M i0 (fun x => rfl)]
-  exact hφs M hm
+    apply hsInj hM1 hM2
+    simpa only [sum_map_apply_eq fs fv _ 0 (fun _ => rfl)] using congrFun heq (0 : Fin n)
+  exact ⟨fv, hs, fun g => exists_factor_of_injOn _ _ hs g⟩
 
 end Multiset
