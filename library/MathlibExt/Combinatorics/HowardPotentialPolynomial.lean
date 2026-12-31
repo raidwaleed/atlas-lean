@@ -60,23 +60,6 @@ private theorem bell_bridge (N k : ℕ) {K : Type*} [Field K] [CharZero K] (c : 
   rw [coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial,
     factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial]
 
-private theorem natDegree_C_mul_mul_le {R : Type*} [Semiring R]
-    (a : R) (p q : Polynomial R) (m1 m2 : ℕ)
-    (hp : p.natDegree ≤ m1) (hq : q.natDegree ≤ m2) :
-    (Polynomial.C a * p * q).natDegree ≤ m1 + m2 := by
-  calc (Polynomial.C a * p * q).natDegree
-      ≤ (Polynomial.C a * p).natDegree + q.natDegree :=
-        Polynomial.natDegree_mul_le
-    _ ≤ p.natDegree + q.natDegree :=
-        Nat.add_le_add_right (Polynomial.natDegree_C_mul_le _ _) _
-    _ ≤ m1 + m2 := Nat.add_le_add hp hq
-
-private theorem asc_mul_C_degree (i : ℕ) {K : Type*} [Field K] (c : K) :
-    ((ascPochhammer K i) * Polynomial.C c : Polynomial K).natDegree ≤ i := by
-  calc ((ascPochhammer K i) * Polynomial.C c : Polynomial K).natDegree
-      ≤ (ascPochhammer K i).natDegree := Polynomial.natDegree_mul_C_le _ _
-    _ = i := ascPochhammer_natDegree K i
-
 private theorem asc_at_neg (i j : ℕ) {K : Type*} [Field K] :
     Polynomial.eval (-(j : K)) (ascPochhammer K i)
     = (-1 : K) ^ i * ((j.descFactorial i : ℕ) : K) := by
@@ -101,74 +84,21 @@ private theorem coeff_ghat_mul_g (n k : ℕ) {K : Type*} [Field K]
     PowerSeries.coeff n (ghat ^ n * g ^ k)
     = ∑ j ∈ Finset.range (n + 1),
       ((k.choose j : ℕ) : K) * PowerSeries.coeff n (ghat ^ n * (g - 1) ^ j) := by
-  set u : PowerSeries K := g - 1 with hu
-  have hu0 : PowerSeries.constantCoeff u = 0 := by
-    rw [hu, map_sub]
-    simp [hg1]
-  have hXu : PowerSeries.X ∣ u := PowerSeries.X_dvd_iff.mpr hu0
-  have hug : u + 1 = g := by rw [hu]; abel
-  have hterm : ∀ m : ℕ, PowerSeries.coeff n
-      (ghat ^ n * (u ^ m * ((k.choose m : ℕ) : PowerSeries K)))
-      = ((k.choose m : ℕ) : K) * PowerSeries.coeff n (ghat ^ n * u ^ m) := by
-    intro m
-    have hrw : ghat ^ n * (u ^ m * ((k.choose m : ℕ) : PowerSeries K))
-        = ((k.choose m : ℕ) : PowerSeries K) * (ghat ^ n * u ^ m) := by ring
-    rw [hrw, PowerSeries.coeff_natCast_mul]
-  have hbase : PowerSeries.coeff n (ghat ^ n * g ^ k)
-      = ∑ m ∈ Finset.range (k + 1),
-        ((k.choose m : ℕ) : K) * PowerSeries.coeff n (ghat ^ n * u ^ m) := by
-    have hgg : ghat ^ n * g ^ k
-        = ∑ m ∈ Finset.range (k + 1),
-          (ghat ^ n * (u ^ m * ((k.choose m : ℕ) : PowerSeries K))) := by
-      conv_lhs => rw [← hug]
-      rw [add_pow u 1 k, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro m _
-      simp only [one_pow, mul_one]
-    rw [hgg, map_sum]
-    apply Finset.sum_congr rfl
-    intro m _
-    exact hterm m
-  have hvan_n : ∀ m ∈ Finset.range (k + 1), m ∉ Finset.range (n + 1) →
-      ((k.choose m : ℕ) : K) * PowerSeries.coeff n (ghat ^ n * u ^ m) = 0 := by
-    intro m _ hmn
-    have hmn' : n < m := by
-      have : ¬ m < n + 1 := fun h => hmn (Finset.mem_range.mpr h)
-      omega
-    have hdvd : PowerSeries.X ^ m ∣ ghat ^ n * u ^ m := by
-      have h1 : PowerSeries.X ^ m ∣ u ^ m := pow_dvd_pow_of_dvd hXu m
-      have h2 : u ^ m ∣ ghat ^ n * u ^ m := dvd_mul_left _ _
-      exact dvd_trans h1 h2
-    obtain ⟨H, hH⟩ := hdvd
-    have hcoeff : PowerSeries.coeff n (ghat ^ n * u ^ m) = 0 := by
-      rw [hH, PowerSeries.coeff_X_pow_mul']
-      exact ite_eq_right (by omega : ¬ m ≤ n)
-    rw [hcoeff, mul_zero]
-  have hvan_k : ∀ m ∈ Finset.range (n + 1), m ∉ Finset.range (k + 1) →
-      ((k.choose m : ℕ) : K) * PowerSeries.coeff n (ghat ^ n * u ^ m) = 0 := by
-    intro m _ hmk
-    have hmk' : k < m := by
-      have : ¬ m < k + 1 := fun h => hmk (Finset.mem_range.mpr h)
-      omega
-    have hchoose : ((k.choose m : ℕ) : K) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt hmk']
-      simp
-    rw [hchoose, zero_mul]
-  by_cases hle : n ≤ k
-  · have hsub : Finset.range (n + 1) ⊆ Finset.range (k + 1) := by
-      rw [Finset.range_subset]
-      intro x hx
-      exact Finset.mem_range.mpr (by omega)
-    rw [hbase]
-    symm
-    exact Finset.sum_subset hsub hvan_n
-  · have hsub : Finset.range (k + 1) ⊆ Finset.range (n + 1) := by
-      rw [Finset.range_subset]
-      intro x hx
-      have hlt : k < n := Nat.lt_of_not_ge hle
-      exact Finset.mem_range.mpr (by omega)
-    rw [hbase]
-    exact Finset.sum_subset hsub hvan_k
+  have hX : PowerSeries.X ∣ g - 1 := PowerSeries.X_dvd_iff.mpr (by simp [hg1])
+  conv_lhs => rw [← sub_add_cancel g 1, add_pow, Finset.mul_sum, map_sum]
+  simp only [one_pow, mul_one, ← mul_assoc, PowerSeries.coeff_mul_natCast]
+  -- Beyond n the coefficient vanishes; beyond k the binomial coefficient vanishes.
+  apply Finset.sum_congr_of_eq_on_inter
+  · intro j _ hj
+    have hnj : n < j := by simpa [Finset.mem_range] using hj
+    have hdvd : PowerSeries.X ^ j ∣ ghat ^ n * (g - 1) ^ j :=
+      dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hX j) _
+    rw [mul_comm, PowerSeries.X_pow_dvd_iff.mp hdvd n hnj, mul_zero]
+  · intro j _ hj
+    have hkj : k < j := by simpa [Finset.mem_range] using hj
+    rw [Nat.choose_eq_zero_of_lt hkj, Nat.cast_zero, zero_mul]
+  · intro j _ _
+    exact mul_comm _ _
 
 /-- Auxiliary polynomial `Q` for interpolation: `n! * Σ d_j * desc_j(X+n)/j!`. -/
 private noncomputable def howardQGen (n : ℕ) {K : Type*} [Field K] (d : ℕ → K) : Polynomial K :=
@@ -179,42 +109,12 @@ private noncomputable def howardQGen (n : ℕ) {K : Type*} [Field K] (d : ℕ �
 private theorem howardQ_degree (n : ℕ) {K : Type*} [Field K] (d : ℕ → K) :
     (howardQGen n d).natDegree ≤ n := by
   unfold howardQGen
-  have hsum : (∑ j ∈ Finset.range (n + 1),
-      Polynomial.C (d j) * (((descPochhammer K j).comp
-        (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
-      : Polynomial K).natDegree ≤ n := by
-    apply Polynomial.natDegree_sum_le_of_forall_le
-    intro j hj
-    have hjn : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    have hdesc : ((descPochhammer K j).comp
-        (Polynomial.X + Polynomial.C (n : K))).natDegree = j := by
-      rw [Polynomial.natDegree_comp, descPochhammer_natDegree,
-        Polynomial.natDegree_X_add_C]
-      ring
-    have hterm : (Polynomial.C (d j) * (((descPochhammer K j).comp
-        (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
-        : Polynomial K).natDegree ≤ j := by
-      calc (Polynomial.C (d j) * (((descPochhammer K j).comp
-          (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
-          : Polynomial K).natDegree
-          ≤ (((descPochhammer K j).comp
-            (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C
-                (((j.factorial : K))⁻¹)).natDegree :=
-            Polynomial.natDegree_C_mul_le _ _
-        _ ≤ ((descPochhammer K j).comp
-            (Polynomial.X + Polynomial.C (n : K))).natDegree :=
-            Polynomial.natDegree_mul_C_le _ _
-        _ = j := hdesc
-    omega
-  calc (Polynomial.C (n.factorial : K) * ∑ j ∈ Finset.range (n + 1),
-      Polynomial.C (d j) * (((descPochhammer K j).comp
-        (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
-      : Polynomial K).natDegree
-      ≤ (∑ j ∈ Finset.range (n + 1),
-        Polynomial.C (d j) * (((descPochhammer K j).comp
-          (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
-        : Polynomial K).natDegree := Polynomial.natDegree_C_mul_le _ _
-    _ ≤ n := hsum
+  refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
+  apply Polynomial.natDegree_sum_le_of_forall_le
+  intro j hj
+  refine (Polynomial.natDegree_C_mul_le _ _).trans ((Polynomial.natDegree_mul_C_le _ _).trans ?_)
+  rw [Polynomial.natDegree_comp, descPochhammer_natDegree, Polynomial.natDegree_X_add_C, mul_one]
+  exact Finset.mem_range_succ_iff.mp hj
 
 private theorem howardQ_eval (n k : ℕ) {K : Type*} [Field K] [CharZero K] (d : ℕ → K) :
     Polynomial.eval ((k : K) - (n : K)) (howardQGen n d)
@@ -252,44 +152,13 @@ private theorem howard_S_eq (r : ℕ) {K : Type*} [Field K] [CharZero K]
         (a r * (((r + k).factorial : ℕ) : K)))) := by
   apply PowerSeries.ext_iff.mpr
   intro n
-  rw [PowerSeries.coeff_mk]
-  rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
+  rw [PowerSeries.coeff_mk, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
   by_cases hrn : r ≤ n
   · have hn0 : n ≠ 0 := by omega
-    have hnr : r + (n - r) = n := Nat.add_sub_cancel' hrn
-    have hcoeff : PowerSeries.coeff (n - r)
-          (PowerSeries.mk (fun k => ((r.factorial : ℕ) : K) * a (r + k) /
-            (a r * (((r + k).factorial : ℕ) : K))))
-          = ((r.factorial : ℕ) : K) * a n / (a r * (((n.factorial : ℕ)) : K)) := by
-      rw [PowerSeries.coeff_mk, hnr]
-    rw [ite_eq_left hrn, ite_eq_right hn0, ite_eq_left hrn, hcoeff]
-    have hrF : (((r.factorial : ℕ)) : K) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hnF : (((n.factorial : ℕ)) : K) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+    simp only [ite_eq_right hn0, ite_eq_left hrn, PowerSeries.coeff_mk, Nat.add_sub_cancel' hrn]
+    have hrF : (r.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     field_simp
-  · have hRHS : ((a r) / ((r.factorial : ℕ) : K)) *
-          (if r ≤ n then PowerSeries.coeff (n - r)
-            (PowerSeries.mk (fun k => ((r.factorial : ℕ) : K) * a (r + k) /
-              (a r * (((r + k).factorial : ℕ) : K)))) else 0) = 0 := by
-      rw [ite_eq_right hrn, mul_zero]
-    have hLHS : (if n = 0 then (0 : K) else
-        (if r ≤ n then a n / (((n.factorial : ℕ)) : K) else 0)) = 0 := by
-      by_cases hn0 : n = 0
-      · rw [ite_eq_left hn0]
-      · rw [ite_eq_right hn0, ite_eq_right hrn]
-    rw [hLHS, hRHS]
-
-private theorem howard_factorial_mul_c (r j : ℕ) {K : Type*} [Field K] [CharZero K]
-    (a : ℕ → K) :
-    (((j.factorial : ℕ)) : K) * (if r ≤ j then a j / (((j.factorial : ℕ)) : K) else 0)
-    = (if r ≤ j then a j else 0) := by
-  by_cases h : r ≤ j
-  · rw [ite_eq_left h, ite_eq_left h]
-    have hj : ((((j.factorial : ℕ))) : K) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    field_simp
-  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+  · simp [hrn]
 
 private theorem howard_coeff_S (r n j : ℕ) {K : Type*} [Field K] [CharZero K]
     (a : ℕ → K) (hr : 1 ≤ r) (har : a r ≠ 0) :
@@ -300,23 +169,8 @@ private theorem howard_coeff_S (r n j : ℕ) {K : Type*} [Field K] [CharZero K]
       * PowerSeries.coeff n
         ((PowerSeries.mk (fun k => ((r.factorial : ℕ) : K) * a (r + k) /
           (a r * (((r + k).factorial : ℕ) : K)))) ^ j) := by
-  have hCpow : (PowerSeries.C ((a r) / (((r.factorial : ℕ)) : K)) : PowerSeries K) ^ j
-      = PowerSeries.C ((((a r) / (((r.factorial : ℕ)) : K)) ^ j)) := by
-    rw [← map_pow]
-  have hXpow : (PowerSeries.X ^ r : PowerSeries K) ^ j = PowerSeries.X ^ (r * j) := by
-    rw [← pow_mul]
-  have hpow : (PowerSeries.mk (fun m => if m = 0 then (0 : K)
-        else (if r ≤ m then a m / (((m.factorial : ℕ)) : K) else 0))) ^ j
-      = PowerSeries.C ((((a r) / (((r.factorial : ℕ)) : K)) ^ j)) *
-        (PowerSeries.X ^ (r * j) *
-          (PowerSeries.mk (fun k => ((r.factorial : ℕ) : K) * a (r + k) /
-            (a r * (((r + k).factorial : ℕ) : K)))) ^ j) := by
-    conv_lhs => rw [howard_S_eq r a hr har]
-    rw [mul_pow, mul_pow, hXpow, hCpow]
-  rw [hpow, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
-  rw [ite_eq_left (Nat.le_add_left _ _)]
-  have hsub : (n + r * j) - (r * j) = n := Nat.add_sub_cancel n (r * j)
-  rw [hsub]
+  rw [howard_S_eq r a hr har, mul_pow, mul_pow, ← map_pow, ← pow_mul,
+    PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul]
 
 private theorem howard_Bell_eq (r n j : ℕ) {K : Type*} [Field K] [CharZero K]
     (a : ℕ → K) (hr : 1 ≤ r) (har : a r ≠ 0) :
@@ -328,39 +182,10 @@ private theorem howard_Bell_eq (r n j : ℕ) {K : Type*} [Field K] [CharZero K]
             (a r * (((r + k).factorial : ℕ) : K)))) ^ j)) := by
   have hbridge := bell_bridge (n + r * j) j
     (fun m => if r ≤ m then a m / (((m.factorial : ℕ)) : K) else 0)
-  have hcoeffS := howard_coeff_S r n j a hr har
-  have hfun : (fun t => (((t.factorial : ℕ)) : K) *
-        (if r ≤ t then a t / (((t.factorial : ℕ)) : K) else 0))
-      = (fun t => if r ≤ t then a t else 0) := by
-    funext t
-    exact howard_factorial_mul_c r t a
-  rw [hfun] at hbridge
-  rw [hcoeffS] at hbridge
-  have hj : ((((j.factorial : ℕ))) : K) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hN : ((((n + r * j).factorial : ℕ)) : K) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hcancel : ((((n + r * j).factorial : ℕ)) : K) / ((((j.factorial : ℕ))) : K)
-      * (((((j.factorial : ℕ))) : K) / ((((n + r * j).factorial : ℕ)) : K)) = 1 := by
-    field_simp
-  calc partialBellPolynomial (n + r * j) j (fun t => if r ≤ t then a t else 0)
-      = 1 * partialBellPolynomial (n + r * j) j (fun t => if r ≤ t then a t else 0) := by
-        rw [one_mul]
-    _ = (((((n + r * j).factorial : ℕ)) : K) / ((((j.factorial : ℕ))) : K)
-          * (((((j.factorial : ℕ))) : K) / ((((n + r * j).factorial : ℕ)) : K)))
-        * partialBellPolynomial (n + r * j) j (fun t => if r ≤ t then a t else 0) := by
-        rw [hcancel]
-    _ = ((((n + r * j).factorial : ℕ)) : K) / ((((j.factorial : ℕ))) : K)
-        * ((((((j.factorial : ℕ))) : K) / ((((n + r * j).factorial : ℕ)) : K))
-          * partialBellPolynomial (n + r * j) j (fun t => if r ≤ t then a t else 0)) := by
-        ring
-    _ = ((((n + r * j).factorial : ℕ)) : K) / ((((j.factorial : ℕ))) : K)
-        * (((((a r) / (((r.factorial : ℕ)) : K)) ^ j))
-          * PowerSeries.coeff n
-            ((PowerSeries.mk (fun k => ((r.factorial : ℕ) : K) * a (r + k) /
-              (a r * (((r + k).factorial : ℕ) : K)))) ^ j)) := by
-        congr 1
-        exact hbridge.symm
+  have hfac (m : ℕ) : (m.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  simp only [mul_ite, mul_div_cancel₀ _ (hfac _), mul_zero] at hbridge
+  rw [← howard_coeff_S r n j a hr har, hbridge, ← mul_assoc, div_mul_div_cancel₀ (hfac j),
+    div_self (hfac _), one_mul]
 
 private theorem howard_g_coeff_one (r : ℕ) {K : Type*} [Field K] [CharZero K]
     (a : ℕ → K) (har : a r ≠ 0) :
@@ -372,16 +197,6 @@ private theorem howard_g_coeff_one (r : ℕ) {K : Type*} [Field K] [CharZero K]
   have hrF : (((r.factorial : ℕ)) : K) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   field_simp
-
-private theorem natDegree_C_mul4_le {R : Type*} [Semiring R]
-    (a : R) (p q r : Polynomial R) (m1 m2 m3 : ℕ)
-    (hp : p.natDegree ≤ m1) (hq : q.natDegree ≤ m2) (hr : r.natDegree ≤ m3) :
-    (Polynomial.C a * p * q * r).natDegree ≤ m1 + m2 + m3 := by
-  calc (Polynomial.C a * p * q * r).natDegree
-      ≤ (Polynomial.C a * p * q).natDegree + r.natDegree :=
-        Polynomial.natDegree_mul_le
-    _ ≤ (m1 + m2) + m3 := Nat.add_le_add
-        (natDegree_C_mul_mul_le a p q m1 m2 hp hq) hr
 
 /-- **Howard's formula for potential polynomials.** Let $K$ be a field of characteristic zero,
 let $r \ge 1$ and $n$ be natural numbers, and let $a_0, a_1, a_2, \dots$ be a sequence in $K$
@@ -446,31 +261,14 @@ theorem howard_potentialPolynomial_eq_partialBell
       rw [hRdef]
       apply Polynomial.natDegree_sum_le_of_forall_le
       intro i hi
-      have hiN : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-      have hA : ((ascPochhammer K i) * Polynomial.C (((i.factorial : K))⁻¹) : Polynomial
-          K).natDegree ≤ i :=
-        asc_mul_C_degree i _
-      have hD : ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K))) *
-          Polynomial.C ((((n - i).factorial : K))⁻¹) : Polynomial K)).natDegree ≤ n - i := by
-        calc ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K))) *
-            Polynomial.C ((((n - i).factorial : K))⁻¹) : Polynomial K)).natDegree
-            ≤ ((descPochhammer K (n - i)).comp
-              (Polynomial.X + Polynomial.C (n : K))).natDegree :=
-              Polynomial.natDegree_mul_C_le _ _
-          _ = n - i := by
-              rw [Polynomial.natDegree_comp, descPochhammer_natDegree,
-                Polynomial.natDegree_X_add_C]
-              ring
-      have hE : (Polynomial.C (MetaMathlibExt.partialBellPolynomial (n + r * i) i
-          (fun j => if r ≤ j then a j else 0)) : Polynomial K).natDegree ≤ 0 := by
-        rw [Polynomial.natDegree_C]
-      have hle := natDegree_C_mul4_le
-        (((-1 : K) ^ i) * (((r.factorial : K) / a r) ^ i) *
-          (((n.factorial : K) * (i.factorial : K)) / (((n + r * i).factorial : K))))
-        _ _ _ i (n - i) 0 hA hD hE
-      have heq : i + (n - i) + 0 = n := by omega
-      rw [heq] at hle
-      exact hle
+      have hiN : i ≤ n := Finset.mem_range_succ_iff.mp hi
+      refine (Polynomial.natDegree_mul_C_le _ _).trans (Polynomial.natDegree_mul_le.trans ?_)
+      refine (Nat.add_le_add ?_ ?_).trans (Nat.add_sub_cancel' hiN).le
+      · refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
+        exact (Polynomial.natDegree_mul_C_le _ _).trans (ascPochhammer_natDegree K i).le
+      · refine (Polynomial.natDegree_mul_C_le _ _).trans ?_
+        rw [Polynomial.natDegree_comp, descPochhammer_natDegree, Polynomial.natDegree_X_add_C,
+          mul_one]
   have hRneg : ∀ j : ℕ, j ≤ n →
         Polynomial.eval (-(j : K)) R
         = (n.factorial : K) * PowerSeries.coeff n (g ^ j) := by
