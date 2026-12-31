@@ -10,8 +10,6 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.Combinatorics.Enumerative.PatternContainment
-import Mathlib.Data.Finset.Max
-import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
@@ -22,100 +20,50 @@ open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
 
 private theorem exists_between {n : ℕ} (σ : Equiv.Perm (Fin n)) {i j : Fin n}
     (hij : σ i < σ j) (hgap : (σ i : ℕ) + 1 ≠ σ j) :
-    ∃ k : Fin n, σ i < σ k ∧ σ k < σ j := by
+    ∃ k : Fin n, (σ k : ℕ) = σ i + 1 ∧ σ k < σ j := by
   have hlt : (σ i : ℕ) + 1 < σ j := lt_of_le_of_ne hij hgap
   obtain ⟨k, hk⟩ := σ.surjective ⟨(σ i : ℕ) + 1, hlt.trans (σ j).isLt⟩
-  exact ⟨k, by rw [hk]; exact Nat.lt_succ_self _, by rw [hk]; exact hlt⟩
+  exact ⟨k, congrArg Fin.val hk, by rw [hk]; exact hlt⟩
 
 private theorem exists_132 {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (Fin n))
     (hking : ∀ i j : Fin n, (j : ℕ) = i + 1 →
       (σ i : ℕ) + 1 ≠ σ j ∧ (σ j : ℕ) + 1 ≠ σ i) :
     ∃ i j k : Fin n, i < j ∧ j < k ∧ σ i < σ k ∧ σ k < σ j := by
-  by_contra h
-  have no132 {i j k : Fin n} (hij : i < j) (hjk : j < k) (hik : σ i < σ k)
-      (hkj : σ k < σ j) : False := h ⟨i, j, k, hij, hjk, hik, hkj⟩
-  -- A block whose values form an interval cannot have two or more entries.
-  have noBlock (d : ℕ) (a b : Fin n) (hd : (b : ℕ) - (a : ℕ) = d) (hab : a < b)
-      (closed : ∀ {i j k : Fin n}, a ≤ i → i ≤ b → a ≤ j → j ≤ b →
-        σ i ≤ σ k → σ k ≤ σ j → a ≤ k ∧ k ≤ b) : False := by
-    induction d using Nat.strong_induction_on generalizing a b with
-    | ind d ih =>
-      obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image (Finset.Icc a b) σ
-        ⟨a, Finset.mem_Icc.mpr ⟨le_rfl, hab.le⟩⟩
-      obtain ⟨ham, hmb⟩ := Finset.mem_Icc.mp hm
-      have max_lt {k : Fin n} (hak : a ≤ k) (hkb : k ≤ b) (hkm : k ≠ m) :
-          σ k < σ m := lt_of_le_of_ne (hmax k (Finset.mem_Icc.mpr ⟨hak, hkb⟩))
-            (fun hkm' => hkm (σ.injective hkm'))
-      by_cases ha : a < m
-      · -- If the left block is nonempty, its values lie above the right block's.
-        let p : Fin n := ⟨(m : ℕ) - 1, Nat.lt_of_le_of_lt (Nat.sub_le ..) m.isLt⟩
-        have hpm : p < m := by
-          change (p : ℕ) < (m : ℕ)
-          exact Nat.sub_lt (Nat.zero_lt_of_lt ha) (by decide)
-        rcases lt_or_ge a p with hap | hpa
-        · refine ih _ (show (p : ℕ) - (a : ℕ) < d by
-              change (a : ℕ) < (p : ℕ) at hap
-              change (p : ℕ) < (m : ℕ) at hpm
-              change (m : ℕ) ≤ (b : ℕ) at hmb
-              omega) a p rfl hap ?_
-          intro i j k hai hip haj hjp hik hkj
-          obtain ⟨hak, hkb⟩ := closed hai (hip.trans (hpm.le.trans hmb)) haj
-            (hjp.trans (hpm.le.trans hmb)) hik hkj
-          refine ⟨hak, ?_⟩
-          have hkm : k < m := by
-            by_contra! hmk
-            have hjm := max_lt haj (hjp.trans (hpm.le.trans hmb)) (hjp.trans_lt hpm).ne
-            have hkm' : σ k < σ m := hkj.trans_lt hjm
-            have hmk' : m < k := hmk.lt_of_ne (fun e => hkm'.ne (congrArg σ e.symm))
-            have hik' : σ i < σ k := lt_of_le_of_ne hik (fun e =>
-              (lt_of_le_of_lt hip (hpm.trans hmk')).ne (σ.injective e))
-            exact no132 (hip.trans_lt hpm) hmk' hik' hkm'
-          change (k : ℕ) ≤ (p : ℕ)
-          exact Nat.le_sub_one_of_lt hkm
-        · -- The sole entry to the left must be consecutive with the maximum.
-          have hstep : (m : ℕ) = (a : ℕ) + 1 := by
-            change (m : ℕ) - 1 ≤ (a : ℕ) at hpa
-            change (a : ℕ) < (m : ℕ) at ha
-            omega
-          obtain ⟨k, hak', hkm'⟩ := exists_between σ (max_lt le_rfl hab.le ha.ne)
-            (hking a m hstep).1
-          obtain ⟨hak, _⟩ := closed le_rfl hab.le ham hmb hak'.le hkm'.le
-          have hakpos : a < k := hak.lt_of_ne (fun e => hak'.ne (congrArg σ e))
-          have hmk : m < k := by
-            change (a : ℕ) < (k : ℕ) at hakpos
-            have hne : (k : ℕ) ≠ (m : ℕ) := fun e => hkm'.ne (congrArg σ (Fin.ext e))
-            change (m : ℕ) < (k : ℕ)
-            omega
-          exact no132 ha hmk hak' hkm'
-      · -- The maximum is the first entry; the remaining block is still an interval.
-        have hma : m = a := le_antisymm (le_of_not_gt ha) ham
-        subst m
-        let p : Fin n := ⟨(a : ℕ) + 1, Nat.lt_of_le_of_lt hab b.isLt⟩
-        have hap : a < p := Nat.lt_succ_self _
-        rcases lt_or_ge p b with hpb | hbp
-        · refine ih _ (show (b : ℕ) - (p : ℕ) < d by
-              change (a : ℕ) + 1 < (b : ℕ) at hpb
-              change (b : ℕ) - ((a : ℕ) + 1) < d
-              omega) p b rfl hpb ?_
-          intro i j k hpi hib hpj hjb hik hkj
-          obtain ⟨hak, hkb⟩ := closed (hap.le.trans hpi) hib (hap.le.trans hpj) hjb hik hkj
-          have hka : σ k < σ a := hkj.trans_lt (max_lt (hap.le.trans hpj) hjb
-            (hap.trans_le hpj).ne')
-          exact ⟨Nat.succ_le_of_lt (hak.lt_of_ne (fun e => hka.ne (congrArg σ e.symm))), hkb⟩
-        · have hstep : (b : ℕ) = (a : ℕ) + 1 := by
-            change (b : ℕ) ≤ (a : ℕ) + 1 at hbp
-            change (a : ℕ) < (b : ℕ) at hab
-            omega
-          obtain ⟨k, hbk', hka'⟩ := exists_between σ (max_lt hab.le le_rfl hab.ne')
-            (hking a b hstep).2
-          obtain ⟨hak, hkb⟩ := closed hab.le le_rfl le_rfl hab.le hbk'.le hka'.le
-          have hne₁ : (a : ℕ) ≠ k := fun e => hka'.ne' (congrArg σ (Fin.ext e))
-          have hne₂ : (k : ℕ) ≠ b := fun e => hbk'.ne' (congrArg σ (Fin.ext e))
-          change (a : ℕ) ≤ (k : ℕ) at hak
-          change (k : ℕ) ≤ (b : ℕ) at hkb
-          omega
-  exact noBlock _ ⟨0, by omega⟩ ⟨n - 1, by omega⟩ rfl (by change 0 < n - 1; omega)
-    (fun {i j k} _ _ _ _ _ _ => ⟨Nat.zero_le _, Nat.le_sub_one_of_lt k.isLt⟩)
+  by_contra! h
+  -- Without a 132 pattern the entries strictly decrease.
+  have anti (j : Fin n) : ∀ i < j, σ j < σ i := by
+    induction j using WellFoundedLT.induction with
+    | ind j ih =>
+      intro i hij
+      -- By induction it suffices to compare `j` with its predecessor `p`.
+      obtain ⟨p, hp⟩ : ∃ p : Fin n, (j : ℕ) = p + 1 := ⟨⟨j - 1, by omega⟩, by simp; omega⟩
+      suffices hjp : σ j < σ p by
+        rcases (show i ≤ p by omega).eq_or_lt with rfl | hip
+        · exact hjp
+        · exact hjp.trans (ih p (by omega) i hip)
+      by_contra! hle
+      obtain ⟨k, hk, hkj⟩ := exists_between σ
+        (hle.lt_of_ne (σ.injective.ne (by omega))) (hking p j hp).1
+      -- The value `σ p + 1` cannot occur after `j`, so it occurs before `p`.
+      have hkp : k < p := by
+        have hne : k ≠ p := by rintro rfl; omega
+        have hne' : k ≠ j := hkj.ne ∘ congrArg σ
+        have hjk : ¬ j < k := fun hjk => (h p j k (by omega) hjk (by omega)).not_gt hkj
+        omega
+      -- The entry after it is `σ p`, against `hking`, or lies between `σ p` and `σ p + 1`.
+      obtain ⟨q, hq⟩ : ∃ q : Fin n, (q : ℕ) = k + 1 := ⟨⟨k + 1, by omega⟩, rfl⟩
+      have hqk := ih q (by omega) k (by omega)
+      rcases (show q ≤ p by omega).eq_or_lt with rfl | hqp
+      · exact (hking k q hq).2 hk.symm
+      · have := ih p (by omega) q hqp
+        omega
+  -- The value just above the second entry then cannot occur at any position.
+  obtain ⟨k, hk, hk0⟩ := exists_between σ (anti ⟨1, hn⟩ ⟨0, by omega⟩ (by simp)) (hking _ _ rfl).2
+  rcases lt_trichotomy k ⟨1, hn⟩ with hk1 | rfl | hk1
+  · exact hk0.ne (congrArg σ (Fin.ext (Nat.lt_one_iff.mp hk1)))
+  · omega
+  · have := anti k _ hk1
+    omega
 
 private theorem hasPattern_pair {n : ℕ} {σ : Equiv.Perm (Fin n)} {i j : Fin n}
     (hij : i < j) (π : Fin 2 → Fin 2)
