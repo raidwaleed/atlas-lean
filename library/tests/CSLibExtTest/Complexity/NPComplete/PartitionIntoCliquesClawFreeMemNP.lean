@@ -8,27 +8,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.PartitionIntoCliquesClawFreeMemNP
-import all CSLibExt.Complexity.NPComplete.PartitionIntoCliquesSparseCertificate
 
 /-!
 # Sparse certificates for PARTITION INTO CLIQUES on claw-free graphs
 
-These examples run the verifier on encoded instances and certificates: acceptance at the exact
-bound, rejection just below it, structurally invalid certificates, forbidden claws in either edge
-orientation, and malformed encodings.
+These examples test the decoded verifier at and below the block bound, with invalid redirections
+and with claws in either edge orientation. The decision problem rejects the empty input.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesClawFreeMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesClawFree
-open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesSparseCertificate
 
 example : partitionIntoCliquesClawFreeDec ∈ Cslib.Complexity.NP :=
   partitionIntoCliquesClawFree_mem_NP
 
 private def accepts (n : ℕ) (E : List (ℕ × ℕ)) (K : ℕ) (R : List (ℕ × ℕ)) : Bool :=
-  verify (bitEncode (n, E, K), bitEncode (R.length, R))
+  verify ((n, E, K), R.length, R)
 
 -- A triangle and an isolated vertex: two blocks, with vertices 0 and 2 redirected to 1.
 example : accepts 4 [(0, 1), (1, 2), (2, 0)] 2 [(0, 1), (2, 1)] = true := by decide
@@ -65,14 +61,13 @@ example : accepts 4 [(0, 1), (0, 2), (0, 3), (1, 2)] 2 [(1, 0), (2, 0)] = true :
 example : accepts 4 [(0, 1), (0, 2), (0, 3), (1, 2)] 1 [(1, 0), (2, 0), (3, 0)] = false := by
   decide +kernel
 
--- A missing high bit on 2 still matches the edge (0, 2) in reverse.
-example : joined (bitEncode ([(0, 2)] : List (ℕ × ℕ))) [false] [] = true := by decide
+-- The reverse orientation of an input edge is available for redirection.
+example : decide ((2, 0) ∈ arcs [(0, 2)]) = true := by decide
 
 -- A zero bound, duplicate edges, a false length and a missing instance are rejected.
 example : accepts 0 [] 0 [] = false := by decide
 example : accepts 2 [(0, 1), (1, 0)] 2 [] = false := by decide
-example : verify (bitEncode (2, [(0, 1)], 1), bitEncode (1, ([] : List (ℕ × ℕ)))) = false := by
-  decide
-example : verify ([], bitEncode (0, ([] : List (ℕ × ℕ)))) = false := by decide
+example : verify ((2, [(0, 1)], 1), 1, []) = false := by decide
+example : partitionIntoCliquesClawFreeDec [] = false := by rfl
 
 end CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesClawFreeMemNP
