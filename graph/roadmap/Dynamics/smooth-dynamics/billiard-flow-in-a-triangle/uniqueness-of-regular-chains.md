@@ -17,11 +17,12 @@ This holds for every phase point, not only for almost every one. For a point out
 
 - [First exit from a triangle and reflection at a side](first-exit-and-reflection.md),
   for the next collision and, for the opposite direction, the previous one
+- [Reversibility of the collision map in a triangle](reversibility-of-the-collision-map.md), for uniqueness of the successor and predecessor with their collision times
 
 ## Expansion
 
 A good expansion starts by checking the statement, which has no exceptional set, against the [ergodicity page](../ergodicity-of-irrational-triangle-billiards.md). It then has a
-page for each step: the collision after a given one is determined by the state, so is the collision before it, and the numbering is fixed by $t_0 < 0 < t_1$.
+page for the fact that the numbering is fixed by $t_0 < 0 < t_1$.
 
 ## Sources
 
