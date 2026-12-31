@@ -60,66 +60,7 @@ $L$ with floor $0$ (which is $0$ for the empty list) is at least $0$. -/
 theorem zero_le_listMax {xs : List ℤ} : 0 ≤ listMax xs := by
   induction xs with
   | nil => exact le_rfl
-  | cons a as ih =>
-      show 0 ≤ max a (listMax as)
-      exact le_trans ih (le_max_right _ _)
-
-
-/-- Private `foldl max` API: the seed is itself a candidate, so unlike `listMax`
-there is no `0` floor. Used for `fittingScore`, whose seed is the empty infix's
-score. Stated about `List.foldl` directly (a public function) so the public
-`fittingScore` can use them. -/
-private theorem seed_le_foldl_max (seed : ℤ) (xs : List ℤ) :
-    seed ≤ List.foldl max seed xs := by
-  revert seed
-  induction xs with
-  | nil => intro seed; exact le_rfl
-  | cons b bs ih =>
-    intro seed
-    simp only [List.foldl_cons]
-    exact le_trans (le_max_left _ _) (ih _)
-
-private theorem le_foldl_max_of_mem {seed a : ℤ} {xs : List ℤ} (ha : a ∈ xs) :
-    a ≤ List.foldl max seed xs := by
-  revert seed ha
-  induction xs with
-  | nil => intro seed ha; simp at ha
-  | cons b bs ih =>
-    intro seed ha
-    simp only [List.foldl_cons]
-    cases List.mem_cons.mp ha with
-    | inl h => rw [h]; exact le_trans (le_max_right _ _) (seed_le_foldl_max _ _)
-    | inr h => exact ih h
-
-private theorem foldl_max_le_of_all_le {seed y : ℤ} {xs : List ℤ}
-    (hseed : seed ≤ y) (h : ∀ a ∈ xs, a ≤ y) : List.foldl max seed xs ≤ y := by
-  revert seed hseed h
-  induction xs with
-  | nil => intro seed hseed h; exact hseed
-  | cons b bs ih =>
-    intro seed hseed h
-    simp only [List.foldl_cons]
-    exact ih (max_le hseed (h b (by simp))) (fun a ha => h a (by simp [ha]))
-
-private theorem foldl_max_eq_or_mem {seed : ℤ} {xs : List ℤ} :
-    List.foldl max seed xs = seed ∨ ∃ a ∈ xs, List.foldl max seed xs = a := by
-  revert seed
-  induction xs with
-  | nil => intro seed; left; rfl
-  | cons b bs ih =>
-    intro seed
-    simp only [List.foldl_cons]
-    rcases ih with h | ⟨a, ha, hEq⟩
-    · rcases le_total seed b with hle | hle
-      · right
-        refine ⟨b, by simp, ?_⟩
-        rw [h]
-        exact max_eq_right hle
-      · left
-        rw [h]
-        exact max_eq_left hle
-    · right
-      exact ⟨a, List.mem_cons_of_mem _ ha, hEq⟩
+  | cons a as ih => exact ih.trans (le_max_right _ _)
 
 /-- **Overlap pairs.** The overlap pairs of sequences $x$ and $y$ are the pairs $(x', y')$ in
 which $x'$ is a suffix of $x$ and $y'$ is a prefix of $y$, or $x'$ is a prefix of $x$ and
@@ -132,7 +73,7 @@ def overlapPairs (xs ys : List α) : List (List α × List α) :=
 theorem mem_overlapPairs {xs' ys' xs ys : List α} :
     (xs', ys') ∈ overlapPairs xs ys ↔
       (xs' <:+ xs ∧ ys' <+: ys) ∨ (xs' <+: xs ∧ ys' <:+ ys) := by
-  simp [overlapPairs, List.mem_append, List.mem_product, List.mem_tails, List.mem_inits]
+  simp [overlapPairs]
 
 /-- **Overlap alignment score.** Given a substitution score $\sigma$ and a gap score $g$, the
 overlap score of sequences $s$ and $t$ is the maximum, with floor $0$, of the Needleman–Wunsch
@@ -151,10 +92,8 @@ Needleman–Wunsch score of $x'$ against $y'$ is at most the overlap score of $x
 taken with $\sigma$ and $g$. -/
 theorem nwScore_le_overlapScore {xs' ys' xs ys : List α}
     (h : (xs', ys') ∈ overlapPairs xs ys) :
-    nwScore σ gap xs' ys' ≤ overlapScore σ gap xs ys := by
-  unfold overlapScore
-  apply le_listMax_of_mem
-  exact List.mem_map_of_mem h
+    nwScore σ gap xs' ys' ≤ overlapScore σ gap xs ys :=
+  le_listMax_of_mem (List.mem_map_of_mem h)
 
 /-- **Upper bounds for the overlap score.** Fix a substitution score $\sigma$ and a gap score
 $g$, and sequences $s$ and $t$. If an integer $b$ is at least the Needleman–Wunsch score of
@@ -162,18 +101,9 @@ every overlap pair of $s$ and $t$ (a suffix of $s$ with a prefix of $t$, or a pr
 with a suffix of $t$), then the overlap score of $s$ and $t$ is at most $b$. -/
 theorem overlapScore_le {xs ys : List α} {y : ℤ}
     (h : ∀ p ∈ overlapPairs xs ys, nwScore σ gap p.1 p.2 ≤ y) :
-    overlapScore σ gap xs ys ≤ y := by
-  unfold overlapScore
-  apply listMax_le_of_forall_le _ ?_
-  · intro a ha
-    rw [List.mem_map] at ha
-    obtain ⟨p, hp, rfl⟩ := ha
-    exact h p hp
-  · have h0 := h ([], [])
-      (mem_overlapPairs.mpr (Or.inl ⟨List.nil_suffix (l := xs), List.nil_prefix (l := ys)⟩))
-    have h00 : nwScore σ gap [] [] = 0 := rfl
-    rw [h00] at h0
-    exact h0
+    overlapScore σ gap xs ys ≤ y :=
+  listMax_le_of_forall_le (List.forall_mem_map.mpr h)
+    (h ([], []) (mem_overlapPairs.mpr (Or.inl ⟨List.nil_suffix, List.nil_prefix⟩)))
 
 /-- **The overlap score is attained.** Let $\sigma$ be a substitution score and $g$ a gap
 score. For all sequences $x$ and $y$ there is an overlap pair $(x', y')$ of $x$ and $y$ such
@@ -181,17 +111,11 @@ that the Needleman–Wunsch score of $x'$ against $y'$ (with $\sigma$ and $g$) e
 overlap score of $x$ and $y$. -/
 theorem exists_nwScore_eq_overlapScore (xs ys : List α) :
     ∃ p ∈ overlapPairs xs ys, nwScore σ gap p.1 p.2 = overlapScore σ gap xs ys := by
-  have hmem := listMax_mem
-    (xs := (overlapPairs xs ys).map (fun p => nwScore σ gap p.1 p.2))
-  rw [List.mem_cons] at hmem
-  rcases hmem with h0 | hmem
-  · refine ⟨([], []), ?_, ?_⟩
-    · exact mem_overlapPairs.mpr (Or.inl ⟨List.nil_suffix (l := xs), List.nil_prefix (l := ys)⟩)
-    · have h00 : nwScore σ gap [] [] = 0 := rfl
-      exact h00.trans h0.symm
-  · rw [List.mem_map] at hmem
-    obtain ⟨p, hp, hpEq⟩ := hmem
-    exact ⟨p, hp, hpEq⟩
+  have hmem : overlapScore σ gap xs ys ∈
+      0 :: (overlapPairs xs ys).map (fun p => nwScore σ gap p.1 p.2) := listMax_mem
+  rcases List.mem_cons.mp hmem with h0 | h
+  · exact ⟨([], []), mem_overlapPairs.mpr (Or.inl ⟨List.nil_suffix, List.nil_prefix⟩), h0.symm⟩
+  · exact List.mem_map.mp h
 
 /-- **The overlap score is nonnegative.** For every substitution score $\sigma$, gap
 score $g$ and sequences $s$ and $t$, the overlap score of $s$ and $t$ is at least $0$.
@@ -208,19 +132,8 @@ def infixes (ys : List α) : List (List α) :=
   ys.inits.flatMap (fun pre => pre.tails)
 
 theorem mem_infixes {l ys : List α} : l ∈ infixes ys ↔ ∃ s t, s ++ l ++ t = ys := by
-  constructor
-  · intro h
-    rw [infixes, List.mem_flatMap] at h
-    obtain ⟨pre, hpre, hl⟩ := h
-    rw [List.mem_inits] at hpre
-    rw [List.mem_tails] at hl
-    obtain ⟨t, ht⟩ := hpre
-    obtain ⟨s, hs⟩ := hl
-    exact ⟨s, t, by rw [hs]; exact ht⟩
-  · rintro ⟨s, t, hst⟩
-    rw [infixes, List.mem_flatMap]
-    exact ⟨s ++ l, (List.mem_inits _ _).mpr ⟨t, hst⟩,
-      (List.mem_tails _ _).mpr ⟨s, rfl⟩⟩
+  change l ∈ infixes ys ↔ l <:+: ys
+  simp [infixes, List.infix_iff_suffix_prefix, and_comm]
 
 /-- **Fitting score.** Let $\sigma$ be a substitution score and $g$ a gap score. The fitting
 score of a sequence $x$ against a sequence $y$ is the maximum, over all infixes $l$ of $y$
@@ -238,9 +151,8 @@ $g$ a gap score. If $l$ is an infix of a sequence $y$, then for every sequence $
 Needleman–Wunsch score of $x$ against $l$ is at most the fitting score of $x$ against $y$,
 both taken with $\sigma$ and $g$. -/
 theorem nwScore_le_fittingScore {l xs ys : List α} (h : l ∈ infixes ys) :
-    nwScore σ gap xs l ≤ fittingScore σ gap xs ys := by
-  unfold fittingScore
-  exact le_foldl_max_of_mem (List.mem_map_of_mem h)
+    nwScore σ gap xs l ≤ fittingScore σ gap xs ys :=
+  (List.max?_le_iff List.max?_cons').mp le_rfl _ (List.mem_cons_of_mem _ (List.mem_map_of_mem h))
 
 /-- **Upper bounds on the fitting score.** Let $\sigma$ be a substitution score, $g$ a gap
 score, $x$ and $y$ sequences and $b$ an integer. If the Needleman–Wunsch score of $x$ against
@@ -248,14 +160,9 @@ every infix of $y$ (with $\sigma$ and $g$) is at most $b$, then the fitting scor
 against $y$ is at most $b$. -/
 theorem fittingScore_le {xs ys : List α} {y : ℤ}
     (h : ∀ l ∈ infixes ys, nwScore σ gap xs l ≤ y) :
-    fittingScore σ gap xs ys ≤ y := by
-  unfold fittingScore
-  apply foldl_max_le_of_all_le
-  · exact h [] (mem_infixes.mpr ⟨ys, [], by simp⟩)
-  · intro a ha
-    rw [List.mem_map] at ha
-    obtain ⟨l, hl, rfl⟩ := ha
-    exact h l hl
+    fittingScore σ gap xs ys ≤ y :=
+  (List.max?_le_iff List.max?_cons').mpr (List.forall_mem_cons.mpr
+    ⟨h [] (mem_infixes.mpr List.nil_infix), List.forall_mem_map.mpr h⟩)
 
 /-- **The fitting score is attained.** Let $\sigma$ be a substitution score and $g$ a gap
 score. For all sequences $x$ and $y$ there is an infix $l$ of $y$ such that the
@@ -263,14 +170,14 @@ Needleman–Wunsch score of $x$ against $l$ (with $\sigma$ and $g$) equals the f
 $x$ against $y$. -/
 theorem exists_nwScore_eq_fittingScore (xs ys : List α) :
     ∃ l ∈ infixes ys, nwScore σ gap xs l = fittingScore σ gap xs ys := by
-  have hmem := foldl_max_eq_or_mem
-    (seed := nwScore σ gap xs [])
-    (xs := (infixes ys).map (fun l => nwScore σ gap xs l))
-  rcases hmem with h0 | ⟨a, ha, hEq⟩
-  · exact ⟨[], mem_infixes.mpr ⟨ys, [], by simp⟩, h0.symm⟩
-  · rw [List.mem_map] at ha
-    obtain ⟨l, hl, rfl⟩ := ha
-    exact ⟨l, hl, hEq.symm⟩
+  -- Use the integer comparison directly so that membership needs no classical choice.
+  have instMaxEqOr : Std.MaxEqOr ℤ := ⟨max_choice⟩
+  have hmem : fittingScore σ gap xs ys ∈
+      nwScore σ gap xs [] :: (infixes ys).map (nwScore σ gap xs) :=
+    List.max?_mem List.max?_cons'
+  rcases List.mem_cons.mp hmem with h0 | h
+  · exact ⟨[], mem_infixes.mpr List.nil_infix, h0.symm⟩
+  · exact List.mem_map.mp h
 
 /-- **The overlap score is at most the local score.** Let $\sigma$ be a substitution score
 and $g$ a gap score. For all sequences $x$ and $y$, the overlap score of $x$ and $y$ is at
@@ -279,15 +186,10 @@ most the local score of $x$ and $y$, both taken with $\sigma$ and $g$.
 Every overlap pair is an infix pair. -/
 theorem overlapScore_le_localScore (xs ys : List α) :
     overlapScore σ gap xs ys ≤ localScore σ gap xs ys := by
-  apply overlapScore_le
-  intro p hp
-  rw [mem_overlapPairs] at hp
-  rcases hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact nwScore_le_localScore σ gap
-      (mem_infixPairs.mpr ⟨xs, p.2, ⟨[], by simp⟩, h2, h1,
-        ⟨[], by simp⟩⟩)
-  · exact nwScore_le_localScore σ gap
-      (mem_infixPairs.mpr ⟨p.1, ys, h1, ⟨[], by simp⟩, ⟨[], by simp⟩, h2⟩)
+  refine overlapScore_le σ gap fun p hp => nwScore_le_localScore σ gap (mem_infixPairs.mpr ?_)
+  rcases mem_overlapPairs.mp hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact ⟨xs, p.2, List.prefix_rfl, h2, h1, List.suffix_rfl⟩
+  · exact ⟨p.1, ys, h1, List.prefix_rfl, List.suffix_rfl, h2⟩
 
 /-- **The fitting score is at most the local score.** Let $\sigma$ be a substitution score
 and $g$ a gap score. For all sequences $x$ and $y$, the fitting score of $x$ against $y$ is at
@@ -296,13 +198,10 @@ most the local score of $x$ and $y$, both taken with $\sigma$ and $g$.
 Every fitting candidate, all of $x$ against an infix of $y$, is an infix pair. -/
 theorem fittingScore_le_localScore (xs ys : List α) :
     fittingScore σ gap xs ys ≤ localScore σ gap xs ys := by
-  apply fittingScore_le
-  intro l hl
-  rw [mem_infixes] at hl
-  obtain ⟨s, t, hst⟩ := hl
+  refine fittingScore_le σ gap fun l hl => ?_
+  obtain ⟨pre, hs, hp⟩ := List.infix_iff_suffix_prefix.mp (mem_infixes.mp hl)
   exact nwScore_le_localScore σ gap
-    (mem_infixPairs.mpr ⟨xs, s ++ l, ⟨[], by simp⟩, ⟨t, hst⟩, ⟨[], by simp⟩,
-      ⟨s, rfl⟩⟩)
+    (mem_infixPairs.mpr ⟨xs, pre, List.prefix_rfl, hp, List.suffix_rfl, hs⟩)
 
 end SemiGlobal
 
