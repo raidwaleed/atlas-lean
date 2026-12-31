@@ -51,7 +51,10 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   when the declaration states the result and records its prerequisites
   ([Expanding a node](#expanding-a-node)). A definition or a proved result
   records all it uses; a statement still to prove can't record what its proof
-  will need.
+  will need. Keep both sections to links, each with a few words on its use. A
+  proof that the source gives goes, paraphrased and credited, under
+  `## Proof sketch`; one you work out yourself goes in the pull-request body
+  ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
 - **Count what is not yet in Lean.** A planned page stating a result sets in its row
   `"extensions": {"org.atlas-wiki": {"kind": "theorem"}}` (or `lemma`, `def`,
   `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`;
