@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Minimality and absolute closedness relative to a class of topological spaces
-2. H-closed spaces and their characterisation by open covers with finite subfamilies of dense union
-3. Katětov's H-closed extension of a Hausdorff space
-4. Minimal Hausdorff spaces as the semiregular H-closed spaces
-5. Regular H-closed spaces are compact
-6. Compactness of a Hausdorff space all of whose closed subspaces are H-closed
-7. Products of H-closed spaces are H-closed (Chevalley–Frink)
-8. Regular-closed spaces and minimal regular spaces
+- H-closed spaces and their characterisation by open covers with finite subfamilies of dense union: [H-closed spaces and open covers](h-closed-spaces-and-open-covers.md)
+- Minimal Hausdorff spaces as the semiregular H-closed spaces: [Minimal Hausdorff spaces and semiregular H-closed spaces](minimal-hausdorff-spaces.md)
+- Regular H-closed spaces are compact: [Compactness of regular H-closed spaces](compactness-of-regular-h-closed-spaces.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Minimality and absolute closedness relative to a class of topological spaces; a part, a special case or a related result is on [H-closed spaces and open covers](h-closed-spaces-and-open-covers.md) and on [Minimal Hausdorff spaces and semiregular H-closed spaces](minimal-hausdorff-spaces.md)
+2. Katětov's H-closed extension of a Hausdorff space
+3. Compactness of a Hausdorff space all of whose closed subspaces are H-closed
+4. Products of H-closed spaces are H-closed (Chevalley–Frink)
+5. Regular-closed spaces and minimal regular spaces
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
