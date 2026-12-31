@@ -91,52 +91,23 @@ when they hold the two ends of a gray edge. -/
 theorem adj_iff {n : ℕ} {π : List ℤ} (h : SValid n π) {s : ℕ} (hs : s ≤ n) :
     (img n π (2 * s + 1) = img n π (2 * s) + 1 ∨ img n π (2 * s) = img n π (2 * s + 1) + 1) ↔
       img n π (2 * s + 1) = blk (img n π (2 * s)) := by
-  have hN : (2 * n + 2) % 2 = 0 := by omega
+  rw [blk_eq]
   constructor
   · intro hadj
-    rcases Nat.eq_zero_or_pos s with rfl | hs0
-    · have h0 : img n π 0 = 0 := by
-        unfold img
-        rw [List.getD_eq_getElem?_getD, image_getElem?_zero]
-        rfl
-      have hb : blk 0 = 1 := by decide
-      simp only [Nat.mul_zero, h0, hb, Nat.zero_add] at hadj ⊢
+    rcases s with _ | k
+    · have h0 : img n π 0 = 0 := by simp [img, image_getElem?_zero]
+      simp only [Nat.mul_zero, h0, Nat.zero_mod, ↓reduceIte] at hadj ⊢
       omega
-    · rw [blk_eq]
-      obtain ⟨k, rfl⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
-      obtain ⟨m, hm, hpair⟩ := image_pair h (k := k) (by omega)
-      have hne : img n π (2 * k + 1) ≠ img n π (2 * (k + 1) + 1) := by
-        intro e
-        have := (List.Nodup.getElem_inj_iff (image_nodup h)).mp
-          (by simpa [img, List.getD_eq_getElem?_getD,
-            List.getElem?_eq_getElem (show 2 * k + 1 < (image n π).length by
-              rw [image_length h]; omega),
-            List.getElem?_eq_getElem (show 2 * (k + 1) + 1 < (image n π).length by
-              rw [image_length h]; omega)] using e)
+    · obtain ⟨m, hm, hpair⟩ := image_pair h (k := k) (by omega)
+      have hne : img n π (2 * k + 1) ≠ img n π (2 * k + 2 + 1) := fun e => by
+        have hpos := pos_img h (p := 2 * k + 1) (by omega)
+        rw [e, pos_img h (by omega)] at hpos
         omega
-      rw [show 2 * (k + 1) = 2 * k + 2 by omega] at hadj hne ⊢
-      rcases hpair with ⟨a1, a2⟩ | ⟨a1, a2⟩
-      · rw [a2] at hadj ⊢
-        rw [a1] at hne
-        split_ifs <;> omega
-      · rw [a2] at hadj ⊢
-        rw [a1] at hne
-        split_ifs <;> omega
+      rw [Nat.mul_succ] at hadj ⊢
+      split_ifs <;> omega
   · intro e
-    rw [e, blk_eq]
+    rw [e]
     split_ifs <;> omega
-
-theorem sum_range_odd_even (f : ℕ → ℕ) (n : ℕ) :
-    ∑ p ∈ Finset.range (2 * n + 1), f p =
-      ∑ s ∈ Finset.range (n + 1), f (2 * s) + ∑ k ∈ Finset.range n, f (2 * k + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 1 + 1 by omega, Finset.sum_range_succ,
-      Finset.sum_range_succ, ih, Finset.sum_range_succ (fun s => f (2 * s)) (n + 1),
-      Finset.sum_range_succ (fun k => f (2 * k + 1)) n]
-    rw [show 2 * (n + 1) = 2 * n + 2 by omega]
-    omega
 
 theorem sum_range_two_mul (f : ℕ → ℕ) (m : ℕ) :
     ∑ x ∈ Finset.range (2 * m), f x = ∑ s ∈ Finset.range m, (f (2 * s) + f (2 * s + 1)) := by
@@ -147,6 +118,13 @@ theorem sum_range_two_mul (f : ℕ → ℕ) (m : ℕ) :
       ih, Finset.sum_range_succ]
     omega
 
+theorem sum_range_odd_even (f : ℕ → ℕ) (n : ℕ) :
+    ∑ p ∈ Finset.range (2 * n + 1), f p =
+      ∑ s ∈ Finset.range (n + 1), f (2 * s) + ∑ k ∈ Finset.range n, f (2 * k + 1) := by
+  rw [Finset.sum_range_succ, sum_range_two_mul, Finset.sum_add_distrib,
+    Finset.sum_range_succ (fun s => f (2 * s))]
+  omega
+
 theorem getD_map_ofNat (l : List ℕ) (p : ℕ) :
     (l.map Int.ofNat).getD p 0 = ((l.getD p 0 : ℕ) : ℤ) := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
@@ -155,25 +133,11 @@ theorem getD_map_ofNat (l : List ℕ) (p : ℕ) :
 /-- The unsigned image as a list of integers. -/
 theorem image_map_ofNat {n : ℕ} {π : List ℤ} (h : SValid n π) :
     (image n π).map Int.ofNat = 0 :: dbl π ++ [((2 * n + 1 : ℕ) : ℤ)] := by
-  have hd := dbl_valid h
-  unfold UValid at hd
   unfold image
-  rw [List.map_map]
-  have hnn : ∀ x ∈ (0 :: dbl π ++ [((2 * n + 1 : ℕ) : ℤ)]), 0 ≤ x := by
-    intro x hx
-    have hx' : x = 0 ∨ x ∈ dbl π ∨ x = ((2 * n + 1 : ℕ) : ℤ) := by simpa [or_assoc] using hx
-    rcases hx' with rfl | hx | rfl
-    · exact le_rfl
-    · have := hd.mem_iff.mp hx
-      simp only [List.mem_map] at this
-      obtain ⟨k, -, rfl⟩ := this
-      exact Int.natCast_nonneg k
-    · exact Int.natCast_nonneg _
-  rw [List.map_congr_left (g := id)]
-  · simp
-  · intro x hx
-    simp only [Function.comp_apply, id]
-    exact Int.toNat_of_nonneg (hnn x hx)
+  rw [List.map_map, List.map_congr_left (g := id) fun x hx => ?_, List.map_id]
+  simp only [List.cons_append, List.mem_cons, List.mem_append, List.not_mem_nil, or_false,
+    (dbl_valid h).mem_iff, List.mem_map] at hx
+  rcases hx with rfl | ⟨k, -, rfl⟩ | rfl <;> rfl
 
 /-- The breakpoints are the adjacent positions of the unsigned image whose values do not differ
 by one. -/
@@ -236,52 +200,24 @@ each black edge that is a gray edge gives two fixed positions of the step. -/
 theorem two_mul_sbreaks_add_fixCount {n : ℕ} {π : List ℤ} (h : SValid n π) :
     2 * sbreaks n π + fixCount n π = 2 * n + 2 := by
   classical
-  have hN : (2 * n + 2) % 2 = 0 := by omega
-  rw [sbreaks_eq_sum h, sum_range_odd_even]
   -- the odd gaps are the two ends of an entry
-  have hodd : ∑ k ∈ Finset.range n,
-      (if (img n π (2 * k + 1 + 1) = img n π (2 * k + 1) + 1 ∨
-        img n π (2 * k + 1) = img n π (2 * k + 1 + 1) + 1) then 0 else 1) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hk' := Finset.mem_range.mp hk
-    obtain ⟨m, hm, hpair⟩ := image_pair h hk'
-    simp only [show 2 * k + 1 + 1 = 2 * k + 2 from rfl]
-    have hc : (img n π (2 * k + 2) = img n π (2 * k + 1) + 1 ∨
-        img n π (2 * k + 1) = img n π (2 * k + 2) + 1) := by
-      rcases hpair with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> omega
-    simp only [hc, ↓reduceIte]
-  rw [hodd, Nat.add_zero]
+  have hodd : ∀ k ∈ Finset.range n, (img n π (2 * k + 2) = img n π (2 * k + 1) + 1 ∨
+      img n π (2 * k + 1) = img n π (2 * k + 2) + 1) := fun k hk => by
+    obtain ⟨m, hm, hpair⟩ := image_pair h (Finset.mem_range.mp hk)
+    omega
+  rw [sbreaks_eq_sum h, sum_range_odd_even, Finset.sum_eq_zero fun k hk => ite_eq_left (hodd k hk),
+    Nat.add_zero]
   -- the fixed positions
-  have hfix : fixCount n π = ∑ x ∈ Finset.range (2 * (n + 1)),
-      (if cycleStep n π x = x then 1 else 0) := by
-    unfold fixCount fixPts
-    rw [Finset.card_filter, show 2 * (n + 1) = 2 * n + 2 by omega]
-  rw [hfix, sum_range_two_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  have key : ∀ s ∈ Finset.range (n + 1),
-      (2 * (if img n π (2 * s + 1) = img n π (2 * s) + 1 ∨
-        img n π (2 * s) = img n π (2 * s + 1) + 1 then 0 else 1)) +
-      ((if cycleStep n π (2 * s) = 2 * s then 1 else 0) +
-        (if cycleStep n π (2 * s + 1) = 2 * s + 1 then 1 else 0)) = 2 := by
-    intro s hs
-    have hs' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hs)
-    have hadj := adj_iff h hs'
-    have hf := fixed_iff h hs'
-    have hlt : 2 * s < 2 * n + 2 := by omega
-    have hb : blk (2 * s) = 2 * s + 1 := by rw [blk_eq]; split_ifs <;> omega
-    have hf2 := fixed_blk_iff h hlt
-    rw [hb] at hf2
-    by_cases ha : (img n π (2 * s + 1) = img n π (2 * s) + 1 ∨
-        img n π (2 * s) = img n π (2 * s + 1) + 1)
-    · have h1 := hf.mpr (hadj.mp ha)
-      have h2 := hf2.mpr h1
-      simp only [ha, h1, h2, ↓reduceIte]
-    · have h1 : ¬ cycleStep n π (2 * s) = 2 * s := fun e => ha (hadj.mpr (hf.mp e))
-      have h2 : ¬ cycleStep n π (2 * s + 1) = 2 * s + 1 := fun e => h1 (hf2.mp e)
-      simp only [ha, h1, h2, ↓reduceIte]
-  rw [Finset.sum_congr rfl key]
-  simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  omega
+  unfold fixCount fixPts
+  rw [Finset.card_filter, ← Nat.mul_succ, sum_range_two_mul, Finset.mul_sum,
+    ← Finset.sum_add_distrib, Finset.sum_const_nat (m := 2) fun s hs => ?_, Finset.card_range,
+    Nat.mul_comm]
+  -- each black edge counts two: twice a breakpoint, or two fixed ends
+  have hs' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hs)
+  have hf := fixed_blk_iff h (x := 2 * s) (by omega)
+  rw [show blk (2 * s) = 2 * s + 1 by rw [blk_eq]; split_ifs <;> omega] at hf
+  simp only [adj_iff h hs', hf, fixed_iff h hs']
+  split_ifs <;> rfl
 
 /-- **The cycle formula.** `b - c = n + 1 - (number of orbits of the step) / 2`: twice the
 breakpoints plus the number of orbits is twice the cycles plus `2n + 2`. -/
