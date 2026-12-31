@@ -265,23 +265,19 @@ private theorem parent_insert_eq_iff {U : Finset V} {v : V} (hv : v ∉ U) :
   rw [hpar]
   constructor
   · intro h
-    have hvu₀ : v = u₀ := by
-      by_contra hne
-      exact hv (h ▸ Finset.mem_erase.2 ⟨hne, Finset.mem_insert_self v U⟩)
-    rw [← hvu₀] at hmin hleast
+    have hu₀v := (Finset.erase_inj _ hu₀).1 (h.trans (Finset.erase_insert hv).symm)
+    subst u₀
     intro u hu
-    have huv : u ≠ v := fun h => hv (h ▸ hu)
-    rcases (hmin u (Finset.mem_insert_of_mem hu)).lt_or_eq with hlt | heq
-    · exact Or.inl hlt
-    · exact Or.inr ⟨heq, lt_of_le_of_ne (hleast u (Finset.mem_insert_of_mem hu) heq.symm) huv.symm⟩
+    have hu' : u ∈ insert v U := Finset.mem_insert_of_mem hu
+    refine (hmin u hu').lt_or_eq.imp_right fun heq => ⟨heq, ?_⟩
+    exact lt_of_le_of_ne (hleast u hu' heq.symm) (ne_of_mem_of_not_mem hu hv).symm
   · intro h
-    have hu₀v : u₀ = v := by
-      by_contra hne
-      have hu₀U : u₀ ∈ U := (Finset.mem_insert.1 hu₀).resolve_left hne
-      rcases h u₀ hu₀U with hlt | ⟨heq, hlt⟩
-      · exact (hmin v (Finset.mem_insert_self v U)).not_gt hlt
-      · exact (hleast v (Finset.mem_insert_self v U) heq).not_gt hlt
-    rw [hu₀v, Finset.erase_insert hv]
+    rcases Finset.mem_insert.1 hu₀ with rfl | hu
+    · exact Finset.erase_insert hv
+    have hv' := Finset.mem_insert_self v U
+    rcases h u₀ hu with hlt | ⟨heq, hlt⟩
+    · exact absurd hlt (hmin v hv').not_gt
+    · exact absurd hlt (hleast v hv' heq).not_gt
 
 /-- With symmetric weights at most `1`, density does not decrease from a module of at least two
 nodes to its parent. -/
@@ -316,68 +312,36 @@ end Parent
 
 section Steps
 
-/-- Every stretch of `none` entries at the start of a concatenation of blocks, each `[none]` or
-starting with a `some` entry, has at most as many entries as there are blocks. -/
-private theorem length_le_of_prefix_flatten {α : Type*} :
-    ∀ blocks : List (List (Option α)), (∀ B ∈ blocks, B = [none] ∨ ∃ c R, B = some c :: R) →
-      ∀ l, l <+: blocks.flatten → (∀ x ∈ l, x = none) → l.length ≤ blocks.length
-  | [], _, l, hl, _ => by simp_all
-  | B :: Bs, hB, l, hl, hnone => by
-    rw [List.flatten_cons] at hl
-    rcases hB B List.mem_cons_self with rfl | ⟨c, R, rfl⟩
-    · rcases List.prefix_cons_iff.1 hl with rfl | ⟨t, rfl, ht⟩
+/-- Suppose each block is nonempty, a block starting with `none` is a singleton, and every
+run of `none` in a block's tail has length at most `b`. In the concatenation, an initial run
+has length at most the number of blocks, and any run has length at most `b` more than that. -/
+private theorem none_run_bounds_flatten {α : Type*} {b : ℕ} :
+    ∀ blocks : List (List (Option α)), (∀ B ∈ blocks, ∃ x R, B = x :: R ∧ (x = none → R = []) ∧
+      ∀ l, l <:+: R → (∀ y ∈ l, y = none) → l.length ≤ b) →
+      (∀ l, l <+: blocks.flatten → (∀ y ∈ l, y = none) → l.length ≤ blocks.length) ∧
+      (∀ l, l <:+: blocks.flatten → (∀ y ∈ l, y = none) → l.length ≤ b + blocks.length)
+  | [], _ => by simp
+  | B :: Bs, hB => by
+    obtain ⟨hp, hi⟩ := none_run_bounds_flatten Bs fun C hC => hB C (List.mem_cons_of_mem _ hC)
+    obtain ⟨x, R, rfl, hx, hR⟩ := hB B List.mem_cons_self
+    simp only [List.flatten_cons, List.cons_append, List.length_cons]
+    have hprefix : ∀ l, l <+: x :: (R ++ Bs.flatten) → (∀ y ∈ l, y = none) →
+        l.length ≤ Bs.length + 1 := by
+      intro l hl hn
+      rcases List.prefix_cons_iff.1 hl with rfl | ⟨t, rfl, ht⟩
       · simp
-      · have := length_le_of_prefix_flatten Bs (fun B' hB' => hB B' (List.mem_cons_of_mem _ hB'))
-          t ht fun x hx => hnone x (List.mem_cons_of_mem _ hx)
-        simpa using this
-    · rcases List.prefix_cons_iff.1 hl with rfl | ⟨t, rfl, -⟩
-      · simp
-      · exact absurd (hnone _ List.mem_cons_self) (by simp)
-
-/-- Every stretch of `none` entries in a concatenation of blocks, each `[none]` or `some c :: R`
-with at most `b` entries in every stretch of `none` entries of `R`, has at most `b` plus the
-number of blocks entries. -/
-private theorem length_le_of_infix_flatten {α : Type*} {b : ℕ} :
-    ∀ blocks : List (List (Option α)), (∀ B ∈ blocks, B = [none] ∨ ∃ c R, B = some c :: R ∧
-      ∀ l, l <:+: R → (∀ x ∈ l, x = none) → l.length ≤ b) →
-      ∀ l, l <:+: blocks.flatten → (∀ x ∈ l, x = none) → l.length ≤ b + blocks.length
-  | [], _, l, hl, _ => by simp_all
-  | B :: Bs, hB, l, hl, hnone => by
-    have hBs : ∀ B' ∈ Bs, B' = [none] ∨ ∃ c R, B' = some c :: R ∧
-        ∀ l, l <:+: R → (∀ x ∈ l, x = none) → l.length ≤ b :=
-      fun B' hB' => hB B' (List.mem_cons_of_mem _ hB')
-    have hshape : ∀ B' ∈ Bs, B' = [none] ∨ ∃ c R, B' = some c :: R := by
-      intro B' hB'
-      rcases hBs B' hB' with h | ⟨c, R, h, -⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨c, R, h⟩
-    have ih := length_le_of_infix_flatten Bs hBs
-    rw [List.flatten_cons] at hl
-    simp only [List.length_cons]
-    rcases hB B List.mem_cons_self with rfl | ⟨c, R, rfl, hR⟩
-    · rcases List.infix_cons_iff.1 hl with hl | hl
-      · rcases List.prefix_cons_iff.1 hl with rfl | ⟨t, rfl, ht⟩
-        · simp
-        · have := length_le_of_prefix_flatten Bs hshape t ht
-            fun x hx => hnone x (List.mem_cons_of_mem _ hx)
-          simp only [List.length_cons]
-          omega
-      · have := ih l hl hnone
-        omega
-    · rcases List.infix_cons_iff.1 hl with hl | hl
-      · rcases List.prefix_cons_iff.1 hl with rfl | ⟨t, rfl, -⟩
-        · simp
-        · exact absurd (hnone _ List.mem_cons_self) (by simp)
-      · rcases List.infix_append_iff.1 hl with hl | hl | ⟨l₁, l₂, rfl, hl₁, hl₂⟩
-        · have := hR l hl hnone
-          omega
-        · have := ih l hl hnone
-          omega
-        · have h₁ := hR l₁ hl₁.isInfix fun x hx => hnone x (List.mem_append_left _ hx)
-          have h₂ := length_le_of_prefix_flatten Bs hshape l₂ hl₂
-            fun x hx => hnone x (List.mem_append_right _ hx)
-          rw [List.length_append]
-          omega
+      · rw [hx (hn _ List.mem_cons_self), List.nil_append] at ht
+        exact Nat.succ_le_succ (hp t ht fun y hy => hn y (List.mem_cons_of_mem _ hy))
+    refine ⟨hprefix, fun l hl hn => ?_⟩
+    rcases List.infix_cons_iff.1 hl with hl | hl
+    · exact (hprefix l hl hn).trans (Nat.le_add_left _ _)
+    apply Nat.le_succ_of_le
+    rcases List.infix_append_iff.1 hl with hl | hl | ⟨l₁, l₂, rfl, hl₁, hl₂⟩
+    · exact (hR l hl hn).trans (Nat.le_add_right _ _)
+    · exact hi l hl hn
+    · rw [List.length_append]
+      exact Nat.add_le_add (hR l₁ hl₁.isInfix fun y hy => hn y (List.mem_append_left _ hy))
+        (hp l₂ hl₂ fun y hy => hn y (List.mem_append_right _ hy))
 
 end Steps
 
@@ -484,36 +448,20 @@ private theorem time_candidateTest_le (U : Finset V) (v : V) :
   have hdeg : ∀ x, ((((insert v U).erase x).sort (· ≤ ·)).foldlM
       (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W x y) : TimeM ℕ ℝ)) 0).time ≤ k :=
     fun x => (time_foldlM_tick_sort_le _ (W x)).trans Finset.card_erase_le
-  have hpair : ∀ i, ((((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
-      (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0).time ≤ k :=
-    fun i => (time_foldlM_tick_sort_le _ (W i)).trans (Finset.card_filter_le _ _)
-  have hU : #U ≤ k := Finset.card_le_card (Finset.subset_insert v U)
-  have hchild : ∀ (d : ℝ), ((U.sort (· ≤ ·)).foldlM (fun (b : Bool) u => (do
-      let du ← ((((insert v U).erase u).sort (· ≤ ·)).foldlM
-        (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W u y) : TimeM ℕ ℝ)) 0)
-      TimeM.tick 2
-      pure (b && (decide (d < du) || decide (d = du) && decide (v < u))) : TimeM ℕ Bool))
-        true).time ≤ (k + 2) * k := by
-    intro d
-    refine (time_foldlM_le _ _ _ (k + 2) fun b u _ => ?_).trans ?_
+  simp only [candidateTest, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
+  -- Bound the initial degree, child comparisons, pair sum and final comparison in order.
+  refine le_trans (b := k + ((k + 2) * k + ((k + k) * k + 1))) ?_ (by nlinarith)
+  refine Nat.add_le_add (hdeg v) (Nat.add_le_add ?_ (Nat.add_le_add_right ?_ 1))
+  · refine (time_foldlM_le _ _ _ (k + 2) fun _ u _ => ?_).trans ?_
     · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
       exact Nat.add_le_add_right (hdeg u) 2
     · rw [Finset.length_sort]
-      exact Nat.mul_le_mul_left _ hU
-  have hsum : (((insert v U).sort (· ≤ ·)).foldlM (fun (s : ℝ) i => (do
-      TimeM.tick k
-      let si ← ((((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
-        (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0)
-      pure (s + si) : TimeM ℕ ℝ)) 0).time ≤ (k + k) * k := by
-    refine (time_foldlM_le _ _ _ (k + k) fun b i _ => ?_).trans ?_
+      exact Nat.mul_le_mul_left _ (Finset.card_le_card (Finset.subset_insert v U))
+  · refine (time_foldlM_le _ _ _ (k + k) fun _ i _ => ?_).trans ?_
     · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
-      exact Nat.add_le_add_left (hpair i) k
+      exact Nat.add_le_add_left ((time_foldlM_tick_sort_le _ (W i)).trans
+        (Finset.card_filter_le _ _)) k
     · rw [Finset.length_sort]
-  have h := hdeg v
-  simp only [candidateTest, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
-  have h1 := hchild ((((insert v U).erase v).sort (· ≤ ·)).foldlM
-    (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W v y) : TimeM ℕ ℝ)) 0).ret
-  nlinarith [hsum, h1, h]
 
 end CandidateTest
 
@@ -618,40 +566,31 @@ modules that all meet the threshold is output by the traversal from `U`. -/
 private theorem mem_of_iterate (hθ : 0 < θ) {D : Finset V} :
     ∀ (k : ℕ) {U : Finset V}, (parent W)^[k + 1] D = U →
       (∀ i ≤ k, θ ≤ density W ((parent W)^[i] D)) →
-        D ∈ ((denseModuleSearch W θ U).map TimeM.ret).reduceOption
-  | 0, U, hk, hdense => by
-    have hk0 : parent W D = U := hk
-    have hD : θ ≤ density W D := hdense 0 le_rfl
-    obtain ⟨u, huU, hins⟩ := exists_insert_eq_of_parent_eq hθ hk0 hD
-    refine mem_reduceOption_denseModuleSearch.2 ⟨u, huU, ?_, ?_, Or.inl hins.symm⟩
-    · rw [hins]
-      exact hk0
-    · rw [hins]
-      exact hD
-  | k + 1, U, hk, hdense => by
-    have hk' : parent W ((parent W)^[k + 1] D) = U := by
-      rw [← Function.iterate_succ_apply' (parent W)]
-      exact hk
-    have hC : θ ≤ density W ((parent W)^[k + 1] D) := hdense (k + 1) le_rfl
-    obtain ⟨u, huU, hins⟩ := exists_insert_eq_of_parent_eq hθ hk' hC
-    refine mem_reduceOption_denseModuleSearch.2 ⟨u, huU, ?_, ?_, Or.inr ?_⟩
-    · rw [hins]
-      exact hk'
-    · rw [hins]
-      exact hC
-    · rw [hins]
-      exact mem_of_iterate hθ k rfl fun i hi => hdense i (by omega)
+        D ∈ ((denseModuleSearch W θ U).map TimeM.ret).reduceOption := by
+  intro k U hk hdense
+  rw [Function.iterate_succ_apply'] at hk
+  have hC := hdense k le_rfl
+  obtain ⟨u, huU, hins⟩ := exists_insert_eq_of_parent_eq hθ hk hC
+  refine mem_reduceOption_denseModuleSearch.2 ⟨u, huU, ?_⟩
+  rw [hins]
+  refine ⟨hk, hC, ?_⟩
+  cases k with
+  | zero => exact Or.inl rfl
+  | succ k => exact Or.inr (mem_of_iterate hθ k rfl fun i hi => hdense i (Nat.le_succ_of_le hi))
 
-/-- Every module the branch of `v` outputs reaches `insert v U` through the parent map. -/
-private theorem exists_iterate_eq_insert {U D : Finset V} {v : V}
+/-- For `v ∉ U`, applying the parent map `#D - (#U + 1)` times to an output `D` of the branch
+of `v` in the traversal from `U` gives `insert v U`. -/
+private theorem iterate_eq_insert_of_mem {U D : Finset V} {v : V} (hv : v ∉ U)
     (hD : D ∈ (if parent W (insert v U) = U ∧ θ ≤ density W (insert v U) then
       insert v U :: ((denseModuleSearch W θ (insert v U)).map TimeM.ret).reduceOption else [])) :
-    ∃ k, (parent W)^[k] D = insert v U := by
+    (parent W)^[#D - (#U + 1)] D = insert v U := by
   split_ifs at hD
   · rcases List.mem_cons.1 hD with rfl | hD
-    · exact ⟨0, rfl⟩
+    · rw [Finset.card_insert_of_notMem hv, Nat.sub_self, Function.iterate_zero_apply]
     · obtain ⟨k, hk, -⟩ := exists_iterate_of_mem hD
-      exact ⟨k + 1, hk⟩
+      have hcard := congrArg Finset.card hk
+      rw [card_iterate_parent, Finset.card_insert_of_notMem hv] at hcard
+      rwa [show #D - (#U + 1) = k + 1 by omega]
   · simp at hD
 
 /-- The traversal outputs no module twice. -/
@@ -671,19 +610,8 @@ private theorem nodup_reduceOption (U : Finset V) :
       fun v _ w _ hvw D hDv hDw => ?_
     have hv := (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
     have hw := (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 w.2)).2
-    obtain ⟨k, hk⟩ := exists_iterate_eq_insert hDv
-    obtain ⟨l, hl⟩ := exists_iterate_eq_insert hDw
-    have hck := congrArg Finset.card hk
-    have hcl := congrArg Finset.card hl
-    rw [card_iterate_parent, Finset.card_insert_of_notMem hv] at hck
-    rw [card_iterate_parent, Finset.card_insert_of_notMem hw] at hcl
-    have hkl : k = l := by omega
-    rw [hkl, hl] at hk
-    have hvw' : v.1 = w.1 := by
-      have := Finset.mem_insert_self v.1 U
-      rw [← hk] at this
-      exact (Finset.mem_insert.1 this).resolve_right hv
-    exact hvw (Subtype.ext hvw')
+    refine hvw (Subtype.ext ((Finset.insert_inj hv).1 ?_))
+    exact (iterate_eq_insert_of_mem hv hDv).symm.trans (iterate_eq_insert_of_mem hw hDw)
 termination_by #(univ \ U)
 decreasing_by exact card_sdiff_insert_lt (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
 
@@ -693,7 +621,7 @@ private theorem length_le_of_infix (U : Finset V) :
       l.length ≤ #(univ \ U) ^ 2 := by
   intro l hl hnone
   rw [map_ret_denseModuleSearch, List.flatMap_def] at hl
-  have hbound := length_le_of_infix_flatten (b := (#(univ \ U) - 1) ^ 2) _ ?_ l hl hnone
+  have hbound := (none_run_bounds_flatten (b := (#(univ \ U) - 1) ^ 2) _ ?_).2 l hl hnone
   · rw [List.length_map, List.length_attach, Finset.length_sort] at hbound
     rcases Nat.eq_zero_or_pos #(univ \ U) with h0 | hpos
     · rw [h0] at hbound ⊢
@@ -706,11 +634,11 @@ private theorem length_le_of_infix (U : Finset V) :
     obtain ⟨v, -, rfl⟩ := List.mem_map.1 hB
     have hv := (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
     split_ifs
-    · refine Or.inr ⟨_, _, rfl, fun l' hl' hnone' => ?_⟩
+    · refine ⟨_, _, rfl, by simp, fun l' hl' hnone' => ?_⟩
       have := length_le_of_infix (insert v.1 U) l' hl' hnone'
       rwa [Finset.sdiff_insert, Finset.card_erase_of_mem
         (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, hv⟩)] at this
-    · exact Or.inl rfl
+    · exact ⟨none, [], rfl, by simp, by simp⟩
 termination_by #(univ \ U)
 decreasing_by exact card_sdiff_insert_lt hv
 
