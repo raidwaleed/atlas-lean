@@ -87,8 +87,6 @@ noncomputable def probe (c : Fin d × Bool) : EuclideanSpace ℝ (Fin d) :=
 -- The sign of a probe.
 private def sgn (b : Bool) : ℝ := if b then 1 else -1
 
-private theorem sum_sgn : ∑ b : Bool, sgn b = 0 := by simp [sgn]
-
 private theorem norm_probe (c : Fin d × Bool) : ‖probe c‖ = 1 := by
   have h1 : ‖EuclideanSpace.single c.1 (1 : ℝ)‖ = 1 := by
     rw [EuclideanSpace.norm_eq]

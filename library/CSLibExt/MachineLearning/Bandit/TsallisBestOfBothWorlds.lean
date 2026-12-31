@@ -253,14 +253,6 @@ private theorem lam_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k �
   simp only [e]
   exact (lam_spec hη L).2
 
--- Adding a constant to the losses leaves the probabilities unchanged.
-private theorem prob_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) (c : ℝ) :
-    anytimeProb η (fun a ↦ L a + c) = anytimeProb η L := by
-  funext a
-  simp only [anytimeProb, tsallisProb, lam_add_const hη]
-  congr 2
-  ring
-
 -- Adding a constant `c` to the losses raises the potential by `c`.
 private theorem pot_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) (c : ℝ) :
     pot η (fun a ↦ L a + c) = pot η L + c := by

@@ -291,12 +291,6 @@ private theorem measurable_shift_varying {S : Type} [DecidableEq S]
   intro k
   exact measurable_shiftCostsPair k
 
-/-- Cost-pair addition is measurable on discrete types. -/
-private theorem measurable_ccAddPair :
-    Measurable
-      (fun p : (Int × Nat) × (Int × Nat) => ccAddPair p.1 p.2) :=
-  measurable_of_countable _
-
 /-- Cost-pair delta is measurable on discrete types. -/
 private theorem measurable_pairDelta :
     Measurable

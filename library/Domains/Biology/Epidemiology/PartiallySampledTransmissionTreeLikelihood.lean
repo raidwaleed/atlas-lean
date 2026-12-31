@@ -479,11 +479,6 @@ private def liftFun (ι : Fin d → Fin k) (gs : ∀ i, Node (Ts i) → Node (Ls
   | ⟨j :: b, h⟩ => ⟨_, cons_mem_joinTree (ι ⟨j, lt_of_cons_mem h⟩)
       (gs ⟨j, lt_of_cons_mem h⟩ ⟨b, mem_of_cons_mem h⟩).2⟩
 
-private theorem liftFun_cons (ι : Fin d → Fin k) (gs : ∀ i, Node (Ts i) → Node (Ls (ι i)))
-    (i : Fin d) (b : List ℕ) (h : i.val :: b ∈ (joinTree Ts).val) :
-    (liftFun ι gs ⟨i.val :: b, h⟩).val = (ι i).val :: (gs i ⟨b, mem_of_cons_mem h⟩).val :=
-  rfl
-
 private theorem isCompletionEmbedding_liftFun (ι : Placement d k)
     (gs : ∀ i, Emb (Ts i) (Ls (ι.1 i))) :
     IsCompletionEmbedding (joinTree Ts) (joinTree Ls) (liftFun ι.1 fun i => (gs i).1) := by
