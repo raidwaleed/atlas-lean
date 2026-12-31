@@ -60,7 +60,7 @@ variable {Ω : Type*} [LinearOrder Ω]
 
 section Interlaces
 
-variable {m n q r : ℕ} {a b : ℕ → Ω} {θ : Ω}
+variable {m n : ℕ} {a b : ℕ → Ω}
 
 /-- The first `n` terms of `b` interlace with the terms of `a` after its first one:
 `a 1 < b 0 < a 2 < b 1 < ... < a n < b (n - 1) < a (n + 1)`. -/
@@ -77,27 +77,14 @@ private lemma Interlaces.strictMonoOn (h : Interlaces n a b) : StrictMonoOn b (S
   strictMonoOn_of_lt_add_one Set.ordConnected_Iio
     fun i _ hi hi' ↦ (h i hi).2.trans (h (i + 1) hi').1
 
-/-- `θ` lies between the consecutive terms `a q` and `a (q + 1)`. -/
-private def InGap (θ : Ω) (a : ℕ → Ω) (q : ℕ) : Prop := a q ≤ θ ∧ θ < a (q + 1)
-
-private lemma Interlaces.inGap_unique (h : Interlaces n a b) (hq : q < n) (hr : r < n)
-    (hbq : InGap θ b q) (hbr : InGap θ b r) : q = r := by
-  have hle : ∀ {i j}, i < j → j < n → b (i + 1) ≤ b j := fun {_ j} hij hj ↦
-    h.strictMonoOn.monotoneOn (Nat.lt_of_le_of_lt hij hj) hj hij
-  refine le_antisymm (not_lt.1 fun hlt ↦ ?_) (not_lt.1 fun hlt ↦ ?_)
-  exacts [(hbr.2.trans_le (hle hlt hq)).not_ge hbq.1, (hbq.2.trans_le (hle hlt hr)).not_ge hbr.1]
-
-private lemma Interlaces.inGap_right (h : Interlaces n a b) (hq : q + 2 < n)
-    (ha : InGap θ a (q + 2)) : InGap θ b q ∨ InGap θ b (q + 1) := by
-  rcases le_or_gt (b (q + 1)) θ with hθ | hθ
-  · exact .inr ⟨hθ, ha.2.trans (h (q + 2) hq).1⟩
-  · exact .inl ⟨((h q (by omega)).2.trans_le ha.1).le, hθ⟩
-
-private lemma Interlaces.inGap_left (h : Interlaces n a b) (hq : q + 1 < n) (hb : InGap θ b q) :
-    InGap θ a (q + 1) ∨ InGap θ a (q + 2) := by
-  rcases le_or_gt (a (q + 2)) θ with hθ | hθ
-  · exact .inr ⟨hθ, hb.2.trans (h (q + 1) hq).2⟩
-  · exact .inl ⟨((h q (by omega)).1.trans_le hb.1).le, hθ⟩
+/-- For sequences in a linear order interlacing in either direction for `n` terms,
+`a (i + 1) < b (i + 3)` whenever `i + 3 < n`. -/
+private lemma interlacing_step (h : Interlaces n a b ∨ Interlaces n b a) (i : ℕ)
+    (hi : i + 3 < n) : a (i + 1) < b (i + 3) := by
+  rcases h with h | h
+  · have hi' : i < n := by omega
+    exact (h i hi').1.trans (h.strictMonoOn hi' hi (by omega))
+  · exact (h (i + 1) (by omega)).2
 
 end Interlaces
 
@@ -105,70 +92,52 @@ end Interlaces
 
 section Finite
 
-variable {W : Type*} {H : SimpleGraph W} {n : ℕ} {g : W → ℕ → Ω} {θ : Ω}
-
-/-- Along a walk whose consecutive sequences interlace, the gap containing `θ` moves by at most two
-places at each step. -/
-private lemma exists_inGap_of_walk
-    (hH : ∀ a b, H.Adj a b → Interlaces n (g a) (g b) ∨ Interlaces n (g b) (g a)) {a b : W}
-    (p : H.Walk a b) : ∀ q, 2 * p.length ≤ q → q + 2 * p.length < n → InGap θ (g a) q →
-      ∃ r, q ≤ r + 2 * p.length ∧ r ≤ q + 2 * p.length ∧ InGap θ (g b) r := by
-  induction p with
-  | nil => exact fun q _ _ ha ↦ ⟨q, le_rfl, le_rfl, ha⟩
-  | @cons a c b hac p ih =>
-    intro q hq hqn ha
-    rw [SimpleGraph.Walk.length_cons] at hq hqn ⊢
-    obtain ⟨r, h₁, h₂, hc⟩ : ∃ r, q ≤ r + 2 ∧ r ≤ q + 2 ∧ InGap θ (g c) r := by
-      rcases hH a c hac with h | h
-      · obtain ⟨q, rfl⟩ : ∃ q₀, q = q₀ + 2 := ⟨q - 2, by omega⟩
-        rcases h.inGap_right (by omega) ha with h | h <;> exact ⟨_, by omega, by omega, h⟩
-      · rcases h.inGap_left (by omega) ha with h | h <;> exact ⟨_, by omega, by omega, h⟩
-    obtain ⟨s, h₃, h₄, hb⟩ := ih r (by omega) (by omega) hc
-    exact ⟨s, by omega, by omega, hb⟩
+variable {W : Type*} {n : ℕ}
 
 /-- If `4 |W| + 4 ≤ n`, the elements of `W` can be given three colors so that `a` and `b` differ in
 color whenever the first `n` terms of `g b` interlace with the terms of `g a`. -/
 private lemma exists_three_coloring [Finite W] (g : W → ℕ → Ω) (hn : 4 * Nat.card W + 4 ≤ n) :
     ∃ p : W → Fin 3, ∀ a b, Interlaces n (g a) (g b) → p a ≠ p b := by
   let H : SimpleGraph W := SimpleGraph.fromRel fun a b ↦ Interlaces n (g a) (g b)
-  have hH : ∀ a b, H.Adj a b → Interlaces n (g a) (g b) ∨ Interlaces n (g b) (g a) :=
-    fun a b h ↦ h.2
-  let o : W → W := fun a ↦ (H.connectedComponentMk a).out
-  let θ : W → Ω := fun a ↦ g (o a) (2 * Nat.card W)
-  have hgap : ∀ a, (∃ c, H.Adj a c) → ∃ q, 2 ≤ q ∧ q + 2 < n ∧ InGap (θ a) (g a) q := by
-    rintro a ⟨c, hac⟩
-    obtain ⟨p, hp⟩ := (SimpleGraph.ConnectedComponent.exact
-      (Quot.out_eq (H.connectedComponentMk a))).exists_isPath
-    have hlen := hp.length_lt_natCard
-    have hstart : InGap (θ a) (g (o a)) (2 * Nat.card W) := by
-      refine ⟨le_rfl, ?_⟩
-      obtain ⟨d, hd⟩ : ∃ d, H.Adj (o a) d := by
-        by_cases hnil : p.Nil
-        exacts [⟨c, by rwa [show o a = a from hnil.eq]⟩, ⟨_, p.adj_snd hnil⟩]
-      obtain ⟨k, hk⟩ : ∃ k, 2 * Nat.card W = k + 1 := ⟨2 * Nat.card W - 1, by omega⟩
-      simp only [θ, hk]
-      rcases hH _ _ hd with h | h
-      · exact (h k (by omega)).1.trans (h k (by omega)).2
-      · exact (h (k + 1) (by omega)).2.trans (h (k + 2) (by omega)).1
-    obtain ⟨q, h₁, h₂, hq⟩ := exists_inGap_of_walk hH p _ (by omega) (by omega) hstart
-    exact ⟨q, by omega, by omega, hq⟩
-  choose! f hf using hgap
+  have walk : ∀ {a b} (p : H.Walk a b), 2 * p.length + 1 < n →
+      g b 1 ≤ g a (2 * p.length + 1) := by
+    intro a b p
+    induction p with
+    | nil => exact fun _ ↦ le_rfl
+    | cons hac p ih =>
+      rw [SimpleGraph.Walk.length_cons, Nat.mul_succ]
+      exact fun h ↦ (ih (by omega)).trans (interlacing_step hac.symm.2 _ h).le
+  -- In each component, color by the first crossing of its largest value at index one.
+  choose o ho hmax using fun C : H.ConnectedComponent ↦
+    C.supp.toFinite.toFinset.exists_max_image (fun a ↦ g a 1)
+      (C.supp.toFinite.toFinset_nonempty.mpr C.nonempty_supp)
+  simp only [Set.Finite.mem_toFinset, SimpleGraph.ConnectedComponent.mem_supp_iff] at ho hmax
+  let θ := fun a ↦ g (o (H.connectedComponentMk a)) 1
+  let S := fun a ↦ {i : ℕ | θ a < g a (i + 1)}
+  let f := fun a ↦ sInf (S a)
   refine ⟨fun a ↦ ⟨f a % 3, Nat.mod_lt _ (by omega)⟩, fun a b hab ↦ ?_⟩
-  have hadj : H.Adj a b := by
-    refine (SimpleGraph.fromRel_adj _ _ _).2 ⟨?_, .inl hab⟩
-    rintro rfl
-    exact (hab.apply_one_lt (by omega)).false
-  obtain ⟨ha₂, han, ha⟩ := hf a ⟨b, hadj⟩
-  obtain ⟨-, hbn, hb⟩ := hf b ⟨a, hadj.symm⟩
-  have hθ : θ a = θ b := by
-    simp only [θ, o, SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hadj]
-  obtain ⟨q, hq⟩ : ∃ q, f a = q + 2 := ⟨f a - 2, by omega⟩
-  rw [hq, hθ] at ha
+  have hadj : H.Adj a b :=
+    ⟨ne_of_apply_ne (fun v ↦ g v 1) (hab.apply_one_lt (by omega)).ne, .inl hab⟩
+  have hθ : θ a = θ b := congrArg (fun C ↦ g (o C) 1)
+    (SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hadj)
+  obtain ⟨p, hp⟩ := (SimpleGraph.ConnectedComponent.exact
+    (ho (H.connectedComponentMk a))).symm.exists_isPath
+  have hlen := hp.length_lt_natCard
+  have hb : 2 * p.length + 2 ∈ S b :=
+    hθ.symm.trans_lt ((walk p (by omega)).trans_lt (interlacing_step hadj.2 _ (by omega)))
+  have hbn : f b ≤ 2 * p.length + 2 := Nat.sInf_le hb
+  have hb' : θ b < g b (f b + 1) := Nat.sInf_mem ⟨_, hb⟩
+  have ha : f b + 2 ∈ S a := hθ.trans_lt (hb'.trans (hab (f b + 1) (by omega)).2)
+  have han : f a ≤ f b + 2 := Nat.sInf_le ha
+  have ha' : θ a < g a (f a + 1) := Nat.sInf_mem ⟨_, ha⟩
+  -- The first crossing for `a` is one or two places later than that for `b`.
+  generalize hi : f a = j at ha'
+  rcases j with _ | i
+  · exact ((hmax (H.connectedComponentMk a) a rfl).not_gt ha').elim
+  rw [hθ] at ha'
+  have hba : f b ≤ i := Nat.sInf_le (show i ∈ S b from ha'.trans (hab (i + 1) (by omega)).1)
   rw [Ne, Fin.mk.injEq]
-  rcases hab.inGap_right (by omega) ha with h | h
-  all_goals
-    have := hab.inGap_unique (by omega) (by omega) h hb
-    omega
+  omega
 
 end Finite
 
@@ -309,7 +278,7 @@ private lemma chromaticCardinal_interlacingGraph {Ω : Type} [LinearOrder Ω]
   have : Countable C := mk_le_aleph0_iff.1 (lt_aleph_one_iff.1 hC)
   obtain ⟨f, hf⟩ := exists_injective_nat C
   exact (isEmpty_coloring_nat (N := N) hΩ).false
-    (SimpleGraph.Coloring.mk (fun v ↦ f (c v)) fun h ↦ hf.ne (c.valid h))
+    ((interlacingGraph Ω N).recolorOfEmbedding ⟨f, hf⟩ c)
 
 private lemma colorable_induce_interlacingGraph (hN : Monotone N) (K : ℕ)
     (W : Finset ((ℕ → Ω) × (ℕ → Bool))) (hW : 4 * W.card + 4 ≤ N K) :
