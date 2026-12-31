@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md"}], "id": "af_ccc80f1c67f18f2e6bf7c800", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md"}], "id": "af_ccc80f1c67f18f2e6bf7c800", "object": [{"location": {"declaration": "ProbabilityTheory.IsBrownianReal.girsanov_of_abs_le"}}]}
