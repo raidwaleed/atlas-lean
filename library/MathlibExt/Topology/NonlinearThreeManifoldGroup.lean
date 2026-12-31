@@ -417,10 +417,6 @@ private theorem f_of_mem_source {q : Q} (hs : q ∈ φ.source) (h : dist (φ q) 
     f q = dist (φ q) c₀ - r := by
   unfold f; split_ifs; rw [min_eq_left h]
 
-private theorem f_qp : f qp = -r := by
-  rw [f_of_mem_source qp_mem_source (by rw [show φ qp = c₀ from rfl, dist_self]; exact R_pos.le)]
-  simp [show φ qp = c₀ from rfl]
-
 private theorem continuous_f : Continuous f := by
   have hcpt : IsCompact (φ.symm '' closedBall c₀ R) :=
     (isCompact_closedBall c₀ R).image_of_continuousOn
@@ -454,52 +450,8 @@ private theorem f_eq_of_mem_K {q : Q} (hq : q ∈ K) : f q = R - r := by
   · rw [min_eq_right (lt_dist_of_mem_K hq hs).le]
   · rfl
 
-/-- The fibres of `proj` are finite. -/
-private theorem q_fiber_finite (v : S3) : (proj ⁻¹' {proj v}).Finite := by
-  refine (q_Q8_finite.image (fun g => v * g)).subset ?_
-  intro w hw
-  have hmem : v⁻¹ * w ∈ Q8 := QuotientGroup.eq.mp (Set.mem_singleton_iff.mp hw).symm
-  exact ⟨v⁻¹ * w, hmem, mul_inv_cancel_left v w⟩
-
 private theorem q_one_lt_rank_E3 : 1 < Module.rank ℝ E3 := by
   rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]; norm_num
-
-/-- The complement of a nonempty finite set in `S³` is connected (stereographic projection from
-one of its points). -/
-private theorem q_isConnected_compl_finite {F : Set S3} (hF : F.Finite) {N : S3} (hN : N ∈ F) :
-    IsConnected Fᶜ := by
-  let e := stereographic' 3 N
-  have hconn : IsConnected (e '' (F \ {N}))ᶜ :=
-    (((hF.sdiff (t := {N})).image e).countable).isConnected_compl_of_one_lt_rank q_one_lt_rank_E3
-  have heq : Fᶜ = e.symm '' (e '' (F \ {N}))ᶜ := by
-    ext x
-    constructor
-    · intro hx
-      have hxs : x ∈ e.source := by
-        rw [stereographic'_source]
-        rintro rfl
-        exact hx hN
-      refine ⟨e x, ?_, e.left_inv hxs⟩
-      rintro ⟨y, ⟨hyF, hyN⟩, hxy⟩
-      have hys : y ∈ e.source := by rw [stereographic'_source]; exact hyN
-      exact hx (e.injOn hys hxs hxy ▸ hyF)
-    · rintro ⟨z, hz, rfl⟩ hzF
-      have hzt : z ∈ e.target := by rw [stereographic'_target]; trivial
-      have hs : e.symm z ∈ e.source := e.map_target hzt
-      rw [stereographic'_source] at hs
-      exact hz ⟨e.symm z, ⟨hzF, hs⟩, e.right_inv hzt⟩
-  rw [heq]
-  refine hconn.image _ (e.continuousOn_symm.mono ?_)
-  rw [stereographic'_target]
-  exact subset_univ _
-
-/-- `S³/Q₈` minus the centre of the removed ball is connected. -/
-private theorem isConnected_compl_qp : IsConnected ({qp}ᶜ : Set Q) := by
-  have h1 : IsConnected (proj ⁻¹' {qp})ᶜ := q_isConnected_compl_finite (q_fiber_finite pt) rfl
-  have h2 : proj '' (proj ⁻¹' {qp})ᶜ = {qp}ᶜ := by
-    rw [Set.image_compl_preimage, QuotientGroup.mk_surjective.range_eq, Set.compl_eq_univ_sdiff]
-  rw [← h2]
-  exact h1.image _ continuous_quotient_mk'.continuousOn
 
 /-! ## The double -/
 
@@ -778,11 +730,6 @@ private theorem xt_add_dist_smul_dir {q : Q} (h : φ q ≠ c₀) :
   rw [dir, dist_eq_norm_sub, smul_smul, mul_inv_cancel₀ (xt_norm_sub_ne h), one_smul,
     add_sub_cancel]
 
-private theorem xt_dist_add_smul_dir {q : Q} (h : φ q ≠ c₀) {s : ℝ} (hs : 0 ≤ s) :
-    dist (c₀ + s • dir q) c₀ = s := by
-  rw [dist_eq_norm_sub, add_sub_cancel_left, norm_smul, xt_norm_dir h, mul_one,
-    Real.norm_of_nonneg hs]
-
 private theorem xt_continuousAt_dir {q : Q} (hs : q ∈ φ.source) (h : φ q ≠ c₀) :
     ContinuousAt dir q := by
   have hφ : ContinuousAt φ q := φ.continuousAt hs
@@ -790,117 +737,46 @@ private theorem xt_continuousAt_dir {q : Q} (hs : q ∈ φ.source) (h : φ q ≠
   unfold dir
   fun_prop (disch := assumption)
 
-private theorem xt_φ_ne {q : Q} (hs : q ∈ φ.source) (hq : q ≠ qp) : φ q ≠ c₀ :=
-  fun h => hq (φ.injOn hs qp_mem_source h)
+/-- The seam `{f = 0}` is connected: `φ.symm` maps the sphere of radius `r` around `c₀` onto it. -/
+private theorem xt_isConnected_seam : IsConnected {q : Q | f q = 0} := by
+  have hsub : sphere c₀ r ⊆ φ.target :=
+    sphere_subset_closedBall.trans closedBall_r_subset_target
+  have heq : φ.symm '' sphere c₀ r = {q : Q | f q = 0} := by
+    ext q
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      have hd : dist (φ (φ.symm w)) c₀ = r := by rw [φ.right_inv (hsub hw)]; exact hw
+      change f (φ.symm w) = 0
+      rw [f_of_mem_source (φ.map_target (hsub hw)) (hd.le.trans r_lt_R.le), hd, sub_self]
+    · intro (hq : f q = 0)
+      obtain ⟨hs, hd⟩ := f_spec (show f q < R - r by rw [hq, R_sub_r]; exact r_pos)
+      exact ⟨φ q, by rw [mem_sphere, hd, hq, zero_add], φ.left_inv hs⟩
+  rw [← heq]
+  exact (isConnected_sphere q_one_lt_rank_E3 c₀ r_pos.le).image _ (φ.continuousOn_symm.mono hsub)
 
-private theorem xt_f_pos_of_notMem {q : Q} (hs : q ∉ φ.source) : 0 < f q := by
-  by_contra h
-  have h := not_lt.mp h
-  exact hs (f_spec (by rw [R_sub_r]; linarith [r_pos])).1
-
-private theorem xt_r_le_dist {q : Q} (hs : q ∈ φ.source) (h : 0 ≤ f q) : r ≤ dist (φ q) c₀ := by
-  by_contra hd
-  have hd := not_le.mp hd
-  rw [f_of_mem_source hs (hd.le.trans r_lt_R.le)] at h
-  linarith
-
-private theorem xt_f_nonneg {q : Q} (h : r ≤ dist (φ q) c₀) : 0 ≤ f q := by
-  by_contra hf
-  have hf := not_le.mp hf
-  have := (f_spec (show f q < R - r by rw [R_sub_r]; linarith [r_pos])).2
-  linarith
-
-/-- The radial retraction of `S³/Q₈ ∖ {qp}` onto `{q | 0 ≤ f q}`. -/
-private def xt_ret (q : Q) : Q := by
-  classical exact if q ∈ φ.source then φ.symm (c₀ + max (dist (φ q) c₀) r • dir q) else q
-
-private theorem xt_ret_of_mem {q : Q} (hs : q ∈ φ.source) :
-    xt_ret q = φ.symm (c₀ + max (dist (φ q) c₀) r • dir q) := by
-  unfold xt_ret; exact ite_eq_left hs
-
-private theorem xt_ret_of_notMem {q : Q} (hs : q ∉ φ.source) : xt_ret q = q := by
-  unfold xt_ret; exact ite_eq_right hs
-
-private theorem xt_ret_of_r_le {q : Q} (hs : q ∈ φ.source) (h : r ≤ dist (φ q) c₀) :
-    xt_ret q = q := by
-  have hne : φ q ≠ c₀ := fun h' => by rw [h', dist_self] at h; linarith [r_pos]
-  rw [xt_ret_of_mem hs, max_eq_left h, xt_add_dist_smul_dir hne, φ.left_inv hs]
-
-private theorem xt_ret_arg_mem {q : Q} (hs : q ∈ φ.source) (hq : q ≠ qp) :
-    c₀ + max (dist (φ q) c₀) r • dir q ∈ φ.target := by
-  rcases le_total r (dist (φ q) c₀) with h | h
-  · rw [max_eq_left h, xt_add_dist_smul_dir (xt_φ_ne hs hq)]
-    exact φ.map_source hs
-  · rw [max_eq_right h]
-    apply closedBall_r_subset_target
-    rw [mem_closedBall, xt_dist_add_smul_dir (xt_φ_ne hs hq) r_pos.le]
-
-private theorem xt_ret_eq_self {q : Q} (h : 0 ≤ f q) : xt_ret q = q := by
-  by_cases hs : q ∈ φ.source
-  · exact xt_ret_of_r_le hs (xt_r_le_dist hs h)
-  · exact xt_ret_of_notMem hs
-
-private theorem xt_f_ret_nonneg {q : Q} (hq : q ≠ qp) : 0 ≤ f (xt_ret q) := by
-  by_cases hs : q ∈ φ.source
-  · rw [xt_ret_of_mem hs]
-    apply xt_f_nonneg
-    rw [φ.right_inv (xt_ret_arg_mem hs hq),
-      xt_dist_add_smul_dir (xt_φ_ne hs hq) (r_pos.le.trans (le_max_right _ _))]
-    exact le_max_right _ _
-  · rw [xt_ret_of_notMem hs]
-    exact (xt_f_pos_of_notMem hs).le
-
-private theorem xt_continuousOn_ret : ContinuousOn xt_ret {qp}ᶜ := by
-  have hK : IsClosed (φ.symm '' closedBall c₀ r) :=
-    ((isCompact_closedBall c₀ r).image_of_continuousOn
-      (φ.continuousOn_symm.mono closedBall_r_subset_target)).isClosed
-  refine isOpen_compl_singleton.continuousOn_iff.mpr fun q hq => ?_
-  have hq : q ≠ qp := hq
-  by_cases hs : q ∈ φ.source
-  · have heq : (fun y => φ.symm (c₀ + max (dist (φ y) c₀) r • dir y)) =ᶠ[𝓝 q] xt_ret := by
-      filter_upwards [φ.open_source.mem_nhds hs] with y hy
-      exact (xt_ret_of_mem hy).symm
-    refine ContinuousAt.congr ?_ heq
-    have hφ : ContinuousAt φ q := φ.continuousAt hs
-    have hdir := xt_continuousAt_dir hs (xt_φ_ne hs hq)
-    have harg : ContinuousAt (fun y => c₀ + max (dist (φ y) c₀) r • dir y) q := by
-      fun_prop
-    exact (φ.continuousAt_symm (xt_ret_arg_mem hs hq)).comp_of_eq harg rfl
-  · have hq' : q ∉ φ.symm '' closedBall c₀ r := by
-      rintro ⟨p, hp, rfl⟩
-      exact hs (φ.map_target (closedBall_r_subset_target hp))
-    have heq : (fun y => y) =ᶠ[𝓝 q] xt_ret := by
-      filter_upwards [(isOpen_compl_iff.mpr hK).mem_nhds hq'] with y hy
-      by_cases hys : y ∈ φ.source
-      · refine (xt_ret_of_r_le hys ?_).symm
-        by_contra hd
-        exact hy ⟨φ y, mem_closedBall.mpr (not_le.mp hd).le, φ.left_inv hys⟩
-      · exact (xt_ret_of_notMem hys).symm
-    exact (continuousAt_id' q).congr heq
-
-private theorem xt_ret_image : xt_ret '' {qp}ᶜ = {q : Q | 0 ≤ f q} := by
-  ext q
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact xt_f_ret_nonneg hp
-  · intro hq
-    have hq : 0 ≤ f q := hq
-    refine ⟨q, fun h => ?_, xt_ret_eq_self hq⟩
-    rw [mem_singleton_iff.mp h, f_qp] at hq
-    linarith [r_pos]
-
+/-- The side `{0 ≤ f}` is connected: in a separation of it, the connected seam `{f = 0}` lies in
+one part, and adding `{f < 0}` to that part would separate the connected space `Q`. -/
 private theorem xt_isConnected_Y : IsConnected {q : Q | 0 ≤ f q} := by
-  rw [← xt_ret_image]
-  exact isConnected_compl_qp.image xt_ret xt_continuousOn_ret
-
-private theorem xt_exists_f_eq_zero : ∃ q : Q, f q = 0 := by
-  obtain ⟨v, hv⟩ := exists_norm_eq E3 r_pos.le
-  have hp : c₀ + v ∈ φ.target := closedBall_r_subset_target (by
-    rw [mem_closedBall, dist_eq_norm_sub, add_sub_cancel_left, hv])
-  have hd : dist (φ (φ.symm (c₀ + v))) c₀ = r := by
-    rw [φ.right_inv hp, dist_eq_norm_sub, add_sub_cancel_left, hv]
-  exact ⟨φ.symm (c₀ + v), by
-    rw [f_of_mem_source (φ.map_target hp) (hd.le.trans r_lt_R.le), hd, sub_self]⟩
+  have hsub : {q : Q | f q = 0} ⊆ {q | 0 ≤ f q} := fun q (hq : f q = 0) => hq.ge
+  refine ⟨xt_isConnected_seam.nonempty.mono hsub,
+    isPreconnected_iff_subset_of_disjoint.mpr fun u v hu hv hs hd => ?_⟩
+  wlog h0 : {q : Q | f q = 0} ⊆ u generalizing u v
+  · have h0' := (isPreconnected_iff_subset_of_disjoint.mp xt_isConnected_seam.isPreconnected u v hu
+      hv (hsub.trans hs) (eq_empty_of_subset (inter_subset_inter_left _ hsub) hd)).resolve_left h0
+    exact (this v u hv hu (union_comm u v ▸ hs) (inter_comm u v ▸ hd) h0').symm
+  refine (isPreconnected_iff_subset_of_disjoint.mp isPreconnected_univ (u ∪ f ⁻¹' Iio 0)
+    (v ∩ f ⁻¹' Ioi 0) (hu.union (isOpen_Iio.preimage continuous_f))
+    (hv.inter (isOpen_Ioi.preimage continuous_f)) (fun q _ => ?_) ?_).imp
+    (fun h q (hq : 0 ≤ f q) => (h (mem_univ q)).resolve_right hq.not_gt)
+    fun h q _ => (h (mem_univ q)).1
+  · rcases lt_trichotomy (f q) 0 with h | h | h
+    · exact .inl (.inr h)
+    · exact .inl (.inl (h0 h))
+    · exact (hs h.le).imp .inl (⟨·, h⟩)
+  · refine eq_empty_of_forall_notMem ?_
+    rintro q ⟨-, hu | (hneg : f q < 0), hv, (hpos : 0 < f q)⟩
+    · exact hd.subset ⟨hpos.le, hu, hv⟩
+    · exact lt_asymm hneg hpos
 
 private theorem xt_eq_union : {x : Q × ℝ | x.2 ^ 2 = f x.1} =
     (fun q : Q => (q, √(f q))) '' {q | 0 ≤ f q} ∪
@@ -923,7 +799,7 @@ private instance connX : ConnectedSpace X := by
     continuous_id.prodMk (Real.continuous_sqrt.comp continuous_f)
   have hlo : Continuous fun q : Q => (q, -√(f q)) :=
     continuous_id.prodMk (Real.continuous_sqrt.comp continuous_f).neg
-  obtain ⟨q₁, hq₁⟩ := xt_exists_f_eq_zero
+  obtain ⟨q₁, hq₁ : f q₁ = 0⟩ := xt_isConnected_seam.nonempty
   have hq₁' : q₁ ∈ {q : Q | 0 ≤ f q} := by
     change 0 ≤ f q₁
     rw [hq₁]
