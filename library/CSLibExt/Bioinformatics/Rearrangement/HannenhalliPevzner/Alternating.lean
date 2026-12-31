@@ -72,29 +72,16 @@ theorem not_reach_B (hG : Matching N G) (hB : Matching N B) {x : ℕ} (hx : x < 
   have hp := hG.permOn hB
   intro hr
   obtain ⟨k, hk⟩ := Function.mem_forwardOrbit.mp hr
-  obtain ⟨i, hi⟩ : ∃ i, k = 2 * i ∨ k = 2 * i + 1 := ⟨k / 2, by omega⟩
-  rcases hi with rfl | rfl
-  · -- k = 2 i
-    set y := (G ∘ B)^[i] x with hy
-    have hyN : y < N := hp.iter_lt i hx
-    have h1 : (G ∘ B)^[i] (B y) = B x := iter_B_iter hG hB i hx
-    have h2 : (G ∘ B)^[i] y = B x := by
-      rw [hy, ← Function.iterate_add_apply, ← hk]
-      congr 1
-      omega
-    have := hp.iter_inj i (hB.lt _ hyN) hyN (h1.trans h2.symm)
-    exact hB.ne _ hyN this
-  · -- k = 2 i + 1
-    set y := (G ∘ B)^[i] x with hy
-    have hyN : y < N := hp.iter_lt i hx
-    have h1 : (G ∘ B)^[i] (B y) = B x := iter_B_iter hG hB i hx
-    have h2 : (G ∘ B)^[i] ((G ∘ B) y) = B x := by
-      rw [hy, ← Function.iterate_succ_apply, ← Function.iterate_add_apply, ← hk]
-      congr 1
-      omega
-    have := hp.iter_inj i (hp.lt _ hyN) (hB.lt _ hyN) (h2.trans h1.symm)
-    have h3 : G (B y) = B y := this
-    exact hG.ne _ (hB.lt _ hyN) h3
+  obtain ⟨i, hi⟩ : ∃ i, k = i + i ∨ k = (i + 1) + i := ⟨k / 2, by omega⟩
+  let y := (G ∘ B)^[i] x
+  have hy : y < N := hp.iter_lt i hx
+  have hBy := hB.lt _ hy
+  have hmid : (G ∘ B)^[i] (B y) = B x := iter_B_iter hG hB i hx
+  -- Cancelling the last `i` steps forces a fixed point of `B` or `G`.
+  rcases hi with rfl | rfl <;> rw [Function.iterate_add_apply] at hk
+  · exact hB.ne _ hy (hp.iter_inj i hBy hy (hmid.trans hk.symm))
+  · rw [Function.iterate_succ_apply] at hk
+    exact hG.ne _ hBy (hp.iter_inj i (hp.lt _ hy) hBy (hk.trans hmid.symm))
 
 /-- The black partners of two points of one orbit are in one orbit. -/
 theorem reach_B (hG : Matching N G) (hB : Matching N B) {x y : ℕ} (hx : x < N)
@@ -141,19 +128,15 @@ theorem nc_two_swp_of_reach (hr : v ∈ forwardOrbit (G ∘ B) u) :
   have hp := hG.permOn hB
   have hBu := hB.lt _ hu
   have hBv := hB.lt _ hv
-  have e1 := nc_swp_of_reach hp hu hv huv hr
-  have hp1 := hp.swp hu hv
   have hn1 : u ∉ forwardOrbit (G ∘ B) (B u) := fun h =>
     not_reach_B hG hB hu (hp.reach_symm hBu h)
   have hn2 : v ∉ forwardOrbit (G ∘ B) (B u) := fun h =>
     hn1 (reach_trans h (hp.reach_symm hu hr))
-  have hhit : ¬ Hit (G ∘ B) u v (B u) := not_hit_of_not_reach hn1 hn2
-  have hrB : B v ∈ forwardOrbit (G ∘ B) (B u) := hp.reach_symm hBv (reach_B hG hB hu hr)
-  have hr1 : B v ∈ forwardOrbit (swp (G ∘ B) u v) (B u) :=
-    (iter_swp_of_not_hit_reach hhit).mpr hrB
+  have hrB := hp.reach_symm hBv (reach_B hG hB hu hr)
+  have hr1 := (iter_swp_of_not_hit_reach (not_hit_of_not_reach hn1 hn2)).mpr hrB
   have hne : B u ≠ B v := fun e => huv (hB.inj hu hv e)
-  have e2 := nc_swp_of_reach hp1 hBu hBv hne hr1
-  omega
+  rw [nc_swp_of_reach (hp.swp hu hv) hBu hBv hne hr1,
+    nc_swp_of_reach hp hu hv huv hr]
 
 /-- **A reversal that keeps the number of cycles.** If `u` and `B v` are in one orbit, composing
 with the transpositions `(u v)` and `(B u B v)` merges two orbits and splits the result: the number
@@ -174,19 +157,12 @@ theorem nc_two_swp_of_reach_B (hvu : B v ∈ forwardOrbit (G ∘ B) u) :
     have := reach_B hG hB hu hvu
     rw [hB.inv _ hv] at this
     exact hp.reach_symm hv this
-  have h1 : u ∈ forwardOrbit (swp (G ∘ B) u v) (B v) := by
-    rcases reach_swp_of_reach (u := u) (v := v) (Or.inl hBv_u) with h | h
-    · exact h
-    · exact reach_trans h (hp1.reach_symm hu hr1)
-  have h2 : u ∈ forwardOrbit (swp (G ∘ B) u v) (B u) := by
-    rcases reach_swp_of_reach (u := u) (v := v) (Or.inr hBu_v) with h | h
-    · exact h
-    · exact reach_trans h (hp1.reach_symm hu hr1)
-  have hr2 : B v ∈ forwardOrbit (swp (G ∘ B) u v) (B u) :=
-    reach_trans h2 (hp1.reach_symm hBv h1)
+  have merged {x : ℕ} (h : u ∈ forwardOrbit (G ∘ B) x ∨ v ∈ forwardOrbit (G ∘ B) x) :
+      u ∈ forwardOrbit (swp (G ∘ B) u v) x :=
+    (reach_swp_of_reach h).elim id fun hv' => reach_trans hv' (hp1.reach_symm hu hr1)
+  have hr2 := reach_trans (merged (Or.inr hBu_v)) (hp1.reach_symm hBv (merged (Or.inl hBv_u)))
   have hne : B u ≠ B v := fun e => huv (hB.inj hu hv e)
-  have e2 := nc_swp_of_reach hp1 hBu hBv hne hr2
-  omega
+  exact (nc_swp_of_reach hp1 hBu hBv hne hr2).trans e1.symm
 
 /-- **A reversal that merges two cycles.** If neither `v` nor `B v` is in the orbit of `u`,
 composing with the transpositions `(u v)` and `(B u B v)` merges orbits twice: the number of orbits
@@ -195,31 +171,23 @@ theorem nc_two_swp_of_not_reach (hn : v ∉ forwardOrbit (G ∘ B) u)
     (hnB : B v ∉ forwardOrbit (G ∘ B) u) :
     nc (G ∘ B) N = nc (swp (swp (G ∘ B) u v) (B u) (B v)) N + 2 := by
   have hp := hG.permOn hB
-  have hBu := hB.lt _ hu
-  have hBv := hB.lt _ hv
-  have e1 := nc_swp_of_not_reach hp hu hv hn
   have hp1 := hp.swp hu hv
-  have hn1 : u ∉ forwardOrbit (G ∘ B) (B u) := fun h =>
-    not_reach_B hG hB hu (hp.reach_symm hBu h)
-  have hn2 : v ∉ forwardOrbit (G ∘ B) (B u) := by
-    intro h
-    have := reach_B hG hB hBu h
+  have fromPartner {y : ℕ} (hy : y < N) (h : y ∈ forwardOrbit (G ∘ B) (B u)) :
+      B y ∈ forwardOrbit (G ∘ B) u := by
+    have := reach_B hG hB (hB.lt _ hu) h
     rw [hB.inv _ hu] at this
-    exact hnB (hp.reach_symm hBv this)
-  have hn3 : u ∉ forwardOrbit (G ∘ B) (B v) := fun h => hnB (hp.reach_symm hBv h)
-  have hn4 : v ∉ forwardOrbit (G ∘ B) (B v) := fun h =>
-    not_reach_B hG hB hv (hp.reach_symm hBv h)
-  have hhitu : ¬ Hit (G ∘ B) u v (B u) := not_hit_of_not_reach hn1 hn2
-  have hhitv : ¬ Hit (G ∘ B) u v (B v) := not_hit_of_not_reach hn3 hn4
+    exact hp.reach_symm (hB.lt _ hy) this
+  have hn1 := mt (fromPartner hu) (not_reach_B hG hB hu)
+  have hn2 := mt (fromPartner hv) hnB
   have hnr : B v ∉ forwardOrbit (swp (G ∘ B) u v) (B u) := by
-    rw [iter_swp_of_not_hit_reach hhitu]
+    rw [iter_swp_of_not_hit_reach (not_hit_of_not_reach hn1 hn2)]
     intro h
-    have := reach_B hG hB hBu h
-    rw [hB.inv _ hu, hB.inv _ hv] at this
-    exact hn (hp.reach_symm hv this |> fun h' => h')
-  have hne : B u ≠ B v := fun e => huv (hB.inj hu hv e)
-  have e2 := nc_swp_of_not_reach hp1 hBu hBv hnr
-  omega
+    apply hn
+    simpa only [hB.inv _ hv] using fromPartner (hB.lt _ hv) h
+  -- Undoing the first swap splits the merged orbit of the distinct points `u` and `v`.
+  have e1 := nc_swp_of_reach hp1 hu hv huv (reach_swp_of_not_reach hp hv hn)
+  rw [swp_swp] at e1
+  rw [e1, nc_swp_of_not_reach hp1 (hB.lt _ hu) (hB.lt _ hv) hnr]
 
 end TwoSwaps
 
@@ -264,41 +232,24 @@ theorem even_nc : Even (nc (G ∘ B) N) := by
   classical
   have hp := hG.permOn hB
   unfold nc cls
-  have hcls : ∀ O ∈ (Finset.range N).image (orb (G ∘ B) N), ∃ x < N, O = orb (G ∘ B) N x := by
-    intro O hO
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hO
-    exact ⟨x, Finset.mem_range.mp hx, rfl⟩
   refine even_card_of_involution _ (fun O => O.image B) ?_ ?_ ?_
-  · intro O hO
-    obtain ⟨x, hx, rfl⟩ := hcls O hO
-    rw [image_B_orb hG hB hx]
-    exact Finset.mem_image.mpr ⟨B x, Finset.mem_range.mpr (hB.lt _ hx), rfl⟩
-  · intro O hO
-    obtain ⟨x, hx, rfl⟩ := hcls O hO
-    rw [image_B_orb hG hB hx, image_B_orb hG hB (hB.lt _ hx), hB.inv _ hx]
-  · intro O hO e
-    obtain ⟨x, hx, rfl⟩ := hcls O hO
-    rw [image_B_orb hG hB hx] at e
-    have hmem : B x ∈ orb (G ∘ B) N (B x) := hp.mem_orb_self (hB.lt _ hx)
-    rw [e] at hmem
-    exact not_reach_B hG hB hx (mem_orb.mp hmem).2
+  all_goals
+    rw [Finset.forall_mem_image]
+    intro x hx
+    have hxN := Finset.mem_range.mp hx
+    rw [image_B_orb hG hB hxN]
+  · exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr (hB.lt _ hxN))
+  · rw [image_B_orb hG hB (hB.lt _ hxN), hB.inv _ hxN]
+  · exact fun e => not_reach_B hG hB hxN ((hp.orb_eq_iff hxN (hB.lt _ hxN)).mp e.symm)
 
 /-- The number of fixed points is even: the black partner of a fixed point is one. -/
 theorem even_fix : Even (fixPts (G ∘ B) N).card := by
-  classical
-  refine even_card_of_involution _ B ?_ ?_ ?_
-  · intro x hx
-    obtain ⟨hxN, hfx⟩ := mem_fixPts_comp.mp hx
-    refine mem_fixPts_comp.mpr ⟨hB.lt _ hxN, ?_⟩
-    have h1 : G x = B x := by
-      have := congrArg G hfx
-      rw [hG.inv _ (hB.lt _ hxN)] at this
-      exact this.symm
-    rw [hB.inv _ hxN, h1]
-  · intro x hx
-    exact hB.inv _ (mem_fixPts_comp.mp hx).1
-  · intro x hx
-    exact hB.ne _ (mem_fixPts_comp.mp hx).1
+  refine even_card_of_involution _ B ?_ (fun x hx => hB.inv x (mem_fixPts_comp.mp hx).1)
+    (fun x hx => hB.ne x (mem_fixPts_comp.mp hx).1)
+  intro x hx
+  obtain ⟨hxN, hfx⟩ := mem_fixPts_comp.mp hx
+  refine mem_fixPts_comp.mpr ⟨hB.lt _ hxN, ?_⟩
+  simpa only [Function.comp_apply, hfx] using sigma_B_sigma hG hB hxN
 
 end Parity
 
