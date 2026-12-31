@@ -6,15 +6,6 @@ Every locally compact group with Kazhdan's property (T) is compactly generated; 
 
 **Proof idea.** The direct sum of the quasi-regular representations $\ell^2(G / H)$ over the open compactly generated subgroups $H \le G$ almost has invariant vectors. Property (T) gives a nonzero invariant vector, which lies in some $\ell^2(G / H)$; this forces $G / H$ to be finite, so $G$ is compactly generated.
 
-## Depends on
-
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-
-## Proof depends on
-
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-
 ## Sources
 
 - Bachir Bekka, Pierre de la Harpe, and Alain Valette, *Kazhdan's Property (T)*, New Mathematical Monographs 11, Cambridge University Press, 2008, [DOI 10.1017/CBO9780511542749](https://doi.org/10.1017/CBO9780511542749), Chapter 1, Theorem 1.3.1.
