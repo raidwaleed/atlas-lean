@@ -9,7 +9,7 @@ $$
 
 Here $L_n$ are the Virasoro operators on the covariant Fock space $\mathcal F(p)$, and the sum consists of finite sums. The [DDF isometry](ddf-isometry.md) identifies the quotient by these null vectors with the transverse space.
 
-This is a consistency condition within the bosonic string model. The [subcritical theorem](subcritical-open-string-no-ghost-theorem.md) and the ghosts at [level two](level-two-open-string-ghost.md) and [level one](level-one-open-string-ghost.md) concern other dimensions or intercepts.
+This is a consistency condition within the bosonic string model. The [subcritical theorem](restriction-of-critical-positivity-to-all-subcritical-physical-levels.md) and the ghosts at [level two](level-two-open-string-ghost.md) and [level one](level-one-open-string-ghost.md) concern other dimensions or intercepts.
 
 ## Depends on
 
