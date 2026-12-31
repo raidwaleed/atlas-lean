@@ -15,3 +15,4 @@ Decision problems for models of concurrent programs: asynchronous programs with 
 - [Channel-control gadgets for the update-fair TSO construction](tso-channel-control-gadgets.md)
 - [The normal message-rotation path in the TSO channel simulation](tso-channel-rotation-path.md)
 - [The guarded first process in the process-fair TSO construction](tso-receive-rotation-guard.md)
+- [Channel runs from an empty channel are simulated by TSO executions](tso-channel-simulation-completeness.md)
