@@ -3,6 +3,8 @@
 These pages characterize zero Sobolev boundary values using whole-space representatives and exterior ball averages, and describe when deleting a null set leaves the zero-boundary space unchanged.
 
 - [Quasicontinuous extension criterion on an open set](quasicontinuous-extension-criterion-on-an-open-set.md)
+- [Zero boundary values give a quasicontinuous extension vanishing outside the open set](zero-boundary-values-give-a-quasicontinuous-extension.md)
+- [A quasicontinuous extension vanishing quasieverywhere outside the open set gives zero boundary values](quasicontinuous-extension-vanishing-outside-gives-zero-boundary-values.md)
 - [Continuous extension criterion above the dimension](continuous-extension-criterion-above-the-dimension.md)
 - [Exterior ball averages characterize the zero-extension subspace](exterior-ball-average-criterion-for-zero-extensions.md)
 - [Capacity-zero removability for zero boundary values](capacity-zero-removability-for-zero-boundary-values.md)
