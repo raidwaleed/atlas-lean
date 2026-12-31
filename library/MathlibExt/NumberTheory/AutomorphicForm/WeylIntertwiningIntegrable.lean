@@ -868,9 +868,6 @@ private theorem valued_ne_zero_of_unit (y : (𝔸f)ˣ) (v : HOS) : Valued.v ((y 
   rw [fa_mul_apply, map_mul, h, zero_mul] at h1
   exact zero_ne_one h1
 
-private theorem apply_ne_zero_of_unit (y : (𝔸f)ˣ) (v : HOS) : (y : 𝔸f) v ≠ 0 := fun h =>
-  valued_ne_zero_of_unit F y v (by rw [h, map_zero])
-
 private theorem mem_dilate_iff (y : (𝔸f)ˣ) (t : 𝔸f) : t ∈ dilate F y ↔ ∀ v,
     Valued.v (t v) ≤ Valued.v ((y : 𝔸f) v) := by
   rw [← SetLike.mem_coe, coe_dilate, Set.mem_smul_set]

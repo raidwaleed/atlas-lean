@@ -249,10 +249,6 @@ private theorem smoothedExpSum_sq_le (W : Finset ℝ) {H B : ℝ} (hH : 0 < H) (
         gcongr
         exact integral_symBump_le hH hB u
 
-private theorem hasCompactSupport_smoothedExpSum (W : Finset ℝ) {H B : ℝ} (hH : 0 < H)
-    (hB : 0 < B) : HasCompactSupport (smoothedExpSum W H B) :=
-  HasCompactSupport.intro isCompact_Icc fun _ hu => smoothedExpSum_eq_zero W hH hB hu
-
 -- The function $\psi_{[1/4,4]}(v) |R(v)|^2$.
 private theorem continuous_bump_expSum (W : Finset ℝ) :
     Continuous fun v => radialBump (1 / 4) 4 v * ‖expSum W v‖ ^ 2 := by
