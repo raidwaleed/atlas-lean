@@ -109,9 +109,10 @@ private theorem complex_pow {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
   simpa only [RingHom.mapMatrix_apply, he] using h.symm
 
 private theorem geometric_bound {E : Type*} [NormedRing E] [NormedAlgebra ℂ E]
-    [CompleteSpace E] (a : E) (r : ℝ) (hr : 0 < r)
+    [CompleteSpace E] (a : E) (r : ℝ)
     (hρ : spectralRadius ℂ a < ENNReal.ofReal r) :
     ∃ M : ℝ, 0 < M ∧ ∀ k : ℕ, ‖a ^ k‖ ≤ M * r ^ k := by
+  have hr : 0 < r := ENNReal.ofReal_pos.mp (lt_of_le_of_lt bot_le hρ)
   have hev :=
     (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius a).eventually_lt_const hρ
   have hev' : ∀ᶠ k : ℕ in atTop, ‖a ^ k‖ ≤ r ^ k := by
@@ -143,7 +144,7 @@ private theorem geometric_bound {E : Type*} [NormedRing E] [NormedAlgebra ℂ E]
 open scoped Matrix.Norms.Operator in
 private theorem prescribed_bound {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
     [Fintype n] [DecidableEq n] (A : Matrix n n 𝕜)
-    (p : Seminorm ℝ (Matrix n n 𝕜)) (r : ℝ) (hr : 0 < r)
+    (p : Seminorm ℝ (Matrix n n 𝕜)) (r : ℝ) (hr : 0 ≤ r)
     (he : ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toLin' (A.map (RCLike.map 𝕜 ℂ))) μ →
       ‖μ‖ < r) :
@@ -159,14 +160,14 @@ private theorem prescribed_bound {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
     let : Nonempty n := hn
     let B := A.map (RCLike.map 𝕜 ℂ)
     have hρ : spectralRadius ℂ B < ENNReal.ofReal r := by
-      have h := spectrum.spectralRadius_lt_of_forall_lt B (r := ⟨r, hr.le⟩) (by
+      have h := spectrum.spectralRadius_lt_of_forall_lt B (r := ⟨r, hr⟩) (by
         intro μ hμ
         have hμ' : Module.End.HasEigenvalue B.toLin' μ :=
           Module.End.HasEigenvalue.of_mem_spectrum (by simpa using hμ)
         exact_mod_cast he μ hμ')
       convert h using 1
-      exact ENNReal.ofReal_eq_coe_nnreal hr.le
-    obtain ⟨M, hM, hbound⟩ := geometric_bound B r hr hρ
+      exact ENNReal.ofReal_eq_coe_nnreal hr
+    obtain ⟨M, hM, hbound⟩ := geometric_bound B r hρ
     obtain ⟨C, hC, hcomp⟩ := seminorm_upper (p.comp (retractMatrices 𝕜 n))
     refine ⟨C * M, mul_pos hC hM, fun k => ?_⟩
     have hrecover : retractMatrices 𝕜 n (B ^ k) = A ^ k := by
@@ -198,14 +199,16 @@ private theorem eigen_rate {n : Type*} [Finite n] (f : Module.End ℂ (n → ℂ
   exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
     ⟨μ, f.finite_spectrum.mem_toFinset.mpr hμ.mem_spectrum, rfl⟩)
 
-private theorem matrix_trajectory_limit {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
+private theorem matrix_trajectory_limit {𝕜 : Type*} [Semiring 𝕜] [TopologicalSpace 𝕜]
+    [IsTopologicalSemiring 𝕜] {n : Type*}
     [Fintype n] (B : ℕ → Matrix n n 𝕜)
     (hB : Tendsto B atTop (𝓝 0)) (x : n → 𝕜) :
     Tendsto (fun k => (B k).mulVec x) atTop (𝓝 0) := by
   simpa [Function.comp_def] using
     ((continuous_id.matrix_mulVec continuous_const).tendsto 0).comp hB
 
-private theorem powers_limit_of_trajectories {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
+private theorem powers_limit_of_trajectories {𝕜 : Type*} [Semiring 𝕜] [TopologicalSpace 𝕜]
+    {n : Type*}
     [Fintype n] [DecidableEq n] (A : Matrix n n 𝕜)
     (ht : ∀ x : n → 𝕜, Tendsto (fun k => (A ^ k).mulVec x) atTop (𝓝 0)) :
     Tendsto (fun k : ℕ => A ^ k) atTop (𝓝 0) := by
@@ -221,10 +224,10 @@ open scoped Matrix.Norms.Elementwise in
 private theorem powers_limit_of_bound {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
     [Fintype n] [DecidableEq n] (A : Matrix n n 𝕜)
     (p : Seminorm ℝ (Matrix n n 𝕜)) (hp : ∀ B, p B = 0 → B = 0)
-    (hb : ∃ M r : ℝ, 0 < M ∧ 0 ≤ r ∧ r < 1 ∧
+    (hb : ∃ M r : ℝ, 0 ≤ r ∧ r < 1 ∧
       ∀ k : ℕ, p (A ^ k) ≤ M * r ^ k) :
     Tendsto (fun k : ℕ => A ^ k) atTop (𝓝 0) := by
-  obtain ⟨M, r, _, hr0, hr1, hbound⟩ := hb
+  obtain ⟨M, r, hr0, hr1, hbound⟩ := hb
   obtain ⟨C, hC, hcomp⟩ := seminorm_lower p hp
   have hp0 : Tendsto (fun k : ℕ => p (A ^ k)) atTop (𝓝 0) := by
     apply squeeze_zero (fun k => apply_nonneg p _) hbound
@@ -261,7 +264,7 @@ private theorem schur_of_powers_limit {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
       zero_div] using hnorm
   exact (abs_of_nonneg (norm_nonneg μ)) ▸ tendsto_pow_atTop_nhds_zero_iff.mp htμ
 
-private theorem recurrence_orbit {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
+private theorem recurrence_orbit {𝕜 : Type*} [Semiring 𝕜] {n : Type*}
     [Fintype n] [DecidableEq n] (A : Matrix n n 𝕜) (ξ : ℕ → n → 𝕜)
     (hξ : ∀ k : ℕ, ξ (k + 1) = A.mulVec (ξ k)) (k : ℕ) :
     ξ k = (A ^ k).mulVec (ξ 0) := by
@@ -326,16 +329,18 @@ public theorem exponential_stability_linear_difference_equations
       ∃ M : ℝ, 0 < M ∧ ∀ k : ℕ, p (A ^ k) ≤ M * r ^ k)
   have forward (q : Seminorm ℝ (Matrix n n 𝕜)) (hS : S) : E q := by
     obtain ⟨r, hr, hr1, he⟩ := eigen_rate f hS
-    obtain ⟨M, hM, hb⟩ := prescribed_bound A q r hr he
+    obtain ⟨M, hM, hb⟩ := prescribed_bound A q r hr.le he
     exact ⟨M, r, hM, hr.le, hr1, hb⟩
   have backward (q : Seminorm ℝ (Matrix n n 𝕜))
       (hq : ∀ B : Matrix n n 𝕜, q B = 0 → B = 0) (hE : E q) : S :=
-    schur_of_powers_limit A (powers_limit_of_bound A q hq hE)
+    schur_of_powers_limit A (powers_limit_of_bound A q hq
+      (let ⟨M, r, _, h⟩ := hE; ⟨M, r, h⟩))
   have from_trajectories (hT : T) : S :=
     schur_of_powers_limit A (powers_limit_of_trajectories A hT)
   refine ⟨⟨forward p, backward p hp⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩
   · intro hE x
-    exact matrix_trajectory_limit _ (powers_limit_of_bound A p hp hE) x
+    exact matrix_trajectory_limit _ (powers_limit_of_bound A p hp
+      (let ⟨M, r, _, h⟩ := hE; ⟨M, r, h⟩)) x
   · intro hT
     exact forward p (from_trajectories hT)
   · intro hT ξ hξ
@@ -351,6 +356,6 @@ public theorem exponential_stability_linear_difference_equations
     exact ⟨fun hE => forward q (backward p hp hE),
       fun hE => forward p (backward q hq hE)⟩
   · intro _ r hr _ he
-    exact prescribed_bound A p r hr he
+    exact prescribed_bound A p r hr.le he
 
 end MathlibExt.Analysis.ExponentialStabilityLinearDifferenceEquations

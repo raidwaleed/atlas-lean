@@ -114,15 +114,22 @@ private noncomputable def partGram {ι : Type*} [Fintype ι] {m : ℕ} (u : ι �
 private noncomputable def upperFactor (δ : ℝ) : ℝ := (1 / Real.sqrt 2 + Real.sqrt δ) ^ 2
 
 private lemma split_parseval {ι : Type*} [Fintype ι] {m : ℕ} (u : ι → Fin m → ℂ)
-    (δ : ℝ) (hδ : 0 ≤ δ) (hs : ∑ i, outer (u i) = 1) (hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ δ) :
+    (δ : ℝ) (hs : ∑ i, outer (u i) = 1) (hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ δ) :
     ∃ c : ι → Fin 2, ∀ j, (1 - upperFactor δ) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤
       partGram u c j ∧ partGram u c j ≤ upperFactor δ • (1 : Matrix (Fin m) (Fin m) ℂ) := by
   obtain ⟨c, hc⟩ := exists_frame_partition_of_finiteMSS finiteMSSBound (r := 2) (by decide)
-    u δ hδ hs hu
+    u (max δ 0) (le_max_right _ _) hs (fun i ↦ (hu i).trans (le_max_left _ _))
+  have hsq : Real.sqrt (max δ 0) = Real.sqrt δ := by
+    rcases le_total 0 δ with h | h
+    · rw [max_eq_left h]
+    · rw [max_eq_right h, Real.sqrt_zero, Real.sqrt_eq_zero'.mpr h]
   have hup (j : Fin 2) : partGram u c j ≤ upperFactor δ • (1 : Matrix (Fin m) (Fin m) ℂ) := by
     have hpos : 0 ≤ partGram u c j :=
       Finset.sum_nonneg fun i _ ↦ (Matrix.posSemidef_vecMulVec_self_star (u i)).nonneg
-    have hn : ‖partGram u c j‖ ≤ upperFactor δ := hc j
+    have hn : ‖partGram u c j‖ ≤ upperFactor δ := by
+      have h := hc j
+      rw [hsq] at h
+      exact h
     simpa only [Algebra.algebraMap_eq_smul_one] using
       (IsSelfAdjoint.le_algebraMap_norm_self _ (IsSelfAdjoint.of_nonneg hpos)).trans
         (algebraMap_mono (Matrix (Fin m) (Fin m) ℂ) hn)
@@ -158,7 +165,7 @@ private lemma gram_conjugate {ι : Type*} {m : ℕ} (u : ι → Fin m → ℂ) (
   simp only [outer_conjugate, Finset.mul_sum, Finset.sum_mul]
 
 private lemma split_positive {ι : Type*} [Fintype ι] {m : ℕ} (u : ι → Fin m → ℂ)
-    (G : Matrix (Fin m) (Fin m) ℂ) (a δ : ℝ) (ha : 0 < a) (hδ : 0 ≤ δ)
+    (G : Matrix (Fin m) (Fin m) ℂ) (a δ : ℝ) (ha : 0 < a)
     (hs : ∑ i, outer (u i) = G) (hlo : a • (1 : Matrix (Fin m) (Fin m) ℂ) ≤ G)
     (hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ δ) :
     ∃ c : ι → Fin 2, ∀ j, (1 - upperFactor (δ / a)) • G ≤ partGram u c j ∧
@@ -195,7 +202,7 @@ private lemma split_positive {ι : Type*} [Fintype ι] {m : ℕ} (u : ι → Fin
     exact (show a * ∑ k, ‖v i k‖ ^ 2 ≤ ∑ k, ‖u i k‖ ^ 2 by
       simpa only [Complex.real_smul, ← Complex.ofReal_mul, Complex.ofReal_re] using
         hle).trans (hu i)
-  obtain ⟨c, hc⟩ := split_parseval v (δ / a) (div_nonneg hδ ha.le) hv hvbound
+  obtain ⟨c, hc⟩ := split_parseval v (δ / a) hv hvbound
   have hpart (j : Fin 2) : P * partGram v c j * P = partGram u c j := by
     calc
       _ = P * partGram v c j * Pᴴ := by rw [hP.isHermitian.eq]
@@ -211,7 +218,7 @@ private lemma split_positive {ι : Type*} [Fintype ι] {m : ℕ} (u : ι → Fin
   · simpa only [hscalar, hpart] using
       hP.isHermitian.isSelfAdjoint.conjugate_le_conjugate (hc j).2
 
-private lemma one_step_constants {t : ℝ} (ht : 0 ≤ t) (hsmall : t ≤ 1 / 128) :
+private lemma one_step_constants {t : ℝ} (ht : 0 ≤ t) (hsmall : t ≤ 3 / 256) :
     let U := upperFactor (t ^ 2 / (1 - 64 * t))
     0 ≤ 1 - U ∧ 1 - 64 * (Real.sqrt 2 * t) ≤ 2 * (1 - U) * (1 - 64 * t) ∧
       2 * U * (1 + 64 * t) ≤ 1 + 64 * (Real.sqrt 2 * t) := by
@@ -237,30 +244,43 @@ private lemma one_step_constants {t : ℝ} (ht : 0 ≤ t) (hsmall : t ≤ 1 / 12
   · have h := mul_le_mul_of_nonneg_right (sub_le_sub_left hU 1) hl.le
     nlinarith [mul_le_mul_of_nonneg_right h5 ht, sq_nonneg t]
   · have h := mul_le_mul_of_nonneg_right hU (show 0 ≤ 1 + 64 * t by linarith)
-    nlinarith [mul_le_mul_of_nonneg_right h5 ht,
-      mul_nonneg ht (show 0 ≤ 1 - 128 * t by linarith)]
+    have h141 : (141 / 100 : ℝ) ≤ Real.sqrt 2 := by
+      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+    nlinarith [mul_le_mul_of_nonneg_right h141 ht,
+      mul_nonneg ht (show 0 ≤ 3 - 256 * t by linarith)]
 
 private lemma select_terminal {ι : Type*} [Fintype ι] {m : ℕ} (u : ι → Fin m → ℂ)
-    (s t δ : ℝ) (hs : 0 < s) (ht : 0 < t) (hsmall : t ≤ 1 / 128)
+    (s t δ : ℝ) (hsmall : t ≤ 1 / 128)
     (hterminal : 1 / 256 ≤ t) (hδ : δ = s * t ^ 2)
     (hlo : (s * (1 - 64 * t)) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i, outer (u i))
     (hhi : (∑ i, outer (u i)) ≤ (s * (1 + 64 * t)) • (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ J : Finset ι, (δ / 2) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i ∈ J, outer (u i) ∧
       (∑ i ∈ J, outer (u i)) ≤ (131072 * δ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
+  have ht : 0 < t := by linarith
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact ⟨∅, le_of_eq (Subsingleton.elim _ _), le_of_eq (Subsingleton.elim _ _)⟩
+  have hs : 0 ≤ s := by
+    have hpsd : (0 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i, outer (u i) :=
+      Finset.sum_nonneg fun i _ ↦ (Matrix.posSemidef_vecMulVec_self_star (u i)).nonneg
+    have hd := (Matrix.le_iff.mp (hpsd.trans hhi)).diag_nonneg (i := ⟨0, hm⟩)
+    simp only [sub_zero, Matrix.smul_apply, Matrix.one_apply_eq, Complex.real_smul,
+      mul_one] at hd
+    have hd' : 0 ≤ s * (1 + 64 * t) := by exact_mod_cast hd
+    exact nonneg_of_mul_nonneg_left hd' (by linarith)
   have hl' : t ^ 2 / 2 ≤ 1 - 64 * t := by
     nlinarith [mul_nonneg ht.le (show 0 ≤ 1 - t by linarith)]
   have hu' : 1 + 64 * t ≤ 131072 * t ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hterminal) (show 0 ≤ t + 1 / 256 by linarith)]
   have hl'' : δ / 2 ≤ s * (1 - 64 * t) := by
-    simpa only [hδ, mul_div_assoc] using mul_le_mul_of_nonneg_left hl' hs.le
+    simpa only [hδ, mul_div_assoc] using mul_le_mul_of_nonneg_left hl' hs
   have hu'' : s * (1 + 64 * t) ≤ 131072 * δ := by
     rw [hδ, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left hu' hs.le
+    exact mul_le_mul_of_nonneg_left hu' hs
   exact ⟨Finset.univ, (smul_le_smul_of_nonneg_right hl'' zero_le_one).trans hlo,
     hhi.trans (smul_le_smul_of_nonneg_right hu'' zero_le_one)⟩
 
 private lemma select_aux {ι : Type*} [Fintype ι] {m : ℕ} (n : ℕ) (u : ι → Fin m → ℂ)
-    (s t δ : ℝ) (hs : 0 < s) (ht : 0 < t) (hsmall : t ≤ 1 / 128)
+    (s t δ : ℝ) (hsmall : t ≤ 1 / 128)
     (hstop : 1 / 256 ≤ Real.sqrt 2 ^ n * t) (hδ : δ = s * t ^ 2)
     (hlo : (s * (1 - 64 * t)) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i, outer (u i))
     (hhi : (∑ i, outer (u i)) ≤ (s * (1 + 64 * t)) • (1 : Matrix (Fin m) (Fin m) ℂ))
@@ -268,11 +288,25 @@ private lemma select_aux {ι : Type*} [Fintype ι] {m : ℕ} (n : ℕ) (u : ι �
     ∃ J : Finset ι, (δ / 2) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i ∈ J, outer (u i) ∧
       (∑ i ∈ J, outer (u i)) ≤ (131072 * δ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
   classical
+  have ht : 0 < t := pos_of_mul_pos_right (by linarith : 0 < Real.sqrt 2 ^ n * t) (by positivity)
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact ⟨∅, le_of_eq (Subsingleton.elim _ _), le_of_eq (Subsingleton.elim _ _)⟩
+  rcases le_or_gt s 0 with hs0 | hs
+  · have hs' : 0 ≤ s := by
+      have hpsd : (0 : Matrix (Fin m) (Fin m) ℂ) ≤ ∑ i, outer (u i) :=
+        Finset.sum_nonneg fun i _ ↦ (Matrix.posSemidef_vecMulVec_self_star (u i)).nonneg
+      have hd := (Matrix.le_iff.mp (hpsd.trans hhi)).diag_nonneg (i := ⟨0, hm⟩)
+      simp only [sub_zero, Matrix.smul_apply, Matrix.one_apply_eq, Complex.real_smul,
+        mul_one] at hd
+      have hd' : 0 ≤ s * (1 + 64 * t) := by exact_mod_cast hd
+      exact nonneg_of_mul_nonneg_left hd' (by linarith)
+    have hsz : s = 0 := le_antisymm hs0 hs'
+    exact ⟨∅, by simp [hδ, hsz], by simp [hδ, hsz]⟩
   induction n generalizing u s t with
-  | zero => exact select_terminal u s t δ hs ht hsmall (by simpa using hstop) hδ hlo hhi
+  | zero => exact select_terminal u s t δ hsmall (by simpa using hstop) hδ hlo hhi
   | succ n ih =>
     by_cases hd : 1 / 256 ≤ t
-    · exact select_terminal u s t δ hs ht hsmall hd hδ hlo hhi
+    · exact select_terminal u s t δ hsmall hd hδ hlo hhi
     let G := ∑ i, outer (u i)
     let a := s * (1 - 64 * t)
     have ha : 0 < a := mul_pos hs (by linarith)
@@ -281,8 +315,8 @@ private lemma select_aux {ι : Type*} [Fintype ι] {m : ℕ} (n : ℕ) (u : ι �
     let U := upperFactor (δ / a)
     have hconst : 0 ≤ 1 - U ∧ 1 - 64 * (Real.sqrt 2 * t) ≤ 2 * (1 - U) * (1 - 64 * t) ∧
         2 * U * (1 + 64 * t) ≤ 1 + 64 * (Real.sqrt 2 * t) := by
-      simpa only [U, heq] using one_step_constants ht.le hsmall
-    have hsplit := split_positive u G a δ ha (by rw [hδ]; positivity) rfl hlo hu
+      simpa only [U, heq] using one_step_constants ht.le (hsmall.trans (by norm_num))
+    have hsplit := split_positive u G a δ ha rfl hlo hu
     obtain ⟨c, hc⟩ := hsplit
     let w (i : ι) := if c i = 0 then u i else 0
     have hmask (S : Finset ι) : (∑ i ∈ S, outer (w i)) =
@@ -322,15 +356,18 @@ private lemma select_aux {ι : Type*} [Fintype ι] {m : ℕ} (n : ℕ) (u : ι �
       by_cases h : c i = 0
       · simpa [w, h] using hu i
       · simpa [w, h, hδ] using (mul_nonneg hs.le (sq_nonneg t))
-    obtain ⟨J, hJl, hJu⟩ := ih w (s / 2) (Real.sqrt 2 * t) (by positivity) (by positivity)
-      hsmall' hstop' hδ' hwlo hwhi hwenergy
+    obtain ⟨J, hJl, hJu⟩ := ih w (s / 2) (Real.sqrt 2 * t)
+      hsmall' hstop' hδ' hwlo hwhi hwenergy (by positivity) (by positivity)
     exact ⟨_, hmask J ▸ hJl, hmask J ▸ hJu⟩
 
-private lemma select_fourier {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) :
+private lemma select_fourier {m N : ℕ} (e : Fin m ↪ Fin N) :
     let δ := (m : ℝ) / N
     ∃ J : Finset (Fin N), (δ / 2) • (1 : Matrix (Fin m) (Fin m) ℂ) ≤
       ∑ j ∈ J, outer (fourierColumn e j) ∧ (∑ j ∈ J, outer (fourierColumn e j)) ≤
         (131072 * δ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · intro δ
+    exact ⟨∅, le_of_eq (Subsingleton.elim _ _), le_of_eq (Subsingleton.elim _ _)⟩
   let δ := (m : ℝ) / N
   have hmn : m ≤ N := by simpa using Fintype.card_le_of_injective e e.injective
   have hN : 0 < N := hm.trans_le hmn
@@ -352,7 +389,7 @@ private lemma select_fourier {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) :
       nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
     obtain ⟨k, hk⟩ := (tendsto_pow_atTop_atTop_of_one_lt hroot).eventually_gt_atTop
       ((1 / 256) / t) |>.exists
-    apply select_aux k (fourierColumn e) 1 t δ zero_lt_one ht (by linarith)
+    apply select_aux k (fourierColumn e) 1 t δ (by linarith)
       ((div_lt_iff₀ ht).1 hk).le
       (by simpa only [one_mul] using hss.symm)
     · rw [one_mul, fourier_parseval]
@@ -411,11 +448,13 @@ private lemma poly_eq {m N : ℕ} (e : Fin m ↪ Fin N) (j : Fin N) (x : Fin m �
   simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_natCast]
   ring
 
-private lemma select_polynomials {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) :
+private lemma select_polynomials {m N : ℕ} (e : Fin m ↪ Fin N) :
     ∃ J : Finset (Fin N), ∀ x : Fin m → ℂ,
       (m / 2 : ℝ) * ∑ k, ‖x k‖ ^ 2 ≤ ∑ j ∈ J, ‖poly e j x‖ ^ 2 ∧
       (∑ j ∈ J, ‖poly e j x‖ ^ 2) ≤ (131072 * m : ℝ) * ∑ k, ‖x k‖ ^ 2 := by
-  obtain ⟨J, hl, hr⟩ := select_fourier hm e
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact ⟨∅, fun x ↦ by simp⟩
+  obtain ⟨J, hl, hr⟩ := select_fourier e
   refine ⟨J, fun x ↦ ?_⟩
   have hl' := (Matrix.le_iff.mp hl).dotProduct_mulVec_nonneg x
   have hr' := (Matrix.le_iff.mp hr).dotProduct_mulVec_nonneg x
@@ -504,12 +543,12 @@ private lemma cell_coeff {m N : ℕ} (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0 < h
   rw [cell_phase hh]
   ring
 
-private lemma grid_bounds {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0 < h)
+private lemma grid_bounds {m N : ℕ} (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0 < h)
     (a : ℝ) : ∃ J : Finset (Fin N), ∀ f : ℝ → ℂ, Continuous f →
     let E := ∫ t in (0 : ℝ)..h, ∑ k, ‖f (t + (a + (e k).val * h))‖ ^ 2
     let D := ∑ j ∈ J, ∑' q : ℤ, ‖cellIntegral e a h f (freq h j q)‖ ^ 2
     (m * h / 2 : ℝ) * E ≤ D ∧ D ≤ (131072 * m * h : ℝ) * E := by
-  obtain ⟨J, hJ⟩ := select_polynomials hm e
+  obtain ⟨J, hJ⟩ := select_polynomials e
   refine ⟨J, fun f hf ↦ ?_⟩
   let x (t : ℝ) (k : Fin m) := f (t + (a + (e k).val * h))
   let P (j : Fin N) (t : ℝ) := ‖poly e j (x t)‖ ^ 2
@@ -545,8 +584,14 @@ private lemma grid_bounds {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) {h : �
 private def gridCell {m N : ℕ} (e : Fin m ↪ Fin N) (a h : ℝ) (k : Fin m) : Set ℝ :=
   Ioc (a + (e k).val * h) (a + (e k).val * h + h)
 
-private lemma disjoint_cells {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ) {h : ℝ} (hh : 0 < h) :
+private lemma disjoint_cells {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ) {h : ℝ} :
     Pairwise (fun i j ↦ Disjoint (gridCell e a h i) (gridCell e a h j)) := by
+  rcases le_or_gt h 0 with hle | hh
+  · intro i j _
+    refine Set.disjoint_left.mpr fun t hti _ ↦ ?_
+    have h1 := hti.1
+    have h2 := hti.2
+    linarith
   have hlt {i j : Fin m} (hij : (e i).val < (e j).val) :
       Disjoint (gridCell e a h i) (gridCell e a h j) := by
     have hg : ((e i).val : ℝ) + 1 ≤ (e j).val := by exact_mod_cast hij
@@ -564,7 +609,7 @@ private lemma integral_grid {m N : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
     (∫ t in ⋃ k, gridCell e a h k, g t) = ∑ k, ∫ t in (0 : ℝ)..h, g (t + (a + (e k).val * h)) := by
   rw [integral_iUnion_fintype
     (fun k ↦ (show MeasurableSet (gridCell e a h k) from measurableSet_Ioc))
-    (disjoint_cells e a hh)
+    (disjoint_cells e a)
     (fun k ↦ (hg.integrableOn_Icc).mono_set Ioc_subset_Icc_self)]
   apply Finset.sum_congr rfl
   intro k _
@@ -573,14 +618,22 @@ private lemma integral_grid {m N : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
     a + (e k).val * h ≤ h + (a + (e k).val * h)), gridCell]
   rw [add_comm h]
 
-private lemma bounds_on_grid {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) (a : ℝ)
-    {h : ℝ} (hh : 0 < h) :
+private lemma bounds_on_grid {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ)
+    {h : ℝ} :
     ∃ J : Finset (Fin N), ∀ f : ℝ → ℂ, Continuous f →
       let S := ⋃ k, gridCell e a h k
       let E := ∫ t in S, ‖f t‖ ^ 2
       let D := ∑ j ∈ J, ∑' q : ℤ, ‖∫ t in S, f t * wave (-(freq h j q * t))‖ ^ 2
       (m * h / 2 : ℝ) * E ≤ D ∧ D ≤ (131072 * m * h : ℝ) * E := by
-  obtain ⟨J, hJ⟩ := grid_bounds hm e hh a
+  rcases le_or_gt h 0 with hle | hh
+  · have hS : (⋃ k, gridCell e a h k) = ∅ := by
+      ext t
+      simp only [gridCell, Set.mem_iUnion, Set.mem_Ioc, Set.mem_empty_iff_false, iff_false,
+        not_exists, not_and, not_le]
+      intro k h1
+      linarith
+    exact ⟨∅, fun f _ ↦ by simp [hS]⟩
+  obtain ⟨J, hJ⟩ := grid_bounds e hh a
   refine ⟨J, fun f hf ↦ ?_⟩
   have hE := integral_grid e a hh (fun t ↦ ‖f t‖ ^ 2) (by fun_prop)
   rw [← intervalIntegral.integral_finsetSum (fun k _ ↦
@@ -775,9 +828,17 @@ private lemma cover_compact {K A : Set ℝ} (hK : IsCompact K) (hne : K.Nonempty
     change a + (e k).val * h < v ∧ v ≤ a + (e k).val * h + h at hvC
     constructor <;> linarith [hk.1, hk.2, hvC.1, hvC.2]
 
-private lemma grid_summable {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ) {h : ℝ} (hh : 0 < h)
+private lemma grid_summable {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ) {h : ℝ}
     (f : ℝ → ℂ) (hf : Continuous f) (j : Fin N) :
     Summable (fun q : ℤ ↦ ‖∫ t in ⋃ k, gridCell e a h k, f t * wave (-(freq h j q * t))‖ ^ 2) := by
+  rcases le_or_gt h 0 with hle | hh
+  · have hS : (⋃ k, gridCell e a h k) = ∅ := by
+      ext t
+      simp only [gridCell, Set.mem_iUnion, Set.mem_Ioc, Set.mem_empty_iff_false, iff_false,
+        not_exists, not_and, not_le]
+      intro k h1
+      linarith
+    simp [hS]
   have he (ξ : ℝ) : (∫ t in ⋃ k, gridCell e a h k, f t * wave (-(ξ * t))) =
       cellIntegral e a h f ξ := integral_grid e a hh _ (by unfold wave; fun_prop)
   simpa only [he, cell_coeff e hh a f hf, norm_mul, norm_wave, one_mul, Complex.norm_real,
@@ -797,8 +858,8 @@ private lemma finite_samples_le {N : ℕ} (J : Finset (Fin N)) (u : Fin N → �
     _ = ∑ j ∈ J, ∑ q ∈ Q, u j q := Finset.sum_product _ _ _
     _ ≤ _ := Finset.sum_le_sum fun j _ ↦ (hu j).sum_le_tsum Q (fun q _ ↦ hn j q)
 
-private lemma window_bound {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) (a : ℝ)
-    {h : ℝ} (hh : 0 < h) : ∃ J : Finset (Fin N),
+private lemma window_bound {m N : ℕ} (e : Fin m ↪ Fin N) (a : ℝ)
+    {h : ℝ} : ∃ J : Finset (Fin N),
       let S := ⋃ k, gridCell e a h k
       (∀ f : ℝ → ℂ, Continuous f →
         let D := ∑ j ∈ J, ∑' q : ℤ, ‖∫ t in S, f t * wave (-(freq h j q * t))‖ ^ 2
@@ -809,7 +870,18 @@ private lemma window_bound {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) (a : �
         ∀ x : ℝ, ∀ T : Finset (Fin N × ℤ),
           (∀ p ∈ T, p.1 ∈ J ∧ freq h p.1 p.2 ∈ Icc x (x + 1)) →
           T.card * c ^ 2 ≤ (131072 * m * h : ℝ) * ∫ t in S, ‖g t‖ ^ 2 := by
-  obtain ⟨J, hJ⟩ := bounds_on_grid hm e a hh
+  rcases le_or_gt h 0 with hle | hh
+  · have hS : (⋃ k, gridCell e a h k) = ∅ := by
+      ext t
+      simp only [gridCell, Set.mem_iUnion, Set.mem_Ioc, Set.mem_empty_iff_false, iff_false,
+        not_exists, not_and, not_le]
+      intro k h1
+      linarith
+    refine ⟨∅, fun f _ ↦ by simp [hS], fun g _ c hc hb x T _ ↦ ?_⟩
+    have h0 := hb 0 ⟨le_rfl, zero_le_one⟩
+    simp [hS] at h0
+    linarith
+  obtain ⟨J, hJ⟩ := bounds_on_grid e a (h := h)
   refine ⟨J, hJ, ?_⟩
   intro g hg c hc hb x T hT
   let S := ⋃ k, gridCell e a h k
@@ -831,7 +903,7 @@ private lemma window_bound {m N : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N) (a : �
     _ = ∑ _p ∈ T, c ^ 2 := by simp
     _ ≤ ∑ p ∈ T, u p.1 p.2 := Finset.sum_le_sum hlow
     _ ≤ ∑ j ∈ J, ∑' q, u j q := finite_samples_le J u (fun _ _ ↦ sq_nonneg _)
-      (grid_summable e a hh f hf) T (fun p hp ↦ (hT p hp).1)
+      (grid_summable e a f hf) T (fun p hp ↦ (hT p hp).1)
     _ ≤ _ := by simpa only [u, f, norm_mul, norm_wave, mul_one, S] using (hJ f hf).2
 
 private noncomputable def coeff (f : ℝ → ℂ) (ξ : ℝ) : ℂ :=
@@ -849,18 +921,21 @@ private lemma energy_on {f : ℝ → ℂ} {S : Set ℝ} (hs : Function.support f
   setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht ↦ by
     simp [Function.notMem_support.mp (mt (@hs t) ht)]
 
--- Density lets us choose the bump inside (−1, 1), where its Fourier phases have positive real part.
-private lemma time_bump {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) :
+-- Any point of `A` centres a bump of radius at most 1/2 inside `A`; measured from its centre, its
+-- Fourier phases on `[0, 1]` have positive real part.
+private lemma time_bump {A : Set ℝ} (ho : IsOpen A) (hne : A.Nonempty) :
     ∃ (g : ℝ → ℂ) (x : ℝ) (r c : ℝ), 0 < r ∧ 0 < c ∧ Continuous g ∧
       Metric.closedBall x r ⊆ A ∧ Function.support g ⊆ Metric.closedBall x r ∧
       ∀ η ∈ Icc (0 : ℝ) 1, c ≤ ‖coeff g η‖ := by
-  obtain ⟨x, hx, hxA⟩ := hd.inter_open_nonempty (Ioo (-1 : ℝ) 1) isOpen_Ioo
-    (Set.nonempty_Ioo.mpr (by norm_num))
-  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp
-    ((isOpen_Ioo.inter ho).mem_nhds (show x ∈ Ioo (-1 : ℝ) 1 ∩ A from ⟨hx, hxA⟩))
+  obtain ⟨x, hxA⟩ := hne
+  obtain ⟨r₀, hr₀, hsub₀⟩ := Metric.mem_nhds_iff.mp (ho.mem_nhds hxA)
+  let r := min r₀ 1
+  have hr : 0 < r := lt_min hr₀ one_pos
+  have hr1 : r ≤ 1 := min_le_right _ _
+  have hsub : Metric.ball x r ⊆ A := (Metric.ball_subset_ball (min_le_left _ _)).trans hsub₀
   let b : ContDiffBump x := ⟨r / 4, r / 2, by linarith, by linarith⟩
   let g (t : ℝ) : ℂ := (b t : ℂ)
-  have hcb : Metric.closedBall x (r / 2) ⊆ Ioo (-1 : ℝ) 1 ∩ A :=
+  have hcb : Metric.closedBall x (r / 2) ⊆ A :=
     (Metric.closedBall_subset_ball (by linarith : r / 2 < r)).trans hsub
   have hs : Function.support g ⊆ Metric.closedBall x (r / 2) := by
     intro t ht
@@ -869,10 +944,9 @@ private lemma time_bump {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) :
     rwa [b.support_eq] at this
   have hg : Continuous g := Complex.continuous_ofReal.comp b.continuous
   have hI : 0 < ∫ t, b t := b.integral_pos
-  refine ⟨g, x, r / 2, (∫ t, b t) / 2, by linarith, half_pos hI, hg,
-    hcb.trans inter_subset_right, hs, ?_⟩
+  refine ⟨g, x, r / 2, (∫ t, b t) / 2, by linarith, half_pos hI, hg, hcb, hs, ?_⟩
   intro η hη
-  let u (t : ℝ) := g t * wave (-(η * t))
+  let u (t : ℝ) := g t * wave (-(η * (t - x)))
   have hu : Integrable u := by
     apply Continuous.integrable_of_hasCompactSupport
     · dsimp only [u, wave]; fun_prop
@@ -882,14 +956,15 @@ private lemma time_bump {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) :
     by_cases h : b t = 0
     · simp [u, g, h]
     have hin : t ∈ Function.support g := fun he ↦ h (Complex.ofReal_eq_zero.mp he)
-    have ht := (hcb (hs hin)).1
-    have habs : |η * t| ≤ 1 := by
+    have ht : |t - x| ≤ 1 := by
+      rw [← Real.dist_eq]
+      exact (Metric.mem_closedBall.mp (hs hin)).trans (by linarith)
+    have habs : |η * (t - x)| ≤ 1 := by
       rw [abs_mul, abs_of_nonneg hη.1]
-      exact (mul_le_mul hη.2 (abs_le.mpr ⟨ht.1.le, ht.2.le⟩) (abs_nonneg _) zero_le_one).trans_eq
-        (one_mul 1)
-    have hc := Real.one_sub_sq_div_two_le_cos (x := -(η * t))
-    have hcos : 1 / 2 ≤ Real.cos (-(η * t)) := by
-      nlinarith [sq_abs (η * t), mul_self_le_mul_self (abs_nonneg _) habs]
+      exact (mul_le_mul hη.2 ht (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
+    have hc := Real.one_sub_sq_div_two_le_cos (x := -(η * (t - x)))
+    have hcos : 1 / 2 ≤ Real.cos (-(η * (t - x))) := by
+      nlinarith [sq_abs (η * (t - x)), mul_self_le_mul_self (abs_nonneg _) habs]
     simp only [u, g, wave, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero, Complex.exp_ofReal_mul_I_re]
     linarith only [mul_le_mul_of_nonneg_left hcos (show 0 ≤ b t from b.nonneg)]
@@ -897,8 +972,16 @@ private lemma time_bump {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) :
     _ = ∫ t, (1 / 2 : ℝ) * b t := by rw [integral_const_mul]; ring
     _ ≤ ∫ t, (u t).re := integral_mono (b.continuous.integrable_of_hasCompactSupport
       b.hasCompactSupport |>.const_mul _) hu.re hpoint
-    _ = (coeff g η).re := integral_re hu
-    _ ≤ _ := Complex.re_le_norm _
+    _ = (∫ t, u t).re := integral_re hu
+    _ ≤ ‖∫ t, u t‖ := Complex.re_le_norm _
+    _ = _ := by
+      have hcoeff : coeff g η = wave (-(η * x)) * ∫ t, u t := by
+        rw [coeff, ← integral_const_mul]
+        congr 1
+        funext t
+        simp only [u]
+        rw [mul_left_comm, ← wave_add, show -(η * x) + -(η * (t - x)) = -(η * t) by ring]
+      rw [hcoeff, norm_mul, norm_wave, one_mul]
 
 -- At each step cover both the next compact set and the closed cells of the preceding grid.
 private lemma grid_exhaustion {A T : Set ℝ} (ho : IsOpen A) (hT : IsCompact T)
@@ -993,31 +1076,26 @@ private lemma encode {ι : Type*} (u : ι → ℝ) {K : ℕ}
   change (⌊u i⌋ : ℝ) + (u i - ⌊u i⌋) = u i
   ring
 
-private lemma sample_active {K : ℕ} (z : Config K) (F : ℝ → ℝ) (hn : ∀ t, 0 ≤ F t)
+private lemma sample_active {K : ℕ} (z : Config K) (F : ℝ → ℝ)
     (B : ℤ → ℝ) (hB : Summable B)
     (hb : ∀ k : ℤ, ∀ t ∈ Icc (k : ℝ) (k+1), ‖F t‖ ≤ B k) :
     Summable (fun p : Active z ↦ F (location z p)) ∧
       sample z F = ∑' p : Active z, F (location z p) := by
   classical
   let v (p : ℤ × Fin K) := flag (z p).1 * F (p.1 + ((z p).2 : ℝ))
-  have hv0 (p) : 0 ≤ v p := by cases h : (z p).1 <;> simp [v, flag, h, hn]
-  have hsum : Summable v := by
-    apply summable_prod_of_nonneg (fun p ↦ hv0 p) |>.mpr
+  have hB0 (k : ℤ) : 0 ≤ B k := (norm_nonneg _).trans (hb k k ⟨le_rfl, by linarith⟩)
+  have hBs : Summable (fun p : ℤ × Fin K ↦ B p.1) := by
+    apply (summable_prod_of_nonneg (fun p ↦ hB0 p.1)).mpr
     refine ⟨fun _ ↦ (hasSum_fintype _).summable, ?_⟩
-    apply Summable.of_nonneg_of_le (fun _ ↦ tsum_nonneg fun _ ↦ hv0 _) _ (hB.mul_left (K : ℝ))
-    intro k
-    rw [tsum_fintype]
-    calc
-      _ ≤ ∑ _r : Fin K, B k := by
-        apply Finset.sum_le_sum
-        intro r _
-        obtain ⟨hl, hr⟩ := (z (k,r)).2.2
-        have H := hb k (k + ((z (k,r)).2 : ℝ)) ⟨by linarith, by linarith⟩
-        cases h : (z (k,r)).1 <;> simp only [v, flag, h, Bool.false_eq_true, ↓reduceIte,
-          one_mul, zero_mul]
-        · exact (norm_nonneg _).trans H
-        · exact (le_abs_self _).trans H
-      _ = _ := by simp
+    simpa [tsum_fintype] using hB.mul_left (K : ℝ)
+  have hsum : Summable v := by
+    refine Summable.of_norm_bounded hBs fun p ↦ ?_
+    obtain ⟨hl, hr⟩ := (z p).2.2
+    have H := hb p.1 (p.1 + ((z p).2 : ℝ)) ⟨by linarith, by linarith⟩
+    cases h : (z p).1 <;> simp only [v, flag, h, Bool.false_eq_true, ↓reduceIte,
+      one_mul, zero_mul, norm_zero]
+    · exact hB0 _
+    · exact H
   have hactive (p : Active z) : v p.val = F (location z p) := by
     simp [v, flag, p.property, location]
   refine ⟨(hsum.subtype _).congr hactive, ?_⟩
@@ -1045,8 +1123,8 @@ private lemma coeff_fourier (f : ℝ → ℂ) (ξ : ℝ) :
   rw [he, smul_eq_mul, mul_comm]
   rfl
 
--- Two derivatives give a fourth-power summable majorant for the squared Fourier coefficients.
-private lemma coeff_test {f : ℝ → ℂ} (hc : HasCompactSupport f) (hf : ContDiff ℝ 2 f) :
+-- One derivative gives a summable `1 / k ^ 2` majorant for the squared Fourier coefficients.
+private lemma coeff_test {f : ℝ → ℂ} (hc : HasCompactSupport f) (hf : ContDiff ℝ 1 f) :
     Continuous (fun ξ ↦ ‖coeff f ξ‖ ^ 2) ∧ ∃ B : ℤ → ℝ, Summable B ∧
       ∀ k : ℤ, ∀ t ∈ Icc (k : ℝ) (k+1), ‖‖coeff f t‖ ^ 2‖ ≤ B k := by
   have hcont : Continuous (𝓕 f) := VectorFourier.fourierIntegral_continuous
@@ -1055,11 +1133,11 @@ private lemma coeff_test {f : ℝ → ℂ} (hc : HasCompactSupport f) (hf : Cont
   simp only [coeff_fourier]
   refine ⟨((hcont.comp (continuous_id.div_const _)).norm.pow 2), ?_⟩
   let M := ∫ t, ‖f t‖
-  let D := ∫ t, ‖iteratedDeriv 2 f t‖
-  let H := 2 * (D + M)
-  let B (k : ℤ) := (if k = 0 then M ^ 2 else 0) + H ^ 2 * (1 / (k : ℝ) ^ 4)
+  let D := ∫ t, ‖iteratedDeriv 1 f t‖
+  let H := D + M
+  let B (k : ℤ) := (if k = 0 then M ^ 2 else 0) + H ^ 2 * (1 / (k : ℝ) ^ 2)
   refine ⟨B, (summable_of_ne_finset_zero (s := {0}) (by simp_all)).add
-    ((Real.summable_one_div_int_pow.mpr (by decide : 1 < 4)).mul_left (H ^ 2)), ?_⟩
+    ((Real.summable_one_div_int_pow.mpr (by decide : 1 < 2)).mul_left (H ^ 2)), ?_⟩
   intro k t ht
   let q := t / (2 * Real.pi)
   let w := ‖𝓕 f q‖
@@ -1069,17 +1147,17 @@ private lemma coeff_test {f : ℝ → ℂ} (hc : HasCompactSupport f) (hf : Cont
     induction j with
     | zero => simpa using hc
     | succ j ih => simpa only [iteratedDeriv_succ] using ih.deriv
-  have hInt (j : ℕ) (hj : j ≤ (2 : ℕ∞)) : Integrable (iteratedDeriv j f) :=
+  have hInt (j : ℕ) (hj : j ≤ (1 : ℕ∞)) : Integrable (iteratedDeriv j f) :=
     (hf.continuous_iteratedDeriv j (mod_cast hj)).integrable_of_hasCompactSupport (hcs j)
   have hscale : 2 * (Real.pi : ℂ) * Complex.I * (q : ℂ) = (t : ℂ) * Complex.I := by
     dsimp only [q]
     push_cast
     field_simp [Real.pi_ne_zero]
-  have hwD : |t| ^ 2 * w ≤ D := by
-    have h := Real.norm_fourier_le_integral_norm (iteratedDeriv 2 f) q
-    rw [Real.fourier_iteratedDeriv (N := 2) hf hInt (by norm_num)] at h
-    change ‖(2 * (Real.pi : ℂ) * Complex.I * (q : ℂ)) ^ 2 • 𝓕 f q‖ ≤ D at h
-    rw [hscale, norm_smul, norm_pow,
+  have hwD : |t| * w ≤ D := by
+    have h := Real.norm_fourier_le_integral_norm (iteratedDeriv 1 f) q
+    rw [Real.fourier_iteratedDeriv (N := 1) hf hInt (by norm_num)] at h
+    change ‖(2 * (Real.pi : ℂ) * Complex.I * (q : ℂ)) ^ 1 • 𝓕 f q‖ ≤ D at h
+    rw [hscale, pow_one, norm_smul,
       norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs] at h
     exact h
   change ‖w ^ 2‖ ≤ B k
@@ -1089,30 +1167,26 @@ private lemma coeff_test {f : ℝ → ℂ} (hc : HasCompactSupport f) (hf : Cont
   have hkt : |(k : ℝ)| ≤ |t| + 1 := by
     rw [abs_le]
     constructor <;> linarith [ht.1, ht.2, le_abs_self t, neg_abs_le t]
-  have hk2 : (k : ℝ) ^ 2 ≤ 2 * (|t| ^ 2 + 1) := by
-    nlinarith [pow_le_pow_left₀ (abs_nonneg _) hkt 2, sq_abs (k : ℝ), sq_nonneg (|t| - 1)]
-  have hkw : (k : ℝ) ^ 2 * w ≤ H := by
+  have hkw : |(k : ℝ)| * w ≤ H := by
     dsimp only [H]
-    nlinarith only [mul_le_mul_of_nonneg_right hk2 hw, hwD, hwM]
+    nlinarith only [mul_le_mul_of_nonneg_right hkt hw, hwD, hwM]
   simp only [B, ite_eq_right hk, zero_add, mul_one_div]
-  have hk4 : 0 < (k : ℝ) ^ 4 := by
-    rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
-    exact sq_pos_of_pos (sq_pos_of_ne_zero (by exact_mod_cast hk))
-  apply (le_div_iff₀ hk4).mpr
-  have hh := pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) hw) hkw 2
-  convert hh using 1
-  ring
+  have hk2 : 0 < (k : ℝ) ^ 2 := sq_pos_of_ne_zero (by exact_mod_cast hk)
+  apply (le_div_iff₀ hk2).mpr
+  have hh := pow_le_pow_left₀ (mul_nonneg (abs_nonneg _) hw) hkw 2
+  rw [mul_pow, sq_abs] at hh
+  linarith only [hh]
 
 private lemma grid_config (G : Grid) (g : ℝ → ℂ) (hg : Continuous g)
     (hgs : Function.support g ⊆ G.cells)
     (c : ℝ) (hc : 0 < c) (hcg : ∀ η ∈ Icc (0 : ℝ) 1, c ≤ ‖coeff g η‖)
     (K : ℕ) (hK : 131072 * volume.real G.cells * energy g ≤ K * c ^ 2) :
-    ∃ z : Config K, ∀ f : ℝ → ℂ, ContDiff ℝ 2 f → HasCompactSupport f →
+    ∃ z : Config K, ∀ f : ℝ → ℂ, ContDiff ℝ 1 f → HasCompactSupport f →
       Function.support f ⊆ G.cells →
       volume.real G.cells / 2 * energy f ≤ sample z (fun ξ ↦ ‖coeff f ξ‖ ^ 2) ∧
         sample z (fun ξ ↦ ‖coeff f ξ‖ ^ 2) ≤ 131072 * volume.real G.cells * energy f := by
   classical
-  obtain ⟨J, hJ, hW⟩ := window_bound G.nonempty G.rows G.origin G.width_pos
+  obtain ⟨J, hJ, hW⟩ := window_bound G.rows G.origin (h := G.width)
   let u (p : ↥J × ℤ) := freq G.width p.1.val p.2
   let inc : (↥J × ℤ) ↪ Fin G.N × ℤ := ⟨fun p ↦ (p.1.val, p.2),
     fun p q h ↦ Prod.ext (Subtype.ext (congrArg Prod.fst h))
@@ -1133,7 +1207,7 @@ private lemma grid_config (G : Grid) (g : ℝ → ℂ) (hg : Continuous g)
   refine ⟨z, fun f hf hfc hs ↦ ?_⟩
   let F (ξ : ℝ) := ‖coeff f ξ‖ ^ 2
   obtain ⟨_, B, hB, hb⟩ := coeff_test hfc hf
-  obtain ⟨hsa, hsum⟩ := sample_active z F (fun _ ↦ sq_nonneg _) B hB hb
+  obtain ⟨hsa, hsum⟩ := sample_active z F B hB hb
   have hv : Summable (fun i : ↥J × ℤ ↦ F (u i)) := by
     exact (hsa.comp_injective e.injective).congr (fun i ↦ congrArg F (he i))
   have heq : sample z F = ∑ j ∈ J, ∑' q : ℤ, F (freq G.width j q) := by
@@ -1149,13 +1223,13 @@ private lemma grid_config (G : Grid) (g : ℝ → ℂ) (hg : Continuous g)
   simp_rw [← coeff_on hs]
   simpa only [Grid.cells, mul_assoc] using hJ f hf.continuous
 
-private lemma compact_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : volume A < ⊤) :
+private lemma compact_frame {A : Set ℝ} (ho : IsOpen A) (hne : A.Nonempty) (hm : volume A < ⊤) :
     ∃ (K : ℕ) (z : Config K) (a b : ℝ), 0 < K ∧ 0 < a ∧ a ≤ b ∧
-      ∀ f : ℝ → ℂ, ContDiff ℝ 2 f → HasCompactSupport f → tsupport f ⊆ A →
+      ∀ f : ℝ → ℂ, ContDiff ℝ 1 f → HasCompactSupport f → tsupport f ⊆ A →
         Summable (fun p : Active z ↦ ‖coeff f (location z p)‖ ^ 2) ∧
         a * energy f ≤ ∑' p : Active z, ‖coeff f (location z p)‖ ^ 2 ∧
         (∑' p : Active z, ‖coeff f (location z p)‖ ^ 2) ≤ b * energy f := by
-  obtain ⟨g, x, r, c, hr, hc, hg, hin, hs, hcg⟩ := time_bump ho hd
+  obtain ⟨g, x, r, c, hr, hc, hg, hin, hs, hcg⟩ := time_bump ho hne
   obtain ⟨G, h0, hmon, hGA, _, hexh, _⟩ := grid_exhaustion ho (isCompact_closedBall x r)
     ⟨x, Metric.mem_closedBall_self hr.le⟩ hin
   let V := volume.real A
@@ -1180,7 +1254,7 @@ private lemma compact_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : v
   refine ⟨K, w, a, b, Nat.zero_lt_succ _, ha, hab, fun f hf hfc hs ↦ ?_⟩
   let F (ξ : ℝ) := ‖coeff f ξ‖ ^ 2
   obtain ⟨hF, B, hB, hbound⟩ := coeff_test hfc hf
-  obtain ⟨hsum, hwa⟩ := sample_active w F (fun _ ↦ sq_nonneg _) B hB hbound
+  obtain ⟨hsum, hwa⟩ := sample_active w F B hB hbound
   have hl := hlim F hF B hB hbound
   refine ⟨hsum, ?_⟩
   change a * energy f ≤ ∑' p : Active w, F (location w p) ∧ _ ≤ b * energy f
@@ -1198,7 +1272,7 @@ private lemma compact_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : v
 
 -- Extend the upper bound on each finite set first. The analysis map is then continuous into ℓ².
 private lemma extend_frame {ι H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
-    (L : ι → H →L[ℂ] ℂ) {D : Set H} (hd : Dense D) (a b : ℝ) (hb : 0 ≤ b)
+    (L : ι → H →L[ℂ] ℂ) {D : Set H} (hd : Dense D) (a b : ℝ)
     (h : ∀ x ∈ D, Summable (fun i ↦ ‖L i x‖ ^ 2) ∧
       a * ‖x‖ ^ 2 ≤ ∑' i, ‖L i x‖ ^ 2 ∧ (∑' i, ‖L i x‖ ^ 2) ≤ b * ‖x‖ ^ 2) :
     ∀ x : H, Summable (fun i ↦ ‖L i x‖ ^ 2) ∧
@@ -1220,11 +1294,11 @@ private lemma extend_frame {ι H : Type*} [NormedAddCommGroup H] [NormedSpace �
   have hU (x : H) : ‖U x‖ ^ 2 = ∑' i, ‖L i x‖ ^ 2 := by
     simpa [U] using lp.norm_rpow_eq_tsum (p := 2) (by norm_num) (U x)
   have hup (x : H) := Real.tsum_le_of_sum_le (fun i ↦ sq_nonneg ‖L i x‖) (hfin x)
-  have hnorm (x : H) : ‖U x‖ ≤ Real.sqrt b * ‖x‖ := by
+  have hnorm (x : H) : ‖U x‖ ≤ Real.sqrt (max b 0) * ‖x‖ := by
     apply le_of_sq_le_sq _ (by positivity)
-    rw [hU, mul_pow, Real.sq_sqrt hb]
-    exact hup x
-  let V := U.mkContinuous (Real.sqrt b) hnorm
+    rw [hU, mul_pow, Real.sq_sqrt (le_max_right _ _)]
+    exact (hup x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))
+  let V := U.mkContinuous (Real.sqrt (max b 0)) hnorm
   intro x
   refine ⟨summable_of_sum_le (fun i ↦ sq_nonneg ‖L i x‖) (hfin x), ?_, hup x⟩
   rw [← hU]
@@ -1246,16 +1320,16 @@ private lemma testLift_coe (Ω : Opens ℝ) (g : 𝓓(Ω, ℂ)) :
   (g.continuous.memLp_of_hasCompactSupport g.hasCompactSupport).coeFn_toLp
 
 -- A vector orthogonal to every smooth compactly supported test vanishes as a distribution on Ω.
-private lemma dense_tests (Ω : Opens ℝ) [IsFiniteMeasure (volume.restrict (Ω : Set ℝ))] :
+private lemma dense_tests (Ω : Opens ℝ) :
     Dense (Set.range (testLift Ω)) := by
   apply (Submodule.dense_iff_topologicalClosure_eq_top (s := (testLift Ω).range)).mpr
   rw [Submodule.topologicalClosure_eq_top_iff,
     Submodule.eq_bot_iff]
   intro f hf
-  have hi : IntegrableOn (⇑f) (Ω : Set ℝ) :=
-    memLp_one_iff_integrable.mp ((Lp.memLp f).mono_exponent (by norm_num : (1 : ENNReal) ≤ 2))
+  have hloc : LocallyIntegrableOn (⇑f) (Ω : Set ℝ) :=
+    locallyIntegrableOn_of_locallyIntegrable_restrict ((Lp.memLp f).locallyIntegrable (by norm_num))
   have hzero : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ (Ω : Set ℝ) → f t = 0 := by
-    apply Ω.isOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hi.locallyIntegrableOn
+    apply Ω.isOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc
     intro g hg hc hs
     let v : 𝓓(Ω, ℂ) := ⟨Complex.ofRealCLM ∘ g, (by fun_prop), hc.comp_left rfl,
       (tsupport_comp_subset rfl g).trans hs⟩
@@ -1309,9 +1383,11 @@ private lemma ofReal_energy {μ : Measure ℝ} {f : ℝ → ℂ} (hf : MemLp f 2
     (ae_of_all μ fun _ ↦ sq_nonneg _)]
   simp only [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, eNorm_eq_nnNorm]
 
-private lemma full_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : volume A < ⊤) :
+private lemma full_frame {A : Set ℝ} (ho : IsOpen A) (hm : volume A < ⊤) :
     ∃ Λ : Set ℝ, IsExponentialFrame A Λ := by
-  obtain ⟨K, z, a, b, hK, ha, hab, htest⟩ := compact_frame ho hd hm
+  rcases A.eq_empty_or_nonempty with rfl | hne
+  · exact ⟨∅, 1, 1, one_pos, le_rfl, fun f _ ↦ by simp⟩
+  obtain ⟨K, z, a, b, hK, ha, hab, htest⟩ := compact_frame ho hne hm
   let Ω : Opens ℝ := ⟨A, ho⟩
   let μ := volume.restrict A
   let : IsFiniteMeasure μ := ⟨by simpa [μ] using hm⟩
@@ -1327,7 +1403,7 @@ private lemma full_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : volu
       (coord_eq μ _ hmem).trans (coeff_on hs _)
     simp only [hL, he]
     exact htest g (g.contDiff.of_le (by norm_num)) g.hasCompactSupport g.tsupport_subset
-  have hall := extend_frame L (dense_tests Ω) a b (ha.le.trans hab) htest'
+  have hall := extend_frame L (dense_tests Ω) a b htest'
   let m : ℝ := 2 * K
   have hmpos : 0 < m := mul_pos (by norm_num) (Nat.cast_pos.mpr hK)
   have hm1 : 1 ≤ m := by
@@ -1362,8 +1438,11 @@ private lemma full_frame {A : Set ℝ} (ho : IsOpen A) (hd : Dense A) (hm : volu
 /--
 Resolved true: Nitzan, Olevskii and Ulanovskii (Theorem 1) prove that `L²(S)` has a frame of
 exponentials `{e^{iλt} : λ ∈ Λ}`, `Λ` discrete, for every set `S ⊆ ℝ` of finite measure, in
-particular for every open dense `A` of finite measure. Source: H. Führ, A reproducing kernel without
-(?) discretization, in Mini-Workshop: Wavelets and Frames, Oberwolfach Reports 1 (2004),
+particular for every open dense `A` of finite measure. The proof below does not use density: the
+private `full_frame` covers every open `A` of finite measure. Density stays in
+`openDenseExponentialFrame` because that definition records Führ's question as stated.
+Source: H. Führ, A reproducing kernel without (?) discretization, in Mini-Workshop: Wavelets and
+Frames, Oberwolfach Reports 1 (2004),
 no. 1 (Report 10/2004), p. 532, Question, DOI 10.4171/OWR/2004/10; resolution: S. Nitzan, A.
 Olevskii and A. Ulanovskii, Exponential frames on unbounded sets, Proc. Amer. Math. Soc. 144 (2016),
 no. 1, 109-118, DOI 10.1090/proc/12868, arXiv:1410.5693, Theorem 1: there are positive constants c,
@@ -1371,6 +1450,6 @@ C such that for every set S ⊂ ℝ of finite measure there is a discrete set Λ
 λ ∈ Λ} is a frame in L²(S) with frame bounds c|S| and C|S|, https://arxiv.org/abs/1410.5693.
 -/
 public theorem openDenseExponentialFrame_holds : openDenseExponentialFrame :=
-  fun _ ho hd hm ↦ full_frame ho hd hm
+  fun _ ho _ hm ↦ full_frame ho hm
 
 end MathlibExt.Analysis.ExponentialFrameOpenDenseOWR720Problem012Wanted
