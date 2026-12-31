@@ -8,6 +8,8 @@ $$
 
 over positive integers. The distance is in both positions and momenta. No bound on the waiting time is asserted.
 
+For the harmonic chain, $\alpha=\beta=0$, the recurrence follows from quasi-periodicity alone. The $\alpha$-chain, $\beta=0$ and $\alpha\ne0$, is outside the hypotheses. Let $H$ be its Hamiltonian. If $N\ge2$, every energy sublevel $\{H\le E\}$ is unbounded, because $H=3s^2-2\alpha s^3$ at $p=0$, $q_1=s$, $q_2=2s$ and all other displacements zero, and this tends to $-\infty$ as $\alpha s\to+\infty$. The argument through energy regions of finite volume then does not apply as stated. If $N=1$, the cubic terms cancel and $H=\tfrac12p_1^2+q_1^2$ is a harmonic oscillator. Its energy sublevels are compact, filled ellipses for $E>0$, although this case is outside the hypotheses too.
+
 ## Depends on
 
 - [Fermi–Pasta–Ulam–Tsingou chain](fermi-pasta-ulam-tsingou-chain.md)
