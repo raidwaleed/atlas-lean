@@ -27,7 +27,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianPathCubicPlanarWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathCubicPlanarMemNP
 
 @[expose] public section
 
@@ -48,7 +48,7 @@ This is HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedWanted`) on the ISGC
 "2-connected ∩ cubic ∩ planar" (`gc_1183`). The instance type, the graph and the question (a list
 of all vertices, each once, consecutive vertices adjacent) are HAMILTONIAN PATH's;
 well-formedness is that of HAMILTONIAN PATH on cubic planar graphs
-(`HamiltonianPathCubicPlanarWanted`: a simple graph on `Fin n`, `n ≥ 1`, given by an edge list,
+(`HamiltonianPathCubicPlanarMemNP`: a simple graph on `Fin n`, `n ≥ 1`, given by an edge list,
 Mathlib's `SimpleGraph.IsRegularOfDegree 3` and the repository's `SimpleGraph.IsPlanar`), plus
 2-connectivity, the shared MathlibExt predicate `SimpleGraph.IsVertexConnected 2` (more than two
 vertices, and connected after deleting any single vertex), as in
