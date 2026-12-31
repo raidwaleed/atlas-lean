@@ -25,7 +25,8 @@ open scoped Topology
 For an atom parameter $0<p<1/2$, let $c(p)=((1-p)/p)^{1/(2(1-2p))}$. Its product with
 $\sqrt{2p}$ is bounded above by $e$. The normalized factor $\sqrt p\,c(p)$ tends to one
 as $p\to0^+$, and $c(p)$ tends to $e$ as $p\to(1/2)^-$. Every $M$ with $c(p)\sqrt{2p}\le M$
-for all $0<p<1/2$ satisfies $e\le M$.
+for all $p<1/2$ close enough to $1/2$ satisfies $e\le M$; in particular this holds when the
+bound is assumed for all $0<p<1/2$, so $e$ is the optimal upper bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 10.22, p. 293, which states bounds and endpoint asymptotics for
@@ -37,7 +38,7 @@ theorem low_degree_bias_factor :
     (∀ p∈Ioo (0:ℝ) (1/2), c p*sqrt (2*p)≤exp 1) ∧
       Tendsto (fun p => c p*sqrt p) (𝓝[>] 0) (𝓝 1) ∧
       Tendsto c (𝓝[<] (1/2)) (𝓝 (exp 1)) ∧
-      ∀ M : ℝ, (∀ p∈Ioo (0:ℝ) (1/2), c p*sqrt (2*p)≤M) → exp 1≤M := by
+      ∀ M : ℝ, (∀ᶠ p in 𝓝[<] (1/2:ℝ), c p*sqrt (2*p)≤M) → exp 1≤M := by
   intro c
   let L p := (log (1-p)-log p)/(2*(1-2*p))
   have idc {p : ℝ} (hp : p∈Ioo (0:ℝ) (1/2)) : c p=exp (L p) := by
@@ -99,7 +100,6 @@ theorem low_degree_bias_factor :
       have z : Continuous (fun p : ℝ => sqrt (2*p)) := by fun_prop
       convert (z.continuousAt (x := 1/2)).tendsto.mono_left
         (nhdsWithin_le_nhds (s := Iio (1/2:ℝ))) using 1; norm_num
-    apply le_of_tendsto (by simpa only [mul_one] using lim.mul s)
-    exact near.mono fun p hp => hm p hp
+    exact le_of_tendsto (by simpa only [mul_one] using lim.mul s) hm
 
 end MathlibExt.Complexity
