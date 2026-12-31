@@ -91,44 +91,22 @@ private lemma root_inv (ρ : MState d) : ρ.M.sqrt.mat * (invRoot ρ).mat = ρ.M
   by_cases z : x = 0
   · simp [z]
   · simp [z, (Real.sqrt_pos.mpr (lt_of_le_of_ne hx (Ne.symm z))).ne']
-private lemma inv_root (ρ : MState d) : (invRoot ρ).mat * ρ.M.sqrt.mat = ρ.M.supportProj.mat := by
-  simpa only [conjTranspose_mul, ρ.M.sqrt.H.eq, (invRoot ρ).H.eq, ρ.M.supportProj.H.eq]
-    using congrArg Matrix.conjTranspose (root_inv ρ)
-private lemma proj_inv (ρ : MState d) :
-    ρ.M.supportProj.mat * (invRoot ρ).mat = (invRoot ρ).mat := by
-  rw [supportProj_eq_cfc]; change (ρ.M.cfc _).mat * (ρ.M.cfc _).mat = (ρ.M.cfc _).mat
-  rw [← HermitianMat.mat_cfc_mul_apply]; apply congrArg HermitianMat.mat
-  apply HermitianMat.cfc_congr_of_nonneg ρ.nonneg; intro x hx; by_cases z : x = 0 <;> simp [z]
-private lemma proj_root (ρ : MState d) : ρ.M.supportProj.mat * ρ.M.sqrt.mat = ρ.M.sqrt.mat := by
-  rw [supportProj_eq_cfc]
-  change (ρ.M.cfc _).mat * (ρ.M.cfc Real.sqrt).mat = (ρ.M.cfc Real.sqrt).mat
-  rw [← HermitianMat.mat_cfc_mul_apply]; apply congrArg HermitianMat.mat
-  apply HermitianMat.cfc_congr_of_nonneg ρ.nonneg; intro x hx; by_cases z : x = 0 <;> simp [z]
+/-- For Hermitian matrices with $\ker A\subseteq\ker B$, the support projection of $A$ fixes $B$
+under left multiplication. -/
+private lemma proj_mul {A B : HermitianMat d ℂ} (h : A.ker ≤ B.ker) :
+    A.supportProj.mat * B.mat = B.mat := by
+  have z : A.kerProj.mat * B.mat = 0 := (Matrix.toLpLin 2 2).injective <| by
+    rw [Matrix.toLpLin_mul_same, map_zero]; refine LinearMap.range_le_ker_iff.mp ?_
+    change B.support ≤ A.kerProj.ker
+    simpa only [kerProj_ker, ker_orthogonal_eq_support] using Submodule.orthogonal_le h
+  simpa only [mat_add, mat_one, Matrix.add_mul, z, zero_add, Matrix.one_mul] using
+    congr($(A.kerProj_add_supportProj).mat * B.mat)
 private lemma supported (ρ : MState d) (A : HermitianMat d ℂ) (ha : 0 ≤ A) (hle : A ≤ ρ.M) :
     A.conj ρ.M.supportProj.mat = A := by
   -- An operator dominated by the average has no component on the complementary subspace.
-  let P := ρ.M.supportProj.mat; let N := 1 - P
-  have nr : N * ρ.M.sqrt.mat = 0 := by simp [N, P, Matrix.sub_mul, proj_root]
-  have z : ρ.M.conj N = 0 := by
-    ext1; change N * ρ.m * Nᴴ = 0
-    rw [← show ρ.M.sqrt.mat * ρ.M.sqrt.mat = ρ.m from HermitianMat.sqrt_sq ρ.nonneg,
-      ← Matrix.mul_assoc, nr, Matrix.zero_mul, Matrix.zero_mul]
-  have za : A.conj N = 0 :=
-    le_antisymm ((HermitianMat.conj_mono (M := N) hle).trans_eq z)
-      (HermitianMat.conj_nonneg N ha)
-  have ss : A.sqrt.mat * A.sqrt.mat = A.mat := HermitianMat.sqrt_sq ha
-  have gram : (N * A.sqrt.mat) * (N * A.sqrt.mat)ᴴ = 0 := by
-    change _ = (0:HermitianMat d ℂ).mat; rw [← za]; change _ = N * A.mat * Nᴴ
-    rw [conjTranspose_mul, A.sqrt.H.eq, ← ss]; simp only [Matrix.mul_assoc]
-  have kill := Matrix.self_mul_conjTranspose_eq_zero.mp gram
-  change (1 - P) * A.sqrt.mat = 0 at kill; rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at kill
-  have eq : P * A.sqrt.mat = A.sqrt.mat := kill.symm
-  have rev : A.sqrt.mat * P = A.sqrt.mat := by
-    simpa only [conjTranspose_mul, A.sqrt.H.eq, show Pᴴ = P from ρ.M.supportProj.H]
-      using congrArg Matrix.conjTranspose eq
-  ext1; change P * A.mat * Pᴴ = A.mat
-  rw [show Pᴴ = P from ρ.M.supportProj.H, ← ss, ← Matrix.mul_assoc,
-    eq, Matrix.mul_assoc, rev]
+  have e := proj_mul (ker_antitone ha hle)
+  ext1; rw [conj_apply_mat, e, conjTranspose_mat]
+  simpa only [conjTranspose_mul, conjTranspose_mat] using congrArg Matrix.conjTranspose e
 private lemma recovered (ρ : MState d) (A : HermitianMat d ℂ) (ha : 0 ≤ A) (hle : A ≤ ρ.M) :
     (whiten ρ A).conj ρ.M.sqrt.mat = A := by
   rw [whiten, HermitianMat.conj_conj, root_inv, supported ρ A ha hle]
@@ -156,8 +134,8 @@ private lemma dual_conj (A B T : HermitianMat d ℂ) :
   simp only [Matrix.mul_assoc]
 private lemma white_average (ρ : MState d) : ρ.M.conj (invRoot ρ).mat = ρ.M.supportProj := by
   let R := ρ.M.sqrt.mat; let Q := (invRoot ρ).mat; let P := ρ.M.supportProj.mat
-  have qr : Q * R = P := inv_root ρ; have rq : R * Q = P := root_inv ρ
-  have pr : P * R = R := proj_root ρ
+  have rq : R * Q = P := root_inv ρ; have qr : Q * R = P := (cfc_self_commute ..).eq.trans rq
+  have pr : P * R = R := proj_mul (ker_le_ker_cfc (by simp))
   ext1; change Q * ρ.m * Qᴴ = P
   rw [show Qᴴ = Q from (invRoot ρ).H, ← show R * R = ρ.m from HermitianMat.sqrt_sq ρ.nonneg,
     ← Matrix.mul_assoc Q R R, qr, pr, rq]
@@ -194,7 +172,7 @@ private lemma single [Nonempty d] (e : MEnsemble d ι) (j : ι) (pos : 0 < (e.di
   change M.mat *ᵥ v.vec = (t : ℂ) • v.vec at mv
   have pm : P.mat * M.mat = M.mat := by
     change P.mat * (Q.mat * A.mat * Q.matᴴ) = _
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_inv]; rfl
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, proj_mul (ker_le_ker_cfc (by simp))]; rfl
   have ev : P.mat *ᵥ v.vec = (1 : ℂ) • v.vec := by
     have same := congrArg (fun T : Matrix d d ℂ ↦ T *ᵥ v.vec) pm
     change (P.mat * M.mat) *ᵥ v.vec = M.mat *ᵥ v.vec at same
