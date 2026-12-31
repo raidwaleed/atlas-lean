@@ -146,20 +146,11 @@ private theorem exists_lane_from {S : Finset (Lane n)}
 private theorem exists_lane_to {S : Finset (Lane n)}
     (hS : ∀ ℓ ∈ S, ∀ ℓ' ∈ S, ℓ ≠ ℓ' → ¬ lanesMeet ℓ ℓ')
     (hmax : ∀ ℓ, ℓ ∉ S → ∃ ℓ' ∈ S, lanesMeet ℓ ℓ') (b : Fin n) : ∃ i, (i, b) ∈ S := by
-  classical
-  have hfst : Set.InjOn Prod.fst (S : Set (Lane n)) := fun ℓ hℓ ℓ' hℓ' h =>
-    by_contra fun hne => hS ℓ hℓ ℓ' hℓ' hne (Or.inl h)
-  have hsnd : Set.InjOn Prod.snd (S : Set (Lane n)) := fun ℓ hℓ ℓ' hℓ' h =>
-    by_contra fun hne => hS ℓ hℓ ℓ' hℓ' hne (Or.inr (Or.inl h))
-  have himage : S.image Prod.fst = univ := eq_univ_of_forall fun a => by
-    obtain ⟨j, hj⟩ := exists_lane_from hS hmax a
-    exact mem_image.mpr ⟨(a, j), hj, rfl⟩
-  have hcard : S.card = n := by
-    rw [← card_image_of_injOn hfst, himage, card_univ, Fintype.card_fin]
-  have himage' : S.image Prod.snd = univ := eq_univ_of_card _ (by
-    rw [card_image_of_injOn hsnd, hcard, Fintype.card_fin])
-  obtain ⟨ℓ, hℓ, rfl⟩ := mem_image.mp (himage' ▸ mem_univ b)
-  exact ⟨ℓ.1, hℓ⟩
+  choose f hf using exists_lane_from hS hmax
+  have hinj : Function.Injective f := fun i j h => by_contra fun hij =>
+    hS _ (hf i) _ (hf j) (fun h' => hij (congrArg Prod.fst h')) (Or.inr (Or.inl h))
+  obtain ⟨i, rfl⟩ := Finite.injective_iff_surjective.mp hinj b
+  exact ⟨i, hf i⟩
 
 -- The lanes of `S` that are not U-turns.
 private def withoutLoops (S : Finset (Lane n)) : Finset (Lane n) :=
@@ -179,62 +170,18 @@ private theorem isAbsolute_withLoops {T : Finset (Lane n)}
     IsAbsoluteMaximalSetOfLanes (withLoops T) := by
   obtain ⟨hsub, hind, hmax⟩ := hT
   have hTne (m : Lane n) (hm : m ∈ T) : m.1 ≠ m.2 := (mem_filter.mp (hsub hm)).2
-  have hmsl : IsMaximalSetOfLanes univ (withLoops T) := by
-    refine ⟨subset_univ _, ?_, ?_⟩
-    · intro x hx y hy hne
-      rw [mem_withLoops] at hx hy
-      rcases hx with hx | ⟨hx1, hx2⟩ <;> rcases hy with hy | ⟨hy1, hy2⟩
-      · exact hind x hx y hy hne
-      · obtain ⟨k, k'⟩ := y
-        obtain rfl : k = k' := hy1
-        rw [meet_loop_right]
-        have := hy2 x hx
-        tauto
-      · obtain ⟨k, k'⟩ := x
-        obtain rfl : k = k' := hx1
-        rw [meet_loop_left]
-        have := hx2 y hy
-        simp only at this ⊢
-        omega
-      · obtain ⟨k, k'⟩ := x
-        obtain rfl : k = k' := hx1
-        obtain ⟨l, l'⟩ := y
-        obtain rfl : l = l' := hy1
-        rw [meet_loop_left]
-        simp only [ne_eq, Prod.mk.injEq, and_self] at hne ⊢
-        tauto
-    · intro ℓ _ hℓ
-      rw [mem_withLoops] at hℓ
-      push Not at hℓ
-      by_cases hloop : ℓ.1 = ℓ.2
-      · obtain ⟨m, hm, hmeet⟩ := hℓ.2 hloop
-        refine ⟨m, mem_union_left _ hm, ?_⟩
-        obtain ⟨k, k'⟩ := ℓ
-        obtain rfl : k = k' := hloop
-        rw [meet_loop_left]
-        simp only at hmeet ⊢
-        by_cases h : m.1 = k
-        · exact Or.inl h.symm
-        · exact Or.inr (hmeet h).symm
-      · obtain ⟨m, hm, hmeet⟩ := hmax ℓ (mem_filter.mpr ⟨mem_univ _, hloop⟩) hℓ.1
-        exact ⟨m, mem_union_left _ hm, hmeet⟩
-  refine ⟨hmsl, ?_⟩
+  refine ⟨⟨subset_univ _, fun x hx y hy hne => ?_, fun ℓ _ hℓ => ?_⟩, ?_⟩
+  · rw [mem_withLoops] at hx hy
+    grind [meet_loop_right, meet_loop_left]
+  · rw [mem_withLoops] at hℓ
+    by_cases hloop : ℓ.1 = ℓ.2
+    · grind [mem_withLoops, meet_loop_left]
+    · grind [mem_withLoops]
   -- After exchanging two free U-turns, the lane `E_iX_j` would still meet a lane of `T`.
-  rintro ⟨i, j, hij, hi, -, hexch⟩
-  have hi' : ∀ m ∈ T, m.1 ≠ i ∧ m.2 ≠ i := by
-    rcases mem_withLoops.mp hi with hi | ⟨-, hi⟩
-    · exact absurd rfl (hTne _ hi)
-    · exact hi
-  have hijT : (i, j) ∉ T := fun h => (hi' _ h).1 rfl
+  rintro ⟨i, j, hij, hi, -, -, hexch, -⟩
+  have hijT : (i, j) ∉ T := by grind [mem_withLoops]
   obtain ⟨m, hm, hmeet⟩ := hmax (i, j) (mem_filter.mpr ⟨mem_univ _, hij⟩) hijT
-  have hm' : m ∈ insert (i, j) (insert (j, i) (((withLoops T).erase (i, i)).erase (j, j))) := by
-    refine mem_insert_of_mem (mem_insert_of_mem (mem_erase.mpr ⟨?_, mem_erase.mpr ⟨?_,
-      mem_union_left _ hm⟩⟩))
-    · rintro rfl
-      exact hTne _ hm rfl
-    · rintro rfl
-      exact hTne _ hm rfl
-  exact hexch.2.1 (i, j) (mem_insert_self _ _) m hm' (fun h => hijT (h ▸ hm)) hmeet
+  exact hexch (i, j) (mem_insert_self _ _) m (by grind [mem_withLoops]) (by grind) hmeet
 
 -- Removing the U-turns from an absolute maximal set gives a maximal set without U-turns.
 private theorem isMaximal_withoutLoops {S : Finset (Lane n)}
@@ -242,96 +189,41 @@ private theorem isMaximal_withoutLoops {S : Finset (Lane n)}
     IsMaximalSetOfLanes (univ.filter fun ℓ : Lane n => ℓ.1 ≠ ℓ.2) (withoutLoops S) := by
   obtain ⟨⟨-, hind, hmax⟩, habs⟩ := hS
   have hmax' (ℓ : Lane n) (hℓ : ℓ ∉ S) : ∃ ℓ' ∈ S, lanesMeet ℓ ℓ' := hmax ℓ (mem_univ _) hℓ
-  refine ⟨fun ℓ hℓ => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hℓ).2⟩,
+  refine ⟨filter_subset_filter _ (subset_univ S),
     fun ℓ hℓ ℓ' hℓ' => hind ℓ (filter_subset _ _ hℓ) ℓ' (filter_subset _ _ hℓ'), ?_⟩
-  rintro ⟨a, b⟩ hab hnot
+  rintro ⟨a, b⟩ hab -
   replace hab : a ≠ b := (mem_filter.mp hab).2
-  by_contra hno
-  push Not at hno
+  by_contra! hno
   -- The entry `E_a` and the exit `X_b` are used by U-turns.
-  obtain ⟨d, hd⟩ := exists_lane_from hind hmax' a
-  obtain rfl : a = d := by
-    by_contra hda
-    exact hno (a, d) (mem_filter.mpr ⟨hd, hda⟩) (Or.inl rfl)
-  obtain ⟨c, hc⟩ := exists_lane_to hind hmax' b
-  obtain rfl : b = c := by
-    by_contra hcb
-    exact hno (c, b) (mem_filter.mpr ⟨hc, Ne.symm hcb⟩) (Or.inr (Or.inl rfl))
-  -- Exchanging them for `E_aX_b` and `E_bX_a` gives a maximal set, contradicting absoluteness.
-  apply habs
-  refine ⟨a, b, hab, hd, hc, ?_⟩
-  set R := (S.erase (a, a)).erase (b, b) with hR
-  have mem_R {m : Lane n} : m ∈ R ↔ m ≠ (b, b) ∧ m ≠ (a, a) ∧ m ∈ S := by
-    simp [hR]
-  -- The lanes of `R` avoid the indices `a` and `b`.
-  have avoid {m : Lane n} (hm : m ∈ R) : m.1 ≠ a ∧ m.2 ≠ a ∧ m.1 ≠ b ∧ m.2 ≠ b := by
-    obtain ⟨hmb, hma, hmS⟩ := mem_R.mp hm
-    have h1 := (meet_loop_right m a).not.mp (hind m hmS _ hd hma)
-    have h2 := (meet_loop_right m b).not.mp (hind m hmS _ hc hmb)
-    tauto
-  have not_meet_ab {m : Lane n} (hm : m ∈ R) : ¬ lanesMeet (a, b) m := by
-    obtain ⟨hmb, hma, hmS⟩ := mem_R.mp hm
-    by_cases hloop : m.1 = m.2
-    · obtain ⟨k, k'⟩ := m
-      obtain rfl : k = k' := hloop
-      have := avoid hm
-      rw [meet_loop_right]
-      simp only at this ⊢
-      tauto
-    · exact hno m (mem_filter.mpr ⟨hmS, hloop⟩)
-  have not_meet_ba {m : Lane n} (hm : m ∈ R) : ¬ lanesMeet (b, a) m := by
-    obtain ⟨k, l⟩ := m
-    have := avoid hm
-    rw [← meet_swap this.1 this.2.2.1 this.2.1 this.2.2.2]
-    exact not_meet_ab hm
-  refine ⟨subset_univ _, ?_, ?_⟩
-  · intro x hx y hy hne
-    simp only [mem_insert] at hx hy
-    rcases hx with rfl | rfl | hx <;> rcases hy with rfl | rfl | hy
-    · exact absurd rfl hne
-    · exact not_meet_swap hab
-    · exact not_meet_ab hy
-    · exact not_meet_swap (Ne.symm hab)
-    · exact absurd rfl hne
-    · exact not_meet_ba hy
-    · rw [meet_comm]
-      exact not_meet_ab hx
-    · rw [meet_comm]
-      exact not_meet_ba hx
-    · exact hind x (mem_R.mp hx).2.2 y (mem_R.mp hy).2.2 hne
-  · intro ℓ _ hℓ
-    simp only [mem_insert, not_or] at hℓ
-    obtain ⟨hℓab, hℓba, hℓR⟩ := hℓ
-    by_cases hℓa : ℓ = (a, a)
-    · subst hℓa
-      exact ⟨(a, b), mem_insert_self _ _, Or.inl rfl⟩
-    by_cases hℓb : ℓ = (b, b)
-    · subst hℓb
-      exact ⟨(b, a), mem_insert_of_mem (mem_insert_self _ _), Or.inl rfl⟩
-    have hℓS : ℓ ∉ S := fun h => hℓR (mem_R.mpr ⟨hℓb, hℓa, h⟩)
-    obtain ⟨m, hm, hmeet⟩ := hmax' ℓ hℓS
-    by_cases hma : m = (a, a)
-    · subst hma
-      rcases (meet_loop_right ℓ a).mp hmeet with h | h
-      · exact ⟨(a, b), mem_insert_self _ _, Or.inl h⟩
-      · exact ⟨(b, a), mem_insert_of_mem (mem_insert_self _ _), Or.inr (Or.inl h)⟩
-    by_cases hmb : m = (b, b)
-    · subst hmb
-      rcases (meet_loop_right ℓ b).mp hmeet with h | h
-      · exact ⟨(b, a), mem_insert_of_mem (mem_insert_self _ _), Or.inl h⟩
-      · exact ⟨(a, b), mem_insert_self _ _, Or.inr (Or.inl h)⟩
-    exact ⟨m, mem_insert_of_mem (mem_insert_of_mem (mem_R.mpr ⟨hmb, hma, hm⟩)), hmeet⟩
+  have ha : (a, a) ∈ S := by
+    obtain ⟨d, hd⟩ := exists_lane_from hind hmax' a
+    grind [withoutLoops, lanesMeet]
+  have hb : (b, b) ∈ S := by
+    obtain ⟨c, hc⟩ := exists_lane_to hind hmax' b
+    grind [withoutLoops, lanesMeet]
+  -- The other lanes of `S` avoid the indices `a` and `b`, and none of them meets `E_aX_b`.
+  have avoid {m : Lane n} (hm : m ∈ (S.erase (a, a)).erase (b, b)) :
+      m.1 ≠ a ∧ m.2 ≠ a ∧ m.1 ≠ b ∧ m.2 ≠ b := by
+    grind [meet_loop_right]
+  have not_meet_ab {m : Lane n} (hm : m ∈ (S.erase (a, a)).erase (b, b)) :
+      ¬ lanesMeet (a, b) m := by
+    grind [meet_loop_right, withoutLoops]
+  -- Exchanging the two U-turns for `E_aX_b` and `E_bX_a` gives a maximal set, as every entry is
+  -- still used. This contradicts absoluteness.
+  refine habs ⟨a, b, hab, ha, hb, subset_univ _, fun x hx y hy hne => ?_, fun ℓ _ _ => ?_⟩
+  · simp only [mem_insert] at hx hy
+    rcases hx with rfl | rfl | hx <;> rcases hy with rfl | rfl | hy <;>
+      grind [meet_comm, meet_swap, not_meet_swap]
+  · obtain ⟨j, hj⟩ := exists_lane_from hind hmax' ℓ.1
+    by_cases hℓa : ℓ.1 = a
+    · exact ⟨(a, b), mem_insert_self _ _, Or.inl hℓa⟩
+    by_cases hℓb : ℓ.1 = b
+    · exact ⟨(b, a), by simp, Or.inl hℓb⟩
+    exact ⟨(ℓ.1, j), by simp [hj, hℓa, hℓb], Or.inl rfl⟩
 
 private theorem withoutLoops_withLoops {T : Finset (Lane n)} (hT : ∀ m ∈ T, m.1 ≠ m.2) :
     withoutLoops (withLoops T) = T := by
-  ext ℓ
-  simp only [withoutLoops, mem_filter, mem_withLoops]
-  constructor
-  · rintro ⟨h | ⟨h1, -⟩, h2⟩
-    · exact h
-    · exact absurd h1 h2
-  · intro h
-    exact ⟨Or.inl h, hT ℓ h⟩
+  grind [withoutLoops, mem_withLoops]
 
 -- A U-turn lies in a maximal set among all lanes exactly when no other lane of it uses its index.
 private theorem withLoops_withoutLoops {S : Finset (Lane n)}
@@ -339,29 +231,7 @@ private theorem withLoops_withoutLoops {S : Finset (Lane n)}
   obtain ⟨-, hind, hmax⟩ := hS
   ext ℓ
   simp only [mem_withLoops, withoutLoops, mem_filter]
-  by_cases hloop : ℓ.1 = ℓ.2
-  · obtain ⟨k, k'⟩ := ℓ
-    obtain rfl : k = k' := hloop
-    simp only [ne_eq, not_true_eq_false, and_false, true_and, false_or, and_imp]
-    constructor
-    · intro h
-      by_contra hk
-      obtain ⟨m, hm, hmeet⟩ := hmax (k, k) (mem_univ _) hk
-      rw [meet_loop_left] at hmeet
-      by_cases hm' : m.1 = m.2
-      · obtain ⟨i, j⟩ := m
-        obtain rfl : i = j := hm'
-        simp only [or_self] at hmeet
-        exact hk (hmeet ▸ hm)
-      · have := h m hm hm'
-        tauto
-    · intro hk m hm hm'
-      have hne : m ≠ (k, k) := by
-        rintro rfl
-        exact hm' rfl
-      have := (meet_loop_right m k).not.mp (hind m hm _ hk hne)
-      tauto
-  · simp [hloop]
+  grind [meet_loop_left]
 
 end card_restricted_maximalSetsOfLanes
 
