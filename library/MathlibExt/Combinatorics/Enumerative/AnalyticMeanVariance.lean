@@ -124,30 +124,6 @@ theorem deriv_log_comp_exp_div {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 1) (h1 :
     simp only [Pi.mul_apply, exp_zero, mul_one, analyticVariance]
     field_simp
 
-/-- `∑ₖ pₖ kʲ ρᵏ` converges when `∑ₖ pₖ rᵏ` converges with `0 ≤ pₖ` and `0 ≤ ρ < r`. -/
-private theorem summable_mul_pow_mul_pow {p : ℕ → ℝ} (hp : ∀ n, 0 ≤ p n) {r ρ : ℝ}
-    (hr : Summable fun n => p n * r ^ n) (hρ0 : 0 ≤ ρ) (hρr : ρ < r) (j : ℕ) :
-    Summable fun n => p n * ((n : ℝ) ^ j * ρ ^ n) := by
-  have hr0 : 0 < r := lt_of_le_of_lt hρ0 hρr
-  have hq : |ρ / r| < 1 := by
-    rw [abs_of_nonneg (div_nonneg hρ0 hr0.le), div_lt_one hr0]
-    exact hρr
-  have hlim := tendsto_pow_const_mul_const_pow_of_abs_lt_one j hq
-  have hev : ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ j * (ρ / r) ^ n ≤ 1 :=
-    hlim.eventually (ge_mem_nhds zero_lt_one)
-  refine Summable.of_norm_bounded_eventually_nat hr ?_
-  filter_upwards [hev] with n hn
-  have hpos : 0 ≤ (n : ℝ) ^ j * ρ ^ n := by positivity
-  rw [Real.norm_of_nonneg (mul_nonneg (hp n) hpos)]
-  have hsplit : (n : ℝ) ^ j * ρ ^ n = r ^ n * ((n : ℝ) ^ j * (ρ / r) ^ n) := by
-    rw [div_pow]
-    field_simp
-  rw [hsplit, ← mul_assoc]
-  have hpr : 0 ≤ p n * r ^ n := mul_nonneg (hp n) (pow_nonneg hr0.le n)
-  calc p n * r ^ n * ((n : ℝ) ^ j * (ρ / r) ^ n) ≤ p n * r ^ n * 1 :=
-        mul_le_mul_of_nonneg_left hn hpr
-    _ = p n * r ^ n := mul_one _
-
 /-- The analytic mean and variance of `∑ₖ pₖ zᵏ` for a law `p` on `ℕ` whose generating series
 converges at some `r > 1` are its mean `∑ₖ k pₖ` and variance `∑ₖ k² pₖ - (∑ₖ k pₖ)²`. -/
 private theorem analyticMean_analyticVariance_of_summable {p : ℕ → ℝ} (hp : ∀ n, 0 ≤ p n)
@@ -159,19 +135,12 @@ private theorem analyticMean_analyticVariance_of_summable {p : ℕ → ℝ} (hp 
       analyticVariance f =
         ((∑' n : ℕ, (n : ℝ) ^ 2 * p n - (∑' n : ℕ, (n : ℝ) * p n) ^ 2 : ℝ) : ℂ) := by
   intro f
-  -- Work on the disc of radius `ρ = (1 + r) / 2`, between `1` and `r`.
-  set ρ : ℝ := (1 + r) / 2 with hρ
-  have hρ1 : 1 < ρ := by rw [hρ]; linarith
-  have hρr : ρ < r := by rw [hρ]; linarith
-  have hρ0 : 0 ≤ ρ := by linarith
-  set U : Set ℂ := Metric.ball 0 ρ with hU
-  have hUo : IsOpen U := Metric.isOpen_ball
-  have h1U : (1 : ℂ) ∈ U := by
-    rw [hU, Metric.mem_ball, dist_zero_right, norm_one]
-    exact hρ1
-  have hnorm : ∀ w ∈ U, ‖w‖ ≤ ρ := fun w hw => by
-    rw [hU, Metric.mem_ball, dist_zero_right] at hw
-    exact hw.le
+  -- The series for `f` converges on the ball of radius `r`; pick `ρ` between `1` and `r`.
+  obtain ⟨ρ, hρ1, hρr⟩ : ∃ ρ, 1 < ρ ∧ ρ < r := ⟨(1 + r) / 2, by linarith, by linarith⟩
+  have hρ0 : 0 < ρ := one_pos.trans hρ1
+  have hUo : IsOpen (Metric.ball (0 : ℂ) r) := Metric.isOpen_ball
+  have h1U : (1 : ℂ) ∈ Metric.ball 0 r := by simpa using hr1
+  have hρU : (ρ : ℂ) ∈ Metric.ball 0 r := by simpa [abs_of_pos hρ0] using hρr
   -- The terms, their derivatives and second derivatives.
   let F : ℕ → ℂ → ℂ := fun n w => (p n : ℂ) * w ^ n
   let G : ℕ → ℂ → ℂ := fun n w => (p n : ℂ) * ((n : ℂ) * w ^ (n - 1))
@@ -181,66 +150,31 @@ private theorem analyticMean_analyticVariance_of_summable {p : ℕ → ℝ} (hp 
   have hGd : ∀ n w, HasDerivAt (G n) (H n w) w := fun n w => by
     simpa [G, H, mul_assoc] using
       ((hasDerivAt_pow (n - 1) w).const_mul (n : ℂ)).const_mul (p n : ℂ)
-  -- Summable bounds on `U`.
-  have hs0 : Summable fun n => p n * ρ ^ n := by
-    simpa using summable_mul_pow_mul_pow hp hr hρ0 hρr 0
-  have hs1 : Summable fun n => p n * ((n : ℝ) ^ 1 * ρ ^ n) :=
-    summable_mul_pow_mul_pow hp hr hρ0 hρr 1
-  have hs2 : Summable fun n => p n * ((n : ℝ) ^ 2 * ρ ^ n) :=
-    summable_mul_pow_mul_pow hp hr hρ0 hρr 2
-  have hpowle : ∀ n w, w ∈ U → ∀ m ≤ n, ‖w‖ ^ m ≤ ρ ^ n := fun n w hw m hm =>
-    (pow_le_pow_left₀ (norm_nonneg w) (hnorm w hw) m).trans (pow_le_pow_right₀ hρ1.le hm)
-  have hFle : ∀ n w, w ∈ U → ‖F n w‖ ≤ p n * ρ ^ n := fun n w hw => by
-    simp only [F, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hp n)]
-    exact mul_le_mul_of_nonneg_left (hpowle n w hw n le_rfl) (hp n)
-  have hGle : ∀ n w, w ∈ U → ‖G n w‖ ≤ p n * ((n : ℝ) ^ 1 * ρ ^ n) := fun n w hw => by
-    simp only [G, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hp n),
-      Complex.norm_natCast, pow_one]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (hpowle n w hw (n - 1) (Nat.sub_le n 1)) (Nat.cast_nonneg n))
-      (hp n)
-  have hHle : ∀ n w, w ∈ U → ‖H n w‖ ≤ p n * ((n : ℝ) ^ 2 * ρ ^ n) := fun n w hw => by
-    simp only [H, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hp n),
-      Complex.norm_natCast]
-    apply mul_le_mul_of_nonneg_left _ (hp n)
-    rw [pow_two, mul_assoc]
-    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg n)
-    have h1 : ((n - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n 1
-    exact mul_le_mul h1 (hpowle n w hw (n - 1 - 1) (by omega)) (by positivity)
-      (Nat.cast_nonneg n)
-  have hFdiff : ∀ n, DifferentiableOn ℂ (F n) U := fun n w _ =>
+  have hFdiff : ∀ n, DifferentiableOn ℂ (F n) (Metric.ball 0 r) := fun n w _ =>
     (hFd n w).differentiableAt.differentiableWithinAt
-  have hGdiff : ∀ n, DifferentiableOn ℂ (G n) U := fun n w _ =>
-    (hGd n w).differentiableAt.differentiableWithinAt
-  -- `f` is holomorphic on `U`, hence analytic at `1`.
-  have hfU : DifferentiableOn ℂ f U :=
-    Complex.differentiableOn_tsum_of_summable_norm hs0 hFdiff hUo hFle
+  have hFle : ∀ n, ∀ w ∈ Metric.ball (0 : ℂ) r, ‖F n w‖ ≤ p n * r ^ n := fun n w hw => by
+    simp only [F, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hp n)]
+    gcongr
+    exacts [hp n, (mem_ball_zero_iff.1 hw).le]
+  -- `f` is holomorphic on the ball, hence analytic at `1`.
+  have hfU : DifferentiableOn ℂ f (Metric.ball 0 r) :=
+    Complex.differentiableOn_tsum_of_summable_norm hr hFdiff hUo hFle
   have hfan : AnalyticAt ℂ f 1 := hfU.analyticAt (hUo.mem_nhds h1U)
-  -- First derivative: `f' = ∑ G n` on `U`.
-  have hf' : ∀ w ∈ U, HasSum (fun n => G n w) (deriv f w) := fun w hw => by
-    have := Complex.hasSum_deriv_of_summable_norm hs0 hFdiff hUo hFle hw
-    simpa [(hFd _ w).deriv] using this
+  -- First derivative: `f' = ∑ G n` on the ball.
+  have hf' : ∀ w ∈ Metric.ball 0 r, HasSum (fun n => G n w) (deriv f w) := fun w hw => by
+    simpa [(hFd _ w).deriv] using Complex.hasSum_deriv_of_summable_norm hr hFdiff hUo hFle hw
   have hf'eq : deriv f =ᶠ[𝓝 1] fun w => ∑' n, G n w := by
-    filter_upwards [hUo.mem_nhds h1U] with w hw
-    exact (hf' w hw).tsum_eq.symm
-  -- Second derivative: `f'' = ∑ H n` at `1`.
+    filter_upwards [hUo.mem_nhds h1U] with w hw using (hf' w hw).tsum_eq.symm
+  -- Second derivative: `f'' = ∑ H n` at `1`, as `‖G n ρ‖` bounds `G n` on the ball of radius `ρ`.
+  have hGle : ∀ n, ∀ w ∈ Metric.ball (0 : ℂ) ρ, ‖G n w‖ ≤ ‖G n ρ‖ := fun n w hw => by
+    simp only [G, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hρ0.le]
+    gcongr
+    exact (mem_ball_zero_iff.1 hw).le
   have hf'' : HasSum (fun n => H n 1) (deriv (deriv f) 1) := by
     rw [hf'eq.deriv_eq]
-    have := Complex.hasSum_deriv_of_summable_norm hs1 hGdiff hUo hGle h1U
-    simpa [(hGd _ 1).deriv] using this
-  -- Real series.
-  have hm : Summable fun n : ℕ => (n : ℝ) * p n := by
-    refine Summable.of_nonneg_of_le (fun n => mul_nonneg (Nat.cast_nonneg n) (hp n))
-      (fun n => ?_) hs1
-    rw [pow_one, mul_comm ((n : ℝ))]
-    exact mul_le_mul_of_nonneg_left
-      (le_mul_of_one_le_right (Nat.cast_nonneg n) (one_le_pow₀ hρ1.le)) (hp n)
-  have hm2 : Summable fun n : ℕ => (n : ℝ) ^ 2 * p n := by
-    refine Summable.of_nonneg_of_le (fun n => mul_nonneg (by positivity) (hp n))
-      (fun n => ?_) hs2
-    rw [mul_comm ((n : ℝ) ^ 2)]
-    exact mul_le_mul_of_nonneg_left
-      (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hρ1.le)) (hp n)
+    simpa [(hGd _ 1).deriv] using Complex.hasSum_deriv_of_summable_norm (hf' ρ hρU).summable.norm
+      (fun n w _ => (hGd n w).differentiableAt.differentiableWithinAt) Metric.isOpen_ball hGle
+      (by simpa using hρ1 : (1 : ℂ) ∈ Metric.ball 0 ρ)
   -- Values at `1`.
   have hf1 : f 1 = 1 := by
     simp only [f, one_pow, mul_one]
@@ -259,6 +193,10 @@ private theorem analyticMean_analyticVariance_of_summable {p : ℕ → ℝ} (hp 
     · rw [Nat.cast_sub hn]
       push_cast
       ring
+  -- Real series.
+  have hm : Summable fun n : ℕ => (n : ℝ) * p n := Complex.summable_ofReal.1 hG1.summable
+  have hm2 : Summable fun n : ℕ => (n : ℝ) ^ 2 * p n := by
+    simpa using (Complex.summable_ofReal.1 hH1.summable).add hm
   have hd1 : deriv f 1 = ((∑' n : ℕ, (n : ℝ) * p n : ℝ) : ℂ) := by
     rw [hG1.tsum_eq.symm, Complex.ofReal_tsum]
   have hd2 : deriv (deriv f) 1 =
