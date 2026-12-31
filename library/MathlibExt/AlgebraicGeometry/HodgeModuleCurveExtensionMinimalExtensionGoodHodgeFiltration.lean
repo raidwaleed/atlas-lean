@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionMinimalExtensionNoBoundaryQuotient
 import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionConstantCoefficient
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.Complex.Periodic
 import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.RingTheory.PowerSeries.Ideal
@@ -46,11 +46,9 @@ private theorem laurent_derivative_mul (x y : LocalMeromorphicSeries) :
   let t : LocalMeromorphicSeries := HahnSeries.single 1 1
   let D := fun f : LocalMeromorphicSeries ↦ t * LaurentSeries.derivative ℂ f
   have coeff (f : LocalMeromorphicSeries) (n : ℤ) : (D f).coeff n = (n : ℂ) * f.coeff n := by
-    simp [D, t, HahnSeries.coeff_single_mul, LaurentSeries.hasseDeriv_coeff, zsmul_eq_mul]
-  have support (f : LocalMeromorphicSeries) : (D f).support ⊆ f.support := by
-    intro i hi
-    rw [HahnSeries.mem_support, coeff] at hi
-    exact right_ne_zero_of_mul hi
+    simp [D, t, HahnSeries.coeff_single_mul]
+  have support (f : LocalMeromorphicSeries) : (D f).support ⊆ f.support :=
+    fun i hi ↦ right_ne_zero_of_mul ((coeff f i).symm.trans_ne hi)
   have hd : D (x * y) = D x * y + x * D y := by
     ext n
     rw [coeff, HahnSeries.coeff_add, HahnSeries.coeff_mul,
@@ -61,25 +59,17 @@ private theorem laurent_derivative_mul (x y : LocalMeromorphicSeries) :
     rw [coeff, coeff, ← (Finset.mem_antidiagonal.mp hij).2.2, Int.cast_add]
     ring
   apply mul_left_cancel₀ (show t ≠ 0 from HahnSeries.single_ne_zero one_ne_zero)
-  rw [mul_add, ← mul_assoc, mul_left_comm t x]
-  exact hd
+  simpa only [D, mul_add, mul_assoc, mul_left_comm t x] using hd
 
 private theorem laurent_derivative_coe (a : LocalPowerSeries) :
     LaurentSeries.derivative ℂ (a : LocalMeromorphicSeries) =
       (PowerSeries.derivative a : LocalMeromorphicSeries) := by
   ext n
-  rw [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff, Nat.cast_one,
-    Ring.choose_one_right, zsmul_eq_mul]
-  by_cases hn : 0 ≤ n
-  · lift n to ℕ using hn
-    rw [← Nat.cast_succ, LaurentSeries.coeff_coe_powerSeries,
-      LaurentSeries.coeff_coe_powerSeries, PowerSeries.coeff_derivative]
-    push_cast
-    exact mul_comm _ _
-  · rw [PowerSeries.coeff_coe _ n, ite_eq_left (by omega : n < 0)]
-    by_cases h : n + 1 = 0
-    · simp [h]
-    · rw [PowerSeries.coeff_coe, ite_eq_left (by omega : n + 1 < 0), mul_zero]
+  rcases n with n | _ | n
+  · simpa [PowerSeries.coeff_derivative, mul_comm] using
+      Or.inl (LaurentSeries.coeff_coe_powerSeries a (n + 1))
+  · simp [PowerSeries.coeff_coe]
+  · simp [PowerSeries.coeff_coe, show Int.negSucc (n + 1) + 1 < 0 by omega]
 
 variable {V : ModuleCat.{0} ℚ} {C : RationalComplexification V} {r : ℕ}
   {e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)} {w : ℤ}
@@ -126,17 +116,11 @@ private theorem fiber_antitone (t : ℂ) (ht : ‖t‖ < 1) : Antitone (E.F t) :
   by_cases h : t = 0
   · subst t
     exact E.limit_filtration
-  let z := Complex.log t / (2 * Real.pi * Complex.I)
-  have hz : 0 < z.im := by
-    unfold z
-    rw [← div_div, Complex.div_I, Complex.neg_im, Complex.mul_I_im,
-      ← Complex.ofReal_ofNat, ← Complex.ofReal_mul, Complex.div_ofReal_re, Complex.log_re]
-    exact neg_pos.mpr (div_neg_of_neg_of_pos (Real.log_neg (norm_pos_iff.mpr h) ht)
-      (by positivity))
+  let z := Function.Periodic.invQParam 1 t
   have ht' : Complex.exp (2 * Real.pi * Complex.I * z) = t := by
-    unfold z
-    rw [mul_div_cancel₀ _ (by exact mul_ne_zero (mul_ne_zero two_ne_zero
-      (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero), Complex.exp_log h]
+    simpa [Function.Periodic.qParam] using Function.Periodic.qParam_right_inv one_ne_zero h
+  have hz : 0 < z.im := (Function.Periodic.norm_qParam_lt_iff one_pos 0 z).mp
+    (by simpa [Function.Periodic.qParam, ht'] using ht)
   obtain ⟨A, hA⟩ := H.pure z hz
   intro p q hpq
   rw [← ht', E.normalized z hz, E.normalized z hz, ← hA]
@@ -163,22 +147,15 @@ private theorem fiber_bounds [FiniteDimensional ℚ V] (hb : 0 < b)
   obtain ⟨A, hA⟩ := H.pure Complex.I hI
   obtain ⟨p, hp⟩ := A.exhaustive
   let q := w + 1 - p
-  have hq : A.F q = ⊥ := by
-    have hd := (A.opposed q).inf_eq_bot
-    rw [show w + 1 - q = p by unfold q; omega, hp, Submodule.map_top,
-      C.conjugation.range, inf_top_eq] at hd
-    exact hd
+  have hq : A.F q = ⊥ := by simpa [q, hp] using (A.opposed q).inf_eq_bot
   -- At a single point on the cover the untwisting is a unit: its constant term
   -- is one and the remaining commuting terms are nilpotent.
   have hu : IsUnit (truncatedExp C (truncatedComplexLog C e H b) b (-Complex.I)) := by
     have hN := log_nilpotent V C r e w H b hb hT
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hb)
-    rw [truncatedExp, Finset.sum_range_succ', pow_zero, Nat.factorial_zero, Nat.cast_one,
-      div_one, pow_zero, one_smul]
-    apply IsNilpotent.isUnit_add_one
-    apply Commute.isNilpotent_sum
-    · exact fun i _ ↦ (hN.pow_of_pos (Nat.succ_ne_zero i)).smul _
-    · exact fun i j _ _ ↦ ((Commute.refl _).pow_pow _ _).smul_left _ |>.smul_right _
+    simpa [truncatedExp, Finset.sum_range_succ'] using (Commute.isNilpotent_sum
+      (fun i _ ↦ (hN.pow_of_pos i.succ_ne_zero).smul _) fun i j _ _ ↦
+        ((Commute.refl _).pow_pow _ _).smul_left _ |>.smul_right _).isUnit_add_one
   let u := Complex.exp (2 * Real.pi * Complex.I * Complex.I)
   have hu' : ‖u‖ < 1 := (exponentialCover ⟨Complex.I, hI⟩).2.2
   refine ⟨p, q, fun t ht ↦ ⟨Submodule.eq_top_of_finrank_eq ?_, Submodule.finrank_eq_zero.mp ?_⟩⟩
@@ -212,39 +189,29 @@ private theorem step_bot {q : ℤ} (hq : ∀ t : ℂ, ‖t‖ < 1 → E.F t q = 
   have hL : hodgeLattice C e H b E (-q) ≤ ⊥ := by
     apply Submodule.span_le.mpr
     rintro _ ⟨ε, hε, hU, s, _, hs, rfl⟩
+    have hi (i : Fin r) : (fun t ↦ s t i) =ᶠ[𝓝 0] fun _ ↦ 0 := by
+      filter_upwards [Metric.ball_mem_nhds 0 hε] with t ht
+      have hv : s t = 0 := by simpa [hq t (hU ht)] using hs t ht
+      simp [hv]
     have hzero : taylorSection s = 0 := by
-      funext i
-      have hi : (fun t ↦ s t i) =ᶠ[𝓝 0] fun _ ↦ 0 := by
-        filter_upwards [Metric.ball_mem_nhds 0 hε] with t ht
-        have hv := hs t ht
-        rw [neg_neg, hq t (hU ht), Submodule.mem_bot] at hv
-        have he : s t = 0 := e.symm.injective (hv.trans (map_zero _).symm)
-        simp [he]
-      ext n
-      simp [taylorSection, hi.iteratedDeriv_eq n]
-    rw [hzero, map_zero]
-    exact Submodule.zero_mem _
+      ext i n
+      simp [taylorSection, (hi i).iteratedDeriv_eq n]
+    simp [hzero]
   apply bot_unique
   apply Submodule.span_le.mpr
   rintro _ ⟨i, v, hv, rfl⟩
   have hz : v = 0 := hL (lattice_mono E (by omega : -q - i ≤ -q) hv)
-  rw [hz, Function.iterate_fixed (map_zero _) i]
-  exact Submodule.zero_mem _
+  simp [hz]
 
 private theorem lattice_le_of_full_fiber {p : ℤ} (hp : ∀ t : ℂ, ‖t‖ < 1 → E.F t p = ⊤) :
     deligneLattice r ≤ hodgeFiltration C e H b E (-p) := by
   refine le_trans ?_ (lattice_le_step E (-p))
   rw [deligneLattice, ← Submodule.map_top, ← (Pi.basisFun LocalPowerSeries (Fin r)).span_eq,
-    Submodule.map_span]
-  apply Submodule.span_le.mpr
-  rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-  rw [Pi.basisFun_apply, SetLike.mem_coe]
-  have hU : Metric.ball (0 : ℂ) 1 ⊆ {t : ℂ | ‖t‖ < 1} := fun t ht ↦ by simpa using ht
-  convert latticeEmbedding_const_mem_hodgeLattice C e E (-p)
-    (e.symm (EuclideanSpace.single i 1)) zero_lt_one
-    (fun t ht ↦ by rw [neg_neg, hp t (hU ht)]; exact Submodule.mem_top) using 1
-  congr 1
-  funext j
+    Submodule.map_span_le]
+  rintro _ ⟨i, rfl⟩
+  convert latticeEmbedding_const_mem_hodgeLattice C e E (-p) (e.symm (EuclideanSpace.single i 1))
+    zero_lt_one (fun t ht ↦ by simp [hp t (by simpa using ht)]) using 2
+  ext1 j
   by_cases hj : j = i <;> simp [EuclideanSpace.single, hj]
 
 private theorem image_le_succ (p : ℤ) :
@@ -276,8 +243,7 @@ private theorem step_fg {m : ℤ} (hm : hodgeFiltration C e H b E m = ⊥) (p : 
   have hL : (deligneLattice r).FG := Submodule.fg_range (latticeEmbedding r)
   have h (n : ℕ) : (hodgeFiltration C e H b E (m + n)).FG := by
     induction n with
-    | zero => simpa [hm] using (Submodule.fg_bot (R := LocalPowerSeries)
-        (M := Fin r → LocalMeromorphicSeries))
+    | zero => simp [hm, Submodule.fg_bot]
     | succ n ih =>
       rw [Nat.cast_succ, ← add_assoc]
       exact ((hL.of_le (hodgeLattice_le_lattice C e H b E _)).sup (image_fg H b ih)).of_le
