@@ -8,10 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Distributions.Pareto
+
+/-!
+# Chaney's model of trade with heterogeneous firms
+
+Countries, sectors, preferences, a homogeneous good, trade barriers, firms with Pareto
+productivities, the global fund and the threshold assumption, gathered as the conditions on the
+model's data, and the predicate saying that data form a model.
+
+## Implementation notes
+
+`chaneyTradeModel` realizes the wanted definition of that name, with its full name, statement
+and docstring. Its specification characterizes the predicate at every data, so the predicate is
+the right-hand side of that characterization, which meets the specification by `Iff.rfl`.
+-/
 
 @[expose] public section
 
@@ -190,10 +203,14 @@ Source: T. Chaney, "Distorted Gravity: The Intensive and Extensive Margins of In
 Trade", American Economic Review 98(4):1707–1721 (2008),
 https://doi.org/10.1257/aer.98.4.1707, Section I, equations (1), (3), technology and footnote 5,
 entry and the global fund, and Section II, the threshold assumption after equation (7). -/
-def_wanted chaneyTradeModel (N H : ℕ) :
+def chaneyTradeModel (N H : ℕ) :
     { IsModel : ModelData N H → Prop // ∀ d, IsModel d ↔
       countrySectorConditions N H d ∧ preferenceConditions N H d ∧
       homogeneousConditions N H d ∧ barrierConditions N H d ∧ firmConditions N H d ∧
-      fundConditions N H d ∧ thresholdConditions N H d }
+      fundConditions N H d ∧ thresholdConditions N H d } :=
+  ⟨fun d => countrySectorConditions N H d ∧ preferenceConditions N H d ∧
+      homogeneousConditions N H d ∧ barrierConditions N H d ∧ firmConditions N H d ∧
+      fundConditions N H d ∧ thresholdConditions N H d,
+    fun _ => Iff.rfl⟩
 
 end WantedExt.Economics.ChaneyTradeWanted
