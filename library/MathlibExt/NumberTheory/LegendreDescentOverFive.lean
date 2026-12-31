@@ -141,7 +141,12 @@ The local filter requires the second component to be square at zero, the first t
 at one, and both leading units to be squares at infinity. Since −1 is a square in 𝔽₅, the unit
 and valuation parity pairs of one monomial are (a,b),(a,c),(a,b+c). The theorem checks that
 exactly (1,1),(t,1),(1,t−1),(t,t−1) survive among 64 pairs. It also checks the point identities
-for (0,0),(1,0),(t,0), with the first two points adding to the third. Interpreting the four
+for (0,0),(1,0),(t,0), with the first two points adding to the third. The four survivors come
+from infinity and (0,0),(1,0),(t,0), respectively: the standard Kummer map sends a point to the
+squareclasses of x and x−1, where a coordinate that vanishes is replaced by the product of the
+differences with the other two roots. So infinity gives (1,1) and the three finite points give
+(t,−1),(1,1−t),(t,t−1), which are the pairs above because −1=2². The theorem checks these
+representatives, not that they are the images of the points. Interpreting the four
 survivors as a Selmer group of order four requires standard Kummer descent and the local
 two-descent description; that identification is not proved here.
 
