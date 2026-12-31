@@ -153,51 +153,29 @@ private def rise (a : C(unitInterval, UnitAddCircle)) : ℝ :=
 
 private lemma rise_calc (a : C(unitInterval, UnitAddCircle)) (l : C(unitInterval, ℝ))
     (h : π ∘ l = a) : rise a = l 1 - l 0 := by
-  let k := angle a 0 - l 0
-  have hk : π k = 0 := by
+  have H t : π ((angle a - l) t) = 0 := by
     change π (_ - _) = 0; rw [map_sub]
-    exact sub_eq_zero.mpr ((congrFun (angle_proj a) 0).trans (congrFun h 0).symm)
-  let L := l + ContinuousMap.const _ k
-  have eq : π ∘ L = a := by
-    funext t; change π (l t + k) = a t; rw [map_add, hk, add_zero]
-    exact congrFun h t
-  have he :=
-    circleCover.eq_of_comp_eq (angle a).continuous L.continuous
-      ((angle_proj a).trans eq.symm) 0 (show angle a 0 = l 0 + (angle a 0 - l 0) by ring)
-  change angle a 1 - angle a 0 = _; rw [congrFun he 1, congrFun he 0]
-  change l 1 + k - (l 0 + k) = _; ring
+    exact sub_eq_zero.mpr ((congrFun (angle_proj a) t).trans (congrFun h t).symm)
+  exact sub_eq_sub_iff_sub_eq_sub.mp
+    (circleCover.const_of_comp (angle a - l).continuous (fun s t ↦ (H s).trans (H t).symm) 1 0)
 
 private lemma rise_const (x : UnitAddCircle) :
     rise (ContinuousMap.const unitInterval x) = 0 := by
-  let l : C(unitInterval, ℝ) := ContinuousMap.const _ (AddCircle.equivIco 1 0 x).val
-  have h : π ∘ l = ContinuousMap.const unitInterval x :=
-    funext fun _ ↦
-      (show ((AddCircle.equivIco 1 0 x).val : UnitAddCircle) = x from
-        AddCircle.coe_equivIco)
-  rw [rise_calc _ l h]; exact sub_self _
+  have h : angle (.const _ x) = .const _ _ := circleCover.liftPath_const _
+  rw [rise, h]; exact sub_self _
 
 private lemma rise_trans {a b d : UnitAddCircle} (c : Path a b) (e : Path b d) :
     rise (c.trans e).toContinuousMap = rise c.toContinuousMap + rise e.toContinuousMap := by
-  let u := angle c.toContinuousMap; let v := angle e.toContinuousMap
-  let k := u 1 - v 0
-  have hk : π k = 0 := by
-    change π (_ - _) = 0; rw [map_sub]; apply sub_eq_zero.mpr
-    exact
-      (congrFun (angle_proj c.toContinuousMap) 1).trans
-        (c.target.trans
-          (e.source.symm.trans (congrFun (angle_proj e.toContinuousMap) 0).symm))
-  let P : Path (u 0) (u 1) := ⟨u, rfl, rfl⟩
-  let Q : Path (u 1) (v 1 + k) :=
-    ⟨v + ContinuousMap.const _ k, show v 0 + (u 1 - v 0) = u 1 by ring, rfl⟩
-  have H : π ∘ (P.trans Q).toContinuousMap = c.trans e := by
-    funext t; change π ((P.trans Q) t) = (c.trans e) t; simp only [Path.trans_apply]
-    split_ifs with h
-    · exact congrFun (angle_proj c.toContinuousMap) _
-    · change π (v _ + k) = _; rw [map_add, hk, add_zero]
-      exact congrFun (angle_proj e.toContinuousMap) _
-  rw [rise_calc _ _ H]; change (P.trans Q) 1 - (P.trans Q) 0 = _
-  rw [Path.source, Path.target]
-  change v 1 + (u 1 - v 0) - u 0 = (u 1 - u 0) + (v 1 - v 0); ring
+  let l : Path _ _ := ⟨angle (c.trans e).toContinuousMap, rfl, rfl⟩
+  have H (t : ℝ) : π (l.extend t) = (c.trans e).extend t :=
+    congrFun (congrArg (IccExtend zero_le_one) (angle_proj (c.trans e).toContinuousMap)) t
+  rw [rise_calc c.toContinuousMap ⟨fun t ↦ l.extend (t / 2), by fun_prop⟩ (funext fun t ↦ ?_),
+    rise_calc e.toContinuousMap ⟨fun t ↦ l.extend ((t + 1) / 2), by fun_prop⟩ (funext fun t ↦ ?_)]
+  · simp [rise, l]
+  · exact (H _).trans <| (Path.extend_trans_of_half_le c e (by linarith [t.2.1])).trans <| by
+      rw [mul_div_cancel₀ _ two_ne_zero, add_sub_cancel_right]; exact e.extend_extends' t
+  · exact (H _).trans <| (Path.extend_trans_of_le_half c e (by linarith [t.2.2])).trans <| by
+      rw [mul_div_cancel₀ _ two_ne_zero]; exact c.extend_extends' t
 
 abbrev winding {X : Type*} [TopologicalSpace X] (f : C(X, UnitAddCircle)) {x : X}
     (c : Path x x) : ℤ :=

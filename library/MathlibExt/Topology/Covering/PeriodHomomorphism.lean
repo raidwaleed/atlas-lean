@@ -157,33 +157,19 @@ private lemma variation_trans {x y z : X} (γ : Path x y) (δ : Path y z) :
     ⟨by have := t.2.1; positivity, by have := t.2.2; linarith⟩
   have hm2 : ∀ t : I, ((t : ℝ) + 1) / 2 ∈ I := fun t ↦
     ⟨by have := t.2.1; positivity, by have := t.2.2; linarith⟩
-  have h1 : c.IsBranch γ (fun t ↦ w ⟨(t : ℝ) / 2, hm1 t⟩) := by
-    have h := hw.comp (f := fun t : I ↦ (⟨(t : ℝ) / 2, hm1 t⟩ : I)) (by fun_prop)
-    have e : (γ.trans δ ∘ fun t : I ↦ (⟨(t : ℝ) / 2, hm1 t⟩ : I)) = γ := by
-      ext t
-      have : (t : ℝ) / 2 ≤ 1 / 2 := by have := t.2.2; linarith
-      simp only [Function.comp_apply, Path.trans_apply, this, ↓reduceDIte]
-      congr 1
-      exact Subtype.ext (by simp; ring)
-    rwa [e] at h
-  have h2 : c.IsBranch δ (fun t ↦ w ⟨((t : ℝ) + 1) / 2, hm2 t⟩) := by
-    have h := hw.comp (f := fun t : I ↦ (⟨((t : ℝ) + 1) / 2, hm2 t⟩ : I)) (by fun_prop)
-    have e : (γ.trans δ ∘ fun t : I ↦ (⟨((t : ℝ) + 1) / 2, hm2 t⟩ : I)) = δ := by
-      ext t
-      simp only [Function.comp_apply, Path.trans_apply]
-      by_cases ht : ((t : ℝ) + 1) / 2 ≤ 1 / 2
-      · obtain rfl : t = 0 := Subtype.ext (le_antisymm (by simp; linarith) t.2.1)
-        simp
-      · simp only [ht, ↓reduceDIte]
-        congr 1
-        exact Subtype.ext (by simp; ring)
-    rwa [e] at h
-  have a1 : (⟨((0 : I) : ℝ) / 2, hm1 0⟩ : I) = 0 := Subtype.ext (by simp)
-  have a2 : (⟨((1 : I) : ℝ) / 2, hm1 1⟩ : I) = ⟨(((0 : I) : ℝ) + 1) / 2, hm2 0⟩ :=
-    Subtype.ext (by simp)
-  have a3 : (⟨(((1 : I) : ℝ) + 1) / 2, hm2 1⟩ : I) = 1 := Subtype.ext (by simp)
-  rw [variation_eq hw, variation_eq h1, variation_eq h2, a1, a2, a3]
-  abel
+  have h1 : c.IsBranch γ (w ∘ fun t : I ↦ ⟨(t : ℝ) / 2, hm1 t⟩) := by
+    convert hw.comp (f := fun t : I ↦ ⟨(t : ℝ) / 2, hm1 t⟩) (by fun_prop)
+    ext t
+    rw [Function.comp_apply, ← (γ.trans δ).extend_apply,
+      Path.extend_trans_of_le_half (t := t / 2) _ _ (by linarith [t.2.2]),
+      mul_div_cancel₀ _ two_ne_zero, Path.extend_extends']
+  have h2 : c.IsBranch δ (w ∘ fun t : I ↦ ⟨((t : ℝ) + 1) / 2, hm2 t⟩) := by
+    convert hw.comp (f := fun t : I ↦ ⟨((t : ℝ) + 1) / 2, hm2 t⟩) (by fun_prop)
+    ext t
+    rw [Function.comp_apply, ← (γ.trans δ).extend_apply,
+      Path.extend_trans_of_half_le (t := (t + 1) / 2) _ _ (by linarith [t.2.1]),
+      mul_div_cancel₀ _ two_ne_zero, add_sub_cancel_right, Path.extend_extends']
+  simp [variation_eq hw, variation_eq h1, variation_eq h2]
 
 private lemma variation_symm {x y : X} (γ : Path x y) : c.variation γ.symm = -c.variation γ := by
   obtain ⟨w, hw⟩ := c.exists_isBranch γ.continuous
