@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.AutomatedReasoning.StringConstraints.WordEquations
 public import Cslib.Logics.Propositional.Defs
-import Mathlib.Data.List.Lex
 
 /-!
 # Eliminating a word disequation
@@ -56,11 +55,8 @@ def renameVariables {W : Type*} (e : WordEq α V) (f : V → W) : WordEq α W :=
 private theorem evalWord_map {W : Type*} (f : V → W) (τ : W → List α)
     (w : List (α ⊕ V)) :
     evalWord τ (w.map (Sum.map id f)) = evalWord (τ ∘ f) w := by
-  induction w with
-  | nil => rfl
-  | cons s w ih =>
-    simp only [evalWord] at ih
-    cases s <;> simp [evalWord, ih, Function.comp_apply]
+  simp only [evalWord, List.flatMap_map]
+  exact List.flatMap_congr fun s _ => by cases s <;> rfl
 
 @[simp] theorem satisfies_renameVariables {W : Type*} (e : WordEq α V) (f : V → W)
     (τ : W → List α) : (e.renameVariables f).Satisfies τ ↔ e.Satisfies (τ ∘ f) := by
@@ -114,15 +110,7 @@ private theorem sat_disequationFormulaAt [DecidableEq α] (e : WordEq α V)
     Sat τ (e.disequationFormulaAt letters slot) ↔
       (∃ a, u = v ++ a :: x ∨ v = u ++ a :: x) ∨
         ∃ a b, a ≠ b ∧ u = x ++ a :: y ∧ v = x ++ b :: z := by
-  simp only [disequationFormulaAt, sat_or, sat_orChain, List.mem_map, List.mem_flatMap,
-    List.mem_filter, complete, true_and, decide_eq_true_eq]
-  constructor
-  · rintro (⟨_, ⟨a, rfl⟩, h⟩ | ⟨_, ⟨a, b, hab, rfl⟩, h⟩)
-    · exact Or.inl ⟨a, by simpa [WordEq.Satisfies] using h⟩
-    · exact Or.inr ⟨a, b, hab, by simpa [WordEq.Satisfies] using h⟩
-  · rintro (⟨a, h⟩ | ⟨a, b, hab, h⟩)
-    · exact Or.inl ⟨_, ⟨a, rfl⟩, by simpa [WordEq.Satisfies] using h⟩
-    · exact Or.inr ⟨_, ⟨a, b, hab, rfl⟩, by simpa [WordEq.Satisfies] using h⟩
+  simp [disequationFormulaAt, sat_orChain, complete, WordEq.Satisfies]
 
 private theorem sat_disequationFormula [DecidableEq α] (e : WordEq α V)
     {letters : List α} (complete : ∀ a, a ∈ letters) (τ : V ⊕ DisequationSlot → List α) :
@@ -137,28 +125,25 @@ private theorem sat_disequationFormula [DecidableEq α] (e : WordEq α V)
   simpa only [disequationFormula, renameVariables, evalWord_map] using
     sat_disequationFormulaAt (e.renameVariables Sum.inl) complete τ Sum.inr
 
-private theorem split_lex {u v : List α} (h : List.Lex (· ≠ ·) u v) :
-    (∃ a t, v = u ++ a :: t) ∨
-      ∃ p a b s t, a ≠ b ∧ u = p ++ a :: s ∧ v = p ++ b :: t := by
-  induction h with
-  | @nil a t => exact Or.inl ⟨a, t, rfl⟩
-  | @rel a s b t hab => exact Or.inr ⟨[], a, b, s, t, hab, rfl, rfl⟩
-  | @cons a _ _ _ ih =>
-    rcases ih with (⟨b, t, rfl⟩ | ⟨p, b, c, s, t, hbc, rfl, rfl⟩)
-    · exact Or.inl ⟨b, t, rfl⟩
-    · exact Or.inr ⟨a :: p, b, c, s, t, hbc, rfl, rfl⟩
-
 private theorem split_ne {u v : List α} (h : u ≠ v) :
     (∃ a t, u = v ++ a :: t ∨ v = u ++ a :: t) ∨
       ∃ p a b s t, a ≠ b ∧ u = p ++ a :: s ∧ v = p ++ b :: t := by
-  rcases Nat.le_total u.length v.length with hlen | hlen
-  · rcases split_lex ((List.Lex.ne_iff hlen).mpr h) with (⟨a, t, hv⟩ | hdiff)
-    · exact Or.inl ⟨a, t, Or.inr hv⟩
-    · exact Or.inr hdiff
-  · rcases split_lex ((List.Lex.ne_iff hlen).mpr h.symm) with
-      (⟨a, t, hu⟩ | ⟨p, a, b, s, t, hab, hv, hu⟩)
-    · exact Or.inl ⟨a, t, Or.inl hu⟩
-    · exact Or.inr ⟨p, b, a, t, s, hab.symm, hu, hv⟩
+  induction u generalizing v with
+  | nil =>
+    cases v with
+    | nil => exact absurd rfl h
+    | cons b t => exact Or.inl ⟨b, t, Or.inr rfl⟩
+  | cons a s ih =>
+    cases v with
+    | nil => exact Or.inl ⟨a, s, Or.inl rfl⟩
+    | cons b t =>
+      obtain rfl | hab := eq_or_ne a b
+      · rcases ih (fun e => h (congrArg (List.cons a) e)) with
+          ⟨b, t', rfl | rfl⟩ | ⟨p, b, c, s', t', hbc, rfl, rfl⟩
+        · exact Or.inl ⟨b, t', Or.inl rfl⟩
+        · exact Or.inl ⟨b, t', Or.inr rfl⟩
+        · exact Or.inr ⟨a :: p, b, c, s', t', hbc, rfl, rfl⟩
+      · exact Or.inr ⟨[], a, b, s, t, hab, rfl, rfl⟩
 
 private def assign (x y z : List α) : DisequationSlot → List α
   | .prefix => x
@@ -273,12 +258,6 @@ private def SignedHolds (σ : V → List α) (p : Proposition (WordEq α V)) : B
 private def Controls (good reduced source : Prop) : Prop :=
   (reduced → source) ∧ (good → source → reduced)
 
-private theorem controls_connectives {g a b p q : Prop} (hp : Controls g a p)
-    (hq : Controls g b q) :
-    Controls g (a ∧ b) (p ∧ q) ∧ Controls g (a ∨ b) (p ∨ q) := by
-  unfold Controls at *
-  grind
-
 private theorem sat_positive_spec [DecidableEq α] (p : Proposition (WordEq α V))
     {letters : List α} (complete : ∀ a, a ∈ letters) (τ : ExtendedVars α V → List α)
     (polarity : Bool) :
@@ -295,22 +274,12 @@ private theorem sat_positive_spec [DecidableEq α] (p : Proposition (WordEq α V
         ⟨_, fun _ => rfl, (sat_renamed_disequation e complete τ Sum.inl _).mp h⟩
     | true => simp [Controls, toPositiveWithPolarity, SignedHolds, Holds]
   | falsum => cases polarity <;> simp [Controls, toPositiveWithPolarity, SignedHolds, Holds]
-  | and p q hp hq =>
-    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
-    · rw [not_and_or]
-      exact (controls_connectives (hp false) (hq false)).2
-    · exact (controls_connectives (hp true) (hq true)).1
-  | or p q hp hq =>
-    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
-    · rw [not_or]
-      exact (controls_connectives (hp false) (hq false)).1
-    · exact (controls_connectives (hp true) (hq true)).2
-  | imp p q hp hq =>
-    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
-    · rw [not_imp]
-      exact (controls_connectives (hp true) (hq false)).1
-    · rw [imp_iff_not_or]
-      exact (controls_connectives (hp false) (hq true)).2
+  | and p q hp hq | or p q hp hq | imp p q hp hq =>
+    simp only [Bool.forall_bool] at hp hq
+    cases polarity
+    all_goals
+      simp only [Controls, toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and] at hp hq ⊢
+      grind only
 
 /-- If `letters` lists every alphabet letter, a substitution satisfies a
 proposition of word equations exactly when it extends to a substitution
@@ -328,14 +297,8 @@ theorem holds_iff_exists_sat_toPositive [DecidableEq α] (p : Proposition (WordE
       by_cases he : e.Satisfies σ
       · exact ⟨fun _ => [], fun hn => (hn he).elim⟩
       · obtain ⟨ρ, hρ, hs⟩ := (e.not_satisfies_iff_exists_sat_disequationFormula σ complete).mp he
-        refine ⟨ρ ∘ Sum.inr, fun _ => ?_⟩
-        have heq : Sum.elim σ (ρ ∘ Sum.inr) = ρ := by
-          funext v
-          cases v with
-          | inl v => exact (hρ v).symm
-          | inr _ => rfl
-        rw [heq]
-        exact hs
+        obtain rfl : ρ ∘ Sum.inl = σ := funext hρ
+        exact ⟨ρ ∘ Sum.inr, fun _ => by rwa [Sum.elim_comp_inl_inr]⟩
     choose w hw using witnesses
     let τ : ExtendedVars α V → List α := Sum.elim σ (fun s => w s.1 s.2)
     refine ⟨τ, fun _ => rfl, (sat_positive_spec p complete τ true).2 (fun e he => ?_) h⟩
