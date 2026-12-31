@@ -12,17 +12,13 @@ $$
 |\varphi_s(z)|\le\frac{2(1+R)}{1+s^2}\qquad\text{and}\qquad\frac1{|s-z|^2}\le\frac4{1+s^2}.
 $$
 
-## Depends on
+## Proof sketch
 
-- Only the complex numbers with their absolute value are used.
+Apply multiplicativity and the triangle inequality for the absolute value of $\mathbb C$ to the identity $\varphi_s(z)=\dfrac{1+sz}{(s-z)(1+s^2)}$ and to the lower bound $|s-z|\ge|s|-R\ge(|s|+1)/2$.
 
-## Proof depends on
+## Background
 
-- [The axioms of an absolute value](../../../normed-groups-and-fields/absolute-values-on-a-semiring/the-axioms-of-an-absolute-value.md): multiplicativity and the triangle inequality for the absolute value of $\mathbb C$, applied to the identity $\varphi_s(z)=\dfrac{1+sz}{(s-z)(1+s^2)}$ and to the lower bound $|s-z|\ge|s|-R\ge(|s|+1)/2$.
-
-## Expansion
-
-- Formalize the bound.
+- [The axioms of an absolute value](../../../normed-groups-and-fields/absolute-values-on-a-semiring/the-axioms-of-an-absolute-value.md)
 
 ## Sources
 

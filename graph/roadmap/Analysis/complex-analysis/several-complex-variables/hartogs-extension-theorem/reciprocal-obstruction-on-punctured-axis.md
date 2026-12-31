@@ -1,14 +1,10 @@
 # The reciprocal on a punctured coordinate axis has no holomorphic extension to punctured complex two-space
 
-Let $U=\mathbb C^2\setminus\{(0,0)\}$ with coordinates $(z,w)$. There is no holomorphic function $g:U\to\mathbb C$ such that $g(0,w)=-1/w$ for every $w\in\mathbb C\setminus\{0\}$. Here holomorphic means that at each $p\in U$ there is a complex-linear map $L_p:\mathbb C^2\to\mathbb C$ with $g(p+h)-g(p)-L_p(h)=o(\|h\|)$ as $h\to 0$, where $\|\cdot\|$ is the Euclidean norm.
+Let $U=\mathbb C^2\setminus\{(0,0)\}$ with coordinates $(z,w)$. There is no holomorphic function $g:U\to\mathbb C$ such that $g(0,w)=-1/w$ for nonzero $w\in\mathbb C$ arbitrarily close to $0$, that is, such that for every $\delta>0$ some $w$ with $0\lt|w|\lt\delta$ satisfies this equation. In particular, there is none with $g(0,w)=-1/w$ for every $w\in\mathbb C\setminus\{0\}$. Here holomorphic means that at each $p\in U$ there is a complex-linear map $L_p:\mathbb C^2\to\mathbb C$ with $g(p+h)-g(p)-L_p(h)=o(\|h\|)$ as $h\to 0$, where $\|\cdot\|$ is the Euclidean norm.
 
-## Depends on
+## Proof sketch
 
-None.
-
-## Proof depends on
-
-- [Hartogs extension theorem](hartogs-extension.md)
+The proof uses [Hartogs extension theorem](hartogs-extension.md).
 
 ## Sources
 
