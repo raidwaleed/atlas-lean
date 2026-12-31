@@ -16,10 +16,6 @@ The $a_r$ are interpreted in $K$. Repeating a root in the displayed factorizatio
 - [Traces of a polynomial evaluated on a split companion matrix](companion-traces.md)
 - [The Hermite form of a monic polynomial with a weight](weighted-form.md)
 
-## Expansion
-
-Apply the companion trace identity to the weighted powers and collect the resulting squares as in Schweighofer, Proposition 1.6.4, p. 26.
-
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, §1.6, Proposition 1.6.4 and its proof, printed p. 26.

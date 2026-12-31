@@ -11,14 +11,12 @@ The unweighted form $H(f)$ means $H(f,1)$. If $K$ has characteristic different f
 - [Field](../../field.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Power basis of a polynomial quotient over a field](../../../polynomials/univariate-polynomial-arithmetic/power-basis-of-a-polynomial-quotient.md), for the matrix $C_f$ of multiplication by $X$
+- [Trace of a square matrix](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
 
 ## Proof depends on
 
 In the assertion about the associated symmetric matrix, the two off-diagonal terms combine in the quadratic polynomial; division by two recovers the matrix entries.
-
-## Expansion
-
-Define the trace form and identify its associated matrix in characteristic different from two as in Schweighofer, Definition 1.6.2 and Remark 1.6.3, p. 26. No page yet states the trace of a square matrix or the companion matrix; a good expansion adds and links them.
 
 ## Sources
 

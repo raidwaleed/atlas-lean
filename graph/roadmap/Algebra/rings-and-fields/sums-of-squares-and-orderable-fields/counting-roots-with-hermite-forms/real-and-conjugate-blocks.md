@@ -17,12 +17,10 @@ Since each $a_x$ is a positive integer and $R$ has characteristic zero, the coef
 
 - [The Hermite form as a sum over the roots of a split polynomial](split-expression.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Polynomials over a real closed field factor into linear and positive quadratic factors](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/polynomial-factorization.md), for the splitting of $f$ over $C$
+- [Vandermonde determinant](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/vandermonde-determinant.md), for the independence of the forms $L_y$ at distinct $y$
 
 The proof uses splitting over $R(\mathrm i)$, conjugation, and independence of the evaluation forms at distinct roots by the Vandermonde argument of Reminder 1.6.1(j)–(k). For a surviving conjugate pair the two squares recombine over $R$ with opposite signs.
-
-## Expansion
-
-Formalize the independent real linear forms obtained from the conjugate pairs in Schweighofer’s proof of Theorem 1.6.5, p. 27.
 
 ## Related results
 

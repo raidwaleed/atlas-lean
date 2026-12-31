@@ -11,14 +11,14 @@ Here each integer $a_j$ acts in $K$. The trace accounts for root multiplicities;
 - [Field](../../field.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Power basis of a polynomial quotient over a field](../../../polynomials/univariate-polynomial-arithmetic/power-basis-of-a-polynomial-quotient.md), for the matrix $C_f$ of multiplication by $X$
+- [Trace of a square matrix](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
 
 ## Proof depends on
 
 The characteristic polynomial of the companion matrix is $f$; after triangularization in the split case its diagonal lists the roots with their repetitions, and the trace is the sum of the diagonal entries.
 
-## Expansion
-
-Formalize the triangular companion-matrix trace computation in Schweighofer, Reminder 1.6.1(i), pp. 24–25.
+- [Trace of a product in either order](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md), for the independence of the trace from the basis
 
 ## Sources
 
