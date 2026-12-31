@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/offline-policy-evaluation-and-learning/minimax-q-function-learning-value-estimate.md"}], "id": "af_2be0c4a63f264e80234007bb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.MinimaxLearning.qValueEstimate"}}]}
