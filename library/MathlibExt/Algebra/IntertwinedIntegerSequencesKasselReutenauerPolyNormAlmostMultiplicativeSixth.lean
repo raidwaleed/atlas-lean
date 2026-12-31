@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Complex.Norm
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
+import Mathlib.Data.Finset.NatDivisors
 import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
@@ -159,49 +160,7 @@ private theorem abs_eval_eq_abs_weighted_sum (n : ℕ) :
     unfold paritySign
     split <;> norm_num
   rw [hsign, one_mul]
-private theorem weighted_sum_mul (m n : ℕ)
-    (hmn : m.Coprime n) (f : ℕ → ℕ → ℤ) :
-    (∑ d ∈ (m * n).divisors, f d (m * n / d)) =
-      ∑ a ∈ m.divisors, ∑ b ∈ n.divisors,
-        f (a * b) ((m / a) * (n / b)) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  classical
-  rw [← Finset.sum_product']
-  symm
-  apply Finset.sum_nbij (fun p : ℕ × ℕ => p.1 * p.2)
-  · rintro ⟨a, b⟩ hab
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    exact Nat.mem_divisors.mpr
-      ⟨Nat.mul_dvd_mul (Nat.dvd_of_mem_divisors ha) (Nat.dvd_of_mem_divisors hb),
-        mul_ne_zero (by omega) (by omega)⟩
-  · rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd heq
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    obtain ⟨hc, hd⟩ := Finset.mem_product.mp hcd
-    have hbm : b.Coprime m := hmn.symm.coprime_dvd_left (Nat.dvd_of_mem_divisors hb)
-    have hdm : d.Coprime m := hmn.symm.coprime_dvd_left (Nat.dvd_of_mem_divisors hd)
-    have han : a.Coprime n := hmn.coprime_dvd_left (Nat.dvd_of_mem_divisors ha)
-    have hcn : c.Coprime n := hmn.coprime_dvd_left (Nat.dvd_of_mem_divisors hc)
-    have heqa := congrArg (fun k => k.gcd m) heq
-    have heqb := congrArg (fun k => k.gcd n) heq
-    dsimp only at heqa heqb
-    rw [Nat.mul_comm a b, Nat.gcd_mul_of_coprime_of_dvd hbm (Nat.dvd_of_mem_divisors ha),
-      Nat.mul_comm c d, Nat.gcd_mul_of_coprime_of_dvd hdm (Nat.dvd_of_mem_divisors hc)] at heqa
-    rw [Nat.gcd_mul_of_coprime_of_dvd han (Nat.dvd_of_mem_divisors hb),
-      Nat.gcd_mul_of_coprime_of_dvd hcn (Nat.dvd_of_mem_divisors hd)] at heqb
-    exact Prod.ext heqa heqb
-  · intro d hd
-    refine ⟨(d.gcd m, d.gcd n), ?_, ?_⟩
-    · exact Finset.mem_product.mpr
-        ⟨Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, by omega⟩,
-          Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, by omega⟩⟩
-    · exact (hmn.gcd_mul d).symm.trans
-        (Nat.gcd_eq_left_iff_dvd.mpr (Nat.dvd_of_mem_divisors hd))
-  · rintro ⟨a, b⟩ hab
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    rw [Nat.div_mul_div_comm (Nat.dvd_of_mem_divisors ha) (Nat.dvd_of_mem_divisors hb)]
+
 private def residueFactor (m n : ℕ) : ℤ :=
   if m % 3 = 0 ∧ n % 3 = 2 then -2 else if m % 3 = 2 ∧ n % 3 = 2 then 4 else 1
 
@@ -247,16 +206,16 @@ private theorem weighted_sum_almost_mul (m n : ℕ)
     (∑ a ∈ m.divisors, divisorWeight a (m / a)) *
       (∑ b ∈ n.divisors, divisorWeight b (n / b)) =
         residueFactor m n * ∑ d ∈ (m * n).divisors, divisorWeight d (m * n / d) := by
-  rw [Finset.sum_mul_sum, weighted_sum_mul m n hmn divisorWeight, Finset.mul_sum]
+  rw [Finset.sum_mul_sum, ← Finset.sum_product', Nat.divisors_mul, Finset.mul_def,
+    Finset.sum_image hmn.mul_injOn_divisors, Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro a ha
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro b hb
-  have hma : a * (m / a) = m := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors ha)
-  have hnb : b * (n / b) = n := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hb)
-  simpa only [hma, hnb] using divisorWeight_product a (m / a) b (n / b)
-    (by simpa only [hma, hnb] using hres)
+  rintro ⟨a, b⟩ hab
+  obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
+  have hma := Nat.dvd_of_mem_divisors ha
+  have hnb := Nat.dvd_of_mem_divisors hb
+  simpa only [Nat.mul_div_cancel' hma, Nat.mul_div_cancel' hnb, Nat.div_mul_div_comm hma hnb]
+    using divisorWeight_product a (m / a) b (n / b)
+      (by rwa [Nat.mul_div_cancel' hma, Nat.mul_div_cancel' hnb])
 
 private theorem abs_eval_relation (m n : ℕ)
     (hmn : m.Coprime n)
@@ -281,28 +240,10 @@ private theorem abs_eval_almost_multiplicative (m n : ℕ)
       (m % 3 = 2 ∧ n % 3 = 2 →
         |(kasselReutenauerPoly m).eval 1| * |(kasselReutenauerPoly n).eval 1| =
           4 * |(kasselReutenauerPoly (m * n)).eval 1|) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro hres
-    have hall : m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨
-        m % 3 = 1 ∧ n % 3 = 2 ∨ m % 3 = 0 ∧ n % 3 = 2 ∨ m % 3 = 2 ∧ n % 3 = 2 := by
-      rcases hres with h | h | h
-      · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr (Or.inl h))
-    have hfactor : residueFactor m n = 1 := by
-      rcases hres with ⟨hm0, hn1⟩ | ⟨hm1, hn1⟩ | ⟨hm1, hn2⟩
-      · simp [residueFactor, hm0, hn1]
-      · simp [residueFactor, hm1, hn1]
-      · simp [residueFactor, hm1, hn2]
-    simpa only [hfactor, abs_one, one_mul] using abs_eval_relation m n hmn hall
-  · rintro ⟨hm0, hn2⟩
-    have hres := abs_eval_relation m n hmn
-      (Or.inr (Or.inr (Or.inr (Or.inl ⟨hm0, hn2⟩))))
-    simpa [residueFactor, hm0, hn2] using hres
-  · rintro ⟨hm2, hn2⟩
-    have hres := abs_eval_relation m n hmn
-      (Or.inr (Or.inr (Or.inr (Or.inr ⟨hm2, hn2⟩))))
-    simpa [residueFactor, hm2, hn2] using hres
+  refine ⟨fun h => h.elim ?_ (fun h' => h'.elim ?_ ?_), ?_, ?_⟩
+  all_goals
+    rintro ⟨hm, hn⟩
+    simpa [residueFactor, hm, hn] using abs_eval_relation m n hmn (by simp [hm, hn])
 
 /-- **Almost multiplicativity at a primitive sixth root of unity.** Let $\omega \in \mathbb{C}$ be a
 primitive sixth root of unity, and for every natural number $n$ let
@@ -335,14 +276,7 @@ public theorem kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω : ℂ)
         ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
           4 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖)
     := by
-  rcases abs_eval_almost_multiplicative m n hmn with ⟨h1, h2, h4⟩
   simp only [norm_aeval_add_inv ω hω]
-  refine ⟨?_, ?_, ?_⟩
-  · intro hres
-    exact_mod_cast h1 hres
-  · intro hres
-    exact_mod_cast h2 hres
-  · intro hres
-    exact_mod_cast h4 hres
+  exact_mod_cast abs_eval_almost_multiplicative m n hmn
 
 end MetaMathlibExt
