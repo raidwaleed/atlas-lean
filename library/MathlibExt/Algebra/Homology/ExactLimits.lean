@@ -31,7 +31,9 @@ universe w w' v u t
 
 namespace HomologicalComplex
 
-variable {J : Type w} [Category.{w'} J] {C : Type u} [Category.{v} C] [Abelian C]
+section ZeroMorphisms
+
+variable {J : Type w} [Category.{w'} J] {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
   {ι : Type t} {c : ComplexShape ι} [HasLimitsOfShape J C]
 
 private noncomputable def limitIsoLimOfFunctor (K : J ⥤ HomologicalComplex C c) :
@@ -42,6 +44,11 @@ private lemma limitIsoLimOfFunctor_π (K : J ⥤ HomologicalComplex C c) (j : J)
     (limitIsoLimOfFunctor K).hom ≫ (coneOfHasLimitEval K).π.app j = limit.π K j := by
   change (limit.isoLimitCone _).hom ≫ _ = _
   exact limit.isoLimitCone_hom_π _ j
+
+end ZeroMorphisms
+
+variable {J : Type w} [Category.{w'} J] {C : Type u} [Category.{v} C] [Abelian C]
+  {ι : Type t} {c : ComplexShape ι} [HasLimitsOfShape J C]
 
 variable [(lim (J := J) (C := C)).PreservesHomology]
 
