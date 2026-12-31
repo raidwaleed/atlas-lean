@@ -124,7 +124,9 @@ variable (X : FormalGenericFibreModels.FormalScheme p C)
   (hSmooth : ∀ n : ℕ, Smooth (X.structureMap.app n))
   (G : AnalyticAdicSpace p) (hGeneric : AnalyticProObjectSites.IsLocallyNoetherian p G)
   (A : GenericAtlas p C X G) (E : GenericEtaleModel p C A)
-  [E.functor.IsContinuous (formalEtaleTopology p C X) (analyticEtaleTopology p G)]
+
+section
+variable [E.functor.IsContinuous (formalEtaleTopology p C X) (analyticEtaleTopology p G)]
   [E.HasDerivedNearby]
   (R : FormalRestriction p C B X)
   (RQ : FunctorialKInjective (QsynSheaves p C B))
@@ -151,7 +153,13 @@ public def_wanted finiteSyntomicNearbyEquivalences
     Σ T : TwistTower p B.ring D Z, Σ F : FrobeniusModel p B.ring D Z T,
       Σ Q : QsynExtension p C B D Z T F, FiniteEquivalences p C B D Z T F X G A E R Q RQ K
 
-variable (P : FormalProObjectSites.PointRealization p C X) (S : AnalyticProObjectSites.PointRealization p G)
+end
+
+variable (R : FormalRestriction p C B X)
+  (RQ : FunctorialKInjective (QsynSheaves p C B))
+  (K : TateTower p (analyticEtaleRings p G) (analyticEtaleTopology p G))
+  (P : FormalProObjectSites.PointRealization p C X)
+  (S : AnalyticProObjectSites.PointRealization p G)
   [(FormalProObjectSites.etaleEmbedding p C X).IsContinuous
     (formalEtaleTopology p C X) (FormalProObjectSites.topology p C X P)]
   [(AnalyticProObjectSites.etaleEmbedding p G).IsContinuous
@@ -188,6 +196,8 @@ $\tau^{\le i} R\psi$ of the derived limit of the pullbacks of the $\mathbb{Z}/p^
 compatible with the projections to every level $r$. It assumes that the site functors involved
 are continuous. -/
 public theorem_wanted integralSyntomicNearbyEquivalence
+    [E.functor.IsContinuous (formalEtaleTopology p C X) (analyticEtaleTopology p G)]
+    [E.HasDerivedNearby]
     (smooth : ∀ n : ℕ, Smooth (X.structureMap.app n))
     (genericNoetherian : AnalyticProObjectSites.IsLocallyNoetherian p G) :
     ∃ (T : TwistTower p B.ring D Z) (F : FrobeniusModel p B.ring D Z T)

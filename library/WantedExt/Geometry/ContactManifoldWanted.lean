@@ -72,7 +72,7 @@ def contactVolume {V : Type*} (n : ℕ) (a : V → ℝ) (b : V → V → ℝ) (v
 
 section Contact
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
@@ -143,7 +143,7 @@ every nonzero `u ∈ ker α_x` has some `w ∈ ker α_x` with `dα_x(u, w) ≠ 0
 
 Source: [H. Geiges, *Contact manifold – definition* (Definition 1.1)][geiges2013contact] for the
 contact condition. The source does not state this equivalent form of it. -/
-public theorem_wanted isContactFormOn_iff [T2Space M] (n : ℕ)
+public theorem_wanted isContactFormOn_iff [FiniteDimensional ℝ E] [T2Space M] (n : ℕ)
     (hE : Module.finrank ℝ E = 2 * n + 1) (U : Set M) (α : OneForm I (M := M))
     (dα : TwoForm I (M := M)) (hdα : IsExteriorDerivative I α dα) :
     IsContactFormOn I n U α dα ↔
@@ -157,9 +157,11 @@ derivative of `α`, and at every point `α_x ≠ 0` and `dα_x(u, v) ≠ 0` for 
 
 Source: [H. Geiges, *Contact manifold – definition* (Definition 1.1)][geiges2013contact] for the
 contact condition `α ∧ dα ≠ 0`. The source does not state this comparison. -/
-public theorem_wanted isContactForm_one_iff_isContactForm3 [T2Space M]
+public theorem_wanted isContactForm_one_iff_isContactForm3 [FiniteDimensional ℝ E] [T2Space M]
     (hE : Module.finrank ℝ E = 3) (α : OneForm I (M := M)) (dα : TwoForm I (M := M)) :
     IsContactForm I 1 α dα ↔ IsContactForm3 I α dα
+
+variable [FiniteDimensional ℝ E]
 
 /-- **Contact forms with the same kernels.** On a Hausdorff manifold, let `α` be a contact form
 and let `β` be a one-form with exterior derivative `dβ`. Then `β` is a contact form with

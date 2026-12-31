@@ -57,7 +57,10 @@ namespace WantedExt.Biology.ComputationalBiology.WinnowingFingerprintWanted
 open Filter Topology
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
 
-variable {H : Type*} [LinearOrder H]
+variable {H : Type*}
+
+section
+variable [LinearOrder H]
 
 /-- The window of `w` hashes starting at position `i` (`i + w ≤ n`), as a `w`-tuple. -/
 def window {n : ℕ} (w : ℕ) (h : Fin n → H) (i : ℕ) (hi : i + w ≤ n) : Fin w → H :=
@@ -164,6 +167,8 @@ public theorem_wanted tendsto_density_winnow_perm (w : ℕ) (hw : 1 ≤ w) :
     Tendsto (fun n : ℕ => ((∑ σ : Equiv.Perm (Fin n), (winnow w fun x => σ x).card : ℕ) : ℝ) /
         (n.factorial * n)) atTop (𝓝 (2 / (w + 1)))
 
+end
+
 /-- **Lower bound for local algorithms** (Schleimer, Wilkerson and Aiken 2003, Theorem 1): for a
 finite nonempty linear order `H` of hash values, `w ≥ 1`, any selection function `S` and any
 local algorithm `F` with selection function `S`, under i.i.d. uniform hashes (`h` uniform on
@@ -171,7 +176,8 @@ local algorithm `F` with selection function `S`, under i.i.d. uniform hashes (`h
 large `n`, `E[#F h] / n ≥ 1.5 / (w + 1) - ε`.
 
 Source: Schleimer, Wilkerson and Aiken (2003), Theorem 1. -/
-public theorem_wanted density_local_ge [Fintype H] [Nonempty H] (w : ℕ) (hw : 1 ≤ w)
+public theorem_wanted density_local_ge [LinearOrder H] [Fintype H] [Nonempty H]
+    (w : ℕ) (hw : 1 ≤ w)
     (S : (Fin w → H) → Fin w) (F : ∀ n, (Fin n → H) → Finset ℕ) (hF : IsLocal S F) (ε : ℝ)
     (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, 1.5 / (w + 1) - ε ≤

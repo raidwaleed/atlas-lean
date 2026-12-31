@@ -64,7 +64,7 @@ namespace ZagierHoffmanPositiveChar
 
 open NNReal Polynomial RatFunc
 
-variable (F : Type*) [Field F] [Finite F] [DecidableEq (RatFunc F)]
+variable (F : Type*) [Field F] [DecidableEq (RatFunc F)]
 
 /--
 **Dimension of multiple zeta values in low weight.** Let $F$ be a finite field with $q$
@@ -81,7 +81,7 @@ $\mathcal{Z}_w$.
 
 Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean Via leanprover/lean-eval@38361be, problem `annals_zagier_hoffman_positive_char`.
 -/
-public theorem_wanted theorem_D (w : ℕ+) (hw : w ≤ 2 * Nat.card F - 2) :
+public theorem_wanted theorem_D [Finite F] (w : ℕ+) (hw : w ≤ 2 * Nat.card F - 2) :
     LinearIndependent (RatFunc F) (Subtype.val : 𝒯 F w → CompletionAtInfty F) ∧
     Module.rank (RatFunc F) (𝒵 F w) = d F w
 

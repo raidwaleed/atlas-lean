@@ -85,21 +85,13 @@ noncomputable def variationalNorm (r : ℝ≥0) (a : ℕ → ℂ) : ℝ≥0∞ :
 /- We assume that `(X, μ, T)` is a Measure-preserving system. That is `(X, μ)` is a
 `σ`-finite measure space, and `T : X → X` is an invertible bimeasurable map that is
 measure preserving in the sense that `μ(T(E)) = μ(E)` for all measurable `E`.-/
-variable {𝓧 : Type*} [σX : MeasurableSpace 𝓧] {μ : Measure 𝓧} [SigmaFinite μ]
-  {T : 𝓧 ≃ᵐ 𝓧} (hT : MeasurePreserving T μ μ)
-
-include hT
+variable {𝓧 : Type*} [σX : MeasurableSpace 𝓧] {μ : Measure 𝓧} {T : 𝓧 ≃ᵐ 𝓧}
 
 /- Let `P : ℤ[X]` be a polynomial with degree at least `2`. -/
-variable {P : ℤ[X]} (hP : P.degree ≥ 2)
-
-include hP
+variable {P : ℤ[X]}
 
 /- Let `p₁, p₂, p` be real numbers such that `1 < p₁, p₂ < ∞` and `p₁⁻¹ + p₂⁻¹ = p⁻¹ ≤ 1`. -/
-variable {p₁ p₂ p : ℝ≥0∞} (h₁p₁ : 1 < p₁) (h₁p₂ : 1 < p₂) (h₂p₁ : p₁ < ∞) (h₂p₂ : p₂ < ∞)
-  (hp₁p₂p : p₁⁻¹ + p₂⁻¹ = p⁻¹) (hp : p⁻¹ ≤ 1)
-
-include h₁p₁ h₁p₂ h₂p₁ h₁p₂ h₂p₂ hp₁p₂p hp
+variable {p₁ p₂ p : ℝ≥0∞}
 
 /--
 **Pointwise ergodic theorem for bilinear polynomial averages.** Let $(X, \mu)$ be a $\sigma$-finite
@@ -121,7 +113,11 @@ This is Theorem 1.17(ii) of Krause, Mirek and Tao.
 
 Source: B. Krause, M. Mirek, and T. Tao, `Pointwise ergodic theorems for non-conventional bilinear polynomial averages`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-PointwiseErgodicTheorems.lean Via leanprover/lean-eval@38361be, problem `annals_pointwise_ergodic_theorems`.
 -/
-public theorem_wanted theorem_1_17_ii {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ) :
+public theorem_wanted theorem_1_17_ii
+    [SigmaFinite μ] (hT : MeasurePreserving T μ μ) (hP : P.degree ≥ 2)
+    (h₁p₁ : 1 < p₁) (h₁p₂ : 1 < p₂) (h₂p₁ : p₁ < ∞) (h₂p₂ : p₂ < ∞)
+    (hp₁p₂p : p₁⁻¹ + p₂⁻¹ = p⁻¹) (hp : p⁻¹ ≤ 1)
+    {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ) :
     ∃ h : 𝓧 → ℂ, MemLp h p μ ∧
     ∀ᵐ x ∂μ, Tendsto (fun N ↦ A T N (X : ℤ[X]) P f g x) atTop (𝓝 (h x))
 
@@ -149,7 +145,10 @@ This is Theorem 1.17(iii) of Krause, Mirek and Tao.
 
 Source: B. Krause, M. Mirek, and T. Tao, `Pointwise ergodic theorems for non-conventional bilinear polynomial averages`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-PointwiseErgodicTheorems.lean Via leanprover/lean-eval@38361be, problem `annals_pointwise_ergodic_theorems`.
 -/
-public theorem_wanted theorem_1_17_iii :
+public theorem_wanted theorem_1_17_iii
+    [SigmaFinite μ] (hT : MeasurePreserving T μ μ) (hP : P.degree ≥ 2)
+    (h₁p₁ : 1 < p₁) (h₁p₂ : 1 < p₂) (h₂p₁ : p₁ < ∞) (h₂p₂ : p₂ < ∞)
+    (hp₁p₂p : p₁⁻¹ + p₂⁻¹ = p⁻¹) (hp : p⁻¹ ≤ 1) :
     ∃ C : ℝ≥0, ∀ {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ),
     eLpNorm (fun x ↦ ⨆ (N : ℕ+), ‖A T N (X : ℤ[X]) P f g x‖ₑ) p μ ≤
       C * ‖hf.toLp‖ₑ * ‖hg.toLp‖ₑ
@@ -181,7 +180,11 @@ This is Theorem 1.17(iv) of Krause, Mirek and Tao.
 
 Source: B. Krause, M. Mirek, and T. Tao, `Pointwise ergodic theorems for non-conventional bilinear polynomial averages`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-PointwiseErgodicTheorems.lean Via leanprover/lean-eval@38361be, problem `annals_pointwise_ergodic_theorems`.
 -/
-public theorem_wanted theorem_1_17_iv (r Λ : ℝ≥0) (hr : r > 2) (hΛ : Λ > 1) :
+public theorem_wanted theorem_1_17_iv
+    [SigmaFinite μ] (hT : MeasurePreserving T μ μ) (hP : P.degree ≥ 2)
+    (h₁p₁ : 1 < p₁) (h₁p₂ : 1 < p₂) (h₂p₁ : p₁ < ∞) (h₂p₂ : p₂ < ∞)
+    (hp₁p₂p : p₁⁻¹ + p₂⁻¹ = p⁻¹) (hp : p⁻¹ ≤ 1)
+    (r Λ : ℝ≥0) (hr : r > 2) (hΛ : Λ > 1) :
     ∃ C : ℝ≥0, ∀ {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ) (a : ℕ → ℝ≥0),
     Lacunary Λ a → (∀ n, 1 ≤ a n) →
     eLpNorm (fun x ↦ variationalNorm r fun n ↦ A T (a n) X P f g x) p μ ≤

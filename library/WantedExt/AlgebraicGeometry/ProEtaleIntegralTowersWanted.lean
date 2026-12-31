@@ -57,9 +57,10 @@ public def_wanted nativeFiniteResolutionQualification (hNoeth : IsLocallyNoether
   Qualification (finiteInverseImage p X P) T.tower
 
 variable [HasSheafify (proTopology p X P) CommRingCat.{1}]
-  (Q : Qualification (finiteInverseImage p X P) T.tower)
-
+  (Q : Qualification (finiteInverseImage p X P) T.tower) in
 public def_wanted integralRealization (hNoeth : IsLocallyNoetherian p X) : IntegralRealizationSource p X P T Q
+
+variable (Q : Qualification (finiteInverseImage p X P) T.tower)
 
 /-- **Pro-étale derived limit of a lisse tower is concentrated in degree 0.** Let $p$ be a prime,
 $X$ a locally Noetherian analytic adic space (`AnalyticAdicSpace p`) with a chosen point
@@ -73,7 +74,9 @@ degree $i \ne 0$. It assumes the site-theoretic properties that its typeclass ar
 continuity of the comparison functors between the étale and pro-étale sites, existence of
 sheafification, and an abelian category of pro-étale sheaves with enough injective towers and
 countable products. -/
-public theorem_wanted derivedIntegralRealizationConcentrated (hNoeth : IsLocallyNoetherian p X) (i : ℤ) (hi : i ≠ 0) :
+public theorem_wanted derivedIntegralRealizationConcentrated
+    [HasSheafify (proTopology p X P) CommRingCat.{1}]
+    (hNoeth : IsLocallyNoetherian p X) (i : ℤ) (hi : i ≠ 0) :
   IsZero ((DerivedCategory.homologyFunctor (ProCoefficients p X P) i).obj
     (derivedRealization p X P T Q))
 
