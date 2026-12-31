@@ -27,11 +27,12 @@ For $x=0$ or $x=1$ both expectations vanish at every time.
 
 ## Depends on
 
-- [Harmonic-mean clock for a periodic population](periodic-size-harmonic-mean-clock.md)
 - [Time-changed neutral diffusion under deterministic population-size change](../../diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/time-changed-neutral-diffusion-under-determinist.md)
 
 ## Proof depends on
 
+- [Clock of a periodic population after whole cycles](periodic-population-clock-after-whole-cycles.md)
+- [Long-run rate of the clock of a periodic population](long-run-rate-of-a-periodic-population-clock.md)
 - [The neutral Wright–Fisher realization solves the martingale problem](../../diffusion-theory/construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/is-wright-fisher-solution-zero-modified.md)
 - [Decay of heterozygosity under the neutral generator](../../diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-heterozygosity.md)
 

@@ -10,7 +10,8 @@ Effective population sizes under changing population size and their limits as su
 - [Under fast migration the effective size is at most the census size](effective-size-under-fast-migration-is-at-most-the-census-size.md)
 - [When Kimura's formula determines a fixation effective size](fixation-effective-size.md)
 - [Harmonic-mean effective size of a sinusoidally varying population](harmonic-mean-size-of-a-sinusoidal-population.md)
-- [Harmonic-mean clock for a periodic population](periodic-size-harmonic-mean-clock.md)
+- [Clock of a periodic population after whole cycles](periodic-population-clock-after-whole-cycles.md)
+- [Long-run rate of the clock of a periodic population](long-run-rate-of-a-periodic-population-clock.md)
 - [Neutral Wright–Fisher laws at cycle ends](neutral-diffusion-at-cycle-ends.md)
 
 For the sinusoidal relative size $1+\varepsilon\sin(\omega t)$ with
