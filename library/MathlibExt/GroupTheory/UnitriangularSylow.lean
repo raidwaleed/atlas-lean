@@ -87,61 +87,34 @@ theorem mem_upperUnitriangular [Fact p.Prime] {A : GL (Fin n) (ZMod p)} :
       ∀ i, (A : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1 :=
   Iff.rfl
 
-private def strictUpperEntries (A : Matrix (Fin n) (Fin n) (ZMod p))
-    (c : Σ j : Fin n, Fin j.val) : ZMod p :=
-  A ⟨c.2.val, c.2.isLt.trans c.1.isLt⟩ c.1
-
 private def unitriangularMatrix (x : (Σ j : Fin n, Fin j.val) → ZMod p) :
     Matrix (Fin n) (Fin n) (ZMod p) :=
   Matrix.of fun i j => if h : i < j then x ⟨j, ⟨i.val, h⟩⟩ else if i = j then 1 else 0
 
-private lemma unitriangularMatrix_upper (x : (Σ j : Fin n, Fin j.val) → ZMod p) :
-    (unitriangularMatrix x).IsUpperTriangular := by
-  intro i j hij
-  change j < i at hij
-  rw [unitriangularMatrix, Matrix.of_apply, dite_eq_right (not_lt_of_gt hij),
-    ite_eq_right (ne_of_gt hij)]
-
-private lemma unitriangularMatrix_diag (x : (Σ j : Fin n, Fin j.val) → ZMod p) (i : Fin n) :
-    unitriangularMatrix x i i = 1 := by
-  simp [unitriangularMatrix]
-
-private def upperUnitriangularFromEntries [Fact p.Prime]
-    (x : (Σ j : Fin n, Fin j.val) → ZMod p) : upperUnitriangular p n := by
-  have hdet : (unitriangularMatrix x).det = 1 := by
-    rw [Matrix.det_of_isUpperTriangular (unitriangularMatrix_upper x)]
-    simp only [unitriangularMatrix_diag, Finset.prod_const_one]
-  refine ⟨mkOfDetNeZero (unitriangularMatrix x) (hdet.symm ▸ one_ne_zero), ?_⟩
-  exact mem_upperUnitriangular.mpr ⟨unitriangularMatrix_upper x, unitriangularMatrix_diag x⟩
-
 private def upperUnitriangularEquiv (p n : ℕ) [Fact p.Prime] :
     upperUnitriangular p n ≃ ((Σ j : Fin n, Fin j.val) → ZMod p) where
-  toFun A := strictUpperEntries (A.val : Matrix (Fin n) (Fin n) (ZMod p))
-  invFun := upperUnitriangularFromEntries
+  toFun A c := A.val ⟨c.2.val, c.2.isLt.trans c.1.isLt⟩ c.1
+  invFun x := by
+    have hx : (unitriangularMatrix x).IsUpperTriangular := fun i j (hij : j < i) => by
+      simp [unitriangularMatrix, not_lt_of_gt hij, ne_of_gt hij]
+    have hd (i) : unitriangularMatrix x i i = 1 := by simp [unitriangularMatrix]
+    exact ⟨mkOfDetNeZero (unitriangularMatrix x) (by simp [Matrix.det_of_isUpperTriangular hx, hd]),
+      mem_upperUnitriangular.mpr ⟨hx, hd⟩⟩
   left_inv A := by
-    apply Subtype.ext
-    apply Matrix.GeneralLinearGroup.ext
-    intro i j
-    change unitriangularMatrix (strictUpperEntries (A.val : Matrix (Fin n) (Fin n) (ZMod p)))
-      i j = (A.val : Matrix (Fin n) (Fin n) (ZMod p)) i j
+    refine Subtype.ext (Matrix.GeneralLinearGroup.ext fun i j => ?_)
     have hA := mem_upperUnitriangular.mp A.property
+    change unitriangularMatrix (fun c => A.val ⟨c.2.val, c.2.isLt.trans c.1.isLt⟩ c.1) i j =
+      A.val i j
     rcases lt_trichotomy i j with hij | rfl | hji
-    · rw [unitriangularMatrix, Matrix.of_apply, dite_eq_left hij, strictUpperEntries]
-    · rw [unitriangularMatrix_diag, hA.2]
-    · rw [hA.1 (i := i) (j := j) hji]
-      exact unitriangularMatrix_upper _ (i := i) (j := j) hji
+    · simp [unitriangularMatrix, hij]
+    · simp [unitriangularMatrix, hA.2]
+    · simpa [unitriangularMatrix, not_lt_of_gt hji, ne_of_gt hji] using (hA.1 hji).symm
   right_inv x := by
-    funext c
-    rcases c with ⟨j, i⟩
-    change unitriangularMatrix x ⟨i.val, i.isLt.trans j.isLt⟩ j = x ⟨j, i⟩
-    have hij : (⟨i.val, i.isLt.trans j.isLt⟩ : Fin n) < j := i.isLt
-    rw [unitriangularMatrix, Matrix.of_apply, dite_eq_left hij]
+    funext ⟨j, i⟩
+    exact dite_eq_left (show (⟨i.val, i.isLt.trans j.isLt⟩ : Fin n) < j from i.isLt)
 
-private lemma sum_fin_val (n : ℕ) : (∑ i : Fin n, i.val) = n * (n - 1) / 2 := by
-  calc
-    (∑ i : Fin n, i.val) = ∑ i ∈ Finset.range n, i :=
-      (Finset.sum_range (n := n) (fun i : ℕ => i)).symm
-    _ = _ := Finset.sum_range_id n
+private lemma sum_fin_val (n : ℕ) : (∑ i : Fin n, i.val) = n * (n - 1) / 2 :=
+  (Fin.sum_univ_eq_sum_range (fun i => i) n).trans (Finset.sum_range_id n)
 
 private lemma card_upperUnitriangular (p n : ℕ) [Fact p.Prime] :
     Nat.card (upperUnitriangular p n) = p ^ (n * (n - 1) / 2) := by
@@ -152,35 +125,23 @@ private lemma card_upperUnitriangular (p n : ℕ) [Fact p.Prime] :
 
 private lemma factorization_pow_sub_pow (hp : p.Prime) {i n : ℕ} (hi : i < n) :
     p ^ n - p ^ i ≠ 0 ∧ (p ^ n - p ^ i).factorization p = i := by
-  have hsplit : p ^ n - p ^ i = p ^ i * (p ^ (n - i) - 1) := by
-    rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, add_comm i, Nat.sub_add_cancel hi.le]
-  have hdvd : p ∣ p ^ (n - i) := by
-    have hs : 1 ≤ n - i := Nat.sub_pos_of_lt hi
-    rw [← Nat.sub_add_cancel hs, pow_succ']
-    exact dvd_mul_right _ _
   have hndvd : ¬ p ∣ p ^ (n - i) - 1 := by
-    intro h
-    have hpow : 1 ≤ p ^ (n - i) := pow_pos hp.pos _
-    apply hp.not_dvd_one
-    rwa [Nat.dvd_add_iff_right h, Nat.sub_add_cancel hpow]
-  have hne : p ^ (n - i) - 1 ≠ 0 := by
-    intro h
-    exact hndvd (h.symm ▸ dvd_zero p)
+    rw [Nat.dvd_sub_iff_right (pow_pos hp.pos _) (dvd_pow_self p (Nat.sub_pos_of_lt hi).ne')]
+    exact hp.not_dvd_one
+  have hne : p ^ (n - i) - 1 ≠ 0 := fun h => hndvd (h.symm ▸ dvd_zero p)
   have hi₀ : p ^ i ≠ 0 := pow_ne_zero _ hp.ne_zero
-  rw [hsplit]
+  rw [show p ^ n - p ^ i = p ^ i * (p ^ (n - i) - 1) by
+    rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' hi.le]]
   refine ⟨mul_ne_zero hi₀ hne, ?_⟩
   rw [Nat.factorization_mul hi₀ hne, Finsupp.add_apply, Nat.factorization_pow_self hp,
     Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
 
 private lemma factorization_glOrderProduct (hp : p.Prime) (n : ℕ) :
     (∏ i : Fin n, (p ^ n - p ^ i.val)).factorization p = n * (n - 1) / 2 := by
-  have hnonzero : ∀ i ∈ (Finset.univ : Finset (Fin n)), p ^ n - p ^ i.val ≠ 0 :=
-    fun i _ => (factorization_pow_sub_pow hp i.isLt).1
-  rw [Nat.factorization_prod hnonzero, Finsupp.finsetSum_apply]
-  calc
-    (∑ i : Fin n, (p ^ n - p ^ i.val).factorization p) = ∑ i : Fin n, i.val :=
-      Finset.sum_congr rfl fun i _ => (factorization_pow_sub_pow hp i.isLt).2
-    _ = _ := sum_fin_val n
+  rw [Nat.factorization_prod fun i _ => (factorization_pow_sub_pow hp i.isLt).1,
+    Finsupp.finsetSum_apply]
+  exact (Finset.sum_congr rfl fun i _ => (factorization_pow_sub_pow hp i.isLt).2).trans
+    (sum_fin_val n)
 
 /-- For prime `p` and `n : ℕ`, the order of `GL (Fin n) (ZMod p)` is the finite-field
 product `∏ i : Fin n, (p ^ n - p ^ i.val)`, with `p`-multiplicity `n * (n - 1) / 2`.
@@ -194,13 +155,8 @@ theorem upperUnitriangular_sylow (p n : ℕ) [Fact p.Prime] :
         (P : Subgroup (GL (Fin n) (ZMod p))) = upperUnitriangular p n := by
   have hcard : Nat.card (GL (Fin n) (ZMod p)) = ∏ i : Fin n, (p ^ n - p ^ i.val) := by
     simpa only [ZMod.card] using (Matrix.card_GL_field (𝔽 := ZMod p) n)
-  have hmult : (Nat.card (GL (Fin n) (ZMod p))).factorization p = n * (n - 1) / 2 := by
-    rw [hcard]
-    exact factorization_glOrderProduct Fact.out n
+  have hmult := hcard ▸ factorization_glOrderProduct Fact.out n
   have hsubgroup := card_upperUnitriangular p n
-  have hU : Nat.card (upperUnitriangular p n) =
-      p ^ (Nat.card (GL (Fin n) (ZMod p))).factorization p := by
-    rw [hmult, hsubgroup]
-  exact ⟨hcard, hmult, hsubgroup, Sylow.ofCard _ hU, Sylow.coe_ofCard _ hU⟩
+  exact ⟨hcard, hmult, hsubgroup, Sylow.ofCard _ (by rw [hmult, hsubgroup]), Sylow.coe_ofCard _ _⟩
 
 end Matrix.GeneralLinearGroup
