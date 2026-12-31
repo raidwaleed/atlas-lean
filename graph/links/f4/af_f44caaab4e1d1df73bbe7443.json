@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/gale-shapley-spec.md"}], "id": "af_f44caaab4e1d1df73bbe7443", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.galeShapley_spec"}}]}
