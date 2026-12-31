@@ -38,3 +38,7 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 
 - [Lower bound for Autissier's invariant of a period matrix](le-two-mul-autissier-invariant.md)
 - [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
+
+- [Composites of isogenies of abelian schemes](comp.md)
+
+- [The identity of an abelian scheme is an isogeny](id.md)

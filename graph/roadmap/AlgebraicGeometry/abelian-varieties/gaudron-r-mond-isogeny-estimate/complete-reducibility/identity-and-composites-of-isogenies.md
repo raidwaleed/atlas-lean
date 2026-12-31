@@ -7,12 +7,6 @@ $f \colon A \to B$ and $g \colon B \to C$ are isogenies, then so is $g \circ f \
 an isogeny is a homomorphism of group schemes over $S$ whose underlying morphism of schemes is
 finite, flat and surjective.
 
-## Depends on
-
-- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md),
-  for abelian schemes over $S$
-- [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
-
 ## Sources
 
 - Mathlib at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, the revision this repository pins.

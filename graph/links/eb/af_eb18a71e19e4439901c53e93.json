@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/gaudron-r-mond-isogeny-estimate/comp.md"}], "id": "af_eb18a71e19e4439901c53e93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AbelianSchemeCat.IsIsogeny.comp"}}]}
