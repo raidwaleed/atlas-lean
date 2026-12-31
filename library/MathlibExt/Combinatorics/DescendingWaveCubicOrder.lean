@@ -417,42 +417,18 @@ private lemma seqs_props {D : ℕ} : ∀ {n : ℕ} {l : List ℕ}, l ∈ seqs D 
 
 /-! ### Counting colourings -/
 
-private lemma pairBit_update_ne {P : ℕ} (ε : Fin P → Bool) (p : Fin P) (v : Bool) {i : ℕ}
-    (hi : i ≠ p.val) : pairBit (Function.update ε p v) i = pairBit ε i := by
-  unfold pairBit
-  split_ifs with h
-  · rw [Function.update_of_ne]
-    intro heq
-    exact hi (by rw [← heq])
-  · rfl
+/-- The permutation of assignments to `P` pairs that flips just the bit of `p : Fin P`. -/
+private def flipAt {P : ℕ} (p : Fin P) : Equiv.Perm (Fin P → Bool) :=
+  Function.Involutive.toPerm (fun ε => Function.update ε p (!ε p)) (by intro ε; simp)
 
-private lemma pairBit_update_self {P : ℕ} (ε : Fin P → Bool) (p : Fin P) (v : Bool) :
-    pairBit (Function.update ε p v) p.val = v := by
-  simp [pairBit, p.isLt]
-
-/-- Flipping the bit of pair `p`. -/
-private def flipAt {P : ℕ} (p : Fin P) (ε : Fin P → Bool) : Fin P → Bool :=
-  Function.update ε p (!ε p)
-
-private lemma flipAt_flipAt {P : ℕ} (p : Fin P) (ε : Fin P → Bool) : flipAt p (flipAt p ε) = ε := by
-  funext i
-  by_cases h : i = p
-  · subst h; simp [flipAt]
-  · simp [flipAt, Function.update_of_ne h]
-
-private lemma blockCol_flipAt_ne {P : ℕ} (p : Fin P) (ε : Fin P → Bool) {w : ℕ}
-    (hw : w / 2 ≠ p.val) :
-    blockCol (flipAt p ε) w = blockCol ε w := by
-  simp only [blockCol, flipAt, pairBit_update_ne _ _ _ hw]
-
-private lemma blockCol_flipAt_self {P : ℕ} (p : Fin P) (ε : Fin P → Bool) {z : ℕ}
-    (hz : z / 2 = p.val) :
-    blockCol (flipAt p ε) z = !blockCol ε z := by
-  have h1 : pairBit ε (z / 2) = ε p := by
-    rw [hz]; simp [pairBit, p.isLt]
-  simp only [blockCol, flipAt]
-  rw [hz, pairBit_update_self, ← hz, h1]
-  cases ε p <;> simp
+/-- For any assignment `ε` to `P` pairs and block `z`, flipping `p : Fin P` reverses the
+colour of `z` if `z / 2 = p.val` and leaves it unchanged otherwise. -/
+private lemma blockCol_flipAt {P : ℕ} (p : Fin P) (ε : Fin P → Bool) (z : ℕ) :
+    blockCol (flipAt p ε) z = if z / 2 = p.val then !blockCol ε z else blockCol ε z := by
+  change blockCol (Function.update ε p (!ε p)) z = _
+  by_cases h : z / 2 = p.val
+  · simp [blockCol, pairBit, h, p.isLt]
+  · simp [blockCol, pairBit, Fin.ext_iff, h]
 
 private lemma card_mono {P : ℕ} (γ : Bool) : ∀ zs : List ℕ, zs.Pairwise (· > ·) →
     (∀ z ∈ zs, z / 2 < P) →
@@ -486,35 +462,12 @@ private lemma card_mono {P : ℕ} (γ : Bool) : ∀ zs : List ℕ, zs.Pairwise (
       rw [h0]
       simp
     · push Not at hsame
-      set p : Fin P := ⟨z / 2, hP z List.mem_cons_self⟩ with hp
-      have hzp : z / 2 = p.val := rfl
-      have hfix : ∀ ε, flipAt p ε ∈ A ↔ ε ∈ A := by
-        intro ε
-        simp only [hA, mem_filter, mem_univ, true_and]
-        constructor
-        · intro h w hw
-          rw [← blockCol_flipAt_ne p ε (hsame w hw)]
-          exact h w hw
-        · intro h w hw
-          rw [blockCol_flipAt_ne p ε (hsame w hw)]
-          exact h w hw
+      let p : Fin P := ⟨z / 2, hP z List.mem_cons_self⟩
       have hcard : (A.filter fun ε => blockCol ε z = γ).card =
           (A.filter fun ε => ¬ blockCol ε z = γ).card := by
-        apply card_nbij' (flipAt p) (flipAt p)
-        · intro ε hε
-          simp only [coe_filter, Set.mem_ofPred_eq] at hε ⊢
-          refine ⟨(hfix ε).2 hε.1, ?_⟩
-          rw [blockCol_flipAt_self p ε hzp, hε.2]
-          cases γ <;> simp
-        · intro ε hε
-          simp only [coe_filter, Set.mem_ofPred_eq] at hε ⊢
-          refine ⟨(hfix ε).2 hε.1, ?_⟩
-          rw [blockCol_flipAt_self p ε hzp]
-          have h2 := hε.2
-          revert h2
-          cases blockCol ε z <;> cases γ <;> simp
-        · intro ε _; exact flipAt_flipAt p ε
-        · intro ε _; exact flipAt_flipAt p ε
+        refine Finset.card_equiv (flipAt p) fun ε => ?_
+        -- The tail avoids pair `p`, so the flip only changes the head's colour.
+        simp +contextual [hA, blockCol_flipAt, p, hsame]
       have := card_filter_add_card_filter_not (s := A) (fun ε => blockCol ε z = γ)
       omega
 
@@ -557,34 +510,19 @@ private lemma card_bad {P : ℕ} (Y : ℕ) (l : List ℕ) (hl : ∀ a ∈ l, 1 �
   · have hpw := blocks_pairwise l Y hl hs
     have hP : ∀ z ∈ blocks Y l, z / 2 < P := fun z hz =>
       lt_of_le_of_lt (Nat.div_le_div_right (blocks_le l Y z hz)) hY
-    have h1 := card_mono true (blocks Y l) hpw hP
-    have h2 := card_mono false (blocks Y l) hpw hP
-    rw [blocks_length, pow_succ] at h1 h2
+    let mono (γ : Bool) := univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = γ
+    have hmono (γ : Bool) : 2 ^ l.length * 2 * (mono γ).card ≤ 2 ^ P := by
+      simpa only [blocks_length, pow_succ] using card_mono γ (blocks Y l) hpw hP
     have hsub : (univ.filter fun ε : Fin P → Bool => bad ε Y l = true) ⊆
-        (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = true) ∪
-        (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = false) := by
-      intro ε hε
-      simp only [mem_filter, mem_univ, true_and, bad, decide_eq_true_eq] at hε
-      obtain ⟨_, γ, hγ⟩ := hε
-      cases γ
-      · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, hγ⟩)
-      · exact mem_union_left _ (mem_filter.2 ⟨mem_univ _, hγ⟩)
-    have h3 := card_le_card hsub
-    have h4 := card_union_le
-      (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = true)
-      (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = false)
-    set c1 := (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = true).card
-    set c2 := (univ.filter fun ε : Fin P → Bool => ∀ z ∈ blocks Y l, blockCol ε z = false).card
-    calc 2 ^ l.length * (univ.filter fun ε : Fin P → Bool => bad ε Y l = true).card
-        ≤ 2 ^ l.length * (c1 + c2) := Nat.mul_le_mul_left _ (h3.trans h4)
-      _ ≤ 2 ^ P := by nlinarith
-  · have h0 : (univ.filter fun ε : Fin P → Bool => bad ε Y l = true) = ∅ := by
-      apply filter_eq_empty_iff.2
-      intro ε _ h
-      simp only [bad, decide_eq_true_eq] at h
-      exact hs h.1
-    rw [h0]
-    simp
+        mono false ∪ mono true := by
+      intro ε
+      simp [bad, hs, mono]
+    calc
+      _ ≤ 2 ^ l.length * ((mono false).card + (mono true).card) := by
+        rw [← card_union_add_card_inter]
+        exact Nat.mul_le_mul_left _ ((Finset.card_mono hsub).trans (Nat.le_add_right _ _))
+      _ ≤ 2 ^ P := by linarith [hmono false, hmono true]
+  · simp [bad, hs]
 
 private lemma exists_good (P M D n : ℕ) (hM : ∀ Y < M, Y / 2 < P)
     (hcount : M * (seqs D n).card < 2 ^ n) :
