@@ -113,12 +113,6 @@ theorem ConflictEquiv.trans {s s' s'' : List (Op n X)}
     (h1 : ConflictEquiv s s') (h2 : ConflictEquiv s' s'') : ConflictEquiv s s'' :=
   ⟨h1.1.trans h2.1, fun a b hab => (h1.2 a b hab).trans (h2.2 a b hab)⟩
 
-/-- A duplicate-free list holds a pair in at most one order. -/
-private theorem not_pair_sublist_both {α : Type*} {a b : α} {l : List α}
-    (hnd : l.Nodup) (h₁ : List.Sublist [a, b] l) (h₂ : List.Sublist [b, a] l) : False := by
-  have heq := (hnd.perm_iff_eq_of_sublist h₁ h₂).mp (List.Perm.swap b a [])
-  exact (hnd.sublist h₁).notMem (List.mem_singleton.mpr (List.cons.inj heq).1)
-
 /-- A pair is a sublist exactly at increasing positions. -/
 private theorem pair_sublist_iff_getElem? {α : Type*} {x y : α} {m : List α} :
     List.Sublist [x, y] m ↔ ∃ (p q : ℕ), p < q ∧ m[p]? = some x ∧ m[q]? = some y := by
@@ -128,16 +122,11 @@ private theorem pair_sublist_iff_getElem? {α : Type*} {x y : α} {m : List α} 
     exact ⟨f 0, f 1, f.strictMono Nat.zero_lt_one, by simpa using (hf 0).symm,
       by simpa using (hf 1).symm⟩
   · rintro ⟨p, q, hpq, hpx, hqy⟩
-    obtain ⟨hplen, hpxv⟩ := List.getElem?_eq_some_iff.mp hpx
-    have hqy' : (m.drop (p + 1))[q - (p + 1)]? = some y := by
-      rw [List.getElem?_drop, show p + 1 + (q - (p + 1)) = q by omega, hqy]
-    have hymem : y ∈ m.drop (p + 1) := List.mem_of_getElem? hqy'
-    have hsub : List.Sublist [x, y] (x :: m.drop (p + 1)) :=
-      List.cons_sublist_cons.mpr (List.singleton_sublist.mpr hymem)
-    have hsplit : m.take p ++ x :: m.drop (p + 1) = m := by
-      rw [← hpxv, List.getElem_cons_drop hplen, List.take_append_drop]
-    rw [← hsplit]
-    exact List.Sublist.append (List.nil_sublist _) hsub
+    have hx : x ∈ m.take q :=
+      List.mem_of_getElem? (i := p) (by rw [List.getElem?_take_of_lt hpq, hpx])
+    have hy : y ∈ m.drop q := List.mem_of_getElem? (i := 0) (by simpa using hqy)
+    rw [← List.take_append_drop q m]
+    exact (List.singleton_sublist.mpr hx).append (List.singleton_sublist.mpr hy)
 
 /-- A swap preserves the order of every pair except the swapped one. The swapped pair is not
 order-relevant, so the order condition of conflict equivalence is unaffected. -/
@@ -172,25 +161,17 @@ theorem conflictEquiv_of_reflTransGen_adjSwap {s s' : List (Op n X)}
   | refl => exact ConflictEquiv.refl _
   | tail _ hstep ih => exact ConflictEquiv.trans ih (adjSwap_conflictEquiv hstep)
 
-/-- Bubbling an element to the front by swaps. -/
-private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)} :
-    (∀ y ∈ l₁, y.Swappable x) →
-      Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) := by
-  intro h
-  revert h
-  induction l₁ generalizing l₂ with
-  | nil => intro _; exact Relation.ReflTransGen.refl
-  | cons y l₁' ih =>
-    intro h
-    have hy : y.Swappable x := h y (by simp)
-    have h' : ∀ z ∈ l₁', z.Swappable x := fun z hz => h z (by simp [hz])
-    have h1 : Relation.ReflTransGen AdjSwap (l₁' ++ x :: l₂) (x :: l₁' ++ l₂) :=
-      ih h'
-    have h2 : Relation.ReflTransGen AdjSwap (y :: (l₁' ++ x :: l₂)) (y :: x :: l₁' ++ l₂) :=
-      h1.lift (y :: ·) fun _ _ ⟨l, t, a, b, h⟩ => SwapStep.swap (y :: l) t a b h
-    have h3 : AdjSwap (y :: x :: l₁' ++ l₂) (x :: y :: l₁' ++ l₂) :=
-      SwapStep.swap [] (l₁' ++ l₂) y x hy
-    exact Relation.ReflTransGen.trans h2 (Relation.ReflTransGen.single h3)
+/-- If every operation in the prefix `l₁` can swap with `x`, adjacent swaps can move `x`
+to the front of `l₁ ++ x :: l₂` without changing the order of the other operations. -/
+private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)}
+    (h : ∀ y ∈ l₁, y.Swappable x) :
+    Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) := by
+  induction l₁ with
+  | nil => exact .refl
+  | cons y l₁ ih =>
+    obtain ⟨hy, htail⟩ := List.forall_mem_cons.mp h
+    refine Relation.ReflTransGen.tail ?_ (SwapStep.swap [] (l₁ ++ l₂) y x hy)
+    exact (ih htail).lift (y :: ·) fun _ _ ⟨l, t, a, b, hab⟩ => SwapStep.swap (y :: l) t a b hab
 
 /-- **Conflict equivalence is swap reachability.** For a schedule `s` in which no operation
 occurs twice, a schedule `s'` is conflict-equivalent to `s` exactly when `s'` is reachable from
@@ -198,85 +179,33 @@ occurs twice, a schedule `s'` is conflict-equivalent to `s` exactly when `s'` is
 conflict. -/
 theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.Nodup) :
     ConflictEquiv s s' ↔ Relation.ReflTransGen AdjSwap s s' := by
-  constructor
-  · revert hs
-    induction s generalizing s' with
-    | nil =>
-      intro _ hce
-      obtain ⟨hperm, -⟩ := hce
-      have hs'nil : s' = [] := (List.Perm.nil_eq hperm).symm
-      subst hs'nil
-      exact Relation.ReflTransGen.refl
-    | cons x t ih =>
-      intro hs hce
-      obtain ⟨hperm, hord⟩ := hce
-      have hnd_t : t.Nodup := (List.nodup_cons.mp hs).2
-      have hx_nmem : x ∉ t := (List.nodup_cons.mp hs).1
-      have hs'_nd : s'.Nodup := hperm.nodup_iff.mp hs
-      have hx_mem : x ∈ s' := hperm.subset (by simp)
-      obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hx_mem
-      have hdisj := (List.nodup_append.mp hs'_nd).2.2
-      have hsw : ∀ y ∈ l₁, y.Swappable x := by
-        intro y hy
-        have hy_ne : y ≠ x :=
-          fun heq => hdisj x (by simpa [heq] using hy) x (by simp) rfl
-        have hy_mem_s : y ∈ x :: t := hperm.symm.subset (by simp [hy])
-        have hy_mem_t : y ∈ t := by simpa [hy_ne] using hy_mem_s
-        have hxy_s : List.Sublist [x, y] (x :: t) :=
-          List.cons_sublist_cons.mpr (List.singleton_sublist.mpr hy_mem_t)
-        have hyx_s' : List.Sublist [y, x] (l₁ ++ x :: l₂) :=
-          List.Sublist.append (List.singleton_sublist.mpr hy)
-            (List.singleton_sublist.mpr (by simp))
-        have hnom : ¬ x.OrderMatters y := by
-          intro hom
-          exact not_pair_sublist_both hs'_nd ((hord x y hom).mp hxy_s) hyx_s'
-        exact Op.Swappable.symm (Op.swappable_iff_not_orderMatters.mpr hnom)
-      have hbub : Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) :=
-        bubble_front hsw
-      have hperm_mid : (x :: t).Perm (x :: l₁ ++ l₂) :=
-        hperm.trans (conflictEquiv_of_reflTransGen_adjSwap hbub).1
-      have hperm_tail : t.Perm (l₁ ++ l₂) := List.Perm.cons_inv hperm_mid
-      have hce_tail : ConflictEquiv t (l₁ ++ l₂) := by
-        refine ⟨hperm_tail, fun a b hab => ?_⟩
-        by_cases ha : a = x
-        · rw [ha]
-          have e1 : ¬ List.Sublist [x, b] t := fun h => hx_nmem (h.subset (by simp))
-          have e2 : ¬ List.Sublist [x, b] (l₁ ++ l₂) := fun h =>
-            hx_nmem (hperm_tail.symm.subset (h.subset (by simp)))
-          simp [e1, e2]
-        · by_cases hb : b = x
-          · rw [hb]
-            have e1 : ¬ List.Sublist [a, x] t := fun h => hx_nmem (h.subset (by simp))
-            have e2 : ¬ List.Sublist [a, x] (l₁ ++ l₂) := fun h =>
-              hx_nmem (hperm_tail.symm.subset (h.subset (by simp)))
-            simp [e1, e2]
-          · have c1 : List.Sublist [a, b] t ↔ List.Sublist [a, b] (x :: t) := by
-              constructor
-              · exact List.sublist_cons_of_sublist x
-              · intro h
-                rcases List.sublist_cons_iff.mp h with h' | ⟨r, heq, -⟩
-                · exact h'
-                · rw [List.cons.injEq] at heq
-                  exact absurd heq.1 ha
-            have c2 : List.Sublist [a, b] (l₁ ++ l₂) ↔
-                List.Sublist [a, b] (x :: l₁ ++ l₂) := by
-              constructor
-              · exact List.sublist_cons_of_sublist x
-              · intro h
-                rcases List.sublist_cons_iff.mp h with h' | ⟨r, heq, -⟩
-                · exact h'
-                · rw [List.cons.injEq] at heq
-                  exact absurd heq.1 ha
-            have hmid : List.Sublist [a, b] (x :: t) ↔
-                List.Sublist [a, b] (x :: l₁ ++ l₂) :=
-              (hord a b hab).trans ((conflictEquiv_of_reflTransGen_adjSwap hbub).2 a b hab)
-            exact c1.trans (hmid.trans c2.symm)
-      have htail : Relation.ReflTransGen AdjSwap t (l₁ ++ l₂) := ih hnd_t hce_tail
-      exact Relation.ReflTransGen.trans
-        (htail.lift (x :: ·) fun _ _ ⟨l, t, a, b, h⟩ => SwapStep.swap (x :: l) t a b h)
-        (reflTransGen_adjSwap_symm hbub)
-  · intro hrtg
-    exact conflictEquiv_of_reflTransGen_adjSwap hrtg
+  refine ⟨fun hce => ?_, conflictEquiv_of_reflTransGen_adjSwap⟩
+  induction s generalizing s' with
+  | nil => exact hce.1.nil_eq ▸ .refl
+  | cons x t ih =>
+    obtain ⟨hx, ht⟩ := List.nodup_cons.mp hs
+    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem (hce.1.subset List.mem_cons_self)
+    have hbub : Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) := by
+      refine bubble_front fun y hy => Op.swappable_iff_not_orderMatters.mpr fun hom => ?_
+      have hyx : List.Sublist [y, x] (l₁ ++ x :: l₂) :=
+        (List.singleton_sublist.mpr hy).append (List.singleton_sublist.mpr List.mem_cons_self)
+      -- Preserving this order would put a second occurrence of `x` in the original schedule.
+      have hpair := (hce.2 y x hom).mpr hyx
+      exact hx (List.singleton_sublist.mp hpair.tail)
+    have hmid := hce.trans (conflictEquiv_of_reflTransGen_adjSwap hbub)
+    have hperm : t.Perm (l₁ ++ l₂) := hmid.1.cons_inv
+    have pair_in_tail (m : List (Op n X)) (hm : x ∉ m) (a b : Op n X) :
+        List.Sublist [a, b] m ↔ a ≠ x ∧ List.Sublist [a, b] (x :: m) := by
+      by_cases ha : a = x
+      · subst a
+        exact iff_of_false (fun h => hm (h.subset List.mem_cons_self)) (fun h => h.1 rfl)
+      · simp [List.cons_sublist_cons', ha]
+    have htail : ConflictEquiv t (l₁ ++ l₂) := by
+      refine ⟨hperm, fun a b hab => ?_⟩
+      rw [pair_in_tail _ hx, pair_in_tail _ (hperm.mem_iff.not.mp hx), hmid.2 a b hab,
+        List.cons_append]
+    refine Relation.ReflTransGen.trans ?_ (reflTransGen_adjSwap_symm hbub)
+    exact (ih ht htail).lift (x :: ·) fun _ _ ⟨l, t, a, b, h⟩ => SwapStep.swap (x :: l) t a b h
 
 /-! ### Occurrence histories and their labeling -/
 
@@ -338,51 +267,25 @@ private theorem getElem?_labelFrom (c : Fin n → ℕ) (h : List (RawOp n X)) (i
     cases i with
     | zero => simp [labelFrom]
     | succ i =>
-      have htake : (o :: h).take (i + 1) = o :: h.take i := rfl
-      simp only [labelFrom, List.getElem?_cons_succ, htake, List.countP_cons]
-      rw [ih]
-      cases h[i]? with
-      | none => rfl
-      | some o' =>
-        simp only [Option.map_some]
-        congr 1
-        congr 1
-        by_cases heq : o'.txn = o.txn
-        · have u1 : (Function.update c o.txn (c o.txn + 1)) o'.txn = c o.txn + 1 := by
-            simp [heq]
-          have c1 : (if decide (o.txn = o'.txn) = true then (1 : ℕ) else 0) = 1 := by
-            simp [heq]
-          rw [u1, c1, heq]
-          omega
-        · have heq' : o.txn ≠ o'.txn := fun h => heq h.symm
-          have u1 : (Function.update c o.txn (c o.txn + 1)) o'.txn = c o'.txn := by
-            simp [heq]
-          have c1 : (if decide (o.txn = o'.txn) = true then (1 : ℕ) else 0) = 0 := by
-            simp [heq']
-          rw [u1, c1, Nat.add_zero]
+      simp only [labelFrom, List.getElem?_cons_succ, List.take_succ_cons, List.countP_cons, ih]
+      refine Option.map_congr fun o' _ => ?_
+      by_cases heq : o'.txn = o.txn
+      · simp [heq, Nat.add_assoc, Nat.add_comm 1]
+      · simp [heq, Ne.symm heq]
 
 /-- Steps in a labeling from counters are at least the counters. -/
 private theorem le_step_of_mem_labelFrom {c : Fin n → ℕ} {h : List (RawOp n X)}
     {o' : Op n X} (hmem : o' ∈ labelFrom c h) : c o'.txn ≤ o'.step := by
-  revert hmem
   induction h generalizing c with
-  | nil => intro hmem; simp [labelFrom] at hmem
+  | nil => simp [labelFrom] at hmem
   | cons o h ih =>
-    intro hmem
-    simp only [labelFrom, List.mem_cons] at hmem
-    rcases hmem with rfl | hmem
-    · simp [RawOp.withStep]
-    · have h1 := ih hmem
-      have h2 : c o'.txn ≤ (Function.update c o.txn (c o.txn + 1)) o'.txn := by
-        by_cases heq : o'.txn = o.txn
-        · have u : (Function.update c o.txn (c o.txn + 1)) o'.txn = c o.txn + 1 := by
-            simp [heq]
-          rw [u, heq]
-          omega
-        · have u : (Function.update c o.txn (c o.txn + 1)) o'.txn = c o'.txn := by
-            simp [heq]
-          rw [u]
-      exact h2.trans h1
+    rcases List.mem_cons.mp hmem with rfl | hmem
+    · exact le_rfl
+    · refine Nat.le_trans ?_ (ih hmem)
+      by_cases heq : o'.txn = o.txn
+      · rw [heq, Function.update_self]
+        exact Nat.le_succ _
+      · rw [Function.update_of_ne heq]
 
 /-- Labelings from counters have no repetition. -/
 private theorem nodup_labelFrom (c : Fin n → ℕ) (h : List (RawOp n X)) :
@@ -390,23 +293,16 @@ private theorem nodup_labelFrom (c : Fin n → ℕ) (h : List (RawOp n X)) :
   induction h generalizing c with
   | nil => simp [labelFrom]
   | cons o h ih =>
-    simp only [labelFrom, List.nodup_cons]
-    refine ⟨?_, ih _⟩
-    intro hmem
-    have hle := le_step_of_mem_labelFrom hmem
-    simp only [RawOp.withStep] at hle
-    have u : (Function.update c o.txn (c o.txn + 1)) o.txn = c o.txn + 1 := by simp
-    rw [u] at hle
-    omega
+    refine List.nodup_cons.mpr ⟨fun hmem => ?_, ih _⟩
+    apply Nat.not_succ_le_self (c o.txn)
+    simpa only [RawOp.withStep, Function.update_self] using le_step_of_mem_labelFrom hmem
 
 /-- Erasure inverts labeling from any counters. -/
 private theorem map_erase_labelFrom (c : Fin n → ℕ) (h : List (RawOp n X)) :
     (labelFrom c h).map Op.erase = h := by
   induction h generalizing c with
-  | nil => simp [labelFrom]
-  | cons o h ih =>
-    have hhead : Op.erase (o.withStep (c o.txn)) = o := rfl
-    simp only [labelFrom, List.map_cons, hhead, ih]
+  | nil => rfl
+  | cons o h ih => exact congrArg (o :: ·) (ih _)
 
 /-- **The labeling by position.** At each position `i`, the labeling of `h` holds the operation
 of `h` at `i` with identifier the number of earlier operations of the same transaction; both
@@ -414,8 +310,7 @@ sides are `none` past the end. -/
 theorem getElem?_label (h : List (RawOp n X)) (i : ℕ) :
     (label h)[i]? =
       h[i]?.map fun o => o.withStep ((h.take i).countP fun o' => decide (o'.txn = o.txn)) := by
-  have h := getElem?_labelFrom (fun _ => 0) h i
-  simpa [label] using h
+  simpa [label] using getElem?_labelFrom (fun _ => 0) h i
 
 /-- **Labelings have no repetition.** The occurrence labeling of any history, even one with
 repeated values, lists each operation at most once. -/
@@ -437,10 +332,8 @@ private theorem labelFrom_append (c : Fin n → ℕ) (h₁ h₂ : List (RawOp n 
     labelFrom c (h₁ ++ h₂) =
       labelFrom c h₁ ++ labelFrom (counterAfter c h₁) h₂ := by
   induction h₁ generalizing c with
-  | nil => simp [labelFrom, counterAfter]
-  | cons o h₁ ih =>
-    simp only [List.cons_append, labelFrom]
-    rw [ih, counterAfter]
+  | nil => rfl
+  | cons o h₁ ih => exact congrArg (List.cons _) (ih _)
 
 /-- Labeling a swapped adjacent pair gives the swapped labeled pair, with the same tail
 counters: operations of different transactions do not share counters. -/
@@ -450,17 +343,10 @@ private theorem labelFrom_swap_pair (c : Fin n → ℕ) {a b : RawOp n X}
         labelFrom c₂ t ∧
       labelFrom c (b :: a :: t) = b.withStep (c b.txn) :: a.withStep (c a.txn) ::
         labelFrom c₂ t := by
-  refine ⟨Function.update (Function.update c a.txn (c a.txn + 1)) b.txn (c b.txn + 1),
-    ?_, ?_⟩
-  · simp only [labelFrom]
-    have u1 : (Function.update c a.txn (c a.txn + 1)) b.txn = c b.txn := by
-      simp [Ne.symm hne]
-    rw [u1]
-  · simp only [labelFrom]
-    have u2 : (Function.update c b.txn (c b.txn + 1)) a.txn = c a.txn := by simp [hne]
-    rw [u2]
-    have hc := Function.update_comm hne (c a.txn + 1) (c b.txn + 1) c
-    rw [← hc]
+  refine ⟨Function.update (Function.update c a.txn (c a.txn + 1)) b.txn (c b.txn + 1), ?_, ?_⟩
+  · simp [labelFrom, hne.symm]
+  · rw [Function.update_comm hne]
+    simp [labelFrom, hne]
 
 /-- **Labeling commutes with swaps.** If the history `h'` is `h` with two adjacent swappable
 operations exchanged, then the labeling of `h'` is obtained from the labeling of `h` by an
@@ -468,28 +354,9 @@ adjacent swap of two swappable operations. -/
 theorem adjSwap_label {h h' : List (RawOp n X)} (hs : SwapStep RawOp.Swappable h h') :
     AdjSwap (label h) (label h') := by
   obtain ⟨l, t, a, b, hswap⟩ := hs
-  have hne : a.txn ≠ b.txn := hswap.1
-  set c₁ : Fin n → ℕ := counterAfter (fun _ => 0) l with hc₁
-  obtain ⟨c₂, eAB, eBA⟩ := labelFrom_swap_pair c₁ hne t
-  have hL : label (l ++ a :: b :: t) = labelFrom (fun _ => 0) l ++
-      a.withStep (c₁ a.txn) :: b.withStep (c₁ b.txn) :: labelFrom c₂ t := by
-    simp only [label, labelFrom_append]
-    rw [← hc₁, eAB]
-  have hL' : label (l ++ b :: a :: t) = labelFrom (fun _ => 0) l ++
-      b.withStep (c₁ b.txn) :: a.withStep (c₁ a.txn) :: labelFrom c₂ t := by
-    simp only [label, labelFrom_append]
-    rw [← hc₁, eBA]
-  have hA : (a.withStep (c₁ a.txn)).Swappable (b.withStep (c₁ b.txn)) := by
-    refine ⟨?_, ?_⟩
-    · have h1 : (a.withStep (c₁ a.txn)).txn = a.txn := rfl
-      have h2 : (b.withStep (c₁ b.txn)).txn = b.txn := rfl
-      rw [h1, h2]
-      exact hne
-    · intro hc
-      have hc' : a.Conflicts b := Op.conflicts_iff_erase.mp hc
-      exact hswap.2 hc'
-  rw [hL, hL']
-  exact SwapStep.swap _ _ _ _ hA
+  obtain ⟨c₂, hab, hba⟩ := labelFrom_swap_pair (counterAfter (fun _ => 0) l) hswap.1 t
+  rw [label, label, labelFrom_append, labelFrom_append, hab, hba]
+  exact SwapStep.swap _ _ _ _ (Op.swappable_iff_erase.mpr hswap)
 
 /-- **Swap equivalence of histories.** `h'` is reachable from `h` by zero or more exchanges of
 two adjacent history operations of different transactions that do not conflict. -/
@@ -534,19 +401,11 @@ private theorem exists_swap_of_reflTransGen_label {h : List (RawOp n X)}
 exactly when the labeling of `h'` is reachable from that of `h` by adjacent swaps. -/
 theorem swapEquiv_iff_reflTransGen_label {h h' : List (RawOp n X)} :
     SwapEquiv h h' ↔ Relation.ReflTransGen AdjSwap (label h) (label h') := by
-  constructor
-  · intro hss
-    induction hss with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hstep ih => exact Relation.ReflTransGen.tail ih (adjSwap_label hstep)
-  · intro hrtg
-    obtain ⟨h'', hs', hss⟩ := exists_swap_of_reflTransGen_label hrtg
-    have heq : h'' = h' := by
-      have e1 := congrArg (List.map Op.erase) hs'
-      rw [map_erase_label, map_erase_label] at e1
-      exact e1.symm
-    subst heq
-    exact hss
+  refine ⟨fun hs => hs.lift label fun _ _ => adjSwap_label, fun hrtg => ?_⟩
+  obtain ⟨h'', hs', hss⟩ := exists_swap_of_reflTransGen_label hrtg
+  have heq := congrArg (List.map Op.erase) hs'
+  rw [map_erase_label, map_erase_label] at heq
+  exact heq ▸ hss
 
 /-- **Swap equivalence of histories is symmetric.** If `h'` is swap-equivalent to `h`, then `h`
 is swap-equivalent to `h'`. -/
@@ -566,64 +425,44 @@ precede all occurrences of operations of the other in `h`. -/
 def IsSerialHistory (h : List (RawOp n X)) : Prop :=
   ∀ i j, i ≠ j → HistoryTxnBefore h i j ∨ HistoryTxnBefore h j i
 
-/-- Labeled positions come from history positions. -/
-private theorem exists_rawOp_of_mem_label {h : List (RawOp n X)} {A : Op n X} {p : ℕ}
-    (hp : (label h)[p]? = some A) :
-    ∃ a, h[p]? = some a ∧ A.txn = a.txn ∧ A.erase = a := by
-  have hA := getElem?_label h p
-  rw [hp] at hA
-  revert hA
-  cases h[p]? with
-  | none =>
-    intro hA
-    simp at hA
-  | some a =>
-    intro hA
-    simp only [Option.map_some] at hA
-    have hAeq : A = a.withStep ((h.take p).countP fun o' => decide (o'.txn = a.txn)) := by
-      simpa using hA
-    exact ⟨a, rfl, by rw [hAeq]; rfl, by rw [hAeq]; rfl⟩
+/-- If the labeling of `h` has operation `A` at position `p`, then `h` has the erasure of `A`
+at `p`. -/
+private theorem getElem?_erase_of_label {h : List (RawOp n X)} {A : Op n X} {p : ℕ}
+    (hp : (label h)[p]? = some A) : h[p]? = some A.erase := by
+  rw [getElem?_label] at hp
+  obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp hp
+  exact ha
+
+/-- If history `h` has operation `a` at position `p`, its labeling has `a` with some occurrence
+identifier at `p`. -/
+private theorem exists_getElem?_label {h : List (RawOp n X)} {a : RawOp n X} {p : ℕ}
+    (hp : h[p]? = some a) : ∃ k, (label h)[p]? = some (a.withStep k) :=
+  ⟨_, by rw [getElem?_label, hp]; rfl⟩
 
 /-- Transaction order transfers through the labeling. -/
 private theorem txnBefore_label_iff (h : List (RawOp n X)) (i j : Fin n) :
     TxnBefore (label h) i j ↔ HistoryTxnBefore h i j := by
   constructor
   · intro htb p q a b hpa hqb hai hbj
-    have hA := getElem?_label h p
-    rw [hpa] at hA
-    simp only [Option.map_some] at hA
-    have hB := getElem?_label h q
-    rw [hqb] at hB
-    simp only [Option.map_some] at hB
-    have hsub := htb _ (List.mem_of_getElem? hA) _ (List.mem_of_getElem? hB) hai hbj
-    obtain ⟨p', q', hpq, hp'A, hq'B⟩ := pair_sublist_iff_getElem?.mp hsub
-    have hplen : p < (label h).length := (List.getElem?_eq_some_iff.mp hA).1
-    have hqlen : q < (label h).length := (List.getElem?_eq_some_iff.mp hB).1
-    have hpp' : p = p' :=
-      (List.Nodup.getElem?_inj hplen (nodup_label h)).mp (hA.trans hp'A.symm)
-    have hqq' : q = q' :=
-      (List.Nodup.getElem?_inj hqlen (nodup_label h)).mp (hB.trans hq'B.symm)
-    omega
+    obtain ⟨_, hA⟩ := exists_getElem?_label hpa
+    obtain ⟨_, hB⟩ := exists_getElem?_label hqb
+    obtain ⟨p', q', hpq, hp', hq'⟩ := pair_sublist_iff_getElem?.mp
+      (htb _ (List.mem_of_getElem? hA) _ (List.mem_of_getElem? hB) hai hbj)
+    have hp : p = p' := (List.Nodup.getElem?_inj (List.getElem?_eq_some_iff.mp hA).1
+      (nodup_label h)).mp (hA.trans hp'.symm)
+    have hq : q = q' := (List.Nodup.getElem?_inj (List.getElem?_eq_some_iff.mp hB).1
+      (nodup_label h)).mp (hB.trans hq'.symm)
+    rwa [hp, hq]
   · intro htb A hAm B hBm hAi hBj
     obtain ⟨p, hp⟩ := List.mem_iff_getElem?.mp hAm
     obtain ⟨q, hq⟩ := List.mem_iff_getElem?.mp hBm
-    obtain ⟨a, hpa, hAtxn, -⟩ := exists_rawOp_of_mem_label hp
-    obtain ⟨b, hqb, hBtxn, -⟩ := exists_rawOp_of_mem_label hq
-    have hpq := htb p q a b hpa hqb (hAtxn.symm.trans hAi) (hBtxn.symm.trans hBj)
+    have hpq := htb p q A.erase B.erase (getElem?_erase_of_label hp)
+      (getElem?_erase_of_label hq) hAi hBj
     exact pair_sublist_iff_getElem?.mpr ⟨p, q, hpq, hp, hq⟩
 
 /-- **Seriality through the labeling**: `label h` is serial iff `h` is a serial history. -/
 theorem isSerial_label_iff (h : List (RawOp n X)) : IsSerial (label h) ↔ IsSerialHistory h := by
-  simp only [IsSerial, IsSerialHistory]
-  constructor
-  · intro hser i j hij
-    rcases hser i j hij with htb | htb
-    · exact Or.inl ((txnBefore_label_iff h i j).mp htb)
-    · exact Or.inr ((txnBefore_label_iff h j i).mp htb)
-  · intro hser i j hij
-    rcases hser i j hij with htb | htb
-    · exact Or.inl ((txnBefore_label_iff h i j).mpr htb)
-    · exact Or.inr ((txnBefore_label_iff h j i).mpr htb)
+  simp only [IsSerial, IsSerialHistory, txnBefore_label_iff]
 
 /-- **Precedence edge of a history.** Some position of `h` holds an operation of `i` and a later
 position holds an operation of `j` that conflicts with it. -/
@@ -637,21 +476,12 @@ theorem precedenceEdge_label_iff (h : List (RawOp n X)) (i j : Fin n) :
   constructor
   · rintro ⟨A, _, B, _, hAi, hBj, hAB, hsub⟩
     obtain ⟨p, q, hpq, hpA, hqB⟩ := pair_sublist_iff_getElem?.mp hsub
-    obtain ⟨a, hpa, hAtxn, hAer⟩ := exists_rawOp_of_mem_label hpA
-    obtain ⟨b, hqb, hBtxn, hBer⟩ := exists_rawOp_of_mem_label hqB
-    have hc : a.Conflicts b := by
-      have h := Op.conflicts_iff_erase.mp hAB
-      rw [hAer, hBer] at h
-      exact h
-    exact ⟨p, q, a, b, hpq, hpa, hqb, hAtxn.symm.trans hAi, hBtxn.symm.trans hBj, hc⟩
+    exact ⟨p, q, A.erase, B.erase, hpq, getElem?_erase_of_label hpA, getElem?_erase_of_label hqB,
+      hAi, hBj, Op.conflicts_iff_erase.mp hAB⟩
   · rintro ⟨p, q, a, b, hpq, hpa, hqb, hai, hbj, hab⟩
-    have hA := getElem?_label h p
-    rw [hpa] at hA
-    simp only [Option.map_some] at hA
-    have hB := getElem?_label h q
-    rw [hqb] at hB
-    simp only [Option.map_some] at hB
-    refine ⟨_, List.mem_of_getElem? hA, _, List.mem_of_getElem? hB, hai, hbj,
+    obtain ⟨_, hA⟩ := exists_getElem?_label hpa
+    obtain ⟨_, hB⟩ := exists_getElem?_label hqb
+    exact ⟨_, List.mem_of_getElem? hA, _, List.mem_of_getElem? hB, hai, hbj,
       Op.conflicts_iff_erase.mpr hab, pair_sublist_iff_getElem?.mpr ⟨p, q, hpq, hA, hB⟩⟩
 
 /-! ### Locked schedules -/
@@ -682,22 +512,14 @@ forgetting them alone. -/
 private theorem map_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
     (relabelFrom c s).map Action.forgetStep = s.map Action.forgetStep := by
   induction s generalizing c with
-  | nil => simp [relabelFrom]
-  | cons a s ih =>
-    cases a with
-    | op o =>
-      have hhead : Action.forgetStep (.op (o.erase.withStep (c o.txn))) =
-          Action.forgetStep (.op o) := rfl
-      simp only [relabelFrom, List.map_cons, hhead, ih]
-    | lock t x m => simp only [relabelFrom, List.map_cons, Action.forgetStep, ih]
-    | unlock t x => simp only [relabelFrom, List.map_cons, Action.forgetStep, ih]
+  | nil => rfl
+  | cons a s ih => cases a <;> exact congrArg (List.cons _) (ih _)
 
 /-- Relabeling preserves positions up to forgotten identifiers. -/
 private theorem getElem?_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (Action n X))
     (i : ℕ) :
     ((relabelFrom c s)[i]?.map Action.forgetStep) = (s[i]?.map Action.forgetStep) := by
-  have hmap := map_forgetStep_relabelFrom c s
-  rw [← List.getElem?_map, hmap, List.getElem?_map]
+  rw [← List.getElem?_map, map_forgetStep_relabelFrom, List.getElem?_map]
 
 /-- Relabeled reads and writes come from original ones. -/
 private theorem exists_op_of_getElem?_relabelFrom {c : Fin n → ℕ} {s : List (Action n X)}
@@ -761,13 +583,10 @@ private theorem holdsBefore_relabelFrom_iff {c : Fin n → ℕ} {s : List (Actio
 private theorem ops_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
     ops (relabelFrom c s) = labelFrom c ((ops s).map Op.erase) := by
   induction s generalizing c with
-  | nil => simp [relabelFrom, ops, labelFrom]
+  | nil => rfl
   | cons a s ih =>
     cases a with
-    | op o =>
-      have herase : (o.erase).txn = o.txn := rfl
-      simp only [relabelFrom, ops, List.filterMap_cons, List.map_cons, labelFrom, herase]
-      exact congrArg _ (ih _)
+    | op o => exact congrArg (List.cons _) (ih _)
     | lock t x m => exact ih c
     | unlock t x => exact ih c
 
@@ -794,76 +613,32 @@ theorem locksCover_relabel_iff (s : List (Action n X)) :
   constructor
   · intro hwf p o' hpos'
     obtain ⟨o, hpos, htxn, hacc, hitem⟩ := exists_op_of_getElem?_relabelFrom' hpos'
-    have h := hwf p o hpos
-    have h2 : HoldsBefore s o.txn o.item (o.access.mode) p :=
-      holdsBefore_relabelFrom_iff.mp h
-    rw [htxn, hitem, hacc] at h2
-    exact h2
+    simpa only [relabel, holdsBefore_relabelFrom_iff, htxn, hacc, hitem] using hwf p o hpos
   · intro hwf p o hpos
     obtain ⟨o', hpos', htxn, hacc, hitem⟩ := exists_op_of_getElem?_relabelFrom hpos
-    have h := hwf p o' hpos'
-    have h2 : HoldsBefore (relabel s) o'.txn o'.item (o'.access.mode) p :=
-      holdsBefore_relabelFrom_iff.mpr h
-    rw [htxn, hitem, hacc] at h2
-    exact h2
+    simpa only [relabel, holdsBefore_relabelFrom_iff, htxn, hacc, hitem] using hwf p o' hpos'
 
 /-- **Legality holds for `relabel s` iff it holds for `s`.** -/
 theorem legal_relabel_iff (s : List (Action n X)) : Legal (relabel s) ↔ Legal s := by
-  simp only [Legal, LegalAt]
   have hlen : (relabel s).length = s.length := by
     simpa using congrArg List.length (map_forgetStep_relabel s)
-  constructor
-  · intro h p hp x t t' m m' htt' ht ht'
-    have hp' : p ≤ (relabel s).length := by rw [hlen]; exact hp
-    have ht1 : HoldsBefore (relabel s) t x m p := holdsBefore_relabelFrom_iff.mpr ht
-    have ht2 : HoldsBefore (relabel s) t' x m' p := holdsBefore_relabelFrom_iff.mpr ht'
-    exact h p hp' x t t' m m' htt' ht1 ht2
-  · intro h p hp x t t' m m' htt' ht ht'
-    have hp' : p ≤ s.length := by rw [← hlen]; exact hp
-    have ht1 : HoldsBefore s t x m p := holdsBefore_relabelFrom_iff.mp ht
-    have ht2 : HoldsBefore s t' x m' p := holdsBefore_relabelFrom_iff.mp ht'
-    exact h p hp' x t t' m m' htt' ht1 ht2
+  simp only [Legal, LegalAt, hlen]
+  simp only [relabel, holdsBefore_relabelFrom_iff]
 
 /-- **The two-phase property holds for `relabel s` iff it holds for `s`.** -/
 theorem twoPhase_relabel_iff (s : List (Action n X)) : TwoPhase (relabel s) ↔ TwoPhase s := by
-  simp only [TwoPhase]
-  constructor
-  · intro h t p q x y m hp hq
-    have hp' : (relabel s)[p]? = some (.unlock t x) :=
-      getElem?_unlock_relabelFrom_iff.mpr hp
-    have hq' : (relabel s)[q]? = some (.lock t y m) :=
-      getElem?_lock_relabelFrom_iff.mpr hq
-    exact h t p q x y m hp' hq'
-  · intro h t p q x y m hp hq
-    have hp' : s[p]? = some (.unlock t x) := getElem?_unlock_relabelFrom_iff.mp hp
-    have hq' : s[q]? = some (.lock t y m) := getElem?_lock_relabelFrom_iff.mp hq
-    exact h t p q x y m hp' hq'
+  simp only [TwoPhase, relabel, getElem?_unlock_relabelFrom_iff, getElem?_lock_relabelFrom_iff]
 
 /-- **The strict two-phase property holds for `relabel s` iff it holds for `s`.** -/
 theorem strictTwoPhase_relabel_iff (s : List (Action n X)) :
     StrictTwoPhase (relabel s) ↔ StrictTwoPhase s := by
-  simp only [StrictTwoPhase]
-  constructor
-  · intro h
-    obtain ⟨h2, hst⟩ := h
-    refine ⟨(twoPhase_relabel_iff s).mp h2, ?_⟩
-    intro t x p hp hx q o hq ho
-    have hp' : (relabel s)[p]? = some (.unlock t x) :=
-      getElem?_unlock_relabelFrom_iff.mpr hp
-    have hx' : HoldsBefore (relabel s) t x .exclusive p :=
-      holdsBefore_relabelFrom_iff.mpr hx
-    obtain ⟨o', hq', hotxn, -, -⟩ := exists_op_of_getElem?_relabelFrom' hq
-    have ho' : o'.txn = t := hotxn.trans ho
-    exact hst t x p hp' hx' q o' hq' ho'
-  · intro h
-    obtain ⟨h2, hst⟩ := h
-    refine ⟨(twoPhase_relabel_iff s).mpr h2, ?_⟩
-    intro t x p hp hx q o hq ho
-    have hp' : s[p]? = some (.unlock t x) := getElem?_unlock_relabelFrom_iff.mp hp
-    have hx' : HoldsBefore s t x .exclusive p := holdsBefore_relabelFrom_iff.mp hx
-    obtain ⟨o', hq', hotxn, -, -⟩ := exists_op_of_getElem?_relabelFrom hq
-    have ho' : o'.txn = t := hotxn.trans ho
-    exact hst t x p hp' hx' q o' hq' ho'
+  refine and_congr (twoPhase_relabel_iff s) ?_
+  simp only [relabel, getElem?_unlock_relabelFrom_iff, holdsBefore_relabelFrom_iff]
+  constructor <;> intro h t x p hp hx q o hq ho
+  · obtain ⟨o', hq', hotxn, -, -⟩ := exists_op_of_getElem?_relabelFrom' hq
+    exact h t x p hp hx q o' hq' (hotxn.trans ho)
+  · obtain ⟨o', hq', hotxn, -, -⟩ := exists_op_of_getElem?_relabelFrom hq
+    exact h t x p hp hx q o' hq' (hotxn.trans ho)
 
 /-! ### Serializability of histories -/
 
@@ -875,22 +650,19 @@ def SwapSerializable (h : List (RawOp n X)) : Prop := ∃ h', SwapEquiv h h' ∧
 swap-serializable exactly when its occurrence labeling is conflict-serializable. -/
 theorem swapSerializable_iff_conflictSerializable_label (h : List (RawOp n X)) :
     SwapSerializable h ↔ ConflictSerializable (label h) := by
+  simp only [ConflictSerializable, conflictEquiv_iff_reflTransGen_adjSwap (nodup_label h)]
   constructor
   · rintro ⟨h', hss, hser⟩
-    refine ⟨label h', (isSerial_label_iff h').mpr hser, ?_⟩
-    have hpath := swapEquiv_iff_reflTransGen_label.mp hss
-    exact (conflictEquiv_iff_reflTransGen_adjSwap (nodup_label h)).mpr hpath
-  · rintro ⟨s', hser, hce⟩
-    have hpath := (conflictEquiv_iff_reflTransGen_adjSwap (nodup_label h)).mp hce
+    exact ⟨label h', (isSerial_label_iff h').mpr hser, swapEquiv_iff_reflTransGen_label.mp hss⟩
+  · rintro ⟨s', hser, hpath⟩
     obtain ⟨h'', rfl, hss⟩ := exists_swap_of_reflTransGen_label hpath
     exact ⟨h'', hss, (isSerial_label_iff h'').mp hser⟩
 
 /-- **Precedence graph of the labeling.** It has an edge from `i` to `j` exactly when the history
 `h` has a precedence edge from `i` to `j`. -/
 theorem edge_precedenceGraph_label_iff [DecidableEq X] (h : List (RawOp n X)) (i j : Fin n) :
-    (precedenceGraph (label h)).Edge i j ↔ HistoryPrecedenceEdge h i j := by
-  rw [edge_precedenceGraph]
-  exact precedenceEdge_label_iff h i j
+    (precedenceGraph (label h)).Edge i j ↔ HistoryPrecedenceEdge h i j :=
+  edge_precedenceGraph.trans (precedenceEdge_label_iff h i j)
 
 /-- **Serializability theorem for histories.** A history, possibly with repeated values, is
 swap-serializable exactly when the precedence graph of its occurrence labeling is acyclic. -/
