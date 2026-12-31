@@ -13,21 +13,21 @@ So $\pi(0) = 1/6$ if the machine does not halt and $\pi(0) > 1/6$ if it halts.
 
 ## Depends on
 
+- [Two-counter machines with a halting state](two-counter-machines-with-a-halting-state.md)
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
 - [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Proof depends on
 
-- [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
+- [Coin walk of a two-counter machine](coin-walk-of-a-two-counter-machine.md), the walk, with $i = m + 3$
+- [Linear Lyapunov function of the coin walk of a two-counter machine](linear-lyapunov-function-of-the-coin-walk.md), for $w$
+- [Excursions of the coin walk of a two-counter machine](excursions-of-the-coin-walk.md), for the mean length of an excursion from the origin and the mean number of visits to $n e_i$ in it
+- [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md), item 3
 
 ## Expansion
 
-A good expansion first compares the construction with the one in Section 5 of Gamarnik's paper, then gives pages for:
-
-- the walk itself: one coordinate for each state of the machine, the two counters, two step counts and a switch that is turned off by a fair coin or by the halting state, after which all coordinates but one decrease to zero and then the last one;
-- the check of the linear Lyapunov inequality on every face;
-- the length of an excursion from the origin and the visits to the points $n e_i$, as functions of the number of successful coin tosses and of $T$.
+The walk, the check of the linear Lyapunov inequality on every face and the excursions from the origin have pages, listed above. It remains to compare the construction with the one in Section 5 of Gamarnik's paper.
 
 ## Sources
 
