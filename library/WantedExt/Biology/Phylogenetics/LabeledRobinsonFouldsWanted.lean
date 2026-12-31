@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Phylogenetics.RobinsonFouldsLCA
+public import Domains.Biology.Phylogenetics.LabeledTreeModel
 
 /-!
 # Edit distance on node-labeled trees
@@ -33,53 +33,15 @@ open scoped ENat
 
 variable {X Λ : Type} [DecidableEq X] {L : Finset X}
 
--- Clusters give canonical vertex names. There is no label data outside internal vertices.
-structure Tree (L : Finset X) (Λ : Type) where
-  clusters : Finset (Finset X)
-  hierarchy : IsHierarchy L clusters
-  label : Finset X → Option Λ
-  labeled : ∀ C, label C ≠ none ↔ C ∈ clusters ∧ 2 ≤ C.card
-
 namespace Tree
 
--- The endpoints of the edge indexed by C are C and its immediate strict superset P.
--- The merged vertex retains P's cluster and label. All other surviving labels stay fixed.
-def Contracts (T : Tree L Λ) (C : Finset X) (U : Tree L Λ) : Prop :=
-  C ∈ internalClusters L T.clusters ∧
-  (∃ P, IsLeast {D | D ∈ T.clusters ∧ C ⊂ D} P ∧ T.label C = T.label P) ∧
-  U.clusters = T.clusters.erase C ∧ ∀ D ≠ C, U.label D = T.label D
+/-- **Internal vertices.** The number of internal vertices is $|\{C\in H:|C|\ge 2\}|$, including
+the root if it is internal.
 
--- A flip changes exactly one internal label, with no change of topology.
-def Flips (T U : Tree L Λ) : Prop :=
-  T.clusters = U.clusters ∧ ∃! C, T.label C ≠ U.label C
-
--- The reverse of a contraction is an extension. The new proper subcluster of P groups
--- at least two but not all of P's former children, with the same label as P.
-def editGraph (L : Finset X) (Λ : Type) : SimpleGraph (Tree L Λ) :=
-  SimpleGraph.fromRel fun T U => (∃ C, T.Contracts C U) ∨ T.Flips U
-
--- Shortest edit length, with infinity for an unreachable pair.
-noncomputable def δ (T U : Tree L Λ) : ℕ∞ := (editGraph L Λ).edist T U
-
+Source: [S. Briand et al., *A generalized Robinson–Foulds distance for labeled trees*
+(Definition 1 and Lemmas 1–5) (not read; unverified)][briand2020labeledRF]. -/
 def internalCount (T : Tree L Λ) : ℕ :=
   (T.clusters.filter fun C => 2 ≤ C.card).card
-
-def badEdges (T U : Tree L Λ) : Finset (Finset X) :=
-  internalClusters L T.clusters \ U.clusters
-
--- S has edges on both sides of the cut at C: a strict descendant edge and an edge
--- outside the descendant branch. Neither witness can be C itself.
-def Straddles (S : Finset (Finset X)) (C : Finset X) : Prop :=
-  (∃ A ∈ S, A ⊂ C) ∧ ∃ B ∈ S, ¬ B ⊆ C
-
--- A nonempty connected edge set: it contains every edge separating two of its edges.
-def Subtree (T : Tree L Λ) (S : Finset (Finset X)) : Prop :=
-  S.Nonempty ∧ S ⊆ T.clusters ∧ ∀ C ∈ T.clusters, Straddles S C → C ∈ S
-
--- In a subtree the straddled edges are internal and the others terminal. The terminal
--- edges of a bad subtree are therefore exactly the members of S ∩ U.clusters.
-def BadSubtree (T U : Tree L Λ) (S : Finset (Finset X)) : Prop :=
-  T.Subtree S ∧ ∀ C ∈ S, Straddles S C ↔ C ∉ U.clusters
 
 end Tree
 
