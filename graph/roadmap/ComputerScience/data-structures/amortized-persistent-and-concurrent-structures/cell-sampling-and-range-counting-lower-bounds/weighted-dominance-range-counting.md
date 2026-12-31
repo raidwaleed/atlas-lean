@@ -1,6 +1,8 @@
 # Dynamic weighted orthogonal range counting
 
-In *dynamic weighted orthogonal range counting* in two dimensions, the structure maintains a multiset of points $p \in [n]^2$, each with a weight $\omega(p) \in \{0, \dots, 2^{\Theta(\lg n)} - 1\}$, under insertion of weighted points, and answers queries $q = (x, y)$ with $\sum \omega(p)$ over the points $p = (x', y')$ dominated by $q$, i.e. with $x' \le x$ and $y' \le y$.
+Let $[n]$ be a totally ordered set of $n$ coordinates. In the two-dimensional problem, each insertion adds a point of $[n]^2$ with an integer weight in $\{0,\ldots,2^{b(n)}-1\}$, where the bit length $b(n)$ is a natural number of order $\Theta(\lg n)$ as $n$ grows. A query $(x,y)\in[n]^2$ asks for the exact sum of the weights of the inserted points whose first coordinate is at most $x$ and whose second coordinate is at most $y$. Repeated insertions contribute separately, and an empty sum is zero.
+
+The [cell-probe formulation with a cap on insertions](bounded-insertion-weighted-dominance.md) takes an arbitrary weight length and offers two correctness modes. Here the query specifies an exact answer without a cap on the number of insertions.
 
 ## Depends on
 

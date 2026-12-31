@@ -2,6 +2,7 @@
 
 - [Static cell-probe structure with space $S$ and query time $t$](static-cell-probe-structure.md)
 - [Dynamic weighted orthogonal range counting](weighted-dominance-range-counting.md)
+- [Weighted dominance counting with a cap on insertions](bounded-insertion-weighted-dominance.md)
 - [Cell-sampling lemma](cell-sampling-lemma.md)
 - [Static polynomial evaluation problem](static-polynomial-evaluation.md)
 - [Encoding bound for cell samples](cell-sample-encoding-bound.md)

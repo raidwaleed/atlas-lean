@@ -1,6 +1,7 @@
 # Wilber's Interleave and Funnel Lower Bounds
 
 - [Wilber's funnel bound](funnel-bound.md)
+- [Block counts and alternations in Wilber's funnels](funnel-block-count-comparison.md)
 - [Interleave Labels](interleave-labels.md)
 - [Interleave Alternations](interleave-alternations.md)
 - [Interleave Sum](interleave-sum.md)
