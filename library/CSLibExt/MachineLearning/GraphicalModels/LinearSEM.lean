@@ -80,29 +80,24 @@ noncomputable def doSolve {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (k : Fin n)
 /-- For strictly lower triangular `B` (`B i j = 0` for `i ≤ j`), `1 - B` is lower
 triangular. -/
 private theorem isLowerTriangular_one_sub {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
-    (hB : ∀ i j, i ≤ j → B i j = 0) : (1 - B).IsLowerTriangular := by
-  have hLower : B.IsLowerTriangular := by
-    intro i j hij
-    rw [OrderDual.toDual_lt_toDual] at hij
-    exact hB i j (le_of_lt hij)
-  exact Matrix.BlockTriangular.sub Matrix.blockTriangular_one hLower
+    (hB : ∀ i j, i ≤ j → B i j = 0) : (1 - B).IsLowerTriangular :=
+  Matrix.BlockTriangular.sub Matrix.blockTriangular_one fun i j hij =>
+    hB i j (OrderDual.toDual_lt_toDual.mp hij).le
 
 /-- For strictly lower triangular `B`, `det (1 - B) = 1`. -/
 theorem det_one_sub_eq_one {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ i j, i ≤ j → B i j = 0) : (1 - B).det = 1 := by
   rw [Matrix.det_of_isLowerTriangular _ (isLowerTriangular_one_sub hB)]
-  rw [Finset.prod_eq_one]
-  intro i _
-  rw [Matrix.sub_apply, Matrix.one_apply_eq, hB i i le_rfl, sub_zero]
+  exact Finset.prod_eq_one fun i _ => by
+    rw [Matrix.sub_apply, Matrix.one_apply_eq, hB i i le_rfl, sub_zero]
 
 /-- **The determinant of the identity minus a strictly lower triangular matrix is a unit.** For
 strictly lower triangular `B`, `1 - B` has unit determinant. Its general form for matrices supported
 on a directed acyclic graph, over any commutative ring, is
 `MathlibExt.Probability.Statistics.Measurement.isUnit_det_one_sub_of_topologicalOrder`. -/
 theorem isUnit_det_one_sub {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
-    (hB : ∀ i j, i ≤ j → B i j = 0) : IsUnit (1 - B).det := by
-  rw [det_one_sub_eq_one hB]
-  exact isUnit_one
+    (hB : ∀ i j, i ≤ j → B i j = 0) : IsUnit (1 - B).det :=
+  det_one_sub_eq_one hB ▸ isUnit_one
 
 /-- Replacing a row of a strictly lower triangular matrix by zero keeps it strictly lower
 triangular. -/
@@ -111,9 +106,8 @@ private theorem strictLower_updateRow {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
     ∀ i j, i ≤ j → (B.updateRow k 0) i j = 0 := by
   intro i j hij
   rw [Matrix.updateRow_apply]
-  split_ifs with h
-  · rfl
-  · exact hB i j hij
+  split_ifs
+  exacts [rfl, hB i j hij]
 
 /-- For a recursive (strictly lower triangular) `B`, `solve B e` is the unique solution of the
 structural equations `X = B X + e`. -/
@@ -121,29 +115,11 @@ theorem eq_solve_iff {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ i j, i
     (e x : Fin n → ℝ) :
     x = B *ᵥ x + e ↔ x = solve B e := by
   have hdet : IsUnit (1 - B).det := isUnit_det_one_sub hB
-  have hInvMul : (1 - B)⁻¹ * (1 - B) = 1 := Matrix.nonsing_inv_mul _ hdet
-  have hMulInv : (1 - B) * (1 - B)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hdet
-  have hsub : ∀ y : Fin n → ℝ, (1 - B) *ᵥ y = y - B *ᵥ y := by
-    intro y
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec]
-  unfold solve
-  constructor
-  · intro hx
-    have he : (1 - B) *ᵥ x = e := by
-      rw [hsub x]
-      nth_rewrite 1 [hx]
-      rw [add_sub_cancel_left]
-    have hback : x = (1 - B)⁻¹ *ᵥ ((1 - B) *ᵥ x) := by
-      rw [Matrix.mulVec_mulVec, hInvMul, Matrix.one_mulVec]
-    rw [he] at hback
-    exact hback
-  · intro hx
-    have he : (1 - B) *ᵥ x = e := by
-      rw [hx, Matrix.mulVec_mulVec, hMulInv, Matrix.one_mulVec]
-    rw [hsub x] at he
-    have hx2 : x = e + B *ᵥ x := eq_add_of_sub_eq he
-    calc x = e + B *ᵥ x := hx2
-      _ = B *ᵥ x + e := add_comm _ _
+  rw [← sub_eq_iff_eq_add', ← Matrix.one_mulVec x, Matrix.mulVec_mulVec, mul_one,
+    ← Matrix.sub_mulVec, Matrix.one_mulVec, solve]
+  constructor <;> rintro rfl
+  · rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+  · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
 /-- **Surgery replaces the $k$-th structural equation by $X_k = a$.** For a recursive (strictly
 lower triangular) `B`, `doSolve B k a e`, the surgery `do(X_k = a)`, is the unique vector that
@@ -152,68 +128,26 @@ other node. -/
 theorem eq_doSolve_iff {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ i j, i ≤ j → B i j = 0)
     (k : Fin n) (a : ℝ) (e x : Fin n → ℝ) :
     (x k = a ∧ ∀ i, i ≠ k → x i = (B *ᵥ x) i + e i) ↔ x = doSolve B k a e := by
-  have hB' := strictLower_updateRow hB k
-  have hrow : B.updateRow k 0 *ᵥ x
-      = Function.update (B *ᵥ x) k ((0 : Fin n → ℝ) ⬝ᵥ x) :=
-    Matrix.updateRow_mulVec B k 0 x
   unfold doSolve
-  rw [← eq_solve_iff hB' (Function.update e k a) x]
-  constructor
-  · rintro ⟨hk, h⟩
-    ext i
-    rw [Pi.add_apply]
-    by_cases hi : i = k
-    · subst hi
-      simp only [hk, hrow, Function.update_self, zero_dotProduct, zero_add]
-    · rw [h i hi]
-      congr 1
-      · rw [hrow, Function.update_of_ne hi]
-      · exact (Function.update_of_ne hi _ _).symm
-  · intro hx
-    have hpt : ∀ i, x i = (B.updateRow k 0 *ᵥ x) i + Function.update e k a i := by
-      intro i
-      have hci := congrFun hx i
-      rwa [Pi.add_apply] at hci
-    constructor
-    · have hkk := hpt k
-      simp only [hrow, Function.update_self, zero_dotProduct, zero_add] at hkk
-      exact hkk
-    · intro i hi
-      have hii := hpt i
-      rw [hrow, Function.update_of_ne hi, Function.update_of_ne hi] at hii
-      exact hii
-
-/-- Splitting the intervened noise vector: `update e k a = update e k 0 + single k a`. -/
-private theorem update_eq_update_zero_add_single {n : ℕ} (e : Fin n → ℝ) (k : Fin n) (a : ℝ) :
-    Function.update e k a = Function.update e k 0 + Pi.single k a := by
-  ext j
-  by_cases hj : j = k
-  · subst hj
-    simp [Function.update_self, Pi.single_eq_same]
-  · simp [Function.update_of_ne hj, Pi.single_eq_of_ne hj]
-
-/-- `(N *ᵥ single k a) i = a * N i k`. -/
-private theorem mulVec_single_apply {n : ℕ} (N : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) (a : ℝ)
-    (i : Fin n) : (N *ᵥ Pi.single k a) i = a * N i k := by
-  rw [Matrix.mulVec_apply_eq_sum]
-  rw [Fintype.sum_eq_single k (fun x hx => by rw [Pi.single_eq_of_ne hx, mul_zero])]
-  rw [Pi.single_eq_same]
-  exact mul_comm _ _
+  rw [← eq_solve_iff (strictLower_updateRow hB k), Matrix.updateRow_mulVec, zero_dotProduct,
+    funext_iff]
+  refine ⟨?_, fun h => ⟨by simpa using h k, fun i hi => by simpa [hi] using h i⟩⟩
+  rintro ⟨hk, h⟩ i
+  by_cases hi : i = k
+  · simp [hi, hk]
+  · simp [hi, h i hi]
 
 /-- The surgical solution is affine in the intervention value `a`, with slope column `k` of
 `(1 - B.updateRow k 0)⁻¹`. -/
 private theorem doSolve_split {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) (a : ℝ)
     (e : Fin n → ℝ) (i : Fin n) :
     doSolve B k a e i = doSolve B k 0 e i + a * ((1 - B.updateRow k 0)⁻¹) i k := by
-  have hdecomp : Function.update e k a = Function.update e k 0 + Pi.single k a :=
-    update_eq_update_zero_add_single e k a
-  have hmul : (1 - B.updateRow k 0)⁻¹ *ᵥ Function.update e k a
-      = (1 - B.updateRow k 0)⁻¹ *ᵥ Function.update e k 0
-        + (1 - B.updateRow k 0)⁻¹ *ᵥ Pi.single k a := by
-    rw [hdecomp, Matrix.mulVec_add]
-  have hcongr := congrFun hmul i
-  rw [Pi.add_apply, mulVec_single_apply] at hcongr
-  exact hcongr
+  have h : Function.update e k a = Function.update e k 0 + Pi.single k a := by
+    ext j
+    by_cases hj : j = k <;> simp [hj]
+  unfold doSolve solve
+  rw [h, Matrix.mulVec_add, Pi.add_apply, Matrix.mulVec_single]
+  simp [mul_comm]
 
 /-- For strictly lower triangular `B`, column `k` of `(1 - B.updateRow k 0)⁻¹` equals column `k`
 of `(1 - B)⁻¹`: directed paths out of `k` never use the equation of `k`. -/
@@ -223,10 +157,7 @@ private theorem inv_one_sub_updateRow_col {n : ℕ} {B : Matrix (Fin n) (Fin n) 
   have hNtri : ((1 - B)⁻¹).IsLowerTriangular := by
     have : Invertible (1 - B) := Matrix.invertibleOfIsUnitDet _ (isUnit_det_one_sub hB)
     exact Matrix.blockTriangular_inv_of_blockTriangular (isLowerTriangular_one_sub hB)
-  -- column `k` of `(1 - B)⁻¹` is `solve B (single k 1)`, so it solves `x = B x + single k 1`
-  have hx : ((1 - B)⁻¹).col k = B *ᵥ ((1 - B)⁻¹).col k + Pi.single k 1 := by
-    rw [eq_solve_iff hB, solve, Matrix.mulVec_single_one]
-  -- `B k j = 0` for `j ≥ k`, and the column has entry `0` at every `j < k`
+  -- `B k j = 0` for `j ≥ k`, and column `k` of `(1 - B)⁻¹` has entry `0` at every `j < k`
   have hBck : (B *ᵥ ((1 - B)⁻¹).col k) k = 0 := by
     rw [Matrix.mulVec_apply_eq_sum]
     refine Fintype.sum_eq_zero _ fun j => ?_
@@ -234,38 +165,24 @@ private theorem inv_one_sub_updateRow_col {n : ℕ} {B : Matrix (Fin n) (Fin n) 
     by_cases hjk : j < k
     · rw [hNtri (OrderDual.toDual_lt_toDual.mpr hjk), mul_zero]
     · rw [hB k j (le_of_not_gt hjk), zero_mul]
-  -- so the column also solves the equations with row `k` of `B` replaced by zero
-  have hx' : ((1 - B)⁻¹).col k
-      = B.updateRow k 0 *ᵥ ((1 - B)⁻¹).col k + Pi.single k 1 := by
-    rw [Matrix.updateRow_mulVec, zero_dotProduct, Function.update_eq_self_iff.mpr hBck.symm]
-    exact hx
-  rw [eq_solve_iff (strictLower_updateRow hB k), solve, Matrix.mulVec_single_one] at hx'
-  have hfin := congrFun hx' i
-  rw [Matrix.col_apply, Matrix.col_apply] at hfin
-  exact hfin.symm
+  -- so the column, which solves `x = B x + single k 1`, also solves these equations with row `k`
+  -- of `B` replaced by zero
+  have hx : ((1 - B)⁻¹).col k = B.updateRow k 0 *ᵥ ((1 - B)⁻¹).col k + Pi.single k 1 := by
+    rw [Matrix.updateRow_mulVec, zero_dotProduct, Function.update_eq_self_iff.mpr hBck.symm,
+      eq_solve_iff hB, solve, Matrix.mulVec_single_one]
+  rw [eq_solve_iff (strictLower_updateRow hB k), solve, Matrix.mulVec_single_one] at hx
+  exact (congrFun hx i).symm
 
 /-- With integrable noise, every coordinate of the surgical solution is integrable. -/
 private theorem integrable_doSolve {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) (a : ℝ)
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ε : Ω → Fin n → ℝ} (hε : ∀ j, Integrable (fun ω => ε ω j) μ) (i : Fin n) :
     Integrable (fun ω => doSolve B k a (ε ω) i) μ := by
-  have hsum : (fun ω => doSolve B k a (ε ω) i)
-      = fun ω => ∑ j, ((1 - B.updateRow k 0)⁻¹) i j * Function.update (ε ω) k a j := rfl
-  rw [hsum]
-  refine integrable_finsetSum Finset.univ fun j _ => ?_
+  change Integrable (fun ω => ∑ j, ((1 - B.updateRow k 0)⁻¹) i j * Function.update (ε ω) k a j) μ
+  refine integrable_finsetSum Finset.univ fun j _ => Integrable.const_mul ?_ _
   by_cases hj : j = k
-  · have hconst : (fun ω => ((1 - B.updateRow k 0)⁻¹) i k * Function.update (ε ω) k a k)
-        = fun _ => ((1 - B.updateRow k 0)⁻¹) i k * a := by
-      funext ω
-      rw [Function.update_self]
-    rw [hj, hconst]
-    exact integrable_const _
-  · have hfun : (fun ω => ((1 - B.updateRow k 0)⁻¹) i j * Function.update (ε ω) k a j)
-        = fun ω => ((1 - B.updateRow k 0)⁻¹) i j * ε ω j := by
-      funext ω
-      rw [Function.update_of_ne hj]
-    rw [hfun]
-    exact (hε j).const_mul _
+  · simp [hj]
+  · simpa [hj] using hε j
 
 /-- **Mean responses to `do(X_k = a)` are affine in `a`**, with slope the total effect
 `((1 - B)⁻¹) i k` of `X_k` on `X_i`: for a recursive (strictly lower triangular) `B` and
@@ -276,16 +193,8 @@ theorem integral_doSolve {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
     [IsProbabilityMeasure μ] {ε : Ω → Fin n → ℝ} (hε : ∀ j, Integrable (fun ω => ε ω j) μ)
     (k : Fin n) (a : ℝ) (i : Fin n) :
     ∫ ω, doSolve B k a (ε ω) i ∂μ = ∫ ω, doSolve B k 0 (ε ω) i ∂μ + a * (1 - B)⁻¹ i k := by
-  have hcol : ((1 - B.updateRow k 0)⁻¹) i k = ((1 - B)⁻¹) i k :=
-    inv_one_sub_updateRow_col hB k i
-  have hfun : (fun ω => doSolve B k a (ε ω) i)
-      = fun ω => doSolve B k 0 (ε ω) i + a * (1 - B)⁻¹ i k := by
-    funext ω
-    rw [doSolve_split, hcol]
-  rw [hfun]
-  rw [integral_add (integrable_doSolve B k 0 hε i) (integrable_const _)]
-  congr 1
-  rw [integral_const]
+  simp_rw [doSolve_split B k a, inv_one_sub_updateRow_col hB k i]
+  rw [integral_add (integrable_doSolve B k 0 hε i) (integrable_const _), integral_const]
   simp
 
 end Cslib.MachineLearning.GraphicalModels.LinearSEM
