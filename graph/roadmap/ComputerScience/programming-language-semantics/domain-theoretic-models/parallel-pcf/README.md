@@ -18,6 +18,7 @@
 - [Plotkin's computability lemma for PCF with the parallel conditional](parallel-pcf-computability-lemma.md)
 - [Computational adequacy for PCF with the parallel conditional](parallel-pcf-adequacy.md)
 - [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)
+- [A test of the false predicate in parallel PCF fails on almost all singleton predicates](false-predicate-test-fails-on-singleton-predicates.md)
 
 ## With the continuous existential
 
