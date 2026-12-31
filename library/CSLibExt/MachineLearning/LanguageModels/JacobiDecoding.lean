@@ -79,16 +79,19 @@ private theorem take_ofFn_congr {y z : Fin T → V} (t : ℕ)
 -- a token occurs in the prefix of length `t` when it is one of the first `t` tokens
 private theorem mem_take_ofFn {z : Fin T → V} {b : V} (t : ℕ) :
     b ∈ (List.ofFn z).take t ↔ ∃ i : Fin T, (i : ℕ) < t ∧ z i = b := by
-  rw [List.mem_iff_getElem]
-  constructor
-  · rintro ⟨n, hn, h⟩
-    simp only [List.length_take, List.length_ofFn, lt_min_iff] at hn
-    simp only [List.getElem_take, List.getElem_ofFn] at h
-    exact ⟨⟨n, hn.2⟩, hn.1, h⟩
-  · rintro ⟨i, hi, h⟩
-    refine ⟨i, by simp [hi, i.isLt], ?_⟩
-    simp only [List.getElem_take, List.getElem_ofFn]
-    exact h
+  simp only [List.mem_iff_getElem, List.length_take, List.length_ofFn, lt_min_iff,
+    List.getElem_take, List.getElem_ofFn, Fin.exists_iff]
+  exact ⟨fun ⟨n, ⟨ht, hn⟩, h⟩ => ⟨n, hn, ht, h⟩,
+    fun ⟨n, hn, ht, h⟩ => ⟨n, ⟨ht, hn⟩, h⟩⟩
+
+-- For the same rule, any two starts agree at positions below `k` after `k` rounds.
+private theorem iterate_agree (g : List V → V) (y z : Fin T → V) (k : ℕ)
+    (t : Fin T) (ht : (t : ℕ) < k) : (jacobiStep g)^[k] y t = (jacobiStep g)^[k] z t := by
+  induction k generalizing t with
+  | zero => exact absurd ht (Nat.not_lt_zero _)
+  | succ k ih =>
+    simp only [Function.iterate_succ_apply', jacobiStep]
+    exact congrArg g (take_ofFn_congr t fun i hi => ih i (hi.trans_le (Nat.le_of_lt_succ ht)))
 
 /-- **After $k$ rounds the first $k$ tokens are those of the greedy answer, whatever the start.**
 For a greedy rule $g$, its greedy answer $y^*$ of $T$ tokens, which one round leaves unchanged, any
@@ -102,13 +105,7 @@ Santilli et al., *Accelerating Transformer Inference for Translation via Paralle
 theorem jacobiStep_iterate_apply (g : List V → V) {ystar : Fin T → V}
     (hstar : jacobiStep g ystar = ystar) (y : Fin T → V) (k : ℕ) (t : Fin T) (ht : (t : ℕ) < k) :
     (jacobiStep g)^[k] y t = ystar t := by
-  induction k generalizing t with
-  | zero => exact absurd ht (Nat.not_lt_zero _)
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ← hstar]
-    simp only [jacobiStep]
-    congr 1
-    exact take_ofFn_congr t fun i hi => ih i (by omega)
+  simpa only [Function.iterate_fixed hstar] using iterate_agree g y ystar k t ht
 
 /-- **For a nonempty set of tokens, every rule $g$ and every length $T$, the greedy answer exists
 and is the unique fixed point of a round.** For a nonempty set of tokens, every greedy rule $g$ and
@@ -119,25 +116,11 @@ nonempty for $T \ge 1$.
 Source: derived here, with its proof. -/
 theorem existsUnique_jacobiStep_eq [Inhabited V] (g : List V → V) :
     ∃! ystar : Fin T → V, jacobiStep g ystar = ystar := by
-  -- every fixed point is the result of `T` rounds from any start
-  have key : ∀ ystar, jacobiStep g ystar = ystar → ∀ y, (jacobiStep g)^[T] y = ystar :=
-    fun ystar h y => funext fun t => jacobiStep_iterate_apply g h y T t t.isLt
-  -- a token that is final after `k` rounds stays the same in the next round
-  have stable : ∀ (y : Fin T → V) (k : ℕ) (t : Fin T), (t : ℕ) < k →
-      (jacobiStep g)^[k] y t = (jacobiStep g)^[k + 1] y t := by
-    intro y k
-    induction k with
-    | zero => intro t ht; exact absurd ht (Nat.not_lt_zero _)
-    | succ k ih =>
-      intro t ht
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply' _ (k + 1)]
-      simp only [jacobiStep]
-      congr 1
-      exact take_ofFn_congr t fun i hi => ih i (by omega)
-  refine ⟨(jacobiStep g)^[T] default, ?_, fun y' hy' => (key y' hy' default).symm⟩
-  funext t
-  rw [← Function.iterate_succ_apply' (jacobiStep g) T default]
-  exact (stable default T t t.isLt).symm
+  have agree (y z : Fin T → V) : (jacobiStep g)^[T] y = (jacobiStep g)^[T] z :=
+    funext fun t => iterate_agree g y z T t t.isLt
+  refine ⟨(jacobiStep g)^[T] default, ?_, fun y hy => ?_⟩
+  · exact (Function.Commute.self_iterate (jacobiStep g) T default).trans (agree _ _)
+  · exact (Function.iterate_fixed hy T).symm.trans (agree _ _)
 
 /-- **For every $T \ge 1$ and any two different tokens, some rule and some start are still wrong
 after $T - 1$ rounds.** For $T \ge 1$ and tokens $a \ne b$, there are a greedy rule $g$, a start $y$
@@ -159,35 +142,17 @@ theorem exists_jacobiStep_iterate_ne (hT : 1 ≤ T) {a b : V} (hab : a ≠ b) :
     | succ k ih =>
       intro t
       rw [Function.iterate_succ_apply']
-      simp only [jacobiStep, hg]
-      have hmem : b ∈ (List.ofFn ((jacobiStep (T := T) g)^[k] fun _ => b)).take t ↔
-          k < (t : ℕ) := by
-        rw [mem_take_ofFn]
-        constructor
-        · rintro ⟨i, hi, h⟩
-          rw [ih] at h
-          split_ifs at h with h'
-          · exact absurd h hab
-          · omega
-        · intro hk
-          exact ⟨⟨k, by omega⟩, hk, by rw [ih]; simp⟩
-      by_cases hk : k < (t : ℕ)
-      · have h1 : ¬ (t : ℕ) < k + 1 := by omega
-        simp only [hmem.2 hk, h1, ite_true, ite_false]
-      · have h1 : (t : ℕ) < k + 1 := by omega
-        have h2 : b ∉ (List.ofFn ((jacobiStep (T := T) g)^[k] fun _ => b)).take t :=
-          fun h => hk (hmem.1 h)
-        simp only [h2, h1, ite_true, ite_false]
+      simp only [jacobiStep, hg, mem_take_ofFn, ih]
+      -- The prefix contains `b` at position `k` if `k < t`; otherwise it contains only `a`.
+      rcases lt_or_ge k (t : ℕ) with hk | hk
+      · rw [ite_eq_left ⟨⟨k, hk.trans t.isLt⟩, hk, by simp⟩, ite_eq_right (Nat.not_lt_of_ge hk)]
+      · rw [ite_eq_right, ite_eq_left (Nat.lt_succ_of_le hk)]
+        rintro ⟨i, hi, he⟩
+        rw [ite_eq_left (hi.trans_le hk)] at he
+        exact hab he
   refine ⟨g, fun _ => b, fun _ => a, ?_, fun h => ?_⟩
   · funext t
-    have h2 : b ∉ (List.ofFn fun _ : Fin T => a).take t := by
-      rw [mem_take_ofFn]
-      rintro ⟨i, -, h⟩
-      exact hab h
-    simp only [jacobiStep, hg, h2, ite_false]
-  · have := congrFun h ⟨T - 1, by omega⟩
-    rw [hround] at this
-    simp at this
-    exact hab this.symm
+    simp only [jacobiStep, hg, mem_take_ofFn, hab, and_false, exists_false, ite_false]
+  · exact hab (by simpa [hround] using (congrFun h ⟨T - 1, by omega⟩).symm)
 
 end Cslib.MachineLearning.LanguageModels.JacobiDecoding
