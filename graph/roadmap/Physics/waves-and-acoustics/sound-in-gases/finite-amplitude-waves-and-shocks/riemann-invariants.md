@@ -20,22 +20,13 @@ $$
 
 with that same sign.
 
-## Depends on
+## Remarks
 
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
+The declaration does not contain this section.
 
-- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-
-## Proof depends on
-
-- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+**Relation to the sources.** Here $Q$ is Lamb's $\omega$ and $J_-$ reverses the sign of $\omega-u$ (Art. 282, (1)–(8), p. 482). The regularity and positive sound speed make the classical calculation explicit (Tong, §§4.5–4.5.1, (4.78)–(4.85) and the argument following (4.85), pp. 158–161).
 
 ## Sources
 
-- H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 282, (1)–(8), p. 482. Here $Q$ is Lamb’s $\omega$ and $J_-$ reverses the sign of $\omega-u$.
-- D. Tong, [*Fluid Mechanics*](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf), Cambridge lecture notes, PDF dated 10 June 2026, §§4.5–4.5.1, (4.78)–(4.85) and the argument following (4.85), pp. 158–161. The regularity and positive sound speed make the classical calculation explicit.
+- H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 282, (1)–(8), p. 482 (not read; unverified).
+- D. Tong, [*Fluid Mechanics*](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf), Cambridge lecture notes, PDF dated 10 June 2026, §§4.5–4.5.1, (4.78)–(4.85) and the argument following (4.85), pp. 158–161 (not read; unverified).
