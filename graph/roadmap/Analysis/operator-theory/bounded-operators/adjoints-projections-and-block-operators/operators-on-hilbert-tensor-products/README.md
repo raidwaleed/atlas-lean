@@ -17,3 +17,6 @@ Mathematics Subject Classification (MSC2020): 47A80.
 - [Injectivity of the completed finite-operator tensor action](map-lcompletion-linear-injective.md)
 - [Irreducibility of finitely supported product actions on an incomplete tensor product](irreducible-product-action-on-an-incomplete-tensor-product.md)
 - [Equivalence criterion for product actions along two sequences of unit vectors](equivalence-of-product-actions-along-two-unit-vector-sequences.md)
+- [Brown–Pearcy theorem: the spectrum of a tensor product of two bounded operators on complex Hilbert spaces is the product of their spectra](spectrum-of-a-tensor-product-of-bounded-operators.md)
+- [The spectrum of $A \otimes I + I \otimes B$ for bounded operators $A$ and $B$ on complex Hilbert spaces is the sum of their spectra](spectrum-of-a-tensor-sum-of-bounded-operators.md)
+- [Normality and hyponormality of a tensor product of two nonzero bounded operators on Hilbert spaces](normal-and-hyponormal-tensor-products.md)

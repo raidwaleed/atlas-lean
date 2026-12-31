@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Brown–Pearcy theorem that the spectrum of $A\otimes B$ is the product of the spectra
-2. Spectrum of $A\otimes I+I\otimes B$ for bounded operators as the sum of the spectra
-3. Essential spectrum of $A\otimes B$ and of $A\otimes I+I\otimes B$
-4. Trace, Hilbert–Schmidt norm and rank of a tensor product of operators
-5. A tensor product of nonzero operators is normal, or hyponormal, exactly when both factors are
-6. Second quantisation $\Gamma(T)$ and $d\Gamma(A)$ of operators on symmetric and antisymmetric Fock space
+- [Brown–Pearcy theorem: the spectrum of a tensor product of two bounded operators on complex Hilbert spaces is the product of their spectra](spectrum-of-a-tensor-product-of-bounded-operators.md)
+- [The spectrum of $A \otimes I + I \otimes B$ for bounded operators $A$ and $B$ on complex Hilbert spaces is the sum of their spectra](spectrum-of-a-tensor-sum-of-bounded-operators.md)
+- [Normality and hyponormality of a tensor product of two nonzero bounded operators on Hilbert spaces](normal-and-hyponormal-tensor-products.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Essential spectrum of $A\otimes B$ and of $A\otimes I+I\otimes B$; [Essential Spectrum](../../../compact-and-fredholm/essential-spectrum/essential-spectrum.md) defines the essential spectrum of a bounded operator
+2. Trace, Hilbert–Schmidt norm and rank of a tensor product of operators; [Rank multiplied by the size of a Kronecker identity](../../../../../LinearAlgebra/matrix-algebra/range-and-rank-of-tensoring-a-matrix-with-an-ide/rank-kronecker-one.md) is about the tensor product of a matrix with an identity matrix
+3. Second quantisation $\Gamma(T)$ and $d\Gamma(A)$ of operators on symmetric and antisymmetric Fock space; [Orbital rotation operator](../../../../../Physics/quantum-mechanics/finite-fermionic-fock-space/orbital-rotation-operator.md) is about exponentials of quadratic expressions in the creation and annihilation operators on a finite fermionic Fock space
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
