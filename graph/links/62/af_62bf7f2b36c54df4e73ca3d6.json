@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-spaces-and-variational-foundations/derivatives-of-a-mollification-from-weak-derivatives.md"}], "id": "af_62bf7f2b36c54df4e73ca3d6", "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.WeakMollification.smooth_weak_mollification"}}]}

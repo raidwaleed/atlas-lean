@@ -8,7 +8,9 @@ At a spacelike point it is positive definite: it is positive unless $(s,v)=0$. A
 
 ## Depends on
 
-- [Spacetime boundary types for a wave speed](spacetime-boundary-types-for-a-wave-speed.md)
+- [Spacelike boundary point for a wave speed](spacetime-boundary-types-for-a-wave-speed.md)
+- [Characteristic boundary point for a wave speed](characteristic-boundary-point-for-a-wave-speed.md)
+- [Timelike boundary point for a wave speed](timelike-boundary-point-for-a-wave-speed.md)
 
 ## Proof depends on
 
