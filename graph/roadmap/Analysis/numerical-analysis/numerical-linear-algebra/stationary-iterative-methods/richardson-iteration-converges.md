@@ -1,22 +1,18 @@
 # Convergence of Richardson's iteration
 
-Let $A$ be a real $n \times n$ matrix whose eigenvalues are all real, with smallest eigenvalue $\lambda_{\min}$ and largest $\lambda_{\max}$, and for $\alpha > 0$ consider Richardson's iteration
+Let $A$ be a real $n \times n$ matrix, $n \ge 1$, whose complex eigenvalues are all real, with smallest eigenvalue $\lambda_{\min}$ and largest $\lambda_{\max}$, and for $\alpha > 0$ consider Richardson's iteration
 
 $$x_{k+1} = x_k + \alpha (b - A x_k),$$
 
-the [splitting iteration](splitting-iteration.md) with iteration matrix $G_\alpha = I - \alpha A$. If $\lambda_{\min} > 0$, the iteration converges for every right-hand side and every starting vector exactly when $0 < \alpha < 2/\lambda_{\max}$; then $\rho(G_\alpha) = \max\{|1 - \alpha\lambda_{\min}|, |1 - \alpha\lambda_{\max}|\}$, which is smallest for $\alpha_{\mathrm{opt}} = 2/(\lambda_{\min} + \lambda_{\max})$, where
+the [splitting iteration](splitting-iteration.md) with iteration matrix $G_\alpha$, on real vectors, where $G_\alpha = I - \alpha A$ for every real $\alpha$. Write $\rho(G_\alpha)$ for the largest modulus of a complex eigenvalue of $G_\alpha$. For every real $\alpha$,
+
+$$\rho(G_\alpha) = \max\{|1 - \alpha\lambda_{\min}|, |1 - \alpha\lambda_{\max}|\} .$$
+
+Suppose that $\lambda_{\min} > 0$. For $\alpha > 0$ the iteration converges for every right-hand side $b$ and every starting vector $x_0$ exactly when $\alpha < 2/\lambda_{\max}$. Over all $\alpha > 0$, the value $\rho(G_\alpha)$ is smallest at $\alpha_{\mathrm{opt}} = 2/(\lambda_{\min} + \lambda_{\max})$, where
 
 $$\rho(G_{\alpha_{\mathrm{opt}}}) = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} .$$
 
-If $\lambda_{\min} < 0 < \lambda_{\max}$, then $\rho(G_\alpha) > 1$ for every $\alpha$.
-
-## Depends on
-
-- [Splitting iteration](splitting-iteration.md)
-
-## Proof depends on
-
-- [Convergence of stationary iterations](convergence-of-stationary-iterations.md)
+If $\lambda_{\min} < 0 < \lambda_{\max}$, then $\rho(G_\alpha) > 1$ for every $\alpha > 0$.
 
 ## Sources
 

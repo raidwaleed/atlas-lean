@@ -11,7 +11,7 @@
 - [$f(y)$ lies in the spectrum of $x \mapsto f(x)\,y$](mem-spectrum-smul-right.md)
 - [$0$ is an eigenvalue of $x \mapsto f(x)\,y$ when $f$ has a nontrivial kernel](has-eigenvalue-zero-smul-right.md)
 - [Rank-one square-zero resolvent block](rank-one-square-zero-resolvent-block.md)
-- [Closed pseudospectral disk of a rank-one square-zero operator](closed-pseudospectral-disk-of-a-rank-one-square-zero-operator.md)
+- [Closed pseudospectral disk of a rank-one square-zero operator on a complex Hilbert space](closed-pseudospectral-disk-of-a-rank-one-square-zero-operator.md)
 - [$0$ lies in the spectrum of $x \mapsto f(x)\,y$ when $f$ has a nontrivial kernel](mem-spectrum-smul-right-zero.md)
 - [Spectrum of the operator $x \mapsto f(x)\,y$](spectrum-smul-right.md)
 - [Which interlacing spectra come from a positive rank-one perturbation?](inverse-interlacing-for-positive-rank-one-perturbations.md)
