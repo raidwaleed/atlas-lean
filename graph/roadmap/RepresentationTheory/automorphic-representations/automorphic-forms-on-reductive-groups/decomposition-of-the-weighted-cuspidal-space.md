@@ -23,16 +23,12 @@ The sum need not be algebraic. If $\chi$ is unitary, then $\nu = 1$, every $R(h)
 
 ## Proof depends on
 
-- [Discreteness of the cuspidal spectrum](discreteness-of-the-cuspidal-spectrum.md), for the decomposition of $L^2_{\mathrm{cusp}}(M(k) \backslash M(\mathbb{A})^1)$ under $M(\mathbb{A})^1$
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the compactness of $Z_M(k) \backslash (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$: the compactness criterion applies to the identity component of $Z_M$, a torus with no proper parabolic subgroup, and its finite component group contributes a compact factor
-- [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md), for the comparison of the integrals over $Z_M(\mathbb{A}) M(k) \backslash M(\mathbb{A})$ and $M(k) \backslash M(\mathbb{A})^1$
-- [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for the decomposition of a unitary representation of a compact abelian group into its character spaces
-- [Coefficient maps of square-integrable representations](../../lie-and-topological-representations/coefficients-of-square-integrable-representations.md), for Schur's lemma for unitary representations, in the splitting of the isotypic blocks and the comparison of multiplicities
-- [Polar decomposition of a closed densely defined operator](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md), for the passage from bounded to unitary equivalence of irreducible unitary representations
+- [Twisting the weighted cuspidal space to a unitary central character](twist-of-the-weighted-cuspidal-space.md), for $\nu$, the twist by $\nu^{-1}$ and the norm of the translations
+- [Decomposition of the cuspidal space with a unitary central character](cuspidal-space-with-a-unitary-central-character.md), for the decomposition after the twist
 
 ## Expansion
 
-First compare the statement with the cited page of Langlands. A good expansion separates the twist by $\nu^{-1}$, which makes the central character unitary, from the restriction to $M(\mathbb{A})^1$ and the splitting of the cuspidal spectrum by the characters of the compact group $Z_M(k) \backslash (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$.
+First compare the statement with the cited page of Langlands.
 
 ## Sources
 
