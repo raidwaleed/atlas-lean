@@ -14,9 +14,14 @@ $$
 - [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md)
 - [Each monomial is congruent to exactly one sorted monomial, the least in its class](sorted-monomials-are-least-in-their-class.md), for the notion of a sorted monomial
 
+## Proof depends on
+
+- [Reachable vertices admit a shortest path](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/exists-path-of-dist.md), with reachability and distance taken in the subgraph induced on the vertices occurring in $m$.
+- [Every contiguous subwalk of a shortest walk is shortest](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/length-eq-dist-of-subwalk.md), for chordlessness and distances along the path.
+
 ## Expansion
 
-Compare the statement with the cited lemma. The proof is a minimal choice of a pair of vertices and a path, and uses only the definitions.
+Compare the statement with Rauh’s Lemma 3, in particular the order of the endpoint labels in the divisor.
 
 ## Sources
 
