@@ -4,17 +4,17 @@ Let $f$ be holomorphic near $p\in\mathbb C^n$. Write its Taylor expansion about 
 
 For $k\in\mathbb N_0$, the equality $\operatorname{ord}_p f=k$ holds exactly when all holomorphic partial derivatives $\partial^\alpha f(p)$ with $|\alpha|<k$ vanish and at least one with $|\alpha|=k$ does not. Here $|\alpha|=\alpha_1+\cdots+\alpha_n$, and the derivative of order zero is $f(p)$.
 
-## Depends on
+## Remarks
 
-- [Holomorphic Germs At](../rings-of-convergent-power-series/holomorphic-germs-at.md): the germ is zero when the function vanishes on some neighborhood of the point.
-- [Taylor Homogeneous Part](../rings-of-convergent-power-series/taylor-homogeneous-part.md): translate the center to the origin and group Taylor monomials by their total degree.
-- [Taylor Coeff](../rings-of-convergent-power-series/taylor-coeff.md): the multi-index records the number of differentiations in each coordinate.
+The [germ is zero](../rings-of-convergent-power-series/holomorphic-germs-at.md) when the function vanishes on some neighborhood of the point. For the [homogeneous parts](../rings-of-convergent-power-series/taylor-homogeneous-part.md), translate the center to the origin and group Taylor monomials by their total degree. The [multi-index](../rings-of-convergent-power-series/taylor-coeff.md) records the number of differentiations in each coordinate.
 
-## Proof depends on
+## Proof sketch
 
-- [Holomorphic maps of several complex variables are analytic](analytic-on-nhd-of-differentiable-on.md): the translated function $g(h)=f(p+h)$ is holomorphic near $0$, hence analytic there, as required by the Taylor expansion below.
-- [Eventually has Sum taylor Coeff](../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): near zero, $g$ is the sum of its homogeneous Taylor parts. Lebl’s coefficient formula (Proposition 1.2.2, p. 22) identifies the coefficient of $h^\alpha$ with $\partial^\alpha f(p)/\alpha!$, where $\alpha!=\prod_i\alpha_i!$. Distinct monomials have independent coefficients and $\alpha!\ne0$, so $P_j=0$ exactly when all derivatives of total order $j$ vanish.
-- [Taylor Map injective](../rings-of-convergent-power-series/taylor-map-injective.md): if every homogeneous part is zero then the germ is zero, not just its value at the center.
+The translated function $g(h)=f(p+h)$ is holomorphic near $0$, hence [analytic](analytic-on-nhd-of-differentiable-on.md) there, as required by the Taylor expansion below.
+
+Near zero, $g$ is the [sum of its homogeneous Taylor parts](../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md). Lebl’s coefficient formula (Proposition 1.2.2, p. 22) identifies the coefficient of $h^\alpha$ with $\partial^\alpha f(p)/\alpha!$, where $\alpha!=\prod_i\alpha_i!$. Distinct monomials have independent coefficients and $\alpha!\ne0$, so $P_j=0$ exactly when all derivatives of total order $j$ vanish.
+
+If every homogeneous part is zero then [the germ is zero](../rings-of-convergent-power-series/taylor-map-injective.md), not just its value at the center.
 
 ## Related topics
 

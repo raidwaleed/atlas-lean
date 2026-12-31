@@ -4,11 +4,9 @@ Let $p$ be a prime and $G$ a $p$-adic Lie group of dimension $d > 0$, that is, a
 
 $$G(n) = G(n+1)^{p^{-1}} = \{s \in G : s^p \in G(n+1)\}.$$
 
-## Depends on
+## Remarks
 
-- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for $p$-adic Lie groups: Lie groups over $\mathbb{Q}_p$ of analytic class, modelled on $\mathbb{Q}_p^d$ (Mathlib's `LieGroup 𝓘(ℚ_[p], Fin d → ℚ_[p]) ω G`)
-- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
-- [Pro-$p$ group](../../free-pro-p-groups/is-pro-p.md), for $G(1)$
+The $p$-adic Lie groups here are [Lie groups](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md) over $\mathbb{Q}_p$ of analytic class, modelled on $\mathbb{Q}_p^d$ (Mathlib's `LieGroup 𝓘(ℚ_[p], Fin d → ℚ_[p]) ω G`).
 
 ## Sources
 

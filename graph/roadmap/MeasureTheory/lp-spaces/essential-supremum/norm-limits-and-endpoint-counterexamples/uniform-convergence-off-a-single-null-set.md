@@ -8,17 +8,13 @@ $$
 
 In particular the full sequence converges pointwise almost everywhere on $A$.
 
-## Depends on
+## Remarks
 
-- [Essential supremum of a function](../ess-sup.md)
-- [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
-- [Measurable function](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Carathéodory measurable set](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md): integrate on the measurable sets for the given outer measure, restricted to $A$.
+Integrate on the [measurable sets](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md) for the given outer measure, restricted to $A$.
 
-## Proof depends on
+## Proof sketch
 
-- [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): for each $k,m\ge1$, remove the null set where $|f_k-f|>\|f_k-f\|_\infty+1/m$. Their countable union is null. Off it every difference is bounded by its essential norm, simultaneously for all $k$, so norm convergence gives uniform convergence there.
+For each $k,m\ge1$, remove the null set where $|f_k-f|>\|f_k-f\|_\infty+1/m$. Their [countable union is null](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md). Off it every difference is bounded by its essential norm, simultaneously for all $k$, so norm convergence gives uniform convergence there.
 
 ## Sources
 

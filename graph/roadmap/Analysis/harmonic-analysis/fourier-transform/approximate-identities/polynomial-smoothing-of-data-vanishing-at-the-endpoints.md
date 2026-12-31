@@ -6,16 +6,15 @@ $$I_n=\int_{-1}^{1}(1-t^2)^n\,dt=\frac{2^{2n+1}(n!)^2}{(2n+1)!},\qquad P_n(x)=\f
 
 Each $P_n$ is a polynomial in $x$, and $P_n\to f$ uniformly on $I$. The normalization is over $[-1,1]$, the interval of differences of points of $I$; it is not a normalization of the truncated integral separately at each $x$.
 
-## Depends on
+## Proof sketch
 
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the polynomial coefficients can be obtained by integrating finitely many continuous moment functions on $I$.
+Continuity on the compact interval gives [a single modulus of continuity](../../../../Topology/uniform-spaces/uniform-continuity-real.md) for the near-diagonal estimate. Since $f$ vanishes at both endpoints, the same modulus bounds $|f(x)|$ near either endpoint.
 
-## Proof depends on
+Apply the product rule and the [fundamental theorem](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md) to integrate the polynomial factors by parts on $[-1,1]$. Teschl repeatedly transfers a power from $1-t$ to $1+t$; the boundary terms vanish at each transfer. This yields the displayed factorial normalization.
 
-- [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-continuity-real.md): continuity on the compact interval gives a single modulus of continuity for the near-diagonal estimate. Since $f$ vanishes at both endpoints, the same modulus bounds $|f(x)|$ near either endpoint.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): apply the product rule and the fundamental theorem to integrate the polynomial factors by parts on $[-1,1]$. Teschl repeatedly transfers a power from $1-t$ to $1+t$; the boundary terms vanish at each transfer. This yields the displayed factorial normalization.
-- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): for $0<\delta<1$ the integral outside $(-\delta,\delta)$ of the normalized kernel is at most $2(1-\delta^2)^n/I_n$. The lower bound $I_n\ge 2/(2n+1)$ follows by integrating $(1-t^2)^n\ge(1-|t|)^{2n}$ on $[-1,1]$. The tail bound tends to zero.
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): split the difference at $|x-y|=\delta$. The near part is bounded by the modulus of continuity, uniformly in $x$; the far part by $2\|f\|_\infty$ times the tail mass. For the missing mass at the interval edge, either $x$ is within $\delta$ of an endpoint, where $|f(x)|$ is small, or the shifted integration interval contains $[-\delta,\delta]$. The kernel is nonnegative on this interval of differences. Expanding its finite power before integrating gives polynomiality.
+By [monotonicity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md), for $0<\delta<1$ the integral outside $(-\delta,\delta)$ of the normalized kernel is at most $2(1-\delta^2)^n/I_n$. The lower bound $I_n\ge 2/(2n+1)$ follows by integrating $(1-t^2)^n\ge(1-|t|)^{2n}$ on $[-1,1]$. The tail bound tends to zero.
+
+Split the difference at $|x-y|=\delta$ and bound the [norm of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md). The near part is bounded by the modulus of continuity, uniformly in $x$; the far part by $2\|f\|_\infty$ times the tail mass. For the missing mass at the interval edge, either $x$ is within $\delta$ of an endpoint, where $|f(x)|$ is small, or the shifted integration interval contains $[-\delta,\delta]$. The kernel is nonnegative on this interval of differences. Expanding its finite power before integrating gives polynomiality; the polynomial coefficients can be obtained by [integrating](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md) finitely many continuous moment functions on $I$.
 
 ## Related topics
 

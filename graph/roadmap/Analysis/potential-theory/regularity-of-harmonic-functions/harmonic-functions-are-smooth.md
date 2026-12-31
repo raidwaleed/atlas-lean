@@ -3,16 +3,9 @@
 Let $n \ge 1$, let $\Omega \subseteq \mathbb{R}^n$ be an open set and let $u \in C^2(\Omega)$ satisfy $\Delta u = 0$
 on $\Omega$. Then $u \in C^\infty(\Omega)$.
 
-## Depends on
+## Proof sketch
 
-- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the class $C^\infty(\Omega)$.
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-
-## Proof depends on
-
-- [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): $u$ has the mean-value property on balls (the source proves the sphere averages by the same computation).
-- [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
+$u$ has the [mean-value property](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md) on balls (the source proves the sphere averages by the same computation). [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md).
 
 ## Sources
 

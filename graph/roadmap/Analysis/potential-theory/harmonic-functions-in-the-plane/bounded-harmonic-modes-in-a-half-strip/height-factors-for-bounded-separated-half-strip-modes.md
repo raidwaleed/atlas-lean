@@ -6,15 +6,9 @@ $$Y(y)=A e^{-\sqrt{\lambda}\,y}\quad(\lambda>0),\qquad Y(y)=A\quad(\lambda=0).$$
 
 At a zero eigenvalue the surviving factor is constant **in height**; this does not require the transverse eigenfunction to be constant.
 
-## Depends on
+## Proof sketch
 
-- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-
-## Proof depends on
-
-- [Variation of constants on a compact interval](../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): substitution gives $Y''=\lambda Y$. For positive $\lambda$ the two opposite exponentials span by initial-value uniqueness on each finite height interval; at zero the solutions are affine. At any fixed $x$ with $X(x)\ne0$, boundedness excludes the growing exponential or nonzero affine slope.
+Substitution gives $Y''=\lambda Y$. For positive $\lambda$ the two opposite exponentials span by [initial-value uniqueness](../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md) on each finite height interval; at zero the solutions are affine. At any fixed $x$ with $X(x)\ne0$, boundedness excludes the growing exponential or nonzero affine slope.
 
 ## Sources
 

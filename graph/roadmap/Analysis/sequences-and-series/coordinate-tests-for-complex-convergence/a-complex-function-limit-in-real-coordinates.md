@@ -12,16 +12,13 @@ $$
 
 Both limits on the right use the full punctured Euclidean disc, not separate limits along the two coordinate axes. In each limit, every positive error tolerance must hold throughout some sufficiently small punctured disc.
 
-## Depends on
+## Remarks
 
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
-- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): neighborhoods of a proposed finite limit are tested by open balls.
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md): the real-variable limits use the Euclidean plane.
+Neighborhoods of a proposed finite limit are tested by [open balls](../../../Topology/metric-spaces/metric-open-ball.md). The real-variable limits use the [Euclidean plane](../../function-spaces/radial-sobolev-embedding/rn.md).
 
-## Proof depends on
+## Proof sketch
 
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): identifies complex modulus with Euclidean length.
-- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality bounds the length of a difference by the sum of the two component errors.
+In Cartesian coordinates, the [modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) is its Euclidean length. The [triangle inequality](../../banach-spaces/normed-spaces/normed-space.md) bounds the length of a difference by the sum of the two component errors.
 
 ## Sources
 

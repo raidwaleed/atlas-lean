@@ -14,13 +14,13 @@ If exactly one feasible region is empty, the other admits an improving ray from 
 - If $P=\varnothing$ and $D\ne\varnothing$, there is a direction $v\ge 0$ with $A^{\mathsf T}v\ge 0$ and $b^{\mathsf T}v<0$. For every $y\in D$ and $t\ge 0$, the point $y+tv$ belongs to $D$ and has objective $b^{\mathsf T}y+t b^{\mathsf T}v$.
 - If $D=\varnothing$ and $P\ne\varnothing$, there is a direction $u\ge 0$ with $Au\le 0$ and $c^{\mathsf T}u>0$. For every $x\in P$ and $t\ge 0$, the point $x+tu$ belongs to $P$ and has objective $c^{\mathsf T}x+t c^{\mathsf T}u$.
 
-## Depends on
+## Remarks
 
-- [Feasible region of a linear program](../feasible.md): use $(A,b)$ for the primal and $(-A^{\mathsf T},-c)$ for the dual.
+For the [feasible region of a linear program](../feasible.md), use $(A,b)$ for the primal and $(-A^{\mathsf T},-c)$ for the dual.
 
-## Proof depends on
+## Proof sketch
 
-- [Exists nonneg mul Vec le iff](exists-nonneg-mul-vec-le-iff.md): apply the inequality form of Farkas’ lemma to the empty region, using $(-A^{\mathsf T},-c)$ when the dual is infeasible.
+Apply the [inequality form of Farkas’ lemma](exists-nonneg-mul-vec-le-iff.md) to the empty region, using $(-A^{\mathsf T},-c)$ when the dual is infeasible.
 
 ## Sources
 

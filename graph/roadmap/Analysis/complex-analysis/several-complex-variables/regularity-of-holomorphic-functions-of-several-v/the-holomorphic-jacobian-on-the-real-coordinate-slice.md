@@ -6,15 +6,13 @@ $$\frac{\partial (F_{\mathbb R})_i}{\partial x_j}(p)=\frac{\partial F_i}{\partia
 
 In particular, the complex Jacobian has real entries at $p$. Both matrices have $m$ rows and $n$ columns. The real matrix here is **not** the $2m\times 2n$ real Jacobian of the unrestricted map.
 
-## Depends on
+## Proof sketch
 
-- [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): use the standard coordinate bases of the real slice and its real target.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the holomorphic differential $A=DF(p)$ is complex-linear, and its entries in the complex coordinate bases form the complex Jacobian.
+For the [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md), use the standard coordinate bases of the real slice and its real target. The [holomorphic differential](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md) $A=DF(p)$ is complex-linear, and its entries in the complex coordinate bases form the complex Jacobian.
 
-## Proof depends on
+By [Iterated Deriv comp line](../holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md) in order one, the derivative at zero of $t\mapsto F(p+t e_j)$ is $Ae_j$, where $e_j$ is the $j$-th coordinate vector. Taking the limit along nonzero real $t$ yields the same column. Every such difference quotient for sufficiently small $t$ lies in $\mathbb R^m$ by the trace hypothesis, so the limit lies there too.
 
-- [Iterated Deriv comp line](../holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md): in order one, the derivative at zero of $t\mapsto F(p+t e_j)$ is $Ae_j$, where $e_j$ is the $j$-th coordinate vector. Taking the limit along nonzero real $t$ yields the same column. Every such difference quotient for sufficiently small $t$ lies in $\mathbb R^m$ by the trace hypothesis, so the limit lies there too.
-- [The Jacobian is the matrix of the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-eq-to-matrix-fderiv.md): the columns just computed show that $A$ maps real vectors to real vectors. For $h\in\mathbb R^n$, the expansion $F_{\mathbb R}(p+h)=F_{\mathbb R}(p)+Ah+o(\|h\|)$ is the restriction of the complex differentiability expansion. Thus the real differential of $F_{\mathbb R}$ is $A|_{\mathbb R^n}$, and its columns in the real bases are precisely the columns of $A$.
+The columns just computed show that $A$ maps real vectors to real vectors. For $h\in\mathbb R^n$, the expansion $F_{\mathbb R}(p+h)=F_{\mathbb R}(p)+Ah+o(\|h\|)$ is the restriction of the complex differentiability expansion. Thus the real differential of $F_{\mathbb R}$ is $A|_{\mathbb R^n}$, and its columns in the real bases are precisely the columns of $A$. Here [the Jacobian is the matrix of the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-eq-to-matrix-fderiv.md).
 
 ## Sources
 

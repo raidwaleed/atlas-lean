@@ -6,16 +6,9 @@ Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ a measurabl
 2. For every $A \in \mathcal{F}$ with $\mu(A) > 0$, the set $\bigcup_{n \ge 1} T^{-n}A$ of points that enter $A$ at some time $n \ge 1$ has measure $1$.
 3. For all $A, B \in \mathcal{F}$ with $\mu(A) > 0$ and $\mu(B) > 0$, there is an integer $n \ge 1$ with $\mu(T^{-n}A \cap B) > 0$.
 
-## Depends on
+## Proof sketch
 
-- [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
-- [Ergodic iff invariants Trivial](../../../ergodic-structure/ergodic-iff-invariants-trivial.md)
-
-## Proof depends on
-
-- [Ergodicity tested on almost-invariant events](ergodicity-on-almost-invariant-events.md): the source passes from 1 to 2 through the set $\bigcup_{n \ge 1} T^{-n}A$, which contains its preimage and has the same measure.
-- [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): gives an $n \ge 1$ with $\mu(T^{-n}A \cap B) > 0$ in 2 ⇒ 3.
-- [Invariant set is invariant under every iterate](../../birkhoff-ergodic-theorem/iterate.md): for an invariant set $A$, $T^{-n}A = A$, which gives 3 ⇒ 1.
+The source passes from 1 to 2 through the set $\bigcup_{n \ge 1} T^{-n}A$, which contains its preimage and has the same measure ([Ergodicity tested on almost-invariant events](ergodicity-on-almost-invariant-events.md)). [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md) gives an $n \ge 1$ with $\mu(T^{-n}A \cap B) > 0$ in 2 ⇒ 3. An [invariant set is invariant under every iterate](../../birkhoff-ergodic-theorem/iterate.md): for an invariant set $A$, $T^{-n}A = A$, which gives 3 ⇒ 1.
 
 ## Sources
 

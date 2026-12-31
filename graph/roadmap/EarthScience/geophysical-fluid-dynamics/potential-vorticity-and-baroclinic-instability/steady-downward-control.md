@@ -30,14 +30,9 @@ W^*(\varphi,z)=-\frac{1}{a\,r(z)\cos\varphi}\,
 \int_z^\infty r(s)G(\varphi,s)\,ds\right].
 $$
 
-## Depends on
+## Proof sketch
 
-None.
-
-## Proof depends on
-
-- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md) for $I_Z(\varphi)=(\cos\varphi/f(\varphi))\int_z^Z r(s)G(\varphi,s)\,ds$ at finite $Z>z$.
-- [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md) to identify $\partial_\varphi\lim_{n\to\infty} I_{z+n}$ with $\lim_{n\to\infty}\partial_\varphi I_{z+n}$ for positive integers $n$.
+Use the [parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md) for $I_Z(\varphi)=(\cos\varphi/f(\varphi))\int_z^Z r(s)G(\varphi,s)\,ds$ at finite $Z>z$, and the [interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md) to identify $\partial_\varphi\lim_{n\to\infty} I_{z+n}$ with $\lim_{n\to\infty}\partial_\varphi I_{z+n}$ for positive integers $n$.
 
 ## Sources
 

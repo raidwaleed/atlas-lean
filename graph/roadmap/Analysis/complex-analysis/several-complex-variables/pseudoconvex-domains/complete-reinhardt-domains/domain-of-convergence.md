@@ -6,11 +6,9 @@ $$W=\left\{z\in\mathbb C^n:\sum_\alpha |c_\alpha z^\alpha|<\infty\right\}.$$
 
 Its **domain of convergence** is the interior of $W$ in $\mathbb C^n$, not necessarily all of $W$.
 
-## Depends on
+## Remarks
 
-- [Polyradius Weight](../../rings-of-convergent-power-series/polyradius-weight.md): at the polyradius $r_j=|z_j|$, the real monomial weight is $|z^\alpha|$.
-- [Has L1 Bound](../../rings-of-convergent-power-series/has-l1-bound.md): absolute convergence at $z$ is summability at the polyradius of its coordinate moduli, not a comparison with a totalized sum at a divergence point.
-- [Interior of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): take the interior in the ambient complex space.
+At the polyradius $r_j=|z_j|$, the [real monomial weight](../../rings-of-convergent-power-series/polyradius-weight.md) is $|z^\alpha|$. Absolute convergence at $z$ is [summability at the polyradius](../../rings-of-convergent-power-series/has-l1-bound.md) of its coordinate moduli, not a comparison with a totalized sum at a divergence point.
 
 ## Sources
 

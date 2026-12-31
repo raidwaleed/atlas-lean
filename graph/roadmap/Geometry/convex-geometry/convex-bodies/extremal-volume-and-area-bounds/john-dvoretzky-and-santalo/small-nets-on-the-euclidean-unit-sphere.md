@@ -9,16 +9,9 @@ $$
 
 Here $|\cdot|$ is the Euclidean norm. The centers are on the sphere, and distances are chord lengths.
 
-## Depends on
+## Proof sketch
 
-- [Euclidean space $\mathbb{R}^n$](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-
-## Proof depends on
-
-- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): around finitely many points at pairwise distances greater than $\delta$, the open balls of radius $\delta/2$ are disjoint.
-- [Euclidean Volume](../../symmetric-mahler-volume-bound/euclidean-volume.md): use the same Euclidean volume for every ball.
-- [Finite additivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): sum the volumes of the disjoint balls.
-- [Monotonicity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md): compare the union with the ball of radius $1+\delta/2$ about zero.
+Around finitely many points at pairwise distances greater than $\delta$, the [open balls](../../../../../Topology/metric-spaces/metric-open-ball.md) of radius $\delta/2$ are disjoint. Use the same [Euclidean volume](../../symmetric-mahler-volume-bound/euclidean-volume.md) for every ball. By [finite additivity](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md), sum the volumes of the disjoint balls. By [monotonicity](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md), compare the union with the ball of radius $1+\delta/2$ about zero.
 
 ## Sources
 

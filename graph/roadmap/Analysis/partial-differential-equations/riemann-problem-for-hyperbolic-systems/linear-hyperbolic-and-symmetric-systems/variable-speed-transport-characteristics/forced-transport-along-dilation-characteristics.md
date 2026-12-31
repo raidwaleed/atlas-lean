@@ -8,19 +8,15 @@ $$
 
 For the initial condition $u(x,0)=0$ on $\mathbb R$, the solution is $u(x,t)=x(t-1+e^{-t})$.
 
-## Depends on
+## Remarks
 
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Integral curves](../../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/is-integral-curve.md): here a characteristic is the space-time curve $t\mapsto(x(t),t)$ with $x'(t)$ equal to the transport coefficient.
+Here a [characteristic](../../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/is-integral-curve.md) is the space-time curve $t\mapsto(x(t),t)$ with $x'(t)$ equal to the transport coefficient.
 
-## Proof depends on
+## Proof sketch
 
-- [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the derivative of $u(se^t,t)$ equals $ste^t$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): restrict to real arguments to differentiate the dilation $se^t$.
-- [Uniqueness for scalar linear equations through an integrating factor](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md): the scalar initial-value problem $x'=x$, $x(0)=s$, has only the stated characteristic.
-- [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): $s(t-1)e^t$ is a primitive of $ste^t$.
-- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): subtracting the primitive leaves a constant on each characteristic.
+By the [chain rule](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), the derivative of $u(se^t,t)$ equals $ste^t$. Restrict the [complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md) to real arguments to differentiate the dilation $se^t$. The scalar initial-value problem $x'=x$, $x(0)=s$, [has only the stated characteristic](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md).
+
+By the [product rule](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md), $s(t-1)e^t$ is a primitive of $ste^t$. Subtracting the primitive leaves [a constant](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md) on each characteristic.
 
 ## Sources
 

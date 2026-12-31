@@ -2,10 +2,9 @@
 
 For $a<b$ and a bounded-above function $v:[a,b]\to[-\infty,\infty)$, its upper Darboux integral is the infimum of $\int_a^b s(t)\,dt$ over the real step functions $s$ with $v(t)\le s(t)$ at every point. A step function here is constant between finitely many partition points. The infimum can be $-\infty$.
 
-## Depends on
+## Remarks
 
-- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md): the step majorant is constant on the open pieces of a finite partition and must majorize the data also at the partition points.
-- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integrate the real step majorant with ordinary length measure, not the possibly minus-infinite function itself.
+The step majorant is constant on the open pieces of a finite [partition](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md) and must majorize the data also at the partition points. [Integrate](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) the real step majorant with ordinary length measure, not the possibly minus-infinite function itself.
 
 ## Sources
 

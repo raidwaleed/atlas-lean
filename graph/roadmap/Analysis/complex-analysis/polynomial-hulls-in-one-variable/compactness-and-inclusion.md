@@ -2,14 +2,9 @@
 
 For a compact set $K\subseteq\mathbb C$, the polynomial hull $\widehat K$ is compact and contains $K$.
 
-## Depends on
+## Proof sketch
 
-- [Polynomial hull of a compact planar set](polynomial-hull.md)
-- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
-
-## Proof depends on
-
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): each polynomial test gives a closed set; the test $P(z)=z$ bounds the hull by a disc since $K$ is bounded. Closedness and boundedness give compactness.
+Each polynomial test gives a closed set; the test $P(z)=z$ bounds the hull by a disc since $K$ is bounded. Closedness and boundedness give compactness by the [Heine–Borel theorem](../../../Topology/metric-spaces/heine-borel.md).
 
 ## Sources
 

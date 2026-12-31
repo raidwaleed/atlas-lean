@@ -8,18 +8,9 @@ $$
 
 Then $u(x,t)>0$ for **every** $x\in\mathbb R^n$ and every $t>0$. In particular, even a nonzero nonnegative temperature initially confined to a bounded region gives a positive temperature everywhere immediately.
 
-## Depends on
+## Proof sketch
 
-- [Euclidean space $\mathbb{R}^n$](../../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Fundamental solution of the heat equation](../heat-kernel.md)
-- [Heat convolution](../heat-convolution.md)
-
-## Proof depends on
-
-- [The heat kernel is positive](../heat-kernel-pos.md): for each fixed point and positive time, the kernel is positive throughout a ball on which the continuous datum is positive.
-- [The heat kernel has total mass one](../integral-heat-kernel.md): boundedness of the datum and unit mass give an absolutely convergent integral.
-- [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): the nonnegative integrand is nonzero on a set of positive Lebesgue measure, so its integral cannot vanish.
+For each fixed point and positive time, the [kernel is positive](../heat-kernel-pos.md) throughout a ball on which the continuous datum is positive. Boundedness of the datum and [unit mass](../integral-heat-kernel.md) give an absolutely convergent integral. The nonnegative integrand is nonzero on a set of positive Lebesgue measure, so [its integral cannot vanish](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md).
 
 ## Sources
 

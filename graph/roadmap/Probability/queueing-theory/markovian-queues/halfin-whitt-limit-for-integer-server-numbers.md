@@ -4,13 +4,9 @@ Let $\beta > 0$ and let $s_a$ be positive integers with $s_a > a$ and $(s_a - a)
 
 Proof. Let $0 < \varepsilon < \beta$. For large $a$, $a + (\beta - \varepsilon)\sqrt a \le s_a \le a + (\beta + \varepsilon)\sqrt a$, so by monotonicity in the number of servers (extended to real numbers of servers, which agrees with Erlang C at integers) $C(a + (\beta+\varepsilon)\sqrt a, a) \le C(s_a, a) \le C(a + (\beta-\varepsilon)\sqrt a, a)$. The two bounds tend to $\theta(\beta + \varepsilon)$ and $\theta(\beta - \varepsilon)$, and $\theta$ is continuous on $(0, \infty)$, so letting $\varepsilon \to 0$ gives the limit. The equivalence holds because $\sqrt{s_a}(1 - a/s_a) = (s_a - a)/\sqrt{s_a}$ and $s_a/a \to 1$.
 
-## Depends on
+## Proof sketch
 
-- [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md): the Erlang-C delay probability.
-
-## Proof depends on
-
-- [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md): agreement with Erlang C at integers, monotonicity in the number of servers, and the real-server limit.
+The proof above uses [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md): agreement with Erlang C at integers, monotonicity in the number of servers, and the real-server limit.
 
 ## Sources
 
