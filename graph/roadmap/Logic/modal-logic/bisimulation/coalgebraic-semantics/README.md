@@ -12,6 +12,8 @@
 - [Term monad of a signature](term-monad-of-a-signature.md)
 - [GSOS rule](gsos-rule.md)
 - [The natural transformation of an image-finite set of GSOS rules](natural-transformation-of-a-gsos-rule-set.md)
+- [Generic arguments of a natural transformation of GSOS type](generic-arguments-of-a-transformation-of-gsos-type.md)
+- [One generic argument per pattern determines a natural transformation of GSOS type](one-generic-argument-per-pattern-determines-the-transformation.md)
 - [Over finitely many actions, every natural transformation of GSOS type comes from rules](every-transformation-comes-from-gsos-rules.md)
 - [Abstract GSOS rule](abstract-gsos-rule.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)

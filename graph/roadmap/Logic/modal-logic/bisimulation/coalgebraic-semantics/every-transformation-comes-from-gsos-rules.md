@@ -16,9 +16,7 @@ premises or in its negative premises.
 
 ## Expansion
 
-A good expansion separates the two steps of the proof: a bound, for each operator, on the number of
-variables that occur in the terms of $\rho$ at elements with arbitrarily many successors, and the
-comparison of $\rho$ with $[\![R]\!]$ through surjective renamings.
+The two steps of the proof have pages, listed below: the bound on the number of variables in the terms of $\rho$ at generic arguments, and the comparison through surjective renamings, by which one generic argument for each pattern of premises determines $\rho$. It remains to compare the statement with Theorem 1.1 of the cited article.
 
 ## Depends on
 
@@ -26,6 +24,8 @@ comparison of $\rho$ with $[\![R]\!]$ through surjective renamings.
 
 ## Proof depends on
 
+- [Generic arguments of a natural transformation of GSOS type](generic-arguments-of-a-transformation-of-gsos-type.md)
+- [One generic argument per pattern determines a natural transformation of GSOS type](one-generic-argument-per-pattern-determines-the-transformation.md)
 - [Term monad of a signature](term-monad-of-a-signature.md), for the action of $T$ on renamings
 
 ## Remarks
