@@ -18,3 +18,4 @@ and [the index-of-specialty formula for adelic quotients](../../algebraic-curves
 ## Sources
 
 - J. Xu, [*LeanEval: Faltings' theorem* (lines 97–120)](https://github.com/leanprover/lean-eval/blob/38361be884302c7edce1908c4aef8296eb2cb27e/LeanEval/AlgebraicGeometry/Faltings.lean#L97-L120).
+- Henning Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Graduate Texts in Mathematics 254, Springer, 2009, Corollary 1.5.5, for the case where $K$ is the full constant field (not read; unverified).
