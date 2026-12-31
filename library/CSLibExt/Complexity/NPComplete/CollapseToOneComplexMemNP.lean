@@ -10,380 +10,236 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CollapseToOneComplexDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Card
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Collapsing a 3-complex to a 1-complex is in NP
 
-The certificate lists the successive complexes, each as a list of all its faces. We need not
-check the order: one entry must be the initial complex, and each entry above dimension one
-must have an elementary collapse to another entry. The number of faces strictly decreases.
-To check the initial entry we check closure under single-vertex deletions, rather than computing
-powersets on possibly malformed inputs.
+The certificate lists the free faces to remove, in order. The verifier first lists all faces of
+the complex: a listed face of a well-formed instance has at most four vertices, so a fixed number
+of doubling steps lists its subsets. It then goes through the certificate: a free face of the
+current complex is removed together with every face containing it, and any other entry is skipped.
+So every certificate describes a sequence of elementary collapses. The verifier accepts a
+well-formed instance when each remaining face has at most two vertices.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CollapseToOneComplex
 
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
 private abbrev Face := List ℕ
 private abbrev State := List Face
 private abbrev Family := Finset (Finset ℕ)
 
 private def faces (k : State) : Family := (k.map List.toFinset).toFinset
 
-/-! ### Polynomial tests on decoded data
+private theorem mem_faces {k : State} {s : Finset ℕ} :
+    s ∈ faces k ↔ ∃ f ∈ k, f.toFinset = s := by
+  simp [faces]
 
-A test only promises its specification on successfully decoded inputs. A bounded quantifier
-extends its environment by one raw frame; even a noncanonical encoding may be used unchanged.
--/
+/-! ### The verifier -/
 
-section Tests
+/-- All sublists of the first `n` entries of a list of vertices. -/
+private def subfaces : ℕ → Face → State
+  | 0, _ => [[]]
+  | n + 1, s => subfaces n (s.drop 1) ++
+      (s.take 1).flatMap fun a => (subfaces n (s.drop 1)).map (a :: ·)
 
-variable {E : Type} [BitstringEncoding E]
-variable {P Q : E → Prop}
+private def allFaces (i : State) : State := i.flatMap (subfaces 4)
 
-private theorem Tests.congr (h : Checks P) (he : ∀ e, P e ↔ Q e) : Checks Q := by
-  rwa [← funext fun e => propext (he e)]
+private def sub (s t : Face) : Bool := s.all fun v => decide (v ∈ t)
 
-private theorem Tests.vertices {s : E → Face} (hs : Reads s) {R : E → ℕ → Prop}
-    (hr : Checks (fun e : E × ℕ => R e.1 e.2)) :
-    Checks (fun e => ∀ v ∈ (s e).toFinset, R e v) := by
-  simpa using Checks.all hs (p := R) hr
+private def facet (k : State) (s : Face) : Bool := k.all fun t => !sub s t || sub t s
 
-private theorem Tests.someVertex {s : E → Face} (hs : Reads s) {R : E → ℕ → Prop}
-    (hr : Checks (fun e : E × ℕ => R e.1 e.2)) :
-    Checks (fun e => ∃ v ∈ (s e).toFinset, R e v) := by
-  simpa using Checks.any hs (p := R) hr
+private def free (k : State) (s : Face) : Bool :=
+  !s.isEmpty && decide (s ∈ k) && !facet k s &&
+    k.any fun t => facet k t && sub s t && k.all fun u =>
+      !(facet k u && sub s u) || (sub u t && sub t u)
 
-private theorem Tests.eachFace {k : E → State} (hk : Reads k) {R : E → Finset ℕ → Prop}
-    (hr : Checks (fun e : E × Face => R e.1 e.2.toFinset)) :
-    Checks (fun e => ∀ s ∈ faces (k e), R e s) := by
-  simpa [faces] using Checks.all hk (p := fun e a => R e a.toFinset) hr
+/-- Remove `s` and every face containing it if `s` is free, and change nothing otherwise. -/
+private def step (p : State × Face) : State :=
+  if free p.1 p.2 then p.1.filter fun t => !sub p.2 t else p.1
 
-private theorem Tests.someFace {k : E → State} (hk : Reads k) {R : E → Finset ℕ → Prop}
-    (hr : Checks (fun e : E × Face => R e.1 e.2.toFinset)) :
-    Checks (fun e => ∃ s ∈ faces (k e), R e s) := by
-  simpa [faces] using Checks.any hk (p := fun e a => R e a.toFinset) hr
+private def reduce (k : State) (w : List Face) : State := w.foldl (fun k s => step (k, s)) k
 
-variable {s t : E → Face} {a : E → ℕ} {k l : E → State}
+private def low (k : State) : Bool := k.all fun s => decide (s.dedup.length < 3)
 
-private theorem Tests.mem (ha : Reads a) (hs : Reads s) :
-    Checks (fun e => a e ∈ (s e).toFinset) := by
-  simpa using Checks.mem ha hs
+private def check (z : State × List Face) : Bool :=
+  let wf : Decidable (WellFormed z.1) := by unfold WellFormed; infer_instance
+  decide (WellFormed z.1) && low (reduce (allFaces z.1) z.2)
 
-private theorem Tests.sub (hs : Reads s) (ht : Reads t) :
-    Checks (fun e => (s e).toFinset ⊆ (t e).toFinset) := by
-  simp only [Finset.subset_iff]
-  apply Tests.vertices hs
-  exact Tests.mem Reads.self.snd ht.lift
+/-! ### Polynomial time -/
 
-private theorem Tests.eqFace (hs : Reads s) (ht : Reads t) :
-    Checks (fun e => (s e).toFinset = (t e).toFinset) :=
-  Tests.congr ((Tests.sub hs ht).and (Tests.sub ht hs)) fun _ => le_antisymm_iff.symm
-
-private theorem Tests.inState (hs : Reads s) (hk : Reads k) :
-    Checks (fun e => (s e).toFinset ∈ faces (k e)) := by
-  simpa using Tests.someFace hk (R := fun e f => (s e).toFinset = f)
-    (Tests.eqFace hs.lift Reads.self.snd)
-
-/-! ### Local checks on faces and complexes -/
-
-private theorem Tests.facet (hk : Reads k) (hs : Reads s) :
-    Checks (fun e => IsFacet (faces (k e)) (s e).toFinset) := by
-  unfold IsFacet
-  apply Checks.and (Tests.inState hs hk)
-  apply Tests.eachFace hk
-  exact (Tests.sub hs.lift Reads.self.snd).imp (Tests.eqFace Reads.self.snd hs.lift)
-
-private theorem Tests.free (hk : Reads k) (hs : Reads s) :
-    Checks (fun e => IsFreeFace (faces (k e)) (s e).toFinset) := by
-  unfold IsFreeFace Finset.Nonempty
-  apply Checks.and
-  · simpa using Tests.someVertex hs (R := fun _ v => v = v)
-      (Checks.eq Reads.self.snd Reads.self.snd)
-  apply Checks.and (Tests.inState hs hk)
-  apply Checks.and (Tests.facet hk hs).not
-  apply Tests.someFace hk
-  apply Checks.and (Tests.facet hk.lift Reads.self.snd)
-  apply Checks.and (Tests.sub hs.lift Reads.self.snd)
-  apply Tests.eachFace hk.lift
-  apply Checks.imp (Tests.facet hk.lift.lift Reads.self.snd)
-  apply Checks.imp (Tests.sub hs.lift.lift Reads.self.snd)
-  exact Tests.eqFace Reads.self.snd Reads.self.snd.lift
-
-private theorem Tests.removal (hk : Reads k) (hl : Reads l) (hs : Reads s) :
-    Checks (fun e => faces (l e) = (faces (k e)).filter (fun t => ¬ (s e).toFinset ⊆ t)) := by
-  simp only [le_antisymm_iff, Finset.subset_iff, Finset.mem_filter,
-    and_imp]
-  apply Checks.and
-  · apply Tests.eachFace hl
-    exact (Tests.inState Reads.self.snd hk.lift).and (Tests.sub hs.lift Reads.self.snd).not
-  · apply Tests.eachFace hk
-    exact (Tests.sub hs.lift Reads.self.snd).not.imp (Tests.inState Reads.self.snd hl.lift)
-
-private theorem Tests.step (hk : Reads k) (hl : Reads l) :
-    Checks (fun e => ElementaryCollapse (faces (k e)) (faces (l e))) := by
-  refine Tests.congr (Tests.someFace hk (R := fun e f => IsFreeFace (faces (k e)) f ∧
-    faces (l e) = (faces (k e)).filter fun t => ¬ f ⊆ t)
-      ((Tests.free hk.lift Reads.self.snd).and
-        (Tests.removal hk.lift hl.lift Reads.self.snd))) ?_
-  exact fun _ => ⟨fun ⟨f, _, h⟩ => ⟨f, h⟩, fun ⟨f, h, r⟩ => ⟨f, h.2.1, h, r⟩⟩
-
-private theorem Tests.low (hk : Reads k) : Checks (fun e => topCard (faces (k e)) ≤ 2) := by
-  simp only [topCard, Finset.sup_le_iff]
-  simp only [← not_lt, Finset.two_lt_card]
-  apply Tests.eachFace hk
-  apply Checks.not
-  apply Tests.someVertex Reads.self.snd
-  apply Tests.someVertex Reads.self.snd.lift
-  apply Tests.someVertex Reads.self.snd.lift.lift
-  apply Checks.and (Checks.eq Reads.self.snd.lift.lift Reads.self.snd.lift).not
-  exact (Checks.eq Reads.self.snd.lift.lift Reads.self.snd).not.and
-    (Checks.eq Reads.self.snd.lift Reads.self.snd).not
-
-private theorem Tests.deletion (hs : Reads s) (ha : Reads a) (ht : Reads t) :
-    Checks (fun e => (t e).toFinset = (s e).toFinset.erase (a e)) := by
-  simp only [le_antisymm_iff, Finset.subset_erase]
-  apply Checks.and ((Tests.sub ht hs).and (Tests.mem ha ht).not)
-  simp only [Finset.subset_iff, Finset.mem_erase, and_comm (a := _ ≠ _), and_imp]
-  apply Tests.vertices hs
-  exact (Checks.eq Reads.self.snd ha.lift).not.imp (Tests.mem Reads.self.snd ht.lift)
-
-private def Closed (K : Family) : Prop := ∀ s ∈ K, ∀ a ∈ s, s.erase a ∈ K
-
-private theorem Tests.closed (hk : Reads k) : Checks (fun e => Closed (faces (k e))) := by
-  unfold Closed
-  apply Tests.eachFace hk
-  apply Tests.vertices Reads.self.snd
-  simpa using Tests.someFace hk.lift.lift
-    (R := fun (e : (E × Face) × ℕ) t => t = e.1.2.toFinset.erase e.2)
-    (Tests.deletion Reads.self.snd.lift.lift Reads.self.snd.lift Reads.self.snd)
-
-private theorem closed_subset {K : Family} (hc : Closed K) {s t : Finset ℕ}
-    (ht : t ∈ K) (hs : s ⊆ t) : s ∈ K := by
-  induction t using Finset.strongInductionOn with
-  | _ t ih =>
-    by_cases h : s = t
-    · exact h.symm ▸ ht
-    obtain ⟨a, ha, hs'⟩ := Finset.ssubset_iff_exists_subset_erase.mp (ssubset_of_subset_of_ne hs h)
-    exact ih _ (Finset.erase_ssubset ha) (hc _ ht _ ha) hs'
-
-private theorem initial_iff (i : State) (K : Family) :
-    K = complex i ↔ Closed K ∧ (∀ s ∈ faces i, s ∈ K) ∧ ∀ s ∈ K, ∃ t ∈ faces i, s ⊆ t := by
-  have hm (s : Finset ℕ) : s ∈ complex i ↔ ∃ t ∈ faces i, s ⊆ t := by
-    simp only [complex, faces, Finset.mem_biUnion, Finset.mem_powerset]
-  constructor
-  · rintro rfl
-    refine ⟨?_, fun s hs => (hm s).mpr ⟨s, hs, le_rfl⟩, fun s => (hm s).mp⟩
-    intro s hs a _
-    obtain ⟨t, ht, h⟩ := (hm s).mp hs
-    exact (hm _).mpr ⟨t, ht, (Finset.erase_subset _ _).trans h⟩
-  · rintro ⟨hc, hi, hk⟩
-    ext s
-    rw [hm]
-    exact ⟨hk s, fun ⟨t, ht, h⟩ => closed_subset hc (hi t ht) h⟩
-
-private theorem Tests.initial (hi : Reads l) (hk : Reads k) :
-    Checks (fun e => faces (k e) = complex (l e)) := by
-  simp only [initial_iff]
-  apply Checks.and (Tests.closed hk)
-  apply Checks.and
-  · apply Tests.eachFace hi
-    exact Tests.inState Reads.self.snd hk.lift
-  · apply Tests.eachFace hk
-    apply Tests.someFace hi.lift
-    exact Tests.sub Reads.self.snd.lift Reads.self.snd
-
-/-! ### Checking the generators -/
-
-private theorem split_face {x : Bits} {f : Face} (h : bitDecode x = some f) :
-    bitDecode (firstFrame x) = some (f.headD 0) ∧ bitDecode (afterFrame x) = some f.tail := by
-  rw [decode_list_nat] at h
-  obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
-  rw [blocks_decode_sound hb]
-  cases bs with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons b bs =>
-    simp only [List.map_cons, List.flatten_cons, firstFrame_delimit, afterFrame_delimit,
-      List.tail_cons]
-    exact ⟨rfl, by rw [decode_list_nat, undelimitBlocks_flatten_delimit]; rfl⟩
-
-private theorem Tests.bounded (n : ℕ) (hs : Reads s) :
-    Checks (fun e => (s e).Nodup ∧ (s e).length ≤ n) := by
-  induction n generalizing s with
-  | zero =>
-    exact Tests.congr (Checks.lengthEq hs (.const 0)) fun e => by cases s e <;> simp
+private theorem polyRaw_subfaces (n : ℕ) : PolyRaw (subfaces n) := by
+  induction n with
+  | zero => exact PolyRaw.const _
   | succ n ih =>
-    have hh : Reads (fun e => (s e).headD 0) := by
-      obtain ⟨g, hg, h⟩ := hs
-      exact ⟨_, hg.comp polyFirstFrame, fun he => (split_face (h he)).1⟩
-    have ht : Reads (fun e => (s e).tail) := by
-      obtain ⟨g, hg, h⟩ := hs
-      exact ⟨_, hg.comp polyAfterFrame, fun he => (split_face (h he)).2⟩
-    refine Tests.congr ((Checks.mem hh ht).not.and (ih ht)) fun e => ?_
-    cases s e <;> simp [and_assoc]
+    have h : PolyRaw fun s : Face => subfaces n (s.drop 1) :=
+      PolyRaw.comp (f := fun s : Face => s.drop 1) (by fun_prop) ih
+    exact h.append (PolyRaw.listFlatMap (by fun_prop)
+      (PolyRaw.listMap (PolyRaw.fst.comp h) (by fun_prop)))
 
-private theorem Tests.wellFormed (hi : Reads k) : Checks (fun e => WellFormed (k e)) := by
-  unfold WellFormed
-  apply Checks.and
-  · apply Checks.all hi
-    exact Tests.bounded 4 Reads.self.snd
-  · apply Checks.any hi
-    exact Checks.lengthEq Reads.self.snd (.const 4)
+private theorem polyRaw_allFaces : PolyRaw allFaces :=
+  PolyRaw.listFlatMap PolyRaw.id (PolyRaw.snd.comp (polyRaw_subfaces 4))
 
-end Tests
+private theorem polyRaw_step : PolyRaw step := by
+  unfold step free facet sub
+  fun_prop
 
-/-! ### Certificates and correctness -/
-
-private def Valid (K : Family) (w : List State) : Prop :=
-  (∃ k ∈ w, faces k = K) ∧
-    ∀ k ∈ w, ¬ topCard (faces k) ≤ 2 → ∃ l ∈ w, ElementaryCollapse (faces k) (faces l)
-
-private theorem testsValid : Checks (fun e : State × List State =>
-    WellFormed e.1 ∧ Valid (complex e.1) e.2) := by
-  unfold Valid
-  apply Checks.and (Tests.wellFormed Reads.self.fst)
-  apply Checks.and
-  · apply Checks.any Reads.self.snd
-    exact Tests.initial Reads.self.fst.lift Reads.self.snd
-  · apply Checks.all Reads.self.snd
-    apply Checks.imp (Tests.low Reads.self.snd).not
-    apply Checks.any Reads.self.snd.lift
-    exact Tests.step Reads.self.snd.lift Reads.self.snd
-
-private theorem smaller {K L : Family} (h : ElementaryCollapse K L) : L ⊂ K := by
-  obtain ⟨s, hs, rfl⟩ := h
-  refine ⟨Finset.filter_subset _ _, fun hsub => ?_⟩
-  exact (Finset.mem_filter.mp (hsub hs.2.1)).2 le_rfl
-
-private theorem sound {K : Family} {w : List State} (h : Valid K w) :
-    ∃ L, Collapses K L ∧ topCard L ≤ 2 := by
-  induction K using Finset.strongInductionOn with
-  | _ K ih =>
-    by_cases ht : topCard K ≤ 2
-    · exact ⟨K, .refl, ht⟩
-    obtain ⟨⟨k, hk, rfl⟩, hw⟩ := h
-    obtain ⟨l, hl, hs⟩ := hw k hk ht
-    obtain ⟨L, hc, hL⟩ := ih _ (smaller hs) ⟨⟨l, hl, rfl⟩, hw⟩
-    exact ⟨L, .head hs hc, hL⟩
-
-private noncomputable def render (K : Family) : State := K.toList.map Finset.toList
-
-private theorem faces_render (K : Family) : faces (render K) = K := by
-  simp [render, faces, Function.comp_def]
-
-private theorem complete {K L : Family} (hc : Collapses K L) (ht : topCard L ≤ 2) :
-    ∃ w, Valid K w ∧ w.length ≤ K.card + 1 ∧ ∀ k ∈ w, ∃ M ⊆ K, k = render M := by
-  induction K using Finset.strongInductionOn with
-  | _ K ih =>
-    rcases hc.cases_head with rfl | ⟨M, hs, hr⟩
-    · refine ⟨[render K], ⟨⟨_, by simp, faces_render K⟩, ?_⟩, by simp, ?_⟩
-      · simp [faces_render, ht]
-      · simpa using (show ∃ M ⊆ K, render K = render M from ⟨K, le_rfl, rfl⟩)
-    · have hm := smaller hs
-      obtain ⟨w, ⟨⟨m, hmw, he⟩, hw⟩, hn, hb⟩ := ih M hm hr
-      refine ⟨render K :: w, ⟨⟨_, List.mem_cons_self, faces_render K⟩, ?_⟩, ?_, ?_⟩
-      · intro k hk hhigh
-        rcases List.mem_cons.mp hk with rfl | hk
-        · exact ⟨m, List.mem_cons_of_mem _ hmw, by rwa [faces_render, he]⟩
-        obtain ⟨l, hl, hstep⟩ := hw k hk hhigh
-        exact ⟨l, List.mem_cons_of_mem _ hl, hstep⟩
-      · have := Finset.card_lt_card hm
-        simp only [List.length_cons]
-        omega
-      · intro k hk
-        rcases List.mem_cons.mp hk with rfl | hk
-        · exact ⟨K, le_rfl, rfl⟩
-        obtain ⟨N, hN, heq⟩ := hb k hk
-        exact ⟨N, hN.trans hm.1, heq⟩
-
-/-! ### Certificate length -/
-
-private theorem complex_bound {i : State} (h : WellFormed i) :
-    (complex i).card ≤ i.length * 16 := by
-  have hf : (faces i).card ≤ i.length := by
-    simpa [faces] using List.toFinset_card_le (i.map List.toFinset)
-  calc
-    (complex i).card ≤ ∑ s ∈ faces i, s.powerset.card := Finset.card_biUnion_le
-    _ ≤ ∑ _s ∈ faces i, 16 := by
-      apply Finset.sum_le_sum
-      intro s hs
-      simp only [faces, List.mem_toFinset, List.mem_map] at hs
-      obtain ⟨f, hf, rfl⟩ := hs
-      rw [Finset.card_powerset]
-      exact Nat.pow_le_pow_right (by decide : 0 < 2)
-        ((List.toFinset_card_le f).trans (h.1 f hf).2)
-    _ ≤ _ := by simpa using Nat.mul_le_mul_right 16 hf
-
-private theorem vertex_size {x : Bits} {i : State} (hx : bitDecode x = some i)
-    {f : Face} (hf : f ∈ i) {v : ℕ} (hv : v ∈ f) : v.size ≤ 3 * x.length + 2 := by
-  have hb := sum_le_of_decode (fun s : Face => (bitEncode s).length / 3)
-    (fun _ _ hs => by have := decoded_list_nat_encode_length_le hs; omega) hx
-  have hl := (List.le_sum_of_mem (List.mem_map_of_mem
-    (f := fun s : Face => (bitEncode s).length / 3) hf)).trans hb
-  have hv' := length_bitEncode_le_of_mem hv
-  rw [BinaryNatEncoding.length_bitEncode] at hv'
-  omega
-
-private theorem state_bound {x : Bits} {i : State} (hx : bitDecode x = some i)
-    (hw : WellFormed i) {K : Family} (hk : K ⊆ complex i) :
-    (bitEncode (render K)).length ≤
-      x.length * 16 * (2 * (4 * (2 * (3 * x.length + 2) + 1)) + 1) := by
-  have hc := (Finset.card_le_card hk).trans ((complex_bound hw).trans
-    (Nat.mul_le_mul_right 16 (decoded_list_length_le hx)))
-  refine (length_bitEncode_list_le (m := 4 * (2 * (3 * x.length + 2) + 1)) ?_).trans
-    (Nat.mul_le_mul_right _ (by simpa [render] using hc))
-  intro f hf
-  obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hf
-  have h := hk (Finset.mem_toList.mp hs)
-  simp only [complex, Finset.mem_biUnion, Finset.mem_powerset, List.mem_toFinset,
-    List.mem_map] at h
-  obtain ⟨_, ⟨a, ha, rfl⟩, hsub⟩ := h
-  refine (list_nat_encode_length_le _ (3 * x.length + 2) ?_).trans (Nat.mul_le_mul_right _ ?_)
-  · exact fun _ hv => vertex_size hx ha (List.mem_toFinset.mp (hsub (Finset.mem_toList.mp hv)))
-  · rw [Finset.length_toList]
-    exact (Finset.card_le_card hsub).trans ((List.toFinset_card_le a).trans (hw.1 a ha).2)
+private theorem reduce_sublist (w : List Face) (k : State) : (reduce k w).Sublist k := by
+  induction w generalizing k with
+  | nil => exact .refl _
+  | cons s w ih =>
+    refine (ih (step (k, s))).trans ?_
+    unfold step
+    split
+    · exact List.filter_sublist
+    · exact .refl _
 
 open Polynomial in
-private noncomputable def budget : Polynomial ℕ :=
-  (X * 16 + 1) * (2 * (X * 16 * (2 * (4 * (2 * (3 * X + 2) + 1)) + 1)) + 1)
+private theorem exists_bound {α : Type} [BitstringEncoding α] {g : α → State} (hg : PolyRaw g) :
+    ∃ q : Polynomial ℕ, ∀ (a : α) (l : List Face), l ⊆ g a → l.length ≤ (g a).length →
+      (bitEncode l).length ≤ q.eval (bitEncode a).length := by
+  obtain ⟨q, hq⟩ := hg.length_bound
+  refine ⟨q * (2 * q + 1), fun a l hs hl => ?_⟩
+  simp only [eval_mul, eval_add, eval_ofNat, eval_one]
+  refine (PolyRaw.length_encode_list_le l (q.eval (bitEncode a).length) fun s h => ?_).trans ?_
+  · exact (PolyRaw.length_encode_mem_le (hs h)).trans (hq a)
+  · gcongr
+    exact hl.trans ((PolyRaw.length_le_encode_list _).trans (hq a))
 
-private theorem short_certificate {x : Bits} {i : State} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CollapseToOneComplexFeasible i) :
-    ∃ w, (bitEncode w).length ≤ budget.eval x.length ∧ Valid (complex i) w := by
-  obtain ⟨L, hc, ht⟩ := hf
-  obtain ⟨w, hv, hn, hb⟩ := complete hc ht
-  refine ⟨w, ?_, hv⟩
-  have hl := hn.trans (Nat.add_le_add_right ((complex_bound hw).trans
-    (Nat.mul_le_mul_right 16 (decoded_list_length_le hx))) 1)
-  simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_one, Polynomial.eval_ofNat]
-  refine (length_bitEncode_list_le ?_).trans (Nat.mul_le_mul_right _ hl)
-  intro k hk
-  obtain ⟨M, hm, rfl⟩ := hb k hk
-  exact state_bound hx hw hm
+private theorem polyRaw_check : PolyRaw check := by
+  have ha : PolyRaw fun z : State × List Face => allFaces z.1 := PolyRaw.fst.comp polyRaw_allFaces
+  obtain ⟨q, hq⟩ := exists_bound ha
+  have hr : PolyRaw fun z : State × List Face => reduce (allFaces z.1) z.2 :=
+    ha.foldl_of_le PolyRaw.snd polyRaw_step q fun z j =>
+      hq z _ (reduce_sublist _ _).subset (reduce_sublist _ _).length_le
+  have hw : PolyRaw fun z : State × List Face =>
+      (z.1.all fun s => decide (s.dedup = s) && decide (s.length < 5)) &&
+        z.1.any fun s => decide (s.length = 4) := by fun_prop
+  have hl : PolyRaw low := by unfold low; fun_prop
+  exact (hw.and_comp (hr.comp hl)).congr fun z => by
+    rw [Bool.eq_iff_iff]
+    simp [check, WellFormed, List.dedup_eq_self, Nat.lt_succ_iff]
+
+/-! ### Correctness -/
+
+private theorem faces_subfaces (n : ℕ) (s : Face) (h : s.length ≤ n) :
+    faces (subfaces n s) = s.toFinset.powerset := by
+  induction n generalizing s with
+  | zero => simp [List.length_eq_zero_iff.mp (Nat.le_zero.mp h), subfaces, faces]
+  | succ n ih =>
+    cases s with
+    | nil => simpa [subfaces] using ih [] (by simp)
+    | cons a s =>
+      have hs := ih s (by simpa using h)
+      ext t
+      simp only [List.toFinset_cons, Finset.powerset_insert, ← hs, Finset.mem_union,
+        Finset.mem_image, mem_faces]
+      simp [subfaces, or_and_right, exists_or]
+
+private theorem faces_allFaces {i : State} (h : WellFormed i) : faces (allFaces i) = complex i := by
+  ext t
+  simp only [mem_faces, allFaces, List.mem_flatMap, complex, Finset.mem_biUnion,
+    List.mem_toFinset, List.mem_map]
+  constructor
+  · rintro ⟨f, ⟨s, hs, hf⟩, rfl⟩
+    exact ⟨_, ⟨s, hs, rfl⟩, faces_subfaces 4 s (h.1 s hs).2 ▸ mem_faces.mpr ⟨f, hf, rfl⟩⟩
+  · rintro ⟨_, ⟨s, hs, rfl⟩, ht⟩
+    rw [← faces_subfaces 4 s (h.1 s hs).2, mem_faces] at ht
+    obtain ⟨f, hf, rfl⟩ := ht
+    exact ⟨f, ⟨s, hs, hf⟩, rfl⟩
+
+private theorem sub_iff {s t : Face} : sub s t = true ↔ s.toFinset ⊆ t.toFinset := by
+  simp [sub, Finset.subset_iff]
+
+private theorem facet_iff {k : State} {s : Face} (hs : s ∈ k) :
+    facet k s = true ↔ IsFacet (faces k) s.toFinset := by
+  simp only [facet, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+    sub_iff, ← imp_iff_not_or, IsFacet, faces, List.mem_toFinset, List.forall_mem_map]
+  exact ⟨fun h => ⟨List.mem_map_of_mem hs, fun t ht hst => (h t ht hst).antisymm hst⟩,
+    fun h t ht hst => (h.2 t ht hst).le⟩
+
+private theorem free_iff {k : State} {s : Face} :
+    free k s = true ↔ s ∈ k ∧ IsFreeFace (faces k) s.toFinset := by
+  by_cases hs : s ∈ k
+  swap
+  · simp [free, hs]
+  have h (t : Face) (ht : t ∈ k) : (facet k t && sub s t && k.all fun u =>
+      !(facet k u && sub s u) || (sub u t && sub t u)) = true ↔
+      IsFacet (faces k) t.toFinset ∧ s.toFinset ⊆ t.toFinset ∧
+        ∀ u ∈ k, IsFacet (faces k) u.toFinset → s.toFinset ⊆ u.toFinset →
+          u.toFinset = t.toFinset := by
+    simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+      ← Bool.not_eq_true, ← imp_iff_not_or, and_imp, and_assoc, sub_iff, facet_iff ht,
+      Finset.Subset.antisymm_iff]
+    exact and_congr_right' (and_congr_right' (forall₂_congr fun u hu => by rw [facet_iff hu]))
+  rw [free, Bool.and_eq_true, List.any_eq_true, exists_congr fun t => and_congr_right (h t)]
+  have hm : ∃ f ∈ k, f.toFinset = s.toFinset := ⟨s, hs, rfl⟩
+  simp [IsFreeFace, hs, hm, ← facet_iff hs, mem_faces, and_assoc]
+
+private theorem faces_step {k : State} {s : Face} (h : free k s = true) :
+    faces (step (k, s)) = (faces k).filter fun t => ¬ s.toFinset ⊆ t := by
+  ext t
+  simp only [step, h, ite_true, mem_faces, List.mem_filter, Finset.mem_filter,
+    Bool.not_eq_true', ← Bool.not_eq_true, sub_iff]
+  exact ⟨fun ⟨f, ⟨hf, hs⟩, he⟩ => ⟨⟨f, hf, he⟩, he ▸ hs⟩,
+    fun ⟨⟨f, hf, he⟩, hs⟩ => ⟨f, ⟨hf, he ▸ hs⟩, he⟩⟩
+
+private theorem collapses_reduce (w : List Face) (k : State) :
+    Collapses (faces k) (faces (reduce k w)) := by
+  induction w generalizing k with
+  | nil => exact .refl
+  | cons s w ih =>
+    by_cases h : free k s = true
+    · exact .head ⟨_, (free_iff.mp h).2, faces_step h⟩ (ih _)
+    · have he : step (k, s) = k := ite_eq_right h
+      simpa [reduce, he] using ih k
+
+private theorem exists_reduce {K L : Family} (hc : Collapses K L) (k : State) (hk : faces k = K) :
+    ∃ w, w ⊆ k ∧ w.length ≤ k.length ∧ faces (reduce k w) = L := by
+  induction hc using Relation.ReflTransGen.head_induction_on generalizing k with
+  | refl => exact ⟨[], by simp, by simp, hk⟩
+  | head h _ ih =>
+    subst hk
+    obtain ⟨_, hf, rfl⟩ := h
+    obtain ⟨s, hs, rfl⟩ := mem_faces.mp hf.2.1
+    have hfree := free_iff.mpr ⟨hs, hf⟩
+    obtain ⟨w, hw, hl, he⟩ := ih _ (faces_step hfree)
+    have hstep : step (k, s) = k.filter fun t => !sub s t := ite_eq_left hfree
+    have hlt : (step (k, s)).length < k.length := by
+      rw [hstep]
+      exact List.length_filter_lt_length_iff_exists.mpr ⟨s, hs, by simp [sub]⟩
+    refine ⟨s :: w, List.cons_subset.mpr ⟨hs, fun f h => ?_⟩, hl.trans_lt hlt, he⟩
+    have := hw h
+    rw [hstep] at this
+    exact List.mem_of_mem_filter this
+
+private theorem low_iff (k : State) : low k = true ↔ topCard (faces k) ≤ 2 := by
+  simp [low, topCard, faces, List.card_toFinset, Nat.lt_succ_iff]
+
+private theorem check_iff (i : State) (w : List Face) : check (i, w) = true ↔
+    WellFormed i ∧ topCard (faces (reduce (allFaces i) w)) ≤ 2 := by
+  simp [check, low_iff]
 
 /-- **COLLAPSE OF A 3-COMPLEX TO A 1-COMPLEX belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem collapseToOneComplex_mem_NP :
     collapseToOneComplexDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hi : PolyDecodable State := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CollapseToOneComplexFeasible i)
-    (check := fun i w => WellFormed i ∧ Valid (complex i) w) hi (polyDecodable_list hi) budget
-    (fun x => ?_) testsValid (fun _ _ h => ⟨h.1, sound h.2⟩) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := State) x <;> simp [collapseToOneComplexDec, hx]
-  · obtain ⟨w, hb, hv⟩ := short_certificate hx hg.1 hg.2
-    exact ⟨w, ⟨hg.1, hv⟩, hb⟩
+  obtain ⟨q, hq⟩ := exists_bound polyRaw_allFaces
+  have hc : PolyCanonical State := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hd : PolyDecodable State := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_polyRaw hc hd hc hd (P := fun i => WellFormed i ∧ CollapseToOneComplexFeasible i)
+    (fun x => ?_) polyRaw_check (fun i w h => ?_) q ?_
+  · cases h : bitDecode (α := State) x <;> simp [collapseToOneComplexDec, h]
+  · obtain ⟨hw, hl⟩ := (check_iff i w).mp h
+    exact ⟨hw, _, faces_allFaces hw ▸ collapses_reduce w _, hl⟩
+  · rintro i ⟨hw, L, hL, ht⟩
+    obtain ⟨w, hs, hl, rfl⟩ := exists_reduce hL _ (faces_allFaces hw)
+    exact ⟨w, (check_iff i w).mpr ⟨hw, ht⟩, hq i w hs hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CollapseToOneComplex
