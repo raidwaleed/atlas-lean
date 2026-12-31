@@ -98,6 +98,58 @@ top-ranked by $o$ when $t \succ_o b$ for every alternative $b \ne t$. -/
 def IsTopRanked {Alt : Type*} (o : StrictTotalOrder Alt) (top : Alt) : Prop :=
   ∀ b, b ≠ top → o.lt top b
 
+end MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
+
+namespace MathlibExt.GameTheory.SocialChoice.MetricDistortionBounds
+
+open MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted (IsTopRanked)
+
+variable {C : Type*}
+
+/-- **Every strict total order on a finite nonempty type has a top-ranked element: an element
+ranked above every other element.**
+
+Source: derived here. -/
+theorem exists_isTopRanked [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
+    ∃ a, IsTopRanked o a := by
+  have : IsTrans C o.lt := ⟨fun _ _ _ h₁ h₂ => o.trans h₁ h₂⟩
+  have : Std.Irrefl o.lt := ⟨o.irrefl⟩
+  obtain ⟨a, -, ha⟩ :=
+    (Finite.wellFounded_of_trans_of_irrefl o.lt).has_min Set.univ Set.univ_nonempty
+  refine ⟨a, fun b hb => ?_⟩
+  rcases o.total hb with h | h
+  · exact absurd h (ha b (Set.mem_univ b))
+  · exact h
+
+/-- **For a strict total order on a finite nonempty type of candidates, the first choice is a
+top-ranked candidate, one ranked above every other candidate.**
+
+Source: introduced here as notation. -/
+noncomputable def firstChoice [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
+    C :=
+  (exists_isTopRanked o).choose
+
+/-- **For a strict total order on a finite nonempty type of candidates, the first choice is
+top-ranked: it is ranked above every other candidate.**
+
+Source: derived here. -/
+theorem isTopRanked_firstChoice [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
+    IsTopRanked o (firstChoice o) :=
+  (exists_isTopRanked o).choose_spec
+
+/-- **For a strict total order on a finite nonempty type of candidates, every top-ranked candidate
+is the first choice.**
+
+Source: derived here. -/
+theorem firstChoice_eq [Finite C] [Nonempty C] {o : MathlibExt.Order.StrictTotalOrder C} {a : C}
+    (h : IsTopRanked o a) : firstChoice o = a := by
+  by_contra hne
+  exact o.irrefl a (o.trans (h _ hne) (isTopRanked_firstChoice o a (Ne.symm hne)))
+
+end MathlibExt.GameTheory.SocialChoice.MetricDistortionBounds
+
+namespace MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
+
 /-- **Onto social choice function.** A resolute social choice function $F$ is onto when every
 alternative $a$ is chosen at some profile, that is, $F(p) = a$ for some profile $p$. -/
 def IsOnto {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : Prop :=
