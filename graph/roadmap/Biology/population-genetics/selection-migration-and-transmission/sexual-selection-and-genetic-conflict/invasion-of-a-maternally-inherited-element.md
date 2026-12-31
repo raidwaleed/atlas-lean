@@ -43,7 +43,8 @@ incompatibility can change the recurrence and are outside this model.
 
 - [Successor criterion for monotone or antitone sequences](../../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-or-antitone-nat-iff.md)
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
-- [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
+- [Derivative of the maternal-transmission map](maternal-transmission-derivative.md)
+- [Strict monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
 - [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
 - [Direction of frequency change under maternal transmission](maternal-transmission-direction-of-change.md)
 - [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
