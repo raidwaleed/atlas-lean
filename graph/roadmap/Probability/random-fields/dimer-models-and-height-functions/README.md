@@ -17,6 +17,8 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [Local equation and nearest-neighbor values of the domino Fourier kernel](kenyon-domino-fourier-kernel-equation.md)
 - [Fourier formula for the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
 - [Logarithmic asymptotics of the square-lattice Green profile](square-lattice-green-profile-asymptotics.md)
+- [Fourier representation of the square-lattice potential kernel](square-lattice-potential-kernel-by-fourier-integration.md)
+- [Regular part of the inverse square-lattice symbol](regular-part-of-the-inverse-square-lattice-symbol.md)
 - [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
 - [Discrete Dirichlet Green-function formula for Kenyon’s coupling function](kenyon-discrete-dirichlet-green-dipole.md)
 - [Asymptotics of Kenyon's inverse Kasteleyn coupling function on Temperleyan domains](kenyon-discrete-harmonic-coupling-function-asymptotics.md)

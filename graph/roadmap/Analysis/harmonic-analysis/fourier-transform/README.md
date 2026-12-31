@@ -20,6 +20,7 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Convolution theorem](convolution-theorem.md)
 - [Hausdorff–Young inequality for Schwartz functions](exists-norm-fourier-to-lp-le-norm-to-lp.md)
 - [Fourier inversion formula](fourier-inv-fourier-eq.md)
+- [Logarithmic growth of a radial cosine integral in the plane](logarithmic-growth-of-a-radial-cosine-integral.md)
 - [Fourier transform on the Schwartz space](fourier-transform-clm.md)
 - [Paley–Wiener theorem on a real vector space](paley-wiener-theorem-on-a-real-vector-space.md)
 - [Angular Dtft](angular-dtft.md)

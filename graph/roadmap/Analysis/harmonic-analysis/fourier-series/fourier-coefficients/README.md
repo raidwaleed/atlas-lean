@@ -6,6 +6,7 @@ Fourier coefficients on the circle and torus: uniqueness, the Riemann–Lebesgue
 - [Fourier coefficients on a product of circles](fourier-coefficients-on-a-product-of-circles/README.md)
 - [Convolutions and translates on the circle](convolutions-and-translates-on-the-circle/README.md)
 - [Fourier coefficients of derivatives on the torus](fourier-coefficients-of-derivatives-on-the-torus/README.md)
+- [Inverse-square decay of planar Fourier coefficients at an isolated singularity](inverse-square-decay-at-an-isolated-singularity.md)
 - [Fourier coefficients of measures on the circle](fourier-coefficients-of-measures-on-the-circle/README.md)
 - [Fourier coefficients of products on the circle](fourier-coefficients-of-products-on-the-circle/README.md)
 - [Riemann–Lebesgue lemma](riemann-lebesgue-lemma/README.md)
