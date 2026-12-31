@@ -89,12 +89,6 @@ private def reversedDecreasingFiltration (m : ℕ → MeasurableSpace Ω) (hm : 
     exact hm (Nat.sub_le_sub_left hij N)
   le' k := hm0 (N - k)
 
-/-- The `k`-th level of the reversed filtration is `m (N - k)`. -/
-private theorem reversedDecreasingFiltration_apply (m : ℕ → MeasurableSpace Ω)
-    (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0) (N k : ℕ) :
-    (reversedDecreasingFiltration m hm hm0 N) k = m (N - k) :=
-  rfl
-
 /-- The reversed, frozen conditional expectations form a martingale with
 respect to the reversed filtration, by the tower property. -/
 private theorem martingale_reversedCondExp {g : Ω → ℝ} (m : ℕ → MeasurableSpace Ω)

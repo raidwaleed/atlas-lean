@@ -88,12 +88,6 @@ private theorem neg_of_mul_pos {t s : ℝ} (h : t * s < 0) (ht : 0 < t) : s < 0 
   push Not at hcon
   exact absurd (mul_nonneg ht.le hcon) (not_le_of_gt h)
 
-omit [Fintype ι] in
-/-- A nonzero scalar multiple vanishes only if the vector does. -/
-private theorem eq_zero_of_smul_eq_zero {t : ℝ} {v : ι → ℝ} (ht : t ≠ 0) (h : t • v = 0) :
-    v = 0 :=
-  (smul_eq_zero.mp h).resolve_left ht
-
 /-- The map `y ↦ A *ᵥ y` is continuous. -/
 private theorem continuous_mulVec (A : Matrix ι ι ℝ) :
     Continuous fun z : ι → ℝ => A *ᵥ z :=

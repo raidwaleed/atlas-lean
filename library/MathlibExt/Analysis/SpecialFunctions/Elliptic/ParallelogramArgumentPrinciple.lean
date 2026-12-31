@@ -317,30 +317,6 @@ private theorem range_eq {z₀ ω₁ ω₂ : ℂ} (h : pdet ω₁ ω₂ ≠ 0) :
     exact hn ⟨lt_of_le_of_ne h1 (Ne.symm hc.1), lt_of_le_of_ne h2 hc.2.1,
       lt_of_le_of_ne h3 (Ne.symm hc.2.2.1), lt_of_le_of_ne h4 hc.2.2.2⟩
 
-/-- The value of the boundary path at a parameter, in coordinates. -/
-private theorem parallelogramPath_apply (z₀ ω₁ ω₂ : ℂ) (t : unitInterval) :
-    parallelogramPath z₀ ω₁ ω₂ t = z₀ +
-      (if (t : ℝ) ≤ 1 / 2 then (if 2 * (t : ℝ) ≤ 1 / 2 then 4 * (t : ℝ) else 1)
-        else (if 2 * (t : ℝ) - 1 ≤ 1 / 2 then 3 - 4 * (t : ℝ) else 0)) • ω₁ +
-      (if (t : ℝ) ≤ 1 / 2 then (if 2 * (t : ℝ) ≤ 1 / 2 then 0 else 4 * (t : ℝ) - 1)
-        else (if 2 * (t : ℝ) - 1 ≤ 1 / 2 then 1 else 4 - 4 * (t : ℝ))) • ω₂ := by
-  rw [parallelogramPath, Path.trans_apply]
-  split_ifs with h1 h2 h3
-  · rw [Path.trans_apply, dite_eq_left h2]
-    simp only [Path.segment_apply, AffineMap.lineMap_apply_module']
-    module
-  · rw [Path.trans_apply, dite_eq_right h2]
-    simp only [Path.segment_apply, AffineMap.lineMap_apply_module']
-    module
-  · rw [Path.trans_apply, dite_eq_left h3]
-    simp only [Path.symm_apply, Function.comp_apply, unitInterval.coe_symm_eq, Path.segment_apply,
-      AffineMap.lineMap_apply_module']
-    module
-  · rw [Path.trans_apply, dite_eq_right h3]
-    simp only [Path.symm_apply, Function.comp_apply, unitInterval.coe_symm_eq, Path.segment_apply,
-      AffineMap.lineMap_apply_module']
-    module
-
 /-! ### Curve integrals along the boundary -/
 
 private theorem curveIntegral_seg {φ : ℂ → ℂ} {a b v : ℂ} (hb : b = a + v) :
