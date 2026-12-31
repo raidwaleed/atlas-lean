@@ -161,16 +161,12 @@ theorem gap_eq_mean_sub_mean (hb : ∀ i, ν.mean i ≤ ν.mean b) {i : Fin k} (
 
 theorem gap_pos (hk : 2 ≤ k) (hb : ∀ i ≠ b, ν.mean i < ν.mean b) (i : Fin k) :
     0 < gap ν b i := by
-  have hle : ∀ j, ν.mean j ≤ ν.mean b := fun j ↦ by
-    by_cases hj : j = b
-    · rw [hj]
-    · exact (hb j hj).le
-  have hgap : ∀ j ≠ b, 0 < gap ν b j := fun j hj ↦ by
-    rw [gap_eq_mean_sub_mean ν b hle hj]
+  have hgap j (hj : j ≠ b) : 0 < gap ν b j := by
+    rw [gap_eq_mean_sub_mean ν b (fun i ↦ (eq_or_ne i b).elim (· ▸ le_rfl) (hb i · |>.le)) hj]
     exact sub_pos.2 (hb j hj)
-  by_cases hi : i = b
-  · obtain ⟨⟨j, hj, he⟩, -⟩ := isLeast_minGap ν b hk
-    rw [hi, gap_self, ← he]
+  rcases eq_or_ne i b with rfl | hi
+  · obtain ⟨⟨j, hj, he⟩, -⟩ := isLeast_minGap ν i hk
+    rw [gap_self, ← he]
     exact hgap j hj
   · exact hgap i hi
 
@@ -187,26 +183,23 @@ largest mean, and defines the gaps with $i^*$ in the role of $b$. Here the rewar
 probability measures on $\mathbb{R}$, and $b$ is any arm. The equivalence is derived here. -/
 theorem forall_gap_pos_iff :
     (∀ i, 0 < gap ν b i) ↔ 2 ≤ k ∧ ∀ i ≠ b, ν.mean i < ν.mean b := by
-  refine ⟨fun h ↦ ?_, fun h ↦ gap_pos ν b h.1 h.2⟩
-  have hne : (univ.erase b).Nonempty := by
-    by_contra hne
-    have hb := h b
-    rw [gap_self, minGap, dite_eq_right hne] at hb
-    exact lt_irrefl 0 hb
-  have hk : 2 ≤ k := by
+  refine ⟨fun h ↦ ⟨?_, fun i hi ↦ ?_⟩, fun h ↦ gap_pos ν b h.1 h.2⟩
+  · have hne : (univ.erase b).Nonempty := by
+      by_contra hne
+      have hb := h b
+      rw [gap_self, minGap, dite_eq_right hne] at hb
+      exact lt_irrefl 0 hb
     have hc := card_pos.2 hne
     rw [card_erase_of_mem (mem_univ b), card_univ, Fintype.card_fin] at hc
     omega
-  obtain ⟨m, hm⟩ := ν.exists_mean_eq_maxMean
-  have hmb : m = b := by
-    by_contra hmb
-    have hg := h m
-    rw [gap_of_ne ν hmb, hm, sub_self] at hg
-    exact lt_irrefl 0 hg
-  refine ⟨hk, fun i hi ↦ ?_⟩
-  have hg := h i
-  rw [gap_of_ne ν hi, ← hm, hmb] at hg
-  linarith
+  · obtain ⟨m, hm⟩ := ν.exists_mean_eq_maxMean
+    have hmb : m = b := by
+      by_contra hmb
+      have hg := h m
+      rw [gap_of_ne ν hmb, hm, sub_self] at hg
+      exact lt_irrefl 0 hg
+    have hg := h i
+    rwa [gap_of_ne ν hi, ← hm, hmb, sub_pos] at hg
 
 -- `H₁` is `1 / Δ_b²` plus the sum of `1 / (μ* - μ_i)²` over the arms `i ≠ b`.
 theorem invSqGapComplexity_eq_add_sum :
@@ -227,22 +220,14 @@ end General
 theorem invSqGapComplexity_fin_two (ν : StochasticBandit 2) {b : Fin 2}
     (hb : ∀ i, ν.mean i ≤ ν.mean b) :
     invSqGapComplexity ν b = 2 / (ν.mean 0 - ν.mean 1) ^ 2 := by
-  have key : ∀ j, j ≠ b → invSqGapComplexity ν b = 2 / (ν.mean b - ν.mean j) ^ 2 := by
-    intro j hj
-    have hall : ∀ i ≠ b, i = j := by
-      intro i hi
-      fin_cases b <;> fin_cases i <;> fin_cases j <;> simp_all
-    have hmin := minGap_eq_gap_of_forall_mean_le ν hj fun i hi ↦ (hall i hi) ▸ le_rfl
-    have hgap : ∀ i, gap ν b i = ν.mean b - ν.mean j := fun i ↦ by
-      by_cases hi : i = b
-      · rw [hi, gap_self, hmin, gap_eq_mean_sub_mean ν b hb hj]
-      · rw [hall i hi, gap_eq_mean_sub_mean ν b hb hj]
-    rw [invSqGapComplexity, Fin.sum_univ_two, hgap, hgap]
-    ring
-  by_cases h0 : b = 0
-  · rw [key 1 (by rw [h0]; decide), h0]
-  · have h1 : b = 1 := by fin_cases b <;> simp_all
-    rw [key 0 (by rw [h1]; decide), h1]
-    ring
+  have key j (hj : j ≠ b) (hb' : univ.erase b = {j}) :
+      invSqGapComplexity ν b = 2 / (ν.mean b - ν.mean j) ^ 2 := by
+    rw [invSqGapComplexity_eq_add_sum, hb', sum_singleton, maxMean_eq_mean ν b hb,
+      minGap_eq_gap_of_forall_mean_le ν hj, gap_eq_mean_sub_mean ν b hb hj]
+    · ring
+    · exact fun i hi ↦ (mem_singleton.1 (hb' ▸ mem_erase.2 ⟨hi, mem_univ i⟩)) ▸ le_rfl
+  match b with
+  | 0 => exact key 1 (by decide) (by decide)
+  | 1 => simpa only [sub_sq_comm (ν.mean 1)] using key 0 (by decide) (by decide)
 
 end Cslib.MachineLearning.Bandit.BestArmIdentification
