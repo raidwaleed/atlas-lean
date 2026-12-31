@@ -144,36 +144,39 @@ private lemma bounded_support (P : Columns k) (r : ℤ) (x : P.Values r) :
   obtain ⟨n, hn⟩ := (DFinsupp.finite_support x).bddAbove
   exact ⟨n + 1, fun m hm ↦ by_contra fun h ↦ (Nat.not_le_of_lt hm) (hn (show x m ≠ 0 from h))⟩
 
-private lemma drop_top {x : P.Values r} (hx : below P r (n + 1) x) :
-    below P r n (x - P.inc r n rfl (x n)) := by
+private lemma below_sub {x y : P.Values r} (hx : below P r n x) (hy : below P r n y) :
+    below P r n (x - y) := by
   intro m hm
-  rw [DFinsupp.sub_apply]
-  rcases hm.eq_or_lt with h | h
-  · subst m
-    rw [inc_same, sub_self]
-  · rw [hx m h, below_inc P _ _ _ m h, sub_zero]
+  rw [DFinsupp.sub_apply, hx m hm, hy m hm, sub_zero]
 
+/-- For two column sums over a field vanishing above length `n` in the same total degree,
+their difference vanishes from `n` onwards if their length-`n` coordinates agree. -/
+private lemma drop_top {x y : P.Values r} (hx : below P r (n + 1) x)
+    (hy : below P r (n + 1) y) (e : x n = y n) : below P r n (x - y) := by
+  intro m hm
+  rcases hm.eq_or_lt with rfl | h
+  · rw [DFinsupp.sub_apply, e, sub_self]
+  exact below_sub hx hy m h
+
+/-- For a linear map between column sums over a field, suppose each length-`l` input
+maps to lengths at most `l` with top coordinate given by `g l`. Then the same holds
+at length `n` for every input vanishing above `n`. -/
 private lemma triangular (F : P.Values r →ₗ[k] Q.Values i)
     (g : ∀ l, P.Piece r l → Q.Piece i l)
-    (high : ∀ l x, below Q i (l + 1) (F (P.inc r l rfl x)))
-    (top : ∀ l x, (F (P.inc r l rfl x)) l = g l x)
+    (gen : ∀ l x, below Q i (l + 1) (F (P.inc r l rfl x)) ∧ (F (P.inc r l rfl x)) l = g l x)
     {x : P.Values r} (hx : below P r (n + 1) x) :
     below Q i (n + 1) (F x) ∧ (F x) n = g n (x n) := by
-  suffices H : ∀ d, ∀ v, below P r d v → below Q i d (F v) by
-    have v := H n _ (drop_top hx) n le_rfl
-    rw [map_sub, DFinsupp.sub_apply, sub_eq_zero] at v
-    exact ⟨H _ x hx, v.trans (top _ _)⟩
-  intro d
-  induction d with
-  | zero =>
-    intro v hv m _
-    rw [below_zero hv, map_zero]
-    rfl
-  | succ d ih =>
-    intro v hv m hm
-    have w := ih _ (drop_top hv) m (by omega)
-    rw [map_sub, DFinsupp.sub_apply, high d _ m hm, sub_zero] at w
-    exact w
+  induction n using Nat.strong_induction_on generalizing x with
+  | ind n ih =>
+    have hd := drop_top hx (below_inc P n rfl (x n)) (inc_same P n _).symm
+    have hv : below Q i n (F (x - P.inc r n rfl (x n))) := by
+      cases n with
+      | zero => rw [below_zero hd, map_zero]; exact fun _ _ ↦ rfl
+      | succ d => exact (ih d (Nat.lt_succ_self d) hd).1
+    rw [map_sub] at hv
+    have eq (m) (hm : n ≤ m) : (F x) m = (F (P.inc r n rfl (x n))) m := sub_eq_zero.mp (hv m hm)
+    exact ⟨fun m hm ↦ (eq m (Nat.le_of_succ_le hm)).trans ((gen n _).1 m hm),
+      (eq n le_rfl).trans (gen n _).2⟩
 
 /-- The projection `DirectSum.component` at length `l` in total degree `r`. -/
 private abbrev coord (P : Columns k) (r : ℤ) (l : ℕ) : P.Values r →ₗ[k] P.Piece r l :=
@@ -184,25 +187,20 @@ private lemma top_d (h : r + 1 = i) {x : P.Values r} (hx : below P r (n + 1) x) 
       P.coord i n ((P.total.d r i).hom x) =
         (n : ℤ).negOnePow • ((P.term n).d (r + n) (i + n)).hom (x n) := by
   refine triangular (P := P) (Q := P) (P.total.d r i).hom
-    (fun l y ↦ (l : ℤ).negOnePow • ((P.term l).d (r + l) (i + l)).hom y) ?_ ?_ hx
-  · intro l y
-    cases l with
-    | zero =>
-      erw [P.d_zero _ h (by omega : r + ↑(0 : ℕ) + 1 = i + ↑(0 : ℕ))]
-      exact below_inc _ _ _ _
-    | succ l =>
-      erw [P.d_succ _ _ h (by omega : r + ↑(l + 1) + 1 = i + ↑(l + 1))]
-      intro m hm
+    (fun l y ↦ (l : ℤ).negOnePow • ((P.term l).d (r + l) (i + l)).hom y) ?_ hx
+  intro l y
+  cases l with
+  | zero =>
+    erw [P.d_zero _ h (by omega : r + ↑(0 : ℕ) + 1 = i + ↑(0 : ℕ)),
+      show (↑(0 : ℕ) : ℤ).negOnePow = 1 from rfl, one_smul]
+    exact ⟨below_inc _ _ _ _, inc_same _ _ _⟩
+  | succ l =>
+    erw [P.d_succ _ _ h (by omega : r + ↑(l + 1) + 1 = i + ↑(l + 1))]
+    constructor
+    · intro m hm
       erw [DFinsupp.add_apply, DFinsupp.smul_apply, below_inc P _ _ _ m hm,
         below_inc P _ _ _ m (by omega), smul_zero, add_zero]
-  · intro l y
-    cases l with
-    | zero =>
-      erw [P.d_zero _ h (by omega : r + ↑(0 : ℕ) + 1 = i + ↑(0 : ℕ)), inc_same]
-      erw [show (↑(0 : ℕ) : ℤ).negOnePow = 1 from rfl, one_smul]
-    | succ l =>
-      erw [P.d_succ _ _ h (by omega : r + ↑(l + 1) + 1 = i + ↑(l + 1)),
-        DFinsupp.add_apply, DFinsupp.smul_apply, inc_same, below_inc P _ _ _ _ le_rfl,
+    · erw [DFinsupp.add_apply, DFinsupp.smul_apply, inc_same, below_inc P _ _ _ _ le_rfl,
         add_zero]
 
 private lemma top_map (F : P.total ⟶ Q.total) (f : ∀ l, P.term l ⟶ Q.term l)
@@ -211,30 +209,10 @@ private lemma top_map (F : P.total ⟶ Q.total) (f : ∀ l, P.term l ⟶ Q.term 
     below Q r (n + 1) ((F.f r).hom x) ∧
       Q.coord r n ((F.f r).hom x) = ((f n).f (r + n)).hom (x n) := by
   refine triangular (P := P) (Q := Q) (F.f r).hom
-    (fun l y ↦ ((f l).f (r + l)).hom y) ?_ ?_ hx
-  · intro l z
-    erw [hf]
-    exact below_inc _ _ _ _
-  · intro l z
-    erw [hf, inc_same]
-
-private lemma below_sub {x y : P.Values r} (hx : below P r n x) (hy : below P r n y) :
-    below P r n (x - y) := by
-  intro m hm
-  rw [DFinsupp.sub_apply, hx m hm, hy m hm, sub_zero]
-
-private lemma lower_bound {x : P.Values r} (hx : below P r (n + 1) x)
-    (e : P.coord r n x = 0) : below P r n x := by
-  intro m hm
-  rcases hm.eq_or_lt with h | h
-  · subst m
-    exact e
-  exact hx m h
-
-private lemma closed_index {t s : ℤ} {x : X.X t} (e : t + 1 = s)
-    (h : (X.d t s).hom x = 0) : (X.d t (t + 1)).hom x = 0 := by
-  subst s
-  exact h
+    (fun l y ↦ ((f l).f (r + l)).hom y) ?_ hx
+  intro l z
+  erw [hf]
+  exact ⟨below_inc _ _ _ _, inc_same _ _ _⟩
 
 variable (F : P.total ⟶ Q.total) (f : ∀ l, P.term l ⟶ Q.term l)
   (hf : ∀ (r : ℤ) l (x : P.Piece r l), (F.f r).hom (P.inc r l rfl x) =
@@ -256,7 +234,7 @@ private lemma fill_top (hr : r + 1 = i) (hi : i + 1 = j)
   rw [ey, (top_d hi hy).2, ← map_zsmul_unit] at sy
   obtain ⟨a, b, ha, hb⟩ := fills_of_quasi (hq n) (by omega : r + n + 1 = i + n)
     (by omega : i + n + 1 = j + n) (x n) ((n : ℤ).negOnePow • y n)
-    (closed_index (by omega) sx) sy
+    (by rwa [show j + ↑n + 1 = j + 1 + ↑n by omega]) sy
   refine ⟨(n : ℤ).negOnePow • a, b, ?_, ?_⟩
   · rw [map_zsmul_unit, ha, smul_smul, Int.units_mul_self, one_smul]
   · rw [hb, smul_sub, smul_smul, Int.units_mul_self, one_smul, map_zsmul_unit]
@@ -280,28 +258,17 @@ private lemma fill_below (hr : r + 1 = i) (hi : i + 1 = j)
     obtain ⟨du, eu⟩ := top_d hi hu
     obtain ⟨dv, ev⟩ := top_d hr hv
     obtain ⟨fu, ef⟩ := top_map F f (hf i) hu
-    have hx' : below P j n (x - (P.total.d i j).hom u) := by
-      apply lower_bound (below_sub hx du)
-      erw [map_sub, eu, show u n = a from inc_same P n a, ha]
-      exact sub_self _
-    have hy' : below Q i n (y - (F.f i).hom u - (Q.total.d r i).hom v) := by
-      apply lower_bound (below_sub (below_sub hy fu) dv)
-      erw [map_sub, map_sub, ef, ev, show u n = a from inc_same P n a,
-        show v n = b from inc_same Q n b, hb]
-      exact sub_self _
-    have ex' : (P.total.d j (j + 1)).hom (x - (P.total.d i j).hom u) = 0 := by
-      rw [map_sub, ex, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, d_comp_d,
-        ModuleCat.hom_zero, LinearMap.zero_apply, sub_zero]
-    have ey' : (F.f j).hom (x - (P.total.d i j).hom u) =
-        (Q.total.d i j).hom (y - (F.f i).hom u - (Q.total.d r i).hom v) := by
-      have zero : (Q.total.d i j).hom ((Q.total.d r i).hom v) = 0 :=
-        Q.total.d_comp_d_apply _ _ _ v
-      rw [map_sub, map_sub, map_sub, ey, Hom.comm_apply, zero, sub_zero]
-    obtain ⟨c, d, hc, hd⟩ := ih hx' hy' ex' ey'
+    rw [show u n = a from inc_same P n a] at eu ef
+    rw [show v n = b from inc_same Q n b] at ev
+    have hx' := drop_top hx du (eu.trans ha).symm
+    rw [← ef] at hb
+    have hy' := drop_top (below_sub hy fu) dv (ev.trans hb).symm
+    obtain ⟨c, d, hc, hd⟩ := ih hx' hy'
+      (by rw [map_sub, ex, d_comp_d_apply, sub_zero])
+      (by rw [map_sub, map_sub, map_sub, ey, Hom.comm_apply, d_comp_d_apply, sub_zero])
     refine ⟨c + (show P.total.X i from u), d + (show Q.total.X r from v), ?_, ?_⟩
     · rw [map_add, hc, sub_add_cancel]
-    · rw [map_add, hd, map_add]
-      abel
+    · rw [map_add, hd, map_add, sub_add_eq_add_sub, sub_add_cancel, sub_right_comm, sub_sub]
 
 /-- A chain map between direct-sum totals which acts separately by a
 quasi-isomorphism on every length is a quasi-isomorphism over a field. -/
