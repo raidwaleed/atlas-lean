@@ -15,7 +15,7 @@ $$
 
 ## Expansion
 
-Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (1981) compares the Adams and Adams–Novikov spectral sequences for $V(0)$ to show $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via the fiber of $\psi^q - 1$ on $p$-completed $K$-theory (Adams summand $\ell$); and (2) for $p = 2$, Mahowald (1982) computes $v_1^{-1} \pi_*(V(0))$ using the $bo$-resolution / $EHP$ sequence and identifies $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via $KO$-theory. Clause 2 and the statement on $L_{T(1)}\mathbb{S}$ follow from the statement on $v_1^{-1} V(0)$ by the page on [equivalent forms at one height](telescope-statement-at-one-height.md).
+Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (1981) compares the Adams and Adams–Novikov spectral sequences for $V(0)$ to show $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via the fiber of $\psi^q - 1$ on $p$-completed $K$-theory (Adams summand $\ell$); and (2) for $p = 2$, Mahowald (1982) computes $v_1^{-1} \pi_*(V(0))$ using the $bo$-resolution / $EHP$ sequence and identifies $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via $KO$-theory. Clause 2 and the statement on $L_{T(1)}\mathbb{S}$ follow from the statement on $v_1^{-1} V(0)$ by the [test on one telescope](single-telescope-comparison-criterion.md) and the [sphere test](finite-localization-sphere-test.md).
 
 ## Depends on
 
@@ -26,7 +26,9 @@ Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (198
 
 ## Proof depends on
 
-- [Equivalent forms of the telescope statement at one height](telescope-statement-at-one-height.md), for clause 2 and the maps for all spectra $X$
+- [Localization of a finite spectrum at its chromatic type](localization-at-the-type-of-a-finite-spectrum.md), for the localizations of $V(0)$
+- [Testing the height-$n$ comparison on one telescope](single-telescope-comparison-criterion.md), for $\langle T(1) \rangle = \langle K(1) \rangle$ and the maps $L_{T(1)} X \to L_{K(1)} X$
+- [Sphere test for the finite chromatic localization comparison](finite-localization-sphere-test.md), for the maps $L_1^f X \to L_1 X$
 - [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
 - [Finite chromatic localization](finite-chromatic-localization.md)
 - [Johnson–Wilson localization is smashing](../chromatic-smash-product-theorem.md)
