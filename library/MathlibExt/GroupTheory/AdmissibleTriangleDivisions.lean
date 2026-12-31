@@ -71,8 +71,19 @@ def admissibleTriangleDivisions : Set (Sym2 (Finset (Finset ℕ))) :=
       ((Y.powersetCard 3).filter (· ∈ C₀)).card = 2 ∧
         ((Y.powersetCard 3).filter (· ∈ C₁)).card = 2}
 
--- The unordered pair `s(C₀, C₁)` is an admissible triangle division exactly when `C₀, C₁` satisfy
--- the defining conditions; these are symmetric in the two sets.
+/-- **Membership in the admissible triangle divisions.** The unordered pair $\{C_0, C_1\}$ of sets
+of triangles on $X = \{1, \dots, 6\}$ is an admissible triangle division exactly when $C_0$ and
+$C_1$ satisfy the defining conditions: they are disjoint, each has ten elements, their union is
+the set of all triangles on $X$, any two disjoint triangles lie in different sets, and every
+tetrahedron on $X$ has exactly two of its triangles in $C_0$ and two in $C_1$. The conditions are
+symmetric in the two sets, so either order of the pair may be used.
+
+Source: as defined on the repository page *Admissible triangle divisions*
+(`admissible-triangle-divisions.md` under
+`graph/roadmap/GroupTheory/automorphisms/automorphism-groups/elementary-examples-and-holomorphs`),
+which credits [B. Howard, J. Millson, A. Snowden and R. Vakil, *A description of the outer
+automorphism of $S_6$, and the invariants of six points in projective space*
+(§1.2)][howard2007outer] (not read; unverified). -/
 theorem mem_admissibleTriangleDivisions {C₀ C₁ : Finset (Finset ℕ)} :
     s(C₀, C₁) ∈ admissibleTriangleDivisions ↔ Disjoint C₀ C₁ ∧ C₀.card = 10 ∧ C₁.card = 10 ∧
       C₀ ∪ C₁ = (Finset.Icc 1 6).powersetCard 3 ∧
