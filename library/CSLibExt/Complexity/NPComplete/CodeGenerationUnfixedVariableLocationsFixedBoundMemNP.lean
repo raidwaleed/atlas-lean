@@ -10,11 +10,10 @@ module
 public import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBoundDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Order.Interval.Finset.Nat
 
@@ -36,17 +35,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLoca
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
 open CodeGenerationUnfixedVariableLocations (targetLocation)
 
 private abbrev Input := CodeGenerationUnfixedVariableLocationsFixedBoundInstance
 private abbrev Object (i : Input) := Fin i.2.1.length ⊕ Fin i.1
 private abbrev Key := ℕ × ℕ
--- Key, address, and address plus the span bound.
-private abbrev Row := Key × ℕ × ℕ
--- Counts n, k, n + m, n + m + k, then the location table and the k reserved bytes.
-private abbrev Cert := (ℕ × ℕ × ℕ × ℕ) × List Row × List ℕ
+-- A key and its address.
+private abbrev Row := Key × ℕ
+-- The location table and the reserved bytes.
+private abbrev Cert := List Row × List ℕ
 
 private def key {i : Input} : Object i → Key
   | .inl x => (0, x.val)
@@ -55,29 +52,29 @@ private def key {i : Input} : Object i → Key
 private theorem key_inj {i : Input} : Function.Injective (key (i := i)) := by
   rintro (x | v) (y | w) <;> simp [key, Fin.val_inj]
 
-private def Valid (m n M : ℕ) (g : List Key) : Prop :=
-  0 < M ∧ ∀ e ∈ g, (e.1 = 0 ∧ e.2 < n) ∨ (e.1 = 1 ∧ e.2 < m)
+private abbrev Compatible (r s : Row) : Prop :=
+  (r.1 = s.1 ↔ r.2 = s.2) ∧ (r.1.1 = 0 → s.1.1 = 0 → r.1.2 < s.1.2 → r.2 < s.2)
 
-private def Compatible (r s : Row) : Prop :=
-  (r.1 = s.1 ↔ r.2.1 = s.2.1) ∧
-    (r.1.1 = 0 → s.1.1 = 0 → r.1.2 < s.1.2 → r.2.1 < s.2.1)
+private abbrev Step (i : Input) (c : Cert) (r : Row) : Prop :=
+  (r.1.2 + 1 = i.2.1.length ∨ ∃ s ∈ c.1, s.1 = (0, r.1.2 + 1)) ∧
+  ∃ s ∈ c.1, s.1 = i.2.1.getD r.1.2 (0, 0) ∧
+    ((r.2 < s.2 + 31 ∧ s.2 < r.2 + 31) ∨ r.2 + 1 ∈ c.2)
 
-private def Step (n : ℕ) (g : List Key) (T : List Row) (L : List ℕ) (r : Row) : Prop :=
-  r.1.2 < n ∧
-  (r.1.2 + 1 = n ∨ ∃ s ∈ T, s.1.1 = 0 ∧ r.1.2 + 1 = s.1.2) ∧
-  ∃ s ∈ T, s.1 = g.getD r.1.2 (0, 0) ∧
-    ((r.2.1 < s.2.2 ∧ s.2.1 < r.2.2) ∨ ∃ b ∈ L, r.2.1 + 1 = b)
+private abbrev Check (i : Input) (c : Cert) : Prop :=
+  i.2.1.length + i.1 + c.2.length ≤ i.2.2 ∧ 0 < i.2.2 ∧
+  (∀ e ∈ i.2.1, (e.1 = 0 ∧ e.2 < i.2.1.length) ∨ (e.1 = 1 ∧ e.2 < i.1)) ∧
+  (i.2.1.length = 0 ∨ ∃ r ∈ c.1, r.1 = (0, 0)) ∧ (∀ b ∈ c.2, b ≤ i.2.2) ∧
+  ∀ r ∈ c.1, (1 ≤ r.2 ∧ r.2 ≤ i.2.2) ∧ r.2 ∉ c.2 ∧ (∀ s ∈ c.1, Compatible r s) ∧
+    (r.1.1 = 0 → Step i c r)
 
-private def Table (n M : ℕ) (g : List Key) (T : List Row) (L : List ℕ) : Prop :=
-  (n = 0 ∨ ∃ r ∈ T, r.1 = (0, 0)) ∧ (∀ b ∈ L, b ≤ M) ∧
-  ∀ r ∈ T, (1 ≤ r.2.1 ∧ r.2.1 ≤ M ∧ r.2.1 + 31 = r.2.2) ∧
-    (∀ b ∈ L, ¬r.2.1 = b) ∧ (∀ s ∈ T, Compatible r s) ∧
-    (r.1.1 = 0 → Step n g T L r)
+attribute [local fun_prop] PolyRaw.le
 
-private def Check (i : Input) (c : Cert) : Prop :=
-  i.2.1.length = c.1.1 ∧ c.2.2.length = c.1.2.1 ∧
-  c.1.1 + i.1 = c.1.2.2.1 ∧ c.1.2.2.1 + c.1.2.1 = c.1.2.2.2 ∧ c.1.2.2.2 ≤ i.2.2 ∧
-  Valid i.1 c.1.1 i.2.2 i.2.1 ∧ Table c.1.1 i.2.2 i.2.1 c.2.1 c.2.2
+open Classical in
+private theorem polyCheck : PolyRaw fun z : Input × Cert => decide (Check z.1 z.2) := by
+  unfold Check Step Compatible
+  simp only [List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_implies, dite_eq_ite, decide_not, Bool.decide_iff_dist, Bool.beq_eq_decide_eq]
+  fun_prop
 
 private theorem target_exists {i : Input} (hw : WellFormed i) (x : Fin i.2.1.length) :
     ∃ u : Object i, key u = i.2.1.getD x.val (0, 0) ∧
@@ -92,17 +89,16 @@ private theorem target_exists {i : Input} (hw : WellFormed i) (x : Fin i.2.1.len
   · refine ⟨.inr ⟨_, hj⟩, Prod.ext ht.symm rfl, fun f => ?_⟩
     simp [targetLocation, ht, hj]
 
-private theorem covered {n M : ℕ} {g : List Key} {T : List Row} {L : List ℕ}
-    (h : Table n M g T L) (j : ℕ) (hj : j < n) : ∃ r ∈ T, r.1 = (0, j) := by
+private theorem covered {i : Input} {c : Cert} (h : Check i c) (j : ℕ)
+    (hj : j < i.2.1.length) : ∃ r ∈ c.1, r.1 = (0, j) := by
+  obtain ⟨-, -, -, h0, -, h⟩ := h
   induction j with
-  | zero => exact h.1.resolve_left (by omega)
+  | zero => exact h0.resolve_left (by omega)
   | succ j ih =>
     obtain ⟨r, hr, he⟩ := ih (by omega)
-    have hs := (h.2.2 r hr).2.2.2 (congrArg Prod.fst he)
-    have hh := hs.2.1
-    rw [he] at hh
-    obtain ⟨s, hs', ht, hj'⟩ := hh.resolve_left (by dsimp; omega)
-    exact ⟨s, hs', Prod.ext ht hj'.symm⟩
+    have hs := ((h r hr).2.2.2 (congrArg Prod.fst he)).1
+    rw [he] at hs
+    exact hs.resolve_left (by dsimp; omega)
 
 private def bytes (M : ℕ) := Finset.Icc 1 M
 
@@ -110,30 +106,29 @@ private theorem card_bytes (M : ℕ) : (bytes M).card = M := by
   simp [bytes, Nat.card_Icc]
 
 /-- Fill in the missing objects without using reserved bytes or moving listed objects. -/
-private theorem extend_table {i : Input} {T : List Row} {L : List ℕ}
-    (h : Table i.2.1.length i.2.2 i.2.1 T L) (hc : i.2.1.length + i.1 + L.length ≤ i.2.2) :
+private theorem extend_table {i : Input} {c : Cert} (h : Check i c) :
     ∃ f : Object i → ℕ, (∀ u, 1 ≤ f u ∧ f u ≤ i.2.2) ∧ Function.Injective f ∧
-      (∀ u, f u ∉ L) ∧ ∀ u r, r ∈ T → r.1 = key u → f u = r.2.1 := by
+      (∀ u, f u ∉ c.2) ∧ ∀ u r, r ∈ c.1 → r.1 = key u → f u = r.2 := by
   classical
-  let B := bytes i.2.2 \ L.toFinset
+  obtain ⟨hc, -, -, -, -, h⟩ := h
+  let B := bytes i.2.2 \ c.2.toFinset
   have hb : Fintype.card (Object i) ≤ B.card := by
-    have hd := Finset.le_card_sdiff L.toFinset (bytes i.2.2)
+    have hd := Finset.le_card_sdiff c.2.toFinset (bytes i.2.2)
     rw [card_bytes] at hd
     simp only [Object, Fintype.card_sum, Fintype.card_fin]
-    exact le_trans (by have := L.toFinset_card_le; omega) hd
+    exact le_trans (by have := c.2.toFinset_card_le; omega) hd
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
     (show Fintype.card (Object i) ≤ Fintype.card B by simpa using hb)
-  let D := {u : Object i // ∃ r ∈ T, r.1 = key u}
-  have hh (u : D) : ∃ r ∈ T, r.1 = key u.val := u.property
+  let D := {u : Object i // ∃ r ∈ c.1, r.1 = key u}
+  have hh (u : D) : ∃ r ∈ c.1, r.1 = key u.val := u.property
   choose R hR hk using hh
-  have hr (u : D) : (R u).2.1 ∈ B := by
-    obtain ⟨⟨ha, hb', -⟩, hn, -⟩ := h.2.2 _ (hR u)
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨ha, hb'⟩,
-      fun hm => hn _ (List.mem_toFinset.mp hm) rfl⟩
+  have hr (u : D) : (R u).2 ∈ B := by
+    obtain ⟨ha, hn, -⟩ := h _ (hR u)
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ha, fun hm => hn (List.mem_toFinset.mp hm)⟩
   let a : D → B := fun u => ⟨_, hr u⟩
   have ha : Function.Injective a := by
     intro u v huv
-    have he := ((h.2.2 _ (hR u)).2.2.1 _ (hR v)).1.mpr (congrArg Subtype.val huv)
+    have he := ((h _ (hR u)).2.2.1 _ (hR v)).1.mpr (congrArg Subtype.val huv)
     exact Subtype.ext (key_inj ((hk u).symm.trans (he.trans (hk v))))
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (fun u : D => e u.val) a
     (e.injective.comp Subtype.val_injective) ha
@@ -144,49 +139,40 @@ private theorem extend_table {i : Input} {T : List Row} {L : List ℕ}
   intro u r hr' he
   let v : D := ⟨u, r, hr', he⟩
   exact (congrArg Subtype.val (hσ v)).trans
-    (((h.2.2 _ (hR v)).2.2.1 r hr').1.mp ((hk v).trans he.symm))
+    (((h _ (hR v)).2.2.1 r hr').1.mp ((hk v).trans he.symm))
 
 private theorem check_sound {i : Input} {c : Cert} (h : Check i c) :
     WellFormed i ∧ CodeGenerationUnfixedVariableLocationsFixedBoundFeasible i := by
-  obtain ⟨⟨n, k, a, b⟩, T, L⟩ := c
-  dsimp only [Check] at h
-  obtain ⟨rfl, rfl, rfl, rfl, hc, ⟨hM, hg⟩, ht⟩ := h
-  have hw : WellFormed i := ⟨hg, Nat.zero_lt_succ 30, hM⟩
-  obtain ⟨f, hb, hi, hL, hT⟩ := extend_table (i := i) ht hc
+  have hw : WellFormed i := ⟨h.2.2.1, Nat.zero_lt_succ 30, h.2.1⟩
+  obtain ⟨f, hb, hi, hL, hT⟩ := extend_table h
+  have ht := h.2.2.2.2.2
   dsimp only [CodeGenerationUnfixedVariableLocationsFixedBoundFeasible,
     CodeGenerationUnfixedVariableLocations.CodeGenerationUnfixedVariableLocationsFeasible,
     withBound]
   refine ⟨hw, f, hb, hi, ?_, ?_⟩
   · intro x y hxy
-    obtain ⟨r, hr, he⟩ := covered ht x.val x.isLt
-    obtain ⟨s, hs, hd⟩ := covered ht y.val y.isLt
+    obtain ⟨r, hr, he⟩ := covered h x.val x.isLt
+    obtain ⟨s, hs, hd⟩ := covered h y.val y.isLt
     rw [hT (.inl x) r hr he, hT (.inl y) s hs hd]
-    apply ((ht.2.2 r hr).2.2.1 s hs).2 (congrArg Prod.fst he) (congrArg Prod.fst hd)
+    apply ((ht r hr).2.2.1 s hs).2 (congrArg Prod.fst he) (congrArg Prod.fst hd)
     rw [he, hd]
     exact hxy
   · intro x
-    obtain ⟨r, hr, he⟩ := covered ht x.val x.isLt
+    obtain ⟨r, hr, he⟩ := covered h x.val x.isLt
     obtain ⟨u, hu, hf⟩ := target_exists hw x
-    obtain ⟨s, hs, hd, hcase⟩ := ((ht.2.2 r hr).2.2.2 (congrArg Prod.fst he)).2.2
+    obtain ⟨s, hs, hd, hcase⟩ := ((ht r hr).2.2.2 (congrArg Prod.fst he)).2
     rw [he] at hd
     rw [hf, hT (.inl x) r hr he, hT u s hs (hd.trans hu.symm)]
-    rcases hcase with ⟨h₁, h₂⟩ | ⟨z, hz, hz'⟩
-    · left
-      have h₃ := (ht.2.2 r hr).1.2.2
-      have h₄ := (ht.2.2 s hs).1.2.2
-      change ((r.2.1 : ℤ) - s.2.1).natAbs < 31
-      omega
-    · right
-      rw [hz']
-      exact ⟨ht.2.1 _ hz, by rintro ⟨v, rfl⟩; exact hL v hz⟩
+    rcases hcase with hd | hm
+    · exact .inl (by omega)
+    · exact .inr ⟨h.2.2.2.2.1 _ hm, by rintro ⟨v, hv⟩; exact hL v (hv ▸ hm)⟩
 
-private def row {i : Input} (f : Object i → ℕ) (u : Object i) : Row :=
-  (key u, f u, f u + 31)
+private def row {i : Input} (f : Object i → ℕ) (u : Object i) : Row := (key u, f u)
 
 private theorem check_complete {i : Input} (hw : WellFormed i)
     (hf : CodeGenerationUnfixedVariableLocationsFixedBoundFeasible i) :
-    ∃ c : Cert, Check i c ∧ c.2.1.length ≤ 2 * i.2.1.length ∧ c.2.2.length ≤ i.2.1.length ∧
-      ∀ r ∈ c.2.1, r.1.1 ≤ i.2.2 ∧ r.1.2 ≤ i.2.2 := by
+    ∃ c : Cert, Check i c ∧ c.1.length ≤ 2 * i.2.1.length ∧ c.2.length ≤ i.2.1.length ∧
+      ∀ r ∈ c.1, r.1.1 ≤ i.2.2 ∧ r.1.2 ≤ i.2.2 := by
   classical
   dsimp only [CodeGenerationUnfixedVariableLocationsFixedBoundFeasible,
     CodeGenerationUnfixedVariableLocations.CodeGenerationUnfixedVariableLocationsFeasible,
@@ -224,17 +210,15 @@ private theorem check_complete {i : Input} (hw : WellFormed i)
   have hlen : S.card ≤ i.2.1.length := by
     exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (by simp))
   have hM : 0 < i.2.2 := hw.2.2
-  refine ⟨((i.2.1.length, S.card, i.2.1.length + i.1, i.2.1.length + i.1 + S.card),
-    T, S.toList), ⟨rfl, Finset.length_toList _, rfl, rfl, hcount, ⟨hM, hw.1⟩, ?_⟩,
+  refine ⟨(T, S.toList), ⟨by simpa using hcount, hM, hw.1, ?_,
+    fun b h => (hS b (Finset.mem_toList.mp h)).1, ?_⟩,
     by simp [T, U, two_mul], by simpa using hlen, ?_⟩
-  · refine ⟨?_, fun b h => (hS b (Finset.mem_toList.mp h)).1, ?_⟩
-    · by_cases h : i.2.1.length = 0
-      · exact Or.inl h
-      · exact Or.inr ⟨_, hI ⟨0, Nat.pos_of_ne_zero h⟩, rfl⟩
-    intro r hr
+  · by_cases h : i.2.1.length = 0
+    · exact Or.inl h
+    · exact Or.inr ⟨_, hI ⟨0, Nat.pos_of_ne_zero h⟩, rfl⟩
+  · intro r hr
     obtain ⟨u, -, rfl⟩ := List.mem_map.mp hr
-    refine ⟨⟨(hb u).1, (hb u).2, rfl⟩, fun b h he =>
-      (hS b (Finset.mem_toList.mp h)).2 ⟨u, he⟩, ?_, ?_⟩
+    refine ⟨hb u, fun h => (hS _ (Finset.mem_toList.mp h)).2 ⟨u, rfl⟩, ?_, ?_⟩
     · intro s hs
       obtain ⟨v, -, rfl⟩ := List.mem_map.mp hs
       refine ⟨key_inj.eq_iff.trans hi.eq_iff.symm, ?_⟩
@@ -248,18 +232,18 @@ private theorem check_complete {i : Input} (hw : WellFormed i)
       | inr v => simp [row, key]
       | inl x =>
         intro _
-        refine ⟨x.isLt, ?_, _, htarget x, ht x, ?_⟩
+        refine ⟨?_, _, htarget x, ht x, ?_⟩
         · by_cases h : x.val + 1 = i.2.1.length
           · exact Or.inl h
-          · exact Or.inr ⟨_, hI ⟨x.val + 1, by omega⟩, rfl, rfl⟩
+          · exact Or.inr ⟨_, hI ⟨x.val + 1, by omega⟩, rfl⟩
         · rcases hspan x with h | h
           · rw [hloc x f] at h
             change ((f (.inl x) : ℤ) - f (t x)).natAbs < 31 at h
             left
             change f (.inl x) < f (t x) + 31 ∧ f (t x) < f (.inl x) + 31
             omega
-          · exact Or.inr ⟨_, Finset.mem_toList.mpr (Finset.mem_filter.mpr
-              ⟨Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩, h⟩), rfl⟩
+          · exact Or.inr (Finset.mem_toList.mpr (Finset.mem_filter.mpr
+              ⟨Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩, h⟩))
   · intro r hr
     obtain ⟨u, -, rfl⟩ := List.mem_map.mp hr
     cases u <;> simp only [row, key] <;> omega
@@ -301,27 +285,17 @@ theorem Reads.atD {f : α → List β} {j : α → ℕ} (h : Reads f) (hj : Read
     Reads fun x => (f x).getD (j x) b :=
   Decoded.Reads.getD h hj b
 
-open DecodedInputTests (Checks)
-
 variable {P Q : α → Prop} {a b c : α → ℕ}
 
 theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests fun x => P x ∧ Q x :=
-  Checks.and hp hq
+  Decoded.Tests.both hp hq
 
 theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests fun x => P x ∨ Q x :=
-  Checks.or hp hq
-
-private theorem Tests.iff (hp : Tests P) (hq : Tests Q) : Tests fun x => P x ↔ Q x := by
-  simp only [iff_iff_implies_and_implies]
-  exact (Checks.imp hp hq).and (Checks.imp hq hp)
+  let ⟨_, hF, h⟩ := Decoded.Tests.imp (Decoded.Tests.neg hp) hq
+  ⟨_, hF, fun s x hx => (h s x hx).trans or_iff_not_imp_left.symm⟩
 
 theorem Reads.eq (ha : Reads a) (hb : Reads b) : Tests fun x => a x = b x :=
   Decoded.Reads.eq ha hb
-
-private theorem Reads.keyEq {f g : α → Key} (hf : Reads f) (hg : Reads g) :
-    Tests fun x => f x = g x := by
-  simp only [Prod.ext_iff]
-  exact (hf.fst.eq hg.fst).and (hf.snd.eq hg.snd)
 
 theorem Reads.lt (ha : Reads a) (hb : Reads b) : Tests fun x => a x < b x :=
   Decoded.Reads.lt ha hb
@@ -345,126 +319,50 @@ theorem Reads.ex {f : α → List β} {p : α → β → Prop} (hf : Reads f)
     (hp : Tests fun z : α × β => p z.1 z.2) : Tests fun x => ∃ y ∈ f x, p x y :=
   Decoded.Reads.ex hf (R := p) hp
 
-private theorem testsValid {m n M : α → ℕ} {g : α → List Key} (hm : Reads m) (hn : Reads n)
-    (hM : Reads M) (hg : Reads g) : Tests fun x => Valid (m x) (n x) (M x) (g x) := by
-  unfold Valid
-  refine ((readsConst 0).lt hM).and (hg.all ?_)
-  have e := (readsId (α := α × Key)).snd
-  exact ((e.fst.eq (readsConst 0)).and (e.snd.lt hn.up)).or
-    ((e.fst.eq (readsConst 1)).and (e.snd.lt hm.up))
-
-private theorem testsCompatible {r s : α → Row} (hr : Reads r) (hs : Reads s) :
-    Tests fun x => Compatible (r x) (s x) :=
-  ((hr.fst.keyEq hs.fst).iff (hr.snd.fst.eq hs.snd.fst)).and
-    (Checks.imp (hr.fst.fst.eq (readsConst 0)) (Checks.imp (hs.fst.fst.eq (readsConst 0))
-      (Checks.imp (hr.fst.snd.lt hs.fst.snd) (hr.snd.fst.lt hs.snd.fst))))
-
-private theorem testsStep {n : α → ℕ} {g : α → List Key} {T : α → List Row} {L : α → List ℕ}
-    {r : α → Row} (hn : Reads n) (hg : Reads g) (hT : Reads T) (hL : Reads L) (hr : Reads r) :
-    Tests fun x => Step (n x) (g x) (T x) (L x) (r x) := by
-  unfold Step
-  have j := hr.fst.snd
-  have s := (readsId (α := α × Row)).snd
-  have u := hr.up (γ := Row)
-  refine (j.lt hn).and (((j.addEq (readsConst 1) hn).or (hT.ex ?_)).and (hT.ex ?_))
-  · exact (s.fst.fst.eq (readsConst 0)).and (j.up.addEq (readsConst 1) s.fst.snd)
-  · refine (s.fst.keyEq (hg.atD j (0, 0)).up).and
-      (((u.snd.fst.lt s.snd.snd).and (s.snd.fst.lt u.snd.snd)).or (hL.up.ex ?_))
-    exact u.snd.fst.up.addEq (readsConst 1) readsId.snd
-
-private theorem testsTable {n M : α → ℕ} {g : α → List Key} {T : α → List Row}
-    {L : α → List ℕ} (hn : Reads n) (hM : Reads M) (hg : Reads g) (hT : Reads T) (hL : Reads L) :
-    Tests fun x => Table (n x) (M x) (g x) (T x) (L x) := by
-  unfold Table
-  have r := (readsId (α := α × Row)).snd
-  refine ((hn.eq (readsConst 0)).or (hT.ex ?_)).and ((hL.all ?_).and (hT.all ?_))
-  · exact r.fst.keyEq (readsConst (0, 0))
-  · exact (readsId (α := α × ℕ)).snd.le hM.up
-  · have a := r.snd.fst
-    refine (((readsConst 1).le a).and ((a.le hM.up).and (a.addEq (readsConst 31) r.snd.snd))).and
-      ((hL.up.all ?_).and ((hT.up.all ?_).and (Checks.imp (r.fst.fst.eq (readsConst 0))
-        (testsStep hn.up hg.up hT.up hL.up r))))
-    · exact Checks.not (a.up.eq readsId.snd)
-    · exact testsCompatible r.up readsId.snd
-
-private theorem testsCheck : Tests fun x : Input × Cert => Check x.1 x.2 := by
-  have i := (readsId (α := Input × Cert)).fst
-  have c := (readsId (α := Input × Cert)).snd
-  have n := c.fst.fst
-  have k := c.fst.snd.fst
-  have a := c.fst.snd.snd.fst
-  have b := c.fst.snd.snd.snd
-  have g := i.snd.fst
-  have M := i.snd.snd
-  exact (g.count n).and ((c.snd.snd.count k).and ((n.addEq i.fst a).and
-    ((a.addEq k b).and ((b.le M).and ((testsValid i.fst n M g).and
-      (testsTable n M g c.snd.fst c.snd.snd))))))
-
 end Tests
 
 /-! ### Certificate size and membership -/
 
-private theorem short_cert {x : Bits} {i : Input} (hx : bitDecode x = some i) {c : Cert}
-    (h : Check i c) (hT : c.2.1.length ≤ 2 * i.2.1.length) (hL : c.2.2.length ≤ i.2.1.length)
-    (hk : ∀ r ∈ c.2.1, r.1.1 ≤ i.2.2 ∧ r.1.2 ≤ i.2.2) :
-    (bitEncode c).length ≤ 600 * (x.length + 1) ^ 2 := by
-  have hn : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hm : i.2.2.size ≤ x.length + 1 := by
-    have hd := (decode_pair_fields (decode_pair_fields hx).2).2
-    have hs := size_decodeNat_le (afterFrame (afterFrame x))
-    rw [Option.some.inj hd] at hs
-    exact hs.trans (Nat.add_le_add_right ((length_afterFrame_le _).trans
-      (length_afterFrame_le x)) 1)
-  let d := x.length + 6
-  have hs (a : ℕ) (ha : a ≤ i.2.2 + 31) : a.size ≤ d := by
-    have hpow := Nat.size_le.mp hm
-    apply Nat.size_le.mpr
-    change a < 2 ^ (x.length + 1 + 5)
-    rw [pow_add]
-    omega
-  obtain ⟨⟨n, k, a, b⟩, T, L⟩ := c
-  dsimp only [Check] at h
-  dsimp only at hT hL hk ⊢
-  obtain ⟨rfl, rfl, rfl, rfl, hc, -, ht⟩ := h
-  have hrows := length_bitEncode_list_le (l := T) (m := 9 * d + 4) fun r hr => by
-    obtain ⟨h₁, h₂⟩ := hk r hr
-    obtain ⟨-, h₃, h₄⟩ := (ht.2.2 r hr).1
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    have s₁ := hs r.1.1 (by omega)
-    have s₂ := hs r.1.2 (by omega)
-    have s₃ := hs r.2.1 (by omega)
-    have s₄ := hs r.2.2 (by omega)
-    omega
-  have hbytes := list_nat_encode_length_le L d fun z hz => hs z (by have := ht.2.1 z hz; omega)
-  have h₁ := hrows.trans (Nat.mul_le_mul_right _ (hT.trans (Nat.mul_le_mul_left 2 hn)))
-  have h₂ := hbytes.trans (Nat.mul_le_mul_right _ (hL.trans hn))
-  have h₃ := hs i.2.1.length (by omega)
-  have h₄ := hs L.length (by omega)
-  have h₅ := hs (i.2.1.length + i.1) (by omega)
-  have h₆ := hs (i.2.1.length + i.1 + L.length) (by omega)
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  dsimp only [d] at h₁ h₂ h₃ h₄ h₅ h₆
-  ring_nf at h₁ h₂ ⊢
-  omega
+private theorem short_cert {i : Input} {c : Cert} (h : Check i c)
+    (hT : c.1.length ≤ 2 * i.2.1.length) (hL : c.2.length ≤ i.2.1.length)
+    (hk : ∀ r ∈ c.1, r.1.1 ≤ i.2.2 ∧ r.1.2 ≤ i.2.2) :
+    (bitEncode c).length ≤ 60 * ((bitEncode i).length + 1) ^ 2 := by
+  let N := (bitEncode i).length
+  have hn : i.2.1.length ≤ N := (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  have hs {a : ℕ} (ha : a ≤ i.2.2) : (bitEncode a).length ≤ N :=
+    (PolyRaw.length_encode_nat_mono ha).trans
+      ((PolyRaw.length_encode_snd_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  have h₁ := (PolyRaw.length_encode_list_le c.1 (7 * N + 3) fun r hr => by
+    simp only [PolyRaw.length_encode_prod]
+    linarith only [hs (hk r hr).1, hs (hk r hr).2, hs (h.2.2.2.2.2 r hr).1.2]).trans
+      (Nat.mul_le_mul_right _ (hT.trans (Nat.mul_le_mul_left 2 hn)))
+  have h₂ := (PolyRaw.length_encode_list_le c.2 N fun b hb => hs (h.2.2.2.2.1 b hb)).trans
+    (Nat.mul_le_mul_right _ (hL.trans hn))
+  rw [PolyRaw.length_encode_prod]
+  change _ ≤ 60 * (N + 1) ^ 2
+  nlinarith only [h₁, h₂]
 
 /-- **CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS with `B = 31` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem codeGenerationUnfixedVariableLocationsFixedBound_mem_NP :
     codeGenerationUnfixedVariableLocationsFixedBoundDec ∈ Cslib.Complexity.NP := by
   classical
-  have d := polyDecodable_nat
-  have p := polyDecodable_prod d d
-  have di : PolyDecodable Input :=
-    polyDecodable_prod d (polyDecodable_prod (polyDecodable_list p) d)
-  have dc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_prod d (polyDecodable_prod d p))
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod p p)) (polyDecodable_list d))
-  refine DecodedInputTests.mem_NP_of_checks (check := Check)
-    (good := fun i => WellFormed i ∧ CodeGenerationUnfixedVariableLocationsFixedBoundFeasible i)
-    di dc (Polynomial.C 600 * (Polynomial.X + 1) ^ 2) (fun x => ?_) testsCheck
-    (fun _ _ h => check_sound h) (fun x i hx h => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ CodeGenerationUnfixedVariableLocationsFixedBoundFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn))
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cp cn)) (polyCanonical_list cn))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dp dn)) (polyDecodable_list dn))
+    (fun x => ?_) polyCheck (fun _ _ h => check_sound (of_decide_eq_true h))
+    (Polynomial.C 60 * (Polynomial.X + 1) ^ 2) fun i h => ?_
   · cases hx : bitDecode (α := Input) x <;>
       simp [codeGenerationUnfixedVariableLocationsFixedBoundDec, hx]
   · obtain ⟨c, hc, hT, hL, hk⟩ := check_complete h.1 h.2
-    exact ⟨c, hc, by simpa using short_cert hx hc hT hL hk⟩
+    exact ⟨c, decide_eq_true hc, by simpa using short_cert hc hT hL hk⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBound
