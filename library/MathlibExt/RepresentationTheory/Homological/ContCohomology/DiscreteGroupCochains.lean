@@ -56,18 +56,14 @@ variable {k G : Type u} [Ring k] [TopologicalSpace k] [Group G] [TopologicalSpac
   [IsTopologicalGroup G]
 
 -- The value of an element of `C(G, C(G, …, C(G, X)))`, with `m` copies of `G`, at a tuple of `m`
--- elements of `G`, the first coordinate being evaluated first.
-private def evalAt (X : TopRep.{u, u, u} k G) : (m : ℕ) → resolutionX X m → (Fin m → G) → X
-  | 0, a, _ => a
-  | m + 1, f, t => evalAt X m (f (t 0)) (Fin.tail t)
-
-private theorem evalAt_zero (X : TopRep.{u, u, u} k G) (a : resolutionX X 0) (t : Fin 0 → G) :
-    evalAt X 0 a t = a :=
-  rfl
-
-private theorem evalAt_succ (X : TopRep.{u, u, u} k G) (m : ℕ) (f : resolutionX X (m + 1))
-    (t : Fin (m + 1) → G) : evalAt X (m + 1) f t = evalAt X m (f (t 0)) (Fin.tail t) :=
-  rfl
+-- elements of `G`, the first coordinate being evaluated first, as a `k`-linear map.
+private def evalAt (X : TopRep.{u, u, u} k G) :
+    (m : ℕ) → resolutionX X m →ₗ[k] ((Fin m → G) → X)
+  | 0 => LinearMap.pi fun _ => LinearMap.id
+  | m + 1 =>
+    { toFun f t := evalAt X m (f (t 0)) (Fin.tail t)
+      map_add' a b := funext fun t => congrFun (map_add (evalAt X m) (a (t 0)) (b (t 0))) _
+      map_smul' r a := funext fun t => congrFun (map_smul (evalAt X m) r (a (t 0))) _ }
 
 -- Evaluation at all tuples is injective.
 private theorem evalAt_injective (X : TopRep.{u, u, u} k G) :
@@ -80,29 +76,13 @@ private theorem evalAt_injective (X : TopRep.{u, u, u} k G) :
       funext y
       exact congrFun h (Fin.cons x y)
 
-private theorem evalAt_add (X : TopRep.{u, u, u} k G) :
-    ∀ (m : ℕ) (a b : resolutionX X m), evalAt X m (a + b) = evalAt X m a + evalAt X m b
-  | 0, _, _ => rfl
-  | m + 1, a, b => funext fun t => by
-      change evalAt X m (a (t 0) + b (t 0)) (Fin.tail t) = _
-      rw [evalAt_add]
-      rfl
+private theorem evalAt_add (X : TopRep.{u, u, u} k G) (m : ℕ) (a b : resolutionX X m) :
+    evalAt X m (a + b) = evalAt X m a + evalAt X m b :=
+  map_add _ a b
 
-private theorem evalAt_sub (X : TopRep.{u, u, u} k G) :
-    ∀ (m : ℕ) (a b : resolutionX X m), evalAt X m (a - b) = evalAt X m a - evalAt X m b
-  | 0, _, _ => rfl
-  | m + 1, a, b => funext fun t => by
-      change evalAt X m (a (t 0) - b (t 0)) (Fin.tail t) = _
-      rw [evalAt_sub]
-      rfl
-
-private theorem evalAt_smul (X : TopRep.{u, u, u} k G) :
-    ∀ (m : ℕ) (r : k) (a : resolutionX X m), evalAt X m (r • a) = r • evalAt X m a
-  | 0, _, _ => rfl
-  | m + 1, r, a => funext fun t => by
-      change evalAt X m (r • a (t 0)) (Fin.tail t) = _
-      rw [evalAt_smul]
-      rfl
+private theorem evalAt_smul (X : TopRep.{u, u, u} k G) (m : ℕ) (r : k) (a : resolutionX X m) :
+    evalAt X m (r • a) = r • evalAt X m a :=
+  map_smul _ r a
 
 -- Evaluation turns the diagonal action into `(g • c) (t) = g • c (g⁻¹ t)`.
 private theorem evalAt_action (X : TopRep.{u, u, u} k G) :
@@ -135,53 +115,23 @@ private theorem evalAt_resolutionMap {X Y : TopRep.{u, u, u} k G} (f : X ⟶ Y) 
       rfl
 
 -- The differential of the resolution under evaluation: for `c` in `C(G, …, C(G, X))` with
--- `n + 1` copies of `G`, `(d c) (t) = ∑ⱼ (-1)ʲ • c (t with coordinate j deleted)`. The proof
+-- `n` copies of `G`, `(d c) (t) = ∑ⱼ (-1)ʲ • c (t with coordinate j deleted)`. The proof
 -- follows that of `ContinuousCohomology.resolutionFinUncurry_d` in #11834.
 private theorem evalAt_d (X : TopRep.{u, u, u} k G) :
-    ∀ (n : ℕ) (f : resolution'X X n) (x : Fin (n + 2) → G),
-      evalAt X (n + 2) ((d X (n + 1)).hom f) x =
-        ∑ j : Fin (n + 2), (-1 : k) ^ (j : ℕ) • evalAt X (n + 1) f fun i => x (j.succAbove i)
+    ∀ (n : ℕ) (f : resolutionX X n) (x : Fin (n + 1) → G),
+      evalAt X (n + 1) ((d X n).hom f) x =
+        ∑ j : Fin (n + 1), (-1 : k) ^ (j : ℕ) • evalAt X n f fun i => x (j.succAbove i)
   | 0, f, x => by
-      rw [hom_d_succ]
-      change f (x 1) - f (x 0) = _
-      rw [Fin.sum_univ_two]
-      simp only [evalAt, Fin.val_zero, Fin.val_one, pow_zero, pow_one, Fin.zero_succAbove,
-        Fin.one_succAbove_zero]
-      change f (x 1) - f (x 0) = (1 : k) • f (x 1) + (-1 : k) • f (x 0)
-      rw [one_smul k, neg_one_smul k, sub_eq_add_neg]
+      rw [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul]
+      rfl
   | n + 1, f, x => by
-      rw [hom_d_succ]
-      simp only [ContIntertwiningMap.sub_apply, ContRepresentation.coind₁ι_toFun,
-        ContRepresentation.coind₁Map_toFun]
-      rw [evalAt_sub]
-      change evalAt X (n + 2) f (Fin.tail x) -
-          evalAt X (n + 2) ((d X (n + 1)).hom (f (x 0))) (Fin.tail x) = _
-      rw [evalAt_d]
-      have hhead :
-          (-1 : k) ^ ((0 : Fin (n + 3)) : ℕ) •
-              evalAt X (n + 2) f (fun i => x ((0 : Fin (n + 3)).succAbove i)) =
-            evalAt X (n + 2) f (Fin.tail x) := by
-        simp only [Fin.val_zero, pow_zero, one_smul, Fin.zero_succAbove]
-        rfl
-      have hterm (j : Fin (n + 2)) :
-          evalAt X (n + 2) f (fun i => x (j.succ.succAbove i)) =
-            evalAt X (n + 1) (f (x 0)) (fun i => Fin.tail x (j.succAbove i)) := by
-        change evalAt X (n + 1) (f (x (j.succ.succAbove 0)))
-            (Fin.tail fun i => x (j.succ.succAbove i)) = _
-        congr 1
-        funext i
-        exact congrArg x (Fin.succ_succAbove_succ j i)
-      have hsum :
-          -(∑ j : Fin (n + 2), (-1 : k) ^ (j : ℕ) •
-              evalAt X (n + 1) (f (x 0)) (fun i => Fin.tail x (j.succAbove i))) =
-            ∑ j : Fin (n + 2), (-1 : k) ^ (j.succ : ℕ) •
-              evalAt X (n + 2) f (fun i => x (j.succ.succAbove i)) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hterm, Fin.val_succ, pow_succ, mul_neg_one, neg_smul]
-      conv_rhs => rw [Fin.sum_univ_succ]
-      rw [hhead, ← hsum]
-      exact sub_eq_add_neg _ _
+      change evalAt X (n + 1) (f - (d X n).hom (f (x 0))) (Fin.tail x) = _
+      rw [Fin.sum_univ_succ, map_sub, Pi.sub_apply, evalAt_d, sub_eq_add_neg,
+        ← Finset.sum_neg_distrib, Fin.val_zero, pow_zero, one_smul]
+      refine congrArg₂ (· + ·) rfl (Finset.sum_congr rfl fun j _ => ?_)
+      rw [Fin.val_succ, pow_succ, mul_neg_one, neg_smul]
+      refine congrArg (fun t => -((-1 : k) ^ (j : ℕ) • evalAt X n (f (x 0)) t)) (funext fun i => ?_)
+      exact congrArg x (Fin.succ_succAbove_succ j i).symm
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in
 -- `t₀⁻¹ tᵢ` is the `i`-th partial product of the quotients `t_j⁻¹ t_{j+1}`.
@@ -244,51 +194,30 @@ noncomputable def homogeneousCochainsLinearEquiv (X : TopRep.{u, u, u} k G) (n :
     rw [evalAt_ofTuple]
     simp only [Fin.partialProd_zero, Fin.partialProd_right_inv, map_one, one_apply_eq_self]
 
-private theorem homogeneousCochainsLinearEquiv_apply (X : TopRep.{u, u, u} k G) (n : ℕ)
-    (c : (homogeneousCochains X).X n) (g : Fin n → G) :
-    homogeneousCochainsLinearEquiv X n c g = evalAt X (n + 1) c.1 (Fin.partialProd g) :=
-  rfl
-
-private theorem evalAt_homogeneousCochainsLinearEquiv_symm_apply (X : TopRep.{u, u, u} k G)
-    (n : ℕ) (f : (Fin n → G) → X) (t : Fin (n + 1) → G) :
-    evalAt X (n + 1) ((homogeneousCochainsLinearEquiv X n).symm f).1 t =
-      X.ρ (t 0) (f fun j => (t j.castSucc)⁻¹ * t j.succ) :=
-  congrFun (evalAt_ofTuple X (n + 1)
-    fun t => X.ρ (t 0) (f fun j => (t j.castSucc)⁻¹ * t j.succ)) t
-
 -- In degree `0`, a cochain `c` goes to the function on the empty tuple with value `c (1)`.
 theorem homogeneousCochainsLinearEquiv_zero_apply (X : TopRep.{u, u, u} k G)
     (c : (homogeneousCochains X).X 0) (g : Fin 0 → G) :
-    homogeneousCochainsLinearEquiv X 0 c g = c.1 1 := by
-  rw [homogeneousCochainsLinearEquiv_apply, evalAt_succ, evalAt_zero, Fin.partialProd_zero]
+    homogeneousCochainsLinearEquiv X 0 c g = c.1 1 :=
+  congrArg c.1 (Fin.partialProd_zero g)
 
 -- In degree `0`, the inverse sends `f` to the cochain `t₀ ↦ t₀ • f ()`.
 theorem homogeneousCochainsLinearEquiv_zero_symm_apply (X : TopRep.{u, u, u} k G)
     (f : (Fin 0 → G) → X) (t₀ : G) :
-    ((homogeneousCochainsLinearEquiv X 0).symm f).1 t₀ = X.ρ t₀ (f ![]) := by
-  have h := evalAt_homogeneousCochainsLinearEquiv_symm_apply X 0 f ![t₀]
-  rw [evalAt_succ, evalAt_zero] at h
-  exact h.trans (congrArg (X.ρ t₀) (congrArg f (Subsingleton.elim _ _)))
+    ((homogeneousCochainsLinearEquiv X 0).symm f).1 t₀ = X.ρ t₀ (f ![]) :=
+  congrArg (X.ρ t₀) (congrArg f (Subsingleton.elim _ _))
 
 -- In degree `1`, a cochain `c` goes to the function `g ↦ c (1, g₀)`.
 theorem homogeneousCochainsLinearEquiv_one_apply (X : TopRep.{u, u, u} k G)
     (c : (homogeneousCochains X).X 1) (g : Fin 1 → G) :
-    homogeneousCochainsLinearEquiv X 1 c g = c.1 1 (g 0) := by
-  rw [homogeneousCochainsLinearEquiv_apply, evalAt_succ, evalAt_succ, evalAt_zero]
-  simp only [Fin.tail, Fin.partialProd_zero]
-  congr 1
-  exact (Fin.partialProd_succ g 0).trans (by simp)
+    homogeneousCochainsLinearEquiv X 1 c g = c.1 1 (g 0) :=
+  congrArg₂ (fun a b => c.1 a b) (Fin.partialProd_zero g)
+    ((Fin.partialProd_succ g 0).trans (by simp))
 
 -- In degree `1`, the inverse sends `f` to the cochain `(t₀, t₁) ↦ t₀ • f (t₀⁻¹ t₁)`.
 theorem homogeneousCochainsLinearEquiv_one_symm_apply (X : TopRep.{u, u, u} k G)
     (f : (Fin 1 → G) → X) (t₀ t₁ : G) :
-    ((homogeneousCochainsLinearEquiv X 1).symm f).1 t₀ t₁ = X.ρ t₀ (f ![t₀⁻¹ * t₁]) := by
-  have h := evalAt_homogeneousCochainsLinearEquiv_symm_apply X 1 f ![t₀, t₁]
-  rw [evalAt_succ, evalAt_succ, evalAt_zero] at h
-  refine h.trans (congrArg (X.ρ t₀) (congrArg f ?_))
-  funext j
-  rw [Fin.fin_one_eq_zero j]
-  rfl
+    ((homogeneousCochainsLinearEquiv X 1).symm f).1 t₀ t₁ = X.ρ t₀ (f ![t₀⁻¹ * t₁]) :=
+  congrArg (X.ρ t₀) (congrArg f (funext fun j => by rw [Fin.fin_one_eq_zero j]; rfl))
 
 -- In degree `2`, a cochain `c` goes to the function `g ↦ c (1, g₀, g₀ g₁)`.
 theorem homogeneousCochainsLinearEquiv_two_apply (X : TopRep.{u, u, u} k G)
@@ -297,21 +226,16 @@ theorem homogeneousCochainsLinearEquiv_two_apply (X : TopRep.{u, u, u} k G)
   have h1 : Fin.partialProd g 1 = g 0 := (Fin.partialProd_succ g 0).trans (by simp)
   have h2 : Fin.partialProd g 2 = g 0 * g 1 :=
     (Fin.partialProd_succ g 1).trans (congrArg (· * g 1) h1)
-  rw [homogeneousCochainsLinearEquiv_apply, evalAt_succ, evalAt_succ, evalAt_succ, evalAt_zero]
-  simp only [Fin.tail, Fin.partialProd_zero]
-  exact congrArg₂ (fun a b => c.1 1 a b) h1 h2
+  change c.1 (Fin.partialProd g 0) (Fin.partialProd g 1) (Fin.partialProd g 2) = _
+  rw [Fin.partialProd_zero, h1, h2]
 
 -- In degree `2`, the inverse sends `f` to the cochain
 -- `(t₀, t₁, t₂) ↦ t₀ • f (t₀⁻¹ t₁, t₁⁻¹ t₂)`.
 theorem homogeneousCochainsLinearEquiv_two_symm_apply (X : TopRep.{u, u, u} k G)
     (f : (Fin 2 → G) → X) (t₀ t₁ t₂ : G) :
     ((homogeneousCochainsLinearEquiv X 2).symm f).1 t₀ t₁ t₂ =
-      X.ρ t₀ (f ![t₀⁻¹ * t₁, t₁⁻¹ * t₂]) := by
-  have h := evalAt_homogeneousCochainsLinearEquiv_symm_apply X 2 f ![t₀, t₁, t₂]
-  rw [evalAt_succ, evalAt_succ, evalAt_succ, evalAt_zero] at h
-  refine h.trans (congrArg (X.ρ t₀) (congrArg f ?_))
-  funext j
-  fin_cases j <;> rfl
+      X.ρ t₀ (f ![t₀⁻¹ * t₁, t₁⁻¹ * t₂]) :=
+  congrArg (X.ρ t₀) (congrArg f (funext fun j => by fin_cases j <;> rfl))
 
 -- `homogeneousCochainsLinearEquiv` is natural in `X`: for `f : X ⟶ Y`, the cochain map induced by
 -- `f` becomes composition with `f`.
@@ -338,9 +262,8 @@ theorem homogeneousCochainsLinearEquiv_d (X : TopRep.{u, u, u} k G) (n : ℕ)
     homogeneousCochainsLinearEquiv X (n + 1) (((homogeneousCochains X).d n (n + 1)).hom c) =
       inhomogeneousCochains.d X.toRep n (homogeneousCochainsLinearEquiv X n c) := by
   funext g
-  rw [homogeneousCochainsLinearEquiv_apply, homogeneousCochains.d_apply, evalAt_d,
-    Fin.sum_univ_succ, inhomogeneousCochains.d_hom_apply]
-  simp only [homogeneousCochainsLinearEquiv_apply]
+  change evalAt X (n + 2) (((homogeneousCochains X).d n (n + 1)).hom c).1 (Fin.partialProd g) = _
+  rw [homogeneousCochains.d_apply, evalAt_d, Fin.sum_univ_succ, inhomogeneousCochains.d_hom_apply]
   congr 1
   · rw [Fin.val_zero, pow_zero, one_smul]
     change evalAt X (n + 1) c.1 (fun i => Fin.partialProd g (Fin.succAbove 0 i)) =
