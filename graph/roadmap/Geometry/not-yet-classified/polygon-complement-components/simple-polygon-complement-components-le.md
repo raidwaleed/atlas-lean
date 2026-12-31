@@ -8,6 +8,10 @@ if $j=i+1$, that $E_i\cap E_j=\{v_i\}$ if $i=j+1$, and that $E_i\cap E_j=\varnot
 otherwise. Then the subspace $\mathbb R^2\setminus\bigcup_{i=0}^{n-1}E_i$ has at most two
 connected components.
 
+## Proof sketch
+
+In the slab decomposition proof named under *Sources*, rotate the plane (a homeomorphism) so that the vertices have distinct $x$-coordinates. The vertical lines through the vertices cut the complement of the polygon into trapezoids, some of them unbounded or degenerate. Walk once around the polygon and record the trapezoids immediately to the left of the walker; these are the trapezoids labelled *left*. Where the walk turns back at a vertex, the side away from the wedge between the two edges also contains the trapezoid across the vertical line through that vertex, and it is recorded there too. Consecutive trapezoids in this walk are equal or share part of a vertical wall, so the left trapezoids lie in one connected component. Symmetrically, so do the right ones. Every trapezoid is labelled left or right, so the complement has at most two connected components.
+
 ## Sources
 
 - J. Erickson, *Simple Polygons* (2023), §1.2, Lemma ≤2, p. 3.
