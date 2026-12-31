@@ -11,6 +11,7 @@ $$
 ## Depends on
 
 - [Gaussian groups with incidental means](gaussian-group-model.md)
+- [Sum of squares about the mean of one group](sum-of-squares-about-one-group-mean.md)
 - [Chi-square distribution](../../../../distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on

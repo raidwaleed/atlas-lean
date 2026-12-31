@@ -1,12 +1,18 @@
 # Row-wise tensor product of matrices
 
-Let $n,q,a_1,\ldots,a_q$ be positive integers. For each positive integer $m$, write $[m]=\{1,\ldots,m\}$. For $j\in[q]$, let $A_j$ be a real matrix with rows indexed by $[n]$ and columns indexed by $[a_j]$. Their **row-wise tensor product** is the matrix $A=\bigotimes_{j=1}^q{}^{\mathrm{row}} A_j$ with row set $[n]$ and column set $\prod_{j=1}^q[a_j]$ defined by
+Let $I$ be a set, let $J$ be a finite set, and for each $j\in J$ let $C_j$ be a set and $A_j$ a matrix with rows indexed by $I$ and columns indexed by $C_j$. The entries lie in one commutative monoid, written multiplicatively, for instance the real numbers under multiplication. The **row-wise tensor product** of the family $(A_j)_{j\in J}$ is the matrix $A$ with row set $I$ and column set $\prod_{j\in J}C_j$ defined by
 
 $$
-A\bigl(i,(u_1,\ldots,u_q)\bigr)=\prod_{j=1}^q A_j(i,u_j),\qquad i\in[n],\quad (u_1,\ldots,u_q)\in\prod_{j=1}^q[a_j].
+A(i,u)=\prod_{j\in J}A_j(i,u_j),\qquad i\in I,\quad u=(u_j)_{j\in J}\in\prod_{j\in J}C_j.
 $$
 
-In particular, $q=1$ gives the original matrix. For $q=2$, numbering columns in lexicographic order gives column number $a_2(u_1-1)+u_2$ for the tuple $(u_1,u_2)$.
+When $J$ is empty there is one column, the empty tuple, and all its entries are $1$.
+
+See [Lexicographic column numbers of a row-wise tensor product of two matrices](lexicographic-columns-of-a-row-wise-tensor-product.md) for the numbering of the columns when there are two factors.
+
+## Remarks
+
+For positive integers $n,q,a_1,\ldots,a_q$ and real matrices $A_1,\ldots,A_q$, where $A_j$ has $n$ rows and $a_j$ columns, take $I=\{1,\ldots,n\}$, $J=\{1,\ldots,q\}$ and $C_j=\{1,\ldots,a_j\}$. The product is then written $\bigotimes_{j=1}^q{}^{\mathrm{row}} A_j$; it has $n$ rows and $a_1\cdots a_q$ columns. For $q=1$ it is $A_1$, when the column $(u_1)$ is identified with $u_1$. This is not part of the definition.
 
 ## Sources
 
