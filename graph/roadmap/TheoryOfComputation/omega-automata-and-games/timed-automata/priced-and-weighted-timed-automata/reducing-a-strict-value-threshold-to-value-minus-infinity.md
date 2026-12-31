@@ -20,11 +20,13 @@ The right-hand side holds exactly when some strategy of Min has value below $\al
 
 ## Proof depends on
 
-None.
+- [The looping game for a value threshold](looping-game-for-a-value-threshold.md): $\mathcal G'$ is a weighted timed game, and the structure of its plays.
+- [A value below the threshold gives value minus infinity in the looping game](value-below-a-threshold-gives-value-minus-infinity.md): the implication from right to left.
+- [A value at least the threshold stays at least the threshold in the looping game](value-at-least-the-threshold-is-kept-by-the-looping-game.md): the implication from left to right, by contraposition, as $\alpha>-\infty$.
 
 ## Expansion
 
-A good expansion adds a page for the game $\mathcal{G}'$ built from $\mathcal{G}$, a page showing that a strategy of Min with value below $\alpha$ in $\mathcal{G}$ gives plays of arbitrarily low weight in $\mathcal{G}'$, and a page showing that $\mathrm{Val}_{\mathcal{G}}(\ell_0, \mathbf{0}) \ge \alpha$ implies $\mathrm{Val}_{\mathcal{G}'}(\ell_0, \mathbf{0}) \ge \alpha$.
+- Formalize the equivalence.
 
 ## Sources
 
