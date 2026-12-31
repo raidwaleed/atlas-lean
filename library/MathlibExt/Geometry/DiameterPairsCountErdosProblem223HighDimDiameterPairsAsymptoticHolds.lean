@@ -115,16 +115,8 @@ private lemma multipartite_dimension {d k : ℕ} (hk : 2 ≤ k)
   let w : Fin k → EuclideanSpace ℝ (Fin d) := fun i => v i - c i • u i
   have hp : ∀ i, u i ≠ 0 ∧ w i ≠ 0 ∧ ⟪u i, w i⟫ = 0 := by
     intro i
-    obtain ⟨j, hj⟩ : ∃ j : Fin k, j ≠ i := by
-      let z : Fin k := ⟨0, by omega⟩
-      let o : Fin k := ⟨1, by omega⟩
-      by_cases hz : z = i
-      · refine ⟨o, ?_⟩
-        intro h
-        have := congrArg Fin.val (h.trans hz.symm)
-        dsimp [o, z] at this
-        omega
-      · exact ⟨z, hz⟩
+    have := Fin.nontrivial_iff_two_le.mpr hk
+    obtain ⟨j, hj⟩ := exists_ne i
     have hfi : Function.Injective (fun a : Fin 3 => f (i, a)) := by
       intro a b hab
       exact (Prod.mk.inj (hf hab)).2
@@ -165,30 +157,31 @@ private lemma multipartite_dimension {d k : ℕ} (hk : 2 ≤ k)
   have hcard := hq.fintype_card_le_finrank
   simpa [Fintype.card_prod, finrank_euclideanSpace_fin, Nat.mul_comm] using hcard
 
+/-- For any family of $n$ points in $\mathbb{R}^d$, join two indices exactly when their
+points are at distance one. -/
+private def unitGraph {d n : ℕ} (f : Fin n → EuclideanSpace ℝ (Fin d)) : SimpleGraph (Fin n) where
+  Adj i j := dist (f i) (f j) = 1
+  symm := ⟨fun _ _ h => by rwa [dist_comm]⟩
+  loopless := ⟨by intro i h; simp at h⟩
+
 open Classical in
+/-- If an injective family of $n$ points in $\mathbb{R}^d$ has range $A$, the number of ordered
+unit-distance pairs in $A$ is twice the number of edges of the family's unit-distance graph. -/
 private lemma graph_pair_count {d n : ℕ} (A : Finset (EuclideanSpace ℝ (Fin d)))
     (f : Fin n → EuclideanSpace ℝ (Fin d)) (hf : Function.Injective f)
-    (hA : ∀ x, x ∈ A ↔ ∃ i, f i = x) (G : SimpleGraph (Fin n))
-    (hG : ∀ i j, G.Adj i j ↔ dist (f i) (f j) = 1) :
-    (A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card = 2 * G.edgeFinset.card := by
-  rw [G.two_mul_card_edgeFinset]
+    (hA : (A : Set _) = Set.range f) : unitPairCount A = 2 * (unitGraph f).edgeFinset.card := by
+  rw [unitPairCount, SimpleGraph.two_mul_card_edgeFinset]
   symm
-  apply Finset.card_bij (fun p _ => (f p.1, f p.2))
-  · intro p hp
-    have hadj : G.Adj p.1 p.2 := by simpa using hp
-    have hdist := (hG _ _).mp hadj
-    simp only [Finset.mem_filter, Finset.mem_offDiag]
-    exact ⟨⟨(hA _).mpr ⟨p.1, rfl⟩, (hA _).mpr ⟨p.2, rfl⟩,
-      by intro he; rw [he, dist_self] at hdist; norm_num at hdist⟩, hdist⟩
-  · intro p hp q hq he
-    exact Prod.ext (hf (congrArg Prod.fst he)) (hf (congrArg Prod.snd he))
+  have hmem (x) : x ∈ A ↔ ∃ i, f i = x := Set.ext_iff.mp hA x
+  refine Finset.card_nbij (Prod.map f f) ?_ (hf.prodMap hf).injOn ?_
+  · rintro ⟨i, j⟩ hp
+    have hij : (unitGraph f).Adj i j := (Finset.mem_filter.mp hp).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr
+      ⟨(hmem _).mpr ⟨i, rfl⟩, (hmem _).mpr ⟨j, rfl⟩, hf.ne hij.ne⟩, hij⟩
   · rintro ⟨a, b⟩ hp
-    obtain ⟨hp', hd⟩ := Finset.mem_filter.mp hp
-    obtain ⟨ha, hb, hab⟩ := Finset.mem_offDiag.mp hp'
-    obtain ⟨i, rfl⟩ := (hA _).mp ha
-    obtain ⟨j, rfl⟩ := (hA _).mp hb
-    refine ⟨(i, j), ?_, rfl⟩
-    simpa using (hG _ _).mpr hd
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_offDiag, hmem] at hp
+    obtain ⟨⟨⟨i, rfl⟩, ⟨j, rfl⟩, _⟩, hd⟩ := hp
+    exact ⟨(i, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd⟩, rfl⟩
 
 open MathlibExt.Combinatorics.SimpleGraph.ErdosStoneEdges in
 private theorem upper_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
@@ -204,25 +197,17 @@ private theorem upper_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
       (by omega : 1 ≤ d / 2) 3 (show 0 < 2 * ε from mul_pos (by norm_num) hε)] with n hn
   intro A hcard
   subst n
-  let f : Fin A.card → EuclideanSpace ℝ (Fin d) := fun i => A.equivFin.symm i
+  let f : Fin A.card → EuclideanSpace ℝ (Fin d) := Subtype.val ∘ A.equivFin.symm
   have hf : Function.Injective f := Subtype.val_injective.comp A.equivFin.symm.injective
-  have hA : ∀ x, x ∈ A ↔ ∃ i, f i = x := by
-    intro x
-    constructor
-    · intro hx
-      exact ⟨A.equivFin ⟨x, hx⟩, by simp [f]⟩
-    · rintro ⟨i, rfl⟩
-      exact (A.equivFin.symm i).property
-  let G : SimpleGraph (Fin A.card) :=
-    { Adj := fun i j => dist (f i) (f j) = 1
-      symm := ⟨fun _ _ h => by rwa [dist_comm]⟩
-      loopless := ⟨by intro i h; simp at h⟩ }
-  have hcount := graph_pair_count A f hf hA G (fun _ _ => Iff.rfl)
-  rw [hcoef]
+  have hA : (A : Set _) = Set.range f := by
+    unfold f
+    rw [A.equivFin.symm.surjective.range_comp]
+    exact Subtype.range_coe.symm
+  let G := unitGraph f
+  rw [hcoef, ← unitPairCount, graph_pair_count A f hf hA]
   by_contra h
   have hbig : (G.edgeFinset.card : ℝ) ≥
       (1 - 1 / (d / 2 : ℕ) + 2 * ε) * A.card ^ 2 / 2 := by
-    rw [hcount] at h
     push_cast at h
     linarith
   obtain ⟨g⟩ := hn hbig
@@ -296,18 +281,7 @@ private lemma circlePoint_second (d p : ℕ) (hd : 2 * p ≤ d) (i : Fin p) (t :
     have := (Prod.mk.inj (planeCoord_injective d p hd h)).2
     norm_num at this
   simp [circlePoint, hne]
-private lemma circlePoint_inj (d p : ℕ) (hd : 2 * p ≤ d) (i j : Fin p) (t s : ℝ)
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) (hs0 : 0 ≤ s) (hs1 : s ≤ 1 / 2)
-    (he : circlePoint d p hd i t = circlePoint d p hd j s) : i = j ∧ t = s := by
-  have hij : i = j := by
-    by_contra hij
-    have hdist := (circlePoint_dist d p hd i j t s ht0 ht1 hs0 hs1).2 hij
-    rw [he, dist_self] at hdist
-    norm_num at hdist
-  subst j
-  refine ⟨rfl, ?_⟩
-  have h := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x (planeCoord d p hd i 1)) he
-  simpa only [circlePoint_second] using h
+
 private lemma residue_fiber_card (n p a : ℕ) (hp : 0 < p) :
     ((Finset.univ : Finset (Fin n)).filter (fun j => j.val % p = a % p)).card ≤ n / p + 1 := by
   classical
@@ -321,18 +295,13 @@ private lemma residue_degree_bound (n p : ℕ) (hp : 0 < p) (G : SimpleGraph (Fi
     [DecidableRel G.Adj] (hG : ∀ i j, i.val % p ≠ j.val % p → G.Adj i j) (i : Fin n) :
     n ≤ G.degree i + (n / p + 1) := by
   classical
-  have hcard := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n))) (fun j => j.val % p = i.val % p)
-  have hsame := residue_fiber_card n p i.val hp
-  have hdiff : ((Finset.univ : Finset (Fin n)).filter
-      (fun j => ¬j.val % p = i.val % p)).card ≤ G.degree i := by
-    rw [← G.card_neighborFinset_eq_degree, G.neighborFinset_eq_filter]
-    apply Finset.card_le_card
-    intro j hj
-    have h := (Finset.mem_filter.mp hj).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hG i j (fun he => h he.symm)⟩
-  simp only [Finset.card_univ, Fintype.card_fin] at hcard
-  omega
+  rw [← G.card_neighborFinset_eq_degree, G.neighborFinset_eq_filter]
+  have hcard := Finset.card_filter_add_card_filter_not (s := Finset.univ) (G.Adj i)
+  rw [Finset.card_univ, Fintype.card_fin] at hcard
+  refine hcard.ge.trans (add_le_add le_rfl ?_)
+  refine le_trans (Finset.card_le_card ?_) (residue_fiber_card n p i.val hp)
+  exact Finset.monotone_filter_right _ fun j _ hj => not_ne_iff.mp fun h => hj (hG i j h.symm)
+
 private theorem lower_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∃ A : Finset (EuclideanSpace ℝ (Fin d)), A.card = n ∧
       Metric.diam (A : Set (EuclideanSpace ℝ (Fin d))) = 1 ∧
@@ -356,58 +325,47 @@ private theorem lower_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
     push_cast
     linarith
   let f : Fin n → EuclideanSpace ℝ (Fin d) := fun j => circlePoint d p hpd (part j) (t j)
+  have hdist (i j : Fin n) : dist (f i) (f j) ≤ 1 ∧
+      (part i ≠ part j → dist (f i) (f j) = 1) :=
+    circlePoint_dist d p hpd (part i) (part j) (t i) (t j)
+      (ht i).1 (ht i).2 (ht j).1 (ht j).2
   have hf : Function.Injective f := by
     intro i j he
-    have hij := (circlePoint_inj d p hpd (part i) (part j) (t i) (t j)
-      (ht i).1 (ht i).2 (ht j).1 (ht j).2 he).2
-    have hval : (i.val : ℝ) = j.val := by
-      apply (div_left_inj₀ hden.ne').mp
-      exact hij
+    have hij : part i = part j := by
+      by_contra h
+      simpa [he] using (hdist i j).2 h
+    have htij := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x (planeCoord d p hpd (part j) 1)) he
+    simp only [f, hij, circlePoint_second] at htij
+    have hval : (i.val : ℝ) = j.val := (div_left_inj₀ hden.ne').mp htij
     exact Fin.ext (by exact_mod_cast hval)
   let A := Finset.univ.image f
-  have hA : ∀ x, x ∈ A ↔ ∃ i, f i = x := by
-    intro x
-    simp [A]
+  have hA : (A : Set _) = Set.range f := by simp [A]
   have hcountA : A.card = n := by rw [Finset.card_image_of_injective _ hf]; simp
-  have hdist : ∀ i j, dist (f i) (f j) ≤ 1 ∧
-      (i.val % p ≠ j.val % p → dist (f i) (f j) = 1) := by
-    intro i j
-    have h := circlePoint_dist d p hpd (part i) (part j) (t i) (t j)
-      (ht i).1 (ht i).2 (ht j).1 (ht j).2
-    refine ⟨h.1, fun hij => h.2 ?_⟩
-    exact fun he => hij (congrArg Fin.val he)
   have hdiam_le : Metric.diam (A : Set (EuclideanSpace ℝ (Fin d))) ≤ 1 := by
+    rw [hA]
     apply Metric.diam_le_of_forall_dist_le (by norm_num)
-    intro x hx y hy
-    obtain ⟨i, rfl⟩ := (hA x).mp hx
-    obtain ⟨j, rfl⟩ := (hA y).mp hy
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact (hdist i j).1
   let z : Fin n := ⟨0, by omega⟩
   let o : Fin n := ⟨1, by omega⟩
   have hzo : dist (f z) (f o) = 1 := (hdist z o).2 (by
-    dsimp [z, o]
-    rw [Nat.mod_eq_of_lt (by omega : 1 < p)]
-    omega)
+    simp [part, z, o, Nat.mod_eq_of_lt (show 1 < p from hp)])
   have hdiam : Metric.diam (A : Set (EuclideanSpace ℝ (Fin d))) = 1 := by
     apply le_antisymm hdiam_le
-    rw [← hzo]
-    exact Metric.dist_le_diam_of_mem A.finite_toSet.isBounded
-      ((hA _).mpr ⟨z, rfl⟩) ((hA _).mpr ⟨o, rfl⟩)
-  let G : SimpleGraph (Fin n) :=
-    { Adj := fun i j => dist (f i) (f j) = 1
-      symm := ⟨fun _ _ h => by rwa [dist_comm]⟩
-      loopless := ⟨by intro i h; simp at h⟩ }
-  have hcount := graph_pair_count A f hf hA G (fun _ _ => Iff.rfl)
+    rw [← hzo, hA]
+    exact Metric.dist_le_diam_of_mem (Set.finite_range f).isBounded
+      (Set.mem_range_self z) (Set.mem_range_self o)
+  let G := unitGraph f
   have hdegrees : n * n ≤ 2 * G.edgeFinset.card + n * (n / p + 1) := by
     have h := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin n)))
       (f := fun _ => n) (g := fun i => G.degree i + (n / p + 1))
-      (fun i _ => residue_degree_bound n p hp0 G (fun i j hij => (hdist i j).2 hij) i)
+      (fun i _ => residue_degree_bound n p hp0 G
+        (fun i j hij => (hdist i j).2 (fun he => hij (congrArg Fin.val he))) i)
     simpa only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, Nat.cast_id, Nat.mul_add, Nat.mul_one,
       G.sum_degrees_eq_twice_card_edges] using h
-  have hreal : (n : ℝ) ^ 2 ≤
-      ((A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card : ℝ) + n * ((n / p : ℕ) + 1) := by
-    rw [hcount, sq]
+  have hreal : (n : ℝ) ^ 2 ≤ (unitPairCount A : ℝ) + n * ((n / p : ℕ) + 1) := by
+    rw [graph_pair_count A f hf hA, sq]
     exact_mod_cast hdegrees
   have hdiv : ((n / p : ℕ) : ℝ) ≤ (n : ℝ) / p := Nat.cast_div_le
   have hεn : 1 ≤ 2 * ε * n := by
@@ -419,16 +377,10 @@ private theorem lower_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
     change 2 * (((p : ℝ) - 1) / (2 * p) - ε) = 1 - 1 / p - 2 * ε
     field_simp [hpR.ne']
   refine ⟨A, hcountA, hdiam, ?_⟩
-  rw [hcoef]
+  rw [hcoef, ← unitPairCount]
   have hnn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  have hbound : n * ((n / p : ℕ) + 1 : ℝ) ≤ n * ((n : ℝ) / p + 1) :=
-    mul_le_mul_of_nonneg_left (by linarith [hdiv]) hnn
-  have hstep : (n : ℝ) ^ 2 ≤
-      ((A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card : ℝ) + n * ((n : ℝ) / p + 1) :=
-    by linarith [hreal, hbound]
-  have hεn2 : (n : ℝ) ≤ 2 * ε * n ^ 2 := by nlinarith
-  have hid : n * ((n : ℝ) / p) = (1 / (p : ℝ)) * n ^ 2 := by ring
-  nlinarith
+  rw [div_eq_mul_inv] at hdiv ⊢
+  linarith only [hreal, mul_le_mul_of_nonneg_left hdiv hnn, mul_le_mul_of_nonneg_left hεn hnn]
 
 /-- **Erdős problem 223 in dimension $d \ge 4$.** This result proves the proposition stated as
 [Erdős problem 223 in dimension $d \ge 4$: asymptotic count](high-dim-diameter-pairs-asymptotic.md).
