@@ -14,9 +14,9 @@ public import MathlibExt.AlgebraicGeometry.CoherentEuler.Mix
 
 * `isIso_projMap`: for a morphism of schemes `π : Z ⟶ X`, a line bundle `L` on `X` and a sheaf of
   modules `M` on `Z`, the projection map `L ⊗ π_* M ⟶ π_* (π^* L ⊗ M)` is an isomorphism.
-* `mix_pushforward`: for a closed immersion `π` of schemes over a field, the mixed difference of a
-  quasi-coherent sheaf on `Z` in the restrictions of line bundles on `X` is the mixed difference of
-  its direct image.
+* `mix_pushforward`: for an affine morphism `π` of schemes over a field, the mixed difference of a
+  quasi-coherent sheaf on `Z` in the pullbacks of line bundles on `X` is the mixed difference of its
+  direct image.
 -/
 
 set_option autoImplicit false
@@ -267,8 +267,16 @@ theorem isIso_projMap (hL : IsLineBundle L) : IsIso (projMap π L M) := by
     exact ⟨W ⊓ U, inf_le_left, ⟨hx, hxU⟩, t, ht⟩
   exact isIso_of_mono_of_epi _
 
--- The mixed difference on a closed subscheme is the mixed difference of the direct image.
-theorem mix_pushforward {K : Type u} [Field K] (f : X ⟶ Spec (.of K)) [IsClosedImmersion π]
+/-- **Projection formula for mixed differences.** Let `π : Z ⟶ X` be an affine morphism of schemes
+over a field, for instance a closed immersion or a finite morphism. Let `L₁, …, L_d` be line bundles
+on `X` and `M` a quasi-coherent sheaf on `Z` (`IsQC`). The mixed difference of Euler characteristics
+(`mix`) of `M` in the pullbacks `π^* L₁, …, π^* L_d` is the mixed difference of the direct image
+`π_* M` in `L₁, …, L_d`.
+
+The schemes need not be proper and `M` need not be coherent. The Euler characteristics are therefore
+taken with the conventions of `chi`: a cohomology space of infinite dimension counts as zero, and
+the sum is zero if infinitely many of its terms are nonzero. -/
+theorem mix_pushforward {K : Type u} [Field K] (f : X ⟶ Spec (.of K)) [IsAffineHom π]
     (d : ℕ) (L : Fin d → X.Modules) (hL : ∀ j, IsLineBundle (L j)) (hM : IsQC M) :
     mix (π ≫ f) d (fun j ↦ (Scheme.Modules.pullback π).obj (L j)) M =
       mix f d L ((Scheme.Modules.pushforward π).obj M) := by
