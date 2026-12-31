@@ -21,3 +21,5 @@ Mathematics Subject Classification (MSC2020): 15A78.
 - [Universal property of indexed tensor products](universal-property-of-indexed-tensor-products/README.md)
 - [Symmetric powers](symmetric-powers/README.md)
 - [Interchanging homogeneous tensor factors](interchanging-homogeneous-tensor-factors/README.md)
+- [Tensor, symmetric and divided power algebras: core results](tensor-symmetric-and-divided-power-core-results.md)
+- [The shuffle product and deconcatenation make the direct sum of the tensor powers of a module a commutative Hopf algebra](shuffle-hopf-algebra-of-a-module.md)

@@ -15,3 +15,5 @@ Over the rationals, the pattern is that of $x^n/n!$: multiplying two such expres
 ## Statements
 
 - [Generators and relations for the divided power algebra (`DividedPowerAlgebra`)](generators-and-relations-for-the-divided-power-a.md)
+- [A basis of a module gives a basis of its divided power algebra](basis-of-the-divided-power-algebra.md)
+- [The divided power algebra of the dual of a finite free module $M$ is the graded dual of the symmetric algebra of $M$](graded-duality-with-the-symmetric-algebra.md)
