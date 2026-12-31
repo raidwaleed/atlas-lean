@@ -10,7 +10,8 @@ Models coupling the genetics and demography of small or fragmented populations: 
 - [Allelic richness of a frequency vector](allelic-richness.md)
 - [Retention of a specified allele](retention-of-a-specified-allele.md)
 - [Four diversity comparisons with 600 gene copies](diversity-comparisons-with-600-gene-copies.md)
-- [Heterozygosity, allelic richness and rare-allele retention are distinct summaries](non-determination-of-diversity-summaries.md)
+- [Retention is incomparable with richness and heterozygosity](retention-is-incomparable-with-richness-and-heterozygosity.md)
+- [No ordered pair of these three diversity summaries determines the other](no-ordered-pair-of-these-three-diversity-summaries-determines-the-other.md)
 - [A heterozygosity-retention threshold depends on loss tolerance and horizon](model-dependent-population-size-requirements.md)
 
 - [Genetic rescue](genetic-rescue.md)
