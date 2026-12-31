@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Separable algebras and separability idempotents
-2. Separable algebras over a field are the algebras that stay semisimple after every field extension
-3. Double centraliser theorem for simple subalgebras of a central simple algebra
-4. Reduced norm and reduced trace of a central simple algebra
-5. Azumaya algebras over a commutative ring and their equivalent definitions
-6. Correspondence between ideals of an Azumaya algebra and ideals of its centre
-7. Rosenberg–Zelinsky exact sequence from the automorphisms of an Azumaya algebra to the Picard group
-8. Quaternion algebras are classified by their norm forms
-9. Linked quaternion algebras and Albert's biquaternion theorem
+- Separable algebras and separability idempotents: [Separable algebras over a commutative ring and separability idempotents](separability-idempotents.md)
+- Double centraliser theorem for simple subalgebras of a central simple algebra: [Double centraliser theorem for simple subalgebras of a central simple algebra](double-centraliser-theorem.md), for algebras of finite dimension
+- Correspondence between ideals of an Azumaya algebra and ideals of its centre: [Two-sided ideals of an Azumaya algebra over a commutative ring](ideals-of-an-azumaya-algebra.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Separable algebras over a field are the algebras that stay semisimple after every field extension
+2. Reduced norm and reduced trace of a central simple algebra
+3. Azumaya algebras over a commutative ring and their equivalent definitions; a part, a special case or a related result is on [Cohomological and Azumaya Brauer groups of a scheme](../../../../../NumberTheory/arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/cohomological-brauer-group-of-a-scheme.md)
+4. Rosenberg–Zelinsky exact sequence from the automorphisms of an Azumaya algebra to the Picard group
+5. Quaternion algebras are classified by their norm forms; a part, a special case or a related result is on [The reduced norm detects splitting and isomorphism of quaternion algebras in characteristic two](../../../splitting-of-quaternion-algebras/characteristic-two-quaternion-norm-forms.md)
+6. Linked quaternion algebras and Albert's biquaternion theorem
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
