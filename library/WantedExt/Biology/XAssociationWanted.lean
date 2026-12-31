@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.AssociationTests.XAssociation
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
-public import WantedExt.Biology.EffectiveSampleSizeWanted
+public import Domains.Biology.EffectiveSampleSize
 
 /-!
 # X-chromosome association tests with and without a sex interaction
