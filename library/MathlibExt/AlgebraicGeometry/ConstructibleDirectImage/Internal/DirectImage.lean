@@ -84,11 +84,6 @@ section Target
 variable [IsSeparated X.hom] [IsSeparated Y.hom] [LocallyOfFiniteType X.hom]
   [LocallyOfFiniteType Y.hom] (f : X ⟶ Y) {V : Y.left.Opens} (hV : IsAffineOpen V)
 
-/- The complex points of a cell in an affine chart. -/
-private def cellPts (η : V) (g : Γ(Y.left, V)) : Set (space Y) :=
-  {y | ∃ hy : y ∈ opensPts V, affineChart hV ⟨y, hy⟩ ∈
-    ComplexPts.cell (hV.primeIdealOf η).asIdeal g}
-
 /- The inverse of an affine chart, as a map to all complex points. -/
 private def chartInv (z : ComplexPts Γ(Y.left, V)) : space Y := ((affineChart hV).symm z).1
 
@@ -97,28 +92,15 @@ private theorem isEmbedding_chartInv : IsEmbedding (chartInv hV) :=
   IsEmbedding.subtypeVal.comp (affineChart hV).symm.isEmbedding
 
 omit [IsSeparated Y.hom] [LocallyOfFiniteType Y.hom] in
-private theorem image_chartInv_cell (η : V) (g : Γ(Y.left, V)) :
-    chartInv hV '' ComplexPts.cell (hV.primeIdealOf η).asIdeal g = cellPts hV η g := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨((affineChart hV).symm z).2, ?_⟩
-    change affineChart hV ((affineChart hV).symm z) ∈ _
-    rwa [Homeomorph.apply_symm_apply]
-  · rintro ⟨hy, hz⟩
-    refine ⟨_, hz, ?_⟩
-    change ((affineChart hV).symm (affineChart hV ⟨y, hy⟩)).1 = y
-    rw [Homeomorph.symm_apply_apply]
+/-- For an affine open `V` of `Y` and a complex point `y` in `V`, the inverse chart sends
+its chart coordinates back to `y` as a complex point of `Y`. -/
+private theorem chartInv_affineChart (y : opensPts V) :
+    chartInv hV (affineChart hV y) = y.1 :=
+  congrArg Subtype.val ((affineChart hV).symm_apply_apply y)
 
-omit [IsSeparated Y.hom] [LocallyOfFiniteType Y.hom] in
-private theorem cellPts_mul_subset_left (η : V) (g h : Γ(Y.left, V)) :
-    cellPts hV η (g * h) ⊆ cellPts hV η g :=
-  fun _ ⟨hy, hz⟩ ↦ ⟨hy, ComplexPts.cell_mul_subset_left _ g h hz⟩
-
-omit [IsSeparated Y.hom] [LocallyOfFiniteType Y.hom] in
-private theorem cellPts_mul_subset_right (η : V) (g h : Γ(Y.left, V)) :
-    cellPts hV η (g * h) ⊆ cellPts hV η h :=
-  fun _ ⟨hy, hz⟩ ↦ ⟨hy, ComplexPts.cell_mul_subset_right _ g h hz⟩
+/- The complex points of a cell in an affine chart. -/
+private def cellPts (η : V) (g : Γ(Y.left, V)) : Set (space Y) :=
+  chartInv hV '' ComplexPts.cell (hV.primeIdealOf η).asIdeal g
 
 /- Generic constructibility over an affine open `V` of the direct image of the sections of `Γ`
 supported in an open set. -/
@@ -151,20 +133,15 @@ private theorem genConstOver_affine {c : ℤ} (h : StratConst Γ c) {U : X.left.
     have hp : spaceMap f p.1 ∈ opensPts V :=
       (ComplexPoints.map_mem_iff f.left f.w p.1 V).mpr (ComplexPoints.Mem.mono hUV p.2)
     change chartInv hV (ComplexPts.comap (appLEAlgHom f V U hUV) (affineChart hU p)) = _
-    rw [← affineChart_map f hV hU hUV p hp]
-    change ((affineChart hV).symm (affineChart hV ⟨spaceMap f p.1, hp⟩)).1 = _
-    rw [Homeomorph.symm_apply_apply]
-  have hchart (y : space Y) (hy : y ∈ opensPts V) :
-      chartInv hV (affineChart hV ⟨y, hy⟩) = y := by
-    change ((affineChart hV).symm (affineChart hV ⟨y, hy⟩)).1 = y
-    rw [Homeomorph.symm_apply_apply]
+    rw [← affineChart_map f hV hU hUV p hp, chartInv_affineChart]
   refine ⟨c + 2 * (s.card : ℕ), fun y hy ↦ ?_, fun η ↦ ?_⟩
   · have := SoftComplex.vanishAt_map_apply _ hι (key.vanishAt (affineChart hV ⟨y, hy⟩))
-    rwa [e, hchart] at this
+    rwa [e, chartInv_affineChart] at this
   · obtain ⟨g, hg, hl⟩ := key.locConst _ (hV.primeIdealOf η).isPrime
-    refine ⟨g, hg, fun y ⟨hy, hz⟩ ↦ ?_⟩
-    have := (hl _ hz).map hι
-    rwa [e, hchart, image_chartInv_cell] at this
+    refine ⟨g, hg, ?_⟩
+    rintro _ ⟨z, hz, rfl⟩
+    rw [← e]
+    exact (hl z hz).map hι
 
 omit [IsSeparated X.hom] [LocallyOfFiniteType X.hom] [LocallyOfFiniteType Y.hom] in
 private theorem genConstOver_empty : GenConstOver f hV Γ ∅ := by
@@ -189,13 +166,14 @@ private theorem genConstOver_union {O₁ O₂ : Set (space X)} (hO₁ : IsOpen O
     obtain ⟨g₂, hg₂, l₂⟩ := l₂ η
     obtain ⟨g, hg, l⟩ := l η
     have hprime := (hV.primeIdealOf η).isPrime
-    refine ⟨g₁ * g₂ * g, fun hm ↦ ((hprime.mem_or_mem hm).elim
-      (fun hm ↦ (hprime.mem_or_mem hm).elim hg₁ hg₂) hg), fun y hy ↦ ?_⟩
+    refine ⟨g₁ * g₂ * g, hprime.mul_notMem (hprime.mul_notMem hg₁ hg₂) hg, fun y hy ↦ ?_⟩
+    have s₁₂ := ComplexPts.cell_mul_subset_left (hV.primeIdealOf η).asIdeal (g₁ * g₂) g
     have s₁ : cellPts hV η (g₁ * g₂ * g) ⊆ cellPts hV η g₁ :=
-      (cellPts_mul_subset_left hV η _ _).trans (cellPts_mul_subset_left hV η _ _)
+      image_mono (s₁₂.trans (ComplexPts.cell_mul_subset_left _ _ _))
     have s₂ : cellPts hV η (g₁ * g₂ * g) ⊆ cellPts hV η g₂ :=
-      (cellPts_mul_subset_left hV η _ _).trans (cellPts_mul_subset_right hV η _ _)
-    have s₃ : cellPts hV η (g₁ * g₂ * g) ⊆ cellPts hV η g := cellPts_mul_subset_right hV η _ _
+      image_mono (s₁₂.trans (ComplexPts.cell_mul_subset_right _ _ _))
+    have s₃ : cellPts hV η (g₁ * g₂ * g) ⊆ cellPts hV η g :=
+      image_mono (ComplexPts.cell_mul_subset_right _ _ _)
     exact Γ.locConst_map_restrict_union _ hO₁ hO₂ ((l₁ y (s₁ hy)).mono s₁)
       ((l₂ y (s₂ hy)).mono s₂) ((l y (s₃ hy)).mono s₃)
 
@@ -212,15 +190,12 @@ private theorem genConstOver_iUnion {c : ℤ} (h : StratConst Γ c) :
     rw [iUnion_of_empty]
     exact genConstOver_empty f hV
   | n + 1, U, hU, hUV => by
-    have e : (⋃ i, opensPts (U i)) = opensPts (U 0) ∪ ⋃ i : Fin n, opensPts (U i.succ) := by
-      ext p
-      simp only [mem_iUnion, mem_union, Fin.exists_fin_succ]
-    rw [e]
+    rw [iUnion_fin_add_one_eq_iUnion_succ]
     refine genConstOver_union f hV (isOpen_opensPts _)
       (isOpen_iUnion fun i ↦ isOpen_opensPts _) (genConstOver_affine f hV h (hU 0) (hUV 0))
       (genConstOver_iUnion h n _ (fun i ↦ hU i.succ) fun i ↦ hUV i.succ) ?_
     rw [inter_iUnion]
-    simp only [← opensPts_inf]
+    simp only [Function.comp_apply, ← opensPts_inf]
     exact genConstOver_iUnion h n _ (fun i ↦ isAffineOpen_inf X (hU 0) (hU i.succ))
       fun i ↦ inf_le_left.trans (hUV 0)
 
@@ -233,33 +208,27 @@ private theorem exists_locConst_over_affine [QuasiCompact f.left] {c : ℤ} (h :
     (f.left.isCompact_preimage hV.isCompact)
   have := hs.to_subtype
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin s
-  have hle (i : Fin n) : (e.symm i).1.1 ≤ f.left ⁻¹ᵁ V := by
-    rw [hcov]
-    exact le_iSup₂ (f := fun (U : X.left.affineOpens) (_ : U ∈ s) ↦ U.1) (e.symm i).1 (e.symm i).2
+  have hcover : f.left ⁻¹ᵁ V = ⨆ i, (e.symm i).1.1 := by
+    rw [e.symm.surjective.iSup_comp (fun U : s ↦ U.1.1), iSup_subtype]
+    exact hcov
+  have hle (i : Fin n) : (e.symm i).1.1 ≤ f.left ⁻¹ᵁ V :=
+    (le_iSup (fun i ↦ (e.symm i).1.1) i).trans hcover.ge
   have hU : (⋃ i, opensPts (e.symm i).1.1) = spaceMap f ⁻¹' opensPts V := by
     ext p
-    have h1 : p ∈ spaceMap f ⁻¹' opensPts V ↔
-        ComplexPoints.schemePoint (y := X.hom) p ∈ f.left ⁻¹ᵁ V :=
-      ((ComplexPoints.map_mem_iff f.left f.w p V).trans
-        (ComplexPoints.schemePoint_mem_iff (y := X.hom) p _).symm)
-    rw [h1]
-    constructor
-    · intro hp
-      obtain ⟨i, hi⟩ := mem_iUnion.mp hp
-      exact hle i (mem_opensPts.mp hi)
-    · intro hp
-      rw [hcov, TopologicalSpace.Opens.mem_iSup] at hp
-      obtain ⟨U, hp⟩ := hp
-      obtain ⟨hU, hp⟩ := TopologicalSpace.Opens.mem_iSup.mp hp
-      refine mem_iUnion.mpr ⟨e ⟨U, hU⟩, mem_opensPts.mpr ?_⟩
-      rwa [Equiv.symm_apply_apply]
+    change _ ↔ p ∈ opensPts (f.left ⁻¹ᵁ V)
+    rw [hcover, mem_iUnion]
+    exact (exists_congr fun _ ↦ mem_opensPts).trans
+      (TopologicalSpace.Opens.mem_iSup.symm.trans mem_opensPts.symm)
   obtain ⟨c', hv, hl⟩ := genConstOver_iUnion f hV h n (fun i ↦ (e.symm i).1.1)
     (fun i ↦ (e.symm i).1.2) hle
   rw [hU] at hv hl
   refine ⟨c', fun y hy ↦ Γ.vanishAt_map_of_restrict _ (isOpen_opensPts V) hy (hv y hy),
     fun η ↦ ?_⟩
   obtain ⟨g, hg, hl⟩ := hl η
-  exact ⟨g, hg, fun y hy ↦ Γ.locConst_map_of_restrict _ (isOpen_opensPts V) hy.1 (hl y hy)⟩
+  refine ⟨g, hg, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  exact Γ.locConst_map_of_restrict _ (isOpen_opensPts V) ((affineChart hV).symm z).2
+    (hl _ (mem_image_of_mem _ hz))
 
 /-- Let `f : X ⟶ Y` be a quasi-compact morphism of separated schemes locally of finite type over
 `ℂ`, with `Y` quasi-compact. If `Γ` satisfies `StratConst`, then so does its direct image with
@@ -275,10 +244,7 @@ public theorem StratConst.map [QuasiCompact Y.hom] [QuasiCompact f.left] {c : �
   obtain ⟨c', hc'⟩ := (hs.image cV).bddAbove
   have hmem (η : Y.left) : ∃ V ∈ s, η ∈ V.1 := by
     have hη : η ∈ (⊤ : Y.left.Opens) := trivial
-    rw [hcov, TopologicalSpace.Opens.mem_iSup] at hη
-    obtain ⟨V, hη⟩ := hη
-    obtain ⟨hV, hη⟩ := TopologicalSpace.Opens.mem_iSup.mp hη
-    exact ⟨V, hV, hη⟩
+    simpa only [hcov, TopologicalSpace.Opens.mem_iSup, exists_prop] using hη
   refine ⟨c', fun y ↦ ?_, fun η ↦ ?_⟩
   · obtain ⟨V, hV, hyV⟩ := hmem (ComplexPoints.schemePoint (y := Y.hom) y)
     exact (hv V y (mem_opensPts.mpr hyV)).mono (hc' (mem_image_of_mem _ hV))
@@ -288,8 +254,8 @@ public theorem StratConst.map [QuasiCompact Y.hom] [QuasiCompact f.left] {c : �
         cellPts V.2 ⟨η, hηV⟩ g := by
       rintro y ⟨hy, hyg⟩
       have hyV : y ∈ opensPts V.1 := mem_opensPts.mpr (Y.left.basicOpen_le g hyg)
-      exact ⟨hyV, affineChart_mem_cell V.2 ⟨η, hηV⟩ g ⟨y, hyV⟩
-        (specializes_iff_mem_closure.mpr hy) hyg⟩
+      exact ⟨_, affineChart_mem_cell V.2 ⟨η, hηV⟩ g ⟨y, hyV⟩
+        (specializes_iff_mem_closure.mpr hy) hyg, chartInv_affineChart V.2 ⟨y, hyV⟩⟩
     refine ⟨_, isClosed_closure.isLocallyClosed.inter (Y.left.basicOpen g).isOpen.isLocallyClosed,
       ⟨subset_closure rfl, (V.2.mem_basicOpen_iff_notMem_primeIdealOf ⟨η, hηV⟩ g).mpr hg⟩,
       fun y hy ↦ (hl y (hsub hy)).mono hsub⟩
