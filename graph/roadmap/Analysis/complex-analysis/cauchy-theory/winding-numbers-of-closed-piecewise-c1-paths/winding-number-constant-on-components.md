@@ -1,15 +1,18 @@
 # Winding number is constant on complementary components
 
-Let $\gamma:[a,b]\to\mathbb C$, with $a<b$, be a closed piecewise-$C^1$ path, so $\gamma(a)=\gamma(b)$. Assume its derivative on each smooth piece is nonzero, including the one-sided values at the endpoints of that piece. Write $K=\gamma([a,b])$. The winding number $n(\gamma;z)=(2\pi i)^{-1}\int_\gamma (\zeta-z)^{-1}\,d\zeta$, defined for $z\notin K$, is constant on each connected component of $\mathbb C\setminus K$.
+Let $\gamma:[0,1]\to\mathbb C$ be a closed path, that is, continuous with $\gamma(0)=\gamma(1)$. Suppose it is piecewise $C^1$: some subdivision $0=p_0\le p_1\le\cdots\le p_n=1$ makes $\gamma$ continuously differentiable on each closed piece $[p_{k-1},p_k]$, with one-sided derivatives at the ends of the piece. The derivative may vanish. Write $K=\gamma([0,1])$. For $z\notin K$ the winding number is
 
-## Depends on
+$$
+n(\gamma;z)=\frac1{2\pi i}\int_\gamma\frac{d\zeta}{\zeta-z}=\frac1{2\pi i}\int_0^1\frac{\gamma'(t)}{\gamma(t)-z}\,dt.
+$$
 
-- [Piecewise smooth path in the complex plane](../contour-integrals-and-antiderivatives/piecewise-smooth-plane-path.md)
-- [Complex integral along a piecewise smooth path](../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md)
+The finitely many times at which $\gamma'$ may not exist do not change the last integral.
 
-## Proof depends on
+The winding number is constant on every connected subset of $\mathbb C\setminus K$. In particular, it is constant on each connected component of $\mathbb C\setminus K$.
 
-None.
+## Remarks
+
+For a closed piecewise $C^1$ path $\gamma:[a,b]\to\mathbb C$ with $a\lt b$, the affine change of parameter from $[0,1]$ to $[a,b]$ changes neither the image nor the winding numbers, so the same conclusion holds. This is not part of the formal statement.
 
 ## Sources
 
