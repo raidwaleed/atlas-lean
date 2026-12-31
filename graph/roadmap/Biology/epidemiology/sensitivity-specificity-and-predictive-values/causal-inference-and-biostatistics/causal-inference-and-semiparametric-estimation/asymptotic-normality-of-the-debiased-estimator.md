@@ -10,7 +10,7 @@ Let $(\mu_t, \beta_t) = \big(n^{-1}\sum_i Y_i(t),\ (X^\top X)^{-1}X^\top Y(t)\bi
 
 $$\sigma_n^2 = n_1^{-1}\sum_{i=1}^n e_i^2(1) + n_0^{-1}\sum_{i=1}^n e_i^2(0) - n^{-1}\sum_{i=1}^n\{e_i(1) - e_i(0)\}^2 .$$
 
-**Assumptions.** (A1) $n/n_1 = O(1)$, $n/n_0 = O(1)$; (A2) $\kappa\log p = o(1)$; (A3) the correlation of $e(1)$ and $e(0)$ exceeds $-1+\eta$ for a fixed $\eta > 0$; (A4) $E_\infty^2/(nE_2) = o(1)$, where $E_2 = n^{-1}\max\{\|e(0)\|_2^2, \|e(1)\|_2^2\}$ and $E_\infty = \max\{\|e(0)\|_\infty, \|e(1)\|_\infty\}$.
+**Assumptions.** (A1) $n/n_1 = O(1)$, $n/n_0 = O(1)$, so both arms are nonempty; (A2) $\kappa\log p = o(1)$, with $p \ge 2$, as the source's derivation of $\kappa = o(1)$ in display (17) uses; (A3) both residual vectors $e(1)$ and $e(0)$ are nonzero, as their correlation requires, and that correlation exceeds $-1+\eta$ for a fixed $\eta > 0$; (A4) $E_\infty^2/(nE_2) = o(1)$, where $E_2 = n^{-1}\max\{\|e(0)\|_2^2, \|e(1)\|_2^2\}$ and $E_\infty = \max\{\|e(0)\|_\infty, \|e(1)\|_\infty\}$. These conditions hold for every experiment of the sequence; the conclusions are asymptotic as $n \to \infty$.
 
 **Theorem.** A debiased estimator $\hat\tau^{\mathrm{de}}_{\mathrm{adj}}$, which subtracts the plug-in leading bias built from $\hat\Delta_t = n_t^{-1}\sum_{i\in T_t}\hat e_iH_{ii}$, satisfies $n^{1/2}(\hat\tau^{\mathrm{de}}_{\mathrm{adj}} - \tau)/\sigma_n \Rightarrow N(0,1)$ under (A1)–(A4) and only $\kappa^2p\log p = o(1)$, i.e. $p = o\{n^{2/3}/(\log n)^{1/3}\}$ when $\kappa = O(p/n)$.
 
@@ -25,4 +25,4 @@ $$\sigma_n^2 = n_1^{-1}\sum_{i=1}^n e_i^2(1) + n_0^{-1}\sum_{i=1}^n e_i^2(0) - n
 
 ## Sources
 
-- Lihua Lei and Peng Ding, "Regression adjustment in completely randomized experiments with a diverging number of covariates", Biometrika (2020), <https://doi.org/10.1093/biomet/asaa103>. arXiv:1806.07585; numbering as in arXiv:1806.07585v3: Section 2 (Eqs. (1)–(11)); Assumptions 1–4 (Section 3.1); Theorem 3.4 with Eq. (10).
+- Lihua Lei and Peng Ding, "Regression adjustment in completely randomized experiments with a diverging number of covariates", Biometrika (2020), <https://doi.org/10.1093/biomet/asaa103>. arXiv:1806.07585; numbering as in arXiv:1806.07585v3: Section 2 (Eqs. (1)–(11)); Assumptions 1–4 and display (17) (Section 3.1); Theorem 3.4 with Eq. (10).
