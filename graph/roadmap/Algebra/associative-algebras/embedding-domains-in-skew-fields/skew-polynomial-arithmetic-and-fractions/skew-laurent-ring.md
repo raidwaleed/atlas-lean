@@ -1,21 +1,16 @@
 # Skew Laurent polynomials with an invertible variable
 
-Let $K$ be a field with an automorphism $\sigma$ of finite order. The **skew Laurent polynomial ring** $K[X^{\pm1};\sigma]$ consists of finite sums $\sum_{i\in\mathbb Z}a_i X^i$ with $a_i\in K$ on the left. Addition is coefficientwise. In multiplication, $X$ and $X^{-1}$ are inverse to each other and act on coefficients by the rules
+Let $K$ be a field with an automorphism $\sigma$ of finite order. In the skew Laurent polynomial ring $K[X^{\pm1};\sigma]$, each element is the sum $\sum_i a_i X^i$ over its finite support in $\mathbb Z$, with coefficients $a_i\in K$ on the left. Addition is coefficientwise. For $a,b\in K$ and $i,j\in\mathbb Z$, the monomials satisfy
+
+$$
+(aX^i)(bX^j)=a\sigma^i(b)X^{i+j},\qquad aX^i=(aX^0)(1X^i).
+$$
+
+The monomials $X$ and $X^{-1}$ are mutual inverses. With $a$ identified with $aX^0$, the rules for moving coefficients are
 
 $$
 Xa=\sigma(a)X,\qquad X^{-1}a=\sigma^{-1}(a)X^{-1}.
 $$
-
-## Depends on
-
-- [Field](../../../rings-and-fields/field.md)
-- [Univariate skew-polynomial Ore ring](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/skew-polynomial-ore-ring.md)
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Multiplication of skew monomials](monomial-products.md)
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Sources
 
