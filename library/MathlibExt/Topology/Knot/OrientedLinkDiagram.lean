@@ -15,7 +15,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Sum
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -61,24 +61,11 @@ private lemma cross2_neg_right (u w : R2) : cross2 u (-w) = -cross2 u w := by
 private lemma cross2_ne_zero_of_independent {u w : R2}
     (h : LinearIndependent ℝ ![u, w]) : cross2 u w ≠ 0 := by
   intro hd
-  have hz (i : Fin 2) : u i = 0 := by
-    have hz : w i • u + (-u i) • w = 0 := by
-      apply PiLp.ext
-      intro k
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply]
-      have he : u 0 * w 1 = u 1 * w 0 := sub_eq_zero.mp hd
-      fin_cases i <;> fin_cases k
-      · change w 0 * u 0 + -u 0 * w 0 = 0
-        ring
-      · change w 0 * u 1 + -u 0 * w 1 = 0
-        linear_combination -he
-      · change w 1 * u 0 + -u 1 * w 0 = 0
-        linear_combination he
-      · change w 1 * u 1 + -u 1 * w 1 = 0
-        ring
-    exact neg_eq_zero.mp (h.eq_zero_of_pair hz).2
-  have hu : u = 0 := PiLp.ext fun i => by simpa only [PiLp.zero_apply] using hz i
-  exact h.ne_zero 0 (by simp [hu])
+  unfold cross2 at hd
+  have hz (i : Fin 2) : w i • u + (-u i) • w = 0 := by
+    ext k
+    fin_cases i <;> fin_cases k <;> simp <;> linarith
+  exact h.ne_zero 0 (PiLp.ext fun i => neg_eq_zero.mp (h.eq_zero_of_pair (hz i)).2)
 
 /-- **Oriented crossing data.** The projected tangent of the over-strand comes first and that
 of the under-strand second. Their determinant must be nonzero.
@@ -226,34 +213,15 @@ private theorem countSign_add_countSign_neg_one [Fintype ι] (X : ι → Crossin
     countSign X 1 + countSign X (-1) = Fintype.card ι := by
   classical
   have h (i : ι) : (¬ (X i).sign = 1) ↔ (X i).sign = -1 := by
-    rcases (X i).sign_cases with hp | hn
-    · simp [hp]
-    · simp [hn]
+    rcases (X i).sign_cases with h | h <;> simp [h]
   simpa only [countSign, h, Finset.card_univ] using
     (Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i : ι => (X i).sign = 1))
 
 private theorem writhe_eq_counts [Fintype ι] (X : ι → CrossingFrame) :
     writhe X = (countSign X 1 : ℤ) - (countSign X (-1) : ℤ) := by
-  classical
-  let pos : ι → Prop := fun i => (X i).sign = 1
-  have hn (i : ι) : ¬ pos i ↔ (X i).sign = -1 := by
-    change (¬ (X i).sign = 1) ↔ (X i).sign = -1
-    rcases (X i).sign_cases with hp | hn
-    · simp [hp]
-    · simp [hn]
-  have hpSum : (∑ i ∈ Finset.univ.filter pos, (X i).sign) = countSign X 1 := by
-    calc
-      _ = ∑ _i ∈ Finset.univ.filter pos, (1 : ℤ) :=
-        Finset.sum_congr rfl fun _ hi => (Finset.mem_filter.mp hi).2
-      _ = _ := by simp [countSign, pos]
-  have hnSum : (∑ i ∈ Finset.univ.filter (fun i => ¬ pos i), (X i).sign) =
-      -(countSign X (-1) : ℤ) := by
-    calc
-      _ = ∑ _i ∈ Finset.univ.filter (fun i => ¬ pos i), (-1 : ℤ) :=
-        Finset.sum_congr rfl fun i hi => (hn i).mp (Finset.mem_filter.mp hi).2
-      _ = _ := by simp [countSign, hn]
-  rw [writhe, ← Finset.sum_filter_add_sum_filter_not (s := Finset.univ) pos,
-    hpSum, hnSum, sub_eq_add_neg]
+  simp only [writhe, countSign, ← Finset.sum_boole, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rcases (X i).sign_cases with h | h <;> simp [h]
 
 end CrossingFrame
 
