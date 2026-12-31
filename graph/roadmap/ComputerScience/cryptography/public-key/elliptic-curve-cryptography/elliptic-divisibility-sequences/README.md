@@ -8,6 +8,7 @@ EDS association asks for the division-polynomial value at a hidden index. EDS re
 - [Normalising factor for a point sequence](eds-normalising-factor.md)
 - [Division-polynomial values at a multiple of the point](division-polynomial-values-at-a-multiple.md)
 - [Normalisation under scalar multiplication](normalisation-under-scalar-multiplication.md)
+- [Computing a division-polynomial value at a known index](division-polynomial-value-at-a-known-index.md)
 - [Computing the normalising factor from a multiple](normalising-factor-from-a-multiple.md)
 - [Multiplier parity from an EDS residue](multiplier-parity-from-an-eds-residue.md)
 - [Discrete logarithms from multiplier parity](discrete-logarithms-from-multiplier-parity.md)
