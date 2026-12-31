@@ -13,7 +13,6 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.BAryBinomialCoefficient
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.BAryBinomialGeneratingFunction
 import MathlibExt.Combinatorics.Enumerative.BAryBinomialSymmetryPascal
 
@@ -26,81 +25,29 @@ namespace MetaMathlibExt
 /-- Reconstructing `x % b ^ L` from its base-`b` digits. -/
 private lemma bary_sum_digits_mod (b x L : ℕ) :
     ∑ l ∈ Finset.range L, ((x / b ^ l) % b) * b ^ l = x % b ^ L := by
-  induction L generalizing x with
+  induction L with
   | zero => simp only [Finset.range_zero, Finset.sum_empty, pow_zero, Nat.mod_one]
   | succ L ih =>
-    have hshift : ∀ l ∈ Finset.range L, ((x / b ^ (l + 1)) % b) * b ^ (l + 1)
-        = b * ((((x / b) / b ^ l) % b) * b ^ l) := by
-      intro l _
-      have hdiv : x / b ^ (l + 1) = (x / b) / b ^ l := by
-        rw [pow_succ', Nat.div_div_eq_div_mul]
-      rw [hdiv, pow_succ']
-      ring
-    have hS : (∑ l ∈ Finset.range L, ((x / b ^ (l + 1)) % b) * b ^ (l + 1))
-        = b * ((x / b) % b ^ L) := by
-      rw [Finset.sum_congr rfl hshift, ← Finset.mul_sum, ih (x / b)]
-    rw [Finset.sum_range_succ', hS]
-    simp only [pow_zero, Nat.div_one, mul_one]
-    rw [pow_succ', add_comm (b * ((x / b) % b ^ L)) (x % b)]
-    exact Nat.mod_mul.symm
-
-/-- Carry-free digits below `l` bound the sum of the remainders mod `b ^ l`. -/
-private lemma bary_mod_sum_le (b l m n : ℕ)
-    (hfree : ∀ j ∈ Finset.range l, (m / b ^ j) % b + (n / b ^ j) % b < b) :
-    m % b ^ l + n % b ^ l + 1 ≤ b ^ l := by
-  induction l generalizing m n with
-  | zero =>
-    have e1 : m % (1 : ℕ) = 0 := Nat.mod_one m
-    have e2 : n % (1 : ℕ) = 0 := Nat.mod_one n
-    rw [pow_zero]
-    omega
-  | succ l ih =>
-    have hside : ∀ j ∈ Finset.range l, ((m / b) / b ^ j) % b + ((n / b) / b ^ j) % b < b := by
-      intro j hj
-      have hmem : j + 1 ∈ Finset.range (l + 1) := by
-        simp only [Finset.mem_range] at hj ⊢; omega
-      have hfree' := hfree (j + 1) hmem
-      have e1 : (m / b) / b ^ j = m / b ^ (j + 1) := by
-        rw [Nat.div_div_eq_div_mul, pow_succ']
-      have e2 : (n / b) / b ^ j = n / b ^ (j + 1) := by
-        rw [Nat.div_div_eq_div_mul, pow_succ']
-      rw [e1, e2]
-      exact hfree'
-    have hB : (m / b) % b ^ l + (n / b) % b ^ l + 1 ≤ b ^ l := ih _ _ hside
-    have h0 : (m / b ^ 0) % b + (n / b ^ 0) % b < b := hfree 0 (by simp)
-    simp only [pow_zero, Nat.div_one] at h0
-    have hA : m % b + n % b + 1 ≤ b := Nat.succ_le_of_lt h0
-    have hmul : b * (((m / b) % b ^ l + (n / b) % b ^ l) + 1) ≤ b * b ^ l :=
-      Nat.mul_le_mul_left b hB
-    rw [pow_succ', Nat.mod_mul (x := m), Nat.mod_mul (x := n)]
-    calc m % b + b * ((m / b) % b ^ l) + (n % b + b * ((n / b) % b ^ l)) + 1
-        = (m % b + n % b + 1) + b * (((m / b) % b ^ l) + ((n / b) % b ^ l)) := by ring
-      _ ≤ b + b * (((m / b) % b ^ l) + ((n / b) % b ^ l)) :=
-        Nat.add_le_add_right hA _
-      _ = b * ((((m / b) % b ^ l) + ((n / b) % b ^ l)) + 1) := by ring
-      _ ≤ b * b ^ l := hmul
+    rw [Finset.sum_range_succ_comm, ih, Nat.add_comm, Nat.mul_comm, pow_succ, Nat.mod_mul]
 
 /-- Carry-free digits below `l` let division by `b ^ l` distribute over `m + n`. -/
 private lemma bary_div_add (b l m n : ℕ) (hb : 2 ≤ b)
     (hfree : ∀ j ∈ Finset.range l, (m / b ^ j) % b + (n / b ^ j) % b < b) :
     (m + n) / b ^ l = m / b ^ l + n / b ^ l := by
-  have hR : m % b ^ l + n % b ^ l < b ^ l := by
-    have hle := bary_mod_sum_le b l m n hfree
-    omega
-  have hM : 0 < b ^ l := pow_pos (by omega) l
-  have hdm := Nat.div_add_mod m (b ^ l)
-  have hdn := Nat.div_add_mod n (b ^ l)
-  have hdecomp : m + n = (m % b ^ l + n % b ^ l) + b ^ l * (m / b ^ l + n / b ^ l) := by
-    conv_lhs => rw [← hdm, ← hdn]
-    ring
-  rw [hdecomp, Nat.add_mul_div_left _ _ hM, Nat.div_eq_of_lt hR, Nat.zero_add]
+  induction l with
+  | zero => simp
+  | succ l ih =>
+    have hl := hfree l (Finset.self_mem_range_succ l)
+    simp only [pow_succ, ← Nat.div_div_eq_div_mul]
+    rw [ih fun j hj => hfree j (Finset.range_mono (Nat.le_succ l) hj),
+      Nat.add_div (lt_of_lt_of_le Nat.two_pos hb), ite_eq_right (not_le_of_gt hl), Nat.add_zero]
 
 /-- Carry-free digits add up digitwise. -/
 private lemma bary_digit_add (b l m n : ℕ) (hb : 2 ≤ b)
     (hfree : ∀ j ∈ Finset.range l, (m / b ^ j) % b + (n / b ^ j) % b < b)
     (hl : (m / b ^ l) % b + (n / b ^ l) % b < b) :
     ((m + n) / b ^ l) % b = (m / b ^ l) % b + (n / b ^ l) % b := by
-  rw [bary_div_add b l m n hb hfree, Nat.add_mod, Nat.mod_eq_of_lt hl]
+  rw [bary_div_add b l m n hb hfree, Nat.add_mod_of_add_mod_lt hl]
 
 private lemma bary_lt_pow (b x L : ℕ) (hb : 2 ≤ b) (h : x < L) : x < b ^ L :=
   calc x < L := h
