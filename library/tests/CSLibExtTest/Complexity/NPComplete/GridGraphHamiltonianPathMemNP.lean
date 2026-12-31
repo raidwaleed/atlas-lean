@@ -26,8 +26,6 @@ private abbrev origin := ((0, 0), (0, 0))
 private abbrev west := ((0, 1), (0, 0))
 private abbrev north := ((0, 0), (1, 0))
 
-private def check (i w : GridGraphHamiltonianCircuitInstance) := verify (bitEncode i, bitEncode w)
-
 -- The corner must be the middle vertex, regardless of the input order.
 example : gridEdges [west, north, origin] = [(0, 2), (1, 2)] := by decide +kernel
 example : check [west, north, origin] [west, origin, north] = true := by decide +kernel
@@ -39,12 +37,16 @@ example : check [origin] [origin] = true := by decide +kernel
 example : check [origin, west] [origin] = false := by decide +kernel
 example : check [origin, west] [origin, north] = false := by decide +kernel
 
+-- The same site can have different coordinate pairs in the input and the path.
+example : check [origin, west] [west, ((1, 1), (0, 0))] = true := by decide +kernel
+
 -- Both steps are legal, but two representations of the origin are still a repetition.
 example : check [origin, north, ((1, 1), (0, 0))] [origin, north, ((1, 1), (0, 0))] = false := by
   decide +kernel
 
 -- An empty payload is not an encoded point. An unfinished witness frame is invalid too.
-example : verify ([false], [false]) = false := by decide +kernel
-example : verify (bitEncode [origin], [true]) = false := by decide +kernel
+example : bitDecode (α := Grid × Grid) (delimit [false] ++ [false]) = none := by decide +kernel
+example : bitDecode (α := Grid × Grid) (delimit (bitEncode [origin]) ++ [true]) = none := by
+  decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.GridGraphHamiltonianPathMemNP
