@@ -9,3 +9,4 @@ The derivative test is expressed by a polynomial identity. It can be checked in 
 ## Statements
 
 - [Coprimality of a polynomial with its derivative](coprimality-of-a-polynomial-with-its-derivative.md) — `Polynomial.Separable`.
+- [Two factors of a separable polynomial have no common root](factors-of-a-separable-polynomial-have-no-common-root.md)
