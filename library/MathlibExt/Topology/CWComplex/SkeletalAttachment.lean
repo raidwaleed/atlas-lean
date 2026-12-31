@@ -10,8 +10,9 @@ module
 
 public import Mathlib.Topology.CWComplex.Abstract.Basic
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
-import Mathlib.Analysis.Convex.GaugeRescale
 import Mathlib.Topology.Category.TopCat.Limits.Products
+import MathlibExt.Topology.CWComplex.CellularCompactHomotopies
+import MathlibExt.Topology.CWComplex.DiskAttachmentChart
 
 /-!
 # Attaching the classical skeleta of a CW complex
@@ -42,23 +43,8 @@ private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 -- Change the norm on the model cell, keeping track of the entire boundary.
 private theorem exists_chart (n : ℕ) : ∃ h : V n ≃ₜ E n,
-    h '' closedBall 0 1 = closedBall 0 1 ∧ h '' sphere 0 1 = sphere 0 1 := by
-  let L : V n ≃L[ℝ] E n := ContinuousLinearEquiv.ofFinrankEq (by simp [V, E])
-  let K := L '' closedBall 0 1
-  have hK : IsCompact K := (isCompact_closedBall (0 : V n) 1).image L.continuous
-  have hi : (interior K).Nonempty := by
-    change (interior (L.toHomeomorph '' closedBall 0 1)).Nonempty
-    rw [← L.toHomeomorph.image_interior, interior_closedBall _ one_ne_zero]
-    exact (nonempty_ball.mpr zero_lt_one).image _
-  obtain ⟨e, _, hb, hs⟩ := exists_homeomorph_image_interior_closure_frontier_eq_unitBall
-    ((convex_closedBall (0 : V n) 1).linear_image L.toLinearMap) hi hK.isBounded
-  change e '' closure K = _ at hb
-  rw [hK.isClosed.closure_eq] at hb
-  refine ⟨L.toHomeomorph.trans e, ?_, ?_⟩
-  · change (e ∘ L) '' _ = _; rw [image_comp]; exact hb
-  · change (e ∘ L.toHomeomorph) '' _ = _
-    rw [image_comp, ← frontier_closedBall (0 : V n) one_ne_zero, L.toHomeomorph.image_frontier]
-    exact hs
+    h '' closedBall 0 1 = closedBall 0 1 ∧ h '' sphere 0 1 = sphere 0 1 :=
+  (TopCat.CellAttachmentChart.exists_round_chart n).imp fun _ h ↦ h.2
 
 private def chart (n : ℕ) := (exists_chart n).choose
 private def diskChart (n : ℕ) : (closedBall (0 : V n) 1) ≃ₜ TopCat.disk.{u} n :=
@@ -102,32 +88,8 @@ private theorem face (n : ℕ) (i : cell C n) (z : TopCat.diskBoundary.{u} n) :
 private theorem continuous_carrier {Z : Type v} [TopologicalSpace Z] (f : C → Z)
     (hD : Continuous (fun z : D ↦ f ⟨z.val, base_subset_complex z.2⟩))
     (h : ∀ n (i : cell C n), Continuous (fun z : closedBall (0 : V n) 1 ↦
-      f ⟨cubeMap C n i z, closedCell_subset_complex n i ⟨_, z.2, rfl⟩⟩)) : Continuous f := by
-  apply continuous_iff_isClosed.mpr; intro U hU
-  let T := Subtype.val '' (f ⁻¹' U)
-  have ht : T ⊆ C := fun _ ⟨x, _, he⟩ ↦ he ▸ x.2
-  have mem {x : X} (hx : x ∈ C) : x ∈ T ↔ f ⟨x, hx⟩ ∈ U := by
-    constructor
-    · rintro ⟨w, hw, rfl⟩; exact hw
-    · intro hw; exact ⟨⟨x, hx⟩, hw, rfl⟩
-  have hc : IsClosed T := by
-    apply (closed C T ht).mpr
-    constructor
-    · intro n i
-      let d (z : closedBall (0 : V n) 1) : C :=
-        ⟨cubeMap C n i z, closedCell_subset_complex n i ⟨_, z.2, rfl⟩⟩
-      have e : cubeMap C n i '' ((f ∘ d) ⁻¹' U) = T ∩ closedCell n i := by
-        ext x; constructor
-        · rintro ⟨z, hz, rfl⟩; exact ⟨(mem (d z).2).mpr hz, ⟨_, z.2, rfl⟩⟩
-        · rintro ⟨hx, z, hz, rfl⟩; exact ⟨⟨z, hz⟩, (mem _).mp hx, rfl⟩
-      rw [← e]; exact ((hU.preimage (h n i)).isCompact.image (cubeMap C n i).continuous).isClosed
-    · have e : Subtype.val '' ((fun z : D ↦ f ⟨z.val, base_subset_complex z.2⟩) ⁻¹' U) = T ∩ D := by
-        ext x; constructor
-        · rintro ⟨z, hz, rfl⟩; exact ⟨(mem _).mpr hz, z.2⟩
-        · rintro ⟨hx, hd⟩; exact ⟨⟨x, hd⟩, (mem _).mp hx, rfl⟩
-      rw [← e]; exact (isClosedBase C).isClosedEmbedding_subtypeVal.isClosedMap _ (hU.preimage hD)
-  exact (show Subtype.val ⁻¹' T = f ⁻¹' U from Set.ext fun x ↦ mem x.2) ▸
-    hc.preimage continuous_subtype_val
+      f ⟨cubeMap C n i z, closedCell_subset_complex n i ⟨_, z.2, rfl⟩⟩)) : Continuous f :=
+  CWContraction.continuous_of_comp_characteristicDiskMap f hD h
 
 private theorem stage_continuous {Z : Type v} [TopologicalSpace Z] (n : ℕ)
     (f : stage C (n + 1) → Z) (ho : Continuous (f ∘ inclusion C n.le_succ))
