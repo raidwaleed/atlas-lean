@@ -10,22 +10,19 @@ module
 public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.VisibleOrder
-import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.NatFrames
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Hamiltonian path on cubic planar graphs belongs to NP
 
 The certificate lists the vertices of the path and two ranks for each vertex. The path doubles
-as the list of all vertices for the fixed-degree check of `HamiltonianCircuitRegularMemNP` and
-the four nested loops checking `SimpleGraph.VisibleOrder`. The ranks are indexed by vertex
-number, not path position. All three lists can be short because every vertex is incident with
-an explicitly listed edge. The verifier never enumerates the potentially large binary range.
+as the list of all vertices for the degree check and for the four nested loops checking
+`SimpleGraph.VisibleOrder`. The ranks are indexed by vertex number, not path position. In a cubic
+graph every vertex is incident with an explicitly listed edge, so the certificate that completeness
+builds for a yes-instance has encoded length at most quadratic in that of the instance. The
+verifier never enumerates the potentially large binary range.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathCubicPlanar
@@ -51,321 +48,166 @@ noncomputable def hamiltonianPathCubicPlanarDec :
 
 end
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open HamiltonianCircuitRegular hiding WellFormed
+open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
-private abbrev Edges := List (ℕ × ℕ)
+/-! ### The check on decoded data -/
 
-/-! ### Four nested loops over an explicit list -/
+-- `a` and `b` are different, and `E` lists the edge between them in one of its two orientations.
+private def linked (E : List (ℕ × ℕ)) (a b : ℕ) : Bool :=
+  !decide (a = b) && (decide ((a, b) ∈ E) || decide ((b, a) ∈ E))
 
-private def loop (Q : Bits → Bits → Bool) (w t : Bits) : Bool :=
-  allF (fun r a => Q (firstFrame r) (delimit a ++ afterFrame r)) (delimit w ++ t) w
-
-private lemma polyLoop {Q : Bits → Bits → Bool}
-    (hQ : IsPolyTime fun s => Q (firstFrame s) (afterFrame s)) :
-    IsPolyTime fun s => loop Q (firstFrame s) (afterFrame s) := by
-  have h := polyPack (polyFirstFrame.comp polyFirstFrame)
-    (polyPack polyAfterFrame (polyFirstFrame.comp polyAfterFrame))
-  exact polyAllF (P := fun r a => Q (firstFrame r) (delimit a ++ afterFrame r))
-    (by simpa [Function.comp_def] using h.comp hQ) (polyPack polyFirstFrame polyAfterFrame)
-    polyFirstFrame
-
-private lemma loop_iff {Q : Bits → Bits → Bool} {w t : Bits} {l : List ℕ} {P : ℕ → Prop}
-    (hw : bitDecode w = some l)
-    (h : ∀ a, Q w (delimit a ++ t) = true ↔ P (decodeNat a)) :
-    loop Q w t = true ↔ ∀ a ∈ l, P a := by
-  classical
-  unfold loop
-  rw [allF_decode (Q := fun a => decide (P a)) hw]
-  · simp
-  · intro u a hu
-    rw [Bool.eq_iff_iff, decide_eq_true_iff, firstFrame_delimit, afterFrame_delimit, h,
-      Option.some.inj hu]
+-- `E` lists an edge between every two consecutive entries of `l`.
+private def chain (E : List (ℕ × ℕ)) (l : List ℕ) : Bool :=
+  (List.range l.length).all fun j =>
+    !decide (j + 1 < l.length) || linked E (l.getD j 0) (l.getD (j + 1) 0)
 
 -- Rank tables are total: a failed lookup has value zero. Even a malformed table must give
 -- injective ranks and pass every comparison to witness a drawing.
-private def quad (E X Y a b c d : Bits) : Bool :=
-  let x u := frameAt u X
-  let y u := frameAt u Y
-  (sameNat a b || (!sameNat (x a) (x b) && !sameNat (y a) (y b))) &&
-    !(linkedRaw E a b && linkedRaw E c d &&
-      decide (decodeNat (x a) < decodeNat (x c)) && decide (decodeNat (x c) < decodeNat (x b)) &&
-      (decide (decodeNat (y c) < decodeNat (y a)) || decide (decodeNat (y c) < decodeNat (y b))) &&
-      decide (decodeNat (y a) < decodeNat (y d)) && decide (decodeNat (y b) < decodeNat (y d)))
+private def injective (X l : List ℕ) : Bool :=
+  l.all fun a => l.all fun b => !decide (X.getD a 0 = X.getD b 0) || decide (a = b)
 
--- Each iteration pushes the current entry onto the front of the context. From innermost
--- to outermost, the frames are therefore `d, c, b, a, E, X`, followed by the raw table `Y`.
-private def inner (_ t : Bits) : Bool :=
-  let u := afterFrame t
-  let v := afterFrame u
-  let z := afterFrame v
-  let r := afterFrame z
-  quad (firstFrame r) (firstFrame (afterFrame r)) (afterFrame (afterFrame r))
-    (firstFrame z) (firstFrame v) (firstFrame u) (firstFrame t)
+private def drawing (E : List (ℕ × ℕ)) (X Y l : List ℕ) : Bool :=
+  injective X l && injective Y l &&
+    l.all fun a => l.all fun b => l.all fun c => l.all fun d =>
+      !(linked E a b && linked E c d &&
+        decide (X.getD a 0 < X.getD c 0) && decide (X.getD c 0 < X.getD b 0) &&
+        (decide (Y.getD c 0 < Y.getD a 0) || decide (Y.getD c 0 < Y.getD b 0)) &&
+        decide (Y.getD a 0 < Y.getD d 0) && decide (Y.getD b 0 < Y.getD d 0))
 
-private def drawing (E V X Y : Bits) : Bool :=
-  loop (loop (loop (loop inner))) V (delimit E ++ (delimit X ++ Y))
+private def wellFormed (i : HamiltonianPathUndirectedInstance) : Bool :=
+  decide (0 < i.1) && decide (i.2.dedup = i.2) && i.2.all fun e =>
+    decide (e.1 < i.1) && decide (e.2 < i.1) && !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ i.2)
 
-private lemma polyDrawing {E V X Y : Bits → Bits} (hE : IsPolyTime E) (hV : IsPolyTime V)
-    (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => drawing (E s) (V s) (X s) (Y s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hu := A.comp A
-  have hv := hu.comp A
-  have hz := hv.comp A
-  have hr := hz.comp A
-  have he := hr.comp F
-  have hx := (hr.comp A).comp F
-  have hy := (hr.comp A).comp A
-  have ha := hz.comp F
-  have hb := hv.comp F
-  have hc := hu.comp F
-  have hd := A.comp F
-  have hinj := combine Bool.or (polyNatEq ha hb) (combine Bool.and
-    (polyNotB (polyNatEq (polyFrameAt ha hx) (polyFrameAt hb hx)))
-    (polyNotB (polyNatEq (polyFrameAt ha hy) (polyFrameAt hb hy))))
-  have hedges := combine Bool.and (polyLinked he ha hb) (polyLinked he hc hd)
-  have hspan := combine Bool.and (combine Bool.and hedges
-    (polyNatLt (polyFrameAt ha hx) (polyFrameAt hc hx)))
-    (polyNatLt (polyFrameAt hc hx) (polyFrameAt hb hx))
-  have hlow := combine Bool.or (polyNatLt (polyFrameAt hc hy) (polyFrameAt ha hy))
-    (polyNatLt (polyFrameAt hc hy) (polyFrameAt hb hy))
-  have hinner : IsPolyTime fun s => inner (firstFrame s) (afterFrame s) :=
-    combine Bool.and hinj (polyNotB (combine Bool.and (combine Bool.and
-      (combine Bool.and hspan hlow) (polyNatLt (polyFrameAt ha hy) (polyFrameAt hd hy)))
-      (polyNatLt (polyFrameAt hb hy) (polyFrameAt hd hy))))
-  have h := polyLoop (polyLoop (polyLoop (polyLoop hinner)))
-  simpa [Function.comp_def, drawing] using (polyPack hV (polyPack hE (polyPack hX hY))).comp h
+-- The certificate consists of the path, the horizontal ranks and the insertion ranks.
+private def check (q : HamiltonianPathUndirectedInstance × (List ℕ × List ℕ × List ℕ)) : Bool :=
+  q.2.1.all (fun a => decide (a < q.1.1)) &&
+    (wellFormed q.1 && decide (q.2.1.dedup = q.2.1) && decide (q.2.1.length = q.1.1) &&
+      chain q.1.2 q.2.1 &&
+      q.2.1.all (fun a => decide ((q.2.1.filter (linked q.1.2 a)).length = 3)) &&
+      drawing q.1.2 q.2.2.1 q.2.2.2 q.2.1)
 
-private def valid (es : Edges) (X Y : Bits) (a b c d : ℕ) : Prop :=
-  (a = b ∨ (rankAt X a ≠ rankAt X b ∧ rankAt Y a ≠ rankAt Y b)) ∧
-    (linked es a b → linked es c d → rankAt X a < rankAt X c → rankAt X c < rankAt X b →
-      rankAt Y c < max (rankAt Y a) (rankAt Y b) → rankAt Y d ≤ max (rankAt Y a) (rankAt Y b))
+private lemma polyRaw_check : PolyRaw check := by
+  unfold check wellFormed chain drawing injective linked
+  fun_prop
 
-private lemma loop_spec {E V : Bits} {es : Edges} {l : List ℕ}
-    (hE : bitDecode E = some es) (hV : bitDecode V = some l) (X Y : Bits) :
-    drawing E V X Y = true ↔
-      ∀ a ∈ l, ∀ b ∈ l, ∀ c ∈ l, ∀ d ∈ l, valid es X Y a b c d := by
-  unfold drawing
-  refine loop_iff hV fun a => loop_iff hV fun b => loop_iff hV fun c => loop_iff hV fun d => ?_
-  simp only [inner, quad, firstFrame_delimit, afterFrame_delimit, linkedRaw_eq hE,
-    sameNat, readRank, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
-    decide_eq_true_eq, valid, lt_max_iff, ← not_lt, max_lt_iff, not_and, and_imp]
+/-! ### What the check means -/
 
-private lemma drawing_iff {i : HamiltonianPathUndirectedInstance} {E V : Bits} {l : List ℕ}
-    (hE : bitDecode E = some i.2) (hV : bitDecode V = some l) (X Y : Bits)
-    (hb : ∀ a ∈ l, a < i.1) (hall : ∀ u : Fin i.1, u.val ∈ l) :
-    drawing E V X Y = true ↔
-      (Graph i).VisibleOrder (fun u => rankAt X u) (fun u => rankAt Y u) := by
-  rw [loop_spec hE hV]
-  have fin (a b : Fin i.1) : linked i.2 a b = true ↔ (Graph i).Adj a b := linked_iff (i := i) a b
-  constructor
-  · intro hv
-    have inj (a b : Fin i.1) := (hv _ (hall a) _ (hall b) _ (hall a) _ (hall b)).1
-    refine ⟨fun a b he => Fin.ext ((inj a b).resolve_right fun hn => hn.1 he),
-      fun a b he => Fin.ext ((inj a b).resolve_right fun hn => hn.2 he), ?_⟩
-    intro a b c d hab hcd
-    exact (hv _ (hall a) _ (hall b) _ (hall c) _ (hall d)).2
-      ((fin a b).mpr hab) ((fin c d).mpr hcd)
-  · rintro ⟨hx, hy, hv⟩ a ha b hb' c hc d hd
-    let A : Fin i.1 := ⟨a, hb a ha⟩
-    let B : Fin i.1 := ⟨b, hb b hb'⟩
-    let C : Fin i.1 := ⟨c, hb c hc⟩
-    let D : Fin i.1 := ⟨d, hb d hd⟩
-    suffices hs : valid i.2 X Y A.val B.val C.val D.val from hs
-    refine ⟨or_iff_not_imp_left.mpr fun hn => ?_, fun hab hcd =>
-      @hv A B C D ((fin A B).mp hab) ((fin C D).mp hcd)⟩
-    have hne : A ≠ B := fun e => hn (congrArg Fin.val e)
-    exact ⟨hx.ne hne, hy.ne hne⟩
+variable {i : HamiltonianPathUndirectedInstance} {l : List (Fin i.1)}
 
-/-! ### The path and graph checks -/
+private lemma covers (hd : l.Nodup) (hl : l.length = i.1) (v : Fin i.1) : v ∈ l := by
+  have hu : l.toFinset = Finset.univ := Finset.eq_univ_of_card _
+    (by rw [List.toFinset_card_of_nodup hd, hl, Fintype.card_fin])
+  exact List.mem_toFinset.1 (hu ▸ Finset.mem_univ v)
 
--- Put the out-of-range vertex `n` at both ends so the two streams have equal length.
-private def step (x a b : Bits) : Bool :=
-  sameNat a (firstFrame x) || sameNat b (firstFrame x) || linkedRaw (afterFrame x) a b
+private lemma linked_iff (a b : Fin i.1) : linked i.2 a b = true ↔ (Graph i).Adj a b := by
+  simp [linked, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, Fin.ext_iff]
 
-private def chain (x w : Bits) : Bool :=
-  let n := delimit (firstFrame x)
-  all2 step x (n ++ w) (w ++ n)
+private lemma chain_iff : chain i.2 (l.map Fin.val) = true ↔
+    ∀ j (h : j + 1 < l.length), (Graph i).Adj (l[j]'(Nat.lt_of_succ_lt h)) (l[j + 1]'h) := by
+  simp only [chain, List.all_eq_true, List.mem_range, List.length_map, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, ← imp_iff_not_or]
+  refine forall_congr' fun j => ⟨fun h hj => ?_, fun h _ hj => ?_⟩
+  · simpa [Nat.lt_of_succ_lt hj, hj, linked_iff] using h (Nat.lt_of_succ_lt hj) hj
+  · simpa [Nat.lt_of_succ_lt hj, hj, linked_iff] using h hj
 
-private lemma chain_iff {i : HamiltonianPathUndirectedInstance} {x w : Bits} {l : List ℕ}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some l) (hb : ∀ a ∈ l, a < i.1) :
-    chain x w = true ↔ l.IsChain (fun a b => linked i.2 a b = true) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  let n := firstFrame x
-  have ends : bitDecode (delimit n ++ w) = some (i.1 :: l) ∧
-      bitDecode (w ++ delimit n) = some (l ++ [i.1]) := by
-    simpa only [n, Option.some.inj hn] using decode_nat_ends hw (firstFrame x)
-  let Q (a b : ℕ) := decide (a = i.1) || decide (b = i.1) || linked i.2 a b
-  have hs : chain x w = true ↔ (i.1 :: l ++ [i.1]).IsChain (fun a b => Q a b = true) := by
-    rw [chain, all2_decode (Q := Q) ends.1 ends.2 (fun a b u v ha hb => by
-      simp only [step, sameNat, Q, linkedRaw_eq he, Option.some.inj ha, Option.some.inj hb,
-        Option.some.inj hn]), List.isChain_cons_append_singleton_iff_forall₂,
-      List.forall₂_iff_zip, Bool.and_eq_true, decide_eq_true_iff, List.all_eq_true]
-    exact and_congr_right fun _ => ⟨fun h _ _ hmem => h _ hmem, fun h ⟨_, _⟩ hmem => h hmem⟩
-  rw [hs, List.isChain_append, List.isChain_cons]
-  have hc : l.IsChain (fun a b => Q a b = true) ↔ l.IsChain (fun a b => linked i.2 a b = true) := by
-    rw [List.isChain_iff_getElem, List.isChain_iff_getElem]
-    apply forall_congr' fun j => forall_congr' fun hj => ?_
-    simp [Q, (hb _ (List.getElem_mem (l := l) (Nat.lt_of_succ_lt hj))).ne,
-      (hb _ (List.getElem_mem (l := l) hj)).ne]
-  rw [hc]
-  simp [Q]
-
-private def enumeration (i : HamiltonianPathUndirectedInstance) (l : List ℕ) : Prop :=
-  l.Nodup ∧ l.length = i.1 ∧ ∀ a ∈ l, a < i.1
-
-private def checkRaw (x w X Y : Bits) : Bool :=
-  decide (decodeNat [] < decodeNat (firstFrame x)) && checkRegular 3 x w &&
-    chain x w && drawing (afterFrame x) w X Y
-
-private def verify (q : Bits × Bits) : Bool :=
-  let w := firstFrame q.2
-  let z := afterFrame q.2
-  (bitDecode (α := HamiltonianPathUndirectedInstance) q.1).isSome &&
-    (bitDecode (α := List ℕ) w).isSome && checkRaw q.1 w (firstFrame z) (afterFrame z)
+private lemma drawing_iff (hall : ∀ v, v ∈ l) (X Y : List ℕ) :
+    drawing i.2 X Y (l.map Fin.val) = true ↔
+      (Graph i).VisibleOrder (fun u => X.getD u 0) (fun u => Y.getD u 0) := by
+  simp only [drawing, injective, SimpleGraph.VisibleOrder, Function.Injective, Bool.and_eq_true,
+    Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.forall_mem_map, hall, forall_true_left, linked_iff, Fin.val_inj, ← imp_iff_not_or,
+    lt_max_iff, ← not_lt, max_lt_iff, not_and, and_assoc]
 
 open Classical in
-private lemma check_iff {i : HamiltonianPathUndirectedInstance} {x w : Bits} {l : List ℕ}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some l) (X Y : Bits) :
-    checkRaw x w X Y = true ↔ WellFormed i ∧ enumeration i l ∧
-      l.IsChain (fun a b => linked i.2 a b = true) ∧ (Graph i).IsRegularOfDegree 3 ∧
-      (Graph i).VisibleOrder (fun u => rankAt X u) (fun u => rankAt Y u) := by
-  classical
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  simp only [checkRaw, Bool.and_eq_true, decide_eq_true_eq, show decodeNat [] = 0 from rfl,
-    Option.some.inj hN, checkRegular_iff hx hw]
-  constructor
-  · rintro ⟨⟨⟨hn, he, hp, hd, hl, hb, hr⟩, hc⟩, h⟩
-    exact ⟨⟨hn, he, hp⟩, ⟨hd, hl, hb⟩, (chain_iff hx hw hb).mp hc, hr,
-      (drawing_iff (i := i) hE hw X Y hb (covers_vertices hd hl hb)).mp h⟩
-  · rintro ⟨⟨hn, he, hp⟩, ⟨hd, hl, hb⟩, hc, hr, h⟩
-    exact ⟨⟨⟨hn, he, hp, hd, hl, hb, hr⟩, (chain_iff hx hw hb).mpr hc⟩,
-      (drawing_iff (i := i) hE hw X Y hb (covers_vertices hd hl hb)).mpr h⟩
+private lemma check_iff (X Y : List ℕ) : check (i, l.map Fin.val, X, Y) = true ↔
+    WellFormed i ∧ l.Nodup ∧ l.length = i.1 ∧
+      (∀ j (h : j + 1 < l.length), (Graph i).Adj (l[j]'(Nat.lt_of_succ_lt h)) (l[j + 1]'h)) ∧
+      (Graph i).IsRegularOfDegree 3 ∧
+      (Graph i).VisibleOrder (fun u => X.getD u 0) (fun u => Y.getD u 0) := by
+  have hw : wellFormed i = true ↔ WellFormed i := by
+    simp [wellFormed, WellFormed, List.dedup_eq_self, and_assoc]
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, hw, List.dedup_eq_self,
+    List.nodup_map_iff Fin.val_injective, List.length_map, chain_iff, and_assoc,
+    show (l.map Fin.val).all (fun a => decide (a < i.1)) = true by simp, true_and]
+  refine and_congr_right fun _ => and_congr_right fun hd => and_congr_right fun hl =>
+    and_congr_right fun _ => ?_
+  have hall := covers hd hl
+  refine and_congr ?_ (drawing_iff hall X Y)
+  have hdeg (v : Fin i.1) :
+      ((l.map Fin.val).filter (linked i.2 v)).length = (Graph i).degree v := by
+    rw [List.filter_map, List.length_map, ← List.toFinset_card_of_nodup (hd.filter _),
+      ← SimpleGraph.card_neighborFinset_eq_degree]
+    congr 1
+    ext u
+    simp [hall, linked_iff]
+  simp [hall, hdeg, SimpleGraph.IsRegularOfDegree]
 
-/-! ### Polynomial time on all raw inputs -/
+/-! ### Soundness and completeness -/
 
-private lemma polyCheck {x w X Y : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w)
-    (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => checkRaw (x s) (w s) (X s) (Y s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hN := hx.comp F
-  have hE := hx.comp A
-  have hg := combine Bool.and (polyNatLt (polyConst []) hN) (polyCheckRegular 3 hx hw)
-  have hc := polyAll2 (P := step) (combine Bool.or (combine Bool.or
-    (polyNatEq (A.comp F) (F.comp F)) (polyNatEq (A.comp A) (F.comp F)))
-    (polyLinked (F.comp A) (A.comp F) (A.comp A))) hx (polyPack hN hw)
-    (polyAppend hw (hN.comp polyDelimit))
-  exact combine Bool.and (combine Bool.and hg hc) (polyDrawing hE hw hX hY)
-
-private lemma polyVerify : IsPolyTime verify := by
-  have hbits : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hbits
-  have hw := polyAfterFrame.comp hbits
-  have hV := hw.comp polyFirstFrame
-  have hz := hw.comp polyAfterFrame
-  have hI : PolyDecodable HamiltonianPathUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hdec := combine Bool.and (hI _ hx) (polyDecodable_list polyDecodable_nat _ hV)
-  refine polyFromRaw (combine Bool.and hdec (polyCheck hx hV (hz.comp polyFirstFrame)
-    (hz.comp polyAfterFrame))) ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-/-! ### Correctness and length of the certificate -/
-
-private lemma sound {x w : Bits} {i : HamiltonianPathUndirectedInstance}
-    (hx : bitDecode x = some i) (hv : verify (x, w) = true) :
+private lemma sound {c : List ℕ × List ℕ × List ℕ} (h : check (i, c) = true) :
     CubicPlanarWellFormed i ∧ HamiltonianPathUndirectedFeasible i := by
-  classical
-  cases hw : bitDecode (α := List ℕ) (firstFrame w) with
-  | none => simp [verify, hw] at hv
-  | some l =>
-    simp only [verify, Bool.and_eq_true] at hv
-    obtain ⟨hf, ⟨hd, hl, hb⟩, hc, hr, hp⟩ := (check_iff hx hw _ _).mp hv.2
-    let L : List (Fin i.1) := l.pmap (fun a h => ⟨a, h⟩) hb
-    have he : L.map Fin.val = l := by unfold L; rw [List.map_pmap]; simp
-    refine ⟨⟨hf, hr, hp.planar⟩, L, List.Nodup.of_map Fin.val (by rwa [he]),
-      by rw [← List.length_map (f := Fin.val), he, hl], ?_, ?_⟩
-    · intro v
-      have hall := covers_vertices hd hl hb v
-      rw [← he] at hall
-      obtain ⟨u, hu, huv⟩ := List.mem_map.mp hall
-      exact Fin.ext huv ▸ hu
-    · refine (List.isChain_iff_getElem (R := (Graph i).Adj) (l := L)).mp ?_
-      apply List.isChain_of_isChain_map (S := fun a b => linked i.2 a b = true)
-        Fin.val (fun a b => (linked_iff (i := i) a b).mp)
-      rwa [he]
-
-private def witness {n : ℕ} (l : List (Fin n)) (X Y : Fin n → ℕ) : Bits :=
-  delimit (bitEncode (l.map Fin.val)) ++
-    (delimit (bitEncode (List.ofFn X)) ++ bitEncode (List.ofFn Y))
+  obtain ⟨l, X, Y⟩ := c
+  have hlt : ∀ a ∈ l, a < i.1 := by
+    simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+    exact h.1
+  lift l to List (Fin i.1) using hlt
+  obtain ⟨hw, hd, hl, hc, hr, hv⟩ := (check_iff X Y).1 h
+  exact ⟨⟨hw, hr, hv.planar⟩, l, hd, hl, covers hd hl, hc⟩
 
 open Classical in
-private lemma short {i : HamiltonianPathUndirectedInstance} {x : Bits}
-    (hx : bitDecode x = some i) (hr : (Graph i).IsRegularOfDegree 3)
-    {l : List (Fin i.1)} (hl : l.length = i.1) {X Y : Fin i.1 → ℕ}
-    (h : ∀ a, X a ≤ i.1 ∧ Y a ≤ i.1) :
-    (witness l X Y).length ≤ 60 * (x.length + 1) ^ 2 := by
-  have hn := vertexCount_le (k := 3) (by decide) hx hr
-  have bound (L : List ℕ) (hL : L.length = i.1) (hB : ∀ a ∈ L, a ≤ i.1) :
-      (bitEncode L).length ≤ (i.1 + 1) * (2 * (i.1 + 1) + 1) :=
-    bounded_nat_list_encode_length_le L (i.1 + 1) (by omega)
-      (fun a ha => Nat.lt_succ_iff.mpr (hB a ha))
-  have b₁ := bound (l.map Fin.val) (by rwa [List.length_map]) (by
-    intro a ha; obtain ⟨u, -, rfl⟩ := List.mem_map.mp ha; exact u.isLt.le)
-  have b₂ := bound (List.ofFn X) (by simp) (by
-    intro a ha; obtain ⟨u, rfl⟩ := List.mem_ofFn.mp ha; exact (h u).1)
-  have b₃ := bound (List.ofFn Y) (by simp) (by
-    intro a ha; obtain ⟨u, rfl⟩ := List.mem_ofFn.mp ha; exact (h u).2)
-  have hmul := Nat.mul_le_mul (show i.1 + 1 ≤ 2 * x.length + 1 by omega)
-    (show 2 * (i.1 + 1) + 1 ≤ 4 * x.length + 3 by omega)
-  simp only [witness, List.length_append, length_delimit]
-  nlinarith
+-- Every vertex of a cubic graph is an endpoint of a listed edge.
+private lemma vertexCount_le (hr : (Graph i).IsRegularOfDegree 3) :
+    i.1 ≤ 2 * (bitEncode i).length := by
+  have hsub : List.range i.1 ⊆ i.2.map Prod.fst ++ i.2.map Prod.snd := fun a ha => by
+    obtain ⟨u, hu⟩ := ((Graph i).degree_pos_iff_exists_adj ⟨a, List.mem_range.1 ha⟩).1
+      (by rw [hr]; omega)
+    have h := (linked_iff _ _).2 hu
+    simp only [linked, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+    exact List.mem_append.2 (h.2.imp (List.mem_map_of_mem (f := Prod.fst))
+      (List.mem_map_of_mem (f := Prod.snd)))
+  have hn := (List.nodup_range.subperm hsub).length_le
+  have he := decoded_snd_list_length_le (bitDecode_bitEncode i)
+  simp only [List.length_range, List.length_append, List.length_map] at hn
+  omega
 
-private lemma complete {i : HamiltonianPathUndirectedInstance} {x : Bits}
-    (hx : bitDecode x = some i) (hf : CubicPlanarWellFormed i)
-    (hp : HamiltonianPathUndirectedFeasible i) :
-    ∃ w : Bits, w.length ≤ 60 * (x.length + 1) ^ 2 ∧ verify (x, w) = true := by
+private lemma complete (hw : CubicPlanarWellFormed i) (hp : HamiltonianPathUndirectedFeasible i) :
+    ∃ c, check (i, c) = true ∧ (bitEncode c).length ≤
+      5 * ((2 * (bitEncode i).length + 1) * (4 * (bitEncode i).length + 3)) + 2 := by
   classical
-  obtain ⟨hw, hr, hG⟩ := hf
-  obtain ⟨X, Y, ho, hb⟩ := SimpleGraph.VisibleOrder.of_planar hr hG
+  obtain ⟨hf, hr, hG⟩ := hw
+  obtain ⟨X, Y, hv, hb⟩ := SimpleGraph.VisibleOrder.of_planar hr hG
   rw [Fintype.card_fin] at hb
   obtain ⟨l, hd, hl, -, hc⟩ := hp
-  refine ⟨witness l X Y, short hx hr hl hb, ?_⟩
-  simp only [verify, witness, firstFrame_delimit, afterFrame_delimit, hx, bitDecode_bitEncode,
-    Option.isSome_some, Bool.true_and]
-  apply (check_iff hx (bitDecode_bitEncode (l.map Fin.val)) _ _).mpr
-  refine ⟨hw, ⟨hd.map Fin.val_injective, by rwa [List.length_map], ?_⟩, ?_, hr, ?_⟩
-  · intro a ha
-    obtain ⟨u, -, rfl⟩ := List.mem_map.mp ha
-    exact u.isLt
-  · exact List.isChain_map_of_isChain Fin.val (fun a b => (linked_iff (i := i) a b).mpr)
-      (List.isChain_iff_getElem.mpr hc)
-  · simpa only [rank_ofFn] using ho
+  refine ⟨(l.map Fin.val, List.ofFn X, List.ofFn Y),
+    (check_iff _ _).2 ⟨hf, hd, hl, hc, hr, by simpa using hv⟩, ?_⟩
+  have hn := vertexCount_le hr
+  have bound (L : List ℕ) (hL : L.length = i.1) (hB : ∀ a ∈ L, a ≤ i.1) : (bitEncode L).length ≤
+      (2 * (bitEncode i).length + 1) * (4 * (bitEncode i).length + 3) :=
+    (bounded_nat_list_encode_length_le L (i.1 + 1) (by omega)
+      fun a ha => Nat.lt_succ_iff.2 (hB a ha)).trans (Nat.mul_le_mul (by omega) (by omega))
+  have b₁ := bound (l.map Fin.val) (by simpa using hl) (by simp [Fin.is_le'])
+  have b₂ := bound (List.ofFn X) (by simp) (by simpa [List.mem_ofFn] using fun a => (hb a).1)
+  have b₃ := bound (List.ofFn Y) (by simp) (by simpa [List.mem_ofFn] using fun a => (hb a).2)
+  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+  omega
 
 /-- **HAMILTONIAN PATH on cubic planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianPathCubicPlanar_mem_NP :
     hamiltonianPathCubicPlanarDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 60 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianPathUndirectedInstance) x with
-  | none => simp [hamiltonianPathCubicPlanarDec, hx, verify]
-  | some i =>
-    simp only [hamiltonianPathCubicPlanarDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hf, hp⟩
-      simpa using complete hx hf hp
-    · rintro ⟨w, -, hv⟩
-      exact sound hx hv
+  have hN := polyCanonical_list polyCanonical_nat
+  have hN' := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (P := fun i => CubicPlanarWellFormed i ∧ HamiltonianPathUndirectedFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (polyCanonical_prod hN (polyCanonical_prod hN hN))
+    (polyDecodable_prod hN' (polyDecodable_prod hN' hN')) (fun x => ?_) polyRaw_check
+    (fun _ _ => sound) (5 * ((2 * .X + 1) * (4 * .X + 3)) + 2)
+    fun i h => by simpa using complete h.1 h.2
+  cases hx : bitDecode (α := HamiltonianPathUndirectedInstance) x <;>
+    simp [hamiltonianPathCubicPlanarDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathCubicPlanar
