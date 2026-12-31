@@ -80,12 +80,6 @@ private lemma tSq : t ^ 2 = (-30030 : L) := by
   simp only [t, ← Finset.prod_pow, sqR, ← Int.cast_prod, prodD, Int.cast_neg,
     Int.cast_ofNat]
 
-private lemma adjoinAll : IntermediateField.adjoin ℚ (Set.range r) = ⊤ := by
-  apply IntermediateField.map_injective L.val
-  rw [IntermediateField.adjoin_map, ← Set.range_comp, ← AlgHom.fieldRange_eq_map,
-    L.fieldRange_val]
-  rfl
-
 private noncomputable local instance genusAbsoluteNumberField : NumberField L :=
   { to_charZero := inferInstance,
     to_finiteDimensional :=

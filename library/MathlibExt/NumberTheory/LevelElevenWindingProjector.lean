@@ -116,7 +116,6 @@ public def slot (c d : ZMod 11) : Fin 12 :=
   letI modulusPrime : Fact (Nat.Prime 11) := ⟨by decide⟩
   if c=0 then 0 else ⟨(d/c).val+1,by have h := ZMod.val_lt (d/c); omega⟩
 
-private lemma standard (i : Fin 12) : slot (row i).1 (row i).2=i := by revert i; decide +kernel
 private lemma projective : ∀ a b c d : F, a*d-b*c=1 →
     ∃ u : F, u≠0 ∧ row (slot c d) = (u*c,u*d) := by decide +kernel
 private lemma substitutions : ∀ i : Fin 12, let (c,d) := row i

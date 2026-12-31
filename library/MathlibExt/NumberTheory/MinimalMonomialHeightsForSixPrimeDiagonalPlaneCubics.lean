@@ -201,10 +201,6 @@ private lemma residue {x y : V} (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j)
     add_zero] at a
   linear_combination -a
 
-private lemma valueModel (i : I) (w : W) (p : P) (j : J) :
-    ((model i w j).factorization (prime p) : J) = exponent i w p j := by
-  change ((product _).factorization _ : J) = _; rw [valProd, ZMod.natCast_zmod_val]
-
 private lemma toW (b : P → J) (h : b 0 = 0) : ∃ w : W, shift w = b := by
   obtain ⟨_, w, _, e⟩ := allS (fun _ => 1) b rfl h (fun _ => one_ne_zero); exact ⟨w, e⟩
 
