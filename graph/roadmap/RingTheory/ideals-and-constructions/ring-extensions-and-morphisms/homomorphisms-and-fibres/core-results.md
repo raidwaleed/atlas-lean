@@ -15,15 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Going down for faithfully flat maps: [Flat ring maps satisfy going down](../../../integral-extensions/going-down-for-flat-maps/flat-algebras.md), for all flat maps
+- Depth of the target of a flat local homomorphism of Noetherian rings as the sum of depths of base and closed fibre: [Depth along a flat local homomorphism](depth-along-a-flat-local-homomorphism.md)
+- Cohen–Macaulay criterion for flat local maps of Noetherian rings in terms of the base and closed fibre: [The Cohen–Macaulay property along a flat local homomorphism](cohen-macaulay-along-a-flat-local-homomorphism.md)
+- Regularity descends along flat local homomorphisms: [Descent of regularity along a flat local homomorphism](descent-of-regularity-along-a-flat-local-homomorphism.md), for Noetherian rings
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Chevalley's theorem that a map of finite presentation has constructible image on spectra
-2. Going down and surjectivity on spectra for faithfully flat maps
-3. Pure ring homomorphisms and descent of modules
-4. Depth of the target of a flat local homomorphism of Noetherian rings as the sum of depths of base and closed fibre
-5. Cohen–Macaulay and Gorenstein criteria for flat local maps of Noetherian rings in terms of the base and closed fibre
-6. Regularity descends along flat local homomorphisms
-7. Cohen factorisations of a local homomorphism
+2. Surjectivity on spectra for faithfully flat maps
+3. Pure ring homomorphisms and descent of modules; a part, a special case or a related result is on [Faithfully flat descent for modules](../../../../AlgebraicGeometry/algebraic-stacks/flat-descent/faithfully-flat-descent-for-modules.md)
+4. Gorenstein criterion for flat local maps of Noetherian rings in terms of the base and closed fibre
+5. Cohen factorisations of a local homomorphism
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
