@@ -19,6 +19,11 @@ namespace CSLibExtTest.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFi
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedK
 
+/-- Decode the instance and the rows, rejecting a failed decode and otherwise running the check on
+the decoded values with the bound `K`. -/
+private meta def verify (K : ℕ) (q : List Bool × List Bool) : Bool :=
+  (bitDecode q.1).any fun i => (bitDecode q.2).any fun C => check K (i, C)
+
 private abbrev triangle : FixedBoundInstance := (2 ^ 50, [(2, 0), (0, 1), (1, 2)], 0, 2, 2)
 
 -- A sparse input with a large binary vertex count and one direct path.
