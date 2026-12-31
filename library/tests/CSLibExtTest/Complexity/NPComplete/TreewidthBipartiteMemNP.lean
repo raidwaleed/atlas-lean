@@ -25,8 +25,12 @@ example : check (3, [(0, 1), (1, 2)], 1)
     ([(0, 1), (1, 0)], [(0, 0, []), (1, 1, [0]), (2, 2, [1])]) = true := by
   decide
 
+-- Decode the framed pair and run the typed check, as in `mem_NP_of_polyRaw`.
+private def checkEncoded (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := TreewidthInstance × Cert) (delimit q.1 ++ q.2)).elim false fun z => check z.1 z.2
+
 -- The same certificate passes the verifier on the bit-string encodings.
-example : verify (bitEncode ((3, [(0, 1), (1, 2)], 1) : TreewidthInstance),
+example : checkEncoded (bitEncode ((3, [(0, 1), (1, 2)], 1) : TreewidthInstance),
     bitEncode (([(0, 1), (1, 0)], [(0, 0, []), (1, 1, [0]), (2, 2, [1])]) : Cert)) = true := by
   decide +kernel
 
@@ -36,7 +40,7 @@ example : check (3, [(0, 1), (1, 2)], 0)
   decide
 
 -- On the encodings, the width-`0` certificate fails the verifier.
-example : verify (bitEncode ((3, [(0, 1), (1, 2)], 0) : TreewidthInstance),
+example : checkEncoded (bitEncode ((3, [(0, 1), (1, 2)], 0) : TreewidthInstance),
     bitEncode (([(0, 1), (1, 0)], [(0, 0, []), (1, 1, [0]), (2, 2, [1])]) : Cert)) = false := by
   decide +kernel
 
