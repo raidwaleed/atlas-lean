@@ -29,9 +29,6 @@ open MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
 open MathlibExt.AlgebraicGeometry.AdelicPicardVectors
 open MathlibExt.AlgebraicGeometry.AdelicClosedCycleHeights
 
-public def_wanted closedPointSources (K : Type) [Field K] (X : Over (Spec (.of K)))
-    [LocallyOfFiniteType X.hom] : ClosedPointSources X
-
 public def_wanted normSources (K : Type) [Field K] (A : AdelicField K)
     (X : Over (Spec (.of K))) (S : ClosedPointSources X) (G : GroundBase (K := K))
     (M : LineObject (A := A) (X := X) G) : ClosedPointNormSources S G M
