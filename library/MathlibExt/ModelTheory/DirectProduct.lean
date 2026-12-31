@@ -63,6 +63,38 @@ public theorem relMap_iff {n : ℕ} (r : L.Relations n) (a : Fin n → DirectPro
     Structure.RelMap r a ↔ ∀ i, Structure.RelMap r fun k => (a k : ∀ i, A i) i :=
   Iff.rfl
 
+/-- **Projections of a direct product.** Let $(A_i)_{i \in I}$ be a family of structures for a
+first-order language, for instance algebras of a finite type, and let $j \in I$. The direct product
+$\prod_{i \in I} A_i$ is the structure on the functions $a$ on $I$ with $a(i) \in A_i$ for every
+$i \in I$, with the operations taken coordinatewise, and its projection
+$\pi_j \colon \prod_{i \in I} A_i \to A_j$ to the factor $A_j$ is the map $a \mapsto a(j)$.
+
+Source: as defined on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
+@[expose] public def proj (j : I) (a : DirectProduct A) : A j :=
+  (a : ∀ i, A i) j
+
+/-- **Projections of a direct product commute with the operations.** Let $(A_i)_{i \in I}$ be a
+family of structures for a first-order language, for instance algebras of a finite type, and let
+$j \in I$. The direct product $\prod_{i \in I} A_i$ is the structure on the functions $a$ on $I$
+with $a(i) \in A_i$ for every $i \in I$, with the operations taken coordinatewise, and its
+projection $\pi_j$ to the factor $A_j$ is the map $a \mapsto a(j)$. For every operation symbol
+$\omega$ of arity $n$ and all $a_1, \dots, a_n \in \prod_{i \in I} A_i$,
+$\pi_j(\omega(a_1, \dots, a_n)) = \omega(\pi_j(a_1), \dots, \pi_j(a_n))$ in $A_j$.
+
+Source: derived here, as `funMap_apply` at the coordinate $j$, from the definition on the
+repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
+public theorem proj_funMap {n : ℕ} (j : I) (f : L.Functions n) (a : Fin n → DirectProduct A) :
+    proj j (Structure.funMap f a) = Structure.funMap f fun k => proj j (a k) :=
+  funMap_apply (L := L) f a j
+
 -- The empty product has exactly one element, the empty function.
 public instance instUnique [IsEmpty I] : Unique (DirectProduct A) :=
   inferInstanceAs (Unique (∀ i, A i))

@@ -16,8 +16,9 @@ import Mathlib.Data.Fin.VecNotation
 
 Compile-time checks for `FirstOrder.Language.DirectProduct` on a type with one binary operation
 symbol: in the direct product of two copies of $(\mathbb{N}, +)$ indexed by `Bool`, the operation
-is addition in each coordinate; the product is again an algebra of that type; and the product of
-the empty family has exactly one element and is also an algebra of that type.
+is addition in each coordinate; each projection reads off a coordinate and commutes with the
+operation; the product is again an algebra of that type; and the product of the empty family has
+exactly one element and is also an algebra of that type.
 -/
 
 namespace MathlibExtTest.ModelTheory.DirectProduct
@@ -64,6 +65,17 @@ example :
         DirectProduct fun _ : Bool => ℕ) : Bool → ℕ) = fun b => if b then 11 else 22 := by
   funext b
   cases b <;> rfl
+
+-- The projection onto a coordinate reads off that coordinate.
+example (x : DirectProduct fun _ : Bool => ℕ) (b : Bool) :
+    DirectProduct.proj b x = (x : Bool → ℕ) b :=
+  rfl
+
+-- Each projection commutes with the operation: it sends `x + y` to the sum of the projections.
+example (x y : DirectProduct fun _ : Bool => ℕ) (b : Bool) :
+    DirectProduct.proj b (Structure.funMap (L := magmaLang) MagmaFunc.mul ![x, y]) =
+      DirectProduct.proj b x + DirectProduct.proj b y := by
+  exact DirectProduct.proj_funMap (L := magmaLang) b MagmaFunc.mul ![x, y]
 
 -- The product of algebras of this type is again an algebra of this type.
 example : IsFiniteTypeAlgebra magmaLang (DirectProduct fun _ : Bool => ℕ) := inferInstance
