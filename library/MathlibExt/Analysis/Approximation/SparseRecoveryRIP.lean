@@ -55,8 +55,6 @@ private lemma sum_abs_sub_compl_le {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [← sum_add_sum_compl S (fun j => |xhat j|), ← sum_add_sum_compl S (fun j => |x j|)] at hle
   linarith
 
-set_option maxHeartbeats 800000 in
--- The block-peeling proof below is long; the default limit is exceeded near its end.
 /-- The `ℓ₂` estimate at the heart of Candès (2008), Theorems 1.2 and 1.3: with `h` split
 into its `s` largest entries off `T₀`, the next block and the tail, the restricted isometry
 property and Lemma 2.1 bound the first two blocks by the measurement residual `B` and the
@@ -95,218 +93,113 @@ private lemma sqrt_sum_sq_le_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {m :
   have hbound : ∀ k ∈ W, |h k| ≤ M / s := by
     intro k hk
     have hcard : #T₁ = s := by
-      by_contra hne
-      have hlt : #T₀ᶜ < s := by
-        rcases le_total s #T₀ᶜ with hle | hle
-        · rw [min_eq_left hle] at hT₁card; exact absurd hT₁card hne
-        · rw [min_eq_right hle] at hT₁card; omega
-      have : T₁ = T₀ᶜ := eq_of_subset_of_card_le hT₁R (by
-        rw [hT₁card]; exact (min_eq_right hlt.le).ge)
-      rw [hWdef, this, sdiff_self] at hk
-      exact absurd hk (notMem_empty k)
+      have htail : 0 < #(T₀ᶜ \ T₁) := card_pos.mpr ⟨k, hk⟩
+      rw [card_sdiff_of_subset hT₁R] at htail
+      omega
     rw [le_div_iff₀ hs0]
     calc |h k| * s = ∑ _j ∈ T₁, |h k| := by rw [sum_const, hcard, nsmul_eq_mul, mul_comm]
       _ ≤ M := sum_le_sum fun j hj => htop j hj k hk
   set K := (M + ∑ j ∈ W, |h j|) / √s with hK
-  have hKL : M + ∑ j ∈ W, |h j| = ∑ j ∈ T₀ᶜ, |h j| := by
-    rw [add_comm, hMdef, hWdef, sum_sdiff hT₁R]
-  have hK0 : 0 ≤ K := div_nonneg (by rw [hKL]; exact sum_nonneg fun j _ => abs_nonneg _) hsq.le
-  have hb0 := abs_dotProduct_restr_le hΦ' h (restr h T₀) hT₀
-    (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj0W (M / s) M
-    (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
-  have hb1 := abs_dotProduct_restr_le hΦ' h (restr h T₁) hT₁s
-    (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj1W (M / s) M
-    (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
-  rw [← hK] at hb0 hb1
-  have hdecomp : h = restr h T₀ + restr h T₁ + restr h W := by
+  have hKE : K = (∑ j ∈ T₀ᶜ, |h j|) / √s := by
+    rw [hK, add_comm, hMdef, hWdef, sum_sdiff hT₁R]
+  have hW0 : 0 ≤ ∑ j ∈ W, |h j| := sum_nonneg fun _ _ => abs_nonneg _
+  have hK0 : 0 ≤ K := div_nonneg (add_nonneg hM0 hW0) hsq.le
+  have hcross (T : Finset ι) (hT : #T ≤ s) (hd : Disjoint T W) :
+      -(δ * √(∑ j ∈ T, h j ^ 2) * K) ≤ (Φ *ᵥ restr h T) ⬝ᵥ (Φ *ᵥ restr h W) := by
+    have hb := abs_dotProduct_restr_le hΦ' h (restr h T) hT
+      (fun j hj => restr_of_notMem hj) _ W le_rfl hd (M / s) M
+      (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
+    rw [sum_restr_sq] at hb
+    exact neg_le_of_abs_le hb
+  -- Treat the first two blocks as one for isometry, separately for the cross terms.
+  set u := restr h (T₀ ∪ T₁)
+  have hu : u = restr h T₀ + restr h T₁ := by
     funext j
-    by_cases h0 : j ∈ T₀
-    · have h1 : j ∉ T₁ := disjoint_left.mp hdisj01 h0
-      have h2 : j ∉ W := disjoint_left.mp hdisj0W h0
-      simp [restr, h0, h1, h2]
-    · by_cases h1 : j ∈ T₁
-      · have h2 : j ∉ W := disjoint_left.mp hdisj1W h1
-        simp [restr, h0, h1, h2]
-      · have h2 : j ∈ W := by rw [hWdef, mem_sdiff, mem_compl]; exact ⟨h0, h1⟩
-        simp [restr, h0, h1, h2]
-  set u := restr h T₀ + restr h T₁ with hu
-  have husp : hammingNorm u ≤ 2 * s := by
-    refine (hammingNorm_le_card (T := T₀ ∪ T₁) fun j hj => ?_).trans
+    by_cases hj : j ∈ T₀
+    · simp [u, restr, hj, disjoint_left.mp hdisj01 hj]
+    · simp [u, restr, hj]
+  have hW : W = (T₀ ∪ T₁)ᶜ := by rw [hWdef, sdiff_eq_inter_compl, compl_union]
+  have hdecomp : u + restr h W = h := by
+    rw [hW]
+    funext j
+    simp only [u, Pi.add_apply, restr, mem_compl, ite_not]
+    split <;> simp
+  have husp : hammingNorm u ≤ 2 * s :=
+    (hammingNorm_le_card (T := T₀ ∪ T₁) fun _ hj => restr_of_notMem hj).trans
       ((card_union_le _ _).trans (by omega))
-    rw [mem_union, not_or] at hj
-    simp [hu, restr, hj.1, hj.2]
-  set A := ∑ j ∈ T₀, h j ^ 2 with hA
-  set Bsq := ∑ j ∈ T₁, h j ^ 2 with hBsq
-  have hA0 : 0 ≤ A := sum_nonneg fun j _ => sq_nonneg _
-  have hB0' : 0 ≤ Bsq := sum_nonneg fun j _ => sq_nonneg _
-  have hunorm : ∑ j, u j ^ 2 = A + Bsq := by
-    have : u = restr h (T₀ ∪ T₁) := by
-      funext j
-      by_cases h0 : j ∈ T₀
-      · have h1 : j ∉ T₁ := disjoint_left.mp hdisj01 h0
-        simp [hu, restr, h0, h1]
-      · by_cases h1 : j ∈ T₁ <;> simp [hu, restr, h0, h1]
-    rw [this, sum_restr_sq, sum_union hdisj01]
+  set A := ∑ j ∈ T₀, h j ^ 2
+  set Bsq := ∑ j ∈ T₁, h j ^ 2
+  have hA0 : 0 ≤ A := sum_nonneg fun _ _ => sq_nonneg _
+  have hBsq0 : 0 ≤ Bsq := sum_nonneg fun _ _ => sq_nonneg _
+  have hunorm : ∑ j, u j ^ 2 = A + Bsq := by rw [sum_restr_sq, sum_union hdisj01]
   obtain ⟨hlow, hup⟩ := hΦ u husp
   rw [hunorm] at hlow hup
-  have hΦh : Φ *ᵥ h = Φ *ᵥ u + Φ *ᵥ restr h W := by rw [← mulVec_add, ← hdecomp]
-  have hΦu_eq : Φ *ᵥ u = Φ *ᵥ restr h T₀ + Φ *ᵥ restr h T₁ := by
-    rw [hu, mulVec_add]
-  have hΦu2 : ∑ i, (Φ *ᵥ u) i ^ 2 =
-      (Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h) - (Φ *ᵥ restr h T₀) ⬝ᵥ (Φ *ᵥ restr h W) -
-        (Φ *ᵥ restr h T₁) ⬝ᵥ (Φ *ᵥ restr h W) := by
-    have hpt : ∀ i, (Φ *ᵥ u) i ^ 2 = (Φ *ᵥ u) i * (Φ *ᵥ h) i -
-        (Φ *ᵥ restr h T₀) i * (Φ *ᵥ restr h W) i -
-          (Φ *ᵥ restr h T₁) i * (Φ *ᵥ restr h W) i := by
-      intro i
-      have hi1 : (Φ *ᵥ u) i = (Φ *ᵥ restr h T₀) i + (Φ *ᵥ restr h T₁) i := by
-        rw [hΦu_eq]; rfl
-      have hi2 : (Φ *ᵥ h) i = (Φ *ᵥ u) i + (Φ *ᵥ restr h W) i := by
-        rw [hΦh]; rfl
-      rw [hi2, hi1]; ring
-    rw [show (∑ i, (Φ *ᵥ u) i ^ 2) =
-      ∑ i, ((Φ *ᵥ u) i * (Φ *ᵥ h) i - (Φ *ᵥ restr h T₀) i * (Φ *ᵥ restr h W) i -
-        (Φ *ᵥ restr h T₁) i * (Φ *ᵥ restr h W) i) from
-      sum_congr rfl fun i _ => hpt i]
-    simp only [dotProduct, sum_sub_distrib]
-  rw [sum_restr_sq] at hb0 hb1
-  set a := √A with ha
-  set b := √Bsq with hb
-  have ha0 : 0 ≤ a := Real.sqrt_nonneg _
-  have hb0' : 0 ≤ b := Real.sqrt_nonneg _
   set N := √(A + Bsq) with hN
   have hN0 : 0 ≤ N := Real.sqrt_nonneg _
-  have hN2 : N ^ 2 = A + Bsq := Real.sq_sqrt (by positivity)
-  have hPu : √(∑ i, (Φ *ᵥ u) i ^ 2) ≤ √(1 + δ) * N := by
-    calc √(∑ i, (Φ *ᵥ u) i ^ 2) ≤ √((1 + δ) * (A + Bsq)) := Real.sqrt_le_sqrt hup
-      _ = √(1 + δ) * N := by rw [Real.sqrt_mul (by linarith : (0 : ℝ) ≤ 1 + δ)]
-  have hCS : |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h)| ≤
-      √(∑ i, (Φ *ᵥ u) i ^ 2) * √(∑ i, (Φ *ᵥ h) i ^ 2) := by
-    have hcs2 := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin m))
-      (fun i => (Φ *ᵥ u) i) (fun i => (Φ *ᵥ h) i)
-    have hdot : (Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h) =
-        ∑ i, (Φ *ᵥ u) i * (Φ *ᵥ h) i := rfl
-    calc |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h)| = √(((Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h)) ^ 2) :=
-          (Real.sqrt_sq_eq_abs _).symm
-      _ = √((∑ i, (Φ *ᵥ u) i * (Φ *ᵥ h) i) ^ 2) := by rw [hdot]
-      _ ≤ √((∑ i, (Φ *ᵥ u) i ^ 2) * ∑ i, (Φ *ᵥ h) i ^ 2) := Real.sqrt_le_sqrt hcs2
-      _ = √(∑ i, (Φ *ᵥ u) i ^ 2) * √(∑ i, (Φ *ᵥ h) i ^ 2) := by
-          rw [Real.sqrt_mul (sum_nonneg fun i _ => sq_nonneg _)]
+  have hN2 : N ^ 2 = A + Bsq := Real.sq_sqrt (add_nonneg hA0 hBsq0)
   have hdot : (Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h) ≤ √(1 + δ) * N * B := by
-    calc (Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h) ≤ |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h)| := le_abs_self _
-      _ ≤ √(∑ i, (Φ *ᵥ u) i ^ 2) * √(∑ i, (Φ *ᵥ h) i ^ 2) := hCS
-      _ ≤ √(∑ i, (Φ *ᵥ u) i ^ 2) * B :=
-          mul_le_mul_of_nonneg_left hB (Real.sqrt_nonneg _)
-      _ ≤ (√(1 + δ) * N) * B := mul_le_mul_of_nonneg_right hPu hB0
-      _ = √(1 + δ) * N * B := by ring
-  have hmain : (1 - δ) * (A + Bsq) ≤ √(1 + δ) * N * B + δ * (a + b) * K := by
-    have h0 := neg_abs_le ((Φ *ᵥ restr h T₀) ⬝ᵥ (Φ *ᵥ restr h W))
-    have h1 := neg_abs_le ((Φ *ᵥ restr h T₁) ⬝ᵥ (Φ *ᵥ restr h W))
-    linarith [hlow, hΦu2, hdot, hb0, hb1, h0, h1]
-  have hab : a + b ≤ √2 * N := by
-    have h2 : (a + b) ^ 2 ≤ 2 * (A + Bsq) := by
-      have hsqA := Real.sq_sqrt hA0
-      have hsqB := Real.sq_sqrt hB0'
-      nlinarith [sq_nonneg (a - b)]
-    calc a + b = √((a + b) ^ 2) := (Real.sqrt_sq (by positivity)).symm
-      _ ≤ √(2 * (A + Bsq)) := Real.sqrt_le_sqrt h2
-      _ = √2 * N := by rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-  have hpos : 0 < 1 - δ := by linarith
-  have hmul : (1 - δ) * N ≤ √(1 + δ) * B + √2 * δ * K := by
-    rcases hN0.eq_or_lt with hN00 | hN00
-    · rw [← hN00]
-      simp only [mul_zero]
-      positivity
-    · have h2 : (1 - δ) * N * N ≤ (√(1 + δ) * B + √2 * δ * K) * N := by
-        calc (1 - δ) * N * N = (1 - δ) * (A + Bsq) := by rw [← hN2]; ring
-          _ ≤ √(1 + δ) * N * B + δ * (a + b) * K := hmain
-          _ ≤ √(1 + δ) * N * B + δ * (√2 * N) * K := by
-              gcongr
-          _ = (√(1 + δ) * B + √2 * δ * K) * N := by ring
-      exact le_of_mul_le_mul_right h2 hN00
+    have hPu : √(∑ i, (Φ *ᵥ u) i ^ 2) ≤ √(1 + δ) * N := by
+      rw [hN, ← Real.sqrt_mul (by positivity : 0 ≤ 1 + δ)]
+      exact Real.sqrt_le_sqrt hup
+    exact (Real.sum_mul_le_sqrt_mul_sqrt univ (Φ *ᵥ u) (Φ *ᵥ h)).trans
+      (mul_le_mul hPu hB (Real.sqrt_nonneg _) (by positivity))
+  have hmain : (1 - δ) * (A + Bsq) ≤ √(1 + δ) * N * B + δ * (√A + √Bsq) * K := by
+    have hΦh : Φ *ᵥ h = Φ *ᵥ u + Φ *ᵥ restr h W := by rw [← mulVec_add, hdecomp]
+    have heq : (Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ h) = (∑ i, (Φ *ᵥ u) i ^ 2) +
+        ((Φ *ᵥ restr h T₀) ⬝ᵥ (Φ *ᵥ restr h W) + (Φ *ᵥ restr h T₁) ⬝ᵥ (Φ *ᵥ restr h W)) := by
+      rw [hΦh, dotProduct_add, ← add_dotProduct, ← mulVec_add, ← hu]
+      simp only [dotProduct, sq]
+    linarith only [hlow, heq, hdot, hcross T₀ hT₀ hdisj0W, hcross T₁ hT₁s hdisj1W]
+  have hab : √A + √Bsq ≤ √2 * N := by
+    rw [hN, ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    apply Real.le_sqrt_of_sq_le
+    simpa only [Real.sq_sqrt hA0, Real.sq_sqrt hBsq0] using
+      (add_sq_le (a := √A) (b := √Bsq))
   have hNle : N ≤ √(1 + δ) / (1 - δ) * B + (√2 * δ / (1 - δ)) * K := by
-    have h' : N ≤ (√(1 + δ) * B + √2 * δ * K) / (1 - δ) :=
-      (le_div_iff₀ hpos).2 (by linarith [hmul])
-    rw [show √(1 + δ) / (1 - δ) * B + (√2 * δ / (1 - δ)) * K =
-      (√(1 + δ) * B + √2 * δ * K) / (1 - δ) by
-      field_simp]
-    exact h'
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, le_div_iff₀ (sub_pos.mpr hδ1)]
+    rcases hN0.eq_or_lt with hzero | hpos
+    · rw [← hzero, zero_mul]
+      positivity
+    refine le_of_mul_le_mul_right ?_ hpos
+    calc N * (1 - δ) * N = (1 - δ) * (A + Bsq) := by rw [← hN2]; ring
+      _ ≤ √(1 + δ) * N * B + δ * (√A + √Bsq) * K := hmain
+      _ ≤ √(1 + δ) * N * B + δ * (√2 * N) * K := by gcongr
+      _ = (√(1 + δ) * B + √2 * δ * K) * N := by ring
+  -- Bound the tail's squared norm by its largest possible entry times its ℓ₁ mass.
   have hWsq : ∑ j ∈ W, h j ^ 2 ≤ K ^ 2 := by
-    have hper : ∑ j ∈ W, h j ^ 2 ≤ (M / s) * ∑ j ∈ W, |h j| := by
-      calc ∑ j ∈ W, h j ^ 2 ≤ ∑ j ∈ W, (M / s) * |h j| := sum_le_sum fun j hj => by
-            calc h j ^ 2 = |h j| ^ 2 := (sq_abs _).symm
-              _ = |h j| * |h j| := by ring
-              _ ≤ (M / s) * |h j| :=
-                  mul_le_mul_of_nonneg_right (hbound j hj) (abs_nonneg _)
-        _ = (M / s) * ∑ j ∈ W, |h j| := by rw [mul_sum]
-    have hS0 : 0 ≤ ∑ j ∈ W, |h j| := sum_nonneg fun j _ => abs_nonneg _
-    have hMle : M ≤ ∑ j ∈ T₀ᶜ, |h j| := by
-      rw [← hKL]; exact le_add_of_nonneg_right hS0
-    calc ∑ j ∈ W, h j ^ 2 ≤ (M / s) * ∑ j ∈ W, |h j| := hper
+    calc ∑ j ∈ W, h j ^ 2 ≤ (M / s) * ∑ j ∈ W, |h j| := by
+          rw [mul_sum]
+          refine sum_le_sum fun j hj => ?_
+          rw [← sq_abs, sq]
+          exact mul_le_mul_of_nonneg_right (hbound j hj) (abs_nonneg _)
       _ ≤ K ^ 2 := by
-        rw [hK, div_pow, Real.sq_sqrt hs0.le]
-        have h1 : (M / s) * ∑ j ∈ W, |h j| = (M * ∑ j ∈ W, |h j|) / s := by
-          rw [div_mul_eq_mul_div]
-        rw [h1]
-        gcongr
-        nlinarith [sq_nonneg M, sq_nonneg (∑ j ∈ W, |h j|), mul_nonneg hM0 hS0]
-  have hpt : ∀ j, h j ^ 2 = u j ^ 2 + restr h W j ^ 2 := by
-    intro j
-    by_cases hjW : j ∈ W
-    · have h0 : j ∉ T₀ := fun h0 => (disjoint_left.mp hdisj0W h0) hjW
-      have h1 : j ∉ T₁ := fun h1 => (disjoint_left.mp hdisj1W h1) hjW
-      have hu0 : u j = 0 := by simp [hu, restr, h0, h1]
-      simp [hu0, restr, hjW]
-    · have hr0 : restr h W j = 0 := restr_of_notMem hjW
-      have hu : u j = h j := by
-        have hcong := congrFun hdecomp j
-        simp only [Pi.add_apply, hu, hr0, add_zero] at hcong
-        exact hcong.symm
-      simp [hr0, hu]
-  have htot : ∑ j, h j ^ 2 = (A + Bsq) + ∑ j ∈ W, h j ^ 2 := by
-    calc ∑ j, h j ^ 2 = ∑ j, (u j ^ 2 + restr h W j ^ 2) := sum_congr rfl fun j _ => hpt j
-      _ = ∑ j, u j ^ 2 + ∑ j, restr h W j ^ 2 := sum_add_distrib
-      _ = (A + Bsq) + ∑ j ∈ W, h j ^ 2 := by rw [hunorm, sum_restr_sq]
-  have hsqrt : √(∑ j, h j ^ 2) ≤ N + K := by
-    rw [htot, ← Real.sqrt_sq (add_nonneg hN0 hK0)]
-    apply Real.sqrt_le_sqrt
-    calc (A + Bsq) + ∑ j ∈ W, h j ^ 2 ≤ (A + Bsq) + K ^ 2 := add_le_add le_rfl hWsq
-      _ = N ^ 2 + K ^ 2 := by rw [← hN2]
-      _ ≤ (N + K) ^ 2 := by
-          rw [add_pow_two]
-          linarith [mul_nonneg hN0 hK0]
-  have hKE : K = (∑ j ∈ T₀ᶜ, |h j|) / √s := by rw [hK, hKL]
-  have hL2 : √(∑ j, h j ^ 2) ≤ √(1 + δ) / (1 - δ) * B +
-      (1 + √2 * δ / (1 - δ)) * ((∑ j ∈ T₀ᶜ, |h j|) / √s) := by
-    calc √(∑ j, h j ^ 2) ≤ N + K := hsqrt
-      _ ≤ (√(1 + δ) / (1 - δ) * B + (√2 * δ / (1 - δ)) * K) + K := by linarith [hNle]
-      _ = √(1 + δ) / (1 - δ) * B +
-          (1 + √2 * δ / (1 - δ)) * ((∑ j ∈ T₀ᶜ, |h j|) / √s) := by rw [hKE]; ring
-  have hcs : ∑ j ∈ T₀, |h j| ≤ √s * a := by
-    have h1 : (∑ j ∈ T₀, |h j|) ^ 2 ≤ s * A := by
-      calc (∑ j ∈ T₀, |h j|) ^ 2 ≤ #T₀ * ∑ j ∈ T₀, |h j| ^ 2 :=
-            sq_sum_le_card_mul_sum_sq
-        _ = #T₀ * A := by
-            congr 1
-            rw [hA]
-            exact sum_congr rfl fun j _ => sq_abs _
-        _ ≤ s * A := by
-            exact mul_le_mul_of_nonneg_right (by exact_mod_cast hT₀) hA0
-    calc ∑ j ∈ T₀, |h j| ≤ √(s * A) := (le_abs_self _).trans (Real.abs_le_sqrt h1)
-      _ = √s * a := by rw [Real.sqrt_mul hs0.le, ← ha]
-  have haN : a ≤ N := Real.sqrt_le_sqrt (by linarith)
-  have hTbound : ∑ j ∈ T₀, |h j| ≤ √s * (√(1 + δ) / (1 - δ) * B) +
-      (√2 * δ / (1 - δ)) * ∑ j ∈ T₀ᶜ, |h j| := by
-    have hsqne : √(s : ℝ) ≠ 0 := hsq.ne'
-    calc ∑ j ∈ T₀, |h j| ≤ √s * a := hcs
-      _ ≤ √s * N := by gcongr
-      _ ≤ √s * (√(1 + δ) / (1 - δ) * B + (√2 * δ / (1 - δ)) * K) := by gcongr
-      _ = √s * (√(1 + δ) / (1 - δ) * B) +
-          (√2 * δ / (1 - δ)) * ∑ j ∈ T₀ᶜ, |h j| := by
-          rw [hKE, mul_add]
-          congr 1
-          field_simp
-  exact ⟨hL2, hTbound⟩
+          rw [hK, div_pow, Real.sq_sqrt hs0.le, div_mul_eq_mul_div, sq]
+          exact div_le_div_of_nonneg_right
+            (mul_le_mul (le_add_of_nonneg_right hW0) (le_add_of_nonneg_left hM0) hW0
+              (add_nonneg hM0 hW0)) hs0.le
+  constructor
+  · have htot : ∑ j, h j ^ 2 = (A + Bsq) + ∑ j ∈ W, h j ^ 2 := by
+      rw [hW, ← sum_add_sum_compl (T₀ ∪ T₁), sum_union hdisj01]
+    calc √(∑ j, h j ^ 2) ≤ N + K := by
+          rw [Real.sqrt_le_left (add_nonneg hN0 hK0), htot, ← hN2]
+          exact (add_le_add le_rfl hWsq).trans (pow_add_pow_le hN0 hK0 (by decide))
+      _ ≤ √(1 + δ) / (1 - δ) * B + (√2 * δ / (1 - δ)) * K + K := add_le_add_left hNle _
+      _ = _ := by rw [hKE]; ring
+  · have hcs : ∑ j ∈ T₀, |h j| ≤ √s * N := by
+      rw [hN, ← Real.sqrt_mul hs0.le]
+      apply Real.le_sqrt_of_sq_le
+      refine sq_sum_le_card_mul_sum_sq.trans ?_
+      simp only [sq_abs]
+      exact mul_le_mul (by exact_mod_cast hT₀) (le_add_of_nonneg_right hBsq0) hA0 hs0.le
+    refine hcs.trans ((mul_le_mul_of_nonneg_left hNle hsq.le).trans_eq ?_)
+    rw [hKE, mul_add, mul_left_comm _ (√2 * δ / (1 - δ)), mul_div_cancel₀ _ hsq.ne']
+
+/-- For real `δ < √2 - 1`, both `δ` and the ratio `√2 δ / (1 - δ)` are less than one. -/
+private lemma ratio_lt_one {δ : ℝ} (hδ : δ < √2 - 1) : δ < 1 ∧ √2 * δ / (1 - δ) < 1 := by
+  have hδ1 : δ < 1 := by linarith [Real.sqrt_two_lt_three_halves]
+  refine ⟨hδ1, (div_lt_one (sub_pos.mpr hδ1)).mpr ?_⟩
+  linarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
+    mul_pos (sub_pos.mpr hδ) (show 0 < √(2 : ℝ) + 1 by positivity)]
 
 /-- **Noiseless recovery, `ℓ₁` error** (E. J. Candès, *The restricted isometry property and its
 implications for compressed sensing*, C. R. Acad. Sci. Paris, Ser. I 346 (2008) 589–592,
@@ -325,16 +218,10 @@ theorem sum_abs_sub_le_of_hasRIP {ι : Type*} [Fintype ι] [DecidableEq ι] {m :
       2 * (1 + √2 * δ / (1 - δ)) / (1 - √2 * δ / (1 - δ)) * ∑ j ∈ Sᶜ, |x j| := by
   rcases isEmpty_or_nonempty ι with hι | hι
   · simp [Finset.univ_eq_empty, Finset.eq_empty_of_isEmpty Sᶜ]
-  have hδ1 : δ < 1 := by
-    have : √(2 : ℝ) < 2 := by norm_num [Real.sqrt_lt' (by norm_num : (0 : ℝ) < 2)]
-    linarith
+  obtain ⟨hδ1, hρ⟩ := ratio_lt_one hδ
   set ρ := √2 * δ / (1 - δ)
   have hρ0 : 0 ≤ ρ :=
     div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (hΦ.nonneg (by omega))) (sub_nonneg.mpr hδ1.le)
-  have hρ : ρ < 1 := by
-    rw [div_lt_one (sub_pos.mpr hδ1)]
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
-      mul_pos (sub_pos.mpr hδ) (show 0 < √(2 : ℝ) + 1 by positivity)]
   have hker : Φ *ᵥ (xhat - x) = 0 := by rw [mulVec_sub, hfeas, sub_self]
   have hnull := sum_abs_le_of_mulVec_eq_zero hs hΦ hδ1 hker hS
   change ∑ j ∈ S, |xhat j - x j| ≤ ρ * ∑ j ∈ Sᶜ, |xhat j - x j| at hnull
@@ -368,114 +255,45 @@ theorem sqrt_sum_sq_sub_le_of_hasRIP_of_noisy {ι : Type*} [Fintype ι] [Decidab
     √(∑ j, (xhat j - x j) ^ 2) ≤
       2 * (1 + √2 * δ / (1 - δ)) / (1 - √2 * δ / (1 - δ)) / √s * ∑ j ∈ Sᶜ, |x j| +
         2 * (2 * √(1 + δ) / (1 - δ)) / (1 - √2 * δ / (1 - δ)) * ε := by
-  have hδ1 : δ < 1 := by
-    have : √(2 : ℝ) < 2 := by norm_num [Real.sqrt_lt' (by norm_num : (0 : ℝ) < 2)]
-    linarith
-  have hρ : √2 * δ / (1 - δ) < 1 := by
-    rw [div_lt_one (sub_pos.mpr hδ1)]
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
-      mul_pos (sub_pos.mpr hδ) (show 0 < √(2 : ℝ) + 1 by positivity)]
+  obtain ⟨hδ1, hρ⟩ := ratio_lt_one hδ
   have hε : 0 ≤ ε := (Real.sqrt_nonneg _).trans hz
   rcases isEmpty_or_nonempty ι with hι | hι
-  · have hL : √(∑ j, (xhat j - x j) ^ 2) = 0 := by simp [Finset.univ_eq_empty]
-    have hR0 : ∑ j ∈ Sᶜ, |x j| = 0 := by simp [Finset.eq_empty_of_isEmpty Sᶜ]
-    have hcoeff : 0 ≤ 2 * (2 * √(1 + δ) / (1 - δ)) / (1 - √2 * δ / (1 - δ)) := by
-      apply div_nonneg _ (sub_nonneg.mpr hρ.le)
-      positivity
-    rw [hL, hR0, mul_zero, zero_add]
-    exact mul_nonneg hcoeff hε
+  · simp only [Finset.univ_eq_empty, Finset.eq_empty_of_isEmpty Sᶜ, sum_empty, Real.sqrt_zero,
+      mul_zero, zero_add]
+    exact mul_nonneg (div_nonneg (by positivity) (sub_nonneg.mpr hρ.le)) hε
   have hδ0 : 0 ≤ δ := hΦ.nonneg (by omega)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
-  set ρ := √2 * δ / (1 - δ) with hρdef
+  set ρ := √2 * δ / (1 - δ)
   set α := 2 * √(1 + δ) / (1 - δ) with hαdef
   have hρ0 : 0 ≤ ρ := div_nonneg (mul_nonneg (Real.sqrt_nonneg _) hδ0) (sub_nonneg.mpr hδ1.le)
   have hD : 0 < 1 - ρ := sub_pos.mpr hρ
-  have hxfeas : √(∑ i, (y - Φ *ᵥ x) i ^ 2) ≤ ε := by
-    have hsub : y - Φ *ᵥ x = z := by rw [hy, add_sub_cancel_left]
-    rw [hsub]; exact hz
-  have hle : ∑ j, |xhat j| ≤ ∑ j, |x j| := hmin x hxfeas
-  have hcone := sum_abs_sub_compl_le hle S
-  -- The triangle inequality for `√(∑ · ^ 2)`, from Cauchy–Schwarz.
-  have htri : ∀ a b : Fin m → ℝ, √(∑ i, (a i + b i) ^ 2) ≤
-      √(∑ i, a i ^ 2) + √(∑ i, b i ^ 2) := by
-    intro a b
-    have hcs : ∑ i, a i * b i ≤ √(∑ i, a i ^ 2) * √(∑ i, b i ^ 2) := by
-      have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ a b
-      calc ∑ i, a i * b i ≤ |∑ i, a i * b i| := le_abs_self _
-        _ = √((∑ i, a i * b i) ^ 2) := (Real.sqrt_sq_eq_abs _).symm
-        _ ≤ √((∑ i, a i ^ 2) * ∑ i, b i ^ 2) := Real.sqrt_le_sqrt h
-        _ = √(∑ i, a i ^ 2) * √(∑ i, b i ^ 2) := by
-            rw [Real.sqrt_mul (sum_nonneg fun i _ => sq_nonneg _)]
-    have hsum : ∑ i, (a i + b i) ^ 2 =
-        ∑ i, a i ^ 2 + 2 * ∑ i, a i * b i + ∑ i, b i ^ 2 := by
-      calc ∑ i, (a i + b i) ^ 2 = ∑ i, (a i ^ 2 + 2 * (a i * b i) + b i ^ 2) :=
-            sum_congr rfl fun i _ => by ring
-        _ = ∑ i, a i ^ 2 + 2 * ∑ i, a i * b i + ∑ i, b i ^ 2 := by
-            simp only [sum_add_distrib, mul_sum]
-    have hsq2 : ∑ i, (a i + b i) ^ 2 ≤
-        (√(∑ i, a i ^ 2) + √(∑ i, b i ^ 2)) ^ 2 := by
-      rw [hsum, add_pow_two, Real.sq_sqrt (sum_nonneg fun i _ => sq_nonneg _),
-        Real.sq_sqrt (sum_nonneg fun i _ => sq_nonneg _)]
-      linarith [hcs]
-    calc √(∑ i, (a i + b i) ^ 2) ≤
-          √((√(∑ i, a i ^ 2) + √(∑ i, b i ^ 2)) ^ 2) := Real.sqrt_le_sqrt hsq2
-      _ = √(∑ i, a i ^ 2) + √(∑ i, b i ^ 2) :=
-          Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hnoise : y - Φ *ᵥ x = z := by rw [hy, add_sub_cancel_left]
+  have hcone := sum_abs_sub_compl_le (hmin x (by rwa [hnoise])) S
+  -- The two residuals have the same bound, so the quadratic estimate suffices.
   have hres : √(∑ i, (Φ *ᵥ (xhat - x)) i ^ 2) ≤ 2 * ε := by
-    have hΦh : Φ *ᵥ (xhat - x) = (Φ *ᵥ xhat - y) + z := by
-      funext i
-      rw [mulVec_sub]
-      simp [hy]
-      ring
-    rw [hΦh]
-    calc √(∑ i, ((Φ *ᵥ xhat - y) + z) i ^ 2) ≤
-          √(∑ i, (Φ *ᵥ xhat - y) i ^ 2) + √(∑ i, z i ^ 2) :=
-          htri _ _
-      _ = √(∑ i, (y - Φ *ᵥ xhat) i ^ 2) + √(∑ i, z i ^ 2) := by
-          rw [show (∑ i, (Φ *ᵥ xhat - y) i ^ 2) = ∑ i, (y - Φ *ᵥ xhat) i ^ 2 from
-            sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring]
-      _ ≤ ε + ε := add_le_add hfeas hz
-      _ = 2 * ε := by ring
-  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ1 hres (T₀ := S) hS
-  simp only [Pi.sub_apply] at hL2 hTbound
+    have he : Φ *ᵥ (xhat - x) = z - (y - Φ *ᵥ xhat) := by
+      rw [mulVec_sub, ← hnoise, sub_sub_sub_cancel_left]
+    rw [he, Real.sqrt_le_left (by positivity)]
+    calc
+      _ ≤ ∑ i, 2 * (z i ^ 2 + (y - Φ *ᵥ xhat) i ^ 2) := by
+        refine sum_le_sum fun i _ => ?_
+        rw [Pi.sub_apply, sub_eq_add_neg]
+        simpa only [neg_sq] using (add_sq_le (a := z i) (b := -(y - Φ *ᵥ xhat) i))
+      _ ≤ (2 * ε) ^ 2 := by
+        rw [← mul_sum, sum_add_distrib]
+        linarith only [(Real.sqrt_le_left hε).mp hz, (Real.sqrt_le_left hε).mp hfeas]
+  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ1 hres hS
   have hαeq : √(1 + δ) / (1 - δ) * (2 * ε) = α * ε := by rw [hαdef]; ring
-  have hT : ∑ j ∈ S, |xhat j - x j| ≤ √s * (α * ε) + ρ * ∑ j ∈ Sᶜ, |xhat j - x j| := by
-    calc ∑ j ∈ S, |xhat j - x j| ≤ √s * (√(1 + δ) / (1 - δ) * (2 * ε)) +
-          ρ * ∑ j ∈ Sᶜ, |xhat j - x j| := hTbound
-      _ = √s * (α * ε) + ρ * ∑ j ∈ Sᶜ, |xhat j - x j| := by rw [hαeq]
-  have hE : (1 - ρ) * ∑ j ∈ Sᶜ, |xhat j - x j| ≤
-      2 * ∑ j ∈ Sᶜ, |x j| + √s * (α * ε) := by linarith [hcone, hT]
-  have hmul : (1 - ρ) * √(∑ j, (xhat j - x j) ^ 2) ≤
-      2 * (1 + ρ) / √s * ∑ j ∈ Sᶜ, |x j| + 2 * α * ε := by
-    have h1 : (1 - ρ) * √(∑ j, (xhat j - x j) ^ 2) ≤
-        (1 - ρ) * (√(1 + δ) / (1 - δ) * (2 * ε) +
-          (1 + ρ) * ((∑ j ∈ Sᶜ, |xhat j - x j|) / √s)) :=
-      mul_le_mul_of_nonneg_left hL2 hD.le
-    have h2 : (1 - ρ) * ((1 + ρ) * ((∑ j ∈ Sᶜ, |xhat j - x j|) / √s)) ≤
-        (1 + ρ) / √s * (2 * ∑ j ∈ Sᶜ, |x j| + √s * (α * ε)) := by
-      have hrw : (1 - ρ) * ((1 + ρ) * ((∑ j ∈ Sᶜ, |xhat j - x j|) / √s)) =
-          (1 + ρ) / √s * ((1 - ρ) * ∑ j ∈ Sᶜ, |xhat j - x j|) := by ring
-      rw [hrw]
-      exact mul_le_mul_of_nonneg_left hE (by positivity)
-    have h3 : (1 - ρ) * (√(1 + δ) / (1 - δ) * (2 * ε)) +
-        (1 + ρ) / √s * (2 * ∑ j ∈ Sᶜ, |x j| + √s * (α * ε)) =
-        2 * (1 + ρ) / √s * ∑ j ∈ Sᶜ, |x j| + 2 * α * ε := by
-      rw [hαeq]
-      have hsqne : √(s : ℝ) ≠ 0 := hsq.ne'
-      field_simp
-      ring
-    linarith [h1, h2, h3]
-  have hEq : 2 * (1 + ρ) / (1 - ρ) / √s * ∑ j ∈ Sᶜ, |x j| +
-        2 * α / (1 - ρ) * ε =
-      (2 * (1 + ρ) / √s * ∑ j ∈ Sᶜ, |x j| + 2 * α * ε) / (1 - ρ) := by
-    field_simp
-  rw [show 2 * (2 * √(1 + δ) / (1 - δ)) / (1 - √2 * δ / (1 - δ)) * ε = 2 * α / (1 - ρ) * ε by
-    rw [hαdef, hρdef]]
-  rw [show 2 * (1 + √2 * δ / (1 - δ)) / (1 - √2 * δ / (1 - δ)) / √s * ∑ j ∈ Sᶜ, |x j| =
-    2 * (1 + ρ) / (1 - ρ) / √s * ∑ j ∈ Sᶜ, |x j| by rw [hρdef]]
-  rw [hEq]
-  exact (le_div_iff₀ hD).2 (by linarith [hmul])
+  simp only [Pi.sub_apply, hαeq] at hL2 hTbound
+  have htail : ∑ j ∈ Sᶜ, |xhat j - x j| ≤ (2 * ∑ j ∈ Sᶜ, |x j| + √s * (α * ε)) / (1 - ρ) := by
+    apply (le_div_iff₀ hD).mpr
+    linarith only [hcone, hTbound]
+  calc
+    _ ≤ α * ε + (1 + ρ) * ((∑ j ∈ Sᶜ, |xhat j - x j|) / √s) := hL2
+    _ ≤ α * ε + (1 + ρ) * (((2 * ∑ j ∈ Sᶜ, |x j| + √s * (α * ε)) / (1 - ρ)) / √s) := by
+      gcongr
+    _ = _ := by field_simp; ring
 
 /-- **Noiseless recovery, `ℓ₂` error** (E. J. Candès, *The restricted isometry property and its
 implications for compressed sensing*, C. R. Acad. Sci. Paris, Ser. I 346 (2008) 589–592,
