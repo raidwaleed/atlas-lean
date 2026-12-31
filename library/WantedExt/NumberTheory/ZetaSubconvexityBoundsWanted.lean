@@ -19,16 +19,6 @@ namespace MetaMathlibExt
 
 open Complex
 
-/-- **Twelfth moment of the Riemann zeta function on the line of real part 5/7.** For every
-$\varepsilon > 0$ there is a constant $C$ such that for every real $T \ge 1$,
-$$\int_0^T |\zeta(5/7 + it)|^{12} \, dt \le C T^{1+\varepsilon}.$$
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 1 (`integers-2026-A70-lem-1`). -/
-public theorem_wanted riemannZeta_twelfth_moment_five_sevenths_le {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ T : ℝ, 1 ≤ T →
-      ∫ t in (0 : ℝ)..T, ‖riemannZeta (5 / 7 + t * I)‖ ^ 12 ≤ C * T ^ (1 + ε)
-
 /-- **Subconvexity bound for the Riemann zeta function.** For every $\varepsilon > 0$ there is
 a constant $C$ such that for all real $\sigma$ and $t$ with $1/2 \le \sigma \le 1 + \varepsilon$
 and $|t| \ge 1$,

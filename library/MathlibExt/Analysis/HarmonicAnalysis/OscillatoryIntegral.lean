@@ -46,8 +46,10 @@ private theorem continuous_cexp_phase {φ g : ℝ → ℝ} (hφ : ∀ x, HasDeri
 private theorem ne_zero_of_le_abs {d y : ℝ} (hd : 0 < d) (h : d ≤ |y|) : y ≠ 0 :=
   abs_pos.1 (hd.trans_le h)
 
+namespace Internal
+
 /-- The integral of the derivative of `h * exp ψ`. -/
-private theorem integral_add_mul_cexp {ψ ψ' h h' : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
+theorem integral_add_mul_cexp {ψ ψ' h h' : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
     (hψ : ∀ x, HasDerivAt ψ (ψ' x) x) (hψ' : Continuous ψ')
     (hh : ∀ x ∈ Icc a b, HasDerivAt h (h' x) x) (hh' : ContinuousOn h' (Icc a b)) :
     (∫ x in a..b, h' x * cexp (ψ x)) + ∫ x in a..b, h x * ψ' x * cexp (ψ x) =
@@ -65,6 +67,10 @@ private theorem integral_add_mul_cexp {ψ ψ' h h' : ℝ → ℂ} {a b : ℝ} (h
     (fun x hx => ?_) (h1.add h2)
   refine ((hh x hx).mul (hψ x).cexp).congr_deriv ?_
   ring
+
+end Internal
+
+open Internal
 
 /-- One integration by parts, for a phase without a stationary point. -/
 private theorem integral_cexp_eq {φ g g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -208,8 +214,10 @@ theorem norm_integral_cexp_le_of_le_second_deriv {φ g g' : ℝ → ℝ} {a b μ
     (add_le_add h2 h3))).trans (le_of_eq ?_))
   ring
 
+namespace Internal
+
 /-- A truncated tail of a Gaussian integral with complex parameter. -/
-private theorem norm_integral_gaussian_tail_le {b : ℂ} {α R : ℝ} (hb : 0 < b.re) (hα : 0 < α)
+theorem norm_integral_gaussian_tail_le {b : ℂ} {α R : ℝ} (hb : 0 < b.re) (hα : 0 < α)
     (hR : α ≤ R) : ‖∫ x in α..R, cexp (-b * (x : ℂ) ^ 2)‖ ≤ 1 / (‖b‖ * α) := by
   have hb0 : b ≠ 0 := fun h => by simp [h] at hb
   have hbn : 0 < ‖b‖ := norm_pos_iff.2 hb0
@@ -261,6 +269,8 @@ private theorem norm_integral_gaussian_tail_le {b : ℂ} {α R : ℝ} (hb : 0 < 
     (h5 R (right_mem_Icc.2 hR)) (h5 α (left_mem_Icc.2 hR)))) (h4.trans h3.le)).trans (le_of_eq ?_))
   field_simp
   ring
+
+end Internal
 
 /-- The truncated Fresnel integral. -/
 private theorem norm_integral_cexp_sq_le {s α : ℝ} (hs : 0 < s) (hα : 0 < α) :
