@@ -25,7 +25,8 @@ time cut out tends to zero in probability.
 
 - [Rare-transition limit for the last visit and the trace](last-visit-limit.md)
 - [First entrance into a set of a finite continuous-time chain](first-entrance.md)
-- [Schur-complement generator of an occupation-time trace](trace-generator.md)
+- [An inverse occupation clock selects the return state](an-inverse-occupation-clock-selects-the-return-state.md)
+- [Joint trace holding and destination law after discarding excursions](joint-trace-holding-and-destination-law-after-discarding-excursions.md)
 - [Stability of the scaled trace generator under rare exits](scaled-generator.md)
 - [Excursion-start and deleted-time bounds for a finite trace chain](excursion-start-and-deleted-time-bounds-for-a-finite-trace-chain.md)
 - [Last-visit and trace discrepancy at equal clock readings](last-visit-and-trace-discrepancy-at-equal-clock-readings.md)

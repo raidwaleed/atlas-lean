@@ -43,7 +43,8 @@ If $T=\varnothing$, the two observations agree almost surely at every time.
 ## Proof depends on
 
 - [Excursion-start and deleted-time bounds for a finite trace chain](excursion-start-and-deleted-time-bounds-for-a-finite-trace-chain.md)
-- [Schur-complement generator of an occupation-time trace](trace-generator.md)
+- [An inverse occupation clock selects the return state](an-inverse-occupation-clock-selects-the-return-state.md)
+- [Joint trace holding and destination law after discarding excursions](joint-trace-holding-and-destination-law-after-discarding-excursions.md)
 - [Expected jumps and time in a state of a finite chain, given its end state](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/markov-jump-counts-and-markov-rewards/expectation-ctmc-jump-count-ctmc-occupat.md)
 - [Transition function of a rate matrix is stochastic](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
 - [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)

@@ -42,7 +42,7 @@ $S_\varepsilon/\varepsilon=\bar q=Q_{1,RR}$ for the whole positive range up to $
 ## Depends on
 
 - [First entrance into a set of a finite continuous-time chain](first-entrance.md)
-- [Schur-complement generator of an occupation-time trace](trace-generator.md)
+- [Joint trace holding and destination law after discarding excursions](joint-trace-holding-and-destination-law-after-discarding-excursions.md)
 - [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Hitting time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
 
