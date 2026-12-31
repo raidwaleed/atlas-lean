@@ -14,16 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page:
 
-1. Comparison theorem for projections and the decomposition into types
-2. Sakai's characterisation as C⋆-algebras that are dual Banach spaces and uniqueness of the predual
-3. Centre-valued trace of a finite von Neumann algebra
-4. Dixmier's approximation theorem
-5. Tomita–Takesaki theorem on the modular automorphism group
-6. Connes's cocycle theorem for a pair of weights
-7. Commutation theorem for tensor products of von Neumann algebras
-8. Haagerup's standard form
+- [Comparison theorem for projections in a von Neumann algebra](comparison-theorem-for-projections.md)
+- [Decomposition of a von Neumann algebra into types I, II$_1$, II$_\infty$ and III](decomposition-into-types.md)
+- [Dixmier's approximation theorem for von Neumann algebras](dixmier-approximation-theorem.md)
+- [Modular data of a faithful normal semifinite weight](../representations-and-states/gns-construction/hilbert-cstar-modules-and-weights/normal-semifinite-weight-modular-data.md), with the Tomita–Takesaki theorem on the modular automorphism group
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Sakai's characterisation as C⋆-algebras that are dual Banach spaces and uniqueness of the predual
+2. Centre-valued trace of a finite von Neumann algebra; [The normalized trace of a finite factor](generation-and-invariants-of-finite-von-neumann/finite-factor-trace.md) states that a nonzero finite factor has exactly one faithful normal tracial state
+3. Connes's cocycle theorem for a pair of weights
+4. Commutation theorem for tensor products of von Neumann algebras
+5. Haagerup's standard form; [Commutant in the tracial standard representation](generation-and-invariants-of-finite-von-neumann/tracial-commutant.md) states, for a von Neumann algebra with a faithful normal tracial state, that $a \mapsto J a J$ maps the algebra, acting on its $L^2$ space, onto its commutant, where $J$ extends $x \mapsto x^*$
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
