@@ -8,14 +8,6 @@ $$
 
 Here the remainder condition means $G^s=(Z^{sd}-Z)Q+F$ for some $Q\in R$ with $\deg F<sd$, and an empty sum is zero.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Jeroen Demeyer, "Recursively enumerable sets of polynomials over a finite field are Diophantine", Inventiones Mathematicae 170 (2007), 655–670, doi:10.1007/s00222-007-0078-6, Section 3, equation (2) and Lemma 3, p. 658.

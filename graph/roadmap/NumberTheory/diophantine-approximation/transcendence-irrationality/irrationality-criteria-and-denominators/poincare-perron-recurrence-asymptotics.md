@@ -13,14 +13,6 @@ are nonzero and have pairwise distinct moduli $|\lambda_1| > |\lambda_2| > \dots
 
 In particular, every solution $(u_n)$ with $\lim_{n\to\infty} u_{n+1}/u_n = \lambda_i$ satisfies $\lim_{n\to\infty} |u_n|^{1/n} = |\lambda_i|$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Proof route
 
 Rewrite the $k$-th order recurrence as the first-order system $v_{n+1} = (A + E_n) v_n$ in $\mathbb{C}^k$, where $A$ is the companion matrix of $P$ (diagonalizable with eigenvalues $\lambda_1, \dots, \lambda_k$) and $E_n \to 0$. Conjugating $A$ to $\operatorname{diag}(\lambda_1, \dots, \lambda_k)$ splits $\mathbb{C}^k$ into one-dimensional eigenspaces with separated growth rates $|\lambda_1| > \dots > |\lambda_k| > 0$. Cone-invariance arguments establish that any nonzero trajectory eventually aligns with a single eigenspace (Poincaré), while invertibility of $A + E_n$ (guaranteed by $c_0(n) \ne 0$) enables backward-forward shooting / discrete Levinson perturbation to construct a basis matching every eigenvalue (Perron).

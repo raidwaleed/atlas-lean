@@ -16,14 +16,6 @@ $$
 
 Write $T_i(a,h)$ for the coefficient of $k^i$ in $V(k)(1+ak+B(h,k))^\lambda$. All polynomial coefficients are integers.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Yu. V. Matiyasevich and J. Robinson, [*Two universal 3-quantifier representations of recursively enumerable sets*](https://arxiv.org/pdf/0802.1052v1#page=2), Teoriya Algorifmov i Matematicheskaya Logika, Moscow, 1974, pp. 112–123, read in the English translation arXiv:0802.1052v1, §§1 and 3, pp. 1–3, definition of $B$ and equations (5)–(9).
