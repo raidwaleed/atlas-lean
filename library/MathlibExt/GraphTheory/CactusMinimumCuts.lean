@@ -18,8 +18,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Set.Finite.Powerset
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -246,65 +244,48 @@ private theorem shape_realized [H.Loopless] (hc : IsCactus H) {F : Finset E}
       (hFC (by simp : b ∈ ({a,b} : Finset E))) hab
     exact ⟨by simp, S, by simpa using hS⟩
 
+/-- In a graph with finitely many edges, every nonempty boundary of a vertex set contains
+one of the shapes: a single tree edge or a pair of distinct edges on one cycle. -/
+private theorem shape_subset_boundary {S : Set V} (hn : (boundary heFin S).Nonempty) :
+    ∃ F ∈ shapes heFin, F ⊆ boundary heFin S := by
+  classical
+  obtain ⟨e, he⟩ := hn
+  have hecut := (heFin.subset (H.edgeCut_subset_edgeSet (S := S))).mem_toFinset.mp he
+  by_cases cy : IsCycleEdge H e
+  · obtain ⟨_, C, hC, heC⟩ := cy
+    obtain ⟨b, hbC, hbe, hb⟩ := cycle_other hC heC hecut
+    refine ⟨{e, b}, (mem_shapes heFin).mpr (.inr ⟨C, hC, ?_, card_pair hbe.symm⟩), ?_⟩
+    · rw [coe_insert, coe_singleton]
+      exact Set.pair_subset heC hbC
+    · exact insert_subset he (singleton_subset_iff.mpr (by simpa [boundary] using hb))
+  · exact ⟨{e}, (mem_shapes heFin).mpr (.inl ⟨e, ⟨H.edgeCut_subset_edgeSet hecut, cy⟩,
+      coe_singleton _⟩), singleton_subset_iff.mpr he⟩
+
 private theorem weight_classify (w : E → ℝ) {lam : ℝ} (hl : 0 < lam)
     (ht : ∀ e, IsTreeEdge H e → w e = lam) (hc : ∀ e, IsCycleEdge H e → w e = lam / 2)
     (S : Set V) (hn : (boundary heFin S).Nonempty) :
     lam ≤ ∑ e ∈ boundary heFin S, w e ∧
       ((∑ e ∈ boundary heFin S, w e) = lam ↔ boundary heFin S ∈ shapes heFin) := by
   classical
-  let F := boundary heFin S
-  have memF {e : E} : e ∈ F ↔ e ∈ H.edgeCut S :=
-    (heFin.subset (H.edgeCut_subset_edgeSet (S := S))).mem_toFinset
-  have actual {e : E} (he : e ∈ F) := H.edgeCut_subset_edgeSet (memF.mp he)
-  have lo {e : E} (he : e ∈ F) : lam / 2 ≤ w e := by
+  have weight {F : Finset E} (hf : F ∈ shapes heFin) : ∑ e ∈ F, w e = lam := by
+    rcases (mem_shapes heFin).mp hf with ⟨a, ha, eq⟩ | ⟨C, hC, hFC, hn2⟩
+    · rw [show F = {a} from coe_injective (by simpa using eq), sum_singleton, ht a ha]
+    · have hw (e : E) (he : e ∈ F) : w e = lam / 2 :=
+        hc e ⟨cycle_edge_mem hC (hFC he), C, hC, hFC he⟩
+      rw [sum_eq_card_nsmul hw, hn2, two_nsmul, add_halves]
+  by_cases h : boundary heFin S ∈ shapes heFin
+  · exact ⟨(weight h).ge, iff_of_true (weight h) h⟩
+  have pos (e : E) (he : e ∈ boundary heFin S) : 0 < w e := by
     by_cases cy : IsCycleEdge H e
-    · exact (hc _ cy).ge
-    · rw [ht _ ⟨actual he, cy⟩]; linarith
-  have total : (F.card : ℝ) * (lam / 2) ≤ ∑ e ∈ F, w e := by
-    simpa only [sum_const, nsmul_eq_mul] using sum_le_sum (s := F) (fun e he ↦ lo he)
-  change lam ≤ ∑ e ∈ F, w e ∧ ((∑ e ∈ F, w e) = lam ↔ F ∈ shapes heFin)
-  by_cases hone : F.card = 1
-  · obtain ⟨a, ha⟩ := card_eq_one.mp hone
-    have ham : a ∈ F := by simp [ha]
-    have tree : IsTreeEdge H a := by
-      refine ⟨actual ham, ?_⟩
-      rintro ⟨_, C, cy, hin⟩
-      obtain ⟨b, _, hba, hb⟩ := cycle_other cy hin (memF.mp ham)
-      exact hba (by simpa [ha] using memF.mpr hb)
-    have form : F ∈ shapes heFin := (mem_shapes heFin).mpr (.inl ⟨a, tree, by simp [ha]⟩)
-    have hsum : (∑ e ∈ F, w e) = lam := by simp [ha, ht a tree]
-    exact ⟨hsum.ge, iff_of_true hsum form⟩
-  have two : 2 ≤ F.card := by have := card_pos.mpr hn; change 0 < F.card at this; omega
-  have lower : lam ≤ ∑ e ∈ F, w e := by
-    have le : (2 : ℝ) ≤ F.card := by exact_mod_cast two
-    nlinarith only [total, mul_le_mul_of_nonneg_right le (show 0 ≤ lam/2 by linarith)]
-  refine ⟨lower, ?_, ?_⟩
-  · intro eq
-    have hi : (F.card : ℝ) ≤ 2 := (mul_le_mul_iff_left₀ (show 0 < lam / 2 by linarith)).mp
-      (show (F.card : ℝ) * (lam / 2) ≤ 2 * (lam / 2) by linarith)
-    have hn2 : F.card = 2 := Nat.le_antisymm (by exact_mod_cast hi) two
-    obtain ⟨a, b, hab, eqF⟩ := card_eq_two.mp hn2
-    have ha : a ∈ F := by simp [eqF]
-    have hb : b ∈ F := by simp [eqF]
-    have sum2 : w a + w b = lam := by simpa [eqF, hab] using eq
-    have cy : IsCycleEdge H a := by
-      by_contra h
-      rw [ht _ ⟨actual ha, h⟩] at sum2
-      linarith [lo hb]
-    obtain ⟨_, C, hC, hin⟩ := cy
-    obtain ⟨c, hcC, hca, hcut⟩ := cycle_other hC hin (memF.mp ha)
-    have hcb : c = b := by simpa [eqF, hca] using memF.mpr hcut
-    exact (mem_shapes heFin).mpr (.inr ⟨C, hC, by
-      rw [eqF, coe_insert, coe_singleton]
-      exact Set.insert_subset hin (Set.singleton_subset_iff.mpr (hcb ▸ hcC)), hn2⟩)
-  · intro h
-    rcases (mem_shapes heFin).mp h with ⟨a, _, hh⟩ | ⟨C, hC, hFC, hn2⟩
-    · have heq : F = {a} := coe_injective (by simpa using hh)
-      simp [heq] at hone
-    · obtain ⟨a,b,hab,hh⟩ := card_eq_two.mp hn2
-      have hw (e : E) (hm : e ∈ F) : w e = lam / 2 := hc _ ⟨actual hm, C, hC, hFC hm⟩
-      have ha := hw a (by simp [hh]); have hb := hw b (by simp [hh])
-      simp [hh, hab, ha, hb]
+    · rw [hc e cy]; exact half_pos hl
+    · rw [ht e ⟨H.edgeCut_subset_edgeSet (by simpa [boundary] using he), cy⟩]; exact hl
+  obtain ⟨F, hf, hsub⟩ := shape_subset_boundary heFin hn
+  have strict : F ⊂ boundary heFin S :=
+    Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun eq ↦ h (eq ▸ hf)⟩
+  obtain ⟨e, he, hout⟩ := exists_of_ssubset strict
+  have lt := (weight hf).symm.trans_lt
+    (sum_lt_sum_of_subset hsub he hout (pos e he) fun i hi _ ↦ (pos i hi).le)
+  exact ⟨lt.le, iff_of_false lt.ne' h⟩
 
 omit heFin in
 private theorem vertex_cut_empty (H : Graph V E) : H.edgeCut H.vertexSet = ∅ := by
@@ -340,23 +321,6 @@ private theorem rooted_shape [H.Loopless] (hc : IsCactus H) {r : V} (hr : r ∈ 
     exact hne.ne_empty (coe_injective (by simpa using this.symm))
   exact ⟨U, hu.ssubset_of_ne ne, hrU, coe_injective (by
     simpa only [Set.Finite.coe_toFinset] using hU)⟩
-
-private theorem shapes_nonempty (hc : IsCactus H) {r : V} (hr : r ∈ H.vertexSet)
-    (hV : H.vertexSet.Nontrivial) : (shapes heFin).Nonempty := by
-  classical
-  obtain ⟨v, hv, hvr⟩ := hV.exists_ne r
-  have hs : ({r} : Set V) ⊂ H.vertexSet := (Set.singleton_subset_iff.mpr hr).ssubset_of_ne
-    (fun eq ↦ hvr (Set.mem_singleton_iff.mp (eq.symm ▸ hv)))
-  obtain ⟨e, he⟩ := nonempty_boundary heFin hc (Set.singleton_nonempty r) hs
-  have hecut := (heFin.subset (H.edgeCut_subset_edgeSet (S := {r}))).mem_toFinset.mp he
-  by_cases cy : IsCycleEdge H e
-  · obtain ⟨_, C, hC, heC⟩ := cy
-    obtain ⟨b, hbC, hbe, _⟩ := cycle_other hC heC hecut
-    refine ⟨{e, b}, (mem_shapes heFin).mpr (.inr ⟨C, hC, ?_, card_pair hbe.symm⟩)⟩
-    rw [coe_insert, coe_singleton]
-    exact Set.insert_subset heC (Set.singleton_subset_iff.mpr hbC)
-  · exact ⟨{e}, (mem_shapes heFin).mpr
-      (.inl ⟨e, ⟨H.edgeCut_subset_edgeSet hecut, cy⟩, coe_singleton _⟩)⟩
 
 open Classical in
 /-- **Minimum cuts of a loopless weighted cactus.**
@@ -397,7 +361,9 @@ public theorem minimum_cuts_of_loopless_cactus (hvFin : H.vertexSet.Finite)
     obtain ⟨S, hs, hrS, hSF⟩ := rooted_shape heFin hc hr hf
     exact ⟨S, ⟨hs, hrS, (cert S ⟨r, hrS⟩ hs).2.mpr (hSF ▸ hf)⟩, hSF⟩
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · obtain ⟨F, hf⟩ := shapes_nonempty heFin hc hr hV
+  · have proper := (Set.singleton_subset_iff.mpr hr).ssubset_of_ne hV.ne_singleton.symm
+    obtain ⟨F, hf, _⟩ := shape_subset_boundary heFin
+      (nonempty_boundary heFin hc (Set.singleton_nonempty r) proper)
     obtain ⟨S, ⟨hs, hrS, hh⟩, _⟩ := realize F hf
     exact ⟨S, ⟨⟨r, hrS⟩, hs⟩, hh⟩
   · rintro _ ⟨S, ⟨hn, hs⟩, rfl⟩
