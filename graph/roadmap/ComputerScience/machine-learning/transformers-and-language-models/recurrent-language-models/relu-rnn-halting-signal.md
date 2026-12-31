@@ -9,12 +9,15 @@ For any deterministic Turing machine $M$ there is a rational single-layer ReLU n
 
 ## Proof depends on
 
-- [A saturated recurrent network signals the halting time](saturated-rnn-halting-signal.md)
-- [Two ReLU neurons simulate a saturated neuron](relu-pairs-for-saturated-neurons.md)
+- [A ReLU network runs a Turing machine in real time](a-relu-network-runs-a-turing-machine-in-real-time.md)
 
 ## Expansion
 
-For the reductions, give an algorithm that takes a finite machine description and returns the rational network tables and the indices $i,j$. Require $h_{-1}(i)=h_{-1}(j)=0$ for Example 3. Verify that on every unary word the difference stays zero if the machine never halts on empty input. Otherwise require one finite time $T\ge 0$, independent of the word, with difference $1$ at $T$ and $0$ elsewhere, restricted to the times reached by the word. This construction need not place the pulse at the original halting step, unlike the existence statement above.
+The page listed under Proof depends on gives the network by an algorithm from a finite machine description, with all initial values $0$, as the reductions need, and with the difference $1$ exactly at the halting step. So the time $T$ of the pulse is the number of steps until the machine halts, it does not depend on the word, and the difference is $0$ at all other times reached by the word, and always $0$ if the machine never halts. It remains to compare this construction with the one of the source, which goes through saturated networks.
+
+## Related results
+
+- [A saturated recurrent network signals the halting time](saturated-rnn-halting-signal.md) and [Two ReLU neurons simulate a saturated neuron](relu-pairs-for-saturated-neurons.md): together they give the statement in the way of the source.
 
 ## Sources
 

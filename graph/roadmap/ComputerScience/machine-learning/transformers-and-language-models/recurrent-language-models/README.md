@@ -7,6 +7,7 @@ These pages describe how a recurrent network assigns weights to words. They foll
 - [Consistency of a recurrent neural network](rnn-consistency.md)
 - [A saturated recurrent network signals the halting time](saturated-rnn-halting-signal.md)
 - [Two ReLU neurons simulate a saturated neuron](relu-pairs-for-saturated-neurons.md)
+- [A ReLU network runs a Turing machine in real time](a-relu-network-runs-a-turing-machine-in-real-time.md)
 - [A pair of ReLU neurons signals the halting time](relu-rnn-halting-signal.md)
 - [Empty-input halting in the recurrent network reductions](empty-input-halting-in-rnn-reductions.md)
 - [A unary recurrent network with a termination signal](unary-rnn-with-a-termination-signal.md)
