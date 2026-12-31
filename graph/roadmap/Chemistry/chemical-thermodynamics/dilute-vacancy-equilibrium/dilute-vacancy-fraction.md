@@ -17,14 +17,6 @@ The exponent is dimensionless. A molar formation enthalpy would instead pair wit
 
 This is the source's dilute-defect model, not an exact concentrated-defect occupation law. The formula alone does not ensure $x_v<1$ for arbitrary positive parameter values; its physical interpretation must not be extrapolated to a prediction comparable to or larger than the entire site population. No additional cutoff parameter is part of the definition.
 
-## Depends on
-
-- [Boltzmann factor at an absolute temperature](../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [MIT OpenCourseWare, 3.091SC Introduction to Solid State Chemistry, Fall 2010, archived Lecture Notes #6 "The Imperfect Solid State"](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/128d0c6d4b746a7866e75600347e12cd_MIT3_091SCF09_aln06.pdf), p. 4, equation (2): $n_d=A N e^{-\Delta H_d/(kT)}$. The source uses sites per mole; the same ratio expresses the model for a positive total site count. Page 6 discusses the small vacancy populations for which this model is used.
