@@ -74,29 +74,19 @@ private lemma aux_re_gt_one (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
   rw [← Complex.ofReal_natCast, Complex.re_ofReal_mul]
   exact one_lt_mul_of_le_of_lt (Nat.one_le_cast_iff_ne_zero.mpr (Nat.succ_ne_zero j)) hx
 
+/-- If `1 < re z`, then none of the factors `z`, `z - 1`, `z + 1` of `z ^ 3 - z` vanishes. -/
+private lemma aux_factors {z : ℂ} (hz : 1 < z.re) : z ≠ 0 ∧ z - 1 ≠ 0 ∧ z + 1 ≠ 0 :=
+  ⟨Complex.ne_zero_of_one_lt_re hz,
+    Complex.ne_zero_of_re_pos (by rw [Complex.sub_re, Complex.one_re]; linarith),
+    Complex.ne_zero_of_re_pos (by rw [Complex.add_re, Complex.one_re]; linarith)⟩
+
 private lemma aux_denom (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
     let k : ℂ := j + 1
     (k * x) ^ 3 - k * x ≠ 0 := by
   intro k
-  have hzx : (1:ℝ) < (k * x).re := by
-    have h := aux_re_gt_one x hx j
-    push_cast at h
-    exact h
-  have hfac : (k * x) ^ 3 - k * x = (k * x) * ((k * x) - 1) * ((k * x) + 1) := by ring
-  rw [hfac]
-  apply mul_ne_zero
-  · apply mul_ne_zero
-    · intro h
-      have h2 : (k * x).re = 0 := by rw [h]; rfl
-      linarith
-    · intro h
-      have h2 : ((k * x) - 1).re = 0 := by rw [h]; rfl
-      rw [Complex.sub_re, Complex.one_re] at h2
-      linarith
-  · intro h
-    have h2 : ((k * x) + 1).re = 0 := by rw [h]; rfl
-    rw [Complex.add_re, Complex.one_re] at h2
-    linarith
+  obtain ⟨h0, h1, h2⟩ := aux_factors (z := k * x) (by simpa [k] using aux_re_gt_one x hx j)
+  rw [show (k * x) ^ 3 - k * x = k * x * (k * x - 1) * (k * x + 1) by ring]
+  exact mul_ne_zero (mul_ne_zero h0 h1) h2
 
 /-- **Exponential and principal powers agree for positive bases (Chapter 8, Entry 12).** For a
 complex number $x$ and a real number $u$, let $P_x(u) = 0$ if $u = 0$ and
@@ -104,310 +94,127 @@ $P_x(u) = e^{x \log |u|}$ otherwise. Then for every complex $x$ and every real $
 $P_x(u) = u^x$, where $u^x$ is the principal complex power. -/
 theorem chapter8UnitPow_eq_cpow (x : ℂ) (u : ℝ) (hu : 0 < u) :
     chapter8UnitPow x u = (u : ℂ) ^ x := by
-  have hune : u ≠ 0 := ne_of_gt hu
-  have hcu : (u : ℂ) ≠ 0 := by exact_mod_cast hune
   unfold chapter8UnitPow
-  simp only [hune, ↓reduceIte]
-  rw [Complex.cpow_def_of_ne_zero hcu, Complex.ofReal_log hu.le]
-  congr 1
-  ring
+  rw [ite_eq_right hu.ne', Complex.cpow_def_of_ne_zero (by exact_mod_cast hu.ne'),
+    Complex.ofReal_log hu.le, mul_comm]
 
 private lemma aux_norm (x : ℂ) (hx : 1 < x.re) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
     ‖(u : ℂ) ^ x‖ < 1 := by
-  obtain ⟨hu0, hu1⟩ := hu
-  rw [Complex.norm_cpow_eq_rpow_re_of_pos hu0]
-  have hxpos : (0:ℝ) < x.re := by linarith
-  exact Real.rpow_lt_one hu0.le hu1 hxpos
-
-private lemma aux_kernel0 (x : ℂ) : chapter8Entry12Kernel x 0 = 0 := by
-  unfold chapter8Entry12Kernel
-  simp
-
-private lemma aux_kernel1 (x : ℂ) : chapter8Entry12Kernel x 1 = 0 := by
-  unfold chapter8Entry12Kernel
-  simp
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos hu.1]
+  exact Real.rpow_lt_one hu.1.le hu.2 (by linarith)
 
 private lemma aux_kernel_ne (x : ℂ) (hx : 1 < x.re) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
     1 - (u : ℂ) ^ x ≠ 0 := by
-  have hnorm := aux_norm x hx u hu
-  intro h
-  have hq : (u : ℂ) ^ x = 1 := (sub_eq_zero.mp h).symm
-  rw [hq, norm_one] at hnorm
-  exact lt_irrefl 1 hnorm
+  refine fun h => (aux_norm x hx u hu).ne ?_
+  rw [← sub_eq_zero.mp h, norm_one]
 
 private lemma aux_kernel_form (x : ℂ) (u : ℝ) (hu : 0 < u) (hu1 : u ≠ 1) :
     chapter8Entry12Kernel x u =
       (u : ℂ) ^ (x - 2) * ((1 - u : ℝ) : ℂ) ^ 2 /
         (1 - (u : ℂ) ^ x) := by
-  have hu0 : u ≠ 0 := ne_of_gt hu
   unfold chapter8Entry12Kernel
-  rw [ite_eq_right hu0, ite_eq_right hu1, chapter8UnitPow_eq_cpow (x - 2) u hu,
+  rw [ite_eq_right hu.ne', ite_eq_right hu1, chapter8UnitPow_eq_cpow (x - 2) u hu,
     chapter8UnitPow_eq_cpow x u hu]
-
-private lemma aux_term (x : ℂ) (u : ℝ) (hu : 0 < u) (j : ℕ) :
-    (u : ℂ) ^ (x - 2) * ((u : ℂ) ^ x) ^ j =
-      (u : ℂ) ^ ((((j + 1 : ℕ)) : ℂ) * x - 2) := by
-  have hcu : (u : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hu
-  rw [← Complex.cpow_nat_mul, ← Complex.cpow_add _ _ hcu]
-  congr 1
-  push_cast
-  ring
-
-private lemma aux_Fterm_eq (x : ℂ) (u : ℝ) (hu : 0 < u) (j : ℕ) :
-    chapter8Fterm x j u =
-      (u : ℂ) ^ (x - 2) * ((u : ℂ) ^ x) ^ j * (((1 - u : ℝ)) : ℂ) ^ 2 := by
-  have ht := aux_term x u hu j
-  unfold chapter8Fterm
-  rw [← ht]
 
 private lemma aux_hasSum (x : ℂ) (hx : 1 < x.re) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
     HasSum (fun j => chapter8Fterm x j u) (chapter8Entry12Kernel x u) := by
-  have hu0 : 0 < u := hu.1
-  have hu1 : u < 1 := hu.2
-  have hun1 : u ≠ 1 := ne_of_lt hu1
-  have hnorm : ‖(u : ℂ) ^ x‖ < 1 := aux_norm x hx u hu
-  have hgeom := hasSum_geometric_of_norm_lt_one hnorm
-  have hker : chapter8Entry12Kernel x u =
-      (u : ℂ) ^ (x - 2) * (((1 - u : ℝ)) : ℂ) ^ 2 * (1 - (u : ℂ) ^ x)⁻¹ := by
-    rw [aux_kernel_form x u hu0 hun1, div_eq_mul_inv]
-  have hmul := hgeom.mul_left ((u : ℂ) ^ (x - 2) * (((1 - u : ℝ)) : ℂ) ^ 2)
-  rw [← hker] at hmul
-  refine hmul.congr_fun (fun j => ?_)
-  rw [aux_Fterm_eq x u hu0 j]
-  ring
-
-private lemma aux_zre (x : ℂ) (j : ℕ) :
-    ((((j + 1 : ℕ)) : ℂ) * x - 2).re = (x.re - 2) + (j : ℝ) * x.re := by
-  have h2 : (2:ℂ).re = (2:ℝ) := by simp
-  rw [Complex.sub_re, Complex.mul_re, h2]
-  simp only [Complex.natCast_re, Complex.natCast_im]
-  push_cast
+  have h := (hasSum_geometric_of_norm_lt_one (aux_norm x hx u hu)).mul_left
+    ((u : ℂ) ^ (x - 2) * ((1 - u : ℝ) : ℂ) ^ 2)
+  rw [← div_eq_mul_inv, ← aux_kernel_form x u hu.1 hu.2.ne] at h
+  refine h.congr_fun fun j => ?_
+  unfold chapter8Fterm
+  rw [← Complex.cpow_nat_mul,
+    show ((j + 1 : ℕ) : ℂ) * x - 2 = x - 2 + j * x by push_cast; ring,
+    Complex.cpow_add _ _ (by exact_mod_cast hu.1.ne')]
   ring
 
 private lemma aux_normF (x : ℂ) (hx : 1 < x.re) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) (j : ℕ) :
     ‖chapter8Fterm x j u‖ ≤ chapter8Bound x j u := by
-  have hu0 : 0 < u := hu.1
-  have hu1 : u < 1 := hu.2
-  have h1u : (0:ℝ) ≤ 1 - u := by linarith
-  have hx1 : (1:ℝ) ≤ x.re := le_of_lt hx
-  have hjnn : (0:ℝ) ≤ (j:ℝ) := Nat.cast_nonneg j
-  have hnorm : ‖chapter8Fterm x j u‖ =
-      u ^ ((((j + 1 : ℕ)) : ℂ) * x - 2).re * (1 - u) ^ 2 := by
-    unfold chapter8Fterm
-    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hu0]
-    congr 1
-    rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h1u]
-  rw [hnorm]
-  unfold chapter8Bound
-  have hle : u ^ ((((j + 1 : ℕ)) : ℂ) * x - 2).re ≤ u ^ (x.re - 2) * u ^ ((j : ℝ)) := by
-    rw [aux_zre, Real.rpow_add hu0]
-    apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg (le_of_lt hu0) _)
-    apply Real.rpow_le_rpow_of_exponent_ge hu0 (le_of_lt hu1)
-    calc (j:ℝ) = (j:ℝ) * 1 := by ring
-      _ ≤ (j:ℝ) * x.re := mul_le_mul_of_nonneg_left hx1 hjnn
-  calc u ^ ((((j + 1 : ℕ)) : ℂ) * x - 2).re * (1 - u) ^ 2
-      ≤ (u ^ (x.re - 2) * u ^ ((j : ℝ))) * (1 - u) ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-    _ = u ^ (x.re - 2) * u ^ ((j : ℝ)) * (1 - u) ^ 2 := by ring
+  unfold chapter8Fterm chapter8Bound
+  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hu.1, norm_pow, Complex.norm_real,
+    Real.norm_eq_abs, sq_abs, ← Real.rpow_add hu.1]
+  refine mul_le_mul_of_nonneg_right
+    (Real.rpow_le_rpow_of_exponent_ge hu.1 hu.2.le ?_) (sq_nonneg _)
+  rw [← Complex.ofReal_natCast, Complex.sub_re, Complex.re_ofReal_mul, Complex.re_ofNat]
+  push_cast
+  nlinarith [j.cast_nonneg (α := ℝ)]
 
 /-- For `u ∈ (0, 1)`, the majorants `chapter8Bound x j u` form a geometric series in `j`
-with ratio `u`, summing to `u ^ (x.re - 2) * (1 - u) ^ 2 * (1 - u)⁻¹`. -/
+with ratio `u`, summing to `u ^ (x.re - 2) * (1 - u)`. -/
 private lemma aux_bound_hasSum (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
-    HasSum (fun j => chapter8Bound x j u) (u ^ (x.re - 2) * (1 - u) ^ 2 * (1 - u)⁻¹) := by
-  have hfun : (fun j => chapter8Bound x j u) =
-      (fun j => (u ^ (x.re - 2) * (1 - u) ^ 2) * u ^ (j:ℕ)) := by
-    funext j
-    unfold chapter8Bound
-    simp only [Real.rpow_natCast]
-    ring
-  rw [hfun]
-  exact (hasSum_geometric_of_lt_one hu.1.le hu.2).mul_left _
-
-private lemma aux_bound_summable (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
-    Summable (fun j => chapter8Bound x j u) :=
-  (aux_bound_hasSum x u hu).summable
-
-private lemma aux_bound_tsum (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
-    ∑' j, chapter8Bound x j u = u ^ (x.re - 2) * (1 - u) := by
-  rw [(aux_bound_hasSum x u hu).tsum_eq]
-  have hu1' : (1 : ℝ) - u ≠ 0 := by
-    intro h; linarith [hu.2]
-  field_simp
+    HasSum (fun j => chapter8Bound x j u) (u ^ (x.re - 2) * (1 - u)) := by
+  have h := (hasSum_geometric_of_lt_one hu.1.le hu.2).mul_left (u ^ (x.re - 2) * (1 - u) ^ 2)
+  rw [sq, ← mul_assoc, mul_inv_cancel_right₀ (sub_ne_zero.2 hu.2.ne')] at h
+  exact h.congr_fun fun j => by unfold chapter8Bound; rw [Real.rpow_natCast]; ring
 
 private lemma aux_expand (z : ℂ) (u : ℝ) (hu : u ≠ 0) :
     ((u : ℂ) ^ (z - 2)) * (((1 - u : ℝ)) : ℂ) ^ 2 =
       (u : ℂ) ^ (z - 2) - 2 * (u : ℂ) ^ (z - 1) + (u : ℂ) ^ z := by
   have hcu : (u : ℂ) ≠ 0 := by exact_mod_cast hu
-  have h1 : (((1 - u : ℝ)) : ℂ) = 1 - (u : ℂ) := by push_cast; ring
-  rw [h1]
-  have hsq : (1 - (u:ℂ)) ^ 2 = 1 - 2 * (u:ℂ) + (u:ℂ)^(2:ℕ) := by ring
-  rw [hsq]
-  have e1 : (u:ℂ)^(z-2) * (u:ℂ) = (u:ℂ)^(z-1) := by
-    have h := (Complex.cpow_add (z-2) 1 hcu).symm
-    rw [Complex.cpow_one] at h
-    have heq : z - 2 + 1 = z - 1 := by ring
-    rw [heq] at h
-    exact h
-  have e1' : (u:ℂ)^(z-2) * (2 * (u:ℂ)) = 2 * (u:ℂ)^(z-1) := by
-    calc (u:ℂ)^(z-2) * (2 * (u:ℂ)) = 2 * ((u:ℂ)^(z-2) * (u:ℂ)) := by ring
-      _ = 2 * (u:ℂ)^(z-1) := by rw [e1]
-  have e2 : (u:ℂ)^(z-2) * (u:ℂ)^(2:ℕ) = (u:ℂ)^z := by
-    have h := (Complex.cpow_add (z-2) 2 hcu).symm
-    have heq : z - 2 + 2 = z := by ring
-    rw [heq, Complex.cpow_two] at h
-    exact h
-  calc (u:ℂ)^(z-2) * (1 - 2 * (u:ℂ) + (u:ℂ)^(2:ℕ))
-      = (u:ℂ)^(z-2) - (u:ℂ)^(z-2) * (2 * (u:ℂ)) + (u:ℂ)^(z-2) * (u:ℂ)^(2:ℕ) := by ring
-    _ = (u:ℂ)^(z-2) - 2 * (u:ℂ)^(z-1) + (u:ℂ)^z := by rw [e1', e2]
+  have h1 : (u : ℂ) ^ (z - 1) = (u : ℂ) ^ (z - 2) * u := by
+    rw [show z - 1 = z - 2 + 1 by ring, Complex.cpow_add _ _ hcu, Complex.cpow_one]
+  have h2 : (u : ℂ) ^ z = (u : ℂ) ^ (z - 2) * (u : ℂ) ^ 2 := by
+    rw [← Complex.cpow_two, ← Complex.cpow_add _ _ hcu, sub_add_cancel]
+  rw [h1, h2]
+  push_cast
+  ring
 
 private lemma aux_intcpow (w : ℂ) (hw : -1 < w.re) :
     (∫ u in (0:ℝ)..1, ((u : ℂ) ^ w)) = 1 / (w + 1) := by
-  rw [integral_cpow (Or.inl hw)]
-  have h1 : ((1 : ℝ) : ℂ) ^ (w + 1) = 1 := by exact_mod_cast Complex.one_cpow (w+1)
-  have h0 : ((0 : ℝ) : ℂ) ^ (w + 1) = 0 := by
-    apply Complex.zero_cpow
-    intro h
-    have hre : (w + 1).re = 0 := by rw [h]; rfl
-    rw [Complex.add_re, Complex.one_re] at hre
-    linarith [hw]
-  rw [h1, h0, sub_zero]
+  have h : w + 1 ≠ 0 :=
+    Complex.ne_zero_of_re_pos (by rw [Complex.add_re, Complex.one_re]; linarith)
+  simp [integral_cpow (Or.inl hw), Complex.zero_cpow h]
 
+/-- If `1 < re x`, then each summand `chapter8Fterm x j` is integrable on `[0, 1]`, with
+integral `chapter8PhiTerm x j`. -/
 private lemma aux_termintegral (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
-    (∫ u in (0:ℝ)..1, chapter8Fterm x j u) = chapter8PhiTerm x j := by
-  set z : ℂ := (((j + 1 : ℕ)) : ℂ) * x with hz
+    IntervalIntegrable (chapter8Fterm x j) volume 0 1 ∧
+      (∫ u in (0:ℝ)..1, chapter8Fterm x j u) = chapter8PhiTerm x j := by
+  set z : ℂ := (((j + 1 : ℕ)) : ℂ) * x
   have hzre : (1:ℝ) < z.re := aux_re_gt_one x hx j
+  obtain ⟨hz0, hz1, hz2⟩ := aux_factors hzre
   have h1 : -1 < (z - 2).re := by rw [Complex.sub_re, Complex.re_ofNat]; linarith
   have h2 : -1 < (z - 1).re := by rw [Complex.sub_re, Complex.one_re]; linarith
   have h3 : -1 < z.re := by linarith
-  have hne : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 0 := by
-    rw [ae_iff]; simp
-  have hae : ∀ᵐ u ∂(volume : Measure ℝ), u ∈ Ι (0:ℝ) 1 →
-      chapter8Fterm x j u =
-        ((u:ℂ)^(z-2) - 2*(u:ℂ)^(z-1) + (u:ℂ)^z) := by
-    filter_upwards [hne] with u hu _hmem
-    unfold chapter8Fterm
-    rw [hz]
-    exact aux_expand _ _ hu
-  rw [intervalIntegral.integral_congr_ae hae]
-  have i1 : IntervalIntegrable (fun u : ℝ => (u:ℂ)^(z-2)) volume 0 1 :=
-    intervalIntegral.intervalIntegrable_cpow' h1
-  have i2 : IntervalIntegrable (fun u : ℝ => (u:ℂ)^(z-1)) volume 0 1 :=
-    intervalIntegral.intervalIntegrable_cpow' h2
-  have i3 : IntervalIntegrable (fun u : ℝ => (u:ℂ)^z) volume 0 1 :=
-    intervalIntegral.intervalIntegrable_cpow' h3
-  rw [intervalIntegral.integral_add (IntervalIntegrable.sub i1 (i2.const_mul 2)) i3,
-    intervalIntegral.integral_sub i1 (i2.const_mul 2)]
-  rw [intervalIntegral.integral_const_mul, aux_intcpow _ h1, aux_intcpow _ h2,
-    aux_intcpow _ h3]
-  have e1 : z - 2 + 1 = z - 1 := by ring
-  have e2 : z - 1 + 1 = z := by ring
-  rw [e1, e2]
-  have hfac : z ^ 3 - z = z * (z - 1) * (z + 1) := by ring
-  have hden : z * (z - 1) * (z + 1) ≠ 0 := by
-    rw [← hfac, hz]
-    push_cast
-    exact aux_denom x hx j
-  obtain ⟨⟨hz0, hz1⟩, hz2⟩ : (z ≠ 0 ∧ z - 1 ≠ 0) ∧ z + 1 ≠ 0 := by
-    rwa [mul_ne_zero_iff, mul_ne_zero_iff] at hden
-  have hid : 1 / (z - 1) - 2 * (1 / z) + 1 / (z + 1) = 2 / (z ^ 3 - z) := by
-    rw [hfac]; field_simp; ring
-  rw [hid]
-  unfold chapter8PhiTerm
-  simp only [hz]
+  have i1 := intervalIntegral.intervalIntegrable_cpow' (a := 0) (b := 1) h1
+  have i2 := (intervalIntegral.intervalIntegrable_cpow' (a := 0) (b := 1) h2).const_mul 2
+  have i3 := intervalIntegral.intervalIntegrable_cpow' (a := 0) (b := 1) h3
+  have hF : ∀ᵐ u ∂(volume : Measure ℝ), u ∈ Ι (0:ℝ) 1 →
+      (u:ℂ)^(z-2) - 2*(u:ℂ)^(z-1) + (u:ℂ)^z = chapter8Fterm x j u := by
+    filter_upwards [volume.ae_ne 0] with u hu _ using (aux_expand _ _ hu).symm
+  refine ⟨((i1.sub i2).add i3).congr_ae ((ae_restrict_iff' measurableSet_uIoc).2 hF), ?_⟩
+  rw [← intervalIntegral.integral_congr_ae hF, intervalIntegral.integral_add (i1.sub i2) i3,
+    intervalIntegral.integral_sub i1 i2, intervalIntegral.integral_const_mul, aux_intcpow _ h1,
+    aux_intcpow _ h2, aux_intcpow _ h3, sub_add_cancel, show z - 2 + 1 = z - 1 by ring]
+  change _ = 2 / (z ^ 3 - z)
+  rw [show z ^ 3 - z = z * (z - 1) * (z + 1) by ring]
+  field_simp
+  ring
 
-private lemma aux_memIoo (u : ℝ) (huI : u ∈ Ι (0 : ℝ) 1) (hu1 : u ≠ 1) :
-    u ∈ Set.Ioo 0 1 := by
-  rw [Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)] at huI
-  exact ⟨huI.1, lt_of_le_of_ne huI.2 hu1⟩
+/-- Almost every real number that lies in `(0, 1]` lies in `(0, 1)`. -/
+private lemma aux_ae : ∀ᵐ u ∂(volume : Measure ℝ), u ∈ Ι (0:ℝ) 1 → u ∈ Set.Ioo 0 1 := by
+  filter_upwards [volume.ae_ne 1] with u hu1 hu
+  rw [Set.uIoc_of_le zero_le_one] at hu
+  exact ⟨hu.1, hu.2.lt_of_ne hu1⟩
 
-private lemma aux_h01 : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 0 ∧ u ≠ 1 := by
-  have h0 : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 0 := by
-    rw [ae_iff]; simp
-  have h1 : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 1 := by
-    rw [ae_iff]; simp
-  filter_upwards [h0, h1] with u hu0 hu1 using ⟨hu0, hu1⟩
-
-private lemma aux_expansion_integrable (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
-    IntervalIntegrable
-      (fun u : ℝ => ((u:ℂ)^((((j+1:ℕ)):ℂ) * x - 2) - 2*(u:ℂ)^((((j+1:ℕ)):ℂ) * x - 1)
-        + (u:ℂ)^((((j+1:ℕ)):ℂ) * x)))
-      volume 0 1 := by
-  have hzre : (1:ℝ) < (((((j + 1 : ℕ)) : ℂ) * x)).re := aux_re_gt_one x hx j
-  have h1 : -1 < (((((j + 1 : ℕ)) : ℂ) * x - 2)).re := by
-    rw [Complex.sub_re, Complex.re_ofNat]; linarith
-  have h2 : -1 < (((((j + 1 : ℕ)) : ℂ) * x - 1)).re := by
-    rw [Complex.sub_re, Complex.one_re]; linarith
-  have h3 : -1 < (((((j + 1 : ℕ)) : ℂ) * x)).re := by linarith
-  exact ((intervalIntegral.intervalIntegrable_cpow' h1).sub
-    ((intervalIntegral.intervalIntegrable_cpow' h2).const_mul 2)).add
-    (intervalIntegral.intervalIntegrable_cpow' h3)
-
-private lemma aux_Fintegrable (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
-    IntervalIntegrable (chapter8Fterm x j) volume 0 1 := by
-  apply IntervalIntegrable.congr_ae (aux_expansion_integrable x hx j)
-  refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-  filter_upwards [aux_h01] with u ⟨hu0, _⟩
-  intro _
-  unfold chapter8Fterm
-  exact (aux_expand _ _ hu0).symm
+private lemma aux_ae_restrict : ∀ᵐ u ∂(volume : Measure ℝ).restrict (Ι 0 1), u ∈ Set.Ioo 0 1 :=
+  (ae_restrict_iff' measurableSet_uIoc).2 aux_ae
 
 private lemma aux_hmeas (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
     AEStronglyMeasurable (chapter8Fterm x j) (volume.restrict (Ι (0:ℝ) 1)) :=
-  Integrable.aestronglyMeasurable (intervalIntegrable_iff.mp (aux_Fintegrable x hx j))
+  (intervalIntegrable_iff.mp (aux_termintegral x hx j).1).aestronglyMeasurable
 
 private lemma aux_closedIntegrable (x : ℂ) (hx : 1 < x.re) :
-    IntervalIntegrable (fun u : ℝ => u ^ (x.re - 2) * (1 - u)) volume 0 1 := by
-  have hbase : IntervalIntegrable (fun u : ℝ => u ^ (x.re - 2)) volume 0 1 :=
-    intervalIntegral.intervalIntegrable_rpow' (by linarith : (-1:ℝ) < x.re - 2)
-  have hcont : ContinuousOn (fun u : ℝ => 1 - u) ([[0, 1]] : Set ℝ) :=
-    (continuous_const.sub continuous_id).continuousOn
-  exact hbase.mul_continuousOn hcont
-
-private lemma aux_boundtsum_integrable (x : ℂ) (hx : 1 < x.re) :
-    IntervalIntegrable (fun u => ∑' j, chapter8Bound x j u) volume 0 1 := by
-  apply IntervalIntegrable.congr_ae (aux_closedIntegrable x hx)
-  refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-  filter_upwards [aux_h01] with u ⟨hu0, hu1⟩
-  intro huI
-  exact (aux_bound_tsum x u (aux_memIoo u huI hu1)).symm
-
-private lemma aux_tsumF_integrable (x : ℂ) (hx : 1 < x.re) :
-    Integrable (fun u => ∑' j, chapter8Fterm x j u) (volume.restrict (Ι (0:ℝ) 1)) := by
-  apply Integrable.mono' (intervalIntegrable_iff.mp (aux_boundtsum_integrable x hx))
-  · exact AEStronglyMeasurable.tsum (fun j => aux_hmeas x hx j)
-  · refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-    filter_upwards [aux_h01] with u ⟨hu0, hu1⟩
-    intro huI
-    have hu := aux_memIoo u huI hu1
-    have hnorms : Summable (fun j => ‖chapter8Fterm x j u‖) :=
-      Summable.of_nonneg_of_le (fun j => norm_nonneg _) (fun j => aux_normF x hx u hu j)
-        (aux_bound_summable x u hu)
-    calc ‖∑' j, chapter8Fterm x j u‖ ≤ ∑' j, ‖chapter8Fterm x j u‖ :=
-          norm_tsum_le_tsum_norm hnorms
-      _ ≤ ∑' j, chapter8Bound x j u :=
-          Summable.tsum_le_tsum (fun j => aux_normF x hx u hu j) hnorms
-            (aux_bound_summable x u hu)
+    IntervalIntegrable (fun u : ℝ => u ^ (x.re - 2) * (1 - u)) volume 0 1 :=
+  (intervalIntegral.intervalIntegrable_rpow' (by linarith)).mul_continuousOn (by fun_prop)
 
 private lemma aux_kernel_intervalIntegrable (x : ℂ) (hx : 1 < x.re) :
-    IntervalIntegrable (chapter8Entry12Kernel x) volume 0 1 := by
-  have hInt : IntervalIntegrable (fun u => ∑' j, chapter8Fterm x j u) volume 0 1 := by
-    rw [intervalIntegrable_iff]
-    exact aux_tsumF_integrable x hx
-  apply IntervalIntegrable.congr_ae hInt
-  refine (ae_restrict_iff' measurableSet_uIoc).mpr ?_
-  refine Filter.Eventually.of_forall (fun u huI => ?_)
-  rw [Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)] at huI
-  by_cases hu1 : u = 1
-  · subst hu1
-    have h0 : ∀ j, chapter8Fterm x j (1:ℝ) = 0 := by
-      intro j
-      unfold chapter8Fterm
-      push_cast
-      simp
-    change ∑' j, chapter8Fterm x j (1:ℝ) = chapter8Entry12Kernel x 1
-    rw [tsum_congr h0, tsum_zero, aux_kernel1 x]
-  · have hu : u ∈ Set.Ioo 0 1 := ⟨huI.1, lt_of_le_of_ne huI.2 hu1⟩
-    exact HasSum.tsum_eq (aux_hasSum x hx u hu)
+    IntervalIntegrable (chapter8Entry12Kernel x) volume 0 1 :=
+  intervalIntegrable_iff.2 <| (intervalIntegrable_iff.1 (aux_closedIntegrable x hx)).mono'
+    ((AEStronglyMeasurable.tsum (aux_hmeas x hx)).congr
+      (aux_ae_restrict.mono fun u hu => (aux_hasSum x hx u hu).tsum_eq))
+    (aux_ae_restrict.mono fun u hu => (aux_hasSum x hx u hu).norm_le_of_bounded
+      (aux_bound_hasSum x u hu) (aux_normF x hx u hu))
 
 /-- **Ramanujan's integral for $\varphi(x) - 1$ with principal powers (Chapter 8, Entry 12).**
 Let $x$ be a complex number with $\operatorname{Re} x > 1$. For real $u$ and complex $s$ put
@@ -439,38 +246,24 @@ theorem ramanujan_part1_ch8_entry12_qgammaintegers_cpow (x : ℂ) (hx : 1 < x.re
       IntervalIntegrable (chapter8Entry12Kernel x) volume 0 1 ∧
       (∫ u in (0 : ℝ)..1, chapter8Entry12Kernel x u) =
         chapter8Phi x - 1 := by
-  have hmain : HasSum (fun j => ∫ u in (0:ℝ)..1, chapter8Fterm x j u)
-      (∫ u in (0:ℝ)..1, chapter8Entry12Kernel x u) := by
-    refine intervalIntegral.hasSum_integral_of_dominated_convergence
-      (fun j u => chapter8Bound x j u) ?_ ?_ ?_ ?_ ?_
-    · intro j
-      exact aux_hmeas x hx j
-    · intro j
-      filter_upwards [aux_h01] with u ⟨hu0, hu1⟩
-      intro huI
-      exact aux_normF x hx u (aux_memIoo u huI hu1) j
-    · filter_upwards [aux_h01] with u ⟨hu0, hu1⟩
-      intro huI
-      exact aux_bound_summable x u (aux_memIoo u huI hu1)
-    · exact aux_boundtsum_integrable x hx
-    · filter_upwards [aux_h01] with u ⟨hu0, hu1⟩
-      intro huI
-      exact aux_hasSum x hx u (aux_memIoo u huI hu1)
-  have hmain2 : HasSum (chapter8PhiTerm x)
-      (∫ u in (0:ℝ)..1, chapter8Entry12Kernel x u) := by
-    have heq : (fun j => ∫ u in (0:ℝ)..1, chapter8Fterm x j u) = chapter8PhiTerm x := by
-      funext j
-      exact aux_termintegral x hx j
-    rwa [heq] at hmain
-  refine ⟨fun j => aux_denom x hx j, hmain2.summable, aux_kernel0 x, aux_kernel1 x, ?_,
+  have h : HasSum (fun j => ∫ u in (0:ℝ)..1, chapter8Fterm x j u)
+      (∫ u in (0:ℝ)..1, chapter8Entry12Kernel x u) :=
+    intervalIntegral.hasSum_integral_of_dominated_convergence (fun j u => chapter8Bound x j u)
+      (aux_hmeas x hx) (fun j => aux_ae.mono fun u h hu => aux_normF x hx u (h hu) j)
+      (aux_ae.mono fun u h hu => (aux_bound_hasSum x u (h hu)).summable)
+      ((aux_closedIntegrable x hx).congr_ae
+        (aux_ae_restrict.mono fun u hu => (aux_bound_hasSum x u hu).tsum_eq.symm))
+      (aux_ae.mono fun u h hu => aux_hasSum x hx u (h hu))
+  simp only [(aux_termintegral x hx _).2] at h
+  refine ⟨aux_denom x hx, h.summable, ?_, ?_,
+    fun u hu => ⟨aux_kernel_ne x hx u hu, aux_kernel_form x u hu.1 hu.2.ne⟩,
     aux_kernel_intervalIntegrable x hx, ?_⟩
-  · intro u hu
-    exact ⟨aux_kernel_ne x hx u hu,
-      aux_kernel_form x u hu.1 (ne_of_lt hu.2)⟩
-  · have htsum := HasSum.tsum_eq hmain2
-    unfold chapter8Phi
-    rw [htsum]
-    ring
+  · unfold chapter8Entry12Kernel
+    simp
+  · unfold chapter8Entry12Kernel
+    simp
+  · unfold chapter8Phi
+    rw [h.tsum_eq, add_sub_cancel_left]
 
 /-- **Ramanujan's integral for $\varphi(x) - 1$ (Chapter 8, Entry 12).** Let $x$ be a complex
 number with $\operatorname{Re} x > 1$. For real $u$ and complex $s$ put $P_s(u) = 0$ if $u = 0$
@@ -503,12 +296,9 @@ theorem ramanujan_part1_ch8_entry12_qgammaintegers (x : ℂ) (hx : 1 < x.re) :
         chapter8Phi x - 1 := by
   obtain ⟨hdenom, hsum, hk0, hk1, hker, hint, hval⟩ :=
     ramanujan_part1_ch8_entry12_qgammaintegers_cpow x hx
-  refine ⟨hdenom, hsum, hk0, hk1, ?_, hint, hval⟩
-  intro u hu
-  obtain ⟨hne, hform⟩ := hker u hu
-  rw [← chapter8UnitPow_eq_cpow x u hu.1] at hne
-  rw [← chapter8UnitPow_eq_cpow x u hu.1, ← chapter8UnitPow_eq_cpow (x - 2) u hu.1] at hform
-  exact ⟨hne, hform⟩
+  refine ⟨hdenom, hsum, hk0, hk1, fun u hu => ?_, hint, hval⟩
+  rw [chapter8UnitPow_eq_cpow x u hu.1, chapter8UnitPow_eq_cpow (x - 2) u hu.1]
+  exact hker u hu
 
 end
 end Entry12Qgammaintegers
