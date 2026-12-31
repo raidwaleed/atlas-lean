@@ -15,9 +15,10 @@ import Mathlib.GroupTheory.Focal
 /-!
 # Fusion of order-four elements in a quaternion Sylow subgroup
 
-In a simple group with quaternion Sylow subgroup the focal subgroup is the entire Sylow
-subgroup. If one of the three quaternion axes does not fuse with the other two, its
-centralizer is a proper subgroup containing all focal generators, a contradiction.
+Let $P$ be a Sylow $2$-subgroup of a finite perfect group $G$ with $P \cong Q_8$.
+The focal subgroup is all of $P$. If the order-four elements of $P$ do not all fuse in $G$,
+one of the three axes is isolated. Its centralizer in $P$ is then a proper subgroup
+containing all focal generators, a contradiction.
 -/
 
 namespace MathlibExt.GroupTheory.SimpleGroupQuaternionSylow
@@ -39,32 +40,8 @@ private theorem same_half_difference : ∀ (a x y : Q),
 
 private theorem isolated_axis {X : Type*} [Group X] (f : Fin 3 → X)
     (hf : ¬ ∀ i j, IsConj (f i) (f j)) : ∃ i, ∀ j, IsConj (f j) (f i) → j = i := by
-  by_cases h01 : IsConj (f 0) (f 1)
-  · by_cases h02 : IsConj (f 0) (f 2)
-    · exfalso
-      apply hf
-      have h (j : Fin 3) : IsConj (f 0) (f j) := by
-        fin_cases j
-        · exact IsConj.refl _
-        · exact h01
-        · exact h02
-      exact fun i j ↦ (h i).symm.trans (h j)
-    · refine ⟨2, fun j hj ↦ ?_⟩
-      fin_cases j
-      · exact (h02 hj).elim
-      · exact (h02 (h01.trans hj)).elim
-      · rfl
-  · by_cases h02 : IsConj (f 0) (f 2)
-    · refine ⟨1, fun j hj ↦ ?_⟩
-      fin_cases j
-      · exact (h01 hj).elim
-      · rfl
-      · exact (h01 (h02.trans hj)).elim
-    · refine ⟨0, fun j hj ↦ ?_⟩
-      fin_cases j
-      · rfl
-      · exact (h01 hj.symm).elim
-      · exact (h02 hj.symm).elim
+  simp only [← ConjClasses.mk_eq_mk_iff_isConj, Fin.forall_fin_succ, Fin.exists_fin_succ] at hf ⊢
+  grind only
 
 /-- **Fusion of quaternion axes.** Let $G$ be a finite perfect group and $P$ a Sylow $2$-subgroup
 isomorphic to $Q_8$. If $x,y\in P$ have nonidentity squares, then they are conjugate in $G$.
@@ -77,15 +54,14 @@ public theorem fused_quaternion_axes {G : Type*} [Group G] [Finite G] (hperfect 
     (P : Sylow 2 G) (e : (P : Subgroup G) ≃* QuaternionGroup 2) {x y : P}
     (hx : x * x ≠ 1) (hy : y * y ≠ 1) : IsConj (x : G) (y : G) := by
   let f := (P : Subgroup G).subtype.comp e.symm.toMonoidHom
-  have hlabel (w : P) (hw : w * w ≠ 1) : ∃ i : Fin 3, IsConj (f (axes i)) (w : G) := by
-    have hn : e w * e w ≠ 1 := by
-      rw [← map_mul, ← e.map_one]
-      exact fun h ↦ hw (e.injective h)
-    obtain ⟨i, q, hq⟩ := axis_labels (e w) hn
-    refine ⟨i, isConj_iff.mpr ⟨f q, ?_⟩⟩
-    simpa [f] using congrArg f hq
-  obtain ⟨i, hi⟩ := hlabel x hx
-  obtain ⟨j, hj⟩ := hlabel y hy
+  have hsq (w : P) : e w * e w = 1 ↔ w * w = 1 := by rw [← map_mul, e.map_eq_one_iff]
+  have hlabel (w : P) (hw : w * w ≠ 1) :
+      ∃ i : Fin 3, ∃ q, q * axes i * q⁻¹ = e w ∧ IsConj (f (axes i)) (w : G) := by
+    obtain ⟨i, q, hq⟩ := axis_labels (e w) (mt (hsq w).mp hw)
+    refine ⟨i, q, hq, ?_⟩
+    simpa [f] using f.map_isConj (isConj_iff.mpr ⟨q, hq⟩)
+  obtain ⟨i, _, _, hi⟩ := hlabel x hx
+  obtain ⟨j, _, _, hj⟩ := hlabel y hy
   suffices h : ∀ i j : Fin 3, IsConj (f (axes i)) (f (axes j)) from hi.symm.trans ((h i j).trans hj)
   by_contra hn
   obtain ⟨a, ha⟩ := isolated_axis (fun i ↦ f (axes i)) hn
@@ -97,25 +73,16 @@ public theorem fused_quaternion_axes {G : Type*} [Group G] [Finite G] (hperfect 
   have hchar (w : P) : w ∈ H ↔ w * w = 1 ∨ IsConj (w : G) (f (axes a)) := by
     rw [hmem]
     by_cases hw : w * w = 1
-    · have he : e w * e w = 1 := by rw [← map_mul, hw, map_one]
-      exact iff_of_true (square_one_central _ _ he) (Or.inl hw)
-    have hne : e w * e w ≠ 1 := by
-      rw [← map_mul, ← e.map_one]
-      exact fun h ↦ hw (e.injective h)
-    obtain ⟨b, q, hq⟩ := axis_labels (e w) hne
-    have hf : IsConj (f (axes b)) (w : G) := isConj_iff.mpr ⟨f q, by
-      simpa [f] using congrArg f hq⟩
+    · exact iff_of_true (square_one_central _ _ ((hsq w).mpr hw)) (Or.inl hw)
+    obtain ⟨b, q, hq, hf⟩ := hlabel w hw
     rw [← hq, commutes_axis, or_iff_right hw]
     exact ⟨fun h ↦ h ▸ hf.symm, fun h ↦ (ha b (hf.trans h)).symm⟩
   have hstable (w v : P) (hc : IsConj (w : G) (v : G)) : w ∈ H ↔ v ∈ H := by
     rw [hchar, hchar]
     refine or_congr ?_ ⟨hc.symm.trans, hc.trans⟩
     obtain ⟨d, hd⟩ := isConj_iff.mp hc
-    have hcon : (MulAut.conj d) (w : G) = v := hd
     rw [← Subtype.coe_inj (a := w * w), ← Subtype.coe_inj (a := v * v)]
-    change (w : G) * w = 1 ↔ (v : G) * v = 1
-    rw [← hcon, ← map_mul, ← (MulAut.conj d).map_one, (MulAut.conj d).injective.eq_iff,
-      map_one]
+    simp [← hd]
   have hfoc : (P : Subgroup G).focalSubgroupOf ≤ H := by
     rw [Subgroup.focalSubgroupOf_eq_closure, Subgroup.closure_le]
     rintro z ⟨w, hw, d, h⟩
@@ -131,10 +98,8 @@ public theorem fused_quaternion_axes {G : Type*} [Group G] [Finite G] (hperfect 
     exact same_half_difference _ _ _ ((hmem u).symm.trans
       ((hstable u v (isConj_iff.mpr ⟨d, rfl⟩)).trans (hmem v)))
   have hall : (P : Subgroup G).focalSubgroupOf = ⊤ := by
-    have he := Subgroup.commutator_inf_eq_focalSubgroup P
-    simp only [hperfect, top_inf_eq] at he
-    rw [Subgroup.focalSubgroupOf_def, ← he]
-    exact Subgroup.subgroupOf_self _
+    rw [Subgroup.focalSubgroupOf_def, ← Subgroup.commutator_inf_eq_focalSubgroup P, hperfect,
+      top_inf_eq, Subgroup.subgroupOf_self]
   have he := (hmem _).mp (hfoc (hall ▸ (Subgroup.mem_top (e.symm (axes (a + 1))))))
   rw [e.apply_symm_apply] at he
   exact (by decide : ∀ k : Fin 3, axes k * axes (k + 1) ≠ axes (k + 1) * axes k) a he
