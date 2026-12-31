@@ -11,3 +11,5 @@ Topological indices, distance-based invariants and extremal theorems for molecul
 - [Hansen–Vukičević Zagreb index inequality for chemical graphs](hansen-vukicevic-zagreb-index-inequality.md)
 - [Hosoya's $Z$-index tree extremality theorem](hosoya-z-index-tree-extremality.md)
 - [Deng's extremal Estrada index theorem for trees](extremal-estrada-index-for-trees.md)
+- [Chemical graph theory: core results](chemical-graph-theory-core-results.md)
+- [Hückel orbital energies of linear and cyclic polyenes](huckel-orbital-energies-of-linear-and-cyclic-polyenes.md)
