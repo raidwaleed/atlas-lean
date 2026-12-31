@@ -17,5 +17,8 @@ Mathematics Subject Classification (MSC2020): 18A25.
 - [The arrow category](the-arrow-category/README.md)
 - [Chosen base change along a morphism](chosen-base-change-along-a-morphism/README.md)
 - [Comma categories of two functors](comma-categories-of-two-functors/README.md)
+- [The two-dimensional universal property of a comma category](universal-property-of-a-comma-category.md)
+- [Free cocompletion of a small category by presheaves](free-cocompletion-by-presheaves.md)
+- [Morita equivalence of small categories](morita-equivalence-of-small-categories.md)
 - [Structured arrows from a fixed object](structured-arrows-from-a-fixed-object/README.md)
 - [The category of commutative squares](the-category-of-commutative-squares/README.md)

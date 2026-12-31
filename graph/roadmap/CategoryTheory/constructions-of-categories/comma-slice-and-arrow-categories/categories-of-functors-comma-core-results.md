@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The two-dimensional universal property of a comma category
-2. Every presheaf is the colimit of representables over its category of elements
-3. The presheaf category on a small category is its free cocompletion
-4. Morita equivalence of small categories: presheaf categories are equivalent exactly when the idempotent completions are
-5. A category is equivalent to a presheaf category exactly when it is cocomplete with a small strong generator of tiny objects
-6. Artin gluing of categories along a functor as a comma category
+- The two-dimensional universal property of a comma category: [The two-dimensional universal property of a comma category](universal-property-of-a-comma-category.md)
+- The presheaf category on a small category is its free cocompletion: [Free cocompletion of a small category by presheaves](free-cocompletion-by-presheaves.md), for functors to locally small categories with small colimits
+- Morita equivalence of small categories: presheaf categories are equivalent exactly when the idempotent completions are: [Morita equivalence of small categories](morita-equivalence-of-small-categories.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Every presheaf is the colimit of representables over its category of elements; a part, a special case or a related result is on [Representable Colimit Presentation](../../sites-and-sheaves/grothendieck-topologies-and-coverages/canonical-and-subcanonical-topologies/representable-colimit-presentation.md)
+2. A category is equivalent to a presheaf category exactly when it is cocomplete with a small strong generator of tiny objects
+3. Artin gluing of categories along a functor as a comma category; a part, a special case or a related result is on [Comma categories of two functors: definition](comma-categories-of-two-functors/statement.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
