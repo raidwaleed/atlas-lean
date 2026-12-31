@@ -8,10 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.InnerAutomorphismQuotient
 
-public section
+@[expose] public section
 
 namespace MathlibExt.GroupTheory.CompleteGroupWanted
 
@@ -21,7 +20,13 @@ automorphism $h \mapsto ghg^{-1}$.
 
 Source: J. S. Milne, *Group Theory*, version 4.01 (2025), Definition 3.3, p. 44,
 https://www.jmilne.org/math/CourseNotes/GT.pdf. -/
-def_wanted complete_group (G : Type*) [Group G] :
-    { complete : Prop // complete ↔ ∃ e : G ≃* MulAut G, ∀ g : G, e g = MulAut.conj g }
+def complete_group (G : Type*) [Group G] :
+    { complete : Prop // complete ↔ ∃ e : G ≃* MulAut G, ∀ g : G, e g = MulAut.conj g } := by
+  refine ⟨Function.Bijective (MulAut.conj : G →* MulAut G), ?_⟩
+  constructor
+  · intro h
+    exact ⟨MulEquiv.ofBijective MulAut.conj h, fun _ ↦ rfl⟩
+  · rintro ⟨e, he⟩
+    exact (congrArg Function.Bijective (funext he)).mp e.bijective
 
 end MathlibExt.GroupTheory.CompleteGroupWanted
