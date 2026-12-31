@@ -134,35 +134,29 @@ private lemma dotδ {R : Type*} [Field R] (w : Fin 48 → R) (i : Fin 48) : dotZ
   simp [dotZ,δ,Pi.single_apply,ite_mul,Int.cast_ite]
 private lemma linearRelation {R : Type*} [Field R] (w : solutions R) (i : Fin 48) :
     (den i:R)*(2*w.val i-∑ j,(co i j:R)*w.val (frame j))=0 := by
+  have relZ (k) : evaluate w.val (rel k) = 0 := w.property k
   have h := congrArg (dotZ w.val) (certificate i)
-  have relZ (k) : dotZ w.val (evaluate δ (rel k))=0 := by
-    rw [evalMap]; change evaluate (fun a => dotZ w.val (δ a)) (rel k)=0
-    simp only [dotδ]; exact w.property k
-  change dotZ w.val (den i • (2 • δ i-dense i))=dotZ w.val
-    (2 • evaluate (fun k => evaluate δ (rel k)) (cert i)) at h
-  rw [map_zsmul,map_sub,map_nsmul,dotδ,map_nsmul,evalMap] at h
-  have em (k : Fin 5) : dotZ w.val (co i k • δ (frame k))=(co i k:R)*w.val (frame k) := by
-    rw [map_zsmul,dotδ,zsmul_eq_mul]
-  have ed : dotZ w.val (dense i)=∑ k,(co i k:R)*w.val (frame k) := by
-    unfold dense; rw [map_sum]; exact Finset.sum_congr rfl fun k _ => em k
-  rw [ed] at h
-  simp only [Function.comp_def,relZ,zsmul_eq_mul,nsmul_eq_mul] at h
-  simpa [evaluate] using h
+  simp only [map_zsmul, map_sub, map_nsmul, dense, map_sum, evalMap, Function.comp_def,
+    dotδ, relZ] at h
+  simpa [evaluate, zsmul_eq_mul, nsmul_eq_mul] using h
 private lemma coordRule {R : Type*} [Field R] (w : solutions R) (i : Fin 48)
     (h : (den i : R) ≠ 0) : 2*w.val i=∑ j,(co i j:R)*w.val (frame j) :=
   sub_eq_zero.mp ((mul_eq_zero.mp (linearRelation w i)).resolve_left h)
+/-- Over a field with 2 and all `den i` nonzero, expand a solution in its frame coordinates. -/
+private lemma frameExpansion {R : Type*} [field : Field R] (w : solutions R)
+    (hd : ∀ i, (den i : R) ≠ 0) (h₂ : (2 : R) ≠ 0) (i : Fin 48) :
+    w.val i = ∑ k, (co i k : R) * (w.val ∘ frame) k / 2 := by
+  rw [← Finset.sum_div, eq_div_iff h₂, mul_comm, coordRule w i (hd i)]; rfl
 private lemma coLaw (j : Fin 5) (k : Fin 144) : evaluate (fun i => (co i j:ℚ)/2) (rel k)=0 :=
   (by decide +kernel : ∀ j : Fin 5, ∀ k : Fin 144,evaluate (fun i => (co i j:ℚ)/2) (rel k)=0) j k
 private noncomputable def iso : solutions ℚ ≃ₗ[ℚ] (Fin 5 → ℚ) where
   toFun z := z.val ∘ frame
   invFun v := ∑ j, v j • (⟨fun i => (co i j:ℚ)/2, coLaw j⟩ : solutions ℚ)
   left_inv z := by
-    ext i; have h := coordRule z i ((by decide +kernel : ∀ k : Fin 48,(den k:ℚ)≠0) i)
-    change (∑ j:Fin 5, (z.val ∘ frame) j • (⟨_, coLaw j⟩ : solutions ℚ)).val i=z.val i
-    simp only [AddSubmonoidClass.coe_finsetSum,SetLike.val_smul,Finset.sum_apply,
-      Pi.smul_apply,smul_eq_mul,Function.comp_apply]
-    simp_rw [mul_div_assoc',mul_comm (z.val _)]
-    rw [← Finset.sum_div,←h]; ring
+    ext i
+    simpa only [AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, Function.comp_apply, div_mul_eq_mul_div, mul_comm (z.val _)] using
+      (frameExpansion z (by decide +kernel : ∀ k : Fin 48,(den k:ℚ)≠0) two_ne_zero i).symm
   right_inv v := by
     funext i
     have h : ∀ j k : Fin 5,(co (frame j) k:ℚ)/2=if k=j then 1 else 0 := by decide +kernel
@@ -254,57 +248,47 @@ private lemma checks (j : Fin 11) : checked j := by
   | exact chk9
   | exact chk10
 
+/-- Evaluate the degree-two transform on the frame for a field solution with the given expansion. -/
+private lemma frameTransform {R : Type*} [field : Field R] (w : solutions R)
+    (e : ∀ i, w.val i = ∑ k, (co i k : R) * w.val (frame k) / 2) (j : Fin 5) :
+    evaluate w.val (transform 2 (frame j)) = ∑ k, (doubleMatrix j k : R) * w.val (frame k) / 2 := by
+  let f := AddMonoidHom.mk' (fun z : Fin 5 → ℤ => ∑ k, (z k : R) * w.val (frame k) / 2)
+    (by intros; simp [add_mul, add_div, Finset.sum_add_distrib])
+  have eq : evaluate co (transform 2 (frame j)) = doubleMatrix j :=
+    (by decide +kernel : ∀ k : Fin 5,evaluate co (transform 2 (frame k))=doubleMatrix k) j
+  conv_lhs => rw [show w.val = f ∘ co from funext e, ← evalMap, eq]
+  rfl
 private lemma unique (w : solutions F) (eq : ∀ i, evaluate w.val (transform 2 i) = 5 * w.val i) :
     ∃ k : F, w.val=k • val7 := by
   let v := w.val ∘ frame
-  have e (i : Fin 48) : w.val i=∑ k,(co i k:F)*v k/2 := by
-    have h := coordRule w i ((by decide +kernel : ∀ j : Fin 48,(den j:F)≠0) i)
-    rw [←Finset.sum_div,eq_div_iff (by decide : (2:F)≠0)]; exact (mul_comm _ _).trans h
+  have e := frameExpansion w (by decide +kernel : ∀ j : Fin 48,(den j:F)≠0) (by decide : (2:F)≠0)
   have frameEq (j : Fin 5) : (∑ k,(doubleMatrix j k:F)*v k)=3*v j := by
-    have h := eq (frame j)
-    let f : (Fin 5 → ℤ) →+ F := {
-      toFun := fun z => ∑ k,(z k:F)*v k/2
-      map_zero' := by simp
-      map_add' := fun a b => by simp [add_mul,add_div,Finset.sum_add_distrib] }
-    have hh : evaluate w.val (transform 2 (frame j))=f (evaluate co (transform 2 (frame j))) := by
-      rw [evalMap]; exact congrArg (fun c => evaluate c _) (funext e)
-    have em : evaluate co (transform 2 (frame j))=doubleMatrix j := by
-      exact (by decide +kernel : ∀ i : Fin 5, evaluate co (transform 2 (frame i))=doubleMatrix i) j
-    rw [em] at hh
-    have join := hh.symm.trans h
-    change (∑ k,(doubleMatrix j k:F)*v k/2)=5*v j at join
-    rw [←Finset.sum_div, div_eq_iff (by decide : (2:F)≠0)] at join
-    rw [join]; calc 5*v j*2 = (5*2)*v j := by ring
-                    _ = _ := by rw [show (5:F)*2=3 by decide]
+    have join := (frameTransform w e j).symm.trans (eq (frame j))
+    rw [← Finset.sum_div, div_eq_iff (by decide : (2:F)≠0), mul_right_comm,
+      show (5:F)*2=3 by decide] at join
+    exact join
   have b : v= v 0 • (![1,4,1,0,5] : Fin 5 → F) := by
     have h0 := frameEq 0; have h1 := frameEq 1; have h2 := frameEq 2
-    have h3 := frameEq 3; have h4 := frameEq 4
-    have hh : ∀ a b c d e : F,
-        6*a-2*e=3*a → 2*b+2*d-2*e=3*b → -2*c+2*d+e=3*c →
-        2*b+4*d-3*e=3*d → 4*c-2*e=3*e → b=a*4 ∧ c=a ∧ d=0 ∧ e=a*5 := by
-      intro a b c d e e₀ e₁ e₂ _ e₄
-      have ce : e=a*5 := by
-        linear_combination (norm := ring_nf) 3*e₀
-        simp [show (7:F)=0 by decide,show (14:F)=0 by decide]
-      have cc : c=a := by
-        rw [ce] at e₄; linear_combination (norm := ring_nf) 2*e₄
-        simp [show (7:F)=0 by decide,show (49:F)=0 by decide]
-      have cd : d=0 := by
-        rw [cc,ce] at e₂; linear_combination (norm := ring_nf) 4*e₂
-        simp [show (7:F)=0 by decide]
-      refine ⟨?_,cc,cd,ce⟩; rw [cd,ce] at e₁; linear_combination (norm := ring_nf) -e₁
+    have h4 := frameEq 4
+    simp only [Fin.sum_univ_five, doubleMatrix, Matrix.cons_val, Int.cast_zero, Int.cast_neg,
+      Int.cast_ofNat, Int.cast_one, zero_mul, zero_add, add_zero] at h0 h1 h2 h4
+    have ee : v 4 = v 0 * 5 := by
+      linear_combination (norm := ring_nf) 3*h0
+      simp [show (7:F)=0 by decide,show (14:F)=0 by decide]
+    have ec : v 2 = v 0 := by
+      rw [ee] at h4; linear_combination (norm := ring_nf) 2*h4
+      simp [show (7:F)=0 by decide,show (49:F)=0 by decide]
+    have ed : v 3 = 0 := by
+      rw [ec,ee] at h2; linear_combination (norm := ring_nf) 4*h2
+      simp [show (7:F)=0 by decide]
+    have eb : v 1 = v 0 * 4 := by
+      rw [ed,ee] at h1; linear_combination (norm := ring_nf) -h1
       simp [show (14:F)=0 by decide]
-    obtain ⟨eb,ec,ed,ee⟩ := hh (v 0) (v 1) (v 2) (v 3) (v 4)
-      (by simpa [doubleMatrix,Fin.sum_univ_succ,sub_eq_add_neg,add_assoc] using h0)
-      (by simpa [doubleMatrix,Fin.sum_univ_succ,sub_eq_add_neg,add_assoc] using h1)
-      (by simpa [doubleMatrix,Fin.sum_univ_succ,sub_eq_add_neg,add_assoc] using h2)
-      (by simpa [doubleMatrix,Fin.sum_univ_succ,sub_eq_add_neg,add_assoc] using h3)
-      (by simpa [doubleMatrix,Fin.sum_univ_succ,sub_eq_add_neg,add_assoc] using h4)
     funext i; fin_cases i <;> simp [eb,ec,ed,ee]
   refine ⟨v 0,funext fun i => ?_⟩; rw [e]
   have id (j : Fin 48) : (∑ k,(co j k:F)*(![1,4,1,0,5] : Fin 5 → F) k/2)=val7 j :=
     (by decide +kernel : ∀ j : Fin 48,(∑ k,(co j k:F)*(![1,4,1,0,5] : Fin 5 → F) k/2)=val7 j) j
-  conv_lhs => rw [b]
+  rw [show w.val ∘ frame = _ from b]
   simp only [Pi.smul_apply,smul_eq_mul]; rw [← id,Finset.mul_sum]; apply Finset.sum_congr rfl
   intro k _; ring
 private def lap : (n : ℕ) → Matrix (Fin n) (Fin n) ℚ → ℚ
@@ -381,30 +365,27 @@ public def recurrence (a : ℕ → ZMod 7) (N : ℕ) (v : Fin 11 → ZMod 7) : P
 private lemma fills (N : ℕ) (v : Fin 11 → F) (tab : Fin 33 → F)
     (T : recurrence (fun n => tab ⟨n % 33, by omega⟩) N v) (a : ℕ → F) (h : recurrence a N v) :
     ∀ n : Fin 33, 0 < n.val → a n.val=tab n := by
-  have go (n : ℕ) (hn : n<33) (hn' : 0<n) : a n=tab ⟨n,hn⟩ := by
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      by_cases e : n=1
-      · subst n; exact h.1.trans T.1.symm
-      let i : Fin 33 := ⟨n,hn⟩; let j := idx i; let p := prime j
-      have n2 : 2 ≤ n := by omega
-      have hd := (by decide +kernel : ∀ i : Fin 33, 2 ≤ i.val →
-        prime (idx i)∣i.val ∧ 1 < prime (idx i) ∧ prime (idx i) ≤ i.val) i n2
-      change p∣n ∧ 1<p ∧ p≤n at hd
-      have hk : n/p<n := Nat.div_lt_self hn' hd.2.1
-      have hk0 : 0<n/p := Nat.div_pos hd.2.2 (by omega)
-      have hk' : n/p/p<n := (Nat.div_le_self _ _).trans_lt hk
-      have t := T.2 i n2 j hd.1; have u := h.2 i n2 j hd.1
-      change a n=v j*a (n/p)-(if p∣n/p ∧ ¬p∣N then (p:F)*a (n/p/p) else 0) at u
-      change tab ⟨n%33,_⟩=v j*tab ⟨n/p%33,_⟩-(if p∣n/p ∧ ¬p∣N then
-        (p:F)*tab ⟨n/p/p%33,_⟩ else 0) at t
-      rw [u]; simp only [Nat.mod_eq_of_lt hn,Nat.mod_eq_of_lt (hk.trans hn),
-        Nat.mod_eq_of_lt (hk'.trans hn)] at t
-      rw [ih _ hk (hk.trans hn) hk0]; split_ifs with hdv
-      · have kpos : 0<n/p/p := Nat.div_pos (Nat.le_of_dvd hk0 hdv.1) (by omega)
-        rw [ih _ hk' (hk'.trans hn) kpos]; simpa [hdv] using t.symm
-      · simpa [hdv] using t.symm
-  exact fun i h => go i.val i.isLt h
+  let b (n : ℕ) := tab ⟨n % 33, by omega⟩
+  suffices ∀ i : Fin 33, 0 < i.val → a i.val = b i.val by
+    simpa only [b, Nat.mod_eq_of_lt (Fin.isLt _), Fin.eta] using this
+  intro i
+  induction i using Fin.strong_induction_on with
+  | h i ih =>
+    intro hi
+    by_cases e : i.val = 1
+    · rw [e]; exact h.1.trans T.1.symm
+    have n2 : 2 ≤ i.val := by omega
+    obtain ⟨hd, hp, hle⟩ := (by decide +kernel : ∀ i : Fin 33, 2 ≤ i.val →
+      prime (idx i)∣i.val ∧ 1 < prime (idx i) ∧ prime (idx i) ≤ i.val) i n2
+    have hk := Nat.div_lt_self hi hp
+    have hk0 := Nat.div_pos hle (by omega)
+    have prev (m : ℕ) (lt : m < i.val) (pos : 0 < m) : a m = b m :=
+      ih ⟨m, lt.trans i.isLt⟩ lt pos
+    rw [h.2 i n2 _ hd, show b i.val = _ from T.2 i n2 _ hd, prev _ hk hk0]
+    split_ifs with hdv
+    · rw [prev _ ((Nat.div_le_self ..).trans_lt hk)
+        (Nat.div_pos (Nat.le_of_dvd hk0 hdv.1) (by omega))]
+    · rfl
 private lemma diffTable : ∀ i : Fin 33, upper i=lower i-
     (if 3∣i.val then 3*lower ⟨i.val/3,Nat.lt_of_le_of_lt (Nat.div_le_self ..) i.isLt⟩ else 0) := by
   decide +kernel
@@ -456,19 +437,8 @@ private lemma paths (j : Fin 11) : goodPaths j := by
   | exact path10
 private lemma rationalFrame (w : solutions ℚ) (j : Fin 5) :
     evaluate w.val (transform 2 (frame j)) = ∑ k, A j k*w.val (frame k) := by
-  let f : (Fin 5 → ℤ) →+ ℚ := {
-    toFun := fun z => ∑ k,(z k:ℚ)*w.val (frame k)/2
-    map_zero' := by simp
-    map_add' := fun x y => by simp [add_mul,add_div,Finset.sum_add_distrib] }
-  have id : w.val=f ∘ co := by
-    funext i; change _=∑ k,(co i k:ℚ)*w.val (frame k)/2
-    have e := coordRule w i ((by decide +kernel : ∀ j : Fin 48,(den j:ℚ)≠0) i)
-    rw [←Finset.sum_div,eq_div_iff (by decide : (2:ℚ)≠0)]; exact (mul_comm _ _).trans e
-  conv_lhs => rw [id,←evalMap]
-  have eq : evaluate co (transform 2 (frame j))=doubleMatrix j :=
-    (by decide +kernel : ∀ k : Fin 5,evaluate co (transform 2 (frame k))=doubleMatrix k) j
-  rw [eq]; change (∑ k,(doubleMatrix j k:ℚ)*w.val (frame k)/2)=_
-  apply Finset.sum_congr rfl; intro k _; change _/2=(_/2)*_; ring
+  simpa only [A, div_mul_eq_mul_div] using frameTransform w
+    (frameExpansion w (by decide +kernel : ∀ j : Fin 48,(den j:ℚ)≠0) (by decide : (2:ℚ)≠0)) j
 private lemma factor7 : let x := (X : F[X])
     x^4-x^3-5*x^2+5*x-1=(x+2)*(x^3+4*x^2+x+3) ∧ Irreducible (x^3+4*x^2+x+3) := by
   dsimp only; constructor
