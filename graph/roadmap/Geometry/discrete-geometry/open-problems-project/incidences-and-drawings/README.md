@@ -31,7 +31,8 @@
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
-- [TOPP 58: Strip colourings without monochromatic copies of a triangle](strip-colourings-without-monochromatic-copies-of-a-triangle.md)
+- [TOPP 58: Projection width and a connected pair of short sides](projection-width-and-a-connected-pair-of-short-sides.md)
+- [TOPP 58: Periodic half-open strips avoiding a given triangle](periodic-half-open-strips-avoiding-a-given-triangle.md)
 - TOPP 61: [Free lines and four-ball tangents among unit balls](free-lines-among-unit-balls.md)
 - TOPP 61: [Projected disks describe free lines in a fixed direction](fixed-direction-projections-for-free-lines.md)
 - TOPP 61: [A near-cubic upper bound for free four-ball tangents](nearcubic-bound-for-free-four-ball-tangents.md)
