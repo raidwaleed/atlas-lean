@@ -10,5 +10,6 @@ Clarke's theorem that no Hoare axiom system is sound and complete in the sense o
 - [Two-stack machines](two-stack-machines.md)
 - [Single-tape simulation by two-stack machines](single-tape-simulation-by-two-stack-machines.md)
 - [Halting is undecidable for two-stack machines](halting-is-undecidable-for-two-stack-machines.md)
+- [Coroutines with recursive procedures simulate two-stack machines](coroutines-simulate-two-stack-machines.md)
 - [Halting is undecidable for coroutines with recursive procedures](halting-is-undecidable-for-coroutines-with-recursive-procedures.md)
 - [Clarke's incompleteness theorem for coroutines](clarke-s-incompleteness-theorem-for-coroutines.md)
