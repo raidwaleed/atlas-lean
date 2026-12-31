@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Convex.Function
@@ -21,6 +20,26 @@ public import Mathlib.Order.Monotone.Basic
 
 /-!
 # Growth model with an endogenous climate tipping hazard
+
+A growth model with capital, a carbon stock, fossil and renewable energy, and a tipping date
+whose hazard rises with the carbon stock; after tipping, total factor productivity falls
+towards a lower level. `climateTippingGrowthModel` gives labour efficiency, the productivity
+factor after tipping, output, the survival function and density of the tipping date, feasible
+paths with and without tipping, welfare, contingent plans, expected welfare and optimal plans.
+
+## Implementation notes
+
+`climateTippingGrowthModel` realizes the wanted definition of that name, with its full name,
+statement and docstring: each field is the formula its specification states, so the
+specification holds by unfolding. The survival function is `exp (-∫₀ᵗ H ∘ P)` for every path
+and date; the specification fixes it only for `t ≥ 0` with `H ∘ P` interval-integrable on
+`[0, t]`.
+
+## References
+
+* F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary capital
+  and the price of carbon", Journal of the European Economic Association 16(5):1577–1617, 2018,
+  https://doi.org/10.1093/jeea/jvx036.
 -/
 
 @[expose] public section
@@ -30,6 +49,7 @@ open scoped Interval
 
 namespace WantedExt.Economics.ClimateTippingGrowthWanted
 
+-- A path of capital, carbon stock, fossil use, renewable use and consumption.
 structure GrowthPath where
   capital : ℝ → ℝ
   carbon : ℝ → ℝ
@@ -37,10 +57,12 @@ structure GrowthPath where
   renewable : ℝ → ℝ
   consumption : ℝ → ℝ
 
+-- A path for every tipping date, together with the path followed if tipping never occurs.
 structure ContingentPlan where
   tipPath : ℝ → GrowthPath
   noTipPath : GrowthPath
 
+-- The objects of the model, as `climateTippingGrowthModel` specifies them.
 structure TippingGrowthData where
   efficiency : ℝ → ℝ
   damageFactor : ℝ → ℝ → ℝ
@@ -99,7 +121,7 @@ capital and the price of carbon", _Journal of the European Economic Association_
 16(5):1577–1617, 2018, https://doi.org/10.1093/jeea/jvx036; author's accepted manuscript,
 Section 2, equations (1)–(4) and footnote 9.
 -/
-def_wanted climateTippingGrowthModel (gBar Δ φ χ dF dX δ γ ρBar η K₀ P₀ : ℝ)
+noncomputable def climateTippingGrowthModel (gBar Δ φ χ dF dX δ γ ρBar η K₀ P₀ : ℝ)
     (hazard : ℝ → ℝ) (production : ℝ → ℝ → ℝ → ℝ → ℝ) (utility : ℝ → ℝ)
     (_hg : 0 < gBar) (_hΔ : 0 < Δ ∧ Δ < 1) (_hφ : 0 < φ) (_hχ : 0 < χ)
     (_hdF : 0 < dF) (_hdX : 0 < dX) (_hδ : 0 < δ) (_hγ : 0 < γ)
@@ -229,6 +251,120 @@ def_wanted climateTippingGrowthModel (gBar Δ φ χ dF dX δ γ ρBar η K₀ P�
         ∃ EW : ℝ, data.HasExpectedWelfare plan EW ∧
           ∀ plan' : ContingentPlan, ∀ EW' : ℝ,
             data.IsPlan plan' → data.HasExpectedWelfare plan' EW' →
-              EW' ≤ EW) }
+              EW' ≤ EW) } :=
+  let efficiency : ℝ → ℝ := fun t => Real.exp (gBar * t)
+  let damageFactor : ℝ → ℝ → ℝ := fun T t =>
+    if t < T then 1 else 1 - Δ * (1 - Real.exp (-φ * (t - T)))
+  let output : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ := fun P B K F X E =>
+    Real.exp (-χ * P) * B * production K F X E
+  let survival : (ℝ → ℝ) → ℝ → ℝ := fun P t =>
+    Real.exp (-(∫ s in (0 : ℝ)..t, hazard (P s)))
+  let density : (ℝ → ℝ) → ℝ → ℝ := fun P t => hazard (P t) * survival P t
+  let IsFeasiblePath : ℝ → GrowthPath → Prop := fun T p =>
+    0 < T ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.capital t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.carbon t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.fossil t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.renewable t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < p.consumption t) ∧
+    p.capital 0 = K₀ ∧ p.carbon 0 = P₀ ∧
+    AEStronglyMeasurable p.capital (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.carbon (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.fossil (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.renewable (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.consumption (volume.restrict (Ici 0)) ∧
+    ∀ t : ℝ, 0 ≤ t →
+      IntervalIntegrable
+        (fun s => output (p.carbon s) (damageFactor T s) (p.capital s)
+          (p.fossil s) (p.renewable s) (efficiency s)
+          - dF * p.fossil s - dX * p.renewable s - p.consumption s
+          - δ * p.capital s) volume 0 t ∧
+      IntervalIntegrable
+        (fun s => p.fossil s / efficiency s - γ * p.carbon s)
+        volume 0 t ∧
+      p.capital t = K₀ + ∫ s in (0 : ℝ)..t,
+        (output (p.carbon s) (damageFactor T s) (p.capital s)
+          (p.fossil s) (p.renewable s) (efficiency s)
+          - dF * p.fossil s - dX * p.renewable s - p.consumption s
+          - δ * p.capital s) ∧
+      p.carbon t = P₀ + ∫ s in (0 : ℝ)..t,
+        (p.fossil s / efficiency s - γ * p.carbon s)
+  let IsFeasibleNoTip : GrowthPath → Prop := fun p =>
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.capital t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.carbon t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.fossil t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 ≤ p.renewable t) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < p.consumption t) ∧
+    p.capital 0 = K₀ ∧ p.carbon 0 = P₀ ∧
+    AEStronglyMeasurable p.capital (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.carbon (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.fossil (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.renewable (volume.restrict (Ici 0)) ∧
+    AEStronglyMeasurable p.consumption (volume.restrict (Ici 0)) ∧
+    ∀ t : ℝ, 0 ≤ t →
+      IntervalIntegrable
+        (fun s => output (p.carbon s) 1 (p.capital s)
+          (p.fossil s) (p.renewable s) (efficiency s)
+          - dF * p.fossil s - dX * p.renewable s - p.consumption s
+          - δ * p.capital s) volume 0 t ∧
+      IntervalIntegrable
+        (fun s => p.fossil s / efficiency s - γ * p.carbon s)
+        volume 0 t ∧
+      p.capital t = K₀ + ∫ s in (0 : ℝ)..t,
+        (output (p.carbon s) 1 (p.capital s)
+          (p.fossil s) (p.renewable s) (efficiency s)
+          - dF * p.fossil s - dX * p.renewable s - p.consumption s
+          - δ * p.capital s) ∧
+      p.carbon t = P₀ + ∫ s in (0 : ℝ)..t,
+        (p.fossil s / efficiency s - γ * p.carbon s)
+  let HasWelfare : GrowthPath → ℝ → Prop := fun p W =>
+    (∀ t : ℝ, 0 ≤ t → 0 < p.consumption t) ∧
+    IntegrableOn
+      (fun t => Real.exp (-ρBar * t) * utility (p.consumption t))
+      (Ici 0) ∧
+    W = ∫ t in Ici (0 : ℝ),
+      Real.exp (-ρBar * t) * utility (p.consumption t)
+  let IsPlan : ContingentPlan → Prop := fun plan =>
+    (∀ T : ℝ, 0 < T → IsFeasiblePath T (plan.tipPath T)) ∧
+    IsFeasibleNoTip plan.noTipPath ∧
+    (∀ T₁ T₂ : ℝ, 0 < T₁ → 0 < T₂ → ∀ t : ℝ, 0 ≤ t → t < min T₁ T₂ →
+      (plan.tipPath T₁).capital t = (plan.tipPath T₂).capital t ∧
+      (plan.tipPath T₁).carbon t = (plan.tipPath T₂).carbon t ∧
+      (plan.tipPath T₁).fossil t = (plan.tipPath T₂).fossil t ∧
+      (plan.tipPath T₁).renewable t = (plan.tipPath T₂).renewable t ∧
+      (plan.tipPath T₁).consumption t = (plan.tipPath T₂).consumption t) ∧
+    (∀ T : ℝ, 0 < T → ∀ t : ℝ, 0 ≤ t → t < T →
+      (plan.tipPath T).capital t = plan.noTipPath.capital t ∧
+      (plan.tipPath T).carbon t = plan.noTipPath.carbon t ∧
+      (plan.tipPath T).fossil t = plan.noTipPath.fossil t ∧
+      (plan.tipPath T).renewable t = plan.noTipPath.renewable t ∧
+      (plan.tipPath T).consumption t = plan.noTipPath.consumption t)
+  let HasExpectedWelfare : ContingentPlan → ℝ → Prop := fun plan EW =>
+    IsPlan plan ∧
+    ∃ Wsec : ℝ → ℝ,
+      (∀ T : ℝ, 0 < T → HasWelfare (plan.tipPath T) (Wsec T)) ∧
+      (∀ t : ℝ, 0 ≤ t →
+        IntervalIntegrable (fun s => hazard (plan.noTipPath.carbon s))
+          volume 0 t) ∧
+      IntegrableOn (density plan.noTipPath.carbon) (Ioi 0) ∧
+      IntegrableOn
+        (fun t => Wsec t * density plan.noTipPath.carbon t)
+        (Ioi 0) ∧
+      ∃ Wnever : ℝ, HasWelfare plan.noTipPath Wnever ∧
+        EW = (∫ t in Ioi (0 : ℝ),
+          Wsec t * density plan.noTipPath.carbon t) +
+          (1 - (∫ t in Ioi (0 : ℝ),
+            density plan.noTipPath.carbon t)) * Wnever
+  let IsOptimalPlan : ContingentPlan → Prop := fun plan =>
+    IsPlan plan ∧
+    ∃ EW : ℝ, HasExpectedWelfare plan EW ∧
+      ∀ plan' : ContingentPlan, ∀ EW' : ℝ,
+        IsPlan plan' → HasExpectedWelfare plan' EW' →
+          EW' ≤ EW
+  ⟨⟨efficiency, damageFactor, output, survival, density, IsFeasiblePath, IsFeasibleNoTip,
+      HasWelfare, IsPlan, HasExpectedWelfare, IsOptimalPlan⟩,
+    fun _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl, fun _ _ ↦ rfl,
+    fun _ _ ↦ Iff.rfl, fun _ ↦ Iff.rfl, fun _ _ ↦ Iff.rfl, fun _ ↦ Iff.rfl, fun _ _ ↦ Iff.rfl,
+    fun _ ↦ Iff.rfl⟩
 
 end WantedExt.Economics.ClimateTippingGrowthWanted
