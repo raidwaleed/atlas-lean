@@ -68,17 +68,8 @@ theorem toT1Space (X : Type v) [TopologicalSpace X]
     [UWeakHausdorffSpace.{u} X] : T1Space X where
   t1 x := by
     let K : CompHaus.{u} := CompHaus.of (ULift.{u} (Fin 1))
-    let c : C(K, X) := ContinuousMap.const K x
-    have hc : IsClosed (Set.range c) :=
-      UWeakHausdorffSpace.isClosed_range K c
-    have hRange : Set.range c = {x} := by
-      apply Set.Subset.antisymm
-      · exact Set.range_const_subset
-      · intro y hy
-        simp only [Set.mem_singleton_iff] at hy
-        subst y
-        exact ⟨ULift.up (0 : Fin 1), rfl⟩
-    exact hRange ▸ hc
+    rw [← Set.range_const (ι := K)]
+    exact isClosed_range K (ContinuousMap.const K x)
 
 end UWeakHausdorffSpace
 
@@ -88,43 +79,21 @@ private theorem isClosed_equalizer_of_uWeakHausdorffSpace
     (K : CompHaus.{u}) (f g : C(K, X)) :
     IsClosed {k | f k = g k} := by
   let _ : T1Space X := UWeakHausdorffSpace.toT1Space X
-  let E : Set K := {k | f k = g k}
-  rw [show {k | f k = g k} = E from rfl]
-  rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
+  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro a ha
-  have hfa : f a ≠ g a := by simpa [E] using ha
-  let U : Set K := f ⁻¹' ({g a}ᶜ)
-  have hUOpen : IsOpen U :=
-    isOpen_compl_singleton.preimage f.continuous
-  have hU : U ∈ 𝓝ˢ ({a} : Set K) :=
-    hUOpen.mem_nhdsSet.2 (by simpa [U] using hfa)
-  obtain ⟨V, hVOpen, hSingletonV, hClosureVU⟩ :=
-    isCompact_singleton.exists_isOpen_closure_subset hU
-  have haV : a ∈ V := hSingletonV (Set.mem_singleton a)
-  let _ : CompactSpace (closure V) :=
-    isCompact_iff_compactSpace.mp isClosed_closure.isCompact
-  let KV : CompHaus.{u} := CompHaus.of (closure V)
-  let fV : C(KV, X) :=
-    f.comp (ContinuousMap.subtypeVal (closure V))
-  have hRangeClosed : IsClosed (Set.range fV) :=
-    UWeakHausdorffSpace.isClosed_range KV fV
-  have hRange : Set.range fV = f '' closure V := by
-    ext x
-    simp [fV, KV, Set.range_comp]
-  have hImageClosed : IsClosed (f '' closure V) :=
-    hRange ▸ hRangeClosed
-  let W : Set K := V ∩ g ⁻¹' (f '' closure V)ᶜ
-  have hWOpen : IsOpen W :=
-    hVOpen.inter (hImageClosed.isOpen_compl.preimage g.continuous)
-  have haW : a ∈ W := by
-    refine ⟨haV, ?_⟩
-    rintro ⟨b, hb, hba⟩
-    exact (hClosureVU hb) hba
-  have hWE : W ⊆ Eᶜ := by
-    rintro k ⟨hkV, hkImage⟩ hkE
-    apply hkImage
-    exact ⟨k, subset_closure hkV, hkE⟩
-  exact ⟨W, hWE, hWOpen, haW⟩
+  have hU : f ⁻¹' {g a}ᶜ ∈ 𝓝 a :=
+    (isOpen_compl_singleton.preimage f.continuous).mem_nhds ha
+  obtain ⟨V, hV, hClosed, hsub⟩ := exists_mem_nhds_isClosed_subset hU
+  let _ : CompactSpace V := hClosed.isClosedEmbedding_subtypeVal.compactSpace
+  have hImage : IsClosed (f '' V) := by
+    rw [Set.image_eq_range]
+    exact UWeakHausdorffSpace.isClosed_range (CompHaus.of V) (f.restrict V)
+  have hga : g a ∉ f '' V := by
+    rintro ⟨b, hb, he⟩
+    exact hsub hb he
+  have hg : g ⁻¹' (f '' V)ᶜ ∈ 𝓝 a :=
+    (hImage.isOpen_compl.preimage g.continuous).mem_nhds hga
+  exact mem_of_superset (inter_mem hV hg) fun b ⟨hb, hgb⟩ he ↦ hgb ⟨b, hb, he⟩
 
 private theorem uWeakHausdorffSpace_of_isClosed_equalizer
     {X : Type v} [TopologicalSpace X]
@@ -136,22 +105,13 @@ private theorem uWeakHausdorffSpace_of_isClosed_equalizer
     apply UCompactlyGeneratedSpace.isClosed
     intro L g
     let A : Set (K × L) := {p | f p.1 = g p.2}
-    have hA : IsClosed A := by
-      simpa [A] using h (CompHaus.of (K × L))
-        (f.comp ContinuousMap.fst) (g.comp ContinuousMap.snd)
-    have hImageCompact : IsCompact (Prod.snd '' A) :=
-      hA.isCompact.image continuous_snd
-    have hImageClosed : IsClosed (Prod.snd '' A) :=
-      hImageCompact.isClosed
+    have hA : IsClosed A :=
+      h (CompHaus.of (K × L)) (f.comp ContinuousMap.fst) (g.comp ContinuousMap.snd)
     have hImage : Prod.snd '' A = g ⁻¹' Set.range f := by
       ext l
-      constructor
-      · rintro ⟨⟨k, l'⟩, hEq, rfl⟩
-        exact ⟨k, hEq⟩
-      · rintro ⟨k, hk⟩
-        exact ⟨(k, l), hk, rfl⟩
+      simp [A]
     rw [← hImage]
-    exact hImageClosed
+    exact isClosedMap_snd_of_compactSpace A hA
 
 /-- In a compactly generated space, weak Hausdorffness is equivalent to
 closedness of every equalizer of two maps from a compact Hausdorff probe. -/
