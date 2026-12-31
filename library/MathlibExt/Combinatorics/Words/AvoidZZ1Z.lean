@@ -103,24 +103,24 @@ private def goodExtensionEquiv (k n : ℕ) :
     simpa only [p, Fin.cons_self_tail] using w.2
   invFun p := ⟨Fin.cons p.1.1 p.1.2.1, (avoids_cons_iff _ _).mpr ⟨p.1.2.2, p.2⟩⟩
   left_inv w := Subtype.ext (Fin.cons_self_tail w.1)
-  right_inv p := by
-    apply Subtype.ext
-    apply Prod.ext
-    · change (Fin.cons p.1.1 p.1.2.1 : Fin (n + 3) → Fin k) 0 = p.1.1
-      exact Fin.cons_zero _ _
-    · apply Subtype.ext
-      change Fin.tail (Fin.cons p.1.1 p.1.2.1 : Fin (n + 3) → Fin k) = p.1.2.1
-      exact Fin.tail_cons _ _
+  right_inv p := Subtype.ext <|
+    Prod.ext (by simp only [Fin.cons_zero]) (Subtype.ext (by simp only [Fin.tail_cons]))
+
+private theorem cons_tail_of_val_eq {k n : ℕ} {w : Fin (n + 1) → Fin k} {x : Fin k}
+    (hx : (x : ℕ) = (w 0 : ℕ)) : Fin.cons x (Fin.tail w) = w := by
+  rw [Fin.ext hx, Fin.cons_self_tail]
+
+private theorem BadStart.tail_succ_eq {k n : ℕ} {p : Extension k n} (h : BadStart p) :
+    (Fin.tail p.2.1 0 : ℕ) + 1 = (p.2.1 0 : ℕ) := by
+  change (p.2.1 1 : ℕ) + 1 = _
+  rw [h.1, h.2]
 
 -- The bad extension `x, x+1, x, …` is determined by its good suffix `x, …`,
 -- whose first letter has a successor in the alphabet.
 private def badExtensionEquiv (k n : ℕ) :
     {p : Extension k n // BadStart p} ≃ Advanceable k n where
-  toFun p := by
-    refine ⟨⟨Fin.tail p.1.2.1, avoids_tail p.1.2.2⟩, ?_⟩
-    change (p.1.2.1 1 : ℕ) + 1 < k
-    rw [p.2.1, ← p.2.2]
-    exact (p.1.2.1 0).isLt
+  toFun p := ⟨⟨Fin.tail p.1.2.1, avoids_tail p.1.2.2⟩,
+    p.2.tail_succ_eq.trans_lt (p.1.2.1 0).isLt⟩
   invFun w := by
     let x := w.1.1 0
     let y : Fin k := ⟨(x : ℕ) + 1, w.2⟩
@@ -128,28 +128,9 @@ private def badExtensionEquiv (k n : ℕ) :
     refine ⟨(x, ⟨v, avoids_cons_of_le_first y _ w.1.2 (Nat.le_succ _)⟩), ?_⟩
     change v (Fin.succ (0 : Fin (n + 1))) = x ∧ (v 0 : ℕ) = (x : ℕ) + 1
     simp only [v, Fin.cons_succ, Fin.cons_zero, x, y, and_self]
-  left_inv p := by
-    apply Subtype.ext
-    apply Prod.ext
-    · exact p.2.1
-    · apply Subtype.ext
-      have h : (Fin.tail p.1.2.1 0 : ℕ) + 1 = (p.1.2.1 0 : ℕ) := by
-        change (p.1.2.1 1 : ℕ) + 1 = _
-        rw [p.2.1]
-        exact p.2.2.symm
-      have hlt : (Fin.tail p.1.2.1 0 : ℕ) + 1 < k := by
-        rw [h]
-        exact (p.1.2.1 0).isLt
-      let y : Fin k := ⟨(Fin.tail p.1.2.1 0 : ℕ) + 1, hlt⟩
-      have hy : y = p.1.2.1 0 := Fin.ext h
-      change (Fin.cons y (Fin.tail p.1.2.1) : Fin (n + 2) → Fin k) = p.1.2.1
-      rw [hy, Fin.cons_self_tail]
-  right_inv w := by
-    apply Subtype.ext
-    apply Subtype.ext
-    let y : Fin k := ⟨(w.1.1 0 : ℕ) + 1, w.2⟩
-    change Fin.tail (Fin.cons y w.1.1 : Fin (n + 2) → Fin k) = w.1.1
-    exact Fin.tail_cons _ _
+  left_inv p := Subtype.ext <|
+    Prod.ext p.2.1 (Subtype.ext (cons_tail_of_val_eq p.2.tail_succ_eq))
+  right_inv w := Subtype.ext (Subtype.ext (by simp only [Fin.tail_cons]))
 
 -- The largest letter can always be prepended without introducing a forbidden triple.
 private def maxStartEquiv (k n : ℕ) (hk : 1 ≤ k) :
@@ -158,43 +139,22 @@ private def maxStartEquiv (k n : ℕ) (hk : 1 ≤ k) :
   have htop (w : Fin n → Fin k) (hw : Avoids w) : Avoids (Fin.cons top w) := by
     cases n with
     | zero => exact avoids_short _ (by decide)
-    | succ n =>
-      apply avoids_cons_of_le_first top w hw
-      have h := (w 0).isLt
-      change (w 0 : ℕ) ≤ k - 1
-      omega
+    | succ n => exact avoids_cons_of_le_first top w hw (Nat.le_sub_one_of_lt (w 0).isLt)
   refine
     { toFun := fun w => ⟨Fin.tail w.1.1, avoids_tail w.1.2⟩
       invFun := fun w => ⟨⟨Fin.cons top w.1, htop w.1 w.2⟩, ?_⟩
       left_inv := ?_
-      right_inv := ?_ }
-  · let v : Fin (n + 1) → Fin k := Fin.cons top w.1
-    change ¬ ((v 0 : ℕ) + 1 < k)
-    simp only [v, Fin.cons_zero]
-    change ¬ (k - 1 + 1 < k)
+      right_inv := fun w => Subtype.ext (by simp only [Fin.tail_cons]) }
+  · simp only [Fin.cons_zero, top]
     omega
   · intro w
-    apply Subtype.ext
-    apply Subtype.ext
-    have ht : top = w.1.1 0 := by
-      apply Fin.ext
-      have hp := w.2
-      have hb := (w.1.1 0).isLt
-      change k - 1 = (w.1.1 0 : ℕ)
-      omega
-    change Fin.cons top (Fin.tail w.1.1) = w.1.1
-    rw [ht, Fin.cons_self_tail]
-  · intro w
-    apply Subtype.ext
-    change Fin.tail (Fin.cons top w.1 : Fin (n + 1) → Fin k) = w.1
-    exact Fin.tail_cons _ _
+    refine Subtype.ext (Subtype.ext (cons_tail_of_val_eq ?_))
+    have := w.2
+    change k - 1 = (w.1.1 0 : ℕ)
+    omega
 
 private theorem avoidZZ1Z_short (k n : ℕ) (hn : n ≤ 2) : avoidZZ1Z k n = k ^ n := by
-  let e : GoodWord k n ≃ (Fin n → Fin k) :=
-    { toFun := Subtype.val
-      invFun := fun w => ⟨w, avoids_short w hn⟩
-      left_inv := fun _ => Subtype.ext rfl
-      right_inv := fun _ => rfl }
+  let e : GoodWord k n ≃ (Fin n → Fin k) := Equiv.subtypeUnivEquiv fun w => avoids_short w hn
   calc
     avoidZZ1Z k n = Fintype.card (GoodWord k n) := (card_goodWord k n).symm
     _ = Fintype.card (Fin n → Fin k) := Fintype.card_congr e
