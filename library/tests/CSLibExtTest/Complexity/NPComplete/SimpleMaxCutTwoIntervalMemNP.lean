@@ -23,11 +23,16 @@ example : simpleMaxCutTwoIntervalDec ∈ Cslib.Complexity.NP :=
 example : check 3 2 [(0, 1), (1, 2)] [(0, 1), (1, 2)] [(0, 1), (1, 0)]
     [(0, 0, 1, 0, 1), (1, 1, 1, 5, 5), (2, 5, 6, 5, 6)] = true := by decide
 
--- The same certificate on bit strings.
-set_option maxRecDepth 8000 in
-example : verify (bitEncode ((3, [(0, 1), (1, 2)], 2) : MaxCut.MaxCutInstance),
-    bitEncode (([(0, 1), (1, 2)], [(0, 1), (1, 0)],
-      [(0, 0, 1, 0, 1), (1, 1, 1, 5, 5), (2, 5, 6, 5, 6)]) : Cert)) = true := by decide
+-- The same certificate passed to the typed verifier.
+example : accepts (3, [(0, 1), (1, 2)], 2) ([(0, 1), (1, 2)], [(0, 1), (1, 0)],
+    [(0, 0, 1, 0, 1), (1, 1, 1, 5, 5), (2, 5, 6, 5, 6)]) = true := by decide
+
+-- A vertex cannot be on different sides in two crossing edges.
+example : cutFits [(0, 1), (1, 2)] [(0, 1), (0, 1)] = false := by decide
+
+-- A side pair is required for each edge, with one endpoint on each side.
+example : cutFits [(0, 1)] [] = false := by decide
+example : cutFits [(0, 1)] [(1, 1)] = false := by decide
 
 -- A triangle has no cut with three crossing edges: two endpoints share a side.
 example : check 3 3 [(0, 1), (1, 2), (0, 2)] [(0, 1), (1, 2), (0, 2)] [(0, 1), (1, 0), (0, 1)]
@@ -35,6 +40,10 @@ example : check 3 3 [(0, 1), (1, 2), (0, 2)] [(0, 1), (1, 2), (0, 2)] [(0, 1), (
 
 -- Listing a crossing edge twice does not count it twice.
 example : check 2 2 [(0, 1)] [(0, 1), (0, 1)] [(0, 1), (0, 1)]
+    [(0, 0, 1, 0, 1), (1, 1, 2, 1, 2)] = false := by decide
+
+-- The input must not list the same undirected edge in both directions.
+example : check 2 1 [(0, 1), (1, 0)] [(0, 1)] [(0, 1)]
     [(0, 0, 1, 0, 1), (1, 1, 2, 1, 2)] = false := by decide
 
 -- A crossing edge must be an edge of the graph.
@@ -57,8 +66,7 @@ example : check 2 1 [(0, 1)] [(0, 1)] [(0, 1)] [(0, 2, 1, 2, 1), (1, 1, 2, 1, 2)
 example : check 2 0 [(0, 1)] [] [] [(0, 0, 1, 0, 1), (1, 1, 2, 1, 2)] = false := by decide
 
 -- A bit string that is no certificate is rejected.
-example : verify (bitEncode ((2, [(0, 1)], 1) : MaxCut.MaxCutInstance), [true]) = false := by
-  decide
+example : (bitDecode [true]).any (accepts (2, [(0, 1)], 1)) = false := by decide
 
 example : simpleMaxCutTwoIntervalDec [] = false := by
   have h : bitDecode (α := MaxCut.MaxCutInstance) [] = none := rfl

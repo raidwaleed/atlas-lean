@@ -10,10 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoIntervalDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Order.Interval.Set.Basic
 
@@ -28,16 +26,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTwoInterval
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MaxCut (MaxCutInstance MaxCutFeasible)
 open IntervalNumberAtMostK (IsMultipleIntervalGraph)
-open GraphColoring.Verification (Rec recs single ok colorOf)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
--- A certificate for an instance `(n, E, K)` is a triple `(D, C, L)`: a list `D` of crossing
--- edges of `E`, with the sides `0` or `1` of their two endpoints in `C` (in the format of the
--- GRAPH COLORING certificate `GraphColoring.Verification.ok` with two colors), and rows
--- `(v, a, b, c, d)` giving each edge endpoint `v` the two closed intervals `[a, b]` and `[c, d]`
--- with natural endpoints (`L`). Vertices that are no edge endpoint get no row.
+-- A certificate for `(n, E, K)` gives crossing edges `D`, the sides of each edge's endpoints
+-- in `C`, and rows `L` giving two closed intervals for each endpoint of an edge of `E`.
 private abbrev Edge := ℕ × ℕ
 
 -- A vertex and its two intervals `[a, b]` and `[c, d]`.
@@ -48,9 +41,14 @@ private abbrev Cert := List Edge × List Edge × List Row
 
 /-! ### The decoded check -/
 
--- The edge `e` is `{u, v}`.
-private def isEdge (u v : ℕ) (e : Edge) : Bool :=
-  decide (e.1 = u) && decide (e.2 = v) || decide (e.1 = v) && decide (e.2 = u)
+-- Each crossing edge marks one endpoint on side 1. No endpoint on side 0 may be marked.
+private def marked (p : Edge × Edge) : ℕ := if p.2.1 = 1 then p.1.1 else p.1.2
+
+private def cutFits (D C : List Edge) : Bool :=
+  let S := (D.zip C).map marked
+  decide (D.length = C.length) && (D.zip C).all fun p =>
+    decide (p.2 = (1, 0)) && !decide (p.1.2 ∈ S) ||
+    decide (p.2 = (0, 1)) && !decide (p.1.1 ∈ S)
 
 -- The closed intervals `[a, b]` and `[c, d]` meet.
 private def hit (a b c d : ℕ) : Bool := !decide (d < a) && !decide (b < c)
@@ -66,42 +64,25 @@ private def touch (x y : Row) : Bool :=
 
 private def rowFits (E : List Edge) (L : List Row) (x : Row) : Bool :=
   !decide (x.2.2.1 < x.2.1) && !decide (x.2.2.2.2 < x.2.2.2.1) &&
-    L.all fun y => decide (y.1 = x.1) || (touch x y == E.any (isEdge x.1 y.1))
+    L.all fun y => decide (y.1 = x.1) ||
+      (touch x y == (decide ((x.1, y.1) ∈ E) || decide ((y.1, x.1) ∈ E)))
 
 private def hasRow (L : List Row) (e : Edge) : Bool :=
   L.any (fun x => decide (x.1 = e.1)) && L.any (fun x => decide (x.1 = e.2))
 
 private def check (n K : ℕ) (E D C : List Edge) (L : List Row) : Bool :=
-  ok n n E E && ok n 2 D C &&
-    D.all (fun d => E.any fun e => decide (e.1 = d.1) && decide (e.2 = d.2)) &&
-    !decide (K = 0) && decide (K < D.length + 1) &&
-    E.all (hasRow L) && L.all (rowFits E L)
+  decide (E.dedup = E) && E.all (fun e => decide (e.1 < n) && decide (e.2 < n) &&
+    !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ E)) &&
+    decide (D.dedup = D) && D.all (fun d => decide (d ∈ E)) && cutFits D C &&
+    decide (0 < K) && decide (K < D.length + 1) && E.all (hasRow L) && L.all (rowFits E L)
 
 private theorem check_iff (n K : ℕ) (E D C : List Edge) (L : List Row) :
-    check n K E D C L = true ↔ ok n n E E = true ∧ ok n 2 D C = true ∧ D ⊆ E ∧ 0 < K ∧
-      K ≤ D.length ∧ (∀ e ∈ E, hasRow L e = true) ∧ ∀ x ∈ L, rowFits E L x = true := by
-  have hsub : (∀ d ∈ D, (E.any fun e => decide (e.1 = d.1) && decide (e.2 = d.2)) = true) ↔
-      D ⊆ E := by
-    simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-    constructor
-    · intro h d hd
-      obtain ⟨e, he, h₁, h₂⟩ := h d hd
-      rwa [← Prod.ext h₁ h₂]
-    · intro h d hd
-      exact ⟨d, h hd, rfl, rfl⟩
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    decide_eq_true_eq, List.all_eq_true, Nat.lt_succ_iff, and_assoc, Nat.pos_iff_ne_zero, hsub]
-
-private theorem isEdge_any (E : List Edge) (u v : ℕ) :
-    E.any (isEdge u v) = true ↔ (u, v) ∈ E ∨ (v, u) ∈ E := by
-  simp only [List.any_eq_true, isEdge, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨e, he, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩
-    · exact Or.inl (by rwa [show e = (u, v) from Prod.ext h₁ h₂] at he)
-    · exact Or.inr (by rwa [show e = (v, u) from Prod.ext h₁ h₂] at he)
-  · rintro (h | h)
-    · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
+    check n K E D C L = true ↔ MaxCut.WellFormed (n, E, K) ∧ D.Nodup ∧ D ⊆ E ∧
+      cutFits D C = true ∧ 0 < K ∧ K ≤ D.length ∧ (∀ e ∈ E, hasRow L e = true) ∧
+      ∀ x ∈ L, rowFits E L x = true := by
+  simp only [check, MaxCut.WellFormed, Bool.and_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, decide_eq_true_eq, List.all_eq_true, List.dedup_eq_self,
+    List.subset_def, Nat.lt_succ_iff, and_assoc, ne_eq]
 
 private theorem touch_iff (x y : Row) :
     touch x y = true ↔ ∃ j k, lo x j ≤ hi y k ∧ lo y k ≤ hi x j := by
@@ -112,30 +93,27 @@ private theorem touch_iff (x y : Row) :
 
 /-! ### Soundness -/
 
-private theorem wellFormed_of_ok {n K : ℕ} {E : List Edge} (h : ok n n E E = true) :
-    MaxCut.WellFormed (n, E, K) := by
-  obtain ⟨h₁, h₂⟩ := (GraphColoring.Verification.sound h).1
-  exact ⟨h₁, h₂⟩
-
-private theorem cut_sound {n K : ℕ} {E D C : List Edge}
-    (hD : ok n 2 D C = true) (hsub : D ⊆ E) (hK : K ≤ D.length) : MaxCutFeasible (n, E, K) := by
-  have hD' := hD
-  simp only [ok, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hD'
-  obtain ⟨⟨⟨hlen, -⟩, hs⟩, hp⟩ := hD'
-  have hnd : D.Nodup := (GraphColoring.Verification.sound hD).1.1
-  let side : ℕ → ℕ := colorOf (recs D C)
-  refine ⟨(Finset.range n).filter (fun v => side v = 1), fun v hv => ?_,
+private theorem cut_sound {n K : ℕ} {E D C : List Edge} (hw : MaxCut.WellFormed (n, E, K))
+    (hnd : D.Nodup) (hsub : D ⊆ E) (hc : cutFits D C = true) (hK : K ≤ D.length) :
+    MaxCutFeasible (n, E, K) := by
+  simp only [cutFits, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', decide_eq_false_iff_not] at hc
+  obtain ⟨hlen, hs⟩ := hc
+  refine ⟨(Finset.range n).filter (fun v => v ∈ (D.zip C).map marked), fun v hv => ?_,
     E.filter (fun e => decide (e ∈ D)), List.filter_sublist, ?_, fun e he => ?_⟩
   · exact Finset.mem_range.mp (Finset.mem_filter.mp hv).1
   · refine hK.trans (hnd.length_le_of_subset fun d hd => ?_)
     exact List.mem_filter.mpr ⟨hsub hd, decide_eq_true hd⟩
-  · have heD : e ∈ D := of_decide_eq_true (List.mem_filter.mp he).2
-    obtain ⟨r, hr, h₁, h₂⟩ := GraphColoring.Verification.mem_es hlen heD
-    obtain ⟨hu, hv, ha, hb, -, hab⟩ := (GraphColoring.Verification.single_iff n 2 r).1 (hs r hr)
-    obtain ⟨hcu, hcv⟩ := GraphColoring.Verification.colorOf_rec hs hp hr
-    simp only [Finset.mem_filter, Finset.mem_range, side, ← h₁, ← h₂, hcu, hcv, hu, hv,
-      true_and]
-    omega
+  · obtain ⟨heE, heD⟩ := List.mem_filter.mp he
+    obtain ⟨hu, hv, -⟩ := hw.2 e heE
+    have hd := of_decide_eq_true heD
+    rw [← List.map_fst_zip hlen.le] at hd
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hd
+    have hm := List.mem_map_of_mem (f := marked) hp
+    simp only [Finset.mem_filter, Finset.mem_range, hu, hv, true_and]
+    rcases hs p hp with ⟨h, hno⟩ | ⟨h, hno⟩
+    · exact Or.inl ⟨by simpa only [marked, h, ite_true] using hm, hno⟩
+    · exact Or.inr ⟨hno, by simpa [marked, h] using hm⟩
 
 -- Every row ends below `far L`.
 private def far (L : List Row) : ℕ := (L.map fun x => x.2.2.1 + x.2.2.2.2).sum + 1
@@ -175,10 +153,7 @@ private theorem two_interval_of_rows {n : ℕ} {E : List Edge} {L : List Row}
     obtain ⟨⟨h₁, h₂⟩, h₃⟩ := h
     refine ⟨fun j => ?_, fun y hy hne => ?_⟩
     · by_cases hj : j = 0 <;> simp [lo, hi, hj, h₁, h₂]
-    · rw [← isEdge_any]
-      rcases h₃ y hy with h | h
-      · exact absurd h hne
-      · rw [h]
+    · rw [(h₃ y hy).resolve_left hne, Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq]
   -- A vertex without a row is no edge endpoint.
   have hlone (v : ℕ) (hfv : L.find? (fun x => decide (x.1 = v)) = none) (w : ℕ) :
       ¬ ((v, w) ∈ E ∨ (w, v) ∈ E) := by
@@ -244,33 +219,11 @@ private theorem two_interval_of_rows {n : ℕ} {E : List Edge} {L : List Row}
 private theorem sound {n K : ℕ} {E D C : List Edge} {L : List Row}
     (h : check n K E D C L = true) :
     WellFormed (n, E, K) ∧ SimpleMaxCutTwoIntervalFeasible (n, E, K) := by
-  obtain ⟨hE, hD, hsub, hK, hKD, hc, hr⟩ := (check_iff n K E D C L).1 h
-  have hw := wellFormed_of_ok (K := K) hE
-  have hKE : K ≤ E.length :=
-    hKD.trans ((GraphColoring.Verification.sound hD).1.1.length_le_of_subset hsub)
-  exact ⟨⟨hw, two_interval_of_rows hc hr, hK, hKE⟩, cut_sound hD hsub hKD⟩
+  obtain ⟨hw, hnd, hsub, hcut, hK, hKD, hc, hr⟩ := (check_iff n K E D C L).1 h
+  exact ⟨⟨hw, two_interval_of_rows hc hr, hK, hKD.trans (hnd.length_le_of_subset hsub)⟩,
+    cut_sound hw hnd hsub hcut hKD⟩
 
 /-! ### Completeness -/
-
--- Coloring the endpoints of a simple edge list by a proper map gives a GRAPH COLORING
--- certificate.
-private theorem ok_map {n K : ℕ} {E : List Edge} (hnd : E.Nodup)
-    (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E) (g : ℕ → ℕ)
-    (hg : ∀ v < n, g v < K) (hp : ∀ e ∈ E, g e.1 ≠ g e.2) (hK : n = 0 ∨ K ≠ 0) :
-    ok n K E (E.map fun e => (g e.1, g e.2)) = true := by
-  simp only [ok, List.length_map, beq_self_eq_true, Bool.true_and, Bool.and_eq_true,
-    List.all_eq_true, GraphColoring.Verification.recs_map]
-  refine ⟨⟨by rcases hK with h | h <;> simp [h], fun r hr => ?_⟩, ?_⟩
-  · obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
-    obtain ⟨h₁, h₂, h₃, -⟩ := hE e he
-    exact (GraphColoring.Verification.single_iff n K _).2
-      ⟨h₁, h₂, hg _ h₁, hg _ h₂, h₃, hp e he⟩
-  · rw [GraphColoring.Verification.allPairs_iff, List.pairwise_map]
-    refine hnd.imp_of_mem fun {e f} he hf hef => ?_
-    rw [GraphColoring.Verification.pairOk_iff]
-    refine ⟨fun h => hef (Prod.ext h.1 h.2), fun h => (hE e he).2.2.2 ?_, ?_, ?_, ?_, ?_⟩
-    · rwa [show (e.2, e.1) = f from Prod.ext h.2 h.1]
-    all_goals intro h; dsimp only at h ⊢; rw [h]
 
 private theorem flatMap_pairs_length (E : List Edge) :
     (E.flatMap fun e => [e.1, e.2]).length = 2 * E.length := by
@@ -281,21 +234,32 @@ private theorem flatMap_pairs_length (E : List Edge) :
 private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E, K))
     (hf : SimpleMaxCutTwoIntervalFeasible (n, E, K)) :
     ∃ (D C : List Edge) (R : List Row), check n K E D C R = true ∧
-      D.length ≤ E.length ∧ (∀ d ∈ D, d.1 < n ∧ d.2 < n) ∧ C.length = D.length ∧
+      D.Sublist E ∧ C.length = D.length ∧
       (∀ c ∈ C, c.1 < 2 ∧ c.2 < 2) ∧ R.length = 2 * E.length ∧
       ∀ z ∈ R, z.1 < n ∧ z.2.1 < 8 * E.length + 1 ∧ z.2.2.1 < 8 * E.length + 1 ∧
         z.2.2.2.1 < 8 * E.length + 1 ∧ z.2.2.2.2 < 8 * E.length + 1 := by
   classical
-  obtain ⟨⟨hnd, hE⟩, hint, hK1, hKE⟩ := hw
+  obtain ⟨⟨hnd, hE⟩, hint, hK1, -⟩ := hw
   obtain ⟨l, r, hlr, hadj⟩ := hint
   obtain ⟨S, -, cut, hsub, hKc, hcross⟩ := hf
-  dsimp only at hnd hE hK1 hKE hKc
-  -- The side of a vertex.
-  let side : ℕ → ℕ := fun v => if v ∈ S then 1 else 0
-  have hcnd : cut.Nodup := hsub.nodup hnd
-  have hcE : ∀ e ∈ cut, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ cut := fun e he =>
-    let h := hE e (hsub.subset he)
-    ⟨h.1, h.2.1, h.2.2.1, fun h' => h.2.2.2 (hsub.subset h')⟩
+  dsimp only at hnd hE hK1 hKc
+  let sides : Edge → Edge := fun e => if e.1 ∈ S then (1, 0) else (0, 1)
+  have hcut : cutFits cut (cut.map sides) = true := by
+    have hz : cut.zip (cut.map sides) = cut.map fun e => (e, sides e) := by
+      simpa using (List.zip_map' (l := cut) (f := id) (g := sides))
+    have hmark : ∀ v ∈ (cut.zip (cut.map sides)).map marked, v ∈ S := by
+      rw [hz, List.forall_mem_map, List.forall_mem_map]
+      intro e he
+      rcases hcross e he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [marked, sides, h₁, h₂]
+    simp only [cutFits, List.length_map, decide_true, Bool.true_and, List.all_eq_true,
+      Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+      decide_eq_false_iff_not]
+    intro p hp
+    rw [hz] at hp
+    obtain ⟨e, he, rfl⟩ := List.mem_map.mp hp
+    rcases hcross e he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · exact Or.inl ⟨ite_eq_left h₁, fun h => h₂ (hmark _ h)⟩
+    · exact Or.inr ⟨ite_eq_right h₁, fun h => h₁ (hmark _ h)⟩
   -- The model, read on natural vertex numbers.
   let support : List ℕ := E.flatMap fun e => [e.1, e.2]
   have hsupp {u : ℕ} (hu : u ∈ support) : u < n := by
@@ -336,16 +300,9 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
   have hlo (u : ℕ) (j : Fin 2) : lo (row u) j = pos (lv u j) := by fin_cases j <;> rfl
   have hhi (u : ℕ) (j : Fin 2) : hi (row u) j = pos (rv u j) := by fin_cases j <;> rfl
   let R : List Row := support.map row
-  refine ⟨cut, cut.map fun e => (side e.1, side e.2), R, ?_, hsub.length_le,
-    fun d hd => ⟨(hcE d hd).1, (hcE d hd).2.1⟩, by simp, ?_, ?_, ?_⟩
+  refine ⟨cut, cut.map sides, R, ?_, hsub, List.length_map _, ?_, ?_, ?_⟩
   · rw [check_iff]
-    refine ⟨?_, ?_, hsub.subset, by omega, hKc, ?_, ?_⟩
-    · have h := ok_map hnd hE id (fun v hv => hv) (fun e he => (hE e he).2.2.1)
-        (by omega)
-      simpa using h
-    · refine ok_map hcnd hcE side (fun v _ => by simp only [side]; split <;> omega)
-        (fun e he => ?_) (Or.inr (by decide))
-      rcases hcross e he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [side, h₁, h₂]
+    refine ⟨⟨hnd, hE⟩, hsub.nodup hnd, hsub.subset, hcut, hK1, hKc, ?_, ?_⟩
     · intro e he
       simp only [hasRow, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq, R,
         List.mem_map]
@@ -373,17 +330,17 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
       simp only [Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, ne_eq, hne,
         not_false_eq_true, true_and] at hA
       rw [union_meet (hlr _) (hlr _)] at hA
-      rw [Bool.eq_iff_iff, isEdge_any, touch_iff]
+      rw [Bool.eq_iff_iff, Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq, touch_iff]
       change _ ↔ (u, v) ∈ E ∨ (v, u) ∈ E
       rw [hA]
       refine exists_congr fun j => exists_congr fun k => ?_
       rw [hlo, hhi, hlo, hhi, pos_le_iff (hmem hu j).1 (hmem hv k).2,
         pos_le_iff (hmem hv k).1 (hmem hu j).2]
       simp only [lv, rv, hun, hvn, dite_true]
-  · intro c hc
-    simp only [List.mem_map] at hc
-    obtain ⟨e, -, rfl⟩ := hc
-    constructor <;> (simp only [side]; split <;> omega)
+  · rw [List.forall_mem_map]
+    intro e _
+    unfold sides
+    split <;> decide
   · simp only [R, List.length_map]
     exact flatMap_pairs_length E
   · intro z hz
@@ -401,115 +358,36 @@ private theorem complete_math {n K : ℕ} {E : List Edge} (hw : WellFormed (n, E
 private def accepts (i : MaxCutInstance) (w : Cert) : Bool :=
   check i.1 i.2.2 i.2.1 w.1 w.2.1 w.2.2
 
--- Executable form of the decoded check for the bit-string examples.
-private def verify (q : List Bool × List Bool) : Bool :=
-  match bitDecode q.1, bitDecode q.2 with
-  | some i, some w => accepts i w
-  | _, _ => false
+attribute [local fun_prop] PolyRaw.zip
 
-private theorem touchPoly {α : Type} [enc : BitstringEncoding α] {x y : α → Row}
-    (hx : Reads x) (hy : Reads y) : Checks (fun z => touch (x z) (y z) = true) := by
-  have hits {p q : α → ℕ × ℕ} (hp : Reads p) (hq : Reads q) :
-      Checks (fun z => hit (p z).1 (p z).2 (q z).1 (q z).2 = true) := by
-    simp only [hit, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
-    exact (Checks.lt hq.snd hp.fst).not.and (Checks.lt hp.snd hq.fst).not
-  have x₀ := hx.snd.fst.pair hx.snd.snd.fst
-  have y₀ := hy.snd.fst.pair hy.snd.snd.fst
-  have x₁ := hx.snd.snd.snd
-  have y₁ := hy.snd.snd.snd
-  simp only [touch, Bool.or_eq_true]
-  exact (((hits x₀ y₀).or (hits x₀ y₁)).or (hits x₁ y₀)).or (hits x₁ y₁)
+private theorem checkPoly : PolyRaw (fun z : MaxCutInstance × Cert => accepts z.1 z.2) := by
+  unfold accepts check cutFits
+  delta marked hasRow rowFits
+  simp only [touch, hit, Bool.beq_eq_decide_eq]
+  fun_prop
 
-private theorem rowsPoly {α : Type} [enc : BitstringEncoding α] {E : α → List Edge}
-    {L : α → List Row} (he : Reads E) (hl : Reads L) :
-    Checks (fun z => ∀ x ∈ L z, rowFits (E z) (L z) x = true) := by
-  apply Checks.all hl
-  have hx : Reads (fun z : α × Row => z.2) := Reads.self.snd
-  simp only [rowFits, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq]
-  apply Checks.and ((Checks.lt hx.snd.snd.fst hx.snd.fst).not.and
-    (Checks.lt hx.snd.snd.snd.snd hx.snd.snd.snd.fst).not)
-  apply Checks.all hl.lift
-  have hy : Reads (fun z : (α × Row) × Row => z.2) := Reads.self.snd
-  apply Checks.or (Checks.eq hy.fst hx.lift.fst)
-  have ht := touchPoly hx.lift hy
-  have ha := (Checks.edge he.lift.lift hx.lift.fst hy.fst).or
-    (Checks.edge he.lift.lift hy.fst hx.lift.fst)
-  simpa only [← isEdge_any, ← iff_iff_implies_and_implies, ← Bool.eq_iff_iff] using
-    (ht.imp ha).and (ha.imp ht)
+/-! ### Encoding length of the witness constructed by `complete_math` -/
 
--- A record with distinct endpoints below n already forces n ≥ 2, so it suffices to
--- check the usual n-colouring and restrict both colours of every edge to 0 or 1.
-private theorem twoColours_iff (n : ℕ) (D C : List Edge) :
-    ok n 2 D C = true ↔ ok n n D C = true ∧ ∀ c ∈ C, c.1 < 2 ∧ c.2 < 2 := by
-  by_cases h : D.length = C.length
-  · have hmap : (recs D C).map (fun r => r.2.2) = C := by
-      simpa only [recs, List.zip_eq_zipWith, List.map_zipWith] using List.map_snd_zip h.ge
-    have hs (r : Rec) : single n 2 r = true ↔
-        single n n r = true ∧ r.2.2.1 < 2 ∧ r.2.2.2 < 2 := by
-      simp only [single, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne]
-      omega
-    conv_rhs => rhs; rw [← hmap, List.forall_mem_map]
-    simp only [ok, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, h,
-      List.all_eq_true, hs, forall_and]
-    tauto
-  · simp [ok, h]
-
-private theorem checkPoly : Checks (fun z : MaxCutInstance × Cert => accepts z.1 z.2 = true) := by
-  have h : Reads (fun z : MaxCutInstance × Cert => z) := Reads.self
-  have hn := h.fst.fst
-  have he := h.fst.snd.fst
-  have hk := h.fst.snd.snd
-  have hd := h.snd.fst
-  have hl := h.snd.snd.snd
-  simp only [accepts, check_iff, twoColours_iff]
-  apply Checks.and (Checks.colour hn he he)
-  apply Checks.and
-  · apply Checks.and (Checks.colour hn hd h.snd.snd.fst)
-    apply Checks.all h.snd.snd.fst
-    exact (Checks.lt Reads.self.snd.fst (Reads.const 2)).and
-      (Checks.lt Reads.self.snd.snd (Reads.const 2))
-  apply Checks.and
-  · apply Checks.all hd
-    exact Checks.edge he.lift Reads.self.snd.fst Reads.self.snd.snd
-  apply Checks.and (Checks.lt (Reads.const 0) hk)
-  apply Checks.and (Decoded.Test.le hk (Decoded.Readable.len hd))
-  apply Checks.and
-  · apply Checks.all he
-    simp only [hasRow, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq]
-    apply Checks.and
-    · apply Checks.any hl.lift
-      exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst
-    · apply Checks.any hl.lift
-      exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd
-  exact rowsPoly he hl
-
-/-! ### The certificate is short -/
-
-private theorem short {x : List Bool} {n K : ℕ} {E : List Edge} (hx : bitDecode x = some (n, E, K))
-    {D C : List Edge} {L : List Row} (hD : D.length ≤ E.length) (hD' : ∀ d ∈ D, d.1 < n ∧ d.2 < n)
+private theorem short {n K : ℕ} {E D C : List Edge} {L : List Row} (hD : D.Sublist E)
     (hC : C.length = D.length) (hC' : ∀ c ∈ C, c.1 < 2 ∧ c.2 < 2) (hL : L.length = 2 * E.length)
     (hL' : ∀ ρ ∈ L, ρ.1 < n ∧ ρ.2.1 < 8 * E.length + 1 ∧ ρ.2.2.1 < 8 * E.length + 1 ∧
       ρ.2.2.2.1 < 8 * E.length + 1 ∧ ρ.2.2.2.2 < 8 * E.length + 1) :
-    (bitEncode (D, C, L)).length ≤ 512 * (x.length + 1) ^ 3 := by
-  have hm := decoded_middle_list_length_le hx
-  -- The binary vertex count is no longer than the input.
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨u, v, rfl, hu, -⟩ := decoded_pair_parts hx
-    have hlen := Cslib.Complexity.FramedCNF.length_normalizeNat_le u
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, show decodeNat u = n from Option.some.inj hu] at hlen
-    simp only [List.length_append, length_delimit]
+    (bitEncode (D, C, L)).length ≤ 64 * (bitEncode (n, E, K)).length ^ 2 := by
+  let m := (bitEncode (n, E, K)).length
+  have hm : 2 * n.size + 2 * (bitEncode E).length + 2 ≤ m := by
+    simp only [m, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have bD := length_bitEncode_list_le (l := D) (m := 3 * (x.length + 1) + 1) fun d hd => by
-    obtain ⟨ha, hb⟩ := hD' d hd
+  have he := length_le_length_bitEncode E
+  have bD := length_bitEncode_sublist hD
+  have bC := length_bitEncode_list_le (l := C) (m := 4) fun c hc => by
+    obtain ⟨ha, hb⟩ := hC' c hc
     simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    have := Nat.size_le_size ha.le
-    have := Nat.size_le_size hb.le
+    have := size_le_self c.1
+    have := size_le_self c.2
     omega
-  have bC := GraphColoring.Verification.witness_length_le C 2 hC'
-  have bL := length_bitEncode_list_le (l := L)
-      (m := 2 * (x.length + 1) + 7 * (8 * E.length + 1) + 4) fun ρ hρ => by
+  -- In a row from `complete_math`, the four ranks contribute at most `7 * (8 * E.length)`
+  -- bits before delimiters: the first three lengths count twice and the last counts once.
+  have bL := length_bitEncode_list_le (l := L) (m := 28 * m) fun ρ hρ => by
     obtain ⟨hv, h₁, h₂, h₃, h₄⟩ := hL' ρ hρ
     have := Nat.size_le_size hv.le
     have := size_le_self ρ.2.1
@@ -518,30 +396,33 @@ private theorem short {x : List Bool} {n K : ℕ} {E : List Edge} (hx : bitDecod
     have := size_le_self ρ.2.2.2.2
     simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
+  have hrows := bL.trans (Nat.mul_le_mul_right _ (show L.length ≤ m by omega))
+  change (bitEncode (D, C, L)).length ≤ 64 * m ^ 2
   simp only [length_bitEncode_prod]
-  rw [hC] at bC
-  rw [hL] at bL
-  have e₁ : (bitEncode D).length ≤ x.length * (6 * x.length + 9) :=
-    bD.trans (Nat.mul_le_mul (hD.trans hm) (by omega))
-  have e₂ : (bitEncode C).length ≤ x.length * 15 := bC.trans (Nat.mul_le_mul (hD.trans hm) le_rfl)
-  have e₃ : (bitEncode L).length ≤ 2 * x.length * (116 * x.length + 27) :=
-    bL.trans (Nat.mul_le_mul (by omega) (by omega))
-  nlinarith [Nat.zero_le (x.length ^ 3)]
+  nlinarith [hD.length_le]
 
 /-- **SIMPLE MAX CUT on 2-interval graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem simpleMaxCutTwoInterval_mem_NP :
     simpleMaxCutTwoIntervalDec ∈ Cslib.Complexity.NP := by
   classical
-  have dI : PolyDecodable MaxCutInstance := fun _ h => h.comp Decodable.isSome
-  have dW : PolyDecodable Cert := fun _ h => h.comp Decodable.isSome
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ SimpleMaxCutTwoIntervalFeasible i)
-    (check := fun i w => accepts i w = true) dI dW (Polynomial.C 512 * (Polynomial.X + 1) ^ 3)
-    (fun x => ?_) checkPoly (fun i w hw => ?_) (fun x i hx hg => ?_)
+  have cN := polyCanonical_nat
+  have dN := polyDecodable_nat
+  have cE := polyCanonical_list (polyCanonical_prod cN cN)
+  have dE := polyDecodable_list (polyDecodable_prod dN dN)
+  have cR : PolyCanonical Row := polyCanonical_prod cN
+    (polyCanonical_prod cN (polyCanonical_prod cN (polyCanonical_prod cN cN)))
+  have dR : PolyDecodable Row := polyDecodable_prod dN
+    (polyDecodable_prod dN (polyDecodable_prod dN (polyDecodable_prod dN dN)))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SimpleMaxCutTwoIntervalFeasible i)
+    (polyCanonical_prod cN (polyCanonical_prod cE cN))
+    (polyDecodable_prod dN (polyDecodable_prod dE dN))
+    (polyCanonical_prod cE (polyCanonical_prod cE (polyCanonical_list cR)))
+    (polyDecodable_prod dE (polyDecodable_prod dE (polyDecodable_list dR)))
+    (fun x => ?_) checkPoly (fun _ _ hw => sound hw) (Polynomial.C 64 * Polynomial.X ^ 2)
+    (fun ⟨n, E, K⟩ hg => ?_)
   · cases hx : bitDecode (α := MaxCutInstance) x <;> simp [simpleMaxCutTwoIntervalDec, hx]
-  · exact sound hw
-  · obtain ⟨n, E, K⟩ := i
-    obtain ⟨D, C, L, hok, h₁, h₂, h₃, h₄, h₅, h₆⟩ := complete_math hg.1 hg.2
-    exact ⟨(D, C, L), hok, by simpa using short hx h₁ h₂ h₃ h₄ h₅ h₆⟩
+  · obtain ⟨D, C, L, hok, h₁, h₂, h₃, h₄, h₅⟩ := complete_math hg.1 hg.2
+    exact ⟨(D, C, L), hok, by simpa using short (K := K) h₁ h₂ h₃ h₄ h₅⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTwoInterval
