@@ -22,15 +22,13 @@ states that accepts a word $(p_1, \dots, p_j)$ of paths of $K$ if and only if th
 ## Proof depends on
 
 - [Vardi–Wolper translation with an exponential state bound](../model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/exists-buchi-card-le.md)
-- [Alternating Büchi automata](../../../TheoryOfComputation/omega-automata-and-games/alternating-automata/alternating-buchi-automata.md)
-- [Miyano–Hayashi theorem](../../../TheoryOfComputation/omega-automata-and-games/alternating-automata/miyano-hayashi-theorem.md)
-- [States of the rank-based Büchi complement](../../../TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/rank-state.md), for the number of states of the complement
-- [The rank-based complement accepts exactly the rejected words](../../../TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/language-rank-complement.md)
+- [Büchi automata for the suffixes at marked positions](../../../TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/buchi-automata-for-suffixes-at-marked-positions.md), for the quantified subformulas
 - [Degeneralization preserves the language](../../../TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/language-to-buchi.md), for the product of several automata
+- [Degeneralization of a generalized Büchi automaton](../../../TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/to-buchi.md), for the number of its states
 
 ## Expansion
 
-First compare the construction with B. Finkbeiner, M. N. Rabe and C. Sánchez, *Algorithms for Model Checking HyperLTL and HyperCTL\** (CAV 2015) (not read; unverified). A good expansion guesses the positions at which the quantified subformulas hold and checks the guesses, for existential subformulas with alternating automata, and for universal ones by complementation.
+The step that checks guessed positions of the quantified subformulas has a page, listed second under Proof depends on: its first item, through alternating automata, serves the existential subformulas, and its second item, through complementation, the universal ones. With it the statement follows by induction on the level, and no further steps need pages. It remains to compare the construction with B. Finkbeiner, M. N. Rabe and C. Sánchez, *Algorithms for Model Checking HyperLTL and HyperCTL\** (CAV 2015) (not read; unverified).
 
 ## Sources
 
