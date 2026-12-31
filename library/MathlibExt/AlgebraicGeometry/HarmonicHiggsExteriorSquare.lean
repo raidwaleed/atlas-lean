@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicFrameModels
+import MathlibExt.AlgebraicGeometry.HarmonicFramePureTensors
 import MathlibExt.Algebra.Category.ModuleCat.PresheafTensorLocality
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
@@ -57,9 +58,8 @@ private lemma wedge_apply {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
   have h₁ : (1 : Fin 2).removeNth z = ![z 0] := by funext i; fin_cases i; rfl
   simp only [h₀, h₁, Fin.val_zero, pow_zero, one_smul, Fin.val_one, pow_one, neg_smul,
     ContinuousLinearMap.smulRight_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
-  change α (fun _ => z 0) * _ + -(α (fun _ => z 1) * _) = _
-  have ha (u : E) : (fun _ : Fin 1 => u) = ![u] := by funext i; fin_cases i; rfl
-  rw [ha, ha, sub_eq_add_neg]
+  simp only [Matrix.vec_single_eq_const, sub_eq_add_neg]
+  rfl
 
 private def wedgeLinear {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] :
     Cov E 1 →ₗ[ℂ] Cov E 1 →ₗ[ℂ] Cov E 2 := by
@@ -71,9 +71,9 @@ private lemma wedge_natural {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E
     (α β : Cov E 1) (L : E →L[ℂ] E) : (wedge α β).compContinuousLinearMap L =
       wedge (α.compContinuousLinearMap L) (β.compContinuousLinearMap L) := by
   ext w
-  have h (x : E) : L ∘ ![x] = ![L x] := by funext i; fin_cases i; rfl
   simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply, wedge_apply,
-    Function.comp_apply, h]
+    Function.comp_apply, Matrix.vec_single_eq_const]
+  rfl
 
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
   [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] [CotangentSectionCalculus (n := n) (M := M)]
@@ -111,26 +111,15 @@ local notation "tensorSectionH" => holomorphicTensorSection (n := n) (M := M)
 
 private def wedgeMorphism : presheafTensorH Ω₁ Ω₁ ⟶ (Ω₂).val where
   app X := by
-    let ev (α : holomorphicFormModule (n := n) X.unop 1) (y : X.unop) : Cov (Coordinates n) 1 :=
-      α.val y
-    let scalar (c : HolomorphicScalars (n := n) X.unop) (y : X.unop) := c.val y
-    refine ModuleCat.MonoidalCategory.tensorLift
-      (M₁ := (Ω₁).val.obj X) (M₂ := (Ω₁).val.obj X) (M₃ := (Ω₂).val.obj X)
-      (fun α β => wedgeSection (n := n) (U := X.unop) α β) ?_ ?_ ?_ ?_
-    · intro α α' β
-      exact Subtype.ext (funext fun y =>
-        congrArg (· (ev β y)) (wedgeLinear.map_add (ev α y) (ev α' y)))
-    · intro c α β
-      exact Subtype.ext (funext fun y =>
-        congrArg (· (ev β y)) (wedgeLinear.map_smul (scalar c y) (ev α y)))
-    · intro α β β'
-      exact Subtype.ext (funext fun y => (wedgeLinear (ev α y)).map_add (ev β y) (ev β' y))
-    · intro c α β
-      exact Subtype.ext (funext fun y => (wedgeLinear (ev α y)).map_smul (scalar c y) (ev β y))
-  naturality {X Y} f := ModuleCat.MonoidalCategory.tensor_ext
-    (M₁ := (Ω₁).val.obj X) (M₂ := (Ω₁).val.obj X) (fun α β => by
-      apply Subtype.ext
-      rfl)
+    let W := wedgeLinear (E := Coordinates n)
+    refine ModuleCat.ofHom (TensorProduct.lift (LinearMap.mk₂ (HolomorphicScalars (n := n) X.unop)
+      (wedgeSection (n := n) (U := X.unop)) ?_ ?_ ?_ ?_))
+    all_goals intro a b c; apply Subtype.ext; funext y
+    · exact congrArg (· (c.val y)) (W.map_add (a.val y) (b.val y))
+    · exact congrArg (· (c.val y)) (W.map_smul (a.val y) (b.val y))
+    · exact (W (a.val y)).map_add (b.val y) (c.val y)
+    · exact (W (b.val y)).map_smul (a.val y) (c.val y)
+  naturality _ := ModuleCat.MonoidalCategory.tensor_ext fun _ _ => rfl
 
 private def liftTensor {E F G : SheafOfModules.{0} (holomorphicStructureRing (n := n) (M := M))}
     (b : presheafTensorH E F ⟶ G.val) :
@@ -239,28 +228,10 @@ private lemma frameInduction (x : M) (U : Opens M) (a : U ≤ (H.frames x).domai
     (p : ℕ) (pred : (tensorH ℰ (Ωₚ p)).val.obj (op U) → Prop) (h0 : pred 0)
     (plus : ∀ t t', pred t → pred t' → pred (t + t'))
     (pure : ∀ e α, pred (tensorSectionH ℰ (Ωₚ p) U e α)) (t) : pred t := by
-  classical
-  let b (i : Fin r) := ((H.kernelFrames x).coordinates U a).symm
-    (Pi.single i (1 : HolomorphicScalars (n := n) U))
-  let c := (H.tensorFrames x p).coordinates U a t
-  have sum_eq : (∑ i, tensorSectionH ℰ (Ωₚ p) U (b i) (c i)) = t := by
-    apply ((H.tensorFrames x p).coordinates U a).injective
-    rw [map_sum]
-    funext j
-    simp only [Finset.sum_apply, TensorFrameModel.formula, b, LinearEquiv.apply_symm_apply]
-    rw [Finset.sum_eq_single j]
-    · rw [Pi.single_eq_same]
-      apply Subtype.ext
-      funext y
-      exact one_smul ℂ _
-    · intro i _ hij
-      rw [Pi.single_eq_of_ne (Ne.symm hij)]
-      apply Subtype.ext
-      funext y
-      exact zero_smul ℂ ((c i).val y)
-    · simp
+  let L := H.tensorFrames x p
+  have sum_eq := (L.coordinates U a).injective (L.coordinates_sum U a (L.coordinates U a t))
   rw [← sum_eq]
-  exact Finset.sum_induction _ _ plus h0 (fun i _ => pure (b i) (c i))
+  exact Finset.sum_induction _ _ plus h0 (fun _ _ => pure _ _)
 
 private lemma frameEval_append (x : M) (U : Opens M) (a : U ≤ (H.frames x).domain) (y : U)
     (u v : Coordinates n) (β : holomorphicFormModule (n := n) U 1)
@@ -268,18 +239,11 @@ private lemma frameEval_append (x : M) (U : Opens M) (a : U ≤ (H.frames x).dom
     frameEval H x U a y ![u, v] (evalAppend (E := ℰ) U t β) =
       β.val y ![v] • frameEval H x U a y ![u] t - β.val y ![u] • frameEval H x U a y ![v] t := by
   apply frameInduction H x U a 1 _ _ _ _ t
-  · have hz : evalAppend (E := ℰ) U 0 β = 0 := by
-      unfold evalAppend
-      rw [map_zero]
-      rfl
-    simp only [hz, map_zero, smul_zero, sub_zero]
+  · simp only [evalAppend, map_zero, smul_zero, sub_zero]
+    exact map_zero (frameEval H x U a y ![u, v])
   · intro t t' ht ht'
-    have hadd : evalAppend (E := ℰ) U (t + t') β =
-        evalAppend (E := ℰ) U t β + evalAppend (E := ℰ) U t' β := by
-      unfold evalAppend
-      rw [map_add, PresheafOfModules.ihomEval_add_right]
-    rw [hadd, map_add, ht, ht', map_add, map_add, smul_add, smul_add]
-    abel
+    simp only [evalAppend, map_add, PresheafOfModules.ihomEval_add_right, smul_add] at *
+    rw [ht, ht']; abel
   · intro e α
     rw [evalAppend_pure, frameEval_pure, frameEval_pure, frameEval_pure]
     change wedge (E := Coordinates n) (α.val y) (β.val y) ![u,v] • _ = _
