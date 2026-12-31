@@ -20,35 +20,42 @@ example : multiprocessorTaskOpenShopChainsLateJobsDec ∈ Cslib.Complexity.NP :=
 -- The first job finishes exactly on its due date. The second has to run later.
 private def chained : Inst := (2, [[0, 1]], [([1], 1), ([1], 1)], [(0, 1)], 1)
 
-set_option synthInstance.maxSize 1024 in
-example : check (chained, indices 2, [[0], [1]], [1]) := by
-  simp only [check, indexCheck, Closed, Covers, stageCheck, jobCheck, arcCheck, uniqueKeys,
-    operationCheck, over, pairCheck]
-  decide
+example : check chained [[0], [1]] = true := by decide
 
--- Neither omitting a late job nor listing it twice passes this budget.
-example : ¬ check (chained, indices 2, [[0], [1]], []) := by
-  intro h
-  have ho := h.2.2.2.2.2.1 (1, [0]) (by decide) (by decide) (0, []) (by decide) (by decide)
-  exact List.not_mem_nil (ho.1 (by decide))
+-- Exactly the second job is late, so the same table fails when no late job is allowed.
+example : lateJobs chained [[0], [1]] = [1] := by decide
 
-example : ¬ check (chained, indices 2, [[0], [1]], [1, 1]) :=
-  fun h => h.2.2.2.2.2.2 (by decide)
+example : check (2, [[0, 1]], [([1], 1), ([1], 1)], [(0, 1)], 0) [[0], [1]] = false := by decide
 
 -- Swapping the slots satisfies the machine restriction but violates the chain.
-example : ¬ pairCheck chained (indices 2, [[1], [0]], [0]) 0 0 1 0 := by
-  unfold pairCheck
-  decide
+example : pairCheck chained [[1], [0]] 0 0 1 0 = false := by decide
+
+example : check chained [[1], [0]] = false := by decide
+
+-- A missing row reads as start time zero, which violates the chain here.
+example : check chained [[0]] = false := by decide
 
 -- Distinct stages still conflict when they share a machine.
-example : ¬ pairCheck (2, [[0, 1], [1]], [([1, 1], 2), ([1, 1], 2)], [], 0)
-    (indices 2, [[0, 1], [1, 0]], []) 0 0 1 1 := by
-  unfold pairCheck
+private def shared : Inst := (2, [[0, 1], [1]], [([1, 1], 2), ([1, 1], 2)], [], 1)
+
+example : pairCheck shared [[0, 1], [1, 0]] 0 0 1 1 = false := by decide
+
+example : check shared [[0, 1], [1, 0]] = false := by decide
+
+example : check shared [[0, 1], [2, 3]] = true := by decide
+
+-- One job cannot run its two operations at the same time, even on different machines.
+example : check (2, [[0], [1]], [([1, 1], 1)], [], 1) [[0, 0]] = false := by decide
+
+-- Equal machine sets listed in different orders, a repeated arc, a job that precedes itself and
+-- an empty job list are rejected.
+example : check (2, [[0, 1], [1, 0]], [([1, 1], 2)], [], 1) [[0, 1]] = false := by decide
+
+example : check (2, [[0, 1]], [([1], 1), ([1], 1)], [(0, 1), (0, 1)], 1) [[0], [1]] = false := by
   decide
 
--- Omitting the middle index cannot hide a violation in job 1.
-example : ¬ Closed [(0, []), (2, [0, 0])] := by
-  unfold Closed
-  decide
+example : check (2, [[0]], [([1], 1)], [(0, 0)], 1) [[0]] = false := by decide
+
+example : check (2, [[0]], [], [], 0) [] = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsLateJobs
