@@ -58,17 +58,8 @@ public theorem avl_rule_bal (t : Tree α Nat) (h : avl t) :
   induction t with
   | Leaf => trivial
   | Node l kv r ihl ihr =>
-    obtain ⟨a, n⟩ := kv
     have hbal : ((height l : ℤ) - (height r : ℤ)).natAbs ≤ 1 := h.1
-    have hle1 : height l ≤ height r + 1 := by omega
-    have hle2 : height r ≤ height l + 1 := by omega
-    have hn : height (Tree.Node l (a, n) r) = max (height l) (height r) + 1 := rfl
-    have hN : max (height l) (height r) + 1 ≤ min (height l) (height r) + 2 := by omega
-    show max ((height l : ℝ)) ((height r : ℝ)) + 1 ≤ (height (Tree.Node l (a, n) r) : ℝ) ∧
-      (height (Tree.Node l (a, n) r) : ℝ) ≤ min ((height l : ℝ)) ((height r : ℝ)) + 2 ∧
-      balancedOf (fun t => (height t : ℝ)) 1 2 l ∧ balancedOf (fun t => (height t : ℝ)) 1 2 r
-    refine ⟨by rw [hn]; exact_mod_cast le_refl _, by rw [hn]; exact_mod_cast hN,
-      ihl h.2.2.1, ihr h.2.2.2⟩
+    exact ⟨by simp [height], by simp only [height]; norm_cast; omega, ihl h.2.2.1, ihr h.2.2.2⟩
 
 /-- For AVL trees `l` and `r`, the height of `avlJoin l a r` lies between
 `max (height l) (height r)` and `max (height l) (height r) + 1`, as reals. -/
@@ -88,22 +79,10 @@ public theorem avl_rule_sub {l' l r' r : Tree α Nat} {a : α} {b : Nat} {x : �
     (h1 : (height l' : ℝ) ≤ (height l : ℝ) + x) (h2 : (height r' : ℝ) ≤ (height r : ℝ) + x)
     (hl' : avl l') (hr' : avl r') :
     (height (avlJoin l' a r') : ℝ) ≤ (height (Tree.Node l (a, b) r) : ℝ) + x := by
-  have hub : (height (avlJoin l' a r') : ℝ) ≤ max ((height l' : ℝ)) ((height r' : ℝ)) + 1 :=
-    (height_avlJoin_bounds hl' hr').2
-  have hmax : max ((height l' : ℝ)) ((height r' : ℝ)) ≤ max ((height l : ℝ)) ((height r : ℝ)) + x := by
-    apply max_le
-    · calc (height l' : ℝ) ≤ (height l : ℝ) + x := h1
-        _ ≤ max ((height l : ℝ)) ((height r : ℝ)) + x := by
-            exact add_le_add (le_max_left _ _) (le_refl x)
-    · calc (height r' : ℝ) ≤ (height r : ℝ) + x := h2
-        _ ≤ max ((height l : ℝ)) ((height r : ℝ)) + x := by
-            exact add_le_add (le_max_right _ _) (le_refl x)
-  have hchild : max ((height l : ℝ)) ((height r : ℝ)) + 1 ≤
-      (height (Tree.Node l (a, b) r) : ℝ) := by
-    have hn : height (Tree.Node l (a, b) r) = max (height l) (height r) + 1 := rfl
-    rw [hn]
-    push_cast
-    exact le_refl _
+  have hub := (height_avlJoin_bounds (a := a) hl' hr').2
+  have hmax := (max_le_max h1 h2).trans_eq (max_add_add_right _ _ x)
+  simp only [height]
+  push_cast
   linarith
 
 /-- Timing function for `avlJoinR` (AFP `T_joinR` for AVL): every
@@ -130,51 +109,13 @@ public def TavlJoin (l : Tree α Nat) (a : α) (r : Tree α Nat) : ℕ :=
 public theorem TavlJoinR_bound (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (hl : avl l) (hr : avl r) (hgt : ht l > ht r + 1) :
     TavlJoinR l a r ≤ 1 + (height l - height r) := by
-  induction l with
-  | Leaf =>
-    have h0 : ht (Tree.Leaf : Tree α Nat) = 0 := rfl
-    omega
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨k', n'⟩ := kv
-    by_cases hc : ht r' ≤ ht r + 1
-    · have hT : TavlJoinR (Tree.Node l' (k', n') r') a r = 1 := by
-        simp only [TavlJoinR, ite_eq_left hc]
-      rw [hT]
-      omega
-    · have hT : TavlJoinR (Tree.Node l' (k', n') r') a r = TavlJoinR r' a r + 1 := by
-        simp only [TavlJoinR, ite_eq_right hc]
-      rw [hT]
-      have hIH := ihr hl.2.2.2 (by omega : ht r' > ht r + 1)
-      have htr' : ht r' = height r' := ht_height r' hl.2.2.2
-      have htr : ht r = height r := ht_height r hr
-      have hheight : height (Tree.Node l' (k', n') r') = max (height l') (height r') + 1 := rfl
-      rw [hheight]
-      omega
+  fun_induction TavlJoinR l a r <;> grind [avl, height, ht_height]
 
 /-- Bound for `TavlJoinL` (AFP `T_joinL` for AVL). -/
 public theorem TavlJoinL_bound (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (hl : avl l) (hr : avl r) (hgt : ht r > ht l + 1) :
     TavlJoinL l a r ≤ 1 + (height r - height l) := by
-  induction r with
-  | Leaf =>
-    have h0 : ht (Tree.Leaf : Tree α Nat) = 0 := rfl
-    omega
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨k', n'⟩ := kv
-    by_cases hc : ht l' ≤ ht l + 1
-    · have hT : TavlJoinL l a (Tree.Node l' (k', n') r') = 1 := by
-        simp only [TavlJoinL, ite_eq_left hc]
-      rw [hT]
-      omega
-    · have hT : TavlJoinL l a (Tree.Node l' (k', n') r') = TavlJoinL l a l' + 1 := by
-        simp only [TavlJoinL, ite_eq_right hc]
-      rw [hT]
-      have hIH := ihl hr.2.2.1 (by omega : ht l' > ht l + 1)
-      have htl' : ht l' = height l' := ht_height l' hr.2.2.1
-      have htl : ht l = height l := ht_height l hl
-      have hheight : height (Tree.Node l' (k', n') r') = max (height l') (height r') + 1 := rfl
-      rw [hheight]
-      omega
+  fun_induction TavlJoinL l a r <;> grind [avl, height, ht_height]
 
 /-- If `q ≤ p` and `n ≤ 1 + (p - q)` in `ℕ`, then `n ≤ 1 + |p - q|` in `ℝ`. -/
 private theorem cast_le_one_add_abs_sub {n p q : ℕ} (h : q ≤ p) (hn : n ≤ 1 + (p - q)) :
@@ -187,18 +128,13 @@ public theorem avl_rule_cost (l r : Tree α Nat) (a : α) (hl : avl l) (hr : avl
     (TavlJoin l a r : ℝ) ≤ 1 + |(height l : ℝ) - (height r : ℝ)| := by
   have hht : ht l = height l := ht_height l hl
   have hhtr : ht r = height r := ht_height r hr
-  by_cases h1 : ht l > ht r + 1
-  · have hT : TavlJoin l a r = TavlJoinR l a r := by simp [TavlJoin, h1]
-    rw [hT]
-    exact cast_le_one_add_abs_sub (by omega) (TavlJoinR_bound l a r hl hr h1)
-  by_cases h2 : ht r > ht l + 1
-  · have hT : TavlJoin l a r = TavlJoinL l a r := by simp [TavlJoin, h1, h2]
-    rw [hT, abs_sub_comm]
+  rw [TavlJoin]
+  split_ifs with h1 h2
+  · exact cast_le_one_add_abs_sub (by omega) (TavlJoinR_bound l a r hl hr h1)
+  · rw [abs_sub_comm]
     exact cast_le_one_add_abs_sub (by omega) (TavlJoinL_bound l a r hl hr h2)
-  have hT : TavlJoin l a r = 0 := by simp [TavlJoin, h1, h2]
-  rw [hT]
-  push_cast
-  positivity
+  · push_cast
+    positivity
 
 omit [LinearOrder α] in
 /-- Node count for `balL` (AFP `balL_size`). -/
@@ -216,55 +152,21 @@ omit [LinearOrder α] in
 /-- Node count for `avlJoinR` (AFP `joinR_size`). -/
 public theorem tsize_avlJoinR (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoinR l a r) = tsize l + tsize r + 1 := by
-  induction l with
-  | Leaf => rfl
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨k', n'⟩ := kv
-    have hNode : tsize (Tree.Node l' (k', n') r') = tsize l' + tsize r' + 1 := rfl
-    have hn : tsize (node r' a r) = tsize r' + tsize r + 1 := rfl
-    by_cases hc : ht r' ≤ ht r + 1
-    · have h1 : avlJoinR (Tree.Node l' (k', n') r') a r = balR l' k' (node r' a r) := by
-        simp only [avlJoinR, ite_eq_left hc]
-      rw [h1, tsize_balR]
-      omega
-    · have h1 : avlJoinR (Tree.Node l' (k', n') r') a r = balR l' k' (avlJoinR r' a r) := by
-        simp only [avlJoinR, ite_eq_right hc]
-      rw [h1, tsize_balR, ihr]
-      omega
+  fun_induction avlJoinR l a r <;> grind [tsize, node, tsize_balR]
 
 omit [LinearOrder α] in
 /-- Node count for `avlJoinL` (AFP `joinL_size`). -/
 public theorem tsize_avlJoinL (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoinL l a r) = tsize l + tsize r + 1 := by
-  induction r with
-  | Leaf => rfl
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨k', n'⟩ := kv
-    have hNode : tsize (Tree.Node l' (k', n') r') = tsize l' + tsize r' + 1 := rfl
-    have hn : tsize (node l a l') = tsize l + tsize l' + 1 := rfl
-    by_cases hc : ht l' ≤ ht l + 1
-    · have h1 : avlJoinL l a (Tree.Node l' (k', n') r') = balL (node l a l') k' r' := by
-        simp only [avlJoinL, ite_eq_left hc]
-      rw [h1, tsize_balL]
-      omega
-    · have h1 : avlJoinL l a (Tree.Node l' (k', n') r') = balL (avlJoinL l a l') k' r' := by
-        simp only [avlJoinL, ite_eq_right hc]
-      rw [h1, tsize_balL, ihl]
-      omega
+  fun_induction avlJoinL l a r <;> grind [tsize, node, tsize_balL]
 
 omit [LinearOrder α] in
 /-- Node count for `avlJoin` (AFP `join_size` for AVL). -/
 public theorem tsize_avlJoin (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoin l a r) = tsize l + tsize r + 1 := by
-  by_cases h1 : ht l > ht r + 1
-  · have hjoin : avlJoin l a r = avlJoinR l a r := by simp [avlJoin, h1]
-    rw [hjoin, tsize_avlJoinR]
-  · by_cases h2 : ht r > ht l + 1
-    · have hjoin : avlJoin l a r = avlJoinL l a r := by simp [avlJoin, h1, h2]
-      rw [hjoin, tsize_avlJoinL]
-    · have hjoin : avlJoin l a r = node l a r := by simp [avlJoin, h1, h2]
-      rw [hjoin]
-      rfl
+  rw [avlJoin]
+  split_ifs
+  exacts [tsize_avlJoinR l a r, tsize_avlJoinL l a r, rfl]
 
 /-- The AVL `StronglyJoinableData` instance (`StronglyJoinable`, `tree_ht`). -/
 public def avlStronglyJoinable : StronglyJoinableData α Nat where
