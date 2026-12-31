@@ -110,28 +110,15 @@ def truncNearest (f : ℕ) (x : ℤ) : ℤ := ⌈(x : ℚ) / 2 ^ f - 1 / 2⌉
 
 @[simp] theorem fld_apply (q : ℕ) (x : ℤ) : fld q x = x := rfl
 
--- Twice an element of `ℤ⟨k⟩` is less than `2 ^ k` in absolute value.
-private theorem two_mul_abs_lt {k : ℕ} {x : ℤ} (hx : x ∈ signedRange k) : 2 * |x| < 2 ^ k := by
-  rw [mem_signedRange] at hx
-  rcases k with _ | k
-  · have hx0 : x = 0 := by norm_num at hx; omega
-    simp [hx0]
-  · rw [Nat.add_sub_cancel] at hx
-    rw [pow_succ]
-    have h := abs_le.mpr (⟨by linarith, by linarith⟩ : -(2 ^ k - 1) ≤ x ∧ x ≤ 2 ^ k - 1)
-    linarith
-
 -- The signed residue `ZMod.valMinAbs`, the representative in `(-q/2, q/2]`, inverts `fld q` on
 -- `ℤ⟨k⟩` when `2 ^ k < q`.
 theorem valMinAbs_fld {k q : ℕ} (hq : 2 ^ k < q) {x : ℤ} (hx : x ∈ signedRange k) :
     (fld q x).valMinAbs = x := by
   have : NeZero q := NeZero.of_pos (lt_of_le_of_lt (Nat.zero_le _) hq)
-  have h := two_mul_abs_lt hx
   have hq' : (2 : ℤ) ^ k < q := by exact_mod_cast hq
-  have h1 := neg_abs_le x
-  have h2 := le_abs_self x
-  rw [ZMod.valMinAbs_spec]
-  exact ⟨rfl, by linarith, by linarith⟩
+  rw [mem_signedRange] at hx
+  refine (ZMod.valMinAbs_spec _ _).2 ⟨rfl, Set.mem_Ioc.2 ?_⟩
+  cases k <;> simp only [Nat.zero_sub, Nat.add_sub_cancel] at hx <;> omega
 
 /-- **Fixed-point ring encoding: the encoding is injective.** For every $q > 2^k$, the map
 `fld q` is injective on $\mathbb{Z}_{\langle k\rangle}$.
@@ -166,13 +153,8 @@ theorem recover_of_mem {k q : ℕ} (hq : 2 ^ k < q) (a b : ℤ) :
       ∀ x ∈ signedRange k, fld q x = fld q a - fld q b ↔ x = a - b) ∧
     (a * b ∈ signedRange k → (fld q a * fld q b).valMinAbs = a * b ∧
       ∀ x ∈ signedRange k, fld q x = fld q a * fld q b ↔ x = a * b) := by
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
-  · rw [← map_add (fld q)]
-    exact unique_preimage hq h
-  · rw [← map_sub (fld q)]
-    exact unique_preimage hq h
-  · rw [← map_mul (fld q)]
-    exact unique_preimage hq h
+  simp only [← map_add, ← map_sub, ← map_mul]
+  exact ⟨unique_preimage hq, unique_preimage hq, unique_preimage hq⟩
 
 /-- **Fixed-point ring encoding: recovery needs the range condition.** For $k = 4$ and
 $q = 17 > 2^4$: $7 \in \mathbb{Z}_{\langle 4\rangle}$ but
@@ -229,21 +211,13 @@ theorem fixedPoint_samples_Icc {k : ℕ} (hk : 0 < k) (f : ℕ) :
     push_cast
     ring
   have hone : (1 : ℤ) ≤ 2 ^ (k - 1) := one_le_pow₀ (by norm_num)
-  refine ⟨?_, ?_, ?_⟩
-  · ext x
-    simp only [fixedPoint, Set.mem_image, Finset.mem_coe, mem_signedRange, Set.mem_ofPred_eq,
-      Set.mem_Icc, hlo, hhi]
-    constructor
-    · rintro ⟨m, ⟨hm1, hm2⟩, rfl⟩
-      exact ⟨⟨m, rfl⟩, (div_le_div_iff_of_pos_right h2).2 (by exact_mod_cast hm1),
-        (div_le_div_iff_of_pos_right h2).2 (by exact_mod_cast hm2)⟩
-    · rintro ⟨⟨m, rfl⟩, h1, h3⟩
-      exact ⟨m, ⟨by exact_mod_cast (div_le_div_iff_of_pos_right h2).1 h1,
-        by exact_mod_cast (div_le_div_iff_of_pos_right h2).1 h3⟩, rfl⟩
-  · rw [hlo]
-    exact ⟨1 - 2 ^ (k - 1), mem_signedRange.2 ⟨le_rfl, by linarith⟩, rfl⟩
-  · rw [hhi]
-    exact ⟨2 ^ (k - 1) - 1, mem_signedRange.2 ⟨by linarith, le_rfl⟩, rfl⟩
+  let g : ℤ ↪o ℚ := .ofStrictMono (fun m => (m : ℚ) / 2 ^ f) fun _ _ h =>
+    div_lt_div_of_pos_right (Int.cast_lt.2 h) h2
+  rw [hlo, hhi]
+  refine ⟨?_, ⟨_, mem_signedRange.2 (by omega), rfl⟩, ⟨_, mem_signedRange.2 (by omega), rfl⟩⟩
+  change g '' _ = Set.range g ∩ Set.Icc (g _) (g _)
+  rw [signedRange, Finset.coe_Icc, ← g.preimage_Icc, Set.image_preimage_eq_inter_range,
+    Set.inter_comm]
 
 -- The integer division `x / 2 ^ f` is the floor of `x / 2 ^ f` in `ℚ`.
 private theorem floor_div_two_pow (f : ℕ) (x : ℤ) : ⌊(x : ℚ) / 2 ^ f⌋ = x / 2 ^ f := by
@@ -275,14 +249,9 @@ theorem trunc_error (f : ℕ) (x : ℤ) :
 -- `truncNearest f x` is an integer nearest to `x / 2 ^ f`.
 theorem abs_sub_truncNearest_le (f : ℕ) (x n : ℤ) :
     |(x : ℚ) / 2 ^ f - truncNearest f x| ≤ |(x : ℚ) / 2 ^ f - n| := by
-  obtain ⟨-, h1, h2⟩ := trunc_error f x
-  have hc : |(x : ℚ) / 2 ^ f - truncNearest f x| ≤ 1 / 2 := abs_le.mpr ⟨by linarith, h2⟩
-  rcases lt_trichotomy n (truncNearest f x) with h | h | h
-  · have h' : (n : ℚ) + 1 ≤ truncNearest f x := by exact_mod_cast h
-    exact hc.trans (le_abs.mpr (Or.inl (by linarith)))
-  · rw [h]
-  · have h' : (truncNearest f x : ℚ) + 1 ≤ n := by exact_mod_cast h
-    exact hc.trans (le_abs.mpr (Or.inr (by linarith)))
+  have h := round_le (-((x : ℚ) / 2 ^ f)) (-n)
+  rwa [round_eq, neg_add_eq_sub, ← neg_sub _ (1 / 2), Int.floor_neg, Int.cast_neg, Int.cast_neg,
+    ← neg_sub', ← neg_sub', abs_neg, abs_neg] at h
 
 -- A tie goes down: if `x / 2 ^ f = n + 1 / 2`, then `truncNearest f x = n`.
 theorem truncNearest_eq_of_eq_add_half {f : ℕ} {x n : ℤ} (h : (x : ℚ) / 2 ^ f = n + 1 / 2) :
@@ -316,19 +285,10 @@ theorem mul_trunc_error {k f : ℕ} {x y : ℚ} (hx : x ∈ fixedPoint k f)
     intro d
     push_cast
     field_simp
-  obtain ⟨⟨d1, d2⟩, n1, n2⟩ := trunc_error f (a * b)
-  refine ⟨a, ha, b, hb, rfl, rfl, ?_, ⟨?_, ?_⟩, ?_, ?_⟩
-  · push_cast
-    rw [two_mul, pow_add]
-    field_simp
-  · rw [key]
-    exact div_nonneg d1 h2.le
-  · rw [key]
-    exact (div_lt_div_iff_of_pos_right h2).2 d2
-  · rw [key, ← neg_div]
-    exact (div_lt_div_iff_of_pos_right h2).2 n1
-  · rw [key]
-    exact (div_le_div_iff_of_pos_right h2).2 n2
+  refine ⟨a, ha, b, hb, rfl, rfl, by push_cast; ring, ?_⟩
+  rw [key, key, ← neg_div, div_lt_div_iff_of_pos_right h2, div_lt_div_iff_of_pos_right h2,
+    div_le_div_iff_of_pos_right h2, le_div_iff₀ h2, zero_mul]
+  exact trunc_error f (a * b)
 
 /-- **Fixed-point ring encoding: a truncated product can overflow.** For $k = 4$ and $f = 1$,
 $7 \in \mathbb{Z}_{\langle 4\rangle}$, and truncating $7 \cdot 7 = 49$ by one bit gives $24$
