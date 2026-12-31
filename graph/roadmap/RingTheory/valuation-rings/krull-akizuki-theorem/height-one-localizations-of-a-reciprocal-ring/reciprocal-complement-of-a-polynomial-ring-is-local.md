@@ -17,10 +17,6 @@ Let $K$ be a field, let $n\ge0$ be an integer and $D=K[X_1,\ldots,X_n]$, with fr
 
 - Over a field the total degree of a product of nonzero polynomials is the sum of the total degrees, because the product of the homogeneous parts of highest degree is not zero (`MvPolynomial.totalDegree_mul_of_isDomain` in Mathlib).
 
-## Expansion
-
-A good expansion proves that $1+a$ is a unit of $R$ for $a\in\mathfrak m$, by induction on the number of terms $c_l/f_l$ of $a$.
-
 ## Sources
 
 - Neil Epstein, Lorenzo Guerrieri and K. Alan Loper, *The reciprocal complement of a polynomial ring in several variables over a field*, *Pacific Journal of Mathematics* **338** (2025), no. 2, 267–293, DOI `10.2140/pjm.2025.338.267`; in arXiv:2407.15637v2, Theorem 3.3 and Lemma 3.8, for the polynomials with nonzero constant term.

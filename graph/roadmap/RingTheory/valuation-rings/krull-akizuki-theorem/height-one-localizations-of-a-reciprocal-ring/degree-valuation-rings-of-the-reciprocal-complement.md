@@ -38,10 +38,6 @@ Items 1 to 3 hold in the same way for $O_X$ and $\mathfrak p_X$.
 
 - [A proper reciprocal complement of a Euclidean domain is a discrete valuation ring](../../../factorization-domains/euclidean-domains/reciprocal-rings-of-euclidean-domains/proper-reciprocal-complement.md) contains the case of the polynomial ring in $Y$ over the field $K(X)$, whose reciprocal complement is $O_Y$.
 
-## Expansion
-
-A good expansion proves item 2 by division with remainder in $K(X)[Y]$; the other items follow from it.
-
 ## Sources
 
 - Neil Epstein, Lorenzo Guerrieri and K. Alan Loper, *The reciprocal complement of a polynomial ring in several variables over a field*, *Pacific Journal of Mathematics* **338** (2025), no. 2, 267–293, DOI `10.2140/pjm.2025.338.267`; in arXiv:2407.15637v2, Lemma 3.6, pp. 9–10, for the two localizations, and Lemma 7.2, pp. 21–22, for the height-one primes, both after the change of variables $X\mapsto1/X$, $Y\mapsto1/Y$.
