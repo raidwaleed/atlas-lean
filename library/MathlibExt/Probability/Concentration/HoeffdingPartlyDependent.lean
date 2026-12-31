@@ -102,17 +102,9 @@ private theorem hasSubgaussianMGF_finset_sum [IsProbabilityMeasure μ] {κ : Typ
 private theorem sum_cover {R ι κ : Type*} [CommSemiring R] [Fintype ι] [DecidableEq ι]
     [Fintype κ] (A : κ → Finset ι) (w : κ → R) (hcover : ∀ i, ∑ j with i ∈ A j, w j = 1)
     (y : ι → R) : ∑ j, w j * ∑ i ∈ A j, y i = ∑ i, y i := by
-  calc ∑ j, w j * ∑ i ∈ A j, y i
-      = ∑ j, ∑ i, if i ∈ A j then w j * y i else 0 := by
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.mul_sum]
-    _ = ∑ i, ∑ j, if i ∈ A j then w j * y i else 0 := Finset.sum_comm
-    _ = ∑ i, (∑ j with i ∈ A j, w j) * y i := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [Finset.sum_filter, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        split_ifs <;> simp
-    _ = ∑ i, y i := by simp [hcover]
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun i ↦ {j | i ∈ A j}) (by simp)]
+  simp [← Finset.sum_mul, hcover]
 
 -- The upper tail of the first theorem.
 private theorem upper_of_cover [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι]
@@ -124,7 +116,7 @@ private theorem upper_of_cover [IsProbabilityMeasure μ] {ι κ : Type*} [Fintyp
         exp (-2 * t ^ 2 / ((∑ j, w j) * ∑ i, (b i - a i) ^ 2)) := by
   set d : ι → ℝ≥0 := fun i ↦ (‖b i - a i‖₊ / 2) ^ 2 with hd
   set c : κ → ℝ≥0 := fun j ↦ ∑ i ∈ A j, d i with hc
-  set wN : κ → ℝ≥0 := fun j ↦ ⟨w j, hw j⟩ with hwN
+  lift w to κ → ℝ≥0 using hw
   -- Each family gives a sub-Gaussian sum.
   have hfam : ∀ j, HasSubgaussianMGF (fun ω ↦ ∑ i ∈ A j, (X i ω - μ[X i])) (c j) μ := by
     intro j
@@ -138,38 +130,20 @@ private theorem upper_of_cover [IsProbabilityMeasure μ] {ι κ : Type*} [Fintyp
   have hsum := hasSubgaussianMGF_finset_sum (μ := μ) Finset.univ
     (fun j _ ↦ (hfam j).const_mul (w j))
   -- It is the sum of the deviations.
-  have hS := hsum.congr (ae_of_all _ fun ω ↦ sum_cover A w hcover fun i ↦ X i ω - μ[X i])
+  have hS := hsum.congr (ae_of_all _ fun ω ↦ sum_cover A _ hcover fun i ↦ X i ω - μ[X i])
   -- Cauchy–Schwarz bounds its parameter.
-  have hcoverN : ∀ i, ∑ j with i ∈ A j, wN j = 1 := fun i ↦ by
-    apply NNReal.eq
-    push_cast [NNReal.coe_sum]
-    exact hcover i
-  have hparam : (∑ j, NNReal.sqrt (⟨w j ^ 2, sq_nonneg _⟩ * c j)) ^ 2 ≤
-      (∑ j, wN j) * ∑ i, d i := by
-    have hsq : ∀ j, NNReal.sqrt (⟨w j ^ 2, sq_nonneg _⟩ * c j) = wN j * NNReal.sqrt (c j) := by
-      intro j
-      have : (⟨w j ^ 2, sq_nonneg _⟩ : ℝ≥0) = wN j ^ 2 := by
-        ext
-        change w j ^ 2 = ((wN j ^ 2 : ℝ≥0) : ℝ)
-        rw [NNReal.coe_pow]
-        rfl
-      rw [this]
-      exact (NNReal.sqrt_mul (wN j ^ 2) (c j)).trans (by rw [NNReal.sqrt_sq])
-    simp_rw [hsq]
-    calc (∑ j, wN j * NNReal.sqrt (c j)) ^ 2 ≤ (∑ j, wN j) * ∑ j, wN j * c j :=
-          Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun _ _ ↦ by positivity)
-            (fun _ _ ↦ by positivity)
-            fun j _ ↦ by rw [mul_pow, NNReal.sq_sqrt, sq, mul_assoc]
-      _ = (∑ j, wN j) * ∑ i, d i := by rw [sum_cover A wN hcoverN d]
+  have hparam : (∑ j, NNReal.sqrt (w j ^ 2 * c j)) ^ 2 ≤ (∑ j, w j) * ∑ i, d i := by
+    simp only [NNReal.sqrt_mul, NNReal.sqrt_sq]
+    rw [← sum_cover A w (fun i ↦ NNReal.eq (by push_cast; exact hcover i)) d]
+    exact Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun _ _ ↦ by positivity)
+      (fun _ _ ↦ by positivity) fun j _ ↦ by rw [mul_pow, NNReal.sq_sqrt, sq, mul_assoc]
   have htail := (hasSubgaussianMGF_mono hS hparam).measure_ge_le ht
   refine htail.trans_eq (congrArg exp ?_)
   have hdi : ∀ i, ((d i : ℝ≥0) : ℝ) = (b i - a i) ^ 2 / 4 := fun i ↦ by
     simp only [hd, NNReal.coe_pow, NNReal.coe_div, coe_nnNorm, Real.norm_eq_abs, div_pow, sq_abs]
     norm_num
-  have hwj : ∀ j, ((wN j : ℝ≥0) : ℝ) = w j := fun j ↦ rfl
-  rw [NNReal.coe_mul, NNReal.coe_sum, NNReal.coe_sum]
-  simp only [hwj, hdi]
-  rw [← Finset.sum_div]
+  push_cast
+  rw [Finset.sum_congr rfl fun i _ ↦ hdi i, ← Finset.sum_div]
   ring
 
 /-- **On a probability space, for almost everywhere measurable real random variables
@@ -228,28 +202,14 @@ theorem measureReal_sum_sub_ge_le_of_cover [IsProbabilityMeasure μ] {ι κ : Ty
       (fun i ↦ (hX i).neg)
       (fun i ↦ by filter_upwards [hab i] with ω h using ⟨neg_le_neg h.2, neg_le_neg h.1⟩)
       A hw hcover (fun j ↦ (hind j).comp (fun _ x ↦ -x) (fun _ ↦ measurable_neg)) ht
-    have hba : ∀ i, (-a i - -b i) ^ 2 = (b i - a i) ^ 2 := fun i ↦ by ring
-    simp only [hba] at h
-    refine le_of_eq_of_le (congrArg μ.real (Set.ext fun ω ↦ ?_)) h
-    have e : ∑ i, (-X i ω - μ[fun ω ↦ -X i ω]) = -∑ i, (X i ω - μ[X i]) := by
-      rw [← Finset.sum_neg_distrib]
-      exact Finset.sum_congr rfl fun i _ ↦ by rw [integral_neg]; ring
-    simp only [Set.mem_ofPred_eq, e]
-    constructor <;> intro h <;> linarith
+    simpa only [integral_neg, neg_sub_neg, ← neg_sub (X _ _), Finset.sum_neg_distrib,
+      le_neg (a := t)] using h
   refine ⟨hup, hlow, ?_⟩
-  have hsub : {ω | t ≤ |∑ i, (X i ω - μ[X i])|} ⊆
-      {ω | t ≤ ∑ i, (X i ω - μ[X i])} ∪ {ω | ∑ i, (X i ω - μ[X i]) ≤ -t} := by
-    intro ω hω
-    simp only [Set.mem_ofPred_eq] at hω
-    simp only [Set.mem_union, Set.mem_ofPred_eq]
-    rcases le_abs'.mp hω with h | h
-    · exact Or.inr h
-    · exact Or.inl h
   calc _ ≤ μ.real ({ω | t ≤ ∑ i, (X i ω - μ[X i])} ∪ {ω | ∑ i, (X i ω - μ[X i]) ≤ -t}) :=
-        measureReal_mono hsub
+        measureReal_mono (by simp [Set.subset_def, le_abs', or_comm])
     _ ≤ _ := measureReal_union_le _ _
     _ ≤ _ := add_le_add hup hlow
-    _ = _ := by ring
+    _ = _ := (two_mul _).symm
 
 -- Classes of independent variables: the bounds with the number of classes as total weight.
 private theorem tails_of_classes [IsProbabilityMeasure μ] {ι K : Type*} [Fintype ι]
@@ -400,36 +360,22 @@ theorem measureReal_avg_sub_ge_le_of_groups {n m : ℕ} {Γ : Type*} [DecidableE
         exp (-2 * ((n : ℝ) / m) * t ^ 2 / (b - a) ^ 2) ∧
     μ.real {ω | t ≤ |(1 / n : ℝ) * ∑ i, X i ω - (1 / n : ℝ) * ∑ i, μ[X i]|} ≤
         2 * exp (-2 * ((n : ℝ) / m) * t ^ 2 / (b - a) ^ 2) := by
-  classical
   have hP : IsProbabilityMeasure μ := (hind ∅ (by simp)).isProbabilityMeasure
-  -- The rank of a variable in its group.
-  set r : Fin n → ℕ := fun i ↦ (Finset.univ.filter fun i' ↦ g i' = g i ∧ i' < i).card with hr
-  have hrm : ∀ i, r i < m := by
-    intro i
-    refine lt_of_lt_of_le (Finset.card_lt_card ?_) (hg (g i))
-    refine (Finset.ssubset_iff_of_subset fun x hx ↦ ?_).2 ⟨i, by simp, by simp⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    exact hx.1
-  have hlt : ∀ i i', g i = g i' → i < i' → r i < r i' := by
-    intro i i' hg' hii'
-    refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun x hx ↦ ?_).2 ⟨i, ?_, ?_⟩)
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-      exact ⟨hx.1.trans hg', hx.2.trans hii'⟩
-    · simp [hg', hii']
-    · simp
-  have hrinj : ∀ i i', g i = g i' → r i = r i' → i = i' := by
-    intro i i' hg' hri
-    rcases lt_trichotomy i i' with h | h | h
-    · exact absurd hri (hlt i i' hg' h).ne
-    · exact h
-    · exact absurd hri.symm (hlt i' i hg'.symm h).ne
+  -- Number the variables of each group with different elements of `Fin m`.
+  have he : ∀ γ, Nonempty ({i // g i = γ} ↪ Fin m) := fun γ ↦
+    Function.Embedding.nonempty_of_card_le (by simpa [Fintype.card_subtype] using hg γ)
+  let e γ := (he γ).some
+  have hcast : ∀ i γ (h : g i = γ), e (g i) ⟨i, rfl⟩ = e γ ⟨i, h⟩ := by
+    rintro i _ rfl
+    rfl
   refine avg_of_sum ht fun s hs ↦ ?_
   have h := tails_of_classes (a := fun _ ↦ a) (b := fun _ ↦ b) hX hab
-    (fun i ↦ (⟨r i, hrm i⟩ : Fin m)) (fun k ↦ hind _ ?_) hs
+    (fun i ↦ e (g i) ⟨i, rfl⟩) (fun k ↦ hind _ ?_) hs
   · simpa only [Fintype.card_fin] using h
   intro i hi i' hi' hgi
   simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi hi'
-  exact hrinj i i' hgi (congrArg Fin.val (hi.trans hi'.symm))
+  rw [← hi', hcast i _ hgi] at hi
+  exact congrArg Subtype.val ((e _).injective hi)
 
 /-- **For independent measurable random variables $\xi_0, \xi_1, \dots$ and $n$ real random
 variables $X_i = f_i(\xi_i, \dots, \xi_{i+m-1})$ with measurable $f_i$ and values in $[a, b]$ almost
@@ -473,57 +419,37 @@ theorem measureReal_avg_sub_ge_le_of_windows {E : Type*} [MeasurableSpace E] {n 
     μ.real {ω | t ≤ |(1 / n : ℝ) * ∑ i, f i (fun k ↦ ξ (i + k) ω) -
         (1 / n : ℝ) * ∑ i, μ[fun ω ↦ f i (fun k ↦ ξ (i + k) ω)]|} ≤
         2 * exp (-2 * ((n : ℝ) / m) * t ^ 2 / (b - a) ^ 2) := by
-  classical
   have hP : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp only [CharP.cast_eq_zero, div_zero, mul_zero, zero_mul, zero_div, exp_zero, mul_one]
     exact ⟨measureReal_le_one, measureReal_le_one.trans (by norm_num)⟩
-  have hXm : ∀ i : Fin n, Measurable fun ω ↦ f i (fun k ↦ ξ (i + k) ω) := fun i ↦
-    (hf i).comp (Measurable.of_eval fun k ↦ hξ _)
   refine avg_of_sum ht fun s hs ↦ ?_
-  refine tails_of_classes (a := fun _ ↦ a) (b := fun _ ↦ b)
-    (X := fun i ω ↦ f i (fun k ↦ ξ (i + k) ω)) (fun i ↦ (hXm i).aemeasurable) hab
-    (fun i ↦ (⟨i % m, Nat.mod_lt _ hm⟩ : Fin m)) (fun r ↦ ?_) hs |>.imp
-    (fun h ↦ by simpa only [Fintype.card_fin] using h)
-    (fun h ↦ by simpa only [Fintype.card_fin] using h)
+  have h := tails_of_classes (a := fun _ ↦ a) (b := fun _ ↦ b)
+    (X := fun i ω ↦ f i (fun k ↦ ξ (i + k) ω))
+    (fun i ↦ ((hf i).comp (Measurable.of_eval fun k ↦ hξ _)).aemeasurable) hab
+    (fun i ↦ (⟨i % m, Nat.mod_lt _ hm⟩ : Fin m)) (fun r ↦ ?_) hs
+  · simpa only [Fintype.card_fin] using h
+  -- The windows starting at `m * l + r` are disjoint for fixed `r`.
+  let block (l : ℕ) := Finset.Ico (m * l + r) (m * l + r + m)
+  have hdisj : Pairwise (Function.onFun Disjoint block) := by
+    intro l l' hl
+    refine Finset.disjoint_left.mpr fun x hx hx' ↦ ?_
+    simp only [block, Finset.mem_Ico] at hx hx'
+    rcases lt_or_gt_of_ne hl with h | h <;>
+      have := Nat.mul_le_mul_left m (Nat.succ_le_of_lt h) <;> rw [Nat.mul_succ] at this <;> omega
+  have hblocks := (CDIS.iIndepFun_consequences hξ hind (f := fun _ ↦ id)
+    fun _ ↦ measurable_id).2.1 block hdisj
+  -- Within this residue class, the quotient identifies the block of each observation.
   set S := Finset.univ.filter fun i : Fin n ↦ (⟨i % m, Nat.mod_lt _ hm⟩ : Fin m) = r
-  -- The windows of the indices of one class are disjoint.
-  have hdisj : Pairwise (Function.onFun Disjoint
-      (fun i : S ↦ {l : ℕ | ((i : Fin n) : ℕ) ≤ l ∧ l < (i : Fin n) + m})) := by
-    intro i i' hii'
-    have hmod : ((i : Fin n) : ℕ) % m = ((i' : Fin n) : ℕ) % m := by
-      have h1 := (Finset.mem_filter.1 i.2).2
-      have h2 := (Finset.mem_filter.1 i'.2).2
-      exact congrArg Fin.val (h1.trans h2.symm)
-    have hne : ((i : Fin n) : ℕ) ≠ ((i' : Fin n) : ℕ) := fun h ↦
-      hii' (Subtype.ext (Fin.ext h))
-    rw [Function.onFun, Set.disjoint_left]
-    rintro l ⟨hl1, hl2⟩ ⟨hl3, hl4⟩
-    rcases lt_or_gt_of_ne hne with h | h
-    · have hdvd : m ∣ ((i' : Fin n) : ℕ) - (i : Fin n) := Nat.sub_mod_eq_zero_of_mod_eq hmod.symm
-        |> Nat.dvd_of_mod_eq_zero
-      have := Nat.le_of_dvd (by omega) hdvd
-      omega
-    · have hdvd : m ∣ ((i : Fin n) : ℕ) - (i' : Fin n) := Nat.sub_mod_eq_zero_of_mod_eq hmod
-        |> Nat.dvd_of_mod_eq_zero
-      have := Nat.le_of_dvd (by omega) hdvd
-      omega
-  have hblocks := CDIS.iIndep_biSup_of_pairwise_disjoint (P := μ)
-    (m := fun l ↦ MeasurableSpace.comap (ξ l) inferInstance) (fun l ↦ (hξ l).comap_le)
-    ((iIndepFun_iff_iIndep _ _ _).1 hind) hdisj
-  rw [iIndepFun_iff_iIndep]
-  refine iIndep_of_iIndep_of_le hblocks fun i ↦ ?_
-  calc MeasurableSpace.comap (fun ω ↦ f i (fun k ↦ ξ ((i : Fin n) + k) ω)) inferInstance
-      = MeasurableSpace.comap (fun ω (k : Fin m) ↦ ξ ((i : Fin n) + k) ω)
-          (MeasurableSpace.comap (f i) inferInstance) := MeasurableSpace.comap_comp.symm
-    _ ≤ MeasurableSpace.comap (fun ω (k : Fin m) ↦ ξ ((i : Fin n) + k) ω) MeasurableSpace.pi :=
-        MeasurableSpace.comap_mono (hf i).comap_le
-    _ = ⨆ k : Fin m, MeasurableSpace.comap (ξ ((i : Fin n) + k)) inferInstance := by
-        rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]
-        simp_rw [MeasurableSpace.comap_comp]
-        rfl
-    _ ≤ _ := iSup_le fun k ↦ le_iSup₂ (f := fun l (_ : l ∈ {l : ℕ | ((i : Fin n) : ℕ) ≤ l ∧
-        l < (i : Fin n) + m}) ↦ MeasurableSpace.comap (ξ l) inferInstance)
-        (((i : Fin n) : ℕ) + k) ⟨by omega, by omega⟩
+  let q (i : S) := ((i : Fin n) / m : ℕ)
+  have hr (i : S) : m * q i + r = (i : Fin n) := by
+    rw [← congrArg Fin.val (Finset.mem_filter.mp i.2).2]
+    exact Nat.div_add_mod _ _
+  have hq : Function.Injective q := by
+    intro i j hij
+    exact Subtype.ext (Fin.ext (by rw [← hr i, ← hr j, hij]))
+  exact (hblocks.precomp hq).comp
+    (fun i z ↦ f i fun k ↦ z ⟨(i : Fin n) + k, Finset.mem_Ico.mpr (by rw [hr]; omega)⟩)
+    fun i ↦ (hf i).comp (Measurable.of_eval fun k ↦ measurable_pi_apply _)
 
 end MathlibExt.Probability.HoeffdingPartlyDependent
