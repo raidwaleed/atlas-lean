@@ -423,6 +423,23 @@ private def pointModel {p : ℕ} (P : TatePair p) [Subsingleton P.Space] [IsLoca
     rationalSections_symm_continuous := fun D U h => (H D U h).choose_spec.2.1
     sectionTopology_eq := topology_eq X pt
     rational_constants := fun D U h => (H D U h).choose_spec.2.2.1
+    rational_valuation := by
+      intro D U h x hx a b
+      have hu := open_eq_top X pt U x hx
+      subst U
+      let z := D.point.symm ⟨pt x, (Set.ext_iff.mp h x).mp hx⟩
+      have hz : D.map.spa p z = pt x := (D.point_normalized z).symm.trans
+        (congrArg Subtype.val (D.point.apply_symm_apply _))
+      have hn : Nontrivial D.pair.ring := ⟨1, 0, fun he => z.val.relation.not_vle_one_zero
+        (he ▸ or_self_iff.mp (z.val.relation.vle_total 1 1))⟩
+      obtain ⟨g, hg⟩ := hr D hn
+      have surj : Function.Surjective D.map.hom := fun c =>
+        ⟨g.hom c, DFunLike.congr_fun (rational_inverse D g hg) c⟩
+      obtain ⟨a, rfl⟩ := surj a
+      obtain ⟨b, rfl⟩ := surj b
+      have hconst := (H D ⊤ h).choose_spec.2.2.1
+      rw [hconst, hconst, TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply, hval]
+      exact congrArg (fun w : P.Space => w.val.relation.vle a b) hz.symm |> Iff.of_eq
     rational_integral := fun D U h => (H D U h).choose_spec.2.2.2
     rational_basis := fun U y hy => ⟨wholeDomain P, trivial, by
       rw [open_eq_top X pt U y hy]; exact Set.subset_univ _⟩ }

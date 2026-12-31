@@ -173,7 +173,8 @@ structure RationalTateModel (P : TatePair p) where
   point_normalized : ∀ x, (point x).val = map.spa p x
 
 /-- An affinoid has its actual point, rational section rings and stalk valuations. Its rational
-section rings are the rational localizations as topological rings. -/
+section rings are the rational localizations as topological rings, and the valuation on germs
+agrees with the corresponding point valuation on each rational localization. -/
 structure AffinoidModel (P : TatePair p) where
   valued : ValuedSpace
   point : valued.space ≃ₜ P.Space
@@ -202,6 +203,13 @@ structure AffinoidModel (P : TatePair p) where
     (h : (U : Set valued.space) = point ⁻¹' (D.domain : Set P.Space)) (a : P.ring),
     rationalSections D U h (D.map.hom a) =
       valued.space.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op (globalRing a)
+  rational_valuation : ∀ (D : RationalTateModel p P) (U : Opens valued.space)
+    (h : (U : Set valued.space) = point ⁻¹' (D.domain : Set P.Space))
+    (x : valued.space) (hx : x ∈ U) (a b : D.pair.ring),
+    (valued.valuation x).vle
+      (valued.space.presheaf.germ U x hx (rationalSections D U h a))
+      (valued.space.presheaf.germ U x hx (rationalSections D U h b)) ↔
+        (D.point.symm ⟨point x, (Set.ext_iff.mp h x).mp hx⟩).val.relation.vle a b
   rational_integral : ∀ (D : RationalTateModel p P) (U : Opens valued.space)
     (h : (U : Set valued.space) = point ⁻¹' (D.domain : Set P.Space)) (a : D.pair.ring),
     a ∈ D.pair.plus ↔ ∀ (x : valued.space) (hx : x ∈ U),
