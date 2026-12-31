@@ -34,9 +34,9 @@ module
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.FrobeniusTrace
 public import MathlibExt.RingTheory.Valuation.LiesOverPrime
-import Mathlib.Algebra.CharP.Reduced
-import Mathlib.FieldTheory.Galois.Infinite
+import Mathlib.FieldTheory.Galois.IsGaloisGroup
 import Mathlib.FieldTheory.Galois.Profinite
+import Mathlib.RingTheory.Ideal.Int
 import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
 import Mathlib.RingTheory.Invariant.Profinite
 import Mathlib.RingTheory.Valuation.LocalSubring
@@ -61,16 +61,8 @@ local notation "ℚ̄" => AlgebraicClosure ℚ
 local notation "ℤ̄" => integralClosure ℤ (AlgebraicClosure ℚ)
 
 private theorem coe_mem (A : ValuationSubring ℚ̄) (b : ℤ̄) : (b : ℚ̄) ∈ A := by
-  have hb : IsIntegral ℤ (b : ℚ̄) := b.2
-  have hbA : IsIntegral A (b : ℚ̄) := by
-    obtain ⟨p, hp, hpb⟩ := hb
-    refine ⟨p.map (Int.castRingHom A), hp.map _, ?_⟩
-    rw [Polynomial.eval₂_map]
-    have : (algebraMap A ℚ̄).comp (Int.castRingHom A) = algebraMap ℤ ℚ̄ :=
-      RingHom.ext_int _ _
-    rw [this]
-    exact hpb
-  obtain ⟨y, hy⟩ := (IsIntegrallyClosed.isIntegral_iff (R := A) (K := ℚ̄)).mp hbA
+  obtain ⟨y, hy⟩ :=
+    (IsIntegrallyClosed.isIntegral_iff (R := A) (K := ℚ̄)).mp (IsIntegral.tower_top b.2)
   rw [← hy]
   exact y.2
 
@@ -109,17 +101,7 @@ private theorem mem_smul_nonunits_iff {K L : Type*} [Field K] [Field L] [Algebra
     {τ : L ≃ₐ[K] L} {A : ValuationSubring L} {x : L} :
     x ∈ (τ • A).nonunits ↔ τ.symm x ∈ A.nonunits := by
   rw [ValuationSubring.mem_nonunits_iff_or, ValuationSubring.mem_nonunits_iff_or]
-  have e0 : x = 0 ↔ τ.symm x = 0 := by
-    constructor
-    · intro h; rw [h, _root_.map_zero]
-    · intro h; simpa using congrArg τ h
-  have e1 : x⁻¹ ∈ τ • A ↔ (τ.symm x)⁻¹ ∈ A := by
-    rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
-    have : (τ⁻¹ : L ≃ₐ[K] L) • x⁻¹ = (τ.symm x)⁻¹ := by
-      change τ.symm x⁻¹ = (τ.symm x)⁻¹
-      exact map_inv₀ _ _
-    rw [this]
-  rw [e0, e1]
+  simp [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, AlgEquiv.smul_def, AlgEquiv.aut_inv]
 
 private theorem le_of_forall_notMem_nonunits {q : ℕ} (hq : q.Prime)
     {V W : ValuationSubring ℚ̄} (hV : V.LiesOverPrime q)
@@ -130,9 +112,7 @@ private theorem le_of_forall_notMem_nonunits {q : ℕ} (hq : q.Prime)
   have hsW : (s : ℚ̄) ∉ W.nonunits := h s hs
   rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hsW
   obtain ⟨hs0, hsinv⟩ := hsW
-  have hx_eq : x = (x' : ℚ̄) * (s : ℚ̄)⁻¹ := by
-    rw [← hxs, mul_assoc, mul_inv_cancel₀ hs0, mul_one]
-  rw [hx_eq]
+  rw [(eq_mul_inv_iff_mul_eq₀ hs0).mpr hxs]
   exact W.mul_mem _ _ (coe_mem W x') hsinv
 
 private theorem smul_eq_of_smul_center_eq {q : ℕ} (hq : q.Prime) {A : ValuationSubring ℚ̄}
@@ -174,42 +154,15 @@ public theorem exists_algEquiv_quotient_frobenius {q : ℕ} (hq : q.Prime)
         f (Ideal.Quotient.mk Q b) = (Ideal.Quotient.mk Q b) ^ q := by
   classical
   have : Fact q.Prime := ⟨hq⟩
-  have hqmem : ((q : ℤ) : ℤ̄) ∈ Q := by
-    have := (Ideal.mem_of_liesOver Q (Ideal.span {(q : ℤ)}) (q : ℤ)).mp
-      (Ideal.mem_span_singleton_self _)
-    simpa using this
-  have : CharP (ℤ̄ ⧸ Q) q := by
-    rw [CharP.charP_iff_prime_eq_zero hq]
-    have : ((q : ℕ) : ℤ̄ ⧸ Q) = Ideal.Quotient.mk Q ((q : ℤ) : ℤ̄) := by
-      simp
-    rw [this]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hqmem
-  let fr : (ℤ̄ ⧸ Q) →+* (ℤ̄ ⧸ Q) := frobenius (ℤ̄ ⧸ Q) q
-  let fa : (ℤ̄ ⧸ Q) →ₐ[ℤ ⧸ Ideal.span {(q : ℤ)}] (ℤ̄ ⧸ Q) :=
-    { fr with
-      commutes' := fun r => by
-        obtain ⟨n, rfl⟩ := Ideal.Quotient.mk_surjective r
-        rw [Ideal.Quotient.algebraMap_mk_of_liesOver]
-        change fr (Ideal.Quotient.mk Q (algebraMap ℤ ℤ̄ n)) =
-          Ideal.Quotient.mk Q (algebraMap ℤ ℤ̄ n)
-        rw [eq_intCast, map_intCast, map_intCast] }
-  have fa_apply : ∀ y, fa y = y ^ q := fun y => rfl
-  have hinj : Function.Injective fa := by
-    intro y₁ y₂ h
-    rw [fa_apply, fa_apply] at h
-    exact frobenius_inj (ℤ̄ ⧸ Q) q h
-  have hsurj : Function.Surjective fa := by
-    intro y
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
-    obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (b : ℚ̄) hq.pos
-    have hcint : IsIntegral ℤ c := by
-      refine IsIntegral.of_pow hq.pos ?_
-      rw [hc]; exact b.2
-    refine ⟨Ideal.Quotient.mk Q ⟨c, hcint⟩, ?_⟩
-    rw [fa_apply, ← map_pow]
-    congr 1
-    exact Subtype.ext hc
-  exact ⟨AlgEquiv.ofBijective fa ⟨hinj, hsurj⟩, fun b => rfl⟩
+  have : (Ideal.span {(q : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime q
+  have : Q.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal Q (Ideal.span {(q : ℤ)})
+  let _ := Ideal.Quotient.field (Ideal.span {(q : ℤ)})
+  let _ := Ideal.Quotient.field Q
+  let _ := Fintype.ofFinite (ℤ ⧸ Ideal.span {(q : ℤ)})
+  refine ⟨FiniteField.frobeniusAlgEquivOfAlgebraic (ℤ ⧸ Ideal.span {(q : ℤ)}) (ℤ̄ ⧸ Q),
+    fun b => ?_⟩
+  rw [FiniteField.coe_frobeniusAlgEquivOfAlgebraic, ← Nat.card_eq_fintype_card,
+    Int.card_ideal_quot]
 
 -- `Gal(ℚ̄/ℚ)` acts continuously on `ℤ̄` (with the discrete topology) with invariants `ℤ`, so the
 -- stabilizer of a prime `Q` of `ℤ̄` over `q` surjects onto `Aut((ℤ̄ ⧸ Q)/(ℤ ⧸ q))`.
@@ -233,37 +186,17 @@ public theorem stabilizerHom_surjective_rat (q : ℕ)
   have : ContinuousSMul (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
       (integralClosure ℤ (AlgebraicClosure ℚ)) := by
     refine continuousSMul_iff_stabilizer_isOpen.mpr fun b => ?_
-    have : FiniteDimensional ℚ
-        (IntermediateField.adjoin ℚ {(b : AlgebraicClosure ℚ)}) :=
-      IntermediateField.adjoin.finiteDimensional
-        (Algebra.IsIntegral.isIntegral (b : AlgebraicClosure ℚ))
-    refine Subgroup.isOpen_mono ?_ (IntermediateField.fixingSubgroup_isOpen
-      (IntermediateField.adjoin ℚ {(b : AlgebraicClosure ℚ)}))
-    intro g hg
-    rw [MulAction.mem_stabilizer_iff]
-    apply Subtype.ext
-    change g • (b : AlgebraicClosure ℚ) = b
-    rw [IntermediateField.mem_fixingSubgroup_iff] at hg
-    exact hg _ (IntermediateField.mem_adjoin_simple_self ℚ (b : AlgebraicClosure ℚ))
-  have : Algebra.IsInvariant ℤ (integralClosure ℤ (AlgebraicClosure ℚ))
-      (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) := ⟨fun b hb => by
-    have hb' : (b : AlgebraicClosure ℚ) ∈ Set.range (algebraMap ℚ (AlgebraicClosure ℚ)) := by
-      rw [InfiniteGalois.mem_range_algebraMap_iff_fixed]
-      intro g
-      exact congrArg (fun z : integralClosure ℤ (AlgebraicClosure ℚ) =>
-        (z : AlgebraicClosure ℚ)) (hb g)
-    obtain ⟨r, hr⟩ := hb'
-    have hrint : IsIntegral ℤ r := by
-      have h := b.2
-      rw [mem_integralClosure_iff, ← hr] at h
-      exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ ℚ (AlgebraicClosure ℚ))
-        (algebraMap ℚ (AlgebraicClosure ℚ)).injective).mp h
-    obtain ⟨n, hn⟩ := (IsIntegrallyClosed.isIntegral_iff (R := ℤ) (K := ℚ)).mp hrint
-    refine ⟨n, Subtype.ext ?_⟩
-    change ((algebraMap ℤ (integralClosure ℤ (AlgebraicClosure ℚ)) n :
-      integralClosure ℤ (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ) = b
-    rw [← hr, ← hn]
-    simp⟩
+    convert stabilizer_isOpen_of_isIntegral (K := ℚ) (b : AlgebraicClosure ℚ) using 2
+    ext g
+    exact Subtype.ext_iff
+  have : IsFractionRing (integralClosure ℤ (AlgebraicClosure ℚ)) (AlgebraicClosure ℚ) :=
+    have := (IsFractionRing.comap_isAlgebraic_iff (A := ℤ) (K := ℚ)
+      (C := AlgebraicClosure ℚ)).mpr inferInstance
+    integralClosure.isFractionRing_of_algebraic
+      ((injective_iff_map_eq_zero _).mp (algebraMap ℤ (AlgebraicClosure ℚ)).injective_int)
+  have : IsGaloisGroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) ℤ
+      (integralClosure ℤ (AlgebraicClosure ℚ)) :=
+    .of_isFractionRing _ _ _ ℚ (AlgebraicClosure ℚ)
   exact Ideal.Quotient.stabilizerHom_surjective_of_profinite
     (G := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (Ideal.span {(q : ℤ)}) Q
 
@@ -293,53 +226,29 @@ public theorem exists_isFrobeniusAt_of_liesOverPrime {q : ℕ} (hq : q.Prime)
   have hψ : ∀ b : integralClosure ℤ (AlgebraicClosure ℚ),
       ψ ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • b) = ψ b ^ q := by
     intro b
-    have h1 : Ideal.Quotient.mk (center A) (g • b) =
-        (Ideal.Quotient.mk (center A) b) ^ q := by
-      rw [← hf b, ← hg, Ideal.Quotient.stabilizerHom_apply]
-    rw [← map_pow, Ideal.Quotient.eq] at h1
-    have h1' : toPlace A (g • b) - toPlace A (b ^ q) ∈ IsLocalRing.maximalIdeal A := by
-      have := (Ideal.mem_comap (f := toPlace A)).mp h1
-      rwa [map_sub] at this
-    have h2 := (Ideal.Quotient.eq (I := IsLocalRing.maximalIdeal A)).mpr h1'
-    change IsLocalRing.residue A
-        (toPlace A ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • b)) =
-      (IsLocalRing.residue A (toPlace A b)) ^ q
-    rw [← map_pow, ← map_pow]
-    exact h2
+    have h1 : Ideal.Quotient.mk (center A) (g • b) = Ideal.Quotient.mk (center A) (b ^ q) := by
+      rw [map_pow, ← hf b, ← hg, Ideal.Quotient.stabilizerHom_apply]
+    rw [← map_pow, ← sub_eq_zero, ← map_sub]
+    exact (IsLocalRing.residue_eq_zero_iff _).mpr (Ideal.Quotient.eq.mp h1)
   intro x
   obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
   obtain ⟨x', s, hs, hxs⟩ :=
     ValuationSubring.exists_integral_mul_eq_of_liesOverPrime A hq hA a a.2
   set d : A.decompositionSubgroup ℚ := ⟨g, hgD⟩
-  have hψs : ψ s ≠ 0 := by
-    intro h0
-    apply hs
-    have : toPlace A s ∈ IsLocalRing.maximalIdeal A :=
-      (IsLocalRing.residue_eq_zero_iff _).mp h0
-    rw [← ValuationSubring.coe_mem_nonunits_iff] at this
-    exact this
-  have e1 : a * toPlace A s = toPlace A x' := Subtype.ext hxs
-  have e2 : (d • a) * toPlace A ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • s) =
-      toPlace A ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • x') := by
-    apply Subtype.ext
-    change (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (a : AlgebraicClosure ℚ) *
-        (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (s : AlgebraicClosure ℚ) =
-      (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (x' : AlgebraicClosure ℚ)
-    rw [← map_mul, hxs]
-  have e1' : IsLocalRing.residue A a * ψ s = ψ x' := by
-    change IsLocalRing.residue A a * IsLocalRing.residue A (toPlace A s) =
-      IsLocalRing.residue A (toPlace A x')
-    rw [← map_mul, e1]
-  have e2' : IsLocalRing.residue A (d • a) *
+  have hψs : ψ s ≠ 0 := fun h0 =>
+    hs (mem_center_iff.mp ((IsLocalRing.residue_eq_zero_iff (toPlace A s)).mp h0))
+  have e1 : IsLocalRing.residue A a * ψ s = ψ x' :=
+    (map_mul (IsLocalRing.residue A) a (toPlace A s)).symm.trans
+      (congrArg (IsLocalRing.residue A) (Subtype.ext hxs))
+  have e2 : IsLocalRing.residue A (d • a) *
       ψ ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • s) =
-      ψ ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • x') := by
-    change IsLocalRing.residue A (d • a) * IsLocalRing.residue A
-        (toPlace A ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • s)) =
-      IsLocalRing.residue A
-        (toPlace A ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • x'))
-    rw [← map_mul, e2]
-  rw [hψ s, hψ x', ← e1', mul_pow] at e2'
-  have hcancel := mul_right_cancel₀ (pow_ne_zero q hψs) e2'
+      ψ ((g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • x') :=
+    (map_mul (IsLocalRing.residue A) (d • a) (toPlace A (g • s))).symm.trans
+      (congrArg (IsLocalRing.residue A) (Subtype.ext ((map_mul
+        (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (a : AlgebraicClosure ℚ) s).symm.trans
+          (congrArg (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) hxs))))
+  rw [hψ s, hψ x', ← e1, mul_pow] at e2
+  have hcancel := mul_right_cancel₀ (pow_ne_zero q hψs) e2
   change d • IsLocalRing.residue A a = (IsLocalRing.residue A a) ^ q
   have : d • (IsLocalRing.residue A a) = IsLocalRing.residue A (d • a) :=
     (IsLocalRing.ResidueField.residue_smul (A.decompositionSubgroup ℚ) d a).symm
@@ -353,17 +262,13 @@ public theorem exists_isFrobeniusAt_rat (ℓ : ℕ) (hℓ : ℓ.Prime) :
       ∃ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, A.IsFrobeniusAt σ ℓ := by
   classical
   let O : Subalgebra ℤ (AlgebraicClosure ℚ) := integralClosure ℤ (AlgebraicClosure ℚ)
-  have hℓZ : Prime (ℓ : ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hℓ)
-  have hPmax : (Ideal.span {(ℓ : ℤ)}).IsMaximal :=
-    PrincipalIdealRing.isMaximal_of_irreducible hℓZ.irreducible
-  have hker : RingHom.ker (algebraMap ℤ O) ≤ Ideal.span {(ℓ : ℤ)} := by
-    rw [(RingHom.injective_iff_ker_eq_bot _).mp (algebraMap ℤ O).injective_int]
-    exact bot_le
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have := Int.ideal_span_isMaximal_of_prime ℓ
   obtain ⟨𝔔, h𝔔max, h𝔔⟩ :=
-    Ideal.exists_ideal_over_maximal_of_isIntegral (S := O) (Ideal.span {(ℓ : ℤ)}) hker
+    Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := O) (Ideal.span {(ℓ : ℤ)})
   have hℓ𝔔 : (ℓ : O) ∈ 𝔔 := by
     have h : (ℓ : ℤ) ∈ 𝔔.under ℤ := by
-      rw [h𝔔]; exact Ideal.mem_span_singleton_self _
+      rw [← h𝔔.over]; exact Ideal.mem_span_singleton_self _
     simpa [Ideal.mem_under] using h
   obtain ⟨A, -, h𝔔A⟩ :=
     Ideal.image_subset_nonunits_valuationSubring (A := O.toSubring) 𝔔 h𝔔max.ne_top
