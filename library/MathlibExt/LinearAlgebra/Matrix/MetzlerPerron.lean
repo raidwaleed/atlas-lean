@@ -122,14 +122,11 @@ private theorem diag_add_shift_pos (W : Matrix ι ι ℝ) (i : ι) :
   have h2 : -|W i i| ≤ W i i := neg_abs_le _
   linarith
 
--- The shifted matrix acts on vectors as `W x + c x`.
-private theorem add_smul_one_mulVec [DecidableEq ι] (W : Matrix ι ι ℝ) (c : ℝ) (x : ι → ℝ) :
-    (W + c • (1 : Matrix ι ι ℝ)) *ᵥ x = W *ᵥ x + c • x := by
-  rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-
-private theorem vecMul_add_smul_one [DecidableEq ι] (W : Matrix ι ι ℝ) (c : ℝ) (x : ι → ℝ) :
-    x ᵥ* (W + c • (1 : Matrix ι ι ℝ)) = x ᵥ* W + c • x := by
-  rw [Matrix.vecMul_add, Matrix.vecMul_smul, Matrix.vecMul_one]
+-- If `(W + c • 1) x = s x`, then `W x = (s - c) x`.
+private theorem mulVec_eq_of_add_smul_one [DecidableEq ι] {c s : ℝ} {x : ι → ℝ}
+    (h : (W + c • (1 : Matrix ι ι ℝ)) *ᵥ x = s • x) : W *ᵥ x = (s - c) • x := by
+  rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec] at h
+  rw [sub_smul, ← h, add_sub_cancel_right]
 
 private theorem dotProduct_pos_of_pos [Nonempty ι] {u v : ι → ℝ} (hu : ∀ i, 0 < u i)
     (hv : ∀ i, 0 < v i) : 0 < u ⬝ᵥ v :=
@@ -164,20 +161,13 @@ theorem IsSupportIrreducible.exists_perron [Nonempty ι] (hirr : IsSupportIrredu
     ∃ (r : ℝ) (u v : ι → ℝ), (∀ i, 0 < u i) ∧ (∀ i, 0 < v i) ∧ W *ᵥ v = r • v ∧
       u ᵥ* W = r • u := by
   classical
-  set c : ℝ := 1 + ∑ j, |W j j|
   have hA := hirr.isIrreducible_add_smul_one hW (diag_add_shift_pos W)
   obtain ⟨s, v, -, hv, hAv, -⟩ := hA.perron_frobenius
   obtain ⟨s', u, -, hu, hAu, -⟩ := hA.transpose.perron_frobenius
-  have hWv : W *ᵥ v = (s - c) • v := by
-    rw [add_smul_one_mulVec] at hAv
-    rw [sub_smul, ← hAv]
-    abel
-  have huW : u ᵥ* W = (s' - c) • u := by
-    rw [Matrix.mulVec_transpose, vecMul_add_smul_one] at hAu
-    rw [sub_smul, ← hAu]
-    abel
-  have hss : s - c = s' - c := eigenvalue_eq_of_pos hu hv hWv huW
-  exact ⟨s - c, u, v, hu, hv, hWv, hss ▸ huW⟩
+  have hWv := mulVec_eq_of_add_smul_one hAv
+  rw [Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_one] at hAu
+  have huW := (Matrix.mulVec_transpose W u).symm.trans (mulVec_eq_of_add_smul_one hAu)
+  exact ⟨_, u, v, hu, hv, hWv, eigenvalue_eq_of_pos hu hv hWv huW ▸ huW⟩
 
 /-- **The Perron eigenspace is a line.** Let `W` be a real square matrix on a finite index type
 whose off-diagonal entries are nonnegative and whose off-diagonal support is strongly connected,
@@ -188,52 +178,30 @@ theorem IsSupportIrreducible.eq_smul_of_mulVec_eq_smul (hirr : IsSupportIrreduci
     (hWv : W *ᵥ v = r • v) {x : ι → ℝ} (hx : W *ᵥ x = r • x) : ∃ a : ℝ, x = a • v := by
   classical
   rcases isEmpty_or_nonempty ι with hι | hι
-  · exact ⟨0, funext fun i => (IsEmpty.false i).elim⟩
+  · exact ⟨0, Subsingleton.elim _ _⟩
   obtain ⟨k, -, hk⟩ := Finset.exists_min_image Finset.univ (fun i => x i / v i)
     Finset.univ_nonempty
-  set a := x k / v k
-  set y : ι → ℝ := x - a • v
-  have hy0 : ∀ i, 0 ≤ y i := by
-    intro i
-    have h := hk i (Finset.mem_univ i)
-    have hvi := hv i
-    simp only [y, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    have : a * v i ≤ x i := by
-      have := (le_div_iff₀ hvi).1 h
-      linarith
-    linarith
-  have hyk : y k = 0 := by
-    simp only [y, a, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    field_simp [(hv k).ne']
-    ring
-  set c : ℝ := 1 + ∑ j, |W j j|
+  refine ⟨x k / v k, sub_eq_zero.1 ?_⟩
+  set y : ι → ℝ := x - (x k / v k) • v with hy
+  have hy0 (i) : 0 ≤ y i := sub_nonneg.2 ((le_div_iff₀ (hv i)).1 (hk i (Finset.mem_univ i)))
+  have hyk : y k = 0 := sub_eq_zero.2 (div_mul_cancel₀ _ (hv k).ne').symm
   have hA := hirr.isIrreducible_add_smul_one hW (diag_add_shift_pos W)
-  set A := W + c • (1 : Matrix ι ι ℝ)
-  have hWy : W *ᵥ y = r • y := by
-    simp only [y, Matrix.mulVec_sub, Matrix.mulVec_smul, hx, hWv, smul_sub, smul_comm r a]
+  set c : ℝ := 1 + ∑ j, |W j j|
+  set A := W + c • (1 : Matrix ι ι ℝ) with hAdef
   have hAy : A *ᵥ y = (r + c) • y := by
-    rw [add_smul_one_mulVec, hWy]
-    exact (add_smul _ _ _).symm
-  have hpow : ∀ n : ℕ, (A ^ n) *ᵥ y = (r + c) ^ n • y := by
-    intro n
+    rw [hAdef, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hy, Matrix.mulVec_sub,
+      Matrix.mulVec_smul, hx, hWv, smul_comm _ r, ← smul_sub, ← add_smul]
+  have hpow (n : ℕ) : (A ^ n) *ᵥ y = (r + c) ^ n • y := by
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, hAy, Matrix.mulVec_smul, ih, smul_smul, pow_succ,
-        mul_comm]
-  refine ⟨a, ?_⟩
-  have hyz : y = 0 := by
-    funext j
-    obtain ⟨n, -, hn⟩ := (Matrix.isIrreducible_iff_exists_pow_pos hA.nonneg).1 hA k j
-    have hsum : ∑ l, (A ^ n) k l * y l = 0 := by
-      have := congrFun (hpow n) k
-      simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, hyk, mul_zero] at this
-      exact this
-    have hterm := (Finset.sum_eq_zero_iff_of_nonneg (fun l _ =>
-      mul_nonneg (Matrix.pow_apply_nonneg hA.nonneg n k l) (hy0 l))).1 hsum j (Finset.mem_univ j)
-    exact (mul_eq_zero.1 hterm).resolve_left hn.ne'
-  have := congrArg (· + a • v) hyz
-  simpa [y] using this
+      rw [pow_succ, ← Matrix.mulVec_mulVec, hAy, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
+  funext j
+  obtain ⟨n, -, hn⟩ := (Matrix.isIrreducible_iff_exists_pow_pos hA.nonneg).1 hA k j
+  have hsum : ∑ l, (A ^ n) k l * y l = 0 := (congrFun (hpow n) k).trans (by simp [hyk])
+  exact (mul_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun l _ =>
+    mul_nonneg (Matrix.pow_apply_nonneg hA.nonneg n k l) (hy0 l)).1 hsum j
+      (Finset.mem_univ j))).resolve_left hn.ne'
 
 /-- **The Perron root is algebraically simple.** Let `W` be a real square matrix on a nonempty
 finite index type whose off-diagonal entries are nonnegative and whose off-diagonal support is
@@ -244,41 +212,30 @@ theorem IsSupportIrreducible.rootMultiplicity_charpoly_eq_one [DecidableEq ι] [
     (hu : ∀ i, 0 < u i) (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = r • v) (huW : u ᵥ* W = r • u) :
     W.charpoly.rootMultiplicity r = 1 := by
   set f : Module.End ℝ (ι → ℝ) := Matrix.toLin' W
-  have hf : ∀ x, (f - r • 1) x = W *ᵥ x - r • x := fun x => by
-    simp [f, Matrix.toLin'_apply]
-  have hv0 : v ≠ 0 := fun h => by
-    obtain ⟨i⟩ := ‹Nonempty ι›
-    have := hv i
-    simp [h] at this
-  have huv := dotProduct_pos_of_pos hu hv
-  have hle : f.maxGenEigenspace r ≤ Submodule.span ℝ {v} := by
-    intro x hx
-    obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace f r x).1 hx
-    clear hx
-    induction k generalizing x with
-    | zero => simp_all
-    | succ k ih =>
-      have hk' : ((f - r • 1) ^ k) ((f - r • 1) x) = 0 := by
-        rw [← mul_apply_eq_comp, ← pow_succ]
-        exact hk
-      obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 (ih hk')
-      have hdot : u ⬝ᵥ (f - r • 1) x = 0 := by
-        rw [hf, dotProduct_sub, Matrix.dotProduct_mulVec, huW, smul_dotProduct,
-          dotProduct_smul, sub_self]
-      rw [← ha, dotProduct_smul, smul_eq_mul] at hdot
-      have ha0 : a = 0 := (mul_eq_zero.1 hdot).resolve_right huv.ne'
-      have hx' : W *ᵥ x = r • x := by
-        have := ha.symm
-        rw [ha0, zero_smul, hf, sub_eq_zero] at this
-        exact this
-      obtain ⟨b, hb⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv hx'
-      exact Submodule.mem_span_singleton.2 ⟨b, hb.symm⟩
-  have hge : Submodule.span ℝ {v} ≤ f.maxGenEigenspace r := by
-    rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
-      Module.End.mem_maxGenEigenspace]
-    exact ⟨1, by rw [pow_one, hf, hWv, sub_self]⟩
-  rw [← Matrix.charpoly_toLin', ← LinearMap.finrank_maxGenEigenspace_eq,
-    le_antisymm hle hge, finrank_span_singleton hv0]
+  have hf (x) : (f - r • 1) x = W *ᵥ x - r • x := by simp [f, Matrix.toLin'_apply]
+  have hv0 : v ≠ 0 := fun h => (hv (Classical.arbitrary ι)).ne' (congrFun h _)
+  have hE : f.maxGenEigenspace r = Submodule.span ℝ {v} := by
+    refine le_antisymm (fun x hx => ?_) ?_
+    · obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace f r x).1 hx
+      clear hx
+      induction k generalizing x with
+      | zero => simp_all
+      | succ k ih =>
+        rw [pow_succ, mul_apply_eq_comp] at hk
+        obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 (ih _ hk)
+        -- `u` annihilates the range of `W - r`
+        have hdot : a * (u ⬝ᵥ v) = 0 := by
+          rw [← smul_eq_mul, ← dotProduct_smul, ha, hf, dotProduct_sub, Matrix.dotProduct_mulVec,
+            huW, smul_dotProduct, dotProduct_smul, sub_self]
+        rw [(mul_eq_zero.1 hdot).resolve_right (dotProduct_pos_of_pos hu hv).ne', zero_smul, hf,
+          eq_comm, sub_eq_zero] at ha
+        obtain ⟨b, hb⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv ha
+        exact Submodule.mem_span_singleton.2 ⟨b, hb.symm⟩
+    · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
+        Module.End.mem_maxGenEigenspace]
+      exact ⟨1, by rw [pow_one, hf, hWv, sub_self]⟩
+  rw [← Matrix.charpoly_toLin', ← LinearMap.finrank_maxGenEigenspace_eq, hE,
+    finrank_span_singleton hv0]
 
 /-! ### Dominance -/
 
@@ -289,6 +246,14 @@ private theorem mem_spectrum_iff_det [DecidableEq ι] {A : Matrix ι ι ℝ} {μ
   rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
     Algebra.algebraMap_eq_smul_one]
   rfl
+
+-- Membership in the complex spectrum of a real matrix, as the existence of a nonzero complex
+-- eigenvector.
+private theorem mem_spectrum_iff_exists [DecidableEq ι] {A : Matrix ι ι ℝ} {μ : ℂ} :
+    μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)) ↔
+      ∃ z : ι → ℂ, z ≠ 0 ∧ A.map Complex.ofReal *ᵥ z = μ • z := by
+  rw [mem_spectrum_iff_det, ← Matrix.exists_mulVec_eq_zero_iff]
+  simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero, eq_comm]
 
 /-- **The Perron root is dominant.** Let `W` be a real square matrix on a finite index type whose
 off-diagonal entries are nonnegative and whose off-diagonal support is strongly connected, and
@@ -301,46 +266,32 @@ theorem IsSupportIrreducible.re_lt_of_mem_spectrum [DecidableEq ι]
     (hne : μ ≠ r) : μ.re < r := by
   rcases isEmpty_or_nonempty ι with hι | hι
   · exact absurd hμ (by simp [spectrum.of_subsingleton])
-  set c : ℝ := 1 + ∑ j, |W j j|
   have hA := hirr.isIrreducible_add_smul_one hW (diag_add_shift_pos W)
+  set c : ℝ := 1 + ∑ j, |W j j|
   obtain ⟨s, w, hs, hw, hAw, hbound⟩ := hA.perron_frobenius
-  have hWw : W *ᵥ w = (s - c) • w := by
-    rw [add_smul_one_mulVec] at hAw
-    rw [sub_smul, ← hAw]
-    abel
-  have hsr : s - c = r := eigenvalue_eq_of_pos hu hw hWw huW
-  have hdet : ((μ + c) • (1 : Matrix ι ι ℂ) -
-      (W + c • (1 : Matrix ι ι ℝ)).map Complex.ofReal).det = 0 := by
+  have hsr : s - c = r := eigenvalue_eq_of_pos hu hw (mulVec_eq_of_add_smul_one hAw) huW
+  have hn := hbound (μ + c) (by
     rw [mem_spectrum_iff_det] at hμ
     convert hμ using 2
     ext i j
-    by_cases h : i = j <;> simp [h, add_smul]
-  have hn := hbound _ hdet
-  have hsq : ‖μ + c‖ ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
+    by_cases h : i = j <;> simp [h, add_smul])
+  have hsq := pow_le_pow_left₀ (norm_nonneg _) hn 2
   rw [Complex.sq_norm, Complex.normSq_apply] at hsq
   simp only [Complex.add_re, Complex.ofReal_re, Complex.add_im, Complex.ofReal_im,
     add_zero] at hsq
-  by_contra hle
-  push Not at hle
-  have him : μ.im = 0 := by nlinarith [sq_nonneg μ.im]
-  have hre : μ.re = r := by nlinarith
-  exact hne (Complex.ext (by simpa using hre) (by simpa using him))
+  by_contra! hle
+  exact hne (Complex.ext (by simp only [Complex.ofReal_re]; nlinarith [sq_nonneg μ.im])
+    (by simp only [Complex.ofReal_im]; nlinarith [sq_nonneg μ.im]))
 
 /-- **An eigenvalue with a real eigenvector lies in the complex spectrum.** Let `W` be a real
 square matrix on a finite index type. If `v ≠ 0` and `W v = r v`, then `r` lies in the complex
 spectrum of `W` (the spectrum of its complexification). -/
 theorem mem_spectrum_of_mulVec_eq_smul [DecidableEq ι] {r : ℝ} {v : ι → ℝ} (hv : v ≠ 0)
     (hWv : W *ᵥ v = r • v) : (r : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) := by
-  rw [mem_spectrum_iff_det, ← Matrix.exists_mulVec_eq_zero_iff]
-  refine ⟨fun i => (v i : ℂ), fun h => hv (funext fun i => ?_), ?_⟩
-  · have := congrFun h i
-    simpa using this
-  · have hmap : W.map Complex.ofReal *ᵥ (fun i => (v i : ℂ)) = fun i => ((W *ᵥ v) i : ℂ) := by
-      funext i
-      simp [Matrix.mulVec, dotProduct]
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hmap, hWv]
-    funext i
-    simp
+  refine mem_spectrum_iff_exists.2 ⟨fun i => (v i : ℂ), fun h => hv (funext fun i => ?_), ?_⟩
+  · simpa using congrFun h i
+  · funext i
+    exact (Complex.ofRealHom.map_mulVec W v i).symm.trans (by simp [hWv])
 
 -- Complex eigenvectors for the Perron root are complex multiples of `v`.
 private theorem IsSupportIrreducible.eq_smul_of_mulVec_eq_smul_complex
@@ -348,24 +299,14 @@ private theorem IsSupportIrreducible.eq_smul_of_mulVec_eq_smul_complex
     (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = r • v) {z : ι → ℂ}
     (hz : W.map Complex.ofReal *ᵥ z = (r : ℂ) • z) :
     ∃ a : ℂ, z = a • fun i => (v i : ℂ) := by
-  classical
-  have hre : W *ᵥ (fun i => (z i).re) = r • fun i => (z i).re := by
-    funext i
-    have := congrArg Complex.re (congrFun hz i)
-    simpa [Matrix.mulVec, dotProduct, Complex.re_sum] using this
-  have him : W *ᵥ (fun i => (z i).im) = r • fun i => (z i).im := by
-    funext i
-    have := congrArg Complex.im (congrFun hz i)
-    simpa [Matrix.mulVec, dotProduct, Complex.im_sum] using this
-  obtain ⟨a, ha⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv hre
-  obtain ⟨b, hb⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv him
-  refine ⟨⟨a, b⟩, funext fun i => Complex.ext ?_ ?_⟩
-  · have := congrFun ha i
-    simp only [Pi.smul_apply, smul_eq_mul] at this
-    simp [this]
-  · have := congrFun hb i
-    simp only [Pi.smul_apply, smul_eq_mul] at this
-    simp [this]
+  obtain ⟨a, ha⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv (x := fun i => (z i).re)
+    (funext fun i => by
+      simpa [Matrix.mulVec, dotProduct, Complex.re_sum] using congrArg Complex.re (congrFun hz i))
+  obtain ⟨b, hb⟩ := hirr.eq_smul_of_mulVec_eq_smul hW hv hWv (x := fun i => (z i).im)
+    (funext fun i => by
+      simpa [Matrix.mulVec, dotProduct, Complex.im_sum] using congrArg Complex.im (congrFun hz i))
+  exact ⟨⟨a, b⟩, funext fun i => Complex.ext (by simpa using congrFun ha i)
+    (by simpa using congrFun hb i)⟩
 
 /-- **Deflating the Perron root gives a Hurwitz matrix.** Let `W` be a real square matrix on a
 nonempty finite index type whose off-diagonal entries are nonnegative and whose off-diagonal
@@ -377,76 +318,51 @@ theorem IsSupportIrreducible.isHurwitz_sub [DecidableEq ι] [Nonempty ι]
     (hu : ∀ i, 0 < u i) (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = r • v) (huW : u ᵥ* W = r • u) :
     (W - r • (1 : Matrix ι ι ℝ) - (u ⬝ᵥ v)⁻¹ • Matrix.vecMulVec v u).IsHurwitz := by
   intro μ hμ
-  by_contra hre
-  push Not at hre
-  set M := W - r • (1 : Matrix ι ι ℝ) - (u ⬝ᵥ v)⁻¹ • Matrix.vecMulVec v u
-  rw [mem_spectrum_iff_det, ← Matrix.exists_mulVec_eq_zero_iff] at hμ
-  obtain ⟨z, hz0, hz⟩ := hμ
-  set uc : ι → ℂ := fun i => (u i : ℂ)
+  by_contra! hre
+  have huv := (dotProduct_pos_of_pos hu hv).ne'
+  set M := W - r • (1 : Matrix ι ι ℝ) - (u ⬝ᵥ v)⁻¹ • Matrix.vecMulVec v u with hM
+  obtain ⟨z, hz0, hz⟩ := mem_spectrum_iff_exists.1 hμ
+  set uc : ι → ℂ := fun i => (u i : ℂ) with huc
   set vc : ι → ℂ := fun i => (v i : ℂ)
-  set Wc := W.map Complex.ofReal
-  have huv := dotProduct_pos_of_pos hu hv
-  have hMz : M.map Complex.ofReal *ᵥ z = μ • z := by
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at hz
-    exact hz.symm
-  have hMc : M.map Complex.ofReal =
-      Wc - (r : ℂ) • (1 : Matrix ι ι ℂ) - (((u ⬝ᵥ v)⁻¹ : ℝ) : ℂ) • Matrix.vecMulVec vc uc := by
-    ext i j
-    by_cases h : i = j <;> simp [M, Wc, uc, vc, h, Matrix.vecMulVec_apply]
-  have hexp : M.map Complex.ofReal *ᵥ z =
-      Wc *ᵥ z - (r : ℂ) • z - (((u ⬝ᵥ v)⁻¹ : ℝ) : ℂ) • ((uc ⬝ᵥ z) • vc) := by
-    rw [hMc, Matrix.sub_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
-      Matrix.smul_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
-  have hWcz : uc ⬝ᵥ (Wc *ᵥ z) = (r : ℂ) * (uc ⬝ᵥ z) := by
-    rw [Matrix.dotProduct_mulVec]
-    have : uc ᵥ* Wc = (r : ℂ) • uc := by
-      funext j
-      have := congrFun huW j
-      simp only [Matrix.vecMul, dotProduct, Pi.smul_apply, smul_eq_mul] at this
-      simp only [uc, Wc, Matrix.vecMul, dotProduct, Matrix.map_apply, Pi.smul_apply,
-        smul_eq_mul]
-      exact_mod_cast this
-    rw [this, smul_dotProduct, smul_eq_mul]
-  have hucvc : uc ⬝ᵥ vc = ((u ⬝ᵥ v : ℝ) : ℂ) := by
-    simp [uc, vc, dotProduct]
+  -- `u` is a left eigenvector of `M` for `-1`, so `u ⬝ᵥ z = 0`
+  have huM : u ᵥ* M = (-1 : ℝ) • u := by
+    rw [hM, Matrix.vecMul_sub, Matrix.vecMul_sub, Matrix.vecMul_smul, Matrix.vecMul_smul,
+      Matrix.vecMul_one, huW, sub_self, Matrix.vecMul_vecMulVec, smul_smul, inv_mul_cancel₀ huv,
+      one_smul, zero_sub, neg_one_smul]
   have huz : uc ⬝ᵥ z = 0 := by
-    have h1 : uc ⬝ᵥ (M.map Complex.ofReal *ᵥ z) = uc ⬝ᵥ (μ • z) := by rw [hMz]
-    rw [hexp, dotProduct_sub, dotProduct_sub, hWcz] at h1
-    simp only [dotProduct_smul, smul_eq_mul, hucvc] at h1
-    have hne : ((u ⬝ᵥ v : ℝ) : ℂ) ≠ 0 := by exact_mod_cast huv.ne'
-    have h2 : (μ + 1) * (uc ⬝ᵥ z) = 0 := by
-      have : (((u ⬝ᵥ v)⁻¹ : ℝ) : ℂ) * ((u ⬝ᵥ v : ℝ) : ℂ) = 1 := by
-        rw [← Complex.ofReal_mul, inv_mul_cancel₀ huv.ne', Complex.ofReal_one]
-      linear_combination (-1 : ℂ) * h1 - (uc ⬝ᵥ z) * this
-    have hμ1 : μ + 1 ≠ 0 := by
-      intro h
-      have := congrArg Complex.re h
-      simp at this
-      linarith
-    exact (mul_eq_zero.1 h2).resolve_left hμ1
-  have hWz : Wc *ᵥ z = ((r : ℂ) + μ) • z := by
-    rw [hexp, huz, zero_smul, smul_zero, sub_zero] at hMz
-    rw [add_smul, ← hMz]
-    abel
-  have hspec : (r : ℂ) + μ ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) := by
-    rw [mem_spectrum_iff_det, ← Matrix.exists_mulVec_eq_zero_iff]
-    refine ⟨z, hz0, ?_⟩
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hWz, sub_self]
+    have h1 : uc ᵥ* M.map Complex.ofReal = (-1 : ℂ) • uc := by
+      funext i
+      exact (Complex.ofRealHom.map_vecMul M u i).symm.trans (by simp [huM, huc])
+    have h2 := congrArg (uc ⬝ᵥ ·) hz
+    simp only [Matrix.dotProduct_mulVec, h1, smul_dotProduct, dotProduct_smul, smul_eq_mul] at h2
+    refine (mul_eq_zero.1 (by linear_combination -h2 : (μ + 1) * (uc ⬝ᵥ z) = 0)).resolve_left ?_
+    intro h
+    have := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at this
+    linarith
+  have hWz : W.map Complex.ofReal *ᵥ z = ((r : ℂ) + μ) • z := by
+    have h : W.map Complex.ofReal = M.map Complex.ofReal + (r : ℂ) • (1 : Matrix ι ι ℂ) +
+        (((u ⬝ᵥ v)⁻¹ : ℝ) : ℂ) • Matrix.vecMulVec vc uc := by
+      ext i j
+      simp only [M, uc, vc, Matrix.map_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
+        Matrix.vecMulVec_apply, Matrix.one_apply, smul_eq_mul]
+      split_ifs <;> push_cast <;> ring
+    rw [h, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec,
+      Matrix.one_mulVec, Matrix.vecMulVec_mulVec, huz, MulOpposite.op_zero, zero_smul, smul_zero,
+      add_zero, hz, add_smul, add_comm]
   have hμ0 : μ = 0 := by
     by_contra hμ0
-    have hne : (r : ℂ) + μ ≠ r := fun h => hμ0 (by simpa using h)
-    have := hirr.re_lt_of_mem_spectrum hW hu huW hspec hne
-    simp at this
+    have := hirr.re_lt_of_mem_spectrum hW hu huW (mem_spectrum_iff_exists.2 ⟨z, hz0, hWz⟩)
+      (by simpa using hμ0)
+    simp only [Complex.add_re, Complex.ofReal_re] at this
     linarith
   rw [hμ0, add_zero] at hWz
-  obtain ⟨a, ha⟩ := hirr.eq_smul_of_mulVec_eq_smul_complex hW hv hWv hWz
-  have ha0 : a = 0 := by
-    rw [ha, dotProduct_smul, smul_eq_mul] at huz
-    have hne : uc ⬝ᵥ vc ≠ 0 := by
-      rw [hucvc]
-      exact_mod_cast huv.ne'
-    exact (mul_eq_zero.1 huz).resolve_right hne
-  exact hz0 (by rw [ha, ha0, zero_smul])
+  obtain ⟨a, rfl⟩ := hirr.eq_smul_of_mulVec_eq_smul_complex hW hv hWv hWz
+  have hne : uc ⬝ᵥ vc ≠ 0 := by
+    rw [show uc ⬝ᵥ vc = ((u ⬝ᵥ v : ℝ) : ℂ) by simp [uc, vc, dotProduct]]
+    exact_mod_cast huv
+  rw [dotProduct_smul, smul_eq_mul] at huz
+  exact hz0 (by rw [(mul_eq_zero.1 huz).resolve_right hne, zero_smul])
 
 /-! ### The linear system `x' = W x` -/
 
@@ -521,6 +437,26 @@ theorem IsSupportIrreducible.tendsto_exp_neg_mul_smul [Nonempty ι]
   have := hy0.add_const (κ • v)
   simpa [y] using this
 
+-- Let `W` be Metzler with irreducible support, let `v` have positive entries with `W v = r v`, and
+-- let `x' = W x` on `[0, ∞)` with `x(0)` nonnegative and nonzero. Then for some `κ > 0`,
+-- `e^{-r t} x(t) → κ v` and `e^{-r t} ∑ᵢ xᵢ(t) → κ ∑ᵢ vᵢ`, where `∑ᵢ vᵢ > 0`.
+private theorem IsSupportIrreducible.exists_tendsto_exp_neg_mul_smul [Nonempty ι]
+    (hirr : IsSupportIrreducible W) (hW : ∀ i j, i ≠ j → 0 ≤ W i j) {r : ℝ} {v : ι → ℝ}
+    (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = r • v) {x : ℝ → ι → ℝ}
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (W *ᵥ x t) t) (hx0 : ∀ i, 0 ≤ x 0 i) (hx0' : x 0 ≠ 0) :
+    ∃ κ, 0 < κ ∧ Tendsto (fun t => Real.exp (-(r * t)) • x t) atTop (𝓝 (κ • v)) ∧
+      Tendsto (fun t => Real.exp (-(r * t)) * ∑ i, x t i) atTop (𝓝 (κ * ∑ i, v i)) ∧
+      0 < ∑ i, v i := by
+  obtain ⟨r', u, v', hu, hv', hWv', huW⟩ := hirr.exists_perron hW
+  obtain rfl : r = r' := eigenvalue_eq_of_pos hu hv hWv huW
+  have hlim := hirr.tendsto_exp_neg_mul_smul hW hu hv hWv huW hx
+  obtain ⟨i, hi⟩ := Function.ne_iff.1 hx0'
+  refine ⟨_, div_pos (Finset.sum_pos' (fun j _ => mul_nonneg (hu j).le (hx0 j)) ⟨i,
+    Finset.mem_univ _, mul_pos (hu i) ((hx0 i).lt_of_ne' hi)⟩) (dotProduct_pos_of_pos hu hv),
+    hlim, ?_, Finset.sum_pos (fun i _ => hv i) Finset.univ_nonempty⟩
+  simp only [Finset.mul_sum]
+  exact tendsto_finsetSum _ fun i _ => (tendsto_pi_nhds.1 hlim) i
+
 /-- **The composition settles on the Perron vector.** Let `W` be a real square matrix on a
 nonempty finite index type whose off-diagonal entries are nonnegative and whose off-diagonal
 support is strongly connected, and let `v` have positive entries with `W v = r v`. Then every
@@ -531,41 +467,12 @@ theorem IsSupportIrreducible.tendsto_normalize [Nonempty ι] (hirr : IsSupportIr
     (hWv : W *ᵥ v = r • v) {x : ℝ → ι → ℝ} (hx : ∀ t, 0 ≤ t → HasDerivAt x (W *ᵥ x t) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx0' : x 0 ≠ 0) :
     Tendsto (fun t => (∑ i, x t i)⁻¹ • x t) atTop (𝓝 ((∑ i, v i)⁻¹ • v)) := by
-  classical
-  obtain ⟨r', u, v', hu, hv', hWv', huW⟩ := hirr.exists_perron hW
-  have hr : r = r' := eigenvalue_eq_of_pos hu hv hWv huW
-  subst hr
-  have hlim := hirr.tendsto_exp_neg_mul_smul hW hu hv hWv huW hx
-  set κ := (u ⬝ᵥ x 0) / (u ⬝ᵥ v)
-  have huv := dotProduct_pos_of_pos hu hv
-  have hux : 0 < u ⬝ᵥ x 0 := by
-    obtain ⟨i, hi⟩ : ∃ i, x 0 i ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hx0' (funext h)
-    exact Finset.sum_pos' (fun j _ => mul_nonneg (hu j).le (hx0 j))
-      ⟨i, Finset.mem_univ _, mul_pos (hu i) (lt_of_le_of_ne (hx0 i) (Ne.symm hi))⟩
-  have hκ : 0 < κ := div_pos hux huv
-  have hsv : 0 < ∑ i, v i := Finset.sum_pos (fun i _ => hv i) Finset.univ_nonempty
-  have hsum : Tendsto (fun t => ∑ i, (Real.exp (-(r * t)) • x t) i) atTop
-      (𝓝 (∑ i, (κ • v) i)) :=
-    tendsto_finsetSum _ fun i _ => (tendsto_pi_nhds.1 hlim) i
-  have hne : ∑ i, (κ • v) i ≠ 0 := by
-    simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-    exact (mul_pos hκ hsv).ne'
-  have hmain := (hsum.inv₀ hne).smul hlim
-  have hlimit : (∑ i, (κ • v) i)⁻¹ • (κ • v) = (∑ i, v i)⁻¹ • v := by
-    simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, smul_smul]
-    congr 1
-    field_simp
-  rw [hlimit] at hmain
+  obtain ⟨κ, hκ, hlim, hsum, hsv⟩ :=
+    hirr.exists_tendsto_exp_neg_mul_smul hW hv hWv hx hx0 hx0'
+  have hmain := (hsum.inv₀ (mul_pos hκ hsv).ne').smul hlim
+  rw [smul_smul, mul_inv, mul_right_comm, inv_mul_cancel₀ hκ.ne', one_mul] at hmain
   refine hmain.congr fun t => ?_
-  have he := (Real.exp_pos (-(r * t))).ne'
-  simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, smul_smul]
-  rcases eq_or_ne (∑ i, x t i) 0 with h | h
-  · simp [h]
-  · congr 1
-    field_simp
+  rw [smul_smul, mul_inv, mul_right_comm, inv_mul_cancel₀ (Real.exp_pos _).ne', one_mul]
 
 /-- **Long-run growth rate.** Let `W` be a real square matrix on a nonempty finite index type
 whose off-diagonal entries are nonnegative and whose off-diagonal support is strongly connected,
@@ -577,41 +484,16 @@ theorem IsSupportIrreducible.tendsto_log_sum_div [Nonempty ι] (hirr : IsSupport
     (hWv : W *ᵥ v = r • v) {x : ℝ → ι → ℝ} (hx : ∀ t, 0 ≤ t → HasDerivAt x (W *ᵥ x t) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx0' : x 0 ≠ 0) :
     Tendsto (fun t => Real.log (∑ i, x t i) / t) atTop (𝓝 r) := by
-  classical
-  obtain ⟨r', u, v', hu, hv', hWv', huW⟩ := hirr.exists_perron hW
-  have hr : r = r' := eigenvalue_eq_of_pos hu hv hWv huW
-  subst hr
-  have hlim := hirr.tendsto_exp_neg_mul_smul hW hu hv hWv huW hx
-  set κ := (u ⬝ᵥ x 0) / (u ⬝ᵥ v)
-  have huv := dotProduct_pos_of_pos hu hv
-  have hux : 0 < u ⬝ᵥ x 0 := by
-    obtain ⟨i, hi⟩ : ∃ i, x 0 i ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hx0' (funext h)
-    exact Finset.sum_pos' (fun j _ => mul_nonneg (hu j).le (hx0 j))
-      ⟨i, Finset.mem_univ _, mul_pos (hu i) (lt_of_le_of_ne (hx0 i) (Ne.symm hi))⟩
-  have hκ : 0 < κ := div_pos hux huv
-  have hsv : 0 < ∑ i, v i := Finset.sum_pos (fun i _ => hv i) Finset.univ_nonempty
-  set S : ℝ → ℝ := fun t => ∑ i, (Real.exp (-(r * t)) • x t) i
-  have hS : Tendsto S atTop (𝓝 (κ * ∑ i, v i)) := by
-    have := tendsto_finsetSum (s := Finset.univ) (fun i _ => (tendsto_pi_nhds.1 hlim) i)
-    simpa [S, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum] using this
-  have hpos : 0 < κ * ∑ i, v i := mul_pos hκ hsv
-  have hlog : Tendsto (fun t => Real.log (S t) / t) atTop (𝓝 0) :=
-    ((Real.continuousAt_log hpos.ne').tendsto.comp hS).div_atTop tendsto_id
-  have hev : ∀ᶠ t in atTop, Real.log (∑ i, x t i) / t = r + Real.log (S t) / t := by
-    filter_upwards [hS.eventually (lt_mem_nhds hpos), eventually_gt_atTop 0] with t hSt ht
-    have hSx : S t = Real.exp (-(r * t)) * ∑ i, x t i := by
-      simp [S, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-    have hxpos : 0 < ∑ i, x t i := by
-      rw [hSx] at hSt
-      exact pos_of_mul_pos_right hSt (Real.exp_pos _).le
-    rw [hSx, Real.log_mul (Real.exp_pos _).ne' hxpos.ne', Real.log_exp]
-    field_simp
-    ring
-  have := hlog.const_add r
+  obtain ⟨κ, hκ, -, hS, hsv⟩ := hirr.exists_tendsto_exp_neg_mul_smul hW hv hWv hx hx0 hx0'
+  have hpos := mul_pos hκ hsv
+  have := (((Real.continuousAt_log hpos.ne').tendsto.comp hS).div_atTop tendsto_id).const_add r
   rw [add_zero] at this
-  exact this.congr' (hev.mono fun t ht => ht.symm)
+  refine this.congr' ?_
+  filter_upwards [hS.eventually (lt_mem_nhds hpos), eventually_gt_atTop 0] with t hSt ht
+  have hxpos := pos_of_mul_pos_right hSt (Real.exp_pos _).le
+  simp only [Function.comp_apply, id_eq]
+  rw [Real.log_mul (Real.exp_pos _).ne' hxpos.ne', Real.log_exp]
+  field_simp
+  ring
 
 end MetaMathlibExt.Matrix
