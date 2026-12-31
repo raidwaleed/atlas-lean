@@ -10,7 +10,7 @@ $$
 L_f V(x) + L_g V(x) u + c_3 V(x) - \delta \le 0, \qquad L_f B(x) + L_g B(x) u - \alpha(h(x)) \le 0.
 $$
 
-Suppose that $f$, $g$, the gradients of $B$ and $V$, and $H$ and $F$ are locally Lipschitz, and that $L_g B(x) \ne 0$ for all $x \in \operatorname{Int}(C)$. Then $u^\ast(x)$ is locally Lipschitz continuous on $\operatorname{Int}(C)$, and it has a closed-form expression.
+Suppose that $f$, $g$, the gradients of $B$ and $V$, $H$ and $F$, and $\alpha$ are locally Lipschitz, and that $L_g B(x) \ne 0$ for all $x \in \operatorname{Int}(C)$. Then $u^\ast(x)$ is locally Lipschitz continuous on $\operatorname{Int}(C)$, and it has a closed-form expression.
 
 ## Depends on
 
