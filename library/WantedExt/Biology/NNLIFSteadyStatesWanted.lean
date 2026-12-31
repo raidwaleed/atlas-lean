@@ -233,6 +233,9 @@ derivative and `v ∂φ/∂v` grow at most algebraically in `v` on its interior.
 functions "growing algebraically in `v`" against which a weak solution fast decaying at `-∞` is
 required to satisfy the weak formulation; the bounded tests
 `NNLIFBlowUpWanted.IsAdmissibleTest` form a subclass of the tests in the source's Definition 2.1.
+These bounded tests are the case of degree zero here: with `k = 0` each of the four bounds is the
+constant `C`, and everything else agrees. This compares the two Lean definitions, not the wider
+tests of the source.
 
 Source: Cáceres, Carrillo and Perthame (2011), Section 2, the paragraph defining weak solutions
 fast decaying at `-∞`. -/
