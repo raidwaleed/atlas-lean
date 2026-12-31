@@ -92,27 +92,9 @@ private theorem hasProd_distinctFactor (l : ℕ) :
       Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
     refine Finset.sum_congr rfl fun p _ => ?_
     simp only [Finsupp.prod, Multiset.toFinsupp_support]
-    have h : ((∀ i ∈ p.parts, l + 1 ≤ i) ∧ p.parts.Nodup) ↔
-        (∀ i ∈ p.parts, l < i ∧ p.parts.toFinsupp i = 1) := by
-      simp only [Multiset.nodup_iff_count_le_one, Multiset.toFinsupp_apply]
-      constructor
-      · rintro ⟨hmin, hc⟩ i hi
-        exact ⟨by have := hmin i hi; omega,
-          le_antisymm (hc i) (Multiset.one_le_count_iff_mem.mpr hi)⟩
-      · intro h
-        refine ⟨fun i hi => by have := (h i hi).1; omega, fun i => ?_⟩
-        by_cases hi : i ∈ p.parts
-        · simp [(h i hi).2]
-        · simp [Multiset.count_eq_zero.mpr hi]
-    simp only [h]
-    by_cases hp : ∀ i ∈ p.parts, l < i ∧ p.parts.toFinsupp i = 1
-    · rw [ite_eq_left hp]
-      exact (prod_eq_one fun i hi => ite_eq_left (hp i (Multiset.mem_toFinset.mp hi))).symm
-    · rw [ite_eq_right hp]
-      push Not at hp
-      obtain ⟨i, hi, hbad⟩ := hp
-      exact (prod_eq_zero (Multiset.mem_toFinset.mpr hi)
-        (ite_eq_right fun hmem => hbad hmem.1 hmem.2)).symm
+    rw [Finset.prod_boole]
+    simp only [Multiset.mem_toFinset, Multiset.toFinsupp_apply, Multiset.nodup_iff_count_eq_one,
+      Nat.succ_le_iff, forall_and]
 
 private theorem restrictedFactor_mul (l i : ℕ) (hl : 1 ≤ l) :
     restrictedFactor l i * subFactor (fun j => l < j + 1) i * subFactor (· = 0) i =
@@ -121,62 +103,25 @@ private theorem restrictedFactor_mul (l i : ℕ) (hl : 1 ≤ l) :
     simpa only [pow_mul] using
       tsum_pow_mul_one_sub_of_constantCoeff_eq_zero
         (show constantCoeff ((X : ℤ⟦X⟧) ^ (i + 1)) = 0 by simp)
-  obtain rfl | hi := eq_or_ne i 0
-  · have hle : ¬ l < 1 := by omega
-    have hlt : ¬ 2 * l < 1 := by omega
-    simpa [restrictedFactor, subFactor, hle, hlt] using geom
-  by_cases hs : l < i + 1
-  · by_cases he : Even (i + 1) ∧ 2 * l < i + 1
-    · have hn : ¬ (¬ (2 ≤ i + 1 ∧ i + 1 ≤ l) ∧ (Even (i + 1) → i + 1 ≤ 2 * l)) :=
-        fun h => (Nat.not_le.mpr he.2) (h.2 he.1)
-      simp only [restrictedFactor, subFactor, ite_eq_left hs, ite_eq_left he,
-        ite_eq_right hn, ite_eq_right hi, one_mul, mul_one]
-    · have hp : ¬ (2 ≤ i + 1 ∧ i + 1 ≤ l) ∧ (Even (i + 1) → i + 1 ≤ 2 * l) := by
-        refine ⟨fun h => (Nat.not_le.mpr hs) h.2, fun h => ?_⟩
-        exact Nat.not_lt.mp fun hlt => he ⟨h, hlt⟩
-      simpa only [restrictedFactor, subFactor, ite_eq_left hs, ite_eq_left hp,
-        ite_eq_right he, ite_eq_right hi, mul_one] using geom
-  · have hn : ¬ (¬ (2 ≤ i + 1 ∧ i + 1 ≤ l) ∧ (Even (i + 1) → i + 1 ≤ 2 * l)) := by
-      intro h
-      exact h.1 ⟨by omega, by omega⟩
-    have he : ¬ (Even (i + 1) ∧ 2 * l < i + 1) := by
-      intro h
-      omega
-    simp only [restrictedFactor, subFactor, ite_eq_right hs, ite_eq_right he,
-      ite_eq_right hn, ite_eq_right hi, mul_one]
+  simp only [restrictedFactor, subFactor, Nat.even_iff]
+  split_ifs <;> first | omega | simp only [one_mul, mul_one, geom]
 
 private theorem tprod_evenFactor (l : ℕ) :
     (∏' i, subFactor (fun j => Even (j + 1) ∧ 2 * l < j + 1) i) =
       ∏' i, distinctFactor l i * subFactor (fun j => l < j + 1) i := by
-  have factor (i : ℕ) : distinctFactor l i * subFactor (fun j => l < j + 1) i =
-      if l < i + 1 then 1 - (X : ℤ⟦X⟧) ^ (2 * (i + 1)) else 1 := by
-    by_cases h : l < i + 1
-    · simp only [distinctFactor, subFactor, ite_eq_left h, mul_comm 2, pow_mul, pow_two]
-      ring
-    · simp [distinctFactor, subFactor, h]
-  refine tprod_eq_tprod_of_ne_one_bij (fun i => 2 * (i.val + 1) - 1) ?_ ?_ ?_
-  · intro a b h
-    change 2 * (a.val + 1) - 1 = 2 * (b.val + 1) - 1 at h
-    exact Subtype.ext (by omega)
+  have hinj : Function.Injective (fun i : ℕ => 2 * i + 1) := by
+    intro a b h
+    simpa using h
+  rw [← hinj.tprod_eq (f := subFactor (fun j => Even (j + 1) ∧ 2 * l < j + 1))]
+  · refine tprod_congr fun i => ?_
+    rw [subFactor, show 2 * i + 1 + 1 = 2 * (i + 1) by omega]
+    by_cases h : l < i + 1 <;>
+      simp [distinctFactor, subFactor, h, pow_mul', pow_two, ← mul_self_sub_mul_self]
   · intro i hi
-    have h : Even (i + 1) ∧ 2 * l < i + 1 := by
-      by_contra hh
-      exact hi (ite_eq_right hh)
-    obtain ⟨k, hk⟩ := h.1
-    have hkl : l < k - 1 + 1 := by omega
-    refine ⟨⟨k - 1, ?_⟩, by dsimp; omega⟩
-    change distinctFactor l (k - 1) * subFactor (fun j => l < j + 1) (k - 1) ≠ 1
-    rw [factor, ite_eq_left hkl]
-    intro he
-    have he' := congrArg (coeff (2 * (k - 1 + 1))) he
-    simp [coeff_X_pow, coeff_one, show 2 * (k - 1 + 1) ≠ 0 by omega] at he'
-  · intro i
-    have hlt : l < i.val + 1 := by
-      by_contra h
-      exact i.property ((factor i.val).trans (ite_eq_right h))
-    have heq : 2 * (i.val + 1) - 1 + 1 = 2 * (i.val + 1) := by omega
-    have he : Even (2 * (i.val + 1)) := ⟨i.val + 1, by omega⟩
-    rw [factor, ite_eq_left hlt, subFactor, heq, ite_eq_left ⟨he, by omega⟩]
+    by_cases he : Even (i + 1)
+    · obtain ⟨k, hk⟩ := he
+      exact ⟨k - 1, by dsimp; omega⟩
+    · exact (hi (ite_eq_right fun h => he h.1)).elim
 
 private theorem restrictedSeries_mul_one_sub_X (l : ℕ) (hl : 1 ≤ l) :
     (PowerSeries.mk fun m => (partitionNoSmallNoEvenCount m l : ℤ)) * (1 - X) =
@@ -197,11 +142,7 @@ private theorem restrictedSeries_mul_one_sub_X (l : ℕ) (hl : 1 ≤ l) :
   have hdist := hasProd_distinctFactor l
   have hone : Multipliable (subFactor (· = 0)) := multipliable_subFactor _
   have hone' : (∏' i, subFactor (· = 0) i) = 1 - (X : ℤ⟦X⟧) := by
-    rw [tprod_eq_prod (f := subFactor (· = 0)) (s := {0})]
-    · simp [subFactor]
-    · intro i hi
-      have hi0 : i ≠ 0 := by simpa using hi
-      exact ite_eq_right hi0
+    simp [subFactor]
   have hprod := (hr.multipliable.mul hd).tprod_mul hone
   have heven : (∏' i, restrictedFactor l i * d i * subFactor (· = 0) i) =
       ∏' i, subFactor (fun j => Even (j + 1) ∧ 2 * l < j + 1) i :=
