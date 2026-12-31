@@ -91,37 +91,13 @@ private theorem rowHomologyZeroIso_hom_eq_homologyι_comp
     : (P.rowHomologyZeroIso 0).hom =
       (P.bicomplex.X 0).homologyι 0 ≫
         (rowHomologyZeroOpcyclesCoordinateIso P).hom := by
-  change (((P.bicomplex.X 0).homologyIsoSc' 1 0 0
-      (by simp) (by simp)).hom ≫
-        (P.rowHomologyZeroRightData 0).homologyIso.hom) = _
-  calc
-    ((P.bicomplex.X 0).homologyIsoSc' 1 0 0
-        (by simp) (by simp)).hom ≫
-          (P.rowHomologyZeroRightData 0).homologyIso.hom =
-      ((P.bicomplex.X 0).homologyIsoSc' 1 0 0
-        (by simp) (by simp)).hom ≫
-          ((P.rowHomologyZeroRightData 0).homologyIso.hom ≫
-            (P.rowHomologyZeroRightData 0).ι) := by
-        change _ = _ ≫ (_ ≫ 𝟙 _)
-        simp
-    _ = ((P.bicomplex.X 0).homologyIsoSc' 1 0 0
-        (by simp) (by simp)).hom ≫
-          (((P.bicomplex.X 0).sc' 1 0 0).homologyι ≫
-            (P.rowHomologyZeroRightData 0).opcyclesIso.hom) := by
-      rw [(P.rowHomologyZeroRightData 0).homologyIso_hom_comp_ι]
-    _ = ((((P.bicomplex.X 0).homologyIsoSc' 1 0 0
-        (by simp) (by simp)).hom ≫
-          ((P.bicomplex.X 0).sc' 1 0 0).homologyι) ≫
-            (P.rowHomologyZeroRightData 0).opcyclesIso.hom) := by
-      simp only [Category.assoc]
-    _ = ((((P.bicomplex.X 0).homologyι 0 ≫
-        ((P.bicomplex.X 0).opcyclesIsoSc' 1 0 0
-          (by simp) (by simp)).hom)) ≫
-            (P.rowHomologyZeroRightData 0).opcyclesIso.hom) := by
-      rw [HomologicalComplex.homologyIsoSc'_hom_ι]
-    _ = (P.bicomplex.X 0).homologyι 0 ≫
-        (rowHomologyZeroOpcyclesCoordinateIso P).hom := by
-      exact Category.assoc _ _ _
+  have h := (P.rowHomologyZeroRightData 0).homologyIso_hom_comp_ι
+  change (P.rowHomologyZeroRightData 0).homologyIso.hom ≫ 𝟙 _ = _ at h
+  rw [Category.comp_id] at h
+  change ((P.bicomplex.X 0).homologyIsoSc' 1 0 0 (by simp) (by simp)).hom ≫
+    (P.rowHomologyZeroRightData 0).homologyIso.hom = _
+  rw [h, HomologicalComplex.homologyIsoSc'_hom_ι_assoc]
+  rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -129,12 +105,17 @@ private theorem pOpcycles_comp_rowHomologyZeroOpcyclesCoordinateIso :
     (P.bicomplex.X 0).pOpcycles 0 ≫
         (rowHomologyZeroOpcyclesCoordinateIso P).hom =
       P.rowHomologyZeroProjection 0 := by
-  change (P.bicomplex.X 0).pOpcycles 0 ≫
-      (((P.bicomplex.X 0).opcyclesIsoSc' 1 0 0
-        (by simp) (by simp)).hom ≫
-          (P.rowHomologyZeroRightData 0).opcyclesIso.hom) =
-    P.rowHomologyZeroProjection 0
-  convert P.rowHomologyZero_pOpcycles_comp_explicitQuotient 0 using 1
+  exact P.rowHomologyZero_pOpcycles_comp_explicitQuotient 0
+
+/-- For a Cartan--Eilenberg resolution of a nonnegative chain complex in an abelian
+category, consider the vertical complex in resolution degree zero. Its degree-zero
+homology class map followed by the inclusion into opcycles is the opcycles projection. -/
+@[reassoc]
+private theorem rowHomologyZeroCanonicalQuotient_comp_homologyι :
+    rowHomologyZeroCanonicalQuotient P ≫ (P.bicomplex.X 0).homologyι 0 =
+      (P.bicomplex.X 0).pOpcycles 0 := by
+  rw [rowHomologyZeroCanonicalQuotient, Category.assoc, HomologicalComplex.homology_π_ι]
+  exact (ChainComplex.cycles₀Iso (P.bicomplex.X 0)).inv_hom_id_assoc _
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -142,16 +123,8 @@ private theorem rowHomologyZeroCanonicalQuotient_comp_iso :
     rowHomologyZeroCanonicalQuotient P ≫
         (P.rowHomologyZeroIso 0).hom =
       P.rowHomologyZeroProjection 0 := by
-  rw [rowHomologyZeroIso_hom_eq_homologyι_comp P]
-  dsimp only [rowHomologyZeroCanonicalQuotient]
-  simp only [Category.assoc]
-  rw [HomologicalComplex.homology_π_ι_assoc]
-  change (ChainComplex.cycles₀Iso (P.bicomplex.X 0)).inv ≫
-      (ChainComplex.cycles₀Iso (P.bicomplex.X 0)).hom ≫
-      (P.bicomplex.X 0).pOpcycles 0 ≫
-        (rowHomologyZeroOpcyclesCoordinateIso P).hom =
-    P.rowHomologyZeroProjection 0
-  rw [Iso.inv_hom_id_assoc]
+  rw [rowHomologyZeroIso_hom_eq_homologyι_comp P,
+    rowHomologyZeroCanonicalQuotient_comp_homologyι_assoc P]
   exact pOpcycles_comp_rowHomologyZeroOpcyclesCoordinateIso P
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -160,25 +133,9 @@ private theorem rowHomologyZeroInclusionRepresentative_comp_projection :
     rowHomologyZeroInclusionRepresentative P ≫
         P.rowHomologyZeroProjection 0 =
       biprod.inl := by
-  change ((P.cyclesComponentSplitting 0 0).s ≫
-      (P.termComponentShortComplex 0 0).f) ≫
-        P.rowHomologyZeroProjection 0 = biprod.inl
-  calc
-    ((P.cyclesComponentSplitting 0 0).s ≫
-        (P.termComponentShortComplex 0 0).f) ≫
-          P.rowHomologyZeroProjection 0 =
-      (P.cyclesComponentSplitting 0 0).s ≫
-        ((P.termComponentShortComplex 0 0).f ≫
-          P.rowHomologyZeroProjection 0) :=
-      Category.assoc _ _ _
-    _ = (P.cyclesComponentSplitting 0 0).s ≫
-        ((P.cyclesComponentShortComplex 0 0).g ≫ biprod.inl) := by
-      rw [P.termComponent_f_comp_rowHomologyZeroProjection 0]
-    _ = ((P.cyclesComponentSplitting 0 0).s ≫
-        (P.cyclesComponentShortComplex 0 0).g) ≫ biprod.inl :=
-      (Category.assoc _ _ _).symm
-    _ = biprod.inl := by
-      rw [(P.cyclesComponentSplitting 0 0).s_g, Category.id_comp]
+  rw [rowHomologyZeroInclusionRepresentative, Category.assoc,
+    P.termComponent_f_comp_rowHomologyZeroProjection 0, (P.cyclesComponentSplitting 0 0).s_g_assoc]
+  rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -231,17 +188,8 @@ private theorem rowHomologyZeroCanonicalQuotient_comp_augmentation_ι :
     rowHomologyZeroCanonicalQuotient P ≫
         P.termColumnZeroHomologyAugmentation 0 ≫ L.homologyι 0 =
       P.termColumnZeroAugmentation.f 0 ≫ L.pOpcycles 0 := by
-  rw [P.termColumnZeroHomologyAugmentation_eq_homologyMap]
-  dsimp only [rowHomologyZeroCanonicalQuotient]
-  simp only [Category.assoc]
-  rw [HomologicalComplex.homologyι_naturality]
-  rw [HomologicalComplex.homology_π_ι_assoc]
-  change (ChainComplex.cycles₀Iso (P.bicomplex.X 0)).inv ≫
-      (ChainComplex.cycles₀Iso (P.bicomplex.X 0)).hom ≫
-      (P.bicomplex.X 0).pOpcycles 0 ≫
-        HomologicalComplex.opcyclesMap P.termColumnZeroAugmentation 0 =
-    P.termColumnZeroAugmentation.f 0 ≫ L.pOpcycles 0
-  rw [Iso.inv_hom_id_assoc]
+  rw [P.termColumnZeroHomologyAugmentation_eq_homologyMap, HomologicalComplex.homologyι_naturality,
+    rowHomologyZeroCanonicalQuotient_comp_homologyι_assoc P]
   exact HomologicalComplex.p_opcyclesMap P.termColumnZeroAugmentation 0
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -259,33 +207,8 @@ private theorem
   dsimp only [rowHomologyZeroInclusionRepresentative]
   simp only [Category.assoc]
   rw [termHorseshoe_i_augmentation_f_zero_assoc P]
-  have hπi :
-      (P.cyclesComponentSplitting 0 0).s ≫
-          (P.cyclesResolution 0).π.f 0 ≫
-          L.iCycles 0 ≫ L.pOpcycles 0 =
-        (P.cyclesComponentSplitting 0 0).s ≫
-          (P.cyclesResolution 0).π.f 0 ≫
-          L.homologyπ 0 ≫ L.homologyι 0 := by
-    have h := congrArg
-      (fun f => ((P.cyclesComponentSplitting 0 0).s ≫
-        (P.cyclesResolution 0).π.f 0) ≫ f)
-      (L.homology_π_ι 0).symm
-    simpa only [Category.assoc] using h
-  rw [hπi]
-  have hcycles :
-      (P.cyclesComponentSplitting 0 0).s ≫
-          (P.cyclesResolution 0).π.f 0 ≫
-          L.homologyπ 0 ≫ L.homologyι 0 =
-        (P.cyclesComponentSplitting 0 0).s ≫
-          (P.cyclesComponentShortComplex 0 0).g ≫
-          (P.homologyResolution 0).π.f 0 ≫ L.homologyι 0 := by
-    have h := congrArg
-      (fun f => ((P.cyclesComponentSplitting 0 0).s ≫ f) ≫
-        L.homologyι 0)
-      (cyclesHorseshoe_p_augmentation_f_zero P).symm
-    simpa only [Category.assoc] using h
-  rw [hcycles]
-  rw [(P.cyclesComponentSplitting 0 0).s_g_assoc]
+  rw [← L.homology_π_ι 0, ← cyclesHorseshoe_p_augmentation_f_zero_assoc P,
+    (P.cyclesComponentSplitting 0 0).s_g_assoc]
 
 /-- The canonical strict degree-zero augmentation restricts to the stored
 homology-resolution augmentation. -/
