@@ -5,6 +5,8 @@ These pages cover separated waves in a three-dimensional ball, their regular sph
 - [Separated wave and wall data in a ball](separated-wave-and-wall-data-in-a-ball.md)
 - [Angular modes of a fixed spherical degree](angular-modes-of-a-fixed-spherical-degree.md)
 - [Regular spherical Bessel profile of integer order](regular-spherical-bessel-profile-of-integer-order.md)
+- [Rayleigh's formula for the regular spherical Bessel function](rayleigh-formula-for-the-regular-spherical-bessel-function.md)
+- [Spherical Bessel functions near the origin](spherical-bessel-functions-near-the-origin.md)
 - [Separation of the ball wave without nodal division](separation-of-the-ball-wave-without-nodal-division.md)
 - [Wall data for the spatial eigenfunction of a ball wave](wall-data-for-the-spatial-eigenfunction-of-a-ball-wave.md)
 - [Regular radial factor at positive separation constant](regular-radial-factor-at-positive-separation-constant.md)
