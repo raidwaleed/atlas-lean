@@ -27,6 +27,8 @@ Colliot-Thélène–Sansuc torsor descent sets, comparison of universal torsors 
 - [The algebraic Brauer class of a cup product with a torsor](cup-product-and-type.md)
 - [Descent through the twists of a given torsor](fixed-type-descent-criterion.md)
 - [Evaluation of locally constant algebraic Brauer classes](locally-constant-brauer-evaluation.md)
+- [Local points make the boundary of a type locally trivial](type-boundary-locally-trivial.md)
+- [The compactly supported Poitou–Tate pairing for a group of multiplicative type](compactly-supported-poitou-tate-pairing.md)
 - [Pairing the obstruction to a torsor type with locally trivial character classes](boundary-pairing-for-types.md)
 - [Realizing torsor types from Brauer orthogonality](realization-of-torsor-types.md)
 - [The elementary obstruction and existence of universal torsors](existence-of-universal-torsors.md)
