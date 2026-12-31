@@ -7,6 +7,7 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [Depth and short quartets of a binary tree](depth-and-short-quartets-of-a-binary-tree.md)
 - [Every internal edge of a binary tree has a short quartet around it](every-internal-edge-has-a-short-quartet.md)
 - [The depth of a binary tree is at most logarithmic in the number of its leaves](the-depth-of-a-binary-tree-is-at-most-logarithmic.md)
+- [One quartet per internal edge with consistent representatives determines a binary tree](consistent-edge-quartets-determine-a-binary-tree.md)
 - [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
 - [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
 - [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
