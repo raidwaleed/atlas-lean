@@ -12,8 +12,6 @@ public import MathlibExt.AlgebraicTopology.SingularHomology.CircleDegree
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
 public import Mathlib.Topology.Instances.AddCircle.Real
 public import Mathlib.Data.ZMod.QuotientGroup
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Topology.Algebra.Module.LocallyConvex
 import Mathlib.Tactic
 
 /-! # Nielsen coincidence classes on the circle
@@ -323,51 +321,8 @@ public theorem degree_affine (d : ℤ) (b : ℝ) : circleMapDegree (affine d b) 
   rw [circleMapDegree_eq_lift _ (affineLift d b).val (affineLift d b).property]
   dsimp [affineLift]; ring
 
-private lemma straighten (b : ℝ) : f.Homotopic (affine (circleMapDegree f) b) := by
-  let F := someLift f
-  let k (r : ℝ) := F.val r - ((circleMapDegree f : ℝ) * r + b)
-  have per : Function.Periodic k 1 := by intro r; dsimp only [k]; rw [shift_one]; ring
-  let v : C(UnitAddCircle, ℝ) := ⟨per.lift, by
-    rw [← QuotientAddGroup.isOpenQuotientMap_mk.continuous_comp_iff]
-    change Continuous k; dsimp [k]; fun_prop⟩
-  refine ⟨{ toFun := fun z ↦ affine (circleMapDegree f) b z.2 + π ((1 - (z.1 : ℝ)) * v z.2)
-            continuous_toFun := by fun_prop
-            map_zero_left := ?_
-            map_one_left := ?_ }⟩
-  · intro x; obtain ⟨r, rfl⟩ := QuotientAddGroup.mk_surjective x
-    change affine (circleMapDegree f) b (r : UnitAddCircle) + π ((1 - (0 : I).val) * k r) = _
-    rw [← (affineLift (circleMapDegree f) b).property, show (0 : I).val = 0 from rfl, sub_zero,
-      one_mul]
-    change (↑((circleMapDegree f : ℝ) * r + b) : UnitAddCircle) + ↑(k r) = f (r : UnitAddCircle)
-    rw [← AddCircle.coe_add, ← F.property]; apply congrArg (fun u : ℝ ↦ (u : UnitAddCircle))
-    dsimp [k]; ring
-  · intro x; change _ + π ((1 - (1 : I).val) * v x) = _; simp [π]
-
-private lemma homotopy_degree (h : f.Homotopic g) : circleMapDegree f = circleMapDegree g := by
-  obtain ⟨H⟩ := h
-  have : LocallyPathConnectedSpace I := (convex_Icc (𝕜 := ℝ) (0 : ℝ) 1).locallyPathConnectedSpace
-  have : ContractibleSpace I := (convex_Icc (0 : ℝ) 1).contractibleSpace ⟨0, by simp⟩
-  let A : C(I × ℝ, UnitAddCircle) := ⟨fun z ↦ H (z.1, π z.2), by fun_prop⟩
-  let z : I × ℝ := (0, 0)
-  obtain ⟨r, hr⟩ := QuotientAddGroup.mk_surjective (A z)
-  obtain ⟨L, ⟨_, hL⟩, _⟩ := (AddCircle.isCoveringMap_coe (1 : ℝ)).existsUnique_continuousMap_lifts
-    A z r hr
-  let slice (t : I) : C(ℝ, ℝ) := ⟨fun s ↦ L (t, s), by fun_prop⟩
-  let a : RealLift f := ⟨slice 0, fun s ↦ (congrFun hL (0, s)).trans (H.apply_zero _)⟩
-  let b : RealLift g := ⟨slice 1, fun s ↦ (congrFun hL (1, s)).trans (H.apply_one _)⟩
-  let l (t : I) := slice t 1 - slice t 0
-  have eq : π ∘ l = fun _ ↦ (0 : UnitAddCircle) := by
-    funext t; change (↑(L (t, 1) - L (t, 0)) : UnitAddCircle) = 0
-    rw [AddCircle.coe_sub, sub_eq_zero]
-    have e : A (t, 1) = A (t, 0) := congrArg (fun x ↦ H (t, x))
-      (show π 1 = π 0 from by simpa only [Int.cast_one, zero_add] using π_shift 0 1)
-    exact (congrFun hL (t, 1)).trans (e.trans (congrFun hL (t, 0)).symm)
-  have hh := (AddCircle.isCoveringMap_coe (1 : ℝ)).eq_of_comp_eq
-    (show Continuous l by dsimp [l, slice]; fun_prop) (continuous_const (y := l 0))
-    (show π ∘ l = π ∘ (fun _ ↦ l 0) from eq.trans (funext fun _ ↦ (congrFun eq 0).symm)) 0 rfl
-  apply Int.cast_injective (α := ℝ)
-  rw [circleMapDegree_eq_lift f a.val a.property, circleMapDegree_eq_lift g b.val b.property]
-  exact (congrFun hh 1).symm
+private lemma straighten (b : ℝ) : f.Homotopic (affine (circleMapDegree f) b) :=
+  (AddCircle.homotopic_iff_circleMapDegree_eq f _).mpr (degree_affine (circleMapDegree f) b).symm
 
 private lemma affine_coinc (d e : ℤ) (x : UnitAddCircle) :
     affine d 0 x = affine e 0 x ↔ (d - e).natAbs • x = 0 := by
@@ -422,7 +377,8 @@ public theorem minimum : IsLeast {k : ℕ | ∃ (F G : C(UnitAddCircle, UnitAddC
     (circleMapDegree f - circleMapDegree g).natAbs := by
   refine ⟨sharp f g, ?_⟩
   rintro _ ⟨F, G, hF, hG, hc, rfl⟩
-  rw [homotopy_degree _ _ hF, homotopy_degree _ _ hG]
+  rw [(AddCircle.homotopic_iff_circleMapDegree_eq f F).mp hF,
+    (AddCircle.homotopic_iff_circleMapDegree_eq g G).mp hG]
   by_cases h : circleMapDegree F = circleMapDegree G
   · simp [h]
   · simpa only [Nat.card_fin] using Nat.card_le_card_of_injective _ (witnesses F G h).injective
