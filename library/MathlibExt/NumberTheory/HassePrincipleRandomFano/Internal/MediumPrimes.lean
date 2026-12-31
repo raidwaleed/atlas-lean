@@ -54,14 +54,12 @@ private noncomputable def singulars (a : Co d n F) : ℝ := by
 private def fails (a : Co d n F) := ∀ x : Chart n F, valAt a x.val = 0 → singular a x.val 0
 
 private lemma card_chart : Nat.card (Chart n F) = Fintype.card F ^ n := by
-  let e : Chart n F ≃ (Fin n → F) :=
-    { toFun := fun x => Fin.tail x.val
-      invFun := fun y => ⟨Fin.cons 1 y, by simp⟩
-      left_inv := fun x => Subtype.ext (by
-        change (Fin.cons 1 (Fin.tail x.val) : Pt n F) = x.val
-        simpa only [x.property] using Fin.cons_self_tail x.val)
-      right_inv := fun y => by simp }
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
+  classical
+  have h : Finset.univ.filter (fun x : Pt n F => x 0 = 1) =
+      Fintype.piFinset (Fin.cons {1} fun _ => Finset.univ) := by
+    ext x; simp [Fin.forall_fin_succ]
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, h, Fintype.card_piFinset, Fin.prod_univ_succ]
+  simp
 
 /-- For a surjective additive map of finite abelian groups, with decidable equality on the target,
 the zero fibre has size `#A / #B`. -/
@@ -69,25 +67,11 @@ lemma kernel_size {A B : Type} [AddCommGroup A] [AddCommGroup B] [Fintype A] [Fi
     [DecidableEq B] (f : A → B) (hadd : ∀ a b, f (a + b) = f a + f b)
     (hs : Function.Surjective f) :
     (∑ a : A, if f a = 0 then (1 : ℝ) else 0) = Fintype.card A / (Fintype.card B : ℝ) := by
-  choose g hg using hs
-  let K := {a : A // f a = 0}
-  let e : K × B ≃ A :=
-    { toFun := fun z => z.1.val + g z.2
-      invFun := fun a => (⟨a - g (f a), by
-        have h := hadd (a - g (f a)) (g (f a))
-        rw [sub_add_cancel, hg] at h
-        exact add_right_cancel (h.symm.trans (zero_add (f a)).symm)⟩, f a)
-      left_inv := by
-        rintro ⟨⟨a, ha⟩, b⟩
-        apply Prod.ext
-        · apply Subtype.ext
-          simp [hadd, ha, hg]
-        · simp [hadd, ha, hg]
-      right_inv := fun a => sub_add_cancel _ _ }
+  have h := (AddMonoidHom.mk' f hadd).ker.card_mul_index
+  rw [AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr hs, AddSubgroup.card_top] at h
   rw [Finset.sum_boole, ← Fintype.card_subtype, eq_div_iff (by positivity)]
-  have hc := Fintype.card_congr e
-  rw [Fintype.card_prod] at hc
-  exact_mod_cast hc
+  simp only [← Nat.card_eq_fintype_card]
+  exact_mod_cast h
 
 omit [Fintype F] in
 /-- Over a field, evaluation at a fixed point is additive in the coefficients. -/
@@ -239,10 +223,8 @@ private lemma insoluble_fails (p : ℕ) [Fact p.Prime] (a : Vec d n)
   refine ⟨z.property, hz, ?_⟩
   let x := fun j => ((z.val j).val : ℤ_[p])
   have hx : x 0 = 1 := by
-    have h1 : (1 : ZMod p).val = 1 := by
-      simpa only [Nat.cast_one] using ZMod.val_natCast_of_lt (Fact.out (p := p.Prime)).one_lt
     change ((z.val 0).val : ℤ_[p]) = 1
-    rw [z.property, h1, Nat.cast_one]
+    rw [z.property, ZMod.val_one, Nat.cast_one]
   have he : PadicInt.toZMod ∘ x = z.val := by funext i; simp [x]
   have ha : PadicInt.toZMod ∘ intVec p a = residue d n p a := by
     funext i; simp [intVec, residue]
@@ -372,31 +354,32 @@ variable {d n : ℕ}
 def Thin (P : ℝ → Vec d n → Prop) :=
   Tendsto (fun A => ratio d n (P A) A) atTop (nhds 0)
 
+/-- If `ratio d n (P A) A ≤ u A` for all sufficiently large `A` and `u` tends to zero at infinity,
+then `P` is thin. -/
+private lemma thin_of_le {P : ℝ → Vec d n → Prop} {u : ℝ → ℝ} (hu : Tendsto u atTop (nhds 0))
+    (h : ∀ᶠ A in atTop, ratio d n (P A) A ≤ u A) : Thin P := by
+  refine squeeze_zero' ?_ h hu
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
+  unfold ratio; positivity
+
 /-- A family eventually contained in a thin family is thin. -/
 lemma thin_sub {P Q : ℝ → Vec d n → Prop} (hQ : Thin Q)
     (h : ∀ᶠ A in atTop, ∀ a, P A a → Q A a) : Thin P := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hQ ?_ ?_
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
-    unfold ratio; positivity
-  · filter_upwards [eventually_gt_atTop (0 : ℝ), h] with A hA h
-    exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_le_ncard
-      (fun a ha => ⟨ha.1,h a ha.2⟩) (finite_region d n _ A))) (pow_nonneg hA.le _)
+  refine thin_of_le hQ ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ), h] with A hA h
+  exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_le_ncard
+    (fun a ha => ⟨ha.1,h a ha.2⟩) (finite_region d n _ A))) (pow_nonneg hA.le _)
 
 /-- The union of two thin families is thin. -/
 lemma thin_union {P Q : ℝ → Vec d n → Prop} (hP : Thin P) (hQ : Thin Q) :
     Thin (fun A a => P A a ∨ Q A a) := by
-  unfold Thin at hP hQ
-  have ht := hP.add hQ
-  rw [add_zero] at ht
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
-    unfold ratio; positivity
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
-    have he : region d n (fun a => P A a ∨ Q A a) A = region d n (P A) A ∪ region d n (Q A) A := by
-      ext a; simp [region, and_or_left]
-    unfold ratio
-    rw [he, ← add_div, ← Nat.cast_add]
-    exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_union_le _ _)) (by positivity)
+  refine thin_of_le (by simpa only [add_zero] using hP.add hQ) ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
+  have he : region d n (fun a => P A a ∨ Q A a) A = region d n (P A) A ∪ region d n (Q A) A := by
+    ext a; simp [region, and_or_left]
+  unfold ratio
+  rw [he, ← add_div, ← Nat.cast_add]
+  exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_union_le _ _)) (by positivity)
 
 /-- A family is negligible if, for all sufficiently large `A`, fixing all but one specified
 coordinate leaves at most `C` possible values in the region of radius `A`. -/
@@ -404,67 +387,33 @@ private lemma thin_lines (P : ℝ → Vec d n → Prop) (i : Mon d n) (C : ℕ)
     (h : ∀ᶠ A in atTop, ∀ s : Finset (Vec d n), (∀ a ∈ s, a ∈ region d n (P A) A) →
       (∀ a ∈ s, ∀ b ∈ s, ∀ k, k ≠ i → a k = b k) → s.card ≤ C) : Thin P := by
   classical
-  have ht : Tendsto (fun A : ℝ => (C : ℝ) * 3 ^ Dim d n / A) atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop tendsto_id
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
-    unfold ratio; positivity
-  filter_upwards [h, eventually_ge_atTop (1 : ℝ)] with A hh hA
-  have hA' : 0 < A := by linarith
+  refine thin_of_le (u := fun A => (C : ℝ) * 3 ^ Dim d n / A)
+    (tendsto_const_nhds.div_atTop tendsto_id) ?_
+  filter_upwards [h, eventually_gt_atTop (0 : ℝ), eventually_ge_atTop (1 : ℝ)] with A hh hA' hA
   let U := (finite_region d n (P A) A).toFinset
   let I := Finset.Icc (-⌊A⌋) ⌊A⌋
-  let T : Finset (Vec d n) := Fintype.piFinset fun _ => I
-  let f := fun z : Vec d n × ℤ => Function.update z.1 i z.2
-  have hmap : ∀ z ∈ U ×ˢ I, f z ∈ T := by
-    rintro ⟨a,r⟩ hz
-    obtain ⟨ha, hr⟩ := Finset.mem_product.mp hz
-    have hb := (finite_region d n (P A) A).mem_toFinset.mp ha
-    apply Fintype.mem_piFinset.mpr
-    intro j
-    by_cases hj : j = i
-    · simpa [hj, f] using hr
-    change Function.update a i r j ∈ I
-    rw [Function.update_of_ne hj, show I = _ from rfl, Finset.mem_Icc, ← abs_le,
-      Int.le_floor, Int.cast_abs]
-    exact (coordinate_bound d n a j).trans hb.1
-  have hcard : (U ×ˢ I).card ≤ C * T.card := by
-    refine Finset.card_le_mul_card_image_of_maps_to hmap C ?_
-    intro b _
-    let V := (U ×ˢ I).filter fun z => f z = b
-    have hv (z) (hz : z ∈ V) : z.1 ∈ U ∧ f z = b :=
-      ⟨(Finset.mem_product.mp (Finset.mem_filter.mp hz).1).1, (Finset.mem_filter.mp hz).2⟩
-    have hinj : Set.InjOn Prod.fst (↑V : Set (Vec d n × ℤ)) := by
-      intro z hz w hw hzw
-      have he := congrFun ((hv z hz).2.trans (hv w hw).2.symm) i
-      exact Prod.ext hzw (by simpa [f] using he)
-    rw [← Finset.card_image_iff.mpr hinj]
-    apply hh
-    · intro a ha
-      obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp ha
-      exact (finite_region d n _ A).mem_toFinset.mp (hv z hz).1
-    · intro a ha c hc k hki
-      obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp ha
-      obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hc
-      simpa [f, hki] using congrFun ((hv z hz).2.trans (hv w hw).2.symm) k
-  have hb : (I.card : ℝ) = 2 * ⌊A⌋ + 1 := by
+  let T : Finset ({j // j ≠ i} → ℤ) := Fintype.piFinset fun _ => I
+  have hU {a} (ha : a ∈ U) : a ∈ region d n (P A) A := (finite_region d n _ A).mem_toFinset.mp ha
+  have hcard : U.card ≤ C * T.card := by
+    refine Finset.card_le_mul_card_image_of_maps_to (f := fun a j => a j.1)
+      (fun a ha => Fintype.mem_piFinset.mpr fun j => ?_) C fun b _ =>
+      hh _ (fun a ha => hU (Finset.mem_filter.mp ha).1) fun a ha c hc k hk =>
+        congrFun ((Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hc).2.symm) ⟨k, hk⟩
+    rw [Finset.mem_Icc, ← abs_le, Int.le_floor, Int.cast_abs]
+    exact (coordinate_bound d n a j).trans (hU ha).1
+  have hI : (I.card : ℝ) ≤ 3 * A := by
     have h0 : 0 ≤ ⌊A⌋ := Int.floor_nonneg.mpr hA'.le
-    rw [show I = Finset.Icc (-⌊A⌋) ⌊A⌋ from rfl, Int.card_Icc, ← Int.cast_natCast,
-      Int.toNat_of_nonneg (by omega)]
-    push_cast; ring
-  have hw : A ≤ (I.card : ℝ) := by
-    have := Int.lt_floor_add_one A
-    rw [hb]; linarith
-  have hw' : (I.card : ℝ) ≤ 3 * A := by rw [hb]; linarith [Int.floor_le A]
-  have htc : T.card = I.card ^ Dim d n := by simp [T, Dim, Fintype.card_piFinset]
-  rw [Finset.card_product, htc] at hcard
+    rw [Int.card_Icc, ← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
+    push_cast; linarith [Int.floor_le A]
+  have hT : T.card = I.card ^ (Dim d n - 1) := by simp [T, Dim, Fintype.card_subtype_compl]
+  have hD : Dim d n ≠ 0 := (Fintype.card_pos_iff.mpr ⟨i⟩).ne'
   rw [ratio, Set.ncard_eq_toFinset_card _ (finite_region d n _ _), div_le_div_iff₀
     (by positivity) hA']
   calc
-    _ ≤ (U.card : ℝ) * I.card := mul_le_mul_of_nonneg_left hw (by positivity)
-    _ ≤ (C : ℝ) * (I.card : ℝ) ^ Dim d n := by exact_mod_cast hcard
-    _ ≤ (C : ℝ) * (3 * A) ^ Dim d n := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by positivity) hw' _) (by positivity)
-    _ = _ := by rw [mul_pow, mul_assoc]
+    _ ≤ (C * (I.card : ℝ) ^ (Dim d n - 1)) * (3 * A) :=
+      mul_le_mul (by exact_mod_cast hT ▸ hcard) (by linarith) hA'.le (by positivity)
+    _ ≤ (C * (3 * A) ^ (Dim d n - 1)) * (3 * A) := by gcongr
+    _ = _ := by rw [mul_assoc, pow_sub_one_mul hD, mul_pow, mul_assoc]
 
 /-- If `A ≥ 2`, `z ≠ 0` and `|z| ≤ A^k`, any finite set of distinct prime divisors of `z` greater
 than `A` has at most `k` members. -/
@@ -487,6 +436,11 @@ private lemma primes_card {A : ℝ} (hA : 2 ≤ A) {s : Finset ℕ} {z : ℤ} {k
     _ ≤ _ := hb
   exact (pow_le_pow_iff_right₀ (show 1 < A by linarith)).mp he
 
+/-- Two coefficient vectors agreeing at coordinate `i` and at every other coordinate are equal. -/
+private lemma eq_of_line {a b : Vec d n} {i : Mon d n} (h : ∀ k, k ≠ i → a k = b k)
+    (hi : a i = b i) : a = b :=
+  funext fun k => (eq_or_ne k i).elim (fun e => e ▸ hi) (h k)
+
 /-- Suppose varying coordinate `i` changes `f` with slope `u`, and varying `j` fixes `f` and changes
 `g` with slope `u`. If `|f| ≤ A^k` on each sufficiently large ball of radius `A`, the family with
 some prime `p > A` dividing both values but not `u` is negligible. -/
@@ -508,11 +462,8 @@ lemma thin_two (i j : Mon d n) (u f g : Vec d n → ℤ)
     intro a ha b hb
     have he := hi a b (hline a ha b hb)
     rw [(hs a ha).2.2, (hs b hb).2.2, sub_zero] at he
-    have heq := sub_eq_zero.mp ((mul_eq_zero.mp he.symm).resolve_left (hs a ha).2.1)
-    funext t
-    by_cases ht : t = i
-    · subst t; exact heq
-    exact hline a ha b hb t ht
+    exact eq_of_line (hline a ha b hb)
+      (sub_eq_zero.mp ((mul_eq_zero.mp he.symm).resolve_left (hs a ha).2.1))
   have hrest : Thin (fun A a => P A a ∧ f a ≠ 0) := by
     apply thin_lines _ j (2*k)
     filter_upwards [hf, eventually_ge_atTop (2 : ℝ)] with A hF hA
@@ -530,35 +481,23 @@ lemma thin_two (i j : Mon d n) (u f g : Vec d n → ℤ)
     apply Finset.card_le_mul_card_image
     intro r hr
     let V := s.filter fun a => p a = r
+    have hV (a) (ha : a ∈ V) : a ∈ s ∧ r.Prime ∧ ¬ (r : ℤ) ∣ u a ∧ (r : ℤ) ∣ g a ∧
+        |a j| < (r : ℤ) := by
+      obtain ⟨has, rfl⟩ := Finset.mem_filter.mp ha
+      have hpr := hp a has
+      refine ⟨has, hpr.1, hpr.2.2.1, hpr.2.2.2.2, ?_⟩
+      exact_mod_cast ((coordinate_bound d n a j).trans (hs a has).1).trans_lt hpr.2.1
     have hsign : Set.InjOn (fun a : Vec d n => decide (0 ≤ a j)) ↑V := by
       intro a ha b hb he
-      obtain ⟨ha, ha'⟩ := Finset.mem_filter.mp ha
-      obtain ⟨hb, hb'⟩ := Finset.mem_filter.mp hb
-      have hpr := hp a ha
-      have hpr' := hp b hb
-      rw [ha'] at hpr
-      rw [hb'] at hpr'
-      have hdv := dvd_sub hpr.2.2.2.2 hpr'.2.2.2.2
+      obtain ⟨ha, hr, hu, hga, hma⟩ := hV a ha
+      obtain ⟨hb, _, _, hgb, hmb⟩ := hV b hb
+      have hdv := dvd_sub hga hgb
       rw [(hj a b (hline a ha b hb)).2] at hdv
-      have hjd := ((Nat.prime_iff_prime_int.mp hpr.1).dvd_mul.mp hdv).resolve_left hpr.2.2.1
-      have hma : |a j| < (r : ℤ) := by
-        have hx := ((coordinate_bound d n a j).trans (hs a ha).1).trans_lt hpr.2.1
-        exact_mod_cast hx
-      have hmb : |b j| < (r : ℤ) := by
-        have hx := ((coordinate_bound d n b j).trans (hs b hb).1).trans_lt hpr.2.1
-        exact_mod_cast hx
-      have hsmall : |a j - b j| < (r : ℤ) := by
-        simp only [decide_eq_decide] at he
-        rw [abs_lt] at hma hmb ⊢
-        omega
-      have heq : a j = b j := by
-        by_contra hne
-        exact hsmall.not_ge (Int.le_of_dvd (abs_pos.mpr (sub_ne_zero.mpr hne))
-          ((dvd_abs _ _).mpr hjd))
-      funext t
-      by_cases h : t = j
-      · subst t; exact heq
-      exact hline a ha b hb t h
+      refine eq_of_line (hline a ha b hb) (sub_eq_zero.mp (Int.eq_zero_of_abs_lt_dvd
+        (((Nat.prime_iff_prime_int.mp hr).dvd_mul.mp hdv).resolve_left hu) ?_))
+      simp only [decide_eq_decide] at he
+      rw [abs_lt] at hma hmb ⊢
+      omega
     rw [← Finset.card_image_iff.mpr hsign]
     exact (Finset.card_le_univ _).trans (by simp)
   apply thin_sub (thin_union hzero hrest)
