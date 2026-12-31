@@ -19,10 +19,24 @@ fibrations here are the ones EKMM calls $q$-cofibrations and $q$-fibrations.
 
 ## Depends on
 
+- [Categories enriched in a monoidal category: definition](../../../../CategoryTheory/enriched-categories/categories-enriched-in-a-monoidal-category/statement.md)
+- [Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0](../../../algebraic-topology/homotopy-theory/higher-homotopy-groups/weak-homotopy-equivalence.md)
+- [Existence of a pullback](../../../../CategoryTheory/limits-and-colimits/shapes-of-limits/pullbacks-pushouts-and-cartesian-squares/pullbacks-of-cospans/existence-of-a-pullback.md)
 - [Lifting and factorization for three map classes](../model-category-structures/lifting-and-factorization-for-three-map-classes.md)
 - [Enriched categories and full functor mapping objects](../../../../CategoryTheory/enriched-categories/development-route/enriched-functor-mapping.md)
 - [Serre fibrations](../../../algebraic-topology/homotopy-theory/serre-fibration.md)
 - [Weak preservation, replacement choices and accessibility](../functorial-replacements.md)
+
+## Proof depends on
+
+- [Testing the mapping space axiom by tensors with disks](testing-the-mapping-space-axiom-by-tensors-with-disks.md): the disk criterion for the displayed mapping space condition, when the tensors exist.
+
+## Expansion
+
+The tensor criterion tests just the mapping space condition. It does
+not furnish topological completeness or cocompleteness. For the
+boundary test in dimension zero, the map of spaces must lift individual
+points when either model map is trivial.
 
 ## Sources
 

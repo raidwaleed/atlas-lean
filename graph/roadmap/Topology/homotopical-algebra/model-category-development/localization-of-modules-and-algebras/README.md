@@ -17,6 +17,8 @@ a separate question.
 ## Mapping spaces in the point-set models
 
 - [The mapping space axiom for a topological model category](topological-model-category.md)
+- [Disk boundary tests for the fibers of a Serre fibration](disk-boundary-tests-for-the-fibers-of-a-serre-fibration.md)
+- [Testing the mapping space axiom by tensors with disks](testing-the-mapping-space-axiom-by-tensors-with-disks.md)
 - [Topological models for sphere algebras and their modules](module-models.md)
 - [Topological models for algebras over a commutative sphere algebra](algebra-models.md)
 
