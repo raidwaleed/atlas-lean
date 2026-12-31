@@ -16,40 +16,25 @@ import all CSLibExt.Complexity.NPComplete.MaximumRootedTripletsConsistencyMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.MaximumRootedTripletsConsistencyMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MaximumRootedTripletsConsistency
 
 example : maximumRootedTripletsConsistencyDec ∈ Cslib.Complexity.NP :=
   maximumRootedTripletsConsistency_mem_NP
 
 -- A zero threshold needs no clusters, regardless of how many species there are.
-example (n : ℕ) (hn : 0 < n) :
-    verify (bitEncode ((n, [], 0) : MaximumRootedTripletsConsistencyInstance),
-      bitEncode (([], []) : Certificate)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Good, WellFormed, hn]
+example (n : ℕ) (hn : 0 < n) : check (n, [], 0) [] = true := by
+  simp [check, hn]
 
 -- One cluster can witness two triplets; no other leaves need appear in the certificate.
-example : verify (bitEncode ((100, [(0, 1, 2), (0, 1, 3)], 2) :
-    MaximumRootedTripletsConsistencyInstance),
-    bitEncode (([(0, 1, 3), (0, 1, 2)], [[0, 1]]) : Certificate)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Good, WellFormed, List.subset_def]
+example : check (100, [(0, 1, 2), (0, 1, 3)], 2) [[0, 1]] = true := by decide
 
 -- Clusters that witness their triplets separately but cross are rejected.
-example : verify (bitEncode ((3, [(0, 1, 2), (0, 2, 1)], 2) :
-    MaximumRootedTripletsConsistencyInstance),
-    bitEncode (([(0, 1, 2), (0, 2, 1)], [[0, 1], [0, 2]]) : Certificate)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  intro h
-  have hcross := h.2.2.2.2.2.1 [0, 1] (by simp) [0, 2] (by simp)
-  revert hcross
-  decide
+example : check (3, [(0, 1, 2), (0, 2, 1)], 2) [[0, 1], [0, 2]] = false := by decide
 
--- The outgroup `2` can be written with or without its leading one. These are duplicates.
-example : distinct (delimit (bitEncode ((0, 1, 2) : Triple)) ++
-    delimit (delimit [] ++ delimit [true] ++ [false])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, distinct_iff (L := [(0, 1, 2), (0, 1, 2)]) (by rfl)]
-  simp
+-- One of these clusters alone displays only one of the two triplets, fewer than the threshold.
+example : check (3, [(0, 1, 2), (0, 2, 1)], 2) [[0, 1]] = false := by decide
+
+-- A triplet cannot be counted twice: an instance that lists it twice is rejected.
+example : check (3, [(0, 1, 2), (0, 1, 2)], 2) [[0, 1]] = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.MaximumRootedTripletsConsistencyMemNP
