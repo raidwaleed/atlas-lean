@@ -17,6 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Tactic
 
+import MathlibExt.Topology.Homotopy.AttachHomotopic
+
 /-! # Attaching disks to the two-sphere along circles -/
 
 public noncomputable section
@@ -112,262 +114,8 @@ lemma attaching (f : Fin n → C(Circle, S)) (i : Fin n) (s : Circle) :
     disk f i ⟨s.val, sphere_subset_closedBall s.property⟩ = original f (f i s) :=
   contact rim f i s
 
-private def wall : C(I × Circle, I × D) :=
-  ⟨fun p ↦ (p.1, rim p.2), continuous_fst.prodMk (rim.continuous.comp continuous_snd)⟩
-
-private def clock (b : Bool) : I ≃ₜ I :=
-  if b then unitInterval.symmHomeomorph else Homeomorph.refl _
-
-private lemma twice (b : Bool) (t : I) : clock b (clock b t) = t := by
-  cases b <;> simp [clock]
-
-private def twist (b : Bool) : I × D ≃ₜ I × D :=
-  (clock b).prodCongr (Homeomorph.refl _)
-
-private lemma twist_twice (b : Bool) (p : I × D) : twist b (twist b p) = p :=
-  Prod.ext (twice b p.1) rfl
-
-private def endpoint (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) :
-    C(Circle, S) :=
-  (F i).comp ⟨fun s ↦ (clock b 0, s), continuous_const.prodMk continuous_id⟩
-
--- The comparison space attaches one thick disk along each entire cylindrical side.
-private def middleIn (F : Fin n → C(I × Circle, S)) (b : Bool) :
-    C(space (endpoint F b), paste wall F) :=
-  descend rim (endpoint F b) (base wall F)
-    (fun i ↦
-      (page wall F i).comp
-        ⟨fun d ↦ (clock b 0, d), continuous_const.prodMk continuous_id⟩)
-    (fun i z ↦ (contact wall F i (clock b 0, z)).symm)
-
-private lemma in_base (F : Fin n → C(I × Circle, S)) (b : Bool) (y : S) :
-    middleIn F b (original _ y) = base wall F y :=
-  desc_base rim (endpoint F b) _ _ _ y
-
-private lemma in_disk (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (d : D) :
-    middleIn F b (disk _ i d) = page wall F i (clock b 0, d) :=
-  desc_page rim (endpoint F b) _ _ _ i d
-
-private abbrev FloorSide :=
-  { p : I × D // p.1 = 0 ∨ ‖p.2.val‖ = 1 }
-
-private def retract : C(I × D, FloorSide) :=
-  (Metric.UnitBallCylinder.exists_deformationRetraction ℂ).choose
-
-private lemma fixed (p : FloorSide) : retract p.val = p :=
-  (Metric.UnitBallCylinder.exists_deformationRetraction ℂ).choose_spec.1 p
-
-private def motion :
-    (ContinuousMap.id (I × D)).HomotopyRel
-      ((ContinuousMap.subtypeVal {p : I × D | p.1 = 0 ∨ ‖p.2.val‖ = 1}).comp retract)
-      {p | p.1 = 0 ∨ ‖p.2.val‖ = 1} :=
-  (Metric.UnitBallCylinder.exists_deformationRetraction ℂ).choose_spec.2.some
-
 private def rimPoint (v : D) (h : ‖v.val‖ = 1) : Circle :=
   ⟨v.val, mem_sphere_zero_iff_norm.mpr h⟩
-
--- A retracted point is on the floor or on the rim. At their intersection the
--- attachment equation makes the two readings agree, even for noninjective maps.
-private def floorRead (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n)
-    (p : FloorSide) : space (endpoint F b) :=
-  if h : ‖p.val.2.val‖ = 1 then original _ (F i (clock b p.val.1, rimPoint p.val.2 h))
-  else disk _ i p.val.2
-
-private lemma floor_disk (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (d : D) :
-    floorRead F b i ⟨(0, d), .inl rfl⟩ = disk _ i d := by
-  unfold floorRead
-  split_ifs with h
-  · exact (attaching (endpoint F b) i (rimPoint d h)).symm
-  · rfl
-
-private lemma floor_side (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (t : I)
-    (z : Circle) :
-    floorRead F b i ⟨(t, rim z), .inr (mem_sphere_zero_iff_norm.mp z.property)⟩ =
-      original _ (F i (clock b t, z)) := by
-  unfold floorRead
-  rw [dite_eq_left (show ‖(rim z).val‖ = 1 from mem_sphere_zero_iff_norm.mp z.property)]
-  rfl
-
-private lemma floorC (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) :
-    Continuous (floorRead F b i) := by
-  let B : Set FloorSide := {p | p.val.1 = 0}
-  let W : Set FloorSide := {p | ‖p.val.2.val‖ = 1}
-  have hb : IsClosed B :=
-    isClosed_eq (continuous_fst.comp continuous_subtype_val) continuous_const
-  have hw : IsClosed W :=
-    isClosed_eq
-      (continuous_norm.comp
-        (continuous_subtype_val.comp (continuous_snd.comp continuous_subtype_val)))
-      continuous_const
-  rw [← continuousOn_univ, ←
-    show B ∪ W = univ from eq_univ_of_forall (fun p ↦ p.property)]
-  apply ContinuousOn.union_of_isClosed _ _ hb hw
-  · apply
-      ((disk (endpoint F b) i).continuous.comp
-          (continuous_snd.comp continuous_subtype_val)).continuousOn.congr
-    intro p h; rcases p with ⟨⟨t, d⟩, _⟩; change t = 0 at h; subst t; exact floor_disk ..
-  · apply continuousOn_iff_continuous_domRestrict.mpr
-    let arg (p : W) : I × Circle :=
-      (clock b p.val.val.1, rimPoint p.val.val.2 p.property)
-    have cc : Continuous arg := by
-      apply Continuous.prodMk
-      · exact
-          (clock b).continuous.comp
-            (continuous_fst.comp (continuous_subtype_val.comp continuous_subtype_val))
-      · apply Continuous.subtype_mk
-        exact
-          continuous_subtype_val.comp
-            (continuous_snd.comp (continuous_subtype_val.comp continuous_subtype_val))
-    exact
-      (((original (endpoint F b)).continuous.comp ((F i).continuous.comp cc))).congr
-        (fun p ↦ (floor_side F b i p.val.val.1 (rimPoint p.val.val.2 p.property)).symm)
-
-private def backPage (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) :
-    C(I × D, space (endpoint F b)) :=
-  ⟨fun p ↦ floorRead F b i (retract (twist b p)),
-    (floorC F b i).comp (retract.continuous.comp (twist b).continuous)⟩
-
-private lemma back_wall (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n)
-    (z : I × Circle) : backPage F b i (wall z) = original _ (F i z) := by
-  rcases z with ⟨t, z⟩
-  let a : FloorSide :=
-    ⟨(clock b t, rim z), .inr (mem_sphere_zero_iff_norm.mp z.property)⟩
-  change floorRead F b i (retract a.val) = _; rw [fixed]
-  exact (floor_side F b i (clock b t) z).trans (by rw [twice])
-
-private def middleOut (F : Fin n → C(I × Circle, S)) (b : Bool) :
-    C(paste wall F, space (endpoint F b)) :=
-  descend wall F (original _) (backPage F b) (fun i z ↦ (back_wall F b i z).symm)
-
-private lemma out_base (F : Fin n → C(I × Circle, S)) (b : Bool) (y : S) :
-    middleOut F b (base wall F y) = original _ y :=
-  desc_base wall F _ _ _ y
-
-private lemma out_disk (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n)
-    (p : I × D) : middleOut F b (page wall F i p) = backPage F b i p :=
-  desc_page wall F _ _ _ i p
-
-private lemma back_in (F : Fin n → C(I × Circle, S)) (b : Bool) :
-    LeftInverse (middleOut F b) (middleIn F b) := by
-  intro p; rcases casesOn rim (endpoint F b) p with ⟨y, rfl⟩ | ⟨i, d, rfl⟩
-  · change middleOut F b (middleIn F b (original _ y)) = original _ y
-    rw [in_base, out_base]
-  · change middleOut F b (middleIn F b (disk _ i d)) = disk _ i d
-    rw [in_disk, out_disk]
-    change floorRead F b i (retract (clock b (clock b 0), d)) = _
-    rw [twice, fixed ⟨(0, d), .inl rfl⟩]; exact floor_disk ..
-
-private lemma in_floor (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n)
-    (p : FloorSide) : middleIn F b (floorRead F b i p) = page wall F i (twist b p.val) := by
-  rcases p with ⟨⟨t, d⟩, h⟩; rcases h with h | h
-  · change t = 0 at h; subst t; rw [floor_disk, in_disk]; rfl
-  · let z := rimPoint d h; have e := floor_side F b i t z
-    change floorRead F b i ⟨(t, d), _⟩ = original _ (F i (clock b t, z)) at e
-    rw [e, in_base]; exact (contact wall F i (clock b t, z)).symm
-
-private def track (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) :
-    C(I × (I × D), paste wall F) :=
-  ⟨fun p ↦ page wall F i (twist b (motion (p.1, twist b p.2))),
-    (page wall F i).continuous.comp
-      ((twist b).continuous.comp
-        (motion.continuous.comp
-          (continuous_fst.prodMk ((twist b).continuous.comp continuous_snd))))⟩
-
-private lemma track0 (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (p : I × D) :
-    track F b i (0, p) = page wall F i p := by
-  change page wall F i (twist b (motion (0, twist b p))) = _
-  rw [show motion (0, twist b p) = twist b p from motion.map_zero_left _]
-  exact congrArg (page wall F i) (twist_twice b p)
-
-private lemma track1 (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (p : I × D) :
-    track F b i (1, p) = middleIn F b (middleOut F b (page wall F i p)) := by
-  rw [out_disk]
-  change
-    page wall F i (twist b (motion (1, twist b p))) = middleIn F b (floorRead F b i _)
-  rw [show motion (1, twist b p) = (retract (twist b p)).val from motion.map_one_left _,
-    in_floor]
-
-private lemma track_wall (F : Fin n → C(I × Circle, S)) (b : Bool) (i : Fin n) (t : I)
-    (z : I × Circle) : track F b i (t, wall z) = base wall F (F i z) := by
-  have h : motion (t, twist b (wall z)) = twist b (wall z) :=
-    motion.prop t _ (.inr (mem_sphere_zero_iff_norm.mp z.2.property))
-  change page wall F i (twist b (motion (t, twist b (wall z)))) = _; rw [h]
-  exact (congrArg (page wall F i) (twist_twice b (wall z))).trans (contact wall F i z)
-
-private def backEnd (F : Fin n → C(I × Circle, S)) (b : Bool) :
-    C(paste wall F, paste wall F) :=
-  (middleIn F b).comp (middleOut F b)
-
-private lemma backEnd_base (F : Fin n → C(I × Circle, S)) (b : Bool) (y : S) :
-    backEnd F b (base wall F y) = base wall F y := by
-  unfold backEnd
-  rw [ContinuousMap.comp_apply, out_base, in_base]
-
--- The deformation of each cylinder fixes its side, so the tracks descend and
--- are stationary on the common old sphere.
-private lemma middle_deformation (F : Fin n → C(I × Circle, S)) (b : Bool) :
-    (ContinuousMap.id (paste wall F)).HomotopicRel (backEnd F b) (range (base wall F)) := by
-  let U := cm (family F); let V := cm (rimMap (n := n) wall); let j := pushout.inl U V
-  let k := pushout.inr U V
-  let g : paste wall F ⟶ paste wall F := TopCat.ofHom (backEnd F b)
-  let HY : TopCat.Homotopy j j := ContinuousMap.Homotopy.refl j.hom
-  let HZ : TopCat.Homotopy k (k ≫ g) :=
-    { toFun := fun p ↦ track F b p.2.1 (p.1, p.2.2)
-      continuous_toFun :=
-        (family (track F b)).continuous.comp
-          ((continuous_fst.comp continuous_snd).prodMk
-            (continuous_fst.prodMk (continuous_snd.comp continuous_snd)))
-      map_zero_left := fun p ↦ track0 ..
-      map_one_left := fun p ↦ track1 .. }
-  have w0 : U ≫ j = V ≫ k := pushout.condition
-  have w1 : U ≫ j = V ≫ (k ≫ g) := by
-    apply TopCat.ext; rintro ⟨i, z⟩
-    change base wall F (F i z) = backEnd F b (page wall F i (wall z))
-    rw [contact, backEnd_base]
-  have glue : ∀ t : I, ∀ z : Fin n × (I × Circle), HY (t, U z) = HZ (t, V z) := fun t z ↦
-    (track_wall F b z.1 t z.2).symm
-  let H := TopCat.Homotopy.pushoutDesc HY HZ w0 w1 glue
-  have ey (t : I) (y : S) : H (t, base wall F y) = base wall F y :=
-    TopCat.Homotopy.pushoutDesc_apply_inl HY HZ w0 w1 glue t y
-  have ed (t : I) (i : Fin n) (p : I × D) :
-    H (t, page wall F i p) = track F b i (t, p) :=
-    TopCat.Homotopy.pushoutDesc_apply_inr HY HZ w0 w1 glue t (i, p)
-  refine
-    ⟨{ toFun := H, continuous_toFun := H.continuous, map_zero_left := ?_,
-        map_one_left := ?_, prop' := ?_ }⟩
-  · intro p; rcases casesOn wall F p with ⟨y, rfl⟩ | ⟨i, v, rfl⟩
-    · exact ey 0 y
-    · exact (ed 0 i v).trans (track0 ..)
-  · intro p; rcases casesOn wall F p with ⟨y, rfl⟩ | ⟨i, v, rfl⟩
-    · exact (ey 1 y).trans (backEnd_base ..).symm
-    · exact (ed 1 i v).trans (track1 ..)
-  · rintro t _ ⟨y, rfl⟩; exact ey t y
-
-private def across (F : Fin n → C(I × Circle, S)) (b c : Bool) :
-    C(space (endpoint F b), space (endpoint F c)) :=
-  (middleOut F c).comp (middleIn F b)
-
-private lemma across_base (F : Fin n → C(I × Circle, S)) (b c : Bool) (y : S) :
-    across F b c (original _ y) = original _ y := by
-  unfold across
-  rw [ContinuousMap.comp_apply, in_base, out_base]
-
-private lemma roundtrip (F : Fin n → C(I × Circle, S)) (b c : Bool) :
-    (ContinuousMap.id (space (endpoint F b))).HomotopicRel
-      ((across F c b).comp (across F b c)) (range (original _)) := by
-  obtain ⟨H⟩ := middle_deformation F c
-  refine
-    ⟨{ toFun := fun p ↦ middleOut F b (H (p.1, middleIn F b p.2)),
-        continuous_toFun :=
-          (middleOut F b).continuous.comp
-            (H.continuous.comp
-              (continuous_fst.prodMk ((middleIn F b).continuous.comp continuous_snd))),
-        map_zero_left := ?_, map_one_left := ?_, prop' := ?_ }⟩
-  · intro z; exact (congrArg (middleOut F b) (H.map_zero_left _)).trans (back_in F b z)
-  · intro z; exact congrArg (middleOut F b) (H.map_one_left _)
-  · rintro t _ ⟨y, rfl⟩; change middleOut F b (H (t, middleIn F b (original _ y))) = _
-    rw [in_base]; have e : H (t, base wall F y) = base wall F y := H.prop t _ ⟨y, rfl⟩
-    rw [e, out_base]; rfl
 
 private def Comparison (f g : Fin n → C(Circle, S)) : Prop :=
   ∃ a : C(space f, space g),
@@ -377,23 +125,40 @@ private def Comparison (f g : Fin n → C(Circle, S)) : Prop :=
           (ContinuousMap.id _).HomotopicRel (b.comp a) (range (original f)) ∧
             (ContinuousMap.id _).HomotopicRel (a.comp b) (range (original g))
 
-private lemma endpoint_comparison (F : Fin n → C(I × Circle, S)) :
-    Comparison (endpoint F false) (endpoint F true) :=
-  ⟨across F false true, across F true false, across_base F false true,
-    across_base F true false, roundtrip F false true, roundtrip F true false⟩
-
+-- The disks are attached along the subspace `A` of all rims. It has the homotopy extension
+-- property because each rim has it in its own disk, so homotopic attaching maps can be compared.
 private lemma compare {f g : Fin n → C(Circle, S)} (h : ∀ i, (f i).Homotopic (g i)) :
     Comparison f g := by
-  let H (i : Fin n) := (h i).some
-  let F (i : Fin n) : C(I × Circle, S) := (H i).toContinuousMap
-  have e0 : endpoint F false = f := by
-    funext i; apply ContinuousMap.ext; intro x
-    exact (H i).map_zero_left x
-  have e1 : endpoint F true = g := by
-    funext i; apply ContinuousMap.ext; intro x
-    change H i (clock true 0, x) = _; rw [show clock true 0 = 1 by simp [clock]]
-    exact (H i).map_one_left x
-  simpa only [e0, e1] using endpoint_comparison F
+  let A : Set (Fin n × D) := {p | ‖p.2.val‖ = 1}
+  let e : A ≃ₜ Fin n × Circle :=
+    { toFun := fun a ↦ (a.val.1, rimPoint a.val.2 a.property)
+      invFun := fun p ↦ ⟨(p.1, rim p.2), mem_sphere_zero_iff_norm.mp p.2.property⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      continuous_toFun := by unfold rimPoint; fun_prop
+      continuous_invFun := by fun_prop }
+  have sq (f : Fin n → C(Circle, S)) :
+      IsPushout (cm (.subtypeVal A)) (cm ((family f).comp ⟨e, e.continuous⟩))
+        (pushout.inr (cm (family f)) (cm (rimMap rim))) (cm (original f)) :=
+    (IsPushout.of_hasPushout (cm (family f)) (cm (rimMap rim))).flip.of_iso'
+      (TopCat.isoOfHomeo e) (Iso.refl _) (Iso.refl _) (Iso.refl _) rfl rfl rfl rfl
+  have hA : A.HasHomotopyExtensionProperty.{0, 0} := by
+    intro Y _ φ k start
+    choose K bot side using fun i : Fin n ↦
+      Metric.UnitBallCylinder.sphere_hasHomotopyExtensionProperty ℂ Y
+        (φ.comp ⟨fun d : D ↦ (i, d), by fun_prop⟩)
+        (k.comp ⟨fun p ↦ (p.1, ⟨(i, p.2.val), p.2.property⟩), by fun_prop⟩)
+        (fun a ↦ start ⟨(i, a.val), a.property⟩)
+    exact ⟨(family K).comp ⟨fun p ↦ (p.2.1, (p.1, p.2.2)), by fun_prop⟩,
+      fun p ↦ bot p.1 p.2, fun t a ↦ side a.val.1 t ⟨a.val.2, a.property⟩⟩
+  have F : (family f).Homotopic (family g) :=
+    ⟨{ toContinuousMap := (family fun i ↦ (h i).some.toContinuousMap).comp
+        ⟨fun p ↦ (p.2.1, (p.1, p.2.2)), by fun_prop⟩
+       map_zero_left := fun p ↦ (h p.1).some.map_zero_left p.2
+       map_one_left := fun p ↦ (h p.1).some.map_one_left p.2 }⟩
+  obtain ⟨E, old, new, hl, hr⟩ := AttachingHomotopy.exists_homotopyEquiv_rel
+    (X := .of (Fin n × D)) (A := A) (sq f) (sq g) hA (F.comp (.refl _))
+  exact ⟨E.toFun, E.invFun, old, new, hl.symm, hr.symm⟩
 
 private instance simplySphere : SimplyConnectedSpace S :=
   simplyConnectedSpace_sphere_of_three_le_finrank (by simp)
