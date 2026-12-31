@@ -1,12 +1,6 @@
 # The output arrival curve
 
-Assume a flow constrained by a finite [arrival curve](arrival-curves.md) $\alpha$ ($\alpha(t) < \infty$ for every $t$, so that the deconvolution below is defined) traverses a system that offers a [service curve](service-curves.md) $\beta$. Then the output flow is constrained by the arrival curve $\alpha^* = \alpha \oslash \beta$, the [min-plus deconvolution](min-plus-algebra/min-plus-convolution-and-deconvolution.md) of $\alpha$ by $\beta$.
-
-## Depends on
-
-- [Arrival curves](arrival-curves.md)
-- [Service curves](service-curves.md)
-- [Min-plus convolution and deconvolution](min-plus-algebra/min-plus-convolution-and-deconvolution.md)
+Let a flow with input [cumulative function](cumulative-flows-backlog-and-virtual-delay.md) $R$ and output cumulative function $R^*$ traverse a system, with $R^*(t)\le R(t)$ for every $t$. Assume that the input is constrained by a finite [arrival curve](arrival-curves.md) $\alpha$ ($\alpha(t) < \infty$ for every $t$, so that the deconvolution below is defined) and that the system offers to the flow a [service curve](service-curves.md) $\beta$. Then the output flow is constrained by the arrival curve $\alpha^*(t) = (\alpha \oslash \beta)(t)$ for $t\ge0$, the [min-plus deconvolution](min-plus-algebra/min-plus-convolution-and-deconvolution.md) of $\alpha$ by $\beta$. Its values may be $+\infty$.
 
 ## Sources
 

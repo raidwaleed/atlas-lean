@@ -1,14 +1,6 @@
 # Commutation closure for quiescent sequential consistency
 
-Let $P$ be a finite nonempty set of processes, let $\Sigma$ be a finite event alphabet with an owner $p(a)\in P$ for each $a\in\Sigma$, and let $\delta\notin\Sigma$ mark quiescence. Two symbols are independent exactly when both belong to $\Sigma$ and have distinct owners. For a language $L$ of finite words over $\Sigma\cup\{\delta\}$, its QSC commutation closure $\operatorname{Cl}_R(L)$, where $R$ is this independence relation, consists of the words obtained from a word of $L$ by zero or more swaps of adjacent independent symbols. In particular, no swap involves $\delta$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Let $P$ be a set of processes, let $\Sigma$ be an event alphabet, where both may be infinite, with an owner $p(a)\in P$ for each $a\in\Sigma$, and let $\delta\notin\Sigma$ mark quiescence. Two symbols are independent exactly when both belong to $\Sigma$ and have distinct owners. For a language $L$ of finite words over $\Sigma\cup\{\delta\}$, its QSC commutation closure $\operatorname{Cl}_R(L)$, where $R$ is this independence relation, consists of the words obtained from a word of $L$ by zero or more swaps of adjacent independent symbols. In particular, no swap involves $\delta$.
 
 ## Sources
 
