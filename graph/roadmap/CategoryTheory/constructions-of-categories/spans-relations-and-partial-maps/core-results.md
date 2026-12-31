@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The bicategory of spans in a category with pullbacks
+- The bicategory of internal relations in a regular category: [The bicategory of relations in a regular category](bicategory-of-relations-in-a-regular-category.md)
+- Maps in the bicategory of relations are exactly the graphs of arrows: [Maps in the bicategory of relations of a regular category](maps-in-the-bicategory-of-relations.md)
+- Partial map classifiers and their existence in an elementary topos: [Partial map classifiers in an elementary topos](partial-map-classifiers-in-an-elementary-topos.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The bicategory of spans in a category with pullbacks; a part, a special case or a related result is on [Spans with restricted legs: definition](../../higher-categories/constructions-of-bicategories/spans-with-restricted-legs/statement.md)
 2. Universal property of the span construction: functions become left adjoints satisfying the Beck–Chevalley condition
-3. The bicategory of internal relations in a regular category
-4. Maps in the bicategory of relations are exactly the graphs of arrows
-5. Allegories, the modular law and the representation of tabular unitary allegories by regular categories
-6. Partial map categories and their total arrows
-7. Restriction categories and their embedding into categories of partial maps
-8. Partial map classifiers and their existence in an elementary topos
+3. Allegories, the modular law and the representation of tabular unitary allegories by regular categories
+4. Partial map categories and their total arrows
+5. Restriction categories and their embedding into categories of partial maps
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
