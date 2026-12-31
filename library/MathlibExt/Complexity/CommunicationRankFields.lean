@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Computability.CommunicationComplexity.Deterministic
 public import Mathlib.Algebra.Field.ZMod
-import MathlibExt.LinearAlgebra.Matrix.RankMinors
 
 @[expose] public section
 
@@ -21,13 +20,34 @@ open scoped BigOperators
 
 open Matrix Protocol
 
+/-- A matrix over a field, with finitely many rows and columns, has a square submatrix of order
+equal to its rank whose determinant is nonzero. -/
+private lemma exists_det_submatrix_rank_ne_zero {X Y K : Type*} [Finite X] [Fintype Y] [Field K]
+    (A : Matrix X Y K) :
+    ∃ (r : Fin A.rank → X) (c : Fin A.rank → Y), (A.submatrix r c).det ≠ 0 := by
+  -- Choose a basis of the row space among the rows, then one of the column space of those rows.
+  have hrow := Submodule.exists_fun_fin_finrank_span_eq K (Set.range A.row)
+  rw [← rank_eq_finrank_span_row] at hrow
+  obtain ⟨u, hu, -, hli⟩ := hrow
+  choose r hr using hu
+  obtain rfl : (A.submatrix r id).row = u := funext hr
+  have hcol := Submodule.exists_fun_fin_finrank_span_eq K (Set.range (A.submatrix r id).col)
+  rw [← rank_eq_finrank_span_cols, hli.rank_matrix, Fintype.card_fin] at hcol
+  obtain ⟨v, hv, -, hlc⟩ := hcol
+  choose c hc using hv
+  obtain rfl : (A.submatrix r c).col = v := funext hc
+  exact ⟨r, c, ((isUnit_iff_isUnit_det _).1 (linearIndependent_col_iff_isUnit.1 hlc)).ne_zero⟩
+
 private lemma transfer {X Y : Type*} [Finite X] [Fintype Y] (Z : Matrix X Y ℤ)
     (K L : Type) [Field K] [Field L] (h : ∀ a : ℤ, (a : K) ≠ 0 → (a : L) ≠ 0) :
     (Z.map (Int.castRingHom K)).rank ≤ (Z.map (Int.castRingHom L)).rank := by
-  obtain ⟨r, c, hdet⟩ := (Z.map (Int.castRingHom K)).isGreatest_rank_minors.1
-  apply le_rank_of_det_submatrix_ne_zero _ r c
-  rw [← RingHom.map_det_submatrix] at hdet ⊢
-  exact h _ hdet
+  obtain ⟨r, c, hdet⟩ := exists_det_submatrix_rank_ne_zero (Z.map (Int.castRingHom K))
+  rw [← RingHom.map_det_submatrix] at hdet
+  have hL : ((Z.map (Int.castRingHom L)).submatrix r c).det ≠ 0 := by
+    rw [← RingHom.map_det_submatrix]
+    exact h _ hdet
+  simpa only [rank_of_det_ne_zero hL, Fintype.card_fin] using
+    rank_submatrix_le (Z.map (Int.castRingHom L)) r c
 
 private lemma castBool {X Y : Type*} (f : X → Y → Bool) (F : Type) [Field F] :
     (commMatrix ℤ f).map (Int.castRingHom F) = commMatrix F f := by
