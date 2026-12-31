@@ -119,18 +119,12 @@ private lemma smooth_direction {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     ContDiff ℝ ∞ (fun q => fderiv ℝ f q v) := by
   exact (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
 
-private lemma space_eq {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
-    (hf : ContDiff ℝ ∞ f) (t : ℝ) (x : Fin d → ℝ) (k : Fin d) :
+private lemma space_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {d : ℕ}
+    (f : E × (Fin d → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f) (t : E) (x : Fin d → ℝ) (k : Fin d) :
     partialDeriv (fun y => f (t, y)) k x =
       fderiv ℝ f (t, x) (0, Pi.single k (1 : ℝ)) := by
-  have hline : HasDerivAt (fun s : ℝ => (t, x + s • Pi.single k (1 : ℝ)))
-      (0, Pi.single k (1 : ℝ)) 0 := by
-    simpa using (hasDerivAt_const 0 t).prodMk
-      (((hasDerivAt_id (𝕜 := ℝ) 0).smul_const (Pi.single k (1 : ℝ))).const_add x)
-  have hfd : HasFDerivAt f (fderiv ℝ f (t, x)) (t, x + (0 : ℝ) • Pi.single k (1 : ℝ)) := by
-    simpa using (hf.differentiable (by simp) (t, x)).hasFDerivAt
-  have h := (hfd.comp_hasDerivAt 0 hline).deriv
-  simpa [partialDeriv, Function.comp_def] using h
+  simpa [lineDeriv, partialDeriv] using
+    (hf.differentiable (by simp) (t, x)).lineDeriv_eq_fderiv (v := (0, Pi.single k (1 : ℝ)))
 
 private lemma time_eq {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
     (hf : ContDiff ℝ ∞ f) (t : ℝ) (x : Fin d → ℝ) :
@@ -170,24 +164,14 @@ private lemma clm_prod {L M : ℕ}
     (l : ((Fin L → ℝ) × (Fin M → ℝ)) →L[ℝ] ℝ) (v : Fin L → ℝ) (w : Fin M → ℝ) :
     l (v, w) = (∑ i, v i * l (Pi.single i (1 : ℝ), 0)) +
       ∑ m, w m * l (0, Pi.single m (1 : ℝ)) := by
-  have h : (v, w) = (v, 0) + (0, w) := by simp
-  rw [h, map_add]
-  change (l.comp (ContinuousLinearMap.inl ℝ _ _)) v +
-    (l.comp (ContinuousLinearMap.inr ℝ _ _)) w = _
-  rw [clm_pi, clm_pi]
+  rw [← l.comp_inl_add_comp_inr, clm_pi, clm_pi]
   rfl
 
-private lemma phase_axis {L M : ℕ} (f : (Fin L → ℝ) × (Fin M → ℝ) → ℝ)
-    (hf : ContDiff ℝ ∞ f) (u : Fin L → ℝ) (s : Fin M → ℝ) (i : Fin L) :
+private lemma phase_axis {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {L : ℕ}
+    (f : (Fin L → ℝ) × E → ℝ) (hf : ContDiff ℝ ∞ f) (u : Fin L → ℝ) (s : E) (i : Fin L) :
     partialDeriv (fun z => f (z, s)) i u = fderiv ℝ f (u, s) (Pi.single i (1 : ℝ), 0) := by
   simpa [lineDeriv, partialDeriv] using
     (hf.differentiable (by simp) (u, s)).lineDeriv_eq_fderiv (v := (Pi.single i (1 : ℝ), 0))
-
-private lemma species_axis {L M : ℕ} (f : (Fin L → ℝ) × (Fin M → ℝ) → ℝ)
-    (hf : ContDiff ℝ ∞ f) (u : Fin L → ℝ) (s : Fin M → ℝ) (m : Fin M) :
-    partialDeriv (fun z => f (u, z)) m s = fderiv ℝ f (u, s) (0, Pi.single m (1 : ℝ)) := by
-  simpa [lineDeriv, partialDeriv] using
-    (hf.differentiable (by simp) (u, s)).lineDeriv_eq_fderiv (v := (0, Pi.single m (1 : ℝ)))
 
 private lemma grad_axis {L d : ℕ}
     (a : (Fin L → ℝ) → (Fin L → Fin d → ℝ) → ℝ)
@@ -214,23 +198,8 @@ private lemma clm_prod_matrix {L d : ℕ}
     (v : Fin L → ℝ) (G : Fin L → Fin d → ℝ) :
     l (v, G) = (∑ i, v i * l (Pi.single i (1 : ℝ), 0)) +
       ∑ i, ∑ k, G i k * l (0, Pi.single i (Pi.single k (1 : ℝ))) := by
-  have h : (v, G) = (v, 0) + (0, G) := by simp
-  rw [h, map_add]
-  change (l.comp (ContinuousLinearMap.inl ℝ _ _)) v +
-    (l.comp (ContinuousLinearMap.inr ℝ _ _)) G = _
-  rw [clm_pi, clm_matrix]
+  rw [← l.comp_inl_add_comp_inr, clm_pi, clm_matrix]
   rfl
-
-private lemma phase_grad_axis {L d : ℕ}
-    (a : (Fin L → ℝ) → (Fin L → Fin d → ℝ) → ℝ)
-    (ha : ContDiff ℝ ∞ fun z : (Fin L → ℝ) × (Fin L → Fin d → ℝ) => a z.1 z.2)
-    (u : Fin L → ℝ) (G : Fin L → Fin d → ℝ) (i : Fin L) :
-    gradEnergyPhase a u G i =
-      fderiv ℝ (fun z : (Fin L → ℝ) × (Fin L → Fin d → ℝ) => a z.1 z.2)
-        (u, G) (Pi.single i (1 : ℝ), 0) := by
-  simpa [lineDeriv, gradEnergyPhase, partialDeriv] using
-    (ha.differentiable (by simp) (u, G)).lineDeriv_eq_fderiv
-      (v := (Pi.single i (1 : ℝ), 0))
 
 private lemma chem_chain {L M : ℕ} (N : (Fin L → ℝ) → (Fin M → ℝ) → ℝ)
     (hN : ContDiff ℝ ∞ fun z : (Fin L → ℝ) × (Fin M → ℝ) => N z.1 z.2)
@@ -243,7 +212,7 @@ private lemma chem_chain {L M : ℕ} (N : (Fin L → ℝ) → (Fin M → ℝ) �
   have h := (hN.differentiable (by simp) (u t, s t)).hasFDerivAt.comp_hasDerivAt t
     (hu.prodMk hs)
   rw [clm_prod] at h
-  simp_rw [← phase_axis _ hN, ← species_axis _ hN] at h
+  simp_rw [← phase_axis _ hN, ← space_eq _ hN] at h
   simpa [Function.comp_def, chemPhase, chemSpecies, mul_comm] using h
 
 private lemma grad_chain {L d : ℕ}
@@ -258,8 +227,8 @@ private lemma grad_chain {L d : ℕ}
   have h := (ha.differentiable (by simp) (u t, G t)).hasFDerivAt.comp_hasDerivAt t
     (hu.prodMk hG)
   rw [clm_prod_matrix] at h
-  simp_rw [← phase_grad_axis _ ha, ← grad_axis _ ha] at h
-  simpa [Function.comp_def, mul_comm] using h
+  simp_rw [← phase_axis _ ha, ← grad_axis _ ha] at h
+  simpa [Function.comp_def, gradEnergyPhase, mul_comm] using h
 
 private lemma phase_grad_smooth {L M d : ℕ}
     (P : Model L M d) {R : TensorMobilities L M d} (X : State L M d)
@@ -282,7 +251,7 @@ private lemma speciesPot_smooth {L M d : ℕ}
     (P : Model L M d) {R : TensorMobilities L M d} (X : State L M d)
     {I : Set ℝ} {Ω : Set (Fin d → ℝ)} (hX : IsTensorSmoothSolution P R X I Ω) (m : Fin M) :
     ContDiff ℝ ∞ (fun q : ℝ × (Fin d → ℝ) => speciesPot P X q.1 q.2 m) := by
-  simp_rw [speciesPot, chemSpecies, species_axis _ P.contDiff_N]
+  simp_rw [speciesPot, chemSpecies, space_eq _ P.contDiff_N]
   exact (smooth_direction _ P.contDiff_N _).comp
     ((contDiff_pi.mpr hX.contDiff_φ).prodMk (contDiff_pi.mpr hX.contDiff_σ))
 
@@ -321,22 +290,32 @@ private lemma energy_smooth {L M d : ℕ}
     (P.contDiff_N.comp ((contDiff_pi.mpr hX.contDiff_φ).prodMk
       (contDiff_pi.mpr hX.contDiff_σ)))
 
+private lemma time_hasDeriv {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
+    (hf : ContDiff ℝ ∞ f) (t : ℝ) (x : Fin d → ℝ) :
+    HasDerivAt (fun s => f (s, x)) (deriv (fun s => f (s, x)) t) t :=
+  ((hf.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp) t).hasDerivAt
+
+/-- For a smooth function `f` on `ℝ × ℝᵈ`, the slice of `f (t, ·)` through `x` in the `k`th
+coordinate direction has derivative `∂ₖ f (t, x)` at `0`. -/
+private lemma space_hasDeriv {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
+    (hf : ContDiff ℝ ∞ f) (t : ℝ) (x : Fin d → ℝ) (k : Fin d) :
+    HasDerivAt (fun r : ℝ => f (t, x + r • Pi.single k (1 : ℝ)))
+      (partialDeriv (fun y => f (t, y)) k x) 0 :=
+  ((hf.comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp)
+    x).lineDifferentiableAt.hasDerivAt
+
 private lemma partial_sum {n d : ℕ} (f : Fin n → ℝ × (Fin d → ℝ) → ℝ)
     (hf : ∀ i, ContDiff ℝ ∞ (f i)) (t : ℝ) (x : Fin d → ℝ) (k : Fin d) :
     partialDeriv (fun y => ∑ i, f i (t, y)) k x =
-      ∑ i, partialDeriv (fun y => f i (t, y)) k x := by
-  rw [space_eq _ (ContDiff.sum fun i _ => hf i)]
-  rw [fderiv_fun_sum fun i _ => (hf i).differentiable (by simp) (t, x)]
-  simp [space_eq _ (hf _)]
+      ∑ i, partialDeriv (fun y => f i (t, y)) k x :=
+  (HasDerivAt.fun_sum fun i _ => space_hasDeriv _ (hf i) t x k).deriv
 
 private lemma partial_mul {d : ℕ} (f g : ℝ × (Fin d → ℝ) → ℝ)
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (t : ℝ) (x : Fin d → ℝ) (k : Fin d) :
     partialDeriv (fun y => f (t, y) * g (t, y)) k x =
       partialDeriv (fun y => f (t, y)) k x * g (t, x) +
         f (t, x) * partialDeriv (fun y => g (t, y)) k x := by
-  rw [space_eq _ (hf.mul hg), fderiv_fun_mul (hf.differentiable (by simp) (t, x))
-    (hg.differentiable (by simp) (t, x))]
-  simp [space_eq _ hf, space_eq _ hg, smul_eq_mul, mul_comm, add_comm]
+  simpa [partialDeriv] using ((space_hasDeriv _ hf t x k).fun_mul (space_hasDeriv _ hg t x k)).deriv
 
 private lemma div_product {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
     (v : ℝ → (Fin d → ℝ) → Fin d → ℝ) (hf : ContDiff ℝ ∞ f)
@@ -366,42 +345,20 @@ private lemma time_simplex {L M d : ℕ}
     {I : Set ℝ} {Ω : Set (Fin d → ℝ)} (hI : IsOpen I) (hX : IsTensorSmoothSolution P R X I Ω)
     (t : ℝ) (ht : t ∈ I) (x : Fin d → ℝ) (hx : x ∈ Ω) :
     ∑ i, timeDeriv X.φ t x i = 0 := by
-  have hn : ∀ᶠ s in 𝓝 t, s ∈ I := hI.mem_nhds ht
   have he : (fun s => ∑ i, X.φ s x i) =ᶠ[𝓝 t] fun _ => (1 : ℝ) :=
-    hn.mono fun s hs => hX.sum_φ s hs x hx
-  have hh := he.deriv_eq
-  have hd : ∀ i, DifferentiableAt ℝ (fun s => X.φ s x i) t := by
-    intro i
-    simpa [Function.comp_def] using
-      ((hX.contDiff_φ i).comp (contDiff_id.prodMk (contDiff_const (c := x)))).differentiable
-        (by simp) t
-  rw [deriv_fun_sum (u := Finset.univ) (A := fun i s => X.φ s x i) (fun i _ => hd i)] at hh
-  simpa [timeDeriv] using hh
+    eventually_of_mem (hI.mem_nhds ht) fun s hs => hX.sum_φ s hs x hx
+  have hh := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) =>
+    time_hasDeriv _ (hX.contDiff_φ i) t x).deriv
+  exact hh.symm.trans (he.deriv_eq.trans (deriv_const t 1))
 
 private lemma space_simplex {L M d : ℕ}
     (P : Model L M d) {R : TensorMobilities L M d} (X : State L M d)
     {I : Set ℝ} {Ω : Set (Fin d → ℝ)} (hΩ : IsOpen Ω) (hX : IsTensorSmoothSolution P R X I Ω)
     (t : ℝ) (ht : t ∈ I) (x : Fin d → ℝ) (hx : x ∈ Ω) (k : Fin d) :
     ∑ i, spatialGrad (X.φ t) x i k = 0 := by
-  have hn : ∀ᶠ y in 𝓝 x, y ∈ Ω := hΩ.mem_nhds hx
   have he : (fun y => ∑ i, X.φ t y i) =ᶠ[𝓝 x] fun _ => (1 : ℝ) :=
-    hn.mono fun y hy => hX.sum_φ t ht y hy
-  have hh := congrArg (fun l : (Fin d → ℝ) →L[ℝ] ℝ => l (Pi.single k (1 : ℝ))) he.fderiv_eq
-  have hs : ContDiff ℝ ∞ (fun q : ℝ × (Fin d → ℝ) => ∑ i, X.φ q.1 q.2 i) :=
-    ContDiff.sum fun i _ => hX.contDiff_φ i
-  have hd : DifferentiableAt ℝ (fun y => ∑ i, X.φ t y i) x := by
-    simpa [Function.comp_def] using
-      (hs.comp ((contDiff_const (c := t)).prodMk contDiff_id)).differentiable (by simp) x
-  rw [← partialDeriv_eq_fderiv_apply _ k x hd] at hh
-  simpa [partial_sum _ hX.contDiff_φ, spatialGrad] using hh
-
-private lemma time_hasDeriv {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
-    (hf : ContDiff ℝ ∞ f) (t : ℝ) (x : Fin d → ℝ) :
-    HasDerivAt (fun s => f (s, x)) (deriv (fun s => f (s, x)) t) t := by
-  have hd : DifferentiableAt ℝ (fun s => f (s, x)) t := by
-    simpa [Function.comp_def] using
-      (hf.comp (contDiff_id.prodMk (contDiff_const (c := x)))).differentiable (by simp) t
-  exact hd.hasDerivAt
+    eventually_of_mem (hΩ.mem_nhds hx) (hX.sum_φ t ht)
+  exact (partial_sum _ hX.contDiff_φ t x k).symm.trans (he.lineDeriv_eq.trans (deriv_const 0 1))
 
 private lemma density_derivative {L M d : ℕ}
     (P : Model L M d) {R : TensorMobilities L M d} (X : State L M d)
@@ -449,84 +406,47 @@ private lemma chem_spatial {L M d : ℕ}
     partialDeriv (fun y => P.N (X.φ t y) (X.σ t y)) k x =
       (∑ i, chemPhase P.N (X.φ t x) (X.σ t x) i * spatialGrad (X.φ t) x i k) +
         ∑ m, speciesPot P X t x m * spatialGrad (X.σ t) x m k := by
-  have hline : ContDiff ℝ ∞ (fun r : ℝ => (t, x + r • Pi.single k (1 : ℝ))) :=
-    contDiff_const.prodMk (contDiff_const.add (contDiff_id.smul contDiff_const))
   have hu : HasDerivAt (fun r : ℝ => X.φ t (x + r • Pi.single k (1 : ℝ)))
-      (fun i => spatialGrad (X.φ t) x i k) 0 := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    have hd : DifferentiableAt ℝ (fun r : ℝ => X.φ t (x + r • Pi.single k (1 : ℝ)) i) 0 := by
-      simpa [Function.comp_def] using ((hX.contDiff_φ i).comp hline).differentiable (by simp) 0
-    exact hd.hasDerivAt
+      (fun i => spatialGrad (X.φ t) x i k) 0 :=
+    hasDerivAt_pi.mpr fun i => space_hasDeriv _ (hX.contDiff_φ i) t x k
   have hs : HasDerivAt (fun r : ℝ => X.σ t (x + r • Pi.single k (1 : ℝ)))
-      (fun m => spatialGrad (X.σ t) x m k) 0 := by
-    apply hasDerivAt_pi.mpr
-    intro m
-    have hd : DifferentiableAt ℝ (fun r : ℝ => X.σ t (x + r • Pi.single k (1 : ℝ)) m) 0 := by
-      simpa [Function.comp_def] using ((hX.contDiff_σ m).comp hline).differentiable (by simp) 0
-    exact hd.hasDerivAt
+      (fun m => spatialGrad (X.σ t) x m k) 0 :=
+    hasDerivAt_pi.mpr fun m => space_hasDeriv _ (hX.contDiff_σ m) t x k
   simpa [partialDeriv, speciesPot] using
     (chem_chain P.N P.contDiff_N _ _ _ _ 0 hu hs).deriv
 
 private lemma div_congr {d : ℕ} (f g : (Fin d → ℝ) → Fin d → ℝ)
-    (x : Fin d → ℝ) (h : f =ᶠ[𝓝 x] g) : spatialDiv f x = spatialDiv g x := by
-  apply Finset.sum_congr rfl
-  intro k _
-  have hc : Tendsto (fun r : ℝ => x + r • Pi.single k (1 : ℝ)) (𝓝 0) (𝓝 x) := by
-    have hh : Continuous (fun r : ℝ => x + r • Pi.single k (1 : ℝ)) :=
-      continuous_const.add (continuous_id.smul continuous_const)
-    simpa using hh.tendsto 0
-  have he : (fun r : ℝ => f (x + r • Pi.single k (1 : ℝ)) k) =ᶠ[𝓝 0]
-      fun r => g (x + r • Pi.single k (1 : ℝ)) k := by
-    filter_upwards [h.comp_tendsto hc] with r hr
-    exact congrFun hr k
-  exact he.deriv_eq
+    (x : Fin d → ℝ) (h : f =ᶠ[𝓝 x] g) : spatialDiv f x = spatialDiv g x :=
+  Finset.sum_congr rfl fun k _ =>
+    EventuallyEq.lineDeriv_eq (h.mono fun _ hy => congrFun hy k)
 
-private lemma div_add {d : ℕ} (f g : ℝ → (Fin d → ℝ) → Fin d → ℝ)
+/-- The spatial divergence of `f + a g + h - v` is `div f + a div g + div h - div v` for a constant
+`a` and vector fields `f`, `g`, `h`, `v` whose components are smooth on `ℝ × ℝᵈ`. -/
+private lemma div_linear {d : ℕ} (f g h v : ℝ → (Fin d → ℝ) → Fin d → ℝ)
     (hf : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => f q.1 q.2 k)
     (hg : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => g q.1 q.2 k)
-    (t : ℝ) (x : Fin d → ℝ) :
-    spatialDiv (fun y k => f t y k + g t y k) x = spatialDiv (f t) x + spatialDiv (g t) x := by
-  unfold spatialDiv
-  simp_rw [space_eq _ ((hf _).add (hg _))]
-  simp_rw [fderiv_fun_add ((hf _).differentiable (by simp) (t, x))
-    ((hg _).differentiable (by simp) (t, x))]
-  simp [space_eq _ (hf _), space_eq _ (hg _), Finset.sum_add_distrib]
-
-private lemma div_sub {d : ℕ} (f g : ℝ → (Fin d → ℝ) → Fin d → ℝ)
-    (hf : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => f q.1 q.2 k)
-    (hg : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => g q.1 q.2 k)
-    (t : ℝ) (x : Fin d → ℝ) :
-    spatialDiv (fun y k => f t y k - g t y k) x = spatialDiv (f t) x - spatialDiv (g t) x := by
-  unfold spatialDiv
-  simp_rw [space_eq _ ((hf _).sub (hg _))]
-  simp_rw [fderiv_fun_sub ((hf _).differentiable (by simp) (t, x))
-    ((hg _).differentiable (by simp) (t, x))]
-  simp [space_eq _ (hf _), space_eq _ (hg _), Finset.sum_sub_distrib]
-
-private lemma div_const_mul {d : ℕ} (f : ℝ → (Fin d → ℝ) → Fin d → ℝ)
-    (hf : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => f q.1 q.2 k)
+    (hh : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => h q.1 q.2 k)
+    (hv : ∀ k, ContDiff ℝ ∞ fun q : ℝ × (Fin d → ℝ) => v q.1 q.2 k)
     (a t : ℝ) (x : Fin d → ℝ) :
-    spatialDiv (fun y k => a * f t y k) x = a * spatialDiv (f t) x := by
-  unfold spatialDiv
-  simp_rw [space_eq _ (contDiff_const.mul (hf _))]
-  simp_rw [fderiv_const_mul ((hf _).differentiable (by simp) (t, x))]
-  simp [space_eq _ (hf _), Finset.mul_sum]
+    spatialDiv (fun y k => f t y k + a * g t y k + h t y k - v t y k) x =
+      spatialDiv (f t) x + a * spatialDiv (g t) x + spatialDiv (h t) x - spatialDiv (v t) x := by
+  simp only [spatialDiv, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun k _ => (((space_hasDeriv _ (hf k) t x k).add
+    ((space_hasDeriv _ (hg k) t x k).const_mul a)).add (space_hasDeriv _ (hh k) t x k)).sub
+    (space_hasDeriv _ (hv k) t x k) |>.deriv
 
-private lemma bounded_integrable {d : ℕ} (f : (Fin d → ℝ) → ℝ) (hf : Continuous f)
-    (Ω : Set (Fin d → ℝ)) (hΩb : Bornology.IsBounded Ω) : IntegrableOn f Ω := by
-  exact (ContinuousOn.integrableOn_compact hΩb.isCompact_closure hf.continuousOn).mono_set
-    subset_closure
+/-- Every time slice of a smooth function on `ℝ × ℝᵈ` is integrable on a bounded set `Ω`. -/
+private lemma slice_integrable {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f)
+    (Ω : Set (Fin d → ℝ)) (hΩb : Bornology.IsBounded Ω) (t : ℝ) :
+    IntegrableOn (fun x => f (t, x)) Ω :=
+  ((hf.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact
+    hΩb.isCompact_closure).mono_set subset_closure
 
 private lemma integral_derivative {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
     (hf : ContDiff ℝ ∞ f) (Ω : Set (Fin d → ℝ)) (hΩ : IsOpen Ω)
     (hΩb : Bornology.IsBounded Ω) (t : ℝ) :
     HasDerivAt (fun s => ∫ x in Ω, f (s, x)) (∫ x in Ω, deriv (fun s => f (s, x)) t) t := by
   have hdt := smooth_time f hf
-  have hfc (s : ℝ) : Continuous (fun x => f (s, x)) := by
-    exact hf.continuous.comp (continuous_const.prodMk continuous_id)
-  have hdc (s : ℝ) : Continuous (fun x => deriv (fun r => f (r, x)) s) := by
-    exact hdt.continuous.comp (continuous_const.prodMk continuous_id)
   have hK := (isCompact_closedBall t (1 : ℝ)).prod hΩb.isCompact_closure
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hdt.continuous.continuousOn
   have hbound : ∀ᵐ x ∂volume.restrict Ω, ∀ s ∈ Metric.ball t 1,
@@ -535,8 +455,8 @@ private lemma integral_derivative {d : ℕ} (f : ℝ × (Fin d → ℝ) → ℝ)
     intro s hs
     exact hC (s, x) ⟨Metric.ball_subset_closedBall hs, subset_closure hx⟩
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds t zero_lt_one)
-    (Eventually.of_forall fun s => (hfc s).aestronglyMeasurable)
-    (bounded_integrable _ (hfc t) Ω hΩb) (hdc t).aestronglyMeasurable hbound
+    (Eventually.of_forall fun s => (slice_integrable f hf Ω hΩb s).aestronglyMeasurable)
+    (slice_integrable f hf Ω hΩb t) (slice_integrable _ hdt Ω hΩb t).aestronglyMeasurable hbound
     (integrableOn_const hΩb.measure_lt_top.ne)
     (Eventually.of_forall fun x s _ => time_hasDeriv f hf s x)).2
 
@@ -562,10 +482,8 @@ private lemma convection_identity {L M d : ℕ}
   have hN : ContDiff ℝ ∞ (fun q : ℝ × (Fin d → ℝ) => P.N (X.φ q.1 q.2) (X.σ q.1 q.2)) :=
     P.contDiff_N.comp ((contDiff_pi.mpr hX.contDiff_φ).prodMk (contDiff_pi.mpr hX.contDiff_σ))
   have hgrad k : partialDeriv (fun y => P.N (X.φ t y) (X.σ t y) + X.p t y) k x =
-      partialDeriv (fun y => P.N (X.φ t y) (X.σ t y)) k x + partialDeriv (X.p t) k x := by
-    rw [space_eq _ (hN.add hX.contDiff_p), fderiv_fun_add
-      (hN.differentiable (by simp) (t, x)) (hX.contDiff_p.differentiable (by simp) (t, x))]
-    simp [space_eq _ hN, space_eq _ hX.contDiff_p]
+      partialDeriv (fun y => P.N (X.φ t y) (X.σ t y)) k x + partialDeriv (X.p t) k x :=
+    ((space_hasDeriv _ hN t x k).add (space_hasDeriv _ hX.contDiff_p t x k)).deriv
   have hcoord k : ((∑ i, projChemPot X t x i * spatialGrad (X.φ t) x i k) +
       ∑ m, speciesPot P X t x m * spatialGrad (X.σ t) x m k) * X.v t x k =
       X.v t x k ^ 2 / P.K +
@@ -587,13 +505,11 @@ private lemma convection_identity {L M d : ℕ}
     nlinarith [hm]
   rw [div_product _ X.v (hN.add hX.contDiff_p) hX.contDiff_v t x, ← add_assoc, add_sub_cancel_right]
   have hp : (∑ i, projChemPot X t x i * ∑ k, spatialGrad (X.φ t) x i k * X.v t x k) =
-      ∑ k, (∑ i, projChemPot X t x i * spatialGrad (X.φ t) x i k) * X.v t x k := by
-    simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
-    exact Finset.sum_comm
+      ∑ k, (∑ i, projChemPot X t x i * spatialGrad (X.φ t) x i k) * X.v t x k :=
+    Matrix.dotProduct_mulVec _ (spatialGrad (X.φ t) x) _
   have hs : (∑ m, speciesPot P X t x m * ∑ k, spatialGrad (X.σ t) x m k * X.v t x k) =
-      ∑ k, (∑ m, speciesPot P X t x m * spatialGrad (X.σ t) x m k) * X.v t x k := by
-    simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
-    exact Finset.sum_comm
+      ∑ k, (∑ m, speciesPot P X t x m * spatialGrad (X.σ t) x m k) * X.v t x k :=
+    Matrix.dotProduct_mulVec _ (spatialGrad (X.σ t) x) _
   rw [hp, hs, ← Finset.sum_add_distrib, Finset.sum_div, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k _
@@ -632,12 +548,7 @@ private lemma local_balance {L M d : ℕ}
     funext k
     dsimp [tensorEnergyFlux, J, G, Q, V]
     rw [tangentProj_dot_of_sum_eq_zero _ _ (time_simplex P X hI hX t ht y hy)]
-  rw [hraw, div_sub (fun s y k => J s y k + P.B * G s y k + Q s y k) V
-    (fun k => ((hJ k).add (contDiff_const.mul (hG k))).add (hQ k)) hV t x]
-  rw [div_add (fun s y k => J s y k + P.B * G s y k) Q
-    (fun k => (hJ k).add (contDiff_const.mul (hG k))) hQ t x]
-  rw [div_add J (fun s y k => P.B * G s y k) hJ
-    (fun k => contDiff_const.mul (hG k)) t x, div_const_mul G hG]
+  rw [hraw, div_linear J G Q V hJ hG hQ hV]
   change _ = _ + (spatialDiv (fun y k => ∑ i, tensorPhaseFlux R X t y i k * projChemPot X t y i) x +
     P.B * spatialDiv (G t) x +
     spatialDiv (fun y k => ∑ m, tensorSpeciesFlux P R X t y m k * speciesPot P X t y m) x -
@@ -736,11 +647,9 @@ public theorem hasDerivAt_freeEnergy_and_antitoneOn
       have htI : t ∈ I := interior_subset ht
       rw [(hd t).deriv]
       have hi : IntegrableOn (fun x => deriv (fun s => energyDensity P X s x) t) Ω :=
-        bounded_integrable _ ((smooth_time _ he).continuous.comp
-          (continuous_const.prodMk continuous_id)) Ω hΩb
+        slice_integrable _ (smooth_time _ he) Ω hΩb t
       have hj : IntegrableOn (tensorDissipation P R X t) Ω :=
-        bounded_integrable _ ((dissipation_smooth P X hX).continuous.comp
-          (continuous_const.prodMk continuous_id)) Ω hΩb
+        slice_integrable _ (dissipation_smooth P X hX) Ω hΩb t
       have hsum : (∫ x in Ω, deriv (fun s => energyDensity P X s x) t) +
           (∫ x in Ω, tensorDissipation P R X t x) = 0 := by
         rw [← integral_add hi hj, ← hflux t htI]
