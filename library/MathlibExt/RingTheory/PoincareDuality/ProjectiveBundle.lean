@@ -292,10 +292,6 @@ private noncomputable def mulPairing {R : Type*} [CommRing R] [Algebra ℝ R]
     (fun a b b' => by simp [mul_add])
     (fun c a b => by simp [mul_left_comm])
 
-private theorem mulPairing_apply {R : Type*} [CommRing R] [Algebra ℝ R]
-    (deg : R →ₗ[ℝ] ℝ) (z a b : R) : mulPairing deg z a b = deg (a * (z * b)) :=
-  rfl
-
 namespace ProjectiveBundle
 
 variable {S R : Type*} [CommRing S] [Algebra ℝ S] [CommRing R] [Algebra ℝ R]

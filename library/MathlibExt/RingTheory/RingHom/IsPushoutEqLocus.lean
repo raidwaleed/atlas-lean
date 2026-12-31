@@ -68,9 +68,6 @@ private def Rel (T : Type u) [CommRing T] (x y : A →+* T) : Prop :=
 
 variable {s t}
 
-private theorem rel_iff {T : Type u} [CommRing T] (x y : A →+* T) :
-    Rel s t T x y ↔ ∃ φ : B →+* T, φ.comp s = x ∧ φ.comp t = y := Iff.rfl
-
 private theorem rel_self : Rel s t B s t := ⟨RingHom.id B, RingHom.id_comp _, RingHom.id_comp _⟩
 
 private theorem Rel.map {T T' : Type u} [CommRing T] [CommRing T'] (g : T →+* T') {x y : A →+* T}

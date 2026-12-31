@@ -77,9 +77,6 @@ private def coefIdeal (σ : Type*) (a : R) : Ideal (MvPowerSeries σ R) where
     rw [smul_eq_mul, coeff_mul]
     exact Ideal.sum_mem _ fun x _ => Ideal.mul_mem_left _ _ (hf x.2)
 
-private theorem mem_coefIdeal {a : R} {f : MvPowerSeries σ R} :
-    f ∈ coefIdeal σ a ↔ ∀ n, coeff n f ∈ Ideal.span {a} := Iff.rfl
-
 private theorem coefIdeal_mul_le (a b : R) : coefIdeal σ a * coefIdeal σ b ≤ coefIdeal σ (a * b) :=
   by
   classical

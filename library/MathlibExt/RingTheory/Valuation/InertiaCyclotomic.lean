@@ -354,11 +354,6 @@ private theorem mem_center_iff {b : integralClosure ℤ (AlgebraicClosure ℚ)} 
 
 private instance center_isPrime : (center A).IsPrime := Ideal.IsPrime.comap _
 
-private theorem natCast_mem_center (hA : A.LiesOverPrime p) :
-    (p : integralClosure ℤ (AlgebraicClosure ℚ)) ∈ center A := by
-  rw [mem_center_iff, ← mem_nonunits_iff]
-  simpa using (show ((p : ℕ) : AlgebraicClosure ℚ) ∈ A.nonunits from hA)
-
 private theorem apply_mem_and_valuation_sub_lt_one (hp : p.Prime) (hA : A.LiesOverPrime p)
     (ρ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
     (hρ : ∀ b : integralClosure ℤ (AlgebraicClosure ℚ),
