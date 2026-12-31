@@ -151,9 +151,8 @@ private theorem vertexLabel_turn : ∀ d, vertexLabel (vertexTurn d) = vertexLab
 
 private theorem vertexLabel_pow (k : ℕ) (d : Dart) :
     vertexLabel ((vertexTurn ^ k) d) = vertexLabel d := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ', Equiv.Perm.mul_apply, vertexLabel_turn, ih]
+  exact congrFun (Function.iterate_invariant (f := vertexTurn) (g := vertexLabel)
+    (funext vertexLabel_turn) k) d
 
 private def endpoints (d : Dart) : Fin 29 × Fin 29 :=
   (vertexLabel d, vertexLabel (edgeFlip d))
@@ -191,28 +190,19 @@ private def towardRoot (d : Dart) : Equiv.Perm Dart :=
 private theorem towardRoot_mem (d : Dart) : towardRoot d ∈ rotationGroup := by
   have hα : edgeFlip ∈ rotationGroup := Subgroup.subset_closure (by simp)
   have hσ : vertexTurn ∈ rotationGroup := Subgroup.subset_closure (by simp)
-  have hφ : faceTurn ∈ rotationGroup := by
-    have he : vertexTurn * edgeFlip = faceTurn := Equiv.ext vertexTurn_edgeFlip
-    rw [← he]
-    exact rotationGroup.mul_mem hσ hα
+  have he : vertexTurn * edgeFlip = faceTurn := Equiv.ext vertexTurn_edgeFlip
   unfold towardRoot
-  split
-  · exact rotationGroup.one_mem
-  · split
-    · exact hα
-    · exact hφ
+  split_ifs <;> simp only [← he, rotationGroup.one_mem, hα, rotationGroup.mul_mem hσ hα]
 
 private def rootStep (d : Dart) : Dart := towardRoot d d
 
 private theorem rootStep_iter (n : ℕ) (d : Dart) :
     ∃ τ ∈ rotationGroup, τ d = rootStep^[n] d := by
-  induction n with
+  induction n generalizing d with
   | zero => exact ⟨1, rotationGroup.one_mem, rfl⟩
   | succ n ih =>
-    obtain ⟨τ, ht, hd⟩ := ih
-    refine ⟨towardRoot (τ d) * τ, rotationGroup.mul_mem (towardRoot_mem _) ht, ?_⟩
-    rw [Equiv.Perm.mul_apply, hd, Function.iterate_succ_apply']
-    rfl
+    obtain ⟨τ, ht, hd⟩ := ih (rootStep d)
+    exact ⟨τ * towardRoot d, rotationGroup.mul_mem ht (towardRoot_mem d), hd⟩
 
 private theorem rootStep_reaches_zero : ∀ d : Dart, rootStep^[24] d = 0 := by
   decide +kernel
@@ -274,17 +264,15 @@ private def advance (r s : Row) : Row :=
 
 private theorem agrees_of_consistent {c : Dart → Color} {r s : Row}
     (hr : Consistent c r) (hs : Consistent c s) : agrees r s = true := by
-  simp only [agrees, List.all_eq_true, Bool.or_eq_true, bne_iff_ne, beq_iff_eq]
-  intro x hx y hy
-  by_cases h : x.1 = y.1
-  · exact Or.inr ((hs x hx).symm.trans ((congrArg c h).trans (hr y hy)))
-  · exact Or.inl h
+  simp only [agrees, List.all_eq_true, Bool.or_eq_true, bne_iff_ne, beq_iff_eq, Ne,
+    ← imp_iff_not_or]
+  intro x hx y hy h
+  rw [← hs x hx, ← hr y hy, h]
 
 private theorem advance_consistent {c : Dart → Color} {r s : Row}
     (hr : Consistent c r) (hs : Consistent c s) : Consistent c (advance r s) := by
-  intro p hp
-  simp only [advance, List.mem_append, List.mem_filter] at hp
-  exact hp.elim (fun h => hr p h.1) (fun h => hs p h.1)
+  simp only [Consistent, advance, List.forall_mem_append, List.forall_mem_filter]
+  exact ⟨fun p hp _ => hr p hp, fun p hp _ => hs p hp⟩
 
 private def rowColor (r : Row) (i : ℕ) : Color := (r[i]?.map Prod.snd).getD 0
 
@@ -301,9 +289,7 @@ private def normalizeRow (r : Row) : Row :=
 
 private theorem normalize_consistent {c : Dart → Color} {r : Row} (hr : Consistent c r) :
     Consistent (fun d => rowPermutation r (c d)) (normalizeRow r) := by
-  intro p hp
-  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-  exact congrArg (rowPermutation r) (hr q hq)
+  exact List.forall_mem_map.mpr fun q hq => congrArg (rowPermutation r) (hr q hq)
 
 -- Partition by colors before removing duplicates to keep the comparisons local.
 private def dedupRows : ℕ → List Row → List Row
@@ -315,18 +301,12 @@ private def dedupRows : ℕ → List Row → List Row
 
 private theorem mem_dedupRows (k : ℕ) {r : Row} {rs : List Row} (h : r ∈ rs) :
     r ∈ dedupRows k rs := by
-  induction k generalizing rs with
-  | zero => exact List.mem_eraseDups.mpr h
-  | succ k ih =>
-    cases rs with
-    | nil => exact h
-    | cons x xs =>
-      cases xs with
-      | nil => exact h
-      | cons y ys =>
-        apply List.mem_flatMap.mpr
-        refine ⟨rowColor r k, List.mem_finRange _, ih ?_⟩
-        exact List.mem_filter.mpr ⟨h, beq_self_eq_true _⟩
+  induction k, rs using dedupRows.induct with
+  | case1 => exact List.mem_eraseDups.mpr h
+  | case2 | case3 => exact h
+  | case4 k _ _ _ ih =>
+    exact List.mem_flatMap_of_mem (List.mem_finRange (rowColor r k))
+      (ih _ (List.mem_filter.mpr ⟨h, beq_self_eq_true _⟩))
 
 private def stepRows (rs : List Row) (v : Vertex) : List Row :=
   let next := rs.flatMap fun r =>
@@ -340,23 +320,19 @@ private theorem stepRows_contains {c : Dart → Color} {rs : List Row} {v : Vert
     {π : Equiv.Perm Color} (hr : r ∈ rs) (hs : s ∈ starRows v)
     (hcr : Consistent (fun d => π (c d)) r) (hcs : Consistent (fun d => π (c d)) s) :
     HasRow c (stepRows rs v) := by
-  refine ⟨normalizeRow (advance r s), ?_, π.trans (rowPermutation (advance r s)),
+  refine ⟨normalizeRow (advance r s), mem_dedupRows _ ?_, π.trans (rowPermutation (advance r s)),
     normalize_consistent (advance_consistent hcr hcs)⟩
-  unfold stepRows
-  apply mem_dedupRows
-  exact List.mem_flatMap.mpr ⟨r, hr, List.mem_map.mpr
-    ⟨s, List.mem_filter.mpr ⟨hs, agrees_of_consistent hcr hcs⟩, rfl⟩⟩
+  exact List.mem_flatMap_of_mem hr (List.mem_map_of_mem
+    (List.mem_filter.mpr ⟨hs, agrees_of_consistent hcr hcs⟩))
 
 private theorem fold_contains {c : Dart → Color}
     (hstars : ∀ (π : Equiv.Perm Color) v, ∃ s ∈ starRows v, Consistent (fun d => π (c d)) s)
     (vs : List Vertex) (rs : List Row) (h : HasRow c rs) :
     HasRow c (vs.foldl stepRows rs) := by
-  induction vs generalizing rs with
-  | nil => exact h
-  | cons v vs ih =>
-    obtain ⟨r, hr, π, hcr⟩ := h
-    obtain ⟨s, hs, hcs⟩ := hstars π v
-    exact ih _ (stepRows_contains hr hs hcr hcs)
+  refine List.foldlRecOn (motive := HasRow c) vs stepRows h ?_
+  rintro _ ⟨r, hr, π, hcr⟩ v _
+  obtain ⟨s, hs, hcs⟩ := hstars π v
+  exact stepRows_contains hr hs hcr hcs
 
 -- Consecutive blocks of triangles in the order used by the coloring search.
 private def blockVertices (i : ℕ) : List Vertex :=
@@ -430,28 +406,21 @@ private theorem checkpoint_verified (i : Fin 9) :
 
 private theorem dualNotColorable : ¬ DualThreeEdgeColorable edgeFlip vertexTurn := by
   rintro ⟨c, hflip, hturn⟩
-  have hφ (d : Dart) : c (faceTurn d) ≠ c d := by
-    simpa only [vertexTurn_edgeFlip] using hturn d
+  simp only [vertexTurn_edgeFlip] at hturn
   have hpaint (d : Dart) : c (edgeAt d) = c d := by
-    unfold edgeAt
-    by_cases h : d ≤ edgeFlip d
-    · rw [min_eq_left h]
-    · rw [min_eq_right (le_of_not_ge h), hflip]
+    rcases min_choice d (edgeFlip d) with h | h <;> simp only [edgeAt, h, hflip]
   have hstars (π : Equiv.Perm Color) (v : Vertex) :
       ∃ s ∈ starRows v, Consistent (fun d => π (c d)) s := by
-    have h (i : Fin 3) := π.injective.ne (hφ (dartAt v i))
+    have h (i : Fin 3) := π.injective.ne (hturn (dartAt v i))
     simp only [faceTurn_dartAt] at h
     have hm := mem_colorTriples _ _ _ (h 0).symm (h 1).symm (h 2).symm
     refine ⟨_, List.mem_map.mpr ⟨_, hm, rfl⟩, ?_⟩
-    simp only [Consistent, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl) <;> exact congrArg π (hpaint _)
+    simp [Consistent, hpaint]
   have hvalid (n : ℕ) (hn : n ≤ 9) : HasRow c (checkpoint n) := by
     induction n with
     | zero => exact ⟨[], by decide, 1, by simp [Consistent]⟩
     | succ n ih =>
-      have hblock := checkpoint_verified ⟨n, hn⟩
-      change (blockVertices n).foldl stepRows (checkpoint n) = checkpoint (n + 1) at hblock
-      rw [← hblock]
+      rw [← checkpoint_verified ⟨n, hn⟩]
       exact fold_contains hstars _ _ (ih (Nat.le_of_lt hn))
   obtain ⟨r, hr, _⟩ := hvalid 9 (by decide)
   exact List.not_mem_nil hr
