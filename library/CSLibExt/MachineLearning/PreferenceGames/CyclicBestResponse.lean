@@ -208,26 +208,16 @@ private theorem sum_sq_add_le (x y : Fin 3 → ℝ) {l : ℝ} (hl : 0 < l) :
     ∑ i, (x i + y i) ^ 2 ≤ (1 + l) * ∑ i, x i ^ 2 + (1 + 1 / l) * ∑ i, y i ^ 2 := by
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ ↦ ?_
-  have h : 0 ≤ (l * x i - y i) ^ 2 / l := by positivity
-  have e : (l * x i - y i) ^ 2 / l = l * x i ^ 2 - 2 * x i * y i + y i ^ 2 / l := by
-    field_simp; ring
-  rw [e] at h
-  have e2 : (1 + 1 / l) * y i ^ 2 = y i ^ 2 + y i ^ 2 / l := by field_simp
-  rw [e2]
-  nlinarith
+  field_simp
+  nlinarith [sq_nonneg (l * x i - y i)]
 
 -- The lower bound on a sum of squares of sums.
 private theorem sum_sq_add_ge (x y : Fin 3 → ℝ) {l : ℝ} (hl : 0 < l) :
     (1 - l) * ∑ i, x i ^ 2 - 1 / l * ∑ i, y i ^ 2 ≤ ∑ i, (x i + y i) ^ 2 := by
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun i _ ↦ ?_
-  have h : 0 ≤ (l * x i + y i) ^ 2 / l := by positivity
-  have e : (l * x i + y i) ^ 2 / l = l * x i ^ 2 + 2 * x i * y i + y i ^ 2 / l := by
-    field_simp; ring
-  rw [e] at h
-  have e2 : 1 / l * y i ^ 2 = y i ^ 2 / l := by ring
-  rw [e2]
-  nlinarith [sq_nonneg (y i)]
+  field_simp
+  nlinarith [sq_nonneg (l * x i + y i), mul_nonneg hl.le (sq_nonneg (y i))]
 
 -- The squared distance to the uniform policy after one step, written with the exponents and the
 -- error terms of the softmax.
@@ -248,6 +238,20 @@ private theorem sum_sq_div_three (a : ℝ) {δ : Fin 3 → ℝ} (hs : ∑ i, δ 
   rw [← Finset.sum_div, h]
   ring
 
+-- For a policy `π` and a real `a` with `S = 3/4 * a ^ 2 * ∑ y, dev π y ^ 2 ≤ 1`, the softmax of the
+-- exponents `w = expo a (dev π)` is `1/3 + w/3` up to errors whose squares sum to at most `3 S²`.
+private theorem sum_sq_softmax_error_le {a : ℝ} (π : PMF (Fin 3))
+    (hN : 3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2 ≤ 1) :
+    ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2 ≤
+      3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 := by
+  rw [← sum_sq_expo (sum_dev π)] at hN ⊢
+  have h := abs_softmax3_sub_le _ (sum_expo (sum_dev π)) hN
+  apply le_trans (b := ∑ _i : Fin 3, (∑ j, expo a (dev π) j ^ 2) ^ 2)
+  · refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (h i) 2
+  · simp
+
 -- The upper bound on the squared distance after one step.
 private theorem dist_bestResponse_le {p τ : ℝ} (hτ : 0 < τ) (π : PMF (Fin 3)) {l : ℝ}
     (hl : 0 < l)
@@ -256,27 +260,11 @@ private theorem dist_bestResponse_le {p τ : ℝ} (hτ : 0 < τ) (π : PMF (Fin 
       (1 + l) * (((2 * p - 1) / τ) ^ 2 / 12 * ∑ y, ((π y).toReal - 1 / 3) ^ 2) +
         (1 + 1 / l) * (3 * (3 / 4 * ((2 * p - 1) / τ) ^ 2 *
           ∑ y, ((π y).toReal - 1 / 3) ^ 2) ^ 2) := by
-  set a := (2 * p - 1) / τ
-  have hs := sum_dev π
-  have hw := sum_expo (a := a) hs
-  have hNw : ∑ j, expo a (dev π) j ^ 2 ≤ 1 := by rw [sum_sq_expo hs]; exact hN
   rw [dist_bestResponse_eq hτ]
   refine (sum_sq_add_le _ _ hl).trans ?_
-  rw [sum_sq_div_three a hs]
-  have hR (y : Fin 3) := abs_softmax3_sub_le (expo a (dev π)) hw hNw y
-  rw [sum_sq_expo hs] at hR
-  have hsum : ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2 ≤
-      3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 := by
-    calc ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2
-        ≤ ∑ _y : Fin 3, (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 :=
-          Finset.sum_le_sum fun y _ ↦ by
-            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hR y) 2
-      _ = 3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 := by simp
-  have : (1 + 1 / l) * ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2 ≤
-      (1 + 1 / l) * (3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2) :=
-    mul_le_mul_of_nonneg_left hsum (by positivity)
-  simp only [dev] at this ⊢
-  linarith
+  rw [sum_sq_div_three _ (sum_dev π)]
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (sum_sq_softmax_error_le π hN)
+    (by positivity))
 
 -- The lower bound on the squared distance after one step.
 private theorem dist_bestResponse_ge {p τ : ℝ} (hτ : 0 < τ) (π : PMF (Fin 3)) {l : ℝ}
@@ -286,27 +274,11 @@ private theorem dist_bestResponse_ge {p τ : ℝ} (hτ : 0 < τ) (π : PMF (Fin 
         1 / l * (3 * (3 / 4 * ((2 * p - 1) / τ) ^ 2 *
           ∑ y, ((π y).toReal - 1 / 3) ^ 2) ^ 2) ≤
       ∑ y, ((bestResponse (cyclicPreference p) unif3 τ π y).toReal - 1 / 3) ^ 2 := by
-  set a := (2 * p - 1) / τ
-  have hs := sum_dev π
-  have hw := sum_expo (a := a) hs
-  have hNw : ∑ j, expo a (dev π) j ^ 2 ≤ 1 := by rw [sum_sq_expo hs]; exact hN
   rw [dist_bestResponse_eq hτ]
   refine le_trans ?_ (sum_sq_add_ge _ _ hl)
-  rw [sum_sq_div_three a hs]
-  have hR (y : Fin 3) := abs_softmax3_sub_le (expo a (dev π)) hw hNw y
-  rw [sum_sq_expo hs] at hR
-  have hsum : ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2 ≤
-      3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 := by
-    calc ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2
-        ≤ ∑ _y : Fin 3, (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 :=
-          Finset.sum_le_sum fun y _ ↦ by
-            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hR y) 2
-      _ = 3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2 := by simp
-  have : 1 / l * ∑ y, (Real.softmax (expo a (dev π)) y - 1 / 3 - expo a (dev π) y / 3) ^ 2 ≤
-      1 / l * (3 * (3 / 4 * a ^ 2 * ∑ y, dev π y ^ 2) ^ 2) :=
-    mul_le_mul_of_nonneg_left hsum (by positivity)
-  simp only [dev] at this ⊢
-  linarith
+  rw [sum_sq_div_three _ (sum_dev π)]
+  exact sub_le_sub le_rfl (mul_le_mul_of_nonneg_left (sum_sq_softmax_error_le π hN)
+    (by positivity))
 
 -- The squared ratio `(2p - 1)² / (12 τ²)` below `1`.
 private theorem sq_div_lt_one {p τ : ℝ} (hτ : |2 * p - 1| / (2 * Real.sqrt 3) < τ) :
@@ -391,6 +363,17 @@ theorem bestResponse_eq_uniform_iff {p τ : ℝ} (hp : p ≠ 1 / 2) (hτ : 0 < �
     rw [hd]
     simp [Real.softmax, expo]
 
+-- For reals `A, K ≥ 0` and `d > 0`, some `r > 0` satisfies `A * r ≤ 1` and `K * r ≤ d / 4`.
+private theorem exists_small_radius {A K d : ℝ} (hA : 0 ≤ A) (hK : 0 ≤ K) (hd : 0 < d) :
+    ∃ r > 0, A * r ≤ 1 ∧ K * r ≤ d / 4 := by
+  refine ⟨min (1 / (A + 1)) (d / (4 * (K + 1))), by positivity, ?_, ?_⟩
+  · refine (mul_le_mul_of_nonneg_left (min_le_left _ _) hA).trans ?_
+    rw [mul_one_div, div_le_one (by positivity)]
+    linarith
+  · refine (mul_le_mul_of_nonneg_left (min_le_right _ _) hK).trans ?_
+    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith
+
 /-- **For the cyclic preference among three answers with real weight $p$, a preference probability
 for $0 \le p \le 1$, the uniform reference and a temperature $\tau > |2p - 1|/(2\sqrt 3)$, there are
 a radius $r > 0$ and $0 \le c < 1$ such that self-play by the exact regularized best response, from
@@ -421,18 +404,7 @@ theorem exists_geometric_of_lt {p τ : ℝ} (hτ : |2 * p - 1| / (2 * Real.sqrt 
   have hl0 : 0 < l := by rw [hl]; linarith
   set K := (1 + 1 / l) * (3 * A ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
-  set r := min (1 / (A + 1)) ((1 - ρ) / (4 * (K + 1))) with hr
-  have hr0 : 0 < r := lt_min (by positivity) (div_pos (by linarith) (by positivity))
-  have hrA : A * r ≤ 1 := by
-    have := min_le_left (1 / (A + 1)) ((1 - ρ) / (4 * (K + 1)))
-    calc A * r ≤ A * (1 / (A + 1)) := mul_le_mul_of_nonneg_left this hA0
-      _ ≤ 1 := by rw [mul_one_div, div_le_one (by linarith)]; linarith
-  have hrK : K * r ≤ (1 - ρ) / 4 := by
-    have := min_le_right (1 / (A + 1)) ((1 - ρ) / (4 * (K + 1)))
-    calc K * r ≤ K * ((1 - ρ) / (4 * (K + 1))) := mul_le_mul_of_nonneg_left this hK0
-      _ ≤ (1 - ρ) / 4 := by
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-          nlinarith
+  obtain ⟨r, hr0, hrA, hrK⟩ := exists_small_radius hA0 hK0 (sub_pos.mpr hρ)
   refine ⟨r, hr0, (3 + ρ) / 4, by positivity, by linarith, ?_⟩
   have step (σ : PMF (Fin 3)) (hσ : ∑ y, ((σ y).toReal - 1 / 3) ^ 2 ≤ r) :
       ∑ y, ((bestResponse (cyclicPreference p) unif3 τ σ y).toReal - 1 / 3) ^ 2 ≤
@@ -494,18 +466,7 @@ theorem exists_lt_of_lt {p τ : ℝ} (hτ0 : 0 < τ) (hτ : τ < |2 * p - 1| / (
   have hl0 : 0 < l := div_pos (by linarith) (by linarith)
   set K := 1 / l * (3 * A ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
-  set r := min (1 / (A + 1)) ((ρ - 1) / (4 * (K + 1))) with hr
-  have hr0 : 0 < r := lt_min (by positivity) (div_pos (by linarith) (by positivity))
-  have hrA : A * r ≤ 1 := by
-    have := min_le_left (1 / (A + 1)) ((ρ - 1) / (4 * (K + 1)))
-    calc A * r ≤ A * (1 / (A + 1)) := mul_le_mul_of_nonneg_left this hA0
-      _ ≤ 1 := by rw [mul_one_div, div_le_one (by linarith)]; linarith
-  have hrK : K * r ≤ (ρ - 1) / 4 := by
-    have := min_le_right (1 / (A + 1)) ((ρ - 1) / (4 * (K + 1)))
-    calc K * r ≤ K * ((ρ - 1) / (4 * (K + 1))) := mul_le_mul_of_nonneg_left this hK0
-      _ ≤ (ρ - 1) / 4 := by
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-          nlinarith
+  obtain ⟨r, hr0, hrA, hrK⟩ := exists_small_radius hA0 hK0 (sub_pos.mpr hρ)
   refine ⟨r, hr0, fun π hpos hlt ↦ ?_⟩
   set S := ∑ y, ((π y).toReal - 1 / 3) ^ 2 with hSdef
   have hN : A * S ≤ 1 := (mul_le_mul_of_nonneg_left hlt.le hA0).trans hrA
