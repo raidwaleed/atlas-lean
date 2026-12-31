@@ -15,12 +15,15 @@ public import MathlibExt.Analysis.InnerProductSpace.Group.HaarL2.CompactSupport
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
-# Faithful compact-support inclusion for an open-positive regular measure
+# Faithful compact-support inclusion for an open-positive measure
 
 The actual compact-support inclusion retains its original almost-everywhere
 vector values. Open positivity and continuity then recover every original
-pointwise value, so that inclusion is injective. No global finite measure,
-countability, separability or sigma-finiteness is assumed.
+pointwise value, so that inclusion is injective. The measure need only be finite
+on compact sets and positive on nonempty open sets, and the target only a complex
+normed space; an open-positive regular Borel measure, such as a Haar measure, with
+Hilbert-space values is the special case. No global finite measure, countability,
+separability or sigma-finiteness is assumed.
 -/
 
 @[expose] public section
@@ -37,13 +40,14 @@ noncomputable section
 
 universe uG uH
 
-variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G] [BorelSpace G]
-variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable (μ : Measure G) [μ.Regular] [μ.IsOpenPosMeasure]
+variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G] [OpensMeasurableSpace G]
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+variable (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `μ` is positive on every nonempty
-open set.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. Assume `μ` is positive
+on every nonempty open set. A regular measure on the Borel σ-algebra and a complex
+inner-product space `H` form a special case.
 
 Open positivity recovers every compact-support vector from its L2 image. -/
 theorem injective_compactSupportInclusion :
