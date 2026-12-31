@@ -65,34 +65,32 @@ private noncomputable def condMean (H : Finset (E × F)) (G : (E ≃ F) → ℝ)
 -- The used images.
 private def used (H : Finset (E × F)) : Finset F := H.image Prod.snd
 
+private theorem mem_extensions_insert {H : Finset (E × F)} {w : E ≃ F} {e : E} {f : F} :
+    w ∈ extensions (insert (e, f) H) ↔ w e = f ∧ w ∈ extensions H := by
+  simp only [mem_extensions, mem_insert, forall_eq_or_imp]
+
+private theorem apply_mem_unused {H : Finset (E × F)} {e : E} (he : e ∉ H.image Prod.fst)
+    {w : E ≃ F} (hw : w ∈ extensions H) : w e ∈ univ \ used H := by
+  refine mem_sdiff.2 ⟨mem_univ _, fun h => ?_⟩
+  obtain ⟨q, hq, hq2⟩ := mem_image.1 h
+  exact he (mem_image.2 ⟨q, hq, w.injective ((mem_extensions.1 hw q hq).trans hq2)⟩)
+
+private theorem swap_mem_extensions_insert {H : Finset (E × F)} {e : E} {f f' : F}
+    (hf : f ∉ used H) (hf' : f' ∉ used H) (w : E ≃ F) (hw : w ∈ extensions (insert (e, f) H)) :
+    w.trans (Equiv.swap f f') ∈ extensions (insert (e, f') H) := by
+  obtain ⟨he, hw⟩ := mem_extensions_insert.1 hw
+  refine mem_extensions_insert.2 ⟨by simp [he], mem_extensions.2 fun q hq => ?_⟩
+  have h2 : q.2 ≠ f := fun h => hf (mem_image.2 ⟨q, hq, h⟩)
+  have h3 : q.2 ≠ f' := fun h => hf' (mem_image.2 ⟨q, hq, h⟩)
+  rw [Equiv.trans_apply, mem_extensions.1 hw q hq, Equiv.swap_apply_of_ne_of_ne h2 h3]
+
 private theorem extensions_insert_card_eq {H : Finset (E × F)} {e : E} {f f' : F} (hf : f ∉ used H)
     (hf' : f' ∉ used H) :
     (extensions (insert (e, f) H)).card = (extensions (insert (e, f') H)).card := by
   -- swapping the two images is a bijection between the two sets of extensions
   refine card_bij' (fun w _ => w.trans (Equiv.swap f f')) (fun w _ => w.trans (Equiv.swap f f'))
-    ?_ ?_ ?_ ?_
-  · intro w hw
-    rw [mem_extensions] at hw ⊢
-    intro q hq
-    rcases mem_insert.1 hq with rfl | hq
-    · have := hw (e, f) (mem_insert_self _ _)
-      simp only at this
-      simp [this]
-    · have h1 := hw q (mem_insert_of_mem hq)
-      have h2 : q.2 ≠ f := fun h => hf (mem_image.2 ⟨q, hq, h⟩)
-      have h3 : q.2 ≠ f' := fun h => hf' (mem_image.2 ⟨q, hq, h⟩)
-      rw [Equiv.trans_apply, h1, Equiv.swap_apply_of_ne_of_ne h2 h3]
-  · intro w hw
-    rw [mem_extensions] at hw ⊢
-    intro q hq
-    rcases mem_insert.1 hq with rfl | hq
-    · have := hw (e, f') (mem_insert_self _ _)
-      simp only at this
-      simp [this]
-    · have h1 := hw q (mem_insert_of_mem hq)
-      have h2 : q.2 ≠ f := fun h => hf (mem_image.2 ⟨q, hq, h⟩)
-      have h3 : q.2 ≠ f' := fun h => hf' (mem_image.2 ⟨q, hq, h⟩)
-      rw [Equiv.trans_apply, h1, Equiv.swap_apply_of_ne_of_ne h2 h3]
+    (swap_mem_extensions_insert hf hf') ?_ ?_ ?_
+  · rw [Equiv.swap_comm]; exact swap_mem_extensions_insert hf' hf
   · intro w _; ext x; simp
   · intro w _; ext x; simp
 
@@ -104,15 +102,9 @@ private theorem sum_extensions_eq {H : Finset (E × F)} {e : E} (he : e ∉ H.im
   rw [← sum_fiberwise_of_maps_to (s := extensions H) (t := univ \ used H) (g := fun w => w e)]
   · refine sum_congr rfl fun f _ => sum_congr ?_ fun _ _ => rfl
     ext w
-    simp only [mem_filter, mem_extensions, mem_insert, forall_eq_or_imp]
+    simp only [mem_filter, mem_extensions_insert]
     exact and_comm
-  · intro w hw
-    rw [mem_extensions] at hw
-    refine mem_sdiff.2 ⟨mem_univ _, fun h => ?_⟩
-    obtain ⟨q, hq, hq2⟩ := mem_image.1 h
-    have h1 := hw q hq
-    have h2 : q.1 = e := w.injective (h1.trans hq2)
-    exact he (mem_image.2 ⟨q, hq, h2⟩)
+  · exact fun _ hw => apply_mem_unused he hw
 
 -- **Deferred decisions**: the image of a new point is uniform over the unused images.
 private theorem condMean_reveal {H : Finset (E × F)} {e : E} (he : e ∉ H.image Prod.fst)
@@ -120,18 +112,11 @@ private theorem condMean_reveal {H : Finset (E × F)} {e : E} (he : e ∉ H.imag
     condMean H G =
       (∑ f ∈ univ \ used H, condMean (insert (e, f) H) G) / (univ \ used H).card := by
   obtain ⟨w₀, hw₀⟩ := hH
-  have hmem : w₀ e ∈ univ \ used H := by
-    refine mem_sdiff.2 ⟨mem_univ _, fun h => ?_⟩
-    obtain ⟨q, hq, hq2⟩ := mem_image.1 h
-    have h1 := mem_extensions.1 hw₀ q hq
-    exact he (mem_image.2 ⟨q, hq, w₀.injective (h1.trans hq2)⟩)
+  have hmem := apply_mem_unused he hw₀
   set c := (extensions (insert (e, w₀ e) H)).card
   have hc (f) (hf : f ∈ univ \ used H) : (extensions (insert (e, f) H)).card = c :=
     extensions_insert_card_eq (mem_sdiff.1 hf).2 (mem_sdiff.1 hmem).2
-  have hcpos : 0 < c := card_pos.2 ⟨w₀, mem_extensions.2 fun q hq => by
-    rcases mem_insert.1 hq with rfl | hq
-    · rfl
-    · exact mem_extensions.1 hw₀ q hq⟩
+  have hcpos : 0 < c := card_pos.2 ⟨w₀, mem_extensions_insert.2 ⟨rfl, hw₀⟩⟩
   have h1 := sum_extensions_eq he G
   have h2 := sum_extensions_eq he fun _ => 1
   simp only [sum_const, nsmul_eq_mul, mul_one] at h2
@@ -147,15 +132,8 @@ private theorem extensions_insert_nonempty {H : Finset (E × F)} {e : E} (he : e
     (hH : (extensions H).Nonempty) {f : F} (hf : f ∉ used H) :
     (extensions (insert (e, f) H)).Nonempty := by
   obtain ⟨w₀, hw₀⟩ := hH
-  have hmem : w₀ e ∉ used H := fun h => by
-    obtain ⟨q, hq, hq2⟩ := mem_image.1 h
-    have h1 := mem_extensions.1 hw₀ q hq
-    exact he (mem_image.2 ⟨q, hq, w₀.injective (h1.trans hq2)⟩)
-  rw [← card_pos, extensions_insert_card_eq hf hmem]
-  exact card_pos.2 ⟨w₀, mem_extensions.2 fun q hq => by
-    rcases mem_insert.1 hq with rfl | hq
-    · rfl
-    · exact mem_extensions.1 hw₀ q hq⟩
+  rw [← card_pos, extensions_insert_card_eq hf (mem_sdiff.1 (apply_mem_unused he hw₀)).2]
+  exact card_pos.2 ⟨w₀, mem_extensions_insert.2 ⟨rfl, hw₀⟩⟩
 
 private theorem condMean_nonneg (H : Finset (E × F)) {G : (E ≃ F) → ℝ} (hG : ∀ w, 0 ≤ G w) :
     0 ≤ condMean H G := div_nonneg (sum_nonneg fun w _ => hG w) (Nat.cast_nonneg _)
@@ -167,6 +145,10 @@ private theorem condMean_mono (H : Finset (E × F)) {G G' : (E ≃ F) → ℝ}
 private theorem condMean_congr (H : Finset (E × F)) {G G' : (E ≃ F) → ℝ}
     (hG : ∀ w ∈ extensions H, G w = G' w) : condMean H G = condMean H G' := by
   rw [condMean, condMean, sum_congr rfl hG]
+
+private theorem condMean_apply_of_mem {H : Finset (E × F)} {e : E} {f : F} (hq : (e, f) ∈ H)
+    (G : (E ≃ F) → F → ℝ) : condMean H (fun w => G w (w e)) = condMean H fun w => G w f :=
+  condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
 
 private theorem condMean_const {H : Finset (E × F)} (hH : (extensions H).Nonempty) (c : ℝ) :
     condMean H (fun _ => c) = c := by
@@ -276,6 +258,12 @@ private noncomputable def pairMean (w : d.Matching) : ℕ → (Fin n → Fin n �
   | r + 1, φ, u, v => stubMean d u fun i => stubMean d v fun j =>
       pairMean w r φ (w ⟨u, i⟩).1 (w ⟨v, j⟩).1
 
+private theorem condMean_pairMean_succ (H : Explored d) (r : ℕ) (φ : d.Matching → Fin n → Fin n → ℝ)
+    (u v : Fin n) : condMean H (fun w => pairMean w (r + 1) (φ w) u v) =
+      stubMean d u fun i => stubMean d v fun j =>
+        condMean H fun w => pairMean w r (φ w) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1 := by
+  simp only [pairMean, condMean_stubMean]
+
 private theorem pairMean_nonneg (w : d.Matching) (r : ℕ) {φ : Fin n → Fin n → ℝ}
     (h : ∀ x y, 0 ≤ φ x y)
     (u v : Fin n) : 0 ≤ pairMean w r φ u v := by
@@ -307,6 +295,14 @@ private theorem card_seen_le (H : Explored d) : (seen H).card ≤ 2 * H.card :=
     have h2 : (H.image fun q => q.2.1).card ≤ H.card := card_image_le
     omega)
 
+private theorem card_insert_one_seen_le (H : Explored d) (u : Fin n) :
+    (insert u (seen H)).card ≤ 2 * H.card + 1 :=
+  (card_insert_le _ _).trans (Nat.add_le_add_right (card_seen_le H) 1)
+
+private theorem card_insert_seen_le (H : Explored d) (u v : Fin n) :
+    (insert u (insert v (seen H))).card ≤ 2 * H.card + 2 :=
+  (card_insert_le _ _).trans (Nat.add_le_add_right (card_insert_one_seen_le H v) 1)
+
 -- The in-stubs of the vertices in a set.
 private def stubsOf (A : Finset (Fin n)) : Finset (InStub d) := A.sigma fun _ => univ
 
@@ -320,6 +316,17 @@ private theorem card_stubsOf_le {C : ℕ} (hC : ∀ x, d.inDeg x ≤ C) (A : Fin
 
 -- The out-stub `e` has been explored.
 private def IsTail (H : Explored d) (e : OutStub d) : Prop := e ∈ H.image Prod.fst
+
+private theorem IsTail.exists_mem {H : Explored d} {e : OutStub d} (he : IsTail H e) :
+    ∃ f, (e, f) ∈ H := by
+  obtain ⟨⟨e', f⟩, hq, rfl⟩ := mem_image.1 he
+  exact ⟨f, hq⟩
+
+private theorem condMean_insert_congr (H : Explored d) (e : OutStub d) (f : InStub d)
+    (G : d.Matching → Fin n → ℝ) :
+    condMean (insert (e, f) H) (fun w => G w (w e).1) =
+      condMean (insert (e, f) H) fun w => G w f.1 :=
+  condMean_apply_of_mem (mem_insert_self _ _) fun w y => G w y.1
 
 private theorem isTail_insert {H : Explored d} {e e' : OutStub d} {f : InStub d} :
     IsTail (insert (e, f) H) e' ↔ e' = e ∨ IsTail H e' := by
@@ -426,26 +433,14 @@ private theorem Separating.condMean_pairMean_le {I₁ I₂ : Explored d → Fin 
         {x v : Fin n} (hs : I₂ H x v) (j : Fin (d.outDeg v)) :
         condMean H (fun w => pairMean w r (φ w) x (w ⟨v, j⟩).1) ≤ 2 * r * κ + κ := by
       by_cases he : IsTail H ⟨v, j⟩
-      · obtain ⟨⟨e, f⟩, hq, hqe⟩ := mem_image.1 he
-        simp only at hqe
-        subst hqe
-        have h1 : condMean H (fun w => pairMean w r (φ w) x (w ⟨v, j⟩).1) =
-            condMean H fun w => pairMean w r (φ w) x f.1 :=
-          condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-        rw [h1]
+      · obtain ⟨f, hq⟩ := IsTail.exists_mem he
+        rw [condMean_apply_of_mem hq fun w y => pairMean w r (φ w) x y.1]
         exact (ih hH (by omega) (hI.old₂ hs j f hq)).trans (by linarith)
       · refine condMean_reveal_le hC hh hH (by omega) he
           (A := insert x (insert v (seen H))) ?_ (fun w => hle1 r w _ _) (by positivity) ?_
-        · have h1 := card_seen_le H
-          have h2 := card_insert_le x (insert v (seen H))
-          have h3 := card_insert_le v (seen H)
-          omega
+        · exact (card_insert_seen_le H x v).trans (by omega)
         · intro f hf hfA
-          have h1 : condMean (insert (⟨v, j⟩, f) H) (fun w => pairMean w r (φ w) x (w ⟨v, j⟩).1) =
-              condMean (insert (⟨v, j⟩, f) H) fun w => pairMean w r (φ w) x f.1 :=
-            condMean_congr _ fun w hw => by
-              rw [mem_extensions.1 hw (⟨v, j⟩, f) (mem_insert_self _ _)]
-          rw [h1]
+          rw [condMean_insert_congr H _ f fun w z => pairMean w r (φ w) x z]
           refine ih (extensions_insert_nonempty he hH hf) ?_ (hI.new₂ hs j f he hfA)
           have := card_insert_le (⟨v, j⟩, f) H
           omega
@@ -460,30 +455,17 @@ private theorem Separating.condMean_pairMean_le {I₁ I₂ : Explored d → Fin 
         condMean H (fun w => stubMean d v fun j =>
           pairMean w r (φ w) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1) ≤ 2 * r * κ + κ + κ := by
       by_cases he : IsTail H ⟨u, i⟩
-      · obtain ⟨⟨e, f⟩, hq, hqe⟩ := mem_image.1 he
-        simp only at hqe
-        subst hqe
-        have h1 : condMean H (fun w => stubMean d v fun j =>
-            pairMean w r (φ w) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1) =
-            condMean H fun w => stubMean d v fun j => pairMean w r (φ w) f.1 (w ⟨v, j⟩).1 :=
-          condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-        rw [h1]
+      · obtain ⟨f, hq⟩ := IsTail.exists_mem he
+        rw [condMean_apply_of_mem hq fun w y => stubMean d v fun j =>
+          pairMean w r (φ w) y.1 (w ⟨v, j⟩).1]
         exact (step₂' hH (by omega) (hI.old₁ hs i f hq)).trans (by linarith)
       · refine condMean_reveal_le hC hh hH (by omega) he
           (A := insert u (insert v (seen H))) ?_ (fun w => ?_) (by positivity) ?_
-        · have h1 := card_seen_le H
-          have h2 := card_insert_le u (insert v (seen H))
-          have h3 := card_insert_le v (seen H)
-          omega
+        · exact (card_insert_seen_le H u v).trans (by omega)
         · exact (stubMean_mono v fun j => hle1 r w _ _).trans (stubMean_const v 1).le
         · intro f hf hfA
-          have h1 : condMean (insert (⟨u, i⟩, f) H) (fun w => stubMean d v fun j =>
-              pairMean w r (φ w) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1) =
-              condMean (insert (⟨u, i⟩, f) H) fun w => stubMean d v fun j =>
-                pairMean w r (φ w) f.1 (w ⟨v, j⟩).1 :=
-            condMean_congr _ fun w hw => by
-              rw [mem_extensions.1 hw (⟨u, i⟩, f) (mem_insert_self _ _)]
-          rw [h1]
+          rw [condMean_insert_congr H _ f fun w z => stubMean d v fun j =>
+            pairMean w r (φ w) z (w ⟨v, j⟩).1]
           refine step₂' (extensions_insert_nonempty he hH hf) ?_ (hI.new₁ hs i f he hfA)
           have := card_insert_le (⟨u, i⟩, f) H
           omega
@@ -683,10 +665,7 @@ private theorem condMean_le_of_reveal {H : Explored d} (hH : (extensions H).None
     (he : ¬ IsTail H e) {G : d.Matching → ℝ} {b : ℝ}
     (hG : ∀ f, f ∉ used H → condMean (insert (e, f) H) G ≤ b) : condMean H G ≤ b := by
   obtain ⟨w, hw⟩ := hH
-  have hmem : w e ∈ univ \ used H := by
-    refine mem_sdiff.2 ⟨mem_univ _, fun h => ?_⟩
-    obtain ⟨q, hq, hq2⟩ := mem_image.1 h
-    exact he (mem_image.2 ⟨q, hq, w.injective ((mem_extensions.1 hw q hq).trans hq2)⟩)
+  have hmem := apply_mem_unused he hw
   have hN : (0 : ℝ) < (univ \ used H).card := by exact_mod_cast card_pos.2 ⟨_, hmem⟩
   rw [condMean_reveal he ⟨w, hw⟩, div_le_iff₀ hN]
   have := sum_le_card_nsmul (univ \ used H) (fun f => condMean (insert (e, f) H) G) b
@@ -768,16 +747,10 @@ private theorem PairSetup.condMean_half_le (hs : PairSetup d C h g Γ η) (r : �
   have hκ := hs.bounds.1
   refine condMean_reveal_le hs.inDeg_le hs.size hH (by omega) he
     (A := insert x (insert e.1 (seen H))) ?_ (fun w => hs.pair_le_one w r _ _) (by positivity) ?_
-  · have h1 := card_seen_le H
-    have h2 := card_insert_le x (insert e.1 (seen H))
-    have h3 := card_insert_le e.1 (seen H)
-    omega
+  · exact (card_insert_seen_le H x e.1).trans (by omega)
   · intro f hf hfA
     simp only [mem_insert, not_or] at hfA
-    have h1 : condMean (insert (e, f) H) (fun w => pairMean w r (diag (g w)) x (w e).1) =
-        condMean (insert (e, f) H) fun w => pairMean w r (diag (g w)) x f.1 :=
-      condMean_congr _ fun w hw => by rw [mem_extensions.1 hw (e, f) (mem_insert_self _ _)]
-    rw [h1]
+    rw [condMean_insert_congr H _ f fun w z => pairMean w r (diag (g w)) x z]
     refine hs.condMean_pair_le r (extensions_insert_nonempty he hH hf) ?_ (Ne.symm hfA.1)
       (Or.inr ((isTip_of_notMem_seen hfA.2.2).insert (Ne.symm hfA.2.1) f))
     have := card_insert_le (e, f) H
@@ -815,30 +788,20 @@ private theorem PairSetup.abs_condMean_together_le (hs : PairSetup d C h g Γ η
         (fun f => (hs.together_bounds r _).1) (fun f => (hs.together_bounds r _).2)
         (fun f _ => condMean_nonneg _ fun w => hs.pair_nonneg w r _ _) (fun f hf => ?_)
         fun f hf hfA => ?_
-      · have h1 := card_seen_le H
-        have h2 := card_insert_le x (seen H)
-        omega
+      · exact (card_insert_one_seen_le H x).trans (by omega)
       · exact (condMean_mono _ fun w _ => hs.pair_le_one w r _ _).trans
           (condMean_const (extensions_insert_nonempty (hx i) hH hf) 1).le
       · simp only [mem_insert, not_or] at hfA
-        have h1 : condMean (insert (⟨x, i⟩, f) H) (F i i) =
-            condMean (insert (⟨x, i⟩, f) H) fun w => pairMean w r (diag (g w)) f.1 f.1 :=
-          condMean_congr _ fun w hw => by
-            simp only [F]
-            rw [mem_extensions.1 hw (⟨x, i⟩, f) (mem_insert_self _ _)]
-        rw [h1]
+        unfold F
+        rw [condMean_insert_congr H _ f fun w z => pairMean w r (diag (g w)) z z]
         refine ih (extensions_insert_nonempty (hx i) hH hf) ?_
           ((isTip_of_notMem_seen hfA.2).insert (Ne.symm hfA.1) f)
         have := card_insert_le ((⟨x, i⟩ : OutStub d), f) H
         omega
     have hoff (i j) (hij : i ≠ j) : condMean H (F i j) ≤ c₂ := by
       refine condMean_le_of_reveal hH (hx i) fun f hf => ?_
-      have h1 : condMean (insert (⟨x, i⟩, f) H) (F i j) =
-          condMean (insert (⟨x, i⟩, f) H) fun w => pairMean w r (diag (g w)) f.1 (w ⟨x, j⟩).1 :=
-        condMean_congr _ fun w hw => by
-          simp only [F]
-          rw [mem_extensions.1 hw (⟨x, i⟩, f) (mem_insert_self _ _)]
-      rw [h1]
+      unfold F
+      rw [condMean_insert_congr H _ f fun w z => pairMean w r (diag (g w)) z (w ⟨x, j⟩).1]
       refine hs.condMean_half_le r (extensions_insert_nonempty (hx i) hH hf) ?_ _ fun ht => ?_
       · have := card_insert_le ((⟨x, i⟩ : OutStub d), f) H
         omega
@@ -861,12 +824,8 @@ private theorem PairSetup.abs_condMean_together_le (hs : PairSetup d C h g Γ η
       rw [abs_le]; constructor <;> linarith [h4.1, h4.2]
     have hmain : condMean H (fun w => pairMean w (r + 1) (diag (g w)) x x) =
         (∑ i, ∑ j, condMean H (F i j)) / ((d.outDeg x : ℝ) * d.outDeg x) := by
-      have e1 (i) : condMean H (fun w => stubMean d x fun j => F i j w) =
-          stubMean d x fun j => condMean H (F i j) := condMean_stubMean H x (F i)
-      calc _ = stubMean d x fun i => condMean H fun w => stubMean d x fun j => F i j w :=
-            condMean_stubMean H x fun i w => stubMean d x fun j => F i j w
-        _ = stubMean d x fun i => stubMean d x fun j => condMean H (F i j) := by simp only [e1]
-        _ = _ := by simp only [stubMean, ← sum_div]; rw [div_div]
+      rw [condMean_pairMean_succ]
+      simp only [stubMean, ← sum_div, div_div, F]
     have htarget : together d Γ (r + 1) x =
         (∑ _i : Fin (d.outDeg x), μ) / ((d.outDeg x : ℝ) * d.outDeg x) := by
       rw [together, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -1008,12 +967,8 @@ private theorem PairSetup.abs_condMean_arrive_le (hs : PairSetup d C h g Γ η) 
     congr 1
     rw [sum_filter]
     refine sum_congr rfl fun f' hf' => ?_
-    have h1 : condMean (insert (e, f') H)
-        (fun w => if (w e).1 = x then pairMean w r (diag (g w)) x (w e).1 else 0) =
-        condMean (insert (e, f') H)
-          fun w => if f'.1 = x then pairMean w r (diag (g w)) x f'.1 else 0 :=
-      condMean_congr _ fun w hw => by rw [mem_extensions.1 hw (e, f') (mem_insert_self _ _)]
-    rw [h1]
+    rw [condMean_insert_congr H e f' fun w y =>
+      if y = x then pairMean w r (diag (g w)) x y else 0]
     by_cases hy : f'.1 = x
     · simp only [hy, ite_true]
     · simp only [hy, ite_false]
@@ -1118,12 +1073,8 @@ private theorem PairSetup.abs_condMean_stubs_aux (hs : PairSetup d C h g Γ η) 
   have key : |condMean H (fun w => pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1) -
       coincide d Γ (r + 1)| ≤ εin + 2 * B * κ := by
     rw [← htsum]
-    have hrew (f : InStub d) : condMean (insert (⟨u, i⟩, f) H)
-        (fun w => pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1) =
-        condMean (insert (⟨u, i⟩, f) H)
-          fun w => pairMean w r (diag (g w)) f.1 (w ⟨v, j⟩).1 :=
-      condMean_congr _ fun w hw => by
-        rw [mem_extensions.1 hw (⟨u, i⟩, f) (mem_insert_self _ _)]
+    have hrew (f : InStub d) := condMean_insert_congr H ⟨u, i⟩ f fun w z =>
+      pairMean w r (diag (g w)) z (w ⟨v, j⟩).1
     have hcard' (f : InStub d) : (insert ((⟨u, i⟩ : OutStub d), f) H).card ≤ H.card + 1 :=
       card_insert_le _ _
     have htail (f : InStub d) : ¬ IsTail (insert ((⟨u, i⟩ : OutStub d), f) H) ⟨v, j⟩ := fun ht =>
@@ -1132,10 +1083,7 @@ private theorem PairSetup.abs_condMean_stubs_aux (hs : PairSetup d C h g Γ η) 
       (A := insert u (insert v (seen H))) ?_ (t := t) hεin hB ht0 htB
       (fun f _ => condMean_nonneg _ fun w => hs.pair_nonneg w r _ _) (fun f hf => ?_)
       fun f hf hfA => ?_
-    · have h1 := card_seen_le H
-      have h2 := card_insert_le u (insert v (seen H))
-      have h3 := card_insert_le v (seen H)
-      omega
+    · exact (card_insert_seen_le H u v).trans (by omega)
     · rw [hrew]
       exact hs.condMean_half_le r (extensions_insert_nonempty hu hH hf)
         (by have := hcard' f; omega) _ (htail f)
@@ -1153,11 +1101,6 @@ private theorem PairSetup.abs_condMean_stubs_aux (hs : PairSetup d C h g Γ η) 
       set N : ℝ := ((univ \ used H').card : ℝ)
       have hN : m - h ≤ N := by rw [hcu]; linarith
       have hN0 : 0 < N := by linarith
-      have hrew2 (f' : InStub d) (G : d.Matching → Fin n → ℝ) :
-          condMean (insert (⟨v, j⟩, f') H') (fun w => G w (w ⟨v, j⟩).1) =
-            condMean (insert (⟨v, j⟩, f') H') fun w => G w f'.1 :=
-        condMean_congr _ fun w hw => by
-          rw [mem_extensions.1 hw (⟨v, j⟩, f') (mem_insert_self _ _)]
       have hcard2 (f' : InStub d) : (insert ((⟨v, j⟩ : OutStub d), f') H').card ≤ H.card + 2 :=
         (card_insert_le _ _).trans (by omega)
       -- split according to whether the second walker also arrives at `x`
@@ -1180,15 +1123,12 @@ private theorem PairSetup.abs_condMean_stubs_aux (hs : PairSetup d C h g Γ η) 
           (A := insert x (insert v (seen H'))) ?_ (t := fun _ => q) (by positivity)
           (by positivity) (fun _ => hq.1) (fun _ => ?_) (fun f' _ => ?_) (fun f' hf' => ?_)
           fun f' hf' hfA' => ?_
-        · have h1 := card_seen_le H'
-          have h2 := card_insert_le x (insert v (seen H'))
-          have h3 := card_insert_le v (seen H')
-          omega
+        · exact (card_insert_seen_le H' x v).trans (by omega)
         · have : 0 ≤ r * κ := by positivity
           linarith [hq.2]
         · refine condMean_nonneg _ fun w => ?_
           simp only [G₂]; split; exacts [le_rfl, hs.pair_nonneg w r _ _]
-        · rw [hrew2]
+        · rw [condMean_insert_congr H' _ f' G₂]
           simp only [G₂]
           by_cases hy : f'.1 = x
           · simp only [hy, ite_true]
@@ -1198,7 +1138,7 @@ private theorem PairSetup.abs_condMean_stubs_aux (hs : PairSetup d C h g Γ η) 
             exact hs.condMean_pair_le r (extensions_insert_nonempty (htail f) hH'n hf')
               (Nat.le_trans (Nat.add_le_add_right (hcard2 f') _) (by omega)) (Ne.symm hy)
               (Or.inl (hxt.insert (Ne.symm hfA.2.1) f'))
-        · rw [hrew2]
+        · rw [condMean_insert_congr H' _ f' G₂]
           simp only [mem_insert, not_or] at hfA'
           simp only [G₂, hfA'.1, ite_false]
           exact ih (extensions_insert_nonempty (htail f) hH'n hf')
@@ -1258,17 +1198,7 @@ private theorem PairSetup.abs_condMean_coincide_le (hs : PairSetup d C h g Γ η
       hs.abs_condMean_stubs_aux r hr
         (fun hH hcard _ _ huv hu hv => ih (by omega) hH hcard huv hu hv) hH hcard
         (fun h => huv (congrArg Sigma.fst h).symm) (hu i) (hv j)
-    have hmain : condMean H (fun w => pairMean w (r + 1) (diag (g w)) u v) =
-        stubMean d u fun i => stubMean d v fun j =>
-          condMean H fun w => pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1 := by
-      have e1 (i) := condMean_stubMean H v fun j w =>
-        pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1
-      calc _ = stubMean d u fun i => condMean H fun w => stubMean d v fun j =>
-              pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1 :=
-            condMean_stubMean H u fun i w => stubMean d v fun j =>
-              pairMean w r (diag (g w)) (w ⟨u, i⟩).1 (w ⟨v, j⟩).1
-        _ = _ := by simp only [e1]
-    rw [hmain]
+    rw [condMean_pairMean_succ]
     exact abs_stubMean_sub_le u fun i => abs_stubMean_sub_le v fun j => key i j
 
 -- Two walkers leaving through two distinct unexplored out-stubs, possibly of the same vertex.
@@ -1333,13 +1263,6 @@ private theorem condMean_same_step (hd : ∀ x, 2 ≤ d.outDeg x) (r : ℕ)
   let F (i j : Fin (d.outDeg x)) (w : d.Matching) : ℝ :=
     pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, j⟩).1
   refine ⟨1 / d.outDeg x, by positivity, one_div_le_one_div_of_le (by norm_num) hdeg2, ?_⟩
-  have e1 (i) : condMean H (fun w => stubMean d x fun j => F i j w) =
-      stubMean d x fun j => condMean H (F i j) := condMean_stubMean H x (F i)
-  have hmain : condMean H (fun w => pairMean w (r + 1) (diag (g w)) x x) =
-      stubMean d x fun i => stubMean d x fun j => condMean H (F i j) := by
-    calc _ = stubMean d x fun i => condMean H fun w => stubMean d x fun j => F i j w :=
-          condMean_stubMean H x fun i w => stubMean d x fun j => F i j w
-      _ = _ := by simp only [e1]
   have hrow (i) : stubMean d x (fun j => condMean H (F i j)) ≤
       1 / d.outDeg x * A + (1 - 1 / d.outDeg x) * B := by
     have h1 : ∑ j, condMean H (F i j) ≤ A + (d.outDeg x - 1) * B := by
@@ -1352,7 +1275,7 @@ private theorem condMean_same_step (hd : ∀ x, 2 ≤ d.outDeg x) (r : ℕ)
       exact h2
     calc _ ≤ (A + (d.outDeg x - 1) * B) / d.outDeg x := div_le_div_of_nonneg_right h1 hdeg.le
       _ = _ := by field_simp
-  rw [hmain]
+  rw [condMean_pairMean_succ]
   exact (stubMean_mono x hrow).trans (stubMean_const x _).le
 
 private theorem PairSetup.together_le_pow (hs : PairSetup d C h g Γ η) (hd : ∀ x, 2 ≤ d.outDeg x)
@@ -1391,28 +1314,16 @@ private theorem PairSetup.condMean_path_le (hs : PairSetup d C h g Γ η) (hd : 
     have hdiag (i) : condMean H (fun w =>
         pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, i⟩).1) ≤ (1 / 2) ^ r + β := by
       by_cases he : IsTail H ⟨x, i⟩
-      · obtain ⟨⟨e, f⟩, hq, hqe⟩ := mem_image.1 he
-        simp only at hqe
-        subst hqe
-        have h1 : condMean H (fun w => pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, i⟩).1) =
-            condMean H fun w => pairMean w r (diag (g w)) f.1 f.1 :=
-          condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-        rw [h1]
+      · obtain ⟨f, hq⟩ := IsTail.exists_mem he
+        rw [condMean_apply_of_mem hq fun w y => pairMean w r (diag (g w)) y.1 y.1]
         exact ih (by omega) hH (by omega) hp f.1
       · refine (condMean_reveal_le hs.inDeg_le hs.size hH (by omega) he
           (A := insert x (seen H)) ?_ (fun w => hs.pair_le_one w r _ _)
           (b := (1 / 2) ^ r + (η + r * (2 * r + 3) * κ)) (by positivity)
           fun f hf hfA => ?_).trans ?_
-        · have h1 := card_seen_le H
-          have h2 := card_insert_le x (seen H)
-          omega
+        · exact (card_insert_one_seen_le H x).trans (by omega)
         · simp only [mem_insert, not_or] at hfA
-          have h1 : condMean (insert (⟨x, i⟩, f) H)
-              (fun w => pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, i⟩).1) =
-              condMean (insert (⟨x, i⟩, f) H) fun w => pairMean w r (diag (g w)) f.1 f.1 :=
-            condMean_congr _ fun w hw => by
-              rw [mem_extensions.1 hw (⟨x, i⟩, f) (mem_insert_self _ _)]
-          rw [h1]
+          rw [condMean_insert_congr H _ f fun w z => pairMean w r (diag (g w)) z z]
           have h2 := (abs_le.1 (hs.abs_condMean_together_le r
             (extensions_insert_nonempty he hH hf)
             (Nat.le_trans (Nat.add_le_add_right (hcard' _ f) _) (by omega))
@@ -1427,22 +1338,11 @@ private theorem PairSetup.condMean_path_le (hs : PairSetup d C h g Γ η) (hd : 
       have key (i j) (hij : i ≠ j) (hj : ¬ IsTail H ⟨x, j⟩) : condMean H (fun w =>
           pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, j⟩).1) ≤ 2 * r * κ + κ := by
         by_cases he : IsTail H ⟨x, i⟩
-        · obtain ⟨⟨e, f⟩, hq, hqe⟩ := mem_image.1 he
-          simp only at hqe
-          subst hqe
-          have h1 : condMean H (fun w => pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, j⟩).1) =
-              condMean H fun w => pairMean w r (diag (g w)) f.1 (w ⟨x, j⟩).1 :=
-            condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-          rw [h1]
+        · obtain ⟨f, hq⟩ := IsTail.exists_mem he
+          rw [condMean_apply_of_mem hq fun w y => pairMean w r (diag (g w)) y.1 (w ⟨x, j⟩).1]
           exact hs.condMean_half_le r hH (by omega) f.1 hj
         · refine condMean_le_of_reveal hH he fun f hf => ?_
-          have h1 : condMean (insert (⟨x, i⟩, f) H)
-              (fun w => pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, j⟩).1) =
-              condMean (insert (⟨x, i⟩, f) H)
-                fun w => pairMean w r (diag (g w)) f.1 (w ⟨x, j⟩).1 :=
-            condMean_congr _ fun w hw => by
-              rw [mem_extensions.1 hw (⟨x, i⟩, f) (mem_insert_self _ _)]
-          rw [h1]
+          rw [condMean_insert_congr H _ f fun w z => pairMean w r (diag (g w)) z (w ⟨x, j⟩).1]
           refine hs.condMean_half_le r (extensions_insert_nonempty he hH hf)
             (Nat.le_trans (Nat.add_le_add_right (hcard' _ f) _) (by omega)) _ fun ht => ?_
           rcases isTail_insert.1 ht with h2 | h2
@@ -1504,17 +1404,12 @@ private theorem PairSetup.condMean_same_le (hs : PairSetup d C h g Γ η) (hd : 
     have hdiag (i) : condMean H (fun w =>
         pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, i⟩).1) ≤
           coincide d Γ r + a + ((1 / 2) ^ r + β) * κ := by
-      have hrew (f : InStub d) : condMean (insert (⟨x, i⟩, f) H)
-          (fun w => pairMean w r (diag (g w)) (w ⟨x, i⟩).1 (w ⟨x, i⟩).1) =
-          condMean (insert (⟨x, i⟩, f) H) fun w => pairMean w r (diag (g w)) f.1 f.1 :=
-        condMean_congr _ fun w hw => by
-          rw [mem_extensions.1 hw (⟨x, i⟩, f) (mem_insert_self _ _)]
+      have hrew (f : InStub d) := condMean_insert_congr H ⟨x, i⟩ f fun w z =>
+        pairMean w r (diag (g w)) z z
       refine condMean_reveal_le_of_bound hs.inDeg_le hs.size hH (by omega) (hx i)
         (A := insert x (seen H)) ?_ (add_nonneg hq.1 ha) (by positivity) (fun f hf => ?_)
         fun f hf hfA => ?_
-      · have h1 := card_seen_le H
-        have h2 := card_insert_le x (seen H)
-        omega
+      · exact (card_insert_one_seen_le H x).trans (by omega)
       · rw [hrew]
         exact hs.condMean_path_le hd r (by omega) (extensions_insert_nonempty (hx i) hH hf)
           (Nat.le_trans (Nat.add_le_add_right (hcard' _ f) _) (by omega)) (hp.insert hx f) f.1
@@ -1634,29 +1529,17 @@ private theorem PairSetup.condMean_delayed_le (hs : PairSetup d C h g Γ η)
     by_cases he : IsTail H ⟨u, i⟩
     · -- an explored edge: then `v` is unexplored
       have hv : IsTip H v := ht.resolve_left fun h => h i he
-      obtain ⟨⟨e, f⟩, hq, hqe⟩ := mem_image.1 he
-      simp only at hqe
-      subst hqe
-      have h1 : condMean H (fun w => walkMean w s
-          (fun x => pairMean w r (diag (g w)) x v) (w ⟨u, i⟩).1) =
-          condMean H fun w => walkMean w s (fun x => pairMean w r (diag (g w)) x v) f.1 :=
-        condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-      rw [h1]
+      obtain ⟨f, hq⟩ := IsTail.exists_mem he
+      rw [condMean_apply_of_mem hq fun w y => walkMean w s
+        (fun x => pairMean w r (diag (g w)) x v) y.1]
       exact (ih hH (by omega) (Or.inr hv)).trans (by linarith)
     · refine condMean_reveal_le hs.inDeg_le hs.size hH (by omega) he
         (A := insert u (seen H)) ?_ (fun w => hs.delayed_le_one w s r _ _) hb
         fun f hf hfA => ?_
-      · have h1 := card_seen_le H
-        have h2 := card_insert_le u (seen H)
-        omega
+      · exact (card_insert_one_seen_le H u).trans (by omega)
       · simp only [mem_insert, not_or] at hfA
-        have h1 : condMean (insert (⟨u, i⟩, f) H) (fun w => walkMean w s
-            (fun x => pairMean w r (diag (g w)) x v) (w ⟨u, i⟩).1) =
-            condMean (insert (⟨u, i⟩, f) H)
-              fun w => walkMean w s (fun x => pairMean w r (diag (g w)) x v) f.1 :=
-          condMean_congr _ fun w hw => by
-            rw [mem_extensions.1 hw (⟨u, i⟩, f) (mem_insert_self _ _)]
-        rw [h1]
+        rw [condMean_insert_congr H _ f fun w z =>
+          walkMean w s (fun x => pairMean w r (diag (g w)) x v) z]
         refine ih (extensions_insert_nonempty he hH hf) ?_
           (Or.inl ((isTip_of_notMem_seen hfA.2).insert (Ne.symm hfA.1) f))
         have := card_insert_le ((⟨u, i⟩ : OutStub d), f) H
@@ -1698,12 +1581,8 @@ private theorem PairSetup.abs_condMean_delayed_le (hs : PairSetup d C h g Γ η)
     have key (i) : |condMean H (fun w => walkMean w s
         (fun x => pairMean w r (diag (g w)) x v) (w ⟨u, i⟩).1) - coincide d Γ r| ≤
         r * c + ((s + 1 : ℕ) : ℝ) * (2 * B * κ) := by
-      have hrew (f : InStub d) : condMean (insert (⟨u, i⟩, f) H) (fun w => walkMean w s
-          (fun x => pairMean w r (diag (g w)) x v) (w ⟨u, i⟩).1) =
-          condMean (insert (⟨u, i⟩, f) H)
-            fun w => walkMean w s (fun x => pairMean w r (diag (g w)) x v) f.1 :=
-        condMean_congr _ fun w hw => by
-          rw [mem_extensions.1 hw (⟨u, i⟩, f) (mem_insert_self _ _)]
+      have hrew (f : InStub d) := condMean_insert_congr H ⟨u, i⟩ f fun w z =>
+        walkMean w s (fun x => pairMean w r (diag (g w)) x v) z
       have hcard' (f : InStub d) : (insert ((⟨u, i⟩ : OutStub d), f) H).card ≤ H.card + 1 :=
         card_insert_le _ _
       have e0 : coincide d Γ r =
@@ -1712,11 +1591,7 @@ private theorem PairSetup.abs_condMean_delayed_le (hs : PairSetup d C h g Γ η)
           mul_div_cancel_left₀ _ hs.edges_pos.ne']
       rw [e0]
       have h1 := hs.abs_condMean_sub_le hH (by omega) (hu i)
-        (A := insert u (insert v (seen H))) (by
-          have h1 := card_seen_le H
-          have h2 := card_insert_le u (insert v (seen H))
-          have h3 := card_insert_le v (seen H)
-          omega)
+        (A := insert u (insert v (seen H))) ((card_insert_seen_le H u v).trans (by omega))
         (G := fun w => walkMean w s (fun x => pairMean w r (diag (g w)) x v) (w ⟨u, i⟩).1)
         (t := fun _ => coincide d Γ r) (δ := r * c + s * (2 * B * κ)) (by positivity) hB
         (fun _ => hq.1) (fun _ => hqB)
@@ -1817,19 +1692,6 @@ private theorem condMean_met_succ (H : Explored d) (L : ℕ) {x y : Fin n} (hxy 
     ← condMean_add]
   refine condMean_congr H fun w _ => ?_
   simp only [met, hxy, ite_false]
-
-private theorem condMean_insert_congr (H : Explored d) (e : OutStub d) (f : InStub d)
-    (G : d.Matching → Fin n → ℝ) :
-    condMean (insert (e, f) H) (fun w => G w (w e).1) =
-      condMean (insert (e, f) H) fun w => G w f.1 :=
-  condMean_congr _ fun w hw => by rw [mem_extensions.1 hw (e, f) (mem_insert_self _ _)]
-
-private theorem card_insert_seen_le (H : Explored d) (u v : Fin n) :
-    (insert u (insert v (seen H))).card ≤ 2 * H.card + 2 := by
-  have h1 := card_seen_le H
-  have h2 := card_insert_le u (insert v (seen H))
-  have h3 := card_insert_le v (seen H)
-  omega
 
 -- Walkers at distinct unexplored vertices meet only through a collision.
 private theorem condMean_met_tips_le (hC : ∀ x, d.inDeg x ≤ C) (hh : h < ∑ x, d.outDeg x) (L : ℕ)
@@ -2108,10 +1970,7 @@ private theorem Chain.abs_condMean_met_le (hC : ∀ x, d.inDeg x ≤ C) (hC1 : 1
           (if i' = i then π * (3 / 2) ^ k * (3 / 4) ^ L else 0) + 3 * (L + 1) * κ := by
         by_cases hi : i' = i
         · subst hi
-          have h1 : condMean H (fun w => met w L (w ⟨u, i'⟩).1 v) =
-              condMean H fun w => met w L f.1 v :=
-            condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hmem]
-          rw [h1]
+          rw [condMean_apply_of_mem hmem fun w y => met w L y.1 v]
           simp only [ite_true]
           exact (ih hH (by omega) hc).trans (by linarith)
         · simp only [hi, ite_false, sub_zero, zero_add]
@@ -2527,22 +2386,13 @@ private theorem Decoupled.node (e : E) {G : F → (E ≃ F) → ℝ} (h : ∀ f,
   intro H hH hcard
   by_cases he : e ∈ H.image Prod.fst
   · obtain ⟨⟨e', f⟩, hq, rfl⟩ := mem_image.1 he
-    have h1 : condMean H (fun w => G (w e') w * Z w) = condMean H fun w => G f w * Z w :=
-      condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
-    have h2 : condMean H (fun w => G (w e') w) = condMean H (G f) :=
-      condMean_congr H fun w hw => by rw [mem_extensions.1 hw _ hq]
     simp only
-    rw [h1, h2]
+    rw [condMean_apply_of_mem hq fun w y => G y w * Z w, condMean_apply_of_mem hq fun w y => G y w]
     exact h f H hH (by omega)
   · rw [condMean_reveal he hH, condMean_reveal he hH, ← mul_div_assoc, mul_sum]
     refine div_le_div_of_nonneg_right (sum_le_sum fun f hf => ?_) (Nat.cast_nonneg _)
-    have h1 : condMean (insert (e, f) H) (fun w => G (w e) w * Z w) =
-        condMean (insert (e, f) H) fun w => G f w * Z w :=
-      condMean_congr _ fun w hw => by rw [mem_extensions.1 hw (e, f) (mem_insert_self _ _)]
-    have h2 : condMean (insert (e, f) H) (fun w => G (w e) w) =
-        condMean (insert (e, f) H) (G f) :=
-      condMean_congr _ fun w hw => by rw [mem_extensions.1 hw (e, f) (mem_insert_self _ _)]
-    rw [h1, h2]
+    have hq : (e, f) ∈ insert (e, f) H := mem_insert_self _ _
+    rw [condMean_apply_of_mem hq fun w y => G y w * Z w, condMean_apply_of_mem hq fun w y => G y w]
     refine h f _ (extensions_insert_nonempty he hH (mem_sdiff.1 hf).2) ?_
     have := card_insert_le (e, f) H
     omega
