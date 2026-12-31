@@ -78,13 +78,8 @@ Source: as defined on the repository page `orientational-and-co-orientational-or
 folder `co-orientational-order-of-cytoskeletal-fibers/` of `graph/roadmap/Biology/biochemistry/`
 `molecular-foundations/`, which credits [N. K. Drew, M. A. Eagleson, D. B. Baldo, K. K. Parker and
 A. Grosberg, *Metrics for assessing cytoskeletal orientational correlations and
-consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)),
-items 6 and 7 (Eqs. (8) and (7)), the invariance of `COOP` under sign changes and swapping
-(Theorem 1) and under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with
-itself (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
-ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1 writes
-`OOP = ⟨cos 2(φᵢ - ψ)⟩` for the angle `ψ` of a director, identifies `OOP` with
-`√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes) (not read; unverified). -/
+consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)))
+(not read; unverified). -/
 noncomputable def pseudoVector (φ : ℝ) : Fin 2 → ℝ :=
   ![cos φ, sin φ]
 
@@ -133,13 +128,8 @@ Source: as defined on the repository page `orientational-and-co-orientational-or
 folder `co-orientational-order-of-cytoskeletal-fibers/` of `graph/roadmap/Biology/biochemistry/`
 `molecular-foundations/`, which credits [N. K. Drew, M. A. Eagleson, D. B. Baldo, K. K. Parker and
 A. Grosberg, *Metrics for assessing cytoskeletal orientational correlations and
-consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)),
-items 6 and 7 (Eqs. (8) and (7)), the invariance of `COOP` under sign changes and swapping
-(Theorem 1) and under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with
-itself (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
-ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1 writes
-`OOP = ⟨cos 2(φᵢ - ψ)⟩` for the angle `ψ` of a director, identifies `OOP` with
-`√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes) (not read; unverified). -/
+consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)))
+(not read; unverified). -/
 noncomputable def relativeOrientation (p q : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![p ⬝ᵥ q, p 0 * q 1 - p 1 * q 0]
 

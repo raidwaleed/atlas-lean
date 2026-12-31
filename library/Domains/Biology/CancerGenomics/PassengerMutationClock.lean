@@ -84,16 +84,16 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 pair per division and $L$ is the number of sequenced base pairs, passenger mutations in the
 sequenced target arise along a cell lineage at the rate $r = u \cdot L$ per division.
 
+Here $u \ge 0$ is a real number and $L$ a natural number. Allowing $u = 0$ or $L = 0$, with rate
+$0$, is introduced here; positive values are the intended ones.
+
 Source: as defined on the repository page
 `gamma-waiting-time-for-passenger-mutations-along-a-cell-lineage.md` in the folder
 `passenger-mutation-clocks-for-tumour-evolution/` of `graph/roadmap/Biology/cancer-genomics/`
-`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits [S. Yachida,
-S. Jones, I. Bozic, T. Antal, R. Leary, B. Fu, M. Kamiyama, R. H. Hruban, J. R. Eshleman,
-M. A. Nowak, V. E. Velculescu, K. W. Kinzler, B. Vogelstein, C. A. Iacobuzio-Donahue, *Distant
-metastasis occurs late during the genetic evolution of pancreatic cancer*][yachida2010distant]
-(Methods, "Modeling Tumor Evolution" (Gamma law, $r = 31.7\cdot10^6\cdot5\cdot10^{-10}$,
-$T_{\mathrm{pot}}=\lambda T_s/\mathrm{LI}$ and $T_1 = (T_{\mathrm{gen}}/r)(N_1 \pm \sqrt{N_1})$))
-(not read; unverified). -/
+`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits
+[S. Yachida et al., *Distant metastasis occurs late during the genetic evolution of pancreatic
+cancer*][yachida2010distant] (Methods, "Modeling Tumor Evolution"
+($r = 31.7\cdot10^6\cdot5\cdot10^{-10}$)) (not read; unverified). -/
 def passengerRate (u : ℝ≥0) (L : ℕ) : ℝ≥0 :=
   u * L
 
@@ -101,19 +101,17 @@ def passengerRate (u : ℝ≥0) (L : ℕ) : ℝ≥0 :=
 $T_s$ and S-phase labelling index $\mathrm{LI}$ is $T_{\mathrm{pot}} = \lambda T_s / \mathrm{LI}$,
 where $\lambda$ corrects for the non-uniform age distribution of cells through the cycle.
 
-Allowing $\mathrm{LI} = 0$, with value $0$, is introduced here; positive labelling indices are the
-intended ones.
+Here $\lambda$, $T_s$ and $\mathrm{LI}$ are arbitrary real numbers. Allowing values that are not
+positive, and in particular $\mathrm{LI} = 0$ with value $0$, is introduced here; positive values
+are the intended ones.
 
 Source: as defined on the repository page
 `gamma-waiting-time-for-passenger-mutations-along-a-cell-lineage.md` in the folder
 `passenger-mutation-clocks-for-tumour-evolution/` of `graph/roadmap/Biology/cancer-genomics/`
-`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits [S. Yachida,
-S. Jones, I. Bozic, T. Antal, R. Leary, B. Fu, M. Kamiyama, R. H. Hruban, J. R. Eshleman,
-M. A. Nowak, V. E. Velculescu, K. W. Kinzler, B. Vogelstein, C. A. Iacobuzio-Donahue, *Distant
-metastasis occurs late during the genetic evolution of pancreatic cancer*][yachida2010distant]
-(Methods, "Modeling Tumor Evolution" (Gamma law, $r = 31.7\cdot10^6\cdot5\cdot10^{-10}$,
-$T_{\mathrm{pot}}=\lambda T_s/\mathrm{LI}$ and $T_1 = (T_{\mathrm{gen}}/r)(N_1 \pm \sqrt{N_1})$))
-(not read; unverified). -/
+`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits
+[S. Yachida et al., *Distant metastasis occurs late during the genetic evolution of pancreatic
+cancer*][yachida2010distant] (Methods, "Modeling Tumor Evolution"
+($T_{\mathrm{pot}}=\lambda T_s/\mathrm{LI}$)) (not read; unverified). -/
 noncomputable def potentialDoublingTime (lam Ts LI : ℝ) : ℝ :=
   lam * Ts / LI
 
@@ -158,44 +156,41 @@ lemma hasLaw_hittingTime_sub {K : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hK : Is
 /-- **Passengers present in every sample.** The passenger mutations shared by a set of samples of
 one patient are those present in every sample.
 
-Here cells are ordered by ancestry, with $a \le c$ when $a$ is $c$ or an ancestor of $c$; each
-passenger $m$ arises once, in the cell $\mathrm{origin}(m)$, and is carried by the cells $c$ with
-$\mathrm{origin}(m) \le c$; and a sample is represented by the cell that founded it. For an empty
-set of samples every passenger counts. This Lean form is introduced here.
+Here the cells form a type with a relation $\le$, read as ancestry: $a \le c$ when $a$ is $c$ or
+an ancestor of $c$; the definition assumes no laws of that relation. Each passenger $m$ arises
+once, in the cell $\mathrm{origin}(m)$, and is carried by the cells $c$ with
+$\mathrm{origin}(m) \le c$; a sample is represented by the cell that founded it. For an empty set
+of samples every passenger counts. This Lean form is introduced here.
 
 Source: as defined on the repository page
 `gamma-waiting-time-for-passenger-mutations-along-a-cell-lineage.md` in the folder
 `passenger-mutation-clocks-for-tumour-evolution/` of `graph/roadmap/Biology/cancer-genomics/`
-`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits [S. Yachida,
-S. Jones, I. Bozic, T. Antal, R. Leary, B. Fu, M. Kamiyama, R. H. Hruban, J. R. Eshleman,
-M. A. Nowak, V. E. Velculescu, K. W. Kinzler, B. Vogelstein, C. A. Iacobuzio-Donahue, *Distant
-metastasis occurs late during the genetic evolution of pancreatic cancer*][yachida2010distant]
-(Methods, "Modeling Tumor Evolution" (Gamma law, $r = 31.7\cdot10^6\cdot5\cdot10^{-10}$,
-$T_{\mathrm{pot}}=\lambda T_s/\mathrm{LI}$ and $T_1 = (T_{\mathrm{gen}}/r)(N_1 \pm \sqrt{N_1})$))
-(not read; unverified). -/
+`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits
+[S. Yachida et al., *Distant metastasis occurs late during the genetic evolution of pancreatic
+cancer*][yachida2010distant] (Methods, "Modeling Tumor Evolution") (not read; unverified). -/
 def sharedPassengers {C M : Type*} [LE C] (origin : M → C) (samples : Set C) : Set M :=
   {m | ∀ c ∈ samples, origin m ≤ c}
 
 /-- **Birth time of the founder of a clone.** Measure time in divisions along a cell lineage
 followed from tumour initiation. The founder of the clone of a cell $a$ on the lineage is born at
 the first time at which the lineage carries all the passengers of $a$; for the founder of the
-parental clone, this is the interval $T_1$ from initiation to the birth of that founder.
+parental clone, this is the number $S_{N_1}$ of divisions from initiation to the birth of that
+founder, and the interval of time is $T_1 = T_{\mathrm{gen}} S_{N_1}$ at $T_{\mathrm{gen}}$ per
+division.
 
 Here $K$ is the passenger clock of a lineage through $a$, counting the passengers that the lineage
-has acquired after initiation, and the birth time is the infimum of the times $s$ with
-$K(s) \ge N$, where $N$ is the number of passengers carried by $a$; it is $0$ if $K$ never reaches
-$N$. This Lean form is introduced here.
+has acquired after initiation; $N$ is the number of passengers $m$ with $\mathrm{origin}(m) \le a$,
+read as $0$ when there are infinitely many; and the birth time is the infimum of the times $s$ with
+$N \le K(s)$, read as $0$ when there is no such time. For an arbitrary clock $K$ the infimum need
+not be attained, and $K$ need not count the passengers of $a$; the first time at which the lineage
+carries them is the intended reading. This Lean form is introduced here.
 
 Source: as defined on the repository page
 `gamma-waiting-time-for-passenger-mutations-along-a-cell-lineage.md` in the folder
 `passenger-mutation-clocks-for-tumour-evolution/` of `graph/roadmap/Biology/cancer-genomics/`
-`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits [S. Yachida,
-S. Jones, I. Bozic, T. Antal, R. Leary, B. Fu, M. Kamiyama, R. H. Hruban, J. R. Eshleman,
-M. A. Nowak, V. E. Velculescu, K. W. Kinzler, B. Vogelstein, C. A. Iacobuzio-Donahue, *Distant
-metastasis occurs late during the genetic evolution of pancreatic cancer*][yachida2010distant]
-(Methods, "Modeling Tumor Evolution" (Gamma law, $r = 31.7\cdot10^6\cdot5\cdot10^{-10}$,
-$T_{\mathrm{pot}}=\lambda T_s/\mathrm{LI}$ and $T_1 = (T_{\mathrm{gen}}/r)(N_1 \pm \sqrt{N_1})$))
-(not read; unverified). -/
+`cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/`, which credits
+[S. Yachida et al., *Distant metastasis occurs late during the genetic evolution of pancreatic
+cancer*][yachida2010distant] (Methods, "Modeling Tumor Evolution") (not read; unverified). -/
 noncomputable def foundingTime {C M : Type*} [LE C] (K : ℝ≥0 → Ω → ℕ) (origin : M → C) (a : C)
     (ω : Ω) : ℝ≥0 :=
   hittingTime K {m | origin m ≤ a}.ncard ω
