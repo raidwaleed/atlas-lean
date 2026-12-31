@@ -232,55 +232,14 @@ private theorem bilin_output_le {X E : Type*} [Fintype X] [DecidableEq X]
         Real.sqrt (∑ x, if f x = true then ‖a x‖ ^ 2 else 0) := by
         rw [n0, n1]
 
-private theorem adversary_sqrt_two_mul_le_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
-    2 * Real.sqrt (p * q) ≤ p + q := by
-  have h := sq_nonneg (Real.sqrt p - Real.sqrt q)
-  rw [sub_sq, Real.sq_sqrt hp, Real.sq_sqrt hq] at h
-  have hmul : Real.sqrt p * Real.sqrt q = Real.sqrt (p * q) := by
-    rw [Real.sqrt_mul hp q]
-  have h2 : 2 * Real.sqrt p * Real.sqrt q = 2 * Real.sqrt (p * q) := by
-    rw [mul_assoc, hmul]
-  rw [h2] at h
-  linarith
-
 private theorem adversary_sqrt_add_mul_le {a b c d : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :
     Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d ≤
       Real.sqrt ((a + c) * (b + d)) := by
-  have hnn : 0 ≤ Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d := by
-    positivity
-  have hsq : (Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d) ^ 2 ≤
-      (a + c) * (b + d) := by
-    have e1 : (Real.sqrt a * Real.sqrt b) ^ 2 = a * b := by
-      rw [mul_pow, Real.sq_sqrt ha, Real.sq_sqrt hb]
-    have e2 : (Real.sqrt c * Real.sqrt d) ^ 2 = c * d := by
-      rw [mul_pow, Real.sq_sqrt hc, Real.sq_sqrt hd]
-    have e3 : 2 * (Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d) ≤
-        a * d + c * b := by
-      have hprod : (Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d) =
-          Real.sqrt ((a * d) * (c * b)) := by
-        have r1 : Real.sqrt a * Real.sqrt d = Real.sqrt (a * d) := by
-          rw [Real.sqrt_mul ha d]
-        have r2 : Real.sqrt c * Real.sqrt b = Real.sqrt (c * b) := by
-          rw [Real.sqrt_mul hc b]
-        calc (Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d)
-            = (Real.sqrt a * Real.sqrt d) * (Real.sqrt c * Real.sqrt b) := by ring
-          _ = Real.sqrt (a * d) * Real.sqrt (c * b) := by rw [r1, r2]
-          _ = Real.sqrt ((a * d) * (c * b)) := by
-              rw [Real.sqrt_mul (mul_nonneg ha hd) (c * b)]
-      have hfactor : 2 * (Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d) =
-          2 * ((Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d)) := by ring
-      rw [hfactor, hprod]
-      have ham := adversary_sqrt_two_mul_le_add (mul_nonneg ha hd) (mul_nonneg hc hb)
-      linarith
-    calc (Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d) ^ 2
-        = (Real.sqrt a * Real.sqrt b) ^ 2 +
-          2 * (Real.sqrt a * Real.sqrt b) * (Real.sqrt c * Real.sqrt d) +
-          (Real.sqrt c * Real.sqrt d) ^ 2 := by ring
-      _ ≤ a * b + (a * d + c * b) + c * d :=
-          add_le_add (add_le_add (le_of_eq e1) e3) (le_of_eq e2)
-      _ = (a + c) * (b + d) := by ring
-  exact (Real.le_sqrt hnn (mul_nonneg (add_nonneg ha hc) (add_nonneg hb hd))).mpr hsq
+  rw [Real.sqrt_mul (add_nonneg ha hc)]
+  simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    Real.sum_sqrt_mul_sqrt_le (f := ![a, c]) (g := ![b, d]) Finset.univ
+      (Fin.forall_fin_two.mpr ⟨ha, hc⟩) (Fin.forall_fin_two.mpr ⟨hb, hd⟩)
 
 private theorem adversary_mul_one_sub_le {q ε : ℝ}
     (hqε : q ≤ ε) (hε : ε ≤ 1 / 2) :
@@ -475,7 +434,6 @@ theorem norm_hadamard_gramMatrix_le {X E : Type*}
   have hMself : IsSelfAdjoint M := hHerm.isSelfAdjoint
   have hTself : IsSelfAdjoint T := by
     rw [hT]
-    show IsSelfAdjoint (Matrix.toEuclideanCLM (n := X) (𝕜 := ℂ) M)
     have hstar : star (Matrix.toEuclideanCLM (n := X) (𝕜 := ℂ) M) =
         Matrix.toEuclideanCLM (n := X) (𝕜 := ℂ) M := by
       rw [← map_star, hMself.star_eq]
@@ -488,15 +446,16 @@ theorem norm_hadamard_gramMatrix_le {X E : Type*}
     exact ContinuousLinearMap.norm_eq_iSup_rayleighQuotient _ hsymm
   rw [hnorm]
   apply ciSup_le
-  intro x
-  by_cases hx0 : x = 0
-  · subst hx0
+  intro z
+  by_cases hz : z = 0
+  · subst hz
     simp only [ContinuousLinearMap.rayleighQuotient_apply_zero, abs_zero]
     positivity
-  · have hspos : 0 < ‖x‖ := norm_pos_iff.mpr hx0
-    have hs0 : ‖x‖ ≠ 0 := ne_of_gt hspos
-    have hsc0 : ((‖x‖ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs0
-    have hsqpos : 0 < ‖x‖ ^ 2 := pow_pos hspos 2
+  · have hmem : T.rayleighQuotient z ∈ T.rayleighQuotient '' {0}ᶜ := ⟨z, hz, rfl⟩
+    rw [T.image_rayleigh_eq_image_rayleigh_sphere (r := 1) zero_lt_one] at hmem
+    obtain ⟨x, hxSphere, hquot⟩ := hmem
+    have hxnorm : ‖x‖ = 1 := mem_sphere_zero_iff_norm.mp hxSphere
+    rw [← hquot]
     set α : X → ℂ := WithLp.ofLp x with hα
     have hx : x = WithLp.toLp 2 α := (WithLp.toLp_ofLp 2 x).symm
     have hTx : T x = WithLp.toLp 2 (M *ᵥ α) := by
@@ -518,61 +477,11 @@ theorem norm_hadamard_gramMatrix_le {X E : Type*}
       rw [hMab, Pi.star_apply]
       ring
     have hsymmx : inner ℂ (T x) x = inner ℂ x (T x) := hsymm x x
-    have hnormα : ∑ i, ‖α i‖ ^ 2 = ‖x‖ ^ 2 := by
-      have h := EuclideanSpace.norm_sq_eq x
-      rw [← hα] at h
-      exact h.symm
-    set β : X → ℂ := fun i => α i / ((‖x‖ : ℝ) : ℂ) with hβ
-    have hβnorm : ∑ i, ‖β i‖ ^ 2 = 1 := by
-      have hper : ∀ i, ‖β i‖ ^ 2 = ‖α i‖ ^ 2 / ‖x‖ ^ 2 := by
-        intro i
-        rw [hβ]
-        simp only []
-        rw [norm_div, Complex.norm_of_nonneg (le_of_lt hspos)]
-        rw [div_pow]
-      rw [Finset.sum_congr rfl (fun i _ => hper i)]
-      rw [← Finset.sum_div, hnormα]
-      exact div_self (pow_ne_zero 2 hs0)
-    have hαβ : ∀ i, α i = ((‖x‖ : ℝ) : ℂ) * β i := by
-      intro i
-      rw [hβ]
-      simp only []
-      field_simp
-    have hstarα : ∀ i, star (α i) = ((‖x‖ : ℝ) : ℂ) * star (β i) := by
-      intro i
-      rw [hαβ i, star_mul]
-      have hsstar : star (((‖x‖ : ℝ) : ℂ)) = ((‖x‖ : ℝ) : ℂ) := by simp
-      rw [hsstar, mul_comm]
-    have hQscale : (∑ a, ∑ b, ((Γ a b : ℝ) : ℂ) * star (α a) * α b *
-          inner ℂ (ψ a) (ψ b)) =
-        (((‖x‖ ^ 2 : ℝ) : ℂ)) * ∑ a, ∑ b, ((Γ a b : ℝ) : ℂ) * star (β a) *
-          β b * inner ℂ (ψ a) (ψ b) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro b _
-      rw [hstarα a, hαβ b]
-      push_cast
-      ring
-    have hquad := adversary_quadForm_le f ψ u hdecomp hortho hunit hε herr
-      Γ hΓ β hβnorm
-    show |T.reApplyInnerSelf x / ‖x‖ ^ 2| ≤ _
-    rw [ContinuousLinearMap.reApplyInnerSelf_apply, hsymmx, hinner,
-      abs_div, abs_of_nonneg (sq_nonneg ‖x‖), div_le_iff₀ hsqpos]
-    calc |RCLike.re (∑ a, ∑ b, ((Γ a b : ℝ) : ℂ) * star (α a) * α b *
-            inner ℂ (ψ a) (ψ b))|
-        ≤ ‖∑ a, ∑ b, ((Γ a b : ℝ) : ℂ) * star (α a) * α b *
-            inner ℂ (ψ a) (ψ b)‖ := RCLike.abs_re_le_norm _
-      _ = ‖x‖ ^ 2 * ‖∑ a, ∑ b, ((Γ a b : ℝ) : ℂ) * star (β a) * β b *
-            inner ℂ (ψ a) (ψ b)‖ := by
-          rw [hQscale, norm_mul,
-            Complex.norm_of_nonneg (sq_nonneg _)]
-      _ ≤ ‖x‖ ^ 2 * (2 * Real.sqrt (ε * (1 - ε)) *
-            ‖Γ.map (fun r : ℝ => (r : ℂ))‖) :=
-          mul_le_mul_of_nonneg_left hquad (sq_nonneg _)
-      _ = (2 * Real.sqrt (ε * (1 - ε)) *
-            ‖Γ.map (fun r : ℝ => (r : ℂ))‖) * ‖x‖ ^ 2 := by ring
+    have hnormα : ∑ i, ‖α i‖ ^ 2 = 1 := by
+      rw [hα, ← EuclideanSpace.norm_sq_eq, hxnorm, one_pow]
+    rw [ContinuousLinearMap.rayleighQuotient, hxnorm, one_pow, div_one,
+      ContinuousLinearMap.reApplyInnerSelf_apply, hsymmx, hinner]
+    exact (RCLike.abs_re_le_norm _).trans
+      (adversary_quadForm_le f ψ u hdecomp hortho hunit hε herr Γ hΓ α hnormα)
 
 end Cslib.AdversaryOutputCondition
