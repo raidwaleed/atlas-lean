@@ -1,6 +1,6 @@
 # Hulten's theorem
 
-**Theorem.** In an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md), suppose equilibrium output $Y(A)$ is differentiable at $A$. Then, at $A$, for every producer $i$,
+**Theorem.** In an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md), let $A$ be a technology vector such that every technology vector in a neighbourhood of $A$ admits a competitive equilibrium. Suppose that equilibrium output $Y(A)$ is positive and differentiable at $A$, that nominal GDP $\sum_j p_j c_j$ of the equilibrium selected in the model at $A$ is positive, and that the selected equilibrium's gross outputs $y_j$ and final consumptions $c_j$ are continuous functions of the technology vector at $A$. Then, at $A$, for every producer $i$,
 
 $$\frac{\partial \log Y}{\partial \log A_i} = \lambda_i,$$
 
