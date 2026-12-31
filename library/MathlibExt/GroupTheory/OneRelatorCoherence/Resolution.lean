@@ -64,9 +64,6 @@ variable {V W : Type (max u v)} [AddCommMonoid V] [Module K V] [AddCommMonoid W]
 noncomputable def toLin (f : IntertwiningMap ρ σ) : ρ.asModule →ₗ[MonoidAlgebra K G] σ.asModule :=
   IntertwiningMap.equivLinearMapAsModule ρ σ f
 
-private theorem toLin_apply (f : IntertwiningMap ρ σ) (x : ρ.asModule) :
-    σ.asModuleEquiv (toLin f x) = f (ρ.asModuleEquiv x) := rfl
-
 private noncomputable def toLinEquiv
     (e : ρ.Equiv σ) : ρ.asModule ≃ₗ[MonoidAlgebra K G] σ.asModule :=
   LinearEquiv.ofLinearMap (toLin e.toIntertwiningMap) (toLin e.symm.toIntertwiningMap)

@@ -36,9 +36,6 @@ def Fixd (T : Set (BraidGroup n)) : Subgroup (Fr n) where
   mul_mem' := fun ha hb t ht => by rw [map_mul, ha t ht, hb t ht]
   inv_mem' := fun ha t ht => by rw [map_inv, ha t ht]
 
-private theorem mem_fixd {T : Set (BraidGroup n)} {x : Fr n} :
-    x ∈ Fixd T ↔ ∀ t ∈ T, act n t x = x := Iff.rfl
-
 /-- The boundary product is fixed by all braids. -/
 theorem bd_mem (T : Set (BraidGroup n)) : bd n ∈ Fixd T := fun t _ => act_bd t
 
