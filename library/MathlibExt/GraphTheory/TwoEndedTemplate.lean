@@ -71,27 +71,23 @@ private theorem arc_height {s : ℕ} {x : ℕ → ℤ × A × B} (hx : IsSArc (l
   | zero => simp
   | succ i ih => rw [(hx.1 i (by omega)).1, ih (by omega)]; omega
 
-private noncomputable def boundaryEdge (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {s : ℕ} (x : ℕ → ℤ × A × B) (hx : IsSArc (layerDigraph R) s x) (k : ℤ) :
-    {p : A × B // R p.1 p.2} :=
-  if k < 0 then ⟨((incoming (x 0).2.2).choose, (x 0).2.2), (incoming _).choose_spec⟩
-  else if j : k.toNat < s then ⟨((x k.toNat).2.1, (x (k.toNat + 1)).2.2), (hx.1 _ j).2⟩
-  else ⟨((x k.toNat).2.1, (outgoing (x k.toNat).2.1).choose), (outgoing _).choose_spec⟩
-
-private theorem boundary_left (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {s : ℕ} (x : ℕ → ℤ × A × B) (hx : IsSArc (layerDigraph R) s x) (i : ℕ) :
-    (boundaryEdge R outgoing incoming x hx i).1.1 = (x i).2.1 := by
-  simp only [boundaryEdge, Int.natCast_nonneg, not_lt.mpr, ite_false, Int.toNat_natCast]
-  split <;> rfl
-
-private theorem boundary_right (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {s : ℕ} (x : ℕ → ℤ × A × B) (hx : IsSArc (layerDigraph R) s x) {i : ℕ} (hi : i ≤ s) :
-    (boundaryEdge R outgoing incoming x hx ((i : ℤ) - 1)).1.2 = (x i).2.2 := by
-  cases i with
-  | zero => rfl
-  | succ i =>
-    have eq : ((i + 1 : ℕ) : ℤ) - 1 = i := by omega
-    rw [eq]; simp [boundaryEdge, show ¬ (i : ℤ) < 0 by omega, show i < s by omega]
+/-- Suppose every left template vertex has an outgoing arc and every right one an incoming arc,
+and `x` is an `s`-arc of the integer-layer digraph. For every integer `k` some template arc
+starts at the left coordinate of `x i` whenever `i ≤ s` and `i = k`, and ends at the right
+coordinate of `x i` whenever `i ≤ s` and `i = k + 1`. -/
+private theorem exists_boundary_arc (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
+    {s : ℕ} {x : ℕ → ℤ × A × B} (hx : IsSArc (layerDigraph R) s x) (k : ℤ) :
+    ∃ a b, R a b ∧ (∀ i ≤ s, (i : ℤ) = k → a = (x i).2.1) ∧
+      ∀ i ≤ s, (i : ℤ) = k + 1 → b = (x i).2.2 := by
+  by_cases hk : k < 0
+  · obtain ⟨a, h⟩ := incoming (x 0).2.2
+    exact ⟨a, _, h, fun i _ e ↦ by omega, fun i _ e ↦ by rw [show i = 0 by omega]⟩
+  lift k to ℕ using not_lt.mp hk
+  by_cases hs : k < s
+  · exact ⟨_, _, (hx.1 k hs).2, fun i _ e ↦ by rw [show i = k by omega],
+      fun i _ e ↦ by rw [show i = k + 1 by omega]⟩
+  · obtain ⟨b, h⟩ := outgoing (x k).2.1
+    exact ⟨_, b, h, fun i _ e ↦ by rw [show i = k by omega], fun i _ e ↦ by omega⟩
 
 /-- **High arc transitivity of the two-layer template construction.** Suppose each template
 vertex belongs to an arc and part-preserving template automorphisms act transitively on arcs.
@@ -107,138 +103,114 @@ theorem layerDigraph_highlyArcTransitive (outgoing : ∀ a, ∃ b, R a b)
       (∀ x y, R (p x) (q y) ↔ R x y) ∧ p a = c ∧ q b = d) :
     IsHighlyArcTransitive (layerDigraph R) := by
   intro s x y hx hy
-  let X := boundaryEdge R outgoing incoming x hx
-  let Y := boundaryEdge R outgoing incoming y hy
-  choose l r compat left right using fun k : ℤ ↦
-    trans (X k).1.1 (X k).1.2 (Y k).1.1 (Y k).1.2 (X k).2 (Y k).2
-  let L := fun j ↦ l (j - (x 0).1)
-  let P := fun j ↦ r (j - (x 0).1)
-  let d := (y 0).1 - (x 0).1
-  refine ⟨changeCoords d L P, changeCoords_aut R d L P (fun j ↦ compat _), ?_⟩
-  intro i hi
-  apply Prod.ext
+  choose a b hab left right using exists_boundary_arc R outgoing incoming hx
+  choose c e hce left' right' using exists_boundary_arc R outgoing incoming hy
+  choose l r compat hl hr using fun k ↦ trans _ _ _ _ (hab k) (hce k)
+  refine ⟨changeCoords ((y 0).1 - (x 0).1) (fun j ↦ l (j - (x 0).1)) fun j ↦ r (j - (x 0).1),
+    changeCoords_aut R _ _ _ fun j ↦ compat _, fun i hi ↦ ?_⟩
+  have hx' := arc_height R hx hi
+  refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · change (x i).1 + ((y 0).1 - (x 0).1) = (y i).1
-    rw [arc_height R hx hi, arc_height R hy hi]; omega
-  · apply Prod.ext
-    · change l ((x i).1 - (x 0).1) (x i).2.1 = (y i).2.1
-      rw [arc_height R hx hi, add_sub_cancel_left]
-      simpa only [X, Y, boundary_left] using left (i : ℤ)
-    · change r ((x i).1 - 1 - (x 0).1) (x i).2.2 = (y i).2.2
-      have eq : (x i).1 - 1 - (x 0).1 = (i : ℤ) - 1 := by rw [arc_height R hx hi]; omega
-      rw [eq]
-      simpa only [X, Y, boundary_right R outgoing incoming _ _ hi] using right ((i : ℤ) - 1)
+    rw [hx', arc_height R hy hi]; omega
+  · change l ((x i).1 - (x 0).1) (x i).2.1 = (y i).2.1
+    rw [← left ((x i).1 - (x 0).1) i hi (by omega), hl, left' _ i hi (by omega)]
+  · change r ((x i).1 - 1 - (x 0).1) (x i).2.2 = (y i).2.2
+    rw [← right ((x i).1 - 1 - (x 0).1) i hi (by omega), hr, right' _ i hi (by omega)]
 
 /-! ## Components outside finite sets -/
 
 open SimpleGraph
 
 private abbrev underlying := SimpleGraph.fromRel (layerDigraph R).Adj
-private abbrev axis (a : A) (b : B) (z : ℤ) : ℤ × A × B := (z, a, b)
 
 private theorem undirected_step {u v : ℤ × A × B} (h : (layerDigraph R).Adj u v) :
     (underlying R).Adj u v := by
   apply (SimpleGraph.fromRel_adj _ _ _).mpr
   refine ⟨?_, Or.inl h⟩; intro e; have h₁ := h.1; rw [e] at h₁; omega
 
-private theorem axis_between {a : A} {b : B} (hab : R a b) (K : Set (ℤ × A × B))
-    {z t : ℤ} (le : z ≤ t) (clear : ∀ j, z ≤ j → j ≤ t → axis a b j ∉ K) :
-    (underlying R).componentComplMk (clear z le_rfl le) =
-      (underlying R).componentComplMk (clear t le le_rfl) := by
-  have progress (n : ℕ) (hn : z + n ≤ t) : (underlying R).componentComplMk (clear z le_rfl le) =
-      (underlying R).componentComplMk (clear (z + n) (by omega) hn) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      apply (ih (by omega)).trans
-      apply SimpleGraph.componentComplMk_eq_of_adj
-      exact undirected_step R ⟨by dsimp; omega, hab⟩
+/-- Suppose every left template vertex has an outgoing arc and every right one an incoming arc.
+Let `I` be an order-connected set of levels, all of whose vertices avoid `K`, such that each
+`i ∈ I` has `i + 2 ∈ I` or `i - 2 ∈ I`. Then any two vertices with levels in `I` lie in the same
+component of the complement of `K`. -/
+private theorem component_eq (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
+    (K : Set (ℤ × A × B)) (I : Set ℤ) (conv : I.OrdConnected)
+    (room : ∀ i ∈ I, i + 2 ∈ I ∨ i - 2 ∈ I) (clear : ∀ w : ℤ × A × B, w.1 ∈ I → w ∉ K)
+    {u v : ℤ × A × B} (hu : u.1 ∈ I) (hv : v.1 ∈ I) :
+    (underlying R).componentComplMk (clear u hu) =
+      (underlying R).componentComplMk (clear v hv) := by
+  have two_steps {p q : ℤ × A × B} (h : q.1 = p.1 + 2) (hp : p.1 ∈ I) (hq : q.1 ∈ I) :
+      (underlying R).componentComplMk (clear p hp) =
+        (underlying R).componentComplMk (clear q hq) := by
+    obtain ⟨d, hd⟩ := outgoing p.2.1; obtain ⟨c, hc⟩ := incoming q.2.2
+    have hw := clear (p.1 + 1, c, d) (conv.out hp hq ⟨by dsimp; omega, by dsimp; omega⟩)
+    exact ((underlying R).componentComplMk_eq_of_adj _ hw (undirected_step R ⟨rfl, hd⟩)).trans
+      ((underlying R).componentComplMk_eq_of_adj hw _ (undirected_step R ⟨by dsimp; omega, hc⟩))
+  wlog le : u.1 ≤ v.1 generalizing u v
+  · exact (this hv hu (by omega)).symm
   obtain ⟨n, hn⟩ := Int.le.dest le
-  subst t; exact progress n le_rfl
-
-private theorem two_steps (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    (K : Set (ℤ × A × B)) (u v : ℤ × A × B) (h : v.1 = u.1 + 2)
-    (hu : u ∉ K) (hv : v ∉ K) (clear : ∀ w : ℤ × A × B, w.1 = u.1 + 1 → w ∉ K) :
-    (underlying R).componentComplMk hu = (underlying R).componentComplMk hv := by
-  obtain ⟨d, hd⟩ := outgoing u.2.1; obtain ⟨c, hc⟩ := incoming v.2.2
-  let w : ℤ × A × B := (u.1 + 1, c, d)
-  have hw := clear w rfl
-  exact ((underlying R).componentComplMk_eq_of_adj hu hw (undirected_step R ⟨rfl, hd⟩)).trans
-    ((underlying R).componentComplMk_eq_of_adj hw hv (undirected_step R ⟨by dsimp [w]; omega, hc⟩))
-
-private theorem high_component (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {a : A} {b : B} (hab : R a b) (K : Set (ℤ × A × B)) (t : ℤ)
-    (clear : ∀ w : ℤ × A × B, t ≤ w.1 → w ∉ K) (v : ℤ × A × B) (hv : t ≤ v.1) :
-    (underlying R).componentComplMk (clear v hv) =
-      (underlying R).componentComplMk (clear (axis a b t) le_rfl) := by
-  let w := axis a b (v.1 + 2)
-  have far : t ≤ w.1 := by dsimp [w]; omega
-  apply (two_steps R outgoing incoming K v w rfl (clear v hv) (clear w far)
-    (fun u hu ↦ clear u (by omega))).trans
-  exact (axis_between R hab K far (fun z hz _ ↦ clear _ hz)).symm
-
-private theorem low_component (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {a : A} {b : B} (hab : R a b) (K : Set (ℤ × A × B)) (t : ℤ)
-    (clear : ∀ w : ℤ × A × B, w.1 ≤ t → w ∉ K) (v : ℤ × A × B) (hv : v.1 ≤ t) :
-    (underlying R).componentComplMk (clear v hv) =
-      (underlying R).componentComplMk (clear (axis a b t) le_rfl) := by
-  let w := axis a b (v.1 - 2)
-  have far : w.1 ≤ t := by dsimp [w]; omega
-  apply (two_steps R outgoing incoming K w v (by dsimp [w]; omega) (clear w far) (clear v hv)
-    (fun u hu ↦ clear u (by dsimp [w] at hu; omega))).symm.trans
-  exact axis_between R hab K far (fun z _ hz ↦ clear _ hz)
+  induction n generalizing v with
+  | zero =>
+    rcases room _ hu with h | h
+    · exact (two_steps (q := (u.1 + 2, u.2)) rfl hu h).trans
+        (two_steps (by dsimp; omega) hv h).symm
+    · exact (two_steps (p := (u.1 - 2, u.2)) (by dsimp; omega) h hu).symm.trans
+        (two_steps (by dsimp; omega) h hv)
+  | succ n ih =>
+    obtain ⟨a, ha⟩ := incoming v.2.2
+    have hw : v.1 - 1 ∈ I := conv.out hu hv ⟨by omega, by omega⟩
+    exact (ih (v := (v.1 - 1, a, v.2.2)) hw (by dsimp; omega) (by dsimp; omega)).trans
+      ((underlying R).componentComplMk_eq_of_adj _ _ (undirected_step R ⟨by dsimp; omega, ha⟩))
 
 private theorem connected_lift [Nonempty A] (outgoing : ∀ a, ∃ b, R a b)
     (incoming : ∀ b, ∃ a, R a b) : (underlying R).Connected := by
-  obtain ⟨a⟩ := ‹Nonempty A›; obtain ⟨b, hab⟩ := outgoing a
-  let _ : Nonempty (ℤ × A × B) := ⟨axis a b 0⟩
+  obtain ⟨a⟩ := ‹Nonempty A›; obtain ⟨b, _⟩ := outgoing a
+  let _ : Nonempty (ℤ × A × B) := ⟨(0, a, b)⟩
   constructor; intro u v
-  let K : Set (ℤ × A × B) := ∅
-  let t := min u.1 v.1
-  have clear : ∀ w : ℤ × A × B, t ≤ w.1 → w ∉ K := fun _ _ ↦ Set.notMem_empty _
-  have eq := (high_component R outgoing incoming hab K t clear u (min_le_left ..)).trans
-    (high_component R outgoing incoming hab K t clear v (min_le_right ..)).symm
+  have eq := component_eq R outgoing incoming ∅ Set.univ Set.ordConnected_univ
+    (fun _ _ ↦ Or.inl trivial) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ u.1) (Set.mem_univ v.1)
   exact (SimpleGraph.ConnectedComponent.eq.mp eq).map
-    (SimpleGraph.Embedding.induce (G := underlying R) Kᶜ).toHom
+    (SimpleGraph.Embedding.induce (G := underlying R) ∅ᶜ).toHom
 
 private def radius (K : Finset (ℤ × A × B)) : ℕ := K.sup fun w ↦ w.1.natAbs
 
-private theorem bounded {K : Finset (ℤ × A × B)} {w : ℤ × A × B} (h : w ∈ K) :
-    -(radius K : ℤ) ≤ w.1 ∧ w.1 ≤ radius K := by
-  have le : w.1.natAbs ≤ radius K := Finset.le_sup (f := fun (w : ℤ × A × B) ↦ w.1.natAbs) h
-  have lt : (w.1.natAbs : ℤ) ≤ radius K := by exact_mod_cast le
-  have pos := (Int.le_natAbs (a := w.1)).trans lt
-  have neg := Int.le_natAbs (a := -w.1)
-  rw [Int.natAbs_neg] at neg; omega
+/-- A vertex whose level exceeds the radius of `K` in absolute value does not lie in `K`. -/
+private theorem clear_of_radius (K : Finset (ℤ × A × B)) (w : ℤ × A × B)
+    (h : radius K < w.1.natAbs) : w ∉ (K : Set (ℤ × A × B)) :=
+  fun hw ↦ (Finset.le_sup (f := fun w : ℤ × A × B ↦ w.1.natAbs) hw).not_gt h
 
-private theorem above_clear (K : Finset (ℤ × A × B)) (w : ℤ × A × B)
-    (h : (radius K : ℤ) + 1 ≤ w.1) : w ∉ (K : Set (ℤ × A × B)) := by
-  intro hw; have := (bounded hw).2; omega
+/-- Suppose every left template vertex has an outgoing arc and every right one an incoming arc.
+Two vertices whose levels exceed the radius of `K` in absolute value, and are both positive or
+both not positive, lie in the same component of the complement of `K`. -/
+private theorem tail_eq (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
+    (K : Finset (ℤ × A × B)) {u v : ℤ × A × B} (hu : radius K < u.1.natAbs)
+    (hv : radius K < v.1.natAbs) (side : 0 < v.1 ↔ 0 < u.1) :
+    (underlying R).componentComplMk (clear_of_radius K u hu) =
+      (underlying R).componentComplMk (clear_of_radius K v hv) :=
+  component_eq R outgoing incoming K {i | radius K < i.natAbs ∧ (0 < i ↔ 0 < u.1)}
+    ⟨fun _ _ _ _ _ _ ↦ by simp_all only [Set.mem_ofPred_eq, Set.mem_Icc]; omega⟩
+    (fun _ _ ↦ by simp_all only [Set.mem_ofPred_eq]; omega)
+    (fun w hw ↦ clear_of_radius K w hw.1) ⟨hu, Iff.rfl⟩ ⟨hv, side⟩
 
-private theorem below_clear (K : Finset (ℤ × A × B)) (w : ℤ × A × B)
-    (h : w.1 ≤ -(radius K : ℤ) - 1) : w ∉ (K : Set (ℤ × A × B)) := by
-  intro hw; have := (bounded hw).1; omega
+/-- The vertex with coordinates `a` and `b` at level `n + 1` if `d` is true, else `-n - 1`. -/
+private def tailVertex (a : A) (b : B) (d : Bool) (n : ℕ) : ℤ × A × B :=
+  (if d then n + 1 else -n - 1, a, b)
 
-private def tailComponent (a : A) (b : B) (d : Bool) (K : Finset (ℤ × A × B)) :
-    (underlying R).ComponentCompl K :=
-  if d then (underlying R).componentComplMk
-    (above_clear K (axis a b ((radius K : ℤ) + 1)) le_rfl)
-  else (underlying R).componentComplMk
-    (below_clear K (axis a b (-(radius K : ℤ) - 1)) le_rfl)
+/-- The level of `tailVertex a b d n` exceeds `n` in absolute value and is positive exactly
+when `d` is true. -/
+private theorem tailVertex_spec (a : A) (b : B) (d : Bool) (n : ℕ) :
+    n < (tailVertex a b d n).1.natAbs ∧ (0 < (tailVertex a b d n).1 ↔ d = true) := by
+  cases d <;> simp [tailVertex] <;> omega
 
-private theorem tail_hom {a : A} {b : B} (hab : R a b) (d : Bool) {K L : Finset (ℤ × A × B)}
-    (incl : K ⊆ L) : (tailComponent R a b d L).hom (by exact incl : (K : Set _) ⊆ L) =
-      tailComponent R a b d K := by
-  have mono : radius K ≤ radius L := Finset.sup_mono incl
-  cases d with
-  | false =>
-    simp only [tailComponent, Bool.false_eq_true, ite_false]
-    exact axis_between R hab _ (by omega) (fun j _ hj ↦ below_clear K _ hj)
-  | true =>
-    simp only [tailComponent, ite_true]
-    exact (axis_between R hab _ (by omega) (fun j hj _ ↦ above_clear K _ hj)).symm
-
-private def tailEnd {a : A} {b : B} (hab : R a b) (d : Bool) : (underlying R).end :=
-  ⟨fun K ↦ tailComponent R a b d K.unop, fun h ↦ tail_hom R hab d (CategoryTheory.le_of_op_hom h)⟩
+/-- Suppose every left template vertex has an outgoing arc and every right one an incoming arc.
+This is the end that assigns to each finite `K` the component of `tailVertex a b d (radius K)`. -/
+private def tailEnd (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b) (a : A) (b : B)
+    (d : Bool) : (underlying R).end :=
+  ⟨fun K ↦ (underlying R).componentComplMk
+      (clear_of_radius K.unop _ (tailVertex_spec a b d (radius K.unop)).1), fun {_ K} h ↦
+    tail_eq R outgoing incoming K.unop
+      ((Finset.sup_mono (CategoryTheory.le_of_op_hom h)).trans_lt (tailVertex_spec a b d _).1)
+      (tailVertex_spec a b d _).1
+      ((tailVertex_spec a b d _).2.trans (tailVertex_spec a b d _).2.symm)⟩
 
 section Bands
 
@@ -247,8 +219,8 @@ variable [Fintype A] [Fintype B]
 private def band (r : ℕ) : Finset (ℤ × A × B) :=
   (Finset.Icc (-(r : ℤ)) (r : ℤ)) ×ˢ (Finset.univ : Finset (A × B))
 
-private theorem mem_band {v : ℤ × A × B} {r : ℕ} : v ∈ band (A := A) (B := B) r ↔
-    -(r : ℤ) ≤ v.1 ∧ v.1 ≤ r := by simp [band]
+private theorem mem_band {v : ℤ × A × B} {r : ℕ} :
+    v ∈ band (A := A) (B := B) r ↔ v.1.natAbs ≤ r := by simp [band]; omega
 
 private theorem not_in_zero {v : ℤ × A × B}
     (h : v ∉ (↑(band (A := A) (B := B) 0) : Set (ℤ × A × B))) :
@@ -263,25 +235,16 @@ private def positiveSide : (underlying R).ComponentCompl (band (A := A) (B := B)
     · have step := edge.1; exact decide_eq_decide.mpr (by omega)
     · have step := edge.1; exact decide_eq_decide.mpr (by omega))
 
-private theorem tail_side {a : A} {b : B} (hab : R a b) (d : Bool) :
-    positiveSide R ((tailEnd R hab d).1 (Opposite.op (band 0))) = d := by
-  cases d with
-  | false =>
-    change decide (0 < -(radius (band (A := A) (B := B) 0) : ℤ) - 1) = false
-    simp only [decide_eq_false_iff_not]; omega
-  | true =>
-    change decide (0 < (radius (band (A := A) (B := B) 0) : ℤ) + 1) = true
-    apply decide_eq_true; omega
-
 -- Test an end on a band containing both K and the zero layer. Its representative there
 -- determines a single direction, and compatibility carries that choice back to both cuts.
 private theorem section_value (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b, ∃ a, R a b)
-    {a : A} {b : B} (hab : R a b) (e : (underlying R).end) (K : Finset (ℤ × A × B)) :
-    e.1 (Opposite.op K) = tailComponent R a b (positiveSide R (e.1 (Opposite.op (band 0)))) K := by
+    (a : A) (b : B) (e : (underlying R).end) (K : Finset (ℤ × A × B)) :
+    (tailEnd R outgoing incoming a b (positiveSide R (e.1 (Opposite.op (band 0))))).1
+      (Opposite.op K) = e.1 (Opposite.op K) := by
   let C := band (A := A) (B := B) (radius K)
-  have sub : K ⊆ C := fun _ h ↦ mem_band.mpr (bounded h)
-  have sub₀ : band 0 ⊆ C := by
-    intro v h; obtain ⟨h₁, h₂⟩ := mem_band.mp h; exact mem_band.mpr ⟨by omega, by omega⟩
+  have sub : K ⊆ C := fun _ h ↦
+    mem_band.mpr (Finset.le_sup (f := fun w : ℤ × A × B ↦ w.1.natAbs) h)
+  have sub₀ : band 0 ⊆ C := fun _ h ↦ mem_band.mpr ((mem_band.mp h).trans (Nat.zero_le _))
   obtain ⟨v, out, rep⟩ := (e.1 (Opposite.op C)).exists_eq_mk
   have image {T : Finset (ℤ × A × B)} (h : T ⊆ C) : e.1 (Opposite.op T) =
       (underlying R).componentComplMk (Set.notMem_subset (show (T : Set _) ⊆ C from h) out) :=
@@ -289,12 +252,9 @@ private theorem section_value (outgoing : ∀ a, ∃ b, R a b) (incoming : ∀ b
   have sign : positiveSide R (e.1 (Opposite.op (band 0))) = decide (0 < v.1) := by
     rw [image sub₀]; rfl
   rw [image sub, sign]
-  have sides : ¬ (-(radius K : ℤ) ≤ v.1 ∧ v.1 ≤ radius K) := fun mem ↦ out (mem_band.mpr mem)
-  by_cases pos : 0 < v.1
-  · simp only [decide_eq_true pos, tailComponent, ite_true]
-    exact high_component R outgoing incoming hab K _ (above_clear K) v (by omega)
-  · simp only [decide_eq_false pos, tailComponent, Bool.false_eq_true, ite_false]
-    exact low_component R outgoing incoming hab K _ (below_clear K) v (by omega)
+  exact tail_eq R outgoing incoming K (tailVertex_spec a b _ _).1
+    (not_le.mp fun mem ↦ out (mem_band.mpr mem))
+    ((tailVertex_spec a b _ _).2.trans decide_eq_true_iff).symm
 
 end Bands
 
@@ -313,16 +273,16 @@ theorem layerDigraph_connected_two_ends [Finite A] [Finite B] [Nonempty A]
       (SimpleGraph.fromRel (layerDigraph R).Adj).end.ncard = 2 := by
   let _ := Fintype.ofFinite A
   let _ := Fintype.ofFinite B
-  obtain ⟨a⟩ := ‹Nonempty A›; obtain ⟨b, hab⟩ := outgoing a
+  obtain ⟨a⟩ := ‹Nonempty A›; obtain ⟨b, _⟩ := outgoing a
   let _ : Nonempty A := ⟨a⟩
   refine ⟨connected_lift R outgoing incoming, ?_⟩
   let equiv : (underlying R).end ≃ Bool :=
     { toFun := fun e ↦ positiveSide R (e.1 (Opposite.op (band 0)))
-      invFun := tailEnd R hab
-      right_inv := tail_side R hab
-      left_inv := by
-        intro e; apply Subtype.ext; funext K
-        exact (section_value R outgoing incoming hab e K.unop).symm }
+      invFun := tailEnd R outgoing incoming a b
+      right_inv := fun d ↦ Bool.eq_iff_iff.mpr
+        (decide_eq_true_iff.trans (tailVertex_spec a b d _).2)
+      left_inv := fun e ↦ Subtype.ext (funext fun K ↦
+        section_value R outgoing incoming a b e K.unop) }
   exact (Nat.card_congr equiv).trans (by simp)
 
 /-- **Three corners in a tile force the fourth exactly when they do in the template.**
