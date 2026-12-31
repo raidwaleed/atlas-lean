@@ -190,9 +190,7 @@ theorem grad_add {d : ℕ} (f g : EuclideanSpace ℝ (Fin d) → ℝ)
     ∇ (fun y => f y + g y) x = ∇ f x + ∇ g x := by
   apply ext_inner_right ℝ
   intro v
-  have hfg : fderiv ℝ (fun y => f y + g y) x = fderiv ℝ f x + fderiv ℝ g x :=
-    fderiv_add hf hg
-  rw [inner_gradient_left, hfg, add_apply, inner_add_left, ← inner_gradient_left,
+  rw [inner_gradient_left, fderiv_fun_add hf hg, add_apply, inner_add_left, ← inner_gradient_left,
     ← inner_gradient_left]
 
 /-- **Adjoint method by augmented-state backpropagation.** Finite-horizon adjoint method by
@@ -216,52 +214,19 @@ theorem aug_gradient_eq_backward {d : ℕ}
     ∇ (fun y => augFinalLoss ellN (augForward M ell n (augLift b y))) x =
       augBackward M ell ellN n x + ∇ b x := by
   induction n generalizing ellN with
-  | zero =>
-      have hJ : (fun y => augFinalLoss ellN (augForward M ell 0 (augLift b y)))
-          = (fun y => b y + ellN y) := rfl
-      have hB : augBackward M ell ellN 0 x = ∇ ellN x := rfl
-      have hellN0 : DifferentiableAt ℝ ellN x := hellN
-      have hAdd := grad_add b ellN x hb hellN0
-      rw [hJ, hB, hAdd, add_comm]
+  | zero => exact (grad_add b ellN x hb hellN).trans (add_comm _ _)
   | succ n ih =>
-      have hMn : DifferentiableAt ℝ (M n) (augTraj M x n) := hM n (by omega)
-      have helln : DifferentiableAt ℝ (ell n) (augTraj M x n) := hell n (by omega)
-      have hM' : ∀ k < n, DifferentiableAt ℝ (M k) (augTraj M x k) :=
-        fun k hk => hM k (by omega)
-      have hell' : ∀ k < n, DifferentiableAt ℝ (ell k) (augTraj M x k) :=
-        fun k hk => hell k (by omega)
-      have htraj : augTraj M x (n + 1) = M n (augTraj M x n) := rfl
-      have hellN_at : DifferentiableAt ℝ ellN (M n (augTraj M x n)) := hellN
-      have hcomp : DifferentiableAt ℝ (fun z => ellN (M n z)) (augTraj M x n) :=
-        hellN_at.comp (augTraj M x n) hMn
-      have hellN' : DifferentiableAt ℝ (fun z => ell n z + ellN (M n z))
-          (augTraj M x n) :=
-        helln.add hcomp
-      have ih' := ih (fun z => ell n z + ellN (M n z)) hM' hell' hellN'
-      have hfun : (fun y => augFinalLoss ellN (augForward M ell (n + 1) (augLift b y)))
-          = (fun y => augFinalLoss (fun z => ell n z + ellN (M n z))
-              (augForward M ell n (augLift b y))) := by
-        funext y
-        simp only [augForward, Function.comp_apply, augLayer, augFinalLoss]
-        ring
-      rw [hfun, ih']
-      congr 1
-      have h1 := grad_add (ell n) (fun z => ellN (M n z)) (augTraj M x n)
-        helln hcomp
-      have h2 := MetaMathlibExt.gradient_comp hellN_at hMn
-      simp only [Function.comp_def] at h2
-      rw [h2] at h1
-      have hgrad : ∇ (fun z => ell n z + ellN (M n z)) (augTraj M x n)
-          = ∇ (ell n) (augTraj M x n)
-            + (fderiv ℝ (M n) (augTraj M x n)).adjoint
-              (∇ ellN (M n (augTraj M x n))) := h1
-      have hcot : (∇ (fun z => ell n z + ellN (M n z)) (augTraj M x n), 1)
-          = augBackStep (M n) (ell n) (augTraj M x n)
-            (∇ ellN (augTraj M x (n + 1)), 1) := by
-        simp only [augBackStep]
-        rw [hgrad, htraj]
-        congr 1
-        rw [one_smul, add_comm]
-      simp only [augBackward, augBack, hcot]
+      have hN : DifferentiableAt ℝ ellN (M n (augTraj M x n)) := hellN
+      have hc := hN.comp (augTraj M x n) (hM n n.lt_succ_self)
+      have hgrad := grad_add (ell n) _ _ (hell n n.lt_succ_self) hc
+      rw [MetaMathlibExt.gradient_comp hN (hM n n.lt_succ_self), add_comm] at hgrad
+      have hfun (y) : augFinalLoss ellN (augForward M ell (n + 1) (augLift b y)) =
+          augFinalLoss (fun z => ell n z + ellN (M n z)) (augForward M ell n (augLift b y)) :=
+        add_assoc _ _ _
+      simp only [hfun]
+      rw [ih (fun z => ell n z + ellN (M n z)) (fun k hk => hM k (hk.trans n.lt_succ_self))
+        (fun k hk => hell k (hk.trans n.lt_succ_self)) ((hell n n.lt_succ_self).add hc)]
+      simp only [augBackward, augBack, augBackStep, one_smul, augTraj]
+      exact congrArg (fun v => (augBack M ell n x (v, 1)).1 + ∇ b x) hgrad
 
 end Cslib.MachineLearning.AugmentedAdjoint
