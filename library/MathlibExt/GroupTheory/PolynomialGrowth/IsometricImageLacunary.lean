@@ -54,28 +54,18 @@ generator from a fixed finite generating set. -/
 private theorem exists_commutator_notMem (S : Finset Γ) (hS : closure (S : Set Γ) = ⊤) (x : Γ)
     (hx : ∀ k, x ∉ upperCentralSeries Γ k) :
     ∃ s ∈ S, ∀ k, x * s * x⁻¹ * s⁻¹ ∉ upperCentralSeries Γ k := by
-  by_contra hcon
-  push Not at hcon
+  by_contra! hcon
   choose! K hK using hcon
   set M := S.sup K
-  apply hx (M + 1)
-  rw [mem_upperCentralSeries_succ_iff]
-  intro y
-  change x * y * x⁻¹ * y⁻¹ ∈ upperCentralSeries Γ M
-  have hN : (upperCentralSeries Γ M).Normal := inferInstance
-  have hy : y ∈ closure (S : Set Γ) := hS ▸ mem_top y
-  induction hy using Subgroup.closure_induction with
-  | mem s hs => exact upperCentralSeries_mono (G := Γ) (Finset.le_sup (f := K) hs) (hK s hs)
-  | one => simp [one_mem]
-  | mul a b _ _ ha hb =>
-    have e : x * (a * b) * x⁻¹ * (a * b)⁻¹ =
-        (x * a * x⁻¹ * a⁻¹) * (a * (x * b * x⁻¹ * b⁻¹) * a⁻¹) := by group
-    rw [e]
-    exact mul_mem ha (hN.conj_mem _ hb a)
-  | inv a _ ha =>
-    have e : x * a⁻¹ * x⁻¹ * a⁻¹⁻¹ = a⁻¹ * (x * a * x⁻¹ * a⁻¹)⁻¹ * a⁻¹⁻¹ := by group
-    rw [e]
-    exact hN.conj_mem _ (inv_mem ha) a⁻¹
+  -- modulo the `M`-th term of the series, `x` commutes with the generators, hence is central
+  have hiff (y : Γ) : x * y * x⁻¹ * y⁻¹ ∈ upperCentralSeries Γ M ↔
+      y ∈ (centralizer {(x : Γ ⧸ upperCentralSeries Γ M)}).comap (QuotientGroup.mk' _) := by
+    rw [mem_comap, mem_centralizer_singleton_iff, Commute.symm_iff,
+      ← commutatorElement_eq_one_iff_commute, ← QuotientGroup.eq_one_iff]
+    rfl
+  refine hx (M + 1) ((mem_upperCentralSeries_succ_iff).2 fun y => (hiff y).2 ?_)
+  refine (closure_le _).2 (fun s hs => (hiff s).1 ?_) (hS ▸ mem_top y)
+  exact upperCentralSeries_mono (G := Γ) (Finset.le_sup (f := K) hs) (hK s hs)
 
 /-- If every generator from a fixed finite generating set lies in some term of the upper central
 series, the group is nilpotent. -/
@@ -97,21 +87,14 @@ private def lacProd (h : ℕ → Γ) (i : ℕ → ℕ) : ℕ → ℕ → Γ
 private theorem lacProd_succ (h : ℕ → Γ) (i : ℕ → ℕ) (j n : ℕ) :
     lacProd h i j (n + 1) = h j ^ i j * lacProd h i (j + 1) n := rfl
 
-private theorem real_pow_le (δ : Γ → ℝ) (h1 : δ 1 = 0) (hmul : ∀ a b, δ (a * b) ≤ δ a + δ b)
-    (a : Γ) (n : ℕ) : δ (a ^ n) ≤ n * δ a := by
+private theorem apply_pow_le {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedAddMonoid R]
+    (δ : Γ → R) (h1 : δ 1 = 0) (hmul : ∀ a b, δ (a * b) ≤ δ a + δ b) (a : Γ) (n : ℕ) :
+    δ (a ^ n) ≤ n * δ a := by
   induction n with
   | zero => simp [h1]
   | succ n ih =>
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact (hmul _ _).trans (by linarith)
-
-private theorem nat_pow_le (ℓ : Γ → ℕ) (h1 : ℓ 1 = 0) (hmul : ∀ a b, ℓ (a * b) ≤ ℓ a + ℓ b)
-    (a : Γ) (n : ℕ) : ℓ (a ^ n) ≤ n * ℓ a := by
-  induction n with
-  | zero => simp [h1]
-  | succ n ih =>
-    rw [pow_succ, Nat.succ_mul]
-    exact (hmul _ _).trans (by omega)
+    exact (hmul _ _).trans (add_le_add ih le_rfl)
 
 private theorem displacement_lacProd_le (δ : Γ → ℝ) (h1 : δ 1 = 0) (hnn : ∀ a, 0 ≤ δ a)
     (hmul : ∀ a b, δ (a * b) ≤ δ a + δ b) (h : ℕ → Γ) (i : ℕ → ℕ) (N : ℕ)
@@ -119,23 +102,15 @@ private theorem displacement_lacProd_le (δ : Γ → ℝ) (h1 : δ 1 = 0) (hnn :
     ∀ n j, δ (lacProd h i j n) ≤ 2 * N * δ (h j) := by
   intro n
   induction n with
-  | zero =>
-    intro j
-    simp only [lacProd, h1]
-    exact mul_nonneg (by positivity) (hnn _)
+  | zero => exact fun j => h1.trans_le (mul_nonneg (by positivity) (hnn _))
   | succ n ih =>
     intro j
-    rw [lacProd_succ]
-    have h2 := real_pow_le δ h1 hmul (h j) (i j)
-    have h3 := ih (j + 1)
-    have h4 : (i j : ℝ) * δ (h j) ≤ N * δ (h j) :=
+    have hhead : (i j : ℝ) * δ (h j) ≤ N * δ (h j) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hi j) (hnn _)
-    have h5 := hhalf j
-    have h6 : (N : ℝ) * (2 * δ (h (j + 1))) ≤ N * δ (h j) :=
-      mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg N)
-    calc δ (h j ^ i j * lacProd h i (j + 1) n)
-        ≤ δ (h j ^ i j) + δ (lacProd h i (j + 1) n) := hmul _ _
-      _ ≤ 2 * N * δ (h j) := by linarith
+    have htail : (N : ℝ) * (2 * δ (h (j + 1))) ≤ N * δ (h j) :=
+      mul_le_mul_of_nonneg_left (hhalf j) (Nat.cast_nonneg N)
+    refine (hmul (h j ^ i j) (lacProd h i (j + 1) n)).trans ?_
+    linarith [apply_pow_le δ h1 hmul (h j) (i j), ih (j + 1)]
 
 private theorem length_lacProd_le (ℓ : Γ → ℕ) (h1 : ℓ 1 = 0)
     (hmul : ∀ a b, ℓ (a * b) ≤ ℓ a + ℓ b) (h : ℕ → Γ) (i : ℕ → ℕ) (N L : ℕ)
@@ -146,27 +121,16 @@ private theorem length_lacProd_le (ℓ : Γ → ℕ) (h1 : ℓ 1 = 0)
   | zero => intro j; simp [lacProd, h1]
   | succ n ih =>
     intro j
-    rw [lacProd_succ]
-    have e : j + 1 + n = j + (n + 1) := by ring
     have h4 : 4 ^ j ≤ 4 ^ (j + (n + 1)) := Nat.pow_le_pow_right (by norm_num) (by omega)
     calc ℓ (h j ^ i j * lacProd h i (j + 1) n)
         ≤ ℓ (h j ^ i j) + ℓ (lacProd h i (j + 1) n) := hmul _ _
       _ ≤ i j * ℓ (h j) + n * N * L * 4 ^ (j + 1 + n) :=
-          add_le_add (nat_pow_le ℓ h1 hmul _ _) (ih (j + 1))
-      _ ≤ N * (L * 4 ^ j) + n * N * L * 4 ^ (j + 1 + n) := by
-          gcongr
-          exacts [hi j, hh j]
+          add_le_add (apply_pow_le ℓ h1 hmul _ _) (ih (j + 1))
       _ ≤ N * (L * 4 ^ (j + (n + 1))) + n * N * L * 4 ^ (j + (n + 1)) := by
-          rw [e]; gcongr
+          rw [show j + 1 + n = j + (n + 1) by ring]
+          gcongr
+          exacts [hi j, (hh j).trans (Nat.mul_le_mul_left L h4)]
       _ = (n + 1) * N * L * 4 ^ (j + (n + 1)) := by ring
-
-omit [Group Γ] in
-private theorem half_of_ratio (δ : Γ → ℝ) (hnn : ∀ a, 0 ≤ δ a) (h : ℕ → Γ) (N : ℕ)
-    (hN : 1 ≤ N) (hratio : ∀ j, 16 * N * δ (h (j + 1)) ≤ δ (h j)) :
-    ∀ j, 2 * δ (h (j + 1)) ≤ δ (h j) := by
-  intro j
-  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  nlinarith [hratio j, hnn (h (j + 1))]
 
 section Lacunary
 
@@ -179,31 +143,24 @@ include h1 hnn hmul hinv hesc hN hpos hsmall hratio
 
 
 private theorem lacProd_ne (i i' : ℕ → ℕ) (hi : ∀ k, i k ≤ N) (hi' : ∀ k, i' k ≤ N)
-    (n j a c : ℕ) (hc1 : 1 ≤ c) (hcN : c ≤ N) :
-    h j ^ a * lacProd h i (j + 1) n ≠ h j ^ (a + c) * lacProd h i' (j + 1) n := by
+    (n j : ℕ) (hlt : i j < i' j) : lacProd h i j (n + 1) ≠ lacProd h i' j (n + 1) := by
   intro heq
-  rw [pow_add, mul_assoc] at heq
-  have heq' := mul_left_cancel heq
-  have hc : h j ^ c = lacProd h i (j + 1) n * (lacProd h i' (j + 1) n)⁻¹ :=
-    (mul_inv_eq_of_eq_mul heq').symm
-  have hhalf := half_of_ratio δ hnn h N hN hratio
+  obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_lt hlt
+  rw [lacProd_succ, lacProd_succ, hc, add_assoc, pow_add, mul_assoc] at heq
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hhalf (j : ℕ) : 2 * δ (h (j + 1)) ≤ δ (h j) := by nlinarith [hratio j, hnn (h (j + 1))]
   have hT := displacement_lacProd_le δ h1 hnn hmul h i N hi hhalf n (j + 1)
   have hT' := displacement_lacProd_le δ h1 hnn hmul h i' N hi' hhalf n (j + 1)
-  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hc' : (1 : ℝ) ≤ c := by exact_mod_cast hc1
-  have hcN' : (c : ℝ) ≤ N := by exact_mod_cast hcN
+  have hc' : (1 : ℝ) ≤ (c + 1 : ℕ) := by simp
+  have hcN' : ((c + 1 : ℕ) : ℝ) ≤ N := by have := hi' j; exact_mod_cast (by omega : c + 1 ≤ N)
   have hδ0 := hpos j
-  have hcδ : (c : ℝ) * δ (h j) ≤ 1 := by
-    have := hsmall j
-    nlinarith
-  have hlow := hesc (h j) c hcδ
-  have hup : δ (h j ^ c) ≤ 4 * N * δ (h (j + 1)) := by
-    rw [hc]
+  have hlow := hesc (h j) (c + 1) (by nlinarith [hsmall j])
+  have hup : δ (h j ^ (c + 1)) ≤ 4 * N * δ (h (j + 1)) := by
+    rw [← mul_inv_eq_of_eq_mul (mul_left_cancel heq)]
     refine (hmul _ _).trans ?_
     rw [hinv]
     linarith
-  have hr := hratio j
-  nlinarith
+  nlinarith [hratio j]
 
 private theorem lacProd_injective (i i' : ℕ → ℕ) (hi : ∀ k, i k ≤ N) (hi' : ∀ k, i' k ≤ N) :
     ∀ n j, lacProd h i j n = lacProd h i' j n → ∀ k, j ≤ k → k < j + n → i k = i' k := by
@@ -212,19 +169,13 @@ private theorem lacProd_injective (i i' : ℕ → ℕ) (hi : ∀ k, i k ≤ N) (
   | zero => intro j _ k hjk hk; omega
   | succ n ih =>
     intro j heq k hjk hk
-    rw [lacProd_succ, lacProd_succ] at heq
-    rcases lt_trichotomy (i j) (i' j) with hlt | hij | hgt
-    · obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_lt hlt
-      exact absurd (hc ▸ heq) (lacProd_ne δ h1 hnn hmul hinv hesc h N hN hpos hsmall hratio
-        i i' hi hi' n j (i j) (c + 1) (by omega) (by have := hi' j; omega))
-    · rw [hij] at heq
-      have heq' := mul_left_cancel heq
-      rcases Nat.eq_or_lt_of_le hjk with rfl | hjk'
-      · exact hij
-      · exact ih (j + 1) heq' k hjk' (by omega)
-    · obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_lt hgt
-      exact absurd (hc ▸ heq.symm) (lacProd_ne δ h1 hnn hmul hinv hesc h N hN hpos hsmall hratio
-        i' i hi' hi n j (i' j) (c + 1) (by omega) (by have := hi j; omega))
+    have hne := lacProd_ne δ h1 hnn hmul hinv hesc h N hN hpos hsmall hratio
+    have hij : i j = i' j := le_antisymm (not_lt.mp fun hlt => hne i' i hi' hi n j hlt heq.symm)
+      (not_lt.mp fun hlt => hne i i' hi hi' n j hlt heq)
+    rw [lacProd_succ, lacProd_succ, hij] at heq
+    rcases Nat.eq_or_lt_of_le hjk with rfl | hjk'
+    · exact hij
+    · exact ih (j + 1) (mul_left_cancel heq) k hjk' (by omega)
 
 /-- Counting the lacunary products in a ball. -/
 private theorem pow_le_of_lacunary (ℓ : Γ → ℕ) (hℓ1 : ℓ 1 = 0)
@@ -277,18 +228,14 @@ theorem isNilpotent_of_lacunary (δ : Γ → ℝ) (hδ1 : δ 1 = 0) (hδnn : ∀
     (hSδ : ∀ s ∈ S, 32 * (4 ^ (d + 2) : ℝ) * δ s ≤ 1) : Group.IsNilpotent Γ := by
   by_contra hnil
   obtain ⟨s₀, hs₀S, hs₀⟩ : ∃ s ∈ S, ∀ k, s ∉ upperCentralSeries Γ k := by
-    by_contra h'
-    push Not at h'
+    by_contra! h'
     exact hnil (isNilpotent_of_forall_mem S hS h')
-  have hnext : ∀ x : {x : Γ // ∀ k, x ∉ upperCentralSeries Γ k},
-      ∃ s ∈ S, ∀ k, x.1 * s * x.1⁻¹ * s⁻¹ ∉ upperCentralSeries Γ k :=
-    fun x => exists_commutator_notMem S hS x.1 x.2
-  choose σ hσS hσ using hnext
+  choose σ hσS hσ using fun x : {x : Γ // ∀ k, x ∉ upperCentralSeries Γ k} =>
+    exists_commutator_notMem S hS x.1 x.2
   let seq : ℕ → {x : Γ // ∀ k, x ∉ upperCentralSeries Γ k} := fun n =>
     Nat.rec ⟨s₀, hs₀⟩ (fun _ x => ⟨x.1 * σ x * x.1⁻¹ * (σ x)⁻¹, hσ x⟩) n
-  have hseq : ∀ j, (seq (j + 1)).1 = (seq j).1 * σ (seq j) * (seq j).1⁻¹ * (σ (seq j))⁻¹ :=
-    fun _ => rfl
-  set h : ℕ → Γ := fun j => (seq j).1 with hh_def
+  set h : ℕ → Γ := fun j => (seq j).1
+  have hseq (j : ℕ) : h (j + 1) = h j * σ (seq j) * (h j)⁻¹ * (σ (seq j))⁻¹ := rfl
   set N : ℕ := 4 ^ (d + 2) with hN_def
   have hN : 1 ≤ N := Nat.one_le_pow _ _ (by norm_num)
   have hNr : ((N : ℕ) : ℝ) = (4 ^ (d + 2) : ℝ) := by simp [N]
@@ -302,16 +249,13 @@ theorem isNilpotent_of_lacunary (δ : Γ → ℝ) (hδ1 : δ 1 = 0) (hδnn : ∀
     have hs := hSδ _ (hσS (seq j))
     rw [← hNr] at hs
     have hc := hδcomm (h j) (σ (seq j))
-    have : h (j + 1) = h j * σ (seq j) * (h j)⁻¹ * (σ (seq j))⁻¹ := hseq j
-    rw [← this] at hc
+    rw [← hseq] at hc
     have hN' : (0 : ℝ) ≤ N := Nat.cast_nonneg N
     nlinarith [hδnn (h j), hδnn (σ (seq j))]
   have hsmall : ∀ j, 32 * N * δ (h j) ≤ 1 := by
     intro j
     induction j with
-    | zero =>
-      have := hSδ s₀ hs₀S
-      rwa [← hNr] at this
+    | zero => rw [hNr]; exact hSδ s₀ hs₀S
     | succ j ih =>
       have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
       nlinarith [hratio j, hδnn (h (j + 1))]
@@ -322,8 +266,7 @@ theorem isNilpotent_of_lacunary (δ : Γ → ℝ) (hδ1 : δ 1 = 0) (hδnn : ∀
     induction j with
     | zero => rw [pow_zero, mul_one]; exact hLs s₀ hs₀S
     | succ j ih =>
-      have : h (j + 1) = h j * σ (seq j) * (h j)⁻¹ * (σ (seq j))⁻¹ := hseq j
-      rw [this]
+      rw [hseq]
       have hσL := hLs _ (hσS (seq j))
       have h1 := hℓmul (h j * σ (seq j) * (h j)⁻¹) (σ (seq j))⁻¹
       have h2 := hℓmul (h j * σ (seq j)) (h j)⁻¹
