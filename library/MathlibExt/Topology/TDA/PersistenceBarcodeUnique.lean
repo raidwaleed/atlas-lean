@@ -55,64 +55,42 @@ variable {k : Type u} [Field k] {D : Type*} [Category D] {κ : Type u}
 private theorem iSup_range_eq_top (G : κ → D ⥤ ModuleCat.{u} k) (t : D) :
     ⨆ j, LinearMap.range ((Sigma.ι G j).app t).hom = ⊤ := by
   set N := ⨆ j, LinearMap.range ((Sigma.ι G j).app t).hom
-  let q : (∐ G).obj t ⟶ ModuleCat.of k ((∐ G).obj t ⧸ N) := ModuleCat.ofHom N.mkQ
-  have hq : (sigmaObjIso G t).inv ≫ q = 0 := by
+  have hN : ModuleCat.ofHom N.mkQ = 0 := by
+    rw [← cancel_epi (sigmaObjIso G t).inv, comp_zero]
     refine Sigma.hom_ext _ _ fun j => ?_
     rw [ι_comp_sigmaObjIso_inv_assoc, comp_zero]
     ext x
-    simpa [q] using Submodule.mem_iSup_of_mem j (LinearMap.mem_range_self _ x)
-  have hq' : q = 0 := by
-    rw [← Category.id_comp q, ← (sigmaObjIso G t).hom_inv_id, Category.assoc, hq, comp_zero]
-  rw [eq_top_iff]
-  intro x _
-  have := congrArg (fun φ => φ.hom x) hq'
-  simpa [q] using this
+    simpa using Submodule.mem_iSup_of_mem j (LinearMap.mem_range_self _ x)
+  rw [← N.ker_mkQ, LinearMap.ker_eq_top]
+  exact congrArg ModuleCat.Hom.hom hN
 
 /-- Let `G` be a family indexed by `κ` with decidable equality, of functors from a category `D`
 to modules over a field `k`. At `t : D`, projecting the inclusion of `z` from summand `j` back
 onto `j` gives `z`. -/
 private theorem π_app_ι_app_apply [DecidableEq κ] (G : κ → D ⥤ ModuleCat.{u} k) (t : D) (j : κ)
-    (z : (G j).obj t) : ((Sigma.π G j).app t).hom (((Sigma.ι G j).app t).hom z) = z := by
-  have := congrArg (fun φ => (φ.app t).hom z) (Sigma.ι_π_eq_id G j)
-  simpa only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply, NatTrans.id_app,
-    ModuleCat.hom_id, LinearMap.id_apply] using this
+    (z : (G j).obj t) : ((Sigma.π G j).app t).hom (((Sigma.ι G j).app t).hom z) = z :=
+  congrArg (fun φ => (φ.app t).hom z) (Sigma.ι_π_eq_id G j)
 
 /-- Let `G` be a family indexed by `κ` with decidable equality, of functors from a category `D`
 to modules over a field `k`. At `t : D`, projecting the inclusion of `z` from summand `j` onto
 summand `j'` gives zero when `j ≠ j'`. -/
 private theorem π_app_ι_app_apply_of_ne [DecidableEq κ] (G : κ → D ⥤ ModuleCat.{u} k) (t : D)
     {j j' : κ} (h : j ≠ j') (z : (G j).obj t) :
-    ((Sigma.π G j').app t).hom (((Sigma.ι G j).app t).hom z) = 0 := by
-  have := congrArg (fun φ => (φ.app t).hom z) (Sigma.ι_π_of_ne G h)
-  simpa only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply, NatTrans.app_zero,
-    ModuleCat.hom_zero, LinearMap.zero_apply] using this
+    ((Sigma.π G j').app t).hom (((Sigma.ι G j).app t).hom z) = 0 :=
+  congrArg (fun φ => (φ.app t).hom z) (Sigma.ι_π_of_ne G h)
 
 /-- Every vector of the fibre of a coproduct of persistence modules is the finite sum of its
 components along the summands. -/
 private theorem exists_finset_sum [DecidableEq κ] (G : κ → D ⥤ ModuleCat.{u} k) (t : D)
     (y : (∐ G).obj t) :
     ∃ F : Finset κ, ∑ j ∈ F, ((Sigma.ι G j).app t).hom (((Sigma.π G j).app t).hom y) = y := by
-  have hy : y ∈ ⨆ j, LinearMap.range ((Sigma.ι G j).app t).hom := by
-    rw [iSup_range_eq_top]; trivial
-  suffices h : ∃ F : Finset κ, ∀ F' : Finset κ, F ⊆ F' →
-      ∑ j ∈ F', ((Sigma.ι G j).app t).hom (((Sigma.π G j).app t).hom y) = y by
-    obtain ⟨F, hF⟩ := h
-    exact ⟨F, hF F subset_rfl⟩
-  refine Submodule.iSup_induction (motive := fun y => ∃ F : Finset κ, ∀ F' : Finset κ, F ⊆ F' →
-      ∑ j ∈ F', ((Sigma.ι G j).app t).hom (((Sigma.π G j).app t).hom y) = y) _ hy ?_ ?_ ?_
-  · rintro j _ ⟨z, rfl⟩
-    refine ⟨{j}, fun F' hF' => ?_⟩
-    rw [Finset.sum_eq_single j]
-    · rw [π_app_ι_app_apply]
-    · intro j' _ hj'
-      rw [π_app_ι_app_apply_of_ne G t (Ne.symm hj'), map_zero]
-    · intro hj
-      exact absurd (hF' (Finset.mem_singleton_self j)) hj
-  · exact ⟨∅, fun F' _ => by simp⟩
-  · rintro x y ⟨F₁, h₁⟩ ⟨F₂, h₂⟩
-    refine ⟨F₁ ∪ F₂, fun F' hF' => ?_⟩
-    simp only [map_add, Finset.sum_add_distrib]
-    rw [h₁ F' (Finset.union_subset_left hF'), h₂ F' (Finset.union_subset_right hF')]
+  obtain ⟨f, hf, rfl⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ y).1
+    (by rw [iSup_range_eq_top]; trivial)
+  choose z hz using hf
+  refine ⟨f.support, Finset.sum_congr rfl fun j hj => ?_⟩
+  rw [Finsupp.sum, map_sum, Finset.sum_eq_single_of_mem j hj fun j' _ hj' => ?_, ← hz j,
+    π_app_ι_app_apply]
+  rw [← hz j', π_app_ι_app_apply_of_ne G t hj']
 
 end Coproduct
 
@@ -227,10 +205,8 @@ private theorem card_le {ι κ : Type u} (I : ι → Set ℝ) (J : κ → Set �
   let p : (∐ G) ⟶ (∐ G) := Sigma.desc fun j => if J j = L then Sigma.ι G j else 0
   have hp (j : κ) (z : (G j).obj t) : (p.app t).hom (((Sigma.ι G j).app t).hom z) =
       if J j = L then ((Sigma.ι G j).app t).hom z else 0 := by
-    have := congrArg (fun φ => (φ.app t).hom z)
-      (Sigma.ι_comp_desc (fun j => if J j = L then Sigma.ι G j else 0) j)
-    simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply] at this
-    rw [this]
+    have hj : Sigma.ι G j ≫ p = if J j = L then Sigma.ι G j else 0 := Sigma.ι_comp_desc _ j
+    refine (congrArg (fun φ => (φ.app t).hom z) hj).trans ?_
     split_ifs <;> rfl
   have htI (i : {i // I i = L}) : t ∈ I i.1 := by rw [i.2]; exact ht
   let u (i : {i // I i = L}) : (∐ F).obj t := ((Sigma.ι F i.1).app t).hom fun _ => (1 : k)
@@ -245,53 +221,40 @@ private theorem card_le {ι κ : Type u} (I : ι → Set ℝ) (J : κ → Set �
       rw [← hFs i]
       simp only [map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      by_cases hj : J j = L
-      · rw [hp, ite_eq_left hj]
-      · rw [hp, ite_eq_right hj, map_zero]
-        symm
-        by_contra hne
-        apply hj
-        rw [← i.2]
-        exact eq_of_comp_app_ne_zero (Sigma.ι F i.1 ≫ e.hom ≫ Sigma.π G j)
-          (Sigma.ι G j ≫ e.inv ≫ Sigma.π F i'.1) (i.2.trans i'.2.symm) (htI i) (htI i') hne
+      rw [hp]
+      split_ifs with hj
+      · rfl
+      rw [map_zero]
+      by_contra hne
+      exact hj <| i.2 ▸ eq_of_comp_app_ne_zero (Sigma.ι F i.1 ≫ e.hom ≫ Sigma.π G j)
+        (Sigma.ι G j ≫ e.inv ≫ Sigma.π F i'.1) (i.2.trans i'.2.symm) (htI i) (htI i') (Ne.symm hne)
     rw [h1]
-    have h2 := congrArg (fun φ => φ.hom (u i)) (Iso.hom_inv_id_app e t)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-      LinearMap.id_apply] at h2
+    have h2 : (e.inv.app t).hom ((e.hom.app t).hom (u i)) = u i :=
+      congrArg (fun φ => φ.hom (u i)) (Iso.hom_inv_id_app e t)
     change ((Sigma.π F i'.1).app t).hom ((e.inv.app t).hom ((e.hom.app t).hom (u i))) ⟨htI i'⟩ = _
     rw [h2]
-    by_cases hii : i = i'
+    split_ifs with hii
     · subst hii
-      rw [ite_eq_left rfl]
       exact congrFun (π_app_ι_app_apply F t i.1 fun _ => (1 : k)) ⟨htI i⟩
-    · rw [ite_eq_right hii]
-      exact congrFun (π_app_ι_app_apply_of_ne F t (fun h => hii (Subtype.ext h)) fun _ => (1 : k))
+    · exact congrFun (π_app_ι_app_apply_of_ne F t (fun h => hii (Subtype.ext h)) fun _ => (1 : k))
         ⟨htI i'⟩
-  have hli : LinearIndependent k v := by
-    rw [linearIndependent_iff']
-    intro s g hg i hi
-    have h1 := congrArg (coord i) hg
-    rw [map_sum, map_zero] at h1
-    simp only [map_smul, key, smul_eq_mul, mul_ite, mul_one, mul_zero] at h1
-    rwa [Finset.sum_ite_eq' s i g, ite_eq_left hi] at h1
+  have hli : LinearIndependent k v := .of_pairwise_dual_eq_zero_one v coord
+    (fun i i' h => (key i' i).trans (ite_eq_right h.symm))
+    fun i => (key i i).trans (ite_eq_left rfl)
   let w (j : {j // J j = L}) : (∐ G).obj t := ((Sigma.ι G j.1).app t).hom fun _ => (1 : k)
   have hspan (i : {i // I i = L}) : v i ∈ Submodule.span k (Set.range w) := by
     change (p.app t).hom ((e.hom.app t).hom (u i)) ∈ _
     rw [← hFs i, map_sum]
     refine Submodule.sum_mem _ fun j _ => ?_
     set z := ((Sigma.π G j).app t).hom ((e.hom.app t).hom (u i))
-    by_cases hj : J j = L
-    · rw [hp, ite_eq_left hj]
-      have htJ : t ∈ J j := by rw [hj]; exact ht
-      have hz : ((Sigma.ι G j).app t).hom z =
-          evalAt (hJ j).2 htJ z • ((Sigma.ι G j).app t).hom fun _ => (1 : k) := by
-        have hzz : z = evalAt (hJ j).2 htJ z • (fun _ => (1 : k) : (G j).obj t) :=
-          eq_of_apply_eq (hJ j).2 htJ (mul_one _).symm
-        exact (congrArg ((Sigma.ι G j).app t).hom hzz).trans (map_smul _ _ _)
-      rw [hz]
+    rw [hp]
+    split_ifs with hj
+    · have htJ : t ∈ J j := hj ▸ ht
+      have hz : z = z ⟨htJ⟩ • (fun _ => (1 : k) : (G j).obj t) :=
+        eq_of_apply_eq (hJ j).2 htJ (mul_one _).symm
+      rw [(congrArg ((Sigma.ι G j).app t).hom hz).trans (map_smul _ _ _)]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩)
-    · rw [hp, ite_eq_right hj]
-      exact Submodule.zero_mem _
+    · exact Submodule.zero_mem _
   set W := Submodule.span k (Set.range w)
   let v' (i : {i // I i = L}) : W := ⟨v i, hspan i⟩
   have hli' : LinearIndependent k v' := LinearIndependent.of_comp W.subtype hli
