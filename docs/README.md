@@ -76,7 +76,7 @@ Three worked examples:
   **held page** holds its declaration back.
 - **Article id** (`af_…`): permanent page name used by PRs and tasks.
 - **Card:** reader-facing group of pages ([Cards](graph/cards.md)).
-- **Task:** statement to write or prove, or graph node to expand
+- **Task:** graph node to expand, or result to formalize
   ([Picking work](contributing/picking-work.md)).
 - **Graph-sync batch:** PR syncing the wiki with merged Lean
   ([Graph-sync batches](graph/maintaining.md#graph-sync-batches)).

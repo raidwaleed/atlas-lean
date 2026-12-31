@@ -42,7 +42,12 @@ merge_tasks prints the merge tasks for `autoform merge` (docs/infra/merging.md#m
 holder in the list, or free, read with no token; or the ready-to-merge pull requests, the longest waiting first.
 Maintainers assign merge tasks, so the picker never offers one: a merge task's row is `merging`.
 
---kind statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
+The new work it offers has one of two objectives, which each row names (OBJECTIVES): expand a page into smaller ones,
+or formalize one result, stating it when it has no Lean statement yet and then proving it. One claim covers both
+phases, as the article id it names stays the same.
+
+--kind expand or formalize picks work with that objective, as the older names graph and formalization still do, and
+statement or proof picks one phase of a formalization, all for work you were assigned. --kind author skips the
 reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
 comes from ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored,
 with a note), else GH_TOKEN or GITHUB_TOKEN, else the account gh is logged in to. It goes only to api.github.com; a
@@ -94,6 +99,8 @@ BODY_MAX = 65536
 HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 # The feedback balance toward one graph task in four (step 3).
 FORMALIZATION_UNIT, GRAPH_UNIT, FEEDBACK_BOUND = 1, 3, 45
+# What a new task asks of its author, each objective with the --kind it is another name for.
+OBJECTIVES = {"expand": "graph", "formalize": "formalization"}
 
 
 def wiki_folder(root: Path) -> str:
@@ -637,8 +644,11 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
                         help="claim the first new task offered, as `autoform task claim` does")
     parser.add_argument("--login", type=login_argument,
                         help="your GitHub login, for step 1 (default the token's account)")
-    parser.add_argument("--kind", choices=("statement", "proof", "formalization", "graph", "author", "all"),
-                        default="all", help="the kind of work you were assigned (default all)")
+    parser.add_argument("--kind", type=lambda kind: OBJECTIVES.get(kind, kind),
+                        choices=(*OBJECTIVES, "statement", "proof", "formalization", "graph", "author", "all"),
+                        default="all", help="the kind of work you were assigned: expand (also graph) breaks a page "
+                        "down, formalize (also formalization) states and proves a result, statement or proof is one "
+                        "phase of that, author skips the reviews (default all)")
     parser.add_argument("--domain", action="append", type=domain, default=[], metavar="AREA",
                         help="authoring under this node id or area only, such as Biology; repeat for several")
     parser.add_argument("--active-review", type=positive, metavar="PR",
@@ -757,9 +767,10 @@ def run(args: argparse.Namespace, claim=None) -> int:
             common = {"node_id": row["node_id"], "article_path": f"{vault}/roadmap/{row['node_id']}.md",
                       "priority": priority(row, priorities)}
             if allocation["next_type"] == "graph":
-                rows.append({"phase": "graph", "claim_target": row["node_id"], **common})
+                rows.append({"objective": "expand", "phase": "graph", "claim_target": row["node_id"], **common})
             else:
-                rows.append({"phase": row["phase"], "article_id": row["id"], "claim_target": row["id"],
+                rows.append({"objective": "formalize", "phase": row["phase"], "article_id": row["id"],
+                             "claim_target": row["id"],
                              "lean_targets": [{"declaration": name} for name in row["lean"]], **common})
         if turn:
             allocation["review_backlog"] = turn
@@ -797,6 +808,8 @@ def run(args: argparse.Namespace, claim=None) -> int:
         print("No free task.")
     else:
         print(f"Next: {kind} ({report['allocation']['reason']}; search: {shown(report['check']['status'])}).")
+        print("Expand one page: break it down into smaller ones." if kind == "graph" else
+              "Formalize one result: state it if it has no Lean statement yet, then prove it, under the same claim.")
         for row in report["next"]:
             print(f"  {row['phase']}: {shown(row['claim_target'])}  node {shown(row['node_id'])}  priority "
                   f"{row['priority']}")

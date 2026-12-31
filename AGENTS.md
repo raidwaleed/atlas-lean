@@ -20,8 +20,8 @@ Unless whoever runs you gave you a task, pick one as
 [Picking work](docs/contributing/picking-work.md#picking-a-task) says. Then follow
 the skill for your job:
 
-- **Author** a task or an issue, whether a statement, a proof or a graph
-  change: [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md).
+- **Author** a task or an issue, whether you expand a page, formalize a result or
+  take on assigned work: [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md).
 - **Review** a pull request: [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md).
 
 The [skills index](.agents/skills/README.md) lists every skill, including the

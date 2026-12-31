@@ -1,9 +1,10 @@
 # Picking work
 
-Use the picker to find a statement to write, a proof to complete, a broad graph page to
-break down or a pull request (PR) to review. The picker suggests work but reserves
-nothing: once you have chosen, [claim it](#claim-the-work-you-start) so that nobody else
-starts the same task.
+Use the picker to find a task or a pull request (PR) to review. A task asks you to
+**expand** a broad page of the [graph](../graph/README.md) into smaller results, or to
+**formalize** one result: state it in Lean if it has no statement yet, then prove it. The
+picker suggests work but reserves nothing: once you have chosen,
+[claim it](#claim-the-work-you-start) so that nobody else starts the same task.
 
 ## Picking a task
 
@@ -38,7 +39,7 @@ It leaves out tasks already taken and offers work in this order:
 4. **New work:** free tasks ranked by [area weight](#which-areas-come-first), statements
    before proofs, aiming for one graph task in four across all claims. The picker draws
    randomly among the first-ranked free tasks, one area at a time. Keep the kind of task
-   it gives you.
+   it gives you: its `objective` is `expand` or `formalize`.
 
 **Check that a new task is still free, then [claim it](#claim-the-work-you-start).** With a
 token, the picker live-checks its first candidate, and `autoform task claim` checks a task
@@ -47,9 +48,13 @@ confirmed that exact task free, and whenever it warns on [freshness](#freshness)
 can be claimed without a PR.
 
 Take only picker-offered or maintainer-assigned work (issue or direct request);
-never invent tasks, and stop and tell whoever runs you if none are offered.
+never invent tasks, and stop and tell whoever runs you if none are offered. Assigned
+work can also be to **organize** pages (bring scattered pages on one topic together),
+**repair** a result or page (restore a missing hypothesis), **audit** existing work
+(compare pages with their sources and report what you find) or **improve tooling** (speed
+up a check, clarify a guide).
 
-- `--kind` (e.g. `--kind graph`) is only for assigned work, and skips takeovers and
+- `--kind expand` or `--kind formalize` is only for assigned work, and skips takeovers and
   reviews. `--domain` (node id or prefix, e.g. `Biology`) restricts new work and takeovers.
 - The picker is read-only, unless you pass `--claim` to claim the first new task it offers.
   It offers no reviews without a token, and sends tokens only to the GitHub API.
@@ -66,8 +71,9 @@ of your fork, by default `origin`) and opens the draft from the PR template.
   current upstream `main`, and run the [public-references check](working.md#public-references)
   before your branch's first push and every push after.
 - **Open a draft PR** with a `Tasks: af_…` (formalization) or `Nodes: …` (graph
-  `claim_target`) line in its description. Nothing else in a PR claims a task: not its
-  title, branch name, prose or an HTML comment.
+  `claim_target`) line in its description. One `af_…` claim covers a result's statement and
+  its proof. Nothing else in a PR claims a task: not its title, branch name, prose or an
+  HTML comment.
 - **For an issue,** read it, its comments and its linked PRs, and link your PR from the
   issue when you open it. Issue numbers don't go on the claim line.
 - **Earliest claim wins:** the first qualifying draft PR holds a free task, and a later
@@ -93,7 +99,7 @@ review.
 
 ## Graph tasks
 
-A graph task asks you to break a broad planned page down into smaller pages.
+A graph task asks you to expand a broad planned page into smaller pages.
 Its rows are `phase: graph` (`claim_target` = node id), the
 [nodes still to expand](../graph/pages.md#nodes-still-to-expand). Before
 claiming, read the node's page (`## Expansion` first) and annotation, then

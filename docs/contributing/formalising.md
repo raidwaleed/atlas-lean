@@ -72,12 +72,17 @@ Check every statement this way; a reviewer reports each failure as a finding.
 
 ## Statement and proof tasks
 
-A task gives you a page and asks for one of two things:
+To **formalize** a result is to take it from its page to a Lean proof, as one task under
+one claim:
 
-- **Statement task:** state the page's result in Lean. If you leave it unproved, add it as
-  a target in `WantedExt`, as [its README](../../library/WantedExt/README.md) says.
-- **Proof task:** prove the statement already there without changing it, in the
-  [library whose role fits the result](code-style.md#library-roles).
+1. **State it** in Lean if it has no statement yet (`phase: statement`). If it already has
+   one (`phase: proof`), leave that unchanged.
+2. **Prove it** in the [library whose role fits the result](code-style.md#library-roles).
+
+If you can't finish the proof, a faithful statement is still progress: add it as an
+unproved target in `WantedExt`, as [its README](../../library/WantedExt/README.md) says.
+Never fill the gap with `sorry`, an axiom, an added hypothesis or a helper you haven't
+proved.
 
 Either way:
 
