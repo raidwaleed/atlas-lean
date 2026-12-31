@@ -15,7 +15,7 @@ Here a code is a finite nonempty set of nonempty directed figures, taken up to t
 
 - [The Post correspondence problem over two letters with nonempty words is undecidable](../../post-correspondence-problem/pcp-with-nonempty-words-over-two-letters-is-undecidable.md)
 - [The hooked-square encoding of the Post correspondence problem is correct](hooked-square-encoding-is-correct.md)
-- [A hooked-square encoding of the Post correspondence problem for numerical decipherability](encoding-for-numerical-decipherability.md)
+- [The split hooked-square code reduces the Post correspondence problem to failure of numerical decipherability](numerical-decipherability-of-the-split-code.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Remarks

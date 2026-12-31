@@ -11,4 +11,7 @@ Directed figures are finite labeled subsets of the grid with start and end point
 - [A solution of a list of dominoes gives two factorizations of one figure](solution-gives-two-factorizations.md)
 - [Two factorizations of one figure give a solution of the list of dominoes](two-factorizations-give-a-solution.md)
 - [The hooked-square encoding of the Post correspondence problem is correct](hooked-square-encoding-is-correct.md)
-- [A hooked-square encoding of the Post correspondence problem for numerical decipherability](encoding-for-numerical-decipherability.md)
+- [The split hooked-square code of a list of dominoes](split-hooked-square-code.md)
+- [A solution gives factorizations of different lengths in the split code](solution-gives-different-factor-counts.md)
+- [Two distinct factorizations in the split code give a solution](split-code-factorizations-give-a-solution.md)
+- [The split hooked-square code reduces the Post correspondence problem to failure of numerical decipherability](numerical-decipherability-of-the-split-code.md)
