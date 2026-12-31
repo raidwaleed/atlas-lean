@@ -11,14 +11,18 @@ edge at every configuration; the machine need not be well-founded.
 
 ## Proof depends on
 
+- [Reversible Turing machines simulate queue machines](reversible-simulation-of-a-queue-machine.md)
+- [Queue machines simulate Turing-machine acceptance](../../../../../ComputerScience/process-calculi/session-types/asynchronous-session-subtyping/queue-machine-simulation-of-turing-machines.md)
+- [Queue-machine acceptance](../../../../../ComputerScience/process-calculi/session-types/asynchronous-session-subtyping/queue-machine-acceptance.md), for the Turing-machine model and the acceptance convention of the simulation
 - [The halting problem for single-tape machines is undecidable](../../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 - [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Supply the effective reversible simulation needed to pass from ordinary single-tape halting
-on an input word to halting from the blank tape. The simulation must preserve both halting
-and divergence, and reversibility must hold even off the simulated run.
+The effective reversible simulation has a page, listed first above: it starts from a queue machine and reads the start word from its own
+transition table, so it runs from the blank tape. It preserves halting and divergence, and its machines are reversible on all
+configurations, and even well-founded. No further steps need pages. It remains to compare this route with the one by Lecerf that the
+source refers to.
 
 ## Sources
 
