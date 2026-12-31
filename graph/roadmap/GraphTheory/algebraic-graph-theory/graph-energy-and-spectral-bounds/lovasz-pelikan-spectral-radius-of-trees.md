@@ -12,14 +12,6 @@ For $n\ge4$ equality on the left holds iff $T\cong P_n$, and on the right iff $T
 
 Graduate spectral graph theory. In Hückel theory, for $\beta<0$, $\lambda_1$ fixes the lowest $\pi$-orbital energy $\alpha+\lambda_1\beta$; the theorem bounds it over all acyclic conjugated skeletons.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 For $n=1$ the only tree is both the path and the star, with spectral radius zero. Assume $n\ge2$. Upper bound: trees are bipartite, so the spectrum is symmetric and $2\lambda_1^2\le\sum_i\lambda_i^2=\operatorname{tr}A^2=2(n-1)$. Equality forces all nonzero eigenvalues to be $\pm\lambda_1$, so $A$ has rank $2$; a bipartite graph whose adjacency matrix has rank $2$ is a complete bipartite graph plus isolated vertices, and a tree of this form is a star. Lower bound: a grafting lemma (Li–Feng) says that if a vertex of degree at least three carries two pendant paths of lengths $k\ge l\ge1$, replacing them by pendant paths of lengths $k+1$ and $l-1$ strictly decreases $\lambda_1$; repeated grafting turns any non-path tree into $P_n$ with strict decreases, and $\lambda_1(P_n)=2\cos(\pi/(n+1))$ from the explicit path eigenvectors $\sin(\pi jr/(n+1))$.

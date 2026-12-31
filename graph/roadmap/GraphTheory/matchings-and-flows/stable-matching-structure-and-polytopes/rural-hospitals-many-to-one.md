@@ -6,15 +6,6 @@ In every Hospitals-Residents market, resident-proposing deferred acceptance prod
 
 Counting: the resident-optimal matching matches a superset of residents and the hospital side matches at most as many, forcing equal counts; for an under-subscribed hospital, a resident it gains in one stable matching but not another would form a blocking pair with it.
 
-## Depends on
-
-- [Many-to-one Hospitals-Residents markets](hospitals-residents-markets.md)
-
-## Proof depends on
-
-- [Rural hospitals theorem, marriage case: every stable matching matches the same men](../../../GameTheory/matching-markets/rural-hospitals-theorem/rural-hospitals-same-men.md)
-- [Many-to-one stable matching reduces to one-to-one by quota slots](../../../GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/college-admissions-reduces-to-marriage.md)
-
 ## Sources
 
 - A. E. Roth, "On the Allocation of Residents to Rural Hospitals: A General Property of Two-Sided Matching Markets", Econometrica 54(2), 1986.
