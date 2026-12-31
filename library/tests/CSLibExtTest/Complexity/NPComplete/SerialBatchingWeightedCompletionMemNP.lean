@@ -17,27 +17,25 @@ open BitstringEncoding
 example : serialBatchingWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   serialBatchingWeightedCompletion_mem_NP
 
-private def sample := bitEncode ((1, [(1, 2), (2, 0)], 4) : Instance)
+private def sample : Instance := (1, [(1, 2), (2, 0)], 4)
 
 -- The first job costs exactly the budget. The second can finish after the budget.
-set_option maxRecDepth 4096 in
-example : inspect sample
-    (bitEncode (([(0, 1, 4, [1, 0]), (5, 2, 0, [0, 2])], [4, 0]) : Witness)) = true := by
+example : accepts sample ([(0, 1, 4, [1, 0]), (5, 2, 0, [0, 2])], [4, 0]) = true := by
   decide
 
 -- The second setup overlaps the first batch, even though its job has zero weight.
-example : inspect sample
-    (bitEncode (([(0, 1, 4, [1, 0]), (1, 2, 0, [0, 2])], [4, 0]) : Witness)) = false := by
+example : accepts sample ([(0, 1, 4, [1, 0]), (1, 2, 0, [0, 2])], [4, 0]) = false := by
   decide
 
 -- If the jobs share a batch, its full processing time must appear in both accounts.
-example : inspect sample
-    (bitEncode (([(0, 1, 4, [1, 0]), (0, 2, 0, [1, 2])], [4, 0]) : Witness)) = false := by
+example : accepts sample ([(0, 1, 4, [1, 0]), (0, 2, 0, [1, 2])], [4, 0]) = false := by
   decide
 
-example : inspect sample [true] = false := by decide
+example : (bitDecode (α := Witness) [true]).isSome = false := by decide
 
-example : inspect (bitEncode ((1, [], 0) : Instance)) (bitEncode (([], []) : Witness)) = true := by
-  decide
+-- An empty zip cannot hide missing entries.
+example : accepts sample ([], []) = false := by decide
+
+example : accepts (1, [], 0) ([], []) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedCompletion
