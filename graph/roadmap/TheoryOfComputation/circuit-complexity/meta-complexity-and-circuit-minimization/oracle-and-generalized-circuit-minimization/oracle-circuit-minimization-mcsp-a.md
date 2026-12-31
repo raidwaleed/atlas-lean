@@ -16,7 +16,7 @@ The source warns that intuition is a poor guide when comparing $\mathrm{MCSP}^A$
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [KT complexity and the minimum KT problem MKTP](../reductions-to-mcsp-and-mktp/kt-complexity-and-mktp.md)
 - [Oracle circuits and local circuit classes](../../hardness-magnification/oracle-circuits-and-local-circuit-classes.md)
 - [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)

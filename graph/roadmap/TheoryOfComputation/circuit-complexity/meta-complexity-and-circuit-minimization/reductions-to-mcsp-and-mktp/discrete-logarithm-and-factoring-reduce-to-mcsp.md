@@ -23,7 +23,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Depends on
 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [Polynomial time with polynomial advice](../../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 

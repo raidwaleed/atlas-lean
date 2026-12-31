@@ -16,7 +16,7 @@ The new direction is hardness magnification for learnability: an almost-linear l
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Approximate MCSP](../../../../circuit-complexity/hardness-magnification/approximate-mcsp.md)
 - [Natural property](../../natural-proofs-barrier/natural-property.md)
 - [Randomized membership-query learner as a family of decision trees](../../../../circuit-complexity/learning-under-the-uniform-distribution/membership-query-learner.md)

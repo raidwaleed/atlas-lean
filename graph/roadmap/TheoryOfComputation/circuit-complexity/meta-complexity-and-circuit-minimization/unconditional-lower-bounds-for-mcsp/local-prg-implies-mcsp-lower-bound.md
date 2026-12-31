@@ -4,7 +4,7 @@ Fix a finite work-tape alphabet $\Gamma$ with a distinguished blank symbol. Let 
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Local truth-table generator](local-truth-table-generator.md)
 - [Fooling randomized one-work-tape machines](one-tape-randomized-prg-fooling.md)
 

@@ -21,7 +21,7 @@ Unlike classical MCSP, a quantum circuit may compute $f$ only with bounded error
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Universal gate set](../../../../QuantumInformation/quantum-error-correction/universal-gate-sets/universal-gate-set.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [The class QCMA of quantum verification with classical witnesses](../../../randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/witness-preserving-amplification-and-black-box-groups/quantum-classical-merlin-arthur.md)

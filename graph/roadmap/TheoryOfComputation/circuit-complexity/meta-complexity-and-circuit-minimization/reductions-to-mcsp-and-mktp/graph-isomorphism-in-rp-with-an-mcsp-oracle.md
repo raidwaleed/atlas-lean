@@ -12,7 +12,7 @@ Let $f_G(\tau)=\tau(G)$, computable in time polynomial in the length of $\tau$. 
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [The class RP](../../../complexity-classes/time-and-space-complexity-classes/rp.md)
 - [Isomorphism of graph codes](../../../fine-grained-complexity/graph-isomorphism-in-quasipolynomial-time/isomorphic.md)
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)

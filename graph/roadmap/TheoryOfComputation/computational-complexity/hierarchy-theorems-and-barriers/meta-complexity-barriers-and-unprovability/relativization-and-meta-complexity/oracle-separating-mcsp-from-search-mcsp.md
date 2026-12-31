@@ -15,7 +15,7 @@ The oracle $\mathrm{itrMCSP}[k, x, s]$ answers MCSP for circuits that may call $
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Zero-error average-case devices for MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/zero-error-average-case-devices-for-mcsp.md)
 - [Polynomial time with an oracle](../../../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
 - [Oracle circuits and local circuit classes](../../../../circuit-complexity/hardness-magnification/oracle-circuits-and-local-circuit-classes.md)

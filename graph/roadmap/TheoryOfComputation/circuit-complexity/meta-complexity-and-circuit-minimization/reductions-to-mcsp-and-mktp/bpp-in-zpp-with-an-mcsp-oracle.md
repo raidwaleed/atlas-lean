@@ -17,7 +17,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
 - [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)

@@ -9,7 +9,7 @@ Implement the anti-checker generator as an oracle circuit: blocks of the truth t
 ## Depends on
 
 - [Oracle circuits and local circuit classes](oracle-circuits-and-local-circuit-classes.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

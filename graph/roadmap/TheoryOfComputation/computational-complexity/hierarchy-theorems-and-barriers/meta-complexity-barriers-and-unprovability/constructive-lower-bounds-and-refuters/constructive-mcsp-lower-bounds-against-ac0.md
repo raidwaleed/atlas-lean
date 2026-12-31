@@ -16,7 +16,7 @@ Item 1 already holds for refuters against the constant-one algorithm: if $\maths
 ## Depends on
 
 - [Refuters and constructive separations](constructive-separation.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [The class AC^0](../../../../complexity-classes/time-and-space-complexity-classes/ac0.md)
 - [The polynomial hierarchy](../../../../complexity-classes/time-and-space-complexity-classes/ph.md)
 - [The P versus NP question](../../../../complexity-classes/the-classes-p-np-and-conp/the-p-versus-np-problem.md)

@@ -4,7 +4,7 @@ For an integer $n\ge 1$, let $N=2^n$ and $t=\lceil N^{0.49}\rceil$. The Bernoull
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

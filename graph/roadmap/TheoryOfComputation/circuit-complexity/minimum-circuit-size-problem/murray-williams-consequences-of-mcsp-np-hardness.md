@@ -8,7 +8,7 @@ A polynomial-time reduction from a sparse NEXP-complete padded language to MCSP 
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problems.md)
 - [The class EXP](../../complexity-classes/time-and-space-complexity-classes/exp.md)
 - [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)

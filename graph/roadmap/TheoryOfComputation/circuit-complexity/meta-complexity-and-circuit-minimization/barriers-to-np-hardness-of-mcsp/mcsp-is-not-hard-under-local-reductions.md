@@ -22,7 +22,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Parity](../../../complexity-classes/time-and-space-complexity-classes/parity-dec.md)
 - [AC0(m): constant-depth circuits with MOD gates](../../../complexity-classes/time-and-space-complexity-classes/ac0-mod.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)

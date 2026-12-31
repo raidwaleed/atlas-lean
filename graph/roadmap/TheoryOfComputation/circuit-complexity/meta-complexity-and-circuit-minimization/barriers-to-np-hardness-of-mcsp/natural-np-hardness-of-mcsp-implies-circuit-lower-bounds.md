@@ -26,7 +26,7 @@ Item 4 corrects the statement of Corollary 19 as printed, "If MCSP is NP-hard un
 - [NP-hardness](../../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/nphard.md)
 - [Natural and parametric honest reductions to MCSP](natural-and-parametric-honest-reductions-to-mcsp.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Infinitely-often versus almost-everywhere circuit lower bounds](../../algorithmic-method-nqp-and-almost-everywhere-bounds/almost-everywhere-lower-bound.md)
 - [Deterministic time classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 - [Subexponential Time](../../../computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/constructive-lower-bounds-and-refuters/subexponential-time.md)

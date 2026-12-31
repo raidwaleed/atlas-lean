@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problems.md)
 - [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Sources

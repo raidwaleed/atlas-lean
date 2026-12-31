@@ -4,7 +4,7 @@ Let $n$ and $m$ be positive integers. A map $G\colon\{0,1\}^m\to\{0,1\}^{2^n}$ i
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

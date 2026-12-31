@@ -16,7 +16,7 @@ If the conjecture fails, a proof system with advice proves most circuit lower-bo
 
 - [Rudich's conjecture](rudich-s-conjecture.md)
 - [Circuit lower-bound tautologies and proof-size lower-bound formulas](circuit-lower-bound-tautologies.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

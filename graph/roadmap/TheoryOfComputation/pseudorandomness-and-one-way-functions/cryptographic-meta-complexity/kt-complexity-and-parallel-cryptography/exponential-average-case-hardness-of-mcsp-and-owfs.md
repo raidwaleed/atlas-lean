@@ -15,7 +15,7 @@ For item 1 it suffices to build a length-preserving function that no $2^{\epsilo
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Circuit complexity of a Boolean function and truth tables](../../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 - [One-way functions exist](../../impagliazzo-s-five-worlds/owfexists.md)
 - [Weak one-way function](../../one-way-function-transformations/weak-one-way-function.md)
