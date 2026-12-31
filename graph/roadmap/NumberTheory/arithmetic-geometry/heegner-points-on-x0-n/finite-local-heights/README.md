@@ -22,3 +22,8 @@ The integral model of $X_0(N)$, intersections of Heegner sections and the local 
 - [Sum of Heegner local symbols over a split prime](heegner-local-symbols-at-a-split-prime.md)
 - [Sum of Heegner local symbols over an inert prime](heegner-local-symbols-at-an-inert-prime.md)
 - [Sum of Heegner local symbols over a ramified prime](heegner-local-symbols-at-a-ramified-prime.md)
+- [Ramified prime classes and complementary subsets](ramified-prime-classes-and-complementary-subsets.md)
+- [Places over a ramified prime in the Hilbert class field](places-over-a-ramified-prime-in-the-hilbert-class-field.md)
+- [Removing a ramified prime from a pair of ideals](removing-a-ramified-prime-from-a-pair-of-ideals.md)
+- [Sign patterns over the places of a ramified prime](sign-patterns-over-the-places-of-a-ramified-prime.md)
+- [A weighted genus count for ramified ideal pairs](a-weighted-genus-count-for-ramified-ideal-pairs.md)
