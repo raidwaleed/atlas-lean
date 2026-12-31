@@ -974,18 +974,6 @@ private theorem tcfg_update_inp (x r : List Bool) (V : Vals) (o acc g : List Boo
     cases k <;> rfl
   · cases q <;> simp [tcfg]
 
-private theorem tcfg_update_O (x : List Bool) (V : Vals) (o o' acc g : List Bool) :
-    update (tcfg x V o acc g) (.ss .O) o' = tcfg x V o' acc g := by
-  funext k
-  rcases k with k | q
-  · by_cases hk : k = .O
-    · subst hk
-      simp [tcfg]
-    · rw [update_of_ne (by simpa using hk)]
-      cases k <;> first | rfl | exact absurd rfl hk
-  · rw [update_of_ne (by simp)]
-    cases q <;> rfl
-
 private theorem rep3 (m : ℕ) (l : List Bool) :
     List.replicate (3 * m) true ++ ([true, true, true].reverse ++ l) =
       List.replicate (3 * (m + 1)) true ++ l := by

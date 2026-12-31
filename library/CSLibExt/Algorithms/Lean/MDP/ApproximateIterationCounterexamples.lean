@@ -59,12 +59,6 @@ private theorem sup'_unit (f : Unit → ℝ) : Finset.univ.sup' Finset.univ_none
   le_antisymm (Finset.sup'_le _ _ fun a _ => le_of_eq (by cases a; rfl))
     (Finset.le_sup' f (Finset.mem_univ _))
 
--- The maximum over two actions.
-private theorem sup'_bool (f : Bool → ℝ) :
-    Finset.univ.sup' Finset.univ_nonempty f = max (f false) (f true) :=
-  le_antisymm (Finset.sup'_le _ _ fun a _ => by cases a <;> simp)
-    (max_le (Finset.le_sup' f (Finset.mem_univ _)) (Finset.le_sup' f (Finset.mem_univ _)))
-
 /-- **Divergence of least-squares value iteration.** Consider the Markov chain with two states
 $1$ and $2$, in which both states move to state $2$, with no reward, and let $\gamma$ be a real
 number. The Bellman update of a function $V$ on the states is

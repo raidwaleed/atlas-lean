@@ -89,9 +89,6 @@ private theorem deck_snoc (k : ℕ) (hk : k + 1 ≤ n) (d : Fin k → Fin n) (x 
   simp only [deck, List.ofFn_succ', List.prod_concat, Fin.snoc_castSucc, Fin.snoc_last]
   rfl
 
--- The naive shuffle is the deck after all `n` steps.
-private theorem naiveShuffle_eq (d : Fin n → Fin n) : naiveShuffle d = deck n le_rfl d := rfl
-
 -- The number of draw sequences of `k` steps that leave card `c` at position `j`.
 private def count (k : ℕ) (hk : k ≤ n) (c j : Fin n) : ℕ :=
   (Finset.univ.filter fun d : Fin k → Fin n => deck k hk d j = c).card
