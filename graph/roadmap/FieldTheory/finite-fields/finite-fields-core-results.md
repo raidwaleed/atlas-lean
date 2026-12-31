@@ -16,11 +16,14 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Primitive normal basis theorem
-2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two
-3. Warning's second theorem on the number of zeros of a low-degree system
+- Warning's second theorem on the number of zeros of a low-degree system: [Warning's second theorem on the number of common zeros over a finite field](polynomials-over-finite-fields/divisibility-of-the-number-of-common-polynomial/warnings-second-theorem.md), for a system whose degrees add up to at most the number of variables
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Primitive normal basis theorem; a part, a special case or a related result is on [A squarefree-divisor bound for primitive $k$-normal elements](structure-of-finite-fields/primitive-images-of-normal-elements/squarefree-divisor-bound.md)
+2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two; a part, a special case or a related result is on [Prescribing the two traces in degree at least five](polynomials-over-finite-fields/primitive-polynomials-over-finite-fields/prescribed-traces-for-primitive-reciprocal-sums/existence-and-exception.md)
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
