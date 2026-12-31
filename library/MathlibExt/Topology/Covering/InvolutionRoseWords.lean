@@ -203,23 +203,21 @@ private lemma place_b (w : Word) (i : Bool) : place (w, !i) = place (w, i) * b :
   cases i <;> simp [place, rep, liftRail, eval_of, mul_assoc, b_mul]
 
 private lemma place_locate (g : GroupWord) : place (locate g) = g := by
-  let H : Subgroup GroupWord :=
-    { carrier := {u | ∀ p : Floor, place (run u p) = place p * u},
-      one_mem' := by
-        intro p; change place ((moves 1).unop p) = _; rw [map_one, mul_one]
-        rfl,
-      mul_mem' := by intro u v hu hv p; rw [run_mul, hv, hu, mul_assoc],
-      inv_mem' := by
-        intro u hu p; have h := hu (run u⁻¹ p)
-        rw [← run_mul, inv_mul_cancel] at h; change place ((moves 1).unop p) = _ at h
-        rw [map_one] at h; exact eq_mul_inv_iff_mul_eq.mpr h.symm }
-  have top : H = ⊤ := by
-    apply top_unique; rw [← PresentedGroup.closure_range_of]
-    apply (Subgroup.closure_le H).mpr; rintro _ ⟨i, rfl⟩; cases i
-    · rintro ⟨w, i⟩; change place (run a (w, i)) = _; rw [run_a, place_a]; rfl
-    · rintro ⟨w, i⟩; change place (run b (w, i)) = _; rw [run_b, place_b]; rfl
-  exact
-    ((show g ∈ H from top ▸ Subgroup.mem_top _) (1, false)).trans (by simp [place, rep])
+  obtain ⟨w, rfl⟩ := PresentedGroup.mk_surjective rels g
+  suffices h : ∀ p, place (run (eval w) p) = place p * eval w from
+    (h (1, false)).trans (by simp [place, rep, eval])
+  induction w using FreeGroup.induction_on with
+  | one => intro p; rw [map_one, run, map_one, mul_one]; rfl
+  | of i =>
+    rintro ⟨v, j⟩; cases i
+    · exact (congrArg place (run_a v j)).trans (place_a v j)
+    · exact (congrArg place (run_b v j)).trans (place_b v j)
+  | inv_of i ih =>
+    intro p; rw [map_inv]
+    have h := ih (run (eval (x i))⁻¹ p)
+    rw [← run_mul, inv_mul_cancel, run, map_one] at h
+    exact eq_mul_inv_iff_mul_eq.mpr h.symm
+  | mul u v hu hv => intro p; rw [map_mul, run_mul, hv, hu, mul_assoc]
 
 private lemma run_rail (w v : Word) :
     run (eval (liftRail w)) (v, false) = (v * w, false) := by
@@ -426,14 +424,9 @@ private lemma sameRung (g h : GroupWord) :
 
 private lemma b_cases {g : GroupWord} : g ∈ Subgroup.zpowers b ↔ g = 1 ∨ g = b := by
   rw [Subgroup.mem_zpowers_iff]; constructor
-  · rintro ⟨i, rfl⟩; have e : i = i % 2 + 2 * (i / 2) := (Int.emod_add_mul_ediv ..).symm
-    have eq : b ^ i = b ^ (i % 2) := by
-      calc
-        b ^ i = b ^ (i % 2 + 2 * (i / 2)) := congrArg (b ^ ·) e
-        _ = b ^ (i % 2) := by
-          rw [zpow_add, zpow_mul,
-            show b ^ (2 : ℤ) = 1 from (zpow_natCast b 2).trans b_sq, one_zpow, mul_one]
-    rw [eq]; rcases (show i % 2 = 0 ∨ i % 2 = 1 by omega) with h | h <;> simp [h]
+  · rintro ⟨i, rfl⟩
+    obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' i <;>
+      simp [zpow_add, zpow_mul, b_sq]
   · rintro (rfl | rfl)
     · exact ⟨0, zpow_zero b⟩
     · exact ⟨1, zpow_one b⟩
@@ -475,13 +468,7 @@ private lemma no_b {g : GroupWord} : g * b ≠ g := fun e ↦
   b_ne_one (mul_left_cancel (e.trans (mul_one _).symm))
 
 private lemma no_a2 (i : Bool) : x i * x i ≠ 1 := by
-  intro e
-  let count : Word →* Multiplicative ℤ :=
-    FreeGroup.lift (fun _ ↦ Multiplicative.ofAdd 1)
-  have h := congrArg count e; rw [map_mul, map_one] at h
-  change (FreeGroup.lift _ (x i)) * (FreeGroup.lift _ (x i)) = 1 at h
-  rw [FreeGroup.lift_apply_of] at h
-  exact (by decide : (1 : ℤ) + 1 ≠ 0) (congrArg Multiplicative.toAdd h)
+  cases i <;> decide
 
 @[expose]
 def letters (i : Bool) : GroupWord :=
@@ -535,19 +522,13 @@ private def treeMap :
   toFun := representative
   map_rel' := by
     intro g h e; obtain ⟨ne, t, ⟨i, rfl⟩, step⟩ := (SimpleGraph.mulCayley_adj' ..).mp e
-    have go (v : GroupWord) (j : Bool) :
-      (SimpleGraph.mulCayley (range (FreeGroup.of : Bool → Word))).Adj (representative v)
-        (representative (v * letters j)) := by
-      apply (SimpleGraph.mulCayley_adj' ..).mpr
-      refine ⟨fun eq ↦ (adj_step v j).ne (rep_inj eq), x j, mem_range_self _, ?_⟩
-      cases j
-      · exact .inl (rep_a _).symm
-      · rcases rep_b v with eq | eq
-        · exact .inl eq.symm
-        · exact .inr eq.symm
-    rcases step with h | h
-    · rw [← h]; exact go ..
-    · rw [h]; exact (go ..).symm
+    apply (SimpleGraph.mulCayley_adj' ..).mpr
+    refine ⟨rep_inj.ne ne, x i, mem_range_self _, ?_⟩
+    rcases step with rfl | rfl <;> cases i
+    · exact .inl (rep_a _).symm
+    · exact (rep_b _).imp Eq.symm Eq.symm
+    · exact .inr (rep_a _)
+    · exact (rep_b _).symm
 
 /-- **The simple Cayley graph of an infinite cyclic factor and an involution is a tree.**
 
@@ -598,24 +579,9 @@ def ports (g : GroupWord) : Fin 3 → skeleton.neighborSet g :=
     ⟨g * b, (neighbors ..).mpr (.inr (.inr rfl))⟩]
 
 lemma trivalent (g : GroupWord) : Nat.card (skeleton.neighborSet g) = 3 := by
-  have inj : Injective (ports g) := by
-    intro i j eq
-    fin_cases i <;> fin_cases j <;>
-      first
-      | rfl
-      | exact False.elim (a_ne_b (mul_left_cancel (congrArg Subtype.val eq)))
-      | exact False.elim (a_ne_inv (mul_left_cancel (congrArg Subtype.val eq)))
-      | exact False.elim (inv_ne_b (mul_left_cancel (congrArg Subtype.val eq)))
-      | exact False.elim (a_ne_b (mul_left_cancel (congrArg Subtype.val eq.symm)))
-      | exact False.elim (a_ne_inv (mul_left_cancel (congrArg Subtype.val eq.symm)))
-      | exact False.elim (inv_ne_b (mul_left_cancel (congrArg Subtype.val eq.symm)))
-  have sur : Surjective (ports g) := by
-    rintro ⟨h, hh⟩
-    rcases (neighbors ..).mp hh with rfl | rfl | rfl
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-    · exact ⟨2, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨inj, sur⟩).symm).trans (Nat.card_fin _)
+  rw [Nat.card_coe_set_eq, Set.ncard_eq_three]
+  refine ⟨g * a, g * a⁻¹, g * b, ?_, ?_, ?_, Set.ext (neighbors g)⟩ <;>
+    simp [a_ne_inv, a_ne_b, inv_ne_b]
 
 open Monoid.Coprod in
 lemma factor_marking :
@@ -651,46 +617,22 @@ lemma neighbors_link (g h : GroupWord) : skeleton.Adj g h ↔ ∃ e, Link e g h 
     · exact adj_step ..
     · exact (adj_step ..).symm
 
-private lemma invert_b_a : b * a ≠ 1 := fun eq ↦
-  a_ne_b ((eq_inv_of_mul_eq_one_right eq).trans b_inv)
+private lemma link_step (h g u : GroupWord) (i : Bool) :
+    Link (h, i) g (g * u) ↔ (h = g ∧ letters i = u) ∨ (h = g * u ∧ letters i = u⁻¹) := by
+  simp only [Link]
+  refine or_congr (and_congr_right ?_) (and_congr_right ?_)
+  · rintro rfl; simp
+  · rintro rfl; simp [mul_assoc, mul_eq_one_iff_eq_inv']
 
 lemma doubled (e : GroupWord × Bool) (g : GroupWord) :
     Link e g (g * b) ↔ e = (g, true) ∨ e = (g * b, true) := by
-  rcases e with ⟨h, i⟩; cases i
-  · change ((h = g ∧ h * a = g * b) ∨ (h = g * b ∧ h * a = g)) ↔ _; constructor
-    · rintro (⟨rfl, eq⟩ | ⟨rfl, eq⟩)
-      · exact (a_ne_b (mul_left_cancel eq)).elim
-      · rw [mul_assoc] at eq
-        exact (invert_b_a (mul_left_cancel (eq.trans (mul_one _).symm))).elim
-    · simp
-  · change ((h = g ∧ h * b = g * b) ∨ (h = g * b ∧ h * b = g)) ↔ _
-    simp only [Prod.mk.injEq, and_true]; constructor
-    · rintro (⟨rfl, _⟩ | ⟨rfl, _⟩)
-      · exact .inl rfl
-      · exact .inr rfl
-    · rintro (rfl | rfl)
-      · exact .inl ⟨rfl, rfl⟩
-      · exact .inr ⟨rfl, by rw [mul_assoc, b_mul, mul_one]⟩
+  rcases e with ⟨h, i⟩
+  cases i <;> simp [link_step, letters, b_inv, a_ne_b]
 
 lemma single (e : GroupWord × Bool) (g : GroupWord) :
     Link e g (g * a) ↔ e = (g, false) := by
-  rcases e with ⟨h, i⟩; cases i
-  · change ((h = g ∧ h * a = g * a) ∨ (h = g * a ∧ h * a = g)) ↔ _; constructor
-    · rintro (⟨rfl, _⟩ | ⟨rfl, eq⟩)
-      · rfl
-      · rw [mul_assoc] at eq; have h := mul_left_cancel (eq.trans (mul_one _).symm)
-        exact (a_ne_inv (eq_inv_of_mul_eq_one_left h)).elim
-    · rintro ⟨⟩; exact .inl ⟨rfl, rfl⟩
-  · change ((h = g ∧ h * b = g * a) ∨ (h = g * a ∧ h * b = g)) ↔ _; constructor
-    · rintro (⟨rfl, eq⟩ | ⟨rfl, eq⟩)
-      · exact (a_ne_b (mul_left_cancel eq).symm).elim
-      · rw [mul_assoc] at eq
-        exact
-          (a_ne_b
-              ((eq_inv_of_mul_eq_one_left
-                    (mul_left_cancel (eq.trans (mul_one _).symm))).trans
-                b_inv)).elim
-    · simp
+  rcases e with ⟨h, i⟩
+  cases i <;> simp [link_step, letters, a_ne_inv, a_ne_b.symm, inv_ne_b.symm]
 
 lemma pair_at (w : Word) : pairs (QuotientGroup.mk (eval (liftRail w))) = w := by
   rw [pairs_mk]; have h := locate_place (w, false)
