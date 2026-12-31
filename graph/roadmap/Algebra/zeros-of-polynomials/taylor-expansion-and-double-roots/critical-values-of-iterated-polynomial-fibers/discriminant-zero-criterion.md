@@ -13,10 +13,7 @@ Let $K$ be a perfect field and $\psi\in K[X]$ a nonconstant polynomial with $\ps
 - [Coefficient maps preserve the resultant](resultant-specialization.md), for passing to the algebraic closure.
 - [The resultant as a product of evaluations at the roots](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
-
-## Expansion
-
-A good expansion links the factorization of a polynomial into linear factors over an algebraic closure, used to apply the product of evaluations to $f$ and $f'$.
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md), for the factorization of $\psi(X)-\beta$ into linear factors over $\overline K$.
 
 ## Sources
 

@@ -11,14 +11,12 @@ At a specified value $t_0$, the roots in $X$ are the solutions of $\varphi^{\cir
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Composition of regular functions](../../../polynomials/polynomial-maps-between-affine-spaces/comp.md), for substitution in one variable.
+- [Substitution of one univariate polynomial into another](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md), for $\varphi\circ\varphi^{\circ n}$.
+- [Root of a polynomial](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/root-of-a-polynomial.md), for the roots in $X$ at a specified value of $t$.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Define the parameter-dependent polynomial by successive substitution as in Aitken–Hajir–Maire, (1.1), p. 856.
 
 ## Sources
 
