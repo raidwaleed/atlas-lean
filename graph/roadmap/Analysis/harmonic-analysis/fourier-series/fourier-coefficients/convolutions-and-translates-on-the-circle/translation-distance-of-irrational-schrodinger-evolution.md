@@ -18,6 +18,10 @@ In particular $\|U(t)-B\|=1+\|B\|$ for every $B\in\mathcal A$. The distance from
 
 ## Proof depends on
 
+- [Returns of powers in a finite torus](returns-of-powers-in-a-finite-torus.md), for positive lower density of simultaneous returns to the identity without independence of the angles.
+- [Fourier Hilbert basis on a circle](../../fourier-basis-of-the-circle/basis.md), with period $2\pi$.
+- [Coordinates of a vector in a Hilbert basis](../../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/coordinates-in-a-hilbert-basis.md) and [coordinates of a diagonal operator](../../../../operator-theory/integral-and-multiplication/diagonal-operators/repr-diagonal-operator-apply.md), for passing to the sequence space by an isometric equivalence.
+- [Bounded diagonal operator on a Hilbert basis](../../../../operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator.md) and [Operator norm of a diagonal operator](../../../../operator-theory/integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md).
 - [Parseval's identity on the circle](../../convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
@@ -29,15 +33,11 @@ In particular $\|U(t)-B\|=1+\|B\|$ for every $B\in\mathcal A$. The distance from
 
 ## Expansion
 
-A good expansion links:
+Separate the remaining steps:
 
-- the operator-norm closure of the finite combinations of translations on $H$ consists of operators diagonal in the basis $(e_n)$, whose norm is the supremum of their multipliers (no page yet);
+- the operator-norm closure of the finite combinations of translations on $H$ consists of operators diagonal in the basis $(e_n)$, with multipliers uniformly approximable by finite sums of characters;
 - Weyl sums with a quadratic phase: if $t/\pi$ is irrational, $\zeta$ lies on the unit circle and $j\ne0$ is an integer, the averages $\frac1N\sum_{n<N}\zeta^ne^{-itjn^2}$ tend to $0$ (no page yet);
-- for a point $g$ of the torus $\mathbb T^d$ (the $d$-fold power of the unit circle), the times $n\ge0$ at which $g^n$ is within a fixed distance of $1$ have positive lower density (no page yet);
 - the joint approach: for angles $a_1,\dots,a_d$, $g=(e^{-ia_1},\dots,e^{-ia_d})$, every $n_0$ and every point $w_0$ of the unit circle, some $n\ge0$ has $g^n$ close to $g^{n_0}$ and $e^{-itn^2}$ close to $w_0$ (no page yet);
-- [Bounded diagonal operator on a Hilbert basis](../../../../operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator.md) and [Operator norm of a diagonal operator](../../../../operator-theory/integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md);
-- [Parseval's identity on the circle](../../convergence-of-fourier-series/parseval-identity-on-the-circle.md);
-- [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md).
 
 ## Sources
 

@@ -8,6 +8,7 @@
 - [The cosines $\cos(n\pi x/L)$, $n\ge0$, form an orthogonal basis of $L^2(0,L)$](cosine-orthogonal-basis-of-an-interval.md)
 - [The reflection $x\mapsto L-x$ multiplies the $n$th Dirichlet and Neumann modes of $(0,L)$ by $\mp(-1)^n$](reflection-action-on-dirichlet-and-neumann-modes.md)
 - [Convolutions and linear combinations of translates have the same closure](closure-convolution-set-eq-closure-trans.md)
+- [Returns of powers in a finite torus](returns-of-powers-in-a-finite-torus.md)
 - [Irrational Schrödinger evolution and the circle translation algebra](translation-distance-of-irrational-schrodinger-evolution.md)
 - [Good periodic kernels](good-periodic-kernels/README.md)
 
