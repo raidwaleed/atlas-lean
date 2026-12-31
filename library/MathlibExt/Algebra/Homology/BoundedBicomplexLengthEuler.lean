@@ -49,13 +49,6 @@ private def moduleCatFiltrationStep (F : CategoryTheory.Filtration H EInt) (p : 
     F.obj (@WithBotTop.coe ℤ ((p : ℤ) - 1)) ⟶ F.obj ((p : ℤ) : EInt) :=
   F.moduleLengthStep p
 
-private theorem moduleCatFiltrationStep_length (F : CategoryTheory.Filtration H EInt)
-    (p : ℕ) :
-    Module.length R (F.obj ((p : ℤ) : EInt)) =
-      Module.length R (F.obj (@WithBotTop.coe ℤ ((p : ℤ) - 1))) +
-        Module.length R (cokernel (C := ModuleCat.{v} R) (moduleCatFiltrationStep F p)) :=
-  F.moduleLengthStep_length p
-
 private theorem moduleCatFiltration_length_eq (F : CategoryTheory.Filtration H EInt) (n : ℕ)
     (hzero : IsZero (F.obj ((-1 : ℤ) : EInt)))
     (hexhaustive : IsIso (F.ι.app ((n : ℤ) : EInt))) :

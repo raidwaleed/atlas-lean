@@ -728,8 +728,6 @@ private theorem Kop_norm_le {k : ℝ → ℝ → ℝ} (hk : GoodK k) {C : ℝ} (
   rw [Kop_apply hk]
   exact kint_le h f x
 
-private theorem Kop_congr {k k' : ℝ → ℝ → ℝ} (h : k = k') : Kop k = Kop k' := by rw [h]
-
 private theorem GoodK.lin {k l : ℝ → ℝ → ℝ} (hk : GoodK k) (hl : GoodK l) (c : ℝ) :
     GoodK fun x y => k x y + c * l x y := by
   obtain ⟨hc, C, hC, h⟩ := hk

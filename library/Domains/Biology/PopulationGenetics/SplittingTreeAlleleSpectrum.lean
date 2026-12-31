@@ -1858,9 +1858,6 @@ private def sub (ω : Sample) (j : ℕ) : Sample := fun u => ω (u ++ [j])
 private theorem birthAge_append (ω : Sample) (u : List ℕ) (j i : ℕ) :
     birthAge ω (u ++ [j]) i = birthAge (sub ω j) u i := rfl
 
-private theorem mutCount_append (ω : Sample) (u : List ℕ) (j : ℕ) (a : ℝ) :
-    mutCount ω (u ++ [j]) a = mutCount (sub ω j) u a := rfl
-
 private theorem birthTime_append (ω : Sample) (u : List ℕ) (j : ℕ) :
     birthTime ω (u ++ [j]) = birthAge ω [] j + birthTime (sub ω j) u := by
   induction u with
