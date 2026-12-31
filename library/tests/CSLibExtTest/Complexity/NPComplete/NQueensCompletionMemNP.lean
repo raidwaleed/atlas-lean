@@ -19,7 +19,7 @@ namespace CSLibExtTest.Complexity.NPComplete.NQueensCompletionMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.NQueensCompletion
 
--- Column zero has an empty unary payload. Even the empty one-cell board has a certificate.
+-- Column zero is encoded by the empty bitstring. Even the empty one-cell board has a certificate.
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
     ∃ w, w.length ≤ p.eval (bitEncode [[false]]).length ∧ R (bitEncode [[false]], w) = true := by
