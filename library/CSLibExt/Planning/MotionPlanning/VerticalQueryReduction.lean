@@ -110,64 +110,25 @@ theorem triC_ne_triD (S δ : ℝ) (hS : 0 < S) :
 
 /-- The explicit outer-triangle region is closed. -/
 theorem isClosed_outerTriRegion (S δ : ℝ) : IsClosed (outerTriRegion S δ) := by
-  have cf1 : Continuous fun p : plane => p 1 := by fun_prop
-  have cg1 : Continuous fun _ : plane => (-2 * S : ℝ) := continuous_const
-  have h1 : IsClosed {p : plane | -2 * S ≤ p 1} := isClosed_le cg1 cf1
-  have cf2 : Continuous fun p : plane => 6 * S * p 0 + (6 * S + δ) * p 1 := by
-    fun_prop
-  have cg2 : Continuous fun _ : plane => (6 * S ^ 2 - 2 * S * δ : ℝ) :=
-    continuous_const
-  have h2 : IsClosed {p : plane |
-      6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ} :=
-    isClosed_le cf2 cg2
-  have cf3 : Continuous fun p : plane => -6 * S * p 0 + δ * p 1 := by fun_prop
-  have cg3 : Continuous fun _ : plane => (18 * S ^ 2 + 10 * S * δ : ℝ) :=
-    continuous_const
-  have h3 : IsClosed {p : plane |
-      -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ} :=
-    isClosed_le cf3 cg3
-  exact IsClosed.inter h1 (IsClosed.inter h2 h3)
+  simp only [outerTriRegion, ofPred_and]
+  refine (isClosed_le ?_ ?_).inter ((isClosed_le ?_ ?_).inter (isClosed_le ?_ ?_)) <;> fun_prop
 
 /-- For `0 < S` and `0 < δ`, the explicit outer-triangle region is
 bounded. -/
 theorem isBounded_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     Bornology.IsBounded (outerTriRegion S δ) := by
   rw [isBounded_iff_forall_norm_le]
-  refine ⟨5 * S + 2 * δ, fun p hp => ?_⟩
-  obtain ⟨hc1, hc2, hc3⟩ := hp
-  have hS6 : (0:ℝ) < 6 * S := by linarith
-  have hSd2 : (0:ℝ) ≤ δ * (p 1 + 2 * S) :=
-    mul_nonneg (le_of_lt hδ) (by linarith)
-  have h3' : (6 * S) * (-3 * S - 2 * δ) ≤ (6 * S) * p 0 := by
-    linarith [hc3, hSd2]
-  have h0lo : -3 * S - 2 * δ ≤ p 0 := le_of_mul_le_mul_left h3' hS6
-  have hsq : ‖p‖ ^ 2 ≤ (5 * S + 2 * δ) ^ 2 := by
-    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
-    have hnn : (0:ℝ) ≤ ‖p 0‖ ^ 2 + ‖p 1‖ ^ 2 := by positivity
-    rw [Real.sq_sqrt hnn]
-    simp only [Real.norm_eq_abs, sq_abs]
-    nlinarith
-  nlinarith [hsq, norm_nonneg p, show (0:ℝ) ≤ ‖p‖ + (5 * S + 2 * δ) by positivity]
+  refine ⟨5 * S + 2 * δ, fun p ⟨hc1, hc2, hc3⟩ => ?_⟩
+  have h0 : p 0 ^ 2 ≤ (3 * S + 2 * δ) ^ 2 := sq_le_sq' (by nlinarith) (by nlinarith)
+  have h1 : p 1 ^ 2 ≤ (4 * S) ^ 2 := sq_le_sq' (by linarith) (by nlinarith)
+  rw [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.sqrt_le_left (by positivity)]
+  simp only [Real.norm_eq_abs, sq_abs]
+  nlinarith [mul_pos hS hδ]
 
 /-- The open outer triangle is open. -/
 theorem isOpen_outerTriInterior (S δ : ℝ) : IsOpen (outerTriInterior S δ) := by
-  have cf1 : Continuous fun p : plane => p 1 := by fun_prop
-  have cg1 : Continuous fun _ : plane => (-2 * S : ℝ) := continuous_const
-  have h1 : IsOpen {p : plane | -2 * S < p 1} := isOpen_lt cg1 cf1
-  have cf2 : Continuous fun p : plane => 6 * S * p 0 + (6 * S + δ) * p 1 := by
-    fun_prop
-  have cg2 : Continuous fun _ : plane => (6 * S ^ 2 - 2 * S * δ : ℝ) :=
-    continuous_const
-  have h2 : IsOpen {p : plane |
-      6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ} :=
-    isOpen_lt cf2 cg2
-  have cf3 : Continuous fun p : plane => -6 * S * p 0 + δ * p 1 := by fun_prop
-  have cg3 : Continuous fun _ : plane => (18 * S ^ 2 + 10 * S * δ : ℝ) :=
-    continuous_const
-  have h3 : IsOpen {p : plane |
-      -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ} :=
-    isOpen_lt cf3 cg3
-  exact IsOpen.inter h1 (IsOpen.inter h2 h3)
+  simp only [outerTriInterior, ofPred_and]
+  refine (isOpen_lt ?_ ?_).inter ((isOpen_lt ?_ ?_).inter (isOpen_lt ?_ ?_)) <;> fun_prop
 
 /-- The open outer triangle lies inside the closed region. -/
 theorem outerTriInterior_subset_region (S δ : ℝ) :
@@ -180,602 +141,190 @@ theorem outerTriInterior_subset_region (S δ : ℝ) :
 nonempty interior. -/
 theorem interiorNonempty_outerTriRegion (S δ : ℝ) (hS : 0 < S)
     (hδ : 0 < δ) : (interior (outerTriRegion S δ)).Nonempty := by
-  have hcen : (!₂[-S - δ, 0] : plane) ∈ outerTriInterior S δ := by
-    have c0 : (!₂[-S - δ, 0] : plane) 0 = -S - δ := by simp
-    have c1 : (!₂[-S - δ, 0] : plane) 1 = 0 := by simp
-    show -2 * S < (!₂[-S - δ, 0] : plane) 1 ∧
-      6 * S * (!₂[-S - δ, 0] : plane) 0 +
-          (6 * S + δ) * (!₂[-S - δ, 0] : plane) 1 <
-        6 * S ^ 2 - 2 * S * δ ∧
-      -6 * S * (!₂[-S - δ, 0] : plane) 0 +
-          δ * (!₂[-S - δ, 0] : plane) 1 <
-        18 * S ^ 2 + 10 * S * δ
-    rw [c0, c1]
-    have hpos : (0:ℝ) < 12 * S ^ 2 + 4 * S * δ := by positivity
-    exact ⟨by linarith, by linarith [hpos], by linarith [hpos]⟩
-  refine ⟨!₂[-S - δ, 0], ?_⟩
-  exact interior_maximal (outerTriInterior_subset_region S δ)
-    (isOpen_outerTriInterior S δ) hcen
+  refine ⟨!₂[-S - δ, 0], interior_maximal (outerTriInterior_subset_region S δ)
+    (isOpen_outerTriInterior S δ) ?_⟩
+  have hpos : 0 < 12 * S ^ 2 + 4 * S * δ := by positivity
+  simp only [outerTriInterior, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- Witness direction: downward unit step for the bottom edge. -/
-private def outer_e_down : plane := !₂[0, -1]
-
-/-- Witness direction: rightward unit step for the right edge. -/
-private def outer_e_right : plane := !₂[1, 0]
-
-/-- Witness direction: leftward unit step for the left edge. -/
-private def outer_e_left : plane := !₂[-1, 0]
-
-private theorem outer_e_down_norm : ‖outer_e_down‖ = 1 := by
-  rw [EuclideanSpace.norm_eq]
-  simp [outer_e_down]
-
-private theorem outer_e_right_norm : ‖outer_e_right‖ = 1 := by
-  rw [EuclideanSpace.norm_eq]
-  simp [outer_e_right]
-
-private theorem outer_e_left_norm : ‖outer_e_left‖ = 1 := by
-  rw [EuclideanSpace.norm_eq]
-  simp [outer_e_left]
-
-private theorem outer_dist_down (p : plane) (t : ℝ) :
-    dist (p + t • outer_e_down) p = |t| := by
-  rw [dist_eq_norm, add_sub_cancel_left, norm_smul, outer_e_down_norm, mul_one,
-    Real.norm_eq_abs]
-
-private theorem outer_dist_right (p : plane) (t : ℝ) :
-    dist (p + t • outer_e_right) p = |t| := by
-  rw [dist_eq_norm, add_sub_cancel_left, norm_smul, outer_e_right_norm, mul_one,
-    Real.norm_eq_abs]
-
-private theorem outer_dist_left (p : plane) (t : ℝ) :
-    dist (p + t • outer_e_left) p = |t| := by
-  rw [dist_eq_norm, add_sub_cancel_left, norm_smul, outer_e_left_norm, mul_one,
-    Real.norm_eq_abs]
-
-/-- Points on the bottom edge line are outside the interior. -/
-private theorem not_mem_interior_of_bot (S δ : ℝ) (p : plane)
-    (h : p 1 = -2 * S) :
-    p ∉ interior (outerTriRegion S δ) := by
-  intro hmem
-  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
-  obtain ⟨ε, hεpos, hεsub⟩ := hmem
-  set q := p + (ε / 2) • outer_e_down with hq
-  have hqball : q ∈ Metric.ball p ε := by
-    rw [Metric.mem_ball, outer_dist_down,
-      abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
-    linarith
-  have hqmem := hεsub hqball
-  obtain ⟨h1, _h2, _h3⟩ := hqmem
-  have hc1 : q 1 = p 1 + -(ε / 2) := by simp [hq, outer_e_down]
-  linarith
-
-/-- Points on the right edge line are outside the interior. -/
-private theorem not_mem_interior_of_right (S δ : ℝ) (hS : 0 < S) (p : plane)
-    (h : 6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ) :
-    p ∉ interior (outerTriRegion S δ) := by
-  intro hmem
-  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
-  obtain ⟨ε, hεpos, hεsub⟩ := hmem
-  set q := p + (ε / 2) • outer_e_right with hq
-  have hqball : q ∈ Metric.ball p ε := by
-    rw [Metric.mem_ball, outer_dist_right,
-      abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
-    linarith
-  have hqmem := hεsub hqball
-  obtain ⟨_h1, h2, _h3⟩ := hqmem
-  have hc0 : q 0 = p 0 + ε / 2 := by simp [hq, outer_e_right]
-  have hc1 : q 1 = p 1 := by simp [hq, outer_e_right]
-  rw [hc0, hc1] at h2
-  have hSe : (0:ℝ) < S * (ε / 2) := mul_pos hS (by linarith)
-  linarith [h2, h, hSe]
-
-/-- Points on the left edge line are outside the interior. -/
-private theorem not_mem_interior_of_left (S δ : ℝ) (hS : 0 < S) (p : plane)
-    (h : -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ) :
-    p ∉ interior (outerTriRegion S δ) := by
-  intro hmem
-  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
-  obtain ⟨ε, hεpos, hεsub⟩ := hmem
-  set q := p + (ε / 2) • outer_e_left with hq
-  have hqball : q ∈ Metric.ball p ε := by
-    rw [Metric.mem_ball, outer_dist_left,
-      abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
-    linarith
-  have hqmem := hεsub hqball
-  obtain ⟨_h1, _h2, h3⟩ := hqmem
-  have hc0 : q 0 = p 0 + -(ε / 2) := by simp [hq, outer_e_left]
-  have hc1 : q 1 = p 1 := by simp [hq, outer_e_left]
-  rw [hc0, hc1] at h3
-  have hSe : (0:ℝ) < S * (ε / 2) := mul_pos hS (by linarith)
-  linarith [h3, h, hSe]
+/-- If `p + t • u` lies outside the plane set `s` for every `t > 0`, then `p` is not an interior
+point of `s`. -/
+private theorem notMem_interior_of_step {s : Set plane} {p : plane} (u : plane)
+    (h : ∀ t : ℝ, 0 < t → p + t • u ∉ s) : p ∉ interior s := fun hp => by
+  have hc : Continuous fun t : ℝ => p + t • u := by fun_prop
+  obtain ⟨t, ht, hmem⟩ := ((hc.tendsto 0).eventually_mem
+    (by simpa using mem_interior_iff_mem_nhds.mp hp)).exists_gt
+  exact h t ht hmem
 
 /-- For `0 < S`, the interior of the closed outer triangle is the
 strict-inequality set. -/
 theorem interior_outerTriRegion_eq (S δ : ℝ) (hS : 0 < S) :
     interior (outerTriRegion S δ) = outerTriInterior S δ := by
-  apply Set.eq_of_subset_of_subset
-  · intro p hmem
-    have hsub : p ∈ outerTriRegion S δ := interior_subset hmem
-    obtain ⟨hle1, hle2, hle3⟩ := hsub
-    have hf1 : -2 * S < p 1 := by
-      by_contra hcon
-      have heq : p 1 = -2 * S := by linarith
-      exact not_mem_interior_of_bot S δ p heq hmem
-    have hf2 : 6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ := by
-      by_contra hcon
-      have heq : 6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ := by
-        linarith
-      exact not_mem_interior_of_right S δ hS p heq hmem
-    have hf3 : -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ := by
-      by_contra hcon
-      have heq : -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ := by
-        linarith
-      exact not_mem_interior_of_left S δ hS p heq hmem
-    exact ⟨hf1, hf2, hf3⟩
-  · have hmono := interior_mono (outerTriInterior_subset_region S δ)
-    rw [IsOpen.interior_eq (isOpen_outerTriInterior S δ)] at hmono
-    exact hmono
+  refine Set.Subset.antisymm (fun p hp => ?_)
+    (interior_maximal (outerTriInterior_subset_region S δ) (isOpen_outerTriInterior S δ))
+  obtain ⟨h1, h2, h3⟩ := interior_subset hp
+  refine ⟨h1.lt_of_ne fun h => ?_, h2.lt_of_ne fun h => ?_, h3.lt_of_ne fun h => ?_⟩
+  · refine notMem_interior_of_step !₂[0, -1] (fun t ht hq => ?_) hp
+    have := hq.1
+    simp at this
+    linarith
+  · refine notMem_interior_of_step !₂[1, 0] (fun t ht hq => ?_) hp
+    have := hq.2.1
+    simp at this
+    nlinarith [mul_pos hS ht]
+  · refine notMem_interior_of_step !₂[-1, 0] (fun t ht hq => ?_) hp
+    have := hq.2.2
+    simp at this
+    nlinarith [mul_pos hS ht]
 
-/-- Adjacent outer sides through the bottom-right vertex meet only there. -/
-private theorem seg_triAC_triCD_inter (S δ : ℝ) (hS : 0 < S) :
-    (segment ℝ (triA S δ) (triC S) ∩ segment ℝ (triC S) (triD S δ)
-      : Set plane) = {triC S} := by
-  ext p
-  constructor
-  · rintro ⟨hAC, hCD⟩
-    obtain ⟨a, b, -, -, hab, rfl⟩ := hAC
-    obtain ⟨c, d, -, hd, hcd, heq⟩ := hCD
-    have e0 : c * (3 * S) + d * (-3 * S - δ)
-        = a * (-3 * S - 2 * δ) + b * (3 * S) :=
-      congrArg (fun q : plane => q 0) heq
-    have e1 : c * (-2 * S) + d * (4 * S)
-        = a * (-2 * S) + b * (-2 * S) :=
-      congrArg (fun q : plane => q 1) heq
-    have e1' : S * (-2 * c + 4 * d) = S * (-2 * a - 2 * b) := by
-      linarith [e1]
-    have e1'' : -2 * c + 4 * d = -2 * a - 2 * b :=
-      mul_left_cancel₀ (ne_of_gt hS) e1'
-    have hd0 : d = 0 := by linarith [e1'', hab, hcd]
-    have hc1 : c = 1 := by linarith
-    have e0' : (6 * S + 2 * δ) * a = 0 := by
-      have hb0 : b = 1 - a := by linarith
-      have e0c := e0
-      rw [hc1, hd0, hb0] at e0c
-      linarith [e0c]
-    ext i
-    fin_cases i
-    · show a * (-3 * S - 2 * δ) + b * (3 * S) = 3 * S
-      linear_combination -e0' + 3 * S * hab
-    · show a * (-2 * S) + b * (-2 * S) = -2 * S
-      linear_combination -2 * S * hab
-  · intro hp
-    subst hp
-    exact ⟨right_mem_segment ℝ (triA S δ) (triC S),
-      left_mem_segment ℝ (triC S) (triD S δ)⟩
+/-- Barycentric coordinates of `p` for the outer triangle, when `0 < S` and `0 < δ`: the three
+weights sum to `1` and combine the vertices to `p`. Up to a positive factor, the weight of a vertex
+is the slack of the inequality that is tight on the opposite side. -/
+private theorem outerTri_barycentric (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) (p : plane) :
+    (6 * S ^ 2 - 2 * S * δ - (6 * S * p 0 + (6 * S + δ) * p 1)) / (36 * S ^ 2 + 12 * S * δ) +
+        (18 * S ^ 2 + 10 * S * δ - (-6 * S * p 0 + δ * p 1)) / (36 * S ^ 2 + 12 * S * δ) +
+        (p 1 + 2 * S) / (6 * S) = 1 ∧
+      ((6 * S ^ 2 - 2 * S * δ - (6 * S * p 0 + (6 * S + δ) * p 1)) /
+          (36 * S ^ 2 + 12 * S * δ)) • triA S δ +
+        ((18 * S ^ 2 + 10 * S * δ - (-6 * S * p 0 + δ * p 1)) /
+          (36 * S ^ 2 + 12 * S * δ)) • triC S +
+        ((p 1 + 2 * S) / (6 * S)) • triD S δ = p := by
+  have hN : 36 * S ^ 2 + 12 * S * δ ≠ 0 := by positivity
+  refine ⟨by field_simp; ring, ?_⟩
+  ext i
+  fin_cases i <;> simp [triA, triC, triD] <;> field_simp <;> ring
 
-/-- Adjacent outer sides through the apex meet only there. -/
-private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
-    (segment ℝ (triC S) (triD S δ) ∩ segment ℝ (triD S δ) (triA S δ)
-      : Set plane) = {triD S δ} := by
-  ext p
-  constructor
-  · rintro ⟨hCD, hDA⟩
-    obtain ⟨a, b, ha, -, hab, rfl⟩ := hCD
-    obtain ⟨c, d, -, -, hcd, heq⟩ := hDA
-    have e0 : c * (-3 * S - δ) + d * (-3 * S - 2 * δ)
-        = a * (3 * S) + b * (-3 * S - δ) :=
-      congrArg (fun q : plane => q 0) heq
-    have e1 : c * (4 * S) + d * (-2 * S)
-        = a * (-2 * S) + b * (4 * S) :=
-      congrArg (fun q : plane => q 1) heq
-    have e1' : S * (4 * c - 2 * d + 2 * a - 4 * b) = S * 0 := by
-      linarith [e1]
-    have e1'' : 4 * c - 2 * d + 2 * a - 4 * b = 0 :=
-      mul_left_cancel₀ (ne_of_gt hS) e1'
-    have ha : a = d := by linarith
-    have hc : c = b := by linarith
-    rw [ha, hc] at e0
-    have e0' : d * (6 * S + 2 * δ) = 0 := by linarith [e0]
-    have hd0 : d = 0 := by
-      have hpos : (0:ℝ) < 6 * S + 2 * δ := by linarith
-      rcases mul_eq_zero.mp e0' with h | h
-      · exact h
-      · exact absurd h hpos.ne'
-    have hb1 : b = 1 := by linarith [hd0]
-    have ha0 : a = 0 := by linarith
-    rw [ha0, hb1]
-    simp
-  · intro hp
-    subst hp
-    exact ⟨right_mem_segment ℝ (triC S) (triD S δ),
-      left_mem_segment ℝ (triD S δ) (triA S δ)⟩
-
-/-- Adjacent outer sides through the bottom-left vertex meet only there. -/
-private theorem seg_triDA_triAC_inter (S δ : ℝ) (hS : 0 < S) :
-    (segment ℝ (triD S δ) (triA S δ) ∩ segment ℝ (triA S δ) (triC S)
-      : Set plane) = {triA S δ} := by
-  ext p
-  constructor
-  · rintro ⟨hDA, hAC⟩
-    obtain ⟨a, b, ha, -, hab, rfl⟩ := hDA
-    obtain ⟨c, d, -, -, hcd, heq⟩ := hAC
-    have e1 : c * (-2 * S) + d * (-2 * S)
-        = a * (4 * S) + b * (-2 * S) :=
-      congrArg (fun q : plane => q 1) heq
-    have e1' : S * (-2 * c - 2 * d) = S * (4 * a - 2 * b) := by
-      linarith [e1]
-    have e1'' : -2 * c - 2 * d = 4 * a - 2 * b :=
-      mul_left_cancel₀ (ne_of_gt hS) e1'
-    have ha0 : a = 0 := by linarith [e1'', hab, hcd]
-    have hb1 : b = 1 := by linarith
-    rw [ha0, hb1]
-    simp
-  · intro hp
-    subst hp
-    exact ⟨right_mem_segment ℝ (triD S δ) (triA S δ),
-      left_mem_segment ℝ (triA S δ) (triC S)⟩
-
-/-- Bottom side: the segment from `triA` to `triC`, parametrized by `p 0`. -/
+/-- Bottom side: for `0 < S` and `0 < δ`, the segment from `triA` to `triC` is the part of the
+closed outer triangle where the first inequality is an equality. -/
 private theorem seg_mem_AC_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     (p : plane) :
     p ∈ segment ℝ (triA S δ) (triC S) ↔
     p 1 = -2 * S ∧
     6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ ∧
     -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
+  have hN : 0 < 36 * S ^ 2 + 12 * S * δ := by positivity
   constructor
-  · rintro ⟨a, b, ha, hb, hab, h⟩
-    have h0 : (a • triA S δ + b • triC S) 0 = p 0 := by rw [h]
-    have h1 : (a • triA S δ + b • triC S) 1 = p 1 := by rw [h]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triA_x, triA_y,
-      triC_x, triC_y] at h0 h1
-    have habS : (a + b) * S = 1 * S := by rw [hab]
-    have heq : p 1 = -2 * S := by linarith [h1, habS]
-    have h0S := congrArg (fun x : ℝ => (6 * S) * x) h0
-    have h1S := congrArg (fun x : ℝ => (6 * S + δ) * x) h1
-    have habS2 : (a + b) * S ^ 2 = 1 * S ^ 2 := by rw [hab]
-    have habSd : (a + b) * (S * δ) = 1 * (S * δ) := by rw [hab]
-    have hpos2 : (0:ℝ) ≤ 36 * S ^ 2 + 12 * S * δ := by positivity
-    have hle2 : 6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ := by
-      have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * a :=
-        mul_nonneg hpos2 ha
-      linarith [h0S, h1S, habS2, habSd, hprod]
-    have h1Sd := congrArg (fun x : ℝ => δ * x) h1
-    have hle3 : -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
-      have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * b :=
-        mul_nonneg hpos2 hb
-      linarith [h1Sd, habS2, habSd, hprod]
-    exact ⟨heq, hle2, hle3⟩
-  · rintro ⟨heq, hle2, hle3⟩
-    have hS6 : (0:ℝ) < 6 * S := by linarith
-    have hpos : (0:ℝ) < 6 * S + 2 * δ := by linarith
-    have hSd : (0:ℝ) ≤ (6 * S + δ) * (p 1 + 2 * S) :=
-      mul_nonneg (by linarith) (by linarith)
-    have h2' : (6 * S) * p 0 ≤ (6 * S) * (3 * S) := by linarith [hle2, hSd]
-    have hpx_hi : p 0 ≤ 3 * S := le_of_mul_le_mul_left h2' hS6
-    have hSd2 : (0:ℝ) ≤ δ * (p 1 + 2 * S) :=
-      mul_nonneg (le_of_lt hδ) (by linarith)
-    have h3' : (6 * S) * (-3 * S - 2 * δ) ≤ (6 * S) * p 0 := by
-      linarith [hle3, hSd2]
-    have hpx_lo : -3 * S - 2 * δ ≤ p 0 := le_of_mul_le_mul_left h3' hS6
-    set t : ℝ := (p 0 + 3 * S + 2 * δ) / (6 * S + 2 * δ)
-    have ht0 : (0:ℝ) ≤ t := by
-      exact div_nonneg (by linarith) hpos.le
-    have ht1 : t ≤ 1 := by
-      rw [div_le_one hpos]
-      linarith
-    have htmul : t * (6 * S + 2 * δ) = p 0 + 3 * S + 2 * δ := by
-      rw [div_mul_cancel₀ _ hpos.ne']
-    refine ⟨1 - t, t, by linarith, ht0, by ring, ?_⟩
-    ext i
-    fin_cases i
-    · show (1 - t) * (-3 * S - 2 * δ) + t * (3 * S) = p 0
-      linarith [htmul]
-    · show (1 - t) * (-2 * S) + t * (-2 * S) = p 1
-      linarith [heq]
+  · rintro ⟨a, b, ha, hb, hab, rfl⟩
+    obtain rfl : b = 1 - a := by linarith
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triA_x, triA_y, triC_x, triC_y]
+    exact ⟨by ring, by nlinarith [mul_nonneg ha hN.le], by nlinarith [mul_nonneg hb hN.le]⟩
+  · rintro ⟨h1, h2, h3⟩
+    have h := outerTri_barycentric S δ hS hδ p
+    rw [show (p 1 + 2 * S) / (6 * S) = 0 by rw [h1]; ring, add_zero, zero_smul, add_zero] at h
+    exact ⟨_, _, div_nonneg (by linarith) hN.le, div_nonneg (by linarith) hN.le, h⟩
 
-/-- Right side: the segment from `triC` to `triD`, parametrized by `p 1`. -/
+/-- Right side: for `0 < S` and `0 < δ`, the segment from `triC` to `triD` is the part of the
+closed outer triangle where the second inequality is an equality. -/
 private theorem seg_mem_CD_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     (p : plane) :
     p ∈ segment ℝ (triC S) (triD S δ) ↔
     -2 * S ≤ p 1 ∧
     6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ ∧
     -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
+  have hN : 0 < 36 * S ^ 2 + 12 * S * δ := by positivity
   constructor
-  · rintro ⟨a, b, ha, hb, hab, h⟩
-    have h0 : (a • triC S + b • triD S δ) 0 = p 0 := by rw [h]
-    have h1 : (a • triC S + b • triD S δ) 1 = p 1 := by rw [h]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triC_x, triC_y,
-      triD_x, triD_y] at h0 h1
-    have habS : (a + b) * S = 1 * S := by rw [hab]
-    have hle1 : -2 * S ≤ p 1 := by
-      have hbS : (0:ℝ) ≤ b * S := mul_nonneg hb hS.le
-      linarith [h1, habS, hbS]
-    have h0S := congrArg (fun x : ℝ => (6 * S) * x) h0
-    have h1S := congrArg (fun x : ℝ => (6 * S + δ) * x) h1
-    have habR : (a + b) * (6 * S ^ 2 - 2 * S * δ)
-        = 1 * (6 * S ^ 2 - 2 * S * δ) := by rw [hab]
-    have heq : 6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ := by
-      linarith [h0S, h1S, habR]
-    have h1Sd := congrArg (fun x : ℝ => δ * x) h1
-    have habR3 : (a + b) * (18 * S ^ 2 + 10 * S * δ)
-        = 1 * (18 * S ^ 2 + 10 * S * δ) := by rw [hab]
-    have hpos2 : (0:ℝ) ≤ 36 * S ^ 2 + 12 * S * δ := by positivity
-    have hle3 : -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
-      have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * a :=
-        mul_nonneg hpos2 ha
-      linarith [h1Sd, habR3, hprod]
-    exact ⟨hle1, heq, hle3⟩
-  · rintro ⟨hle1, heq, hle3⟩
-    have hS6 : (0:ℝ) < 6 * S := by linarith
-    have hpos2 : (0:ℝ) < 6 * S + 2 * δ := by linarith
-    have hsum : (6 * S + 2 * δ) * p 1 ≤ (6 * S + 2 * δ) * (4 * S) := by
-      linarith [heq, hle3]
-    have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
-    set t : ℝ := (p 1 + 2 * S) / (6 * S)
-    have ht0 : (0:ℝ) ≤ t := by
-      exact div_nonneg (by linarith) hS6.le
-    have ht1 : t ≤ 1 := by
-      rw [div_le_one hS6]
-      linarith
-    have htmul : t * (6 * S) = p 1 + 2 * S := by
-      rw [div_mul_cancel₀ _ hS6.ne']
-    refine ⟨1 - t, t, by linarith, ht0, by ring, ?_⟩
-    ext i
-    fin_cases i
-    · show (1 - t) * (3 * S) + t * (-3 * S - δ) = p 0
-      have htmulS := congrArg (fun x : ℝ => S * x) htmul
-      have htmulD := congrArg (fun x : ℝ => δ * x) htmul
-      have key : (6 * S) * ((1 - t) * (3 * S) + t * (-3 * S - δ))
-          = (6 * S) * p 0 := by
-        linarith [htmulS, htmulD, heq]
-      have c0 := mul_left_cancel₀ (ne_of_gt hS6) key
-      linarith [c0]
-    · show (1 - t) * (-2 * S) + t * (4 * S) = p 1
-      linarith [htmul]
+  · rintro ⟨a, b, ha, hb, hab, rfl⟩
+    obtain rfl : b = 1 - a := by linarith
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triC_x, triC_y, triD_x, triD_y]
+    exact ⟨by nlinarith [mul_nonneg hb hS.le], by ring, by nlinarith [mul_nonneg ha hN.le]⟩
+  · rintro ⟨h1, h2, h3⟩
+    have h := outerTri_barycentric S δ hS hδ p
+    rw [h2, sub_self, zero_div, zero_add, zero_smul, zero_add] at h
+    exact ⟨_, _, div_nonneg (by linarith) hN.le, div_nonneg (by linarith) (by positivity), h⟩
 
-/-- Left side: the segment from `triD` to `triA`, parametrized by `p 1`. -/
+/-- Left side: for `0 < S` and `0 < δ`, the segment from `triD` to `triA` is the part of the
+closed outer triangle where the third inequality is an equality. -/
 private theorem seg_mem_DA_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     (p : plane) :
     p ∈ segment ℝ (triD S δ) (triA S δ) ↔
     -2 * S ≤ p 1 ∧
     6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ ∧
     -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ := by
+  have hN : 0 < 36 * S ^ 2 + 12 * S * δ := by positivity
   constructor
-  · rintro ⟨a, b, ha, hb, hab, h⟩
-    have h0 : (a • triD S δ + b • triA S δ) 0 = p 0 := by rw [h]
-    have h1 : (a • triD S δ + b • triA S δ) 1 = p 1 := by rw [h]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triD_x, triD_y,
-      triA_x, triA_y] at h0 h1
-    have habS : (a + b) * S = 1 * S := by rw [hab]
-    have hle1 : -2 * S ≤ p 1 := by
-      have haS : (0:ℝ) ≤ a * S := mul_nonneg ha hS.le
-      linarith [h1, habS, haS]
-    have h0S := congrArg (fun x : ℝ => (6 * S) * x) h0
-    have h1S := congrArg (fun x : ℝ => (6 * S + δ) * x) h1
-    have habR : (a + b) * (6 * S ^ 2 - 2 * S * δ)
-        = 1 * (6 * S ^ 2 - 2 * S * δ) := by rw [hab]
-    have hpos2 : (0:ℝ) ≤ 36 * S ^ 2 + 12 * S * δ := by positivity
-    have hle2 : 6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ := by
-      have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * b :=
-        mul_nonneg hpos2 hb
-      linarith [h0S, h1S, habR, hprod]
-    have h1Sd := congrArg (fun x : ℝ => δ * x) h1
-    have habR3 : (a + b) * (18 * S ^ 2 + 10 * S * δ)
-        = 1 * (18 * S ^ 2 + 10 * S * δ) := by rw [hab]
-    have heq : -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ := by
-      linarith [h1Sd, habR3]
-    exact ⟨hle1, hle2, heq⟩
-  · rintro ⟨hle1, hle2, heq3⟩
-    have hS6 : (0:ℝ) < 6 * S := by linarith
-    have hpos2 : (0:ℝ) < 6 * S + 2 * δ := by linarith
-    have hsum : (6 * S + 2 * δ) * p 1 ≤ (6 * S + 2 * δ) * (4 * S) := by
-      linarith [hle2, heq3]
-    have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
-    set t : ℝ := (p 1 + 2 * S) / (6 * S)
-    have ht0 : (0:ℝ) ≤ t := by
-      exact div_nonneg (by linarith) hS6.le
-    have ht1 : t ≤ 1 := by
-      rw [div_le_one hS6]
-      linarith
-    have htmul : t * (6 * S) = p 1 + 2 * S := by
-      rw [div_mul_cancel₀ _ hS6.ne']
-    refine ⟨t, 1 - t, ht0, by linarith, by ring, ?_⟩
-    ext i
-    fin_cases i
-    · show t * (-3 * S - δ) + (1 - t) * (-3 * S - 2 * δ) = p 0
-      have htmulD := congrArg (fun x : ℝ => δ * x) htmul
-      have key : (6 * S) * (t * (-3 * S - δ) + (1 - t) * (-3 * S - 2 * δ))
-          = (6 * S) * p 0 := by
-        linarith [htmulD, heq3]
-      have c0 := mul_left_cancel₀ (ne_of_gt hS6) key
-      linarith [c0]
-    · show t * (4 * S) + (1 - t) * (-2 * S) = p 1
-      linarith [htmul]
-
-/-- The outer triangle has three vertices. -/
-private theorem len_ge_outerTri (S δ : ℝ) :
-    3 ≤ [triA S δ, triC S, triD S δ].length := by simp
-
-/-- The outer-triangle vertices have no duplicates. -/
-private theorem nodup_outerTriVerts (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
-    List.Nodup [triA S δ, triC S, triD S δ] := by
-  simp only [List.nodup_cons]
-  refine ⟨?_, ?_, ?_, List.nodup_nil⟩
-  · simp [triA_ne_triC S δ hS hδ, triA_ne_triD S δ hδ]
-  · simp [triC_ne_triD S δ hS]
-  · simp
-
-/-- No outer-triangle edge occurrence is degenerate. -/
-private theorem noZero_outerTriVerts (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
-    ∀ e ∈ cyclicEdges [triA S δ, triC S, triD S δ], e.1 ≠ e.2 := by
-  have heq : cyclicEdges [triA S δ, triC S, triD S δ] =
-      [(triA S δ, triC S), (triC S, triD S δ),
-        (triD S δ, triA S δ)] := rfl
-  intro e he
-  rw [heq] at he
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-  rcases he with rfl | rfl | rfl
-  · exact triA_ne_triC S δ hS hδ
-  · exact triC_ne_triD S δ hS
-  · exact (triA_ne_triD S δ hδ).symm
+  · rintro ⟨a, b, ha, hb, hab, rfl⟩
+    obtain rfl : b = 1 - a := by linarith
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, triD_x, triD_y, triA_x, triA_y]
+    exact ⟨by nlinarith [mul_nonneg ha hS.le], by nlinarith [mul_nonneg hb hN.le], by ring⟩
+  · rintro ⟨h1, h2, h3⟩
+    have h := outerTri_barycentric S δ hS hδ p
+    rw [h3, sub_self, zero_div, add_zero, zero_smul, add_zero, add_comm, add_comm (_ • _)] at h
+    exact ⟨_, _, div_nonneg (by linarith) (by positivity), div_nonneg (by linarith) hN.le, h⟩
 
 /-- For `0 < S` and `0 < δ`, the outer triangle satisfies
 occurrence-based simplicity. -/
 theorem simple_outerTri (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     PolySimple [triA S δ, triC S, triD S δ] := by
-  refine ⟨len_ge_outerTri S δ, nodup_outerTriVerts S δ hS hδ,
-    noZero_outerTriVerts S δ hS hδ, ?_⟩
-  intro i j hi hj hne
-  have hi3 : i < 3 := hi
-  have hj3 : j < 3 := hj
-  interval_cases i <;> interval_cases j
-  · exact absurd rfl hne
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triA S δ, triC S} : Set plane) ∩
-          ({triC S, triD S δ} : Set plane)),
-        (segment ℝ (triA S δ) (triC S) ∩
-          segment ℝ (triC S) (triD S δ) : Set plane) = {p}
-      exact ⟨triC S, by simp, seg_triAC_triCD_inter S δ hS⟩
-    · show edgeAdjacent 0 1 3
-      unfold edgeAdjacent
-      decide
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triA S δ, triC S} : Set plane) ∩
-          ({triD S δ, triA S δ} : Set plane)),
-        (segment ℝ (triA S δ) (triC S) ∩
-          segment ℝ (triD S δ) (triA S δ) : Set plane) = {p}
-      refine ⟨triA S δ, by simp, ?_⟩
-      rw [Set.inter_comm]
-      exact seg_triDA_triAC_inter S δ hS
-    · show edgeAdjacent 0 2 3
-      unfold edgeAdjacent
-      decide
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triC S, triD S δ} : Set plane) ∩
-          ({triA S δ, triC S} : Set plane)),
-        (segment ℝ (triC S) (triD S δ) ∩
-          segment ℝ (triA S δ) (triC S) : Set plane) = {p}
-      refine ⟨triC S, by simp, ?_⟩
-      rw [Set.inter_comm]
-      exact seg_triAC_triCD_inter S δ hS
-    · show edgeAdjacent 1 0 3
-      unfold edgeAdjacent
-      decide
-  · exact absurd rfl hne
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triC S, triD S δ} : Set plane) ∩
-          ({triD S δ, triA S δ} : Set plane)),
-        (segment ℝ (triC S) (triD S δ) ∩
-          segment ℝ (triD S δ) (triA S δ) : Set plane) = {p}
-      exact ⟨triD S δ, by simp, seg_triCD_triDA_inter S δ hS hδ⟩
-    · show edgeAdjacent 1 2 3
-      unfold edgeAdjacent
-      decide
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triD S δ, triA S δ} : Set plane) ∩
-          ({triA S δ, triC S} : Set plane)),
-        (segment ℝ (triD S δ) (triA S δ) ∩
-          segment ℝ (triA S δ) (triC S) : Set plane) = {p}
-      exact ⟨triA S δ, by simp, seg_triDA_triAC_inter S δ hS⟩
-    · show edgeAdjacent 2 0 3
-      unfold edgeAdjacent
-      decide
-  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
-    · show ∃ p ∈ (({triD S δ, triA S δ} : Set plane) ∩
-          ({triC S, triD S δ} : Set plane)),
-        (segment ℝ (triD S δ) (triA S δ) ∩
-          segment ℝ (triC S) (triD S δ) : Set plane) = {p}
-      refine ⟨triD S δ, by simp, ?_⟩
-      rw [Set.inter_comm]
-      exact seg_triCD_triDA_inter S δ hS hδ
-    · show edgeAdjacent 2 1 3
-      unfold edgeAdjacent
-      decide
-  · exact absurd rfl hne
-
-/-- DEFINITIONAL computation: the outer-triangle edge list. -/
-private theorem outerTri_cyclicEdges (S δ : ℝ) :
-    cyclicEdges [triA S δ, triC S, triD S δ] =
-      [(triA S δ, triC S), (triC S, triD S δ),
-        (triD S δ, triA S δ)] := rfl
-
-/-- The outer-triangle boundary chain is the union of its three sides. -/
-private theorem outerTri_boundary_unfold (S δ : ℝ) :
-    boundarySet [triA S δ, triC S, triD S δ] =
-      segment ℝ (triA S δ) (triC S) ∪ segment ℝ (triC S) (triD S δ) ∪
-        segment ℝ (triD S δ) (triA S δ) := by
-  have h : boundarySet [triA S δ, triC S, triD S δ] =
-      {p | ∃ e ∈ ([(triA S δ, triC S), (triC S, triD S δ),
-        (triD S δ, triA S δ)] : List (plane × plane)),
-        p ∈ segment ℝ e.1 e.2} := by
-    unfold boundarySet
-    rw [outerTri_cyclicEdges]
-  rw [h]
-  ext p
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  constructor
-  · rintro ⟨e, he, hp⟩
+  have hN : 0 < 6 * S := by positivity
+  have hcoord {p q : plane} (h0 : p 0 = q 0) (h1 : p 1 = q 1) : p ∈ ({q} : Set plane) := by
+    ext i
+    fin_cases i <;> assumption
+  have hAC : segment ℝ (triA S δ) (triC S) ∩ segment ℝ (triC S) (triD S δ) = {triC S} := by
+    refine Set.Subset.antisymm (fun p ⟨h, h'⟩ => ?_) (singleton_subset_iff.mpr
+      ⟨right_mem_segment .., left_mem_segment ..⟩)
+    have h1 := ((seg_mem_AC_iff S δ hS hδ p).mp h).1
+    have h2 := ((seg_mem_CD_iff S δ hS hδ p).mp h').2.1
+    rw [h1] at h2
+    exact hcoord (by rw [triC_x]; exact mul_left_cancel₀ hN.ne' (by linarith)) (by rw [h1, triC_y])
+  have hCD : segment ℝ (triC S) (triD S δ) ∩ segment ℝ (triD S δ) (triA S δ) = {triD S δ} := by
+    refine Set.Subset.antisymm (fun p ⟨h, h'⟩ => ?_) (singleton_subset_iff.mpr
+      ⟨right_mem_segment .., left_mem_segment ..⟩)
+    have h2 := ((seg_mem_CD_iff S δ hS hδ p).mp h).2.1
+    have h3 := ((seg_mem_DA_iff S δ hS hδ p).mp h').2.2
+    have h1 : p 1 = 4 * S :=
+      mul_left_cancel₀ (show 6 * S + 2 * δ ≠ 0 by positivity) (by linarith)
+    rw [h1] at h2
+    exact hcoord (by rw [triD_x]; exact mul_left_cancel₀ hN.ne' (by linarith)) (by rw [h1, triD_y])
+  have hDA : segment ℝ (triD S δ) (triA S δ) ∩ segment ℝ (triA S δ) (triC S) = {triA S δ} := by
+    refine Set.Subset.antisymm (fun p ⟨h, h'⟩ => ?_) (singleton_subset_iff.mpr
+      ⟨right_mem_segment .., left_mem_segment ..⟩)
+    have h3 := ((seg_mem_DA_iff S δ hS hδ p).mp h).2.2
+    have h1 := ((seg_mem_AC_iff S δ hS hδ p).mp h').1
+    rw [h1] at h3
+    exact hcoord (by rw [triA_x]; exact mul_left_cancel₀ hN.ne' (by linarith)) (by rw [h1, triA_y])
+  refine ⟨by simp, by simp [triA_ne_triC S δ hS hδ, triA_ne_triD S δ hδ, triC_ne_triD S δ hS],
+    fun e he => ?_, fun i j hi hj hne => ?_⟩
+  · simp only [cyclicEdges, cyclicEdgesAux, List.mem_cons, List.not_mem_nil, or_false] at he
     rcases he with rfl | rfl | rfl
-    · exact Or.inl (Or.inl hp)
-    · exact Or.inl (Or.inr hp)
-    · exact Or.inr hp
-  · rintro ((h1 | h2) | h3)
-    · exact ⟨(triA S δ, triC S), Or.inl rfl, h1⟩
-    · exact ⟨(triC S, triD S δ), Or.inr (Or.inl rfl), h2⟩
-    · exact ⟨(triD S δ, triA S δ), Or.inr (Or.inr rfl), h3⟩
+    exacts [triA_ne_triC S δ hS hδ, triC_ne_triD S δ hS, (triA_ne_triD S δ hδ).symm]
+  · have hi3 : i < 3 := hi
+    have hj3 : j < 3 := hj
+    have hadj : edgeAdjacent i j (cyclicEdges [triA S δ, triC S, triD S δ]).length := by
+      change (i + 1) % 3 = j ∨ (j + 1) % 3 = i
+      omega
+    refine ⟨fun _ => ?_, fun h => absurd hadj h⟩
+    interval_cases i <;> interval_cases j
+    · exact absurd rfl hne
+    · exact ⟨_, ⟨Or.inr rfl, Or.inl rfl⟩, hAC⟩
+    · exact ⟨_, ⟨Or.inl rfl, Or.inr rfl⟩, (Set.inter_comm _ _).trans hDA⟩
+    · exact ⟨_, ⟨Or.inl rfl, Or.inr rfl⟩, (Set.inter_comm _ _).trans hAC⟩
+    · exact absurd rfl hne
+    · exact ⟨_, ⟨Or.inr rfl, Or.inl rfl⟩, hCD⟩
+    · exact ⟨_, ⟨Or.inr rfl, Or.inl rfl⟩, hDA⟩
+    · exact ⟨_, ⟨Or.inl rfl, Or.inr rfl⟩, (Set.inter_comm _ _).trans hCD⟩
+    · exact absurd rfl hne
 
 /-- For `0 < S` and `0 < δ`, the frontier of the explicit outer
 triangle is its boundary chain. -/
 theorem frontier_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     frontier (outerTriRegion S δ) =
       boundarySet [triA S δ, triC S, triD S δ] := by
-  rw [IsClosed.frontier_eq (isClosed_outerTriRegion S δ),
-    interior_outerTriRegion_eq S δ hS,
-    outerTri_boundary_unfold S δ]
+  rw [(isClosed_outerTriRegion S δ).frontier_eq, interior_outerTriRegion_eq S δ hS]
   ext p
-  simp only [outerTriRegion, outerTriInterior, mem_ofPred_eq, mem_sdiff,
-    mem_union]
+  simp only [boundarySet, cyclicEdges, cyclicEdgesAux, List.mem_cons, List.not_mem_nil, or_false,
+    exists_eq_or_imp, exists_eq_left, seg_mem_AC_iff S δ hS hδ, seg_mem_CD_iff S δ hS hδ,
+    seg_mem_DA_iff S δ hS hδ, outerTriRegion, outerTriInterior, mem_ofPred_eq, mem_sdiff]
   constructor
-  · rintro ⟨⟨hle1, hle2, hle3⟩, hnot⟩
-    have hdisj : p 1 = -2 * S ∨
-        6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ ∨
-        -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ := by
-      by_contra hcon
-      have hne1 : p 1 ≠ -2 * S := fun heq => hcon (Or.inl heq)
-      have hne2 : 6 * S * p 0 + (6 * S + δ) * p 1 ≠ 6 * S ^ 2 - 2 * S * δ :=
-        fun heq => hcon (Or.inr (Or.inl heq))
-      have hne3 : -6 * S * p 0 + δ * p 1 ≠ 18 * S ^ 2 + 10 * S * δ :=
-        fun heq => hcon (Or.inr (Or.inr heq))
-      have hf1 : -2 * S < p 1 := lt_of_le_of_ne' hle1 hne1
-      have hf2 : 6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ :=
-        lt_of_le_of_ne hle2 hne2
-      have hf3 : -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ :=
-        lt_of_le_of_ne hle3 hne3
-      exact hnot ⟨hf1, hf2, hf3⟩
-    rcases hdisj with heq1 | heq2 | heq3
-    · have hmem : p ∈ segment ℝ (triA S δ) (triC S) :=
-        (seg_mem_AC_iff S δ hS hδ p).mpr ⟨heq1, hle2, hle3⟩
-      exact Or.inl (Or.inl hmem)
-    · have hmem : p ∈ segment ℝ (triC S) (triD S δ) :=
-        (seg_mem_CD_iff S δ hS hδ p).mpr ⟨hle1, heq2, hle3⟩
-      exact Or.inl (Or.inr hmem)
-    · have hmem : p ∈ segment ℝ (triD S δ) (triA S δ) :=
-        (seg_mem_DA_iff S δ hS hδ p).mpr ⟨hle1, hle2, heq3⟩
-      exact Or.inr hmem
-  · rintro ((hAC | hCD) | hDA)
-    · obtain ⟨heq1, hle2, hle3⟩ := (seg_mem_AC_iff S δ hS hδ p).mp hAC
-      refine ⟨⟨le_of_eq heq1.symm, hle2, hle3⟩, ?_⟩
-      rintro ⟨hf1, _hf2, _hf3⟩
-      linarith [heq1]
-    · obtain ⟨hle1, heq2, hle3⟩ := (seg_mem_CD_iff S δ hS hδ p).mp hCD
-      refine ⟨⟨hle1, le_of_eq heq2, hle3⟩, ?_⟩
-      rintro ⟨_hf1, hf2, _hf3⟩
-      linarith [heq2]
-    · obtain ⟨hle1, hle2, heq3⟩ := (seg_mem_DA_iff S δ hS hδ p).mp hDA
-      refine ⟨⟨hle1, hle2, le_of_eq heq3⟩, ?_⟩
-      rintro ⟨_hf1, _hf2, hf3⟩
-      linarith [heq3]
+  · rintro ⟨⟨h1, h2, h3⟩, h⟩
+    rcases h1.eq_or_lt with h1' | h1'
+    · exact Or.inl ⟨h1'.symm, h2, h3⟩
+    rcases h2.eq_or_lt with h2' | h2'
+    · exact Or.inr (Or.inl ⟨h1, h2', h3⟩)
+    exact Or.inr (Or.inr ⟨h1, h2, h3.eq_of_not_lt fun h3' => h ⟨h1', h2', h3'⟩⟩)
+  · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
+    · exact ⟨⟨h1.ge, h2, h3⟩, fun h => h.1.ne' h1⟩
+    · exact ⟨⟨h1, h2.le, h3⟩, fun h => h.2.1.ne h2⟩
+    · exact ⟨⟨h1, h2, h3.le⟩, fun h => h.2.2.ne h3⟩
 
 /-- The outer triangle as a `Poly`: vertices
 `[triA S δ, triC S, triD S δ]` and region `outerTriRegion S δ`, for
@@ -813,113 +362,43 @@ theorem mem_interior_outerTriPoly_of_quarterBox (S δ : ℝ) (hS : 0 < S)
   refine ⟨by linarith, ?_, ?_⟩ <;>
     nlinarith [mul_pos hS hS, mul_pos hS hδ]
 
-/-- Convex combinations of quarter-box points stay in the quarter box. -/
-private theorem mem_quarterBox_of_convex_comb {S : ℝ} {x y : plane}
-    (hx : |x 0| < S / 4 ∧ |x 1| < S / 4)
-    (hy : |y 0| < S / 4 ∧ |y 1| < S / 4) {a b : ℝ} (ha : 0 ≤ a)
-    (hb : 0 ≤ b) (hab : a + b = 1) :
-    |(a • x + b • y) 0| < S / 4 ∧ |(a • x + b • y) 1| < S / 4 := by
-  refine ⟨?_, ?_⟩
-  · calc |a * x 0 + b * y 0| ≤ |a * x 0| + |b * y 0| := abs_add_le _ _
-      _ = a * |x 0| + b * |y 0| := by
-        rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
-      _ < S / 4 := convex_Iio (S / 4) hx.1 hy.1 ha hb hab
-  · calc |a * x 1 + b * y 1| ≤ |a * x 1| + |b * y 1| := abs_add_le _ _
-      _ = a * |x 1| + b * |y 1| := by
-        rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
-      _ < S / 4 := convex_Iio (S / 4) hx.2 hy.2 ha hb hab
-
-/-- A ray from a point of a closed bounded set reaches its frontier. -/
-private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
-    (hsclosed : IsClosed s) (hsb : Bornology.IsBounded s)
-    {p : plane} (hp : p ∈ s) {u : plane} (hu : u ≠ 0) :
-    ∃ t : ℝ, 0 ≤ t ∧ p + t • u ∈ frontier s := by
-  set T : Set ℝ := {t | 0 ≤ t ∧ p + t • u ∈ s}
-  have hne : T.Nonempty := ⟨0, le_rfl, by simpa using hp⟩
-  have hcont : Continuous fun t : ℝ => p + t • u := by fun_prop
-  have hTclosed : IsClosed T := isClosed_Ici.inter (hsclosed.preimage hcont)
-  obtain ⟨C, hC⟩ := hsb.subset_closedBall p
-  have hbdd : BddAbove T := by
-    refine ⟨C / ‖u‖, fun t ht => (le_div_iff₀ (norm_pos_iff.mpr hu)).2 ?_⟩
-    simpa only [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul,
-      Real.norm_eq_abs, abs_of_nonneg ht.1] using hC ht.2
-  obtain ⟨ht, hq⟩ := hTclosed.csSup_mem hne hbdd
-  refine ⟨sSup T, ht, (mem_frontier_iff_notMem_interior hq).2 fun hi => ?_⟩
-  obtain ⟨t, hlt, hmem⟩ :=
-    ((hcont.tendsto (sSup T)).eventually_mem (mem_interior_iff_mem_nhds.mp hi)).exists_gt
-  exact hlt.not_ge (le_csSup hbdd ⟨ht.trans hlt.le, hmem⟩)
-
-/-- A closed bounded region whose frontier lies inside a convex set
-lies inside it. -/
-private theorem subset_convex_of_frontier_subset {s U : Set plane}
-    (hUconv : Convex ℝ U) (hsclosed : IsClosed s)
-    (hsb : Bornology.IsBounded s) (hfront : frontier s ⊆ U) :
-    s ⊆ U := by
-  intro p hp
-  obtain ⟨u0, hu0ne⟩ := exists_ne (0 : plane)
-  obtain ⟨t1, ht1, hq1⟩ :=
-    exists_add_smul_mem_frontier_of_mem hsclosed hsb hp hu0ne
-  obtain ⟨t2, ht2, hq2⟩ :=
-    exists_add_smul_mem_frontier_of_mem hsclosed hsb hp
-      (neg_ne_zero.mpr hu0ne)
-  let f : ℝ →ᵃ[ℝ] plane := AffineMap.lineMap p (p + u0)
-  have h1 : t1 ∈ f ⁻¹' U := by
-    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq1
-  have h2 : -t2 ∈ f ⁻¹' U := by
-    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq2
-  have h0 : (0 : ℝ) ∈ f ⁻¹' U :=
-    (hUconv.affine_preimage f).ordConnected.out h2 h1 ⟨neg_nonpos.mpr ht2, ht1⟩
-  simpa [f] using h0
+/-- If `α ^ 2 + β ^ 2` is positive and `α * v 0 + β * v 1 < c` at every vertex `v` of a polygon,
+then `α * p 0 + β * p 1 < c` at every point `p` of its region. -/
+private theorem linear_lt_of_vertices {P : Poly} {α β c : ℝ} (hαβ : 0 < α ^ 2 + β ^ 2)
+    (h : ∀ v ∈ P.vertices, α * v 0 + β * v 1 < c) {p : plane} (hp : p ∈ P.region) :
+    α * p 0 + β * p 1 < c := by
+  -- The form is largest at a frontier point `q`, since steps along `(α, β)` increase it.
+  obtain ⟨q, hq, hmax⟩ := (Metric.isCompact_of_isClosed_isBounded P.closed_region
+    P.bounded).exists_isMaxOn ⟨p, hp⟩ (f := fun p : plane => α * p 0 + β * p 1) (by fun_prop)
+  have hqf : q ∈ frontier P.region := (mem_frontier_iff_notMem_interior hq).mpr <|
+    notMem_interior_of_step !₂[α, β] fun t ht hmem => by
+      have := hmax hmem
+      simp at this
+      nlinarith [mul_pos ht hαβ]
+  rw [P.boundary_eq] at hqf
+  obtain ⟨e, he, a, b, ha, hb, hab, rfl⟩ := hqf
+  obtain ⟨h₁, h₂⟩ := VerticalDecomposition.mem_cyclicEdges_endpoints P.vertices e he
+  refine (hmax hp).trans_lt ?_
+  have := mem_Iio.mp (convex_Iio c (mem_Iio.mpr (h _ h₁)) (mem_Iio.mpr (h _ h₂)) ha hb hab)
+  simp only [smul_eq_mul, PiLp.add_apply, PiLp.smul_apply] at this ⊢
+  linarith
 
 /-- Every obstacle region lies in the open quarter box when all its
 vertices do. -/
 theorem region_subset_quarterBoxInterior {S : ℝ} {P : Poly}
     (hverts : ∀ v ∈ P.vertices, |v 0| < S / 4 ∧ |v 1| < S / 4) :
     P.region ⊆ {p : plane | |p 0| < S / 4 ∧ |p 1| < S / 4} := by
-  have hUconv : Convex ℝ {p : plane | |p 0| < S / 4 ∧ |p 1| < S / 4} := by
-    intro x hx y hy a b ha hb hab
-    exact mem_quarterBox_of_convex_comb hx hy ha hb hab
-  refine subset_convex_of_frontier_subset hUconv P.closed_region P.bounded ?_
-  rw [P.boundary_eq]
   intro p hp
-  obtain ⟨e, he, hseg⟩ := hp
-  obtain ⟨he1, he2⟩ := VerticalDecomposition.mem_cyclicEdges_endpoints P.vertices e he
-  obtain ⟨a, b, ha, hb, hab, h⟩ := hseg
-  rw [← h]
-  exact mem_quarterBox_of_convex_comb (hverts e.1 he1) (hverts e.2 he2) ha hb
-    hab
-
-/-- The open outer triangle is convex. -/
-private theorem convex_outerTriInterior (S δ : ℝ) :
-    Convex ℝ (outerTriInterior S δ) := by
-  intro x hx y hy a b ha hb hab
-  obtain ⟨hx1, hx2, hx3⟩ := hx
-  obtain ⟨hy1, hy2, hy3⟩ := hy
-  have h0 : (a • x + b • y) 0 = a * x 0 + b * y 0 := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  have g1 : -2 * S < (a • x + b • y) 1 := by
-    exact convex_Ioi (-2 * S) hx1 hy1 ha hb hab
-  have g2 : 6 * S * ((a • x + b • y) 0) + (6 * S + δ) * ((a • x + b • y) 1) <
-      6 * S ^ 2 - 2 * S * δ := by
-    have hf : 6 * S * ((a • x + b • y) 0) + (6 * S + δ) * ((a • x + b • y) 1)
-        = a * (6 * S * (x 0) + (6 * S + δ) * (x 1)) +
-          b * (6 * S * (y 0) + (6 * S + δ) * (y 1)) := by
-      rw [h0, h1]
-      ring
-    rw [hf]
-    exact convex_Iio (6 * S ^ 2 - 2 * S * δ) hx2 hy2 ha hb hab
-  have g3 : -6 * S * ((a • x + b • y) 0) + δ * ((a • x + b • y) 1) <
-      18 * S ^ 2 + 10 * S * δ := by
-    have hf : -6 * S * ((a • x + b • y) 0) + δ * ((a • x + b • y) 1)
-        = a * (-6 * S * (x 0) + δ * (x 1)) +
-          b * (-6 * S * (y 0) + δ * (y 1)) := by
-      rw [h0, h1]
-      ring
-    rw [hf]
-    exact convex_Iio (18 * S ^ 2 + 10 * S * δ) hx3 hy3 ha hb hab
-  exact ⟨g1, g2, g3⟩
+  simp only [abs_lt] at hverts
+  have h₁ := linear_lt_of_vertices (α := 1) (β := 0) (c := S / 4) (by norm_num)
+    (fun v hv => by linarith [(hverts v hv).1.2]) hp
+  have h₂ := linear_lt_of_vertices (α := -1) (β := 0) (c := S / 4) (by norm_num)
+    (fun v hv => by linarith [(hverts v hv).1.1]) hp
+  have h₃ := linear_lt_of_vertices (α := 0) (β := 1) (c := S / 4) (by norm_num)
+    (fun v hv => by linarith [(hverts v hv).2.2]) hp
+  have h₄ := linear_lt_of_vertices (α := 0) (β := -1) (c := S / 4) (by norm_num)
+    (fun v hv => by linarith [(hverts v hv).2.1]) hp
+  exact ⟨abs_lt.mpr ⟨by linarith, by linarith⟩, abs_lt.mpr ⟨by linarith, by linarith⟩⟩
 
 /-- For `0 < δ < S`, a polygon closure lies strictly inside the outer
 triangle when all its vertices lie in the closed quarter box
@@ -928,27 +407,15 @@ theorem closure_subset_interior_outerTriPoly {S δ : ℝ} (hS : 0 < S)
     (hδ : 0 < δ) (hδS : δ < S) {P : Poly}
     (hverts : ∀ v ∈ P.vertices, |v 0| ≤ S / 4 ∧ |v 1| ≤ S / 4) :
     closure P.region ⊆ interior (outerTriPoly S δ hS hδ).region := by
-  rw [P.closed_region.closure_eq, outerTriPoly_region,
-    interior_outerTriRegion_eq S δ hS]
-  have hconv : Convex ℝ (outerTriInterior S δ) := convex_outerTriInterior S δ
-  refine subset_convex_of_frontier_subset hconv P.closed_region P.bounded ?_
-  rw [P.boundary_eq]
+  rw [P.closed_region.closure_eq, outerTriPoly_region, interior_outerTriRegion_eq S δ hS]
+  have hv : ∀ v ∈ P.vertices, v ∈ outerTriInterior S δ := fun v hv => by
+    rw [← interior_outerTriRegion_eq S δ hS]
+    exact mem_interior_outerTriPoly_of_quarterBox S δ hS hδ hδS (hverts v hv).1 (hverts v hv).2
   intro p hp
-  obtain ⟨e, he, hseg⟩ := hp
-  obtain ⟨he1, he2⟩ := VerticalDecomposition.mem_cyclicEdges_endpoints P.vertices e he
-  have hm1 : e.1 ∈ outerTriInterior S δ := by
-    have hv := hverts e.1 he1
-    have hmem : e.1 ∈ interior (outerTriPoly S δ hS hδ).region :=
-      mem_interior_outerTriPoly_of_quarterBox S δ hS hδ hδS hv.1 hv.2
-    rwa [outerTriPoly_region, interior_outerTriRegion_eq S δ hS] at hmem
-  have hm2 : e.2 ∈ outerTriInterior S δ := by
-    have hv := hverts e.2 he2
-    have hmem : e.2 ∈ interior (outerTriPoly S δ hS hδ).region :=
-      mem_interior_outerTriPoly_of_quarterBox S δ hS hδ hδS hv.1 hv.2
-    rwa [outerTriPoly_region, interior_outerTriRegion_eq S δ hS] at hmem
-  obtain ⟨a, b, ha, hb, hab, h⟩ := hseg
-  rw [← h]
-  exact hconv hm1 hm2 ha hb hab
+  have h := linear_lt_of_vertices (α := 0) (β := -1) (c := 2 * S) (by norm_num)
+    (fun v hv' => by linarith [(hv v hv').1]) hp
+  exact ⟨by linarith, linear_lt_of_vertices (by positivity) (fun v hv' => (hv v hv').2.1) hp,
+    linear_lt_of_vertices (by positivity) (fun v hv' => (hv v hv').2.2) hp⟩
 
 /-- DEFINITIONAL: obstacle x-coordinates are pairwise distinct. -/
 def ObstaclesGP (obs : List Poly) : Prop :=
@@ -962,30 +429,13 @@ def ObstaclesDisjoint (obs : List Poly) : Prop :=
 /-- DEFINITIONAL: the whole-plane free space outside all obstacles. -/
 def planeFree (obs : List Poly) : Set plane := (holeUnion obs)ᶜ
 
-private theorem exists_forall_mem_abs_lt (l : List ℝ) :
-    ∃ R : ℝ, ∀ x ∈ l, |x| < R := by
-  induction l with
-  | nil => exact ⟨0, fun x hx => absurd hx List.not_mem_nil⟩
-  | cons h t ih =>
-    obtain ⟨R₀, hR₀⟩ := ih
-    refine ⟨max (|h| + 1) R₀, fun x hx => ?_⟩
-    rw [List.mem_cons] at hx
-    rcases hx with rfl | hxt
-    · exact lt_of_lt_of_le (by linarith) (le_max_left _ _)
-    · exact lt_of_lt_of_le (hR₀ x hxt) (le_max_right _ _)
-
-private theorem pairwise_xCoords_append {vs ws : List plane}
-    (hvs : generalPositionOf vs) (hws : generalPositionOf ws)
-    (hcross : ∀ v ∈ vs, ∀ w ∈ ws, v 0 ≠ w 0) :
-    generalPositionOf (vs ++ ws) := by
-  unfold generalPositionOf xCoordsOf at hvs hws ⊢
-  rw [List.map_append, List.pairwise_append]
-  refine ⟨hvs, hws, fun x hx y hy => ?_⟩
-  obtain ⟨v, hvv, hvx⟩ := List.mem_map.mp hx
-  obtain ⟨w, hww, hwy⟩ := List.mem_map.mp hy
-  subst hvx
-  subst hwy
-  exact hcross v hvv w hww
+/-- Some real number exceeds the absolute values of both coordinates of every point in the list. -/
+private theorem exists_forall_abs_lt (l : List plane) :
+    ∃ R : ℝ, ∀ v ∈ l, |v 0| < R ∧ |v 1| < R := by
+  obtain ⟨R, hR⟩ := (List.finite_toSet l).isBounded.subset_ball 0
+  have h (v : plane) (hv : v ∈ l) (i : Fin 2) : |v i| < R :=
+    (PiLp.norm_apply_le v i).trans_lt (mem_ball_zero_iff.mp (hR hv))
+  exact ⟨R, fun v hv => ⟨h v hv 0, h v hv 1⟩⟩
 
 /-- The bounded workspace whose holes are the obstacles with
 pairwise-disjoint closures (`hdis`), inside the outer triangle at
@@ -1047,9 +497,7 @@ private theorem continuous_clamp01 (c : ℝ) : Continuous (clamp01 c) := by
 
 private theorem clamp01_of_abs_le {c x : ℝ} (h : |x| ≤ c) :
     clamp01 c x = x := by
-  obtain ⟨hlo, hhi⟩ := abs_le.mp h
-  unfold clamp01
-  rw [min_eq_right hhi, max_eq_right hlo]
+  rw [clamp01, min_eq_right (abs_le.mp h).2, max_eq_right (abs_le.mp h).1]
 
 private theorem abs_clamp01_le {c x : ℝ} (hc : 0 ≤ c) :
     |clamp01 c x| ≤ c := by
@@ -1063,10 +511,7 @@ private def clampPlane (c : ℝ) (p : plane) : plane :=
 
 private theorem continuous_clampPlane (c : ℝ) :
     Continuous (clampPlane c) := by
-  have h0 : Continuous fun p : plane => clamp01 c (p 0) :=
-    (continuous_clamp01 c).comp (by fun_prop)
-  have h1 : Continuous fun p : plane => clamp01 c (p 1) :=
-    (continuous_clamp01 c).comp (by fun_prop)
+  have h := continuous_clamp01 c
   unfold clampPlane
   fun_prop
 
@@ -1075,19 +520,10 @@ private theorem clampPlane_coord (c : ℝ) (p : plane) (i : Fin 2) :
   unfold clampPlane
   fin_cases i <;> simp
 
-private theorem abs_clampPlane_coord_le {c : ℝ} (hc : 0 ≤ c)
-    (p : plane) (i : Fin 2) : |clampPlane c p i| ≤ c := by
-  rw [clampPlane_coord]
-  exact abs_clamp01_le hc
-
 private theorem clampPlane_eq_self {c : ℝ} {p : plane}
     (h0 : |p 0| ≤ c) (h1 : |p 1| ≤ c) : clampPlane c p = p := by
   ext i
-  fin_cases i
-  · rw [clampPlane_coord]
-    exact clamp01_of_abs_le h0
-  · rw [clampPlane_coord]
-    exact clamp01_of_abs_le h1
+  fin_cases i <;> exact (clampPlane_coord ..).trans (clamp01_of_abs_le ‹_›)
 
 /-- Clamping into a square strictly containing the obstacles sends
 whole-plane free paths to bounded free paths. -/
@@ -1113,28 +549,6 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
     rw [h4, clampPlane_coord] at hx hy
     rwa [clampPlane_eq_self (hreal hx) (hreal hy)] at h
 
-private theorem clamp_mem_boundedWorkspace {obs : List Poly}
-    (hdis : ObstaclesDisjoint obs) {R δ : ℝ}
-    (hS : 0 < 4 * R + 4) (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
-    (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| ≤ R + 1 ∧ |v 1| ≤ R + 1)
-    {p : plane} (hp : p ∈ planeFree obs)
-    (hpstr : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| < R + 1 ∧ |v 1| < R + 1) :
-    clampPlane (R + 1) p ∈
-      (boundedWorkspace hdis hS hδ hδS hverts).freeSpace := by
-  have hc : (0 : ℝ) ≤ R + 1 := by linarith
-  have h4 : (4 * R + 4) / 4 = R + 1 := by ring
-  refine ⟨?_, ?_⟩
-  · rw [boundedWorkspace_outer]
-    refine mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS ?_ ?_
-    · rw [h4]
-      exact abs_clampPlane_coord_le hc _ _
-    · rw [h4]
-      exact abs_clampPlane_coord_le hc _ _
-  · rw [boundedWorkspace_holes]
-    exact clamp_mem_planeFree hpstr hp
-
 /-- Common enclosing-workspace construction for a query pair: some
 radius and bounded workspace with the obstacles as holes, in general
 position with three extra vertices, such that clamping at the radius
@@ -1149,101 +563,37 @@ private theorem exists_enclosing_workspace {obs : List Poly}
       clampPlane (R₀ + 1) qI = qI ∧ clampPlane (R₀ + 1) qG = qG ∧
       (∀ p ∈ planeFree obs, clampPlane (R₀ + 1) p ∈ W.freeSpace) ∧
       W.freeSpace ⊆ planeFree obs := by
-  set cl : List ℝ := (obs.map Poly.vertices).flatten.map (fun p => p 0) ++
-    (obs.map Poly.vertices).flatten.map (fun p => p 1) ++
-    [qI 0, qI 1, qG 0, qG 1] with hcl
-  obtain ⟨R₀, hR₀⟩ := exists_forall_mem_abs_lt cl
-  have hmem_fl : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      v ∈ (obs.map Poly.vertices).flatten := by
-    intro P hP v hv
-    rw [List.mem_flatten]
-    exact ⟨P.vertices, List.mem_map.mpr ⟨P, hP, rfl⟩, hv⟩
-  have hmem_x : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 0 ∈ cl := by
-    intro P hP v hv
-    rw [List.mem_append, List.mem_append]
-    exact Or.inl (Or.inl (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
-  have hmem_y : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 1 ∈ cl := by
-    intro P hP v hv
-    rw [List.mem_append, List.mem_append]
-    exact Or.inl (Or.inr (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
-  have hmem_qI0 : qI 0 ∈ cl := by simp [hcl]
-  have hmem_qI1 : qI 1 ∈ cl := by simp [hcl]
-  have hmem_qG0 : qG 0 ∈ cl := by simp [hcl]
-  have hmem_qG1 : qG 1 ∈ cl := by simp [hcl]
-  have hR₀pos : 0 < R₀ :=
-    lt_of_le_of_lt (abs_nonneg (qI 0)) (hR₀ _ hmem_qI0)
-  have hbnd : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| < R₀ ∧ |v 1| < R₀ := by
-    intro P hP v hv
-    exact ⟨hR₀ _ (hmem_x P hP v hv), hR₀ _ (hmem_y P hP v hv)⟩
-  have hqI0lt : |qI 0| < R₀ := hR₀ _ hmem_qI0
-  have hqI1lt : |qI 1| < R₀ := hR₀ _ hmem_qI1
-  have hqG0lt : |qG 0| < R₀ := hR₀ _ hmem_qG0
-  have hqG1lt : |qG 1| < R₀ := hR₀ _ hmem_qG1
+  obtain ⟨R₀, hR₀⟩ := exists_forall_abs_lt (qI :: qG :: (obs.map Poly.vertices).flatten)
+  rw [List.forall_mem_cons, List.forall_mem_cons] at hR₀
+  obtain ⟨hqI, hqG, hobs⟩ := hR₀
+  have hlt : ∀ P ∈ obs, ∀ v ∈ P.vertices, |v 0| < R₀ + 1 ∧ |v 1| < R₀ + 1 := fun P hP v hv =>
+    (hobs v (List.mem_flatten_of_mem (List.mem_map_of_mem hP) hv)).imp
+      (·.trans (lt_add_one R₀)) (·.trans (lt_add_one R₀))
+  have hle : ∀ P ∈ obs, ∀ v ∈ P.vertices, |v 0| ≤ R₀ + 1 ∧ |v 1| ≤ R₀ + 1 := fun P hP v hv =>
+    (hlt P hP v hv).imp le_of_lt le_of_lt
+  have hR : 0 < R₀ := (abs_nonneg _).trans_lt hqI.1
   have hS : 0 < 4 * R₀ + 4 := by linarith
-  have hδ : (0 : ℝ) < 1 := zero_lt_one
-  have hδS : (1 : ℝ) < 4 * R₀ + 4 := by linarith
-  have hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| ≤ R₀ + 1 ∧ |v 1| ≤ R₀ + 1 := by
-    intro P hP v hv
-    obtain ⟨h0, h1⟩ := hbnd P hP v hv
-    exact ⟨le_trans (le_of_lt h0) (by linarith),
-      le_trans (le_of_lt h1) (by linarith)⟩
-  have hpstr : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| < R₀ + 1 ∧ |v 1| < R₀ + 1 := by
-    intro P hP v hv
-    obtain ⟨h0, h1⟩ := hbnd P hP v hv
-    exact ⟨lt_trans h0 (by linarith), lt_trans h1 (by linarith)⟩
-  have hWh : (boundedWorkspace hdis hS hδ hδS hverts).holes = obs :=
-    boundedWorkspace_holes hdis hS hδ hδS hverts
-  have hGPW : (boundedWorkspace hdis hS hδ hδS hverts).GeneralPosition := by
-    have htri : generalPositionOf [triA (4 * R₀ + 4) 1,
-        triC (4 * R₀ + 4), triD (4 * R₀ + 4) 1] := by
-      unfold generalPositionOf xCoordsOf
-      rw [List.map_cons, List.map_cons, List.map_cons, List.map_nil,
-        triA_x, triC_x, triD_x, List.pairwise_cons, List.pairwise_cons]
-      refine ⟨?_, ?_, List.pairwise_singleton _ _⟩
-      · intro b hb
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-        rcases hb with rfl | rfl
-        · linarith
-        · linarith
-      · intro b hb
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-        linarith
-    have hcross : ∀ v ∈ [triA (4 * R₀ + 4) 1,
-        triC (4 * R₀ + 4), triD (4 * R₀ + 4) 1],
-        ∀ w ∈ (obs.map Poly.vertices).flatten, v 0 ≠ w 0 := by
-      intro v hv w hw
-      have hw0mem : w 0 ∈ cl := by
-        rw [List.mem_append, List.mem_append]
-        exact Or.inl (Or.inl (List.mem_map.mpr ⟨w, hw, rfl⟩))
-      have hwb := hR₀ _ hw0mem
-      rw [abs_lt] at hwb
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl
-      · rw [triA_x]; linarith
-      · rw [triC_x]; linarith
-      · rw [triD_x]; linarith
-    exact pairwise_xCoords_append htri hGP hcross
-  have hcount : (boundedWorkspace hdis hS hδ hδS hverts).vertexCount =
-      3 + ((obs.map Poly.vertices).map List.length).sum :=
-    boundedWorkspace_vertexCount hdis hS hδ hδS hverts
-  have hqIfix : clampPlane (R₀ + 1) qI = qI :=
-    clampPlane_eq_self (le_trans (le_of_lt hqI0lt) (by linarith))
-      (le_trans (le_of_lt hqI1lt) (by linarith))
-  have hqGfix : clampPlane (R₀ + 1) qG = qG :=
-    clampPlane_eq_self (le_trans (le_of_lt hqG0lt) (by linarith))
-      (le_trans (le_of_lt hqG1lt) (by linarith))
-  have hsub : (boundedWorkspace hdis hS hδ hδS hverts).freeSpace ⊆
-      planeFree obs := by
-    intro x hx
-    obtain ⟨-, hx2⟩ := hx
-    exact hx2
-  refine ⟨R₀, boundedWorkspace hdis hS hδ hδS hverts, hWh, hGPW, hcount,
-    hqIfix, hqGfix, ?_, hsub⟩
-  intro p hp
-  exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hp hpstr
+  have hδS : 1 < 4 * R₀ + 4 := by linarith
+  refine ⟨R₀, boundedWorkspace hdis hS one_pos hδS hle, rfl, ?_,
+    boundedWorkspace_vertexCount hdis hS one_pos hδS hle,
+    clampPlane_eq_self (by linarith) (by linarith), clampPlane_eq_self (by linarith) (by linarith),
+    fun p hp => ⟨?_, clamp_mem_planeFree hlt hp⟩, fun _ hx => hx.2⟩
+  · -- The triangle's x-coordinates differ from each other and lie outside `(-R₀, R₀)`.
+    change (List.map _ ([triA (4 * R₀ + 4) 1, triC (4 * R₀ + 4), triD (4 * R₀ + 4) 1] ++
+      (obs.map Poly.vertices).flatten)).Pairwise _
+    rw [List.map_append, List.pairwise_append]
+    refine ⟨?_, hGP, ?_⟩
+    · simp only [List.map_cons, List.map_nil, triA_x, triC_x, triD_x, List.pairwise_cons,
+        List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, List.Pairwise.nil,
+        and_true]
+      exact ⟨⟨by linarith, by linarith⟩, by linarith⟩
+    · simp only [List.map_cons, List.map_nil, triA_x, triC_x, triD_x, List.forall_mem_cons,
+        List.not_mem_nil, false_implies, implies_true, and_true, List.forall_mem_map]
+      refine ⟨fun w hw => ?_, fun w hw => ?_, fun w hw => ?_⟩ <;>
+        have := abs_lt.mp (hobs w hw).1 <;> linarith
+  · refine mem_interior_outerTriPoly_of_quarterBox _ _ hS one_pos hδS ?_ ?_ <;>
+      rw [clampPlane_coord, show (4 * R₀ + 4) / 4 = R₀ + 1 by ring] <;>
+      exact abs_clamp01_le (by linarith)
 
 /-- For pairwise-disjoint obstacle closures whose vertex
 x-coordinates are all distinct, and any two whole-plane free query
@@ -1259,11 +609,7 @@ theorem exists_boundedWorkspace {obs : List Poly}
       qI ∈ W.freeSpace ∧ qG ∈ W.freeSpace := by
   obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, -⟩ :=
     exists_enclosing_workspace hdis hGP (qI := qI) (qG := qG)
-  refine ⟨W, hWh, hGPW, hcount, ?_, ?_⟩
-  · have h := hclamp qI hqI
-    rwa [hqIfix] at h
-  · have h := hclamp qG hqG
-    rwa [hqGfix] at h
+  exact ⟨W, hWh, hGPW, hcount, hqIfix ▸ hclamp qI hqI, hqGfix ▸ hclamp qG hqG⟩
 
 /-- For pairwise-disjoint obstacle closures whose vertex
 x-coordinates are all distinct, whole-plane connectivity reduces to
@@ -1278,17 +624,10 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
       (JoinedIn (planeFree obs) qI qG ↔ JoinedIn W.freeSpace qI qG) := by
   obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, hsub⟩ :=
-    exists_enclosing_workspace hdis hGP
-  refine ⟨W, hWh, hGPW, hcount, ?_⟩
-  constructor
-  · intro hJ
-    obtain ⟨γ, hγ⟩ := hJ
-    have hγ' : JoinedIn W.freeSpace (clampPlane (R₀ + 1) qI)
-        (clampPlane (R₀ + 1) qG) :=
-      ⟨γ.map (continuous_clampPlane _), fun t => hclamp _ (hγ t)⟩
-    rwa [hqIfix, hqGfix] at hγ'
-  · intro hJ
-    exact hJ.mono hsub
+    exists_enclosing_workspace hdis hGP (qI := qI) (qG := qG)
+  refine ⟨W, hWh, hGPW, hcount, fun ⟨γ, hγ⟩ => ?_, fun hJ => hJ.mono hsub⟩
+  rw [← hqIfix, ← hqGfix]
+  exact ⟨γ.map (continuous_clampPlane _), fun t => hclamp _ (hγ t)⟩
 
 /-- For pairwise-disjoint obstacle closures whose vertex
 x-coordinates are all distinct, and any two query points, whole-plane
@@ -1312,30 +651,17 @@ theorem exists_workspace_reachable_iff {obs : List Poly}
             cG ∧
           (VerticalDecomposition.verticalTrapDecomp
             W hGPW).incidenceGraph.Reachable cI cG) := by
-  obtain ⟨W, hWh, hGPW, hcount, hiff⟩ :=
-    exists_boundedWorkspace_joinedIn hdis hGP
-  refine ⟨W, hGPW, hWh, ?_, ?_⟩
-  · calc (VerticalDecomposition.verticalTrapDecomp W hGPW).m +
-          (VerticalDecomposition.verticalTrapDecomp W hGPW).k
-        ≤ 8 * W.vertexCount :=
-          VerticalDecomposition.verticalTrapDecomp_card_le hGPW
-      _ = 8 * (3 + ((obs.map Poly.vertices).map List.length).sum) := by
-          rw [hcount]
-  · constructor
-    · intro hJ
-      have hJW : JoinedIn W.freeSpace qI qG := hiff.mp hJ
-      obtain ⟨cI, hcI, -⟩ :=
-        (VerticalDecomposition.verticalTrapDecomp
-          W hGPW).existsUnique_cell qI hJW.source_mem
-      obtain ⟨cG, hcG, -⟩ :=
-        (VerticalDecomposition.verticalTrapDecomp
-          W hGPW).existsUnique_cell qG hJW.target_mem
-      refine ⟨cI, cG, hcI, hcG, ?_⟩
-      exact ((VerticalDecomposition.verticalTrapDecomp
-        W hGPW).reachable_iff_joinedIn W.isOpen_freeSpace hcI hcG).mpr
-        hJW
-    · rintro ⟨cI, cG, hcI, hcG, hreach⟩
-      exact hiff.mpr (((VerticalDecomposition.verticalTrapDecomp
-        W hGPW).reachable_iff_joinedIn W.isOpen_freeSpace hcI hcG).mp
-        hreach)
+  obtain ⟨W, hWh, hGPW, hcount, hiff⟩ := exists_boundedWorkspace_joinedIn hdis hGP
+  refine ⟨W, hGPW, hWh, hcount ▸ VerticalDecomposition.verticalTrapDecomp_card_le hGPW,
+    fun hJ => ?_, ?_⟩
+  · have hJW := hiff.mp hJ
+    obtain ⟨cI, hcI, -⟩ := (VerticalDecomposition.verticalTrapDecomp W hGPW).existsUnique_cell qI
+      hJW.source_mem
+    obtain ⟨cG, hcG, -⟩ := (VerticalDecomposition.verticalTrapDecomp W hGPW).existsUnique_cell qG
+      hJW.target_mem
+    exact ⟨cI, cG, hcI, hcG, ((VerticalDecomposition.verticalTrapDecomp W
+      hGPW).reachable_iff_joinedIn W.isOpen_freeSpace hcI hcG).mpr hJW⟩
+  · rintro ⟨cI, cG, hcI, hcG, hreach⟩
+    exact hiff.mpr (((VerticalDecomposition.verticalTrapDecomp W hGPW).reachable_iff_joinedIn
+      W.isOpen_freeSpace hcI hcG).mp hreach)
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace
