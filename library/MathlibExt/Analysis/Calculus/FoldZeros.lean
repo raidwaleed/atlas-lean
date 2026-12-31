@@ -24,14 +24,16 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # The fold of the zeros of a one-parameter family
 
-Let `F₀, B : ℝ → ℝ` be `C²`, and let `c` be a double zero of `F₀`: `F₀ c = 0`, `F₀'(c) = 0` and
-`F₀''(c) ≠ 0`, with `B c ≠ 0`. Near `c`, the zeros of the family `F₀ - μ B` undergo a fold
-(saddle-node) as `μ` crosses `0`: two simple zeros, one on each side of `c` and with derivatives
-of opposite signs, for `μ F₀''(c) B(c) > 0`, the double zero `c` alone at `μ = 0`, and none for
-`μ F₀''(c) B(c) < 0`. For the equation `ẋ = F₀(x) - μ B(x)` these are the equilibria of the
-one-dimensional saddle-node bifurcation (Kuznetsov, section "One-dimensional Case"), whose normal
-form `ẏ = β + σ y²`, with `σ = ±1` the sign of the second derivative in `x` at the bifurcation
-point, has two equilibria, one stable and one unstable, for `σ β < 0` and none for `σ β > 0`.
+Let `F₀ : ℝ → ℝ` be differentiable and `B : ℝ → ℝ` be `C¹`, and let `c` be a double zero of `F₀`:
+`F₀ c = 0`, `F₀'(c) = 0` and `F₀''(c) ≠ 0`. Near `c`, the zeros of the family `F₀ - μ B` undergo
+a fold (saddle-node) as `μ` crosses `0`: two simple zeros, one on each side of `c` and with
+derivatives of opposite signs, for `μ F₀''(c) B(c) > 0`, the double zero `c` alone at `μ = 0`, and
+none for `μ F₀''(c) B(c) < 0`. When `B c = 0` neither sign case occurs, and only the isolation of
+the zero `c` remains; the transversal case `B c ≠ 0` with `C²` functions is a special case. For
+the equation `ẋ = F₀(x) - μ B(x)` these are the equilibria of the one-dimensional saddle-node
+bifurcation (Kuznetsov, section "One-dimensional Case"), whose normal form `ẏ = β + σ y²`, with
+`σ = ±1` the sign of the second derivative in `x` at the bifurcation point, has two equilibria,
+one stable and one unstable, for `σ β < 0` and none for `σ β > 0`.
 
 ## Main results
 
@@ -39,11 +41,14 @@ point, has two equilibria, one stable and one unstable, for `σ β < 0` and none
 
 ## Implementation notes
 
-On the interval, `B ≠ 0`, and the zeros of `F₀ - μ B` are the solutions of `F₀ / B = μ`. The
-derivative of `F₀ / B` has the sign of `(F₀' B - F₀ B') B` and that of `c - x` near `c` when
-`F₀''(c) B(c) < 0`, so `F₀ / B` increases to its value `0` at `c` and then decreases. The case
-`F₀''(c) B(c) > 0` follows by replacing `F₀` with `-F₀`. The form of the statement, for `C²`
-functions on an explicit interval, and the proofs are derived here.
+When `B c ≠ 0`, on the interval `B ≠ 0`, and the zeros of `F₀ - μ B` are the solutions of
+`F₀ / B = μ`. The derivative of `F₀ / B` has the sign of `(F₀' B - F₀ B') B` and that of `c - x`
+near `c` when `F₀''(c) B(c) < 0`, so `F₀ / B` increases to its value `0` at `c` and then
+decreases. Here `F₀'` is differentiable at `c` because `F₀''(c) ≠ 0`, and `F₀ B'` has derivative
+`0` at `c` because `F₀ = o(x - c)` and `B'` is continuous. The case `F₀''(c) B(c) > 0` follows
+by replacing `F₀` with `-F₀`. When `B c = 0`, the isolation of `c` follows from the case of a
+constant `B`. The form of the statement, for differentiable `F₀` and `C¹` `B` on an explicit
+interval, and the proofs are derived here.
 
 ## References
 
@@ -58,13 +63,13 @@ open scoped ContDiff
 
 namespace MathlibExt.Analysis.Calculus.FoldZeros
 
--- Proof-only: let `G` be differentiable near `c`, with `sign (G' x) = sign (c - x)` for `x` near
--- `c`. For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that, on `(c - δ, c + δ)`,
--- `G` takes each value in `(G c - η, G c)` exactly twice, once on each side of `c`, takes `G c`
--- only at `c` and takes no value in `(G c, G c + η)`, and `G' > 0` on `(c - δ, c)` and `G' < 0`
--- on `(c, c + δ)`.
+-- Proof-only: let `G` be continuous at `c`, with `sign (G' x) = sign (c - x)` for `x` near
+-- `c` (so `G` is differentiable at every `x ≠ c` near `c`). For every `δ₀ > 0` there are
+-- `δ ∈ (0, δ₀]` and `η > 0` such that, on `(c - δ, c + δ)`, `G` takes each value in
+-- `(G c - η, G c)` exactly twice, once on each side of `c`, takes `G c` only at `c` and takes no
+-- value in `(G c, G c + η)`, and `G' > 0` on `(c - δ, c)` and `G' < 0` on `(c, c + δ)`.
 private theorem fold_max {G : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀)
-    (hdiff : ∀ᶠ x in 𝓝 c, DifferentiableAt ℝ G x)
+    (hcG : ContinuousAt G c)
     (hsign : ∀ᶠ x in 𝓝 c, SignType.sign (deriv G x) = SignType.sign (c - x)) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0,
       (∀ μ ∈ Ioo (G c - η) (G c), ∃ a ∈ Ioo (c - δ) c, ∃ b ∈ Ioo c (c + δ),
@@ -72,20 +77,27 @@ private theorem fold_max {G : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀)
       {x ∈ Ioo (c - δ) (c + δ) | G x = G c} = {c} ∧
       (∀ μ ∈ Ioo (G c) (G c + η), {x ∈ Ioo (c - δ) (c + δ) | G x = μ} = ∅) ∧
       (∀ x ∈ Ioo (c - δ) c, 0 < deriv G x) ∧ ∀ x ∈ Ioo c (c + δ), deriv G x < 0 := by
-  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := Metric.eventually_nhds_iff.1 (hdiff.and hsign)
+  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := Metric.eventually_nhds_iff.1 hsign
   set δ := min δ₀ (δ₁ / 2) with hδdef
   have hδpos : 0 < δ := lt_min hδ₀ (by positivity)
   have hδle : δ ≤ δ₁ / 2 := min_le_right _ _
   have hin : ∀ x ∈ Icc (c - δ) (c + δ), dist x c < δ₁ := fun x hx => by
     rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hx.1, hx.2]
-  have hdG : ∀ x ∈ Icc (c - δ) (c + δ), DifferentiableAt ℝ G x := fun x hx => (hδ₁' (hin x hx)).1
-  have hcont : ContinuousOn G (Icc (c - δ) (c + δ)) :=
-    fun x hx => (hdG x hx).continuousAt.continuousWithinAt
+  have hdG : ∀ x ∈ Icc (c - δ) (c + δ), x ≠ c → DifferentiableAt ℝ G x := fun x hx hxc => by
+    apply differentiableAt_of_deriv_ne_zero
+    intro h0
+    have := hδ₁' (hin x hx)
+    rw [h0, sign_zero] at this
+    exact hxc (by linarith [sign_eq_zero_iff.1 this.symm])
+  have hcont : ContinuousOn G (Icc (c - δ) (c + δ)) := fun x hx => by
+    by_cases hxc : x = c
+    · rw [hxc]; exact hcG.continuousWithinAt
+    · exact (hdG x hx hxc).continuousAt.continuousWithinAt
   have hleft : ∀ x ∈ Ioo (c - δ) c, 0 < deriv G x := fun x hx => by
-    have := (hδ₁' (hin x ⟨hx.1.le, by linarith [hx.2]⟩)).2
+    have := hδ₁' (hin x ⟨hx.1.le, by linarith [hx.2]⟩)
     rwa [sign_pos (sub_pos.2 hx.2), sign_eq_one_iff] at this
   have hright : ∀ x ∈ Ioo c (c + δ), deriv G x < 0 := fun x hx => by
-    have := (hδ₁' (hin x ⟨by linarith [hx.1], hx.2.le⟩)).2
+    have := hδ₁' (hin x ⟨by linarith [hx.1], hx.2.le⟩)
     rwa [sign_neg (sub_neg.2 hx.1), sign_eq_neg_one_iff] at this
   have hmono : StrictMonoOn G (Icc (c - δ) c) :=
     strictMonoOn_of_deriv_pos (convex_Icc _ _)
@@ -132,13 +144,13 @@ private theorem fold_max {G : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀)
     linarith [hμ.1]
 
 
--- Proof-only: let `F₀` and `B` be `C²` with `F₀ c = 0`, `F₀'(c) = 0` and `F₀''(c) B(c) < 0`. For
--- every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that `c` is the only zero of `F₀` in
--- `(c - δ, c + δ)` and, for `0 < |μ| < η`, `F₀ - μ B` has there exactly two zeros, one on each
--- side of `c` and with derivatives of opposite signs, when `μ F₀''(c) B(c) > 0`, and none when
--- `μ F₀''(c) B(c) < 0`.
-private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 2 F₀)
-    (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0)
+-- Proof-only: let `F₀` be differentiable and `B` be `C¹`, with `F₀ c = 0`, `F₀'(c) = 0` and
+-- `F₀''(c) B(c) < 0`. For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that `c` is
+-- the only zero of `F₀` in `(c - δ, c + δ)` and, for `0 < |μ| < η`, `F₀ - μ B` has there exactly
+-- two zeros, one on each side of `c` and with derivatives of opposite signs, when
+-- `μ F₀''(c) B(c) > 0`, and none when `μ F₀''(c) B(c) < 0`.
+private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀)
+    (hF : Differentiable ℝ F₀) (hB : ContDiff ℝ 1 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0)
     (hK : deriv (deriv F₀) c * B c < 0) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0, {x ∈ Ioo (c - δ) (c + δ) | F₀ x = 0} = {c} ∧
       ∀ μ, |μ| < η → μ ≠ 0 →
@@ -148,12 +160,20 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
         (μ * (deriv (deriv F₀) c * B c) < 0 →
           {x ∈ Ioo (c - δ) (c + δ) | F₀ x - μ * B x = 0} = ∅) := by
   have hBc : B c ≠ 0 := fun h => by rw [h, mul_zero] at hK; exact lt_irrefl _ hK
-  have hC2F : ContDiff ℝ (1 + 1) F₀ := hF
-  have hC2B : ContDiff ℝ (1 + 1) B := hB
-  have hFd := hF.differentiable two_ne_zero
-  have hBd := hB.differentiable two_ne_zero
-  have hF'd : Differentiable ℝ (deriv F₀) := hC2F.deriv'.differentiable one_ne_zero
-  have hB'd : Differentiable ℝ (deriv B) := hC2B.deriv'.differentiable one_ne_zero
+  have hFd := hF
+  have hBd := hB.differentiable one_ne_zero
+  have hF'd : DifferentiableAt ℝ (deriv F₀) c := differentiableAt_of_deriv_ne_zero fun h => by
+    rw [h, zero_mul] at hK; exact lt_irrefl _ hK
+  -- `F₀ B'` has derivative `0` at `c`: `F₀ = o(x - c)` there and `B'` is continuous.
+  have hprod : HasDerivAt (fun x => F₀ x * deriv B x) 0 c := by
+    rw [hasDerivAt_iff_isLittleO]
+    simp only [h0, zero_mul, sub_zero, smul_zero]
+    have hF0 : (fun x' => F₀ x') =o[𝓝 c] fun x' => x' - c := by
+      have := hasDerivAt_iff_isLittleO.1 (hFd c).hasDerivAt
+      simpa [h0, h1] using this
+    have hB' : (fun x' => deriv B x') =O[𝓝 c] fun _ => (1 : ℝ) :=
+      (hB.continuous_deriv le_rfl).continuousAt.tendsto.isBigO_one ℝ
+    simpa using hF0.mul_isBigO hB'
   -- `B` keeps the sign of `B c` near `c`.
   have hBev : ∀ᶠ x in 𝓝 c, 0 < B x * B c := by
     have : Tendsto (fun x => B x * B c) (𝓝 c) (𝓝 (B c * B c)) :=
@@ -163,10 +183,9 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
   -- `N = F₀' B - F₀ B'` has a simple zero at `c`, with derivative `F₀''(c) B(c)`.
   set N : ℝ → ℝ := fun x => deriv F₀ x * B x - F₀ x * deriv B x with hN
   have hNder : HasDerivAt N (deriv (deriv F₀) c * B c) c := by
-    have := ((hF'd c).hasDerivAt.mul (hBd c).hasDerivAt).sub
-      ((hFd c).hasDerivAt.mul (hB'd c).hasDerivAt)
+    have := (hF'd.hasDerivAt.mul (hBd c).hasDerivAt).sub hprod
     convert this using 1
-    rw [h0, h1]; ring
+    rw [h1]; ring
   have hN0 : N c = 0 := by simp only [hN, h0, h1]; ring
   have hNsign : ∀ᶠ x in 𝓝 c, SignType.sign (N x) = SignType.sign (c - x) :=
     eventually_nhdsWithin_sign_eq_of_deriv_neg (by rw [hNder.deriv]; exact hK) hN0
@@ -186,7 +205,7 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
     · rw [h, zero_div]
     · rw [sign_pos h, sign_pos (div_pos h hpow)]
   obtain ⟨δ, hδ, hδle, η, hη, hpair, hsingle, hnone, hleft, hright⟩ :=
-    fold_max (lt_min hδ₀ hδB) hdiff hsign
+    fold_max (lt_min hδ₀ hδB) hdiff.self_of_nhds.continuousAt hsign
   have hδle₀ : δ ≤ δ₀ := hδle.trans (min_le_left _ _)
   have hBU : ∀ x ∈ Ioo (c - δ) (c + δ), 0 < B x * B c := fun x hx => hδB' (by
     rw [Real.dist_eq, abs_lt]
@@ -269,24 +288,27 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
     rw [hzero]
     exact hnone μ ⟨by rw [hGc]; exact hμpos, by rw [hGc]; linarith [le_abs_self μ]⟩
 
-/-- **Fold of the zeros of a one-parameter family.** Let `F₀, B : ℝ → ℝ` be `C²` with
-`F₀ c = 0`, `F₀'(c) = 0`, `F₀''(c) ≠ 0` and `B c ≠ 0`, and let `δ₀ > 0`. There are `δ ∈ (0, δ₀]`
-and `η > 0` such that `c` is the only zero of `F₀` in `(c - δ, c + δ)` and, for every `μ` with
-`0 < |μ| < η`, the zeros of `F₀ - μ B` in `(c - δ, c + δ)` are: exactly two, `a ∈ (c - δ, c)` and
-`b ∈ (c, c + δ)`, at which the derivatives of `F₀ - μ B` have opposite signs, if
-`μ F₀''(c) B(c) > 0`; none if `μ F₀''(c) B(c) < 0`.
+/-- **Fold of the zeros of a one-parameter family.** Let `F₀ : ℝ → ℝ` be differentiable and
+`B : ℝ → ℝ` be `C¹`, with `F₀ c = 0`, `F₀'(c) = 0` and `F₀''(c) ≠ 0`, and let `δ₀ > 0`. There are
+`δ ∈ (0, δ₀]` and `η > 0` such that `c` is the only zero of `F₀` in `(c - δ, c + δ)` and, for
+every `μ` with `0 < |μ| < η`, the zeros of `F₀ - μ B` in `(c - δ, c + δ)` are: exactly two,
+`a ∈ (c - δ, c)` and `b ∈ (c, c + δ)`, at which the derivatives of `F₀ - μ B` have opposite signs,
+if `μ F₀''(c) B(c) > 0`; none if `μ F₀''(c) B(c) < 0`. No transversality condition `B c ≠ 0` is
+assumed: when `B c = 0` neither sign case occurs. The transversal case `B c ≠ 0` for `C²`
+functions `F₀` and `B` is a special case.
 
 Kuznetsov's version: for `ẋ = f(x, α)` with `f` smooth, `f(0, 0) = 0`, `f_x(0, 0) = 0`,
 `a(0) = f_xx(0, 0) / 2 ≠ 0` and `f_α(0, 0) ≠ 0`, the system is locally topologically equivalent
 near the origin to `ẏ = β + σ y²` with `σ = sign a(0) = ±1`, which has two equilibria, one stable
-and one unstable, for `σ β < 0` and none for `σ β > 0`.
+and one unstable, for `σ β < 0` and none for `σ β > 0`. For
+`f(x, α) = F₀(c + x) - α B(c + x)`, the transversality condition `f_α(0, 0) ≠ 0` is `B c ≠ 0`,
+the case in which the fold is nondegenerate.
 
 Source: Yu. A. Kuznetsov, *Saddle-node bifurcation*, Scholarpedia 1(10):1859 (2006), section
-"One-dimensional Case". The form here, for `C²` functions `F₀ - μ B` on an explicit interval, and
-its proof are derived here. -/
-theorem saddle_node_zeros {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 2 F₀)
-    (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0) (h2 : deriv (deriv F₀) c ≠ 0)
-    (hBc : B c ≠ 0) :
+"One-dimensional Case". The form here, for differentiable `F₀` and `C¹` `B` on an explicit
+interval and without the transversality condition, and its proof are derived here. -/
+theorem saddle_node_zeros {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : Differentiable ℝ F₀)
+    (hB : ContDiff ℝ 1 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0) (h2 : deriv (deriv F₀) c ≠ 0) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0, {x ∈ Ioo (c - δ) (c + δ) | F₀ x = 0} = {c} ∧
       ∀ μ, |μ| < η → μ ≠ 0 →
         (0 < μ * (deriv (deriv F₀) c * B c) → ∃ a ∈ Ioo (c - δ) c, ∃ b ∈ Ioo c (c + δ),
@@ -294,6 +316,13 @@ theorem saddle_node_zeros {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < �
           deriv (fun y => F₀ y - μ * B y) a * deriv (fun y => F₀ y - μ * B y) b < 0) ∧
         (μ * (deriv (deriv F₀) c * B c) < 0 →
           {x ∈ Ioo (c - δ) (c + δ) | F₀ x - μ * B x = 0} = ∅) := by
+  by_cases hBc : B c = 0
+  · -- Both implications are vacuous; isolation of the zero `c` comes from an auxiliary `B`.
+    obtain ⟨δ, hδ, hδle, -, -, hsingle, -⟩ :=
+      saddleNode_neg (B := fun _ => -deriv (deriv F₀) c) hδ₀ hF contDiff_const h0 h1
+        (by rw [mul_neg, neg_lt_zero]; exact mul_self_pos.2 h2)
+    refine ⟨δ, hδ, hδle, 1, one_pos, hsingle, fun μ _ _ => ⟨fun h => ?_, fun h => ?_⟩⟩ <;>
+      simp [hBc] at h
   rcases (mul_ne_zero h2 hBc).lt_or_gt with hK | hK
   · exact saddleNode_neg hδ₀ hF hB h0 h1 hK
   have hd1 : deriv (fun y => -F₀ y) = fun y => -deriv F₀ y := funext fun y => deriv.fun_neg

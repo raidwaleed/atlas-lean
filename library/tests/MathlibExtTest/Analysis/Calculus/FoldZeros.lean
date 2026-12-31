@@ -41,8 +41,8 @@ example : ∃ δ > 0, ∃ η > 0, {x ∈ Ioo (-δ) δ | x ^ 2 = 0} = {0} ∧
     (∀ μ, 0 < μ → μ < η → {x ∈ Ioo (-δ) δ | x ^ 2 - μ = 0} = {-√μ, √μ}) ∧
     (∀ μ, -η < μ → μ < 0 → {x ∈ Ioo (-δ) δ | x ^ 2 - μ = 0} = ∅) := by
   obtain ⟨δ, hδ, -, η, hη, hsingle, h⟩ := saddle_node_zeros (F₀ := fun x : ℝ => x ^ 2)
-    (B := fun _ => 1) (c := 0) one_pos (contDiff_id.pow 2) contDiff_const (by simp)
-    (by simp) (by rw [deriv_deriv_sq]; norm_num) one_ne_zero
+    (B := fun _ => 1) (c := 0) one_pos (by fun_prop) contDiff_const (by simp)
+    (by simp) (by rw [deriv_deriv_sq]; norm_num)
   simp only [zero_sub, zero_add, mul_one, deriv_deriv_sq] at hsingle h
   refine ⟨δ, hδ, η, hη, hsingle, fun μ hμ hμη => ?_, fun μ hμ hμ0 => ?_⟩
   · obtain ⟨a, ha, b, hb, hab, -⟩ :=

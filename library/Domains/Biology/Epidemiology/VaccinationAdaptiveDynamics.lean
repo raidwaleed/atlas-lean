@@ -666,7 +666,7 @@ theorem saddleNode_r (hC : ContDiff ℝ 3 π) {rc Pc δ₀ : ℝ} (hδ₀ : 0 < 
   have hd := hC.differentiable (by norm_num)
   obtain ⟨δ, hδ, hδle, η, hη, hsingle, h⟩ :=
     MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros (B := fun _ => 1) hδ₀
-    (contDiff_two_adaptiveField rc ε hC) contDiff_const h0 h1 h2 one_ne_zero
+    ((contDiff_two_adaptiveField rc ε hC).differentiable (by norm_num)) contDiff_const h0 h1 h2
   refine ⟨δ, hδ, hδle, η, hη, hsingle, fun r hr hne => ?_⟩
   have heq : adaptiveField r ε π = fun y => adaptiveField rc ε π y - (r - rc) * 1 :=
     funext fun y => by rw [adaptiveField_sub_r hd rc r ε y, mul_one]
@@ -702,10 +702,12 @@ theorem persistence_ε (hC : ContDiff ℝ 2 π) {εc Pc δ₀ : ℝ} (hδ₀ : 0
 -- and `η > 0` such that `Pc` is the only zero of `f_{εc}` in `(Pc - δ, Pc + δ)` and, for
 -- `0 < |ε - εc| < η`, `f_ε` has there exactly two zeros, one on each side of `Pc` and with
 -- derivatives of opposite signs, when `(ε - εc) f_{εc}''(Pc) π'(Pc) (1 - Pc) > 0`, and none when
--- it is negative.
+-- it is negative. The proof does not use `_hk`: the fold of zeros no longer assumes the
+-- transversality condition, and when `π'(Pc) (1 - Pc) = 0` neither sign case occurs. It is kept
+-- here only so that this theorem's signature and its caller are unchanged by that weakening.
 theorem saddleNode_ε (hC : ContDiff ℝ 3 π) {εc Pc δ₀ : ℝ} (hδ₀ : 0 < δ₀)
     (h0 : adaptiveField r εc π Pc = 0) (h1 : deriv (adaptiveField r εc π) Pc = 0)
-    (h2 : deriv (deriv (adaptiveField r εc π)) Pc ≠ 0) (hk : deriv π Pc * (1 - Pc) ≠ 0) :
+    (h2 : deriv (deriv (adaptiveField r εc π)) Pc ≠ 0) (_hk : deriv π Pc * (1 - Pc) ≠ 0) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0, {P ∈ Ioo (Pc - δ) (Pc + δ) | adaptiveField r εc π P = 0} = {Pc} ∧
       ∀ ε, |ε - εc| < η → ε ≠ εc →
         (0 < (ε - εc) * (deriv (deriv (adaptiveField r εc π)) Pc * (deriv π Pc * (1 - Pc))) →
@@ -720,7 +722,8 @@ theorem saddleNode_ε (hC : ContDiff ℝ 3 π) {εc Pc δ₀ : ℝ} (hδ₀ : 0 
     hC'.deriv'.mul (contDiff_const.sub contDiff_id)
   obtain ⟨δ, hδ, hδle, η, hη, hsingle, h⟩ :=
     MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros hδ₀
-    (contDiff_two_adaptiveField r εc hC) hB h0 h1 h2 hk
+    ((contDiff_two_adaptiveField r εc hC).differentiable (by norm_num)) (hB.of_le (by norm_num))
+    h0 h1 h2
   refine ⟨δ, hδ, hδle, η, hη, hsingle, fun ε hε hne => ?_⟩
   have heq : adaptiveField r ε π =
       fun y => adaptiveField r εc π y - (ε - εc) * (deriv π y * (1 - y)) :=

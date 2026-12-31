@@ -84,40 +84,59 @@ theorem return_derivative_similarity (e : E ≃ F) {u : E → E} {v : F → F} (
 
 /-- **Characteristic polynomial and determinant are invariant at a periodic return.**
 Under a bijective change of coordinates intertwining $u$ and $v$ in finite-dimensional real
-normed spaces, suppose $u^k(p)=p$. Assume differentiability of the change at $p$, of its
-inverse at the corresponding point, and of $v^k$ there. The derivatives of $u^k$ and $v^k$ at
-the corresponding points have equal characteristic polynomials and equal determinants.
+normed spaces, suppose $u^k(p)=p$. Assume differentiability of the change at $p$ and of its
+inverse at the corresponding point. The derivatives of $u^k$ and $v^k$ at the corresponding
+points have equal characteristic polynomials and equal determinants. No differentiability of
+$v^k$ is assumed: if $v^k$ is not differentiable at $e(p)$, then neither is $u^k$ at $p$, and
+both derivatives are zero.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3, Exercise
 8.3.7(b), p. 45, poses the fixed-point determinant equality. The periodic-return formulation and
 characteristic polynomial equality are derived here. -/
 theorem return_charpoly_det [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (e : E ≃ F)
     {u : E → E} {v : F → F} (hc : Semiconj e u v) {k : ℕ} {p : E} (hp : u^[k] p = p)
-    (he : DifferentiableAt ℝ e p) (hi : DifferentiableAt ℝ e.symm (e p))
-    (hv : DifferentiableAt ℝ v^[k] (e p)) :
+    (he : DifferentiableAt ℝ e p) (hi : DifferentiableAt ℝ e.symm (e p)) :
     (fderiv ℝ v^[k] (e p)).toLinearMap.charpoly = (fderiv ℝ u^[k] p).toLinearMap.charpoly ∧
       (fderiv ℝ v^[k] (e p)).toLinearMap.det = (fderiv ℝ u^[k] p).toLinearMap.det := by
-  obtain ⟨-, A, -, hs⟩ := return_derivative_similarity e hc hp he hi hv
-  rw [← hs]
-  refine ⟨A.toLinearEquiv.charpoly_conj _, ?_⟩
-  simpa only [LinearEquiv.conj_apply, LinearMap.comp_assoc] using
-    (LinearMap.det_conj (fderiv ℝ u^[k] p).toLinearMap A.toLinearEquiv)
+  by_cases hv : DifferentiableAt ℝ v^[k] (e p)
+  · obtain ⟨-, A, -, hs⟩ := return_derivative_similarity e hc hp he hi hv
+    rw [← hs]
+    refine ⟨A.toLinearEquiv.charpoly_conj _, ?_⟩
+    simpa only [LinearEquiv.conj_apply, LinearMap.comp_assoc] using
+      (LinearMap.det_conj (fderiv ℝ u^[k] p).toLinearMap A.toLinearEquiv)
+  · have hu : ¬ DifferentiableAt ℝ u^[k] p := by
+      intro hu
+      apply hv
+      have hfun : v^[k] = e ∘ u^[k] ∘ e.symm := by
+        funext y
+        simp only [comp_apply]
+        rw [(hc.iterate_right k) (e.symm y), e.apply_symm_apply]
+      rw [hfun]
+      have he' : DifferentiableAt ℝ e (u^[k] (e.symm (e p))) := by
+        simpa [hp] using he
+      have hu' : DifferentiableAt ℝ u^[k] (e.symm (e p)) := by simpa using hu
+      exact he'.comp (e p) (hu'.comp (e p) hi)
+    obtain ⟨A, -, -⟩ := exists_inverse_differentials e he hi
+    rw [fderiv_zero_of_not_differentiableAt hv, fderiv_zero_of_not_differentiableAt hu]
+    simp [A.toLinearEquiv.finrank_eq]
 
 /-- **Jacobian determinant at a fixed point after changing differentiable coordinates.**
-Let $e$ be a bijection of $\mathbb R^n$ differentiable in both directions everywhere. If $g$
-is differentiable at $q=e(p)$ and fixes $q$, the Jacobian determinant of $g$ at $q$ equals the
-Jacobian determinant of $e^{-1}\circ g\circ e$ at $p$.
+Let $e$ be a bijection of $\mathbb R^n$ that is differentiable at $p$ and whose inverse is
+differentiable at $q=e(p)$. If $g$ fixes $q$, the Jacobian determinant of $g$ at $q$ equals the
+Jacobian determinant of $e^{-1}\circ g\circ e$ at $p$. No differentiability of $g$ is assumed:
+if $g$ is not differentiable at $q$, both Jacobians are zero.
 
 Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.3, Exercise 8.3.7(b), p. 45. -/
-theorem fixed_point_jacobian {n : ℕ} (e : (Fin n → ℝ) ≃ (Fin n → ℝ))
-    (he : Differentiable ℝ e) (hi : Differentiable ℝ e.symm) {g : (Fin n → ℝ) → Fin n → ℝ}
-    {p : Fin n → ℝ} (hg : DifferentiableAt ℝ g (e p)) (hfix : g (e p) = e p) :
+§8.3, Exercise 8.3.7(b), p. 45, for $e$ differentiable in both directions everywhere and $g$
+differentiable at $q$; that statement is the special case. -/
+theorem fixed_point_jacobian {n : ℕ} (e : (Fin n → ℝ) ≃ (Fin n → ℝ)) {p : Fin n → ℝ}
+    (he : DifferentiableAt ℝ e p) (hi : DifferentiableAt ℝ e.symm (e p))
+    {g : (Fin n → ℝ) → Fin n → ℝ} (hfix : g (e p) = e p) :
     (fderiv ℝ g (e p)).toLinearMap.det = (fderiv ℝ (e.symm ∘ g ∘ e) p).toLinearMap.det := by
   let u := e.symm ∘ g ∘ e
   have hc : Semiconj e u g := fun x => e.apply_symm_apply _
   have hp : u p = p := by simp [u, hfix]
   simpa only [Function.iterate_one] using
-    (return_charpoly_det e hc (k := 1) hp (he p) (hi (e p)) hg).2
+    (return_charpoly_det e hc (k := 1) hp he hi).2
 
 end FixedPointConjugacy
