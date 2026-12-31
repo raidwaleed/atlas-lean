@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
 public import Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories
-public import WantedExt.Biology.CorrectedTwoColourCharacterizationWanted
+public import Domains.Biology.CorrectedTwoColourCharacterization
 
 /-!
 # Connectedness and least resolved trees of best match graphs
