@@ -1,6 +1,6 @@
 # Linear-scan enumeration of maximal safe flow paths
 
-**Setting.** Let $G$ be a flow DAG with $n$ vertices and $m$ edges, the kind of splice graph used in RNA transcript assembly. A path $P$ is safe for flow decomposition, that is, it is a subpath of positive total weight in every flow decomposition, exactly when its excess flow $f_P$ is positive. A set of safe paths is *complete* if it contains every maximal safe path.
+**Setting.** Let $G$ be a flow DAG with $n$ vertices and $m$ edges, the kind of splice graph used in RNA transcript assembly. A path $P$ is safe for flow decomposition if it is a subpath of positive total weight in every flow decomposition. A path $P$ with at least two vertices is safe exactly when its excess flow $f_P$ is positive. A path with one vertex $u$ is safe exactly when $u$ lies on an edge. A safe path is *maximal safe* if no extension of it by one edge on either side is safe. Every edge is safe, as its excess flow is its flow, so a maximal safe path has at least two vertices. A set of safe paths is *complete* if it contains every maximal safe path.
 
 **Theorem.**
 
@@ -11,11 +11,21 @@
 
 ## Expansion
 
-Verification computes $f_P=\sum_if(u_i,u_{i+1})-\sum_{i\ge2}f_{out}(u_i)$ in one pass over $P$. For enumeration, a maximal safe path must be a subpath of any fixed decomposition path that carries it. Along a fixed path, safety is monotone under taking subpaths, since extending a path can only lower $f_P$. So the two-pointer window visits every maximal safe subpath, and each pointer moves $O(|P|)$ times. Summing over $\mathcal P_f$ gives $O(mn)$. On simulated RNA splice graphs the maximal safe paths keep perfect precision and give about 50% more coverage than unitig-based safe paths. On datasets with many complex graphs they beat the greedy-width heuristic by about 20% in F-score.
+For a path $P$ with at least two vertices, verification computes $f_P=\sum_if(u_i,u_{i+1})-\sum_{i\ge2}f_{out}(u_i)$ in one pass over $P$. For one vertex $u$ it checks whether $f_{in}(u)+f_{out}(u)>0$. For enumeration, a maximal safe path must be a subpath of any fixed decomposition path that carries it. Along a fixed path, safety is monotone under taking subpaths, since extending a path can only lower $f_P$. So the two-pointer window visits every maximal safe subpath, and each pointer moves $O(|P|)$ times. Summing over $\mathcal P_f$ gives $O(mn)$. On simulated RNA splice graphs the maximal safe paths keep perfect precision and give about 50% more coverage than unitig-based safe paths. On datasets with many complex graphs they beat the greedy-width heuristic by about 20% in F-score.
 
 ## Depends on
 
-- [Excess-flow characterization of safe paths in flow decompositions](excess-flow-characterization-of-safe-paths-in-flow-decompositions.md)
+- [Flow graph](../is-flow-graph.md)
+- [Flow decomposition](../flow-decomposition.md)
+- [Safe path](../is-safe-3.md)
+- [Excess flow of a path](../excess-flow.md)
+
+## Proof depends on
+
+- [Excess-flow characterization of safe paths](../is-safe-iff.md), for paths with at least two vertices
+- [Excess flow as arc flow minus internal outflow](../excess-flow-eq-sum-sub-outflow.md)
+- [Prepending an arc to a path](../excess-flow-cons.md)
+- [Appending an arc to a path](../excess-flow-append.md)
 
 ## Sources
 
