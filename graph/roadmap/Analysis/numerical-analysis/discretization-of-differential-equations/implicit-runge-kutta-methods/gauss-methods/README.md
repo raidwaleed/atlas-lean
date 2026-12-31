@@ -16,6 +16,8 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 - [The conditions B(s) and C(s) determine a method with distinct nodes](collocation-methods-and-the-simplifying-conditions.md)
 - [Polynomial collocation at distinct Runge–Kutta nodes](polynomial-collocation-at-distinct-runge-kutta-nodes.md)
 - [Collocation polynomial reconstruction and stage correspondence](collocation-polynomial-reconstruction-and-stage-correspondence.md)
+- [Derivative errors for interpolation on a shrinking step](derivative-errors-for-interpolation-on-a-shrinking-step.md)
+- [Absorption of collocation error at the nodes](absorption-of-collocation-error-at-the-nodes.md)
 - [Collocation polynomials approximate the solution and its derivatives](collocation-polynomials-approximate-the-solution.md)
 - [Quadrature error on a short step](quadrature-error-on-a-short-step.md)
 - [Uniform derivative bounds for a transported defect](uniform-derivative-bounds-for-a-transported-defect.md)
