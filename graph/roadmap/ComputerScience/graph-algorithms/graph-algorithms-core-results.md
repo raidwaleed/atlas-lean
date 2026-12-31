@@ -16,14 +16,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Lexicographic breadth-first search recognises chordal graphs in linear time
-2. The Hopcroft–Tarjan linear-time planarity test
-3. Decomposition of a graph into triconnected components by depth-first search
-4. Linear-time construction of planar separators by Lipton and Tarjan
-5. Robertson and Seymour's cubic algorithm for a fixed number of disjoint paths
-6. Baker's approximation schemes on planar graphs
+- Lexicographic breadth-first search recognises chordal graphs in linear time: [Lexicographic breadth-first search recognises chordal graphs in linear time from their adjacency lists](traversal-and-connectivity/chordal-graph-recognition-in-linear-time.md)
+- The Hopcroft–Tarjan linear-time planarity test: [Hopcroft–Tarjan linear-time planarity testing theorem](traversal-and-connectivity/hopcroft-tarjan-planarity-testing.md)
+- Linear-time construction of planar separators by Lipton and Tarjan: [Lipton–Tarjan planar separator theorem](graph-algorithm-bounds/lipton-tarjan-planar-separator.md)
+- Baker's approximation schemes on planar graphs: [Baker's theorem: shifting-technique PTAS for NP-hard optimization on planar graphs](../approximation-algorithms/vertex-cover-2-approximation/baker-shifting-planar-ptas.md), for maximum independent sets, minimum vertex covers and minimum dominating sets
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Decomposition of a graph into triconnected components by depth-first search
+2. Robertson and Seymour's cubic algorithm for a fixed number of disjoint paths
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
