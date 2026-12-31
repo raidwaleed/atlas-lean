@@ -15,3 +15,4 @@ Classical, consecutive, mesh and signed patterns in permutations and in inversio
 - [Monotone progressions in orderings of the reals (Erdős Problem 194)](erdos-problem194/README.md)
 - [Monotone four-term progressions in permutations of the naturals](open-garden-problem618/README.md)
 - [Perfectly m-symmetric permutations](perfectly-msymmetric-permutations/README.md)
+- [Permutations avoiding a pattern of length three are counted by the Catalan numbers](avoiding-one-pattern-of-length-three-catalan.md)

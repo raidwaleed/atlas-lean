@@ -26,3 +26,4 @@ Descents, peaks, major index, left-to-right maxima, fixed points and derangement
 - [Head-fixing permutations and cyclic cuts](cyclic-head-fixing/README.md)
 - [Signed cyclic norm elements in group rings](cyclic-norm-element/README.md)
 - [Fixed Points](tendsto-card-fixed-points-eq-div-factori.md)
+- [André's theorem on alternating permutations](andre-theorem-on-alternating-permutations.md)

@@ -33,3 +33,4 @@
 - [Expected number of inversions, as a real number](expect-enn-perm-inversion-count-to-real.md)
 - [A permutation and its inverse have the same number of inversions](perm-inversion-count-inv.md)
 - [Generating function of inversions](sum-x-pow-perm-inversion-count.md)
+- [MacMahon's theorem that the major index and the number of inversions are equidistributed on permutations](major-index-and-inversions-are-equidistributed.md)
