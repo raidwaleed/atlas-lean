@@ -25,7 +25,7 @@ private def pt (x y : ℚ) (h : y ^ 2 = x * (x - (-10858180)) * (x -
     (5429090))) : E.Point := .some x y <|
   equation_iff_nonsingular.mp ((equation_iff ..).mpr (by
     change y^2+0*x*y+0*y=x^3+(5429090)*x^2+(-58950036456200)*x+0; linear_combination h))
-private def xy : E.Point → Option (ℚ×ℚ) | .zero => none | .some x y _ => some (x,y)
+public def xy : E.Point → Option (ℚ×ℚ) | .zero => none | .some x y _ => some (x,y)
 public local instance prime7 : Fact (Nat.Prime 7) := ⟨by decide⟩
 private lemma c7 : Nat.card (W⁄(ZMod 7)).Point=12 := by
   let _ : (W⁄(ZMod 7)).IsElliptic := (isElliptic_iff _).mpr (isUnit_iff_ne_zero.mpr
