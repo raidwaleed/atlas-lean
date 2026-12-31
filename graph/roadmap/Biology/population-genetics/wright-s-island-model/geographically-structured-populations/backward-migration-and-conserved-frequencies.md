@@ -24,7 +24,9 @@ on $w$ is stationarity for the chain that traces a gene copy back to its deme of
 
 ## Proof depends on
 
-No additional prerequisites.
+- Exchanging the two finite sums and pulling the weight $w_i$ inside, $F_w(Px)=\sum_iw_i\sum_jp_{ij}x_j=\sum_j\bigl(\sum_iw_ip_{ij}\bigr)x_j=F_{w^{\mathsf T}P}(x)$ (plain text; Mathlib, `Finset.sum_comm`, `Finset.mul_sum`, `Finset.sum_mul`).
+- For each deme $j$, the coordinate vector $e_j$, equal to $1$ at $j$ and $0$ elsewhere, lies in $[0,1]^S$ and satisfies $F_v(e_j)=v_j$ for every real vector $v$ (plain text; Mathlib, `Pi.single`, `dotProduct_single`).
+- The stochastic-matrix and stationary-distribution pages under Depends on, for the reading of $w^{\mathsf T}P=w^{\mathsf T}$ as stationarity when $w$ is a probability vector.
 
 ## Sources
 
