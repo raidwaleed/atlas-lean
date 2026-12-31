@@ -94,6 +94,28 @@ private lemma mul_pow_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (a b : �
   rw [pow_add, pow_add]
   linarith
 
+/-- For finitely many functions `X i` with integrable pairwise products `X i * X j`, the square of
+a linear combination is integrable, and its integral is the quadratic form of the integrals of
+these products. -/
+private lemma integral_quad {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {ζ : Measure Ω}
+    {X : ι → Ω → ℝ} (hi : ∀ i j, Integrable (fun x => X i x * X j x) ζ) (v : ι → ℝ) :
+    Integrable (fun x => (∑ i, v i * X i x) ^ 2) ζ ∧
+      ∫ x, (∑ i, v i * X i x) ^ 2 ∂ζ = ∑ i, ∑ j, v i * (∫ x, X i x * X j x ∂ζ) * v j := by
+  have h1 : (fun x => (∑ i, v i * X i x) ^ 2) =
+      fun x => ∑ i, ∑ j, v i * v j * (X i x * X j x) := by
+    funext x
+    rw [sq, sum_mul_sum]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
+  have h2 (i j : ι) := (hi i j).const_mul (v i * v j)
+  rw [h1]
+  refine ⟨integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => h2 i j, ?_⟩
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => h2 i j]
+  refine sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => h2 i j]
+  refine sum_congr rfl fun j _ => ?_
+  rw [integral_const_mul]
+  ring
+
 private lemma trace_diagonal_mul (d e : Fin n → ℝ) (K : Matrix (Fin n) (Fin n) ℝ)
     (hK : ∀ i j, K i j = K j i) :
     trace (diagonal d * K * diagonal e * K) = ∑ i, ∑ j, d i * e j * K i j ^ 2 := by
@@ -104,35 +126,39 @@ private lemma trace_diagonal_mul (d e : Fin n → ℝ) (K : Matrix (Fin n) (Fin 
   rw [mul_diagonal, diagonal_mul, hK j i]
   ring
 
+/-- Real spectral decomposition of a Hermitian matrix `A`: an orthogonal diagonalization, together
+with the powers of `A` and their traces. The eigenvalues are nonnegative when `A` is positive
+semidefinite. -/
+private lemma spectral_data {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) :
+    ∃ (U : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ), Uᵀ * U = 1 ∧
+      (A.PosSemidef → ∀ i, 0 ≤ d i) ∧ Uᵀ * A * U = diagonal d ∧
+        (∀ k, A ^ k = U * diagonal (fun i => d i ^ k) * Uᵀ) ∧
+          ∀ k, trace (A ^ k) = ∑ i, d i ^ k := by
+  let U : Matrix (Fin n) (Fin n) ℝ := hA.eigenvectorUnitary
+  have h1 : Uᵀ * U = 1 := by
+    have h := Unitary.coe_star_mul_self hA.eigenvectorUnitary
+    rwa [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
+  have h2 (k : ℕ) : A ^ k = U * diagonal (fun i => hA.eigenvalues i ^ k) * Uᵀ := by
+    have h : A ^ k = _ ^ k := congrArg (· ^ k) hA.spectral_theorem
+    rw [← map_pow, diagonal_pow, Unitary.conjStarAlgAut_apply] at h
+    simpa [star_eq_conjTranspose, Function.comp_def, Pi.pow_def] using h
+  refine ⟨U, hA.eigenvalues, h1, fun h => h.eigenvalues_nonneg, ?_, h2, fun k => ?_⟩
+  · have h := congrArg (fun M => Uᵀ * M * U) (h2 1)
+    simpa only [pow_one, ← Matrix.mul_assoc, h1, Matrix.one_mul, Matrix.mul_assoc _ Uᵀ U,
+      Matrix.mul_one] using h
+  · rw [h2, trace_mul_comm, ← Matrix.mul_assoc, h1, Matrix.one_mul, trace_diagonal]
+
 /-- Second-order perturbation bound for traces of powers. -/
 private lemma trace_pow_mul_le {A H : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef)
     (hH : ∀ i j, H i j = H j i) (a b : ℕ) :
     trace (A ^ a * H * A ^ b * H) ≤ trace (A ^ (a + b) * H * H) := by
-  obtain ⟨U, d, hU, hU', hd, hAd⟩ : ∃ (U : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ),
-      Uᵀ * U = 1 ∧ U * Uᵀ = 1 ∧ (∀ i, 0 ≤ d i) ∧ A = U * diagonal d * Uᵀ := by
-    refine ⟨hA.1.eigenvectorUnitary, hA.1.eigenvalues, ?_, ?_, hA.eigenvalues_nonneg, ?_⟩
-    · have h := Unitary.coe_star_mul_self hA.1.eigenvectorUnitary
-      rwa [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
-    · have h := Unitary.coe_mul_star_self hA.1.eigenvectorUnitary
-      rwa [Unitary.coe_star, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
-    · have h := hA.1.spectral_theorem
-      simpa [Unitary.conjStarAlgAut_apply, star_eq_conjTranspose, Function.comp_def] using h
+  obtain ⟨U, d, hU, hd, -, hpow, -⟩ := spectral_data hA.1
+  replace hd := hd hA
   let K := Uᵀ * H * U
   have hHt : Hᵀ = H := by ext i j; exact hH j i
   have hK (i j) : K i j = K j i := by
     have h : Kᵀ = K := by simp [K, transpose_mul, hHt, Matrix.mul_assoc]
     exact (congrFun (congrFun h j) i)
-  have hpow (k : ℕ) : A ^ k = U * diagonal (fun i => d i ^ k) * Uᵀ := by
-    induction k with
-    | zero => simp [hU', diagonal_one]
-    | succ k ih =>
-      rw [pow_succ, ih, hAd]
-      calc U * diagonal (fun i => d i ^ k) * Uᵀ * (U * diagonal d * Uᵀ)
-          = U * diagonal (fun i => d i ^ k) * (Uᵀ * U) * diagonal d * Uᵀ := by
-            simp only [Matrix.mul_assoc]
-        _ = _ := by
-            rw [hU, Matrix.mul_one, Matrix.mul_assoc U, diagonal_mul_diagonal]
-            simp only [pow_succ]
   have htr (k m : ℕ) : trace (A ^ k * H * A ^ m * H) =
       ∑ i, ∑ j, d i ^ k * d j ^ m * K i j ^ 2 := by
     rw [← trace_diagonal_mul _ _ K hK, hpow, hpow]
@@ -327,10 +353,7 @@ private lemma HasGen.trace_pow_le {A : E → ℝ → Matrix (Fin n) (Fin n) ℝ}
       l ≤ (k + 1) * (2 * k + 1) * (K * trace (A c t ^ (2 * k + 1))) := by
   obtain ⟨l, hl, hle⟩ := HasGen.trace_pow hA hp hH (2 * k + 2)
   refine ⟨l, hl, ?_⟩
-  have hs (i j) : A c t i j = A c t j i := by
-    have h := hp.1
-    rw [IsHermitian, conjTranspose_eq_transpose_of_trivial] at h
-    exact congrFun (congrFun h j) i
+  have hs (i j) : A c t i j = A c t j i := (hp.1.apply i j).symm
   have h1 : trace (A c t ^ (2 * k + 2 - 1) * -(A c t * A c t)) ≤ 0 := by
     have h := trace_pow_mul_nonneg hs (M := A c t ^ 3) (fun v => ?_) k
     · rw [Matrix.mul_neg, trace_neg, neg_nonpos]
@@ -754,20 +777,9 @@ private lemma cov_quad (c : E) (s : ℝ) (v : Fin n → ℝ) :
     ∑ i, ∑ j, v i * cov μ c s i j * v j =
       mean μ (fun x => (∑ i, v i * (x i - bary μ c s i)) ^ 2) c s := by
   have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
-  have h1 : (fun x : E => (∑ i, v i * (x i - bary μ c s i)) ^ 2) = fun x => ∑ i, ∑ j,
-      v i * v j * ((x i - bary μ c s i) * (x j - bary μ c s j)) := by
-    funext x
-    rw [sq, sum_mul_sum]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  rw [h1]
-  unfold mean
-  rw [integral_finsetSum _ fun i _ => hi (by fun_prop)]
-  refine sum_congr rfl fun i _ => ?_
-  rw [integral_finsetSum _ fun j _ => hi (by fun_prop)]
-  refine sum_congr rfl fun j _ => ?_
-  rw [integral_const_mul, cov_eq hS hμ]
-  unfold mean
-  ring
+  rw [mean, (integral_quad (X := fun i (x : E) => x i - bary μ c s i)
+    (fun i j => hi (by fun_prop)) v).2]
+  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [cov_eq hS hμ, mean]
 
 private lemma cov_posSemidef (c : E) (s : ℝ) : (cov μ c s).PosSemidef := by
   refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v => ?_
@@ -779,6 +791,56 @@ private lemma cov_posSemidef (c : E) (s : ℝ) : (cov μ c s).PosSemidef := by
       simp [dotProduct, mulVec, mul_sum, mul_assoc]
     rw [h1, h]
     exact integral_nonneg fun _ => sq_nonneg _
+
+private lemma integral_sub_mean {f : E → ℝ} (hf : Continuous f) (c : E) (s : ℝ) :
+    ∫ x, (f x - mean μ f c s) ∂μ.tilted (shellTilt c s) = 0 := by
+  have := prob_tilt hS hμ c s
+  rw [integral_sub (integrable_tilt hS hμ c s hf) (integrable_const _), integral_const,
+    probReal_univ, one_smul]
+  exact sub_self _
+
+private lemma mean_sq_sub_mean {f : E → ℝ} (hf : Continuous f) (c : E) (s : ℝ) :
+    mean μ (fun x => (f x - mean μ f c s) ^ 2) c s =
+      mean μ (fun x => f x ^ 2) c s - mean μ f c s ^ 2 := by
+  have := prob_tilt hS hμ c s
+  have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
+  set m := mean μ f c s
+  have h (x : E) : (f x - m) ^ 2 = f x ^ 2 - 2 * m * f x + m ^ 2 := by ring
+  simp only [h]
+  rw [mean, integral_add (hi (by fun_prop)) (hi (by fun_prop)),
+    integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul, integral_const,
+    probReal_univ, one_smul]
+  change mean μ (fun x => f x ^ 2) c s - 2 * m * m + _ = _
+  ring
+
+/-- A linear form centred at its mean under a tilt of a nonzero finite measure `μ` carried by a
+compact set `S`, written in coordinates. -/
+private lemma sum_mul_sub_bary (c : E) (s : ℝ) (θ x : E) :
+    ∑ i, θ i * (x i - bary μ c s i) = inner ℝ θ x - mean μ (fun x => inner ℝ θ x) c s := by
+  have h : mean μ (fun x => inner ℝ θ x) c s = ∑ i, θ i * bary μ c s i := by
+    simp only [mean, bary, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    rw [integral_finsetSum _ fun i _ => integrable_tilt hS hμ c s (by fun_prop)]
+    exact sum_congr rfl fun i _ => by rw [integral_mul_const, mul_comm]
+  rw [h, PiLp.inner_apply, ← sum_sub_distrib]
+  exact sum_congr rfl fun i _ => by simp only [RCLike.inner_apply, conj_trivial]; ring
+
+private lemma mean_mem {f : E → ℝ} (hf : Continuous f) (h01 : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1)
+    (x : E) (s : ℝ) : mean μ f x s ∈ Set.Icc (0 : ℝ) 1 := by
+  have := prob_tilt hS hμ x s
+  refine ⟨integral_nonneg fun x => (h01 x).1, ?_⟩
+  have h := integral_mono (integrable_tilt hS hμ x s hf) (integrable_const (1 : ℝ))
+    fun x => (h01 x).2
+  simpa [mean] using h
+
+/-- For a nonzero finite measure `μ` carried by a compact set `S`, the variance under a tilt of a
+continuous function with values in `[0, 1]` is at most `1 / 4`. -/
+private lemma var_le_quarter {f : E → ℝ} (hf : Continuous f) (h01 : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1)
+    (x : E) (s : ℝ) :
+    mean μ (fun x => f x ^ 2) x s - mean μ f x s * mean μ f x s ≤ 1 / 4 := by
+  have h : mean μ (fun x => f x ^ 2) x s ≤ mean μ f x s :=
+    integral_mono (integrable_tilt hS hμ x s (by fun_prop)) (integrable_tilt hS hμ x s hf)
+      fun y => by simp only; nlinarith [(h01 y).1, (h01 y).2]
+  nlinarith [sq_nonneg (mean μ f x s - 1 / 2)]
 
 end Fields
 
@@ -802,11 +864,10 @@ private lemma cubic_le_exp (s : ℝ) : 1 + s + s ^ 2 / 2 + s ^ 3 / 6 ≤ Real.ex
     Real.quadratic_le_exp_of_nonneg hx
   rcases le_total 0 s with hs | hs
   · have h : MonotoneOn F (Set.Ici 0) := by
-      refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
+      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
         (fun x _ => (hd x).continuousAt.continuousWithinAt)
-        (fun x _ => (hd x).differentiableAt.differentiableWithinAt) fun x hx => ?_
+        (fun x _ => (hd x).hasDerivWithinAt) fun x hx => ?_
       rw [interior_Ici, Set.mem_Ioi] at hx
-      rw [(hd x).deriv]
       linarith [hq hx.le]
     have h' := h (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs) hs
     simp only [F, Real.exp_zero] at h'
@@ -819,11 +880,10 @@ private lemma cubic_le_exp (s : ℝ) : 1 + s + s ^ 2 / 2 + s ^ 3 / 6 ≤ Real.ex
       nlinarith [Real.exp_pos x, sq_nonneg (x ^ 2),
         mul_le_mul_of_nonneg_left h4 h3.le]
     have h : AntitoneOn F (Set.Iic 0) := by
-      refine antitoneOn_of_deriv_nonpos (convex_Iic 0)
+      refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Iic 0)
         (fun x _ => (hd x).continuousAt.continuousWithinAt)
-        (fun x _ => (hd x).differentiableAt.differentiableWithinAt) fun x hx => ?_
+        (fun x _ => (hd x).hasDerivWithinAt) fun x hx => ?_
       rw [interior_Iic, Set.mem_Iio] at hx
-      rw [(hd x).deriv]
       linarith [hn hx.le]
     have h' := h (Set.mem_Iic.mpr hs) (Set.mem_Iic.mpr le_rfl) hs
     simp only [F, Real.exp_zero] at h'
@@ -964,36 +1024,10 @@ end Sharp
 
 /-! ### Traces of powers and square roots -/
 
-private lemma spectral_data {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) :
-    ∃ (U : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ), U * Uᵀ = 1 ∧ (∀ i, 0 ≤ d i) ∧
-      A = U * diagonal d * Uᵀ ∧ ∀ k, trace (A ^ k) = ∑ i, d i ^ k := by
-  let U : Matrix (Fin n) (Fin n) ℝ := hA.1.eigenvectorUnitary
-  let d := hA.1.eigenvalues
-  have h1 : Uᵀ * U = 1 := by
-    have h := Unitary.coe_star_mul_self hA.1.eigenvectorUnitary
-    rwa [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
-  have h2 : U * Uᵀ = 1 := mul_eq_one_comm.mp h1
-  have h3 : A = U * diagonal d * Uᵀ := by
-    have h := hA.1.spectral_theorem
-    simpa [Unitary.conjStarAlgAut_apply, star_eq_conjTranspose, Function.comp_def] using h
-  have h4 (k : ℕ) : A ^ k = U * diagonal (fun i => d i ^ k) * Uᵀ := by
-    induction k with
-    | zero => simp [h2, diagonal_one]
-    | succ k ih =>
-      rw [pow_succ, ih]
-      nth_rewrite 1 [h3]
-      calc U * diagonal (fun i => d i ^ k) * Uᵀ * (U * diagonal d * Uᵀ)
-          = U * diagonal (fun i => d i ^ k) * (Uᵀ * U) * diagonal d * Uᵀ := by
-            simp only [Matrix.mul_assoc]
-        _ = _ := by
-            rw [h1, Matrix.mul_one, Matrix.mul_assoc U, diagonal_mul_diagonal]
-            simp only [pow_succ]
-  refine ⟨U, d, h2, hA.eigenvalues_nonneg, h3, fun k => ?_⟩
-  rw [h4, trace_mul_comm, ← Matrix.mul_assoc, h1, Matrix.one_mul, trace_diagonal]
-
 private lemma trace_pow_le_add {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) (k : ℕ) :
     trace (A ^ k) ≤ n + trace (A ^ (k + 1)) := by
-  obtain ⟨U, d, -, hd, -, ht⟩ := spectral_data hA
+  obtain ⟨U, d, -, hd, -, -, ht⟩ := spectral_data hA.1
+  replace hd := hd hA
   rw [ht, ht]
   have h : ∑ i, d i ^ k ≤ ∑ i, (1 + d i ^ (k + 1)) := by
     refine sum_le_sum fun i _ => ?_
@@ -1005,7 +1039,10 @@ private lemma trace_pow_le_add {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemid
 private lemma quad_le_of_trace {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) {a : ℝ}
     (ha : 0 ≤ a) {k : ℕ} (h : trace (A ^ k) < a ^ k) (v : Fin n → ℝ) :
     ∑ i, ∑ j, v i * A i j * v j ≤ a * ∑ i, v i ^ 2 := by
-  obtain ⟨U, d, hU, hd, he, ht⟩ := spectral_data hA
+  obtain ⟨U, d, hU, hd, -, he, ht⟩ := spectral_data hA.1
+  replace hd := hd hA
+  replace hU := mul_eq_one_comm.mp hU
+  replace he : A = U * diagonal d * Uᵀ := by simpa using he 1
   have hda (i) : d i ≤ a := by
     by_contra! h1
     have h2 := pow_le_pow_left₀ ha h1.le k
@@ -1144,26 +1181,38 @@ private lemma cov_le {p : E → ℝ} (hp : IsLogConcaveDensity p)
     (v : Fin n → ℝ) :
     ∑ i, ∑ j, v i * cov μ c s i j * v j ≤ s⁻¹ * ∑ i, v i ^ 2 := by
   have := prob_tilt hS hμ c s
-  have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
   let e : E := WithLp.toLp 2 v
   have h := MidpointBound.variance_le (hp.midpointBound_tilted hd c s) hs
-    (fun hf => integrable_tilt hS hμ c s hf) (f := fun x => ∑ i, v i * (x i - bary μ c s i))
-    (g := fun _ => e) (L := 0) (by fun_prop) (by fun_prop) (fun x y => by
-      have h1 : inner ℝ e (x - y) = ∑ i, v i * (x i - y i) := by
-        simp [e, PiLp.inner_apply, mul_comm]
-      rw [h1, zero_div, zero_mul, add_zero, ← sum_add_distrib]
-      exact le_of_eq (sum_congr rfl fun i _ => by ring))
-  have h0 : ∫ x, ∑ i, v i * (x i - bary μ c s i) ∂μ.tilted (shellTilt c s) = 0 := by
-    rw [integral_finsetSum _ fun i _ => hi (by fun_prop)]
-    refine sum_eq_zero fun i _ => ?_
-    rw [integral_const_mul, integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const,
-      probReal_univ, one_smul]
-    exact mul_eq_zero_of_right _ (sub_self _)
-  have h2 : ‖e‖ ^ 2 = ∑ i, v i ^ 2 := by simp [e, EuclideanSpace.real_norm_sq_eq]
-  rw [h0, integral_const, probReal_univ, one_smul, h2] at h
-  rw [cov_quad hS hμ, inv_mul_eq_div, le_div_iff₀ hs]
-  change s * ((mean μ _ c s) - 0 ^ 2) ≤ _ at h
-  linarith
+    (fun hf => integrable_tilt hS hμ c s hf) (f := fun x => inner ℝ e x)
+    (g := fun _ => e) (L := 0) (by fun_prop) (by fun_prop) (fun x y => by simp [inner_sub_right])
+  rw [integral_const, probReal_univ, one_smul, EuclideanSpace.real_norm_sq_eq] at h
+  rw [cov_quad hS hμ, inv_mul_eq_div, le_div_iff₀' hs]
+  simp only [show ∀ x : E, ∑ i, v i * (x i - bary μ c s i) = _ from sum_mul_sub_bary hS hμ c s e]
+  rw [mean_sq_sub_mean hS hμ (by fun_prop)]
+  exact h
+
+private lemma integral_sub_bary_mul {f : E → ℝ} (hf : Continuous f) (c : E) (s : ℝ) (i : Fin n) :
+    ∫ x, (x i - bary μ c s i) * f x ∂μ.tilted (shellTilt c s) = slope μ f i c s := by
+  have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
+  simp_rw [sub_mul]
+  rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul]
+  unfold slope bary mean
+  ring
+
+/-- For a nonzero finite measure `μ` carried by a compact set `S`, if the covariance matrix of a
+tilt is at most `a` for some `a > 0`, then the covariances under that tilt of a continuous `f` with
+the coordinates have square sum at most `a` times the variance of `f`. -/
+private lemma slope_sq_le_var (c : E) (s : ℝ) {a : ℝ} (ha : 0 < a)
+    (hcov : ∀ v : Fin n → ℝ, ∑ i, ∑ j, v i * cov μ c s i j * v j ≤ a * ∑ i, v i ^ 2)
+    {f : E → ℝ} (hf : Continuous f) :
+    ∑ i, slope μ f i c s * slope μ f i c s ≤
+      a * (mean μ (fun x => f x ^ 2) c s - mean μ f c s * mean μ f c s) := by
+  have := prob_tilt hS hμ c s
+  have h := covariance_sq_le (ν := μ.tilted (shellTilt c s))
+    (fun hf => integrable_tilt hS hμ c s hf) (X := fun i y => y i - bary μ c s i)
+    (fun i => by fun_prop) (fun i => integral_sub_mean hS hμ (by fun_prop) c s) ha
+    (fun v => by simpa only [cov_quad hS hμ, mean] using hcov v) hf
+  simpa only [integral_sub_bary_mul hS hμ hf, ← sq, mean] using h
 
 private lemma hasGen_slope {f : E → ℝ} (hf : Continuous f) (c : E) (t : ℝ) (i : Fin n) :
     ∃ g, HasGen (bary μ c t) c t (slope μ f i) g (-∑ j, slope μ f j c t * cov μ c t j i) := by
@@ -1296,35 +1345,23 @@ private lemma terminal {p : E → ℝ} (hp : IsLogConcaveDensity p)
   have hrs : s * r ^ 2 = 1 := by
     rw [hr, inv_pow, Real.sq_sqrt hs.le, mul_inv_cancel₀ hs.ne']
   have hrs' : s⁻¹ = r ^ 2 := by rw [hr, inv_pow, Real.sq_sqrt hs.le]
-  have hX0 (i : Fin n) : ∫ x, (x i - bary μ c s i) ∂μ.tilted (shellTilt c s) = 0 := by
-    rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ,
-      one_smul]
-    exact sub_self _
-  have hcov (v : Fin n → ℝ) : ∫ x, (∑ i, v i * (x i - bary μ c s i)) ^ 2
-      ∂μ.tilted (shellTilt c s) ≤ s⁻¹ * ∑ i, v i ^ 2 := by
-    have h := cov_le hS hμ hp hd c hs v
-    rwa [cov_quad hS hμ] at h
-  have key {g : E → ℝ} (hg : Continuous g) := covariance_sq_le (ν := μ.tilted (shellTilt c s))
-    (fun hf => hi hf) (X := fun i x => x i - bary μ c s i) (fun i => by fun_prop) hX0
-    (inv_pos.mpr hs) hcov hg
+  have hX0 (i : Fin n) : ∫ x, (x i - bary μ c s i) ∂μ.tilted (shellTilt c s) = 0 :=
+    integral_sub_mean hS hμ (by fun_prop) c s
+  have key {g : E → ℝ} (hg : Continuous g) := slope_sq_le_var hS hμ c s (inv_pos.mpr hs)
+    (cov_le hS hμ hp hd c hs) hg
   let R (x : E) := f x - f m - inner ℝ (F m) (x - m)
   have hR : Continuous R := by unfold R; fun_prop
-  let P : E := WithLp.toLp 2 fun i =>
-    ∫ x, (x i - bary μ c s i) * inner ℝ (F m) (x - m) ∂μ.tilted (shellTilt c s)
-  let Q : E := WithLp.toLp 2 fun i =>
-    ∫ x, (x i - bary μ c s i) * R x ∂μ.tilted (shellTilt c s)
+  let P : E := WithLp.toLp 2 fun i => slope μ (fun x => inner ℝ (F m) (x - m)) i c s
+  let Q : E := WithLp.toLp 2 fun i => slope μ R i c s
   have hPQ (i : Fin n) : slope μ f i c s = (P + Q) i := by
-    have h3 : ∫ x, (x i - bary μ c s i) * f x ∂μ.tilted (shellTilt c s) = slope μ f i c s := by
-      simp_rw [sub_mul]
-      rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul]
-      unfold slope bary mean
-      ring
     have h4 : (fun x : E => (x i - bary μ c s i) * f x) = fun x =>
         (x i - bary μ c s i) * inner ℝ (F m) (x - m) + (x i - bary μ c s i) * R x +
           (x i - bary μ c s i) * f m := by
       funext x; simp only [R]; ring
-    rw [← h3, h4, integral_add (hi (by fun_prop)) (hi (by fun_prop)),
-      integral_add (hi (by fun_prop)) (hi (by fun_prop)), integral_mul_const, hX0]
+    rw [← integral_sub_bary_mul hS hμ hf, h4, integral_add (hi (by fun_prop)) (hi (by fun_prop)),
+      integral_add (hi (by fun_prop)) (hi (by fun_prop)), integral_mul_const, hX0,
+      integral_sub_bary_mul hS hμ (by fun_prop),
+      integral_sub_bary_mul hS hμ hR]
     simp [P, Q]
   have hn : √(∑ i, slope μ f i c s * slope μ f i c s) = ‖P + Q‖ := by
     rw [EuclideanSpace.norm_eq]
@@ -1334,22 +1371,24 @@ private lemma terminal {p : E → ℝ} (hp : IsLogConcaveDensity p)
     refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
     rw [EuclideanSpace.real_norm_sq_eq]
     have h3 := key (g := fun x => inner ℝ (F m) (x - m)) (by fun_prop)
-    have h4 := hcov (fun i => F m i)
+    have h4 := cov_le hS hμ hp hd c hs (fun i => F m i)
     have h5 (x : E) : ∑ i, F m i * (x i - bary μ c s i) = inner ℝ (F m) (x - m) := by
       rw [PiLp.inner_apply]
       exact sum_congr rfl fun i _ => by simp [hm, mul_comm]
-    simp_rw [h5] at h4
+    simp_rw [cov_quad hS hμ, h5] at h4
     rw [← EuclideanSpace.real_norm_sq_eq] at h4
+    simp only [← sq] at h3
     refine h3.trans ?_
     rw [hrs'] at h4 ⊢
     have h6 := mul_le_mul_of_nonneg_left h4 (sq_nonneg r)
     nlinarith [mul_nonneg (sq_nonneg r)
-      (sq_nonneg (∫ x, inner ℝ (F m) (x - m) ∂μ.tilted (shellTilt c s)))]
+      (sq_nonneg (mean μ (fun x => inner ℝ (F m) (x - m)) c s))]
   have hQ : ‖Q‖ ≤ L / 2 * (n + 2) * r ^ 3 := by
     refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
     rw [EuclideanSpace.real_norm_sq_eq]
+    simp only [← sq] at key
     refine (key hR).trans ?_
-    have h3 : ∫ x, R x ^ 2 ∂μ.tilted (shellTilt c s) ≤
+    have h3 : mean μ (fun x => R x ^ 2) c s ≤
         (L / 2) ^ 2 * ∫ x, (‖x - m‖ ^ 2) ^ 2 ∂μ.tilted (shellTilt c s) := by
       rw [← integral_const_mul]
       refine integral_mono (hi (by fun_prop)) (hi (by fun_prop)) fun x => ?_
@@ -1362,7 +1401,7 @@ private lemma terminal {p : E → ℝ} (hp : IsLogConcaveDensity p)
     rw [hrs']
     have h5 := mul_le_mul_of_nonneg_left (h3.trans (mul_le_mul_of_nonneg_left hB
       (sq_nonneg (L / 2)))) (sq_nonneg r)
-    nlinarith [mul_nonneg (sq_nonneg r) (sq_nonneg (∫ x, R x ∂μ.tilted (shellTilt c s)))]
+    nlinarith [mul_nonneg (sq_nonneg r) (sq_nonneg (mean μ R c s))]
   have hD : ∫ x, ‖x - m‖ ∂μ.tilted (shellTilt c s) ≤ (n + 1) / 2 * r := by
     have h3 : ∫ x, ‖x - m‖ ∂μ.tilted (shellTilt c s) ≤
         ∫ x, ((2 * r)⁻¹ * ‖x - m‖ ^ 2 + r / 2) ∂μ.tilted (shellTilt c s) := by
@@ -1518,37 +1557,12 @@ private theorem tilt_cheeger {p : E → ℝ} (hp : IsLogConcaveDensity p)
   let G := mean μ (fun x => ‖F x‖)
   have hG0 (x r) : 0 ≤ G x r := integral_nonneg fun _ => norm_nonneg _
   let V (x : E) (r : ℝ) := mean μ (fun x => f x ^ 2) x r - mean μ f x r * mean μ f x r
-  have hV (x r) : V x r ≤ 1 / 4 := by
-    have := prob_tilt hS hμ x r
-    have h3 : mean μ (fun x => f x ^ 2) x r ≤ mean μ f x r :=
-      integral_mono (integrable_tilt hS hμ x r (by fun_prop)) (integrable_tilt hS hμ x r hf)
-        fun y => by simp only; nlinarith [(h01 y).1, (h01 y).2]
-    simp only [V]
-    nlinarith [sq_nonneg (mean μ f x r - 1 / 2)]
+  have hV (x r) : V x r ≤ 1 / 4 := var_le_quarter hS hμ hf h01 x r
   let q (x : E) (r : ℝ) := ∑ i, slope μ f i x r * slope μ f i x r
   have hq0 (x r) : 0 ≤ q x r := sum_nonneg fun i _ => mul_self_nonneg _
-  have hqV (x : E) {r : ℝ} (hr : 0 < r) : q x r ≤ r⁻¹ * (1 / 4) := by
-    have := prob_tilt hS hμ x r
-    have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ x r hf
-    have h3 := covariance_sq_le (ν := μ.tilted (shellTilt x r)) (fun hf => hi hf)
-      (X := fun i y => y i - bary μ x r i) (fun i => by fun_prop) (fun i => by
-        rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ,
-          one_smul]
-        exact sub_self _) (inv_pos.mpr hr) (fun v => by
-        have h := cov_le hS hμ hp hd x hr v
-        rwa [cov_quad hS hμ] at h) hf
-    have h4 (i : Fin n) : ∫ y, (y i - bary μ x r i) * f y ∂μ.tilted (shellTilt x r) =
-        slope μ f i x r := by
-      simp_rw [sub_mul]
-      rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul]
-      unfold slope bary mean
-      ring
-    simp only [h4] at h3
-    have h5 : q x r = ∑ i, slope μ f i x r ^ 2 := sum_congr rfl fun i _ => (sq _).symm
-    rw [h5]
-    refine h3.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hr.le))
-    refine le_trans (le_of_eq ?_) (hV x r)
-    simp only [V, mean, sq (∫ _, _ ∂_)]
+  have hqV (x : E) {r : ℝ} (hr : 0 < r) : q x r ≤ r⁻¹ * (1 / 4) :=
+    (slope_sq_le_var hS hμ x r (inv_pos.mpr hr) (cov_le hS hμ hp hd x hr) hf).trans
+      (mul_le_mul_of_nonneg_left (hV x r) (inv_nonneg.mpr hr.le))
   let W (x : E) (r : ℝ) := V (c + x) r - (√r)⁻¹ * G (c + x) r - δ
   have hW : W 0 s ≤ 0 := by
     -- the inverse square root is made continuous on the whole line by clamping the time
@@ -1721,21 +1735,17 @@ private lemma exists_smeared_density {p : E → ℝ} (hp : IsLogConcaveDensity p
     refine mul_le_of_le_one_right hc.le (Real.exp_le_one_iff.mpr ?_)
     have := sq_nonneg ‖D (z - (L x - m))‖
     linarith
-  have hqm : Measurable (fun w : E × EuclideanSpace ℝ (Fin k) => ENNReal.ofReal (q w.1 w.2)) := by
-    refine ENNReal.measurable_ofReal.comp (Continuous.measurable ?_)
+  have hqm {α : Type} [MeasurableSpace α] {u : α → E} {v : α → EuclideanSpace ℝ (Fin k)}
+      (hu : Measurable u) (hv : Measurable v) :
+      Measurable fun w => ENNReal.ofReal (q (u w) (v w)) := by
+    refine ENNReal.measurable_ofReal.comp ?_
     unfold q
     fun_prop
-  have hqx (z) : Measurable fun x : E => ENNReal.ofReal (q x z) := by
-    refine ENNReal.measurable_ofReal.comp (Continuous.measurable ?_)
-    unfold q
-    fun_prop
-  have hqz (x) : Measurable fun z : EuclideanSpace ℝ (Fin k) => ENNReal.ofReal (q x z) := by
-    refine ENNReal.measurable_ofReal.comp (Continuous.measurable ?_)
-    unfold q
-    fun_prop
+  have hqx (z) : Measurable fun x : E => ENNReal.ofReal (q x z) :=
+    hqm measurable_id measurable_const
   have hpm : Measurable (fun x => ENNReal.ofReal (p x)) := ENNReal.measurable_ofReal.comp hp.1
   let h (z : EuclideanSpace ℝ (Fin k)) : ℝ≥0∞ := ∫⁻ x, ENNReal.ofReal (q x z) ∂ν
-  have hh : Measurable h := hqm.lintegral_prod_left'
+  have hh : Measurable h := (hqm measurable_fst measurable_snd).lintegral_prod_left'
   have hhc (z) : h z ≤ ENNReal.ofReal c := by
     refine (lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hqc x z)).trans ?_
     simp
@@ -1762,14 +1772,14 @@ private lemma exists_smeared_density {p : E → ℝ} (hp : IsLogConcaveDensity p
           rfl
       _ = ∫⁻ x, (∫⁻ z : EuclideanSpace ℝ (Fin k), ENNReal.ofReal (q x z) * ψ z) ∂ν := by
           refine lintegral_lintegral_swap ?_
-          exact ((hqm.comp measurable_swap).mul (hψ.comp measurable_fst)).aemeasurable
+          exact ((hqm measurable_snd measurable_fst).mul (hψ.comp measurable_fst)).aemeasurable
       _ = _ := by
           refine lintegral_congr fun x => ?_
           rw [MetaMathlibExt.multivariateGaussian_eq_withDensity _ hS,
             lintegral_withDensity_eq_lintegral_mul _ _ hψ]
           · simp only [hq, Pi.mul_apply]
           · simp only [hq]
-            exact hqz x
+            exact hqm measurable_const measurable_id
 
 /-- The square of an integral is at most the integral of the square, in extended form. -/
 private lemma ofReal_sq_integral_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -1807,18 +1817,8 @@ private lemma thin_shell_affine {p : E → ℝ} (hp : IsLogConcaveDensity p) [Is
   have hSa (i j) : S i j = (if i = j then 1 else 0) - B i j := by
     simp only [S, Matrix.sub_apply, Matrix.one_apply]
   have hBq (v : Fin k → ℝ) : v ⬝ᵥ B *ᵥ v = ∫ x, (∑ i, v i * U x i) ^ 2 ∂ν := by
-    have h1 (x) : (∑ i, v i * U x i) ^ 2 = ∑ i, ∑ j, v i * v j * (U x i * U x j) := by
-      rw [sq, sum_mul_sum]
-      exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-    simp_rw [h1]
-    rw [integral_finsetSum _ fun i _ => hi (by fun_prop)]
-    simp only [dotProduct, mulVec, mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    rw [integral_finsetSum _ fun j _ => hi (by fun_prop)]
-    refine sum_congr rfl fun j _ => ?_
-    rw [integral_const_mul]
-    simp only [B]
-    ring
+    rw [(integral_quad (X := fun i x => U x i) (fun i j => hi (by fun_prop)) v).2]
+    simp [dotProduct, mulVec, mul_sum, mul_assoc, B]
   have hS : S.PosDef := by
     refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun v hv => ?_
     · ext i j
@@ -2030,32 +2030,13 @@ private lemma sum_sq_le_of_partial {d : Fin n → ℝ} {R : ℝ}
 private lemma symm_spectral {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) :
     ∃ (U : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ), Uᵀ * U = 1 ∧
       Uᵀ * A * U = diagonal d ∧ ∑ i, ∑ j, A i j ^ 2 = ∑ i, d i ^ 2 := by
-  let U : Matrix (Fin n) (Fin n) ℝ := hA.eigenvectorUnitary
-  let d := hA.eigenvalues
-  have h1 : Uᵀ * U = 1 := by
-    have h := Unitary.coe_star_mul_self hA.eigenvectorUnitary
-    rwa [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
-  have h3 : A = U * diagonal d * Uᵀ := by
-    have h := hA.spectral_theorem
-    simpa [Unitary.conjStarAlgAut_apply, star_eq_conjTranspose, Function.comp_def] using h
-  have h4 : Uᵀ * A * U = diagonal d := by
-    rw [h3]
-    calc Uᵀ * (U * diagonal d * Uᵀ) * U = (Uᵀ * U) * diagonal d * (Uᵀ * U) := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by rw [h1, Matrix.one_mul, Matrix.mul_one]
-  refine ⟨U, d, h1, h4, ?_⟩
-  have h5 : ∑ i, ∑ j, A i j ^ 2 = trace (A * A) := by
-    simp only [trace, diag_apply, Matrix.mul_apply]
-    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-    have h := hA
-    rw [IsHermitian, conjTranspose_eq_transpose_of_trivial] at h
-    rw [sq, ← congrFun (congrFun h i) j, transpose_apply]
-  have h6 : trace (A * A) = trace (diagonal d * diagonal d) := by
-    nth_rewrite 1 [h3]
-    rw [Matrix.mul_assoc, trace_mul_comm, ← h4]
-    simp only [Matrix.mul_assoc]
-  rw [h5, h6, diagonal_mul_diagonal, trace_diagonal]
-  exact sum_congr rfl fun i _ => (sq _).symm
+  obtain ⟨U, d, h1, -, h2, -, h3⟩ := spectral_data hA
+  refine ⟨U, d, h1, h2, ?_⟩
+  rw [← h3 2, sq]
+  simp only [trace, diag_apply, Matrix.mul_apply]
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+  rw [sq]
+  exact congrArg _ (hA.apply i j).symm
 
 /-- The variance of the squared norm of a projection, from the thin-shell constant. -/
 private lemma partial_variance {p : E → ℝ} (hp : IsLogConcaveDensity p) [IsProbabilityMeasure ν]
@@ -2135,6 +2116,25 @@ private lemma partial_variance {p : E → ℝ} (hp : IsLogConcaveDensity p) [IsP
   rw [h5, inv_mul_le_iff₀ (by positivity)] at h
   exact h
 
+private lemma sq_integral_mul_le {f g : E → ℝ} [IsFiniteMeasure ν]
+    (hff : Integrable (fun x => f x * f x) ν) (hfg : Integrable (fun x => f x * g x) ν)
+    (hgg : Integrable (fun x => g x * g x) ν) :
+    (∫ x, f x * g x ∂ν) ^ 2 ≤ (∫ x, f x * f x ∂ν) * ∫ x, g x * g x ∂ν := by
+  have h3 (t : ℝ) : 0 ≤ (∫ x, f x * f x ∂ν) * (t * t) + 2 * (∫ x, f x * g x ∂ν) * t +
+      ∫ x, g x * g x ∂ν := by
+    have h4 : 0 ≤ ∫ x, (t * f x + g x) ^ 2 ∂ν := integral_nonneg fun _ => sq_nonneg _
+    have h5 (x : E) : (t * f x + g x) ^ 2 =
+        t * t * (f x * f x) + 2 * t * (f x * g x) + g x * g x := by ring
+    simp_rw [h5] at h4
+    have h6 : Integrable (fun x => t * t * (f x * f x) + 2 * t * (f x * g x)) ν :=
+      (hff.const_mul _).add (hfg.const_mul _)
+    rw [integral_add h6 hgg, integral_add (hff.const_mul _) (hfg.const_mul _),
+      integral_const_mul, integral_const_mul] at h4
+    linarith
+  have h6 := discrim_le_zero h3
+  rw [discrim] at h6
+  linarith
+
 /-- **Third moments from the thin-shell constant.** The logarithm comes from summing the bounds
 for the partial sums of the ordered eigenvalues. -/
 private lemma third_moment_thin_shell {p : E → ℝ} (hp : IsLogConcaveDensity p)
@@ -2212,22 +2212,9 @@ private lemma third_moment_thin_shell {p : E → ℝ} (hp : IsLogConcaveDensity 
     rw [h2]
     let V := ∫ x, (Q x - ∫ y, Q y ∂ν) ^ 2 ∂ν
     have hcs : (∫ x, (Q x - ∫ y, Q y ∂ν) * l x ∂ν) ^ 2 ≤ V * Λ := by
-      set I := ∫ x, (Q x - ∫ y, Q y ∂ν) * l x ∂ν with hI
-      have h3 (t : ℝ) : 0 ≤ V * (t * t) + 2 * I * t + Λ := by
-        have h4 : 0 ≤ ∫ x, (t * (Q x - ∫ y, Q y ∂ν) + l x) ^ 2 ∂ν :=
-          integral_nonneg fun _ => sq_nonneg _
-        have h5 (x : E) : (t * (Q x - ∫ y, Q y ∂ν) + l x) ^ 2 =
-            t * t * (Q x - ∫ y, Q y ∂ν) ^ 2 + 2 * t * ((Q x - ∫ y, Q y ∂ν) * l x) + l x ^ 2 := by
-          ring
-        simp_rw [h5] at h4
-        rw [integral_add (hi (by fun_prop)) (hi (by fun_prop)),
-          integral_add (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul,
-          integral_const_mul] at h4
-        simp only [V, Λ]
-        linarith
-      have h6 := discrim_le_zero h3
-      rw [discrim] at h6
-      linarith
+      refine (sq_integral_mul_le (hi (by fun_prop)) (hi (by fun_prop))
+        (hi (by fun_prop))).trans_eq ?_
+      simp only [V, Λ, sq]
     refine Real.abs_le_sqrt (hcs.trans (mul_le_mul_of_nonneg_right h1 hΛ)) |>.trans_eq ?_
     rw [← Real.sqrt_mul (by positivity)]
     congr 1
@@ -2245,6 +2232,25 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin n))} [IsFiniteMeasure μ] [NeZer
   {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S) (hμ : ∀ᵐ x ∂μ, x ∈ S)
 
 omit [IsFiniteMeasure μ] [NeZero μ] in
+/-- If `μ` has the log-concave Lebesgue density `p` and `w` is a log-concave density, then the
+measure with density `w` with respect to `μ` has a log-concave Lebesgue density. -/
+private lemma withDensity_density {p w : E → ℝ} (hp : IsLogConcaveDensity p)
+    (hd : μ = volume.withDensity (fun x => ENNReal.ofReal (p x))) (hw : IsLogConcaveDensity w) :
+    ∃ q : E → ℝ, IsLogConcaveDensity q ∧
+      μ.withDensity (fun x => ENNReal.ofReal (w x)) =
+        volume.withDensity (fun x => ENNReal.ofReal (q x)) := by
+  refine ⟨fun x => p x * w x, ⟨hp.1.mul hw.1, fun x => mul_nonneg (hp.2.1 x) (hw.2.1 x),
+    fun x y t h0 h1 => ?_⟩, ?_⟩
+  · simp only [Real.rpow_eq_pow]
+    rw [Real.mul_rpow (hp.2.1 x) (hw.2.1 x), Real.mul_rpow (hp.2.1 y) (hw.2.1 y),
+      mul_mul_mul_comm]
+    exact mul_le_mul (hp.2.2 x y t h0 h1) (hw.2.2 x y t h0 h1) (mul_nonneg
+      (Real.rpow_nonneg (hw.2.1 x) _) (Real.rpow_nonneg (hw.2.1 y) _)) (hp.2.1 _)
+  · simp only [fun x => ENNReal.ofReal_mul (q := w x) (hp.2.1 x)]
+    rw [hd]
+    exact (withDensity_mul _ hp.1.ennreal_ofReal hw.1.ennreal_ofReal).symm
+
+omit [IsFiniteMeasure μ] [NeZero μ] in
 private lemma tilt_density {p : E → ℝ} (hp : IsLogConcaveDensity p)
     (hd : μ = volume.withDensity (fun x => ENNReal.ofReal (p x))) (c : E) {s : ℝ} (hs : 0 ≤ s) :
     ∃ q : E → ℝ, IsLogConcaveDensity q ∧
@@ -2257,52 +2263,20 @@ private lemma tilt_density {p : E → ℝ} (hp : IsLogConcaveDensity p)
     refine Continuous.measurable ?_
     unfold w shellTilt
     fun_prop
-  refine ⟨fun x => p x * w x, ⟨hp.1.mul hwm, fun x => mul_nonneg (hp.2.1 x) (hw0 x),
-    fun x y t h0 h1 => ?_⟩, ?_⟩
-  · have h2 := hp.2.2 x y t h0 h1
-    change p x ^ (1 - t) * p y ^ t ≤ _ at h2
-    change (p x * w x) ^ (1 - t) * (p y * w y) ^ t ≤ _
-    rw [Real.mul_rpow (hp.2.1 x) (hw0 x), Real.mul_rpow (hp.2.1 y) (hw0 y), mul_mul_mul_comm]
-    refine mul_le_mul h2 ?_ (mul_nonneg (Real.rpow_nonneg (hw0 x) _)
-      (Real.rpow_nonneg (hw0 y) _)) (hp.2.1 _)
-    rcases hZ.eq_or_lt with h | h
-    · simp only [w, ← h, div_zero]
-      rw [Real.zero_rpow h0.ne', mul_zero]
-    · simp only [w, div_eq_mul_inv]
-      rw [Real.mul_rpow (Real.exp_pos _).le (inv_nonneg.mpr hZ),
-        Real.mul_rpow (Real.exp_pos _).le (inv_nonneg.mpr hZ), mul_mul_mul_comm,
-        ← Real.rpow_add (inv_pos.mpr h), sub_add_cancel, Real.rpow_one, ← Real.exp_mul,
-        ← Real.exp_mul, ← Real.exp_add]
-      refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (inv_nonneg.mpr hZ)
-      have h3 := mul_le_mul_of_nonneg_left (norm_convex_sq x y h0 h1) hs
-      simp only [shellTilt, inner_add_right, real_inner_smul_right]
-      linarith
-  · have h2 : (fun x => ENNReal.ofReal (p x * w x)) =
-        (fun x => ENNReal.ofReal (p x)) * fun x => ENNReal.ofReal (w x) :=
-      funext fun x => ENNReal.ofReal_mul (hp.2.1 x)
-    have h3 : Measurable fun x => ENNReal.ofReal (p x) := ENNReal.measurable_ofReal.comp hp.1
-    have h4 : Measurable fun x => ENNReal.ofReal (w x) := ENNReal.measurable_ofReal.comp hwm
-    rw [h2, withDensity_mul _ h3 h4, ← hd]
-    rfl
-
-private lemma sq_integral_mul_le {f g : E → ℝ} [IsFiniteMeasure ν]
-    (hff : Integrable (fun x => f x * f x) ν) (hfg : Integrable (fun x => f x * g x) ν)
-    (hgg : Integrable (fun x => g x * g x) ν) :
-    (∫ x, f x * g x ∂ν) ^ 2 ≤ (∫ x, f x * f x ∂ν) * ∫ x, g x * g x ∂ν := by
-  have h3 (t : ℝ) : 0 ≤ (∫ x, f x * f x ∂ν) * (t * t) + 2 * (∫ x, f x * g x ∂ν) * t +
-      ∫ x, g x * g x ∂ν := by
-    have h4 : 0 ≤ ∫ x, (t * f x + g x) ^ 2 ∂ν := integral_nonneg fun _ => sq_nonneg _
-    have h5 (x : E) : (t * f x + g x) ^ 2 =
-        t * t * (f x * f x) + 2 * t * (f x * g x) + g x * g x := by ring
-    simp_rw [h5] at h4
-    have h6 : Integrable (fun x => t * t * (f x * f x) + 2 * t * (f x * g x)) ν :=
-      (hff.const_mul _).add (hfg.const_mul _)
-    rw [integral_add h6 hgg, integral_add (hff.const_mul _) (hfg.const_mul _),
-      integral_const_mul, integral_const_mul] at h4
+  refine withDensity_density hp hd (w := w) ⟨hwm, hw0, fun x y t h0 h1 => ?_⟩
+  simp only [Real.rpow_eq_pow]
+  rcases hZ.eq_or_lt with h | h
+  · simp only [w, ← h, div_zero]
+    rw [Real.zero_rpow h0.ne', mul_zero]
+  · simp only [w, div_eq_mul_inv]
+    rw [Real.mul_rpow (Real.exp_pos _).le (inv_nonneg.mpr hZ),
+      Real.mul_rpow (Real.exp_pos _).le (inv_nonneg.mpr hZ), mul_mul_mul_comm,
+      ← Real.rpow_add (inv_pos.mpr h), sub_add_cancel, Real.rpow_one, ← Real.exp_mul,
+      ← Real.exp_mul, ← Real.exp_add]
+    refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (inv_nonneg.mpr hZ)
+    have h3 := mul_le_mul_of_nonneg_left (norm_convex_sq x y h0 h1) hs
+    simp only [shellTilt, inner_add_right, real_inner_smul_right]
     linarith
-  have h6 := discrim_le_zero h3
-  rw [discrim] at h6
-  linarith
 
 include hS hμ
 
@@ -2315,10 +2289,8 @@ private lemma third_le_of_thin_shell {p : E → ℝ} (hp : IsLogConcaveDensity p
   have := prob_tilt hS hμ c s
   have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
   obtain ⟨q, hq, hqd⟩ := tilt_density hp hd c hs
-  have h1 := third_moment_thin_shell hq hqd (fun hf => hi hf) hσ0 hσ (b := bary μ c s) (fun i => by
-      rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ,
-        one_smul]
-      exact sub_self _) ha (fun v => by
+  have h1 := third_moment_thin_shell hq hqd (fun hf => hi hf) hσ0 hσ (b := bary μ c s)
+    (fun i => integral_sub_mean hS hμ (by fun_prop) c s) ha (fun v => by
       have h2 := hcov v
       rw [cov_quad hS hμ] at h2
       exact h2) v
@@ -2345,10 +2317,7 @@ private lemma third_dir_of_thin_shell {p : E → ℝ} (hp : IsLogConcaveDensity 
   let Y (x : E) := inner ℝ θ x - m
   have hY : Continuous Y := by unfold Y; fun_prop
   have hv0 : 0 ≤ v := integral_nonneg fun _ => sq_nonneg _
-  have hY0 : ∫ x, Y x ∂μ.tilted (shellTilt c s) = 0 := by
-    unfold Y
-    rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ, one_smul]
-    exact sub_self _
+  have hY0 : ∫ x, Y x ∂μ.tilted (shellTilt c s) = 0 := integral_sub_mean hS hμ (by fun_prop) c s
   have h1 : mean μ (fun x => (inner ℝ θ x - m) ^ 3) c s =
       ∫ x, Y x * (Y x ^ 2 - v) ∂μ.tilted (shellTilt c s) := by
     have h2 (x : E) : Y x * (Y x ^ 2 - v) = Y x ^ 3 - v * Y x := by ring
@@ -2366,19 +2335,10 @@ private lemma third_dir_of_thin_shell {p : E → ℝ} (hp : IsLogConcaveDensity 
   · rw [← h, zero_mul] at h2
     rw [← h]
     simpa using h2
-  have hin (x : E) : ∑ i, θ i * (x i - bary μ c s i) = Y x := by
-    have h4 : m = ∑ i, θ i * bary μ c s i := by
-      simp only [m, mean, bary, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-      rw [integral_finsetSum _ fun i _ => hi (by fun_prop)]
-      refine sum_congr rfl fun i _ => ?_
-      rw [integral_mul_const, mul_comm]
-    simp only [Y, h4, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-    rw [← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => by ring
-  have h4 := partial_variance hq hqd (fun hf => hi hf) hσ0 hσ (b := bary μ c s) (fun i => by
-      rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ,
-        one_smul]
-      exact sub_self _) (univ : Finset Unit) (fun i _ => θ i) h (fun w => by
+  have hin (x : E) : ∑ i, θ i * (x i - bary μ c s i) = Y x := sum_mul_sub_bary hS hμ c s θ x
+  have h4 := partial_variance hq hqd (fun hf => hi hf) hσ0 hσ (b := bary μ c s)
+    (fun i => integral_sub_mean hS hμ (by fun_prop) c s)
+    (univ : Finset Unit) (fun i _ => θ i) h (fun w => by
       simp only [univ_unique, sum_singleton, hin, mul_pow]
       rw [integral_const_mul]
       refine le_of_eq ?_
@@ -2435,17 +2395,8 @@ private lemma var_dir_le {σ : ℝ} (hσ0 : 0 < σ)
     have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ (c + r • θ) s hf
     have h1 := mean_dir hS hμ (f := fun x => inner ℝ θ x) (by fun_prop) c θ s r
     have h2 := mean_dir hS hμ (f := fun x => inner ℝ θ x ^ 2) (by fun_prop) c θ s r
-    have h3 (r) : v r = mean μ (fun x => inner ℝ θ x ^ 2) (c + r • θ) s - m r ^ 2 := by
-      have := prob_tilt hS hμ (c + r • θ) s
-      have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ (c + r • θ) s hf
-      have h4 (x : E) : (inner ℝ θ x - m r) ^ 2 =
-          inner ℝ θ x ^ 2 - 2 * m r * inner ℝ θ x + m r ^ 2 := by ring
-      simp only [v, mean, h4]
-      rw [integral_add (hi (by fun_prop)) (hi (by fun_prop)),
-        integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul, integral_const,
-        probReal_univ, one_smul]
-      change _ - 2 * m r * m r + _ = _
-      ring
+    have h3 (r) : v r = mean μ (fun x => inner ℝ θ x ^ 2) (c + r • θ) s - m r ^ 2 :=
+      mean_sq_sub_mean hS hμ (by fun_prop) (c + r • θ) s
     have h5 : k r = mean μ (fun x => inner ℝ θ x * inner ℝ θ x ^ 2) (c + r • θ) s -
         3 * m r * mean μ (fun x => inner ℝ θ x ^ 2) (c + r • θ) s + 2 * m r ^ 3 := by
       have h4 (x : E) : (inner ℝ θ x - m r) ^ 3 = inner ℝ θ x * inner ℝ θ x ^ 2 -
@@ -2531,26 +2482,14 @@ private lemma slope_dir_le {σ a s : ℝ} (hσ : 1 ≤ σ) (ha : 0 < a) (c θ : 
   have hσ0 : 0 < σ := one_pos.trans_le hσ
   have hR : 0 < R := by positivity
   have hu (r) : 0 < u r := hpos _ _
-  have hu1 (r) : u r ≤ 1 := by
-    have := prob_tilt hS hμ (c + r • θ) s
-    have h := integral_mono (integrable_tilt hS hμ (c + r • θ) s hf) (integrable_const (1 : ℝ))
-      fun x => (h01 x).2
-    simpa [u, mean] using h
+  have hu1 (r) : u r ≤ 1 := (mean_mem hS hμ hf h01 (c + r • θ) s).2
   have hud (r) : HasDerivAt u (y r - u r * m r) r := mean_dir hS hμ hf c θ s r
   have hyd (r) : HasDerivAt y (z r - y r * m r) r :=
     mean_dir hS hμ (f := fun x => inner ℝ θ x * f x) (by fun_prop) c θ s r
   have hmd (r) : HasDerivAt m (v r) r := by
-    have := prob_tilt hS hμ (c + r • θ) s
-    have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ (c + r • θ) s hf
     refine (mean_dir hS hμ (f := fun x => inner ℝ θ x) (by fun_prop) c θ s r).congr_deriv ?_
-    have h4 (x : E) : (inner ℝ θ x - m r) ^ 2 =
-        inner ℝ θ x * inner ℝ θ x - 2 * m r * inner ℝ θ x + m r ^ 2 := by ring
-    simp only [v, mean, h4]
-    rw [integral_add (hi (by fun_prop)) (hi (by fun_prop)),
-      integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul, integral_const,
-      probReal_univ, one_smul]
-    change _ - m r * m r = _ - 2 * m r * m r + m r ^ 2
-    ring
+    rw [show v r = _ from mean_sq_sub_mean hS hμ (by fun_prop) (c + r • θ) s]
+    simp only [sq]
   have hcs (r) : y r ^ 2 ≤ z r * u r := by
     have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ (c + r • θ) s hf
     have h1 : 0 ≤ ∫ x, f x * (u r * inner ℝ θ x - y r) ^ 2 ∂μ.tilted (shellTilt (c + r • θ) s) :=
@@ -2570,11 +2509,10 @@ private lemma slope_dir_le {σ a s : ℝ} (hσ : 1 ≤ σ) (ha : 0 < a) (c θ : 
       v r + 8 * a * 1) r :=
     (((hyd r).div (hud r) (hu r).ne').sub (hmd r)).add ((hasDerivAt_id' r).const_mul _)
   have hG : MonotoneOn G (Set.Icc 0 R) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc _ _)
       (fun r _ => (hGd r).continuousAt.continuousWithinAt)
-      (fun r _ => (hGd r).differentiableAt.differentiableWithinAt) fun r hr => ?_
+      (fun r _ => (hGd r).hasDerivWithinAt) fun r hr => ?_
     rw [interior_Icc] at hr
-    rw [(hGd r).deriv]
     have h1 : 0 ≤ ((z r - y r * m r) * u r - y r * (y r - u r * m r)) / u r ^ 2 := by
       refine div_nonneg ?_ (sq_nonneg _)
       linarith [hcs r]
@@ -2586,11 +2524,10 @@ private lemma slope_dir_le {σ a s : ℝ} (hσ : 1 ≤ σ) (ha : 0 < a) (c θ : 
     (((hud r).log (hu r).ne').add (((hasDerivAt_id' r).pow 2).const_mul _)).sub
       ((hasDerivAt_id' r).const_mul _)
   have hH : MonotoneOn H (Set.Icc 0 R) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc _ _)
       (fun r _ => (hHd r).continuousAt.continuousWithinAt)
-      (fun r _ => (hHd r).differentiableAt.differentiableWithinAt) fun r hr => ?_
+      (fun r _ => (hHd r).hasDerivWithinAt) fun r hr => ?_
     rw [interior_Icc] at hr
-    rw [(hHd r).deriv]
     have h1 := hG (Set.left_mem_Icc.mpr hR.le) (Set.Ioo_subset_Icc_self hr) hr.1.le
     have h2 : (y r - u r * m r) / u r = y r / u r - m r := by
       have := (hu r).ne'
@@ -2641,16 +2578,13 @@ private lemma slope_sq_le {σ : ℝ} (hσ : 1 ≤ σ)
     (hpos : ∀ c s, 0 < mean μ f c s) :
     ∑ i, slope μ f i c s * slope μ f i c s ≤
       32 * a * σ * (mean μ f c s * (1 + Real.log (mean μ f c s)⁻¹)) ^ 2 := by
-  have := prob_tilt hS hμ c s
   have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
   let g : E := WithLp.toLp 2 fun i => slope μ f i c s
   have hg : ‖g‖ ^ 2 = ∑ i, slope μ f i c s * slope μ f i c s := by
     rw [EuclideanSpace.real_norm_sq_eq]
     exact sum_congr rfl fun i _ => sq _
   rw [← hg]
-  have hu1 : mean μ f c s ≤ 1 := by
-    have h := integral_mono (hi hf) (integrable_const (1 : ℝ)) fun x => (h01 x).2
-    simpa [mean] using h
+  have hu1 : mean μ f c s ≤ 1 := (mean_mem hS hμ hf h01 c s).2
   have hlog : 0 ≤ Real.log (mean μ f c s)⁻¹ := by
     rw [Real.log_inv]
     linarith [Real.log_nonpos (hpos c s).le hu1]
@@ -2669,16 +2603,7 @@ private lemma slope_sq_le {σ : ℝ} (hσ : 1 ≤ σ)
   have h0 : mean μ (fun x => (inner ℝ θ x - mean μ (fun x => inner ℝ θ x) c s) ^ 2) c s ≤ a := by
     have h1 := hcov θ
     rw [cov_quad hS hμ, hθ, mul_one] at h1
-    have h2 : mean μ (fun x => inner ℝ θ x) c s = ∑ i, θ i * bary μ c s i := by
-      simp only [mean, hin, bary]
-      rw [integral_finsetSum _ fun i _ => hi (by fun_prop)]
-      exact sum_congr rfl fun i _ => integral_const_mul _ _
-    refine le_of_eq_of_le ?_ h1
-    congr 1
-    funext x
-    rw [h2, hin, ← sum_sub_distrib]
-    congr 1
-    exact sum_congr rfl fun i _ => by ring
+    simpa only [sum_mul_sub_bary hS hμ] using h1
   have h1 := slope_dir_le hS hμ hσ ha c θ (fun r hr hr1 =>
     var_dir_le hS hμ hσ0 hthird c θ hs ha hr hr1 h0) hf h01 hpos
   have h2 : mean μ (fun x => inner ℝ θ x * f x) c s -
@@ -2750,10 +2675,8 @@ private lemma barrier_principle {K : ℝ} (hK0 : 0 ≤ K)
   have hκ : 0 ≤ κ := by positivity
   let g (s : ℝ) := Real.exp (-(κ * s))
   let F (x : E) (s : ℝ) := trace (cov μ x s ^ (2 * k + 2))
-  have hF0 (x s) (i : ℕ) : 0 ≤ trace (cov μ x s ^ i) := by
-    obtain ⟨U, d, -, hd, -, ht⟩ := spectral_data (cov_posSemidef hS hμ x s)
-    rw [ht]
-    exact sum_nonneg fun i _ => pow_nonneg (hd i) _
+  have hF0 (x s) (i : ℕ) : 0 ≤ trace (cov μ x s ^ i) :=
+    ((cov_posSemidef hS hμ x s).pow i).trace_nonneg
   let W (x : E) (s : ℝ) := Φ x s - N * (g s * (n + F x s))
   have hAc : Continuous (fun p : E × ℝ => cov μ p.1 p.2) := by
     refine continuous_matrix fun i j => ?_
@@ -2822,41 +2745,9 @@ private lemma barrier_principle {K : ℝ} (hK0 : 0 ≤ K)
   simp only [W, hg0, one_mul] at hmain
   linarith
 
-private lemma slope_sq_le_var (c : E) (s : ℝ) {a : ℝ} (ha : 0 < a)
-    (hcov : ∀ v : Fin n → ℝ, ∑ i, ∑ j, v i * cov μ c s i j * v j ≤ a * ∑ i, v i ^ 2)
-    {f : E → ℝ} (hf : Continuous f) :
-    ∑ i, slope μ f i c s * slope μ f i c s ≤
-      a * (mean μ (fun x => f x ^ 2) c s - mean μ f c s * mean μ f c s) := by
-  have := prob_tilt hS hμ c s
-  have hi {f : E → ℝ} (hf : Continuous f) := integrable_tilt hS hμ c s hf
-  have h3 := covariance_sq_le (ν := μ.tilted (shellTilt c s)) (fun hf => hi hf)
-    (X := fun i y => y i - bary μ c s i) (fun i => by fun_prop) (fun i => by
-      rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const, probReal_univ,
-        one_smul]
-      exact sub_self _) ha (fun v => by
-      have h := hcov v
-      rwa [cov_quad hS hμ] at h) hf
-  have h4 (i : Fin n) : ∫ y, (y i - bary μ c s i) * f y ∂μ.tilted (shellTilt c s) =
-      slope μ f i c s := by
-    simp_rw [sub_mul]
-    rw [integral_sub (hi (by fun_prop)) (hi (by fun_prop)), integral_const_mul]
-    unfold slope bary mean
-    ring
-  simp only [h4] at h3
-  refine le_of_eq_of_le (sum_congr rfl fun i _ => (sq _).symm) (h3.trans_eq ?_)
-  simp only [mean, sq (∫ _, _ ∂_)]
-
 private lemma hasGen_mean' {f : E → ℝ} (hf : Continuous f) (x : E) (s : ℝ) :
     HasGen (bary μ x s) x s (mean μ f) (fun i => slope μ f i x s) 0 :=
   hasGen_mean hS hμ hf x s
-
-private lemma mean_mem {f : E → ℝ} (hf : Continuous f) (h01 : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1)
-    (x : E) (s : ℝ) : mean μ f x s ∈ Set.Icc (0 : ℝ) 1 := by
-  have := prob_tilt hS hμ x s
-  refine ⟨integral_nonneg fun x => (h01 x).1, ?_⟩
-  have h := integral_mono (integrable_tilt hS hμ x s hf) (integrable_const (1 : ℝ))
-    fun x => (h01 x).2
-  simpa [mean] using h
 
 /-- **Balanced case.** The variance at the initial time is bounded by the expected gradient norm
 plus a covariance-trace error term. -/
@@ -2877,13 +2768,7 @@ private lemma balanced_bound {p : E → ℝ} (hp : IsLogConcaveDensity p)
   let G := mean μ (fun x => ‖F x‖)
   have hG0 (x r) : 0 ≤ G x r := integral_nonneg fun _ => norm_nonneg _
   let V (x : E) (r : ℝ) := mean μ (fun x => f x ^ 2) x r - mean μ f x r * mean μ f x r
-  have hV (x r) : V x r ≤ 1 / 4 := by
-    have := prob_tilt hS hμ x r
-    have h3 : mean μ (fun x => f x ^ 2) x r ≤ mean μ f x r :=
-      integral_mono (integrable_tilt hS hμ x r (by fun_prop)) (integrable_tilt hS hμ x r hf)
-        fun y => by simp only; nlinarith [(h01 y).1, (h01 y).2]
-    simp only [V]
-    nlinarith [sq_nonneg (mean μ f x r - 1 / 2)]
+  have hV (x r) : V x r ≤ 1 / 4 := var_le_quarter hS hμ hf h01 x r
   have he : Real.exp (4 * T) ≤ 3 := by
     have h3 : Real.exp (4 * T) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by linarith)
     linarith [Real.exp_one_lt_d9]
@@ -3297,14 +3182,9 @@ private lemma penalty_le (hcov : ∀ v : Fin n → ℝ, ∑ i, ∑ j, v i * cov 
       2 * ∑ i, v i ^ 2) (k : ℕ) :
     Real.exp ((2 * k + 2) / 4) * (4 ^ (2 * k + 2))⁻¹ * (n + trace (cov μ 0 0 ^ (2 * k + 2))) ≤
       2 * n * Real.exp (-(2 / 5 * (2 * k + 2))) := by
-  obtain ⟨U, d, hU, hd0, hA, ht⟩ := spectral_data (cov_posSemidef hS hμ 0 0)
-  have hU' : Uᵀ * U = 1 := mul_eq_one_comm.mp hU
+  obtain ⟨U, d, hU', hd0, h1, -, ht⟩ := spectral_data (cov_posSemidef hS hμ 0 0).1
+  replace hd0 := hd0 (cov_posSemidef hS hμ 0 0)
   have hd2 (i : Fin n) : d i ≤ 2 := by
-    have h1 : (Uᵀ * cov μ 0 0 * U) i i = d i := by
-      rw [hA]
-      have h2 : Uᵀ * (U * diagonal d * Uᵀ) * U = (Uᵀ * U) * diagonal d * (Uᵀ * U) := by
-        simp only [Matrix.mul_assoc]
-      rw [h2, hU', Matrix.one_mul, Matrix.mul_one, diagonal_apply_eq]
     have h3 : (Uᵀ * cov μ 0 0 * U) i i = ∑ a, ∑ b, U a i * cov μ 0 0 a b * U b i := by
       simp only [Matrix.mul_apply, transpose_apply, sum_mul]
       rw [sum_comm]
@@ -3312,7 +3192,7 @@ private lemma penalty_le (hcov : ∀ v : Fin n → ℝ, ∑ i, ∑ j, v i * cov 
       have h5 := congrFun (congrFun hU' i) i
       simpa [Matrix.mul_apply, sq] using h5
     have h5 := hcov fun a => U a i
-    rw [← h3, h1, h4] at h5
+    rw [← h3, h1, diagonal_apply_eq, h4] at h5
     linarith
   have h1 : trace (cov μ 0 0 ^ (2 * k + 2)) ≤ n * 2 ^ (2 * k + 2) := by
     rw [ht]
@@ -3664,25 +3544,6 @@ section Isotropic
 
 open Filter Topology ProbabilityTheory
 
-private lemma integral_quad {ζ : Measure E}
-    (hi : ∀ i j : Fin n, Integrable (fun x : E => x i * x j) ζ) (v : Fin n → ℝ) :
-    Integrable (fun x : E => (∑ i, v i * x i) ^ 2) ζ ∧
-      ∫ x, (∑ i, v i * x i) ^ 2 ∂ζ = ∑ i, ∑ j, v i * (∫ x, x i * x j ∂ζ) * v j := by
-  have h1 : (fun x : E => (∑ i, v i * x i) ^ 2) =
-      fun x => ∑ i, ∑ j, v i * v j * (x i * x j) := by
-    funext x
-    rw [sq, sum_mul_sum]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  have h2 (i j : Fin n) := (hi i j).const_mul (v i * v j)
-  rw [h1]
-  refine ⟨integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => h2 i j, ?_⟩
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => h2 i j]
-  refine sum_congr rfl fun i _ => ?_
-  rw [integral_finsetSum _ fun j _ => h2 i j]
-  refine sum_congr rfl fun j _ => ?_
-  rw [integral_const_mul]
-  ring
-
 /-- The functional inequality for an isotropic law restricted to a ball of mass above one half. -/
 private lemma cut_bound {μ : Measure E} (hμ : IsIsotropicLogConcave μ) (hn : 3 ≤ n) {σ : ℝ}
     (hσ1 : 1 ≤ σ) (hσ : thinShellVarianceConstant ≤ ENNReal.ofReal σ)
@@ -3714,29 +3575,13 @@ private lemma cut_bound {μ : Measure E} (hμ : IsIsotropicLogConcave μ) (hn : 
   have hint (g : E → ℝ) : ∫ x, g x ∂η = m * ∫ x in S, g x ∂μ := by
     rw [hη, ProbabilityTheory.cond, integral_smul_measure, hm]
     rfl
-  have hq : IsLogConcaveDensity fun x => p x * S.indicator (fun _ => m) x := by
-    have h3 := isLogConcaveDensity_indicator_const (hSR ▸ convex_closedBall (0 : E) R) hSm hm0
-    refine ⟨hp.1.mul h3.1, fun x => mul_nonneg (hp.2.1 x) (h3.2.1 x), fun x y t ht ht1 => ?_⟩
-    have h4 := hp.2.2 x y t ht ht1
-    have h5 := h3.2.2 x y t ht ht1
-    simp only [Real.rpow_eq_pow] at h4 h5 ⊢
-    rw [Real.mul_rpow (hp.2.1 x) (h3.2.1 x), Real.mul_rpow (hp.2.1 y) (h3.2.1 y),
-      mul_mul_mul_comm]
-    exact mul_le_mul h4 h5 (mul_nonneg (Real.rpow_nonneg (h3.2.1 x) _)
-      (Real.rpow_nonneg (h3.2.1 y) _)) (hp.2.1 _)
-  have hqd : η = volume.withDensity fun x =>
-      ENNReal.ofReal (p x * S.indicator (fun _ => m) x) := by
-    have h3 : (fun x => ENNReal.ofReal (p x * S.indicator (fun _ => m) x)) =
-        (fun x => ENNReal.ofReal (p x)) * fun x => ENNReal.ofReal (S.indicator (fun _ => m) x) := by
-      funext x
-      exact ENNReal.ofReal_mul (hp.2.1 x)
-    rw [h3, withDensity_mul _ hp.1.ennreal_ofReal (measurable_const.indicator hSm).ennreal_ofReal,
-      ← hd, hη, hm]
-    exact cond_eq_withDensity_indicator μ hSm hS0
+  obtain ⟨q, hq, hqd⟩ := withDensity_density hp hd
+    (isLogConcaveDensity_indicator_const (hSR ▸ convex_closedBall (0 : E) R) hSm hm0)
+  rw [hm, ← cond_eq_withDensity_indicator μ hSm hS0, ← hη] at hqd
   have hcov (v : Fin n → ℝ) :
       ∑ i, ∑ j, v i * cov η 0 0 i j * v j ≤ 2 * ∑ i, v i ^ 2 := by
-    have h3 := integral_quad (ζ := μ) (fun i j => (hc i j).1) v
-    have h4 := integral_quad (ζ := η)
+    have h3 := integral_quad (ζ := μ) (X := fun i (x : E) => x i) (fun i j => (hc i j).1) v
+    have h4 := integral_quad (ζ := η) (X := fun i (x : E) => x i)
       (fun i j => integrable_of_compact hK hηS (by fun_prop)) v
     have h5 : ∑ i, ∑ j, v i * cov η 0 0 i j * v j =
         ∑ i, ∑ j, v i * (∫ x, x i * x j ∂η) * v j - (∑ i, v i * bary η 0 0 i) ^ 2 := by
@@ -3782,19 +3627,14 @@ private lemma isotropic_function_bound {μ : Measure E} (hμ : IsIsotropicLogCon
     hcover.integral_tendsto_of_countably_generated hg
   have hmass : Tendsto (fun k => μ.real (S k)) atTop (𝓝 1) := by
     simpa using hlim (integrable_const (1 : ℝ))
-  have hi {g : E → ℝ} {C : ℝ} (hg : Continuous g) (hC : ∀ x, ‖g x‖ ≤ C) : Integrable g μ :=
-    (integrable_const C).mono' hg.aestronglyMeasurable (Eventually.of_forall hC)
-  have hi1 : Integrable f μ := hi (C := 1) hf fun x => by
-    rw [Real.norm_of_nonneg (h01 x).1]
-    exact (h01 x).2
+  have hi1 : Integrable f μ :=
+    .of_mem_Icc 0 1 hf.measurable.aemeasurable (Eventually.of_forall h01)
   have hi2 : Integrable (fun x => 1 - f x) μ := (integrable_const 1).sub hi1
-  have hi3 : Integrable (fun x => ‖F x‖) μ := hi hF.norm fun x => by
-    rw [norm_norm]
-    exact hB x
-  have hi4 : Integrable (fun x => f x * (1 - f x)) μ := hi (C := 1) (by fun_prop) fun x => by
-    have h3 := h01 x
-    rw [Real.norm_of_nonneg (mul_nonneg h3.1 (sub_nonneg.mpr h3.2))]
-    nlinarith [h3.1, h3.2]
+  have hi3 : Integrable (fun x => ‖F x‖) μ :=
+    .of_bound hF.norm.aestronglyMeasurable B (Eventually.of_forall fun x => by simpa using hB x)
+  have hi4 : Integrable (fun x => f x * (1 - f x)) μ :=
+    .of_mem_Icc 0 1 (by fun_prop) (Eventually.of_forall fun x =>
+      ⟨mul_nonneg (h01 x).1 (sub_nonneg.mpr (h01 x).2), by nlinarith [(h01 x).1, (h01 x).2]⟩)
   refine le_of_tendsto_of_tendsto ((hlim hi1).min (hlim hi2))
     (((hlim hi3).const_mul _).add ((hlim hi4).const_mul _)) ?_
   filter_upwards [hmass.eventually (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))] with k hk
@@ -3814,10 +3654,8 @@ private lemma enlargement_bound {μ : Measure E} (hμ : IsIsotropicLogConcave μ
   have hAB : A ⊆ B := subset_closure.trans (Metric.closure_subset_cthickening r A)
   have hD : MeasurableSet (B \ A) := hB.diff hA
   have hDm : μ.real (B \ A) = μ.real B - μ.real A := measureReal_sdiff hAB hA
-  have hi1 : Integrable f μ := (integrable_const (1 : ℝ)).mono' hf.aestronglyMeasurable
-    (Eventually.of_forall fun x => by
-      rw [Real.norm_of_nonneg (h01 x).1]
-      exact (h01 x).2)
+  have hi1 : Integrable f μ :=
+    .of_mem_Icc 0 1 hf.measurable.aemeasurable (Eventually.of_forall h01)
   have h4 : μ.real A ≤ ∫ x, f x ∂μ := by
     rw [← integral_indicator_one hA]
     refine integral_mono ((integrable_const 1).indicator hA) hi1 fun x => ?_
