@@ -27,6 +27,7 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](parabolic-subgroups-and-rational-bruhat-decomposition.md)
 - [Every square matrix is a product of transvections and a diagonal matrix](transvection-diagonal-factorization.md)
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md)
+- [Unipotent algebraic groups](unipotent-algebraic-groups/README.md)
 - [Central series of a unipotent group in characteristic zero](central-series-of-a-unipotent-group-in-characteristic-zero.md)
 - [Polynomial exponential coordinates on a unipotent subgroup](polynomial-exponential-coordinates-on-a-unipotent-subgroup.md)
 - [Addition in exponential coordinates for a commutative unipotent group](addition-in-exponential-coordinates-for-a-commutative-unipotent-group.md)
