@@ -409,13 +409,7 @@ private theorem perfect_iff_sum_bijective {ι G : Type*} [Fintype ι] [AddCommGr
     [DecidableEq G] (s : ι → G) :
     IsPerfectMCover 1 s ↔ Function.Bijective (fun I : Finset ι => ∑ i ∈ I, s i) := by
   simp only [IsPerfectMCover, coverCount, Finset.card_eq_one_iff_existsUnique,
-    Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · intro h
-    exact ⟨fun I J hIJ => (h _).unique rfl hIJ.symm, fun g => (h g).exists⟩
-  · rintro ⟨hinj, hsurj⟩ g
-    obtain ⟨I, hI⟩ := hsurj g
-    exact ⟨I, hI, fun J hJ => hinj (hJ.trans hI.symm)⟩
+    Finset.mem_filter, Finset.mem_univ, true_and, Function.bijective_iff_existsUnique]
 
 /-- A kernel cover supplies the unique correction to a chosen quotient subset sum. -/
 private theorem bijective_split_sum_iff {G Q ι κ : Type*} [AddCommGroup G] [AddCommGroup Q]
@@ -474,23 +468,11 @@ private theorem perfect_sum_iff {G Q ι κ : Type*} [AddCommGroup G] [AddCommGro
   have he : f ∘ e.symm = g := by
     funext IJ
     change (∑ i ∈ IJ.1.disjSum IJ.2, Sum.elim (fun j => (s j : G)) t i) = g IJ
-    rw [← Finset.map_inl_disjUnion_map_inr, Finset.sum_disjUnion, Finset.sum_map, Finset.sum_map]
+    rw [Finset.sum_disjSum]
     exact congrArg (fun a : G => a + ∑ j ∈ IJ.2, t j)
       (map_sum π.ker.subtype s IJ.1).symm
-  have hes : Function.Bijective f ↔ Function.Bijective g := by
-    constructor
-    · intro hf
-      rw [← he]
-      exact hf.comp e.symm.bijective
-    · intro hg
-      have hge : g ∘ e = f := by
-        rw [← he]
-        funext I
-        simp only [Function.comp_apply, Equiv.symm_apply_apply]
-      rw [← hge]
-      exact hg.comp e.bijective
-  change Function.Bijective f ↔ Function.Bijective (fun J : Finset κ => ∑ j ∈ J, π (t j))
-  exact hes.trans (bijective_split_sum_iff π hπ s t ((perfect_iff_sum_bijective s).mp hs))
+  rw [← e.symm.bijective_comp f, he]
+  exact bijective_split_sum_iff π hπ s t ((perfect_iff_sum_bijective s).mp hs)
 
 private theorem injective_and_ne_zero_of_perfect {ι G : Type*} [Fintype ι] [AddCommGroup G]
     [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) :
@@ -525,20 +507,14 @@ namespace perfectCoverSupersetSubgroup
 private theorem perfect_image_iff {ι G : Type*} [Fintype ι] [AddCommGroup G]
     [DecidableEq G] (f : ι → G) (hf : Function.Injective f) :
     IsPerfectCover (Finset.univ.image f) ↔ IsPerfectMCover 1 f := by
-  let i (a : ι) : ↥(Finset.univ.image f) := ⟨f a, Finset.mem_image.mpr ⟨a, by simp, rfl⟩⟩
-  let e : ι ≃ ↥(Finset.univ.image f) := Equiv.ofBijective i ⟨fun a b h =>
-    hf (congrArg Subtype.val h), by
-      intro ⟨x, hx⟩
-      obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hx
-      exact ⟨a, Subtype.ext ha⟩⟩
-  have h (x : G) : coverCount f x =
-      coverCount (fun a : ↥(Finset.univ.image f) => (a : G)) x :=
-    coverCount_reindex e Subtype.val x
-  constructor
-  · intro hA x
-    exact (h x).trans (hA x)
-  · intro hA x
-    exact (h x).symm.trans (hA x)
+  let e : ι ≃ ↥(Finset.univ.image f) := (Equiv.ofInjective f hf).trans
+    (Equiv.subtypeEquivRight (p := fun x => ∃ a, f a = x)
+      fun _ => Iff.symm mem_image_univ_iff_mem_range)
+  unfold IsPerfectCover IsPerfectMCover
+  apply forall_congr'
+  intro x
+  rw [← coverCount_reindex e]
+  rfl
 
 private abbrev Cover (G : Type*) [AddCommGroup G] [DecidableEq G] :=
   {A : Finset G // IsPerfectCover A}
@@ -580,29 +556,15 @@ private theorem perfect_remaining {G Q : Type*} [AddCommGroup G] [AddCommGroup Q
   let K := A.1.map (Function.Embedding.subtype _)
   let T := S.1 \ K
   let f : A.1 ⊕ T → G := Sum.elim (fun a => (a.val : G)) Subtype.val
-  have ka (a : A.1) : (a.val : G) ∈ K := Finset.mem_map.mpr ⟨a.val, a.property, rfl⟩
-  have bt (x : T) : (x : G) ∈ S.1 ∧ (x : G) ∉ K := Finset.mem_sdiff.mp x.property
   have hf : Function.Injective f := by
-    rintro (a | x) (b | y) h
-    · exact congrArg Sum.inl (Subtype.ext (Subtype.ext h))
-    · change (a.val : G) = (y : G) at h
-      exact ((bt y).2 (by rw [← h]; exact ka a)).elim
-    · change (x : G) = (b.val : G) at h
-      exact ((bt x).2 (by rw [h]; exact ka b)).elim
-    · exact congrArg Sum.inr (Subtype.ext h)
+    refine Sum.elim_injective.mpr ⟨fun _ _ h => Subtype.ext (Subtype.ext h),
+      fun _ _ h => Subtype.ext h, fun a x h => ?_⟩
+    exact (Finset.mem_sdiff.mp x.property).2 (Finset.mem_map.mpr ⟨a.val, a.property, h⟩)
   have hS : Finset.univ.image f = S.1 := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨a | b, -, rfl⟩ := Finset.mem_image.mp hx
-      · exact hA (ka a)
-      · exact (bt b).1
-    · intro hx
-      by_cases hk : x ∈ K
-      · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hk
-        exact Finset.mem_image.mpr ⟨Sum.inl ⟨a, ha⟩, Finset.mem_univ _, rfl⟩
-      · exact Finset.mem_image.mpr ⟨Sum.inr ⟨x, Finset.mem_sdiff.mpr ⟨hx, hk⟩⟩,
-          Finset.mem_univ _, rfl⟩
+    trans K ∪ T
+    · ext x
+      simp [f, K, Finset.mem_map, Subtype.exists]
+    · exact Finset.union_sdiff_of_subset hA
   exact (perfect_sum_iff π hπ Subtype.val (fun b : T => (b : G)) A.2).mp
     ((perfect_image_iff f hf).mp (hS.symm ▸ S.2))
 
@@ -612,15 +574,7 @@ private theorem mem_liftCover_iff {G Q : Type*} [AddCommGroup G] [AddCommGroup Q
     x ∈ (liftCover π hπ A B u).1 ↔
       x ∈ A.1.map (Function.Embedding.subtype _) ∨ ∃ q : B.1, (u q).val = x := by
   change x ∈ Finset.univ.image (liftedFamily π A B u) ↔ _
-  constructor
-  · intro hx
-    obtain ⟨a | q, -, rfl⟩ := Finset.mem_image.mp hx
-    · exact Or.inl (Finset.mem_map.mpr ⟨a.val, a.property, rfl⟩)
-    · exact Or.inr ⟨q, rfl⟩
-  · rintro (hx | ⟨q, rfl⟩)
-    · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx
-      exact Finset.mem_image.mpr ⟨Sum.inl ⟨a, ha⟩, Finset.mem_univ _, rfl⟩
-    · exact Finset.mem_image.mpr ⟨Sum.inr q, Finset.mem_univ _, rfl⟩
+  simp [liftedFamily, Finset.mem_map, Subtype.exists]
 
 private theorem liftCover_kernel {G Q : Type*} [AddCommGroup G] [AddCommGroup Q]
     [DecidableEq G] [DecidableEq Q] (π : G →+ Q) (hπ : Function.Surjective π)
