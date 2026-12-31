@@ -11,6 +11,7 @@ public import MathlibExt.RingTheory.DualHochschildForms
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import MathlibExt.LinearAlgebra.Alternating.Wedge
 import MathlibExt.RingTheory.Kaehler.DeRham
 import MathlibExt.RingTheory.Kaehler.HochschildPresentation
 import MathlibExt.Data.Fin.CyclicTupleCoordinates
@@ -66,18 +67,13 @@ private theorem differentialWedge_contractNth {n : ℕ} (x : Fin (n + 1) → A) 
 private theorem cancel_adjacent {M : Type*} [AddCommGroup M] {n : ℕ} (v : Fin (n + 1) → M) :
     v 0 + (∑ i : Fin n, (-1 : ℤ) ^ (i.val + 1) • (v i.castSucc + v i.succ)) +
       (-1 : ℤ) ^ (n + 1) • v (Fin.last n) = 0 := by
-  let f (j : Fin (n + 1)) := (-1 : ℤ) ^ j.val • v j
-  have h : (∑ i : Fin n, f i.castSucc) + f (Fin.last n) = f 0 + ∑ i : Fin n, f i.succ :=
-    (Fin.sum_univ_castSucc f).symm.trans (Fin.sum_univ_succ f)
-  have hsplit (i : Fin n) : (-1 : ℤ) ^ (i.val + 1) • (v i.castSucc + v i.succ) =
-      f i.succ - f i.castSucc := by
-    rw [smul_add, sub_eq_add_neg, add_comm]
-    simp [f, pow_succ]
-  simp_rw [hsplit, Finset.sum_sub_distrib]
-  have hlast : (-1 : ℤ) ^ (n + 1) • v (Fin.last n) = -f (Fin.last n) := by simp [f, pow_succ]
-  rw [hlast, show v 0 = f 0 by simp [f]]
-  rw [← add_sub_assoc, ← h]
-  abel
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h := ih fun i ↦ v i.castSucc
+    simp only [Fin.sum_univ_castSucc, pow_succ, Fin.val_castSucc, Fin.val_last,
+      Fin.succ_castSucc, Fin.succ_last, Fin.castSucc_zero] at h ⊢
+    linear_combination (norm := module) h
 
 private theorem hkrCochain_cons {n : ℕ} (ψ : Forms k A n →ₗ[k] k) (a : A) (x : Fin n → A) :
     hkrCochain k A n ψ (Fin.cons a x) =
@@ -111,96 +107,55 @@ theorem hkrCochain_mem_cocycles (n : ℕ) (ψ : Forms k A n →ₗ[k] k) :
     Fin.removeNth_last, mul_comm (x (Fin.last n)) b, b, x, Fin.init_def] using
     (cancel_adjacent v)
 
-private def signedSum {n : ℕ} (x : Fin n → A) (f : (Fin n → A) → k) :=
-  ∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • f (x ∘ σ)
-
-omit [CommRing A] [Algebra k A] in
-private theorem signedSum_comp {n : ℕ} (x : Fin n → A) (f : (Fin n → A) → k)
-    (ρ : Equiv.Perm (Fin n)) : signedSum k A x (fun y ↦ f (y ∘ ρ)) =
-      Equiv.Perm.sign ρ • signedSum k A x f := by
-  simp only [signedSum, Finset.smul_sum]
-  rw [← Equiv.sum_comp (Equiv.mulRight ρ) (fun σ : Equiv.Perm (Fin n) ↦
-    Equiv.Perm.sign ρ • Equiv.Perm.sign σ • f (x ∘ σ))]
-  apply Finset.sum_congr rfl
-  intro σ _
-  change Equiv.Perm.sign σ • f (x ∘ (σ * ρ : Equiv.Perm (Fin n))) =
-    Equiv.Perm.sign ρ • Equiv.Perm.sign (σ * ρ) • f (x ∘ (σ * ρ : Equiv.Perm (Fin n)))
-  rw [map_mul, smul_smul, mul_left_comm, Int.units_mul_self, mul_one]
-
 private theorem contract_swap {n : ℕ} (y : Fin (n + 1) → A) (i : Fin n) :
     Fin.contractNth i.castSucc (· * ·) (y ∘ Equiv.swap i.castSucc i.succ) =
       Fin.contractNth i.castSucc (· * ·) y := by
   funext j
-  rcases lt_trichotomy j i with h | rfl | h
-  · have h₁ : j.castSucc ≠ i.castSucc := (Fin.castSucc_lt_castSucc_iff.mpr h).ne
-    have h₂ : j.castSucc ≠ i.succ := (lt_trans (Fin.castSucc_lt_castSucc_iff.mpr h)
-      Fin.castSucc_lt_succ).ne
-    simp [Fin.contractNth, Fin.lt_def.mp h, Equiv.swap_apply_of_ne_of_ne h₁ h₂]
-  · simp [Fin.contractNth, mul_comm]
-  · have h₁ : j.succ ≠ i.castSucc :=
-      (lt_trans Fin.castSucc_lt_succ (Fin.succ_lt_succ_iff.mpr h)).ne'
-    have h₂ : j.succ ≠ i.succ := (Fin.succ_lt_succ_iff.mpr h).ne'
-    simp [Fin.contractNth, (Fin.lt_def.mp h).not_gt, (Fin.lt_def.mp h).ne',
-      Equiv.swap_apply_of_ne_of_ne h₁ h₂]
+  simp only [Fin.contractNth, Function.comp_apply, Equiv.swap_apply_def]
+  grind
 
-omit [Algebra k A] in
-private theorem signedSum_contract [CharZero k] {n : ℕ} (x : Fin (n + 1) → A)
-    (f : (Fin n → A) → k) (i : Fin n) :
-    signedSum k A x (fun y ↦ f (Fin.contractNth i.castSucc (· * ·) y)) = 0 := by
-  have h := signedSum_comp k A x (fun y ↦ f (Fin.contractNth i.castSucc (· * ·) y))
-    (Equiv.swap i.castSucc i.succ)
-  simp only [contract_swap, Equiv.Perm.sign_swap Fin.castSucc_lt_succ.ne,
-    Units.neg_smul, one_smul] at h
-  linear_combination h / 2
-
-private def signedEvaluator {n : ℕ} (x : Fin n → A) : ((Fin n → A) → k) →+ k where
-  toFun := signedSum k A x
-  map_zero' := by simp [signedSum]
-  map_add' f g := by simp [signedSum, smul_add, Finset.sum_add_distrib]
-
-omit [Algebra k A] in
-private theorem signedSum_endpoints {n : ℕ} (x : Fin (n + 1) → A) (b : A)
-    (g : (Fin (n + 1) → A) → k) :
-    signedSum k A x (fun y ↦ g (Fin.cons (b * y 0) (Fin.tail y))) +
-      (-1 : ℤ) ^ (n + 1) • signedSum k A x
-        (fun y ↦ g (Fin.cons (y (Fin.last n) * b) (Fin.init y))) = 0 := by
-  let lastFace (y : Fin (n + 1) → A) := g (Fin.cons (y (Fin.last n) * b) (Fin.init y))
-  have h (y : Fin (n + 1) → A) : lastFace (y ∘ finRotate (n + 1)) =
-      g (Fin.cons (b * y 0) (Fin.tail y)) := by
-    simp [lastFace, Function.comp, Fin.init_def, Fin.tail_def, mul_comm,
-      show ∀ i : Fin n, finRotate (n + 1) i.castSucc = i.succ from
-        fun i ↦ finRotate_of_lt i.isLt]
-  rw [← funext h, signedSum_comp, sign_finRotate]
-  change ((((-1 : ℤˣ) ^ (n + 1 - 1) : ℤˣ) : ℤ) • signedSum k A x lastFace) +
-    (-1 : ℤ) ^ (n + 1) • signedSum k A x lastFace = 0
-  simp [pow_succ]
-
-private theorem signedSum_coboundary [CharZero k] {n : ℕ} (x : Fin (n + 1) → A) (b : A)
+/-- In characteristic zero, for every first argument `b` and `k`-valued cochain `g`, the coboundary
+of `g` alternatizes to zero in its remaining arguments. -/
+private theorem alternatization_coboundary [CharZero k] {n : ℕ} (b : A)
     (g : MultilinearMap (RingHom.id k) (fun _ : Fin (n + 1) ↦ A) k) :
-    signedSum k A x (fun y ↦ TauCeti.hochschildCoboundary k A k n g (Fin.cons b y)) = 0 := by
-  let f₀ (y : Fin (n + 1) → A) := g (Fin.cons (b * y 0) (Fin.tail y))
-  let f₁ (y : Fin (n + 1) → A) := g (Fin.cons (y (Fin.last n) * b) (Fin.init y))
-  let m (i : Fin n) (y : Fin (n + 1) → A) := g (Fin.cons b (Fin.contractNth i.castSucc (· * ·) y))
-  have expand : (fun y ↦ TauCeti.hochschildCoboundary k A k n g (Fin.cons b y)) =
-      f₀ + (∑ i : Fin n, (-1 : ℤ) ^ (i.val + 1) • m i) + (-1 : ℤ) ^ (n + 1) • f₁ := by
-    funext y
-    rw [TauCeti.hochschildCoboundary_apply_eq_sum_contractNth_add, Fin.sum_univ_succ]
-    simp only [Fin.castSucc_zero, Fin.contractNth_zero_cons, ← Fin.succ_castSucc,
-      Fin.contractNth_succ_cons, ← Fin.succ_last, Fin.cons_succ, Fin.cons_zero, Fin.val_zero,
-      Fin.val_succ, pow_zero, one_smul, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
-      f₀, f₁, m, Fin.init_def]
-  rw [expand]
-  change signedEvaluator k A x (f₀ + (∑ i : Fin n, (-1 : ℤ) ^ (i.val + 1) • m i) +
-    (-1 : ℤ) ^ (n + 1) • f₁) = 0
-  rw [map_add, map_add, map_sum, map_zsmul]
-  have hm (i : Fin n) : signedEvaluator k A x (m i) = 0 :=
-    signedSum_contract k A x (fun z ↦ g (Fin.cons b z)) i
+    MultilinearMap.alternatization ((TauCeti.hochschildCoboundary k A k n g).curryLeft b) = 0 := by
+  let m (i : Fin (n + 2)) := (TauCeti.hochschildCoface k A k i g).curryLeft b
+  have expand : (TauCeti.hochschildCoboundary k A k n g).curryLeft b =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • m i := by
+    ext y
+    simp [m]
+  have hm (i : Fin n) : MultilinearMap.alternatization (m i.succ.castSucc) = 0 := by
+    have hs : (m i.succ.castSucc).domDomCongr (Equiv.swap i.castSucc i.succ) =
+        m i.succ.castSucc := by
+      ext y
+      simp only [m, MultilinearMap.domDomCongr_apply, MultilinearMap.curryLeft_apply,
+        TauCeti.hochschildCoface_apply, TauCeti.hochschildFace_castSucc]
+      rw [← Fin.succ_castSucc, Fin.contractNth_succ_cons, Fin.contractNth_succ_cons]
+      exact congrArg (fun z ↦ g (Fin.cons b z)) (contract_swap A y i)
+    have h := MultilinearMap.alternatization_domDomCongr (Equiv.swap i.castSucc i.succ)
+      (m i.succ.castSucc)
+    rw [hs, AlternatingMap.domDomCongr_perm, Equiv.Perm.sign_swap Fin.castSucc_lt_succ.ne,
+      Units.neg_smul, one_smul] at h
+    ext x
+    exact self_eq_neg.mp (DFunLike.congr_fun h x)
+  have hr : m 0 = (m (Fin.last (n + 1))).domDomCongr (finRotate (n + 1)) := by
+    refine MultilinearMap.ext fun (y : Fin (n + 1) → A) ↦ ?_
+    have h₀ := TauCeti.hochschildFace_castSucc 0 (Fin.cons b y : Fin (n + 2) → A)
+    rw [Fin.castSucc_zero, Fin.contractNth_zero_cons] at h₀
+    simp only [m, MultilinearMap.domDomCongr_apply, MultilinearMap.curryLeft_apply,
+      TauCeti.hochschildCoface_apply, TauCeti.hochschildFace_last, h₀]
+    simp [Fin.tail_def, mul_comm, ← Fin.succ_last]
+  rw [expand, map_sum, Fin.sum_univ_castSucc, Fin.sum_univ_succ]
   simp only [map_zsmul, hm, smul_zero, Finset.sum_const_zero, add_zero]
-  exact signedSum_endpoints k A x b g
+  simp [hr, MultilinearMap.alternatization_domDomCongr, AlternatingMap.domDomCongr_perm,
+    sign_finRotate, pow_succ, Units.smul_def]
 
-private theorem signedSum_hkr [CharZero k] {n : ℕ} (x : Fin n → A) (b : A)
+/-- In characteristic zero, for every first argument `b` and `k`-linear functional `ψ` on forms,
+alternatizing the normalized cochain of `ψ` in its remaining arguments `x` gives the value of `ψ`
+at `b` times the wedge of the differentials of `x`. -/
+private theorem alternatization_hkr [CharZero k] {n : ℕ} (x : Fin n → A) (b : A)
     (ψ : Forms k A n →ₗ[k] k) :
-    signedSum k A x (fun y ↦ hkrCochain k A n ψ (Fin.cons b y)) =
+    MultilinearMap.alternatization ((hkrCochain k A n ψ).curryLeft b) x =
       ψ (b • differentialWedge k A n x) := by
   let w := exteriorPower.ιMulti (M := KaehlerDifferential k A) A n
   let dx := KaehlerDifferential.D k A ∘ x
@@ -212,9 +167,9 @@ private theorem signedSum_hkr [CharZero k] {n : ℕ} (x : Fin n → A) (b : A)
       (n.factorial : k)⁻¹ * ψ (b • w dx)
     rw [w.map_perm]
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;> simp [hs]
-  simp only [signedSum, hterm, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-    Fintype.card_fin, nsmul_eq_mul, ← mul_assoc]
-  rw [mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), one_mul]
+  rw [MultilinearMap.alternatization_apply]
+  refine (Finset.sum_congr rfl fun σ _ ↦ hterm σ).trans ?_
+  simp [Fintype.card_perm, Nat.factorial_ne_zero]
 
 /-- Antisymmetrizing a cocycle on its last `n` inputs detects every native form generator. -/
 theorem hkrOnCohomology_injective [CharZero k] (n : ℕ) :
@@ -226,17 +181,16 @@ theorem hkrOnCohomology_injective [CharZero k] (n : ℕ) :
   apply KaehlerDifferential.addMonoidHom_ext_ιMulti
   intro b x
   change ψ (b • differentialWedge k A n x) = 0
-  rw [← signedSum_hkr]
+  rw [← alternatization_hkr]
   cases n with
   | zero =>
     have hz : hkrCochain k A 0 ψ = 0 := by
       simpa only [TauCeti.hochschildCoboundaries_zero, Submodule.mem_bot] using hψ
-    simp [signedSum, hz]
+    simp [MultilinearMap.alternatization_apply, hz]
   | succ n =>
     obtain ⟨g, hg⟩ := TauCeti.mem_hochschildCoboundaries_succ_iff.mp hψ
     change TauCeti.hochschildCoboundary k A k n g = hkrCochain k A (n + 1) ψ at hg
-    rw [← hg]
-    exact signedSum_coboundary k A x b g
+    rw [← hg, alternatization_coboundary, zero_apply]
 
 open scoped TensorProduct
 
@@ -281,30 +235,18 @@ private theorem mem_boundaries_iff_lift {n : ℕ} {g : MultilinearMap (RingHom.i
   cases n with
   | zero =>
     have hz : (tensorBoundary k A 0).dualMap = 0 := by ext; simp [tensorBoundary]
-    rw [hz]
-    simp
+    simp [hz]
   | succ n =>
-    rw [TauCeti.mem_hochschildCoboundaries_succ_iff, LinearMap.mem_range]
-    constructor
-    · rintro ⟨f, rfl⟩
-      exact ⟨PiTensorProduct.lift f, (lift_coboundary k A f).symm⟩
-    · rintro ⟨f, hf⟩
-      obtain ⟨v, rfl⟩ := PiTensorProduct.lift.surjective f
-      exact ⟨v, PiTensorProduct.lift.injective ((lift_coboundary k A v).trans hf)⟩
+    simp only [TauCeti.mem_hochschildCoboundaries_succ_iff, LinearMap.mem_range,
+      PiTensorProduct.lift.surjective.exists, ← lift_coboundary, EmbeddingLike.apply_eq_iff_eq]
 
 private theorem surjective_iff_representatives {n : ℕ} :
     Function.Surjective (hkrOnCohomology k A n (hkrCochain_mem_cocycles k A n)) ↔
       ∀ g ∈ TauCeti.hochschildCocycles k A k n, ∃ ψ,
         g - hkrCochain k A n ψ ∈ TauCeti.hochschildCoboundaries k A k n := by
-  constructor
-  · intro hs g hg
-    obtain ⟨ψ, hψ⟩ := hs (TauCeti.hochschildCohomology.mk k A k n ⟨g, hg⟩)
-    exact ⟨ψ, (TauCeti.hochschildCohomology.mk_eq_mk_iff k A k n _ _).mp hψ.symm⟩
-  · intro h z
-    obtain ⟨g, rfl⟩ := TauCeti.hochschildCohomology.mk_surjective k A k n z
-    obtain ⟨ψ, hψ⟩ := h g g.property
-    exact ⟨ψ, ((TauCeti.hochschildCohomology.mk_eq_mk_iff k A k n g
-      ⟨_, hkrCochain_mem_cocycles k A n ψ⟩).mpr hψ).symm⟩
+  refine (TauCeti.hochschildCohomology.mk_surjective k A k n).forall.trans
+    (Subtype.forall.trans (forall₂_congr fun g hg ↦ exists_congr fun ψ ↦ ?_))
+  rw [hkrOnCohomology_apply, eq_comm, TauCeti.hochschildCohomology.mk_eq_mk_iff]
 
 /-- Surjectivity is equivalent to exactness on bar cycles with zero form coordinate. -/
 theorem hkrOnCohomology_surjective_iff {n : ℕ} :
@@ -365,13 +307,9 @@ theorem tensorBoundary_boundary (n : ℕ) (x) :
     apply (Module.forall_dual_apply_eq_zero_iff k _).mp
     intro ψ
     obtain ⟨g, rfl⟩ := PiTensorProduct.lift.surjective ψ
-    have hb := TauCeti.mem_hochschildCoboundaries_succ_iff.mpr
-      (⟨g, rfl⟩ : ∃ v, TauCeti.hochschildCoboundary k A k n v =
-        TauCeti.hochschildCoboundary k A k n g)
-    have h := mem_cocycles_iff_lift.mp
-      (TauCeti.hochschildCoboundaries_le_hochschildCocycles k A k (n + 1) hb)
-    rw [LinearMap.mem_ker, lift_coboundary] at h
-    exact LinearMap.congr_fun h x
+    have h := LinearMap.congr_fun (lift_coboundary k A (TauCeti.hochschildCoboundary k A k n g)) x
+    rw [TauCeti.hochschildCoboundary_hochschildCoboundary, map_zero, lift_coboundary] at h
+    exact h.symm
 
 /-- In degree zero every functional on the commutative algebra is a trace. -/
 theorem hkrOnCohomology_surjective_zero :
@@ -406,19 +344,13 @@ private theorem pairFunctional_tmul (g : MultilinearMap (RingHom.id k) (fun _ : 
 private theorem pairFunctional_boundary {g : MultilinearMap (RingHom.id k) (fun _ : Fin 2 ↦ A) k}
     (hg : g ∈ TauCeti.hochschildCocycles k A k 1) : (pairFunctional k A g).comp
       ((KaehlerDifferential.Hochschild.boundaryTwo k A).restrictScalars k) = 0 := by
-  apply TensorProduct.ext'
-  intro a y
-  induction y using TensorProduct.inductionOn with
-  | tmul b c =>
-    change pairFunctional k A g (KaehlerDifferential.Hochschild.boundaryTwo k A
-      (a ⊗ₜ[k] (b ⊗ₜ[k] c))) = 0
-    rw [KaehlerDifferential.Hochschild.boundaryTwo_tmul, map_add, map_sub]
-    simp only [pairFunctional_tmul]
-    have h := DFunLike.congr_fun (TauCeti.mem_hochschildCocycles_iff.mp hg) ![a, b, c]
-    change TauCeti.hochschildCoboundary k A k 1 g ![a, b, c] = 0 at h
-    rw [TauCeti.hochschildCoboundary_one_apply] at h
-    exact h
-  | add y z hy hz => simp only [TensorProduct.tmul_add, map_add, hy, hz]
+  refine TensorProduct.ext (LinearMap.ext fun a ↦ TensorProduct.ext' fun b c ↦ ?_)
+  change pairFunctional k A g (KaehlerDifferential.Hochschild.boundaryTwo k A
+    (a ⊗ₜ[k] (b ⊗ₜ[k] c))) = 0
+  rw [KaehlerDifferential.Hochschild.boundaryTwo_tmul, map_add, map_sub]
+  simp only [pairFunctional_tmul]
+  exact (TauCeti.hochschildCoboundary_one_apply k A k g ![a, b, c]).symm.trans
+    (DFunLike.congr_fun (TauCeti.mem_hochschildCocycles_iff.mp hg) _)
 
 /-- In degree one the presentation of Kähler differentials gives all Hochschild cocycles. -/
 theorem hkrOnCohomology_surjective_one :
