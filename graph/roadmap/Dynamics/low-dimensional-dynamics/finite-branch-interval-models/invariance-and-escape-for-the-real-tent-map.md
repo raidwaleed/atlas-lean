@@ -11,7 +11,7 @@ For $a>2$, let $K$ be the set of points that never leave $[0,1]$ under the real 
 ## Proof depends on
 
 - [Intervals of finite tent-map itineraries](intervals-of-finite-tent-map-itineraries.md)
-- [Escape from outside the unit interval under the real tent map](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)
+- [Orbits of the real tent map from outside the unit interval](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)
 
 ## Sources
 

@@ -1,13 +1,16 @@
 # Sub-exponential variables and Bernstein's inequality
 
-A real random variable is sub-exponential with parameters $(\nu, \alpha)$ when its moment
-generating function satisfies $\mathbb{E}[e^{tX}] \le e^{\nu^2 t^2 / 2}$ for $|t| < 1/\alpha$, a
-neighbourhood of $0$ rather than the whole line as for sub-Gaussian variables. Such variables
-have a Gaussian tail for moderate deviations and an exponential tail for large ones. Bernstein's
-inequality is the main example: a bounded centred variable with small variance $\sigma^2$
-satisfies a tail bound of order $e^{-t^2 / (2(\sigma^2 + bt))}$, much sharper than Hoeffding's
-bound when $\sigma^2 \ll b^2$. These are the first tools of non-asymptotic high-dimensional
-statistics (Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
+A real random variable $X$ on a probability space is sub-exponential with parameters
+$(\nu, \alpha)$, $\nu, \alpha \ge 0$, when for every $t$ with $\alpha|t| < 1$ the function
+$e^{tX}$ is integrable and $\mathbb{E}[e^{tX}] \le e^{\nu^2 t^2 / 2}$; for $\alpha > 0$ this is a
+bounded neighbourhood of $0$, not the whole line as for sub-Gaussian variables. For
+$\nu, \alpha > 0$ the tail of such a variable is bounded by a Gaussian one for moderate deviations
+and by an exponential one for large ones. Bernstein's inequality is the main example: for $b > 0$,
+a centred variable with $|X| \le b$ and variance $\sigma^2$ satisfies, for every deviation
+$t > 0$, a tail bound of order $e^{-t^2 / (2(\sigma^2 + bt))}$. Its exponent is much larger in
+absolute value than that of Hoeffding's bound $e^{-t^2/(2b^2)}$ when $\sigma^2 \ll b^2$ and
+$0 < t \ll b$. These are the first tools of non-asymptotic high-dimensional statistics
+(Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
 
 - [Sub-exponential random variable](has-subexponential-mgf.md)
 - [Sub-Gaussian variables are sub-exponential](has-subexponential-mgf-2.md)
@@ -27,6 +30,7 @@ statistics (Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
 - [Bernstein's moment generating function bound](mgf-le-of-bernstein-condition.md)
 - [Bernstein's inequality under the Bernstein condition](measure-real-abs-ge-le-of-bernstein-cond.md)
 - [Bernstein's inequality](bernstein-inequality.md)
+- [Maximal Bernstein inequality for partial sums](maximal-bernstein-inequality-for-partial-sums.md)
 - [Maximal Bennett bounds for running sums of variables bounded above](maximal-bennett-bounds-for-running-means.md)
 - [Empirical Bernstein bound uniform over a fixed horizon](empirical-bernstein-bound-uniform-over-a-horizon.md)
 - [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-iid-variables.md)

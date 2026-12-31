@@ -18,7 +18,7 @@ Which branch does an orbit visit next, and can its sequence of visits recover it
 - [Binary itinerary of a tent-map survivor](binary-itinerary-of-a-tent-map-survivor.md)
 - [Distance between one-sided binary itineraries](distance-between-one-sided-binary-itineraries.md)
 - [Conjugacy of the tent-map survivor to the one-sided shift](tent-map-conjugacy-to-the-one-sided-shift.md)
-- [Escape from outside the unit interval under the real tent map](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)
+- [Orbits of the real tent map from outside the unit interval](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)
 - [Finite itinerary cells of the golden fold are intervals](golden-fold-itinerary-intervals.md)
 - [Transfer duality for the golden fold](golden-fold-transfer-duality.md)
 - [Monotone escape below the quadratic map's fixed points](monotone-escape-below-quadratic-fixed-points.md)

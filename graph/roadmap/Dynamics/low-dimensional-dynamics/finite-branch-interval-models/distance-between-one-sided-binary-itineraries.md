@@ -1,14 +1,16 @@
 # Distance between one-sided binary itineraries
 
-On the space of sequences $s=(s_0,s_1,\ldots)$ with digits in $\{0,1\}$, the weighted digit metric is
+For two sequences $s=(s_0,s_1,\ldots)$ and $t=(t_0,t_1,\ldots)$ with digits in $\{0,1\}$, the weighted distance is
 
 $$
 d(s,t)=\sum_{j=0}^{\infty}2^{-j}|s_j-t_j|.
 $$
 
-## Depends on
+See [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md) for the space of these sequences with its product topology.
 
-- [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
+## Remarks
+
+The source's claims beyond the statement above. The function $d$ is a metric on the set of these sequences.
 
 ## Sources
 
