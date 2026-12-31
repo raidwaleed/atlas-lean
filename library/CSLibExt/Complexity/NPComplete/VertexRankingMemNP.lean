@@ -10,14 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.VertexRankingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # VERTEX RANKING belongs to NP
@@ -28,8 +25,8 @@ vertex of the same rank crosses this boundary. Conversely a ranking gives such a
 all vertices reachable from `u` without exceeding its rank.
 
 Only edge endpoints need records, even when the binary vertex count is exponentially large.
-A separate GRAPH COLORING certificate checks the edge list, including duplicate edges.
-The remaining tests are bounded quantifiers over decoded lists, implemented by frame loops.
+The verifier checks the edge list directly for repeated edges and other violations of
+well-formedness, then checks the records by bounded quantification over decoded lists.
 -/
 
 @[expose] public section
@@ -51,7 +48,7 @@ private def Touches (E : List (ℕ × ℕ)) (S : List ℕ) (v : ℕ) : Prop :=
   ∃ e ∈ E, (e.1 = v ∧ e.2 ∈ S) ∨ (e.2 = v ∧ e.1 ∈ S)
 
 private def Checks (i : GraphColoringInstance) (C : List Row) : Prop :=
-  0 < i.2.2 ∧ ¬ i.1 < i.2.2 ∧
+  WellFormed i ∧
   (∀ e ∈ i.2.1, Covers C e.1 ∧ Covers C e.2) ∧
   ∀ r ∈ C, r.2.1 < i.2.2 ∧ r.1 ∈ r.2.2 ∧
     ∀ s ∈ C, (s.2.1 = r.2.1 → s.1 ∈ r.2.2 → s.1 = r.1) ∧
@@ -61,7 +58,7 @@ private def Checks (i : GraphColoringInstance) (C : List Row) : Prop :=
 private theorem checks_sound {i : GraphColoringInstance} {C : List Row} (h : Checks i C) :
     VertexRankingFeasible i := by
   classical
-  obtain ⟨hk, -, hcov, hrow⟩ := h
+  obtain ⟨⟨-, hk, -⟩, hcov, hrow⟩ := h
   have select (v : Fin i.1) : ∃ j : Fin i.2.2, Covers C v.val →
       ∃ S, (v.val, j.val, S) ∈ C := by
     by_cases hv : Covers C v.val
@@ -120,7 +117,7 @@ private noncomputable def rows {i : GraphColoringInstance} (c : Fin i.1 → Fin 
 private theorem checks_complete {i : GraphColoringInstance} (hw : WellFormed i)
     {c : Fin i.1 → Fin i.2.2} (hc : IsVertexRanking (Graph i) c) : Checks i (rows (i := i) c) := by
   classical
-  refine ⟨hw.2.1, not_lt.mpr hw.2.2, ?_, ?_⟩
+  refine ⟨hw, ?_, ?_⟩
   · have cover (a : ℕ) (ha : a < i.1) (hm : a ∈ i.2.1.map Prod.fst ++ i.2.1.map Prod.snd) :
         Covers (rows (i := i) c) a := by
       have h : (⟨a, ha⟩ : Fin i.1) ∈ ends i := List.mem_filterMap.mpr ⟨a, hm, by simp [ha]⟩
@@ -173,7 +170,6 @@ we compare decoded numbers, not their bit strings. Each nested loop takes the pr
 context and its current row as a pair.
 -/
 
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-- Bit strings used for field extraction and testing. -/
@@ -195,9 +191,6 @@ def Test (P : α → Prop) : Prop :=
 /-- The input itself is an extractable field. -/
 theorem Field.self : Field (fun a : α => a) :=
   ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
-
-private theorem Field.zero : Field (fun _ : α => (0 : ℕ)) :=
-  ⟨_, polyConst [], fun _ _ _ => rfl⟩
 
 /-- The first component of an extractable pair is extractable. -/
 theorem Field.fst {f : α → β × γ} (h : Field f) : Field (fun a => (f a).1) := by
@@ -256,7 +249,8 @@ theorem Test.imp (h : Test P) (k : Test Q) : Test (fun a => P a → Q a) := by
 /-- Framing one successfully decoded input before another yields a decoding of the pair. -/
 theorem decode_pack {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a)
     (hb : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
-  simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit, ha, hb]
+  rw [bitDecode, BitstringEncoding.instProd]
+  simp [ha, hb]
 
 /-- Existential quantification of a test over an extractable list is testable. -/
 theorem Field.any {f : α → List β} (h : Field f) {R : α × β → Prop} (k : Test R) :
@@ -285,153 +279,70 @@ theorem Field.mem {v : α → ℕ} {S : α → List ℕ} (hv : Field v) (hs : Fi
   have t : Field (fun p : α × ℕ => p) := Field.self
   simpa using hs.any (t.snd.eq hv.lift)
 
-private theorem testCovers {C : α → List Row} {v : α → ℕ} (hc : Field C) (hv : Field v) :
-    Test (fun a => Covers (C a) (v a)) := by
-  have t : Field (fun p : α × Row => p) := Field.self
-  exact hc.any (t.snd.fst.eq hv.lift)
-
-private theorem testTouches {E : α → List (ℕ × ℕ)} {S : α → List ℕ} {v : α → ℕ}
-    (he : Field E) (hs : Field S) (hv : Field v) : Test (fun a => Touches (E a) (S a) (v a)) := by
-  have t : Field (fun p : α × (ℕ × ℕ) => p) := Field.self
-  have x := t.snd.fst
-  have y := t.snd.snd
-  exact he.any (((x.eq hv.lift).and (y.mem hs.lift)).or ((y.eq hv.lift).and (x.mem hs.lift)))
-
 end Tests
 
-private theorem testChecks : Test (fun q : GraphColoringInstance × List Row => Checks q.1 q.2) := by
-  have t : Field (fun q : GraphColoringInstance × List Row => q) := Field.self
-  have e : Field (fun q : (GraphColoringInstance × List Row) × (ℕ × ℕ) => q) := Field.self
-  have r : Field (fun q : (GraphColoringInstance × List Row) × Row => q) := Field.self
-  have s : Field (fun q : ((GraphColoringInstance × List Row) × Row) × Row => q) := Field.self
-  have k := t.fst.snd.snd
-  have a := s.fst.snd
-  have b := s.snd
-  have sep := (b.snd.fst.eq a.snd.fst).imp ((b.fst.mem a.snd.snd).imp (b.fst.eq a.fst))
-  have cut := (testTouches s.fst.fst.fst.snd.fst a.snd.snd b.fst).imp
-    ((b.fst.mem a.snd.snd).or (a.snd.fst.lt b.snd.fst))
-  have rowsOk := t.snd.all ((r.snd.snd.fst.lt r.fst.fst.snd.snd).and
-    ((r.snd.fst.mem r.snd.snd.snd).and (r.fst.snd.all (sep.and cut))))
-  have edgesOk := t.fst.snd.fst.all ((testCovers e.fst.snd e.snd.fst).and
-    (testCovers e.fst.snd e.snd.snd))
-  exact (Field.zero.lt k).and ((t.fst.fst.lt k).not.and (edgesOk.and rowsOk))
+/-! ### Verification on decoded instances and certificates -/
 
-/-! ### Size and verification on the actual bit strings -/
+attribute [local fun_prop] PolyRaw.le
 
--- Binary labels have at most the width of the vertex count. The number of rows and the
--- number of labels in each region are bounded by twice the number of edges, not by `i.1`.
-private theorem rows_length {x : Bits} {i : GraphColoringInstance} (hx : bitDecode x = some i)
-    (hk : i.2.2 ≤ i.1) (c : Fin i.1 → Fin i.2.2) :
-    (bitEncode (rows (i := i) c)).length ≤ 2 * x.length * (20 * (x.length + 1) ^ 2 + 1) := by
-  have hn : i.1.size ≤ x.length + 1 := by
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, Option.some.inj (decode_pair_fields hx).1] at h
-    have := length_frames x
-    omega
-  have he : (ends i).length ≤ 2 * x.length := by
+open Classical in
+private theorem polyChecks :
+    PolyRaw (fun z : GraphColoringInstance × List Row => decide (Checks z.1 z.2)) := by
+  simp only [Checks, WellFormed, GraphColoring.WellFormed, Covers, Touches, ← List.dedup_eq_self,
+    ne_eq, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, decide_not]
+  simp only [imp_iff_not_or, List.decide_exists_mem, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
+
+-- The ranking supplies at most two rows per edge and at most two labels per edge in each
+-- region. Each label fits in the binary width of the vertex count.
+private theorem rows_length {i : GraphColoringInstance} (hk : i.2.2 ≤ i.1)
+    (c : Fin i.1 → Fin i.2.2) :
+    (bitEncode (rows (i := i) c)).length ≤
+      2 * (bitEncode i).length * (8 * ((bitEncode i).length + 1) ^ 2 + 1) := by
+  let n := (bitEncode i).length
+  have he : (ends i).length ≤ 2 * n := by
     apply (List.length_filterMap_le _ _).trans
-    rw [List.length_append, List.length_map, List.length_map]
-    have : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-    omega
-  let row := fun u : Fin i.1 => (u.val, (c u).val, region (i := i) c u)
-  have short (u : Fin i.1) : (bitEncode (row u)).length ≤ 10 * (x.length + 1) ^ 2 := by
-    have hu := (Nat.size_le_size u.isLt.le).trans hn
-    have hcu := (Nat.size_le_size ((c u).isLt.le.trans hk)).trans hn
-    have hs : (region (i := i) c u).length ≤ 2 * x.length := by
+    rw [List.length_append, List.length_map, List.length_map, ← two_mul]
+    exact Nat.mul_le_mul_left _ ((PolyRaw.length_le_encode_list i.2.1).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i)))
+  have label (a : ℕ) (ha : a ≤ i.1) : (bitEncode a).length ≤ n :=
+    (PolyRaw.length_encode_nat_mono ha).trans (PolyRaw.length_encode_fst_le i)
+  refine (PolyRaw.length_encode_list_le (rows (i := i) c) (4 * (n + 1) ^ 2) ?_).trans ?_
+  · intro r hr
+    obtain ⟨u, -, rfl⟩ := List.mem_map.mp hr
+    have hs : (region (i := i) c u).length ≤ 2 * n := by
       rw [region, List.length_map]
       exact (List.length_filter_le _ _).trans he
-    have hb := list_nat_encode_length_le (region (i := i) c u) (x.length + 1) (by
+    have hb := PolyRaw.length_encode_list_le (region (i := i) c u) n (by
       intro a ha
       obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
-      exact (Nat.size_le_size v.isLt.le).trans hn)
-    have hl := hb.trans (Nat.mul_le_mul_right _ hs)
-    change (delimit (bitEncode u.val) ++ (delimit (bitEncode (c u).val) ++
-      bitEncode (region (i := i) c u))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    nlinarith
-  suffices ∀ l : List (Fin i.1), (bitEncode (l.map row)).length ≤
-      l.length * (20 * (x.length + 1) ^ 2 + 1) from
-    (this (ends i)).trans (Nat.mul_le_mul_right _ he)
-  intro l
-  induction l with
-  | nil => simp only [List.length_nil, Nat.zero_mul]; exact le_rfl
-  | cons v l ih =>
-    change (delimit (bitEncode (row v)) ++ bitEncode (l.map row)).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    have := short v
-    omega
-
-open GraphColoring.Verification (gcCheck isPolyTime_gcCheck graphColoringDec_iff eval_witnessBound)
-
--- A ranking is a proper coloring, as witnessed by the path of length one on each edge.
-private theorem proper {i : GraphColoringInstance} (hf : VertexRankingFeasible i) :
-    GraphColoring.GraphColoringFeasible i := by
-  obtain ⟨c, hc⟩ := hf
-  refine ⟨SimpleGraph.Coloring.mk c ?_⟩
-  intro u v h heq
-  obtain ⟨w, hw, hlt⟩ := hc h.toWalk h.isPath_toWalk h.ne heq
-  change w ∈ [u, v] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl <;> simp [heq] at hlt
-
--- The first frame supplies the coloring certificate. The remaining frames supply the rows.
-private def verify (T : Bits → Bool) (q : Bits × Bits) : Bool :=
-  gcCheck q.1 (firstFrame q.2) && (bitDecode (α := List Row) (afterFrame q.2)).isSome &&
-    T (delimit q.1 ++ afterFrame q.2)
-
-private theorem polyVerify {T : Bits → Bool} (hT : IsPolyTime T) : IsPolyTime (verify T) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hc : PolyDecodable (List Row) := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat)))
-  have hg := (StreamScan.polyPair hx (hw.comp polyFirstFrame)).comp isPolyTime_gcCheck
-  have hr := hw.comp polyAfterFrame
-  have h := combine Bool.and (combine Bool.and hg (hc _ hr)) ((polyPack hx hr).comp hT)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+      exact label _ v.isLt.le)
+    simp only [PolyRaw.length_encode_prod]
+    nlinarith only [label _ u.isLt.le, label _ ((c u).isLt.le.trans hk),
+      hb.trans (Nat.mul_le_mul_right _ hs)]
+  · rw [rows, List.length_map, ← mul_assoc 2 4]
+    exact Nat.mul_le_mul_right _ he
 
 /-- **VERTEX RANKING (TREE-DEPTH) belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem vertexRanking_mem_NP : vertexRankingDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨T, hT, spec⟩ := testChecks
-  refine ⟨Polynomial.C 80 * (Polynomial.X + 1) ^ 3, verify T, polyVerify hT, fun x => ?_⟩
-  cases hx : bitDecode (α := GraphColoringInstance) x with
-  | none => simp [vertexRankingDec, hx, verify, gcCheck]
-  | some i =>
-    simp only [vertexRankingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, c, hc⟩
-      have hg : GraphColoring.graphColoringDec x = true := by
-        simp only [GraphColoring.graphColoringDec, hx, decide_eq_true_eq]
-        exact ⟨hw.1, proper ⟨c, hc⟩⟩
-      obtain ⟨w, hwlen, hgc⟩ := (graphColoringDec_iff x).mp hg
-      refine ⟨delimit w ++ bitEncode (rows (i := i) c), ?_, ?_⟩
-      · rw [eval_witnessBound] at hwlen
-        have := rows_length hx hw.2.2 c
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        nlinarith [Nat.zero_le (x.length ^ 3)]
-      · simp only [verify, firstFrame_delimit, afterFrame_delimit, hgc, bitDecode_bitEncode,
-          Option.isSome_some, Bool.true_and]
-        exact (spec _ _ (decode_pack hx (bitDecode_bitEncode _))).mpr (checks_complete hw hc)
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true, Option.isSome_iff_exists] at hv
-      obtain ⟨⟨hg, C, hC⟩, ht⟩ := hv
-      have h := (spec _ _ (decode_pack hx hC)).mp ht
-      have hwell : GraphColoring.WellFormed i := by
-        unfold gcCheck at hg
-        rw [hx] at hg
-        cases hd : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-        | none => simp [hd] at hg
-        | some cs =>
-          rw [hd] at hg
-          exact (GraphColoring.Verification.sound hg).1
-      exact ⟨⟨hwell, h.1, not_lt.mp h.2.1⟩, checks_sound h⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ VertexRankingFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_list cn))))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_list dn))))
+    ?_ polyChecks ?_ (2 * Polynomial.X * (8 * (Polynomial.X + 1) ^ 2 + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := GraphColoringInstance) x <;> simp [vertexRankingDec, hx]
+  · intro i C h
+    have hc : Checks i C := of_decide_eq_true h
+    exact ⟨hc.1, checks_sound hc⟩
+  · rintro i ⟨hw, c, hc⟩
+    refine ⟨rows (i := i) c, decide_eq_true (checks_complete hw hc), ?_⟩
+    simpa only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_pow] using rows_length hw.2.2 c
 
 end MetaMathlibExt.Complexity.NPComplete.VertexRanking
