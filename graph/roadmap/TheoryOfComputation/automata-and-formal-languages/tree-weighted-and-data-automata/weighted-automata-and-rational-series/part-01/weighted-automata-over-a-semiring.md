@@ -5,15 +5,9 @@ quadruple $\mathcal{A} = (Q, \mathrm{in}, \mathrm{wt}, \mathrm{out})$ of a finit
 for entering and leaving a state, and a transition weight function $\mathrm{wt} : Q \times \Sigma \times Q \to S$. A path
 $P = q_0 a_1 q_1 \cdots a_n q_n$ has label $a_1 \cdots a_n$ and weight
 $\mathrm{in}(q_0) \cdot \prod_{0 \le i < n} \mathrm{wt}(q_i, a_{i+1}, q_{i+1}) \cdot \mathrm{out}(q_n)$, the products taken in order. The *behavior* of $\mathcal{A}$
-is the series $\|\mathcal{A}\|$ whose value at $w$ is the sum of the weights of the paths labelled $w$. A series is *recognizable* if it is the
-behavior of some weighted automaton. Over the Boolean semiring a series is recognizable if and only if its support is a regular
+is the [series](semirings-and-formal-power-series.md) $\|\mathcal{A}\|$ whose value at $w$ is the sum of the weights of the paths labelled $w$. A series is *recognizable* if it is the
+behavior of some weighted automaton. Over the Boolean semiring a series is recognizable if and only if its [support](support-of-a-formal-series.md) is a regular
 language.
-
-## Depends on
-
-- [Semirings for weighted automata](semirings-for-weighted-automata.md)
-- [Formal power series on a free monoid](semirings-and-formal-power-series.md)
-- [Support of a formal series](support-of-a-formal-series.md)
 
 ## Sources
 
