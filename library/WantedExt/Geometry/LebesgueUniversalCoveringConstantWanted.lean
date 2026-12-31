@@ -25,6 +25,7 @@ public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994Dis
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantBrassSharifi2005LowerBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantGibbs2018UpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994RegularPolygonLowerBoundHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantBbg2015ApproximateUpperBoundHolds
 
 /-!
 # Lebesgue universal covering constant
@@ -67,30 +68,15 @@ Proved and moved to
 Proved and moved to
 `MathlibExt.Geometry.LebesgueUniversalCoveringConstantGibbs2018UpperBoundHolds`:
 `gibbs2018UpperBound` (the statement) and `gibbs2018UpperBound_holds` (its proof).
+
+Proved and moved to
+`MathlibExt.Geometry.LebesgueUniversalCoveringConstantBbg2015ApproximateUpperBoundHolds`:
+`bbg2015ApproximateUpperBound_holds`.
 -/
 
 namespace MathlibExt.Geometry.LebesgueUniversalCoveringConstantWanted
 
 @[expose] public noncomputable section
-
-/-- **Statement of the Baez–Bagdasaryan–Gibbs upper bound.** This is the proposition that there
-is a real number $b$ with $0.844115297128419059 \le b < 0.844115297128419060$ such that the
-Lebesgue universal covering constant (the infimum of the areas of universal convex covers) is at
-most $b$.
-
-The 18 printed digits are a truncation of the bound, not its exact value. -/
-def bbg2015ApproximateUpperBound : Prop :=
-  ∃ b : ℝ,
-    0.844115297128419059 ≤ b ∧
-      b < 0.844115297128419060 ∧
-        lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal b
-
-/-- **Baez–Bagdasaryan–Gibbs upper bound.** There is a real number $b$ with
-$0.844115297128419059 \le b < 0.844115297128419060$ such that the Lebesgue universal covering
-constant (the infimum of the areas of universal convex covers) is at most $b$.
-
-Source: Baez, Bagdasaryan and Gibbs, The Lebesgue universal covering problem (2015). -/
-theorem_wanted bbg2015ApproximateUpperBound_holds : bbg2015ApproximateUpperBound
 
 end
 
