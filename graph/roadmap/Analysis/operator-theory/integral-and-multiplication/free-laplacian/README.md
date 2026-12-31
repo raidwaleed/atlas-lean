@@ -29,8 +29,11 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Boundary-value limit of the radial free Green kernel](bessel-green-kernel-boundary-limit.md)
 - [Fourier differentiation identity for $L^2$ weak derivatives](fourier-differentiation-for-weak-derivatives.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
-- [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md)
 - [Large-time position probability from initial momentum](large-time-position-probability-from-initial-momentum.md)
 - [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md)
 - [Bounded pointwise convergence for spectral integrals](bounded-pointwise-convergence-for-spectral-calculus.md)
+
+## Related topics
+
+- [Pointwise decay after relative compact localization](../../compact-and-fredholm/compact-operators/dynamical-localization-tests-for-spectral-types/pointwise-decay-after-relative-compact-localization.md): the decay statement for a general self-adjoint operator, used for the free evolution on bounded sets.

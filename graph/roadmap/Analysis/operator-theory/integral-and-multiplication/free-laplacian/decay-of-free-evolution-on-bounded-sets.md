@@ -20,9 +20,9 @@ $$
 - [Measurable inner representative](../../../../MeasureTheory/measures/completion-of-measures-and-null-measurable-sets/measurable-inner-version.md)
 - [Measurability of a constant indicator](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/constant-indicator.md)
 - [Multiplication operator on $L^2$](../multiplication-operators-on-l/lp-mul-clm.md)
-- [Bounded spatial cutoffs of the perturbed resolvent](../../compact-and-fredholm/compact-operators/potential-criteria-for-the-free-laplacian/bounded-spatial-cutoffs-of-the-perturbed-resolvent.md) ($V=0$, $z=-i$)
+- [Bounded spatial cutoffs of the perturbed resolvent](../../compact-and-fredholm/compact-operators/potential-criteria-for-the-free-laplacian/bounded-spatial-cutoffs-of-the-perturbed-resolvent.md) ($V=0$, $z=i$)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
-- [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
+- [Pointwise decay after relative compact localization](../../compact-and-fredholm/compact-operators/dynamical-localization-tests-for-spectral-types/pointwise-decay-after-relative-compact-localization.md), for $A=H_0$ and the bounded operator $K$ of multiplication by the indicator of the bounded set
 - [Restricting the measure computes an indicator seminorm](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/indicators-in-lp-spaces/restricting-the-measure-computes-an-indicator-se.md)
 
 ## Sources

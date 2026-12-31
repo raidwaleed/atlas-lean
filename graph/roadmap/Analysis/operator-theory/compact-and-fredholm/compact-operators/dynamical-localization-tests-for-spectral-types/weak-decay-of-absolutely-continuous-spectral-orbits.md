@@ -25,10 +25,7 @@ The real-line Riemann–Lebesgue lemma makes the last integral tend to zero as $
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Radon–Nikodym theorem for finite signed measures](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
 - [The Radon–Nikodym derivative of a finite signed measure is integrable](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/integrable-rn-deriv.md)
-
-## Expansion
-
-Attach the real-line Riemann–Lebesgue lemma for Lebesgue-integrable densities, invoked in Teschl, §5.2, p. 151, with a reference to Lemma 7.7, p. 191.
+- [Riemann–Lebesgue lemma on $\mathbb R^n$](../../../../function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md) for $n=1$: the last integral is $\sqrt{2\pi}$ times the Fourier transform of $f_{h,v}$ at $t$.
 
 ## Sources
 
