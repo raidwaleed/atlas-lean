@@ -18,7 +18,7 @@ On the projective line, let $A_n$ consist of $0$, $\infty$, and the nonzero elem
 ## Proof depends on
 
 - [Polynomial evaluation commutes with the Frobenius power](../../aeval-pow-card-eq-pow-card.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md)
+- [Trace from the next-to-leading coefficient of the minimal polynomial](../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/trace-from-next-to-leading-coefficient.md), applied to $\alpha$ and to $\alpha^{-1}$, whose minimal polynomial is $f$ with its coefficients in reverse order
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Expansion
