@@ -8,15 +8,10 @@ $$\|T\| = \sup\{\|Tx\| : x \in X,\ \|x\| \le 1\}$$
 
 is the *operator norm* of $T$. The set of all bounded linear maps $X \to Y$ is denoted $\mathcal{B}(X, Y)$.
 
-## Depends on
+## Related topics
 
-- [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Existence of suprema in the real line](../../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-supremum-existence.md): the values $\|Tx\|$ on the closed unit ball form a nonempty set of reals bounded above by $c$.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
