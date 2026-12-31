@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Lattice structure of the core of the assignment game and its extreme payoffs
-2. Demange–Gale–Sotomayor ascending multi-item auction
-3. Becker's assortative matching under supermodular surplus
-4. Choo–Siow identification of surplus with logit preferences
-5. Irving's algorithm for stable roommates and Tan's stable partitions
-6. Three-sided matching without a stable outcome
-7. Equivalence in distribution of random serial dictatorship and top trading cycles from uniformly random endowments for a finite housing market with strict preferences
+- Lattice structure of the core of the assignment game and its extreme payoffs: [Lattice structure of the assignment game core](allocation-through-exchange-cycles/assignment-games-and-kidney-exchange/shapley-shubik-core-lattice.md)
+- Demange–Gale–Sotomayor ascending multi-item auction: [Demange-Gale-Sotomayor multi-item auction](allocation-through-exchange-cycles/assignment-games-and-kidney-exchange/dgs-exact-multi-item-auction.md)
+- Becker's assortative matching under supermodular surplus: [Becker supermodularity and positive assortative matching](../../Economics/labor-and-distribution/search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/becker-positive-assortative-matching.md)
+- Equivalence in distribution of random serial dictatorship and top trading cycles from uniformly random endowments for a finite housing market with strict preferences: [Random serial dictatorship equals core from random endowments](../social-choice/random-assignment/probabilistic-assignment-and-claims/rsd-core-equivalence.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Choo–Siow identification of surplus with logit preferences
+2. Irving's algorithm for stable roommates and Tan's stable partitions
+3. Three-sided matching without a stable outcome
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
