@@ -8,17 +8,6 @@ $(\operatorname{vec} X)_{(j, i)} = X_{ij}$, so that the columns of $X$ are stack
 
 $$(\operatorname{vec} X)^{\mathsf T} Q \operatorname{vec} X = \operatorname{tr}(X^{\mathsf T} Q_2 X Q_1^{\mathsf T}).$$
 
-## Depends on
-
-- [Kronecker product of matrices](kronecker.md)
-- [Vectorization of a matrix](vec.md)
-- [Trace of a square matrix](../../linear-maps-and-duality/trace-of-a-linear-map/trace.md)
-
-## Proof depends on
-
-- [Kronecker product acting on a vectorized matrix](kronecker-mul-vec-vec.md)
-- [Dot product of vectorized matrices](vec-dot-product-vec.md)
-
 ## Sources
 
 - J. H. Manton, R. Mahony and Y. Hua, "The geometry of weighted low-rank approximations", *IEEE Transactions on Signal
