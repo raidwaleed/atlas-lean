@@ -1,8 +1,8 @@
 # Exponential growth rate of k-noncrossing RNA structures
 
-**Definitions.** A diagram on $\{1,\dots,n\}$ is a set of arcs $(i,j)$, $i<j$, with every vertex of degree at most $1$. It is **$k$-noncrossing** if it contains no $k$ mutually crossing arcs $(i_1,j_1),\dots,(i_k,j_k)$ with $i_1<\dots<i_k<j_1<\dots<j_k$. A **$k$-noncrossing RNA structure** is a $k$-noncrossing diagram with no $1$-arcs $(i,i+1)$; $k=2$ gives RNA secondary structures and $k\ge 3$ allows pseudoknots. Let ${\sf S}_k(n)$ be the number of such structures on $n$ vertices and $f_k(2n,0)$ the number of $k$-noncrossing perfect matchings on $2n$ points.
+**Definitions.** Fix an integer $k\ge2$. A diagram on $\{1,\dots,n\}$ is a set of arcs $(i,j)$, $i<j$, with every vertex of degree at most $1$. It is **$k$-noncrossing** if it contains no $k$ mutually crossing arcs $(i_1,j_1),\dots,(i_k,j_k)$ with $i_1<\dots<i_k<j_1<\dots<j_k$. A **$k$-noncrossing RNA structure** is a $k$-noncrossing diagram with no $1$-arcs $(i,i+1)$; $k=2$ gives RNA secondary structures and $k\ge 3$ allows pseudoknots. Let ${\sf S}_k(n)$ be the number of such structures on $n$ vertices and $f_k(2n,0)$ the number of $k$-noncrossing perfect matchings on $2n$ points.
 
-**Functional equation.** For $|z|$ below the radius of convergence,
+**Functional equation.** As formal power series in $z$, and as convergent series for all sufficiently small $|z|$,
 
 $$\sum_{n\ge 0}{\sf S}_k(n)\,z^{n+1} = \sum_{n\ge 0} f_k(2n,0)\left(\frac{z}{z^2-z+1}\right)^{2n+1}.$$
 
@@ -16,7 +16,7 @@ For $k=2$, $f_2(2n,0)$ is the Catalan number $C_n$, $r_2 = 1/2$ and $1/\rho_2 = 
 
 ## Expansion
 
-The functional equation comes from inclusion–exclusion over $1$-arcs, ${\sf S}_k(n) = \sum_b (-1)^b\binom{n-b}{b}\sum_\ell f_k(n-2b,\ell)$, together with $f_k(n,\ell) = \binom{n}{\ell}f_k(n-\ell,0)$. Since the coefficients are nonnegative, Pringsheim's theorem places the dominant singularity on the positive real axis. It is the smallest positive $z$ at which $\vartheta(z) = z/(z^2-z+1)$ reaches $r_k$. Solving $z/(z^2-z+1) = r_k$ gives $z^2 - (1 + r_k^{-1})z + 1 = 0$, whose smaller root is $\rho_k$. Hadamard's formula then gives the growth rate. The $k$-noncrossing matchings are counted by the Bessel-determinant generating function $\det[I_{i-j}(2x) - I_{i+j}(2x)]_{i,j=1}^{k-1}$ (Grabiner–Magyar, Chen et al.).
+The functional equation comes from inclusion–exclusion over $1$-arcs, ${\sf S}_k(n) = \sum_b (-1)^b\binom{n-b}{b}\sum_\ell f_k(n-2b,\ell)$, together with $f_k(n,\ell) = \binom{n}{\ell}f_k(n-\ell,0)$, where $f_k(n,\ell)$ is the number of $k$-noncrossing diagrams on $n$ vertices with exactly $\ell$ isolated vertices. Since the coefficients are nonnegative, Pringsheim's theorem places the dominant singularity on the positive real axis. It is the smallest positive $z$ at which $\vartheta(z) = z/(z^2-z+1)$ reaches $r_k$. Solving $z/(z^2-z+1) = r_k$ gives $z^2 - (1 + r_k^{-1})z + 1 = 0$, whose smaller root is $\rho_k$. Cauchy–Hadamard gives the limsup of the $n$th roots as $1/\rho_k$. Concatenation gives ${\sf S}_k(m+n)\ge {\sf S}_k(m){\sf S}_k(n)$, so Fekete's lemma applied to the logarithms gives the limit. The exponential generating function $\sum_n f_k(2n,0)x^{2n}/(2n)!$ of the $k$-noncrossing perfect matchings is the Bessel determinant $\det[I_{i-j}(2x) - I_{i+j}(2x)]_{i,j=1}^{k-1}$ (Grabiner–Magyar, Chen et al.).
 
 ## Sources
 
