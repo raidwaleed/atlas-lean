@@ -49,20 +49,14 @@ private theorem m07t02_lowerSemicontinuousAt_value {X Y : Type*} [TopologicalSpa
     LowerSemicontinuousAt (fun x => sSup (f x '' φ x)) x₀ := by
   rw [lowerSemicontinuousAt_iff]
   intro z hz
-  change z < sSup (f x₀ '' φ x₀) at hz
-  obtain ⟨y₀, hy₀φ, hsup, -⟩ :=
-    (hφc x₀).exists_sSup_image_eq_and_ge (hφne x₀)
-      ((show Continuous (f x₀) from hf.comp (.prodMk_right x₀)).continuousOn)
-  rw [hsup] at hz
+  obtain ⟨_, ⟨y₀, hy₀φ, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup ((hφne x₀).image (f x₀)) hz
   have hopen : IsOpen (↿f ⁻¹' Ioi z) := isOpen_Ioi.preimage hf
-  obtain ⟨U, W, hU, hW, hx₀U, hy₀W, hUW⟩ := (isOpen_prod_iff.mp hopen) x₀ y₀ hz
+  obtain ⟨U, W, hU, hW, hx₀U, hy₀W, hUW⟩ := (isOpen_prod_iff.mp hopen) x₀ y₀ hlt
   have hev := (lowerHemicontinuousAt_iff.mp (hφl x₀)) W hW ⟨y₀, hy₀φ, hy₀W⟩
   filter_upwards [hev, hU.mem_nhds hx₀U] with x' hx'W hx'U
   obtain ⟨y', hy'φ, hy'W⟩ := hx'W
-  have hlt : z < f x' y' := hUW (mk_mem_prod hx'U hy'W)
-  refine hlt.trans_le (le_csSup ?_ (mem_image_of_mem (f x') hy'φ))
-  exact (hφc x').bddAbove_image
-    ((show Continuous (f x') from hf.comp (.prodMk_right x')).continuousOn)
+  exact lt_csSup_of_lt ((hφc x').bddAbove_image (hf.uncurry_left x').continuousOn)
+    (mem_image_of_mem _ hy'φ) (hUW (mk_mem_prod hx'U hy'W))
 
 private theorem m07t02_upperSemicontinuousAt_value {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y → ℝ} {φ : X → Set Y} {x₀ : X}
@@ -71,23 +65,16 @@ private theorem m07t02_upperSemicontinuousAt_value {X Y : Type*} [TopologicalSpa
     UpperSemicontinuousAt (fun x => sSup (f x '' φ x)) x₀ := by
   rw [upperSemicontinuousAt_iff]
   intro z hz
-  change sSup (f x₀ '' φ x₀) < z at hz
-  obtain ⟨_, _, hsup, hge⟩ :=
-    (hφc x₀).exists_sSup_image_eq_and_ge (hφne x₀)
-      ((show Continuous (f x₀) from hf.comp (.prodMk_right x₀)).continuousOn)
-  rw [hsup] at hz
+  have hlt (x : X) :=
+    (hφc x).sSup_lt_iff_of_continuous (hφne x) (hf.uncurry_left x).continuousOn z
   have hsub : ({x₀} : Set X) ×ˢ φ x₀ ⊆ ↿f ⁻¹' Iio z := by
     rintro ⟨x', y'⟩ ⟨(rfl : x' = x₀), hy'⟩
-    exact (hge y' hy').trans_lt hz
+    exact (hlt x').mp hz y' hy'
   obtain ⟨N, W, hN, hW, hx₀N, hφW, hNW⟩ :=
     generalized_tube_lemma isCompact_singleton (hφc x₀) (isOpen_Iio.preimage hf) hsub
   have hev := hφu.forall_isOpen x₀ W hW hφW
   filter_upwards [hev, hN.mem_nhds (singleton_subset_iff.mp hx₀N)] with x' hx'φ hx'N
-  change sSup (f x' '' φ x') < z
-  rw [(hφc x').sSup_lt_iff_of_continuous (hφne x')
-    ((show Continuous (f x') from hf.comp (.prodMk_right x')).continuousOn) z]
-  intro y' hy'
-  exact hNW (mk_mem_prod hx'N (hx'φ hy'))
+  exact (hlt x').mpr fun _ hy' => hNW (mk_mem_prod hx'N (hx'φ hy'))
 
 /--
 Berge's maximum theorem, value part. Let `φ : X → Set Y` be a correspondence with nonempty
@@ -119,66 +106,23 @@ theorem berge_maximum_upperHemicontinuous_argmax {X Y : Type*} [TopologicalSpace
   refine UpperHemicontinuous.of_forall_isOpen fun x₀ W hW hAW => ?_
   show ∀ᶠ x' in 𝓝 x₀, {y ∈ φ x' | ∀ y' ∈ φ x', f x' y' ≤ f x' y} ⊆ W
   have hK : IsCompact (φ x₀ ∩ Wᶜ) := (hφc x₀).inter_right hW.isClosed_compl
-  rcases eq_empty_or_nonempty (φ x₀ ∩ Wᶜ) with hKe | hKne
-  · have hφW : φ x₀ ⊆ W := by
-      intro y hyφ
-      by_contra hyW
-      have hmem : y ∈ φ x₀ ∩ Wᶜ := ⟨hyφ, hyW⟩
-      rw [hKe] at hmem
-      simp at hmem
-    filter_upwards [hφu.forall_isOpen x₀ W hW hφW] with x' hx'
-    intro y hy
-    exact hx' hy.1
-  · obtain ⟨y₀, hy₀φ, hsup, hge⟩ :=
-      (hφc x₀).exists_sSup_image_eq_and_ge (hφne x₀)
-        ((show Continuous (f x₀) from hf.comp (.prodMk_right x₀)).continuousOn)
-    have hcontK : ContinuousOn (f x₀) (φ x₀ ∩ Wᶜ) :=
-      (show Continuous (f x₀) from hf.comp (.prodMk_right x₀)).continuousOn.mono
-        inter_subset_left
-    obtain ⟨yK, hyK, _, hgeK⟩ := hK.exists_sSup_image_eq_and_ge hKne hcontK
-    have hyKφ : yK ∈ φ x₀ := hyK.1
-    have hyKW : yK ∉ W := hyK.2
-    have hnotmax : ∃ y' ∈ φ x₀, f x₀ yK < f x₀ y' := by
-      by_contra hcon
-      have hmem : yK ∈ {y ∈ φ x₀ | ∀ y' ∈ φ x₀, f x₀ y' ≤ f x₀ y} := by
-        refine ⟨hyKφ, fun y' hy' => ?_⟩
-        by_contra hle
-        rw [not_le] at hle
-        exact hcon ⟨y', hy', hle⟩
-      exact hyKW (hAW hmem)
-    obtain ⟨y', hy'φ, hlt'⟩ := hnotmax
-    have hlt : f x₀ yK < sSup (f x₀ '' φ x₀) := by
-      rw [hsup]
-      exact hlt'.trans_le (hge y' hy'φ)
-    obtain ⟨c, hc1, hc2⟩ := exists_between hlt
-    have hsubK : ({x₀} : Set X) ×ˢ (φ x₀ ∩ Wᶜ) ⊆ ↿f ⁻¹' Iio c := by
-      rintro ⟨x', y⟩ ⟨(rfl : x' = x₀), hyKmem⟩
-      exact (hgeK y hyKmem).trans_lt hc1
-    obtain ⟨N, W', hN, hW', hx₀N, hKW', hNW'⟩ :=
-      generalized_tube_lemma isCompact_singleton hK (isOpen_Iio.preimage hf) hsubK
-    have hφWW' : φ x₀ ⊆ W ∪ W' := by
-      intro y hyφ
-      by_cases hyW : y ∈ W
-      · exact Or.inl hyW
-      · exact Or.inr (hKW' ⟨hyφ, hyW⟩)
-    have hevU := hφu.forall_isOpen x₀ (W ∪ W') (hW.union hW') hφWW'
-    have hLSC := m07t02_lowerSemicontinuousAt_value hf hφc hφne hφl (x₀ := x₀)
-    have hevL := (lowerSemicontinuousAt_iff.mp hLSC) c hc2
-    filter_upwards [hevU, hevL, hN.mem_nhds (singleton_subset_iff.mp hx₀N)] with x' hx'φ hcV hx'N
-    intro y hy
-    have hyφ : y ∈ φ x' := hy.1
-    have hmax : ∀ y' ∈ φ x', f x' y' ≤ f x' y := hy.2
-    rcases hx'φ hyφ with hyW | hyW'
-    · exact hyW
-    · have hlt2 : f x' y < c := hNW' (mk_mem_prod hx'N hyW')
-      have hatt : f x' y = sSup (f x' '' φ x') := by
-        apply le_antisymm
-        · exact le_csSup ((hφc x').bddAbove_image
-              ((show Continuous (f x') from hf.comp (.prodMk_right x')).continuousOn))
-            (mem_image_of_mem (f x') hyφ)
-        · exact csSup_le ((hφne x').image (f x'))
-            (by rintro _ ⟨z, hz, rfl⟩; exact hmax z hz)
-      rw [hatt] at hlt2
-      exact (lt_irrefl _ (lt_trans hlt2 hcV)).elim
+  let v (x : X) := sSup (f x '' φ x)
+  have hv : LowerSemicontinuous v := fun _ => m07t02_lowerSemicontinuousAt_value hf hφc hφne hφl
+  let M := {p : X × Y | v p.1 ≤ f p.1 p.2}
+  have hM : IsClosed M := hv.isClosed_epigraph.preimage (continuous_fst.prodMk hf)
+  -- At x₀ every feasible point outside W lies strictly below the value, hence in Mᶜ.
+  have hsub : ({x₀} : Set X) ×ˢ (φ x₀ ∩ Wᶜ) ⊆ Mᶜ := by
+    rintro ⟨x, y⟩ ⟨(rfl : x = x₀), hy, hyW⟩ hmax
+    have hb := (hφc x).bddAbove_image (hf.uncurry_left x).continuousOn
+    exact hyW (hAW ⟨hy, fun z hz => (le_csSup hb (mem_image_of_mem _ hz)).trans hmax⟩)
+  obtain ⟨N, V, hN, hV, hx₀N, hKV, hNV⟩ :=
+    generalized_tube_lemma isCompact_singleton hK hM.isOpen_compl hsub
+  have hev := (hφu.inter hW.isClosed_compl).forall_isOpen x₀ V hV hKV
+  filter_upwards [hev, hN.mem_nhds (singleton_subset_iff.mp hx₀N)] with x' hx' hx'N
+  intro y hy
+  have hmax : (x', y) ∈ M :=
+    csSup_le ((hφne x').image (f x')) (forall_mem_image.mpr fun z hz => hy.2 z hz)
+  by_contra hyW
+  exact hNV (mk_mem_prod hx'N (hx' ⟨hy.1, hyW⟩)) hmax
 
 end MathlibExt.Topology.BergeMaximum
