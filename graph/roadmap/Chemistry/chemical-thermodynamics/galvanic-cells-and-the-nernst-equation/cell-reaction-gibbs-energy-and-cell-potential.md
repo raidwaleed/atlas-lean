@@ -36,7 +36,7 @@ Undergraduate electrochemistry: the open-circuit voltage of a battery is the fre
 ## Depends on
 
 - [Cell reaction, electron number and cell potential](cell-reaction-and-its-electron-number.md)
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
 
 ## Proof depends on
 

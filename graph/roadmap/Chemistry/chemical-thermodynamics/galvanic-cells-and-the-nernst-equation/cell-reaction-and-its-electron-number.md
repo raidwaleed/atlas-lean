@@ -25,7 +25,7 @@ Undergraduate electrochemistry. Every battery model, organic or inorganic, start
 
 ## Depends on
 
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
 - [Chemical potential in terms of relative activity](../reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
 
 ## Proof depends on

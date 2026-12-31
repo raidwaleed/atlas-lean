@@ -14,7 +14,8 @@ Then
 
 $$\Delta_rG=\Delta_rG^\circ+RT\ln Q_{\mathrm{rxn}},$$
 
-with $\Delta_rG$, $\Delta_rG^\circ$ the [molar reaction Gibbs energy and its standard value](molar-reaction-gibbs-energy.md)
+with $\Delta_rG$ the [molar reaction Gibbs energy](molar-reaction-gibbs-energy.md), $\Delta_rG^\circ$ the
+[standard molar reaction Gibbs energy](molar-reaction-gibbs-energy-2.md)
 and $Q_{\mathrm{rxn}}$ the [reaction quotient](reaction-quotient-and-equilibrium-constant.md). In particular
 $\Delta_rG$ depends only on $T$ and the activities, not on $\phi'$. Without hypothesis 2 the identity fails
 in general; a galvanic cell is the case where ions sit at different potentials.
@@ -26,7 +27,8 @@ Undergraduate chemical thermodynamics (DeVoe's Eq. 11.8.8). It is the step from 
 ## Depends on
 
 - [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md)
-- [Molar reaction Gibbs energy and its standard value](molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](molar-reaction-gibbs-energy-2.md)
 - [Reaction quotient and thermodynamic equilibrium constant](reaction-quotient-and-equilibrium-constant.md)
 - [Balanced reaction for a composition matrix](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 

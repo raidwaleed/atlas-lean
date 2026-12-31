@@ -24,7 +24,7 @@ Undergraduate electrochemistry. Combined with the Nernst equation it gives the o
 ## Proof depends on
 
 - [Standard cell potential and the equilibrium constant](standard-cell-potential-and-equilibrium-constant.md)
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy-2.md)
 
 ## Expansion
 
