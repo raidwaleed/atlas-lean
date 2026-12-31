@@ -29,7 +29,7 @@ The term $p(x,t)=X(x)\cos t$ alone has fixed ends and satisfies $p_{tt}=p_{xx}+\
 ## Depends on
 
 - [Reflected correction for the unit string](unit-string-reflection.md): the second term is the average of the two reflected samples of the negative initial profile.
-- [Fixed string under a spatially uniform cosine force](../uniform-harmonic-forcing/uniformly-driven-string.md): the drive and fixed ends have $F_0=\omega=L=a=1$. Only the particular response is used as a classical solution throughout the interior.
+- [Cosine particular response of a uniformly driven fixed string](../uniform-harmonic-forcing/cosine-particular-response.md): the drive and fixed ends have $F_0=\omega=L=a=1$. Only the particular response is used as a classical solution throughout the interior.
 - [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
