@@ -22,6 +22,8 @@ Mathematics Subject Classification (MSC2020): 55R15.
 - [Pullback of principal bundles and of their classes](pullback-of-principal-bundle-classes.md)
 - [Local charts of associated bundles](local-charts-of-associated-bundles.md)
 - [Morphisms of principal bundles are isomorphisms](principal-bundle-morphism.md)
+- [Extending principal bundle morphisms across a CW pair](principal-bundle-morphism-extension.md)
+- [Principal bundles over a CW cylinder](principal-bundle-cylinder.md)
 - [Homotopy invariance of principal bundle pullback](principal-bundle-homotopy.md)
 - [Homotopic maps give isomorphic complex bundle pullbacks](complex-bundle-homotopy.md)
 
