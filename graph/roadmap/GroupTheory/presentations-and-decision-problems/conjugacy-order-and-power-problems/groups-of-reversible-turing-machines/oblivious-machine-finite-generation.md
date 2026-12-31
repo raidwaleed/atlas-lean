@@ -13,11 +13,11 @@ The group of oblivious machines, the subgroup of reversible moving-head machines
 
 ## Proof depends on
 
-None.
+- [Oblivious machines are head translations composed with local permutations](oblivious-machines-as-translated-local-permutations.md), which reduces the result to finitely many local permutations whose conjugates by head translations generate all local permutations
 
 ## Expansion
 
-Separate the generators for translations and permutations of finitely many tape positions from the finite-window permutation result with an auxiliary symbol (Corollary 3.17). The state must be included in the finite permutation alphabet.
+The separation of the translations from the local permutations has a page, listed above. It remains to give a page for the finite-window permutation result with an auxiliary symbol, Corollary 3.17 of the source, p. 22 (not read; unverified), which provides the finitely many local permutations; the state must be included in the finite permutation alphabet.
 
 ## Sources
 

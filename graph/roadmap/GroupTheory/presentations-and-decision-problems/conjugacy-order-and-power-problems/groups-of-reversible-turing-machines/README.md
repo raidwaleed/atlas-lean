@@ -30,6 +30,7 @@ The group definitions also allow any additive abelian group of sites with decida
 - [The average movement of a reversible machine lies in the expected subgroup](average-movement-lies-in-the-expected-subgroup.md)
 - [The image of average movement for reversible machines](image-of-average-movement.md)
 - [Independent parities on finitely many periodic tape spaces](finite-state-periodic-parity.md)
+- [Oblivious machines are head translations composed with local permutations](oblivious-machines-as-translated-local-permutations.md)
 - [The group of oblivious Turing machines is finitely generated](oblivious-machine-finite-generation.md)
 - [Orbitwise shifts and controlled swaps generate the one-state group](one-state-finite-state-generators.md)
 - [Generators for reversible finite-state machines with several states](several-state-finite-state-generators.md)
