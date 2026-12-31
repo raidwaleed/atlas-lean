@@ -9,124 +9,176 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # NP membership for FIREFIGHTER on trees of maximum degree three
 
-Two tables certify the input. Vertex rows give ranks decreasing towards the root and lists
-covering the neighbours. Fire rows give the accumulated defences and the burning set.
-The verifier need not sort either table or check uniqueness. It checks consecutive indices
-by counting frames, so even on malformed input no loop runs up to an unchecked binary number.
+A certificate lists ranks for the vertices and the vertices to defend, in order. The verifier checks
+that the edge list is simple with exactly `n - 1` edges, that no vertex has more than three
+neighbours, and that each vertex other than the root has a neighbour of smaller rank. The ranks make
+the graph connected, and the edge count then makes it a tree.
 
-Connectivity forces at least `n - 1` distinct edges. Requiring exactly `n - 1` input edges
-therefore checks both acyclicity and the absence of duplicates. It also bounds `n` by one
-more than the input length. The fire reaches a stable state within `n` rounds, so the two
-tables together admit a cubic bound in the input length.
+The verifier also runs the fire on the listed defences, skipping every entry that is already burning
+or is not a vertex. If the edge count is right and the root is a vertex, every list of numbers
+therefore runs like some legal strategy. No loop runs up to an unchecked binary number: the vertices
+are counted by the edge list.
+
+A legal strategy after which the fire can no longer spread has a prefix with these properties and at
+most `n` defences, since otherwise a further vertex would burn in each of the first `n` rounds.
+Hence a well-formed and feasible instance has an accepted certificate whose encoded length is at
+most quadratic in the length of the encoded instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTree
 
 open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_le_self)
-open DecodedInputTests
 
-/-! ### The certificate relation -/
+/-! ### The certificate check -/
 
-/-- A vertex row `(v, depth, unary v, neighbours)` or a fire row
-`(time, last defence, defences so far, burning vertices)`. -/
-private abbrev Row := ℕ × ℕ × List ℕ × List ℕ
-private abbrev Table := List Row
-private abbrev Cert := Table × Table
+/-- The ranks of the vertices `0, 1, …`, and the vertices to defend in order. -/
+private abbrev Cert := List ℕ × List ℕ
 
-private def Linked (i : FirefighterInstance) (u v : ℕ) : Prop :=
-  u ≠ v ∧ ∃ e ∈ i.2.1, e.1 = u ∧ e.2 = v ∨ e.1 = v ∧ e.2 = u
+private abbrev Linked (i : FirefighterInstance) (u v : ℕ) : Prop :=
+  u ≠ v ∧ ((u, v) ∈ i.2.1 ∨ (v, u) ∈ i.2.1)
 
-private def Edges (i : FirefighterInstance) : Prop :=
-  ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧
-    ¬ ∃ f ∈ i.2.1, f.1 = e.2 ∧ f.2 = e.1
+-- One number more than there are edges, so that no loop runs up to an unchecked binary number.
+private def verts (i : FirefighterInstance) : List ℕ := List.range ((0, 0) :: i.2.1).length
 
-private def Covers (n : ℕ) (V : Table) : Prop :=
-  (∃ v ∈ V, v.2.2.1.length + 1 = n) ∧
-    ∀ v ∈ V, v.1 < n ∧ v.2.2.1.length = v.1 ∧
-      (v.1 = 0 ∨ ∃ u ∈ V, u.2.2.1.length + 1 = v.1)
+/-- One round from the burning vertices `s.1` and the undefended vertices `s.2`: defend `a`, then
+let the fire spread. If `a` is burning or is not in `verts i`, nothing changes. -/
+private def step (i : FirefighterInstance) (s : List ℕ × List ℕ) (a : ℕ) : List ℕ × List ℕ :=
+  if a ∈ s.1 then s else if a ∈ verts i then
+    ((verts i).filter fun v => v ∈ s.1 ∨ (v ∈ s.2 ∧ v ≠ a) ∧ ∃ u ∈ verts i, u ∈ s.1 ∧ Linked i u v,
+      s.2.filter fun v => v ≠ a)
+  else s
 
-private def TreeRows (i : FirefighterInstance) (V : Table) : Prop :=
-  ∀ v ∈ V, (v.1 = i.2.2.1 ∨ ∃ u ∈ V, u.2.1 < v.2.1 ∧ Linked i u.1 v.1) ∧
-    v.2.2.2.length ≤ 3 ∧ ∀ u ∈ V, Linked i v.1 u.1 → u.1 ∈ v.2.2.2
+/-- The burning and the undefended vertices after the defences `d`, starting from the root. -/
+private def run (i : FirefighterInstance) (d : List ℕ) : List ℕ × List ℕ :=
+  d.foldl (step i) ((verts i).filter fun v => v = i.2.2.1, verts i)
 
-private def Initial (i : FirefighterInstance) (V : Table) (q : Row) : Prop :=
-  q.1 = 0 ∧ ∀ v ∈ V, v.1 ∈ q.2.2.2 ↔ v.1 = i.2.2.1
+/-- The edge list is simple with `n - 1` edges, the root is a vertex, and `0 < k`. Each vertex has
+at most three neighbours and is the root or has a neighbour of smaller rank, where a missing rank
+counts as `0`. -/
+private abbrev TreeCheck (i : FirefighterInstance) (rank : List ℕ) : Prop :=
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    i.2.1.length + 1 = i.1 ∧ i.2.2.1 < i.1 ∧ 0 < i.2.2.2 ∧ ∀ v ∈ verts i,
+      ((verts i).filter fun u => Linked i v u).length ≤ 3 ∧
+        (v = i.2.2.1 ∨ ∃ u ∈ verts i, rank.getD u 0 < rank.getD v 0 ∧ Linked i u v)
 
-private def Step (i : FirefighterInstance) (V : Table) (p q : Row) : Prop :=
-  p.2.2.1.length + 1 = q.1 ∧ q.2.1 < i.1 ∧ q.2.1 ∉ p.2.2.2 ∧
-    ∀ v ∈ V, (v.1 ∈ q.2.2.1 ↔ v.1 ∈ p.2.2.1 ∨ v.1 = q.2.1) ∧
-      (v.1 ∈ q.2.2.2 ↔ v.1 ∈ p.2.2.2 ∨
-        (v.1 ∉ q.2.2.1 ∧ ∃ u ∈ V, u.1 ∈ p.2.2.2 ∧ Linked i u.1 v.1))
+/-- In `verts i`, with `s.1` burning and `s.2` undefended, at most `k` vertices burn and every
+neighbour of a burning vertex is burning or defended. -/
+private abbrev FireCheck (i : FirefighterInstance) (s : List ℕ × List ℕ) : Prop :=
+  ((verts i).filter fun v => v ∈ s.1).length ≤ i.2.2.2 ∧
+    ∀ u ∈ verts i, ∀ v ∈ verts i, u ∈ s.1 → Linked i u v → v ∈ s.1 ∨ v ∉ s.2
 
-private def Finished (i : FirefighterInstance) (V : Table) (q : Row) : Prop :=
-  q.2.2.2.length ≤ i.2.2.2 ∧ ∀ u ∈ V, ∀ v ∈ V, u.1 ∈ q.2.2.2 → Linked i u.1 v.1 →
-    v.1 ∈ q.2.2.2 ∨ v.1 ∈ q.2.2.1
+private def check (i : FirefighterInstance) (c : Cert) : Bool :=
+  decide (TreeCheck i c.1) && decide (FireCheck i (run i c.2))
 
-private def Accepts (i : FirefighterInstance) (V R : Table) : Prop :=
-  i.2.2.1 < i.1 ∧ 0 < i.2.2.2 ∧ Edges i ∧ i.2.1.length + 1 = i.1 ∧
-    Covers i.1 V ∧ TreeRows i V ∧
-    (∀ q ∈ R, q.2.2.1.length = q.1 ∧ (Initial i V q ∨ ∃ p ∈ R, Step i V p q)) ∧
-    ∃ q ∈ R, Finished i V q
+/-! ### Polynomial time -/
 
-private theorem test_accepts : Checks (fun z : FirefighterInstance × Cert =>
-    Accepts z.1 z.2.1 z.2.2) := by
-  unfold Accepts Edges Covers TreeRows Initial Step Finished Linked Ne
-  simp only [iff_iff_implies_and_implies]
-  repeat' first
-    | apply Checks.and | apply Checks.or | apply Checks.not | apply Checks.imp
-    | apply Checks.all | apply Checks.any | apply Checks.lengthEq | apply Checks.lengthLe
-    | apply Checks.mem | apply Checks.eq | apply Checks.lt
-    | exact Reads.self | apply Reads.fst | apply Reads.snd | apply Reads.const
-    | apply Decoded.Readable.add | apply Decoded.Readable.len
+private noncomputable def bound : Polynomial ℕ :=
+  3 * ((Polynomial.X + 1) * (2 * (Polynomial.X + 1) + 1)) + 1
+
+private theorem edges_le (i : FirefighterInstance) : i.2.1.length ≤ (bitEncode i).length :=
+  (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+
+/-- If `n ≤ m + 1`, a pair of lists, each of at most `n` numbers below `n`, has an encoding of
+length at most `bound.eval m`. -/
+private theorem encode_le {s : List ℕ × List ℕ} {n m : ℕ} (hn : n ≤ m + 1)
+    (h₁ : s.1.length ≤ n ∧ ∀ a ∈ s.1, a < n) (h₂ : s.2.length ≤ n ∧ ∀ a ∈ s.2, a < n) :
+    (bitEncode s).length ≤ bound.eval m := by
+  have b₁ := bounded_nat_list_encode_length_le s.1 n h₁.1 h₁.2
+  have b₂ := bounded_nat_list_encode_length_le s.2 n h₂.1 h₂.2
+  have hm : n * (2 * n + 1) ≤ (m + 1) * (2 * (m + 1) + 1) := by gcongr
+  rw [PolyRaw.length_encode_prod]
+  simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_one, Polynomial.eval_ofNat]
+  omega
+
+private theorem run_sublist (i : FirefighterInstance) (d : List ℕ) :
+    (run i d).1.Sublist (verts i) ∧ (run i d).2.Sublist (verts i) := by
+  refine List.foldlRecOn (motive := fun s : List ℕ × List ℕ => s.1.Sublist (verts i) ∧
+    s.2.Sublist (verts i)) d (step i) ⟨List.filter_sublist, .refl _⟩ fun s hs a _ => ?_
+  unfold step
+  split_ifs
+  exacts [hs, ⟨List.filter_sublist, List.filter_sublist.trans hs.2⟩, hs]
+
+attribute [local fun_prop] PolyRaw.le
+
+@[local fun_prop]
+private theorem polyRaw_verts {α : Type} [BitstringEncoding α] {f : α → FirefighterInstance}
+    (hf : PolyRaw f) : PolyRaw fun a => verts (f a) :=
+  PolyRaw.range_length_comp (l := fun a => (0, 0) :: (f a).2.1) (by fun_prop)
+
+@[local fun_prop]
+private theorem polyRaw_run {α : Type} [BitstringEncoding α] {f : α → FirefighterInstance}
+    {g : α → List ℕ} (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw fun a => run (f a) (g a) := by
+  suffices h : PolyRaw fun z : FirefighterInstance × List ℕ => run z.1 z.2 from
+    PolyRaw.comp (f := fun a => (f a, g a)) (PolyRaw.pair hf hg) h
+  refine PolyRaw.foldl_ctx (f := fun q : (FirefighterInstance × List ℕ) × (List ℕ × List ℕ) × ℕ =>
+    step q.1.1 q.2.1 q.2.2) (c := fun z => ((verts z.1).filter fun v => v = z.1.2.2.1, verts z.1))
+    (l := Prod.snd) (by fun_prop) PolyRaw.snd ?_ bound fun z j => ?_
+  · simp only [step, ne_eq, Bool.decide_and, Bool.decide_or, decide_not, List.decide_exists_mem]
+    fun_prop
+  · have h := run_sublist z.1 (z.2.take j)
+    have small {l : List ℕ} (hl : l.Sublist (verts z.1)) :
+        l.length ≤ z.1.2.1.length + 1 ∧ ∀ a ∈ l, a < z.1.2.1.length + 1 :=
+      ⟨by simpa [verts] using hl.length_le, fun a ha => by simpa [verts] using hl.subset ha⟩
+    exact encode_le (Nat.succ_le_succ ((edges_le z.1).trans (PolyRaw.length_encode_fst_le z)))
+      (small h.1) (small h.2)
+
+private theorem polyRaw_check :
+    PolyRaw fun z : FirefighterInstance × Cert => check z.1 z.2 := by
+  simp only [check, TreeCheck, FireCheck, ne_eq, ← List.dedup_eq_self,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or, decide_not]
+  simp only [Decidable.imp_iff_not_or, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
 
 /-! ### Checking the tree -/
 
-variable {i : FirefighterInstance} {V R : Table} {n : ℕ}
+variable {i : FirefighterInstance}
+
+private theorem verts_eq (hn : i.2.1.length + 1 = i.1) :
+    verts i = (List.finRange i.1).map Fin.val := by
+  simp [verts, hn]
+
+private theorem length_filter (hn : i.2.1.length + 1 = i.1) (p : ℕ → Prop) [DecidablePred p] :
+    ((verts i).filter fun v => p v).length = (Finset.univ.filter fun v : Fin i.1 => p v).card := by
+  rw [verts_eq hn, List.filter_map, List.length_map]
+  rfl
 
 private theorem linked_iff (u v : Fin i.1) : Linked i u v ↔ (Graph i).Adj u v := by
   simp only [Linked, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj,
     ne_eq, Fin.val_inj]
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro ⟨e, he, h | h⟩
-    · exact .inl ((show e = (u.val, v.val) from Prod.ext h.1 h.2) ▸ he)
-    · exact .inr ((show e = (v.val, u.val) from Prod.ext h.1 h.2) ▸ he)
-  · rintro (h | h)
-    · exact ⟨_, h, .inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, .inr ⟨rfl, rfl⟩⟩
 
-private theorem edges_iff : Edges i ↔ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧
-    e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1 := by
-  unfold Edges
-  refine forall_congr' fun e => forall_congr' fun _ => and_congr_right fun _ =>
-    and_congr_right fun _ => and_congr_right fun _ => not_congr ?_
-  exact ⟨fun ⟨f, hf, h, k⟩ => (show f = (e.2, e.1) from Prod.ext h k) ▸ hf,
-    fun h => ⟨_, h, rfl, rfl⟩⟩
+private theorem forall_verts (hn : i.2.1.length + 1 = i.1) {p : ℕ → Prop} :
+    (∀ v ∈ verts i, p v) ↔ ∀ v : Fin i.1, p v := by
+  simp [verts_eq hn, Fin.forall_iff]
 
-/-- The input rows, ignoring multiplicity, are in bijection with the unordered edges. -/
-private theorem edge_count (h : Edges i) : i.2.1.toFinset.card = Nat.card (Graph i).edgeSet := by
+private theorem exists_verts (hn : i.2.1.length + 1 = i.1) {p : ℕ → Prop} :
+    (∃ v ∈ verts i, p v) ↔ ∃ v : Fin i.1, p v := by
+  simp [verts_eq hn, Fin.exists_iff]
+
+/-- If the edge list has no repeated row, no loop, no row together with its reverse, and all ends
+below `n`, then the graph has as many edges as the list has rows. -/
+private theorem edge_count (hd : i.2.1.Nodup)
+    (he : ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) :
+    Nat.card (Graph i).edgeSet = i.2.1.length := by
   classical
-  have valid := edges_iff.mp h
-  have row (e : ℕ × ℕ) (he : e ∈ i.2.1.toFinset) := valid e (List.mem_toFinset.mp he)
-  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-  refine Finset.card_bij (fun e he => s((⟨e.1, (row e he).1⟩ : Fin i.1),
-    (⟨e.2, (row e he).2.1⟩ : Fin i.1))) ?_ ?_ ?_
+  have row (e : ℕ × ℕ) (h : e ∈ i.2.1.toFinset) := he e (List.mem_toFinset.mp h)
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, ← List.toFinset_card_of_nodup hd]
+  refine (Finset.card_bij (fun e he => s((⟨e.1, (row e he).1⟩ : Fin i.1),
+    (⟨e.2, (row e he).2.1⟩ : Fin i.1))) ?_ ?_ ?_).symm
   · intro e he
     rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, ← linked_iff]
-    exact ⟨(row e he).2.2.1, e, List.mem_toFinset.mp he, .inl ⟨rfl, rfl⟩⟩
+    exact ⟨(row e he).2.2.1, .inl (List.mem_toFinset.mp he)⟩
   · intro e he f hf hef
     simp only [Sym2.eq_iff, Fin.mk.injEq] at hef
     rcases hef with h | ⟨ha, hb⟩
@@ -138,91 +190,62 @@ private theorem edge_count (h : Edges i) : i.2.1.toFinset.card = Nat.card (Graph
     | _ u v =>
       intro he
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, ← linked_iff] at he
-      obtain ⟨-, f, hf, h | h⟩ := he
-      · exact ⟨f, List.mem_toFinset.mpr hf, Sym2.eq_iff.mpr (.inl ⟨Fin.ext h.1, Fin.ext h.2⟩)⟩
-      · exact ⟨f, List.mem_toFinset.mpr hf, Sym2.eq_iff.mpr (.inr ⟨Fin.ext h.1, Fin.ext h.2⟩)⟩
+      rcases he.2 with h | h
+      · exact ⟨_, List.mem_toFinset.mpr h, rfl⟩
+      · exact ⟨_, List.mem_toFinset.mpr h, Sym2.eq_swap⟩
 
-private theorem Covers.get (h : Covers n V) (a : Fin n) : ∃ v ∈ V, v.1 = a.val := by
-  obtain ⟨⟨b, hb, ht⟩, hv⟩ := h
-  rw [(hv b hb).2.1] at ht
-  refine Nat.decreasingInduction' (motive := fun k => ∃ v ∈ V, v.1 = k)
-    ?_ (show a.val ≤ b.1 by omega) ⟨b, hb, rfl⟩
-  rintro k _ _ ⟨v, hmem, heq⟩
-  rcases (hv v hmem).2.2 with h0 | ⟨u, hu, hlen⟩
-  · omega
-  · rw [(hv u hu).2.1] at hlen
-    exact ⟨u, hu, by omega⟩
-
-private noncomputable def labels (s : Finset (Fin n)) := s.toList.map Fin.val
-
-private theorem mem_labels {s : Finset (Fin n)} {v : Fin n} : v.val ∈ labels s ↔ v ∈ s := by
-  simp [labels, Fin.val_inj]
-
-private theorem length_labels (s : Finset (Fin n)) : (labels s).length = s.card := by
-  simp [labels]
-
-private theorem card_bound {s : Finset (Fin n)} {l : List ℕ} (h : ∀ v ∈ s, v.val ∈ l) :
-    s.card ≤ l.length :=
-  (Finset.card_le_card_of_injOn Fin.val (t := l.toFinset)
-    (fun v hv => List.mem_toFinset.mpr (h v hv)) Fin.val_injective.injOn).trans
-      l.toFinset_card_le
-
-private theorem tree_sound (hr : i.2.2.1 < i.1) (hk : 0 < i.2.2.2) (he : Edges i)
-    (hl : i.2.1.length + 1 = i.1) (hv : Covers i.1 V) (ht : TreeRows i V) : WellFormed i := by
+private theorem length_neighbors (hn : i.2.1.length + 1 = i.1) (v : Fin i.1)
+    [Fintype ((Graph i).neighborSet v)] :
+    ((verts i).filter fun u => Linked i v u).length = (Graph i).degree v := by
   classical
-  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
-  let vertex := fun v (h : v ∈ V) => (⟨v.1, (hv.2 v h).1⟩ : Fin i.1)
-  have reach : ∀ d, ∀ v (h : v ∈ V), v.2.1 = d → (Graph i).Reachable r (vertex v h) := by
-    intro d
-    induction d using Nat.strong_induction_on with
-    | ind d ih =>
-      rintro v h rfl
-      rcases (ht v h).1 with eq | ⟨u, hu, hd, ha⟩
-      · rw [show vertex v h = r from Fin.ext eq]
-      · exact (ih _ hd u hu rfl).trans ((linked_iff (vertex u hu) (vertex v h)).mp ha).reachable
-  have reaches (a : Fin i.1) : (Graph i).Reachable r a := by
-    obtain ⟨v, h, hv⟩ := hv.get a
-    rw [← show vertex v h = a from Fin.ext hv]
-    exact reach _ v h rfl
-  have : Nonempty (Fin i.1) := ⟨r⟩
-  have conn : (Graph i).Connected := ⟨fun u v => (reaches u).symm.trans (reaches v)⟩
-  have lo := conn.card_vert_le_card_edgeSet_add_one
-  rw [Nat.card_fin, ← edge_count he] at lo
-  have hi := i.2.1.toFinset_card_le
-  refine ⟨⟨?_, edges_iff.mp he⟩, SimpleGraph.isTree_iff_connected_and_card.mpr ⟨conn, ?_⟩,
-    ?_, hr, hk⟩
-  · exact (Multiset.toFinset_card_eq_card_iff_nodup (m := (i.2.1 : Multiset (ℕ × ℕ)))).mp
-      (show i.2.1.toFinset.card = i.2.1.length by omega)
-  · rw [Nat.card_fin, ← edge_count he]
-    omega
-  · intro a
-    obtain ⟨v, h, eq⟩ := hv.get a
-    rw [← SimpleGraph.card_neighborFinset_eq_degree]
-    refine le_trans (card_bound (l := v.2.2.2) ?_) (ht v h).2.1
-    intro b hb
-    obtain ⟨u, hu, eu⟩ := hv.get b
-    rw [← eu]
-    apply (ht v h).2.2 u hu
-    rw [eq, eu, linked_iff, ← SimpleGraph.mem_neighborFinset]
-    exact hb
+  rw [length_filter hn, ← SimpleGraph.card_neighborFinset_eq_degree]
+  exact congrArg _ (Finset.ext fun u => by simp [linked_iff])
 
-/-! ### Short strategies and their traces -/
+private theorem tree_sound {rank : List ℕ} (h : TreeCheck i rank) : WellFormed i := by
+  classical
+  obtain ⟨he, hn, hr, hk, hv⟩ := h
+  simp only [forall_verts hn, exists_verts hn, linked_iff] at hv
+  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
+  have reach (v : Fin i.1) : (Graph i).Reachable r v := by
+    induction v using WellFounded.induction (measure fun v : Fin i.1 => rank.getD v 0).wf with
+    | h v ih =>
+      rcases (hv v).2 with h | ⟨u, hu, ha⟩
+      · rw [show v = r from Fin.ext h]
+      · exact (ih u hu).trans ha.reachable
+  have : Nonempty (Fin i.1) := ⟨r⟩
+  refine ⟨he, SimpleGraph.isTree_iff_connected_and_card.mpr
+    ⟨⟨fun u v => (reach u).symm.trans (reach v)⟩, ?_⟩, fun v => ?_, hr, hk⟩
+  · rw [Nat.card_fin, edge_count he.1 he.2, hn]
+  · rw [← length_neighbors hn]
+    exact (hv v).1
+
+private theorem tree_complete (h : WellFormed i) : ∃ rank : List ℕ,
+    (rank.length ≤ i.1 ∧ ∀ a ∈ rank, a < i.1) ∧ TreeCheck i rank := by
+  classical
+  obtain ⟨he, ht, hdeg, hr, hk⟩ := h
+  have hn := (SimpleGraph.isTree_iff_connected_and_card.mp ht).2
+  rw [Nat.card_fin, edge_count he.1 he.2] at hn
+  refine ⟨List.ofFn fun v => (Graph i).dist ⟨i.2.2.1, hr⟩ v, ⟨by simp, ?_⟩, he, hn, hr, hk, ?_⟩
+  · simp only [List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff]
+    intro v
+    obtain ⟨p, hp⟩ := ht.connected.exists_walk_length_eq_dist ⟨i.2.2.1, hr⟩ v
+    simpa [hp] using (p.isPath_of_length_eq_dist hp).length_lt
+  · simp only [forall_verts hn, exists_verts hn, linked_iff]
+    refine fun v => ⟨by rw [length_neighbors hn]; exact hdeg v, or_iff_not_imp_left.mpr fun h => ?_⟩
+    obtain ⟨p, hp, hd⟩ := SimpleGraph.exists_parent ht.connected
+      (show v ≠ ⟨i.2.2.1, hr⟩ from fun e => h (congrArg Fin.val e))
+    exact ⟨p, by simpa using Nat.lt_of_succ_le hd.le, hp.symm⟩
+
+/-! ### Strategies -/
 
 section Fire
-variable {G : SimpleGraph (Fin n)} {r : Fin n} {d e : List (Fin n)}
+variable {n : ℕ} {G : SimpleGraph (Fin n)} {r : Fin n} {d e : List (Fin n)}
 
 private def Legal (G : SimpleGraph (Fin n)) (r : Fin n) (d : List (Fin n)) : Prop :=
   ∀ t (h : t < d.length), ¬ Burning G r d t d[t]
 
-private def Stable (G : SimpleGraph (Fin n)) (r : Fin n) (d : List (Fin n)) (t : ℕ) : Prop :=
-  ∀ u v, Burning G r d t u → G.Adj u v → Burning G r d t v ∨ v ∈ d.take t
-
-open Classical in
-private noncomputable def fires (G : SimpleGraph (Fin n)) (r : Fin n) (d : List (Fin n))
-    (t : ℕ) : Finset (Fin n) := Finset.univ.filter (Burning G r d t)
-
-private theorem mem_fires {t : ℕ} {v : Fin n} : v ∈ fires G r d t ↔ Burning G r d t v := by
-  simp [fires]
+private def Stable (G : SimpleGraph (Fin n)) (r : Fin n) (d : List (Fin n)) : Prop :=
+  ∀ u v, Burning G r d d.length u → G.Adj u v → Burning G r d d.length v ∨ v ∈ d
 
 private theorem burn_congr {t : ℕ} (h : d.take t = e.take t) (v : Fin n) :
     Burning G r d t v ↔ Burning G r e t v := by
@@ -233,279 +256,156 @@ private theorem burn_congr {t : ℕ} (h : d.take t = e.take t) (v : Fin n) :
       simpa [List.take_take] using congrArg (List.take t) h
     simp only [Burning, h, ih ht]
 
-private theorem Legal.snoc (hd : Legal G r d) {a : Fin n} (h : ¬ Burning G r d d.length a) :
-    Legal G r (d ++ [a]) := by
-  intro t ht
-  rw [List.length_append, List.length_singleton] at ht
-  rw [burn_congr (List.take_append_of_le_length (l₁ := d) (l₂ := [a]) (i := t) (by omega))]
-  rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ ht) with hl | rfl
-  · rw [List.getElem_append_left hl]
-    exact hd _ hl
-  · simpa using h
+private theorem legal_snoc {a : Fin n} :
+    Legal G r (d ++ [a]) ↔ Legal G r d ∧ ¬ Burning G r d d.length a := by
+  have pre {t : ℕ} (h : t ≤ d.length) (v : Fin n) :
+      Burning G r (d ++ [a]) t v ↔ Burning G r d t v :=
+    burn_congr (List.take_append_of_le_length h) v
+  simp only [Legal, List.length_append, List.length_singleton, Nat.lt_succ_iff_lt_or_eq]
+  refine ⟨fun h => ⟨fun t ht => ?_, ?_⟩, fun h t ht => ?_⟩
+  · simpa [pre ht.le, ht] using h t (.inl ht)
+  · simpa [pre le_rfl] using h _ (.inr rfl)
+  · rcases ht with ht | rfl
+    · simpa [pre ht.le, ht] using h.1 t ht
+    · simpa [pre le_rfl] using h.2
 
-/-- When two consecutive burning sets agree, the *later* prefix is stable, since
-its defences already blocked the spread. Otherwise the cardinality strictly increases. -/
-private theorem short_prefix (hs : Stable G r d d.length) :
-    ∃ t, t ≤ d.length ∧ t ≤ n ∧ Stable G r d t := by
-  by_cases h : d.length ≤ n
-  · exact ⟨_, le_rfl, h, hs⟩
-  by_contra! hnone
-  have grow (t : ℕ) (ht : t < n) : fires G r d t ⊂ fires G r d (t + 1) := by
-    refine ⟨fun v hv => mem_fires.mpr (by rw [Burning]; exact .inl (mem_fires.mp hv)), ?_⟩
-    intro sub
-    apply hnone (t + 1) (by omega) ht
-    intro u v hu ha
-    by_cases hd : v ∈ d.take (t + 1)
-    · exact .inr hd
-    · left
-      rw [Burning]
-      exact .inr ⟨hd, u, mem_fires.mp (sub (mem_fires.mpr hu)), ha⟩
-  have bound (t : ℕ) (ht : t ≤ n) : t < (fires G r d t).card := by
+/-- For a legal and stable strategy there is a legal and stable one of at most `n` defences that
+burns no other vertices. -/
+private theorem exists_short (hl : Legal G r d) (hs : Stable G r d) : ∃ e : List (Fin n),
+    e.length ≤ n ∧ Legal G r e ∧ Stable G r e ∧
+      ∀ v, Burning G r e e.length v → Burning G r d d.length v := by
+  classical
+  by_cases hd : d.length ≤ n
+  · exact ⟨d, hd, hl, hs, fun _ h => h⟩
+  have mono {s t : ℕ} (h : s ≤ t) (v : Fin n) (hv : Burning G r d s v) : Burning G r d t v := by
+    induction t, h using Nat.le_induction with
+    | base => exact hv
+    | succ t _ ih => exact .inl ih
+  -- Otherwise no prefix of at most `n` defences is stable, so each of the first `n` rounds burns a
+  -- new vertex.
+  by_contra! hno
+  have grow (t : ℕ) (ht : t < n) : ∃ v, Burning G r d (t + 1) v ∧ ¬ Burning G r d t v := by
+    have len : (d.take (t + 1)).length = t + 1 := by simp; omega
+    have take {s : ℕ} (h : s ≤ t + 1) (v : Fin n) :
+        Burning G r (d.take (t + 1)) s v ↔ Burning G r d s v :=
+      burn_congr (by rw [List.take_take, min_eq_left h]) v
+    by_contra! same
+    obtain ⟨v, hv, hv'⟩ := hno (d.take (t + 1)) (by omega)
+      (fun s hs => by
+        rw [take (by omega), List.getElem_take]
+        exact hl s (by omega))
+      (fun u v hu ha => by
+        rw [len, take le_rfl] at hu ⊢
+        by_cases hd : v ∈ d.take (t + 1)
+        · exact .inr hd
+        · exact .inl (.inr ⟨hd, u, same u hu, ha⟩))
+    rw [len, take le_rfl] at hv
+    exact hv' (mono (by omega) v hv)
+  have large (t : ℕ) (ht : t ≤ n) : t < (Finset.univ.filter (Burning G r d t)).card := by
     induction t with
-    | zero => exact Finset.card_pos.mpr ⟨r, mem_fires.mpr (by simp [Burning])⟩
-    | succ t ih => exact lt_of_le_of_lt (ih (by omega)) (Finset.card_lt_card (grow t ht))
-  exact (bound n le_rfl).not_ge (by simpa using (fires G r d n).card_le_univ)
+    | zero => exact Finset.card_pos.mpr ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, rfl⟩⟩
+    | succ t ih =>
+      obtain ⟨v, hv, hv'⟩ := grow t ht
+      refine lt_of_le_of_lt (ih (by omega)) (Finset.card_lt_card ⟨fun u hu => ?_, fun h => hv' ?_⟩)
+      · simpa using mono t.le_succ u (by simpa using hu)
+      · simpa using h (Finset.mem_filter.mpr ⟨Finset.mem_univ v, hv⟩)
+  exact (large n le_rfl).not_ge ((Finset.card_le_univ _).trans_eq (Fintype.card_fin n))
 
 end Fire
 
-private def Tracks (i : FirefighterInstance) (r : Fin i.1) (d : List (Fin i.1)) (q : Row) : Prop :=
-  ∀ v : Fin i.1, (v.val ∈ q.2.2.1 ↔ v ∈ d) ∧
-    (v.val ∈ q.2.2.2 ↔ Burning (Graph i) r d d.length v)
+/-! ### Running a strategy -/
 
-/-- Follow the predecessor chain backwards from any row, then append its defences on
-return. Other rows at the same times need not describe the same strategy. -/
-private theorem rows_sound (hr : i.2.2.1 < i.1) (hv : Covers i.1 V)
-    (rows : ∀ q ∈ R, q.2.2.1.length = q.1 ∧ (Initial i V q ∨ ∃ p ∈ R, Step i V p q))
-    (q : Row) (hq : q ∈ R) :
-    ∃ d, Legal (Graph i) ⟨i.2.2.1, hr⟩ d ∧ Tracks i ⟨i.2.2.1, hr⟩ d q := by
-  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
-  induction q using WellFounded.induction (measure (fun q : Row => q.1)).wf with
-  | h q ih =>
-    obtain ⟨hl, init | ⟨p, hp, hlen, ha, hsafe, hstep⟩⟩ := rows q hq
-    · refine ⟨[], by simp [Legal], fun v => ?_⟩
-      obtain ⟨u, hu, heq⟩ := hv.get v
-      have h := init.2 u hu
-      rw [heq] at h
-      have hempty := List.length_eq_zero_iff.mp (hl.trans init.1)
-      simp only [hempty, List.not_mem_nil, List.length_nil, Burning, h, Fin.ext_iff, and_self]
-    · let a : Fin i.1 := ⟨q.2.1, ha⟩
-      obtain ⟨d, hd, ht⟩ := ih p (show p.1 < q.1 by rw [← (rows p hp).1, ← hlen]; omega) hp
-      refine ⟨d ++ [a], hd.snoc (mt (ht a).2.mpr hsafe), fun v => ?_⟩
-      obtain ⟨w, hw, heq⟩ := hv.get v
-      have step := hstep w hw
-      rw [heq] at step
-      have saved : v.val ∈ q.2.2.1 ↔ v ∈ d ++ [a] := by
-        rw [step.1, (ht v).1, List.mem_append, List.mem_singleton, Fin.ext_iff (a := v) (b := a)]
-      refine ⟨saved, ?_⟩
-      have prev (u : Fin i.1) : Burning (Graph i) r (d ++ [a]) d.length u ↔
-          Burning (Graph i) r d d.length u := burn_congr (List.take_append_of_le_length le_rfl) u
-      have both : (d ++ [a]).take (d.length + 1) = d ++ [a] := List.take_of_length_le (by simp)
-      change _ ↔ Burning (Graph i) r (d ++ [a]) _ v
-      simp only [List.length_append, List.length_singleton, Burning, prev, both, step.2, saved,
-        (ht v).2]
-      apply or_congr_right
-      apply and_congr_right
-      intro _
-      constructor
-      · rintro ⟨u, hu, hb, adj⟩
-        let b : Fin i.1 := ⟨u.1, (hv.2 u hu).1⟩
-        exact ⟨b, (ht b).2.mp hb, (linked_iff b v).mp adj⟩
-      · rintro ⟨b, hb, adj⟩
-        obtain ⟨u, hu, eu⟩ := hv.get b
-        exact ⟨u, hu, eu.symm ▸ (ht b).2.mpr hb, eu.symm ▸ (linked_iff b v).mpr adj⟩
+/-- A vertex is in `s.1` if and only if it burns after the whole of `d`, and in `s.2` if and only if
+`d` does not defend it. -/
+private def Tracks (i : FirefighterInstance) (r : Fin i.1) (d : List (Fin i.1))
+    (s : List ℕ × List ℕ) : Prop :=
+  ∀ v : Fin i.1, (v.val ∈ s.1 ↔ Burning (Graph i) r d d.length v) ∧ (v.val ∈ s.2 ↔ v ∉ d)
 
-private theorem sound (h : Accepts i V R) : WellFormed i ∧ FirefighterFeasible i := by
+variable {r : Fin i.1} {d : List (Fin i.1)} {s : List ℕ × List ℕ}
+
+private theorem tracks_nil (hn : i.2.1.length + 1 = i.1) (hr : i.2.2.1 = r) :
+    Tracks i r [] (run i []) := by
+  intro v
+  simp [run, verts_eq hn, hr, Burning, Fin.val_inj]
+
+private theorem tracks_step (hn : i.2.1.length + 1 = i.1) (h : Tracks i r d s) {a : Fin i.1}
+    (ha : ¬ Burning (Graph i) r d d.length a) : Tracks i r (d ++ [a]) (step i s a) := by
+  intro v
+  have hm : a.val ∈ verts i := by simp [verts, hn]
+  have prev (u : Fin i.1) : Burning (Graph i) r (d ++ [a]) d.length u ↔
+      Burning (Graph i) r d d.length u := burn_congr (List.take_append_of_le_length le_rfl) u
+  have all : (d ++ [a]).take (d.length + 1) = d ++ [a] := List.take_of_length_le (by simp)
+  rw [step, ite_eq_right (mt (h a).1.mp ha), ite_eq_left hm]
+  simp only [List.length_append, List.length_singleton, Burning, prev, all, List.mem_filter,
+    decide_eq_true_eq, exists_verts hn, linked_iff, (h _).1, (h _).2, List.mem_append,
+    List.mem_singleton, not_or, ne_eq, Fin.val_inj]
+  exact ⟨and_iff_right (by simp [verts, hn]), trivial⟩
+
+/-- If the edge list has `n - 1` rows and the root is the vertex `r`, then every list of numbers
+runs like some legal strategy from `r`. -/
+private theorem run_sound (hn : i.2.1.length + 1 = i.1) (hr : i.2.2.1 = r) (l : List ℕ) :
+    ∃ d, Legal (Graph i) r d ∧ Tracks i r d (run i l) := by
+  induction l using List.reverseRecOn with
+  | nil => exact ⟨[], by simp [Legal], tracks_nil hn hr⟩
+  | append_singleton l a ih =>
+    obtain ⟨d, hd, ht⟩ := ih
+    rw [show run i (l ++ [a]) = step i (run i l) a by simp [run]]
+    by_cases ha : a ∈ (run i l).1
+    · exact ⟨d, hd, by rwa [step, ite_eq_left ha]⟩
+    by_cases hv : a ∈ verts i
+    · let b : Fin i.1 := ⟨a, by simpa [verts, hn] using hv⟩
+      have hb := mt (ht b).1.mpr ha
+      exact ⟨d ++ [b], legal_snoc.mpr ⟨hd, hb⟩, tracks_step hn ht hb⟩
+    · exact ⟨d, hd, by rwa [step, ite_eq_right ha, ite_eq_right hv]⟩
+
+private theorem run_complete (hn : i.2.1.length + 1 = i.1) (hr : i.2.2.1 = r)
+    (hd : Legal (Graph i) r d) : Tracks i r d (run i (d.map Fin.val)) := by
+  induction d using List.reverseRecOn with
+  | nil => exact tracks_nil hn hr
+  | append_singleton d a ih =>
+    obtain ⟨hd, ha⟩ := legal_snoc.mp hd
+    simpa [run] using tracks_step hn (ih hd) ha
+
+open Classical in
+private theorem fireCheck_iff (hn : i.2.1.length + 1 = i.1) (h : Tracks i r d s) :
+    FireCheck i s ↔ (Finset.univ.filter (Burning (Graph i) r d d.length)).card ≤ i.2.2.2 ∧
+      Stable (Graph i) r d := by
+  simp only [FireCheck, Stable, forall_verts hn, length_filter hn, linked_iff, (h _).1, (h _).2,
+    not_not]
+
+/-! ### Membership -/
+
+private theorem sound {c : Cert} (h : check i c = true) : WellFormed i ∧ FirefighterFeasible i := by
   classical
-  obtain ⟨hr, hk, he, hl, hv, ht, rows, q, hq, hb, stop⟩ := h
-  obtain ⟨d, hd, tr⟩ := rows_sound hr hv rows q hq
-  refine ⟨tree_sound hr hk he hl hv ht, hr, d, hd, ?_, ?_⟩
-  · intro u v hu adj
-    obtain ⟨x, hx, ex⟩ := hv.get u
-    obtain ⟨y, hy, ey⟩ := hv.get v
-    have hs := stop x hx y hy
-    rw [ex, ey, (tr u).2, linked_iff, (tr v).2, (tr v).1] at hs
-    exact hs hu adj
-  · exact (card_bound fun v h => (tr v).2.mpr (Finset.mem_filter.mp h).2).trans hb
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨d, hd, ht⟩ := run_sound h.1.2.1 (r := ⟨i.2.2.1, h.1.2.2.1⟩) rfl c.2
+  obtain ⟨hb, hs⟩ := (fireCheck_iff h.1.2.1 ht).mp h.2
+  exact ⟨tree_sound h.1, h.1.2.2.1, d, hd, hs, by convert hb⟩
 
-/-! ### Constructing both tables -/
-
-private def Small (n : ℕ) (T : Table) : Prop :=
-  T.length ≤ n + 1 ∧ ∀ q ∈ T, q.1 ≤ n ∧ q.2.1 ≤ n ∧
-    (q.2.2.1.length ≤ n ∧ ∀ a ∈ q.2.2.1, a < n) ∧
-    (q.2.2.2.length ≤ n ∧ ∀ a ∈ q.2.2.2, a < n)
-
-private theorem labels_small (s : Finset (Fin n)) :
-    (labels s).length ≤ n ∧ ∀ a ∈ labels s, a < n := by
-  refine ⟨by simpa [length_labels] using s.card_le_univ, ?_⟩
-  intro a ha
-  obtain ⟨v, _, rfl⟩ := List.mem_map.mp ha
-  exact v.isLt
-
-private theorem vertex_table (hr : i.2.2.1 < i.1) (hw : WellFormed i) :
-    ∃ V, Covers i.1 V ∧ TreeRows i V ∧ Small i.1 V := by
+private theorem complete (hw : WellFormed i) (hf : FirefighterFeasible i) : ∃ c : Cert,
+    check i c = true ∧ (bitEncode c).length ≤ bound.eval (bitEncode i).length := by
   classical
-  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
-  let row : Fin i.1 → Row := fun v =>
-    (v, (Graph i).dist r v, List.range v.val, labels ((Graph i).neighborFinset v))
-  have hm (v : Fin i.1) : row v ∈ List.ofFn row := List.mem_ofFn.mpr ⟨v, rfl⟩
-  refine ⟨List.ofFn row, ⟨?_, ?_⟩, ?_, ?_⟩
-  · refine ⟨_, hm ⟨i.1 - 1, by omega⟩, ?_⟩
-    simp only [row, List.length_range]
-    omega
-  · intro q hq
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hq
-    refine ⟨v.isLt, List.length_range, ?_⟩
-    by_cases h : v.val = 0
-    · exact .inl h
-    · refine .inr ⟨_, hm ⟨v.val - 1, by omega⟩, ?_⟩
-      simp only [row, List.length_range]
-      omega
-  · intro q hq
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hq
-    refine ⟨?_, ?_, ?_⟩
-    · by_cases h : v = r
-      · exact .inl (congrArg Fin.val h)
-      obtain ⟨p, hp, hd⟩ := SimpleGraph.exists_parent hw.2.1.connected h
-      exact .inr ⟨_, hm p, Nat.lt_of_succ_le hd.le, (linked_iff p v).mpr hp.symm⟩
-    · simpa only [row, length_labels, SimpleGraph.card_neighborFinset_eq_degree] using hw.2.2.1 v
-    · intro b hb
-      obtain ⟨u, rfl⟩ := List.mem_ofFn.mp hb
-      exact fun ha => mem_labels.mpr (((Graph i).mem_neighborFinset v u).mpr
-        ((linked_iff v u).mp ha))
-  · refine ⟨by simp, ?_⟩
-    intro q hq
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hq
-    obtain ⟨p, hp⟩ := hw.2.1.connected.exists_walk_length_eq_dist r v
-    have hd := (p.isPath_of_length_eq_dist hp).length_lt
-    rw [hp, Fintype.card_fin] at hd
-    exact ⟨v.isLt.le, hd.le, ⟨by simp [row],
-      fun _ h => (List.mem_range.mp h).trans v.isLt⟩, labels_small _⟩
-
-private noncomputable def snapshot (G : SimpleGraph (Fin n)) (r : Fin n) (d : List (Fin n))
-    (t : ℕ) : Row :=
-  (t, (d[t - 1]?.getD r).val, (d.take t).map Fin.val, labels (fires G r d t))
-
-private theorem fire_table (hr : i.2.2.1 < i.1) (hv : Covers i.1 V) (hf : FirefighterFeasible i) :
-    ∃ R, (∀ q ∈ R, q.2.2.1.length = q.1 ∧ (Initial i V q ∨ ∃ p ∈ R, Step i V p q)) ∧
-      (∃ q ∈ R, Finished i V q) ∧ Small i.1 R := by
-  classical
-  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
-  obtain ⟨_, d, legal, stop, budget⟩ := hf
-  have hs : Stable (Graph i) r d d.length := by simpa [Stable, r] using stop
-  obtain ⟨m, hm, hn, stable⟩ := short_prefix hs
-  let row := snapshot (Graph i) r d
-  let T := (List.range (m + 1)).map row
-  have member (t : ℕ) (ht : t ≤ m) : row t ∈ T :=
-    List.mem_map.mpr ⟨t, List.mem_range.mpr (Nat.lt_succ_of_le ht), rfl⟩
-  have burned (t : ℕ) (v : Fin i.1) : v.val ∈ (row t).2.2.2 ↔ Burning (Graph i) r d t v :=
-    mem_labels.trans mem_fires
-  have defended (t : ℕ) (v : Fin i.1) : v.val ∈ (row t).2.2.1 ↔ v ∈ d.take t := by
-    simp only [row, snapshot, List.mem_map, Fin.val_inj, exists_eq_right]
-  have len (t : ℕ) (ht : t ≤ m) : (row t).2.2.1.length = t := by
-    simp [row, snapshot, min_eq_left (ht.trans hm)]
-  let vertex := fun v (h : v ∈ V) => (⟨v.1, (hv.2 v h).1⟩ : Fin i.1)
-  refine ⟨T, ?_, ⟨_, member m le_rfl, ?_, ?_⟩, ?_⟩
-  · intro q hq
-    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hq
-    have htm : t ≤ m := Nat.le_of_lt_succ (List.mem_range.mp ht)
-    refine ⟨len t htm, ?_⟩
-    cases t with
-    | zero =>
-      refine .inl ⟨rfl, fun v h => ?_⟩
-      exact (burned 0 (vertex v h)).trans (by rw [Burning]; exact Fin.ext_iff)
-    | succ t =>
-      have htd : t < d.length := htm.trans hm
-      have last : (row (t + 1)).2.1 = d[t].val := by simp [row, snapshot, htd]
-      have ht' : t ≤ m := by omega
-      refine .inr ⟨_, member t ht', congrArg Nat.succ (len t ht'), ?_, ?_, ?_⟩
-      · rw [last]
-        exact d[t].isLt
-      · rw [last, burned]
-        exact legal t htd
-      intro v h
-      let a := vertex v h
-      change (a.val ∈ _ ↔ a.val ∈ _ ∨ a.val = _) ∧ (a.val ∈ _ ↔ a.val ∈ _ ∨
-        (a.val ∉ _ ∧ ∃ u ∈ V, u.1 ∈ _ ∧ Linked i u.1 a.val))
-      constructor
-      · rw [defended, defended, last, List.take_succ_eq_append_getElem htd, List.mem_append,
-          List.mem_singleton, Fin.val_inj]
-      · rw [burned, burned, defended, Burning]
-        apply or_congr_right
-        apply and_congr_right
-        intro _
-        constructor
-        · rintro ⟨b, hb, ha⟩
-          obtain ⟨u, hu, eu⟩ := hv.get b
-          refine ⟨u, hu, ?_⟩
-          rw [eu, burned, linked_iff]
-          exact ⟨hb, ha⟩
-        · rintro ⟨u, hu, hb, ha⟩
-          exact ⟨vertex u hu, (burned t _).mp hb, (linked_iff (vertex u hu) a).mp ha⟩
-  · have mono (t : ℕ) (ht : m ≤ t) : fires (Graph i) r d m ⊆ fires (Graph i) r d t := by
-      induction t, ht using Nat.le_induction with
-      | base => exact fun _ h => h
-      | succ t _ ih =>
-        exact fun _ h => mem_fires.mpr (by rw [Burning]; exact .inl (mem_fires.mp (ih h)))
-    exact (length_labels _).le.trans ((Finset.card_le_card (mono _ hm)).trans budget)
-  · intro u hu v hv'
-    exact fun hb ha => (stable (vertex u hu) (vertex v hv') ((burned m _).mp hb)
-      ((linked_iff (vertex u hu) (vertex v hv')).mp ha)).imp
-        (burned m (vertex v hv')).mpr (defended m (vertex v hv')).mpr
-  · refine ⟨by simpa [T] using hn, ?_⟩
-    intro q hq
-    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hq
-    have ht' : t ≤ m := Nat.le_of_lt_succ (List.mem_range.mp ht)
-    refine ⟨ht'.trans hn, (d[t - 1]?.getD r).isLt.le, ⟨(len t ht').le.trans (ht'.trans hn),
-      ?_⟩, labels_small _⟩
-    intro a ha
-    obtain ⟨v, _, rfl⟩ := List.mem_map.mp ha
-    exact v.isLt
-
-/-! ### Size on the actual encoding -/
-
-private theorem table_length (h : Small n V) : (bitEncode V).length ≤ 41 * (n + 1) ^ 3 := by
-  refine (Decoded.list_bound (a := 20 * (n + 1) ^ 2) h.1 ?_).trans ?_
-  · rintro ⟨a, b, l, k⟩ hq
-    obtain ⟨ha, hb, ⟨hl, hl'⟩, ⟨hk, hk'⟩⟩ := h.2 _ hq
-    have sa := (size_le_self a).trans ha
-    have sb := (size_le_self b).trans hb
-    have sl := bounded_nat_list_encode_length_le l n hl hl'
-    have sk := bounded_nat_list_encode_length_le k n hk hk'
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    nlinarith
-  · unfold Decoded.listSize
-    nlinarith
-
-private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : FirefighterFeasible i) : ∃ c : Cert, (bitEncode c).length ≤ 124 * (x.length + 2) ^ 3 ∧
-      Accepts i c.1 c.2 := by
-  have he := edges_iff.mpr hw.1.2
-  have hl := (SimpleGraph.isTree_iff_connected_and_card.mp hw.2.1).2
-  rw [Nat.card_fin, ← edge_count he, List.toFinset_card_of_nodup hw.1.1] at hl
-  have hr := hw.2.2.2.1
-  obtain ⟨V, hv, ht, sv⟩ := vertex_table hr hw
-  obtain ⟨R, rows, done, sr⟩ := fire_table hr hv hf
-  refine ⟨(V, R), ?_, hr, hw.2.2.2.2, he, hl, hv, ht, rows, done⟩
-  have bound : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  refine (Decoded.pair_bound (table_length sv) (table_length sr)).trans ?_
-  unfold Decoded.pairSize
-  have hpow := Nat.pow_le_pow_left (show i.1 + 1 ≤ x.length + 2 by omega) 3
-  have hpos : 0 < (x.length + 2) ^ 3 := by positivity
-  omega
+  obtain ⟨rank, hr', ht⟩ := tree_complete hw
+  obtain ⟨hr, d, hd, hs, hb⟩ := hf
+  obtain ⟨e, hen, he, hes, sub⟩ := exists_short hd hs
+  refine ⟨(rank, e.map Fin.val), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq]
+    refine ⟨ht, (fireCheck_iff ht.2.1 (run_complete ht.2.1 rfl he)).mpr ⟨?_, hes⟩⟩
+    exact (Finset.card_le_card (Finset.monotone_filter_right _ fun v _ => sub v)).trans
+      (by convert hb)
+  · exact encode_le (ht.2.1 ▸ Nat.succ_le_succ (edges_le i)) hr' ⟨by simpa using hen, by simp⟩
 
 /-- **FIREFIGHTER on trees of maximum degree three belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem firefighterMaxDegreeThreeTree_mem_NP :
     firefighterMaxDegreeThreeTreeDec ∈ Cslib.Complexity.NP := by
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ FirefighterFeasible i)
-    (check := fun i (c : Cert) => Accepts i c.1 c.2) ?input ?cert
-    (Polynomial.C 124 * (Polynomial.X + 2) ^ 3) (fun x => ?_) test_accepts
-    (fun _ _ h => sound h) (fun x i hx hg => ?_)
-  case input | cert =>
-    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
-  · cases hx : bitDecode (α := FirefighterInstance) x <;>
-      simp [firefighterMaxDegreeThreeTreeDec, hx]
-  · obtain ⟨c, hc, ha⟩ := complete hx hg.1 hg.2
-    exact ⟨c, ha, by simpa using hc⟩
+  refine mem_NP_of_polyRaw (α := FirefighterInstance) (β := Cert) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed i ∧ FirefighterFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ h => sound h) bound fun i h => complete h.1 h.2
+  iterate 2
+    · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases h : bitDecode (α := FirefighterInstance) x <;>
+      simp [firefighterMaxDegreeThreeTreeDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTree
