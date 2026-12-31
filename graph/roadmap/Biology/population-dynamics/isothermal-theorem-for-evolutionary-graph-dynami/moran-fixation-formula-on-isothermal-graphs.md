@@ -22,7 +22,7 @@ None.
 
 ## Expansion
 
-A good expansion writes the absorption equation at $S$ as a comparison of the two edge weights, with the increments of $\rho_k$ as factors, and uses single vertices for the converse.
+The proof writes the absorption equation at $S$ as a comparison of the two edge weights, with the increments of $\rho_k$ as factors, and uses single vertices for the converse. It uses only the definitions linked above, so no further steps need pages. It remains to compare the statement with Theorems 1 and 2 of the Supplementary Notes cited below.
 
 ## Related topics
 
