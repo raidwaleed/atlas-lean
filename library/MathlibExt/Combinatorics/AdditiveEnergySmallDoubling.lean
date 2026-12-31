@@ -49,54 +49,22 @@ private lemma extract_poly_mul (H : Type*) [CommGroup H] [DecidableEq H]
     ∃ A' : Finset H, A' ⊆ A ∧ A'.Nonempty ∧
       (1 / 4 : ℝ) * K ^ (-(1 : ℝ)) * (A.card : ℝ) ≤ (A'.card : ℝ) ∧
       ((A' / A').card : ℝ) ≤ 2097152 * K ^ (2097152 : ℝ) * (A'.card : ℝ) := by
-  classical
-  have hK0 : (0 : ℝ) < K := lt_of_lt_of_le zero_lt_one hK
-  have hKne : K ≠ 0 := ne_of_gt hK0
-  have h2K : (2 : ℝ) * K ≠ 0 := ne_of_gt (mul_pos (by norm_num) hK0)
-  have hposA : (0 : ℝ) < A.card := by exact_mod_cast hA.card_pos
-  set d := 1 / (2 * K) with hd_def
-  have hd : 0 < d := by rw [hd_def]; positivity
-  have hKKgen : ∀ X : ℝ, (2 : ℝ) * d * X = X / K := by
-    intro X; rw [hd_def]; field_simp
-  have hE' : 2 * d * (A.card : ℝ) ^ 3 ≤ A.mulEnergy A := by
-    rw [hKKgen _]; exact hE
-  obtain ⟨_, U, hUA, hsize, hdiff⟩ := exists_subset_card_div_le_of_le_mulEnergy hd hA hE'
-  have hUpos : (0 : ℝ) < U.card :=
-    lt_of_lt_of_le (by positivity : (0 : ℝ) < d * A.card / 2) hsize
-  have hUcard : 0 < U.card := by exact_mod_cast hUpos
-  refine ⟨U, hUA, card_pos.mp hUcard, ?_, ?_⟩
-  · have hrpow : K ^ (-(1 : ℝ)) = K⁻¹ := Real.rpow_neg_one K
-    have hdeqgen : ∀ X : ℝ, d * X / 2 = 1 / 4 * K⁻¹ * X := by
-      intro X; rw [hd_def]; field_simp; ring
-    have hdeq := hdeqgen (A.card : ℝ)
-    rw [hrpow, ← hdeq]
-    exact hsize
-  · have hpow9gen : ∀ X : ℝ, (1024 : ℝ) * X / d ^ 9 = 524288 * K ^ 9 * X := by
-      intro X; rw [hd_def]; field_simp; ring
-    have hpow9 := hpow9gen (A.card : ℝ)
-    rw [hpow9] at hdiff
-    have hvalgen : ∀ X : ℝ, (4 : ℝ) * K * (d * X / 2) = X := by
-      intro X; rw [hd_def]; field_simp; ring
-    have hA_le : (A.card : ℝ) ≤ 4 * K * (U.card : ℝ) := by
-      have h4K : (0 : ℝ) < 4 * K := by positivity
-      have hmul := mul_le_mul_of_nonneg_left hsize h4K.le
-      have hval := hvalgen (A.card : ℝ)
-      rwa [hval] at hmul
-    have hcoeff : (0 : ℝ) ≤ 524288 * K ^ 9 := by positivity
-    have hstep : ((U / U).card : ℝ) ≤ 524288 * K ^ 9 * (4 * K * (U.card : ℝ)) :=
-      hdiff.trans (mul_le_mul_of_nonneg_left hA_le hcoeff)
-    have hmono : (524288 : ℝ) * K ^ 9 * (4 * K * (U.card : ℝ)) =
-        2097152 * K ^ 10 * (U.card : ℝ) := by ring
-    rw [hmono] at hstep
-    have hrpow10 : K ^ (10 : ℕ) = K ^ ((10 : ℕ) : ℝ) := (Real.rpow_natCast K 10).symm
-    rw [hrpow10] at hstep
-    have hexp : K ^ ((10 : ℕ) : ℝ) ≤ K ^ (2097152 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hK (by norm_num)
-    have hfin : (2097152 : ℝ) * K ^ ((10 : ℕ) : ℝ) * (U.card : ℝ) ≤
-        2097152 * K ^ (2097152 : ℝ) * (U.card : ℝ) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp (by norm_num))
-        (Nat.cast_nonneg _)
-    exact hstep.trans hfin
+  have hK0 : 0 < K := zero_lt_one.trans_le hK
+  obtain ⟨_, U, hUA, hsize, hdiff⟩ := exists_subset_card_div_le_of_le_mulEnergy
+    (d := 1 / (2 * K)) (by positivity) hA (by convert hE using 1; field_simp)
+  have hAU : (A.card : ℝ) ≤ 4 * K * U.card := by field_simp at hsize; norm_num at hsize; exact hsize
+  refine ⟨U, hUA, card_pos.mp ?_, ?_, ?_⟩
+  · exact_mod_cast (by positivity : (0 : ℝ) < 1 / (2 * K) * A.card / 2).trans_le hsize
+  · convert hsize using 1
+    rw [Real.rpow_neg_one]
+    field_simp
+    norm_num
+  · calc
+      ((U / U).card : ℝ) ≤ 1024 * A.card / (1 / (2 * K)) ^ 9 := hdiff
+      _ = 524288 * K ^ 9 * A.card := by field_simp; norm_num
+      _ ≤ 524288 * K ^ 9 * (4 * K * U.card) := by gcongr
+      _ = 2097152 * K ^ (10 : ℝ) * U.card := by norm_cast; ring
+      _ ≤ 2097152 * K ^ (2097152 : ℝ) * U.card := by gcongr; norm_num
 
 @[to_additive energy_sum_pair]
 private lemma energy_product_pair (H : Type*) [CommGroup H] [DecidableEq H]
@@ -139,26 +107,6 @@ private lemma iterated_quotient (H : Type*) [CommGroup H] [DecidableEq H]
   exact hreal.trans (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (by positivity) hratio _) (by positivity))
 
-private theorem energy_extraction :
-    ∃ (c₁ C₁ C₂ : ℝ), 0 < c₁ ∧ 0 < C₁ ∧ 0 < C₂ ∧
-      (∀ (G : Type*) [AddCommGroup G] [DecidableEq G] (A : Finset G) (K : ℝ),
-        A.Nonempty → 1 ≤ K →
-        (A.card : ℝ) ^ 3 / K ≤ (Finset.addEnergy A A : ℝ) →
-          ∃ A' : Finset G, A' ⊆ A ∧ A'.Nonempty ∧
-            c₁ * K ^ (-C₁) * (A.card : ℝ) ≤ (A'.card : ℝ) ∧
-            ((A' - A').card : ℝ) ≤ C₂ * K ^ C₂ * (A'.card : ℝ)) ∧
-      (∀ (H : Type*) [CommGroup H] [DecidableEq H] (A : Finset H) (K : ℝ),
-        A.Nonempty → 1 ≤ K →
-        (A.card : ℝ) ^ 3 / K ≤ (Finset.mulEnergy A A : ℝ) →
-          ∃ A' : Finset H, A' ⊆ A ∧ A'.Nonempty ∧
-            c₁ * K ^ (-C₁) * (A.card : ℝ) ≤ (A'.card : ℝ) ∧
-            ((A' / A').card : ℝ) ≤ C₂ * K ^ C₂ * (A'.card : ℝ)) := by
-  refine ⟨1 / 4, 1, 2097152, by norm_num, by norm_num, by norm_num, ?_, ?_⟩
-  · intro G _ _ A K hA hK hE
-    exact extract_poly_add G A K hA hK hE
-  · intro H _ _ A K hA hK hE
-    exact extract_poly_mul H A K hA hK hE
-
 /-- **Additive energy to small-doubling bridge in abelian groups.** There are absolute constants
 $c_1, C_1, C_2 > 0$ such that for every abelian group, every finite nonempty set $A$ and every
 real $K \ge 1$: the Cauchy–Schwarz bounds $E_+(A) \ge |A|^4 / |A + A|$ and
@@ -196,19 +144,14 @@ public theorem additive_energy_small_doubling_bridge :
             ((A' / A').card : ℝ) ≤ C₂ * K ^ C₂ * (A'.card : ℝ) ∧
             ∀ k l : ℕ, (((A' ^ k) / (A' ^ l)).card : ℝ) ≤
               (C₂ * K ^ C₂) ^ (k + l) * (A'.card : ℝ))) := by
-  obtain ⟨c₁, C₁, C₂, hc₁, hC₁, hC₂, hadd, hmul⟩ := energy_extraction
-  refine ⟨c₁, C₁, C₂, hc₁, hC₁, hC₂, ?_, ?_⟩
+  refine ⟨1 / 4, 1, 2097152, by norm_num, by norm_num, by norm_num, ?_, ?_⟩
   · intro G _ _ A K hA hK
-    refine ⟨energy_sum G A hA, energy_difference G A hA, ?_⟩
-    intro hE
-    obtain ⟨A', hsub, hne, hsize, hd⟩ := hadd G A K hA hK hE
-    exact ⟨A', hsub, hne, hsize, hd,
-      iterated_difference G A' hne (C₂ * K ^ C₂) hd⟩
+    refine ⟨energy_sum G A hA, energy_difference G A hA, fun hE ↦ ?_⟩
+    obtain ⟨A', hsub, hne, hsize, hd⟩ := extract_poly_add G A K hA hK hE
+    exact ⟨A', hsub, hne, hsize, hd, iterated_difference G A' hne _ hd⟩
   · intro H _ _ A K hA hK
-    refine ⟨energy_product H A hA, energy_quotient H A hA, ?_⟩
-    intro hE
-    obtain ⟨A', hsub, hne, hsize, hd⟩ := hmul H A K hA hK hE
-    exact ⟨A', hsub, hne, hsize, hd,
-      iterated_quotient H A' hne (C₂ * K ^ C₂) hd⟩
+    refine ⟨energy_product H A hA, energy_quotient H A hA, fun hE ↦ ?_⟩
+    obtain ⟨A', hsub, hne, hsize, hd⟩ := extract_poly_mul H A K hA hK hE
+    exact ⟨A', hsub, hne, hsize, hd, iterated_quotient H A' hne _ hd⟩
 
 end MathlibExt.Combinatorics.AdditiveEnergySmallDoublingWanted
