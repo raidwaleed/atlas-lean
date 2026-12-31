@@ -19,40 +19,33 @@ namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineChainsTimeLagsTotalC
 example : singleMachineChainsTimeLagsTotalCompletionDec ∈ Cslib.Complexity.NP :=
   singleMachineChainsTimeLagsTotalCompletion_mem_NP
 
--- The second chain runs during the lag. The certificate accumulates completions
--- in chain order (1, 3, 2), not chronological order.
-private def interleaved : Table :=
+-- Keep the full schedules (start, finish, ready, running total) but supply only starts.
+private def starts (rows : List (List (ℕ × ℕ × ℕ × ℕ))) : Table :=
+  rows.map fun row => row.map Prod.fst
+
+-- The second chain runs during the lag. Completions in chain order are 1, 3, 2.
+private def interleaved : Table := starts
   [[(0, 1, 2, 0), (2, 3, 0, 1), (0, 0, 0, 4)],
    [(1, 2, 0, 4), (0, 0, 0, 6)], [(0, 0, 0, 6)]]
 
-example : Accept ([[1, 1], [1]], 1, 6) (indices 3) interleaved := by
-  unfold Accept Valid
-  decide
+example : check ([[1, 1], [1]], 1, 6) interleaved = true := by decide
 
-example : ¬ Accept ([[1, 1], [1]], 2, 6) (indices 3) interleaved := by
-  unfold Accept Valid
-  decide
+example : check ([[1, 1], [1]], 2, 6) interleaved = false := by decide
 
-example : ¬ Accept ([[1, 1], [1]], 1, 5) (indices 3) interleaved := by
-  unfold Accept Valid
-  decide
+example : check ([[1, 1], [1]], 1, 5) interleaved = false := by decide
 
 -- All sums check out, but the two jobs overlap.
-example : ¬ Accept ([[1], [1]], 0, 2) (indices 3)
-    [[(0, 1, 0, 0), (0, 0, 0, 1)], [(0, 1, 0, 1), (0, 0, 0, 2)], [(0, 0, 0, 2)]] := by
-  unfold Accept Valid
+example : check ([[1], [1]], 0, 2) (starts
+    [[(0, 1, 0, 0), (0, 0, 0, 1)], [(0, 1, 0, 1), (0, 0, 0, 2)], [(0, 0, 0, 2)]]) = false := by
   decide
 
--- Omitting an index must not let the certificate skip a job.
-example : ¬ Valid [(0, 1), (2, 3)] := by unfold Valid; decide
+-- Omitting the middle interval cannot make the verifier skip a job.
+example : check ([[1, 1, 1]], 0, 6) [[0, 1, 2]] = true := by decide
+example : check ([[1, 1, 1]], 0, 6) [[(0, 1), (2, 3)].map Prod.fst] = false := by decide
 
 -- Zero-duration jobs can coincide. No positive start or completion is required.
-example : Accept ([[0, 0]], 0, 0) (indices 3) [] := by
-  unfold Accept Valid
-  decide
+example : check ([[0, 0]], 0, 0) [] = true := by decide
 
-example : ¬ Accept ([[]], 0, 0) (indices 2) [] := by
-  unfold Accept Valid
-  decide
+example : check ([[]], 0, 0) [] = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.SingleMachineChainsTimeLagsTotalCompletion
