@@ -10,12 +10,7 @@ There is an algorithm that maps every first-order sentence $\psi = \forall x\, \
 
 ## Expansion
 
-The result is derived here. A good expansion starts by comparing it with the reduction in the source at the locator below, which treats the finite and the infinite case by
-two sentences. It then has pages for
-
-- the formula $(u \mapsto (u, \dots, u)) -\!\!* \bot$, which says that $u$ is in the domain of the heap;
-- the heap of a finite structure with two unary functions, and the structure of a heap whose domain is closed under the first two fields;
-- the sentence $\tau(\psi)$ and its computation from $\psi$.
+The result is derived here. The formula for the domain of the heap, the correspondence between heaps closed under two fields and finite structures with two unary functions, and the sentence $\tau(\psi)$ have pages, listed under Proof depends on. It remains to compare the result with the reduction in the source at the locator below, which treats the finite and the infinite case by two sentences.
 
 ## Depends on
 
@@ -24,7 +19,9 @@ two sentences. It then has pages for
 
 ## Proof depends on
 
-None.
+- [Separation-logic formulas for the domain of a heap and the value of a cell](heap-domain-and-cell-formulas.md)
+- [Heaps closed under two fields and structures with two unary functions](heaps-closed-under-two-fields.md)
+- [The BSR separation-logic translation of a universal sentence with two unary functions](bsr-translation-of-a-sentence-with-two-unary-functions.md), for $\tau(\psi)$
 
 ## Sources
 

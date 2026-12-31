@@ -23,6 +23,9 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Equality of heap successors](heap-successor-equality.md)
 - [Points-to between heap successors](heap-successor-points-to.md)
 - [Encoding a store by reserved heap cells](store-encoding-by-heap-cells.md)
+- [Separation-logic formulas for the domain of a heap and the value of a cell](heap-domain-and-cell-formulas.md)
+- [Heaps closed under two fields and structures with two unary functions](heaps-closed-under-two-fields.md)
+- [The BSR separation-logic translation of a universal sentence with two unary functions](bsr-translation-of-a-sentence-with-two-unary-functions.md)
 - [Universal sentences with two unary functions translate into BSR separation logic](bsr-separation-logic-encodes-two-unary-functions.md)
 - [Separation logic with points-to, zero and successor](points-to-zero-successor-fragment.md) — Syntax and standard finite-heap semantics of the fragment.
 - [Truth of Π⁰₁ arithmetic sentences is Π⁰₁-complete](true-pi01-arithmetic-is-pi01-complete.md) — The arithmetic source problem for the hardness reduction.
