@@ -225,6 +225,28 @@ example : gibbsMeasure (fun _ : Point 0 ↦ 0) = Measure.dirac 0 := by
 example {d : ℕ} {V : Point d → ℝ} (hV : Admissible V) :
     IsProbabilityMeasure (gibbsMeasure V) := hV.isProbabilityMeasure_gibbsMeasure
 
+-- Every admissible potential has a positive and finite partition function.
+example {d : ℕ} {V : Point d → ℝ} (hV : Admissible V) :
+    0 < ∫⁻ x, ENNReal.ofReal (Real.exp (-V x)) ∧
+      ∫⁻ x, ENNReal.ofReal (Real.exp (-V x)) < ∞ :=
+  hV.lintegral_exp_neg_pos_and_lt_top
+
+-- The lower Hessian bound cannot be dropped. On the line the zero potential is C², its gradient
+-- vanishes at the origin and it meets the upper Hessian bound, yet its partition function is
+-- infinite.
+example :
+    ContDiff ℝ 2 (fun _ : Point 1 ↦ (0 : ℝ)) ∧ gradient (fun _ : Point 1 ↦ (0 : ℝ)) 0 = 0 ∧
+      (∀ x v : Point 1,
+        inner ℝ v (fderiv ℝ (gradient (fun _ : Point 1 ↦ (0 : ℝ))) x v) ≤ 2 * ‖v‖ ^ 2) ∧
+      ∫⁻ x : Point 1, ENNReal.ofReal (Real.exp (-(fun _ : Point 1 ↦ (0 : ℝ)) x)) = ∞ := by
+  have hGrad : gradient (fun _ : Point 1 ↦ (0 : ℝ)) = fun _ ↦ 0 :=
+    funext fun x ↦ gradient_fun_const x (0 : ℝ)
+  refine ⟨contDiff_const, gradient_fun_const 0 0, fun x v ↦ ?_, ?_⟩
+  · rw [hGrad, fderiv_const_apply, zero_apply, inner_zero_right]
+    positivity
+  · simp only [neg_zero, Real.exp_zero, ENNReal.ofReal_one, lintegral_const, one_mul]
+    exact measure_univ_of_isAddLeftInvariant volume
+
 private def zeroDimClient : OracleAlgorithm Unit 0 0 where
   query := Fin.elim0
   query_measurable i := i.elim0
