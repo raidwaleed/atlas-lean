@@ -43,6 +43,7 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Exponential compensation for a continuous deterministic counting clock](exponential-compensation-for-a-continuous-deterministic-counting-clock.md)
 - [Independent Poisson increments relative to the given filtration](independent-poisson-increments-relative-to-the-given-filtration.md)
 - [Optional quadratic variation of a compensated count](optional-variation-of-a-compensated-count.md)
+- [Squared jumps of a unit count minus a continuous path](squared-jumps-of-a-unit-count-minus-a-continuous-path.md)
 - [Predictable quadratic variation of a compensated count](predictable-variation-of-a-compensated-count.md)
 - [Localization at inverse levels of a continuous compensator](localization-at-inverse-compensator-levels.md)
 - [Poisson time change by a continuous random compensator](poisson-time-change-by-continuous-compensator.md)

@@ -14,6 +14,7 @@
 - [Predictable quadratic variation of Dynkin martingales for bounded-rate jump processes](predictable-quadratic-variation-of-dynkin-martin.md)
 - [Wright–Fisher martingale-problem solutions under the usual augmentation](wf-martingale-problem-solutions-under-the-usual.md)
 - [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
+- [Localization of a local martingale with bounded jumps](localization-of-a-local-martingale-with-bounded-jumps.md)
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](doob-l2-maximal-inequality-right-continuous.md)
 - [Events in the ambient null augmentation](events-in-the-ambient-null-augmentation.md)
 - [The usual augmentation is complete and right-continuous](the-usual-augmentation-is-complete-and-right-continuous.md)
