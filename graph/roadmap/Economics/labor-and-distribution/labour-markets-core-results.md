@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. McCall's job search: reservation wage and its comparative statics
-2. Burdett–Mortensen equilibrium wage dispersion with on-the-job search
-3. Shapiro–Stiglitz efficiency wages and equilibrium unemployment
-4. Diamond–Mortensen–Pissarides model: existence and uniqueness of steady-state tightness
-5. Lazear–Rosen rank-order tournaments and optimal prize spread
-6. Roy model of self-selection between two occupations
-7. Rosen's compensating wage differentials in hedonic equilibrium
-8. Monopoly union and efficient bargaining over wages and employment
+- McCall's job search: reservation wage and its comparative statics: [McCall reservation-wage property of optimal job search](search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/mccall-reservation-wage.md)
+- Burdett–Mortensen equilibrium wage dispersion with on-the-job search: [Burdett-Mortensen equilibrium wage dispersion](search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/burdett-mortensen-wage-dispersion.md)
+- Shapiro–Stiglitz efficiency wages and equilibrium unemployment: [Shapiro-Stiglitz no-shirking condition and equilibrium unemployment](search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/shapiro-stiglitz-no-shirking.md)
+- Roy model of self-selection between two occupations: [Roy model of self-selection and earnings](search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/roy-model-self-selection.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Diamond–Mortensen–Pissarides model: existence and uniqueness of steady-state tightness; a part, a special case or a related result is on [Mortensen-Pissarides job creation and destruction equilibrium](search-frictions-matching-and-efficiency/labor-search-and-distribution-theorems/mortensen-pissarides-job-destruction.md) and on [Random search and matching model](search-frictions-matching-and-efficiency/hosios-efficiency-condition/random-search-matching-model.md)
+2. Lazear–Rosen rank-order tournaments and optimal prize spread
+3. Rosen's compensating wage differentials in hedonic equilibrium; a part, a special case or a related result is on [Worker side of a competitive hedonic equilibrium with nonadditive heterogeneity](../econometric-theory/networks-and-demand/nonadditive-hedonic-models/hedonic-equilibrium-model.md)
+4. Monopoly union and efficient bargaining over wages and employment
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
