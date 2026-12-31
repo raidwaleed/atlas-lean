@@ -1,7 +1,7 @@
 # Regret of online mirror descent with a Legendre function
 
 Take a [Legendre function](legendre-function.md) $F : \bar D \to \mathbb R$ on the closure of a nonempty open convex
-set $D \subseteq \mathbb R^d$, with dual space $D^*$, a compact convex set $K \subseteq \bar D$ with $K \cap D \neq \emptyset$,
+set $D \subseteq \mathbb R^d$, with [dual space](dual-space-of-a-legendre-function.md) $D^*$, a compact convex set $K \subseteq \bar D$ with $K \cap D \neq \emptyset$,
 and a real $\eta > 0$. Fix a family $\mathcal L$ of functions on $K$, each with a subgradient $\nabla \ell(x)$ chosen at every
 point $x \in K$, such that $\nabla F(x) - \eta \nabla \ell(x) \in D^*$ for all $x \in K \cap D$ and $\ell \in \mathcal L$. For
 losses $\ell_1, \dots, \ell_n \in \mathcal L$, let $x_1, \dots, x_n$ be
@@ -20,6 +20,7 @@ where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*
 ## Depends on
 
 - [Legendre function](legendre-function.md)
+- [Dual space of a Legendre function](dual-space-of-a-legendre-function.md)
 - [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 - [Bregman divergence (prox-function) of a distance-generating function](bregman.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)

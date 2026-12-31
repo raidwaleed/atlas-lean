@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 51F30.
 
 ## Depends on
 
-- [Kirszbraun–Valentine extension theorem](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../Analysis/hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 - [Real Lipschitz extension with the same constant](../../../Analysis/harmonic-analysis/real-variable-methods/real-lipschitz-extension-with-the-same-constant.md)
 - [Švarc–Milnor as a quasi-isometry](../../geometric-group-theory/actions-and-coarse-geometry/orbit-maps/is-quasi-isometry.md)
 

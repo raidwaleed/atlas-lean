@@ -1,7 +1,7 @@
 # Pseudo-regret of online stochastic mirror descent
 
 Take a [Legendre function](legendre-function.md) $F : \bar D \to \mathbb R$ on the closure of a nonempty open convex
-set $D \subseteq \mathbb R^d$, with dual space $D^*$, a compact convex set $K \subseteq \bar D$ with $K \cap D \neq \emptyset$,
+set $D \subseteq \mathbb R^d$, with [dual space](dual-space-of-a-legendre-function.md) $D^*$, a compact convex set $K \subseteq \bar D$ with $K \cap D \neq \emptyset$,
 and a real $\eta > 0$. Let $\ell_1, \dots, \ell_n$ be functions on $K$, fixed before play, each with a subgradient
 $\nabla \ell_t(x)$ chosen at every point $x \in K$. Let $x_1, \dots, x_n$ be
 [online mirror descent](online-mirror-descent-with-a-legendre-function.md) with $F$ and learning rate $\eta$, driven by
@@ -20,6 +20,7 @@ where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*
 ## Depends on
 
 - [Legendre function](legendre-function.md)
+- [Dual space of a Legendre function](dual-space-of-a-legendre-function.md)
 - [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
 

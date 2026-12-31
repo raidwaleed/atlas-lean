@@ -8,7 +8,8 @@ Here $\lambda$ is the multiplier after division by $g$; $a$ is the conserved qua
 
 ## Depends on
 
-- [Energy and length of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
+- [Energy of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
+- [Length of a hanging chain graph](length-of-a-hanging-chain-graph.md)
 
 ## Proof depends on
 

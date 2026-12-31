@@ -8,7 +8,7 @@ $$
 f_i - f_j - \frac{1}{2}\langle g_i + g_j, x_i - x_j \rangle \ge \frac{1}{4L}\|g_i - g_j\|^2 - \frac{L}{4}\|x_i - x_j\|^2.
 $$
 
-Proof reduces directly to smooth convex interpolation via the shift $\phi(x) := f(x) + \frac{L}{2}\|x\|^2$. A differentiable function $f$ has $L$-Lipschitz gradient if and only if $\phi$ is convex and $2L$-smooth, i.e., $\phi \in \mathcal{F}_{0, 2L}(H)$: indeed, $\nabla \phi = \nabla f + L I$ is monotone because $\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge -L\|x - y\|^2$, and $\nabla \phi$ is $2L$-Lipschitz by the triangle inequality, while conversely $2L$-smoothness and convexity of $\phi$ imply $\frac{1}{2L}\|\nabla \phi(x) - \nabla \phi(y)\|^2 \le \langle \nabla \phi(x) - \nabla \phi(y), x - y \rangle$, which rearranges to $\|\nabla f(x) - \nabla f(y)\|^2 \le L^2\|x - y\|^2$. Substituting $\tilde{f}_i = f_i + \frac{L}{2}\|x_i\|^2$ and $\tilde{g}_i = g_i + L x_i$ into the $\mathcal{F}_{0, 2L}(H)$ interpolation inequality yields the displayed condition identically. More generally, the same shift characterizes $\mathcal{F}_{L_-, L_+}(H)$ for any $-\infty < L_- < L_+ < \infty$.
+Proof reduces directly to smooth convex interpolation via the shift $\phi(x) := f(x) + \frac{L}{2}\|x\|^2$. A differentiable function $f$ has $L$-Lipschitz gradient if and only if $\phi$ is convex and $2L$-smooth, i.e., $\phi \in \mathcal{F}_{0, 2L}(H)$: indeed, $\nabla \phi = \nabla f + L I$ is monotone because $\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge -L\|x - y\|^2$, and $\nabla \phi$ is $2L$-Lipschitz by the triangle inequality, while conversely $2L$-smoothness and convexity of $\phi$ imply $\frac{1}{2L}\|\nabla \phi(x) - \nabla \phi(y)\|^2 \le \langle \nabla \phi(x) - \nabla \phi(y), x - y \rangle$, which rearranges to $\|\nabla f(x) - \nabla f(y)\|^2 \le L^2\|x - y\|^2$. Substituting $\tilde{f}_i = f_i + \frac{L}{2}\|x_i\|^2$ and $\tilde{g}_i = g_i + L x_i$ into the $\mathcal{F}_{0, 2L}(H)$ interpolation inequality yields the displayed condition identically. For real numbers $L_- < L_+$, the shift by $-\frac{L_-}{2}\|x\|^2$ treats in the same way the functions $f \colon H \to \mathbb{R}$ for which $f - \frac{L_-}{2}\|\cdot\|^2$ belongs to $\mathcal{F}_{0, L_+ - L_-}(H)$.
 
 ## Depends on
 
@@ -17,6 +17,7 @@ Proof reduces directly to smooth convex interpolation via the shift $\phi(x) := 
 
 ## Proof depends on
 
+- [Quadratic shift criterion for a Lipschitz gradient](quadratic-shift-criterion-for-a-lipschitz-gradient.md)
 - [Baillon–Haddad theorem](baillon-haddad-equivalence.md)
 - [Smooth convex interpolation conditions](smooth-convex-interpolation-conditions.md)
 

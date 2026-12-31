@@ -1,32 +1,22 @@
 # Legendre function
 
-Take a nonempty open [convex set](../../../../Geometry/convex-geometry/convex-set.md) $D \subseteq \mathbb R^d$ with closure $\bar D$. A Legendre function on $\bar D$
-is a function $F : \bar D \to \mathbb R$, continuous on $\bar D$, such that
+Let $D \subseteq \mathbb R^d$ be a nonempty open [convex set](../../../../Geometry/convex-geometry/convex-set.md) with closure
+$\bar D$, and let $F : \mathbb R^d \to \mathbb R$ be a function. $F$ is called a Legendre function on $\bar D$ when
 
-1. $F$ is continuously differentiable on $D$ and strictly convex on $\bar D$;
-2. $\|\nabla F(x)\| \to \infty$ as $x \in D$ tends to any point of $\bar D \setminus D$, where $\nabla F$ is the
-   [gradient](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md) and $\|\cdot\|$ is any norm on $\mathbb R^d$ (all norms give the same condition).
+1. $F$ is continuous and strictly convex on $\bar D$, and continuously differentiable on $D$;
+2. for every point $z \in \bar D \setminus D$, $\|\nabla F(x)\| \to \infty$ as $x \in D$ tends to $z$, where $\nabla F$ is the
+   [gradient](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md) and
+   $\|v\| = \max_i |v_i|$ is the maximum norm on $\mathbb R^d$, which is $0$ when $d = 0$.
 
-The Bregman divergence of a Legendre function $F$ is the [Bregman divergence](bregman.md) of $F$ with the derivative
-$\nabla F$,
+See [Bregman divergence in gradient form](bregman-divergence-in-gradient-form.md) for the divergence $D_F$ of $F$, and
+[Dual space of a Legendre function](dual-space-of-a-legendre-function.md) for the set $\nabla F(D)$.
 
-$$
-D_F(x, y) = F(x) - F(y) - (x - y)^{\top} \nabla F(y), \qquad x \in \bar D,\ y \in D ,
-$$
+## Remarks
 
-and the image $D^* = \nabla F(D)$ of $D$ under the gradient is called the dual space.
-
-## Depends on
-
-- [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
-- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Bregman divergence (prox-function) of a distance-generating function](bregman.md)
-
-## Proof depends on
-
-None.
+Only the values of $F$ on $\bar D$ matter: a function that agrees with $F$ on $\bar D$ is Legendre on $\bar D$ whenever $F$
+is. So the notion makes sense for a function $F : \bar D \to \mathbb R$, through any extension of $F$ to $\mathbb R^d$. Any
+norm on $\mathbb R^d$ gives the same condition 2, because all norms on $\mathbb R^d$ are equivalent. When $D = \mathbb R^d$,
+the set $\bar D \setminus D$ is empty and condition 2 is void. This is not part of the definition.
 
 ## Sources
 

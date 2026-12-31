@@ -1,7 +1,7 @@
 # Online mirror descent with a Legendre function
 
 Take a [Legendre function](legendre-function.md) $F : \bar D \to \mathbb R$ on the closure of a nonempty open convex
-set $D \subseteq \mathbb R^d$, with dual space $D^* = \nabla F(D)$, a compact convex set $K \subseteq \bar D$ with
+set $D \subseteq \mathbb R^d$, with [dual space](dual-space-of-a-legendre-function.md) $D^* = \nabla F(D)$, a compact convex set $K \subseteq \bar D$ with
 $K \cap D \neq \emptyset$, and a real $\eta > 0$. Online mirror descent with $F$ and learning rate $\eta$, driven by vectors
 $g_1, g_2, \dots \in \mathbb R^d$ such that $\nabla F(x_t) - \eta g_t \in D^*$ at every round, is the sequence of points
 $x_1, x_2, \dots$ of $K \cap D$ given by:
@@ -19,6 +19,7 @@ stochastic mirror descent takes for $g_t$ a random estimate of such a subgradien
 ## Depends on
 
 - [Legendre function](legendre-function.md)
+- [Dual space of a Legendre function](dual-space-of-a-legendre-function.md)
 - [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
 

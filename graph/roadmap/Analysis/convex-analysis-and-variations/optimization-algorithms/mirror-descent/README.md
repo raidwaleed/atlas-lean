@@ -51,6 +51,8 @@ $\nabla F(D)$, the point is brought back to the feasible set by a Bregman projec
 Bregman divergences of the conjugate $F^*$ (Bubeck and Cesa-Bianchi, 2012, Sections 5.2 and 5.3).
 
 - [Legendre function](legendre-function.md)
+- [Bregman divergence in gradient form](bregman-divergence-in-gradient-form.md)
+- [Dual space of a Legendre function](dual-space-of-a-legendre-function.md)
 - [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)

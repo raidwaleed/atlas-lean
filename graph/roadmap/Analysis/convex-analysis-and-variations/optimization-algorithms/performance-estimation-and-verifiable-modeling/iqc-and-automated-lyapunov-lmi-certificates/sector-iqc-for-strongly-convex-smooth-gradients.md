@@ -26,6 +26,7 @@ Because $\phi(x) := f(x) - \frac{\mu}{2}\|x\|^2$ lies in $\mathcal{F}_{0, L - \m
 
 - [Baillon–Haddad theorem](../function-and-operator-interpolation/baillon-haddad-equivalence.md)
 - [The class of smooth strongly convex functions](../function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
+- [Quadratic shift between classes of smooth strongly convex functions](../function-and-operator-interpolation/quadratic-shift-between-smooth-strongly-convex-classes.md)
 
 ## Sources
 

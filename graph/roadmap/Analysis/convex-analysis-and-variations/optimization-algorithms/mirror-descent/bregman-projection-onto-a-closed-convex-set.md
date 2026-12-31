@@ -1,7 +1,7 @@
 # Bregman projection onto a closed convex set
 
 Let $F : \bar D \to \mathbb R$ be a [Legendre function](legendre-function.md) on the closure of a nonempty open convex set
-$D \subseteq \mathbb R^d$, with Bregman divergence $D_F$, and let $K \subseteq \bar D$ be closed and
+$D \subseteq \mathbb R^d$, with [Bregman divergence](bregman-divergence-in-gradient-form.md) $D_F$, and let $K \subseteq \bar D$ be closed and
 [convex](../../../../Geometry/convex-geometry/convex-set.md), with $K \cap D \neq \emptyset$. For every $x \in D$, the function $y \mapsto D_F(y, x)$ has a unique
 minimizer $z$ over $K$, the Bregman projection of $x$ onto $K$. The point $z$ lies in $K \cap D$, and
 
@@ -12,6 +12,7 @@ $$
 ## Depends on
 
 - [Legendre function](legendre-function.md)
+- [Bregman divergence in gradient form](bregman-divergence-in-gradient-form.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
@@ -19,6 +20,7 @@ $$
 ## Proof depends on
 
 - [Legendre function](legendre-function.md)
+- [Bregman divergence in gradient form](bregman-divergence-in-gradient-form.md)
 - [First-order supporting inequality for a convex function](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
 - [Attainment of the minimum of a continuous function on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md)
