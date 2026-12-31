@@ -12,6 +12,8 @@ $$
 
 The rate $g_\tau$ is strictly increasing in $A$, strictly decreasing in $\rho$ and in $\tau$; a permanent rise in $\tau$ permanently lowers growth, and the untaxed equilibrium $\tau=0$ coincides with the planner's optimum.
 
+For the taxed path itself the condition with $g_0$ is not needed: $r_\tau>\rho$ and $\rho>(1-\sigma)g_\tau$ are enough. The Euler equation gives the rate $g_\tau$, and $r_\tau-g_\tau=\rho-(1-\sigma)g_\tau>0$. So discounted wealth tends to $0$, utility converges, and $C/K=A-\delta_k-g_\tau\ge r_\tau-g_\tau>0$ is feasible. The comparisons of $g_\tau$ in $A$, $\rho$ and $\tau$ hold among all parameters that satisfy these two conditions. Only a comparison that includes the untaxed optimum needs the condition with $g_0$.
+
 ## Depends on
 
 - [AK endogenous growth technology](ak-endogenous-growth-technology.md)

@@ -13,10 +13,13 @@ In a dynamic game between a benevolent government and competitive private agents
     \beta\ge\frac{B}{B+u^R-u^N}.
     $$
 
+If the economy has a state, or if the continuation depends on the history in another way, part 1 holds with the worst plan of each subgame. For a history $h$ let $\underline{V}(h)$ be the least government value over the sustainable plans of the game that starts after $h$. Assume that it is attained, that histories are observed by all, and that a sustainable plan of a subgame can be continued from any play that leads to it. Then a competitive-equilibrium outcome path is sustainable iff at every date its continuation value is at least the supremum, over the policies that deviate, of current welfare with the private response to the deviation plus $\beta\underline{V}(h)$ at the history $h$ that results. If one plan is to serve as the worst punishment after every deviation, it must attain the minimum of each resulting subgame.
+
 ## Expansion
 
 - Necessity in part 1: any sustainable continuation is worth at least the worst value, so a profitable deviation against the worst punishment cannot be deterred.
 - Sufficiency: specify play along the path and revert to the worst sustainable plan after deviations; check optimality after every history using the one-shot deviation principle with bounded payoffs.
+- With a state the argument is the same. A sustainable continuation after $h$ is worth at least $\underline{V}(h)$. Conversely, after a first deviation prescribe the worst plan of the subgame that has been reached. It is sustainable there itself, and since payoffs are bounded and discounted, the one-shot inequalities along the path give optimality.
 - Part 2: the repeated time-consistent outcome gives a punishment value at most $u^N/(1-\beta)$; the deviation gain $B$ is outweighed by the loss $\beta(u^R-u^N)/(1-\beta)$ under the stated bound.
 
 ## Depends on

@@ -6,13 +6,14 @@ In a competitive industry with persistent firm-level productivity shocks, a sunk
 
 **Theorem (Hopenhayn 1992).** Suppose the free-entry condition has a solution $p^*$, entrants have finite expected operating lifetimes under its exit policy, and the per-unit-entry invariant stock supplies finite strictly positive output at $p^*$ with strictly positive market demand. Suppose also that the incumbents' law of motion with exit, without entry, has no nonzero finite invariant measure. With a single exit policy fixed at indifference, these conditions yield a unique finite stationary equilibrium with positive entry. Exit follows the reservation rule $\varphi<x^*$, and $\mu^*=M^*\hat\mu$ for a unique finite measure $\hat\mu$ invariant with one unit of entry.
 
-The last assumption does not follow from finite expected lifetimes of entrants. If productivity moves from $\varphi$ to $\varphi^2$, then $\varphi=1$ is absorbing; if $x^*>0$ and all entrants start below $1/2$, they leave after a bounded time, but every sufficiently small stock of incumbents at $\varphi=1$ can be added, with correspondingly less entry that stays positive, and the equilibrium is not unique.
+The last assumption does not follow from finite expected lifetimes of entrants. If productivity moves from $\varphi$ to $\varphi^2$, then $\varphi=1$ is absorbing; if $x^*>0$ and all entrants start below $1/2$, they leave after a bounded time, but every sufficiently small stock of incumbents at $\varphi=1$ can be added, with correspondingly less entry that stays positive, and the equilibrium is not unique. Without the last assumption the others still give a unique equilibrium among those in which every firm has entered at some date, that is, in which $\mu^*=M^*\sum_{n\ge0}T^n\nu$ with the incumbents' law of motion $T$, exit included.
 
 ## Expansion
 
 - The Bellman operator is a contraction; monotonicity of $\pi$ and $F$ makes $V$ increasing in $\varphi$ and $p$, giving the reservation rule $x(p)$, decreasing in $p$.
 - Free entry pins $p^*$ uniquely because $\int V(\cdot,p)d\nu$ is strictly increasing in $p$.
 - Given $x^*$, $M\sum_{n\ge0}T_{x^*}^n\nu$ solves $\mu=T_{x^*}\mu+M\nu$ and is finite because entrants have finite expected lifetimes. It is the only finite solution: the difference $d$ of two of them satisfies $d=T_{x^*}d$, so $|d|\le T_{x^*}|d|$, and since $T_{x^*}$ does not increase total mass, $|d|$ is a finite invariant measure and hence zero. The solution is linear in $M$; market clearing determines $M^*$ uniquely.
+- If there are $N\ge1$ and $\delta>0$ such that an incumbent in any state exits within $N$ dates with probability at least $\delta$, then $T_{x^*}^N$ leaves at most the fraction $1-\delta$ of the total mass of a finite measure. So $I-T_{x^*}$ has a bounded inverse on the finite measures, the solution is $M(I-T_{x^*})^{-1}\nu$, and the last assumption of the theorem holds. Finite expected lifetimes of entrants alone do not give this inverse.
 
 ## Depends on
 

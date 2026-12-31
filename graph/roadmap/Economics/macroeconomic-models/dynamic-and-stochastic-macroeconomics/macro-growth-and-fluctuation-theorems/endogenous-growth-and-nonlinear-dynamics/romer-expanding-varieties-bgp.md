@@ -16,7 +16,7 @@ $$
 g=\frac{\delta H-\Lambda\rho}{\Lambda\sigma+1}.
 $$
 
-The rate $g$ is strictly increasing in $H$ and strictly decreasing in $\rho$. The interior planner's balanced-growth rate is $g^{o}=(\delta H-\Lambda^{o}\rho)/(1+\Lambda^{o}(\sigma-1))$. The planner's research condition is $\delta H_Y=\Lambda^{o}(r-g^{o})$, not $\Lambda^{o}r$. If moreover $g^{o}<\delta H$ and $\rho>(1-\sigma)g^{o}$, so that this optimum is interior and finite, then $g<g^{o}$.
+The rate $g$ is strictly increasing in $H$ and strictly decreasing in $\rho$. The interior planner's balanced-growth rate is $g^{o}=(\delta H-\Lambda^{o}\rho)/(1+\Lambda^{o}(\sigma-1))$. The planner's research condition is $\delta H_Y=\Lambda^{o}(r-g^{o})$, not $\Lambda^{o}r$. If moreover $g^{o}<\delta H$ and $\rho>(1-\sigma)g^{o}$, so that this optimum is interior and finite, then $g<g^{o}$. It is enough to assume $\rho>(1-\sigma)g^{o}$, because the two conditions are equivalent: $0<\Lambda^{o}<1$ makes the denominator of $g^{o}$ positive, and multiplying by it gives $\delta H-g^{o}=\Lambda^{o}\big(\rho-(1-\sigma)g^{o}\big)$. Moreover $g^{o}>0$, since $\delta H>\Lambda\rho>\Lambda^{o}\rho$.
 
 ## Depends on
 
@@ -30,7 +30,7 @@ None.
 
 - Monopolists face constant-elasticity demand and price at a markup $1/(1-\alpha-\beta)$ over the user cost of capital; profits are the share $\alpha+\beta$ of their revenue, and the patent value is profit divided by $r$ on a balanced path.
 - Free entry equates the patent value times $\delta A$ to the wage of human capital in final production, $\alpha Y/H_Y$, which gives $H_Y=\Lambda r/\delta$.
-- Combine $g=\delta(H-H_Y)$ with $r=\rho+\sigma g$ and solve the linear equation for $g$; compare with the planner's condition, which drops the markup factor $1/(1-\alpha-\beta)$ and has $r-g^{o}$ in place of $r$.
+- Combine $g=\delta(H-H_Y)$ with $r=\rho+\sigma g$ and solve the linear equation for $g$; compare with the planner's condition, which drops the markup factor $1/(1-\alpha-\beta)$ and has $r-g^{o}$ in place of $r$. Since $\Lambda^{o}<\Lambda$, the numerator of $g^{o}$ is larger than that of $g$ and its denominator is smaller, so $g<g^{o}$.
 
 ## Sources
 

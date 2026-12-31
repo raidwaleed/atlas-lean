@@ -10,11 +10,14 @@ With heterogeneous investment productivity and credit frictions, bubbles can mov
 2. Two effects operate: purchases of existing bubbles crowd out investment, while new bubbles created by productive investors relax their borrowing constraints and crowd in investment; the second dominates in the region of part 1.
 3. Let bubbles burst at random dates, and let the bubbleless law of motion of capital be increasing. In a bubbly episode in which at every investment date, for the given capital stock, new bubbles add strictly more to investment than purchases of existing bubbles take away, as in the region of part 1, capital and output rise relative to the bubbleless path. A collapse takes away the net gain in investment, so from the next period on capital and output are lower than if the episode had continued in the same way. As long as no new bubble arises, capital then follows the bubbleless law of motion. If this law has one stable steady state, to which it leads from every positive stock, a stock that the episode has carried above it falls back towards it.
 
+    Capital and output rise and fall in absolute terms in the following case. Let capital follow $k_{t+1}=G_b(k_t)$ during a bubbly episode and $k_{t+1}=G_0(k_t)$ otherwise, with continuous strictly increasing maps that send an interval $[\underline k,\bar k]$ into itself. Let $\underline k$ be the only fixed point of $G_0$ in it and $\bar k$ the only fixed point of $G_b$. Then from every stock strictly between $\underline k$ and $\bar k$ capital rises as long as the episode lasts and falls after the collapse, from the next period on. Output increases with the capital stock in this economy, so it rises and falls too.
+
 ## Expansion
 
 - Write the law of motion of capital as investment by productive and unproductive investors, given the bubble's market value.
 - Compute the net effect of a bubble on productive investment: the gain from selling new bubbles against the cost of buying old ones.
 - Identify parameters where the crowding-in term dominates at all dates; add the stochastic collapse process to obtain boom-bust dynamics.
+- In the last case of 3, $G_b(\underline k)\ge\underline k$ and $G_0(\bar k)\le\bar k$. Since there are no other fixed points, continuity gives $G_b(k)>k$ for $\underline k\le k<\bar k$ and $G_0(k)<k$ for $\underline k<k\le\bar k$.
 
 ## Depends on
 

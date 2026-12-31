@@ -12,11 +12,14 @@ Let $\rho(Q)$ be the Perron-Frobenius root of $Q=(q(s,s'))$. Optimality is condi
 
 **Theorem (Aiyagari and Peled 1991).** An interior stationary equilibrium is conditionally Pareto optimal if and only if $\rho(Q)\le1$. Moreover, under the source's endowment and interiority hypotheses, optimal stationary equilibria exist, supported by a suitable stationary intergenerational transfer (money) scheme.
 
+One such scheme can be written down. Suppose that the endowments of the young and of the old at each date depend only on the current state, let $Y(s)$ be their sum, and let $0<c_y(s)<Y(s)$ solve $u'(c_y(s))=v'(Y(s)-c_y(s))$ in every state $s$. In state $s$ transfer the endowment of the young minus $c_y(s)$ from the young to the old; this amount may be negative. Then there is a stationary equilibrium without trade, with $c_o(s,s')=Y(s')-c_y(s')$, and it is conditionally Pareto optimal. These are balanced transfers. Whether a positive stock of money can carry them out is another question.
+
 ## Expansion
 
 - Since $Q$ is strictly positive it has a positive Perron eigenvector $z$ with $Qz=\rho(Q)z$.
 - Weight state-contingent transfers by $z$ to reduce the stochastic problem to a deterministic chain whose interest factor is $1/\rho(Q)$.
 - Apply the deterministic optimality criterion: improvements exist iff the implied interest factor is below the growth factor $1$, i.e. iff $\rho(Q)>1$.
+- For the scheme above, $q(s,s')=\pi(s,s')\,u'(c_y(s'))/u'(c_y(s))$. At these prices the first-order conditions hold without trade, so by concavity no trade is optimal. The matrix $Q$ is similar to $\Pi$, hence $\rho(Q)=1$.
 
 ## Depends on
 

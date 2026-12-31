@@ -21,8 +21,8 @@ None.
 ## Expansion
 
 - Show $T^*$ is increasing in first-order stochastic dominance, so the iterates from the point masses at $a$ and $b$ form increasing and decreasing sequences that bracket every other orbit.
-- Use the mixing condition to show that the gap between the two orbits on increasing indicators shrinks geometrically, so both converge on them to the same limit, and so does every orbit.
-- Only then assert that the limit is invariant; weak compactness alone does not give this for a kernel that need not be Feller.
+- Use the mixing condition to show that the gap between the two orbits on increasing indicators shrinks geometrically, so both converge on them to the same limit, and so does every orbit. A metric for this is $d(\mu,\nu)=\sup_E|\mu(E)-\nu(E)|$, where $E$ runs over the increasing measurable sets, that is, those that contain with $s$ every $s'\in S$ with $s'\ge s$. For a bounded increasing $f$ the mixing condition gives $T^mf(a)\ge\epsilon f(c)+(1-\epsilon)f(a)$ and $T^mf(b)\le\epsilon f(c)+(1-\epsilon)f(b)$, so $T^mf(b)-T^mf(a)\le(1-\epsilon)\,(f(b)-f(a))$. By iteration, applied to the indicators of the sets $E$, $d\big((T^*)^{jm}\mu,(T^*)^{jm}\nu\big)\le(1-\epsilon)^j$ for all $\mu$ and $\nu$.
+- Only then assert that the limit is invariant; weak compactness alone does not give this for a kernel that need not be Feller. For a Feller kernel it does: since $S$ is compact, the increasing iterates from the point mass at $a$ have a weak limit, and by the Feller property $T^*$ can be applied to the limit, which is therefore invariant.
 
 ## Sources
 

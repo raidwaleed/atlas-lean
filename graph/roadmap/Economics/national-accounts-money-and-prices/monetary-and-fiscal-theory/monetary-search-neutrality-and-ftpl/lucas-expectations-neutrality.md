@@ -12,6 +12,8 @@ $$
 
 with $\varphi$ continuous and strictly increasing. Consequently: (a) the level $m$ is neutral, scaling prices and leaving all real quantities unchanged; (b) if $x$ were publicly observed, labor supply would not depend on $x$; (c) with $x$ unobserved, the price reveals only $z=x/\theta_i$, and by market clearing the young on island $i$ supply $n_i=z/\varphi(z)$. If $z/\varphi(z)$ increases with $z$, then for a given split of the young higher money growth raises prices and output on both islands, and with them aggregate output.
 
+If $\varphi$ is differentiable, $z/\varphi(z)$ has a positive derivative exactly where the elasticity $z\varphi'(z)/\varphi(z)$ is less than $1$, because the elasticity of $n_i$ in $z$ is $1$ minus that of $\varphi$. If the law of $\theta$ is not symmetric, the two islands can have different schedules. Suppose that there is an equilibrium with $p_i=m\,\varphi_i(x/\theta_i)$, where $\varphi_1$ and $\varphi_2$ are positive and differentiable with elasticities strictly between $0$ and $1$. Then the conclusion of (c) holds as well: on island $i$ the young supply $z/\varphi_i(z)$ with $z=x/\theta_i$, and aggregate output adds these amounts with fixed weights for a given split of the young.
+
 ## Expansion
 
 - Show by homogeneity that equilibrium prices are proportional to $m$, reducing the problem to a function of the shocks.
