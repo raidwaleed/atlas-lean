@@ -26,7 +26,7 @@ $$
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
-- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
+- [Uniform exponential decay under an eventually bounded coefficient perturbation](../contractive-solutions/perturbation-bounds-for-linear-propagators/exponential-decay-under-a-bounded-tail-perturbation.md)
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md): a real periodic factor and a real constant matrix for the period $2T$.
 - [Eigenspaces of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md): comparison of decay rates via the multipliers over $2T$.
 - [Jordan block sizes and eigenvalue multiplicities of the unit-time map](../one-parameter-groups-of-matrices/jordan-block-sizes-and-multiplicities-of-the-unit-time-map.md): group the eigenvalues of the doubled-period map with their multiplicities.
