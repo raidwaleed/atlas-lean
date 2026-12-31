@@ -21,6 +21,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LindelofHypothesisConvexityUpperBoundHolds
 public import MathlibExt.NumberTheory.LindelofHypothesisHardyLittlewoodUpperBoundHolds
+public import MathlibExt.NumberTheory.LindelofHypothesisDefs
 
 @[expose] public section
 
@@ -36,25 +37,9 @@ This module also formalizes Optimization Problem 62a from
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
 -/
 
-/-- The Lindelöf hypothesis: on the critical line, `ζ(1/2 + it)` grows more
-slowly than any positive power of `t` as `t → +∞`. -/
-def conjecture : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    (fun t : ℝ ↦ ‖riemannZeta (1 / 2 + Complex.I * (t : ℂ))‖) =o[atTop]
-      (fun t : ℝ ↦ Real.rpow t ε)
-
-/-- The source's equivalence between the Lindelöf hypothesis and `C₆₂ₐ = 0`. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def conjecture_iff_C62a_eq_zero : Prop :=
-  conjecture ↔ C62a = 0
-
 /-- Bourgain's upper bound `C₆₂ₐ ≤ 13/84`. -/
 def bourgainUpperBound : Prop :=
   C62a ≤ ENNReal.ofReal (13 / 84 : ℝ)
-
-/-- The trivial lower bound `0 ≤ C₆₂ₐ`. -/
-def zeroLowerBound : Prop :=
-  0 ≤ C62a
 
 end
 
@@ -135,17 +120,5 @@ Source: J. Bourgain, Decoupling, exponential sums and the Riemann zeta function,
 Soc. 30 (2017), no. 1, 205–224, https://doi.org/10.1090/jams/860.
 -/
 public theorem_wanted bourgainUpperBound_holds : bourgainUpperBound
-
-/--
-The statement that `0 ≤ C62a` (`zeroLowerBound`).
-
-The catalogue Optimization Constants in Mathematics lists the lower bound `0` for its constant C₆₂ₐ
-as "Trivial from the definition".
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₆₂ₐ, `constants/62a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, known lower bounds.
--/
-public theorem_wanted zeroLowerBound_holds : zeroLowerBound
 
 end MathlibExt.NumberTheory.LindelofHypothesisWanted
