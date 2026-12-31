@@ -16,14 +16,10 @@ The uniqueness concerns idempotent generators, not all generators of the princip
 ## Proof depends on
 
 - [Cayley–Hamilton with coefficients in powers of an ideal](../../../modules/nakayama-and-finite-modules/ideal-controlled-annihilating-polynomial.md), the determinant argument underlying (10.3), applied to the identity map on $I$ with $I=I^2$.
-
-## Expansion
-
-Supply the determinant-trick consequence (10.3) and the equality test for idempotent generators in Exercise (3.26), as used in the solution to Exercise (10.7), p. 191.
+- [Idempotent generators of finitely generated ideals](../idempotent-generator.md), for existence of an idempotent generator, without the uniqueness assertion.
 
 ## Related results
 
-- [Idempotent generators of finitely generated ideals](../idempotent-generator.md), for existence of an idempotent generator, without the uniqueness assertion.
 - [Idempotents and clopen subsets of the prime spectrum](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md), for a different uniqueness statement using the prime spectrum.
 
 ## Sources

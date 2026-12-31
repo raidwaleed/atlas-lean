@@ -29,10 +29,7 @@ Projective means that module maps out of $R/I$ lift across surjective $R$-linear
 - [Elementwise criterion for pure ideals](../pure-iff-forall-exists-eq-mul.md), for the flat-quotient condition: each $x\in I$ satisfies $x=xy$ for some $y\in I$, hence belongs to $I^2$.
 - [The unique idempotent generating a finitely generated ideal equal to its square](unique-generator.md), using only existence of the idempotent generator.
 - [Product decompositions and idempotents](../../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md), for the complementary factors in the nontrivial idempotent case; the endpoint ideals require no nontrivial factors.
-
-## Expansion
-
-Supply the splitting, flatness and complementary-idempotent results used in the solution to Exercise (10.8), p. 192: (5.9), (5.23), (9.7), Exercise (9.14), and (1.13).
+- [Projective semimodules are flat](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md), for the step from condition 1 to condition 2.
 
 ## Related results
 
