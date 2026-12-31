@@ -43,7 +43,6 @@
 - [Balanced polygon-cutting theorem](balanced-polygon-cutting-theorem.md)
 - [Conformal visibility submaps](conformal-visibility-submaps.md)
 - [Size of a $\gamma$-granular conformal visibility submap](size-of-a-gamma-granular-conformal-visibility-submap.md)
-- [Lipton–Tarjan planar separator theorem](lipton-tarjan-planar-separator-theorem.md)
 - [Chazelle's deterministic linear-time polygon triangulation](chazelle-deterministic-linear-time-polygon-triangulation.md)
 - [One-dimensional linear programming in linear time](one-dimensional-linear-programming-in-linear-time.md)
 - [A violated constraint contains the new lexicographic optimum](a-violated-constraint-contains-the-new-lexicographic-optimum.md)
