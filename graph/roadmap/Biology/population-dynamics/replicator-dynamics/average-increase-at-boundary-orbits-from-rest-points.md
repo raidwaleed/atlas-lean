@@ -22,6 +22,7 @@ Let $n \ge 2$, let $A$ be a real $n \times n$ matrix and $S_n = \{x \in \mathbb 
 
 ## Proof depends on
 
+- [The mean of an invariant measure on the interior of a face is a rest point](mean-of-an-invariant-measure-on-a-face-is-a-rest-point.md)
 - [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Invariance of the faces of the simplex](eq-zero-of-eq-zero.md)
 - [Present strategies stay present](pos-of-pos.md)
@@ -34,7 +35,7 @@ Let $n \ge 2$, let $A$ be a real $n \times n$ matrix and $S_n = \{x \in \mathbb 
 
 ## Expansion
 
-A good expansion shows that the mean of an invariant probability measure on the interior of a face is a rest point in this face, at which $\Psi$ has the value of its integral.
+The step that the mean of an invariant probability measure on the interior of a face is a rest point in this face, at which $\Psi$ has the value of its integral, has a page of its own, listed first under Proof depends on. No further steps need pages. It remains to compare the statement with Theorem 5 of the source.
 
 ## Related topics
 

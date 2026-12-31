@@ -11,6 +11,7 @@
 - [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
+- [The mean of an invariant measure on the interior of a face is a rest point](mean-of-an-invariant-measure-on-a-face-is-a-rest-point.md)
 
 ## Properties of solutions
 
