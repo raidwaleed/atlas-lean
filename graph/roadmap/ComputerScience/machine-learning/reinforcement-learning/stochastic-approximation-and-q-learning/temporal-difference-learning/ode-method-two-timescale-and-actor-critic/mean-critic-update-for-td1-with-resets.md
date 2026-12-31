@@ -28,14 +28,20 @@ In the last example the mean update $r\mapsto r+\gamma\,\mathbb E[d_k(r)Z_k]$ mo
 
 ## Proof depends on
 
-- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
-- [Optional stopping for martingales at a bounded stopping time](../../../../../../Probability/martingales/optional-stopping-theorem/expected-stopped-value-eq-zero.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md)
+- [Regeneration formula for the stationary mean of a reset trace](regeneration-formula-for-the-stationary-mean-of-a-reset-trace.md): with $a=\phi$ and $b(y,y')=c(y)-\bar\alpha+r^{\mathsf T}\phi(y')-r^{\mathsf T}\phi(y)$, $\mathbb E[d_k(r)Z_k]=\mathbb E[\phi(Y_0)\sum_{j<\sigma}d_j(r)]$, with $\sigma$ the first time $i\ge1$ with $X_i=x^\ast$.
+- [Geometric tail and finite mean of the absorption time](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md): $\sigma$ is integrable under every start, so $|M_{\sigma\wedge n}|\le C(1+\sigma)$ below is integrable.
+- [Optional stopping for martingales at a bounded stopping time](../../../../../../Probability/martingales/optional-stopping-theorem/expected-stopped-value-eq-zero.md): for the chain started at $y$, with history $\mathcal F_n=\sigma(Y_0,\ldots,Y_n)$ and joint transition kernel $\Pr(Y_{n+1}=(y',u')\mid\mathcal F_n)=p(y'\mid X_n,U_n)\,\mu(u'\mid y')$, $M_n=Q(Y_n)+\sum_{j<n}(c(Y_j)-\bar\alpha)$ is a martingale: $\mathbb E[Q(Y_{n+1})\mid\mathcal F_n]=\sum_{y'}p(y'\mid X_n,U_n)\sum_{u'}\mu(u'\mid y')Q(y',u')=\sum_{y'}p(y'\mid X_n,U_n)V(y')=Q(Y_n)-c(Y_n)+\bar\alpha$, using the Poisson equation for $V$. Here $\sigma$ is a stopping time for $(\mathcal F_n)$, since $\{\sigma\le j\}=\bigcup_{i=1}^{j}\{X_i=x^\ast\}\in\mathcal F_j$, so $\sigma\wedge n$ is a stopping time bounded by $n$ (Mathlib, `MeasureTheory.IsStoppingTime.min_const`), and $M$ is stopped at $\sigma\wedge n$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): letting $n\to\infty$ in $\mathbb E M_{\sigma\wedge n}=Q(y)$, so $\mathbb E_y\sum_{j<\sigma}(c(Y_j)-\bar\alpha)=Q(y)-\mathbb E_yQ(Y_\sigma)$.
+- The action at $\sigma$: the event $\{\sigma=j\}$ is determined by $X_1,\ldots,X_j$, before $U_j$ is sampled, and on it $X_j=x^\ast$; by the joint kernel, $\mathbb E_y[g(Y_\sigma)\mathbf 1[\sigma=j]]=\Pr_y(\sigma=j)\,g(x^\ast)$ with $g(x^\ast)=\sum_u\mu(u\mid x^\ast)g(x^\ast,u)$, and summing over $j$, as $\sigma$ is finite almost surely, gives $\mathbb E_yg(Y_\sigma)=g(x^\ast)$ (plain text).
+- [Telescoping along a path](../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/sum-path-edges-sub.md): $\sum_{j<\sigma}(r^{\mathsf T}\phi(Y_{j+1})-r^{\mathsf T}\phi(Y_j))=r^{\mathsf T}\phi(Y_\sigma)-r^{\mathsf T}\phi(Y_0)$ on the finite path $Y_0,\ldots,Y_\sigma$.
+- [Law of total expectation](../../../../../../Probability/moments/law-of-total-expectation-for-a-finite-partition/integral-eq-sum-measure-real-mul-integra-2.md): conditioning on the finitely many values of $Y_0$, $\mathbb E[\phi(Y_0)S]=\sum_y\eta(y)\phi(y)\mathbb E_yS$, where under $\Pr(\cdot\mid Y_0=y)$ the forward chain is the chain started at $y$.
+- [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md): existence of $V$, through the gradient page.
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md): applied with $q=\bar r^{\mathsf T}\phi$ and $k=f_{\bar r}(x^\ast)$, since each component of $\psi$ is a combination of those of $\phi$ and $\eta(\phi(f_{\bar r}-f_{\bar r}(x^\ast)))=0$. By linearity of the finite sum over $(x,u)$, writing $\psi^i=\sum_lc_{il}\phi^l$, $\sum\eta(Q-q-k)\psi^i=\sum_lc_{il}\,\eta(\phi^l(f_{\bar r}-f_{\bar r}(x^\ast)))=0$.
+- The variance expansion in assertion 3: as $\eta$ is a probability on $\mathcal X\times\mathcal U$, expanding the square and using linearity of the finite sum gives $\eta(q^2)=\eta((q-\eta q)^2)+(\eta q)^2$ (plain text).
 
 ## Expansion
 
-A good expansion adds a page for the regeneration formula that expresses the stationary mean of $d_kZ_k$ by the time until the next visit of $x^\ast$.
+- Formalize the three assertions.
 
 ## Sources
 
