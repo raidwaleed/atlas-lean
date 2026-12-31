@@ -31,15 +31,18 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Ralph and Coop model detection by a length-dependent probability of missing a block and an exponential law for the error in the length, and treat
-the recovery of the ancestry times from block counts as an ill-conditioned inverse problem whose estimates need a penalty (not read; unverified).
+The source's claims beyond the statement above. Ralph and Coop model detection by a length-dependent probability of missing a block and an exponential law for the error in the length, with the
+functions on [Fitted detection probability and length error for IBD blocks](fitted-detection-probability-and-length-error-for-ibd-blocks.md). They treat the recovery of the ancestry times from
+block counts as an ill-conditioned inverse problem and add a penalty to the negative log-likelihood (Equation (10)).
 
-## Expansion
-
-A good expansion adds the correction for the ends of chromosomes, and special choices of $c$ and $r$ with their sources.
+On a chromosome with ends, the measure on [Expected IBD block lengths on a chromosome of finite length](expected-ibd-block-lengths-on-a-chromosome-of-finite-length.md) takes the place of
+$n_\mu(\ell)\, d\ell$ (Ralph and Coop, Equations (5)–(7)). To neglect the ends means to drop the atom of that measure and the blocks that touch one end, to
+replace the factor $\gamma - \ell$ in its density by $\gamma$, and to let $\ell$ run over $(0, \infty)$. This gives $n_\mu$, as an approximation for blocks much shorter than the chromosome
+(Ringbauer, Coop and Barton, Equations (4) and (5)).
 
 ## Sources
 
-- The model in this general form is defined here.
-- P. Ralph and G. Coop, The geography of recent genetic ancestry across Europe, PLoS Biol. 11 (2013), e1001555, Methods. <https://doi.org/10.1371/journal.pbio.1001555> (not
-  read; unverified), for the remark.
+- P. Ralph and G. Coop, The geography of recent genetic ancestry across Europe, PLoS Biol. 11 (2013), e1001555, Materials and Methods, *Inferring Ages of Common Ancestors*, Equations (4)–(10),
+  for the model on a chromosome with ends and for the remarks. <https://doi.org/10.1371/journal.pbio.1001555> (PMC3646727)
+- H. Ringbauer, G. Coop and N. H. Barton, Inferring recent demography from isolation by distance of long shared sequence blocks, Genetics 205 (2017), 1335–1351, Equations (2)–(5) for the true
+  block density, *Poisson model* with Equation (11) for the counts in bins, and Appendix D, Equation (D1), for the observed block density, there on a chromosome with ends. <https://doi.org/10.1534/genetics.116.196220> (PMC5340342)

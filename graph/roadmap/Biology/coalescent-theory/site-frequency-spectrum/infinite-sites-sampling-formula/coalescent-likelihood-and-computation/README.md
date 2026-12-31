@@ -33,6 +33,8 @@ For countable histories, [importance sampling](../../../../../ComputerScience/ma
 - [Joint composite likelihood for more than two populations](joint-sfs-composite-likelihood.md)
 - [Pooling low-count bins in the joint spectrum likelihood](pooled-low-count-sfs-likelihood.md)
 - [Observed IBD block lengths with missed blocks and length errors](observed-ibd-block-lengths-with-missed-blocks-and-length-errors.md)
+- [Expected IBD block lengths on a chromosome of finite length](expected-ibd-block-lengths-on-a-chromosome-of-finite-length.md)
+- [Fitted detection probability and length error for IBD blocks](fitted-detection-probability-and-length-error-for-ibd-blocks.md)
 - [IBD block lengths determine the ancestry times, but not in a stable way](block-lengths-determine-ancestry-times-only-unstably.md)
 - [Well-posed nonnegative Poisson inversion with quadratic stabilization](well-posed-nonnegative-poisson-inversion-with-quadratic-stabilization.md)
 - [Sensitivity and vanishing-ridge selection for Poisson block counts](sensitivity-and-vanishing-ridge-selection-for-poisson-block-counts.md)
