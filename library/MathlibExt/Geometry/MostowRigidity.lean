@@ -59,6 +59,11 @@ Jacobian inequality makes this map an isometry, which conjugates one lattice to 
 * Riccardo Benedetti, Carlo Petronio. *Lectures on Hyperbolic Geometry*, Chapter C
   (proof of geometric form in compact case in 50 pages).
 * Gopal Prasad, *Strong rigidity of ℚ-rank 1 lattices*, Invent. Math. 21 (1973), 255–286.
+* Gérard Besson, Gilles Courtois, Sylvestre Gallot, *Minimal entropy and Mostow's rigidity
+  theorems*, Ergodic Theory Dynam. Systems 16 (1996), 623–649,
+  <https://doi.org/10.1017/S0143385700009019>: the barycenter method (not read; unverified).
+* G. D. Mostow, *Quasi-conformal mappings in n-space and the rigidity of hyperbolic space forms*,
+  Publ. Math. IHÉS 34 (1968), 53–104: the first rigidity theorem (not read; unverified).
 -/
 
 @[expose] public section
