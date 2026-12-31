@@ -17,7 +17,7 @@ In all these games the map size and the number of players are unbounded, and tea
 
 ## Proof depends on
 
-- [Finite winning trees for teams with private observations](finite-winning-trees.md)
+- [Finite winning trees and a uniform first-visit bound for private teams](finite-winning-trees-and-a-uniform-first-visit-bound-for-private-teams.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [The team DFA game is undecidable](the-team-dfa-game-is-undecidable.md)
