@@ -37,7 +37,7 @@ allowed), and an integer `K`. QUESTION: is there a simple circuit in `G` whose l
 the lengths of its edges) is `K` or less?
 
 This is the undirected problem recorded in the comment of Garey and Johnson's [ND28] LONGEST
-CIRCUIT (`LongestCircuitWanted`), with the inequality reversed and negative lengths allowed;
+CIRCUIT (`LongestCircuitDefs`), with the inequality reversed and negative lengths allowed;
 with non-negative lengths it is solvable in polynomial time. With every length `-1` and
 `K = -|V|` the question is HAMILTONIAN CIRCUIT. A simple circuit is Mathlib's
 `SimpleGraph.Walk.IsCycle` (a closed walk of length at least three with no repeated vertex other
