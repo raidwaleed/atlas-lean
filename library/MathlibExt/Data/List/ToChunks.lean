@@ -83,12 +83,22 @@ private theorem forall_mem_toChunks_go_length {α : Type u} (n : Nat) (G P : Nat
     · rename_i h
       exact ih (acc.push y) groups hg (by rw [Array.size_push]; exact hstep _ ha (by simpa using h))
 
-private theorem length_le_of_mem_toChunks_go {α : Type u} (n : Nat) (xs : List α)
-    (acc : Array α) (groups : Array (List α)) (hn : 0 < n) (ha : acc.size ≤ n)
-    (hg : ∀ chunk ∈ groups.toList, chunk.length ≤ n) :
-    ∀ chunk ∈ toChunks.go n xs acc groups, chunk.length ≤ n :=
-  (forall_mem_toChunks_go_length n (· ≤ n) (· ≤ n) hn (fun m _ hm => by omega) id
-    (fun _ h => h) xs acc groups (fun g hg' => hg g (Array.mem_def.mp hg')) ha).2
+/-- Chunk lengths of `toChunks n xs`, for every `n` and `xs`: each chunk except the last has length
+`n`; each chunk has positive length and, if `0 < n`, length at most `n`. -/
+private theorem length_of_mem_toChunks {α : Type u} (n : Nat) (xs : List α) :
+    (∀ c ∈ (toChunks n xs).dropLast, c.length = n) ∧
+      ∀ c ∈ toChunks n xs, 0 < c.length ∧ (0 < n → c.length ≤ n) := by
+  cases xs with
+  | nil => simp [toChunks]
+  | cons x xs =>
+    cases n with
+    | zero => simp [toChunks]
+    | succ k =>
+      rw [toChunks.eq_3 _ _ _ (Nat.succ_ne_zero k)]
+      exact forall_mem_toChunks_go_length (k + 1) (· = k + 1)
+        (fun m => 0 < m ∧ (0 < k + 1 → m ≤ k + 1)) (by simp)
+        (fun m h hm => ⟨m.succ_pos, fun h0 => Nat.lt_of_le_of_ne (h.2 h0) hm⟩)
+        (fun _ => rfl) (by simp) xs #[x] #[] (by simp) (by simp)
 
 /-- **Chunks of a list have length at most the chunk size.** Let $n > 0$ and let $L$ be a list.
 Split $L$ from left to right into consecutive chunks of size $n$: elements go into the current
@@ -96,15 +106,8 @@ chunk until it holds $n$ elements, then a new chunk is started. Every chunk prod
 $n$ elements. -/
 theorem length_le_of_mem_toChunks {α : Type u} (n : Nat) (xs : List α)
     (hn : 0 < n) (chunk : List α) (hchunk : chunk ∈ toChunks n xs) :
-    chunk.length ≤ n := by
-  cases xs with
-  | nil => simp [toChunks] at hchunk
-  | cons x xs =>
-      cases n with
-      | zero => omega
-      | succ n =>
-          apply length_le_of_mem_toChunks_go (n + 1) xs #[x] #[] hn (by simp) (by simp)
-          rwa [@toChunks.eq_3 α (n + 1) x xs (Nat.succ_ne_zero n)] at hchunk
+    chunk.length ≤ n :=
+  ((length_of_mem_toChunks n xs).2 chunk hchunk).2 hn
 
 /-- Count invariant for the actual `toChunks.go` loop. -/
 private theorem length_toChunks_go {α : Type u} (n : Nat) (hn : 0 < n) :
@@ -162,55 +165,15 @@ theorem length_toChunks {α : Type u} (n : Nat) (xs : List α) (hn : 0 < n) :
     rw [e1, e2, Nat.add_div_right xs.length (by omega)]
     omega
 
-/-- Nonempty invariant for the actual `toChunks.go` loop. -/
-private theorem ne_nil_of_mem_toChunks_go {α : Type u} (n : Nat) :
-    ∀ (xs : List α) (acc : Array α) (groups : Array (List α)),
-      (∀ g ∈ groups, g ≠ []) → 0 < acc.size →
-      ∀ c ∈ toChunks.go n xs acc groups, c ≠ [] := by
-  intro xs acc groups hg hpos c hc
-  exact ne_nil_of_length_pos ((forall_mem_toChunks_go_length n (0 < ·) (0 < ·) Nat.one_pos
-    (fun m _ _ => Nat.succ_pos m) id (fun _ h => h) xs acc groups
-    (fun g hg' => length_pos_iff.mpr (hg g hg')) hpos).2 c hc)
-
 theorem ne_nil_of_mem_toChunks {α : Type u} (n : Nat) (xs : List α)
     (chunk : List α) (hchunk : chunk ∈ toChunks n xs) :
-    chunk ≠ [] := by
-  cases xs with
-  | nil =>
-    rw [toChunks.eq_1] at hchunk
-    simp at hchunk
-  | cons x xs =>
-    cases n with
-    | zero =>
-      simp [toChunks] at hchunk
-      simp [hchunk]
-    | succ k =>
-      rw [@toChunks.eq_3 α (k + 1) x xs (Nat.succ_ne_zero k)] at hchunk
-      exact ne_nil_of_mem_toChunks_go (k + 1) xs #[x] #[] (by intro g hg; simp at hg) (by simp) chunk hchunk
-
-/-- Full-prefix size invariant for the actual `toChunks.go` loop. -/
-private theorem length_eq_of_mem_dropLast_toChunks_go {α : Type u} (n : Nat) :
-    ∀ (xs : List α) (acc : Array α) (groups : Array (List α)),
-      (∀ g ∈ groups, g.length = n) →
-      ∀ c ∈ (toChunks.go n xs acc groups).dropLast, c.length = n := by
-  intro xs acc groups hg
-  exact (forall_mem_toChunks_go_length n (· = n) (fun _ => True) trivial (fun _ _ _ => trivial)
-    (fun _ => rfl) (fun _ _ => trivial) xs acc groups hg trivial).1
+    chunk ≠ [] :=
+  ne_nil_of_length_pos ((length_of_mem_toChunks n xs).2 chunk hchunk).1
 
 theorem length_eq_of_mem_dropLast_toChunks {α : Type u} (n : Nat) (xs : List α)
     (chunk : List α) (hchunk : chunk ∈ (toChunks n xs).dropLast) :
-    chunk.length = n := by
-  cases xs with
-  | nil =>
-    rw [toChunks.eq_1] at hchunk
-    simp at hchunk
-  | cons x xs =>
-    cases n with
-    | zero =>
-      simp [toChunks] at hchunk
-    | succ k =>
-      rw [@toChunks.eq_3 α (k + 1) x xs (Nat.succ_ne_zero k)] at hchunk
-      exact length_eq_of_mem_dropLast_toChunks_go (k + 1) xs #[x] #[] (by intro g hg; simp at hg) chunk hchunk
+    chunk.length = n :=
+  (length_of_mem_toChunks n xs).1 chunk hchunk
 
 
 end List
