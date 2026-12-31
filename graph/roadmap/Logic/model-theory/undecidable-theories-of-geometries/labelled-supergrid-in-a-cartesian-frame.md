@@ -1,12 +1,12 @@
 # A labelled Cartesian frame decodes to a labelled supergrid
 
-Let $T\subseteq\mathbb R^n$ [extend linearly in 2D](affine-betweenness-structures.md), let $S$ be a nonempty finite set of tile symbols and let $C$ be any $S$-labelled Cartesian frame on $T$.
+Let $T\subseteq\mathbb R^n$ [extend linearly in 2D](affine-betweenness-structures-2.md), let $S$ be a nonempty finite set of tile symbols and let $C$ be any $S$-labelled Cartesian frame on $T$.
 
 The [decoded structure $\mathcal D_C$](decoded-structure-of-a-labelled-cartesian-frame.md) is isomorphic to some $S$-labelled supergrid. That is, there is a bijection from the domain of that supergrid onto $D_C$ preserving and reflecting the horizontal and vertical relations $H,V$ and every tile predicate $P_t\in S$.
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [The structure decoded from a labelled Cartesian frame](decoded-structure-of-a-labelled-cartesian-frame.md)
 
 ## Proof depends on

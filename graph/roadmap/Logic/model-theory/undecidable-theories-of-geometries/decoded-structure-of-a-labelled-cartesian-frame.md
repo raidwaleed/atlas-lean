@@ -1,6 +1,6 @@
 # The structure decoded from a labelled Cartesian frame
 
-Let $T \subseteq \mathbb R^n$, $n \ge 1$, with [affine betweenness](affine-betweenness-structures.md) $\beta$. Write $\beta^*$ for strict betweenness. For a [Wang tile](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) $t$ with natural-number colours in top, right, bottom, left order, let $P_t$ be its unary tile symbol. Use the convention of a fixed computable injection $t \mapsto N(t)$ into the positive integers. Let $S$ be a nonempty finite set of tile symbols.
+Let $T \subseteq \mathbb R^n$, $n \ge 1$, with [affine betweenness](affine-betweenness-structures-2.md) $\beta$. Write $\beta^*$ for strict betweenness. For a [Wang tile](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) $t$ with natural-number colours in top, right, bottom, left order, let $P_t$ be its unary tile symbol. Use the convention of a fixed computable injection $t \mapsto N(t)$ into the positive integers. Let $S$ be a nonempty finite set of tile symbols.
 
 **Grid and labels.** The grid $G$ has domain $\mathbb N^2$ and relations
 
@@ -45,7 +45,7 @@ where $\exists^{=m}x$ requires exactly $m$ distinct witnesses.
 ## Depends on
 
 - [Interpreting a first-order language](../first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md)
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [ω-like sequences in Euclidean space are copies of the naturals](omega-like-sequences-in-euclidean-space-are-copies-of-the-naturals.md)
 - [Wang tiles and valid tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 

@@ -2,13 +2,13 @@
 
 If a set T of points of a Euclidean space contains a piece of a two-dimensional flat in a suitably dense way, then the first-order theory of all expansions of (T, β) by one unary predicate is Σ⁰₁-hard, hence undecidable.
 
-**Theorem (Kuusisto, Meyers and Virtema).** Let $T \subseteq \mathbb R^n$ and let $\beta$ be the corresponding betweenness relation. If $T$ [extends linearly in 2D](affine-betweenness-structures.md), then the first-order theory of the unary expansion class $\mathcal E(T, \beta)$ is $\Sigma^0_1$-hard.
+**Theorem (Kuusisto, Meyers and Virtema).** Let $T \subseteq \mathbb R^n$ and let $\beta$ be the corresponding betweenness relation. If $T$ [extends linearly in 2D](affine-betweenness-structures-2.md), then the first-order theory of the unary expansion class $\mathcal E(T, \beta)$ is $\Sigma^0_1$-hard.
 
 This applies for instance to $(\mathbb R^2, \beta)$, $(\mathbb Q^2, \beta)$, the plane of algebraic reals and $([0, 1]^3, \beta)$. Extending linearly in 1D does not suffice: the monadic $\Pi^1_1$-theory of $(\mathbb R, \beta)$ is decidable.
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

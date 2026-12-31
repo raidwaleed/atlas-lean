@@ -2,13 +2,13 @@
 
 If T extends linearly in 2D, the first-order theory of the structures (T, β, P) with P a finite subset of T is Π⁰₁-hard, hence undecidable.
 
-**Theorem (Kuusisto, Meyers and Virtema).** Let $T \subseteq \mathbb R^n$ and let $\beta$ be the corresponding betweenness relation. If $T$ [extends linearly in 2D](affine-betweenness-structures.md), then the first-order theory of the class $\mathcal F(T, \beta) = \{(T, \beta, P) \mid P \subseteq T \text{ finite}\}$ is $\Pi^0_1$-hard.
+**Theorem (Kuusisto, Meyers and Virtema).** Let $T \subseteq \mathbb R^n$ and let $\beta$ be the corresponding betweenness relation. If $T$ [extends linearly in 2D](affine-betweenness-structures-2.md), then the first-order theory of the class $\mathcal F(T, \beta) = \{(T, \beta, P) \mid P \subseteq T \text{ finite}\}$ is $\Pi^0_1$-hard.
 
 The source notes that the argument adapts to other restricted expansion classes, with $P$ ranging over polygons, finite unions of closed rectangles or semialgebraic sets.
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [The arithmetical class $\Pi_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

@@ -1,6 +1,6 @@
 # Undecidable theories of geometries and fields
 
-Ziegler's theorem on finite subtheories of the theory of the real field and its transfer to axiomatic plane geometries through bi-interpretations with fields, and the undecidability of expansions of affine betweenness structures by unary predicates through reductions from tiling problems.
+Ziegler's theorem on finite subtheories of the theory of the real field and its transfer to axiomatic plane geometries through bi-interpretations with fields, and the undecidability of expansions of affine betweenness structures by unary predicates through reductions from tiling problems. For an affine betweenness structure $(T, \beta)$, $\mathcal E(T, \beta)$ denotes the class of expansions $(T, \beta, P)$ with $P \subseteq T$ arbitrary, and $\mathcal F(T, \beta)$ the subclass with $P$ finite, as in A. Kuusisto, J. Meyers and J. Virtema, "Undecidable First-Order Theories of Affine Geometries", *Logical Methods in Computer Science* 9(4), 2013, paper 26, pp. 1–23, <https://doi.org/10.2168/LMCS-9(4:26)2013>; numbers from arXiv:1310.8200v3, <https://arxiv.org/abs/1310.8200v3>: Section 2.3 (betweenness, lines, flats, extending linearly, unary expansion classes) and Section 1.
 
 See also the [axioms for metric Wu planes and origami planes](../part-01/axioms-for-metric-wu-planes-and-origami-planes/README.md).
 
@@ -10,7 +10,6 @@ See also the [axioms for metric Wu planes and origami planes](../part-01/axioms-
 - [Point](point.md)
 - [Affine Betweenness Data](affine-betweenness-data.md)
 - [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
-- [Affine betweenness structures](affine-betweenness-structures.md)
 - [Affine, Pappian, Hilbert and Euclidean planes have undecidable theories](affine-pappian-hilbert-and-euclidean-planes.md)
 - [Betweenness with a finite unary predicate has a Π⁰₁-hard theory](betweenness-with-a-finite-unary-predicate-is.md)
 - [Unary expansions of Euclidean betweenness are Π¹₁-hard](unary-expansions-of-euclidean-betweenness-are.md)
