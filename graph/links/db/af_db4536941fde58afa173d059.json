@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/two-sided-stieltjes-inversion-for-a-complex-measure.md"}], "id": "af_db4536941fde58afa173d059", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/two-sided-stieltjes-inversion-for-a-complex-measure.md"}], "id": "af_db4536941fde58afa173d059", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.ComplexMeasure.two_sided_stieltjes_inversion"}}]}

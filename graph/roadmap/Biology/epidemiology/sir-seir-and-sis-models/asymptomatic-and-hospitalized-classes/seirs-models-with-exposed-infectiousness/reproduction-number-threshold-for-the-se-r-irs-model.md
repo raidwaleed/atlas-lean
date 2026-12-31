@@ -7,7 +7,7 @@ $$\begin{aligned}
 \dot I &= \sigma E - \gamma I, & \dot R &= \delta E + \gamma I - \omega R,
 \end{aligned}$$
 
-with all parameters positive.
+with $n,\beta,\sigma,\delta,\gamma,\omega>0$. The feasible region is given by $S,E,I,R\ge0$ and $S+E+I+R=n$, and stability means stability within it.
 
 **Theorem.** The basic reproduction number is
 

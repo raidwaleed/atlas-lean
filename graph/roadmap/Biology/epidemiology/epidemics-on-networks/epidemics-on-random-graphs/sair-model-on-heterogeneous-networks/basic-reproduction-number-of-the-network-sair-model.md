@@ -1,10 +1,10 @@
 # Basic reproduction number of the network SAIR model
 
-**Model.** On an uncorrelated network with degree distribution $p(k)$ over degrees $k_1, \dots, k_n$ and mean degree $\langle k\rangle$, let $S_k, A_k, I_k, R_k$ be the fractions of degree-$k$ nodes that are susceptible, asymptomatically infected, symptomatically infected and removed, and
+**Model.** On an uncorrelated network with degree distribution $p(k)$ over degrees $k_1, \dots, k_n$ and mean degree $\langle k\rangle>0$, let $S_k, A_k, I_k, R_k$ be the fractions of degree-$k$ nodes that are susceptible, asymptomatically infected, symptomatically infected and removed, and
 
 $$\Theta_A = \frac{1}{\langle k \rangle}\sum_{k'} k' p(k') A_{k'}, \qquad \Theta_I = \frac{1}{\langle k \rangle}\sum_{k'} k' p(k') I_{k'} .$$
 
-With transmission rates $\beta_1$ (asymptomatic) and $\beta_2$ (symptomatic), probability $\alpha \in [0,1]$ that a new infection is asymptomatic, progression rate $m$ from $A$ to $I$ after a latent delay $\tau \ge 0$, and removal rates $\gamma_1, \gamma_2 > 0$,
+With nonnegative transmission rates $\beta_1$ (asymptomatic) and $\beta_2$ (symptomatic), probability $\alpha \in [0,1]$ that a new infection is asymptomatic, progression rate $m \ge 0$ from $A$ to $I$ after a latent delay $\tau \ge 0$, and removal rates $\gamma_1, \gamma_2 > 0$,
 
 $$\begin{aligned}
 \dot S_k &= -k S_k(\beta_1\Theta_A + \beta_2 \Theta_I), \\
@@ -25,7 +25,7 @@ Let $P$ be the $n \times n$ matrix $P_{ij} = k_i k_j p(k_j)/\langle k\rangle$, w
 
 $$F = \begin{pmatrix} \alpha\beta_1 P & \alpha\beta_2 P \\ (1-\alpha)\beta_1 P & (1-\alpha)\beta_2 P \end{pmatrix}, \qquad V = \begin{pmatrix} (m+\gamma_1) I_n & 0 \\ -m I_n & \gamma_2 I_n \end{pmatrix}$$
 
-(the delay does not affect the next-generation matrix). Then $FV^{-1} = \big(\begin{smallmatrix}\alpha\\1-\alpha\end{smallmatrix}\big)\big(c_A,\ \beta_2/\gamma_2\big) \otimes P$ with $c_A = \beta_1/(m+\gamma_1) + m\beta_2/((m+\gamma_1)\gamma_2)$; both Kronecker factors have rank one, so $\rho(FV^{-1})$ is the product of their traces, $\big(\alpha c_A + (1-\alpha)\beta_2/\gamma_2\big)\langle k^2\rangle/\langle k\rangle$. Interventions act on the bracket (reducing $\beta_1, \beta_2$, raising $\gamma_2$ by isolation) or on the network factor (reducing contacts of high-degree nodes).
+(the delay does not affect the next-generation matrix). Then $FV^{-1} = \big(\begin{smallmatrix}\alpha\\1-\alpha\end{smallmatrix}\big)\big(c_A,\ \beta_2/\gamma_2\big) \otimes P$ with $c_A = \beta_1/(m+\gamma_1) + m\beta_2/((m+\gamma_1)\gamma_2)$; both Kronecker factors have rank at most one, so $\rho(FV^{-1})$ is the product of their traces, $\big(\alpha c_A + (1-\alpha)\beta_2/\gamma_2\big)\langle k^2\rangle/\langle k\rangle$. Interventions act on the bracket (reducing $\beta_1, \beta_2$, raising $\gamma_2$ by isolation) or on the network factor (reducing contacts of high-degree nodes).
 
 ## Sources
 
