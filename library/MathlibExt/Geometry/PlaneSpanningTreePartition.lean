@@ -154,11 +154,18 @@ private def chord (c : Colouring) (g : Fin 3) (i j : Fin 5) : Fin 8 :=
 
 private def spoke (c : Colouring) (g : Fin 3) (i : Fin 5) : Fin 8 := c (rim g i) 15
 
-private lemma increasing (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3)
-    {i j k l : Fin 5} (hi : i < k) (hj : j < l) : chord f g i j ≠ chord f g k l := by
+/-- Suppose `f` partitions the wheel's edges into plane spanning trees. If two chords `i → j`
+and `k → l` from group `g` to group `g + 1` have the same colour and the same gap, in the form
+`i + l = k + j`, then they are the same chord. -/
+private lemma sameGap (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3)
+    {i j k l : Fin 5} (he : chord f g i j = chord f g k l)
+    (hgap : i.val + l.val = k.val + j.val) : i = k ∧ j = l := by
   have h : ∀ (s : Fin 3) (a b c d : Fin 5), a < c → b < d →
       Alternates (rim s a) (rim (s + 1) b) (rim s c) (rim (s + 1) d) := by decide +kernel
-  exact different hf (h g i j k l hi hj)
+  rcases lt_trichotomy i k with hi | hi | hi
+  · exact (different hf (h g i j k l hi (by omega)) he).elim
+  · exact ⟨hi, by omega⟩
+  · exact (different hf (h g k l i j hi (by omega)) he.symm).elim
 
 private lemma consecutive (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3)
     {i j k l : Fin 5} (h : chord f g i j = chord f (g + 1) k l) : j ≤ k := by
@@ -167,14 +174,17 @@ private lemma consecutive (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3
     decide +kernel
   exact le_of_not_gt fun hlt => different hf (ht g i j k l hlt) h
 
+/-- Suppose `f` partitions the wheel's edges into plane spanning trees. A spoke with the colour of
+the chord `i → j` from group `g` to group `g + 1` starts no later than `i` if it starts in
+group `g`, and no earlier than `j` if it starts in group `g + 1`. -/
 private lemma innerSpokes (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (i j : Fin 5) :
-    (∀ t, i < t → spoke f g t ≠ chord f g i j) ∧
-    (∀ t, t < j → spoke f (g + 1) t ≠ chord f g i j) := by
+    (∀ t, spoke f g t = chord f g i j → t ≤ i) ∧
+    (∀ t, spoke f (g + 1) t = chord f g i j → j ≤ t) := by
   have ht : ∀ (s : Fin 3) (a b t : Fin 5),
       (a < t → Alternates (rim s a) (rim (s + 1) b) (rim s t) 15) ∧
       (t < b → Alternates (rim s a) (rim (s + 1) b) (rim (s + 1) t) 15) := by decide +kernel
-  exact ⟨fun t h => (different hf ((ht g i j t).1 h)).symm,
-    fun t h => (different hf ((ht g i j t).2 h)).symm⟩
+  exact ⟨fun t h => le_of_not_gt fun hlt => different hf ((ht g i j t).1 hlt) h.symm,
+    fun t h => le_of_not_gt fun hlt => different hf ((ht g i j t).2 hlt) h.symm⟩
 
 private lemma endpoints (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (i j : Fin 5)
     (k : Fin 8) (h : chord f g i j = k) : spoke f g i ≠ k ∨ spoke f (g + 1) j ≠ k := by
@@ -205,12 +215,8 @@ private def extra (c : Colouring) (g : Fin 3) (k : Fin 8) : ℕ :=
 
 private lemma totalBonus (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) :
     ∑ k, bonus f g k = 5 := by
-  have hinj : Function.Injective (fun i => chord f g i i) := by
-    intro i j h
-    rcases lt_trichotomy i j with hlt | he | hgt
-    · exact (increasing hf g hlt hlt h).elim
-    · exact he
-    · exact (increasing hf g hgt hgt h.symm).elim
+  have hinj : Function.Injective (fun i => chord f g i i) := fun i j h =>
+    (sameGap hf g h (Nat.add_comm ..)).1
   simp [bonus, diagonals, card_image_of_injective _ hinj]
 
 private lemma totalExtra (c : Colouring) (g : Fin 3) : ∑ k, extra c g k = 10 := by
@@ -244,10 +250,8 @@ private lemma longest (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (k
         obtain ⟨hq', hqk⟩ := spec q hq
         change gap p - 1 = gap q - 1 at he
         unfold gap at he
-        rcases lt_trichotomy p.1 q.1 with h | h | h
-        · exact (increasing hf g h (show p.2 < q.2 by omega) (hpk.trans hqk.symm)).elim
-        · exact Prod.ext h (by omega)
-        · exact (increasing hf g h (show q.2 < p.2 by omega) (hqk.trans hpk.symm)).elim
+        have h := sameGap hf g (hpk.trans hqk.symm) (by omega)
+        exact Prod.ext h.1 h.2
     rw [card_range] at bound
     change i.val + s.card ≤ j.val
     change s.card ≤ j.val - i.val at bound
@@ -280,26 +284,17 @@ private lemma cuts (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (k : 
   have rot : g + 1 + 1 + 1 = g := (by decide : ∀ s : Fin 3, s + 1 + 1 + 1 = s) g
   obtain ⟨b, x, hx⟩ := longest hf (g + 1) k
   obtain ⟨y, a, hy⟩ := longest hf (g + 1 + 1) k
-  refine ⟨a, b, ?_, ?_, ?_, ?_⟩
-  · intro t ht
-    rcases hy with ⟨h, _⟩ | ⟨_, ha, _⟩
-    · have hne := (innerSpokes hf (g + 1 + 1) y a).2 t
-      rw [rot, h] at hne
-      exact le_of_not_gt fun hlt => hne hlt ht
-    · omega
-  · intro t ht
-    rcases hx with ⟨h, _⟩ | ⟨hb, _⟩
-    · exact le_of_not_gt fun hlt => (innerSpokes hf (g + 1) b x).1 t hlt (ht.trans h.symm)
-    · omega
-  · intro i j hij
-    constructor
-    · rcases hy with ⟨h, _⟩ | ⟨_, ha, _⟩
-      · apply consecutive hf (g + 1 + 1) (i := y) (l := j)
-        rw [rot, h, hij]
-      · omega
-    · rcases hx with ⟨h, _⟩ | ⟨hb, _⟩
-      · exact consecutive hf g (hij.trans h.symm)
-      · omega
+  have hA : (∀ t, spoke f g t = k → a ≤ t) ∧ ∀ i j, chord f g i j = k → a ≤ i := by
+    rcases hy with ⟨h, _⟩ | ⟨_, rfl, _⟩
+    · exact ⟨fun t ht => (innerSpokes hf (g + 1 + 1) y a).2 t (by rw [rot, ht, h]),
+        fun i j hij => consecutive hf (g + 1 + 1) (i := y) (l := j) (by rw [rot, h, hij])⟩
+    · exact ⟨fun _ _ => Fin.zero_le _, fun _ _ _ => Fin.zero_le _⟩
+  have hB : (∀ t, spoke f (g + 1) t = k → t ≤ b) ∧ ∀ i j, chord f g i j = k → j ≤ b := by
+    rcases hx with ⟨h, _⟩ | ⟨rfl, _⟩
+    · exact ⟨fun t ht => (innerSpokes hf (g + 1) b x).1 t (ht.trans h.symm),
+        fun i j hij => consecutive hf g (hij.trans h.symm)⟩
+    · exact ⟨fun t _ => Fin.le_last t, fun _ j _ => Fin.le_last j⟩
+  refine ⟨a, b, hA.1, hB.1, fun i j h => ⟨hA.2 i j h, hB.2 i j h⟩, ?_⟩
   · have hxy : x ≤ y := by
       rcases hx with ⟨h, _⟩ | ⟨_, hx, _⟩
       · rcases hy with ⟨h', _⟩ | ⟨hy, _⟩
@@ -324,42 +319,27 @@ private lemma middle (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (k 
     (hab : ∀ i j, chord f g i j = k → a ≤ i ∧ j ≤ b) :
     (left f g k).card + (right f g k).card + extra f g k + 3 * bonus f g k + a.val ≤
       4 + b.val := by
-  have hleft : ∀ t ∈ left f g k, a ≤ t ∧ spoke f g t = k := by
-    intro t ht
-    have h := (mem_filter.mp ht).2
-    exact ⟨ha t h, h⟩
-  have hright : ∀ t ∈ right f g k, t ≤ b ∧ spoke f (g + 1) t = k := by
-    intro t ht
-    have h := (mem_filter.mp ht).2
-    exact ⟨hb t h, h⟩
+  have hleft : ∀ t ∈ left f g k, a ≤ t ∧ spoke f g t = k := fun t ht =>
+    ⟨ha t (mem_filter.mp ht).2, (mem_filter.mp ht).2⟩
+  have hright : ∀ t ∈ right f g k, t ≤ b ∧ spoke f (g + 1) t = k := fun t ht =>
+    ⟨hb t (mem_filter.mp ht).2, (mem_filter.mp ht).2⟩
   obtain ⟨i, j, ⟨hij, hgap⟩ | ⟨_, _, he, hd⟩⟩ := longest hf g k
   · obtain ⟨hai, hjb⟩ := hab i j hij
     obtain ⟨hl, hr⟩ := innerSpokes hf g i j
     rw [hij] at hl hr
     have hlim : left f g k ⊆ Icc a i := fun t ht =>
-      mem_Icc.mpr ⟨(hleft t ht).1, le_of_not_gt fun h => hl t h (hleft t ht).2⟩
+      mem_Icc.mpr ⟨(hleft t ht).1, hl t (hleft t ht).2⟩
     have hrim : right f g k ⊆ Icc j b := fun t ht =>
-      mem_Icc.mpr ⟨le_of_not_gt fun h => hr t h (hright t ht).2, (hright t ht).1⟩
+      mem_Icc.mpr ⟨hr t (hright t ht).2, (hright t ht).1⟩
     have hw : bonus f g k ≤ 1 := by unfold bonus; split <;> decide
-    rcases endpoints hf g i j k hij with hi | hj
-    · have hlt : left f g k ⊆ Ico a i := by
-        intro t ht
-        obtain ⟨hat, hti⟩ := mem_Icc.mp (hlim ht)
-        exact mem_Ico.mpr ⟨hat, hti.lt_of_ne (by rintro rfl; exact hi (hleft t ht).2)⟩
-      have l := card_le_card hlt
-      have r := card_le_card hrim
-      rw [Fin.card_Ico] at l
-      rw [Fin.card_Icc] at r
-      omega
-    · have hgt : right f g k ⊆ Ioc j b := by
-        intro t ht
-        obtain ⟨hjt, htb⟩ := mem_Icc.mp (hrim ht)
-        exact mem_Ioc.mpr ⟨hjt.lt_of_ne (by rintro rfl; exact hj (hright _ ht).2), htb⟩
-      have l := card_le_card hlim
-      have r := card_le_card hgt
-      rw [Fin.card_Icc] at l
-      rw [Fin.card_Ioc] at r
-      omega
+    have hl := card_le_card hlim
+    have hr := card_le_card hrim
+    -- If the bound fails, both inclusions are equalities, so both endpoint spokes have colour `k`.
+    by_contra! hlt
+    have l := eq_of_subset_of_card_le hlim (by rw [Fin.card_Icc] at hr ⊢; omega)
+    have r := eq_of_subset_of_card_le hrim (by rw [Fin.card_Icc] at hl ⊢; omega)
+    exact (endpoints hf g i j k hij).elim (· (hleft i (l ▸ right_mem_Icc.mpr hai)).2)
+      (· (hright j (r ▸ left_mem_Icc.mpr hjb)).2)
   · have l : left f g k ⊆ Ico a 4 := fun t ht =>
       mem_Ico.mpr ⟨(hleft t ht).1, (mem_Ico.mp (mem_filter.mp ht).1).2⟩
     have r : right f g k ⊆ Ioc 0 b := fun t ht =>
@@ -370,34 +350,23 @@ private lemma middle (hf : IsPlaneSpanningTreePartition point f) (g : Fin 3) (k 
     rw [Fin.card_Ioc] at hr
     omega
 
--- There are fifteen diagonal occurrences in eight colours, so some colour occurs at most
--- once. Rotate the labels to make both outer interfaces miss that colour.
+-- There are fifteen diagonal occurrences in eight colours. If for every rotation of the labels
+-- the outer interfaces met all eight colours, each colour would occur at least twice: 16 > 15.
 private lemma missing (hf : IsPlaneSpanningTreePartition point f) :
     ∃ g, (outer f g).card < 8 := by
-  have he : ∃ k, bonus f 0 k + bonus f 1 k + bonus f 2 k < 2 := by
-    by_contra! h
-    have hsum := sum_le_sum (s := univ) (fun k _ => h k)
-    simp only [sum_add_distrib, totalBonus hf, sum_const, card_univ, Fintype.card_fin,
-      smul_eq_mul] at hsum
-    omega
-  obtain ⟨k, hk⟩ := he
-  have hm : ∃ g, k ∉ outer f g := by
-    by_cases h₀ : k ∈ diagonals f 0
-    · refine ⟨0, ?_⟩
-      change k ∉ diagonals f 1 ∪ diagonals f 2
-      simp only [mem_union]
-      simp only [bonus, h₀, ite_true] at hk
-      split_ifs at hk <;> simp_all
-    by_cases h₁ : k ∈ diagonals f 1
-    · refine ⟨1, ?_⟩
-      change k ∉ diagonals f 2 ∪ diagonals f 0
-      simp [bonus, h₀, h₁] at hk
-      simp [h₀, hk]
-    · refine ⟨2, ?_⟩
-      change k ∉ diagonals f 0 ∪ diagonals f 1
-      simp [h₀, h₁]
-  obtain ⟨g, hg⟩ := hm
-  exact ⟨g, card_lt_univ_of_notMem hg⟩
+  by_contra! h
+  have hm : ∀ g k, k ∈ diagonals f (g + 1) ∨ k ∈ diagonals f (g + 1 + 1) := fun g k =>
+    mem_union.mp (by_contra fun hk => (h g).not_gt (card_lt_univ_of_notMem hk))
+  have htwo (k : Fin 8) : 2 ≤ bonus f 0 k + bonus f 1 k + bonus f 2 k := by
+    have h₀ : k ∈ diagonals f 1 ∨ k ∈ diagonals f 2 := hm 0 k
+    have h₁ : k ∈ diagonals f 2 ∨ k ∈ diagonals f 0 := hm 1 k
+    have h₂ : k ∈ diagonals f 0 ∨ k ∈ diagonals f 1 := hm 2 k
+    unfold bonus
+    split_ifs <;> simp_all
+  have hsum := sum_le_sum (s := univ) (fun k _ => htwo k)
+  simp only [sum_add_distrib, totalBonus hf, sum_const, card_univ, Fintype.card_fin,
+    smul_eq_mul] at hsum
+  omega
 
 -- The total weight is 30 + 5(3 + 4 + 4) + 8 = 93. The cuts and middle bounds allow
 -- at most 8 per colour, with a surcharge of 4 for at most seven colours: at most 92.
@@ -410,16 +379,11 @@ private lemma impossible (hf : IsPlaneSpanningTreePartition point f) : False := 
     obtain ⟨a, b, ha, hb, hab, h⟩ := cuts hf g k
     have hm := middle hf g k a b ha hb hab
     omega
-  have hl : ∑ k, (left f g k).card = 4 := by
-    unfold left
-    rw [sum_card_fiberwise_eq_card_filter]
-    simp
-  have hr : ∑ k, (right f g k).card = 4 := by
-    unfold right
-    rw [sum_card_fiberwise_eq_card_filter]
-    simp
+  have hs : ∑ k, (left f g k).card = 4 ∧ ∑ k, (right f g k).card = 4 := by
+    unfold left right
+    simp [sum_card_fiberwise_eq_card_filter]
   have hsum := sum_le_sum (s := univ) (fun k _ => weight k)
-  simp only [sum_add_distrib, ← mul_sum, totalExtra, totalBonus hf, hl, hr, sum_const,
+  simp only [sum_add_distrib, ← mul_sum, totalExtra, totalBonus hf, hs.1, hs.2, sum_const,
     card_univ, Fintype.card_fin, smul_eq_mul, sum_boole, filter_mem_eq_inter, univ_inter,
     Nat.cast_id] at hsum
   omega
