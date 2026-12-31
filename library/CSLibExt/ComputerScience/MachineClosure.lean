@@ -27,6 +27,12 @@ under adding and removing stuttering steps. This file defines the closure of a s
 and three conditions on a specification: machine closure, finite invisible nondeterminism and
 internal continuity.
 
+The four facts stated in the last paragraph of the repository page *Machine closure, finite
+invisible nondeterminism and internal continuity* are not formalized here: every safety property
+has a fin specification, every specification of a safety property is internally continuous, every
+property has a machine-closed specification, and the externally visible property induced by a fin
+state machine is a safety property.
+
 ## Main definitions
 
 * `Cslib.AbadiLamport.behaviorClosure`: the closure $\overline{X}$ of a set of behaviors.
@@ -45,6 +51,13 @@ internal continuity.
 * The machine property is `{σ | Cslib.LTS.MachineBehavior N F ⟨σ⟩}`, the property
   $P = M \cap L$ is `Cslib.AbadiLamport.specificationProperty` and the externally visible property
   $O$ is `Cslib.AbadiLamport.visibleProperty`.
+* The definitions accept an arbitrary set `L` of behaviors as the supplementary property, and
+  `Cslib.AbadiLamport.IsFinProperty` and `Cslib.AbadiLamport.IsInternallyContinuousProperty` an
+  arbitrary set `P` of behaviors as the property. On the repository page *Refinement mappings prove
+  implementation*, which defines specifications, a supplementary property is moreover closed under
+  stuttering: two behaviors that differ only by adding or removing stuttering steps of complete
+  states are both in it or both outside it. The definitions here do not assume this; it is the
+  stutter-invariance hypothesis of `Cslib.AbadiLamport.refinementMapping_implements`.
 -/
 
 @[expose] public section
@@ -102,8 +115,11 @@ is finite, where $\tau_i^E$ is the externally visible component of $\tau_i$. Her
 removes stuttering steps, replacing every run of equal consecutive elements by a single one
 (`List.destutter`).
 
-This reading, in which the prefixes have any length and both their comparison with the prefix of
-$\sigma$ and their count are made after removing stuttering steps, is introduced here.
+Three conventions make this precise, and they are introduced here: the full prefix
+$(\tau_0, \dots, \tau_{m-1})$ may have any length $m$, not only $n$; its visible projection is
+compared with the prefix of $\sigma$ after removing stuttering steps from both; and full prefixes
+are counted after removing stuttering steps of complete states, pairs of a visible and an internal
+component, so that full prefixes that differ only by repeated consecutive states count once.
 
 Source: as defined on the repository page *Machine closure, finite invisible nondeterminism and
 internal continuity* (`machine-closure-and-internal-continuity.md` in
