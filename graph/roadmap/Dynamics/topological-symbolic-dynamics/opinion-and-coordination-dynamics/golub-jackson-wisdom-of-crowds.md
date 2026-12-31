@@ -26,16 +26,6 @@ $$
 
 Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, proving Part 1 directly by Chebyshev's inequality. For Part 2, when $x_i^{(n)} \in [0, 1]$ we also have $B_n \in [0, 1]$ and $(B_n - \mu)^2 \le 1$ uniformly, so by bounded convergence $B_n \xrightarrow{\mathbb{P}} \mu$ is equivalent to $\mathbb{E}[(B_n - \mu)^2] \to 0$, which by Part 1 holds if and only if $\max_i \pi_i^{(n)} \to 0$.
 
-## Depends on
-
-- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
-- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
-
-## Proof depends on
-
-- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
-
 ## Sources
 
 - B. Golub and M. O. Jackson, ["Naive learning in social networks and the wisdom of crowds"](https://doi.org/10.1257/mic.2.1.112), *American Economic Journal: Microeconomics* 2 (2010), no. 1, 112–149, Proposition 1, Lemma 1, and Proposition 2.
