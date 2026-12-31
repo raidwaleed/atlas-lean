@@ -19,6 +19,7 @@ Mathematics Subject Classification (MSC2020): 12F20.
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Adjoining transcendental elements](adjoining-transcendental-elements/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
+- [Intermediate fields of a finitely generated field extension](intermediate-fields-of-a-finitely-generated-extension.md)
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
 - [Spaces with small product span](spaces-with-small-product-span/README.md)
 - [Algebraic intermediate fields](algebraic-intermediate-fields/README.md)

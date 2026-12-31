@@ -23,6 +23,8 @@ it equals $[K(t):K(u)]$. [Lüroth's theorem](../transcendence-bases-and-transcen
 - [The indeterminate is algebraic over a nonconstant intermediate field](algebraic-indeterminate.md)
 - [Elements of a simple extension as quotients of polynomial values](simple-extension-fractions.md)
 - [When a Möbius orbit sum generates the fixed field](mobius-orbit-sum.md)
+- [Fixed field of a finite group of Möbius transformations](fixed-field-of-a-finite-moebius-group.md)
+- [Gordan–Igusa theorem on subfields of transcendence degree one](gordan-igusa-theorem.md)
 - [Weighted polynomial substitution with distinct numerator degrees](weighted-polynomial-substitution-with-distinct-numerator-degrees.md)
 - [Polynomial criterion for weighted rational substitution](polynomial-criterion-for-weighted-rational-substitution.md)
 - [Polynomials invariant under a weighted order-three substitution](weighted-order-three-substitution.md)
