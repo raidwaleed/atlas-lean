@@ -4,7 +4,7 @@ Let a cancellative commutative monoid $M$ with identity $1_M$ grade a commutativ
 
 ## Depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Internal direct sum decompositions](../internal-direct-sum-decompositions/statement.md)
 - [The identity of a graded ring lies in the identity component](../homogeneous-products-and-degree-zero-projection/the-identity-lies-in-the-identity-component.md), for the subring $R_{1_M}$
 - [Subring containing the identity](../../rings-and-fields/subring-with-identity.md)
@@ -12,7 +12,7 @@ Let a cancellative commutative monoid $M$ with identity $1_M$ grade a commutativ
 
 ## Proof depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Units and nilpotent elements in the identity component of a graded ring](../homogeneous-products-and-degree-zero-projection/units-in-the-identity-component.md), for a sum of two units of $R_{1_M}$
 

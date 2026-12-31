@@ -4,7 +4,7 @@ Let $A$ be a nonzero commutative ring with identity that is unit-additive. If it
 
 ## Depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 - [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of a ring with identity.
 

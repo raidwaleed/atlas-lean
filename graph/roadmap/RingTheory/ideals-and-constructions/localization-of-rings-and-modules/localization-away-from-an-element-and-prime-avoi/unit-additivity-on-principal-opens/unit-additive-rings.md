@@ -17,3 +17,4 @@ None; this is a definition.
 ## Sources
 
 - Neil Epstein, *Fundamental algebraic sets and locally unit-additive rings*, *Journal of Pure and Applied Algebra* **229** (2025), no. 11, article 108112; [arXiv:2502.20544v2](https://arxiv.org/abs/2502.20544v2), §3.1, opening paragraph, p. 6.
+- N. Epstein and J. Shapiro, *Rings where a non-nilpotent sum of units is a unit*, Journal of Algebra 672 (2025), 120–144; arXiv:2307.11036v6, Definition 1.1, p. 1 (not read; unverified).
