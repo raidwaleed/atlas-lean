@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesIntegralCoefficientSequenceExact
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesModCoefficientSequenceExact
+import MathlibExt.AlgebraicGeometry.MotivicReducedPowerBetaSquared
 import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.CategoryTheory.Sites.LeftExact
@@ -32,135 +33,8 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite _root_.A
 open MathlibExt.AlgebraicGeometry
 open FiniteTransferCycleModels FiniteTransferProductModels MotivicStandardSchemes
 open MotivicBocksteinModels NisnevichTransferModels EffectiveMotivicComplexModels
+open MotivicReducedPowerWanted (projection insertion_projection projection_comm reduced_summand)
 open scoped ZeroObject Simplicial
-
-section Torus
-variable {k : Type} [Field k] {P : SmoothProductSystem k} (A : StandardSchemes P)
-  {n m r : ℕ}
-
-private def torusHom (a : torusRing k n →ₐ[k] torusRing k m) : A.torus m ⟶ A.torus n :=
-  Over.homMk ((A.torusIso m).hom ≫ Spec.map (CommRingCat.ofHom a.toRingHom) ≫
-    (A.torusIso n).inv) (by
-      rw [A.torus_base, A.torus_base m]
-      have h : CommRingCat.ofHom (algebraMap k (torusRing k n)) ≫
-          CommRingCat.ofHom a.toRingHom = CommRingCat.ofHom (algebraMap k (torusRing k m)) := by
-        ext x : 2
-        exact a.commutes x
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, ← Spec.map_comp, h])
-
-private theorem torusHom_comp (a : torusRing k n →ₐ[k] torusRing k m)
-    (b : torusRing k r →ₐ[k] torusRing k n) :
-    torusHom A a ≫ torusHom A b = torusHom A (a.comp b) := by
-  apply Over.OverMorphism.ext
-  change ((A.torusIso m).hom ≫ Spec.map (CommRingCat.ofHom a.toRingHom) ≫ (A.torusIso n).inv) ≫
-    ((A.torusIso n).hom ≫ Spec.map (CommRingCat.ofHom b.toRingHom) ≫ (A.torusIso r).inv) = _
-  have h : CommRingCat.ofHom (a.comp b).toRingHom =
-      CommRingCat.ofHom b.toRingHom ≫ CommRingCat.ofHom a.toRingHom := rfl
-  simp only [torusHom, Over.homMk_left, Category.assoc, Iso.inv_hom_id_assoc, h, Spec.map_comp]
-
-private theorem unitInsertion_eq_torusHom (i : Fin (n + 1)) :
-    A.unitInsertion n i = torusHom A (A.torusMaps.insert n i) := by
-  apply Over.OverMorphism.ext
-  rw [← cancel_epi (A.torusIso n).inv, ← cancel_mono (A.torusIso (n + 1)).hom,
-    Category.assoc, A.unitInsertion_eq]
-  simp [torusHom]
-
-private def insertZero (i : Fin (n + 1)) : (Fin n → ℤ) →+ (Fin (n + 1) → ℤ) where
-  toFun v := Fin.insertNth (α := fun _ => ℤ) i 0 v
-  map_zero' := by
-    funext j
-    cases j using Fin.succAboveCases i <;> simp
-  map_add' v w := by simpa using Fin.insertNth_add (α := fun _ => ℤ) i 0 0 v w
-
-private def projRing (k : Type) [Field k] (i : Fin (n + 1)) :
-    torusRing k n →ₐ[k] torusRing k (n + 1) :=
-  AddMonoidAlgebra.mapDomainAlgHom k k (insertZero i)
-
-private theorem projRing_single (i : Fin (n + 1)) (v : Fin n → ℤ) (a : k) :
-    projRing k i (AddMonoidAlgebra.single v a) =
-      AddMonoidAlgebra.single (Fin.insertNth (α := fun _ => ℤ) i 0 v) a :=
-  AddMonoidAlgebra.mapDomain_single (f := insertZero i)
-
-private theorem projRing_insert (i : Fin (n + 1)) (v : Fin (n + 1) → ℤ) (a : k) :
-    ((projRing k i).comp (A.torusMaps.insert n i)) (AddMonoidAlgebra.single v a) =
-      AddMonoidAlgebra.single (Function.update v i 0) a := by
-  rw [AlgHom.comp_apply, A.torusMaps.monomial_eq, projRing_single]
-  exact congrArg (fun w => AddMonoidAlgebra.single w a) (Fin.insertNth_removeNth i 0 v)
-
-private theorem unitInsertion_proj (i : Fin (n + 1)) :
-    A.unitInsertion n i ≫ torusHom A (projRing k i) = 𝟙 _ := by
-  have h : (A.torusMaps.insert n i).comp (projRing k i) = AlgHom.id k _ := by
-    apply AlgHom.ext
-    intro x
-    induction x using AddMonoidAlgebra.induction_linear with
-    | zero => simp
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-    | single v a => simp only [AlgHom.comp_apply, projRing_single, A.torusMaps.monomial_eq,
-        Fin.insertNth_apply_succAbove, AlgHom.id_apply]
-  rw [unitInsertion_eq_torusHom, torusHom_comp, h]
-  apply Over.OverMorphism.ext
-  change (A.torusIso n).hom ≫ Spec.map (𝟙 _) ≫ (A.torusIso n).inv = 𝟙 _
-  simp
-
-private theorem torusReset_comm (i j : Fin (n + 1)) :
-    (torusHom A (projRing k i) ≫ A.unitInsertion n i) ≫
-        (torusHom A (projRing k j) ≫ A.unitInsertion n j) =
-      (torusHom A (projRing k j) ≫ A.unitInsertion n j) ≫
-        (torusHom A (projRing k i) ≫ A.unitInsertion n i) := by
-  by_cases hij : i = j
-  · subst i; rfl
-  simp only [unitInsertion_eq_torusHom, torusHom_comp]
-  apply congrArg (torusHom A)
-  apply AlgHom.ext
-  intro x
-  induction x using AddMonoidAlgebra.induction_linear with
-  | zero => simp
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
-  | single v a => rw [AlgHom.comp_apply, projRing_insert, projRing_insert,
-      AlgHom.comp_apply, projRing_insert, projRing_insert, Function.update_comm hij]
-end Torus
-
-private theorem cokernelRetract {V : Type*} [Category* V] [Abelian V]
-    {X Y : V} {ι : Type} [Finite ι] [HasCoproduct (fun _ : ι => X)]
-    (u : ι → (X ⟶ Y)) (r : ι → (Y ⟶ X)) (hu : ∀ i, u i ≫ r i = 𝟙 X)
-    (hc : ∀ i j, (r i ≫ u i) ≫ (r j ≫ u j) = (r j ≫ u j) ≫ (r i ≫ u i)) :
-    Nonempty (Retract (cokernel (Sigma.desc u)) Y) := by
-  classical
-  let := Fintype.ofFinite ι
-  let π := cokernel.π (Sigma.desc u)
-  let p (i : ι) := r i ≫ u i
-  have hp (i : ι) : p i ≫ π = 0 := by
-    have h : u i ≫ π = 0 := by
-      rw [← Sigma.ι_comp_desc_assoc u i π, show Sigma.desc u ≫ π = 0 from cokernel.condition _,
-        comp_zero]
-    unfold p
-    rw [Category.assoc, h, comp_zero]
-  have aux (s : Finset ι) : ∃ a : Y ⟶ Y, a ≫ π = π ∧
-      (∀ i ∈ s, u i ≫ a = 0) ∧ ∀ j, p j ≫ a = a ≫ p j := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨𝟙 _, by simp⟩
-    | @insert i s _ ih =>
-      obtain ⟨a, ha, hz, hcomm⟩ := ih
-      refine ⟨a - a ≫ p i, ?_, ?_, ?_⟩
-      · rw [Preadditive.sub_comp, Category.assoc, hp, comp_zero, sub_zero, ha]
-      · intro j hj
-        rw [Preadditive.comp_sub]
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · rw [← hcomm, ← Category.assoc, show u j ≫ p j = u j by
-            simp [p, ← Category.assoc, hu], sub_self]
-        · rw [← Category.assoc, hz j hj, zero_comp, sub_zero]
-      · intro j
-        rw [Preadditive.comp_sub, Preadditive.sub_comp, ← Category.assoc, hcomm,
-          Category.assoc a (p j) (p i), Category.assoc a (p i) (p j),
-          show p j ≫ p i = p i ≫ p j from hc j i]
-  obtain ⟨a, ha, hz, _⟩ := aux Finset.univ
-  have h : Sigma.desc u ≫ a = 0 := by
-    apply Sigma.hom_ext
-    intro i
-    rw [Sigma.ι_comp_desc_assoc, hz i (Finset.mem_univ _), comp_zero]
-  refine ⟨⟨cokernel.desc _ a h, π, ?_⟩⟩
-  apply (cancel_epi π).mp
-  rw [← Category.assoc, cokernel.π_desc, ha, Category.comp_id]
 
 private def RegularZ {V : Type*} [Category* V] [Preadditive V] (X : V) :=
   ∀ z : ℤ, IsRegular z → Mono (z • 𝟙 X)
@@ -230,13 +104,12 @@ private theorem regularZ_reduced (A : StandardSchemes P) (R : RepresentableSyste
   | zero => exact regularZ_representable R ⟨A.torus 0⟩
   | succ n =>
     let F := graphFunctor D G ⋙ R.functor ⋙ (IsAdditiveTransferPresheaf D G).ι
-    obtain ⟨e⟩ := cokernelRetract (fun i => F.map (A.unitInsertion n i))
-      (fun i => F.map (torusHom A (projRing k i)))
-      (fun i => by rw [← F.map_comp, unitInsertion_proj, F.map_id])
-      (fun i j => by simp only [← F.map_comp, torusReset_comm A i j])
-    have : Mono (e.i ≫ e.r) := by rw [e.retract]; infer_instance
-    have hm : Mono e.i := mono_of_mono e.i e.r
-    exact @RegularZ.of_mono _ _ _ _ _ e.i hm (regularZ_representable R ⟨A.torus (n + 1)⟩)
+    obtain ⟨s, hs⟩ := reduced_summand (fun i => F.map (A.unitInsertion n i))
+      (fun i => F.map (projection A n i))
+      (fun i => by rw [← F.map_comp, insertion_projection, F.map_id])
+      (fun i j => by simp only [← F.map_comp, projection_comm A n i j])
+    exact @RegularZ.of_mono _ _ _ _ _ s (SplitMono.mk _ hs).mono
+      (regularZ_representable R ⟨A.torus (n + 1)⟩)
 
 variable [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
   {S : TransferSheafificationModel D G}
@@ -308,21 +181,16 @@ private theorem constSurj {X Y : ModuleCat.{1} ℤ} (p : X ⟶ Y) (hp : Epi p)
   have := forgetSheafification k
   let F := forget (ModuleCat.{1} ℤ)
   let e := constantCommuteCompose J F
-  have h : Function.Surjective (F.map p) := (ModuleCat.epi_iff_surjective p).mp hp
-  obtain ⟨s, hs⟩ := h.hasRightInverse
-  let r : F.obj Y ⟶ F.obj X := TypeCat.ofHom s
-  have hr : r ≫ F.map p = 𝟙 _ := by ext y; exact hs y
-  let t := e.hom.app Y ≫ (constantSheaf J (Type 1)).map r ≫ e.inv.app X
-  have ht : t ≫ (constantSheaf J (ModuleCat.{1} ℤ) ⋙ sheafCompose J F).map p = 𝟙 _ := by
-    unfold t
-    rw [Category.assoc, Category.assoc, ← e.inv.naturality p, Functor.comp_map,
-      ← Category.assoc _ _ (e.inv.app Y), ← Functor.map_comp, hr, CategoryTheory.Functor.map_id]
-    change e.hom.app Y ≫ 𝟙 _ ≫ e.inv.app Y = 𝟙 _
-    rw [Category.id_comp, e.hom_inv_id_app]
-  rw [ModuleCat.epi_iff_surjective]
-  intro y
-  refine ⟨t.hom.app U y, ?_⟩
-  exact congrArg (fun a => a.hom.app U y) ht
+  have : IsSplitEpi (F.map p) :=
+    (isSplitEpi_iff_surjective _).mpr ((ModuleCat.epi_iff_surjective p).mp hp)
+  let a := (constantSheaf J (ModuleCat.{1} ℤ) ⋙ sheafCompose J F).map p
+  have : IsSplitEpi a := by
+    unfold a
+    rw [← NatIso.naturality_2 e p, Functor.comp_map]
+    infer_instance
+  let L := sheafToPresheaf J (Type 1) ⋙ (evaluation _ _).obj U
+  exact (ModuleCat.epi_iff_surjective _).mpr
+    ((isSplitEpi_iff_surjective (L.map a)).mp inferInstance)
 
 private theorem constExact (s : ShortComplex (ModuleCat.{1} ℤ)) (hs : s.ShortExact)
     (U : (SmoothScheme k)ᵒᵖ) :
