@@ -6,7 +6,8 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 
 - [Relative cup pairing for an excisive CW triad](relative-cup-pairing-mod-two.md)
 - [Axioms for a family of mod-2 squares](mod-two-square-family.md)
-- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md)
+- [Equivariant higher diagonals and descent of relative self-products](equivariant-higher-diagonals-and-descent-of-relative-self-products.md)
+- [Relative Cartan stability and the first square as Bockstein](relative-cartan-stability-and-the-first-square-as-bockstein.md)
 - [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
