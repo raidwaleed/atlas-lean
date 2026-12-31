@@ -1,37 +1,26 @@
 # Contact threshold and forces in a preloaded bolted joint
 
-Model the bolt and the clamped members as parallel linear springs of axial stiffness $k_b>0$ and $k_m>0$, with preload $F_i>0$. Apply an axial tensile load $P\ge 0$ at the outer faces, with no thermal load. All parameters are real. Write
+Model the bolt and the clamped members as parallel linear springs of axial stiffness $k_b>0$ and $k_m>0$, with preload $F_i>0$. Apply an axial tensile load $P\ge 0$ at the outer faces, with no thermal load. All parameters are real. Let $x$ satisfy the balance $k_b x+k_m x=P$ of the [closed-joint trial](compatible-deformation-of-a-preloaded-joint.md) and write
 
 $$
-C=\frac{k_b}{k_b+k_m},\qquad P_0=\frac{F_i}{1-C}.
+Q=F_i-k_m x,\qquad F_m=\max\{Q,0\},\qquad F_b=P+F_m,\qquad P_0=\frac{F_i(k_b+k_m)}{k_m}
 $$
 
-Let $x$ satisfy the closed-joint trial balance $k_b x+k_m x=P$ and let $Q=F_i-k_m x$ be the trial clamping force. Denote the actual bolt tension and clamping force under the unilateral contact rule by $F_b$ and $F_m$.
+for the trial clamping force, the actual clamping force, the bolt tension and the separation threshold.
 
-The separation threshold $P_0$ is positive. Contact, including the limiting state, is admissible exactly when $Q\ge 0$, equivalently $P\le P_0$. In this range the forces are
+- The balance has exactly one solution, $x=P/(k_b+k_m)$, and it is nonnegative.
+- $Q\ge 0$ if and only if $P\le P_0$, and $Q=0$ if and only if $P=P_0$.
+- If $Q\ge 0$, then $F_m=F_i-k_m x$ and $F_b=F_i+k_b x$.
+- If $Q<0$, then $F_m=0$ and $F_b=P$.
+- For $P=0$ both $F_m$ and $F_b$ equal $F_i$.
+
+In particular, let $C=k_b/(k_b+k_m)$ be the [bolt stiffness fraction](bolt-stiffness-fraction.md). Then $1-C=k_m/(k_b+k_m)$, so $P_0=F_i/(1-C)>0$, and for $0\le P\le P_0$
 
 $$
 F_b=F_i+CP,\qquad F_m=F_i-(1-C)P.
 $$
 
-At $P=P_0$ the clamping force is zero and $F_b=P_0$. For $P>P_0$ the joint is open, $F_m=0$ and $F_b=P$. The sign test applies to $Q$, not to $F_m$, which is also zero throughout the open range.
-
-## Expansion
-
-Remaining results: the contact criterion, the forces at the separation threshold and the forces after separation.
-
-## Depends on
-
-- [Compatible deformation of a preloaded bolted joint](compatible-deformation-of-a-preloaded-joint.md)
-- [Bolt stiffness fraction](bolt-stiffness-fraction.md)
-
-## Proof depends on
-
-- [The bolt stiffness fraction lies strictly between zero and one](bolt-stiffness-fraction-bounds.md),
-  for positivity of $1-C$
-- [Bolt tension increase and clamping force loss in the closed-joint trial](closed-joint-load-sharing.md),
-  for the trial changes in bolt tension and member compression
-- The contact inequality: `le_div_iff₀'` (Mathlib, `Algebra/Order/GroupWithZero/Basic.lean`, line 1444).
+So at $P=P_0$ the clamping force is zero and $F_b=P_0$, and for $P>P_0$ the joint is open, $F_m=0$ and $F_b=P$.
 
 ## Sources
 
