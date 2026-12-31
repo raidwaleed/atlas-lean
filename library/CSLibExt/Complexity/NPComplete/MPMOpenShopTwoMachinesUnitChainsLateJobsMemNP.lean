@@ -10,373 +10,208 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Order.Interval.Finset.Nat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Nat.Count
 
 /-!
 # A certificate for the two-machine unit-time MPM open shop with chains
 
-The certificate supplies two tables (starts and machines), a list covering the late jobs and
-an index list. The verifier checks that the latter is an initial segment of the naturals, so it
-can inspect all pairs of operation positions, even when rows of the input coincide. Precedence
-itself witnesses acyclicity: along an arc even the start at the first stage strictly increases.
-For completeness, rank the occupied time slots to remove idle time without delaying any operation.
+The certificate is a table with the start time and the machine of every operation. The check reads
+absent entries as zeros, tests the schedule and counts the late jobs. Precedence itself witnesses
+acyclicity: along an arc the start at the first stage strictly increases. For completeness, rank
+the occupied time slots to remove idle time without delaying any operation: a yes-instance with `n`
+jobs and `r` stages has an accepted table whose start times are all below `n * r`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs
 
 open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
-open MultipurposeFlowShopPrecedenceMakespan (completionTime Prec StagesWellFormed)
+open Cslib.Complexity.PolyTimeKit (size_le_self)
+open MultipurposeFlowShopPrecedenceMakespan (completionTime)
+open MultipurposeOpenShopPrecedenceMakespan (IsMPMOpenShopPrecedenceSchedule)
 
 private abbrev Shop := MPMOpenShopTwoMachinesUnitChainsLateJobsInstance
-private abbrev Bits := List Bool
+private abbrev Cert := List (List (ℕ × ℕ))
 
-/-! ### Checking the index list
+/-! ### The check on decoded data -/
 
-Check the length, the entry at zero and the entry after each listed index. Induction then
-shows that every position contains its own index, without assuming the entries are distinct.
--/
+-- The start time and the machine of job `j` at stage `s`; absent entries are read as `(0, 0)`.
+private def op (c : Cert) (j s : ℕ) : ℕ × ℕ := (c.getD j []).getD s (0, 0)
 
-private theorem initial_iff (xs : List ℕ) (n : ℕ) :
-    xs = List.range n ↔ xs.length = n ∧ xs.getD 0 0 = 0 ∧
-      ∀ i ∈ xs, i + 1 < n → xs.getD (i + 1) 0 = i + 1 := by
-  constructor
-  · rintro rfl
-    refine ⟨List.length_range, ?_, fun i _ hi => ?_⟩
-    · cases n <;> simp [List.getD]
-    · rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_range]
-  · rintro ⟨hlen, hzero, hnext⟩
-    have entry (i : ℕ) (hi : i < xs.length) : xs[i] = i := by
-      induction i with
-      | zero => rwa [List.getD_eq_getElem _ _ hi] at hzero
-      | succ i ih =>
-        have hlt : i < xs.length := by omega
-        have hmem : i ∈ xs := ih hlt ▸ List.getElem_mem hlt
-        exact (List.getD_eq_getElem _ 0 hi).symm.trans (hnext i hmem (by omega))
-    exact List.ext_getElem (by simpa using hlen) fun i hi hj =>
-      (entry i hi).trans (List.getElem_range hj).symm
+-- The conditions of `WellFormed`, except that the arcs have no cycle.
+private def Local (i : Shop) : Prop :=
+  (i.1 ≠ [] ∧ (∀ M ∈ i.1, ∀ k ∈ M, k < 2) ∧ (i.1.map List.toFinset).Nodup) ∧
+  (∀ M ∈ i.1, M ≠ []) ∧ i.2.2.1.Nodup ∧
+  (∀ a ∈ i.2.2.1, a.1 < i.2.1.length ∧ a.2 < i.2.1.length) ∧
+  (∀ a ∈ i.2.2.1, ∀ b ∈ i.2.2.1, a.1 = b.1 → a = b) ∧
+  ∀ a ∈ i.2.2.1, ∀ b ∈ i.2.2.1, a.2 = b.2 → a = b
+deriving Decidable
 
-/-! ### Checking the shop
+-- If the operations of job `j` at stage `s` and of job `k` at stage `t` start together and share
+-- the job or the machine, then they are the same operation.
+private def Apart (c : Cert) (j s k t : ℕ) : Prop :=
+  (op c j s).1 = (op c k t).1 ∧ (j = k ∨ (op c j s).2 = (op c k t).2) → j = k ∧ s = t
+deriving Decidable
 
-A certificate is `(n, indices, late, starts, machines)`. The common index list must cover all
-three input lists. Only the job and stage positions from the instance determine which table
-cells to check: absent cells denote zero, and surplus cells have no effect. Each job with any
-start at or after its due date must occur in `late`; compression may make this an overestimate.
--/
+-- Besides `Local`: every operation runs on a machine of its stage and collides with no other one,
+-- every start of the source of an arc is before every start of its target, and at most `K` jobs
+-- have some start at or after their due date.
+private abbrev Valid (i : Shop) (c : Cert) : Prop :=
+  Local i ∧
+  (∀ j < i.2.1.length, ∀ s < i.1.length, (op c j s).2 ∈ i.1.getD s [] ∧
+    ∀ k < i.2.1.length, ∀ t < i.1.length, Apart c j s k t) ∧
+  (∀ a ∈ i.2.2.1, ∀ s < i.1.length, ∀ t < i.1.length, (op c a.1 s).1 < (op c a.2 t).1) ∧
+  ((List.range i.2.1.length).filter fun j =>
+    ∃ s < i.1.length, i.2.1.getD j 0 ≤ (op c j s).1).length ≤ i.2.2.2
 
-private abbrev Table := List (List ℕ)
-private abbrev Cert := ℕ × List ℕ × List ℕ × Table × Table
+attribute [local fun_prop] PolyRaw.le PolyRaw.listPairwise
 
-private def cell (t : Table) (j s : ℕ) : ℕ := (t.getD j []).getD s 0
-
-private def each {B : Type} (r : List ℕ) (l : List B) (P : ℕ → Prop) : Prop :=
-  ∀ i ∈ r, i < l.length → P i
-
-private theorem each_iff {B : Type} {r : List ℕ} {l : List B} {n : ℕ} (hr : r = List.range n)
-    (hl : l.length ≤ n) (P : ℕ → Prop) : each r l P ↔ ∀ i : Fin l.length, P i.val := by
-  subst r
-  exact ⟨fun h i => h _ (List.mem_range.mpr (i.isLt.trans_le hl)) i.isLt,
-    fun h i _ hi => h ⟨i, hi⟩⟩
-
-private def shape (i : Shop) (c : Cert) : Prop :=
-  c.2.1 = List.range c.1 ∧ ¬ c.1 < i.1.length ∧ ¬ c.1 < i.2.1.length ∧
-  ¬ c.1 < i.2.2.1.length ∧ ¬ i.2.2.2 < c.2.2.1.length
-
-private def stages (r : List ℕ) (μ : Table) : Prop :=
-  0 < μ.length ∧ (∀ m ∈ μ, 0 < m.length ∧ ∀ k ∈ m, k < 2) ∧
-  each r μ fun s => each r μ fun t =>
-    (∀ k ∈ μ.getD s [], k ∈ μ.getD t []) → (∀ k ∈ μ.getD t [], k ∈ μ.getD s []) → s = t
-
-private def arcs (r d : List ℕ) (e : List (ℕ × ℕ)) : Prop :=
-  (∀ a ∈ e, a.1 < d.length ∧ a.2 < d.length) ∧
-  each r e fun s => each r e fun t =>
-    ((e.getD s (0, 0)).1 = (e.getD t (0, 0)).1 → s = t) ∧
-    ((e.getD s (0, 0)).2 = (e.getD t (0, 0)).2 → s = t)
-
-private def operations (i : Shop) (r late : List ℕ) (σ a : Table) : Prop :=
-  each r i.2.1 fun j => each r i.1 fun s =>
-    cell a j s ∈ i.1.getD s [] ∧
-    (¬ cell σ j s < i.2.1.getD j 0 → j ∈ late) ∧
-    each r i.2.1 fun k => each r i.1 fun t =>
-      (cell σ j s = cell σ k t → j = k → s = t) ∧
-      (cell σ j s = cell σ k t → cell a j s = cell a k t → j = k) ∧
-      (∀ b ∈ i.2.2.1, b.1 = j → b.2 = k → cell σ j s < cell σ k t)
-
-private def accepts (z : Shop × Cert) : Prop :=
-  shape z.1 z.2 ∧ stages z.2.2.1 z.1.1 ∧ arcs z.2.2.1 z.1.2.1 z.1.2.2.1 ∧
-  operations z.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2.1 z.2.2.2.2.2
-
--- Apply the rules to each connective, loop, comparison and projection of the checker.
-private theorem tests_accepts : Checks accepts := by
-  unfold accepts shape stages arcs operations each cell
-  simp only [initial_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.all
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.lengthEq
-    | apply Checks.lt
-    | apply Checks.eq
-    | apply Checks.mem
-    | exact Reads.self
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Readable.get
-    | apply Decoded.Readable.len
-    | apply Decoded.Readable.add
-    | exact Reads.const _
-
-/-! ### Soundness on decoded data -/
-
-private theorem stages_iff {r : List ℕ} {μ : Table} {n : ℕ} (hr : r = List.range n)
-    (hl : μ.length ≤ n) : stages r μ ↔ StagesWellFormed 2 μ ∧ ∀ m ∈ μ, m ≠ [] := by
-  simp only [stages, each_iff hr hl, List.length_pos_iff, StagesWellFormed,
-    List.nodup_iff_injective_get]
-  constructor
-  · rintro ⟨hn, hm, hi⟩
-    refine ⟨⟨hn, fun m h => (hm m h).2, ?_⟩, fun m h => (hm m h).1⟩
-    intro s t he
-    have hs : s.val < μ.length := by simpa using s.isLt
-    have ht : t.val < μ.length := by simpa using t.isLt
-    have h := hi ⟨s, hs⟩ ⟨t, ht⟩
-    simp only [List.getD_eq_getElem _ _ hs, List.getD_eq_getElem _ _ ht] at h
-    simp only [List.get_eq_getElem, List.getElem_map] at he
-    exact Fin.ext (h (fun k hk => List.mem_toFinset.mp (he ▸ List.mem_toFinset.mpr hk))
-      (fun k hk => List.mem_toFinset.mp (he.symm ▸ List.mem_toFinset.mpr hk)))
-  · rintro ⟨⟨hn, hm, hi⟩, hp⟩
-    refine ⟨hn, fun m h => ⟨hp m h, hm m h⟩, ?_⟩
-    intro s t h k
-    simp only [List.getD_eq_getElem _ _ s.isLt, List.getD_eq_getElem _ _ t.isLt] at h k
-    have e : μ[s.val].toFinset = μ[t.val].toFinset := by
-      ext a
-      simp only [List.mem_toFinset]
-      exact ⟨h a, k a⟩
-    have eq := hi (a₁ := ⟨s, by simp⟩) (a₂ := ⟨t, by simp⟩) (by simpa using e)
-    exact congrArg (@Fin.val (μ.map List.toFinset).length) eq
-
-private theorem arcs_iff {r d : List ℕ} {e : List (ℕ × ℕ)} {n : ℕ} (hr : r = List.range n)
-    (hl : e.length ≤ n) : arcs r d e ↔
-      e.Nodup ∧ (∀ a ∈ e, a.1 < d.length ∧ a.2 < d.length) ∧
-      (∀ a ∈ e, ∀ b ∈ e, a.1 = b.1 → a = b) ∧
-      (∀ a ∈ e, ∀ b ∈ e, a.2 = b.2 → a = b) := by
-  simp only [arcs, each_iff hr hl]
-  constructor
-  · rintro ⟨hb, h⟩
-    have hi (s t : Fin e.length) :
-        ((e.get s).1 = (e.get t).1 → s = t) ∧ ((e.get s).2 = (e.get t).2 → s = t) := by
-      simpa only [List.getD_eq_getElem _ _ s.isLt, List.getD_eq_getElem _ _ t.isLt,
-        List.get_eq_getElem, Fin.val_inj] using h s t
-    refine ⟨List.nodup_iff_injective_get.mpr (fun s t he => (hi s t).1 (congrArg Prod.fst he)),
-      hb, ?_, ?_⟩
-    · intro a ha b hb' he
-      obtain ⟨s, rfl⟩ := List.mem_iff_get.mp ha
-      obtain ⟨t, rfl⟩ := List.mem_iff_get.mp hb'
-      exact congrArg e.get ((hi s t).1 he)
-    · intro a ha b hb' he
-      obtain ⟨s, rfl⟩ := List.mem_iff_get.mp ha
-      obtain ⟨t, rfl⟩ := List.mem_iff_get.mp hb'
-      exact congrArg e.get ((hi s t).2 he)
-  · rintro ⟨hd, hb, hf, hg⟩
-    refine ⟨hb, fun s t => ?_⟩
-    simp only [List.getD_eq_getElem _ _ s.isLt, List.getD_eq_getElem _ _ t.isLt, Fin.val_inj]
-    exact ⟨fun h => hd.get_inj_iff.mp (hf _ (e.get_mem s) _ (e.get_mem t) h),
-      fun h => hd.get_inj_iff.mp (hg _ (e.get_mem s) _ (e.get_mem t) h)⟩
+private theorem polyRaw_valid : PolyRaw fun z : Shop × Cert => decide (Valid z.1 z.2) := by
+  classical
+  -- Different machine sets: some entry of one of the two lists is not in the other one.
+  have hd (l : List (List ℕ)) : (l.map List.toFinset).Nodup ↔ l.Pairwise fun M N =>
+      (!(M.all (decide <| · ∈ N) && N.all (decide <| · ∈ M))) = true := by
+    simp [List.Nodup, List.pairwise_map, Finset.Subset.antisymm_iff, Finset.subset_iff,
+      -not_and, not_and_or]
+  have ball (n : ℕ) (p : ℕ → Prop) : (∀ j < n, p j) ↔ ∀ j ∈ List.range n, p j := by simp
+  have bex (n : ℕ) (p : ℕ → Prop) : (∃ j < n, p j) ↔ ∃ j ∈ List.range n, p j := by simp
+  simp only [Valid, Local, Apart, op, hd, ball, bex, ← List.dedup_eq_self (α := ℕ × ℕ), ne_eq,
+    Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem]
+  simp only [imp_iff_not_or, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 private theorem unit_disjoint (x y : ℕ) :
     Disjoint (Finset.Ico x (x + 1)) (Finset.Ico y (y + 1)) ↔ x ≠ y := by
   rw [Nat.Ico_succ_singleton, Nat.Ico_succ_singleton, Finset.disjoint_singleton]
 
-private theorem sound {i : Shop} {c : Cert} (h : accepts (i, c)) :
+-- With unit operations started at the times `σ j s`, there are as many late jobs as jobs with some
+-- start at or after the due date.
+private theorem late_card (i : Shop) (σ : ℕ → ℕ → ℕ) :
+    (Finset.univ.filter fun j : Fin i.2.1.length => i.2.1.get j <
+      completionTime (fun _ _ => 1) (fun j (s : Fin i.1.length) => σ j s) j).card =
+    ((List.range i.2.1.length).filter fun j =>
+      ∃ s < i.1.length, i.2.1.getD j 0 ≤ σ j s).length := by
+  have h (j : Fin i.2.1.length) : i.2.1.get j < completionTime (fun _ _ => 1)
+      (fun j (s : Fin i.1.length) => σ j s) j ↔
+        ∃ s < i.1.length, i.2.1.getD j 0 ≤ σ j s := by
+    simp [completionTime, Finset.lt_sup_iff, Fin.exists_iff]
+  simp only [h]
+  rw [Finset.card_filter, Fin.sum_univ_eq_sum_range (fun j =>
+    if ∃ s < i.1.length, i.2.1.getD j 0 ≤ σ j s then 1 else 0), ← Finset.card_filter]
+  rfl
+
+private theorem sound {i : Shop} {c : Cert} (h : Valid i c) :
     WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i := by
-  obtain ⟨⟨hr, hm, hd, he, hk⟩, hs, ha, ho⟩ := h
-  obtain ⟨hw, hp⟩ := (stages_iff hr (not_lt.mp hm)).mp hs
-  obtain ⟨hn, hb, hf, hg⟩ := (arcs_iff hr (not_lt.mp he)).mp ha
-  simp only [operations, each_iff hr (not_lt.mp hd), each_iff hr (not_lt.mp hm)] at ho
-  let σ := cell c.2.2.2.1
-  let a := cell c.2.2.2.2
-  have mem (j : Fin i.2.1.length) (s : Fin i.1.length) : a j s ∈ i.1.get s := by
-    simpa only [List.getD_eq_getElem _ _ s.isLt, List.get_eq_getElem] using (ho j s).1
-  have prec (j k : Fin i.2.1.length) (p : Prec i.2.2.1 j k) (s t : Fin i.1.length) :
-      σ j s < σ k t := ((ho j s).2.2 k t).2.2 _ p rfl rfl
-  have inc {j k : ℕ} (p : (j, k) ∈ i.2.2.1) : σ j 0 < σ k 0 := by
-    have h0 : 0 < i.1.length := List.length_pos_iff.mpr hw.1
-    exact prec ⟨j, (hb _ p).1⟩ ⟨k, (hb _ p).2⟩ p ⟨0, h0⟩ ⟨0, h0⟩
-  have path {j k : ℕ} (p : Relation.TransGen (fun j k => (j, k) ∈ i.2.2.1) j k) :
-      σ j 0 < σ k 0 := by
-    induction p with
-    | single p => exact inc p
-    | tail _ p ih => exact ih.trans (inc p)
-  let m := fun (j : Fin i.2.1.length) (s : Fin i.1.length) =>
-    (⟨a j s, hw.2.1 _ (i.1.get_mem s) _ (mem j s)⟩ : Fin 2)
-  refine ⟨⟨hw, hp, hn, hb, hf, hg, fun j p => (lt_irrefl _ (path p))⟩,
-    fun j s => σ j s, m, ⟨⟨mem, ?_, ?_⟩, ?_⟩, ?_⟩
-  · intro j s t hst
-    exact (unit_disjoint _ _).mpr fun e => hst (Fin.ext (((ho j s).2.2 j t).1 e rfl))
-  · intro j s k t hne heq
-    apply (unit_disjoint _ _).mpr
-    intro e
-    have h₁ := ((ho j s).2.2 k t).2.1 e (congrArg Fin.val heq)
-    exact hne (Prod.ext (Fin.ext h₁) (Fin.ext (((ho j s).2.2 k t).1 e h₁)))
-  · intro j k p t
-    exact Finset.sup_le_iff.mpr fun s _ => prec j k p s t
-  · refine le_trans ?_ (c.2.2.1.toFinset_card_le.trans (not_lt.mp hk))
-    refine Finset.card_le_card_of_injOn Fin.val ?_ (fun _ _ _ _ e => Fin.ext e)
-    intro j hj
-    apply List.mem_toFinset.mpr
-    by_contra hnot
-    apply (not_lt_of_ge ?_) (Finset.mem_filter.mp hj).2
-    apply Finset.sup_le_iff.mpr
-    intro s _
-    have hlt := not_not.mp (mt (ho j s).2.1 hnot)
-    rw [List.getD_eq_getElem _ _ j.isLt] at hlt
-    exact hlt
+  obtain ⟨⟨hs, hp, hn, hb, hf, hg⟩, ho, hc, hk⟩ := h
+  have mem (j : Fin i.2.1.length) (s : Fin i.1.length) : (op c j s).2 ∈ i.1.get s := by
+    simpa using (ho j j.isLt s s.isLt).1
+  refine ⟨⟨hs, hp, hn, hb, hf, hg, fun j hj => ?_⟩, fun j s => (op c j s).1,
+    fun j s => ⟨(op c j s).2, hs.2.1 _ (i.1.get_mem s) _ (mem j s)⟩,
+    ⟨⟨mem, fun j s t hst => ?_, fun j s k t hne ha => ?_⟩, fun j k p t => ?_⟩,
+    (late_card i fun j s => (op c j s).1).trans_le hk⟩
+  · have h0 := List.length_pos_iff.mpr hs.1
+    have h := hj.lift (p := (· < ·)) (fun j => (op c j 0).1) fun _ _ p => hc _ p 0 h0 0 h0
+    rw [Relation.transGen_eq_self] at h
+    exact lt_irrefl _ h
+  · exact (unit_disjoint _ _).mpr fun e => hst (Fin.ext
+      ((ho j j.isLt s s.isLt).2 j j.isLt t t.isLt ⟨e, .inl rfl⟩).2)
+  · refine (unit_disjoint _ _).mpr fun e => hne ?_
+    have h := (ho j j.isLt s s.isLt).2 k k.isLt t t.isLt ⟨e, .inr (congrArg Fin.val ha)⟩
+    exact Prod.ext (Fin.ext h.1) (Fin.ext h.2)
+  · exact Finset.sup_le fun s _ => hc _ p s s.isLt t t.isLt
 
-/-! ### Constructing a short certificate -/
+/-! ### Constructing a certificate -/
 
-private def table {j s : ℕ} (f : Fin j → Fin s → ℕ) : Table :=
-  List.ofFn fun i => List.ofFn (f i)
+private def table {n r : ℕ} (σ : Fin n → Fin r → ℕ) (a : Fin n → Fin r → Fin 2) : Cert :=
+  List.ofFn fun j => List.ofFn fun s => (σ j s, (a j s).val)
 
-private theorem cell_table {j s : ℕ} (f : Fin j → Fin s → ℕ) (i : Fin j) (k : Fin s) :
-    cell (table f) i k = f i k := by
-  simp [cell, table, List.getD_eq_getElem?_getD]
+private theorem op_table {n r : ℕ} (σ : Fin n → Fin r → ℕ) (a : Fin n → Fin r → Fin 2) (j : Fin n)
+    (s : Fin r) : op (table σ a) j s = (σ j s, (a j s).val) := by
+  simp [op, table]
 
-private theorem table_length {j s : ℕ} (f : Fin j → Fin s → ℕ) (b : ℕ) (hj : j ≤ b)
-    (hs : s ≤ b) (hf : ∀ i k, f i k < b) :
-    (bitEncode (table f)).length ≤ b * (2 * (b * (2 * b + 1)) + 1) := by
-  apply Decoded.list_bound (m := b) (a := b * (2 * b + 1)) (by simpa [table] using hj)
-  intro row hrow
-  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hrow
-  exact bounded_nat_list_encode_length_le (List.ofFn (f i)) b (by simpa using hs) fun a ha => by
-    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha
-    exact hf i k
-
-private noncomputable def bitBudget : Polynomial ℕ :=
-  let n := Polynomial.X
-  let b := n * n + 2
-  let row := b * (2 * b + 1)
-  let grid := b * (2 * row + 1)
-  2 * n + 1 + (2 * row + 1 + (2 * row + 1 + (2 * grid + 1 + grid)))
-
-private theorem cert_length {n j s : ℕ} (hj : j ≤ n) (hs : s ≤ n) (late : List ℕ)
-    (hl : late.length ≤ n) (he : ∀ a ∈ late, a < n) (σ m : Fin j → Fin s → ℕ)
-    (hσ : ∀ i k, σ i k < n * n + 2) (hm : ∀ i k, m i k < 2) :
-    (bitEncode (n, List.range n, late, table σ, table m)).length ≤ bitBudget.eval n := by
-  let b := n * n + 2
-  have hn : n ≤ b := by unfold b; nlinarith
-  have hr := bounded_nat_list_encode_length_le (List.range n) b (by simpa using hn)
-    (fun _ h => (List.mem_range.mp h).trans_le hn)
-  have hlate := bounded_nat_list_encode_length_le late b (hl.trans hn)
-    (fun a h => (he a h).trans_le hn)
-  have ht := table_length σ b (hj.trans hn) (hs.trans hn) hσ
-  have ha := table_length m b (hj.trans hn) (hs.trans hn) (fun i k =>
-    (hm i k).trans_le (by unfold b; omega))
-  have hsize := size_le_self n
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, bitBudget,
-    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one,
-    Polynomial.eval_ofNat]
-  unfold b at *
+-- If `n` and `r` are at most `b` and every start time is below `n * r`, then the encoding of the
+-- table that `table` builds has at most the stated number of bits.
+private theorem table_length {n r b : ℕ} (hn : n ≤ b) (hr : r ≤ b) (σ : Fin n → Fin r → ℕ)
+    (a : Fin n → Fin r → Fin 2) (hσ : ∀ j s, σ j s < n * r) :
+    (bitEncode (table σ a)).length ≤ b * (2 * (b * (2 * (2 * (b * b) + 2) + 1)) + 1) := by
+  refine (PolyRaw.length_encode_list_le _ _ fun x hx => ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa [table] using hn))
+  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx
+  refine (PolyRaw.length_encode_list_le _ _ fun x hx => ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa using hr))
+  obtain ⟨s, rfl⟩ := List.mem_ofFn.mp hx
+  have := size_le_self (σ j s)
+  have := size_le_self (a j s).val
+  have := (hσ j s).trans_le (Nat.mul_le_mul hn hr)
+  have := (a j s).isLt
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
-private theorem complete {x : Bits} {i : Shop} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i) :
-    ∃ c : Cert, (bitEncode c).length ≤ bitBudget.eval x.length ∧ accepts (i, c) := by
+-- A feasible schedule of a well-formed instance yields an accepted table with start times below the
+-- number of operations: each start time becomes the number of occupied slots before it, counted
+-- as in the NP-membership proof for the weighted sum of completion times on this open shop.
+private theorem complete {i : Shop} (hw : WellFormed i)
+    (hf : MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i) :
+    ∃ (σ : Fin i.2.1.length → Fin i.1.length → ℕ) (a : Fin i.2.1.length → Fin i.1.length → Fin 2),
+      (∀ j s, σ j s < i.2.1.length * i.1.length) ∧ Valid i (table σ a) := by
   classical
-  have hs := decoded_fst_list_length_le hx
-  have hj := decoded_middle_list_length_le hx
-  have he := (decoded_middle_list_length_le (decode_pair_fields hx).2).trans
-    (length_afterFrame_le x)
   obtain ⟨σ, a, ⟨⟨hm, hjob, hmach⟩, hp⟩, hk⟩ := hf
-  let late := Finset.univ.filter fun j : Fin i.2.1.length =>
-    i.2.1.get j < completionTime (fun _ _ => 1) σ j
-  let ls := late.toList.map Fin.val
-  let slots := Finset.univ.image fun p : Fin i.2.1.length × Fin i.1.length => σ p.1 p.2
-  let rank := fun t => (slots.filter fun u => u < t).card
-  have occurs (j s) : σ j s ∈ slots := Finset.mem_image.mpr ⟨(j, s), Finset.mem_univ _, rfl⟩
-  have le (t : ℕ) : rank t ≤ t := by
-    exact le_trans (Finset.card_le_card (t := Finset.range t) fun u hu =>
-      Finset.mem_range.mpr (Finset.mem_filter.mp hu).2) (Finset.card_range t).le
-  have strict {j s k t} (h : σ j s < σ k t) : rank (σ j s) < rank (σ k t) := by
-    apply Finset.card_lt_card
-    refine ⟨fun u hu => Finset.mem_filter.mpr ((Finset.mem_filter.mp hu).imp_right
-      (fun h' => lt_trans h' h)), ?_⟩
-    intro hsub
-    exact lt_irrefl _ (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr ⟨occurs j s, h⟩))).2
-  have inj {j s k t} (h : rank (σ j s) = rank (σ k t)) : σ j s = σ k t :=
-    le_antisymm (le_of_not_gt fun h' => (strict h').ne h.symm)
-      (le_of_not_gt fun h' => (strict h').ne h)
-  let starts := fun j s => rank (σ j s)
-  let machines := fun j s => (a j s).val
-  have hlen : ls.length = late.card := by simp [ls]
-  refine ⟨(x.length, List.range x.length, ls, table starts, table machines),
-    cert_length hj hs ls ?_ ?_ starts machines ?_ (fun j s => (a j s).isLt),
-    ⟨rfl, not_lt.mpr hs, not_lt.mpr hj, not_lt.mpr he, not_lt.mpr (hlen.le.trans hk)⟩,
-    (stages_iff rfl hs).mpr ⟨hw.1, hw.2.1⟩, (arcs_iff rfl he).mpr
-      ⟨hw.2.2.1, hw.2.2.2.1, hw.2.2.2.2.1, hw.2.2.2.2.2.1⟩, ?_⟩
-  · rw [hlen]
-    exact (Finset.card_filter_le _ _).trans (by simpa using hj)
-  · intro v hv
-    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hv
-    exact j.isLt.trans_le hj
-  · intro j s
-    have hcard : slots.card ≤ i.2.1.length * i.1.length :=
-      Finset.card_image_le.trans (by simp)
-    exact lt_of_le_of_lt ((Finset.card_filter_le _ _).trans (hcard.trans (Nat.mul_le_mul hj hs)))
-      (by omega)
-  · simp only [operations, each_iff (rfl : List.range x.length = _) hj,
-      each_iff (rfl : List.range x.length = _) hs, cell_table, starts, machines]
-    intro j s
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [List.getD_eq_getElem _ _ s.isLt, List.get_eq_getElem] using hm j s
-    · intro h
-      refine List.mem_map.mpr ⟨j, Finset.mem_toList.mpr (Finset.mem_filter.mpr
-        ⟨Finset.mem_univ _, ?_⟩), rfl⟩
-      rw [List.getD_eq_getElem _ _ j.isLt] at h
-      exact lt_of_lt_of_le (Nat.lt_succ_of_le ((not_lt.mp h).trans (le _)))
-        (Finset.le_sup (f := fun s => σ j s + 1) (Finset.mem_univ s))
-    · intro k t
-      refine ⟨?_, ?_, ?_⟩
-      · intro eq hjk
-        obtain rfl := Fin.ext hjk
-        by_contra hne
-        exact (unit_disjoint _ _).mp (hjob j s t (fun h => hne (congrArg Fin.val h))) (inj eq)
-      · intro eq ha
-        by_contra hne
-        have hpair : (j, s) ≠ (k, t) := fun h => hne (congrArg (fun p => p.1.val) h)
-        exact (unit_disjoint _ _).mp (hmach j s k t hpair (Fin.ext ha)) (inj eq)
-      · rintro ⟨u, v⟩ h rfl rfl
-        exact strict (lt_of_lt_of_le (Nat.lt_succ_self _)
-          ((Finset.le_sup (f := fun s => σ j s + 1) (Finset.mem_univ s)).trans (hp j k h t)))
-
--- The boundary tests also exercise this specification on malformed certificates.
-open Classical in
-private noncomputable def verify (q : Bits × Bits) : Bool :=
-  decide (∃ i c, bitDecode q.1 = some i ∧ bitDecode q.2 = some c ∧ accepts (i, c))
+  obtain ⟨hs, hne, hn, hb, hf, hg, -⟩ := hw
+  let slot (t : ℕ) : Prop := ∃ p : Fin i.2.1.length × Fin i.1.length, σ p.1 p.2 = t
+  have hslot (j s) : slot (σ j s) := ⟨(j, s), rfl⟩
+  have hfin : (Set.ofPred slot).Finite := Set.finite_range fun p : _ × _ => σ p.1 p.2
+  let τ (j : Fin i.2.1.length) (s : Fin i.1.length) := Nat.count slot (σ j s)
+  have inj {j s k t} (h : τ j s = τ k t) : σ j s = σ k t :=
+    Nat.count_injective (hslot j s) (hslot k t) h
+  refine ⟨τ, a, fun j s => ?_, ⟨hs, hne, hn, hb, hf, hg⟩, fun j hj s hs => ?_,
+    fun e he s hs t ht => ?_, ?_⟩
+  · refine (Nat.count_lt_card hfin (hslot j s)).trans_le ?_
+    rw [show hfin.toFinset = Finset.univ.image fun p : _ × _ => σ p.1 p.2 by ext; simp [slot]]
+    exact Finset.card_image_le.trans_eq (by simp)
+  · lift j to Fin _ using hj
+    lift s to Fin _ using hs
+    refine ⟨by simpa [op_table] using hm j s, fun k hk t ht h => ?_⟩
+    lift k to Fin _ using hk
+    lift t to Fin _ using ht
+    simp only [op_table] at h
+    by_contra hne
+    obtain ⟨e, h | h⟩ := h
+    · obtain rfl := Fin.ext h
+      exact (unit_disjoint _ _).mp (hjob j s t fun h => hne ⟨rfl, congrArg _ h⟩) (inj e)
+    · refine (unit_disjoint _ _).mp (hmach j s k t (fun h => hne ?_) (Fin.ext h)) (inj e)
+      exact ⟨congrArg (·.1.val) h, congrArg (·.2.val) h⟩
+  · have h := Nat.count_strict_mono (hslot ⟨e.1, (hb e he).1⟩ ⟨s, hs⟩)
+      ((Finset.le_sup (f := fun s => σ ⟨e.1, (hb e he).1⟩ s + 1) (Finset.mem_univ ⟨s, hs⟩)).trans
+        (hp ⟨e.1, (hb e he).1⟩ ⟨e.2, (hb e he).2⟩ he ⟨t, ht⟩))
+    exact (congrArg Prod.fst (op_table τ a ⟨e.1, _⟩ ⟨s, hs⟩)).trans_lt
+      (h.trans_eq (congrArg Prod.fst (op_table τ a ⟨e.2, _⟩ ⟨t, ht⟩)).symm)
+  · rw [← late_card i fun j s => (op (table τ a) j s).1]
+    refine (Finset.card_le_card (Finset.monotone_filter_right _ fun j _ h => ?_)).trans hk
+    simp only [op_table] at h
+    exact h.trans_le (Finset.sup_mono_fun fun s _ => Nat.add_le_add_right (Nat.count_le _) 1)
 
 /-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem mpmOpenShopTwoMachinesUnitChainsLateJobs_mem_NP :
     mpmOpenShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have ns := polyDecodable_list hn
-  have rows := polyDecodable_list ns
-  have pairs := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable Shop := polyDecodable_prod rows
-    (polyDecodable_prod ns (polyDecodable_prod pairs hn))
-  have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_prod ns
-    (polyDecodable_prod ns (polyDecodable_prod rows rows)))
-  refine mem_NP_of_checks (check := fun i c => accepts (i, c))
-    (good := fun i => WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i)
-    hi hc bitBudget (fun x => ?_) tests_accepts (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  refine mem_NP_of_polyRaw (α := Shop) (β := Cert)
+    (P := fun i => WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i)
+    ?_ ?_ ?_ ?_ (fun x => ?_) polyRaw_valid (fun _ _ h => sound (of_decide_eq_true h))
+    (.X * (2 * (.X * (2 * (2 * (.X * .X) + 2) + 1)) + 1)) fun i ⟨hw, hf⟩ => ?_
+  iterate 2
+    · repeat' first | exact polyCanonical_nat | apply polyCanonical_list | apply polyCanonical_prod
+    · repeat' first | exact polyDecodable_nat | apply polyDecodable_list | apply polyDecodable_prod
   · cases hx : bitDecode (α := Shop) x <;> simp [mpmOpenShopTwoMachinesUnitChainsLateJobsDec, hx]
-  · obtain ⟨c, hlen, ha⟩ := complete hx hg.1 hg.2
-    exact ⟨c, ha, hlen⟩
+  · obtain ⟨σ, a, hσ, h⟩ := complete hw hf
+    refine ⟨table σ a, decide_eq_true h, ?_⟩
+    simpa using table_length ((PolyRaw.length_le_encode_list i.2.1).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i)))
+      ((PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i)) σ a hσ
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs
