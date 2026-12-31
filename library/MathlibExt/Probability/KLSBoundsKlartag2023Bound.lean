@@ -118,6 +118,30 @@ private lemma BddCont.mul (hf : BddCont f) (hg : BddCont g) : BddCont (fun x => 
 private lemma BddCont.sq (hf : BddCont f) : BddCont (fun x => f x ^ 2) := by
   simpa only [_root_.sq] using hf.mul hf
 
+private lemma BddCont.const (a : ℝ) : BddCont (fun _ : E => a) :=
+    ⟨continuous_const, |a|, fun _ => le_rfl⟩
+
+private lemma BddCont.const_mul (a : ℝ) (hf : BddCont f) : BddCont (fun x => a * f x) :=
+    (BddCont.const a).mul hf
+
+private lemma BddCont.add (hf : BddCont f) (hg : BddCont g) : BddCont (fun x => f x + g x) := by
+  obtain ⟨M, hM⟩ := hf.2
+  obtain ⟨N, hN⟩ := hg.2
+  exact ⟨hf.1.add hg.1, M + N, fun x => (norm_add_le _ _).trans (add_le_add (hM x) (hN x))⟩
+
+private lemma BddCont.neg (hf : BddCont f) : BddCont (fun x => -f x) := by
+  obtain ⟨M, hM⟩ := hf.2
+  exact ⟨hf.1.neg, M, fun x => (norm_neg _).trans_le (hM x)⟩
+
+private lemma BddCont.sub (hf : BddCont f) (hg : BddCont g) : BddCont (fun x => f x - g x) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
+
+private lemma BddCont.posPart (hf : BddCont f) : BddCont (fun x => max (f x) 0) := by
+  obtain ⟨M, hM⟩ := hf.2
+  refine ⟨hf.1.max continuous_const, M, fun x => ?_⟩
+  rw [Real.norm_of_nonneg (le_max_right _ _)]
+  exact max_le ((le_abs_self _).trans (hM x)) ((norm_nonneg _).trans (hM x))
+
 private lemma BddCont.memLp (hf : BddCont f) (μ : Measure E) [IsFiniteMeasure μ] : MemLp f 2 μ := by
   obtain ⟨M, hM⟩ := hf.2
   exact MemLp.of_bound hf.1.aestronglyMeasurable M (ae_of_all _ hM)
@@ -137,6 +161,19 @@ private lemma Nice.normSq (hf : Nice f) : BddCont (fun x => ‖fderiv ℝ f x‖
     ⟨(hf.1.continuous_fderiv one_ne_zero).norm, L, fun x => ?_⟩
   rw [norm_norm]
   exact hL x
+
+private lemma nice_smul (a : ℝ) (hf : Nice f) : Nice (fun x => a * f x) ∧
+    ∀ x, fderiv ℝ (fun x => a * f x) x = a • fderiv ℝ f x := by
+  have h1 (x) : fderiv ℝ (fun x => a * f x) x = a • fderiv ℝ f x :=
+    ((hf.1.differentiable_one x).hasFDerivAt.const_mul a).fderiv
+  obtain ⟨L, hL⟩ := hf.2.2
+  refine ⟨⟨contDiff_const.mul hf.1, (hf.bc.const_mul a).2, |a| * L, fun x => ?_⟩, h1⟩
+  rw [h1, norm_smul, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (hL x) (abs_nonneg a)
+
+private lemma Nice.of_compactSupport (hf : ContDiff ℝ 1 f) (hs : HasCompactSupport f) : Nice f :=
+  ⟨hf, hf.continuous.bounded_above_of_compact_support hs,
+    (hf.continuous_fderiv one_ne_zero).bounded_above_of_compact_support (hs.fderiv ℝ)⟩
 
 private lemma linear_mem (hμ : Prior μ) (hh : 0 < h) (y v : E) :
     MemLp (fun x => ⟪v, x⟫) 2 (posterior μ h y) ∧
@@ -263,20 +300,15 @@ private lemma avg_poincare (hμ : Prior μ) (hh : 0 < h) (hf : Nice f) (y : E) :
     Var[f; posterior μ h y] ≤ h * avg μ h (fun x => ‖fderiv ℝ f x‖ ^ 2) y := by
   have := hμ.prob hh y
   obtain ⟨M, hM⟩ := hf.2.1
-  refine variance_le_of_midpoint (hμ.midpoint h y) hh hf.1 (hf.bc.memLp _) hf.2.2 (fun t => ?_)
-  have hc := hf.1.continuous
-  refine Integrable.of_bound (by fun_prop) (exp (|t| * M)) (ae_of_all _ fun x => ?_)
-  rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_exp]
-  refine (le_abs_self _).trans ?_
-  rw [abs_mul]
-  exact mul_le_mul_of_nonneg_left (hM x) (abs_nonneg t)
+  exact variance_le_of_midpoint (hμ.midpoint h y) hh hf.1 (hf.bc.memLp _) hf.2.2 fun t =>
+    integrable_exp_mul_of_mem_Icc hf.1.continuous.aemeasurable
+      (ae_of_all _ fun x => abs_le.mp (hM x))
 
-private lemma sum_basis_sq (b : OrthonormalBasis (Fin n) ℝ E) (l : E →L[ℝ] ℝ) :
-    ∑ i, l (b i) ^ 2 = ‖l‖ ^ 2 := by
-  have h := b.sum_sq_norm_inner_left ((InnerProductSpace.toDual ℝ E).symm l)
-  simp only [InnerProductSpace.toDual_symm_apply, Real.norm_eq_abs, sq_abs,
-    LinearIsometryEquiv.norm_map] at h
-  exact h
+/-- The squared norm of a combination of the vectors of an orthonormal basis is the sum of the
+squares of its coefficients. -/
+private lemma norm_sum_smul_sq (b : OrthonormalBasis (Fin n) ℝ E) (a : Fin n → ℝ) :
+    ‖∑ i, a i • b i‖ ^ 2 = ∑ i, a i ^ 2 := by
+  simp only [← b.sum_sq_inner_left, b.orthonormal.inner_left_fintype, conj_trivial]
 
 end MathlibExt.Probability.ThinShell
 
@@ -335,6 +367,49 @@ private lemma noisy_avg (hμ : Prior μ) (hh : 0 < h) (hf : BddCont f) :
   simp only [avg_const prior_volume hh, mul_one] at h1
   exact h1.symm
 
+/-- For a probability measure `μ`, `h > 0` and a bounded continuous function `g`, the energy of the
+Gaussian average of `g`, times `h`, is at most the integral of the Gaussian average of `g²` minus
+the integral of the squared Gaussian average of `g`. -/
+private lemma gaussian_energy (hh : 0 < h) (hg : BddCont g) :
+    h * ∫ x, ‖fderiv ℝ (avg volume h g) x‖ ^ 2 ∂μ ≤
+      noisy μ h (fun x => g x ^ 2) - ∫ x, avg volume h g x ^ 2 ∂μ := by
+  have hn := avg_nice prior_volume hh hg
+  unfold noisy
+  rw [← integral_const_mul, ← integral_sub ((avg_bc prior_volume hh hg.sq).integrable _)
+    (hn.bc.sq.integrable _)]
+  refine integral_mono (hn.normSq.integrable _ |>.const_mul _)
+    (((avg_bc prior_volume hh hg.sq).integrable _).sub (hn.bc.sq.integrable _)) fun x => ?_
+  have := (avg_grad prior_volume hh hg).2.2 x
+  rwa [avg_var prior_volume hh hg] at this
+
+/-- For a probability measure `μ` with `Prior μ`, `h > 0` and a bounded continuous function `w`, the
+covariance under `μ` of `w` and the Gaussian average of its posterior average `v = avg μ h w` is
+`noisy μ h (v²)` minus the squared mean of `w`. -/
+private lemma cov_step (hμ : Prior μ) (hh : 0 < h) (hw : BddCont w) :
+    cov[w, avg volume h (avg μ h w); μ] =
+      noisy μ h (fun y => avg μ h w y ^ 2) - (∫ x, w x ∂μ) ^ 2 := by
+  have hu := avg_bc hμ hh hw
+  rw [covariance_eq_sub (hw.memLp _) ((avg_bc prior_volume hh hu).memLp _)]
+  have h3 := adjoint hμ hh hw.1 hw.2 hu.1 hu.2
+  have h4 : (∫ x, avg volume h (avg μ h w) x ∂μ) = ∫ x, w x ∂μ := noisy_avg hμ hh hw
+  simp only [Pi.mul_apply, h3, h4, noisy, sq]
+
+/-- For a probability measure `μ` with `Prior μ`, `h > 0` and a bounded `C¹` function `f` with
+bounded derivative, the integral of `f²` exceeds `noisy μ h (v²)`, where `v = avg μ h f` is the
+posterior average, by at most `h` times the energy of `f`. -/
+private lemma posterior_loss (hμ : Prior μ) (hh : 0 < h) (hf : Nice f) :
+    (∫ x, f x ^ 2 ∂μ) - noisy μ h (fun y => avg μ h f y ^ 2) ≤
+      h * ∫ x, ‖fderiv ℝ f x‖ ^ 2 ∂μ := by
+  have hg := (avg_bc hμ hh hf.bc).sq
+  have hd := (avg_bc hμ hh hf.normSq).const_mul h
+  have h1 := noisy_mono (μ := μ) hh (avg_bc hμ hh hf.bc.sq) (hg.add hd) fun y => by
+    have h2 := avg_poincare hμ hh hf y
+    rw [avg_var hμ hh hf.bc] at h2
+    linarith
+  rw [noisy_add hh hg hd, noisy_const_mul, noisy_avg hμ hh hf.bc.sq,
+    noisy_avg hμ hh hf.normSq] at h1
+  linarith
+
 /-- If `μ` satisfies a Poincaré inequality with constant `C`, then Gaussian averaging of a bounded
 continuous function lowers the variance at least by the factor `C / (C + h)`. -/
 private lemma contract_avg (hh : 0 < h) (hC : 0 < C)
@@ -342,15 +417,7 @@ private lemma contract_avg (hh : 0 < h) (hC : 0 < C)
     (C + h) * Var[avg volume h g; μ] ≤ C * (noisy μ h (fun x => g x ^ 2) - noisy μ h g ^ 2) := by
   have hn := avg_nice prior_volume hh hg
   have h1 := hP _ hn
-  have h2 : h * ∫ x, ‖fderiv ℝ (avg volume h g) x‖ ^ 2 ∂μ ≤
-      noisy μ h (fun x => g x ^ 2) - ∫ x, avg volume h g x ^ 2 ∂μ := by
-    unfold noisy
-    rw [← integral_const_mul, ← integral_sub ((avg_bc prior_volume hh hg.sq).integrable _)
-      (hn.bc.sq.integrable _)]
-    refine integral_mono (hn.normSq.integrable _ |>.const_mul _)
-      (((avg_bc prior_volume hh hg.sq).integrable _).sub (hn.bc.sq.integrable _)) fun x => ?_
-    have := (avg_grad prior_volume hh hg).2.2 x
-    rwa [avg_var prior_volume hh hg] at this
+  have h2 := gaussian_energy (μ := μ) hh hg
   have h3 : Var[avg volume h g; μ] = (∫ x, avg volume h g x ^ 2 ∂μ) - noisy μ h g ^ 2 :=
     variance_eq_sub (hn.bc.memLp _)
   have h4 := mul_le_mul_of_nonneg_left h1 hh.le
@@ -367,12 +434,7 @@ private lemma contract_adj (hμ : Prior μ) (hh : 0 < h) (hC : 0 < C)
   have hs := avg_bc prior_volume hh hu
   have h1 := contract_avg (μ := μ) hh hC hP hu
   rw [noisy_avg hμ hh hw] at h1
-  have h2 : cov[w, avg volume h (avg μ h w); μ] =
-      noisy μ h (fun y => avg μ h w y ^ 2) - (∫ x, w x ∂μ) ^ 2 := by
-    rw [covariance_eq_sub (hw.memLp _) (hs.memLp _)]
-    have h3 := adjoint hμ hh hw.1 hw.2 hu.1 hu.2
-    have h4 : (∫ x, avg volume h (avg μ h w) x ∂μ) = ∫ x, w x ∂μ := noisy_avg hμ hh hw
-    simp only [Pi.mul_apply, h3, h4, noisy, sq]
+  have h2 := cov_step hμ hh hw
   have h5 := cov_sq_le (hw.memLp μ) (hs.memLp μ)
   rw [h2] at h5
   set v := noisy μ h (fun y => avg μ h w y ^ 2) - (∫ x, w x ∂μ) ^ 2
@@ -516,11 +578,7 @@ private lemma mean_grad_le {L : ℝ} (hC : 0 < C)
     rw [integral_finsetSum _ (fun i _ => ((hf.dir (e i)).integrable μ).const_mul _)]
     simp only [integral_const_mul, m, sum_inner, real_inner_smul_left]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have hmm : ‖m‖ ^ 2 = b := by
-    rw [← real_inner_self_eq_norm_sq, ← hfm m]
-    simp only [m, map_sum, map_smul, smul_eq_mul]
-    rw [integral_finsetSum _ (fun i _ => ((hf.dir (e i)).integrable μ).const_mul _)]
-    simp only [integral_const_mul, b, sq]
+  have hmm : ‖m‖ ^ 2 = b := norm_sum_smul_sq e _
   obtain ⟨hm₂, hmv⟩ := hlin m
   have hfl := hf.bc.memLp μ
   let ζ := cov[f, fun x => ⟪m, x⟫; μ]
@@ -643,24 +701,29 @@ private lemma posterior_exp_norm (hμ : Prior μ) (hh : 0 < h) (y : E) :
         mul_le_mul_of_nonneg_left h1 (exp_pos _).le
     _ ≤ _ := by nlinarith [(Nat.cast_nonneg (α := ℝ) k.factorial)]
 
+private lemma inner_pmean (hμ : Prior μ) (hh : 0 < h) (y v : E) :
+    ⟪v, pmean μ h y⟫ = avg μ h (fun x => ⟪v, x⟫) y := by
+  have := hμ.prob hh y
+  let e := EuclideanSpace.basisFun (Fin n) ℝ
+  have h1 : (fun x : E => ⟪v, x⟫) = fun x => ∑ i, ⟪v, e i⟫ * ⟪e i, x⟫ :=
+    funext fun x => (e.sum_inner_mul_inner v x).symm
+  unfold avg
+  rw [h1]
+  rw [integral_finsetSum _ (fun i _ =>
+    ((linear_mem hμ hh y (e i)).1.integrable one_le_two).const_mul _)]
+  simp only [pmean, inner_sum, real_inner_smul_right, integral_const_mul]
+  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+
 private lemma posterior_second (hμ : Prior μ) (hh : 0 < h) (y : E) :
     ∫ x, ‖x - pmean μ h y‖ ^ 2 ∂posterior μ h y ≤ n * h := by
   have hp := hμ.prob hh y
   let e := EuclideanSpace.basisFun (Fin n) ℝ
   let σ := posterior μ h y
-  have he (i : Fin n) : ∀ x : E, ⟪e i, x - pmean μ h y⟫ = ⟪e i, x⟫ - ∫ z, ⟪e i, z⟫ ∂σ := by
-    intro x
-    rw [inner_sub_right]
-    congr 1
-    simp only [pmean, inner_sum, real_inner_smul_right]
-    rw [Finset.sum_eq_single i]
-    · rw [real_inner_self_eq_norm_sq, e.norm_eq_one]; simp [e, σ]
-    · intro j _ hj
-      rw [e.inner_eq_zero hj.symm, mul_zero]
-    · simp
+  have he (i : Fin n) (x : E) : ⟪e i, x - pmean μ h y⟫ = ⟪e i, x⟫ - ∫ z, ⟪e i, z⟫ ∂σ := by
+    rw [inner_sub_right, inner_pmean hμ hh]
+    rfl
   have hs (x : E) : ‖x - pmean μ h y‖ ^ 2 = ∑ i, (⟪e i, x⟫ - ∫ z, ⟪e i, z⟫ ∂σ) ^ 2 := by
-    rw [← e.sum_sq_norm_inner_right]
-    exact Finset.sum_congr rfl fun i _ => by rw [he, Real.norm_eq_abs, sq_abs]
+    simp_rw [← e.sum_sq_inner_right, he]
   simp_rw [hs]
   have hl (i : Fin n) := linear_mem hμ hh y (e i)
   have hi (i : Fin n) : Integrable (fun x => (⟪e i, x⟫ - ∫ z, ⟪e i, z⟫ ∂σ) ^ 2) σ :=
@@ -776,9 +839,7 @@ private lemma curvature_point (hμ : Prior μ) (hG : Curv μ κ M G B) (hh : 0 <
     simp_rw [h2]
     rw [integral_finsetSum _ (fun i _ => ((hf.dir (e i)).integrable σ).mul_const _)]
     simp only [integral_mul_const, avg, σ]
-  have hpp : ∑ i, ⟪p, e i⟫ ^ 2 = ‖p‖ ^ 2 := by
-    rw [← e.sum_sq_norm_inner_left]
-    exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs]
+  have hpp : ∑ i, ⟪p, e i⟫ ^ 2 = ‖p‖ ^ 2 := e.sum_sq_inner_left p
   have hsum : 2 * (∑ i, avg μ h (fun x => fderiv ℝ f x (e i)) y * ⟪p, e i⟫) - ‖p‖ ^ 2 ≤
       ∑ i, avg μ h (fun x => fderiv ℝ f x (e i)) y ^ 2 := by
     rw [← hpp, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -995,30 +1056,8 @@ private lemma two_step_variance (hμ : Prior μ) (hh : 0 < h) (hf : Nice f) :
   let F := ∫ x, ‖fderiv ℝ f x‖ ^ 2 ∂μ
   have hF : 0 ≤ F := integral_nonneg fun _ => sq_nonneg _
   have hV := variance_nonneg f μ
-  have h1 : noisy μ h (fun y => avg μ h f y ^ 2) = cov[f, avg volume h (avg μ h f); μ] +
-      (∫ x, f x ∂μ) ^ 2 := by
-    rw [covariance_eq_sub (hf.bc.memLp _) (hk.bc.memLp _)]
-    have h3 := adjoint hμ hh hf.bc.1 hf.bc.2 hg.bc.1 hg.bc.2
-    have h4 : (∫ x, avg volume h (avg μ h f) x ∂μ) = ∫ x, f x ∂μ := noisy_avg hμ hh hf.bc
-    simp only [Pi.mul_apply, h3, h4, noisy, sq]
-    ring
-  have h2 : (∫ x, f x ^ 2 ∂μ) - noisy μ h (fun y => avg μ h f y ^ 2) ≤ h * F := by
-    have h3 := noisy_mono (μ := μ) hh (avg_bc hμ hh hf.bc.sq) (g := fun y =>
-      avg μ h f y ^ 2 + h * avg μ h (fun x => ‖fderiv ℝ f x‖ ^ 2) y) ?_ fun y => ?_
-    · rw [noisy_add hh hg.bc.sq, noisy_const_mul, noisy_avg hμ hh hf.bc.sq,
-          noisy_avg hμ hh hf.normSq] at h3
-      · linarith
-      · obtain ⟨hc, N, hN⟩ := avg_bc hμ hh hf.normSq
-        exact BddCont.mul ⟨continuous_const, |h|, fun _ => le_rfl⟩ ⟨hc, N, hN⟩
-    · obtain ⟨hc, N, hN⟩ := avg_bc hμ hh hf.normSq
-      obtain ⟨hc', N', hN'⟩ := hg.bc.sq
-      refine ⟨hc'.add (hc.const_mul h), N' + |h| * N, fun y => (norm_add_le _ _).trans
-        (add_le_add (hN' y) ?_)⟩
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left (hN y) (abs_nonneg h)
-    · have h4 := avg_poincare hμ hh hf y
-      rw [avg_var hμ hh hf.bc] at h4
-      linarith
+  have h1 := cov_step hμ hh hf.bc
+  have h2 := posterior_loss hμ hh hf
   have h5 := cov_sq_le (hf.bc.memLp μ) (hk.bc.memLp μ)
   have h6 : Var[f; μ] = (∫ x, f x ^ 2 ∂μ) - (∫ x, f x ∂μ) ^ 2 := variance_eq_sub (hf.bc.memLp _)
   have h7 : Var[f; μ] - h * F ≤ cov[f, avg volume h (avg μ h f); μ] := by linarith
@@ -1040,7 +1079,7 @@ private lemma mean_sq_le (hw : BddCont w) : (∫ x, w x ∂μ) ^ 2 ≤ ∫ x, w 
 private lemma energy_eq_sum (hf : Nice f) : ∑ i, ∫ x, fderiv ℝ f x
     (EuclideanSpace.basisFun (Fin n) ℝ i) ^ 2 ∂μ = ∫ x, ‖fderiv ℝ f x‖ ^ 2 ∂μ := by
   rw [← integral_finsetSum _ (fun i _ => (hf.dir _).sq.integrable μ)]
-  exact integral_congr_ae (ae_of_all _ fun x => sum_basis_sq _ _)
+  exact integral_congr_ae (ae_of_all _ fun x => (OrthonormalBasis.norm_dual _ _).symm)
 
 private lemma mean_grad_le_energy (hf : Nice f) :
     ∑ i, (∫ x, fderiv ℝ f x (EuclideanSpace.basisFun (Fin n) ℝ i) ∂μ) ^ 2 ≤
@@ -1084,21 +1123,16 @@ private lemma energy_step (hμ : Prior μ) (hG : Curv μ κ M G B) (hh : 0 < h) 
   have hK : 0 ≤ K := by have := hG.nonneg; unfold K; positivity
   have hs : 0 < √h := sqrt_pos.mpr hh
   have hss : √h * √h = h := mul_self_sqrt hh.le
-  have hBC (a : ℝ) {u : E → ℝ} (hu : BddCont u) : BddCont (fun x => a * u x) :=
-    BddCont.mul ⟨continuous_const, |a|, fun _ => le_rfl⟩ hu
-  have hadd {u v : E → ℝ} (hu : BddCont u) (hv : BddCont v) : BddCont (fun x => u x + v x) := by
-    obtain ⟨M, hM⟩ := hu.2
-    obtain ⟨N, hN⟩ := hv.2
-    exact ⟨hu.1.add hv.1, M + N, fun x => (norm_add_le _ _).trans (add_le_add (hM x) (hN x))⟩
   have hD (i) := avg_bc hμ hh (hf.dir (e i))
   have hsumBC : BddCont (fun y => ∑ i, avg μ h (fun x => fderiv ℝ f x (e i)) y ^ 2) := by
     choose N hN using fun i => (hD i).sq.2
     exact ⟨continuous_finsetSum _ fun i _ => (hD i).sq.1, ∑ i, N i, fun x =>
       (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hN i x)⟩
   refine ⟨Q, G₀, ?_, ?_, ?_⟩
-  · have h1 := noisy_mono (μ := μ) hh (hBC (1 + 2 * h * κ - K * h * √h) hg.normSq)
-      (hadd hsumBC (hBC (K * h * √h) (avg_bc hμ hh hf.normSq))) fun y => ?_
-    · rw [noisy_const_mul, noisy_add hh hsumBC (hBC _ (avg_bc hμ hh hf.normSq)), noisy_const_mul,
+  · have hd := avg_bc hμ hh hf.normSq
+    have h1 := noisy_mono (μ := μ) hh (hg.normSq.const_mul (1 + 2 * h * κ - K * h * √h))
+      (hsumBC.add (hd.const_mul (K * h * √h))) fun y => ?_
+    · rw [noisy_const_mul, noisy_add hh hsumBC (hd.const_mul _), noisy_const_mul,
         noisy_finsetSum hh _ _ (fun i => (hD i).sq), noisy_avg hμ hh hf.normSq] at h1
       exact h1
     · have h2 := curvature_point hμ hG hh hf y
@@ -1141,25 +1175,10 @@ private lemma energy_step (hμ : Prior μ) (hG : Curv μ κ M G B) (hh : 0 < h) 
     have h3 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => h1 i
     simp only [← Finset.mul_sum, Finset.sum_sub_distrib, energy_eq_sum hk, e] at h3
     rw [← noisy_finsetSum hh _ _ (fun i => (hg.dir _).sq)] at h3
-    simp_rw [sum_basis_sq] at h3
+    simp_rw [← OrthonormalBasis.norm_dual] at h3
     change _ ≤ C * G₀ + _
     change _ ≤ C * (G₀ - _) at h3
     linarith
-
-omit [IsProbabilityMeasure μ] in
-private lemma nice_mul (a : ℝ) (hf : Nice f) : Nice (fun x => a * f x) ∧
-    (∫ x, ‖fderiv ℝ (fun x => a * f x) x‖ ^ 2 ∂μ) = a ^ 2 * ∫ x, ‖fderiv ℝ f x‖ ^ 2 ∂μ := by
-  obtain ⟨M, hM⟩ := hf.2.1
-  obtain ⟨L, hL⟩ := hf.2.2
-  have hd (x) : fderiv ℝ (fun x => a * f x) x = a • fderiv ℝ f x :=
-    fderiv_const_mul (hf.1.differentiable_one x) a
-  refine ⟨⟨contDiff_const.mul hf.1, ⟨|a| * M, fun x => ?_⟩, |a| * L, fun x => ?_⟩, ?_⟩
-  · rw [norm_mul]
-    exact mul_le_mul_of_nonneg_left (hM x) (abs_nonneg a)
-  · rw [hd, norm_smul]
-    exact mul_le_mul_of_nonneg_left (hL x) (abs_nonneg a)
-  · simp_rw [hd, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-    exact integral_const_mul _ _
 
 /-- **Improved Lichnerowicz inequality, smooth case.** Suppose that `μ` satisfies the curvature
 hypotheses with lower bound `κ` and some Poincaré inequality, and that every linear function
@@ -1214,9 +1233,11 @@ private theorem improved_smooth {L C₀ : ℝ} (hμ : Prior μ) (hG : Curv μ κ
   -- normalise the energy to one
   let a := (√(∫ x, ‖fderiv ℝ f₀ x‖ ^ 2 ∂μ))⁻¹
   have ha : a ^ 2 = (∫ x, ‖fderiv ℝ f₀ x‖ ^ 2 ∂μ)⁻¹ := by rw [inv_pow, sq_sqrt hF₀.le]
-  obtain ⟨hu, hue⟩ := nice_mul (μ := μ) a hf₀
+  obtain ⟨hu, hud⟩ := nice_smul a hf₀
+  have hue : ∫ x, ‖fderiv ℝ (fun x => a * f₀ x) x‖ ^ 2 ∂μ = 1 := by
+    simp_rw [hud, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+    rw [integral_const_mul, ha, inv_mul_cancel₀ hF₀.ne']
   set u := fun x => a * f₀ x
-  rw [ha, inv_mul_cancel₀ hF₀.ne'] at hue
   have huv : C - h ^ 2 ≤ Var[u; μ] := by
     rw [variance_const_mul, ha, inv_mul_eq_div, le_div_iff₀ hF₀]
     exact hlt.le
@@ -1499,27 +1520,45 @@ private lemma smooth_eq [IsProbabilityMeasure σ] (hε : 0 < ε) (hdc : Continuo
   · exact ((hk.comp (by fun_prop : Measurable fun p : E × E => p.2 - p.1)).mul
       (hF.comp measurable_snd)).aemeasurable
 
+private lemma tilt_interp (c : E) (t θ : ℝ) (x y : E) :
+    shellTilt c t ((1 - θ) • x + θ • y) =
+      (1 - θ) * shellTilt c t x + θ * shellTilt c t y + t * (θ * (1 - θ) * ‖x - y‖ ^ 2 / 2) := by
+  simp only [shellTilt]
+  rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, norm_smul, mul_pow, mul_pow,
+    Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left,
+    real_inner_smul_right, inner_add_right, real_inner_smul_right, real_inner_smul_right]
+  ring
+
+/-- The geometric interpolation, with weights `1 - θ` and `θ`, of two values of the density
+`exp T / Z`, where `T x = ⟪c, x⟫ - t ‖x‖² / 2` and `Z > 0`. -/
+private lemma exp_tilt_interp (c : E) (t θ : ℝ) {Z : ℝ} (hZ : 0 < Z) (x y : E) :
+    (exp (shellTilt c t x) / Z) ^ (1 - θ) * (exp (shellTilt c t y) / Z) ^ θ =
+      exp (shellTilt c t ((1 - θ) • x + θ • y) - t * (θ * (1 - θ) * ‖x - y‖ ^ 2 / 2)) / Z := by
+  rw [div_rpow (exp_pos _).le hZ.le, div_rpow (exp_pos _).le hZ.le, div_mul_div_comm,
+    ← rpow_add hZ, sub_add_cancel, rpow_one, ← exp_mul, ← exp_mul, ← exp_add, tilt_interp]
+  congr 2
+  ring
+
+/-- The density `exp T / Z`, where `T x = ⟪c, x⟫ - t ‖x‖² / 2`, `t ≥ 0` and `Z > 0`, is
+log-concave: the inequality for `0 < θ < 1`. -/
+private lemma exp_tilt_logconcave (c : E) {t θ Z : ℝ} (ht : 0 ≤ t) (h0 : 0 < θ) (h1 : θ < 1)
+    (hZ : 0 < Z) (x y : E) :
+    (exp (shellTilt c t x) / Z) ^ (1 - θ) * (exp (shellTilt c t y) / Z) ^ θ ≤
+      exp (shellTilt c t ((1 - θ) • x + θ • y)) / Z := by
+  have := sub_pos.mpr h1
+  rw [exp_tilt_interp c t θ hZ]
+  exact div_le_div_of_nonneg_right (exp_le_exp.mpr (sub_le_self _ (by positivity))) hZ.le
+
+/-- For nonnegative `a`, `b`, `a'`, `b'`, two bounds for geometric interpolations multiply. -/
+private lemma mul_interp_le {a b c a' b' c' s t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : 0 ≤ a')
+    (hb' : 0 ≤ b') (h : a ^ s * b ^ t ≤ c) (h' : a' ^ s * b' ^ t ≤ c') :
+    (a * a') ^ s * (b * b') ^ t ≤ c * c' := by
+  rw [Real.mul_rpow ha ha', Real.mul_rpow hb hb', mul_mul_mul_comm]
+  exact mul_le_mul h h' (by positivity) (le_trans (by positivity) h)
+
 private lemma ker_logconcave (hε : 0 < ε) (x y : E) {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) :
-    ker ε x ^ (1 - θ) * ker ε y ^ θ ≤ ker ε ((1 - θ) • x + θ • y) := by
-  have hZ := ker_norm_pos (n := n) hε
-  set Z := ∫ y : E, exp (shellTilt (ε⁻¹ • (0 : E)) ε⁻¹ y) with hZd
-  have hi : 0 < ε⁻¹ := inv_pos.mpr hε
-  have hn : ‖(1 - θ) • x + θ • y‖ ^ 2 ≤ (1 - θ) * ‖x‖ ^ 2 + θ * ‖y‖ ^ 2 := by
-    have h3 : (1 - θ) * ‖x‖ ^ 2 + θ * ‖y‖ ^ 2 - ‖(1 - θ) • x + θ • y‖ ^ 2 =
-        θ * (1 - θ) * ‖x - y‖ ^ 2 := by
-      rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, norm_smul, mul_pow, mul_pow,
-        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left,
-        real_inner_smul_right]
-      ring
-    have h4 : 0 ≤ θ * (1 - θ) * ‖x - y‖ ^ 2 := by
-      have := sub_pos.mpr h1
-      positivity
-    linarith
-  rw [ker_eq, ker_eq, ker_eq, ← hZd, div_rpow (exp_pos _).le hZ.le, div_rpow (exp_pos _).le hZ.le,
-    div_mul_div_comm, ← rpow_add hZ, sub_add_cancel, rpow_one, ← exp_mul, ← exp_mul, ← exp_add]
-  refine div_le_div_of_nonneg_right (exp_le_exp.mpr ?_) hZ.le
-  have := mul_le_mul_of_nonneg_left hn hi.le
-  linarith
+    ker ε x ^ (1 - θ) * ker ε y ^ θ ≤ ker ε ((1 - θ) • x + θ • y) :=
+  exp_tilt_logconcave _ (inv_pos.mpr hε).le h0 h1 (ker_norm_pos hε) x y
 
 /-- The smoothed density of a strongly log-concave law is log-concave, by the Prékopa–Leindler
 inequality. -/
@@ -1562,10 +1601,7 @@ private lemma dens_logconcave (hσ : Strong σ R t) (hε : 0 < ε) (hdc : Contin
       ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (hp.2.1 b) (hk0 _)) h0.le,
       ← ENNReal.ofReal_mul (Real.rpow_nonneg (mul_nonneg (hp.2.1 a) (hk0 _)) _)]
     refine ENNReal.ofReal_le_ofReal ?_
-    rw [Real.mul_rpow (hp.2.1 a) (hk0 _), Real.mul_rpow (hp.2.1 b) (hk0 _), mul_mul_mul_comm]
-    exact mul_le_mul h2 h3 (by have := Real.rpow_nonneg (hk0 (x - a)) (1 - θ)
-                               have := Real.rpow_nonneg (hk0 (y - b)) θ
-                               positivity) (hp.2.1 _)
+    exact mul_interp_le (hp.2.1 a) (hp.2.1 b) (hk0 _) (hk0 _) h2 h3
 
 private lemma smooth_prior (hσ : Strong σ R t) (hε : 0 < ε) (hdc : Continuous (dens σ ε)) :
     Prior (smooth σ ε) := by
@@ -1589,31 +1625,14 @@ private lemma smooth_linear (hσ : Strong σ R t) (hε : 0 < ε) {L : ℝ}
     exact cpt_int hσ.mem (by fun_prop)
   have h4 := linear_variance (prior_volume.midpoint ε 0) hε v h1 h2
   have hc : Continuous fun x : E => ⟪v, x⟫ := by fun_prop
-  have h5 : MemLp (fun p : E × E => ⟪v, p.1⟫) 2 (σ.prod (posterior volume ε 0)) := h3.comp_fst _
-  have h6 : MemLp (fun p : E × E => ⟪v, p.2⟫) 2 (σ.prod (posterior volume ε 0)) := h1.comp_snd _
   have h7 : (fun x => ⟪v, x⟫) ∘ (fun p : E × E => p.2 + p.1) =
-      (fun p => ⟪v, p.1⟫) + fun p => ⟪v, p.2⟫ := by
+      fun p => ⟪v, p.1⟫ + ⟪v, p.2⟫ := by
     funext p
     simp [inner_add_right, add_comm]
   constructor
   · rw [smooth, memLp_map_measure_iff hc.aestronglyMeasurable (by fun_prop), h7]
-    exact h5.add h6
-  · rw [smooth, variance_map hc.aemeasurable (by fun_prop), h7, variance_add h5 h6]
-    have h8 : cov[fun p : E × E => ⟪v, p.1⟫, fun p => ⟪v, p.2⟫;
-        σ.prod (posterior volume ε 0)] = 0 := covariance_fst_snd_prod h3 h1
-    have h9 : Var[fun p : E × E => ⟪v, p.1⟫; σ.prod (posterior volume ε 0)] =
-        Var[fun x => ⟪v, x⟫; σ] := by
-      have := variance_map (X := fun x : E => ⟪v, x⟫) (Y := Prod.fst)
-        (μ := σ.prod (posterior volume ε (0 : E))) hc.aemeasurable (by fun_prop)
-      rw [Measure.map_fst_prod, measure_univ, one_smul] at this
-      exact this.symm
-    have h10 : Var[fun p : E × E => ⟪v, p.2⟫; σ.prod (posterior volume ε 0)] =
-        Var[fun x => ⟪v, x⟫; posterior volume ε (0 : E)] := by
-      have := variance_map (X := fun x : E => ⟪v, x⟫) (Y := Prod.snd)
-        (μ := σ.prod (posterior volume ε (0 : E))) hc.aemeasurable (by fun_prop)
-      rw [Measure.map_snd_prod, measure_univ, one_smul] at this
-      exact this.symm
-    rw [h8, h9, h10]
+    exact (h3.comp_fst _).add (h1.comp_snd _)
+  · rw [smooth, variance_map hc.aemeasurable (by fun_prop), h7, variance_add_prod h3 h1]
     linarith [hlin v]
 
 /-- The smoothed law satisfies the Poincaré inequality with constant `ε + 1 / t`, for bounded `C¹`
@@ -1671,19 +1690,6 @@ namespace MathlibExt.Probability.ThinShell
 variable {σ : Measure (EuclideanSpace ℝ (Fin n))} {R t ε : ℝ}
   {f : EuclideanSpace ℝ (Fin n) → ℝ}
 
-private lemma inner_pmean {μ : Measure E} {h : ℝ} (hμ : Prior μ) (hh : 0 < h) (y v : E) :
-    ⟪v, pmean μ h y⟫ = avg μ h (fun x => ⟪v, x⟫) y := by
-  have := hμ.prob hh y
-  let e := EuclideanSpace.basisFun (Fin n) ℝ
-  have h1 : (fun x : E => ⟪v, x⟫) = fun x => ∑ i, ⟪v, e i⟫ * ⟪e i, x⟫ :=
-    funext fun x => (e.sum_inner_mul_inner v x).symm
-  unfold avg
-  rw [h1]
-  rw [integral_finsetSum _ (fun i _ =>
-    ((linear_mem hμ hh y (e i)).1.integrable one_le_two).const_mul _)]
-  simp only [pmean, inner_sum, real_inner_smul_right, integral_const_mul]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
 /-- The negative logarithmic gradient of the smoothed density. -/
 private noncomputable def lgrad (σ : Measure E) (ε : ℝ) (x : E) : E := ε⁻¹ • (x - pmean σ ε x)
 
@@ -1710,6 +1716,11 @@ private lemma inner_lhess (hσ : Prior σ) (hε : 0 < ε) (a p w : E) :
   rw [covariance_fun_sum_right (fun i => (hm (e i)).const_mul _) (hm p)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [covariance_const_mul_right, real_inner_smul_left, real_inner_comm w, mul_comm]
+
+private lemma abs_inner_le_of_mem_ball (v : E) {x : E} (hx : x ∈ Metric.closedBall 0 R) :
+    |⟪v, x⟫| ≤ ‖v‖ * R :=
+  (abs_real_inner_le_norm v x).trans
+    (mul_le_mul_of_nonneg_left (by simpa using hx) (norm_nonneg v))
 
 private lemma ev_abs_le [IsFiniteMeasure σ] [NeZero σ] (hm : ∀ᵐ x ∂σ, x ∈ Metric.closedBall 0 R)
     {u : E → ℝ} {A : ℝ} (hu : ∀ x ∈ Metric.closedBall (0 : E) R, |u x| ≤ A) (c : E) (s : ℝ) :
@@ -1739,9 +1750,7 @@ private lemma mean_expand [IsProbabilityMeasure σ] (hm : ∀ᵐ x ∂σ, x ∈ 
   have d4 (r) : HasDerivAt (fun r => PQ r - P r * Q r)
       (PQQ r - PQ r * Q r - ((PQ r - P r * Q r) * Q r + P r * (QQ r - Q r * Q r))) r :=
     (d3 r).sub ((d1 r).mul (d2 r))
-  have hin (v x : E) (hx : x ∈ Metric.closedBall (0 : E) R) : |⟪v, x⟫| ≤ ‖v‖ * R := by
-    refine (abs_real_inner_le_norm v x).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg v))
-    simpa using hx
+  have hin (v x : E) (hx : x ∈ Metric.closedBall (0 : E) R) := abs_inner_le_of_mem_ball v hx
   have bP (r) : |P r| ≤ ‖p‖ * R := ev_abs_le hm (hin p) _ _
   have bQ (r) : |Q r| ≤ ‖b‖ * R := ev_abs_le hm (hin b) _ _
   have bPQ (r) : |PQ r| ≤ ‖p‖ * R * (‖b‖ * R) := ev_abs_le hm (fun x hx => by
@@ -1916,9 +1925,7 @@ private lemma smooth_parts (hσ : Strong σ R t) (hε : 0 < ε) {h : ℝ} (hh : 
     refine (hlin.sub (MemLp.of_bound ?_ (‖v‖ * R) (ae_of_all _ fun x => ?_))).const_mul _
     · exact ((ev_cont hσ.mem (f := fun x => ⟪v, x⟫) (by fun_prop)).comp
         (show Continuous fun y : E => (ε⁻¹ • y, ε⁻¹) by fun_prop)).aestronglyMeasurable
-    · refine ev_abs_le hσ.mem (fun z hz => ?_) _ _
-      refine (abs_real_inner_le_norm v z).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg v))
-      simpa using hz
+    · exact ev_abs_le hσ.mem (fun z => abs_inner_le_of_mem_ball v) _ _
   have hψ₂ : MemLp ψ 2 τ := ((hlin.const_mul _).add hG₂).sub (memLp_const _)
   have hψi : Integrable ψ τ := hψ₂.integrable one_le_two
   have hfm : MemLp f 2 τ := hf.bc.memLp τ
@@ -1988,17 +1995,11 @@ private lemma smooth_curv (hσ : Strong σ R t) (hR : 0 ≤ R) (hε : 0 < ε) :
         ev σ (fun z => ⟪p, z⟫ * ⟪x - a, z⟫) (ε⁻¹ • a) ε⁻¹ -
           ev σ (fun z => ⟪p, z⟫) (ε⁻¹ • a) ε⁻¹ * ev σ (fun z => ⟪x - a, z⟫) (ε⁻¹ • a) ε⁻¹ :=
       covariance_eq_sub (linear_mem hp hε a p).1 (linear_mem hp hε a (x - a)).1
-    have h3 : ev σ (fun z => ⟪p, z⟫ * ⟪ε⁻¹ • (x - a), z⟫) (ε⁻¹ • a) ε⁻¹ =
-        ε⁻¹ * ev σ (fun z => ⟪p, z⟫ * ⟪x - a, z⟫) (ε⁻¹ • a) ε⁻¹ := by
-      rw [ev, ev, ← integral_const_mul]
-      refine integral_congr_ae (ae_of_all _ fun z => ?_)
-      simp only [real_inner_smul_left]
-      ring
-    have h4 : ev σ (fun z => ⟪ε⁻¹ • (x - a), z⟫) (ε⁻¹ • a) ε⁻¹ =
-        ε⁻¹ * ev σ (fun z => ⟪x - a, z⟫) (ε⁻¹ • a) ε⁻¹ := by
-      rw [ev, ev, ← integral_const_mul]
-      refine integral_congr_ae (ae_of_all _ fun z => ?_)
-      simp only [real_inner_smul_left]
+    have h3 (g : E → ℝ) : ev σ (fun z => g z * ⟪ε⁻¹ • (x - a), z⟫) (ε⁻¹ • a) ε⁻¹ =
+        ε⁻¹ * ev σ (fun z => g z * ⟪x - a, z⟫) (ε⁻¹ • a) ε⁻¹ := by
+      simp only [ev, real_inner_smul_left, mul_left_comm _ ε⁻¹, integral_const_mul]
+    have h4 := h3 fun _ => 1
+    simp only [one_mul] at h4
     rw [h3, h4] at h1
     change |ε⁻¹ * (⟪p, x⟫ - ev σ (fun z => ⟪p, z⟫) (ε⁻¹ • x) ε⁻¹) -
       ε⁻¹ * (⟪p, a⟫ - ev σ (fun z => ⟪p, z⟫) (ε⁻¹ • a) ε⁻¹) -
@@ -2308,12 +2309,10 @@ private theorem region_max {G y : E → ℝ → ℝ} {t₀ T A M L : ℝ} (h0 : 
   rw [hgen, gen_mul] at hneg
   -- the weight is a strict supersolution
   have hsum : ∑ k, β k * (2 * ⟪x, b k⟫) ≤ M + ‖x‖ ^ 2 := by
-    rw [← b.sum_sq_norm_inner_left x]
+    rw [← b.sum_sq_inner_left x]
     refine le_trans ?_ (add_le_add_left hβ _)
     rw [← sum_add_distrib]
-    refine sum_le_sum fun k _ => ?_
-    rw [Real.norm_eq_abs, sq_abs]
-    nlinarith [sq_nonneg (β k - ⟪x, b k⟫)]
+    exact sum_le_sum fun k _ => by nlinarith [sq_nonneg (β k - ⟪x, b k⟫)]
   have hW : generator β 0 (fun k => 2 * ⟪x, b k⟫) (fun _ : Fin n => (2 : ℝ)) ≤ n + M + ‖x‖ ^ 2 := by
     unfold generator
     simp only [sum_add_distrib]
@@ -2364,24 +2363,15 @@ private lemma jet_ev (ha : ∀ᵐ x ∂μ, x ∈ Metric.closedBall 0 R) (hf : Co
   · have hp := cpt_tilted_prob ha (T := shellTilt c t) (by unfold shellTilt; fun_prop)
     have hi {u : E → ℝ} (hu : Continuous u) : Integrable u (μ.tilted (shellTilt c t)) :=
       cpt_int (tilted_mem ha _) hu
-    have h1 : ev μ (fun x => f x * ‖x‖ ^ 2) c t =
-        ∑ k, ev μ (fun x => f x * ⟪b k, x⟫ * ⟪b k, x⟫) c t := by
+    have h1 (g : E → ℝ) (hg : Continuous g) : ev μ (fun x => g x * ‖x‖ ^ 2) c t =
+        ∑ k, ev μ (fun x => g x * ⟪b k, x⟫ * ⟪b k, x⟫) c t := by
       unfold ev
       rw [← integral_finsetSum _ (fun k _ => hi (by fun_prop))]
-      refine integral_congr_ae (ae_of_all _ fun x => ?_)
-      dsimp only
-      rw [← b.sum_sq_norm_inner_right x, mul_sum]
-      exact sum_congr rfl fun k _ => by rw [Real.norm_eq_abs, sq_abs]; ring
-    have h2 : ev μ (fun x => ‖x‖ ^ 2) c t =
-        ∑ k, ev μ (fun x => ⟪b k, x⟫ * ⟪b k, x⟫) c t := by
-      unfold ev
-      rw [← integral_finsetSum _ (fun k _ => hi (by fun_prop))]
-      refine integral_congr_ae (ae_of_all _ fun x => ?_)
-      dsimp only
-      rw [← b.sum_sq_norm_inner_right x]
-      exact sum_congr rfl fun k _ => by rw [Real.norm_eq_abs, sq_abs]; ring
+      simp only [← b.sum_sq_inner_right, mul_sum, sq, mul_assoc]
+    have h2 := h1 (fun _ => 1) continuous_const
+    simp only [one_mul] at h2
     unfold generator
-    rw [h1, h2, mul_sum, ← sum_sub_distrib, ← sum_neg_distrib, sum_div, ← sum_add_distrib]
+    rw [h1 f hf, h2, mul_sum, ← sum_sub_distrib, ← sum_neg_distrib, sum_div, ← sum_add_distrib]
     exact sum_eq_zero fun k _ => by simp only [q]; ring
 
 end MathlibExt.Probability.ThinShell
@@ -2662,10 +2652,8 @@ private lemma var_diag_le [IsFiniteMeasure σ] (ha : ∀ᵐ x ∂σ, x ∈ Metri
     {l : Fin n → ℝ}
     (hd : ∀ i j, covMat b σ i j = if i = j then l i else 0) (hL : ∀ i, l i ≤ L) (v : E) :
     Var[fun x => ⟪v, x⟫; σ] ≤ L * ‖v‖ ^ 2 := by
-  rw [var_diag ha hd, ← b.sum_sq_norm_inner_left v, mul_sum]
-  refine sum_le_sum fun i _ => ?_
-  rw [Real.norm_eq_abs, sq_abs]
-  exact mul_le_mul_of_nonneg_right (hL i) (sq_nonneg _)
+  rw [var_diag ha hd, ← b.sum_sq_inner_left v, mul_sum]
+  exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hL i) (sq_nonneg _)
 
 /-- The improved Lichnerowicz inequality for every `C¹` function, by cutting off outside the
 support. -/
@@ -2675,10 +2663,7 @@ private lemma improved_C1 (hσ : Strong σ R t) (hR : 0 ≤ R) (hL : 0 ≤ L)
   let χ : ContDiffBump (0 : E) := ⟨R + 1, R + 2, by linarith, by linarith⟩
   let u (x : E) := χ x * f x
   have hu : ContDiff ℝ 1 u := χ.contDiff.mul hf
-  have hs : HasCompactSupport u := χ.hasCompactSupport.mul_right
-  have hun : Nice u := by
-    refine ⟨hu, hu.continuous.bounded_above_of_compact_support hs, ?_⟩
-    exact (hu.continuous_fderiv one_ne_zero).bounded_above_of_compact_support (hs.fderiv ℝ)
+  have hun : Nice u := .of_compactSupport hu χ.hasCompactSupport.mul_right
   have he : ∀ x ∈ Metric.closedBall (0 : E) R, u =ᶠ[𝓝 x] f := by
     intro x hx
     have h1 : Metric.ball (0 : E) (R + 1) ∈ 𝓝 x :=
@@ -2702,11 +2687,7 @@ private lemma cov_coord_le [IsFiniteMeasure σ] (ha : ∀ᵐ x ∂σ, x ∈ Metr
     (hf : Continuous f) : ∑ k, cov[f, fun x => ⟪b k, x⟫; σ] ^ 2 ≤ L * Var[f; σ] := by
   let v : E := ∑ k, cov[f, fun x => ⟪b k, x⟫; σ] • b k
   have hm (w : E) : MemLp (fun x => ⟪w, x⟫) 2 σ := cpt_memLp ha (by fun_prop)
-  have h1 : ‖v‖ ^ 2 = ∑ k, cov[f, fun x => ⟪b k, x⟫; σ] ^ 2 := by
-    rw [← b.sum_sq_norm_inner_left v]
-    refine sum_congr rfl fun k _ => ?_
-    rw [Real.norm_eq_abs, sq_abs, b.orthonormal.inner_left_fintype]
-    simp
+  have h1 : ‖v‖ ^ 2 = ∑ k, cov[f, fun x => ⟪b k, x⟫; σ] ^ 2 := norm_sum_smul_sq b _
   have h2 : cov[f, fun x => ⟪v, x⟫; σ] = ‖v‖ ^ 2 := by
     have h3 : (fun x : E => ⟪v, x⟫) = fun x => ∑ k, cov[f, fun x => ⟪b k, x⟫; σ] * ⟪b k, x⟫ := by
       funext x
@@ -2824,7 +2805,7 @@ private lemma third_row_le (hσ : Strong σ R t) (hR : 0 ≤ R) {l : Fin n → �
   have hen : ∫ x, ‖fderiv ℝ F x‖ ^ 2 ∂σ ≤ 4 * L * S := by
     have h1 : ∀ x, ‖fderiv ℝ F x‖ ^ 2 = ∑ k, 4 * (∑ j, third b σ a j k * centered b σ j x) ^ 2 := by
       intro x
-      rw [← sum_basis_sq b]
+      rw [b.norm_dual]
       exact sum_congr rfl fun k _ => by rw [hFd]; ring
     simp_rw [h1]
     rw [integral_finsetSum _ (fun k _ => cpt_int ha (by fun_prop))]
@@ -2837,11 +2818,7 @@ private lemma third_row_le (hσ : Strong σ R t) (hR : 0 ≤ R) {l : Fin n → �
     rw [integral_const_mul]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     let w : E := ∑ j, third b σ a j k • b j
-    have h3 : ‖w‖ ^ 2 = ∑ j, third b σ a j k ^ 2 := by
-      rw [← b.sum_sq_norm_inner_left w]
-      refine sum_congr rfl fun j _ => ?_
-      rw [Real.norm_eq_abs, sq_abs, b.orthonormal.inner_left_fintype]
-      simp
+    have h3 : ‖w‖ ^ 2 = ∑ j, third b σ a j k ^ 2 := norm_sum_smul_sq b _
     have h4 := var_diag_le ha hd hL w
     rw [h3] at h4
     refine le_trans (le_of_eq ?_) h4
@@ -2942,9 +2919,9 @@ private lemma lip_variance_trace {l : Fin n → ℝ}
     variance_le_expectation_sq (by fun_prop)
   have h3 (x : E) : (f x - f a) ^ 2 ≤ Λ ^ 2 * ∑ i, centered b σ i x ^ 2 := by
     have h4 : ∑ i, centered b σ i x ^ 2 = ‖x - a‖ ^ 2 := by
-      rw [← b.sum_sq_norm_inner_right (x - a)]
+      rw [← b.sum_sq_inner_right (x - a)]
       refine sum_congr rfl fun i _ => ?_
-      rw [Real.norm_eq_abs, sq_abs, inner_sub_right, b.orthonormal.inner_right_fintype]
+      rw [inner_sub_right, b.orthonormal.inner_right_fintype]
       rfl
     have h5 : ‖f x - f a‖ ≤ Λ * ‖x - a‖ :=
       convex_univ.norm_image_sub_le_of_norm_fderiv_le
@@ -3111,27 +3088,8 @@ private lemma strong_tilt [IsFiniteMeasure μ] [NeZero μ] (ha : ∀ᵐ x ∂μ,
   · have := (hTc c t).measurable
     exact hp.1.mul (by fun_prop)
   · exact mul_nonneg (hp.2.1 x) (by positivity)
-  · have hs : 0 < 1 - θ := sub_pos.mpr h1
-    have h2 := hp.2.2 x y θ h0 h1
-    simp only [Real.rpow_eq_pow] at h2 ⊢
-    have h3 (x : E) : 0 ≤ exp (shellTilt c t x) / Z := by positivity
-    rw [Real.mul_rpow (hp.2.1 x) (h3 x), Real.mul_rpow (hp.2.1 y) (h3 y), mul_mul_mul_comm]
-    refine mul_le_mul h2 ?_ (by have := Real.rpow_nonneg (h3 x) (1 - θ)
-                                have := Real.rpow_nonneg (h3 y) θ
-                                positivity) (hp.2.1 _)
-    rw [div_rpow (exp_pos _).le hZ.le, div_rpow (exp_pos _).le hZ.le, div_mul_div_comm,
-      ← rpow_add hZ, sub_add_cancel, rpow_one, ← exp_mul, ← exp_mul, ← exp_add]
-    refine div_le_div_of_nonneg_right (exp_le_exp.mpr ?_) hZ.le
-    have h4 : shellTilt c t ((1 - θ) • x + θ • y) -
-        (shellTilt c t x * (1 - θ) + shellTilt c t y * θ) =
-        t / 2 * (θ * (1 - θ)) * ‖x - y‖ ^ 2 := by
-      simp only [shellTilt]
-      rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, norm_smul, mul_pow, mul_pow,
-        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left,
-        real_inner_smul_right, inner_add_right, real_inner_smul_right, real_inner_smul_right]
-      ring
-    have h5 : 0 ≤ t / 2 * (θ * (1 - θ)) * ‖x - y‖ ^ 2 := by positivity
-    linarith
+  · exact mul_interp_le (hp.2.1 x) (hp.2.1 y) (by positivity) (by positivity)
+      (hp.2.2 x y θ h0 h1) (exp_tilt_logconcave c ht.le h0 h1 hZ x y)
   · have h2 : μ.tilted (shellTilt c t) =
         μ.withDensity fun x => ENNReal.ofReal (exp (shellTilt c t x) / Z) := rfl
     have h3 : Measurable fun x => ENNReal.ofReal (p x) := hp.1.ennreal_ofReal
@@ -3567,11 +3525,10 @@ private lemma barrier_gen [IsFiniteMeasure μ] [NeZero μ] (ha : ∀ᵐ x ∂μ,
   have JW := (Jet.timeFn b x (weight_deriv D β (8 * ((m + 2 : ℕ) : ℝ)) hs)).mul JE
   refine ⟨b, mean b μ x s, _, _, _, JV.sub JW, ?_, ?_⟩
   · have h4 (k : Fin n) : mean b μ x s k ^ 2 ≤ R ^ 2 := by
+      have h5 := ev_abs_le ha (fun z => abs_inner_le_of_mem_ball (b k)) x s
+      rw [b.norm_eq_one, one_mul] at h5
       rw [← sq_abs]
-      refine pow_le_pow_left₀ (abs_nonneg _) (ev_abs_le ha (fun z hz => ?_) _ _) 2
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      rw [b.norm_eq_one, one_mul]
-      simpa using hz
+      exact pow_le_pow_left₀ (abs_nonneg _) h5 2
     calc _ ≤ ∑ _k : Fin n, R ^ 2 := sum_le_sum fun k _ => h4 k
       _ = _ := by simp
   · rw [gen_sub, gen_sub, gen_mul, gen_mul, gen_mul, gen_comp, hg₃]
@@ -3793,33 +3750,6 @@ namespace MathlibExt.Probability.ThinShell
 variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {h G : ℝ}
   {f g u : EuclideanSpace ℝ (Fin n) → ℝ}
 
-private lemma BddCont.const (a : ℝ) : BddCont (fun _ : E => a) :=
-    ⟨continuous_const, |a|, fun _ => le_rfl⟩
-
-private lemma BddCont.const_mul (a : ℝ) (hf : BddCont f) : BddCont (fun x => a * f x) :=
-    (BddCont.const a).mul hf
-
-private lemma BddCont.add (hf : BddCont f) (hg : BddCont g) : BddCont (fun x => f x + g x) := by
-  obtain ⟨M, hM⟩ := hf.2
-  obtain ⟨N, hN⟩ := hg.2
-  exact ⟨hf.1.add hg.1, M + N, fun x => (norm_add_le _ _).trans (add_le_add (hM x) (hN x))⟩
-
-private lemma BddCont.neg (hf : BddCont f) : BddCont (fun x => -f x) := by
-  obtain ⟨M, hM⟩ := hf.2
-  exact ⟨hf.1.neg, M, fun x => (norm_neg _).trans_le (hM x)⟩
-
-private lemma BddCont.sub (hf : BddCont f) (hg : BddCont g) : BddCont (fun x => f x - g x) := by
-  simpa only [sub_eq_add_neg] using hf.add hg.neg
-
-private lemma tilt_interp (c : E) (t θ : ℝ) (x y : E) :
-    shellTilt c t ((1 - θ) • x + θ • y) =
-      (1 - θ) * shellTilt c t x + θ * shellTilt c t y + t * (θ * (1 - θ) * ‖x - y‖ ^ 2 / 2) := by
-  simp only [shellTilt]
-  rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, norm_smul, mul_pow, mul_pow,
-    Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left,
-    real_inner_smul_right, inner_add_right, real_inner_smul_right, real_inner_smul_right]
-  ring
-
 /-- The posterior laws given an observation with noise `h > 0` satisfy the quadratic
 Prékopa–Leindler inequality at scale `h`. -/
 private lemma posterior_quadraticPL (hμ : Prior μ) (hh : 0 < h) (y : E) :
@@ -3864,18 +3794,11 @@ private lemma posterior_quadraticPL (hμ : Prior μ) (hh : 0 < h) (y : E) :
       ← ENNReal.ofReal_mul (by have := hp.2.1 x; have := hw0 x; positivity),
       ← ENNReal.ofReal_mul (mul_nonneg (hp.2.1 _) (hw0 _))]
     refine ENNReal.ofReal_le_ofReal ?_
-    rw [Real.mul_rpow (hp.2.1 x) (hw0 x), Real.mul_rpow (hp.2.1 z) (hw0 z), mul_mul_mul_comm,
-      mul_assoc (p _)]
-    refine mul_le_mul (hp.2.2 x z t ht ht') (le_of_eq ?_) (by
-      have := Real.rpow_nonneg (hw0 x) (1 - t)
-      have := Real.rpow_nonneg (hw0 z) t
-      positivity) (hp.2.1 _)
-    rw [div_rpow (exp_pos _).le hZ'.le, div_rpow (exp_pos _).le hZ'.le, div_mul_div_comm,
-      ← rpow_add hZ', sub_add_cancel, rpow_one, ← exp_mul, ← exp_mul, ← exp_add,
-      div_mul_eq_mul_div, ← exp_add]
+    rw [mul_assoc (p _)]
+    refine mul_interp_le (hp.2.1 x) (hp.2.1 z) (hw0 x) (hw0 z) (hp.2.2 x z t ht ht') (le_of_eq ?_)
+    rw [exp_tilt_interp _ _ _ hZ', div_mul_eq_mul_div, ← exp_add]
     congr 2
     unfold T
-    rw [tilt_interp]
     field_simp
     ring
   calc _ ≤ r ((1 - t) • x + t • z) *
@@ -3894,12 +3817,8 @@ private lemma cgf_interpolation {ν : Measure E} [IsProbabilityMeasure ν]
       t * (1 - t) * ‖x - y‖ ^ 2 / (2 * h)) :
     (1 - t) * cgf X ν (1 / (1 - t)) ≤ c + cgf X ν s := by
   have hs : 0 < 1 - t := sub_pos.mpr ht'
-  have hi (q : ℝ) : Integrable (fun x => exp (q * X x)) ν := by
-    refine Integrable.of_bound (by fun_prop) (exp (|q| * B)) (ae_of_all _ fun x => ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_exp]
-    refine (le_abs_self _).trans ?_
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_left (hB x) (abs_nonneg q)
+  have hi (q : ℝ) : Integrable (fun x => exp (q * X x)) ν :=
+    integrable_exp_mul_of_mem_Icc hX.aemeasurable (ae_of_all _ fun x => abs_le.mp (hB x))
   have hm (q : ℝ) : ∫⁻ x, ENNReal.ofReal (exp (q * X x)) ∂ν = ENNReal.ofReal (mgf X ν q) :=
     (ofReal_integral_eq_lintegral_ofReal (hi q) (ae_of_all _ fun _ => (exp_pos _).le)).symm
   have hp (q : ℝ) : 0 < mgf X ν q := mgf_pos (hi q)
@@ -3932,12 +3851,8 @@ private lemma entropy_of_cgf {ν : Measure E} [IsProbabilityMeasure ν] {X : E �
     (hs : HasDerivAt s s' 0) (hc0 : c 0 = 0) (hs0 : s 0 = 1)
     (H : ∀ t, 0 < t → t < 1 → (1 - t) * cgf X ν (1 / (1 - t)) ≤ c t + cgf X ν (s t)) :
     entropy ν (fun x => exp (X x)) ≤ c' * (∫ x, exp (X x) ∂ν) + s' * ∫ x, exp (X x) * X x ∂ν := by
-  have hi (q : ℝ) : Integrable (fun x => exp (q * X x)) ν := by
-    refine Integrable.of_bound (by fun_prop) (exp (|q| * B)) (ae_of_all _ fun x => ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_exp]
-    refine (le_abs_self _).trans ?_
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_left (hB x) (abs_nonneg q)
+  have hi (q : ℝ) : Integrable (fun x => exp (q * X x)) ν :=
+    integrable_exp_mul_of_mem_Icc hX.aemeasurable (ae_of_all _ fun x => abs_le.mp (hB x))
   have hin (q : ℝ) : q ∈ interior (integrableExpSet X ν) :=
     mem_interior_iff_mem_nhds.mpr (Filter.Eventually.of_forall hi)
   have hp (q : ℝ) : 0 < mgf X ν q := mgf_pos (hi q)
@@ -3993,14 +3908,18 @@ namespace MathlibExt.Probability.ThinShell
 variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {h G k m : ℝ}
   {f g u : EuclideanSpace ℝ (Fin n) → ℝ}
 
-private lemma log_bdd (hu : Nice u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x) :
-    Continuous (fun x => log (u x)) ∧ ∃ B, ∀ x, |log (u x)| ≤ B := by
-  obtain ⟨M, hM⟩ := hu.2.1
-  refine ⟨hu.1.continuous.log fun x => (hm.trans_le (hmu x)).ne', |log m| + |log M|, fun x => ?_⟩
+private lemma le_integral {ν : Measure E} [IsProbabilityMeasure ν] (hu : BddCont u)
+    (hmu : ∀ x, m ≤ u x) : m ≤ ∫ x, u x ∂ν := by
+  simpa using integral_mono (integrable_const m) (hu.integrable ν) hmu
+
+private lemma log_bdd (hu : BddCont u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x) :
+    BddCont (fun x => log (u x)) := by
+  obtain ⟨M, hM⟩ := hu.2
+  refine ⟨hu.1.log fun x => (hm.trans_le (hmu x)).ne', |log m| + |log M|, fun x => ?_⟩
   have hx := hm.trans_le (hmu x)
   have h1 := log_le_log hm (hmu x)
   have h2 := log_le_log hx ((le_abs_self _).trans (hM x))
-  rw [abs_le]
+  rw [Real.norm_eq_abs, abs_le]
   constructor
   · linarith [neg_abs_le (log m), abs_nonneg (log M)]
   · linarith [le_abs_self (log M), abs_nonneg (log m)]
@@ -4009,6 +3928,18 @@ private lemma log_grad (hu : Nice u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x) (x : 
     HasFDerivAt (fun x => log (u x)) ((u x)⁻¹ • fderiv ℝ u x) x :=
   (hu.1.differentiable_one x).hasFDerivAt.log (hm.trans_le (hmu x)).ne'
 
+/-- If the bounded `C¹` function `u` with bounded derivative is bounded below by `m > 0` and
+`‖∇ u‖ ≤ G u`, then `log u` is Lipschitz with constant `G`. -/
+private lemma log_sub_log_le (hu : Nice u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x)
+    (hg : ∀ x, ‖fderiv ℝ u x‖ ≤ G * u x) (x y : E) : log (u x) - log (u y) ≤ G * ‖x - y‖ := by
+  refine (le_abs_self _).trans ?_
+  rw [← Real.norm_eq_abs]
+  refine convex_univ.norm_image_sub_le_of_norm_hasFDerivWithin_le
+    (fun z _ => (log_grad hu hm hmu z).hasFDerivWithinAt) (fun z _ => ?_) (mem_univ y) (mem_univ x)
+  have hz := hm.trans_le (hmu z)
+  rw [norm_smul, norm_inv, Real.norm_of_nonneg hz.le, inv_mul_le_iff₀ hz, mul_comm]
+  exact hg z
+
 /-- An inequality between the cumulants of `log u`, when `‖∇ u‖ ≤ G u` and `u` is bounded below by
 a positive number. -/
 private lemma cgf_slope {ν : Measure E} [IsProbabilityMeasure ν] (hν : QuadraticPrekopaLeindler ν h)
@@ -4016,18 +3947,9 @@ private lemma cgf_slope {ν : Measure E} [IsProbabilityMeasure ν] (hν : Quadra
     (hg : ∀ x, ‖fderiv ℝ u x‖ ≤ G * u x) {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
     (1 - t) * cgf (fun x => log (u x)) ν (1 / (1 - t)) ≤
       G ^ 2 * h / 2 * (t / (1 - t)) + cgf (fun x => log (u x)) ν 1 := by
-  obtain ⟨hc, B, hB⟩ := log_bdd hu hm hmu
-  have hpos (x) : 0 < u x := hm.trans_le (hmu x)
-  have hL (x y : E) : log (u x) - log (u y) ≤ G * ‖x - y‖ := by
-    refine (le_abs_self _).trans ?_
-    rw [← Real.norm_eq_abs]
-    refine convex_univ.norm_image_sub_le_of_norm_hasFDerivWithin_le
-      (fun z _ => (log_grad hu hm hmu z).hasFDerivWithinAt) (fun z _ => ?_) (mem_univ y)
-      (mem_univ x)
-    rw [norm_smul, norm_inv, Real.norm_of_nonneg (hpos z).le, inv_mul_le_iff₀ (hpos z), mul_comm]
-    exact hg z
+  obtain ⟨hc, B, hB⟩ := log_bdd hu.bc hm hmu
   refine cgf_interpolation hν hc hB ht ht' fun x y => ?_
-  have h2 := hL x ((1 - t) • x + t • y)
+  have h2 := log_sub_log_le hu hm hmu hg x ((1 - t) • x + t • y)
   have h3 : x - ((1 - t) • x + t • y) = t • (x - y) := by module
   rw [h3, norm_smul, Real.norm_of_nonneg ht.le] at h2
   have hs : 0 < 1 - t := sub_pos.mpr ht'
@@ -4047,7 +3969,7 @@ private lemma entropy_slope {ν : Measure E} [IsProbabilityMeasure ν]
     (hν : QuadraticPrekopaLeindler ν h)
     (hh : 0 < h) (hu : Nice u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x)
     (hg : ∀ x, ‖fderiv ℝ u x‖ ≤ G * u x) : entropy ν u ≤ h * G ^ 2 / 2 * ∫ x, u x ∂ν := by
-  obtain ⟨hc, B, hB⟩ := log_bdd hu hm hmu
+  obtain ⟨hc, B, hB⟩ := log_bdd hu.bc hm hmu
   have hpos (x) : 0 < u x := hm.trans_le (hmu x)
   have h1 := entropy_of_cgf (ν := ν) hc hB (c := fun t => G ^ 2 * h / 2 * (t / (1 - t)))
     (s := fun _ => 1) (c' := G ^ 2 * h / 2) (s' := 0) ?_ (hasDerivAt_const _ _) (by simp) rfl
@@ -4076,15 +3998,9 @@ private lemma sq_slope {ν : Measure E} [IsProbabilityMeasure ν] (hν : Quadrat
     refine integral_congr_ae (ae_of_all _ fun x => ?_)
     dsimp only
     rw [one_mul, exp_log (hpos x)]
-  have hU : 0 < ∫ x, u x ∂ν := by
-    have := integral_mono (integrable_const m) (hu.bc.integrable ν) hmu
-    simp only [integral_const, probReal_univ, one_smul] at this
-    exact hm.trans_le this
-  have hU2 : 0 < ∫ x, u x ^ 2 ∂ν := by
-    have := integral_mono (μ := ν) (integrable_const (m ^ 2)) (hu.bc.sq.integrable ν)
-      fun x => pow_le_pow_left₀ hm.le (hmu x) 2
-    simp only [integral_const, probReal_univ, one_smul] at this
-    exact (pow_pos hm 2).trans_le this
+  have hU : 0 < ∫ x, u x ∂ν := hm.trans_le (le_integral hu.bc hmu)
+  have hU2 : 0 < ∫ x, u x ^ 2 ∂ν := (pow_pos hm 2).trans_le
+    (le_integral hu.bc.sq fun x => pow_le_pow_left₀ hm.le (hmu x) 2)
   norm_num at h1
   rw [cgf, cgf, e1, e2] at h1
   rw [← log_le_log_iff hU2 (by positivity), log_mul (exp_pos _).ne' (by positivity), log_exp,
@@ -4100,7 +4016,7 @@ private lemma entropy_logGrad {ν : Measure E} [IsProbabilityMeasure ν]
     (hh : 0 < h) (hu : Nice u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x) (hu2 : ∀ x, u x ≤ 1 / 2)
     (hk : 0 < k) (hg : ∀ x, ‖fderiv ℝ u x‖ ^ 2 ≤ k * (u x ^ 2 * -log (u x))) :
     entropy ν u ≤ h * k / 2 * ∫ x, u x * -log (u x) ∂ν := by
-  obtain ⟨hc, B, hB⟩ := log_bdd hu hm hmu
+  obtain ⟨hc, B, hB⟩ := log_bdd hu.bc hm hmu
   have hpos (x) : 0 < u x := hm.trans_le (hmu x)
   have hl (x) : 0 < -log (u x) := neg_pos.mpr (log_neg (hpos x) ((hu2 x).trans_lt (by norm_num)))
   let κ := √k / 2
@@ -4227,10 +4143,7 @@ private lemma gibbs {ν : Measure E} [IsProbabilityMeasure ν] (hu : BddCont u) 
     ∫ x, u x * ψ x ∂ν ≤ entropy ν u + (∫ x, u x ∂ν) * log (∫ x, exp (ψ x) ∂ν) := by
   have hpos (x) : 0 < u x := hm.trans_le (hmu x)
   have hui := hu.integrable ν
-  have hU : 0 < ∫ x, u x ∂ν := by
-    have := integral_mono (integrable_const m) hui hmu
-    simp only [integral_const, probReal_univ, one_smul] at this
-    exact hm.trans_le this
+  have hU : 0 < ∫ x, u x ∂ν := hm.trans_le (le_integral hu hmu)
   have hZ : 0 < ∫ x, exp (ψ x) ∂ν := integral_exp_pos he
   set U := ∫ x, u x ∂ν
   set Z := ∫ x, exp (ψ x) ∂ν
@@ -4259,18 +4172,8 @@ private lemma gibbs {ν : Measure E} [IsProbabilityMeasure ν] (hu : BddCont u) 
   linarith
 
 private lemma ulog_bc (hu : BddCont u) (hm : 0 < m) (hmu : ∀ x, m ≤ u x) :
-    BddCont (fun x => u x * log (u x)) := by
-  obtain ⟨hc, M, hM⟩ := hu
-  have hpos (x) : 0 < u x := hm.trans_le (hmu x)
-  refine ⟨hc.mul (hc.log fun x => (hpos x).ne'), M * (|log m| + |log M|), fun x => ?_⟩
-  have h1 := log_le_log hm (hmu x)
-  have h2 := log_le_log (hpos x) ((le_abs_self _).trans (hM x))
-  rw [norm_mul]
-  refine mul_le_mul (hM x) ?_ (norm_nonneg _) ((norm_nonneg _).trans (hM x))
-  rw [Real.norm_eq_abs, abs_le]
-  constructor
-  · linarith [neg_abs_le (log m), abs_nonneg (log M)]
-  · linarith [le_abs_self (log M), abs_nonneg (log m)]
+    BddCont (fun x => u x * log (u x)) :=
+  hu.mul (log_bdd hu hm hmu)
 
 /-- The squared derivative norm of the posterior average `U` of `u`, times `h`, is at most `2 U`
 times the entropy of `u` under the posterior law, when `u` is bounded, continuous and bounded below
@@ -4281,10 +4184,7 @@ private lemma grad_entropy (hμ : Prior μ) (hh : 0 < h) (hu : BddCont u) (hm : 
   have hp := hμ.prob hh y
   let ν := posterior μ h y
   let U := avg μ h u y
-  have hU : 0 < U := by
-    have := avg_mono hμ hh (f := fun _ => m) ⟨continuous_const, |m|, fun _ => le_rfl⟩ hu hmu y
-    rw [avg_const hμ hh] at this
-    exact hm.trans_le this
+  have hU : 0 < U := hm.trans_le (le_integral hu hmu)
   let v := (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (avg μ h u) y)
   have hv : ‖v‖ = ‖fderiv ℝ (avg μ h u) y‖ := LinearIsometryEquiv.norm_map _ _
   have hv2 : fderiv ℝ (avg μ h u) y v = ‖v‖ ^ 2 := by
@@ -4350,8 +4250,8 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {h G k m M : ℝ}
 
 private lemma avg_ge (hμ : Prior μ) (hh : 0 < h) (hu : BddCont u) (hmu : ∀ x, m ≤ u x) (y : E) :
     m ≤ avg μ h u y := by
-  have := avg_mono hμ hh (f := fun _ => m) ⟨continuous_const, |m|, fun _ => le_rfl⟩ hu hmu y
-  rwa [avg_const hμ hh] at this
+  have := hμ.prob hh y
+  exact le_integral hu hmu
 
 private lemma avg_le (hμ : Prior μ) (hh : 0 < h) (hu : BddCont u) (hmu : ∀ x, u x ≤ M) (y : E) :
     avg μ h u y ≤ M := by
@@ -4792,14 +4692,7 @@ private lemma step_energy (hμ : Prior μ) (hh : 0 < h) (hu : BddCont u) :
   have hg := avg_bc hμ hh hu
   have hn : Nice (step μ h u) := avg_nice hV hh hg
   have h1 : h * ∫ x, ‖fderiv ℝ (step μ h u) x‖ ^ 2 ∂μ ≤
-      noisy μ h (fun x => avg μ h u x ^ 2) - ∫ x, step μ h u x ^ 2 ∂μ := by
-    unfold noisy
-    rw [← integral_const_mul, ← integral_sub ((avg_bc hV hh hg.sq).integrable _)
-      (hn.bc.sq.integrable _)]
-    refine integral_mono ((hn.normSq.integrable _).const_mul _)
-      (((avg_bc hV hh hg.sq).integrable _).sub (hn.bc.sq.integrable _)) fun x => ?_
-    have := (avg_grad hV hh hg).2.2 x
-    rwa [avg_var hV hh hg] at this
+      noisy μ h (fun x => avg μ h u x ^ 2) - ∫ x, step μ h u x ^ 2 ∂μ := gaussian_energy hh hg
   have h2 : noisy μ h (fun x => avg μ h u x ^ 2) ≤ ∫ x, u x ^ 2 ∂μ := by
     rw [← noisy_avg hμ hh hu.sq]
     refine noisy_mono hh hg.sq (avg_bc hμ hh hu.sq) fun y => ?_
@@ -5082,15 +4975,6 @@ namespace MathlibExt.Probability.ThinShell
 variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {h G m M v K ε K' ε' : ℝ}
   {f g u w : EuclideanSpace ℝ (Fin n) → ℝ}
 
-private lemma nice_smul (a : ℝ) (hf : Nice f) : Nice (fun x => a * f x) ∧
-    ∀ x, fderiv ℝ (fun x => a * f x) x = a • fderiv ℝ f x := by
-  have h1 (x) : fderiv ℝ (fun x => a * f x) x = a • fderiv ℝ f x :=
-    ((hf.1.differentiable_one x).hasFDerivAt.const_mul a).fderiv
-  obtain ⟨L, hL⟩ := hf.2.2
-  refine ⟨⟨contDiff_const.mul hf.1, (hf.bc.const_mul a).2, |a| * L, fun x => ?_⟩, h1⟩
-  rw [h1, norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left (hL x) (abs_nonneg a)
-
 private lemma LogSlope.smul (hu : LogSlope G m u) {a : ℝ} (ha : 0 < a) : LogSlope G (a * m)
     (fun x => a * u x) := by
   obtain ⟨h1, h2⟩ := nice_smul a hu.nice
@@ -5122,10 +5006,8 @@ private lemma LogSlope.sq (hu : LogSlope (G / 2) m u) : LogSlope G (m ^ 2) (fun 
 
 variable [IsProbabilityMeasure μ]
 
-private lemma LogSlope.int_pos (hu : LogSlope G m u) : 0 < ∫ x, u x ∂μ := by
-  have := integral_mono (integrable_const m) (hu.nice.bc.integrable μ) hu.lower
-  simp only [integral_const, probReal_univ, one_smul] at this
-  exact hu.pos.trans_le this
+private lemma LogSlope.int_pos (hu : LogSlope G m u) : 0 < ∫ x, u x ∂μ :=
+  hu.pos.trans_le (le_integral hu.nice.bc hu.lower)
 
 /-- **Reverse Hölder inequality.** If `w` is bounded below by a positive number and
 `‖∇ w‖ ≤ (G / 2) w`, then the integral of `w²` is at most `96` times the squared integral of `w`.
@@ -5292,23 +5174,8 @@ private lemma iter_lower (hμ : Prior μ) (hh : 0 < h) (hf : Nice f) (hb : 0 < �
     rw [h2]
     exact noisy_mul_sq_le hh (avg_bc hμ hh (hw (j + 1))) (avg_bc hμ hh (hw j))
   have h5 : (1 - q) * A 0 ≤ B 0 := by
-    have hg := avg_bc hμ hh hf.bc
-    have e1 : B 0 = (∫ x, f x ^ 2 ∂μ) -
-        noisy μ h (fun y => avg μ h (fun x => f x ^ 2) y + -1 * avg μ h f y ^ 2) := by
-      rw [noisy_add hh (avg_bc hμ hh hf.bc.sq) (hg.sq.const_mul _), noisy_avg hμ hh hf.bc.sq,
-        noisy_const_mul]
-      change noisy μ h (fun y => avg μ h f y ^ 2) = _
-      ring
-    have e2 : noisy μ h (fun y => avg μ h (fun x => f x ^ 2) y + -1 * avg μ h f y ^ 2) ≤
-        h * ∫ x, ‖fderiv ℝ f x‖ ^ 2 ∂μ := by
-      rw [← noisy_avg hμ hh hf.normSq, ← noisy_const_mul]
-      refine noisy_mono hh ((avg_bc hμ hh hf.bc.sq).add (hg.sq.const_mul _))
-        ((avg_bc hμ hh hf.normSq).const_mul _) fun y => ?_
-      have h6 := avg_poincare hμ hh hf y
-      rw [avg_var hμ hh hf.bc] at h6
-      linarith
-    rw [e1]
-    change (1 - q) * ∫ x, f x ^ 2 ∂μ ≤ _
+    have := posterior_loss hμ hh hf
+    change (1 - q) * ∫ x, f x ^ 2 ∂μ ≤ noisy μ h (fun y => avg μ h f y ^ 2)
     linarith
   have h6 (j) : 0 < A j ∧ (1 - q) * A j ≤ B j ∧ (1 - q) * B j ≤ A (j + 1) := by
     have key (j) (ha : 0 < A j) (hB : (1 - q) * A j ≤ B j) : (1 - q) * B j ≤ A (j + 1) := by
@@ -5371,10 +5238,8 @@ private theorem small_support_energy (hμ : Prior μ) (hh : 0 < h) (hG0 : 0 ≤ 
   set a := ∫ x, f x ∂μ with had
   set b := ∫ x, f x ^ 2 ∂μ with hbd
   have hb0 : 0 < b := by linarith
-  have hba : b ≤ a := integral_mono (hf.bc.sq.integrable _) (hf.bc.integrable _) fun x => by
-    have := h01 x
-    dsimp only
-    nlinarith [this.1, this.2]
+  have hba : b ≤ a := integral_mono (hf.bc.sq.integrable _) (hf.bc.integrable _) fun x =>
+    pow_le_of_le_one (h01 x).1 (h01 x).2 two_ne_zero
   have ha2 : a ≤ 1 / 2 := by nlinarith
   let ℓ := log (4 / a)
   have hle : exp ℓ = 4 / a := exp_log (by positivity)
@@ -5806,15 +5671,7 @@ private lemma mass_at_height (hμ : IsIsotropicLogConcave μ) (hn : 0 < n) (hG :
   have hprob := hμ.1
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hL (x y : E) : exp (-(G * ‖x - y‖)) * u x ≤ u y := by
-    have h2 : log (u x) - log (u y) ≤ G * ‖x - y‖ := by
-      refine (le_abs_self _).trans ?_
-      rw [← Real.norm_eq_abs]
-      refine convex_univ.norm_image_sub_le_of_norm_hasFDerivWithin_le
-        (fun z _ => (log_grad hu.nice hu.pos hu.lower z).hasFDerivWithinAt) (fun z _ => ?_)
-        (mem_univ y) (mem_univ x)
-      have hz := hu.up z
-      rw [norm_smul, norm_inv, Real.norm_of_nonneg hz.le, inv_mul_le_iff₀ hz, mul_comm]
-      exact hu.grad z
+    have h2 := log_sub_log_le hu.nice hu.pos hu.lower hu.grad x y
     calc _ = exp (-(G * ‖x - y‖) + log (u x)) := by rw [exp_add, exp_log (hu.up x)]
       _ ≤ exp (log (u y)) := exp_le_exp.mpr (by linarith)
       _ = u y := exp_log (hu.up y)
@@ -6009,11 +5866,6 @@ private lemma layered (hb : ∀ x, |deriv smoothTransition x| ≤ L)
       ∫ x, F x ^ 2 ∂μ ≤ (∫ x, F x ∂μ) / 8 + Q * ∫ x, ‖fderiv ℝ F x‖ ^ 2 ∂μ)
     (hg : Nice g) (hm : ∀ η > 0, μ.real {x | η ≤ g x} ≤ 1 / 2) :
     ∫ x, max (g x) 0 ^ 2 ∂μ ≤ 128 * Q * L ^ 2 * ∫ x, ‖fderiv ℝ g x‖ ^ 2 ∂μ := by
-  have hmb : BddCont (fun x => max (g x) 0) := by
-    obtain ⟨M, hM⟩ := hg.2.1
-    refine ⟨hg.1.continuous.max continuous_const, M, fun x => ?_⟩
-    rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le ((le_abs_self _).trans (hM x)) ((norm_nonneg _).trans (hM x))
   -- the estimate at scale `η`
   have key (η : ℝ) (hη : 0 < η) : ∫ x, max (g x) 0 ^ 2 ∂μ ≤
       128 * Q * L ^ 2 * ∫ x, ‖fderiv ℝ g x‖ ^ 2 ∂μ + 36 * η ^ 2 := by
@@ -6097,7 +5949,7 @@ private lemma layered (hb : ∀ x, |deriv smoothTransition x| ≤ L)
         ((hn k).bc.integrable μ).const_mul (η ^ 2 * 16 * 4 ^ k)
     have hsi' : Integrable (fun x => η ^ 2 * 4 +
         ∑ k ∈ Finset.range N, η ^ 2 * 16 * 4 ^ k * F k x) μ := (integrable_const _).add hsi
-    have hint := integral_mono (hmb.sq.integrable μ) hsi' fun x => hpt N x (by
+    have hint := integral_mono (hg.bc.posPart.sq.integrable μ) hsi' fun x => hpt N x (by
       have h2 := (le_abs_self _).trans (hM x)
       rw [div_le_iff₀ hη] at hN
       refine h2.trans (hN.trans ?_)
@@ -6235,17 +6087,12 @@ private theorem poincare_of_small (hb : ∀ x, |deriv smoothTransition x| ≤ L)
       ring
     · rw [max_eq_left (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h)]
       ring
-  have hmb {g : E → ℝ} (hg : BddCont g) : BddCont (fun x => max (g x) 0) := by
-    obtain ⟨M, hM⟩ := hg.2
-    refine ⟨hg.1.max continuous_const, M, fun x => ?_⟩
-    rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le ((le_abs_self _).trans (hM x)) ((norm_nonneg _).trans (hM x))
   calc Var[f; μ] = Var[fun x => f x - m; μ] :=
         (variance_sub_const hf.bc.1.aestronglyMeasurable m).symm
     _ ≤ ∫ x, (f x - m) ^ 2 ∂μ := variance_le_expectation_sq hn1.bc.1.aestronglyMeasurable
     _ = (∫ x, max (f x - m) 0 ^ 2 ∂μ) + ∫ x, max (m - f x) 0 ^ 2 ∂μ := by
         simp_rw [h4]
-        exact integral_add ((hmb hn1.bc).sq.integrable _) ((hmb hn2.bc).sq.integrable _)
+        exact integral_add (hn1.bc.posPart.sq.integrable _) (hn2.bc.posPart.sq.integrable _)
     _ ≤ _ := by linarith
 
 /-- The hypothesis of `poincare_of_small`, with `Q = 10⁶ h`, from the reverse Hölder inequality, a
@@ -6261,10 +6108,8 @@ private lemma small_support (hμ : Prior μ) (hh : 0 < h) (hG0 : 0 ≤ G) (hG : 
   · linarith
   have ha0 : 0 ≤ ∫ x, f x ∂μ := integral_nonneg fun x => (h01 x).1
   have hba : ∫ x, f x ^ 2 ∂μ ≤ ∫ x, f x ∂μ :=
-    integral_mono (hf.bc.sq.integrable _) (hf.bc.integrable _) fun x => by
-      have := h01 x
-      dsimp only
-      nlinarith [this.1, this.2]
+    integral_mono (hf.bc.sq.integrable _) (hf.bc.integrable _) fun x =>
+      pow_le_of_le_one (h01 x).1 (h01 x).2 two_ne_zero
   have ha : 0 < ∫ x, f x ∂μ := by
     rcases ha0.eq_or_lt with h2 | h2
     · rw [← h2] at h1 hba
@@ -6374,10 +6219,7 @@ private theorem smooth_of_nice [IsProbabilityMeasure μ] (hC : 0 ≤ C)
   have hu (k) : ContDiff ℝ 1 (u k) := (hχ k).1.mul hf1
   have hud (k x) : fderiv ℝ (u k) x = χ k x • fderiv ℝ f x + f x • fderiv ℝ (χ k) x :=
     (((hχ k).1.differentiable_one x).hasFDerivAt.mul (hf1.differentiable_one x).hasFDerivAt).fderiv
-  have hun (k) : Nice (u k) := by
-    have hs : HasCompactSupport (u k) := (hχ k).2.1.mul_right
-    exact ⟨hu k, (hu k).continuous.bounded_above_of_compact_support hs,
-      ((hu k).continuous_fderiv one_ne_zero).bounded_above_of_compact_support (hs.fderiv ℝ)⟩
+  have hun (k) : Nice (u k) := .of_compactSupport (hu k) (hχ k).2.1.mul_right
   have hev (x : E) : ∀ᶠ k : ℕ in atTop, u k x = f x ∧ fderiv ℝ (u k) x = fderiv ℝ f x := by
     obtain ⟨N, hN⟩ := exists_nat_ge ‖x‖
     filter_upwards [eventually_ge_atTop N] with k hk
