@@ -15,11 +15,30 @@ public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlDeletin
 /-!
 # PLURALITY CONSTRUCTIVE CONTROL BY ADDING CANDIDATES: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesWanted` use, moved here
-unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesWanted` states the
-problem and the encoding conventions that these definitions follow.
+INSTANCE: disjoint sets `C` (registered candidates) and `D` (spoiler candidates), a collection `V`
+of voters specified via their preference lists over `C ∪ D`, a distinguished candidate `p ∈ C`,
+and a nonnegative integer `k`. QUESTION: is there a subset `E ⊆ D` with `|E| ≤ k` such that `p` is
+the unique winner of the plurality election with voters `V` and candidates `C ∪ E`?
+
+Candidates are `0, …, m - 1`; `C` is given as a list, and `D` consists of the other candidates.
+Each voter's list is a permutation of `0, …, m - 1` (every candidate exactly once and no other
+label), most preferred first, and the election on `C ∪ E` restricts every list to `C ∪ E`.
+Plurality and the unique-winner condition are those of
+`CSLibExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesDefs`
+(`PluralityConstructiveControlDeletingCandidates.IsUniquePluralityWinner`): `p` receives strictly
+more first places among the present candidates than every other present candidate. Binary encoding
+of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`pluralityConstructiveControlAddingCandidates_npComplete` in
+`CSLibExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidates` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "How hard is it to control an election?",

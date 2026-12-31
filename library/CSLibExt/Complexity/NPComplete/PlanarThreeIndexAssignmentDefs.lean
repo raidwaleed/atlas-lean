@@ -17,9 +17,29 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # PLANAR 3-INDEX ASSIGNMENT: definitions
 
+INSTANCE: an `n × n × n` array (`n ≥ 1`) of integer costs `c_{ijk}` and an integer bound `B`.
+QUESTION: is there a 0-1 array `x_{ijk}` with `∑_k x_{ijk} = 1` for all `i, j`,
+`∑_i x_{ijk} = 1` for all `j, k` and `∑_j x_{ijk} = 1` for all `i, k` (a set of `n²` cells
+meeting every line of the array exactly once), whose cost `∑ c_{ijk} x_{ijk}` is at most `B`?
+
 An instance gives integer costs on an `n × n × n` array and an integer budget. A solution
 selects one cell on each line, or equivalently a Latin square, within the budget. Bitstrings
 that fail to decode or give a malformed instance are rejected.
+
+The first family of constraints says that `x` is the graph of a function
+`L : (i, j) ↦ k`; the other two say that every column `i ↦ L i j` and every row
+`j ↦ L i j` of `L` is a bijection, i.e. `L` is a Latin square. Indices run over
+`Fin n`. Frieze proves the problem NP-hard, already for 0-1 cost arrays (as recorded by
+Ćustić, Klinz and Woeginger); a Latin square is a certificate checkable in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`planarThreeIndexAssignment_npComplete` in
+`CSLibExt.Complexity.NPComplete.PlanarThreeIndexAssignmentNPComplete` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 A. M. Frieze, "Complexity of a 3-dimensional assignment problem", European Journal of

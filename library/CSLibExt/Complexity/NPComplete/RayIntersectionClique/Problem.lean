@@ -32,9 +32,40 @@ namespace MetaMathlibExt.Complexity.NPComplete.RayIntersectionClique
 /-!
 # Clique in a family of open rays
 
+INSTANCE: a finite set of rays (half-lines) in the plane, each given by integer
+coordinates, and a positive integer `K` at most the number of rays. QUESTION: does the
+intersection graph of the rays (one vertex per ray, two rays adjacent when they share a point)
+contain a clique of size `K` or more, i.e. are there `K` rays that pairwise intersect?
+
 The input gives integer origins and directions as differences of naturals. Distinctness is
 about the point sets, not the chosen representations. The origin is excluded for every
 nonzero direction. Invalid encodings and malformed instances are rejected.
+
+This is Garey and Johnson's [GT19] CLIQUE restricted to ray intersection graphs, where the input
+consists of the rays and not just of the graph. [GT19] itself takes any graph `G = (V, E)` with a
+positive integer `K ≤ |V|` and asks for at least `K` vertices of `G` that are pairwise adjacent.
+Cabello, Cardinal and Langerman (2013), Theorem 2.10, prove that it is NP-hard to compute a largest
+clique of a ray intersection graph, also if one is given the rays themselves. Their Lemma 2.8
+constructs the rays in polynomial time, with integers as coordinates. Membership in NP is not
+stated there; it is the standard certificate argument: `K` pairwise intersecting rays are a
+certificate, and whether two rays with integer data meet is decided by exact rational arithmetic on
+a `2 × 2` linear system.
+
+A ray is given by its origin `(x, y)` and a nonzero direction `(d, e)`, all integers, each encoded
+as a pair `(p, q)` of naturals standing for `p - q`. Rays are open, as in the source (Section 1):
+the origin is not a point of the ray. So a ray is the point set
+`{(x + t d, y + t e) : t ∈ ℝ, t > 0}` of `ℝ × ℝ`. The family is a set of rays, given as a list
+whose entries are pairwise distinct as point sets (two encodings of one ray, such as directions
+`(1, 0)` and `(2, 0)` from the same origin, may not both occur); one vertex per entry.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`rayIntersectionClique_npComplete` in
+`CSLibExt.Complexity.NPComplete.RayIntersectionCliqueComplete` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- A ray: origin `(x, y)` and direction `(d, e)`, each integer encoded as a pair of naturals

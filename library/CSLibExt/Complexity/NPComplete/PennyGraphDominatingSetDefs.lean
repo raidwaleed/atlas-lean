@@ -16,9 +16,42 @@ public import MathlibExt.Computability.Complexity
 /-!
 # Dominating set in penny graphs
 
+INSTANCE: a finite set `P` of points in the plane with rational coordinates, given explicitly,
+any two of them at (Euclidean) distance at least `1`, and a positive integer `K ≤ |P|`. The
+penny graph of `P` is the contact graph of the closed disks of diameter `1` centered at the
+points of `P`: the disks have pairwise disjoint interiors, and two points are adjacent when
+their disks touch, that is, when their distance is exactly `1`.
+QUESTION: is there a dominating set of at most `K` points in the penny graph?
+
 We use rational centers at pairwise distance at least one. On these inputs the unit disk graph
 joins distinct centers exactly when their distance is one. As for unit disk graphs,
 malformed instances and strings that fail to decode are rejected.
+
+This is the restriction of DOMINATING SET IN UNIT DISK GRAPHS
+(`CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetProblem`) to point sets with pairwise
+distances at least `1`. The instance type, `UnitDiskDominatingSet.WellFormed` (positive
+denominators, distinct points, `1 ≤ K ≤ |P|`) and `UnitDiskDominatingSetFeasible` are reused
+unchanged; the separation condition is added to well-formedness. On such a point set the unit disk
+graph (adjacency at distance at most `1`) is the penny graph (adjacency at distance exactly `1`).
+
+The points are given with rational coordinates, as in the unit disk statement. Three pairwise
+touching pennies would need an equilateral triangle, which has no rational realization, so the
+graphs represented here are triangle-free; they include all grid graphs (points of `ℤ²`, where two
+points are adjacent exactly when they agree in one coordinate and differ by `1` in the other).
+
+By the sources below, DOMINATING SET is NP-complete on unit disk graphs and on grid graphs (Clark,
+Colbourn and Johnson), there is a polynomial reduction from 3-SAT to DOMINATING SET on induced grid
+graphs (de Berg et al., Theorem 32), and the problem Domination is NP-complete on penny graphs
+(ISGCI, class `gc_1381`).
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`pennyGraphDominatingSet_npComplete` in
+`CSLibExt.Complexity.NPComplete.PennyGraphDominatingSetNPComplete` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

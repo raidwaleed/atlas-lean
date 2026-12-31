@@ -15,11 +15,34 @@ public import Mathlib.NumberTheory.Harmonic.Defs
 /-!
 # PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ProportionalApprovalVotingWinnerWanted` use, moved here unchanged
-so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.ProportionalApprovalVotingWinnerWanted` states the problem and the
-encoding conventions that these definitions follow.
+This is the score-threshold decision version of PAV winner determination.
+
+INSTANCE: a set `C` of `m` candidates, approval ballots `A₁, …, Aₙ ⊆ C` (one per agent), a
+committee size `k` with `1 ≤ k ≤ m`, and a nonnegative rational bound `s`.
+QUESTION: is there a committee `W ⊆ C` with `|W| = k` whose PAV score
+`PAV(W) = ∑ᵢ r(|W ∩ Aᵢ|)` is at least `s`, where `r(p) = 1 + 1/2 + ⋯ + 1/p`?
+
+The source defines PAV winner determination (PAV–WD) as computing a winning set of size `k` (a
+maximizer of `PAV`, with lexicographic tie-breaking). Its NP-hardness proof (the reduction of
+Theorem 2, from INDEPENDENT SET, which gives Corollary 1) turns a graph `G` and a number `t` into
+an instance in which some committee of `k = t` candidates has PAV score at least `s = deg(G)·t`
+exactly when some `t` vertices of `G` are pairwise non-adjacent. This is NP-hardness of the
+threshold question stated here; membership in NP is immediate (a committee is the certificate).
+
+The candidates are `0, …, m - 1`, a ballot is the list of the candidates it approves (without
+repetition), and `s = p / q` with `q > 0` (a negative bound would be met by every committee;
+the source's bound `deg(G)·t` is a positive integer). The weight `r(p)` is Mathlib's
+`harmonic p`.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`proportionalApprovalVotingWinner_npComplete` in
+`CSLibExt.Complexity.NPComplete.ProportionalApprovalVotingWinner` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 H. Aziz, S. Gaspers, J. Gudmundsson, S. Mackenzie, N. Mattei and T. Walsh, "Computational

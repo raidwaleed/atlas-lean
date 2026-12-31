@@ -15,9 +15,38 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # PERFECT PHYLOGENY: definitions
 
+INSTANCE: a set of `n ≥ 1` species described by `m` characters: each species has a state (a natural
+number) for each character, and the number of states of a character is unbounded.
+QUESTION: does a perfect phylogeny exist (Bodlaender, Fellows and Warnow, Section 1), i.e., a tree
+whose nodes include the species, in which every node is assigned a state of each character (one of
+the states the species have), each species keeps its own states, and, for every character, any two
+nodes in the same state are connected through nodes in that state?
+
 A well-formed instance describes a nonempty list of species by their character states.
 The decision problem rejects malformed inputs and requires every state class to induce a
 preconnected subgraph of a single tree.
+
+The tree is a `SimpleGraph (Fin N)` with `SimpleGraph.IsTree`, for some `N`; the species are
+placed at nodes by a map `f`, as in Steel's definition of compatible characters (a tree with a
+labelling of its vertices by the species). Placing species at internal nodes, or several species
+at one node, gives the same yes-instances as requiring the species to be distinct leaves: a pendant
+leaf carrying a node's states can be attached to it without breaking connectivity. "Connected"
+for a state class `{v | lab v c = x}` is `Preconnected` of the induced subgraph (classes of unused
+states are empty).
+
+The problem is polynomial for binary characters and for a fixed number of characters or of states;
+with an unbounded number of states it is NP-complete (Bodlaender, Fellows and Warnow, Section 3,
+via the polynomial equivalence with Triangulating Colored Graphs; Steel 1992).
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`perfectPhylogeny_npComplete` in `CSLibExt.Complexity.NPComplete.PerfectPhylogenyNPComplete` proves
+that the problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 H. L. Bodlaender, M. R. Fellows, and T. J. Warnow, "Two strikes against perfect phylogeny",

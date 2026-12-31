@@ -18,12 +18,48 @@ public import Mathlib.Data.Set.Card
 /-!
 # NAGENAWA: definitions
 
+In Nagenawa (Bordin, Braga, de Mello and Feitosa 2026), outlines group the cells of a rectangular
+grid into regions, and a region may carry a number. A solution consists of rectangular loops,
+however many, drawn with horizontal and vertical segments from cell center to cell center, such
+that:
+1. whenever a region carries a number, exactly that many of its cells lie on a loop;
+2. loops may cross, but no corner and no edge belongs to two of them;
+3. nothing else is drawn: each segment belongs to a loop, so no line has a free end.
+
+INSTANCE: a rectangular grid separated into regions, some of them numbered.
+QUESTION: can rectangular loops be drawn so that rules 1-3 hold?
+
+A rectangular loop is `(r₁, c₁, r₂, c₂)` with `r₁ < r₂` and `c₁ < c₂` inside the grid: the boundary
+of the rectangle whose corner cells are `(r₁, c₁)`, `(r₁, c₂)`, `(r₂, c₁)`, `(r₂, c₂)` (rows
+`0, …, m - 1` top to bottom, columns `0, …, n - 1`). It crosses the cells of rows `r₁` and `r₂`
+between columns `c₁` and `c₂` and the cells of columns `c₁` and `c₂` between rows `r₁` and `r₂`;
+its edges are the unit segments joining the centers of consecutive crossed cells. Rule 2 says that
+two distinct loops of a solution have no common corner cell and no common unit segment, so a cell
+crossed by both is a crossing of a horizontal and a vertical side. Rule 3 holds because a solution
+is a list of rectangular loops.
+
 The board lists the region indices row by row, starting at the upper left. The clue list
 records which regions are numbered and how many of their cells must be crossed. Each region
 is nonempty and connected by side adjacency. A rectangular loop turns at its four corner
 cells. Two loops can cross, but cannot share an edge or a corner. A cell crossed by both
 counts only once toward its region's clue. The decision problem rejects both undecodable
 bitstrings and malformed instances.
+
+A region's cells are connected through cells of the region sharing a side, as in Mathlib's grid
+graph `pathGraph m □ pathGraph n` on `Fin m × Fin n`. The clue list is the second component of the
+instance; its entry `k` is the pair `(numbered, number)` of region `k`. `WellFormed` requires at
+least one row and one column, rows of equal length, region indices in range, every region connected
+(in particular nonempty), and the number `0` stored for every unnumbered region (no ignored
+payload).
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`nagenawa_npComplete` in `CSLibExt.Complexity.NPComplete.NagenawaNPComplete` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 L. T. Bordin, A. de A. S. Braga, B. A. de Mello and S. da S. Feitosa, "Nagenawa is
