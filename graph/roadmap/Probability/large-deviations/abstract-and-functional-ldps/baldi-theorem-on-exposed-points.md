@@ -8,17 +8,17 @@ $$
 \Lambda(\lambda)=\lim_{\varepsilon\to0}\varepsilon\log\int_{\mathcal X}e^{\langle\lambda,x\rangle/\varepsilon}\,\mu_\varepsilon(dx)
 $$
 
-exists and is finite, and let $\Lambda^*(x)=\sup_{\lambda\in\mathcal X^*}(\langle\lambda,x\rangle-\Lambda(\lambda))$. Then $\Lambda^*$ is a good convex rate function, $\limsup_{\varepsilon\to0}\varepsilon\log\mu_\varepsilon(F)\le-\inf_F\Lambda^*$ for every closed $F$, and
+exists and is finite, and let $\Lambda^*(x)=\sup_{\lambda\in\mathcal X^*}(\langle\lambda,x\rangle-\Lambda(\lambda))$. Then $\Lambda^*$ is a convex rate function, $\limsup_{\varepsilon\to0}\varepsilon\log\mu_\varepsilon(F)\le-\inf_F\Lambda^*$ for every closed $F$, and
 
 $$
 \liminf_{\varepsilon\to0}\varepsilon\log\mu_\varepsilon(G)\ge-\inf_{G\cap\mathcal F}\Lambda^*
 $$
 
-for every open $G$, where $\mathcal F$ is the set of exposed points $y$ of $\Lambda^*$ having an exposing hyperplane $\eta\in\mathcal X^*$ with $\Lambda(\gamma\eta)<\infty$ for some $\gamma>1$. If $\inf_{G\cap\mathcal F}\Lambda^*=\inf_G\Lambda^*$ for all open $G$, a full large deviation principle with rate $\Lambda^*$ holds.
+for every open $G$, where $\mathcal F$ is the set of exposed points $y$ of $\Lambda^*$ having an exposing hyperplane $\eta\in\mathcal X^*$ with $\Lambda(\gamma\eta)<\infty$ for some $\gamma>1$. If $\inf_{G\cap\mathcal F}\Lambda^*=\inf_G\Lambda^*$ for all open $G$, then $\Lambda^*$ is a good rate function and a full large deviation principle with rate $\Lambda^*$ holds.
 
 ## Expansion
 
-The upper bound for compact sets follows from Chebyshev's exponential inequality with optimized $\lambda$ and a finite covering argument; exponential tightness extends it to closed sets. For the lower bound at an exposed point $y$ with exposing hyperplane $\eta$, one tilts $\mu_\varepsilon$ by $e^{\langle\eta,x\rangle/\varepsilon}$ and applies the upper bound to the tilted family, which concentrates at $y$ because $y$ is exposed. Pages needed: the exposed-point concept and the tilting lemma.
+The upper bound for compact sets follows from Chebyshev's exponential inequality with optimized $\lambda$ and a finite covering argument; exponential tightness extends it to closed sets. For the lower bound at an exposed point $y$ with exposing hyperplane $\eta$, one tilts $\mu_\varepsilon$ by $e^{\langle\eta,x\rangle/\varepsilon}$ and applies the upper bound to the tilted family, which concentrates at $y$ because $y$ is exposed. Under the last hypothesis the lower bound holds with $\inf_G\Lambda^*$ for every open $G$. Applied to the complement of a compact set given by exponential tightness, it puts a sublevel set of $\Lambda^*$ inside that compact set, so $\Lambda^*$ is good. Pages needed: the exposed-point concept and the tilting lemma.
 
 ## Depends on
 
