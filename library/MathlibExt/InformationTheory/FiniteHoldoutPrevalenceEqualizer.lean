@@ -18,7 +18,9 @@ open Real Finset
 /-- **A minimax affine predictor for the uninspected part of an even binary population.**
 Let $p$ be the fraction of ones among $N=2k$ binary entries, and let $0<n<N$. Given a sample
 fraction $X$ with mean $p$ and variance $(N-n)p(1-p)/(n(N-1))$, predict the proportion of
-positives among the remaining entries from $X$. The sampling moments are inputs.
+positives among the remaining entries from $X$. The sampling moments are inputs. Inspecting $n$
+entries uniformly without replacement gives them: an entry is inspected with probability $n/N$, and
+two different entries with probability $n(n-1)/(N(N-1))$. This derivation isn't part of the theorem.
 Write $c=n/(N-n)$ and $s=\sqrt{(N-n)/(n(N-1))}$. The unique minimax affine predictor gives
 the sample weight $w=(1-sc)/(1+s)$ and intercept $(1-w)/2$. Its squared risk is
 $(1-w)^2/4$ for every population count. Only the counts zero, $k$, and $N$ are needed to
