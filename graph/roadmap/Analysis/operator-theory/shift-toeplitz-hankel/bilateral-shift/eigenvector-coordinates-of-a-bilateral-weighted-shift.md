@@ -18,17 +18,14 @@ $$
 x_n=\frac{P_n}{\lambda^n}x_0,\qquad x_{-n}=\frac{\lambda^n}{Q_n}x_0.
 $$
 
-## Depends on
+## Proof sketch
 
-- [Bilateral forward shift](bilateral-shift-clm.md)
-- [Diagonal multiplication on a square-summable family](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md)
-- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
-
-## Proof depends on
-
-- [Coordinates of a diagonal operator](../../integral-and-multiplication/diagonal-operators/diagonal-clm-apply.md)
-- [Pointwise scalar multiplication on square-summable families](../../integral-and-multiplication/diagonal-operators/lp-smul-apply.md)
+The proof uses [Coordinates of a diagonal operator](../../integral-and-multiplication/diagonal-operators/diagonal-clm-apply.md) and [Pointwise scalar multiplication on square-summable families](../../integral-and-multiplication/diagonal-operators/lp-smul-apply.md).
 
 ## Sources
 
 - Emma D’Aniello and Martina Maiuriello, [*On the spectrum of weighted shifts*](https://arxiv.org/pdf/2210.01510v1), arXiv:2210.01510v1 (2022), proof of Proposition 3.2.1(1), Case 1.A, p. 15, the two displays immediately before (♠). The proposition assumes tail limits; the coordinate calculation uses only the recurrence and nonvanishing of the divisors. [University of Campania publication record](https://iris.unicampania.it/handle/11591/483529): *RACSAM* **117** (2023).
+
+## Related topics
+
+- [Bilateral shift operator](bilateral-shift-clm.md) and [diagonal operator](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): $T$ multiplies each coordinate by its weight, then shifts one place to the right.
