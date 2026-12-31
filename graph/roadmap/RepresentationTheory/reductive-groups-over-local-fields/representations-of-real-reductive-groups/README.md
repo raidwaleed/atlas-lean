@@ -26,7 +26,7 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [Matrix coefficients of distributional vectors](matrix-coefficients-of-distributional-vectors.md)
 - [Archimedean Gelfand–Kazhdan criterion](archimedean-gelfand-kazhdan-criterion.md)
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md)
-- [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md)
+- [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-geometry/README.md)
 - [Atiyah's L²-index theorem and cocompact lattices of semisimple groups](atiyah-l2-index-theorem-and-cocompact-lattices.md)
 - [The flow of a complete vector field](flow-of-a-complete-vector-field.md)
 - [The Dixmier–Malliavin approximation of the Dirac distribution](dixmier-malliavin-dirac-approximation.md)

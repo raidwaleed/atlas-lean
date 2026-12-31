@@ -10,7 +10,7 @@ Plan a definition page for the Shilov boundary of a bounded domain, with a sourc
 
 ## Depends on
 
-- [Hermitian symmetric spaces and their compact duals](../../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/hermitian-symmetric-spaces.md), for the compact-dual setting of the closures.
+- [The Borel embedding in the compact dual](../../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/hermitian-symmetric-geometry/borel-embedding.md), for the compact-dual setting of the closures.
 - [Is Lagrangian](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-lagrangian.md), for Lagrangian subspaces of $V_{\mathbb C}$ and of $V$.
 - [Lagrangian Grassmannian and the Maslov index](../../symplectic-and-contact-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md), for the real Lagrangian Grassmannian.
 
