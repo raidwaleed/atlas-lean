@@ -13,10 +13,14 @@ Let $V$ be a set of $N\ge1$ vertices, let $W=(w_{ij})_{i,j\in V}$ be a real matr
 ## Proof depends on
 
 - [Absorption is certain when every state reaches the absorbing set](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-eq-one.md)
+- [A subharmonic function lies below its harmonic extension](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/le-sum-lim-under-pow-apply-mul-of-subhar.md) and [A superharmonic function lies above its harmonic extension](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-mul-le-of-superh.md), for uniqueness
+- [Absorption probabilities of a finite chain solve a boundary-value problem](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/lim-under-pow-apply-eq-of-harmonic.md), for the uniqueness of the solution with the boundary values $0$ and $1$
+- [Convergence to the absorption probability](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/tendsto-mat-pow-absorption-prob.md)
+- [Absorption probability of a finite Markov chain along its paths](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/measure-real-exists-eq-absorption-prob.md), for the probability of reaching $V$
 
 ## Expansion
 
-A good expansion lets the type of a global source spread along a tree of edges, and reads the absorption equations as the equations of a finite absorbing chain on the sets of vertices.
+The steps of the proof are on main, listed above: the reading of the absorption equations as those of a finite absorbing chain on the sets of vertices and the spreading of the type of a global source along a tree are short, and the facts on absorbing chains have pages. The result is derived here and has no formal proof yet.
 
 ## Sources
 
