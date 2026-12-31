@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Convergents of a continued fraction and their determinant formula
-2. Equivalence transformations of a continued fraction
-3. Seidel–Stern theorem for continued fractions with positive elements
-4. Stern–Stolz divergence theorem for unit partial numerators and absolutely summable partial denominators
-5. Even and odd parts of a continued fraction
-6. Convergence of limit-periodic continued fractions
-7. Modified convergents and acceleration by tail approximations
-8. General convergence in the sense of Jacobsen
+- [Convergents of a continued fraction and their determinant formula](convergents-and-their-determinant-formula.md), over an arbitrary field
+- [Seidel–Stern theorem for continued fractions with positive elements](seidel-stern-theorem.md)
+- [Stern–Stolz divergence theorem for partial numerators $1$ and absolutely summable partial denominators](stern-stolz-divergence-theorem.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Equivalence transformations of a continued fraction
+2. Even and odd parts of a continued fraction
+3. Convergence of limit-periodic continued fractions; [Śleszyński–Pringsheim convergence criterion](../convergence/cont-fract-tendsto-of-pringsheim.md) is about continued fractions whose partial denominators dominate their partial numerators
+4. Modified convergents and acceleration by tail approximations
+5. General convergence in the sense of Jacobsen
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
