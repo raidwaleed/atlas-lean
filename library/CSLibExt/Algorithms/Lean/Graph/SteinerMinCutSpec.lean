@@ -115,14 +115,14 @@ one end in `S` (`cutEdges G S`), and let `w(∂S)` be the sum of their weights.
 * `S` is a trivial global minimum cut exactly when it is a global minimum cut, that is, a nonempty
   proper subset with `w(∂S) = λ_V`, and `S` or its complement has exactly one vertex.
 
-The proof does not use connectivity, which `_hG` records as part of the usual setting.
+The usual setting takes `G` connected, though connectivity is not needed here.
 
 Source: [J. Li and D. Panigrahi, *Deterministic Min-cut in Poly-logarithmic Max-flows*
 (§1, before Theorem 1.2; §2, before Definition 2.1)][li2021deterministicmincut] for Steiner
 minimum cuts with their two-terminal and all-terminal cases; [M. Henzinger, S. Rao and D. Wang,
 *Local Flow Partitioning for Faster Edge Connectivity* (§2)][henzinger2019localflow] for
 nontrivial cuts. -/
-theorem steinerMinCut_spec (G : SimpleGraph V) [DecidableRel G.Adj] (_hG : G.Connected)
+theorem steinerMinCut_spec (G : SimpleGraph V) [DecidableRel G.Adj]
     (w : Sym2 V → ℝ) (hw : ∀ e ∈ G.edgeSet, 0 < w e) (R : Finset V) (hR : 2 ≤ R.card) :
     let c := fun u v => if G.Adj u v then w s(u, v) else 0
     have hV : 2 ≤ (univ : Finset V).card := hR.trans (card_le_card (subset_univ R))

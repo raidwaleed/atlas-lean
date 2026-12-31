@@ -88,24 +88,13 @@ example : midpoint ℝ (pt (-16) 3) (pt 16 3) = midpoint ℝ (pt (-4) 3) (pt 4 3
     have hC := left_mem_affineSpan_pair ℝ (pt (-5) 0) (pt (40 / 17) (75 / 17))
     rw [← h] at hC
     exact not_mem_line (fun r h₁ h₂ ↦ by linarith) hC
-  have hABPQ : line[ℝ, pt (-3) 4, pt (24 / 5) (7 / 5)] ≠ line[ℝ, pt (-4) 3, pt 4 3] := by
-    intro h
-    have hA := left_mem_affineSpan_pair ℝ (pt (-3) 4) (pt (24 / 5) (7 / 5))
-    rw [h] at hA
-    exact not_mem_line (fun r h₁ h₂ ↦ by linarith) hA
-  have hCDPQ : line[ℝ, pt (-5) 0, pt (40 / 17) (75 / 17)] ≠ line[ℝ, pt (-4) 3, pt 4 3] := by
-    intro h
-    have hC := left_mem_affineSpan_pair ℝ (pt (-5) 0) (pt (40 / 17) (75 / 17))
-    rw [h] at hC
-    exact not_mem_line (fun r h₁ h₂ ↦ by linarith) hC
   exact butterfly_theorem circle (mem_circle (by norm_num)) (mem_circle (by norm_num))
     (pt_ne (by norm_num)) (mem_circle (by norm_num)) (mem_circle (by norm_num))
-    (mem_circle (by norm_num)) (mem_circle (by norm_num)) (pt_ne (by norm_num))
-    (pt_ne (by norm_num)) hMAB hMCD hABCD hABPQ hCDPQ
+    (mem_circle (by norm_num)) (mem_circle (by norm_num)) hMAB hMCD hABCD
     (mem_line (-17 / 7) (by norm_num) (by norm_num)) (mem_line (-3 / 2) (by norm_num) (by norm_num))
     (mem_line (-8 / 7) (by norm_num) (by norm_num)) (mem_line (5 / 2) (by norm_num) (by norm_num))
 
--- Dropping the three line inequalities allows `A = C = P`, `B = D = Q` and `X = Y = P`. All
+-- Dropping `line[ℝ, A, B] ≠ line[ℝ, C, D]` allows `A = C = P`, `B = D = Q` and `X = Y = P`. All
 -- remaining hypotheses hold, and the midpoint of `XY` is `P`, which differs from `M`.
 example :
     let P := pt (-4) 3

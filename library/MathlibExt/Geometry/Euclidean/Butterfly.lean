@@ -171,10 +171,9 @@ notes, <https://yufeizhao.com/olympiad/cyclic_quad.pdf> (Section 9, Problem 6 (b
 (not read; unverified). -/
 theorem butterfly_theorem [Fact (finrank ℝ V = 2)] (ω : Sphere Pt) {P Q A B C D X Y : Pt}
     (hP : P ∈ ω) (hQ : Q ∈ ω) (hPQ : P ≠ Q)
-    (hA : A ∈ ω) (hB : B ∈ ω) (hC : C ∈ ω) (hD : D ∈ ω) (_hAB : A ≠ B) (_hCD : C ≠ D)
+    (hA : A ∈ ω) (hB : B ∈ ω) (hC : C ∈ ω) (hD : D ∈ ω)
     (hMAB : midpoint ℝ P Q ∈ line[ℝ, A, B]) (hMCD : midpoint ℝ P Q ∈ line[ℝ, C, D])
-    (hABCD : line[ℝ, A, B] ≠ line[ℝ, C, D]) (_hABPQ : line[ℝ, A, B] ≠ line[ℝ, P, Q])
-    (_hCDPQ : line[ℝ, C, D] ≠ line[ℝ, P, Q])
+    (hABCD : line[ℝ, A, B] ≠ line[ℝ, C, D])
     (hXAD : X ∈ line[ℝ, A, D]) (hXPQ : X ∈ line[ℝ, P, Q])
     (hYBC : Y ∈ line[ℝ, B, C]) (hYPQ : Y ∈ line[ℝ, P, Q]) :
     midpoint ℝ X Y = midpoint ℝ P Q := by

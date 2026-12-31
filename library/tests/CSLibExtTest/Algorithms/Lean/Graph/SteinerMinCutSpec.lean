@@ -44,7 +44,7 @@ example : steinerMinCutValue ⊤ multiplicity univ (by decide) = 2 := by
     rw [← h e he, multiplicity]
     split <;> norm_num
   obtain ⟨-, -, -, -, -, h, -⟩ :=
-    steinerMinCut_spec ⊤ SimpleGraph.connected_top multiplicity pos univ (by decide)
+    steinerMinCut_spec ⊤ multiplicity pos univ (by decide)
   exact_mod_cast (h multigraph (by decide) (by decide) count 2).mp multigraph_minCut
 
 -- Deleting both edges at the middle vertex of a path separates its ends. As the ends lie on the
