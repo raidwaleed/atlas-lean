@@ -13,3 +13,7 @@ $c$, the advantage of $C_n$ is at most $1 / n^c$ for all sufficiently large $n$.
 of $C_n$ is $|P_n - 1/2|$, where $P_n$ is the fraction of triples $(r, s, b)$ of bitstrings $r$
 and $s$ of length $\ell(n)$ and a bit $b$ for which the last gate value of $C_n$ on input
 $(\mathit{pk}, E(\mathit{pk}, [b], s))$ is $b$.
+
+## Remarks
+
+In Impagliazzo's five worlds this statement is called Cryptomania.
