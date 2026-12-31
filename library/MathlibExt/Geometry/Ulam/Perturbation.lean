@@ -111,21 +111,9 @@ private lemma smooth_changeKernel (hc : ContDiff ℝ ∞ c) (hp : ∀ x, 0 < c x
   have hl := smooth_meanSlope h.smooth_linear
   have hq := smooth_meanSlope h.smooth_square
   have hs := h.smooth_shift
-  let C (z : ℝ × ℝ × ℝ × ℝ) := h.column n c z.1 z.2.1 z.2.2.1 z.2.2.2
-  have hC : ContDiff ℝ ∞ C := by
-    unfold C column sectionPair factor
-    fun_prop (disch := intro x; first | exact (hp _).ne' | exact (mul_pos (hp _) (hp _)).ne')
-  let B (v : ℝ) := 1 / (2 * √(c v))
-  have hB : ContDiff ℝ ∞ B := by
-    unfold B
-    fun_prop (disch := intro x; first | exact (hp _).ne' |
-      exact (mul_pos (by norm_num : (0 : ℝ) < 2) (Real.sqrt_pos_of_pos (hp _))).ne')
-  let W (z : ℝ × ℝ × ℝ × P × P) :=
-    (B z.2.1 + z.2.2.2.2.1) • C (z.1, z.2.1, z.2.2.1, √(c z.2.1) + z.2.2.2.1.1) +
-    (B z.2.1 + z.2.2.2.2.2) • C (z.1, z.2.1, z.2.2.1, -(√(c z.2.1) + z.2.2.2.1.2))
-  have hW : ContDiff ℝ ∞ W := by unfold W; fun_prop (disch := intro x; exact (hp _).ne')
-  exact hW.sub (hW.comp (by fun_prop : ContDiff ℝ ∞ (fun z : ℝ × ℝ × ℝ × P × P =>
-    (z.1, z.2.1, (0 : ℝ), (0 : P), (0 : P)))))
+  unfold changeKernel wings column sectionPair factor
+  fun_prop (disch := intro x; first | exact (hp _).ne' | exact (mul_pos (hp _) (hp _)).ne' |
+    exact (mul_pos two_pos (Real.sqrt_pos_of_pos (hp _))).ne')
 
 private lemma regular_changeKernel (hp : ∀ x, 0 < c x) :
     RegularDiagonal a (h.changeKernel n c) := by
@@ -138,18 +126,12 @@ private lemma regular_changeKernel (hp : ∀ x, 0 < c x) :
   · rw [he]
     simp only [det2, column, sectionPair, Prod.fst_zero, Prod.snd_zero, add_zero]
     rw [mul_comm (_ ^ 2 * _) (_ * _)]
-    apply moment_det_pos
-    · simp [Real.sqrt_pos_of_pos (hp _)]
-    · simp [Real.sqrt_pos_of_pos (hp _)]
-    · exact pow_pos (Real.sqrt_pos_of_pos (hp _)) _
-    · exact pow_pos (Real.sqrt_pos_of_pos (hp _)) _
+    apply moment_det_pos <;> first
+      | exact pow_pos (Real.sqrt_pos_of_pos (hp _)) _ | simp [Real.sqrt_pos_of_pos (hp _)]
   · intro e X V
     rw [he]
     simp only [changeKernel, wings, Prod.fst_zero, Prod.snd_zero, add_zero, add_smul]
     abel
-
-private lemma core_zero_parameter (u : ℝ) : h.core n c (u, 0) = 0 := by
-  simp [core]
 
 private lemma core_zero_left {u : ℝ} (hu : u ≤ b) (e : ℝ) : h.core n c (u, e) = 0 := by
   obtain ⟨hl, hq, hs⟩ := h.zero u hu
@@ -195,49 +177,35 @@ lemma wing_tube : ∀ᶠ p : ℝ × P in 𝓝 0, ∀ z ∈ Icc a 1 ×ˢ Icc a 1,
   have hv := lt_of_lt_of_le (by norm_num : 0 < a) hz.2.1
   have hl := (smooth_meanSlope h.smooth_linear).continuous
   have hq := (smooth_meanSlope h.smooth_square).continuous
-  have h1 : ContinuousAt (fun p : (ℝ × P) × P =>
-      h.factor id p.2.1 p.2.2 p.1.1 (√p.2.2 + p.1.2.1)) (0, z) := by
-    unfold factor
-    fun_prop (disch := exact (mul_pos hu hv).ne')
-  have h2 : ContinuousAt (fun p : (ℝ × P) × P =>
-      h.factor id p.2.1 p.2.2 p.1.1 (-(√p.2.2 + p.1.2.2))) (0, z) := by
-    unfold factor
-    fun_prop (disch := exact (mul_pos hu hv).ne')
   have hbig : a < z.2 / (z.1 * z.2) := by
     rw [lt_div_iff₀ (mul_pos hu hv)]
     nlinarith [mul_le_mul_of_nonneg_right hz.1.2 hv.le]
-  exact (h1.eventually (lt_mem_nhds (by simpa [factor, Real.sq_sqrt hv.le] using hbig))).and
-    (h2.eventually (lt_mem_nhds (by simpa [factor, Real.sq_sqrt hv.le] using hbig)))
+  apply Filter.Eventually.and <;>
+  · refine continuousAt_const.eventually_lt ?_ (by simpa [factor, Real.sq_sqrt hv.le] using hbig)
+    unfold factor
+    fun_prop (disch := exact (mul_pos hu hv).ne')
 
 private lemma kernel_agrees (hc : ∀ x ≥ a, c x = x) :
     ∀ᶠ p : ℝ × P in 𝓝 0, ∀ u ∈ Icc a 1, ∀ v ∈ Icc a 1, ∀ V : P,
       h.changeKernel n c (u, v, p.1, p.2, V) = h.changeKernel n id (u, v, p.1, p.2, V) := by
   filter_upwards [h.wing_tube] with p hp u hu v hv V
+  have h0 : a < h.factor id u v 0 (√v + (0 : P).1) ∧ a < h.factor id u v 0 (-(√v + (0 : P).2)) :=
+    h.wing_tube.self_of_nhds (u, v) ⟨hu, hv⟩
+  have hp := hp (u, v) ⟨hu, hv⟩
   have hf (e x : ℝ) : h.factor c u v e x = h.factor id u v e x := by
     simp [factor, hc u hu.1, hc v hv.1]
-  have hg (q : ℝ × P) (W : P)
-      (hh : a < h.factor id u v q.1 (√v + q.2.1) ∧
-        a < h.factor id u v q.1 (-(√v + q.2.2))) :
-      h.wings n c u v q.1 q.2 W = h.wings n id u v q.1 q.2 W := by
-    simp only [wings, column, hf, hc v hv.1, hc _ hh.1.le, hc _ hh.2.le, id_eq]
-  exact congrArg₂ (· - ·) (hg p V (hp (u, v) ⟨hu, hv⟩))
-    (hg 0 0 (h.wing_tube.self_of_nhds (u, v) ⟨hu, hv⟩))
+  simp only [changeKernel, wings, column, hf, hc v hv.1, hc _ hp.1.le, hc _ hp.2.le,
+    hc _ h0.1.le, hc _ h0.2.le, id_eq]
 
 private lemma initial_kernel {u v : ℝ} (hu : u < b) (hv : v < b) (e : ℝ) :
     h.changeKernel n c (u, v, e, 0, 0) = 0 := by
   have he (f : ℝ → ℝ) (hf : ∀ t ≤ b, f t = 0) : meanSlope f (u, v) = 0 := by
-    have heq : meanSlope f (u, v) = ∫ _ in (0 : ℝ)..1, (0 : ℝ) := by
-      apply intervalIntegral.integral_congr
-      intro t ht
-      rw [uIcc_of_le zero_le_one] at ht
-      have hl : v + t * (u - v) < b := by
-        rcases le_total u v with huv|huv
-        · nlinarith [ht.1]
-        · nlinarith [ht.2]
-      have hloc : f =ᶠ[𝓝 (v + t * (u - v))] fun _ => 0 :=
-        Filter.eventually_of_mem (gt_mem_nhds hl) fun x hx => hf x hx.le
-      simpa using hloc.deriv_eq
-    simpa using heq
+    refine (intervalIntegral.integral_congr (g := 0) fun t ht => ?_).trans (by simp)
+    rw [uIcc_of_le zero_le_one] at ht
+    have hl : v + t * (u - v) < b := (convex_Iio b).add_smul_sub_mem hv hu ht
+    have hloc : f =ᶠ[𝓝 (v + t * (u - v))] fun _ => 0 :=
+      Filter.eventually_of_mem (gt_mem_nhds hl) fun x hx => hf x hx.le
+    simpa using hloc.deriv_eq
   have h1 := he h.linear fun t ht => (h.zero t ht).1
   have h2 := he h.square fun t ht => (h.zero t ht).2.1
   simp [changeKernel, wings, column, factor, h1, h2, (h.zero u hu.le).2.2]
@@ -253,12 +221,11 @@ theorem exists_wings {r : ℝ} (hr : 0 < r) :
         (∫ v in a..u, √(u - v) ^ n • h.changeKernel n id (u, v, e, X v, V v)) =
           h.core n id (u, e) := by
   obtain ⟨c, hc, hp, he⟩ := smooth_pos_extension (show 0 < a by norm_num)
-  have hz (u v : ℝ) : h.changeKernel n c (u, v, 0, 0, 0) = 0 := by simp [changeKernel]
   obtain ⟨d, hd, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (h.kernel_agrees n he)
   have hs := exists_root_history (show 0 ≤ a by norm_num) (by norm_num) (show a < b by norm_num) n
-    (h.smooth_changeKernel n hc hp) (h.regular_changeKernel n hp) hz
+    (h.smooth_changeKernel n hc hp) (h.regular_changeKernel n hp) (by simp [changeKernel])
     (fun _ hu _ hv => h.initial_kernel n hu hv) (h.smooth_core n hc hp)
-    (h.core_zero_parameter n) (fun _ ht => h.core_zero_left n ht) (lt_min hd hr)
+    (fun u => by simp [core]) (fun _ ht => h.core_zero_left n ht) (lt_min hd hr)
   filter_upwards [hs, h.core_agrees n he, Metric.closedBall_mem_nhds (0 : ℝ) hd] with e hsol hg hd'
   obtain ⟨X, V, hX, hV, hctl, hsol⟩ := hsol
   have hctl' : Controlled a r X V :=
@@ -291,9 +258,7 @@ lemma bump_zero_near {u : ℝ} (hu : u ≤ b ∨ 1 / 2 ≤ u) :
   have h : interceptBump.rOut < dist u (1 / 3) := by
     rw [Real.dist_eq]
     change 1 / 24 < |u - 1 / 3|
-    rcases hu with h|h
-    · exact lt_abs.mpr (Or.inr (by linarith))
-    · exact lt_abs.mpr (Or.inl (by linarith))
+    exact lt_abs.mpr (hu.symm.imp (by intro; linarith) (by intro; linarith))
   filter_upwards [((continuous_id.dist continuous_const).continuousAt.eventually
     (lt_mem_nhds h))] with t ht using interceptBump.zero_of_le_dist ht.le
 
