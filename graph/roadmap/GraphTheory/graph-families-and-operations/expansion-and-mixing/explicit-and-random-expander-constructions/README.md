@@ -9,3 +9,4 @@
 - [The shear-translation (Margulis-Gabber-Galil type) expander on Z_n x Z_n](shear-translation-expander.md)
 - [Explicit arithmetic constant-degree expanders on every number of vertices](arithmetic-expanders-on-every-vertex-count.md)
 - [Lubotzky–Phillips–Sarnak theorem: explicit Ramanujan graphs of large girth](lps-explicit-ramanujan-graphs.md)
+- [Vertex expansion of the finite quotients of a group with property (T)](finite-quotients-of-property-t-groups.md)

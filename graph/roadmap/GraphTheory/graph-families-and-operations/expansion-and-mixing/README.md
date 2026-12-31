@@ -20,3 +20,4 @@ Mathematics Subject Classification (MSC2020): 05C48.
 - [Spectral contraction of synchronous tensor walks](tensor-walk-expansion/README.md)
 - [Existence of sparse expander decompositions](exists-expander-decomposition.md)
 - [Cut-rank bounds for spectral expanders of positive degree](spectral-expansion-cut-rank.md)
+- [Tanner's inequality for neighbourhoods in a biregular bipartite graph](tanner-inequality.md)
