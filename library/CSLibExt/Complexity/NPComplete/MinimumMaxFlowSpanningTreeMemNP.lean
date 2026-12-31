@@ -9,20 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MinimumMaxFlowSpanningTreeDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # MINIMUM MAX-FLOW SPANNING TREE belongs to NP
 
-Certify each tree edge by a cut that it alone crosses and a list of at most `B` pairs
-covering all pairs across that cut. These cuts prove acyclicity. Together with the edge
-count this gives a tree, so the pairs disconnected by deleting an edge are exactly the
-pairs across its cut. The verifier only loops over supplied lists, never up to a binary
-input number. Two GRAPH COLORING certificates check simplicity of the input and tree
-edge lists, using as many colors as vertices.
+The verifier checks that the input is well formed, with `n` vertices and positive bound `B`,
+and that the proposed tree lists distinct input edges whose count plus one is `n`. For each
+listed edge, a supplied cut must separate its endpoints and no other listed edge's endpoints.
+Thus every listed edge is a bridge and the edge count gives a tree. Deleting the edge then
+disconnects exactly the pairs across the cut. To check that at most `B` pairs cross, the
+verifier enumerates vertices below the proposed edge count plus one, not the binary input `n`.
 -/
 
 @[expose] public section
@@ -30,40 +30,36 @@ edge lists, using as many colors as vertices.
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumMaxFlowSpanningTree
 
 open MetaMathlibExt BitstringEncoding SimpleGraph
-open ShortestTotalPathLengthSpanningTree (ShortestTotalPathLengthSpanningTreeInstance Graph
-  WellFormed)
+open ShortestTotalPathLengthSpanningTree (ShortestTotalPathLengthSpanningTreeInstance WellFormed)
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_cons)
-open GraphColoring.Verification (ok sound complete witness_length_le)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_sublist
+  length_bitEncode_list_le)
 
 private abbrev Input := ShortestTotalPathLengthSpanningTreeInstance
 private abbrev Edges := List (ℕ × ℕ)
-private abbrev Cut := List ℕ × Edges
-private abbrev Cert := Edges × Edges × Edges × List ℕ × List Cut
+private abbrev Cert := Edges × List (List ℕ)
 
-/-- `S` separates the endpoints of `e` but no other edge of `t`. The second field
-covers all increasing pairs from `vs` on opposite sides. -/
-private def Valid (t : Edges) (vs : List ℕ) (B : ℕ) (e : ℕ × ℕ) (c : Cut) : Prop :=
-  e.1 ∈ c.1 ∧ e.2 ∉ c.1 ∧
-  (∀ f ∈ t, f = e ∨ (f.1 ∈ c.1 ↔ f.2 ∈ c.1)) ∧
-  c.2.length ≤ B ∧
-  ∀ x ∈ vs, ∀ y ∈ vs, ¬ x < y ∨ (x ∈ c.1 ↔ y ∈ c.1) ∨ (x, y) ∈ c.2
+private def crossingPairs (n : ℕ) (S : List ℕ) : Edges :=
+  ((List.range n).product (List.range n)).filter fun p =>
+    decide (p.1 < p.2 ∧ ¬ (p.1 ∈ S ↔ p.2 ∈ S))
+
+private def Valid (t : Edges) (n B : ℕ) (e : ℕ × ℕ) (S : List ℕ) : Prop :=
+  e.1 ∈ S ∧ e.2 ∉ S ∧ (∀ f ∈ t, f = e ∨ (f.1 ∈ S ↔ f.2 ∈ S)) ∧
+  (crossingPairs n S).length ≤ B
 
 private def Accept (i : Input) (w : Cert) : Prop :=
-  ok i.1 i.1 i.2.1 w.1 = true ∧ ok i.1 i.1 w.2.2.1 w.2.1 = true ∧
-  0 < i.2.2 ∧ w.2.2.1.length + 1 = i.1 ∧
-  ∀ e ∈ w.2.2.1, e ∈ i.2.1 ∧ e.1 ∈ w.2.2.2.1 ∧ e.2 ∈ w.2.2.2.1 ∧
-    ∃ c ∈ w.2.2.2.2, Valid w.2.2.1 w.2.2.2.1 i.2.2 e c
+  WellFormed i ∧ w.1.Nodup ∧ w.1.length + 1 = i.1 ∧
+  ∀ e ∈ w.1, e ∈ i.2.1 ∧ ∃ S ∈ w.2, Valid w.1 (w.1.length + 1) i.2.2 e S
 
 /-! ### Tree edges and cuts -/
 
-private theorem edge_count {n : ℕ} {t : Edges} (ht : GraphColoring.WellFormed (n, t, n)) :
-    (edgeGraph n t).edgeSet.ncard = t.length := by
+private theorem edge_count {n B : ℕ} {E t : Edges} (hw : WellFormed (n, E, B))
+    (hd : t.Nodup) (incl : t ⊆ E) : (edgeGraph n t).edgeSet.ncard = t.length := by
   classical
   rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card, ← edgeFinset_card,
-    ← List.toFinset_card_of_nodup ht.1]
-  have bounds (e : ℕ × ℕ) (he : e ∈ t.toFinset) := ht.2 e (List.mem_toFinset.mp he)
+    ← List.toFinset_card_of_nodup hd]
+  have bounds (e : ℕ × ℕ) (he : e ∈ t.toFinset) := hw.1.2 e (incl (List.mem_toFinset.mp he))
   symm
   refine Finset.card_bij (fun e he => s((⟨e.1, (bounds e he).1⟩ : Fin n),
     ⟨e.2, (bounds e he).2.1⟩)) ?_ ?_ ?_
@@ -74,7 +70,7 @@ private theorem edge_count {n : ℕ} {t : Edges} (ht : GraphColoring.WellFormed 
     simp only [Sym2.eq_iff, Fin.mk.injEq] at h
     rcases h with h | ⟨h₁, h₂⟩
     · exact Prod.ext h.1 h.2
-    · exact ((bounds e he).2.2.2 (by rw [h₁, h₂]; exact List.mem_toFinset.mp hf)).elim
+    · exact ((bounds e he).2.2.2 (by rw [h₁, h₂]; exact incl (List.mem_toFinset.mp hf))).elim
   · intro a
     induction a using Sym2.inductionOn with
     | _ x y =>
@@ -83,15 +79,17 @@ private theorem edge_count {n : ℕ} {t : Edges} (ht : GraphColoring.WellFormed 
       · exact ⟨(x.val, y.val), List.mem_toFinset.mpr h, rfl⟩
       · exact ⟨(y.val, x.val), List.mem_toFinset.mpr h, Sym2.eq_swap⟩
 
-/-- A predicate constant along all surviving edges is constant along any surviving walk.
-In a connected graph, when it separates the deleted edge it also detects reachability. -/
-private theorem cut_spec {n : ℕ} {G : SimpleGraph (Fin n)} {u v : Fin n} {p : Fin n → Prop}
-    (hu : p u) (hv : ¬ p v)
-    (h : ∀ ⦃x y⦄, (G.deleteEdges {s(u, v)}).Adj x y → (p x ↔ p y)) :
-    G.IsBridge s(u, v) ∧ (G.Connected → ∀ x y, (p x ↔ p y) →
-      (G.deleteEdges {s(u, v)}).Reachable x y) := by
+/-- In a simple graph on `Fin n`, suppose `S` lists `u` but not `v`, and no edge surviving
+deletion of `{u, v}` crosses the cut defined by `S`. Then `u` and `v` are disconnected
+after deletion. If the original graph is connected, the flow on `{u, v}` equals the number
+of increasing vertex pairs across the cut. -/
+private theorem cut_spec {n : ℕ} {G : SimpleGraph (Fin n)} {u v : Fin n} {S : List ℕ}
+    (hu : u.val ∈ S) (hv : v.val ∉ S)
+    (h : ∀ ⦃x y⦄, (G.deleteEdges {s(u, v)}).Adj x y → (x.val ∈ S ↔ y.val ∈ S)) :
+    G.IsBridge s(u, v) ∧ (G.Connected → edgeFlow G u v = (crossingPairs n S).length) := by
+  classical
   let D := G.deleteEdges {s(u, v)}
-  have same {x y} (r : D.Reachable x y) : p x ↔ p y := by
+  have same {x y} (r : D.Reachable x y) : x.val ∈ S ↔ y.val ∈ S := by
     rw [reachable_iff_reflTransGen] at r
     induction r with
     | refl => rfl
@@ -108,33 +106,46 @@ private theorem cut_spec {n : ℕ} {G : SimpleGraph (Fin n)} {u v : Fin n} {p : 
         · exact Or.inl .rfl
       have b : D.Adj y z := deleteEdges_adj.mpr ⟨a, he⟩
       exact ih.imp (·.trans b.reachable) (·.trans b.reachable)
-  intro x y hxy
-  rcases sides x with hx | hx <;> rcases sides y with hy | hy
-  · exact hx.symm.trans hy
-  · exact (hv ((same hy).mpr (hxy.mp ((same hx).mp hu)))).elim
-  · exact (hv ((same hx).mpr (hxy.mpr ((same hy).mp hu)))).elim
-  · exact hx.symm.trans hy
+  have reach (x y : Fin n) (hxy : x.val ∈ S ↔ y.val ∈ S) : D.Reachable x y := by
+    rcases sides x with hx | hx <;> rcases sides y with hy | hy
+    · exact hx.symm.trans hy
+    · exact (hv ((same hy).mpr (hxy.mp ((same hx).mp hu)))).elim
+    · exact (hv ((same hx).mpr (hxy.mpr ((same hy).mp hu)))).elim
+    · exact hx.symm.trans hy
+  have hd : (crossingPairs n S).Nodup := (List.nodup_range.product List.nodup_range).filter _
+  rw [edgeFlow, ← List.toFinset_card_of_nodup hd]
+  refine Finset.card_bij (fun z _ => (z.1.val, z.2.val)) ?_ ?_ ?_
+  · rintro ⟨x, y⟩ hz
+    obtain ⟨lt, nr⟩ := (Finset.mem_filter.mp hz).2
+    exact List.mem_toFinset.mpr (List.mem_filter.mpr ⟨List.mem_product.mpr
+      ⟨List.mem_range.mpr x.isLt, List.mem_range.mpr y.isLt⟩,
+      decide_eq_true ⟨lt, fun e => nr (reach x y e)⟩⟩)
+  · exact fun _ _ _ _ e =>
+      Prod.ext (Fin.ext (congrArg Prod.fst e)) (Fin.ext (congrArg Prod.snd e))
+  · rintro ⟨x, y⟩ hz
+    obtain ⟨hxy, hp⟩ := List.mem_filter.mp (List.mem_toFinset.mp hz)
+    obtain ⟨hx, hy⟩ := List.mem_product.mp hxy
+    obtain ⟨lt, sep⟩ := of_decide_eq_true hp
+    refine ⟨(⟨x, List.mem_range.mp hx⟩, ⟨y, List.mem_range.mp hy⟩), ?_, rfl⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt, fun r => sep (same r)⟩
 
 private theorem accept_sound {i : Input} {w : Cert} (h : Accept i w) :
     WellFormed i ∧ MinimumMaxFlowSpanningTreeFeasible i := by
   classical
   obtain ⟨n, E, B⟩ := i
-  obtain ⟨a, b, t, vs, cs⟩ := w
-  obtain ⟨ha, hb, hB, hl, ht⟩ := h
+  obtain ⟨t, cs⟩ := w
+  obtain ⟨hw, hd, hl, ht⟩ := h
+  have incl : t ⊆ E := fun _ he => (ht _ he).1
   let G := edgeGraph n t
   have sub : G ≤ edgeGraph n E := by
     intro x y hxy
     rw [edgeGraph, fromRel_adj]
     rw [show G = edgeGraph n t from rfl, edgeGraph, fromRel_adj] at hxy
-    exact ⟨hxy.1, hxy.2.imp (fun h => (ht _ h).1) (fun h => (ht _ h).1)⟩
-  have listed {x y : Fin n} (hxy : G.Adj x y) : x.val ∈ vs ∧ y.val ∈ vs := by
-    rcases (fromRel_adj _ _ _).mp hxy |>.2 with h | h
-    · exact ⟨(ht _ h).2.1, (ht _ h).2.2.1⟩
-    · exact ⟨(ht _ h).2.2.1, (ht _ h).2.1⟩
+    exact ⟨hxy.1, hxy.2.imp (fun h => incl h) (fun h => incl h)⟩
   have per (u v : Fin n) (he : (u.val, v.val) ∈ t) :
       G.IsBridge s(u, v) ∧ (G.Connected → edgeFlow G u v ≤ B) := by
-    obtain ⟨c, _, hu, hv, rest, len, pairs⟩ := (ht _ he).2.2.2
-    have still : ∀ ⦃x y⦄, (G.deleteEdges {s(u, v)}).Adj x y → (x.val ∈ c.1 ↔ y.val ∈ c.1) := by
+    obtain ⟨S, _, hu, hv, rest, len⟩ := (ht _ he).2
+    have still : ∀ ⦃x y⦄, (G.deleteEdges {s(u, v)}).Adj x y → (x.val ∈ S ↔ y.val ∈ S) := by
       intro x y axy
       obtain ⟨adj, ne⟩ := deleteEdges_adj.mp axy
       rcases (fromRel_adj _ _ _).mp adj |>.2 with h | h
@@ -144,18 +155,10 @@ private theorem accept_sound {i : Input} {w : Cert} (h : Accept i w) :
       · refine ((rest _ h).resolve_left fun eq => ne ?_).symm
         exact Sym2.eq_iff.mpr (.inr
           ⟨Fin.ext (congrArg Prod.snd eq), Fin.ext (congrArg Prod.fst eq)⟩)
-    obtain ⟨br, reach⟩ := cut_spec (p := fun x => x.val ∈ c.1) hu hv still
-    refine ⟨br, fun hc => le_trans ?_ (c.2.toFinset_card_le.trans len)⟩
-    unfold edgeFlow
-    refine Finset.card_le_card_of_injOn (fun z => (z.1.val, z.2.val)) ?_ ?_
-    · rintro ⟨x, y⟩ hz
-      obtain ⟨lt, nr⟩ := (Finset.mem_filter.mp hz).2
-      obtain ⟨z, hx⟩ := (hc x y).nonempty_neighborSet_left lt.ne
-      obtain ⟨q, hy⟩ := (hc x y).nonempty_neighborSet_right lt.ne
-      exact List.mem_toFinset.mpr (((pairs _ (listed hx).1 _ (listed hy).1).resolve_left
-        (not_not.mpr lt)).resolve_left (fun e => nr (reach hc x y e)))
-    · exact fun _ _ _ _ e =>
-        Prod.ext (Fin.ext (congrArg Prod.fst e)) (Fin.ext (congrArg Prod.snd e))
+    obtain ⟨br, flow⟩ := cut_spec hu hv still
+    refine ⟨br, fun hc => ?_⟩
+    rw [flow hc, ← show t.length + 1 = n from hl]
+    exact len
   have both (u v : Fin n) (a : G.Adj u v) :
       G.IsBridge s(u, v) ∧ (G.Connected → edgeFlow G u v ≤ B) := by
     rcases (fromRel_adj _ _ _).mp a |>.2 with h | h
@@ -164,21 +167,20 @@ private theorem accept_sound {i : Input} {w : Cert} (h : Accept i w) :
   have tree : G.IsTree := by
     refine isTree_iff_isAcyclic_and_ncard_edgeSet_add_one_eq_card.mpr
       ⟨isAcyclic_iff_forall_adj_isBridge.mpr fun u v a => (both u v a).1, ?_⟩
-    rw [Nat.card_fin, show G = edgeGraph n t from rfl, edge_count (sound hb).1]
+    rw [Nat.card_fin, show G = edgeGraph n t from rfl, edge_count hw hd incl]
     exact hl
-  exact ⟨⟨(sound ha).1, hB⟩, G, sub, tree, fun u v a => (both u v a).2 tree.connected⟩
+  exact ⟨hw, G, sub, tree, fun u v a => (both u v a).2 tree.connected⟩
 
-/-! ### Constructing short certificates -/
+/-! ### Constructing cuts for a feasible spanning tree -/
 
-private theorem one_cut {n B : ℕ} {t : Edges} (hw : GraphColoring.WellFormed (n, t, n))
+private theorem one_cut {n B : ℕ} {E t : Edges} (hw : WellFormed (n, E, B)) (incl : t ⊆ E)
     (tree : (edgeGraph n t).IsTree)
     (bound : ∀ u v, (edgeGraph n t).Adj u v → edgeFlow (edgeGraph n t) u v ≤ B)
     (e : ℕ × ℕ) (he : e ∈ t) :
-    ∃ c : Cut, Valid t (List.range n) B e c ∧
-      (bitEncode c).length ≤ 2 * (n * (2 * n + 1)) + 1 + n * n * (6 * n + 3) := by
+    ∃ S : List ℕ, Valid t n B e S ∧ (bitEncode S).length ≤ n * (2 * n + 1) := by
   classical
   obtain ⟨a, b⟩ := e
-  obtain ⟨ha, hb, hab, hrev⟩ := hw.2 _ he
+  obtain ⟨ha, hb, hab, hrev⟩ := hw.1.2 _ (incl he)
   let u : Fin n := ⟨a, ha⟩
   let v : Fin n := ⟨b, hb⟩
   let G := edgeGraph n t
@@ -188,69 +190,46 @@ private theorem one_cut {n B : ℕ} {t : Edges} (hw : GraphColoring.WellFormed (
     isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp tree.isAcyclic adj)
   let S := ((Finset.univ.filter (D.Reachable u)).toList.map Fin.val)
   have mem (x : Fin n) : x.val ∈ S ↔ D.Reachable u x := by simp [S, Fin.val_inj]
-  let F := Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧ ¬ D.Reachable p.1 p.2
-  let P := F.toList.map fun z => (z.1.val, z.2.val)
-  have len : P.length = F.card := by simp [P]
-  refine ⟨(S, P), ⟨(mem u).mpr .rfl, fun h => sep ((mem v).mp h), ?_,
-    len.le.trans (bound u v adj), ?_⟩, ?_⟩
+  have still ⦃x y⦄ (h : D.Adj x y) : x.val ∈ S ↔ y.val ∈ S :=
+    (mem x).trans (Iff.trans ⟨(·.trans h.reachable), (·.trans h.reachable.symm)⟩ (mem y).symm)
+  have hu := (mem u).mpr .rfl
+  have hv : v.val ∉ S := fun h => sep ((mem v).mp h)
+  refine ⟨S, ⟨hu, hv, ?_, ?_⟩, ?_⟩
   · rintro ⟨x, y⟩ hf
     by_cases h : (x, y) = (a, b)
     · exact Or.inl h
     right
-    obtain ⟨hx, hy, hxy, _⟩ := hw.2 _ hf
+    obtain ⟨hx, hy, hxy, _⟩ := hw.1.2 _ (incl hf)
     let i : Fin n := ⟨x, hx⟩
     let j : Fin n := ⟨y, hy⟩
-    have dij : D.Adj i j := by
-      refine deleteEdges_adj.mpr ⟨(fromRel_adj _ _ _).mpr
-        ⟨fun h => hxy (congrArg Fin.val h), Or.inl hf⟩, ?_⟩
-      change s(i, j) ≠ s(u, v)
-      simp only [ne_eq, i, j, u, v, Sym2.eq_iff, Fin.mk.injEq]
-      rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · exact h rfl
-      · exact hrev hf
-    exact (mem i).trans (Iff.trans ⟨(·.trans dij.reachable), (·.trans dij.reachable.symm)⟩
-      (mem j).symm)
-  · intro x hx y hy
-    let i : Fin n := ⟨x, List.mem_range.mp hx⟩
-    let j : Fin n := ⟨y, List.mem_range.mp hy⟩
-    by_cases h : i < j
-    · right
-      by_cases r : D.Reachable i j
-      · exact Or.inl ((mem i).trans (Iff.trans ⟨(·.trans r), (·.trans r.symm)⟩ (mem j).symm))
-      · exact Or.inr (List.mem_map.mpr ⟨(i, j), Finset.mem_toList.mpr
-          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h, r⟩), rfl⟩)
-    · exact Or.inl h
-  · have hs := bounded_nat_list_encode_length_le S n (by
-        simp only [S, List.length_map, Finset.length_toList]
-        simpa using (Finset.univ.filter (D.Reachable u)).card_le_univ) (by
-        intro x hx
-        obtain ⟨i, _, rfl⟩ := List.mem_map.mp hx
-        exact i.isLt)
-    have hp := witness_length_le P n (by
-      intro z hz
-      obtain ⟨p, _, rfl⟩ := List.mem_map.mp hz
-      exact ⟨p.1.isLt, p.2.isLt⟩)
-    have hf : P.length ≤ n * n := len.le.trans (by simpa using F.card_le_univ)
-    rw [length_bitEncode_prod]
-    exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hs) _)
-      (hp.trans (Nat.mul_le_mul_right _ hf))
+    apply still (x := i) (y := j)
+    refine deleteEdges_adj.mpr ⟨(fromRel_adj _ _ _).mpr
+      ⟨fun h => hxy (congrArg Fin.val h), Or.inl hf⟩, ?_⟩
+    change s(i, j) ≠ s(u, v)
+    simp only [ne_eq, i, j, u, v, Sym2.eq_iff, Fin.mk.injEq]
+    rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact h rfl
+    · exact hrev (incl hf)
+  · rw [← (cut_spec (G := G) hu hv still).2 tree.connected]
+    exact bound u v adj
+  · apply bounded_nat_list_encode_length_le
+    · simp only [S, List.length_map, Finset.length_toList]
+      simpa using (Finset.univ.filter (D.Reachable u)).card_le_univ
+    · intro x hx
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp hx
+      exact i.isLt
 
-private theorem accept_complete {x : List Bool} {i : Input} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : MinimumMaxFlowSpanningTreeFeasible i) :
-    ∃ w : Cert, Accept i w ∧ (bitEncode w).length ≤ 200 * (x.length + 1) ^ 4 := by
+private theorem accept_complete {i : Input} (hw : WellFormed i)
+    (hf : MinimumMaxFlowSpanningTreeFeasible i) :
+    ∃ w : Cert, Accept i w ∧ (bitEncode w).length ≤ 10 * ((bitEncode i).length + 1) ^ 3 := by
   classical
   obtain ⟨n, E, B⟩ := i
-  obtain ⟨hE, hB⟩ := hw
   obtain ⟨G, sub, tree, bound⟩ := hf
   change SimpleGraph (Fin n) at G
   change G ≤ edgeGraph n E at sub
-  change GraphColoring.WellFormed (n, E, n) at hE
   let t := E.filter fun e => decide (∃ u v, G.Adj u v ∧ (u.val, v.val) = e)
-  have incl : t ⊆ E := List.filter_sublist.subset
-  have ht : GraphColoring.WellFormed (n, t, n) := by
-    refine ⟨hE.1.filter _, fun e he => ?_⟩
-    obtain ⟨a, b, c, d⟩ := hE.2 e (incl he)
-    exact ⟨a, b, c, fun h => d (incl h)⟩
+  have incl : t.Sublist E := List.filter_sublist
+  have hd : t.Nodup := hw.1.1.filter _
   have mem (u v : Fin n) : (u.val, v.val) ∈ t ↔ (u.val, v.val) ∈ E ∧ G.Adj u v := by
     simp [t, Fin.val_inj]
   have eg : edgeGraph n t = G := by
@@ -263,127 +242,60 @@ private theorem accept_complete {x : List Bool} {i : Input} (hx : bitDecode x = 
     · intro h
       exact ⟨h.ne, ((fromRel_adj _ _ _).mp (sub h)).2.imp (⟨·, h⟩) (⟨·, h.symm⟩)⟩
   have count := tree.ncard_edgeSet_add_one
-  rw [← eg, edge_count ht, Nat.card_fin] at count
-  have col (es : Edges) : GraphColoring.GraphColoringFeasible (n, es, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (edgeGraph n es).colorable_of_fintype
-  obtain ⟨a, ha, la, ba⟩ := complete hE (col E)
-  obtain ⟨b, hb, lb, bb⟩ := complete ht (col t)
-  let L := 2 * (n * (2 * n + 1)) + 1 + n * n * (6 * n + 3)
-  have cuts (l : Edges) (hl : l ⊆ t) : ∃ cs : List Cut,
-      (∀ e ∈ l, ∃ c ∈ cs, Valid t (List.range n) B e c) ∧
-      (bitEncode cs).length ≤ l.length * (2 * L + 1) := by
-    induction l with
-    | nil => exact ⟨[], by simp, Nat.zero_le _⟩
-    | cons e l ih =>
-      obtain ⟨c, hc, bc⟩ := one_cut (B := B) ht (eg.symm ▸ tree) (by rw [eg]; exact bound)
-        e (hl List.mem_cons_self)
-      obtain ⟨cs, hcs, bcs⟩ := ih (fun _ h => hl (List.mem_cons_of_mem _ h))
-      refine ⟨c :: cs, ?_, ?_⟩
-      · intro f hf
-        rcases List.mem_cons.mp hf with rfl | hf
-        · exact ⟨c, List.mem_cons_self, hc⟩
-        obtain ⟨d, hd, hv⟩ := hcs f hf
-        exact ⟨d, List.mem_cons_of_mem _ hd, hv⟩
-      · change (bitEncode c).length ≤ L at bc
-        rw [length_bitEncode_cons, List.length_cons, Nat.succ_mul l.length]
-        omega
-  obtain ⟨cs, hcs, bcs⟩ := cuts t (by rfl)
-  refine ⟨(a, b, t, List.range n, cs), ⟨ha, hb, hB, count, ?_⟩, ?_⟩
+  rw [← eg, edge_count hw hd incl.subset, Nat.card_fin] at count
+  choose cut valid short using one_cut hw incl.subset (eg.symm ▸ tree) (by rw [eg]; exact bound)
+  let cs := t.attach.map fun e => cut e.val e.property
+  refine ⟨(t, cs), ⟨hw, hd, count, ?_⟩, ?_⟩
   · intro e he
-    obtain ⟨h₁, h₂, _⟩ := ht.2 e he
-    exact ⟨incl he, List.mem_range.mpr h₁, List.mem_range.mpr h₂, hcs e he⟩
-  · have h₁ := witness_length_le a (2 * E.length) ba
-    have h₂ := witness_length_le b (2 * t.length) bb
-    have h₃ := witness_length_le t n fun e he => ⟨(ht.2 e he).1, (ht.2 e he).2.1⟩
-    have h₄ := bounded_nat_list_encode_length_le (List.range n) n (by simp)
-      fun _ h => List.mem_range.mp h
-    have hElen : E.length ≤ x.length := decoded_middle_list_length_le hx
-    have htlen : t.length ≤ E.length := List.length_filter_le _ _
-    rw [la] at h₁
-    rw [lb] at h₂
-    simp only [length_bitEncode_prod]
-    have hn : n ≤ x.length + 1 := by omega
-    have ht' := htlen.trans hElen
-    dsimp only [L] at bcs
-    grw [h₁, h₂, h₃, h₄, bcs, hElen, ht', hn]
-    linarith only [Nat.zero_le x.length, Nat.zero_le (x.length ^ 2),
-      Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 4)]
+    refine ⟨incl.subset he, cut e he, List.mem_map.mpr ⟨⟨e, he⟩, List.mem_attach _ _, rfl⟩, ?_⟩
+    simpa only [count] using valid e he
+  · have hcs : (bitEncode cs).length ≤ cs.length * (2 * (n * (2 * n + 1)) + 1) := by
+      apply length_bitEncode_list_le
+      intro S hS
+      obtain ⟨e, _, rfl⟩ := List.mem_map.mp hS
+      exact short e.val e.property
+    rw [List.length_map, List.length_attach] at hcs
+    let m := (bitEncode (n, E, B)).length
+    have hte : (bitEncode t).length ≤ m := by
+      have := length_bitEncode_sublist incl
+      simp only [m, length_bitEncode_prod]
+      omega
+    have ht := (PolyRaw.length_le_encode_list t).trans hte
+    have hn : n ≤ m + 1 := by omega
+    rw [length_bitEncode_prod]
+    change 2 * (bitEncode t).length + 1 + (bitEncode cs).length ≤ 10 * (m + 1) ^ 3
+    grw [hte, hcs, ht, hn]
+    linarith only [Nat.zero_le m, Nat.zero_le (m ^ 2), Nat.zero_le (m ^ 3)]
 
-/-! ### Reading the check on raw bit strings
+/-! ### Polynomial time on decoded inputs -/
 
-`Reads` and `Checks` keep the polynomial-time map and its decoding equation together.
-In a nested loop the context is the original input paired with each successive record.
-None of the lemmas assumes that a successfully decoded input was encoded canonically.
--/
+private instance instDecidableAccept (i : Input) (w : Cert) : Decidable (Accept i w) := by
+  unfold Accept Valid WellFormed
+  infer_instance
 
-open DecodedInputTests
-
-private theorem valid_check {A : Type} [BitstringEncoding A]
-    {t : A → Edges} {vs : A → List ℕ} {B : A → ℕ}
-    {e : A → ℕ × ℕ} {c : A → Cut} (ht : Reads t) (hv : Reads vs) (hb : Reads B)
-    (he : Reads e) (hc : Reads c) : Checks (fun a => Valid (t a) (vs a) (B a) (e a) (c a)) := by
-  unfold Valid
-  apply Checks.and (Checks.mem he.fst hc.fst)
-  apply Checks.and (Checks.mem he.snd hc.fst).not
-  apply Checks.and
-  · apply Checks.all ht
-    have f := (Reads.self (α := A × ℕ × ℕ)).snd
-    have S := hc.fst.lift (γ := ℕ × ℕ)
-    have left := Checks.mem f.fst S
-    have right := Checks.mem f.snd S
-    simp only [Prod.ext_iff, iff_iff_implies_and_implies]
-    exact ((Checks.eq f.fst he.fst.lift).and (Checks.eq f.snd he.snd.lift)).or
-      ((left.imp right).and (right.imp left))
-  apply Checks.and (Checks.lengthLe hc.snd hb)
-  apply Checks.all hv
-  apply Checks.all hv.lift
-  have z := Reads.self (α := (A × ℕ) × ℕ)
-  have x := z.fst.snd
-  have y := z.snd
-  have C := (hc.lift (γ := ℕ)).lift (γ := ℕ)
-  have left := Checks.mem x C.fst
-  have right := Checks.mem y C.fst
-  simp only [iff_iff_implies_and_implies]
-  exact (Checks.lt x y).not.or (((left.imp right).and (right.imp left)).or (Checks.edge C.snd x y))
-
-private theorem accept_check : Checks (fun a : Input × Cert => Accept a.1 a.2) := by
-  have z := Reads.self (α := Input × Cert)
-  have i := z.fst
-  have w := z.snd
-  have t := w.snd.snd.fst
-  have vs := w.snd.snd.snd.fst
-  have cs := w.snd.snd.snd.snd
-  unfold Accept
-  apply Checks.and (Checks.colour i.fst i.snd.fst w.fst)
-  apply Checks.and (Checks.colour i.fst t w.snd.fst)
-  apply Checks.and (Checks.lt (.const 0) i.snd.snd)
-  apply Checks.and (Checks.eq (Decoded.Readable.add (Decoded.Readable.len t) (.const 1)) i.fst)
-  apply Checks.all t
-  have e := (Reads.self (α := (Input × Cert) × ℕ × ℕ)).snd
-  apply Checks.and (Checks.edge i.snd.fst.lift e.fst e.snd)
-  apply Checks.and (Checks.mem e.fst vs.lift)
-  apply Checks.and (Checks.mem e.snd vs.lift)
-  apply Checks.any cs.lift
-  exact valid_check t.lift.lift vs.lift.lift i.snd.snd.lift.lift e.lift Reads.self.snd
+private theorem accept_check : PolyRaw (fun z : Input × Cert => decide (Accept z.1 z.2)) := by
+  simp only [Accept, WellFormed, Valid, crossingPairs, List.product, List.range_succ,
+    ← List.dedup_eq_self, ne_eq, ← Nat.not_lt, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.decide_and, Bool.decide_or, Bool.decide_iff_dist, Bool.beq_eq_decide_eq, decide_not]
+  fun_prop
 
 /-- **MINIMUM MAX-FLOW SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumMaxFlowSpanningTree_mem_NP :
     minimumMaxFlowSpanningTreeDec ∈ Cslib.Complexity.NP := by
   classical
-  have es := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have ns := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable Input :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod es polyDecodable_nat)
-  have cuts := polyDecodable_list (polyDecodable_prod ns es)
-  have hc : PolyDecodable Cert := polyDecodable_prod es (polyDecodable_prod es
-    (polyDecodable_prod es (polyDecodable_prod ns cuts)))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinimumMaxFlowSpanningTreeFeasible i)
-    hi hc (Polynomial.C 200 * (Polynomial.X + 1) ^ 4) (fun x => ?_)
-    accept_check (fun _ _ h => accept_sound h) (fun x i hx hg => ?_)
+  have ec := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have ed := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (P := fun i : Input => WellFormed i ∧ MinimumMaxFlowSpanningTreeFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod ec polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod ed polyDecodable_nat))
+    (polyCanonical_prod ec (polyCanonical_list (polyCanonical_list polyCanonical_nat)))
+    (polyDecodable_prod ed (polyDecodable_list (polyDecodable_list polyDecodable_nat)))
+    (fun x => ?_) accept_check (fun _ _ h => accept_sound (of_decide_eq_true h))
+    (Polynomial.C 10 * (Polynomial.X + 1) ^ 3) (fun i hg => ?_)
   · cases hx : bitDecode (α := Input) x <;> simp [minimumMaxFlowSpanningTreeDec, hx]
-  · obtain ⟨w, ha, hl⟩ := accept_complete hx hg.1 hg.2
-    exact ⟨w, ha, by simpa using hl⟩
+  · obtain ⟨w, ha, hl⟩ := accept_complete hg.1 hg.2
+    exact ⟨w, decide_eq_true ha, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumMaxFlowSpanningTree
