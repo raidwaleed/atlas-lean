@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsIsMinOnZeckendorfDeltaStar
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionNotIsLocalExtrZeckendorfDeltaStarOfInfinite
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -76,6 +77,9 @@ general coefficient functions, taken here as `ℕ →₀ ℕ` with the same shif
 Sections 3.3-4 (the function `δ*` on `(0, 1)`, its continuity, differentiability and extrema) are
 checked against the journal text (INTEGERS 25 (2025), Article A25, pp. 18-42); see the section
 note below for the indexing conventions.
+
+Proved targets (`not_isLocalExtr_zeckendorfDeltaStar_of_infinite`) is re-exported via the module
+header above.
 -/
 
 namespace MetaMathlibExt
@@ -333,23 +337,6 @@ public theorem_wanted isLocalMin_zeckendorfDeltaStar_of_finite {L L' : List ℕ}
     (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L)
     (hfin : ∃ M, ∀ i, M < i → ε i = 0) :
     IsLocalMin (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
-
-/-- **$\delta^*$ has no local extremum at infinite expansions in $E^*$.** Let $L$ and $\tilde L$ be
-lists of natural numbers of length at least $2$ with nonzero first entries whose periodic
-Zeckendorf collections satisfy $E \subsetneq \tilde E$. Let $Q$ be a fundamental sequence of the
-collection $E^*$ determined by $L$, let $\tilde Q$ be a fundamental sequence of the collection
-$\tilde E^*$ determined by $\tilde L$, and let $\delta^*$ be the function determined by $L$,
-$\tilde L$, $Q$ and $\tilde Q$. If $\varepsilon \in E^*$ has infinitely many nonzero entries, then
-$\delta^*$ has neither a local minimum nor a local maximum at $\sum_k \varepsilon_k \tilde Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 7 (`integers-2025-A25-prop-7`). -/
-public theorem_wanted not_isLocalExtr_zeckendorfDeltaStar_of_infinite {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L)
-    (hinf : ∀ M, ∃ i, M < i ∧ ε i ≠ 0) :
-    ¬ IsLocalMin (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε) ∧
-      ¬ IsLocalMax (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
 
 /-- **Strict local maxima of $\delta^{\ast}$ at the closure points.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by
