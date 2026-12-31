@@ -49,15 +49,9 @@ lemma prefixIdx_zero (n : ℕ) : prefixIdx n 0 = ∅ := by
 index `t` into the prefix of length `t`. -/
 lemma prefixIdx_succ_lt (n t : ℕ) (ht : t < n) :
     prefixIdx n (t + 1) = insert (⟨t, ht⟩ : Fin n) (prefixIdx n t) := by
-  unfold prefixIdx; ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-  constructor
-  · intro hi; rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-    · exact Or.inr h
-    · left; exact Fin.ext h
-  · rintro (rfl | h)
-    · exact Nat.lt_succ_self t
-    · exact Nat.lt_succ_of_lt h
+  ext i
+  simp only [prefixIdx, mem_filter, mem_univ, true_and, mem_insert, Fin.ext_iff,
+    Nat.lt_succ_iff_lt_or_eq, or_comm]
 
 /-- **Saturated index prefix.** If `n ≤ t`, the index prefix of length `t` is all of `Fin n`. -/
 lemma prefixIdx_ge (n t : ℕ) (ht : n ≤ t) : prefixIdx n t = Finset.univ := by

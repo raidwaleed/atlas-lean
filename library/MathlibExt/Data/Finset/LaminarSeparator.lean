@@ -31,39 +31,24 @@ theorem exists_laminar_separator {α : Type*} {F : Finset (Finset α)}
   classical
   let G := F.filter fun C => ¬ Disjoint C A ∧ ¬ A ⊆ C
   let D := A ∪ G.biUnion id
-  have inside {C : Finset α} (hC : C ∈ G) : C ⊆ D := fun _ hx =>
-    mem_union_right _ (mem_biUnion.mpr ⟨C, hC, hx⟩)
-  refine ⟨D, subset_union_left, disjoint_left.mpr ?_, ?_⟩
-  · intro x hx hb
-    rcases mem_union.mp hx with ha | hu
-    · exact disjoint_left.mp hAB ha hb
-    obtain ⟨C, hC, hc⟩ := mem_biUnion.mp hu
-    obtain ⟨hf, hm, hn⟩ := mem_filter.mp hC
-    exact disjoint_left.mp (sep C hf hm hn) hc hb
-  · intro C hC
-    by_cases ha : A ⊆ C
-    · refine Or.inr (Or.inl (union_subset ha ?_))
-      intro x hx
-      obtain ⟨E, hE, he⟩ := mem_biUnion.mp hx
-      obtain ⟨hf, hm, hn⟩ := mem_filter.mp hE
-      rcases lam E hf C hC with h | h | h
-      · exact h he
-      · exact (hn (ha.trans h)).elim
-      · exact (hm (h.mono_right ha)).elim
-    by_cases hm : Disjoint C A
-    · by_cases hs : ∃ E ∈ G, C ⊆ E
-      · obtain ⟨E, he, hc⟩ := hs
-        exact Or.inl (hc.trans (inside he))
-      refine Or.inr (Or.inr (disjoint_left.mpr ?_))
-      intro x hx hd
-      rcases mem_union.mp hd with h | h
-      · exact disjoint_left.mp hm hx h
-      obtain ⟨E, he, hxE⟩ := mem_biUnion.mp h
-      obtain ⟨hf, hmeet, _⟩ := mem_filter.mp he
-      rcases lam C hC E hf with h | h | h
-      · exact hs ⟨E, he, h⟩
-      · exact hmeet (hm.mono_left h)
-      · exact disjoint_left.mp h hx hxE
-    · exact Or.inl (inside (mem_filter.mpr ⟨hC, hm, ha⟩))
+  have inside {E : Finset α} (hE : E ∈ G) : E ⊆ D :=
+    (subset_biUnion_of_mem id hE).trans subset_union_right
+  refine ⟨D, subset_union_left, disjoint_union_left.mpr ⟨hAB, ?_⟩, ?_⟩
+  · simpa only [disjoint_biUnion_left, G, mem_filter, and_imp, id_eq] using sep
+  intro C hC
+  by_cases ha : A ⊆ C
+  · refine Or.inr (Or.inl (union_subset ha (biUnion_subset.mpr ?_)))
+    intro E hE
+    obtain ⟨hf, hm, hn⟩ := mem_filter.mp hE
+    exact (lam E hf C hC).resolve_right fun h =>
+      h.elim (fun hc => hn (ha.trans hc)) (fun hd => hm (hd.mono_right ha))
+  refine or_iff_not_imp_left.mpr fun hs => Or.inr ?_
+  have hm : Disjoint C A :=
+    Classical.byContradiction fun h => hs (inside (mem_filter.mpr ⟨hC, h, ha⟩))
+  refine disjoint_union_right.mpr ⟨hm, (disjoint_biUnion_right C G id).mpr ?_⟩
+  intro E hE
+  obtain ⟨hf, hmeet, _⟩ := mem_filter.mp hE
+  exact ((lam C hC E hf).resolve_left fun h => hs (h.trans (inside hE))).resolve_left
+    fun h => hmeet (hm.mono_left h)
 
 end Finset
