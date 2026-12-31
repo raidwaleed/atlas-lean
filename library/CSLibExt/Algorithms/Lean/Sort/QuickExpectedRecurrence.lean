@@ -71,24 +71,13 @@ private theorem harmonic_succ_real (n : ℕ) :
   push_cast
   ring
 
-private theorem harmonic_nonneg_real (n : ℕ) : 0 ≤ (harmonic n : ℝ) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [harmonic_succ_real]
-    positivity
-
 private theorem harmonic_le_real (n : ℕ) : (harmonic n : ℝ) ≤ (n : ℝ) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [harmonic_succ_real]
-    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have hle : 1 / ((n : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one hpos]
-      have hn := Nat.cast_nonneg (α := ℝ) n
-      linarith
-    push_cast
+    have hle : 1 / ((n : ℝ) + 1) ≤ 1 :=
+      (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
+    rw [harmonic_succ_real, Nat.cast_succ]
     linarith
 
 private theorem qsPair_eq (n : ℕ) :
@@ -100,31 +89,9 @@ private theorem qsPair_eq (n : ℕ) :
     simp [qsPair]
     norm_num
   | succ n ih =>
-    simp only [qsPair, ih]
-    apply Prod.ext
-    · simp only
-      push_cast
-      have h1 : ((n : ℝ) + 1) ≠ 0 := by
-        have hk := Nat.cast_nonneg (α := ℝ) n
-        linarith
-      rw [harmonic_succ_real]
-      field_simp
-      ring
-    · simp only
-      push_cast
-      have h1 : ((n : ℝ) + 1) ≠ 0 := by
-        have hk := Nat.cast_nonneg (α := ℝ) n
-        linarith
-      have h2 : ((n : ℝ) + 2) ≠ 0 := by
-        have hk := Nat.cast_nonneg (α := ℝ) n
-        linarith
-      have hH : (harmonic (n + 1 + 1) : ℝ) = harmonic (n + 1) + 1 / ((n : ℝ) + 2) := by
-        rw [harmonic_succ_real]
-        push_cast
-        ring
-      rw [hH]
-      field_simp
-      ring
+    simp only [qsPair, ih, harmonic_succ_real]
+    push_cast
+    refine Prod.ext ?_ ?_ <;> field_simp <;> ring
 
 private theorem qsExpected_form (n : ℕ) :
     qsExpected n = 2 * ((n : ℝ) + 1) * harmonic n - 4 * (n : ℝ) := by
@@ -133,20 +100,8 @@ private theorem qsExpected_form (n : ℕ) :
 /-- Expected comparisons of randomized quicksort are at most
 `2 n H n`. -/
 theorem qsExpected_le (n : ℕ) : qsExpected n ≤ 2 * n * (harmonic n : ℝ) := by
-  cases n with
-  | zero =>
-    simp [qsExpected, qsPair]
-  | succ n =>
-    have h := qsExpected_form (n + 1)
-    rw [h]
-    push_cast
-    have hHle : (harmonic (n + 1) : ℝ) ≤ ((n : ℝ) + 1) := by
-      have hle := harmonic_le_real (n + 1)
-      push_cast at hle
-      exact hle
-    have hHnonneg : 0 ≤ (harmonic (n + 1) : ℝ) := harmonic_nonneg_real _
-    have hnnonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
-    nlinarith [hHle, hHnonneg, hnnonneg]
+  rw [qsExpected_form]
+  linarith [harmonic_le_real n, n.cast_nonneg (α := ℝ)]
 
 /-- The pair-count identity behind the bound: closed form
 `qsExpected (n + 1) = 2 * (n + 2) * harmonic (n + 1) - 4 * (n + 1)`
@@ -154,8 +109,7 @@ theorem qsExpected_le (n : ℕ) : qsExpected n ≤ 2 * n * (harmonic n : ℝ) :=
 `2 (n+2) H (n+1) - 4 (n+1)`, i.e. `2 (n+1) H n - 4 n`). -/
 theorem qsExpected_eq (n : ℕ) :
     qsExpected (n + 1) = 2 * (n + 2) * (harmonic (n + 1) : ℝ) - 4 * (n + 1) := by
-  have h := qsExpected_form (n + 1)
-  rw [h]
+  rw [qsExpected_form]
   push_cast
   ring
 
@@ -178,15 +132,12 @@ private theorem sum_two_div_card_gt (T : Finset α) :
   | empty => simp
   | insert m U hm ih =>
     have hmU : m ∉ U := fun h => lt_irrefl m (hm m h)
-    have hmin : (insert m U).filter (fun x => m < x) = U := by
-      rw [Finset.filter_insert, ite_eq_right (lt_irrefl m)]
-      exact Finset.filter_true_of_mem hm
-    have hrest : ∑ a ∈ U, (2 : ℝ) / (((insert m U).filter (fun x => a < x)).card + 2) =
-        ∑ a ∈ U, (2 : ℝ) / ((U.filter (fun x => a < x)).card + 2) := by
-      refine Finset.sum_congr rfl fun a ha => ?_
-      rw [Finset.filter_insert, ite_eq_right (not_lt.mpr (hm a ha).le)]
-    rw [Finset.sum_insert hmU, hmin, hrest, ih, Finset.card_insert_of_notMem hmU,
-      Finset.sum_range_succ, add_comm]
+    rw [Finset.sum_insert hmU, Finset.filter_insert, ite_eq_right (lt_irrefl m),
+      Finset.filter_true_of_mem hm, Finset.card_insert_of_notMem hmU, Finset.sum_range_succ,
+      add_comm, ← ih]
+    congr 1
+    refine Finset.sum_congr rfl fun a ha => ?_
+    rw [Finset.filter_insert, ite_eq_right (not_lt.mpr (hm a ha).le)]
 
 /-- Adding a value `m` above every value of `T` adds the pairs `(a, m)`
 for `a ∈ T`; the values strictly between `a` and `m` are those of `T`
@@ -258,14 +209,9 @@ theorem quickSort_expectedTime_uniformPermutation_eq_harmonic (xs : List α)
     (hxs : xs.Nodup) :
     (expectedTime quickSort (uniformPermutation xs)).toReal =
       2 * ((xs.length : ℝ) + 1) * harmonic xs.length - 4 * xs.length := by
-  have hsum : (expectedTime quickSort (uniformPermutation xs)).toReal =
-      valuePairSum xs.toFinset := by
-    rw [quickSort_expectedTime_uniformPermutation_toReal xs hxs, Finset.sum_filter,
-      Finset.sum_product]
-    unfold valuePairSum
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [betweenCount_eq_card_toFinset hxs]
-  rw [hsum, valuePairSum_eq, List.toFinset_card_of_nodup hxs]
+  rw [quickSort_expectedTime_uniformPermutation_toReal xs hxs, Finset.sum_filter,
+    Finset.sum_product, ← List.toFinset_card_of_nodup hxs, ← valuePairSum_eq, valuePairSum]
+  simp only [betweenCount_eq_card_toFinset hxs]
 
 /-- The formal expected comparison count of `quickSort` on a uniformly
 random ordering of a duplicate-free list is `qsExpected` of its length. -/
