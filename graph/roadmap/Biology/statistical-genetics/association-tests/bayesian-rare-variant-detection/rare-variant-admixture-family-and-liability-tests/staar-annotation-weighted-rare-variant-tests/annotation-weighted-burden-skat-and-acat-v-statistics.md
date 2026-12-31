@@ -1,25 +1,43 @@
-# Annotation-weighted burden, SKAT and ACAT-V statistics
+# Annotation-weighted burden statistic
 
-For $n$ subjects with trait $Y_i$ (mean $\mu_i$), covariates $X_i$ and genotypes $G_i = (G_{i1}, \dots, G_{ip})$ of a set of $p$ rare variants, consider $g(\mu_i) = \alpha_0 + X_i^\top \alpha + G_i^\top \beta$ (with an additional random effect $b \sim N(0, \sum_l \theta_l \Phi_l)$ for related samples) and test $H_0 : \beta = 0$ with the marginal scores $S_j = \sum_i G_{ij}(Y_i - \hat\mu_i)$ computed under the null model. Model the effects as $\beta_j = c_j \gamma_j$ with latent causal indicator $c_j$, $\pi_j = \mathbb{E}[c_j]$ and $|\gamma_j| \propto w_j = \mathrm{Beta}(\mathrm{MAF}_j; a_1, a_2)$. For annotations $k = 0, \dots, K$ with values $A_{jk}$ across all $M$ sequenced variants, estimate
+Consider a finite set of variants $j$, real numbers $a_1, a_2 > 0$, and for each variant $j$ of the
+set a real number $\mathrm{MAF}_j$ with $0 < \mathrm{MAF}_j < 1$, its minor allele frequency, and a
+real number $\hat\pi_j$, its estimated probability of being causal. Let $w_j$ be the density of the
+Beta distribution with parameters $a_1$ and $a_2$ at $\mathrm{MAF}_j$,
 
-$$\hat\pi_{jk} = \frac{\operatorname{rank}(A_{jk})}{M}, \qquad \hat\pi_{j0} = 1,$$
+$$w_j = \mathrm{Beta}(\mathrm{MAF}_j; a_1, a_2) = \frac{\Gamma(a_1 + a_2)}{\Gamma(a_1)\,\Gamma(a_2)}\, \mathrm{MAF}_j^{a_1 - 1} (1 - \mathrm{MAF}_j)^{a_2 - 1}.$$
 
-for a quantitative annotation, while a qualitative annotation coded $A_{jk} = 1$ for variants in the functional group and $A_{jk} = 0$ otherwise has $\hat\pi_{jk} = A_{jk}$. The annotation-$k$ statistics are
+For a finite set of subjects $i$ with real traits $Y_i$, real genotypes $G_{ij}$ and real fitted
+means $\hat\mu_i$, let $S_j = \sum_i G_{ij}(Y_i - \hat\mu_i)$ be the marginal score of variant $j$.
+The annotation-weighted burden statistic is
 
-$$Q_{\mathrm{Burden},k} = \Big(\sum_{j=1}^{p} \hat\pi_{jk} w_j S_j\Big)^2, \qquad Q_{\mathrm{SKAT},k} = \sum_{j=1}^{p} \hat\pi_{jk} w_j^2 S_j^2,$$
+$$Q_{\mathrm{Burden}} = \Big(\sum_{j} \hat\pi_j w_j S_j\Big)^2,$$
 
-$$Q_{\mathrm{ACAT\text{-}V},k} = \overline{\hat\pi_{\cdot k} w^2 \mathrm{MAF}(1-\mathrm{MAF})}\, \tan\big((0.5 - p_{0,k})\pi\big) + \sum_{j=1}^{p'} \hat\pi_{jk} w_j^2 \mathrm{MAF}_j(1-\mathrm{MAF}_j) \tan\big((0.5 - p_j)\pi\big),$$
+which is $0$ for the empty set of variants.
 
-where the sum runs over the $p'$ variants with minor allele count above $10$, $p_j$ is the single-variant p-value of $S_j$, $p_{0,k}$ is the annotation-weighted burden p-value of the variants with minor allele count at most $10$, and the bar denotes the average of $\hat\pi_{jk} w_j^2 \mathrm{MAF}_j(1-\mathrm{MAF}_j)$ over those variants, so the variant set must contain at least one variant with minor allele count at most $10$. Under $H_0$, $Q_{\mathrm{Burden},k}$ is asymptotically a scaled $\chi^2_1$, $Q_{\mathrm{SKAT},k}$ a mixture of $\chi^2_1$ variables, and $Q_{\mathrm{ACAT\text{-}V},k}$ approximately Cauchy, each accounting for linkage disequilibrium among the variants.
+See [Marginal score of a genetic variant](marginal-score-of-a-genetic-variant.md) for
+the scores $S_j$, and
+[Estimated causal probability of a variant from a quantitative annotation](estimated-causal-probability-from-a-quantitative-annotation.md)
+and
+[Estimated causal probability of a variant from a qualitative annotation](estimated-causal-probability-from-a-qualitative-annotation.md)
+for two choices of $\hat\pi_j$. See [Annotation-weighted SKAT statistic](annotation-weighted-skat-statistic.md) and
+[Annotation-weighted ACAT-V statistic](annotation-weighted-acat-v-statistic.md) for the two other statistics.
+See
+[Default SKAT variant weight from the Beta(1, 25) density](../../../skat-variance-component-test/beta-weight.md)
+for the square of $w_j$ with $a_1 = 1$ and $a_2 = 25$.
 
-## Depends on
+## Remarks
 
-- [SKAT variance-component score statistic](../../../skat-variance-component-test/skat-q.md)
-- [Default SKAT variant weight from the Beta(1, 25) density](../../../skat-variance-component-test/beta-weight.md)
+The source's claims beyond the statement above.
 
-## Expansion
+The effect of variant $j$ on the trait is modelled as $\beta_j = c_j \gamma_j$, where $c_j$ is a
+latent indicator, equal to $1$ if the variant is causal and to $0$ if not, $\pi_j = \mathbb{E}[c_j]$
+is the probability that the variant is causal, and $|\gamma_j|$ is proportional to $w_j$. So $\beta_j = 0$ whenever $c_j = 0$, which has probability $1 - \pi_j$. The burden test uses, in place of this model, the assumption that $\beta_j$ is proportional to $\pi_j w_j$.
 
-Writing $\beta_j = (1 - \pi_j)\delta_0 + \pi_j \gamma_j$ makes each variant a point mass at zero with probability $1 - \pi_j$. The burden test assumes $\beta_j \propto \pi_j w_j$; the SKAT assumption $\mathbb{E}[\beta_j] = 0$, $\operatorname{Var}(\beta_j) = \pi_{jk} w_j^2 \tau_k$ yields the variance-component score statistic with weights $\pi_{jk} w_j^2$; ACAT-V multiplies each Cauchy-transformed single-variant p-value by the same factor. Weighting by MAF alone upweights the many non-causal rare variants of a whole-genome variant set, whereas annotation ranks (for example annotation principal components summarizing epigenetic, conservation or protein-function scores, transformed to the PHRED scale) concentrate the weight on variants likely to be functional. The intercept annotation $k = 0$ recovers the conventional MAF-weighted tests.
+There are annotations $k = 0, \dots, K$, and each of them gives estimates $\hat\pi_{jk}$ and a
+statistic $Q_{\mathrm{Burden},k}$, with $\hat\pi_{jk}$ in the place of $\hat\pi_j$. The intercept
+annotation $k = 0$ has $\hat\pi_{j0} = 1$ for every variant and gives the burden statistic that is
+weighted by the minor allele frequencies alone.
 
 ## Sources
 
