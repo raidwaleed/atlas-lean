@@ -25,7 +25,8 @@ positive weight and whose cost is at most `K` times the smaller of these weights
 `satDec_polyManyOneRed_quotientCut`: SAT reduces to QUOTIENT CUT by a polynomial-time many-one
 reduction.
 
-Source: derived here.
+Source: D. W. Matula and F. Shahrokhi, Sparsest cuts and bottlenecks in graphs (1990); the reduction
+from SAT is formalized here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.QuotientCut

@@ -32,7 +32,8 @@ and when only deletions are allowed.
 
 It follows from `exists_bounded_reduction`: EXACT COVER BY 3-SETS reduces to the transformation
 problem in polynomial time, by one map for all these cost functions, with positive copy numbers
-that are polynomially bounded in the number of positions. This reduction is derived here.
+that are polynomially bounded in the number of positions. The hardness is due to G. Cordonnier and
+M. Lafond (2020); the reduction here was built independently.
 -/
 
 @[expose] public section

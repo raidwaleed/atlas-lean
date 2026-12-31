@@ -82,8 +82,8 @@ import Mathlib.Topology.Separation.CompletelyRegular
 The group `Homeo` of the homeomorphisms of the closed unit disc that preserve the area and are
 supported in the open disc is not simple (`theorem_1_2`).
 
-The theorem is due to D. Cristofaro-Gardiner, V. Humilière, and S. Seyfaddini.
-The proof is derived here. It shows that the commutators do not generate the group. So a simple
+The theorem is due to D. Cristofaro-Gardiner, V. Humilière, and S. Seyfaddini (Ann. of Math. 199
+(2024)); it is formalized here. It shows that the commutators do not generate the group. So a simple
 group would be commutative, and an element of infinite order excludes this case.
 -/
 
@@ -123,7 +123,8 @@ end
 
 namespace MathlibExt.Dynamics.SimplicityConjectureWanted
 
--- Proof overview (derived here).
+-- Proof overview of the formalization (the theorem is due to Cristofaro-Gardiner, Humilière and
+-- Seyfaddini).
 --
 -- * Braid words. A configuration is a finite family of distinct points of the plane. A path of
 --   configurations has a value in every group with generators that satisfy the braid relations:

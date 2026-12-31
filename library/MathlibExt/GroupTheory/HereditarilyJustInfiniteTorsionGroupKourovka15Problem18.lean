@@ -30,7 +30,8 @@ because the trivial group has no nontrivial normal subgroup.
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue (2026), Archive of Solved Problems, Problem 15.18 (L. Bartholdi, R. I.
 Grigorchuk, Z. Šunić) (not read; unverified). UnsolvedMath record UM-00701106 (`KOU-15.18`),
-dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The proof is derived here.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The result is due to M. Ershov and A. Jaikin-Zapirain
+(2013); it is formalized here.
 -/
 
 namespace MathlibExt.GroupTheory.HereditarilyJustInfiniteGroupsKourovka15Problem18Wanted

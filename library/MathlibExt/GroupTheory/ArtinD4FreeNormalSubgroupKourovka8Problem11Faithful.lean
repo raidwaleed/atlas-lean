@@ -35,8 +35,8 @@ closure `N` of `z x⁻¹`: only the identity of `H` commutes with every element 
   B and D*, Advances in Geometry 5 (2005), 607–636, Propositions 2.3 and 2.5,
   https://arxiv.org/abs/math/0210438 (not read; unverified).
 
-The docstring of `subgroupHActsFaithfully_holds` credits the problem that it answers. The proof is
-derived here.
+The docstring of `subgroupHActsFaithfully_holds` credits the problem that it answers. The result is
+due to Perron and Vannier (1996), cited above; it is formalized here.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.11 (D. L. Johnson). UnsolvedMath record

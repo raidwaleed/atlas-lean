@@ -21,8 +21,8 @@ import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 
 We reuse the SAT-to-3-COLOR step of `GraphColoring.Hardness`. Its `reduceCol_range` lemma
 shows that `Cslib.Complexity.Karp.reduceCol` maps every SAT input, including malformed strings,
-to a loop-free graph in the unary edge-list format. The proofs of the following steps from
-3-COLOR to circle graph coloring are derived here.
+to a loop-free graph in the unary edge-list format. The hardness is due to Unger (1988); the proofs
+of the following steps from 3-COLOR to circle graph coloring were built independently.
 
 * `Circuit.program_iff`: put three bits at each vertex. At least one must be set, and adjacent
   vertices cannot set the same bit. A program of adjacent gates checks these conditions and

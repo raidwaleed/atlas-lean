@@ -53,7 +53,8 @@ vertex and, per edge and color, a clause forbidding both ends to take that color
 loop-free 3-COLOR instance produced by `GraphColoring.Transducer.convF`, and write the edges block
 by block with the list combinators of `Cslib.Complexity.PolynomialEncoding.PolyRaw`.
 
-Source: the construction and its correctness are derived here.
+The hardness is due to Alcón, Faria, de Figueiredo and Gutierrez (2009); the reduction here was
+built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueGraphRecognition

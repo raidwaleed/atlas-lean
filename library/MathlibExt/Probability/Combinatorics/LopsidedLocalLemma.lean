@@ -17,8 +17,9 @@ the events that it does not conflict with, rather than independent of them. This
 counting version for events on a finite set, with an explicit lower bound for the proportion of
 the elements that avoid every event. It suits uniform random permutations and perfect matchings,
 where exchanges give negative dependence but not independence. The form with independence is in
-`MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneral`. The version in this file, with its
-constants, is derived here.
+`MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneral`. The lopsided local lemma is due to
+Erdős and Spencer, Lopsided Lovász Local Lemma and Latin transversals (1991); the counting version
+in this file, with its constants, is formalized here.
 -/
 
 @[expose] public section

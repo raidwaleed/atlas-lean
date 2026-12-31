@@ -32,6 +32,6 @@ set graph for every function defined by a formula on a set.
 
 ## Sources
 
-The recursion theorem is derived here. The conventions for the language, axioms and ordered pairs
+The recursion theorem is a standard result of ZF set theory (for instance T. Jech, *Set Theory*, 3rd ed., Springer, 2003) (not read; unverified). The conventions for the language, axioms and ordered pairs
 are those of ATLAS, [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 and [Ordered pair of sets](../ordered-pair.md).

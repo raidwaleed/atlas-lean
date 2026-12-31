@@ -24,7 +24,8 @@ This module proves `satDec_polyManyOneRed_cocomparabilityIntervalDimensionRecogn
 fixed `d ≥ 3`, SAT has a polynomial-time many-one reduction to the recognition of co-comparability
 graphs of posets of interval dimension at most `d`.
 
-The reduction is derived here, from 3-COLOR (`Cslib.Complexity.Karp.reduceCol`).
+The hardness is due to H. L. Bodlaender, T. Kloks, D. Kratsch and H. Müller (1998); the reduction
+here, from 3-COLOR (`Cslib.Complexity.Karp.reduceCol`), was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognition

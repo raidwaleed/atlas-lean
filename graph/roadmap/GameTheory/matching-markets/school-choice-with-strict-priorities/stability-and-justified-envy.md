@@ -23,4 +23,4 @@ Check the three conditions against the blocking-pair convention, including schoo
 
 ## Sources
 
-- The equivalence and the example of a wasteful matching without justified envy are derived here. The model uses the [many-to-one blocking-pair condition](../stable-matching-mechanisms-and-incentives/blocks.md) with [empty seats ranked last](../rural-hospitals-theorem/single-ranked-last.md).
+- The equivalence is derived here, in the setting of A. Abdulkadiroğlu and T. Sönmez, School Choice: A Mechanism Design Approach (2003), and M. Balinski and T. Sönmez, A tale of two mechanisms: student placement (1999) (not read; unverified); the example of a wasteful matching without justified envy is given here. The model uses the [many-to-one blocking-pair condition](../stable-matching-mechanisms-and-incentives/blocks.md) with [empty seats ranked last](../rural-hospitals-theorem/single-ranked-last.md).

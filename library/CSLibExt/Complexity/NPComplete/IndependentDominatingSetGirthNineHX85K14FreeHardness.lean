@@ -25,7 +25,8 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # SAT reduces to INDEPENDENT DOMINATING SET on the graph class gc_529
 
-The construction is derived here. It starts from dense CNF-SAT
+The hardness is due to I. E. Zverovich and O. I. Zverovich (Theoret. Comput. Sci. 352 (2006)); the
+reduction here was built independently. It starts from dense CNF-SAT
 (`Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard`), padded to a full array by
 `DominatingSetPartialGrid.PadDense.padDense`. A formula with `m` clauses over `n` variables
 becomes an `n × m` array of cells of `27` vertices, one root per clause and one separate path of

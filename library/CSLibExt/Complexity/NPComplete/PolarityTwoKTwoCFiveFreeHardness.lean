@@ -25,7 +25,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 given a graph with no induced `2K₂` and no induced `C₅`, can its vertex set be partitioned into a
 part inducing a complete multipartite graph and a part inducing a disjoint union of cliques?
 
-Source: derived here. For the underlying NP-hardness result: V. B. Le and R. Nevries, "Complexity
+The hardness is due to Le and Nevries (2014); the reduction here was built independently. For the
+underlying NP-hardness result: V. B. Le and R. Nevries, "Complexity
 and algorithms for recognizing polar and monopolar graphs", Theoretical Computer Science 528
 (2014), 1-11, doi:10.1016/j.tcs.2014.01.032 (not read; unverified).
 -/

@@ -39,7 +39,7 @@ most `2 * n + 6 * m + 3 + |S| - 2 * e` edges are separated, where `e` counts the
 `S` leaves at least `|S| - e` independent vertices. Hence `H` has `k` independent vertices exactly
 when some two-colouring separates the ends of `2 * n + 6 * m + k + 3` edges, the threshold.
 
-This construction is derived here.
+The hardness is due to Yannakakis (1978, 1981); the reduction here was built independently.
 
 Source for the underlying NP-hardness result:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

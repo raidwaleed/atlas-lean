@@ -33,7 +33,7 @@ the affine parameters to `X(A)`.
 
 Sources recorded with the statement: PTVV arXiv:1111.3209v4, Section 1.1, Proposition 1.14 and
 Lemma 1.15 (not read; unverified); HAG II arXiv:math/0404373v7, Sections 1.3.7 and 1.4.1
-(not read; unverified). The proof is derived here.
+(not read; unverified). The result is formalized here.
 -/
 
 public noncomputable section

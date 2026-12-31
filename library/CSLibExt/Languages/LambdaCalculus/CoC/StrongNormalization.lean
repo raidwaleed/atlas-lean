@@ -38,7 +38,8 @@ Every typed term of the calculus of constructions with universes of
 `CSLibExt.Languages.LambdaCalculus.CoC.Typing` is strongly normalizing, in the sense of the
 accessibility predicate `SN` (`strong_normalization`).
 
-The proof, derived here, uses reducibility candidates: sets of strongly normalizing terms. A type
+Strong normalization is due to Coquand and Huet (1988); the proof formalized here uses reducibility
+candidates: sets of strongly normalizing terms. A type
 may be computed from elements of other types, and a proposition may quantify over all propositions,
 so the candidates are not assigned by recursion on the type. Instead, each term `t` has two
 interpretations, under an assignment of a skeleton and a value to each variable.

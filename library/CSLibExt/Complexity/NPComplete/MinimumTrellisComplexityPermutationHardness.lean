@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.StdBasis
 This module proves `satDec_polyManyOneRed_minimumTrellisComplexityPermutation`: SAT has a
 polynomial-time many-one reduction to MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION.
 
-Source: derived here.
+The hardness is due to Kashyap (2008); the reduction here was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutation

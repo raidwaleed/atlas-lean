@@ -29,5 +29,5 @@ For nonzero $h\in A$, the remaining facts are $K$-linearity of the right remaind
 
 ## Sources
 
-- The basis theorem is derived here. For the ring and degree conventions only: ATLAS, `MathlibExt.Algebra.OreExtension`, definitions `SigmaDerivation`, `OreExtension` and `OreExtension.natDegree`.
+- The basis theorem rests on right division in skew polynomial rings, due to O. Ore, "Theory of non-commutative polynomials", Annals of Mathematics 34 (1933) (not read; unverified). For the ring and degree conventions only: ATLAS, `MathlibExt.Algebra.OreExtension`, definitions `SigmaDerivation`, `OreExtension` and `OreExtension.natDegree`.
 - For the quotient and basis conventions only: Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `Submodule.Quotient.mk` in `Mathlib.LinearAlgebra.Quotient.Defs` and `Module.Basis` in `Mathlib.LinearAlgebra.Basis.Defs`.

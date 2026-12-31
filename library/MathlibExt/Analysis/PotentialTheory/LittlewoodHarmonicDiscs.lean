@@ -23,7 +23,8 @@ Let `N` disjoint closed discs `D(z_j, r)` lie in `|z| ≤ 1 / 2`, and let `h` be
 disc off these discs, with boundary values `1` on the unit circle and `0` on the discs. We prove
 `conjecture_holds`: there is `δ > 0` such that, if `r ≤ δ` and `N ≥ ⌊1 / r⌋ ^ (2 - δ)`, then the
 integral of `h (z_j + 2 r e^{iθ})` over `[0, 2π]` is at most `r ^ (2 + δ)` for some `j`. The
-docstring of `conjecture_holds` gives the source of the problem; the proof is derived here.
+docstring of `conjecture_holds` gives the source of the problem; the result is due to J. L. Lewis
+and J.-M. G. Wu (J. Analyse Math. 50 (1988)) and is formalized here.
 
 ## Outline of the proof
 

@@ -84,7 +84,8 @@ The arcs are given by a finite table of rules (`Layout.rules`). The instance is 
 all lattice points of the board that tests every rule at every point, which takes polynomial time
 (`Writer`).
 
-The reduction is derived here.
+The hardness is due to J. S. Provan (1983), as listed by D. S. Johnson (J. Algorithms 5 (1984)); the
+reduction here was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclic

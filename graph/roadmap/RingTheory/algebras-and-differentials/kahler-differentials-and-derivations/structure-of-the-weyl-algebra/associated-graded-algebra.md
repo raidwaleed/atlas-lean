@@ -39,6 +39,6 @@ $T \in \mathcal{W}_n$, where $\mathcal{W}_k = 0$ for $k < 0$.
 
 ## Sources
 
-The main result is derived here. The definition of $\mathcal{W}(U)$ is credited on the page of the
+The main result is classical (see S. C. Coutinho, A Primer of Algebraic D-modules (1995)) (not read; unverified). The definition of $\mathcal{W}(U)$ is credited on the page of the
 [Weyl algebra](../../../../Algebra/associative-algebras/weyl-algebra.md), with the pages on which Howe treats its filtered and
 graded forms.

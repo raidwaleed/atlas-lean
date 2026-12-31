@@ -23,8 +23,8 @@ import Mathlib.Data.List.NodupEquivFin
 
 This module proves `satDec_polyManyOneRed_twoMachineNoWaitReleaseDates`: SAT
 (`Cslib.CookLevin.satDec`) has a polynomial-time many-one reduction to TWO-MACHINE NO-WAIT FLOW SHOP
-WITH RELEASE DATES (F2|r_j;no-wait|C_max), `twoMachineNoWaitReleaseDatesDec`. The reduction is
-derived here.
+WITH RELEASE DATES (F2|r_j;no-wait|C_max), `twoMachineNoWaitReleaseDatesDec`. The hardness is due to
+Röck (1984); the reduction here was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineNoWaitReleaseDates

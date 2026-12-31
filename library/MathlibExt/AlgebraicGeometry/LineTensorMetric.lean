@@ -23,7 +23,8 @@ image of `v ⊗ w` under `F` has norm `‖v‖ * ‖w‖`, for all vectors `v` a
 fibres (`lineTensorMetric`).
 
 The structure `TensorMetric` and its source are recorded in
-`MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels`. The construction is derived here.
+`MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels`. The construction is due to Yuan and
+Zhang, arXiv:2105.13587, Sections 2.1–2.2; it is formalized here.
 -/
 
 noncomputable section

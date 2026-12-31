@@ -21,7 +21,8 @@ import Mathlib.Combinatorics.SimpleGraph.Clique
 # SAT reduces to TREEWIDTH OF COCOMPARABILITY GRAPHS
 
 SAT reduces to TREEWIDTH OF CO-BIPARTITE GRAPHS (`satDec_polyManyOneRed_treewidthCoBipartite`). The
-reduction from there is derived here. A graph is bipartite exactly when it is a comparability graph
+hardness is due to Arnborg, Corneil and Proskurowski (1987), for co-bipartite graphs; the reduction
+here was built independently. A graph is bipartite exactly when it is a comparability graph
 without triangles (`isBipartite_iff`). So the co-bipartite graphs are the cocomparability graphs
 without three pairwise non-adjacent vertices. The reduction keeps every input that encodes a graph
 without such a triple, and sends all other inputs to the empty string, which encodes no instance.

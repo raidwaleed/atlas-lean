@@ -25,7 +25,8 @@ import MathlibExt.Computability.TuringMachine.Composition
 path from `s` to `t` exactly when the formula is satisfiable. Once `t → s` is made the only arc
 into `s`, the question is whether there is a Hamiltonian circuit. This module sends a directed graph
 with arc set `A` to an undirected path graph that has a Hamiltonian circuit exactly when the
-directed graph has one. The construction is derived here.
+directed graph has one. The hardness is due to Bertossi and Bonuccelli (1986); the reduction here
+was built independently.
 
 The undirected graph has `2 * n + 2` labels for every vertex `i`: an entry, a link, `n` slots, and
 an exit to each vertex `j`. Links and exits form a clique, entries and slots an independent set.
