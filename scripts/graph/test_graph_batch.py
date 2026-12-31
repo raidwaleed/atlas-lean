@@ -839,6 +839,10 @@ class Describe(unittest.TestCase):
                                          "could state it, is a Lean `def` on `main` now, and the page records the kind "
                                          "`theorem`: linking it is an editor's call", ["Ext.a"]),
                          "- `A/b.md`, #26: its one candidate is of another sort now; 1 given no page")
+        self.assertEqual(batch.left_line("A/b.md", "#4 names it; its own dependency sections say more than which pages "
+                                         "it needs, and linking it would drop that text: moving it and linking the "
+                                         "page are an editor's call", ["Ext.a"]),
+                         "- `A/b.md`, #4: its own dependency sections hold more than links; 1 given no page")
         # A clause ends at a "; " outside code only.
         self.assertEqual(batch.left_line("A/c.md", "#6 names it; it holds `Ext.«a; b»` back: relinking it is an "
                                          "editor's call", []), "- `A/c.md`, #6: it holds a declaration back")
@@ -1645,6 +1649,52 @@ class LinkedRows(unittest.TestCase):
         text = ("# A\n\n## DEPENDS ON\n\n- [C][c]\n- [D](d.md \"D\")\n\n```\n[E](e.md)\n```\n\n[c]: c.md\n")
         self.assertEqual(batch.own_prerequisites(text), (["c.md", "d.md"], []))
         self.assertIsNone(batch.own_prerequisites("No title.\n\n## Depends on\n\n- [C](c.md)\n"))
+
+    @staticmethod
+    def says_more(statement: str, proof: str = "None.") -> bool:
+        """Whether a page with these two dependency sections says more there than which pages it needs."""
+        return batch.more_than_links(f"# A\n\nA holds.\n\n## Depends on\n\n{statement}\n\n## Proof depends on\n\n"
+                                     f"{proof}\n\n## Proof sketch\n\n{'A step of the proof. ' * 20}\n\n[b]: b.md\n\n"
+                                     "$$\n[x]: G/N\n$$\n")
+
+    def test_dependency_sections_that_say_more_than_which_pages_the_page_needs(self) -> None:
+        link = "- [The $[[5, 1, 3]]$ code, which is perfect (part 2)](../stabilizer-codes/five-qubit-code_(2).md)"
+        aside, fact = "w" * batch.ASIDE, "w" * batch.FACT
+        for statement, proof in ((link, f"{link},\n  [B](b.md) and [C](c.md)"),
+                                 (f"{link}: {aside}.", f"* {fact}.\n1. [B](b.md), {aside}"),
+                                 (f"{aside}.\n\n{aside}.", "None; this is a definition."),
+                                 ("None among the pages: the statement uses only the excircles, their touch points, "
+                                  "the incenter and the centroid, defined in its opening.", "- Zorn's lemma"),
+                                 (f"No page: the statement is self-contained. {aside}", "None.")):
+            with self.subTest(statement=statement, proof=proof):
+                self.assertFalse(self.says_more(statement, proof))
+        # A paragraph, a step beside a link, one in an item of its own, in either section, and a remark on the source.
+        for text in (f"{aside}w", f"{link}\n\n  {aside}w", f"{link}: {aside}w", f"{link}\n- {fact}w"):
+            with self.subTest(text=text):
+                self.assertTrue(self.says_more(text))
+                self.assertTrue(self.says_more(link, text))
+        self.assertTrue(self.says_more("None.", "None: the converse follows from the weak-duality argument in the "
+                                                "proof of Lemma A.4(b) in Appendix A of the source."))
+
+    def test_dependency_sections_are_read_as_the_site_shows_them(self) -> None:
+        # An item with this step goes past the limit of one without a link, and not past that of the words beside one.
+        step, aside = "w" * (batch.FACT + 17), "w" * batch.ASIDE
+        self.assertFalse(self.says_more(f"- {step} [B](b.md)"))
+        # What the site shows as no link is none, and one defined elsewhere on the page counts as text, as does what a
+        # formula there holds; an item in a quote is one; "None" speaks for its own paragraph alone.
+        for text in (f"- {step} <!-- [B](b.md) -->", f"- {step} `[B](b.md)`", f"- {step} $[B](b)$", f"- {step} [B][b]",
+                     f"- {step} [x]", f"> - {step}", f"- None among the pages: {step}", f"> None.\n>\n> {aside}w"):
+            with self.subTest(text=text):
+                self.assertTrue(self.says_more(text))
+        # A link's text and label, a comment and a code block say nothing beside the links, however long, and each
+        # paragraph of a quote is measured by itself.
+        for text in (f"- [{aside}w](b.md)", f"- [{aside}w]\n\n[{aside}w]: b.md", f"- [B](b.md) <!-- {aside}w -->",
+                     f"- [B](b.md)\n\n<!-- {aside}w\n\n- {aside} -->", f"- [B](b.md)\n\n```lean\n{aside}w\n```",
+                     f"> None among the pages: {aside}", f"> {aside}\n>\n> {aside}"):
+            with self.subTest(text=text):
+                self.assertFalse(self.says_more(text))
+        # Markup nested too deep to walk.
+        self.assertTrue(self.says_more(f"- [B](b.md){'<span>' * 510}w{'</span>' * 510}"))
 
     def test_a_kind_that_is_no_kind(self) -> None:
         for kind in (["theorem"], {"a": 1}, 3, None, "Theorem", "theorem_wanted"):
@@ -3474,6 +3524,30 @@ class Batches(unittest.TestCase):
                       "that #2 adds and that could state it, is a Lean `def` on `main` now, and the page records the "
                       "kind `theorem`: linking it is an editor's call; given no page: `Ext.replaced_thm`\n", text)
         self.assertEqual((self.rows()[replaced], page.read_text()), before)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_page_whose_dependency_sections_hold_a_proof_is_not_linked(self) -> None:
+        # Two pages, each with one candidate, a proved theorem. Beside its link, the first says a few words on what the
+        # link is for; the second writes out the proof there, which linking it would drop.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        few, proof = ("af_" + digits * 12 for digits in ("e1", "e2"))
+        for name, article, words in (("few-words", few, ", for the count of the subgroups"),
+                                     ("written-proof", proof, ": a Sylow $p$-subgroup acts on all of them by "
+                                      "conjugation and fixes only itself, so their number is $1$ modulo $p$.")):
+            self.planned(f"{sylow}/{name}.md", article, proof="sylow.md")
+            page = self.root / f"graph/roadmap/{sylow}/{name}.md"
+            page.write_text(page.read_text().replace("(sylow.md)", f"(sylow.md){words}"))
+        self.base = self.commit("planned pages")
+        before = self.rows()[proof], page.read_text()
+        self.merge(1, lambda: self.add(wanted, "few_thm"), f"Graph: {few}\n")
+        self.merge(2, lambda: self.add(wanted, "proof_thm"), f"Graph: {proof}\n")
+        text = self.description("--base", self.base)
+        self.assertIn(f"- linked `{few}` (kind `theorem`) to `Ext.few_thm` (a Lean `theorem`)", text)
+        self.assertIn(f"- `{proof}` (`{sylow}/written-proof.md`): #2 names it; its own dependency sections say more "
+                      "than which pages it needs, and linking it would drop that text: moving it and linking the page "
+                      "are an editor's call; given no page: `Ext.proof_thm`\n", text)
+        self.assertEqual((self.rows()[proof], page.read_text()), before)
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

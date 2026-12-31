@@ -2627,6 +2627,52 @@ def cut_exactly(page: str, text: str) -> bool:
             and [(part.title, part.heading, part.body) for part in after.sections] == kept)
 
 
+# In a planned page's own dependency sections, a paragraph, or what a list item says beside its links, of up to ASIDE
+# characters says which pages the page needs and for what, and an item without a link of up to FACT names a fact
+# (more_than_links); on main, most longer ones are a step of a proof, a definition or a remark on the source.
+ASIDE, FACT = 90, 45
+
+
+def more_than_links(text: str) -> bool:
+    """Whether a page's own dependency sections say more than which pages it needs and for what, such as a written
+    proof, which link_edits would drop with them: whether, as the site shows them, a paragraph, or a list item beside
+    its links, is longer than ASIDE, or an item without a link longer than FACT; code blocks count for nothing. Nor
+    does a paragraph of `## Depends on` that starts with "None" or "No page", as it says why the statement needs no
+    page; one of `## Proof depends on` may go on to say how the proof goes. Each section is read by itself, so a link
+    defined elsewhere on the page counts as text; a section that cannot be read counts as saying more."""
+    from autoform_cli.markdown import DEPENDENCY_SECTIONS, article_parts, published_page, render_tree
+
+    def shown(element, apart: tuple[str, ...]) -> str:
+        """What *element* says, a NUL for each link, without its code blocks and what it holds in the tags *apart*."""
+        if not isinstance(element.tag, str) or element.tag == "pre":
+            return ""
+        if element.tag == "a" and "href" in element.attrib:
+            return "\0"
+        return (element.text or "") + "".join(("" if child.tag in apart else shown(child, apart)) + (child.tail or "")
+                                              for child in element)
+
+    for part in article_parts(published_page(text)).sections:
+        title = part.title.strip().casefold()
+        if title not in DEPENDENCY_SECTIONS:
+            continue
+        tree = render_tree(part.body)
+        if tree is None:
+            return True
+        body = tree.find("body")
+        # Each item and each paragraph, those of a quote too, and what stands in neither, such as a formula.
+        for block in (*body, *body.iter("li"), *body.iter("p")):
+            item = block.tag == "li"
+            try:
+                words = " ".join(shown(block, ("li",) if item else ("li", "p")).split())
+            except RecursionError:  # Markup nested too deep to walk.
+                return True
+            if title == "depends on" and not item and re.match(r"(?:None|No page)\b", words):
+                continue
+            if len(words.replace("\0", "").strip(" ,.;:—")) > (FACT if item and "\0" not in words else ASIDE):
+                return True
+    return False
+
+
 def linked_row(row: dict, name: str) -> dict | None:
     """*row*, a planned page's, linked to the project's declaration *name* as the sync links a page it writes
     (sync_wiki.crediting and settled): its Lean link right after its id, and without its kind and its counterparts,
@@ -2672,7 +2718,8 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     does and drops the page's own dependency sections (link_edits). It links a page whose own dependency sections link
     any page (own_prerequisites) only to a complete declaration (complete), whose Lean records what it needs, as a
     linked page's must (docs/graph/pages.md, "Leave no gaps"), and none to a declaration that a later merge replaced,
-    under the same name, by one of a sort that does not fit the page's kind. Otherwise it links nothing, and gives
+    under the same name, by one of a sort that does not fit the page's kind; nor does it link a page whose own
+    dependency sections hold text that would go with them (more_than_links). Otherwise it links nothing, and gives
     no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
     every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
     gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
@@ -2711,6 +2758,9 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             elif not cut_exactly(page, text):
                 state, why = "keep", ("the batch cannot drop its own dependency sections exactly as Autoform reads them: "
                                       "linking it is an editor's call")
+            elif more_than_links(text):
+                state, why = "keep", ("its own dependency sections say more than which pages it needs, and linking it "
+                                      "would drop that text: moving it and linking the page are an editor's call")
             elif targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
                 needs[article] = (f"its own dependency sections link {len(targets)} page(s), such as "
                                   f"`{targets[0].replace('`', '')}`")
@@ -4376,6 +4426,7 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
               ("Autoform cannot read", "Autoform cannot read it"),
               ("own dependency sections link", "its own dependency sections link pages"),
               ("cannot drop its own dependency sections", "its dependency sections cannot be cut as Autoform reads them"),
+              ("would drop that text", "its own dependency sections hold more than links"),
               ("is gone or deprecated on `main` now", "a candidate is gone or deprecated"),
               ("and the page records the kind", "its one candidate is of another sort now"),
               ("documented declarations in its topic", "several candidates in its topic"),
