@@ -15,7 +15,9 @@ public import
 public import
   MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003
 
+import Mathlib.Algebra.Polynomial.CoeffList
 import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.Eval
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 import Mathlib.RingTheory.Polynomial.Content
@@ -93,50 +95,26 @@ private theorem natDegree_mul_height {x : AlgebraicClosure ℚ} (hx : IsIntegral
 private noncomputable def reflect (p : ℤ[X]) : ℤ[X] :=
   p.comp (1 - X)
 
-private theorem aeval_reflect (p : ℤ[X]) (x : AlgebraicClosure ℚ) :
-    (reflect p).aeval x = p.aeval (1 - x) := by
-  simp [reflect, Polynomial.aeval_def, Polynomial.eval₂_comp]
-
 private theorem natDegree_reflect (p : ℤ[X]) : (reflect p).natDegree = p.natDegree := by
-  rw [reflect, Polynomial.natDegree_comp, Polynomial.natDegree_sub_eq_right_of_natDegree_lt
-    (by simp : (1 : ℤ[X]).natDegree < X.natDegree), Polynomial.natDegree_X, mul_one]
+  rw [reflect, natDegree_comp, show (1 - X : ℤ[X]).natDegree = 1 by compute_degree!, mul_one]
 
 private theorem reflect_ne_zero {p : ℤ[X]} (hp : p ≠ 0) : reflect p ≠ 0 := by
-  intro h
-  have he : reflect (reflect p) = p := by
-    simp [reflect, Polynomial.comp_assoc, Polynomial.sub_comp]
-  apply hp
-  rw [h, reflect, Polynomial.zero_comp] at he
-  exact he.symm
+  simp [reflect, comp_eq_zero_iff, hp]
 
-private theorem minpoly_reflect_dvd {x : AlgebraicClosure ℚ} (hx : IsIntegral ℤ x) :
-    minpoly ℤ (1 - x) ∣ reflect (minpoly ℤ x) := by
-  apply minpoly.isIntegrallyClosed_dvd (isIntegral_one.sub hx)
-  rw [aeval_reflect, sub_sub_cancel, minpoly.aeval]
+private theorem minpoly_one_sub {x : AlgebraicClosure ℚ} (hx : IsIntegral ℤ x) :
+    minpoly ℤ (1 - x) = C ((-1) ^ (minpoly ℚ x).natDegree) * reflect (minpoly ℤ x) := by
+  apply map_injective (algebraMap ℤ ℚ) Int.cast_injective
+  rw [← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ (isIntegral_one.sub hx),
+    show 1 - x = -x + algebraMap ℚ _ 1 by rw [map_one]; ring, minpoly.add_algebraMap, minpoly.neg,
+    minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hx]
+  simp [reflect, map_comp, comp_assoc]
 
 private theorem logMeasure_minpoly_reflect {x : AlgebraicClosure ℚ} (hx : IsIntegral ℤ x) :
     logMeasure (reflect (minpoly ℤ x)) = logMeasure (minpoly ℤ (1 - x)) ∧
       (minpoly ℤ (1 - x)).natDegree = (minpoly ℤ x).natDegree := by
-  have hdeg : ∀ {y : AlgebraicClosure ℚ}, IsIntegral ℤ y →
-      (minpoly ℤ (1 - y)).natDegree ≤ (minpoly ℤ y).natDegree := by
-    intro y hy
-    rw [← natDegree_reflect (minpoly ℤ y)]
-    exact Polynomial.natDegree_le_of_dvd (minpoly_reflect_dvd hy)
-      (reflect_ne_zero (minpoly.ne_zero hy))
-  have hy : IsIntegral ℤ (1 - x) := isIntegral_one.sub hx
-  have hd : (minpoly ℤ (1 - x)).natDegree = (minpoly ℤ x).natDegree :=
-    le_antisymm (hdeg hx) (by simpa using hdeg hy)
-  have hu : IsUnit (reflect (minpoly ℤ x)).leadingCoeff := by
-    have h : (1 - X : ℤ[X]).leadingCoeff = -1 := by
-      rw [Polynomial.leadingCoeff_sub_of_degree_lt' (by simp : (1 : ℤ[X]).degree < X.degree)]
-      simp
-    have hdX : (1 - X : ℤ[X]).natDegree ≠ 0 := by
-      simpa [reflect] using (natDegree_reflect (X : ℤ[X])).trans_ne (by simp)
-    rw [reflect, Polynomial.leadingCoeff_comp hdX, (minpoly.monic hx).leadingCoeff, one_mul, h]
-    exact (isUnit_neg_one (α := ℤ)).pow _
-  have he := Polynomial.eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le
-    (minpoly.monic hy) (minpoly_reflect_dvd hx) (by rw [natDegree_reflect, hd])
-  exact ⟨he ▸ logMeasure_const_mul _ (minpoly.ne_zero hy) hu, hd⟩
+  have hu := (isUnit_neg_one (α := ℤ)).pow (minpoly ℚ x).natDegree
+  rw [minpoly_one_sub hx, natDegree_C_mul hu.ne_zero, natDegree_reflect]
+  exact ⟨(logMeasure_const_mul _ (reflect_ne_zero (minpoly.ne_zero hx)) hu).symm, rfl⟩
 
 private theorem lower_bound_of_roots {p : ℤ[X]} (hp : p.Monic) (H : ℝ)
     (h : ∀ x : AlgebraicClosure ℚ, p.aeval x = 0 → H ≤ zhangZagierHeight x) :
@@ -192,36 +170,24 @@ private def mulCoeffs {R : Type*} [Semiring R] : List R → List R → List R
   | [], _ => []
   | a :: as, b => addCoeffs (b.map (a * ·)) (0 :: mulCoeffs as b)
 
-private noncomputable def polyOfCoeffs {R : Type*} [Semiring R] : List R → R[X]
-  | [] => 0
-  | a :: as => C a + X * polyOfCoeffs as
-
-private theorem polyOfCoeffs_add {R : Type*} [Semiring R] (a b : List R) :
-    polyOfCoeffs (addCoeffs a b) = polyOfCoeffs a + polyOfCoeffs b := by
+private theorem ofCoeffList_addCoeffs {R : Type*} [Semiring R] (a b : List R) :
+    ofCoeffList (addCoeffs a b) = ofCoeffList a + ofCoeffList b := by
   induction a generalizing b with
-  | nil => simp [polyOfCoeffs, addCoeffs]
+  | nil => simp [addCoeffs]
   | cons a as ih =>
     cases b with
-    | nil => simp [polyOfCoeffs, addCoeffs]
+    | nil => simp [addCoeffs]
     | cons b bs =>
-      simp only [addCoeffs, polyOfCoeffs, ih, C_add, mul_add]
+      simp only [addCoeffs, ofCoeffList_cons, ih, C_add, mul_add]
       ac_rfl
 
-private theorem polyOfCoeffs_smul {R : Type*} [CommSemiring R] (a : R) (b : List R) :
-    polyOfCoeffs (b.map (a * ·)) = C a * polyOfCoeffs b := by
-  induction b with
-  | nil => simp [polyOfCoeffs]
-  | cons b bs ih =>
-    simp only [List.map_cons, polyOfCoeffs, ih, C_mul, mul_add]
-    rw [mul_left_comm]
-
-private theorem polyOfCoeffs_mul {R : Type*} [CommSemiring R] (a b : List R) :
-    polyOfCoeffs (mulCoeffs a b) = polyOfCoeffs a * polyOfCoeffs b := by
+private theorem ofCoeffList_mulCoeffs {R : Type*} [CommSemiring R] (a b : List R) :
+    ofCoeffList (mulCoeffs a b) = ofCoeffList a * ofCoeffList b := by
   induction a with
-  | nil => simp [mulCoeffs, polyOfCoeffs]
+  | nil => simp [mulCoeffs]
   | cons a as ih =>
-    simp only [mulCoeffs, polyOfCoeffs_add, polyOfCoeffs_smul, polyOfCoeffs, map_zero, zero_add,
-      ih, add_mul, mul_assoc]
+    simp only [mulCoeffs, ofCoeffList_addCoeffs, ofCoeffList_map_mul, ofCoeffList_cons,
+      map_zero, zero_add, ih, add_mul, mul_assoc]
 
 private def powCoeffs {R : Type*} [Semiring R] (p : List R) : ℕ → List R
   | 0 => [1]
@@ -285,26 +251,16 @@ private theorem logMahlerMeasure_le_of_norm_eval_le {p q : ℂ[X]} (hp : p ≠ 0
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   apply intervalIntegral.integral_mono_ae_restrict (by positivity)
     p.intervalIntegrable_mahlerMeasure q.intervalIntegrable_mahlerMeasure
-  have hfinite : {t ∈ Set.Ico 0 (2 * Real.pi) | p.eval (circleMap 0 1 t) = 0}.Finite := by
-    apply Set.Finite.of_finite_image (f := circleMap 0 1)
-    · apply (Multiset.finite_toSet p.roots).subset
-      rintro _ ⟨t, ht, rfl⟩
-      exact Polynomial.mem_roots hp |>.mpr ht.2
-    · have hi : Set.InjOn (circleMap 0 1) (Set.Ico 0 (2 * Real.pi)) :=
-        injOn_circleMap_of_abs_sub_le' one_ne_zero (by simp)
-      exact hi.mono fun _ ht => ht.1
-  have hne : ∀ᵐ t ∂volume.restrict (Set.Icc 0 (2 * Real.pi)),
-      p.eval (circleMap 0 1 t) ≠ 0 := by
-    rw [ae_iff, Measure.restrict_apply' (by simp)]
-    apply Set.Finite.measure_zero _ volume
-    apply (hfinite.union (Set.finite_singleton (2 * Real.pi))).subset
-    intro t ht
-    change ¬ ¬ p.eval (circleMap 0 1 t) = 0 ∧ t ∈ Set.Icc 0 (2 * Real.pi) at ht
-    by_cases ht' : t = 2 * Real.pi
-    · exact Or.inr ht'
-    · exact Or.inl ⟨⟨ht.2.1, lt_of_le_of_ne ht.2.2 ht'⟩, not_not.mp ht.1⟩
-  filter_upwards [hne] with t ht
-  exact Real.log_le_log (norm_pos_iff.mpr ht) (h _ (by simp [circleMap]))
+  have hroots := (Multiset.finite_toSet p.roots).countable.preimage_circleMap 0 one_ne_zero
+  filter_upwards [hroots.ae_notMem _] with t ht
+  exact Real.log_le_log (norm_pos_iff.mpr fun h0 => ht ((mem_roots hp).mpr h0))
+    (h _ (by simp [circleMap]))
+
+private theorem logMahlerMeasure_pow (p : ℂ[X]) (k : ℕ) :
+    (p ^ k).logMahlerMeasure = k * p.logMahlerMeasure := by
+  rw [logMahlerMeasure_eq_log_MahlerMeasure, logMahlerMeasure_eq_log_MahlerMeasure, ← Real.log_pow]
+  congr 1
+  simpa using prod_mahlerMeasure_eq_mahlerMeasure_prod (Multiset.replicate k p)
 
 private theorem logMahlerMeasure_comp_neg_X (p : ℂ[X]) :
     (p.comp (-X)).logMahlerMeasure = p.logMahlerMeasure := by
@@ -317,128 +273,91 @@ private theorem logMahlerMeasure_comp_square (p : ℂ[X]) :
   let f : ℝ → ℝ := fun t => Real.log ‖p.eval (circleMap 0 1 t)‖
   have hf : Function.Periodic f (2 * Real.pi) := fun t =>
     congrArg (fun z => Real.log ‖p.eval z‖) (periodic_circleMap 0 1 t)
-  have hsq : ∀ t : ℝ, (circleMap 0 1 t) ^ 2 = circleMap 0 1 (2 * t) := by
-    intro t
-    simp only [circleMap, Complex.ofReal_one, one_mul, zero_add, pow_two, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  simp only [Polynomial.logMahlerMeasure_def, Real.circleAverage_def, Polynomial.eval_comp,
-    Polynomial.eval_pow, Polynomial.eval_X, hsq]
-  change (2 * Real.pi)⁻¹ • (∫ t in (0 : ℝ)..2 * Real.pi, f (2 * t)) =
-    (2 * Real.pi)⁻¹ • ∫ t in (0 : ℝ)..2 * Real.pi, f t
-  rw [intervalIntegral.integral_comp_mul_left _ (by norm_num : (2 : ℝ) ≠ 0), mul_zero]
   have he := hf.intervalIntegral_add_zsmul_eq 2 0
     (hf.intervalIntegrable₀ Real.two_pi_pos.ne' p.intervalIntegrable_mahlerMeasure)
   simp only [zero_add, zsmul_eq_mul, Int.cast_ofNat] at he
-  rw [he]
-  simp only [smul_eq_mul]
-  ring
+  simp only [logMahlerMeasure_def, Real.circleAverage_def, eval_comp, eval_pow, eval_X,
+    circleMap_zero_pow, one_pow, Nat.cast_ofNat]
+  rw [intervalIntegral.integral_comp_mul_left f two_ne_zero, mul_zero, he]
+  simp [f]
 
-private theorem polyOfCoeffs_map {R S : Type*} [Semiring R] [Semiring S]
-    (f : R →+* S) (p : List R) :
-    (polyOfCoeffs p).map f = polyOfCoeffs (p.map f) := by
-  induction p with
-  | nil => simp [polyOfCoeffs]
-  | cons a p ih => simp [polyOfCoeffs, ih]
-
-private theorem polyOfCoeffs_neg (p : List ℤ) :
-    polyOfCoeffs (p.map (- ·)) = -polyOfCoeffs p := by
-  induction p with
-  | nil => simp [polyOfCoeffs]
-  | cons a p ih =>
-    simp only [List.map_cons, polyOfCoeffs, ih, C_neg]
-    ring
-
-private theorem polyOfCoeffs_split (p : List ℤ) :
-    polyOfCoeffs p = (polyOfCoeffs (alternatingCoeffs p)).comp (X ^ 2) +
-      X * (polyOfCoeffs (alternatingCoeffs p.tail)).comp (X ^ 2) := by
+private theorem ofCoeffList_split (p : List ℤ) :
+    ofCoeffList p = (ofCoeffList (alternatingCoeffs p)).comp (X ^ 2) +
+      X * (ofCoeffList (alternatingCoeffs p.tail)).comp (X ^ 2) := by
   match p with
-  | [] => simp [alternatingCoeffs, polyOfCoeffs]
-  | [a] => simp [alternatingCoeffs, polyOfCoeffs]
+  | [] => simp [alternatingCoeffs]
+  | [a] => simp [alternatingCoeffs, ofCoeffList_cons]
   | a :: b :: p =>
-    have ih := polyOfCoeffs_split p
-    simp only [List.tail_cons, alternatingCoeffs, polyOfCoeffs, Polynomial.add_comp,
+    have ih := ofCoeffList_split p
+    simp only [List.tail_cons, alternatingCoeffs, ofCoeffList_cons, Polynomial.add_comp,
       Polynomial.C_comp, Polynomial.mul_comp, Polynomial.X_comp]
     have hb : alternatingCoeffs (b :: p) = b :: alternatingCoeffs p.tail := by
       cases p <;> rfl
     rw [ih, hb]
-    simp only [polyOfCoeffs, Polynomial.add_comp, Polynomial.C_comp, Polynomial.mul_comp,
+    simp only [ofCoeffList_cons, Polynomial.add_comp, Polynomial.C_comp, Polynomial.mul_comp,
       Polynomial.X_comp]
     ring
 
 private theorem graeffe_identity (p : List ℤ) :
-    (polyOfCoeffs (graeffeCoeffs p)).comp (X ^ 2) =
-      polyOfCoeffs p * (polyOfCoeffs p).comp (-X) := by
-  let a := polyOfCoeffs (alternatingCoeffs p)
-  let b := polyOfCoeffs (alternatingCoeffs p.tail)
-  simp only [graeffeCoeffs, polyOfCoeffs_add, polyOfCoeffs_mul, polyOfCoeffs,
-    polyOfCoeffs_neg, map_zero, zero_add]
+    (ofCoeffList (graeffeCoeffs p)).comp (X ^ 2) =
+      ofCoeffList p * (ofCoeffList p).comp (-X) := by
+  let a := ofCoeffList (alternatingCoeffs p)
+  let b := ofCoeffList (alternatingCoeffs p.tail)
+  simp only [graeffeCoeffs, ofCoeffList_addCoeffs, ofCoeffList_mulCoeffs, ofCoeffList_zero_cons,
+    ofCoeffList_map_neg]
   change (a * a + X * -(b * b)).comp (X ^ 2) = _
-  rw [polyOfCoeffs_split p]
+  rw [ofCoeffList_split p]
   simp only [Polynomial.add_comp, Polynomial.mul_comp, Polynomial.neg_comp,
     Polynomial.X_comp, Polynomial.comp_assoc, Polynomial.pow_comp, neg_sq]
   dsimp only [a, b]
   ring
 
-private theorem logMeasure_graeffe (p : List ℤ) (hp : polyOfCoeffs p ≠ 0) :
-    logMeasure (polyOfCoeffs (graeffeCoeffs p)) = 2 * logMeasure (polyOfCoeffs p) := by
+private theorem logMeasure_graeffe (p : List ℤ) (hp : ofCoeffList p ≠ 0) :
+    logMeasure (ofCoeffList (graeffeCoeffs p)) = 2 * logMeasure (ofCoeffList p) := by
   let f := Int.castRingHom ℂ
   have h := congrArg (Polynomial.map f) (graeffe_identity p)
   simp only [Polynomial.map_comp, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
     Polynomial.map_neg] at h
-  change (polyOfCoeffs (graeffeCoeffs p) |>.map f).comp (X ^ 2) =
-    (polyOfCoeffs p |>.map f) * (polyOfCoeffs p |>.map f).comp (-X) at h
-  have hnz : (polyOfCoeffs p |>.map f).comp (-X) ≠ 0 := by
-    intro hz
-    have := congrArg (fun q : ℂ[X] => q.comp (-X)) hz
-    simp only [Polynomial.comp_assoc, Polynomial.neg_comp, Polynomial.X_comp,
-      neg_neg, Polynomial.comp_X, Polynomial.zero_comp] at this
-    exact (map_int_ne_zero hp) this
+  change (ofCoeffList (graeffeCoeffs p) |>.map f).comp (X ^ 2) =
+    (ofCoeffList p |>.map f) * (ofCoeffList p |>.map f).comp (-X) at h
+  have hnz := comp_neg_X_eq_zero_iff.not.mpr (map_int_ne_zero hp)
   unfold logMeasure
   rw [← logMahlerMeasure_comp_square, h,
     logMahlerMeasure_mul_eq_add_logMahlerMeasure (mul_ne_zero (map_int_ne_zero hp) hnz),
     logMahlerMeasure_comp_neg_X, two_mul]
 
-private theorem polyOfCoeffs_graeffe_ne_zero (p : List ℤ) (hp : polyOfCoeffs p ≠ 0) :
-    polyOfCoeffs (graeffeCoeffs p) ≠ 0 := by
+private theorem ofCoeffList_graeffe_ne_zero (p : List ℤ) (hp : ofCoeffList p ≠ 0) :
+    ofCoeffList (graeffeCoeffs p) ≠ 0 := by
   intro h
   have he := graeffe_identity p
-  rw [h, Polynomial.zero_comp, eq_comm, mul_eq_zero] at he
-  rcases he with he | he
-  · exact hp he
-  · have := congrArg (fun q : ℤ[X] => q.comp (-X)) he
-    exact hp (by simpa [Polynomial.comp_assoc, Polynomial.neg_comp] using this)
+  rw [h, zero_comp, eq_comm, mul_eq_zero, comp_neg_X_eq_zero_iff, or_self] at he
+  exact hp he
 
-private theorem logMeasure_graeffe_iterate (p : List ℤ) (hp : polyOfCoeffs p ≠ 0)
+private theorem logMeasure_graeffe_iterate (p : List ℤ) (hp : ofCoeffList p ≠ 0)
     (n : ℕ) :
-    logMeasure (polyOfCoeffs (graeffeCoeffs^[n] p)) =
-      (2 : ℝ) ^ n * logMeasure (polyOfCoeffs p) := by
+    logMeasure (ofCoeffList (graeffeCoeffs^[n] p)) =
+      (2 : ℝ) ^ n * logMeasure (ofCoeffList p) := by
   induction n generalizing p with
   | zero => simp
   | succ n ih =>
-    rw [Function.iterate_succ_apply, ih _ (polyOfCoeffs_graeffe_ne_zero _ hp),
+    rw [Function.iterate_succ_apply, ih _ (ofCoeffList_graeffe_ne_zero _ hp),
       logMeasure_graeffe p hp, pow_succ, mul_assoc]
 
 private theorem coeffNorm_eval_bound (p : List ℤ) (z : ℂ) (hz : ‖z‖ = 1) :
-    ‖((polyOfCoeffs p).map (Int.castRingHom ℂ)).eval z‖ ≤ (coeffNorm p : ℝ) := by
+    ‖((ofCoeffList p).map (Int.castRingHom ℂ)).eval z‖ ≤ (coeffNorm p : ℝ) := by
   induction p with
-  | nil => simp [polyOfCoeffs, coeffNorm]
+  | nil => simp [coeffNorm]
   | cons a p ih =>
-    simp only [polyOfCoeffs, Polynomial.map_add, Polynomial.map_C, Polynomial.map_mul,
+    simp only [ofCoeffList_cons, Polynomial.map_add, Polynomial.map_C, Polynomial.map_mul,
       Polynomial.map_X, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul,
       Polynomial.eval_X, coeffNorm, List.map_cons, List.sum_cons, Nat.cast_add]
     refine (norm_add_le _ _).trans ?_
     rw [norm_mul, hz, one_mul]
-    have ha : ‖(Int.castRingHom ℂ) a‖ = (a.natAbs : ℝ) := by
-      change ‖(a : ℂ)‖ = _
-      rw [Complex.norm_intCast, ← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
-    rw [ha]
-    exact add_le_add_right ih _
+    exact add_le_add (by simp [Nat.cast_natAbs]) ih
 
-private theorem logMeasure_le_log_of_bound (p : List ℤ) (hp : polyOfCoeffs p ≠ 0)
+private theorem logMeasure_le_log_of_bound (p : List ℤ) (hp : ofCoeffList p ≠ 0)
     (c : ℝ) (hc : (coeffNorm p : ℝ) ≤ c) (hcpos : 0 < c) :
-    logMeasure (polyOfCoeffs p) ≤ Real.log c := by
+    logMeasure (ofCoeffList p) ≤ Real.log c := by
   let q : ℂ[X] := C (c : ℂ)
   calc
     _ ≤ q.logMahlerMeasure :=
@@ -446,65 +365,42 @@ private theorem logMeasure_le_log_of_bound (p : List ℤ) (hp : polyOfCoeffs p �
         simpa [q, abs_of_pos hcpos] using (coeffNorm_eval_bound p z hz).trans hc
     _ = _ := by simp [q, logMahlerMeasure_const, abs_of_pos hcpos]
 
-private theorem polyOfCoeffs_append {R : Type*} [Semiring R] (p q : List R) :
-    polyOfCoeffs (p ++ q) = polyOfCoeffs p + X ^ p.length * polyOfCoeffs q := by
-  induction p with
-  | nil => simp [polyOfCoeffs]
-  | cons a p ih =>
-    simp only [List.cons_append, List.length_cons, polyOfCoeffs, ih, mul_add, pow_succ']
-    simp only [mul_assoc, add_assoc]
+private theorem natDegree_ofCoeffList_le {R : Type*} [Semiring R] (p : List R) (n : ℕ)
+    (h : p.length ≤ n + 1) : (ofCoeffList p).natDegree ≤ n := by
+  apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
+  intro k hk
+  rw [coeff_ofCoeffList, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
+  rfl
 
-private theorem polyOfCoeffs_replicate_zero {R : Type*} [Semiring R] (n : ℕ) :
-    polyOfCoeffs (List.replicate n (0 : R)) = 0 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [List.replicate_succ, polyOfCoeffs, ih]
-
-private theorem eval_polyOfCoeffs_reverse (p : List ℤ) (z : ℂ) (hz : ‖z‖ = 1) :
-    ((polyOfCoeffs p.reverse).map (Int.castRingHom ℂ)).eval z =
-      z ^ (p.length - 1) * (starRingEnd ℂ) (((polyOfCoeffs p).map (Int.castRingHom ℂ)).eval z) := by
-  have hunit : z * (starRingEnd ℂ) z = 1 := by
-    rw [Complex.mul_conj]
-    have hnorm : Complex.normSq z = 1 := by rw [← Complex.sq_norm, hz]; norm_num
-    simp [hnorm]
-  induction p with
-  | nil => simp [polyOfCoeffs]
-  | cons a p ih =>
-    rcases p with _ | ⟨b, p⟩
-    · simp [polyOfCoeffs]
-    rw [List.reverse_cons, polyOfCoeffs_append]
-    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-      List.length_reverse, List.length_cons, Nat.add_sub_cancel, polyOfCoeffs,
-      Polynomial.map_C, Polynomial.eval_intCast, mul_zero, add_zero, map_add, map_mul,
-      Int.coe_castRingHom, map_intCast] at ih ⊢
-    rw [ih]
-    have hstep : z ^ (p.length + 1) * (starRingEnd ℂ) z = z ^ p.length := by
-      rw [pow_succ, mul_assoc, hunit, mul_one]
-    simp only [mul_add, ← mul_assoc] at *
-    rw [hstep]
-    ring
+private theorem ofCoeffList_reverseCoeffs (p : List ℤ) (n : ℕ) (h : p.length ≤ n + 1) :
+    ofCoeffList (reverseCoeffs n p) = Polynomial.reflect n (ofCoeffList p) := by
+  ext i
+  rw [coeff_ofCoeffList, coeff_reflect, coeff_ofCoeffList, reverseCoeffs]
+  rcases le_or_gt i n with hi | hi
+  · rw [revAt_le hi]; grind
+  · rw [revAt_eq_self_of_lt hi]; grind
 
 private theorem eval_reverseCoeffs (p : List ℤ) (h : p.length ≤ 113)
     (z : ℂ) (hz : ‖z‖ = 1) :
-    ((polyOfCoeffs (reverseCoeffs 112 p)).map (Int.castRingHom ℂ)).eval z =
-      z ^ 112 * (starRingEnd ℂ) (((polyOfCoeffs p).map (Int.castRingHom ℂ)).eval z) := by
-  rw [reverseCoeffs, eval_polyOfCoeffs_reverse _ z hz]
-  rw [polyOfCoeffs_append, polyOfCoeffs_replicate_zero, mul_zero, add_zero]
-  have he : (p ++ List.replicate (112 + 1 - p.length) (0 : ℤ)).length - 1 = 112 := by
-    simp only [List.length_append, List.length_replicate]
-    omega
-  rw [he]
+    ((ofCoeffList (reverseCoeffs 112 p)).map (Int.castRingHom ℂ)).eval z =
+      z ^ 112 * (starRingEnd ℂ) (((ofCoeffList p).map (Int.castRingHom ℂ)).eval z) := by
+  have hu : z * (starRingEnd ℂ) z = 1 := by simp [Complex.mul_conj', hz]
+  let : Invertible ((starRingEnd ℂ) z) := ⟨z, hu, by rw [mul_comm, hu]⟩
+  rw [ofCoeffList_reverseCoeffs p 112 h, eval_map, eval_map, hom_eval₂,
+    RingHom.ext_int ((starRingEnd ℂ).comp (Int.castRingHom ℂ)) (Int.castRingHom ℂ),
+    ← eval₂_reflect_mul_pow _ _ 112 _ (natDegree_ofCoeffList_le p 112 h), mul_left_comm,
+    ← mul_pow, hu, one_pow, mul_one]
+  rfl
 
-private noncomputable def A : ℤ[X] := polyOfCoeffs numeratorOnCircle
-private noncomputable def B : ℤ[X] := polyOfCoeffs denominatorOnCircle
-private noncomputable def R : ℤ[X] := polyOfCoeffs controlCoeffs
+private noncomputable def A : ℤ[X] := ofCoeffList numeratorOnCircle
+private noncomputable def B : ℤ[X] := ofCoeffList denominatorOnCircle
+private noncomputable def R : ℤ[X] := ofCoeffList controlCoeffs
 
 private theorem control_norm (z : ℂ) (hz : ‖z‖ = 1) :
     ‖(R.map (Int.castRingHom ℂ)).eval z‖ =
       ‖(A.map (Int.castRingHom ℂ)).eval z‖ ^ 2 + ‖(B.map (Int.castRingHom ℂ)).eval z‖ ^ 2 := by
   unfold R controlCoeffs
-  simp only [polyOfCoeffs_add, polyOfCoeffs_mul, Polynomial.map_add, Polynomial.map_mul,
+  simp only [ofCoeffList_addCoeffs, ofCoeffList_mulCoeffs, Polynomial.map_add, Polynomial.map_mul,
     Polynomial.eval_add, Polynomial.eval_mul]
   rw [eval_reverseCoeffs _ (by decide) z hz, eval_reverseCoeffs _ (by decide) z hz]
   let a := (A.map (Int.castRingHom ℂ)).eval z
@@ -517,76 +413,55 @@ private theorem control_norm (z : ℂ) (hz : ‖z‖ = 1) :
     abs_of_nonneg (add_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)),
     ← Complex.sq_norm, ← Complex.sq_norm]
 
-private theorem coeff_polyOfCoeffs {R : Type*} [Semiring R] (p : List R) (n : ℕ) :
-    (polyOfCoeffs p).coeff n = p[n]?.getD 0 := by
-  induction p generalizing n with
-  | nil => simp [polyOfCoeffs]
-  | cons a p ih =>
-    cases n with
-    | zero => simp [polyOfCoeffs]
-    | succ n => simp [polyOfCoeffs, ih, Polynomial.coeff_X_mul]
-
-private theorem natDegree_polyOfCoeffs_le {R : Type*} [Semiring R] (p : List R) (n : ℕ)
-    (h : p.length ≤ n + 1) : (polyOfCoeffs p).natDegree ≤ n := by
-  apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
-  intro k hk
-  rw [coeff_polyOfCoeffs, List.getElem?_eq_none (by omega)]
-  rfl
-
-private theorem monic_polyOfCoeffs {R : Type*} [Semiring R] [Nontrivial R]
+private theorem monic_ofCoeffList {R : Type*} [Semiring R] [Nontrivial R]
     (p : List R) (n : ℕ) (h : p.length ≤ n + 1) (hc : p[n]?.getD 0 = 1) :
-    (polyOfCoeffs p).Monic ∧ (polyOfCoeffs p).natDegree = n := by
-  have he : (polyOfCoeffs p).coeff n = 1 := (coeff_polyOfCoeffs p n).trans hc
-  have hd := le_antisymm (natDegree_polyOfCoeffs_le p n h)
+    (ofCoeffList p).Monic ∧ (ofCoeffList p).natDegree = n := by
+  have he : (ofCoeffList p).coeff n = 1 := by
+    rw [coeff_ofCoeffList, List.getD_eq_getElem?_getD, hc]
+  have hd := le_antisymm (natDegree_ofCoeffList_le p n h)
     (Polynomial.le_natDegree_of_ne_zero (he.trans_ne one_ne_zero))
   exact ⟨by rw [Polynomial.Monic, Polynomial.leadingCoeff, hd, he], hd⟩
 
 private theorem B_monic_degree : B.Monic ∧ B.natDegree = 112 :=
-  monic_polyOfCoeffs _ _ (by decide) (by decide)
+  monic_ofCoeffList _ _ (by decide) (by decide)
 
 private theorem A_degree : A.natDegree ≤ 98 :=
-  natDegree_polyOfCoeffs_le _ _ (by decide)
+  natDegree_ofCoeffList_le _ _ (by decide)
 
 private def packCoeffs (base : ℤ) : List ℤ → ℤ
   | [] => 0
   | a :: p => a + base * packCoeffs base p
 
 private theorem packCoeffs_eq_eval (base : ℤ) (p : List ℤ) :
-    packCoeffs base p = (polyOfCoeffs p).eval base := by
+    packCoeffs base p = (ofCoeffList p).eval base := by
   induction p with
-  | nil => simp [packCoeffs, polyOfCoeffs]
-  | cons a p ih => simp [packCoeffs, polyOfCoeffs, ih]
+  | nil => simp [packCoeffs]
+  | cons a p ih => simp [packCoeffs, ofCoeffList_cons, ih]
 
 private theorem quadratic_comp_eq (p q : List ℤ)
     (hp : p.length ≤ 57) (hq : q.length ≤ 113)
     (he : (List.range 113).all fun i =>
       packCoeffs i q == packCoeffs ((i : ℤ) * (1 - i)) p) :
-    polyOfCoeffs q = (polyOfCoeffs p).comp (X * (1 - X)) := by
+    ofCoeffList q = (ofCoeffList p).comp (X * (1 - X)) := by
   apply Polynomial.eq_of_degrees_lt_of_eval_index_eq (Finset.range 113)
     (v := (Nat.cast : ℕ → ℤ)) Nat.cast_injective.injOn
   · rw [Finset.card_range]
     exact Polynomial.degree_le_natDegree.trans_lt <| WithBot.coe_lt_coe.mpr <|
-      (natDegree_polyOfCoeffs_le q 112 hq).trans_lt (by decide)
+      (natDegree_ofCoeffList_le q 112 hq).trans_lt (by decide)
   · rw [Finset.card_range]
     apply Polynomial.degree_le_natDegree.trans_lt
     apply WithBot.coe_lt_coe.mpr
     rw [Polynomial.natDegree_comp]
-    have hd : (X * (1 - X) : ℤ[X]).natDegree ≤ 2 := by
-      calc
-        _ ≤ (X : ℤ[X]).natDegree + (1 - X : ℤ[X]).natDegree := Polynomial.natDegree_mul_le
-        _ = 2 := by
-          have hX : (1 - X : ℤ[X]).natDegree = 1 := by
-            simpa [reflect] using natDegree_reflect (X : ℤ[X])
-          simp [hX]
-    exact (Nat.mul_le_mul (natDegree_polyOfCoeffs_le p 56 hp) hd).trans_lt (by decide)
+    have hd : (X * (1 - X) : ℤ[X]).natDegree ≤ 2 := by compute_degree
+    exact (Nat.mul_le_mul (natDegree_ofCoeffList_le p 56 hp) hd).trans_lt (by decide)
   · intro i hi
     have h := List.all_eq_true.mp he i (List.mem_range.mpr (Finset.mem_range.mp hi))
     simpa [packCoeffs_eq_eval, Polynomial.eval_comp] using beq_iff_eq.mp h
 
-private theorem A_comp : A = (polyOfCoeffs numeratorCoeffs).comp (X * (1 - X)) :=
+private theorem A_comp : A = (ofCoeffList numeratorCoeffs).comp (X * (1 - X)) :=
   quadratic_comp_eq _ _ (by decide) (by decide) (by decide +kernel)
 
-private theorem B_comp : B = (polyOfCoeffs denominatorCoeffs).comp (X * (1 - X)) :=
+private theorem B_comp : B = (ofCoeffList denominatorCoeffs).comp (X * (1 - X)) :=
   quadratic_comp_eq _ _ (by decide) (by decide) (by decide +kernel)
 
 private def bezoutCoeffs : List (ZMod 2) :=
@@ -599,20 +474,24 @@ private def bezoutCoeffs : List (ZMod 2) :=
       (denominatorCoeffs.map (Int.castRingHom (ZMod 2))))
 
 private theorem no_common_root_base (x : AlgebraicClosure ℚ)
-    (ha : (polyOfCoeffs numeratorCoeffs).aeval x = 0)
-    (hb : (polyOfCoeffs denominatorCoeffs).aeval x = 0) : False := by
-  have hbmonic := (monic_polyOfCoeffs denominatorCoeffs 56 (by decide) (by decide)).1
+    (ha : (ofCoeffList numeratorCoeffs).aeval x = 0)
+    (hb : (ofCoeffList denominatorCoeffs).aeval x = 0) : False := by
+  have hbmonic := (monic_ofCoeffList denominatorCoeffs 56 (by decide) (by decide)).1
   have hx : IsIntegral ℤ x := ⟨_, hbmonic, hb⟩
   let f := Int.castRingHom (ZMod 2)
   have hB := map_dvd f (minpoly.isIntegrallyClosed_dvd hx hb)
   have hA := map_dvd f (minpoly.isIntegrallyClosed_dvd hx ha)
-  rw [polyOfCoeffs_map] at hA hB
-  have hsum : (minpoly ℤ x).map f ∣ polyOfCoeffs bezoutCoeffs := by
+  rw [map_ofCoeffList] at hA hB
+  have hsum : (minpoly ℤ x).map f ∣ ofCoeffList bezoutCoeffs := by
     unfold bezoutCoeffs
-    rw [polyOfCoeffs_add, polyOfCoeffs_mul, polyOfCoeffs_mul]
+    rw [ofCoeffList_addCoeffs, ofCoeffList_mulCoeffs, ofCoeffList_mulCoeffs]
     exact dvd_add (dvd_mul_of_dvd_right hA _) (dvd_mul_of_dvd_right hB _)
   have hbz : bezoutCoeffs = 1 :: List.replicate (bezoutCoeffs.length - 1) 0 := by decide +kernel
-  rw [hbz, polyOfCoeffs, polyOfCoeffs_replicate_zero, mul_zero, add_zero, C_1] at hsum
+  have hone : ofCoeffList bezoutCoeffs = 1 := by
+    rw [hbz]
+    ext (_ | i) <;> simp [coeff_one, List.getElem?_replicate]
+    split_ifs <;> rfl
+  rw [hone] at hsum
   have hd := Polynomial.natDegree_le_of_dvd hsum one_ne_zero
   rw [(minpoly.monic hx).natDegree_map, Polynomial.natDegree_one] at hd
   exact (minpoly.natDegree_pos hx).not_ge hd
@@ -642,25 +521,25 @@ private theorem R_ne_zero : R ≠ 0 := by
     simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_one, Polynomial.map_X,
       Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_X,
       sub_self, mul_zero]
-    rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_map, coeff_polyOfCoeffs]
+    rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_map, coeff_ofCoeffList]
     norm_num [show denominatorCoeffs[0]?.getD 0 = 1 by decide]
   rw [hb] at h
   simp only [Polynomial.map_zero, Polynomial.eval_zero, norm_zero, norm_one, one_pow] at h
   nlinarith [sq_nonneg ‖(A.map (Int.castRingHom ℂ)).eval 1‖]
 
-private theorem polyOfCoeffs_graeffe_iterate_ne_zero (p : List ℤ)
-    (hp : polyOfCoeffs p ≠ 0) (n : ℕ) :
-    polyOfCoeffs (graeffeCoeffs^[n] p) ≠ 0 := by
+private theorem ofCoeffList_graeffe_iterate_ne_zero (p : List ℤ)
+    (hp : ofCoeffList p ≠ 0) (n : ℕ) :
+    ofCoeffList (graeffeCoeffs^[n] p) ≠ 0 := by
   induction n generalizing p with
   | zero => simpa
-  | succ n ih => rw [Function.iterate_succ_apply]; exact ih _ (polyOfCoeffs_graeffe_ne_zero _ hp)
+  | succ n ih => rw [Function.iterate_succ_apply]; exact ih _ (ofCoeffList_graeffe_ne_zero _ hp)
 
 private theorem control_logMeasure_le
     (control_certificate : coeffNorm (graeffeCoeffs^[7] controlCoeffs) < 2 ^ 5290) :
     logMeasure R ≤ (5290 / 128 : ℝ) * Real.log 2 := by
   have hc : (coeffNorm (graeffeCoeffs^[7] controlCoeffs) : ℝ) ≤ (2 : ℝ) ^ 5290 := by
     exact_mod_cast control_certificate.le
-  have h := logMeasure_le_log_of_bound _ (polyOfCoeffs_graeffe_iterate_ne_zero _ R_ne_zero 7)
+  have h := logMeasure_le_log_of_bound _ (ofCoeffList_graeffe_iterate_ne_zero _ R_ne_zero 7)
     _ hc (by positivity)
   rw [logMeasure_graeffe_iterate _ R_ne_zero, Real.log_pow] at h
   change (2 : ℝ) ^ 7 * logMeasure R ≤ _ at h
@@ -741,9 +620,7 @@ private theorem logMeasure_witnessPoly_le (n : ℕ) :
           exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) (le_max_right _ _) _)
             (pow_le_pow_left₀ (norm_nonneg _) (le_max_left _ _) _)
     have hmax : (max a b) ^ 2 ≤ a ^ 2 + b ^ 2 := by
-      rcases le_total a b with hab | hba
-      · rw [max_eq_right hab]; exact le_add_of_nonneg_left (sq_nonneg _)
-      · rw [max_eq_left hba]; exact le_add_of_nonneg_right (sq_nonneg _)
+      rcases max_choice a b with h | h <;> simp [h, sq_nonneg]
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, norm_mul, norm_pow]
     rw [hR, show ‖(4 : ℂ)‖ = 4 by norm_num]
     calc
@@ -753,16 +630,8 @@ private theorem logMeasure_witnessPoly_le (n : ℕ) :
         norm_num
       _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hmax _) (by norm_num)
   have he := logMahlerMeasure_le_of_norm_eval_le (pow_ne_zero 2 hp) hn
-  have hpow : ∀ k : ℕ, (r ^ k).logMahlerMeasure = k * r.logMahlerMeasure := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, logMahlerMeasure_mul_eq_add_logMahlerMeasure
-        (mul_ne_zero (pow_ne_zero _ hr) hr), ih, Nat.cast_succ, add_mul, one_mul]
-  rw [pow_two, logMahlerMeasure_mul_eq_add_logMahlerMeasure (mul_ne_zero hp hp),
-    logMahlerMeasure_C_mul (by norm_num) (pow_ne_zero _ hr), hpow,
-    show ‖(4 : ℂ)‖ = (2 : ℝ) ^ 2 by norm_num, Real.log_pow, ← two_mul] at he
+  rw [logMahlerMeasure_pow, logMahlerMeasure_C_mul (by norm_num) (pow_ne_zero _ hr),
+    logMahlerMeasure_pow, show ‖(4 : ℂ)‖ = (2 : ℝ) ^ 2 by norm_num, Real.log_pow] at he
   exact he
 
 private theorem root_ratio {n : ℕ} {x : AlgebraicClosure ℚ}
