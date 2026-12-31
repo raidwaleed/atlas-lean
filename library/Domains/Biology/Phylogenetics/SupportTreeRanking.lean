@@ -410,6 +410,15 @@ private def quiet : Stmt → Bool
   | .loop _ s => quiet s
   | _ => true
 
+/-- A loop preserves an observation unchanged by its body and by writes to its counter. -/
+private theorem exec_loop_preserves {α : Type} {m x : ℕ} {w : ℕ → ℝ} {s : Stmt} (obs : St → α)
+    (body : ∀ τ, obs (exec m w s τ) = obs τ) (counter : ∀ τ v, obs (τ.sa x 0 v) = obs τ)
+    (σ : St) : obs (exec m w (.loop x s) σ) = obs σ := by
+  let step := fun τ => (exec m w s τ).sa x 0 ((exec m w s τ).a x 0 + 1)
+  have inv : obs ∘ step = obs := funext fun τ => (counter (exec m w s τ) _).trans (body τ)
+  rw [exec]
+  exact (congrFun (Function.iterate_invariant inv m) (σ.sa x 0 0)).trans (counter σ 0)
+
 private theorem exec_frame (m : ℕ) (w : ℕ → ℝ) (f : ℕ) : ∀ (s : Stmt) (σ : St), f ∉ wr s →
     (exec m w s σ).a f = σ.a f := by
   intro s
@@ -428,20 +437,8 @@ private theorem exec_frame (m : ℕ) (w : ℕ → ℝ) (f : ℕ) : ∀ (s : Stmt
   | loop x s hs =>
     intro σ h
     simp only [wr, List.mem_cons, not_or] at h
-    rw [exec]
-    have key : ∀ (k : ℕ) (τ : St), ((fun τ => (exec m w s τ).sa x 0
-        ((exec m w s τ).a x 0 + 1))^[k] τ).a f = τ.a f := by
-      intro k
-      induction k with
-      | zero => intro τ; rfl
-      | succ k ih =>
-        intro τ
-        rw [Function.iterate_succ_apply, ih]
-        funext j
-        simp [h.1, hs _ h.2]
-    rw [key]
-    funext j
-    simp [h.1]
+    exact exec_loop_preserves (fun τ => τ.a f) (fun τ => hs τ h.2)
+      (fun τ v => τ.sa_ne 0 v h.1) σ
   | _ =>
     intro σ h
     funext j
@@ -465,19 +462,7 @@ private theorem exec_frameR (m : ℕ) (w : ℕ → ℝ) (f : ℕ) : ∀ (s : Stm
   | loop x s hs =>
     intro σ h
     simp only [wrR] at h
-    rw [exec]
-    have key : ∀ (k : ℕ) (τ : St), ((fun τ => (exec m w s τ).sa x 0
-        ((exec m w s τ).a x 0 + 1))^[k] τ).r f = τ.r f := by
-      intro k
-      induction k with
-      | zero => intro τ; rfl
-      | succ k ih =>
-        intro τ
-        rw [Function.iterate_succ_apply, ih]
-        funext j
-        simp [hs _ h]
-    rw [key]
-    rfl
+    exact exec_loop_preserves (fun τ => τ.r f) (fun τ => hs τ h) (fun _ _ => rfl) σ
   | _ =>
     intro σ h
     funext j
@@ -501,18 +486,7 @@ private theorem exec_quiet (m : ℕ) (w : ℕ → ℝ) : ∀ (s : Stmt) (σ : St
   | loop x s hs =>
     intro σ h
     simp only [quiet] at h
-    rw [exec]
-    have key : ∀ (k : ℕ) (τ : St), ((fun τ => (exec m w s τ).sa x 0
-        ((exec m w s τ).a x 0 + 1))^[k] τ).o = τ.o := by
-      intro k
-      induction k with
-      | zero => intro τ; rfl
-      | succ k ih =>
-        intro τ
-        rw [Function.iterate_succ_apply, ih]
-        simp [hs _ h]
-    rw [key]
-    rfl
+    exact exec_loop_preserves St.o (fun τ => hs τ h) (fun _ _ => rfl) σ
   | _ =>
     intro σ h
     simp_all [quiet, exec]
@@ -2380,6 +2354,22 @@ private theorem Part.snoc {pr cy : ℕ → ℕ} {e : ℕ} {C : List ℕ} {u v : 
         exact hlow g hg hst
     · simp at hg
 
+/-- During a busy traversal, writing the pending arc at `o` extends the recorded order by one. -/
+private theorem TBusy.record_ord {m : ℕ} {pr cy : ℕ → ℕ} {T : List (List ℕ)}
+    {ord sta vis ord' : ℕ → ℕ} {s o u d : ℕ} (h : TBusy m pr cy T ord sta vis s o u d)
+    (hord : ∀ p, ord' p = if p = o then u else ord p) :
+    ∀ p < o + 1, T.flatten[p]? = some (ord' p) := by
+  intro p hp
+  rw [hord]
+  split_ifs with heq
+  · subst p
+    obtain ⟨D, C, _, hT, -⟩ := h.cur
+    have ho := h.ho
+    rw [hT, List.flatten_append, List.flatten_singleton, ← List.append_assoc] at ho ⊢
+    rw [List.length_append, List.length_singleton] at ho
+    rw [Nat.succ.inj ho, List.getElem?_concat_length]
+  · exact h.ord p (by omega)
+
 private theorem TBusy.next {m : ℕ} {pr cy : ℕ → ℕ} (hl : Links m pr) {T : List (List ℕ)}
     {ord sta vis : ℕ → ℕ} {s o u d v : ℕ} (h : TBusy m pr cy T ord sta vis s o u d)
     (hv : pr (2 * u + d) = v + 1) (hv' : v ∉ T.flatten) (ord' vis' : ℕ → ℕ)
@@ -2419,17 +2409,8 @@ private theorem TBusy.next {m : ℕ} {pr cy : ℕ → ℕ} (hl : Links m pr) {T 
   · intro i hi hst
     rw [hfl]; exact List.mem_append_left _ (h.scn i hi hst)
   · intro p hp
-    rw [hfl, hord, List.getElem?_append_left (by have := h.ho; omega)]
-    split_ifs with h1
-    · subst h1
-      have := h.ho
-      rw [hT] at this ⊢
-      simp only [List.flatten_append, List.flatten_singleton, ← List.append_assoc] at this ⊢
-      rw [getElem?_snoc_some]
-      refine Or.inr ⟨?_, rfl⟩
-      simp only [List.length_append, List.length_singleton] at this ⊢
-      omega
-    · exact h.ord p (by omega)
+    rw [hfl, List.getElem?_append_left (by have := h.ho; omega)]
+    exact h.record_ord hord p hp
   · intro p
     rw [hflag, h.sta]
     rcases Nat.lt_or_ge p (flags T).length with h2 | h2
@@ -2478,18 +2459,7 @@ private theorem TBusy.stop {m : ℕ} {pr cy : ℕ → ℕ} (hl : Links m pr)
   have hn := h.nodup
   rw [hT, List.flatten_append, List.flatten_singleton, List.nodup_append] at hn
   refine ⟨⟨h.hs, h.nodup, h.lt, h.ne, h.scn, ?_, h.sta, h.heads, h.hlt⟩, h.ho, ?_, ?_⟩
-  · intro p hp
-    rw [hord]
-    split_ifs with h1
-    · subst h1
-      have := h.ho
-      rw [hT] at this ⊢
-      simp only [List.flatten_append, List.flatten_singleton, ← List.append_assoc] at this ⊢
-      rw [getElem?_snoc_some]
-      refine Or.inr ⟨?_, rfl⟩
-      simp only [List.length_append, List.length_singleton] at this ⊢
-      omega
-    · exact h.ord p (by omega)
+  · exact h.record_ord hord
   · intro x
     rw [hvis, h.vis]
     by_cases h1 : x = u
@@ -3266,26 +3236,14 @@ private theorem prec_cons {val : ℕ → ℝ} {c : ℕ} (hc : 0 < val c) (x y : 
 
 private theorem lex_total {val : ℕ → ℝ} : ∀ {x y : List ℕ}, x ≠ y →
     List.Lex (loc val) x y ∨ List.Lex (loc val) y x := by
-  intro x
-  induction x with
-  | nil =>
-    intro y h
-    cases y with
-    | nil => exact absurd rfl h
-    | cons b y => exact Or.inl .nil
-  | cons a x ih =>
-    intro y h
-    cases y with
-    | nil => exact Or.inr .nil
-    | cons b y =>
-      by_cases hab : a = b
-      · subst hab
-        rcases ih (y := y) (by rintro rfl; exact h rfl) with g | g
-        · exact Or.inl (.cons g)
-        · exact Or.inr (.cons g)
-      · rcases loc_total (val := val) hab with g | g
-        · exact Or.inl (.rel g)
-        · exact Or.inr (.rel g)
+  classical
+  intro x y h
+  by_contra! hxy
+  apply h
+  refine List.lex_trichotomous ?_ hxy.2 hxy.1
+  intro a b hab hba
+  by_contra hne
+  exact (loc_total hne).elim hab hba
 
 private theorem prec_total {val : ℕ → ℝ} {x y : List ℕ} (h : x ≠ y) : prec val x y ∨ prec val y x :=
   by
@@ -3298,19 +3256,8 @@ private theorem prec_total {val : ℕ → ℝ} {x y : List ℕ} (h : x ≠ y) : 
 
 private theorem lex_trans {val : ℕ → ℝ} : ∀ {x y z : List ℕ}, List.Lex (loc val) x y →
     List.Lex (loc val) y z → List.Lex (loc val) x z := by
-  intro x y z h
-  induction h generalizing z with
-  | nil => intro h; cases h <;> exact .nil
-  | cons h ih =>
-    intro h'
-    cases h' with
-    | cons h' => exact .cons (ih h')
-    | rel h' => exact .rel h'
-  | rel h =>
-    intro h'
-    cases h' with
-    | cons h' => exact .rel h
-    | rel h' => exact .rel (loc_trans h h')
+  intro x y z hxy hyz
+  exact List.lex_trans loc_trans hxy hyz
 
 private theorem prec_trans {val : ℕ → ℝ} {x y z : List ℕ} (h : prec val x y) (h' : prec val y z) :
     prec val x z := by
@@ -5126,6 +5073,23 @@ private structure Trail (pr cy : ℕ → ℕ) (d : ℕ) (L : List ℕ) : Prop wh
   start : Startable pr cy L[0]
   turn : cy L[0] ≠ 0 → pr (2 * L[0] + d) ≤ pr (2 * L[0] + (d + 1) % 2)
 
+/-- If both partners of every marked arc below `m` exist and are marked, a nonempty list
+of arcs below `m` following alternating partners from a marked first arc is marked throughout. -/
+private theorem cycle_of_first {L : List ℕ} {d : ℕ}
+    (hK : ∀ i < m, cy i ≠ 0 → ∀ b < 2, ∃ j, pr (2 * i + b) = j + 1 ∧ cy j ≠ 0)
+    (hlt : ∀ x ∈ L, x < m) (hpos : 0 < L.length)
+    (hnext : ∀ i (h : i + 1 < L.length), pr (2 * L[i] + (d + i) % 2) = L[i + 1] + 1)
+    (h0 : cy L[0] ≠ 0) : ∀ j (h : j < L.length), cy L[j] ≠ 0 := by
+  intro j
+  induction j with
+  | zero => intro _; exact h0
+  | succ j ih =>
+    intro hj
+    obtain ⟨t, ht, ht'⟩ := hK L[j] (hlt _ (List.getElem_mem _)) (ih (by omega)) ((d + j) % 2)
+      (Nat.mod_lt _ (by omega))
+    rw [hnext j hj] at ht
+    rwa [Nat.succ.inj ht]
+
 private theorem Good.trail (hl : Links m pr)
     (hK : ∀ i < m, cy i ≠ 0 → ∀ b < 2, ∃ j, pr (2 * i + b) = j + 1 ∧ cy j ≠ 0) {L : List ℕ}
     (h : Good pr cy L) (hne : L ≠ []) (hn : L.Nodup) (hlt : ∀ x ∈ L, x < m) :
@@ -5157,17 +5121,7 @@ private theorem Good.trail (hl : Links m pr)
       have h5 := hl.symm _ (Nat.mod_lt _ (by omega)) _ _ h2
       rw [h3, h4, h1] at h5; omega
   · intro h0
-    -- all arcs of the trail lie on the cycle
-    have hall : ∀ j (h : j < L.length), cy L[j] ≠ 0 := by
-      intro j
-      induction j with
-      | zero => intro _; exact h0
-      | succ j ih =>
-        intro hj
-        obtain ⟨t, ht, ht'⟩ := hK L[j] (hlt _ (List.getElem_mem _)) (ih (by omega)) ((d + j) % 2)
-          (Nat.mod_lt _ (by omega))
-        rw [hnext j hj] at ht
-        rwa [show L[j + 1] = t by omega]
+    have hall := cycle_of_first hK hlt hpos hnext h0
     obtain ⟨z, hz, -⟩ := hK L[N] (hlt _ (List.getElem_mem _)) (hall N (by omega)) ((d + N) % 2)
       (Nat.mod_lt _ (by omega))
     obtain ⟨h3, h4⟩ := hend z hz
@@ -5393,18 +5347,8 @@ private theorem trail_min (hl : Links m pr)
       · left; rwa [show (d + (L.length - 1)) % 2 = 0 by omega, add_zero] at h2
       · right; left
         rwa [show (d + (L.length - 1)) % 2 = 1 by omega] at h2
-    · -- all arcs of the trail lie on the cycle
-      right; right
-      have hall : ∀ j (h : j < L.length), cy L[j] ≠ 0 := by
-        intro j
-        induction j with
-        | zero => intro _; exact hc
-        | succ j ih =>
-          intro hj
-          obtain ⟨t, h3, h4⟩ := hK L[j] (hlt _ (List.getElem_mem _)) (ih (by omega)) ((d + j) % 2)
-            (Nat.mod_lt _ (by omega))
-          rw [ht.next j hj] at h3
-          rwa [show L[j + 1] = t by omega]
+    · right; right
+      have hall := cycle_of_first hK hlt hpos ht.next hc
       obtain ⟨j, hj, hj'⟩ := List.getElem_of_mem hM0
       rw [← hj']; exact hall j hj
 
@@ -6116,10 +6060,9 @@ private theorem Rep.fits {S : Finset (Fin m)} : ∀ (T' D : List (List (Fin m)))
       have := ih (D ++ [M]) l (by simpa using h2) D' L E h
       simpa using this
 
-/-- The place `j` holds the arc number `j` of the concatenated trails. -/
-private theorem Setup.get (h : Setup a r w pr cy T st vld lim ord val) :
-    ∀ j < m, ∃ hj : j < T.flatten.length, ord j = (T.flatten[j]).val := by
-  intro j hj
+/-- In a valid setup, every position below `m` lies in the block of some trail. -/
+private theorem Setup.split (h : Setup a r w pr cy T st vld lim ord val) {j : ℕ} (hj : j < m) :
+    ∃ D L E, T = D ++ L :: E ∧ D.flatten.length ≤ j ∧ j < D.flatten.length + L.length := by
   have hj' : j < (T.map (List.map Fin.val)).flatten.length := by
     rw [← List.map_flatten, List.length_map, h.len]; exact hj
   obtain ⟨D', L', E', h1, h2, h3⟩ := split_at hj'
@@ -6127,6 +6070,13 @@ private theorem Setup.get (h : Setup a r w pr cy T st vld lim ord val) :
   obtain ⟨L, E, rfl, rfl, rfl⟩ := List.map_eq_cons_iff.1 h5
   rw [← List.map_flatten, List.length_map] at h2 h3
   rw [List.length_map] at h3
+  exact ⟨D, L, E, h4, h2, h3⟩
+
+/-- The place `j` holds the arc number `j` of the concatenated trails. -/
+private theorem Setup.get (h : Setup a r w pr cy T st vld lim ord val) :
+    ∀ j < m, ∃ hj : j < T.flatten.length, ord j = (T.flatten[j]).val := by
+  intro j hj
+  obtain ⟨D, L, E, h4, h2, h3⟩ := h.split hj
   have hb := (h.block D L E h4).ord (j - D.flatten.length) (by rw [List.length_map]; omega)
   rw [show D.flatten.length + (j - D.flatten.length) = j by omega, List.getElem_map] at hb
   refine ⟨by rw [h.len]; exact hj, ?_⟩
@@ -6178,13 +6128,7 @@ private theorem Setup.pos (h : Setup a r w pr cy T st vld lim ord val) (hw : ∀
   classical
   intro c hc
   have hcm : c < m := by by_contra hcon; exact hc (h.vld0 c (by omega))
-  have hj' : c < (T.map (List.map Fin.val)).flatten.length := by
-    rw [← List.map_flatten, List.length_map, h.len]; exact hcm
-  obtain ⟨D', L', E', h1, h2, h3⟩ := split_at hj'
-  obtain ⟨D, E1, h4, rfl, h5⟩ := List.map_eq_append_iff.1 h1
-  obtain ⟨L, E, rfl, rfl, rfl⟩ := List.map_eq_cons_iff.1 h5
-  rw [← List.map_flatten, List.length_map] at h2 h3
-  rw [List.length_map] at h3
+  obtain ⟨D, L, E, h4, h2, h3⟩ := h.split hcm
   have hl := h.loc D L E h4
   -- the arcs of the trail kept by `c`
   let S : Finset (Fin m) := Finset.univ.filter fun i =>
@@ -6208,15 +6152,11 @@ private theorem Setup.nonempty (h : Setup a r w pr cy T st vld lim ord val)
     ∀ p < m, st p ≠ 0 → ∃ c, p ≤ c ∧ c < nx st m (p + 1) ∧ vld c ≠ 0 := by
   intro p hp hs
   obtain ⟨S0, hS0⟩ := hB
-  have hj' : p < (T.map (List.map Fin.val)).flatten.length := by
-    rw [← List.map_flatten, List.length_map, h.len]; exact hp
-  obtain ⟨D', L', E', h1, h2, h3⟩ := split_at hj'
-  obtain ⟨D, E1, h4, rfl, h5⟩ := List.map_eq_append_iff.1 h1
-  obtain ⟨L, E, rfl, rfl, rfl⟩ := List.map_eq_cons_iff.1 h5
-  rw [← List.map_flatten, List.length_map] at h2 h3
+  obtain ⟨D, L, E, h4, h2, h3⟩ := h.split hp
   have h6 : p = D.flatten.length := by
     by_contra hcon
-    have := (h.block D L E h4).mid (p - D.flatten.length) (by omega) (by omega)
+    have := (h.block D L E h4).mid (p - D.flatten.length) (by omega)
+      (by rw [List.length_map]; omega)
     rw [show D.flatten.length + (p - D.flatten.length) = p by omega] at this
     exact hs this
   subst h6
