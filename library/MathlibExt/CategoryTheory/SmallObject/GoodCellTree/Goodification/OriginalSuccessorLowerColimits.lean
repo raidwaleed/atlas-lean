@@ -620,31 +620,6 @@ def successorComparison :
       chi r.good (liftedOriginalAttaching O M chi gamma r N)
       (liftedOriginalAttaching_factor O M chi gamma r N))
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration OriginalCellVertexLowerComparison
-open OriginalCapturedCellVertexMap CellTreeLabelAdjoin CellTreeLabelTransport
-open GoodCellExtensionOrder OriginalExtension
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (gamma : OriginalCellWellOrderEnumeration.Index (P := P))
-  (r : Prefix O M chi (before gamma))
-  (N : letI := r.ord
-    letI : Preorder (before gamma) := r.ord.toPreorder
-    LowerSetColimitData r.tree.diagram)
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).left chi]
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).right chi]
-
 theorem prefixEquiv_label (x : GoodCellExtensionOrder.Index (before gamma)) :
     (prefixEquiv gamma x).1 =
       OriginalLocalizedCellExtension.labels (Subtype.val : before gamma → P)
@@ -744,31 +719,6 @@ def successorLowerIsColimit (D : LowerSet P) (hD : D ≤ after gamma) :
   letI : Preorder (after gamma) := (successorOrder O M chi gamma r N).toPreorder
   exact OrderIsoLowerColimitTransport.isColimit (pulledIso (prefixEquiv gamma).symm) j
     T'.diagram O.diagram beta' M D hOld
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration OriginalCellVertexLowerComparison
-open OriginalCapturedCellVertexMap CellTreeLabelAdjoin CellTreeLabelTransport
-open GoodCellExtensionOrder
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (gamma : OriginalCellWellOrderEnumeration.Index (P := P))
-  (r : Prefix O M chi (before gamma))
-  (N : letI := r.ord
-    letI : Preorder (before gamma) := r.ord.toPreorder
-    LowerSetColimitData r.tree.diagram)
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).left chi]
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).right chi]
 
 omit [HasPushouts C] [IsCardinalPresentable (s (O.label (labels.symm gamma))).right chi] in
 theorem successorBelow : ∀ a b : after gamma,
@@ -928,31 +878,6 @@ def successorPrefix : Prefix O M chi (after gamma) := by
   exact prefixFromLabelComparison O M chi (after gamma) ord tree below hLabels hGood
     (successorLabelHom O M chi gamma r N) (successorComparison O M chi gamma r N)
     (successorLowerIsColimit O M chi gamma r N) (successorLiteralLabels O M chi gamma r N)
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration OriginalCellVertexLowerComparison
-open OriginalCapturedCellVertexMap CellTreeLabelAdjoin CellTreeLabelTransport
-open GoodCellExtensionOrder
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (gamma : OriginalCellWellOrderEnumeration.Index (P := P))
-  (r : Prefix O M chi (before gamma))
-  (N : letI := r.ord
-    letI : Preorder (before gamma) := r.ord.toPreorder
-    LowerSetColimitData r.tree.diagram)
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).left chi]
-  [IsCardinalPresentable (s (O.label (labels.symm gamma))).right chi]
 
 theorem successorPrefix_order :
     (successorPrefix O M chi gamma r N).ord = successorOrder O M chi gamma r N := by
