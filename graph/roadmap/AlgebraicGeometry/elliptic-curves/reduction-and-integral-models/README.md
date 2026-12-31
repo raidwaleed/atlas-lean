@@ -20,3 +20,7 @@ Mathematics Subject Classification (MSC2020): 11G07.
 - [Semistable integral Weierstrass models and conductor level](semistable-model/README.md)
 - [Fivefold congruence for the formal coordinates of three distinct chord intersections](elliptic-formal-chord-fivefold-precision.md)
 - [A sixth-root scaling changes a cuspidal model into a model with good reduction](sixth-root-good-reduction-short-model.md)
+- [Arithmetic of elliptic curves over local fields: core results](arithmetic-of-elliptic-curves-over-core-results.md)
+- [Index of the points with nonsingular reduction over a local field](index-of-points-with-nonsingular-reduction.md)
+- [Semistable reduction of elliptic curves over a complete discretely valued field](semistable-reduction-of-elliptic-curves.md)
+- [Potential good reduction and the j-invariant of an elliptic curve](potential-good-reduction-and-j-invariant.md)

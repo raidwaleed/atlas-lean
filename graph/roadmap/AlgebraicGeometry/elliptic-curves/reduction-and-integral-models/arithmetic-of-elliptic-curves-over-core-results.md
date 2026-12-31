@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Finite index of the points with nonsingular reduction: [Index of the points with nonsingular reduction over a local field](index-of-points-with-nonsingular-reduction.md)
+- Every elliptic curve acquires good or multiplicative reduction over a finite extension: [Semistable reduction of elliptic curves over a complete discretely valued field](semistable-reduction-of-elliptic-curves.md)
+- Potential good reduction exactly for integral $j$-invariant: [Potential good reduction and the j-invariant of an elliptic curve](potential-good-reduction-and-j-invariant.md)
+- Tate's $p$-adic uniformisation of curves with split multiplicative reduction: [Tate's uniformization of an elliptic curve with multiplicative reduction](tate-curve/tate-uniformization-for-multiplicative-reduction.md), over finite extensions of $\mathbb Q_\ell$
+- Ogg's formula for the conductor by the minimal discriminant and the number of components: [Kodaira–Néron classification of special fibers and Tate's algorithm](../../../NumberTheory/arithmetic-geometry/birch-and-swinnerton-dyer-conjecture/invariants-and-conjecture/kodaira-neron-reduction-classification.md), in its item 5
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Reduction exact sequence for points with nonsingular reduction and the residue-field quotients of the formal group filtration
-2. Finite index of the points with nonsingular reduction
-3. Every elliptic curve acquires good or multiplicative reduction over a finite extension
-4. Potential good reduction exactly for integral $j$-invariant
-5. Tate's $p$-adic uniformisation of curves with split multiplicative reduction
-6. Good reduction from trivial inertia action on a full Tate module away from the residue characteristic
-7. Ogg's formula for the conductor by the minimal discriminant and the number of components
+2. Good reduction from trivial inertia action on a full Tate module away from the residue characteristic
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
