@@ -23,6 +23,7 @@
 
 ## Classifying spaces and frames
 
+- [Equivariant maps are sections of the associated bundle](equivariant-maps-and-sections-of-associated-bundles.md)
 - [Extending equivariant maps from a restricted principal bundle](equivariant-map-extension.md)
 - [Classifying principal bundles by a weakly contractible total space](principal-bundle-classification.md)
 - [Unitary frames of a complex vector bundle](unitary-frames.md)
