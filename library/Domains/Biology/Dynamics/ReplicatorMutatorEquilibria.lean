@@ -383,7 +383,7 @@ theorem exists_signVariations_eq_add_two_mul_and_encard_equilibria_le (d : ℕ) 
       {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ replicatorMutatorField d q a b x = 0}.encard ≤
         (equilibriumPoly d q a b).roots.countP (0 < ·) := by
   classical
-  refine ⟨exists_signVariations_eq_roots_countP_pos_add_two_mul hP, ?_⟩
+  refine ⟨exists_signVariations_eq_roots_countP_pos_add_two_mul (equilibriumPoly d q a b), ?_⟩
   rw [(encard_equilibria d hd q a b hP).2, Nat.cast_le]
   calc ((equilibriumPoly d q a b).roots.toFinset.filter (0 < ·)).card
       = ((equilibriumPoly d q a b).roots.filter (0 < ·)).toFinset.card := by

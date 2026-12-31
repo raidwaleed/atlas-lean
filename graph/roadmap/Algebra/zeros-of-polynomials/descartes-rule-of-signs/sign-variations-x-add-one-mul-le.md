@@ -1,8 +1,9 @@
 # Multiplying by $X + 1$ does not increase the number of sign changes
 
 For a polynomial $P$
-over a linearly ordered ring, the coefficients of $(X + 1) P$ have at most as many sign changes as
-those of $P$, zero coefficients disregarded.
+over a ring with a linear order compatible with addition, the coefficients of $(X + 1) P$ have at
+most as many sign changes as those of $P$, zero coefficients disregarded. A polynomial over a
+linearly ordered ring is a special case.
 
 ## Sources
 

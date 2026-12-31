@@ -336,7 +336,8 @@ theorem main (P Q : ℚ[X]) (hP : P.Monic) (hQ : Q.Monic) (hdeg : P.natDegree = 
     psum_eq P Q hP hQ hdeg hd S hS₁ hS₂ n (h n hn)
   have key : P.map (algebraMap ℚ ℂ) = Q.map (algebraMap ℚ ℂ) :=
     Polynomial.eq_of_forall_sum_roots_pow_eq _ _ (hP.map _) (hQ.map _) (IsAlgClosed.splits _)
-      (IsAlgClosed.splits _) (by rw [hP.natDegree_map, hQ.natDegree_map, hdeg]) hps
+      (IsAlgClosed.splits _) (by rw [hP.natDegree_map, hQ.natDegree_map, hdeg])
+      fun n hn _ => hps n hn
   exact Polynomial.map_injective (algebraMap ℚ ℂ) (algebraMap ℚ ℂ).injective key
 
 end P2mResCmpQ

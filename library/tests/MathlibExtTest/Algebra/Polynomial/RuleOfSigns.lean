@@ -12,7 +12,7 @@ import MathlibExt.Algebra.Polynomial.RuleOfSigns
 
 /-! # Tests for the parity in Descartes' rule of signs and for multiplication by `X + 1`
 
-* A nonzero real polynomial with one sign change has exactly one positive root, counted with
+* A real polynomial with one sign change has exactly one positive root, counted with
   multiplicity.
 * A nonzero real polynomial whose leading and trailing coefficients have opposite signs has a
   positive root.
@@ -23,8 +23,8 @@ namespace MathlibExtTest.Algebra.Polynomial.RuleOfSigns
 
 open _root_.Polynomial
 
-example (P : ℝ[X]) (hP : P ≠ 0) (h : P.signVariations = 1) : P.roots.countP (0 < ·) = 1 := by
-  obtain ⟨m, hm⟩ := exists_signVariations_eq_roots_countP_pos_add_two_mul hP
+example (P : ℝ[X]) (h : P.signVariations = 1) : P.roots.countP (0 < ·) = 1 := by
+  obtain ⟨m, hm⟩ := exists_signVariations_eq_roots_countP_pos_add_two_mul P
   omega
 
 example (P : ℝ[X]) (hP : P ≠ 0) (h : P.leadingCoeff * P.trailingCoeff < 0) :
