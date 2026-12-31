@@ -6,7 +6,11 @@
 
 - [Petty’s projection-volume lower bound and equality](petty-projection-volume.md)
 
-- [Projection-body volume from facet vectors](projection-body-volume-from-facet-vectors.md)
+- [Two-ended fibre count for polytope brightness](two-ended-fibre-count-for-polytope-brightness.md)
+
+- [Support-function representation of the projection body](support-function-representation-of-the-projection-body.md)
+
+- [Volume of a projection body by indexed facet determinants](volume-of-a-projection-body-by-indexed-facet-determinants.md)
 
 - [Facets of the coordinate simplex](coordinate-simplex-facets.md)
 
