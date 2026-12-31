@@ -2,7 +2,8 @@
 
 The pages here give heat convolution for data of Gaussian growth, the Duhamel formula for the forced heat equation, the representation on a bounded cylinder, the whole-space maximum principle and uniqueness under a Gaussian growth bound, recovery of a planar initial measure from heat readings on two lines, and Tychonoff’s nonuniqueness example.
 
-- [Ellipsoids and diffusion tensors from late retained heat](ellipsoids-and-diffusion-tensors-from-late-retained-heat.md)
+- [Triangular spectral recovery from the late heat coefficients of an ellipsoid](triangular-spectral-recovery-from-the-late-heat-coefficients-of-an-ellipsoid.md)
+- [Sharp coefficient counts and the volume-preserving ambiguity of ellipsoid thermometry](sharp-coefficient-counts-and-the-volume-preserving-ambiguity-of-ellipsoid-thermo.md)
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
 - [Gaussian convolution factors of a finite Gaussian mixture](anisotropic-gaussian-factors-of-a-heat-mixture.md)
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
