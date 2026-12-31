@@ -56,14 +56,9 @@ variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (Module
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
   [ProjectiveComplexSource] [ProductComplexSource n X]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology (X × ProjectiveLine)) RingCat.{0}]
   [HolomorphicCoefficientSheaves.SheafCondition ProjectiveCoordinates ProjectiveLine]
   [CotangentSectionCalculus (n := 1) (M := ProjectiveLine)]
   [CotangentSheafCondition (n := 1) (M := ProjectiveLine)]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology ProjectiveLine).WEqualsLocallyBijective AddCommGrpCat.{0}]
   [CompactSheafSource ℂ (TopCat.of X)] [IndSpaceSource (TopCat.of X)]
   [CompactSheafSource ℂ (TopCat.of ProjectiveLine)] [IndSpaceSource (TopCat.of ProjectiveLine)]
   [CompactSheafSource ℂ (ProductSpace X)] [IndSpaceSource (ProductSpace X)]
@@ -210,9 +205,7 @@ local instance sourceFirstBraided : (originalInverse (xProjection X) IX).Braided
 local instance sourceGraphBraided :
     (originalInverse (realGraphInclusion (TopCat.of X) Real) Graph).Braided := Graph.braided
 
-variable [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  (Ordinary : OrdinaryBetaModuleSource (TopCat.of X) (analyticDifferentialRing n X))
+variable (Ordinary : OrdinaryBetaModuleSource (TopCat.of X) (analyticDifferentialRing n X))
   (Normalize : BetaUnitNormalizationSource (TopCat.of X) (analyticDifferentialRing n X))
   [(betaUnitModules (TopCat.of X) (analyticDifferentialRing n X) Ordinary Normalize).Additive]
   (BetaExact : ExactImageSource
@@ -224,7 +217,6 @@ variable [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
 variable [HolomorphicCoefficientSheaves.SheafCondition
     (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [CotangentSectionCalculus (n := n) (M := X)] [CotangentSheafCondition (n := n) (M := X)]
-  [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
   (Omega : OmegaTransferSource n X)
   (OmegaFirst : BimoduleMappingSource (originalInverse (xProjection X) IX)
     (betaRing (TopCat.of X) (analyticOppositeDifferentialRing n X)) (BaseDX n X))
@@ -264,7 +256,7 @@ def actualEnhancedSolRaw :
 
 open NativeKernelReconstructionModels
 
-variable [T2Space X] [(Bimod.forget (B := KY X) (KY X)).Additive]
+variable [(Bimod.forget (B := KY X) (KY X)).Additive]
   (CoefficientExact : ExactCoefficientSource (KY X) (KY X))
   (CoefficientBounded : BoundedCoefficientSource (KY X) (KY X) CoefficientExact)
   (Boundary : ProperSource ℂ (boundaryInclusion (enhancedSpace (TopCat.of X))))
@@ -325,14 +317,6 @@ def actualEnhancedSol :
           Real Graph Proper Adj Image Derivation Geometry BoundedO Ordinary Normalize BetaExact
             Representatives CoefficientExact) (fun M => SolBounded M.unop) ⋙
     enhancedSourceProjection ℂ (TopCat.of X) Boundary Projection
-
-variable [∀ U : Opens X, HasWeakSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{0}]
-  [∀ U : Opens X,
-    ((Opens.grothendieckTopology X).over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ (U : Opens X) (W : Over U), HasWeakSheafify
-    (((Opens.grothendieckTopology X).over U).over W) AddCommGrpCat.{0}]
-  [∀ (U : Opens X) (W : Over U),
-    (((Opens.grothendieckTopology X).over U).over W).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
 /-- Actual enhanced DR restricted by original D-module cohomological holonomicity. -/
 def actualHolonomicEnhancedDR :=

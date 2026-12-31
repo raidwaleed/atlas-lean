@@ -51,9 +51,6 @@ variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (Module
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
   [ProjectiveComplexSource]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
-  [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
   [CompactSheafSource ℂ (TopCat.of X)] [IndSpaceSource (TopCat.of X)]
   [DifferentialBetaSource X (analyticCoefficients n X)]
   [OppositeDifferentialBetaSource X (analyticCoefficients n X)]
@@ -113,7 +110,6 @@ def rightLocalKernel : DerivedCategory (Bimod (RY n X Real First Graph) (KY X)) 
 variable [HolomorphicCoefficientSheaves.SheafCondition
     (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [CotangentSectionCalculus (n := n) (M := X)] [CotangentSheafCondition (n := n) (M := X)]
-  [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
   (Omega : OmegaTransferSource n X)
   (OmegaFirst : BimoduleMappingSource (originalInverse (xProjection X) First)
     (betaRing (TopCat.of X) (analyticOppositeDifferentialRing n X)) (BaseDX n X))

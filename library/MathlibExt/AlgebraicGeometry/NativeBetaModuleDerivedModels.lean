@@ -37,7 +37,6 @@ open MathlibExt.CategoryTheory.NativeBimoduleScalarRestriction
 open MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
 
 variable (X : TopCat.{0})
-  [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ X] [CX : IndSpaceSource X]
   (R : TopCat.Sheaf RingCat.{0} X) [BetaRingSource X R]
   (N : OrdinaryBetaModuleSource X R)
@@ -54,9 +53,6 @@ structure BetaUnitNormalizationSource where
 def betaUnitModules (S : BetaUnitNormalizationSource X R) :
     OrdinaryModule X R ⥤ Bimod (betaRing X R) (UnitRing X) :=
   betaModules X R N ⋙ S.restriction.functor
-
-variable [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
 local instance ordinaryBetaPreadditive : Preadditive (OrdinaryModule X R) := Abelian.toPreadditive
 local instance indBetaPreadditive : Preadditive (Bimod (betaRing X R) (UnitRing X)) :=
