@@ -9,14 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.BranchwidthMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 
 /-! # Tests of branchwidth certificates and the encoded language -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BranchwidthMemNP
 
 open MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.Complexity.NPComplete Branchwidth
+open MetaMathlibExt.Complexity.NPComplete.Branchwidth
 
 -- Two adjacent edges have a decomposition with one tree edge and one shared endpoint.
 private def path : BranchwidthInstance := (3, [(0, 1), (1, 2)], 1)
@@ -24,10 +23,21 @@ private def path : BranchwidthInstance := (3, [(0, 1), (1, 2)], 1)
 private theorem path_accepted : branchwidthDec (bitEncode path) = true := by
   classical
   simp only [branchwidthDec, bitDecode_bitEncode, decide_eq_true_eq]
-  refine ⟨by simp [WellFormed, path], valid_sound (m := 2)
-    (R := [(0, [1]), (1, [0])]) (L := [((0, 1), 0), ((1, 2), 1)])
-    (C := [([0], [1]), ([1], [1])]) (by decide) (by decide) ?_⟩
-  simp [Valid, Rows, Labels, CutOK, MaximumLeafSpanningTree.ascending]
+  have h : Accept path ([(0, [1]), (1, [0])], [((0, 1), 0), ((1, 2), 1)],
+      [([0], [1]), ([1], [1])]) := by
+    simp [Accept, path, WellFormed, Valid, Rows, Labels, CutOK]
+    rfl
+  exact ⟨h.1, valid_sound h.1.1 (h.2.resolve_left (by decide))⟩
+
+-- Row keys must agree with their positions.
+example : ¬ Rows [(1, [0]), (0, [1])] := by unfold Rows; decide
+
+-- The three neighbours of the centre need not be sorted, but must be distinct.
+example : Rows [(0, [3, 1, 2]), (1, [0]), (2, [0]), (3, [0])] := by unfold Rows; decide
+example : ¬ Rows [(0, [1, 1, 1]), (1, [0])] := by simp [Rows]
+
+-- A single edge still needs both endpoints in range.
+example : ¬ Accept (2, [(0, 2)], 0) ([], [], []) := by simp [Accept, WellFormed]
 
 -- Omitting the shared endpoint fails even though the two sides separate the leaves.
 example : ¬ CutOK [(0, [1]), (1, [0])] [((0, 1), 0), ((1, 2), 1)] 1 0 1 ([0], []) := by
