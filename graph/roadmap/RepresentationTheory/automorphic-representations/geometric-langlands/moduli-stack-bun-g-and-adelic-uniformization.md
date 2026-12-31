@@ -14,7 +14,7 @@ Let $X$ be a smooth projective geometrically connected curve of genus $g \ge 0$ 
     $$\mathrm{Bun}_G(\mathbb{F}_q) \simeq G(F) \backslash G(\mathbb{A}_F) / G(\mathcal{O}_{\mathbb{A}}).$$
 
     Under Grothendieck's function-sheaf dictionary, unramified automorphic functions on $G(F) \backslash G(\mathbb{A}_F) / G(\mathcal{O}_{\mathbb{A}})$ correspond to Frobenius trace functions of $\ell$-adic complexes on $\mathrm{Bun}_G$.
-3. **Beauville–Laszlo uniformization.** For a semisimple $G$ and a single $k$-point $x \in X(k)$ with formal disc $D_x = \mathrm{Spec} \widehat{\mathcal{O}}_{X,x}$, punctured disc $D_x^\circ$, and affine Grassmannian $\mathrm{Gr}_{G, x}$, restricting to $X \setminus \{x\}$ gives the uniformization morphism $\mathrm{Gr}_{G, x} \to \mathrm{Bun}_G$ identifying $\mathrm{Bun}_G$ with $G(X \setminus \{x\}) \backslash \mathrm{Gr}_{G, x}$ (when $G$ is semisimple over an algebraically closed field of characteristic $0$, or more generally via Harder–Drinfeld–Simpson).
+3. **Beauville–Laszlo uniformization.** For a semisimple $G$ and a single $k$-point $x \in X(k)$ with formal disc $D_x = \mathrm{Spec} \widehat{\mathcal{O}}_{X,x}$, punctured disc $D_x^\circ$, and affine Grassmannian $\mathrm{Gr}_{G, x}$, gluing the bundle on $D_x$ to the trivial bundle on $X \setminus \{x\}$ using the given trivialization on $D_x^\circ$ gives the uniformization morphism $\mathrm{Gr}_{G, x} \to \mathrm{Bun}_G$ identifying $\mathrm{Bun}_G$ with $G(X \setminus \{x\}) \backslash \mathrm{Gr}_{G, x}$ (when $G$ is semisimple over an algebraically closed field of characteristic $0$, or more generally via Harder–Drinfeld–Simpson).
 
 ## Depends on
 
