@@ -70,49 +70,14 @@ private theorem hasResidual_bits {x : Rat} {em : ExtendedMantissa}
 
 private theorem hasResidual_shiftRightOne {x : Rat} {em : ExtendedMantissa}
     (h : HasResidual x em) : HasResidual (x / 2) em.shiftRightOne := by
-  have hb := hasResidual_bits h
-  obtain ⟨m, r, s⟩ := em
-  obtain ⟨hlo, hhi, hr, hs⟩ := h
-  change (m : Rat) ≤ x at hlo
-  change x < (m : Rat) + 1 at hhi
-  have hm : m % 2 = 0 ∨ m % 2 = 1 := by omega
-  rcases hm with hm | hm
-  · have hd : (m : Rat) = 2 * (m / 2 : Nat) := by
-      exact_mod_cast (show m = 2 * (m / 2) by omega)
-    refine ⟨by dsimp [ExtendedMantissa.shiftRightOne]; linarith,
-      by dsimp [ExtendedMantissa.shiftRightOne]; linarith, ?_, ?_⟩
-    · have hlt : ¬(1 : Rat) / 2 ≤ x / 2 - (m / 2 : Nat) := by linarith
-      simp only [ExtendedMantissa.shiftRightOne, hm, hlt, decide_false]
-      decide
-    · change (r || s) = decide (x / 2 - (m / 2 : Nat) ≠ 0 ∧
-        x / 2 - (m / 2 : Nat) ≠ 1 / 2)
-      rw [hb]
-      congr 1
-      apply propext
-      constructor
-      · intro hz
-        constructor <;> intro he <;> apply hz <;> linarith
-      · intro hz he
-        apply hz.1
-        linarith
-  · have hd : (m : Rat) = 2 * (m / 2 : Nat) + 1 := by
-      exact_mod_cast (show m = 2 * (m / 2) + 1 by omega)
-    refine ⟨by dsimp [ExtendedMantissa.shiftRightOne]; linarith,
-      by dsimp [ExtendedMantissa.shiftRightOne]; linarith, ?_, ?_⟩
-    · have hle : (1 : Rat) / 2 ≤ x / 2 - (m / 2 : Nat) := by linarith
-      simp only [ExtendedMantissa.shiftRightOne, hm, hle, decide_true]
-      decide
-    · change (r || s) = decide (x / 2 - (m / 2 : Nat) ≠ 0 ∧
-        x / 2 - (m / 2 : Nat) ≠ 1 / 2)
-      rw [hb]
-      congr 1
-      apply propext
-      constructor
-      · intro hz
-        constructor <;> intro he <;> apply hz <;> linarith
-      · intro hz he
-        apply hz.2
-        linarith
+  dsimp only [HasResidual, ExtendedMantissa.shiftRightOne]
+  rw [hasResidual_bits h, decide_eq_decide]
+  obtain ⟨hlo, hhi, -⟩ := h
+  -- The new residual is half the sum of the old residual and the discarded bit.
+  have hd : (em.mantissa : Rat) = 2 * (em.mantissa / 2 : Nat) + ↑(em.mantissa % 2) := by
+    exact_mod_cast (Nat.div_add_mod em.mantissa 2).symm
+  rcases Nat.mod_two_eq_zero_or_one em.mantissa with hm | hm <;>
+    simp [hm] at hd ⊢ <;> grind only
 
 private theorem hasResidual_shiftRight (m n : Nat) :
     HasResidual ((m : Rat) / 2 ^ n)
@@ -128,25 +93,12 @@ private theorem log_nat_mul_two_zpow (m : Nat) (hm : 0 < m) (e : Int) :
     Int.log 2 ((m : Rat) * 2 ^ e) = (m.log2 : Int) + e := by
   have hm' : (0 : Rat) < m := by exact_mod_cast hm
   have hp := zpow_pos (by decide : (0 : Rat) < 2) e
-  have hlo : (2 : Rat) ^ m.log2 ≤ m := by
-    exact_mod_cast (Nat.log2_eq_log_two (n := m) ▸ Nat.pow_log_le_self 2 hm.ne')
-  have hhi : (m : Rat) < 2 ^ (m.log2 + 1) := by
-    exact_mod_cast (Nat.log2_eq_log_two (n := m) ▸ Nat.lt_pow_succ_log_self (by decide : 1 < 2) m)
-  have hl : (2 : Rat) ^ ((m.log2 : Int) + e) ≤ m * 2 ^ e := by
-    rw [zpow_add₀ two_ne_zero, zpow_natCast]
-    exact mul_le_mul_of_nonneg_right hlo hp.le
-  have hu : (m : Rat) * 2 ^ e < 2 ^ ((m.log2 : Int) + e + 1) := by
-    calc (m : Rat) * 2 ^ e < 2 ^ (m.log2 + 1) * 2 ^ e := mul_lt_mul_of_pos_right hhi hp
-      _ = 2 ^ ((m.log2 : Int) + e + 1) := by
-        rw [← zpow_natCast, ← zpow_add₀ two_ne_zero]
-        congr 1
-        push_cast
-        ring
-  have hpos := mul_pos hm' hp
-  have h₁ := (Int.zpow_le_iff_le_log (by decide : 1 < 2) hpos).mp hl
-  have h₂ := (Int.lt_zpow_iff_log_lt (by decide : 1 < 2) hpos).mp hu
-  omega
-
+  apply eq_of_forall_le_iff
+  intro k
+  rw [Nat.log2_eq_log_two, ← Int.log_natCast (R := Rat), ← sub_le_iff_le_add,
+    ← Int.zpow_le_iff_le_log Nat.one_lt_two (mul_pos hm' hp),
+    ← Int.zpow_le_iff_le_log Nat.one_lt_two hm', Nat.cast_ofNat,
+    zpow_sub₀ two_ne_zero, div_le_iff₀ hp]
 
 private theorem unpackSign_packComponents {spec : Format} {s ev mv} :
     UnpackedFloat.unpackSign (UnpackedFloat.packComponents spec s ev mv) = s.toBitVec := by
@@ -166,16 +118,9 @@ private theorem toRat?_pack_normal (s : Sign) (m : Nat) (e : Int) (hm : 0 < m)
   have hlog : m.log2 = 52 := by
     rw [Nat.log2_eq_log_two]
     exact Nat.log_eq_of_pow_le_of_lt_pow hlo hhi
-  have hb : 0 < (e + 1075).toNat ∧ (e + 1075).toNat < 2047 := by omega
-  have hbmax : BitVec.ofNat 11 (e + 1023 + 52).toNat ≠ -1#11 := by
-    intro h
-    have ht := congrArg BitVec.toNat h
-    norm_num at ht
-    omega
-  have hbzero : BitVec.ofNat 11 (e + 1023 + 52).toNat ≠ 0#11 := by
-    intro h
-    have ht := congrArg BitVec.toNat h
-    norm_num at ht
+  obtain ⟨hbmax, hbzero⟩ : BitVec.ofNat 11 (e + 1023 + 52).toNat ≠ -1#11 ∧
+      BitVec.ofNat 11 (e + 1023 + 52).toNat ≠ 0#11 := by
+    norm_num [Ne, ← BitVec.toNat_inj]
     omega
   rw [toRat?_eq]
   simp only [Float.Model.unpack, Float.Model.pack, UInt64.toBitVec_ofBitVec,
@@ -247,11 +192,8 @@ private theorem toRat?_pack_subnormal (s : Sign) (m : Nat) (hm : 0 < m) (hhi : m
       exact Nat.log_lt_of_lt_pow hm.ne' hhi
     omega
   have hz : BitVec.ofNat 52 m ≠ 0#52 := by
-    intro h
-    have hh := congrArg BitVec.toNat h
-    have hmzero : m = 0 := by
-      simpa only [BitVec.toNat_ofNat, BitVec.toNat_zero, Nat.mod_eq_of_lt hhi] using hh
-    exact hm.ne' hmzero
+    simpa only [Ne, ← BitVec.toNat_inj, BitVec.toNat_ofNat, BitVec.toNat_zero,
+      Nat.mod_eq_of_lt hhi] using hm.ne'
   rw [toRat?_eq]
   norm_num [Float.Model.unpack, Float.Model.pack, UnpackedFloat.pack, UnpackedFloat.unpack,
     Format.exponentBias, Format.mantissaBits, hlog, hz, Nat.mod_eq_of_lt hhi,
