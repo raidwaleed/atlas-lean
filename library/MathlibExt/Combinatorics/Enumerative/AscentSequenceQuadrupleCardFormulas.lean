@@ -42,7 +42,7 @@ namespace MetaMathlibExt
 namespace quadrupleUSet_quadrupleVSet_card_formulas
 
 open List
-open weakAscent_wilf_class93 (contains_triple)
+open weakAscent_wilf_class93 (contains_triple pair_append triple_append)
 
 local notation "WA" => weakAscentAvoiders
   ({[0, 1, 1], [1, 0, 0], [2, 0, 1], [2, 1, 0]} : Finset (List ℕ))
@@ -72,6 +72,15 @@ private theorem mem_WA_iff {w : List ℕ} {n : ℕ} :
     w ∈ WA n ↔ w.length = n ∧ IsWeakAscentSeq w ∧ Avoid w := by
   simp only [weakAscentAvoiders, Set.mem_ofPred_eq, avoid_iff]
 
+private theorem eq_zero_cons_of_mem {w : List ℕ} {n : ℕ} (hw : w ∈ WA n) (hn : 1 ≤ n) :
+    ∃ t, w = 0 :: t := by
+  obtain ⟨hlen, hiw, -⟩ := mem_WA_iff.mp hw
+  cases w with
+  | nil => simp at hlen; omega
+  | cons x t =>
+    have := hiw.1 (by simp)
+    simp only [getElem_cons_zero] at this
+    exact ⟨t, by rw [this]⟩
 
 local notation "wasc" => wordWeakAscents
 
@@ -102,19 +111,19 @@ private theorem wasc_cons_of_le {a : ℕ} {l : List ℕ} (hl : l ≠ []) (h : a 
   simp only [head_cons] at h
   rw [wasc_cons_cons, ite_eq_left h]; omega
 
-private theorem desc_cons_of_le {a : ℕ} {l : List ℕ} (hl : l ≠ []) (h : a ≤ l.head hl) :
-    desc (a :: l) = desc l := by
-  obtain ⟨b, t, rfl⟩ := List.exists_cons_of_ne_nil hl
-  simp only [head_cons] at h
-  rw [desc_cons_cons, ite_eq_right (by omega)]; omega
+/-- Two words of the same length with the same number of weak ascents have the same number of
+descents. -/
+private theorem desc_congr {l l' : List ℕ} (h : wasc l = wasc l') (hl : l.length = l'.length) :
+    desc l = desc l' := by
+  have := wasc_add_desc l
+  have := wasc_add_desc l'
+  omega
 
 private theorem wasc_zero_cons {l : List ℕ} (hl : l ≠ []) : wasc (0 :: l) = wasc l + 1 :=
   wasc_cons_of_le hl (Nat.zero_le _)
 
 private theorem desc_zero_cons (l : List ℕ) : desc (0 :: l) = desc l := by
-  cases l with
-  | nil => rfl
-  | cons b t => exact desc_cons_of_le (by simp) (Nat.zero_le _)
+  cases l <;> simp [desc]
 
 private theorem wasc_append_pair : ∀ (l : List ℕ) (y x : ℕ),
     wasc (l ++ [y, x]) = wasc (l ++ [y]) + if y ≤ x then 1 else 0
@@ -126,64 +135,28 @@ private theorem wasc_append_pair : ∀ (l : List ℕ) (y x : ℕ),
     rw [wasc_cons_cons, wasc_cons_cons, ih]
     omega
 
-private theorem desc_append_pair : ∀ (l : List ℕ) (y x : ℕ),
-    desc (l ++ [y, x]) = desc (l ++ [y]) + if x < y then 1 else 0
-  | [], y, x => by simp [desc]
-  | [a], y, x => by simp [desc]
-  | a :: b :: t, y, x => by
-    have ih := desc_append_pair (b :: t) y x
-    simp only [cons_append] at ih ⊢
-    rw [desc_cons_cons, desc_cons_cons, ih]
-    omega
-
-/-- `f` preserves the order between any two entries of `l`. -/
-private def OrdOn (f : ℕ → ℕ) (l : List ℕ) : Prop := ∀ a ∈ l, ∀ b ∈ l, (f a ≤ f b ↔ a ≤ b)
-
-private theorem OrdOn.mono {f : ℕ → ℕ} {l l' : List ℕ} (h : OrdOn f l) (hs : l' ⊆ l) :
-    OrdOn f l' := fun a ha b hb => h a (hs ha) b (hs hb)
-
-private theorem OrdOn.lt_iff {f : ℕ → ℕ} {l : List ℕ} (h : OrdOn f l) {a b : ℕ} (ha : a ∈ l)
-    (hb : b ∈ l) : f a < f b ↔ a < b := by
-  rw [← not_le, ← not_le, h b hb a ha]
-
-private theorem OrdOn.eq_iff {f : ℕ → ℕ} {l : List ℕ} (h : OrdOn f l) {a b : ℕ} (ha : a ∈ l)
-    (hb : b ∈ l) : f a = f b ↔ a = b := by
-  rw [le_antisymm_iff, le_antisymm_iff, h a ha b hb, h b hb a ha]
-
-private theorem ordOn_of_strictMono {f : ℕ → ℕ} (hf : StrictMono f) (l : List ℕ) :
-    OrdOn f l :=
-  fun _ _ _ _ => hf.le_iff_le
-
-private theorem wasc_map {f : ℕ → ℕ} : ∀ {l : List ℕ}, OrdOn f l → wasc (l.map f) = wasc l
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: t, h => by
-    have ih := wasc_map (l := b :: t) (h.mono (List.subset_cons_self _ _))
+private theorem wasc_map {f : ℕ → ℕ} (hf : StrictMono f) :
+    ∀ l : List ℕ, wasc (l.map f) = wasc l
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: t => by
+    have ih := wasc_map hf (b :: t)
     simp only [map_cons] at ih ⊢
     rw [wasc_cons_cons, wasc_cons_cons, ih]
-    simp only [h a (by simp) b (by simp)]
+    simp only [hf.le_iff_le]
 
-private theorem desc_map {f : ℕ → ℕ} : ∀ {l : List ℕ}, OrdOn f l → desc (l.map f) = desc l
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: t, h => by
-    have ih := desc_map (l := b :: t) (h.mono (List.subset_cons_self _ _))
-    simp only [map_cons] at ih ⊢
-    rw [desc_cons_cons, desc_cons_cons, ih]
-    simp only [h.lt_iff (by simp : b ∈ a :: b :: t) (by simp : a ∈ a :: b :: t)]
+private theorem desc_map {f : ℕ → ℕ} (hf : StrictMono f) (l : List ℕ) :
+    desc (l.map f) = desc l :=
+  desc_congr (wasc_map hf l) (by simp)
 
-private theorem bad_map {f : ℕ → ℕ} {l : List ℕ} (h : OrdOn f l) {a b c : ℕ} (ha : a ∈ l)
-    (hb : b ∈ l) (hc : c ∈ l) : Bad (f a) (f b) (f c) ↔ Bad a b c := by
-  unfold Bad
-  rw [h.lt_iff ha hb, h.eq_iff hb hc, h.lt_iff hb ha, h.lt_iff hc ha]
-
-private theorem avoid_map {f : ℕ → ℕ} {l : List ℕ} (h : OrdOn f l) :
+private theorem avoid_map {f : ℕ → ℕ} (hf : StrictMono f) {l : List ℕ} :
     Avoid (l.map f) ↔ Avoid l := by
+  have hb (a b c : ℕ) : Bad (f a) (f b) (f c) ↔ Bad a b c := by
+    simp only [Bad, hf.lt_iff_lt, hf.injective.eq_iff]
   constructor
   · intro hav a b c hs hbad
     have hs' : [f a, f b, f c] <+ l.map f := by simpa using hs.map f
-    exact hav hs' ((bad_map h (hs.subset (by simp)) (hs.subset (by simp))
-      (hs.subset (by simp))).mpr hbad)
+    exact hav hs' ((hb a b c).mpr hbad)
   · intro hav a' b' c' hs hbad
     obtain ⟨l', hl', he⟩ := List.sublist_map_iff.mp hs
     obtain ⟨a, b, c, rfl⟩ : ∃ a b c, l' = [a, b, c] := by
@@ -191,8 +164,7 @@ private theorem avoid_map {f : ℕ → ℕ} {l : List ℕ} (h : OrdOn f l) :
       exact List.length_eq_three.mp this
     simp only [map_cons, map_nil, cons.injEq, and_true] at he
     obtain ⟨rfl, rfl, rfl⟩ := he
-    exact hav hl' ((bad_map h (hl'.subset (by simp)) (hl'.subset (by simp))
-      (hl'.subset (by simp))).mp hbad)
+    exact hav hl' ((hb a b c).mp hbad)
 
 private theorem Avoid.sublist {u w : List ℕ} (h : Avoid w) (hs : u <+ w) : Avoid u :=
   fun _ _ _ ht => h (ht.trans hs)
@@ -255,36 +227,17 @@ private theorem sublist_zero_cons_of_replicate {m : ℕ} (hm : 1 ≤ m) (r : Lis
 
 private theorem avoid_replicate_zero {m : ℕ} (hm : 1 ≤ m) (r : List ℕ) :
     Avoid (replicate m 0 ++ r) ↔ Avoid (0 :: r) := by
-  refine ⟨fun h => h.sublist (sublist_zero_cons_of_replicate hm r), fun h => ?_⟩
-  intro a b c hs hbad
-  obtain ⟨l₁, l₂, he, h₁, h₂⟩ := List.sublist_append_iff.mp hs
-  have hz : ∀ x ∈ l₁, x = 0 := fun x hx => List.eq_of_mem_replicate (h₁.subset hx)
-  match l₁, he, hz with
-  | [], he, _ =>
-    simp only [nil_append] at he
-    subst he
-    exact h (h₂.cons 0) hbad
-  | [x], he, hz =>
-    simp only [singleton_append, cons.injEq] at he
-    obtain ⟨rfl, rfl⟩ := he
-    have ha : a = 0 := hz a (by simp)
-    subst ha
-    exact h (h₂.cons_cons 0) hbad
-  | [x, y], he, hz =>
-    simp only [cons_append, cons.injEq] at he
-    obtain ⟨rfl, rfl, -⟩ := he
-    have ha : a = 0 := hz a (by simp)
-    have hb : b = 0 := hz b (by simp)
-    subst ha hb
+  refine ⟨fun h => h.sublist (sublist_zero_cons_of_replicate hm r), fun h a b c hs hbad => ?_⟩
+  have hz {x : ℕ} (hx : x ∈ replicate m 0) : x = 0 := List.eq_of_mem_replicate hx
+  have h00 (hab : [a, b] <+ replicate m 0) : False := by
+    rw [hz (hab.subset (by simp) : a ∈ _), hz (hab.subset (by simp) : b ∈ _)] at hbad
     simp [Bad] at hbad
-  | [x, y, z], he, hz =>
-    simp only [cons_append, nil_append, cons.injEq] at he
-    obtain ⟨rfl, rfl, rfl, -⟩ := he
-    have ha : a = 0 := hz a (by simp)
-    have hb : b = 0 := hz b (by simp)
-    subst ha hb
-    simp [Bad] at hbad
-  | _ :: _ :: _ :: _ :: _, he, _ => simp at he
+  rcases (triple_append a b c _ r).mp hs with h' | ⟨h', -⟩ | ⟨ha, h'⟩ | h'
+  · exact h00 ((List.sublist_append_left [a, b] [c]).trans h')
+  · exact h00 h'
+  · rw [hz ha] at hbad
+    exact h (h'.cons_cons 0) hbad
+  · exact h (h'.cons 0) hbad
 
 /-- Membership in `W` of a word with `m ≥ 1` leading zeros. -/
 private theorem replicate_append_mem_iff {m : ℕ} (hm : 1 ≤ m) (r : List ℕ) :
@@ -295,31 +248,6 @@ private theorem replicate_append_mem_iff {m : ℕ} (hm : 1 ≤ m) (r : List ℕ)
     boundR_replicate_zero, Nat.add_comm 1 m]
   have hlen : (0 :: (replicate m 0 ++ r)).length = m + 1 + r.length := by simp; omega
   simp only [hlen, true_and]
-
-private theorem pair_sublist_cons_iff {x b c : ℕ} {L : List ℕ} :
-    [b, c] <+ x :: L ↔ [b, c] <+ L ∨ (b = x ∧ c ∈ L) := by
-  rw [List.sublist_cons_iff]
-  constructor
-  · rintro (h | ⟨r, he, hr⟩)
-    · exact Or.inl h
-    · simp only [cons.injEq] at he
-      obtain ⟨rfl, rfl⟩ := he
-      exact Or.inr ⟨rfl, List.singleton_sublist.mp hr⟩
-  · rintro (h | ⟨rfl, hc⟩)
-    · exact Or.inl h
-    · exact Or.inr ⟨[c], rfl, List.singleton_sublist.mpr hc⟩
-
-private theorem avoid_cons_iff (x : ℕ) (L : List ℕ) :
-    Avoid (x :: L) ↔ Avoid L ∧ ∀ ⦃b c : ℕ⦄, [b, c] <+ L → ¬ Bad x b c := by
-  constructor
-  · intro h
-    exact ⟨h.sublist (List.sublist_cons_self x L), fun b c hs => h (hs.cons_cons x)⟩
-  · rintro ⟨hL, hx⟩ a b c hs
-    rcases List.sublist_cons_iff.mp hs with h | ⟨r, he, hr⟩
-    · exact hL h
-    · simp only [cons.injEq] at he
-      obtain ⟨rfl, rfl⟩ := he
-      exact hx hr
 
 /-- In a word of `W` that starts with zeros followed by a positive entry, all entries after the
 zeros are distinct. -/
@@ -341,57 +269,66 @@ private theorem nodup_of_avoid {r : List ℕ} (hav : Avoid (0 :: r))
     exact hav ((ht.cons_cons h).cons 0) (Or.inr ⟨by omega, by omega⟩)
   · exact hav (hy.cons_cons 0) (Or.inl ⟨hpos, rfl⟩)
 
-/-- Bad triples with a first entry `0` are exactly repeated positive entries. -/
-private theorem bad_zero_iff (b c : ℕ) : Bad 0 b c ↔ 0 < b ∧ b = c := by
-  simp [Bad]
+/-- Putting an entry `a ≤ 1` before a word that avoids the patterns and has distinct entries
+gives a word that avoids the patterns. -/
+private theorem avoid_cons_of_nodup {a : ℕ} {L : List ℕ} (ha : a ≤ 1) (hL : Avoid L)
+    (hn : L.Nodup) : Avoid (a :: L) := by
+  intro x b c hs hbad
+  rcases List.sublist_cons_iff.mp hs with h | ⟨r, he, hr⟩
+  · exact hL h hbad
+  · simp only [cons.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    obtain rfl : b = c := by unfold Bad at hbad; omega
+    exact List.nodup_iff_sublist.mp hn b hr
 
-private theorem avoid_zero_cons_of_nodup {L : List ℕ} (hL : Avoid L) (hn : L.Nodup) :
-    Avoid (0 :: L) := by
-  rw [avoid_cons_iff]
-  refine ⟨hL, fun b c hs hbad => ?_⟩
-  rw [bad_zero_iff] at hbad
-  obtain ⟨-, rfl⟩ := hbad
-  exact List.nodup_iff_sublist.mp hn b hs
-
-/-- Transfer of the weak ascent bound along a map preserving the order of the entries. -/
-private theorem boundR_map {f : ℕ → ℕ} {b b' : ℕ} :
-    ∀ {L : List ℕ} {p p' c : ℕ}, OrdOn f L →
-      (∀ h : L ≠ [], (p ≤ L.head h ↔ p' ≤ f (L.head h))) →
-      (∀ x ∈ L, ∀ c, x ≤ b + c → f x ≤ b' + c) →
-      BoundR (b + c) p L → BoundR (b' + c) p' (L.map f)
-  | [], _, _, _, _, _, _, _ => trivial
-  | x :: t, p, p', c, hord, hhead, hbd, ⟨hx, ht⟩ => by
-    have hpx : (p ≤ x ↔ p' ≤ f x) := hhead (by simp)
-    refine ⟨hbd x (by simp) c hx, ?_⟩
-    have key : (if p' ≤ f x then 1 else 0) = (if p ≤ x then 1 else 0) := by
-      simp only [hpx]
-    rw [key, Nat.add_assoc]
-    rw [Nat.add_assoc] at ht
-    refine boundR_map (hord.mono (List.subset_cons_self _ _)) ?_
-      (fun y hy => hbd y (List.mem_cons_of_mem _ hy)) ht
-    intro h
-    exact (hord x (by simp) _ (List.mem_cons_of_mem _ (List.head_mem h))).symm
+/-- For a word `r` that does not start with `0`, the word `0 :: r` avoids the patterns exactly
+when `r` avoids them and has distinct entries. -/
+private theorem avoid_zero_cons_iff {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0) :
+    Avoid (0 :: r) ↔ Avoid r ∧ r.Nodup :=
+  ⟨fun h => ⟨h.sublist (List.sublist_cons_self 0 r), nodup_of_avoid h hh⟩,
+    fun h => avoid_cons_of_nodup (Nat.zero_le 1) h.1 h.2⟩
 
 private def inc (u : ℕ) : ℕ := if u = 0 then 0 else u + 1
 
-private theorem inc_strictMono : StrictMono inc := by
+private theorem inc_le_iff (x b : ℕ) : inc x ≤ b + 1 ↔ x ≤ b := by
+  unfold inc; split_ifs <;> omega
+
+/-- A map `f` with `f x ≤ b + 1 ↔ x ≤ b` for all `x` and `b`, such as `inc` or the successor map,
+is strictly increasing. -/
+private theorem strictMono_of_le_iff {f : ℕ → ℕ} (hf : ∀ x b, f x ≤ b + 1 ↔ x ≤ b) :
+    StrictMono f := by
   intro a b hab
-  unfold inc
-  split_ifs <;> omega
-
-private theorem ordOn_pred_of_not_one {l : List ℕ} (h : 1 ∉ l) : OrdOn (· - 1) l := by
-  intro a ha b hb
-  have : a ≠ 1 := fun e => h (e ▸ ha)
-  have : b ≠ 1 := fun e => h (e ▸ hb)
-  simp only
+  have h1 := (hf a (b - 1)).mpr (by omega)
+  have h2 := mt (hf b (b - 1)).mp (by omega)
   omega
 
-private theorem ordOn_pred_of_pos {l : List ℕ} (h : ∀ x ∈ l, 0 < x) : OrdOn (· - 1) l := by
-  intro a ha b hb
-  have := h a ha
-  have := h b hb
-  simp only
-  omega
+private theorem inc_strictMono : StrictMono inc := strictMono_of_le_iff inc_le_iff
+
+/-- Let `f` satisfy `f x ≤ b + 1 ↔ x ≤ b` for all `x` and `b`, and suppose that, if `r` is
+nonempty, `p'` is at most the first entry of `r.map f` exactly when `p` is at most the first entry
+of `r`. Then `r.map f`, read after `p'`, satisfies the weak ascent bound `b + 1` exactly when `r`,
+read after `p`, satisfies the bound `b`. -/
+private theorem boundR_map {f : ℕ → ℕ} (hf : ∀ x b, f x ≤ b + 1 ↔ x ≤ b) :
+    ∀ {r : List ℕ} {b p p' : ℕ}, (∀ h : r ≠ [], (p' ≤ f (r.head h) ↔ p ≤ r.head h)) →
+      (BoundR (b + 1) p' (r.map f) ↔ BoundR b p r)
+  | [], _, _, _, _ => Iff.rfl
+  | x :: t, b, p, p', h => by
+    have hx : p' ≤ f x ↔ p ≤ x := h (by simp)
+    rw [map_cons, BoundR, BoundR, hf, Nat.add_right_comm,
+      boundR_map hf (fun _ => (strictMono_of_le_iff hf).le_iff_le)]
+    simp only [hx]
+
+/-- Let `f` satisfy `f x ≤ b + 1 ↔ x ≤ b` for all `x` and `b`, let `r` not start with `0`, and let
+`p` be at most the first entry of `r.map f` if `r` is nonempty. Then `r.map f`, read after `p`,
+satisfies the weak ascent bound `m + 1`, avoids the patterns and has distinct entries exactly when
+`r`, read after `0`, satisfies the bound `m` and `0 :: r` avoids the patterns. -/
+private theorem boundR_avoid_map {f : ℕ → ℕ} (hf : ∀ x b, f x ≤ b + 1 ↔ x ≤ b) {m p : ℕ}
+    {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0) (hp : ∀ h : r ≠ [], p ≤ f (r.head h)) :
+    (BoundR (m + 1) p (r.map f) ∧ Avoid (r.map f) ∧ (r.map f).Nodup) ↔
+      BoundR m 0 r ∧ Avoid (0 :: r) := by
+  have hs := strictMono_of_le_iff hf
+  rw [boundR_map hf (p := 0) (fun h => by simp [hp h]), avoid_map hs,
+    List.nodup_map_iff hs.injective, avoid_zero_cons_iff hh]
 
 private theorem finite_bounded_lists (n B : ℕ) :
     {l : List ℕ | l.length ≤ n ∧ ∀ x ∈ l, x ≤ B}.Finite := by
@@ -401,50 +338,11 @@ private theorem finite_bounded_lists (n B : ℕ) :
   · simpa using hl
   · simp [List.map_pmap]
 
-private theorem bad_one_imp {b c : ℕ} (h : Bad 1 b c) : b = c := by
-  unfold Bad at h
-  omega
-
-private theorem avoid_zero_one_cons {L : List ℕ} (hL : Avoid L) (hn : L.Nodup) (h1 : 1 ∉ L) :
-    Avoid (0 :: 1 :: L) := by
-  rw [avoid_cons_iff, avoid_cons_iff]
-  refine ⟨⟨hL, fun b c hs hbad => ?_⟩, fun b c hs hbad => ?_⟩
-  · obtain rfl := bad_one_imp hbad
-    exact List.nodup_iff_sublist.mp hn b hs
-  · rw [bad_zero_iff] at hbad
-    obtain ⟨-, rfl⟩ := hbad
-    rcases pair_sublist_cons_iff.mp hs with h | ⟨rfl, hb⟩
-    · exact List.nodup_iff_sublist.mp hn b h
-    · exact h1 hb
-
-private theorem avoid_zero_one_zero_cons {L : List ℕ} (hL : Avoid L) (hn : L.Nodup)
-    (h2 : ∀ x ∈ L, 2 ≤ x) : Avoid (0 :: 1 :: 0 :: L) := by
-  have h0 : Avoid (0 :: L) := avoid_zero_cons_of_nodup hL hn
-  rw [avoid_cons_iff, avoid_cons_iff]
-  refine ⟨⟨h0, fun b c hs hbad => ?_⟩, fun b c hs hbad => ?_⟩
-  · obtain rfl := bad_one_imp hbad
-    rcases pair_sublist_cons_iff.mp hs with h | ⟨rfl, hb⟩
-    · exact List.nodup_iff_sublist.mp hn b h
-    · exact absurd (h2 0 hb) (by omega)
-  · rw [bad_zero_iff] at hbad
-    obtain ⟨hpos, rfl⟩ := hbad
-    rcases pair_sublist_cons_iff.mp hs with h | ⟨rfl, hb⟩
-    · rcases pair_sublist_cons_iff.mp h with h' | ⟨rfl, -⟩
-      · exact List.nodup_iff_sublist.mp hn b h'
-      · exact absurd hpos (by omega)
-    · rcases List.mem_cons.mp hb with h' | h'
-      · exact absurd h' (by omega)
-      · exact absurd (h2 1 h') (by omega)
-
-private theorem wasc_zero_cons_map {f : ℕ → ℕ} {r : List ℕ} (h : OrdOn f r) :
+private theorem wasc_zero_cons_map {f : ℕ → ℕ} (hf : StrictMono f) (r : List ℕ) :
     wasc (0 :: r.map f) = wasc (0 :: r) := by
   rcases eq_or_ne r [] with rfl | hr
   · rfl
-  · rw [wasc_zero_cons (by simpa using hr), wasc_zero_cons hr, wasc_map h]
-
-private theorem desc_zero_cons_map {f : ℕ → ℕ} {r : List ℕ} (h : OrdOn f r) :
-    desc (0 :: r.map f) = desc r := by
-  rw [desc_zero_cons, desc_map h]
+  · rw [wasc_zero_cons (by simpa using hr), wasc_zero_cons hr, wasc_map hf]
 
 /-- Canonical description of a word of `W`: `m ≥ 1` zeros followed by `r`, which does not
 start with `0`. -/
@@ -465,207 +363,123 @@ private def opC (q : ℕ × List ℕ) : ℕ × List ℕ := (q.1 + 1, q.2.map (·
 /-- The value `1` is the first positive entry and the first descent top, followed by `0`. -/
 private def opD (q : ℕ × List ℕ) : ℕ × List ℕ := (q.1, 1 :: 0 :: q.2.map (· + 1))
 
-private theorem Good.nodup {m : ℕ} {r : List ℕ} (h : Good m r) : r.Nodup :=
-  nodup_of_avoid h.2.2.2 h.2.1
-
-private theorem Good.avoid {m : ℕ} {r : List ℕ} (h : Good m r) : Avoid r :=
-  h.2.2.2.sublist (List.sublist_cons_self 0 r)
-
-private theorem inc_le (x : ℕ) : inc x ≤ x + 1 := by unfold inc; split_ifs <;> omega
-
 private theorem inc_eq_zero_iff (x : ℕ) : inc x = 0 ↔ x = 0 := by
   unfold inc; split_ifs with h <;> simp [h]
 
 private theorem inc_ne_one (x : ℕ) : inc x ≠ 1 := by unfold inc; split_ifs <;> omega
 
-private theorem good_opA {m : ℕ} {r : List ℕ} (h : Good m r) : Good (m + 1) (r.map inc) := by
-  obtain ⟨hm, hh, hb, hav⟩ := h
-  refine ⟨by omega, fun hne => ?_, ?_, ?_⟩
-  · rw [List.head_map, Ne, inc_eq_zero_iff]
-    exact hh _
-  · have := boundR_map (f := inc) (b := m) (b' := m + 1) (p := 0) (p' := 0) (c := 0)
-      (ordOn_of_strictMono inc_strictMono r) (fun _ => by simp)
-      (fun x _ c hx => by have := inc_le x; omega) (by simpa using hb)
-    simpa using this
-  · have e : (0 :: r).map inc = 0 :: r.map inc := by simp [inc]
-    rw [← e, avoid_map (ordOn_of_strictMono inc_strictMono _)]
-    exact hav
-
-private theorem good_opB {m : ℕ} {r : List ℕ} (h : Good m r) : Good m (1 :: r.map inc) := by
-  have hn := h.nodup
-  have hr := h.avoid
-  obtain ⟨hm, hh, hb, hav⟩ := h
-  refine ⟨hm, fun _ => by simp, ⟨hm, ?_⟩, ?_⟩
-  · have := boundR_map (f := inc) (b := m) (b' := m + 1) (p := 0) (p' := 1) (c := 0)
-      (ordOn_of_strictMono inc_strictMono r)
-      (fun hne => by
-        have := hh hne
-        simp only [zero_le, true_iff]
-        unfold inc; split_ifs <;> omega)
-      (fun x _ c hx => by have := inc_le x; omega) (by simpa using hb)
-    simpa using this
-  · refine avoid_zero_one_cons ((avoid_map (ordOn_of_strictMono inc_strictMono r)).mpr hr)
-      (hn.map inc_strictMono.injective) ?_
-    simp only [List.mem_map, not_exists, not_and]
-    exact fun x _ => inc_ne_one x
-
-private theorem good_opC {m : ℕ} {r : List ℕ} (h : Good m r) :
-    Good (m + 1) (r.map (· + 1)) := by
-  have hn := h.nodup
-  have hr := h.avoid
-  obtain ⟨hm, hh, hb, hav⟩ := h
-  refine ⟨by omega, fun hne => by simp, ?_, ?_⟩
-  · have := boundR_map (f := (· + 1)) (b := m) (b' := m + 1) (p := 0) (p' := 0) (c := 0)
-      (ordOn_of_strictMono (fun _ _ h => Nat.succ_lt_succ h) r) (fun _ => by simp)
-      (fun x _ c hx => by omega) (by simpa using hb)
-    simpa using this
-  · exact avoid_zero_cons_of_nodup
-      ((avoid_map (ordOn_of_strictMono (fun _ _ h => Nat.succ_lt_succ h) r)).mpr hr)
-      (hn.map (fun _ _ h => Nat.succ_injective h))
-
-private theorem good_opD {m : ℕ} {r : List ℕ} (h : Good m r) (h0 : 0 ∉ r) :
-    Good m (1 :: 0 :: r.map (· + 1)) := by
-  have hn := h.nodup
-  have hr := h.avoid
-  obtain ⟨hm, hh, hb, hav⟩ := h
-  refine ⟨hm, fun _ => by simp, ⟨hm, by omega, ?_⟩, ?_⟩
-  · have := boundR_map (f := (· + 1)) (b := m) (b' := m + 1) (p := 0) (p' := 0) (c := 0)
-      (ordOn_of_strictMono (fun _ _ h => Nat.succ_lt_succ h) r) (fun _ => by simp)
-      (fun x _ c hx => by omega) (by simpa using hb)
-    simpa using this
-  · refine avoid_zero_one_zero_cons
-      ((avoid_map (ordOn_of_strictMono (fun _ _ h => Nat.succ_lt_succ h) r)).mpr hr)
-      (hn.map (fun _ _ h => Nat.succ_injective h)) ?_
-    simp only [List.mem_map, forall_exists_index, and_imp]
-    rintro _ x hx rfl
-    have : x ≠ 0 := fun e => h0 (e ▸ hx)
-    omega
-
-private theorem ordOn_succ (l : List ℕ) : OrdOn (· + 1) l :=
-  ordOn_of_strictMono (fun _ _ h => Nat.succ_lt_succ h) l
-
-private theorem ordOn_inc (l : List ℕ) : OrdOn inc l := ordOn_of_strictMono inc_strictMono l
-
 private theorem wasc_one_cons_map_inc {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0) :
     wasc (1 :: r.map inc) = wasc (0 :: r) := by
-  rcases eq_or_ne r [] with rfl | hr
-  · rfl
-  · have h1 : 1 ≤ (r.map inc).head (by simpa using hr) := by
-      rw [List.head_map]
-      have := hh hr
-      unfold inc; split_ifs <;> omega
-    rw [wasc_cons_of_le _ h1, wasc_map (ordOn_inc r), wasc_zero_cons hr]
-
-private theorem desc_one_cons_map_inc {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0) :
-    desc (1 :: r.map inc) = desc r := by
-  rcases eq_or_ne r [] with rfl | hr
-  · rfl
-  · have h1 : 1 ≤ (r.map inc).head (by simpa using hr) := by
-      rw [List.head_map]
-      have := hh hr
-      unfold inc; split_ifs <;> omega
-    rw [desc_cons_of_le _ h1, desc_map (ordOn_inc r)]
-
-private theorem opA_mem {L k : ℕ} {z : Bool} {q : ℕ × List ℕ} (hq : q ∈ PS L k z) :
-    opA q ∈ PS (L + 1) k z := by
-  obtain ⟨m, r⟩ := q
-  obtain ⟨hg, hL, hk, hz⟩ := hq
-  have hm := hg.1
-  refine ⟨good_opA hg, ?_, ?_, ?_⟩
-  · simp only [opA] at hL ⊢
-    rw [wasc_zero_cons_map (ordOn_inc r)]
-    omega
-  · simp only [opA] at hk ⊢
-    rw [desc_map (ordOn_inc r)]
-    exact hk
-  · simp only [opA, List.mem_map, inc_eq_zero_iff, exists_eq_right] at hz ⊢
-    exact hz
-
-private theorem opB_mem {L k : ℕ} {z : Bool} {q : ℕ × List ℕ} (hq : q ∈ PS L k z) :
-    opB q ∈ PS (L + 1) k z := by
-  obtain ⟨m, r⟩ := q
-  obtain ⟨hg, hL, hk, hz⟩ := hq
-  have hm := hg.1
-  have hh := hg.2.1
-  refine ⟨good_opB hg, ?_, ?_, ?_⟩
-  · simp only [opB] at hL ⊢
-    rw [wasc_cons_cons, wasc_one_cons_map_inc hh]
-    simp only [zero_le, ite_true]
-    omega
-  · simp only [opB] at hk ⊢
-    rw [desc_one_cons_map_inc hh]
-    exact hk
-  · simp only [opB, List.mem_cons, List.mem_map, inc_eq_zero_iff, exists_eq_right] at hz ⊢
-    simpa using hz
-
-private theorem opC_mem {L k : ℕ} {q : ℕ × List ℕ} (hq : q ∈ PS L k true) :
-    opC q ∈ PS (L + 1) k false := by
-  obtain ⟨m, r⟩ := q
-  obtain ⟨hg, hL, hk, hz⟩ := hq
-  have hm := hg.1
-  refine ⟨good_opC hg, ?_, ?_, ?_⟩
-  · simp only [opC] at hL ⊢
-    rw [wasc_zero_cons_map (ordOn_succ r)]
-    omega
-  · simp only [opC] at hk ⊢
-    rw [desc_map (ordOn_succ r)]
-    exact hk
-  · simp [opC]
-
-private theorem opD_mem {L k : ℕ} {q : ℕ × List ℕ} (hq : q ∈ PS L k false) :
-    opD q ∈ PS (L + 1) (k + 1) true := by
-  obtain ⟨m, r⟩ := q
-  obtain ⟨hg, hL, hk, hz⟩ := hq
-  have hm := hg.1
-  have h0 : 0 ∉ r := by simpa using hz
-  refine ⟨good_opD hg h0, ?_, ?_, ?_⟩
-  · simp only [opD] at hL ⊢
-    rw [wasc_cons_cons, wasc_cons_cons, wasc_zero_cons_map (ordOn_succ r)]
-    simp only [zero_le, ite_true, Nat.one_ne_zero, Nat.le_zero, ite_false]
-    omega
-  · simp only [opD] at hk ⊢
-    rw [desc_cons_cons, desc_zero_cons_map (ordOn_succ r)]
-    simp only [Nat.zero_lt_one, ite_true]
-    omega
-  · simp [opD]
-
-private theorem wasc_cons_congr {a a' : ℕ} {l : List ℕ}
-    (h : ∀ hl : l ≠ [], (a ≤ l.head hl ↔ a' ≤ l.head hl)) : wasc (a :: l) = wasc (a' :: l) := by
-  cases l with
+  cases r with
   | nil => rfl
-  | cons b t =>
-    have hb := h (by simp)
-    simp only [head_cons] at hb
-    rw [wasc_cons_cons, wasc_cons_cons]
-    simp only [hb]
+  | cons x t =>
+    have hx : 1 ≤ inc x := Nat.pos_of_ne_zero (mt (inc_eq_zero_iff x).mp (hh (by simp)))
+    rw [wasc_cons_of_le (by simp) (by simpa using hx), wasc_map inc_strictMono,
+      wasc_zero_cons (by simp)]
 
-private theorem desc_cons_congr {a a' : ℕ} {l : List ℕ}
-    (h : ∀ hl : l ≠ [], (l.head hl < a ↔ l.head hl < a')) : desc (a :: l) = desc (a' :: l) := by
-  cases l with
-  | nil => rfl
-  | cons b t =>
-    have hb := h (by simp)
-    simp only [head_cons] at hb
-    rw [desc_cons_cons, desc_cons_cons]
-    simp only [hb]
+private theorem mem_PS {L k : ℕ} {z : Bool} {m : ℕ} {r : List ℕ} :
+    (m, r) ∈ PS L k z ↔ Good m r ∧ m - 1 + wasc (0 :: r) = L ∧ desc r = k ∧
+      (0 ∈ r ↔ z = true) := Iff.rfl
 
-private theorem map_pred_inc {l : List ℕ} (h : 1 ∉ l) : (l.map (· - 1)).map inc = l := by
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id l]
-  apply List.map_congr_left
-  intro x hx
-  have : x ≠ 1 := fun e => h (e ▸ hx)
-  simp only [Function.comp, inc, id]
-  split_ifs <;> omega
+/-- Let `f` satisfy `f x ≤ b + 1 ↔ x ≤ b` for all `x` and `b`, let `r` not start with `0`, and
+suppose that `z'` says whether `0` occurs in `r.map f` exactly when `z` says whether `0` occurs in
+`r`. Then `(m + 1, r.map f)` is a canonical pair with `L + 1` weak ascents, `k` descents and flag
+`z'` exactly when `(m, r)` is one with `L` weak ascents, `k` descents and flag `z`. -/
+private theorem map_mem_PS_iff {f : ℕ → ℕ} (hf : ∀ x b, f x ≤ b + 1 ↔ x ≤ b) {L k m : ℕ}
+    {z z' : Bool} {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0)
+    (hz : (0 ∈ r.map f ↔ z' = true) ↔ (0 ∈ r ↔ z = true)) :
+    (m + 1, r.map f) ∈ PS (L + 1) k z' ↔ (m, r) ∈ PS L k z := by
+  have hs := strictMono_of_le_iff hf
+  have hh' : ∀ h : r.map f ≠ [], (r.map f).head h ≠ 0 := fun h => by
+    rw [List.head_map]
+    have h0 := hh (by simpa using h)
+    have := mt (hf (r.head (by simpa using h)) 0).mp (by omega)
+    omega
+  have hm (hb : BoundR m 0 r) (hL : m + wasc (0 :: r) = L + 1) : 1 ≤ m := by
+    cases r with
+    | nil => simp [wordWeakAscents] at hL; omega
+    | cons x t => exact (Nat.pos_of_ne_zero (hh (by simp))).trans_le hb.1
+  rw [mem_PS, mem_PS, Good, Good, avoid_zero_cons_iff hh',
+    boundR_avoid_map hf hh (fun _ => Nat.zero_le _), wasc_zero_cons_map hs, desc_map hs, hz]
+  constructor
+  · rintro ⟨⟨-, -, hb, hav⟩, hL, hk⟩
+    have := hm hb (by omega)
+    exact ⟨⟨this, hh, hb, hav⟩, by omega, hk⟩
+  · rintro ⟨⟨hm, -, hb⟩, hL, hk⟩
+    exact ⟨⟨by omega, hh', hb⟩, by omega, hk⟩
 
-private theorem map_pred_succ {l : List ℕ} (h : 0 ∉ l) : (l.map (· - 1)).map (· + 1) = l := by
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id l]
-  apply List.map_congr_left
-  intro x hx
-  have : x ≠ 0 := fun e => h (e ▸ hx)
-  simp only [Function.comp, id]
-  omega
+/-- `opA q` is a canonical pair with `L + 1` weak ascents, `k` descents and flag `z` exactly when
+`q` is one with `L` weak ascents, `k` descents and flag `z`. -/
+private theorem opA_mem_iff {L k : ℕ} {z : Bool} {q : ℕ × List ℕ} :
+    opA q ∈ PS (L + 1) k z ↔ q ∈ PS L k z := by
+  have key (hh : ∀ h : q.2 ≠ [], q.2.head h ≠ 0) : opA q ∈ PS (L + 1) k z ↔ q ∈ PS L k z :=
+    map_mem_PS_iff inc_le_iff hh (by simp [inc_eq_zero_iff])
+  refine ⟨fun h => (key fun hr e => h.1.2.1 (by simpa [opA] using hr) ?_).mp h,
+    fun h => (key h.1.2.1).mpr h⟩
+  simp [opA, inc_eq_zero_iff, e]
+
+/-- If `r` contains `0` but does not start with it, then `opC (m, r)` is a canonical pair with
+`L + 1` weak ascents, `k` descents and flag off exactly when `(m, r)` is one with `L` weak ascents,
+`k` descents and flag on. -/
+private theorem opC_mem_iff {L k m : ℕ} {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0)
+    (h0 : 0 ∈ r) : opC (m, r) ∈ PS (L + 1) k false ↔ (m, r) ∈ PS L k true :=
+  map_mem_PS_iff (fun _ _ => Nat.succ_le_succ_iff) hh (by simp [h0])
+
+/-- The word `1 :: s` is canonical after `m` zeros exactly when `m ≥ 1`, the word `s`, read after
+`1`, satisfies the weak ascent bound `m + 1`, avoids the patterns and has distinct entries, and
+`1` does not occur in `s`. -/
+private theorem good_one_cons_iff {m : ℕ} {s : List ℕ} :
+    Good m (1 :: s) ↔ 1 ≤ m ∧ (BoundR (m + 1) 1 s ∧ Avoid s ∧ s.Nodup) ∧ 1 ∉ s := by
+  rw [Good, avoid_zero_cons_iff (by simp), List.nodup_cons]
+  constructor
+  · rintro ⟨hm, -, ⟨-, hb⟩, hav, h1, hn⟩
+    exact ⟨hm, ⟨hb, hav.sublist (List.sublist_cons_self 1 s), hn⟩, h1⟩
+  · rintro ⟨hm, ⟨hb, hav, hn⟩, h1⟩
+    exact ⟨hm, by simp, ⟨hm, hb⟩, avoid_cons_of_nodup le_rfl hav hn, h1, hn⟩
+
+/-- If `r` does not start with `0`, then `opB (m, r)` is a canonical pair with `L + 1` weak ascents,
+`k` descents and flag `z` exactly when `(m, r)` is one with `L` weak ascents, `k` descents and flag
+`z`. -/
+private theorem opB_mem_iff {L k m : ℕ} {z : Bool} {r : List ℕ}
+    (hh : ∀ h : r ≠ [], r.head h ≠ 0) :
+    opB (m, r) ∈ PS (L + 1) k z ↔ (m, r) ∈ PS L k z := by
+  have h1 : 1 ∉ r.map inc := by simp [inc_ne_one]
+  have h0 : 0 ∈ 1 :: r.map inc ↔ 0 ∈ r := by simp [inc_eq_zero_iff]
+  have hw := wasc_one_cons_map_inc hh
+  rw [opB, mem_PS, mem_PS, good_one_cons_iff, Good, boundR_avoid_map inc_le_iff hh (fun h =>
+      Nat.pos_of_ne_zero (mt (inc_eq_zero_iff _).mp (hh h))), wasc_zero_cons (by simp), hw,
+    desc_congr hw (by simp), desc_zero_cons, h0]
+  constructor
+  · rintro ⟨⟨hm, hb, -⟩, hL, hk⟩
+    exact ⟨⟨hm, hh, hb⟩, by omega, hk⟩
+  · rintro ⟨⟨hm, -, hb⟩, hL, hk⟩
+    exact ⟨⟨hm, hb, h1⟩, by omega, hk⟩
+
+/-- If `r` does not start with `0`, then `opD (m, r)` is a canonical pair with `L + 1` weak ascents,
+`k + 1` descents and flag on exactly when `(m, r)` is one with `L` weak ascents, `k` descents and
+flag off. -/
+private theorem opD_mem_iff {L k m : ℕ} {r : List ℕ} (hh : ∀ h : r ≠ [], r.head h ≠ 0) :
+    opD (m, r) ∈ PS (L + 1) (k + 1) true ↔ (m, r) ∈ PS L k false := by
+  have hf (x b : ℕ) : x + 1 ≤ b + 1 ↔ x ≤ b := Nat.succ_le_succ_iff
+  have hs := strictMono_of_le_iff hf
+  have key := boundR_avoid_map (m := m) (p := 0) hf hh (fun _ => Nat.zero_le _)
+  have hb : (BoundR (m + 1) 1 (0 :: r.map (· + 1)) ∧ Avoid (0 :: r.map (· + 1)) ∧
+      (0 :: r.map (· + 1)).Nodup) ↔ BoundR m 0 r ∧ Avoid (0 :: r) := by
+    rw [← key, avoid_zero_cons_iff (by simp), List.nodup_cons, BoundR]
+    simp
+  have h1 : 1 ∉ 0 :: r.map (· + 1) ↔ (0 ∈ r ↔ false = true) := by simp
+  have hw : wasc (0 :: 1 :: 0 :: r.map (· + 1)) = wasc (0 :: r) + 1 := by
+    rw [wasc_zero_cons (by simp), wasc_cons_cons, wasc_zero_cons_map hs]
+    simp
+  have hd : desc (1 :: 0 :: r.map (· + 1)) = desc r + 1 := by
+    rw [desc_cons_cons, desc_zero_cons, desc_map hs, Nat.add_comm]
+    rfl
+  rw [opD, mem_PS, mem_PS, good_one_cons_iff, hb, h1, Good, hw, hd]
+  constructor
+  · rintro ⟨⟨hm, hr, hz⟩, hL, hk, -⟩
+    exact ⟨⟨hm, hh, hr⟩, by omega, by omega, hz⟩
+  · rintro ⟨⟨hm, -, hr⟩, hL, hk, hz⟩
+    exact ⟨⟨hm, hr, hz⟩, by omega, by omega, by simp⟩
 
 private theorem pair_sublist_of_mem {a b : ℕ} :
     ∀ {l : List ℕ}, a ∈ l → b ∈ l → a ≠ b → [a, b] <+ l ∨ [b, a] <+ l
@@ -702,199 +516,62 @@ private theorem not_mem_zero_of_desc_eq_zero :
     · exact ha h.symm
     · exact ih h
 
-private theorem head_le_of_boundR {b p : ℕ} {r : List ℕ} (h : BoundR b p r) (hr : r ≠ []) :
-    r.head hr ≤ b := by
-  cases r with
-  | nil => exact absurd rfl hr
-  | cons x t => exact h.1
+/-- If `f (x - 1) = x` for every entry `x` of a word, the word is the image of a word under
+`f`. -/
+private theorem exists_map_eq {f : ℕ → ℕ} {l : List ℕ} (h : ∀ x ∈ l, f (x - 1) = x) :
+    ∃ l' : List ℕ, l'.map f = l :=
+  ⟨l.map (· - 1), by rw [List.map_map]; exact (List.map_congr_left h).trans (List.map_id l)⟩
 
-private theorem mem_PS {L k : ℕ} {z : Bool} {m : ℕ} {r : List ℕ} :
-    (m, r) ∈ PS L k z ↔ Good m r ∧ m - 1 + wasc (0 :: r) = L ∧ desc r = k ∧
-      (0 ∈ r ↔ z = true) := Iff.rfl
+private theorem exists_map_inc {l : List ℕ} (h : 1 ∉ l) : ∃ l' : List ℕ, l'.map inc = l :=
+  exists_map_eq fun x hx => by
+    have : x ≠ 1 := fun e => h (e ▸ hx)
+    unfold inc; split_ifs <;> omega
 
-/-- Case `A`: the value `1` does not occur. -/
+private theorem exists_map_succ {l : List ℕ} (h : 0 ∉ l) :
+    ∃ l' : List ℕ, l'.map (· + 1) = l :=
+  exists_map_eq fun _ hx => Nat.succ_pred (fun e => h (e ▸ hx))
+
+/-- Case `A`: the value `1` does not occur in the word of a pair with `L + 1` weak ascents. The
+pair comes by `opA` from one with `L` weak ascents, as many descents and the same flag. -/
 private theorem back_A {L k : ℕ} {z : Bool} {m : ℕ} {r : List ℕ}
-    (hq : (m, r) ∈ PS (L + 1) k z) (h1 : 1 ∉ r) :
-    (m - 1, r.map (· - 1)) ∈ PS L k z ∧ opA (m - 1, r.map (· - 1)) = (m, r) := by
-  rw [mem_PS] at hq
-  obtain ⟨⟨hm, hh, hb, hav⟩, hL, hk, hz⟩ := hq
-  have hm2 : 2 ≤ m := by
-    rcases eq_or_ne r [] with rfl | hr
-    · simp [wordWeakAscents] at hL; omega
-    · have h0 := hh hr
-      have h1' : r.head hr ≠ 1 := fun e => h1 (e ▸ List.head_mem hr)
-      have := head_le_of_boundR hb hr
-      omega
-  have hord := ordOn_pred_of_not_one h1
-  rw [mem_PS]
-  refine ⟨⟨⟨by omega, fun hne => ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
-  · have hr : r ≠ [] := by simpa using hne
-    rw [List.head_map]
-    have h0 := hh hr
-    have h1' : r.head hr ≠ 1 := fun e => h1 (e ▸ List.head_mem hr)
-    change r.head _ - 1 ≠ 0
-    omega
-  · have := boundR_map (f := (· - 1)) (b := m) (b' := m - 1) (p := 0) (p' := 0) (c := 0)
-      hord (fun _ => by simp) (fun x _ c hx => by show x - 1 ≤ m - 1 + c; omega)
-      (by simpa using hb)
-    simpa using this
-  · have e : (0 :: r).map (· - 1) = 0 :: r.map (· - 1) := by simp
-    have hord' : OrdOn (· - 1) (0 :: r) := ordOn_pred_of_not_one (by simpa [eq_comm] using h1)
-    rw [← e, avoid_map hord']
-    exact hav
-  · rw [wasc_zero_cons_map hord]
-    omega
-  · rw [desc_map hord]
-    exact hk
-  · rw [← hz, List.mem_map]
-    constructor
-    · rintro ⟨x, hx, hx0⟩
-      have : x ≠ 1 := fun e => h1 (e ▸ hx)
-      have : x = 0 := by omega
-      exact this ▸ hx
-    · intro h0
-      exact ⟨0, h0, rfl⟩
-  · simp only [opA, Prod.mk.injEq]
-    exact ⟨by omega, map_pred_inc h1⟩
+    (hq : (m, r) ∈ PS (L + 1) k z) (h1 : 1 ∉ r) : (m, r) ∈ opA '' PS L k z := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hq.1.1
+  obtain ⟨r, rfl⟩ := exists_map_inc h1
+  exact ⟨(m, r), opA_mem_iff.mp hq, rfl⟩
 
-/-- Case `B`: the value `1` is the first positive entry, followed by a positive entry or by
-nothing. -/
+/-- Case `B`: the value `1` is the first positive entry of a pair with `L + 1` weak ascents,
+followed by a positive entry or by nothing. The pair comes by `opB` from one with `L` weak ascents,
+as many descents and the same flag. -/
 private theorem back_B {L k : ℕ} {z : Bool} {m : ℕ} {r : List ℕ}
     (hq : (m, 1 :: r) ∈ PS (L + 1) k z) (h0 : ∀ h : r ≠ [], r.head h ≠ 0) :
-    (m, r.map (· - 1)) ∈ PS L k z ∧ opB (m, r.map (· - 1)) = (m, 1 :: r) := by
-  rw [mem_PS] at hq
-  have hn := (hq.1).nodup
-  obtain ⟨⟨hm, -, ⟨-, hb⟩, hav⟩, hL, hk, hz⟩ := hq
-  have h1 : 1 ∉ r := (List.nodup_cons.mp hn).1
-  have hord := ordOn_pred_of_not_one h1
-  have hhead2 : ∀ hr : r ≠ [], 2 ≤ r.head hr := by
-    intro hr
-    have := h0 hr
-    have h1' : r.head hr ≠ 1 := fun e => h1 (e ▸ List.head_mem hr)
-    omega
-  have hw : wasc (1 :: r) = wasc (0 :: r) :=
-    wasc_cons_congr (fun hr => by have := hhead2 hr; constructor <;> intro <;> omega)
-  have hd : desc (1 :: r) = desc r := by
-    rw [desc_cons_congr (a' := 0) (fun hr => by
-        have := hhead2 hr; constructor <;> intro <;> omega), desc_zero_cons]
-  rw [mem_PS]
-  refine ⟨⟨⟨hm, fun hne => ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
-  · have hr : r ≠ [] := by simpa using hne
-    rw [List.head_map]
-    have := hhead2 hr
-    change r.head _ - 1 ≠ 0
-    omega
-  · have := boundR_map (f := (· - 1)) (b := m + 1) (b' := m) (p := 1) (p' := 0) (c := 0)
-      hord (fun hr => by have := hhead2 hr; simp only [zero_le, iff_true]; omega)
-      (fun x _ c hx => by show x - 1 ≤ m + c; omega) (by simpa using hb)
-    simpa using this
-  · have e : (0 :: r).map (· - 1) = 0 :: r.map (· - 1) := by simp
-    have hord' : OrdOn (· - 1) (0 :: r) := ordOn_pred_of_not_one (by simpa [eq_comm] using h1)
-    rw [← e, avoid_map hord']
-    exact hav.sublist ((List.sublist_cons_self 1 r).cons_cons 0)
-  · rw [wasc_zero_cons_map hord]
-    rw [wasc_cons_cons, hw] at hL
-    simp only [zero_le, ite_true] at hL
-    omega
-  · rw [desc_map hord, ← hd]
-    exact hk
-  · rw [← hz, List.mem_map, List.mem_cons]
-    constructor
-    · rintro ⟨x, hx, hx0⟩
-      have : x ≠ 1 := fun e => h1 (e ▸ hx)
-      have : x = 0 := by omega
-      exact Or.inr (this ▸ hx)
-    · rintro (h | h)
-      · exact absurd h (by omega)
-      · exact ⟨0, h, rfl⟩
-  · simp only [opB, Prod.mk.injEq, cons.injEq, true_and]
-    exact map_pred_inc h1
+    (m, 1 :: r) ∈ opB '' PS L k z := by
+  obtain ⟨r, rfl⟩ := exists_map_inc (good_one_cons_iff.mp hq.1).2.2
+  refine ⟨(m, r), (opB_mem_iff fun h e => h0 (by simpa using h) ?_).mp hq, rfl⟩
+  rw [List.head_map, e]
+  rfl
 
-/-- Case `C`: the value `1` is the first descent bottom. -/
+/-- Case `C`: the word of a pair with `L + 1` weak ascents and flag off contains the value `1` but
+does not start with it, so `1` is the first descent bottom. The pair comes by `opC` from one with
+`L` weak ascents, as many descents and flag on. -/
 private theorem back_C {L k : ℕ} {m : ℕ} {r : List ℕ}
     (hq : (m, r) ∈ PS (L + 1) k false) (h1 : 1 ∈ r) (hh1 : ∀ h : r ≠ [], r.head h ≠ 1) :
-    (m - 1, r.map (· - 1)) ∈ PS L k true ∧ opC (m - 1, r.map (· - 1)) = (m, r) := by
-  rw [mem_PS] at hq
-  have hn := (hq.1).nodup
-  have hr' := (hq.1).avoid
-  obtain ⟨⟨hm, hh, hb, hav⟩, hL, hk, hz⟩ := hq
-  have h0 : 0 ∉ r := by simpa using hz
-  have hpos : ∀ x ∈ r, 0 < x := fun x hx => Nat.pos_of_ne_zero (fun e => h0 (e ▸ hx))
-  have hr : r ≠ [] := List.ne_nil_of_mem h1
-  have hm2 : 2 ≤ m := by
-    have := hh hr
-    have := hh1 hr
-    have := head_le_of_boundR hb hr
-    omega
-  have hord := ordOn_pred_of_pos hpos
-  rw [mem_PS]
-  refine ⟨⟨⟨by omega, fun hne => ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
-  · rw [List.head_map]
-    have := hh hr
-    have := hh1 hr
-    change r.head _ - 1 ≠ 0
-    omega
-  · have := boundR_map (f := (· - 1)) (b := m) (b' := m - 1) (p := 0) (p' := 0) (c := 0)
-      hord (fun _ => by simp) (fun x _ c hx => by show x - 1 ≤ m - 1 + c; omega)
-      (by simpa using hb)
-    simpa using this
-  · refine avoid_zero_cons_of_nodup ((avoid_map hord).mpr hr') ?_
-    refine List.Nodup.map_on (fun x hx y hy hxy => ?_) hn
-    have := hpos x hx
-    have := hpos y hy
-    change x - 1 = y - 1 at hxy
-    omega
-  · rw [wasc_zero_cons_map hord]
-    omega
-  · rw [desc_map hord]
-    exact hk
-  · simp only [List.mem_map, iff_true]
-    exact ⟨1, h1, rfl⟩
-  · simp only [opC, Prod.mk.injEq]
-    exact ⟨by omega, map_pred_succ h0⟩
+    (m, r) ∈ opC '' PS L k true := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hq.1.1
+  obtain ⟨r, rfl⟩ := exists_map_succ (by simpa using hq.2.2.2)
+  refine ⟨(m, r), (opC_mem_iff (fun h e => hh1 (by simpa using h) ?_) ?_).mp hq, rfl⟩
+  · rw [List.head_map, e]
+  · simpa using h1
 
-/-- Case `D`: the value `1` is the first positive entry and a descent top, followed by `0`. -/
+/-- Case `D`: the value `1` is the first positive entry and a descent top, followed by `0`, in a
+pair with `L + 1` weak ascents, `k + 1` descents and flag on. The pair comes by `opD` from one with
+`L` weak ascents, `k` descents and flag off. -/
 private theorem back_D {L k : ℕ} {m : ℕ} {r : List ℕ}
     (hq : (m, 1 :: 0 :: r) ∈ PS (L + 1) (k + 1) true) :
-    (m, r.map (· - 1)) ∈ PS L k false ∧ opD (m, r.map (· - 1)) = (m, 1 :: 0 :: r) := by
-  rw [mem_PS] at hq
-  have hn := (hq.1).nodup
-  obtain ⟨⟨hm, -, ⟨-, -, hb⟩, hav⟩, hL, hk, -⟩ := hq
-  have h1 : 1 ∉ r := fun h => (List.nodup_cons.mp hn).1 (List.mem_cons_of_mem _ h)
-  have h0 : 0 ∉ r := (List.nodup_cons.mp (List.nodup_cons.mp hn).2).1
-  have hord := ordOn_pred_of_not_one h1
-  rw [mem_PS]
-  refine ⟨⟨⟨hm, fun hne => ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
-  · have hr : r ≠ [] := by simpa using hne
-    rw [List.head_map]
-    have h0' : r.head hr ≠ 0 := fun e => h0 (e ▸ List.head_mem hr)
-    have h1' : r.head hr ≠ 1 := fun e => h1 (e ▸ List.head_mem hr)
-    change r.head _ - 1 ≠ 0
-    omega
-  · have := boundR_map (f := (· - 1)) (b := m + 1) (b' := m) (p := 0) (p' := 0) (c := 0)
-      hord (fun _ => by simp) (fun x _ c hx => by show x - 1 ≤ m + c; omega)
-      (by simpa using hb)
-    simpa using this
-  · have e : (0 :: r).map (· - 1) = 0 :: r.map (· - 1) := by simp
-    have hord' : OrdOn (· - 1) (0 :: r) := ordOn_pred_of_not_one (by simpa [eq_comm] using h1)
-    rw [← e, avoid_map hord']
-    exact hav.sublist (((List.sublist_cons_self 0 r).cons 1).cons_cons 0)
-  · rw [wasc_zero_cons_map hord]
-    rw [wasc_cons_cons, wasc_cons_cons] at hL
-    simp only [zero_le, ite_true, Nat.one_ne_zero, Nat.le_zero, ite_false] at hL
-    omega
-  · rw [desc_map hord]
-    rw [desc_cons_cons, desc_zero_cons] at hk
-    simp only [Nat.zero_lt_one, ite_true] at hk
-    omega
-  · simp only [List.mem_map, Bool.false_eq_true, iff_false, not_exists, not_and]
-    intro x hx
-    have : x ≠ 0 := fun e => h0 (e ▸ hx)
-    have : x ≠ 1 := fun e => h1 (e ▸ hx)
-    change ¬ x - 1 = 0
-    omega
-  · simp only [opD, Prod.mk.injEq, cons.injEq, true_and]
-    exact map_pred_succ h0
+    (m, 1 :: 0 :: r) ∈ opD '' PS L k false := by
+  obtain ⟨-, ⟨-, -, hn⟩, h1⟩ := good_one_cons_iff.mp hq.1
+  obtain ⟨r, rfl⟩ := exists_map_succ (List.nodup_cons.mp hn).1
+  refine ⟨(m, r), (opD_mem_iff fun h e => h1 ?_).mp hq, rfl⟩
+  exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨0, e ▸ List.head_mem h, rfl⟩)
 
 /-- With a zero after the leading zeros, the value `1` cannot be a descent bottom. -/
 private theorem not_C_of_true {L k : ℕ} {m : ℕ} {r : List ℕ}
@@ -930,22 +607,16 @@ private theorem PS_succ_false (L k : ℕ) :
     · by_cases hh : ∃ h : r ≠ [], r.head h = 1
       · obtain ⟨hne, hh1⟩ := hh
         obtain ⟨r', rfl⟩ := eq_one_cons_of_head hne hh1
-        have h0 : ∀ h : r' ≠ [], r'.head h ≠ 0 := by
-          intro h e
-          have hz := (mem_PS.mp hq).2.2.2
-          simp only [Bool.false_eq_true, iff_false, List.mem_cons] at hz
-          exact hz (Or.inr (e ▸ List.head_mem h))
-        obtain ⟨hmem, he⟩ := back_B hq h0
-        exact Or.inl (Or.inr ⟨_, hmem, he⟩)
-      · simp only [not_exists] at hh
-        obtain ⟨hmem, he⟩ := back_C hq h1 hh
-        exact Or.inr ⟨_, hmem, he⟩
-    · obtain ⟨hmem, he⟩ := back_A hq h1
-      exact Or.inl (Or.inl ⟨_, hmem, he⟩)
+        refine Or.inl (Or.inr (back_B hq fun h e => ?_))
+        have hz := hq.2.2.2
+        simp only [Bool.false_eq_true, iff_false, List.mem_cons] at hz
+        exact hz (Or.inr (e ▸ List.head_mem h))
+      · exact Or.inr (back_C hq h1 (not_exists.mp hh))
+    · exact Or.inl (Or.inl (back_A hq h1))
   · rintro ((⟨q, hq, he⟩ | ⟨q, hq, he⟩) | ⟨q, hq, he⟩) <;> rw [← he]
-    · exact opA_mem hq
-    · exact opB_mem hq
-    · exact opC_mem hq
+    · exact opA_mem_iff.mpr hq
+    · exact (opB_mem_iff hq.1.2.1).mpr hq
+    · exact (opC_mem_iff hq.1.2.1 (hq.2.2.2.mpr rfl)).mpr hq
 
 private theorem PS_succ_true (L k : ℕ) :
     PS (L + 1) (k + 1) true =
@@ -959,26 +630,19 @@ private theorem PS_succ_true (L k : ℕ) :
         obtain ⟨r', rfl⟩ := eq_one_cons_of_head hne hh1
         by_cases hz : ∃ r'', r' = 0 :: r''
         · obtain ⟨r'', rfl⟩ := hz
-          obtain ⟨hmem, he⟩ := back_D hq
-          exact Or.inr ⟨_, hmem, he⟩
-        · have h0 : ∀ h : r' ≠ [], r'.head h ≠ 0 := by
-            intro h e
-            apply hz
-            cases r' with
-            | nil => exact absurd rfl h
-            | cons x t =>
-              simp only [head_cons] at e
-              exact ⟨t, by rw [e]⟩
-          obtain ⟨hmem, he⟩ := back_B hq h0
-          exact Or.inl (Or.inr ⟨_, hmem, he⟩)
-      · simp only [not_exists] at hh
-        exact (not_C_of_true hq h1 hh).elim
-    · obtain ⟨hmem, he⟩ := back_A hq h1
-      exact Or.inl (Or.inl ⟨_, hmem, he⟩)
+          exact Or.inr (back_D hq)
+        · refine Or.inl (Or.inr (back_B hq fun h e => hz ?_))
+          cases r' with
+          | nil => exact absurd rfl h
+          | cons x t =>
+            simp only [head_cons] at e
+            exact ⟨t, by rw [e]⟩
+      · exact (not_C_of_true hq h1 (not_exists.mp hh)).elim
+    · exact Or.inl (Or.inl (back_A hq h1))
   · rintro ((⟨q, hq, he⟩ | ⟨q, hq, he⟩) | ⟨q, hq, he⟩) <;> rw [← he]
-    · exact opA_mem hq
-    · exact opB_mem hq
-    · exact opD_mem hq
+    · exact opA_mem_iff.mpr hq
+    · exact (opB_mem_iff hq.1.2.1).mpr hq
+    · exact (opD_mem_iff hq.1.2.1).mpr hq
 
 private theorem PS_zero_true (L : ℕ) : PS L 0 true = ∅ := by
   ext ⟨m, r⟩
@@ -1012,16 +676,18 @@ private theorem wasc_le_length (l : List ℕ) : wasc l ≤ l.length - 1 := by
   have := wasc_add_desc l
   omega
 
+private theorem length_eq_wasc_add_desc (r : List ℕ) : r.length = wasc (0 :: r) + desc r := by
+  have := wasc_add_desc (0 :: r)
+  rw [desc_zero_cons] at this
+  simpa using this.symm
+
 private theorem PS_subset_box (L k : ℕ) (z : Bool) :
     PS L k z ⊆ {i | i ≤ L + 1} ×ˢ
       {l : List ℕ | l.length ≤ L + k ∧ ∀ x ∈ l, x ≤ 2 * L + k + 1} := by
   rintro ⟨m, r⟩ hq
   rw [mem_PS] at hq
   obtain ⟨⟨hm, -, hb, -⟩, hL, hk, -⟩ := hq
-  have hlen : r.length = wasc (0 :: r) + desc r := by
-    have := wasc_add_desc (0 :: r)
-    rw [desc_zero_cons] at this
-    simpa using this.symm
+  have hlen := length_eq_wasc_add_desc r
   simp only [Set.mem_prod, Set.mem_ofPred_eq]
   refine ⟨by omega, by omega, fun x hx => ?_⟩
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
@@ -1033,37 +699,23 @@ private theorem PS_subset_box (L k : ℕ) (z : Bool) :
 private theorem PS_finite (L k : ℕ) (z : Bool) : (PS L k z).Finite :=
   ((Set.finite_le_nat _).prod (finite_bounded_lists _ _)).subset (PS_subset_box L k z)
 
-private theorem opA_injective : Function.Injective opA := by
-  rintro ⟨m, r⟩ ⟨m', r'⟩ h
-  simp only [opA, Prod.mk.injEq] at h
-  exact Prod.ext (by simpa using h.1) (List.map_injective_iff.mpr inc_strictMono.injective h.2)
+private theorem opA_injective : Function.Injective opA :=
+  Nat.succ_injective.prodMap (List.map_injective_iff.mpr inc_strictMono.injective)
 
-private theorem opB_injective : Function.Injective opB := by
-  rintro ⟨m, r⟩ ⟨m', r'⟩ h
-  simp only [opB, Prod.mk.injEq, cons.injEq, true_and] at h
-  exact Prod.ext h.1 (List.map_injective_iff.mpr inc_strictMono.injective h.2)
+private theorem opB_injective : Function.Injective opB :=
+  Function.injective_id.prodMap
+    (List.cons_injective.comp (List.map_injective_iff.mpr inc_strictMono.injective))
 
-private theorem opC_injective : Function.Injective opC := by
-  rintro ⟨m, r⟩ ⟨m', r'⟩ h
-  simp only [opC, Prod.mk.injEq] at h
-  exact Prod.ext (by simpa using h.1)
-    (List.map_injective_iff.mpr (fun _ _ e => Nat.succ_injective e) h.2)
+private theorem opC_injective : Function.Injective opC :=
+  Nat.succ_injective.prodMap (List.map_injective_iff.mpr Nat.succ_injective)
 
-private theorem opD_injective : Function.Injective opD := by
-  rintro ⟨m, r⟩ ⟨m', r'⟩ h
-  simp only [opD, Prod.mk.injEq, cons.injEq, true_and] at h
-  exact Prod.ext h.1 (List.map_injective_iff.mpr (fun _ _ e => Nat.succ_injective e) h.2)
+private theorem opD_injective : Function.Injective opD :=
+  Function.injective_id.prodMap (List.cons_injective.comp
+    (List.cons_injective.comp (List.map_injective_iff.mpr Nat.succ_injective)))
 
 private theorem one_not_mem_opA (q : ℕ × List ℕ) : 1 ∉ (opA q).2 := by
   simp only [opA, List.mem_map, not_exists, not_and]
   exact fun x _ => inc_ne_one x
-
-private theorem disjoint_A_B (S T : Set (ℕ × List ℕ)) : Disjoint (opA '' S) (opB '' T) := by
-  rw [Set.disjoint_left]
-  rintro _ ⟨q, -, rfl⟩ ⟨q', -, he⟩
-  apply one_not_mem_opA q
-  rw [← he]
-  simp [opB]
 
 private theorem disjoint_A_true (S : Set (ℕ × List ℕ)) {T : Set (ℕ × List ℕ)}
     (f : ℕ × List ℕ → ℕ × List ℕ) (hf : ∀ q ∈ T, 1 ∈ (f q).2) :
@@ -1074,67 +726,54 @@ private theorem disjoint_A_true (S : Set (ℕ × List ℕ)) {T : Set (ℕ × Lis
   rw [← he]
   exact hf q' hq'
 
-private theorem one_mem_opC {L k : ℕ} {q : ℕ × List ℕ} (hq : q ∈ PS L k true) :
-    1 ∈ (opC q).2 := by
-  obtain ⟨m, r⟩ := q
-  have hz := (mem_PS.mp hq).2.2.2
-  simp only [iff_true] at hz
-  simp only [opC, List.mem_map]
-  exact ⟨0, hz, rfl⟩
-
 private theorem disjoint_B_C {L k : ℕ} (S : Set (ℕ × List ℕ)) :
     Disjoint (opB '' S) (opC '' PS L k true) := by
   rw [Set.disjoint_left]
   rintro _ ⟨q, -, rfl⟩ ⟨⟨m, r⟩, hq', he⟩
-  rw [mem_PS] at hq'
-  obtain ⟨⟨-, hh, -, -⟩, -, -, hz⟩ := hq'
-  simp only [iff_true] at hz
-  have hr : r ≠ [] := List.ne_nil_of_mem hz
-  obtain ⟨x, t, rfl⟩ : ∃ x t, r = x :: t := by
-    cases r with
-    | nil => exact absurd rfl hr
-    | cons x t => exact ⟨x, t, rfl⟩
-  have hx : x ≠ 0 := hh (by simp)
-  simp only [opB, opC, List.map_cons, Prod.mk.injEq, cons.injEq] at he
-  omega
+  cases r with
+  | nil => simp [opB, opC] at he
+  | cons x t =>
+    have hx : x ≠ 0 := hq'.1.2.1 (by simp)
+    simp only [opB, opC, List.map_cons, Prod.mk.injEq, cons.injEq] at he
+    omega
 
 private theorem disjoint_B_D {L k : ℕ} (T : Set (ℕ × List ℕ)) :
     Disjoint (opB '' PS L (k + 1) true) (opD '' T) := by
   rw [Set.disjoint_left]
   rintro _ ⟨⟨m, r⟩, hq, rfl⟩ ⟨q', -, he⟩
-  rw [mem_PS] at hq
-  obtain ⟨⟨-, hh, -, -⟩, -, -, -⟩ := hq
   cases r with
   | nil => simp [opB, opD] at he
   | cons x t =>
-    have hx : x ≠ 0 := hh (by simp)
+    have hx : x ≠ 0 := hq.1.2.1 (by simp)
     simp only [opB, opD, List.map_cons, Prod.mk.injEq, cons.injEq, true_and] at he
     exact hx ((inc_eq_zero_iff x).mp he.2.1.symm)
 
+/-- Let `S` and `T` be finite and let `f` be injective, with `1` in the word of `f q` for every
+`q ∈ T` and with the images of `S` under `opB` and of `T` under `f` disjoint. Then the images of
+`S` under `opA` and `opB` and of `T` under `f` have `2 * S.ncard + T.ncard` elements in all. -/
+private theorem ncard_images {S T : Set (ℕ × List ℕ)} (hS : S.Finite) (hT : T.Finite)
+    {f : ℕ × List ℕ → ℕ × List ℕ} (hf : Function.Injective f) (h1 : ∀ q ∈ T, 1 ∈ (f q).2)
+    (hd : Disjoint (opB '' S) (f '' T)) :
+    (opA '' S ∪ opB '' S ∪ f '' T).ncard = 2 * S.ncard + T.ncard := by
+  rw [Set.ncard_union_eq (Set.disjoint_union_left.mpr ⟨disjoint_A_true S f h1, hd⟩)
+      ((hS.image _).union (hS.image _)) (hT.image _),
+    Set.ncard_union_eq (disjoint_A_true S opB fun q _ => by simp [opB]) (hS.image _) (hS.image _),
+    Set.ncard_image_of_injective _ opA_injective, Set.ncard_image_of_injective _ opB_injective,
+    Set.ncard_image_of_injective _ hf]
+  ring
+
 private theorem ncard_PS_succ_false (L k : ℕ) :
     (PS (L + 1) k false).ncard = 2 * (PS L k false).ncard + (PS L k true).ncard := by
-  have hA := (PS_finite L k false).image opA
-  have hB := (PS_finite L k false).image opB
-  have hC := (PS_finite L k true).image opC
-  rw [PS_succ_false, Set.ncard_union_eq (Set.disjoint_union_left.mpr
-      ⟨disjoint_A_true _ opC (fun q hq => one_mem_opC hq), disjoint_B_C _⟩) (hA.union hB) hC,
-    Set.ncard_union_eq (disjoint_A_B _ _) hA hB,
-    Set.ncard_image_of_injective _ opA_injective, Set.ncard_image_of_injective _ opB_injective,
-    Set.ncard_image_of_injective _ opC_injective]
-  ring
+  rw [PS_succ_false]
+  exact ncard_images (PS_finite _ _ _) (PS_finite _ _ _) opC_injective
+    (fun q hq => List.mem_map.mpr ⟨0, hq.2.2.2.mpr rfl, rfl⟩) (disjoint_B_C _)
 
 private theorem ncard_PS_succ_true (L k : ℕ) :
     (PS (L + 1) (k + 1) true).ncard =
       2 * (PS L (k + 1) true).ncard + (PS L k false).ncard := by
-  have hA := (PS_finite L (k + 1) true).image opA
-  have hB := (PS_finite L (k + 1) true).image opB
-  have hD := (PS_finite L k false).image opD
-  rw [PS_succ_true, Set.ncard_union_eq (Set.disjoint_union_left.mpr
-      ⟨disjoint_A_true _ opD (fun q _ => by simp [opD]), disjoint_B_D _⟩) (hA.union hB) hD,
-    Set.ncard_union_eq (disjoint_A_B _ _) hA hB,
-    Set.ncard_image_of_injective _ opA_injective, Set.ncard_image_of_injective _ opB_injective,
-    Set.ncard_image_of_injective _ opD_injective]
-  ring
+  rw [PS_succ_true]
+  exact ncard_images (PS_finite _ _ _) (PS_finite _ _ _) opD_injective
+    (fun q _ => by simp [opD]) (disjoint_B_D _)
 
 private theorem choose_pow_step (L j : ℕ) :
     (L + 1).choose (j + 1) * 2 ^ (L + 1 - (j + 1)) =
@@ -1146,18 +785,16 @@ private theorem choose_pow_step (L j : ℕ) :
   · rw [show L - j = (L - (j + 1)) + 1 by omega, pow_succ]
     ring
 
+private theorem PS_zero_succ (k : ℕ) (z : Bool) : PS 0 (k + 1) z = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ hq => absurd (mem_PS_zero hq).2.1 (by omega)
+
 private theorem ncard_PS (L : ℕ) : ∀ k : ℕ,
     (PS L k false).ncard = L.choose (2 * k) * 2 ^ (L - 2 * k) ∧
       (PS L (k + 1) true).ncard = L.choose (2 * k + 1) * 2 ^ (L - (2 * k + 1)) := by
   induction L with
   | zero =>
     intro k
-    have hT : PS 0 (k + 1) true = ∅ := by
-      ext q
-      simp only [Set.mem_empty_iff_false, iff_false]
-      intro hq
-      exact absurd (mem_PS_zero hq).2.1 (by omega)
-    refine ⟨?_, by rw [hT]; simp⟩
+    refine ⟨?_, by rw [PS_zero_succ]; simp⟩
     cases k with
     | zero =>
       have : PS 0 0 false = {((1 : ℕ), ([] : List ℕ))} := by
@@ -1170,12 +807,7 @@ private theorem ncard_PS (L : ℕ) : ∀ k : ℕ,
       rw [this]
       simp
     | succ k =>
-      have : PS 0 (k + 1) false = ∅ := by
-        ext q
-        simp only [Set.mem_empty_iff_false, iff_false]
-        intro hq
-        exact absurd (mem_PS_zero hq).2.1 (by omega)
-      rw [this, Set.ncard_empty, Nat.choose_eq_zero_of_lt (by omega), Nat.zero_mul]
+      rw [PS_zero_succ, Set.ncard_empty, Nat.choose_eq_zero_of_lt (by omega), Nat.zero_mul]
   | succ L ih =>
     intro k
     constructor
@@ -1257,24 +889,15 @@ private theorem WA_desc_eq_image {N k : ℕ} (hk : k + 1 ≤ N) :
   ext v
   constructor
   · rintro ⟨hv, hd⟩
-    have hv' := mem_WA_iff.mp hv
-    obtain ⟨t, rfl⟩ : ∃ t, v = 0 :: t := by
-      cases v with
-      | nil => simp at hv'; omega
-      | cons x t =>
-        have := hv'.2.1.1 (by simp)
-        simp only [getElem_cons_zero] at this
-        exact ⟨t, by rw [this]⟩
+    obtain ⟨t, rfl⟩ := eq_zero_cons_of_mem hv (by omega)
     obtain ⟨m, r, hm, hr, he⟩ := exists_canonical t
     rw [he] at hv hd
     have hlen : m + r.length = N := by
       have := (mem_WA_iff.mp hv).1
       simpa using this
     rw [← hlen, replicate_append_mem_iff hm] at hv
-    have hw := wasc_add_desc (replicate m 0 ++ r)
-    rw [wasc_replicate_zero_append hm, desc_replicate_zero_append] at hw
+    have hw := length_eq_wasc_add_desc r
     rw [desc_replicate_zero_append] at hd
-    simp only [length_append, length_replicate] at hw
     have hmem : ∀ z : Bool, (0 ∈ r ↔ z = true) → (m, r) ∈ PS (N - 1 - k) k z := by
       intro z hz
       rw [mem_PS]
@@ -1287,10 +910,7 @@ private theorem WA_desc_eq_image {N k : ℕ} (hk : k + 1 ≤ N) :
     have hq' : Good m r ∧ m - 1 + wasc (0 :: r) = N - 1 - k ∧ desc r = k := by
       rcases hq with hq | hq <;> exact ⟨(mem_PS.mp hq).1, (mem_PS.mp hq).2.1, (mem_PS.mp hq).2.2.1⟩
     obtain ⟨⟨hm, -, hb, hav⟩, hL, hd⟩ := hq'
-    have hlen : r.length = wasc (0 :: r) + desc r := by
-      have := wasc_add_desc (0 :: r)
-      rw [desc_zero_cons] at this
-      simpa using this.symm
+    have hlen := length_eq_wasc_add_desc r
     have hmN : m + r.length = N := by omega
     refine ⟨?_, ?_⟩
     · change replicate m 0 ++ r ∈ WA N
@@ -1317,27 +937,15 @@ private theorem ncard_WA_desc {N k : ℕ} (hk : k + 1 ≤ N) :
     simp only [Nat.add_one_ne_zero, ite_false]
     congr 2
 
-private theorem wasc_le_append : ∀ (l₁ l₂ : List ℕ), wasc l₁ ≤ wasc (l₁ ++ l₂)
-  | [], _ => Nat.zero_le _
-  | [_], _ => Nat.zero_le _
-  | a :: b :: t, l₂ => by
-    have := wasc_le_append (b :: t) l₂
-    simp only [cons_append] at this ⊢
-    rw [wasc_cons_cons, wasc_cons_cons]
-    omega
-
-private theorem wasc_append_singleton_le : ∀ (l : List ℕ) (x : ℕ), wasc (l ++ [x]) ≤ wasc l + 1
-  | [], _ => Nat.zero_le _
-  | [a], x => by simp [wordWeakAscents]; split_ifs <;> omega
-  | a :: b :: t, x => by
-    have := wasc_append_singleton_le (b :: t) x
-    simp only [cons_append] at this ⊢
-    rw [wasc_cons_cons, wasc_cons_cons]
-    omega
+private theorem wasc_append_singleton_le (l : List ℕ) (x : ℕ) : wasc (l ++ [x]) ≤ wasc l + 1 := by
+  rcases List.eq_nil_or_concat l with rfl | ⟨l, a, rfl⟩
+  · exact Nat.zero_le _
+  · rw [List.concat_eq_append, List.append_assoc, singleton_append, wasc_append_pair]
+    split_ifs <;> omega
 
 private theorem wasc_take_le (l : List ℕ) (i : ℕ) : wasc (l.take i) ≤ wasc l := by
   conv_rhs => rw [← List.take_append_drop i l]
-  exact wasc_le_append _ _
+  exact wordWeakAscents_le_append _ _
 
 private theorem take_succ_eq {v : List ℕ} {i : ℕ} (h : i < v.length) :
     v.take (i + 1) = v.take i ++ [v[i]] := by
@@ -1401,16 +1009,10 @@ private theorem append_mem_WA {v : List ℕ} {N : ℕ} (hv : v ∈ WA N) (hN : 1
       rw [List.getElem_append_right le_rfl, List.take_left' rfl]
       simpa using hx
   · intro a b c hs
-    obtain ⟨l₁, l₂, he, h₁, h₂⟩ := List.sublist_append_iff.mp hs
-    rcases List.sublist_singleton.mp h₂ with rfl | rfl
-    · simp only [append_nil] at he
-      subst he
-      exact hav h₁
-    · obtain ⟨rfl, rfl⟩ : l₁ = [a, b] ∧ c = x := by
-        have := he.symm
-        simp only [List.append_eq_cons_iff, cons.injEq] at this
-        rcases l₁ with _ | ⟨a', _ | ⟨b', _ | ⟨c', l⟩⟩⟩ <;> simp_all
-      exact hbad h₁
+    rcases (triple_append a b c v [x]).mp hs with h | ⟨h, hc⟩ | ⟨-, h⟩ | h
+    · exact hav h
+    · exact List.mem_singleton.mp hc ▸ hbad h
+    all_goals exact absurd h.length_le (by simp)
 
 private theorem boundR_mono : ∀ {b b' p : ℕ} {t : List ℕ}, b ≤ b' → BoundR b p t → BoundR b' p t
   | _, _, _, [], _, _ => trivial
@@ -1418,14 +1020,7 @@ private theorem boundR_mono : ∀ {b b' p : ℕ} {t : List ℕ}, b ≤ b' → Bo
 
 private theorem replicate_zero_append_mem {v : List ℕ} {N : ℕ} (hv : v ∈ WA N) (hN : 1 ≤ N)
     (s : ℕ) : replicate s 0 ++ v ∈ WA (s + N) := by
-  have hv' := mem_WA_iff.mp hv
-  obtain ⟨t, rfl⟩ : ∃ t, v = 0 :: t := by
-    cases v with
-    | nil => simp at hv'; omega
-    | cons x t =>
-      have := hv'.2.1.1 (by simp)
-      simp only [getElem_cons_zero] at this
-      exact ⟨t, by rw [this]⟩
+  obtain ⟨t, rfl⟩ := eq_zero_cons_of_mem hv hN
   obtain ⟨m, r, hm, -, he⟩ := exists_canonical t
   rw [he] at hv ⊢
   have hlen : m + r.length = N := by simpa using (mem_WA_iff.mp hv).1
@@ -1520,13 +1115,7 @@ private theorem tail_mem_of_slack {w : List ℕ} {n : ℕ} (hw : w ∈ WA n) (hn
     ∃ w', w = 0 :: w' ∧ w' ∈ WA (n - 1) ∧ wasc w = wasc w' + 1 := by
   have hnb := no_big_of_slack hw hs
   obtain ⟨hlen, hiw, hav⟩ := mem_WA_iff.mp hw
-  obtain ⟨w', rfl⟩ : ∃ w', w = 0 :: w' := by
-    cases w with
-    | nil => exact absurd rfl hne
-    | cons x t =>
-      have := hiw.1 (by simp)
-      simp only [getElem_cons_zero] at this
-      exact ⟨t, by rw [this]⟩
+  obtain ⟨w', rfl⟩ := eq_zero_cons_of_mem hw (hlen ▸ List.length_pos_of_ne_nil hne)
   have hw'ne : w' ≠ [] := by
     rintro rfl
     have := hs 0 (by simp)
@@ -1555,72 +1144,75 @@ private theorem tail_mem_of_slack {w : List ℕ} {n : ℕ} (hw : w ∈ WA n) (hn
     · rw [wasc_zero_cons (List.ne_nil_of_length_pos (by rw [List.length_take]; omega))] at this
       exact this
 
-private theorem pair_sublist_append_singleton {a b x : ℕ} {l : List ℕ}
-    (h : [a, b] <+ l ++ [x]) : [a, b] <+ l ∨ (a ∈ l ∧ b = x) := by
-  obtain ⟨l₁, l₂, he, h₁, h₂⟩ := List.sublist_append_iff.mp h
-  rcases List.sublist_singleton.mp h₂ with rfl | rfl
-  · simp only [append_nil] at he
-    exact Or.inl (he ▸ h₁)
-  · rcases l₁ with _ | ⟨a', _ | ⟨b', l⟩⟩
-    · simp at he
-    · simp only [singleton_append, cons.injEq, and_true] at he
-      obtain ⟨rfl, rfl⟩ := he
-      exact Or.inr ⟨List.singleton_sublist.mp h₁, rfl⟩
-    · simp at he
-
-private theorem lastDescentTop_eq_sub_one {w : List ℕ} {n : ℕ} (hlen : w.length = n)
-    (hn : 2 ≤ n) (h : w.getD (n - 1) 0 < w.getD (n - 2) 0) : lastDescentTop w = n - 1 := by
+/-- If `w` has a descent from position `i` (counted from zero) to `i + 1 < w.length`, and no
+descent starts at a later position, then its last descent top is entry number `i + 1` (counted
+from one). -/
+private theorem lastDescentTop_eq {w : List ℕ} {i : ℕ} (hi : i + 1 < w.length)
+    (h : w.getD (i + 1) 0 < w.getD i 0)
+    (hlast : ∀ j, i < j → j + 1 < w.length → ¬ w.getD (j + 1) 0 < w.getD j 0) :
+    lastDescentTop w = i + 1 := by
   unfold lastDescentTop
   apply le_antisymm
-  · apply Finset.sup_le
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_range] at hi
-    omega
-  · have hmem : n - 2 ∈ (Finset.range (w.length - 1)).filter
-        (fun i => w.getD (i + 1) 0 < w.getD i 0) := by
-      simp only [Finset.mem_filter, Finset.mem_range]
-      refine ⟨by omega, ?_⟩
-      rwa [show n - 2 + 1 = n - 1 by omega]
-    calc n - 1 = n - 2 + 1 := by omega
-      _ ≤ _ := Finset.le_sup (f := fun i => i + 1) hmem
-
-private theorem lastDescentTop_eq_sub_two {w : List ℕ} {n : ℕ} (hlen : w.length = n)
-    (hn : 3 ≤ n) (h1 : w.getD (n - 2) 0 < w.getD (n - 3) 0)
-    (h2 : ¬ w.getD (n - 1) 0 < w.getD (n - 2) 0) : lastDescentTop w = n - 2 := by
-  unfold lastDescentTop
-  apply le_antisymm
-  · apply Finset.sup_le
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_range] at hi
-    have : i ≠ n - 2 := by
-      rintro rfl
-      rw [show n - 2 + 1 = n - 1 by omega] at hi
-      exact h2 hi.2
-    change i + 1 ≤ n - 2
-    omega
-  · have hmem : n - 3 ∈ (Finset.range (w.length - 1)).filter
-        (fun i => w.getD (i + 1) 0 < w.getD i 0) := by
-      simp only [Finset.mem_filter, Finset.mem_range]
-      refine ⟨by omega, ?_⟩
-      rwa [show n - 3 + 1 = n - 2 by omega]
-    calc n - 2 = n - 3 + 1 := by omega
-      _ ≤ _ := Finset.le_sup (f := fun i => i + 1) hmem
+  · refine Finset.sup_le fun j hj => ?_
+    simp only [Finset.mem_filter, Finset.mem_range] at hj
+    by_contra hij
+    exact hlast j (by omega) (by omega) hj.2
+  · exact Finset.le_sup (f := fun j => j + 1)
+      (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), h⟩)
 
 private theorem not_last_desc_of_lastDescentTop {w : List ℕ} {n : ℕ} (hlen : w.length = n)
     (hn : 2 ≤ n) (h : lastDescentTop w = n - 2) : ¬ w.getD (n - 1) 0 < w.getD (n - 2) 0 := by
   intro hd
-  have := lastDescentTop_eq_sub_one hlen hn hd
+  have := lastDescentTop_eq (w := w) (i := n - 2) (by omega)
+    (by rwa [show n - 2 + 1 = n - 1 by omega]) (fun j _ _ => by omega)
   omega
 
-private theorem desc_eq_zero_of_all_zero : ∀ {v : List ℕ}, (∀ x ∈ v, x = 0) → desc v = 0
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: t, h => by
-    have ha := h a (by simp)
-    have hb := h b (by simp)
-    subst ha hb
-    rw [desc_cons_cons, desc_eq_zero_of_all_zero (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-    simp
+/-- If the word `w = u ++ v` avoids the patterns, then `a, b, c` is not a bad triple when `a, b`
+is a subsequence of `u` and `c` an entry of `v`, or `a` is an entry of `u` and `b, c` a
+subsequence of `v`. -/
+private theorem Avoid.not_bad {w u v : List ℕ} (hav : Avoid w) (e : w = u ++ v) {a b c : ℕ}
+    (h : ([a, b] <+ u ∧ c ∈ v) ∨ (a ∈ u ∧ [b, c] <+ v)) : ¬ Bad a b c := by
+  subst e
+  exact hav ((triple_append a b c u v).mpr (Or.inr (h.imp_right Or.inl)))
+
+private theorem zero_pair_sublist {a : ℕ} {t : List ℕ} (ha : a ∈ 0 :: t) (ha0 : a ≠ 0) :
+    [0, a] <+ 0 :: t :=
+  (List.singleton_sublist.mpr ((List.mem_cons.mp ha).resolve_left ha0)).cons_cons 0
+
+/-- Let `u` be a word of `W` of length `N ≥ 1` whose entries are below `c`, with `c ≤ wasc u`.
+Then `u` followed by `c + 1` and `c` is a word of `W` of length `N + 2`. -/
+private theorem append_descent_mem {u : List ℕ} {N c : ℕ} (hu : u ∈ WA N) (hN : 1 ≤ N)
+    (hc : c ≤ wasc u) (hlt : ∀ y ∈ u, y < c) : u ++ [c + 1, c] ∈ WA (N + 2) := by
+  have h1 : u ++ [c + 1] ∈ WA (N + 1) := by
+    refine append_mem_WA hu hN (by omega) (fun a b hs hbad => ?_)
+    have ha := hlt a (hs.subset (by simp))
+    have hb := hlt b (hs.subset (by simp))
+    unfold Bad at hbad
+    omega
+  have h2 : (u ++ [c + 1]) ++ [c] ∈ WA (N + 1 + 1) := by
+    refine append_mem_WA h1 (by omega) ?_ (fun a b hs hbad => ?_)
+    · have := wordWeakAscents_le_append u [c + 1]
+      omega
+    · unfold Bad at hbad
+      rcases (pair_append a b u [c + 1]).mp hs with h | ⟨ha, hb⟩ | h
+      · have ha := hlt a (h.subset (by simp))
+        have hb := hlt b (h.subset (by simp))
+        omega
+      · have ha := hlt a ha
+        have hb := List.mem_singleton.mp hb
+        omega
+      · exact absurd h.length_le (by simp)
+  simpa using h2
+
+/-- The entries of a word made of zeros followed by a nonempty weak ascent sequence `v` are below
+the number of weak ascents of `0 :: v`. -/
+private theorem lt_wasc_zero_cons {v : List ℕ} (hv : IsWeakAscentSeq v) (hne : v ≠ []) {s y : ℕ}
+    (hy : y ∈ replicate s 0 ++ v) : y < wasc (0 :: v) := by
+  rw [wasc_zero_cons hne]
+  rcases List.mem_append.mp hy with hy | hy
+  · rw [List.eq_of_mem_replicate hy]
+    omega
+  · exact Nat.lt_succ_of_le (entry_le_wasc hv y hy)
 
 /-- `0`, then `v`, then the largest allowed value and that value minus one. -/
 private def uWord (v : List ℕ) : List ℕ := (0 :: v) ++ [wasc (0 :: v) + 1, wasc (0 :: v)]
@@ -1639,63 +1231,21 @@ private theorem getD_append_at {l t : List ℕ} {i : ℕ} :
 private theorem exists_ne_zero_of_desc {v : List ℕ} (hd : 1 ≤ desc v) : ∃ x ∈ v, x ≠ 0 := by
   by_contra h
   push Not at h
-  have := desc_eq_zero_of_all_zero h
+  have : desc v = 0 := by
+    rw [List.eq_replicate_of_mem h, ← append_nil (replicate _ _), desc_replicate_zero_append]
+    rfl
   omega
-
-private theorem eq_zero_cons_of_mem {w : List ℕ} {n : ℕ} (hw : w ∈ WA n) (hn : 1 ≤ n) :
-    ∃ t, w = 0 :: t := by
-  obtain ⟨hlen, hiw, -⟩ := mem_WA_iff.mp hw
-  cases w with
-  | nil => simp at hlen; omega
-  | cons x t =>
-    have := hiw.1 (by simp)
-    simp only [getElem_cons_zero] at this
-    exact ⟨t, by rw [this]⟩
 
 private theorem uWord_mem {n : ℕ} {v : List ℕ} (hv : v ∈ WA (n - 3)) (hd : 1 ≤ desc v) :
     uWord v ∈ quadrupleUSet n 1 := by
   obtain ⟨hlenv, hiw, -⟩ := mem_WA_iff.mp hv
-  have hv2 : 2 ≤ v.length := by
-    by_contra h
-    have : desc v = 0 := by
-      match v, h with
-      | [], _ => rfl
-      | [_], _ => rfl
-      | _ :: _ :: _, h => simp at h
-    omega
-  have hN : 1 ≤ n - 3 := by omega
-  have hvle := entry_le_wasc hiw
+  have hwd := wasc_add_desc v
   have hvne : v ≠ [] := List.ne_nil_of_length_pos (by omega)
   have hw0 : wasc (0 :: v) = wasc v + 1 := wasc_zero_cons hvne
-  have hwd := wasc_add_desc v
-  have hle0 : ∀ x ∈ 0 :: v, x ≤ wasc v := by
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact Nat.zero_le _
-    · exact hvle x hx
   have h0v : 0 :: v ∈ WA (1 + (n - 3)) := by
-    simpa using replicate_zero_append_mem hv hN 1
-  have h1 : (0 :: v) ++ [wasc (0 :: v) + 1] ∈ WA (1 + (n - 3) + 1) := by
-    refine append_mem_WA h0v (by omega) le_rfl (fun a b hs hbad => ?_)
-    have ha := hle0 a (hs.subset (by simp))
-    have hb := hle0 b (hs.subset (by simp))
-    unfold Bad at hbad
-    omega
-  have h2 : ((0 :: v) ++ [wasc (0 :: v) + 1]) ++ [wasc (0 :: v)] ∈
-      WA (1 + (n - 3) + 1 + 1) := by
-    refine append_mem_WA h1 (by omega) ?_ (fun a b hs hbad => ?_)
-    · have := wasc_le_append (0 :: v) [wasc (0 :: v) + 1]
-      omega
-    · rcases pair_sublist_append_singleton hs with h | ⟨ha, rfl⟩
-      · have ha := hle0 a (h.subset (by simp))
-        have hb := hle0 b (h.subset (by simp))
-        unfold Bad at hbad
-        omega
-      · have ha := hle0 a ha
-        unfold Bad at hbad
-        omega
-  have hwe : uWord v = ((0 :: v) ++ [wasc (0 :: v) + 1]) ++ [wasc (0 :: v)] := by
-    simp [uWord]
+    simpa using replicate_zero_append_mem hv (by omega) 1
+  have hw := append_descent_mem h0v (by omega) le_rfl
+    (fun y hy => lt_wasc_zero_cons (s := 1) hiw hvne hy)
   have hlen : (uWord v).length = n := by simp [uWord]; omega
   have hpos : (0 :: v).length = n - 2 := by simp; omega
   have g1 : (uWord v).getD (n - 2) 0 = wasc (0 :: v) + 1 := by
@@ -1705,9 +1255,9 @@ private theorem uWord_mem {n : ℕ} {v : List ℕ} (hv : v ∈ WA (n - 3)) (hd :
     rw [uWord, show n - 1 = (0 :: v).length + 1 by simp; omega, getD_append_at]
     rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hwe, show n = 1 + (n - 3) + 1 + 1 by omega]
-    exact h2
-  · exact lastDescentTop_eq_sub_one hlen (by omega) (by rw [g1, g2]; omega)
+  · rwa [show 1 + (n - 3) + 2 = n by omega] at hw
+  · rw [show n - 1 = n - 2 + 1 by omega] at g2 ⊢
+    exact lastDescentTop_eq (by omega) (by rw [g1, g2]; omega) (fun j _ _ => by omega)
   · refine ⟨n - 2, by omega, by omega, by rw [hlen]; omega, ?_⟩
     rw [g1, uWord, List.take_left' hpos]
   · obtain ⟨x, hx, hx0⟩ := exists_ne_zero_of_desc hd
@@ -1753,20 +1303,10 @@ private theorem exists_uWord {n : ℕ} {w : List ℕ} (hw : w ∈ quadrupleUSet 
     rw [ht, show n - 2 = n - 3 + 1 by omega, List.take_succ_cons]
   have hyu : w.getD (n - 1) 0 ∉ w.take (n - 2) := by
     intro hyu
-    have hy0 : w.getD (n - 1) 0 ≠ 0 := by omega
-    rw [hut] at hyu
-    have hyt : w.getD (n - 1) 0 ∈ t.take (n - 3) :=
-      (List.mem_cons.mp hyu).resolve_left hy0
-    have hsub : [0, w.getD (n - 1) 0] <+ w.take (n - 2) := by
-      rw [hut]
-      exact (List.singleton_sublist.mpr hyt).cons_cons 0
-    have hsub3 : [0, w.getD (n - 1) 0, w.getD (n - 1) 0] <+ w := by
-      have hy : [w.getD (n - 1) 0] <+ [w.getD (n - 2) 0, w.getD (n - 1) 0] :=
-        List.singleton_sublist.mpr (List.mem_cons_of_mem _ (List.mem_singleton_self _))
-      have := hsub.append hy
-      rw [← e2] at this
-      exact this
-    exact hav hsub3 (Or.inl ⟨by omega, rfl⟩)
+    refine hav.not_bad e2 (Or.inl ⟨?_, List.mem_cons_of_mem _ (List.mem_singleton_self _)⟩)
+      (Or.inl ⟨(by omega : 0 < w.getD (n - 1) 0), rfl⟩)
+    rw [hut] at hyu ⊢
+    exact zero_pair_sublist hyu (by omega)
   have hs : ∀ x ∈ w.take (n - 2), x + 1 ≤ wasc (w.take (n - 2)) := by
     intro x hx'
     have := hule x hx'
@@ -1880,6 +1420,13 @@ private theorem wasc_append_of_le {u : List ℕ} (hu : u ≠ []) {x : ℕ} (h : 
   have hlast := h _ (List.getLast_mem hu)
   rw [← e, List.append_assoc, singleton_append, wasc_append_pair, ite_eq_left hlast]
 
+/-- If `c` is above every entry of a nonempty word `u`, then `u` followed by `c + 1` and `c` has
+one weak ascent more than `u`. -/
+private theorem wasc_append_descent {u : List ℕ} (hu : u ≠ []) {c : ℕ} (h : ∀ y ∈ u, y < c) :
+    wasc (u ++ [c + 1, c]) = wasc u + 1 := by
+  rw [wasc_append_pair, ite_eq_right (by omega), Nat.add_zero,
+    wasc_append_of_le hu fun y hy => (h y hy).le.trans (Nat.le_succ c)]
+
 /-- Removing `t` leading zeros from a word of `W` with enough slack. -/
 private theorem strip_zeros : ∀ (t : ℕ) {u : List ℕ} {N : ℕ}, u ∈ WA N → u ≠ [] →
     (∀ z ∈ u, z + t ≤ wasc u) →
@@ -1902,84 +1449,60 @@ private theorem strip_zeros : ∀ (t : ℕ) {u : List ℕ} {N : ℕ}, u ∈ WA N
 private def vWord (s j : ℕ) (v : List ℕ) : List ℕ :=
   (replicate s 0 ++ v) ++ [wasc (0 :: v) + 1, wasc (0 :: v), wasc (0 :: v) + 1 + j]
 
+private theorem vWord_length (s j : ℕ) (v : List ℕ) :
+    (vWord s j v).length = s + v.length + 3 := by
+  simp [vWord]
+  omega
+
+private theorem vWord_getD (s j : ℕ) (v : List ℕ) (i : ℕ) :
+    (vWord s j v).getD (s + v.length + i) 0 =
+      [wasc (0 :: v) + 1, wasc (0 :: v), wasc (0 :: v) + 1 + j].getD i 0 := by
+  rw [vWord, show s + v.length + i = (List.replicate s (0 : ℕ) ++ v).length + i by simp,
+    getD_append_at]
+
 private theorem vWord_mem {n s j N : ℕ} {v : List ℕ} (hs : 1 ≤ s) (hv : v ∈ WA N) (hN : 1 ≤ N)
     (hn : n = s + N + 3) (hj : 1 ≤ j) (hjs : j + (if desc v = 0 then 1 else 0) ≤ s) :
     vWord s j v ∈ quadrupleVSet n 1 := by
   obtain ⟨hlenv, hiw, -⟩ := mem_WA_iff.mp hv
   have hvne : v ≠ [] := List.ne_nil_of_length_pos (by omega)
-  have hvle := entry_le_wasc hiw
   have hw0 : wasc (0 :: v) = wasc v + 1 := wasc_zero_cons hvne
   have hwd := wasc_add_desc v
-  have hu : replicate s 0 ++ v ∈ WA (s + N) := replicate_zero_append_mem hv hN s
-  have hune : replicate s 0 ++ v ≠ [] := by simp [hvne]
   have hwu : wasc (replicate s 0 ++ v) = s - 1 + wasc (0 :: v) := wasc_replicate_zero_append hs v
-  have hule : ∀ x ∈ replicate s 0 ++ v, x ≤ wasc v := by
-    intro x hx
-    rcases List.mem_append.mp hx with hx | hx
-    · rw [List.eq_of_mem_replicate hx]
-      exact Nat.zero_le _
-    · exact hvle x hx
-  have h1 : (replicate s 0 ++ v) ++ [wasc (0 :: v) + 1] ∈ WA (s + N + 1) := by
-    refine append_mem_WA hu (by omega) (by omega) (fun a b hs' hbad => ?_)
-    have ha := hule a (hs'.subset (by simp))
-    have hb := hule b (hs'.subset (by simp))
+  have hlt : ∀ y ∈ replicate s 0 ++ v, y < wasc (0 :: v) := fun _ => lt_wasc_zero_cons hiw hvne
+  have h2 := append_descent_mem (replicate_zero_append_mem hv hN s) (by omega) (by omega) hlt
+  have hw2 := wasc_append_descent (by simp [hvne]) hlt
+  have h3 : (replicate s 0 ++ v) ++ [wasc (0 :: v) + 1, wasc (0 :: v)] ++
+      [wasc (0 :: v) + 1 + j] ∈ WA (s + N + 2 + 1) := by
+    have hle : ∀ y ∈ (replicate s 0 ++ v) ++ [wasc (0 :: v) + 1, wasc (0 :: v)],
+        y ≤ wasc (0 :: v) + 1 := by
+      intro y hy
+      rcases List.mem_append.mp hy with hy | hy
+      · exact (hlt y hy).le.trans (Nat.le_succ _)
+      · simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+        omega
+    refine append_mem_WA h2 (by omega) (by omega) (fun a b hs' hbad => ?_)
+    have ha := hle a (hs'.subset (by simp))
+    have hb := hle b (hs'.subset (by simp))
     unfold Bad at hbad
     omega
-  have hw1 : wasc ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) = s + wasc (0 :: v) := by
-    rw [wasc_append_of_le hune (fun y hy => by have := hule y hy; omega)]
-    omega
-  have h2 : ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++ [wasc (0 :: v)] ∈
-      WA (s + N + 1 + 1) := by
-    refine append_mem_WA h1 (by omega) (by omega) (fun a b hs' hbad => ?_)
-    rcases pair_sublist_append_singleton hs' with h | ⟨ha, rfl⟩
-    · have ha := hule a (h.subset (by simp))
-      have hb := hule b (h.subset (by simp))
-      unfold Bad at hbad
-      omega
-    · have ha := hule a ha
-      unfold Bad at hbad
-      omega
-  have hle2 : ∀ x ∈ ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++ [wasc (0 :: v)],
-      x ≤ wasc (0 :: v) + 1 := by
-    intro x hx
-    rcases List.mem_append.mp hx with hx | hx
-    · rcases List.mem_append.mp hx with hx | hx
-      · have := hule x hx
-        omega
-      · rw [List.mem_singleton.mp hx]
-    · rw [List.mem_singleton.mp hx]
-      omega
-  have h3 : (((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++ [wasc (0 :: v)]) ++
-      [wasc (0 :: v) + 1 + j] ∈ WA (s + N + 1 + 1 + 1) := by
-    refine append_mem_WA h2 (by omega) ?_ (fun a b hs' hbad => ?_)
-    · have := wasc_le_append ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) [wasc (0 :: v)]
-      omega
-    · have ha := hle2 a (hs'.subset (by simp))
-      have hb := hle2 b (hs'.subset (by simp))
-      unfold Bad at hbad
-      omega
-  have hwe : vWord s j v = (((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++
-      [wasc (0 :: v)]) ++ [wasc (0 :: v) + 1 + j] := by
-    simp [vWord]
-  have hulen : (replicate s 0 ++ v).length = n - 3 := by simp; omega
-  have hlen : (vWord s j v).length = n := by simp [vWord]; omega
+  have hlen := vWord_length s j v
   have g3 : (vWord s j v).getD (n - 3) 0 = wasc (0 :: v) + 1 := by
-    rw [vWord, show n - 3 = (List.replicate s (0 : ℕ) ++ v).length + 0 by omega,
-      getD_append_at]
+    rw [show n - 3 = s + v.length + 0 by omega, vWord_getD]
     rfl
   have g2 : (vWord s j v).getD (n - 2) 0 = wasc (0 :: v) := by
-    rw [vWord, show n - 2 = (List.replicate s (0 : ℕ) ++ v).length + 1 by omega,
-      getD_append_at]
+    rw [show n - 2 = s + v.length + 1 by omega, vWord_getD]
     rfl
   have g1 : (vWord s j v).getD (n - 1) 0 = wasc (0 :: v) + 1 + j := by
-    rw [vWord, show n - 1 = (List.replicate s (0 : ℕ) ++ v).length + 2 by omega,
-      getD_append_at]
+    rw [show n - 1 = s + v.length + 2 by omega, vWord_getD]
     rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [hwe, show n = s + N + 1 + 1 + 1 by omega]
-    exact h3
-  · exact lastDescentTop_eq_sub_two hlen (by omega) (by rw [g2, g3]; omega)
-      (by rw [g1, g2]; omega)
+  · rw [hn]
+    simpa [vWord] using h3
+  · rw [show n - 2 = n - 3 + 1 by omega] at g2 ⊢
+    refine lastDescentTop_eq (by omega) (by rw [g2, g3]; omega) (fun i _ _ => ?_)
+    obtain rfl : i = n - 3 + 1 := by omega
+    rw [g2, show n - 3 + 1 + 1 = n - 1 by omega, g1]
+    omega
   · rw [g1]
     split_ifs at hjs with hd <;> omega
   · rw [g2]
@@ -2009,58 +1532,24 @@ private theorem exists_vWord {n : ℕ} {w : List ℕ} (hw : w ∈ quadrupleVSet 
   obtain ⟨t, ht⟩ := eq_zero_cons_of_mem hwW (by omega)
   have hut : w.take (n - 3) = 0 :: t.take (n - 4) := by
     rw [ht, show n - 3 = n - 4 + 1 by omega, List.take_succ_cons]
-  -- a triple made of `0`, a later entry of the prefix and an entry of the suffix
-  have triple0 : ∀ a b : ℕ, a ∈ w.take (n - 3) → a ≠ 0 →
-      [b] <+ [w.getD (n - 3) 0, w.getD (n - 2) 0, w.getD (n - 1) 0] → [0, a, b] <+ w := by
-    intro a b ha ha0 hb
-    rw [hut] at ha
-    have hat : a ∈ t.take (n - 4) := (List.mem_cons.mp ha).resolve_left ha0
-    have hsub : [0, a] <+ w.take (n - 3) := by
-      rw [hut]
-      exact (List.singleton_sublist.mpr hat).cons_cons 0
-    have := hsub.append hb
-    rw [← e3] at this
-    exact this
+  have pair0 : ∀ a ∈ w.take (n - 3), a ≠ 0 → [0, a] <+ w.take (n - 3) := by
+    rw [hut]
+    exact fun _ => zero_pair_sublist
   have hM2 : 2 ≤ w.getD (n - 3) 0 := by omega
   have hlt : ∀ z ∈ w.take (n - 3), z < w.getD (n - 3) 0 := by
     intro z hz
     by_contra hge
     rcases Nat.eq_or_lt_of_le (Nat.le_of_not_lt hge) with he | hgt
-    · have := triple0 z (w.getD (n - 3) 0) hz (by omega)
-        (List.singleton_sublist.mpr (by simp))
-      rw [← he] at this
-      exact hav this (Or.inl ⟨by omega, rfl⟩)
-    · have h2 : [w.getD (n - 3) 0, w.getD (n - 2) 0] <+
-          [w.getD (n - 3) 0, w.getD (n - 2) 0, w.getD (n - 1) 0] :=
-        List.sublist_append_left [w.getD (n - 3) 0, w.getD (n - 2) 0] [w.getD (n - 1) 0]
-      have hs3 : [z, w.getD (n - 3) 0, w.getD (n - 2) 0] <+ w := by
-        have := (List.singleton_sublist.mpr hz).append h2
-        rw [← e3] at this
-        exact this
-      exact hav hs3 (Or.inr ⟨by omega, by omega⟩)
-  have hxu : w.getD (n - 2) 0 ∉ w.take (n - 3) := by
-    intro hx
-    have := triple0 _ (w.getD (n - 2) 0) hx hne (List.singleton_sublist.mpr (by simp))
-    exact hav this (Or.inl ⟨by omega, rfl⟩)
+    · exact hav.not_bad e3 (Or.inl ⟨pair0 z hz (by omega), by simp⟩) (Or.inl ⟨by omega, he.symm⟩)
+    · exact hav.not_bad e3 (Or.inr ⟨hz, List.sublist_append_left [_, _] _⟩)
+        (Or.inr ⟨hgt, by omega⟩)
+  have hxu : w.getD (n - 2) 0 ∉ w.take (n - 3) := fun hx =>
+    hav.not_bad e3 (Or.inl ⟨pair0 _ hx hne, by simp⟩) (Or.inl ⟨Nat.pos_of_ne_zero hne, rfl⟩)
   have hzero : 0 ∈ w.take (n - 3) := by rw [hut]; simp
-  have hyx : w.getD (n - 1) 0 ≠ w.getD (n - 2) 0 := by
-    intro he
-    have hs3 : [0, w.getD (n - 2) 0, w.getD (n - 1) 0] <+ w := by
-      have := (List.singleton_sublist.mpr hzero).append
-        (by simp : [w.getD (n - 2) 0, w.getD (n - 1) 0] <+
-          [w.getD (n - 3) 0, w.getD (n - 2) 0, w.getD (n - 1) 0])
-      rw [← e3] at this
-      exact this
-    exact hav hs3 (Or.inl ⟨by omega, he.symm⟩)
-  have hyM : w.getD (n - 1) 0 ≠ w.getD (n - 3) 0 := by
-    intro he
-    have hs3 : [0, w.getD (n - 3) 0, w.getD (n - 1) 0] <+ w := by
-      have := (List.singleton_sublist.mpr hzero).append
-        (by simp : [w.getD (n - 3) 0, w.getD (n - 1) 0] <+
-          [w.getD (n - 3) 0, w.getD (n - 2) 0, w.getD (n - 1) 0])
-      rw [← e3] at this
-      exact this
-    exact hav hs3 (Or.inl ⟨by omega, he.symm⟩)
+  have hyx : w.getD (n - 1) 0 ≠ w.getD (n - 2) 0 := fun he =>
+    hav.not_bad e3 (Or.inr ⟨hzero, by simp⟩) (Or.inl ⟨Nat.pos_of_ne_zero hne, he.symm⟩)
+  have hyM : w.getD (n - 1) 0 ≠ w.getD (n - 3) 0 := fun he =>
+    hav.not_bad e3 (Or.inr ⟨hzero, by simp⟩) (Or.inl ⟨by omega, he.symm⟩)
   have hu : w.take (n - 3) ∈ WA (n - 3) := take_mem_WA hwW (by omega)
   have hbM : w.getD (n - 3) 0 ≤ wasc (w.take (n - 3)) + 1 := by
     have := hiw.2 (n - 3) (by omega)
@@ -2099,41 +1588,19 @@ private theorem exists_vWord {n : ℕ} {w : List ℕ} (hw : w ∈ quadrupleVSet 
     simp only [cons.injEq, and_true]
     omega
 
-private theorem desc_append_of_le {u : List ℕ} (hu : u ≠ []) {x : ℕ} (h : ∀ y ∈ u, y ≤ x) :
-    desc (u ++ [x]) = desc u := by
-  have e := List.dropLast_append_getLast hu
-  have hlast := h _ (List.getLast_mem hu)
-  rw [← e, List.append_assoc, singleton_append, desc_append_pair, ite_eq_right (by omega)]
-  rfl
-
-private theorem vWord_length (s j : ℕ) (v : List ℕ) :
-    (vWord s j v).length = s + v.length + 3 := by
-  simp [vWord]
-  omega
-
-private theorem vWord_getD (s j : ℕ) (v : List ℕ) :
-    (vWord s j v).getD (s + v.length) 0 = wasc (0 :: v) + 1 := by
-  rw [vWord, show s + v.length = (List.replicate s (0 : ℕ) ++ v).length + 0 by simp,
-    getD_append_at]
-  rfl
-
 private theorem vWord_desc {s j : ℕ} {v : List ℕ} (hv : IsWeakAscentSeq v) (hvne : v ≠ []) :
     desc (vWord s j v) = desc v + 1 := by
-  have hvle := entry_le_wasc hv
-  have hw0 : wasc (0 :: v) = wasc v + 1 := wasc_zero_cons hvne
-  have hule : ∀ x ∈ replicate s 0 ++ v, x ≤ wasc (0 :: v) + 1 := by
-    intro x hx
-    rcases List.mem_append.mp hx with hx | hx
-    · rw [List.eq_of_mem_replicate hx]
-      exact Nat.zero_le _
-    · have := hvle x hx
-      omega
-  have e : vWord s j v = ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++
-      [wasc (0 :: v), wasc (0 :: v) + 1 + j] := by
-    simp [vWord]
-  rw [e, desc_append_pair, ite_eq_right (by omega), List.append_assoc, singleton_append,
-    desc_append_pair, ite_eq_left (by omega), desc_append_of_le (by simp [hvne]) hule,
-    desc_replicate_zero_append]
+  have hw : wasc (vWord s j v) = wasc (replicate s 0 ++ v) + 2 := by
+    rw [show vWord s j v = ((replicate s 0 ++ v) ++ [wasc (0 :: v) + 1]) ++
+        [wasc (0 :: v), wasc (0 :: v) + 1 + j] by simp [vWord], wasc_append_pair,
+      ite_eq_left (by omega), List.append_assoc, singleton_append,
+      wasc_append_descent (by simp [hvne]) fun _ => lt_wasc_zero_cons hv hvne]
+  have h1 := wasc_add_desc (vWord s j v)
+  have h2 := wasc_add_desc (replicate s 0 ++ v)
+  have := List.length_pos_of_ne_nil hvne
+  rw [vWord_length] at h1
+  rw [desc_replicate_zero_append, length_append, length_replicate] at h2
+  omega
 
 private theorem card_V_fiber (n a k : ℕ) (ha : 2 ≤ a) :
     {w | w ∈ quadrupleVSet n 1 ∧ (w.getD (n - 3) 0, desc w - 1) = (a, k)}.ncard =
@@ -2151,10 +1618,10 @@ private theorem card_V_fiber (n a k : ℕ) (ha : 2 ≤ a) :
       have hw0 : wasc (0 :: v) = wasc v + 1 := wasc_zero_cons hvne
       have hwd := wasc_add_desc v
       have hlenw := vWord_length s j v
-      have hpos : n - 3 = s + v.length := by
+      have hpos : n - 3 = s + v.length + 0 := by
         have := (mem_WA_iff.mp (hw.1)).1
         omega
-      rw [Prod.mk.injEq, hpos, vWord_getD, vWord_desc hiw hvne] at hg
+      rw [Prod.mk.injEq, hpos, vWord_getD, List.getD_cons_zero, vWord_desc hiw hvne] at hg
       obtain ⟨ha', hk'⟩ := hg
       have hN' : v.length = a + k - 1 := by omega
       have hs' : s = n - a - k - 2 := by omega
@@ -2180,7 +1647,8 @@ private theorem card_V_fiber (n a k : ℕ) (ha : 2 ≤ a) :
       refine ⟨vWord_mem hs1 hv (by omega) (by omega) hj.1 (by rw [hd]; split_ifs at hj ⊢ <;> omega),
         ?_⟩
       simp only
-      rw [show n - 3 = n - a - k - 2 + v.length by omega, vWord_getD, vWord_desc hiw hvne]
+      rw [show n - 3 = n - a - k - 2 + v.length + 0 by omega, vWord_getD, List.getD_cons_zero,
+        vWord_desc hiw hvne]
       simp only [Prod.mk.injEq]
       omega
   rw [key, Set.InjOn.ncard_image, Set.ncard_prod, ncard_WA_desc (by omega)]
@@ -2260,12 +1728,12 @@ private theorem card_V (n : ℕ) :
     have hvne : v ≠ [] := List.ne_nil_of_length_pos (by omega)
     have hw0 : wasc (0 :: v) = wasc v + 1 := wasc_zero_cons hvne
     have hwd := wasc_add_desc v
-    have hpos : n - 3 = s + v.length := by
+    have hpos : n - 3 = s + v.length + 0 := by
       have := (mem_WA_iff.mp hw.1).1
       rw [vWord_length] at this
       omega
     simp only [Finset.mem_product, Finset.mem_Icc, Finset.mem_insert]
-    rw [hpos, vWord_getD, vWord_desc hiw hvne]
+    rw [hpos, vWord_getD, List.getD_cons_zero, vWord_desc hiw hvne]
     split_ifs at hjs with hd <;> omega
 
 private theorem sum_two_pow_Icc (m : ℕ) : ∑ a ∈ Finset.Icc 2 (m + 1), 2 ^ (a - 2) + 1 = 2 ^ m := by
@@ -2522,15 +1990,16 @@ private theorem mul_U : (D ^ 2 - x ^ 3) * U = D ^ 2 * piece 0 := by
   unfold piece
   rw [← mul_assoc, ← pow_add, coeff_X_pow_mul', ite_eq_right (by omega)]
 
+private theorem one_sub_X_ne_zero : E ≠ 0 := by
+  intro h
+  have := congrArg constantCoeff h
+  simp at this
+
 private theorem U_series : (D * (1 - 3 * x + x ^ 2)) * U = x ^ 6 := by
-  have hE : E ≠ 0 := by
-    intro h
-    have := congrArg constantCoeff h
-    simp at this
   have h := congrArg (fun P : PowerSeries ℤ => D * P) mul_U
   change D * ((D ^ 2 - x ^ 3) * U) = D * (D ^ 2 * piece 0) at h
   rw [piece_initial] at h
-  apply mul_left_cancel₀ hE
+  apply mul_left_cancel₀ one_sub_X_ne_zero
   convert h using 1
   ring
 
@@ -2654,11 +2123,7 @@ private theorem V_eq_U : V = U := by
     intro h
     have := congrArg constantCoeff h
     simp at this
-  have hE : E ≠ 0 := by
-    intro h
-    have := congrArg constantCoeff h
-    simp at this
-  apply mul_left_cancel₀ (mul_ne_zero hD (pow_ne_zero 2 hE))
+  apply mul_left_cancel₀ (mul_ne_zero hD (pow_ne_zero 2 one_sub_X_ne_zero))
   calc
     _ = (x ^ 5 * (D * diagonal 2 0) + D * U) * (E ^ 2 * weight) := by
       rw [V_convolution]
