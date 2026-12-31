@@ -15,7 +15,6 @@ public import Mathlib.Topology.Covering.Basic
 
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Topology.Subpath
 
 /-!
@@ -263,10 +262,6 @@ private noncomputable def localSection {x₀ : X} {U : Set X} (hU : IsGoodSet U)
     (he : e.1 ∈ U) (z : U) : UniversalCover x₀ :=
   extend e (sectionPath hU he z)
 
-private theorem localSection_fst {x₀ : X} {U : Set X} (hU : IsGoodSet U) {e : UniversalCover x₀}
-    (he : e.1 ∈ U) (z : U) : (localSection hU he z).1 = z.1 :=
-  rfl
-
 private theorem localSection_mem_sheet {x₀ : X} {U : Set X} (hU : IsGoodSet U)
     {e : UniversalCover x₀}
     (he : e.1 ∈ U) (z : U) : localSection hU he z ∈ sheet e U :=
@@ -421,120 +416,29 @@ private theorem isCoveringMap_proj_aux {x₀ : X}
     IsCoveringMap (proj (x₀ := x₀)) := by
   intro y
   obtain ⟨U, hyU, -, hU⟩ := hgood y Set.univ isOpen_univ (Set.mem_univ y)
-  have hcont : Continuous (proj (x₀ := x₀)) :=
-    continuous_proj_aux hgood
-  have hdisc : DiscreteTopology (proj (x₀ := x₀) ⁻¹' {y}) := by
-    rw [discreteTopology_iff_isOpen_singleton]
-    intro a
-    have haU : a.1.1 ∈ U := by
-      have hay : a.1.1 = y := a.2
-      rw [hay]; exact hyU
-    have hsing : ({a} : Set (proj (x₀ := x₀) ⁻¹' {y})) =
-        Subtype.val ⁻¹' (sheet a.1 U) := by
-      ext ⟨b, hb⟩
-      simp only [Set.mem_singleton_iff, Set.mem_preimage]
-      constructor
-      · intro h
-        have hb1 : b = a.1 := congrArg Subtype.val h
-        rw [hb1]
-        exact mem_sheet_self a.1 U haU
-      · intro h
-        apply Subtype.ext
-        have hby : b.1 = y := hb
-        have hay : a.1.1 = y := a.2
-        exact eq_of_mem_sheet_of_fst_eq hU a.1 haU h
-          (mem_sheet_self a.1 U haU) (hby.trans hay.symm)
-    rw [hsing]
-    exact (isOpen_sheet hU haU).preimage continuous_subtype_val
-  let ptOf : (proj (x₀ := x₀) ⁻¹' U) →
-      (proj (x₀ := x₀) ⁻¹' {y}) :=
-    fun e => ⟨localSection hU e.2 ⟨y, hyU⟩,
-      Set.mem_singleton_iff.mpr (localSection_fst hU e.2 ⟨y, hyU⟩)⟩
-  have hptOf_mem : ∀ e : proj (x₀ := x₀) ⁻¹' U,
-      (ptOf e).1 ∈ sheet e.1 U :=
-    fun e => localSection_mem_sheet hU e.2 ⟨y, hyU⟩
-  have hptOf_eq_iff : ∀ (e : proj (x₀ := x₀) ⁻¹' U)
-      (a : proj (x₀ := x₀) ⁻¹' {y}),
-      ptOf e = a ↔ e.1 ∈ sheet a.1 U := by
-    intro e a
-    have haU : a.1.1 ∈ U := by
-      have hay : a.1.1 = y := a.2
-      rw [hay]; exact hyU
-    constructor
-    · intro h
-      have hmem : (ptOf e).1 ∈ sheet e.1 U := hptOf_mem e
-      have hval : (ptOf e).1 = a.1 := congrArg Subtype.val h
-      rw [hval] at hmem
-      exact mem_sheet_symm hmem
-    · intro h
-      apply Subtype.ext
-      have hptmem : (ptOf e).1 ∈ sheet a.1 U :=
-        sheet_subset_of_mem h (hptOf_mem e)
-      have hpty : (ptOf e).1.1 = y := (ptOf e).2
-      have hay : a.1.1 = y := a.2
-      exact eq_of_mem_sheet_of_fst_eq hU a.1 haU hptmem
-        (mem_sheet_self a.1 U haU) (hpty.trans hay.symm)
-  have hptOf_cont : Continuous ptOf := by
-    have hloc : IsLocallyConstant ptOf :=
-      IsLocallyConstant.iff_isOpen_fiber.mpr fun a => by
-        have haU : a.1.1 ∈ U := by
-          have hay : a.1.1 = y := a.2
-          rw [hay]; exact hyU
-        have hpre : ptOf ⁻¹' {a} =
-            Subtype.val ⁻¹' (sheet a.1 U) := by
-          ext e
-          simp only [Set.mem_preimage, Set.mem_singleton_iff]
-          exact hptOf_eq_iff e a
-        rw [hpre]
-        exact (isOpen_sheet hU haU).preimage continuous_subtype_val
-    exact hloc.continuous
-  have hfiberU : ∀ a : proj (x₀ := x₀) ⁻¹' {y}, a.1.1 ∈ U := by
-    intro a
-    have hay : a.1.1 = y := a.2
-    rw [hay]; exact hyU
-  have hsection_ptOf : ∀ e : proj (x₀ := x₀) ⁻¹' U,
-      localSection hU (hfiberU (ptOf e)) ⟨e.1.1, e.2⟩ = e.1 := by
-    intro e
-    have hptU : (ptOf e).1.1 ∈ U := hfiberU (ptOf e)
-    have h1 : localSection hU hptU ⟨e.1.1, e.2⟩ ∈
-        sheet (ptOf e).1 U :=
-      localSection_mem_sheet hU hptU ⟨e.1.1, e.2⟩
-    have h2 : e.1 ∈ sheet (ptOf e).1 U :=
-      mem_sheet_symm (hptOf_mem e)
-    exact eq_of_mem_sheet_of_fst_eq hU (ptOf e).1 hptU h1 h2 rfl
-  have hptOf_section : ∀ (a : proj (x₀ := x₀) ⁻¹' {y}) (z : U),
-      ptOf ⟨localSection hU (hfiberU a) z,
-        by change (localSection hU (hfiberU a) z).1 ∈ U
-           exact (localSection_fst hU (hfiberU a) z).symm ▸ z.2⟩ = a := by
-    intro a z
-    rw [hptOf_eq_iff]
-    exact localSection_mem_sheet hU (hfiberU a) z
-  refine ⟨hdisc, U, hyU, hU.1, hU.1.preimage hcont, ?_, ?_⟩
-  · refine { toFun := ?_
-             invFun := ?_
-             left_inv := ?_
-             right_inv := ?_
-             continuous_toFun := ?_
-             continuous_invFun := ?_ }
-    · exact fun e => Prod.mk (⟨e.1.1, e.2⟩ : U) (ptOf e)
-    · exact fun p => ⟨localSection hU (hfiberU p.2) p.1, by
-        change (localSection hU (hfiberU p.2) p.1).1 ∈ U
-        exact (localSection_fst hU (hfiberU p.2) p.1).symm ▸ p.1.2⟩
-    · exact fun e => Subtype.ext (hsection_ptOf e)
-    · rintro ⟨z, a⟩
-      apply Prod.ext
-      · apply Subtype.ext
-        change (localSection hU (hfiberU a) z).1 = z.1
-        exact localSection_fst hU _ z
-      · exact hptOf_section a z
-    · exact Continuous.prodMk
-        (Continuous.subtype_mk (hcont.comp continuous_subtype_val) _) hptOf_cont
-    · rw [continuous_prod_of_discrete_right]
-      intro a
-      exact Continuous.subtype_mk
-        (continuous_localSection hgood hU (hfiberU a)) _
-  · intro e
-    rfl
+  -- The sheets over `U` are indexed by the discrete set of path classes from `x₀` to `y`.
+  let _ : TopologicalSpace (Path.Homotopic.Quotient x₀ y) := ⊥
+  have : DiscreteTopology (Path.Homotopic.Quotient x₀ y) := ⟨rfl⟩
+  let S (c : Path.Homotopic.Quotient x₀ y) := sheet ⟨y, c⟩ U
+  have hS : proj (x₀ := x₀) ⁻¹' U ⊆ ⋃ c, S c := fun e he =>
+    Set.mem_iUnion_of_mem (localSection hU he ⟨y, hyU⟩).2
+      (mem_sheet_symm (localSection_mem_sheet hU he ⟨y, hyU⟩))
+  refine IsEvenlyCovered.to_isEvenlyCovered_preimage (I := Path.Homotopic.Quotient x₀ y) ?_
+  rcases isEmpty_or_nonempty (Path.Homotopic.Quotient x₀ y) with _ | _
+  · exact .of_preimage_eq_empty _ (hU.1.mem_nhds hyU) (by simpa using hS)
+  have : Nonempty (UniversalCover x₀) := ⟨⟨y, Classical.arbitrary _⟩⟩
+  refine .of_trivialization (t := hU.1.trivializationDiscrete S U
+    (fun c W hW => ⟨fun h => ?_, fun h => ?_⟩)
+    (fun c _ ha _ hb => eq_of_mem_sheet_of_fst_eq hU ⟨y, c⟩ hyU ha hb)
+    (fun c z hz => ⟨_, localSection_mem_sheet hU (e := ⟨y, c⟩) hyU ⟨z, hz⟩, rfl⟩)
+    (fun c d hcd => Set.disjoint_left.mpr fun e hc hd => hcd ?_) hS) hyU
+  · exact (h.preimage (continuous_proj_aux hgood)).inter
+      ((isTopologicalBasis_sheet hgood).isOpen ⟨⟨y, c⟩, U, hU, hyU, rfl⟩)
+  · rw [hU.1.isOpenEmbedding_subtypeVal.isOpen_iff_preimage_isOpen (by simpa using hW)]
+    convert h.preimage (continuous_localSection hgood hU (e := ⟨y, c⟩) hyU) using 1
+    exact Set.ext fun z => ⟨fun hz => ⟨hz, localSection_mem_sheet hU _ z⟩, And.left⟩
+  · exact eq_of_heq (Sigma.mk.inj (eq_of_mem_sheet_of_fst_eq hU ⟨y, c⟩ hyU
+      (mem_sheet_self _ U hyU) (sheet_subset_of_mem hc (mem_sheet_symm hd)) rfl)).2
 
 /-- `Path.Homotopic.Quotient.cast` on the left factor commutes with composition. -/
 private theorem quot_cast_trans {a a' b c : X} (h : a' = a) (A : Path.Homotopic.Quotient a b)
