@@ -160,24 +160,13 @@ private theorem eval_exposed (σ : V → List α) (f : V → View α)
     | inr v =>
       have hm : evalWord (fun v => (f v).2.1)
           (if (f v).2.1.isEmpty then [] else [Sum.inr v]) = (f v).2.1 := by
-        split
-        · next he => exact (List.isEmpty_iff.mp he).symm
-        · simp [evalWord]
+        split <;> simp_all [evalWord]
       change evalWord _ ((f v).1.map Sum.inl ++ _ ++ (f v).2.2.map Sum.inl) = σ v
       rw [WordEq.evalWord_append, WordEq.evalWord_append, eval_letters, eval_letters, hm, h]
 
 private theorem mem_exposed (f : V → View α) (w : List (α ⊕ V)) (v : V) :
     Sum.inr v ∈ w.flatMap (exposeSymbol f) ↔ Sum.inr v ∈ w ∧ (f v).2.1 ≠ [] := by
-  rw [List.mem_flatMap]
-  constructor
-  · rintro ⟨a | x, hx, hv⟩
-    · simp [exposeSymbol] at hv
-    · by_cases he : (f x).2.1 = []
-      · simp [exposeSymbol, he] at hv
-      · have h : v = x := by simpa [exposeSymbol, he] using hv
-        exact h.symm ▸ And.intro hx he
-  · rintro ⟨hv, he⟩
-    exact ⟨.inr v, hv, by simp [exposeSymbol, he]⟩
+  simp [exposeSymbol]
 
 private theorem expose_valid (s : State α V) (f : V → View (Letter α)) (hs : Valid s)
     (h : ∀ v, (f v).1 ++ (f v).2.1 ++ (f v).2.2 = s.subst v) :
@@ -231,21 +220,11 @@ private theorem cut_guard [DecidableEq α] (w : List α) (a : α) (hw : w.head? 
     rw [List.drop_left]
   dsimp only
   rw [hd]
-  refine ⟨ht, ?_, ?_⟩
-  · have hn : (w.takeWhile (· == a)).head? = some a := by simp [List.head?_takeWhile, hw]
-    cases he : (w.takeWhile (· == a)).getLast? with
-    | none => rw [List.getLast?_eq_none_iff.mp he] at hn; contradiction
-    | some b =>
-      obtain ⟨u, hu⟩ := List.getLast?_eq_some_iff.mp he
-      have hall := List.all_takeWhile (l := w) (p := fun x => x == a)
-      rw [hu] at hall
-      simp only [List.all_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
-        beq_iff_eq] at hall
-      exact congrArg some hall.2
-  · intro he
-    have h := List.head?_dropWhile_not (fun x => x == a) w
-    rw [he] at h
-    simp at h
+  refine ⟨ht, ?_, fun he => by simpa [he] using List.head?_dropWhile_not (fun x => x == a) w⟩
+  have hn : (w.takeWhile (· == a)).head? = some a := by simp [List.head?_takeWhile, hw]
+  cases he : (w.takeWhile (· == a)).getLast? with
+  | none => rw [List.getLast?_eq_none_iff.mp he] at hn; contradiction
+  | some b => simpa using List.all_eq_true.mp List.all_takeWhile b (List.mem_of_getLast? he)
 
 private theorem cut_spec [DecidableEq α] (w : List α) :
     let u := CutView w
@@ -357,11 +336,9 @@ private theorem shift_crossing (σ : V → List α) (x : α ⊕ V) (w : List (α
   refine and_congr_right' (and_congr_right' (not_congr (and_congr_right' ?_)))
   constructor
   · rintro ⟨_ | i, v, k, hi, hv, hp⟩
-    · simp at hi
-      subst x
+    · obtain rfl : x = .inr v := by simpa using hi
       have hl := hv.length_le
-      simp [imageOf, evalWord] at hp
-      simp at hl
+      simp [imageOf, evalWord] at hp hl
       omega
     · refine ⟨i, v, k, hi, hv, ?_⟩
       rw [List.take_succ_cons, eval_cons, List.length_append] at hp
@@ -479,24 +456,15 @@ private theorem shielded_append (σ : V → List α) (a b : α) {l r : List (α 
     (hl : Shielded σ a b l) (hr : Shielded σ a b r) : Shielded σ a b (l ++ r) := by
   intro u v w he
   rcases List.append_eq_append_iff.mp he with ⟨t, rfl, ht⟩ | ⟨t, rfl, ht⟩
-  · obtain ⟨h, h'⟩ := hr t v w ht
-    refine ⟨fun hv => ?_, h'⟩
-    obtain ⟨c, hc, hn⟩ := h hv
-    exact ⟨c, by simp [List.getLast?_append, hc], hn⟩
+  · have := hr t v w ht
+    grind
   · cases t with
     | nil =>
-      simp only [List.append_nil, List.nil_append] at *
-      obtain ⟨h, h'⟩ := hr [] v w ht.symm
-      refine ⟨fun hv => ?_, h'⟩
-      obtain ⟨c, hc, _⟩ := h hv
-      contradiction
+      have := hr [] v w ht.symm
+      grind
     | cons x t =>
-      rw [List.cons_append, List.cons.injEq] at ht
-      obtain ⟨rfl, rfl⟩ := ht
-      obtain ⟨h, h'⟩ := hl u v t rfl
-      refine ⟨h, fun hv => ?_⟩
-      obtain ⟨c, hc, hn⟩ := h' hv
-      exact ⟨c, List.mem_head?_append_of_mem_head? hc, hn⟩
+      have := hl u v t
+      grind
 
 private theorem shielded_not_crossing {σ : V → List α} {a b : α} {w : List (α ⊕ V)}
     (hne : ∀ v, Sum.inr v ∈ w → σ v ≠ []) (l : List (α ⊕ V))
@@ -517,22 +485,14 @@ private theorem shielded_not_crossing {σ : V → List α} {a b : α} {w : List 
       | inl c =>
         have hc : c = a := by simpa [imageOf] using hx
         subst c
-        cases w with
-        | nil => simp [evalWord] at hw
-        | cons y r =>
-          cases y with
-          | inl d =>
-            have hd : d = b := by simpa [evalWord] using hw
-            exact hn ⟨rfl, by simp [hd]⟩
-          | inr v =>
-            have hv : (σ v).head? = some b := by
-              rw [eval_cons] at hw
-              have hv := hne v (by simp)
-              cases h' : σ v with
-              | nil => exact (hv h').elim
-              | cons c t => simpa [imageOf, h'] using hw
-            obtain ⟨d, hd, hne⟩ := (h (l ++ [.inl a]) v r (by simp)).1 hv
-            exact hne (by simpa using hd.symm)
+        rcases w with _ | ⟨d | v, r⟩
+        · simp [evalWord] at hw
+        · exact hn ⟨rfl, by simpa [evalWord] using hw⟩
+        · have hv : (σ v).head? = some b := by
+            change (σ v ++ evalWord σ r).head? = some b at hw
+            rwa [List.head?_append_of_ne_nil _ (hne v (by simp))] at hw
+          obtain ⟨d, hd, hne⟩ := (h (l ++ [.inl a]) v r (by simp)).1 hv
+          exact hne (by simpa using hd.symm)
 
 private theorem shielded_letters (σ : V → List α) (a b : α) (p : List α) :
     Shielded σ a b (p.map Sum.inl) := by
@@ -559,13 +519,7 @@ private theorem shielded_expose (f : V → View α) (a b : α)
         rw [List.append_assoc, List.singleton_append] at he
         obtain ⟨rfl, hv, rfl⟩ := (List.append_cons_inj_of_notMem (by simp) (by simp)).mp he
         obtain rfl := Sum.inr.inj hv.symm
-        constructor
-        · intro hu
-          obtain ⟨c, hc, hn⟩ := (hg u).1 hu
-          exact ⟨c, by simp [hc], hn⟩
-        · intro hu
-          obtain ⟨c, hc, hn⟩ := (hg u).2 hu
-          exact ⟨c, by simp [hc], hn⟩
+        simpa [Guard] using hg u
 
 private theorem expose_not_crossing (s : State α V) (f : V → View (Letter α))
     (h : Valid (Expose s f)) (a b : Letter α) (hg : ∀ v, Guard a b (f v)) :
