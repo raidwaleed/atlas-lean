@@ -10,6 +10,7 @@
 - [Ideals with quotient $\mathbb{Z}/N\mathbb{Z}$ when the prime factors of $N$ split](ideals-with-cyclic-quotient-of-order-n.md)
 - [The exact-divisor quotient on a cyclic isogeny pair](the-exact-divisor-quotient-on-a-cyclic-isogeny-pair.md)
 - [Atkin–Lehner involutions of $X_0(N)$ on cyclic isogenies](atkin-lehner-involutions-on-cyclic-isogenies.md)
+- [The d-parts of the cyclic subgroup of a Heegner point](d-parts-of-the-cyclic-subgroup-of-a-heegner-point.md)
 - [Atkin–Lehner image of a Heegner point](atkin-lehner-image-of-a-heegner-point.md)
 - [Heegner points attached to ideal classes](heegner-points-of-ideal-classes.md)
 - [Galois action on the Heegner points of ideal classes](galois-action-on-heegner-points-of-ideal-classes.md)
