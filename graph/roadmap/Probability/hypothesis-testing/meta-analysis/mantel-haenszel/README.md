@@ -21,6 +21,7 @@ the estimator here targets an odds ratio, not an exact risk ratio.
 - [Joint case counts for a fixed exposure set](joint-case-counts-for-a-fixed-exposure-set.md)
 - [Moments of the stratified cross-product contrast](contrast-moments.md)
 - [Chi-square limit of the corrected Mantel–Haenszel test](corrected-test-limit.md)
+- [Normal limit of the standardized exposed-case count](normal-limit-of-the-standardized-exposed-case-count.md)
 - [Strong consistency with many bounded strata](bounded-strata.md)
 - [Interior margins and the cross-product contrast](interior-margins-and-the-cross-product-contrast.md)
 - [Finite-sample error of the Mantel–Haenszel summary odds ratio](finite-sample-error-of-the-summary-odds-ratio.md)
