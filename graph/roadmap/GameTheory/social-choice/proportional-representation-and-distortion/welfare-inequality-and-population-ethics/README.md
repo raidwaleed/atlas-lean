@@ -23,3 +23,4 @@ Flagship mathematical results and companion definitions in welfare, inequality a
 - [Basu-Mitra impossibility for infinite utility streams](basu-mitra-infinite-streams.md)
 - [Svensson's equity among generations](svensson-equity-among-generations.md)
 - [Kaneko-Nakamura Nash social welfare function](kaneko-nakamura-nash-welfare.md)
+- [On $\mathbb{R}^n$, the utilitarian ordering is the only complete and transitive relation that satisfies strong Pareto, anonymity and invariance to individual translations](utilitarian-ordering-from-translation-invariance.md)
