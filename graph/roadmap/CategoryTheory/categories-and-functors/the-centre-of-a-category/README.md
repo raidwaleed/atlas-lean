@@ -9,3 +9,4 @@ Commuting with all arrows ties the components together; independently choosing o
 ## Statements
 
 - [The centre of a category: definition](statement.md) (`CategoryTheory.CatCenter`)
+- [The centre of a module category and the centre of the ring](centre-of-a-module-category.md)

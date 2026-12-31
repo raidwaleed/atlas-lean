@@ -32,3 +32,4 @@ Mathematics Subject Classification (MSC2020): 18A05.
 - [Natural and dinatural transformations](natural-and-dinatural-transformations/README.md)
 - [Graded categories](graded-categories/README.md)
 - [The centre of a category](the-centre-of-a-category/README.md)
+- [The Cayley representation of a small category by sets of arrows](cayley-representation-of-a-small-category.md)
