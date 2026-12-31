@@ -119,6 +119,18 @@ private lemma wt_split (w : V → ℝ) (F : Finset (Finset V)) (a : V) :
   unfold wt nonMemberSubfamily
   exact (sum_filter_add_sum_filter_not _ _ _).symm
 
+private lemma double_link_comm (F : Finset (Finset V)) {a b : V} (hab : a ≠ b) :
+    (F.memberSubfamily a).memberSubfamily b = (F.memberSubfamily b).memberSubfamily a := by
+  ext T
+  simp only [mem_memberSubfamily, mem_insert, insert_comm a b, hab, hab.symm, false_or]
+  tauto
+
+private lemma double_link_empty {F : Finset (Finset V)} {a b : V}
+    (h : ∀ e ∈ F, a ∈ e → b ∉ e) : (F.memberSubfamily a).memberSubfamily b = ∅ := by
+  refine eq_empty_of_forall_notMem fun T hT => ?_
+  simp only [mem_memberSubfamily] at hT
+  exact h _ hT.1.1 (mem_insert_self _ _) (mem_insert_of_mem (mem_insert_self _ _))
+
 private lemma member_card {F : Finset (Finset V)} {k : ℕ} (hF : ∀ e ∈ F, e.card = k + 1) (a : V) :
     ∀ e ∈ F.memberSubfamily a, e.card = k := by
   intro e he
@@ -291,6 +303,14 @@ private lemma card_filter_superset {A X : Finset α} (hAX : A ⊆ X) {k : ℕ} (
     obtain ⟨h3, h4⟩ := mem_powersetCard.1 (mem_coe.1 hT)
     have h5 : Disjoint T A := disjoint_of_subset_left h3 sdiff_disjoint
     exact union_sdiff_cancel_right h5
+
+private lemma unique_block_of_insert {F : Finset (Finset α)} (hF : ∀ B ∈ F, B.card = 6)
+    {T : Finset α} (hT : T.card = 5) {a : α} (ha : insert a T ∈ F)
+    (hu : ∀ b ∉ T, insert b T ∈ F → b = a) : ∃! B, B ∈ F ∧ T ⊆ B := by
+  refine ⟨insert a T, ⟨ha, subset_insert _ _⟩, ?_⟩
+  rintro B ⟨hB, hTB⟩
+  obtain ⟨b, hb, rfl⟩ := exists_eq_insert_iff.2 ⟨hTB, by rw [hT, hF B hB]⟩
+  rw [hu b hb hB]
 
 /-- Double counting of the pairs `T ⊆ B` with `A ⊆ T` in a family where each such `5`-set `T`
 lies in exactly one block. -/
@@ -559,11 +579,6 @@ private lemma wt_shift (w : Fin n → ℝ) (F : Finset (Finset (Fin n))) {a b : 
     (t : ℝ) : wt (shift w a b t) F = wt w F +
       t * (wt w (F.memberSubfamily a) - wt w (F.memberSubfamily b)) -
       t ^ 2 * wt w ((F.memberSubfamily a).memberSubfamily b) := by
-  have e1 : (F.memberSubfamily b).memberSubfamily a =
-      (F.memberSubfamily a).memberSubfamily b := by
-    ext T
-    simp only [mem_memberSubfamily, mem_insert, insert_comm a b, hab, hab.symm, false_or]
-    tauto
   have e2 : (F.memberSubfamily b).nonMemberSubfamily a =
       (F.nonMemberSubfamily a).memberSubfamily b := by
     ext T
@@ -598,7 +613,7 @@ private lemma wt_shift (w : Fin n → ℝ) (F : Finset (Finset (Fin n))) {a b : 
   have b2 := wt_split w (F.memberSubfamily a) b
   have b3 := wt_split w (F.nonMemberSubfamily a) b
   have b4 := wt_split w (F.memberSubfamily b) a
-  rw [e1, e2] at b4
+  rw [double_link_comm F hab.symm, e2] at b4
   rw [k1, k2, shift_right w hab] at a2
   rw [k3, k4, shift_right w hab] at a3
   rw [a2, a3, shift_left w hab] at a1
@@ -672,11 +687,7 @@ private lemma exists_clique_max {H : Finset (Finset (Fin n))} (hH : ∀ e ∈ H,
   push Not at hno
   have hconst : ∀ t, wt (shift w a b t) H = wt w H := by
     intro t
-    have hempty : (H.memberSubfamily a).memberSubfamily b = ∅ := by
-      refine eq_empty_of_forall_notMem fun T hT => ?_
-      simp only [mem_memberSubfamily] at hT
-      exact hno _ hT.1.1 (mem_insert_self _ _) (mem_insert_of_mem (mem_insert_self _ _))
-    rw [wt_shift w H hab, hk a ha, hk b hb, hempty]
+    rw [wt_shift w H hab, hk a ha, hk b hb, double_link_empty hno]
     simp [wt]
   have hsub : Set.Icc 0 (w b) ⊆ {t | shift w a b t ∈ Z} := by
     refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin
@@ -777,17 +788,10 @@ private lemma exists_uncov {H : Finset (Finset (Fin n))} (hH : ∀ e ∈ H, e.ca
   have h1 : T ∉ uncov H s := fun h => hno T h hAT
   simp only [uncov, mem_filter, mem_powersetCard, not_and, not_forall, not_not] at h1
   obtain ⟨a, ha1, ha2, ha3⟩ := h1 ⟨hTs, hT⟩
-  refine ⟨insert a T, ⟨mem_filter.2 ⟨ha3, insert_subset ha1 hTs⟩, subset_insert _ _⟩, ?_⟩
-  rintro B ⟨hB1, hB2⟩
-  obtain ⟨hB3, hB4⟩ := mem_filter.1 hB1
-  obtain ⟨b, hb⟩ : ∃ b, B \ T = {b} := card_eq_one.1 (by
-    rw [card_sdiff_of_subset hB2, hH B hB3, hT])
-  have hb1 : b ∈ B \ T := hb ▸ mem_singleton_self b
-  have hB : B = insert b T := by
-    rw [← sdiff_union_of_subset hB2, hb, insert_eq]
-  rw [mem_sdiff] at hb1
-  rw [hB] at hB3
-  rw [hB, hpart T hTs b (hB4 hb1.1) a ha1 hb1.2 ha2 hB3 ha3]
+  refine unique_block_of_insert (fun B hB => hH B (mem_filter.1 hB).1) hT (a := a)
+    (mem_filter.2 ⟨ha3, insert_subset ha1 hTs⟩) fun b hb hB => ?_
+  obtain ⟨hbH, hbs⟩ := mem_filter.1 hB
+  exact hpart T hTs b (hbs (mem_insert_self _ _)) a ha1 hb ha2 hbH ha3
 
 private lemma uncov_lower {H : Finset (Finset (Fin n))} {w : Fin n → ℝ} (hw : ∀ v, 0 ≤ w v)
     {s : Finset (Fin n)} {z : ℝ} (hz : 0 ≤ z) (hzs : ∀ v ∈ s, z ≤ w v) {j : ℕ}
@@ -1089,11 +1093,8 @@ private lemma steiner_ext_unique {D : Finset (Finset (Fin 12))} (hD : IsSteinerS
 private lemma steiner_ext {D : Finset (Finset (Fin 12))} (hD : IsSteinerSystem 5 6 12 D)
     {A : Finset (Fin 12)} (hA : A.card = 5) : ∃ i, i ∉ A ∧ insert i A ∈ D := by
   obtain ⟨B, ⟨hB1, hB2⟩, -⟩ := hD.2 A hA
-  obtain ⟨i, hi⟩ : ∃ i, B \ A = {i} := card_eq_one.1 (by
-    rw [card_sdiff_of_subset hB2, hD.1 B hB1, hA])
-  have h1 : i ∈ B \ A := hi ▸ mem_singleton_self i
-  refine ⟨i, (mem_sdiff.1 h1).2, ?_⟩
-  rwa [insert_eq, ← hi, sdiff_union_of_subset hB2]
+  obtain ⟨i, hi, rfl⟩ := exists_eq_insert_iff.2 ⟨hB2, by rw [hA, hD.1 B hB1]⟩
+  exact ⟨i, hi, hB1⟩
 
 private lemma steiner_sigmaFree {D : Finset (Finset (Fin 12))} (hD : IsSteinerSystem 5 6 12 D) :
     SigmaFree D := by
@@ -2083,25 +2084,15 @@ private lemma exists_steiner_of_clique {H : Finset (Finset (Fin n))} (hH : ∀ e
     simp only [uncov, mem_filter, h2, true_and, not_forall, not_not] at h1
     obtain ⟨a, ha1, ha2, ha3⟩ := h1
     obtain ⟨i, rfl⟩ := hfr a ha1
-    refine ⟨insert i T, ⟨(hDm _).2 (by rwa [image_insert]), subset_insert _ _⟩, ?_⟩
-    rintro B ⟨hB1, hB2⟩
-    obtain ⟨j, hj⟩ : ∃ j, B \ T = {j} := card_eq_one.1 (by
-      rw [card_sdiff_of_subset hB2, hDu B hB1, hT])
-    have hj1 : j ∈ B \ T := hj ▸ mem_singleton_self j
-    have hB : B = insert j T := by
-      rw [← sdiff_union_of_subset hB2, hj, insert_eq]
-    rw [hB]
+    refine unique_block_of_insert hDu hT (a := i) ((hDm _).2 (by rwa [image_insert]))
+      fun j hj hjD => ?_
+    have hj' : f j ∉ T.image f := by simpa [mem_image, hfi.eq_iff] using hj
+    have hjH := (hDm _).1 hjD
+    rw [image_insert] at hjH
+    apply hfi
     by_contra hne
-    have hij : f i ≠ f j := fun h => hne (by rw [hfi h])
-    obtain ⟨e, he1, he2, he3⟩ := hcl _ _ hij (hs _ (hfs i)) (hs _ (hfs j))
-    have hj2 : f j ∉ T.image f := by
-      rw [mem_image]
-      rintro ⟨k, hk, hk'⟩
-      exact (mem_sdiff.1 hj1).2 (hfi hk' ▸ hk)
-    have hj3 : insert (f j) (T.image f) ∈ H := by
-      rw [← image_insert, ← hB]
-      exact (hDm B).1 hB1
-    exact hS _ _ _ e hij ha2 hj2 ha3 hj3 he1 he2 he3
+    obtain ⟨e, he, hje, hie⟩ := hcl _ _ hne (hs _ (hfs j)) (hs _ (hfs i))
+    exact hS _ _ _ e hne hj' ha2 hjH ha3 he hje hie
   refine ⟨D, hDS, Function.invFun f, ?_⟩
   have hinv : ∀ v ∈ s, f (Function.invFun f v) = v := fun v hv => Function.invFun_eq (hfr v hv)
   have key : ∀ T ⊆ s, (T ∈ H ↔ T ∈ blowUp D 6 (Function.invFun f)) := by
@@ -2166,12 +2157,7 @@ private lemma sigma_stability {δ : ℝ} (hδ : 0 < δ) :
           simp [wt] at hlt
         · obtain ⟨h2, h3⟩ := mem_inter.1 hS'
           exact h1 S a b hab h2 h3 e he hae
-      · have : (H.memberSubfamily a).memberSubfamily b = ∅ := by
-          refine eq_empty_of_forall_notMem fun Q hQ => ?_
-          simp only [mem_memberSubfamily] at hQ
-          exact h1 S a b hab ha hb _ hQ.1.1 (mem_insert_self _ _)
-            (mem_insert_of_mem (mem_insert_self _ _))
-        rw [this]
+      · rw [double_link_empty (h1 S a b hab ha hb)]
         simp [wt]
     have hx : partWt u φ ∈ simplex 12 :=
       ⟨partWt_nonneg hu.1 φ, (sum_partWt u φ).trans hu.2⟩
@@ -2478,21 +2464,14 @@ private lemma steinerD_check (T : Finset (Fin 12)) (hT : T.card = 5) :
   exact ⟨hi2 j, fun h => h ▸ hi1⟩
 
 private lemma steinerD_isSteiner : IsSteinerSystem 5 6 12 steinerD := by
-  refine ⟨fun e he => (mem_powersetCard.1 (mem_filter.1 he).1).2, fun T hT => ?_⟩
+  have hD : ∀ e ∈ steinerD, e.card = 6 := fun _ he => (mem_powersetCard.1 (mem_filter.1 he).1).2
+  refine ⟨hD, fun T hT => ?_⟩
   obtain ⟨i, h1⟩ := steinerD_check T hT
   have h2 := (h1 i).2 rfl
-  refine ⟨insert i T, ⟨mem_filter.2 ⟨mem_powersetCard.2 ⟨subset_univ _, ?_⟩, h2.2⟩,
-    subset_insert _ _⟩, ?_⟩
-  · rw [card_insert_of_notMem h2.1, hT]
-  · rintro B ⟨hB1, hB2⟩
-    obtain ⟨hB3, hB4⟩ := mem_filter.1 hB1
-    obtain ⟨j, hj⟩ : ∃ j, B \ T = {j} := card_eq_one.1 (by
-      rw [card_sdiff_of_subset hB2, (mem_powersetCard.1 hB3).2, hT])
-    have hj1 : j ∈ B \ T := hj ▸ mem_singleton_self j
-    have hB : B = insert j T := by
-      rw [← sdiff_union_of_subset hB2, hj, insert_eq]
-    rw [hB] at hB4 ⊢
-    rw [(h1 j).1 ⟨(mem_sdiff.1 hj1).2, hB4⟩]
+  refine unique_block_of_insert hD hT (a := i) ?_ fun j hj hB =>
+    (h1 j).1 ⟨hj, (mem_filter.1 hB).2⟩
+  exact mem_filter.2 ⟨mem_powersetCard.2 ⟨subset_univ _, by rw [card_insert_of_notMem h2.1, hT]⟩,
+    h2.2⟩
 
 end Existence
 
@@ -2504,38 +2483,24 @@ variable {n : ℕ}
 private lemma blowUp_tfree {D : Finset (Finset (Fin 12))} (hD : IsSteinerSystem 5 6 12 D)
     (φ : Fin n → Fin 12) : ¬ ContainsGeneralizedTriangle 6 (blowUp D 6 φ) := by
   rintro ⟨D₁, h1, D₂, h2, D₃, h3, hc, hs, -⟩
-  obtain ⟨c1, i1, d1⟩ := mem_blowUp.1 h1
-  obtain ⟨c2, i2, d2⟩ := mem_blowUp.1 h2
-  obtain ⟨c3, i3, d3⟩ := mem_blowUp.1 h3
-  obtain ⟨a, ha⟩ : ∃ a, D₁ \ D₂ = {a} := card_eq_one.1 (by
-    have := card_sdiff_add_card_inter D₁ D₂; omega)
-  obtain ⟨b, hb⟩ : ∃ b, D₂ \ D₁ = {b} := card_eq_one.1 (by
-    have := card_sdiff_add_card_inter D₂ D₁; rw [inter_comm] at this; omega)
-  have ha1 : a ∈ D₁ \ D₂ := ha ▸ mem_singleton_self a
-  have hb1 : b ∈ D₂ \ D₁ := hb ▸ mem_singleton_self b
-  have e1 : D₁ = insert a (D₁ ∩ D₂) := by
-    rw [insert_eq, ← ha, sdiff_union_inter]
-  have e2 : D₂ = insert b (D₁ ∩ D₂) := by
-    rw [insert_eq, ← hb, inter_comm, sdiff_union_inter]
-  have k1 : φ a ∉ (D₁ ∩ D₂).image φ := by
-    intro h
-    rw [e1, image_insert, insert_eq_of_mem h] at i1
-    have : ((D₁ ∩ D₂).image φ).card ≤ (D₁ ∩ D₂).card := card_image_le
-    omega
-  have k2 : φ b ∉ (D₁ ∩ D₂).image φ := by
-    intro h
-    rw [e2, image_insert, insert_eq_of_mem h] at i2
-    have : ((D₁ ∩ D₂).image φ).card ≤ (D₁ ∩ D₂).card := card_image_le
-    omega
-  have hab : φ a = φ b := by
-    rw [e1, image_insert] at d1
-    rw [e2, image_insert] at d2
-    exact steiner_ext_unique hD k1 d1 d2
-  have hinj : Set.InjOn φ D₃ := card_image_iff.1 (by rw [i3, c3])
-  have : a = b := hinj (hs (mem_symmDiff.2 (Or.inl (mem_sdiff.1 ha1))))
-    (hs (mem_symmDiff.2 (Or.inr (mem_sdiff.1 hb1)))) hab
-  rw [this] at ha1
-  exact (mem_sdiff.1 hb1).2 (mem_sdiff.1 ha1).1
+  let T := D₁ ∩ D₂
+  have extend (E : Finset (Fin n)) (he : E ∈ blowUp D 6 φ) (ht : T ⊆ E) :
+      ∃ a ∈ E, a ∉ T ∧ T.image φ ∈ D.memberSubfamily (φ a) := by
+    obtain ⟨a, ha, rfl⟩ := exists_eq_insert_iff.2 ⟨ht, hc.trans (mem_blowUp.1 he).1.symm⟩
+    have hl : T ∈ (blowUp D (5 + 1) φ).memberSubfamily a := mem_memberSubfamily.2 ⟨he, ha⟩
+    rw [member_blowUp, mem_blowUp] at hl
+    exact ⟨a, mem_insert_self _ _, ha, hl.2.2⟩
+  obtain ⟨a, ha, haT, haD⟩ := extend D₁ h1 inter_subset_left
+  obtain ⟨b, hb, hbT, hbD⟩ := extend D₂ h2 inter_subset_right
+  have ha2 : a ∉ D₂ := fun h => haT (mem_inter.2 ⟨ha, h⟩)
+  have hb1 : b ∉ D₁ := fun h => hbT (mem_inter.2 ⟨h, hb⟩)
+  rw [mem_memberSubfamily] at haD hbD
+  have hab := steiner_ext_unique hD haD.2 haD.1 hbD.1
+  obtain ⟨c3, i3, -⟩ := mem_blowUp.1 h3
+  have hinj : Set.InjOn φ D₃ := card_image_iff.1 (i3.trans c3.symm)
+  have : a = b := hinj (hs (mem_symmDiff.2 (Or.inl ⟨ha, ha2⟩)))
+    (hs (mem_symmDiff.2 (Or.inr ⟨hb, hb1⟩))) hab
+  exact ha2 (this.symm ▸ hb)
 
 private lemma bdd_turan (n : ℕ) : BddAbove {m | ∃ G : Finset (Finset (Fin n)),
     SetFamily.IsUniform G 6 ∧ ¬ ContainsGeneralizedTriangle 6 G ∧ G.card = m} := by
@@ -2979,13 +2944,9 @@ private lemma balanced_opt {D : Finset (Finset (Fin 12))} (hD : IsSteinerSystem 
     exact_mod_cast h1
   have h1 := hopt x' hsum
   rw [hr, wt_shift _ D hij.symm] at h1
-  have e1 : (D.memberSubfamily i).memberSubfamily j = (D.memberSubfamily j).memberSubfamily i := by
-    ext T
-    simp only [mem_memberSubfamily, mem_insert, insert_comm i j, hij, hij.symm, false_or]
-    tauto
   have s1 := wt_split (rw' x) (D.memberSubfamily j) i
   have s2 := wt_split (rw' x) (D.memberSubfamily i) j
-  rw [e1] at s2
+  rw [double_link_comm D hij] at s2
   set Ei := (D.memberSubfamily i).nonMemberSubfamily j with hEi
   set Ej := (D.memberSubfamily j).nonMemberSubfamily i with hEj
   have cEi : ∀ e ∈ Ei, e.card = 5 := fun e he =>
