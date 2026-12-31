@@ -8,11 +8,19 @@ For a finite nonempty set $P$ let $\overline P$ be the transformation monoid on 
 ## Depends on
 
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
-- [Division of right actions](semigroup-quotient-and-generator-test-for-division-of-right-actions.md) and [its compatibility with wreath products](transitivity-and-wreath-compatibility-of-action-division.md)
+- [Division of right actions](semigroup-quotient-and-generator-test-for-division-of-right-actions.md)
+
+## Proof depends on
+
+- [A reset monoid divides every reset monoid on at least as many points](reset-monoid-division-by-size.md)
+- [The reset monoid on two points divides U₂ acting on itself](two-point-reset-monoid-divides-u2.md)
+- [Doubling step for reset monoids](doubling-step-for-reset-monoids.md)
+- [Transitivity and wreath compatibility of action division](transitivity-and-wreath-compatibility-of-action-division.md)
+- [Groups](../../../../GroupTheory/group-basics/group.md), for associativity and inverses in claim 2
 
 ## Expansion
 
-Find the locator in the paper of Diekert, Kufleitner and Steinberg and compare the statement with it. The proof uses only the definitions.
+Find the locator in the paper of Diekert, Kufleitner and Steinberg and compare the statement with it.
 
 ## Sources
 
