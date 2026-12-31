@@ -49,22 +49,12 @@ private theorem involution_weights {m t : ℕ} (σ : Equiv.Perm (Fin m))
     simpa [pow_two] using congrArg (fun τ : Equiv.Perm (Fin m) => τ i) hpow
   let f (i : Fin m) : ℕ := if i < σ i then 1 else 0
   have hpair (i : Fin m) : f i + f (σ i) = if i ∈ σ.support then 1 else 0 := by
-    dsimp only [f]
-    rw [hinv]
-    by_cases hi : σ i = i
-    · simp [hi]
-    · rcases lt_or_gt_of_ne (Ne.symm hi) with hlt | hgt
-      · simp [Equiv.Perm.mem_support, hi, hlt, not_lt_of_gt hlt]
-      · simp [Equiv.Perm.mem_support, hi, hgt, not_lt_of_gt hgt]
+    simp only [f, hinv, Equiv.Perm.mem_support]
+    split_ifs <;> omega
   have hdouble : (∑ i, f i) + (∑ i, f (σ i)) = 2 * t := by
     rw [← Finset.sum_add_distrib]
     simp_rw [hpair]
-    rw [Finset.sum_boole]
-    have hf : Finset.univ.filter (fun i => i ∈ σ.support) = σ.support := by
-      ext i
-      simp
-    rw [hf]
-    exact hs
+    rw [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter, Nat.cast_id, hs]
   rw [Equiv.sum_comp σ f] at hdouble
   refine ⟨?_, ?_, hb⟩
   · rw [excedanceCount_eq_sum]
@@ -80,28 +70,17 @@ private theorem involution_fiber_card (m t : ℕ) (h : 2 * t ≤ m) :
       σ.cycleType = Multiset.replicate t 2)).card : ℚ) =
         (m.factorial : ℚ) / (2 ^ t * (m - 2 * t).factorial * t.factorial) := by
   classical
-  have hm : (Multiset.replicate t (2 : ℕ)).sum ≤ Fintype.card (Fin m) ∧
-      ∀ j ∈ Multiset.replicate t (2 : ℕ), 2 ≤ j := by
-    refine ⟨?_, fun j hj => ?_⟩
-    · simpa [Multiset.sum_replicate, Nat.mul_comm] using h
-    · exact le_of_eq ((Multiset.eq_replicate.mp
-        (rfl : Multiset.replicate t (2 : ℕ) = _)).2 j hj).symm
-  have hfac : (∏ j ∈ (Multiset.replicate t (2 : ℕ)).toFinset,
-      ((Multiset.replicate t (2 : ℕ)).count j).factorial) = t.factorial := by
-    by_cases ht : t = 0
-    · simp [ht]
-    · rw [Multiset.toFinset_replicate, ite_eq_right ht]
-      simp
-  have hc := Equiv.Perm.card_of_cycleType_mul_eq (α := Fin m)
-    (Multiset.replicate t 2)
-  rw [ite_eq_left hm, hfac] at hc
   apply (eq_div_iff (by positivity)).mpr
-  have hc' : (Finset.univ.filter (fun σ : Equiv.Perm (Fin m) =>
-      σ.cycleType = Multiset.replicate t 2)).card *
-      (2 ^ t * (m - 2 * t).factorial * t.factorial) = m.factorial := by
-    simpa [Multiset.sum_replicate, Multiset.prod_replicate, Nat.mul_comm,
-      Nat.mul_left_comm, Nat.mul_assoc] using hc
-  exact_mod_cast hc'
+  norm_cast
+  have hc := Equiv.Perm.card_of_cycleType_mul_eq (Fin m) (Multiset.replicate t 2)
+  rw [Multiset.toFinset_replicate] at hc
+  by_cases ht : t = 0
+  · rw [ite_eq_left ht, Finset.prod_empty] at hc
+    simpa [ht] using hc
+  · rw [ite_eq_right ht, Finset.prod_singleton] at hc
+    rw [Nat.mul_comm] at h
+    simpa [ht, Multiset.mem_replicate, Multiset.sum_replicate, Multiset.prod_replicate,
+      Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, h] using hc
 
 private theorem involution_sum {R : Type*} [CommRing R] [Algebra ℚ R]
     (x q : R) (m n : ℕ) (hlo : 2 * n ≤ m) (hhi : m ≤ 2 * n + 1) :
@@ -113,10 +92,8 @@ private theorem involution_sum {R : Type*} [CommRing R] [Algebra ℚ R]
           (q ^ (m - (n - k)) * x ^ (n - k)) := by
   classical
   let F := Finset.univ.filter (IsRMinusAssociatedCyclePerm 2 m)
-  have hmap : ∀ σ ∈ F, n - σ.cycleType.card ∈ Finset.range (n + 1) := by
-    intro σ _
-    rw [Finset.mem_range]
-    omega
+  have hmap : ∀ σ ∈ F, n - σ.cycleType.card ∈ Finset.range (n + 1) :=
+    fun _ _ => Finset.mem_range.mpr (by omega)
   rw [← Finset.sum_fiberwise_of_maps_to hmap]
   apply Finset.sum_congr rfl
   intro k hk
@@ -130,30 +107,17 @@ private theorem involution_sum {R : Type*} [CommRing R] [Algebra ℚ R]
     · rintro ⟨hp, hkσ⟩
       have ht := involution_cycleType σ hp
       have hb := (involution_weights σ ht).2.2
-      have hc : σ.cycleType.card = n - k := by omega
-      simpa only [hc] using ht
+      rwa [show n - k = σ.cycleType.card by omega]
     · intro ht
-      have hc : σ.cycleType.card = n - k := by
-        rw [ht, Multiset.card_replicate]
-      refine ⟨⟨fun _ _ => by decide, fun j hj => ?_⟩, by omega⟩
-      exact le_of_eq ((Multiset.eq_replicate.mp ht).2 j
-        (Multiset.mem_toFinset.mp hj))
-  rw [hf]
-  let G := Finset.univ.filter (fun σ : Equiv.Perm (Fin m) =>
-    σ.cycleType = Multiset.replicate (n - k) 2)
-  have hc : (G.card : ℚ) = (m.factorial : ℚ) /
-      (2 ^ (n - k) * (m - 2 * (n - k)).factorial * (n - k).factorial) :=
-    involution_fiber_card m (n - k) (by omega)
-  calc
-    (∑ σ ∈ G, x ^ excedanceCount m σ * q ^ cycleQuotientCount σ) =
-        ∑ _σ ∈ G, q ^ (m - (n - k)) * x ^ (n - k) := by
-      apply Finset.sum_congr rfl
-      intro σ hσ
-      have hw := involution_weights σ (Finset.mem_filter.mp hσ).2
-      rw [hw.1, hw.2.1, mul_comm]
-    _ = (G.card : ℚ) • (q ^ (m - (n - k)) * x ^ (n - k)) := by
-      simp [Algebra.smul_def]
-    _ = _ := by rw [hc]
+      refine ⟨⟨fun _ _ => by decide, fun j hj => ?_⟩, ?_⟩
+      · exact le_of_eq ((Multiset.eq_replicate.mp ht).2 j (Multiset.mem_toFinset.mp hj))
+      · rw [ht, Multiset.card_replicate]
+        omega
+  rw [hf, ← involution_fiber_card m (n - k) (by omega), Nat.cast_smul_eq_nsmul]
+  apply Finset.sum_eq_card_nsmul
+  intro σ hσ
+  have hw := involution_weights σ (Finset.mem_filter.mp hσ).2
+  rw [hw.1, hw.2.1, mul_comm]
 
 /-- **Excedances and cycles of involutions.** Let $R$ be a commutative $\mathbb{Q}$-algebra,
 $x, q \in R$ and $n \ge 0$. For a permutation $\sigma$ write $e(\sigma)$ for the number of $i$ with
@@ -186,20 +150,12 @@ public theorem involution_excedance_cycle_sum {R : Type*} [CommRing R] [Algebra 
           (q ^ (n + k + 1) * x ^ (n - k))
     := by
   constructor
-  · rw [involution_sum x q (2 * n) n (by omega) (by omega)]
+  all_goals
+    rw [involution_sum x q _ n (by omega) (by omega)]
     apply Finset.sum_congr rfl
     intro k hk
     have hk' : k ≤ n := by simpa using hk
-    have hf : 2 * n - 2 * (n - k) = 2 * k := by omega
-    have hc : 2 * n - (n - k) = n + k := by omega
-    rw [hf, hc]
-  · rw [involution_sum x q (2 * n + 1) n (by omega) (by omega)]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hk' : k ≤ n := by simpa using hk
-    have hf : 2 * n + 1 - 2 * (n - k) = 2 * k + 1 := by omega
-    have hc : 2 * n + 1 - (n - k) = n + k + 1 := by omega
-    rw [hf, hc]
+    congr <;> omega
 
 
 end MetaMathlibExt
