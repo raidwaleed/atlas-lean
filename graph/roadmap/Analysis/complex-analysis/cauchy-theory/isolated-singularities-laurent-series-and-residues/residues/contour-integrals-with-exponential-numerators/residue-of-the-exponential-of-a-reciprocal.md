@@ -9,10 +9,8 @@ For $z\ne0$ let $g(z)=e^{1/z}$. The residue of $g$ at $0$ is $1$.
 
 ## Proof depends on
 
-
-## Expansion
-
-Attach the identification of the degree $-1$ Laurent coefficient with the residue used in §10.1 (pp. 10.1–10.2).
+- [The residue as a circle integral](../../residue-theorem/residue-eq-circle-integral.md): the residue is the integral over the unit circle divided by $2\pi i$.
+- [The Weierstrass bound for an indexed family](../../../../../sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md): uniform convergence of the exponential series on the unit circle.
 
 ## Sources
 
