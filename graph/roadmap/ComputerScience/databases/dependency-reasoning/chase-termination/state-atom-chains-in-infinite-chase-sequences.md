@@ -4,6 +4,8 @@ Whatever the database, an infinite fair restricted chase sequence of the rule se
 
 **Lemma.** Let $M$ be a [machine](non-recurrence-through-a-machine-state.md) with a designated state $q_r$, let $R_M$ be its [rule set with emergency brakes](rule-set-simulating-a-machine.md), and let $D$ be any database. For every infinite [restricted chase sequence](restricted-chase-sequences.md) of $\langle R_M, D \rangle$, with result $F$ (the union of its fact sets), there is an infinite sequence $A_0, A_1, A_2, \dots$ of state atoms of $F$ such that $A_0 \in D$, $A_n \prec A_{n+1}$ for every $n$, and $A_i$ has the predicate $\mathsf{q_r}$ for infinitely many $i$.
 
+As stated (for every database) this fails: see the counterexample in the change that added this sentence; the source's Lemma 21 has the same gap.
+
 ## Depends on
 
 - [Non-recurrence of a nondeterministic Turing machine through a state](non-recurrence-through-a-machine-state.md), for machines

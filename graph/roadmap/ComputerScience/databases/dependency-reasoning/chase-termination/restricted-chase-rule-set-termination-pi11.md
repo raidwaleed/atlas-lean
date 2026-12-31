@@ -4,6 +4,8 @@ Deciding whether a finite set of existential rules has only finite fair restrict
 
 **Theorem.** The class $\mathsf{CT}^{\mathrm{rest}}_{R\,\forall}$ of finite rule sets $R$ such that, for every database $D$, every [restricted chase sequence](restricted-chase-sequences.md) of $\langle R, D \rangle$ is finite, coded by natural numbers, is $\Pi^1_1$-complete under computable many-one reductions: it lies in $\Pi^1_1$, and for every set $A \subseteq \mathbb N$ in $\Pi^1_1$ there is a total computable function $f$ such that $x \in A$ exactly when $f(x)$ codes a rule set in $\mathsf{CT}^{\mathrm{rest}}_{R\,\forall}$. The reductions need not be injective, unlike those in the completeness notion of the page on the analytical hierarchy.
 
+Its hardness half rests on [Universal restricted chase termination of rule sets is Π¹₁-hard](rule-set-termination-is-pi11-hard.md), whose source proof fails (see that page), so hardness, and with it the theorem, is open; the membership half does not use that construction.
+
 ## Depends on
 
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
