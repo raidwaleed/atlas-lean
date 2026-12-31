@@ -19,8 +19,10 @@ import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 
 The two almost-everywhere equalities use different measures. The product under the original
 law uses a version measurable for the original conditioning σ-field, not an arbitrary version
-under the new law. Completing the new law allows the augmented σ-field to contain even subsets
-of its null sets that are not measurable for the original ambient σ-field.
+under the new law. Every version with that measurability will do: two of them may differ on a set
+that is null only under the new law, but the density process vanishes there. Completing the new
+law allows the augmented σ-field to contain even subsets of its null sets that are not measurable
+for the original ambient σ-field.
 -/
 
 open MeasureTheory Set Filter
@@ -100,5 +102,55 @@ public theorem condExp_bayes_density {ι : Type*} [Preorder ι] (ℱ : Filtratio
       (P[D * H | ℱ t] =ᵐ[P] L * Y) :=
   ⟨stronglyMeasurable_condExp, augmented_version (ℱ.le t) hmeas hH,
     condExp_density_mul (ℱ.le t) hac hH⟩
+
+-- Two `m`-measurable functions that agree `Q`-almost surely have, `P`-almost surely, the same
+-- product with the density process, because that process vanishes where they differ.
+private lemma density_mul_congr {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (hac : Q ≪ P)
+    {Y Z : Ω → ℝ} (hY : Measurable[m] Y) (hZ : Measurable[m] Z) (h : Y =ᵐ[Q] Z) :
+    let D := fun ω ↦ (Q.rnDeriv P ω).toReal
+    P[D | m] * Y =ᵐ[P] P[D | m] * Z := by
+  intro D
+  have hN : MeasurableSet[m] {ω | Y ω ≠ Z ω} := (measurableSet_eq_fun hY hZ).compl
+  have hQN : Q {ω | Y ω ≠ Z ω} = 0 := h
+  have hint : ∫ ω in {ω | Y ω ≠ Z ω}, P[D | m] ω ∂P = 0 := by
+    rw [setIntegral_condExp hm Measure.integrable_toReal_rnDeriv hN,
+      Measure.setIntegral_toReal_rnDeriv hac, measureReal_def, hQN, ENNReal.toReal_zero]
+  have hnonneg : 0 ≤ᵐ[P] P[D | m] := condExp_nonneg (ae_of_all _ fun _ ↦ ENNReal.toReal_nonneg)
+  have hzero := (setIntegral_eq_zero_iff_of_nonneg_ae (ae_restrict_of_ae hnonneg)
+    integrable_condExp.integrableOn).1 hint
+  filter_upwards [(ae_restrict_iff' (hm _ hN)).1 hzero] with ω hω
+  by_cases he : Y ω = Z ω
+  · simp [he]
+  · simp [hω he]
+
+/-- **Conditional Bayes formula for every $\mathcal F_t$-measurable version of the conditional
+expectation.** Let $P$ and $Q$ be probability measures with $Q\ll P$, let $(\mathcal F_t)$ be a
+filtration, put $L_\infty=dQ/dP$ and $L_t=E_P[L_\infty\mid\mathcal F_t]$, and let $\mathcal Q_t$ be
+the augmentation of $\mathcal F_t$ by all $Q$-null sets. For a measurable, $Q$-integrable real $H$,
+the conditional expectation $E_Q[H\mid\mathcal Q_t]$ has an $\mathcal F_t$-measurable version, and
+$E_P[L_\infty H\mid\mathcal F_t]=L_t\Phi$ holds $P$-almost surely for every such version $\Phi$,
+that is, for every $\mathcal F_t$-measurable function $\Phi$ that is $Q$-almost surely equal to
+$E_Q[H\mid\mathcal Q_t]$.
+
+Source: P. Collin-Dufresne, R. Goldstein and J. Hugonnier, *A General Formula for Valuing
+Defaultable Securities*, Econometrica 72(5) (2004), 1377–1407, Appendix A, Lemma A.3,
+<https://doi.org/10.1111/j.1468-0262.2004.00538.x>. The fixed-time identity does not require right
+continuity or completeness of the filtration. -/
+public theorem condExp_bayes_density_forall_version {ι : Type*} [Preorder ι]
+    (ℱ : Filtration ι mΩ) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (hac : Q ≪ P)
+    {H : Ω → ℝ} (hmeas : Measurable[mΩ] H) (hH : Integrable H Q) (t : ι) :
+    let D := fun ω ↦ (Q.rnDeriv P ω).toReal
+    let L := P[D | ℱ t]
+    let E := Q.completion[H | eventuallyMeasurableSpace (ℱ t) (ae Q)]
+    (∃ Φ, Measurable[ℱ t] Φ ∧ Φ =ᵐ[Q.completion] E) ∧
+      ∀ Φ, Measurable[ℱ t] Φ → Φ =ᵐ[Q.completion] E → P[D * H | ℱ t] =ᵐ[P] L * Φ := by
+  intro D L E
+  obtain ⟨hY, hYE, hbayes⟩ := condExp_bayes_density ℱ hac hmeas hH t
+  refine ⟨⟨_, hY.measurable, hYE⟩, fun Φ hΦ hΦE ↦ hbayes.trans ?_⟩
+  have hYΦ : Q[H | ℱ t] =ᵐ[Q] Φ := by
+    rw [← Measure.ae_completion]
+    exact hYE.trans hΦE.symm
+  exact density_mul_congr (ℱ.le t) hac hY.measurable hΦ hYΦ
 
 end ProbabilityTheory
