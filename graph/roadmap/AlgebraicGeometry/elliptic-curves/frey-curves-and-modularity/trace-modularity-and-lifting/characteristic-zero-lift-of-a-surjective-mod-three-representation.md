@@ -15,6 +15,12 @@ So $\tilde\rho$ is an odd irreducible two-dimensional Artin representation of oc
 ## Depends on
 
 - [A section of reduction for two-by-two matrices over the field of three elements](explicit-section-of-reduction-modulo-three.md)
+- [Finite field with a prescribed prime power cardinality](../../../../FieldTheory/finite-fields/finite-field-existence.md), here the field of three elements.
+- [Trace of a square matrix](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), here the two terms of a two-by-two determinant.
+- [Irreducible complex matrix representation](../../../../RepresentationTheory/lie-and-topological-representations/groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md)
+- [Solvable group](../../../../GroupTheory/soluble-finite-groups/solvable-group.md)
+- [Symmetric group](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
 
@@ -24,10 +30,15 @@ So $\tilde\rho$ is an odd irreducible two-dimensional Artin representation of oc
 - [Symmetric groups on at most four points are solvable](../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/solvability-of-symmetric-and-alternating-groups/symmetric-groups-on-at-most-four-points-are-solvable.md)
 - [Order of the general linear group over a finite field](../../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
 - [An extension of solvable groups is solvable](../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/an-extension-of-solvable-groups-is-solvable.md)
+- [Determinant and scalars of a mod-three section](determinant-and-scalars-of-a-mod-three-section.md)
+- [Nonscalar traces from squares and cubes](nonscalar-traces-from-squares-and-cubes.md)
+- [Four lines and the projective image of a complex lift](four-lines-and-the-projective-image-of-a-complex-lift.md)
+- [Action of the cyclotomic character on roots of unity](../../../../NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/ell-adic-cyclotomic-character-spec.md), at the prime three and exponent one.
+- A map out of a discrete space is continuous (Mathlib, `continuous_of_discreteTopology`), applied to the finite group with the discrete topology.
 
 ## Expansion
 
-A good expansion gives one page to the determinant and the traces of $\Psi$, through the relation between the traces of a matrix and of its square, and one to the properties of $\tilde\rho$.
+Use the determinant and scalar calculation before treating nonscalar traces. In particular, distinguish a scalar from a nonscalar with the same residual trace and determinant. For the lift of $\rho$, use surjectivity to pass from the finite group to the Galois image and use the discrete intermediate group for continuity. For a primitive cube root $\zeta$, the two possible actions on $\zeta$ give opposite signs on $1+2\zeta$, whose square is $-3$. Check the oddness assertion for every complex conjugation.
 
 ## Sources
 
