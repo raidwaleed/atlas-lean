@@ -30,11 +30,16 @@ namespace MetaMathlibExt.RegularOverpartitionDyadicDensity
 open Filter Finset
 open scoped Topology
 
-private noncomputable def avg (X : ℕ) : (ℕ → ℝ) →ₗ[ℝ] ℝ where
+namespace Internal
+
+/- The sum of `f` over `0, …, X`, divided by `X`. -/
+@[expose] public protected noncomputable def avg (X : ℕ) : (ℕ → ℝ) →ₗ[ℝ] ℝ where
   toFun f := (∑ n ∈ range (X + 1), f n) / X
   map_add' f g := by simp only [Pi.add_apply, sum_add_distrib, add_div]
   map_smul' r f := by simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, mul_div_assoc,
     RingHom.id_apply]
+
+open Internal (avg)
 
 private noncomputable def multiple (d n : ℕ) : ℝ := if d ∣ n then 1 else 0
 
@@ -50,14 +55,20 @@ private theorem avg_multiple (d : ℕ) :
   rw [one_div, inv_mul_eq_div, Nat.floor_div_natCast, Nat.floor_natCast, ← add_div, sum_range_succ']
   simp only [multiple, sum_boole, Nat.card_multiples, dvd_zero, ite_true]
 
-private theorem avg_one : Tendsto (fun X => avg X 1) atTop (𝓝 1) := by
+/- The constant function one has average tending to one. -/
+public theorem avg_one : Tendsto (fun X => avg X 1) atTop (𝓝 1) := by
   have he : multiple 1 = 1 := by ext; simp [multiple]
   simpa only [he, Nat.cast_one, div_one] using avg_multiple 1
 
-private noncomputable def once (p : ℕ) : ℕ → ℝ := multiple p - multiple (p ^ 2)
-private noncomputable def rate (p : ℕ) : ℝ := 1 / (p : ℝ) - 1 / (p : ℝ) ^ 2
+/- The indicator of the indices that `p` divides exactly once. -/
+public protected noncomputable def once (p : ℕ) : ℕ → ℝ := multiple p - multiple (p ^ 2)
+/- The limiting mean of `once p`. -/
+@[expose] public protected noncomputable def rate (p : ℕ) : ℝ := 1 / (p : ℝ) - 1 / (p : ℝ) ^ 2
 
-private theorem once_apply (p n : ℕ) : once p n = if p ∣ n ∧ ¬p ^ 2 ∣ n then 1 else 0 := by
+open Internal (once rate)
+
+/- The values of `once p`. -/
+public theorem once_apply (p n : ℕ) : once p n = if p ∣ n ∧ ¬p ^ 2 ∣ n then 1 else 0 := by
   by_cases h : p ^ 2 ∣ n
   · have hd := dvd_trans (dvd_pow_self p (by decide : 2 ≠ 0)) h
     simp [once, multiple, h, hd]
@@ -84,7 +95,11 @@ private theorem avg_pair {p q : ℕ} (h : p.Coprime q) :
     multiple_mul (h.pow_left 2), multiple_mul ((h.pow_left 2).pow_right 2), map_sub]
   simpa only [rate, sub_mul, mul_sub, Nat.cast_mul, one_div, mul_inv, ← Nat.cast_pow] using ht
 
-private noncomputable def centered (p : ℕ) : ℕ → ℝ := once p - rate p • (1 : ℕ → ℝ)
+/- `once p` minus its limiting mean. -/
+@[expose] public protected noncomputable def centered (p : ℕ) : ℕ → ℝ :=
+  once p - rate p • (1 : ℕ → ℝ)
+
+open Internal (centered)
 
 private theorem avg_centered {p q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) :
     Tendsto (fun X => avg X (centered p * centered q)) atTop
@@ -112,7 +127,8 @@ private theorem avg_centered {p q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) :
   convert ht using 2
   split <;> first | subst q; ring | ring
 
-private theorem variance (P : Finset ℕ) (hp : ∀ p ∈ P, Nat.Prime p) :
+/- The limiting second moment of the centered count of simple prime factors from `P`. -/
+public protected theorem variance (P : Finset ℕ) (hp : ∀ p ∈ P, Nat.Prime p) :
     Tendsto (fun X => avg X ((∑ p ∈ P, centered p) ^ 2)) atTop
       (𝓝 (∑ p ∈ P, (rate p - rate p ^ 2))) := by
   have ht := tendsto_finsetSum (f := fun p X => ∑ q ∈ P, avg X (centered p * centered q))
@@ -154,7 +170,8 @@ private theorem large_mean (C : ℝ) :
   field_simp
   linarith
 
-private theorem avg_mono (X : ℕ) {f g : ℕ → ℝ} (h : ∀ n, f n ≤ g n) :
+/- The average is monotone. -/
+public protected theorem avg_mono (X : ℕ) {f g : ℕ → ℝ} (h : ∀ n, f n ≤ g n) :
     avg X f ≤ avg X g :=
   div_le_div_of_nonneg_right (sum_le_sum fun n _ => h n) (by positivity)
 
@@ -177,6 +194,10 @@ private theorem exceptional_bound {P : Finset ℕ} (hp : ∀ p ∈ P, Nat.Prime 
       smul_eq_mul, mul_one, once_apply, sum_sub_distrib, sum_boole, S]
   rw [he, ← neg_sq ((S.card : ℝ) - _), neg_sub]
   exact pow_le_pow_left₀ (sub_nonneg.mpr hμ.le) (sub_le_sub_left hc.le _) _
+
+end Internal
+
+open Internal (avg avg_mono avg_one exceptional_bound large_mean rate variance)
 
 /-- Suppose a decidable predicate on the naturals holds at every index with at least
 `k` distinct prime divisors coprime to six occurring to exponent one, for a fixed
