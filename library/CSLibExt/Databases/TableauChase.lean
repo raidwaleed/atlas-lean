@@ -158,98 +158,54 @@ private lemma valuate_mem_joinProjections [DecidableEq D] {r : Finset (Tuple A D
     {ν : V → D} {rows : Finset (A → V)} (hν : ∀ w ∈ rows, valuate ν w ∈ r) {u : A → V}
     (hcov : ∀ X ∈ l, ∃ w ∈ rows, ∀ b ∈ X, w b = u b) :
     valuate ν u ∈ joinProjections l r := by
-  rw [mem_joinProjections hr l (fun S _ => Finset.subset_univ _)]
-  refine ⟨?_, ?_⟩
-  · rw [hSU]
-    intro b
-    simp [TableauQuery.valuate]
-  · intro X hX
-    obtain ⟨w, hw, hag⟩ := hcov X hX
-    have heq : (valuate ν u).restrict X = (valuate ν w).restrict X := by
-      funext b
-      by_cases hb : b ∈ X
-      · simp [Tuple.restrict_apply, hb, TableauQuery.valuate, hag b hb]
-      · simp [Tuple.restrict_apply, hb]
-    rw [heq]
-    exact Finset.mem_image_of_mem _ (hν w hw)
+  rw [mem_joinProjections hr l fun S _ => Finset.subset_univ _]
+  refine ⟨fun b => by simp [hSU, valuate], fun X hX => ?_⟩
+  obtain ⟨w, hw, hag⟩ := hcov X hX
+  refine Finset.mem_image.mpr ⟨_, hν w hw, ?_⟩
+  funext b
+  by_cases hb : b ∈ X
+  · simp [Tuple.restrict_apply, hb, valuate, hag b hb]
+  · simp [Tuple.restrict_apply, hb]
 
 /-- **Terminal means satisfied.** If every join dependency of `J` is over the input schema
 (`j.IsOver Finset.univ`), a tableau query is terminal for `F` and `J` exactly when its rows
 satisfy `F` and `J`. -/
 theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
     (q : TableauQuery A V O) : IsTerminal F J q ↔ q.Satisfies F J := by
-  have hinj : Function.Injective (TableauQuery.valuate (A := A) (id : V → V)) := by
-    intro u v huv
-    funext b
-    have h := congrFun huv b
-    simpa [TableauQuery.valuate] using h
-  have hIm : IsOver (Finset.univ : Finset A)
-      (q.rows.image (TableauQuery.valuate (id : V → V))) := by
-    intro t ht
+  have hIm : IsOver (Finset.univ : Finset A) (q.rows.image (valuate (id : V → V))) := by
+    intro t ht b
     obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp ht
-    intro b
-    simp [TableauQuery.valuate]
+    simp [valuate]
   constructor
   · intro hterm
-    refine ⟨?_, ?_⟩
-    · intro f hf
-      rw [FD.holdsIn_iff_not_exists_violation]
+    refine ⟨fun f hf => ?_, fun j hj => ?_⟩
+    · rw [FD.holdsIn_iff_not_exists_violation]
       rintro ⟨t, ht, u, hu, a, ha, hagree, hne⟩
-      rw [Finset.mem_coe] at ht hu
-      exact hterm _ (ChaseStep.fd hf ha ht hu hagree hne)
-    · intro j hj
-      have hSU : schemaUnion j.schemes = Finset.univ := hJ j hj
-      ext t
+      exact hterm _ (.fd hf ha ht hu hagree hne)
+    · ext t
+      rw [mem_joinProjections hIm j.schemes fun S _ => Finset.subset_univ _,
+        show schemaUnion j.schemes = Finset.univ from hJ j hj]
       constructor
-      · rw [mem_joinProjections hIm j.schemes (fun S _ => Finset.subset_univ _)]
-        rintro ⟨ht, hall⟩
-        rw [hSU] at ht
-        have htb : ∀ b, ∃ x, t b = some x :=
-          fun b => Option.isSome_iff_exists.mp ((ht b).2 (Finset.mem_univ b))
-        choose u hu using htb
-        have htu : t = TableauQuery.valuate id u := by
-          funext b
-          simp [TableauQuery.valuate, hu b]
-        by_cases hmem : u ∈ q.rows
-        · rw [htu]
-          exact Finset.mem_image_of_mem _ hmem
-        · exfalso
-          apply hterm
-          refine ChaseStep.jd hj hmem ?_
-          intro X hX
-          have hXr := hall X hX
-          have hXr' : t.restrict X ∈
-              (q.rows.image (TableauQuery.valuate id)).image (Tuple.restrict X) := hXr
-          obtain ⟨s, hs, hseq⟩ := Finset.mem_image.mp hXr'
-          obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hs
-          refine ⟨w, hw, ?_⟩
-          intro b hb
-          have hbb := congrFun hseq b
-          simp only [Tuple.restrict_apply, hb, ↓reduceIte] at hbb
-          rw [hu b] at hbb
-          simpa [TableauQuery.valuate] using hbb
-      · intro htmem
-        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp htmem
-        exact valuate_mem_joinProjections hIm hSU (ν := id) (rows := q.rows)
-          (fun v hv => Finset.mem_image_of_mem _ hv) (fun _ _ => ⟨w, hw, fun _ _ => rfl⟩)
+      · rintro ⟨ht, hproj⟩
+        choose u hu using fun b => Option.isSome_iff_exists.mp ((ht b).2 (Finset.mem_univ b))
+        obtain rfl : t = valuate id u := funext hu
+        apply Finset.mem_image_of_mem
+        by_contra hmem
+        refine hterm _ (.jd hj hmem fun X hX => ?_)
+        obtain ⟨_, hs, hseq⟩ := Finset.mem_image.mp (hproj X hX)
+        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hs
+        exact ⟨w, hw, fun b hb => by
+          simpa [Tuple.restrict_apply, hb, valuate] using congrFun hseq b⟩
+      · exact fun ht => ⟨hIm t ht, fun _ _ => Finset.mem_image_of_mem _ ht⟩
   · rintro ⟨hF', hJ'⟩ q' hstep
     cases hstep with
-    | @fd f a u v hf ha hu hv hag hne =>
-      have h := hF' f hf
-      rw [← Finset.mem_coe] at hu hv
-      exact hne (h u hu v hv hag a ha)
+    | fd hf ha hu hv hag hne => exact hne (hF' _ hf _ hu _ hv hag _ ha)
     | @jd j u hj hu hcov =>
-      have hJd : joinProjections j.schemes (q.rows.image (TableauQuery.valuate id)) =
-          q.rows.image (TableauQuery.valuate id) := hJ' j hj
-      have hmem : TableauQuery.valuate id u ∈
-          joinProjections j.schemes (q.rows.image (TableauQuery.valuate id)) := by
-        exact valuate_mem_joinProjections hIm (hJ j hj)
-          (fun w hw => Finset.mem_image_of_mem _ hw) hcov
-      rw [hJd] at hmem
-      obtain ⟨w, hw, hwu⟩ := Finset.mem_image.mp hmem
-      have heq : w = u := hinj hwu
-      subst heq
-      exact hu hw
+      have hmem := valuate_mem_joinProjections hIm (hJ j hj)
+        (fun w hw => Finset.mem_image_of_mem _ hw) hcov
+      obtain ⟨w, hw, hwu⟩ := Finset.mem_image.mp ((hJ' j hj).le hmem)
+      have : w = u := (Option.some_injective V).comp_left hwu
+      exact hu (this ▸ hw)
 
 /-! ### Termination -/
 
@@ -263,106 +219,41 @@ private def meas (q : TableauQuery A V O) : ℕ × ℕ :=
 converse of the chase step relation for `F` and `J` is well founded. -/
 theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
     WellFounded (fun q' q : TableauQuery A V O => ChaseStep F J q q') := by
-  apply Subrelation.wf (r := InvImage (Prod.Lex (· < ·) (· < ·)) meas)
-  · intro q' q h
-    cases h with
-    | @fd f a u v hf ha hu hv hag hne =>
-      set θ : V → V :=
-        TableauQuery.subst (max (u a) (v a)) (min (u a) (v a)) with hθ
-      have hmem_of : ∀ w ∈ q.rows, ∀ b, w b ∈ vars q := fun w hw b =>
-        Finset.mem_biUnion.mpr ⟨w, hw, Finset.mem_image_of_mem _ (Finset.mem_univ b)⟩
-      have hxy : min (u a) (v a) ≠ max (u a) (v a) := by
-        by_cases hle : u a ≤ v a
-        · rw [min_eq_left hle, max_eq_right hle]
-          exact hne
-        · have hle' : v a ≤ u a := le_of_not_ge hle
-          rw [min_eq_right hle', max_eq_left hle']
-          exact Ne.symm hne
-      have hy : max (u a) (v a) ∈ vars q := by
-        rcases le_total (u a) (v a) with hle | hle
-        · rw [max_eq_right hle]
-          exact hmem_of v hv a
-        · rw [max_eq_left hle]
-          exact hmem_of u hu a
-      have hsub : vars (q.map θ) ⊆ (vars q).erase (max (u a) (v a)) := by
-        intro z hz
-        obtain ⟨u', hu', hzu'⟩ := Finset.mem_biUnion.mp hz
-        have hu'' : u' ∈ q.rows.image (fun u₀ => θ ∘ u₀) := hu'
-        obtain ⟨u₀, hu₀, rfl⟩ := Finset.mem_image.mp hu''
-        obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hzu'
-        simp only [Function.comp_apply, Finset.mem_erase]
-        by_cases hzb : u₀ b = max (u a) (v a)
-        · have hmin_mem : min (u a) (v a) ∈ vars q := by
-            rcases le_total (u a) (v a) with hle | hle
-            · rw [min_eq_left hle]
-              exact hmem_of u hu a
-            · rw [min_eq_right hle]
-              exact hmem_of v hv a
-          have hθb : θ (u₀ b) = min (u a) (v a) := by simp [hθ, TableauQuery.subst, hzb]
-          rw [hθb]
-          exact ⟨hxy, hmin_mem⟩
-        · have hθb : θ (u₀ b) = u₀ b := by simp [hθ, TableauQuery.subst, hzb]
-          rw [hθb]
-          exact ⟨hzb, hmem_of u₀ hu₀ b⟩
-      have hcard : (vars (q.map θ)).card < (vars q).card :=
-        lt_of_le_of_lt (Finset.card_le_card hsub) (Finset.card_erase_lt_of_mem hy)
-      have h1 : meas (q.map θ) = ((vars (q.map θ)).card,
-          (Fintype.piFinset fun _ : A => vars (q.map θ)).card - (q.map θ).rows.card) := rfl
-      have h2 : meas q = ((vars q).card,
-          (Fintype.piFinset fun _ : A => vars q).card - q.rows.card) := rfl
-      change Prod.Lex (· < ·) (· < ·) (meas (q.map θ)) (meas q)
-      rw [h1, h2]
-      exact Prod.Lex.left _ _ hcard
-    | @jd j u hj hu hcov =>
-      have hsub : Finset.univ.image u ⊆ vars q := by
-        intro z hz
-        obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hz
-        have hSU : schemaUnion j.schemes = Finset.univ := hJ j hj
-        have hb : b ∈ schemaUnion j.schemes := by
-          rw [hSU]
-          exact Finset.mem_univ b
-        obtain ⟨X, hXl, hbX⟩ :=
-          Finset.mem_sup.mp ((List.foldr_sup_eq_sup_toFinset j.schemes).le hb)
-        obtain ⟨w, hw, hag⟩ := hcov X (List.mem_toFinset.mp hXl)
-        have hwb : w b ∈ Finset.univ.image w :=
-          Finset.mem_image_of_mem _ (Finset.mem_univ b)
-        rw [hag b hbX] at hwb
-        exact Finset.mem_biUnion.mpr ⟨w, hw, hwb⟩
-      have hV : vars (q.addRow u) = vars q := by
-        simp only [vars, TableauQuery.addRow, Finset.biUnion_insert]
-        apply le_antisymm
-        · rw [Finset.union_subset_iff]
-          refine ⟨?_, le_rfl⟩
-          exact hsub
-        · intro z hz
-          exact Finset.mem_union.mpr (Or.inr hz)
-      have hrows : ∀ w ∈ (q.addRow u).rows,
-          w ∈ Fintype.piFinset (fun _ : A => vars (q.addRow u)) := by
-        intro w hw
-        rw [Fintype.mem_piFinset]
-        intro b
-        exact Finset.mem_biUnion.mpr ⟨w, hw, Finset.mem_image_of_mem _ (Finset.mem_univ b)⟩
-      have hcard_le : (q.addRow u).rows.card ≤
-          (Fintype.piFinset fun _ : A => vars (q.addRow u)).card :=
-        Finset.card_le_card (fun w hw => hrows w hw)
-      have hcard_rows : (q.addRow u).rows.card =
-          q.rows.card + 1 :=
-        Finset.card_insert_of_notMem hu
-      have h1 : meas (q.addRow u) = ((vars q).card,
-          (Fintype.piFinset fun _ : A => vars q).card - (q.rows.card + 1)) := by
-        simp only [meas, hV, hcard_rows]
-      have h2 : meas q = ((vars q).card,
-          (Fintype.piFinset fun _ : A => vars q).card - q.rows.card) := rfl
-      change Prod.Lex (· < ·) (· < ·) (meas (q.addRow u)) (meas q)
-      rw [h1, h2]
-      apply Prod.Lex.right
-      rw [hV] at hcard_le
-      have hle : q.rows.card + 1 ≤ (Fintype.piFinset fun _ : A => vars q).card := by
-        rw [← hcard_rows]
-        exact hcard_le
-      exact Nat.sub_lt_sub_left (lt_of_lt_of_le (Nat.lt_succ_self _) hle)
-        (Nat.lt_succ_self _)
-  · exact InvImage.wf meas (Prod.lex Nat.lt_wfRel Nat.lt_wfRel).wf
+  refine Subrelation.wf (r := InvImage (Prod.Lex (· < ·) (· < ·)) meas) ?_
+    (InvImage.wf meas (Prod.lex Nat.lt_wfRel Nat.lt_wfRel).wf)
+  intro q' q h
+  have hvars : ∀ q : TableauQuery A V O, ∀ w ∈ q.rows, ∀ b, w b ∈ vars q := fun q w hw b =>
+    Finset.mem_biUnion.mpr ⟨w, hw, Finset.mem_image_of_mem _ (Finset.mem_univ b)⟩
+  cases h with
+  | @fd f a u v hf ha hu hv hag hne =>
+    have hua := hvars q u hu a
+    have hva := hvars q v hv a
+    have hmax : max (u a) (v a) ∈ vars q := by grind
+    let θ := subst (max (u a) (v a)) (min (u a) (v a))
+    have hsub : vars (q.map θ) ⊆ (vars q).erase (max (u a) (v a)) := by
+      intro z hz
+      simp only [vars, TableauQuery.map, Finset.mem_biUnion, Finset.mem_image] at hz
+      obtain ⟨_, ⟨w, hw, rfl⟩, b, -, rfl⟩ := hz
+      have := hvars q w hw b
+      simp only [Function.comp_apply, θ, subst, Finset.mem_erase]
+      grind
+    exact .left _ _ (lt_of_le_of_lt (Finset.card_le_card hsub) (Finset.card_erase_lt_of_mem hmax))
+  | @jd j u hj hu hcov =>
+    have hV : vars (q.addRow u) = vars q := by
+      simp only [vars, TableauQuery.addRow, Finset.biUnion_insert]
+      refine Finset.union_eq_right.2 fun z hz => ?_
+      obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hz
+      obtain ⟨X, hX, hbX⟩ := Finset.mem_sup.mp ((List.foldr_sup_eq_sup_toFinset j.schemes).le
+        ((hJ j hj).ge (Finset.mem_univ b)))
+      obtain ⟨w, hw, hag⟩ := hcov X (List.mem_toFinset.mp hX)
+      exact hag b hbX ▸ hvars q w hw b
+    have hcard : (q.addRow u).rows.card = q.rows.card + 1 := Finset.card_insert_of_notMem hu
+    have hle : (q.addRow u).rows.card ≤ (Fintype.piFinset fun _ : A => vars (q.addRow u)).card :=
+      Finset.card_le_card fun w hw => Fintype.mem_piFinset.2 (hvars _ w hw)
+    rw [hV, hcard] at hle
+    change Prod.Lex _ _ (meas _) (meas _)
+    rw [meas, meas, hV, hcard]
+    exact .right _ (by omega)
 
 /-- **Every chasing sequence is finite.** If every join dependency of `J` is over the input
 schema, no infinite sequence of chase steps for `F` and `J` starts at `q`. -/
@@ -398,93 +289,45 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V O}
     q'.answers r = q.answers r := by
   cases h with
   | @fd f a u v hf ha hu hv hag hne =>
-    set θ : V → V :=
-      TableauQuery.subst (max (u a) (v a)) (min (u a) (v a)) with hθ
-    ext s
-    constructor
-    · rintro ⟨ν, hν, rfl⟩
-      refine ⟨ν ∘ θ, ?_, ?_⟩
-      · intro w hw
-        have hw' : θ ∘ w ∈ (q.map θ).rows := Finset.mem_image_of_mem _ hw
-        exact hν _ hw'
-      · rfl
-    · rintro ⟨ν, hν, rfl⟩
-      have hHold : f.HoldsIn (↑r : Set (Tuple A D)) :=
+    set θ : V → V := subst (max (u a) (v a)) (min (u a) (v a)) with hθ_def
+    refine Set.ext fun s => ⟨?_, ?_⟩ <;> rintro ⟨ν, hν, rfl⟩
+    · exact ⟨ν ∘ θ, fun w hw => hν _ (Finset.mem_image_of_mem _ hw), rfl⟩
+    · have hhold : f.HoldsIn (↑r : Set (Tuple A D)) :=
         hF f.lhs (Finset.subset_univ _) f.rhs (Finset.subset_univ _) (Derives.mem hf)
-      have hu' : valuate ν u ∈ r := hν u hu
-      have hv' : valuate ν v ∈ r := hν v hv
-      have hagree : ∀ b ∈ f.lhs, valuate ν u b = valuate ν v b := by
-        intro b hb
-        simp [TableauQuery.valuate, hag b hb]
       have heq : ν (u a) = ν (v a) := by
-        have h := hHold _ (Finset.mem_coe.mpr hu') _ (Finset.mem_coe.mpr hv') hagree a ha
-        simpa [TableauQuery.valuate] using h
-      have hθ_eq : ∀ z, ν (θ z) = ν z := by
-        intro z
-        by_cases hz : z = max (u a) (v a)
-        · subst hz
-          have hmin : ν (min (u a) (v a)) = ν (max (u a) (v a)) := by
-            rcases le_total (u a) (v a) with hle | hle
-            · rw [min_eq_left hle, max_eq_right hle]
-              exact heq
-            · rw [min_eq_right hle, max_eq_left hle]
-              exact heq.symm
-          have hθmax : θ (max (u a) (v a)) = min (u a) (v a) := by
-            simp [hθ, TableauQuery.subst]
-          rw [hθmax]
-          exact hmin
-        · have hθz : θ z = z := by simp [hθ, TableauQuery.subst, hz]
-          rw [hθz]
-      refine ⟨ν, ?_, ?_⟩
-      · intro w hw
-        have hw' : w ∈ q.rows.image (fun u₀ => θ ∘ u₀) := hw
-        obtain ⟨w₀, hw₀, rfl⟩ := Finset.mem_image.mp hw'
-        have h0 := hν w₀ hw₀
-        have heqw : valuate ν (θ ∘ w₀) = valuate ν w₀ := by
-          funext b
-          simp only [TableauQuery.valuate, Function.comp_apply]
-          rw [hθ_eq]
-        rwa [heqw]
-      · funext o
-        simp only [TableauQuery.valuate, TableauQuery.map, Function.comp_apply, hθ_eq]
+        apply Option.some.inj
+        exact hhold _ (hν u hu) _ (hν v hv) (fun b hb => by simp [valuate, hag b hb]) a ha
+      have hθ : ν ∘ θ = ν := by
+        funext z
+        simp only [hθ_def, Function.comp_apply, subst]
+        grind
+      refine ⟨ν, fun w hw => ?_, ?_⟩
+      · obtain ⟨w₀, hw₀, rfl⟩ := Finset.mem_image.mp hw
+        change valuate (ν ∘ θ) w₀ ∈ r
+        rw [hθ]
+        exact hν w₀ hw₀
+      · change _ = valuate (ν ∘ θ) q.summary
+        rw [hθ]
   | @jd j u hj hu hcov =>
-    ext s
-    constructor
-    · rintro ⟨ν, hν, rfl⟩
-      refine ⟨ν, ?_, rfl⟩
-      intro w hw
-      exact hν w (Finset.mem_insert_of_mem hw)
-    · rintro ⟨ν, hν, rfl⟩
-      have hJd : joinProjections j.schemes r = r := hJr j hj
-      have hmem : valuate ν u ∈ r := by
-        rw [← hJd]
-        refine valuate_mem_joinProjections hr ?_ hν hcov
-        · obtain ⟨t, ht⟩ : r.Nonempty := by
-            by_cases hl : j.schemes = []
-            · rw [hl] at hJd
-              simp only [joinProjections, List.foldr_nil] at hJd
-              rw [← hJd]
-              exact ⟨fun _ => none, Finset.mem_singleton_self _⟩
-            · obtain ⟨X, hX, -⟩ : ∃ X ∈ j.schemes, True := by
-                match hY : j.schemes with
-                | [] => exact absurd hY hl
-                | Y :: _ => exact ⟨Y, List.mem_cons_self, trivial⟩
-              obtain ⟨w, hw, -⟩ := hcov X hX
-              exact ⟨valuate ν w, hν w hw⟩
-          have htU : t.IsOver (Finset.univ : Finset A) := hr t ht
-          have htS : t.IsOver (schemaUnion j.schemes) := by
-            have hOver := isOver_joinProjections hr j.schemes (fun S _ => Finset.subset_univ _)
-            rw [hJd] at hOver
-            exact hOver t ht
-          ext b
-          simp only [Finset.mem_univ, iff_true]
-          exact ((htS b).mp ((htU b).mpr (Finset.mem_univ b)))
-      refine ⟨ν, ?_, rfl⟩
-      intro w hw
-      have hw' : w ∈ insert u q.rows := hw
-      rcases Finset.mem_insert.mp hw' with rfl | hw''
-      · exact hmem
-      · exact hν w hw''
+    refine Set.ext fun s =>
+      ⟨fun ⟨ν, hν, hs⟩ => ⟨ν, fun w hw => hν w (Finset.mem_insert_of_mem hw), hs⟩, ?_⟩
+    rintro ⟨ν, hν, rfl⟩
+    have hJd : joinProjections j.schemes r = r := hJr j hj
+    obtain ⟨t, ht⟩ : r.Nonempty := by
+      rcases hl : j.schemes with _ | ⟨X, l⟩
+      · rw [hl] at hJd
+        exact hJd ▸ ⟨_, Finset.mem_singleton_self _⟩
+      · obtain ⟨w, hw, -⟩ := hcov X (hl ▸ List.mem_cons_self)
+        exact ⟨_, hν w hw⟩
+    have hU : schemaUnion j.schemes = Finset.univ := by
+      have hOver := isOver_joinProjections hr j.schemes (fun S _ => Finset.subset_univ _)
+      rw [hJd] at hOver
+      ext b
+      exact (hOver t ht b).symm.trans (hr t ht b)
+    refine ⟨ν, fun w hw => ?_, rfl⟩
+    rcases Finset.mem_insert.mp hw with rfl | hw
+    · exact hJd.le (valuate_mem_joinProjections hr hU hν hcov)
+    · exact hν w hw
 
 /-- **Chasing preserves answers on satisfying relations.** If `q'` is reached from `q` by
 finitely many chase steps, the answers over `O` agree on every relation `r` over the input
