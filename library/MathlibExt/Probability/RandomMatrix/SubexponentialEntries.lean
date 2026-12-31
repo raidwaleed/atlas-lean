@@ -93,19 +93,22 @@ private theorem dot_sq_pow_le (A : Matrix V V ℝ) (hA : Aᵀ = A) (x : V → �
           rw [e1, e2, pow_succ, pow_mul]
           ring
 
+/-- For a real symmetric matrix `A`, the trace of `A ^ (2 * k)` is the sum of the squared entries of
+`A ^ k`. -/
+private theorem trace_pow_two_mul (A : Matrix V V ℝ) (hA : Aᵀ = A) (k : ℕ) :
+    trace (A ^ (2 * k)) = ∑ i, ∑ j, (A ^ k) i j ^ 2 := by
+  rw [two_mul, pow_add, trace]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [sq]
+  congr 1
+  rw [← transpose_apply (A ^ k) j i, transpose_pow, hA]
+
 private theorem dot_pow_le_trace (A : Matrix V V ℝ) (hA : Aᵀ = A) (x : V → ℝ) (k : ℕ) :
     x ⬝ᵥ ((A ^ (2 * k)) *ᵥ x) ≤ (x ⬝ᵥ x) * trace (A ^ (2 * k)) := by
   have hsym : (A ^ k)ᵀ = A ^ k := by rw [transpose_pow, hA]
   have h1 : x ⬝ᵥ ((A ^ (2 * k)) *ᵥ x) = ((A ^ k) *ᵥ x) ⬝ᵥ ((A ^ k) *ᵥ x) := by
     rw [two_mul, pow_add, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, hsym]
-  have h2 : trace (A ^ (2 * k)) = ∑ i, ∑ j, (A ^ k) i j ^ 2 := by
-    rw [two_mul, pow_add, trace]
-    simp only [diag_apply]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [sq]
-    congr 1
-    rw [← transpose_apply (A ^ k) j i, hsym]
-  rw [h1, h2]
+  rw [h1, trace_pow_two_mul A hA]
   simp only [dotProduct, mulVec]
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
@@ -371,9 +374,6 @@ private def entryOf : (Fin n ⊕ Fin p) → (Fin n ⊕ Fin p) → Option (Fin n 
 private theorem fromBlocks_apply_eq (H : Matrix (Fin n) (Fin p) ℝ) (x y : Fin n ⊕ Fin p) :
     fromBlocks 0 H Hᵀ 0 x y = (entryOf x y).elim 0 fun e => H e.1 e.2 := by
   rcases x with a | b <;> rcases y with a' | b' <;> simp [entryOf, fromBlocks]
-
-private theorem entryOf_symm (x y : Fin n ⊕ Fin p) : entryOf x y = entryOf y x := by
-  rcases x with a | b <;> rcases y with a' | b' <;> rfl
 
 private theorem ne_of_entryOf_ne_none {x y : Fin n ⊕ Fin p} (h : entryOf x y ≠ none) : x ≠ y := by
   rintro rfl
@@ -658,57 +658,45 @@ private theorem trace_pow_eq_sum {V : Type*} [Fintype V] [DecidableEq V] (A : Ma
     exact absurd (ha.1.trans ha.2.symm) h
 
 omit [IsProbabilityMeasure μ] in
+/-- If the entries are measurable and bounded in absolute value by `B ≥ 0`, then the product of the
+dilation entries along a walk is integrable with respect to a finite measure. -/
+private theorem integrable_walk (X : Fin n × Fin p → Ω → ℝ) (hmeas : ∀ e, Measurable (X e))
+    {B : ℝ} (hbd : ∀ e ω, |X e ω| ≤ B) (hB0 : 0 ≤ B) [IsFiniteMeasure μ] {L : ℕ}
+    (w : Fin (L + 1) → Fin n ⊕ Fin p) :
+    Integrable (fun ω => ∏ t : Fin L,
+      fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ)) μ := by
+  refine Integrable.of_bound (C := B ^ L)
+    (Finset.measurable_prod _ fun t _ => ?_).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun ω => ?_)
+  · simp_rw [fromBlocks_apply_eq]
+    cases entryOf (w t.castSucc) (w t.succ) with
+    | none => exact measurable_const
+    | some e => exact hmeas e
+  · rw [Real.norm_eq_abs, Finset.abs_prod]
+    calc ∏ t : Fin L, |fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ)|
+        ≤ ∏ _t : Fin L, B := by
+          gcongr with t
+          rw [fromBlocks_apply_eq]
+          cases entryOf (w t.castSucc) (w t.succ) with
+          | none => simpa using hB0
+          | some e => exact hbd e ω
+      _ = B ^ L := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+omit [IsProbabilityMeasure μ] in
 private theorem integrable_trace_pow (X : Fin n × Fin p → Ω → ℝ) (hmeas : ∀ e, Measurable (X e))
     {B : ℝ}
     (hbd : ∀ e ω, |X e ω| ≤ B) (hB0 : 0 ≤ B) [IsFiniteMeasure μ] (k : ℕ) :
     Integrable (fun ω => trace ((fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0) ^ k)) μ := by
-  classical
-  have hentry : ∀ (x y : Fin n ⊕ Fin p) (ω : Ω), fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y =
-      (entryOf x y).elim 0 fun e => X e ω := by
-    intro x y ω
-    rw [fromBlocks_apply_eq]
-    cases entryOf x y <;> rfl
-  have hmeas_entry : ∀ x y : Fin n ⊕ Fin p,
-      Measurable fun ω => fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y := by
-    intro x y
-    simp_rw [hentry]
-    cases entryOf x y with
-    | none => exact measurable_const
-    | some e => exact hmeas e
-  have hbd_entry : ∀ (x y : Fin n ⊕ Fin p) (ω : Ω),
-      |fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y| ≤ B := by
-    intro x y ω
-    rw [hentry]
-    cases entryOf x y with
-    | none => simpa using hB0
-    | some e => exact hbd e ω
   simp_rw [trace_pow_eq_sum]
   refine integrable_finsetSum _ fun w _ => ?_
-  by_cases hw : w 0 = w (Fin.last k)
-  · simp only [hw, ite_true]
-    refine Integrable.of_bound (C := B ^ k) ?_ (Filter.Eventually.of_forall fun ω => ?_)
-    · exact (Finset.measurable_prod _ fun t _ => hmeas_entry _ _).aestronglyMeasurable
-    · rw [Real.norm_eq_abs, Finset.abs_prod]
-      calc ∏ t : Fin k, |fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ)|
-          ≤ ∏ _t : Fin k, B := by
-            gcongr with t
-            exact hbd_entry _ _ ω
-        _ = B ^ k := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · simp only [hw, ite_false]
-    exact integrable_zero _ _ _
+  split_ifs
+  · exact integrable_walk X hmeas hbd hB0 w
+  · exact integrable_zero _ _ _
 
 omit [IsProbabilityMeasure μ] in
 private theorem trace_pow_two_mul_nonneg {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
     (hA : Aᵀ = A) (k : ℕ) : 0 ≤ trace (A ^ (2 * k)) := by
-  have hsym : (A ^ k)ᵀ = A ^ k := by rw [transpose_pow, hA]
-  have h2 : trace (A ^ (2 * k)) = ∑ i, ∑ j, (A ^ k) i j ^ 2 := by
-    rw [two_mul, pow_add, trace]
-    simp only [diag_apply]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [sq]
-    congr 1
-    rw [← transpose_apply (A ^ k) j i, hsym]
-  rw [h2]
+  rw [trace_pow_two_mul A hA]
   exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
 
 private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind : iIndepFun X μ)
@@ -720,39 +708,10 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
   classical
   have hB0 : 0 ≤ B := hs.trans hsB
   set V := Fin n ⊕ Fin p
-  -- entries of the dilation
-  have hentry : ∀ (x y : V) (ω : Ω), fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y =
-      (entryOf x y).elim 0 fun e => X e ω := by
-    intro x y ω
-    rw [fromBlocks_apply_eq]
-    cases entryOf x y <;> rfl
-  have hmeas_entry : ∀ x y : V, Measurable fun ω => fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y := by
-    intro x y
-    simp_rw [hentry]
-    cases entryOf x y with
-    | none => exact measurable_const
-    | some e => exact hmeas e
-  have hbd_entry : ∀ (x y : V) (ω : Ω), |fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 x y| ≤ B := by
-    intro x y ω
-    rw [hentry]
-    cases entryOf x y with
-    | none => simpa using hB0
-    | some e => exact hbd e ω
-  have hint : ∀ w : Fin (2 * q + 1) → V, Integrable (fun ω => ∏ t : Fin (2 * q),
-      fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ)) μ := by
-    intro w
-    refine Integrable.of_bound (C := B ^ (2 * q)) ?_ (Filter.Eventually.of_forall fun ω => ?_)
-    · exact (Finset.measurable_prod _ fun t _ => hmeas_entry _ _).aestronglyMeasurable
-    · rw [Real.norm_eq_abs, Finset.abs_prod]
-      calc ∏ t : Fin (2 * q), |fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ)|
-          ≤ ∏ _t : Fin (2 * q), B := by
-            gcongr with t
-            exact hbd_entry _ _ ω
-        _ = B ^ (2 * q) := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   simp_rw [trace_pow_eq_sum]
   rw [integral_finsetSum _ fun w _ => (by
     split_ifs
-    · exact hint w
+    · exact integrable_walk X hmeas hbd hB0 w
     · exact integrable_zero _ _ _)]
   -- bound each walk
   set g : ℕ → ℝ := fun v => s ^ (2 * (v - 1)) * B ^ (2 * (q + 1 - v)) with hg
@@ -957,30 +916,13 @@ private theorem exists_trunc_split {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     calc |trunc lam (X e ω) - m e| ≤ |trunc lam (X e ω)| + |m e| := abs_sub _ _
       _ ≤ lam + 1 := add_le_add (abs_trunc_le hlam _) (hm_abs e)
   · intro e
-    have hZint : Integrable (fun ω => trunc lam (X e ω)) μ :=
-      Integrable.of_bound (C := lam) ((measurable_trunc lam).comp (hmeas e)).aestronglyMeasurable
-        (Filter.Eventually.of_forall fun ω => by rw [Real.norm_eq_abs]; exact abs_trunc_le hlam _)
-    have hZ2int : Integrable (fun ω => trunc lam (X e ω) ^ 2) μ :=
-      Integrable.of_bound (C := lam ^ 2)
-        (((measurable_trunc lam).comp (hmeas e)).pow_const 2).aestronglyMeasurable
-        (Filter.Eventually.of_forall fun ω => by
-          rw [Real.norm_eq_abs, abs_pow]
-          exact pow_le_pow_left₀ (abs_nonneg _) (abs_trunc_le hlam _) 2)
-    have hexp : ∀ ω, (trunc lam (X e ω) - m e) ^ 2 =
-        trunc lam (X e ω) ^ 2 - 2 * m e * trunc lam (X e ω) + m e ^ 2 := fun ω => by ring
-    simp_rw [hexp]
-    rw [integral_add (f := fun ω => trunc lam (X e ω) ^ 2 - 2 * m e * trunc lam (X e ω))
-        (g := fun _ => m e ^ 2) (hZ2int.sub (hZint.const_mul _)) (integrable_const _),
-      integral_sub (f := fun ω => trunc lam (X e ω) ^ 2)
-        (g := fun ω => 2 * m e * trunc lam (X e ω)) hZ2int (hZint.const_mul _),
-      integral_const_mul, integral_const, probReal_univ, one_smul]
-    have hZ2le : ∫ ω, trunc lam (X e ω) ^ 2 ∂μ ≤ ∫ ω, X e ω ^ 2 ∂μ :=
-      integral_mono hZ2int (hint2 e) fun ω => trunc_sq_le _ _
-    have hme : (∫ ω, trunc lam (X e ω) ∂μ) = m e := rfl
-    rw [hme]
-    have hm2 : 0 ≤ m e ^ 2 := sq_nonneg _
-    have hv := hvar e
-    nlinarith
+    have hZm : Measurable fun ω => trunc lam (X e ω) := (measurable_trunc lam).comp (hmeas e)
+    calc ∫ ω, (trunc lam (X e ω) - m e) ^ 2 ∂μ
+        = variance (fun ω => trunc lam (X e ω)) μ := (variance_eq_integral hZm.aemeasurable).symm
+      _ ≤ ∫ ω, trunc lam (X e ω) ^ 2 ∂μ := variance_le_expectation_sq hZm.aestronglyMeasurable
+      _ ≤ ∫ ω, X e ω ^ 2 ∂μ := integral_mono_of_nonneg (.of_forall fun _ => sq_nonneg _)
+          (hint2 e) (.of_forall fun _ => trunc_sq_le _ _)
+      _ ≤ S2 := hvar e
   · calc ∑ i, ∑ j, (Matrix.of fun (i : Fin n) (j : Fin p) => m (i, j)) i j ^ 2
         ≤ ∑ _i : Fin n, ∑ _j : Fin p, S2 * τ :=
           Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hm_sq (i, j)
