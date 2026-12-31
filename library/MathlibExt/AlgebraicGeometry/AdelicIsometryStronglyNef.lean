@@ -8,11 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
+import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsAllPlaceIso
 import MathlibExt.AlgebraicGeometry.CompletedFibreIsomorphism
-import MathlibExt.AlgebraicGeometry.Modules.FrameGerm
-import MathlibExt.AlgebraicGeometry.Modules.IsFrameOn
+import MathlibExt.AlgebraicGeometry.HermitianLinePullback
 import MathlibExt.AlgebraicGeometry.SheafTensorSections
-import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Strong nefness under isometries of fixed-gauge adelic metrics
@@ -36,116 +35,10 @@ open MetrizedFibrePowerModels LineBundleTaskContracts CompactificationMetricExte
 open ValuedLineFibres (evaluateSection)
 open WantedExt.AlgebraicGeometry.MetrizedLineOperations (lineFibreIso)
 open GenericSectionMaps CoherentCurveLinearSeries
-open Scheme.Modules (pullbackComp pullbackCongr)
-open scoped TensorProduct
+open WantedExt.AlgebraicGeometry.HermitianModels (coord_frame pulled_frames)
 
--- Local frame and transport arguments adapted from HermitianLinePullback, here for a
--- single change of generic line. Work directly with the defining restriction comparisons.
-section Sections
-
-variable {Y Z : Scheme.{0}} {P Q : Y.Modules} (U : Y.Opens)
-
-private abbrev onOpen (P : Y.Modules) (U : Y.Opens) (s : Γ(P, U)) :=
-  topSectionHom U.toScheme _ ((openSectionsIso (Over.mk Y.toSpecΓ) P U).inv s)
-
-private theorem onOpen_val (s : Γ(P, U)) :
-    homSection (Over.mk U.toScheme.toSpecΓ) (onOpen P U s) =
-      (openSectionsIso (Over.mk Y.toSpecΓ) P U).inv s :=
-  homSection_sectionHom _ _ _
-
-private theorem onOpen_injective : Function.Injective (onOpen P U) := by
-  intro s t h
-  apply (ConcreteCategory.bijective_of_isIso (openSectionsIso (Over.mk Y.toSpecΓ) P U).inv).1
-  exact (onOpen_val U s).symm.trans ((congrArg (homSection (Over.mk U.toScheme.toSpecΓ)) h).trans
-    (onOpen_val U t))
-
-private theorem onOpen_map (g : P ⟶ Q) (s : Γ(P, U)) :
-    onOpen Q U (g.app U s) = onOpen P U s ≫ (Scheme.Modules.pullback U.ι).map g := by
-  let A := Over.mk U.toScheme.toSpecΓ
-  suffices h : homSection A (onOpen Q U (g.app U s)) =
-      homSection A (onOpen P U s ≫ (Scheme.Modules.pullback U.ι).map g) by
-    simpa only [sectionHom_homSection] using congrArg (sectionHom A _) h
-  change homSection A (onOpen Q U (g.app U s)) =
-    ((Scheme.Modules.pullback U.ι).map g).app ⊤ (homSection A (onOpen P U s))
-  rw [onOpen_val, onOpen_val]
-  let j := (homOfLE (U.ι_image_le ⊤)).op
-  let E := (Scheme.Modules.restrictFunctorIsoPullback U.ι).hom
-  refine (congrArg ((E.app Q).app ⊤) (NatTrans.naturality_apply g.mapPresheaf j s).symm).trans ?_
-  exact congrArg (fun k ↦ k.app ⊤ (P.presheaf.map j s)) (E.naturality g)
-
-private theorem onOpen_pull (f : Z ⟶ Y) (s : Γ(P, U)) :
-    let W := f ⁻¹ᵁ U
-    let a := f.resLE U W (by rfl)
-    onOpen _ W (localPullbackSection f P U W (by rfl) s) =
-      pullbackSection a (onOpen P U s) ≫ (pullbackComp a U.ι).hom.app P ≫
-        (pullbackCongr (Scheme.Hom.resLE_comp_ι f (le_refl W))).hom.app P ≫
-          (pullbackComp W.ι f).inv.app P := by
-  simp only [onOpen, localPullbackSection, Iso.hom_inv_id_apply]
-  exact sectionHom_homSection (Over.mk (f ⁻¹ᵁ U).toScheme.toSpecΓ) _ _
-
-private theorem pull_map (f : Z ⟶ Y) (g : P ⟶ Q) (s : Γ(P, U)) :
-    ((Scheme.Modules.pullback f).map g).app (f ⁻¹ᵁ U)
-      (localPullbackSection f P U (f ⁻¹ᵁ U) (by rfl) s) =
-        localPullbackSection f Q U (f ⁻¹ᵁ U) (by rfl) (g.app U s) := by
-  apply onOpen_injective
-  rw [onOpen_map, onOpen_pull, onOpen_pull, onOpen_map]
-  simp only [pullbackSection, Functor.map_comp, Category.assoc]
-  let W := f ⁻¹ᵁ U
-  let a := f.resLE U W (by rfl)
-  have h := (pullbackComp a U.ι ≪≫ pullbackCongr (Scheme.Hom.resLE_comp_ι f (le_refl W)) ≪≫
-    (pullbackComp W.ι f).symm).hom.naturality g
-  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.comp_map,
-    Category.assoc] at h
-  rw [h]
-
-private theorem frame_of_iso (s : Γ(P, U)) (h : IsIso (onOpen P U s)) :
-    Scheme.Modules.IsFrameOn s U := by
-  let e := (Scheme.Modules.restrictFunctorIsoPullback U.ι).app P
-  let A := Over.mk U.toScheme.toSpecΓ
-  have eq : Scheme.Modules.smulSectionHom U s ≫ e.hom = onOpen P U s := by
-    have hg : homSection A (Scheme.Modules.smulSectionHom U s ≫ e.hom) =
-        homSection A (onOpen P U s) := by
-      rw [onOpen_val]
-      change e.hom.app ⊤ ((Scheme.Modules.smulSectionHom U s).app ⊤ (1 : Γ(U, ⊤))) = _
-      rw [Scheme.Modules.smulSectionHom_app_apply, map_one, one_smul]
-      rfl
-    simpa only [sectionHom_homSection] using congrArg (sectionHom A _) hg
-  have : IsIso (Scheme.Modules.smulSectionHom U s) := IsIso.of_isIso_fac_right eq
-  intro W hW _
-  obtain ⟨V, rfl⟩ : ∃ V : U.toScheme.Opens, U.ι ''ᵁ V = W :=
-    ⟨U.ι ⁻¹ᵁ W, by
-      ext y
-      constructor
-      · rintro ⟨z, hz, rfl⟩
-        exact hz
-      · intro hy
-        exact ⟨⟨y, hW hy⟩, hy, rfl⟩⟩
-  let m := Scheme.Modules.smulSectionHom U s
-  have hb := ConcreteCategory.bijective_of_isIso (m.app V)
-  have fact : ⇑(ConcreteCategory.hom (m.app V)) =
-      (P.restrictAppIso U.ι V).inv ∘
-        (fun a : Γ(Y, U.ι ''ᵁ V) ↦ a • P.presheaf.map (homOfLE hW).op s) ∘
-          (U.ι.appIso V).inv := funext (Scheme.Modules.smulSectionHom_app_apply U s V)
-  rw [fact, Function.Bijective.of_comp_iff' (ConcreteCategory.bijective_of_isIso _),
-    Function.Bijective.of_comp_iff _ (ConcreteCategory.bijective_of_isIso _)] at hb
-  exact hb
-
-private theorem pulled_frame (f : Z ⟶ Y) (hP : IsLineBundle P) (x : Z) :
-    ∃ (U : Y.Opens) (_ : f x ∈ U) (s : Γ(P, U)),
-      Scheme.Modules.IsFrameOn (localPullbackSection f P U (f ⁻¹ᵁ U) (by rfl) s) (f ⁻¹ᵁ U) := by
-  obtain ⟨V, hx, ⟨i⟩⟩ := hP (f x)
-  let A := Over.mk V.toScheme.toSpecΓ
-  let s := (openSectionsIso (Over.mk Y.toSpecΓ) P V).hom (homSection A i.inv)
-  have hs : onOpen P V s = i.inv := by
-    simp only [s, onOpen, Iso.hom_inv_id_apply]
-    exact sectionHom_homSection A _ i.inv
-  refine ⟨V, hx, s, frame_of_iso _ _ ?_⟩
-  rw [onOpen_pull, hs]
-  unfold pullbackSection
-  infer_instance
-
-end Sections
-
+-- Transport arguments adapted from HermitianLinePullback, here for a single change of
+-- generic line.
 private theorem line_iso {Y : Scheme.{0}} {P Q : Y.Modules} (i : P ≅ Q)
     (h : IsLineBundle P) : IsLineBundle Q := by
   intro x
@@ -187,31 +80,17 @@ private theorem onSection (U : X.left.Opens) (s : Γ(L, U)) (v : A.places)
   rw [MetrizedLineOperationModels.FibreIso.section_normalized]
   apply congrArg (fun t : Γ(placeLine A X M v, placeProjection A X v ⁻¹ᵁ U) ↦
     evaluateSection _ _ _ t p hp)
-  exact pull_map U (placeProjection A X v) e.hom s
+  exact localPullbackSection_map (placeProjection A X v) e.hom U _ le_rfl s
 
 private theorem map_eq (F : AllPlaceIso (A := A) (X := X) e)
     (hL : CoherentCurveLinearSeries.IsLineBundle L) (v : A.places)
     (p : Point (A := A) (X := X) v) (z : Vector (L := L) v p) :
     F.map v p z = (fibreIso e v).map p z := by
-  obtain ⟨U, hp, s, hs⟩ := pulled_frame (placeProjection A X v) hL p.schemePoint
-  suffices h : (F.map v p).toLinearMap = ((fibreIso e v).map p).toLinearMap from
-    DFunLike.congr_fun h z
-  let Y := placeScheme A X v
-  let P := placeLine A X L v
-  apply (TensorProduct.isBaseChange (Y.left.presheaf.stalk p.schemePoint)
-    (ValuedLineFibres.moduleStalk _ _ P p) (ValuedLineFibres.CompletedResidue _ _ p)).algHom_ext
-  intro w
-  obtain ⟨a, rfl, _⟩ := Scheme.Modules.existsUnique_smul_germ_eq_of_existsUnique_smul_map_eq
-    P (placeSection U s v) (fun _ h t ↦ hs.existsUnique h h t) hp w
-  let u := P.presheaf.germ _ p.schemePoint hp (placeSection U s v)
-  let R := Y.left.presheaf.stalk p.schemePoint
-  let k := ValuedLineFibres.CompletedResidue _ _ p
-  have hu : (1 : k) ⊗ₜ[R] (a • u) =
-      algebraMap R k a • evaluateSection _ _ _ (placeSection U s v) p hp := by
-    rw [← TensorProduct.smul_tmul, Algebra.smul_def]
-    rfl
-  change F.map v p ((1 : k) ⊗ₜ[R] (a • u)) = (fibreIso e v).map p ((1 : k) ⊗ₜ[R] (a • u))
-  rw [hu, map_smul, map_smul, F.normalized, onSection]
+  obtain ⟨U, hp, s, _, hs⟩ := pulled_frames (placeProjection A X v) L hL p.schemePoint
+  obtain ⟨c, hc⟩ := coord_frame p hp (placeSection U s v) hs
+  have hz : z = c z • evaluateSection _ _ _ (placeSection U s v) p hp :=
+    c.injective (by rw [map_smul, hc, smul_eq_mul, mul_one])
+  rw [hz, map_smul, map_smul, F.normalized, onSection]
 
 private def pushMetric (N : MetrizedLine A X L) : MetrizedLine A X M where
   line := line_iso e N.line
