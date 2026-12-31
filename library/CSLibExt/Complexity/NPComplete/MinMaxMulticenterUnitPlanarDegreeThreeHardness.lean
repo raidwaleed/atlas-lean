@@ -76,7 +76,11 @@ private theorem degree_le (φ : G →g H) (hφ : Set.InjOn φ G.support) (v : V)
     (hφ.mono (G.neighborSet_subset_support v))
 
 -- Draw the vertices with neighbours as in `H`, and put the others at unused points.
-private theorem isPlanar_of_hom [Finite V] (φ : G →g H) (hφ : Set.InjOn φ G.support)
+/-- **Planarity along homomorphisms that are injective up to isolated vertices.** Let `G` be a graph
+on finitely many vertices and `φ` a homomorphism from `G` to a graph `H` that is injective on the
+vertices of `G` that have a neighbour. If `H` is straight-line planar (`SimpleGraph.IsPlanar`), then
+so is `G`. -/
+public theorem isPlanar_of_hom [Finite V] (φ : G →g H) (hφ : Set.InjOn φ G.support)
     (hH : H.IsPlanar) : G.IsPlanar := by
   classical
   rcases hH with hW | ⟨f, hf, -, hcross⟩
