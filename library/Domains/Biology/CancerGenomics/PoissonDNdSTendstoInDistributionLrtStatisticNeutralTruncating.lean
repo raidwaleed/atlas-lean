@@ -14,6 +14,7 @@ public import Mathlib.Probability.HasLaw
 public import MathlibExt.Probability.Distributions.ChiSquare
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.CharacteristicFunction
+import Mathlib.Probability.ProductMeasure
 import MathlibExt.Probability.Distributions.CochranTheorem
 
 /-!
@@ -390,11 +391,8 @@ private lemma subspaceGain_bounds {J : Type*} [Fintype J] {η : ℝ} (hη : 0 < 
   have hp (j : J) : |p j / b j| < δ := by
     rw [abs_div, abs_of_pos (hb j)]
     refine lt_of_le_of_lt (div_le_div_of_nonneg_right ?_ (hb j).le) (hsmall j)
-    have hcoord : |p j| ≤ ‖p‖ := by
-      rw [← sq_le_sq₀ (abs_nonneg _) (norm_nonneg _), sq_abs, EuclideanSpace.real_norm_sq_eq]
-      exact Finset.single_le_sum (f := fun j => p j ^ 2) (fun _ _ => sq_nonneg _)
-        (Finset.mem_univ j)
-    exact hcoord.trans (K.norm_starProjection_apply_le z)
+    rw [← Real.norm_eq_abs]
+    exact (PiLp.norm_apply_le p j).trans (K.norm_starProjection_apply_le z)
   -- Only the projection of the score contributes to the linear term on the subspace.
   have hreplace {x : EuclideanSpace ℝ J} (hx : x ∈ K) :
       ∑ j, cellGain (b j) (z j) (x j) = ∑ j, cellGain (b j) (p j) (x j) := by
@@ -567,85 +565,36 @@ private lemma tendstoInDistribution_of_uniformApproxOnBalls
     (happrox : ∀ R > 0, ∀ ε > 0, ∀ᶠ m in atTop, ∀ ω, ‖X m ω‖ ≤ R →
       |Y m ω - q (X m ω)| ≤ ε) :
     TendstoInDistribution Y atTop q P Q := by
-  have hqX : TendstoInDistribution (fun m => q ∘ X m) atTop q P Q :=
-    hX.continuous_comp hq
-  refine ⟨fun _ => .of_discrete, hq.measurable.aemeasurable, ?_⟩
-  apply tendsto_iff_forall_lipschitz_integral_tendsto.2
-  rintro F ⟨C, hC⟩ ⟨ℓ, hℓ⟩
-  have hC0 : 0 ≤ C := by simpa using hC (0 : ℝ) 0
-  have hnorm (x : ℝ) : ‖F x‖ ≤ ‖F 0‖ + C := by
-    calc
-      ‖F x‖ = ‖F x - F 0 + F 0‖ := by rw [sub_add_cancel]
-      _ ≤ ‖F x - F 0‖ + ‖F 0‖ := norm_add_le _ _
-      _ ≤ ‖F 0‖ + C := by
-        rw [← dist_eq_norm, add_comm ‖F 0‖ C]
-        exact add_le_add (hC x 0) le_rfl
-  have h₁ (m : ℕ) : Integrable (fun ω => F (Y m ω)) (P m) := by
-    apply Integrable.of_bound (C := ‖F 0‖ + C) Measurable.of_discrete.aestronglyMeasurable
-    exact ae_of_all _ fun ω => hnorm (Y m ω)
-  have h₂ (m : ℕ) : Integrable (fun ω => F (q (X m ω))) (P m) := by
-    apply Integrable.of_bound (C := ‖F 0‖ + C) Measurable.of_discrete.aestronglyMeasurable
-    exact ae_of_all _ fun ω => hnorm (q (X m ω))
-  have hdiff : Tendsto (fun m => ∫ ω, F (Y m ω) - F (q (X m ω)) ∂(P m)) atTop (𝓝 0) := by
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    let δ : ℝ := ε / (4 * (1 + C))
-    let α : ℝ := ε / (4 * (1 + (ℓ : ℝ)))
-    have hδ : 0 < δ := by dsimp [δ]; positivity
-    have hα : 0 < α := by dsimp [α]; positivity
-    obtain ⟨K, hK, hmass⟩ :=
-      isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1 htight
-        (ENNReal.ofReal δ) (ENNReal.ofReal_pos.2 hδ)
-    obtain ⟨R₀, hR₀⟩ := hK.isBounded.exists_norm_le
-    let R := max 1 R₀
-    have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-    filter_upwards [happrox R hR α hα] with m hm
-    let B := {ω | R < ‖X m ω‖}
-    have hB : MeasurableSet B := .of_discrete
-    have htail : (P m).real B ≤ δ := by
-      rw [← ENNReal.toReal_ofReal hδ.le]
-      apply ENNReal.toReal_mono ENNReal.ofReal_ne_top
-      have hmK := hmass ((P m).map (X m)) ⟨m, rfl⟩
-      rw [Measure.map_apply .of_discrete hK.isClosed.measurableSet.compl] at hmK
-      have hsub : B ⊆ (X m) ⁻¹' Kᶜ := by
-        intro ω hω hωK
-        exact (show R < ‖X m ω‖ from hω).not_ge ((hR₀ _ hωK).trans (le_max_right _ _))
-      exact (measure_mono hsub).trans hmK
-    have hpoint (ω : Ω) :
-        ‖F (Y m ω) - F (q (X m ω))‖ ≤ (ℓ : ℝ) * α + B.indicator (fun _ => C) ω := by
-      by_cases hω : ω ∈ B
-      · rw [Set.indicator_of_mem hω]
-        exact (by simpa [← dist_eq_norm] using hC (Y m ω) (q (X m ω)) :
-          ‖F (Y m ω) - F (q (X m ω))‖ ≤ C).trans (le_add_of_nonneg_left (by positivity))
-      · rw [Set.indicator_of_notMem hω, add_zero]
-        have hω' : ‖X m ω‖ ≤ R := le_of_not_gt hω
-        exact (hℓ.norm_sub_le _ _).trans (mul_le_mul_of_nonneg_left
-          (by simpa [Real.norm_eq_abs] using hm ω hω') ℓ.coe_nonneg)
-    have hint := integral_mono ((h₁ m).sub (h₂ m)).norm
-      ((integrable_const _).add ((integrable_const C).indicator hB)) hpoint
-    change (∫ ω, ‖F (Y m ω) - F (q (X m ω))‖ ∂(P m)) ≤
-      ∫ ω, (ℓ : ℝ) * α + B.indicator (fun _ => C) ω ∂(P m) at hint
-    rw [integral_add (integrable_const _) ((integrable_const C).indicator hB), integral_const,
-      integral_indicator_const _ hB] at hint
-    simp only [probReal_univ, smul_eq_mul, one_mul] at hint
-    have hα' : (ℓ : ℝ) * α ≤ ε / 4 := by
-      calc
-        _ ≤ (1 + (ℓ : ℝ)) * α := by gcongr; linarith
-        _ = _ := by dsimp [α]; field_simp
-    have hδ' : (P m).real B * C ≤ ε / 4 := by
-      calc
-        _ ≤ δ * C := mul_le_mul_of_nonneg_right htail hC0
-        _ ≤ δ * (1 + C) := by gcongr; linarith
-        _ = _ := by dsimp [δ]; field_simp
-    rw [dist_zero_right]
-    exact (norm_integral_le_integral_norm _).trans_lt (hint.trans_lt (by linarith))
-  have hlim := tendsto_iff_forall_lipschitz_integral_tendsto.1 hqX.tendsto
-    F ⟨C, hC⟩ ⟨ℓ, hℓ⟩
-  simp only [ProbabilityMeasure.coe_mk] at hlim ⊢
-  simp_rw [integral_map AEMeasurable.of_discrete hℓ.continuous.aestronglyMeasurable] at hlim ⊢
-  have hsum := hdiff.add hlim
-  simp_rw [integral_sub (h₁ _) (h₂ _), Function.comp_apply, sub_add_cancel, zero_add] at hsum
-  exact hsum
+  -- Realize the varying laws on one space so that Slutsky's theorem applies.
+  let liftSeq (F : ℕ → Ω → ℝ) (m : ℕ) (ω : ℕ → Ω) := F m (ω m)
+  have hlaw (F : ℕ → Ω → ℝ) (m : ℕ) :
+      HasLaw (liftSeq F m) ((P m).map (F m)) (Measure.infinitePi P) :=
+    (hasLaw_map (show AEMeasurable (F m) (P m) from .of_discrete)).fun_comp
+      (measurePreserving_eval_infinitePi P m).hasLaw
+  let Z (m : ℕ) := q ∘ X m
+  have hqX : TendstoInDistribution (liftSeq Z) atTop q (fun _ => Measure.infinitePi P) Q :=
+    ⟨fun m => (hlaw Z m).aemeasurable, hq.measurable.aemeasurable,
+      (hX.continuous_comp hq).tendsto.congr (fun m => Subtype.ext (hlaw Z m).map_eq.symm)⟩
+  suffices hY : TendstoInDistribution (liftSeq Y) atTop q (fun _ => Measure.infinitePi P) Q from
+    ⟨fun _ => .of_discrete, hY.aemeasurable_limit,
+      hY.tendsto.congr (fun m => Subtype.ext (hlaw Y m).map_eq)⟩
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hqX ?_
+    (fun m => (hlaw Y m).aemeasurable)
+  rw [tendstoInMeasure_iff_norm]
+  intro ε hε
+  refine ENNReal.tendsto_nhds_zero.2 fun δ hδ => ?_
+  obtain ⟨K, hK, hmass⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1 htight δ hδ
+  obtain ⟨R, hR⟩ := hK.isBounded.exists_norm_le
+  filter_upwards [happrox (max 1 R) (by positivity) (ε / 2) (half_pos hε)] with m hm
+  have htail := hmass _ ⟨m, rfl⟩
+  rw [Measure.map_apply .of_discrete hK.isClosed.measurableSet.compl,
+    ← (measurePreserving_eval_infinitePi P m).measure_preimage
+      MeasurableSet.of_discrete.nullMeasurableSet] at htail
+  refine (measure_mono ?_).trans htail
+  intro ω hω hmem
+  have hsmall := hm (ω m) ((hR _ hmem).trans (le_max_right _ _))
+  exact (hsmall.trans_lt (half_lt_self hε)).not_ge
+    (by simpa [liftSeq, Z, Real.norm_eq_abs] using hω)
 
 private lemma lrtStatistic_approx {ι : Type*} [Fintype ι] {i₀ : ι}
     {L : ι × Impact → ℕ} (hL : ∀ c, L c ≠ 0) {θ : Params ι i₀} (hθ : θ ∈ neutral)
