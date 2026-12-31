@@ -145,16 +145,26 @@ private theorem expect_ofDet [Fintype A] (σ : S → A) (Q : S × A → ℝ) (x 
   classical
   simp [expect, ofDet_prob]
 
--- An average of `Q(x, ·)` is at most any upper bound of `Q(x, ·)`.
-private theorem expect_le_of_forall_le [Fintype A] (π : StochasticPolicy S A) {Q : S × A → ℝ}
+/-- **An average of $Q(x, \cdot)$ is at most any upper bound of $Q(x, \cdot)$.** Let $A$ be a
+finite set of actions, $\pi$ a stochastic policy, $Q : S \times A \to \mathbb{R}$, $x$ a state
+and $c$ a real number. If $Q(x, a) \le c$ for every action $a$, then
+$\sum_{a} \pi(a \mid x)\, Q(x, a) \le c$.
+
+Source: derived here. -/
+theorem expect_le_of_forall_le [Fintype A] (π : StochasticPolicy S A) {Q : S × A → ℝ}
     {x : S} {c : ℝ} (hQ : ∀ a, Q (x, a) ≤ c) : π.expect Q x ≤ c :=
   calc π.expect Q x = ∑ a, π.prob x a * Q (x, a) := rfl
     _ ≤ ∑ a, π.prob x a * c :=
       Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hQ a) (π.prob_nonneg x a)
     _ = c := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
 
--- Averages under a fixed policy are monotone in the averaged function.
-private theorem expect_mono [Fintype A] (π : StochasticPolicy S A) {Q Q' : S × A → ℝ} {x : S}
+/-- **Averages under a fixed policy are monotone in the averaged function.** Let $A$ be a finite
+set of actions, $\pi$ a stochastic policy, $Q, Q' : S \times A \to \mathbb{R}$ and $x$ a state. If
+$Q(x, a) \le Q'(x, a)$ for every action $a$, then
+$\sum_{a} \pi(a \mid x)\, Q(x, a) \le \sum_{a} \pi(a \mid x)\, Q'(x, a)$.
+
+Source: derived here. -/
+theorem expect_mono [Fintype A] (π : StochasticPolicy S A) {Q Q' : S × A → ℝ} {x : S}
     (hQ : ∀ a, Q (x, a) ≤ Q' (x, a)) : π.expect Q x ≤ π.expect Q' x :=
   Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hQ a) (π.prob_nonneg x a)
 
@@ -215,18 +225,40 @@ noncomputable def subOpt (M : CountableEpisodicMDP S A H) (π : Fin H → Stocha
 
 variable (M : CountableEpisodicMDP S A H)
 
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, the value of every stochastic Markov policy $\pi$ at the stage $H + 1$ is $0$:
+$V^\pi_{H+1}(x) = 0$ for every state $x$.**
+
+Source: derived here. -/
 @[simp] theorem stochValue_last (π : Fin H → StochasticPolicy S A) (x : S) :
     M.stochValue π (Fin.last H) x = 0 := by
   simp [stochValue]
 
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, the value of every stochastic Markov policy $\pi$ satisfies
+$V^\pi_h(x) = \sum_{a \in A} \pi_h(a \mid x) \, (\mathbb{B}_h V^\pi_{h+1})(x, a)$ at every stage
+$h = 1, \ldots, H$ and state $x$.** Here
+$(\mathbb{B}_h f)(x, a) = r_h(x, a) + \sum_{x'} P_h(x' \mid x, a) \, f(x')$ is the Bellman operator
+of stage $h$.
+
+Source: derived here. -/
 theorem stochValue_castSucc (π : Fin H → StochasticPolicy S A) (h : Fin H) (x : S) :
     M.stochValue π h.castSucc x = (π h).expect
       (fun p => qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (M.stochValue π h.succ) p.1 p.2)
         x := by
   simp [stochValue]
 
--- The value of the point masses of a deterministic Markov policy `π` is the value
--- `CountableEpisodicMDP.value M π` of `π`.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, the stochastic policy that plays the action $\sigma_h(x)$ with probability $1$
+at every stage $h$ and state $x$ has the value of the deterministic Markov policy $\sigma$ at every
+stage $h = 1, \ldots, H + 1$ and state.** The value of $\sigma$ is defined by $V^\sigma_{H+1} = 0$
+and $V^\sigma_h(x) = (\mathbb{B}_h V^\sigma_{h+1})(x, \sigma_h(x))$, with the Bellman operator
+$(\mathbb{B}_h f)(x, a) = r_h(x, a) + \sum_{x'} P_h(x' \mid x, a) \, f(x')$.
+
+Source: derived here. -/
 theorem stochValue_ofDet (π : Fin H → S → A) (h : Fin (H + 1)) (x : S) :
     M.stochValue (fun h => ofDet (π h)) h x = M.value π h x := by
   induction h using Fin.reverseInduction generalizing x with
@@ -239,8 +271,15 @@ section Optimal
 
 variable [Nonempty A]
 
--- No stochastic policy beats the optimal value `CountableEpisodicMDP.optimalValue` over the
--- deterministic Markov policies.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite nonempty set
+of actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, every stochastic Markov policy $\pi$ has $V^\pi_h(x) \le V^\star_h(x)$ at every
+stage $h = 1, \ldots, H + 1$ and state $x$, where $V^\star$ is the optimal value over the
+deterministic Markov policies.** The optimal value is defined by $V^\star_{H+1} = 0$ and
+$V^\star_h(x) = \max_{a} (\mathbb{B}_h V^\star_{h+1})(x, a)$, with the Bellman operator
+$(\mathbb{B}_h f)(x, a) = r_h(x, a) + \sum_{x'} P_h(x' \mid x, a) \, f(x')$.
+
+Source: derived here. -/
 theorem stochValue_le_optimalValue (π : Fin H → StochasticPolicy S A) (h : Fin (H + 1)) (x : S) :
     M.stochValue π h x ≤ M.optimalValue h x := by
   induction h using Fin.reverseInduction generalizing x with
@@ -252,8 +291,14 @@ theorem stochValue_le_optimalValue (π : Fin H → StochasticPolicy S A) (h : Fi
       qValue_mono (MDP.stochastic_ofPMF (M.reward h) (M.trans h)) zero_le_one ih x a).trans ?_
     exact (π h).expect_le_of_forall_le fun a => Finset.le_sup' _ (Finset.mem_univ a)
 
--- The supremum of the values of the stochastic policies is the optimal value
--- `CountableEpisodicMDP.optimalValue` over the deterministic Markov policies.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite nonempty set
+of actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, the supremum of $V^\pi_h(x)$ over all stochastic Markov policies $\pi$ is the
+optimal value $V^\star_h(x)$ over the deterministic Markov policies, at every stage
+$h = 1, \ldots, H + 1$ and state $x$.** The optimal value is defined by $V^\star_{H+1} = 0$ and
+$V^\star_h(x) = \max_{a} (\mathbb{B}_h V^\star_{h+1})(x, a)$.
+
+Source: derived here. -/
 theorem iSup_stochValue_eq_optimalValue (h : Fin (H + 1)) (x : S) :
     ⨆ π : Fin H → StochasticPolicy S A, M.stochValue π h x = M.optimalValue h x := by
   obtain ⟨π, hπ⟩ := M.exists_value_eq_optimalValue
@@ -426,8 +471,14 @@ section Trajectory
 
 variable [Fintype S] [Fintype A]
 
--- The weight `ρ(x_0) ∏_{h < H} π_h(a_h | x_h) P_h(x_{h+1} | x_h, a_h)` of a sequence `t = (x, a)`
--- of states and actions from the initial law `ρ` under the policy `π`.
+/-- **The weight of a sequence of states $x_1, \ldots, x_{H+1}$ and actions $a_1, \ldots, a_H$ from
+an initial law $\rho$ under a stochastic Markov policy $\pi$ is
+$\rho(x_1) \prod_{h=1}^{H} \pi_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$.** Here the transition
+probabilities $P_h(x' \mid x, a)$ are those of an episodic Markov decision process with a finite set
+of states $S$, a finite set of actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and
+transition probabilities $P_h(x' \mid x, a)$. The stages are numbered from $0$ in the sequences.
+
+Source: introduced here, as notation. -/
 noncomputable def trajectoryWeight (M : CountableEpisodicMDP S A H) (ρ : PMF S)
     (π : Fin H → StochasticPolicy S A) (t : (Fin (H + 1) → S) × (Fin H → A)) : ℝ :=
   (ρ (t.1 0)).toReal * ∏ h, (π h).prob (t.1 h.castSucc) (t.2 h) *
@@ -447,14 +498,26 @@ private theorem trajectoryKernel_sum (M : CountableEpisodicMDP S A H)
     (isRowStochastic_ofPMF (M.trans h x)).2 a]
   simpa using (π h).sum_prob x
 
--- Trajectory weights are nonnegative.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, for every initial law $\rho$ and stochastic Markov policy $\pi$, the weight
+$\rho(x_1) \prod_{h} \pi_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$ of every sequence of states
+and actions is nonnegative.**
+
+Source: derived here. -/
 theorem trajectoryWeight_nonneg (M : CountableEpisodicMDP S A H) (ρ : PMF S)
     (π : Fin H → StochasticPolicy S A) (t : (Fin (H + 1) → S) × (Fin H → A)) :
     0 ≤ M.trajectoryWeight ρ π t :=
   mul_nonneg ENNReal.toReal_nonneg (Finset.prod_nonneg fun h _ =>
     mul_nonneg ((π h).prob_nonneg _ _) ENNReal.toReal_nonneg)
 
--- The weights of all sequences of states and actions sum to `1`.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, for every initial law $\rho$ and stochastic Markov policy $\pi$, the weights
+$\rho(x_1) \prod_{h} \pi_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$ of all sequences of states
+and actions sum to $1$.**
+
+Source: derived here. -/
 theorem sum_trajectoryWeight (M : CountableEpisodicMDP S A H) (ρ : PMF S)
     (π : Fin H → StochasticPolicy S A) : ∑ t, M.trajectoryWeight ρ π t = 1 := by
   simp_rw [trajectoryWeight_eq]
@@ -525,16 +588,30 @@ private theorem sum_trajectoryWeight_mul_return_aux : ∀ (H : ℕ) (M : Countab
           ring
       _ = _ := by rw [hw]; ring
 
--- The first stage of `stochValue_natAdd_eq_sum`, averaged over an initial law `ρ`:
--- `∑_x ρ(x) V^π_1(x)` is the expected sum of the rewards along the trajectory of `π` from `ρ`.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, for every initial law $\rho$ and stochastic Markov policy $\pi$,
+$\sum_{x} \rho(x) V^\pi_1(x)$ is the sum, over the sequences of states and actions, of their weights
+$\rho(x_1) \prod_{h} \pi_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$ times their sums of rewards
+$\sum_{h=1}^{H} r_h(x_h, a_h)$.**
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, equation (2.1). -/
 theorem sum_trajectoryWeight_mul_return (M : CountableEpisodicMDP S A H) (ρ : PMF S)
     (π : Fin H → StochasticPolicy S A) :
     ∑ t, M.trajectoryWeight ρ π t * ∑ h, M.reward h (t.1 h.castSucc) (t.2 h) =
       ∑ x, (ρ x).toReal * M.stochValue π 0 x :=
   sum_trajectoryWeight_mul_return_aux H M ρ π
 
--- The first stage of `stochValue_natAdd_eq_sum`: `V^π_1(x)` is the expected sum of the rewards
--- along the trajectory of `π` from `x`.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, for every stochastic Markov policy $\pi$ and state $x$, the value $V^\pi_1(x)$
+is the sum, over the sequences of states and actions with $x_1 = x$, of their weights
+$\prod_{h} \pi_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$ times their sums of rewards
+$\sum_{h=1}^{H} r_h(x_h, a_h)$.**
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, equation (2.1). -/
 theorem stochValue_zero_eq_sum (M : CountableEpisodicMDP S A H)
     (π : Fin H → StochasticPolicy S A) (x : S) :
     M.stochValue π 0 x = ∑ t, M.trajectoryWeight (PMF.pure x) π t *
@@ -599,8 +676,16 @@ theorem stochValue_natAdd_eq_sum (k : ℕ) (M : CountableEpisodicMDP S A (k + H)
   rw [stochValue_natAdd, stochValue_zero_eq_sum]
   rfl
 
--- `stochValue_natAdd_eq_sum` at a stage `h`, for `h + k = H`: `V^π_{h+1}(x)` is the expected sum
--- of the rewards of the `k` stages from the stage `h + 1` on.
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, for natural numbers $h$ and $k$ with $h + k = H$, every stochastic Markov
+policy $\pi$ and state $x$, the value $V^\pi_{h+1}(x)$ is the sum, over the sequences
+$x_1, \ldots, x_{k+1}$ of states with $x_1 = x$ and $a_1, \ldots, a_k$ of actions, of their weights
+$\prod_{i=1}^{k} \pi_{h+i}(a_i \mid x_i) \, P_{h+i}(x_{i+1} \mid x_i, a_i)$ times their sums of
+rewards $\sum_{i=1}^{k} r_{h+i}(x_i, a_i)$.**
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, equation (2.1). -/
 theorem stochValue_eq_sum (M : CountableEpisodicMDP S A H) (π : Fin H → StochasticPolicy S A)
     (k h : ℕ) (hk : h + k = H) (x : S) :
     M.stochValue π ⟨h, by omega⟩ x = ∑ t : (Fin (k + 1) → S) × (Fin k → A),
@@ -621,8 +706,14 @@ end Trajectory
 
 section Compliance
 
--- The observations of step `h` that the compliance condition for the trajectory `τ` conditions
--- on: the pairs `(x^j_h, a^j_h)` for `j ≤ τ` and `(r^j_h, x^j_{h+1})` for `j < τ`.
+/-- **For a dataset of $K$ trajectories with states $x^j_h$, actions $a^j_h$ and rewards $r^j_h$,
+the observations of step $h$ for the trajectory $\tau$ are the pairs $(x^j_h, a^j_h)$ for
+$j \le \tau$ and $(r^j_h, x^j_{h+1})$ for $j < \tau$.** Here the states lie in a set $S$, the
+actions in a set $A$ and the rewards in $\mathbb{R}$, and the data are functions on a set $\Omega$;
+the observations are a function on $\Omega$.
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.2, Definition 2.1. -/
 def stepObservations {Ω : Type*} {K : ℕ} (x : Fin K → Fin (H + 1) → Ω → S)
     (a : Fin K → Fin H → Ω → A) (r : Fin K → Fin H → Ω → ℝ) (h : Fin H) (τ : Fin K) (ω : Ω) :
     ({j : Fin K // j ≤ τ} → S × A) × ({j : Fin K // j < τ} → ℝ × S) :=
@@ -681,8 +772,17 @@ section Behavior
 
 variable [Fintype S] [Fintype A] (M : CountableEpisodicMDP S A H)
 
--- The law of `K` independent trajectories from the initial law `ρ` under the behavior policy `μ`:
--- the product of their weights.
+/-- **The law of $K$ independent trajectories of a behavior policy $\mu$ from an initial law $\rho$
+gives $K$ sequences of states and actions the product of their weights, the weight of a sequence of
+states $x_1, \ldots, x_{H+1}$ and actions $a_1, \ldots, a_H$ being
+$\rho(x_1) \prod_{h=1}^{H} \mu_h(a_h \mid x_h) \, P_h(x_{h+1} \mid x_h, a_h)$.** Here $\mu$ is a
+stochastic Markov policy of an episodic Markov decision process with a finite set of states $S$, a
+finite set of actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition
+probabilities $P_h(x' \mid x, a)$.
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.2, the remark that a fixed
+behavior policy is a special case of Assumption 2.2. -/
 noncomputable def behaviorLaw (ρ : PMF S) (μ : Fin H → StochasticPolicy S A) (K : ℕ) :
     PMF (Fin K → (Fin (H + 1) → S) × (Fin H → A)) :=
   PMF.ofFintype (fun ω => ENNReal.ofReal (∏ τ, M.trajectoryWeight ρ μ (ω τ))) <| by
@@ -828,8 +928,18 @@ section Uncertainty
 
 variable [Fintype S] [Fintype A] {Ω : Type*} [MeasurableSpace Ω]
 
--- The event `E` of an uncertainty quantifier: at every stage, state and action, the penalty
--- bounds the error of the estimated backup of the estimate at the next stage.
+/-- **The event of an uncertainty quantifier is the set of the $\omega \in \Omega$ at which
+$|\widehat b - b| \le \Gamma_h(\omega)(x, a)$ for every stage $h = 1, \ldots, H$, state $x$ and
+action $a$, with the estimated backup
+$\widehat b = (\widehat{\mathbb{B}}_h \widehat V_{h+1})(\omega)(x, a)$ and the Bellman backup
+$b = (\mathbb{B}_h \widehat V_{h+1}(\omega))(x, a)$.** Here $\mathbb{B}_h$ is the Bellman operator
+of an episodic Markov decision process with a finite set of states $S$, a finite set of actions $A$
+and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, and the estimates $\widehat V_{h+1}(\omega)$, the estimated backups and the
+penalties $\Gamma_h(\omega)$ are real functions of $\omega$ in a measurable space $\Omega$.
+
+Source: in substance, Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline
+RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Definition 4.1. -/
 def uncertaintyEvent (M : CountableEpisodicMDP S A H) (V : Ω → Fin (H + 1) → S → ℝ)
     (backup Γ : Ω → Fin H → S → A → ℝ) : Set Ω :=
   {ω | ∀ h x a,
@@ -861,6 +971,14 @@ def IsUncertaintyQuantifier (M : CountableEpisodicMDP S A H) (P : Measure Ω) (�
     (V : Ω → Fin (H + 1) → S → ℝ) (backup Γ : Ω → Fin H → S → A → ℝ) : Prop :=
   ξ ∈ Set.Ioo 0 1 ∧ ENNReal.ofReal (1 - ξ) ≤ P (uncertaintyEvent M V backup Γ)
 
+/-- **In an episodic Markov decision process with a finite set of states $S$, a finite set of
+actions $A$ and horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, if all estimates $\widehat V_j(\omega)(x)$ for $1\le j\le H+1$, the estimated
+backups $(\widehat{\mathbb{B}}_h \widehat V_{h+1})(\omega)(x, a)$ and the penalties
+$\Gamma_h(\omega)(x, a)$ are measurable functions of $\omega$ in a measurable space $\Omega$ for
+every stage, state and action, then the event of the uncertainty quantifier is measurable.**
+
+Source: derived here. -/
 theorem measurableSet_uncertaintyEvent (M : CountableEpisodicMDP S A H)
     {V : Ω → Fin (H + 1) → S → ℝ} {backup Γ : Ω → Fin H → S → A → ℝ}
     (hV : ∀ h x, Measurable fun ω => V ω h x) (hB : ∀ h x a, Measurable fun ω => backup ω h x a)
