@@ -31,9 +31,9 @@ a constant number of steps for each symbol and each child state.
 
 ## References
 
-* Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
-  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (2008),
-  Theorem 1.7.3 (uniform membership), <https://inria.hal.science/hal-03367725> (not read; unverified).
+* [Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
+  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.7.3,
+  uniform membership)][comon2008tree] (not read; unverified)
 -/
 
 @[expose] public section
@@ -991,10 +991,9 @@ The program and the constant depend neither on the alphabet nor on the automaton
 `4` plus the number of listed final states plus `n + 3` for each listed rule with an `n`-ary symbol
 plus twice the number of positions of `t`.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.7.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). The machine and the input words
-are chosen here. -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.7.3)][comon2008tree]
+(not read; unverified). The machine and the input words are chosen here. -/
 theorem exists_ramAnswersWithin_mem_language_of_deterministic :
     ∃ (prog : List RAMInstr) (C : ℕ), ∀ (L : Language.{0, v}) [Finite (Symbol L)] (k m : ℕ)
       (e : Symbol L ≃ Fin k) (finals : List (Fin m)) (rules : List (TransitionRule L (Fin m)))

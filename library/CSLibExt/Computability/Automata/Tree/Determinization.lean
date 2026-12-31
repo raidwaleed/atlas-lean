@@ -37,10 +37,10 @@ finite ranked alphabet closed under complement, intersection and union.
 
 ## References
 
-* Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
-  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (2008),
-  Theorem 1.1.9 (determinization) and Theorem 1.3.1 (closure under union, complementation and
-  intersection), <https://inria.hal.science/hal-03367725> (not read; unverified).
+* [Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
+  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.1.9,
+  determinization, and Theorem 1.3.1, closure under union, complementation and
+  intersection)][comon2008tree] (not read; unverified)
 -/
 
 @[expose] public section
@@ -213,9 +213,9 @@ theorem language_subsetAutomaton (A : BottomUpTreeAutomaton L Q) :
 automaton over a finite ranked alphabet, with state type `Q`, there is a deterministic one with
 the same language whose states are sets of elements of `Q`.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.1.9,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.1.9)][comon2008tree]
+(not read; unverified). -/
 theorem exists_deterministic_language_eq (A : BottomUpTreeAutomaton L Q) :
     ∃ D : BottomUpTreeAutomaton L (Set Q), D.Deterministic ∧ D.language = A.language :=
   ⟨A.subsetAutomaton, A.deterministic_subsetAutomaton, A.language_subsetAutomaton⟩
@@ -225,9 +225,9 @@ terms over a finite ranked alphabet is the language of a deterministic bottom-up
 automaton, whose states can be taken to be the sets of states of a bottom-up finite tree automaton
 that recognizes the set.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.1.9,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.1.9)][comon2008tree]
+(not read; unverified). -/
 theorem IsRecognizable.exists_deterministic {K : Set (L.Term Empty)} (hK : IsRecognizable K) :
     ∃ (S : Type) (_ : Finite S) (A : BottomUpTreeAutomaton L S)
       (D : BottomUpTreeAutomaton L (Set S)),
@@ -241,9 +241,9 @@ theorem IsRecognizable.exists_deterministic {K : Set (L.Term Empty)} (hK : IsRec
 /-- **Complements of recognizable tree languages.** Over a finite ranked alphabet, the set of the
 ground terms outside a recognizable set of ground terms is recognizable.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.3.1,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.3.1)][comon2008tree]
+(not read; unverified). -/
 theorem IsRecognizable.compl {K : Set (L.Term Empty)} (hK : IsRecognizable K) :
     IsRecognizable Kᶜ := by
   obtain ⟨S, hS, A, rfl⟩ := hK
@@ -312,9 +312,9 @@ theorem language_prodAutomaton (A : BottomUpTreeAutomaton L Q)
 /-- **Intersections of recognizable tree languages.** Over a finite ranked alphabet, the
 intersection of two recognizable sets of ground terms is recognizable.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.3.1,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.3.1)][comon2008tree]
+(not read; unverified). -/
 theorem IsRecognizable.inter {K M : Set (L.Term Empty)} (hK : IsRecognizable K)
     (hM : IsRecognizable M) : IsRecognizable (K ∩ M) := by
   obtain ⟨S, hS, A, rfl⟩ := hK
@@ -324,9 +324,9 @@ theorem IsRecognizable.inter {K M : Set (L.Term Empty)} (hK : IsRecognizable K)
 /-- **Unions of recognizable tree languages.** Over a finite ranked alphabet, the union of two
 recognizable sets of ground terms is recognizable.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.3.1,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.3.1)][comon2008tree]
+(not read; unverified). -/
 theorem IsRecognizable.union {K M : Set (L.Term Empty)} (hK : IsRecognizable K)
     (hM : IsRecognizable M) : IsRecognizable (K ∪ M) := by
   have h := (hK.compl.inter hM.compl).compl

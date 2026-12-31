@@ -35,9 +35,9 @@ in at most `2 * n + 1` rounds, so the main loop is linear in the total length of
 
 ## References
 
-* Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
-  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (2008),
-  Theorem 1.7.4 (emptiness), <https://inria.hal.science/hal-03367725> (not read; unverified).
+* [Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
+  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.7.4,
+  emptiness)][comon2008tree] (not read; unverified)
 -/
 
 @[expose] public section
@@ -1084,10 +1084,9 @@ registers. The program and the constant do not depend on the alphabet or the aut
 `Cslib.Automata.length_automatonWords`, the number of words is `4` plus the number of listed final
 states plus `n + 3` for each listed rule with an `n`-ary symbol.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 1.7.4,
-<https://inria.hal.science/hal-03367725> (not read; unverified). The machine and the input words
-are chosen here. -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 1.7.4)][comon2008tree]
+(not read; unverified). The machine and the input words are chosen here. -/
 theorem exists_ramAnswersWithin_language_eq_empty :
     ∃ (prog : List RAMInstr) (C : ℕ), ∀ (L : Language.{0, v}) [Finite (Symbol L)] (k m : ℕ)
       (e : Symbol L ≃ Fin k) (finals : List (Fin m)) (rules : List (TransitionRule L (Fin m))),
