@@ -25,6 +25,8 @@ likelihood with nonzero finite evidence, the joint posterior is a probability me
 density proportional to the pseudo-likelihood relative to the joint prior; the proportionality
 constant is independent of `θ`.
 
+**Interpretation.** Larger generation counts allow intermediates to be missing; the geometric factor penalises long gaps more strongly at higher sampling probabilities. The analysis treats both delay laws as known, a limitation for long asymptomatic carriage. Jombart et al. (2014) handle possible imports separately rather than modelling them in the tree: they leave ancestry unknown for outliers in a preliminary genetic-likelihood assessment. Rather than explicitly modelling imports, the authors marked cases with genetic log-likelihood influence above five times the average in a preliminary fit and left their ancestry unknown in the final fit. In most of their simulated settings they report recovering 70–90% of ancestries; inference was much harder without genetic information. These are simulation results, not guarantees of the factorisation.
+
 ## Sources
 
 - T. Jombart, A. Cori, X. Didelot, S. Cauchemez, C. Fraser and N. Ferguson, *Bayesian reconstruction of disease outbreaks by combining epidemiologic and genomic data*, PLoS Computational Biology 10 (2014), e1003457, Methods, "Posterior distribution and full likelihood", "Genetic pseudo-likelihood" and "Epidemiological pseudo-likelihood", equations (3)–(7), https://doi.org/10.1371/journal.pcbi.1003457.

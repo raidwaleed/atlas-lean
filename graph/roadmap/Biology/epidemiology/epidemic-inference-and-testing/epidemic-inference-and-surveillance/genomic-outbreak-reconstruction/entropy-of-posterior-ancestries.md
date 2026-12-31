@@ -8,7 +8,7 @@ It satisfies $0 \le H \le \log K$, with $H = 0$ exactly when a single infector i
 
 ## Depends on
 
-- [Epidemiological pseudo-likelihood with unobserved intermediate cases](epidemiological-pseudo-likelihood-with-unobserved-intermediate-cases.md)
+- [Factorization of the epidemiological pseudo-likelihood and its posterior](epidemiological-pseudo-likelihood.md)
 
 ## Expansion
 
