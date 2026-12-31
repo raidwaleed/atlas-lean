@@ -62,21 +62,21 @@ def Step (s t : E → X) (P : E → Prop) (x y : X) : Prop :=
 def Path (s t : E → X) (P : E → Prop) := ReflTransGen (Step s t P)
 
 /-- A single allowed edge is a path. -/
-private theorem single (s t : E → X) {e : E} (h : P e) : Path s t P (s e) (t e) :=
+public theorem single (s t : E → X) {e : E} (h : P e) : Path s t P (s e) (t e) :=
   ReflTransGen.single ⟨e, h, Or.inl ⟨rfl, rfl⟩⟩
 
 /-- Undirected paths can be reversed. -/
-private theorem Path.symm (h : Path s t P x y) : Path s t P y x := by
+public theorem Path.symm (h : Path s t P x y) : Path s t P y x := by
   let : Std.Symm (Step s t P) := ⟨fun _ _ ⟨e, he, h⟩ => ⟨e, he, h.symm⟩⟩
   unfold Path at h ⊢
   exact _root_.symm h
 
 /-- Concatenation of two paths. -/
-private theorem Path.trans (h : Path s t P x y) (h' : Path s t P y z) : Path s t P x z :=
+public theorem Path.trans (h : Path s t P x y) (h' : Path s t P y z) : Path s t P x z :=
   ReflTransGen.trans h h'
 
 /-- Replace edges reachable from the start by paths on a new vertex set. -/
-private theorem Path.replace {F : Type*} {s' t' : F → Y} {R : F → Prop} (h : Path s t P x y)
+public theorem Path.replace {F : Type*} {s' t' : F → Y} {R : F → Prop} (h : Path s t P x y)
     (f : X → Y) (hs : ∀ e, P e → Path s t P x (s e) → Path s' t' R (f (s e)) (f (t e))) :
     Path s' t' R (f x) (f y) := by
   unfold Path at h
@@ -88,7 +88,7 @@ private theorem Path.replace {F : Type*} {s' t' : F → Y} {R : F → Prop} (h :
     · exact ih.trans (hs e hp (ReflTransGen.trans h (single s t hp).symm)).symm
 
 /-- Widening the allowed edge set preserves paths. -/
-private theorem Path.mono (h : Path s t P x y) (hp : ∀ e, P e → Q e) : Path s t Q x y :=
+public theorem Path.mono (h : Path s t P x y) (hp : ∀ e, P e → Q e) : Path s t Q x y :=
   h.replace id fun e he _ => single s t (hp e he)
 
 /-- Every nonempty finite part of the graph has a separating edge. -/
@@ -228,7 +228,7 @@ private theorem integrate_edge {e : E} (h : ¬ Path s t (fun d => d ∈ D) (s e)
     · rw [ite_eq_right ha, ite_eq_right (mt hh.mpr ha), hf d hd]
 
 /-- Arbitrary group labels on a finite part of a forest are potential differences. -/
-private theorem Forest.integrate (h : Forest s t P) (hf : D.Finite) (hp : ∀ e ∈ D, P e)
+public theorem Forest.integrate (h : Forest s t P) (hf : D.Finite) (hp : ∀ e ∈ D, P e)
     (u : E → G) :
     ∃ p : X → G, ∀ e ∈ D, p (t e) = u e * p (s e) := by
   suffices ∀ n : ℕ, ∀ S : Set E, S.Finite → S.ncard ≤ n → (∀ e ∈ S, P e) →
@@ -264,7 +264,7 @@ variable {I : Type*} {R : I → IntervalPartialIsometry} {b : IntervalPartialIso
 /-! ## Priorities on open occurrences -/
 
 /-- Positive slack means that the occurrence is in the open domain. -/
-private theorem slack_pos : 0 < b.slack x ↔ x ∈ Ioo b.lo b.hi := by
+public theorem slack_pos : 0 < b.slack x ↔ x ∈ Ioo b.lo b.hi := by
   simp only [slack, lt_min_iff, sub_pos, mem_Ioo]
 
 /-- Moving by at most `r` decreases the available radius by at most `r`. -/
@@ -345,14 +345,15 @@ end
 /-! ## Regular points and displacement of paths -/
 
 /-- The subgroup of full-line isometries obtained by ignoring domain restrictions. -/
-private def motions (R : I → IntervalPartialIsometry) : Subgroup (ℝ ≃ᵢ ℝ) :=
+@[expose] public def motions (R : I → IntervalPartialIsometry) : Subgroup (ℝ ≃ᵢ ℝ) :=
   Subgroup.closure (range fun i => (R i).map)
 
 /-- A regular point has trivial stabilizer under the full isometries. -/
 private def Regular (R : I → IntervalPartialIsometry) (x : ℝ) : Prop :=
   Function.Injective (fun g : motions R => g.val x)
 
-private theorem map_lineMap (m : ℝ ≃ᵢ ℝ) (x y r : ℝ) :
+/-- An isometry of the real line preserves affine interpolation. -/
+public theorem map_lineMap (m : ℝ ≃ᵢ ℝ) (x y r : ℝ) :
     m (lineMap x y r) = lineMap (m x) (m y) r :=
   m.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap.apply_lineMap x y r
 
@@ -419,7 +420,7 @@ private theorem Regular.move (h : Regular R x) (z : ℝ) : ∃ f : ℝ → ℝ, 
 variable {S : Set ℝ}
 
 /-- Avoiding a countable set of forbidden displacements in any open interval. -/
-private theorem avoid (hs : S.Countable) (h : x < y) : ∃ t ∈ Ioo x y, t ∉ S := by
+public theorem avoid (hs : S.Countable) (h : x < y) : ∃ t ∈ Ioo x y, t ∉ S := by
   by_contra! hn
   have hh : (Ioo x y).Countable := hs.mono (fun _ ht => hn _ ht)
   exact h.not_ge (by simpa using hh)

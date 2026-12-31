@@ -58,7 +58,7 @@ variable {G H : Type*} [Group G] [Group H]
     simp only [map_inv, h, inv_one]
 
 /-- Membership in the stable kernel means vanishing almost everywhere. -/
-private theorem mem_stableKernel {ω : Ultrafilter ℕ} {φ : ℕ → G →* H} {g : G} :
+public theorem mem_stableKernel {ω : Ultrafilter ℕ} {φ : ℕ → G →* H} {g : G} :
     g ∈ stableKernel ω φ ↔ ∀ᶠ k in ω, φ k g = 1 :=
   Iff.rfl
 
@@ -842,14 +842,15 @@ there is no such bound. -/
 @[expose] public noncomputable def minDisp (ψ : G →* Γ) : ℕ :=
   sInf {m | ∃ x : Γ, ∀ i, P.wordLength (x⁻¹ * ψ (s i) * x) ≤ m}
 
-private theorem exists_minDisp [Finite κ] (ψ : G →* Γ) :
+/-- For a finite family some basepoint attains the minimum displacement bound. -/
+public theorem exists_minDisp [Finite κ] (ψ : G →* Γ) :
     ∃ x : Γ, ∀ i, P.wordLength (x⁻¹ * ψ (s i) * x) ≤ minDisp P s ψ := by
   obtain ⟨M, hM⟩ := (Set.finite_range fun i => P.wordLength ((1 : Γ)⁻¹ * ψ (s i) * 1)).bddAbove
   exact Nat.sInf_mem (s := {m | ∃ x : Γ, ∀ i, P.wordLength (x⁻¹ * ψ (s i) * x) ≤ m})
     ⟨M, 1, fun i => hM ⟨i, rfl⟩⟩
 
 /-- Bound the minimum displacement using a given basepoint. -/
-private theorem exists_minDisp_le [Nonempty κ] (ψ : G →* Γ) (x : Γ) :
+public theorem exists_minDisp_le [Nonempty κ] (ψ : G →* Γ) (x : Γ) :
     ∃ i, minDisp P s ψ ≤ P.wordLength (x⁻¹ * ψ (s i) * x) := by
   by_contra h
   push Not at h

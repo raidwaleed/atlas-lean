@@ -28,7 +28,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- In a `0`-hyperbolic space, two points `p q` at the same distance `t` from `w` whose Gromov
 products with a point `y` at `w` are at least `t` coincide. -/
-private theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X} {t : ℝ}
+public theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X} {t : ℝ}
     (hp : dist w p = t) (hq : dist w q = t) (hpy : t ≤ gromovProduct w p y)
     (hqy : t ≤ gromovProduct w q y) : p = q := by
   have h := h0.four_point w p y q
@@ -41,14 +41,14 @@ private theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X
 
 /-- **Gromov products at a point between.** If `z` lies between `x` and `y`, then
 `(z ∣ y)_x = d(x, z)`. -/
-private theorem gromovProduct_eq_of_dist_add_dist_eq {x y z : X}
+public theorem gromovProduct_eq_of_dist_add_dist_eq {x y z : X}
     (h : dist x z + dist z y = dist x y) : gromovProduct x z y = dist x z := by
   rw [gromovProduct_eq]
   linarith
 
 /-- **Points between two points are determined by their distance.** In a `0`-hyperbolic space,
 two points `z z'` between `x` and `y` with `d(x, z) = d(x, z')` coincide. -/
-private theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : X}
+public theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : X}
     (hz : dist x z + dist z y = dist x y) (hz' : dist x z' + dist z' y = dist x y)
     (h : dist x z = dist x z') : z = z' :=
   eq_of_le_gromovProduct h0 rfl h.symm (gromovProduct_eq_of_dist_add_dist_eq hz).ge
@@ -56,7 +56,7 @@ private theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : 
 
 /-- **Gromov products along a segment.** In a `0`-hyperbolic space, if `z` lies between `x` and
 `y` and `d(x, z) ≤ (y ∣ w)_x`, then `(z ∣ w)_x = d(x, z)`. -/
-private theorem gromovProduct_eq_of_dist_le (h0 : IsDeltaHyperbolic X 0) {x y z w : X}
+public theorem gromovProduct_eq_of_dist_le (h0 : IsDeltaHyperbolic X 0) {x y z w : X}
     (hz : dist x z + dist z y = dist x y) (hzw : dist x z ≤ gromovProduct x y w) :
     gromovProduct x z w = dist x z := by
   refine le_antisymm (gromovProduct_le_dist_left x z w) ?_
@@ -95,7 +95,7 @@ between two of its points. -/
   ∀ ⦃y z w : X⦄, y ∈ C → z ∈ C → dist y w + dist w z = dist y z → w ∈ C
 
 /-- Betweenness passes to a point between the first endpoint and an intermediate point. -/
-private theorem dist_add_dist_eq_trans {x m p c : X} (hm : dist x m + dist m p = dist x p)
+public theorem dist_add_dist_eq_trans {x m p c : X} (hm : dist x m + dist m p = dist x p)
     (hp : dist x p + dist p c = dist x c) : dist x m + dist m c = dist x c := by
   have h1 := dist_triangle x m c
   have h2 := dist_triangle m p c
