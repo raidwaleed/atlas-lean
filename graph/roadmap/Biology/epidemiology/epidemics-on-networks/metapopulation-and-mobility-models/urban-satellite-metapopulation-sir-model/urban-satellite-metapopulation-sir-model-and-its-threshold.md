@@ -1,7 +1,7 @@
 # Urban–satellite metapopulation SIR model and its threshold
 
-**Model.** An urban centre $W$ and satellite cities $1, \dots, n$ host SIR dynamics with births $b_x$,
-common death rate $d$ and recovery rate $\gamma$. Because of their population sizes, the urban centre
+**Model.** An urban centre $W$ and satellite cities $1, \dots, n$ host SIR dynamics with births $b_x \ge 0$,
+not all zero, common death rate $d > 0$, recovery rate $\gamma \ge 0$ and $\beta_W, \beta_i > 0$. Because of their population sizes, the urban centre
 has standard incidence $\beta_W S_W I_W / N_W$ and each satellite mass-action incidence
 $\beta_i S_i I_i$. Individuals move from $W$ to city $i$ at rate $m_{iW}$ and back at rate $m_{Wi}$,
 independently of disease status:
@@ -9,27 +9,32 @@ independently of disease status:
 $$I_W' = \frac{\beta_W S_W I_W}{N_W} - (\gamma + d) I_W + \sum_{i=1}^{n} \bigl(m_{Wi} I_i - m_{iW} I_W\bigr), \qquad
 I_i' = \beta_i S_i I_i - (\gamma + d) I_i + m_{iW} I_W - m_{Wi} I_i ,$$
 
-and analogously for $S$ and $R$. Let $M$ be the movement matrix (off-diagonal entries $m_{Wi}$ in row
+and analogously for $S$ and $R$, where $N_x = S_x + I_x + R_x$. Let $M$ be the movement matrix (off-diagonal entries $m_{Wi}$ in row
 $W$ and $m_{iW}$ in row $i$, column sums zero). If all $m_{iW}, m_{Wi} > 0$, then $M$ is irreducible,
 $-(M - cI)$ is a nonsingular M-matrix with $-(M - cI)^{-1} \gg 0$ for every $c > 0$, and the city
-populations converge to $N^* = -(M - dI)^{-1} b \gg 0$.
+populations converge to $N^* = -(M - dI)^{-1} b \gg 0$, where $b = (b_x)_x$. The **limiting system** is the system for
+$(S_x, I_x)_x$ in which $N_W$ is replaced by its limit $N_W^*$; it does not involve $R$.
 
 **Next-generation matrices.** At the disease-free equilibrium,
 
 $$F = \operatorname{diag}\bigl(\beta_W,\ \beta_1 N_1^*, \dots, \beta_n N_n^*\bigr), \qquad V = (\gamma + d) I - M,
 \qquad \mathcal{R}_0 = \rho(F V^{-1}).$$
 
-**Theorem.** Assume all $m_{iW}, m_{Wi} > 0$, so that $M$ is irreducible. If $\mathcal{R}_0 \le 1$, the disease-free equilibrium is globally asymptotically stable in the positively invariant set
+**Theorem.** Consider the limiting system and assume all $m_{iW}, m_{Wi} > 0$, so that $M$ is irreducible. If $\mathcal{R}_0 \le 1$, the disease-free equilibrium $S = N^*$, $I = 0$ is globally asymptotically stable in the positively invariant set
 $\Gamma = \{(S_W, I_W, S_1, I_1, \dots, S_n, I_n) \in \mathbb R_{\ge 0}^{2n+2} : S_W + I_W + \sum_i (S_i + I_i) \le \sum_x b_x/d,\ S_x \le N_x^* \text{ for all } x\}$;
-if $\mathcal{R}_0 > 1$, it is unstable, the system is uniformly persistent and an endemic equilibrium
-exists.
+if $\mathcal{R}_0 > 1$, it is unstable, the infection is uniformly persistent for the solutions in
+$\Gamma$ with $I(0) \ne 0$, and an endemic equilibrium exists.
 
 **Proposition (localization).** Let $\mathcal{R}_0^W = \beta_W/(\gamma + d)$ and
 $\mathcal{R}_0^i = \beta_i N_i^{**}/(\gamma + d)$ be the reproduction numbers of the isolated cities,
-with $N_i^{**}$ the isolated equilibrium population. If $N_i^* = N_i^{**}$ for all $i$, then
+with $N_i^{**} = b_i/d$ the isolated equilibrium population. If $N_i^* = N_i^{**}$ for all $i$, then
 
 $$\min\{\mathcal{R}_0^W, \mathcal{R}_0^1, \dots, \mathcal{R}_0^n\} \le \mathcal{R}_0 \le
 \max\{\mathcal{R}_0^W, \mathcal{R}_0^1, \dots, \mathcal{R}_0^n\}.$$
+
+## Remarks
+
+**The full system.** Derived here: the theorem also holds for the full system with $R$, for nonnegative initial data with $N_W(0)>0$: the disease-free equilibrium $S=N^*$, $I=R=0$ is globally asymptotically stable if $\mathcal R_0\le1$; if $\mathcal R_0>1$, it is unstable, the infection is uniformly persistent for the solutions with $I(0)\ne0$, and an endemic equilibrium exists. Indeed $N'=b+(M-d\,\mathrm{Id})N$, so $N(t)\to N^*$ exponentially. Let $q\gg0$ be a left Perron vector of $F-V$ with eigenvalue $s$, which has the sign of $\mathcal R_0-1$. Since $S_W\le N_W$ and $S_i\le N_i$, $L=q^{\mathsf T}I$ satisfies $L'\le(s+Ce^{-dt})L$ for some constant $C$. For $s\le0$ this gives stability and a limit of $L$; on the limit set $N=N^*$ and $L$ is constant, and if $I\ne0$ there, then $I\gg0$ and $S_x < N_x^*$, so $L$ would decrease; hence $I\to0$. For $s>0$, $L'\ge\frac s2L$ near the disease-free equilibrium, and the theory of uniform persistence gives the rest; another way is to replace $N(t)$ by its limit $N^*$ and to use the theory of asymptotically autonomous systems. An endemic equilibrium of the limiting system, with the value of $R$ for which the equations of $R$ vanish, is one of the full system. The theorem and this remark also hold if some or all of $\beta_W,\beta_i$ are $0$: this argument uses only that $M$ is irreducible.
 
 ## Depends on
 
@@ -47,12 +52,14 @@ Global stability uses a Lyapunov function built from the Perron vector. Since $V
 M-matrix, $V^{-1} \gg 0$ and $V^{-1}F \gg 0$ is primitive, with the same spectrum as $FV^{-1}$; let
 $w \gg 0$ be its left Perron vector, $w V^{-1} F = \mathcal{R}_0 w$, equivalently
 $w F^{-1} V = \mathcal{R}_0^{-1} w$. With $L = w F^{-1} I$ (that is, weights $w_W/\beta_W$ and
-$w_i/(\beta_i N_i^*)$), the bounds $S_W \le N_W$ and $S_i \le N_i^*$ in the limiting region give
+$w_i/(\beta_i N_i^*)$), the bounds $S_W \le N_W^*$ and $S_i \le N_i^*$ in $\Gamma$ give
 
 $$L' \le w F^{-1}(F - V) I = \bigl(1 - \mathcal{R}_0^{-1}\bigr)\, w\, I \le 0 \quad (\mathcal{R}_0 \le 1),$$
 
-and LaSalle's principle finishes the argument. Persistence for $\mathcal{R}_0 > 1$ follows by
-replacing $N(t)$ by its limit $N^*$ and using asymptotically autonomous systems. For the
+and LaSalle's principle finishes the argument. For $\mathcal{R}_0 > 1$ the
+disease-free equilibrium repels the solutions in $\Gamma$ with $I(0) \ne 0$, and the theory of uniform
+persistence gives the last part of the theorem. The births must not all vanish: for $b = 0$,
+$N^* = 0$, and the incidence in $W$ is not defined at $N^*$. For the
 localization, every column sum of $V$ equals $\gamma + d$, so $\mathbf{1}^{T} V^{-1} F$ is exactly the
 vector of isolated-city reproduction numbers, and the spectral radius of a nonnegative matrix lies
 between its smallest and largest column sums. Mobility therefore averages local transmission: under this population condition the coupled system
