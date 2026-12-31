@@ -15,6 +15,7 @@ public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsCoppersmithWinograd1990Upper
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsAlmanVassilevskaWilliams2020Upper
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsBiniCapovaniRomaniLotti1979Upper
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsPan1978Upper
 
@@ -47,6 +48,10 @@ Proved and moved to
 Proved and moved to
 `CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsDuanWuZhou2022Upper`:
 `duanWuZhou2022Upper`.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsAlmanVassilevskaWilliams2020Upper`:
+`almanVassilevskaWilliams2020Upper`.
 -/
 
 @[expose] public section
@@ -126,16 +131,6 @@ theorem_wanted leGall2014Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((23728639 : ℝ) / 10000000)
-
-/-- **Alman–Vassilevska Williams 2020 bound on the square exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.3728596$.
-
-Source: C15a [AV2020], Alman--Vassilevska Williams bound `2.3728596`. -/
-theorem_wanted almanVassilevskaWilliams2020Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((23728596 : ℝ) / 10000000)
 
 /-- **Vassilevska Williams–Xu–Xu–Zhou upper bound for matrix multiplication.** For every field
 $F$, the square matrix multiplication exponent of $F$ in the arithmetic-circuit model is at
