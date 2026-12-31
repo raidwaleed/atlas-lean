@@ -9,7 +9,7 @@
 4. (Upper bound) $\Delta_i \le 3n + \binom{n/2 + i - 1}{2} - 2$.
 5. (Across tiers) For any $p, q$ with $0 \le p \le q$, if $N \in N_p(X)$ and $N' \in N_q(X)$, then $d(N, N') \le 6\ell + 7q - p - 8 + \binom{\ell + 2q - 2}{2}$.
 
-## Expansion
+## Proof sketch
 
 The size bound counts *echidna graphs*: a cycle carrying the $\ell$ leaves and $i - 1$ chords, distinct chord sequences giving non-isomorphic networks. The neighborhood bound uses a graph-grammar encoding of NNI sequences (Sleator, Tarjan and Thurston), as in the tree case. Since all of $N_i(X)$ is reachable within $\Delta_i$ steps, $6^{n + 10\Delta_i} \ge |N_i(X)|$. For the upper bound, any tier-$i$ network becomes simple (no non-trivial cut-edges; there are at most $\ell + i - 3$ of them) in at most $\ell + i - 3 = n/2 - 2$ NNI moves (the source proof of its Theorem 3 prints $n/2 - 1 = \ell + i - 3$; since $n/2 - 1 = \ell + i - 2$, its total $3n - 2$ for making both networks pseudo-Hamiltonian overcounts by $2$ and the stated upper bound still holds) and then *pseudo-Hamiltonian* (a cycle through all non-leaf vertices) in at most $n$ more; two pseudo-Hamiltonian networks differ by a permutation of the labeled vertices on a cycle of length $n/2 + i - 1$, sortable by at most $\binom{n/2+i-1}{2}$ adjacent swaps, each an NNI. Across tiers, $q - p$ triangle operations reach tier $q$ first.
 

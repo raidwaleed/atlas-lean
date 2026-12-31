@@ -18,7 +18,7 @@ $$Y_s(a_s, \tilde a_{\tau, s}) \perp (A_s, \tilde A_{\tau, s}) \mid g_{\tau, s}(
 
 so $E[Y_s(a_s, \tilde a_{\tau,s}) \mid g_{\tau,s}] = E[Y_s \mid g_{\tau,s}, A_s = a_s, \tilde A_{\tau,s} = \tilde a_{\tau,s}]$ and $(\delta_1, \delta_2)$ are identified by regressing $Y_s$ on $(A_s, \tilde A_{\tau, s})$ and a function of $g_{\tau, s}$.
 
-## Expansion
+## Proof sketch
 
 The conditional law of $(A_s, \tilde A_{\tau,s})$ given $X_{\mathcal D}$ is determined by the density function $g_{\tau, s}(X_{\mathcal D})$, which is itself a function of $X_{\mathcal D}$; hence the conditional law given $g_{\tau, s}(X_{\mathcal D})$ is the same density, and $(A_s, \tilde A_{\tau,s}) \perp X_{\mathcal D} \mid g_{\tau, s}(X_{\mathcal D})$, so conditioning on $g$ balances the exposures. A scalar ordinate such as the density value at the observed exposure does not determine the law and does not give this balance; combined with unconfoundedness given $X_{\mathcal D}$, iterated expectation shows that the exposure density given $(g, Y_s(\cdot))$ equals that given $g$. The dimension reduction matters because $X_{\mathcal D}$ is a whole spatial field.
 

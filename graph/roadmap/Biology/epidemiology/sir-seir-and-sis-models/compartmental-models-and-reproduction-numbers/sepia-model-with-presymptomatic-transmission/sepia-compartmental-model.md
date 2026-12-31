@@ -37,7 +37,7 @@ individuals leave $Q$ upon recovery at rate $\gamma_Q$ and that recovered indivi
 independently of their compartment of origin, so the outflow $\gamma_Q Q$ from $Q$ enters $R$ and
 the right-hand sides sum to zero.
 
-## Expansion
+## Remarks
 
 The model is an SEIR scheme whose infectious period is split in two stages. A presymptomatic stage
 of mean length $1/\delta_P$ captures transmission before illness onset, which is why the serial

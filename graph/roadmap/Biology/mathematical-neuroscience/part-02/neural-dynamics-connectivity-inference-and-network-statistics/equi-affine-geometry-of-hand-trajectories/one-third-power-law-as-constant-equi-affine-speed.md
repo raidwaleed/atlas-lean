@@ -13,7 +13,7 @@ where $s$ is Euclidean arc length. Both are invariant under equi-affine maps $x 
 3. the two-thirds power law holds, $A = \kappa v = G\, \kappa^{2/3}$, where $A$ is the angular velocity of the tangent;
 4. $\kappa v^3 \equiv G^3$.
 
-## Expansion
+## Proof sketch
 
 The identity $|\det(\dot x, \ddot x)| = \kappa v^3$ gives $\dot\sigma = \kappa^{1/3} v$, and the four statements are rearrangements of $\kappa^{1/3} v = G$. The empirical two-thirds power law of drawing and handwriting (Lacquaniti, Terzuolo and Viviani 1983) thus says that curved strokes are generated at piecewise constant equi-affine speed, with $G$ changing between segments. The source argues from this that the motor system represents movement in equi-affine rather than Euclidean geometry, and shows that local isochrony and the time-scaling property of movements are compatible with a piecewise constant $\dot\sigma$. The equi-affine geodesics are the parabolas, whose affine length is fixed by their support triangle.
 

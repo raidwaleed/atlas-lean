@@ -10,7 +10,7 @@ and
 
 $$\frac{(A_n, C_n) - n(\nu,\mu)}{\sqrt n} \xrightarrow{d} \mathcal{N}\big((0,0), S\big), \qquad S = \frac{1-\alpha}{(3-2\alpha)^2(5-4\alpha)}\begin{pmatrix} \dfrac{-24\alpha^3 + 96\alpha^2 - 135\alpha + 69}{4(7-4\alpha)} & -\dfrac{(2-\alpha)(1-2\alpha)}{2} \\[1ex] -\dfrac{(2-\alpha)(1-2\alpha)}{2} & 2-\alpha \end{pmatrix}.$$
 
-## Expansion
+## Proof sketch
 
 Color each edge of the growing tree by its role (pendant edge in a cherry, in a pitchfork, elsewhere, internal edges above cherries and pitchforks, other internal edges); attaching a leaf to an edge of a given color changes the color counts by a fixed vector, so the color counts form a six-color generalized Pólya urn whose replacement matrix has some negative entries. For $\alpha \in (0,1)$ the drawing probabilities are non-uniform ($1-\alpha$ versus $\alpha$), which is handled by an equivalent uniform urn with replacement matrix $R P_\alpha$ (a reweighting $P_\alpha$ of the colors). The strong law and CLT for such urns (principal eigenvalue $1$ and spectral gap) give the almost-sure limit from the left principal eigenvector and the covariance from the remaining eigenstructure; the pitchfork and cherry counts are linear functions of the color counts.
 

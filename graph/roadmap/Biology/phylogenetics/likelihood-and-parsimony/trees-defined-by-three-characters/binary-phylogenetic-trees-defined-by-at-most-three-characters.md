@@ -11,7 +11,7 @@ An *internal subtree* of $T$ is a subtree all of whose edges are internal (non-p
 
 The smallest binary tree not defined by three characters has twelve leaves: it is the tree whose internal edges form exactly a snowflake.
 
-## Expansion
+## Proof sketch
 
 A vertex incident with three internal edges cannot be resolved by two characters, since each internal edge must be "crossed" by some character and only two characters are available to separate three directions; caterpillars are defined by pairing consecutive cherries in two staggered ways. For three characters, the proof reduces to *internal 3-colorings*: color the internal edges with three colors so that each character is read off as the connected pieces of $T$ after removing edges of one color. Trees containing an internal snowflake are generated from the 12-leaf obstruction by cherry modifications that preserve non-definability (the partition intersection graph keeps two different minimal chordal completions); trees without an internal snowflake are built from small definable pieces by cherry modifications and cherry unions, along which a valid internal 3-coloring and the uniqueness of the chordal completion propagate.
 

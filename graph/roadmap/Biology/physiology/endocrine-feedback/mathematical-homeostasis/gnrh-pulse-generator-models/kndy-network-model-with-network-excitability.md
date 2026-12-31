@@ -20,7 +20,7 @@ The output is a triple of real rates of change, which may have either sign. The 
 
 The model is a modified version of an earlier three-variable model of the same population, which it extends by the excitability $k_v$ and a basal-activation parameter $b$, $0<b<1$. The source's parametrization of the basal input in terms of $b$ is not adopted here. In the source, $k_D$, $k_N$, $k_v$ and $b$ are inferred, separately for two phases of the estrous cycle, by approximate Bayesian computation from mean LH inter-pulse intervals, and the remaining constants are fixed from the literature; the inferred values and the conclusions about which parameters change across the cycle are statistical findings about the model fitted to those data.
 
-## Expansion
+## Remarks
 
 This page is a definition. The two activity factors are [Hill responses](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) of $v$ and $N$ with coefficient $2$, and the dynorphin factor is $1$ minus one, written out so that the page needs no convention for them. The source's parametrization of the basal input uses a logarithm without stating its base, so this page instead prescribes a constant $I_0>0$ without fixing its relation to $b$. The source prints the arguments of the rate functions with acute accents, $f_D(\acute v)$, $f_N(\acute v,\acute D)$ and $f_v(\acute v,\acute N)$, and in the expression for $I$ mixes the accented $\acute v$ with an unaccented $N$. This page reads the accented letters as dummy arguments of the functions, which coincide with the states $v$, $D$, $N$ once the functions are composed in the equations, and writes them unaccented.
 

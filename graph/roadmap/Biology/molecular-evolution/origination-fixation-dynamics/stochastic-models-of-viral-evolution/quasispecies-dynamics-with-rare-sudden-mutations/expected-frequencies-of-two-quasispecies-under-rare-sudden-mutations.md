@@ -35,7 +35,7 @@ for every $x\in[0,1]$ and $t\ge0$.
 
 4. (*Strong unfair mutation*, $m_1 = 0$, $m_0 \ge \sigma/f_0$.) $\bar u(x)=1$ for every $x\in[0,1]$, with $u(x,t) \ge 1 - \dfrac{1-x}{1 + \frac{\sigma(1-x)}{m_0f_0 - \sigma}\big(e^{(m_0f_0-\sigma)t} - 1\big)}$ if $m_0 > \sigma/f_0$ and $u(x,t) \ge 1 - \dfrac{1-x}{1 + \sigma(1-x)t}$ if $m_0 = \sigma/f_0$, for every $x\in[0,1]$ and $t\ge0$.
 
-## Expansion
+## Proof sketch
 
 Along the characteristics of the replicator drift the Kolmogorov equation becomes an integral equation, giving the mild solution; the jump operator is monotone, which yields the comparison principle. Since $x \mapsto u(x,t)$ is convex (its second derivative is nonnegative), Jensen's inequality shows that replacing the jump by its mean, which is what the deterministic quasispecies term does, can only lower the expected frequency, giving $u \ge X$. The explicit bounds come from comparing $u$ with logistic-type sub- and supersolutions whose rates bracket the effective selection $\sigma$ and the combined rate $\sigma + m_1f_1$.
 

@@ -14,7 +14,7 @@ where $d_j \in \mathbb{R}^M$ is the receptive-field kernel of neuron $j$ and the
 
 $$S_{ij} = \frac{(\Sigma_s)_{ij}}{\sqrt{(\Sigma_s)_{ii}(\Sigma_s)_{jj}}}, \qquad N_{ij} = \frac{(\Sigma_x)_{ij}}{\sqrt{(\Sigma_x)_{ii}(\Sigma_x)_{jj}}} .$$
 
-## Expansion
+## Remarks
 
 In this model trial-to-trial variability enters only through $x$, so $\Sigma_x$ is the natural noise covariance, while stimulus-locked variability enters through $D^\top s_t$.
 

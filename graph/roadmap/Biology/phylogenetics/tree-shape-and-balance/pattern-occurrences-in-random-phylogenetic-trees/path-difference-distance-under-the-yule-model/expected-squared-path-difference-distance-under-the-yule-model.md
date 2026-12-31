@@ -23,7 +23,7 @@ $$
 E_Y(N_n^2)=\frac{2n}{n-1}\Big(2(n^2+24n+7)H_n+13n^2-46n+1-16(n+1)H_n^2-8(n^2-1)H_n^{(2)}\Big).
 $$
 
-## Expansion
+## Proof sketch
 
 Expanding the square and using independence of $T,T'$ gives, pair by pair, $2E[d_T(i,j)^2]-2E[d_T(i,j)]^2$; exchangeability of leaf labels under the Yule model makes $E[d_T(i,j)]=E_Y(D_n)/\binom n2$ for every pair, which yields the reduction. $E_Y(D^{(2)}_n)$ is computed by recursion on the root split: writing $T=T_1\,\widehat{}\,T_2$ with $|T_1|=k$ (uniform on $1,\dots,n-1$ under Yule), $D^{(2)}(T)$ decomposes into $D^{(2)}(T_1)+D^{(2)}(T_2)$ plus cross terms in the depth sums $S(T_i)$ and squared-depth sums $S^{(2)}(T_i)$ and $4k(n-k)$; the resulting recurrences are solved with harmonic-sum identities such as $\sum_{k<n}H_k/(k+1)=\tfrac12(H_n^2-H_n^{(2)})$. As a check, the formula gives $E_Y(N_2^2)=0$ (one tree) and grows like $E_Y(N_n^2)\sim4n^2\ln n$, which calibrates whether two observed trees are closer than random Yule trees.
 

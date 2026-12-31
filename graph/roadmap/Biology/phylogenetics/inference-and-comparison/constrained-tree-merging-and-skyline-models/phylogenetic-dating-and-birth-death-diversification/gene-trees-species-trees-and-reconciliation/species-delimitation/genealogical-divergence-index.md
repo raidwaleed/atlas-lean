@@ -18,8 +18,6 @@ so $P_1 \in [1/3, 1]$ and $\mathrm{gdi}(P_1) \in [0, 1]$. Here $e^{-2\tau_{AB}/\
 
 The source's claims beyond the statement above. Leaché, Zhu, Rannala and Yang (section "The gdi Heuristic for Species Identification") report the rule of thumb of Jackson et al.: a value of gdi below $0.2$ suggests one species, a value above $0.7$ suggests two, and values in between are ambiguous. The two limits correspond to $P_1 = 7/15 \approx 0.47$ and $P_1 = 0.8$, and without migration to divergence times of about $0.22$ and $1.20$ in coalescent units. With migration they compute $P_1$ from a Markov chain with 21 states that follows the sample backwards in time (section "Heuristic Species Delimitation").
 
-## Expansion
-
 Without migration, with the hypotheses above, $a_1$ and $a_2$ coalesce in $A$ before $\tau_{AB}$ with probability $1 - e^{-2\tau_{AB}/\theta_A}$, since two lineages coalesce at rate $2/\theta_A$ when time is measured in expected mutations per site; this always yields $((a_1,a_2),b)$. Otherwise all three lineages enter the ancestral population. Given that, the first pair to coalesce there is uniform among the three pairs, so each of the three topologies is equally likely, contributing $\tfrac13 e^{-2\tau_{AB}/\theta_A}$. Adding gives $P_1$, and the rescaling gives $\mathrm{gdi}$. The source shows that Bayesian model selection under the multispecies coalescent prefers the two-species model asymptotically in the number of loci whenever populations are partially isolated, even with substantial gene flow, so it delimits structure rather than species; the gdi is one proposed heuristic for deciding when divergence is large enough to call two species.
 
 ## Sources

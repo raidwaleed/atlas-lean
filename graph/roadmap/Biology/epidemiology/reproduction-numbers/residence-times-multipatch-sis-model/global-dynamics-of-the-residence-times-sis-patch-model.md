@@ -30,7 +30,7 @@ Assume (HP1)–(HP2), allowing zero entries in $\mathbb{P}$, and take $\beta_i>0
 
 So movement can create endemicity in an otherwise safe patch, by spending time in high-risk patches ($\beta_j/\beta_i > 1/\mathcal{R}_0^i$). It can also remove endemicity from a patch with $\mathcal{R}_0^i > 1$ when its residents spend enough time in low-risk patches.
 
-## Expansion
+## Proof sketch
 
 Each total population converges to $b_i/d_i$, so the theory of asymptotically autonomous triangular systems reduces the model to the $I$-system on the box. That system is cooperative: off-diagonal Jacobian entries $(\bar N_i - I_i)[\mathbb{P}\mathrm{diag}(\mathcal{B})\mathrm{diag}(\tilde N)^{-1}\mathbb{P}^{t}]_{ik} \ge 0$. For $I \ll \bar N$ its Jacobian has the off-diagonal zero pattern of $\mathbb{P}\mathrm{diag}(\mathcal{B})\mathrm{diag}(\tilde N)^{-1}\mathbb{P}^{t}$, so it is irreducible under the hypothesis of the theorem (irreducibility of $\mathbb{P}$ alone does not suffice, as the swap example shows), and the Jacobian decreases as $I$ increases, i.e. the system is strictly sublinear. Hirsch's theorem for such systems gives the dichotomy: either all orbits tend to $0$, or there is a unique interior equilibrium attracting all nonzero orbits. Which case occurs is decided by the sign of the stability modulus of the Jacobian at $0$, i.e. by $\mathcal{R}_0$ versus $1$ (van den Driessche–Watmough). The patch-level persistence bound comes from the diagonal term of the $I_i$ equation. Under the isolation condition the cross terms vanish and the $I_i$ equation becomes a scalar logistic SIS equation with transmission $\sum_j\beta_jp_{ij}$.
 

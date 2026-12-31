@@ -18,7 +18,7 @@ These are the same leading terms as for tree-child networks with $k$ reticulatio
 
 The source's claims beyond the statement above. By the result, the first- and second-order asymptotics coincide with those for vertex-labeled tree-child networks (see [13]) (Mansouri, arXiv:2005.14547, Section 1, after Theorem 1).
 
-## Expansion
+## Proof sketch
 
 The proof extends the *sparsened skeleton decomposition* used for tree-child networks: removing the tree parts of a network with $k$ reticulations leaves one of finitely many small skeleton graphs, and every network is recovered by attaching rooted binary trees along the skeleton's edges. Each skeleton therefore contributes an explicit exponential generating function built from the tree generating function, which has a square-root singularity; singularity analysis shows that the dominant contribution, of order $n^{\,n+2k-1}$, comes only from skeletons yielding tree-child networks, while skeletons with fewer attachment edges (non-tree-child configurations, multiple edges) contribute lower powers of $n$. Relating vertex and leaf labelings gives the leaf-labeled asymptotics.
 

@@ -16,7 +16,7 @@ where $b > 0$ is a global hyperparameter.
 2. $\psi_\alpha'(0) = b\big/\sqrt{\alpha^2 + \tfrac14}$, so smaller $\alpha$ gives a steeper, more switch-like response;
 3. $x = 0$ is an equilibrium of the noise-free model, with Jacobian $W\,\operatorname{diag}\big(b/\sqrt{\alpha_i^2 + 1/4}\big) - D$.
 
-## Expansion
+## Proof sketch
 
 Oddness follows by swapping the two square roots when $x \mapsto -x$. Writing $u_\pm = bx \pm \tfrac12$, the derivative is $b\big(u_+/\sqrt{\alpha^2+u_+^2} - u_-/\sqrt{\alpha^2+u_-^2}\big)$, positive because $u \mapsto u/\sqrt{\alpha^2+u^2}$ is strictly increasing; for large $|x|$ each root is $|u_\pm| + O(1/|x|)$, so the difference tends to $u_+ - u_- = 1$ in sign. Region-specific $\alpha_i$ and $D_i$ let the model absorb local heterogeneity in gain and time constant, so that $W$ is not forced to explain differences that are really local; the fitted models are not trivially linear, since their nonlinearity produces topologically distinct dynamics.
 

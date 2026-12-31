@@ -16,7 +16,7 @@ $$\hat\Theta = \arg\min_\Phi \mathbb{E}_{\boldsymbol\Theta\mid\vec d}\big[I_M(\b
 
 In particular $\hat\Theta_{ass'} = p(s'\mid a, s, \vec d)$ is the posterior predictive probability of the next transition.
 
-## Expansion
+## Proof sketch
 
 $I_M$ is a sum over independent rows, so each row is minimised separately. Dropping the $\Phi$-independent entropy term,
 

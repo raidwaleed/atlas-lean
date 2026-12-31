@@ -12,7 +12,7 @@ Equivalently, $\pi(k) \propto \frac{M}{k}\,\mathbb{P}(X = M-k)$ with $X \sim \ma
 
 *(2)* The stationary infected size is asymptotically normal with mean $(1 - \tfrac{1}{R})M$ and variance $\tfrac{M}{R}$.
 
-## Expansion
+## Proof sketch
 
 For $k \ge 1$ the products telescope: $\theta_k \approx \frac{\epsilon}{\alpha}\big(\frac{R}{M}\big)^{k-1}\frac{(M-1)!}{(M-k)!\,k}$, which grows exponentially in $M$ near $k \approx (1-1/R)M$ when $R > 1$, so the mass at $0$ (weight $\theta_0 = 1$) becomes negligible and $\epsilon$ drops out after normalization. Rewriting in terms of the number of susceptibles $M - k$ gives a Poisson$(M/R)$ law tilted by the slowly varying factor $M/k$, which near the bulk is essentially the constant $R/(R-1)$. The Poisson law with mean $M/R$ is asymptotically normal with variance $M/R$, giving the stated limit for $k = M - X$. This matches the deterministic endemic level $I^* = (1-1/R)M$ of the logistic SIS equation $\dot I = \beta I(1 - I/M) - \alpha I$.
 

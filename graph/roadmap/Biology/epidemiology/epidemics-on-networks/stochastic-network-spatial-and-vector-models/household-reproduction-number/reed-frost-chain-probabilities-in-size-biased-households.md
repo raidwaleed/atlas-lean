@@ -12,7 +12,7 @@ $$\tilde k_n = \frac{n\, k_n}{\sum_{m} m\, k_m},$$
 
 so the state $X = (n, m_1, \dots, m_n)$ of a newly infected household has law $f(X) = \tilde k_n \Pr(\{m_1, \dots, m_n\} \mid n)$, and the expected number of cases in generation $i$ of a typical infected household is $\mu_i = \sum_X m_i f(X)$, with $\mu_1 = 1$ and mean household outbreak size $\mu = \sum_i \mu_i$.
 
-## Expansion
+## Proof sketch
 
 Given generation $i$, each of the $s_i$ susceptibles is infected in generation $i+1$ with probability $1 - Q_n^{m_i}$ independently, so $m_{i+1}$ is binomial; multiplying the conditional binomial probabilities along the chain gives Proposition 1. A random contact made outside a household lands on a person, not on a household, and the probability that this person belongs to a household of size $n$ is proportional to $n k_n$, which gives Proposition 2. The order of infections does not change the final number infected, so the final household size distribution is exact even though Reed–Frost generations replace real-time dynamics. With the 2001 UK household sizes in the source, the mean household has 2.38 members while the household of the mean individual has 3.06.
 

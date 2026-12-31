@@ -6,13 +6,11 @@ $$T_{ij} = T_i\, \frac{m_i\, n_j}{(m_i + s_{ij})(m_i + n_j + s_{ij})}. \tag{1}$$
 
 ## Remarks
 
-Simini, González, Maritan and Barabási define $T_i$ as $\sum_{j \ne i} T_{ij}$, the count of all commuters who leave from location $i$, which scales with the number of people living there (main text, after equation (2)). Of the probability $p_{ij}$ that a commuter from $i$ is absorbed in $j$, the factor of $T_i$ in (1) (Supplementary Information, equation (S2)), they state that the distribution (S3) is normalized since $\sum_{j \ne i} p_{ij} = 1$ (Supplementary Information, Section 2). For a finite system this fails: when no two destinations are at the same distance from $i$, $\sum_{j \ne i} p_{ij} = 1 - m_i/M < 1$, and the fluxes (1) add up to fewer than $T_i$ whenever $T_i > 0$, see the Expansion.
+Simini, González, Maritan and Barabási define $T_i$ as $\sum_{j \ne i} T_{ij}$, the count of all commuters who leave from location $i$, which scales with the number of people living there (main text, after equation (2)). Of the probability $p_{ij}$ that a commuter from $i$ is absorbed in $j$, the factor of $T_i$ in (1) (Supplementary Information, equation (S2)), they state that the distribution (S3) is normalized since $\sum_{j \ne i} p_{ij} = 1$ (Supplementary Information, Section 2). For a finite system this fails: when no two destinations are at the same distance from $i$, $\sum_{j \ne i} p_{ij} = 1 - m_i/M < 1$, and the fluxes (1) add up to fewer than $T_i$ whenever $T_i > 0$, see the Remarks.
 
 They also stress that, compared with the gravity law (1), a key difference of the radiation model (2) is its variable, $s_{ij}$ instead of the distance $r_{ij}$, so that the commuting flux depends on $m_i$ and $n_j$ and also on $s_{ij}$, the population of the region around the source location (main text).
 
 The sources leave implicit that the populations are positive, which the denominators of (1) need, and whether the circle includes its boundary, which matters only when another location lies at distance exactly $r_{ij}$ from $i$.
-
-## Expansion
 
 The model arises from a decision process in which each commuter takes the closest job offer whose benefit exceeds the best offer at home, with offers proportional to population; the probability that a commuter from $i$ lands in $j$ is the expression multiplying $T_i$. The first term of the split below is the probability that no acceptable offer occurs within $s_{ij}$, and the second removes the probability that none occurs within $s_{ij} + n_j$. In metapopulation models of influenza-like illness in three European countries, radiation-model networks reproduced census commuting well and gave slower epidemic arrival than census networks. They matched the order of invasion better than mobile-phone proxies for centrally seeded epidemics, while phone proxies did better for peripheral seeds.
 

@@ -24,7 +24,7 @@ $$\Delta\phi_{\mathrm{DCA}}(a_i \to b \mid a_{\setminus i}) = \varphi_i(b) - \va
 which depends on every other residue $a_j$, $j \ne i$, of the background sequence, whereas the
 profile score $\varphi_i(b) - \varphi_i(a_i)$ does not.
 
-## Expansion
+## Remarks
 
 The partition function cancels in log-probability differences, so mutational scores need only
 the fields and couplings. Under the profile model, the effects of mutations at different sites add;

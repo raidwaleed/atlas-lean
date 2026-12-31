@@ -14,7 +14,7 @@ with $\mathbb{E}(X) = 2pqh = qh$ when $p = \frac12$. Consequently:
 
 For fixed $h$, $\mathbb{E}(X)$ is proportional to $q$ and, for $h \ge 2$, as a function of $p$ it rises and then falls (for $h = 1$ it is $2pq$, increasing in $p$): rare mutation leaves little to repeat, while frequent mutation edits the site near the root and leaves few unedited lineages.
 
-## Expansion
+## Proof sketch
 
 The edge into a depth-$d$ node carries the mutation exactly when the site stays unedited on the $d - 1$ ancestral edges, probability $(1 - p)^{d - 1}$, and then mutates to $s$, probability $pq$. Linearity of expectation over the $2^d$ edges at each depth gives the geometric sum $2pq \sum_{d=1}^{h} (2 - 2p)^{d - 1}$. Writing $(2 - 2p)^h = n^{\log_2(2 - 2p)}$ gives the three regimes. The source also bounds $\operatorname{Var}(X)$ by summing $\Pr(\text{both edges mutate}) = p^2 q^2 (1 - p)^{d + l + k}$ over pairs of edges whose lowest common ancestor is at depth $d$, obtaining a variance bounded in $n$ for $p > \frac12$ and $O(\log^3 n)$ for $p = \frac12$. The calculation supports splitting on frequent mutations first: in realistic regimes, mutations seen in many cells are likely to have arisen few times.
 

@@ -10,7 +10,7 @@ $$q(t) = \int_0^t c_{\mathrm{in}}(t - \tau)\, R_F(\tau)\, d\tau = F \int_0^t \bi
 
 $$F = \frac{V}{\mathrm{MTT}}. \tag{4}$$
 
-## Expansion
+## Proof sketch
 
 With an impulse input $c_{\mathrm{in}} = \delta$, (3) gives $q(t) = R_F(t)$, and the right-hand side shows that just after $t = 0$ the region holds the whole bolus $F \int \delta = F$ while nothing has left yet, so $R_F(0^+) = F$. Integrating the impulse response gives $\int_0^\infty R_F(t)\,dt = F \cdot \mathrm{MTT}$; for a unit step input this is the steady-state tracer content of the region, which equals the distribution volume $V$, giving (4). In first-pass perfusion imaging, $R_F$ is recovered by deconvolving the tissue curve with the arterial input. Pointwise division of Fourier transforms is unstable, so a parametric form is fitted, for example the Fermi function $R_F(t) = A / (\exp((t - \mu)/k) + 1)$. Its shape parameters have no physiological meaning; only its amplitude at $t = 0$ (the flow) does.
 

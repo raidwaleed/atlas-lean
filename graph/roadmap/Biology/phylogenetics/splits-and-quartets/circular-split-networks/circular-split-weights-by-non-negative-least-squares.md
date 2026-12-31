@@ -22,7 +22,7 @@ $$g_S = \begin{cases}\nabla f(\lambda)_S & \lambda_S > 0,\\ \min(\nabla f(\lambd
 
 satisfies $\|g\|_2 < \delta$, since $g = 0$ characterizes the NNLS optimum.
 
-## Expansion
+## Remarks
 
 An interval split separates $x_i$ from $x_j$ exactly when the interval contains one but not the other, so the four-term combination in the Crofton formula cancels every split except the one with endpoints exactly $p$ and $q$. The matrix is badly conditioned (numerical estimates of $\kappa_2(A)$ for $n \le 50$ grow rapidly with $n$), so convergence thresholds must scale with $\|A^{\mathsf T}d\|_2$ rather than being fixed. The first stage of NeighborNet builds $\theta$ agglomeratively, linking clusters into a growing cycle with a neighbor-joining-style selection criterion instead of into a tree, and the third stage draws the planar network from the weighted splits.
 

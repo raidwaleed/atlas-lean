@@ -18,7 +18,7 @@ $$R_{0,i} = \sup\Bigl\{ \frac{\int_\Omega \beta_i \varphi^2}{\int_\Omega \bigl(d
 
 $R_0$ does not depend on $d_S$, so persistence or extinction of the disease is unaffected by the movement rate of susceptibles. For each $i$, $R_{0,i} \ge \int_\Omega \beta_i / \int_\Omega \gamma_i$, with equality if and only if $R_i = \beta_i/\gamma_i$ is constant.
 
-## Expansion
+## Proof sketch
 
 $R_{0,i}$ is the principal eigenvalue characterization of the linearization of the $i$-th equation at the disease-free state $S = N/|\Omega|$ (where the incidence becomes $\beta_i I_i$); $R_{0,i} \le 1$ makes the principal eigenvalue of $d_i\Delta + \beta_i - \gamma_i$ nonpositive, and comparison with $\beta_i S/(S + \sum_j I_j) \le \beta_i$ gives extinction of strain $i$. Uniform persistence for $R_0 > 1$ follows from the instability of the disease-free equilibrium and dissipativity of the mass-conserving system. The lower bound on $R_{0,i}$ comes from the test function $\varphi \equiv 1$.
 

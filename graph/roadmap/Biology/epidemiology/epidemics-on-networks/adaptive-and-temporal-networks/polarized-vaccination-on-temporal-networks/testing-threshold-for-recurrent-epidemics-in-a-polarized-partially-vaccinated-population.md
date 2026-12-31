@@ -18,7 +18,7 @@ The threshold separates the effect of vaccines on transmission ($\gamma_{\mathrm
 
 The source's claims beyond the statement above. Frieswijk, Zino and Cao (arXiv:2209.08045v1, Section IV-B, after Proposition 5): by Proposition 5, the vaccine's effectiveness against transmission always makes eradicating an outbreak easier, whereas its effectiveness against severe illness raises the threshold and so makes the disease harder to control. (Section IV-B, discussion of Fig. 3): in their simulations, strong homophily helps epidemics spread, in particular together with lower responsibility among the non-vaccinated.
 
-## Expansion
+## Proof sketch
 
 A susceptible individual's infection rate is the sum of two Poisson streams: contacts it initiates and contacts initiated by others. This gives the factor $2\lambda$ and a dependence on the infectious fractions in its own and the other subpopulation, weighted by $\theta + (1-\theta)\times$(subpopulation share) or $(1-\theta)\times$(share). Linearizing the large-$n$ mean-field equations for the infectious fractions $(y_{\mathrm n,\mathrm i}, y_{\mathrm v,\mathrm i})$ at the disease-free state gives a $2\times2$ matrix with diagonal entries $2\lambda(\cdot) - (\beta + \tau)$. Its largest eigenvalue is $\tfrac12\bigl(\operatorname{tr} + \sqrt{\operatorname{tr}^2 - 4\det}\bigr)$. Requiring it to be negative yields the quadratic-formula threshold $\bar\tau$, and the determinant term vanishes when $\theta = 0$.
 

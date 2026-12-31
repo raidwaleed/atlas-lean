@@ -11,7 +11,7 @@ $$ |S| = n + r - 1 . $$
 2. *Order does not matter.* If $S$ is a partial CPS each of whose pairs changes the network when applied to a CPN $N$, then some minimal CPS of $N$ starts with $S$. In particular, reducing any reducible pair of a CPN leaves a CPN.
 3. Fix a total order on $X$. Every CPN on $X$ has a unique lexicographically smallest minimal CPS, every CPS builds a unique CPN within each of the paper's eight construction classes, and within a reconstructible class two CPNs are isomorphic if and only if they have the same smallest CPS.
 
-## Expansion
+## Proof sketch
 
 A cherry reduction removes one leaf and a reticulated-cherry reduction removes one reticulation edge, so any reducing sequence needs at least $n-1$ cherry steps and $r$ reticulated-cherry steps; a minimal one uses exactly these, and every useless pair can be deleted, which forces the CPS shape. The order-independence statement is proved by showing that the reducible pairs created or destroyed by one reduction only involve the two leaves of that pair, so a pair available now can be moved to the front of any minimal sequence. Choosing the smallest available pair at every step then gives a canonical sequence, which serves as an isomorphism certificate inside a reconstructible class.
 

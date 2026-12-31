@@ -18,7 +18,7 @@ $$G(t) \le -\frac{\ddot \mu}{\mu} - \Big(\frac{\dot \mu}{\mu} + \delta\Big) F(t)
 
 then (18) has a solution with $Y(t) \ge \mu(t)\, e^{\delta t}$, i.e. $Y(t)/\mu(t) \ge e^{\delta t}$, on $I$.
 
-## Expansion
+## Proof sketch
 
 As long as $Y > 0$, $Z = \dot Y / Y$ solves the Riccati equation $\dot Z = -Z^2 - FZ - G$. The function $Z_1 = \dot\Phi/\Phi$ satisfies $\dot Z_1 = \ddot\Phi/\Phi - Z_1^2 \le -Z_1^2 - FZ_1 - G$ by the hypothesis, so it is a subsolution with the same initial value $Z(t_0) = Z_1(t_0)$, and the comparison theorem for scalar ODEs gives $Z \ge Z_1$ forward in time. Since $\dot Z \le -Z^2 + |F||Z| + |G|$, $Z$ cannot blow up to $+\infty$, and it stays above $Z_1$, so $Y$ never vanishes on $I$; integrating $Z \ge Z_1$ from $t_0$ gives $Y/\Phi \ge 1$. The corollary is the theorem with $\Phi = \mu e^{\delta t}$, for which $\dot\Phi/\Phi = \dot\mu/\mu + \delta$ and $\ddot\Phi/\Phi = \ddot\mu/\mu + 2\delta\dot\mu/\mu + \delta^2$.
 

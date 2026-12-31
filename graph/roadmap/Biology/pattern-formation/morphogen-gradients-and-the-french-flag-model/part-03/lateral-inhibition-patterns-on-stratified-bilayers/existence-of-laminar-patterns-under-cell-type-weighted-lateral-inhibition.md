@@ -12,7 +12,7 @@ $$w_1 < \frac{|T'(u^*)| - 1}{|T'(u^*)| + 1} \cdot \frac{w_2}{R_\tau},$$
 
 then there exist heterogeneous steady states in which all luminal cells share one state and all basal cells share another (a laminar pattern). In particular $|T'(u^*)| > 1$ is necessary for the bound to admit any $w_1 > 0$.
 
-## Expansion
+## Proof sketch
 
 Equitability lets the $N \times N$ scaled adjacency matrix collapse to the $2 \times 2$ quotient matrix
 

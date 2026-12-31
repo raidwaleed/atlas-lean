@@ -14,7 +14,7 @@ Then:
 2. $\mathbb{E}\bigl[\Omega_j(X^{[m]})\bigr] = \Delta t \sum_l \bigl(w_{lj} X_l^{[m]}/N_l - w_{jl} X_j^{[m]}/N_j\bigr)$.
 3. Summing over compartments, the expected change of the population of city $j$ is $\Delta t \sum_l (w_{lj} - w_{jl})$; if the traffic matrix is symmetric, $w_{jl} = w_{lj}$, every city population is conserved in expectation, and the total population $\sum_j N_j$ is conserved exactly.
 
-## Expansion
+## Proof sketch
 
 Items 1 and 2 are the first and second moments of a multinomial vector, with success probabilities $p_{jl}$ that do not depend on the compartment. Item 3 follows from $\sum_m X_j^{[m]}/N_j = 1$, and exact conservation of the total holds because every traveller leaves one city and enters another. In the global model the within-city dynamics are Langevin-type stochastic differential equations (one per compartment) coupled through $\Omega_j$, solved with a daily step and a discrete scheme that respects integer counts; a fully discrete multinomial version gives the same results. With 3,100 airports covering about 99% of worldwide airline traffic, the only free parameters are the disease transition rates, because travel flows and populations are fixed by data.
 

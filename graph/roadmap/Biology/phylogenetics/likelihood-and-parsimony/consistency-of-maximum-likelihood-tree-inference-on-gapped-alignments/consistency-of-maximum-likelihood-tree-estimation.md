@@ -16,7 +16,7 @@ $$\Pr\Big[\sup_{T : D(T, T^*) > \epsilon} L(A_m \mid T) \ge L(A_m \mid T^*)\Big]
 
 The uniformity over the whole region $D(T, T^*) > \epsilon$ is the point: the classical arguments showing $L(A_m \mid T) < L(A_m \mid T^*)$ eventually, for each fixed $T \ne T^*$, do not by themselves exclude a sequence of maximizers that fails to converge to $T^*$.
 
-## Expansion
+## Remarks
 
 Let $f^*_c$ be the probability of site pattern $c \in \Sigma^n$ under $T^*$ and $f_c = m_c/m$ its empirical frequency. For a pair $a, b$ write $f^{ab}_{xy}$ for the empirical frequency of columns with $x$ at $a$ and $y$ at $b$, and $p^{\delta}_{xy}$ for the Jukes–Cantor probability of observing $(x, y)$ at two leaves at distance $\delta$.
 

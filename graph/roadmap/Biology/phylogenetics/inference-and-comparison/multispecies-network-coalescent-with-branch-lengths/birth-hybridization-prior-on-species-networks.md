@@ -22,8 +22,6 @@ Properties:
 
 The source's claims beyond the statement above. Zhang, Ogilvie, Drummond and Stadler (2018), Discussion: incomplete sampling can give the observed species network parallel branches even when no parallel branches exist in the actual species history; and, to stop the species network growing without bound until the gene trees can no longer tell it apart (Pardi and Scornavacca 2015; Zhu and Degnan 2017), the authors usually choose an informative prior that keeps the hybridization rate below the birth rate.
 
-## Expansion
-
 Competing exponential clocks give the total rate as the sum of $k$ speciation clocks and $\binom{k}{2}$ pairwise hybridization clocks, and the probability that a speciation fires first is the ratio of its rate to the total. The prior is used jointly with the gene-tree density and the per-locus sequence likelihoods in a posterior over networks, embeddings, gene trees and rates; matching summary statistics (network length, root height, number of hybridizations) between direct simulation of the process and MCMC sampling without data was used to validate the implementation. Analogues of birth–death extensions (extinction, incomplete sampling, time-varying rates) can be added to the prior.
 
 ## Sources

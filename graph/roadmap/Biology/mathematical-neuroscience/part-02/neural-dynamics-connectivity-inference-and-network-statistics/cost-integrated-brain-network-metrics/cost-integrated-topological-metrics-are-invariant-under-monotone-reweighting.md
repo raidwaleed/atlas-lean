@@ -14,7 +14,7 @@ $$T_p\big(h(W)\big) = T_p(W).$$
 
 In particular two networks with proportional weights, $W' = c W$ with $c > 0$, or related by any rescaling or shift used to standardize association weights into the unit interval, have identical cost-integrated metrics, whatever their weighted costs (mean weights).
 
-## Expansion
+## Proof sketch
 
 The graph $\gamma(W, k)$ depends on $W$ only through the ranks of the off-diagonal weights (with the index tie-break), and a strictly increasing map preserves these ranks, so $\gamma(h(W), k) = \gamma(W, k)$ for every $k \in \Omega_K$; summing against $p$ gives the claim. The proof does not use the form of $T$ or of $p$, which in the source is either uniform on $\Omega_K$ or a beta-binomial law on the number of edges. The null cost is excluded from $\Omega_K$ because every edge-based metric vanishes there. The invariance is also the limitation of the method: cost-integration separates topology from connectivity strength completely, so differences in mean connectivity must be reported separately (as the weighted cost), and cost-specific topological differences can be averaged out. Networks being compared must have the same number of positive weights, or the integration domain must be restricted to the common range of costs.
 

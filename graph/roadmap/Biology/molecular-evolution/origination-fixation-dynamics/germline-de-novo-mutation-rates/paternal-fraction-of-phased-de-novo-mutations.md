@@ -10,7 +10,7 @@ which does not depend on the phasing probability $p_i$.
 
 **Consequence.** The expected paternal share $r_i$ of all de novo mutations, and its dependence on covariates such as paternal age, can be estimated by binomial regression of phased counts $(Y_{P,i}, Y_{M,i})$, without knowing the phasing rates. Applied to 719 trios with similar parental ages, this regression found no significant effect of paternal age on $r_i$ (logit or identity link), so the male-to-female ratio of de novo mutations is already high for young parents.
 
-## Expansion
+## Proof sketch
 
 Independent thinning of a Poisson$(\lambda)$ count with retention probability $p$ gives a Poisson$(p\lambda)$ count, and thinning two independent Poisson counts gives independent thinned counts. For independent Poisson variables $Y_1, Y_2$ with means $\nu_1, \nu_2$, the conditional law of $Y_1$ given $Y_1 + Y_2 = n$ is binomial with success probability $\nu_1/(\nu_1 + \nu_2)$; here $\nu_1/(\nu_1+\nu_2) = p_i\lambda_{P,i}/(p_i\lambda_{P,i} + p_i\lambda_{M,i}) = r_i$, and $p_i$ cancels. Overdispersion beyond the Poisson model can be absorbed by a quasi-binomial fit, which leaves the point estimates unchanged.
 

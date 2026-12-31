@@ -21,7 +21,7 @@ as a gene tree. If ASTRAL-Pro correctly roots and tags every gene family tree, t
 to the DISCO trees (ASTRAL-DISCO) is a statistically consistent estimator of the unrooted species
 tree as the number of gene families tends to infinity.
 
-## Expansion
+## Proof sketch
 
 With correct tagging, each DISCO tree $t$ contains orthologs only, so the species tree $S$ restricted
 to $L(t)$ equals $t$: $S$ is a compatibility supertree of all DISCO trees and agrees with every one of

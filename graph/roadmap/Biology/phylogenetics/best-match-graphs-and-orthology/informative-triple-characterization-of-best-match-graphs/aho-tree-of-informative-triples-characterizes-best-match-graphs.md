@@ -10,7 +10,7 @@ $$G\bigl(\mathrm{Aho}(R(G, \sigma)), \sigma\bigr) = (G, \sigma).$$
 
 Moreover, for an $n$-cBMG, $(\mathrm{Aho}(R(G, \sigma)), \sigma)$ is the unique least resolved tree that explains it. No connectedness assumption is needed.
 
-## Expansion
+## Proof sketch
 
 **Supporting facts.**
 

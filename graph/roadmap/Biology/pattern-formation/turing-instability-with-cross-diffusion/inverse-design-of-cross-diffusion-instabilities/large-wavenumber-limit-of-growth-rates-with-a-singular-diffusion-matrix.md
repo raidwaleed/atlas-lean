@@ -11,7 +11,7 @@ $$\det\big(J - \mu\hat D - \lambda I\big) = 0 .$$
 
 In particular, if that principal submatrix of $Q^{-1}JQ$ has an eigenvalue with positive real part, then $J - \mu\hat D$ has an eigenvalue with positive real part for all large $\mu$; replacing the zero eigenvalues of $\hat D$ by small $\delta > 0$ preserves this on a bounded interval of $\mu$ by continuity, which yields a finite band of unstable wavenumbers.
 
-## Expansion
+## Proof sketch
 
 Conjugating by $Q$ replaces $J - \mu\hat D$ by $K - \mu D$ with $K = Q^{-1}JQ$, and $D$ diagonal with zeros exactly at positions $i_1,\dots,i_\ell$. Writing $K - \mu D$ in block form with respect to these positions, the block of the zero-diffusion components is $\mu$-independent, while the complementary diagonal block is $K_{22} - \mu D_{22}$ with $D_{22}$ positive diagonal. Dividing the characteristic polynomial by $\mu^{n-\ell}$ and letting $\mu \to \infty$, a Schur-complement argument shows that $n - \ell$ eigenvalues behave like $-\mu\sigma_i + O(1)$ and the other $\ell$ converge to the spectrum of $K_{11}$. If $\ell = n$ then $\hat D = 0$ and the spectrum is that of $J$ for every $\mu$. The lemma generalises the classical observation for diagonal diffusion that a non-diffusing species with an unstable self-interaction destabilises small scales.
 

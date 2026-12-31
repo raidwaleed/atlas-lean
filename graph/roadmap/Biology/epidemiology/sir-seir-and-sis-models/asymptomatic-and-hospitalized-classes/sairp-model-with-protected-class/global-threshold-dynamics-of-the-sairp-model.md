@@ -33,7 +33,7 @@ $$
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Expansion
+## Proof sketch
 
 At $\Sigma_0$ the susceptible fraction is $S_0/N_0 = (\omega + \mu)/(p\phi + \mu + \omega)$. An asymptomatic case infects at rate $\theta\beta(1-p)S_0/N_0$ for mean time $1/(\nu+\mu)$, and with probability $\nu/(\nu + \mu)$ becomes symptomatic, infecting at rate $\beta(1-p)S_0/N_0$ for mean time $1/(\delta+\mu)$; adding the two contributions gives $R_0$. Global stability of $\Sigma_0$ uses the Lyapunov functional
 

@@ -18,7 +18,7 @@ $$D(T) \le M(T)\exp\!\Big[\big(1 + \tfrac{1}{\tau}\big)\gamma\, T\Big], \qquad M
 
 Hence in the shallow firing-rate regime $(1 + 1/\tau)\gamma T \ll 1$ and for weak microstructure (small $\Delta K_{qp}$) the homogenized dynamics is approximated over finite times by the translation-invariant model with averaged kernels.
 
-## Expansion
+## Proof sketch
 
 Normalization of the kernels and $0 \le P_q \le 1$ give $0 \le \omega_{qp} \otimes\otimes P_q \le 1$, so each equation is a linear decay driven by a forcing in $[0,1]$. For the theorem, subtract the two systems, split each nonlocal difference into a kernel difference (bounded by $\Delta K_{qp}$ since $0 \le P \le 1$) and a firing-rate difference (bounded by $L_q$ times the sup-norm difference, using $\int\int \omega_{qp} = 1$), integrate in time and apply Gronwall's inequality.
 

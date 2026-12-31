@@ -20,7 +20,7 @@ $$\|u(\cdot,t)\|_{L^\infty(\Omega)} + \|v(\cdot,t)\|_{W^{1,\infty}(\Omega)} + \|
 
 In particular, in one dimension even super-linear conversion $f(s) = s^\alpha$ with $\alpha < 2$ cannot produce blow-up, and in every dimension a sufficiently saturated infection rate rules out chemotactic collapse without any logistic damping.
 
-## Expansion
+## Proof sketch
 
 Total mass of $u + v$ is bounded in $L^1$ by integrating the first two equations. A semigroup bootstrap couples the virus and the infected-cell gradient: $\|w\|_{L^\infty} \lesssim 1 + \sup\|\nabla v\|_{L^q}^b$ with $b \in (0,1)$ for $q > \max\{1, n/2\}$, while $\|\nabla v\|_{L^q} \lesssim 1 + \sup\|w\|_{L^\infty}$ for $q < n/(\alpha n - 1)_+$, using only $\|f(u)\|_{L^{1/\alpha}} \lesssim \|u\|_{L^1}^{\alpha}$. When $\alpha < 2/n$ one can pick $q > n$ in both ranges, and the sublinear exponent $b$ closes the loop, giving uniform bounds on $\nabla v$ in $L^q$ ($q > n$) and on $w$ in $L^\infty$. With $\nabla v$ bounded in $L^q$, $q > n$, a Moser-type or semigroup iteration bounds $u$ in $L^\infty$, and the extensibility criterion yields global existence. In one dimension with $\alpha \in [1,2)$ an extra energy estimate on $\|v_x\|_{L^2}$ replaces the first step.
 

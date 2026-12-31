@@ -22,7 +22,7 @@ with $\Psi'(w) = N \int_\Omega c(\xi)\, a(\xi)\, e^{-a(\xi) w}\, \Phi(d\xi)$. Th
 
 - [Integrated form of compartmental epidemic models](integrated-form-of-compartmental-epidemic-models.md)
 
-## Expansion
+## Proof sketch
 
 Under separability, $F(t,x)$ is $a(x)$ times a function of time, so the infinite-dimensional state collapses to the scalar $w$. Integrating the constitutive equation in time and replacing $Fs$ by $-\partial_t s$ gives the scalar renewal equation with the trait-averaged depletion function $\Psi$. When $a \equiv c \equiv 1$ it reduces to $\Psi(w) = N(1 - e^{-w})$. When $a \equiv 1$ only the mean of $c$ matters: heterogeneity in infectiousness alone is invisible in the deterministic large-population limit. The standard form follows by differentiating the integrated system, $\dot Y = \Sigma Y + \Psi'(UQ)\, UY\, V$, and identifying $UQ = -\log \bar s$.
 

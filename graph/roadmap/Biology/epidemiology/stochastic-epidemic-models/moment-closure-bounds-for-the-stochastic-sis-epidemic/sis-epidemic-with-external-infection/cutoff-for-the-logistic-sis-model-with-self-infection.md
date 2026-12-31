@@ -14,7 +14,7 @@ $$t_N = \frac{1}{2J}\log N$$
 
 with a window of constant size.
 
-## Expansion
+## Proof sketch
 
 Background (He, Luczak and Ross, Proposition 2.1). The fluid limit of the chain is $\dot x = \lambda x(1-x) + \varepsilon(1-x) - \mu x$, whose unique equilibrium $x^\star \in (0,1)$ is globally attracting on $[0,1]$, with
 

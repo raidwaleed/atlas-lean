@@ -10,7 +10,7 @@ $$f_{i,j} \ \ge \sum_{j' \in \delta^+_H(j)} f_{i,j'} \qquad \text{for all } i \i
 
 with $f_{i,0} := 1$. The arborescence $H$, with the edge into vertex $j$ labelled by mutation $j$, is then the clone tree $S$ determining $B$.
 
-## Expansion
+## Proof sketch
 
 If $F = UB$ with $B$ given by a clone tree $S$, then $f_{i,j}$ is the total proportion in sample $i$ of the subtree of $S$ below the edge carrying mutation $j$; descendants therefore never exceed ancestors (so $S \subseteq G$), and the subtrees of the children of $j$ are disjoint parts of the subtree of $j$, giving the sum condition. Conversely, given $H$ satisfying the sum condition, set $u_{i,j} = f_{i,j} - \sum_{j' \in \delta^+_H(j)} f_{i,j'} \ge 0$ (and $u_{i,0} = 1 - \sum_{j' \in \delta^+_H(0)} f_{i,j'}$); telescoping over subtrees shows the rows of $U$ sum to $1$ and $F = UB$. Different arborescences may satisfy the condition, so solutions are generally not unique.
 

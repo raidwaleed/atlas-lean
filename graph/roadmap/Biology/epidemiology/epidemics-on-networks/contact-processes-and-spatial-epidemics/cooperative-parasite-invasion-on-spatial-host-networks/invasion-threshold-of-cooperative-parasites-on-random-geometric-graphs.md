@@ -18,7 +18,7 @@ A *discrete-time branching process with cooperation* has $Z_g=\sum_{i\le Z_{g-1}
 
     for any fixed $\delta>0$.
 
-## Expansion
+## Proof sketch
 
 With $k$ infected hosts each releasing $v_N$ parasites into a neighbourhood of $d_N$ hosts, the expected number of hosts hit by two parasites from *different* sources is of order $k^2v_N^2/d_N$, and by two from the same source of order $kv_N^2/d_N$; so $v_N\asymp\sqrt{d_N}$ is the critical scale at which both pairwise (cooperation) and single-source infections contribute $O(1)$ new infections, and early spread is a branching process with cooperation. Because cooperation offspring grow quadratically in population size, $\pi(a)>0$ for every $a>0$, unlike for configuration-model host networks. The bounds come from couplings with the corresponding process on a complete graph: the upper bound treats the initial neighbourhood as fully connected, the lower bound restricts to a sub-cube in which all hosts are mutually linked, which costs the factor $2^n$ in the number of shared neighbours. Once a small polynomial number of hosts is infected, the epidemic sweeps the graph ball by ball, one graph distance per generation, giving the invasion time $\approx 1/(2r_N)$.
 

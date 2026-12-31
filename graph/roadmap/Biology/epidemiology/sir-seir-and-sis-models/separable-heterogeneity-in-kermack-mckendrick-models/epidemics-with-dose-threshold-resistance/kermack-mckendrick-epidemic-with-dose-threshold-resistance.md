@@ -8,7 +8,7 @@ $$
 
 where $J_0$ is the nondecreasing cumulative force of infection due to the initial infectives (continuity of $J_0$ is not assumed, and $J_0(0) = 0$ follows at $t = 0$). Write $J_0^\infty = \lim_{t\to\infty} J_0(t)$, $J^\infty = \lim_{t\to\infty} J(t)$, and $S^\infty = S(0)e^{-J^\infty}$. The basic reproduction number without resistance is defined in $[0, \infty]$ as $\mathcal{R}_0^{\mathrm{ext}} = S(0)\int_0^\infty (P(a)\kappa(a))_+\,da$ using the lower Lebesgue integral of the positive part (the supremum over nonnegative measurable simple functions below it, with $0 \cdot \infty = 0$; $P\kappa$ need not be measurable), which coincides with the real integral $S(0)\int_0^\infty P(a)\kappa(a)\,da$ whenever $P\kappa$ is integrable on $[0, \infty)$.
 
-## Expansion
+## Remarks
 
 Without resistance ($\nu = \delta_0$) this is the Kermack–McKendrick model with infectivity age. Resistance delays the onset of infectiousness until enough dose has accumulated, which makes the incidence a thresholded functional of the cumulative force of infection; averaging over $\nu$ smooths the threshold.
 

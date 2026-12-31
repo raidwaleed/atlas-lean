@@ -20,7 +20,7 @@ $$\bar f = e^{\gamma S(\bar{\mathbf{u}})} = \frac{\sum_i m_i \bar u_i}{\sum_i d_
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 
-## Expansion
+## Proof sketch
 
 For a nonzero nonnegative steady state, positivity of $\mathbf{D}^{-1}\mathbf{Q}_m$ makes the eigenvector strictly positive. The Perron–Frobenius theorem therefore gives $\lambda=e^{\gamma S}>1$, since $S>0$. Conversely, when $\lambda>1$, scaling a positive Perron vector to total $\gamma^{-1}\ln\lambda$ gives a positive steady state. The bound uses $\bar f = \sum m_i \bar u_i / \sum d_i \bar u_i \le K/\check d$. On a slow evolutionary time scale, where fitness landscape and mutation matrix change to maximize mean fitness, this identifies the quantity being maximized with the Perron eigenvalue, which recasts Fisher's fundamental theorem for open systems.
 

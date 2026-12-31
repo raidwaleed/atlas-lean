@@ -12,7 +12,7 @@
 
 The source's claims beyond the statement above. In Lin et al.'s noiseless DD2 simulations, the design with the smallest expected number of tests relative to individual testing varied with prevalence. One PPoL design with three pools per sample had lower expected relative cost than the Reed–Solomon P-BEST design throughout the tested range up to $5\%$ (Introduction, findings (i) and (v), and Section VI-A, Fig. 11).
 
-## Expansion
+## Proof sketch
 
 Each remaining line meets each deleted line through $0$ in exactly one point, which gives the degrees. Two distinct lines meet in exactly one point and two distinct points lie on exactly one line, so two samples share at most one pool and a $4$-cycle would force two lines to share two points. For exact decoding, take a negative sample: its $d_1$ pools could each be made positive only by a distinct positive sample (two samples share at most one pool), and there are at most $d_1-1$ positives, so one of its pools is negative and step (i) clears it. A positive sample has at most $d_1-2$ other positives meeting its $d_1$ pools, so one of its pools contains no other positive; once negatives are cleared it is the only remaining sample there and step (ii) flags it.
 

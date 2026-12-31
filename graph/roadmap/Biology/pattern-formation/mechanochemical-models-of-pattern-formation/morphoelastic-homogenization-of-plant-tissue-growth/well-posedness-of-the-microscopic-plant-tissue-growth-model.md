@@ -179,7 +179,7 @@ $$
 
 The $W^{1,\infty}(0,T;L^q)$ norm is the sum of the time-essential-supremum $L^q$ norms of the tensor and its weak time derivative.
 
-## Expansion
+## Proof sketch
 
 Because growth only enlarges cells ($\det\mathbf F_g\ge1$, eigenvalues $\ge1$, which the thresholded positive-part law preserves), the reference domain sits inside the grown configuration, and a cell-by-cell change of variables plus the standard periodic extension operator from walls to whole cells reduces the twisted Korn inequality to the classical one with $\delta$-uniform constants. The existence proof is a Banach fixed-point argument on the set of admissible growth tensors bounded by $\hat\kappa\ge e^{dMT}$: given $\tilde{\mathbf F}_g$, the elasticity problem is coercive by the Korn-type inequality and a scaled trace estimate $\delta\|v\|^2_{L^2(\Gamma^\delta)}\le C(\|v\|^2+\delta^2\|\nabla v\|^2)$ handles the turgor term; the truncated growth ODE then produces a new admissible $\mathbf F_g$, and the Lipschitz dependence of the cell-averaged stress or strain on $\mathbf F_g$ makes this map a contraction. The truncation by $M$ yields the uniform $L^\infty$ bound on $\partial_t\mathbf F_g$.
 

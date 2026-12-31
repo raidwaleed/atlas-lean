@@ -13,7 +13,7 @@ $$p(\tau) \;=\; h(r \mid r > a_n) \prod_{i=1}^{n} f_i(a_i) \prod_{j=1}^{n-2} \fr
 
 The page assumes $a_{n-1} < a_n$ and that every interior node is younger than $a_n$ for this formula.
 
-## Expansion
+## Remarks
 
 This prior avoids the birth–death model's assumptions about fossilization and extant sampling fractions. In the hymenopteran case study, total-evidence dating with 45 fossil tips placed the crown group of Hymenoptera in the Carboniferous, about 309 million years ago (95% interval 291–347 million years ago).
 

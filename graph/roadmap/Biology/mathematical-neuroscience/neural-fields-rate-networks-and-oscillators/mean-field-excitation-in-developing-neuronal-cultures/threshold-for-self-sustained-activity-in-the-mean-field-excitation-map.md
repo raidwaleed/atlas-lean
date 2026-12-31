@@ -25,7 +25,7 @@ See also these pages on the map, written there as $q \mapsto 1 - e^{-Cq}$ with $
 - [the critical connectivity](../mean-field-excitation-thresholds/critical-connectivity.md) and [the connectivity threshold](../mean-field-excitation-thresholds/connectivity-threshold.md), which define $\bar z_1 = -1/\log(1-p)$ for $0 < p < 1$ and state that $\bar z_1 > 0$, that $-z\log(1-p)$ equals $1$ at $z = \bar z_1$, and that it exceeds $1$ exactly when $z > \bar z_1$; and [the probability at the threshold](../mean-field-excitation-thresholds/probability-at-threshold.md), which states that $p = 1 - e^{-1/\bar z_1}$ and that $1/\bar z_1$ approximates it within $1/(2\bar z_1^2)$;
 - [the steady level](../mean-field-excitation-thresholds/fixed-power-identity.md) and [its growth with the connectivity](../mean-field-excitation-thresholds/fixed-lt-of-connectivity-lt.md), which state that a positive fixed point $r$ satisfies $(1 - r)^{1/r} = (1-p)^z$, and that the positive fixed point increases strictly with $z$ where it exists.
 
-## Expansion
+## Proof sketch
 
 The map $f(q) = 1 - e^{zq\log(1-p)}$ is increasing and strictly concave on $[0,1]$, with $f(0) = 0$, $f(1) < 1$ and $f'(0) = -z\log(1-p)$. An increasing one-dimensional map has monotone orbits converging to fixed points. Concavity allows at most one positive fixed point, which exists exactly when the slope at the origin exceeds $1$, in which case the origin is repelling and the positive fixed point attracting. This mirrors the percolation picture of the geometric model, in which a spanning cluster of connected cells appears once the mean number of neighbours exceeds a critical value.
 

@@ -22,7 +22,7 @@ and the corresponding estimator of $R_0$ for known $p$ is
 
 $$\tilde R_0 = \frac{\sum_{t=1}^{T} M_t/q_t}{\sum_{t=1}^{T}\sum_{j=1}^{\min(k,t)} p_j\, M_{t-j}/q_{t-j}}.$$
 
-## Expansion
+## Proof sketch
 
 The log-likelihood in $R_0$ is $\sum_t \left(N_t \log(R_0 c_t) - R_0 c_t\right) + \text{const}$ with $c_t = \sum_j p_j N_{t-j}$; it is strictly concave for $\sum_t N_t > 0$, and setting its derivative $\sum_t N_t/R_0 - \sum_t c_t$ to zero gives (i). Part (ii) is the same computation applied to the reconstructed counts $M_t/q_t$. The serial-interval parameters (multinomial, or a truncated gamma or Weibull) are estimated jointly by maximizing the same likelihood. In practice $q_t$ is rarely known; the companion result shows when ignoring it matters.
 

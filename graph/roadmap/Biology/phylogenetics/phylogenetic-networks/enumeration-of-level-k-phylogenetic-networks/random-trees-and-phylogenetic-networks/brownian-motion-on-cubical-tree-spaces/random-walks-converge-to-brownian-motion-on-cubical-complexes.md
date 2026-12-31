@@ -18,7 +18,7 @@ No curvature assumption on $X$ is needed.
 
 The source's claims beyond the statement above. Nye (arXiv:1508.02906v4, Section 5): BHV tree space, the most studied of these spaces, due to Billera, Holmes and Vogtmann [5], is a cubical complex; since $M=(2N-3)!!$ fully resolved topologies are possible, $\mathcal{T}_{N}^{\text{int}}$ is made of $M$ copies of $\mathbb{R}_{\geq 0}^{N-2}$ glued to one another at their boundaries; and filling every orthant by an endless array of $(N-2)$-cubes shows $\mathcal{T}_{N}^{\text{int}}$ to be a cubical complex.
 
-## Expansion
+## Proof sketch
 
 A path on $X$ that avoids codimension-2 faces is determined by its projection to $I^n$ together with the sequence of codimension-1 crossings, i.e. a non-repeating walk on $G_X$. The Brownian law on $X$ is therefore the reflected Brownian law on $I^n$ combined with independent uniform choices of the next $n$-cube at each crossing. The random walk has exactly the same structure: its projection to $I^n$ is a reflected random walk, which converges to reflected Brownian motion by Donsker's theorem, and its cube choices are uniform at each crossing. Convergence on $X$ follows by summing over walks on $G_X$ and showing that sets of paths approaching codimension-2 faces or making many crossings carry vanishing mass uniformly in $m$.
 

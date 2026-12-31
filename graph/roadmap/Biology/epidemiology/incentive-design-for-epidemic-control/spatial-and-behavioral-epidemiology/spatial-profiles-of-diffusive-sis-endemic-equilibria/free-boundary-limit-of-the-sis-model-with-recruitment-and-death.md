@@ -28,7 +28,7 @@ Moreover:
 
 So the infection is supported on the contact set where $\hat S$ touches the risk function $h$, which contains every highest-risk point but may be much larger. In contrast with the [conserved model](infection-concentrates-at-highest-risk-points-in-the-conserved-sis-model.md), where the susceptible density flattens to the constant $k_{\min}$, here $\hat S$ follows the risk function on the contact set.
 
-## Expansion
+## Proof sketch
 
 The $I$ equation reads $-d_I I_{xx} = \beta (S - h) I$. As $d_I \to 0$, positive infected mass can survive only where $S$ is pushed down to $h$, while $S \le h$ holds in the limit because a region with $S > h$ would make $I$ grow. Adding the equations gives $-(d_S S + d_I I)_{xx} = \Lambda - S - \eta I$, and passing to the limit yields the obstacle-type problem for $\hat S$, with the measure $\eta\mu$ acting only on the contact set. Integrating over $(0, L)$ shows the total infected mass is positive, so the contact set has positive $\mu$-measure.
 

@@ -14,7 +14,7 @@ $$s^\ast = \tau_r \log\Bigl(1 + \frac{\tau_d}{\tau_r}\Bigr),$$
 
 and has Laplace transform $\hat h(\zeta) = \dfrac{1}{\zeta + 1/\tau_d} - \dfrac{1}{\zeta + 1/\tau_d + 1/\tau_r}$, a low-pass filter. The Hill alternative replaces the sigmoid by $f(c) = F_{\max} c^n / (c^n + K_d)$.
 
-## Expansion
+## Remarks
 
 Setting $h'(s) = 0$ gives $e^{-s/\tau_r}(1/\tau_r + 1/\tau_d) = 1/\tau_d$, hence the peak time; for slow indicators $\tau_d \gg \tau_r$ and the peak delay grows like $\tau_r \log(\tau_d/\tau_r)$. The linear stage smooths and delays spike trains, and the static sigmoid then compresses high rates and suppresses isolated spikes below $c_{1/2}$. Fitted to simultaneous imaging and juxtacellular recordings, the model reproduced how imaging changes population analyses: trial-type selectivity of ramp-up neurons survived in synthetic fluorescence while many ramp-down neurons became non-selective, the first principal component shifted from temporal dynamics (about 99% of its variance in electrophysiology) towards trial-type selectivity, and the "peakiness" of activity across the trial was lower in imaging than in electrophysiology. Because the transformation is many-to-one and noisy, forward-modelling electrophysiology data into synthetic imaging is a more reliable way to compare the two modalities than spike inference from fluorescence.
 

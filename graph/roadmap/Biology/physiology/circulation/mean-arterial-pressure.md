@@ -10,8 +10,6 @@ $$
 
 **The source's claims beyond the statement above.** Betts et al., *Anatomy and Physiology 2e*, Section 20.2, "Mean Arterial Pressure": MAP is difficult to compute and to obtain by direct measurement, but it is roughly the diastolic pressure plus the pulse pressure divided by three, the pulse pressure being the difference between systolic and diastolic pressure; in Figure 20.10 it comes to about 80 + (120 − 80) / 3, that is 93.33.
 
-## Expansion
-
 The time mean lies between the minimum $\mathrm{DBP}$ and the maximum $\mathrm{SBP}$. OpenStax gives the approximation $\mathrm{DBP}+\mathrm{PP}/3$, where the pulse pressure is $\mathrm{PP}=\mathrm{SBP}-\mathrm{DBP}$. At $120/80$ mmHg the approximation is about $93$ mmHg. It is not an identity: traces with the same extrema can spend different fractions of the cycle at higher pressures.
 
 ## Sources

@@ -18,7 +18,7 @@ $$|N_{\mathrm{TBR}}(\mathcal T)|=4\,\Gamma(\mathcal T)-(4n-2)(n-3).$$
 
 For $n=4$, $\Gamma=4$ and the formula gives the two alternative quartet topologies.
 
-## Expansion
+## Proof sketch
 
 Count TBR operations edge by edge: removing an edge inducing the split $A|B$ leaves two subtrees whose numbers of possible attachment points grow linearly in $|A|$ and $|B|$, so the number of reconnections is a product whose sum over all edges is an affine expression in $\Gamma(\mathcal T)$ with coefficients depending only on $n$; reconnections that restore $\mathcal T$ are discarded. Distinct operations can produce the same tree only when both are NNIs (item 1), and each NNI neighbour is produced by a fixed number of operations, so subtracting the overcount gives the neighbourhood size. All shape dependence therefore lives in $\Gamma(\mathcal T)$, which is largest for caterpillars (splits of every size $2,\dots,n-2$) and smallest for complete trees (most splits cut off clusters of size a power of $2$).
 

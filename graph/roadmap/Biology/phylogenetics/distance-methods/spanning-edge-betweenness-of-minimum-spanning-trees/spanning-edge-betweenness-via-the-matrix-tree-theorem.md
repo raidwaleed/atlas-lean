@@ -18,7 +18,7 @@ The source's claims beyond the statement above. Teixeira, Monteiro, Carriço, Ra
 
 - [Matrix-tree theorem for principal minors of the Laplacian](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md)
 
-## Expansion
+## Proof sketch
 
 For the theorem, deleting $e$ gives $G'$ with Laplacian $L'$, and the spanning trees containing $e$ number $\det L_{(i)}-\det L'_{(i)}$. Since $L_{(i)}$ and $L'_{(i)}$ differ only in the $(j,j)$ entry, by exactly $1$, cofactor expansion along row $j$ gives $\det L_{(i)}=\det L'_{(i)}+\det L_{(ij)}$. For the weighted case, two MSTs can differ only by exchanging edges of equal weight, and an edge of weight $c$ can only be exchanged with another edge of weight $c$ that closes a cycle in $H$; so the choices at different weight levels and in different components are independent, and multiplicativity follows.
 

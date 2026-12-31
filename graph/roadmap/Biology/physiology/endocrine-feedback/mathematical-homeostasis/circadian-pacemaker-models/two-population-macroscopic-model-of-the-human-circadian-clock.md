@@ -24,7 +24,7 @@ As in the single-population model, we use the integral convention. Between any t
 
 With the light-processing variable this is a five-dimensional model. The separate couplings within and between the clusters allow finer adjustment of the circadian waveform than the single-population model. Its fits to human data and the comparisons with other models are empirical.
 
-## Expansion
+## Remarks
 
 This page is a definition. As in the single-population model, the terms in $1/R_v$ and $1/R_d$ restrict the equations to positive amplitudes, and no continuation of solutions through a zero amplitude is stated.
 

@@ -26,7 +26,7 @@ $$\mathbb{E}[D(a,b)] = e^{-(4\nu+\mu+\lambda)t}\,\kappa .$$
 
 Hence $-2\log\mathbb{E}[\kappa^{-1}D(a,b)] = 2\beta t$ with $\beta = 4\nu+\mu+\lambda$: the quantity $D^*(a,b) = -2\log(\kappa^{-1}D(a,b))$ estimates an additive tree metric with edge weights $\beta t_e$, so a distance-based method can recover the tree without aligning the sequences.
 
-## Expansion
+## Proof sketch
 
 A surviving ancestral site keeps its state with probability $1-p$ where $p=(1-e^{-2\nu t})/2$, and survives with probability $e^{-\mu t}$; an inserted site is uniform at the end of the edge, so it contributes nothing to the conditional mean of $\Delta_a$. Writing $\mathbb{E}[Z_a\mid K_r,Z_r]$ as surviving zeros plus surviving flipped ones plus half the new sites, and subtracting half of $\mathbb{E}[K_a\mid K_r]=K_re^{-(\mu-\lambda)t}$, leaves $(1-2p)e^{-\mu t}\Delta_r = e^{-(2\nu+\mu)t}\Delta_r$. For the fork, the Markov property makes $\Delta_a$ and $\Delta_b$ conditionally independent given the sequence at $u$, so $\mathbb{E}[D(a,b)]$ is the product of the two decay factors times $\mathbb{E}[\Delta_u^2] = \mathbb{E}[K_u]/4$, because $Z_u$ given $K_u$ is binomial with parameter $1/2$. The statistic uses only state counts, so it needs no homology assignment; applying it to matched blocks of length about $k^{\zeta}$ ($\zeta>1/2$) gives the estimator used for reconstruction.
 

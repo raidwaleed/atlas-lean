@@ -25,7 +25,7 @@ For each prior, $P_d$ is the total weight of the representations with $d$ specie
 
 [There are $(2s-3)!! = 1 \cdot 3 \cdots (2s-3)$ guide trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-rooted-binary-tree.md) on $s$ labelled populations. A representation keeps its guide tree even when another guide tree gives the same model.
 
-## Expansion
+## Proof sketch
 
 Every guide tree has exactly one representation with $U = \varnothing$ (one species), exactly one with $U$ equal to the root alone (two species), and exactly one with $U$ equal to all internal nodes ($s$ species). Under Prior 1 each of the three classes therefore receives total weight $(2s-3)!!$, which proves $P_1 = P_2 = P_s$. For $s = 4$ the 12 caterpillar guide trees generate 4 representations each and the 3 balanced trees generate 5 each, so the Prior 1 normalizing constant is $12 \cdot 4 + 3 \cdot 5 = 63$; under Prior 0 the fully resolved balanced tree has 2 labelled histories, giving $Z = 12 \cdot 4 + 3 \cdot 6 = 66$. Both priors put the same mass on the several representations of one biological model (for instance the one-species model appears once per guide tree), and both favour fewer species than a uniform prior over the 7, 41, 346 and 3797 distinct models for $s = 3, 4, 5, 6$, or than a uniform prior over the $5, 15, 52, 203$ delimitations (Bell numbers). Under the multispecies coalescent the posterior then weights each representation by its marginal likelihood, integrated over population sizes $\theta$, divergence times $\tau$ and the gene trees.
 

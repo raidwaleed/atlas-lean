@@ -6,7 +6,7 @@ $${}^{C}_{0}D^{\vartheta}_t \varphi(t) = \frac{1}{\Gamma(n - \vartheta)} \int_0^
 
 and, when $\vartheta = n$ is an integer, the ordinary derivative ${}^{C}_{0}D^{n}_t\varphi = \varphi^{(n)}$. For $0 < \vartheta < 1$ this reads ${}^{C}_{0}D^{\vartheta}_t \varphi(t) = \Gamma(1 - \vartheta)^{-1} \int_0^t (t - \tau)^{-\vartheta} \varphi'(\tau)\, d\tau$, a convolution of $\varphi'$ with a power-law memory kernel, and ${}^{C}_{0}D^{1}_t \varphi = \varphi'$.
 
-## Expansion
+## Remarks
 
 The power rule follows by substituting $\tau = t u$ and using the Beta integral; integer powers below $n$ vanish because their $n$-th derivative does. As $\vartheta \uparrow n$ the kernel $(t-\tau)^{n-\vartheta-1}/\Gamma(n-\vartheta)$ concentrates at $\tau = t$, so for $\varphi \in C^n$ the Caputo derivative tends to $\varphi^{(n)}(t)$, consistent with the integer case of the definition; the integral itself is not used at $\vartheta = n$, where $\Gamma(0)$ is undefined and the kernel is not integrable. Unlike the Riemann–Liouville derivative, the Caputo derivative needs only the integer-order initial values $\varphi^{(v)}(0)$, which is why it is used for compartmental models. An example is the SEIQR model ${}^{C}D^{\vartheta}_t S = \Lambda^{\vartheta} - \mu^{\vartheta} S - \beta^{\vartheta} S (E + I)$, ${}^{C}D^{\vartheta}_t E = \beta^{\vartheta} S (E + I) - (\pi^{\vartheta} + \mu^{\vartheta} + \gamma^{\vartheta}) E$, ${}^{C}D^{\vartheta}_t I = \pi^{\vartheta} E - (\sigma^{\vartheta} + \mu^{\vartheta}) I$, ${}^{C}D^{\vartheta}_t Q = \gamma^{\vartheta} E + \sigma^{\vartheta} I - (\theta^{\vartheta} + \mu^{\vartheta}) Q$, ${}^{C}D^{\vartheta}_t R = \theta^{\vartheta} Q - \mu^{\vartheta} R$.
 

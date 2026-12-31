@@ -18,7 +18,7 @@ $$ R_{ct} = R_0 - \tfrac12\,p\,p_{\mathrm{obs}}\,\frac{R_0(R_0+1)}{1 + T(\alpha+
 
 In both cases the effect of tracing depends on the delay only through $T(\alpha+\sigma)$, the mean delay divided by the mean infectious period. Since $1/(1+x) > e^{-x}$ for $x > 0$, when $p_{\mathrm{obs}} > 0$ a random (exponential) delay reduces $R$ more, to first order in $p$, than a fixed delay with the same mean: its effect decays polynomially in $T$ instead of exponentially.
 
-## Expansion
+## Proof sketch
 
 Tracing makes the removal hazard of an individual depend on the history of its infector and infectees. The probability $\kappa_i(a)$ of being infectious at age $a$ in generation $i$ satisfies exact delay-integral equations; expanding in $p$ around $\widehat\kappa$ separates the two routes. Backward tracing works through infectees diagnosed earlier, and forward tracing through the infector's diagnosis. With $\phi = \delta_T$ the convolutions are shifts, so the forward term is $\widehat\kappa(T)\int_0^\infty \beta\widehat\kappa(1-\widehat\kappa) = \tfrac12 R_0\widehat\kappa(T)$ and the backward term is $\tfrac12 R_0^2\widehat\kappa(T)$, which sum to the stated formula. For the exponential delay the same integrals equal $R_0/(2(1+T(\alpha+\sigma)))$ and $R_0^2/(2(1+T(\alpha+\sigma)))$, and $1/(1+x)$ is the $[0/1]$ Padé approximant of $e^{-x}$. The approximation is accurate for moderate $p$ (around $p \le 0.3$ in simulations of the stochastic process) and ignores depletion of susceptibles.
 

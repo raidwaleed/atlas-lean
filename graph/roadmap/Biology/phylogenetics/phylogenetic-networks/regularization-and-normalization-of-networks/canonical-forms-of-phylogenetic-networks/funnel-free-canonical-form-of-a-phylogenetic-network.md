@@ -15,7 +15,7 @@ A *funnel* is a node with indegree $> 0$ and outdegree $1$; a network is *canoni
 
 **Corollary 2.** A canonical network with the NELP property is the unique canonical NELP network displaying exactly the trees $\mathcal{T}(N)$; it is therefore reconstructible from its displayed trees.
 
-## Expansion
+## Proof sketch
 
 Both rules preserve $\mathcal{T}(N)$: a funnel has a single out-edge, so every displayed tree passing through it uses that out-edge, and suppressing the funnel only merges two consecutive edges whose lengths add; merged multi-edges offer exactly the union of the alternatives. Each rule strictly decreases the number of nodes or edges, so the reduction terminates in a funnel-free network, proving (i). Uniqueness in (ii) goes through *wishbones* and *cracks* (root-to-leaf paths and path pairs sharing prefixes or suffixes): two NELP networks are isomorphic iff they contain the same wishbones and cracks, and two indistinguishable funnel-free NELP networks contain the same ones; the reduction also preserves the NELP property. NELP fails generically when edge lengths are times, since two lineages from a split to a hybridization then have equal duration, so it is a mild condition for substitution-based lengths but not for time-calibrated networks. The result says that when several distinct networks fit the same tree-wise data, only their common canonical form can be identified.
 

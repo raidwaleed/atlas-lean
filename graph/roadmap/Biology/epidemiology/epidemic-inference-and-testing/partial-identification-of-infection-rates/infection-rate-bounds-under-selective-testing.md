@@ -16,7 +16,7 @@ $$(U_{d10}-L_{d10})\,P(R_d=0\mid T_d=1)P(T_d=1) + (U_{d0}-L_{d0})\,P(T_d=0).$$
 
 In particular, with no information on the untested ($U_{d0}-L_{d0}=1$) the width is at least $P(T_d = 0)$, however accurate the test; under random testing $P(C_d=1)=P(C_d=1\mid T_d=1)$, which lies in $[P(R_d=1\mid T_d=1)+L_{d10}P(R_d=0\mid T_d=1),\ P(R_d=1\mid T_d=1)+U_{d10}P(R_d=0\mid T_d=1)]$.
 
-## Expansion
+## Proof sketch
 
 By the law of total probability, $P(C_d=1) = P(C_d=1\mid R_d=1)P(R_d=1) + P(C_d=1, R_d=0)$, and since $R_d = 0$ splits into $T_d=0$ and $\{T_d=1, R_d=0\}$,
 

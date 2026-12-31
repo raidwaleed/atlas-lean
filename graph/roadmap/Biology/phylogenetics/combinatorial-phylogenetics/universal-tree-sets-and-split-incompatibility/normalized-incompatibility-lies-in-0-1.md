@@ -4,7 +4,7 @@
 
 **Proposition.** The normalized incompatibility of $S$ lies in $(0, 1]$.
 
-## Expansion
+## Proof sketch
 
 It is positive because $k(S) \ge 1$, and at most $1$ because a universal tree set displays every split of $X$, in particular those of $S$. It compares the incompatibility of split networks built on different numbers of taxa.
 

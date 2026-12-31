@@ -10,7 +10,7 @@ $$\psi(\pi, m) - \mathbb{E}(Y) = \mathbb{E}\Bigl[\frac{\bigl(\pi_0(X) - \pi(X)\b
 
 so $\psi(\pi, m) = \mathbb{E}(Y)$ whenever $\pi = \pi_0$ or $m = m_0$. The lower bound on the working $\pi$ makes every expectation here finite. This is a population identity. Consequently the estimator $\hat\mu_{\mathrm{DR}} = n^{-1} \sum_{i=1}^{n} \bigl[R_i Y_i / \hat\pi(X_i) - (R_i - \hat\pi(X_i)) \hat m(X_i) / \hat\pi(X_i)\bigr]$, with $\hat\pi$ and $\hat m$ fitted from parametric models, is consistent for $\mathbb{E}(Y)$ if at least one of the two models is correctly specified, provided the observations are independent and identically distributed, the fitted parameters converge in probability to a limiting parameter whose models $(\pi^*, m^*)$ satisfy $\pi^* = \pi_0$ or $m^* = m_0$, $\hat\pi$ is bounded below by a positive constant, $\psi$ evaluated at the working models is continuous in the parameter at that limit, and the working scores satisfy a uniform law of large numbers over the parameter space. The same construction applied to each treatment arm, with $R$ the treatment indicator and $Y$ the potential outcome, gives a doubly robust estimator of an average causal effect under no unmeasured confounding.
 
-## Expansion
+## Proof sketch
 
 Write $\frac{RY}{\pi} - \frac{R - \pi}{\pi} m = Y + \frac{(R - \pi)(Y - m)}{\pi}$, using $RY = R \cdot Y$. Conditioning on $X$ and using $R \perp Y \mid X$, $\mathbb{E}\{(R - \pi)(Y - m) \mid X\} = (\pi_0 - \pi)(m_0 - m)$, which gives the product-of-errors identity. Either factor vanishing removes the bias, which is the defining property of double robustness.
 

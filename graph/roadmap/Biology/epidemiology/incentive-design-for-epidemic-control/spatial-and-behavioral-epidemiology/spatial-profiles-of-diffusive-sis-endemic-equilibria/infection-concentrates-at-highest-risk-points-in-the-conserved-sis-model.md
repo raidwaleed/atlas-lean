@@ -21,7 +21,7 @@ and the constant $\hat a > 0$ is determined by the integral constraint.
 
 Thus, when infected individuals barely move, the susceptible density flattens to the minimum risk value, and in the two cases above all of the infection mass $N - L k_{\min}$ sits on the highest-risk set.
 
-## Expansion
+## Proof sketch
 
 Adding the steady-state equations gives $(d_S S + d_I I)_{xx} = 0$ with Neumann data, so $d_S S + d_I I$ is a constant. Wherever $I$ stays of order one this forces $S$ to a constant; the $I$ equation $-d_I I_{xx} = \beta(S - k) I$ with $d_I \to 0$ then rules out positive mass where $S > k$, and a sub/super-solution comparison shows $S$ cannot stay above $k_{\min}$. Mass conservation gives the total infected mass $N - L k_{\min}$, which concentrates where $k = k_{\min}$. On an interval of highest risk, writing $S = (C - d_I I)/d_S$ and dividing the $I$ equation by $d_I$ gives the logistic limit problem.
 
