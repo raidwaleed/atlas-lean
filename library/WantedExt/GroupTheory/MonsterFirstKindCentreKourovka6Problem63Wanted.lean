@@ -18,7 +18,7 @@ of whose proper subgroups are finite.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.MonsterTorsionFreeCentralExtensionKourovka14Problem104Wanted
+public import MathlibExt.GroupTheory.MonsterFirstKind
 
 @[expose] public section
 
