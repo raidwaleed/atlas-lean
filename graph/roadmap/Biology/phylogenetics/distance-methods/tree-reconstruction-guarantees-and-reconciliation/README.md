@@ -10,6 +10,8 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [One quartet per internal edge with consistent representatives determines a binary tree](consistent-edge-quartets-determine-a-binary-tree.md)
 - [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
 - [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
+- [Edge sides of uniform binary trees with only distant leaves](edges-of-uniform-binary-trees-with-distant-leaves-on-one-side.md)
+- [The nearest leaf to the root of a growing Yule–Harding tree](the-nearest-leaf-to-the-root-of-a-yule-harding-tree.md)
 - [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
 - [The number of sites for trees of small depth](number-of-sites-for-trees-of-small-depth.md)
 - [Almost all binary trees are reconstructed from polylogarithmically many sites](almost-all-binary-trees-from-polylogarithmically-many-sites.md)
