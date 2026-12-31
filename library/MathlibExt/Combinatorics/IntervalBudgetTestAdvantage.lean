@@ -59,57 +59,23 @@ private theorem spec (xs : List ℝ) (prev : Bool) (k : ℕ) :
   induction xs generalizing prev k with
   | nil => exact ⟨by intro bs h _; simp_all [evaluate,opt],[],by simp [evaluate,opt]⟩
   | cons x xs ih =>
-    have bound (bs : List Bool) (len : bs.length=(x::xs).length)
-        (ok : (evaluate prev (x::xs) bs).1 ≤ k) :
-        (evaluate prev (x::xs) bs).2 ≤ opt prev k (x::xs) := by
-      cases bs with
-      | nil => simp at len
-      | cons b bs =>
-        have l : bs.length=xs.length := by simpa using len
-        cases b with
-        | false =>
-          have t : (evaluate false xs bs).1 ≤ k := by simpa [evaluate] using ok
-          have h := (ih false k).1 bs l t
-          cases prev with
-          | false =>
-            cases k with
-            | zero => simpa [evaluate,opt] using h
-            | succ k => simpa only [evaluate,opt,Bool.false_eq_true,ite_false,zero_add] using
-                (le_max_of_le_left h : _ ≤ max (opt false (k+1) xs) (x+opt true k xs))
-          | true => simpa only [evaluate,opt,Bool.false_eq_true,ite_false,zero_add] using
-              (le_max_of_le_left h : _ ≤ max (opt false k xs) (x+opt true k xs))
-        | true =>
-          cases prev with
-          | true =>
-            have t : (evaluate true xs bs).1 ≤ k := by simpa [evaluate] using ok
-            exact le_max_of_le_right (add_le_add le_rfl ((ih true k).1 bs l t))
-          | false =>
-            cases k with
-            | zero => simp [evaluate] at ok
-            | succ k =>
-              have t : (evaluate true xs bs).1 ≤ k := by simp [evaluate] at ok; omega
-              exact le_max_of_le_right (add_le_add le_rfl ((ih true k).1 bs l t))
-    refine ⟨bound,?_⟩
-    obtain ⟨skipMask,l₀,b₀,s₀⟩ := (ih false k).2
-    have skipOK : (evaluate prev (x::xs) (false::skipMask)).1 ≤ k := by simp [evaluate,b₀]
-    have skipScore : (evaluate prev (x::xs) (false::skipMask)).2=opt false k xs := by
-      simp [evaluate,s₀]
-    by_cases can : prev=true ∨ 0<k
-    · let rest := if prev then k else k-1; obtain ⟨takeMask,l₁,b₁,s₁⟩ := (ih true rest).2
-      have takeOK : (evaluate prev (x::xs) (true::takeMask)).1 ≤ k := by
-        cases prev <;> simp_all [evaluate,rest]; omega
-      have takeScore : (evaluate prev (x::xs) (true::takeMask)).2=x+opt true rest xs := by
-        simp [evaluate,s₁]
-      have eq : opt prev k (x::xs)=max (opt false k xs) (x+opt true rest xs) := by
-        cases prev <;> cases k <;> simp_all [opt,rest]
-      rcases le_total (opt false k xs) (x+opt true rest xs) with h|h
-      · exact ⟨true::takeMask,by simp [l₁],takeOK,
-          takeScore.trans ((max_eq_right h).symm.trans eq.symm)⟩
-      · exact ⟨false::skipMask,by simp [l₀],skipOK,
-          skipScore.trans ((max_eq_left h).symm.trans eq.symm)⟩
-    · have h : prev=false := by cases prev <;> simp_all
-      have z : k=0 := by omega
-      exact ⟨false::skipMask,by simp [l₀],skipOK,by simpa [h,z,opt] using skipScore⟩
+    constructor
+    · rintro (_ | ⟨_ | _, bs⟩) len ok
+      · simp at len
+      all_goals
+        have := fun p j ↦ (ih p j).1 bs
+        cases prev <;> cases k <;> grind [evaluate, opt]
+    · choose mask len cost score using fun p j ↦ (ih p j).2
+      have skip : ∃ bs, bs.length = (x :: xs).length ∧ (evaluate prev (x :: xs) bs).1 ≤ k ∧
+          (evaluate prev (x :: xs) bs).2 = opt false k xs :=
+        ⟨false :: mask false k, by simp [evaluate, len, cost, score]⟩
+      cases prev <;> cases k <;> simp only [opt]
+      · exact skip
+      all_goals
+        rcases max_choice (opt false _ xs) (x + opt true _ xs) with h | h <;> rw [h]
+        · exact skip
+        · exact ⟨true :: mask true _, by simp [len], by grind [evaluate],
+            congrArg (x + ·) (score true _)⟩
 
 /-- **The signed and absolute optima at an interval budget are attained.** On a finite list of
 real discrepancies the recursion gives exactly the largest signed score of a mask with
