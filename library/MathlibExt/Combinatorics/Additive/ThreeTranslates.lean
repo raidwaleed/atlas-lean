@@ -542,6 +542,17 @@ private lemma card_translate_inter {G : Type*} [AddCommGroup G] [DecidableEq G]
   · intro x hx
     simp
 
+/-- For finite sets `S` and `T` and a map `f` into a type with decidable equality, if each
+`y ∈ T` has at least `w` preimages in `S` for a real bound `w`, then `|T| * w ≤ |S|`. -/
+private lemma card_mul_le_of_fiber_bound {α β : Type*} [dec : DecidableEq β]
+    (S : Finset α) (T : Finset β) (f : α → β) {w : ℝ}
+    (h : ∀ y ∈ T, w ≤ ((S.filter fun x => f x = y).card : ℝ)) :
+    (T.card : ℝ) * w ≤ S.card := by
+  rw [← nsmul_eq_mul]
+  refine (T.card_nsmul_le_sum (fun y => ((S.filter fun x => f x = y).card : ℝ)) w h).trans ?_
+  exact_mod_cast (Finset.sum_card_fiberwise_eq_card_filter S T f).trans_le
+    (Finset.card_filter_le _ _)
+
 private lemma two_path_bound {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A B C : Finset G) (w : ℝ)
     (h : ∀ b ∈ B, ∀ b' ∈ B,
@@ -561,18 +572,7 @@ private lemma two_path_bound {G : Type*} [AddCommGroup G] [DecidableEq G]
       · intro a ha a' ha' hh
         exact add_right_cancel (Prod.mk.inj hh).1
     exact (h b hb b' hb').trans (by exact_mod_cast hi)
-  calc
-    (B - B).card * w = ∑ z ∈ B - B, w := by simp
-    _ ≤ ∑ z ∈ B - B, (((C ×ˢ C).filter fun xy => xy.1 - xy.2 = z).card : ℝ) :=
-      Finset.sum_le_sum hl
-    _ ≤ (C.card : ℝ) ^ 2 := by
-      have he := Finset.sum_card_fiberwise_eq_card_filter (C ×ˢ C) (B - B)
-        (fun xy => xy.1 - xy.2)
-      have hh := Finset.card_filter_le (C ×ˢ C) (fun xy => xy.1 - xy.2 ∈ B - B)
-      rw [← he] at hh
-      simpa [sq] using (show (∑ z ∈ B - B,
-          (((C ×ˢ C).filter fun xy => xy.1 - xy.2 = z).card : ℝ)) ≤
-          ((C ×ˢ C).card : ℝ) from by exact_mod_cast hh)
+  simpa [sq] using card_mul_le_of_fiber_bound (C ×ˢ C) (B - B) (fun xy => xy.1 - xy.2) hl
 
 private lemma common_neighbors {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A C : Finset G) (b b' : G) (δ : ℝ)
@@ -596,51 +596,20 @@ private lemma pair_union_difference {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A : Finset G) (b b' : G) :
     (A + ({b, b'} : Finset G)).card +
       ((A ×ˢ A).filter fun uv => uv.1 - uv.2 = b' - b).card = 2 * A.card := by
-  have hu : A + ({b, b'} : Finset G) = (A + ({b} : Finset G)) ∪ (A + ({b'} : Finset G)) := by
-    rw [← Finset.add_union]
-    congr 1
-  have hi : ((A + ({b} : Finset G)) ∩ (A + ({b'} : Finset G))).card =
-      ((A ×ˢ A).filter fun uv => uv.1 - uv.2 = b' - b).card := by
-    apply Finset.card_nbij'
-      (s := (A + ({b} : Finset G)) ∩ (A + ({b'} : Finset G)))
-      (t := (A ×ˢ A).filter fun uv => uv.1 - uv.2 = b' - b)
-      (fun z : G => (z - b, z - b')) (fun uv : G × G => uv.1 + b)
-    · intro z hz
-      have hz := Finset.mem_inter.mp (Finset.mem_coe.mp hz)
-      have h1 : z - b ∈ A := by
-        obtain ⟨a, ha, v, hv, rfl⟩ := Finset.mem_add.mp hz.1
-        obtain rfl := Finset.mem_singleton.mp hv
-        simpa using ha
-      have h2 : z - b' ∈ A := by
-        obtain ⟨a, ha, v, hv, rfl⟩ := Finset.mem_add.mp hz.2
-        obtain rfl := Finset.mem_singleton.mp hv
-        simpa using ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨h1, h2⟩, by dsimp; abel⟩
-    · intro uv huv
-      have hh := Finset.mem_filter.mp (Finset.mem_coe.mp huv)
-      have hu := (Finset.mem_product.mp hh.1).1
-      have hv := (Finset.mem_product.mp hh.1).2
-      have he : uv.1 + b = uv.2 + b' := by
-        have := hh.2
-        exact (sub_eq_sub_iff_add_eq_add.mp this).trans (add_comm _ _)
-      apply Finset.mem_inter.mpr
-      constructor
-      · exact Finset.add_mem_add hu (Finset.mem_singleton_self _)
-      · dsimp
-        rw [he]
-        exact Finset.add_mem_add hv (Finset.mem_singleton_self _)
-    · intro z hz
-      simp
-    · intro uv huv
-      have hh := (Finset.mem_filter.mp (Finset.mem_coe.mp huv)).2
-      apply Prod.ext
-      · simp
-      · dsimp
-        apply sub_eq_iff_eq_add.mpr
-        exact (sub_eq_sub_iff_add_eq_add.mp hh).trans (add_comm _ _)
-  rw [hu, ← hi, Finset.card_union_add_card_inter, Finset.card_add_singleton,
-    Finset.card_add_singleton]
-  omega
+  have h := Finset.card_union_add_card_inter (A + {b}) (A + {b'})
+  rw [← Finset.add_union, Finset.singleton_union, card_translate_inter,
+    Finset.card_add_singleton, Finset.card_add_singleton, ← two_mul] at h
+  rw [← h]
+  congr 1
+  apply Finset.card_bij (fun uv _ => uv.1) <;>
+    simp only [mem_filter, mem_product, mem_add, mem_singleton, exists_eq_left,
+      sub_eq_sub_iff_add_eq_add, add_comm b']
+  · rintro ⟨u, v⟩ ⟨⟨hu, hv⟩, he⟩
+    exact ⟨hu, v, hv, he.symm⟩
+  · rintro ⟨u, v⟩ ⟨_, he⟩ ⟨u', v'⟩ ⟨_, he'⟩ rfl
+    exact Prod.ext rfl (add_right_cancel (he.symm.trans he'))
+  · rintro u ⟨hu, v, hv, he⟩
+    exact ⟨(u, v), ⟨⟨hu, hv⟩, he.symm⟩, rfl⟩
 
 private lemma no_three_implies_difference {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A B : Finset G) (hA : A.Nonempty)
@@ -660,16 +629,7 @@ private lemma no_three_implies_difference {G : Type*} [AddCommGroup G] [Decidabl
         exact_mod_cast hh
       linarith [hpair b hb b' hb']
     have hs : ((B - B).card : ℝ) * (A.card / 4) ≤ (A.card : ℝ) ^ 2 := by
-      calc
-        _ = ∑ z ∈ B - B, (A.card : ℝ) / 4 := by simp
-        _ ≤ ∑ z ∈ B - B, (((A ×ˢ A).filter fun uv => uv.1 - uv.2 = z).card : ℝ) :=
-          Finset.sum_le_sum hf
-        _ ≤ (A.card : ℝ) ^ 2 := by
-          have hh := Finset.card_filter_le (A ×ˢ A) (fun uv => uv.1 - uv.2 ∈ B - B)
-          rw [← Finset.sum_card_fiberwise_eq_card_filter] at hh
-          have hh' : (∑ z ∈ B - B, (((A ×ˢ A).filter fun uv => uv.1 - uv.2 = z).card : ℝ)) ≤
-              (A.card : ℝ) ^ 2 := by exact_mod_cast (by simpa [sq] using hh)
-          exact hh'
+      simpa [sq] using card_mul_le_of_fiber_bound (A ×ˢ A) (B - B) (fun uv => uv.1 - uv.2) hf
     have hh : ((B - B).card : ℝ) ≤ 4 * A.card := by nlinarith
     have hh' : (B - B).card ≤ 4 * A.card := by exact_mod_cast hh
     omega
@@ -724,16 +684,7 @@ private lemma popular_sum_bound {G : Type*} [AddCommGroup G] [DecidableEq G]
       · intro b' hb' b'' hb'' hbb
         exact add_left_cancel (Prod.mk.inj hbb).1
     exact (h a ha).trans (by exact_mod_cast hh)
-  calc
-    _ = ∑ z ∈ A + B, w := by simp
-    _ ≤ ∑ z ∈ A + B, (((C ×ˢ (B - B)).filter fun uv => uv.1 + uv.2 = z).card : ℝ) :=
-      Finset.sum_le_sum hl
-    _ ≤ (C.card : ℝ) * (B - B).card := by
-      have hh := Finset.card_filter_le (C ×ˢ (B - B)) (fun uv => uv.1 + uv.2 ∈ A + B)
-      rw [← Finset.sum_card_fiberwise_eq_card_filter] at hh
-      have hh' : (∑ z ∈ A + B, (((C ×ˢ (B - B)).filter fun uv => uv.1 + uv.2 = z).card : ℝ)) ≤
-          (C.card : ℝ) * (B - B).card := by exact_mod_cast (by simpa using hh)
-      exact hh'
+  simpa using card_mul_le_of_fiber_bound (C ×ˢ (B - B)) (A + B) (fun uv => uv.1 + uv.2) hl
 
 private def Separated {G : Type*} [AddCommGroup G]
     (B : Finset G) (x : G) (s : ℕ) : Prop :=
@@ -816,6 +767,28 @@ private lemma block_has_boundary {G : Type*} [AddCommGroup G] [DecidableEq G]
   rw [he]
   exact hi.2
 
+/-- In an additive commutative group with decidable equality, let `S ⊆ T` be finite, with `T`
+separated for step `x` and length `s`. If each backward block based in `S` meets a finite set
+`E` in at least `w` points for a real bound `w`, then `|S| * w ≤ |E|`. -/
+private lemma Separated.card_mul_le_of_block_inter {G : Type*} [grp : AddCommGroup G]
+    [dec : DecidableEq G] {T S : Finset G} {x : G} {s : ℕ} (hsep : Separated T x s)
+    (hS : S ⊆ T) (E : Finset G) (w : ℝ)
+    (h : ∀ t ∈ S, w ≤ ((backwardBlock x s t ∩ E).card : ℝ)) :
+    (S.card : ℝ) * w ≤ E.card := by
+  rw [← nsmul_eq_mul, ← nsmul_one E.card]
+  apply Finset.card_nsmul_le_card_nsmul (fun t u => u ∈ backwardBlock x s t)
+  · intro t ht
+    rw [Finset.bipartiteAbove, Finset.filter_mem_eq_inter, Finset.inter_comm]
+    exact h t ht
+  · intro u _
+    rw [Nat.cast_le_one]
+    apply Finset.card_le_one.mpr
+    intro t ht t' ht'
+    obtain ⟨ht, hu⟩ := mem_filter.mp ht
+    obtain ⟨ht', hu'⟩ := mem_filter.mp ht'
+    by_contra hne
+    exact (hsep.blocks_disjoint (hS ht) (hS ht') hne).notMem_of_mem_left_finset hu hu'
+
 private lemma boundary_packing {G : Type*} [AddCommGroup G] [DecidableEq G]
     (U T E : Finset G) (x : G) (s : ℕ) (hsep : Separated T x s)
     (w : ℝ) (hw : 0 ≤ w)
@@ -823,49 +796,17 @@ private lemma boundary_packing {G : Type*} [AddCommGroup G] [DecidableEq G]
       w ≤ ((backwardBlock x s t ∩ E).card : ℝ)) :
     ((T ∩ U).card : ℝ) * w ≤ (boundary U x).card * w + E.card := by
   classical
-  let D := T ∩ U
-  let J := D.filter fun t => backwardBlock x s t ⊆ U
-  let H := D \ J
-  have hjsub : J ⊆ D := Finset.filter_subset _ _
-  have hb : H.card ≤ (boundary U x).card := by
-    apply Finset.card_le_card_of_forall_subsingleton (r := fun t u => u ∈ backwardBlock x s t)
-    · intro t ht
-      have htd := (Finset.mem_sdiff.mp ht).1
-      have hn : ¬backwardBlock x s t ⊆ U := by
-        intro hh
-        exact (Finset.mem_sdiff.mp ht).2 (Finset.mem_filter.mpr ⟨htd, hh⟩)
-      obtain ⟨u, hu⟩ := block_has_boundary U x s (Finset.mem_inter.mp htd).2 hn
-      exact ⟨u, (Finset.mem_inter.mp hu).2, (Finset.mem_inter.mp hu).1⟩
-    · intro u hu t ht t' ht'
-      have htT : t ∈ T := (Finset.mem_inter.mp (Finset.mem_sdiff.mp ht.1).1).1
-      have ht'T : t' ∈ T := (Finset.mem_inter.mp (Finset.mem_sdiff.mp ht'.1).1).1
-      by_contra hne
-      exact Finset.disjoint_left.mp (hsep.blocks_disjoint htT ht'T hne) ht.2 ht'.2
-  have hj : (J.card : ℝ) * w ≤ E.card := by
-    have hh := Finset.card_nsmul_le_card_nsmul
-      (s := J) (t := E) (r := fun t u => u ∈ backwardBlock x s t) (m := w) (n := (1 : ℝ))
-      (fun t ht => ?_) (fun u hu => ?_)
-    · simpa [nsmul_eq_mul] using hh
-    · have htf := Finset.mem_filter.mp ht
-      have he : E.bipartiteAbove (fun t u => u ∈ backwardBlock x s t) t = backwardBlock x s t ∩ E := by
-        ext u
-        simp [and_comm]
-      rw [he]
-      exact hfull t htf.1 htf.2
-    · rw [Nat.cast_le_one]
-      apply Finset.card_le_one.mpr
-      intro t ht t' ht'
-      have htT := (Finset.mem_inter.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1).1
-      have ht'T := (Finset.mem_inter.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ht').1).1).1
-      by_contra hne
-      exact Finset.disjoint_left.mp (hsep.blocks_disjoint htT ht'T hne)
-        (Finset.mem_filter.mp ht).2 (Finset.mem_filter.mp ht').2
-  have he : H.card + J.card = D.card := Finset.card_sdiff_add_card_eq_card hjsub
-  have he' : (H.card : ℝ) + J.card = D.card := by exact_mod_cast he
-  have hb' : (H.card : ℝ) ≤ (boundary U x).card := by exact_mod_cast hb
-  have hh := mul_le_mul_of_nonneg_right hb' hw
-  change (D.card : ℝ) * w ≤ _
-  nlinarith
+  let full (t : G) := backwardBlock x s t ⊆ U
+  have hsub : T ∩ U ⊆ T := Finset.inter_subset_left
+  have hj := hsep.card_mul_le_of_block_inter ((filter_subset full _).trans hsub) E w
+    (fun t ht => hfull t (mem_filter.mp ht).1 (mem_filter.mp ht).2)
+  have hb := hsep.card_mul_le_of_block_inter ((filter_subset (fun t => ¬full t) _).trans hsub)
+    (boundary U x) 1 (fun t ht => by
+      obtain ⟨ht, hn⟩ := mem_filter.mp ht
+      exact_mod_cast (block_has_boundary U x s (mem_inter.mp ht).2 hn).card_pos)
+  rw [mul_one] at hb
+  rw [← Finset.card_filter_add_card_filter_not full, Nat.cast_add, add_mul, add_comm]
+  exact add_le_add (mul_le_mul_of_nonneg_right hb hw) hj
 
 private lemma boundary_union_le {G : Type*} [AddCommGroup G] [DecidableEq G]
     (U V : Finset G) (x : G) :
@@ -979,6 +920,15 @@ private lemma sparse_union_block_bound {G : Type*} [AddCommGroup G] [DecidableEq
   have hh := Nat.mul_le_mul_right B.card hu
   nlinarith
 
+/-- With decidable equality and right-cancellative addition, the union of a finite set `A`
+and its translate by any `b` has at most twice as many elements as `A`. -/
+private lemma card_union_translate_le {G : Type*} [add : Add G] [cancel : IsRightCancelAdd G]
+    [dec : DecidableEq G] (A : Finset G) (b : G) :
+    ((A ∪ (A + ({b} : Finset G))).card : ℝ) ≤ 2 * A.card := by
+  have h := Finset.card_union_add_card_inter A (A + {b})
+  rw [Finset.card_add_singleton, ← two_mul] at h
+  exact_mod_cast Nat.le.intro h
+
 private lemma packing_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A V T B : Finset G) (x : G) (s : ℕ) (hs : 0 < s)
     (hVA : V ⊆ A) (hsep : Separated B x s) (hB : B.Nonempty)
@@ -992,17 +942,7 @@ private lemma packing_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
   let E := (A \ V) ∪ ((A \ V) + ({x} : Finset G))
   have hcov : U ⊆ W ∪ E := by
     dsimp [U, W, E]
-    intro a ha
-    rcases Finset.mem_union.mp ha with ha | ha
-    · by_cases hv : a ∈ V
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _ hv)
-      · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨ha, hv⟩))
-    · obtain ⟨v, hv, u, hu, he⟩ := Finset.mem_add.mp ha
-      by_cases hvV : v ∈ V
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_add.mpr ⟨v, hvV, u, hu, he⟩))
-      · exact Finset.mem_union_right _ (Finset.mem_union_right _
-          (Finset.mem_add.mpr ⟨v, Finset.mem_sdiff.mpr ⟨hv, hvV⟩, u, hu, he⟩))
+    rw [Finset.union_union_union_comm, ← Finset.union_add, Finset.union_sdiff_of_subset hVA]
   have hb : (0 : ℝ) < B.card := by exact_mod_cast hB.card_pos
   have hshort (a : G) : ((W ∩ backwardBlock x s a).card : ℝ) ≤ 2 * L := by
     have hh := sparse_union_block_bound V B x s hsep a
@@ -1014,10 +954,7 @@ private lemma packing_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
   have hfull (t : G) (ht : t ∈ T ∩ U) (hh : backwardBlock x s t ⊆ U) :
       (s : ℝ) / 2 ≤ ((backwardBlock x s t ∩ E).card : ℝ) := by
     have hsub : backwardBlock x s t ⊆ (backwardBlock x s t ∩ W) ∪ (backwardBlock x s t ∩ E) := by
-      intro a ha
-      rcases Finset.mem_union.mp (hcov (hh ha)) with hw | he
-      · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨ha, hw⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨ha, he⟩)
+      rw [← Finset.inter_union_distrib_left, Finset.inter_eq_left.mpr (hh.trans hcov)]
     have hh := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
     rw [hT.block_card hTT t] at hh
     have hh' : (s : ℝ) ≤ (backwardBlock x s t ∩ W).card + (backwardBlock x s t ∩ E).card :=
@@ -1027,23 +964,14 @@ private lemma packing_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
     linarith
   have hh := boundary_packing U T E x s hT ((s : ℝ) / 2) (by positivity) hfull
   have hecard : (E.card : ℝ) ≤ 2 * (A.card - V.card) := by
-    have hh := Finset.card_union_le (A \ V) ((A \ V) + ({x} : Finset G))
-    rw [Finset.card_add_singleton, Finset.card_sdiff_of_subset hVA] at hh
-    have hh' : (E.card : ℝ) ≤ 2 * (↑(A.card - V.card) : ℝ) := by
-      dsimp [E]
-      exact_mod_cast (by omega : ((A \ V) ∪ ((A \ V) + ({x} : Finset G))).card ≤ 2 * (A.card - V.card))
-    rwa [Nat.cast_sub (Finset.card_le_card hVA)] at hh'
+    have he := card_union_translate_le (A \ V) x
+    rwa [Finset.card_sdiff_of_subset hVA, Nat.cast_sub (Finset.card_le_card hVA)] at he
   have hbcard : ((boundary U x).card : ℝ) ≤ (boundary A x).card := by
     exact_mod_cast boundary_two_shifts A x
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hbd := mul_le_mul_of_nonneg_right hbcard (show (0 : ℝ) ≤ s / 2 by positivity)
-  have hmain : ((T ∩ U).card : ℝ) * s ≤ (boundary A x).card * s + 4 * (A.card - V.card) := by
-    linarith
-  have heq : ((boundary A x).card + 4 * (A.card - V.card) / (s : ℝ)) * s =
-      (boundary A x).card * s + 4 * (A.card - V.card) := by field_simp
-  apply (mul_le_mul_iff_left₀ hs0).mp
-  rw [heq]
-  exact hmain
+  rw [← sub_le_iff_le_add', le_div_iff₀ hs0]
+  linarith
 
 private lemma coarse_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A T : Finset G) (x b : G) (s : ℕ) (hs : 0 < s)
@@ -1057,23 +985,13 @@ private lemma coarse_overlap {G : Type*} [AddCommGroup G] [DecidableEq G]
   have hh := boundary_packing U T U x s hT s (Nat.cast_nonneg _) hfull
   have hb : ((boundary U x).card : ℝ) ≤ 2 * (boundary A x).card := by
     have hi := boundary_union_le A (A + ({b} : Finset G)) x
-    rw [boundary_translate, Finset.card_add_singleton] at hi
-    dsimp [U]
-    exact_mod_cast (by omega : (boundary (A ∪ (A + ({b} : Finset G))) x).card ≤ 2 * (boundary A x).card)
-  have hu : (U.card : ℝ) ≤ 2 * A.card := by
-    have hi := Finset.card_union_le A (A + ({b} : Finset G))
-    rw [Finset.card_add_singleton] at hi
-    dsimp [U]
-    exact_mod_cast (by omega : (A ∪ (A + ({b} : Finset G))).card ≤ 2 * A.card)
+    rw [boundary_translate, Finset.card_add_singleton, ← two_mul] at hi
+    exact_mod_cast hi
+  have hu : (U.card : ℝ) ≤ 2 * A.card := card_union_translate_le A b
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hb' := mul_le_mul_of_nonneg_right hb hs0.le
-  have hmain : ((T ∩ U).card : ℝ) * s ≤ 2 * (boundary A x).card * s + 2 * A.card := by
-    linarith
-  apply (mul_le_mul_iff_left₀ hs0).mp
-  have heq : (2 * (boundary A x).card + 2 * A.card / (s : ℝ)) * s =
-      2 * (boundary A x).card * s + 2 * A.card := by field_simp
-  rw [heq]
-  exact hmain
+  rw [← sub_le_iff_le_add', le_div_iff₀ hs0]
+  linarith
 
 private lemma separated_of_lifts {p : ℕ} [Fact p.Prime] (B : Finset (ZMod p))
     (t x : ZMod p) (ht : t ≠ 0) (s : ℕ) (m : ℤ) (hm : 0 < m)
@@ -1285,7 +1203,7 @@ private lemma union_three_zero {G : Type*} [AddCommGroup G] [DecidableEq G]
   simp
 
 private lemma core_bound {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (A B : Finset G) (hA : A.Nonempty) (hAB : A.card = B.card)
+    (A B : Finset G) (hA : A.Nonempty)
     (hD : (B - B).card ≤ 8 * A.card) (x : G) :
     let U := A ∪ (A + ({x} : Finset G))
     let V := A.filter fun a => (A.card : ℝ) / 100 ≤ ((B.filter fun b => a + b ∈ U).card : ℝ)
@@ -1295,11 +1213,7 @@ private lemma core_bound {G : Type*} [AddCommGroup G] [DecidableEq G]
   have hh := popular_sum_bound V B U ((A.card : ℝ) / 100)
     (fun a ha => (Finset.mem_filter.mp ha).2)
   have hn : (0 : ℝ) < A.card := by exact_mod_cast hA.card_pos
-  have hU : (U.card : ℝ) ≤ 2 * A.card := by
-    have hi := Finset.card_union_le A (A + ({x} : Finset G))
-    rw [Finset.card_add_singleton] at hi
-    dsimp [U]
-    exact_mod_cast (by omega : (A ∪ (A + ({x} : Finset G))).card ≤ 2 * A.card)
+  have hU : (U.card : ℝ) ≤ 2 * A.card := card_union_translate_le A x
   have hD' : ((B - B).card : ℝ) ≤ 8 * A.card := by exact_mod_cast hD
   have hposU : (0 : ℝ) ≤ U.card := Nat.cast_nonneg _
   have hposD : (0 : ℝ) ≤ (B - B).card := Nat.cast_nonneg _
@@ -1373,7 +1287,7 @@ private lemma separated_forces_three {G : Type*} [AddCommGroup G] [DecidableEq G
   by_cases hlarge : (3 / 100 : ℝ) * (N - 1) ≤ r
   · let V := A.filter fun a => N / 100 ≤ ((B.filter fun b => a + b ∈ U).card : ℝ)
     have hVA : V ⊆ A := Finset.filter_subset _ _
-    have hVbound : (V + B).card ≤ 1600 * A.card := core_bound A B hA hAB hD x
+    have hVbound : (V + B).card ≤ 1600 * A.card := core_bound A B hA hD x
     have hL : ((V + B.erase x).card : ℝ) ≤ 3200 * (B.erase x).card := by
       have hi : (V + B.erase x).card ≤ 1600 * A.card :=
         (Finset.card_le_card (Finset.add_subset_add_left (Finset.erase_subset _ _))).trans hVbound
