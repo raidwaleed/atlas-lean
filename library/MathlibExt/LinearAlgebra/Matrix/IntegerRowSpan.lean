@@ -36,7 +36,7 @@ namespace Matrix
 
 /-- If `n` rows of a matrix with a possibly infinite set of columns are linearly independent, then
 some `n` of its columns give a square matrix with nonzero determinant. -/
-private theorem exists_det_ne_zero {F L : Type*} [Field F] {n : ℕ} {u : Fin n → L → F}
+theorem exists_det_ne_zero {F L : Type*} [Field F] {n : ℕ} {u : Fin n → L → F}
     (hu : LinearIndependent F u) :
     ∃ l : Fin n → L, (of fun i j ↦ u i (l j)).det ≠ 0 := by
   let col : L → Fin n → F := fun l i ↦ u i l

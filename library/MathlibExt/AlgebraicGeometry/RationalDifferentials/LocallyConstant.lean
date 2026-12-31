@@ -679,10 +679,11 @@ theorem mem_chartOpen_of_inv_mem {l j : Fin (n + 1)} {x : X} (hx : x ∈ chartOp
 end Integral
 
 /-- The projective spectrum of the polynomial ring in no variables is empty. -/
-theorem isEmpty_proj_zero : IsEmpty (Proj (MvPolynomial.homogeneousSubmodule (Fin 0) k)) := by
+public theorem isEmpty_proj_zero {R : Type u} [CommRing R] :
+    IsEmpty (Proj (MvPolynomial.homogeneousSubmodule (Fin 0) R)) := by
   refine ⟨fun y ↦ y.not_irrelevant_le fun p hp ↦ ?_⟩
   have h := (HomogeneousIdeal.mem_irrelevant_iff _ p).mp hp
-  have h0 : p ∈ MvPolynomial.homogeneousSubmodule (Fin 0) k 0 := by
+  have h0 : p ∈ MvPolynomial.homogeneousSubmodule (Fin 0) R 0 := by
     rw [MvPolynomial.eq_C_of_isEmpty p]
     exact MvPolynomial.isHomogeneous_C _ _
   rw [GradedRing.proj_apply, DirectSum.decompose_of_mem_same _ h0] at h

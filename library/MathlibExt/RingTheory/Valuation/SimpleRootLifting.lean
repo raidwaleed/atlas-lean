@@ -40,10 +40,10 @@ import Mathlib.RingTheory.Polynomial.Basic
 /-!
 # Simple residue roots over a valuation subring
 
-If a polynomial over a valuation subring splits over the ambient field, then
-the multiplicity of a residue-field root counts the roots over the field
-reducing to it. In particular a residue root of multiplicity one lifts to a
-unique root in the field, and that root lies in the valuation subring.
+If a polynomial over a valuation subring splits over the ambient field and its reduction is not
+zero, then the multiplicity of a residue-field root counts the roots over the field reducing to it.
+In particular a residue root of multiplicity one lifts to a unique root in the field, and that root
+lies in the valuation subring.
 -/
 
 @[expose] public section
@@ -222,7 +222,11 @@ private theorem rootMultiplicity_map_residue_eq_card_filter_roots_of_card_roots_
       exact hN r hr hrA
 
 open Classical in
-private theorem rootMultiplicity_map_residue_eq_card_filter_roots (g : Polynomial A)
+/-- Let `A` be a valuation ring of `K` and `g` a polynomial over `A` that splits over `K` and whose
+reduction is not zero. For every element `b` of the residue field, the multiplicity of `b` as a root
+of the reduction (zero if it is none) is the number of roots of `g`, with multiplicity, that lie in
+`A` and reduce to `b`. -/
+theorem rootMultiplicity_map_residue_eq_card_filter_roots (g : Polynomial A)
     (hg : g.map (IsLocalRing.residue A) ≠ 0) (hsplit : (g.map (algebraMap A K)).Splits)
     (b : IsLocalRing.ResidueField A) :
     (g.map (IsLocalRing.residue A)).rootMultiplicity b =

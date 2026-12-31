@@ -74,26 +74,24 @@ private theorem derivation_apply_mem_pow {k : Type*} [Field k] {A : Type*}
       exact Submodule.mul_mem_mul_rev (ih b hb) hc
     · rw [map_add]; exact Ideal.add_mem _ hb hc
 
-private theorem derivation_aeval {k : Type*} [Field k] {A : Type*} [CommRing A]
-    [Algebra k A] {n : ℕ} (D : Derivation k A A) (x : Fin n → A)
-    (F : MvPolynomial (Fin n) k) :
-    D (aeval x F) = ∑ j, aeval x (pderiv j F) * D (x j) := by
+/-- **The chain rule for a derivation and a polynomial in several variables.** Let `D` be an
+`R`-linear derivation of a commutative `R`-algebra `A` into an `A`-module, `F` a polynomial over `R`
+in finitely many variables `X i`, and `x i` elements of `A`. Then `D (F(x))` is the sum of the
+products of `(∂F/∂X i)(x)` with `D (x i)`. The case of one variable is `Derivation.map_aeval`. -/
+theorem Derivation.map_mvPolynomial_aeval {R A M ι : Type*} [CommSemiring R] [CommSemiring A]
+    [Algebra R A] [AddCommMonoid M] [Module A M] [Module R M] [Fintype ι] (D : Derivation R A M)
+    (x : ι → A) (F : MvPolynomial ι R) :
+    D (aeval x F) = ∑ i, aeval x (pderiv i F) • D (x i) := by
+  classical
   induction F using MvPolynomial.induction_on with
-  | C c => simp [pderiv_C]
-  | add p q hp hq =>
-    simp only [map_add, hp, hq, add_mul, Finset.sum_add_distrib]
+  | C c => simp
+  | add p q hp hq => simp only [map_add, hp, hq, add_smul, Finset.sum_add_distrib]
   | mul_X p j hp =>
-    rw [map_mul, aeval_X, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hp]
-    simp only [pderiv_mul, map_add, map_mul, aeval_X, add_mul, Finset.sum_add_distrib]
-    rw [add_comm]
-    congr 1
-    · rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    · rw [Finset.sum_eq_single j]
-      · simp [pderiv_X_self]
-      · intro i _ hij
-        simp [pderiv_X_of_ne (Ne.symm hij)]
-      · simp
+    simp only [Derivation.leibniz, map_mul, map_add, aeval_X, hp, pderiv_X, smul_eq_mul, add_smul,
+      mul_smul, Finset.sum_add_distrib, ← Finset.smul_sum]
+    congr 2
+    rw [Finset.sum_eq_single j (fun i _ hij ↦ by simp [Pi.single_eq_of_ne' hij]) (by simp)]
+    simp
 
 open IsLocalRing in
 private theorem algebraMap_mem_imp_eq_zero {k : Type*} [Field k] {A : Type*}
@@ -219,7 +217,7 @@ private theorem form_eq_zero {k : Type*} [Field k] {A : Type*} [CommRing A]
       refine ih _ (hF.pderiv (i := i)) ?_
       have h1 : D i (aeval x F) ∈ maximalIdeal A ^ (d + 1) :=
         derivation_apply_mem_pow (D i) _ _ _ hFm
-      rw [derivation_aeval] at h1
+      simp only [Derivation.map_mvPolynomial_aeval, smul_eq_mul] at h1
       have h2 : ∀ j, aeval x (pderiv j F) *
           (D i (x j) - (if i = j then 1 else 0)) ∈ maximalIdeal A ^ (d + 1) := by
         intro j

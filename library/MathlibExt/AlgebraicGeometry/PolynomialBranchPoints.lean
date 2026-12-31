@@ -54,7 +54,8 @@ section Charts
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-private lemma line_integral (k : Type u) [Field k] : IsIntegral (projectiveSpace k 1).left :=
+-- The projective line over a field is integral.
+lemma isIntegral_projectiveLine (k : Type u) [Field k] : IsIntegral (projectiveSpace k 1).left :=
   Proj.isIntegral_of_isDomain (MvPolynomial.homogeneousSubmodule (Fin (1 + 1)) k)
     ⟨1, one_pos, MvPolynomial.X 0, ProjSpace.X_mem_one k 1 0, MvPolynomial.X_ne_zero _⟩
 
@@ -75,7 +76,9 @@ private lemma chart_principal (k : Type u) [Field k] (i : Fin (1 + 1)) :
     exact one_mem _
   · exact ⟨Polynomial.X, Polynomial.aeval_X _⟩
 
-private lemma line_principal (k : Type u) [Field k] (x : (projectiveSpace k 1).left) :
+/-- The local rings of the projective line over a field are principal ideal rings. -/
+lemma isPrincipalIdealRing_stalk_projectiveLine (k : Type u) [Field k]
+    (x : (projectiveSpace k 1).left) :
     IsPrincipalIdealRing ((projectiveSpace k 1).left.presheaf.stalk x) := by
   let c := (ProjSpace.affineOpenCover k 1).openCover
   obtain ⟨i, y, rfl⟩ := c.exists_eq x
@@ -342,10 +345,11 @@ theorem polynomial_branch_points (k : Type u) [Field k] [IsAlgClosed k]
   let P := projectiveSpace k 1
   let A := Spec (CommRingCat.of (Polynomial k))
   let a : A ⟶ A := Spec.map (CommRingCat.ofHom (Polynomial.aeval p).toRingHom)
-  have : IsIntegral P.left := line_integral k
+  have : IsIntegral P.left := isIntegral_projectiveLine k
   have : IsProper P.hom := ProjSpace.isProper_π k 1
   have hval (x : P.left) : ValuationRing (P.left.presheaf.stalk x) := by
-    have : IsPrincipalIdealRing (P.left.presheaf.stalk x) := line_principal k x
+    have : IsPrincipalIdealRing (P.left.presheaf.stalk x) :=
+      isPrincipalIdealRing_stalk_projectiveLine k x
     infer_instance
   have ha : (a ≫ j.left) ≫ P.hom = j.left ≫ P.hom := by
     rw [Category.assoc, Over.w j]
