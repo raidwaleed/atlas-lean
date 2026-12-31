@@ -84,17 +84,8 @@ private lemma allAt_nil (P : ℕ → List α → Prop) (s : ℕ) : AllAt P s [] 
 
 private lemma allAt_cons (P : ℕ → List α → Prop) (s : ℕ) (p : List α) (ps : List (List α)) :
     AllAt P s (p :: ps) ↔ P s p ∧ AllAt P (s + p.length) ps := by
-  constructor
-  · intro h
-    refine ⟨by simpa using h ⟨0, by simp⟩, fun i => ?_⟩
-    have := h ⟨i.val + 1, by simp⟩
-    simpa [Nat.add_assoc] using this
-  · rintro ⟨h0, h⟩ ⟨i, hi⟩
-    cases i with
-    | zero => simpa using h0
-    | succ j =>
-      have := h ⟨j, by simpa using hi⟩
-      simpa [Nat.add_assoc] using this
+  delta AllAt
+  simp [Fin.forall_fin_succ, Nat.add_assoc]
 
 private lemma flatten_cons_eq_drop {text p : List α} {ps : List (List α)} {s : ℕ}
     (h : (p :: ps).flatten = text.drop s) :
@@ -133,25 +124,21 @@ private lemma reach_le {text p q : List α} {s s' : ℕ} (hp : PhraseOK text s' 
     (hpp : p <+: text.drop s') (hq : GreedyOK text s q) (hss : s' ≤ s) :
     s' + p.length ≤ s + q.length := by
   have hq0 := List.length_pos_of_ne_nil hq.1
-  by_cases hlt : s' + p.length ≤ s + 1
+  rcases hp.2 with h | h
   · omega
-  · have hpe : EarlierOccurrence text p s' := by
-      rcases hp.2 with h | h
-      · omega
-      · exact h
-    have hd : s - s' ≤ p.length := by omega
-    have hce := earlierOccurrence_drop hpe hd
-    rw [Nat.add_sub_cancel' hss] at hce
-    have hcp : p.drop (s - s') <+: text.drop s := by
-      have := hpp.drop (s - s')
-      rwa [List.drop_drop, Nat.add_sub_cancel' hss] at this
-    have hne : p.drop (s - s') ≠ [] := by
-      apply List.ne_nil_of_length_pos
-      rw [List.length_drop]
-      omega
-    have := length_le_of_greedyOK hne hcp hce hq
-    rw [List.length_drop] at this
-    omega
+  rcases le_or_gt p.length (s - s') with hd | hlt
+  · omega
+  have hce := earlierOccurrence_drop h hlt.le
+  have hcp := hpp.drop (s - s')
+  rw [List.drop_drop] at hcp
+  rw [Nat.add_sub_cancel' hss] at hce hcp
+  have hne : p.drop (s - s') ≠ [] := by
+    apply List.ne_nil_of_length_pos
+    rw [List.length_drop]
+    exact Nat.sub_pos_of_lt hlt
+  have := length_le_of_greedyOK hne hcp hce hq
+  rw [List.length_drop] at this
+  omega
 
 /-- A greedy layout from a position at or after that of a factorization uses no more phrases. -/
 private lemma length_le_of_ahead (text : List α) :
@@ -159,71 +146,45 @@ private lemma length_le_of_ahead (text : List α) :
       AllAt (PhraseOK text) s' ps → gs.flatten = text.drop s → AllAt (GreedyOK text) s gs →
       s' ≤ s → gs.length ≤ ps.length := by
   intro ps
-  induction ps with
-  | nil =>
-    intro gs s s' hpf _ hgf hga hss
-    cases gs with
-    | nil => simp
-    | cons q gs =>
-      exfalso
-      have hq := ((allAt_cons _ _ _ _).mp hga).1
-      have hn : text.length ≤ s' := by
-        have := congrArg List.length hpf
-        simp only [List.flatten_nil, List.length_nil, List.length_drop] at this
-        omega
-      rw [List.drop_eq_nil_of_le (by omega), List.flatten_cons, List.append_eq_nil_iff] at hgf
-      exact hq.1 hgf.1
-  | cons p ps ih =>
-    intro gs s s' hpf hpa hgf hga hss
-    cases gs with
-    | nil => simp
-    | cons q gs =>
-      rw [allAt_cons] at hpa hga
-      obtain ⟨hpp, hpf'⟩ := flatten_cons_eq_drop hpf
-      obtain ⟨-, hgf'⟩ := flatten_cons_eq_drop hgf
-      have hreach := reach_le hpa.1 hpp hga.1 hss
-      have := ih gs (s + q.length) (s' + p.length) hpf' hpa.2 hgf' hga.2 hreach
-      simpa using this
+  induction ps <;> intro gs s s' hpf hpa hgf hga hss <;> cases gs
+  case nil.nil | cons.nil => exact Nat.zero_le _
+  case nil.cons =>
+    rw [allAt_cons] at hga
+    have hlen := congrArg List.length hpf
+    simp only [List.flatten_nil, List.length_nil, List.length_drop] at hlen
+    rw [List.drop_eq_nil_of_le (by omega), List.flatten_cons, List.append_eq_nil_iff] at hgf
+    exact (hga.1.1 hgf.1).elim
+  case cons.cons p ps ih q gs =>
+    rw [allAt_cons] at hpa hga
+    obtain ⟨hpp, hpf'⟩ := flatten_cons_eq_drop hpf
+    exact Nat.succ_le_succ (ih gs _ _ hpf' hpa.2 (flatten_cons_eq_drop hgf).2 hga.2
+      (reach_le hpa.1 hpp hga.1 hss))
 
 /-- At every position inside the text there is a greedy phrase. -/
 private lemma exists_greedyOK (text : List α) (s : ℕ) (hs : s < text.length) :
     ∃ q, q <+: text.drop s ∧ GreedyOK text s q := by
   classical
-  by_cases h : ∃ ℓ, 0 < ℓ ∧ ℓ ≤ text.length - s ∧
-      EarlierOccurrence text ((text.drop s).take ℓ) s
-  · obtain ⟨ℓ, hℓ0, hℓn, hℓ⟩ := h
-    let P : ℕ → Prop := fun k => EarlierOccurrence text ((text.drop s).take k) s
-    have hlm := Nat.le_findGreatest (P := P) hℓn hℓ
-    have hmn := Nat.findGreatest_le (P := P) (text.length - s)
-    have hspec := Nat.findGreatest_spec (P := P) hℓn hℓ
-    have hlen : ((text.drop s).take (Nat.findGreatest P (text.length - s))).length =
-        Nat.findGreatest P (text.length - s) := by
-      simp only [List.length_take, List.length_drop]
-      omega
-    refine ⟨_, List.take_prefix _ _, ?_, Or.inl ⟨hspec, ?_⟩⟩
-    · apply List.ne_nil_of_length_pos
-      omega
-    · intro c hc hce
-      have hceq : c = (text.drop s).take c.length := List.prefix_iff_eq_take.mp hc.2
-      have hcl : c.length ≤ text.length - s := by
-        have := hc.2.length_le
-        rwa [List.length_drop] at this
-      rw [hceq] at hce
-      have := Nat.le_findGreatest (P := P) hcl hce
-      omega
+  let P : ℕ → Prop := fun k => EarlierOccurrence text ((text.drop s).take k) s
+  let k := Nat.findGreatest P (text.length - s)
+  have bound (c : List α) (hc : StringMatching.MatchAt c text s)
+      (he : EarlierOccurrence text c s) : c.length ≤ k := by
+    apply Nat.le_findGreatest
+    · simpa using hc.2.length_le
+    · unfold P
+      rwa [← List.prefix_iff_eq_take.mp hc.2]
+  by_cases hk : k = 0
   · have hlen : ((text.drop s).take 1).length = 1 := by
-      simp only [List.length_take, List.length_drop]
-      omega
-    refine ⟨_, List.take_prefix _ _, ?_, Or.inr ⟨hlen, ?_⟩⟩
-    · apply List.ne_nil_of_length_pos
-      omega
-    · intro c hc hne hce
-      have hceq : c = (text.drop s).take c.length := List.prefix_iff_eq_take.mp hc.2
-      have hcl : c.length ≤ text.length - s := by
-        have := hc.2.length_le
-        rwa [List.length_drop] at this
-      rw [hceq] at hce
-      exact h ⟨c.length, List.length_pos_of_ne_nil hne, hcl, hce⟩
+      rw [List.length_take, List.length_drop, min_eq_left (by omega)]
+    refine ⟨_, List.take_prefix _ _, List.ne_nil_of_length_pos (by omega), Or.inr ⟨hlen, ?_⟩⟩
+    intro c hc hn he
+    exact (List.length_pos_of_ne_nil hn).not_ge ((bound c hc he).trans_eq hk)
+  · have hle : k ≤ text.length - s := Nat.findGreatest_le _
+    have hlen : ((text.drop s).take k).length = k := by
+      rw [List.length_take, List.length_drop, min_eq_left hle]
+    have hcopy : P k := Nat.findGreatest_of_ne_zero (P := P) (n := text.length - s) rfl hk
+    refine ⟨_, List.take_prefix _ _, List.ne_nil_of_length_pos (by omega), Or.inl ⟨hcopy, ?_⟩⟩
+    rw [hlen]
+    exact bound
 
 /-- A greedy layout of the suffix starting at any position exists. -/
 private lemma exists_greedy_from (text : List α) :
@@ -255,16 +216,10 @@ private lemma allAt_of_isGreedyFactorization {text : List α} {gs : List (List �
 private lemma isGreedyFactorization_of_allAt {text : List α} {gs : List (List α)}
     (hf : gs.flatten = text) (h : AllAt (GreedyOK text) 0 gs) :
     IsGreedyFactorization text gs := by
-  refine ⟨⟨hf, fun i => ?_⟩, fun i => ?_⟩
-  · have hi := h i
-    rw [Nat.zero_add] at hi
-    refine ⟨hi.1, ?_⟩
-    rcases hi.2 with h' | h'
-    · exact Or.inr h'.1
-    · exact Or.inl h'.1
-  · have hi := h i
-    rw [Nat.zero_add] at hi
-    exact hi.2
+  delta AllAt at h
+  simp only [Nat.zero_add] at h
+  refine ⟨⟨hf, fun i => ⟨(h i).1, ?_⟩⟩, fun i => (h i).2⟩
+  exact (h i).2.elim (fun he => Or.inr he.1) (fun hu => Or.inl hu.1)
 
 end Helpers
 
@@ -287,14 +242,11 @@ public theorem exists_greedyFactorization_size_minimal {α : Type*} (text : List
   obtain ⟨gs, hgf, hga⟩ := exists_greedy_from text (text.length - 0) 0 rfl
   rw [List.drop_zero] at hgf
   have hg := isGreedyFactorization_of_allAt hgf hga
-  have hmin : ∀ ps : List (List α), IsFactorization text ps → gs.length ≤ ps.length :=
-    fun ps hps => length_le_of_ahead text ps gs 0 0 (by rw [List.drop_zero]; exact hps.1)
-      (allAt_of_isFactorization hps) (by rw [List.drop_zero]; exact hgf) hga le_rfl
-  refine ⟨gs.length, ⟨gs, hg⟩, fun ps hps => ?_, hmin⟩
-  have h1 := hmin ps hps.1
-  have h2 := length_le_of_ahead text gs ps 0 0 (by rw [List.drop_zero]; exact hgf)
-    (allAt_of_isFactorization hg.1) (by rw [List.drop_zero]; exact hps.1.1)
-    (allAt_of_isGreedyFactorization hps) le_rfl
-  omega
+  have minimal {g p : List (List α)} (h : IsGreedyFactorization text g)
+      (hp : IsFactorization text p) : g.length ≤ p.length :=
+    length_le_of_ahead text p g 0 0 (by simpa using hp.1) (allAt_of_isFactorization hp)
+      (by simpa using h.1.1) (allAt_of_isGreedyFactorization h) le_rfl
+  exact ⟨gs.length, ⟨gs, hg⟩, fun _ hp => le_antisymm (minimal hp hg.1) (minimal hg hp.1),
+    fun _ => minimal hg⟩
 
 end Cslib.Algorithms.Lean.LZ77
