@@ -17,9 +17,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # MAXIMUM WEIGHT CONNECTED SUBGRAPH: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements about the problem use: membership in NP, the
+reduction from SAT and NP-completeness.
 
 INSTANCE: a graph `G = (V, E)`, an integral (and possibly negative) weight `w(v)` for each
 `v ∈ V`, and a bound `B`.
