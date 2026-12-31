@@ -636,9 +636,6 @@ private lemma pos_rep (k : Kind) (x : Cell k) : pos k (rep k x) = x := by decide
 private lemma pos_diff (k : Kind) (v w : Parity) :
     pos k v = pos k w ↔ pos k (v - w) = pos k 0 := by decide +revert
 
-private lemma pos_step (k : Kind) (v w : Parity) :
-    step k v (pos k w) = pos k (v + w) := by decide +revert
-
 private lemma kernels : ∀ S : Finset Parity,
     (0 : Parity) ∈ S → (∀ g ∈ S, ∀ h ∈ S, g + h ∈ S) →
       ∃ k : Kind, ∀ g, g ∈ S ↔ pos k g = pos k 0 := by decide

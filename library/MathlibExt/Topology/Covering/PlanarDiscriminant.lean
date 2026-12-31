@@ -442,9 +442,6 @@ private lemma moving_cont (k : ℕ) : Continuous (moving k) := by
 private abbrev swap01 (k : ℕ) :=
   Equiv.swap (0 : Fin (k + 2)) (Fin.succ (0 : Fin (k + 1)))
 
-private lemma swap_ne (k : ℕ) : (0 : Fin (k + 2)) ≠ (Fin.succ (0 : Fin (k + 1))) :=
-  (Fin.succ_ne_zero _).symm
-
 private lemma swap_end (k : ℕ) : moving k 1 = swap01 k • moving k 0 := by
   apply Subtype.ext; funext i
   change (moving k 1).val i = (moving k 0).val ((swap01 k).symm i)
