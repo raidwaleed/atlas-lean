@@ -21,7 +21,8 @@ example : multiprocessorTaskOpenShopChainsTardinessDec ∈ Cslib.Complexity.NP :
 private def twoJobs : Input := (2, [[0]], [([1], 1), ([1], 1)], [(0, 1)], 1)
 
 example : check twoJobs ([0, 1, 2], [[0], [1]], [0, 1]) := by
-  simp [check, Covers, Below, stages, arcs, ordered, separated, start, budget, twoJobs, List.getD]
+  simp [check, Covers, Below, arcs, ordered, separated, start, budget, twoJobs, List.getD]
+  exact ⟨⟨by decide, by decide, by decide⟩, by intro job hj; simp_all⟩
 
 -- A missing index cannot hide an operation from the pairwise checks.
 example : ¬ check twoJobs ([0], [[0], [0]], [0, 0]) := by
@@ -43,6 +44,19 @@ example : ¬ budget twoJobs ([0, 1, 2], [[0], [1]], [0, 0]) := by
 
 -- With no jobs or arcs, even the empty machine set is allowed as a stage.
 example : check (2, [[]], [], [], 0) ([0, 1], [], []) := by
-  simp [check, Covers, Below, stages, arcs, ordered, separated, budget, List.getD]
+  simp [check, Covers, Below, arcs, ordered, separated, budget, List.getD]
+  exact ⟨⟨by decide, by decide, by decide⟩, by intro job hj; simp_all⟩
+
+-- Stage equality ignores repetitions within a machine list.
+example : ¬ check (2, [[0], [0, 0]], [], [], 0) ([0, 1, 2], [], []) := by
+  rintro ⟨_, _, _, ⟨_, _, hdistinct⟩, _⟩
+  simp at hdistinct
+
+-- Distinct arcs cannot share their source or their target.
+example : ¬ arcs (2, [[0]], [([1], 1), ([1], 2), ([1], 3)], [(0, 1), (0, 2)], 0) := by
+  simp [arcs]
+
+example : ¬ arcs (2, [[0]], [([1], 1), ([1], 2), ([1], 3)], [(0, 2), (1, 2)], 0) := by
+  simp [arcs]
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardiness
