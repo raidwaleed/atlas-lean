@@ -379,23 +379,9 @@ private theorem sum_epoch_indicator (x : ℕ → ℝ) (n : ℕ) :
           if IsStrictLadderIndex (shiftPartialSum x n j) n then (R : ℝ≥0∞)⁻¹ else 0 := by
       intro j hj
       by_cases hTM : IsStrictLadderIndex (shiftPartialSum x n j) n
-      · have hc := hcount j (mem_range.mp hj) hTM
-        rw [ite_eq_left hTM]
-        have : ∀ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ *
-            (if IsStrictLadderEpoch (shiftPartialSum x n j) r n then 1 else 0) =
-              if r = R then (r : ℝ≥0∞)⁻¹ else 0 := by
-          intro r _
-          unfold IsStrictLadderEpoch
-          rw [hc]
-          by_cases hr : r = R
-          · rw [ite_eq_left ⟨hTM, hr.symm⟩, ite_eq_left hr, mul_one]
-          · rw [ite_eq_right (fun h => hr h.2.symm), ite_eq_right hr, mul_zero]
-        rw [sum_congr rfl this, sum_ite_eq', ite_eq_left (mem_Icc.mpr ⟨hR1, hRn⟩)]
-      · rw [ite_eq_right hTM]
-        refine sum_eq_zero fun r _ => ?_
-        rw [ite_eq_right (fun h => hTM h.1), mul_zero]
-    rw [sum_congr rfl hinner, sum_ite, sum_const_zero, add_zero, sum_const, ← hR,
-      nsmul_eq_mul]
+      · simp [IsStrictLadderEpoch, hTM, hcount j (mem_range.mp hj) hTM, hR1, hRn]
+      · simp [IsStrictLadderEpoch, hTM]
+    rw [sum_congr rfl hinner, ← sum_filter, sum_const, ← hR, nsmul_eq_mul]
     exact ENNReal.mul_inv_cancel (by exact_mod_cast (show R ≠ 0 by omega))
       (ENNReal.natCast_ne_top R)
   · rw [ite_eq_right hpos]
@@ -454,11 +440,6 @@ private theorem measurableSet_isStrictLadderEpoch (n r k : ℕ) :
     simp_rw [card_filter]
     refine Finset.measurable_sum _ fun i _ => Measurable.ite ?_ measurable_const measurable_const
     exact measurableSet_setOfPred.mpr (measurable_isStrictLadderIndex n i)
-  have hset : {y : Fin n → ℝ | IsStrictLadderEpoch (vecSum y) r k} =
-      {y | IsStrictLadderIndex (vecSum y) k} ∩
-        (fun y : Fin n → ℝ => ((Icc 1 k).filter (IsStrictLadderIndex (vecSum y))).card) ⁻¹' {r} :=
-    rfl
-  rw [hset]
   exact (measurableSet_setOfPred.mpr (measurable_isStrictLadderIndex n k)).inter
     (hcard (measurableSet_singleton r))
 
@@ -529,95 +510,62 @@ theorem exchangeable_cyclic_ladder {X : ℕ → Ω → ℝ} (hX : ∀ i, Measura
           P {ω | IsStrictLadderEpoch (fun k => randomWalkPartialSum X k ω) r n} =
         (n : ℝ≥0∞)⁻¹ * P {ω | 0 < randomWalkPartialSum X n ω} := by
   classical
-  have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast hn.ne'
-  have hntop : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
-  -- the events, as preimages under the shifted vectors
-  set B : Set (Fin n → ℝ) := {y | 0 < vecSum y n} with hB_def
-  set C : Set (Fin n → ℝ) := {y | ∀ k ∈ Icc 1 n, 0 < vecSum y k} with hC_def
-  set E : ℕ → Set (Fin n → ℝ) := fun r => {y | IsStrictLadderEpoch (vecSum y) r n} with hE_def
-  have hBm : MeasurableSet B := measurableSet_pos n n
-  have hCm : MeasurableSet C := measurableSet_allPos n
-  have hEm : ∀ r, MeasurableSet (E r) := fun r => measurableSet_isStrictLadderEpoch n r n
-  have hvm : ∀ j, Measurable (shiftVec X n j) := measurable_shiftVec hX n
-  have hBω : ∀ j ω, shiftVec X n j ω ∈ B ↔ 0 < shiftPartialSum (fun i => X i ω) n j n := by
-    intro j ω
-    rw [hB_def, Set.mem_ofPred_eq, vecSum_shiftVec X n j ω le_rfl]
-  have hB0 : ∀ ω, shiftVec X n 0 ω ∈ B ↔ 0 < randomWalkPartialSum X n ω := by
-    intro ω
-    rw [hBω, shiftPartialSum_zero_eq X n ω le_rfl]
-  have hCω : ∀ j ω, shiftVec X n j ω ∈ C ↔ ∀ k ∈ Icc 1 n,
-      0 < shiftPartialSum (fun i => X i ω) n j k := by
-    intro j ω
-    rw [hC_def, Set.mem_ofPred_eq]
-    exact forall₂_congr fun k hk => by rw [vecSum_shiftVec X n j ω (mem_Icc.mp hk).2]
-  have hEω : ∀ j r ω, shiftVec X n j ω ∈ E r ↔
-      IsStrictLadderEpoch (shiftPartialSum (fun i => X i ω) n j) r n := by
-    intro j r ω
-    rw [hE_def, Set.mem_ofPred_eq]
-    exact isStrictLadderEpoch_congr fun i hi => vecSum_shiftVec X n j ω hi
-  have hsetB : {ω | 0 < randomWalkPartialSum X n ω} = shiftVec X n 0 ⁻¹' B := by
-    ext ω
-    rw [Set.mem_ofPred_eq, Set.mem_preimage, hB0]
-  have hsetC : {ω | ∀ k ∈ Icc 1 n, 0 < randomWalkPartialSum X k ω} = shiftVec X n 0 ⁻¹' C := by
-    ext ω
-    rw [Set.mem_ofPred_eq, Set.mem_preimage, hCω]
-    exact forall₂_congr fun k hk => by rw [shiftPartialSum_zero_eq X n ω (mem_Icc.mp hk).2]
-  have hsetE : ∀ r, {ω | IsStrictLadderEpoch (fun k => randomWalkPartialSum X k ω) r n} =
-      shiftVec X n 0 ⁻¹' E r := by
-    intro r
-    ext ω
-    rw [Set.mem_ofPred_eq, Set.mem_preimage, hEω]
-    exact isStrictLadderEpoch_congr fun i hi => (shiftPartialSum_zero_eq X n ω hi).symm
-  rw [hsetB, hsetC]
-  simp_rw [hsetE]
-  -- the measure of `B` as an integral
-  have hBint : P (shiftVec X n 0 ⁻¹' B) =
-      ∫⁻ ω, (shiftVec X n 0 ⁻¹' B).indicator 1 ω ∂P :=
-    (lintegral_indicator_one (hvm 0 hBm)).symm
+  -- Average a family with a common integral over the n shifts.
+  have average {f : ℕ → Ω → ℝ≥0∞} {c : ℝ≥0∞} (hm : ∀ j, Measurable (f j))
+      (hc : ∀ j, ∫⁻ ω, f j ω ∂P = c) :
+      c = (n : ℝ≥0∞)⁻¹ * ∫⁻ ω, ∑ j ∈ range n, f j ω ∂P := by
+    rw [lintegral_finsetSum _ fun j _ => hm j, sum_congr rfl fun j _ => hc j,
+      sum_const, card_range, nsmul_eq_mul,
+      ENNReal.inv_mul_cancel_left (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)]
+  let I (A : Set (Fin n → ℝ)) (j : ℕ) : Ω → ℝ≥0∞ := (shiftVec X n j ⁻¹' A).indicator 1
+  have hvm := measurable_shiftVec hX n
+  have hm {A : Set (Fin n → ℝ)} (hA : MeasurableSet A) (j : ℕ) : Measurable (I A j) :=
+    measurable_one.indicator (hvm j hA)
+  have hI {A : Set (Fin n → ℝ)} (hA : MeasurableSet A) (j : ℕ) :
+      ∫⁻ ω, I A j ω ∂P = P (shiftVec X n 0 ⁻¹' A) :=
+    (lintegral_indicator_one (hvm j hA)).trans (measure_shiftVec_preimage hX hn hP j hA)
+  have h0 (ω : Ω) {k : ℕ} (hk : k ≤ n) :
+      randomWalkPartialSum X k ω = vecSum (shiftVec X n 0 ω) k := by
+    rw [vecSum_shiftVec X n 0 ω hk, shiftPartialSum_zero_eq X n ω hk]
+  have hB : P {ω | 0 < randomWalkPartialSum X n ω} =
+      ∫⁻ ω, (if 0 < shiftPartialSum (fun i => X i ω) n 0 n then 1 else 0) ∂P := by
+    have hs : Measurable (randomWalkPartialSum X n) :=
+      Finset.measurable_sum _ fun i _ => hX i
+    rw [← lintegral_indicator_one (measurableSet_lt measurable_const hs)]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply,
+      fun ω => shiftPartialSum_zero_eq X n ω le_rfl]
+  rw [hB]
   constructor
-  · -- the first consequence
-    have hsum : P (shiftVec X n 0 ⁻¹' B) ≤ ∑ j ∈ range n, P (shiftVec X n j ⁻¹' C) := by
-      rw [hBint]
-      have : ∀ j ∈ range n, P (shiftVec X n j ⁻¹' C) =
-          ∫⁻ ω, (shiftVec X n j ⁻¹' C).indicator 1 ω ∂P :=
-        fun j _ => (lintegral_indicator_one (hvm j hCm)).symm
-      rw [sum_congr rfl this, ← lintegral_finsetSum _ fun j _ =>
-        measurable_one.indicator (hvm j hCm)]
-      refine lintegral_mono fun ω => ?_
-      have hle := le_sum_pos_indicator (fun i => X i ω) hn
-      simp only [Set.indicator_apply, Set.mem_preimage, Pi.one_apply, hBω, hCω]
-      convert hle
-    have heq : ∀ j ∈ range n, P (shiftVec X n j ⁻¹' C) = P (shiftVec X n 0 ⁻¹' C) :=
-      fun j _ => measure_shiftVec_preimage hX hn hP j hCm
-    rw [sum_congr rfl heq, sum_const, card_range, nsmul_eq_mul] at hsum
-    calc (n : ℝ≥0∞)⁻¹ * P (shiftVec X n 0 ⁻¹' B)
-        ≤ (n : ℝ≥0∞)⁻¹ * (n * P (shiftVec X n 0 ⁻¹' C)) := by gcongr
-      _ = P (shiftVec X n 0 ⁻¹' C) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel hn0 hntop, one_mul]
-  · -- the second consequence
-    have hsum : ∑ j ∈ range n, ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * P (shiftVec X n j ⁻¹' E r) =
-        P (shiftVec X n 0 ⁻¹' B) := by
-      rw [hBint]
-      have : ∀ j ∈ range n, ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * P (shiftVec X n j ⁻¹' E r) =
-          ∫⁻ ω, ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * (shiftVec X n j ⁻¹' E r).indicator 1 ω ∂P := by
-        intro j _
-        rw [lintegral_finsetSum _ fun r _ =>
-          (measurable_one.indicator (hvm j (hEm r))).const_mul _]
-        refine sum_congr rfl fun r _ => ?_
-        rw [lintegral_const_mul _ (measurable_one.indicator (hvm j (hEm r))),
-          lintegral_indicator_one (hvm j (hEm r))]
-      rw [sum_congr rfl this, ← lintegral_finsetSum _ fun j _ =>
-        Finset.measurable_sum _ fun r _ =>
-          (measurable_one.indicator (hvm j (hEm r))).const_mul _]
-      refine lintegral_congr fun ω => ?_
-      have hid := sum_epoch_indicator (fun i => X i ω) n
-      simp only [Set.indicator_apply, Set.mem_preimage, Pi.one_apply, hEω, hBω]
-      convert hid
-    have heq : ∀ j ∈ range n, ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * P (shiftVec X n j ⁻¹' E r) =
-        ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * P (shiftVec X n 0 ⁻¹' E r) := fun j _ =>
-      sum_congr rfl fun r _ => by rw [measure_shiftVec_preimage hX hn hP j (hEm r)]
-    rw [sum_congr rfl heq, sum_const, card_range, nsmul_eq_mul] at hsum
-    rw [← hsum, ← mul_assoc, ENNReal.inv_mul_cancel hn0 hntop, one_mul]
+  · let C : Set (Fin n → ℝ) := {y | ∀ k ∈ Icc 1 n, 0 < vecSum y k}
+    have hCm : MeasurableSet C := measurableSet_allPos n
+    have hsetC : {ω | ∀ k ∈ Icc 1 n, 0 < randomWalkPartialSum X k ω} = shiftVec X n 0 ⁻¹' C :=
+      Set.ext fun ω => forall₂_congr fun k hk => by rw [h0 ω (mem_Icc.mp hk).2]
+    rw [hsetC, average (hm hCm) (hI hCm)]
+    gcongr with ω
+    have hCω (j : ℕ) : shiftVec X n j ω ∈ C ↔ ∀ k ∈ Icc 1 n,
+        0 < shiftPartialSum (fun i => X i ω) n j k :=
+      forall₂_congr fun k hk => by rw [vecSum_shiftVec X n j ω (mem_Icc.mp hk).2]
+    simp only [I, Set.indicator_apply, Set.mem_preimage, Pi.one_apply, hCω]
+    convert le_sum_pos_indicator (fun i => X i ω) hn
+  · let E (r : ℕ) : Set (Fin n → ℝ) := {y | IsStrictLadderEpoch (vecSum y) r n}
+    have hEm (r : ℕ) : MeasurableSet (E r) := measurableSet_isStrictLadderEpoch n r n
+    have hsetE (r : ℕ) : {ω | IsStrictLadderEpoch (fun k => randomWalkPartialSum X k ω) r n} =
+        shiftVec X n 0 ⁻¹' E r :=
+      Set.ext fun ω => isStrictLadderEpoch_congr fun i hi => h0 ω hi
+    simp_rw [hsetE]
+    have hterm (j r : ℕ) := (hm (hEm r) j).const_mul (r : ℝ≥0∞)⁻¹
+    have hsum (j : ℕ) : ∫⁻ ω, ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * I (E r) j ω ∂P =
+        ∑ r ∈ Icc 1 n, (r : ℝ≥0∞)⁻¹ * P (shiftVec X n 0 ⁻¹' E r) := by
+      rw [lintegral_finsetSum _ fun r _ => hterm j r]
+      refine sum_congr rfl fun r _ => ?_
+      rw [lintegral_const_mul _ (hm (hEm r) j), hI (hEm r) j]
+    rw [average (fun j => Finset.measurable_sum _ fun r _ => hterm j r) hsum]
+    refine congrArg ((n : ℝ≥0∞)⁻¹ * ·) (lintegral_congr fun ω => ?_)
+    have hEω (j r : ℕ) : shiftVec X n j ω ∈ E r ↔
+        IsStrictLadderEpoch (shiftPartialSum (fun i => X i ω) n j) r n :=
+      isStrictLadderEpoch_congr fun i hi => vecSum_shiftVec X n j ω hi
+    simp only [I, Set.indicator_apply, Set.mem_preimage, Pi.one_apply, hEω]
+    exact sum_epoch_indicator (fun i => X i ω) n
 
 end Exchangeable
 
