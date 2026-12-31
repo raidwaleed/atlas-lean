@@ -15,12 +15,8 @@ import all CSLibExt.Complexity.NPComplete.TwoDimensionalBandwidthMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.TwoDimensionalBandwidthMemNP
 
-open MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.Complexity.NPComplete.Bandwidth (BandwidthInstance)
-open MetaMathlibExt.Complexity.NPComplete.TwoDimensionalBandwidth (verify)
-
-private def check (i : BandwidthInstance) (rs : List (ℕ × ℕ × ℕ)) : Bool :=
-  verify (bitEncode i, bitEncode rs)
+open MetaMathlibExt.BitstringEncoding (bitDecode)
+open MetaMathlibExt.Complexity.NPComplete.TwoDimensionalBandwidth (check twoDimensionalBandwidthDec)
 
 -- Only the endpoints need records. A repeated vertex may have identical records.
 example : check (10, [(1, 0)], 2) [(0, 1, 0), (1, 0, 1), (1, 0, 1)] = true := by decide
@@ -40,7 +36,7 @@ example : check (2, [(0, 1)], 1) [(0, 0, 0)] = false := by decide
 
 -- Malformed edge list, undecodable input and undecodable certificate.
 example : check (2, [(0, 1), (1, 0)], 1) [(0, 0, 0), (1, 1, 0)] = false := by decide
-example : verify ([], []) = false := by decide
-example : verify (bitEncode ((1, [], 0) : BandwidthInstance), [true]) = false := by decide
+example : twoDimensionalBandwidthDec [] = false := rfl
+example : bitDecode (α := List (ℕ × ℕ × ℕ)) [true] = none := rfl
 
 end CSLibExtTest.Complexity.NPComplete.TwoDimensionalBandwidthMemNP
