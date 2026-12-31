@@ -17,7 +17,8 @@
 - [Bernoulli representation of the number of blocks of the Chinese restaurant process](bernoulli-representation-of-the-number-of-blocks.md)
 - [Logarithmic growth and central limit theorem for the number of blocks of the Chinese restaurant process](logarithmic-growth-and-clt-for-the-number-of-blocks.md)
 - [First-allele frequency in an Ewens sample and its Beta limit](size-biased-allele-frequency-in-an-ewens-sample.md)
-- [Almost-sure l1 convergence of nested Ewens frequencies to GEM and PD](ranked-ewens-frequencies-converge-to-pd-theta.md)
+- [Residual restaurants and independent breaks in the nested seating process](residual-restaurants-and-independent-breaks-in-the-nested-seating-process.md)
+- [Mass preservation and ranking give almost sure Ewens convergence in ℓ¹](mass-preservation-and-ranking-give-almost-sure-ewens-convergence-in-l1.md)
 - [Expected counting measure of GEM and Poisson–Dirichlet masses](poisson-dirichlet-gem-limit-of-ewens-allele-freq.md)
 - [Paintbox sampling from GEM weights gives the Ewens partition](paintbox-sampling-from-gem-gives-the-ewens-partition.md)
 
