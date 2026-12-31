@@ -117,107 +117,79 @@ private theorem ic3FramesInv_mono {State : Type*} (k : ℕ) (F : ℕ → Set Sta
   | base => exact Set.Subset.rfl
   | succ b hab ih => exact (ih (by omega)).trans (hchain b (by omega))
 
-private theorem ic3FramesInv_strengthen {State Label : Type*}
-    (lts : Cslib.LTS State Label) (initial safe : Set State) (k : ℕ)
-    (F F' : ℕ → Set State) (hF : lts.ic3FramesInv initial safe k F)
-    (h : lts.ic3Strengthen initial safe k F F') :
+section
+
+variable {State Label : Type*} (lts : Cslib.LTS State Label) (initial safe : Set State)
+  (k : ℕ) (F F' : ℕ → Set State) (hF : lts.ic3FramesInv initial safe k F)
+
+include hF
+
+-- Shared by strengthening and propagation. Suppose `F` satisfies the frame invariants,
+-- `F' 0 = F 0`, and `F' (j + 1)` is `F (j + 1) ∩ c` if `cut j` holds and `F (j + 1)` otherwise.
+-- If, whenever `cut j` holds, every state of `F' j` and all its successors lie in `c`, then `F'`
+-- satisfies the frame invariants.
+private theorem ic3FramesInv_cut (c : Set State) (cut : ℕ → Prop) (hz : F' 0 = F 0)
+    (hcut : ∀ j, cut j → F' (j + 1) = F (j + 1) ∩ c)
+    (hkeep : ∀ j, ¬cut j → F' (j + 1) = F (j + 1))
+    (hclosed : ∀ j, cut j → ∀ s ∈ F' j, s ∈ c ∧ ∀ a t, lts.Tr s a t → t ∈ c) :
     lts.ic3FramesInv initial safe k F' := by
-  rcases hF with ⟨hzero, hchain, hsafe, hstep⟩
-  rcases h with ⟨i, c, hi, hik, _, hinit, hclosed, hcut, hkeep⟩
   have hsub (j : ℕ) : F' j ⊆ F j := by
-    by_cases hj : 1 ≤ j ∧ j ≤ i
-    · rw [hcut j hj.1 hj.2]
-      exact Set.inter_subset_left
-    · rw [hkeep j hj]
-  have hc (j : ℕ) (hj : j ≤ i) : F' j ⊆ c := by
+    cases j with
+    | zero => rw [hz]
+    | succ j =>
+      by_cases h : cut j
+      · rw [hcut j h]; exact Set.inter_subset_left
+      · rw [hkeep j h]
+  refine ⟨hz.trans hF.1, ?_, fun j hj => (hsub j).trans (hF.2.2.1 j hj), ?_⟩
+  · intro j hj s hs
+    have ht := hF.2.1 j hj (hsub j hs)
+    by_cases h : cut j
+    · rw [hcut j h]; exact ⟨ht, (hclosed j h s hs).1⟩
+    · rwa [hkeep j h]
+  · intro j hj s a t hs hst
+    have ht := hF.2.2.2 j hj s a t (hsub j hs) hst
+    by_cases h : cut j
+    · rw [hcut j h]; exact ⟨ht, (hclosed j h s hs).2 a t hst⟩
+    · rwa [hkeep j h]
+
+private theorem ic3FramesInv_strengthen (h : lts.ic3Strengthen initial safe k F F') :
+    lts.ic3FramesInv initial safe k F' := by
+  rcases h with ⟨i, c, hi, hik, _, hinit, hclosed, hcut, hkeep⟩
+  refine ic3FramesInv_cut lts initial safe k F F' hF c (· < i) (hkeep 0 (by omega))
+    (fun j hj => hcut _ (by omega) hj) (fun j hj => hkeep _ (by omega)) ?_
+  intro j hj s hs
+  have hs' : s ∈ F j ∩ c := by
     by_cases hz : j = 0
     · subst j
-      rw [hkeep 0 (by omega), hzero]
-      exact hinit
-    · rw [hcut j (by omega) hj]
-      exact Set.inter_subset_right
-  refine ⟨(hkeep 0 (by omega)).trans hzero, ?_, ?_, ?_⟩
-  · intro j hj s hs
-    have ht := hchain j hj (hsub j hs)
-    by_cases hji : j + 1 ≤ i
-    · rw [hcut (j + 1) (by omega) hji]
-      exact ⟨ht, hc j (by omega) hs⟩
-    · rw [hkeep (j + 1) (by omega)]
-      exact ht
-  · intro j hj
-    exact (hsub j).trans (hsafe j hj)
-  · intro j hj s a t hs hst
-    have ht := hstep j hj s a t (hsub j hs) hst
-    by_cases hji : j + 1 ≤ i
-    · rw [hcut (j + 1) (by omega) hji]
-      exact ⟨ht, hclosed s a t
-        ⟨ic3FramesInv_mono k F hchain (by omega) (by omega) (hsub j hs),
-          hc j (by omega) hs⟩ hst⟩
-    · rw [hkeep (j + 1) (by omega)]
-      exact ht
+      rw [hkeep 0 (by omega), hF.1] at hs
+      exact ⟨hF.1.symm ▸ hs, hinit hs⟩
+    · rwa [hcut j (by omega) (by omega)] at hs
+  exact ⟨hs'.2, fun a t => hclosed s a t
+    ⟨ic3FramesInv_mono k F hF.2.1 (by omega) (by omega) hs'.1, hs'.2⟩⟩
 
-private theorem ic3FramesInv_propagate {State Label : Type*}
-    (lts : Cslib.LTS State Label) (initial safe : Set State) (k : ℕ)
-    (F F' : ℕ → Set State) (hF : lts.ic3FramesInv initial safe k F)
-    (h : lts.ic3Propagate k F F') : lts.ic3FramesInv initial safe k F' := by
-  rcases hF with ⟨hzero, hchain, hsafe, hstep⟩
+private theorem ic3FramesInv_propagate (h : lts.ic3Propagate k F F') :
+    lts.ic3FramesInv initial safe k F' := by
   rcases h with ⟨i, c, _, hinc, hclosed, hcut, hkeep⟩
-  have hsub (j : ℕ) : F' j ⊆ F j := by
-    by_cases hj : j = i + 1
-    · rw [hj, hcut]
-      exact Set.inter_subset_left
-    · rw [hkeep j hj]
-  refine ⟨(hkeep 0 (by omega)).trans hzero, ?_, ?_, ?_⟩
-  · intro j hj s hs
-    have ht := hchain j hj (hsub j hs)
-    by_cases hji : j = i
-    · subst j
-      rw [hcut]
-      exact ⟨ht, hinc (hsub i hs)⟩
-    · rw [hkeep (j + 1) (by omega)]
-      exact ht
-  · intro j hj
-    exact (hsub j).trans (hsafe j hj)
-  · intro j hj s a t hs hst
-    have ht := hstep j hj s a t (hsub j hs) hst
-    by_cases hji : j = i
-    · subst j
-      rw [hcut]
-      exact ⟨ht, hclosed s a t (hsub i hs) hst⟩
-    · rw [hkeep (j + 1) (by omega)]
-      exact ht
+  refine ic3FramesInv_cut lts initial safe k F F' hF c (· = i) (hkeep 0 (by omega))
+    (by rintro _ rfl; exact hcut) (fun j hj => hkeep _ (by omega)) ?_
+  rintro _ rfl s hs
+  rw [hkeep _ (by omega)] at hs
+  exact ⟨hinc hs, fun a t => hclosed s a t hs⟩
 
-private theorem ic3FramesInv_newFrame {State Label : Type*}
-    (lts : Cslib.LTS State Label) (initial safe : Set State) (k : ℕ)
-    (F F' : ℕ → Set State) (hF : lts.ic3FramesInv initial safe k F)
-    (h : lts.ic3NewFrame safe k F F') : lts.ic3FramesInv initial safe (k + 1) F' := by
+private theorem ic3FramesInv_newFrame (h : lts.ic3NewFrame safe k F F') :
+    lts.ic3FramesInv initial safe (k + 1) F' := by
   rcases hF with ⟨hzero, hchain, hsafe, hstep⟩
   rcases h with ⟨hksafe, hkstep, hnew, hkeep⟩
-  refine ⟨(hkeep 0 (by omega)).trans hzero, ?_, ?_, ?_⟩
-  · intro j hj
-    by_cases hjk : j < k
-    · rw [hkeep j (by omega), hkeep (j + 1) (by omega)]
-      exact hchain j hjk
-    · have heq : j = k := by omega
-      subst j
-      rw [hkeep k (by omega), hnew]
-      exact hksafe
-  · intro j hj
-    rw [hkeep j (by omega)]
-    by_cases hjk : j < k
-    · exact hsafe j hjk
-    · have heq : j = k := by omega
-      subst j
-      exact hksafe
-  · intro j hj s a t hs hst
-    rw [hkeep j (by omega)] at hs
-    by_cases hjk : j < k
-    · rw [hkeep (j + 1) (by omega)]
-      exact hstep j hjk s a t hs hst
-    · have heq : j = k := by omega
-      subst j
-      rw [hnew]
-      exact hkstep s a t hs hst
+  refine ⟨(hkeep 0 (by omega)).trans hzero, ?_, ?_, ?_⟩ <;> intro j hj <;>
+    rw [hkeep j (by omega)] <;> rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with h | rfl
+  · rw [hkeep _ h]; exact hchain j h
+  · rwa [hnew]
+  · exact hsafe j h
+  · exact hksafe
+  · rw [hkeep _ h]; exact hstep j h
+  · rwa [hnew]
+
+end
 
 /-- **Frame invariants of IC3.** Let `lts` be a labelled transition system with initial states
 `initial` and safe states `safe` (transition images are over all labels).
@@ -257,20 +229,9 @@ public theorem ic3_frameInvariants_preservation_convergence
        (∀ (i : ℕ), i < k → F i = F (i + 1) →
          lts.InductiveFrom initial (F i) ∧ F i ⊆ safe ∧ lts.reachableFrom initial ⊆ safe)))
     := by
-  classical
-  by_cases hzero : ∃ s, s ∈ initial ∧ s ∉ safe
-  · exact Or.inl hzero
-  by_cases hone : ∃ s a t, s ∈ initial ∧ lts.Tr s a t ∧ t ∉ safe
-  · exact Or.inr (Or.inl hone)
-  have hinit : initial ⊆ safe := by
-    intro s hs
-    by_contra hns
-    exact hzero ⟨s, hs, hns⟩
-  have hstep : ∀ s a t, s ∈ initial → lts.Tr s a t → t ∈ safe := by
-    intro s a t hs hst
-    by_contra hnt
-    exact hone ⟨s, a, t, hs, hst, hnt⟩
-  refine Or.inr (Or.inr ⟨hinit, hstep, ?_⟩)
+  refine or_iff_not_imp_left.mpr fun hzero => or_iff_not_imp_left.mpr fun hone => ?_
+  refine ⟨fun s hs => Classical.byContradiction fun hn => hzero ⟨s, hs, hn⟩,
+    fun s a t hs hst => Classical.byContradiction fun hn => hone ⟨s, a, t, hs, hst, hn⟩, ?_⟩
   intro hF
   refine ⟨fun F' => ic3FramesInv_strengthen lts initial safe k F F' hF,
     fun F' => ic3FramesInv_propagate lts initial safe k F F' hF,
