@@ -5,6 +5,9 @@ The steps of the proof that [acyclic transducer constraints are PSPACE-complete]
 Lin and Barceló state the three clauses of that theorem together for their class AC (their Proposition 2), whose edge condition is phrased on a simple graph; the multigraph condition on the theorem page is the one under which the cited proofs apply. Barceló, Figueira and Libkin prove the upper and lower complexity bounds for one fixed binary rational relation applied along an acyclic pattern of pairs (their Theorem 6.7). Holík, Janků, Lin, Rümmer and Vojnar prove the upper bound uniformly, with the transducers in the input and k-ary rational constraints: in a positive formula, every conjunction joins subformulas sharing at most one variable, and a forest conjunction can be bracketed that way.
 
 - [Intersection nonemptiness of finite automata is PSPACE-complete](intersection-nonemptiness-of-finite-automata-is-pspace-complete.md)
+- [Intersection nonemptiness of finite automata is in PSPACE](intersection-nonemptiness-of-finite-automata-is-in-pspace.md)
+- [Sequences of assignments that verify a quantified formula](sequences-of-assignments-that-verify-a-quantified-formula.md)
+- [Intersection nonemptiness of deterministic finite automata is PSPACE-hard](intersection-nonemptiness-of-deterministic-automata-is-pspace-hard.md)
 - [Acyclic transducer conjunctions as one alternating transducer](acyclic-conjunctions-as-one-alternating-transducer.md)
 - [String constraint atoms as finite automata on interleavings](atoms-as-automata-on-interleavings.md)
 - [A common interleaving along a forest](common-interleaving-along-a-forest.md)
