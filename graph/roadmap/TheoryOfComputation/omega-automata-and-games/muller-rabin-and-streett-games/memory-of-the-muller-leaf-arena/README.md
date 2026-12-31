@@ -7,4 +7,4 @@ In the [leaf arena](../muller-leaf-arena.md) of a Muller condition $\mathcal F$,
 - [One memory state for each leaf wins the Muller leaf arena](leaf-memory-wins-the-muller-leaf-arena.md)
 - [The Muller leaf arena needs a memory state for each leaf](the-muller-leaf-arena-needs-leaf-memory.md)
 
-The lower bound also uses the [positional tests for individual leaves](../positional-tests-for-muller-leaves.md).
+The lower bound also uses the [positional tests for individual leaves](../a-positional-response-makes-infinite-visits-to-the-target-branch-necessary.md).

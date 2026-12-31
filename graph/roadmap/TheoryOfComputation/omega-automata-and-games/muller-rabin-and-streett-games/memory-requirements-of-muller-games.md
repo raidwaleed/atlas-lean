@@ -17,7 +17,7 @@ Jurdziński and Walukiewicz). If no nonempty set belongs to $\mathcal{F}$, Eve w
 
 - [Büchi–Landweber theorem](buchi-landweber-theorem.md)
 - [Leaf arena of a Muller condition](muller-leaf-arena.md)
-- [Positional tests for individual leaves in a Muller game](positional-tests-for-muller-leaves.md)
+- [A positional response makes infinite visits to the target branch necessary](a-positional-response-makes-infinite-visits-to-the-target-branch-necessary.md)
 - [The memory number counts the retained leaves of the Zielonka tree](memory-of-the-muller-leaf-arena/memory-number-counts-the-retained-leaves.md)
 - [One memory state for each leaf wins the Muller leaf arena](memory-of-the-muller-leaf-arena/leaf-memory-wins-the-muller-leaf-arena.md)
 - [The Muller leaf arena needs a memory state for each leaf](memory-of-the-muller-leaf-arena/the-muller-leaf-arena-needs-leaf-memory.md)

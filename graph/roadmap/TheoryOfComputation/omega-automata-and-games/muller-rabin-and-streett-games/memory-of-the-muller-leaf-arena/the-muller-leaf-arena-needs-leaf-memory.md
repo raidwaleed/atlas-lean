@@ -11,7 +11,7 @@ Let $C$ be a finite set of colors and let $\mathcal F\subseteq 2^C$ contain a no
 
 ## Proof depends on
 
-- [Positional tests for individual leaves in a Muller game](../positional-tests-for-muller-leaves.md)
+- [A positional response makes infinite visits to the target branch necessary](../a-positional-response-makes-infinite-visits-to-the-target-branch-necessary.md)
 - [Forced moves at one vertex bound the memory from below](forced-moves-bound-the-memory-from-below.md)
 - [The memory number counts the retained leaves of the Zielonka tree](memory-number-counts-the-retained-leaves.md), for $|L|=m_{\mathcal F}$
 
