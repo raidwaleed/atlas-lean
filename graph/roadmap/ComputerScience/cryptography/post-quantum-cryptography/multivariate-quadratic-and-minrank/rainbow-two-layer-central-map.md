@@ -15,11 +15,15 @@ $$
 
 ## Proof depends on
 
-None.
+- [Oil-and-vinegar polynomials vanish on the oil subspace](../../signatures-and-protocols/post-quantum-signatures/eval-eq-zero-of-mem-oil-subspace.md), for the properties of the flag
+
+## Related results
+
+- [A two-layer Rainbow map vanishes on its second oil subspace and maps the first into W](rainbow-flag-properties.md), which states the properties of the flag separately, with those of the central map
 
 ## Expansion
 
-A good expansion checks the definition against Section 2 of Ding and Schmidt and Section 5.1 of Beullens (2021) cited below, in particular the order of the layers and the homogeneous form of the central map, and gives a page to the two properties of the flag: a point of $\mathcal O_2$ has no nonzero vinegar coordinate for either layer, so every central polynomial vanishes there, and a point of $\mathcal O_1$ has no nonzero vinegar coordinate for the first layer.
+A good expansion checks the definition against Section 2 of Ding and Schmidt and Section 5.1 of Beullens (2021) cited below, in particular the order of the layers and the homogeneous form of the central map. The two properties of the flag follow directly from the page listed under Proof depends on.
 
 ## Sources
 
