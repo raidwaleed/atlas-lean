@@ -57,18 +57,16 @@ private lemma model_full (f : A →* B) (g : A →* Γ) (hf : Function.Surjectiv
     have he : Embeds (f.prod g) := ⟨hi, product_index f g hf⟩
     exact he.model_iff.mpr (hm.prod model_binary)
   have he : Embeds f := by
-    refine ⟨(ker_eq_bot_iff f).mp (bot_unique ?_), by rw [range_eq_top.mpr hf]; infer_instance⟩
+    refine ⟨(injective_iff_map_eq_one f).mpr ?_, by rw [range_eq_top.mpr hf]; infer_instance⟩
     intro x hx
-    have h : g x = 1 := by_contra fun h => hnz ⟨g x, ⟨x, hx, rfl⟩, h⟩
-    exact mem_bot.mpr (hi (Prod.ext ((mem_ker.mp hx).trans (map_one f).symm)
-      (h.trans (map_one g).symm)))
+    apply (injective_iff_map_eq_one _).mp hi
+    exact Prod.ext hx (by_contra fun h => hnz ⟨g x, ⟨x, hx, rfl⟩, h⟩)
   exact he.model_iff.mpr hm
 
 private lemma model_finite (f : A →* B) (g : A →* Γ) (hf : Function.Surjective f)
     [Finite g.range] (hi : Function.Injective (f.prod g)) (hm : Model B) : Model A := by
-  have : g.ker.FiniteIndex := finiteIndex_iff.mpr (by rw [index_ker]; exact Nat.card_pos.ne')
-  have he : Embeds (f.comp g.ker.subtype) := by
-    refine ⟨?_, by rw [range_comp, range_subtype]; exact FiniteIndex.map_of_surjective _ hf⟩
+  have he : Embeds (f.domRestrict g.ker) := by
+    refine ⟨?_, by rw [domRestrict_range]; exact FiniteIndex.map_of_surjective _ hf⟩
     intro x y h
     exact Subtype.ext (hi (Prod.ext h ((mem_ker.mp x.property).trans
       (mem_ker.mp y.property).symm)))
@@ -81,27 +79,14 @@ private def Extension (H : Subgroup Γ) : Prop :=
 private lemma model_image {H : Subgroup Γ} (h : Extension H) (f : A →* B) (g : A →* Γ)
     (hg : g.range = H) (hm : Model f.range) : Model (f.prod g).range := by
   let D := (f.prod g).range
-  let p : D →* B := (MonoidHom.fst B Γ).comp D.subtype
-  let q : D →* Γ := (MonoidHom.snd B Γ).comp D.subtype
-  have hp : p.range = f.range := by
-    ext x
-    constructor
-    · rintro ⟨⟨_, a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨(f.prod g).rangeRestrict a, rfl⟩
-  apply h p.rangeRestrict q p.rangeRestrict_surjective _ _ (hp.symm ▸ hm)
-  · rw [← hg]
-    ext x
-    constructor
-    · rintro ⟨⟨_, a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨(f.prod g).rangeRestrict a, rfl⟩
-  · intro x y he
-    have hh := congrArg Prod.snd he
-    exact Subtype.ext (Prod.ext (congrArg Subtype.val (congrArg Prod.fst he))
-      hh)
+  let p := (MonoidHom.fst B Γ).domRestrict D
+  let q := (MonoidHom.snd B Γ).domRestrict D
+  have hp : p.range = f.range := by rw [domRestrict_range, map_range, fst_comp_prod]
+  have hq : q.range = g.range := by rw [domRestrict_range, map_range, snd_comp_prod]
+  apply h p.rangeRestrict q p.rangeRestrict_surjective (hq.trans hg) _ (hp.symm ▸ hm)
+  intro x y he
+  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.mp he
+  exact Subtype.ext (Prod.ext (congrArg Subtype.val h₁) h₂)
 
 private theorem extension {H : Subgroup Γ} (h : Tame H) : Extension H := by
   induction h with
@@ -115,32 +100,27 @@ private theorem extension {H : Subgroup Γ} (h : Tame H) : Extension H := by
   | @join K _ ih =>
     intro A B _ _ f g hf hg hi hm
     let D := fixers.comap g
-    let u := f.comp D.subtype
-    let v : D →* fixers := (g.comp D.subtype).codRestrict fixers (fun x => x.property)
+    let u := f.domRestrict D
+    let v := g.subgroupComap fixers
     let w (i : Bool) := (projection i).comp v
-    have hw (i : Bool) : (w i).range = child K i := by
-      rw [← hg]
-      ext x
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨g a, ⟨a, rfl⟩, a.property, rfl⟩
-      · rintro ⟨_, ⟨a, rfl⟩, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, rfl⟩
+    have hv : v.range = K.subgroupOf fixers := by
+      apply map_injective fixers.subtype_injective
+      rw [map_range, subgroupOf_map_subtype]
+      change (g.domRestrict D).range = _
+      rw [domRestrict_range, map_comap_eq, hg]
+    have hw (i : Bool) : (w i).range = child K i := by rw [range_comp, hv, child_eq]
     have hu : u.range.FiniteIndex := by
-      unfold u
-      rw [range_comp, range_subtype]
+      rw [domRestrict_range]
       exact FiniteIndex.map_of_surjective _ hf
     have hm' := model_image (ih false) u _ (hw false) ((embeds_subtype u.range).model_iff.mpr hm)
     let j := u.prod (w false)
     apply (embeds_subtype D).model_iff.mp
     apply ih true j.rangeRestrict _ j.rangeRestrict_surjective (hw true) _ hm'
     intro x y he
-    have he' : j x = j y := congrArg Subtype.val (congrArg Prod.fst he)
-    have hev : v x = v y :=
-      pair_injective (Prod.ext (congrArg Prod.snd he')
-        (show w true x = w true y from congrArg Prod.snd he))
-    exact Subtype.ext (hi (Prod.ext (show u x = u y from congrArg Prod.fst he')
-      (congrArg Subtype.val hev)))
+    obtain ⟨hj, htrue⟩ := Prod.ext_iff.mp he
+    obtain ⟨hu', hfalse⟩ := Prod.ext_iff.mp (congrArg Subtype.val hj)
+    have hev : v x = v y := pair_injective (Prod.ext hfalse htrue)
+    exact Subtype.ext (hi (Prod.ext hu' (congrArg Subtype.val hev)))
 
 /-- Adjoining a coordinate with tame image preserves existence of a model for the range. -/
 theorem model_step (f : A →* B) (g : A →* Γ) (hf : Model f.range) (hg : Tame g.range) :
@@ -150,9 +130,10 @@ theorem model_step (f : A →* B) (g : A →* Γ) (hf : Model f.range) (hg : Tam
 range give a model for the domain. -/
 theorem model_of_pair (f : A →* B) (g : A →* Γ) (hf : Model f.range) (hg : Tame g.range)
     (hi : Function.Injective (f.prod g)) : Model A := by
-  apply extension hg f.rangeRestrict g f.rangeRestrict_surjective rfl _ hf
-  intro x y he
-  exact hi (Prod.ext (congrArg Subtype.val (congrArg Prod.fst he))
-    (show g x = g y from congrArg Prod.snd he))
+  have he : Embeds (f.prod g).rangeRestrict := by
+    refine ⟨rangeRestrict_injective_iff.mpr hi, ?_⟩
+    rw [range_eq_top.mpr (f.prod g).rangeRestrict_surjective]
+    infer_instance
+  exact he.model_iff.mpr (model_step f g hf hg)
 
 end MathlibExt.GroupTheory.BinaryBranchShift
