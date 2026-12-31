@@ -20,12 +20,12 @@ None.
 
 - [Uniqueness of regular left-invariant measures up to a scalar](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md), for the invariance of the
   uniform measure under a surjective homomorphism of the torus
+- [Sum and difference change of variables for two copies of torus angles](sum-and-difference-change-of-variables-on-the-torus.md)
 
 ## Expansion
 
 - Find the inequality for plane rotators in J. Ginibre, General formulation of Griffiths' inequalities, *Communications in Mathematical
   Physics* 16 (1970), 310–328 (not read; unverified), and credit it with its location.
-- Add a page for the change of variables from two independent copies of the angles to their sums and differences.
 
 ## Sources
 

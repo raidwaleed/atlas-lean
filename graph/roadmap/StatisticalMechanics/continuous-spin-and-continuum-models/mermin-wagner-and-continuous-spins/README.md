@@ -16,5 +16,6 @@ Classical O(N) lattice ferromagnets, Pfister's relative-entropy bound, the Mermi
 - [Translation-invariant ergodic Gibbs states from the free energy in a field](ergodic-gibbs-states-from-the-free-energy-in-a-field.md)
 - [Low-temperature symmetry breaking of the classical O(N) model in dimension d ≥ 3](low-temperature-symmetry-breaking-in-d-at-least-three.md)
 - [Long-range order of O(n) spins with couplings bounded below](long-range-order-for-couplings-bounded-below.md)
+- [Sum and difference change of variables for two copies of torus angles](sum-and-difference-change-of-variables-on-the-torus.md)
 - [Correlations of plane rotators increase with the couplings](plane-rotator-correlations-increase-with-the-couplings.md)
 - [Ising spins and plane rotators have long-range order for couplings bounded below](long-range-order-for-ising-and-rotator-couplings-bounded-below.md)
