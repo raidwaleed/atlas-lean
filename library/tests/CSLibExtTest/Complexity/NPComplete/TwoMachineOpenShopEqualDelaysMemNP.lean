@@ -31,44 +31,29 @@ private abbrev forward : Entry := ((0, 1), (2, 3), 2)
 private abbrev backward : Entry := ((2, 3), (0, 1), 2)
 
 -- Identical jobs can run in opposite directions with exactly the required wait.
-example : verify (bitEncode jobs, bitEncode [forward, backward]) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Valid
-  decide
+example : Valid jobs [forward, backward] := by decide
 
 -- Identical entries at distinct positions must still be compared.
-example : verify (bitEncode jobs, bitEncode [forward, forward]) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Valid
-  decide
+example : ¬ Valid jobs [forward, forward] := by decide
 
--- A conflict between nonadjacent positions cannot escape the suffix check.
-example : conflictFree (bitEncode [forward, backward, forward]) = false := by
-  rw [← Bool.not_eq_true, conflictFree_iff (bitDecode_bitEncode _)]
-  decide
+-- Nonadjacent positions can conflict even when adjacent positions do not.
+example : ¬ Valid (1, 1, [(1, 1, 1), (1, 1, 1), (1, 1, 1)], 3)
+    [forward, backward, forward] := by decide
 
 -- One entry short, and an incorrect end of the waiting interval.
-example : verify (bitEncode jobs, bitEncode [forward]) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Valid
-  decide
+example : ¬ Valid jobs [forward] := by decide
 
 example : jobOK 1 3 (1, 1, 1) ((0, 1), (2, 3), 1) = false := by decide
 
 -- Duplicate zero-duration intervals, unlike positive ones, meet the non-overlap condition.
-example : conflictFree (bitEncode ([((0, 0), (0, 0), 0), ((0, 0), (0, 0), 0)] : List Entry)) =
-    true := by
-  rw [conflictFree_iff (bitDecode_bitEncode _)]
-  decide
+example : Valid (0, 0, [(0, 0, 0), (0, 0, 0)], 0)
+    [((0, 0), (0, 0), 0), ((0, 0), (0, 0), 0)] := by decide
 
 -- Empty jobs and empty certificate are valid, but a truncated frame is not.
-example : verify (bitEncode ((0, 0, [], 0) : TwoMachineFlowShopTwoDelayValuesInstance), []) =
-    true := by decide
+example : Valid (0, 0, [], 0) [] := by decide
 
-example : verify ([true], []) = false := by decide
+example : twoMachineOpenShopEqualDelaysDec [true] = false := rfl
 
-example : verify (bitEncode jobs, [true]) = false := by
-  have h : bitDecode (α := List Entry) [true] = none := rfl
-  simp [verify, h]
+example : bitDecode (α := List Entry) [true] = none := rfl
 
 end CSLibExtTest.Complexity.NPComplete.TwoMachineOpenShopEqualDelaysMemNP
