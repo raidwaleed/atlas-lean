@@ -13,7 +13,7 @@ public import MathlibExt.CategoryTheory.DGInductionSplittingModels
 public import MathlibExt.CategoryTheory.DGRestrictionIdentity
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftMap
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
-public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
+public import MathlibExt.CategoryTheory.DGModuleBiproductLift
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
 public import MathlibExt.AlgebraicGeometry.DGModuleBiproductDesc
 public import MathlibExt.CategoryTheory.DGRestrictionComposition
@@ -86,11 +86,6 @@ def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (ba : BarRestrictionMapModel P.inl Ta Ra PA PD)
     (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
   PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
-
-/-- Native lift to a module biproduct is fixed on both projections. -/
-def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
-  ModuleBiproductLiftModel Q a b
 
 /-- For closed maps $f : M \to N$ and $g : M' \to N'$ of right DG modules over a DG category $C$
 over a field $k$, with cone models $Q$ of $f$ and $Q'$ of $g$, closed maps $a : M \to M'$ and
