@@ -20,13 +20,17 @@ Conventions: $0 \ne 1$ is needed, since for the zero ring $S$ has one element an
 
 ## Proof depends on
 
-None.
+- [Logical powers of the indeterminate over a reduced connected ring](logical-powers-of-the-indeterminate-over-a-reduced-connected-ring.md)
+- [Univariate polynomial rings over reduced indecomposable rings have undecidable theories](univariate-polynomial-rings-over-reduced-indecomposable-rings-have-undecidable-theories.md)
+- [One formula for the positive integer multiples and prime subring](one-formula-for-the-positive-integer-multiples-and-prime-subring.md)
 
 ## Expansion
 
-For clause 1 the source extends a method of Raphael Robinson. It defines, by first-order formulas, a nonempty set $V$ of regular non-invertible elements $p$ of $S$ for which the set $\{1\} \cup \{p^k : k \ge 1\}$ of nonnegative powers is defined by a formula $\beta(t, p)$ (the *logical powers* of $p$). Each sentence $\varphi$ about the semiring $(\mathbb{N}, +, \cdot, 0, 1)$ translates, with $p^k$ standing for $k$, into a formula $\varphi_\beta(p)$, and $\varphi$ is true in $\mathbb{N}$ exactly when $\forall p\, (p \in V \to \varphi_\beta(p))$ holds in $S$; this translation is computable, so a decision procedure for $\operatorname{Th}(S)$ would decide $\operatorname{Th}(\mathbb{N}, +, \cdot, 0, 1)$, which is undecidable. For clause 2 the source gives two formulas defining $\mathbb{Z}^+_S$, one when every nonzero integer is invertible in $S$ and one when $R$ is a nonfield of characteristic zero, and a sentence $\Xi$ that distinguishes the cases, combined into $\Omega(t) = (\neg \Xi \wedge \Theta(t)) \vee (\Xi \wedge \Upsilon(t))$. In characteristic zero clause 2 interprets the ring $\mathbb{Z}$ with its operations inside $S$, which gives undecidability a second way.
+For clause 1, [logical powers](logical-powers-of-the-indeterminate-over-a-reduced-connected-ring.md) describe the fiber at the indeterminate. The [univariate undecidability result](univariate-polynomial-rings-over-reduced-indecomposable-rings-have-undecidable-theories.md) uses this fiber to translate solvability of polynomial equations over $\mathbb N$.
 
-A good expansion adds and links pages for the undecidability of the first-order theory of $(\mathbb{N}, +, \cdot, 0, 1)$ and for the definability of logical powers in reduced indecomposable polynomial rings.
+The full sentence translation is a separate step. Specify a definable nonempty set $V$ of regular nonunits $p$ for which the logical powers defined by $\beta(t,p)$ represent the standard natural numbers with addition and multiplication. For each sentence $\varphi$ of [arithmetic](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/theory-of-the-natural-numbers-is-undecidable.md), use $p^k$ to represent $k$ in a formula $\varphi_\beta(p)$. Show that the translation to $\forall p\,(p\in V\to\varphi_\beta(p))$ is effective and preserves truth uniformly in $R$. The equation reduction alone does not give this for arbitrary quantifiers.
+
+For clause 2, see the [uniform formula for positive multiples and the prime subring](one-formula-for-the-positive-integer-multiples-and-prime-subring.md), including the two cases for the coefficient ring.
 
 ## Sources
 
