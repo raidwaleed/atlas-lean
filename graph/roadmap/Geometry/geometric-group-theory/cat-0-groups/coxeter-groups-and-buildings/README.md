@@ -13,6 +13,7 @@ The pages cover Coxeter word moves, the Davis complex, apartments in buildings a
 - [Finitely generated Coxeter groups are CAT(0) groups](geometric-action-on-the-davis-complex.md)
 - [Moussong's hyperbolicity criterion for Coxeter groups](moussong-hyperbolicity-criterion.md)
 - [Tits buildings and apartments](tits-building-and-apartments.md)
-- [The Davis realization of a building is CAT(0)](davis-realization-of-a-building-is-cat0.md)
+- [Apartment retraction and finite-shape completeness](apartment-retraction-and-finite-shape-completeness.md)
+- [Midpoint comparison in the Davis realization](midpoint-comparison-in-the-davis-realization.md)
 - [Tits systems (BN-pairs) and the Bruhat decomposition](tits-system-bn-pair-and-bruhat-decomposition.md)
 - [The thick building associated with a Tits system (BN-pair)](tits-building-of-a-bn-pair.md)
