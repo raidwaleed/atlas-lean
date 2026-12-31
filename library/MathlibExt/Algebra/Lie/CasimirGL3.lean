@@ -33,8 +33,6 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Fin
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Tactic.Abel
 
 @[expose] public section
 
@@ -80,225 +78,70 @@ public def IsBracketFamily (E : Fin 3 → Fin 3 → A) : Prop :=
 
 variable {E : Fin 3 → Fin 3 → A}
 
-private theorem bracket_swap (hE : IsBracketFamily E) (a b c d : Fin 3) :
-    E a b * E c d = E c d * E a b +
-      ((if b = c then E a d else 0) - (if d = a then E c b else 0)) := by
-  rw [← hE a b c d]
-  abel
+/-- The condition on two `3 × 3` families in a possibly nonunital ring that the commutator
+of `E a b` with `F i j` is `δ b i • F a j - δ j a • F i b` for all four indices.
+Taking `F = E` gives the bracket family condition. -/
+private def BracketAction (E F : Fin 3 → Fin 3 → A) : Prop :=
+  ∀ a b i j : Fin 3, E a b * F i j - F i j * E a b =
+    (if b = i then F a j else 0) - (if j = a then F i b else 0)
 
-private theorem bracket_swap_mul (hE : IsBracketFamily E) (a b c d : Fin 3) (w : A) :
-    E a b * (E c d * w) = E c d * (E a b * w) +
-      ((if b = c then E a d else 0) - (if d = a then E c b else 0)) * w := by
-  rw [← mul_assoc, bracket_swap hE a b c d, add_mul, mul_assoc]
+variable {F G : Fin 3 → Fin 3 → A}
 
-private theorem cas2_summand (hE : IsBracketFamily E) (a b i j : Fin 3) :
-    E a b * (E i j * E j i) +
-          (if j = a then E i b * E j i else 0) +
-        (if i = a then E i j * E j b else 0) =
-      E i j * (E j i * E a b) +
-          (if b = i then E a j * E j i else 0) +
-        (if b = j then E i j * E a i else 0) := by
-  rw [bracket_swap_mul hE a b i j, bracket_swap hE a b j i]
-  simp only [mul_add, mul_sub, sub_mul, mul_ite_zero, ite_zero_mul]
-  abel
+/-- In a possibly nonunital ring, if the `3 × 3` family `E` acts by the bracket rule
+on both `F` and `G`, it acts by the same rule on their matrix product. -/
+private theorem BracketAction.mul (hF : BracketAction E F) (hG : BracketAction E G) :
+    BracketAction E (fun i j => ∑ k, F i k * G k j) := by
+  intro a b i j
+  rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  have step (k : Fin 3) : E a b * (F i k * G k j) - F i k * G k j * E a b =
+      (E a b * F i k - F i k * E a b) * G k j + F i k * (E a b * G k j - G k j * E a b) := by
+    simp only [sub_mul, mul_sub, mul_assoc, sub_add_sub_cancel]
+  -- The two deltas on the contracted index give opposite copies of the same term.
+  simp only [step, hF a b, hG a b, sub_mul, mul_sub, ite_zero_mul, mul_ite_zero,
+    Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, ← Finset.ite_sum_zero, sub_add_sub_cancel]
 
-private theorem cas2_piece₁ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3,
-        if b = i then E a j * E j i else 0) =
-      ∑ j : Fin 3, E a j * E j b := by
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-private theorem cas2_piece₂ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3,
-        if j = a then E i b * E j i else 0) =
-      ∑ i : Fin 3, E i b * E a i := by
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-private theorem cas2_piece₃ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3,
-        if b = j then E i j * E a i else 0) =
-      ∑ i : Fin 3, E i b * E a i := by
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-private theorem cas2_piece₄ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3,
-        if i = a then E i j * E j b else 0) =
-      ∑ j : Fin 3, E a j * E j b := by
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-private theorem mul_casimir2 (hE : IsBracketFamily E) (a b : Fin 3) :
-    E a b * casimir2 E = casimir2 E * E a b := by
-  have hA : E a b * casimir2 E = ∑ i : Fin 3, ∑ j : Fin 3,
-      E a b * (E i j * E j i) := by
-    simp only [casimir2, Finset.mul_sum]
-  have hB : casimir2 E * E a b = ∑ i : Fin 3, ∑ j : Fin 3,
-      E i j * (E j i * E a b) := by
-    simp only [casimir2, Finset.sum_mul, mul_assoc]
-  have hsum := Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun i _ =>
-    Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun j _ =>
-      cas2_summand hE a b i j
-  simp only [Finset.sum_add_distrib] at hsum
-  rw [cas2_piece₂, cas2_piece₄, cas2_piece₁, cas2_piece₃] at hsum
-  rw [hA, hB]
-  refine add_right_cancel (b := (∑ i : Fin 3, E i b * E a i) +
-    ∑ j : Fin 3, E a j * E j b) ?_
-  rw [← add_assoc, hsum]
-  abel
-
-private theorem cas1_summand (hE : IsBracketFamily E) (a b i : Fin 3) :
-    E a b * E i i + (if i = a then E i b else 0) =
-      E i i * E a b + (if b = i then E a i else 0) := by
-  rw [bracket_swap hE a b i i]
-  abel
-
-private theorem mul_casimir1 (hE : IsBracketFamily E) (a b : Fin 3) :
-    E a b * casimir1 E = casimir1 E * E a b := by
-  have hA : E a b * casimir1 E = ∑ i : Fin 3, E a b * E i i := by
-    simp only [casimir1, Finset.mul_sum]
-  have hB : casimir1 E * E a b = ∑ i : Fin 3, E i i * E a b := by
-    simp only [casimir1, Finset.sum_mul]
-  have hsum := Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun i _ =>
-    cas1_summand hE a b i
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true] at hsum
-  rw [hA, hB]
-  exact add_right_cancel hsum
-
-private theorem cas3_summand (hE : IsBracketFamily E) (a b i j k : Fin 3) :
-    E a b * (E i j * (E j k * E k i)) +
-          (if j = a then E i b * (E j k * E k i) else 0) +
-        (if k = a then E i j * (E j b * E k i) else 0) +
-      (if i = a then E i j * (E j k * E k b) else 0) =
-      E i j * (E j k * (E k i * E a b)) +
-          (if b = i then E a j * (E j k * E k i) else 0) +
-        (if b = j then E i j * (E a k * E k i) else 0) +
-      (if b = k then E i j * (E j k * E a i) else 0) := by
-  rw [bracket_swap_mul hE a b i j, bracket_swap_mul hE a b j k,
-    bracket_swap hE a b k i]
-  simp only [mul_add, mul_sub, sub_mul, mul_ite_zero, ite_zero_mul]
-  abel
-
-private theorem cas3_piece₁ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if b = i then E a j * (E j k * E k i) else 0)) =
-      ∑ j : Fin 3, ∑ k : Fin 3, E a j * (E j k * E k b) := by
-  rw [Finset.sum_eq_single b]
-  · simp only [ite_true]
-  · intro i _ hi
-    simp only [hi.symm, ite_false, Finset.sum_const_zero]
-  · intro h
-    exact absurd (Finset.mem_univ b) h
-
-private theorem cas3_piece₂ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if j = a then E i b * (E j k * E k i) else 0)) =
-      ∑ i : Fin 3, ∑ k : Fin 3, E i b * (E a k * E k i) := by
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-private theorem cas3_piece₃ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if b = j then E i j * (E a k * E k i) else 0)) =
-      ∑ i : Fin 3, ∑ k : Fin 3, E i b * (E a k * E k i) := by
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-private theorem cas3_piece₄ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if k = a then E i j * (E j b * E k i) else 0)) =
-      ∑ i : Fin 3, ∑ j : Fin 3, E i j * (E j b * E a i) := by
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-private theorem cas3_piece₅ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if b = k then E i j * (E j k * E a i) else 0)) =
-      ∑ i : Fin 3, ∑ j : Fin 3, E i j * (E j b * E a i) := by
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-private theorem cas3_piece₆ (a b : Fin 3) :
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-        (if i = a then E i j * (E j k * E k b) else 0)) =
-      ∑ j : Fin 3, ∑ k : Fin 3, E a j * (E j k * E k b) := by
-  rw [Finset.sum_eq_single a]
-  · simp only [ite_true]
-  · intro i _ hi
-    simp only [hi, ite_false, Finset.sum_const_zero]
-  · intro h
-    exact absurd (Finset.mem_univ a) h
-
-private theorem mul_casimir3 (hE : IsBracketFamily E) (a b : Fin 3) :
-    E a b * casimir3 E = casimir3 E * E a b := by
-  have hA : E a b * casimir3 E = ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-      E a b * (E i j * (E j k * E k i)) := by
-    simp only [casimir3, Finset.mul_sum]
-  have hB : casimir3 E * E a b = ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
-      E i j * (E j k * (E k i * E a b)) := by
-    simp only [casimir3, Finset.sum_mul, mul_assoc]
-  have hsum := Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun i _ =>
-    Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun j _ =>
-      Finset.sum_congr (s₁ := (Finset.univ : Finset (Fin 3))) rfl fun k _ =>
-        cas3_summand hE a b i j k
-  simp only [Finset.sum_add_distrib] at hsum
-  rw [cas3_piece₂, cas3_piece₄, cas3_piece₆, cas3_piece₁, cas3_piece₃,
-    cas3_piece₅] at hsum
-  rw [hA, hB]
-  refine add_right_cancel
-    (b := (∑ i : Fin 3, ∑ k : Fin 3, E i b * (E a k * E k i)) +
-      (∑ i : Fin 3, ∑ j : Fin 3, E i j * (E j b * E a i)) +
-        ∑ j : Fin 3, ∑ k : Fin 3, E a j * (E j k * E k b)) ?_
-  rw [← add_assoc, ← add_assoc, hsum]
-  abel
-
-private theorem casimir1_mul_casimir2 (hE : IsBracketFamily E) :
-    casimir1 E * casimir2 E = casimir2 E * casimir1 E := by
-  simp only [casimir1, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _ => mul_casimir2 hE a a
-
-private theorem casimir1_mul_casimir3 (hE : IsBracketFamily E) :
-    casimir1 E * casimir3 E = casimir3 E * casimir1 E := by
-  simp only [casimir1, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _ => mul_casimir3 hE a a
-
-private theorem casimir2_mul_casimir3 (hE : IsBracketFamily E) :
-    casimir2 E * casimir3 E = casimir3 E * casimir2 E := by
-  simp only [casimir2, Finset.sum_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_assoc, mul_casimir3 hE j i, ← mul_assoc, mul_casimir3 hE i j, mul_assoc]
-
+/-- In a possibly nonunital ring, if the `3 × 3` family `E` acts by the bracket rule
+on `F`, the trace of `F` commutes with each entry of `E`. -/
+private theorem BracketAction.trace (hF : BracketAction E F) (a b : Fin 3) :
+    Commute (∑ i, F i i) (E a b) := by
+  apply Commute.symm
+  apply sub_eq_zero.mp
+  rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  simp only [hF a b, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, sub_self]
 
 /-- The first Casimir commutes with every generator of a bracket family. -/
 public theorem casimir1_commute_generator (hE : IsBracketFamily E) (i j : Fin 3) :
     Commute (casimir1 E) (E i j) :=
-  (mul_casimir1 hE i j).symm
+  BracketAction.trace hE i j
 
 /-- The second Casimir commutes with every generator of a bracket family. -/
 public theorem casimir2_commute_generator (hE : IsBracketFamily E) (i j : Fin 3) :
     Commute (casimir2 E) (E i j) :=
-  (mul_casimir2 hE i j).symm
+  (BracketAction.mul hE hE).trace i j
 
 /-- The third Casimir commutes with every generator of a bracket family. -/
 public theorem casimir3_commute_generator (hE : IsBracketFamily E) (i j : Fin 3) :
-    Commute (casimir3 E) (E i j) :=
-  (mul_casimir3 hE i j).symm
+    Commute (casimir3 E) (E i j) := by
+  simpa only [casimir3, Finset.mul_sum] using
+    (BracketAction.mul hE (BracketAction.mul hE hE)).trace i j
 
 /-- The first and second Casimirs of a bracket family commute. -/
 public theorem commute_casimir1_casimir2 (hE : IsBracketFamily E) :
     Commute (casimir1 E) (casimir2 E) :=
-  casimir1_mul_casimir2 hE
+  Commute.sum_left _ _ _ fun i _ => (casimir2_commute_generator hE i i).symm
 
 /-- The first and third Casimirs of a bracket family commute. -/
 public theorem commute_casimir1_casimir3 (hE : IsBracketFamily E) :
     Commute (casimir1 E) (casimir3 E) :=
-  casimir1_mul_casimir3 hE
+  Commute.sum_left _ _ _ fun i _ => (casimir3_commute_generator hE i i).symm
 
 /-- The second and third Casimirs of a bracket family commute. -/
 public theorem commute_casimir2_casimir3 (hE : IsBracketFamily E) :
     Commute (casimir2 E) (casimir3 E) :=
-  casimir2_mul_casimir3 hE
+  Commute.sum_left _ _ _ fun i _ => Commute.sum_left _ _ _ fun j _ =>
+    (casimir3_commute_generator hE i j).symm.mul_left (casimir3_commute_generator hE j i).symm
 
 /-- The Casimir elements of a `𝔤𝔩₃` bracket family commute with every
 generator of the family, and they commute with each other. In the motivating
