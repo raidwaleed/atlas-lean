@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Statistics.RecursiveIndependence
 import Mathlib.Probability.Kernel.CondDistrib
+import MathlibExt.Probability.Kernel.CompProdMap
 
 /-!
 # Relevance under PCWT laws is reachability through marginal dependencies
@@ -52,16 +53,6 @@ section Generic
 variable {Ω α β δ γ X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace α] [MeasurableSpace β]
   [MeasurableSpace δ] [MeasurableSpace γ] [MeasurableSpace X] [MeasurableSpace Y]
 
--- Pushing a composition-product forward along a map of its first component.
-private lemma map_compProd_left (ρ : Measure X) [IsFiniteMeasure ρ] {φ : X → Y} (hφ : Measurable φ)
-    (κ : Kernel Y α) [IsFiniteKernel κ] :
-    (ρ ⊗ₘ κ.comap φ hφ).map (Prod.map φ id) = ρ.map φ ⊗ₘ κ := by
-  ext s hs
-  rw [Measure.map_apply (hφ.prodMap measurable_id) hs,
-    Measure.compProd_apply (hφ.prodMap measurable_id hs), Measure.compProd_apply hs,
-    lintegral_map (κ.measurable_kernel_prodMk_left hs) hφ]
-  rfl
-
 variable [StandardBorelSpace Ω] [StandardBorelSpace α] [Nonempty α] [StandardBorelSpace β]
   [Nonempty β] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : Ω → α} {g : Ω → β} {k : Ω → γ}
 
@@ -82,7 +73,8 @@ private lemma condIndepFun_of_map_eq (hf : Measurable f) (hg : Measurable g) (hk
     calc μ.map (fun ω => (k ω, f ω))
         = μ.map (Prod.map Prod.fst id ∘ fun ω => ((k ω, g ω), f ω)) := rfl
       _ = (μ.map (fun ω => (k ω, g ω)) ⊗ₘ η.prodMkRight β).map (Prod.map Prod.fst id) := h1
-      _ = (μ.map (fun ω => (k ω, g ω))).map Prod.fst ⊗ₘ η := map_compProd_left _ measurable_fst η
+      _ = (μ.map (fun ω => (k ω, g ω))).map Prod.fst ⊗ₘ η :=
+        Measure.map_prodMap_compProd_comap _ measurable_fst η
       _ = μ.map k ⊗ₘ η := by rw [Measure.map_map measurable_fst hkg]; rfl
   have hae : condDistrib f k μ =ᵐ[μ.map k] η :=
     condDistrib_ae_eq_of_measure_eq_compProd hk.aemeasurable hf.aemeasurable hmarg
@@ -110,7 +102,7 @@ private lemma condIndepFun_weakUnion (hf : Measurable f) (hg : Measurable g) (hu
   have e2 : μ.map (fun ω => ((k ω, u ω), g ω)) =
       (μ.map (fun ω => (k ω, (g ω, u ω)))).map (fun p : γ × (β × δ) => ((p.1, p.2.2), p.2.1)) := by
     rw [Measure.map_map hr (by fun_prop)]; rfl
-  rw [e1, e2, h, ← map_compProd_left _ hr]
+  rw [e1, e2, h, ← Measure.map_prodMap_compProd_comap _ hr]
   rfl
 
 -- Contraction.
@@ -142,7 +134,7 @@ private lemma condIndepFun_contraction (hf : Measurable f) (hg : Measurable g) (
   have e2 : μ.map (fun ω => (k ω, (g ω, u ω))) =
       (μ.map (fun ω => ((k ω, u ω), g ω))).map (fun p : (γ × δ) × β => (p.1.1, (p.2, p.1.2))) := by
     rw [Measure.map_map hr (by fun_prop)]; rfl
-  rw [e1, e2, h₁', ← map_compProd_left _ hr]
+  rw [e1, e2, h₁', ← Measure.map_prodMap_compProd_comap _ hr]
   rfl
 
 end Generic
