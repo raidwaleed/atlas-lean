@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.NumberTheory.VanDerWaerdenConjecture.Internal.Elimination
 public import Mathlib.RingTheory.Radical.NatInt
+import Mathlib.Algebra.Polynomial.OfFn
 
 /-!
 # Van der Waerden's conjecture: discriminants and indices
@@ -64,9 +65,7 @@ private lemma power_sum_nilpotence {ι A : Type} [Fintype ι] [CommRing A] [IsDo
       rw [map_mul]
       apply dvd_mul_of_dvd_right
       simpa [MvPolynomial.psum] using h a.2 (by omega)
-    have hk' : (k : A) ∣ n.factorial := by
-      obtain ⟨m, hm⟩ := Nat.dvd_factorial hk hkn
-      exact ⟨m, by rw [hm, Nat.cast_mul]⟩
+    have hk' : (k : A) ∣ n.factorial := Nat.cast_dvd_cast (Nat.dvd_factorial hk hkn)
     have hv := (mul_dvd_mul (dvd_refl d) hk').trans hh
     rw [mul_comm d,
       mul_dvd_mul_iff_left (by exact_mod_cast (show k ≠ 0 by omega) : (k : A) ≠ 0)] at hv
@@ -255,9 +254,9 @@ private lemma radD_clears {z : F} (hz : z ∈ dual F) :
       (radD F : 𝓞 F) ∣ u ^ finrank ℚ F := by
   obtain ⟨d, hs, hd, hi⟩ := squarefree_denominator hz
   have hd' : d ∣ radD F := by
-    rw [radD, modulus, DisjointUnitSums.label, ← Nat.prod_primeFactors_of_squarefree hs]
-    exact Finset.prod_dvd_prod_of_subset _ _ id
-      (Nat.primeFactors_mono hd (Int.natAbs_ne_zero.mpr (NumberField.discr_ne_zero F)))
+    rw [radD_eq_radical]
+    exact (UniqueFactorizationMonoid.dvd_radical_iff hs.isRadical
+      (Int.natAbs_ne_zero.mpr (NumberField.discr_ne_zero F))).mpr hd
   have hint : IsIntegral ℤ ((radD F:F) * (finrank ℚ F).factorial * z) := by
     obtain ⟨a, ha⟩ := hd'
     rw [ha, Nat.cast_mul, mul_comm (d : F), mul_assoc, mul_assoc]
@@ -308,8 +307,8 @@ private lemma discr_bound (F : Type) [Field F] [NumberField F] :
     (NumberField.discr F).natAbs * Ideal.absNorm (redIdeal F) ≤
       (radD F * (finrank ℚ F).factorial) ^ finrank ℚ F := by
   have hd := map_dvd Ideal.absNorm (different_radical F)
-  rw [map_mul, NumberField.absNorm_differentIdeal F, Ideal.absNorm_span_singleton,
-    Algebra.norm_natCast, RingOfIntegers.rank, ← Nat.cast_pow, Int.natAbs_natCast] at hd
+  rw [map_mul, NumberField.absNorm_differentIdeal F, Ideal.absNorm_span_natCast,
+    RingOfIntegers.rank] at hd
   exact Nat.le_of_dvd (pow_pos (Nat.mul_pos (radD_pos F) (Nat.factorial_pos _)) _) hd
 
 private lemma f_dvd_deriv_mul {K' : Type} [Field K'] {f g : K'[X]} {m : ℕ} (h : f ∣ g ^ m) :
@@ -356,8 +355,19 @@ private lemma power_dvd_of_nilpotent (x : 𝓞 F) {ℓ : ℕ} [Fact ℓ.Prime]
 def localIndex (p : ℤ[X]) (ℓ : ℕ) [Fact ℓ.Prime] :=
   (EuclideanDomain.gcd (reduce p ℓ) (derivative (reduce p ℓ))).natDegree
 
-private def localRad (F : Type) [Field F] [NumberField F] (ℓ : ℕ) :=
+private def localRad (F : Type) [Field F] (ℓ : ℕ) :=
   (Ideal.span {(ℓ : 𝓞 F)}).radical
+
+/-- In a number field `F`, the norm of the radical of `(m)` divides `m^[F:ℚ]` for `m : ℕ`. -/
+private lemma absNorm_localRad_dvd (F : Type) [fieldF : Field F] [nfF : NumberField F] (m : ℕ) :
+    Ideal.absNorm (localRad F m) ∣ m ^ finrank ℚ F := by
+  rw [← RingOfIntegers.rank, ← Ideal.absNorm_span_natCast]
+  exact Ideal.absNorm_dvd_absNorm_of_le Ideal.le_radical
+
+/-- For prime `ℓ`, reducing `p ∈ box n H` modulo `ℓ` gives a monic polynomial of degree `n`. -/
+private lemma reduce_mem_monicSet (hp : p ∈ box n H) (ℓ : ℕ) [hℓ : Fact ℓ.Prime] :
+    reduce p ℓ ∈ monicSet (ZMod ℓ) n :=
+  ⟨hp.1.map _, (hp.1.natDegree_map _).trans (natDegree_eq_of_degree_eq_some hp.2.1)⟩
 
 private lemma localRad_card {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hp : p ∈ box n H)
     (x : 𝓞 F) (hmin : p = minpoly ℤ x) :
@@ -365,44 +375,29 @@ private lemma localRad_card {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hp : p ∈ box 
   classical
   let r := n - localIndex p ℓ
   let I := localRad F ℓ
-  have : Finite (𝓞 F ⧸ I) := by
-    apply (Ideal.absNorm_ne_zero_iff I).mp
-    have hd : I ∣ Ideal.span {(ℓ : 𝓞 F)} := Ideal.dvd_iff_le.mpr Ideal.le_radical
-    have hv := map_dvd Ideal.absNorm hd
-    rw [Ideal.absNorm_span_singleton, Algebra.norm_natCast, ← Nat.cast_pow,
-      Int.natAbs_natCast] at hv
-    exact ne_zero_of_dvd_ne_zero (pow_ne_zero _ hℓ.out.ne_zero) hv
-  let g := fun v : Fin r → ZMod ℓ ↦ ∑ i, C ((v i).val : ℤ) * (X : ℤ[X]) ^ i.val
+  have : Finite (𝓞 F ⧸ I) := (Ideal.absNorm_ne_zero_iff I).mp
+    (ne_zero_of_dvd_ne_zero (pow_ne_zero _ hℓ.out.ne_zero) (absNorm_localRad_dvd F ℓ))
+  let g (v : Fin r → ZMod ℓ) := Polynomial.ofFn r fun i ↦ ((v i).val : ℤ)
   have hcoeff (v : Fin r → ZMod ℓ) (i : Fin r) : (reduce (g v) ℓ).coeff i.val = v i := by
-    rw [reduce, coeff_map]
-    unfold g
-    rw [finsetSum_coeff, Finset.sum_eq_single i]
-    · rw [coeff_C_mul, coeff_X_pow, ite_eq_left rfl, mul_one, eq_intCast, Int.cast_natCast,
-        ZMod.natCast_zmod_val]
-    · intro j _ hj
-      rw [coeff_C_mul, coeff_X_pow,
-        ite_eq_right (show i.val ≠ j.val from fun h ↦ hj (Fin.ext h.symm)), mul_zero]
-    · simp
+    simp [reduce, coeff_map, g, i.isLt]
   let code := fun v : Fin r → ZMod ℓ ↦ Ideal.Quotient.mk I ((aeval x) (g v))
   have hi : Injective code := by
     intro v w he
     funext i
     have hr : 0 < r := Nat.zero_lt_of_lt i.isLt
-    have hdeg (v : Fin r → ZMod ℓ) : (g v).natDegree ≤ r - 1 := by
-      refine natDegree_sum_le_of_forall_le _ _ fun j _ ↦ ?_
-      exact (natDegree_C_mul_le _ _).trans ((natDegree_X_pow_le _).trans (by omega))
+    have hdeg (v : Fin r → ZMod ℓ) : (g v).natDegree ≤ r - 1 :=
+      Nat.le_sub_one_of_lt (ofFn_natDegree_lt hr _)
     have hmem : (aeval x) (g v - g w) ∈ I := by rw [map_sub]; exact Ideal.Quotient.eq.mp he
     obtain ⟨m, hm⟩ := Ideal.mem_radical_iff.mp hmem
     obtain ⟨k, hk⟩ := power_dvd_of_nilpotent x hmin (g v - g w) (m := m) (ℓ := ℓ)
       (Ideal.mem_span_singleton.mp hm)
     have hz : reduce (g v - g w) ℓ = 0 := by
       by_contra hne
-      have h := deg_of_dividing_power (hp.1.map _).ne_zero hne hk
+      obtain ⟨hm, heq⟩ := reduce_mem_monicSet hp ℓ
+      have h := deg_of_dividing_power hm.ne_zero hne hk
       have hdeg' : (reduce (g v - g w) ℓ).natDegree ≤ r - 1 :=
         natDegree_map_le.trans ((natDegree_sub_le _ _).trans (max_le (hdeg v) (hdeg w)))
       change (reduce p ℓ).natDegree ≤ localIndex p ℓ + _ at h
-      have heq : (reduce p ℓ).natDegree = n := (hp.1.natDegree_map _).trans
-        (natDegree_eq_of_degree_eq_some hp.2.1)
       unfold r at *
       omega
     have hred : reduce (g v) ℓ = reduce (g w) ℓ := sub_eq_zero.mp (by
@@ -419,22 +414,13 @@ divides `radD F`, then `ℓ ^ (n - localIndex p ℓ)` divides the norm of `redId
 lemma local_rad_divides {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hp : p ∈ box n H)
     (x : 𝓞 F) (hmin : p = minpoly ℤ x) (hd : ℓ ∣ radD F) :
     ℓ ^ (n - localIndex p ℓ) ∣ Ideal.absNorm (redIdeal F) := by
-  have hm : localRad F ℓ ∣ Ideal.span {(ℓ : 𝓞 F)} := Ideal.dvd_iff_le.mpr Ideal.le_radical
-  have hv := map_dvd Ideal.absNorm hm
-  rw [Ideal.absNorm_span_singleton, Algebra.norm_natCast, ← Nat.cast_pow, Int.natAbs_natCast] at hv
-  obtain ⟨m, _, he⟩ := (Nat.dvd_prime_pow hℓ.out).mp hv
-  have hb := localRad_card (ℓ := ℓ) hp x hmin
-  rw [he] at hb
-  have hrad : localRad F ℓ ∣ redIdeal F := by
-    apply Ideal.dvd_iff_le.mpr
-    apply Ideal.radical_mono
-    apply (Ideal.span_singleton_le_iff_mem _).mpr
-    apply Ideal.mem_span_singleton.mpr
-    obtain ⟨d, hd⟩ := hd
-    exact ⟨d, by rw [hd, Nat.cast_mul]⟩
-  refine dvd_trans ?_ (map_dvd Ideal.absNorm hrad)
-  rw [he]
-  exact pow_dvd_pow _ ((Nat.pow_le_pow_iff_right hℓ.out.one_lt).mp hb)
+  have hrad : redIdeal F ≤ localRad F ℓ :=
+    Ideal.radical_mono (Ideal.span_singleton_le_span_singleton.mpr (Nat.cast_dvd_cast hd))
+  refine dvd_trans ?_ (Ideal.absNorm_dvd_absNorm_of_le hrad)
+  obtain ⟨m, _, he⟩ := (Nat.dvd_prime_pow hℓ.out).mp (absNorm_localRad_dvd F ℓ)
+  rw [he, Nat.pow_dvd_pow_iff_le_right hℓ.out.one_lt, ← Nat.pow_le_pow_iff_right hℓ.out.one_lt,
+    ← he]
+  exact localRad_card hp x hmin
 
 /-- `localIndex p ℓ` if `ℓ` is prime, and `0` otherwise. -/
 def idx (p : ℤ[X]) (ℓ : ℕ) : ℕ :=
@@ -444,24 +430,16 @@ def idx (p : ℤ[X]) (ℓ : ℕ) : ℕ :=
 lemma idx_eq (p : ℤ[X]) (ℓ : ℕ) [hℓ : Fact ℓ.Prime] : idx p ℓ = localIndex p ℓ := by
   rw [idx, dite_eq_left hℓ.out]
 
+/-- For prime `ℓ` and monic `f` of degree `n` over `ZMod ℓ`, `gcd(f, f')` has degree at most `n`. -/
+private lemma gcd_derivative_degree_le {ℓ : ℕ} [hℓ : Fact ℓ.Prime] {f : (ZMod ℓ)[X]}
+    (hf : f ∈ monicSet (ZMod ℓ) n) : (EuclideanDomain.gcd f (derivative f)).natDegree ≤ n :=
+  (natDegree_le_of_dvd (EuclideanDomain.gcd_dvd_left _ _) hf.1.ne_zero).trans_eq hf.2
+
 /-- For `p ∈ box n H` and a prime `ℓ`, `idx p ℓ ≤ n`. -/
 lemma idx_le (hp : p ∈ box n H) {ℓ : ℕ} (h : ℓ.Prime) : idx p ℓ ≤ n := by
   have : Fact ℓ.Prime := ⟨h⟩
-  rw [idx_eq, localIndex]
-  refine (natDegree_le_of_dvd (EuclideanDomain.gcd_dvd_left _ _)
-    ((hp.1.map (algebraMap ℤ (ZMod ℓ))).ne_zero)).trans_eq ?_
-  rw [hp.1.natDegree_map]
-  exact natDegree_eq_of_degree_eq_some hp.2.1
-
-private lemma coprime_prod_dvd {s : Finset ℕ} (hs : ∀ ℓ ∈ s, ℓ.Prime) (e : ℕ → ℕ)
-    {m : ℕ} (hd : ∀ ℓ ∈ s, ℓ ^ e ℓ ∣ m) : ∏ ℓ ∈ s, ℓ ^ e ℓ ∣ m := by
-  rw [← Int.natCast_dvd_natCast, Nat.cast_prod]
-  apply Finset.prod_dvd_of_coprime
-  · intro i hi j hj hne
-    apply Int.isCoprime_iff_nat_coprime.mpr
-    rw [Int.natAbs_natCast, Int.natAbs_natCast]
-    exact ((Nat.coprime_primes (hs i hi) (hs j hj)).mpr hne).pow_left _ |>.pow_right _
-  · exact fun ℓ h ↦ Int.natCast_dvd_natCast.mpr (hd ℓ h)
+  rw [idx_eq]
+  exact gcd_derivative_degree_le (reduce_mem_monicSet hp ℓ)
 
 /-- The primes dividing the discriminant of `F`. -/
 def discPrimes (F : Type) [Field F] [NumberField F] := (NumberField.discr F).natAbs.primeFactors
@@ -476,18 +454,14 @@ theorem discr_index_bound (hp : p ∈ box n H) (hd : finrank ℚ F = n)
   have hpr : ∀ ℓ ∈ s, ℓ.Prime := fun _ h ↦ Nat.prime_of_mem_primeFactors h
   have hpos : 0 < a := Finset.prod_pos fun ℓ h ↦ pow_pos (hpr ℓ h).pos _
   have hl : a ∣ Ideal.absNorm (redIdeal F) := by
-    apply coprime_prod_dvd hpr
+    refine Finset.prod_dvd_of_isRelPrime (fun i hi j hj hne ↦ Nat.coprime_iff_isRelPrime.mp
+      (((Nat.coprime_primes (hpr i hi) (hpr j hj)).mpr hne).pow _ _)) ?_
     intro ℓ hℓ
     have : Fact ℓ.Prime := ⟨hpr ℓ hℓ⟩
     rw [idx_eq]
     exact local_rad_divides hp x hmin (Finset.dvd_prod_of_mem id hℓ)
-  have hred : Ideal.absNorm (redIdeal F) ≠ 0 := by
-    have hm := map_dvd Ideal.absNorm (different_radical F)
-    rw [map_mul, Ideal.absNorm_span_singleton, Algebra.norm_natCast, ← Nat.cast_pow,
-      Int.natAbs_natCast] at hm
-    intro hz
-    rw [hz, mul_zero, zero_dvd_iff] at hm
-    exact (pow_ne_zero _ (Nat.mul_pos (radD_pos F) (Nat.factorial_pos _)).ne') hm
+  have hred : Ideal.absNorm (redIdeal F) ≠ 0 :=
+    ne_zero_of_dvd_ne_zero (pow_ne_zero _ (radD_pos F).ne') (absNorm_localRad_dvd F (radD F))
   have hb := discr_bound F
   rw [hd] at hb
   apply le_of_mul_le_mul_right _ hpos
@@ -639,8 +613,7 @@ private lemma decor_estimate (hn : 3 ≤ n) (hℓ : n < ℓ) :
   let I := Finset.range (n + 1)
   have hsub : decor n ℓ ⊆ ⋃ k ∈ I, S k := by
     rintro ⟨f, i⟩ ⟨hf, hi⟩
-    have hle : gi f ≤ n := (natDegree_le_of_dvd
-      (EuclideanDomain.gcd_dvd_left f (derivative f)) hf.1.ne_zero).trans_eq hf.2
+    have hle : gi f ≤ n := gcd_derivative_degree_le hf
     exact Set.mem_iUnion₂.mpr ⟨gi f, Finset.mem_range.mpr (Nat.lt_succ_of_le hle),
       ⟨hf, rfl⟩, Finset.mem_range.mpr hi⟩
   have hfin : (⋃ k ∈ I, S k).Finite := by
@@ -665,8 +638,7 @@ private lemma local_decor_estimate (hn : 3 ≤ n) (ℓ : ℕ) [hℓ : Fact ℓ.P
     exact ⟨hf, hc.trans (Nat.mul_le_mul_right _ (Nat.le_add_right _ _))⟩
   have hsub : decor n ℓ ⊆ monicSet (ZMod ℓ) n ×ˢ (↑(Finset.range (n ^ n)) : Set ℕ) := by
     rintro ⟨f, i⟩ ⟨hf, hi⟩
-    have hle : gi f ≤ n := (natDegree_le_of_dvd
-      (EuclideanDomain.gcd_dvd_left f (derivative f)) hf.1.ne_zero).trans_eq hf.2
+    have hle : gi f ≤ n := gcd_derivative_degree_le hf
     exact ⟨hf, Finset.mem_range.mpr (hi.trans_le ((Nat.pow_le_pow_right hℓ.out.pos hle).trans
       (Nat.pow_le_pow_left h _)))⟩
   have hf := (monicSet_finite (ZMod ℓ) n).prod (Finset.range (n ^ n)).finite_toSet
@@ -718,11 +690,13 @@ private lemma weighted_box_count (hn : 3 ≤ n) (H : ℕ) (s : Finset ℕ) (hs :
         rw [Int.natCast_ediv, Nat.cast_mul, Nat.cast_ofNat]
         exact Int.ediv_le_ediv hm (by omega)
       exact Nat.lt_succ_of_le (Int.toNat_le.mpr hu)⟩
+  have code₁_val (p : A) (i : Fin n) :
+      ((code₁ p i).val : ℤ) = (p.val.coeff i + H) / (m : ℤ) :=
+    Int.toNat_of_nonneg (Int.ediv_nonneg
+      (neg_le_iff_add_nonneg.mp (abs_le.mp ((hbox p).2.2 i i.isLt)).1) hm.le)
   let code₂ : S → (∀ ℓ : s, ↥(T ℓ)) := fun p ℓ ↦
     ⟨(reduce p.1.val ℓ.val, (p.2 ℓ).val), by
-      have hp := hbox p.1
-      refine ⟨⟨hp.1.map _, (hp.1.natDegree_map _).trans (natDegree_eq_of_degree_eq_some hp.2.1)⟩,
-        ?_⟩
+      refine ⟨reduce_mem_monicSet (hbox p.1) ℓ.val, ?_⟩
       exact lt_of_lt_of_eq (p.2 ℓ).isLt (congrArg (fun k ↦ ℓ.val ^ k) (idx_eq p.1.val ℓ.val))⟩
   let code (p : S) := (code₁ p.1, code₂ p)
   have inj : Injective code := by
@@ -738,14 +712,8 @@ private lemma weighted_box_count (hn : 3 ≤ n) (H : ℕ) (s : Finset ℕ) (hs :
       refine div_code_inj (H := H) hs (fun ℓ hℓ ↦ ?_) ?_
       · have hh : reduce p.val ℓ = reduce q.val ℓ := congrArg (fun z ↦ (z.2 ⟨ℓ, hℓ⟩).val.1) he
         simpa [reduce, coeff_map] using congrArg (fun r : (ZMod ℓ)[X] ↦ r.coeff i) hh
-      · have he' : ((p.val.coeff i + H) / (m : ℤ)).toNat =
-            ((q.val.coeff i + H) / (m : ℤ)).toNat := congrArg (fun z ↦ (z.1 i).val) he
-        have h₁ := (abs_le.mp (hp.2.2 i i.isLt)).1
-        have h₂ := (abs_le.mp (hq.2.2 i i.isLt)).1
-        have u₁ := Int.ediv_nonneg (show 0 ≤ p.val.coeff i + H by omega) hm.le
-        have v₁ := Int.ediv_nonneg (show 0 ≤ q.val.coeff i + H by omega) hm.le
-        change (p.val.coeff i + H) / (m : ℤ) = (q.val.coeff i + H) / (m : ℤ)
-        omega
+      · rw [← code₁_val p i, ← code₁_val q i]
+        exact congrArg (fun z ↦ ((z.1 i).val : ℤ)) he
     subst q
     have huv : u = v := by
       funext ℓ
@@ -771,13 +739,6 @@ private lemma weighted_box_count (hn : 3 ≤ n) (H : ℕ) (s : Finset ℕ) (hs :
     exact Finset.prod_attach s (fun ℓ ↦ ℓ ^ idx p.val ℓ)
   rw [hsize] at hl
   exact hl.trans (Nat.mul_le_mul_left _ hcard)
-
-private lemma fromField_weight (hn : 3 ≤ n) (hd : finrank ℚ F = n) (hp : p ∈ fromField F n H) :
-    (NumberField.discr F).natAbs ≤ (n.factorial) ^ n * indexWeight (discPrimes F) p ∧
-    ∀ ℓ ∈ discPrimes F, ℓ.Prime ∧ (ℓ : ℤ) ∣ NumberField.discr (L p) := by
-  refine ⟨fromField_discr hd hp, fun ℓ hℓ ↦ ⟨Nat.prime_of_mem_primeFactors hℓ, ?_⟩⟩
-  exact (Int.dvd_natAbs.mp (Int.natCast_dvd_natCast.mpr (Nat.dvd_of_mem_primeFactors hℓ))).trans
-    (split_discr hn hp)
 
 /-- The number `n! |W n (X ^ n + X)|`. -/
 def badPart (n : ℕ) := n.factorial * (W n (X ^ n + X : ℤ[X])).natAbs
@@ -829,7 +790,8 @@ lemma goodDisc_weight (hn : 3 ≤ n) (hd : finrank ℚ F = n) (hp : p ∈ fromFi
     exact Nat.pow_le_pow_right h.pos (idx_le hp.1.1 h)
   have he : indexWeight (discPrimes F) p = indexWeight S p * indexWeight (goodDisc n F) p :=
     (Finset.prod_sdiff hs).symm
-  refine (fromField_weight hn hd hp).1.trans ?_
+  refine (fromField_discr hd hp).trans ?_
+  change n.factorial ^ n * indexWeight (discPrimes F) p ≤ _
   rw [he, mul_pow, mul_assoc]
   exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hw)
 
@@ -927,9 +889,7 @@ lemma overhead_pow (n m : ℕ) (s : Finset ℕ) (hs : ∀ ℓ ∈ s, ℓ.Prime) 
     ⟨(hs ℓ (ht h)).pos, (Finset.mem_filter.mp h).2⟩
   have hc : T.card ≤ a := (Finset.card_le_card hb).trans (by simp [Nat.card_Icc])
   have ha : 0 < a := by unfold a overhead price; positivity
-  rw [penalty, ← pow_mul (overhead n) s.card m, Nat.mul_comm s.card m,
-    pow_mul (overhead n) m s.card, ← pow_mul (overhead n) ((overhead n) ^ m) m,
-    Nat.mul_comm ((overhead n) ^ m) m, pow_mul (overhead n) m]
+  rw [penalty, pow_right_comm (overhead n) s.card m, pow_right_comm (overhead n) _ m]
   change a ^ s.card ≤ a ^ a * modulus s
   rw [← Finset.prod_const, ← Finset.prod_sdiff ht, mul_comm]
   refine Nat.mul_le_mul ?_ ?_
@@ -948,8 +908,7 @@ private lemma overhead_bound (n : ℕ) {m : ℕ} (hm : 1 ≤ m) (hH : 1 ≤ H)
   have hu := pad_one hH m
   have hH' : (1 : ℝ) ≤ H := by exact_mod_cast hH
   apply le_of_pow_le_pow_left₀ (by omega : m ≠ 0) (by positivity)
-  rw [mul_pow, mul_pow (2 : ℝ), ← pow_mul (pad H m) 2 m, Nat.mul_comm 2 m,
-    pow_mul (pad H m) m 2, pad_pow _ hm]
+  rw [mul_pow, mul_pow (2 : ℝ), pow_right_comm (pad H m) 2 m, pad_pow _ hm]
   have hle : pad H m ≤ H := by
     exact (le_self_pow₀ hu (by omega : m ≠ 0)).trans_eq (pad_pow _ hm)
   have h2 : (2 : ℝ) ≤ 2 ^ m := le_self_pow₀ (by norm_num) (by omega)
