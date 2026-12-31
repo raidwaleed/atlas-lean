@@ -95,13 +95,17 @@ private theorem negligibleAdv_sqrt {ε : ℕ → ℝ} (h : NegligibleAdv ε) :
 -- `respond y s c`. Its state after the commitment is a function of `y` and `s`, so answering a
 -- second challenge with the same key and coins rewinds it to that point.
 structure Impersonator (G : Type*) (q : ℕ) (S : Type*) where
+  /-- The commitment `commit y s` on the public key `y` and the coins `s`. -/
   commit : G → S → G
+  /-- The answer `respond y s c` to a challenge `c`, on the public key `y` and the coins `s`. -/
   respond : G → S → ZMod q → ZMod q
 
 -- An eavesdropping impersonation adversary with coins in `S` (Boneh and Shoup, Attack Game 18.2):
 -- an impersonator whose two moves also take the `Q` conversations `(I, c, z)` it has seen.
 structure Eavesdropper (G : Type*) (q Q : ℕ) (S : Type*) where
+  /-- The commitment, on the public key, the `Q` conversations `(I, c, z)` seen and the coins. -/
   commit : G → (Fin Q → G × ZMod q × ZMod q) → S → G
+  /-- The answer to a challenge, on the public key, the `Q` conversations seen and the coins. -/
   respond : G → (Fin Q → G × ZMod q × ZMod q) → S → ZMod q → ZMod q
 
 section Concrete

@@ -148,8 +148,8 @@ numbered from $0$ (episode $k$ and stage $h$ here are episode $k + 1$ and step $
 source, and stage $H$ is its step $H + 1$). The backward sweep of episode $k$ gives the values
 $Q^k_h(x, a) = 0$ for $h \ge H$ and, for $h = H - 1, \dots, 0$,
 
-$$Q^k_h(x, a) = \min\Big\{ (w^k_h)^{\mathsf T} \phi(x, a)
-  + \beta_k \big[\phi(x, a)^{\mathsf T} (\Lambda^k_h)^{-1} \phi(x, a)\big]^{1/2},\ H \Big\},$$
+$$Q^k_h(x, a) = \min\Big\{ (w^k_h)^{\mathsf T} \phi(x, a) +
+  \beta_k \big[\phi(x, a)^{\mathsf T} (\Lambda^k_h)^{-1} \phi(x, a)\big]^{1/2},\ H \Big\},$$
 
 $$w^k_h = (\Lambda^k_h)^{-1} \sum_{\tau < k} \phi^\tau_h
   \Big[ r_h(x^\tau_h, a^\tau_h) + \sup_{b \in A} Q^k_{h+1}(x^\tau_{h+1}, b) \Big],$$
@@ -497,8 +497,13 @@ variable {S : Type*} {A ι : Type} [Fintype ι] [DecidableEq ι] {H : ℕ}
 -- each stage `h < H` the feature vectors of all actions at the state, the action taken and the
 -- reward received.
 structure Store (A ι : Type) (H : ℕ) where
+  /-- `invs h` is the current matrix of stage `h < H`, the Sherman–Morrison iterate (the inverse
+  Gram matrix when `λ > 0`). -/
   invs : Fin H → Matrix ι ι ℝ
+  /-- `weights h` holds the weights of stage `h` from the last sweep. -/
   weights : Fin H → ι → ℝ
+  /-- One record per past episode: at each stage `h < H`, the feature vectors of all actions at
+  the state, the action taken and the reward received. -/
   records : List (Fin H → (A → ι → ℝ) × A × ℝ)
 
 -- The number of cells of the memory, one per real number and per action: `H d²` for the matrices,
