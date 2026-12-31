@@ -18,11 +18,11 @@ The image of $f$ consists of the worlds that can be reached from $w$ by finitely
 
 ## Proof depends on
 
-None.
+- [A step can be lifted along a tree in a commuting Church–Rosser frame](lifting-a-step-along-a-tree.md)
 
 ## Expansion
 
-A good expansion adds the case of frames whose relations satisfy further Horn conditions, such as transitivity, and compares the construction with the proofs of D. Gabbay and V. Shehtman for products of modal logics; their place is to be found.
+The step by which the two trees are enlarged has the page above. A good expansion adds the case of frames whose relations satisfy further Horn conditions, such as transitivity, and compares the construction with the proofs of D. Gabbay and V. Shehtman for products of modal logics; their place is to be found.
 
 ## Sources
 

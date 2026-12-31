@@ -31,6 +31,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Bimodal validity passes to point-generated subframes](point-generated-bimodal-validity.md)
 - [Validity on the rooted frames for a bimodal logic](validity-on-rooted-frames.md)
 - [Commuting frames with the Church–Rosser property are covered by products](commuting-church-rosser-frames-are-covered-by-products.md)
+- [A step can be lifted along a tree in a commuting Church–Rosser frame](lifting-a-step-along-a-tree.md)
 - [Undecidability with unbounded cluster-depth in product frames](unbounded-cluster-depth-product-frames.md)
 - [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)
 - [Bimodal chessboards](bimodal-chessboards.md)
