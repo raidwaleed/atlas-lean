@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.SteinerTreeBipartiteMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.IntegrityPreservingCutMemNP
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
 
 /-!
 # Tests for the bipartite unit-weight Steiner tree verifier
@@ -25,13 +24,19 @@ open MetaMathlibExt.Complexity.NPComplete.SteinerTreeBipartite
 
 example : steinerTreeBipartiteDec ∈ Cslib.Complexity.NP := steinerTreeBipartite_mem_NP
 
--- Test both checks on the same short witness without relying on the implementation of `side`.
+open Cslib.Complexity.PolynomialEncoding (bitDecode_prod_of_undelimit)
+
+-- Exercise the paired decoder and failure default used by `mem_NP_of_polyRaw`.
+private def checkBits (x w : List Bool) : Bool :=
+  (bitDecode (α := SteinerTreeInstance × Certificate) (delimit x ++ w)).elim false
+    fun z => check z.1 z.2
+
 private theorem accepts {x : List Bool} {i : SteinerTreeInstance} (hx : bitDecode x = some i)
     (hw : WellFormed i) (hf : SteinerTreeFeasible i) :
-    ∃ w : List Bool, w.length ≤ 213 * (x.length + 1) ^ 2 ∧
-      verify (x, w) = true ∧ raw x w = true := by
+    ∃ c, (bitEncode c).length ≤ 213 * (x.length + 1) ^ 2 ∧
+      check i c = true ∧ checkBits x (bitEncode c) = true := by
   obtain ⟨c, h, len⟩ := complete hx hw hf
-  exact ⟨bitEncode c, len, by simp [verify, hx, h], (raw_eq hx (bitDecode_bitEncode c)).trans h⟩
+  exact ⟨c, len, h, by simp [checkBits, bitDecode_prod_of_undelimit (undelimit_delimit x _), hx, h]⟩
 
 -- Vertex 1 is a nonterminal joining the terminals. Vertex 3 is isolated.
 private abbrev path : SteinerTreeInstance := (4, [(0, 1, 1), (2, 1, 1)], [0, 2], 2)
@@ -39,12 +44,15 @@ private abbrev path : SteinerTreeInstance := (4, [(0, 1, 1), (2, 1, 1)], [0, 2],
 private def witness : Certificate :=
   ([(0, 1), (2, 1)], [(0, 1), (0, 1)], [(2, 1), (0, 1)], [(0, 0), (1, 1), (2, 2)])
 
-example : ∃ w : List Bool, w.length ≤ 213 * ((bitEncode path).length + 1) ^ 2 ∧
-    verify (bitEncode path, w) = true ∧ raw (bitEncode path) w = true := by
+example : check path witness = true := by decide
+
+example : ∃ c, (bitEncode c).length ≤ 213 * ((bitEncode path).length + 1) ^ 2 ∧
+    check path c = true ∧ checkBits (bitEncode path) (bitEncode c) = true := by
   apply accepts (bitDecode_bitEncode path)
-  · have colors : GraphColoring.Verification.ok 4 2 witness.1 witness.2.1 = true := by decide
-    exact ⟨by simp [SteinerTree.WellFormed], by decide,
-      (GraphColoring.Verification.sound colors).2, by decide, by decide⟩
+  · refine ⟨by simp [SteinerTree.WellFormed], by decide, ?_, by decide, by decide⟩
+    refine ⟨SimpleGraph.Coloring.mk (fun v => if v.val = 1 then 1 else 0) ?_⟩
+    rintro v w ⟨-, h | h⟩ <;> simp [path] at h <;>
+      rcases h with ⟨hv, hw⟩ | ⟨hv, hw⟩ <;> simp [hv, hw]
   · refine ⟨path.2.1, .refl _, by decide, by decide, ?_⟩
     have left : (SteinerTree.Graph path path.2.1).Adj 0 1 := ⟨by decide, .inl (by decide)⟩
     have right : (SteinerTree.Graph path path.2.1).Adj 2 1 := ⟨by decide, .inl (by decide)⟩
@@ -60,8 +68,8 @@ example : ∃ w : List Bool, w.length ≤ 213 * ((bitEncode path).length + 1) ^ 
 example : ∃ c, check (1, [], [], 1) c = true := by
   have hw : WellFormed (1, [], [], 1) := by
     refine ⟨by simp [SteinerTree.WellFormed], by simp, ?_, by decide, by decide⟩
-    exact (GraphColoring.Verification.sound (n := 1) (K := 2) (es := []) (cs := [])
-      (by decide)).2
+    refine ⟨SimpleGraph.Coloring.mk (fun _ => 0) ?_⟩
+    rintro v w ⟨-, h | h⟩ <;> simp at h
   obtain ⟨c, h, -⟩ := complete (bitDecode_bitEncode _) hw ⟨[], .refl _, by decide, by simp⟩
   exact ⟨c, h⟩
 
@@ -75,10 +83,6 @@ example : check (4, [(0, 1, 2), (2, 1, 1)], [0, 2], 2) witness = false := by dec
 
 -- No possible root has a descending step from every other vertex with this missing edge.
 example : check path (witness.1, witness.2.1, [(0, 1)], witness.2.2.2) = false := by
-  rw [← Bool.not_eq_true, check, Bool.and_eq_true]
-  intro h
-  have root := (IntegrityPreservingCut.side_iff.mp h.2).2.2
-  revert root
   decide
 
 -- An invented shortcut and inconsistent colours at the shared vertex.
@@ -93,21 +97,21 @@ example : check (3, [(0, 1, 1), (1, 2, 1), (2, 0, 1)], [0], 1)
 private def noncanonical :=
   delimit [false] ++ bitEncode (([], [1], 1) : List (ℕ × ℕ × ℕ) × List ℕ × ℕ)
 
-example : ∃ w : List Bool, w.length ≤ 213 * (noncanonical.length + 1) ^ 2 ∧
-    verify (noncanonical, w) = true ∧ raw noncanonical w = true := by
+example : ∃ c, (bitEncode c).length ≤ 213 * (noncanonical.length + 1) ^ 2 ∧
+    check (2, [], [1], 1) c = true ∧ checkBits noncanonical (bitEncode c) = true := by
   apply accepts (i := (2, [], [1], 1)) rfl
   · refine ⟨by simp [SteinerTree.WellFormed], by simp, ?_, by decide, by decide⟩
-    exact (GraphColoring.Verification.sound (n := 2) (K := 2) (es := []) (cs := [])
-      (by decide)).2
+    refine ⟨SimpleGraph.Coloring.mk (fun _ => 0) ?_⟩
+    rintro v w ⟨-, h | h⟩ <;> simp at h
   · exact ⟨[], .refl _, by decide, by simp⟩
 
 -- Truncated input or certificate frames cannot be ignored.
-example : verify ([true], bitEncode witness) = false := by
+example : checkBits [true] (bitEncode witness) = false := by
   have hx : bitDecode (α := SteinerTreeInstance) [true] = none := rfl
-  simp [verify, hx]
+  simp [checkBits, bitDecode_prod_of_undelimit (undelimit_delimit [true] _), hx]
 
-example : verify (bitEncode path, [true]) = false := by
+example : checkBits (bitEncode path) [true] = false := by
   have hw : bitDecode (α := Certificate) [true] = none := rfl
-  simp [verify, hw]
+  simp [checkBits, bitDecode_prod_of_undelimit (undelimit_delimit _ [true]), hw]
 
 end CSLibExtTest.Complexity.NPComplete.SteinerTreeBipartiteMemNP
