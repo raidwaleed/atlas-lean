@@ -15,10 +15,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Fintype.Basic
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.TreewidthRankedBags
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
@@ -26,17 +26,17 @@ import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 This module proves `MetaMathlibExt.Complexity.NPComplete.Treewidth.treewidth_mem_NP`.
 
-The certificate is a colouring witness, which lets the graph colouring verifier check that the
-edge list is well formed, and one row per vertex that touches an edge. A row records the vertex,
-a rank and the earlier vertices of its bag in a ranked-bag description of a tree decomposition
-(`MetaMathlibExt.Complexity.NPComplete.Treewidth.treewidthAtMost_of_rankedBags`). Rows with
-the same vertex must agree, so they describe a function. Vertices that touch no edge get no
-row and an empty set of earlier vertices. In a given decomposition, vertices touching no edge
-are deleted from the ranked bags, and a parent touching no edge is replaced by one of its own
-ancestors that touches an edge. Hence the certificate is polynomial in the number of edges and
-the bit length of the vertex count, although the vertex count is written in binary.
+The verifier checks the edge list for well-formedness and reads a list of ranked bags. Each
+row records a vertex, its rank and the earlier vertices of its bag. Rows for the same vertex
+must agree on the rank and the set of earlier vertices. A vertex with no row gets an empty
+set of earlier vertices. The verifier only loops over the supplied lists, never up to the
+vertex count or the width bound.
 
-The verifier only loops over the supplied lists, never up to the vertex count or the bound.
+For a well-formed instance with a decomposition of width at most the bound, `certificate`
+constructs one row per vertex touching an edge. It removes isolated vertices from the bags
+and, when a nonempty set of earlier vertices needs a parent, skips isolated ancestors.
+Thus the number of rows and the length of each list of earlier vertices are at most twice
+the number of edges. The vertex labels and ranks fit in the bit length of the vertex count.
 
 That TREEWIDTH lies in NP is standard: a tree decomposition of width at most the bound is a
 certificate that can be checked in polynomial time. The ranked-bag certificate above is a
@@ -56,19 +56,14 @@ noncomputable def treewidthDec :
   | some i => decide (WellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open DecodedInputTests
-open GraphColoring.Verification (ok)
 
 section Helpers
 
 /-- A row: a vertex, its rank and the earlier vertices of its bag. -/
 private abbrev Row := ℕ × ℕ × List ℕ
-
-/-- A certificate: a colouring witness for the edge list, and the rows. -/
-private abbrev Cert := List (ℕ × ℕ) × List Row
 
 /-- The tests on one row `r` of the row list `R`. -/
 private def RowOK (n k : ℕ) (R : List Row) (r : Row) : Prop :=
@@ -80,9 +75,8 @@ private def RowOK (n k : ℕ) (R : List Row) (r : Row) : Prop :=
 private def Covered (R : List Row) (e : ℕ × ℕ) : Prop :=
   ∃ r ∈ R, (r.1 = e.1 ∧ e.2 ∈ r.2.2) ∨ (r.1 = e.2 ∧ e.1 ∈ r.2.2)
 
-private def Accept (i : TreewidthInstance) (c : Cert) : Prop :=
-  ok i.1 i.1 i.2.1 c.1 = true ∧ (∀ r ∈ c.2, RowOK i.1 i.2.2 c.2 r) ∧
-    ∀ e ∈ i.2.1, Covered c.2 e
+private def Accept (i : TreewidthInstance) (R : List Row) : Prop :=
+  WellFormed i ∧ (∀ r ∈ R, RowOK i.1 i.2.2 R r) ∧ ∀ e ∈ i.2.1, Covered R e
 
 private theorem edge_adj {n : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
     (Cslib.Complexity.Karp.edgeGraph n E).Adj u v ↔
@@ -91,13 +85,12 @@ private theorem edge_adj {n : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
 
 /-! ### Soundness -/
 
-private theorem accept_sound {n k : ℕ} {E : List (ℕ × ℕ)} {c : Cert}
-    (h : Accept (n, E, k) c) : WellFormed (n, E, k) ∧ TreewidthFeasible (n, E, k) := by
+private theorem accept_sound {n k : ℕ} {E : List (ℕ × ℕ)} {R : List Row}
+    (h : Accept (n, E, k) R) : WellFormed (n, E, k) ∧ TreewidthFeasible (n, E, k) := by
   classical
-  obtain ⟨C, R⟩ := c
-  obtain ⟨hgc, hrows, hcov⟩ := h
-  dsimp only at hgc hrows hcov
-  refine ⟨(GraphColoring.Verification.sound hgc).1, ?_⟩
+  obtain ⟨hw, hrows, hcov⟩ := h
+  dsimp only at hrows hcov
+  refine ⟨hw, ?_⟩
   let owns (v : Fin n) (r : Row) : Prop := r ∈ R ∧ r.1 = v.val
   let d (v : Fin n) : ℕ := if h : ∃ r, owns v r then (Classical.choose h).2.1 else 0
   let B (v : Fin n) : Finset (Fin n) :=
@@ -180,14 +173,9 @@ private theorem descend {n : ℕ} (d : Fin n → ℕ) (B : Fin n → Finset (Fin
 
 private theorem certificate {n k : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, E, k))
     (hf : TreewidthFeasible (n, E, k)) :
-    ∃ C : List (ℕ × ℕ), ∃ R : List Row, Accept (n, E, k) (C, R) ∧ C.length = E.length ∧
-      (∀ e ∈ C, e.1 < 2 * E.length ∧ e.2 < 2 * E.length) ∧ R.length ≤ 2 * E.length ∧
+    ∃ R : List Row, Accept (n, E, k) R ∧ R.length ≤ 2 * E.length ∧
       ∀ r ∈ R, r.1 < n ∧ r.2.1 ≤ n ∧ r.2.2.length ≤ 2 * E.length ∧ ∀ a ∈ r.2.2, a < n := by
   classical
-  have hg : GraphColoring.GraphColoringFeasible (n, E, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph n E).colorable_of_fintype
-  obtain ⟨C, hgc, hC, hb⟩ := GraphColoring.Verification.complete (K := n) hw hg
   obtain ⟨d, B, hd, hk, hedge, hpar⟩ := TreewidthAtMost.rankedBags hf
   let S : Finset (Fin n) := Finset.univ.filter fun v => ∃ e ∈ E, e.1 = v.val ∨ e.2 = v.val
   let B' (u : Fin n) : Finset (Fin n) := (B u).filter (· ∈ S)
@@ -221,7 +209,7 @@ private theorem certificate {n k : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed
   let R := S.toList.map row
   have hR {v : Fin n} (hv : v ∈ S) : row v ∈ R :=
     List.mem_map.mpr ⟨v, Finset.mem_toList.mpr hv, rfl⟩
-  refine ⟨C, R, ⟨hgc, ?_, ?_⟩, hC, hb, by simpa [R] using hS, ?_⟩
+  refine ⟨R, ⟨hw, ?_, ?_⟩, by simpa [R] using hS, ?_⟩
   · intro r hr
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
     refine ⟨v.isLt, ?_, ?_, ?_⟩
@@ -257,91 +245,41 @@ private theorem certificate {n k : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed
       obtain ⟨x, -, rfl⟩ := List.mem_map.mp ha
       exact x.isLt
 
-private theorem size_le_of_decode {x : List Bool} {n k : ℕ} {E : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E, k)) : n.size ≤ x.length + 1 := by
-  have hn : decodeNat (firstFrame x) = n := Option.some.inj (decode_pair_fields hx).1
-  rw [← hn, ← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  have h₁ := length_frames x
-  have h₂ := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-  omega
-
-private theorem complete {x : List Bool} {n k : ℕ} {E : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E, k)) (hw : WellFormed (n, E, k))
+private theorem complete {n k : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, E, k))
     (hf : TreewidthFeasible (n, E, k)) :
-    ∃ c : Cert, Accept (n, E, k) c ∧ (bitEncode c).length ≤ 100 * (x.length + 1) ^ 3 := by
-  obtain ⟨C, R, hacc, hC, hb, hR, hrows⟩ := certificate hw hf
-  refine ⟨(C, R), hacc, ?_⟩
-  have hE : E.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn := size_le_of_decode hx
-  set N := x.length + 1 with hN
-  have small (a : ℕ) (ha : a ≤ n) : (bitEncode a).length ≤ N := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le_size ha).trans hn
-  have h₁ := GraphColoring.Verification.witness_length_le C (2 * E.length) hb
-  rw [hC] at h₁
-  have hrow (r : Row) (hr : r ∈ R) :
-      (bitEncode r).length ≤ 2 * N + 1 + (2 * N + 1 + 2 * N * (2 * N + 1)) := by
+    let N := (bitEncode (n, E, k)).length
+    ∃ R : List Row, Accept (n, E, k) R ∧
+      (bitEncode R).length ≤ N * (2 * (N + (N + N * N)) + 1) := by
+  intro N
+  obtain ⟨R, hacc, hR, hrows⟩ := certificate hw hf
+  refine ⟨R, hacc, ?_⟩
+  have bounds : 2 * E.length ≤ N ∧ 2 * (bitEncode n).length + 1 ≤ N := by
+    have := PolyRaw.length_le_encode_list E
+    simp only [N, length_bitEncode_prod]
+    omega
+  have small (a : ℕ) (ha : a ≤ n) : (bitEncode a).length ≤ (bitEncode n).length := by
+    simpa only [BinaryNatEncoding.length_bitEncode] using Nat.size_le_size ha
+  have hrow (r : Row) (hr : r ∈ R) : (bitEncode r).length ≤ N + (N + N * N) := by
     obtain ⟨hr₁, hr₂, hr₃, hr₄⟩ := hrows r hr
     have hl := length_bitEncode_list_le (l := r.2.2) fun a ha => small a (hr₄ a ha).le
-    have hm : r.2.2.length * (2 * N + 1) ≤ 2 * N * (2 * N + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
+    have hm := hl.trans (Nat.mul_le_mul (hr₃.trans bounds.1) bounds.2)
     have ha := small _ hr₁.le
     have hb := small _ hr₂
     rw [length_bitEncode_prod r, length_bitEncode_prod r.2]
     omega
-  have h₂ := length_bitEncode_list_le hrow
-  have h₃ : R.length * (2 * (2 * N + 1 + (2 * N + 1 + 2 * N * (2 * N + 1))) + 1) ≤
-      2 * N * (2 * (2 * N + 1 + (2 * N + 1 + 2 * N * (2 * N + 1))) + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have h₄ : E.length * (6 * (2 * E.length) + 3) ≤ N * (6 * (2 * N) + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  rw [length_bitEncode_prod]
-  dsimp only
-  have hN1 : 1 ≤ N := by omega
-  nlinarith [h₁, h₂, h₃, h₄, hN1]
+  exact (length_bitEncode_list_le hrow).trans (Nat.mul_le_mul_right _ (hR.trans bounds.1))
 
 /-! ### Polynomial-time tests on decoded data -/
 
-variable {α : Type} [BitstringEncoding α]
+attribute [local fun_prop] PolyRaw.le
 
-private theorem Checks.rowOK {N K : α → ℕ} {R : α → List Row} {r : α → Row} (hn : Reads N)
-    (hk : Reads K) (hR : Reads R) (hr : Reads r) :
-    Checks (fun a => RowOK (N a) (K a) (R a) (r a)) := by
-  unfold RowOK
-  apply Checks.and (Checks.lt hr.fst hn)
-  apply Checks.and (Checks.lengthLe hr.snd.snd hk)
-  apply Checks.and
-  · apply Checks.all hR
-    apply Checks.imp (Checks.eq hr.fst.lift Reads.self.snd.fst)
-    apply Checks.and (Checks.eq hr.snd.fst.lift Reads.self.snd.snd.fst)
-    apply Checks.all hr.snd.snd.lift
-    exact Checks.mem Reads.self.snd Reads.self.fst.snd.snd.snd
-  · apply Checks.or (Checks.lengthLe hr.snd.snd (Reads.const 0))
-    apply Checks.any hR
-    apply Checks.and (Checks.lt Reads.self.snd.snd.fst hr.snd.fst.lift)
-    apply Checks.all hr.snd.snd.lift
-    exact (Checks.eq Reads.self.snd Reads.self.fst.snd.fst).or
-      (Checks.mem Reads.self.snd Reads.self.fst.snd.snd.snd)
-
-private theorem Checks.covered {R : α → List Row} {e : α → ℕ × ℕ} (hR : Reads R) (he : Reads e) :
-    Checks (fun a => Covered (R a) (e a)) := by
-  unfold Covered
-  apply Checks.any hR
-  exact ((Checks.eq Reads.self.snd.fst he.lift.fst).and
-    (Checks.mem he.lift.snd Reads.self.snd.snd.snd)).or
-    ((Checks.eq Reads.self.snd.fst he.lift.snd).and (Checks.mem he.lift.fst Reads.self.snd.snd.snd))
-
-private theorem acceptTest : Checks (fun z : TreewidthInstance × Cert => Accept z.1 z.2) := by
-  have hi : Reads (fun z : TreewidthInstance × Cert => z.1) := Reads.self.fst
-  have hc : Reads (fun z : TreewidthInstance × Cert => z.2) := Reads.self.snd
-  unfold Accept
-  apply Checks.and (Checks.colour hi.fst hi.snd.fst hc.fst)
-  apply Checks.and
-  · apply Checks.all hc.snd
-    exact Checks.rowOK hi.fst.lift hi.snd.snd.lift hc.snd.lift Reads.self.snd
-  · apply Checks.all hi.snd.fst
-    exact Checks.covered hc.snd.lift Reads.self.snd
+open Classical in
+private theorem acceptTest : PolyRaw (fun z : TreewidthInstance × List Row =>
+    decide (Accept z.1 z.2)) := by
+  simp only [Accept, WellFormed, RowOK, Covered, ← List.dedup_eq_self, ne_eq,
+    Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem, List.decide_exists_mem,
+    decide_implies, dite_eq_ite]
+  fun_prop
 
 end Helpers
 
@@ -350,17 +288,22 @@ in polynomial time. -/
 public theorem treewidth_mem_NP :
     treewidthDec ∈ Cslib.Complexity.NP
     := by
-  have hn := polyDecodable_nat
-  have hE := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable TreewidthInstance := polyDecodable_prod hn (polyDecodable_prod hE hn)
-  have hr : PolyDecodable Row :=
-    polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_list hn))
-  have hc : PolyDecodable Cert := polyDecodable_prod hE (polyDecodable_list hr)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ TreewidthFeasible i)
-    hi hc (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    acceptTest (fun _ _ h => accept_sound h) (fun x i hx hg => ?_)
+  classical
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ce := polyCanonical_list (polyCanonical_prod c c)
+  have de := polyDecodable_list (polyDecodable_prod d d)
+  have cr := polyCanonical_prod c (polyCanonical_prod c (polyCanonical_list c))
+  have dr := polyDecodable_prod d (polyDecodable_prod d (polyDecodable_list d))
+  let X : Polynomial ℕ := Polynomial.X
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ TreewidthFeasible i)
+    (polyCanonical_prod c (polyCanonical_prod ce c))
+    (polyDecodable_prod d (polyDecodable_prod de d))
+    (polyCanonical_list cr) (polyDecodable_list dr) (fun x => ?_) acceptTest
+    (fun _ _ h => accept_sound (of_decide_eq_true h)) (X * (2 * (X + (X + X * X)) + 1))
+    (fun i hg => ?_)
   · cases hx : bitDecode (α := TreewidthInstance) x <;> simp [treewidthDec, hx]
-  · obtain ⟨c, ha, hlen⟩ := complete hx hg.1 hg.2
-    exact ⟨c, ha, by simpa using hlen⟩
+  · obtain ⟨R, ha, hlen⟩ := complete hg.1 hg.2
+    exact ⟨R, decide_eq_true ha, by simpa [X] using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Treewidth
