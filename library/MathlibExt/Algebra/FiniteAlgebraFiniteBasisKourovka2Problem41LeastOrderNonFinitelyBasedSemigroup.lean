@@ -76,20 +76,11 @@ private theorem toList_ofList {l : List ℕ} (hl : l ≠ []) : toList (ofList l)
 
 private theorem toList_mul (v w : FreeSemigroup ℕ) : toList (v * w) = toList v ++ toList w := rfl
 
-private theorem toList_injective : Function.Injective toList := by
-  intro v w h
-  have h1 := List.cons.inj h
-  exact FreeSemigroup.ext h1.1 h1.2
-
 private theorem coe_lift {S : Type} [Semigroup S] (x : ℕ → S) (w : FreeSemigroup ℕ) :
     (FreeSemigroup.lift x w : WithOne S) = ev x (toList w) := by
   induction w using FreeSemigroup.recOnMul with
-  | ih1 i =>
-    rw [FreeSemigroup.lift_of]
-    simp [toList, FreeSemigroup.of]
-  | ih2 i w _ ih =>
-    rw [map_mul, WithOne.coe_mul, ih, toList_mul, ev_append, FreeSemigroup.lift_of]
-    simp [toList, FreeSemigroup.of]
+  | ih1 i => simp [toList]
+  | ih2 i w hi ih => rw [map_mul, WithOne.coe_mul, hi, ih, toList_mul, ev_append]
 
 private theorem semigroupSatisfies_iff {S : Type} [Semigroup S]
     (e : FreeSemigroup ℕ × FreeSemigroup ℕ) :
@@ -141,20 +132,8 @@ private def syntacticCon (u : List ℕ) : Con (FreeSemigroup ℕ) where
 private theorem toList_lift (φ : ℕ → FreeSemigroup ℕ) (w : FreeSemigroup ℕ) :
     toList (FreeSemigroup.lift φ w) = (toList w).flatMap fun i => toList (φ i) := by
   induction w using FreeSemigroup.recOnMul with
-  | ih1 i =>
-    rw [FreeSemigroup.lift_of]
-    simp [toList, FreeSemigroup.of]
-  | ih2 i w _ ih =>
-    rw [map_mul, toList_mul, ih, toList_mul, List.flatMap_append, FreeSemigroup.lift_of]
-    simp [toList, FreeSemigroup.of]
-
-private theorem lift_mk (u : List ℕ) (φ : ℕ → FreeSemigroup ℕ) (w : FreeSemigroup ℕ) :
-    FreeSemigroup.lift (fun i => (φ i : (syntacticCon u).Quotient)) w =
-      (FreeSemigroup.lift φ w : (syntacticCon u).Quotient) := by
-  induction w using FreeSemigroup.recOnMul with
-  | ih1 i => simp
-  | ih2 i w _ ih => rw [map_mul, map_mul, ih, FreeSemigroup.lift_of, FreeSemigroup.lift_of,
-      Con.coe_mul]
+  | ih1 i => simp [toList]
+  | ih2 i w hi ih => rw [map_mul, toList_mul, hi, ih, toList_mul, List.flatMap_append]
 
 private theorem brandtMonoid_not_finitelyBased : ¬ SemigroupFinitelyBased BrandtMonoid := by
   rintro ⟨B, hB, hall⟩
@@ -171,14 +150,16 @@ private theorem brandtMonoid_not_finitelyBased : ¬ SemigroupFinitelyBased Brand
     have h1 : max (toList e.1).length (toList e.2).length ≤ m :=
       Finset.le_sup (f := fun e => max (toList e.1).length (toList e.2).length) he
     omega
+  let π : FreeSemigroup ℕ →ₙ* (syntacticCon u).Quotient := ⟨fun w => w, fun _ _ => rfl⟩
   have hT : ∀ e ∈ B, SemigroupSatisfies (syntacticCon u).Quotient e := by
     intro e he x
     choose φ hφ using fun i => Quot.exists_rep (x i)
-    have hx : x = fun i => (φ i : (syntacticCon u).Quotient) := funext fun i => (hφ i).symm
+    have hx : FreeSemigroup.lift x = π.comp (FreeSemigroup.lift φ) :=
+      FreeSemigroup.hom_ext (funext fun i => (hφ i).symm)
     have h1 : BrandtEq (toList e.1) (toList e.2) :=
       BrandtEq.of_sat ((semigroupSatisfies_iff e).1 (hB e he))
-    rw [hx, lift_mk, lift_mk]
-    refine (Con.eq _).2 fun X Z => ?_
+    rw [hx]
+    refine (Con.eq (syntacticCon u)).2 fun X Z => ?_
     rw [toList_lift, toList_lift]
     exact ⟨mirrorWord_eq_of_brandtEq (by omega) hY hY₀ hY₁ h1 (hlen e he).1,
       mirrorWord_eq_of_brandtEq (by omega) hY hY₀ hY₁ (fun z => (h1 z).symm) (hlen e he).2⟩
@@ -187,27 +168,16 @@ private theorem brandtMonoid_not_finitelyBased : ¬ SemigroupFinitelyBased Brand
   have hv : mirrorWord 0 1 Y.reverse ≠ [] := by simp [mirrorWord]
   have h1 := hall _ hT (ofList u, ofList (mirrorWord 0 1 Y.reverse)) (by
     rw [semigroupSatisfies_iff, toList_ofList hu, toList_ofList hv]
-    exact (brandtEq_mirrorWord 0 1 Y).sat hu hv) fun i => (FreeSemigroup.of i :)
-  rw [lift_mk, lift_mk] at h1
-  have h2 := ((Con.eq _).1 h1) [] []
-  have h3 : ∀ w : FreeSemigroup ℕ, FreeSemigroup.lift FreeSemigroup.of w = w := fun w => by
-    have := FreeSemigroup.lift_comp_of' (MulHom.id (FreeSemigroup ℕ))
-    exact DFunLike.congr_fun this w
-  rw [h3, h3, toList_ofList hu, toList_ofList hv] at h2
+    exact (brandtEq_mirrorWord 0 1 Y).sat hu hv) (π ∘ FreeSemigroup.of)
+  rw [FreeSemigroup.lift_comp_of'] at h1
+  have h2 := ((Con.eq (syntacticCon u)).1 h1) [] []
+  rw [toList_ofList hu, toList_ofList hv] at h2
   have h4 : mirrorWord 0 1 Y.reverse = u := by simpa using h2.1 (by simp)
   have h5 : Y.reverse = Y := by
     simp only [u, mirrorWord, List.append_assoc] at h4
     exact (List.append_inj (List.append_cancel_left h4) (by simp)).1
-  have h6 : Y.reverse.head? = some (m + 1 + 2) := by
-    have h7 : (List.range (m + 2)).reverse = (m + 1) :: (List.range (m + 1)).reverse := by
-      rw [List.range_succ, List.reverse_append]
-      rfl
-    simp only [Y, ← List.map_reverse, h7, List.map_cons, List.head?_cons]
-  have h8 : Y.head? = some (0 + 2) := by
-    have h7 : List.range (m + 2) = 0 :: (List.range (m + 1)).map Nat.succ :=
-      List.range_succ_eq_map
-    simp only [Y, h7, List.map_cons, List.head?_cons]
-  rw [h5, h8, Option.some.injEq] at h6
+  have h6 := List.getElem_of_eq h5 (i := 0) (by simp [hYl])
+  rw [List.getElem_reverse, hY.getElem_inj_iff] at h6
   omega
 
 /-! ### The Brandt monoid as a monoid of matrices -/
@@ -248,11 +218,6 @@ private theorem nonempty_mulEquiv : Nonempty (BrandtMonoid ≃*
     obtain ⟨t, rfl⟩ := hy
     exact ⟨s * t, map_mul toMatrix s t⟩
 
-private theorem semigroupSatisfies_iff_of_mulEquiv {S T : Type} [Semigroup S] [Semigroup T]
-    (φ : S ≃* T) (e : FreeSemigroup ℕ × FreeSemigroup ℕ) :
-    SemigroupSatisfies S e ↔ SemigroupSatisfies T e := by
-  rw [semigroupSatisfies_iff, semigroupSatisfies_iff, sat_iff_of_mulEquiv φ]
-
 end Internal
 
 open Internal
@@ -273,11 +238,9 @@ Source: P. Perkins, J. Algebra 11 (1969), 298–314; formalized here. -/
 theorem brandtMonoid_not_finitelyBased : ¬ SemigroupFinitelyBased
     (Submonoid.closure {Matrix.single 0 1 1, Matrix.single 1 0 1} :
       Submonoid (Matrix (Fin 2) (Fin 2) ℤ)) := by
-  rintro ⟨B, hB, hall⟩
   obtain ⟨φ⟩ := nonempty_mulEquiv
-  have h := semigroupSatisfies_iff_of_mulEquiv φ
-  exact Internal.brandtMonoid_not_finitelyBased
-    ⟨B, fun e he => (h e).2 (hB e he), fun T _ hT e he => hall T hT e ((h e).1 he)⟩
+  simpa only [SemigroupFinitelyBased, semigroupSatisfies_iff, sat_iff_of_mulEquiv φ] using
+    Internal.brandtMonoid_not_finitelyBased
 
 /--
 Resolved true: the Kourovka Archive answers 2.41(d) with `n = 6`: Perkins (1969) showed that a
