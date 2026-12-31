@@ -24,7 +24,8 @@ For $\mathcal{N}=1$ the central charges vanish and $\mathfrak{g}$ is the $\mathc
 
 - [Coleman–Mandula theorem](coleman-mandula-theorem.md)
 - [Four-dimensional N = 1 super-Poincaré Lie superalgebra](super-poincare-lie-superalgebra.md)
-- [Four-dimensional N-extended super-Poincaré Lie superalgebra with central charges](extended-super-poincare-lie-superalgebra.md)
+- [Equivariant odd bracket with two alternating flavor tensors](equivariant-odd-bracket-with-two-alternating-flavor-tensors.md)
+- [Jacobi identity and adjoint for the centrally extended super-Poincaré algebra](jacobi-and-star-for-the-centrally-extended-super-poincare-brackets.md)
 
 ## Proof depends on
 
@@ -33,11 +34,11 @@ For $\mathcal{N}=1$ the central charges vanish and $\mathfrak{g}$ is the $\mathc
 
 ## Expansion
 
-The node needs, beyond the prerequisites listed on the Coleman–Mandula page: the definition of a real Lie superalgebra and of its unitary representations by graded operators; graded tensor products of one-particle states with fermion statistics, and the graded action of odd symmetry generators on them; and the finite-dimensional representation theory of $\mathfrak{sl}(2,\mathbb{C})$ used to show that the odd generators transform in $(\tfrac12,0)\oplus(0,\tfrac12)$. The $\mathcal{N}$-extended super-Poincaré algebra with central charges has [its own definition page](extended-super-poincare-lie-superalgebra.md). A good expansion splits the proof into: the odd generators commute with translations and are Weyl spinors; the anticommutator of $Q$ and $\bar Q$ is proportional to $\sigma^\mu P_\mu$ with a positive-definite coefficient matrix that can be normalized to $\delta^I_J$; and the anticommutator of two $Q$'s is central.
+The node needs, beyond the prerequisites listed on the Coleman–Mandula page: the definition of a real Lie superalgebra and of its unitary representations by graded operators; graded tensor products of one-particle states with fermion statistics, and the graded action of odd symmetry generators on them; and the finite-dimensional representation theory of $\mathfrak{sl}(2,\mathbb{C})$ used to show that the odd generators transform in $(\tfrac12,0)\oplus(0,\tfrac12)$. The [odd brackets](equivariant-odd-bracket-with-two-alternating-flavor-tensors.md) and the [extended super-Poincaré algebra with its adjoint](jacobi-and-star-for-the-centrally-extended-super-poincare-brackets.md) describe the algebraic conventions. A good expansion splits the proof into: the odd generators commute with translations and are Weyl spinors; the anticommutator of $Q$ and $\bar Q$ is proportional to $\sigma^\mu P_\mu$ with a positive-definite coefficient matrix that can be normalized to $\delta^I_J$; and the anticommutator of two $Q$'s is central.
 
 ## Sources
 
-- A. Bilal, "Introduction to Supersymmetry", LPTENS-01/04 lecture notes ([arXiv:hep-th/0101055v1](https://arxiv.org/abs/hep-th/0101055v1)), §3.1, equations (3.1)–(3.3) (extended $\mathcal{N}$-supersymmetry algebra and antisymmetric central charges $Z^{IJ}=-Z^{JI}$).
+- A. Bilal, "Introduction to Supersymmetry", LPTENS-01/04 lecture notes ([arXiv:hep-th/0101055v1](https://arxiv.org/abs/hep-th/0101055v1)) (2001), §3.1, equations (3.1)–(3.3) (not read; unverified), for the extended $\mathcal{N}$-supersymmetry algebra and antisymmetric central charges $Z^{IJ}=-Z^{JI}$.
 - S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25 (not read; unverified).
 - J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3 (not read; unverified).
