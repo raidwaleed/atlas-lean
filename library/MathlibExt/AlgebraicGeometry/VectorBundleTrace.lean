@@ -43,32 +43,24 @@ private abbrev resR (h : V ≤ U) := (X.presheaf.map (homOfLE h).op).hom
 
 private abbrev resM (E : X.Modules) (h : V ≤ U) := (E.presheaf.map (homOfLE h).op).hom
 
-private lemma resR_comp (h : V ≤ U) (k : W ≤ V) (x : Γ(X, U)) :
-    resR k (resR h x) = resR (k.trans h) x := by
-  change (X.presheaf.map (homOfLE h).op ≫ X.presheaf.map (homOfLE k).op).hom x = _
-  rw [← Functor.map_comp]
-  rfl
-
-private lemma resM_comp (h : V ≤ U) (k : W ≤ V) (x : Γ(E, U)) :
-    resM E k (resM E h x) = resM E (k.trans h) x := by
-  change (E.presheaf.map (homOfLE h).op ≫ E.presheaf.map (homOfLE k).op).hom x = _
-  rw [← Functor.map_comp]
-  rfl
-
-private lemma res_smul (h : V ≤ U) (c : Γ(X, U)) (x : Γ(E, U)) :
-    resM E h (c • x) = resR h c • resM E h x := E.map_smul _ _ _
-
 private abbrev Frame (E : X.Modules) (r : ℕ) (U : X.Opens) := Basis (Fin r) Γ(X, U) Γ(E, U)
 
+/-- Each subopen of `U` admits a rank-`r` basis restricted from some basis of `E` on `U`. -/
 private def Framed (E : X.Modules) (r : ℕ) (U : X.Opens) : Prop :=
-  ∃ e : Fin r → Γ(E, U), ∀ (V : X.Opens) (h : V ≤ U),
-    ∃ b : Frame E r V, ∀ i, b i = resM E h (e i)
+  ∀ (V : X.Opens) (h : V ≤ U), ∃ (b : Frame E r U) (c : Frame E r V),
+    ∀ i, c i = resM E h (b i)
 
-private lemma framed_mono (H : Framed E r U) (h : V ≤ U) : Framed E r V := by
-  obtain ⟨e, he⟩ := H
-  refine ⟨fun i => resM E h (e i), fun W k => ?_⟩
-  obtain ⟨b, hb⟩ := he W (k.trans h)
-  exact ⟨b, fun i => (hb i).trans (resM_comp h k _).symm⟩
+/-- For a rank-`r` vector bundle `E` on a scheme `X`, each point `x` has a neighbourhood `U`
+where for each `W ≤ V ≤ U` some basis over `V` restricts to a basis over `W`. -/
+private lemma exists_framed (hE : IsVectorBundle E r) (x : X) :
+    ∃ U : X.Opens, x ∈ U ∧ ∀ V ≤ U, Framed E r V := by
+  obtain ⟨U, hx, e, he⟩ := hE.exists_basis x
+  refine ⟨U, hx, fun V h W k => ?_⟩
+  obtain ⟨b, hb⟩ := he V h
+  obtain ⟨c, hc⟩ := he W (k.trans h)
+  refine ⟨b, c, fun i => ?_⟩
+  rw [hc, hb]
+  exact E.presheaf.map_comp_apply (homOfLE h).op (homOfLE k).op (e i)
 
 private abbrev sliceEnd (a : Γ(endSheaf X E, U)) (h : V ≤ U) : Module.End Γ(X, V) Γ(E, V) :=
   (a.app (op (Over.mk (homOfLE h)))).hom
@@ -87,24 +79,18 @@ private lemma coord_res (h : V ≤ U) (b : Frame E r U) (c : Frame E r V)
     c.repr (resM E h x) i = resR h (b.repr x i) := by
   change c.coord i (resM E h x) = _
   conv_lhs => rw [← b.sum_repr x]
-  simp only [map_sum, res_smul, ← hc, map_smul, Basis.coord_apply, Basis.repr_self_apply]
+  simp only [map_sum, E.map_smul, ← hc, map_smul, Basis.coord_apply, Basis.repr_self_apply]
   simp
 
 private lemma tr_res_basis (a : Γ(endSheaf X E, U)) (h : V ≤ U) (k : W ≤ V)
-    (b : Frame E r V) (c : Frame E r W) (hc : ∀ i, c i = resM E k (b i)) :
+    (H : ∃ (b : Frame E r V) (c : Frame E r W), ∀ i, c i = resM E k (b i)) :
     resR k (trAt a h) = trAt a (k.trans h) := by
+  obtain ⟨b, c, hc⟩ := H
   rw [trAt, trAt, LinearMap.trace_eq_matrix_trace _ b, LinearMap.trace_eq_matrix_trace _ c]
   simp only [Matrix.trace, Matrix.diag_apply, map_sum, LinearMap.toMatrix_apply]
   apply Finset.sum_congr rfl
   intro i _
   rw [hc, sliceEnd_naturality, coord_res k b c hc]
-
-private lemma tr_res_framed (a : Γ(endSheaf X E, U)) (h : V ≤ U) (k : W ≤ V)
-    (H : Framed E r V) : resR k (trAt a h) = trAt a (k.trans h) := by
-  obtain ⟨e, he⟩ := H
-  obtain ⟨b, hb⟩ := he V le_rfl
-  obtain ⟨c, hc⟩ := he W k
-  exact tr_res_basis a h k b c fun i => by rw [hb, hc, resM_comp]
 
 private abbrev Pieces (E : X.Modules) (r : ℕ) (U : X.Opens) :=
   {V : X.Opens // V ≤ U ∧ Framed E r V}
@@ -112,51 +98,48 @@ private abbrev Pieces (E : X.Modules) (r : ℕ) (U : X.Opens) :=
 private lemma pieces_cover (hE : IsVectorBundle E r) (U : X.Opens) :
     U ≤ ⨆ i : Pieces E r U, i.val := by
   intro x hx
-  obtain ⟨V, hxV, hV⟩ := hE.exists_basis x
-  exact Opens.mem_iSup.mpr ⟨⟨U ⊓ V, inf_le_left, framed_mono hV inf_le_right⟩, hx, hxV⟩
-
-private lemma ring_ext (hE : IsVectorBundle E r) {s t : Γ(X, U)}
-    (H : ∀ (V : X.Opens) (h : V ≤ U), Framed E r V → resR h s = resR h t) : s = t :=
-  X.sheaf.eq_of_locally_eq' (fun i : Pieces E r U => i.val) U (fun i => homOfLE i.property.1)
-    (pieces_cover hE U) s t fun i => H i.val i.property.1 i.property.2
+  obtain ⟨V, hxV, hV⟩ := exists_framed hE x
+  exact Opens.mem_iSup.mpr ⟨⟨U ⊓ V, inf_le_left, hV _ inf_le_right⟩, hx, hxV⟩
 
 private lemma exists_trace_section (hE : IsVectorBundle E r) (a : Γ(endSheaf X E, U)) :
-    ∃ s : Γ(X, U), ∀ (V : X.Opens) (h : V ≤ U), Framed E r V → resR h s = trAt a h := by
-  let D := Pieces E r U
-  obtain ⟨s, hs, -⟩ := X.sheaf.existsUnique_gluing' (fun i : D => i.val) U
-    (fun i => homOfLE i.property.1) (pieces_cover hE U) (fun i => trAt a i.property.1) (by
-      intro i j
-      exact (tr_res_framed a i.property.1 inf_le_left i.property.2).trans
-        (tr_res_framed a j.property.1 inf_le_right j.property.2).symm)
-  exact ⟨s, fun V h hv => hs ⟨V, h, hv⟩⟩
+    ∃! s : Γ(X, U), ∀ i : Pieces E r U, resR i.property.1 s = trAt a i.property.1 :=
+  X.sheaf.existsUnique_gluing' (fun i : Pieces E r U => i.val) U
+    (fun i => homOfLE i.property.1) (pieces_cover hE U) (fun i => trAt a i.property.1) fun i j =>
+      (tr_res_basis a i.property.1 inf_le_left (i.property.2 _ inf_le_left)).trans
+        (tr_res_basis a j.property.1 inf_le_right (j.property.2 _ inf_le_right)).symm
 
 private def trSection (hE : IsVectorBundle E r) (a : Γ(endSheaf X E, U)) : Γ(X, U) :=
-  (exists_trace_section hE a).choose
+  (exists_trace_section hE a).exists.choose
 
 private lemma trSection_spec (hE : IsVectorBundle E r) (a : Γ(endSheaf X E, U))
     (h : V ≤ U) (hv : Framed E r V) : resR h (trSection hE a) = trAt a h :=
-  (exists_trace_section hE a).choose_spec V h hv
+  (exists_trace_section hE a).exists.choose_spec ⟨V, h, hv⟩
+
+/-- For a rank-`r` vector bundle `E` on `X` and an endomorphism `a` over `U`, a section `s`
+over `U` is its trace if `s` restricts to the local trace of `a` on every framed subopen. -/
+private lemma trSection_eq (hE : IsVectorBundle E r) {a : Γ(endSheaf X E, U)} {s : Γ(X, U)}
+    (H : ∀ V (h : V ≤ U), Framed E r V → trAt a h = resR h s) : trSection hE a = s :=
+  (exists_trace_section hE a).unique (exists_trace_section hE a).exists.choose_spec
+    fun i => (H _ i.property.1 i.property.2).symm
 
 private lemma trSection_add (hE : IsVectorBundle E r) (a b : Γ(endSheaf X E, U)) :
     trSection hE (a + b) = trSection hE a + trSection hE b := by
-  apply ring_ext hE
-  intro V h hv
-  rw [map_add, trSection_spec hE _ h hv, trSection_spec hE _ h hv, trSection_spec hE _ h hv]
+  refine trSection_eq hE fun V h hv => ?_
+  rw [map_add, trSection_spec hE _ h hv, trSection_spec hE _ h hv]
   exact (LinearMap.trace Γ(X, V) Γ(E, V)).map_add _ _
 
 private lemma trSection_smul (hE : IsVectorBundle E r) (c : Γ(X, U)) (a : Γ(endSheaf X E, U)) :
     trSection hE (c • a) = c * trSection hE a := by
-  apply ring_ext hE
-  intro V h hv
-  rw [map_mul, trSection_spec hE _ h hv, trSection_spec hE _ h hv]
+  refine trSection_eq hE fun V h hv => ?_
+  rw [map_mul, trSection_spec hE _ h hv]
   have hs : sliceEnd (c • a) h = resR h c • sliceEnd a h := by ext; rfl
   exact (congrArg (LinearMap.trace Γ(X, V) Γ(E, V)) hs).trans (map_smul _ _ _)
 
 private lemma trSection_res (hE : IsVectorBundle E r) (a : Γ(endSheaf X E, U)) (h : V ≤ U) :
     trSection hE (resM (endSheaf X E) h a) = resR h (trSection hE a) := by
-  apply ring_ext hE
-  intro W k hw
-  rw [resR_comp, trSection_spec hE _ k hw, trSection_spec hE _ (k.trans h) hw]
+  refine trSection_eq hE fun W k hw => ?_
+  refine Eq.trans ?_ (X.presheaf.map_comp_apply (homOfLE h).op (homOfLE k).op (trSection hE a))
+  refine Eq.trans ?_ (trSection_spec hE a (k.trans h) hw).symm
   rfl
 
 private def traceMap (hE : IsVectorBundle E r) : endSheaf X E ⟶ structureModule X where
@@ -165,8 +148,8 @@ private def traceMap (hE : IsVectorBundle E r) : endSheaf X E ⟶ structureModul
       let := ModuleInternalHom.homModule X.presheaf E.val E.val U.unop
       ModuleCat.ofHom (X := (endSheaf X E).val.obj U) (Y := (structureModule X).val.obj U) {
         toFun := fun a => trSection hE (U := U.unop) a
-        map_add' := trSection_add hE
-        map_smul' := trSection_smul hE }
+        map_add' := trSection_add hE (U := U.unop)
+        map_smul' := trSection_smul hE (U := U.unop) }
     naturality := fun {U V} f => ModuleCat.hom_ext (LinearMap.ext fun a =>
       trSection_res hE (U := U.unop) a (V := V.unop) f.unop.le) }
 
@@ -177,12 +160,11 @@ public lemma basic_restriction (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (
     IsLocalizedModule.Away f (E.val.map (homOfLE (X.basicOpen_le f)).op).hom := by
   apply Scheme.Modules.isLocalizedModule_basicOpen_of_locally E U f _ hU
   intro x
-  obtain ⟨V, hxV, e, he⟩ := hE.exists_basis x
+  obtain ⟨V, hxV, hV⟩ := exists_framed hE x
   refine ⟨V, hxV, fun W hW hWV g => ?_⟩
   let D := X.basicOpen g
   let k : D ≤ W := X.basicOpen_le g
-  obtain ⟨b, hb⟩ := he W hWV
-  obtain ⟨c, hc⟩ := he D (k.trans hWV)
+  obtain ⟨b, c, hc⟩ := hV W hWV D k
   let S := Γ(X, D)
   let R := Γ(X, W)
   let : Module R Γ(E, D) := Module.compHom _ (algebraMap R S)
@@ -195,8 +177,7 @@ public lemma basic_restriction (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (
   have eq : ρ = l ∘ₗ b.repr.toLinearMap := b.ext fun i => by
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Basis.repr_self, l,
       Finsupp.linearCombination_single, one_smul]
-    change resM E k (b i) = c i
-    rw [hb, hc, resM_comp]
+    exact (hc i).symm
   change IsLocalizedModule.Away g ρ
   rw [eq]
   exact IsLocalizedModule.of_linearEquiv_right _ l b.repr
@@ -205,7 +186,7 @@ private lemma trSection_affine (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (
     (a : Γ(endSheaf X E, U)) : trSection hE a = trAt a le_rfl := by
   apply TopCat.Presheaf.section_ext X.sheaf
   intro x hx
-  obtain ⟨V, hxV, hV⟩ := hE.exists_basis x
+  obtain ⟨V, hxV, hV⟩ := exists_framed hE x
   obtain ⟨f, hf, hxf⟩ := hU.exists_basicOpen_le ⟨x, hxV⟩ hx
   let D := X.basicOpen f
   let k : D ≤ U := X.basicOpen_le f
@@ -218,38 +199,26 @@ private lemma trSection_affine (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (
   have : IsLocalizedModule.Away f ρ := basic_restriction hE hU f
   let c := b.ofIsLocalizedModule S (.powers f) ρ
   have hd : resR k (trSection hE a) = resR k (trAt a le_rfl) :=
-    (trSection_spec hE a k (framed_mono hV hf)).trans
-      (tr_res_basis a le_rfl k b c (fun i => b.ofIsLocalizedModule_apply S _ ρ i)).symm
+    (trSection_spec hE a k (hV _ hf)).trans
+      (tr_res_basis a le_rfl k ⟨b, c, fun i => b.ofIsLocalizedModule_apply S _ ρ i⟩).symm
   exact (X.presheaf.germ_res_apply (homOfLE k) x hxf (trSection hE a)).symm.trans
     ((congrArg (X.presheaf.germ D x hxf) hd).trans
       (X.presheaf.germ_res_apply (homOfLE k) x hxf (trAt a le_rfl)))
 
-private lemma nsmul_id_apply (n : ℕ) (c : Γ(X, U)) :
-    ((n • 𝟙 (structureModule X)).val.app (op U)).hom c = n • c := by
-  let ev : (structureModule X ⟶ structureModule X) →+ Γ(X, U) :=
-    { toFun := fun g => (g.val.app (op U)).hom c
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  exact ev.map_nsmul n (𝟙 (structureModule X))
-
-private lemma trSection_scalar (hE : IsVectorBundle E r) (c : Γ(X, U)) :
-    trSection hE ((scalarEndomorphisms X E).val.app (op U) c) = r • c := by
-  let a : Γ(endSheaf X E, U) := (scalarEndomorphisms X E).val.app (op U) c
-  change trSection hE a = r • c
-  apply ring_ext hE
-  intro V h H
-  obtain ⟨e, he⟩ := H
-  obtain ⟨b, -⟩ := he V le_rfl
-  rw [trSection_spec hE a h ⟨e, he⟩, map_nsmul]
-  have hs : sliceEnd a h = resR h c • LinearMap.id := by ext; rfl
-  rw [trAt, hs, LinearMap.trace_eq_matrix_trace _ b, map_smul, LinearMap.toMatrix_id,
-    Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin]
-  simp [nsmul_eq_mul, mul_comm]
-
 private lemma scalar_comp (hE : IsVectorBundle E r) :
     scalarEndomorphisms X E ≫ traceMap hE = r • 𝟙 (structureModule X) := by
-  ext U c
-  exact (trSection_scalar hE (U := U) c).trans (nsmul_id_apply (X := X) (U := U) r c).symm
+  ext U x
+  let c : Γ(X, U) := x
+  let a : Γ(endSheaf X E, U) := (scalarEndomorphisms X E).val.app (op U) c
+  let ev := SheafOfModules.forget X.ringCatSheaf ⋙ PresheafOfModules.evaluation _ (op U)
+  refine (trSection_eq hE (a := a) (s := r • c) ?_).trans
+    (ConcreteCategory.congr_hom (ev.map_nsmul (f := 𝟙 (structureModule X)) (n := r)) c).symm
+  intro V h H
+  obtain ⟨b, -⟩ := H V le_rfl
+  have hs : sliceEnd a h = resR h c • LinearMap.id := by ext; rfl
+  rw [map_nsmul, trAt, hs, LinearMap.trace_eq_matrix_trace _ b, map_smul, LinearMap.toMatrix_id,
+    Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin]
+  simp [nsmul_eq_mul, mul_comm]
 
 end MathlibExt.AlgebraicGeometry.BundleTrace
 
