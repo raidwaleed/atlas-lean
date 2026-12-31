@@ -1,6 +1,6 @@
 # Unique firing rate for F positive at the reset
 
-This page concerns an integrate-and-fire model of a pacemaker neuron under ergodic forcing in which the voltage law $F$ is non-negative and positive at the reset potential. It asks whether the long-run firing rate exists and is the same for almost every forcing path and every initial potential.
+This page concerns an integrate-and-fire model of a pacemaker neuron under ergodic forcing in which the voltage law $F$ is non-negative and positive at the reset potential. It asks whether the long-run firing rate exists and is the same for almost every forcing path and every initial potential at or above the reset.
 
 **Model.** The membrane potential $V(t)$ of a pacemaker neuron stays between a lower threshold $V_l$ and an upper (firing) threshold $V_u$, normalized to the unit interval; between spikes
 
@@ -8,9 +8,9 @@ $$\dot V(t) = F\big(\theta_0\cdot t,\, V(t)\big), \qquad V(t^+) = V_r \ \text{ w
 
 with rest potential $V_r \in [V_l, V_u)$, where $t^+$ is the right-hand limit. The forcing is driven by a measure-preserving flow $\omega$ on a probability space $(\Theta, \mathcal{B}, \mu)$, written $\theta \mapsto \theta\cdot t$, and $\theta_0 \in \Theta$ is the initial state of the forcing, so the dynamics is a random dynamical system (RDS); $F: \Theta \times \mathbb{R} \to \mathbb{R}$ is bounded on $\Theta \times [0,1]$, uniformly Lipschitz in $V$ (there is $L > 0$ with $|F(\theta,V) - F(\theta,V')| \le L|V - V'|$ for all $\theta$, $V$, $V'$), and satisfies $F(\theta, V_l) \ge 0$. Identifying $[V_l, V_u)$ with the circle $\mathbb{R}/\mathbb{Z}$ makes the neuron a randomly forced circle flow; let $x_0$ be the initial potential and $t_n$ the time of the $n$-th spike from $(\theta_0, x_0)$.
 
-Let $N(t)$ be the number of spikes up to time $t$ from $(\theta_0, x_0)$, with $t_n = \infty$ when fewer than $n$ spikes occur. Write $\hat V_t(\theta, x)$ for the lift of the potential flow to $\mathbb{R}$ that adds $1$ at each spike, so that $N(t)$ is the number of integers in $[x_0, \hat V_t(\theta_0, x_0)]$.
+Let $N(t)$ be the number of spikes up to time $t$ from $(\theta_0, x_0)$, with $t_n = \infty$ when fewer than $n$ spikes occur. Write $\hat V_t(\theta, x)$ for the lift of the potential flow to $\mathbb{R}$ that adds $1$ at each spike, so that $N(t)$ is the number of integers in $(x_0, \hat V_t(\theta_0, x_0)]$, where at a spike time $\hat V_t$ takes its value after the reset.
 
-**Theorem.** Suppose $(\Theta, \mathcal{B}, \mu, \omega)$ is ergodic, $F \ge 0$ and $F(\theta, V_r) > 0$ for all $\theta \in \Theta$. Then there is $\rho \ge 0$, the fibred rotation number $\rho = \lim_{t\to\infty} \hat V_t(\theta_0, x_0)/t$, such that for $\mu$-a.e. $\theta_0$ and all $x_0 \in [V_l, V_u)$ the firing rate $N(t)/t$ converges to $\rho$ as $t \to \infty$; equivalently $t_n/n \to 1/\rho \in (0, \infty]$ as $n \to \infty$.
+**Theorem.** Suppose $(\Theta, \mathcal{B}, \mu, \omega)$ is ergodic, $F \ge 0$ and $F(\theta, V_r) > 0$ for all $\theta \in \Theta$. Then there is $\rho \ge 0$, the fibred rotation number $\rho = \lim_{t\to\infty} \hat V_t(\theta_0, x_0)/t$, such that for $\mu$-a.e. $\theta_0$ and all $x_0 \in [V_r, V_u)$ the firing rate $N(t)/t$ converges to $\rho$ as $t \to \infty$; equivalently $t_n/n \to 1/\rho \in (0, \infty]$ as $n \to \infty$. For the same $\theta_0$ this also holds for every $x_0 \in [V_l, V_r)$ from which the potential reaches $V_r$ in finite time. From any other $x_0 \in [V_l, V_r)$ the neuron never fires, so $N(t) = 0$ for all $t$ and the firing rate is $0$, also when $\rho > 0$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ Let $N(t)$ be the number of spikes up to time $t$ from $(\theta_0, x_0)$, with $
 
 ## Proof depends on
 
-- [Fibred rotation number of almost-monotone lifts](fibred-rotation-number-of-almost-monotone-lifts.md): the lift of the potential flow satisfies its hypotheses, and its rotation number is the firing rate.
+- [Fibred rotation number of almost-monotone lifts](fibred-rotation-number-of-almost-monotone-lifts.md): the lift of the potential flow on $[V_r, V_u)$, rescaled to the circle $\mathbb{R}/\mathbb{Z}$, satisfies its hypotheses, and its rotation number is the firing rate.
 
 ## Expansion
 
