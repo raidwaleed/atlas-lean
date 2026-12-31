@@ -12,7 +12,7 @@ $$
 
 Then $E$ is *derived from* $j$, and $\operatorname{crit}(E) = \kappa$, $\operatorname{lh}(E) = \lambda$. If transitivity of $N$ is weakened to $\lambda \subseteq \operatorname{wfp}(N)$, the wellfounded part of $N$, then $E$ is a *$(\kappa, \lambda)$ pre-extender*.
 
-**Components and ultrapower.** For a pre-extender $E$ and $a \in [\lambda]^{<\omega}$, $E_a = \{ x : (a, x) \in E \}$ is an $M$-$\kappa$-complete nonprincipal ultrafilter on the field of sets $\mathcal P([\kappa]^{|a|}) \cap M$. For $a \subseteq c$ in $[\lambda]^{<\omega}$, let $s$ enumerate $\{ i : c(i) \in a \}$ increasingly, put $x^{ac} = \{ u \in [\kappa]^{|c|} : u \circ s \in x \}$, and for $f$ with domain $[\kappa]^{|a|}$ put $f^{ac}(u) = f(u \circ s)$. On pairs $(a, f)$ with $f \in M$ and $\operatorname{dom}(f) = [\kappa]^{|a|}$ set
+**Components and ultrapower.** For a pre-extender $E$ and $a \in [\lambda]^{<\omega}$, $E_a = \{ x : (a, x) \in E \}$ is an $M$-$\kappa$-complete ultrafilter on the field of sets $\mathcal P([\kappa]^{|a|}) \cap M$. It is nonprincipal if and only if $a \not\subseteq \kappa$; for $a \subseteq \kappa$, the empty set included, it is the principal ultrafilter $\{ x \in \mathcal P([\kappa]^{|a|}) \cap M : a \in x \}$. For $a \subseteq c$ in $[\lambda]^{<\omega}$, let $s$ enumerate $\{ i : c(i) \in a \}$ increasingly, put $x^{ac} = \{ u \in [\kappa]^{|c|} : u \circ s \in x \}$, and for $f$ with domain $[\kappa]^{|a|}$ put $f^{ac}(u) = f(u \circ s)$. On pairs $(a, f)$ with $f \in M$ and $\operatorname{dom}(f) = [\kappa]^{|a|}$ set
 
 $$
 (a, f) \sim (b, g) \iff \{ u : f^{a, a\cup b}(u) = g^{b, a \cup b}(u) \} \in E_{a \cup b},

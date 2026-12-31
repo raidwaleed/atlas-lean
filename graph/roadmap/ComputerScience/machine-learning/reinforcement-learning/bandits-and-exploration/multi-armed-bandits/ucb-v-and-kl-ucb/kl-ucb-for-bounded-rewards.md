@@ -7,7 +7,10 @@ d_{\mathrm{BER}}(\mu, \mu') = \mu \log \frac{\mu}{\mu'} + (1 - \mu) \log \frac{1
 $$
 
 be the Bernoulli Kullback–Leibler divergence, the
-[binary relative entropy](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md), extended by continuity to $[0, 1]^2$ with values in $[0, +\infty]$. After
+[binary relative entropy](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md), extended to $[0, 1]^2$ with values in $[0, +\infty]$
+by the conventions $0 \log \frac{0}{y} = 0$ for $y \in [0, 1]$ and $x \log \frac{x}{0} = +\infty$ for $x \in (0, 1]$.
+At every boundary point except $(0, 0)$ and $(1, 1)$, this is the extension from $(0, 1)^2$ by continuity. At these two
+corners no limit exists, and the conventions give $d_{\mathrm{BER}}(0, 0) = d_{\mathrm{BER}}(1, 1) = 0$. After
 round $t$, let $N_a(t)$ be the number of times arm $a$ is pulled in the rounds $1, \dots, t$ and, when $N_a(t) \ge 1$,
 $\hat\mu_a(t) = \frac{1}{N_a(t)} \sum_{s=1}^t Y_s \mathbb{1}\{A_s = a\}$ the empirical mean of its rewards, where $A_s$ is
 the arm pulled and $Y_s$ the reward received in round $s$. Given a horizon $T \ge K$ and a nondecreasing function
