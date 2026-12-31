@@ -9,6 +9,8 @@
 - [Artin’s criterion for a family of inducing subgroups](artin-subgroup-criterion.md)
 - [Cyclic induction as a sum over containing subgroups](cyclic-induction-as-an-upper-sum.md)
 - [Möbius inversion for induction of trivial characters from cyclic subgroups](cyclic-induction-coefficients.md)
+- [Compatible families of virtual characters on cyclic subgroups](compatible-families-on-cyclic-subgroups.md)
+- [Restriction to all cyclic subgroups is an injective ring homomorphism](restriction-to-cyclic-subgroups-is-injective.md)
 - [Lifting compatible virtual characters from cyclic subgroups](compatible-cyclic-characters.md)
 - [The explicit cyclic induction formula for a virtual character](explicit-cyclic-induction.md)
 - [Cyclic permutation characters for representations defined over the rationals](rational-representations-permutation-induction.md)
