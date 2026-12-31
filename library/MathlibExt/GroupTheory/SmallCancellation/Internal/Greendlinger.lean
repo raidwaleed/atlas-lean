@@ -80,24 +80,15 @@ structure RotFam.RedRep {σ : ℕ} (F : X.RotFam σ) (W : Set X.V) (g : Γ) (m :
 private theorem RotFam.RedRep.mul_K {σ : ℕ} {F : X.RotFam σ} {W : Set X.V} {g : Γ} {m : ℕ}
     {P h : ℕ → Γ} {v : ℕ → X.V} (r : F.RedRep W g m P h v) {u : Γ} (hu : u ∈ F.K W) :
     F.RedRep W (g * u) m (Function.update P m (g * u)) h v := by
-  refine ⟨?_, Function.update_self _ _ _, r.new, r.rot, r.ne, ?_, ?_⟩
-  · rcases Nat.eq_zero_or_pos m with h0 | h0
-    · subst h0
-      rw [Function.update_self, ← r.last]
-      exact mul_mem r.zero hu
-    · rw [Function.update_of_ne (by omega)]
-      exact r.zero
+  obtain ⟨zero, rfl, new, rot, ne, link, turn⟩ := r
+  refine ⟨?_, Function.update_self _ _ _, new, rot, ne, ?_, ?_⟩
+  · have := mul_mem zero hu
+    grind [Function.update_apply]
   · intro i hi
-    rw [Function.update_of_ne (by omega : i ≠ m)]
-    by_cases him : i + 1 = m
-    · subst him
-      rw [Function.update_self, ← mul_assoc, ← r.last]
-      exact mul_mem (r.link i hi) hu
-    · rw [Function.update_of_ne him]
-      exact r.link i hi
-  · intro i hi
-    rw [Function.update_of_ne (by omega : i ≠ m), Function.update_of_ne (by omega : i + 1 ≠ m)]
-    exact r.turn i hi
+    have := mul_mem (link i hi) hu
+    rw [mul_assoc] at this
+    grind [Function.update_apply]
+  · grind [Function.update_apply]
 
 /-- The first `m` steps of a reduced expression of length `m + 1` form a reduced expression. -/
 private theorem RotFam.RedRep.trunc {σ : ℕ} {F : X.RotFam σ} {W : Set X.V} {g : Γ} {m : ℕ}
@@ -105,92 +96,44 @@ private theorem RotFam.RedRep.trunc {σ : ℕ} {F : X.RotFam σ} {W : Set X.V} {
   ⟨r.zero, rfl, fun i hi => r.new i (by omega), fun i hi => r.rot i (by omega),
     fun i hi => r.ne i (by omega), fun i hi => r.link i (by omega), fun i hi => r.turn i (by omega)⟩
 
+/-- Let `g` have a reduced expression for `F` and `W` of length `m`, let `h₀` be a nonidentity
+rotation at a new apex `v₀` for `W`, and let `u ∈ F.K W`. If `m = 0` or `g • v₀` differs from the
+last translated apex, then `g * h₀ * u` has a reduced expression. -/
+private theorem RotFam.RedRep.snoc {σ : ℕ} {F : X.RotFam σ} {W : Set X.V} {g : Γ} {m : ℕ}
+    {P h : ℕ → Γ} {v : ℕ → X.V} (r : F.RedRep W g m P h v) {v₀ : X.V} (hv₀ : v₀ ∈ F.newApices W)
+    {h₀ u : Γ} (hh₀ : h₀ ∈ F.grp v₀) (h1 : h₀ ≠ 1) (hu : u ∈ F.K W)
+    (ht : ∀ j, m = j + 1 → X.act g v₀ ≠ X.act (P j) (v j)) :
+    ∃ m' P' h' v', F.RedRep W (g * h₀ * u) m' P' h' v' := by
+  obtain ⟨zero, rfl, new, rot, ne, link, turn⟩ := r
+  refine ⟨m + 1, Function.update P (m + 1) (P m * h₀ * u), Function.update h m h₀,
+    Function.update v m v₀, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    grind [Function.update_apply, inv_mul_cancel_left]
+
 /-- Reduced expressions absorb rotations at new apices on the right. -/
 private theorem RotFam.RedRep.mul_rot {σ : ℕ} {F : X.RotFam σ} {W : Set X.V} {g : Γ} {m : ℕ}
     {P h : ℕ → Γ}
     {v : ℕ → X.V} (r : F.RedRep W g m P h v) {v₀ : X.V} (hv₀ : v₀ ∈ F.newApices W) {h₀ : Γ}
     (hh₀ : h₀ ∈ F.grp v₀) : ∃ m' P' h' v', F.RedRep W (g * h₀) m' P' h' v' := by
-  classical
   by_cases h1 : h₀ = 1
   · subst h1; rw [mul_one]; exact ⟨m, P, h, v, r⟩
-  by_cases hc : ∃ j, m = j + 1 ∧ X.act (P (j + 1)) v₀ = X.act (P j) (v j)
-  · -- the new rotation merges with the last one
+  by_cases hc : ∃ j, m = j + 1 ∧ X.act g v₀ = X.act (P j) (v j)
+  · -- the new rotation merges with the last one, at `v j = u • v₀`
     obtain ⟨j, rfl, hj⟩ := hc
-    have hjl : j < j + 1 := Nat.lt_succ_self j
+    have hjl := j.lt_succ_self
     obtain ⟨u, hu⟩ : ∃ u, u = (P j * h j)⁻¹ * P (j + 1) := ⟨_, rfl⟩
     have huK : u ∈ F.K W := hu ▸ r.link j hjl
-    have hva := (r.new j hjl).1
-    -- `u` carries `v₀` to `v j`
     have huv : X.act u v₀ = v j := by
-      rw [hu, X.act_mul, hj, ← X.act_mul, mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one]
-      exact F.fix _ hva _ (inv_mem (r.rot j hjl))
+      rw [hu, r.last, X.act_mul, hj, ← X.act_mul, mul_inv_rev, inv_mul_cancel_right]
+      exact F.fix _ (r.new j hjl).1 _ (inv_mem (r.rot j hjl))
     have hconj : u * h₀ * u⁻¹ ∈ F.grp (v j) := huv ▸ F.inv_grp u v₀ hv₀.1 h₀ hh₀
-    have hg : g = P j * h j * u := by rw [hu, ← r.last]; group
+    have e : g * h₀ = P j * (h j * (u * h₀ * u⁻¹)) * u := by rw [hu, ← r.last]; group
     by_cases h2 : h j * (u * h₀ * u⁻¹) = 1
-    · -- the two rotations cancel
-      have e : g * h₀ = P j * u := by
-        have : g * h₀ = P j * (h j * (u * h₀ * u⁻¹)) * u := by rw [hg]; group
-        rw [this, h2, mul_one]
-      rw [e]
+    · rw [e, h2, mul_one]
       exact ⟨j, _, h, v, r.trunc.mul_K huK⟩
-    · refine ⟨j + 1, Function.update P (j + 1) (g * h₀),
-        Function.update h j (h j * (u * h₀ * u⁻¹)), v, ?_, Function.update_self _ _ _, r.new,
-        ?_, ?_, ?_, ?_⟩
-      · rw [Function.update_of_ne (by omega)]; exact r.zero
-      · intro i hi
-        by_cases hij : i = j
-        · subst hij; rw [Function.update_self]; exact mul_mem (r.rot i hi) hconj
-        · rw [Function.update_of_ne hij]; exact r.rot i hi
-      · intro i hi
-        by_cases hij : i = j
-        · subst hij; rwa [Function.update_self]
-        · rw [Function.update_of_ne hij]; exact r.ne i hi
-      · intro i hi
-        rw [Function.update_of_ne (by omega : i ≠ j + 1)]
-        by_cases hij : i = j
-        · subst hij
-          rw [Function.update_self, Function.update_self]
-          have : (P i * (h i * (u * h₀ * u⁻¹)))⁻¹ * (g * h₀) = u := by rw [hg]; group
-          rw [this]; exact huK
-        · rw [Function.update_of_ne hij, Function.update_of_ne (by omega : i + 1 ≠ j + 1)]
-          exact r.link i hi
-      · intro i hi
-        rw [Function.update_of_ne (by omega : i ≠ j + 1),
-          Function.update_of_ne (by omega : i + 1 ≠ j + 1)]
-        exact r.turn i hi
-  · -- the expression gets longer
-    refine ⟨m + 1, Function.update P (m + 1) (g * h₀), Function.update h m h₀,
-      Function.update v m v₀, ?_, Function.update_self _ _ _, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [Function.update_of_ne (by omega)]; exact r.zero
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self]
-      · rw [Function.update_of_ne him]; exact r.new i (by omega)
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self, Function.update_self]
-      · rw [Function.update_of_ne him, Function.update_of_ne him]; exact r.rot i (by omega)
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self]
-      · rw [Function.update_of_ne him]; exact r.ne i (by omega)
-    · intro i hi
-      rw [Function.update_of_ne (by omega : i ≠ m + 1)]
-      by_cases him : i = m
-      · subst him
-        rw [Function.update_self, Function.update_self, r.last, inv_mul_cancel]
-        exact one_mem _
-      · rw [Function.update_of_ne him, Function.update_of_ne (by omega : i + 1 ≠ m + 1)]
-        exact r.link i (by omega)
-    · intro i hi
-      rw [Function.update_of_ne (by omega : i ≠ m + 1),
-        Function.update_of_ne (by omega : i + 1 ≠ m + 1), Function.update_of_ne (by omega : i ≠ m)]
-      by_cases him : i + 1 = m
-      · subst him
-        rw [Function.update_self]
-        exact fun h => hc ⟨i, rfl, h⟩
-      · rw [Function.update_of_ne him]
-        exact r.turn i (by omega)
+    · rw [e]
+      exact r.trunc.snoc (r.new j hjl) (mul_mem (r.rot j hjl) hconj) h2 huK fun i hi => by
+        subst hi; exact r.turn i (by omega)
+  · simpa using r.snoc hv₀ hh₀ h1 (one_mem _) fun j hj h => hc ⟨j, hj, h⟩
 
 /-- On a nonempty space, if every apex in the sail lies in `W ∪ V`, every element of the group of
 the sail has a reduced expression. -/

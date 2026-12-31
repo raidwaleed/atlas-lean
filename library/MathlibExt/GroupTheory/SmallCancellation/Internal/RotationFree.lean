@@ -62,29 +62,32 @@ variable {G : Type} [Group G] {Φ : G →* Γ} {V : Set X.V} {A : Subgroup G} {H
 private theorem GRep.mul_A {w : G} {m : ℕ} {P h : ℕ → G} {v : ℕ → X.V}
     (r : GRep X Φ V A H w m P h v)
     {u : G} (hu : u ∈ A) : GRep X Φ V A H (w * u) m (Function.update P m (w * u)) h v := by
-  refine ⟨?_, Function.update_self _ _ _, r.new, r.rot, r.ne, ?_, ?_⟩
-  · rcases Nat.eq_zero_or_pos m with h0 | h0
-    · subst h0
-      rw [Function.update_self, ← r.last]
-      exact mul_mem r.zero hu
-    · rw [Function.update_of_ne (by omega)]
-      exact r.zero
+  obtain ⟨zero, rfl, new, rot, ne, link, turn⟩ := r
+  refine ⟨?_, Function.update_self _ _ _, new, rot, ne, ?_, ?_⟩
+  · have := mul_mem zero hu
+    grind [Function.update_apply]
   · intro i hi
-    rw [Function.update_of_ne (by omega : i ≠ m)]
-    by_cases him : i + 1 = m
-    · subst him
-      rw [Function.update_self, ← mul_assoc, ← r.last]
-      exact mul_mem (r.link i hi) hu
-    · rw [Function.update_of_ne him]
-      exact r.link i hi
-  · intro i hi
-    rw [Function.update_of_ne (by omega : i ≠ m), Function.update_of_ne (by omega : i + 1 ≠ m)]
-    exact r.turn i hi
+    have := mul_mem (link i hi) hu
+    rw [mul_assoc] at this
+    grind [Function.update_apply]
+  · grind [Function.update_apply]
 
 private theorem GRep.trunc {w : G} {m : ℕ} {P h : ℕ → G} {v : ℕ → X.V}
     (r : GRep X Φ V A H w (m + 1) P h v) : GRep X Φ V A H (P m) m P h v :=
   ⟨r.zero, rfl, fun i hi => r.new i (by omega), fun i hi => r.rot i (by omega),
     fun i hi => r.ne i (by omega), fun i hi => r.link i (by omega), fun i hi => r.turn i (by omega)⟩
+
+/-- Let `w` have a reduced expression of length `m` over `A` and `H` with respect to `Φ`, and let
+`v₀ ∈ V`, `h₀ ∈ H v₀`, `h₀ ≠ 1` and `u ∈ A`. If `m = 0` or `Φ w • v₀` differs from the last
+translated point, then `w * h₀ * u` has a reduced expression. -/
+private theorem GRep.snoc {w : G} {m : ℕ} {P h : ℕ → G} {v : ℕ → X.V} (r : GRep X Φ V A H w m P h v)
+    {v₀ : X.V} (hv₀ : v₀ ∈ V) {h₀ u : G} (hh₀ : h₀ ∈ H v₀) (h1 : h₀ ≠ 1) (hu : u ∈ A)
+    (ht : ∀ j, m = j + 1 → X.act (Φ w) v₀ ≠ X.act (Φ (P j)) (v j)) :
+    ∃ m' P' h' v', GRep X Φ V A H (w * h₀ * u) m' P' h' v' := by
+  obtain ⟨zero, rfl, new, rot, ne, link, turn⟩ := r
+  refine ⟨m + 1, Function.update P (m + 1) (P m * h₀ * u), Function.update h m h₀,
+    Function.update v m v₀, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    grind [Function.update_apply, inv_mul_cancel_left]
 
 private theorem GRep.mul_H (hmul : ∀ v ∈ V, ∀ a ∈ H v, ∀ b ∈ H v, a * b ∈ H v)
     (hfix : ∀ v ∈ V, ∀ a ∈ H v, X.act (Φ a) v = v)
@@ -92,86 +95,27 @@ private theorem GRep.mul_H (hmul : ∀ v ∈ V, ∀ a ∈ H v, ∀ b ∈ H v, a 
     {w : G} {m : ℕ} {P h : ℕ → G} {v : ℕ → X.V} (r : GRep X Φ V A H w m P h v) {v₀ : X.V}
     (hv₀ : v₀ ∈ V) {h₀ : G} (hh₀ : h₀ ∈ H v₀) :
     ∃ m' P' h' v', GRep X Φ V A H (w * h₀) m' P' h' v' := by
-  classical
   by_cases h1 : h₀ = 1
   · subst h1; rw [mul_one]; exact ⟨m, P, h, v, r⟩
-  by_cases hc : ∃ j, m = j + 1 ∧ X.act (Φ (P (j + 1))) v₀ = X.act (Φ (P j)) (v j)
+  by_cases hc : ∃ j, m = j + 1 ∧ X.act (Φ w) v₀ = X.act (Φ (P j)) (v j)
   · obtain ⟨j, rfl, hj⟩ := hc
-    have hjl : j < j + 1 := Nat.lt_succ_self j
+    have hjl := j.lt_succ_self
     obtain ⟨u, hu⟩ : ∃ u, u = (P j * h j)⁻¹ * P (j + 1) := ⟨_, rfl⟩
     have huA : u ∈ A := hu ▸ r.link j hjl
     have huv : X.act (Φ u) v₀ = v j := by
-      rw [hu, map_mul, map_inv, map_mul, X.act_mul, hj, ← X.act_mul, mul_inv_rev, mul_assoc,
-        inv_mul_cancel, mul_one]
-      have hf := hfix _ (r.new j hjl) _ (r.rot j hjl)
-      calc X.act (Φ (h j))⁻¹ (v j) = X.act (Φ (h j))⁻¹ (X.act (Φ (h j)) (v j)) := by rw [hf]
-        _ = v j := X.act_inv_cancel _ _
+      rw [hu, r.last, map_mul, X.act_mul, hj, ← X.act_mul, ← map_mul, mul_inv_rev,
+        inv_mul_cancel_right, map_inv]
+      conv_lhs => rw [← hfix _ (r.new j hjl) _ (r.rot j hjl)]
+      exact X.act_inv_cancel _ _
     have hcj : u * h₀ * u⁻¹ ∈ H (v j) := huv ▸ hconj u huA v₀ hv₀ h₀ hh₀
-    have hg : w = P j * h j * u := by rw [hu, ← r.last]; group
+    have e : w * h₀ = P j * (h j * (u * h₀ * u⁻¹)) * u := by rw [hu, ← r.last]; group
     by_cases h2 : h j * (u * h₀ * u⁻¹) = 1
-    · have e : w * h₀ = P j * u := by
-        have : w * h₀ = P j * (h j * (u * h₀ * u⁻¹)) * u := by rw [hg]; group
-        rw [this, h2, mul_one]
-      rw [e]
+    · rw [e, h2, mul_one]
       exact ⟨j, _, h, v, r.trunc.mul_A huA⟩
-    · refine ⟨j + 1, Function.update P (j + 1) (w * h₀),
-        Function.update h j (h j * (u * h₀ * u⁻¹)), v, ?_, Function.update_self _ _ _, r.new,
-        ?_, ?_, ?_, ?_⟩
-      · rw [Function.update_of_ne (by omega)]; exact r.zero
-      · intro i hi
-        by_cases hij : i = j
-        · subst hij; rw [Function.update_self]
-          exact hmul _ (r.new i hi) _ (r.rot i hi) _ hcj
-        · rw [Function.update_of_ne hij]; exact r.rot i hi
-      · intro i hi
-        by_cases hij : i = j
-        · subst hij; rwa [Function.update_self]
-        · rw [Function.update_of_ne hij]; exact r.ne i hi
-      · intro i hi
-        rw [Function.update_of_ne (by omega : i ≠ j + 1)]
-        by_cases hij : i = j
-        · subst hij
-          rw [Function.update_self, Function.update_self]
-          have : (P i * (h i * (u * h₀ * u⁻¹)))⁻¹ * (w * h₀) = u := by rw [hg]; group
-          rw [this]; exact huA
-        · rw [Function.update_of_ne hij, Function.update_of_ne (by omega : i + 1 ≠ j + 1)]
-          exact r.link i hi
-      · intro i hi
-        rw [Function.update_of_ne (by omega : i ≠ j + 1),
-          Function.update_of_ne (by omega : i + 1 ≠ j + 1)]
-        exact r.turn i hi
-  · refine ⟨m + 1, Function.update P (m + 1) (w * h₀), Function.update h m h₀,
-      Function.update v m v₀, ?_, Function.update_self _ _ _, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [Function.update_of_ne (by omega)]; exact r.zero
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self]
-      · rw [Function.update_of_ne him]; exact r.new i (by omega)
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self, Function.update_self]
-      · rw [Function.update_of_ne him, Function.update_of_ne him]; exact r.rot i (by omega)
-    · intro i hi
-      by_cases him : i = m
-      · subst him; rwa [Function.update_self]
-      · rw [Function.update_of_ne him]; exact r.ne i (by omega)
-    · intro i hi
-      rw [Function.update_of_ne (by omega : i ≠ m + 1)]
-      by_cases him : i = m
-      · subst him
-        rw [Function.update_self, Function.update_self, r.last, inv_mul_cancel]
-        exact one_mem _
-      · rw [Function.update_of_ne him, Function.update_of_ne (by omega : i + 1 ≠ m + 1)]
-        exact r.link i (by omega)
-    · intro i hi
-      rw [Function.update_of_ne (by omega : i ≠ m + 1),
-        Function.update_of_ne (by omega : i + 1 ≠ m + 1), Function.update_of_ne (by omega : i ≠ m)]
-      by_cases him : i + 1 = m
-      · subst him
-        rw [Function.update_self]
-        exact fun h => hc ⟨i, rfl, h⟩
-      · rw [Function.update_of_ne him]
-        exact r.turn i (by omega)
+    · rw [e]
+      exact r.trunc.snoc (r.new j hjl) (hmul _ (r.new j hjl) _ (r.rot j hjl) _ hcj) h2 huA
+        fun i hi => by subst hi; exact r.turn i (by omega)
+  · simpa using r.snoc hv₀ hh₀ h1 (one_mem _) fun j hj h => hc ⟨j, hj, h⟩
 
 /-- For `v ∈ V`, let `H v` be closed under products and inverses, let its elements fix `v`, and let
 `u a u⁻¹ ∈ H (Φ u • v)` for `a ∈ H v` and `u ∈ A`. On a nonempty space, every element of a subgroup
