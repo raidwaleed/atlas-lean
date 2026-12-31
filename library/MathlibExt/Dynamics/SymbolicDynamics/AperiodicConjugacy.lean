@@ -144,7 +144,7 @@ private theorem shiftYRes_iterate_apply (n : ℕ) (y : ↥AperiodicY) (i : ℤ) 
   have h : Function.Semiconj Subtype.val shiftYRes (unitShift 3) := fun _ ↦ rfl
   rw [h.iterate_right n y, unitShift_iterate_apply]
 
-private theorem conjugacy_iterate_apply (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
+private theorem conjugacy_iterate_apply (e : ↥AperiodicX → ↥AperiodicY)
     (he : Function.Semiconj e shiftXRes shiftYRes) (n : ℕ) (x : ↥AperiodicX) (i : ℤ) :
     (e (shiftXRes^[n] x)).val i = (e x).val ((n : ℤ) + i) := by
   rw [he.iterate_right n x, shiftYRes_iterate_apply]
@@ -185,9 +185,9 @@ private theorem relation_of_tendsto_coordinates {N : ℕ} {f g : ℕ → FullShi
   exact hn
 
 private theorem limit_mem_Y {f : ℕ → YAmb} {p : YAmb} (h : Tendsto f atTop (𝓝 p))
-    (hf : ∀ n, f n ∈ Y) : p ∈ Y := by
+    (hf : ∀ᶠ n in atTop, f n ∈ Y) : p ∈ Y := by
   intro i
-  exact relation_of_tendsto_coordinates (· ≠ ·) h h i (i + 1) (Eventually.of_forall (hf · i))
+  exact relation_of_tendsto_coordinates (· ≠ ·) h h i (i + 1) (hf.mono fun n hn ↦ hn i)
 
 private theorem periodic_of_zero_limit (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
     (f : ℕ → ↥AperiodicX) {p : YAmb}
@@ -195,7 +195,8 @@ private theorem periodic_of_zero_limit (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
     (he : Tendsto (fun n ↦ (e (f n)).val) atTop (𝓝 p)) :
     p ∈ Function.periodicPts (unitShift 3) := by
   by_contra hp
-  let y : ↥AperiodicY := ⟨p, limit_mem_Y he (fun n ↦ (e (f n)).property.1), hp⟩
+  let y : ↥AperiodicY :=
+    ⟨p, limit_mem_Y he (Eventually.of_forall fun n ↦ (e (f n)).property.1), hp⟩
   have hy : Tendsto (fun n ↦ e (f n)) atTop (𝓝 y) := tendsto_subtype_rng.mpr he
   have h := ((continuous_subtype_val.comp e.symm.continuous).tendsto y).comp hy
   have hx : Tendsto (fun n ↦ (f n).val) atTop (𝓝 (e.symm y).val) := by
@@ -285,7 +286,8 @@ public theorem conjecture_refuted : ¬ conjecture := by
   -- Images of shifts of the single mark have a periodic limit.
   obtain ⟨p, φ, hφ, hp⟩ := CompactSpace.tendsto_subseq
     (fun n : ℕ ↦ (e (shiftXRes^[n] (marked 0))).val)
-  have hpY := limit_mem_Y hp (fun n ↦ (e (shiftXRes^[φ n] (marked 0))).property.1)
+  have hpY := limit_mem_Y hp
+    (Eventually.of_forall fun n ↦ (e (shiftXRes^[φ n] (marked 0))).property.1)
   obtain ⟨d, hd, hper⟩ := Function.mem_periodicPts.mp (periodic_of_zero_limit e
     (fun n ↦ shiftXRes^[φ n] (marked 0)) (shifted_single_mark_tendsto.comp hφ.tendsto_atTop) hp)
   obtain ⟨R, hstep⟩ := exists_continuation_radius e hd
