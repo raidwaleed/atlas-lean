@@ -18,6 +18,8 @@ where $\hat\Sigma_i$, $\tilde\Sigma_i$ are the residual MLEs under the alternati
 
 $$\mathrm{BF}(W_g) = \mathrm{ABF}(W_g, \alpha) \prod_{i=1}^s \big(1 + O(n_i^{-1})\big).$$
 
+Assumed here; not stated in the source: the error bound is read as $n_i \to \infty$ with $\nu_i$ and $H_i$ fixed and $\beta_g = O(n_i^{-1/2})$ (local alternatives), so that the Wald-type statistic $\hat\beta_g' V_g^{-1} \hat\beta_g$ stays bounded.
+
 ## Expansion
 
 With the controlled covariates profiled out under a flat prior, the likelihood depends on $\beta_g$ only through the Gaussian kernel of $\hat\beta_g \sim \mathcal{N}(\beta_g, V_g)$; integrating against $\mathcal{N}(0, W_g)$ gives the ratio of $\mathcal{N}(0, V_g + W_g)$ to $\mathcal{N}(0, V_g)$ densities at $\hat\beta_g$, which is the stated formula. The exponent is half a weighted Wald-type statistic, connecting the Bayes factor to frequentist tests and to the BIC. Choosing $W_g$ with structured zeros or rank deficiencies encodes which tissues or cohorts carry an effect, so model selection over configurations $\xi(\beta_g)$ reduces to comparing closed-form Bayes factors, e.g. for tissue-specific eQTL mapping.
