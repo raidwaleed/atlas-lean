@@ -6,20 +6,7 @@ $$
 \mathbb{E}\bigl[e^{t (X - m)} \,\big|\, \mathcal{G}\bigr] \le \exp\Bigl(\frac{t^2 (b - a)^2}{8}\Bigr) \quad \text{almost surely} .
 $$
 
-So $X - m$ is conditionally sub-Gaussian given $\mathcal{G}$ with variance proxy $(b - a)^2/4$, although it takes values in the interval $[a - m, b - m]$, which depends on the outcome. The
-[conditional Hoeffding lemma](has-cond-subgaussian-mgf-of-mem-icc-of-c.md) treats a variable with values in a fixed interval and conditional mean $0$.
-
-## Depends on
-
-- [Conditional expectation given a σ-field](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-
-## Proof depends on
-
-- [Hoeffding's lemma in centred exponential form](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/integral-exp-mul-sub-le.md)
-
-## Expansion
-
-A good expansion adds the version for intervals with $\mathcal{G}$-measurable ends.
+So $X - m$ is conditionally sub-Gaussian given $\mathcal{G}$ with variance proxy $(b - a)^2/4$, in the sense that this inequality holds for every real $t$. Almost surely it takes values in the interval $[a - m, b - m]$, which may depend on the outcome. The [conditional Hoeffding lemma](has-cond-subgaussian-mgf-of-mem-icc-of-c.md) treats a variable with values in a fixed interval and conditional mean $0$.
 
 ## Related topics
 

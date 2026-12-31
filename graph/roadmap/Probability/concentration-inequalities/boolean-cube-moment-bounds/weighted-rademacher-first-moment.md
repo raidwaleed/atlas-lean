@@ -7,20 +7,6 @@ $$
 \le \sqrt{2}\,\mathbb E\left|\sum_{j=1}^k \varepsilon_j v_j\right|.
 $$
 
-## Depends on
-
-- [Product Rademacher distribution](../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/rademacher-product-distribution.md)
-
-## Proof depends on
-
-- [Second moment of a real Rademacher sum](../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/sum-rademacher-sq-real.md)
-- [Variance as mean square minus squared mean](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-variance-eq-expect-sq-sub-sq.md)
-- [Fourier coefficients as averages](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-fourier-coeff-eq-expect.md)
-- [Variance in terms of Fourier coefficients](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-variance-eq-sum-sq.md)
-- [Influence of a coordinate](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-influence.md)
-- [Total influence on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-total-influence.md)
-- [Total influence in Fourier form](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-total-influence-eq-sum-card-mul-sq.md)
-
 ## Sources
 
 - F. Bach, [*Learning Theory from First Principles*](https://www.di.ens.fr/~fbach/ltfp_book.pdf), MIT Press (2024), author PDF dated 26 May 2025, p. 386, first-moment inequality in the proof of Lemma 13.1.
