@@ -9,18 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.SatVerifierSpec
 import Mathlib.Data.List.FinRange
 import MathlibExt.Computability.TuringMachine.Composition
 
@@ -39,10 +36,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointP
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open DecodedInputTests
-open Cslib.Complexity.PolynomialEncoding FrameLoop FrameCount StreamScan
+open Cslib.Complexity.PolynomialEncoding FrameLoop FrameCount ListChecks
 open Cslib.Complexity.Karp (edgeGraph)
+open Cslib.Complexity.PolyTimeKit
 open MaximumLengthBoundedDisjointPaths
 open MathlibExt.Combinatorics.SimpleGraph.MengerEdgeWanted
 
@@ -60,76 +56,6 @@ private def distinctPairs (R : Word → Word → Word → Bool) (c w : Word) : B
     allF (fun cw a => allF (fun ca b => decide (afterFrame ca = b) ||
       R (firstFrame ca) (afterFrame ca) b) (delimit (firstFrame cw) ++ a) (afterFrame cw))
       (delimit c ++ w) w
-
-private theorem distinctPairs_iff {α : Type} [BitstringEncoding α] {w c : Word} {l : List α}
-    (hw : bitDecode w = some l) {R : Word → Word → Word → Bool} {Q : α → α → Prop}
-    (hirr : ∀ a, ¬ Q a a)
-    (hr : ∀ a b x y, bitDecode a = some x → bitDecode b = some y → (R c a b = true ↔ Q x y)) :
-    distinctPairs R c w = true ↔ ∀ i j : Fin l.length, i ≠ j → Q (l.get i) (l.get j) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some l at hw
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp hw
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  have hc : countCheck false w [true, true] = true ↔ Function.Injective ps.get := by
-    rw [← List.nodup_iff_injective_get, List.nodup_iff_count_eq_one]
-    simp only [countCheck, hp, List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not,
-      List.length_cons, List.length_nil]
-    exact forall_congr' fun a => forall_congr' fun ha => by
-      have := List.count_pos_iff.mpr ha
-      omega
-  simp only [distinctPairs, Bool.and_eq_true, hc, allF, hp, firstFrame_delimit,
-    afterFrame_delimit, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨hinj, hall⟩ i j hij
-    let u := i.cast hf.length_eq.symm
-    let v := j.cast hf.length_eq.symm
-    have hne : ps.get u ≠ ps.get v := fun h =>
-      hij (Fin.ext (show u.val = v.val from congrArg Fin.val (hinj h)))
-    exact (hr _ _ _ _ (hf.get u.isLt i.isLt) (hf.get v.isLt j.isLt)).mp
-      ((hall _ (ps.get_mem u) _ (ps.get_mem v)).resolve_left hne)
-  · intro h
-    have hrel (u v : Fin ps.length) (huv : u ≠ v) : R c (ps.get u) (ps.get v) = true := by
-      let i := u.cast hf.length_eq
-      let j := v.cast hf.length_eq
-      exact (hr _ _ _ _ (hf.get u.isLt i.isLt) (hf.get v.isLt j.isLt)).mpr
-        (h i j fun he => huv (Fin.ext (show i.val = j.val from congrArg Fin.val he)))
-    constructor
-    · intro u v he
-      by_contra hne
-      have hu := hf.get u.isLt (u.cast hf.length_eq).isLt
-      have hbad := hrel u v hne
-      rw [← he] at hbad
-      exact hirr _ ((hr _ _ _ _ hu hu).mp hbad)
-    · intro a ha b hb
-      obtain ⟨u, rfl⟩ := List.get_of_mem ha
-      obtain ⟨v, rfl⟩ := List.get_of_mem hb
-      exact or_iff_not_imp_left.mpr fun hn => hrel u v (fun h' => hn (congrArg ps.get h'))
-
--- Appending a terminal one makes both payloads canonical before comparison as naturals.
-private theorem polyWordEq {a b : Word → Word} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun z => decide (a z = b z) := by
-  have he (x : Word) : encodeNat (decodeNat (x ++ [true])) = x ++ [true] :=
-    (Cslib.Complexity.SatVerifier.encodeNat_decodeNat_eq_iff _).mpr (.inr List.getLast?_concat)
-  have h (x y : Word) : decodeNat (x ++ [true]) = decodeNat (y ++ [true]) ↔ x = y := by
-    refine ⟨fun hxy => List.append_cancel_right (bs := [true]) ?_, by rintro rfl; rfl⟩
-    rw [← he x, hxy, he]
-  simpa only [h] using polyNatEq (polyAppend ha (polyConst [true]))
-    (polyAppend hb (polyConst [true]))
-
-private theorem polyDistinctPairs {R : Word → Word → Word → Bool}
-    (hR : IsPolyTime fun z => R (firstFrame (firstFrame z)) (afterFrame (firstFrame z))
-      (afterFrame z)) {c w : Word → Word} (hc : IsPolyTime c) (hw : IsPolyTime w) :
-    IsPolyTime fun z => distinctPairs R (c z) (w z) := by
-  have hf := polyFirstFrame
-  have ha := polyAfterFrame
-  have hcount := (polyPair hw (polyConst [true, true])).comp (isPolyTime_countCheck false)
-  let inner := fun (ca b : Word) =>
-    decide (afterFrame ca = b) || R (firstFrame ca) (afterFrame ca) b
-  have hi : IsPolyTime fun z => inner (firstFrame z) (afterFrame z) :=
-    combine Bool.or (polyWordEq (hf.comp ha) ha) hR
-  let outer := fun (cw a : Word) => allF inner (delimit (firstFrame cw) ++ a) (afterFrame cw)
-  have ho : IsPolyTime fun z => outer (firstFrame z) (afterFrame z) :=
-    polyAllF (P := inner) hi (polyPack (hf.comp hf) ha) (hf.comp ha)
-  exact combine Bool.and hcount (polyAllF (P := outer) ho (polyPack hc hw) hw)
 
 /-! ### Walks and their steps -/
 
@@ -199,6 +125,12 @@ private theorem readEdge_eq {e : Word} {a : ℕ × ℕ} (h : bitDecode e = some 
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   exact Prod.ext (Option.some.inj h₁) (Option.some.inj h₂)
 
+private theorem distinctPairs_eq (r : Word) :
+    distinctPairs (fun _ a b => !decide (readEdge a = readEdge b)) [] r =
+      distinctBy readEdge r := by
+  simp only [distinctPairs, distinctBy, distinctFrames, allF, firstFrame_delimit,
+    afterFrame_delimit, Bool.or_comm]
+
 public def containsArc (E a b : Word) : Bool :=
   anyF (fun k e => decide (readEdge e = readEdge k)) (delimit a ++ b) E
 
@@ -222,9 +154,12 @@ public def simple (N r : Word) : Bool :=
 public theorem simple_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (N : Word) :
     simple N r = true ↔ E.Nodup ∧ ∀ e ∈ E, e.1 < decodeNat N ∧ e.2 < decodeNat N ∧
       e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E := by
-  rw [simple, Bool.and_eq_true, distinctPairs_iff (Q := (· ≠ ·)) h (fun _ => not_not.mpr rfl)
-    (fun a b e f ha hb => by simp [readEdge_eq ha, readEdge_eq hb]),
-    List.nodup_iff_injective_get]
+  change (undelimitBlocks r).bind (List.mapM bitDecode) = some E at h
+  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp h
+  have hE : ps.map readEdge = E := by
+    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff]
+    exact (List.mapM_eq_some_iff_forall₂.mp hm).imp fun _ _ => readEdge_eq
+  rw [simple, Bool.and_eq_true, distinctPairs_eq, distinctBy_iff _ hp, hE]
   have ha : ∀ p e, bitDecode p = some e → (arcGuard (delimit N ++ r) p = true ↔
       (e : ℕ × ℕ).1 < decodeNat N ∧ e.2 < decodeNat N ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E) := by
     intro p e hp
@@ -240,68 +175,12 @@ public theorem simple_iff {r : Word} {E : Edges} (h : bitDecode r = some E) (N :
       e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E)) h (fun p e hp => by
         rw [Bool.eq_iff_iff, ha p e hp, decide_eq_true_eq])]
   simp only [List.all_eq_true, decide_eq_true_eq]
-  exact and_congr_left' ⟨fun hs i j he => by_contra fun hn => hs i j hn he,
-    fun hi _ _ hn he => hn (hi he)⟩
 
-private def onSteps (P : Word → Word → Word → Bool) (c S T p : Word) : Bool :=
-  all2 P c (delimit S ++ p) (p ++ delimit T)
-
-private theorem onSteps_iff {p : Word} {l : List ℕ} (hp : bitDecode p = some l)
-    {P : Word → Word → Word → Bool} {c S T : Word} {Q : ℕ × ℕ → Prop}
-    (h : ∀ a b, P c a b = true ↔ Q (decodeNat a, decodeNat b)) :
-    onSteps P c S T p = true ↔ ∀ e ∈ steps (decodeNat S) (decodeNat T) l, Q e := by
-  classical
-  have h₁ : bitDecode (delimit S ++ p) = some (decodeNat S :: l) := by
-    rw [decode_list_delimit, hp]
-    rfl
-  have h₂ : bitDecode (p ++ delimit T) = some (l ++ [decodeNat T]) := by
-    simpa only [afterFrame_delimit, List.tail_cons] using
-      MaximumLeafSpanningTree.decode_shift h₁ (show bitDecode T = some (decodeNat T) from rfl)
-  rw [onSteps, all2_decode (Q := fun x y => decide (Q (x, y))) h₁ h₂ (fun a b x y ha hb => by
-    rw [Bool.eq_iff_iff, h, decide_eq_true_eq, Option.some.inj ha, Option.some.inj hb])]
-  simp [steps]
-
-private def src (x : Word) := firstFrame (afterFrame (afterFrame x))
-private def dst (x : Word) := firstFrame (afterFrame (afterFrame (afterFrame x)))
-
-private def avoids (ab u v : Word) : Bool :=
-  !(decide (decodeNat (firstFrame ab) = decodeNat u) &&
-    decide (decodeNat (afterFrame ab) = decodeNat v)) &&
-    !(decide (decodeNat (firstFrame ab) = decodeNat v) &&
-      decide (decodeNat (afterFrame ab) = decodeNat u))
-
-private def misses (xq a b : Word) : Bool :=
-  onSteps avoids (delimit a ++ b) (src (firstFrame xq)) (dst (firstFrame xq)) (afterFrame xq)
-
-private def apartRaw (x p q : Word) : Bool :=
-  onSteps misses (delimit x ++ q) (src x) (dst x) p
-
-private theorem apartRaw_iff {x p q : Word} {l m : List ℕ}
-    (hp : bitDecode p = some l) (hq : bitDecode q = some m) :
-    apartRaw x p q = true ↔ Apart (decodeNat (src x)) (decodeNat (dst x)) l m := by
-  unfold apartRaw Apart
-  apply onSteps_iff hp
-  intro a b
-  rw [misses, firstFrame_delimit, afterFrame_delimit]
-  apply onSteps_iff hq
-  intro u v
-  simp [avoids, label, Prod.mk.injEq, not_or, imp_iff_not_or]
-
+-- `Apart` is symmetric, so it suffices to compare each walk with the later ones.
 private def check (K : ℕ) (i : FixedBoundInstance) (c : List (List ℕ)) : Prop :=
   WellFormed (withBound i K) ∧ c.length = i.2.2.2.2 ∧
     (∀ p ∈ c, p.length < K ∧ ∀ e ∈ steps i.2.2.1 i.2.2.2.1 p, Uses i.2.1 e) ∧
-    ∀ u v : Fin c.length, u ≠ v → Apart i.2.2.1 i.2.2.2.1 (c.get u) (c.get v)
-
--- Executable form of the same decoded predicate for the verifier tests.
-private def verify (K : ℕ) (z : Word × Word) : Bool :=
-  match bitDecode (α := FixedBoundInstance) z.1, bitDecode (α := List (List ℕ)) z.2 with
-  | some i, some c =>
-    let decWF : Decidable (WellFormed (withBound i K)) := by unfold WellFormed; infer_instance
-    let decApart : DecidableRel (Apart i.2.2.1 i.2.2.2.1) := fun _ _ => by
-      unfold Apart
-      infer_instance
-    @decide (check K i c) (by unfold check Uses; infer_instance)
-  | _, _ => false
+    c.Pairwise (Apart i.2.2.1 i.2.2.2.1)
 
 /-! ### Polynomial time -/
 
@@ -330,74 +209,22 @@ public theorem polySimple {N r : Word → Word} (hn : IsPolyTime N) (hr : IsPoly
       (polyNatLt (a.comp f) (f.comp f)) (polyNatLt (a.comp a) (f.comp f)))
       (polyNotB (polyNatEq (a.comp f) (a.comp a))))
       (polyNotB (polyContainsArc (f.comp a) (a.comp a) (a.comp f)))
-  exact combine Bool.and
-    (polyDistinctPairs (R := fun _ u v => !decide (readEdge u = readEdge v))
-      (polyNotB (polyEdgeEq (f.comp a) a)) (polyConst []) hr)
-    (polyAllF hg (polyPack hn hr) hr)
+  simp only [simple, distinctPairs_eq]
+  exact combine Bool.and (polyDistinctBy (polyEdgeEq f a) hr) (polyAllF hg (polyPack hn hr) hr)
 
-private theorem polyOnSteps {P : Word → Word → Word → Bool}
-    (hP : IsPolyTime fun z => P (firstFrame z) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z))) {c x p : Word → Word}
-    (hc : IsPolyTime c) (hx : IsPolyTime x) (hp : IsPolyTime p) :
-    IsPolyTime fun z => onSteps P (c z) (src (x z)) (dst (x z)) (p z) := by
-  have h := (hx.comp polyAfterFrame).comp polyAfterFrame
-  exact polyAll2 hP hc (polyPack (h.comp polyFirstFrame) hp)
-    (polyAppend hp (((h.comp polyAfterFrame).comp polyFirstFrame).comp polyDelimit))
-
-private theorem checks_apart : Checks (fun z : FixedBoundInstance × List (List ℕ) =>
-    ∀ i j : Fin z.2.length, i ≠ j → Apart z.1.2.2.1 z.1.2.2.2.1 (z.2.get i) (z.2.get j)) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hav : IsPolyTime fun z => avoids (firstFrame z) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z)) :=
-    combine Bool.and (polyNotB (combine Bool.and (polyNatEq (f.comp f) (a.comp f))
-      (polyNatEq (f.comp a) (a.comp a)))) (polyNotB (combine Bool.and
-        (polyNatEq (f.comp f) (a.comp a)) (polyNatEq (f.comp a) (a.comp f))))
-  have hm : IsPolyTime fun z => misses (firstFrame z) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z)) :=
-    polyOnSteps hav (polyPack (a.comp f) (a.comp a)) (f.comp f) (f.comp a)
-  have hd : IsPolyTime fun z => apartRaw (firstFrame (firstFrame z))
-      (afterFrame (firstFrame z)) (afterFrame z) :=
-    polyOnSteps hm (polyPack (f.comp f) a) (f.comp f) (f.comp a)
-  refine ⟨_, polyDistinctPairs hd f a, ?_⟩
-  rintro x ⟨⟨n, E, s, t, J⟩, c⟩ hx
-  obtain ⟨hi, hc⟩ := decode_pair_fields hx
-  obtain ⟨hs, hr⟩ := decode_pair_fields (decode_pair_fields (decode_pair_fields hi).2).2
-  have hs' : decodeNat (src (firstFrame x)) = s := Option.some.inj hs
-  have ht' : decodeNat (dst (firstFrame x)) = t := Option.some.inj (decode_pair_fields hr).1
-  exact distinctPairs_iff hc (Q := Apart s t)
-    (fun p h => h _ (first_step s t p) _ (first_step s t p) rfl)
-    (fun a b p q ha hb => by rw [apartRaw_iff ha hb, hs', ht'])
-
-private theorem checks (K : ℕ) (hk : 0 < K) :
-    Checks (fun z : FixedBoundInstance × List (List ℕ) => check K z.1 z.2) := by
-  have z := Reads.self (α := FixedBoundInstance × List (List ℕ))
-  have n := z.fst.fst
-  have st := z.fst.snd.snd
-  have j := st.snd.snd
-  apply Checks.and
-  · unfold WellFormed withBound
-    simp only [hk, true_and, ← not_lt]
-    apply Checks.and
-    · refine ⟨_, polySimple (polyFirstFrame.comp polyFirstFrame)
-        ((polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame), ?_⟩
-      intro w i hi
-      obtain ⟨hn, hr⟩ := decode_pair_fields (decode_pair_fields hi).1
-      simp only [Function.comp_apply, simple_iff (decode_pair_fields hr).1, Option.some.inj hn]
-    · exact (Checks.lt st.fst n).and ((Checks.lt st.snd.fst n).and
-        ((Checks.eq st.fst st.snd.fst).not.and ((Checks.lt (.const 0) j).and
-          ((Checks.lt n j).not.and (Checks.lt n (.const K)).not))))
-  apply Checks.and (Checks.lengthEq z.snd j)
-  refine Checks.and ?_ checks_apart
-  apply Checks.all z.snd
-  have p := (Reads.self (α := (FixedBoundInstance × List (List ℕ)) × List ℕ)).snd
-  apply Checks.and
-  · simpa only [Nat.le_sub_one_iff_lt hk] using Checks.lengthLe p (Reads.const (K - 1))
-  · have h := BusRouting.Reads.zip (p := fun y a b => Uses y.1.1.2.1 (a, b))
-      (BusRouting.Reads.cons st.fst.lift p) (BusRouting.Reads.snoc p st.snd.fst.lift)
-      ((Checks.edge z.fst.snd.fst.lift.lift Reads.self.snd.fst Reads.self.snd.snd).or
-        (Checks.edge z.fst.snd.fst.lift.lift Reads.self.snd.snd Reads.self.snd.fst))
-    simpa [steps, List.forall₂_iff_zip, Prod.forall] using! h
+attribute [local fun_prop] PolyRaw.le PolyRaw.zip in
+open Classical in
+private theorem polyRaw_check {K : ℕ} (hk : 0 < K) :
+    PolyRaw fun z : FixedBoundInstance × List (List ℕ) => decide (check K z.1 z.2) := by
+  have h := PolyRaw.listPairwise (R := fun (z : FixedBoundInstance × List (List ℕ)) p q =>
+    decide (Apart z.1.2.2.1 z.1.2.2.2.1 p q)) PolyRaw.snd (by
+      simp only [Apart, steps, label, ne_eq, Sym2.eq_iff, List.decide_forall_mem, decide_not,
+        Bool.decide_or]
+      fun_prop)
+  simp only [decide_eq_true_eq] at h
+  simp only [check, WellFormed, hk, true_and, Uses, Prod.swap, steps, ne_eq, ← List.dedup_eq_self,
+    Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem]
+  exact .and_comp (by fun_prop) (.and_comp (by fun_prop) (.and_comp (by fun_prop) h))
 
 /-! ### Correctness and certificate length -/
 
@@ -417,7 +244,9 @@ private theorem sound {n s t J K : ℕ} {E : Edges} {c : List (List ℕ)}
     intro i j hij e hi hj
     obtain ⟨a, ha, he⟩ := List.mem_map.mp (hmem i e hi)
     obtain ⟨b, hb, hf⟩ := List.mem_map.mp (hmem j e hj)
-    exact hd i j hij a ha b hb (he.trans hf.symm)
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact List.pairwise_iff_get.mp hd i j h a ha b hb (he.trans hf.symm)
+    · exact List.pairwise_iff_get.mp hd j i h b hb a ha (hf.trans he.symm)
   · intro i
     exact (walks i).length_bypass_le_length.trans ((hlen i).le.trans (hall _ (c.get_mem i)).1)
 
@@ -437,11 +266,11 @@ private theorem number_le_edges {s t J : ℕ} {E : Edges} {p : Fin J → List �
     · exact List.mem_map.mpr ⟨_, h, Sym2.eq_swap⟩
   simpa using ((List.nodup_ofFn.mpr hinj).subperm hsub).length_le
 
-private theorem complete {x : Word} {n s t J K : ℕ} {E : Edges}
-    (hx : bitDecode x = some (n, E, s, t, J)) (hw : WellFormed (n, E, s, t, J, K))
+private theorem complete {n s t J K m : ℕ} {E : Edges}
+    (hx : (bitEncode (n, E, s, t, J)).length = m) (hw : WellFormed (n, E, s, t, J, K))
     (hf : EdgeDisjointFeasible (n, E, s, t, J, K)) :
     ∃ c, check K (n, E, s, t, J) c ∧
-      (bitEncode c).length ≤ x.length * (2 * (K * (2 * x.length + 1)) + 1) := by
+      (bitEncode c).length ≤ m * (2 * (K * (2 * m + 1)) + 1) := by
   obtain ⟨hs, ht, paths, hd, hk⟩ := hf
   have hne : (⟨s, hs⟩ : Fin n) ≠ ⟨t, ht⟩ := fun h => hw.2.2.2.1 (congrArg Fin.val h)
   choose p hl hv hu hm using fun i : Fin J =>
@@ -458,43 +287,30 @@ private theorem complete {x : Word} {n s t J K : ℕ} {E : Edges}
     have hab : a = b := Sym2.map.injective Fin.val_injective (hea.trans (heq.trans heb.symm))
     exact hd i j hne' a ha (hab.symm ▸ hb)
   refine ⟨List.ofFn p, ⟨hw, List.length_ofFn, List.forall_mem_ofFn_iff.mpr
-    fun i => ⟨hlen i, hu i⟩, ?_⟩, ?_⟩
-  · intro i j hij
-    rw [List.get_ofFn, List.get_ofFn]
-    exact hsep _ _ fun he => hij (Fin.ext (show (i.cast List.length_ofFn).val =
-      (j.cast List.length_ofFn).val from congrArg Fin.val he))
-  · have hj := (number_le_edges hu hsep).trans (decoded_middle_list_length_le hx)
-    have hn' : n.size ≤ x.length := by
-      obtain ⟨N, r, rfl, hn, -⟩ := decoded_pair_parts hx
-      have h := MinimumEquivalentDigraph.size_decodeNat_le N
-      rw [Option.some.inj hn] at h
-      rw [List.length_append, length_delimit]
-      omega
-    refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (m := K * (2 * x.length + 1))
-      ?_).trans (Nat.mul_le_mul_right _ (by simpa using hj))
-    rw [List.forall_mem_ofFn_iff]
-    intro i
-    exact (list_nat_encode_length_le _ x.length fun v hv' =>
-      (Nat.size_le_size (hv i v hv').le).trans hn').trans (Nat.mul_le_mul_right _ (hlen i).le)
+    fun i => ⟨hlen i, hu i⟩, List.pairwise_ofFn.mpr fun i j h => hsep i j h.ne⟩, ?_⟩
+  have hj := (number_le_edges hu hsep).trans (length_le_length_bitEncode E)
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hx
+  refine (length_bitEncode_list_le (m := K * (2 * m + 1)) ?_).trans
+    (Nat.mul_le_mul_right _ (by rw [List.length_ofFn]; omega))
+  rw [List.forall_mem_ofFn_iff]
+  exact fun i => (list_nat_encode_length_le _ m fun v hv' =>
+    (Nat.size_le_size (hv i v hv').le).trans (show n.size ≤ m by omega)).trans
+      (Nat.mul_le_mul_right _ (hlen i).le)
 
 /-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS belongs to NP for every fixed `K ≥ 5`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem maximumLengthBoundedEdgeDisjointPathsFixedK_mem_NP (K : ℕ) (hK : 5 ≤ K) :
     fixedBoundDec K ∈ Cslib.Complexity.NP := by
-  have nat := polyDecodable_nat
-  have pair := polyDecodable_prod nat nat
-  have inst : PolyDecodable FixedBoundInstance := polyDecodable_prod nat
-    (polyDecodable_prod (polyDecodable_list pair) (polyDecodable_prod nat pair))
-  have cert := polyDecodable_list (polyDecodable_list nat)
-  refine mem_NP_of_checks (good := fun i => WellFormed (withBound i K) ∧
-    EdgeDisjointFeasible (withBound i K)) (check := check K) inst cert
-    (Polynomial.X * (2 * (Polynomial.C K * (2 * Polynomial.X + 1)) + 1)) (fun x => ?_)
-    (checks K (by omega)) (fun i c h => ?_) (fun x i hx h => ?_)
+  classical
+  refine mem_NP_of_polyRaw (α := FixedBoundInstance) (β := List (List ℕ)) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed (withBound i K) ∧ EdgeDisjointFeasible (withBound i K)) (fun x => ?_)
+    (polyRaw_check (by omega)) (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.X * (2 * (Polynomial.C K * (2 * Polynomial.X + 1)) + 1)) ?_
+  iterate 2
+    · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
   · cases hx : bitDecode (α := FixedBoundInstance) x <;> simp [fixedBoundDec, hx]
-  · obtain ⟨n, E, s, t, J⟩ := i
-    exact sound h
-  · obtain ⟨n, E, s, t, J⟩ := i
-    obtain ⟨c, hc, hl⟩ := complete hx h.1 h.2
-    exact ⟨c, hc, by simpa using hl⟩
+  · rintro i ⟨hw, hf⟩
+    simpa using complete rfl hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedK
