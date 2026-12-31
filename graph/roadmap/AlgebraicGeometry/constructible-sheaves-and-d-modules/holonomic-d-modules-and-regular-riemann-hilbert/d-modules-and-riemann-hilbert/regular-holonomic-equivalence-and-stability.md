@@ -1,6 +1,6 @@
 # Logarithmic-extension characterization and stability of regular holonomic $\mathcal{D}_X$-modules
 
-On a smooth complex algebraic variety $X$, regular holonomic $\mathcal{D}_X$-modules are preserved by all six $\mathcal{D}$-module operations; when $X$ is complete, regular holonomicity in the sense of Kashiwara's radical graded-annihilator condition coincides with generation by minimal extensions of Deligne regular-singular flat connections.
+On a smooth complex algebraic variety $X$, bounded complexes with regular holonomic $\mathcal{D}_X$-module cohomology are preserved by all six $\mathcal{D}$-module operations; when $X$ is complete, regular holonomicity in the sense of Kashiwara's radical graded-annihilator condition coincides with generation by minimal extensions of Deligne regular-singular flat connections.
 
 **Theorem (Characterization and functorial stability of regular holonomic modules).** Let $X$ be a smooth complex algebraic variety of dimension $n \ge 1$.
 
