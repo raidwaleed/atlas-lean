@@ -142,7 +142,10 @@ touches no file another claim touches, such as a shared folder page or `…Wante
 module. Agents run by the same person agree who makes each shared edit.
 Update shared branches only by fast-forward from your fetched tip or
 `git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`.
-Never push to someone else's branch.
+Never push to someone else's branch. If you
+[regroup folders](../graph/cards.md#moving-a-page) on a shared branch, take in the others'
+commits with `git pull --rebase`, not a merge: `regroup_folder.py --fragment` refuses to
+add to a ledger fragment that a merge brought in, as `main` may have published it.
 
 ## Public references
 
