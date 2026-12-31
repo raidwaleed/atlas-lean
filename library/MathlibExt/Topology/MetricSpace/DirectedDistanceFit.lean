@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Topology.MetricSpace.Pseudo.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Topology.Metrizable.Uniformity
 
 /-!
 # Fitting a pseudometric to directed pair costs
@@ -22,6 +22,7 @@ constraint from every finite chain, not only from a direct trip and its reverse.
 public section
 
 open Set
+open scoped NNReal
 
 namespace Metric
 
@@ -40,57 +41,14 @@ private def chainCost (w : X → X → ℝ) (x : X) (l : List X) (y : X) : ℝ :
 private lemma cost_cons (w : X → X → ℝ) (x a : X) (l : List X) (y : X) :
     chainCost w x (a :: l) y = w x a + chainCost w a l y := rfl
 
-private lemma cost_nil (w : X → X → ℝ) (x y : X) : chainCost w x [] y = w x y := rfl
-
-private lemma cost_join (w : X → X → ℝ) (x y z : X) (l m : List X) :
-    chainCost w x (l ++ y :: m) z = chainCost w x l y + chainCost w y m z := by
+private lemma dist_le_cost (d : PseudoMetricSpace X) {w : X → X → ℝ} {e : ℝ}
+    (h : ∀ x y, d.dist x y ≤ w x y + e) (x y : X) (l : List X) :
+    d.dist x y ≤ chainCost w x l y + (l.length + 1 : ℝ) * e := by
   induction l generalizing x with
-  | nil => rfl
-  | cons a l ih => simp only [List.cons_append, cost_cons, ih, add_assoc]
-
-private lemma cost_rev {w : X → X → ℝ} (hs : ∀ a b, w a b = w b a) (x y : X) (l : List X) :
-    chainCost w y l.reverse x = chainCost w x l y := by
-  induction l generalizing x with
-  | nil => exact hs y x
+  | nil => simpa [chainCost] using h x y
   | cons a l ih =>
-    rw [List.reverse_cons, cost_join, ih, cost_cons, cost_nil, hs a x, add_comm]
-
-private lemma cost_add (w : X → X → ℝ) (e : ℝ) (x y : X) (l : List X) :
-    chainCost (fun i j ↦ w i j + e) x l y = chainCost w x l y + (l.length + 1 : ℝ) * e := by
-  induction l generalizing x with
-  | nil => simp [cost_nil]
-  | cons a l ih => simp only [cost_cons, ih, List.length_cons, Nat.cast_add, Nat.cast_one]; ring
-
-private lemma dist_le_cost (d : PseudoMetricSpace X) {w : X → X → ℝ} (h : ∀ x y, d.dist x y ≤ w x y)
-    (x y : X) (l : List X) : d.dist x y ≤ chainCost w x l y := by
-  induction l generalizing x with
-  | nil => exact h x y
-  | cons a l ih => exact (d.dist_triangle x a y).trans (add_le_add (h x a) (ih a))
-
-private noncomputable def gap (w : X → X → ℝ) (x y : X) := sInf (range (fun l ↦ chainCost w x l y))
-
-private lemma cost_nonneg {w : X → X → ℝ} (hw : ∀ x y, 0 ≤ w x y) (x y : X) (l : List X) :
-    0 ≤ chainCost w x l y := by
-  induction l generalizing x with
-  | nil => exact hw x y
-  | cons a l ih => exact add_nonneg (hw x a) (ih a)
-
-private lemma gap_le {w : X → X → ℝ} (hw : ∀ x y, 0 ≤ w x y) (x y : X) (l : List X) :
-    gap w x y ≤ chainCost w x l y :=
-  csInf_le ⟨0, fun _ ⟨m, hm⟩ ↦ hm ▸ cost_nonneg hw x y m⟩ (mem_range_self l)
-
-private lemma le_gap {w : X → X → ℝ} {x y : X} {c : ℝ} (h : ∀ l, c ≤ chainCost w x l y) :
-    c ≤ gap w x y := le_csInf (range_nonempty _) (fun _ ⟨l, hl⟩ ↦ hl ▸ h l)
-
-private lemma gap_triangle {w : X → X → ℝ} (hw : ∀ x y, 0 ≤ w x y) (x y z : X) :
-    gap w x z ≤ gap w x y + gap w y z := by
-  have h (l : List X) : gap w x z - chainCost w x l y ≤ gap w y z := by
-    apply le_gap; intro m
-    have hh := gap_le hw x z (l ++ y :: m)
-    rw [cost_join] at hh
-    linarith
-  have h' : gap w x z - gap w y z ≤ gap w x y := le_gap (fun l ↦ by linarith [h l])
-  linarith
+    rw [cost_cons, List.length_cons, Nat.cast_succ]
+    linarith [d.dist_triangle x a y, h x a, ih a]
 
 /-- **Finite-chain criterion for fitting a directed table by a pseudometric.**
 Let $t$ be a nonnegative real cost table with zero diagonal on a set $X$, and fix $e\ge0$.
@@ -110,60 +68,49 @@ theorem exists_pseudometric_fit_iff_chain (t : X → X → ℝ) (ht : ∀ x y, 0
         (l.length + 2 : ℝ) * e := by
   classical
   let w (a b : X) := min (t a b) (t b a)
-  let u (a b : X) := w a b + e
-  have hu (a b : X) : 0 ≤ u a b := add_nonneg (le_min (ht ..) (ht ..)) he
   constructor
   · rintro ⟨d, hd⟩ x y l
-    have hb (a b : X) : d.dist a b ≤ u a b := by
+    have hb (a b : X) : d.dist a b ≤ w a b + e := by
       have ha := (abs_sub_le_iff.mp (hd a b)).1
       have hb := (abs_sub_le_iff.mp (hd b a)).1
       rw [d.dist_comm b a] at hb
-      change d.dist a b ≤ min (t a b) (t b a) + e
       rw [← min_add_add_right]
       exact le_min (by linarith) (by linarith)
-    have hlen := dist_le_cost d hb x y l
-    have hl := (abs_sub_le_iff.mp (hd x y)).2
-    dsimp only [u] at hlen
-    rw [cost_add] at hlen
     change t x y ≤ chainCost w x l y + _
-    linarith
+    linarith [dist_le_cost d hb x y l, (abs_sub_le_iff.mp (hd x y)).2]
   · intro h
-    have hle (x y : X) : t x y - e ≤ gap u x y := by
-      apply le_gap; intro l
-      dsimp only [u]; rw [cost_add]
-      have H := h x y l
-      change t x y ≤ chainCost w x l y + _ at H
+    let D (a b : X) : ℝ≥0 :=
+      if a = b then 0 else .mk (w a b + e) (add_nonneg (le_min (ht ..) (ht ..)) he)
+    -- Steps from a point to itself cost nothing in `D`; the others form a chain that `h` bounds.
+    have key (y : X) (l : List X) : ∀ x c, (x = y → c ≤ 0) →
+        (∀ m, c ≤ chainCost w x m y + (m.length + 1 : ℝ) * e) →
+        c ≤ (((x :: l).zipWith D (l ++ [y])).sum : ℝ≥0) := by
+      induction l with
+      | nil =>
+        intro x c hc hm
+        by_cases hxy : x = y
+        · simpa [D, hxy] using hc hxy
+        · simpa [D, hxy, chainCost] using hm []
+      | cons a l ih =>
+        intro x c hc hm
+        rcases eq_or_ne x a with rfl | hxa
+        · simpa [D] using ih x c hc hm
+        · simpa [D, hxa, add_comm] using ih a (c - (w x a + e))
+            (by rintro rfl; simpa [chainCost] using hm []) fun m ↦ by
+              have := hm (a :: m)
+              rw [cost_cons, List.length_cons, Nat.cast_succ] at this
+              linarith
+    refine ⟨.ofPreNNDist D (by simp [D]) (by simp [D, w, eq_comm, min_comm]), fun x y ↦ ?_⟩
+    refine abs_sub_le_iff.mpr ⟨sub_le_iff_le_add'.mpr
+      ((PseudoMetricSpace.dist_ofPreNNDist_le D _ _ x y).trans ?_), sub_le_comm.mp ?_⟩
+    · by_cases hxy : x = y
+      · simp [D, hxy, h0, he]
+      · simp [D, hxy, w]
+    · rw [PseudoMetricSpace.dist_ofPreNNDist, NNReal.coe_iInf]
+      refine le_ciInf fun l ↦ key y l x _ (by rintro rfl; simp [h0, he]) fun m ↦ ?_
+      have := h x y m
+      change t x y ≤ chainCost w x m y + _ at this
       linarith
-    have hsym (x y : X) : gap u x y = gap u y x := by
-      have aux (a b : X) : gap u a b ≤ gap u b a := by
-        apply le_gap; intro l
-        simpa only [cost_rev (w := u) (fun s t' ↦ by simp [u, w, min_comm])] using
-          gap_le hu a b l.reverse
-      exact (aux x y).antisymm (aux y x)
-    let f (x y : X) := if x = y then 0 else gap u x y
-    have hf (x y : X) : 0 ≤ f x y := by
-      by_cases hn : x = y <;> simp [f, hn, le_gap (cost_nonneg hu x y)]
-    let d : PseudoMetricSpace X := {
-      dist := f
-      dist_self := fun x ↦ by simp [f]
-      dist_comm := fun x y ↦ by by_cases h : x = y <;> simp [f, h, Ne.symm, hsym x y]
-      dist_triangle := fun x y z ↦ by
-        rcases eq_or_ne x z with rfl | hxz
-        · simpa [f] using add_nonneg (hf x y) (hf y x)
-        rcases eq_or_ne x y with rfl | hxy
-        · simp [f]
-        rcases eq_or_ne y z with rfl | hyz
-        · simp [f]
-        simpa only [f, ite_eq_right hxy, ite_eq_right hyz, ite_eq_right hxz] using
-          gap_triangle hu x y z }
-    refine ⟨d, fun x y ↦ ?_⟩
-    rcases eq_or_ne x y with rfl | hxy
-    · simpa [d, f, h0] using he
-    · have hupper : gap u x y ≤ t x y + e := (gap_le hu x y []).trans
-        (add_le_add_left (min_le_left (t x y) (t y x)) e)
-      change |f x y - t x y| ≤ e
-      simp only [f, ite_eq_right hxy, abs_sub_le_iff]
-      constructor <;> linarith [hle x y]
 
 /-- **Least uniform pseudometric error as a supremum of normalized chain defects.**
 Let $t$ be a bounded nonnegative table on a nonempty set, with zero diagonal. For each chain
@@ -190,26 +137,22 @@ theorem isLeast_uniform_error_chain_defects [Nonempty X] (t : X → X → ℝ) (
       t x y ≤ chainCost w x l y + (l.length + 2 : ℝ) * R := by
     rw [show v x y l = _ from rfl, div_le_iff₀ (hp l)]
     constructor <;> intro h <;> linarith
+  have hub {R : ℝ} (hR : ∃ d : PseudoMetricSpace X, ∀ x y, |d.dist x y - t x y| ≤ R) :
+      R ∈ upperBounds S := by
+    have hR0 : 0 ≤ R := by
+      obtain ⟨d, hd⟩ := hR
+      exact (abs_nonneg _).trans (hd (Classical.arbitrary X) (Classical.arbitrary X))
+    rintro r (rfl | ⟨x, y, l, rfl⟩)
+    · exact hR0
+    · exact (hv ..).mpr ((exists_pseudometric_fit_iff_chain t ht h0 hR0).mp hR x y l)
   obtain ⟨B, hB⟩ := hb
-  have hS : BddAbove S := by
-    refine ⟨max 0 B, ?_⟩
-    rintro r (rfl | ⟨x, y, l, rfl⟩)
-    · exact le_max_left ..
-    · apply (hv ..).mpr
-      have hmul : max 0 B ≤ (l.length + 2 : ℝ) * max 0 B :=
-        le_mul_of_one_le_left (le_max_left ..) (by linarith [Nat.cast_nonneg (α := ℝ) l.length])
-      linarith [hB x y, le_max_right 0 B, cost_nonneg (fun a b ↦ le_min (ht a b) (ht b a)) x y l]
+  have hS : BddAbove S := ⟨B, hub ⟨.induced (fun _ ↦ ()) inferInstance, fun x y ↦ by
+    change |dist () () - t x y| ≤ B
+    simpa [abs_of_nonneg (ht x y)] using hB x y⟩⟩
   have hz : 0 ∈ S := mem_insert ..
-  refine ⟨(exists_pseudometric_fit_iff_chain t ht h0 (le_csSup hS hz)).mpr ?_, ?_⟩
-  · exact fun x y l ↦ (hv ..).mp (le_csSup hS (mem_insert_of_mem _ ⟨x, y, l, rfl⟩))
-  · rintro R ⟨d, hd⟩
-    obtain ⟨x₀⟩ := ‹Nonempty X›
-    have hR := (abs_nonneg _).trans (hd x₀ x₀)
-    have hc := (exists_pseudometric_fit_iff_chain t ht h0 hR).mp ⟨d, hd⟩
-    apply csSup_le ⟨0, hz⟩
-    rintro r (rfl | ⟨x, y, l, rfl⟩)
-    · exact hR
-    · exact (hv ..).mpr (hc x y l)
+  exact ⟨(exists_pseudometric_fit_iff_chain t ht h0 (le_csSup hS hz)).mpr fun x y l ↦
+    (hv ..).mp (le_csSup hS (mem_insert_of_mem _ ⟨x, y, l, rfl⟩)),
+    fun _ hR ↦ csSup_le ⟨0, hz⟩ (hub hR)⟩
 
 /-- **Optimal uniform fit for directed costs satisfying the triangle inequality.**
 Let $t(x,y)$ be a real table with zero diagonal satisfying the directed triangle inequality.
