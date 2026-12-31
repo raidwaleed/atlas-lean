@@ -31,8 +31,8 @@ import MathlibExt.Probability.Geometry.ThinShellMoments
 The thin-shell width of dimension `n` is bounded by a constant that does not depend on `n`.
 
 The first proof of this dimension-free thin-shell width bound appeared in B. Klartag and J. Lehec,
-*Thin-shell bounds via parallel coupling*, arXiv:2507.15495v1 (2025), Theorem 1.1. This
-formalization makes no claim of independence or priority.
+*Thin-shell bounds via parallel coupling*, arXiv:2507.15495v1 (2025), Theorem 1.1 (read in
+arXiv:2507.15495v1). This formalization makes no claim of independence or priority.
 
 ## Main results
 
@@ -50,8 +50,8 @@ for functions of the tilt parameters, so no stochastic calculus is used.
 * *Static part.* For a smooth, uniformly log-concave density we solve the weighted Poisson equation
   approximately with test functions (weakly harmonic functions are constant) and combine it with
   Bochner's formula. This gives the improved Lichnerowicz inequality (Klartag, Ars Inveniendi
-  Analytica (2023), Paper 4): if the covariance is at most `u` and the potential is `s`-uniformly
-  convex, the Poincaré constant is at most `√(u / s)`.
+  Analytica (2023), Paper 4; not read; unverified): if the covariance is at most `u` and the
+  potential is `s`-uniformly convex, the Poincaré constant is at most `√(u / s)`.
 * *Third moments.* The improved Lichnerowicz inequality, applied to a Gaussian smoothing of a linear
   image of a tilt, bounds the third moments of the tilt in an eigenbasis of its covariance. The
   source credits this bound to Guan, arXiv:2412.09075 (not read; unverified).
