@@ -56,39 +56,26 @@ private theorem integral_quad_add {w : Ω → σ → ℝ} (hw : ∀ i, MemLp (fu
     intro i j
     rw [hW, covariance_eq_sub (hw i) (hw j), hmean, hmean, mul_zero, sub_zero]
     rfl
-  have hsymm : ∀ i j, W j i = W i j := fun i j => by rw [hW, hW, covariance_comm]
   have hexp : (fun ω => (z + w ω) ⬝ᵥ (M *ᵥ (z + w ω))) = fun ω => ∑ i, ∑ j,
       M i j * (z i * z j + z i * w ω j + w ω i * z j + w ω i * w ω j) := by
     funext ω
     simp only [dotProduct, mulVec, Pi.add_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    ring
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   have hfi : ∀ i j, Integrable
-      (fun ω => M i j * (z i * z j + z i * w ω j + w ω i * z j + w ω i * w ω j)) μ :=
-    fun i j => ((((integrable_const _).add ((hint j).const_mul _)).add
-      ((hint i).mul_const _)).add (hmul i j)).const_mul _
-  have hfint : ∀ i j,
-      ∫ ω, M i j * (z i * z j + z i * w ω j + w ω i * z j + w ω i * w ω j) ∂μ =
-        M i j * (z i * z j + W i j) := by
-    intro i j
-    have h1 : Integrable (fun ω => z i * z j + z i * w ω j) μ :=
-      (integrable_const _).add ((hint j).const_mul _)
-    have h2 : Integrable (fun ω => z i * z j + z i * w ω j + w ω i * z j) μ :=
-      h1.add ((hint i).mul_const _)
-    rw [integral_const_mul, integral_add h2 (hmul i j), integral_add h1 ((hint i).mul_const _),
-      integral_add (integrable_const _) ((hint j).const_mul _), integral_const,
-      integral_const_mul, integral_mul_const, hmean, hmean, hsec]
-    simp
-  refine ⟨?_, ?_⟩
-  · rw [hexp]
-    exact integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hfi i j
-  · rw [hexp, integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hfi i j]
-    simp only [integral_finsetSum _ fun j _ => hfi _ j, hfint]
-    simp only [dotProduct, mulVec, trace, diag, Matrix.mul_apply, hsymm, mul_add,
-      Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    ring
+      (fun ω => M i j * (z i * z j + z i * w ω j + w ω i * z j + w ω i * w ω j)) μ := by
+    fun_prop
+  rw [hexp]
+  refine ⟨by fun_prop, ?_⟩
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hfi i j]
+  simp only [dotProduct, mulVec, trace, diag, Matrix.mul_apply, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => hfi i j]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  -- Match the entry `W j i` in the trace with the second moment `W i j`.
+  rw [hW j i, covariance_comm, ← hW]
+  simp (disch := fun_prop) [integral_add, integral_const_mul, integral_mul_const, hmean, hsec]
+  ring
 
 /-- **The expected one-step cost under additive noise.** Let $A$, $B$, $Q$, $R$ and $M$ be real
 matrices with $M$ and $R$ symmetric and $S = R + B^\top M B$ invertible, and let
@@ -151,20 +138,13 @@ theorem certainty_equivalence {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q :
       x ⬝ᵥ (riccatiCostToGo A B Q R Qf (k + 1) *ᵥ x) +
         ∑ j ∈ Finset.range (k + 1), trace (riccatiCostToGo A B Q R Qf j * W) ↔
       u = -(riccatiGain A B R (riccatiCostToGo A B Q R Qf k) *ᵥ x)) := by
-  set Mk := riccatiCostToGo A B Q R Qf k with hMk
+  set Mk := riccatiCostToGo A B Q R Qf k
   set c := ∑ j ∈ Finset.range k, trace (riccatiCostToGo A B Q R Qf j * W)
   have hMpsd : Mk.PosSemidef := riccatiCostToGo_posSemidef hQ hR hQf k
-  have hMT : Mkᵀ = Mk := by
-    rw [← conjTranspose_eq_transpose_of_trivial]
-    exact hMpsd.isHermitian
-  have hRT : Rᵀ = R := by
-    rw [← conjTranspose_eq_transpose_of_trivial]
-    exact hR.isHermitian
-  have hSpd : (R + Bᵀ * Mk * B).PosDef := by
-    have h := hMpsd.conjTranspose_mul_mul_same B
-    rw [conjTranspose_eq_transpose_of_trivial] at h
-    exact hR.add_posSemidef h
-  have hS : IsUnit (R + Bᵀ * Mk * B).det := (isUnit_iff_isUnit_det _).mp hSpd.isUnit
+  have hMT : Mkᵀ = Mk := by simpa using hMpsd.isHermitian.eq
+  have hRT : Rᵀ = R := by simpa using hR.isHermitian.eq
+  have hSpd : (R + Bᵀ * Mk * B).PosDef :=
+    hR.add_posSemidef (by simpa using hMpsd.conjTranspose_mul_mul_same B)
   obtain ⟨hi, -⟩ := integral_quad_add hw hmean hW Mk (A *ᵥ x + B *ᵥ u)
   have hE : ∫ ω, (x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) +
       ((A *ᵥ x + B *ᵥ u + w ω) ⬝ᵥ (Mk *ᵥ (A *ᵥ x + B *ᵥ u + w ω)) + c)) ∂μ =
@@ -172,31 +152,17 @@ theorem certainty_equivalence {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q :
         ∑ j ∈ Finset.range (k + 1), trace (riccatiCostToGo A B Q R Qf j * W) +
         (u + riccatiGain A B R Mk *ᵥ x) ⬝ᵥ
           ((R + Bᵀ * Mk * B) *ᵥ (u + riccatiGain A B R Mk *ᵥ x)) := by
-    have hfun : (fun ω => x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) +
-        ((A *ᵥ x + B *ᵥ u + w ω) ⬝ᵥ (Mk *ᵥ (A *ᵥ x + B *ᵥ u + w ω)) + c)) =
-        fun ω => (x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) +
-          (A *ᵥ x + B *ᵥ u + w ω) ⬝ᵥ (Mk *ᵥ (A *ᵥ x + B *ᵥ u + w ω))) + c := by
-      funext ω
-      ring
-    have h1 : Integrable (fun ω => x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) +
-        (A *ᵥ x + B *ᵥ u + w ω) ⬝ᵥ (Mk *ᵥ (A *ᵥ x + B *ᵥ u + w ω))) μ :=
-      (integrable_const _).add hi
-    rw [hfun, integral_add h1 (integrable_const _), integral_const, probReal_univ, one_smul,
-      integral_noisy_bellmanCost hMT hRT hS hw hmean hW x u, Finset.sum_range_succ]
+    simp only [← add_assoc]
+    rw [integral_add (by fun_prop) (integrable_const _), integral_const,
+      probReal_univ, one_smul, integral_noisy_bellmanCost hMT hRT
+      ((isUnit_iff_isUnit_det _).mp hSpd.isUnit) hw hmean hW x u, Finset.sum_range_succ]
     change _ = x ⬝ᵥ (riccatiMap A B Q R Mk *ᵥ x) + _ + _
     ring
   have hq := hSpd.posSemidef.dotProduct_mulVec_nonneg (u + riccatiGain A B R Mk *ᵥ x)
   simp only [star_trivial] at hq
   refine ⟨by rw [hE]; linarith, ?_⟩
-  rw [hE, add_eq_left]
-  constructor
-  · intro h0
-    by_contra hne
-    have hne' : u + riccatiGain A B R Mk *ᵥ x ≠ 0 := fun h => hne (eq_neg_of_add_eq_zero_left h)
-    have hpos := hSpd.dotProduct_mulVec_pos hne'
-    simp only [star_trivial] at hpos
-    linarith
-  · intro h
-    rw [h, neg_add_cancel, zero_dotProduct]
+  rw [hE, add_eq_left, eq_neg_iff_add_eq_zero]
+  refine ⟨fun h0 => by_contra fun hne => ?_, fun h => by rw [h, zero_dotProduct]⟩
+  simpa [h0] using hSpd.dotProduct_mulVec_pos hne
 
 end CSLibExt.MachineLearning.StochasticLQR
