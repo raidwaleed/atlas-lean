@@ -24,6 +24,12 @@ $$
 
 Here $f(t)$ denotes the chosen representative of the $L^2$ equivalence class.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The admissibility condition requires $\hat{\psi}(0) = \int_{\mathbb{R}} \psi(t)\,dt = 0$ because $\hat{\psi}$ is continuous for $\psi \in L^1(\mathbb{R})$. The wavelet atoms $\psi_{u,s}$ have unit $L^2$ norm, and the transform is the inner product $W_\psi f(u, s) = \langle f, \psi_{u,s} \rangle_{L^2}$.
+
 ## Expansion
 
 Statement prerequisites:
