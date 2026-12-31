@@ -1,6 +1,6 @@
 # Cloud in a subinterval model
 
-**Definition (Cloud).** Let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](logic-of-subintervals.md) over a finite linear order $(D, \le)$, and let $p$ be a propositional variable. Then $p$ is a *cloud* in $M$ if there exists $k \in \mathbb{N}$ such that for every interval $[a, b] \in I(D)$, $p \in \gamma([a, b])$ if and only if $[a, b]$ has [length](subinterval-length-orientation-formulas.md) $k$ (contains exactly $k + 1$ point intervals).
+**Definition (Cloud).** Let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](model.md) over a finite linear order $(D, \le)$, and let $p$ be a propositional variable. Then $p$ is a *cloud* in $M$ if there exists $k \in \mathbb{N}$ such that for every interval $[a, b] \in I(D)$, $p \in \gamma([a, b])$ if and only if $[a, b]$ has [length](subinterval-length-orientation-formulas.md) $k$ (contains exactly $k + 1$ point intervals).
 
 **Definition (Cloud formula $\Phi_{\mathrm{cloud}}$).** Using propositional variables $p$, $e$, and the left-endpoint variable $L$ of the [orientation formula](subinterval-length-orientation-formulas.md), define $\Phi_{\mathrm{cloud}}$ as the conjunction of the following three formulas:
 
@@ -10,7 +10,8 @@
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Formula](formula-2.md), for the syntax of the logic of subintervals
+- [Model](model.md), for the labelings of the intervals
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
 
 ## Proof depends on

@@ -1,13 +1,15 @@
 # The curve characterizes nice infinite words with infinitely many X-symbols
 
-**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a discrete linear order and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](logic-of-subintervals.md) whose initial interval satisfies the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$ and in which $(p, p_E, x, x')$ is [the curve](subinterval-curve.md). Let $A$ be a two-counter automaton and let $w \in L_A^d$ be the infinite word in its [infinite computation-encoding language](subinterval-infinite-two-counter-language.md) written in the point intervals of the initial $\mathbb{N}_{>0}$-fragment of $M$, with the variables $x, x'$ of the curve coinciding with the $X$-symbols of $\Sigma$. Then the following two conditions are equivalent:
+**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a discrete linear order and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](model.md) whose initial interval satisfies the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$ and in which $(p, p_E, x, x')$ is [the curve](subinterval-curve.md). Let $A$ be a two-counter automaton and let $w \in L_A^d$ be the infinite word in its [infinite computation-encoding language](subinterval-infinite-two-counter-language.md) written in the point intervals of the initial $\mathbb{N}_{>0}$-fragment of $M$, with the variables $x, x'$ of the curve coinciding with the $X$-symbols of $\Sigma$. Then the following two conditions are equivalent:
 
 1. $w$ is a nice word containing infinitely many $X$-symbols;
 2. every interesting infix of $w$ is (as an interval in $\mathbb{N}_{>0}$) labeled with $p$.
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
+- [Is Discrete](is-discrete-2.md)
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
 - [Infinite computation-encoding language and nice words for a two-counter automaton](subinterval-infinite-two-counter-language.md)
 - [The curve in a discrete subinterval model](subinterval-curve.md)

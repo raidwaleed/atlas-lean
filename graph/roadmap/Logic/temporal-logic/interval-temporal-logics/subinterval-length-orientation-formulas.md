@@ -1,6 +1,6 @@
 # Length and orientation formulas in the logic of subintervals
 
-In the [logic of subintervals](logic-of-subintervals.md), Boolean connectives $\vee$, $\Rightarrow$, and $\Leftrightarrow$ and the constants $\top$ and $\bot$ are defined as usual, $[D]\varphi$ abbreviates $\neg\langle D\rangle\neg\varphi$, and $[G]\varphi$ abbreviates $\varphi \wedge [D]\varphi$.
+In the [logic of subintervals](formula-2.md), Boolean connectives $\vee$, $\Rightarrow$, and $\Leftrightarrow$ and the constants $\top$ and $\bot$ are defined as usual, $[D]\varphi$ abbreviates $\neg\langle D\rangle\neg\varphi$, and $[G]\varphi$ abbreviates $\varphi \wedge [D]\varphi$.
 
 **Length formulas.** Iterated $\langle D\rangle$-modalities are defined inductively by $\langle D^0\rangle\varphi = \varphi$ and $\langle D^k\rangle\varphi = \langle D\rangle\langle D^{k-1}\rangle\varphi$ for $k > 0$. For each $i \in \mathbb{N}$, define
 
@@ -54,7 +54,11 @@ Define $\Phi_{\mathrm{orient}}^d = \Phi_{\mathrm{orient}} \wedge \Phi_{\mathrm{n
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Formula](formula-2.md), for the syntax of the logic of subintervals
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
+- [Is Proper Subinterval](is-proper-subinterval.md)
+- [Is Discrete](is-discrete-2.md)
 
 ## Proof depends on
 

@@ -1,13 +1,16 @@
 # Encoding a safety automaton on infinite words in the logic of subintervals
 
-**Lemma (Marcinkowski and Michaliszyn).** Let $\mathcal{A}$ be a finite-state [safety automaton on infinite words](subinterval-infinite-two-counter-language.md) over a finite alphabet $\Sigma$, with finite state set $\mathcal{Q}$, initial state $q^0 \in \mathcal{Q}$, transition relation $\delta \subseteq \mathcal{Q} \times \Sigma \times \mathcal{Q}$, and rejecting set $\mathcal{R} \subseteq \mathcal{Q}$, where $\mathcal{Q}$, $\Sigma$, and $\{L, R, s_0, s_1, s_2, \mathit{nat}\}$ are pairwise disjoint. There exists a formula $\psi_{\mathcal{A}}^d$ of the [logic of subintervals](logic-of-subintervals.md) over $\mathcal{Q} \cup \Sigma \cup \{L, R, s_0, s_1, s_2, \mathit{nat}\}$ such that, for every discrete linear order $(D, \le)$, every infinite interval $[a, b] \in I(D)$, and every labeling of $\{L, R, s_0, s_1, s_2, \mathit{nat}\} \cup \Sigma$ satisfying the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$ at $[a, b]$ in which every point subinterval satisfying $\mathit{nat}$ is labeled with a unique letter of $\Sigma$ and no other subinterval is labeled with a letter of $\Sigma$:
+**Lemma (Marcinkowski and Michaliszyn).** Let $\mathcal{A}$ be a finite-state [safety automaton on infinite words](subinterval-infinite-two-counter-language.md) over a finite alphabet $\Sigma$, with finite state set $\mathcal{Q}$, initial state $q^0 \in \mathcal{Q}$, transition relation $\delta \subseteq \mathcal{Q} \times \Sigma \times \mathcal{Q}$, and rejecting set $\mathcal{R} \subseteq \mathcal{Q}$, where $\mathcal{Q}$, $\Sigma$, and $\{L, R, s_0, s_1, s_2, \mathit{nat}\}$ are pairwise disjoint. There exists a formula $\psi_{\mathcal{A}}^d$ of the [logic of subintervals](formula-2.md) over $\mathcal{Q} \cup \Sigma \cup \{L, R, s_0, s_1, s_2, \mathit{nat}\}$ such that, for every discrete linear order $(D, \le)$, every infinite interval $[a, b] \in I(D)$, and every labeling of $\{L, R, s_0, s_1, s_2, \mathit{nat}\} \cup \Sigma$ satisfying the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$ at $[a, b]$ in which every point subinterval satisfying $\mathit{nat}$ is labeled with a unique letter of $\Sigma$ and no other subinterval is labeled with a letter of $\Sigma$:
 
 1. if there exists a valuation of the propositional variables in $\mathcal{Q}$ such that $\psi_{\mathcal{A}}^d$ holds at $[a, b]$, then the infinite word over $\Sigma$ formed by the point intervals of the initial $\mathbb{N}$-fragment starting at the endpoint labeled $L$ belongs to the language accepted by $\mathcal{A}$ (even when $\mathit{nat}$ also holds on other locally finite fragments of $[a, b]$);
 2. conversely, if $\mathit{nat}$ holds precisely on the initial $\mathbb{N}$-fragment and that infinite word belongs to the language accepted by $\mathcal{A}$, then there exists a valuation of the propositional variables in $\mathcal{Q}$ such that $\psi_{\mathcal{A}}^d$ holds at $[a, b]$.
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Formula](formula-2.md), for the syntax of the logic of subintervals
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
+- [Is Discrete](is-discrete-2.md)
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
 - [Infinite computation-encoding language and nice words for a two-counter automaton](subinterval-infinite-two-counter-language.md)
 

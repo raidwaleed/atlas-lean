@@ -1,10 +1,11 @@
 # The cloud formula forces a cloud over finite linear orders
 
-**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a finite linear order with endpoints $a_M$ and $b_M$, and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](logic-of-subintervals.md). If $M, [a_M, b_M] \models \Phi_{\mathrm{cloud}}$, where $\Phi_{\mathrm{cloud}}$ is the [cloud formula](subinterval-cloud.md), then $p$ is a cloud in $M$.
+**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a finite linear order with endpoints $a_M$ and $b_M$, and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](model.md). If $M, [a_M, b_M] \models \Phi_{\mathrm{cloud}}$, where $\Phi_{\mathrm{cloud}}$ is the [cloud formula](subinterval-cloud.md), then $p$ is a cloud in $M$.
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
 - [Cloud in a subinterval model](subinterval-cloud.md)
 
 ## Proof depends on

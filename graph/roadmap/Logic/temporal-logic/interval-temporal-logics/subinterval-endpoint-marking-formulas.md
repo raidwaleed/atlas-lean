@@ -1,13 +1,15 @@
 # Endpoint-marking formulas in the logic of subintervals
 
-**Lemma (Marcinkowski and Michaliszyn).** Let $U$ be a finite set of propositional variables. In models of the [logic of subintervals](logic-of-subintervals.md) over finite linear orders whose initial interval satisfies the [orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}$ (treating the point interval labeled $L$ as the leftmost element), there exist formulas $\mathrm{mle}(U)$ and $\mathrm{mre}(U)$ of the logic of subintervals (over $U \cup \{s_0, s_1, s_2\}$) such that for every subinterval $[a, b]$ of the initial interval:
+**Lemma (Marcinkowski and Michaliszyn).** Let $U$ be a finite set of propositional variables. In models of the [logic of subintervals](model.md) over finite linear orders whose initial interval satisfies the [orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}$ (treating the point interval labeled $L$ as the leftmost element), there exist formulas $\mathrm{mle}(U)$ and $\mathrm{mre}(U)$ of the logic of subintervals (over $U \cup \{s_0, s_1, s_2\}$) such that for every subinterval $[a, b]$ of the initial interval:
 
 1. $M, [a, b] \models \mathrm{mle}(U)$ if and only if $U$ marks the left endpoint of $[a, b]$;
 2. $M, [a, b] \models \mathrm{mre}(U)$ if and only if $U$ marks the right endpoint of $[a, b]$.
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Formula](formula-2.md), for the syntax of the logic of subintervals
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
 
 ## Proof depends on

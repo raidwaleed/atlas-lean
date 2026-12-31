@@ -1,10 +1,12 @@
 # Forcing infinite discrete models and orienting the initial natural-number fragment
 
-**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a discrete linear order, let $[a, b] \in I(D)$ be an interval, and let $\Phi_{\mathrm{orient}}^d = \Phi_{\mathrm{orient}} \wedge \Phi_{\mathrm{nat}}$ be the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) of the [logic of subintervals](logic-of-subintervals.md). If $M = (I(D), \gamma)$ is a model with $M, [a, b] \models \Phi_{\mathrm{orient}}^d$, then the interval $[a, b]$ is infinite, $L$ and $R$ mark its two endpoints $[a, a]$ and $[b, b]$ in one of the two orders, each locally finite fragment of $[a, b]$ (maximal subset $C \subseteq [a, b]$ such that $[c, d]$ is finite for all $c, d \in C$) is oriented by $s_0, s_1, s_2$ so that consecutive triples carry $\{s_0, s_1, s_2\}$, and, treating the endpoint labeled $L$ as the leftmost element, the locally finite fragment containing that endpoint is order-isomorphic to $(\mathbb{N}, \le)$ (with $s_i$ advancing by $+1 \pmod 3$ along successors and $\mathit{nat}$ holding at every point interval of that fragment).
+**Lemma (Marcinkowski and Michaliszyn).** Let $(D, \le)$ be a discrete linear order, let $[a, b] \in I(D)$ be an interval, and let $\Phi_{\mathrm{orient}}^d = \Phi_{\mathrm{orient}} \wedge \Phi_{\mathrm{nat}}$ be the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) of the [logic of subintervals](formula-2.md). If $M = (I(D), \gamma)$ is a model with $M, [a, b] \models \Phi_{\mathrm{orient}}^d$, then the interval $[a, b]$ is infinite, $L$ and $R$ mark its two endpoints $[a, a]$ and $[b, b]$ in one of the two orders, each locally finite fragment of $[a, b]$ (maximal subset $C \subseteq [a, b]$ such that $[c, d]$ is finite for all $c, d \in C$) is oriented by $s_0, s_1, s_2$ so that consecutive triples carry $\{s_0, s_1, s_2\}$, and, treating the endpoint labeled $L$ as the leftmost element, the locally finite fragment containing that endpoint is order-isomorphic to $(\mathbb{N}, \le)$ (with $s_i$ advancing by $+1 \pmod 3$ along successors and $\mathit{nat}$ holding at every point interval of that fragment).
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Model](model.md), for the labelings of the intervals
+- [Satisfies](satisfies.md), for the semantics of the logic of subintervals
+- [Is Discrete](is-discrete-2.md)
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
 
 ## Proof depends on
