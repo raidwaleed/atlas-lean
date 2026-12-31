@@ -12,6 +12,15 @@ there are `ε₁, ε₂ > 0` such that `J(φ, u) ≥ J(φ̄, ū) + ε₁ ‖u - 
 `u ∈ U_ad` with `‖u - ū‖_{L^∞(Q)²} ≤ ε₂` and every strong solution `(μ, φ, σ)` for `u`. In
 particular `ū` is a local minimizer of the reduced cost on `U_ad` in the `L^∞(Q)²` topology.
 
+## Remarks
+
+The source's claims beyond the statement above. Under the same assumptions it proves the following, each stated on its own page:
+
+- the state system is well posed, with solutions separated from the singularities of the potential ([well-posedness of the state system](../chemotactic-phase-field-tumour-control/exists-unique-state-solution.md), Section 2), and the control problem has a minimizer ([existence of an optimal control](../chemotactic-phase-field-tumour-control/exists-optimal-control.md), Section 3);
+- the control-to-state map is twice continuously Fréchet differentiable, its derivatives solve the linearized and bilinearized systems ([twice differentiable control-to-state map](../chemotactic-phase-field-tumour-control/exists-control-to-state-cont-diff.md)), and they depend Lipschitz continuously on the control ([Lipschitz dependence of the derivatives](../chemotactic-phase-field-tumour-control/derivatives-lipschitz.md)), Section 4;
+- the adjoint system is well posed ([well-posedness of the adjoint system](../chemotactic-phase-field-tumour-control/exists-unique-adjoint-solution.md)), and an optimal control satisfies the first-order condition ([first-order necessary condition](../chemotactic-phase-field-tumour-control/first-order-necessary.md)), which makes it the projection of $-b_0^{-1}\mathbf d$ onto the admissible box ([projection form](../chemotactic-phase-field-tumour-control/satisfies-first-order-condition-iff.md)), Section 5.
+
 ## Sources
 
 - P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 6, (C4), (6.7)–(6.10) and Theorem 6.1.
+- Published version: ESAIM Control Optim. Calc. Var. 27 (2021), paper No. 73, pp. 1-46, <https://doi.org/10.1051/cocv/2021072>.
