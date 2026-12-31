@@ -62,7 +62,6 @@ Ivrii states the half-plane convergence, holomorphy and decay. The bound used ab
 the half-plane is an independent estimate, not a quantitative rate attributed to the text. -/
 public theorem lower_half_plane_decay_of_one_sided_exponential_tail {u : ℝ → ℂ}
     (hu : AEStronglyMeasurable u volume) {a b C : ℝ} (hab : a < b) (hC : 0 < C)
-    (_hneg : ∀ x : ℝ, x ≤ 0 → ‖u x‖ ≤ C * Real.exp (-a * x))
     (hpos : ∀ x : ℝ, 0 ≤ x → ‖u x‖ ≤ C * Real.exp (-b * x))
     (hzero : ∀ x : ℝ, x ≤ 0 → u x = 0) :
     let F : ℂ → ℂ := fun z =>

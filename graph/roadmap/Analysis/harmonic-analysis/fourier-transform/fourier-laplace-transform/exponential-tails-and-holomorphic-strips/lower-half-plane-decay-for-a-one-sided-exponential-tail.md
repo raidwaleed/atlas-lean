@@ -1,6 +1,6 @@
 # Lower half-plane decay for a one-sided exponential tail
 
-Let $u:\mathbb R\to\mathbb C$ be Lebesgue measurable, and fix real rates $a<b$ and a constant $C>0$ such that $|u(x)|\le Ce^{-ax}$ for $x\le0$ and $|u(x)|\le Ce^{-bx}$ for $x\ge0$. Use the transform $F(z)=(2\pi)^{-1}\int_{\mathbb R}u(x)e^{-ixz}\,dx$. If also $u(x)=0$ for $x\le0$, the same integral converges absolutely and is holomorphic on $\operatorname{Im}z<a$. For every $\varepsilon>0$, $F(z)\to0$ as $|z|\to\infty$ subject to $\operatorname{Im}z\le a-\varepsilon$. This includes escape to large negative imaginary part, not only escape in the real direction.
+Let $u:\mathbb R\to\mathbb C$ be Lebesgue measurable, and fix real rates $a<b$ and a constant $C>0$ such that $|u(x)|\le Ce^{-bx}$ for $x\ge0$ and $u(x)=0$ for $x\le0$ (which automatically gives $|u(x)|\le Ce^{-ax}$ for $x\le0$). Use the transform $F(z)=(2\pi)^{-1}\int_{\mathbb R}u(x)e^{-ixz}\,dx$. Then the same integral converges absolutely and is holomorphic on $\operatorname{Im}z<a$. For every $\varepsilon>0$, $F(z)\to0$ as $|z|\to\infty$ subject to $\operatorname{Im}z\le a-\varepsilon$. This includes escape to large negative imaginary part, not only escape in the real direction.
 
 ## Sources
 

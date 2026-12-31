@@ -42,7 +42,7 @@ example (k : ℕ) (hk : 1 ≤ k) :
   have slice (y : Line) : {t | (y, t) ∈ D} = Ioo (-2) 2 := by ext; simp [D]
   have U : IsOpen (L ⁻¹' Iio 0) := isOpen_Iio.preimage L.continuous
   obtain ⟨V, vo, vx, _, τ, ct, te, hit, _⟩ := ReturnTime.sectionTime hk isOpen_univ U
-    (subset_univ _) (fun _ => v) contDiffOn_const (D := D) (isOpen_univ.prod isOpen_Ioo) Φ reg
+    (fun _ => v) (D := D) (isOpen_univ.prod isOpen_Ioo) Φ reg
     (by
       intro y _
       rw [slice]

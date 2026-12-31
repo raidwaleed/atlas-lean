@@ -86,13 +86,13 @@ d_2 = d_1 - \sigma\sqrt{T-t},$$
 where $\Phi$ is the standard normal cumulative distribution function. Then $C(t, s)$ tends to
 $\max(s - K, 0)$ as $t$ increases to $T$. In particular the limit is $0$ when $s = K$.
 
-The proof uses neither $T > 0$, which makes the range $0 \le t < T$ nonempty, nor $r > 0$, which is
-a hypothesis of the source.
+The source takes $T > 0$ (making $[0, T)$ nonempty) and $r > 0$; the limit as $t \uparrow T$ holds
+for all real $T$ and $r$.
 
 Source: N. Privault, *Notes on Stochastic Finance*, version of 2 May 2026 (Chapter 6, Exercise
 6.4 a) ii), p. 265, the terminal condition at $t = T$ of the call formula). -/
 public theorem tendsto_blackScholesCall_maturity {s K r σ T : ℝ} (hK : 0 < K) (hσ : 0 < σ)
-    (_hT : 0 < T) (_hr : 0 < r) (hs : 0 < s) :
+    (hs : 0 < s) :
     Tendsto (fun t => blackScholesCall s K r σ (T - t)) (𝓝[<] T) (𝓝 (max (s - K) 0)) := by
   refine (tendsto_blackScholesCall_nhdsGT_zero hs hK hσ).comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
   · have h : Continuous fun t : ℝ => T - t := by fun_prop

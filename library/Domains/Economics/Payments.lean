@@ -120,17 +120,15 @@ profit, not just those offering a single contract.
 
 The pointwise comparison is `Payments.pointwise`. Here the measurability of the probabilities
 under the chosen efforts is an additional hypothesis, not a conclusion about selection.
-The probability measure already implies that types exist. The Borel convention and joint
-continuity are retained as model assumptions; effort continuity suffices for existence of
-minimizers by `IsCompact.exists_isMinOn`.
+The probability measure already implies that types exist. The cited model assumes joint continuity
+of cost and probabilities; effort continuity alone suffices for existence of minimizers by
+`IsCompact.exists_isMinOn`.
 
 Source: [D. Gottlieb and H. Moreira, Simple contracts with adverse selection and moral hazard,
 Theoretical Economics 17(3) (2022), 1357–1401 (Assumption 1 and Lemma 1, Appendix A,
 Steps 1 and 2)][gottlieb2022simple] (not read; unverified). -/
 lemma result [_nt : Nonempty Θ] [_bt : BorelSpace Θ] (M : Model Θ E (N + 1))
     (μ : Measure Θ) [IsProbabilityMeasure μ]
-    (_hc : Continuous (fun z : E × Θ => M.cost z.2 z.1))
-    (_hq : ∀ i, Continuous (fun z : E × Θ => M.prob z.2 z.1 i))
     (p : ℝ) (hp : 0 < p) (low : ∀ θ e i, p ≤ M.prob θ e i) :
     (∃ e : Θ → E, ∃ h : ∀ θ a, M.cost θ (e θ) ≤ M.cost θ a, (free M e h).OffersSingleContract 0) ∧
     ∀ e : Θ → E, ∀ h : ∀ θ a, M.cost θ (e θ) ≤ M.cost θ a,
