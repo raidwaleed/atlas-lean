@@ -14,7 +14,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.Bernoulli.PolyBernoulliPoly
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
-import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
 
 /-!
 # Height one multiple zeta series weighted by powers of a natural number
@@ -403,6 +402,28 @@ private lemma rowSum_heightOneTermNat (n a : ℕ) (s : ℂ) :
   simp_rw [mul_assoc]
   rw [← Finset.mul_sum, hcast]
 
+/-- For all natural numbers `n` and `x`,
+`∑_{m=0}^{n} c(n, m) * x ^ m = x * (x + 1) * ⋯ * (x + n - 1)`, where `c(n, m)` are the unsigned
+Stirling numbers of the first kind. The induction follows that of `Nat.sum_stirlingFirst_mul_X_pow`
+in `MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer`, which states the identity for
+polynomials. -/
+private lemma sum_stirlingFirst_mul_pow_eq_ascFactorial (n x : ℕ) :
+    ∑ m ∈ Finset.range (n + 1), n.stirlingFirst m * x ^ m = x.ascFactorial n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hshift : n * ∑ m ∈ Finset.range (n + 1), n.stirlingFirst (m + 1) * x ^ (m + 1) =
+        n * ∑ m ∈ Finset.range (n + 1), n.stirlingFirst m * x ^ m := by
+      rw [Finset.sum_range_succ, Nat.stirlingFirst_eq_zero_of_lt n.lt_succ_self,
+        Finset.sum_range_succ' _ n]
+      cases n <;> simp
+    rw [Nat.ascFactorial_succ, ← ih, add_mul, ← hshift, Finset.mul_sum, Finset.mul_sum,
+      ← Finset.sum_add_distrib, Finset.sum_range_succ', Nat.stirlingFirst_succ_zero, zero_mul,
+      add_zero]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Nat.stirlingFirst_succ_succ]
+    ring
+
 private lemma rowSum_heightOneTermNat_zeta (n a : ℕ) (s : ℂ) :
     ∑ j ∈ Finset.range (a + 1), heightOneTermNat n s a j =
       1 / (n.factorial : ℂ) * ∑ m ∈ Finset.range (n + 1),
@@ -411,28 +432,17 @@ private lemma rowSum_heightOneTermNat_zeta (n a : ℕ) (s : ℂ) :
     have hcast : ((a : ℂ) + 1) = (((a + 1 : ℕ)) : ℂ) := by push_cast; ring
     rw [hcast]
     exact_mod_cast Nat.succ_ne_zero a
-  have hpoch : ∀ k : ℕ, (ascPochhammer ℂ k).eval ((a : ℂ) + 1) =
-      ((a + k).factorial : ℂ) / (a.factorial : ℂ) := by
-    intro k
-    induction k with
-    | zero =>
-      simp only [ascPochhammer_zero, Polynomial.eval_one, Nat.add_zero]
-      exact (div_self (by exact_mod_cast Nat.factorial_ne_zero a)).symm
-    | succ k ih =>
-      rw [ascPochhammer_succ_eval, ih]
-      have hfact : (a.factorial : ℂ) ≠ 0 := by
-        exact_mod_cast Nat.factorial_ne_zero a
-      rw [show a + (k + 1) = (a + k) + 1 by omega, Nat.factorial_succ (a + k)]
-      push_cast
-      field_simp
-      ring
+  have hsum : (a.factorial : ℂ) * ∑ m ∈ Finset.range (n + 1),
+      (Nat.stirlingFirst n m : ℂ) * ((a : ℂ) + 1) ^ m = ((a + n).factorial : ℂ) := by
+    exact_mod_cast sum_stirlingFirst_mul_pow_eq_ascFactorial n (a + 1) ▸
+      Nat.factorial_mul_ascFactorial a n
   have hratio : (((a + n).factorial : ℂ) / ((a.factorial : ℂ) * (n.factorial : ℂ))) =
-      (1 / (n.factorial : ℂ)) * (ascPochhammer ℂ n).eval ((a : ℂ) + 1) := by
-    rw [hpoch n]
+      (1 / (n.factorial : ℂ)) * ∑ m ∈ Finset.range (n + 1),
+        (Nat.stirlingFirst n m : ℂ) * ((a : ℂ) + 1) ^ m := by
     have h1 : (a.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero a
-    have h2 : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+    rw [← hsum]
     field_simp
-  rw [rowSum_heightOneTermNat, hratio, ← Nat.sum_stirlingFirst_mul_pow]
+  rw [rowSum_heightOneTermNat, hratio]
   have e : ((a : ℂ) + 1) ^ (-s) *
         ((1 / (n.factorial : ℂ)) *
           ∑ m ∈ Finset.range (n + 1),
