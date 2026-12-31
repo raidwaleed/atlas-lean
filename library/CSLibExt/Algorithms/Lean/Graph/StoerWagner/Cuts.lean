@@ -65,10 +65,8 @@ theorem cast_cutWeight (G : WeightedGraph V) (S : Finset V) :
 Source: M. Stoer and F. Wagner, *A Simple Min-Cut Algorithm*, JACM 44(4), 1997, §1. -/
 theorem cutWeight_compl (G : WeightedGraph V) (S : Finset V) :
     cutWeight G S = cutWeight G (univ \ S) := by
-  exact_mod_cast (show (cutWeight G S : ℝ) = (cutWeight G (univ \ S) : ℝ) by
-    rw [cast_cutWeight, cast_cutWeight]
-    exact MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity_compl_of_symmetric
-      (fun u v => congrArg (fun k : ℕ => (k : ℝ)) (G.symmetric u v)) S)
+  rw [cutWeight, cutWeight, Finset.sdiff_sdiff_eq_self (subset_univ S), sum_comm]
+  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => G.symmetric _ _
 
 /-- The original side represented by a cut on the super-vertices of `π`.
 
@@ -91,12 +89,7 @@ Derived here from surjectivity on both sides. -/
 theorem isCut_liftCut_iff {π : V → U} (hπ : Function.Surjective π) (S : Finset U) :
     IsCut (liftCut π S) ↔ IsCut S := by
   have h (T : Finset U) : (liftCut π T).Nonempty ↔ T.Nonempty := by
-    constructor
-    · rintro ⟨u, hu⟩
-      exact ⟨π u, by simpa [liftCut] using hu⟩
-    · rintro ⟨j, hj⟩
-      obtain ⟨u, rfl⟩ := hπ j
-      exact ⟨u, by simpa [liftCut] using hj⟩
+    simp [liftCut, Finset.Nonempty, hπ.exists]
   unfold IsCut
   rw [← liftCut_compl, h, h]
 
@@ -182,11 +175,9 @@ theorem phaseCut_le_of_separates {k : ℕ} (G : WeightedGraph V) (order : Fin (k
     rw [← cast_cutWeight, ← cast_cutWeight] at h
     exact_mod_cast h
   by_cases ht : t ∈ S
-  · exact hcut S ht (fun hs => hsep ⟨fun _ => ht, fun _ => hs⟩)
-  · have hs : s ∈ S := Classical.byContradiction (fun hs =>
-        hsep ⟨fun h => (hs h).elim, fun h => (ht h).elim⟩)
-    rw [cutWeight_compl G S]
-    exact hcut _ (by simp [ht]) (by simp [hs])
+  · exact hcut S ht (by simpa [ht] using hsep)
+  · rw [cutWeight_compl G S]
+    exact hcut _ (by simp [ht]) (by simpa [ht] using hsep)
 
 /-- One phase solves the global minimization recurrence: every original cut is no lighter
 than the phase cut, or is represented exactly in the graph obtained by contracting the pair.
@@ -239,32 +230,19 @@ theorem isGlobalMin_finishPhase {k : ℕ} (G : WeightedGraph V) (order : Fin (k 
   have ht : IsCut ({t} : Finset V) := ⟨⟨t, by simp⟩, ⟨s, by simp [hne]⟩⟩
   cases rec with
   | none =>
-    refine ⟨ht, fun C hC => ?_⟩
-    rcases phase_or_contracted G order s t hne hMA hC with h | ⟨D, hD, _⟩
-    · exact h
-    · exact (hrec D hD).elim
+    exact ⟨ht, fun C hC => (phase_or_contracted G order s t hne hMA hC).elim id
+      fun ⟨D, hD, _⟩ => (hrec D hD).elim⟩
   | some D =>
     let S := liftCut (mergeMap s t hne) D
-    have hD : IsGlobalMin (quotientWeights G (mergeMap s t hne)) D := hrec
-    have hS : IsCut S := (isCut_liftCut_iff (mergeMap_surjective hne) D).mpr hD.1
+    have hS : IsCut S := (isCut_liftCut_iff (mergeMap_surjective hne) D).mpr hrec.1
     have hcover (C : Finset V) (hC : IsCut C) :
         cutWeight G {t} ≤ cutWeight G C ∨ cutWeight G S ≤ cutWeight G C := by
-      rcases phase_or_contracted G order s t hne hMA hC with h | ⟨C', hC', hval⟩
-      · exact Or.inl h
-      · have hl := hD.2 C' hC'
-        rw [cutWeight_quotientWeights, hval] at hl
-        exact Or.inr hl
+      refine (phase_or_contracted G order s t hne hMA hC).imp id fun ⟨C', hC', hval⟩ => ?_
+      rw [← hval, ← cutWeight_quotientWeights]
+      exact hrec.2 C' hC'
     change IsGlobalMin G (if cutWeight G {t} ≤ cutWeight G S then {t} else S)
-    split
-    · rename_i h
-      refine ⟨ht, fun C hC => ?_⟩
-      rcases hcover C hC with h' | h'
-      · exact h'
-      · exact h.trans h'
-    · rename_i h
-      refine ⟨hS, fun C hC => ?_⟩
-      rcases hcover C hC with h' | h'
-      · exact (le_of_not_ge h).trans h'
-      · exact h'
+    split_ifs with h
+    · exact ⟨ht, fun C hC => (hcover C hC).elim id h.trans⟩
+    · exact ⟨hS, fun C hC => (hcover C hC).elim (le_of_not_ge h).trans id⟩
 
 end Cslib.Algorithms.Lean.Graph.StoerWagner

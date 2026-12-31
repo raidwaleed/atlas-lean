@@ -120,46 +120,31 @@ theorem augment_of_greedyOptimal {indep : Finset α → Bool} (hsys : IsIndepSys
   set k := I.card
   let w : α → ℕ := fun e => if e ∈ I then k + 2 else if e ∈ J then k + 1 else 0
   let rest : Finset α := Finset.univ \ (I ∪ J)
+  have hwI : ∀ x ∈ I, w x = k + 2 := fun x hx => by simp [w, hx]
+  have hwJ : ∀ x ∈ J \ I, w x = k + 1 := fun x hx => by
+    rw [Finset.mem_sdiff] at hx
+    simp [w, hx]
+  have hwR : ∀ x ∈ rest, w x = 0 := fun x hx => by
+    simp only [rest, Finset.mem_sdiff, Finset.mem_union, not_or] at hx
+    simp [w, hx]
   let es : List α := I.toList ++ (J \ I).toList ++ rest.toList
   -- `es` lists every element once, heaviest first
   have hnodup : es.Nodup := by
-    refine List.nodup_append.2 ⟨List.nodup_append.2 ⟨I.nodup_toList, (J \ I).nodup_toList, ?_⟩,
-      rest.nodup_toList, ?_⟩
-    · intro a ha b hb hab
-      subst hab
-      simp only [Finset.mem_toList, Finset.mem_sdiff] at ha hb
-      exact hb.2 ha
-    · intro a ha b hb hab
-      subst hab
-      simp only [List.mem_append, Finset.mem_toList, Finset.mem_sdiff, rest,
-        Finset.mem_univ, Finset.mem_union, true_and] at ha hb
-      tauto
-  have hcover : ∀ x, x ∈ es := fun x => by
-    by_cases hxI : x ∈ I
-    · simp [es, hxI]
-    · by_cases hxJ : x ∈ J
-      · simp [es, hxI, hxJ]
-      · simp [es, rest, hxI, hxJ]
+    simp only [es, rest, List.nodup_append, Finset.nodup_toList, List.mem_append,
+      Finset.mem_toList, Finset.mem_sdiff, Finset.mem_union, true_and]
+    exact ⟨fun a ha b hb hab => hb.2 (hab ▸ ha), by rintro a ha b hb rfl; tauto⟩
+  have hcover : ∀ x, x ∈ es := fun x => by simp [es, rest]; tauto
+  have hconst {T : Finset α} {c : ℕ} (h : ∀ x ∈ T, w x = c) :
+      T.toList.Pairwise fun a b => w b ≤ w a := by
+    refine List.pairwise_of_forall_mem_list fun a ha b hb => ?_
+    rw [h a (Finset.mem_toList.1 ha), h b (Finset.mem_toList.1 hb)]
   have hsorted : es.Pairwise fun a b => w b ≤ w a := by
     simp only [es, List.pairwise_append, List.mem_append, Finset.mem_toList]
-    refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
-    · exact List.Pairwise.imp_of_mem (fun {a b} ha hb _ => by
-        simp only [Finset.mem_toList] at ha hb
-        simp [w, ha, hb]) (List.pairwise_of_forall (fun _ _ => trivial))
-    · exact List.Pairwise.imp_of_mem (fun {a b} ha hb _ => by
-        simp only [Finset.mem_toList, Finset.mem_sdiff] at ha hb
-        simp [w, ha.2, hb.2, ha.1, hb.1]) (List.pairwise_of_forall (fun _ _ => trivial))
-    · intro a ha b hb
-      simp only [Finset.mem_sdiff] at hb
-      simp [w, ha, hb.2, hb.1]
-    · exact List.Pairwise.imp_of_mem (fun {a b} ha hb _ => by
-        simp only [Finset.mem_toList, rest, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union,
-          true_and, not_or] at ha hb
-        simp [w, ha.1, hb.1, ha.2, hb.2]) (List.pairwise_of_forall (fun _ _ => trivial))
-    · intro a ha b hb
-      simp only [rest, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union, true_and,
-        not_or] at hb
-      simp [w, hb.1, hb.2]
+    refine ⟨⟨hconst hwI, hconst hwJ, ?_⟩, hconst hwR,
+      fun _ _ b hb => (hwR b hb).trans_le (Nat.zero_le _)⟩
+    intro a ha b hb
+    rw [hwI a ha, hwJ b hb]
+    exact Nat.le_succ _
   -- the greedy run: all of `I`, then nothing from `J \ I`, then weight-zero elements
   have hG1 : (matroidGreedyScan indep ∅ I.toList).ret = I := by
     rw [matroidGreedyScan_of_subset hsys hI I.toList ∅ (Finset.empty_subset _)
@@ -167,33 +152,21 @@ theorem augment_of_greedyOptimal {indep : Finset α → Bool} (hsys : IsIndepSys
     simp
   have hG2 : (matroidGreedyScan indep I (J \ I).toList).ret = I :=
     matroidGreedyScan_of_forall_not I _ fun e he => hfalse e (Finset.mem_toList.1 he)
-  set G := (matroidGreedy indep es).ret with hG
-  have hGeq : G = (matroidGreedyScan indep I rest.toList).ret := by
-    rw [hG, matroidGreedy, matroidGreedyScan_append, matroidGreedyScan_append, hG1, hG2]
-  have hIG : I ⊆ G := hGeq ▸ subset_matroidGreedyScan indep I rest.toList
-  have hgreedy : ∑ x ∈ G, w x = ∑ x ∈ I, w x := by
-    refine (Finset.sum_subset hIG fun x hxG hxI => ?_).symm
-    rw [hGeq] at hxG
-    rcases mem_matroidGreedyScan indep I rest.toList hxG with h | h
-    · exact absurd h hxI
-    · simp only [Finset.mem_toList, rest, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union,
-        true_and, not_or] at h
-      simp [w, h.1, h.2]
-  have hIw : ∑ x ∈ I, w x = k * (k + 2) := by
-    rw [Finset.sum_congr rfl (fun x hx => show w x = k + 2 by simp [w, hx]), Finset.sum_const,
-      smul_eq_mul]
-  have hJw : J.card * (k + 1) ≤ ∑ x ∈ J, w x := by
-    rw [← smul_eq_mul, ← Finset.sum_const]
-    refine Finset.sum_le_sum fun x hx => ?_
-    by_cases hxI : x ∈ I
-    · simp [w, hxI]
-    · simp [w, hxI, hx]
   have hle := hopt w es hnodup hcover hsorted J hJ
-  rw [← hG, hgreedy, hIw] at hle
-  have h1 : (k + 1) * (k + 1) ≤ k * (k + 2) :=
-    (Nat.mul_le_mul_right _ hlt).trans (hJw.trans hle)
-  have h2 : (k + 1) * (k + 1) = k * (k + 2) + 1 := by ring
-  omega
+  rw [matroidGreedy, matroidGreedyScan_append, matroidGreedyScan_append, hG1, hG2,
+    ← Finset.sum_subset (subset_matroidGreedyScan indep I rest.toList) fun x hxG hxI =>
+      hwR x (Finset.mem_toList.1
+        ((mem_matroidGreedyScan indep I rest.toList hxG).resolve_left hxI)),
+    Finset.sum_const_nat hwI] at hle
+  have hJw : J.card * (k + 1) ≤ ∑ x ∈ J, w x := by
+    refine Finset.card_nsmul_le_sum J w (k + 1) fun x hx => ?_
+    by_cases hxI : x ∈ I
+    · rw [hwI x hxI]
+      exact Nat.le_succ _
+    · exact (hwJ x (Finset.mem_sdiff.mpr ⟨hx, hxI⟩)).ge
+  have h1 := (Nat.mul_le_mul_right (k + 1) hlt).trans (hJw.trans hle)
+  rw [Nat.succ_eq_add_one, show (k + 1) * (k + 1) = k * (k + 2) + 1 by ring] at h1
+  exact Nat.not_succ_le_self _ h1
 
 /-- **Greedy-optimal independence systems are matroids.** Let $\alpha$ be a finite type and let
 $\mathrm{indep}$ be an independence system on the finite subsets of $\alpha$ for which the greedy
