@@ -9,6 +9,7 @@
 - [Nonemptiness of one-way universal two-register automata is undecidable](nonemptiness-of-one-way-universal-two-register.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](bisimilarity-of-vpdra-sf-undecidable.md)
 - [Nested data class memory automaton](nested-data-class-memory-automaton.md)
+- [A nested data class memory automaton of level two for a two-counter machine](nested-automaton-of-level-two-for-a-two-counter-machine.md)
 - [Emptiness of nested data class memory automata of level two is undecidable](emptiness-of-level-two-nested-class-memory-automata.md)
 - [Emptiness of weak nested data class memory automata is decidable and Ackermann-hard](emptiness-of-weak-nested-class-memory-automata.md)
 - [Synchronization of nondeterministic register automata is undecidable](synchronization-of-register-automata.md)

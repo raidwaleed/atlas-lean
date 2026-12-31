@@ -9,8 +9,9 @@ What changes if every state is locally accepting? Compare the [emptiness problem
 
 ## Expansion
 
-A good expansion adds a page for the automaton that simulates a two-counter machine, with the invariant that relates
-the counters to the numbers of data values with a given memory.
+The automaton that simulates a two-counter machine has a page, listed under Proof depends on, with the invariant that relates
+the counters to the numbers of data values with a given memory. It remains to compare the statement with Theorem 9 of the
+source.
 
 ## Depends on
 
@@ -19,6 +20,7 @@ the counters to the numbers of data values with a given memory.
 
 ## Proof depends on
 
+- [A nested data class memory automaton of level two for a two-counter machine](nested-automaton-of-level-two-for-a-two-counter-machine.md)
 - [Two-counter machines are universal](../../../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md), for the
   undecidability of the halting problem of two-counter machines started with zero counters
 
