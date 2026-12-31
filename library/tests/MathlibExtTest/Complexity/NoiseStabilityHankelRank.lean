@@ -20,5 +20,6 @@ example {n : ℕ} (f : BoolCube n → ℝ) (r : ℝ) (hr : r ∈ Set.Ioo (0 : �
     (k : Fin (n + 1)) (missing : (∑ S : Finset (Fin n) with S.card = k.val,
       boolFourierCoeff n f S ^ 2) = 0) :
     (Matrix.of fun i j : Fin (n+1) => boolNoiseStab (r ^ (i.val+j.val)) f).det = 0 := by
-  rw [(noise_stability_hankel_rank r hr f).2]
+  rw [(noise_stability_hankel_rank r
+    ⟨abs_pos.mpr hr.1.ne', by rw [abs_of_pos hr.1]; exact hr.2.ne⟩ f).2]
   exact mul_eq_zero_of_left (prod_eq_zero (mem_univ k) missing) _
