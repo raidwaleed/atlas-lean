@@ -23,3 +23,6 @@ Mathematics Subject Classification (MSC2020): 91B10.
 - [Agenda](agenda.md)
 - [Atomic Agenda](atomic-agenda.md)
 - [Aggregation Predicates](aggregation-predicates.md)
+- [Aggregation of preferences and judgements: core results](aggregation-of-preferences-core-results.md)
+- [On a finite tree with an odd number of voters at vertices who prefer nearer vertices, the median vertex is a Condorcet winner](median-vertex-of-a-tree-is-a-condorcet-winner.md)
+- [McConway's characterization of linear opinion pools by marginalization and zero preservation on at least three outcomes](mcconway-characterization-of-linear-opinion-pools.md)
