@@ -62,20 +62,8 @@ private theorem GlobalType.Branches.projectList_mem {P S L : Type} [DecidableEq 
         (l, G) ∈ bs.entries → ∃ t, G.project peer = some t ∧ t ∈ ts
   | .nil, _, _, _, _, hm => by simp [GlobalType.Branches.entries] at hm
   | .cons label head tail, ts, hts, l, G, hm => by
-    rw [GlobalType.Branches.projectList] at hts
-    cases hh : head.project peer with
-    | none => simp [hh] at hts
-    | some head' =>
-      cases htl : tail.projectList peer with
-      | none => simp [hh, htl] at hts
-      | some tail' =>
-        simp only [hh, htl, Option.some.injEq] at hts
-        subst hts
-        simp only [GlobalType.Branches.entries, List.mem_cons, Prod.mk.injEq] at hm
-        rcases hm with ⟨rfl, rfl⟩ | hm
-        · exact ⟨head', hh, List.mem_cons_self⟩
-        · obtain ⟨t, ht, htm⟩ := GlobalType.Branches.projectList_mem htl hm
-          exact ⟨t, ht, List.mem_cons_of_mem _ htm⟩
+    have ih := @GlobalType.Branches.projectList_mem P S L _ _ _ peer tail
+    grind [GlobalType.Branches.projectList, GlobalType.Branches.entries]
 
 /-- A third-party projection of a choice comes from a nonempty branch list,
 and every branch projects brace-equal to it. -/
@@ -86,29 +74,8 @@ private theorem GlobalType.Branches.projectThirdParty_mem {P S L : Type} [Decida
         ∃ t, G.project peer = some t ∧ t.braceEq T = true
   | .nil, h => by simp [GlobalType.Branches.projectThirdParty] at h
   | .cons label head tail, h => by
-    refine ⟨by simp, ?_⟩
-    rw [GlobalType.Branches.projectThirdParty] at h
-    cases hh : head.project peer with
-    | none => simp [hh] at h
-    | some head' =>
-      cases htl : tail.projectList peer with
-      | none => simp [hh, htl] at h
-      | some rest =>
-        simp only [hh, htl] at h
-        by_cases hall : (head' :: rest).all
-            (fun t => (head' :: rest).all (LocalType.braceEq t)) = true
-        · rw [ite_eq_left hall, Option.some.injEq] at h
-          subst h
-          have key : ∀ t ∈ head' :: rest, t.braceEq head' = true := fun t ht =>
-            List.all_eq_true.mp (List.all_eq_true.mp hall t ht) head' List.mem_cons_self
-          intro hm
-          simp only [GlobalType.Branches.entries, List.mem_cons, Prod.mk.injEq] at hm
-          rcases hm with ⟨rfl, rfl⟩ | hm
-          · exact ⟨head', hh, key head' List.mem_cons_self⟩
-          · obtain ⟨t, ht, htm⟩ := GlobalType.Branches.projectList_mem htl hm
-            exact ⟨t, ht, key t (List.mem_cons_of_mem _ htm)⟩
-        · rw [ite_eq_right hall] at h
-          cases h
+    have ih := @GlobalType.Branches.projectList_mem P S L _ _ _ peer tail
+    grind [GlobalType.Branches.projectThirdParty, GlobalType.Branches.entries]
 
 /-- Projecting the branches of a choice for a principal keeps the labels. -/
 private theorem GlobalType.Branches.projectBranches_labels {P S L : Type} [DecidableEq P]
@@ -120,19 +87,9 @@ private theorem GlobalType.Branches.projectBranches_labels {P S L : Type} [Decid
     subst h
     rfl
   | .cons label head tail, lbs, h => by
-    rw [GlobalType.Branches.projectBranches] at h
-    cases hh : head.project peer with
-    | none => simp [hh] at h
-    | some head' =>
-      cases htl : tail.projectBranches peer with
-      | none => simp [hh, htl] at h
-      | some tail' =>
-        simp only [hh, htl, Option.some.injEq] at h
-        subst h
-        have ih := GlobalType.Branches.projectBranches_labels htl
-        simp only [LocalType.Branches.labels, GlobalType.Branches.labels,
-          LocalType.Branches.entries, GlobalType.Branches.entries, List.map_cons] at ih ⊢
-        rw [ih]
+    have ih := @GlobalType.Branches.projectBranches_labels P S L _ _ _ peer tail
+    grind [GlobalType.Branches.projectBranches, LocalType.Branches.labels,
+      GlobalType.Branches.labels, LocalType.Branches.entries, GlobalType.Branches.entries]
 
 /-- A label with a lookup result is a label of the list. -/
 private theorem LocalType.Branches.mem_labels_of_lookup {P S L : Type} [DecidableEq L]
@@ -140,34 +97,20 @@ private theorem LocalType.Branches.mem_labels_of_lookup {P S L : Type} [Decidabl
     ∀ {bs : LocalType.Branches P S L}, bs.lookup label = some t → label ∈ bs.labels
   | .nil, h => by simp [LocalType.Branches.lookup] at h
   | .cons entryLabel head tail, h => by
-    by_cases hl : label = entryLabel
-    · subst hl
-      simp [LocalType.Branches.labels, LocalType.Branches.entries]
-    · rw [LocalType.Branches.lookup, ite_eq_right hl] at h
-      have ih := LocalType.Branches.mem_labels_of_lookup h
-      simp only [LocalType.Branches.labels, LocalType.Branches.entries, List.map_cons,
-        List.mem_cons] at ih ⊢
-      exact Or.inr ih
+    have ih := @LocalType.Branches.mem_labels_of_lookup P S L _ label t tail
+    grind [LocalType.Branches.lookup, LocalType.Branches.labels, LocalType.Branches.entries]
 
 /-- A type brace-equal to a send is a send to the same peer of the same sort. -/
 private theorem LocalType.braceEq_send_shape {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {t u : LocalType P S L} {q : P} {s : S} :
     t.braceEq (.send q s u) = true → ∃ t', t = .send q s t' := by
-  intro h
-  cases t <;> simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq,
-    Bool.false_eq_true] at h
-  obtain ⟨⟨rfl, rfl⟩, -⟩ := h
-  exact ⟨_, rfl⟩
+  cases t <;> simp +contextual [LocalType.braceEq]
 
 /-- A type brace-equal to a receive is a receive from the same peer. -/
 private theorem LocalType.braceEq_recv_shape {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {t u : LocalType P S L} {p : P} {s : S} :
     t.braceEq (.recv p s u) = true → ∃ t', t = .recv p s t' := by
-  intro h
-  cases t <;> simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq,
-    Bool.false_eq_true] at h
-  obtain ⟨⟨rfl, rfl⟩, -⟩ := h
-  exact ⟨_, rfl⟩
+  cases t <;> simp +contextual [LocalType.braceEq]
 
 /-- A type brace-equal to a selection is a selection towards the same peer
 with brace-equal branches. -/
@@ -176,22 +119,14 @@ private theorem LocalType.braceEq_select_shape {P S L : Type} [DecidableEq P]
     {lbs : LocalType.Branches P S L} :
     t.braceEq (.select q lbs) = true →
       ∃ lbs', t = .select q lbs' ∧ lbs'.braceEq lbs = true := by
-  intro h
-  cases t <;> simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq,
-    Bool.false_eq_true] at h
-  obtain ⟨rfl, h⟩ := h
-  exact ⟨_, rfl, h⟩
+  cases t <;> simp +contextual [LocalType.braceEq]
 
 /-- A type brace-equal to a branch is a branch on the same peer. -/
 private theorem LocalType.braceEq_branch_shape {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {t : LocalType P S L} {p : P}
     {lbs : LocalType.Branches P S L} :
     t.braceEq (.branch p lbs) = true → ∃ lbs', t = .branch p lbs' := by
-  intro h
-  cases t <;> simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq,
-    Bool.false_eq_true] at h
-  obtain ⟨rfl, -⟩ := h
-  exact ⟨_, rfl⟩
+  cases t <;> simp +contextual [LocalType.braceEq]
 
 /-- If the projection of a message `r → r' : pl` onto `x` is `some T`, then `T` is a
 send of `pl` to `r'` when `x = r`, a receive of `pl` from `r` when `x ≠ r` and
@@ -204,12 +139,7 @@ private theorem GlobalType.project_msg_cases {P S L : Type} [DecidableEq P]
       (x ≠ r ∧ x = r' ∧ ∃ t, next.project x = some t ∧ T = .recv r pl t) ∨
       (x ≠ r ∧ x ≠ r' ∧ next.project x = some T) := by
   rw [GlobalType.project] at h
-  split_ifs at h with hr hrr hr'
-  · obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
-    exact Or.inl ⟨hr, t, ht, rfl⟩
-  · obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
-    exact Or.inr (Or.inl ⟨hr, hr', t, ht, rfl⟩)
-  · exact Or.inr (Or.inr ⟨hr, hr', h⟩)
+  split_ifs at h <;> grind [Option.map_eq_some_iff]
 
 /-- If the projection of a choice `r → r' : bs` onto `x` is `some T`, then `T` is a
 selection towards `r'` when `x = r`, a branch on `r` when `x ≠ r` and `x = r'` (both
@@ -222,12 +152,7 @@ private theorem GlobalType.project_choice_cases {P S L : Type} [DecidableEq P]
       (x ≠ r ∧ x = r' ∧ ∃ lbs, bs.projectBranches x = some lbs ∧ T = .branch r lbs) ∨
       (x ≠ r ∧ x ≠ r' ∧ bs.projectThirdParty x = some T) := by
   rw [GlobalType.project] at h
-  split_ifs at h with hr hrr hr'
-  · obtain ⟨lbs, hlbs, rfl⟩ := Option.map_eq_some_iff.mp h
-    exact Or.inl ⟨hr, lbs, hlbs, rfl⟩
-  · obtain ⟨lbs, hlbs, rfl⟩ := Option.map_eq_some_iff.mp h
-    exact Or.inr (Or.inl ⟨hr, hr', lbs, hlbs, rfl⟩)
-  · exact Or.inr (Or.inr ⟨hr, hr', h⟩)
+  split_ifs at h <;> grind [Option.map_eq_some_iff]
 
 mutual
 
@@ -241,27 +166,18 @@ private theorem GlobalType.step_of_project_send_recv_core {P S L : Type} [Decida
     rw [GlobalType.project] at hp
     cases hp
   | .msg r r' pl next, t, s', u, hp, hq => by
-    rcases GlobalType.project_msg_cases hp with
-      ⟨hpr, t', -, h⟩ | ⟨-, -, t', -, h⟩ | ⟨hpr, hpr', hp⟩
-    · cases h
-      subst hpr
-      exact ⟨next, .msg⟩
-    · cases h
-    rcases GlobalType.project_msg_cases hq with
-      ⟨-, t', -, h⟩ | ⟨-, -, t', -, h⟩ | ⟨hqr, hqr', hq⟩
-    · cases h
-    · exact absurd (LocalType.recv.inj h).1 hpr
-    obtain ⟨next', h⟩ := GlobalType.step_of_project_send_recv_core hp hq
-    exact ⟨_, .msgCongr h (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr') (Ne.symm hqr')⟩
+    obtain ⟨rfl, rfl, rfl⟩ | ⟨hpr, hpr', hqr, hqr', hp, hq⟩ : (p = r ∧ q = r' ∧ s = pl) ∨
+        r ≠ p ∧ r' ≠ p ∧ r ≠ q ∧ r' ≠ q ∧
+          next.project p = some (.send q s t) ∧ next.project q = some (.recv p s' u) := by
+      grind [GlobalType.project_msg_cases hp, GlobalType.project_msg_cases hq]
+    · exact ⟨next, .msg⟩
+    · obtain ⟨next', h⟩ := GlobalType.step_of_project_send_recv_core hp hq
+      exact ⟨_, .msgCongr h hpr hqr hpr' hqr'⟩
   | .choice r r' bs, t, s', u, hp, hq => by
-    rcases GlobalType.project_choice_cases hp with
-      ⟨-, lbs, -, h⟩ | ⟨-, -, lbs, -, h⟩ | ⟨hpr, hpr', hp⟩
-    · cases h
-    · cases h
-    rcases GlobalType.project_choice_cases hq with
-      ⟨-, lbs, -, h⟩ | ⟨-, -, lbs, -, h⟩ | ⟨hqr, hqr', hq⟩
-    · cases h
-    · cases h
+    obtain ⟨hpr, hpr', hqr, hqr', hp, hq⟩ : r ≠ p ∧ r' ≠ p ∧ r ≠ q ∧ r' ≠ q ∧
+        bs.projectThirdParty p = some (.send q s t) ∧
+          bs.projectThirdParty q = some (.recv p s' u) := by
+      grind [GlobalType.project_choice_cases hp, GlobalType.project_choice_cases hq]
     obtain ⟨hne, hpm⟩ := GlobalType.Branches.projectThirdParty_mem hp
     obtain ⟨-, hqm⟩ := GlobalType.Branches.projectThirdParty_mem hq
     obtain ⟨bs', hbs⟩ := GlobalType.Branches.step_of_project_send_recv bs fun hm => by
@@ -270,8 +186,7 @@ private theorem GlobalType.step_of_project_send_recv_core {P S L : Type} [Decida
       obtain ⟨tp', rfl⟩ := LocalType.braceEq_send_shape hbp
       obtain ⟨tq', rfl⟩ := LocalType.braceEq_recv_shape hbq
       exact ⟨⟨tp', htp⟩, s', tq', htq⟩
-    exact ⟨_, .choiceCongr hbs hne (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr')
-      (Ne.symm hqr')⟩
+    exact ⟨_, .choiceCongr hbs hne hpr hqr hpr' hqr'⟩
 
 /-- Completeness for a message, every branch at once. -/
 private theorem GlobalType.Branches.step_of_project_send_recv {P S L : Type}
@@ -303,30 +218,20 @@ private theorem GlobalType.step_of_project_select_branch_core {P S L : Type}
     rw [GlobalType.project] at hp
     cases hp
   | .msg r r' pl next, lbs, lbs', hp, hl, hq => by
-    rcases GlobalType.project_msg_cases hp with
-      ⟨-, t, -, h⟩ | ⟨-, -, t, -, h⟩ | ⟨hpr, hpr', hp⟩
-    · cases h
-    · cases h
-    rcases GlobalType.project_msg_cases hq with
-      ⟨-, t, -, h⟩ | ⟨-, -, t, -, h⟩ | ⟨hqr, hqr', hq⟩
-    · cases h
-    · cases h
+    obtain ⟨hpr, hpr', hqr, hqr', hp, hq⟩ : r ≠ p ∧ r' ≠ p ∧ r ≠ q ∧ r' ≠ q ∧
+        next.project p = some (.select q lbs) ∧ next.project q = some (.branch p lbs') := by
+      grind [GlobalType.project_msg_cases hp, GlobalType.project_msg_cases hq]
     obtain ⟨next', h⟩ := GlobalType.step_of_project_select_branch_core hp hl hq
-    exact ⟨_, .msgCongr h (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr') (Ne.symm hqr')⟩
+    exact ⟨_, .msgCongr h hpr hqr hpr' hqr'⟩
   | .choice r r' bs, lbs, lbs', hp, hl, hq => by
-    rcases GlobalType.project_choice_cases hp with
-      ⟨hpr, lbs₀, hpb, h⟩ | ⟨-, -, lbs₀, -, h⟩ | ⟨hpr, hpr', hp⟩
-    · cases h
-      rw [GlobalType.Branches.projectBranches_labels hpb] at hl
-      obtain ⟨⟨l, next⟩, hmem, hfst⟩ := List.mem_map.mp hl
-      subst hpr
-      subst hfst
+    obtain ⟨rfl, rfl, hl⟩ | ⟨hpr, hpr', hqr, hqr', hp, hq⟩ :
+        (p = r ∧ q = r' ∧ label ∈ bs.labels) ∨ r ≠ p ∧ r' ≠ p ∧ r ≠ q ∧ r' ≠ q ∧
+          bs.projectThirdParty p = some (.select q lbs) ∧
+            bs.projectThirdParty q = some (.branch p lbs') := by
+      grind [GlobalType.project_choice_cases hp, GlobalType.project_choice_cases hq,
+        GlobalType.Branches.projectBranches_labels]
+    · obtain ⟨⟨l, next⟩, hmem, rfl⟩ := List.mem_map.mp hl
       exact ⟨next, .choice hmem⟩
-    · cases h
-    rcases GlobalType.project_choice_cases hq with
-      ⟨-, lbs₀, -, h⟩ | ⟨-, -, lbs₀, -, h⟩ | ⟨hqr, hqr', hq⟩
-    · cases h
-    · exact absurd (LocalType.branch.inj h).1 hpr
     obtain ⟨hne, hpm⟩ := GlobalType.Branches.projectThirdParty_mem hp
     obtain ⟨-, hqm⟩ := GlobalType.Branches.projectThirdParty_mem hq
     obtain ⟨bs', hbs⟩ := GlobalType.Branches.step_of_project_select_branch bs fun hm => by
@@ -335,8 +240,7 @@ private theorem GlobalType.step_of_project_select_branch_core {P S L : Type}
       obtain ⟨lp, rfl, hlp⟩ := LocalType.braceEq_select_shape hbp
       obtain ⟨lq, rfl⟩ := LocalType.braceEq_branch_shape hbq
       exact ⟨⟨lp, htp, (LocalType.Branches.braceEq_mem_labels hlp label).mpr hl⟩, lq, htq⟩
-    exact ⟨_, .choiceCongr hbs hne (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr')
-      (Ne.symm hqr')⟩
+    exact ⟨_, .choiceCongr hbs hne hpr hqr hpr' hqr'⟩
 
 /-- Completeness for a choice, every branch at once. -/
 private theorem GlobalType.Branches.step_of_project_select_branch {P S L : Type}
@@ -413,48 +317,34 @@ theorem Net.TypedBy.step_of_global {G G' : GlobalType P S L}
   refine ⟨t', ht', ?_⟩
   cases hstep with
   | @msg sender receiver value next cont hne hsnd hrcv =>
-    rcases eq_or_ne peer receiver with rfl | hpr
-    · rw [Function.update_self]
-      rw [hrcv] at hty₀
-      obtain ⟨s, u, rfl, hu⟩ := hty₀.recv_inv
+    by_cases hpr : peer = receiver
+    · subst hpr
+      obtain ⟨s, u, rfl, hu⟩ := (hrcv ▸ hty₀).recv_inv
       cases hR rfl
-      exact HasType.subst_zero hu rfl
-    · rw [Function.update_of_ne hpr]
-      rcases eq_or_ne peer sender with rfl | hps
-      · rw [Function.update_self]
-        rw [hsnd] at hty₀
-        obtain ⟨s, u, rfl, -, hu⟩ := hty₀.send_inv
+      simpa using HasType.subst_zero hu rfl
+    · by_cases hps : peer = sender
+      · subst hps
+        obtain ⟨s, u, rfl, -, hu⟩ := (hsnd ▸ hty₀).send_inv
         cases hS rfl
-        exact hu
-      · rw [Function.update_of_ne hps]
-        exact hty₀.braceEq (hB hps hpr)
+        simpa [hpr] using hu
+      · simpa [hpr, hps] using hty₀.braceEq (hB hps hpr)
   | @choice sender receiver label next cont branches hne hsnd hrcv hlook =>
-    rcases eq_or_ne peer receiver with rfl | hpr
-    · rw [Function.update_self]
-      rw [hrcv] at hty₀
-      obtain ⟨types, rfl, -, hlk⟩ := hty₀.branch_inv
+    by_cases hpr : peer = receiver
+    · subst hpr
+      obtain ⟨types, rfl, -, hlk⟩ := (hrcv ▸ hty₀).branch_inv
       obtain ⟨u, hu, hcont⟩ := hlk label cont hlook
-      cases hR rfl with
-      | branch hmem =>
-        cases hwft with
-        | branch hbw =>
+      cases hR rfl with | branch hmem =>
+        cases hwft with | branch hbw =>
           rw [LocalType.Branches.lookup_of_mem_entries hbw hmem, Option.some.injEq] at hu
-          subst hu
-          exact hcont
-    · rw [Function.update_of_ne hpr]
-      rcases eq_or_ne peer sender with rfl | hps
-      · rw [Function.update_self]
-        rw [hsnd] at hty₀
-        obtain ⟨bs, u, rfl, hu, hnext⟩ := hty₀.select_inv
-        cases hS rfl with
-        | select hmem =>
-          cases hwft with
-          | select hbw =>
+          simpa [hu] using hcont
+    · by_cases hps : peer = sender
+      · subst hps
+        obtain ⟨bs, u, rfl, hu, hnext⟩ := (hsnd ▸ hty₀).select_inv
+        cases hS rfl with | select hmem =>
+          cases hwft with | select hbw =>
             rw [LocalType.Branches.lookup_of_mem_entries hbw hmem, Option.some.injEq] at hu
-            subst hu
-            exact hnext
-      · rw [Function.update_of_ne hps]
-        exact hty₀.braceEq (hB hps hpr)
+            simpa [hpr, hu] using hnext
+      · simpa [hpr, hps] using hty₀.braceEq (hB hps hpr)
 
 /-- Session fidelity (HYC Corollary 5.23 (1), finite synchronous): every step
 of a network typed by `G` is matched by a global step with the same label
