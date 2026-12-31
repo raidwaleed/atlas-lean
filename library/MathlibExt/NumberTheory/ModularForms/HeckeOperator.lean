@@ -830,63 +830,40 @@ theorem not_dvd_of_not_mem_range {m : ℕ} (hm : m ∉ Set.range (fun l : ℕ �
   rintro ⟨l, rfl⟩
   exact hm ⟨l, by simp [mul_comm]⟩
 
+include hp in
+/-- For `p ≠ 0`, summing a complex sequence over multiples of `p` is equivalent to
+summing its extension by zero off those multiples. -/
+private theorem hasSum_multiples_iff {a : ℕ → ℂ} {s : ℂ} :
+    HasSum (fun m ↦ if p ∣ m then a m else 0) s ↔ HasSum (fun l ↦ a (l * p)) s := by
+  rw [← (mul_left_injective₀ hp).hasSum_iff (fun m hm ↦ by simp [not_dvd_of_not_mem_range hm])]
+  simp only [comp_def, dvd_mul_left, ↓reduceIte]
+
 variable {f : ℍ → ℂ} (hper : Periodic (f ∘ ofComplex) 1) (hhol : MDiff f)
   (hbdd : IsBoundedAtImInfty f)
 
 include hp hper hhol hbdd in
-
 theorem hasSum_average (τ : ℍ) :
     HasSum (fun l : ℕ ↦ qCoeff f (l * p) * Periodic.qParam 1 τ ^ l)
       ((p : ℂ)⁻¹ * ∑ j ∈ Finset.range p, f (heckeUpperMatrix p j • τ)) := by
-  have hF : ∀ τ' : ℍ, HasSum (fun m ↦ qCoeff f m • Periodic.qParam 1 τ' ^ m) (f τ') :=
-    hasSum_qExpansion one_pos hper hhol hbdd
-
-  have h1 : HasSum (fun m ↦ ∑ j ∈ Finset.range p,
-      qCoeff f m • (exp (2 * π * I * τ / p) * exp (2 * π * I / p) ^ j) ^ m)
-      (∑ j ∈ Finset.range p, f (heckeUpperMatrix p j • τ)) := by
-    refine hasSum_sum fun j _ => ?_
-    have := hF (heckeUpperMatrix p j • τ)
-    rwa [qParam_heckeUpperMatrix_smul hp j τ] at this
-
-  have h2 : (fun m ↦ ∑ j ∈ Finset.range p,
-      qCoeff f m • (exp (2 * π * I * τ / p) * exp (2 * π * I / p) ^ j) ^ m)
-      = fun m ↦ if p ∣ m then (p : ℂ) * qCoeff f m * exp (2 * π * I * τ / p) ^ m else 0 := by
-    funext m
-    simp only [mul_pow, smul_eq_mul, ← Finset.mul_sum, sum_rootOfUnity_pow hp m]
-    split_ifs <;> ring
-  rw [h2] at h1
-
-  have hinj : Function.Injective (fun l : ℕ ↦ l * p) := mul_left_injective₀ hp
-  have h3 := (hinj.hasSum_iff (f := fun m ↦
-      if p ∣ m then (p : ℂ) * qCoeff f m * exp (2 * π * I * τ / p) ^ m else 0)
-    (fun m hm => by simp [not_dvd_of_not_mem_range hm])).mpr h1
-  have h4 : ((fun m ↦ if p ∣ m then (p : ℂ) * qCoeff f m * exp (2 * π * I * τ / p) ^ m else 0) ∘
-      fun l : ℕ ↦ l * p) = fun l ↦ (p : ℂ) * (qCoeff f (l * p) * Periodic.qParam 1 τ ^ l) := by
-    funext l
-    simp only [comp_apply, if_pos (dvd_mul_left p l)]
-    rw [mul_comm l p, pow_mul, exp_div_pow hp τ]
-    ring
-  rw [h4] at h3
-  have h5 := h3.mul_left ((p : ℂ)⁻¹)
-  simp only [← mul_assoc, inv_mul_cancel₀ (natCast_ne_zero' hp), one_mul] at h5
-  exact h5
+  have h := hasSum_sum (s := Finset.range p) fun j _ ↦
+    hasSum_qExpansion one_pos hper hhol hbdd (heckeUpperMatrix p j • τ)
+  simp only [qParam_heckeUpperMatrix_smul hp, mul_pow, smul_eq_mul, ← Finset.mul_sum,
+    sum_rootOfUnity_pow hp, mul_ite, mul_zero, hasSum_multiples_iff hp] at h
+  refine (h.mul_left (p : ℂ)⁻¹).congr_fun fun l ↦ ?_
+  rw [pow_mul', exp_div_pow hp τ, ← mul_assoc _ _ (p : ℂ), mul_comm _ (p : ℂ),
+    inv_mul_cancel_left₀ (natCast_ne_zero' hp)]
+  rfl
 
 include hp hper hhol hbdd in
-
 theorem hasSum_diag (k : ℤ) (τ : ℍ) :
     HasSum (fun n : ℕ ↦ if p ∣ n then (p : ℂ) ^ (k - 1) * qCoeff f (n / p) * Periodic.qParam 1 τ ^ n
         else 0)
       ((p : ℂ) ^ (k - 1) * f (heckeDiagMatrix p • τ)) := by
-  have hD := (hasSum_qExpansion one_pos hper hhol hbdd (heckeDiagMatrix p • τ)).mul_left
-    ((p : ℂ) ^ (k - 1))
-  rw [qParam_heckeDiagMatrix_smul hp τ] at hD
-  have hinj : Function.Injective (fun l : ℕ ↦ l * p) := mul_left_injective₀ hp
-  refine (hinj.hasSum_iff (fun m hm => by simp [not_dvd_of_not_mem_range hm])).mp ?_
-  convert hD using 1
-  funext l
-  simp only [comp_apply, if_pos (dvd_mul_left p l), Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hp),
-    smul_eq_mul]
-  rw [← pow_mul, mul_comm l p, mul_assoc]
+  rw [hasSum_multiples_iff hp]
+  have h := hasSum_qExpansion one_pos hper hhol hbdd (heckeDiagMatrix p • τ)
+  refine (h.mul_left ((p : ℂ) ^ (k - 1))).congr_fun fun l ↦ ?_
+  rw [Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hp), qParam_heckeDiagMatrix_smul hp,
+    smul_eq_mul, pow_mul', mul_assoc]
   rfl
 
 include hp hper hhol hbdd in
@@ -1045,20 +1022,15 @@ theorem exists_heckeUpperMatrix_eq_map (p j : ℕ) :
     ∃ g : GL (Fin 2) ℚ, heckeUpperMatrix p j = Matrix.GeneralLinearGroup.map (Rat.castHom ℝ) g := by
   rcases eq_or_ne p 0 with rfl | hp
   · exact ⟨1, by rw [heckeUpperMatrix_zero, map_one]⟩
-  · refine ⟨ratUpperTriangularGL 1 j p (by rw [one_mul]; exact_mod_cast hp), ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [heckeUpperMatrix, hp, ratUpperTriangularGL, upperTriangularGL,
-        Matrix.GeneralLinearGroup.mkOfDetNeZero]
+  · exact ⟨_, by simpa [heckeUpperMatrix, hp] using
+      upperTriangularGL_eq_map 1 j p (by rw [one_mul]; exact_mod_cast hp)⟩
 
 theorem exists_heckeDiagMatrix_eq_map (p : ℕ) :
     ∃ g : GL (Fin 2) ℚ, heckeDiagMatrix p = Matrix.GeneralLinearGroup.map (Rat.castHom ℝ) g := by
   rcases eq_or_ne p 0 with rfl | hp
   · exact ⟨1, by rw [heckeDiagMatrix_zero, map_one]⟩
-  · refine ⟨ratUpperTriangularGL p 0 1 (by rw [mul_one]; exact_mod_cast hp), ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [heckeDiagMatrix, hp, ratUpperTriangularGL, upperTriangularGL, Matrix.GeneralLinearGroup.mkOfDetNeZero]
+  · exact ⟨_, by simpa [heckeDiagMatrix, hp, upperTriangularGL] using
+      upperTriangularGL_eq_map p 0 1 (by rw [mul_one]; exact_mod_cast hp)⟩
 
 end HeckeMatrices
 
@@ -1068,27 +1040,17 @@ variable {F : Type*} [FunLike F ℍ ℂ] {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.Is
 
 theorem isBoundedAt_sum {ι : Type*} {c : OnePoint ℝ} {k : ℤ} (s : Finset ι)
     {f : ι → ℍ → ℂ} (hf : ∀ i ∈ s, c.IsBoundedAt (f i) k) : c.IsBoundedAt (∑ i ∈ s, f i) k := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    intro g _
-    rw [Finset.sum_empty, SlashAction.zero_slash]
-    exact Filter.const_boundedAtFilter _ (0 : ℂ)
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+  refine Finset.sum_induction f (fun g ↦ c.IsBoundedAt g k) (fun _ _ ha hb ↦ ha.add hb) ?_ hf
+  intro g _
+  rw [SlashAction.zero_slash]
+  exact Filter.const_boundedAtFilter _ (0 : ℂ)
 
 theorem isZeroAt_sum {ι : Type*} {c : OnePoint ℝ} {k : ℤ} (s : Finset ι)
     {f : ι → ℍ → ℂ} (hf : ∀ i ∈ s, c.IsZeroAt (f i) k) : c.IsZeroAt (∑ i ∈ s, f i) k := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    intro g _
-    rw [Finset.sum_empty, SlashAction.zero_slash]
-    exact Filter.zero_zeroAtFilter _
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+  refine Finset.sum_induction f (fun g ↦ c.IsZeroAt g k) (fun _ _ ha hb ↦ ha.add hb) ?_ hf
+  intro g _
+  rw [SlashAction.zero_slash]
+  exact Filter.zero_zeroAtFilter _
 
 theorem isBoundedAt_heckeU [ModularFormClass F Γ k] (f : F) (p : ℕ) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsBoundedAt (heckeU k p ⇑f) k := by
