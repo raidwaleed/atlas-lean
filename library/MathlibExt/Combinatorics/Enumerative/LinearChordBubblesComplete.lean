@@ -17,10 +17,12 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.GroupTheory.Perm.Centralizer
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -244,39 +246,32 @@ private theorem card_diagrams_hasAllEdges {n : ℕ} {T : Finset ℕ} (hT : IsVal
     rw [card_sdiff_of_subset (subset_univ used), card_univ, Fintype.card_fin, hused_card]; omega
   let e : Fin (2 * (n - T.card)) ≃ {v : Fin (2 * n) // v ∈ rem} :=
     (Fintype.equivFinOfCardEq (by simp [hrem_card])).symm
+  have hmem : ∀ σ ∈ (diagrams n).filter (HasAllEdges T), ∀ v ∈ rem, σ v ∈ rem := by
+    intro σ hσ v hv
+    obtain ⟨hσd, hσe⟩ := mem_filter.mp hσ
+    have hD : IsLinearChordDiagram n σ := (mem_filter.mp hσd).2
+    have hv_not : v ∉ used := (mem_sdiff.mp hv).2
+    refine mem_sdiff.mpr ⟨mem_univ _, fun hsu => ?_⟩
+    rcases (mem_filter.mp hsu).2 with h1 | ⟨hpos, h2⟩
+    · have hedge := hσe (σ v : ℕ) h1
+      have hσsv : (σ (σ v) : ℕ) = (σ v : ℕ) + 1 := by simpa using hedge.choose_spec
+      rw [(hD v).2] at hσsv
+      exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inr ⟨by omega, by
+        rwa [show (v : ℕ) - 1 = (σ v : ℕ) by omega]⟩⟩)
+    · have hlt := hT.1 ((σ v : ℕ) - 1) h2
+      have hr := (edge_at_right hD hlt).mp (hσe ((σ v : ℕ) - 1) h2)
+      have heq : (⟨((σ v : ℕ) - 1) + 1, hlt⟩ : Fin (2 * n)) = σ v := Fin.ext (by dsimp; omega)
+      rw [heq, (hD v).2] at hr
+      exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inl (by rwa [hr])⟩)
   have hcard_eq : ((diagrams n).filter (HasAllEdges T)).card = (diagrams (n - T.card)).card := by
     apply card_nbij
       (fun σ : DiagramMap n => fun i : Fin (2 * (n - T.card)) =>
         if h : σ (e i).1 ∈ rem then e.symm ⟨σ (e i).1, h⟩ else i)
     · intro σ hσ
-      obtain ⟨hσd, hσe⟩ := mem_filter.mp hσ
-      have hD : IsLinearChordDiagram n σ := (mem_filter.mp hσd).2
-      have hmem : ∀ v ∈ rem, σ v ∈ rem := by
-        intro v hv
-        have hv_not : v ∉ used := (mem_sdiff.mp hv).2
-        refine mem_sdiff.mpr ⟨mem_univ _, fun hsu => ?_⟩
-        rcases (mem_filter.mp hsu).2 with h1 | ⟨hpos, h2⟩
-        · have hlt := hT.1 (σ v : ℕ) h1
-          have hedge := hσe (σ v : ℕ) h1
-          have hσsv : (σ (σ v) : ℕ) = (σ v : ℕ) + 1 := by
-            simpa using hedge.choose_spec
-          rw [(hD v).2] at hσsv
-          apply hv_not
-          refine mem_filter.mpr ⟨mem_univ _, Or.inr ⟨by omega, ?_⟩⟩
-          have : (v : ℕ) - 1 = (σ v : ℕ) := by omega
-          rwa [this]
-        · have hlt := hT.1 ((σ v : ℕ) - 1) h2
-          have hedge := hσe ((σ v : ℕ) - 1) h2
-          have hr := (edge_at_right hD hlt).mp hedge
-          have heq : (⟨((σ v : ℕ) - 1) + 1, hlt⟩ : Fin (2 * n)) = σ v :=
-            Fin.ext (by dsimp; omega)
-          rw [heq, (hD v).2] at hr
-          apply hv_not
-          refine mem_filter.mpr ⟨mem_univ _, Or.inl ?_⟩
-          rwa [hr]
+      have hD : IsLinearChordDiagram n σ := (mem_filter.mp (mem_filter.mp hσ).1).2
       refine mem_filter.mpr ⟨mem_univ _, fun i => ?_⟩
-      have h1 : σ (e i).1 ∈ rem := hmem _ (e i).2
-      have h2 : σ (σ (e i).1) ∈ rem := hmem _ h1
+      have h1 : σ (e i).1 ∈ rem := hmem σ hσ _ (e i).2
+      have h2 : σ (σ (e i).1) ∈ rem := hmem σ hσ _ h1
       constructor
       · simp only [h1, ↓reduceDIte]
         intro heq
@@ -295,40 +290,8 @@ private theorem card_diagrams_hasAllEdges {n : ℕ} {T : Finset ℕ} (hT : IsVal
       · let i := e.symm ⟨v, hv⟩
         have hei : (e i).1 = v := by simp [i]
         have hfun := congrFun heq i
-        have hmem1 : σ₁ (e i).1 ∈ rem := by
-          rw [hei]
-          refine mem_sdiff.mpr ⟨mem_univ _, fun hsu => ?_⟩
-          have hv_not := (mem_sdiff.mp hv).2
-          rcases (mem_filter.mp hsu).2 with h1 | ⟨hpos, h2⟩
-          · have hedge := hσ₁e (σ₁ v : ℕ) h1
-            have hσsv : (σ₁ (σ₁ v) : ℕ) = (σ₁ v : ℕ) + 1 := by simpa using hedge.choose_spec
-            rw [(hD₁ v).2] at hσsv
-            exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inr ⟨by omega, by
-              have : (v : ℕ) - 1 = (σ₁ v : ℕ) := by omega
-              rwa [this]⟩⟩)
-          · have hlt := hT.1 ((σ₁ v : ℕ) - 1) h2
-            have hr := (edge_at_right hD₁ hlt).mp (hσ₁e ((σ₁ v : ℕ) - 1) h2)
-            have h' : (⟨((σ₁ v : ℕ) - 1) + 1, hlt⟩ : Fin (2 * n)) = σ₁ v :=
-              Fin.ext (by dsimp; omega)
-            rw [h', (hD₁ v).2] at hr
-            exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inl (by rwa [hr])⟩)
-        have hmem2 : σ₂ (e i).1 ∈ rem := by
-          rw [hei]
-          refine mem_sdiff.mpr ⟨mem_univ _, fun hsu => ?_⟩
-          have hv_not := (mem_sdiff.mp hv).2
-          rcases (mem_filter.mp hsu).2 with h1 | ⟨hpos, h2⟩
-          · have hedge := hσ₂e (σ₂ v : ℕ) h1
-            have hσsv : (σ₂ (σ₂ v) : ℕ) = (σ₂ v : ℕ) + 1 := by simpa using hedge.choose_spec
-            rw [(hD₂ v).2] at hσsv
-            exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inr ⟨by omega, by
-              have : (v : ℕ) - 1 = (σ₂ v : ℕ) := by omega
-              rwa [this]⟩⟩)
-          · have hlt := hT.1 ((σ₂ v : ℕ) - 1) h2
-            have hr := (edge_at_right hD₂ hlt).mp (hσ₂e ((σ₂ v : ℕ) - 1) h2)
-            have h' : (⟨((σ₂ v : ℕ) - 1) + 1, hlt⟩ : Fin (2 * n)) = σ₂ v :=
-              Fin.ext (by dsimp; omega)
-            rw [h', (hD₂ v).2] at hr
-            exact hv_not (mem_filter.mpr ⟨mem_univ _, Or.inl (by rwa [hr])⟩)
+        have hmem1 : σ₁ (e i).1 ∈ rem := hmem σ₁ hσ₁ _ (e i).2
+        have hmem2 : σ₂ (e i).1 ∈ rem := hmem σ₂ hσ₂ _ (e i).2
         simp only [hmem1, hmem2, ↓reduceDIte] at hfun
         have := congrArg (fun x => (e x).1) hfun
         simpa [hei] using this
@@ -565,36 +528,13 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
     · simp [B, h1, h2]
     · simp [B, h1, h2]
     · simp [B, h1, h2]
+  have hB_mem (i : ℕ) : i ∈ B ↔ 2 ≤ a ∧ i = a - 2 ∨ a + p ≤ 2 * n - 2 ∧ i = a + p := by
+    simp only [B, mem_union]
+    split_ifs <;> simp [*]
   have hB_valid : IsValidEdgeSet n B := by
-    refine ⟨?_, ?_⟩
-    · intro i hi
-      simp only [B, mem_union] at hi
-      rcases hi with hi | hi
-      · split_ifs at hi with h1
-        · simp only [mem_singleton] at hi; omega
-        · simp at hi
-      · split_ifs at hi with h2
-        · simp only [mem_singleton] at hi; omega
-        · simp at hi
-    · intro i hi j hj hij
-      simp only [B, mem_union] at hi hj
-      rcases hi with hi | hi <;> rcases hj with hj | hj
-      · by_cases h1 : 2 ≤ a
-        · simp only [ite_eq_left h1, mem_singleton] at hi hj; omega
-        · simp only [ite_eq_right h1, notMem_empty] at hi
-      · by_cases h1 : 2 ≤ a
-        · by_cases h2 : a + p ≤ 2 * n - 2
-          · simp only [ite_eq_left h1, ite_eq_left h2, mem_singleton] at hi hj; omega
-          · simp only [ite_eq_right h2, notMem_empty] at hj
-        · simp only [ite_eq_right h1, notMem_empty] at hi
-      · by_cases h1 : 2 ≤ a
-        · by_cases h2 : a + p ≤ 2 * n - 2
-          · simp only [ite_eq_left h1, ite_eq_left h2, mem_singleton] at hi hj; omega
-          · simp only [ite_eq_right h2, notMem_empty] at hi
-        · simp only [ite_eq_right h1, notMem_empty] at hj
-      · by_cases h2 : a + p ≤ 2 * n - 2
-        · simp only [ite_eq_left h2, mem_singleton] at hi hj; omega
-        · simp only [ite_eq_right h2, notMem_empty] at hi
+    refine ⟨fun i hi => ?_, fun i hi j hj hij => ?_⟩
+    · rw [hB_mem] at hi; omega
+    · rw [hB_mem] at hi hj; omega
   let I : Finset ℕ := Ico a (a + p - 1)
   -- Characterize `IsBubble σ a p` for `σ ∈ diagrams n` via `HasAllEdges B σ` and no edge in `I`.
   have hchar : ∀ σ ∈ diagrams n,
@@ -619,24 +559,17 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
       refine ⟨?_, fun j hj => hno j (mem_Ico.mpr ⟨(mem_Ico.mp hj).1, by
         have := (mem_Ico.mp hj).2; omega⟩)⟩
       intro i hi
-      simp only [B, mem_union] at hi
-      rcases hi with hi | hi
-      · by_cases h1 : 2 ≤ a
-        · simp only [ite_eq_left h1, mem_singleton] at hi; subst hi
-          have hsc := hleft ⟨a - 1, by omega⟩ (by dsimp; omega)
-          rw [isShortChordVertex_iff hD] at hsc
-          rcases hsc with ⟨_, he⟩ | he
-          · simpa [show a - 1 - 1 = a - 2 by omega] using he
-          · exact False.elim (hno_am1 (by omega) he)
-        · simp only [ite_eq_right h1, notMem_empty] at hi
-      · by_cases h2 : a + p ≤ 2 * n - 2
-        · simp only [ite_eq_left h2, mem_singleton] at hi; subst hi
-          have hsc := hright ⟨a + p, by omega⟩ rfl
-          rw [isShortChordVertex_iff hD] at hsc
-          rcases hsc with ⟨_, he⟩ | he
-          · exact False.elim (hno (a + p - 1) (mem_Ico.mpr ⟨by omega, by omega⟩) he)
-          · exact he
-        · simp only [ite_eq_right h2, notMem_empty] at hi
+      rcases (hB_mem i).mp hi with ⟨h1, rfl⟩ | ⟨h2, rfl⟩
+      · have hsc := hleft ⟨a - 1, by omega⟩ (by dsimp; omega)
+        rw [isShortChordVertex_iff hD] at hsc
+        rcases hsc with ⟨_, he⟩ | he
+        · simpa [show a - 1 - 1 = a - 2 by omega] using he
+        · exact False.elim (hno_am1 (by omega) he)
+      · have hsc := hright ⟨a + p, by omega⟩ rfl
+        rw [isShortChordVertex_iff hD] at hsc
+        rcases hsc with ⟨_, he⟩ | he
+        · exact False.elim (hno (a + p - 1) (mem_Ico.mpr ⟨by omega, by omega⟩) he)
+        · exact he
     · rintro ⟨hBσ, hnoI⟩
       have hno_am1 : 0 < a → ¬Edge σ (a - 1) := by
         intro hpos
@@ -770,14 +703,7 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
       rw [Finset.disjoint_left]
       intro x hxB hxT
       have hxI := mem_Ico.mp (hTsub hxT)
-      simp only [B, mem_union] at hxB
-      rcases hxB with hxB | hxB
-      · by_cases h1 : 2 ≤ a
-        · simp only [ite_eq_left h1, mem_singleton] at hxB; omega
-        · simp only [ite_eq_right h1, notMem_empty] at hxB
-      · by_cases h2 : a + p ≤ 2 * n - 2
-        · simp only [ite_eq_left h2, mem_singleton] at hxB; omega
-        · simp only [ite_eq_right h2, notMem_empty] at hxB
+      rw [hB_mem] at hxB; omega
     have hBT_valid : IsValidEdgeSet n (B ∪ T) := by
       refine ⟨?_, ?_⟩
       · intro x hx
@@ -788,55 +714,41 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
         rcases mem_union.mp hx with hxB | hxT <;> rcases mem_union.mp hy with hyB | hyT
         · exact hB_valid.2 x hxB y hyB hxy
         · have hyI := mem_Ico.mp (hTsub hyT)
-          simp only [B, mem_union] at hxB
-          rcases hxB with hxB | hxB
-          · by_cases h1 : 2 ≤ a
-            · simp only [ite_eq_left h1, mem_singleton] at hxB; omega
-            · simp only [ite_eq_right h1, notMem_empty] at hxB
-          · by_cases h2 : a + p ≤ 2 * n - 2
-            · simp only [ite_eq_left h2, mem_singleton] at hxB; omega
-            · simp only [ite_eq_right h2, notMem_empty] at hxB
+          rw [hB_mem] at hxB; omega
         · have hxI := mem_Ico.mp (hTsub hxT)
-          simp only [B, mem_union] at hyB
-          rcases hyB with hyB | hyB
-          · by_cases h1 : 2 ≤ a
-            · simp only [ite_eq_left h1, mem_singleton] at hyB; omega
-            · simp only [ite_eq_right h1, notMem_empty] at hyB
-          · by_cases h2 : a + p ≤ 2 * n - 2
-            · simp only [ite_eq_left h2, mem_singleton] at hyB; omega
-            · simp only [ite_eq_right h2, notMem_empty] at hyB
+          rw [hB_mem] at hyB; omega
         · exact hna x hxT y hyT hxy
     have hcard := (card_diagrams_hasAllEdges hBT_valid).2
     rw [card_union_of_disjoint hdisj, Nat.sub_add_eq] at hcard
     exact hcard
   rw [sum_congr rfl fun T hT => by rw [heval T hT]]
   -- Group `T ∈ good` by `b = T.card`.
-  have hcard_le : ∀ T ∈ good, T.card < p / 2 + 1 := by
+  -- Shifting `T ∈ good` down by `a` gives an element of `nonAdjSubsets (p - 1) T.card`.
+  have hshift : ∀ T ∈ good, T.image (· - a) ∈ nonAdjSubsets (p - 1) T.card := by
     intro T hT
     obtain ⟨hTp, hna⟩ := mem_filter.mp hT
     have hTsub := mem_powerset.mp hTp
-    -- Shift `T` down by `a` to lie in `nonAdjSubsets (p - 1) T.card`.
-    let S := T.image (fun x => x - a)
-    have hS : S ∈ nonAdjSubsets (p - 1) T.card := by
-      refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨?_, ?_⟩, ?_⟩
-      · intro y hy
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-        have := mem_Ico.mp (hTsub hx)
-        exact mem_range.mpr (by omega)
-      · rw [card_image_of_injOn]
-        intro x₁ hx₁ x₂ hx₂ h
-        dsimp at h
-        have h1 := (mem_Ico.mp (hTsub hx₁)).1
-        have h2 := (mem_Ico.mp (hTsub hx₂)).1
-        omega
-      · intro i hi j hj hij
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hi
-        obtain ⟨y, hy, rfl⟩ := mem_image.mp hj
-        have h1 := (mem_Ico.mp (hTsub hx)).1
-        have h2 := (mem_Ico.mp (hTsub hy)).1
-        have := hna x hx y hy (by omega)
-        omega
-    have hpos : 0 < (nonAdjSubsets (p - 1) T.card).card := card_pos.mpr ⟨S, hS⟩
+    refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨?_, ?_⟩, ?_⟩
+    · intro y hy
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
+      have := mem_Ico.mp (hTsub hx)
+      exact mem_range.mpr (by omega)
+    · rw [card_image_of_injOn]
+      intro x₁ hx₁ x₂ hx₂ h
+      dsimp at h
+      have h1 := (mem_Ico.mp (hTsub hx₁)).1
+      have h2 := (mem_Ico.mp (hTsub hx₂)).1
+      omega
+    · intro i hi j hj hij
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp hi
+      obtain ⟨y, hy, rfl⟩ := mem_image.mp hj
+      have h1 := (mem_Ico.mp (hTsub hx)).1
+      have h2 := (mem_Ico.mp (hTsub hy)).1
+      have := hna x hx y hy (by omega)
+      omega
+  have hcard_le : ∀ T ∈ good, T.card < p / 2 + 1 := by
+    intro T hT
+    have hpos : 0 < (nonAdjSubsets (p - 1) T.card).card := card_pos.mpr ⟨_, hshift T hT⟩
     rw [card_nonAdjSubsets] at hpos
     have hne : Nat.choose (p - 1 + 1 - T.card) T.card ≠ 0 := by omega
     have hle' : T.card ≤ p - 1 + 1 - T.card := by
@@ -848,53 +760,14 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
   apply sum_congr rfl
   intro b _
   have hfiber : (good.filter fun T => T.card = b).card = (nonAdjSubsets (p - 1) b).card := by
-    apply card_nbij (fun T => T.image (fun x => x - a))
+    apply card_nbij' (·.image (· - a)) (·.image (· + a))
     · intro T hT
       obtain ⟨hTg, hcard⟩ := mem_filter.mp hT
-      obtain ⟨hTp, hna⟩ := mem_filter.mp hTg
-      have hTsub := mem_powerset.mp hTp
-      refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨?_, ?_⟩, ?_⟩
-      · intro y hy
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-        have := mem_Ico.mp (hTsub hx)
-        exact mem_range.mpr (by omega)
-      · rw [card_image_of_injOn, hcard]
-        intro x₁ hx₁ x₂ hx₂ h
-        dsimp at h
-        have h1 := (mem_Ico.mp (hTsub hx₁)).1
-        have h2 := (mem_Ico.mp (hTsub hx₂)).1
-        omega
-      · intro i hi j hj hij
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hi
-        obtain ⟨y, hy, rfl⟩ := mem_image.mp hj
-        have h1 := (mem_Ico.mp (hTsub hx)).1
-        have h2 := (mem_Ico.mp (hTsub hy)).1
-        have := hna x hx y hy (by omega)
-        omega
-    · intro T₁ hT₁ T₂ hT₂ heq
-      dsimp at heq
-      have h1sub := mem_powerset.mp (mem_filter.mp (mem_filter.mp hT₁).1).1
-      have h2sub := mem_powerset.mp (mem_filter.mp (mem_filter.mp hT₂).1).1
-      ext x
-      constructor
-      · intro hx
-        have hxa := (mem_Ico.mp (h1sub hx)).1
-        have hm : x - a ∈ T₂.image (fun y => y - a) := heq ▸ mem_image_of_mem _ hx
-        obtain ⟨y, hy, hyx⟩ := mem_image.mp hm
-        have hya := (mem_Ico.mp (h2sub hy)).1
-        have : y = x := by omega
-        exact this ▸ hy
-      · intro hx
-        have hxa := (mem_Ico.mp (h2sub hx)).1
-        have hm : x - a ∈ T₁.image (fun y => y - a) := heq.symm ▸ mem_image_of_mem _ hx
-        obtain ⟨y, hy, hyx⟩ := mem_image.mp hm
-        have hya := (mem_Ico.mp (h1sub hy)).1
-        have : y = x := by omega
-        exact this ▸ hy
+      exact hcard ▸ hshift T hTg
     · intro S hS
       obtain ⟨hSp, hna⟩ := mem_filter.mp hS
       obtain ⟨hsub, hcard⟩ := mem_powersetCard.mp hSp
-      refine ⟨S.image (· + a), mem_filter.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr ?_, ?_⟩, ?_⟩, ?_⟩
+      refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr ?_, ?_⟩, ?_⟩
       · intro x hx
         obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
         have := mem_range.mp (hsub hy)
@@ -905,11 +778,15 @@ private theorem card_diagrams_isBubble {n a p : ℕ} (hp1 : 1 ≤ p) (hle : a + 
         have := hna x hx y hy (by omega)
         omega
       · rw [card_image_of_injOn (fun _ _ _ _ h => by omega), hcard]
-      · ext y
-        simp only [mem_image]
-        constructor
-        · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; simpa using hz
-        · intro hy; exact ⟨y + a, ⟨y, hy, rfl⟩, by omega⟩
+    · intro T hT
+      have hTsub := mem_powerset.mp (mem_filter.mp (mem_filter.mp hT).1).1
+      dsimp only
+      rw [image_image]
+      exact (image_congr fun x hx => Nat.sub_add_cancel (mem_Ico.mp (hTsub hx)).1).trans image_id
+    · intro S _
+      dsimp only
+      rw [image_image]
+      exact (image_congr fun x _ => Nat.add_sub_cancel x a).trans image_id
   rw [sum_congr rfl fun T hT => by rw [(mem_filter.mp hT).2, hB_card]]
   rw [sum_const, nsmul_eq_mul, hfiber, card_nonAdjSubsets, show p - 1 + 1 = p by omega]
   ring
@@ -1092,11 +969,6 @@ private theorem idx_apply_one (a b c : ℕ) : idx a b c 1 = b := by
 private theorem idx_apply_two (a b c : ℕ) : idx a b c 2 = c := by
   simp [idx]
 
-private theorem idx_add (a₁ b₁ c₁ a₂ b₂ c₂ : ℕ) :
-    idx a₁ b₁ c₁ + idx a₂ b₂ c₂ = idx (a₁ + a₂) (b₁ + b₂) (c₁ + c₂) := by
-  ext i
-  fin_cases i <;> simp [idx]
-
 private theorem finsupp_eq_idx (e : Fin 3 →₀ ℕ) : e = idx (e 0) (e 1) (e 2) := by
   ext i
   fin_cases i <;> simp [idx]
@@ -1121,91 +993,27 @@ private theorem mul_inv_cancel_of_constantCoeff_one (f : Q3)
 private theorem inv_one_sub_eq_subst (u : Q3) (hu : MvPowerSeries.constantCoeff u = 0) :
     (1 - u)⁻¹ = PowerSeries.subst u (PowerSeries.mk fun _ => (1 : ℚ)) := by
   have hsub : PowerSeries.HasSubst u := PowerSeries.HasSubst.of_constantCoeff_zero hu
-  have hc : MvPowerSeries.constantCoeff (1 - u) = 1 := by simp [hu]
   have hsubst1 : PowerSeries.subst u (1 : PowerSeries ℚ) = (1 : Q3) := by
     rw [← PowerSeries.coe_substAlgHom hsub, map_one]
-  have hmul : (1 - u) * PowerSeries.subst u (PowerSeries.mk fun _ => (1 : ℚ)) = 1 := by
-    have h1 : (1 - u) = PowerSeries.subst u (1 - (PowerSeries.X : PowerSeries ℚ)) := by
-      rw [PowerSeries.subst_sub hsub, hsubst1, PowerSeries.subst_X hsub]
-    rw [h1, ← PowerSeries.subst_mul hsub]
-    have hgeom : (1 - (PowerSeries.X : PowerSeries ℚ)) * (PowerSeries.mk fun _ => (1 : ℚ)) = 1 := by
-      ext n
-      cases n with
-      | zero => simp [sub_mul]
-      | succ n => simp [sub_mul]
-    rw [hgeom, hsubst1]
-  calc (1 - u)⁻¹ = (1 - u)⁻¹ * 1 := (mul_one _).symm
-    _ = (1 - u)⁻¹ * ((1 - u) * PowerSeries.subst u (PowerSeries.mk fun _ => (1 : ℚ))) := by
-        rw [hmul]
-    _ = ((1 - u)⁻¹ * (1 - u)) * PowerSeries.subst u (PowerSeries.mk fun _ => (1 : ℚ)) := by
-        ring
-    _ = PowerSeries.subst u (PowerSeries.mk fun _ => (1 : ℚ)) := by
-        rw [inv_mul_cancel_of_constantCoeff_one (1 - u) hc, one_mul]
+  have h := congrArg (PowerSeries.subst u) (PowerSeries.mk_one_mul_one_sub_eq_one ℚ)
+  rw [PowerSeries.subst_mul hsub, PowerSeries.subst_sub hsub, PowerSeries.subst_X hsub,
+    hsubst1] at h
+  exact (MvPowerSeries.inv_eq_iff_mul_eq_one (by simp [hu])).mpr h
 
 private theorem inv_one_sub_sq_eq_subst (u : Q3) (hu : MvPowerSeries.constantCoeff u = 0) :
     ((1 - u) ^ 2)⁻¹ = PowerSeries.subst u (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) := by
-  have hsub : PowerSeries.HasSubst u := PowerSeries.HasSubst.of_constantCoeff_zero hu
-  have hc : MvPowerSeries.constantCoeff ((1 - u) ^ 2) = 1 := by simp [hu]
-  have hsubst1 : PowerSeries.subst u (1 : PowerSeries ℚ) = (1 : Q3) := by
-    rw [← PowerSeries.coe_substAlgHom hsub, map_one]
-  have hmul : (1 - u) ^ 2 *
-      PowerSeries.subst u (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) = 1 := by
-    have h1 : (1 - u) ^ 2 = PowerSeries.subst u ((1 - (PowerSeries.X : PowerSeries ℚ)) ^ 2) := by
-      rw [sq, sq, PowerSeries.subst_mul hsub, PowerSeries.subst_sub hsub,
-        hsubst1, PowerSeries.subst_X hsub]
-    rw [h1, ← PowerSeries.subst_mul hsub]
-    have hgeom : (1 - (PowerSeries.X : PowerSeries ℚ)) ^ 2 *
-        (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) = 1 := by
-      have hsq : (1 - PowerSeries.X : PowerSeries ℚ) ^ 2 =
-          1 - (2 : ℚ) • PowerSeries.X + PowerSeries.X ^ 2 := by
-        rw [show (2 : ℚ) • (PowerSeries.X : PowerSeries ℚ) = (2 : PowerSeries ℚ) * PowerSeries.X by
-          simp [Algebra.smul_def, map_ofNat]]
-        ring
-      rw [hsq]
-      ext n
-      rcases n with _ | _ | n
-      · simp [add_mul, sub_mul]
-      · simp only [add_mul, sub_mul, one_mul, map_add, map_sub, smul_mul_assoc, map_smul,
-          smul_eq_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk, PowerSeries.coeff_one,
-          Nat.succ_ne_zero, ↓reduceIte]
-        have hX2 : PowerSeries.coeff 1
-            (PowerSeries.X ^ 2 * PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) = 0 := by
-          rw [sq, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_X_mul]
-        rw [hX2]; norm_num
-      · simp only [add_mul, sub_mul, one_mul, map_add, map_sub, smul_mul_assoc, map_smul,
-          smul_eq_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk, PowerSeries.coeff_one,
-          Nat.succ_ne_zero, ↓reduceIte]
-        have hX2 : PowerSeries.coeff (n + 2)
-            (PowerSeries.X ^ 2 * PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) =
-            ((n + 1 : ℕ) : ℚ) := by
-          rw [sq, mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-            PowerSeries.coeff_mk]
-        rw [hX2]
-        push_cast
-        ring
-    rw [hgeom, hsubst1]
-  calc ((1 - u) ^ 2)⁻¹ = ((1 - u) ^ 2)⁻¹ * 1 := (mul_one _).symm
-    _ = ((1 - u) ^ 2)⁻¹ * ((1 - u) ^ 2 *
-          PowerSeries.subst u (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ))) := by rw [hmul]
-    _ = (((1 - u) ^ 2)⁻¹ * (1 - u) ^ 2) *
-          PowerSeries.subst u (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) := by ring
-    _ = PowerSeries.subst u (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) := by
-        rw [inv_mul_cancel_of_constantCoeff_one ((1 - u) ^ 2) hc, one_mul]
+  have hsq : (PowerSeries.mk fun k => ((k + 1 : ℕ) : ℚ)) = PowerSeries.mk (fun _ => (1 : ℚ)) ^ 2 :=
+    .symm <| (PowerSeries.mk_one_pow_eq_mk_choose_add ℚ 1).trans <| by simp [add_comm]
+  rw [hsq, PowerSeries.subst_pow (.of_constantCoeff_zero hu), ← inv_one_sub_eq_subst u hu,
+    MvPowerSeries.inv_pow]
 
 private theorem coeff_X_pow_mul (a b c : ℕ) (e : Fin 3 →₀ ℕ) :
     MvPowerSeries.coeff e
       ((MvPowerSeries.X 0 : Q3) ^ a * (MvPowerSeries.X 1 : Q3) ^ b *
         (MvPowerSeries.X 2 : Q3) ^ c) =
       if e = idx a b c then 1 else 0 := by
-  have h : (MvPowerSeries.X 0 : Q3) ^ a * (MvPowerSeries.X 1 : Q3) ^ b *
-      (MvPowerSeries.X 2 : Q3) ^ c = MvPowerSeries.monomial (idx a b c) (1 : ℚ) := by
-    simp only [MvPowerSeries.X, MvPowerSeries.monomial_pow, one_pow,
-      MvPowerSeries.monomial_mul_monomial, mul_one]
-    have hidx : a • Finsupp.single (0 : Fin 3) 1 + b • Finsupp.single 1 1 +
-        c • Finsupp.single 2 1 = idx a b c := by
-      ext i; fin_cases i <;> simp [idx]
-    rw [hidx]
-  rw [h, MvPowerSeries.coeff_monomial]
+  simp only [MvPowerSeries.X_pow_eq, MvPowerSeries.monomial_mul_monomial, mul_one]
+  exact MvPowerSeries.coeff_monomial _ _ _
 
 /-- Simplify the first factor of `G` in Theorem 1. -/
 private theorem G_factor_eq :
@@ -1214,62 +1022,13 @@ private theorem G_factor_eq :
     ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2)⁻¹ =
       1 + 2 * y ^ 2 * (1 - s * y)⁻¹ + y ^ 4 * ((1 - s * y) ^ 2)⁻¹ := by
   intro s y
-  have h1c : MvPowerSeries.constantCoeff (1 - s * y + y ^ 2) = 1 := by simp [s, y]
-  have h2c : MvPowerSeries.constantCoeff (1 - s * y) = 1 := by simp [s, y]
-  have h3c : MvPowerSeries.constantCoeff (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) = 1 := by
-    simp [s, y]
-  have h1 : (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) * (1 - s * y + y ^ 2) = 1 - s * y := by
-    calc (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) * (1 - s * y + y ^ 2)
-        = (1 - s * y + y ^ 2) - y ^ 2 * ((1 - s * y + y ^ 2)⁻¹ * (1 - s * y + y ^ 2)) := by ring
-      _ = (1 - s * y + y ^ 2) - y ^ 2 * 1 := by
-          rw [inv_mul_cancel_of_constantCoeff_one _ h1c]
-      _ = 1 - s * y := by ring
+  have h1 := inv_mul_cancel_of_constantCoeff_one (1 - s * y + y ^ 2) (by simp [s, y])
+  have h2 := inv_mul_cancel_of_constantCoeff_one (1 - s * y) (by simp [s, y])
   have hinv : (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹ = 1 + y ^ 2 * (1 - s * y)⁻¹ := by
-    have hmul : (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) * (1 + y ^ 2 * (1 - s * y)⁻¹) = 1 := by
-      have hsub : 1 + y ^ 2 * (1 - s * y)⁻¹ = (1 - s * y + y ^ 2) * (1 - s * y)⁻¹ := by
-        calc 1 + y ^ 2 * (1 - s * y)⁻¹
-            = (1 - s * y) * (1 - s * y)⁻¹ + y ^ 2 * (1 - s * y)⁻¹ := by
-                rw [mul_inv_cancel_of_constantCoeff_one _ h2c]
-          _ = (1 - s * y + y ^ 2) * (1 - s * y)⁻¹ := by ring
-      rw [hsub, ← mul_assoc, h1, mul_inv_cancel_of_constantCoeff_one _ h2c]
-    calc (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹
-        = (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹ * 1 := (mul_one _).symm
-      _ = (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹ *
-            ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) * (1 + y ^ 2 * (1 - s * y)⁻¹)) := by rw [hmul]
-      _ = ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹ * (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)) *
-            (1 + y ^ 2 * (1 - s * y)⁻¹) := by ring
-      _ = 1 + y ^ 2 * (1 - s * y)⁻¹ := by
-          rw [inv_mul_cancel_of_constantCoeff_one _ h3c, one_mul]
-  have hsqinv : ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2)⁻¹ =
-      ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹) ^ 2 := by
-    have hc2 : MvPowerSeries.constantCoeff ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2) = 1 := by
-      simp [s, y]
-    have hmul : (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2 *
-        ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹) ^ 2 = 1 := by
-      rw [← mul_pow, mul_inv_cancel_of_constantCoeff_one _ h3c, one_pow]
-    calc ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2)⁻¹
-        = ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2)⁻¹ *
-            ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2 *
-              ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹) ^ 2) := by rw [hmul, mul_one]
-      _ = (((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2)⁻¹ *
-            (1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹) ^ 2) *
-            ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹) ^ 2 := by ring
-      _ = ((1 - y ^ 2 * (1 - s * y + y ^ 2)⁻¹)⁻¹) ^ 2 := by
-          rw [inv_mul_cancel_of_constantCoeff_one _ hc2, one_mul]
-  have hsq2 : ((1 - s * y)⁻¹) ^ 2 = ((1 - s * y) ^ 2)⁻¹ := by
-    have hc2 : MvPowerSeries.constantCoeff ((1 - s * y) ^ 2) = 1 := by simp [s, y]
-    have hmul : (1 - s * y) ^ 2 * ((1 - s * y)⁻¹) ^ 2 = 1 := by
-      rw [← mul_pow, mul_inv_cancel_of_constantCoeff_one _ h2c, one_pow]
-    calc ((1 - s * y)⁻¹) ^ 2
-        = 1 * ((1 - s * y)⁻¹) ^ 2 := (one_mul _).symm
-      _ = (((1 - s * y) ^ 2)⁻¹ * (1 - s * y) ^ 2) * ((1 - s * y)⁻¹) ^ 2 := by
-          rw [inv_mul_cancel_of_constantCoeff_one _ hc2]
-      _ = ((1 - s * y) ^ 2)⁻¹ * ((1 - s * y) ^ 2 * ((1 - s * y)⁻¹) ^ 2) := by ring
-      _ = ((1 - s * y) ^ 2)⁻¹ := by rw [hmul, mul_one]
-  rw [hsqinv, hinv]
-  calc (1 + y ^ 2 * (1 - s * y)⁻¹) ^ 2
-      = 1 + 2 * y ^ 2 * (1 - s * y)⁻¹ + y ^ 4 * ((1 - s * y)⁻¹) ^ 2 := by ring
-    _ = 1 + 2 * y ^ 2 * (1 - s * y)⁻¹ + y ^ 4 * ((1 - s * y) ^ 2)⁻¹ := by rw [hsq2]
+    rw [MvPowerSeries.inv_eq_iff_mul_eq_one (by simp [s, y])]
+    linear_combination (-(y ^ 2 * (1 - s * y)⁻¹)) * h1 + y ^ 2 * (1 - s * y + y ^ 2)⁻¹ * h2
+  rw [← MvPowerSeries.inv_pow, hinv, ← MvPowerSeries.inv_pow]
+  ring
 
 /-- Coefficients of `Q = (1 - w*s*y + w^2*y^2)⁻¹ - 1`. -/
 private theorem coeff_Q (e : Fin 3 →₀ ℕ) :
@@ -1433,42 +1192,10 @@ private theorem coeff_weighted_shift_mul (r : ℕ) (weight : ℕ → ℚ) (g : Q
 private theorem coeff_y_pow_mul (r : ℕ) (f : Q3) (e : Fin 3 →₀ ℕ) :
     MvPowerSeries.coeff e ((MvPowerSeries.X 2 : Q3) ^ r * f) =
       if r ≤ e 2 then MvPowerSeries.coeff (idx (e 0) (e 1) (e 2 - r)) f else 0 := by
-  have h : (MvPowerSeries.X 2 : Q3) ^ r = MvPowerSeries.monomial (idx 0 0 r) (1 : ℚ) := by
-    simp [MvPowerSeries.X, MvPowerSeries.monomial_pow, idx]
-  rw [h, MvPowerSeries.coeff_mul]
-  by_cases hr : r ≤ e 2
-  · rw [ite_eq_left hr]
-    let d := idx (e 0) (e 1) (e 2 - r)
-    have hsum : idx 0 0 r + d = e := by
-      ext i; fin_cases i
-      · simp [d, idx]
-      · simp [d, idx]
-      · simp [d, idx]; omega
-    rw [sum_eq_single (idx 0 0 r, d)]
-    · rw [MvPowerSeries.coeff_monomial, ite_eq_left rfl, one_mul]
-    · intro x hx hne
-      have hx1ne : x.1 ≠ idx 0 0 r := by
-        intro hx1
-        apply hne
-        have hmem := Finset.mem_antidiagonal.mp hx
-        have hx2 : x.2 = d := by
-          have : idx 0 0 r + x.2 = idx 0 0 r + d :=
-            calc idx 0 0 r + x.2 = x.1 + x.2 := by rw [hx1]
-              _ = e := hmem
-              _ = idx 0 0 r + d := hsum.symm
-          exact add_left_cancel this
-        exact Prod.ext hx1 hx2
-      rw [MvPowerSeries.coeff_monomial, ite_eq_right hx1ne, zero_mul]
-    · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-  · rw [ite_eq_right hr]
-    apply sum_eq_zero
-    intro x hx
-    have hmem := Finset.mem_antidiagonal.mp hx
-    have hne : x.1 ≠ idx 0 0 r := by
-      intro h1
-      have h2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-      simp only [Finsupp.add_apply, h1, idx_apply_two] at h2; omega
-    rw [MvPowerSeries.coeff_monomial, ite_eq_right hne, zero_mul]
+  have hsub : e - Finsupp.single 2 r = idx (e 0) (e 1) (e 2 - r) := by
+    ext i; fin_cases i <;> simp [idx]
+  simp only [MvPowerSeries.X_pow_eq, MvPowerSeries.coeff_monomial_mul, Finsupp.single_le_iff,
+    hsub, one_mul]
 
 /-- Exact coefficient of `G` in Theorem 1. -/
 private theorem coeff_G (a p m : ℕ) :
@@ -1567,28 +1294,7 @@ private theorem coeff_G (a p m : ℕ) :
       rintro ⟨hm4, hp1, hpm, _, ham, hdiv⟩
       obtain ⟨k, hk⟩ := hdiv
       exact hmain ⟨hp1, by omega, by omega, ⟨k + 2, by omega⟩⟩
-    rw [ite_eq_right h0]
-    have h1' : (if 2 ≤ m then
-        if 1 ≤ p ∧ p ≤ m - 2 ∧ m - 2 - p ≤ a ∧ a ≤ m - 2 ∧ 2 ∣ (m - 2 - a) then
-          (-1 : ℚ) ^ ((m - 2 - a) / 2) *
-            (Nat.choose (p - (m - 2 - a) / 2) ((m - 2 - a) / 2) : ℚ)
-        else 0
-      else 0) = 0 := by
-      split_ifs with ha hb
-      · exact False.elim (h1 ⟨ha, hb⟩)
-      · rfl
-      · rfl
-    have h2' : (if 4 ≤ m then
-        if 1 ≤ p ∧ p ≤ m - 4 ∧ m - 4 - p ≤ a ∧ a ≤ m - 4 ∧ 2 ∣ (m - 4 - a) then
-          ((m - 4 - p + 1 : ℕ) : ℚ) * ((-1 : ℚ) ^ ((m - 4 - a) / 2) *
-            (Nat.choose (p - (m - 4 - a) / 2) ((m - 4 - a) / 2) : ℚ))
-        else 0
-      else 0) = 0 := by
-      split_ifs with ha hb
-      · exact False.elim (h2 ⟨ha, hb⟩)
-      · rfl
-      · rfl
-    rw [h1', h2']
+    rw [ite_eq_right h0, ← ite_and, ite_eq_right h1, ← ite_and, ite_eq_right h2]
     ring
 
 /-- Sum of `D k * [s^(2k) w^p y^(2n)] G` equals `bubbleCount n p`. -/
@@ -1665,66 +1371,33 @@ private theorem sum_D_coeff_G_even (n p : ℕ) :
         rw [← sum_add_distrib, ← sum_add_distrib]
         apply sum_congr rfl; intro b _; split_ifs <;> ring
       rw [hrhs]
+      -- In each of the three terms (`c = 0, 1, 2`), reindex by `b = n - c - k`.
+      have hreindex (c : ℕ) (C : ℚ) (s : Finset ℕ) (hc : p + 2 * c ≤ 2 * n)
+          (hs : ∀ k, k ∈ s ↔ 2 * n - 2 * c - p ≤ 2 * k ∧ k ≤ n - c) :
+          ∑ k ∈ s, D k * (C * ((-1 : ℚ) ^ (n - c - k) *
+              (Nat.choose (p - (n - c - k)) (n - c - k) : ℚ))) =
+            ∑ b ∈ range (p / 2 + 1), (-1 : ℚ) ^ b * (Nat.choose (p - b) b : ℚ) *
+              (C * D (n - c - b)) := by
+        refine sum_nbij' (n - c - ·) (n - c - ·) ?_ ?_ ?_ ?_ ?_ <;>
+          simp only [hs, mem_range] <;> intro k hk
+        rotate_right
+        · rw [show n - c - (n - c - k) = k by omega]; ring
+        all_goals omega
       congr 1
       · congr 1
-        · -- Term 0: `p = 2 * n`
-          by_cases hpeq : p = 2 * n
+        · by_cases hpeq : p = 2 * n
           · simp only [ite_eq_left hpeq]
-            have hrange : p / 2 + 1 = n + 1 := by omega
-            rw [hrange]
-            apply sum_nbij (fun k => n - k)
-            · intro k hk; exact mem_range.mpr (by have := mem_range.mp hk; omega)
-            · intro k₁ hk₁ k₂ hk₂ h
-              dsimp at h
-              have := mem_range.mp hk₁; have := mem_range.mp hk₂; omega
-            · intro b hb
-              have hbn := mem_range.mp hb
-              exact ⟨n - b, mem_range.mpr (by omega), by dsimp; omega⟩
-            · intro k hk
-              have hkn := mem_range.mp hk
-              rw [show n - (n - k) = k by omega]; ring
+            simpa using hreindex 0 1 (range (n + 1)) (by omega) (by simp only [mem_range]; omega)
           · simp [hpeq]
-        · -- Term 1: `p ≤ 2 * n - 2`
-          by_cases hle : p ≤ 2 * n - 2
+        · by_cases hle : p ≤ 2 * n - 2
           · simp only [ite_eq_left hle]
             rw [← sum_filter]
-            apply sum_nbij (fun k => n - 1 - k)
-            · intro k hk
-              have h1 := (mem_filter.mp hk).2
-              exact mem_range.mpr (by omega)
-            · intro k₁ hk₁ k₂ hk₂ h
-              dsimp at h
-              have h1 := (mem_filter.mp hk₁).2
-              have h2 := (mem_filter.mp hk₂).2
-              omega
-            · intro b hb
-              have hbp := mem_range.mp hb
-              refine ⟨n - 1 - b, mem_filter.mpr ⟨mem_range.mpr (by omega), by omega, by omega⟩,
-                by dsimp; omega⟩
-            · intro k hk
-              have h1 := (mem_filter.mp hk).2
-              rw [show n - 1 - (n - 1 - k) = k by omega]; ring
+            exact hreindex 1 2 _ (by omega) (by simp only [mem_filter, mem_range]; omega)
           · simp [hle]
-      · -- Term 2: `p ≤ 2 * n - 4`
-        by_cases hle : p ≤ 2 * n - 4
+      · by_cases hle : p ≤ 2 * n - 4
         · simp only [ite_eq_left hle]
           rw [← sum_filter]
-          apply sum_nbij (fun k => n - 2 - k)
-          · intro k hk
-            have h1 := (mem_filter.mp hk).2
-            exact mem_range.mpr (by omega)
-          · intro k₁ hk₁ k₂ hk₂ h
-            dsimp at h
-            have h1 := (mem_filter.mp hk₁).2
-            have h2 := (mem_filter.mp hk₂).2
-            omega
-          · intro b hb
-            have hbp := mem_range.mp hb
-            refine ⟨n - 2 - b, mem_filter.mpr ⟨mem_range.mpr (by omega), by omega, by omega⟩,
-              by dsimp; omega⟩
-          · intro k hk
-            have h1 := (mem_filter.mp hk).2
-            rw [show n - 2 - (n - 2 - k) = k by omega]; ring
+          exact hreindex 2 _ _ (by omega) (by simp only [mem_filter, mem_range]; omega)
         · simp [hle]
     · rw [bubbleCount_eq_zero_of_gt (by omega), Nat.cast_zero]
       apply sum_eq_zero; intro k _; rw [coeff_G, ite_eq_right (by omega), mul_zero]
@@ -1803,35 +1476,14 @@ private theorem indepT_inv_of_constantCoeff_one {f : Q3} (hf : IndepT f)
 private theorem coeff_mul_X0_pow {f : Q3} (hf : IndepT f) (k a p q : ℕ) :
     MvPowerSeries.coeff (idx a p q) (f * (MvPowerSeries.X 0 : Q3) ^ k) =
       if a = k then MvPowerSeries.coeff (idx 0 p q) f else 0 := by
-  have hpow : (MvPowerSeries.X 0 : Q3) ^ k = MvPowerSeries.monomial (idx k 0 0) (1 : ℚ) := by
-    simp [MvPowerSeries.X, MvPowerSeries.monomial_pow, idx]
-  rw [hpow, MvPowerSeries.coeff_mul]
-  by_cases hak : a = k
-  · subst hak
-    have hsum : idx 0 p q + idx a 0 0 = idx a p q := by rw [idx_add]; simp
-    rw [ite_eq_left rfl, sum_eq_single (idx 0 p q, idx a 0 0)]
-    · rw [MvPowerSeries.coeff_monomial, ite_eq_left rfl, mul_one]
-    · intro x hx hne
-      have hmem := Finset.mem_antidiagonal.mp hx
-      by_cases hx2 : x.2 = idx a 0 0
-      · exfalso; apply hne
-        have : x.1 + idx a 0 0 = idx 0 p q + idx a 0 0 :=
-          calc x.1 + idx a 0 0 = x.1 + x.2 := by rw [hx2]
-            _ = idx a p q := hmem
-            _ = idx 0 p q + idx a 0 0 := hsum.symm
-        exact Prod.ext (add_right_cancel this) hx2
-      · rw [MvPowerSeries.coeff_monomial, ite_eq_right hx2, mul_zero]
-    · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-  · rw [ite_eq_right hak]
-    apply sum_eq_zero
-    intro x hx
-    have hmem := Finset.mem_antidiagonal.mp hx
-    by_cases hx2 : x.2 = idx k 0 0
-    · have hx10 : x.1 0 ≠ 0 := by
-        have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        simp only [Finsupp.add_apply, hx2, idx_apply_zero] at h0; omega
-      rw [hf x.1 hx10, zero_mul]
-    · rw [MvPowerSeries.coeff_monomial, ite_eq_right hx2, mul_zero]
+  have hsub : idx a p q - Finsupp.single 0 k = idx (a - k) p q := by
+    ext i; fin_cases i <;> simp [idx]
+  rw [MvPowerSeries.X_pow_eq, MvPowerSeries.coeff_mul_monomial, hsub, mul_one]
+  simp only [Finsupp.single_le_iff, idx_apply_zero]
+  rcases lt_trichotomy a k with h | rfl | h
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  · simp
+  · rw [ite_eq_left h.le, ite_eq_right h.ne', hf _ (by rw [idx_apply_zero]; omega)]
 
 /-- Suppose `hh : IndepT h`, `hz : IndepT z` and `hr : r ≠ 0`. With `t = X 0`, the coefficient
 at `(a,p,q)` of `h * f(z * t ^ r)` vanishes unless `r ∣ a`, in which case it equals the degree
@@ -2040,26 +1692,7 @@ private theorem coeff_G_eq_coeff_G1 (k p n : ℕ) (hkn : k ≤ n) :
         · rfl
   · rw [ite_eq_right (fun h => hmain ⟨h.1, h.2.1⟩)]
     have hz0 : ¬(1 ≤ p ∧ 2 * k + 2 * (n - k) = p) := fun h => hmain ⟨h.1, by omega⟩
-    have hz1 : (if 1 ≤ n - k then
-        if 1 ≤ p ∧ 2 * (n - k - 1) ≤ p ∧ p ≤ 2 * k + 2 * (n - k - 1) then
-          (-1 : ℚ) ^ (n - k - 1) * (Nat.choose (p - (n - k - 1)) (n - k - 1) : ℚ)
-        else 0
-      else 0) = 0 := by
-      split_ifs with ha hb
-      · exact False.elim (hmain ⟨hb.1, by omega⟩)
-      · rfl
-      · rfl
-    have hz2 : (if 2 ≤ n - k then
-        if 1 ≤ p ∧ 2 * (n - k - 2) ≤ p ∧ p ≤ 2 * k + 2 * (n - k - 2) then
-          ((2 * k + 2 * (n - k - 2) - p + 1 : ℕ) : ℚ) *
-            ((-1 : ℚ) ^ (n - k - 2) * (Nat.choose (p - (n - k - 2)) (n - k - 2) : ℚ))
-        else 0
-      else 0) = 0 := by
-      split_ifs with ha hb
-      · exact False.elim (hmain ⟨hb.1, by omega⟩)
-      · rfl
-      · rfl
-    rw [ite_eq_right hz0, hz1, hz2]
+    rw [ite_eq_right hz0, ← ite_and, ite_eq_right (by omega), ← ite_and, ite_eq_right (by omega)]
     ring
 
 /-- Exact partial-fraction identity for `G1 + 1`. -/
@@ -2076,103 +1709,46 @@ private theorem G1_add_one_eq_partial_fraction :
     let r : Q3 := w * (1 + w ^ 2 * y)⁻¹
     G1 + 1 = A2 * (1 - r * t)⁻¹ + (B2 - C2) * (1 - t)⁻¹ + C2 * ((1 - t) ^ 2)⁻¹ := by
   intro t w y D0 G1 A2 B2 C2 r
-  have hc_t : MvPowerSeries.constantCoeff (1 - t) = 1 := by simp [t]
-  have hc_t2 : MvPowerSeries.constantCoeff ((1 - t) ^ 2) = 1 := by simp [t]
-  have hc_q : MvPowerSeries.constantCoeff (1 - w * t + w ^ 2 * y) = 1 := by simp [t, w, y]
-  have hc_D : MvPowerSeries.constantCoeff D0 = 1 := by simp [D0, w, y]
-  have hc_D2 : MvPowerSeries.constantCoeff (D0 ^ 2) = 1 := by simp [D0, w, y]
-  have hc_p : MvPowerSeries.constantCoeff (1 + w ^ 2 * y) = 1 := by simp [w, y]
-  have hc_pD2 : MvPowerSeries.constantCoeff ((1 + w ^ 2 * y) * D0 ^ 2) = 1 := by simp [D0, w, y]
-  have hc_rt : MvPowerSeries.constantCoeff (1 - r * t) = 1 := by simp [r, t]
-  -- Multiply both sides by the unit `U = (1 - t)^2 * (1 - w*t + w^2*y) * (1 + w^2*y) * D0^2`.
-  let U : Q3 := (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2
-  have hc_U : MvPowerSeries.constantCoeff U = 1 := by simp [U, D0, t, w, y]
-  have hcancel : ∀ X Y : Q3, U * X = U * Y → X = Y := fun X Y h => by
-    calc X = 1 * X := (one_mul X).symm
-      _ = (U⁻¹ * U) * X := by rw [inv_mul_cancel_of_constantCoeff_one U hc_U]
-      _ = U⁻¹ * (U * X) := mul_assoc _ _ _
-      _ = U⁻¹ * (U * Y) := by rw [h]
-      _ = (U⁻¹ * U) * Y := (mul_assoc _ _ _).symm
-      _ = Y := by rw [inv_mul_cancel_of_constantCoeff_one U hc_U, one_mul]
-  apply hcancel
-  -- Helper simplifications of `U * inv`.
-  have h_t1 : (1 - t) ^ 2 * (1 - t)⁻¹ = 1 - t := by
-    calc (1 - t) ^ 2 * (1 - t)⁻¹ = (1 - t) * ((1 - t) * (1 - t)⁻¹) := by ring
-      _ = 1 - t := by rw [mul_inv_cancel_of_constantCoeff_one _ hc_t, mul_one]
-  have h_t2 : (1 - t) ^ 2 * ((1 - t) ^ 2)⁻¹ = 1 := mul_inv_cancel_of_constantCoeff_one _ hc_t2
-  have h_q : (1 - w * t + w ^ 2 * y) * (1 - w * t + w ^ 2 * y)⁻¹ = 1 :=
-    mul_inv_cancel_of_constantCoeff_one _ hc_q
-  have h_D : D0 ^ 2 * D0⁻¹ = D0 := by
-    calc D0 ^ 2 * D0⁻¹ = D0 * (D0 * D0⁻¹) := by ring
-      _ = D0 := by rw [mul_inv_cancel_of_constantCoeff_one _ hc_D, mul_one]
-  have h_D2 : D0 ^ 2 * (D0 ^ 2)⁻¹ = 1 := mul_inv_cancel_of_constantCoeff_one _ hc_D2
-  have h_pD2 : ((1 + w ^ 2 * y) * D0 ^ 2) * ((1 + w ^ 2 * y) * D0 ^ 2)⁻¹ = 1 :=
-    mul_inv_cancel_of_constantCoeff_one _ hc_pD2
-  have h_rt : (1 - w * t + w ^ 2 * y) * (1 - r * t)⁻¹ = 1 + w ^ 2 * y := by
-    have hfac : (1 + w ^ 2 * y) * (1 - r * t) = 1 - w * t + w ^ 2 * y := by
-      dsimp only [r]
-      calc (1 + w ^ 2 * y) * (1 - w * (1 + w ^ 2 * y)⁻¹ * t)
-          = (1 + w ^ 2 * y) - w * t * ((1 + w ^ 2 * y) * (1 + w ^ 2 * y)⁻¹) := by ring
-        _ = (1 + w ^ 2 * y) - w * t * 1 := by
-            rw [mul_inv_cancel_of_constantCoeff_one _ hc_p]
-        _ = 1 - w * t + w ^ 2 * y := by ring
-    rw [← hfac, mul_assoc, mul_inv_cancel_of_constantCoeff_one _ hc_rt, mul_one]
-  have hLHS : U * (G1 + 1) =
-      ((1 - t) ^ 2 + 2 * y * (1 - t) + y ^ 2) *
-        (1 - (1 - w * t + w ^ 2 * y)) * (1 + w ^ 2 * y) * D0 ^ 2 +
-      (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 := by
-    dsimp only [U, G1]
-    have h1 : (1 - t) ^ 2 * (1 + 2 * y * (1 - t)⁻¹ + y ^ 2 * ((1 - t) ^ 2)⁻¹) =
-        (1 - t) ^ 2 + 2 * y * (1 - t) + y ^ 2 := by
-      calc (1 - t) ^ 2 * (1 + 2 * y * (1 - t)⁻¹ + y ^ 2 * ((1 - t) ^ 2)⁻¹)
-          = (1 - t) ^ 2 + 2 * y * ((1 - t) ^ 2 * (1 - t)⁻¹) +
-            y ^ 2 * ((1 - t) ^ 2 * ((1 - t) ^ 2)⁻¹) := by ring
-        _ = (1 - t) ^ 2 + 2 * y * (1 - t) + y ^ 2 := by rw [h_t1, h_t2]; ring
-    have h2 : (1 - w * t + w ^ 2 * y) * ((1 - w * t + w ^ 2 * y)⁻¹ - 1) =
-        1 - (1 - w * t + w ^ 2 * y) := by
-      rw [mul_sub, h_q, mul_one]
-    calc (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 *
-          ((1 + 2 * y * (1 - t)⁻¹ + y ^ 2 * ((1 - t) ^ 2)⁻¹) *
-            ((1 - w * t + w ^ 2 * y)⁻¹ - 1) + 1)
-        = ((1 - t) ^ 2 * (1 + 2 * y * (1 - t)⁻¹ + y ^ 2 * ((1 - t) ^ 2)⁻¹)) *
-            ((1 - w * t + w ^ 2 * y) * ((1 - w * t + w ^ 2 * y)⁻¹ - 1)) *
-            (1 + w ^ 2 * y) * D0 ^ 2 +
-          (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 := by ring
-      _ = _ := by rw [h1, h2]
-  have hRHS : U * (A2 * (1 - r * t)⁻¹ + (B2 - C2) * (1 - t)⁻¹ + C2 * ((1 - t) ^ 2)⁻¹) =
-      (1 - t) ^ 2 * (1 - w) ^ 2 * (1 - w * y) ^ 2 * (1 + w ^ 2 * y) +
-      (1 - t) * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) *
-        ((2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y)))) * (w * y) -
-          (1 - w * y) * D0 * (w * y ^ 2)) +
-      (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * ((1 - w * y) * D0 * (w * y ^ 2)) := by
-    dsimp only [U, A2, B2, C2]
-    have hA : (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 *
-        ((1 - w) ^ 2 * (1 - w * y) ^ 2 * ((1 + w ^ 2 * y) * D0 ^ 2)⁻¹ * (1 - r * t)⁻¹) =
-        (1 - t) ^ 2 * (1 - w) ^ 2 * (1 - w * y) ^ 2 * (1 + w ^ 2 * y) := by
-      calc _ = (1 - t) ^ 2 * (1 - w) ^ 2 * (1 - w * y) ^ 2 *
-            (((1 + w ^ 2 * y) * D0 ^ 2) * ((1 + w ^ 2 * y) * D0 ^ 2)⁻¹) *
-            ((1 - w * t + w ^ 2 * y) * (1 - r * t)⁻¹) := by ring
-        _ = _ := by rw [h_pD2, h_rt]; ring
-    have hB : (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 *
-        (((2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y)))) * (D0 ^ 2)⁻¹ * (w * y) -
-          (1 - w * y) * D0⁻¹ * (w * y ^ 2)) * (1 - t)⁻¹) =
-        (1 - t) * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) *
-          ((2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y)))) * (w * y) -
-            (1 - w * y) * D0 * (w * y ^ 2)) := by
-      calc _ = ((1 - t) ^ 2 * (1 - t)⁻¹) * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) *
-            ((2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y)))) * (D0 ^ 2 * (D0 ^ 2)⁻¹) *
-              (w * y) - (1 - w * y) * (D0 ^ 2 * D0⁻¹) * (w * y ^ 2)) := by ring
-        _ = _ := by rw [h_t1, h_D2, h_D]; ring
-    have hC : (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * D0 ^ 2 *
-        ((1 - w * y) * D0⁻¹ * (w * y ^ 2) * ((1 - t) ^ 2)⁻¹) =
-        (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) * ((1 - w * y) * D0 * (w * y ^ 2)) := by
-      calc _ = ((1 - t) ^ 2 * ((1 - t) ^ 2)⁻¹) * (1 - w * t + w ^ 2 * y) * (1 + w ^ 2 * y) *
-            ((1 - w * y) * (D0 ^ 2 * D0⁻¹) * (w * y ^ 2)) := by ring
-        _ = _ := by rw [h_t2, h_D]; ring
-    rw [mul_add, mul_add, hA, hB, hC]
-  rw [hLHS, hRHS]
-  dsimp only [D0]
-  ring
+  have ht : (1 - t) * (1 - t)⁻¹ = 1 := mul_inv_cancel_of_constantCoeff_one _ (by simp [t])
+  have hq : (1 - w * t + w ^ 2 * y) * (1 - w * t + w ^ 2 * y)⁻¹ = 1 :=
+    mul_inv_cancel_of_constantCoeff_one _ (by simp [t, w, y])
+  have hD : D0 * D0⁻¹ = 1 := mul_inv_cancel_of_constantCoeff_one _ (by simp [D0, w, y])
+  have hp : (1 + w ^ 2 * y) * (1 + w ^ 2 * y)⁻¹ = 1 :=
+    mul_inv_cancel_of_constantCoeff_one _ (by simp [w, y])
+  have hA : A2 * (1 - r * t)⁻¹ =
+      (1 - w) ^ 2 * (1 - w * y) ^ 2 * D0⁻¹ ^ 2 * (1 - w * t + w ^ 2 * y)⁻¹ := by
+    have hrt : (1 - r * t) * ((1 + w ^ 2 * y) * D0 ^ 2) = (1 - w * t + w ^ 2 * y) * D0 ^ 2 := by
+      linear_combination (-(w * t * D0 ^ 2)) * hp
+    rw [mul_assoc, ← MvPowerSeries.mul_inv_rev, hrt, MvPowerSeries.mul_inv_rev,
+      ← MvPowerSeries.inv_pow]
+    ring
+  -- The polynomial identity left after multiplying by `(1 - t)^2 * (1 - w*t + w^2*y) * D0^2`.
+  have hpoly : D0 ^ 2 * ((1 - t + y) ^ 2 * (1 - (1 - w * t + w ^ 2 * y)) +
+        (1 - t) ^ 2 * (1 - w * t + w ^ 2 * y)) =
+      (1 - t) ^ 2 * ((1 - w) ^ 2 * (1 - w * y) ^ 2) + (1 - w * t + w ^ 2 * y) *
+        ((1 - t) * ((2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y)))) * (w * y) -
+          (1 - w * y) * (w * y ^ 2) * D0) + (1 - w * y) * (w * y ^ 2) * D0) := by
+    dsimp only [D0]
+    ring
+  have hU : IsUnit ((1 - t) ^ 2 * (1 - w * t + w ^ 2 * y) * D0 ^ 2) :=
+    (((IsUnit.of_mul_eq_one _ ht).pow 2).mul (.of_mul_eq_one _ hq)).mul
+      ((IsUnit.of_mul_eq_one _ hD).pow 2)
+  refine hU.mul_left_cancel ?_
+  rw [hA]
+  dsimp only [G1, B2, C2]
+  rw [← MvPowerSeries.inv_pow, ← MvPowerSeries.inv_pow]
+  generalize 1 - w * t + w ^ 2 * y = q at *
+  generalize 1 - t = u at *
+  generalize 2 - w * (y + 2) * (1 + y * (1 - w * (2 - w * y))) = b at *
+  -- `ht`, `hq` and `hD` say that `u⁻¹`, `q⁻¹` and `D0⁻¹` are inverse to `u`, `q` and `D0`.
+  linear_combination hpoly +
+    (D0 ^ 2 * (2 * y * u + y ^ 2 * (u * u⁻¹ + 1)) * q * (q⁻¹ - 1) - q * (D0 * D0⁻¹) *
+      (u * (b * (w * y) * (D0 * D0⁻¹) - (1 - w * y) * (w * y ^ 2) * D0) +
+        (1 - w * y) * (w * y ^ 2) * D0 * (u * u⁻¹ + 1))) * ht +
+    (D0 ^ 2 * (u + y) ^ 2 - u ^ 2 * ((1 - w) ^ 2 * (1 - w * y) ^ 2) * (D0 * D0⁻¹) ^ 2) * hq -
+    (u ^ 2 * ((1 - w) ^ 2 * (1 - w * y) ^ 2) * (D0 * D0⁻¹ + 1) +
+      q * (u * (b * (w * y) * (D0 * D0⁻¹ + 1) - (1 - w * y) * (w * y ^ 2) * D0) +
+        (1 - w * y) * (w * y ^ 2) * D0)) * hD
 
 /-! ### Part 4: Asymptotic density helpers for Theorem 6 -/
 
@@ -2211,23 +1787,10 @@ private theorem DR_eq_prod_mul (m b : ℕ) (hb : b ≤ m) :
 private theorem choose_eq_prod_div_factorial (q b : ℕ) (h2b : 2 * b ≤ q) :
     (Nat.choose (q - b) b : ℝ) =
       (∏ j ∈ range b, ((q - 2 * b + 1 + j : ℕ) : ℝ)) / (b.factorial : ℝ) := by
-  have h1 : Nat.choose (q - b) b * b.factorial = (q - b).descFactorial b := by
-    rw [mul_comm]; exact (Nat.descFactorial_eq_factorial_mul_choose (q - b) b).symm
-  have hdesc : (q - b).descFactorial b = ∏ j ∈ range b, (q - 2 * b + 1 + j) := by
-    rw [Nat.descFactorial_eq_prod_range]
-    apply prod_nbij (fun j => b - 1 - j)
-    · intro j hj; exact mem_range.mpr (by have := mem_range.mp hj; omega)
-    · intro j₁ hj₁ j₂ hj₂ h
-      dsimp at h
-      have := mem_range.mp hj₁; have := mem_range.mp hj₂; omega
-    · intro j hj
-      have := mem_range.mp hj
-      exact ⟨b - 1 - j, mem_range.mpr (by omega), by dsimp; omega⟩
-    · intro j hj
-      have := mem_range.mp hj
-      omega
-  rw [eq_div_iff (by positivity : (b.factorial : ℝ) ≠ 0)]
-  exact_mod_cast h1.trans hdesc
+  have h := Nat.ascFactorial_eq_factorial_mul_choose (q - 2 * b) b
+  rw [Nat.ascFactorial_eq_prod_range, show q - 2 * b + b = q - b by omega] at h
+  rw [eq_div_iff (by positivity : (b.factorial : ℝ) ≠ 0), mul_comm]
+  exact_mod_cast h.symm
 
 /-- Each term in the inclusion-exclusion sum satisfies `0 ≤ C(q-b, b) * DR(m-b) / DR m ≤ 1 / b!`
 whenever `q ≤ 2 * m`. -/
@@ -2248,20 +1811,7 @@ private theorem abs_choose_mul_DR_div_le (q m b : ℕ) (hqm : q ≤ 2 * m) :
     rw [hdiv, div_mul_eq_mul_div, ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib]
     have hle1 : (∏ j ∈ range b,
         ((q - 2 * b + 1 + j : ℕ) : ℝ) * (2 * ((m - b + j : ℕ) : ℝ) + 1)⁻¹) ≤ 1 := by
-      have haux : ∀ s : Finset ℕ,
-          (∀ j ∈ s, 0 ≤ ((q - 2 * b + 1 + j : ℕ) : ℝ) * (2 * ((m - b + j : ℕ) : ℝ) + 1)⁻¹ ∧
-            ((q - 2 * b + 1 + j : ℕ) : ℝ) * (2 * ((m - b + j : ℕ) : ℝ) + 1)⁻¹ ≤ 1) →
-          0 ≤ (∏ j ∈ s, ((q - 2 * b + 1 + j : ℕ) : ℝ) * (2 * ((m - b + j : ℕ) : ℝ) + 1)⁻¹) ∧
-          (∏ j ∈ s, ((q - 2 * b + 1 + j : ℕ) : ℝ) * (2 * ((m - b + j : ℕ) : ℝ) + 1)⁻¹) ≤ 1 := by
-        intro s hs
-        induction s using Finset.induction_on with
-        | empty => simp
-        | insert a s ha ih =>
-          rw [Finset.prod_insert ha]
-          have h1 := hs a (mem_insert_self a s)
-          have h2 := ih fun j hj => hs j (mem_insert_of_mem hj)
-          exact ⟨by nlinarith, by nlinarith⟩
-      refine (haux (range b) fun j _ => ⟨by positivity, ?_⟩).2
+      refine Finset.prod_le_one₀ (fun j _ => by positivity) fun j _ => ?_
       rw [← div_eq_mul_inv, div_le_one (by positivity)]
       have hnat : q - 2 * b + 1 + j ≤ 2 * (m - b + j) + 1 := by omega
       exact_mod_cast hnat
@@ -2280,54 +1830,7 @@ private theorem tendsto_alt_choose_DR_ratio (q m : ℕ → ℕ) (c : ℝ) (hc0 :
       (fun n => ∑ b ∈ range (q n / 2 + 1),
         (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))
       Filter.atTop (nhds (Real.exp (-c))) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  -- Step 1: Partial sums of `(-c)^b / b!` converge to `exp (-c)`.
-  have hexp_sum : Filter.Tendsto
-      (fun M => ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ))
-      Filter.atTop (nhds (Real.exp (-c))) := by
-    have h := (NormedSpace.expSeries_div_hasSum_exp (-c)).tendsto_sum_nat
-    simpa [Real.exp_eq_exp_ℝ] using h
-  -- Step 2: Tail `∑' k, 1 / (k + M)!` tends to 0 as `M → ∞`.
-  have hsum1 : Summable (fun b : ℕ => (1 : ℝ) / (b.factorial : ℝ)) := by
-    simpa using Real.summable_pow_div_factorial (1 : ℝ)
-  have htail1 : Filter.Tendsto
-      (fun M => ∑' k : ℕ, (1 : ℝ) / ((k + M).factorial : ℝ))
-      Filter.atTop (nhds 0) := by
-    have h1 := hsum1.hasSum.tendsto_sum_nat
-    have heq : (fun M => ∑' k : ℕ, (1 : ℝ) / ((k + M).factorial : ℝ)) =
-        fun M => (∑' b : ℕ, (1 : ℝ) / (b.factorial : ℝ)) -
-          ∑ b ∈ range M, (1 : ℝ) / (b.factorial : ℝ) := by
-      funext M
-      have hsplit := hsum1.sum_add_tsum_nat_add M
-      linarith
-    rw [heq]
-    have h0 := (tendsto_const_nhds (x := ∑' b : ℕ, (1 : ℝ) / (b.factorial : ℝ))).sub h1
-    rw [sub_self] at h0
-    exact h0
-  -- Pick `M` so both the exponential truncation error and the `1 / b!` tail are `< ε / 3`.
-  have hM_ev : ∀ᶠ M in Filter.atTop,
-      |∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c)| < ε / 3 ∧
-      (∑' k : ℕ, (1 : ℝ) / ((k + M).factorial : ℝ)) < ε / 3 := by
-    have h1 : ∀ᶠ M in Filter.atTop,
-        |∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c)| < ε / 3 := by
-      have := (Metric.tendsto_atTop.mp hexp_sum) (ε / 3) (by linarith)
-      obtain ⟨N, hN⟩ := this
-      exact Filter.eventually_atTop.mpr ⟨N, fun M hM => by
-        simpa [Real.dist_eq] using hN M hM⟩
-    have h2 : ∀ᶠ M in Filter.atTop,
-        (∑' k : ℕ, (1 : ℝ) / ((k + M).factorial : ℝ)) < ε / 3 := by
-      have := (Metric.tendsto_atTop.mp htail1) (ε / 3) (by linarith)
-      obtain ⟨N, hN⟩ := this
-      exact Filter.eventually_atTop.mpr ⟨N, fun M hM => by
-        have hpos : 0 ≤ ∑' k : ℕ, (1 : ℝ) / ((k + M).factorial : ℝ) :=
-          tsum_nonneg fun k => by positivity
-        have hd := hN M hM
-        rw [Real.dist_eq, sub_zero, abs_of_nonneg hpos] at hd
-        exact hd⟩
-    exact h1.and h2
-  obtain ⟨M, hM1, hM2⟩ := hM_ev.exists
-  -- Step 3: `q n → ∞` since `m n → ∞` and `q n / (2 * m n) → c > 0`.
+  -- Step 1: `q n → ∞` since `m n → ∞` and `q n / (2 * m n) → c > 0`.
   have hq_top : Filter.Tendsto (fun n => (q n : ℝ)) Filter.atTop Filter.atTop := by
     have h2m : Filter.Tendsto (fun n => 2 * (m n : ℝ)) Filter.atTop Filter.atTop :=
       hm.const_mul_atTop (by norm_num)
@@ -2336,7 +1839,7 @@ private theorem tendsto_alt_choose_DR_ratio (q m : ℕ → ℕ) (c : ℝ) (hc0 :
     filter_upwards [hm.eventually_gt_atTop 0] with n hn
     have hne : (2 * (m n : ℝ)) ≠ 0 := by linarith
     field_simp [hne]
-  -- Step 4: For each fixed `b < M`, term `b` converges to `(-c)^b / b!`.
+  -- Step 2: For each fixed `b`, term `b` converges to `(-c)^b / b!`.
   have hterm_tendsto : ∀ b : ℕ,
       Filter.Tendsto
         (fun n => (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))
@@ -2392,17 +1895,7 @@ private theorem tendsto_alt_choose_DR_ratio (q m : ℕ → ℕ) (c : ℝ) (hc0 :
         (fun n => ∏ j ∈ range b,
           (((q n - 2 * b + 1 + j : ℕ) : ℝ) / (2 * ((m n - b + j : ℕ) : ℝ) + 1)))
         Filter.atTop (nhds (c ^ b)) := by
-      have hprod_aux : ∀ s : Finset ℕ, Filter.Tendsto
-          (fun n => ∏ j ∈ s,
-            (((q n - 2 * b + 1 + j : ℕ) : ℝ) / (2 * ((m n - b + j : ℕ) : ℝ) + 1)))
-          Filter.atTop (nhds (∏ _j ∈ s, c)) := by
-        intro s
-        induction s using Finset.induction_on with
-        | empty => simp
-        | insert a s ha ih =>
-          simp only [Finset.prod_insert ha]
-          exact (hfactor a).mul ih
-      simpa [Finset.prod_const, Finset.card_range] using hprod_aux (range b)
+      simpa using tendsto_finsetProd (range b) fun j _ => hfactor j
     have hscaled : Filter.Tendsto
         (fun n => (-1 : ℝ) ^ b *
           ((∏ j ∈ range b,
@@ -2424,113 +1917,21 @@ private theorem tendsto_alt_choose_DR_ratio (q m : ℕ → ℕ) (c : ℝ) (hc0 :
       Finset.prod_ne_zero_iff.mpr fun j _ => by positivity
     rw [Finset.prod_div_distrib]
     field_simp [hDRpos, hprod_pos]
-  -- Finite sum over `b ∈ range M` converges to `∑ b ∈ range M, (-c)^b / b!`.
-  have hfin_sum : Filter.Tendsto
-      (fun n => ∑ b ∈ range M,
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))
-      Filter.atTop (nhds (∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ))) := by
-    have hsum_aux : ∀ s : Finset ℕ, Filter.Tendsto
-        (fun n => ∑ b ∈ s,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))
-        Filter.atTop (nhds (∑ b ∈ s, (-c) ^ b / (b.factorial : ℝ))) := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simp
-      | insert a s ha ih =>
-        simp only [Finset.sum_insert ha]
-        exact (hterm_tendsto a).add ih
-    exact hsum_aux (range M)
-  have hfin_ev : ∀ᶠ n in Filter.atTop,
-      |∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-        ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ)| < ε / 3 := by
-    have := (Metric.tendsto_atTop.mp hfin_sum) (ε / 3) (by linarith)
-    obtain ⟨N, hN⟩ := this
-    exact Filter.eventually_atTop.mpr ⟨N, fun n hn => by
-      simpa [Real.dist_eq] using hN n hn⟩
-  have hcomb : ∀ᶠ n in Filter.atTop,
-      q n ≤ 2 * m n ∧ 2 * M ≤ q n ∧
-      |∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-        ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ)| < ε / 3 := by
-    filter_upwards [hqm, hq_top.eventually_ge_atTop (2 * M : ℝ), hfin_ev] with n h1 h2 h3
-    exact ⟨h1, by exact_mod_cast h2, h3⟩
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hcomb
-  refine ⟨N, fun n hn => ?_⟩
-  obtain ⟨hqmn, h2M, hfin⟩ := hN n hn
-  rw [Real.dist_eq]
-  have hMle : M ≤ q n / 2 + 1 := by omega
-  have hsplit : ∑ b ∈ range (q n / 2 + 1),
+  -- Step 3: Terms with `b > q n / 2` vanish and term `b` is at most `1 / b!` in absolute value,
+  -- so the limit can be taken term by term.
+  have htsum (n : ℕ) : ∑ b ∈ range (q n / 2 + 1),
         (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) =
-      (∑ b ∈ range M,
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))) +
-      (∑ b ∈ Ico M (q n / 2 + 1),
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))) := by
-    rw [Finset.sum_range_add_sum_Ico _ hMle]
-  rw [hsplit]
-  have htail_bound :
-      |∑ b ∈ Ico M (q n / 2 + 1),
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))| < ε / 3 := by
-    calc |∑ b ∈ Ico M (q n / 2 + 1),
-            (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))|
-        ≤ ∑ b ∈ Ico M (q n / 2 + 1),
-            |(-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ b ∈ Ico M (q n / 2 + 1), (1 : ℝ) / (b.factorial : ℝ) :=
-          Finset.sum_le_sum fun b _ => abs_choose_mul_DR_div_le (q n) (m n) b hqmn
-      _ = ∑ k ∈ range (q n / 2 + 1 - M), (1 : ℝ) / ((k + M).factorial : ℝ) := by
-          apply Finset.sum_nbij (fun b => b - M)
-          · intro b hb; exact mem_range.mpr (by have := mem_Ico.mp hb; omega)
-          · intro b₁ hb₁ b₂ hb₂ h
-            dsimp at h
-            have := mem_Ico.mp hb₁; have := mem_Ico.mp hb₂; omega
-          · intro k hk
-            have := mem_range.mp hk
-            exact ⟨k + M, mem_Ico.mpr ⟨by omega, by omega⟩, by dsimp; omega⟩
-          · intro b hb; have := mem_Ico.mp hb; rw [Nat.sub_add_cancel this.1]
-      _ ≤ ∑' k, (1 : ℝ) / ((k + M).factorial : ℝ) := by
-          have hsum_shift : Summable (fun k : ℕ => (1 : ℝ) / ((k + M).factorial : ℝ)) :=
-            (summable_nat_add_iff M).mpr hsum1
-          exact hsum_shift.sum_le_tsum _ (fun k _ => by positivity)
-      _ < ε / 3 := hM2
-  have htri :
-      |((∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))) +
-        (∑ b ∈ Ico M (q n / 2 + 1),
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))) -
-        Real.exp (-c)| ≤
-      |∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-        ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ)| +
-      |∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c)| +
-      |∑ b ∈ Ico M (q n / 2 + 1),
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))| := by
-    have hre :
-        ((∑ b ∈ range M,
-            (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))) +
-          (∑ b ∈ Ico M (q n / 2 + 1),
-            (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)))) -
-          Real.exp (-c) =
-        ((∑ b ∈ range M,
-            (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-          ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ)) +
-         (∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c))) +
-        (∑ b ∈ Ico M (q n / 2 + 1),
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))) := by ring
-    rw [hre]
-    linarith [abs_add_le
-      ((∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-        ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ)) +
-       (∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c)))
-      (∑ b ∈ Ico M (q n / 2 + 1),
-        (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n))),
-      abs_add_le
-        (∑ b ∈ range M,
-          (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) -
-          ∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ))
-        (∑ b ∈ range M, (-c) ^ b / (b.factorial : ℝ) - Real.exp (-c))]
-  linarith
+      ∑' b : ℕ, (-1 : ℝ) ^ b * (Nat.choose (q n - b) b : ℝ) * (DR (m n - b) / DR (m n)) := by
+    refine (tsum_eq_sum fun b hb => ?_).symm
+    rw [mem_range] at hb
+    rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero, zero_mul]
+  have hexp : ∑' b : ℕ, (-c) ^ b / (b.factorial : ℝ) = Real.exp (-c) := by
+    rw [Real.exp_eq_exp_ℝ, (NormedSpace.expSeries_div_hasSum_exp (-c)).tsum_eq]
+  have hsum1 : Summable (fun b : ℕ => (1 : ℝ) / (b.factorial : ℝ)) := by
+    simpa using Real.summable_pow_div_factorial (1 : ℝ)
+  simp_rw [htsum, ← hexp]
+  exact tendsto_tsum_of_dominated_convergence hsum1 hterm_tendsto
+    (hqm.mono fun n hn b => abs_choose_mul_DR_div_le (q n) (m n) b hn)
 
 end LinearChordBubblesComplete
 
