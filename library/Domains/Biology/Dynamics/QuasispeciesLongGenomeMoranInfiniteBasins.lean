@@ -107,21 +107,46 @@ private theorem conv_succ (f : ℕ → ℝ) (a : ℝ) (y : ℕ → ℝ) (k : ℕ
   simp only [pw, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one]
   ring
 
-private theorem conv_smul (f : ℕ → ℝ) (a c : ℝ) (y : ℕ → ℝ) (k : ℕ) :
-    conv f a (fun i => c * y i) k = c * conv f a y k := by
-  simp only [conv, Finset.mul_sum]
+private theorem conv_div (f : ℕ → ℝ) (a c : ℝ) (y : ℕ → ℝ) (k : ℕ) :
+    conv f a (fun i => y i / c) k = conv f a y k / c := by
+  simp only [conv, Finset.sum_div]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private theorem conv_nonneg {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
-    {y : ℕ → ℝ} (hy : ∀ k, 0 ≤ y k) (k : ℕ) : 0 ≤ conv f a y k :=
+-- For `a ≥ 0`, `f > 0` and `y ≥ 0`, every partial convolution sum is nonnegative.
+private theorem gain_nonneg {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    {y : ℕ → ℝ} (hy : ∀ k, 0 ≤ y k) (k m : ℕ) :
+    0 ≤ ∑ i ∈ Finset.range k, y i * f i * pw a (m - i) :=
   Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (hy i) (hf0 i).le) (pw_nonneg ha _)
 
-private theorem le_conv {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
-    {y : ℕ → ℝ} (hy : ∀ k, 0 ≤ y k) {i k : ℕ} (hik : i ≤ k) :
-    y i * f i * pw a (k - i) ≤ conv f a y k :=
-  Finset.single_le_sum (f := fun i => y i * f i * pw a (k - i))
+-- For `a ≥ 0`, `f > 0` and `y ≥ 0`, each term with `i < k` is at most the partial convolution
+-- sum over `i < k`.
+private theorem le_gain {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    {y : ℕ → ℝ} (hy : ∀ k, 0 ≤ y k) {i k : ℕ} (hik : i < k) (m : ℕ) :
+    y i * f i * pw a (m - i) ≤ ∑ i ∈ Finset.range k, y i * f i * pw a (m - i) :=
+  Finset.single_le_sum (f := fun i => y i * f i * pw a (m - i))
     (fun j _ => mul_nonneg (mul_nonneg (hy j) (hf0 j).le) (pw_nonneg ha _))
-    (Finset.mem_range.2 (Nat.lt_succ_of_le hik))
+    (Finset.mem_range.2 hik)
+
+-- If `yᵢ = 0` for all `i < k`, the partial convolution sum over `i < k` is zero.
+private theorem gain_eq_zero {f : ℕ → ℝ} {a : ℝ} {y : ℕ → ℝ} {k : ℕ} (hy : ∀ i < k, y i = 0)
+    (m : ℕ) : ∑ i ∈ Finset.range k, y i * f i * pw a (m - i) = 0 :=
+  Finset.sum_eq_zero fun i hi => by rw [hy i (Finset.mem_range.1 hi), zero_mul, zero_mul]
+
+-- If `xᵢ(n) → wᵢ` for all `i < k`, the partial convolution sums over `i < k` converge.
+private theorem tendsto_gain {f : ℕ → ℝ} {a : ℝ} {x : ℕ → ℕ → ℝ} {w : ℕ → ℝ} {k : ℕ}
+    (hx : ∀ i < k, Tendsto (fun n => x n i) atTop (𝓝 (w i))) (m : ℕ) :
+    Tendsto (fun n => ∑ i ∈ Finset.range k, x n i * f i * pw a (m - i)) atTop
+      (𝓝 (∑ i ∈ Finset.range k, w i * f i * pw a (m - i))) :=
+  tendsto_finsetSum _ fun i hi => ((hx i (Finset.mem_range.1 hi)).mul_const _).mul_const _
+
+-- For `a ≥ 0` and `∑ⱼ yⱼ f(j)` absolutely convergent, the sum of the convolution over the
+-- indices `≥ K` in terms of its first `K` entries, those of `y f`, and the tail of `y f`.
+private theorem tsum_conv_tail {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) {y : ℕ → ℝ}
+    (hs : Summable fun j => ‖y j * f j‖) (K : ℕ) : ∑' j, conv f a y (j + K) =
+      ∑ i ∈ Finset.range K, y i * f i - ∑ k ∈ Finset.range K, conv f a y k +
+        ∑' j, y (j + K) * f (j + K) := by
+  have h := hasSum_conv ha hs
+  linarith [h.tsum_eq, h.summable.sum_add_tsum_nat_add K, hs.of_norm.sum_add_tsum_nat_add K]
 
 -- `∑_{k < K} ∑_{i ≤ k} yᵢ f(i) pₖ₋ᵢ ≤ ∑_{i < K} yᵢ f(i)` for `y ≥ 0`.
 private theorem sum_conv_le {f : ℕ → ℝ} {a : ℝ} (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
@@ -167,38 +192,22 @@ private theorem mean_pos {f : ℕ → ℝ} (hf0 : ∀ k, 0 < f k) {B : ℝ} (hB 
 private theorem mean_eq_of_field {f : ℕ → ℝ} {a : ℝ} {y : ℕ → ℝ} {i : ℕ}
     (hzero : ∀ k < i, y k = 0) (hi : 0 < y i)
     (hfield : infiniteField f a y i = 0) : ∑' j, y j * f j = f i * Real.exp (-a) := by
-  have h : ∑ j ∈ Finset.range (i + 1), y j * f j *
-      (Real.exp (-a) * a ^ (i - j) / (i - j).factorial) = y i * (f i * Real.exp (-a)) := by
-    rw [Finset.sum_range_succ, Finset.sum_eq_zero fun j hj => by
-      rw [hzero j (Finset.mem_range.1 hj)]; ring]
-    simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one]
-    ring
-  have h2 := sub_eq_zero.1 hfield
-  rw [h] at h2
-  exact (mul_left_cancel₀ hi.ne' h2).symm
+  have h : conv f a y i = y i * ∑' j, y j * f j := sub_eq_zero.1 hfield
+  rw [conv_succ, gain_eq_zero hzero, add_zero, mul_comm] at h
+  exact (mul_left_cancel₀ hi.ne' h).symm
 
--- The last maximizer of `f` on `[k, K]`.
-private theorem exists_last_max (f : ℕ → ℝ) {k K : ℕ} (hkK : k ≤ K) :
-    ∃ b, k ≤ b ∧ b ≤ K ∧ (∀ j, k ≤ j → j ≤ K → f j ≤ f b) ∧
-      ∀ j, b < j → j ≤ K → f j < f b := by
-  classical
-  obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image (Finset.Icc k K) f
+-- If `f j < f k` for all `j > K`, where `k ≤ K`, then `f` has a strict record `b` from the right
+-- with `k ≤ b ≤ K` and `f k ≤ f b`: the last maximizer of `f` on `[k, K]`.
+private theorem exists_record_ge (f : ℕ → ℝ) {k K : ℕ} (hkK : k ≤ K)
+    (hK : ∀ j, K < j → f j < f k) : ∃ b, k ≤ b ∧ b ≤ K ∧ f k ≤ f b ∧ ∀ j, b < j → f j < f b := by
+  obtain ⟨b, hb, hmax⟩ := Finset.exists_max_image (Finset.Icc k K) (fun j => toLex (f j, j))
     ⟨k, Finset.mem_Icc.2 ⟨le_rfl, hkK⟩⟩
-  set S := (Finset.Icc k K).filter (fun j => f j = f m) with hS
-  have hSne : S.Nonempty := ⟨m, Finset.mem_filter.2 ⟨hm, rfl⟩⟩
-  have hb' := Finset.mem_filter.1 (Finset.max'_mem S hSne)
-  have hb : (k ≤ S.max' hSne ∧ S.max' hSne ≤ K) ∧ f (S.max' hSne) = f m :=
-    ⟨Finset.mem_Icc.1 hb'.1, hb'.2⟩
-  refine ⟨S.max' hSne, hb.1.1, hb.1.2, fun j hj1 hj2 => ?_, fun j hj1 hj2 => ?_⟩
-  · rw [hb.2]
-    exact hmax j (Finset.mem_Icc.2 ⟨hj1, hj2⟩)
-  · have hle : f j ≤ f (S.max' hSne) := by
-      rw [hb.2]
-      exact hmax j (Finset.mem_Icc.2 ⟨by omega, hj2⟩)
-    refine lt_of_le_of_ne hle fun heq => ?_
-    have hjS : j ∈ S :=
-      Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨by omega, hj2⟩, heq.trans hb.2⟩
-    exact absurd (Finset.le_max' S j hjS) (not_le.2 hj1)
+  simp only [Finset.mem_Icc, Prod.Lex.toLex_le_toLex] at hb hmax
+  have hkb : f k ≤ f b := (hmax k ⟨le_rfl, hkK⟩).elim le_of_lt fun h => h.1.le
+  refine ⟨b, hb.1, hb.2, hkb, fun j hj => ?_⟩
+  rcases le_or_gt j K with hjK | hjK
+  · exact (hmax j ⟨hb.1.trans hj.le, hjK⟩).resolve_right fun h => absurd h.2 (not_le.2 hj)
+  · exact (hK j hjK).trans_le hkb
 
 /-! ### Linear recursive inequalities -/
 
@@ -213,20 +222,12 @@ private theorem eventually_le_of_rec {x β : ℕ → ℝ} {q B : ℝ} (hq0 : 0 �
   have hL' : (1 - q) * L = B + δ * (1 - q) / 2 := by
     rw [hL]
     field_simp
-  have hstep : ∀ m, x (N + m) - L ≤ q ^ m * |x N - L| := by
-    intro m
-    induction m with
-    | zero => simpa using le_abs_self (x N - L)
-    | succ m ih =>
-      have h1 := hx (N + m)
-      have h2 := hN (N + m) (by omega)
-      have h3 : x (N + m + 1) - L ≤ q * (x (N + m) - L) := by linarith
-      calc x (N + (m + 1)) - L = x (N + m + 1) - L := rfl
-        _ ≤ q * (x (N + m) - L) := h3
-        _ ≤ q * (q ^ m * |x N - L|) := mul_le_mul_of_nonneg_left ih hq0
-        _ = q ^ (m + 1) * |x N - L| := by ring
-  have hlim : Tendsto (fun m => q ^ m * |x N - L|) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const |x N - L|
+  have hstep : ∀ m, x (N + m) - L ≤ q ^ m * (x N - L) := fun m =>
+    le_geom (u := fun m => x (N + m) - L) hq0 m fun k _ => by
+      have h1 : x (N + (k + 1)) ≤ q * x (N + k) + β (N + k) := hx (N + k)
+      linarith [hN (N + k) (by omega)]
+  have hlim : Tendsto (fun m => q ^ m * (x N - L)) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const (x N - L)
   obtain ⟨M, hM⟩ := eventually_atTop.1 (hlim.eventually (ge_mem_nhds (half_pos hδ)))
   refine eventually_atTop.2 ⟨N + M, fun n hn => ?_⟩
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
@@ -333,7 +334,7 @@ private theorem moran_prob (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k) {B : ℝ} (hB :
     have hm := mean_pos hf0 hB ih.1 ih.2
     refine ⟨fun k => ?_, ?_⟩
     · rw [hy n k]
-      exact div_nonneg (conv_nonneg ha hf0 ih.1 k) hm.le
+      exact div_nonneg (gain_nonneg ha hf0 ih.1 _ k) hm.le
     · have h := (hasSum_conv ha (summable_norm_mul ih.2.summable ih.1 hB)).div_const
         (∑' i, y n i * f i)
       rw [div_self hm.ne'] at h
@@ -348,26 +349,18 @@ private theorem moran_zero {i0 : ℕ} (hyz : ∀ k < i0, y 0 k = 0)
   | zero => exact hyz
   | succ n ih =>
     intro k hk
-    rw [hy n k, conv, Finset.sum_eq_zero fun i hi => by
-      rw [ih i (lt_of_le_of_lt (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) hk)]; ring,
-      zero_div]
+    rw [hy n k, conv, gain_eq_zero fun i hi => ih i (by omega), zero_div]
 
 private theorem moran_pos (ha : 0 < a) (hf0 : ∀ k, 0 < f k) {B : ℝ} (hB : ∀ k, |f k| ≤ B)
     (hP : ∀ n, (∀ k, 0 ≤ y n k) ∧ HasSum (y n) 1) {i0 : ℕ} (hyi : 0 < y 0 i0)
     (hy : ∀ n k, y (n + 1) k = conv f a (y n) k / ∑' i, y n i * f i) :
     ∀ n k, i0 ≤ k → 0 < y (n + 1) k := by
-  have hi0 : ∀ n, 0 < y n i0 := by
-    intro n
-    induction n with
-    | zero => exact hyi
-    | succ n ih =>
-      rw [hy n i0]
-      exact div_pos (lt_of_lt_of_le (mul_pos (mul_pos ih (hf0 i0)) (pw_pos ha _))
-        (le_conv ha.le hf0 (hP n).1 le_rfl)) (mean_pos hf0 hB (hP n).1 (hP n).2)
-  intro n k hk
-  rw [hy n k]
-  exact div_pos (lt_of_lt_of_le (mul_pos (mul_pos (hi0 n) (hf0 i0)) (pw_pos ha _))
-    (le_conv ha.le hf0 (hP n).1 hk)) (mean_pos hf0 hB (hP n).1 (hP n).2)
+  have hstep : ∀ n k, i0 ≤ k → 0 < y n i0 → 0 < y (n + 1) k := fun n k hk h => by
+    rw [hy n k]
+    exact div_pos (lt_of_lt_of_le (mul_pos (mul_pos h (hf0 i0)) (pw_pos ha _))
+      (le_gain ha.le hf0 (hP n).1 (Nat.lt_succ_of_le hk) k)) (mean_pos hf0 hB (hP n).1 (hP n).2)
+  have hi0 : ∀ n, 0 < y n i0 := fun n => Nat.rec hyi (fun n ih => hstep n i0 le_rfl ih) n
+  exact fun n k hk => hstep n k hk (hi0 n)
 
 /-! ### Convergence inside a basin -/
 
@@ -389,54 +382,39 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
   have hlpos : 0 < l := by linarith
   have hmean : ∑' j, ρ j * f j = l := mean_eq_of_field hρz hρb (hρf b)
   -- the normalized stationary vector `w = ρ / ρ_b`
-  obtain ⟨w, hw⟩ : ∃ w : ℕ → ℝ, ∀ k, w k = (ρ b)⁻¹ * ρ k := ⟨_, fun _ => rfl⟩
-  have hw0 : ∀ k, 0 ≤ w k := fun k => by rw [hw]; exact mul_nonneg (inv_nonneg.2 hρb.le) (hρ0 k)
-  have hwz : ∀ k < b, w k = 0 := fun k hk => by rw [hw, hρz k hk, mul_zero]
-  have hwb : w b = 1 := by rw [hw, inv_mul_cancel₀ hρb.ne']
-  have hwfun : w = fun k => (ρ b)⁻¹ * ρ k := funext hw
+  obtain ⟨w, hw⟩ : ∃ w : ℕ → ℝ, w = fun k => ρ k / ρ b := ⟨_, rfl⟩
+  have hw0 : ∀ k, 0 ≤ w k := fun k => by rw [hw]; exact div_nonneg (hρ0 k) hρb.le
+  have hwz : ∀ k < b, w k = 0 := fun k hk => by simp only [hw, hρz k hk, zero_div]
+  have hwb : w b = 1 := by rw [hw]; exact div_self hρb.ne'
   have hwsum : HasSum w (ρ b)⁻¹ := by
-    rw [hwfun]
-    simpa using hρ1.mul_left (ρ b)⁻¹
-  have hwconv : ∀ k, conv f a w k = l * w k := by
-    intro k
-    have h : conv f a ρ k = ρ k * l := by
-      have h1 := sub_eq_zero.1 (hρf k)
-      rw [hmean] at h1
-      exact h1
-    rw [hwfun, conv_smul, h]
-    dsimp only
+    rw [hw, ← one_div]
+    exact hρ1.div_const (ρ b)
+  have hwconv : ∀ k, conv f a w k = l * w k := fun k => by
+    have h : conv f a ρ k = ρ k * ∑' j, ρ j * f j := sub_eq_zero.1 (hρf k)
+    rw [hw, conv_div, h, hmean]
     ring
   have hyb : ∀ n, 0 < y (n + 1) b := fun n => hPos n b hi0b
   -- the ratios `R n k = yₖ(n+1) / y_b(n+1)`
-  obtain ⟨R, hR⟩ : ∃ R : ℕ → ℕ → ℝ, ∀ n k, R n k = y (n + 1) k / y (n + 1) b :=
-    ⟨_, fun _ _ => rfl⟩
+  obtain ⟨R, hR⟩ : ∃ R : ℕ → ℕ → ℝ, ∀ n, R n = fun k => y (n + 1) k / y (n + 1) b :=
+    ⟨_, fun _ => rfl⟩
   have hR0 : ∀ n k, 0 ≤ R n k := fun n k => by
     rw [hR]; exact div_nonneg ((hP (n + 1)).1 k) (hyb n).le
   have hRb : ∀ n, R n b = 1 := fun n => by rw [hR]; exact div_self (hyb n).ne'
   have hRsum : ∀ n, HasSum (R n) (1 / y (n + 1) b) := fun n => by
-    have h := (hP (n + 1)).2.div_const (y (n + 1) b)
-    convert h using 1
-    exact funext fun k => hR n k
+    rw [hR]
+    exact (hP (n + 1)).2.div_const (y (n + 1) b)
   have hRs : ∀ n, Summable fun j => ‖R n j * f j‖ := fun n =>
     summable_norm_mul (hRsum n).summable (hR0 n) hB
   have hRrec : ∀ n k, R (n + 1) k = conv f a (R n) k / conv f a (R n) b := by
     intro n k
     have hm := mean_pos hf0 hB (hP (n + 1)).1 (hP (n + 1)).2
-    have hc : ∀ j, conv f a (y (n + 1)) j = y (n + 1) b * conv f a (R n) j := by
-      intro j
-      rw [← conv_smul]
-      congr 1
-      funext i
-      rw [hR]
-      field_simp [(hyb n).ne']
-    rw [hR, hy (n + 1) k, hy (n + 1) b, div_div_div_cancel_right₀ hm.ne', hc, hc,
-      mul_div_mul_left _ _ (hyb n).ne']
+    rw [hR n, conv_div, conv_div, div_div_div_cancel_right₀ (hyb n).ne', hR]
+    simp only [hy (n + 1), div_div_div_cancel_right₀ hm.ne']
   obtain ⟨E, hE⟩ : ∃ E : ℕ → ℝ, ∀ n, E n = ∑ i ∈ Finset.range b, R n i * f i * pw a (b - i) :=
     ⟨_, fun _ => rfl⟩
   have hE0 : ∀ n, 0 ≤ E n := fun n => by
     rw [hE]
-    exact Finset.sum_nonneg fun i _ =>
-      mul_nonneg (mul_nonneg (hR0 n i) (hf0 i).le) (pw_nonneg ha.le _)
+    exact gain_nonneg ha.le hf0 (hR0 n) b b
   have hD : ∀ n, conv f a (R n) b = l + E n := fun n => by
     rw [conv_succ, hRb, hE, mul_one]
   -- coordinatewise convergence of the ratios
@@ -445,33 +423,20 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     induction k using Nat.strong_induction_on with
     | _ k ih =>
       have hΓ : Tendsto (fun n => ∑ i ∈ Finset.range k, R n i * f i * pw a (k - i)) atTop
-          (𝓝 (∑ i ∈ Finset.range k, w i * f i * pw a (k - i))) :=
-        tendsto_finsetSum _ fun i hi =>
-          ((ih i (Finset.mem_range.1 hi)).mul_const _).mul_const _
+          (𝓝 (∑ i ∈ Finset.range k, w i * f i * pw a (k - i))) := tendsto_gain ih k
       rcases lt_trichotomy k b with hkb | rfl | hkb
       · rw [hwz k hkb]
         by_cases hk0 : k < i0
-        · have : (fun n => R n k) = fun _ => 0 :=
-            funext fun n => by rw [hR, hZ (n + 1) k hk0, zero_div]
-          rw [this]
-          exact tendsto_const_nhds
+        · exact tendsto_const_nhds.congr fun n => by simp only [hR, hZ (n + 1) k hk0, zero_div]
         · push Not at hk0
-          have hΓ0 : ∑ i ∈ Finset.range k, w i * f i * pw a (k - i) = 0 :=
-            Finset.sum_eq_zero fun i hi => by
-              rw [hwz i (lt_trans (Finset.mem_range.1 hi) hkb)]; ring
-          rw [hΓ0] at hΓ
+          rw [gain_eq_zero fun i hi => hwz i (hi.trans hkb)] at hΓ
           have hc : 0 < f k * pw a (b - k) := mul_pos (hf0 k) (pw_pos ha _)
           refine tendsto_zero_of_rec_head hlpos hc hΓ (fun n => hR0 n k) fun n => ?_
           have hEk : f k * pw a (b - k) * R n k ≤ E n := by
             rw [hE]
-            have := Finset.single_le_sum (f := fun i => R n i * f i * pw a (b - i))
-              (fun j _ => mul_nonneg (mul_nonneg (hR0 n j) (hf0 j).le) (pw_nonneg ha.le _))
-              (Finset.mem_range.2 hkb)
-            linarith
+            linarith [le_gain ha.le hf0 (hR0 n) hkb b]
           have hDpos : 0 < conv f a (R n) b := by rw [hD]; linarith [hE0 n]
-          have hΓn : 0 ≤ ∑ i ∈ Finset.range k, R n i * f i * pw a (k - i) :=
-            Finset.sum_nonneg fun i _ =>
-              mul_nonneg (mul_nonneg (hR0 n i) (hf0 i).le) (pw_nonneg ha.le _)
+          have hΓn := gain_nonneg ha.le hf0 (hR0 n) k k
           have hdk : f k * Real.exp (-a) ≤ l :=
             mul_le_mul_of_nonneg_right (hle k hk0 hkb) (Real.exp_pos _).le
           have hnum : conv f a (R n) k ≤
@@ -480,17 +445,8 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
             have := mul_le_mul_of_nonneg_right hdk (hR0 n k)
             linarith
           rw [hRrec n k, div_mul_eq_mul_div, div_le_iff₀ hDpos]
-          have hpos1 : 0 ≤ l + f k * pw a (b - k) * R n k := by
-            have := hR0 n k; positivity
-          have hpos2 : 0 ≤ l * R n k + ∑ i ∈ Finset.range k, R n i * f i * pw a (k - i) := by
-            have := hR0 n k; positivity
-          calc conv f a (R n) k * (l + f k * pw a (b - k) * R n k)
-              ≤ (l * R n k + ∑ i ∈ Finset.range k, R n i * f i * pw a (k - i)) *
-                  (l + f k * pw a (b - k) * R n k) := mul_le_mul_of_nonneg_right hnum hpos1
-            _ ≤ (l * R n k + ∑ i ∈ Finset.range k, R n i * f i * pw a (k - i)) *
-                  conv f a (R n) b := by
-                rw [hD]
-                exact mul_le_mul_of_nonneg_left (by linarith) hpos2
+          have := hR0 n k
+          exact mul_le_mul hnum (by rw [hD]; linarith) (by positivity) (by positivity)
       · rw [hwb]
         exact tendsto_const_nhds.congr fun n => (hRb n).symm
       · set G := ∑ i ∈ Finset.range k, w i * f i * pw a (k - i) with hG
@@ -502,11 +458,8 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
           rw [conv_succ] at this
           linarith
         have hEt : Tendsto E atTop (𝓝 0) := by
-          have h := tendsto_finsetSum (Finset.range b) fun i hi =>
-            ((ih i (lt_trans (Finset.mem_range.1 hi) hkb)).mul_const (f i)).mul_const
-              (pw a (b - i))
-          rw [Finset.sum_eq_zero fun i hi => by
-            rw [hwz i (Finset.mem_range.1 hi)]; ring] at h
+          have h := tendsto_gain (f := f) (a := a) (fun i hi => ih i (hi.trans hkb)) b
+          rw [gain_eq_zero hwz] at h
           exact h.congr fun n => (hE n).symm
         have hs : Tendsto (fun n => R n k - w k) atTop (𝓝 0) := by
           refine tendsto_zero_of_rec (q := d / l) (div_nonneg hd0 hlpos.le)
@@ -525,25 +478,12 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
               field_simp
               rw [← hwk]
               ring
-            have e1 : |d * (R n k - w k)| = d * |R n k - w k| := by
-              rw [abs_mul, abs_of_nonneg hd0]
-            have e2 : |E n * w k| = E n * |w k| := by rw [abs_mul, abs_of_nonneg (hE0 n)]
-            have hnum : |d * (R n k - w k) + (Γ - G) - E n * w k| ≤
-                d * |R n k - w k| + (|Γ - G| + E n * |w k|) := by
-              rw [abs_le]
-              constructor <;>
-              linarith [le_abs_self (d * (R n k - w k)), neg_abs_le (d * (R n k - w k)),
-                le_abs_self (Γ - G), neg_abs_le (Γ - G), le_abs_self (E n * w k),
-                neg_abs_le (E n * w k)]
-            have hX : 0 ≤ d * |R n k - w k| + (|Γ - G| + E n * |w k|) := by
-              have := hE0 n; positivity
-            rw [hfrac, abs_div, abs_of_pos hDl]
-            calc |d * (R n k - w k) + (Γ - G) - E n * w k| / (l + E n)
-                ≤ (d * |R n k - w k| + (|Γ - G| + E n * |w k|)) / (l + E n) :=
-                  div_le_div_of_nonneg_right hnum hDl.le
-              _ ≤ (d * |R n k - w k| + (|Γ - G| + E n * |w k|)) / l :=
-                  div_le_div_of_nonneg_left hX hlpos (by linarith [hE0 n])
-              _ = d / l * |R n k - w k| + (|Γ - G| + E n * |w k|) / l := by ring
+            have hnum := abs_add_three (d * (R n k - w k)) (Γ - G) (-(E n * w k))
+            rw [abs_neg, abs_mul d, abs_mul (E n), abs_of_nonneg hd0, abs_of_nonneg (hE0 n),
+              ← sub_eq_add_neg] at hnum
+            rw [hfrac, abs_div, abs_of_pos hDl, div_mul_eq_mul_div, ← add_div]
+            exact div_le_div₀ ((abs_nonneg _).trans (hnum.trans_eq (add_assoc _ _ _)))
+              (hnum.trans_eq (add_assoc _ _ _)) hlpos (by linarith [hE0 n])
         simpa using hs.add_const (w k)
   -- tail estimate
   set θ := (1 + l) / 2 with hθ
@@ -551,42 +491,28 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
   have hθl : θ < l := by linarith
   obtain ⟨K0, hK0⟩ := eventually_atTop.1 (hlim.eventually (ge_mem_nhds hθ1))
   have hwfs : Summable fun j => ‖w j * f j‖ := summable_norm_mul hwsum.summable hw0 hB
-  have hwf : ∑' j, w j * f j = l * ∑' j, w j := by
-    have h := hasSum_conv ha.le hwfs
-    rw [show conv f a w = fun k => l * w k from funext hwconv] at h
-    exact h.unique (hwsum.summable.hasSum.mul_left l)
   have htail : ∀ K, K0 ≤ K → ∀ δ > 0, ∀ᶠ n in atTop,
       ∑' j, R n (j + K) ≤ l * (∑' j, w (j + K)) / (l - θ) + δ := by
     intro K hK δ hδ
     set A := ∑ i ∈ Finset.range K, w i * f i - ∑ k ∈ Finset.range K, conv f a w k with hA
     have hAle : A ≤ l * ∑' j, w (j + K) := by
-      have h1 : ∑ i ∈ Finset.range K, w i * f i ≤ ∑' j, w j * f j :=
-        hwfs.of_norm.sum_le_tsum _ fun i _ => mul_nonneg (hw0 i) (hf0 i).le
-      have h2 := hwsum.summable.sum_add_tsum_nat_add K
-      have h3 : ∑ k ∈ Finset.range K, conv f a w k = l * ∑ k ∈ Finset.range K, w k := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun k _ => hwconv k
-      rw [hA, h3]
-      rw [hwf, ← h2] at h1
+      have h1 : 0 ≤ ∑' j, w (j + K) * f (j + K) :=
+        tsum_nonneg fun j => mul_nonneg (hw0 _) (hf0 _).le
+      have h2 := tsum_conv_tail ha.le hwfs K
+      rw [tsum_congr fun j => hwconv (j + K), tsum_mul_left] at h2
       linarith
     have hβ : Tendsto (fun n => (∑ i ∈ Finset.range K, R n i * f i -
         ∑ k ∈ Finset.range K, conv f a (R n) k) / l) atTop (𝓝 (A / l)) := by
       refine ((tendsto_finsetSum _ fun i _ => (hRw i).mul_const (f i)).sub
-        (tendsto_finsetSum _ fun k _ => ?_)).div_const l
-      exact tendsto_finsetSum _ fun i _ => ((hRw i).mul_const (f i)).mul_const _
+        (tendsto_finsetSum _ fun k _ => tendsto_gain (fun i _ => hRw i) k)).div_const l
     have hq0 : 0 ≤ θ / l := by positivity
     have hq1 : θ / l < 1 := (div_lt_one hlpos).2 hθl
     have hrec : ∀ n, ∑' j, R (n + 1) (j + K) ≤ θ / l * ∑' j, R n (j + K) +
         (∑ i ∈ Finset.range K, R n i * f i - ∑ k ∈ Finset.range K, conv f a (R n) k) / l := by
       intro n
       have hDl : l ≤ conv f a (R n) b := by rw [hD]; linarith [hE0 n]
-      have hconvs := hasSum_conv ha.le (hRs n)
-      have hX : ∑' j, conv f a (R n) (j + K) =
-          ∑' i, R n i * f i - ∑ k ∈ Finset.range K, conv f a (R n) k := by
-        rw [← hconvs.tsum_eq, ← hconvs.summable.sum_add_tsum_nat_add K]
-        ring
       have hX0 : 0 ≤ ∑' j, conv f a (R n) (j + K) :=
-        tsum_nonneg fun j => conv_nonneg ha.le hf0 (hR0 n) _
+        tsum_nonneg fun j => gain_nonneg ha.le hf0 (hR0 n) _ _
       have hRK : Summable fun j => R n (j + K) :=
         (summable_nat_add_iff K).2 (hRsum n).summable
       have hRfK : ∑' j, R n (j + K) * f (j + K) ≤ θ * ∑' j, R n (j + K) := by
@@ -596,7 +522,6 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
             rw [mul_comm θ]
             exact mul_le_mul_of_nonneg_left (hK0 (j + K) (by omega)) (hR0 n _))
           (hRK.mul_left θ)
-      have hsplit := (hRs n).of_norm.sum_add_tsum_nat_add K
       have hstep : ∑' j, R (n + 1) (j + K) = (∑' j, conv f a (R n) (j + K)) /
           conv f a (R n) b := by
         rw [← tsum_div_const]
@@ -607,8 +532,7 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
         _ ≤ (θ * ∑' j, R n (j + K) + (∑ i ∈ Finset.range K, R n i * f i -
             ∑ k ∈ Finset.range K, conv f a (R n) k)) / l := by
           refine div_le_div_of_nonneg_right ?_ hlpos.le
-          rw [hX, ← hsplit]
-          linarith
+          linarith [tsum_conv_tail ha.le (hRs n) K]
         _ = _ := by ring
     have hev := eventually_le_of_rec (x := fun n => ∑' j, R n (j + K)) hq0 hq1 hβ hrec hδ
     refine hev.mono fun n hn => hn.trans ?_
@@ -650,9 +574,8 @@ private theorem moran_tendsto_of_basin (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
   intro k
   rw [← tendsto_add_atTop_iff_nat 1]
   have h := (hRw k).mul hybt
-  rw [hw, mul_comm (ρ b)⁻¹, inv_mul_cancel_right₀ hρb.ne'] at h
-  refine h.congr fun n => ?_
-  rw [hR, div_mul_cancel₀ _ (hyb n).ne']
+  simp only [hw, hR, div_mul_cancel₀ _ hρb.ne', div_mul_cancel₀ _ (hyb _).ne'] at h
+  exact h
 
 /-! ### Convergence to `0` outside every basin -/
 
@@ -685,7 +608,7 @@ private theorem moran_tendsto_zero (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     rw [hYdef, ← (hP (n + 1)).2.tsum_eq, ← (hP (n + 1)).2.summable.sum_add_tsum_nat_add K]
     have := Finset.sum_nonneg fun k (_ : k ∈ Finset.range K) => (hP (n + 1)).1 k
     linarith
-  obtain ⟨Q, hQ⟩ : ∃ Q : ℕ → ℕ → ℝ, ∀ n k, Q n k = y (n + 1) k / Y n := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℕ → ℕ → ℝ, ∀ n, Q n = fun k => y (n + 1) k / Y n := ⟨_, fun _ => rfl⟩
   have hQ0 : ∀ n k, 0 ≤ Q n k := fun n k => by
     rw [hQ]; exact div_nonneg ((hP (n + 1)).1 k) (hYpos n).le
   have hQrec : ∀ n k, Q (n + 1) k ≤ (f k * Real.exp (-a) * Q n k +
@@ -694,57 +617,32 @@ private theorem moran_tendsto_zero (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     have hy1' := hP (n + 1)
     have hm := mean_pos hf0 hB hy1'.1 hy1'.2
     have hs := summable_norm_mul hy1'.2.summable hy1'.1 hB
-    have hconvs := hasSum_conv ha.le hs
     -- lower bound on the numerator of `Y (n+1)`
-    have hX : c * Y n ≤ ∑' j, conv f a (y (n + 1)) (j + K) := by
-      have h1 : ∑' j, conv f a (y (n + 1)) (j + K) =
-          ∑' i, y (n + 1) i * f i - ∑ k ∈ Finset.range K, conv f a (y (n + 1)) k := by
-        rw [← hconvs.tsum_eq, ← hconvs.summable.sum_add_tsum_nat_add K]
-        ring
-      have h2 := hs.of_norm.sum_add_tsum_nat_add K
-      have h3 := sum_conv_le ha.le hf0 hy1'.1 K
-      have h4 : c * Y n ≤ ∑' j, y (n + 1) (j + K) * f (j + K) := by
-        rw [hYdef, ← tsum_mul_left]
-        exact ((hYs n).mul_left c).tsum_le_tsum (fun j => by
-            rw [mul_comm c]
-            exact mul_le_mul_of_nonneg_left
-              (hK1 (j + K) (le_trans (le_max_left K1 i0) (Nat.le_add_left _ _))) (hy1'.1 _))
+    have hX : Y n * c ≤ ∑' j, conv f a (y (n + 1)) (j + K) := by
+      have h : Y n * c ≤ ∑' j, y (n + 1) (j + K) * f (j + K) := by
+        rw [hYdef, ← tsum_mul_right]
+        exact ((hYs n).mul_right c).tsum_le_tsum (fun j => mul_le_mul_of_nonneg_left
+          (hK1 (j + K) (le_trans (le_max_left K1 i0) (Nat.le_add_left _ _))) (hy1'.1 _))
           ((summable_nat_add_iff K).2 hs.of_norm)
-      rw [h1, ← h2]
-      linarith
+      linarith [tsum_conv_tail ha.le hs K, sum_conv_le ha.le hf0 hy1'.1 K]
     have hYn1 : Y (n + 1) = (∑' j, conv f a (y (n + 1)) (j + K)) / ∑' i, y (n + 1) i * f i := by
       rw [hYdef, ← tsum_div_const]
       exact tsum_congr fun j => hy (n + 1) _
-    have hcY : 0 < c * Y n := mul_pos hc0 (hYpos n)
-    have hconvQ : conv f a (y (n + 1)) k = Y n * conv f a (Q n) k := by
-      rw [← conv_smul]
-      congr 1
-      funext i
-      rw [hQ]
-      field_simp [(hYpos n).ne']
-    rw [hQ, hy (n + 1) k, hYn1, div_div_div_cancel_right₀ hm.ne', hconvQ, ← conv_succ]
-    calc Y n * conv f a (Q n) k / ∑' j, conv f a (y (n + 1)) (j + K)
-        ≤ Y n * conv f a (Q n) k / (c * Y n) :=
-          div_le_div_of_nonneg_left
-            (mul_nonneg (hYpos n).le (conv_nonneg ha.le hf0 (hQ0 n) k)) hcY hX
-      _ = conv f a (Q n) k / c := by
-          field_simp [(hYpos n).ne']
+    rw [← conv_succ, hQ n, conv_div, div_div, hQ]
+    simp only [hy (n + 1), hYn1, div_div_div_cancel_right₀ hm.ne']
+    exact div_le_div_of_nonneg_left (gain_nonneg ha.le hf0 hy1'.1 _ k)
+      (mul_pos (hYpos n) hc0) hX
   have hQt : ∀ k, Tendsto (fun n => Q n k) atTop (𝓝 0) := by
     intro k
     induction k using Nat.strong_induction_on with
     | _ k ih =>
       by_cases hk0 : k < i0
-      · have : (fun n => Q n k) = fun _ => 0 :=
-          funext fun n => by rw [hQ, hZ (n + 1) k hk0, zero_div]
-        rw [this]
-        exact tendsto_const_nhds
+      · exact tendsto_const_nhds.congr fun n => by simp only [hQ, hZ (n + 1) k hk0, zero_div]
       · push Not at hk0
         have hdk := hfθ k hk0
         have hβ : Tendsto (fun n => (∑ i ∈ Finset.range k, Q n i * f i * pw a (k - i)) / c)
             atTop (𝓝 0) := by
-          have h := (tendsto_finsetSum (Finset.range k) fun i hi =>
-            ((ih i (Finset.mem_range.1 hi)).mul_const (f i)).mul_const (pw a (k - i))).div_const c
-          simpa using h
+          simpa using (tendsto_gain (f := f) (a := a) ih k).div_const c
         refine tendsto_zero_of_rec' (q := f k * Real.exp (-a) / c)
           (div_nonneg (mul_nonneg (hf0 k).le (Real.exp_pos _).le) hc0.le)
           ((div_lt_one hc0).2 (by linarith)) hβ (fun n => hQ0 n k) fun n => ?_
@@ -842,24 +740,28 @@ public theorem moran_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (h
     · rintro ⟨h1, h2⟩
       exact ⟨fun j hj hji k hk => hyz k (lt_of_le_of_lt hk (h2 j hj hji)),
         i0, h1, hyi, h2⟩
-  have hconv : ∀ i ∈ recordSet f a, i0 ≤ i → (∀ j ∈ recordSet f a, j < i → j < i0) →
+  have hconv : ∀ i ∈ recordSet f a, InBasin f a (y 0) i →
       ∀ k, Tendsto (fun n => y n k) atTop (𝓝 (ρ i k)) := by
-    intro i hi hi0 hmin
+    intro i hi hB
+    obtain ⟨hi0, hmin⟩ := (hbasin i).1 hB
     refine moran_tendsto_of_basin ha hf0 hlim hi hi0 (fun k hk1 hk2 => ?_) (hρ i hi).1
       (hρ i hi).2.1 (hρ i hi).2.2 hy0 hy1 hyz hyi hy'
     by_contra hcon
     push Not at hcon
-    obtain ⟨b, hkb, hbi, hbmax, hblast⟩ := exists_last_max f hk2.le
-    have hfb : f i < f b := lt_of_lt_of_le hcon (hbmax k le_rfl hk2.le)
-    have hbi' : b < i := lt_of_le_of_ne hbi fun h => by rw [h] at hfb; exact lt_irrefl _ hfb
-    have hbrec : b ∈ recordSet f a := by
-      refine ⟨lt_of_lt_of_le hi.1 (mul_le_mul_of_nonneg_right hfb.le (Real.exp_pos _).le),
-        fun j hj => ?_⟩
-      by_cases hji : j ≤ i
-      · exact hblast j hj hji
-      · exact lt_trans (hi.2 j (not_le.1 hji)) hfb
-    have := hmin b hbrec hbi'
+    obtain ⟨b, hkb, hbi, hfb, hblast⟩ :=
+      exists_record_ge f hk2.le fun j hj => (hi.2 j hj).trans hcon
+    have hfb' := hcon.trans_le hfb
+    have := hmin b ⟨hi.1.trans_le (mul_le_mul_of_nonneg_right hfb'.le (Real.exp_pos _).le),
+      hblast⟩ (lt_of_le_of_ne hbi fun h => hfb'.ne (by rw [h]))
     omega
+  -- the least element of `I(f)` from `i0` on has the initial vector in its basin
+  have hleast : ∀ i ∈ recordSet f a, i0 ≤ i →
+      ∃ b ∈ recordSet f a, b ≤ i ∧ InBasin f a (y 0) b := by
+    intro i hi hi0
+    have hexb : ∃ j, j ∈ recordSet f a ∧ i0 ≤ j := ⟨i, hi, hi0⟩
+    exact ⟨Nat.find hexb, (Nat.find_spec hexb).1, Nat.find_min' hexb ⟨hi, hi0⟩,
+      (hbasin _).2 ⟨(Nat.find_spec hexb).2, fun j hj hjb =>
+        not_le.1 fun h => Nat.find_min hexb hjb ⟨hj, h⟩⟩⟩
   refine ⟨fun i hi => ⟨⟨fun hlim' => ?_, fun hB => ?_⟩, fun hB => ?_⟩, fun hne hnot k => ?_⟩
   · -- the limit determines the basin
     have hi0 : i0 ≤ i := by
@@ -870,38 +772,21 @@ public theorem moran_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (h
         simp only [hZ _ i hcon]
         exact tendsto_const_nhds
       exact (hρ i hi).2.2.ne' (tendsto_nhds_unique h h0)
-    have hexb : ∃ j, j ∈ recordSet f a ∧ i0 ≤ j := ⟨i, hi, hi0⟩
-    obtain ⟨hbI, hb0⟩ := Nat.find_spec hexb
-    have hbmin : ∀ j ∈ recordSet f a, j < Nat.find hexb → j < i0 := fun j hj hjb => by
-      by_contra hcon
-      exact Nat.find_min hexb hjb ⟨hj, not_lt.1 hcon⟩
-    have hbi : Nat.find hexb ≤ i := Nat.find_min' hexb ⟨hi, hi0⟩
-    have hb := hconv _ hbI hb0 hbmin
-    have heq : Nat.find hexb = i := by
-      by_contra hne
-      have hlt : Nat.find hexb < i := lt_of_le_of_ne hbi hne
-      have h1 := tendsto_nhds_unique (hlim' (Nat.find hexb)) (hb (Nat.find hexb))
+    obtain ⟨b, hb, hbi, hB⟩ := hleast i hi hi0
+    rcases hbi.lt_or_eq with hlt | rfl
+    · have h1 := tendsto_nhds_unique (hlim' b) (hconv b hb hB b)
       rw [(hρ i hi).2.1 _ hlt] at h1
-      exact (hρ _ hbI).2.2.ne h1
-    rw [hbasin]
-    exact ⟨hi0, heq ▸ hbmin⟩
-  · obtain ⟨h1, h2⟩ := (hbasin i).1 hB
-    exact hconv i hi h1 h2
-  · obtain ⟨h1, h2⟩ := (hbasin i).1 hB
-    obtain ⟨B, hB'⟩ := exists_abs_le_of_tendsto hlim
+      exact absurd h1 (hρ b hb).2.2.ne
+    · exact hB
+  · exact hconv i hi hB
+  · obtain ⟨B, hB'⟩ := exists_abs_le_of_tendsto hlim
     have hP := moran_prob ha.le hf0 hB' hy0 hy1 hy'
     exact tendsto_tsum_abs_sub (fun n => (hP n).1) (fun n => (hP n).2) (hρ i hi).1.1
-      (hρ i hi).1.2.1 (hconv i hi h1 h2)
+      (hρ i hi).1.2.1 (hconv i hi hB)
   · -- outside every basin
-    have hnoI : ∀ j ∈ recordSet f a, j < i0 := by
-      intro j hj
-      by_contra hcon
-      push Not at hcon
-      have hexb : ∃ j, j ∈ recordSet f a ∧ i0 ≤ j := ⟨j, hj, hcon⟩
-      obtain ⟨hbI, hb0⟩ := Nat.find_spec hexb
-      refine hnot _ hbI ((hbasin _).2 ⟨hb0, fun j' hj' hjb => ?_⟩)
-      by_contra hcon'
-      exact Nat.find_min hexb hjb ⟨hj', not_lt.1 hcon'⟩
+    have hnoI : ∀ j ∈ recordSet f a, j < i0 := fun j hj => not_le.1 fun h =>
+      let ⟨b, hb, _, hB⟩ := hleast j hj h
+      hnot b hb hB
     have hea : 1 < Real.exp a := Real.one_lt_exp_iff.2 ha
     have hlt1 : ∀ k, i0 ≤ k → f k * Real.exp (-a) < 1 := by
       intro k hk
@@ -911,38 +796,23 @@ public theorem moran_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (h
         have h := mul_le_mul_of_nonneg_right hcon (Real.exp_pos a).le
         rwa [one_mul, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at h
       obtain ⟨K2, hK2⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds hea))
-      obtain ⟨b, hkb, hbK, hbmax, hblast⟩ := exists_last_max f (le_max_left k K2)
-      have hfb : f k ≤ f b := hbmax k le_rfl (le_max_left _ _)
-      have hrec : ∀ j, b < j → f j < f b := by
-        intro j hj
-        by_cases hjK : j ≤ max k K2
-        · exact hblast j hj hjK
-        · exact lt_of_lt_of_le (hK2 j (le_trans (le_max_right _ _) (not_le.1 hjK).le))
-            (hfk.trans hfb)
+      obtain ⟨b, hkb, -, hfb, hrec⟩ := exists_record_ge f (le_max_left k K2) fun j hj =>
+        (hK2 j ((le_max_right _ _).trans hj.le)).trans_le hfk
       have h1 : 1 ≤ f b * Real.exp (-a) :=
         hcon.trans (mul_le_mul_of_nonneg_right hfb (Real.exp_pos _).le)
-      have hbI : b ∈ recordSet f a :=
-        ⟨lt_of_le_of_ne h1 (hne b hrec).symm, hrec⟩
-      have := hnoI b hbI
+      have := hnoI b ⟨lt_of_le_of_ne h1 (hne b hrec).symm, hrec⟩
       omega
     -- a uniform bound `θ < 1`
     have hea' : Real.exp (-a) < 1 := Real.exp_lt_one_iff.2 (by linarith)
     obtain ⟨K1, hK1⟩ := eventually_atTop.1 ((hlim.mul_const (Real.exp (-a))).eventually
       (ge_mem_nhds (show 1 * Real.exp (-a) < (1 + Real.exp (-a)) / 2 by linarith)))
-    set S := insert ((1 + Real.exp (-a)) / 2)
-      ((Finset.Ico i0 K1).image fun k => f k * Real.exp (-a)) with hS
-    have hSne : S.Nonempty := Finset.insert_nonempty _ _
-    have hθ : S.max' hSne < 1 := by
-      rw [Finset.max'_lt_iff]
-      intro t ht
-      rw [hS, Finset.mem_insert, Finset.mem_image] at ht
-      rcases ht with rfl | ⟨j, hj, rfl⟩
-      · linarith
-      · exact hlt1 j (Finset.mem_Ico.1 hj).1
-    refine moran_tendsto_zero ha hf0 hlim hθ (fun j hj => ?_) hy0 hy1 hyz hyi hy' k
-    by_cases hjK : j < K1
-    · exact Finset.le_max' S _ (Finset.mem_insert_of_mem
-        (Finset.mem_image_of_mem _ (Finset.mem_Ico.2 ⟨hj, hjK⟩)))
-    · exact (hK1 j (not_lt.1 hjK)).trans (Finset.le_max' S _ (Finset.mem_insert_self _ _))
+    obtain ⟨b, hb, hbmax⟩ := Finset.exists_max_image (Finset.Icc i0 (max i0 K1)) f
+      ⟨i0, Finset.mem_Icc.2 ⟨le_rfl, le_max_left _ _⟩⟩
+    refine moran_tendsto_zero ha hf0 hlim (θ := max (f b * Real.exp (-a)) ((1 + Real.exp (-a)) / 2))
+      (max_lt (hlt1 b (Finset.mem_Icc.1 hb).1) (by linarith)) (fun j hj => ?_) hy0 hy1 hyz hyi hy' k
+    rcases le_total j (max i0 K1) with hjK | hjK
+    · exact le_max_of_le_left (mul_le_mul_of_nonneg_right
+        (hbmax j (Finset.mem_Icc.2 ⟨hj, hjK⟩)) (Real.exp_pos _).le)
+    · exact le_max_of_le_right (hK1 j ((le_max_right _ _).trans hjK))
 
 end WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted
