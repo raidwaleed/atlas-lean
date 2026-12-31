@@ -15,17 +15,18 @@ public meta import Mathlib.Data.Fin.VecNotation
 # A two-state linear solver for executed MDP tests
 
 `solveTwoState γ K b` solves the system `x = b + γ K x` on two states over `ℚ`, that is
-`(I - γ K) x = b`, by Cramer's rule. The executed MDP tests on two states share it: they solve for
-values with `K` the transition matrix of a policy, and for discounted occupancies with `K`
-transposed. The run below checks on a fixture that the result solves the system, and throws
-otherwise.
+`(I - γ K) x = b`, by Cramer's rule, when the determinant of `I - γ K` is nonzero. The executed
+MDP tests on two states share it: they solve for values with `K` the transition matrix of a
+policy, and for discounted occupancies with `K` transposed. The run below checks on a fixture
+that the result solves the system, and throws otherwise.
 -/
 
 set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.MarkovDecision.TwoStateSolver
 
-/-- The solution of `x = b + γ K x` on two states over `ℚ`, by Cramer's rule. -/
+/-- The solution of `x = b + γ K x` on two states over `ℚ`, by Cramer's rule, when the determinant
+of `I - γ K` is nonzero. -/
 public meta def solveTwoState (γ : ℚ) (K : Fin 2 → Fin 2 → ℚ) (b : Fin 2 → ℚ) : Fin 2 → ℚ :=
   let a00 := 1 - γ * K 0 0
   let a01 := -(γ * K 0 1)
