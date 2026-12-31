@@ -14,7 +14,7 @@ graphs may differ.
 
 ## Proof depends on
 
-- [Plain equivalence and Boolean bi-stable partitions](plain-partitions.md)
+- [Realized unary two-variable types give Boolean bi-stable classes](realized-unary-two-variable-types-give-boolean-bi-stable-classes.md) and [Matching Boolean classes suffices for unrestricted two-label play](matching-boolean-classes-suffices-for-unrestricted-two-label-play.md)
 
 ## Sources
 
