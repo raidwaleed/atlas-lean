@@ -570,14 +570,8 @@ open Topology
 
 private def transportRep {R G A B : Type*} [CommRing R] [Group G]
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
-    (e : A ≃ₗ[R] B) (ρ : Representation R G B) : Representation R G A where
-  toFun g := e.symm.toLinearMap ∘ₗ ρ g ∘ₗ e.toLinearMap
-  map_one' := by
-    ext a
-    simp
-  map_mul' g h := by
-    ext a
-    simp
+    (e : A ≃ₗ[R] B) (ρ : Representation R G B) : Representation R G A :=
+  e.symm.conjRingEquiv.toMonoidHom.comp ρ
 
 private def scalarCharQ (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] :
     absoluteGaloisGroup k →* ℚ_[p]ˣ :=
@@ -596,7 +590,7 @@ private theorem vectorTwistsProof (k : Type*) [Field k] (p : ℕ) [Fact p.Prime]
   have ha (i : ℤ) (g : absoluteGaloisGroup k) (x : V ⊗[ℤ_[p]] ℤ_[p]) :
       e (τ i g x) = (ellCharacter k p g ^ i : ℤ_[p]ˣ) • ρ g (e x) := by
     change e (e.symm _) = _
-    rw [e.apply_symm_apply, LinearMap.comp_apply, Representation.twistByCharacter_apply]
+    rw [e.apply_symm_apply, Representation.twistByCharacter_apply]
     change ((Units.map (algebraMap ℤ_[p] ℚ_[p]).toMonoidHom (ellCharacter k p g) ^ i).val) • _ = _
     rw [← map_zpow]
     exact IsScalarTower.algebraMap_smul ℚ_[p] _ _
@@ -755,12 +749,8 @@ private theorem continuousScalarReps {G : Type*} [Group G] [TopologicalSpace G]
 private def restrictRep {G R M : Type*} [Group G] [Ring R] [AddCommGroup M] [Module R M]
     (ρ : Representation R G M) : Representation ℤ G M where
   toFun g := (ρ g).restrictScalars ℤ
-  map_one' := by
-    ext
-    simp
-  map_mul' g h := by
-    ext
-    simp
+  map_one' := congrArg (LinearMap.restrictScalars ℤ) (map_one ρ)
+  map_mul' g h := congrArg (LinearMap.restrictScalars ℤ) (map_mul ρ g h)
 
 private theorem continuousPullAction {G A B : Type*} [TopologicalSpace G] [TopologicalSpace A]
     [TopologicalSpace B] (e : A → B) (f : B → A) (r : G → B → B) (he : Continuous e)
@@ -971,51 +961,31 @@ private def actNat (g : G) : F ⟶ F where
   app j := ModuleCat.ofHom (r j g)
   naturality _ _ f := ModuleCat.hom_ext (LinearMap.ext fun x ↦ (hr f g x).symm)
 
-private def colimAct (c : Cocone F) (h : IsColimit c) : Representation ℤ G c.pt where
-  toFun g := (h.map c (actNat r hr g)).hom
-  map_one' := by
-    change (h.map c (actNat r hr 1)).hom = ModuleCat.Hom.hom (𝟙 c.pt)
-    apply congrArg ModuleCat.Hom.hom
-    apply h.hom_ext
-    intro j
-    rw [h.ι_map, Category.comp_id]
-    change ModuleCat.ofHom (r j 1) ≫ _ = _
-    rw [map_one]
-    exact Category.id_comp _
-  map_mul' g s := by
-    change (h.map c (actNat r hr (g * s))).hom = ((h.map c (actNat r hr s)) ≫ _).hom
-    apply congrArg ModuleCat.Hom.hom
-    apply h.hom_ext
-    intro j
-    rw [h.ι_map, ← Category.assoc, h.ι_map, Category.assoc, h.ι_map]
-    change ModuleCat.ofHom (r j (g * s)) ≫ _ = _
-    rw [map_mul]
-    exact Category.assoc _ _ _
+private theorem actNat_one : actNat r hr 1 = 𝟙 F :=
+  NatTrans.ext (funext fun j ↦ congrArg ModuleCat.ofHom (map_one (r j)))
+
+private theorem actNat_mul (g s : G) : actNat r hr (g * s) = actNat r hr s ≫ actNat r hr g :=
+  NatTrans.ext (funext fun j ↦ congrArg ModuleCat.ofHom (map_mul (r j) g s))
+
+private def repOfAction (M : ModuleCat ℤ) (a : G → (M ⟶ M)) (hone : a 1 = 𝟙 M)
+    (hmul : ∀ g s, a (g * s) = a s ≫ a g) : Representation ℤ G M where
+  toFun g := (a g).hom
+  map_one' := congrArg ModuleCat.Hom.hom hone
+  map_mul' g s := congrArg ModuleCat.Hom.hom (hmul g s)
+
+private def colimAct (c : Cocone F) (h : IsColimit c) : Representation ℤ G c.pt :=
+  repOfAction c.pt (fun g ↦ h.map c (actNat r hr g))
+    (h.hom_ext fun j ↦ by simp [actNat_one])
+    (fun g s ↦ h.hom_ext fun j ↦ by simp [actNat_mul])
 
 private theorem colimAct_apply (c : Cocone F) (h : IsColimit c) (g : G) (j : J) (x : F.obj j) :
     colimAct r hr c h g (c.ι.app j x) = c.ι.app j (r j g x) :=
   ConcreteCategory.congr_hom (h.ι_map c (actNat r hr g) j) x
 
-private def limAct (c : Cone F) (h : IsLimit c) : Representation ℤ G c.pt where
-  toFun g := (h.map c (actNat r hr g)).hom
-  map_one' := by
-    change (h.map c (actNat r hr 1)).hom = ModuleCat.Hom.hom (𝟙 c.pt)
-    apply congrArg ModuleCat.Hom.hom
-    apply h.hom_ext
-    intro j
-    rw [h.map_π, Category.id_comp]
-    change _ ≫ ModuleCat.ofHom (r j 1) = _
-    rw [map_one]
-    exact Category.comp_id _
-  map_mul' g s := by
-    change (h.map c (actNat r hr (g * s))).hom = ((h.map c (actNat r hr s)) ≫ _).hom
-    apply congrArg ModuleCat.Hom.hom
-    apply h.hom_ext
-    intro j
-    rw [h.map_π, Category.assoc, h.map_π, ← Category.assoc, h.map_π]
-    change _ ≫ ModuleCat.ofHom (r j (g * s)) = _
-    rw [map_mul]
-    exact (Category.assoc _ _ _).symm
+private def limAct (c : Cone F) (h : IsLimit c) : Representation ℤ G c.pt :=
+  repOfAction c.pt (fun g ↦ h.map c (actNat r hr g))
+    (h.hom_ext fun j ↦ by simp [actNat_one])
+    (fun g s ↦ h.hom_ext fun j ↦ by simp [actNat_mul])
 
 private theorem limAct_apply (c : Cone F) (h : IsLimit c) (g : G) (j : J) (a : c.pt) :
     c.π.app j (limAct r hr c h g a) = r j g (c.π.app j a) :=
@@ -1278,12 +1248,12 @@ private theorem hasRootSystem (hchar : (p : k) ≠ 0) : Nonempty (RootSystem k p
   simpa using h
 
 omit hp in
-private theorem rootSystem_power (s : RootSystem k p) {m n : ℕ} (h : m ≤ n) :
-    s.val n ^ (p ^ (n - m)) = s.val m := by
+private theorem compatiblePower {M : Type*} [mon : Monoid M] (a : ℕ → M)
+    (ha : ∀ m, a (m + 1) ^ p = a m) {m n : ℕ} (h : m ≤ n) : a n ^ p ^ (n - m) = a m := by
   induction n, h using Nat.le_induction with
   | base => simp
   | succ n hn ih =>
-    rw [Nat.succ_sub hn, pow_succ', pow_mul, s.property.2 n, ih]
+    rw [Nat.succ_sub hn, pow_succ', pow_mul, ha, ih]
 
 private def rootLevelEquiv (s : RootSystem k p) (m : ℕ) : ZMod (p ^ m) ≃+ Mu k (p ^ m) :=
   rootsEquiv (IsPrimitiveRoot.coe_units_iff.mp (s.property.1 m))
@@ -1297,7 +1267,7 @@ private theorem rootLevel_down (s : RootSystem k p) {m n : ℕ} (h : m ≤ n) (a
   obtain ⟨b, rfl⟩ := ZMod.intCast_surjective a
   rw [map_intCast (ZMod.castHom (Nat.pow_dvd_pow p h) (ZMod (p ^ m))), rootLevel_int,
     rootLevel_int, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, rootSystem_power s h]
+    zpow_mul, zpow_natCast, compatiblePower s.val s.property.2 h]
 
 private theorem muUnit_injective {n : ℕ} : Function.Injective (muUnit (k := k) (n := n)) :=
   fun _ _ h ↦ Subtype.ext h
@@ -1310,16 +1280,12 @@ private theorem rootLevel_val (s : RootSystem k p) (m : ℕ) (a : ZMod (p ^ m)) 
 private theorem liftRootFamily (s : RootSystem k p) (a : (m : ℕ) → Mu k (p ^ m))
     (hc : ∀ m, muUnit (a (m + 1)) ^ p = muUnit (a m)) :
     ∃! z : ℤ_[p], ∀ m, rootLevelEquiv s m (PadicInt.toZModPow m z) = a m := by
-  have hall {m n : ℕ} (h : m ≤ n) : muUnit (a n) ^ p ^ (n - m) = muUnit (a m) := by
-    induction n, h using Nat.le_induction with
-    | base => simp
-    | succ n hn ih => rw [Nat.succ_sub hn, pow_succ' p (n - m), pow_mul, hc, ih]
   let b := fun m ↦ (rootLevelEquiv s m).symm (a m)
   have hb (m : ℕ) : rootLevelEquiv s m (b m) = a m := (rootLevelEquiv s m).apply_symm_apply _
   obtain ⟨z, hz, hu⟩ := uniquePadicLift p b (fun m n h ↦ by
     apply (rootLevelEquiv s m).injective
     apply muUnit_injective
-    rw [← rootLevel_down s h, hb, hb, hall h])
+    rw [← rootLevel_down s h, hb, hb, compatiblePower (fun i ↦ muUnit (a i)) hc h])
   exact ⟨z, fun m ↦ (congrArg (rootLevelEquiv s m) (hz m)).trans (hb m),
     fun y hy ↦ hu y fun m ↦ (rootLevelEquiv s m).injective ((hy m).trans (hb m).symm)⟩
 
@@ -1357,7 +1323,8 @@ private theorem rootLevel_up (s : RootSystem k p) (m n : ℕ) (h : m ≤ n) (a :
   change muUnit (rootLevelEquiv s m a) = _
   obtain ⟨j, rfl⟩ := ZMod.intCast_surjective a
   rw [transition_int, ← Int.cast_natCast (R := ZMod (p ^ n)) p, ← Int.cast_pow, ← Int.cast_mul,
-    rootLevel_int, rootLevel_int, zpow_mul, ← Int.natCast_pow, zpow_natCast, rootSystem_power s h]
+    rootLevel_int, rootLevel_int, zpow_mul, ← Int.natCast_pow, zpow_natCast,
+    compatiblePower s.val s.property.2 h]
 
 private theorem rootLevel_galois (s : RootSystem k p) (hchar : (p : k) ≠ 0) (m : ℕ)
     (g : absoluteGaloisGroup k) (a : ZMod (p ^ m)) :
@@ -1516,15 +1483,8 @@ private theorem projection_inducing (s : RootSystem k p) :
       (rootLevelEquiv s m).injective (congrFun h m))
 
 private def unshifted {G M : Type*} [Group G] [AddCommGroup M] [Module ℤ_[p] M]
-    (χ : G →* ℤ_[p]ˣ) : Representation ℤ_[p] G M where
-  toFun g := (χ g).val • LinearMap.id
-  map_one' := by
-    ext a
-    simp
-  map_mul' g h := by
-    ext a
-    change (χ (g * h)).val • a = (χ g).val • (χ h).val • a
-    rw [map_mul, Units.val_mul, mul_smul]
+    (χ : G →* ℤ_[p]ˣ) : Representation ℤ_[p] G M :=
+  (algebraMap ℤ_[p] (Module.End ℤ_[p] M)).toMonoidHom.comp ((Units.coeHom _).comp χ)
 
 private theorem unshifted_eq {G M : Type*} [Group G] [AddCommGroup M] [Module ℤ_[p] M]
     (χ : G →* ℤ_[p]ˣ) : unshifted (M := M) χ = scalarRep p χ 1 M := by
