@@ -93,93 +93,24 @@ private theorem first_count (n : ℕ) : signedInvAvoidCount c4First (n + 1) = 2 
 private def c4Tag {n : ℕ} (k : Fin 3) (b : Bool) (i : Fin (n + 1)) (x : ℕ) : Bool :=
   b && if k = 0 then decide (i = 0) else if k = 1 then decide (x = 0) else true
 
-/-- If `(e 0).1 = 0` and `0 < i`, then positions `0 < i` give an occurrence of
-`⟨.lt, (e 0).2, (e i).2⟩` or of `⟨.eq, (e 0).2, (e i).2⟩`, so `e` cannot avoid every pattern of a
-set `S` containing both. -/
-private theorem false_of_avoids_lt_eq_patterns_from_zero {n : ℕ} {e : Fin (n + 1) → ℕ × Bool}
-    {S : Finset SignedPattern2} (h0 : (e 0).1 = 0) (ha : ∀ p ∈ S, ¬ SignedInvSeqContains e p)
-    {i : Fin (n + 1)} (hi : 0 < i) (hlt : (⟨.lt, (e 0).2, (e i).2⟩ : SignedPattern2) ∈ S)
-    (heq : (⟨.eq, (e 0).2, (e i).2⟩ : SignedPattern2) ∈ S) : False := by
-  by_cases hz : (e i).1 = 0
-  · exact ha _ heq ⟨0, i, hi, by simp [h0, hz], rfl, rfl⟩
-  · exact false_of_avoids_lt_pattern_from_zero h0 ha hi hz hlt
-
 private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Bool)
     (hb : ∀ i, (e i).1 ≤ i) :
     (∀ p ∈ c4Rest k, ¬ SignedInvSeqContains e p) ↔
       ∀ i, (e i).2 = c4Tag k (e 0).2 i (e i).1 := by
   have h0 : (e 0).1 = 0 := Nat.le_zero.mp (hb 0)
-  fin_cases k
-  all_goals simp only [c4Rest, c4Tag, Fin.isValue]
-  · constructor
-    · intro ha i
-      by_cases hi : i = 0
-      · simp [hi]
-      have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi
-      have hn : (e i).2 = false := by
-        cases hs : (e i).2
-        · rfl
-        · cases ht : (e 0).2 <;>
-            exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
-              (by simp [ht, hs]) (by simp [ht, hs])).elim
-      simp [hi, hn]
-    · intro hs p hp
-      simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, Finset.mem_insert,
-        Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl
-      all_goals
-        rintro ⟨i, j, hij, _, _, hj⟩
-        have hj0 : j ≠ 0 := by exact ne_of_gt (lt_of_le_of_lt (Fin.zero_le i) hij)
-        simp [hs j, hj0] at hj
-  · constructor
-    · intro ha i
-      by_cases hi : i = 0
-      · simp [hi, h0]
-      have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi
-      cases ht : (e 0).2 <;> cases hs : (e i).2
-      · simp
-      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
-          (by simp [ht, hs]) (by simp [ht, hs])).elim
-      · have hz : (e i).1 ≠ 0 := by
-          intro hz
-          exact ha ⟨.eq, true, false⟩ (by simp)
-            ⟨0, i, hlt, by simp [h0, hz], ht, hs⟩
-        simp [hz]
-      · have hz : (e i).1 = 0 := by
-          by_contra hz
-          exact false_of_avoids_lt_pattern_from_zero h0 ha hlt hz (by simp [ht, hs])
-        simp [hz]
-    · intro hs p hp
-      simp only [Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte, Finset.mem_insert,
-        Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl
-      all_goals
-        rintro ⟨i, j, hij, hc, hi, hj⟩
-        first | rw [compare_lt_iff_lt] at hc | rw [compare_eq_iff_eq] at hc
-        have hsi := hs i
-        have hsj := hs j
-        cases ht : (e 0).2 <;>
-          simp only [ht, Bool.false_and, Bool.true_and] at hsi hsj
-        all_goals simp_all
-  · constructor
-    · intro ha i
-      by_cases hi : i = 0
-      · simp [hi]
-      have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi
-      cases ht : (e 0).2 <;> cases hs : (e i).2
-      · simp
-      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
-          (by simp [ht, hs]) (by simp [ht, hs])).elim
-      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
-          (by simp [ht, hs]) (by simp [ht, hs])).elim
-      · simp
-    · intro hs p hp
-      simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte, Finset.mem_insert,
-        Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl
-      all_goals
-        rintro ⟨i, j, _, _, hi, hj⟩
-        simp_all
+  rw [signedInvSeqAvoids_iff_pairs]
+  constructor
+  · intro ha i
+    rcases (Fin.zero_le i).eq_or_lt with rfl | hi
+    · fin_cases k <;> simp [c4Tag, h0]
+    · replace ha := ha 0 i hi
+      fin_cases k <;> cases ht : (e 0).2 <;> cases hs : (e i).2 <;>
+        simp_all [c4Rest, c4Tag, compare_lt_iff_lt] <;> omega
+  · intro hs i j hij
+    have hj : j ≠ 0 := ((Fin.zero_le i).trans_lt hij).ne'
+    rw [hs i, hs j]
+    fin_cases k <;> cases (e 0).2 <;> simp [c4Rest, c4Tag, hj, compare_lt_iff_lt]
+    omega
 
 private theorem rest_count (k : Fin 3) (n : ℕ) :
     signedInvAvoidCount (c4Rest k) (n + 1) = 2 * (n + 1)! := by
