@@ -23,10 +23,9 @@ example : twoProcessorNoWaitOpenShopTotalCompletionDec ∈ Cslib.Complexity.NP :
   twoProcessorNoWaitOpenShopTotalCompletion_mem_NP
 
 -- Empty schedule and zero-duration jobs may meet a zero bound.
-example : verify (bitEncode ((2, [], 0) : OpenShopSchedulingInstance), []) = true := by decide
+example : check (2, [], 0) [] = true := by decide
 
-example : verify (bitEncode ((2, [[0, 0]], 0) : OpenShopSchedulingInstance),
-    bitEncode ([((1, 0), (0, 0), (0, 0))] : List Entry)) = true := by decide
+example : check (2, [[0, 0]], 0) [((1, 0), (0, 0), (0, 0))] = true := by decide
 
 -- The jobs traverse the machines in opposite directions, completing simultaneously at 2.
 private def crossing : List Entry := [((1, 2), (0, 1), (1, 2)), ((2, 4), (1, 2), (0, 1))]
@@ -50,7 +49,12 @@ example : check (2, [[0, 0], [0, 0]], 0)
 -- A gap between the two operations violates no-wait.
 example : check (2, [[1, 1]], 3) [((1, 3), (0, 1), (2, 3))] = false := by decide
 
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode ((2, [], 0) : OpenShopSchedulingInstance), [true]) = false := by decide
+-- A lone `true` bit fails to decode as either an instance or a certificate.
+example : (bitDecode (α := OpenShopSchedulingInstance × List Entry)
+    (delimit [true] ++ [])).isSome = false := by decide
+
+example : (bitDecode (α := OpenShopSchedulingInstance × List Entry)
+    (delimit (bitEncode ((2, [], 0) : OpenShopSchedulingInstance)) ++ [true])).isSome = false := by
+  decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShopTotalCompletion
