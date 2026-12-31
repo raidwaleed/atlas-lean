@@ -108,45 +108,54 @@ private def blockRel (x y : G) : Prop := (y - x = 0 ∨ y - x = s) ∨ (y + x = 
 
 variable {s}
 
-private theorem blockRel_equivalence (hs : s + s = 0) :
-    Equivalence (blockRel s : G → G → Prop) where
-  refl _ := Or.inl (Or.inl (sub_self _))
+/-- For an additive subgroup `Z` of an abelian group `G`, equality up to sign modulo `Z`
+is an equivalence relation. -/
+private theorem sub_or_add_mem_equivalence (Z : AddSubgroup G) :
+    Equivalence (fun x y : G => y - x ∈ Z ∨ y + x ∈ Z) where
+  refl x := Or.inl (by rw [sub_self]; exact Z.zero_mem)
   symm {x y} h := by
-    have hs' : -s = s := neg_eq_of_add_eq_zero_left hs
-    rcases h with (h | h) | (h | h)
-    · exact Or.inl (Or.inl (by rw [← neg_sub, h, neg_zero]))
-    · exact Or.inl (Or.inr (by rw [← neg_sub, h, hs']))
-    · exact Or.inr (Or.inl (by rw [add_comm, h]))
-    · exact Or.inr (Or.inr (by rw [add_comm, h]))
-  trans {x _y w} h₁ h₂ := by
-    have hs' : -s = s := neg_eq_of_add_eq_zero_left hs
-    have e1 : w - x = (w - _y) + (_y - x) := by abel
-    have e2 : w + x = (w + _y) - (_y - x) := by abel
-    have e3 : w + x = (w - _y) + (_y + x) := by abel
-    have e4 : w - x = (w + _y) - (_y + x) := by abel
-    rcases h₁ with (h₁ | h₁) | (h₁ | h₁) <;> rcases h₂ with (h₂ | h₂) | (h₂ | h₂)
-    · exact Or.inl (Or.inl (by rw [e1, h₁, h₂, add_zero]))
-    · exact Or.inl (Or.inr (by rw [e1, h₁, h₂, add_zero]))
-    · exact Or.inr (Or.inl (by rw [e2, h₁, h₂, sub_zero]))
-    · exact Or.inr (Or.inr (by rw [e2, h₁, h₂, sub_zero]))
-    · exact Or.inl (Or.inr (by rw [e1, h₁, h₂, zero_add]))
-    · exact Or.inl (Or.inl (by rw [e1, h₁, h₂, hs]))
-    · exact Or.inr (Or.inr (by rw [e2, h₁, h₂, zero_sub, hs']))
-    · exact Or.inr (Or.inl (by rw [e2, h₁, h₂, sub_self]))
-    · exact Or.inr (Or.inl (by rw [e3, h₁, h₂, add_zero]))
-    · exact Or.inr (Or.inr (by rw [e3, h₁, h₂, add_zero]))
-    · exact Or.inl (Or.inl (by rw [e4, h₁, h₂, sub_zero]))
-    · exact Or.inl (Or.inr (by rw [e4, h₁, h₂, sub_zero]))
-    · exact Or.inr (Or.inr (by rw [e3, h₁, h₂, zero_add]))
-    · exact Or.inr (Or.inl (by rw [e3, h₁, h₂, hs]))
-    · exact Or.inl (Or.inr (by rw [e4, h₁, h₂, zero_sub, hs']))
-    · exact Or.inl (Or.inl (by rw [e4, h₁, h₂, sub_self]))
+    rcases h with h | h
+    · left; rw [← neg_sub]; exact Z.neg_mem h
+    · right; rw [add_comm]; exact h
+  trans {x y w} h₁ h₂ := by
+    rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
+    · left; rw [← sub_add_sub_cancel w y x]; exact Z.add_mem h₂ h₁
+    · right; rw [← add_sub_sub_cancel y w x, add_comm y w]; exact Z.sub_mem h₂ h₁
+    · right; rw [← sub_add_add_cancel w x y, add_comm x y]; exact Z.add_mem h₂ h₁
+    · left; rw [← add_sub_add_right_eq_sub w x y, add_comm x y]; exact Z.sub_mem h₂ h₁
+
+private theorem blockRel_equivalence (hs : s + s = 0) :
+    Equivalence (blockRel s : G → G → Prop) :=
+  sub_or_add_mem_equivalence (AddSubgroup.ofSub {z | z = 0 ∨ z = s} ⟨0, Or.inl rfl⟩ (by
+    rintro a (rfl | rfl) b (rfl | rfl) <;> simp [neg_eq_of_add_eq_zero_left hs, hs]))
 
 /-- The block setoid on the odd coset. -/
 private def blockSetoid (hs : s + s = 0) : Setoid (Odd' ψ) where
   r x y := blockRel s (x : G) y
   iseqv := ⟨fun _ => (blockRel_equivalence hs).refl _,
     fun h => (blockRel_equivalence hs).symm h, fun h₁ h₂ => (blockRel_equivalence hs).trans h₁ h₂⟩
+
+/-- For an abelian group `G` and `ψ : G →+ ZMod 2`, if `ψ x = 1` and `ψ t = 0`, then `x ≠ t`. -/
+private theorem psi_one_ne_zero {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : x ≠ t := by
+  rintro rfl; rw [hx] at ht; exact absurd ht (by decide)
+
+variable {ψ} in
+/-- For an abelian group `G` and `ψ : G →+ ZMod 2`, if `ψ x = 1` and `ψ t = 0`, then
+`ψ (x + t) = 1`. -/
+private theorem psi_add_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (x + t) = 1 := by
+  rw [map_add, hx, ht, add_zero]
+
+/-- Let `G` be an abelian group with `ψ : G →+ ZMod 2`, `ψ x = 1` and `ψ s = 0`.
+Suppose every value of `f : ι → G` in the block of `x` equals `x`. If `x + s` belongs
+to the seed `{0, s} ∪ range f`, then `x + s = x`. -/
+private theorem add_mem_seed_eq {ι : Type*} {f : ι → G} {x : G} (hx : ψ x = 1) (hψs : ψ s = 0)
+    (hone : ∀ i, blockRel s x (f i) → f i = x)
+    (h : x + s ∈ ({0, s} : Set G) ∪ Set.range f) : x + s = x := by
+  have hodd := psi_add_odd hx hψs
+  rcases h with (h | h) | ⟨i, hi⟩
+  · exact (ne_zero_of_map (ne_of_eq_of_ne hodd one_ne_zero) h).elim
+  · exact (psi_one_ne_zero ψ hodd hψs h).elim
+  · exact hi.symm.trans (hone i (Or.inl (Or.inr (sub_eq_iff_eq_add'.mpr hi))))
 
 end Blocks
 
@@ -163,18 +172,8 @@ private def blockFinset (s x : G) : Finset G := {x, x + s, -x, -x + s}
 
 omit [Fintype G] in
 private theorem blockRel_iff_mem (x y : G) : blockRel s x y ↔ y ∈ blockFinset s x := by
-  simp only [blockRel, blockFinset, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · rintro ((h | h) | (h | h))
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (by rw [← h]; abel))
-    · exact Or.inr (Or.inr (Or.inl (eq_neg_of_add_eq_zero_left h)))
-    · exact Or.inr (Or.inr (Or.inr (by rw [← h]; abel)))
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Or.inl (Or.inl (sub_self _))
-    · exact Or.inl (Or.inr (by abel))
-    · exact Or.inr (Or.inl (by abel))
-    · exact Or.inr (Or.inr (by abel))
+  simp only [blockRel, blockFinset, mem_insert, mem_singleton, or_assoc]
+  rw [sub_eq_zero, sub_eq_iff_eq_add', add_eq_zero_iff_eq_neg, ← eq_sub_iff_add_eq, neg_add_eq_sub]
 
 omit [Fintype G] in
 private theorem card_blockFinset (hs : s + s = 0) (x : G) :
@@ -188,42 +187,28 @@ private theorem card_blockFinset (hs : s + s = 0) (x : G) :
       rw [← hx, Finset.pair_eq_singleton, Finset.card_singleton]
     · right; left
       rw [Finset.card_pair hx]
-  · have hxs : x ≠ x + s := fun h => h0 (by simpa using h.symm)
-    have hnxs : -x ≠ -x + s := fun h => h0 (by simpa using h.symm)
+  · have hne (a : G) : a ≠ a + s := (add_ne_left.mpr h0).symm
+    -- The two translated pairs either coincide or are disjoint.
     by_cases hm : -x = x ∨ -x = x + s
     · right; left
-      have hsub : blockFinset s x = {x, x + s} := by
-        ext y
-        simp only [blockFinset, Finset.mem_insert, Finset.mem_singleton]
-        constructor
-        · rintro (h | h | h | h)
-          · exact Or.inl h
-          · exact Or.inr h
-          · rcases hm with hm | hm
-            · exact Or.inl (h.trans hm)
-            · exact Or.inr (h.trans hm)
-          · rcases hm with hm | hm
-            · exact Or.inr (by rw [h, hm])
-            · exact Or.inl (by rw [h, hm, add_assoc, hs, add_zero])
-        · rintro (h | h)
-          · exact Or.inl h
-          · exact Or.inr (Or.inl h)
-      rw [hsub, Finset.card_pair hxs]
+      have hpair : ({-x, -x + s} : Finset G) = {x, x + s} := by
+        rcases hm with h | h
+        · rw [h]
+        · rw [h, add_assoc, hs, add_zero, pair_comm]
+      rw [blockFinset, hpair, Finset.insert_comm (x + s) x, insert_idem, pair_eq_singleton,
+        card_pair (hne x)]
     · right; right
       push Not at hm
       have h1 : -x + s ≠ x := fun h => hm.2 (by
-        have := congrArg (· + s) h
-        simp only [add_assoc, hs, add_zero] at this
-        exact this)
-      have h2 : -x + s ≠ x + s := fun h => hm.1 (by simpa using h)
+        simpa only [add_assoc, hs, add_zero] using congrArg (· + s) h)
       have n1 : x ∉ ({x + s, -x, -x + s} : Finset G) := by
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨hxs, fun h => hm.1 h.symm, fun h => h1 h.symm⟩
+        simp only [mem_insert, mem_singleton, not_or]
+        exact ⟨hne x, hm.1.symm, h1.symm⟩
       have n2 : x + s ∉ ({-x, -x + s} : Finset G) := by
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨fun h => hm.2 h.symm, fun h => h2 h.symm⟩
+        simp only [mem_insert, mem_singleton, not_or, add_left_inj]
+        exact ⟨hm.2.symm, hm.1.symm⟩
       rw [blockFinset, Finset.card_insert_of_notMem n1, Finset.card_insert_of_notMem n2,
-        Finset.card_pair hnxs]
+        Finset.card_pair (hne _)]
 
 omit [Fintype G] in
 private theorem mem_blockFinset_psi (hψs : ψ s = 0) {x y : G} (hx : ψ x = 1)
@@ -231,9 +216,9 @@ private theorem mem_blockFinset_psi (hψs : ψ s = 0) {x y : G} (hx : ψ x = 1)
   simp only [blockFinset, Finset.mem_insert, Finset.mem_singleton] at hy
   rcases hy with rfl | rfl | rfl | rfl
   · exact hx
-  · rw [map_add, hx, hψs, add_zero]
+  · exact psi_add_odd hx hψs
   · exact psi_neg_one ψ x hx
-  · rw [map_add, psi_neg_one ψ x hx, hψs, add_zero]
+  · exact psi_add_odd (psi_neg_one ψ x hx) hψs
 
 private theorem pow_le_sq_mul (c : ℕ) (hc : c = 1 ∨ c = 2 ∨ c = 4) :
     2 ^ c ≤ c ^ 2 * (if c = 1 then 2 else 1) := by
@@ -251,94 +236,52 @@ private theorem two_pow_card_odd_le (hψs : ψ s = 0) (hs : s + s = 0)
     rw [Quotient.eq]
     exact blockRel_iff_mem _ _
   let C := ∀ q : Quotient r, {x : Odd' ψ // Quotient.mk r x = q}
-  let seed (c : C) : Set G := {0, s} ∪ Set.range (fun q => (((c q).1 : Odd' ψ) : G))
-  have hval : ∀ (c : C) q, ψ (((c q).1 : Odd' ψ) : G) = 1 := fun c q => (c q).1.2
-  -- same block forces the same chosen element
-  have one (c : C) (q q' : Quotient r) (h : (((c q').1 : Odd' ψ) : G) ∈ blockFinset s ((c q).1)) :
-      (((c q').1 : Odd' ψ) : G) = ((c q).1 : G) := by
+  let pick (c : C) (q : Quotient r) : G := (c q).1
+  let seed (c : C) : Set G := {0, s} ∪ Set.range (pick c)
+  have hval (c : C) (q) : ψ (pick c q) = 1 := (c q).1.2
+  -- Same block forces the same chosen element.
+  have one (c : C) (q q' : Quotient r) (h : blockRel s (pick c q) (pick c q')) :
+      pick c q' = pick c q := by
     have hq : q = q' := by
       rw [← (c q).2, ← (c q').2]
-      exact (hr _ _).mpr h
-    subst hq
-    rfl
+      exact Quotient.sound h
+    rw [hq]
+  have key1 (c : C) : IsDistinctSumFreeSet (seed c) := by
+    rintro x ((rfl | rfl) | ⟨q, rfl⟩) y hy hxy h1 h2 hz
+    · exact h2 (zero_add _)
+    · rcases hy with (rfl | rfl) | ⟨q, rfl⟩
+      · exact h1 (add_zero _)
+      · exact hxy rfl
+      · rw [add_comm] at h2 hz
+        exact h2 (add_mem_seed_eq ψ (hval c q) hψs (one c q) hz)
+    · rcases hy with (rfl | rfl) | ⟨q', rfl⟩
+      · exact h1 (add_zero _)
+      · exact h1 (add_mem_seed_eq ψ (hval c q) hψs (one c q) hz)
+      · rcases hz with h | ⟨q'', h⟩
+        · exact hxy (one c q' q (Or.inr h))
+        · have heven : ψ (pick c q + pick c q') = 0 := by rw [map_add, hval, hval]; decide
+          exact psi_one_ne_zero ψ (hval c q'') heven h
   have hψ0 : ψ (0 : G) = 0 := map_zero ψ
-  have key1 : ∀ c, IsDistinctSumFreeSet (seed c) := by
-    intro c x hx y hy hxy h1 h2 hz
-    simp only [seed, Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff,
-      Set.mem_range] at hx hy hz
-    rcases hx with (hx0 | hxs) | ⟨q, rfl⟩
-    · exact h2 (by rw [hx0, zero_add])
-    · rcases hy with (hy0 | hys) | ⟨q', rfl⟩
-      · exact h1 (by rw [hy0, add_zero])
-      · exact hxy (hxs.trans hys.symm)
-      · rw [hxs] at h1 h2 hz hxy
-        rcases hz with (hz | hz) | ⟨q'', hz⟩
-        · have := congrArg ψ hz; simp only [map_add, hψs, hval, hψ0] at this
-          exact absurd this (by decide)
-        · have := congrArg ψ hz; simp only [map_add, hψs, hval] at this
-          exact absurd this (by decide)
-        · have hm : (((c q'').1 : Odd' ψ) : G) ∈ blockFinset s ((c q').1) := by
-            rw [hz]; simp [blockFinset, add_comm]
-          exact h2 ((one c q' q'' hm).symm.trans hz |>.symm)
-    · rcases hy with (hy0 | hys) | ⟨q', rfl⟩
-      · exact h1 (by rw [hy0, add_zero])
-      · rw [hys] at h1 h2 hz hxy
-        rcases hz with (hz | hz) | ⟨q'', hz⟩
-        · have := congrArg ψ hz; simp only [map_add, hψs, hval, hψ0] at this
-          exact absurd this (by decide)
-        · have := congrArg ψ hz; simp only [map_add, hψs, hval] at this
-          exact absurd this (by decide)
-        · have hm : (((c q'').1 : Odd' ψ) : G) ∈ blockFinset s ((c q).1) := by
-            rw [hz]; simp [blockFinset]
-          exact h1 ((one c q q'' hm).symm.trans hz |>.symm)
-      · rcases hz with (hz | hz) | ⟨q'', hz⟩
-        · have hm : (((c q').1 : Odd' ψ) : G) ∈ blockFinset s ((c q).1) := by
-            simp only [blockFinset, Finset.mem_insert, Finset.mem_singleton]
-            right; right; left; exact eq_neg_of_add_eq_zero_right hz
-          exact hxy (one c q q' hm).symm
-        · have hm : (((c q').1 : Odd' ψ) : G) ∈ blockFinset s ((c q).1) := by
-            simp only [blockFinset, Finset.mem_insert, Finset.mem_singleton]
-            right; right; right; rw [← hz]; abel
-          exact hxy (one c q q' hm).symm
-        · have := congrArg ψ hz; simp only [map_add, hval] at this
-          exact absurd this (by decide)
   have key2 : ∀ c c', c ≠ c' → ¬ IsDistinctSumFreeSet (seed c ∪ seed c') := by
     intro c c' hne hfree
     obtain ⟨q, hq⟩ : ∃ q, c q ≠ c' q := by
       by_contra h; push Not at h; exact hne (funext h)
-    set u : G := (((c q).1 : Odd' ψ) : G) with hu
-    set u' : G := (((c' q).1 : Odd' ψ) : G) with hu'
+    let u := pick c q
+    let u' := pick c' q
     have huu : u ≠ u' := fun h => hq (Subtype.ext (Subtype.ext h))
-    have hblock : u' ∈ blockFinset s u := by
-      have := (c q).2.trans (c' q).2.symm
-      exact (hr _ _).mp this
-    have hus : ψ u = 1 := hval c q
-    have hus' : ψ u' = 1 := hval c' q
+    have hblock : blockRel s u u' := Quotient.exact ((c q).2.trans (c' q).2.symm)
     have mu : u ∈ seed c ∪ seed c' := Or.inl (Or.inr ⟨q, rfl⟩)
     have mu' : u' ∈ seed c ∪ seed c' := Or.inr (Or.inr ⟨q, rfl⟩)
-    have m0 : (0 : G) ∈ seed c ∪ seed c' := Or.inl (Or.inl (Or.inl rfl))
-    have ms : s ∈ seed c ∪ seed c' := Or.inl (Or.inl (Or.inr rfl))
-    have hne0 : ∀ g : G, ψ g = 1 → g ≠ 0 := fun g hg h => by
-      rw [h, hψ0] at hg; exact absurd hg (by decide)
-    have hnes : ∀ g : G, ψ g = 1 → g ≠ s := fun g hg h => by
-      rw [h, hψs] at hg; exact absurd hg (by decide)
-    simp only [blockFinset, Finset.mem_insert, Finset.mem_singleton] at hblock
-    rcases hblock with h | h | h | h
-    · exact huu h.symm
-    · -- u' = u + s
-      refine hfree u mu s ms (hnes u hus) (fun e => huu (by rw [h, e])) ?_ (h ▸ mu')
-      · intro e; have := congrArg ψ e; rw [map_add, hus, hψs] at this
-        exact absurd this (by decide)
-    · -- u' = -u
-      refine hfree u mu u' mu' huu (fun e => hne0 u hus ?_) (fun e => hne0 u' hus' ?_) ?_
-      · rw [h] at e; rw [← e]; abel
-      · rw [h] at e ⊢; rw [← e]; abel
-      · rw [h, add_neg_cancel]; exact m0
-    · -- u' = -u + s
-      refine hfree u mu u' mu' huu (fun e => hnes u hus ?_) (fun e => hnes u' hus' ?_) ?_
-      · rw [h] at e; rw [← e]; abel
-      · rw [h] at e ⊢; rw [← e]; abel
-      · rw [h]; abel_nf; exact ms
+    have hu : u ≠ 0 := psi_one_ne_zero ψ (hval c q) hψ0
+    rcases hblock with (h | h) | h
+    · exact huu (sub_eq_zero.mp h).symm
+    · have heq : u' = u + s := sub_eq_iff_eq_add'.mp h
+      have ms : s ∈ seed c ∪ seed c' := Or.inl (Or.inl (Or.inr rfl))
+      exact hfree u mu s ms (psi_one_ne_zero ψ (hval c q) hψs)
+        (fun e => huu (heq.trans e).symm) (add_ne_right.mpr hu) (heq ▸ mu')
+    · have hu' : u' ≠ 0 := psi_one_ne_zero ψ (hval c' q) hψ0
+      refine hfree u mu u' mu' huu (add_ne_left.mpr hu') (add_ne_right.mpr hu) ?_
+      rw [add_comm]; exact Or.inl (Or.inl h)
   have hcard : Fintype.card C ≤ maxDistinctSumFreeCount G :=
     card_le_maxDistinctSumFreeCount seed key1 key2
   have hC : Fintype.card C = ∏ q, Fintype.card {x : Odd' ψ // Quotient.mk r x = q} :=
@@ -1616,10 +1559,6 @@ variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G] (ψ : G →+ Z
 /-- The odd coset as a finset. -/
 private def oddF : Finset G := univ.filter fun x => ψ x = 1
 
-omit [Fintype G] [DecidableEq G] in
-private theorem psi_one_ne_zero {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : x ≠ t := by
-  rintro rfl; rw [hx] at ht; exact absurd ht (by decide)
-
 variable {ψ}
 
 omit [Fintype G] [DecidableEq G] in
@@ -1638,10 +1577,6 @@ private theorem not_distinctLinkLoop_of_odd {T : Finset G} (hT : ∀ t ∈ T, ψ
     (hx : ψ x = 1) : ¬ DistinctLinkLoop (T : Set G) x := by
   rintro ⟨u, hu, v, hv, -, -, -, h | h | h⟩ <;> have := congrArg ψ h <;>
     simp [hT u hu, hT v hv, hx] at this
-
-omit [Fintype G] [DecidableEq G] in
-private theorem psi_add_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (x + t) = 1 := by
-  rw [map_add, hx, ht, add_zero]
 
 omit [Fintype G] [DecidableEq G] in
 private theorem psi_sub_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (t - x) = 1 := by
@@ -1934,12 +1869,10 @@ omit [Fintype G] in
 private theorem mem_triZ {z : G} : z ∈ triZ s ↔ z = 0 ∨ z = s ∨ z = -s := by simp [triZ]
 
 omit [Fintype G] in
-private theorem triZ_neg (h3 : s + s + s = 0) {z : G} (hz : z ∈ triZ s) : -z ∈ triZ s := by
-  rw [mem_triZ] at hz ⊢
-  rcases hz with rfl | rfl | rfl
-  · left; simp
-  · right; right; rfl
-  · right; left; simp
+/-- In an abelian group with decidable equality, `z ∈ triZ s` implies `-z ∈ triZ s`
+for every `s`, regardless of its order. -/
+private theorem triZ_neg {z : G} (hz : z ∈ triZ s) : -z ∈ triZ s := by
+  rcases mem_triZ.mp hz with rfl | rfl | rfl <;> simp [triZ]
 
 omit [Fintype G] in
 private theorem triZ_add (h3 : s + s + s = 0) {a b : G} (ha : a ∈ triZ s) (hb : b ∈ triZ s) :
@@ -1952,7 +1885,7 @@ private theorem triZ_add (h3 : s + s + s = 0) {a b : G} (ha : a ∈ triZ s) (hb 
 omit [Fintype G] in
 private theorem triZ_sub (h3 : s + s + s = 0) {a b : G} (ha : a ∈ triZ s) (hb : b ∈ triZ s) :
     a - b ∈ triZ s := by
-  rw [sub_eq_add_neg]; exact triZ_add h3 ha (triZ_neg h3 hb)
+  rw [sub_eq_add_neg]; exact triZ_add h3 ha (triZ_neg hb)
 
 omit [Fintype G] in
 /-- If `ψ s = 0` and `ψ c = 1`, then `ψ` equals `1` on the translate `c + {0, s, -s}`. -/
@@ -1964,22 +1897,13 @@ private theorem psi_add_triZ (hψs : ψ s = 0) {c z : G} (hc : ψ c = 1) (hz : z
 private def triRel (s : G) (x y : G) : Prop := y - x ∈ triZ s ∨ y + x ∈ triZ s
 
 omit [Fintype G] in
-private theorem triRel_equivalence (h3 : s + s + s = 0) : Equivalence (triRel s) where
-  refl x := Or.inl (by rw [sub_self]; exact mem_triZ.mpr (Or.inl rfl))
-  symm {x y} h := by
-    rcases h with h | h
-    · left; rw [← neg_sub]; exact triZ_neg h3 h
-    · right; rw [add_comm]; exact h
-  trans {x y w} h₁ h₂ := by
-    have e1 : w - x = (w - y) + (y - x) := by abel
-    have e2 : w + x = (w + y) - (y - x) := by abel
-    have e3 : w + x = (w - y) + (y + x) := by abel
-    have e4 : w - x = (w + y) - (y + x) := by abel
-    rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
-    · left; rw [e1]; exact triZ_add h3 h₂ h₁
-    · right; rw [e2]; exact triZ_sub h3 h₂ h₁
-    · right; rw [e3]; exact triZ_add h3 h₂ h₁
-    · left; rw [e4]; exact triZ_sub h3 h₂ h₁
+private theorem triRel_equivalence (h3 : s + s + s = 0) : Equivalence (triRel s) := by
+  let Z : AddSubgroup G := {
+    carrier := ↑(triZ s)
+    zero_mem' := mem_triZ.mpr (Or.inl rfl)
+    add_mem' := triZ_add h3
+    neg_mem' := triZ_neg }
+  exact sub_or_add_mem_equivalence Z
 
 /-- The class setoid. -/
 private def triSetoid (h3 : s + s + s = 0) : Setoid G := ⟨triRel s, triRel_equivalence h3⟩
@@ -1994,6 +1918,17 @@ private theorem card_triZ (hs0 : s ≠ 0) (h3 : s + s + s = 0) : (triZ s).card =
   rw [triZ, card_insert_of_notMem, card_pair h2]
   simp only [mem_insert, mem_singleton, not_or]
   exact ⟨fun h => hs0 h.symm, h0⟩
+
+omit [Fintype G] in
+/-- In an abelian group with decidable equality, if `3s = 0` and `2x ∉ triZ s`, the
+translates of `triZ s` by `x` and `-x` are disjoint. -/
+private theorem disjoint_triZ_translates (h3 : s + s + s = 0) {x : G} (hgen : x + x ∉ triZ s) :
+    Disjoint ((triZ s).image (x + ·)) ((triZ s).image (-x + ·)) := by
+  refine disjoint_left.mpr fun _ hu hv => hgen ?_
+  obtain ⟨a, ha, rfl⟩ := mem_image.mp hu
+  obtain ⟨b, hb, hab⟩ := mem_image.mp hv
+  rw [show x + x = b - a by linear_combination (norm := module) -hab]
+  exact triZ_sub h3 hb ha
 
 /-- In a generic class (`2x ∉ Z`) there are at most `6` maximal independent subsets. -/
 private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ s = 0) {x : G}
@@ -2012,14 +1947,7 @@ private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ
     rw [linkG_adj_odd hT hu hw]
     simp
   have h2 : s + s = -s := by rw [eq_neg_iff_add_eq_zero]; exact h3
-  have hdisj : Disjoint A B := by
-    rw [disjoint_left]
-    intro u hu hu'
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hu
-    obtain ⟨b, hb, hab⟩ := mem_image.mp hu'
-    apply hgen
-    have : x + x = b - a := by rw [show b - a = (-x + b) - (x + a) + (x + x) by abel, hab]; abel
-    rw [this]; exact triZ_sub h3 hb ha
+  have hdisj : Disjoint A B := disjoint_triZ_translates h3 hgen
   -- any two distinct elements of a translate of Z are adjacent
   have hclique : ∀ c : G, ψ c = 1 → ∀ a ∈ triZ s, ∀ b ∈ triZ s, a ≠ b →
       (linkG {s}).Adj (c + a) (c + b) := by
@@ -2197,15 +2125,9 @@ private theorem card_triClass (hs0 : s ≠ 0) (h3 : s + s + s = 0) (x : G) :
     (x + x ∉ triZ s → (triClass s x).card = 6) ∧ (x + x ∈ triZ s → (triClass s x).card = 3) := by
   constructor
   · intro hgen
-    rw [triClass, card_union_of_disjoint, card_image_of_injective _ (add_right_injective x),
+    rw [triClass, card_union_of_disjoint (disjoint_triZ_translates h3 hgen),
+      card_image_of_injective _ (add_right_injective x),
       card_image_of_injective _ (add_right_injective (-x)), card_triZ hs0 h3]
-    rw [disjoint_left]
-    intro u hu hu'
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hu
-    obtain ⟨b, hb, hab⟩ := mem_image.mp hu'
-    apply hgen
-    have : x + x = b - a := by rw [show b - a = (-x + b) - (x + a) + (x + x) by abel, hab]; abel
-    rw [this]; exact triZ_sub h3 hb ha
   · intro hexc
     rw [triClass_exc h3 hexc, card_image_of_injective _ (add_right_injective x), card_triZ hs0 h3]
 
