@@ -150,9 +150,7 @@ theorem isFeasibleFlow_aggregate {V : Type*} [Fintype V] [DecidableEq V] {E : Ty
       (aggregate tail head u) s t (aggregate tail head f) := by
   obtain ⟨h0, hle, hcons⟩ := hf
   refine ⟨?_, ?_, ?_⟩
-  · intro p q
-    simp only [aggregate]
-    exact Finset.sum_nonneg (fun e _ => h0 e)
+  · exact aggregate_nonneg tail head f h0
   · intro p q
     simp only [aggregate]
     exact Finset.sum_le_sum (fun e _ => hle e)
@@ -201,45 +199,30 @@ theorem proportionalLift_nonzero {V : Type*} [Fintype V] [DecidableEq V] {E : Ty
   unfold proportionalLift
   exact ite_eq_right h0
 
+/-- For finite vertex and arc types with decidable equality, any real `u` and `F` and any arc `e`,
+the lift at `e` is `u e` times the ratio of `F (tail e) (head e)` to the total capacity of that
+endpoint class. If the total capacity is zero, both sides are `0`. -/
+private theorem proportionalLift_eq {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
+    [Fintype E] [DecidableEq E] (tail head : E → V) (u : E → ℝ) (F : V → V → ℝ) (e : E) :
+    proportionalLift tail head u F e =
+      F (tail e) (head e) / aggregate tail head u (tail e) (head e) * u e := by
+  unfold proportionalLift
+  split_ifs with h
+  · rw [h, div_zero, zero_mul]
+  · exact mul_div_right_comm _ _ _
+
 private theorem aggregate_proportionalLift_aux {V : Type*} [Fintype V] [DecidableEq V]
     {E : Type*} [Fintype E] [DecidableEq E] (tail head : E → V) (u : E → ℝ)
     (_hcap : ∀ e, 0 ≤ u e) (F : V → V → ℝ) (s t : V)
     (hF : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow
       (aggregate tail head u) s t F) (p q : V) :
     aggregate tail head (proportionalLift tail head u F) p q = F p q := by
-  obtain ⟨hF0, hFle, hFcons⟩ := hF
-  simp only [aggregate]
-  by_cases hT : aggregate tail head u p q = 0
-  · have hle0 : F p q ≤ 0 := by
-      have h := hFle p q
-      rw [hT] at h
-      exact h
-    have hF0' : F p q = 0 := le_antisymm hle0 (hF0 p q)
-    rw [hF0']
-    apply Finset.sum_eq_zero
-    intro e he
-    rw [Finset.mem_filter] at he
-    have he1 : tail e = p := he.2.1
-    have he2 : head e = q := he.2.2
-    have h0 : aggregate tail head u (tail e) (head e) = 0 := by
-      rw [he1, he2]
-      exact hT
-    exact proportionalLift_zero tail head u F e h0
-  · have hsum : ∀ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = p ∧ head e = q),
-        proportionalLift tail head u F e =
-          (F p q / aggregate tail head u p q) * u e := by
-      intro e he
-      rw [Finset.mem_filter] at he
-      have he1 : tail e = p := he.2.1
-      have he2 : head e = q := he.2.2
-      have h0 : aggregate tail head u (tail e) (head e) ≠ 0 := by
-        rw [he1, he2]
-        exact hT
-      rw [proportionalLift_nonzero tail head u F e h0, he1, he2]
-      ring
-    rw [Finset.sum_congr rfl hsum, ← Finset.mul_sum]
-    change (F p q / aggregate tail head u p q) * aggregate tail head u p q = F p q
-    exact div_mul_cancel₀ _ hT
+  calc aggregate tail head (proportionalLift tail head u F) p q
+      = F p q / aggregate tail head u p q * aggregate tail head u p q := by
+        refine (Finset.sum_congr rfl fun e he => ?_).trans (Finset.mul_sum _ _ _).symm
+        obtain ⟨-, rfl, rfl⟩ := Finset.mem_filter.mp he
+        exact proportionalLift_eq tail head u F e
+    _ = F p q := div_mul_cancel_of_imp fun h => le_antisymm (h ▸ hF.2.1 p q) (hF.1 p q)
 
 /-- C4: for nonnegative arc capacities, the proportional lift of a dense feasible flow
 is arc-feasible. Conservation is proved, not assumed. -/
@@ -249,45 +232,16 @@ theorem isArcFeasible_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {
     (hF : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow
       (aggregate tail head u) s t F) :
     IsArcFeasible tail head u s t (proportionalLift tail head u F) := by
-  obtain ⟨hF0, hFle, hFcons⟩ := hF
-  refine ⟨?_, ?_, ?_⟩
-  · intro e
-    by_cases hT : aggregate tail head u (tail e) (head e) = 0
-    · rw [proportionalLift_zero tail head u F e hT]
-    · rw [proportionalLift_nonzero tail head u F e hT]
-      have hTnn : 0 ≤ aggregate tail head u (tail e) (head e) :=
-        aggregate_nonneg tail head u hcap _ _
-      exact div_nonneg (mul_nonneg (hF0 _ _) (hcap e)) hTnn
-  · intro e
-    by_cases hT : aggregate tail head u (tail e) (head e) = 0
-    · rw [proportionalLift_zero tail head u F e hT]
-      exact hcap e
-    · rw [proportionalLift_nonzero tail head u F e hT]
-      have hTnn : 0 ≤ aggregate tail head u (tail e) (head e) :=
-        aggregate_nonneg tail head u hcap _ _
-      have hFle' : F (tail e) (head e) ≤ aggregate tail head u (tail e) (head e) :=
-        hFle _ _
-      calc F (tail e) (head e) * u e / aggregate tail head u (tail e) (head e)
-          = F (tail e) (head e) * (u e / aggregate tail head u (tail e) (head e)) := by ring
-        _ ≤ aggregate tail head u (tail e) (head e) *
-            (u e / aggregate tail head u (tail e) (head e)) :=
-            mul_le_mul_of_nonneg_right hFle' (div_nonneg (hcap e) hTnn)
-        _ = u e := mul_div_cancel₀ _ hT
-  · intro v hvs hvt
-    have hin : (∑ e ∈ (Finset.univ : Finset E).filter (fun e => head e = v),
-          proportionalLift tail head u F e) = ∑ p : V, F p v := by
-      rw [← aggregate_sum_incoming tail head]
-      apply Finset.sum_congr rfl
-      intro p _
-      exact aggregate_proportionalLift_aux tail head u hcap F s t ⟨hF0, hFle, hFcons⟩ p v
-    have hout : (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = v),
-          proportionalLift tail head u F e) = ∑ q : V, F v q := by
-      rw [← aggregate_sum_outgoing tail head]
-      apply Finset.sum_congr rfl
-      intro q _
-      exact aggregate_proportionalLift_aux tail head u hcap F s t ⟨hF0, hFle, hFcons⟩ v q
-    rw [incidence_mulVec, hin, hout]
-    exact sub_eq_zero.mpr (hFcons v hvs hvt)
+  have hT (e : E) : 0 ≤ aggregate tail head u (tail e) (head e) :=
+    aggregate_nonneg tail head u hcap _ _
+  refine ⟨fun e => ?_, fun e => ?_, fun v hvs hvt => ?_⟩
+  · rw [proportionalLift_eq]
+    exact mul_nonneg (div_nonneg (hF.1 _ _) (hT e)) (hcap e)
+  · rw [proportionalLift_eq]
+    exact mul_le_of_le_one_left (hcap e) (div_le_one_of_le₀ (hF.2.1 _ _) (hT e))
+  · rw [incidence_mulVec, ← aggregate_sum_incoming tail head, ← aggregate_sum_outgoing tail head]
+    simp only [aggregate_proportionalLift_aux tail head u hcap F s t hF]
+    exact sub_eq_zero.mpr (hF.2.2 v hvs hvt)
 
 /-- C4: the lift aggregates back to exactly the dense flow it came from. -/
 theorem aggregate_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} [Fintype E]
@@ -306,12 +260,10 @@ theorem flowValue_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : 
       (aggregate tail head u) s t F) :
     -((incidenceMatrix tail head).mulVec (proportionalLift tail head u F) s) =
       MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue s F := by
-  have h := flowValue_aggregate_eq_neg_mulVec tail head (proportionalLift tail head u F) s
-  have hcongr : aggregate tail head (proportionalLift tail head u F) = F := by
-    funext p q
-    exact aggregate_proportionalLift_aux tail head u hcap F s t hF p q
-  rw [hcongr] at h
-  exact h.symm
+  rw [← flowValue_aggregate_eq_neg_mulVec]
+  congr 1
+  funext p q
+  exact aggregate_proportionalLift_aux tail head u hcap F s t hF p q
 
 /-- C5: dense cut capacity of aggregated capacities equals the sum of arc capacities
 leaving `S`. Loops never cross a cut; antiparallel arcs remain distinct. -/
@@ -346,25 +298,13 @@ theorem arc_max_flow_min_cut {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
   obtain ⟨F, hF, hmax, hcut_le, S, hScut, heq⟩ :=
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.max_flow_min_cut
       (aggregate tail head u) hcap' s t hst
-  refine ⟨proportionalLift tail head u F, ?_, ?_, ?_, ?_⟩
-  · exact isArcFeasible_proportionalLift tail head u hcap F s t hF
-  · intro f' hf'
-    have h1 := flowValue_aggregate_eq_neg_mulVec tail head f' s
-    have h2 := hmax (aggregate tail head f')
-      (isFeasibleFlow_aggregate tail head u f' s t hf')
-    have h3 := flowValue_proportionalLift tail head u hcap F s t hF
-    rw [← h1, h3]
-    exact h2
-  · intro S' hS'
-    have h3 := flowValue_proportionalLift tail head u hcap F s t hF
-    have h4 := hcut_le S' hS'
-    have h5 := cutCapacity_aggregate_eq_sum_leaving tail head u S'
-    rw [h3, ← h5]
-    exact h4
-  · refine ⟨S, hScut, ?_⟩
-    have h3 := flowValue_proportionalLift tail head u hcap F s t hF
-    have h5 := cutCapacity_aggregate_eq_sum_leaving tail head u S
-    rw [h3, ← h5]
-    exact heq
+  refine ⟨proportionalLift tail head u F,
+    isArcFeasible_proportionalLift tail head u hcap F s t hF, ?_⟩
+  rw [flowValue_proportionalLift tail head u hcap F s t hF]
+  refine ⟨fun f' hf' => ?_,
+    fun S' hS' => (hcut_le S' hS').trans_eq (cutCapacity_aggregate_eq_sum_leaving tail head u S'),
+    S, hScut, heq.trans (cutCapacity_aggregate_eq_sum_leaving tail head u S)⟩
+  rw [← flowValue_aggregate_eq_neg_mulVec]
+  exact hmax _ (isFeasibleFlow_aggregate tail head u f' s t hf')
 
 end MathlibExt.Combinatorics.Graph.ArcNetwork
