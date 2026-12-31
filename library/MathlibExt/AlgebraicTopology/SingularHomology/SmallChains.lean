@@ -84,70 +84,37 @@ lemma subordinateCover_singleton (A : Set X) :
 
 lemma subordinateCover_mono {ι κ : Type*} {U : ι → Set X} {V : κ → Set X}
     (h : ∀ i, ∃ j, U i ⊆ V j) :
-    subordinateCover U ≤ subordinateCover V := by
-  apply iSup_le
-  intro i
-  obtain ⟨j, hj⟩ := h i
-  calc subordinateSet (U i) ≤ subordinateSet (V j) := subordinateSet_mono hj
-    _ ≤ subordinateCover V := le_iSup (fun k => subordinateSet (V k)) j
+    subordinateCover U ≤ subordinateCover V :=
+  iSup_le fun i => (h i).elim fun j hj =>
+    (subordinateSet_mono hj).trans (le_iSup (fun k => subordinateSet (V k)) j)
 
 lemma subordinateSet_image_le {Y : TopCat.{w}} (f : X ⟶ Y) {A : Set X} {B : Set Y}
     (h : Set.MapsTo f A B) :
     (subordinateSet A).image (TopCat.toSSet.map f) ≤ subordinateSet (X := Y) B := by
   rw [SSet.Subcomplex.image_le_iff]
-  intro n σ hσ
-  change Set.range (Y.toSSetObjEquiv n ((TopCat.toSSet.map f).app n σ)) ⊆ B
-  have eq : Y.toSSetObjEquiv n ((TopCat.toSSet.map f).app n σ) =
-      f.hom.comp (X.toSSetObjEquiv n σ) := rfl
-  rw [eq]
-  intro y hy
-  obtain ⟨z, rfl⟩ := hy
-  have hg : (X.toSSetObjEquiv n σ) z ∈ A := hσ ⟨z, rfl⟩
-  exact h hg
+  rintro n σ hσ _ ⟨z, rfl⟩
+  exact h (hσ ⟨z, rfl⟩)
 
 lemma subordinateSet_preimage {Y : TopCat.{w}} (f : X ⟶ Y) (B : Set Y) :
     (subordinateSet (X := Y) B).preimage (TopCat.toSSet.map f) = subordinateSet (f ⁻¹' B) := by
   ext n σ
   simp only [SSet.Subcomplex.preimage_obj, subordinateSet, Set.mem_preimage,
     Set.mem_ofPred_eq]
-  have eq : Y.toSSetObjEquiv n ((TopCat.toSSet.map f).app n σ) =
-      f.hom.comp (X.toSSetObjEquiv n σ) := rfl
-  rw [eq]
-  constructor
-  · intro h y hy
-    obtain ⟨z, rfl⟩ := hy
-    have hy' : f ((X.toSSetObjEquiv n σ) z) ∈ B := h ⟨_, rfl⟩
-    exact hy'
-  · intro h y hy
-    obtain ⟨z, rfl⟩ := hy
-    have hz : (X.toSSetObjEquiv n σ) z ∈ f ⁻¹' B := h ⟨z, rfl⟩
-    exact hz
+  constructor <;> rintro h _ ⟨z, rfl⟩ <;> exact h ⟨z, rfl⟩
 
 lemma subordinateCover_image_le {Y : TopCat.{w}} {ι κ : Type*} (f : X ⟶ Y)
     (U : ι → Set X) (V : κ → Set Y)
     (h : ∀ i, ∃ j, Set.MapsTo f (U i) (V j)) :
     (subordinateCover U).image (TopCat.toSSet.map f) ≤ subordinateCover (X := Y) V := by
-  have h_eq : (subordinateCover U).image (TopCat.toSSet.map f) =
-      ⨆ i, (subordinateSet (U i)).image (TopCat.toSSet.map f) := by
-    dsimp [subordinateCover]
-    rw [SSet.Subcomplex.image_iSup]
-  rw [h_eq]
-  apply iSup_le
-  intro i
-  obtain ⟨j, hj⟩ := h i
-  calc (subordinateSet (U i)).image (TopCat.toSSet.map f)
-      ≤ subordinateSet (X := Y) (V j) := subordinateSet_image_le f hj
-    _ ≤ subordinateCover (X := Y) V := le_iSup (fun k => subordinateSet (V k)) j
+  rw [subordinateCover, SSet.Subcomplex.image_iSup]
+  exact iSup_le fun i => (h i).elim fun j hj =>
+    (subordinateSet_image_le f hj).trans (le_iSup (fun k => subordinateSet (V k)) j)
 
 lemma subordinateCover_preimage {Y : TopCat.{w}} {κ : Type*} (f : X ⟶ Y)
     (V : κ → Set Y) :
     (subordinateCover (X := Y) V).preimage (TopCat.toSSet.map f) =
       subordinateCover (fun k => f ⁻¹' (V k)) := by
-  dsimp [subordinateCover]
-  rw [SSet.Subcomplex.preimage_iSup]
-  congr 1
-  ext k
-  rw [subordinateSet_preimage]
+  simp only [subordinateCover, SSet.Subcomplex.preimage_iSup, subordinateSet_preimage]
 
 noncomputable abbrev singularSSetMap {Y : TopCat.{w}} (f : X ⟶ Y) :
     TopCat.toSSet.obj X ⟶ TopCat.toSSet.obj Y :=
@@ -175,15 +142,8 @@ lemma subordinateCoverSSetMap_ι {Y : TopCat.{w}} {ι κ : Type*}
 lemma subordinateCoverSSetMap_proof_irrel {Y : TopCat.{w}} {ι κ : Type*}
     (f : X ⟶ Y) (U : ι → Set X) (V : κ → Set Y)
     (h₁ h₂ : (subordinateCover U).image (TopCat.toSSet.map f) ≤ subordinateCover (X := Y) V) :
-    subordinateCoverSSetMap f U V h₁ = subordinateCoverSSetMap f U V h₂ := by
-  have eq1 : subordinateCoverSSetMap f U V h₁ ≫ (subordinateCover (X := Y) V).ι =
-      (subordinateCover U).ι ≫ TopCat.toSSet.map f := subordinateCoverSSetMap_ι f U V h₁
-  have eq2 : subordinateCoverSSetMap f U V h₂ ≫ (subordinateCover (X := Y) V).ι =
-      (subordinateCover U).ι ≫ TopCat.toSSet.map f := subordinateCoverSSetMap_ι f U V h₂
-  have heq : subordinateCoverSSetMap f U V h₁ ≫ (subordinateCover (X := Y) V).ι =
-      subordinateCoverSSetMap f U V h₂ ≫ (subordinateCover (X := Y) V).ι :=
-    Eq.trans eq1 eq2.symm
-  exact (cancel_mono (f := (subordinateCover (X := Y) V).ι)).mp heq
+    subordinateCoverSSetMap f U V h₁ = subordinateCoverSSetMap f U V h₂ :=
+  rfl
 
 noncomputable def subordinateCoverSSetMapOfMapsTo {Y : TopCat.{w}} {ι κ : Type*}
     (f : X ⟶ Y) (U : ι → Set X) (V : κ → Set Y)
@@ -242,12 +202,8 @@ section SmallChainsSimplicialLaws
 private lemma subordinateCoverSSetMap_id_aux {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     (h : (subordinateCover U).image (TopCat.toSSet.map (𝟙 X)) ≤ subordinateCover U) :
     subordinateCoverSSetMap (𝟙 X) U U h = 𝟙 _ := by
-  rw [← cancel_mono (f := (subordinateCover U).ι)]
-  calc subordinateCoverSSetMap (𝟙 X) U U h ≫ (subordinateCover U).ι
-      = (subordinateCover U).ι ≫ TopCat.toSSet.map (𝟙 X) := subordinateCoverSSetMap_ι _ _ _ _
-    _ = (subordinateCover U).ι ≫ 𝟙 _ := by rw [TopCat.toSSet.map_id]
-    _ = (subordinateCover U).ι := by rw [Category.comp_id]
-    _ = 𝟙 _ ≫ (subordinateCover U).ι := by rw [Category.id_comp]
+  rw [← cancel_mono (f := (subordinateCover U).ι), subordinateCoverSSetMap_ι]
+  simp
 
 @[simp]
 lemma subordinateCoverSSetMap_id {X : TopCat.{w}} {ι : Type*} (U : ι → Set X) :
@@ -264,27 +220,16 @@ lemma subordinateCoverSSetMap_refinement {X : TopCat.{w}} {ι κ : Type*}
     (h_le : subordinateCover U ≤ subordinateCover V)
     (h_im : (subordinateCover U).image (TopCat.toSSet.map (𝟙 X)) ≤ subordinateCover V) :
     subordinateCoverSSetMap (𝟙 X) U V h_im = SSet.Subcomplex.homOfLE h_le := by
-  rw [← cancel_mono (f := (subordinateCover V).ι)]
-  calc subordinateCoverSSetMap (𝟙 X) U V h_im ≫ (subordinateCover V).ι
-      = (subordinateCover U).ι ≫ TopCat.toSSet.map (𝟙 X) := subordinateCoverSSetMap_ι _ _ _ _
-    _ = (subordinateCover U).ι ≫ 𝟙 _ := by rw [TopCat.toSSet.map_id]
-    _ = (subordinateCover U).ι := by rw [Category.comp_id]
-    _ = SSet.Subcomplex.homOfLE h_le ≫ (subordinateCover V).ι := by
-        rw [SSet.Subcomplex.homOfLE_ι]
+  rw [← cancel_mono (f := (subordinateCover V).ι), subordinateCoverSSetMap_ι]
+  simp
 
 lemma subordinateCoverImageLE_comp {X Y Z : TopCat.{w}} {ι κ μ : Type*}
     {f : X ⟶ Y} {g : Y ⟶ Z} {U : ι → Set X} {V : κ → Set Y} {W : μ → Set Z}
     (h₁ : (subordinateCover U).image (TopCat.toSSet.map f) ≤ subordinateCover V)
     (h₂ : (subordinateCover V).image (TopCat.toSSet.map g) ≤ subordinateCover W) :
     (subordinateCover U).image (TopCat.toSSet.map (f ≫ g)) ≤ subordinateCover W := by
-  have h_eq : (subordinateCover U).image (TopCat.toSSet.map (f ≫ g)) =
-      ((subordinateCover U).image (TopCat.toSSet.map f)).image (TopCat.toSSet.map g) := by
-    rw [TopCat.toSSet.map_comp, SSet.Subcomplex.image_comp]
-  rw [h_eq]
-  calc ((subordinateCover U).image (TopCat.toSSet.map f)).image (TopCat.toSSet.map g)
-      ≤ (subordinateCover V).image (TopCat.toSSet.map g) :=
-        SSet.Subcomplex.image_monotone _ h₁
-    _ ≤ subordinateCover W := h₂
+  rw [TopCat.toSSet.map_comp, SSet.Subcomplex.image_comp]
+  exact (SSet.Subcomplex.image_monotone _ h₁).trans h₂
 
 lemma subordinateCoverSSetMap_comp {X Y Z : TopCat.{w}} {ι κ μ : Type*}
     (f : X ⟶ Y) (g : Y ⟶ Z) (U : ι → Set X) (V : κ → Set Y) (W : μ → Set Z)
@@ -292,32 +237,9 @@ lemma subordinateCoverSSetMap_comp {X Y Z : TopCat.{w}} {ι κ μ : Type*}
     (h₂ : (subordinateCover V).image (TopCat.toSSet.map g) ≤ subordinateCover W) :
     subordinateCoverSSetMap f U V h₁ ≫ subordinateCoverSSetMap g V W h₂ =
       subordinateCoverSSetMap (f ≫ g) U W (subordinateCoverImageLE_comp h₁ h₂) := by
-  have h_eq : (subordinateCoverSSetMap f U V h₁ ≫ subordinateCoverSSetMap g V W h₂) ≫
-      (subordinateCover W).ι =
-      (subordinateCover U).ι ≫ TopCat.toSSet.map (f ≫ g) := by
-    calc (subordinateCoverSSetMap f U V h₁ ≫ subordinateCoverSSetMap g V W h₂) ≫
-          (subordinateCover W).ι
-        = subordinateCoverSSetMap f U V h₁ ≫
-            (subordinateCoverSSetMap g V W h₂ ≫ (subordinateCover W).ι) := by
-          rw [Category.assoc]
-      _ = subordinateCoverSSetMap f U V h₁ ≫
-            ((subordinateCover V).ι ≫ TopCat.toSSet.map g) := by
-          rw [subordinateCoverSSetMap_ι]
-      _ = (subordinateCoverSSetMap f U V h₁ ≫ (subordinateCover V).ι) ≫
-            TopCat.toSSet.map g := by
-          rw [← Category.assoc]
-      _ = ((subordinateCover U).ι ≫ TopCat.toSSet.map f) ≫ TopCat.toSSet.map g := by
-          rw [subordinateCoverSSetMap_ι]
-      _ = (subordinateCover U).ι ≫ (TopCat.toSSet.map f ≫ TopCat.toSSet.map g) := by
-          rw [Category.assoc]
-      _ = (subordinateCover U).ι ≫ TopCat.toSSet.map (f ≫ g) := by
-          rw [← TopCat.toSSet.map_comp]
-  have h2 : subordinateCoverSSetMap (f ≫ g) U W (subordinateCoverImageLE_comp h₁ h₂) ≫
-      (subordinateCover W).ι = (subordinateCover U).ι ≫ TopCat.toSSet.map (f ≫ g) :=
-    subordinateCoverSSetMap_ι _ _ _ _
-  rw [← h2] at h_eq
-  rw [cancel_mono (f := (subordinateCover W).ι)] at h_eq
-  exact h_eq
+  rw [← cancel_mono (f := (subordinateCover W).ι), Category.assoc, subordinateCoverSSetMap_ι,
+    ← Category.assoc, subordinateCoverSSetMap_ι, subordinateCoverSSetMap_ι, Category.assoc,
+    ← TopCat.toSSet.map_comp]
 
 end SmallChainsSimplicialLaws
 
@@ -360,18 +282,8 @@ lemma smallChainMapOfImageLE_comp_inclusion {Y : TopCat.{w}} {ι κ : Type*}
     (h : (subordinateCover U).image (TopCat.toSSet.map f) ≤ subordinateCover (X := Y) V) :
     smallChainMapOfImageLE R f U V h ≫ smallChainInclusion (X := Y) R V =
       smallChainInclusion R U ≫ singularChainMap R f := by
-  dsimp [smallChainMapOfImageLE, smallChainInclusion, singularChainMap]
-  calc ((SSet.chainComplexFunctor C).obj R).map (subordinateCoverSSetMap f U V h) ≫
-        ((SSet.chainComplexFunctor C).obj R).map (subordinateCover V).ι
-      = ((SSet.chainComplexFunctor C).obj R).map
-          (subordinateCoverSSetMap f U V h ≫ (subordinateCover V).ι) := by
-        rw [← Functor.map_comp]
-    _ = ((SSet.chainComplexFunctor C).obj R).map
-          ((subordinateCover U).ι ≫ TopCat.toSSet.map f) := by
-        rw [subordinateCoverSSetMap_ι]
-    _ = ((SSet.chainComplexFunctor C).obj R).map (subordinateCover U).ι ≫
-        ((SSet.chainComplexFunctor C).obj R).map (TopCat.toSSet.map f) := by
-        rw [Functor.map_comp]
+  dsimp [smallChainMapOfImageLE]
+  rw [← Functor.map_comp, subordinateCoverSSetMap_ι, Functor.map_comp]
 
 @[simp]
 lemma smallChainMapOfMapsTo_comp_inclusion {Y : TopCat.{w}} {ι κ : Type*}
@@ -521,28 +433,16 @@ lemma smallChainMapOfImageLENatTrans_comp {X Y Z : TopCat.{w}} {ι κ μ : Type*
     smallChainMapOfImageLENatTrans (C := C) f U V h ≫
         smallChainInclusionNatTrans (C := C) (X := Y) V =
       smallChainInclusionNatTrans (C := C) (X := X) U ≫
-        (singularChainComplexFunctor C).flip.map f := by
-  apply NatTrans.ext; funext R
-  simp only [NatTrans.comp_app, smallChainMapOfImageLENatTrans_app,
-    smallChainInclusionNatTrans_app, Functor.flip_map_app]
-  have h_comp := smallChainMapOfImageLE_comp_inclusion (C := C) R f U V h
-  have h_sing : singularChainMap (C := C) R f =
-      ((singularChainComplexFunctor C).obj R).map f := rfl
-  rw [h_sing] at h_comp; exact h_comp
+        (singularChainComplexFunctor C).flip.map f :=
+  NatTrans.ext (funext fun R => smallChainMapOfImageLE_comp_inclusion R f U V h)
 @[simp] lemma smallChainMapOfMapsToNatTrans_comp_inclusion {X Y : TopCat.{w}} {ι κ : Type*}
     (f : X ⟶ Y) (U : ι → Set X) (V : κ → Set Y)
     (hMaps : ∀ i, ∃ j, Set.MapsTo f (U i) (V j)) :
     smallChainMapOfMapsToNatTrans (C := C) f U V hMaps ≫
         smallChainInclusionNatTrans (C := C) (X := Y) V =
       smallChainInclusionNatTrans (C := C) (X := X) U ≫
-        (singularChainComplexFunctor C).flip.map f := by
-  apply NatTrans.ext; funext R
-  simp only [NatTrans.comp_app, smallChainMapOfMapsToNatTrans_app,
-    smallChainInclusionNatTrans_app, Functor.flip_map_app]
-  have h_comp := smallChainMapOfMapsTo_comp_inclusion (C := C) R f U V hMaps
-  have h_sing : singularChainMap (C := C) R f =
-      ((singularChainComplexFunctor C).obj R).map f := rfl
-  rw [h_sing] at h_comp; exact h_comp
+        (singularChainComplexFunctor C).flip.map f :=
+  NatTrans.ext (funext fun R => smallChainMapOfMapsTo_comp_inclusion R f U V hMaps)
 
 end SmallChainsCoefficient
 
@@ -634,55 +534,9 @@ lemma smallChainInclusion_comp_projection (R : C)
         smallChainProjection R U n =
       𝟙 ((smallChainComplex (C := C) R U).X n) := by
   refine SSet.chainComplex_hom_ext
-      (X := (subordinateCover U).toSSet) (R := R) (n := n) ?_
-  intro x
-  have h1 : (subordinateCover U).toSSet.ιChainComplex (R := R) x ≫
-      (smallChainInclusion (C := C) R U).f n ≫
-        smallChainProjection R U n =
-      (TopCat.toSSet.obj X).ιChainComplex (R := R)
-        ((subordinateCover U).ι.app _ x) ≫
-        smallChainProjection R U n := by
-    rw [SSet.ι_chainComplexMap_f_assoc]
-  rw [h1]
-  have h2 : (subordinateCover U).ι.app
-      (Opposite.op (SimplexCategory.mk n)) x = x.1 := rfl
-  rw [h2]
-  have : (TopCat.toSSet.obj X).ιChainComplex (R := R) x.1 ≫
-      smallChainProjection R U n =
-      (subordinateCover U).toSSet.ιChainComplex (R := R) x := by
-    have hmem : x.1 ∈ (subordinateCover U).obj
-        (Opposite.op (SimplexCategory.mk n)) := x.2
-    calc (TopCat.toSSet.obj X).ιChainComplex (R := R) x.1 ≫
-        smallChainProjection R U n
-        = Sigma.ι (fun _ : (TopCat.toSSet.obj X).obj
-            (Opposite.op (SimplexCategory.mk n)) => R) x.1 ≫
-          smallChainProjection R U n := rfl
-      _ = (fun σ : (TopCat.toSSet.obj X).obj
-          (Opposite.op (SimplexCategory.mk n)) =>
-          @dite _ (σ ∈ (subordinateCover U).obj
-              (Opposite.op (SimplexCategory.mk n)))
-            (Classical.dec _) (fun h =>
-              (subordinateCover U).toSSet.ιChainComplex
-                (R := R) ⟨σ, h⟩) (fun _ => 0)) x.1 := by
-        simp only [smallChainProjection, Sigma.ι_comp_desc]
-      _ = @dite _ (x.1 ∈ (subordinateCover U).obj
-            (Opposite.op (SimplexCategory.mk n)))
-          (Classical.dec _) (fun h =>
-            (subordinateCover U).toSSet.ιChainComplex
-              (R := R) ⟨x.1, h⟩) (fun _ => 0) := rfl
-      _ = (subordinateCover U).toSSet.ιChainComplex
-          (R := R) ⟨x.1, hmem⟩ := by
-        simp [hmem]
-      _ = (subordinateCover U).toSSet.ιChainComplex
-          (R := R) x := by
-        have heq : (⟨x.1, hmem⟩ :
-            (subordinateCover U).toSSet.obj
-              (Opposite.op (SimplexCategory.mk n))) = x := by
-          ext
-          rfl
-        rw [heq]
-  rw [this]
-  rw [Category.comp_id]
+      (X := (subordinateCover U).toSSet) (R := R) (n := n) fun x => ?_
+  rw [SSet.ι_chainComplexMap_f_assoc, Category.comp_id]
+  simp [smallChainProjection, SSet.ιChainComplex, x.2]
 
 noncomputable instance smallChainInclusion_f_isSplitMono
     (R : C) {X : TopCat.{w}} {ι : Type*}
