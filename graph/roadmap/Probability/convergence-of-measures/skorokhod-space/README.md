@@ -32,3 +32,4 @@
 - [Continuity of a càdlàg process at an independent time with diffuse law](continuity-at-an-independent-time-with-diffuse-law.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](c-tightness-criterion.md)
 - [Markov chains on a finite set with converging generators converge in Skorokhod space](chains-with-converging-generators-converge-in-skorokhod-space.md)
+- [Jump separation for a chain on a deterministic grid](jump-separation-for-a-chain-on-a-deterministic-grid.md)

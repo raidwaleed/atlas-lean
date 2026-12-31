@@ -6,6 +6,7 @@
 - [Finite-state Markov chains satisfy the general one-step Markov property](cond-exp-indicator.md)
 - [Finite Markov chains satisfy the general Markov property](to-is-markov-chain.md)
 - [One-step forward equation](map-succ-eq-bind.md)
+- [Transition powers between two rounded observation times](transition-powers-between-two-rounded-observation-times.md)
 
 - [Möhle's lemma on Markov chains with two time scales](mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Strong lumpability onto the image of a finite Markov chain](strong-lumpability-of-finite-markov-chains.md)
