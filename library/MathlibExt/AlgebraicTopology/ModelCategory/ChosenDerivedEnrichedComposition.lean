@@ -53,18 +53,29 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   (qc : CofibrantReplacementData (C := C))
   (rc : FibrantReplacementData (C := C))
 
-/-- The actual original object behind a canonical source localization object. -/
-def sourceObject : (weakEquivalences C).Localization → C :=
+omit [ModelCategory C] in
+/-- The actual original object behind a canonical source localization object.
+Only the weak equivalences of `C` are used. -/
+def sourceObject [CategoryWithWeakEquivalences C] : (weakEquivalences C).Localization → C :=
   (Localization.Construction.objEquiv (weakEquivalences C)).symm
 
-/-- The same original RQ object in the actual scalar base-change enrichment. -/
-def baseObject (X : (weakEquivalences C).Localization) :
+omit [ModelCategory V] [MonoidalCategory (weakEquivalences V).Localization]
+  [(weakEquivalences V).Q.LaxMonoidal] in
+/-- The same original RQ object in the actual scalar base-change enrichment.
+Only the weak equivalences of `V` are used, not a model structure on `V`. -/
+def baseObject [CategoryWithWeakEquivalences V] [MonoidalCategory (weakEquivalences V).Localization]
+    [(weakEquivalences V).Q.LaxMonoidal] (X : (weakEquivalences C).Localization) :
     TransportEnrichment (weakEquivalences V).Q C :=
   (bifibrant qc rc).obj (sourceObject X)
 
-/-- Base change of the original enrichment constructs composition and units on RQ objects. -/
+omit [ModelCategory V] [MonoidalCategory (weakEquivalences V).Localization]
+  [(weakEquivalences V).Q.LaxMonoidal] in
+/-- Base change of the original enrichment constructs composition and units on RQ objects.
+Only the weak equivalences of `V` are used, not a model structure on `V`. -/
 @[instance_reducible]
-def baseEnrichment : EnrichedCategory (weakEquivalences V).Localization
+def baseEnrichment [CategoryWithWeakEquivalences V]
+    [MonoidalCategory (weakEquivalences V).Localization] [(weakEquivalences V).Q.LaxMonoidal] :
+    EnrichedCategory (weakEquivalences V).Localization
     (weakEquivalences C).Localization where
   Hom X Y := baseObject (V := V) qc rc X ⟶[(weakEquivalences V).Localization]
     baseObject (V := V) qc rc Y

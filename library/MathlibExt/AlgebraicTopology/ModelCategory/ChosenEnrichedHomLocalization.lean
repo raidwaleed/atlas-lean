@@ -71,7 +71,7 @@ theorem hom_source_weak (h : HomClassCompatibility (V := V) (C := C))
   let : WeakEquivalence (eHomWhiskerRight V f Y) :=
     sourceFunctor_weak_of_trivialCofibrations (C := C) (D := V)
       ((eHomFunctor V C).flip.obj Y) (fun i => by
-        intro hI hWi
+        intro hI hWi _
         change WeakEquivalence (eHomWhiskerRight V i Y)
         exact (weakEquivalence_iff _).mpr (h.source Y i).2) f
   exact mem_weakEquivalences _
@@ -86,7 +86,7 @@ theorem hom_target_weak (h : HomClassCompatibility (V := V) (C := C))
   let : WeakEquivalence (eHomWhiskerLeft V X g) :=
     targetFunctor_weak_of_trivialFibrations (C := C) (D := V)
       (eCoyoneda V X) (fun p => by
-        intro hP hWp
+        intro hP hWp _
         change WeakEquivalence (eHomWhiskerLeft V X p)
         exact (weakEquivalence_iff _).mpr (h.target X p).2) g
   exact mem_weakEquivalences _
@@ -94,24 +94,32 @@ theorem hom_target_weak (h : HomClassCompatibility (V := V) (C := C))
 variable (qc : CofibrantReplacementData (C := C))
   (rc : FibrantReplacementData (C := C))
 
-/-- The literal original Q/R Hom bifunctor, followed by the weak localization of V. -/
-def raw : Cᵒᵖ ⥤ C ⥤ (weakEquivalences V).Localization :=
+omit [ModelCategory V] in
+/-- The literal original Q/R Hom bifunctor, followed by the weak localization of V.
+Only the weak equivalences of `V` are used, not a model structure on `V`. -/
+def raw [CategoryWithWeakEquivalences V] : Cᵒᵖ ⥤ C ⥤ (weakEquivalences V).Localization :=
   Enriched.BivariantHomChange.functor (weakEquivalences V).Q qc.Q rc.R
 
-/-- Every object is the localization of the same original full Q/R Hom object. -/
-theorem raw_obj (X Y : C) :
+omit [ModelCategory V] in
+/-- Every object is the localization of the same original full Q/R Hom object.
+Only the weak equivalences of `V` are used. -/
+theorem raw_obj [CategoryWithWeakEquivalences V] (X Y : C) :
     ((raw (V := V) qc rc).obj (op X)).obj Y =
       (weakEquivalences V).Q.obj (qc.Q.obj X ⟶[V] rc.R.obj Y) :=
   rfl
 
-/-- Every source map is the original Q map under full enriched precomposition. -/
-theorem raw_source {X X' : C} (f : X ⟶ X') (Y : C) :
+omit [ModelCategory V] in
+/-- Every source map is the original Q map under full enriched precomposition.
+Only the weak equivalences of `V` are used. -/
+theorem raw_source [CategoryWithWeakEquivalences V] {X X' : C} (f : X ⟶ X') (Y : C) :
     ((raw (V := V) qc rc).map f.op).app Y =
       (weakEquivalences V).Q.map (eHomWhiskerRight V (qc.Q.map f) (rc.R.obj Y)) :=
   rfl
 
-/-- Every target map is the original R map under full enriched postcomposition. -/
-theorem raw_target (X : C) {Y Y' : C} (g : Y ⟶ Y') :
+omit [ModelCategory V] in
+/-- Every target map is the original R map under full enriched postcomposition.
+Only the weak equivalences of `V` are used. -/
+theorem raw_target [CategoryWithWeakEquivalences V] (X : C) {Y Y' : C} (g : Y ⟶ Y') :
     ((raw (V := V) qc rc).obj (op X)).map g =
       (weakEquivalences V).Q.map (eHomWhiskerLeft V (qc.Q.obj X) (rc.R.map g)) :=
   rfl

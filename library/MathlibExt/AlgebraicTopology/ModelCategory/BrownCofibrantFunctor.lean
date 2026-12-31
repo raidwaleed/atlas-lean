@@ -14,9 +14,12 @@ public import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 /-!
 # Brown's lemma for covariant functors on cofibrant objects
 
-A functor `F : C ⥤ D` between model categories that sends trivial cofibrations with cofibrant
+A functor `F : C ⥤ D` from a model category `C` that sends trivial cofibrations with cofibrant
 source to weak equivalences sends weak equivalences between cofibrant objects to weak
-equivalences. No adjoint, colimit preservation, monoidal, braided or closed structure is used.
+equivalences. The target `D` is only a category with weak equivalences satisfying
+two-out-of-three and containing the identities; a functor between model categories is the
+special case of a model category `D`. No adjoint, colimit preservation, monoidal, braided or
+closed structure is used.
 
 The factorization is supplied, so its legs can be read back:
 
@@ -50,10 +53,12 @@ namespace HomotopicalAlgebra
 
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
 
-variable {D : Type uD} [Category.{vD} D] [ModelCategory D]
+variable {D : Type uD} [Category.{vD} D] [CategoryWithWeakEquivalences D]
+  [(weakEquivalences D).HasTwoOutOfThreeProperty] [(weakEquivalences D).ContainsIdentities]
 
 /-- If `F` sends both legs `h.i` and `h.s` of a supplied cofibrant Brown factorization of `f` to
-weak equivalences, then `F.map f` is a weak equivalence. -/
+weak equivalences, then `F.map f` is a weak equivalence. The target `D` need only be a category
+with weak equivalences satisfying two-out-of-three and containing the identities. -/
 theorem functor_weakEquivalence_of_cofibrantBrownFactorization (F : C ⥤ D) {X Y : C}
     {f : X ⟶ Y} (h : CofibrantBrownFactorization f) [WeakEquivalence (F.map h.i)]
     [WeakEquivalence (F.map h.s)] : WeakEquivalence (F.map f) := by
@@ -65,7 +70,9 @@ theorem functor_weakEquivalence_of_cofibrantBrownFactorization (F : C ⥤ D) {X 
 
 /-- **Brown's lemma for a covariant functor, supplied factorization.** If `F` sends every trivial
 cofibration with cofibrant source to a weak equivalence, then it sends the weak map `f` between
-cofibrant objects to a weak equivalence, through the two trivial legs of `h`. -/
+cofibrant objects to a weak equivalence, through the two trivial legs of `h`. The target `D` need
+only be a category with weak equivalences satisfying two-out-of-three and containing the
+identities. -/
 theorem functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))
@@ -78,10 +85,11 @@ theorem functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization (F 
   exact functor_weakEquivalence_of_cofibrantBrownFactorization F h
 
 /-- **Brown's lemma for a covariant functor with a supplied copair factorization.**
-If `F` sends every trivial cofibration with cofibrant source to a weak equivalence, then
-`F.map f` is a weak equivalence for every weak equivalence `f : X ⟶ Y` between cofibrant
-objects. The supplied cofibration/trivial-fibration factorization `d` of
-`coprod.desc f (𝟙 Y)` gives the legs `coprod.inl ≫ d.i` and `coprod.inr ≫ d.i`. -/
+Let `C` be a model category. If `F` sends every trivial cofibration with cofibrant source to a weak
+equivalence, then `F.map f` is a weak equivalence for every weak equivalence `f : X ⟶ Y` between
+cofibrant objects. The supplied cofibration/trivial-fibration factorization `d` of `coprod.desc f (𝟙
+Y)` gives the legs `coprod.inl ≫ d.i` and `coprod.inr ≫ d.i`. The target `D` need only be a category
+with weak equivalences satisfying two-out-of-three and containing the identities. -/
 theorem functor_weakEquivalence_of_copairFactorization (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))
@@ -91,9 +99,10 @@ theorem functor_weakEquivalence_of_copairFactorization (F : C ⥤ D)
   functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization F hF
     (CofibrantBrownFactorization.mk' f d)
 
-/-- **Brown's lemma for a covariant functor.** If `F` sends every trivial cofibration with cofibrant
-source to a weak equivalence, then `F.map f` is a weak equivalence for each weak equivalence `f`
-between cofibrant objects. -/
+/-- **Brown's lemma for a covariant functor.** Let `C` be a model category. If `F` sends every
+trivial cofibration with cofibrant source to a weak equivalence, then `F.map f` is a weak
+equivalence for each weak equivalence `f` between cofibrant objects. The target `D` need only be a
+category with weak equivalences satisfying two-out-of-three and containing the identities. -/
 theorem functor_weakEquivalence_of_trivialCofibrations (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))
