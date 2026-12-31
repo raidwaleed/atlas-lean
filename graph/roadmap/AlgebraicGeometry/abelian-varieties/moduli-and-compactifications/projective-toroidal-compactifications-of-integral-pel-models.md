@@ -66,11 +66,18 @@ $X\hookrightarrow Y$. It has the following properties:
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 - [Homomorphisms and Lie algebras of semi-abelian schemes](../abelian-schemes/homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md), for semi-abelian schemes and their Lie algebras
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Normal scheme](../../varieties-and-projective-geometry/topological-reconstruction-of-varieties/is-normal-scheme.md)
+- [Line bundle](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
+- [Ampleness of a line bundle](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
+- The projective spectrum of a nonnegatively graded ring has the basic opens $D_+(s)$ for homogeneous $s$ of positive degree, consisting of homogeneous primes not containing $s$ and not containing the whole positive part.
 
 ## Proof depends on
 
 - [Polarized degeneration data and Mumford's inverse construction](polarized-degeneration-data.md), for the underlying polarized families in the cusp charts; the PEL structures require the additional data below
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](../../algebraic-stacks/flat-descent/fpqc-descent-of-quasi-coherent-module-properties.md), for checking invertibility in the descent of the Hodge lines
+- [Section rings under a proper birational map](section-rings-under-a-proper-birational-map.md)
+- [Recovering a proper scheme from ample sections](recovering-a-proper-scheme-from-ample-sections.md)
+- Inputs for the last assertion of item 2 to check in the construction: $Y$ is normal and proper over $B$, the common open is dense on both sides, and the indicated product of Hodge lines is the pullback of an ample line on $Y$.
 
 ## Expansion
 
@@ -78,6 +85,8 @@ Separate the auxiliary integral models and their normalizations, the PEL level a
 data on degenerations, the cusp labels and their torus embeddings, and the comparison of formal
 charts with the normalized blowup of the minimal model. Include the boundary ideal on that
 blowup and descent of the tautological families and Hodge lines.
+
+For the section ring in item 2, first descend the individual lines and establish ampleness of their indicated product downstairs. Write $L$ for this product on $Y$. Apply the proper birational comparison to $\pi$ and $L$, including degree zero, and recover $Y$ from the full graded ring. This step uses neither ampleness on $T$ nor generation of the ring in degree one.
 
 ## Sources
 
