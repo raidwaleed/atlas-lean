@@ -33,61 +33,36 @@ variable {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
 private lemma sup_le_sup_iff {ι : Type*} (f : ι → A)
     (hd : Pairwise fun i j => Disjoint (f i) (f j)) (s t : Finset ι) :
     s.sup f ≤ t.sup f ↔ ∀ i ∈ s, i ∉ t → f i = ⊥ := by
-  classical
-  constructor
-  · intro h i hi hit
-    have hd' : Disjoint (f i) (t.sup f) := by
-      apply Finset.disjoint_sup_right.mpr
-      intro j hj
-      exact hd (fun hij => hit (hij ▸ hj))
-    exact hd'.eq_bot_of_le ((Finset.le_sup hi).trans h)
-  · intro h
-    apply Finset.sup_le
-    intro i hi
-    by_cases hit : i ∈ t
+  rw [Finset.sup_le_iff]
+  refine forall₂_congr fun i _ => ⟨fun h hit => ?_, fun h => ?_⟩
+  · exact (Finset.disjoint_sup_right.mpr fun j hj =>
+      hd (ne_of_mem_of_not_mem hj hit).symm).eq_bot_of_le h
+  · by_cases hit : i ∈ t
     · exact Finset.le_sup hit
-    · rw [h i hi hit]
-      exact bot_le
+    · exact (h hit).trans_le bot_le
 
 private lemma matching_split (hB : ∀ b : B, ¬ IsAtom b) (a₀ a₁ : A) (b : B)
     (hz : a₀ ⊔ a₁ = ⊥ ↔ b = ⊥) :
     ∃ b₀ b₁ : B, b₀ ⊔ b₁ = b ∧ Disjoint b₀ b₁ ∧
       (a₀ = ⊥ ↔ b₀ = ⊥) ∧ (a₁ = ⊥ ↔ b₁ = ⊥) := by
-  classical
   by_cases h₀ : a₀ = ⊥
-  · refine ⟨⊥, b, bot_sup_eq b, disjoint_bot_left, ?_, ?_⟩
-    · exact iff_of_true h₀ rfl
-    · simpa only [h₀, bot_sup_eq] using hz
+  · exact ⟨⊥, b, bot_sup_eq b, disjoint_bot_left, iff_of_true h₀ rfl, by simpa [h₀] using hz⟩
   by_cases h₁ : a₁ = ⊥
-  · refine ⟨b, ⊥, sup_bot_eq b, disjoint_bot_right, ?_, ?_⟩
-    · simpa only [h₁, sup_bot_eq] using hz
-    · exact iff_of_true h₁ rfl
+  · exact ⟨b, ⊥, sup_bot_eq b, disjoint_bot_right, by simpa [h₁] using hz, iff_of_true h₁ rfl⟩
   have hb : b ≠ ⊥ := fun h => h₀ (sup_eq_bot_iff.mp (hz.mpr h)).1
-  have hc : ∃ c : B, c < b ∧ c ≠ ⊥ := by
-    by_contra hn
-    apply hB b
-    refine ⟨hb, fun c hcb => ?_⟩
-    by_contra hc₀
-    exact hn ⟨c, hcb, hc₀⟩
-  obtain ⟨c, hcb, hc₀⟩ := hc
-  have hd₀ : b ⊓ cᶜ ≠ ⊥ := by
-    intro h
-    exact hcb.not_ge (disjoint_compl_right_iff.mp (disjoint_iff.mpr h))
-  refine ⟨c, b ⊓ cᶜ, ?_, ?_, iff_of_false h₀ hc₀, iff_of_false h₁ hd₀⟩
-  · simpa only [inf_eq_right.mpr hcb.le] using (sup_inf_inf_compl (x := b) (y := c))
-  · exact disjoint_compl_right.mono_right inf_le_right
+  obtain ⟨c, hcb, hc₀⟩ : ∃ c < b, c ≠ ⊥ := by simpa [IsAtom, hb] using hB b
+  exact ⟨c, b \ c, sup_sdiff_cancel_right hcb.le, disjoint_sdiff_self_right,
+    iff_of_false h₀ hc₀, iff_of_false h₁ (sdiff_eq_bot_iff.not.mpr hcb.not_ge)⟩
 
 private def splitCells {ι : Type*} (u v : ι → A) (i : ι × Bool) : A :=
   if i.2 then u i.1 else v i.1
 
-private lemma splitCells_sup {ι : Type*} (u v : ι → A) (s : Finset ι) :
-    (s ×ˢ (Finset.univ : Finset Bool)).sup (splitCells u v) =
-      s.sup (fun i => u i ⊔ v i) := by
-  classical
+/-- If `u i ⊔ v i = f i` for every `i`, the supremum of the split cells over the indices in `s`
+is the supremum of `f` over `s`. -/
+private lemma splitCells_sup {ι : Type*} (f u v : ι → A) (hs : ∀ i, u i ⊔ v i = f i)
+    (s : Finset ι) : (s ×ˢ (Finset.univ : Finset Bool)).sup (splitCells u v) = s.sup f := by
   rw [Finset.sup_product_left]
-  apply Finset.sup_congr rfl
-  intro i hi
-  simp [splitCells]
+  exact Finset.sup_congr rfl fun i _ => by simp [splitCells, hs]
 
 private lemma splitCells_le {ι : Type*} (f u v : ι → A)
     (hs : ∀ i, u i ⊔ v i = f i) (i : ι × Bool) :
@@ -136,10 +111,6 @@ private lemma maps_le_iff (p : Matching A B) {a a' : A} {b b' : B}
   rw [sup_le_sup_iff p.left p.left_disjoint, sup_le_sup_iff p.right p.right_disjoint]
   exact forall_congr' fun i => forall_congr' fun _ => imp_congr_right fun _ => p.zero_iff i
 
-private lemma maps_unique (p : Matching A B) {a : A} {b b' : B}
-    (h : p.Maps a b) (h' : p.Maps a b') : b = b' :=
-  le_antisymm ((p.maps_le_iff h h').mp le_rfl) ((p.maps_le_iff h' h).mp le_rfl)
-
 private instance extensionPreorder : Preorder (Matching A B) where
   le p q := ∀ ⦃a b⦄, p.Maps a b → q.Maps a b
   le_refl _ _ _ h := h
@@ -157,12 +128,8 @@ private def comm (p : Matching A B) : Matching B A where
   zero_iff i := (p.zero_iff i).symm
 
 private lemma maps_comm (p : Matching A B) {a : A} {b : B} :
-    p.comm.Maps b a ↔ p.Maps a b := by
-  constructor
-  · rintro ⟨s, hs, ht⟩
-    exact ⟨s, ht, hs⟩
-  · rintro ⟨s, hs, ht⟩
-    exact ⟨s, ht, hs⟩
+    p.comm.Maps b a ↔ p.Maps a b :=
+  exists_congr fun _ => and_comm
 
 private def initial (A B : Type*) [BooleanAlgebra A] [BooleanAlgebra B]
     [Nontrivial A] [Nontrivial B] : Matching A B where
@@ -194,31 +161,17 @@ private lemma extend_left (hB : ∀ b : B, ¬ IsAtom b) (p : Matching A B) (x : 
     right := splitCells u' v'
     left_disjoint := splitCells_pairwise p.left u v p.left_disjoint hs hd
     right_disjoint := splitCells_pairwise p.right u' v' p.right_disjoint hs' hd'
-    left_total := by
-      rw [← Finset.univ_product_univ, splitCells_sup]
-      simpa only [hs] using p.left_total
-    right_total := by
-      rw [← Finset.univ_product_univ, splitCells_sup]
-      simpa only [hs'] using p.right_total
+    left_total := (splitCells_sup p.left u v hs _).trans p.left_total
+    right_total := (splitCells_sup p.right u' v' hs' _).trans p.right_total
     zero_iff := by
       rintro ⟨i, e⟩
       cases e
       · exact hz₁ i
       · exact hz₀ i }
-  refine ⟨q, ?_, ?_⟩
-  · intro a b hab
-    obtain ⟨s, ha, hb⟩ := hab
-    refine ⟨s ×ˢ Finset.univ, ?_, ?_⟩
-    · change (s ×ˢ Finset.univ).sup (splitCells u v) = a
-      rw [splitCells_sup]
-      simpa only [hs] using ha
-    · change (s ×ˢ Finset.univ).sup (splitCells u' v') = b
-      rw [splitCells_sup]
-      simpa only [hs'] using hb
-  · let s : Finset q.Index := Finset.univ.image (fun i : p.Index => (i, true))
-    refine ⟨s.sup q.right, s, ?_, rfl⟩
-    change (Finset.univ.image (fun i : p.Index => (i, true))).sup (splitCells u v) = x
-    rw [Finset.sup_image]
+  refine ⟨q, ?_, _, Finset.univ.image (fun i : p.Index => (i, true)), ?_, rfl⟩
+  · rintro _ _ ⟨s, rfl, rfl⟩
+    exact ⟨s ×ˢ Finset.univ, splitCells_sup p.left u v hs s, splitCells_sup p.right u' v' hs' s⟩
+  · rw [Finset.sup_image]
     change Finset.univ.sup (fun i => p.left i ⊓ x) = x
     rw [← Finset.sup_inf_distrib_right, p.left_total, top_inf_eq]
 
@@ -253,26 +206,22 @@ theorem nonempty_orderIso_of_countable_atomless_booleanAlgebra
     Sum.elim (CountableAtomlessBooleanAlgebraIso.Matching.leftCofinal hB)
       (CountableAtomlessBooleanAlgebraIso.Matching.rightCofinal hA)
   let I := Order.idealOfCofinals (CountableAtomlessBooleanAlgebraIso.Matching.initial A B) D
+  have meets := Order.cofinal_meets_idealOfCofinals
+    (CountableAtomlessBooleanAlgebraIso.Matching.initial A B) D
   have hleft (a : A) : ∃ b : B, ∃ p ∈ I, p.Maps a b := by
-    obtain ⟨p, hp, hpI⟩ := Order.cofinal_meets_idealOfCofinals
-      (CountableAtomlessBooleanAlgebraIso.Matching.initial A B) D (Sum.inl a)
-    obtain ⟨b, hab⟩ := hp
+    obtain ⟨p, ⟨b, hab⟩, hpI⟩ := meets (Sum.inl a)
     exact ⟨b, p, hpI, hab⟩
-  have hright (b : B) : ∃ a : A, ∃ p ∈ I, p.Maps a b := by
-    obtain ⟨p, hp, hpI⟩ := Order.cofinal_meets_idealOfCofinals
-      (CountableAtomlessBooleanAlgebraIso.Matching.initial A B) D (Sum.inr b)
-    obtain ⟨a, hab⟩ := hp
-    exact ⟨a, p, hpI, hab⟩
   choose f hf using hleft
-  have horder (a a' : A) : f a ≤ f a' ↔ a ≤ a' := by
-    obtain ⟨p, hp, ha⟩ := hf a
-    obtain ⟨q, hq, ha'⟩ := hf a'
-    obtain ⟨r, hr, hpr, hqr⟩ := I.directed p hp q hq
-    exact (r.maps_le_iff (hpr ha) (hqr ha')).symm
+  have horder {a a' : A} {b b' : B} (h : ∃ p ∈ I, p.Maps a b) (h' : ∃ p ∈ I, p.Maps a' b') :
+      a ≤ a' ↔ b ≤ b' := by
+    obtain ⟨p, hp, ha⟩ := h
+    obtain ⟨q, hq, ha'⟩ := h'
+    obtain ⟨r, -, hpr, hqr⟩ := I.directed p hp q hq
+    exact r.maps_le_iff (hpr ha) (hqr ha')
   have hsurj : Function.Surjective f := by
     intro b
-    obtain ⟨a, p, hp, hab⟩ := hright b
-    obtain ⟨q, hq, ha⟩ := hf a
-    obtain ⟨r, hr, hpr, hqr⟩ := I.directed p hp q hq
-    exact ⟨a, r.maps_unique (hqr ha) (hpr hab)⟩
-  exact ⟨OrderIso.ofSurjective (OrderEmbedding.ofMapLEIff f horder) hsurj⟩
+    obtain ⟨p, ⟨a, hab⟩, hpI⟩ := meets (Sum.inr b)
+    have hb : ∃ p ∈ I, p.Maps a b := ⟨p, hpI, hab⟩
+    exact ⟨a, le_antisymm ((horder (hf a) hb).mp le_rfl) ((horder hb (hf a)).mp le_rfl)⟩
+  exact ⟨OrderIso.ofSurjective
+    (OrderEmbedding.ofMapLEIff f fun a a' => (horder (hf a) (hf a')).symm) hsurj⟩
