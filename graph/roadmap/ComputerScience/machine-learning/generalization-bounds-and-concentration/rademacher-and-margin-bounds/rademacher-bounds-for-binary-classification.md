@@ -6,11 +6,11 @@ $$
 \mathrm{err}_D(h) \le \mathrm{err}_S(h) + R_m(\sigma(C)) + \sqrt{\frac{\ln(1/\delta)}{2m}},
 $$
 
-and the data-dependent bound with $\hat{R}_{S_X}(\sigma(C))$ and $3\sqrt{\ln(2/\delta)/(2m)}$. Bounding the Rademacher complexity through the growth function gives $\mathrm{err}_D(h) \le \mathrm{err}_S(h) + \sqrt{2\ln\Pi_C(m)/m} + \sqrt{\ln(1/\delta)/(2m)}$, and, if every shattered set has at most $d$ points with $1 \le d \le m$, $\sqrt{2d\ln(em/d)/m}$ in place of the middle term. For an empirical risk minimizer $A$, with probability at least $1 - \delta$, $\mathrm{err}_D(A(S)) \le \mathrm{err}_D(c) + R_m(\sigma(C)) + \sqrt{2\ln(2/\delta)/m}$ for every $c \in C$.
+and the data-dependent bound with $\hat{R}_{S_X}(\sigma(C))$ and $3\sqrt{\ln(2/\delta)/(2m)}$. Bounding the Rademacher complexity through the growth function gives, for a nonempty class $C$, $\mathrm{err}_D(h) \le \mathrm{err}_S(h) + \sqrt{2\ln\Pi_C(\min\{m,|\alpha|\})/m} + \sqrt{\ln(1/\delta)/(2m)}$, and, if every shattered set has at most $d$ points with $1 \le d \le m$, $\sqrt{2d\ln(em/d)/m}$ in place of the middle term. The minimum is $m$ unless $\alpha$ has fewer than $m$ points, where the growth function at $m$ is $0$. For an empirical risk minimizer $A$, with probability at least $1 - \delta$, $\mathrm{err}_D(A(S)) \le \mathrm{err}_D(c) + R_m(\sigma(C)) + \sqrt{2\ln(2/\delta)/m}$ for every $c \in C$.
 
 ## Proof sketch
 
-The loss of $h$ at $(x, y)$ is $(1 - y'\,\sigma_h(x))/2$ with $y' = \pm 1$, and multiplying Rademacher signs by fixed signs does not change their law, which gives the halving identity. The generalization bound applies to the loss class with $[a,b] = [0,1]$; Massart's lemma over at most $\Pi_C(m)$ sign patterns and Sauer's lemma give the corollaries; the ERM bound combines the uniform bound with Hoeffding's inequality for the comparator.
+The loss of $h$ at $(x, y)$ is $(1 - y'\,\sigma_h(x))/2$ with $y' = \pm 1$, and multiplying Rademacher signs by fixed signs does not change their law, which gives the halving identity. The generalization bound applies to the loss class with $[a,b] = [0,1]$; Massart's lemma over at most $\Pi_C(\min\{m,|\alpha|\})$ sign patterns and Sauer's lemma give the corollaries; the ERM bound combines the uniform bound with Hoeffding's inequality for the comparator.
 
 ## Depends on
 

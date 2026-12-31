@@ -1,6 +1,6 @@
 # Blumer-Ehrenfeucht-Haussler-Warmuth upper bound for consistent learners
 
-Let $C$ be a class of functions $X \to \{0,1\}$ on a countable domain with measurable singletons, all of whose finite shattered sets have at most $d$ points, let $D$ be a distribution on $X \times \{0,1\}$ realizable by $C$, and let $A$ be any consistent learner for $C$. If $\varepsilon m \ge 8$, then $D^m(\mathrm{err}_D(A(S)) > \varepsilon) \le 2\,\Pi_C(2m)\,2^{-\lceil \varepsilon m/2 \rceil}$. Hence for $\varepsilon, \delta \in (0,1)$ every consistent learner, in particular every empirical risk minimizer, is an $(\varepsilon, \delta)$-PAC learner over the distributions realizable by $C$ from
+Let $C$ be a class of functions $X \to \{0,1\}$ on a countable domain with measurable singletons, all of whose finite shattered sets have at most $d$ points, let $D$ be a distribution on $X \times \{0,1\}$ realizable by $C$, and let $A$ be any consistent learner for $C$. If $\varepsilon m \ge 8$, then $D^m(\mathrm{err}_D(A(S)) > \varepsilon) \le 2\,\Pi_C(\min\{2m,|X|\})\,2^{-\lceil \varepsilon m/2 \rceil}$. The minimum is $2m$ unless $X$ has fewer than $2m$ points, where the growth function at $2m$ is $0$. Hence for $\varepsilon, \delta \in (0,1)$ every consistent learner, in particular every empirical risk minimizer, is an $(\varepsilon, \delta)$-PAC learner over the distributions realizable by $C$ from
 
 $$
 m \ge \frac{8}{\varepsilon}\Big(d \ln\frac{48}{\varepsilon} + \ln\frac{4}{\delta}\Big)
@@ -10,7 +10,7 @@ examples, so the realizable sample complexity is $O((d\ln(1/\varepsilon) + \ln(1
 
 ## Proof sketch
 
-Apply the epsilon-net theorem to the loss class $\{(x,y) \mapsto [h(x) \ne y] : h \in C\}$ under $D$, whose growth function is at most that of $C$. On a realizable sample a consistent learner outputs, almost surely, a hypothesis with no sample errors; if its error exceeds $\varepsilon$, its loss indicator is a heavy event missed by the sample.
+Apply the epsilon-net theorem to the loss class $\{(x,y) \mapsto [h(x) \ne y] : h \in C\}$ under $D$. On at most $2m$ labelled points the loss of $h$ is determined by the values of $h$ at their first coordinates, which are at most $\min\{2m,|X|\}$ points of $X$. So the loss class has at most $\Pi_C(\min\{2m,|X|\})$ patterns there. On a realizable sample a consistent learner outputs, almost surely, a hypothesis with no sample errors; if its error exceeds $\varepsilon$, its loss indicator is a heavy event missed by the sample.
 
 ## Depends on
 
