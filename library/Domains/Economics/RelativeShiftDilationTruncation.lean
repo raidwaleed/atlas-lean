@@ -49,6 +49,24 @@ other, with parameters identified without knowing `F₀`; this is
 
 namespace WantedExt.Economics.RelativeShiftDilationTruncationWanted
 
+/-- **Shift, dilation and truncation of a distribution.** For a distribution function
+$\tilde F$ on $\mathbb R$, a dilation factor $D > 0$, a shift $A \in \mathbb R$ and a truncated
+share $S \in [0, 1)$, the distribution $T_{D,A,S}\tilde F$ obtained from $\tilde F$ by dilating
+by $D$, shifting rightward by $A$ and left-truncating a share $S$ of its values:
+$T_{D,A,S}\tilde F(\varphi) = \max\{0, (\tilde F((\varphi - A)/D) - S)/(1 - S)\}$.
+
+Allowing any real $D$ and $S$ is introduced here, where $D = 0$ or $S = 1$ is read with the
+convention $x / 0 = 0$; the page's theorem applies the transform to any function
+$\tilde F : \mathbb R \to \mathbb R$, and the page's distribution function $\tilde F$, $D > 0$ and
+$S \in [0, 1)$ are the intended ones.
+
+Source: as defined on the repository page `relative-shift-dilation-and-truncation.md` in the
+folder `agglomeration-and-firm-selection-in-cities/` of
+`graph/roadmap/Economics/inventory-transport-and-spatial-models/`, which credits [P.-P. Combes,
+G. Duranton, L. Gobillon, D. Puga and S. Roux, *The productivity advantages of large cities:
+distinguishing agglomeration from firm selection*][combes2012productivity] (Section 2, the
+distribution (13) of log productivity, and Section 3, Lemma 1 with equations (14)–(15) (proof in
+the paper's Appendix C)) (not read; unverified). -/
 noncomputable def shiftDilateTruncate (F : ℝ → ℝ) (D A S : ℝ) : ℝ → ℝ :=
   fun φ => max 0 ((F ((φ - A) / D) - S) / (1 - S))
 
