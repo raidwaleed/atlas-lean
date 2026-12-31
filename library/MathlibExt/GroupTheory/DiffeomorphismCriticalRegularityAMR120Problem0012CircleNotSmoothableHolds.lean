@@ -1634,404 +1634,135 @@ private noncomputable def modA' (t : ℝ) : ℝ :=
 /-- The coordinate change from the line to the open interval `(-1, 1)`. -/
 private noncomputable def crd (y : ℝ) : ℝ := y / (1 + |y|)
 
-private lemma crd_mem (y : ℝ) : crd y ∈ Set.Ioo (-1 : ℝ) 1 := by
-  have h : 0 < 1 + |y| := by positivity
-  have h1 : |crd y| < 1 := by
-    rw [crd, abs_div, abs_of_pos h, div_lt_one h]
-    linarith
-  exact abs_lt.1 h1
-
-private lemma exists_crd {t : ℝ} (ht : t ∈ Set.Ioo (-1 : ℝ) 1) : ∃ y, crd y = t := by
-  have h : 0 < 1 - |t| := by linarith [abs_lt.2 ht]
+private lemma exists_crd {t : ℝ} (h : -1 < t) (h' : t < 1) : ∃ y, crd y = t := by
   refine ⟨t / (1 - |t|), ?_⟩
-  rw [crd, abs_div, abs_of_pos h]
-  have : 1 + |t| / (1 - |t|) = (1 - |t|)⁻¹ := by field_simp; ring
-  rw [this]; field_simp
+  have := abs_lt.2 ⟨h, h'⟩
+  rw [crd, abs_div, abs_of_pos (sub_pos.2 this)]
+  grind
 
 private lemma modE_crd (y : ℝ) : modE (crd y) = crd (y + 1) := by
-  have h1 := (crd_mem y).1
-  have h2 := (crd_mem y).2
-  rw [modE, ite_eq_right (not_le.2 h1)]
-  rcases le_total y (-1) with h | h
-  · have hy : crd y = y / (1 - y) := by rw [crd, abs_of_nonpos (by linarith)]; ring_nf
-    have hp : 0 < 1 - y := by linarith
-    rw [ite_eq_left (by rw [hy, div_le_iff₀ hp]; linarith), hy, crd, abs_of_nonpos (by linarith)]
-    have h3 : y ≠ 0 := by linarith
-    have h4 : 1 + -(y + 1) ≠ 0 := by simpa using h3
-    field_simp
-    ring
-  · rcases le_total y 0 with h0 | h0
-    · have hy : crd y = y / (1 - y) := by rw [crd, abs_of_nonpos h0]; ring_nf
-      have hp : 0 < 1 - y := by linarith
-      have hz : crd (y + 1) = (y + 1) / (2 + y) := by
-        rw [crd, abs_of_nonneg (by linarith)]; ring_nf
-      have hf : (1 + 2 * (y / (1 - y))) / (2 + 3 * (y / (1 - y))) = (y + 1) / (2 + y) := by
-        have h5 : 2 + 3 * (y / (1 - y)) = (2 + y) / (1 - y) := by field_simp; ring
-        have h6 : 1 + 2 * (y / (1 - y)) = (y + 1) / (1 - y) := by field_simp; ring
-        rw [h5, h6, div_div_div_cancel_right₀ hp.ne']
-      rw [hz, hy]
-      by_cases h3 : y / (1 - y) ≤ -(1 / 2)
-      · have h4 : y = -1 := by
-          rw [div_le_iff₀ hp] at h3; linarith
-        rw [ite_eq_left h3, h4]; norm_num
-      · rw [ite_eq_right h3, ite_eq_left (by rw [div_le_iff₀ hp]; linarith), hf]
-    · have hy : crd y = y / (1 + y) := by rw [crd, abs_of_nonneg h0]
-      have hp : 0 < 1 + y := by linarith
-      have hz : crd (y + 1) = (y + 1) / (2 + y) := by
-        rw [crd, abs_of_nonneg (by linarith)]; ring_nf
-      have h5 : 0 ≤ crd y := by rw [hy]; positivity
-      rw [ite_eq_right (by linarith), hz]
-      rcases h0.eq_or_lt with h6 | h6
-      · rw [ite_eq_left (by rw [hy, ← h6]; simp), hy, ← h6]; norm_num
-      · have h7 : 0 < crd y := by rw [hy]; positivity
-        rw [ite_eq_right (not_le.2 h7), ite_eq_left h2.le, hy]
-        have h8 : 2 - y / (1 + y) = (2 + y) / (1 + y) := by field_simp; ring
-        rw [h8, inv_div, add_comm 1 y]
+  simp only [crd, modE, div_le_iff₀ (show 0 < 1 + |y| by positivity)]
+  rcases abs_cases y with ⟨h, k⟩ | ⟨h, k⟩ <;> rcases abs_cases (y + 1) with ⟨h', k'⟩ | ⟨h', k'⟩ <;>
+    rw [h, h'] <;> split_ifs <;> grind
 
 private lemma modA_crd (y : ℝ) : modA (crd y) = crd (2 * y) := by
-  have h1 := (crd_mem y).1
-  have h2 := (crd_mem y).2
-  rw [modA, ite_eq_right (by linarith), ite_eq_right (not_le.2 h1)]
-  rcases le_or_gt y 0 with h0 | h0
-  · have hy : crd y = y / (1 - y) := by rw [crd, abs_of_nonpos h0]; ring_nf
-    have hp : 0 < 1 - y := by linarith
-    rw [ite_eq_left (by rw [hy, div_le_iff₀ hp]; linarith), hy, crd, abs_of_nonpos (by linarith)]
-    have h5 : 1 - y / (1 - y) = (1 + -(2 * y)) / (1 - y) := by field_simp; ring
-    rw [h5, ← mul_div_assoc, div_div_div_cancel_right₀ hp.ne']
-  · have hy : crd y = y / (1 + y) := by rw [crd, abs_of_pos h0]
-    have hp : 0 < 1 + y := by linarith
-    have h7 : 0 < crd y := by rw [hy]; positivity
-    rw [ite_eq_right (not_le.2 h7), ite_eq_left h2.le, hy, crd, abs_of_pos (by linarith)]
-    have h5 : 1 + y / (1 + y) = (1 + 2 * y) / (1 + y) := by field_simp; ring
-    rw [h5, ← mul_div_assoc, div_div_div_cancel_right₀ hp.ne']
+  simp only [crd, modA, abs_mul, abs_two, div_le_iff₀ (show 0 < 1 + |y| by positivity)]
+  rcases abs_cases y with ⟨h, k⟩ | ⟨h, k⟩ <;> rw [h] <;> split_ifs <;> grind
 
-private lemma modE_of_le {t : ℝ} (h : t ≤ -1) : modE t = t := ite_eq_left h
+private lemma modE_out {t : ℝ} (h : t ≤ -1 ∨ 1 ≤ t) : modE t = t ∧ modE' t = 1 := by
+  grind [modE, modE']
 
-private lemma modE_of_ge {t : ℝ} (h : 1 ≤ t) : modE t = t := by
-  rw [modE, ite_eq_right (by linarith), ite_eq_right (by linarith), ite_eq_right (by linarith)]
-  split_ifs with h1
-  · rw [le_antisymm h1 h]; norm_num
-  · rfl
-
-private lemma modA_of_le {t : ℝ} (h : t ≤ -2) : modA t = t := ite_eq_left h
-
-private lemma modA_of_ge {t : ℝ} (h : 2 ≤ t) : modA t = t := by
-  rw [modA, ite_eq_right (by linarith), ite_eq_right (by linarith), ite_eq_right (by linarith),
-    ite_eq_right (by linarith)]
-  split_ifs with h1
-  · rw [le_antisymm h1 h]; norm_num
-  · rfl
-
-private lemma modA_one : modA 1 = 1 := by norm_num [modA]
-
-private lemma modA_neg_one : modA (-1) = -1 := by norm_num [modA]
-
-private lemma modA_le {t : ℝ} (h : t ≤ -1) : modA t ≤ -1 := by
-  rw [modA]
-  split_ifs with h1
-  · exact h
-  · push Not at h1
-    nlinarith [mul_nonneg (sub_nonneg.2 h1.le) (sub_nonneg.2 h), sq_nonneg (t + 1),
-      mul_nonneg (sq_nonneg (t + 1)) (by linarith : 0 ≤ t + 2)]
-
-private lemma modA_ge {t : ℝ} (h : 1 ≤ t) : 1 ≤ modA t := by
-  rcases h.eq_or_lt with h0 | h0
-  · rw [← h0, modA_one]
-  rw [modA, ite_eq_right (by linarith), ite_eq_right (by linarith), ite_eq_right (by linarith),
-    ite_eq_right (by linarith)]
-  split_ifs with h1
-  · nlinarith [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h), sq_nonneg (t - 1),
-      mul_nonneg (sq_nonneg (t - 1)) (by linarith : 0 ≤ 2 - t)]
-  · exact h
+private lemma modA_out {t : ℝ} (h : t ≤ -2 ∨ 2 ≤ t) : modA t = t ∧ modA' t = 1 := by
+  grind [modA, modA']
 
 private lemma mod_rel (t : ℝ) : modA (modE t) = modE (modE (modA t)) := by
-  by_cases h : t ∈ Set.Ioo (-1 : ℝ) 1
-  · obtain ⟨y, rfl⟩ := exists_crd h
-    rw [modE_crd, modA_crd, modA_crd, modE_crd, modE_crd]
+  by_cases h : t ≤ -1 ∨ 1 ≤ t
+  · have h' : modA t ≤ -1 ∨ 1 ≤ modA t := by
+      rw [modA]
+      refine h.imp (fun h => ?_) fun h => ?_ <;> split_ifs <;> try linarith
+      · nlinarith [mul_nonneg (by linarith : 0 ≤ t + 2) (sub_nonneg.2 h), sq_nonneg (t + 1),
+          mul_nonneg (sq_nonneg (t + 1)) (by linarith : 0 ≤ t + 2)]
+      · rw [le_antisymm ‹_› h]; norm_num
+      · nlinarith [mul_nonneg (by linarith : 0 ≤ 2 - t) (sub_nonneg.2 h), sq_nonneg (t - 1),
+          mul_nonneg (sq_nonneg (t - 1)) (by linarith : 0 ≤ 2 - t)]
+    rw [(modE_out h).1, (modE_out h').1, (modE_out h').1]
+  · push Not at h
+    obtain ⟨y, rfl⟩ := exists_crd h.1 h.2
+    simp only [modE_crd, modA_crd]
     ring_nf
-  · rw [Set.mem_Ioo, not_and_or, not_lt, not_lt] at h
-    rcases h with h | h
-    · rw [modE_of_le h, modE_of_le (modA_le h), modE_of_le (modA_le h)]
-    · rw [modE_of_ge h, modE_of_ge (modA_ge h), modE_of_ge (modA_ge h)]
 
-private lemma lt_modE {t : ℝ} (h : t ∈ Set.Ioo (-1 : ℝ) 1) : t < modE t := by
-  obtain ⟨y, rfl⟩ := exists_crd h
-  rw [modE_crd, crd, crd, div_lt_div_iff₀ (by positivity) (by positivity)]
-  rcases abs_cases y with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
-    rcases abs_cases (y + 1) with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rw [h1, h3] <;> nlinarith
+/-- Suppose `a ≤ b` and `f` has `C`-Lipschitz derivative `f'` within `(-∞, a]`. If `f, f'`
+agree with `φ, φ'` at `a` and on `(a, b]`, and `φ, φ'` have derivatives `φ', φ''` with
+`|φ''| ≤ C` throughout `[a, b]`, then `f` has `C`-Lipschitz derivative `f'` within `(-∞, b]`. -/
+private lemma Smooth.snoc {f f' : ℝ → ℝ} (φ φ' φ'' : ℝ → ℝ) {C a b : ℝ}
+    (q : Smooth f f' C (Set.Iic a)) (hab : a ≤ b) (ha : f a = φ a ∧ f' a = φ' a)
+    (hb : ∀ x, a < x → x ≤ b → f x = φ x ∧ f' x = φ' x)
+    (hd : ∀ x, a ≤ x → x ≤ b →
+      HasDerivAt φ (φ' x) x ∧ HasDerivAt φ' (φ'' x) x ∧ |φ'' x| ≤ C) :
+    Smooth f f' C (Set.Iic b) := by
+  have e (x) (hx : x ∈ Set.Icc a b) : f x = φ x ∧ f' x = φ' x := by
+    rcases hx.1.eq_or_lt with rfl | h
+    exacts [ha, hb x h hx.2]
+  rw [← Set.Iic_union_Icc_eq_Iic hab]
+  exact q.glue (.piece (convex_Icc a b) (fun x hx => (e x hx).1) (fun x hx => (e x hx).2)
+    (fun x hx => (hd x hx.1 hx.2).1) (fun x hx => (hd x hx.1 hx.2).2.1)
+    fun x hx => (hd x hx.1 hx.2).2.2) subset_rfl Set.Icc_subset_Ici_self Set.self_mem_Iic
+    ⟨le_rfl, hab⟩
 
-private lemma modE_smooth : Smooth modE modE' 48 Set.univ := by
-  have p1 : Smooth modE modE' 48 (Set.Iic (-1)) :=
-    Smooth.piece (φ := fun x => x) (φ' := fun _ => 1) (φ'' := fun _ => 0) (convex_Iic _)
-      (fun x hx => ite_eq_left hx) (fun x hx => ite_eq_left hx) (fun x _ => hasDerivAt_id x)
-      (fun x _ => hasDerivAt_const x 1) (fun x _ => by norm_num)
-  have p2 : Smooth modE modE' 48 (Set.Icc (-1) (-(1 / 2))) :=
-    Smooth.piece (φ := fun x => -2 - x⁻¹) (φ' := fun x => (x ^ 2)⁻¹)
-      (φ'' := fun x => -(2 * x) / (x ^ 2) ^ 2) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE]
-        · rw [modE, ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE']
-        · rw [modE', ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        have h0 : x ≠ 0 := by linarith [hx.2]
-        have := (hasDerivAt_inv h0).const_sub (-2)
-        rwa [neg_neg] at this)
-      (fun x hx => by
-        have h0 : x ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hx.2])
-        have := (hasDerivAt_pow 2 x).inv h0
-        exact this.congr_deriv (by norm_num))
-      (fun x hx => by
-        have h1 : 1 / 4 ≤ x ^ 2 := by nlinarith [hx.2]
-        have h2 : (1 / 4 : ℝ) ^ 2 ≤ (x ^ 2) ^ 2 := pow_le_pow_left₀ (by norm_num) h1 2
-        rw [abs_div, abs_of_pos (by positivity : 0 < (x ^ 2) ^ 2), div_le_iff₀ (by positivity),
-          abs_of_nonneg (by linarith [hx.2])]
-        nlinarith [hx.1, hx.2])
-  have p3 : Smooth modE modE' 48 (Set.Icc (-(1 / 2)) 0) :=
-    Smooth.piece (φ := fun x => (1 + 2 * x) / (2 + 3 * x)) (φ' := fun x => ((2 + 3 * x) ^ 2)⁻¹)
-      (φ'' := fun x => -(2 * (2 + 3 * x) * 3) / ((2 + 3 * x) ^ 2) ^ 2) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE]
-        · rw [modE, ite_eq_right (by linarith), ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE']
-        · rw [modE', ite_eq_right (by linarith), ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        have h0 : 2 + 3 * x ≠ 0 := by linarith [hx.1]
-        have := (((hasDerivAt_id x).const_mul 2).const_add 1).div
-          (((hasDerivAt_id x).const_mul 3).const_add 2) h0
-        exact this.congr_deriv (by simp only [id]; field_simp; ring))
-      (fun x hx => by
-        have h0 : (2 + 3 * x) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hx.1])
-        have := ((((hasDerivAt_id x).const_mul 3).const_add 2).pow 2).inv h0
-        exact this.congr_deriv (by simp only [id]; norm_num))
-      (fun x hx => by
-        have h0 : 1 / 2 ≤ 2 + 3 * x := by linarith [hx.1]
-        set z := 2 + 3 * x
-        have h1 : 1 / 8 ≤ z ^ 3 := by
-          have := pow_le_pow_left₀ (by norm_num) h0 3; linarith
-        rw [abs_div, abs_of_pos (by positivity : 0 < (z ^ 2) ^ 2), div_le_iff₀ (by positivity),
-          abs_neg, abs_of_nonneg (by linarith)]
-        nlinarith [mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ z)])
-  have p4 : Smooth modE modE' 48 (Set.Icc 0 1) :=
-    Smooth.piece (φ := fun x => (2 - x)⁻¹) (φ' := fun x => ((2 - x) ^ 2)⁻¹)
-      (φ'' := fun x => (2 * (2 - x)) / ((2 - x) ^ 2) ^ 2) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE]
-        · rw [modE, ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modE']
-        · rw [modE', ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h),
-            ite_eq_left hx.2])
-      (fun x hx => by
-        have h0 : 2 - x ≠ 0 := by linarith [hx.2]
-        have := ((hasDerivAt_id x).const_sub 2).inv h0
-        exact this.congr_deriv (by simp only [id]; field_simp))
-      (fun x hx => by
-        have h0 : (2 - x) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hx.2])
-        have := (((hasDerivAt_id x).const_sub 2).pow 2).inv h0
-        exact this.congr_deriv (by simp only [id]; norm_num))
-      (fun x hx => by
-        have h0 : 1 ≤ 2 - x := by linarith [hx.2]
-        set z := 2 - x
-        have h1 : 1 ≤ z ^ 3 := one_le_pow₀ h0
-        rw [abs_div, abs_of_pos (by positivity : 0 < (z ^ 2) ^ 2), div_le_iff₀ (by positivity),
-          abs_of_nonneg (by linarith)]
-        nlinarith [mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ z)])
-  have p5 : Smooth modE modE' 48 (Set.Ici 1) :=
-    Smooth.piece (φ := fun x => x) (φ' := fun _ => 1) (φ'' := fun _ => 0) (convex_Ici _)
-      (fun x hx => modE_of_ge hx) (fun x hx => by
-        have hx' : 1 ≤ x := hx
-        rw [modE', ite_eq_right (by linarith), ite_eq_right (by linarith),
-          ite_eq_right (by linarith)]
-        split_ifs with h1
-        · rw [le_antisymm h1 hx']; norm_num
-        · rfl) (fun x _ => hasDerivAt_id x)
-      (fun x _ => hasDerivAt_const x 1) (fun x _ => by norm_num)
-  have q := p1.glue p2 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p3 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p4 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p5 subset_rfl subset_rfl (Set.mem_Iic.2 le_rfl) (Set.mem_Ici.2 le_rfl)
-  rwa [Set.Iic_union_Ici] at q
+-- Compute the derivative of an explicit formula.
+local macro "pieceDeriv" : tactic => `(tactic|
+  (refine (DifferentiableAt.hasDerivAt (by fun_prop (disch := positivity))).congr_deriv ?_
+   simp (disch := first | fun_prop | positivity) [deriv_fun_div, deriv_fun_mul, deriv_fun_pow,
+     deriv_fun_add, deriv_fun_sub]
+   <;> first | grind | (field_simp; ring)))
 
-private lemma modA_smooth : Smooth modA modA' 48 Set.univ := by
-  have p1 : Smooth modA modA' 48 (Set.Iic (-2)) :=
-    Smooth.piece (φ := fun x => x) (φ' := fun _ => 1) (φ'' := fun _ => 0) (convex_Iic _)
-      (fun x hx => ite_eq_left hx) (fun x hx => ite_eq_left hx) (fun x _ => hasDerivAt_id x)
-      (fun x _ => hasDerivAt_const x 1) (fun x _ => by norm_num)
-  have p2 : Smooth modA modA' 48 (Set.Icc (-2) (-1)) :=
-    Smooth.piece (φ := fun t => t / 2 - 1 / 2 - (t + 1) ^ 2 - (t + 1) ^ 3 / 2)
-      (φ' := fun t => 1 / 2 - 2 * (t + 1) - 3 / 2 * (t + 1) ^ 2)
-      (φ'' := fun t => - 2 - 3 * (t + 1)) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA]
-        · rw [modA, ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA']
-        · rw [modA', ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        have := ((((hasDerivAt_id x).div_const 2).sub_const (1 / 2)).sub
-          (((hasDerivAt_id x).add_const 1).pow 2)).sub
-            ((((hasDerivAt_id x).add_const 1).pow 3).div_const 2)
-        exact this.congr_deriv (by simp only [id]; ring))
-      (fun x hx => by
-        have := (((((hasDerivAt_id x).add_const 1).const_mul 2).const_sub (1 / 2))).sub
-          ((((hasDerivAt_id x).add_const 1).pow 2).const_mul (3 / 2))
-        exact this.congr_deriv (by simp only [id]; ring))
-      (fun x hx => by rw [abs_le]; constructor <;> linarith [hx.1, hx.2])
-  have p3 : Smooth modA modA' 48 (Set.Icc (-1) 0) :=
-    Smooth.piece (φ := fun x => 2 * x / (1 - x)) (φ' := fun x => 2 / (1 - x) ^ 2)
-      (φ'' := fun x => (4 * (1 - x)) / ((1 - x) ^ 2) ^ 2) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA]
-        · rw [modA, ite_eq_right (by linarith), ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA']
-        · rw [modA', ite_eq_right (by linarith), ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        have h0 : 1 - x ≠ 0 := by linarith [hx.2]
-        have := ((hasDerivAt_id x).const_mul 2).div ((hasDerivAt_id x).const_sub 1) h0
-        exact this.congr_deriv (by simp only [id]; field_simp; ring))
-      (fun x hx => by
-        have h0 : (1 - x) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hx.2])
-        have := (hasDerivAt_const x (2 : ℝ)).div (((hasDerivAt_id x).const_sub 1).pow 2) h0
-        exact this.congr_deriv (by simp only [id, Pi.pow_apply]; ring))
-      (fun x hx => by
-        have h0 : 1 ≤ 1 - x := by linarith [hx.2]
-        set z := 1 - x
-        have h1 : 1 ≤ z ^ 3 := one_le_pow₀ h0
-        rw [abs_div, abs_of_pos (by positivity : 0 < (z ^ 2) ^ 2), div_le_iff₀ (by positivity),
-          abs_of_nonneg (by linarith)]
-        nlinarith [mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ z)])
-  have p4 : Smooth modA modA' 48 (Set.Icc 0 1) :=
-    Smooth.piece (φ := fun x => 2 * x / (1 + x)) (φ' := fun x => 2 / (1 + x) ^ 2)
-      (φ'' := fun x => (-(4 * (1 + x))) / ((1 + x) ^ 2) ^ 2) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA]
-        · rw [modA, ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA']
-        · rw [modA', ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h),
-            ite_eq_left hx.2])
-      (fun x hx => by
-        have h0 : 1 + x ≠ 0 := by linarith [hx.1]
-        have := ((hasDerivAt_id x).const_mul 2).div ((hasDerivAt_id x).const_add 1) h0
-        exact this.congr_deriv (by simp only [id]; field_simp; ring))
-      (fun x hx => by
-        have h0 : (1 + x) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hx.1])
-        have := (hasDerivAt_const x (2 : ℝ)).div (((hasDerivAt_id x).const_add 1).pow 2) h0
-        exact this.congr_deriv (by simp only [id, Pi.pow_apply]; ring))
-      (fun x hx => by
-        have h0 : 1 ≤ 1 + x := by linarith [hx.1]
-        set z := 1 + x
-        have h1 : 1 ≤ z ^ 3 := one_le_pow₀ h0
-        rw [abs_div, abs_of_pos (by positivity : 0 < (z ^ 2) ^ 2), div_le_iff₀ (by positivity),
-          abs_neg, abs_of_nonneg (by linarith)]
-        nlinarith [mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ z)])
-  have p5 : Smooth modA modA' 48 (Set.Icc 1 2) :=
-    Smooth.piece (φ := fun t => t / 2 + 1 / 2 + (t - 1) ^ 2 - (t - 1) ^ 3 / 2)
-      (φ' := fun t => 1 / 2 + 2 * (t - 1) - 3 / 2 * (t - 1) ^ 2)
-      (φ'' := fun t => 2 - 3 * (t - 1)) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA]
-        · rw [modA, ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; norm_num [modA']
-        · rw [modA', ite_eq_right (by linarith), ite_eq_right (by linarith),
-            ite_eq_right (by linarith),
-            ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        have := ((((hasDerivAt_id x).div_const 2).add_const (1 / 2)).add
-          (((hasDerivAt_id x).sub_const 1).pow 2)).sub
-            ((((hasDerivAt_id x).sub_const 1).pow 3).div_const 2)
-        exact this.congr_deriv (by simp only [id]; ring))
-      (fun x hx => by
-        have := (((((hasDerivAt_id x).sub_const 1).const_mul 2).const_add (1 / 2))).sub
-          ((((hasDerivAt_id x).sub_const 1).pow 2).const_mul (3 / 2))
-        exact this.congr_deriv (by simp only [id]; ring))
-      (fun x hx => by rw [abs_le]; constructor <;> linarith [hx.1, hx.2])
-  have p6 : Smooth modA modA' 48 (Set.Ici 2) :=
-    Smooth.piece (φ := fun x => x) (φ' := fun _ => 1) (φ'' := fun _ => 0) (convex_Ici _)
-      (fun x hx => modA_of_ge hx) (fun x hx => by
-        have hx' : 2 ≤ x := hx
-        rw [modA', ite_eq_right (by linarith), ite_eq_right (by linarith),
-          ite_eq_right (by linarith),
-          ite_eq_right (by linarith)]
-        split_ifs with h1
-        · rw [le_antisymm h1 hx']; norm_num
-        · rfl) (fun x _ => hasDerivAt_id x)
-      (fun x _ => hasDerivAt_const x 1) (fun x _ => by norm_num)
-  have q := p1.glue p2 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p3 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p4 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p5 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Iic_union_Icc_eq_Iic (by norm_num)] at q
-  have q := q.glue p6 subset_rfl subset_rfl (Set.mem_Iic.2 le_rfl) (Set.mem_Ici.2 le_rfl)
-  rwa [Set.Iic_union_Ici] at q
+/-- Suppose `a ≤ b` and `f` has `48`-Lipschitz derivative `f'` within `(-∞, a]`. This extends
+to `(-∞, b]` if `f x = p + u / (r + s * x)` and `f' x = -u * s / (r + s * x)²` at `a` and on
+`(a, b]`, if `r + s * x ≥ 1/2` at both endpoints, and if `|2 * u * s²| ≤ 6`. -/
+private lemma Smooth.frac {f f' : ℝ → ℝ} (p u r s : ℝ) {a b : ℝ}
+    (q : Smooth f f' 48 (Set.Iic a)) (hab : a ≤ b) (h : 1 / 2 ≤ r + s * a ∧ 1 / 2 ≤ r + s * b)
+    (hu : |2 * u * s ^ 2| ≤ 6)
+    (ha : f a = p + u * (r + s * a)⁻¹ ∧ f' a = -(u * s) * (r + s * a)⁻¹ ^ 2)
+    (hb : ∀ x, a < x → x ≤ b →
+      f x = p + u * (r + s * x)⁻¹ ∧ f' x = -(u * s) * (r + s * x)⁻¹ ^ 2) :
+    Smooth f f' 48 (Set.Iic b) := by
+  refine q.snoc (fun x => p + u * (r + s * x)⁻¹) (fun x => -(u * s) * (r + s * x)⁻¹ ^ 2)
+    (fun x => 2 * u * s ^ 2 * (r + s * x)⁻¹ ^ 3) hab ha hb fun x h1 h2 => ?_
+  have hz : 1 / 2 ≤ r + s * x := by rcases le_total 0 s with hs | hs <;> nlinarith
+  have h0 : r + s * x ≠ 0 := by linarith
+  refine ⟨by pieceDeriv, by pieceDeriv, ?_⟩
+  have h3 : (r + s * x)⁻¹ ^ 3 ≤ 2 ^ 3 :=
+    pow_le_pow_left₀ (inv_nonneg.2 (by linarith)) (inv_le_of_inv_le₀ (by norm_num) (by linarith)) 3
+  rw [abs_mul, abs_of_nonneg (pow_nonneg (inv_nonneg.2 (by linarith)) 3 : 0 ≤ (r + s * x)⁻¹ ^ 3)]
+  nlinarith [abs_nonneg (2 * u * s ^ 2)]
+
+/-- Suppose `f x = c * x` and `f' x = c` whenever `x ≤ a` or `b ≤ x`. If having `48`-Lipschitz
+derivative `f'` within `(-∞, a]` implies the same for `f` within `(-∞, b]`, then `f` has
+`48`-Lipschitz derivative `f'` on the whole line. -/
+private lemma Smooth.outer {f f' : ℝ → ℝ} (c : ℝ) {a b : ℝ}
+    (hf : ∀ x, x ≤ a ∨ b ≤ x → f x = c * x ∧ f' x = c)
+    (h : Smooth f f' 48 (Set.Iic a) → Smooth f f' 48 (Set.Iic b)) : Smooth f f' 48 Set.univ := by
+  have p {s : Set ℝ} (hs : Convex ℝ s) (e : ∀ x ∈ s, x ≤ a ∨ b ≤ x) : Smooth f f' 48 s :=
+    .piece (φ' := fun _ => c) (φ'' := fun _ => 0) hs (fun x hx => (hf x (e x hx)).1)
+      (fun x hx => (hf x (e x hx)).2) (fun x _ => by simpa using (hasDerivAt_id' x).const_mul c)
+      (fun x _ => hasDerivAt_const x c) (by simp)
+  rw [← Set.Iic_union_Ici (a := b)]
+  exact (h (p (convex_Iic a) fun x => .inl)).glue (p (convex_Ici b) fun x => .inr) subset_rfl
+    subset_rfl Set.self_mem_Iic Set.self_mem_Ici
+
+private lemma modE_smooth : Smooth modE modE' 48 Set.univ :=
+  .outer 1 (fun x hx => by simpa using modE_out hx) fun q => by
+    have q := q.frac (b := -(1 / 2)) (-2) 1 0 (-1) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [modE, modE']) (by grind [modE, modE'])
+    have q := q.frac (b := 0) (2 / 3) (-(1 / 3)) 2 3 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [modE, modE']) (by grind [modE, modE'])
+    exact q.frac 0 1 2 (-1) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [modE, modE']) (by grind [modE, modE'])
+
+private lemma modA_smooth : Smooth modA modA' 48 Set.univ :=
+  .outer 1 (fun x hx => by simpa using modA_out hx) fun q => by
+    have q := q.snoc (b := -1) (fun t => t / 2 - 1 / 2 - (t + 1) ^ 2 - (t + 1) ^ 3 / 2)
+      (fun t => 1 / 2 - 2 * (t + 1) - 3 / 2 * (t + 1) ^ 2) (fun t => -2 - 3 * (t + 1))
+      (by norm_num) (by norm_num [modA, modA']) (by grind [modA, modA'])
+      (fun x h k => ⟨by pieceDeriv, by pieceDeriv, by rw [abs_le]; constructor <;> linarith⟩)
+    have q := q.frac (b := 0) (-2) 2 1 (-1) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [modA, modA']) (by grind [modA, modA'])
+    have q := q.frac (b := 1) 2 (-2) 1 1 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [modA, modA']) (by grind [modA, modA'])
+    exact q.snoc (fun t => t / 2 + 1 / 2 + (t - 1) ^ 2 - (t - 1) ^ 3 / 2)
+      (fun t => 1 / 2 + 2 * (t - 1) - 3 / 2 * (t - 1) ^ 2) (fun t => 2 - 3 * (t - 1))
+      (by norm_num) (by norm_num [modA, modA']) (by grind [modA, modA'])
+      (fun x h k => ⟨by pieceDeriv, by pieceDeriv, by rw [abs_le]; constructor <;> linarith⟩)
 
 private lemma modE'_ge (t : ℝ) : 1 / 8 ≤ modE' t := by
   rw [modE']
-  split_ifs with h1 h2 h3 h4
-  · norm_num
-  · rw [one_div]; exact inv_anti₀ (by nlinarith) (by nlinarith)
-  · rw [one_div]; exact inv_anti₀ (by nlinarith) (by nlinarith)
-  · rw [one_div]; exact inv_anti₀ (by nlinarith) (by nlinarith)
-  · norm_num
+  split_ifs <;> first
+    | norm_num; done
+    | rw [one_div]; exact inv_anti₀ (by nlinarith) (by nlinarith)
 
 private lemma modA'_ge (t : ℝ) : 1 / 8 ≤ modA' t := by
   rw [modA']
-  split_ifs with h1 h2 h3 h4 h5
-  · norm_num
-  · push Not at h1; nlinarith
-  · push Not at h2; rw [le_div_iff₀ (by nlinarith)]; nlinarith
-  · push Not at h3; rw [le_div_iff₀ (by nlinarith)]; nlinarith
-  · push Not at h4; nlinarith
-  · norm_num
-
-private lemma modE'_of_ge {t : ℝ} (h : 2 ≤ t) : modE' t = 1 := by
-  rw [modE', ite_eq_right (by linarith), ite_eq_right (by linarith), ite_eq_right (by linarith),
-    ite_eq_right (by linarith)]
-
-private lemma modA'_of_ge {t : ℝ} (h : 2 ≤ t) : modA' t = 1 := by
-  rw [modA', ite_eq_right (by linarith), ite_eq_right (by linarith), ite_eq_right (by linarith),
-    ite_eq_right (by linarith)]
-  split_ifs with h1
-  · rw [le_antisymm h1 h]; norm_num
-  · rfl
+  split_ifs <;> first | nlinarith | (rw [le_div_iff₀ (by nlinarith)]; nlinarith)
 
 /-- A bump of class `C^{1,1}` supported on `[a, b]`. -/
 private noncomputable def bmp (a b x : ℝ) : ℝ :=
@@ -2046,70 +1777,25 @@ private lemma bmp_pos {a b x : ℝ} (h1 : a < x) (h2 : x < b) : 0 < bmp a b x :=
   have := mul_pos (sub_pos.2 h1) (sub_pos.2 h2)
   positivity
 
-private lemma bmp_eq_zero {a b x : ℝ} (h : x ≤ a ∨ b ≤ x) : bmp a b x = 0 := by
-  rw [bmp]
-  split_ifs with h1 h2
-  · rfl
-  · rcases h with h | h
-    · exact absurd h h1
-    · rw [le_antisymm h2 h]; simp
-  · rfl
+private lemma bmp_eq_zero {a b x : ℝ} (h : x ≤ a ∨ b ≤ x) : bmp a b x = 0 := by grind [bmp]
 
-private lemma bmp'_eq_zero {a b x : ℝ} (h : x ≤ a ∨ b ≤ x) : bmp' a b x = 0 := by
-  rw [bmp']
-  split_ifs with h1 h2
-  · rfl
-  · rcases h with h | h
-    · exact absurd h h1
-    · rw [le_antisymm h2 h]; simp
-  · rfl
+private lemma bmp'_eq_zero {a b x : ℝ} (h : x ≤ a ∨ b ≤ x) : bmp' a b x = 0 := by grind [bmp']
 
 private lemma bmp_nonneg (a b x : ℝ) : 0 ≤ bmp a b x := by
   rw [bmp]; split_ifs <;> positivity
 
 private lemma bmp_smooth {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1 / 2) :
-    Smooth (bmp a b) (bmp' a b) 48 Set.univ := by
-  have p1 : Smooth (bmp a b) (bmp' a b) 48 (Set.Iic a) :=
-    Smooth.piece (φ := fun _ => 0) (φ' := fun _ => 0) (φ'' := fun _ => 0) (convex_Iic _)
-      (fun x hx => bmp_eq_zero (Or.inl hx)) (fun x hx => bmp'_eq_zero (Or.inl hx))
-      (fun x _ => hasDerivAt_const x 0) (fun x _ => hasDerivAt_const x 0)
-      (fun x _ => by norm_num)
-  have p2 : Smooth (bmp a b) (bmp' a b) 48 (Set.Icc a b) :=
-    Smooth.piece (φ := fun x => ((x - a) * (b - x)) ^ 2)
-      (φ' := fun x => 2 * ((x - a) * (b - x)) * (a + b - 2 * x))
-      (φ'' := fun x => 2 * (a + b - 2 * x) ^ 2 - 4 * ((x - a) * (b - x))) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [bmp_eq_zero (Or.inl h.symm.le), ← h]; simp
-        · rw [bmp, ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [bmp'_eq_zero (Or.inl h.symm.le), ← h]; simp
-        · rw [bmp', ite_eq_right (not_le.2 h), ite_eq_left hx.2])
-      (fun x _ => by
-        have := (((hasDerivAt_id' x).sub_const a).mul ((hasDerivAt_id' x).const_sub b)).pow 2
-        exact this.congr_deriv (by simp only [Pi.mul_apply]; ring))
-      (fun x _ => by
-        have := ((((hasDerivAt_id' x).sub_const a).mul
-          ((hasDerivAt_id' x).const_sub b)).const_mul 2).mul
-            (((hasDerivAt_id' x).const_mul 2).const_sub (a + b))
-        exact this.congr_deriv (by simp only [Pi.mul_apply]; ring))
-      (fun x hx => by
-        have h1 : 0 ≤ (x - a) * (b - x) := mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)
-        have h2 : (x - a) * (b - x) ≤ 1 := by nlinarith [hx.1, hx.2]
+    Smooth (bmp a b) (bmp' a b) 48 Set.univ :=
+  .outer 0 (fun x hx => by simp [bmp_eq_zero hx, bmp'_eq_zero hx]) fun q =>
+    q.snoc (fun x => ((x - a) * (b - x)) ^ 2)
+      (fun x => 2 * ((x - a) * (b - x)) * (a + b - 2 * x))
+      (fun x => 2 * (a + b - 2 * x) ^ 2 - 4 * ((x - a) * (b - x))) hab.le (by simp [bmp, bmp'])
+      (by grind [bmp, bmp']) (fun x h k => ⟨by pieceDeriv, by pieceDeriv, by
+        have h1 : 0 ≤ (x - a) * (b - x) := mul_nonneg (sub_nonneg.2 h) (sub_nonneg.2 k)
+        have h2 : (x - a) * (b - x) ≤ 1 := by nlinarith
         have h3 : (a + b - 2 * x) ^ 2 ≤ 1 := by
-          rw [sq_le_one_iff_abs_le_one, abs_le]; constructor <;> linarith [hx.1, hx.2]
-        rw [abs_le]; constructor <;> nlinarith [sq_nonneg (a + b - 2 * x)])
-  have p3 : Smooth (bmp a b) (bmp' a b) 48 (Set.Ici b) :=
-    Smooth.piece (φ := fun _ => 0) (φ' := fun _ => 0) (φ'' := fun _ => 0) (convex_Ici _)
-      (fun x hx => bmp_eq_zero (Or.inr hx)) (fun x hx => bmp'_eq_zero (Or.inr hx))
-      (fun x _ => hasDerivAt_const x 0) (fun x _ => hasDerivAt_const x 0)
-      (fun x _ => by norm_num)
-  have q := p1.glue p2 subset_rfl Set.Icc_subset_Ici_self (Set.mem_Iic.2 le_rfl)
-    ⟨le_rfl, hab.le⟩
-  rw [Set.Iic_union_Icc_eq_Iic hab.le] at q
-  have q := q.glue p3 subset_rfl subset_rfl (Set.mem_Iic.2 le_rfl) (Set.mem_Ici.2 le_rfl)
-  rwa [Set.Iic_union_Ici] at q
+          rw [sq_le_one_iff_abs_le_one, abs_le]; constructor <;> linarith
+        rw [abs_le]; constructor <;> nlinarith [sq_nonneg (a + b - 2 * x)]⟩)
 
 private lemma bmp'_abs_le {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1 / 2) (x : ℝ) :
     |bmp' a b x| ≤ 1 / 2 := by
@@ -2698,44 +2384,21 @@ private lemma exists_contr {α lam : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (h0 :
     lam * x + (1 - lam) * (12 * (x - 1 / 2) ^ 2 - 16 * (x - 1 / 2) ^ 3) with hg
   set g' : ℝ → ℝ := fun x => if x ≤ 1 / 2 then lam else
     lam + (1 - lam) * (24 * (x - 1 / 2) - 48 * (x - 1 / 2) ^ 2) with hg'
-  have p1 : Smooth g g' 48 (Set.Icc 0 (1 / 2)) :=
-    Smooth.piece (φ := fun x => lam * x) (φ' := fun _ => lam) (φ'' := fun _ => 0) (convex_Icc _ _)
-      (fun x hx => ite_eq_left hx.2) (fun x hx => ite_eq_left hx.2)
-      (fun x _ => by simpa using (hasDerivAt_id' x).const_mul lam)
-      (fun x _ => hasDerivAt_const x lam) (fun x _ => by norm_num)
-  have p2 : Smooth g g' 48 (Set.Icc (1 / 2) 1) :=
-    Smooth.piece
-      (φ := fun x => lam * x + (1 - lam) * (12 * (x - 1 / 2) ^ 2 - 16 * (x - 1 / 2) ^ 3))
-      (φ' := fun x => lam + (1 - lam) * (24 * (x - 1 / 2) - 48 * (x - 1 / 2) ^ 2))
-      (φ'' := fun x => (1 - lam) * (24 - 96 * (x - 1 / 2))) (convex_Icc _ _)
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; simp [hg]
-        · exact ite_eq_right (not_le.2 h))
-      (fun x hx => by
-        rcases hx.1.eq_or_lt with h | h
-        · rw [← h]; simp [hg']
-        · exact ite_eq_right (not_le.2 h))
-      (fun x _ => by
-        have := ((hasDerivAt_id' x).const_mul lam).add
-          (((((hasDerivAt_id' x).sub_const (1 / 2)).pow 2).const_mul 12).sub
-            ((((hasDerivAt_id' x).sub_const (1 / 2)).pow 3).const_mul 16) |>.const_mul (1 - lam))
-        exact this.congr_deriv (by ring))
-      (fun x _ => by
-        have := ((((hasDerivAt_id' x).sub_const (1 / 2)).const_mul 24).sub
-            ((((hasDerivAt_id' x).sub_const (1 / 2)).pow 2).const_mul 48)
-              |>.const_mul (1 - lam)).const_add lam
-        exact this.congr_deriv (by ring))
-      (fun x hx => by
-        have h2 : |24 - 96 * (x - 1 / 2)| ≤ 24 := by
-          rw [abs_le]; constructor <;> linarith [hx.1, hx.2]
-        rw [abs_mul, abs_of_pos (by linarith : 0 < 1 - lam)]
-        nlinarith [abs_nonneg (24 - 96 * (x - 1 / 2))])
-  have q := p1.glue p2 Set.Icc_subset_Iic_self Set.Icc_subset_Ici_self ⟨by norm_num, le_rfl⟩
-    ⟨le_rfl, by norm_num⟩
-  rw [Set.Icc_union_Icc_eq_Icc (by norm_num) (by norm_num)] at q
-  obtain ⟨S, pS, rS, hS⟩ := exists_lift (F₀ := g) (F' := g') hα h0 (by norm_num) q.1
-    (fun x hx y hy => q.holder hα hα1 (by norm_num) hx hy (unit_abs hx hy))
+  have q : Smooth g g' 48 (Set.Iic (1 / 2)) :=
+    .piece (φ' := fun _ => lam) (φ'' := fun _ => 0) (convex_Iic _) (fun x hx => ite_eq_left hx)
+      (fun x hx => ite_eq_left hx) (fun x _ => by simpa using (hasDerivAt_id' x).const_mul lam)
+      (fun x _ => hasDerivAt_const x lam) (by simp)
+  have q := q.snoc (b := 1)
+    (fun x => lam * x + (1 - lam) * (12 * (x - 1 / 2) ^ 2 - 16 * (x - 1 / 2) ^ 3))
+    (fun x => lam + (1 - lam) * (24 * (x - 1 / 2) - 48 * (x - 1 / 2) ^ 2))
+    (fun x => (1 - lam) * (24 - 96 * (x - 1 / 2))) (by norm_num) (by simp [hg, hg'])
+    (by grind) (fun x h k => ⟨by pieceDeriv, by pieceDeriv, by
+      have h2 : |24 - 96 * (x - 1 / 2)| ≤ 24 := by rw [abs_le]; constructor <;> linarith
+      rw [abs_mul, abs_of_pos (by linarith : 0 < 1 - lam)]
+      nlinarith [abs_nonneg (24 - 96 * (x - 1 / 2))]⟩)
+  obtain ⟨S, pS, rS, hS⟩ := exists_lift (F₀ := g) (F' := g') hα h0 (by norm_num)
+    (fun x hx => (q.1 x hx.2).mono Set.Icc_subset_Iic_self)
+    (fun x hx y hy => q.holder hα hα1 (by norm_num) hx.2 hy.2 (unit_abs hx hy))
     (fun x hx => by
       simp only [hg']
       split_ifs with h
@@ -3014,36 +2677,23 @@ private lemma exists_model {α β : ℝ} (hα : 0 < α) (hαβ : α < β) (hβ :
   have hupp : ∀ i, c i + 2 * ρ' i ≤ m + 2 * ρ := fun i => by
     fin_cases i <;> simp [hρdef, hcdef] <;> linarith
   have hA : ∀ i, ∃ Y : ℝ ≃o ℝ, Placed modA (c i) (ρ' i) Y ∧ Reg α Y := fun i =>
-    exists_place hα hα1 modA_smooth modA'_ge (fun t ht => by
-      rcases ht with ht | ht
-      · exact ⟨modA_of_le ht, ite_eq_left ht⟩
-      · exact ⟨modA_of_ge ht, modA'_of_ge ht⟩) (hρ' i) (by linarith [hlow i])
-      (by linarith [hupp i])
+    exists_place hα hα1 modA_smooth modA'_ge (fun t ht => modA_out ht) (hρ' i)
+      (by linarith [hlow i]) (by linarith [hupp i])
   have hE : ∀ i, ∃ Y : ℝ ≃o ℝ, Placed modE (c i) (ρ' i) Y ∧ Reg α Y := fun i =>
-    exists_place hα hα1 modE_smooth modE'_ge (fun t ht => by
-      rcases ht with ht | ht
-      · exact ⟨modE_of_le (by linarith), ite_eq_left (by linarith)⟩
-      · exact ⟨modE_of_ge (by linarith), modE'_of_ge ht⟩) (hρ' i) (by linarith [hlow i])
-      (by linarith [hupp i])
+    exists_place hα hα1 modE_smooth modE'_ge (fun t ht => modE_out (by grind)) (hρ' i)
+      (by linarith [hlow i]) (by linarith [hupp i])
   choose A pA rA using hA
   choose E pE rE using hE
   set X : Bool → Fin 3 → (ℝ ≃o ℝ) := fun b i => bif b then E i else A i with hX
-  have pX : ∀ b i, Per (X b i) := fun b i => by
+  have placed (b : Bool) (i : Fin 3) :
+      Placed (bif b then modE else modA) (c i) (ρ' i) (X b i) ∧ Reg α (X b i) := by
     cases b
-    · exact (pA i).per
-    · exact (pE i).per
-  have zX : ∀ b i, X b i 0 = 0 := fun b i => by
-    cases b
-    · exact (pA i).zero
-    · exact (pE i).zero
-  have rX : ∀ b i, Reg α (X b i) := fun b i => by
-    cases b
-    · exact rA i
-    · exact rE i
-  have mX : ∀ b i, Mv (X b i) (Set.Ioo (c i - 2 * ρ' i) (c i + 2 * ρ' i)) := fun b i => by
-    cases b
-    · exact (pA i).mv
-    · exact (pE i).mv
+    · exact ⟨pA i, rA i⟩
+    · exact ⟨pE i, rE i⟩
+  have pX : ∀ b i, Per (X b i) := fun b i => (placed b i).1.per
+  have zX : ∀ b i, X b i 0 = 0 := fun b i => (placed b i).1.zero
+  have rX : ∀ b i, Reg α (X b i) := fun b i => (placed b i).2
+  have mX := fun b i => (placed b i).1.mv
   have hsub : ∀ i, Set.Ioo (c i - 2 * ρ' i) (c i + 2 * ρ' i) ⊆
       Set.Ioo (m - 2 * ρ) (m + 2 * ρ) := fun i x hx =>
     ⟨(hlow i).trans_lt hx.1, hx.2.trans_le (hupp i)⟩
