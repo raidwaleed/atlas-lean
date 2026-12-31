@@ -45,11 +45,10 @@ private lemma signedPerm_conj {α : Type*} [Fintype α] [DecidableEq α]
     Q * B * Qᴴ = signedMatrix s (B.submatrix p p) := by
   have hd : (Matrix.diagonal (fun i ↦ diagonalSign (s i)))ᴴ =
       Matrix.diagonal (fun i ↦ diagonalSign (s i)) := by
-    ext i j
-    by_cases h : i = j
-    · subst j
-      cases hs : s i <;> simp [diagonalSign, hs]
-    · simp [Matrix.diagonal, h, Ne.symm h]
+    rw [Matrix.diagonal_conjTranspose]
+    congr 1
+    funext i
+    simp [diagonalSign, apply_ite star]
   dsimp only
   rw [Matrix.conjTranspose_mul, hd, Matrix.conjTranspose_permMatrix]
   simp only [← Matrix.mul_assoc]
@@ -73,28 +72,19 @@ private lemma sum_sign_products {α : Type*} [Fintype α] [DecidableEq α]
   · subst u
     simp [← Finset.prod_mul_distrib, diagonalSign_sq]
   · have hn : ¬ t ⊆ u := fun hsub ↦ h (Finset.eq_of_subset_of_card_le hsub hcard.ge)
-    rw [Finset.subset_iff] at hn
-    push Not at hn
-    obtain ⟨a, hat, hau⟩ := hn
+    obtain ⟨a, hat, hau⟩ := Finset.not_subset.mp hn
     let e : (α → Bool) ≃ (α → Bool) :=
-      Equiv.piCongrRight (fun i ↦ if i = a then Equiv.swap false true else Equiv.refl Bool)
-    have he (s : α → Bool) (i : α) : e s i = if i = a then !(s i) else s i := by
+      Equiv.piCongrRight (fun i ↦ if i = a then Bool.involutive_not.toPerm else Equiv.refl Bool)
+    have he (s : α → Bool) (i : α) :
+        diagonalSign (e s i) = (if i = a then -1 else 1) * diagonalSign (s i) := by
       by_cases hi : i = a
       · subst i
-        cases hs : s a <;> simp [e, hs]
+        simpa [e] using diagonalSign_not (s a)
       · simp [e, hi]
     let f (s : α → Bool) := (∏ i ∈ t, diagonalSign (s i)) * ∏ i ∈ u, diagonalSign (s i)
     have hf (s : α → Bool) : f (e s) = -f s := by
-      have hv (v : Finset α) (ha : a ∉ v) :
-          (∏ i ∈ v, diagonalSign (e s i)) = ∏ i ∈ v, diagonalSign (s i) := by
-        apply Finset.prod_congr rfl
-        intro i hi
-        have hia : i ≠ a := fun hia ↦ ha (hia ▸ hi)
-        simp [he, hia]
-      dsimp only [f]
-      rw [← Finset.prod_erase_mul _ _ hat, ← Finset.prod_erase_mul _ _ hat,
-        hv _ (Finset.notMem_erase _ _), hv u hau, he, ite_eq_left rfl, diagonalSign_not]
-      simp
+      simp only [f, he, Finset.prod_mul_distrib]
+      simp [hat, hau]
     change (∑ s, f s) = 0
     have hsum := e.sum_comp f
     simp only [hf, Finset.sum_neg_distrib] at hsum
@@ -128,13 +118,8 @@ private lemma blockedColumns_det {ι : Type*} [DecidableEq ι] [Fintype ι]
 
 private lemma perm_map_eq_iff {ι : Type*} (t : Finset ι) (p : Equiv.Perm ι) :
     t.map p.toEmbedding = t ↔ ∀ i, p i ∈ t ↔ i ∈ t := by
-  constructor
-  · intro h i
-    conv_lhs => rw [← h]
-    simp
-  · intro h
-    ext i
-    simpa only [Finset.mem_map_equiv, Equiv.apply_symm_apply] using (h (p.symm i)).symm
+  rw [Finset.ext_iff, p.surjective.forall]
+  simp [iff_comm]
 
 private lemma block_product {ι : Type*} [DecidableEq ι] [Fintype ι]
     (A B : Matrix ι ι ℂ) (t : Finset ι) (p : Equiv.Perm ι) :
@@ -201,17 +186,9 @@ private lemma sum_perm_principalMinor {α : Type*} [Fintype α] [DecidableEq α]
   classical
   let U := (Finset.univ : Finset α).powersetCard t.card
   let f (p : Equiv.Perm α) (u : Finset α) := principalMinor B (u.map p.toEmbedding)
-  have hmap (p : Equiv.Perm α) (u : Finset α) (hu : u ∈ U) : u.map p.toEmbedding ∈ U := by
-    simpa [U] using (Finset.mem_powersetCard.mp hu).2
   have hrow (p : Equiv.Perm α) : (∑ u ∈ U, f p u) = ∑ u ∈ U, principalMinor B u := by
-    refine Finset.sum_nbij' (fun u ↦ u.map p.toEmbedding) (fun u ↦ u.map p.symm.toEmbedding)
-      (hmap p) (hmap p.symm) ?_ ?_ (fun _ _ ↦ rfl)
-    · intro u _
-      ext i
-      simp [Finset.mem_map_equiv]
-    · intro u _
-      ext i
-      simp [Finset.mem_map_equiv]
+    refine Finset.sum_equiv p.finsetCongr ?_ (fun _ _ ↦ rfl)
+    simp [U, Equiv.finsetCongr_apply]
   have hcol (u : Finset α) (hu : u ∈ U) : (∑ p, f p u) = ∑ p, f p t := by
     obtain ⟨q, hq⟩ := Equiv.Perm.exists_map_finset_eq _ _ (Finset.mem_powersetCard.mp hu).2.symm
     rw [← Equiv.sum_comp (Equiv.mulRight q) (fun p ↦ f p t)]
@@ -242,17 +219,13 @@ private lemma sum_minor_subsets {α : Type*} [DecidableEq α]
       ∑ a ∈ s.powerset, principalMinor A a * g (s.card - a.card) := by
   classical
   let e : s ↪ α := Function.Embedding.subtype (· ∈ s)
-  refine Finset.sum_nbij' (fun t : Finset s ↦ tᶜ.map e) (fun a : Finset α ↦ (a.subtype (· ∈ s))ᶜ)
-    ?_ (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
+  refine Finset.sum_nbij (fun t : Finset s ↦ tᶜ.map e) ?_
+    ((Finset.map_injective e).comp compl_injective).injOn ?_ ?_
   · intro t _
     exact Finset.mem_powerset.mpr fun i hi ↦ Finset.property_of_mem_map_subtype _ hi
-  · intro t _
-    have ht : ((tᶜ.map e).subtype (· ∈ s)) = tᶜ := by
-      apply Finset.map_injective e
-      exact Finset.subtype_map_of_mem fun i hi ↦ Finset.property_of_mem_map_subtype _ hi
-    simp [ht]
   · intro a ha
-    rw [compl_compl]
+    refine ⟨(a.subtype (· ∈ s))ᶜ, Finset.mem_univ _, ?_⟩
+    simp only [compl_compl]
     exact Finset.subtype_map_of_mem fun i hi ↦ (Finset.mem_powerset.mp ha) hi
   · intro t _
     change principalMinor (A.submatrix e e) tᶜ * g t.card =
@@ -274,36 +247,25 @@ private lemma sum_nested_minors {α : Type*} [Fintype α] [DecidableEq α]
     apply Finset.sum_congr rfl
     intro i _
     exact Finset.sum_congr rfl fun a ha ↦ by rw [(Finset.mem_powersetCard.mp ha).2]
-  rw [Finset.sum_congr rfl hexp, Finset.sum_comm]
-  refine Finset.sum_nbij' (fun i ↦ (i, k - i)) Prod.fst ?_ ?_ (fun _ _ ↦ rfl) ?_ ?_
-  · intro i hi
-    exact Finset.HasAntidiagonal.mem_antidiagonal.mpr
-      (Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hi)))
-  · intro ij hij
-    have h := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
-    exact Finset.mem_range.mpr (by omega)
-  · rintro ⟨i, j⟩ hij
-    have h := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
-    simp only [Prod.mk.injEq, true_and]
-    omega
-  · intro i hi
-    let U := (Finset.univ : Finset α).powersetCard k
-    let V := (Finset.univ : Finset α).powersetCard i
-    have hfilter (s : Finset α) : s.powersetCard i = V.filter (· ⊆ s) := by
-      ext a
-      simp only [V, Finset.mem_powersetCard, Finset.mem_filter, Finset.subset_univ, true_and]
-      exact and_comm
-    change (∑ s ∈ U, ∑ a ∈ s.powersetCard i, _) = _ * minorSum A i * g (k - i)
-    simp_rw [hfilter, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    simp_rw [← Finset.sum_filter, Finset.sum_const]
-    unfold minorSum
-    rw [Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun a ha ↦ ?_
-    have hac := (Finset.mem_powersetCard.mp ha).2
-    have hle : a.card ≤ k := hac ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-    rw [Finset.card_filter_powersetCard_subset a _ _ (Finset.subset_univ _) hle, Finset.card_univ,
-      hac, nsmul_eq_mul, mul_assoc]
+  rw [Finset.sum_congr rfl hexp, Finset.sum_comm, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  let U := (Finset.univ : Finset α).powersetCard k
+  let V := (Finset.univ : Finset α).powersetCard i
+  have hfilter (s : Finset α) : s.powersetCard i = V.filter (· ⊆ s) := by
+    ext a
+    simp only [V, Finset.mem_powersetCard, Finset.mem_filter, Finset.subset_univ, true_and]
+    exact and_comm
+  change (∑ s ∈ U, ∑ a ∈ s.powersetCard i, _) = _ * minorSum A i * g (k - i)
+  simp_rw [hfilter, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.sum_filter, Finset.sum_const]
+  unfold minorSum
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun a ha ↦ ?_
+  have hac := (Finset.mem_powersetCard.mp ha).2
+  have hle : a.card ≤ k := hac ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  rw [Finset.card_filter_powersetCard_subset a _ _ (Finset.subset_univ _) hle, Finset.card_univ,
+    hac, nsmul_eq_mul, mul_assoc]
 
 private lemma sum_minorSum_signs {α : Type*} [Fintype α] [DecidableEq α]
     (A B : Matrix α α ℂ) (m : ℕ) :
