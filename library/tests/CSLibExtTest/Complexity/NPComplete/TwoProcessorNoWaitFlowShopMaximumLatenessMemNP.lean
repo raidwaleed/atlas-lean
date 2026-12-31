@@ -12,15 +12,19 @@ import all CSLibExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMaximumLaten
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMaximumLateness
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode delimit)
 
 private def accepts (i : TwoProcessorNoWaitFlowShopMaximumLatenessInstance) (es : List Entry) :=
-  verify (bitEncode i, bitEncode es)
+  check (i, es)
+
+-- Use the same decoding step as the typed verifier for the bit-string examples.
+private def acceptsBits (z : List Bool × List Bool) :=
+  (bitDecode (delimit z.1 ++ z.2)).elim false check
 
 -- Empty schedules pass even for a negative bound. Truncation on either tape fails.
 example : accepts ([], (0, 1)) [] = true := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode (([], (0, 0)) : TwoProcessorNoWaitFlowShopMaximumLatenessInstance),
+example : acceptsBits ([true], []) = false := by decide
+example : acceptsBits (bitEncode (([], (0, 0)) : TwoProcessorNoWaitFlowShopMaximumLatenessInstance),
     [true]) = false := by decide
 
 -- Zero processing time on the first machine, with the negative bound attained exactly.
@@ -37,9 +41,13 @@ example : accepts jobs [(0, (0, 1, 2), 2, 3), (1, (1, 2, 3), 3, 3)] = true := by
 example : accepts jobs [(0, (0, 1, 2), 2, 3), (0, (0, 1, 2), 2, 3)] = false := by decide
 example : accepts jobs [(0, (0, 1, 2), 2, 3), (1, (0, 1, 2), 2, 3)] = false := by decide
 
+-- A matching prefix is not enough, and distinct tags must be in increasing order.
+example : accepts jobs [(0, (0, 1, 2), 2, 3)] = false := by decide
+example : accepts jobs [(1, (0, 1, 2), 2, 3), (0, (1, 2, 3), 3, 3)] = false := by decide
+
 -- The noncanonical payload `[false]` for `y⁻` decodes as 2. The job finishes two units early.
-example : verify (
-    MetaMathlibExt.BitstringEncoding.delimit (bitEncode ([(0, 1, 3)] : List Triple)) ++
+example : acceptsBits (
+    delimit (bitEncode ([(0, 1, 3)] : List Triple)) ++
     [false, false], bitEncode ([(0, (0, 0, 1), 3, 3)] : List Entry)) = true := by decide
 
 -- Disjoint first operations alone are not sufficient: both second operations occupy [1, 2).
