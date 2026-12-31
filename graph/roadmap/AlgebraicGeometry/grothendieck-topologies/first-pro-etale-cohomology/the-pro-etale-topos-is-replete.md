@@ -13,26 +13,29 @@ faithfully flat weakly étale morphism $V \to U$ with $V$ affine, a limit of a s
 faithfully flat weakly étale morphisms of affine schemes, such that $s|_V$ is the image of an element
 of $\varprojlim_m F_m(V)$.
 
-## Expansion
-
-A good expansion:
-
-- finds the definition of the small pro-étale site in the article credited below, and compares its size
-  convention with the one chosen on this page, all weakly étale $X$-schemes in a fixed universe;
-- adds pages for the two facts the proof uses about a sequence of affine schemes
-  $\cdots \to V_2 \to V_1$ with faithfully flat weakly étale transition maps: that the limit
-  $V \to V_1$ is again faithfully flat, and that it is again weakly étale.
-
 ## Depends on
 
 - [Replete topos](replete-topos.md)
 - [Flatness of a map and its diagonal](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/weakly-tale-morphisms/flatness-of-a-map-and-its-diagonal.md),
   for weakly étale morphisms
 - [The pro-étale topology is coarser than the fpqc topology](pro-etale-topology-and-fpqc-topology.md), for the covering families by weakly étale morphisms
+- [The projection from the pro-étale site to the étale site](projection-from-the-pro-etale-to-the-etale-site.md), for the small pro-étale site only.
+- [Schemes and their affine charts](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/schemes-and-their-affine-charts/statement.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Quasi-compactness of a family](../zariski-flat-and-quasi-compact-topologies/quasi-compact-covering-families-of-schemes/quasi-compactness-of-a-family.md)
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
+- [Unique gluing over covering sieves](../../../CategoryTheory/sites-and-sheaves/unique-gluing-over-covering-sieves/statement.md)
+- [Limit of a diagram](../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
 ## Proof depends on
 
-- [Flatness under small filtered colimits over a fixed base](../../../RingTheory/valuation-rings/henselization-of-a-ring-along-an-ideal/flatness-under-small-filtered-colimits-over-a-fixed-base.md)
+- [Affine towers of weakly étale covers after base change](affine-towers-of-weakly-etale-covers-after-base-change.md)
+- [Relative lifting of sections along a pro-étale tower](relative-lifting-of-sections-along-a-pro-etale-tower.md)
+- [Zariski coverings of schemes](../zariski-flat-and-quasi-compact-topologies/the-big-zariski-pretopology/zariski-coverings-of-schemes.md)
+
+## Expansion
+
+Take the target tower in relative lifting to be the constant tower of terminal sheaves. The affine tower result ensures both faithful flatness and weak étaleness, so that the limit is again a covering object in the stated universe. For a general object first restrict to affine opens. The proof uses the size convention in the statement; comparison with the article's convention remains open.
 
 ## Sources
 
