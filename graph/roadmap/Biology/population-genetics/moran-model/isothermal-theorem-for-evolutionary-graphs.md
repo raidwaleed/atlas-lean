@@ -11,7 +11,8 @@ In the model of Lieberman, Hauert and Nowak (2005), $N$ individuals occupy the v
 
 - [Fixation probabilities on a graph with a global source](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/fixation-probabilities-on-a-graph-with-a-global-source.md), for the uniqueness of the fixation probabilities on a strongly connected graph.
 - [The Moran fixation formula solves the absorption equations exactly on isothermal graphs](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation-formula-on-isothermal-graphs.md), for both directions of the equivalence.
-- [Moran fixation for one random mutant on a graph that is not isothermal](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation-for-one-random-mutant-on-a-graph-that-is-not-isothermal.md), for the example with three vertices.
+- [Four absorption equations for the three-site Moran counterexample](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/four-absorption-equations-for-the-three-site-moran-counterexample.md), for fixation from the third vertex.
+- [Uniform placement does not characterize isothermal graphs](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/uniform-placement-does-not-characterize-isothermal-graphs.md), for the failure of the converse for a uniformly placed mutant.
 - [Neutral fixation probabilities on a graph add up to one](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/neutral-fixation-probabilities-on-a-graph.md), for the case $r=1$.
 - [Fixation on graphs with roots](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/fixation-on-graphs-with-roots.md), for the graphs that are not strongly connected.
 
