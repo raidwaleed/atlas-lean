@@ -104,11 +104,9 @@ private lemma holderExponent_spec {μ₀ : Measure ℝ} {θ : ℝ}
     by_contra! hlt
     obtain ⟨_, L, _, hα⟩ := hα
     obtain ⟨_, M, hM, hβ⟩ := hβ
-    have hrpow : Tendsto (fun r : ℝ => r ^ (α - β)) (𝓝[>] 0) (𝓝 0) := by
-      have hh := (Real.continuousAt_rpow_const 0 (α - β)
-        (Or.inr (sub_pos.mpr hlt).le)).tendsto
-      rw [Real.zero_rpow (sub_pos.mpr hlt).ne'] at hh
-      exact hh.mono_left nhdsWithin_le_nhds
+    have hrpow : Tendsto (fun r : ℝ => r ^ (α - β)) (𝓝[>] 0) (𝓝 0) :=
+      ((Real.continuous_rpow_const (sub_pos.mpr hlt).le).tendsto' 0 0
+        (Real.zero_rpow (sub_pos.mpr hlt).ne')).mono_left nhdsWithin_le_nhds
     have hzero : Tendsto (fun r : ℝ => (μ₀ (Icc (1 - r) 1)).toReal / r ^ β)
         (𝓝[>] 0) (𝓝 0) := by
       have hmul := hα.mul hrpow
@@ -137,10 +135,12 @@ private noncomputable def fitnessWeight (s η lam t x : ℝ) : ℝ :=
   flowDenom s t x ^ (-(lam / s * (1 - η))) *
     Real.exp (lam / s * η * (x - compositionFlow s t x))
 
-private lemma flowDenom_pos {s t x : ℝ} (hx : x ∈ Icc 0 1) : 0 < flowDenom s t x := by
-  rcases hx.1.eq_or_lt with h | h
-  · simp [flowDenom, ← h]
-  · exact add_pos_of_nonneg_of_pos (sub_nonneg.mpr hx.2) (mul_pos (Real.exp_pos _) h)
+private lemma flowDenom_mem {s t x : ℝ} {S : Set ℝ} (hS : Convex ℝ S) (h₁ : (1 : ℝ) ∈ S)
+    (h₂ : Real.exp (-s * t) ∈ S) (hx : x ∈ Icc 0 1) : flowDenom s t x ∈ S := by
+  simpa [flowDenom, mul_comm] using hS h₁ h₂ (sub_nonneg.mpr hx.2) hx.1 (sub_add_cancel 1 x)
+
+private lemma flowDenom_pos {s t x : ℝ} (hx : x ∈ Icc 0 1) : 0 < flowDenom s t x :=
+  flowDenom_mem (convex_Ioi 0) (mem_Ioi.mpr zero_lt_one) (Real.exp_pos _) hx
 
 private lemma compositionFlow_mem {s t x : ℝ} (hx : x ∈ Icc 0 1) :
     compositionFlow s t x ∈ Icc 0 1 := by
@@ -309,10 +309,7 @@ private lemma smoothDenom_pos (s : ℝ) (z : ℝ × ℝ) : 0 < smoothDenom s z :
   have hχ₁ : χ ≤ 1 := Real.smoothTransition.le_one _
   change 0 < χ * d + (1 - χ) * c
   by_cases hd : 0 < d
-  · rcases hχ₀.eq_or_lt with hχ | hχ
-    · rw [← hχ, zero_mul, sub_zero, one_mul, zero_add]
-      exact hc
-    · exact add_pos_of_pos_of_nonneg (mul_pos hχ hd) (mul_nonneg (sub_nonneg.mpr hχ₁) hc.le)
+  · exact convex_Ioi (0 : ℝ) hd hc hχ₀ (sub_nonneg.mpr hχ₁) (add_sub_cancel χ 1)
   · have hχ : χ = 0 := Real.smoothTransition.zero_of_nonpos
       (div_nonpos_of_nonpos_of_nonneg (le_of_not_gt hd) hc.le)
     simpa [hχ] using hc
@@ -326,11 +323,7 @@ private lemma flowFloor_lt_denom {s t x : ℝ} (hx : x ∈ Icc 0 1) :
   have h2 : flowFloor s t < Real.exp (-s * t) := by
     rw [flowFloor, div_lt_iff₀ (by positivity)]
     nlinarith
-  unfold flowDenom
-  rcases hx.1.eq_or_lt with h | h
-  · simpa [← h] using h1
-  · nlinarith [mul_nonneg (sub_nonneg.mpr h1.le) (sub_nonneg.mpr hx.2),
-      mul_pos (sub_pos.mpr h2) h]
+  exact flowDenom_mem (convex_Ioi _) h1 h2 hx
 
 private lemma smoothDenom_eq {s : ℝ} (z : ℝ × ℝ) (hz : flowFloor s z.1 ≤ flowDenom s z.1 z.2) :
     smoothDenom s z = flowDenom s z.1 z.2 := by
@@ -373,6 +366,15 @@ private lemma characteristicTest_eq {s η lam t x : ℝ} {g : ℝ → ℝ} (hx :
   have hd := smoothDenom_eq (t, x) (flowFloor_lt_denom (s := s) (t := t) hx).le
   simp only [characteristicTest, hd, fitnessWeight, compositionFlow]
 
+private lemma continuous_characteristicTest_slice (s η lam t : ℝ) {g : ℝ → ℝ}
+    (hg : ContDiff ℝ 1 g) : Continuous (fun x => characteristicTest s η lam g (t, x)) :=
+  (contDiff_characteristicTest hg).continuous.comp (continuous_const.prodMk continuous_id)
+
+private lemma continuousOn_weight_mul_flow (s η lam t : ℝ) {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) :
+    ContinuousOn (fun x => fitnessWeight s η lam t x * g (compositionFlow s t x)) (Icc 0 1) :=
+  (continuous_characteristicTest_slice s η lam t hg).continuousOn.congr
+    fun _ hx => (characteristicTest_eq hx).symm
+
 private lemma hasDerivAt_characteristicTest_time {s η lam t x : ℝ} {g : ℝ → ℝ}
     (hs : s ≠ 0) (hg : ContDiff ℝ 1 g) (hx : x ∈ Icc 0 1) :
     HasDerivAt (fun u => characteristicTest s η lam g (u, x))
@@ -409,12 +411,22 @@ private lemma ae_mem_solution {s η lam : ℝ} {μ₀ : Measure ℝ} {μ : ℝ �
     ∀ᵐ x ∂μ t, x ∈ Icc 0 1 :=
   ae_iff.mpr (hsol.2.1 t ht)
 
+private lemma initial_spec {s η lam : ℝ} {μ₀ : Measure ℝ} {μ : ℝ → Measure ℝ}
+    (hsol : IsProtocellSolution s η lam μ₀ μ) :
+    IsProbabilityMeasure μ₀ ∧ ∀ᵐ x ∂μ₀, x ∈ Icc 0 1 :=
+  hsol.2.2.1 ▸ ⟨hsol.1 0 le_rfl, ae_mem_solution hsol le_rfl⟩
+
+private lemma integrable_of_continuousOn_Icc {ν : Measure ℝ} [IsFiniteMeasure ν]
+    (hν : ∀ᵐ x ∂ν, x ∈ Icc 0 1) {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) :
+    Integrable f ν := by
+  have hi := hf.integrableOn_compact (μ := ν) isCompact_Icc
+  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hν] at hi
+
 private lemma integrable_compact_solution {s η lam : ℝ} {μ₀ : Measure ℝ} {μ : ℝ → Measure ℝ}
     (hsol : IsProtocellSolution s η lam μ₀ μ) {t : ℝ} (ht : 0 ≤ t)
     {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) : Integrable f (μ t) := by
   have := hsol.1 t ht
-  have hi : IntegrableOn f (Icc 0 1) (μ t) := hf.integrableOn_compact isCompact_Icc
-  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem (ae_mem_solution hsol ht)] at hi
+  exact integrable_of_continuousOn_Icc (ae_mem_solution hsol ht) hf
 
 private lemma contDiff_partialTime {H : ℝ × ℝ → ℝ} (hH : ContDiff ℝ 2 H) :
     ContDiff ℝ 1 (fun z : ℝ × ℝ => deriv (fun u => H (u, z.2)) z.1) := by
@@ -583,8 +595,7 @@ private lemma weighted_characteristics {s η lam T : ℝ} {μ₀ : Measure ℝ}
       dsimp only [f, characteristicTest]
       exact mul_pos (mul_pos (Real.rpow_pos_of_pos (smoothDenom_pos _ _) _) (Real.exp_pos _))
         zero_lt_one
-    have hc : Continuous f := (contDiff_characteristicTest (n := 1) contDiff_const).continuous.comp
-      (continuous_const.prodMk continuous_id)
+    have hc : Continuous f := continuous_characteristicTest_slice s η lam (T - u) contDiff_const
     have hsupp : Function.support f = univ := Set.eq_univ_of_forall fun x => (hp x).ne'
     exact (integral_pos_iff_support_of_nonneg (fun x => (hp x).le)
       (integrable_compact_solution hsol hu hc.continuousOn)).mpr (by simp [hsupp])
@@ -601,52 +612,43 @@ private lemma weighted_characteristics {s η lam T : ℝ} {μ₀ : Measure ℝ}
     have hb := (convex_Icc (0 : ℝ) T).norm_image_sub_le_of_norm_hasDerivWithin_le
       (C := 0) hd (fun _ _ => by simp) (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT)
     simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero] using hb
-  have hUT : U T = ∫ x, g x ∂μ T := by
+  have hend (g : ℝ → ℝ) : (∫ x, characteristicTest s η lam g (T - T, x) ∂μ T) = ∫ x, g x ∂μ T := by
     apply integral_congr_ae
     filter_upwards [ae_mem_solution hsol hT] with x hx
     rw [sub_self, characteristicTest_eq hx, compositionFlow_zero_time,
       fitnessWeight_zero_time, one_mul]
-  have hVT : V T = 1 := by
-    have := hsol.1 T hT
-    apply integral_eq_const
-    filter_upwards [ae_mem_solution hsol hT] with x hx
-    simp [sub_self, characteristicTest_eq hx, fitnessWeight_zero_time]
-  have hU0 : U 0 = ∫ x, fitnessWeight s η lam T x * g (compositionFlow s T x) ∂μ₀ := by
-    dsimp only [U]
+  have hstart (g : ℝ → ℝ) : (∫ x, characteristicTest s η lam g (T - 0, x) ∂μ 0) =
+      ∫ x, fitnessWeight s η lam T x * g (compositionFlow s T x) ∂μ₀ := by
     rw [hsol.2.2.1, sub_zero]
-    apply integral_congr_ae
-    have h := ae_mem_solution hsol le_rfl
-    rw [hsol.2.2.1] at h
-    exact h.mono fun _ hx => characteristicTest_eq hx
-  have hV0 : V 0 = ∫ x, fitnessWeight s η lam T x ∂μ₀ := by
-    dsimp only [V]
-    rw [hsol.2.2.1, sub_zero]
-    apply integral_congr_ae
-    have h := ae_mem_solution hsol le_rfl
-    rw [hsol.2.2.1] at h
-    exact h.mono fun _ hx => (characteristicTest_eq hx).trans (mul_one _)
-  simpa only [hUT, hVT, hU0, hV0, div_one] using hsame
+    exact integral_congr_ae ((initial_spec hsol).2.mono fun _ hx => characteristicTest_eq hx)
+  have := hsol.1 T hT
+  simpa only [U, V, hend, hstart, mul_one, integral_const, probReal_univ, smul_eq_mul, div_one]
+    using hsame
 
 private lemma measurable_compositionFlow (s t : ℝ) : Measurable (compositionFlow s t) :=
   (measurable_const.mul measurable_id).div
     ((measurable_const.sub measurable_id).add (measurable_const.mul measurable_id))
 
+private lemma continuousOn_compositionFlow (s t : ℝ) :
+    ContinuousOn (compositionFlow s t) (Icc 0 1) :=
+  (continuous_const.mul continuous_id).continuousOn.div
+    ((continuous_const.sub continuous_id).add (continuous_const.mul continuous_id)).continuousOn
+    fun _ hx => (flowDenom_pos hx).ne'
+
+private instance isProbabilityMeasure_flow (μ₀ : Measure ℝ) [IsProbabilityMeasure μ₀] (s t : ℝ) :
+    IsProbabilityMeasure (μ₀.map (compositionFlow s t)) :=
+  (Measure.isProbabilityMeasure_map_iff (measurable_compositionFlow s t).aemeasurable).mpr ‹_›
+
 private lemma continuousOn_fitnessWeight (s η lam t : ℝ) :
     ContinuousOn (fitnessWeight s η lam t) (Icc 0 1) := by
-  have hc : Continuous (fun x => characteristicTest s η lam (fun _ => 1) (t, x)) :=
-    (contDiff_characteristicTest (n := 1) contDiff_const).continuous.comp
-      (continuous_const.prodMk continuous_id)
-  refine hc.continuousOn.congr fun x hx => ?_
-  simpa only [mul_one] using (characteristicTest_eq (g := fun _ => 1) hx).symm
+  simpa only [mul_one] using
+    continuousOn_weight_mul_flow s η lam t (g := fun _ => 1) contDiff_const
 
 private lemma flowDenom_bounds {s t x : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hx : x ∈ Icc 0 1) :
     Real.exp (-s * t) ≤ flowDenom s t x ∧ flowDenom s t x ≤ 1 := by
   have ha : Real.exp (-s * t) ≤ 1 :=
     Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs) ht)
-  unfold flowDenom
-  constructor
-  · nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr hx.2)]
-  · nlinarith [mul_nonneg (sub_nonneg.mpr ha) hx.1]
+  exact flowDenom_mem (convex_Icc _ _) ⟨ha, le_rfl⟩ ⟨le_rfl, ha⟩ hx
 
 private lemma compositionFlow_le {s t x : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hx : x ∈ Icc 0 1) :
     compositionFlow s t x ≤ x := by
@@ -681,9 +683,15 @@ private lemma fitnessWeight_bounds {s η lam t x : ℝ}
       (inv_nonneg.mpr (Real.rpow_nonneg (Real.exp_pos _).le _))
     · exact inv_anti₀ (Real.rpow_pos_of_pos (Real.exp_pos _) _)
         (Real.rpow_le_rpow (Real.exp_pos _).le hb.1 hp)
-    · apply Real.exp_le_exp.mpr
-      have hb : x - compositionFlow s t x ≤ 1 := by linarith only [hx.2, hX₀]
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hb hk
+    · exact Real.exp_le_exp.mpr
+        (mul_le_of_le_one_right hk (by linarith only [hx.2, hX₀]))
+
+private lemma one_le_normalizer {s η lam t : ℝ} {μ₀ : Measure ℝ} [IsProbabilityMeasure μ₀]
+    (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1) (hs : 0 < s) (hη : η ∈ Ico 0 1) (hlam : 0 ≤ lam) (ht : 0 ≤ t) :
+    1 ≤ ∫ x, fitnessWeight s η lam t x ∂μ₀ := by
+  simpa using integral_mono_ae (integrable_const (1 : ℝ))
+    (integrable_of_continuousOn_Icc hμ (continuousOn_fitnessWeight s η lam t))
+    (hμ.mono fun _ hx => (fitnessWeight_bounds hs hη hlam ht hx).1)
 
 private lemma tendsto_exp_neg_mul {s : ℝ} (hs : 0 < s) :
     Tendsto (fun t : ℝ => Real.exp (-s * t)) atTop (𝓝[>] 0) :=
@@ -710,10 +718,9 @@ private lemma tendsto_flowTail {s θ L z : ℝ} {μ₀ : Measure ℝ}
   rfl
 
 private lemma tendsto_rpow_exp_neg_mul {s q : ℝ} (hs : 0 < s) (hq : 0 < q) :
-    Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ q) atTop (𝓝 0) := by
-  have h := (Real.continuousAt_rpow_const 0 q (Or.inr hq.le)).tendsto
-  rw [Real.zero_rpow hq.ne'] at h
-  exact h.comp ((tendsto_exp_neg_mul hs).mono_right nhdsWithin_le_nhds)
+    Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ q) atTop (𝓝 0) :=
+  ((Real.continuous_rpow_const hq.le).tendsto' 0 0 (Real.zero_rpow hq.ne')).comp
+    ((tendsto_exp_neg_mul hs).mono_right nhdsWithin_le_nhds)
 
 private lemma tendsto_scaled_normalizer_strict {s η lam θ : ℝ} {μ₀ : Measure ℝ}
     [IsProbabilityMeasure μ₀] (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1)
@@ -721,23 +728,11 @@ private lemma tendsto_scaled_normalizer_strict {s η lam θ : ℝ} {μ₀ : Meas
     (hp : lam / s * (1 - η) < θ) :
     Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ (lam / s * (1 - η) - θ) *
       (∫ x, fitnessWeight s η lam t x ∂μ₀)) atTop atTop := by
-  let p := lam / s * (1 - η)
-  have hi (t : ℝ) : Integrable (fitnessWeight s η lam t) μ₀ := by
-    have h := (continuousOn_fitnessWeight s η lam t).integrableOn_compact (μ := μ₀) isCompact_Icc
-    rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ] at h
-  have hpow : Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ (p - θ)) atTop atTop := by
-    have hq : θ - p > 0 := sub_pos.mpr hp
-    have hh : Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ (θ - p)) atTop (𝓝[>] 0) :=
-      tendsto_nhdsWithin_iff.mpr ⟨tendsto_rpow_exp_neg_mul hs hq,
-        Eventually.of_forall fun t => Real.rpow_pos_of_pos (Real.exp_pos _) _⟩
-    refine (tendsto_inv_nhdsGT_zero.comp hh).congr fun t => ?_
-    simp only [Function.comp_apply, ← Real.rpow_neg (Real.exp_pos _).le, neg_sub]
-  refine tendsto_atTop_mono' atTop ?_ hpow
+  refine tendsto_atTop_mono' atTop ?_
+    ((tendsto_rpow_neg_nhdsGT_zero (sub_neg.mpr hp)).comp (tendsto_exp_neg_mul hs))
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  have hb : 1 ≤ ∫ x, fitnessWeight s η lam t x ∂μ₀ := by
-    simpa using integral_mono_ae (integrable_const (1 : ℝ)) (hi t)
-      (hμ.mono fun _ hx => (fitnessWeight_bounds hs hη hlam.le ht hx).1)
-  exact le_mul_of_one_le_right (Real.rpow_nonneg (Real.exp_pos _).le _) hb
+  exact le_mul_of_one_le_right (Real.rpow_nonneg (Real.exp_pos _).le _)
+    (one_le_normalizer hμ hs hη hlam.le ht)
 
 private lemma tendstoWeakly_dirac_zero_of_tail {s η lam : ℝ} {μ₀ : Measure ℝ}
     {μ : ℝ → Measure ℝ} (hsol : IsProtocellSolution s η lam μ₀ μ)
@@ -773,9 +768,8 @@ private lemma tendstoWeakly_dirac_zero_of_tail {s η lam : ℝ} {μ₀ : Measure
         exact (lt_of_not_ge hzx).trans ((min_le_right _ _).trans_lt (half_lt_self hδ)))).le
   have hB : Integrable B (μ t) := (integrable_const _).indicator measurableSet_Ici
   have hle := norm_integral_le_of_norm_le ((integrable_const (ε / 2)).add hB) he
-  have hBint : (∫ x, B x ∂μ t) = 2 * C * (μ t).real (Ici z) := by
-    dsimp only [B]
-    rw [integral_indicator measurableSet_Ici, setIntegral_const, smul_eq_mul, mul_comm]
+  have hBint : (∫ x, B x ∂μ t) = 2 * C * (μ t).real (Ici z) :=
+    (integral_indicator_const _ measurableSet_Ici).trans (mul_comm _ _)
   rw [integral_sub hi (integrable_const _), integral_const, probReal_univ, one_smul,
     integral_add' (integrable_const _) hB, integral_const, probReal_univ, one_smul, hBint] at hle
   rw [dist_eq_norm]
@@ -798,36 +792,20 @@ private lemma tendsto_solution_tail {s η lam θ L : ℝ} {μ₀ : Measure ℝ} 
       (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hx.le) hb.1.le)
   have hφ₁ (x : ℝ) (hx : z ≤ x) : φ x = 1 :=
     Real.smoothTransition.one_of_one_le ((one_le_div hb.1).mpr (by dsimp [b]; linarith))
-  have hμ₀ := ae_mem_solution hsol (t := 0) le_rfl
-  rw [hsol.2.2.1] at hμ₀
-  have hi₀ : IsProbabilityMeasure μ₀ := hsol.2.2.1 ▸ hsol.1 0 le_rfl
+  obtain ⟨_, hμ₀⟩ := initial_spec hsol
   let p := lam / s * (1 - η)
   let c := Real.exp (lam / s * η)
   let a : ℝ → ℝ := fun t => Real.exp (-s * t)
   let Z : ℝ → ℝ := fun t => ∫ x, fitnessWeight s η lam t x ∂μ₀
   let M : ℝ → ℝ := fun t => (μ₀.map (compositionFlow s t)).real (Ici b)
-  have hM := tendsto_flowTail hs hμ₀ hL hb
-  have hB : Tendsto (fun t => c * (M t / a t ^ θ) / (a t ^ (p - θ) * Z t)) atTop (𝓝 0) := by
-    have hinv := tendsto_inv_atTop_zero.comp hZ
-    have h := (hM.const_mul c).mul hinv
-    rw [mul_zero] at h
-    rw [show (fun t => c * (M t / a t ^ θ) / (a t ^ (p - θ) * Z t)) =
-      (fun t => c * (M t / a t ^ θ) * (a t ^ (p - θ) * Z t)⁻¹) from
-        funext fun t => div_eq_mul_inv _ _]
-    exact h
+  have hB : Tendsto (fun t => c * (M t / a t ^ θ) / (a t ^ (p - θ) * Z t)) atTop (𝓝 0) :=
+    ((tendsto_flowTail hs hμ₀ hL hb).const_mul c).div_atTop hZ
   refine squeeze_zero' (Eventually.of_forall fun _ => ENNReal.toReal_nonneg) ?_ hB
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   have := hsol.1 t ht
   let W := fitnessWeight s η lam t
   let X := compositionFlow s t
-  have hiW : Integrable W μ₀ := by
-    have h := (continuousOn_fitnessWeight s η lam t).integrableOn_compact (μ := μ₀) isCompact_Icc
-    rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ₀] at h
-  have hZ₁ : 1 ≤ Z t := by
-    have hh := integral_mono_ae (integrable_const (1 : ℝ)) hiW
-      (hμ₀.mono fun x hx => (fitnessWeight_bounds hs hη hlam.le ht hx).1)
-    simpa only [integral_const, probReal_univ, one_smul] using hh
-  have hZpos : 0 < Z t := zero_lt_one.trans_le hZ₁
+  have hZpos : 0 < Z t := zero_lt_one.trans_le (one_le_normalizer hμ₀ hs hη hlam.le ht)
   have hiφ : Integrable φ (μ t) := integrable_compact_solution hsol ht hφ.continuous.continuousOn
   have hlo : (μ t).real (Ici z) ≤ ∫ x, φ x ∂μ t := by
     have hmono := integral_mono ((integrable_const (1 : ℝ)).indicator (μ := μ t) measurableSet_Ici)
@@ -838,13 +816,8 @@ private lemma tendsto_solution_tail {s η lam θ L : ℝ} {μ₀ : Measure ℝ} 
           exact Real.smoothTransition.nonneg _)
     simpa only [integral_indicator measurableSet_Ici, setIntegral_const, smul_eq_mul, mul_one]
       using hmono
-  have hiWF : Integrable (fun x => W x * φ (X x)) μ₀ := by
-    have h := ((contDiff_characteristicTest (n := 2) hφ).continuous.comp
-      (continuous_const.prodMk continuous_id) :
-        Continuous (fun x => characteristicTest s η lam φ (t, x))).continuousOn.integrableOn_compact
-          (μ := μ₀) (isCompact_Icc (a := (0 : ℝ)) (b := 1))
-    rw [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ₀] at h
-    exact h.congr (hμ₀.mono fun x hx => characteristicTest_eq hx)
+  have hiWF : Integrable (fun x => W x * φ (X x)) μ₀ := integrable_of_continuousOn_Icc hμ₀
+    (continuousOn_weight_mul_flow s η lam t (hφ.of_le (by decide)))
   let A : Set ℝ := X ⁻¹' Ici b
   have hA : MeasurableSet A := (measurable_compositionFlow s t) measurableSet_Ici
   have hhi : (∫ x, W x * φ (X x) ∂μ₀) ≤ (c / a t ^ p) * M t := by
@@ -879,9 +852,7 @@ private lemma integral_eq_integral_tail {ν : Measure ℝ} [IsFiniteMeasure ν]
   have hΨ : Integrable Ψ (m.prod ν) := hA.indicator hS
   have hx (x : ℝ) (hx : x ∈ Icc 0 1) :
       (∫ z, Ψ (z, x) ∂m) = F x - F 0 := by
-    have he : (fun z => Ψ (z, x)) = (Iic x).indicator K := by
-      ext z
-      simp only [Ψ, indicator, S, mem_ofPred_eq, A, mem_Iic]
+    have he : (fun z => Ψ (z, x)) = (Iic x).indicator K := rfl
     rw [he, show m = volume.restrict (Ioo 0 1) from rfl, setIntegral_indicator measurableSet_Iic]
     have hset : Iic x ∩ Ioo (0 : ℝ) 1 = Ioc 0 x \ {1} := by
       ext y
@@ -896,11 +867,8 @@ private lemma integral_eq_integral_tail {ν : Measure ℝ} [IsFiniteMeasure ν]
       ← intervalIntegral.integral_of_le hx.1]
     exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx.1
       (hF.mono (Icc_subset_Icc_right hx.2)) (fun z hz => hd z (Ioo_subset_Ioo_right hx.2 hz)) hI
-  have hz (z : ℝ) : (∫ x, Ψ (z, x) ∂ν) = K z * ν.real (Ici z) := by
-    have he : (fun x => Ψ (z, x)) = (Ici z).indicator (fun _ => K z) := by
-      ext x
-      simp only [Ψ, indicator, S, mem_ofPred_eq, A, mem_Ici]
-    rw [he, integral_indicator measurableSet_Ici, setIntegral_const, smul_eq_mul, mul_comm]
+  have hz (z : ℝ) : (∫ x, Ψ (z, x) ∂ν) = K z * ν.real (Ici z) :=
+    (integral_indicator_const (K z) measurableSet_Ici).trans (mul_comm _ _)
   calc
     (∫ x, F x - F 0 ∂ν) = ∫ x, (∫ z, Ψ (z, x) ∂m) ∂ν :=
       integral_congr_ae (hν.mono fun x h => (hx x h).symm)
@@ -926,165 +894,29 @@ private lemma ae_mem_flow {μ₀ : Measure ℝ} (hμ : ∀ᵐ x ∂μ₀, x ∈ 
   (ae_map_iff (measurable_compositionFlow s t).aemeasurable measurableSet_Icc).mpr
     (hμ.mono fun _ hx => compositionFlow_mem hx)
 
+private lemma compositionFlow_le_div {s t x : ℝ} (hx : x ∈ Icc 0 1) :
+    compositionFlow s t x ≤ Real.exp (-s * t) / flowDenom s t x :=
+  div_le_div_of_nonneg_right (mul_le_of_le_one_right (Real.exp_pos _).le hx.2) (flowDenom_pos hx).le
+
+private lemma scaled_weight_eq {s η lam t x : ℝ} (hx : x ∈ Icc 0 1) :
+    (Real.exp (-s * t)) ^ (lam / s * (1 - η)) * fitnessWeight s η lam t x =
+      (Real.exp (-s * t) / flowDenom s t x) ^ (lam / s * (1 - η)) *
+        Real.exp (lam / s * η * (x - compositionFlow s t x)) := by
+  have hd := (flowDenom_pos (s := s) (t := t) hx).le
+  rw [fitnessWeight, ← mul_assoc, Real.rpow_neg hd, ← div_eq_mul_inv,
+    Real.div_rpow (Real.exp_pos _).le hd]
+
 private lemma rpow_flow_le_scaled_weight {s η lam t x : ℝ}
     (hs : 0 < s) (hη : η ∈ Ico 0 1) (hlam : 0 ≤ lam) (ht : 0 ≤ t) (hx : x ∈ Icc 0 1) :
     (compositionFlow s t x) ^ (lam / s * (1 - η)) ≤
       (Real.exp (-s * t)) ^ (lam / s * (1 - η)) * fitnessWeight s η lam t x := by
-  let p := lam / s * (1 - η)
-  let k := lam / s * η
-  let a := Real.exp (-s * t)
-  let d := flowDenom s t x
-  let X := compositionFlow s t x
-  have hd : 0 < d := flowDenom_pos hx
-  have ha : 0 < a := Real.exp_pos _
-  have hp : 0 ≤ p := mul_nonneg (div_nonneg hlam hs.le) (sub_nonneg.mpr hη.2.le)
-  have hk : 0 ≤ k := mul_nonneg (div_nonneg hlam hs.le) hη.1
-  have hX : 0 ≤ X := (compositionFlow_mem (s := s) (t := t) hx).1
-  have hle : X ≤ a / d := div_le_div_of_nonneg_right
-    (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hx.2 ha.le) hd.le
-  change X ^ p ≤ a ^ p * (d ^ (-p) * Real.exp (k * (x - X)))
-  rw [← mul_assoc, Real.rpow_neg hd.le, ← div_eq_mul_inv, ← Real.div_rpow ha.le hd.le]
-  exact (Real.rpow_le_rpow hX hle hp).trans
-    (le_mul_of_one_le_right (Real.rpow_nonneg (div_nonneg ha.le hd.le) _)
-      (Real.one_le_exp_iff.mpr (mul_nonneg hk (sub_nonneg.mpr (compositionFlow_le hs.le ht hx)))))
-
-private lemma tendsto_truncated_flowTail {s θ L d e : ℝ} {μ₀ : Measure ℝ}
-    [IsProbabilityMeasure μ₀] (hs : 0 < s) (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1)
-    (hL : Tendsto (fun r : ℝ => (μ₀ (Icc (1 - r) 1)).toReal / r ^ θ) (𝓝[>] 0) (𝓝 L))
-    (hd : d ∈ Ioo 0 1) (he : e < 1) {K : ℝ → ℝ} (hK : Measurable K)
-    (hc : ContinuousOn K (Icc d e)) :
-    Tendsto (fun t => ∫ z in Icc d e, K z * (μ₀.map (compositionFlow s t)).real (Ici z) /
-      (Real.exp (-s * t)) ^ θ) atTop
-      (𝓝 (∫ z in Icc d e, K z * (L * ((1 - z) / z) ^ θ))) := by
-  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
-  let C : ℝ := L * ((1 - d) / d) ^ θ + 1
-  have hTd := tendsto_flowTail hs hμ hL hd
-  have hC : ∀ᶠ t in atTop, (μ₀.map (compositionFlow s t)).real (Ici d) /
-      (Real.exp (-s * t)) ^ θ < C := (tendsto_order.mp hTd).2 _ (by dsimp [C]; linarith)
-  apply tendsto_integral_filter_of_dominated_convergence (fun _ => max B 0 * max C 0)
-  · exact Eventually.of_forall fun t =>
-      have := (Measure.isProbabilityMeasure_map_iff
-        (measurable_compositionFlow s t).aemeasurable).mpr (inferInstance : IsProbabilityMeasure μ₀)
-      ((hK.mul (measurable_tail _)).div_const _).aestronglyMeasurable
-  · filter_upwards [hC] with t ht
-    have := (Measure.isProbabilityMeasure_map_iff
-      (measurable_compositionFlow s t).aemeasurable).mpr (inferInstance : IsProbabilityMeasure μ₀)
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with z hz
-    have hz' : (μ₀.map (compositionFlow s t)).real (Ici z) /
-        (Real.exp (-s * t)) ^ θ ≤ C := (div_le_div_of_nonneg_right
-          (measureReal_mono (Ici_subset_Ici.mpr hz.1))
-          (Real.rpow_nonneg (Real.exp_pos _).le _)).trans ht.le
-    have hnonneg : 0 ≤ (μ₀.map (compositionFlow s t)).real (Ici z) /
-        (Real.exp (-s * t)) ^ θ :=
-      div_nonneg ENNReal.toReal_nonneg (Real.rpow_nonneg (Real.exp_pos _).le _)
-    rw [mul_div_assoc, norm_mul, Real.norm_of_nonneg hnonneg]
-    exact mul_le_mul ((hB z hz).trans (le_max_left _ _)) (hz'.trans (le_max_left _ _))
-      (div_nonneg ENNReal.toReal_nonneg (Real.rpow_nonneg (Real.exp_pos _).le _)) (le_max_right _ _)
-  · exact integrable_const _
-  · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with z hz
-    simp_rw [mul_div_assoc]
-    exact (tendsto_flowTail hs hμ hL ⟨hd.1.trans_le hz.1, hz.2.trans_lt he⟩).const_mul (K z)
-
-private lemma tendsto_normalizer_critical {s η lam p L : ℝ} {μ₀ : Measure ℝ}
-    [IsProbabilityMeasure μ₀] (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1)
-    (hs : 0 < s) (hη : η ∈ Ico 0 1) (hlam : 0 < lam)
-    (hp : 0 < p) (hcrit : lam / s * (1 - η) = p) (hLpos : 0 < L)
-    (hL : Tendsto (fun r : ℝ => (μ₀ (Icc (1 - r) 1)).toReal / r ^ p) (𝓝[>] 0) (𝓝 L)) :
-    Tendsto (fun t => ∫ x, fitnessWeight s η lam t x ∂μ₀) atTop atTop := by
-  let K : ℝ → ℝ := fun z => p * z ^ (p - 1)
-  let C : ℝ := p * L * (1 / 2 : ℝ) ^ p
-  have hC : 0 < C := mul_pos (mul_pos hp hLpos) (Real.rpow_pos_of_pos (by norm_num) _)
-  have hK : Measurable K := measurable_const.mul (measurable_id.pow_const _)
-  have hKi : IntegrableOn K (Ioo 0 1) :=
-    ((intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by linarith)).const_mul _
-  apply Filter.tendsto_atTop.mpr
-  intro M
-  let d := (1 / 2 : ℝ) / Real.exp (max M 0 / C + 1)
-  have hd₀ : 0 < d := div_pos (by norm_num) (Real.exp_pos _)
-  have hd₁ : d < (1 / 2 : ℝ) := by
-    apply div_lt_self (by norm_num)
-    exact Real.one_lt_exp_iff.mpr (by positivity)
-  have hd : d ∈ Ioo (0 : ℝ) 1 := ⟨hd₀, hd₁.trans (by norm_num)⟩
-  have hcK : ContinuousOn K (Icc d (1 / 2)) := by
-    intro z hz
-    have hz' : 0 < z := hd₀.trans_le hz.1
-    exact (continuousAt_const.mul
-      (Real.continuousAt_rpow_const _ _ (Or.inl hz'.ne'))).continuousWithinAt
-  have hconv := tendsto_truncated_flowTail hs hμ hL hd (by norm_num : (1 / 2 : ℝ) < 1) hK hcK
-  have hsub : Icc d (1 / 2) ⊆ Ioo (0 : ℝ) 1 :=
-    fun _ hz => ⟨hd₀.trans_le hz.1, hz.2.trans_lt (by norm_num)⟩
-  have hlim : M < ∫ z in Icc d (1 / 2), K z * (L * ((1 - z) / z) ^ p) := by
-    have hlo : ContinuousOn (fun z : ℝ => C * z⁻¹) (Icc d (1 / 2)) := by
-      intro z hz
-      exact (continuousAt_const.mul (continuousAt_inv₀ (hd₀.trans_le hz.1).ne')).continuousWithinAt
-    have hhi : ContinuousOn (fun z : ℝ => K z * (L * ((1 - z) / z) ^ p)) (Icc d (1 / 2)) :=
-      hcK.mul (continuousOn_const.mul
-        (((continuousOn_const.sub continuousOn_id).div continuousOn_id
-          (fun _ (hz : _ ∈ Icc d (1 / 2)) => (hd₀.trans_le hz.1).ne')).rpow_const
-            (fun _ _ => Or.inr hp.le)))
-    have hmono := integral_mono_ae (hlo.integrableOn_compact isCompact_Icc)
-      (hhi.integrableOn_compact isCompact_Icc) (μ := volume.restrict (Icc d (1 / 2)))
-      (show ∀ᵐ z ∂volume.restrict (Icc d (1 / 2 : ℝ)),
-          C * z⁻¹ ≤ K z * (L * ((1 - z) / z) ^ p) from by
-        filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with z hz
-        have hz' := hsub hz
-        have heq : K z * (L * ((1 - z) / z) ^ p) =
-            p * L * (1 - z) ^ p * z⁻¹ := by
-          dsimp only [K]
-          rw [Real.div_rpow (sub_nonneg.mpr hz'.2.le) hz'.1.le, Real.rpow_sub_one hz'.1.ne']
-          field_simp [(Real.rpow_pos_of_pos hz'.1 p).ne']
-        rw [heq]
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by norm_num)
-            (by linarith only [hz.2]) hp.le) (mul_nonneg hp.le hLpos.le)) (inv_nonneg.mpr hz'.1.le))
-    refine lt_of_lt_of_le ?_ hmono
-    rw [integral_const_mul, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hd₁.le,
-      integral_inv_of_pos hd₀ (by norm_num)]
-    have heq : (1 / 2 : ℝ) / d = Real.exp (max M 0 / C + 1) := by
-      dsimp only [d]
-      rw [div_div_eq_mul_div, mul_comm, mul_div_cancel_right₀ _ (by norm_num)]
-    rw [heq, Real.log_exp, mul_add, mul_div_cancel₀ _ hC.ne', mul_one]
-    exact lt_of_le_of_lt (le_max_left _ _) (lt_add_of_pos_right _ hC)
-  filter_upwards [eventually_ge_atTop (0 : ℝ), (tendsto_order.mp hconv).1 M hlim] with t ht htrunc
-  let ν := μ₀.map (compositionFlow s t)
-  have : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff
-    (measurable_compositionFlow s t).aemeasurable).mpr inferInstance
-  let a := Real.exp (-s * t)
-  have ha : 0 < a ^ p := Real.rpow_pos_of_pos (Real.exp_pos _) _
-  let J : ℝ → ℝ := fun z => K z * ν.real (Ici z) / a ^ p
-  have hm : 0 ≤ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] J := by
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with z hz
-    exact div_nonneg (mul_nonneg (mul_nonneg hp.le (Real.rpow_nonneg hz.1.le _))
-      ENNReal.toReal_nonneg) ha.le
-  have hJi : IntegrableOn J (Ioo 0 1) := by
-    refine ((hKi.mono' (hK.mul (measurable_tail ν)).aestronglyMeasurable ?_).div_const _)
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with z hz
-    have hKz : 0 ≤ K z := mul_nonneg hp.le (Real.rpow_nonneg hz.1.le _)
-    have hνle : ν.real (Ici z) ≤ 1 := (measureReal_mono (subset_univ _)).trans_eq probReal_univ
-    change ‖K z * ν.real (Ici z)‖ ≤ K z
-    have hν₀ : 0 ≤ ν.real (Ici z) := ENNReal.toReal_nonneg
-    rw [Real.norm_of_nonneg (mul_nonneg hKz hν₀)]
-    exact mul_le_of_le_one_right hKz hνle
-  have hcomp := setIntegral_mono_set hJi hm (Eventually.of_forall hsub)
-  refine (htrunc.le.trans hcomp).trans ?_
-  rw [show (∫ z in Ioo (0 : ℝ) 1, J z) =
-      (∫ z in Ioo (0 : ℝ) 1, K z * ν.real (Ici z)) / a ^ p from integral_div _ _,
-    ← integral_rpow_eq_integral_tail (ae_mem_flow hμ s t) hp,
-    integral_map (measurable_compositionFlow s t).aemeasurable
-      ((Real.continuous_rpow_const hp.le).aestronglyMeasurable)]
-  apply (div_le_iff₀ ha).mpr
-  rw [mul_comm, ← integral_const_mul]
-  have hiW := (continuousOn_fitnessWeight s η lam t).integrableOn_compact (μ := μ₀) isCompact_Icc
-  rw [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ] at hiW
-  have hiX : Integrable (fun x => compositionFlow s t x ^ p) μ₀ :=
-    (integrable_map_measure ((Real.continuous_rpow_const hp.le).aestronglyMeasurable)
-      (measurable_compositionFlow s t).aemeasurable).mp (by
-        have hi := (Real.continuous_rpow_const hp.le).continuousOn.integrableOn_compact
-          (μ := ν) (isCompact_Icc (a := (0 : ℝ)) (b := 1))
-        rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem (ae_mem_flow hμ s t)] at hi)
-  apply integral_mono_ae hiX (hiW.const_mul _)
-  filter_upwards [hμ] with x hx
-  simpa only [hcrit] using rpow_flow_le_scaled_weight hs hη hlam.le ht hx
+  have hq : 0 ≤ lam / s := div_nonneg hlam hs.le
+  have hX := (compositionFlow_mem (s := s) (t := t) hx).1
+  have hle := compositionFlow_le_div (s := s) (t := t) hx
+  rw [scaled_weight_eq hx]
+  exact (Real.rpow_le_rpow hX hle (mul_nonneg hq (sub_nonneg.mpr hη.2.le))).trans
+    (le_mul_of_one_le_right (Real.rpow_nonneg (hX.trans hle) _) (Real.one_le_exp_iff.mpr
+      (mul_nonneg (mul_nonneg hq hη.1) (sub_nonneg.mpr (compositionFlow_le hs.le ht hx)))))
 
 private lemma initial_tail_le_rpow {μ₀ : Measure ℝ} [IsProbabilityMeasure μ₀] {θ L : ℝ}
     (hθ : 0 < θ) (hLpos : 0 < L)
@@ -1098,9 +930,7 @@ private lemma initial_tail_le_rpow {μ₀ : Measure ℝ} [IsProbabilityMeasure �
   by_cases hrd : r < d
   · exact ((div_lt_iff₀ (Real.rpow_pos_of_pos hr _)).mp (hsub ⟨hr, hrd⟩)).le.trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hr.le _))
-  · have h₁ : (μ₀ (Icc (1 - r) 1)).toReal ≤ 1 :=
-      (measureReal_mono (subset_univ _)).trans_eq probReal_univ
-    refine h₁.trans ?_
+  · refine (measureReal_le_one : μ₀.real (Icc (1 - r) 1) ≤ 1).trans ?_
     calc
       1 = (d ^ θ)⁻¹ * d ^ θ := (inv_mul_cancel₀ (Real.rpow_pos_of_pos hd _).ne').symm
       _ ≤ C * r ^ θ := mul_le_mul (le_max_right _ _)
@@ -1128,6 +958,125 @@ private lemma flowTail_le_rpow {μ₀ : Measure ℝ} {s θ C t z : ℝ}
     (Real.rpow_le_rpow hpos.le hrad hθ.le) hC).trans_eq ?_)
   rw [Real.div_rpow ha.le hz.1.le, Real.rpow_neg hz.1.le]
   ring
+
+private lemma tendsto_integral_flowTail {s θ L : ℝ} {μ₀ : Measure ℝ} [IsProbabilityMeasure μ₀]
+    (hs : 0 < s) (hθ : 0 < θ) (hL₀ : 0 < L) (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1)
+    (hL : Tendsto (fun r : ℝ => (μ₀ (Icc (1 - r) 1)).toReal / r ^ θ) (𝓝[>] 0) (𝓝 L))
+    {S : Set ℝ} (hS : MeasurableSet S) (hsub : S ⊆ Ioo 0 1) {K : ℝ → ℝ} (hK : Measurable K)
+    (hi : IntegrableOn (fun z => K z * z ^ (-θ)) S) :
+    IntegrableOn (fun z => K z * (L * ((1 - z) / z) ^ θ)) S ∧
+      Tendsto (fun t => ∫ z in S, K z * (μ₀.map (compositionFlow s t)).real (Ici z) /
+        (Real.exp (-s * t)) ^ θ) atTop (𝓝 (∫ z in S, K z * (L * ((1 - z) / z) ^ θ))) := by
+  obtain ⟨C, hC, hbound⟩ := initial_tail_le_rpow hθ hL₀ hL
+  have hle (t z : ℝ) (hz : z ∈ S) : ‖K z * (μ₀.map (compositionFlow s t)).real (Ici z) /
+      (Real.exp (-s * t)) ^ θ‖ ≤ C * ‖K z * z ^ (-θ)‖ := by
+    have htail : 0 ≤ (μ₀.map (compositionFlow s t)).real (Ici z) / (Real.exp (-s * t)) ^ θ :=
+      div_nonneg ENNReal.toReal_nonneg (Real.rpow_nonneg (Real.exp_pos _).le _)
+    rw [mul_div_assoc, norm_mul, norm_mul, Real.norm_of_nonneg htail,
+      Real.norm_of_nonneg (Real.rpow_nonneg (hsub hz).1.le _), mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (flowTail_le_rpow hμ hθ hC.le hbound (hsub hz)) (norm_nonneg _)
+  have hlim (z : ℝ) (hz : z ∈ S) :
+      Tendsto (fun t => K z * (μ₀.map (compositionFlow s t)).real (Ici z) /
+        (Real.exp (-s * t)) ^ θ) atTop (𝓝 (K z * (L * ((1 - z) / z) ^ θ))) := by
+    simp only [mul_div_assoc]
+    exact (tendsto_flowTail hs hμ hL (hsub hz)).const_mul (K z)
+  have hU := hi.norm.const_mul C
+  have hmem := ae_restrict_mem (μ := volume) hS
+  refine ⟨hU.mono' (hK.mul (measurable_const.mul (((measurable_const.sub measurable_id).div
+    measurable_id).pow_const _))).aestronglyMeasurable (hmem.mono fun z hz =>
+      le_of_tendsto (hlim z hz).norm (Eventually.of_forall fun t => hle t z hz)),
+    tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall fun t =>
+      ((hK.mul (measurable_tail _)).div_const _).aestronglyMeasurable)
+      (Eventually.of_forall fun t => hmem.mono (hle t)) hU (hmem.mono hlim)⟩
+
+private lemma tendsto_normalizer_critical {s η lam p L : ℝ} {μ₀ : Measure ℝ}
+    [IsProbabilityMeasure μ₀] (hμ : ∀ᵐ x ∂μ₀, x ∈ Icc 0 1)
+    (hs : 0 < s) (hη : η ∈ Ico 0 1) (hlam : 0 < lam)
+    (hp : 0 < p) (hcrit : lam / s * (1 - η) = p) (hLpos : 0 < L)
+    (hL : Tendsto (fun r : ℝ => (μ₀ (Icc (1 - r) 1)).toReal / r ^ p) (𝓝[>] 0) (𝓝 L)) :
+    Tendsto (fun t => ∫ x, fitnessWeight s η lam t x ∂μ₀) atTop atTop := by
+  let K : ℝ → ℝ := fun z => p * z ^ (p - 1)
+  let C : ℝ := p * L * (1 / 2 : ℝ) ^ p
+  have hC : 0 < C := mul_pos (mul_pos hp hLpos) (Real.rpow_pos_of_pos (by norm_num) _)
+  have hK : Measurable K := measurable_const.mul (measurable_id.pow_const _)
+  have hKi : IntegrableOn K (Ioo 0 1) :=
+    ((intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by linarith)).const_mul _
+  apply Filter.tendsto_atTop.mpr
+  intro M
+  let d := (1 / 2 : ℝ) / Real.exp (max M 0 / C + 1)
+  have hd₀ : 0 < d := div_pos (by norm_num) (Real.exp_pos _)
+  have hd₁ : d < (1 / 2 : ℝ) := by
+    apply div_lt_self (by norm_num)
+    exact Real.one_lt_exp_iff.mpr (by positivity)
+  have hcK : ContinuousOn K (Icc d (1 / 2)) := by
+    intro z hz
+    have hz' : 0 < z := hd₀.trans_le hz.1
+    exact (continuousAt_const.mul
+      (Real.continuousAt_rpow_const _ _ (Or.inl hz'.ne'))).continuousWithinAt
+  have hsub : Icc d (1 / 2) ⊆ Ioo (0 : ℝ) 1 :=
+    fun _ hz => ⟨hd₀.trans_le hz.1, hz.2.trans_lt (by norm_num)⟩
+  obtain ⟨hhi, hconv⟩ := tendsto_integral_flowTail hs hp hLpos hμ hL measurableSet_Icc hsub hK
+    ((hcK.mul (continuousOn_id.rpow_const fun _ hz => Or.inl (hsub hz).1.ne')).integrableOn_compact
+      isCompact_Icc)
+  have hlim : M < ∫ z in Icc d (1 / 2), K z * (L * ((1 - z) / z) ^ p) := by
+    have hlo : ContinuousOn (fun z : ℝ => C * z⁻¹) (Icc d (1 / 2)) := by
+      intro z hz
+      exact (continuousAt_const.mul (continuousAt_inv₀ (hd₀.trans_le hz.1).ne')).continuousWithinAt
+    have hmono := integral_mono_ae (hlo.integrableOn_compact isCompact_Icc) hhi
+      (show ∀ᵐ z ∂volume.restrict (Icc d (1 / 2 : ℝ)),
+          C * z⁻¹ ≤ K z * (L * ((1 - z) / z) ^ p) from by
+        filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with z hz
+        have hz' := hsub hz
+        have heq : K z * (L * ((1 - z) / z) ^ p) =
+            p * L * (1 - z) ^ p * z⁻¹ := by
+          dsimp only [K]
+          rw [Real.div_rpow (sub_nonneg.mpr hz'.2.le) hz'.1.le, Real.rpow_sub_one hz'.1.ne']
+          field_simp [(Real.rpow_pos_of_pos hz'.1 p).ne']
+        rw [heq]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by norm_num)
+            (by linarith only [hz.2]) hp.le) (mul_nonneg hp.le hLpos.le)) (inv_nonneg.mpr hz'.1.le))
+    refine lt_of_lt_of_le ?_ hmono
+    rw [integral_const_mul, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hd₁.le,
+      integral_inv_of_pos hd₀ (by norm_num)]
+    have heq : (1 / 2 : ℝ) / d = Real.exp (max M 0 / C + 1) := by
+      dsimp only [d]
+      rw [div_div_eq_mul_div, mul_comm, mul_div_cancel_right₀ _ (by norm_num)]
+    rw [heq, Real.log_exp, mul_add, mul_div_cancel₀ _ hC.ne', mul_one]
+    exact lt_of_le_of_lt (le_max_left _ _) (lt_add_of_pos_right _ hC)
+  filter_upwards [eventually_ge_atTop (0 : ℝ), (tendsto_order.mp hconv).1 M hlim] with t ht htrunc
+  let ν := μ₀.map (compositionFlow s t)
+  have : IsProbabilityMeasure ν := isProbabilityMeasure_flow μ₀ s t
+  let a := Real.exp (-s * t)
+  have ha : 0 < a ^ p := Real.rpow_pos_of_pos (Real.exp_pos _) _
+  let J : ℝ → ℝ := fun z => K z * ν.real (Ici z) / a ^ p
+  have hm : 0 ≤ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] J := by
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with z hz
+    exact div_nonneg (mul_nonneg (mul_nonneg hp.le (Real.rpow_nonneg hz.1.le _))
+      ENNReal.toReal_nonneg) ha.le
+  have hJi : IntegrableOn J (Ioo 0 1) := by
+    refine ((hKi.mono' (hK.mul (measurable_tail ν)).aestronglyMeasurable ?_).div_const _)
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with z hz
+    have hKz : 0 ≤ K z := mul_nonneg hp.le (Real.rpow_nonneg hz.1.le _)
+    change ‖K z * ν.real (Ici z)‖ ≤ K z
+    have hν₀ : 0 ≤ ν.real (Ici z) := ENNReal.toReal_nonneg
+    rw [Real.norm_of_nonneg (mul_nonneg hKz hν₀)]
+    exact mul_le_of_le_one_right hKz measureReal_le_one
+  have hcomp := setIntegral_mono_set hJi hm (Eventually.of_forall hsub)
+  refine (htrunc.le.trans hcomp).trans ?_
+  rw [show (∫ z in Ioo (0 : ℝ) 1, J z) =
+      (∫ z in Ioo (0 : ℝ) 1, K z * ν.real (Ici z)) / a ^ p from integral_div _ _,
+    ← integral_rpow_eq_integral_tail (ae_mem_flow hμ s t) hp,
+    integral_map (measurable_compositionFlow s t).aemeasurable
+      ((Real.continuous_rpow_const hp.le).aestronglyMeasurable)]
+  apply (div_le_iff₀ ha).mpr
+  rw [mul_comm, ← integral_const_mul]
+  have hiW := integrable_of_continuousOn_Icc hμ (continuousOn_fitnessWeight s η lam t)
+  have hiX : Integrable (fun x => compositionFlow s t x ^ p) μ₀ := integrable_of_continuousOn_Icc hμ
+    ((Real.continuous_rpow_const hp.le).comp_continuousOn (continuousOn_compositionFlow s t))
+  apply integral_mono_ae hiX (hiW.const_mul _)
+  filter_upwards [hμ] with x hx
+  simpa only [hcrit] using rpow_flow_le_scaled_weight hs hη hlam.le ht hx
 
 private lemma integrable_beta_kernel {r θ : ℝ} (hr : 0 < r) (hθ : 0 < θ) :
     IntegrableOn (fun z : ℝ => z ^ (r - 1) * (1 - z) ^ (θ - 1)) (Ioo 0 1) := by
@@ -1167,12 +1116,9 @@ private lemma tendsto_dirac_of_selection_le {s η lam θ : ℝ} {μ₀ : Measure
     (hsol : IsProtocellSolution s η lam μ₀ μ) (hsel : lam * (1 - η) ≤ s * θ) :
     TendstoWeakly μ (Measure.dirac (0 : ℝ)) := by
   obtain ⟨L, hLpos, hL⟩ := holderExponent_spec hθ hHolder
-  have hμ₀ := ae_mem_solution hsol (t := 0) le_rfl
-  rw [hsol.2.2.1] at hμ₀
-  have : IsProbabilityMeasure μ₀ := hsol.2.2.1 ▸ hsol.1 0 le_rfl
+  obtain ⟨_, hμ₀⟩ := initial_spec hsol
   have hp : lam / s * (1 - η) ≤ θ := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hs, mul_comm θ]
-    exact hsel
+    rwa [div_mul_eq_mul_div, div_le_iff₀ hs, mul_comm θ]
   have hZ : Tendsto (fun t : ℝ => (Real.exp (-s * t)) ^ (lam / s * (1 - η) - θ) *
       (∫ x, fitnessWeight s η lam t x ∂μ₀)) atTop atTop := by
     rcases hp.lt_or_eq with h | h
@@ -1213,13 +1159,8 @@ private lemma tendsto_scaled_unweighted_pairing {μ₀ : Measure ℝ} [IsProbabi
   let F : ℝ → ℝ := fun z => z ^ p * G z
   let K : ℝ → ℝ := fun z => p * z ^ (p - 1) * G z + z ^ p * deriv G z
   let T : ℝ → ℝ := fun z => L * ((1 - z) / z) ^ θ
-  let ν : ℝ → Measure ℝ := fun t => μ₀.map (compositionFlow s t)
-  let a : ℝ → ℝ := fun t => Real.exp (-s * t)
   have hp : 0 < p := hθ.trans hpθ
   have hr : 0 < p - θ := sub_pos.mpr hpθ
-  have hν (t : ℝ) : IsProbabilityMeasure (ν t) :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_compositionFlow s t).aemeasurable).mpr
-      inferInstance
   have hF : Continuous F := (Real.continuous_rpow_const hp.le).mul hG.continuous
   have hF₀ : F 0 = 0 := by simp [F, Real.zero_rpow hp.ne']
   have hd (z : ℝ) (hz : z ∈ Ioo 0 1) : HasDerivAt F (K z) z :=
@@ -1233,7 +1174,6 @@ private lemma tendsto_scaled_unweighted_pairing {μ₀ : Measure ℝ} [IsProbabi
   obtain ⟨D, hD⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
     hG.continuous_deriv_one.continuousOn
   let A := p * max B 0 + max D 0
-  have hA : 0 ≤ A := add_nonneg (mul_nonneg hp.le (le_max_right _ _)) (le_max_right _ _)
   have hKb (z : ℝ) (hz : z ∈ Ioo 0 1) : ‖K z‖ ≤ A * z ^ (p - 1) := by
     let U := z ^ (p - 1)
     have hU : 0 ≤ U := Real.rpow_nonneg hz.1.le _
@@ -1256,46 +1196,22 @@ private lemma tendsto_scaled_unweighted_pairing {μ₀ : Measure ℝ} [IsProbabi
       (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by linarith)
     refine (hi.const_mul A).mono' hKm.aestronglyMeasurable ?_
     exact (ae_restrict_mem (μ := volume) measurableSet_Ioo).mono hKb
-  obtain ⟨C, hC, hbound⟩ := initial_tail_le_rpow hθ hL₀ hL
-  let J : ℝ → ℝ → ℝ := fun t z => K z * (ν t).real (Ici z) / a t ^ θ
-  let U : ℝ → ℝ := fun z => A * C * z ^ (p - θ - 1)
-  have hiU : IntegrableOn U (Ioo 0 1) :=
-    ((intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by linarith)).const_mul _
-  have hTb (t z : ℝ) (hz : z ∈ Ioo 0 1) : 0 ≤ (ν t).real (Ici z) / a t ^ θ ∧
-      (ν t).real (Ici z) / a t ^ θ ≤ C * z ^ (-θ) :=
-    ⟨div_nonneg ENNReal.toReal_nonneg (Real.rpow_nonneg (Real.exp_pos _).le _),
-      flowTail_le_rpow hμ hθ hC.le hbound hz⟩
-  have hJ (t z : ℝ) (hz : z ∈ Ioo 0 1) : ‖J t z‖ ≤ U z := by
-    rw [show J t z = K z * ((ν t).real (Ici z) / a t ^ θ) from mul_div_assoc _ _ _,
-      norm_mul, Real.norm_of_nonneg (hTb t z hz).1]
-    refine (mul_le_mul (hKb z hz) (hTb t z hz).2 (hTb t z hz).1
-      (mul_nonneg hA (Real.rpow_nonneg hz.1.le _))).trans_eq ?_
-    dsimp only [U]
-    rw [show p - θ - 1 = (p - 1) + (-θ) by ring, Real.rpow_add hz.1]
-    ring
-  have hzlim (z : ℝ) (hz : z ∈ Ioo 0 1) :
-      Tendsto (fun t => J t z) atTop (𝓝 (K z * T z)) := by
-    simp only [J, mul_div_assoc]
-    exact (tendsto_flowTail hs hμ hL hz).const_mul (K z)
-  have hjlim : Tendsto (fun t => ∫ z in Ioo (0 : ℝ) 1, J t z) atTop
-      (𝓝 (∫ z in Ioo (0 : ℝ) 1, K z * T z)) := by
-    refine tendsto_integral_filter_of_dominated_convergence U ?_ ?_ hiU ?_
-    · exact Eventually.of_forall fun t =>
-        have := hν t
-        ((hKm.mul (measurable_tail (ν t))).div_const _).aestronglyMeasurable
-    · exact Eventually.of_forall fun t =>
-        (ae_restrict_mem (μ := volume) measurableSet_Ioo).mono (hJ t)
-    · exact (ae_restrict_mem (μ := volume) measurableSet_Ioo).mono hzlim
+  have hiKθ : IntegrableOn (fun z => K z * z ^ (-θ)) (Ioo 0 1) := by
+    have hi : IntegrableOn (fun z : ℝ => z ^ (p - 1 + -θ)) (Ioo 0 1) :=
+      (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by linarith)
+    refine (hi.const_mul A).mono' (hKm.mul (measurable_id.pow_const _)).aestronglyMeasurable
+      ((ae_restrict_mem (μ := volume) measurableSet_Ioo).mono fun z hz => ?_)
+    rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg hz.1.le _), Real.rpow_add hz.1, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hKb z hz) (Real.rpow_nonneg hz.1.le _)
+  obtain ⟨hiKT, hjlim⟩ : IntegrableOn (fun z => K z * T z) (Ioo 0 1) ∧ Tendsto _ _ _ :=
+    tendsto_integral_flowTail hs hθ hL₀ hμ hL measurableSet_Ioo subset_rfl hKm hiKθ
   have hleft (t : ℝ) : (∫ x, (compositionFlow s t x) ^ p * G (compositionFlow s t x) ∂μ₀) /
-      a t ^ θ = ∫ z in Ioo (0 : ℝ) 1, J t z := by
-    have := hν t
+      (Real.exp (-s * t)) ^ θ = ∫ z in Ioo (0 : ℝ) 1,
+        K z * (μ₀.map (compositionFlow s t)).real (Ici z) / (Real.exp (-s * t)) ^ θ := by
     have he := integral_eq_integral_tail (ae_mem_flow hμ s t) hF.continuousOn hd hiK
-    rw [hF₀] at he
-    simp only [sub_zero] at he
-    rw [show (∫ z in Ioo (0 : ℝ) 1, J t z) =
-        (∫ z in Ioo (0 : ℝ) 1, K z * (ν t).real (Ici z)) / a t ^ θ from integral_div _ _,
-      ← he, integral_map (measurable_compositionFlow s t).aemeasurable
-        hF.aestronglyMeasurable]
+    simp only [hF₀, sub_zero] at he
+    rw [integral_div, ← he, integral_map (measurable_compositionFlow s t).aemeasurable
+      hF.aestronglyMeasurable]
   let P : ℝ → ℝ := fun z => L * (z ^ (p - θ) * (1 - z) ^ θ * G z)
   let D₀ : ℝ → ℝ := fun z => L * θ * (z ^ (p - θ - 1) * (1 - z) ^ (θ - 1) * G z)
   have hPc : Continuous P := continuous_const.mul
@@ -1316,12 +1232,6 @@ private lemma tendsto_scaled_unweighted_pairing {μ₀ : Measure ℝ} [IsProbabi
     dsimp only [D₀, F]
     rw [show p - θ - 1 = p + (-θ - 1) by ring, Real.rpow_add hz.1]
     ring
-  have hiKT : IntegrableOn (fun z => K z * T z) (Ioo 0 1) := by
-    have hmT : Measurable T :=
-      measurable_const.mul (((measurable_const.sub measurable_id).div measurable_id).pow_const _)
-    refine hiU.mono' (hKm.mul hmT).aestronglyMeasurable ?_
-    refine (ae_restrict_mem (μ := volume) measurableSet_Ioo).mono fun z hz => ?_
-    exact le_of_tendsto (hzlim z hz).norm (Eventually.of_forall fun t => hJ t z hz)
   have hiD : IntegrableOn D₀ (Ioo 0 1) :=
     ((integrable_beta_kernel hr hθ).mul_continuousOn_of_subset hG.continuous.continuousOn
       measurableSet_Ioo (isCompact_Icc (a := (0 : ℝ)) (b := 1)) Ioo_subset_Icc_self).const_mul _
@@ -1333,7 +1243,8 @@ private lemma tendsto_scaled_unweighted_pairing {μ₀ : Measure ℝ} [IsProbabi
     rw [hP₀, hP₁, sub_zero, intervalIntegral.integral_of_le zero_le_one,
       integral_Ioc_eq_integral_Ioo, integral_sub hiKT hiD, sub_eq_zero] at h
     exact h
-  rw [hright, show (∫ z in Ioo (0 : ℝ) 1, D₀ z) = _ from integral_const_mul _ _] at hjlim
+  rw [show _ = ∫ z in Ioo (0 : ℝ) 1, D₀ z from hright,
+    show (∫ z in Ioo (0 : ℝ) 1, D₀ z) = _ from integral_const_mul _ _] at hjlim
   exact hjlim.congr fun t => (hleft t).symm
 
 private lemma scaled_weight_error {s η lam ε : ℝ} (hs : 0 < s) (hη : η ∈ Ico 0 1)
@@ -1368,14 +1279,11 @@ private lemma scaled_weight_error {s η lam ε : ℝ} (hs : 0 < s) (hη : η ∈
   have hd : 0 < d := flowDenom_pos hx
   have hX : X ∈ Icc 0 1 := compositionFlow_mem hx
   have hXp : 0 ≤ X ^ p := Real.rpow_nonneg hX.1 _
-  have hE : Real.exp (k * (1 - X)) ≤ Real.exp k := Real.exp_le_exp.mpr (by
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left (sub_le_self (1 : ℝ) hX.1) hk)
-  have hF : Real.exp (k * (x - X)) ≤ Real.exp k := Real.exp_le_exp.mpr (by
-    have hle : x - X ≤ 1 := sub_le_self x hX.1 |>.trans hx.2
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hle hk)
-  have hW : a ^ p * W = (a / d) ^ p * Real.exp (k * (x - X)) := by
-    change a ^ p * (d ^ (-p) * Real.exp (k * (x - X))) = _
-    rw [← mul_assoc, Real.rpow_neg hd.le, ← div_eq_mul_inv, Real.div_rpow ha.le hd.le]
+  have hE : Real.exp (k * (1 - X)) ≤ Real.exp k :=
+    Real.exp_le_exp.mpr (mul_le_of_le_one_right hk (sub_le_self _ hX.1))
+  have hF : Real.exp (k * (x - X)) ≤ Real.exp k :=
+    Real.exp_le_exp.mpr (mul_le_of_le_one_right hk ((sub_le_self x hX.1).trans hx.2))
+  have hW : a ^ p * W = (a / d) ^ p * Real.exp (k * (x - X)) := scaled_weight_eq hx
   change ‖a ^ p * W - X ^ p * Real.exp (k * (1 - X))‖ ≤ ε * X ^ p + C * a ^ p
   by_cases hn : dist x 1 < δ
   · have hx₀ : 0 < x := by
@@ -1412,11 +1320,8 @@ private lemma scaled_weight_error {s η lam ε : ℝ} (hs : 0 < s) (hη : η ∈
   · have hxδ : δ ≤ 1 - x := by
       simpa [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hx.2), neg_sub] using le_of_not_gt hn
     have hdδ : δ ≤ d := hxδ.trans (le_add_of_nonneg_right (mul_nonneg ha.le hx.1))
-    have hxA : X ≤ a / δ := by
-      change a * x / d ≤ a / δ
-      exact (div_le_div_of_nonneg_right (by
-        simpa only [mul_one] using mul_le_mul_of_nonneg_left hx.2 ha.le) hd.le).trans
-        (div_le_div_of_nonneg_left ha.le hδ hdδ)
+    have hxA : X ≤ a / δ :=
+      (compositionFlow_le_div hx).trans (div_le_div_of_nonneg_left ha.le hδ hdδ)
     have hb := Real.rpow_le_rpow (div_nonneg ha.le hd.le)
       (div_le_div_of_nonneg_left ha.le hδ hdδ) hp.le
     have hB := Real.rpow_le_rpow hX.1 hxA hp.le
@@ -1454,24 +1359,14 @@ private lemma tendsto_scaled_weighted_pairing {μ₀ : Measure ℝ} [IsProbabili
     ((contDiff_const.mul (contDiff_const.sub contDiff_id)).exp).mul hg
   have hp : 0 < p := hθ.trans hpθ
   let m : ℝ → ℝ := fun t => (∫ x, X t x ^ p ∂μ₀) / a t ^ θ
-  have hm := tendsto_scaled_unweighted_pairing hs hθ hL₀ hpθ hμ hL (G := fun _ => 1)
-    contDiff_const
-  have hm' : Tendsto m atTop (𝓝 (L * θ *
-      ∫ z in Ioo (0 : ℝ) 1, z ^ (p - θ - 1) * (1 - z) ^ (θ - 1))) := by
-    simpa only [mul_one] using hm
   let N := L * θ * ∫ z in Ioo (0 : ℝ) 1, z ^ (p - θ - 1) * (1 - z) ^ (θ - 1)
+  have hm : Tendsto m atTop (𝓝 N) := by
+    simpa only [mul_one] using
+      tendsto_scaled_unweighted_pairing hs hθ hL₀ hpθ hμ hL (G := fun _ => 1) contDiff_const
   have hmB : ∀ᶠ t in atTop, m t < |N| + 1 :=
-    (tendsto_order.mp hm').2 _ (lt_of_le_of_lt (le_abs_self _) (lt_add_one _))
+    (tendsto_order.mp hm).2 _ (lt_of_le_of_lt (le_abs_self _) (lt_add_one _))
   let A : ℝ → ℝ := fun t => a t ^ (p - θ) * (∫ x, W t x * g (X t x) ∂μ₀)
   let B : ℝ → ℝ := fun t => (∫ x, X t x ^ p * G (X t x) ∂μ₀) / a t ^ θ
-  have ih (f : ℝ → ℝ) (hf : ContinuousOn f (Icc 0 1)) : Integrable f μ₀ := by
-    have hh := hf.integrableOn_compact (μ := μ₀) isCompact_Icc
-    rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ] at hh
-  have hX (t : ℝ) : ContinuousOn (X t) (Icc 0 1) := by
-    have hD : Continuous (flowDenom s t) :=
-      (continuous_const.sub continuous_id).add (continuous_const.mul continuous_id)
-    exact (continuous_const.mul continuous_id).continuousOn.div hD.continuousOn
-      (fun _ hx => (flowDenom_pos hx).ne')
   obtain ⟨D, hD⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
     hg.continuous.continuousOn
   let d := max D 1
@@ -1486,15 +1381,13 @@ private lemma tendsto_scaled_weighted_pairing {μ₀ : Measure ℝ} [IsProbabili
     rw [mul_zero] at hzero
     filter_upwards [hmB, (tendsto_order.mp hzero).2 _ (half_pos hε)] with t hmt hsmall
     have hP : 0 < a t ^ θ := Real.rpow_pos_of_pos (Real.exp_pos _) _
+    have hX := continuousOn_compositionFlow s t
     have hi₁ : Integrable (fun x => W t x * g (X t x)) μ₀ :=
-      ih _ ((continuousOn_fitnessWeight s η lam t).mul
-        (hg.continuous.continuousOn.comp (hX t) (fun _ hx => compositionFlow_mem hx)))
-    have hi₂ : Integrable (fun x => X t x ^ p * G (X t x)) μ₀ :=
-      ih _ (((Real.continuous_rpow_const hp.le).mul hG.continuous).continuousOn.comp
-        (hX t) (fun _ hx => compositionFlow_mem hx))
-    have hiX : Integrable (fun x => X t x ^ p) μ₀ :=
-      ih _ ((Real.continuous_rpow_const hp.le).continuousOn.comp (hX t)
-        (fun _ hx => compositionFlow_mem hx))
+      integrable_of_continuousOn_Icc hμ (continuousOn_weight_mul_flow s η lam t hg)
+    have hi₂ : Integrable (fun x => X t x ^ p * G (X t x)) μ₀ := integrable_of_continuousOn_Icc hμ
+      (((Real.continuous_rpow_const hp.le).mul hG.continuous).comp_continuousOn hX)
+    have hiX : Integrable (fun x => X t x ^ p) μ₀ := integrable_of_continuousOn_Icc hμ
+      ((Real.continuous_rpow_const hp.le).comp_continuousOn hX)
     let E : ℝ → ℝ := fun x => a t ^ p * (W t x * g (X t x)) - X t x ^ p * G (X t x)
     have hnorm : ‖∫ x, E x ∂μ₀‖ ≤ d * e * (∫ x, X t x ^ p ∂μ₀) + d * C * a t ^ p := by
       have hi : Integrable (fun x => (d * e) * X t x ^ p + d * C * a t ^ p) μ₀ :=
@@ -1621,11 +1514,8 @@ private lemma integral_diff_bound {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hν : ∀ᵐ x ∂ν, x ∈ Icc 0 1) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     {C : ℝ} (hC : ∀ x ∈ Icc (0 : ℝ) 1, dist (f x) (g x) ≤ C) :
     dist (∫ x, f x ∂ν) (∫ x, g x ∂ν) ≤ C := by
-  have hi (φ : ℝ → ℝ) (hc : Continuous φ) : Integrable φ ν := by
-    have h := hc.continuousOn.integrableOn_compact (μ := ν)
-      (isCompact_Icc (a := (0 : ℝ)) (b := 1))
-    rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hν] at h
-  rw [dist_eq_norm, ← integral_sub (hi f hf) (hi g hg)]
+  rw [dist_eq_norm, ← integral_sub (integrable_of_continuousOn_Icc hν hf.continuousOn)
+    (integrable_of_continuousOn_Icc hν hg.continuousOn)]
   simpa only [probReal_univ, mul_one] using norm_integral_le_of_norm_le_const
     (hν.mono fun x hx => (dist_eq_norm (f x) (g x)) ▸ hC x hx)
 
@@ -1635,12 +1525,9 @@ private lemma tendsto_steady_of_selection_lt {s η lam θ : ℝ} {μ₀ : Measur
     (hsol : IsProtocellSolution s η lam μ₀ μ) (hsel : s * θ < lam * (1 - η)) :
     TendstoWeakly μ (protocellSteadyState s η lam θ) := by
   have hp : θ < lam / s * (1 - η) := by
-    rw [div_mul_eq_mul_div, lt_div_iff₀ hs, mul_comm θ]
-    exact hsel
+    rwa [div_mul_eq_mul_div, lt_div_iff₀ hs, mul_comm θ]
   obtain ⟨L, hL₀, hL⟩ := holderExponent_spec hθ hHolder
-  have hμ₀ := ae_mem_solution hsol (t := 0) le_rfl
-  rw [hsol.2.2.1] at hμ₀
-  have : IsProbabilityMeasure μ₀ := hsol.2.2.1 ▸ hsol.1 0 le_rfl
+  obtain ⟨_, hμ₀⟩ := initial_spec hsol
   obtain ⟨hZ, hν, hνsupp, hνint⟩ := steadyState_properties hθ hp
   let Z := protocellNormalizingConst s η lam θ
   let ν := protocellSteadyState s η lam θ
