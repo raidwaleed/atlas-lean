@@ -30,36 +30,23 @@ private abbrev K := rootsField 5
 private noncomputable abbrev B := generalBaseField 5
 private noncomputable abbrev x := root 5
 
-private theorem general_ne_zero : generalPolynomial 5 ≠ 0 := by
-  have h := map_generalPolynomial 5
-  intro he
-  rw [he, Polynomial.map_zero] at h
-  exact (Finset.prod_ne_zero_iff.mpr (fun i _ => X_sub_C_ne_zero (x i))) h.symm
-
-private theorem general_splitting : (generalPolynomial 5).IsSplittingField B K := by
-  rw [isSplittingField_iff_intermediateField]
-  refine ⟨?_, ?_⟩
-  · rw [map_generalPolynomial]
-    exact Splits.prod fun _ _ => Splits.X_sub_C _
-  · apply restrictScalars_injective ℂ
-    rw [restrictScalars_top]
+private theorem coe_mem_base {a : K} (h : ∀ σ : K ≃ₐ[B] K, σ a = a) : a ∈ B := by
+  have hne : generalPolynomial 5 ≠ 0 := fun he =>
+    (Finset.prod_ne_zero_iff.mpr fun i _ => X_sub_C_ne_zero (x i))
+      (by simpa [he] using (map_generalPolynomial 5).symm)
+  have : (generalPolynomial 5).IsSplittingField B K := by
+    rw [isSplittingField_iff_intermediateField, map_generalPolynomial]
+    refine ⟨Splits.prod fun _ _ => Splits.X_sub_C _, restrictScalars_injective ℂ ?_⟩
     have hr : (generalPolynomial 5).rootSet K = {a : K | aeval a (generalPolynomial 5) = 0} := by
       ext
-      simp [mem_rootSet, general_ne_zero]
-    rw [hr, restrictScalars_adjoin_generalPolynomial]
-
-private theorem general_galois : IsGalois B K := by
-  let := general_splitting
-  apply IsGalois.of_separable_splitting_field (p := generalPolynomial 5)
-  rw [← separable_map (algebraMap B K), map_generalPolynomial]
-  exact separable_prod_roots 5
-
-private theorem coe_mem_base {a : K} (h : ∀ σ : K ≃ₐ[B] K, σ a = a) : a ∈ B := by
-  let := general_splitting
-  let := IsSplittingField.finiteDimensional K (generalPolynomial 5)
-  let := general_galois
-  have ha := (IsGalois.mem_bot_iff_fixed (F := B) a).2 h
-  obtain ⟨z, hz⟩ := IntermediateField.mem_bot.mp ha
+      simp [mem_rootSet, hne]
+    rw [hr, restrictScalars_top, restrictScalars_adjoin_generalPolynomial]
+  have := IsSplittingField.finiteDimensional K (generalPolynomial 5)
+  have : IsGalois B K := by
+    apply IsGalois.of_separable_splitting_field (p := generalPolynomial 5)
+    rw [← separable_map (algebraMap B K), map_generalPolynomial]
+    exact separable_prod_roots 5
+  obtain ⟨z, hz⟩ := IntermediateField.mem_bot.mp ((IsGalois.mem_bot_iff_fixed (F := B) a).2 h)
   exact hz ▸ z.property
 
 private lemma permutes_roots (σ : K ≃ₐ[B] K) : ∃ p : Equiv.Perm (Fin 5),
@@ -75,80 +62,65 @@ private lemma permutes_roots (σ : K ≃ₐ[B] K) : ∃ p : Equiv.Perm (Fin 5),
     root_injective 5 (σ.injective ((hp i).trans ((congrArg x hij).trans (hp j).symm)))
   exact ⟨Equiv.ofBijective p ((Finite.injective_iff_bijective).mp hi), hp⟩
 
-private def ratio {F : Type*} [Field F] (a b c d : F) : F :=
-  (a - b) * (c - d) / ((a - c) * (b - d))
+/-- The denominator of the projective change of coordinates `u`, at the root `x i`. -/
+private noncomputable def den (i : Fin 5) : K :=
+  (x i - x 0) * (x 1 - x 2) + (x i - x 2) * (x 1 - x 0)
 
--- A projective change of coordinates on the line sends the first three labelled roots
--- to 0, 1 and infinity. The two remaining affine coordinates generate the parameter field.
-private noncomputable def num (i : Fin 5) : K := (x i - x 0) * (x 1 - x 2)
-private noncomputable def den (i : Fin 5) : K := (x i - x 2) * (x 1 - x 0)
-private noncomputable def scaleAt (i : Fin 5) : K := if i = 2 then num i else den i
-private noncomputable def u (i : Fin 5) : K := num i / scaleAt i
-private noncomputable def v (i : Fin 5) : K := den i / scaleAt i
-private noncomputable def params : Fin 2 → K := ![u 3, u 4]
-private noncomputable abbrev E := adjoin ℂ (Set.range params)
+/-- The projective change of coordinates on the line that sends the first three labelled roots
+to 0, 1/2 and 1. The two remaining affine coordinates generate the parameter field. -/
+private noncomputable def u (i : Fin 5) : K := (x i - x 0) * (x 1 - x 2) / den i
+
+private noncomputable abbrev E := adjoin ℂ (Set.range ![u 3, u 4])
 
 private lemma root_sub_ne {i j : Fin 5} (h : i ≠ j) : x i - x j ≠ 0 :=
   sub_ne_zero.mpr ((root_injective 5).ne h)
 
-private lemma scaleAt_ne (i : Fin 5) : scaleAt i ≠ 0 := by
-  unfold scaleAt
-  split_ifs with h
-  · subst i
-    exact mul_ne_zero (root_sub_ne (by decide)) (root_sub_ne (by decide))
-  · exact mul_ne_zero (root_sub_ne h) (root_sub_ne (by decide))
+/-- For every index `i`, the denominator `den i` is nonzero: as a polynomial in the roots it does
+not vanish at the point (0, 1, 3, 4, 5). -/
+private lemma den_ne (i : Fin 5) : den i ≠ 0 := by
+  intro h
+  have hp : (.X i - .X 0) * (.X 1 - .X 2) + (.X i - .X 2) * (.X 1 - .X 0) =
+      (0 : MvPolynomial (Fin 5) ℂ) :=
+    IsFractionRing.injective _ K (by simpa [den, x, root] using h)
+  have := congrArg (MvPolynomial.eval ![0, 1, 3, 4, 5]) hp
+  fin_cases i <;> norm_num at this
 
 private lemma u_mem (i : Fin 5) : u i ∈ E := by
   fin_cases i
-  · simp [u, num]
-  · have hd := scaleAt_ne 1
-    simp [scaleAt, den] at hd
-    simp [u, scaleAt, num, den, mul_comm, hd]
-  · simp [u, scaleAt, div_self (show num 2 ≠ 0 by simpa [scaleAt] using scaleAt_ne 2)]
-  · exact subset_adjoin ℂ _ (Set.mem_range_self (f := params) 0)
-  · exact subset_adjoin ℂ _ (Set.mem_range_self (f := params) 1)
+  · simp [u]
+  · have h : u 1 = 2⁻¹ := by
+      have := root_sub_ne (show (1 : Fin 5) ≠ 0 by decide)
+      have := root_sub_ne (show (1 : Fin 5) ≠ 2 by decide)
+      simp only [u, den]
+      field_simp
+      norm_num
+    exact h ▸ inv_mem (ofNat_mem E 2)
+  · have h : u 2 = 1 := by simpa [u, den] using div_self (den_ne 2)
+    exact h ▸ E.one_mem
+  · exact subset_adjoin ℂ _ (Set.mem_range_self (f := ![u 3, u 4]) 0)
+  · exact subset_adjoin ℂ _ (Set.mem_range_self (f := ![u 3, u 4]) 1)
 
-private lemma v_mem (i : Fin 5) : v i ∈ E := by
-  by_cases h : i = 2
-  · subst i; simp [v, den]
-  · simp [v, scaleAt, h, div_self (show den i ≠ 0 by simpa [scaleAt, h] using scaleAt_ne i)]
-
-private noncomputable def bracket (i j : Fin 5) : K := u i * v j - u j * v i
+/-- The common factor in the differences of the coordinates `u i`; see `u_sub`. -/
 private noncomputable def weight : K := (x 0 - x 2) * (x 1 - x 0) * (x 1 - x 2)
 
-private lemma bracket_eq (i j : Fin 5) :
-    bracket i j = (x i - x j) * weight / (scaleAt i * scaleAt j) := by
-  unfold bracket u v
-  field_simp [scaleAt_ne]
-  unfold num den weight
+/-- For all indices `i` and `j`, the change of coordinates multiplies the difference `x i - x j`
+by `weight / (den i * den j)`. -/
+private lemma u_sub (i j : Fin 5) : u i - u j = (x i - x j) * (weight / (den i * den j)) := by
+  unfold u
+  field_simp [den_ne]
+  unfold den weight
   ring
-
-private lemma ratio_mem (a b c d : Fin 5) : ratio (x a) (x b) (x c) (x d) ∈ E := by
-  have hw : weight ≠ 0 := mul_ne_zero (mul_ne_zero (root_sub_ne (by decide))
-    (root_sub_ne (by decide))) (root_sub_ne (by decide))
-  have hm (i j : Fin 5) : bracket i j ∈ E :=
-    sub_mem (mul_mem (u_mem i) (v_mem j)) (mul_mem (u_mem j) (v_mem i))
-  have he : ratio (x a) (x b) (x c) (x d) =
-      bracket a b * bracket c d / (bracket a c * bracket b d) := by
-    by_cases hac : a = c
-    · subst c; simp [ratio, bracket]
-    by_cases hbd : b = d
-    · subst d; simp [ratio, bracket]
-    simp only [bracket_eq, ratio]
-    field_simp [scaleAt_ne, root_sub_ne hac, root_sub_ne hbd, hw]
-  rw [he]
-  exact div_mem (mul_mem (hm _ _) (hm _ _)) (mul_mem (hm _ _) (hm _ _))
 
 -- The three pairings of four points satisfy A - B + C = 0. The numerator below
 -- is symmetric in their squares, and the denominator gives the same projective weight.
-private def invNum {F : Type*} [CommRing F] (a b c d : F) : F :=
-  (((a - b) * (c - d)) ^ 2 + ((a - c) * (b - d)) ^ 2 + ((a - d) * (b - c)) ^ 2) ^ 3
+private def invNum {F : Type*} [CommRing F] (f : Fin 4 → F) : F :=
+  (((f 0 - f 1) * (f 2 - f 3)) ^ 2 + ((f 0 - f 2) * (f 1 - f 3)) ^ 2 +
+    ((f 0 - f 3) * (f 1 - f 2)) ^ 2) ^ 3
 
-private def invDen {F : Type*} [CommRing F] (a b c d : F) : F :=
-  (((a - b) * (c - d)) * ((a - c) * (b - d)) * ((a - d) * (b - c))) ^ 2
+private def invDen {F : Type*} [CommRing F] (f : Fin 4 → F) : F :=
+  (((f 0 - f 1) * (f 2 - f 3)) * ((f 0 - f 2) * (f 1 - f 3)) * ((f 0 - f 3) * (f 1 - f 2))) ^ 2
 
-private def quadInv {F : Type*} [Field F] (f : Fin 4 → F) : F :=
-  invNum (f 0) (f 1) (f 2) (f 3) / invDen (f 0) (f 1) (f 2) (f 3)
+private def quadInv {F : Type*} [Field F] (f : Fin 4 → F) : F := invNum f / invDen f
 
 private lemma quadInv_perm {F : Type*} [Field F] (f : Fin 4 → F) (p : Equiv.Perm (Fin 4)) :
     quadInv (f ∘ p) = quadInv f := by
@@ -164,27 +136,24 @@ private lemma quadInv_perm {F : Type*} [Field F] (f : Fin 4 → F) (p : Equiv.Pe
 
 private noncomputable def label (i : Fin 5) : K := quadInv (x ∘ i.succAbove)
 
+/-- For every index `i`, the invariant `label i` lies in `E`: it is unchanged when the roots are
+replaced by their coordinates `u`, all of which lie in `E`. -/
 private lemma label_mem (i : Fin 5) : label i ∈ E := by
-  let f := x ∘ i.succAbove
-  let a := (f 0 - f 1) * (f 2 - f 3)
-  let b := (f 0 - f 2) * (f 1 - f 3)
-  let c := (f 0 - f 3) * (f 1 - f 2)
-  have hf : Function.Injective f := (root_injective 5).comp Fin.succAbove_right_injective
-  have hab (j k : Fin 4) (hj : j ≠ k) : f j - f k ≠ 0 := sub_ne_zero.mpr (hf.ne hj)
-  have ha : a ≠ 0 := mul_ne_zero (hab _ _ (by decide)) (hab _ _ (by decide))
-  have hb : b ≠ 0 := mul_ne_zero (hab _ _ (by decide)) (hab _ _ (by decide))
-  have hc : c ≠ 0 := mul_ne_zero (hab _ _ (by decide)) (hab _ _ (by decide))
-  have hm : a / b ∈ E := ratio_mem _ _ _ _
-  have he : c / b = 1 - a / b := by field_simp; dsimp [a, b, c]; ring
-  have hcm : c / b ∈ E := he ▸ sub_mem E.one_mem hm
-  change (a ^ 2 + b ^ 2 + c ^ 2) ^ 3 / (a * b * c) ^ 2 ∈ E
-  have hn : (a ^ 2 + b ^ 2 + c ^ 2) ^ 3 / (a * b * c) ^ 2 =
-      ((a / b) ^ 2 + 1 + (c / b) ^ 2) ^ 3 / ((a / b) * (c / b)) ^ 2 := by
-    field_simp
-  rw [hn]
-  exact div_mem (pow_mem (add_mem (add_mem (pow_mem hm _) E.one_mem) (pow_mem hcm _)) _)
-    (pow_mem (mul_mem hm hcm) _)
-
+  let k := weight ^ 2 / ∏ j, den (i.succAbove j)
+  have hw : weight ≠ 0 := mul_ne_zero (mul_ne_zero (root_sub_ne (by decide))
+    (root_sub_ne (by decide))) (root_sub_ne (by decide))
+  have hk : k ^ 6 ≠ 0 := pow_ne_zero _ (div_ne_zero (pow_ne_zero _ hw)
+    (Finset.prod_ne_zero_iff.mpr fun j _ => den_ne _))
+  have h : label i = quadInv (u ∘ i.succAbove) := by
+    rw [label, quadInv, quadInv, ← mul_div_mul_right _ _ hk]
+    congr 1 <;> simp only [invNum, invDen, Function.comp_apply, u_sub, k, Fin.prod_univ_four] <;>
+      ring
+  have hm (a b : Fin 4) := sub_mem (u_mem (i.succAbove a)) (u_mem (i.succAbove b))
+  have hp (a b c d : Fin 4) := mul_mem (hm a b) (hm c d)
+  rw [h]
+  exact div_mem (pow_mem (add_mem (add_mem (pow_mem (hp _ _ _ _) _) (pow_mem (hp _ _ _ _) _))
+    (pow_mem (hp _ _ _ _) _)) _) (pow_mem (mul_mem (mul_mem (hp _ _ _ _) (hp _ _ _ _))
+      (hp _ _ _ _)) _)
 
 private lemma label_map {σ : K ≃ₐ[B] K} {p : Equiv.Perm (Fin 5)} (hp : ∀ i, σ (x i) = x (p i))
     (i : Fin 5) : σ (label i) = label (p i) := by
@@ -208,34 +177,23 @@ private lemma label_map {σ : K ≃ₐ[B] K} {p : Equiv.Perm (Fin 5)} (hp : ∀ 
 private lemma label_injective : Function.Injective label := by
   classical
   let y : Fin 5 → ℤ := ![0, 1, 2, 5, 17]
-  let s : Fin 5 → ℂ := fun k => (y k : ℂ)
-  let n (i : Fin 5) (y : Fin 5 → MvPolynomial (Fin 5) ℂ) :=
-    invNum (y (i.succAbove 0)) (y (i.succAbove 1)) (y (i.succAbove 2)) (y (i.succAbove 3))
-  let d (i : Fin 5) (y : Fin 5 → MvPolynomial (Fin 5) ℂ) :=
-    invDen (y (i.succAbove 0)) (y (i.succAbove 1)) (y (i.succAbove 2)) (y (i.succAbove 3))
   intro i j eq
-  have hden (k : Fin 5) : invDen (x (k.succAbove 0)) (x (k.succAbove 1)) (x (k.succAbove 2))
-      (x (k.succAbove 3)) ≠ 0 := by
-    have hn (a b : Fin 4) (hn : a ≠ b) : x (k.succAbove a) - x (k.succAbove b) ≠ 0 :=
-      root_sub_ne (Fin.succAbove_right_injective.ne hn)
-    simp only [invDen, ne_eq, pow_eq_zero_iff, OfNat.ofNat_ne_zero, not_false_eq_true,
-      mul_eq_zero, not_or]
-    exact ⟨⟨⟨hn 0 1 (by decide), hn 2 3 (by decide)⟩, hn 0 2 (by decide), hn 1 3 (by decide)⟩,
-      hn 0 3 (by decide), hn 1 2 (by decide)⟩
+  have hden (k : Fin 5) : invDen (x ∘ k.succAbove) ≠ 0 := by
+    simp [invDen, sub_eq_zero, (root_injective 5).eq_iff]
   have he := (div_eq_div_iff (hden i) (hden j)).mp eq
-  have hh : n i MvPolynomial.X * d j MvPolynomial.X = n j MvPolynomial.X * d i MvPolynomial.X := by
+  have hh : invNum (MvPolynomial.X ∘ i.succAbove) * invDen (MvPolynomial.X ∘ j.succAbove) =
+      invNum (MvPolynomial.X ∘ j.succAbove) *
+        invDen (MvPolynomial.X (R := ℂ) ∘ i.succAbove) := by
     apply IsFractionRing.injective _ K
-    simpa [n, d, invNum, invDen, x, root] using he
-  have hs := congrArg (MvPolynomial.eval s) hh
-  simp only [n, d, invNum, invDen, map_mul, map_pow, map_add, map_sub, MvPolynomial.eval_X] at hs
-  let nn (k : Fin 5) := invNum (y (k.succAbove 0)) (y (k.succAbove 1))
-    (y (k.succAbove 2)) (y (k.succAbove 3))
-  let dd (k : Fin 5) := invDen (y (k.succAbove 0)) (y (k.succAbove 1))
-    (y (k.succAbove 2)) (y (k.succAbove 3))
+    simpa [invNum, invDen, x, root] using he
+  have hs := congrArg (MvPolynomial.eval fun k => (y k : ℂ)) hh
+  simp only [invNum, invDen, Function.comp_apply, map_mul, map_pow, map_add, map_sub,
+    MvPolynomial.eval_X] at hs
+  let nn (k : Fin 5) := invNum (y ∘ k.succAbove)
+  let dd (k : Fin 5) := invDen (y ∘ k.succAbove)
   have key : ∀ i j : Fin 5, nn i * dd j = nn j * dd i → i = j := by decide +kernel
   apply key i j
-  dsimp [nn, dd, invNum, invDen]
-  dsimp [s] at hs
+  dsimp only [nn, dd, invNum, invDen, Function.comp_apply]
   exact_mod_cast hs
 
 private lemma invariant_poly_maps {f : K[X]} (hf : ∀ σ : K ≃ₐ[B] K, f.map σ = f) :
@@ -293,10 +251,10 @@ private lemma five_upper : edSn 5 ≤ 2 := by
   have hL : L ≤ E := adjoin_le_iff.mpr <| Set.range_subset_iff.mpr label_mem
   have degE : Algebra.trdeg ℂ E ≤ 2 := by
     open scoped algebraAdjoinAdjoin in
-      rw [← trdeg_add_eq ℂ (Algebra.adjoin ℂ (Set.range params)),
-        trdeg_eq_zero (R := Algebra.adjoin ℂ (Set.range params)), add_zero,
+      rw [← trdeg_add_eq ℂ (Algebra.adjoin ℂ (Set.range ![u 3, u 4])),
+        trdeg_eq_zero (R := Algebra.adjoin ℂ (Set.range ![u 3, u 4])), add_zero,
         Algebra.adjoin_range_eq_range_aeval]
-      let φ := MvPolynomial.aeval (R := ℂ) params
+      let φ := MvPolynomial.aeval (R := ℂ) ![u 3, u 4]
       simpa [MvPolynomial.trdeg_of_isDomain] using
         trdeg_le_of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   have hcoeff : ∀ k, orbitPoly.coeff k ∈ F := by
