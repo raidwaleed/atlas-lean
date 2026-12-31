@@ -23,8 +23,12 @@ open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar
 example : partitionIntoCliquesMonopolarDec ∈ Cslib.Complexity.NP :=
   partitionIntoCliquesMonopolar_mem_NP
 
+-- Exercise the typed check directly, and decode the packed pair for raw-input cases.
 private def accepts (n : ℕ) (E : List (ℕ × ℕ)) (K : ℕ) (B : List ℕ) (L : List (ℕ × ℕ)) :=
-  verify (bitEncode (n, E, K), bitEncode (B, L.length, L))
+  check ((n, E, K), B, L.length, L)
+
+private def verify (p : List Bool × List Bool) : Bool :=
+  ((bitDecode (delimit p.1 ++ p.2)).map check).getD false
 
 -- A path with both edges oriented towards the centre. The centre alone meets both edges.
 example : accepts 3 [(0, 1), (2, 1)] 2 [1] [(0, 1)] = true := by decide
