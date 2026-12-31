@@ -16,34 +16,38 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 Authors: The Formal Conjectures Authors.
 -/
 
-/-
-# OEIS A357513
--/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Rat.Defs
-public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Order.Interval.Finset.Nat
-public import Batteries.Util.ProofWanted
-public import MathlibExt.NumberTheory.OeisA357513GeneralSupercongruenceHolds
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
+import MathlibExt.NumberTheory.OeisA357513GeneralSupercongruenceHolds
+
+/-!
+# OEIS A357513 supercongruence
+
+For a natural number `n`, let `a n` be the absolute value of the numerator, in lowest terms, of
+`∑ k ∈ [1, n], (n.choose k) ^ 2 * ((n + k).choose k) ^ 2 / k ^ 3`. This module proves that
+`p ^ 4` divides `a (p - 1)` for every prime `p ≥ 3` other than `7`.
+
+The numerator `a n` is the case `m = 1` of the generalized numerator `u m n`, so the result
+follows from `general_supercongruence_holds`: for `m = 1` the congruence fails only if `p - 1`
+divides `6` and `p` does not divide `9`, which leaves only the primes `2` and `7`.
+
+Source: O. Kutal, A357513_conjecture,
+Proof.lean at 59c677df3563c4c506dfafcdf45237475140bb86,
+https://github.com/TheSil/A357513_conjecture/blob/59c677df3563c4c506dfafcdf45237475140bb86/Proof.lean.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisA357513Wanted
-
-/-! Source record `FC-OeisA357513`, ported from FormalConjectures
-`OEIS/357513.lean` and checked against oeis.org/A357513. Apéry-like
-supercongruences. Test evaluations are omitted because proofs live upstream.
-Status: both the specific and generalized supercongruences are proved; the
-generalized result records the exact exceptional primes. The definitions `u` and
-`general_supercongruence` and the theorem `general_supercongruence_holds` are in
-`MathlibExt.NumberTheory.OeisA357513GeneralSupercongruenceHolds`. -/
 
 /-- Numerator of harmonic-like binomial sums. -/
 def a (n : ℕ) : ℕ :=
@@ -56,6 +60,7 @@ def a357513_supercongruence : Prop :=
   ∀ (p : ℕ) (_hp : p.Prime) (_h_ge3 : p ≥ 3) (_h_neq7 : p ≠ 7),
     (a (p - 1) : ℤ) ≡ 0 [ZMOD (p : ℤ) ^ 4]
 
+set_option linter.style.longLine false in
 /--
 Claimed to hold (unrefereed): Both congruence targets hold. The pinned upstream key congruence and sufficiency
 proof were replayed, and necessity plus the exact iff were kernel-checked against verbatim
@@ -67,6 +72,14 @@ Proof.lean at 59c677df3563c4c506dfafcdf45237475140bb86,
 https://github.com/TheSil/A357513_conjecture/blob/59c677df3563c4c506dfafcdf45237475140bb86/Proof.lean.
 Moved from `OpenConjectures/NumberTheory/OeisA357513`.
 -/
-public theorem_wanted a357513_supercongruence_holds : a357513_supercongruence
+public theorem a357513_supercongruence_holds : a357513_supercongruence := by
+  intro p hp h3 h7
+  have hu : ((u 1 (p - 1) : ℕ) : ZMod (p ^ 4)) = 0 := by
+    rw [general_supercongruence_holds 1 p hp]
+    rintro ⟨hd, hn⟩
+    have hle : p - 1 ≤ 6 := Nat.le_of_dvd (by decide) hd
+    have hp7 : p ≤ 7 := by omega
+    interval_cases p <;> first | omega | exact absurd hp (by norm_num)
+  exact Int.modEq_zero_iff_dvd.mpr (by exact_mod_cast (ZMod.natCast_eq_zero_iff _ _).mp hu)
 
 end MathlibExt.NumberTheory.OeisA357513Wanted
