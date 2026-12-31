@@ -2,6 +2,10 @@
 
 These pages concern the displacement of a saddle’s stable and unstable branches under periodic forcing, its first variation along the unperturbed orbit, and transverse intersections of the return map.
 
+- [The stable graph of a map depends smoothly on a parameter](stable-graph-with-a-smooth-parameter.md)
+- [Local stable and unstable curves of the continued saddle of a periodic forcing](local-curves-of-the-continued-saddle.md)
+- [The transported arcs of the continued saddle cut the normal line once](transverse-cuts-of-the-transported-arcs.md)
+- [Solutions from the local curves track the continued periodic solution](tracking-of-the-continued-periodic-solution.md)
 - [Smooth normal cuts of the continued saddle branches](normal-cuts-of-the-continued-saddle-branches.md)
 - [Signed displacement of the unstable and stable branches on a normal line](signed-displacement-of-the-two-branches.md)
 - [Bounded first-order variation on the stable and unstable tails](bounded-first-variations-on-the-homoclinic-tails.md)
