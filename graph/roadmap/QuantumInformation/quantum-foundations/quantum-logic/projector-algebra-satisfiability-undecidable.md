@@ -2,13 +2,15 @@
 
 No algorithm decides whether a propositional formula can be strongly satisfied by projectors on some nonzero finite-dimensional Hilbert space, or on some nonzero Hilbert space, with connectives applied only to commuting projectors; this holds over the reals and over the complex numbers.
 
-**Theorem (Dawar and Shah).** For $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, the strong satisfiability problems [$\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^{<\omega}))$ and $\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^\infty))$](satisfiability-in-projector-partial-algebras.md), over nonzero spaces, are undecidable (Theorem 7.4 of the source, whose proof goes through strong satisfaction, Proposition 7.3). The source adds that $\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^{<\omega}))$ is complete for the class of recursively enumerable languages. The source writes these problems as $\mathbf{SAT}(\cdot)$, the notation it uses when weak and strong satisfiability coincide.
+**Theorem (Dawar and Shah).** For $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, the strong satisfiability problems [$\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^{<\omega}))$ and $\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^\infty))$](sat-strong.md), over nonzero spaces, are undecidable (Theorem 7.4 of the source, whose proof goes through strong satisfaction, Proposition 7.3). The source adds that $\mathbf{SAT}^{=1}(\mathbf{P}(\mathbb{K}^{<\omega}))$ is complete for the class of recursively enumerable languages. The source writes these problems as $\mathbf{SAT}(\cdot)$, the notation it uses when weak and strong satisfiability coincide.
 
 By contrast, the source shows that satisfiability in the class of all non-trivial partial Boolean algebras is NP-complete, and that for each fixed dimension $d \ge 3$ over $\mathbb{R}$ and $d \ge 4$ over $\mathbb{C}$ satisfiability in $\mathbf{P}(\mathbb{K}^d)$ is complete for the existential theory of the reals.
 
 ## Depends on
 
-- [Satisfiability in partial Boolean algebras of projectors](satisfiability-in-projector-partial-algebras.md)
+- [Strong satisfiability problem](sat-strong.md)
+- [Finite-dimensional projector class](projector-class-fin-dim.md)
+- [Projector class](projector-class.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
