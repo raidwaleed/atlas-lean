@@ -9,6 +9,7 @@ For a submodule $N$ and a set $S$ of elements, $(N:S)$ is an ideal of *scalars*.
 - [A two-sided ideal is contained in each of its colons](two-sided-ideal-lower-bound.md)
 - [Testing a generating set suffices for the colon of a submodule](testing-a-generating-set.md)
 - [Colons turn intersections of targets and unions of test sets into intersections](intersections-and-unions.md)
+- [The colon by a product of two ideals is a successive colon](colon-by-a-product-of-two-ideals.md)
 
 ## Calculations and applications
 
