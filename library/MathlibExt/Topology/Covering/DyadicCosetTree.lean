@@ -197,11 +197,8 @@ instance treeContractible : ContractibleSpace Tree := by
       map_zero_left := shrink0, map_one_left := shrink1 }
   let K : f.Homotopy (.const Tree (along 0 0)) :=
     { toFun := fun p ↦ along 0 ((1 - p.1.val) * mid p.2),
-      continuous_toFun :=
-        (alongC 0).comp
-          ((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).mul
-            (midC.comp continuous_snd)),
-      map_zero_left := fun x ↦ by change along 0 ((1 - (0 : ℝ)) * mid x) = _; simp [f],
+      continuous_toFun := (alongC 0).comp (.mul (by fun_prop) (midC.comp continuous_snd)),
+      map_zero_left := fun x ↦ by simp [f],
       map_one_left := fun x ↦ by simp }
   exact (contractible_iff_id_nullhomotopic _).mpr ⟨_, ⟨H.trans K⟩⟩
 
@@ -241,13 +238,9 @@ private lemma adjacent (p : Dyadic) (j : ℤ) :
 
 private lemma descend (q : Dyadic) {j k : ℤ} (le : j ≤ k) :
     incidence.Reachable (vertex q j) (vertex q k) := by
-  have go (n : ℕ) : incidence.Reachable (vertex q j) (vertex q (j + n)) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Nat.cast_succ, ← add_assoc]
-      exact ih.trans (adjacent ..).reachable
-  exact (show j + ((k - j).toNat : ℤ) = k by omega) ▸ go (k - j).toNat
+  induction k, le using Int.leInduction with
+  | base => exact .refl _
+  | succ k _ ih => exact ih.trans (adjacent q k).reachable
 
 private lemma incidence_conn : incidence.Connected := by
   let root := vertex 0 0
@@ -359,27 +352,10 @@ lemma children_ne (p : Dyadic) (j : ℤ) :
 
 lemma trivalent (p : Dyadic) (j : ℤ) :
     Nat.card (incidence.neighborSet (vertex p j)) = 3 := by
-  let f : Fin 3 → incidence.neighborSet (vertex p j) :=
-    ![⟨_, (neighbors ..).mpr (.inl rfl)⟩, ⟨_, (neighbors ..).mpr (.inr (.inl rfl))⟩,
-      ⟨_, (neighbors ..).mpr (.inr (.inr rfl))⟩]
   have sep (q : Dyadic) : vertex p (j - 1) ≠ vertex q (j + 1) := fun eq ↦
     (by have he := ((vertex_eq ..).mp eq).1; omega)
-  have inj : Injective f := by
-    intro i k h
-    fin_cases i <;> fin_cases k <;>
-      first
-      | rfl
-      | exact False.elim (sep _ (congrArg Subtype.val h))
-      | exact False.elim (sep _ (congrArg Subtype.val h.symm))
-      | exact False.elim (children_ne p j (congrArg Subtype.val h))
-      | exact False.elim (children_ne p j (congrArg Subtype.val h.symm))
-  have sur : Surjective f := by
-    rintro ⟨v, h⟩
-    rcases (neighbors ..).mp h with rfl | rfl | rfl
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-    · exact ⟨2, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective f ⟨inj, sur⟩).symm).trans (Nat.card_fin _)
+  rw [Nat.card_coe_set_eq, Set.ncard_eq_three]
+  exact ⟨_, _, _, sep p, sep (p + unit j), children_ne p j, Set.ext (neighbors p j)⟩
 
 /-- The action of `g` on `Tree`: the label $p$ goes to
 $\mathrm{offset}+2^{\mathrm{level}}p$, and the height increases by the level. -/
@@ -473,34 +449,18 @@ private def tiles (p : Σ _ : ℤ, unitInterval) : ℝ :=
   (p.1 : ℝ) + p.2.val
 
 private lemma tilesQ : IsQuotientMap tiles := by
-  have cont : Continuous tiles :=
-    continuous_sigma_iff.mpr
-      (fun j ↦
-        (show Continuous (fun t : unitInterval ↦ (j : ℝ) + t.val) from
-          continuous_const.add continuous_subtype_val))
+  have cont (j : ℤ) : Continuous (fun t : unitInterval ↦ (j : ℝ) + t.val) :=
+    continuous_const.add continuous_subtype_val
   have sur : Surjective tiles := fun x ↦
-    ⟨⟨⌊x⌋,
-        ⟨x - ⌊x⌋, by linarith [Int.floor_le x], by linarith [Int.lt_floor_add_one x]⟩⟩,
-      by change (⌊x⌋ : ℝ) + (x - ⌊x⌋) = x; ring⟩
-  apply IsClosedMap.isQuotientMap _ cont sur; intro S closed
-  let F (j : ℤ) : Set ℝ :=
-    (fun t : unitInterval ↦ (j : ℝ) + t.val) ''
-      ((Sigma.mk (β := fun _ : ℤ ↦ unitInterval) j) ⁻¹' S)
-  have fin : LocallyFinite F :=
-    bands.subset
-      (by
-        rintro j x ⟨t, _, rfl⟩
-        exact
-          ⟨le_add_of_nonneg_right t.property.1,
-            show (j : ℝ) + t.val ≤ j + 1 by linarith [t.property.2]⟩)
-  have eq : tiles '' S = ⋃ j, F j := by
-    ext x; constructor
-    · rintro ⟨⟨j, t⟩, m, rfl⟩; exact mem_iUnion.mpr ⟨j, t, m, rfl⟩
-    · intro m; obtain ⟨j, t, h, rfl⟩ := mem_iUnion.mp m; exact ⟨⟨j, t⟩, h, rfl⟩
-  rw [eq]; apply fin.isClosed_iUnion; intro j
-  exact
-    (((isClosed_sigma_iff.mp closed j).isCompact).image
-        (continuous_const.add continuous_subtype_val)).isClosed
+    ⟨⟨⌊x⌋, ⟨Int.fract x, Int.fract_nonneg x, (Int.fract_lt_one x).le⟩⟩, Int.floor_add_fract x⟩
+  apply IsClosedMap.isQuotientMap _ (continuous_sigma_iff.mpr cont) sur
+  intro S closed
+  rw [← iUnion_image_preimage_sigma_mk_eq_self S, image_iUnion]
+  simp only [image_image]
+  refine (bands.subset ?_).isClosed_iUnion ?_
+  · rintro j _ ⟨t, _, rfl⟩
+    exact ⟨le_add_of_nonneg_right t.2.1, add_le_add_right t.2.2 _⟩
+  · exact fun j ↦ ((isClosed_sigma_iff.mp closed j).isCompact.image (cont j)).isClosed
 
 /-- **The dyadic line quotient has the interval topology of its coset tree.**
 
