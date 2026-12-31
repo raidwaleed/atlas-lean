@@ -10,7 +10,7 @@ and let $L$ be the $n \times n$ matrix with diagonal entries $r_u - a_{uu}$ and 
 
 $$\mathcal{W}(G, t) = (\det L) \left\{\prod_{u \in V} (r_u - 1)!\right\} \left\{\prod_{(u,v) \in E} a_{uv}!\right\}^{-1}.$$
 
-For a circular, non-periodic genome, cyclic rotations ending at the $d^+(t)$ occurrences of $t$ represent one circular sequence, so the number of distinct circular genomes consistent with $G$ is $\mathcal{W}(G,t)/d^+(t)$. A genome is uniquely reconstructible from its $k$-mer multiset exactly when this count equals $1$.
+For a circular genome, suppose that no circular genome consistent with $G$ is periodic, that is, fixed by a nontrivial rotation. Then cyclic rotations ending at the $d^+(t)$ occurrences of $t$ represent one circular sequence, so the number of distinct circular genomes consistent with $G$ is $\mathcal{W}(G,t)/d^+(t)$. A genome is uniquely reconstructible from its $k$-mer multiset exactly when this count equals $1$.
 
 ## Depends on
 
