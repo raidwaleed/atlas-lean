@@ -58,15 +58,14 @@ private theorem eval_iff_of_sign_eq (φ : RationalPolynomialPredicate n) {x s : 
 /-- Let `φ` be a quantifier-free rational polynomial predicate on $\mathbb R^n$. Suppose that on
 each region of a finite partition into connected regions, every polynomial occurring in an atom
 of `φ` has constant sign. At every point of a region, `φ` then has the same truth value as at
-any sample point in that region. Connectedness is part of the setting but is not needed for
-this implication.
+any sample point in that region. The cited partition uses connected regions, though connectedness
+is not needed for this implication.
 
 Source: [S. M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006,
 §6.4.1, pp. 285–286, the sign partition after (6.16) and the argument about evaluating the
 predicate at one point per region just before §6.4.2][lavalle2006planning]. -/
 public lemma eval_iff_of_signInvariant (φ : RationalPolynomialPredicate n)
     (P : Finpartition (Set.univ : Set (Fin n → ℝ)))
-    (_hconn : ∀ R ∈ P.parts, IsConnected R)
     (hsign : ∀ R ∈ P.parts, ∀ p ∈ Internal.atomPolynomials φ, ∀ x ∈ R, ∀ y ∈ R,
       SignType.sign (MvPolynomial.aeval x p) = SignType.sign (MvPolynomial.aeval y p))
     {R : Set (Fin n → ℝ)} (hR : R ∈ P.parts) {s : Fin n → ℝ} (hs : s ∈ R) :

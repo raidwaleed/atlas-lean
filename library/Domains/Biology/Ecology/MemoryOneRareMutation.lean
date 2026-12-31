@@ -336,15 +336,14 @@ nonempty finite set `ι` of `n` strategies.
    `meanCooperation c ε w N s = ∑_j ξ_j γ(s j, s j)`.
 
 The bound `c < 1` and the hypothesis that each `s j` lies in `[0, 1]⁴` are stated by the page
-but not needed by the proof (`_hs`): part 3 uses only `0 ≤ c`, which makes every payoff
+(not needed here: part 3 uses only `0 ≤ c`, which makes every payoff
 nonnegative, so every fitness that `ρ` reads is positive and `0 < ρ ≤ 1`.
 
 Source: derived here. The page cites S. K. Baek, H.-C. Jeong, C. Hilbe and M. A. Nowak,
 *Comparing reactive and memory-one strategies of direct reciprocity*, Scientific Reports 6
 (2016), 25676, Model and Methods. -/
 theorem memoryOne_rareMutation_equilibrium [Nonempty ι] {c ε w : ℝ} {N : ℕ} (hc : c ∈ Set.Ioo 0 1)
-    (hε : ε ∈ Set.Ioo 0 (1 / 2)) (hw : 0 ≤ w) (hN : 1 ≤ N) (s : ι → Fin 4 → ℝ)
-    (_hs : ∀ j, IsStrategy (s j)) :
+    (hε : ε ∈ Set.Ioo 0 (1 / 2)) (hw : 0 ≤ w) (hN : 1 ≤ N) (s : ι → Fin 4 → ℝ) :
     (∀ p q : Fin 4 → ℝ, IsStrategy p → IsStrategy q →
       (∀ i j, 0 < markovMatrix (withErrors ε p) (withErrors ε q) i j) ∧
       (∃! v, IsStationary (markovMatrix (withErrors ε p) (withErrors ε q)) v) ∧

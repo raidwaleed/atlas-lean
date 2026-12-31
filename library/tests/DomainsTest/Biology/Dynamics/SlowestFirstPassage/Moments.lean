@@ -54,7 +54,7 @@ private theorem asymptotic : (fun t => (P).real {ω | t < E 0 ω}) ~[atTop]
 
 -- Two unit-rate times: the second slowest is the minimum, of mean 1/2. The shift adds 1.
 example : (∫ ω, slowestOrderStatistic E 1 2 ω + 1 ∂P) = 3 / 2 := by
-  have h := exponential_reference_moments P E meas indep one_pos law (exp_pos 1)
+  have h := exponential_reference_moments P E meas indep one_pos law (A := exp 1)
     (show 1 < 2 by decide)
   norm_num [harmonic, Finset.sum_range_succ] at h
   exact h.1

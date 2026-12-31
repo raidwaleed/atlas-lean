@@ -20,7 +20,7 @@ example :
     (∑ S, ((known m (m S)).card : ℝ)) / Fintype.card (MatchingRelation 2 1) ≤ 0 := by
   dsimp only
   simpa using knowledgeBound (n := 2) (k := 1) (by decide) (by decide) (fun _ ↦ ())
-    (f := 0) le_rfl (by simp)
+    (f := 0) (by simp)
 
 -- Revealing the full relation determines all its rows.
 example (R : MatchingRelation 2 1) : (known id R).card = 2 := by
@@ -31,9 +31,9 @@ example (R : MatchingRelation 2 1) : (known id R).card = 2 := by
 
 -- A fixed number of bits gives exactly 2^b symbols, whether or not they all occur.
 example {n k b : ℕ} [NeZero n] (hn : 2 ≤ n) (hk : 1 ≤ k) (m : MatchingRelation n k → Fin b → Bool)
-    {f : ℝ} (hf : 0 ≤ f) (hb : b ≤ f * (k * Real.logb 2 n.factorial)) :
+    {f : ℝ} (hb : b ≤ f * (k * Real.logb 2 n.factorial)) :
     (∑ S, ((known m (m S)).card : ℝ)) / Fintype.card (MatchingRelation n k) ≤ f * n := by
-  apply knowledgeBound hn hk m hf
+  apply knowledgeBound hn hk m
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_bool, Nat.cast_pow, Nat.cast_ofNat,
     Real.logb_pow, Real.logb_self_eq_one one_lt_two, mul_one]
   exact hb

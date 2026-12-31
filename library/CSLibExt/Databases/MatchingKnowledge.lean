@@ -162,7 +162,7 @@ Source: [P. Beame, P. Koutris and D. Suciu, *Communication Steps for Parallel Qu
 Source: [P. Koutris, *Query Processing for Massively Parallel Systems* (§4.2.1, Lemma 4.2.5
 and Proposition 4.2.6, pp. 40–42, case $m_j=n$)][koutris2015query] (not read; unverified). -/
 theorem knowledgeBound [Fintype A] (hn : 2 ≤ n) (hk : 1 ≤ k) (m : MatchingRelation n k → A)
-    {f : ℝ} (_hf : 0 ≤ f)
+    {f : ℝ}
     (budget : Real.logb 2 (Fintype.card A) ≤ f * (k * Real.logb 2 n.factorial)) :
     (∑ S, ((known m (m S)).card : ℝ)) / Fintype.card (MatchingRelation n k) ≤ f * n := by
   let U := PMF.uniformFintype (MatchingRelation n k)
