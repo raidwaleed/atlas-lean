@@ -2,7 +2,14 @@
 
 The local bending of a smooth surface can determine the global shape of its enclosed solid. Supporting planes and nearest-point projection relate its normal directions and boundary distances to quantities in Euclidean space. An inradius question probes a different feature: curvature bounds alone do not prevent distant parts of the boundary from approaching one another.
 
-- [When local bending determines a convex side](convex-side.md)
+Strict convexity does not force $K>0$ everywhere. On any nonconstant line, at least one of the coordinate fourth powers is strictly convex and the others are convex. Their sum is therefore strictly convex, so the solid $x^4+y^4+z^4\leq1$ contains the open chord between any two distinct points in its interior. At $(1,0,0)$ the tangent plane of the level surface has zero first coordinate. The Hessian $\operatorname{diag}(12,0,0)$ vanishes on that plane, so both principal curvatures there are zero.
+
+- [A closed convex set is strictly convex exactly when its boundary contains no segment](strict-convexity-and-boundary-segments.md)
+- [A connected properly embedded surface has two sides](two-sides-of-a-properly-embedded-surface.md)
+- [The positively curved side of a surface is locally strictly convex](positively-curved-side-is-locally-strictly-convex.md)
+- [A closed region that is locally strictly convex at its boundary is strictly convex](local-strict-convexity-at-the-boundary-gives-strict-convexity.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
+- [A compact surface with nonnegative Gaussian curvature bounds a convex solid](compact-nonnegatively-curved-surface-bounds-a-convex-solid.md)
 - [A smooth strictly convex boundary is a graph along a recession direction](rays-and-graphs.md)
 - [Area of the image of an injective Gauss map](area-of-injective-gauss-map.md)
 - [The Gauss map of a positively curved compact convex boundary](gauss-map-of-a-compact-convex-boundary.md)

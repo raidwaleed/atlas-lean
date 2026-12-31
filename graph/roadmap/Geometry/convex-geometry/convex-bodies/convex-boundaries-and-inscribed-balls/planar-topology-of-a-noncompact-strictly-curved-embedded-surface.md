@@ -17,7 +17,7 @@ Then $\Sigma$ is homeomorphic to $\mathbb R^2$.
 
 ## Proof depends on
 
-- [When local bending determines a convex side](convex-side.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
 - [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
 - [A closed unbounded convex set has a recession direction](recession-direction-of-closed-unbounded-convex-set.md)
 - [A smooth strictly convex boundary is a graph along a recession direction](rays-and-graphs.md)

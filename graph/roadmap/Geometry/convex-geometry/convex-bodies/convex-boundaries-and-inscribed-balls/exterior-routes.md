@@ -23,7 +23,7 @@ Let $C$ be a closed convex solid in Euclidean three-space with connected smooth 
 
 ## Depends on
 
-- [The convex side of a positively curved surface](convex-side.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
 - [The nearest point in a closed convex set](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
 - [Why this projection is short](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
 - [The variational inequality that gives its supporting plane](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md)

@@ -24,7 +24,7 @@ surface. No point of the surface lies on the cone boundary, including its apex.
 
 ## Proof depends on
 
-- [When local bending determines a convex side](convex-side.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
 - [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
 - [Uniform open hemisphere for a line-free recession cone](uniform-open-hemisphere-for-a-line-free-recession-cone.md)
 - [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)

@@ -14,7 +14,7 @@ The following steps need sources that establish them independently of the exerci
 
 ## Depends on
 
-- [Convexity from the geometry of the boundary](convex-side.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
 - [The Gauss map and Gaussian curvature](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/second-fundamental-form-and-gauss-map.md)
 - [Radial parameters and recession directions](rays-and-graphs.md)
 - [The geometric tangent restriction of the level-set second form](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
