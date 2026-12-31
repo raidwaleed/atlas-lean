@@ -75,17 +75,6 @@ private theorem pointGerm_map {U V : Cᵒᵖ} (f : U ⟶ V) (y : Φ.fiber.obj V.
     funext y
     exact congrArg (show Φ.fiber.obj U.unop → T from t) (by simp)
 
-/-- The group of functions to an abelian group is the product of copies of that group. -/
-private def piIso (I : Type u) (T : AddCommGrpCat.{u}) :
-    AddCommGrpCat.of (I → T) ≅ ∏ᶜ fun _ : I => T :=
-  (AddCommGrpCat.HasLimit.productLimitCone (fun _ : I => T)).isLimit.conePointUniqueUpToIso
-    (limit.isLimit _)
-
-private theorem piIso_hom_π (I : Type u) (T : AddCommGrpCat.{u}) (i : I) :
-    (piIso I T).hom ≫ Pi.π (fun _ : I => T) i =
-      AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun _ : I => T) i) :=
-  IsLimit.conePointUniqueUpToIso_hom_comp _ (limit.isLimit (Discrete.functor fun _ : I => T)) ⟨i⟩
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The underlying presheaf of abelian groups of the skyscraper presheaf of modules is the
 skyscraper presheaf of the underlying abelian group. -/
@@ -93,21 +82,15 @@ private def skyscraperPresheafOfModulesIso (T : ModuleCat.{u} (pointRing Φ R)) 
     (skyscraperPresheafOfModules Φ T).presheaf ≅
       Φ.skyscraperPresheaf ((forget₂ _ AddCommGrpCat.{u}).obj T) :=
   let A := (forget₂ _ AddCommGrpCat.{u}).obj T
-  NatIso.ofComponents (fun U => piIso (Φ.fiber.obj U.unop) A) (by
-    intro U V f
-    apply Limits.Pi.hom_ext
-    intro y
-    have h : (Φ.skyscraperPresheaf A).map f ≫ Pi.π (fun _ : Φ.fiber.obj V.unop => A) y =
-        Pi.π (fun _ : Φ.fiber.obj U.unop => A) (Φ.fiber.map f.unop y) := by
-      simp
-    have h₁ : (skyscraperPresheafOfModules Φ T).presheaf.map f ≫
-        AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun _ : Φ.fiber.obj V.unop => A) y) =
-          AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun _ : Φ.fiber.obj U.unop => A)
-            (Φ.fiber.map f.unop y)) := rfl
-    refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
-    refine (congrArg ((skyscraperPresheafOfModules Φ T).presheaf.map f ≫ ·)
-      (piIso_hom_π _ A y)).trans ?_
-    exact h₁.trans ((piIso_hom_π _ A _).symm.trans (congrArg ((piIso _ A).hom ≫ ·) h.symm)))
+  NatIso.ofComponents (fun U => (limit.isoLimitCone
+    (AddCommGrpCat.HasLimit.productLimitCone fun _ : Φ.fiber.obj U.unop => A)).symm) (by
+      intro U V f
+      apply Limits.Pi.hom_ext
+      intro y
+      simp only [ModuleCat.forget₂_obj, Functor.op_obj, Iso.symm_hom, Category.assoc,
+        Point.skyscraperPresheafFunctor_obj_map, Pi.map'_comp_π, Category.comp_id]
+      erw [limit.isoLimitCone_inv_π, limit.isoLimitCone_inv_π]
+      rfl)
 
 -- The skyscraper sheaf of modules with value a module over the stalk of the sheaf of rings.
 @[expose] def skyscraperModule (T : ModuleCat.{u} (pointRing Φ R)) : SheafOfModules.{u} R where
@@ -204,18 +187,12 @@ theorem projective_stalkFunctor_unit : Projective ((stalkFunctor Φ).obj (unit R
     let adj := stalkSkyscraperAdjunction Φ (R := R)
     let s := unitHomEquiv _ (adj.homEquiv _ _ f)
     let v (U : Cᵒᵖ) (x : Φ.fiber.obj U.unop) : T := (show Φ.fiber.obj U.unop → T from s.val U) x
-    have hs {U V : Cᵒᵖ} (a : U ⟶ V) (y : Φ.fiber.obj V.unop) :
-        v V y = v U (Φ.fiber.map a.unop y) := (congrFun (s.property a) y).symm
-    have hv {U V : Cᵒᵖ} (x : Φ.fiber.obj U.unop) (y : Φ.fiber.obj V.unop) : v U x = v V y := by
-      obtain ⟨W, a, b, _⟩ := IsCofilteredOrEmpty.cone_objs
-        (Φ.fiber.elementsMk U.unop x) (Φ.fiber.elementsMk V.unop y)
-      have ha : v (op W.obj) W.val = v U x :=
-        (hs (U := U) (V := op W.obj) a.hom.op W.val).trans (congrArg (v U) a.map_val)
-      have hb : v (op W.obj) W.val = v V y :=
-        (hs (U := V) (V := op W.obj) b.hom.op W.val).trans (congrArg (v V) b.map_val)
-      exact ha.symm.trans hb
-    obtain ⟨E⟩ := (IsCofiltered.nonempty : Nonempty Φ.fiber.Elements)
-    obtain ⟨t, ht⟩ := hg (v (op E.obj) E.val)
+    have hv (E E' : Φ.fiber.Elements) (a : E ⟶ E') : v (op E.obj) E.val = v (op E'.obj) E'.val :=
+      (congrFun (s.property a.hom.op) E.val).symm.trans (congrArg (v (op E'.obj)) a.map_val)
+    have := IsCofiltered.isConnected Φ.fiber.Elements
+    obtain ⟨z, hz⟩ := constant_of_preserves_morphisms'
+      (fun E : Φ.fiber.Elements => v (op E.obj) E.val) hv
+    obtain ⟨t, ht⟩ := hg z
     let s' : ((skyscraperModuleFunctor Φ).obj T').sections :=
       ⟨fun U => (fun _ => t : Φ.fiber.obj U.unop → T'), fun _ => rfl⟩
     refine ⟨(adj.homEquiv _ _).symm ((unitHomEquiv _).symm s'), (adj.homEquiv _ _).injective ?_⟩
@@ -224,7 +201,7 @@ theorem projective_stalkFunctor_unit : Projective ((stalkFunctor Φ).obj (unit R
     rw [unitHomEquiv_comp_apply, Equiv.apply_symm_apply]
     apply Subtype.ext
     funext U x
-    exact ht.trans (hv _ _)
+    exact ht.trans (hz (Φ.fiber.elementsMk U.unop x)).symm
 
 variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
@@ -284,22 +261,13 @@ private def skyscraperPushforwardEquiv (T : ModuleCat.{u} (pointRing Ψ R')) (U 
         (ModuleCat.restrictScalars (pointGerm Ψ R' (op (F.obj U.unop)) x)).obj T)))
       ≃ₗ[R.obj.obj U] (∀ x : Φ.fiber.obj U.unop, (ModuleCat.restrictScalars (pointGerm Φ R U x)).obj
         ((ModuleCat.restrictScalars (pointRingMap φ β).hom).obj T)) where
-  toFun t x := (show Ψ.fiber.obj (F.obj U.unop) → T from t) (β.hom.app U.unop x)
-  invFun t x := (show Φ.fiber.obj U.unop → T from t) (β.inv.app U.unop x)
+  toEquiv := Equiv.arrowCongr (β.app U.unop).toEquiv.symm (Equiv.refl T)
   map_add' _ _ := rfl
   map_smul' r t := by
     funext x
     exact congrArg (fun s : pointRing Ψ R' =>
       s • (show T from (show Ψ.fiber.obj (F.obj U.unop) → T from t) (β.hom.app U.unop x)))
         (pointRingMap_germ φ β U x r).symm
-  left_inv t := by
-    funext x
-    exact congrArg (show Ψ.fiber.obj (F.obj U.unop) → T from t)
-      (congrArg (fun g => g x) (β.inv_hom_id_app U.unop))
-  right_inv t := by
-    funext x
-    exact congrArg (show Φ.fiber.obj U.unop → T from t)
-      (congrArg (fun g => g x) (β.hom_inv_id_app U.unop))
 
 /-- The pushforward of a skyscraper sheaf of modules is a skyscraper sheaf of modules. -/
 private def skyscraperCompPushforwardIso :
