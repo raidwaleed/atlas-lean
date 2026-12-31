@@ -57,16 +57,18 @@ If $T=\varnothing$, both clocks agree, no excursions occur and $\bar q=Q_{1,RR}$
 
 ## Proof depends on
 
-- [Finite-dimensional distributions of a finite continuous-time chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
-- [Rescaling the generator rescales time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-smul.md)
-- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
-- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
+- [Finite-dimensional distributions of a finite continuous-time chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md), for the probability that a chain with a given rate matrix visits given states at given times as a product of entries of $e^{sQ}$, applied to the trace with rate matrix $S_\varepsilon$.
+- [Rescaling the generator rescales time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-smul.md), for $e^{(s/\varepsilon)S_\varepsilon}=e^{s(S_\varepsilon/\varepsilon)}$.
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md), for tightness of $N_\varepsilon(t/\varepsilon)$ and for $\varepsilon(t/\varepsilon-C_\varepsilon(t/\varepsilon))\to0$ in probability from bounds on their means.
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md), for the union over the $n$ observation times of the events $L^\varepsilon_{t_i/\varepsilon}\ne Z^\varepsilon_{t_i/\varepsilon}$.
+- The pages under Depends on, for the trace as a chain with rate matrix $S_\varepsilon$ started at $g_0$ (Schur-complement generator), the uniform bound on the mean entrance times and the convergence $S_\varepsilon/\varepsilon\to\bar q$ (stability of the scaled trace generator), and the bounds $\mathbb EN(u)\le bu$, $\mathbb ED(u)\le Mbu$ and $\mathbb P(L_u\ne Z_u)\le Mbu/d+k\min\{u,d\}$ at one numerical time $u$ (excursion counts).
+- With the operator norm $\|M\|_\infty=\max_g\sum_h|M(g,h)|$, square matrices over $\mathbb R$ form a normed algebra, complete as a finite-dimensional space, on which the exponential is continuous; $\|S_\varepsilon/\varepsilon-\bar q\|_\infty\le|R|K\varepsilon$ by the entrywise bound, entry evaluation is continuous, and finite products of convergent sequences converge (plain text; Mathlib, `Matrix.linftyOpNormedAlgebra`, `Matrix.linfty_opNorm_def`, `FiniteDimensional.complete`, `NormedSpace.exp_continuous`, `Matrix.norm_apply_le_linfty_opNorm`, applied to the difference of two matrices, `Filter.Tendsto.mul`).
+- [Transition function at time zero is the identity](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-zero.md), for the identity factor at repeated times and at $t_1=0$.
+- The symmetric difference of the events $\{Y^\varepsilon_{t_i/\varepsilon}=g_i\text{ for all }i\}$ for $Y=L$ and $Y=Z$ is contained in the union over $i$ of the events $L^\varepsilon_{t_i/\varepsilon}\ne Z^\varepsilon_{t_i/\varepsilon}$, so the two probabilities differ by at most the measure of that union (plain text).
 
 ## Expansion
 
-Separate convergence of the trace laws from agreement of the two observations
-at finitely many deterministic times. Include repeated times and time zero;
-no convergence of whole paths is asserted.
+- Formalize the statement.
 
 ## Sources
 
