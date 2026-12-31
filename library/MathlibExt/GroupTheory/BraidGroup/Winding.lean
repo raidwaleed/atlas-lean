@@ -42,35 +42,29 @@ theorem of_mem_FF {m i : ℕ} (h : i ≤ m) : of i ∈ FF m := Subgroup.subset_c
 
 theorem artin_mem_FF {m k : ℕ} (hk : k < m) {w : FreeGroup ℕ} (hw : w ∈ FF m) :
     artinAut k w ∈ FF m := by
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, hi, rfl⟩ := hx
-    rcases eq_or_ne i k with rfl | h1
-    · rw [artinAut_self]; exact of_mem_FF hk
-    rcases eq_or_ne i (k + 1) with rfl | h2
-    · rw [artinAut_succ]
-      exact mul_mem (mul_mem (inv_mem (of_mem_FF hi)) (of_mem_FF hk.le)) (of_mem_FF hi)
-    · rw [artinAut_ne h1 h2]; exact of_mem_FF hi
-  | one => rw [map_one]; exact one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
+  refine (Subgroup.closure_le ((FF m).comap (artinAut k).toMonoidHom) |>.mpr ?_) hw
+  rintro _ ⟨i, hi, rfl⟩
+  change artinAut k (of i) ∈ FF m
+  rcases eq_or_ne i k with rfl | h1
+  · rw [artinAut_self]; exact of_mem_FF hk
+  rcases eq_or_ne i (k + 1) with rfl | h2
+  · rw [artinAut_succ]
+    exact mul_mem (mul_mem (inv_mem (of_mem_FF hi)) (of_mem_FF hk.le)) (of_mem_FF hi)
+  · rw [artinAut_ne h1 h2]; exact of_mem_FF hi
 
 theorem artin_inv_mem_FF {m k : ℕ} (hk : k < m) {w : FreeGroup ℕ} (hw : w ∈ FF m) :
     (artinAut k)⁻¹ w ∈ FF m := by
   have h : ∀ i, (artinAut k)⁻¹ (of i) = artinInvFun k i := fun i => FreeGroup.lift_apply_of
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, hi, rfl⟩ := hx
-    rw [h]
-    rcases eq_or_ne i k with rfl | h1
-    · rw [artinInvFun_self]
-      exact mul_mem (mul_mem (of_mem_FF hi) (of_mem_FF hk)) (inv_mem (of_mem_FF hi))
-    rcases eq_or_ne i (k + 1) with rfl | h2
-    · rw [artinInvFun_succ]; exact of_mem_FF hk.le
-    · rw [artinInvFun_ne h1 h2]; exact of_mem_FF hi
-  | one => rw [map_one]; exact one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
+  refine (Subgroup.closure_le ((FF m).comap ((artinAut k)⁻¹).toMonoidHom) |>.mpr ?_) hw
+  rintro _ ⟨i, hi, rfl⟩
+  change (artinAut k)⁻¹ (of i) ∈ FF m
+  rw [h]
+  rcases eq_or_ne i k with rfl | h1
+  · rw [artinInvFun_self]
+    exact mul_mem (mul_mem (of_mem_FF hi) (of_mem_FF hk)) (inv_mem (of_mem_FF hi))
+  rcases eq_or_ne i (k + 1) with rfl | h2
+  · rw [artinInvFun_succ]; exact of_mem_FF hk.le
+  · rw [artinInvFun_ne h1 h2]; exact of_mem_FF hi
 
 theorem rho_mem_FF {m : ℕ} (b : Br m) {w : FreeGroup ℕ} (hw : w ∈ FF m) : rho m b w ∈ FF m := by
   induction b using induction_left with
@@ -83,12 +77,7 @@ theorem coc_left_mem {m : ℕ} (g : Br (m + 1)) (j : ℕ) : (coc m g j).left ∈
   have hval : ∀ k < m + 1, ∀ j, (strandVal m k j).left ∈ FF m := by
     intro k hk j
     unfold strandVal
-    split_ifs
-    · exact one_mem _
-    · rw [SemidirectProduct.left_inr]; exact one_mem _
-    · rw [SemidirectProduct.left_inl]; exact of_mem_FF (by omega)
-    · exact one_mem _
-    · rw [SemidirectProduct.left_inr]; exact one_mem _
+    split_ifs <;> simp [of_mem_FF (Nat.le_of_lt_succ hk)]
   induction g using induction_left generalizing j with
   | one => rw [coc_one]; exact one_mem _
   | mul k hk g ih =>
@@ -107,26 +96,21 @@ theorem wind_injOn {m : ℕ} {v w : FreeGroup ℕ} (hv : v ∈ FF m) (hw : w ∈
   rw [← coc_wind' hv, ← coc_wind' hw, h]
 
 theorem piF_mem_FF {m : ℕ} {w : FreeGroup ℕ} (hw : w ∈ FF (m + 1)) : piF w ∈ FF m := by
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, hi, rfl⟩ := hx
-    rcases i with _ | i
-    · rw [piF_zero]; exact one_mem _
-    · rw [piF_succ]; exact of_mem_FF (Nat.le_of_succ_le_succ hi)
-  | one => rw [map_one]; exact one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
+  refine (Subgroup.closure_le ((FF m).comap piF) |>.mpr ?_) hw
+  rintro _ ⟨i, hi, rfl⟩
+  change piF (of i) ∈ FF m
+  rcases i with _ | i
+  · rw [piF_zero]; exact one_mem _
+  · rw [piF_succ]; exact of_mem_FF (Nat.le_of_succ_le_succ hi)
 
 theorem transl_mem {m : ℕ} {g : FreeGroup ℕ} (hg : g ∈ FF m) {x : FreeGroup (FreeGroup ℕ)}
     (hx : x ∈ Subgroup.closure (of '' (FF m : Set (FreeGroup ℕ)))) :
     transl g x ∈ Subgroup.closure (of '' (FF m : Set (FreeGroup ℕ))) := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨h, hh, rfl⟩ := hx
-    rw [transl_of]; exact Subgroup.subset_closure ⟨_, mul_mem hg hh, rfl⟩
-  | one => rw [map_one]; exact one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
+  refine (Subgroup.closure_le ((Subgroup.closure (of '' (FF m : Set (FreeGroup ℕ)))).comap
+    (transl g).toMonoidHom) |>.mpr ?_) hx
+  rintro _ ⟨h, hh, rfl⟩
+  change transl g (of h) ∈ Subgroup.closure (of '' (FF m : Set (FreeGroup ℕ)))
+  rw [transl_of]; exact Subgroup.subset_closure ⟨_, mul_mem hg hh, rfl⟩
 
 theorem split_left_mem {m : ℕ} {w : FreeGroup ℕ} (hw : w ∈ FF (m + 1)) :
     (splitF w).left ∈ Subgroup.closure (of '' (FF m : Set (FreeGroup ℕ))) := by
@@ -218,56 +202,22 @@ theorem piJ_artin {m k : ℕ} (hk : k < m + 1) {j : ℕ} (hj : j ≤ m + 1) (v :
       (rho m (strandVal m k j).right).toMonoidHom.comp (piJ (Equiv.swap k (k + 1) j)) := by
     refine FreeGroup.ext_hom _ _ fun i => ?_
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rcases lt_or_ge j k with h1 | h1
-    · obtain ⟨l, rfl⟩ : ∃ l, k = l + 1 := ⟨k - 1, by omega⟩
-      rw [swap_ne (by omega) (by omega), strandVal_lt hj h1, SemidirectProduct.right_inr,
-        Nat.add_sub_cancel, rho_s (by omega)]
-      rcases eq_or_ne i (l + 1) with rfl | h2
-      · rw [artinAut_self, piJ_gt (by omega), piJ_gt (by omega), Nat.add_sub_cancel,
-          Nat.add_sub_cancel, artinAut_self]
-      rcases eq_or_ne i (l + 1 + 1) with rfl | h3
-      · rw [artinAut_succ, map_mul, map_mul, map_inv, piJ_gt (show j < l + 1 by omega),
-          piJ_gt (show j < l + 1 + 1 by omega), Nat.add_sub_cancel, Nat.add_sub_cancel,
-          artinAut_succ]
-      · rw [artinAut_ne h2 h3]
-        rcases lt_trichotomy i j with h4 | rfl | h4
-        · rw [piJ_lt h4, artinAut_ne (by omega) (by omega)]
-        · rw [piJ_self, map_one]
-        · rw [piJ_gt h4, artinAut_ne (by omega) (by omega)]
-    rcases eq_or_ne j k with rfl | h2
-    · rw [Equiv.swap_apply_left, strandVal_self hj, SemidirectProduct.right_inl, map_one,
-        MulAut.one_apply]
-      rcases eq_or_ne i j with rfl | h3
-      · rw [artinAut_self, piJ_gt (by omega), piJ_lt (by omega), Nat.add_sub_cancel]
-      rcases eq_or_ne i (j + 1) with rfl | h4
-      · rw [artinAut_succ, map_mul, map_mul, map_inv, piJ_self, mul_one, inv_mul_cancel, piJ_self]
-      · rw [artinAut_ne h3 h4]
-        rcases lt_or_gt_of_ne h3 with h5 | h5
-        · rw [piJ_lt h5, piJ_lt (by omega)]
-        · rw [piJ_gt h5, piJ_gt (by omega)]
-    rcases eq_or_ne j (k + 1) with rfl | h3
-    · rw [Equiv.swap_apply_right, strandVal_succ, SemidirectProduct.one_right, map_one,
-        MulAut.one_apply]
-      rcases eq_or_ne i k with rfl | h3
-      · rw [artinAut_self, piJ_self, piJ_self]
-      rcases eq_or_ne i (k + 1) with rfl | h4
-      · rw [artinAut_succ, map_mul, map_mul, map_inv, piJ_self, mul_one, inv_one, one_mul,
-          piJ_lt (by omega), piJ_gt (by omega), Nat.add_sub_cancel]
-      · rw [artinAut_ne h3 h4]
-        rcases lt_or_gt_of_ne h3 with h5 | h5
-        · rw [piJ_lt h5, piJ_lt (by omega)]
-        · rw [piJ_gt h5, piJ_gt (by omega)]
-    · rw [swap_ne h2 h3, strandVal_gt hj (by omega), SemidirectProduct.right_inr, rho_s (by omega)]
-      rcases eq_or_ne i k with rfl | h4
-      · rw [artinAut_self, piJ_lt (by omega), piJ_lt (by omega), artinAut_self]
-      rcases eq_or_ne i (k + 1) with rfl | h5
-      · rw [artinAut_succ, map_mul, map_mul, map_inv, piJ_lt (show k < j by omega),
-          piJ_lt (show k + 1 < j by omega), artinAut_succ]
-      · rw [artinAut_ne h4 h5]
-        rcases lt_trichotomy i j with h6 | rfl | h6
-        · rw [piJ_lt h6, artinAut_ne h4 h5]
-        · rw [piJ_self, map_one]
-        · rw [piJ_gt h6, artinAut_ne (by omega) (by omega)]
+    have hpred : 0 < k → artinAut (k - 1) (of k) = (of k)⁻¹ * of (k - 1) * of k := fun h => by
+      simpa only [Nat.sub_add_cancel h] using artinAut_succ (k - 1)
+    rcases (show j < k ∨ k = j ∨ k + 1 = j ∨ k + 1 < j by omega) with h | rfl | rfl | h
+    all_goals
+      simp (disch := omega) only [swap_ne, Equiv.swap_apply_left, Equiv.swap_apply_right,
+        strandVal_lt, strandVal_self, strandVal_succ, strandVal_gt, SemidirectProduct.right_inr,
+        SemidirectProduct.right_inl, SemidirectProduct.one_right, map_one, MulAut.one_apply, rho_s]
+      rcases eq_or_ne i k with rfl | hi
+      · simp (disch := omega) only [artinAut_self, piJ_self, piJ_lt, piJ_gt, Nat.add_sub_cancel,
+          Nat.sub_add_cancel]
+      rcases eq_or_ne i (k + 1) with rfl | hi'
+      · simp (disch := omega) only [artinAut_succ, hpred, map_mul, map_inv, piJ_self, piJ_lt,
+          piJ_gt, Nat.add_sub_cancel, mul_one, inv_mul_cancel, inv_one, one_mul]
+      · rw [artinAut_ne hi hi']
+        simp only [piJ, FreeGroup.lift_apply_of]
+        split_ifs <;> first | omega | simp (disch := omega) only [artinAut_ne, map_one]
   exact DFunLike.congr_fun this v
 
 theorem piJ_rho {m : ℕ} (g : Br (m + 1)) : ∀ j ≤ m + 1, ∀ v,
