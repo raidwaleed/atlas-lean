@@ -69,8 +69,9 @@ solutions for larger lengths lie below those for smaller ones. The source's furt
 below the threshold the solution with `u(-∞) = 1` also has `u(+∞) = 1`, is not stated here.
 
 Source: L. Almeida, A. Leculier and N. Vauchelet, "Analysis of the 'rolling carpet' strategy to
-eradicate an invasive species", SIAM J. Math. Anal. 55(1) (2023), 275-309, Theorem 1 with
-Definition 2 (Section 2 of arXiv:2106.11252). -/
+eradicate an invasive species", SIAM J. Math. Anal. 55(1) (2023), 275-309,
+https://doi.org/10.1137/21m1427243, Theorem 1 with Definition 2 (Section 2 of arXiv:2106.11252,
+https://doi.org/10.48550/arXiv.2106.11252). -/
 public theorem_wanted exists_killingThreshold {g : ℝ → ℝ} {α μ : ℝ}
     (hg : IsBistableReaction g α) (hμ : 0 < μ)
     (hμg : ∀ u ∈ Set.Icc (0 : ℝ) 1, -μ * u ≤ g u) :

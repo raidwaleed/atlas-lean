@@ -62,9 +62,9 @@ The paths lie in `G`, with no inducedness requirement. The density is the maximu
 empty graph. Injectivity bounds the minor's order by `n`, so the maximum is finite.
 The real bound may depend on `s`, but is uniform over all orders and all graphs in `C`.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023;
-https://arxiv.org/abs/2302.00352v3, §3.2, Definition 3.1 and the preceding definition of the
-shallow topological density. -/
+Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023,
+https://doi.org/10.1109/FOCS57990.2023.00045; §3.2, Definition 3.1 and the preceding definition of
+the shallow topological density, in the numbering of arXiv:2302.00352v3. -/
 def_wanted boundedExpansion :
     {P : ((n : ℕ) → Set (SimpleGraph (Fin n))) → Prop //
       ∀ C, P C ↔ ∀ s : ℕ, 1 ≤ s → ∃ D : ℝ,
