@@ -20,7 +20,7 @@ private def two : Shop := (2, [[0], [1]], [[1, 1], [1, 1]], [], 2)
 -- The jobs can run in opposite stage orders. Omitting a trailing zero has no effect.
 example : MultipurposeOpenShopPrecedenceMakespanFeasible two := by
   apply (sound (i := two) (w := plan two [[0, 1], [1]] [[0, 1], [0, 1]]) ?_).2
-  simp [valid, dimensions, environment, orderOk, slots, plan, two, cell, List.range_succ]
+  decide
 
 -- Running both jobs in the same order at the same times overbooks each machine.
 example : ¬ slots (two, plan two [[0, 1], [0, 1]] [[0, 1], [0, 1]]) := by
