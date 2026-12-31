@@ -7,9 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import MathlibExt.AlgebraicGeometry.GenusZeroLineBundleSections
+import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+import Mathlib.Topology.Sheaves.SheafCondition.Sites
+import MathlibExt.RingTheory.Flat.EqualizerOfFibers
 import MathlibExt.RingTheory.Flat.GeometricFibreExactness
 
 /-!
@@ -18,7 +22,8 @@ import MathlibExt.RingTheory.Flat.GeometricFibreExactness
 Let `π : C ⟶ T` be a flat, separated and quasi-compact morphism of schemes and `V` an affine open of
 `T` with Noetherian coordinate ring. Three statements about sections over `π⁻¹V` follow from the
 same statements on the fibres of `π` at the geometric points of `V`. No finiteness of cohomology is
-assumed, and `π` need not be proper.
+assumed, and `π` need not be proper. The first statement also holds without the Noetherian
+hypothesis, for every open `V`, if `π` is locally of finite presentation.
 
 ## Main results
 
@@ -26,6 +31,8 @@ All in the namespace `MathlibExt.AlgebraicGeometry.FlatDirectImage`.
 
 * `bijective_app`: if the geometric fibres have only constant global functions, then the functions
   on `π⁻¹V` are the functions on `V`
+* `bijective_app_of_locallyOfFinitePresentation`: the same for every open `V` of an arbitrary scheme
+  `T`, if `π` is locally of finite presentation
 * `exists_sub_eq_of_cocycle`: if moreover the first cohomology of their structure sheaf vanishes,
   then Čech 1-cocycles of the structure sheaf on finite affine covers of `π⁻¹V` are coboundaries
 * `bijective_sum_smul`: global sections of a sheaf of modules which contain a frame near each point
@@ -686,14 +693,15 @@ private theorem zero₁ : D₁ (π.app V).hom hW (fun _ _ => 1) ∘ₗ
       rw [one_smul]
       exact (map_one (resO le_top)).trans (map_one (resO (hW a))).symm) _ (fun a b => one_smul _ _)
 
-include hW hWaff hcov in
-private theorem bijective_app_of_cover
-    (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] [Algebra Γ(T, V) Ω],
-      HasConstantGlobalSections (toΩ π Ω hV)) : Function.Bijective (π.app V) := by
-  have h1 := rel_exact₂ π hV hW hWaff (fun (_ : Unit) a => (1 : Γ(C, W a))) (fun a b => 1)
-    (zero₁ π hW) (fun Ω _ _ _ => by
-      have := hfib Ω
-      exact fibre_one_exact π hV Ω hcov)
+include hcov in
+omit [Finite ι] [IsSeparated π] [Flat π] [IsNoetherianRing Γ(T, V)] in
+/-- If the relative complex for the structure sheaf is exact in the first two degrees, then the
+functions on `π⁻¹V` are the functions on `V`. -/
+private theorem bijective_app_of_exact
+    (h1 : Function.Injective (D₀ (π.app V).hom hW (fun (_ : Unit) a => (1 : Γ(C, W a)))) ∧
+      Function.Exact (D₀ (π.app V).hom hW (fun (_ : Unit) a => (1 : Γ(C, W a))))
+        (D₁ (π.app V).hom hW (fun a b => (1 : Γ(C, W a ⊓ W b))))) :
+    Function.Bijective (π.app V) := by
   have h2 := (exact_iff (π.app V).hom hW (M := structureModule C) (t := fun _ => (1 : Γ(C, ⊤)))
     (fun a => isFrameOn_one _) hcov (fun _ => (1 : Γ(C, π ⁻¹ᵁ V))) _
     (fun _ a => by
@@ -708,6 +716,15 @@ private theorem bijective_app_of_cover
     exact mul_one ((π.app V).hom (v ()))
   rw [h3] at h2
   exact (Function.Bijective.of_comp_iff _ (Equiv.bijective _)).1 h2
+
+include hW hWaff hcov in
+private theorem bijective_app_of_cover
+    (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] [Algebra Γ(T, V) Ω],
+      HasConstantGlobalSections (toΩ π Ω hV)) : Function.Bijective (π.app V) :=
+  bijective_app_of_exact π hW hcov (rel_exact₂ π hV hW hWaff
+    (fun (_ : Unit) a => (1 : Γ(C, W a))) (fun a b => 1) (zero₁ π hW) (fun Ω _ _ _ => by
+      have := hfib Ω
+      exact fibre_one_exact π hV Ω hcov))
 
 include hW hWaff hcov in
 private theorem cech_rel (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] [Algebra Γ(T, V) Ω],
@@ -733,6 +750,96 @@ private theorem cech_rel (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] [
       resO inf_le_right (show Γ(C, W b) from t b) - z) (one_mul _)
 
 end StructureSheaf
+
+section FinitePresentation
+
+variable {C T : Scheme.{u}} (π : C ⟶ T) {V : T.Opens} (hV : IsAffineOpen V)
+variable {ι : Type} {W : ι → C.Opens} (hW : ∀ a, W a ≤ π ⁻¹ᵁ V)
+
+/-- the restriction of functions as an algebra map -/
+private noncomputable def resFn {W W' : C.Opens} (h : W' ≤ W) (e : W ≤ π ⁻¹ᵁ V) :
+    Fn π e →ₐ[Γ(T, V)] Fn π (h.trans e) where
+  __ := (show Fn π e →+* Fn π (h.trans e) from resO h)
+  commutes' _ := resO_resO _ _ _
+
+/-- the restrictions of a family of functions to the intersections, from the second member -/
+private noncomputable def res₁ : (∀ a, Fn π (hW a)) →ₐ[Γ(T, V)]
+    ∀ ab : ι × ι, Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1)) :=
+  AlgHom.pi fun ab => (resFn π (inf_le_right : W ab.1 ⊓ W ab.2 ≤ W ab.2) (hW ab.2)).comp
+    (Pi.evalAlgHom _ _ ab.2)
+
+/-- the restrictions of a family of functions to the intersections, from the first member -/
+private noncomputable def res₂ : (∀ a, Fn π (hW a)) →ₐ[Γ(T, V)]
+    ∀ ab : ι × ι, Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1)) :=
+  AlgHom.pi fun ab => (resFn π (inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1) (hW ab.1)).comp
+    (Pi.evalAlgHom _ _ ab.1)
+
+private theorem D₁_one : D₁ (π.app V).hom hW (fun a b => (1 : Γ(C, W a ⊓ W b))) =
+    (res₁ π hW).toLinearMap - (res₂ π hW).toLinearMap := by
+  refine LinearMap.ext fun f => funext fun ab => ?_
+  exact congrArg (fun z : Γ(C, W ab.1 ⊓ W ab.2) =>
+    resO inf_le_right (show Γ(C, W ab.2) from f ab.2) - z) (one_mul _)
+
+private theorem D₀_one (v : Unit → Γ(T, V)) :
+    D₀ (π.app V).hom hW (fun (_ : Unit) a => (1 : Γ(C, W a))) v =
+      algebraMap Γ(T, V) (∀ a, Fn π (hW a)) (v ()) := by
+  funext a
+  change (∑ i, resO (hW a) ((π.app V).hom (v i)) * 1 : Γ(C, W a)) = _
+  rw [Fintype.sum_unique, mul_one]
+  rfl
+
+variable [Finite ι] [IsSeparated π] [Flat π] [LocallyOfFinitePresentation π]
+  (hWaff : ∀ a, IsAffineOpen (W a))
+
+include hWaff in
+/-- Exactness of the relative complex for the structure sheaf in the first two degrees, tested on
+geometric fibres, for a morphism which is locally of finite presentation. -/
+private theorem rel_exact_one
+    (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] [Algebra Γ(T, V) Ω],
+      Function.Injective (D₀Ω π hV Ω (fun (_ : Unit) a => (1 : Γ(C, W a)))) ∧
+        Function.Exact (D₀Ω π hV Ω (fun (_ : Unit) a => (1 : Γ(C, W a))))
+          (D₁Ω π hV Ω (fun a b => (1 : Γ(C, W a ⊓ W b))))) :
+    Function.Injective (D₀ (π.app V).hom hW (fun (_ : Unit) a => (1 : Γ(C, W a)))) ∧
+      Function.Exact (D₀ (π.app V).hom hW (fun (_ : Unit) a => (1 : Γ(C, W a))))
+        (D₁ (π.app V).hom hW (fun a b => (1 : Γ(C, W a ⊓ W b)))) := by
+  have := flat_pi_Fn π hV hWaff hW
+  have := flat_pi_Fn π hV (fun ab : ι × ι => aff₂ π hV hW hWaff ab.1 ab.2)
+    (fun ab => inf_le_left.trans (hW ab.1))
+  have : ∀ a, Algebra.FinitePresentation Γ(T, V) (Fn π (hW a)) := fun a =>
+    π.finitePresentation_appLE hV (hWaff a) (hW a)
+  have : ∀ ab : ι × ι, Algebra.FinitePresentation Γ(T, V)
+      (Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1))) := fun ab =>
+    π.finitePresentation_appLE hV (aff₂ π hV hW hWaff ab.1 ab.2) _
+  obtain ⟨h1, h2⟩ := Module.Flat.Internal.injective_and_mem_range (res₁ π hW) (res₂ π hW)
+    fun Ω _ _ _ => by
+      obtain ⟨h1, h2⟩ := hfib Ω
+      have b₀ := bc₀ (T := T) (V := V) (κ := Unit) Ω
+      have b₁ := bc₁ π hV hW Ω hWaff
+      have b₂ := bc₂ π hV hW Ω hWaff
+      have h3 := lTensor_injective_of_isBaseChange b₀ b₁ _ _ (fibre₀ π hV hW Ω hWaff _) h1
+      have h4 := lTensor_exact_of_isBaseChange b₀ b₁ b₂ _ _ (fibre₀ π hV hW Ω hWaff _) _ _
+        (fibre₁ π hV hW Ω hWaff _) h2
+      have : Nontrivial (Ω ⊗[Γ(T, V)] (Unit → Γ(T, V))) := b₀.equiv.toEquiv.nontrivial
+      refine ⟨h3.nontrivial, fun z hz => ?_⟩
+      obtain ⟨y, rfl⟩ := (h4 z).1 (by rw [D₁_one]; exact hz)
+      clear hz
+      induction y with
+      | add y y' hy hy' =>
+        obtain ⟨c, hc⟩ := hy
+        obtain ⟨c', hc'⟩ := hy'
+        exact ⟨c + c', by rw [map_add, hc, hc', TensorProduct.add_tmul]⟩
+      | tmul c v =>
+        refine ⟨v () • c, ?_⟩
+        rw [LinearMap.lTensor_tmul, D₀_one, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
+  refine ⟨fun v w hvw => funext fun _ => h1 ?_, fun f => ⟨fun hf => ?_, ?_⟩⟩
+  · rwa [D₀_one, D₀_one] at hvw
+  · rw [D₁_one, LinearMap.sub_apply, sub_eq_zero] at hf
+    obtain ⟨a, ha⟩ := h2 f hf
+    exact ⟨fun _ => a, (D₀_one π hW _).trans ha⟩
+  · rintro ⟨v, rfl⟩
+    exact LinearMap.congr_fun (zero₁ π hW) v
+
+end FinitePresentation
 
 section Module
 
@@ -793,6 +900,17 @@ theorem bijective_app [QuasiCompact π]
   exact bijective_app_of_cover π hV hW hWaff hcov fun Ω _ _ _ =>
     hfib Ω (pt Ω hV) fun x => pt_preimage Ω hV (Set.mem_univ x)
 
+omit [IsNoetherianRing Γ(T, V)] in
+private theorem bijective_app_of_isAffineOpen [QuasiCompact π] [LocallyOfFinitePresentation π]
+    (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (p : Spec (.of Ω) ⟶ T),
+      HasConstantGlobalSections (pullback.snd π p)) : Function.Bijective (π.app V) := by
+  obtain ⟨n, W, -, hWaff, hW, hcov, -⟩ := exists_finite_affine_cover
+    (S := fun _ : Unit => (show Γ(structureModule C, ⊤) from (1 : Γ(C, ⊤)))) (O := π ⁻¹ᵁ V)
+    (fun y _ => ⟨(), (isFrameOn_one ⊤).le_frameLocus trivial⟩) (π.isCompact_preimage hV.isCompact)
+  exact bijective_app_of_exact π hW hcov (rel_exact_one π hV hW hWaff fun Ω _ _ _ => by
+    have := hfib Ω (pt Ω hV)
+    exact fibre_one_exact π hV Ω hcov)
+
 /-- **Čech cocycles of the structure sheaf in a flat family.** Let `π : C ⟶ T` be a flat and
 separated morphism, `V` an affine open of `T` with Noetherian coordinate ring and `W` a finite cover
 of `π⁻¹V` by affine opens. If the fibre `Y` of `π` at every geometric point of `V` has only constant
@@ -834,5 +952,30 @@ theorem bijective_sum_smul [QuasiCompact π] {L : C.Modules} {κ : Type} [Fintyp
       hfib Ω (pt Ω hV) fun x => pt_preimage Ω hV (Set.mem_univ x)
 
 end Main
+
+/-- **Direct image of the structure sheaf over an arbitrary base.** Let `T` be any scheme and
+`π : C ⟶ T` a flat, separated and quasi-compact morphism which is locally of finite presentation.
+Suppose that, for every algebraically closed field `Ω` and every morphism `p : Spec Ω ⟶ T`, the
+global functions on the pullback of `C` along `p` are the elements of `Ω`
+(`HasConstantGlobalSections`). Then, for every open subset `V` of `T`, pulling back functions is a
+bijection from the functions on `V` to the functions on `π⁻¹V`. In other words, the direct image of
+the structure sheaf of `C` is the structure sheaf of `T`. -/
+theorem bijective_app_of_locallyOfFinitePresentation {C T : Scheme.{u}} (π : C ⟶ T) [Flat π]
+    [IsSeparated π] [QuasiCompact π] [LocallyOfFinitePresentation π]
+    (hfib : ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (p : Spec (.of Ω) ⟶ T),
+      HasConstantGlobalSections (pullback.snd π p)) (V : T.Opens) :
+    Function.Bijective (π.app V) := by
+  have hB : Opens.IsBasis (Set.range fun U : T.affineOpens => U.1) := by
+    rw [Subtype.range_coe]
+    exact T.isBasis_affineOpens
+  obtain ⟨φ, hφ⟩ : ∃ φ : T.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat π.base).obj C.sheaf,
+    φ.hom = π.c := ⟨⟨π.c⟩, rfl⟩
+  have h1 (U : T.Opens) : φ.hom.app (op U) = π.app U := by rw [hφ]
+  have : IsIso φ := TopCat.Sheaf.isIso_iff_isIso_basis hB fun U => by
+    rw [h1]
+    exact (ConcreteCategory.isIso_iff_bijective _).2 (bijective_app_of_isAffineOpen π U.2 hfib)
+  have h2 : IsIso (φ.hom.app (op V)) := inferInstance
+  rw [h1] at h2
+  exact (ConcreteCategory.isIso_iff_bijective _).1 h2
 
 end MathlibExt.AlgebraicGeometry.FlatDirectImage

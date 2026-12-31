@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.FlatDirectImageSections
+import MathlibExt.AlgebraicGeometry.GeometricConstantSections
 
 /-! Tests for `MathlibExt.AlgebraicGeometry.FlatDirectImageSections`. -/
 
@@ -53,5 +54,14 @@ example {C T : Scheme.{u}} (π : C ⟶ T) [IsIso π] {V : T.Opens} (hV : IsAffin
     rfl
   rw [h3]
   exact h2.comp (h1.comp (Equiv.bijective _))
+
+/-- Let `π` be a proper, flat and geometrically integral morphism which is locally of finite
+presentation, over any scheme `T`. After the base change along any morphism `g` to `T`, the functions
+on an open subset of the base are the functions on its preimage. -/
+example {C T T' : Scheme.{u}} (π : C ⟶ T) [IsProper π] [Flat π] [LocallyOfFinitePresentation π]
+    [GeometricallyIntegral π] (g : T' ⟶ T) (V : T'.Opens) :
+    Function.Bijective ((pullback.snd π g).app V) :=
+  MathlibExt.AlgebraicGeometry.FlatDirectImage.bijective_app_of_locallyOfFinitePresentation _
+    (fun _ _ _ _ => HasConstantGlobalSections.of_geometricallyIntegral _) V
 
 end FlatDirectImageSectionsTest
