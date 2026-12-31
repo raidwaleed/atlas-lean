@@ -18,7 +18,10 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP 63 relates planar queries to dynamic hulls in three dimensions and surveys update/query tradeoffs.
+The source's claims beyond the statement above. A dynamic convex hull in three dimensions would be enough: the problem reduces to a structure for $n$ points of $\mathbb{R}^3$ that supports insertions, deletions and extreme-point queries (TOPP 63, Statement). The source lists these bounds (Partial and Related Results):
+
+- Agarwal and Matoušek have two structures for every $\epsilon > 0$. One takes $O(n^\epsilon)$ amortized time for an update and $O(\log n)$ worst-case time for a query; the other takes $O(\log^2 n)$ amortized time for an update and $O(n^\epsilon)$ worst-case time for a query.
+- In Chan's structure an insertion takes $O(\log^3 n)$ and a deletion $O(\log^6 n)$ expected amortized time, and an extreme-point or nearest-neighbor query takes $O(\log^2 n)$ worst-case time.
 
 ## Sources
 

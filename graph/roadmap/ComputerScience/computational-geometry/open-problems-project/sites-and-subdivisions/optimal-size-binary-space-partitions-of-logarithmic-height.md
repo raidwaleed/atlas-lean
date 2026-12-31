@@ -12,7 +12,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP 14 (Partial and Related Results) and Tóth (2011, Section 7) ask whether optimal size and logarithmic height can hold simultaneously.
+The sources' claims beyond the statement above. TOPP 14 (Partial and Related Results) and Tóth (2011, Section 7) ask whether optimal size and logarithmic height can hold simultaneously. Tóth asks the same for [auto-partitions](binary-space-partition-of-disjoint-planar-segments.md); as every auto-partition is a BSP, a yes for them would answer the question above, too.
 
 ## Sources
 

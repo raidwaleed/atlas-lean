@@ -10,7 +10,12 @@ An instance does not require *well-behaved* weights, those in which distinct ele
 
 ## Remarks
 
-Babaioff, Immorlica and Kleinberg (§§1–2) discuss competitiveness, the treatment of ties and bounds for general and special matroids.
+The source's claims beyond the statement above.
+
+- An algorithm is *$c$-competitive*, or a *$c$-approximation*, if for every weight function its expected weight over the random order is at least $\mathrm{OPT}/c$; as weights are nonnegative, $\mathrm{OPT}$ is also the weight of a heaviest basis (§2).
+- The source assumes well-behaved weights and gives up almost nothing by it: for every $\varepsilon > 0$, an algorithm that is $c$-competitive on well-behaved inputs can be turned into one that is $(1+\varepsilon)c$-competitive on all inputs. It leaves the proof to a journal version (§2).
+- General matroids of rank $k$ have an $O(\log k)$-competitive algorithm ([with an explicit constant](threshold-price-algorithm.md)). Constant-competitive algorithms exist for several special cases, among them graphic matroids, transversal matroids of bounded left degree ([with ratio $4d$ for left degree at most $d$](transversal-price-sampling.md)) and the truncations of these (§1).
+- Whether general matroids have a constant-competitive algorithm is left open (§1).
 
 ## Sources
 

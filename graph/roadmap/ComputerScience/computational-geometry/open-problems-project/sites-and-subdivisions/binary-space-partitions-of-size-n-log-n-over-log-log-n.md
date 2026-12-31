@@ -8,7 +8,7 @@ For $n \ge 3$, where $n \log n / \log\log n$ is defined and positive, every set 
 
 ## Remarks
 
-Tóth improves the earlier $O(n \log n)$ bound of Paterson and Yao constructively, but the resulting tree can have linear height (Tóth 2011, Sections 1 and 7; TOPP 14, Status/Conjectures and Partial and Related Results). The size bound is optimal up to the constant factor (see the [lower bound](lower-bound-on-binary-space-partitions-of-segments.md)); whether the height can be logarithmic at the same time is a [separate question](optimal-size-binary-space-partitions-of-logarithmic-height.md).
+The sources' claims beyond the statement above. TOPP 14 asks whether $n$ disjoint segments in the plane always admit a BSP of size below $\Theta(n \log n)$ (Statement), and lists the question as solved by Tóth (Status/Conjectures); the earlier bound $O(n \log n)$ is due to Paterson and Yao (Partial and Related Results). Tóth's proof is constructive and gives a deterministic algorithm that builds a BSP tree in $O(n \operatorname{polylog} n)$ time (Tóth 2011, Section 1). The tree can have linear height (TOPP 14, Partial and Related Results), for example when there are $n$ boundary segments, in the paper's sense, all adjacent to one convex cycle (Tóth 2011, Section 7). The size bound is optimal up to the constant factor (abstract; see the [lower bound](lower-bound-on-binary-space-partitions-of-segments.md)); whether the height can be logarithmic at the same time is a [separate question](optimal-size-binary-space-partitions-of-logarithmic-height.md).
 
 ## Sources
 

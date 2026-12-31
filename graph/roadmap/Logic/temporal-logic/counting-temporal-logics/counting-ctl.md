@@ -31,7 +31,8 @@ with no $\neg$ or $\wedge$ of constraints. Allowing them gives the corresponding
 
 The source's claims beyond the statement above.
 
-- The remaining Boolean connectives and the modalities $\mathsf{EF}_{[C]}$, $\mathsf{AF}_{[C]}$, $\mathsf{EG}_{[C]}$ and $\mathsf{AG}_{[C]}$ are abbreviations defined from the grammar above (after Definition 2.2).
+- The connectives $\vee$, $\Rightarrow$, $\Leftrightarrow$, $\bot$ and $\top$ are the usual abbreviations. Four further modalities are defined from the grammar above: $\mathsf{EF}_{[C]}\,\varphi$ is $\mathsf E\top\,\mathsf U_{[C]}\,\varphi$ and $\mathsf{AF}_{[C]}\,\varphi$ is $\mathsf A\top\,\mathsf U_{[C]}\,\varphi$; dually, $\mathsf{AG}_{[C]}\,\varphi$ is $\neg\mathsf{EF}_{[C]}\,\neg\varphi$ and $\mathsf{EG}_{[C]}\,\varphi$ is $\neg\mathsf{AF}_{[C]}\,\neg\varphi$ (after Definition 2.2).
+- An example of a CCTL$_1$ formula is $\mathsf{EF}_{[\sharp P + \sharp P' = 10]}\,P''$ (after Definition 2.2).
 
 The complexity results of the source are separate from the definition on this page.
 

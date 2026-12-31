@@ -33,7 +33,12 @@ Let also $Y=(Y^1,Y^2)$, on some probability space, be a [pair process from $(x_0
 
 ## Remarks
 
-The source specialises to unit impact, $u_0=1$, from Section 4 on. It uses heuristic long-time approximations for the moments of $Z_t$ (Section 5.2, after Eqs. (50)–(51)) and for the tail of the coalescence time (Section 3.3, Eq. (27)). Its uniform-centre expression for a rectangle $\mathcal A$ (Section 3.3, Eq. (26)) has $\lambda u_0^2$ and lacks the area factor $|\mathcal A|$, which item 8 restores. That the conditional expectation in item 8 is bounded implies neither that it converges as $t\to\infty$ nor that a limit is positive.
+The source's claims beyond the statement above. From Section 4 on the source takes unit impact, $u_0=1$, and says that its results can be derived in the same way for other values of $u_0$. Its uniform-centre expression for a rectangle $\mathcal A$ (Section 3.3, Eq. (26)) has $\lambda u_0^2$ and lacks the area factor $|\mathcal A|$, which item 8 restores.
+
+The source also makes two predictions for large $t$. They are heuristic, not conclusions of the theorem.
+
+- *Moments* (Section 5.2, after Eqs. (50)–(51)). Let $\mu_1(t)=\mathbb{E}[Z_t\mid T_0>t]$ and $\mu_2(t)=\mathbb{E}[Z_t^2\mid T_0>t]$. The source argues that for large $t$ the survival probability $\mathcal{M}_t(0)$ is near its limit $p^*$ (Lemma 1b), so that $c_1/\mathcal{M}_t(0)$ and $c_2/\mathcal{M}_t(0)$, with the constants $c_1$ and $c_2$ of these equations, hardly vary. It infers that, asymptotically, $\mu_1(t)$ is linear and $\mu_2(t)$ quadratic in $t$.
+- *Tail of $T_0$ for a rectangle $\mathcal A$* (Section 3.3, Eq. (27)). The conditional expectation in Eq. (26) is bounded, and the source infers that it tends to some $c$ with $0<c\le1$ as $t\to\infty$. For large $t$ it therefore approximates the density of $T_0$, up to a constant factor, by $\exp(-\lambda u_0^2ct)$; with the area factor of item 8 the rate is $\lambda|\mathcal A|u_0^2c$. That the conditional expectation in item 8 is bounded implies neither that it converges as $t\to\infty$ nor that a limit is positive.
 
 ## Expansion
 

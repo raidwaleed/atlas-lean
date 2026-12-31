@@ -8,7 +8,10 @@ of them.
 
 ## Remarks
 
-Milnor’s Theorem 2 bounds the sum of the Betti numbers, hence also the component count. Ben-Or uses this bound in §3, Theorem 2.
+The sources' claims beyond the statement above.
+
+- Milnor's Theorem 2 (p. 275) bounds all Betti numbers together. Let $V \subseteq \mathbb{R}^m$ be defined by finitely many polynomial equations of degree at most $k$, where $m, k \ge 1$, and take as its $q$-th Betti number the rank of the Čech cohomology group $H^q(V)$ over a fixed field. Then the Betti numbers of $V$ add up to at most $k(2k-1)^{m-1}$. The number of components is the Betti number for $q = 0$, so it obeys the same bound. Milnor notes that Thom has similar results.
+- Ben-Or uses this to count components (Section 3, proof of Theorem 2). Let $V \subseteq \mathbb{R}^n$ be given by equations and $h$ inequalities between polynomials of degree at most $d$, as in the [bound for basic semialgebraic sets](components-bound-for-basic-semialgebraic-sets.md), with $d \ge 2$ and $n + h \ge 1$. Shrinking the strict inequalities gives a subset $V_\varepsilon$ that still meets every component of $V$, and $V_\varepsilon$ is the projection of a variety $W \subseteq \mathbb{R}^{n+h}$ defined by polynomials of degree at most $d$. With $\#$ for the number of components, $\#V \le \#V_\varepsilon \le \#W \le d(2d-1)^{n+h-1}$. Ben-Or also states that $\#V$ is finite for the sets he considers.
 
 ## Sources
 
