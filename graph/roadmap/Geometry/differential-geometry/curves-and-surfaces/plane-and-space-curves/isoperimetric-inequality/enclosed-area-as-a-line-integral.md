@@ -22,10 +22,6 @@ Sources:
 - A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, equation (10), p. 13 (not read; unverified).
 - D. Adams, *MTH 255 Notes*, [§13.4.1, positive orientation, p. 1, and the unnumbered corollary after Example 1, p. 2](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2022/09/13-4_GreensTheorem.pdf#page=2), states all three area integrals for a positively oriented, piecewise-smooth, simple closed curve. See also [§13.2, pp. 2–3](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2022/09/Line_Integrals.pdf#page=2) for the finite pieces and the parametrised line integrals, and [*MTH 254 Guided Notes*, Part 2, p. 46 (PDF p. 14)](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2025/04/MTH-254-Guided-Notes-Part-2.pdf#page=14) for the definition of a smooth parametrisation by a continuous, nonzero derivative.
 
-## Depends on
+## Proof sketch
 
-- [Jordan curve theorem](../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
-
-## Proof depends on
-
-- [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md)
+The proof uses [Green's theorem](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md).

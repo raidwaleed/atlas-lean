@@ -1,6 +1,6 @@
 # An ordered partition of unity from mollified rational balls
 
-Let $U\subseteq\mathbb R^n$ be nonempty and open, $n\ge1$, and let $(U_\alpha)_{\alpha\in I}$ be any open cover of $U$. Enumerate all the closed balls $\overline B(c_i,r_i)$ with $c_i\in U\cap\mathbb Q^n$, $r_i\in\mathbb Q$, $0<r_i<1$, and $\overline B(c_i,r_i)\subseteq U\cap U_\alpha$ for some $\alpha$. Write $B(c,r)$ for an open ball. With the standard nonnegative mass-one mollifier $\eta_\delta(x)=\delta^{-n}\eta(x/\delta)$, set
+Let $U\subseteq\mathbb R^n$ be nonempty and open, $n\ge1$, and let $(U_\alpha)_{\alpha\in I}$ be any open cover of $U$. Enumerate all the closed balls $\overline B(c_i,r_i)$ with $c_i\in U\cap\mathbb Q^n$, $r_i\in\mathbb Q$, $0<r_i<1$, and $\overline B(c_i,r_i)\subseteq U\cap U_\alpha$ for some $\alpha$. Write $B(c,r)$ for an open ball. With the [standard nonnegative mass-one mollifier](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md) $\eta_\delta(x)=\delta^{-n}\eta(x/\delta)$, set
 
 $$
 g_i=\eta_{r_i/4}*\mathbf 1_{B(c_i,3r_i/4)},\qquad
@@ -15,13 +15,6 @@ $$
 
 Local finiteness thus holds for the closed supports on $U$, not merely for the values at each point.
 
-## Depends on
-
-- [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Test function on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
-- [Standard Friedrichs mollifier on Euclidean space](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
-
 ## Proof sketch
 
 The open half-balls $B(c_i,r_i/2)$ cover $U$. Indeed, for any $x\in U$ take $B(x,2s)\subset U\cap U_\alpha$, choose rational $0<r<\min(s,1)$ and $c\in\mathbb Q^n$ with $|x-c|<r/2$. Then $x\in B(c,r/2)$ and $\overline B(c,r)\subset B(x,2s)$. The eligible pairs are countable even if the original cover is not.
@@ -30,10 +23,11 @@ Each convolution is smooth: integrate the translated mollifier over the fixed fi
 
 Put $P_0=1$ and $P_k=\prod_{j=1}^k(1-g_j)$. Then $\varphi_k=P_{k-1}-P_k$ and $\sum_{i=1}^k\varphi_i=1-P_k$. Cover $K$ by finitely many of the open half-balls and take $N$ at least their largest index. On their union $V$, some $g_i$ with $i\le N$ equals one, so $P_N=0$ and every later product retains a zero factor. All later terms vanish identically on $V$, and their closed supports therefore miss $V$. This gives the neighborhood assertion; taking $K=\{x\}$ gives the sum and local finiteness at every $x\in U$.
 
-## Proof depends on
+For the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
 
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
-- [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): finitely many open half-balls cover the compact set. Take the largest of their indices; on their union the corresponding initial product is zero and all later terms vanish on an open neighborhood. For an empty compact set the assertion is vacuous.
+Finitely many open half-balls cover the compact set. Take the largest of their indices; on their union the corresponding initial product is zero and all later terms vanish on an open neighborhood. For an empty compact set the assertion is vacuous.
+
+The proof uses [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md) and [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md).
 
 ## Sources
 
