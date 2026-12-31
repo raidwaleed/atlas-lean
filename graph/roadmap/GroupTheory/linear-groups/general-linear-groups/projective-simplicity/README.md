@@ -4,6 +4,7 @@ Passing from [the determinant-one group](https://github.com/leanprover-community
 
 - [Iwasawa’s simplicity criterion for a doubly transitive action](iwasawa-criterion.md)
 - [The special linear action on projective points in degree at least three](special-linear-action-on-lines.md)
+- [Character orbits of a line stabilizer in a finite special linear group](line-stabilizer-character-orbits.md)
 - [Conjugacy of elementary transvections in the special linear group](conjugacy-of-elementary-transvections.md)
 - [The special linear group is perfect in degree at least three](special-linear-perfect.md)
 - [Simplicity of the projective special linear group in degree two](simplicity-in-degree-two.md)
