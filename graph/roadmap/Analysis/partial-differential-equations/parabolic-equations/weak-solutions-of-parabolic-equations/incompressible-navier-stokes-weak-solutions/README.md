@@ -16,7 +16,8 @@ Divergence-free Sobolev spaces $H$ and $V$, the Helmholtz–Leray projection, Le
 - [The no-slip Navier–Stokes trilinear form in two dimensions](no-slip-trilinear-form.md)
 - [The solenoidal dual primitive from the time average](dual-primitive-from-the-time-average.md)
 - [Solenoidal Lions–Magenes continuity and energy identity](solenoidal-lions-magenes.md)
-- [Stability of planar Leray–Hopf solutions under changes of data](stability-of-2d-leray-hopf-solutions.md)
+- [Time integrability of convection and a two-solution energy identity](time-integrability-of-convection-and-a-two-solution-energy-identity.md)
+- [Integrated planar stability at the asymmetric exponent](integrated-planar-stability-at-the-asymmetric-exponent.md)
 - [Uniqueness and energy equality for 2D Leray–Hopf Navier–Stokes solutions](uniqueness-of-2d-leray-hopf-solutions.md)
 
 ## Related topics
