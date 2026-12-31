@@ -11,30 +11,27 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BiconnectivityAugmentationDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolyTimeKit.List
-import CSLibExt.Computability.Complexity.PolyTimeKit.ListBasic
-import Mathlib.Data.List.Dedup
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # Biconnectivity augmentation belongs to NP
 
 * `biconnectivityAugmentation_mem_NP` certifies the budget and biconnectivity using
-  a list of added edges and rooted distance tables before and after vertex deletion.
+  a list of added edges. The verifier searches the augmented graph before and after
+  the deletion of each vertex.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BiconnectivityAugmentation
 
-open BitstringEncoding ComplexityTheory DecodedInputTests
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open Cslib.Complexity (isPolyTime_id isPolyTime_const)
 
 section Helpers
 
@@ -42,355 +39,157 @@ open Cslib.Complexity.Karp (edgeGraph)
 
 private abbrev Instance := BiconnectivityAugmentationInstance
 private abbrev Pairs := List (ℕ × ℕ)
-private abbrev Table := ℕ × Pairs
-private abbrev Certificate := Pairs × List Table
-private abbrev Bits := List Bool
 
-private def Legal (n : ℕ) (e : ℕ × ℕ) : Prop :=
-  e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2
+/-- An instance and a list of added edges pass the test when the instance is well formed, every
+added edge joins two distinct vertices, their total weight is within the bound, and adding them
+makes the graph biconnected. -/
+private def Accepts (i : Instance) (A : Pairs) : Prop :=
+  WellFormed i ∧ (∀ e ∈ A, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2) ∧
+    (A.map fun e => weight i.2.2.1 e.1 e.2).sum ≤ i.2.2.2 ∧
+    (edgeGraph i.1 (i.2.1 ++ A)).IsVertexConnected 2
 
-private def Edge (es : Pairs) (u v : ℕ) : Prop :=
-  (u, v) ∈ es ∨ (v, u) ∈ es
+/-! ### Biconnectivity by repeated search -/
 
-/-- The deletion index `n` leaves the entire graph intact. -/
-private def ValidOn (n : ℕ) (es : Pairs) (deleted : ℕ) (vertices : List ℕ) (t : Table) : Prop :=
-  t.1 < n ∧ t.1 ≠ deleted ∧
-    (∀ v ∈ vertices, v ≠ deleted → ∃ p ∈ t.2, p.1 = v) ∧
-    ∀ p ∈ t.2, p.1 < n ∧ p.1 ≠ deleted ∧
-      (p.1 = t.1 ∨ ∃ q ∈ t.2, q.2 < p.2 ∧ Edge es p.1 q.1)
+/-- One round of a search that avoids `d`: the numbers below `m` other than `d` that belong to `S`
+or are joined to an element of `S` by a pair of `es`, in either order. -/
+private def grow (m d : ℕ) (es : Pairs) (S : List ℕ) : List ℕ :=
+  (List.range m).filter fun v => !decide (v = d) &&
+    S.any fun u => decide (u = v) || decide ((u, v) ∈ es) || decide ((v, u) ∈ es)
 
-private abbrev Valid (n : ℕ) (es : Pairs) (d : ℕ) := ValidOn n es d (List.range n)
-
-private def Accepts (i : Instance) (c : Certificate) : Prop :=
-  WellFormed i ∧ (∀ e ∈ c.1, Legal i.1 e) ∧
-  (c.1.map fun e => weight i.2.2.1 e.1 e.2).sum ≤ i.2.2.2 ∧
-  ∀ d ∈ List.range (i.1 + 1), ∃ t ∈ c.2, Valid i.1 (i.2.1 ++ c.1) d t
-
-private theorem induced_connected {n d : ℕ} {es : Pairs} {t : Table}
-    (h : Valid n es d t) (hloop : ∀ e ∈ es, e.1 ≠ e.2) :
-    ((edgeGraph n es).induce {v : Fin n | v.val ≠ d}).Connected := by
-  let U := {v : Fin n | v.val ≠ d}
+private theorem connected_iff {n d : ℕ} {es : Pairs} {U : Set (Fin n)} (hn : 2 < n)
+    (hU : ∀ v, v ∈ U ↔ v.val ≠ d) : ((edgeGraph n es).induce U).Connected ↔
+      ∀ u < n, ∀ v < n, u ≠ d → v ≠ d → v ∈ (grow n d es)^[n] [u] := by
+  classical
   let G := (edgeGraph n es).induce U
-  let root : U := ⟨⟨t.1, h.1⟩, h.2.1⟩
-  have reach (k : ℕ) : ∀ p ∈ t.2, p.2 = k →
-      ∀ v : U, v.val.val = p.1 → G.Reachable root v := by
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      intro p hp hk v hv
-      rcases (h.2.2.2 p hp).2.2 with hr | ⟨q, hq, hlt, he⟩
-      · have : v = root := Subtype.ext (Fin.ext (hv.trans hr))
-        rw [this]
-      · obtain ⟨hqn, hqd, -⟩ := h.2.2.2 q hq
-        let w : U := ⟨⟨q.1, hqn⟩, hqd⟩
-        have hne : p.1 ≠ q.1 := he.elim (hloop _) (fun hm => (hloop _ hm).symm)
-        have ha : G.Adj v w := by
-          change (edgeGraph n es).Adj v.val w.val
-          rw [edgeGraph, SimpleGraph.fromRel_adj]
-          refine ⟨fun eq => hne (hv.symm.trans (congrArg Fin.val eq)), ?_⟩
-          change Edge es v.val.val q.1
-          rwa [hv]
-        exact (ih _ (hlt.trans_eq hk) q hq rfl w rfl).trans ha.symm.reachable
-  have reaches (v : U) : G.Reachable root v := by
-    obtain ⟨p, hp, hv⟩ := h.2.2.1 _ (List.mem_range.mpr v.val.isLt) v.property
-    exact reach _ p hp rfl v hv.symm
-  have : Nonempty U := ⟨root⟩
-  exact ⟨fun u v => (reaches u).symm.trans (reaches v)⟩
+  have adj (u v : U) : G.Adj u v ↔
+      u ≠ v ∧ ((u.val.val, v.val.val) ∈ es ∨ (v.val.val, u.val.val) ∈ es) := by
+    simp [G, edgeGraph, SimpleGraph.fromRel_adj, Subtype.ext_iff]
+  have mem (S : List ℕ) (v : ℕ) : v ∈ grow n d es S ↔
+      v < n ∧ v ≠ d ∧ ∃ u ∈ S, u = v ∨ (u, v) ∈ es ∨ (v, u) ∈ es := by
+    simp [grow, or_assoc]
+  constructor
+  · intro h u hu v hv hud hvd
+    let r : U := ⟨⟨u, hu⟩, (hU _).mpr hud⟩
+    have go (k : ℕ) : ∀ w : U, G.dist r w ≤ k → w.val.val ∈ (grow n d es)^[k] [u] := by
+      induction k with
+      | zero =>
+        intro w hw
+        obtain rfl : r = w := h.dist_eq_zero_iff.mp (Nat.le_zero.mp hw)
+        exact List.mem_singleton_self _
+      | succ k ih =>
+        intro w hw
+        rw [Function.iterate_succ_apply', mem]
+        refine ⟨w.val.isLt, (hU _).mp w.property, ?_⟩
+        by_cases he : w = r
+        · exact ⟨w, ih w (by simp [he]), .inl rfl⟩
+        · obtain ⟨p, hp, hd⟩ := SimpleGraph.exists_parent h he
+          exact ⟨p, ih p (Nat.le_of_succ_le_succ (hd.trans_le hw)),
+            .inr ((adj w p).mp hp).2.symm⟩
+    obtain ⟨p, hp, he⟩ := h.exists_path_of_dist r ⟨⟨v, hv⟩, (hU _).mpr hvd⟩
+    have hcard : Fintype.card U ≤ n := by
+      simpa using Fintype.card_le_of_injective (Subtype.val : U → Fin n) Subtype.val_injective
+    exact go n _ (he.symm.trans_le (hp.length_lt.le.trans hcard))
+  · intro h
+    have go (r : U) (k : ℕ) : ∀ v ∈ (grow n d es)^[k] [r.val.val],
+        ∃ w : U, w.val.val = v ∧ G.Reachable r w := by
+      induction k with
+      | zero => exact fun v hv => ⟨r, (List.mem_singleton.mp hv).symm, .rfl⟩
+      | succ k ih =>
+        intro v hv
+        rw [Function.iterate_succ_apply', mem] at hv
+        obtain ⟨hv, hd, u, hu, he⟩ := hv
+        obtain ⟨w, rfl, hw⟩ := ih u hu
+        let x : U := ⟨⟨v, hv⟩, (hU _).mpr hd⟩
+        by_cases hx : w = x
+        · exact ⟨x, rfl, hx ▸ hw⟩
+        · have hne : w.val.val ≠ v := fun e => hx (Subtype.ext (Fin.ext e))
+          exact ⟨x, rfl, hw.trans ((adj w x).mpr ⟨hx, he.resolve_left hne⟩).reachable⟩
+    have : Nonempty U := by
+      by_cases hd : d = 0
+      · exact ⟨⟨1, by omega⟩, (hU _).mpr (by simp [hd])⟩
+      · exact ⟨⟨0, by omega⟩, (hU _).mpr (Ne.symm hd)⟩
+    refine ⟨fun u v => ?_⟩
+    obtain ⟨w, hw, h⟩ := go u n v (h u u.val.isLt v v.val.isLt
+      ((hU _).mp u.property) ((hU _).mp v.property))
+    rwa [show w = v from Subtype.ext (Fin.ext hw)] at h
 
-private theorem deletion_set (n : ℕ) (S : Finset (Fin n)) (hS : S.card < 2) :
-    ∃ d ≤ n, ∀ v : Fin n, v ∉ S ↔ v.val ≠ d := by
-  have : S.card = 0 ∨ S.card = 1 := by omega
-  rcases this with h | h
-  · rw [Finset.card_eq_zero.mp h]
-    exact ⟨n, le_rfl, fun v => by simp [v.isLt.ne]⟩
-  · obtain ⟨v, rfl⟩ := Finset.card_eq_one.mp h
-    exact ⟨v.val, v.isLt.le, fun w => by simp [Fin.val_inj]⟩
+private theorem biconnected_iff {n : ℕ} {es : Pairs} :
+    (edgeGraph n es).IsVertexConnected 2 ↔ 3 ≤ n ∧ ∀ d ∈ n :: List.range n,
+      ∀ u < n, ∀ v < n, u ≠ d → v ≠ d → v ∈ (grow n d es)^[n] [u] := by
+  rw [SimpleGraph.isVertexConnected_two_iff, Fintype.card_fin]
+  refine and_congr_right fun hn => ?_
+  have h (v : Fin n) := connected_iff (es := es) (d := v) (U := (↑({v} : Finset (Fin n)))ᶜ) hn
+    fun w => by simp [Fin.val_inj]
+  rw [← (edgeGraph n es).induceUnivIso.connected_iff,
+    connected_iff (d := n) hn fun v => by simp [v.isLt.ne]]
+  simp only [h, Fin.forall_iff, List.forall_mem_cons, List.mem_range]
 
-private theorem accepts_sound {i : Instance} {c : Certificate} (h : Accepts i c) :
-    WellFormed i ∧ BiconnectivityAugmentationFeasible i := by
-  refine ⟨h.1, c.1, h.2.1, h.2.2.1, ?_⟩
-  refine ⟨by simpa [Nat.lt_iff_add_one_le] using h.1.1, fun S hS => ?_⟩
-  obtain ⟨d, hd, hset⟩ := deletion_set i.1 S hS
-  obtain ⟨t, -, ht⟩ := h.2.2.2 d (List.mem_range.mpr (by omega))
-  have hs : (↑S : Set (Fin i.1))ᶜ = {v | v.val ≠ d} := Set.ext hset
-  rw [hs]
-  apply induced_connected ht
-  intro e he
-  rcases List.mem_append.mp he with he | he
-  · exact (h.1.2.2.1 e he).2.2.1
-  · exact (h.2.1 e he).2.2
+/-! ### The test runs in polynomial time -/
 
-private theorem table_of_connected {n d : ℕ} {es : Pairs}
-    (hc : ((edgeGraph n es).induce {v : Fin n | v.val ≠ d}).Connected) :
-    ∃ t : Table, Valid n es d t ∧ (bitEncode t).length ≤ 12 * (n + 1) ^ 2 := by
-  classical
-  let U := {v : Fin n | v.val ≠ d}
-  let G := (edgeGraph n es).induce U
-  obtain ⟨r⟩ := hc.nonempty
-  let record (v : U) := (v.val.val, G.dist r v)
-  let records := (Finset.univ : Finset U).toList.map record
-  have hin (v : U) : record v ∈ records := List.mem_map.mpr ⟨v, by simp, rfl⟩
-  have hcard : Fintype.card U ≤ n := by
-    simpa using Fintype.card_le_of_injective (Subtype.val : U → Fin n) Subtype.val_injective
-  refine ⟨(r.val.val, records), ⟨r.val.isLt, r.property, ?_, ?_⟩, ?_⟩
-  · intro v hv hd
-    let w : U := ⟨⟨v, List.mem_range.mp hv⟩, hd⟩
-    exact ⟨record w, hin w, rfl⟩
-  · intro p hp
-    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hp
-    refine ⟨v.val.isLt, v.property, ?_⟩
-    by_cases hv : v = r
-    · exact Or.inl (congrArg (fun w : U => w.val.val) hv)
-    · obtain ⟨w, ha, he⟩ := SimpleGraph.exists_parent hc hv
-      rw [SimpleGraph.induce_adj, edgeGraph, SimpleGraph.fromRel_adj] at ha
-      exact Or.inr ⟨record w, hin w, (Nat.lt_succ_self _).trans_eq he, ha.2⟩
-  · have hrecords : records.length ≤ n := by simpa [records] using hcard
-    have hdist (v : U) : G.dist r v < n := by
-      obtain ⟨p, hp, he⟩ := hc.exists_path_of_dist r v
-      exact he.symm.trans_lt (hp.length_lt.trans_le hcard)
-    have hb := length_bitEncode_list_le (l := records) (m := 3 * n + 1) fun p hp => by
-      obtain ⟨v, -, rfl⟩ := List.mem_map.mp hp
-      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      have hu := (size_le_self _).trans v.val.isLt.le
-      have hv := (size_le_self _).trans (hdist v).le
-      dsimp only [record]
-      omega
-    have hr : r.val.val.size ≤ n := Nat.size_le.mpr (r.val.isLt.trans Nat.lt_two_pow_self)
-    change (delimit (bitEncode r.val.val) ++ bitEncode records).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    nlinarith
+private theorem polyGrow {α : Type} [BitstringEncoding α] {W : α → List (List ℕ)} {d u : α → ℕ}
+    {es : α → Pairs} (hW : PolyRaw W) (hd : PolyRaw d) (he : PolyRaw es) (hu : PolyRaw u) :
+    PolyRaw fun a => (grow (W a).length (d a) (es a))^[(W a).length] [u a] := by
+  obtain ⟨p, hp⟩ := (show PolyRaw fun a => List.range (W a).length by fun_prop).length_bound
+  obtain ⟨q, hq⟩ := (show PolyRaw fun a => [u a] by fun_prop).length_bound
+  refine PolyRaw.iterate_ctx (by fun_prop) hW (by unfold grow; fun_prop) (p + q) fun a t _ => ?_
+  rw [Polynomial.eval_add]
+  cases t with
+  | zero => exact (hq a).trans (Nat.le_add_left _ _)
+  | succ t =>
+    rw [Function.iterate_succ_apply']
+    exact ((length_bitEncode_sublist List.filter_sublist).trans (hp a)).trans (Nat.le_add_right _ _)
 
-private theorem tables_of_biconnected {n : ℕ} {es : Pairs}
-    (h : (edgeGraph n es).IsVertexConnected 2) :
-    ∃ ts : List Table, (∀ d ∈ List.range (n + 1), ∃ t ∈ ts, Valid n es d t) ∧
-      (bitEncode ts).length ≤ 25 * (n + 1) ^ 3 := by
-  classical
-  have row (d : Fin (n + 1)) : ∃ t, Valid n es d.val t ∧
-      (bitEncode t).length ≤ 12 * (n + 1) ^ 2 := by
-    apply table_of_connected
-    by_cases hd : d.val < n
-    · let v : Fin n := ⟨d.val, hd⟩
-      have hs : {v : Fin n | v.val ≠ d.val} = (↑({v} : Finset (Fin n)) : Set (Fin n))ᶜ := by
-        ext w
-        simp [v, ← Fin.val_inj]
-      rw [hs]
-      exact h.connected_compl_singleton (by decide) v
-    · have hs : {v : Fin n | v.val ≠ d.val} = Set.univ := by
-        ext v
-        simp [show v.val ≠ d.val by have := v.isLt; omega]
-      rw [hs]
-      exact (edgeGraph n es).induceUnivIso.connected_iff.mpr (h.connected (by decide))
-  choose table htable hsize using row
-  let ts := (List.finRange (n + 1)).map table
-  refine ⟨ts, ?_, ?_⟩
-  · intro d hd
-    let v : Fin (n + 1) := ⟨d, List.mem_range.mp hd⟩
-    exact ⟨table v, List.mem_map.mpr ⟨v, by simp, rfl⟩, htable v⟩
-  · have hb := length_bitEncode_list_le (l := ts) (m := 12 * (n + 1) ^ 2) fun t ht => by
-      obtain ⟨v, -, rfl⟩ := List.mem_map.mp ht
-      exact hsize v
-    have hl : ts.length = n + 1 := by simp [ts]
-    rw [hl] at hb
-    calc
-      _ ≤ (n + 1) * (2 * (12 * (n + 1) ^ 2) + 1) := hb
-      _ ≤ 25 * (n + 1) ^ 3 := by nlinarith
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum polyGrow
 
-private theorem accepts_complete {x : Bits} {i : Instance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : BiconnectivityAugmentationFeasible i) :
-    ∃ c : Certificate, Accepts i c ∧ (bitEncode c).length ≤ 50 * (x.length + 1) ^ 3 := by
-  classical
+open Classical in
+private theorem polyAccepts : PolyRaw fun z : Instance × Pairs => decide (Accepts z.1 z.2) := by
+  have decide_imp (p q : Prop) [Decidable (p → q)] [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by
+    by_cases p <;> simp [*]
+  -- Every loop over the vertices ranges over the rows of the matrix, not over a binary number.
+  suffices PolyRaw fun z : Instance × Pairs => decide (z.1.1 = z.1.2.2.1.length ∧
+      Accepts (z.1.2.2.1.length, z.1.2) z.2) from this.congr fun ⟨⟨n, es, W, B⟩, A⟩ => by
+    refine decide_eq_decide.mpr ⟨?_, fun h => ?_⟩
+    · rintro ⟨(rfl : n = W.length), h⟩
+      exact h
+    · obtain rfl : W.length = n := h.1.2.2.2.1
+      exact ⟨rfl, h⟩
+  have lt_rows (u : ℕ) (W : List (List ℕ)) : u < W.length ↔ u ∈ List.range W.length :=
+    List.mem_range.symm
+  simp only [Accepts, WellFormed, biconnected_iff, weight, lt_rows, ← List.dedup_eq_self]
+  simp only [↓List.decide_forall_mem, Bool.decide_and, decide_imp, ne_eq]
+  fun_prop
+
+/-! ### Short certificates -/
+
+private theorem complete {i : Instance} (hw : WellFormed i)
+    (hf : BiconnectivityAugmentationFeasible i) :
+    ∃ A : Pairs, Accepts i A ∧ (bitEncode A).length ≤ 9 * ((bitEncode i).length + 1) ^ 3 := by
   obtain ⟨A, ha, hc, hg⟩ := hf
-  let T := A.dedup
-  have hm (e : ℕ × ℕ) : e ∈ T ↔ e ∈ A := List.mem_dedup
-  have hlegal (e : ℕ × ℕ) (he : e ∈ T) : Legal i.1 e := ha e ((hm e).mp he)
-  have hcost : (T.map fun e => weight i.2.2.1 e.1 e.2).sum ≤ i.2.2.2 :=
-    ((List.dedup_sublist A).map _).sum_le_sum (fun _ _ => Nat.zero_le _) |>.trans hc
-  have heq : edgeGraph i.1 (i.2.1 ++ T) = edgeGraph i.1 (i.2.1 ++ A) := by
-    ext u v
-    simp only [edgeGraph, SimpleGraph.fromRel_adj, List.mem_append, hm]
-  obtain ⟨ts, ht, hts⟩ := tables_of_biconnected (heq ▸ hg)
-  refine ⟨(T, ts), ⟨hw, hlegal, hcost, ht⟩, ?_⟩
-  have hlen : T.length ≤ i.1 ^ 2 := by
-    have hsub : T ⊆ (List.range i.1).product (List.range i.1) := by
-      intro e he
-      exact List.mem_product.mpr ⟨List.mem_range.mpr (hlegal e he).1,
-        List.mem_range.mpr (hlegal e he).2.1⟩
-    have h := (List.subperm_of_subset (List.nodup_dedup A) hsub).length_le
-    change T.length ≤ ((List.range i.1).product (List.range i.1)).length at h
-    exact h.trans_eq ((List.length_product _ _).trans (by rw [List.length_range, pow_two]))
-  have hn : i.1 ≤ x.length := by
-    obtain ⟨n, es, matrix, B⟩ := i
-    have h₁ := (decode_pair_fields hx).2
-    have h₂ := (decode_pair_fields h₁).2
-    have h₃ := decoded_fst_list_length_le h₂
-    have e₁ := length_afterFrame_le x
-    have e₂ := length_afterFrame_le (afterFrame x)
-    have hn : matrix.length = n := hw.2.2.2.1
+  have hlegal (e : ℕ × ℕ) (he : e ∈ A.dedup) := ha e (List.mem_dedup.mp he)
+  have heq : edgeGraph i.1 (i.2.1 ++ A.dedup) = edgeGraph i.1 (i.2.1 ++ A) := by
+    simp [edgeGraph]
+  refine ⟨A.dedup, ⟨hw, hlegal, ((A.dedup_sublist.map _).sum_le_sum
+    fun _ _ => Nat.zero_le _).trans hc, heq ▸ hg⟩, ?_⟩
+  have hsub : A.dedup ⊆ List.range i.1 ×ˢ List.range i.1 := fun e he =>
+    List.mem_product.mpr ⟨List.mem_range.mpr (hlegal e he).1, List.mem_range.mpr (hlegal e he).2.1⟩
+  have hlen := A.nodup_dedup.length_le_of_subset hsub
+  rw [List.length_product, List.length_range] at hlen
+  have hn : i.1 ≤ (bitEncode i).length := by
+    have h := length_le_length_bitEncode i.2.2.1
+    rw [hw.2.2.2.1] at h
+    rw [length_bitEncode_prod, length_bitEncode_prod, length_bitEncode_prod]
     omega
-  have hT := length_bitEncode_list_le (l := T) (m := 3 * i.1 + 1) fun e he => by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+  have hT := length_bitEncode_list_le (l := A.dedup) (m := 3 * i.1 + 1) fun e he => by
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode,
+      BinaryNatEncoding.length_bitEncode]
     have hu := (size_le_self _).trans (hlegal e he).1.le
     have hv := (size_le_self _).trans (hlegal e he).2.1.le
     omega
-  have hb : (bitEncode T).length ≤ 9 * (i.1 + 1) ^ 3 := by
-    apply hT.trans
-    rw [show 2 * (3 * i.1 + 1) + 1 = 6 * i.1 + 3 by omega]
-    calc
-      T.length * (6 * i.1 + 3) ≤ i.1 ^ 2 * (6 * i.1 + 3) := Nat.mul_le_mul_right _ hlen
-      _ ≤ 9 * (i.1 + 1) ^ 3 := by nlinarith
-  change (delimit (bitEncode T) ++ bitEncode ts).length ≤ _
-  rw [List.length_append, length_delimit]
   calc
-    _ ≤ 50 * (i.1 + 1) ^ 3 := by nlinarith
+    _ ≤ i.1 * i.1 * (2 * (3 * i.1 + 1) + 1) := hT.trans (Nat.mul_le_mul_right _ hlen)
+    _ ≤ 9 * (i.1 + 1) ^ 3 := by nlinarith
     _ ≤ _ := by gcongr
-
-/-! ### Polynomial-time operations on the input and certificate -/
-
-section
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
--- Canonicalize the decoded field before applying a typed polynomial-time list operation.
-private theorem readAfter [Decodable β] {f : α → β} {g : β → γ} (hf : Reads f)
-    (hg : IsPolyTime g) : Reads (fun a => g (f a)) := by
-  obtain ⟨F, hF, h⟩ := hf
-  obtain ⟨C, hC, hc⟩ := Decodable.canon (α := β)
-  obtain ⟨G, hG, he⟩ := exists_raw hg
-  refine ⟨_, (hF.comp hC).comp hG, fun hs => ?_⟩
-  simp only [Function.comp_apply, hc _ _ (h hs), he, bitDecode_bitEncode]
-
-private theorem indices [Decodable β] {f : α → List β} (hf : Reads f) :
-    Reads (fun a => List.range (f a).length) :=
-  readAfter (g := fun l : List β => List.range l.length) hf
-    (polyListRange (polyListLength isPolyTime_id) Polynomial.X
-      (fun l => by simpa using length_le_length_bitEncode l))
-
-private theorem test_legal {n : α → ℕ} {e : α → ℕ × ℕ} (hn : Reads n) (he : Reads e) :
-    Checks (fun a => Legal (n a) (e a)) :=
-  (Checks.lt he.fst hn).and ((Checks.lt he.snd hn).and (Checks.eq he.fst he.snd).not)
-
-private theorem test_nodup {es : α → Pairs} (he : Reads es) :
-    Checks (fun a => (es a).Nodup) := by
-  suffices Checks (fun a => ∀ i ∈ List.range (es a).length, ∀ j ∈ List.range (es a).length,
-      i < j → (es a).getD i (0, 0) ≠ (es a).getD j (0, 0)) by
-    convert this using 1
-    ext x
-    simp only [List.mem_range, ne_eq, List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
-    constructor
-    · intro h i hi j hj hij
-      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] using h i j hi hj hij
-    · intro h i j hi hj hij
-      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] using h i hi j hj hij
-  apply Checks.all (indices he)
-  apply Checks.all (indices he).lift
-  have ij := Reads.self (α := (α × ℕ) × ℕ)
-  have a := Decoded.Readable.get he.lift.lift ij.fst.snd (0, 0)
-  have b := Decoded.Readable.get he.lift.lift ij.snd (0, 0)
-  apply (Checks.lt ij.fst.snd ij.snd).imp
-  simp only [ne_eq, Prod.ext_iff]
-  exact ((Checks.eq a.fst b.fst).and (Checks.eq a.snd b.snd)).not
-
-private theorem readWeight {D : α → List (List ℕ)} {u v : α → ℕ}
-    (hD : Reads D) (hu : Reads u) (hv : Reads v) :
-    Reads (fun a => weight (D a) (u a) (v a)) :=
-  Decoded.Readable.get (Decoded.Readable.get hD hu []) hv 0
-
-private theorem test_well_formed {f : α → Instance} (i : Reads f) :
-    Checks (fun a => WellFormed (f a)) := by
-  have n := i.fst
-  have es := i.snd.fst
-  have D := i.snd.snd.fst
-  have B := i.snd.snd.snd
-  unfold WellFormed
-  refine Checks.and (Decoded.Test.le (Reads.const 3) n) ((test_nodup es).and
-    (Checks.and ?_ ?_))
-  · apply Checks.all es
-    have e := (Reads.self (α := α × (ℕ × ℕ))).snd
-    exact (Checks.lt e.fst n.lift).and ((Checks.lt e.snd n.lift).and
-      ((Checks.eq e.fst e.snd).not.and (Checks.edge es.lift e.snd e.fst).not))
-  · suffices Checks (fun a =>
-        let w := (f a).2.2.1
-        w.length = (f a).1 ∧ (∀ row ∈ w, row.length = (f a).1) ∧
-        (∀ u ∈ List.range w.length, ∀ v ∈ List.range w.length, weight w u v = weight w v u) ∧
-        (∀ u ∈ List.range w.length, ∀ v ∈ List.range w.length, u ≠ v → 0 < weight w u v) ∧
-        0 < (f a).2.2.2) by
-      convert this using 1
-      ext a
-      refine and_congr_right fun hl => ?_
-      simp only [List.mem_range, hl]
-    refine (Checks.lengthEq D n).and (Checks.and ?_ (Checks.and ?_ (Checks.and ?_
-      (Checks.lt (Reads.const 0) B))))
-    · apply Checks.all D
-      exact Checks.lengthEq Reads.self.snd n.lift
-    · apply Checks.all (indices D)
-      apply Checks.all (indices D).lift
-      have uv := Reads.self (α := (α × ℕ) × ℕ)
-      exact Checks.eq (readWeight D.lift.lift uv.fst.snd uv.snd)
-        (readWeight D.lift.lift uv.snd uv.fst.snd)
-    · apply Checks.all (indices D)
-      apply Checks.all (indices D).lift
-      have uv := Reads.self (α := (α × ℕ) × ℕ)
-      exact (Checks.eq uv.fst.snd uv.snd).not.imp
-        (Checks.lt (Reads.const 0) (readWeight D.lift.lift uv.fst.snd uv.snd))
-
-private theorem test_valid {n d : α → ℕ} {es : α → Pairs} {vs : α → List ℕ} {t : α → Table}
-    (hn : Reads n) (hd : Reads d) (he : Reads es) (hv : Reads vs) (ht : Reads t) :
-    Checks (fun a => ValidOn (n a) (es a) (d a) (vs a) (t a)) := by
-  have v := Reads.self (α := α × ℕ)
-  have p := Reads.self (α := α × (ℕ × ℕ))
-  have q := Reads.self (α := (α × (ℕ × ℕ)) × (ℕ × ℕ))
-  refine (Checks.lt ht.fst hn).and ((Checks.eq ht.fst hd).not.and (Checks.and ?_ ?_))
-  · apply Checks.all hv
-    apply (Checks.eq v.snd hd.lift).not.imp
-    apply Checks.any ht.snd.lift
-    exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd
-  · apply Checks.all ht.snd
-    refine (Checks.lt p.snd.fst hn.lift).and ((Checks.eq p.snd.fst hd.lift).not.and
-      ((Checks.eq p.snd.fst ht.fst.lift).or ?_))
-    apply Checks.any ht.snd.lift
-    exact (Checks.lt q.snd.snd q.fst.snd.snd).and
-      ((Checks.edge he.lift.lift q.fst.snd.fst q.snd.fst).or
-        (Checks.edge he.lift.lift q.snd.fst q.fst.snd.fst))
-
-end
-
-private theorem test_certificate : Checks (fun a : Instance × Certificate => Accepts a.1 a.2) := by
-  have a := Reads.self (α := Instance × Certificate)
-  have n := a.fst.fst
-  have es := a.fst.snd.fst
-  have D := a.fst.snd.snd.fst
-  have A := a.snd.fst
-  have ts := a.snd.snd
-  have hcost : IsPolyTime (fun z : List (List ℕ) × Pairs =>
-      z.2.map fun e => weight z.1 e.1 e.2) := by
-    apply polyListMap (g := fun z : List (List ℕ) × (ℕ × ℕ) => weight z.1 z.2.1 z.2.2)
-      (polyFst isPolyTime_id) (polySnd isPolyTime_id)
-    exact polyListGetD (polyListGetD (polyFst isPolyTime_id) (polyFst (polySnd isPolyTime_id))
-      (isPolyTime_const [])) (polySnd (polySnd isPolyTime_id)) (isPolyTime_const 0)
-  have costs := readAfter (D.pair A) hcost
-  have edges : Reads (fun b : Instance × Certificate => b.1.2.1 ++ b.2.1) :=
-    readAfter (es.pair A) (polyListAppend (polyFst isPolyTime_id) (polySnd isPolyTime_id))
-  suffices Checks (fun b : Instance × Certificate => WellFormed b.1 ∧
-      (∀ e ∈ b.2.1, Legal b.1.1 e) ∧
-      (b.2.1.map fun e => weight b.1.2.2.1 e.1 e.2).sum ≤ b.1.2.2.2 ∧
-      (∀ d ∈ List.range b.1.2.2.1.length, ∃ t ∈ b.2.2,
-        ValidOn b.1.1 (b.1.2.1 ++ b.2.1) d (List.range b.1.2.2.1.length) t) ∧
-      ∃ t ∈ b.2.2, ValidOn b.1.1 (b.1.2.1 ++ b.2.1) b.1.1 (List.range b.1.2.2.1.length) t) by
-    convert this using 1
-    ext b
-    unfold Accepts
-    refine and_congr_right fun hw => ?_
-    rw [show b.1.2.2.1.length = b.1.1 from hw.2.2.2.1, List.range_succ, List.forall_mem_append]
-    simp [Valid]
-  refine (test_well_formed a.fst).and (Checks.and ?_ (Checks.and
-    (Decoded.Test.le (Decoded.Readable.sum costs) a.fst.snd.snd.snd) (Checks.and ?_ ?_)))
-  · apply Checks.all A
-    exact test_legal n.lift Reads.self.snd
-  · apply Checks.all (indices D)
-    apply Checks.any ts.lift
-    exact test_valid n.lift.lift Reads.self.fst.snd edges.lift.lift (indices D).lift.lift
-      Reads.self.snd
-  · apply Checks.any ts
-    exact test_valid n.lift n.lift edges.lift (indices D).lift Reads.self.snd
 
 end Helpers
 
@@ -399,18 +198,19 @@ certificate checkable in polynomial time. -/
 public theorem biconnectivityAugmentation_mem_NP :
     biconnectivityAugmentationDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have he := polyDecodable_list (polyDecodable_prod hn hn)
-  have hI : PolyDecodable Instance :=
-    polyDecodable_prod hn (polyDecodable_prod he
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_list hn)) hn))
-  have hC : PolyDecodable Certificate :=
-    polyDecodable_prod he (polyDecodable_list (polyDecodable_prod hn he))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ BiconnectivityAugmentationFeasible i)
-    (check := Accepts) hI hC (Polynomial.C 50 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    test_certificate (fun _ _ h => accepts_sound h) ?_
+  have cn := polyCanonical_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ BiconnectivityAugmentationFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod ce
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_list cn)) cn)))
+    (polyDecodable_prod dn (polyDecodable_prod de
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_list dn)) dn)))
+    ce de (fun x => ?_) polyAccepts
+    (fun i A h => ⟨(of_decide_eq_true h).1, A, (of_decide_eq_true h).2⟩)
+    (Polynomial.C 9 * (Polynomial.X + 1) ^ 3) fun i h => ?_
   · cases hx : bitDecode (α := Instance) x <;> simp [biconnectivityAugmentationDec, hx]
-  · rintro x i hx ⟨hw, hf⟩
-    simpa using accepts_complete hx hw hf
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.BiconnectivityAugmentation
