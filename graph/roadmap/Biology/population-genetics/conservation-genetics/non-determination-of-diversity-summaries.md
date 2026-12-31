@@ -1,9 +1,9 @@
 # Heterozygosity, allelic richness and rare-allele retention are distinct summaries
 
 Consider frequency vectors on $\{1,2,3\}$ with nonnegative real entries
-summing to one. Use the [three summaries](diversity-comparisons-with-600-gene-copies.md)
-$H$ (heterozygosity), $A$ (allelic richness) and $R$ (retention of allele
-$1$, initially rare at the reference frequencies $(1/100,99/200,99/200)$).
+summing to one. Write $H$ for heterozygosity, $A$ for allelic richness
+and $R=R_1$ for retention of allele $1$, initially rare at the reference
+frequencies $(1/100,99/200,99/200)$.
 
 None of these scalar summaries determines either of the others. For every
 ordered pair of distinct summaries $F,G$ from $H,A,R$, there are frequency
@@ -17,7 +17,10 @@ initial states, a loss-time statistic and a rule for comparing it.
 
 ## Depends on
 
-- [Four diversity comparisons with 600 gene copies](diversity-comparisons-with-600-gene-copies.md) for the definitions of $H$, $A$ and $R$ and the reference frequencies.
+- [Standard simplex](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md) for the common domain.
+- [Population gene diversity](../inbreeding-and-regular-systems-of-mating/gene-diversity-in-samples-of-relatives/population-gene-diversity.md) for $H$.
+- [Allelic richness of a frequency vector](allelic-richness.md) for $A$.
+- [Retention of a specified allele](retention-of-a-specified-allele.md) for $R$ with the same label in both vectors.
 
 ## Proof depends on
 
