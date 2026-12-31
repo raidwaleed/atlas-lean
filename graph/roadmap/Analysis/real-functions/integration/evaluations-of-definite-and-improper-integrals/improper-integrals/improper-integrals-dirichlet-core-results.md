@@ -15,15 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Cauchy's criterion for the convergence of an improper integral
-2. Dirichlet's and Abel's tests for improper integrals
+- [Dirichlet's test for improper integrals](dirichlet-test-for-improper-integrals.md)
+- [Cauchy principal value at an interior point of a finite interval](cauchy-principal-value-at-an-interior-point.md)
+- [An unbounded continuous nonnegative function with a finite improper integral](unbounded-nonnegative-function-with-finite-improper-integral.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Cauchy's criterion for the convergence of an improper integral; [Cauchy criterion for convergence on the real line](../../../../sequences-and-series/limits-of-real-sequences/cauchy-convergence.md) is about real sequences
+2. Abel's test for improper integrals
 3. Uniform convergence of an improper integral depending on a parameter
 4. Continuity and integration of improper integrals with a parameter
-5. Cauchy principal value of an integral with an interior singularity
-6. Integrable positive functions need not tend to zero at infinity
-7. Substitution and integration by parts for conditionally convergent integrals
+5. Substitution and integration by parts for conditionally convergent integrals; [Whole-line integration by parts for integrable products](whole-line-integration-by-parts-for-integrable-products.md) is about Lebesgue integrals over the whole line
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
