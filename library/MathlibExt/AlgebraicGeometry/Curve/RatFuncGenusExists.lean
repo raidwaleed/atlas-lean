@@ -2192,7 +2192,7 @@ variable (F : Type*) [Field F] [Algebra K F] [Algebra (RatFunc K) F]
 
 section LyingOver
 
-variable [FiniteDimensional (RatFunc K) F] [Algebra.IsSeparable (RatFunc K) F]
+variable [FiniteDimensional (RatFunc K) F]
 
 private theorem nonempty_place_of_ratFunc_tower : Nonempty (Place K F) :=
   (Place.exists_restrict_eq (M := F) (placeInfty K)).nonempty
