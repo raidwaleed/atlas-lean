@@ -26,12 +26,16 @@ open MvPolynomial Jets Finset Residues Filter RealPart PrimitiveLimit
 
 variable {d n : ℕ}
 
-private lemma mesh_anti {q Q : ℕ} (h : q ≤ Q) : ((1 : ℝ) / 2 ^ Q) ≤ ((1 : ℝ) / 2 ^ q) := by
-  exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h)
+/-- The coefficient-length constant `#Mon · d` is positive for `d ≥ 1`. -/
+private lemma card_mul_degree_pos (hd : 1 ≤ d) : (0 : ℝ) < Fintype.card (Mon d n) * d := by
+  have : 0 < Fintype.card (Mon d n) := Fintype.card_pos_iff.mpr ⟨pw 0⟩
+  positivity
 
-private lemma floor_ge_half {x : ℝ} (hx : 2 ≤ x) : x / 2 ≤ (⌊x⌋₊ : ℝ) := by
-  have := Nat.lt_floor_add_one x
-  linarith
+/-- For `0 < m` and `m ≤ x`, the floor of `x / m` is at least half of `x / m`. -/
+private lemma div_two_mul_le_floor {x m : ℝ} (hm : 0 < m) (h : m ≤ x) :
+    x / (2 * m) ≤ (⌊x / m⌋₊ : ℝ) := by
+  rw [mul_comm, ← div_div]
+  exact (Nat.div_two_lt_floor ((one_le_div hm).mpr h)).le
 
 open Classical in
 /-- For `d ≥ 1`, `n ≥ 2`, `A > 0`, `|a| ≤ A` and `castVec d n a ∈ Gs c` for a configuration of level
@@ -54,21 +58,15 @@ private lemma near_lower (hd : 1 ≤ d) (hn : 2 ≤ n) {a : Vec d n} {A : ℝ} (
         (B ^ (n + 1) / (A * B ^ d)) ≤
       near d n (pts n B) (modulus w k) (τ * A * B ^ d) a := by
   set Λ : ℝ := Fintype.card (Mon d n) * d with hΛ
-  have hN : 0 < Fintype.card (Mon d n) := Fintype.card_pos_iff.mpr ⟨pw 0⟩
-  have hΛ0 : 0 < Λ := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    have : (1 : ℝ) ≤ Fintype.card (Mon d n) := by exact_mod_cast hN
-    positivity
+  have hΛ0 : 0 < Λ := card_mul_degree_pos hd
   set h := ((1 : ℝ) / 2 ^ Q) with hh
   have hh0 : 0 < h := mesh_pos Q
-  have hh' : h ≤ ((1 : ℝ) / 2 ^ c.1) := mesh_anti hcQ
+  have hh' : h ≤ ((1 : ℝ) / 2 ^ c.1) := one_div_pow_le_one_div_pow_of_le one_le_two hcQ
   set m : ℕ := ∏ p : PIdx Q₁, modA w k p with hmdef
   set M : ℕ := modulus w k with hMdef
   have hm0 : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero (prod_modA_neZero w k Q₁).out
-  have hM1 : 1 ≤ M := by
-    rw [hMdef]; unfold modulus
-    exact Nat.one_le_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun p hp =>
-      pow_ne_zero _ (Finset.mem_filter.mp hp).2.ne_zero)
+  have hM1 : 1 ≤ M := show 0 < modulus w k from
+    Finset.prod_pos fun p hp => pow_pos (Finset.mem_filter.mp hp).2.pos k
   have hM0 : (0 : ℝ) < M := by exact_mod_cast hM1
   have hB0 : 0 < B := by linarith
   set T := τ * A * B ^ d with hTdef
@@ -82,20 +80,11 @@ private lemma near_lower (hd : 1 ≤ d) (hn : 2 ≤ n) {a : Vec d n} {A : ℝ} (
   have hsl' := (Nat.cast_le (α := ℝ)).mpr hsl
   simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_add] at hsl'
   -- floors
-  have hf1 : B * h / (2 * m) ≤ (⌊B * ((1 : ℝ) / 2 ^ c.1) / m⌋₊ : ℝ) := by
-    have h2 : 2 ≤ B * ((1 : ℝ) / 2 ^ c.1) / m := by
-      rw [le_div_iff₀ hm0]; nlinarith
-    have := floor_ge_half h2
-    calc B * h / (2 * m) ≤ B * ((1 : ℝ) / 2 ^ c.1) / m / 2 := by
-          rw [div_div, mul_comm (m : ℝ) 2]
-          exact div_le_div_of_nonneg_right (by nlinarith) (by positivity)
-      _ ≤ _ := this
-  have hf2 : L / (2 * m) ≤ (⌊L / m⌋₊ : ℝ) := by
-    have h2 : 2 ≤ L / m := by
-      rw [le_div_iff₀ hm0, hL, le_div_iff₀ hΛ0]; nlinarith
-    have := floor_ge_half h2
-    calc L / (2 * m) = L / m / 2 := by ring
-      _ ≤ _ := this
+  have hf1 : B * h / (2 * m) ≤ (⌊B * ((1 : ℝ) / 2 ^ c.1) / m⌋₊ : ℝ) :=
+    (by gcongr : _ ≤ B * ((1 : ℝ) / 2 ^ c.1) / (2 * m)).trans
+      (div_two_mul_le_floor hm0 (by nlinarith))
+  have hf2 : L / (2 * m) ≤ (⌊L / m⌋₊ : ℝ) :=
+    div_two_mul_le_floor hm0 (by rw [hL, le_div_iff₀ hΛ0]; nlinarith)
   -- density of the residue set
   have hden := resSet_density a hw hn (k := k)
   have hGd : P₀ / (2 * M) * (m : ℝ) ^ (n + 1) ≤ (#(resSet a w k Q₁) : ℝ) := by
@@ -151,15 +140,6 @@ private lemma near_lower (hd : 1 ≤ d) (hn : 2 ≤ n) {a : Vec d n} {A : ℝ} (
         field_simp
     _ ≤ _ := hnum
 
-private lemma prod_le_of_subset' {ι : Type*} {s t : Finset ι} (h : s ⊆ t) (f : ι → ℝ)
-    (h0 : ∀ i ∈ t, 0 ≤ f i) (h1 : ∀ i ∈ t, f i ≤ 1) : ∏ i ∈ t, f i ≤ ∏ i ∈ s, f i := by
-  classical
-  rw [← Finset.prod_sdiff h]
-  calc (∏ i ∈ t \ s, f i) * ∏ i ∈ s, f i ≤ 1 * ∏ i ∈ s, f i :=
-        mul_le_mul_of_nonneg_right (Finset.prod_le_one₀ (fun i hi => h0 i (mem_sdiff.mp hi).1)
-          fun i hi => h1 i (mem_sdiff.mp hi).1) (prod_nonneg fun i hi => h0 i (h hi))
-    _ = _ := one_mul _
-
 private lemma prod_ge_half {ι : Type*} (S : Finset ι) (y f : ι → ℝ)
     (hy : ∀ i, 0 ≤ y i) (hs : ∑ i ∈ S, y i ≤ 1 / 2) (hf : ∀ i, 1 - y i ≤ f i) :
     1 / 2 ≤ ∏ i ∈ S, f i := by
@@ -200,38 +180,28 @@ private lemma local_lower {w k : ℕ} (hk : 1 ≤ k) (a : Vec d n) (hsl : SmallL
       have : Fact p.1.Prime := ⟨pidx_prime p⟩
       exact factor_small p.1 he' hk a (hsl.2 p.1 hpw)
         (hnb p.1 (mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), pidx_prime p⟩))
-    have hmapsub : (S₁.filter (fun p => p.1 ≤ w₀)).map
-        ⟨Subtype.val, Subtype.val_injective⟩ ⊆ Ws := by
-      intro q hq
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hq
-      simp only [Function.Embedding.coeFn_mk]
-      exact mem_filter.mpr ⟨Finset.mem_range.mpr (by
-        have := (mem_filter.mp hp).2; omega), pidx_prime p⟩
-    calc cs ≤ ∏ q ∈ (S₁.filter (fun p => p.1 ≤ w₀)).map
-          ⟨Subtype.val, Subtype.val_injective⟩, 1 / (q : ℝ) ^ ((2 * e' - 1) * n) :=
-        prod_le_of_subset' hmapsub _ (fun q _ => by positivity) fun q hq => by
-          have h2 : (1 : ℝ) ≤ (q : ℝ) ^ ((2 * e' - 1) * n) :=
-            one_le_pow₀ (by exact_mod_cast (mem_filter.mp hq).2.one_lt.le)
-          rw [div_le_one (by linarith)]; exact h2
+    have hmapsub : (S₁.filter (fun p => p.1 ≤ w₀)).map (.subtype _) ⊆ Ws := fun q hq => by
+      simp only [hS₁, hWs, Finset.mem_map, mem_filter, Finset.mem_range] at hq ⊢
+      obtain ⟨p, hp, rfl⟩ := hq
+      exact ⟨Nat.lt_succ_of_le hp.2, pidx_prime p⟩
+    calc cs ≤ ∏ q ∈ (S₁.filter (fun p => p.1 ≤ w₀)).map (.subtype _),
+          1 / (q : ℝ) ^ ((2 * e' - 1) * n) :=
+        prod_le_prod_of_subset_of_le_one₀ hmapsub (fun q _ => by positivity) fun q hq _ =>
+          div_le_one_of_le₀ (one_le_pow₀ (by exact_mod_cast (mem_filter.mp hq).2.one_le))
+            (by positivity)
       _ = ∏ p ∈ S₁.filter (fun p => p.1 ≤ w₀), 1 / (p.1 : ℝ) ^ ((2 * e' - 1) * n) :=
         Finset.prod_map _ _ _
       _ ≤ ∏ p ∈ S₁.filter (fun p => p.1 ≤ w₀), fct p :=
         prod_le_prod₀ (fun p _ => by positivity) h1
   have hlarge : 1 / 2 ≤ ∏ p ∈ S₁.filter (fun p => ¬ p.1 ≤ w₀), fct p := by
-    have hmapsub : (S₁.filter (fun p => ¬ p.1 ≤ w₀)).map
-        ⟨Subtype.val, Subtype.val_injective⟩ ⊆ (Finset.Ioc w₀ w).filter Nat.Prime := by
-      intro q hq
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hq
-      simp only [Function.Embedding.coeFn_mk]
-      obtain ⟨hpS, hpw₀⟩ := mem_filter.mp hp
-      have hpw := (mem_filter.mp hpS).2
-      exact mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, hpw⟩, pidx_prime p⟩
-    have hdevS : ∑ p ∈ S₁.filter (fun p => ¬ p.1 ≤ w₀), devp p.1 a ≤ 1 / 2 := by
-      calc _ = ∑ q ∈ (S₁.filter (fun p => ¬ p.1 ≤ w₀)).map
-            ⟨Subtype.val, Subtype.val_injective⟩, devp q a := (Finset.sum_map _ _ _).symm
-        _ ≤ ∑ q ∈ (Finset.Ioc w₀ w).filter Nat.Prime, devp q a :=
-            Finset.sum_le_sum_of_subset_of_nonneg hmapsub fun q _ _ => devp_nonneg q a
-        _ ≤ 1 / 2 := hdev
+    have hmapsub : (S₁.filter (fun p => ¬ p.1 ≤ w₀)).map (.subtype _) ⊆
+        (Finset.Ioc w₀ w).filter Nat.Prime := fun q hq => by
+      simp only [hS₁, Finset.mem_map, mem_filter, Finset.mem_Ioc] at hq ⊢
+      obtain ⟨p, hp, rfl⟩ := hq
+      exact ⟨⟨not_le.mp hp.2, hp.1.2⟩, pidx_prime p⟩
+    have hdevS : ∑ p ∈ S₁.filter (fun p => ¬ p.1 ≤ w₀), devp p.1 a ≤ 1 / 2 :=
+      (Finset.sum_map _ (.subtype _) (devp · a)).symm.trans_le <|
+        (Finset.sum_le_sum_of_subset_of_nonneg hmapsub fun q _ _ => devp_nonneg q a).trans hdev
     apply prod_ge_half _ (fun p : PIdx Q₁ => devp p.1 a) fct (fun p => devp_nonneg p.1 a) hdevS
     intro p
     have : Fact p.1.Prime := ⟨pidx_prime p⟩
@@ -321,7 +291,6 @@ theorem robust_proof (hd : 3 ≤ d) (h₁ : d ≤ n) (hn : 4 ≤ n) (ε : ℝ) (
         near d n (pts n (scale d n A)) (modulus w k) (τ * A * scale d n A ^ d) a <
           c₀ * size d n A).card : ℝ) ≤ ε * A ^ Fintype.card (Mon d n) := by
   set N := Fintype.card (Mon d n) with hNdef
-  have hN : 0 < N := Fintype.card_pos_iff.mpr ⟨pw 0⟩
   have hd1 : 1 ≤ d := by omega
   have hn2 : 2 ≤ n := by omega
   have hn1 : 1 ≤ n := by omega
@@ -344,10 +313,7 @@ theorem robust_proof (hd : 3 ≤ d) (h₁ : d ≤ n) (hn : 4 ≤ n) (ε : ℝ) (
   have hcs : 0 < cs := prod_pos fun p hp => by
     have := (mem_filter.mp hp).2.pos; positivity
   set Λ : ℝ := (N : ℝ) * d with hΛ
-  have hΛ0 : 0 < Λ := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hd1
-    have : (1 : ℝ) ≤ N := by exact_mod_cast hN
-    positivity
+  have hΛ0 : 0 < Λ := card_mul_degree_pos hd1
   set hQm := ((1 : ℝ) / 2 ^ Q) with hQmdef
   have hQm0 : 0 < hQm := mesh_pos Q
   set P₀ := cs / 2 with hP₀def
