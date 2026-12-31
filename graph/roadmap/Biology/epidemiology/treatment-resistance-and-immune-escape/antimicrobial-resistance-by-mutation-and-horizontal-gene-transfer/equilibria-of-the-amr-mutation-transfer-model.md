@@ -8,7 +8,7 @@ $$\dot x = \beta_sx\,[1 - (x+y)] - (\alpha + \gamma)x - (1-h_1)qx - (1-h_2)xy,$$
 
 $$\dot y = \beta_ry\,[1 - (x+y)] + (1-h_1)qx + (1-h_2)xy - \gamma y.$$
 
-Here $\beta_s \ge \beta_r$ are growth rates, so resistance carries no fitness advantage. The other symbols are as follows:
+Here $\beta_s \ge \beta_r$ are growth rates, so resistance carries no fitness advantage. As in the source, the rates $\beta_s$, $\beta_r$, $\alpha$, $\gamma$ and $q$ are positive. The other symbols are as follows:
 
 - $\alpha$ is the antibiotic killing rate of susceptible cells.
 - $\gamma$ is immune clearance.
@@ -22,7 +22,7 @@ $$R_r = \frac{\beta_r}{\gamma}, \quad R_s = \frac{\beta_s}{\alpha + \gamma + q(1
 
 An equilibrium is a point $(x,y)$ at which $\dot x = \dot y = 0$.
 
-**Theorem.** The bacteria-free state $P_0 = (0,0)$ always exists; the resistant-only state $P_1 = \big(0, \frac{R_r-1}{R_r}\big)$ exists iff $R_r > 1$. A coexistence state $P^\ast = (x^\ast,y^\ast)$ requires $R_s > 1$; then $x^\ast = \frac{R_s - 1}{R_s} - \frac{R_s + h_s}{R_s}y^\ast$ and, for $0 < h_1, h_2 < 1$, $y^\ast$ is the unique positive root of $-a_2y^2 + a_1y + a_0 = 0$, namely $y^\ast = \frac{a_1 + \sqrt{a_1^2 + 4a_2a_0}}{2a_2}$ with $a_2 = h_{r2}(R_s + h_s) - h_sR_r$, $a_1 = h_{r2}(R_s - 1) - h_{r1}q(R_s + h_s) + R_r - R_s$ and $a_0 = h_{r1}q(R_s - 1)$; and $P^\ast\in\Omega$ exists if $R_s > 1$, $0 < h_1, h_2 < 1$ and $R_r(h_s + 1) < h_s + R_s$ (with analogous conditions when $h_1 = 1$ or $h_2 = 1$).
+**Theorem.** The bacteria-free state $P_0 = (0,0)$ always exists; the resistant-only state $P_1 = \big(0, \frac{R_r-1}{R_r}\big)$ exists iff $R_r > 1$. A coexistence state $P^\ast = (x^\ast,y^\ast)$ requires $R_s > 1$; then $x^\ast = \frac{R_s - 1}{R_s} - \frac{R_s + h_s}{R_s}y^\ast$ and, for $0 < h_1, h_2 < 1$, $y^\ast$ is the unique positive root of $-a_2y^2 + a_1y + a_0 = 0$, namely $y^\ast = \frac{a_1 + \sqrt{a_1^2 + 4a_2a_0}}{2a_2}$ with $a_2 = h_{r2}(R_s + h_s) - h_sR_r$, $a_1 = h_{r2}(R_s - 1) - h_{r1}q(R_s + h_s) + R_r - R_s$ and $a_0 = h_{r1}q(R_s - 1)$; and $P^\ast\in\Omega$ exists if $R_s > 1$, $0 < h_1, h_2 < 1$ and $R_r(h_s + 1) < h_s + R_s$ (with analogous conditions when $h_1 = 1$). If $h_2 = 1$ and $0 < h_1 < 1$, then $h_s = h_{r2} = a_2 = 0$, so $y^\ast$ solves $a_1y + a_0 = 0$: $y^\ast = -a_0/a_1$, and $P^\ast\in\Omega$ exists if $R_s > 1$ and $R_r < R_s$. The source prints $y^\ast = a_0/a_1$ with the condition $-h_{r1}q(R_s + h_s) + R_r - R_s > 0$; the root of $a_1y + a_0 = 0$ is $-a_0/a_1$, which with $a_0 > 0$ is positive only for $a_1 < 0$, so the sign is corrected here.
 
 ## Sources
 
