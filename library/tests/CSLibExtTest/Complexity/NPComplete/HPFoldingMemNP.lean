@@ -12,39 +12,39 @@ import all CSLibExt.Complexity.NPComplete.HPFoldingMemNP
 /-!
 # Tests for the square-lattice HP verifier
 
-Three sides of a unit square bring the two ends of `HPPH` into contact. The same contact
-cannot count twice, and the loop indices cannot omit a residue to hide a collision.
+Three sides of a unit square bring the two ends of `HPPH` into contact. This contact counts only
+once. A residue without a listed site is placed at the origin, so omitting the last site makes it
+collide with the first residue.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.HPFoldingMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.HPFolding
 
 example : hpFoldingDec 2 ∈ Cslib.Complexity.NP := hpFolding2D_mem_NP
 
 private def square : List (ℕ × ℕ) := [(0, 0), (1, 0), (1, 1), (0, 1)]
 
-private def input (k : ℕ) := bitEncode ([true, false, false, true], k)
+private def input (k : ℕ) : HPFoldingInstance := ([true, false, false, true], k)
 
-private def witness (r : List ℕ) (a b : List (ℕ × ℕ)) := bitEncode (r, a, b)
-
-example : verify (input 1, witness [0, 1, 2, 3] square [(0, 3)]) = true := by
+example : check (input 1, square) = true := by
   decide +kernel
 
-example : verify (input 2, witness [0, 1, 2, 3] square [(0, 3), (0, 3)]) = false := by
+example : check (input 2, square) = false := by
   decide +kernel
 
-example : verify (input 0, witness [0, 1, 3] square []) = false := by
+example : check (input 0, square.take 3) = false := by
   decide +kernel
 
-example : verify (input 0, witness [0, 1, 2, 3] [(0, 0), (1, 0), (0, 0), (0, 1)] []) = false := by
+example : check (input 0, [(0, 0), (1, 0), (0, 0), (0, 1)]) = false := by
   decide +kernel
 
-example : verify (bitEncode (([], 0) : HPFoldingInstance), witness [0] [] []) = true := by
+example : check (input 0, [(0, 0), (1, 1), (1, 2), (0, 2)]) = false := by
   decide +kernel
 
-example : verify ([], witness [0] [] []) = false := by
+example : check (([], 0), []) = true := by
   decide +kernel
+
+example : hpFoldingDec 2 [] = false := rfl
 
 end CSLibExtTest.Complexity.NPComplete.HPFoldingMemNP
