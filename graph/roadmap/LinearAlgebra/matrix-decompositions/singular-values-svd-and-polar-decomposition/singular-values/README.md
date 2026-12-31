@@ -22,6 +22,7 @@ ones. The singular value decomposition writes $T$ in orthonormal bases as a diag
 - [When a singular value vanishes](singular-values-eq-zero-iff-le-finrank-range.md): the rank determines where the zero tail starts
 - [Principal angles of two subspaces of the same dimension](principal-angles-of-two-subspaces.md)
 - [Triangle inequality for the vectors of principal angles](triangle-inequality-for-principal-angles.md)
+- [Singular values of the pair of projections onto two lines](singular-values-of-the-projections-onto-two-lines.md)
 
 ## Background
 
