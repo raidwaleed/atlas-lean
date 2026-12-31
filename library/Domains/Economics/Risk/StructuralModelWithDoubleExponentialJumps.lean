@@ -8,11 +8,27 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Process.HittingTime
+
+/-!
+# A structural credit model with double exponential jumps and endogenous default
+
+The model data and their conditions, the double exponential jump law and the asset process, the
+default time at a barrier, the debt profile with exponentially distributed maturities, the firm,
+debt and equity values, limited liability, endogenous default barriers and optimal capital
+structures, and the bundle of these objects.
+
+## Implementation notes
+
+`structuralModelWithDoubleExponentialJumpsAndEndogenousDefault` realizes the wanted definition
+of that name, with its full name, statement and docstring. Its specification fixes every field of
+the bundle, so the bundle is the one whose fields are those right-hand sides, which meets the
+specification by `rfl`. The hypotheses on the model data belong to the model and stay in the
+signature; the construction uses neither of them.
+-/
 
 @[expose] public section
 
@@ -146,6 +162,9 @@ structure StructuralModel (Ω : Type*) where
   endogenousBarriers : ℝ → ℝ → Set ℝ
   optimalCapitalStructures : ℝ → Set ℝ
 
+-- The construction uses neither `hd` nor `hfinite`: they belong to the model, so they stay in
+-- the signature.
+set_option linter.unusedVariables false in
 /-- **Structural model with double exponential jumps and endogenous default.**
 Under the risk-neutral probability measure `Q`, the admissible data have
 `r > 0`, `δ ≥ 0`, `σ > 0`, `λ ≥ 0`, `ηu > 1`, `ηd > 0`, nonnegative
@@ -188,7 +207,7 @@ https://doi.org/10.1111/j.1467-9965.2009.00375.x;
 H. E. Leland and K. B. Toft, "Optimal capital structure, endogenous bankruptcy,
 and the term structure of credit spreads", The Journal of Finance 51(3) (1996),
 987–1019, https://doi.org/10.1111/j.1540-6261.1996.tb02714.x. -/
-def_wanted structuralModelWithDoubleExponentialJumpsAndEndogenousDefault
+noncomputable def structuralModelWithDoubleExponentialJumpsAndEndogenousDefault
     (Ω : Type*) [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
     (d : ModelData Ω) (hd : IsModelData Ω Q d) (hfinite : HasFiniteValues Ω Q d) :
     {model : StructuralModel Ω //
@@ -202,6 +221,18 @@ def_wanted structuralModelWithDoubleExponentialJumpsAndEndogenousDefault
       model.equityValue = equityValue Ω Q d ∧
       model.limitedLiability = limitedLiability Ω Q d ∧
       model.endogenousBarriers = endogenousBarriers Ω Q d ∧
-      model.optimalCapitalStructures = optimalCapitalStructures Ω Q d}
+      model.optimalCapitalStructures = optimalCapitalStructures Ω Q d} :=
+  ⟨{ asset := asset Ω Q d
+     maturityLaw := expMeasure d.m
+     remainingPrincipal := remainingPrincipal Ω d
+     issuanceRate := issuanceRate Ω d
+     defaultTime := defaultTime Ω Q d
+     firmValue := firmValue Ω Q d
+     debtValue := debtValue Ω Q d
+     equityValue := equityValue Ω Q d
+     limitedLiability := limitedLiability Ω Q d
+     endogenousBarriers := endogenousBarriers Ω Q d
+     optimalCapitalStructures := optimalCapitalStructures Ω Q d },
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end WantedExt.Economics.StructuralModelWithDoubleExponentialJumpsWanted
