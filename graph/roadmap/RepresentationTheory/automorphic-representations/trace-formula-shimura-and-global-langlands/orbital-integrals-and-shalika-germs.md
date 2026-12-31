@@ -2,7 +2,7 @@
 
 For a regular semisimple element $\gamma$ of a reductive group $G(F)$ over a local field $F$ and $f \in C_c^\infty(G(F))$, the orbital integral $O_\gamma(f)$ integrates $f$ over the conjugacy class of $\gamma$; summing over stable conjugacy gives $SO_\gamma(f)$, and near unipotent elements $O_\gamma(f)$ admits Shalika's germ expansion.
 
-Let $F$ be a local field of characteristic $0$ (non-archimedean or archimedean) and let $\mathbf{G}$ be a connected reductive algebraic group over $F$ with $G = \mathbf{G}(F)$. An element $\gamma \in G$ is **regular semisimple** if the identity component $G_\gamma = \mathbf{G}_\gamma(F)$ of its centralizer is a maximal torus of $\mathbf{G}$; then $G_\gamma$ is unimodular and the conjugacy orbit $G_\gamma \backslash G$ is closed in $G$. Fix compatible Haar measures $dg$ on $G$ and $dt$ on $G_\gamma$, inducing an invariant quotient measure $dg/dt$ on $G_\gamma \backslash G$.
+Let $F$ be a local field of characteristic $0$ (non-archimedean or archimedean) and let $\mathbf{G}$ be a connected reductive algebraic group over $F$ with $G = \mathbf{G}(F)$. For $\gamma \in G$, write $\mathbf{G}_\gamma$ for its algebraic centralizer and $G_\gamma = \mathbf{G}_\gamma(F)$. Throughout, assume that the semisimple elements under consideration have connected algebraic centralizer. Such an element $\gamma$ is **regular semisimple** if $\mathbf{G}_\gamma$ is a maximal torus of $\mathbf{G}$; then $G_\gamma$ is unimodular and the conjugacy orbit $G_\gamma \backslash G$ is closed in $G$. Fix compatible Haar measures $dg$ on $G$ and $dt$ on $G_\gamma$, inducing an invariant quotient measure $dg/dt$ on $G_\gamma \backslash G$.
 
 **Definition (Orbital, stable orbital, and $\kappa$-orbital integrals).**
 
@@ -19,7 +19,7 @@ Let $F$ be a local field of characteristic $0$ (non-archimedean or archimedean) 
 
     $$O_t(f) = \sum_{u \in \mathcal{U}} \Gamma_u(t)\,O_u(f) \qquad \text{for all } t \in V_f \cap T^{\mathrm{reg}}.$$
 
-Boundary condition: every semisimple conjugacy orbit $G_\gamma \backslash G$ is closed in $G$, and regularity of $\gamma$ ensures that $G_\gamma^0$ is a maximal torus; non-semisimple (unipotent) orbits are generally not closed and require Rao's theorem to prove convergence of $O_u(f)$.
+Boundary condition: every semisimple conjugacy orbit $G_\gamma \backslash G$ is closed in $G$, and regularity of $\gamma$ ensures that $\mathbf{G}_\gamma$ is a maximal torus; non-semisimple (unipotent) orbits are generally not closed and require Rao's theorem to prove convergence of $O_u(f)$.
 
 ## Depends on
 
