@@ -183,15 +183,9 @@ private lemma fl_two_pow_add_one {p : ℕ} (hp : 2 ≤ p) : fl p ((2 : ℝ) ^ p 
   have hfloor : ⌊((2 ^ (p - 1) : ℤ) : ℝ) + 1 / 2⌋ = 2 ^ (p - 1) := by
     rw [Int.floor_intCast_add, Int.floor_eq_zero_iff.2 ⟨by norm_num, by norm_num⟩, add_zero]
   have heven : Even ((2 : ℤ) ^ (p - 1)) := (even_two.pow_of_ne_zero (by omega))
-  unfold fl
-  rw [hulp, hN]
-  unfold rne
-  rw [hfloor]
-  have h1 : ¬ (((2 ^ (p - 1) : ℤ) : ℝ) + 1 / 2 - ((2 ^ (p - 1) : ℤ) : ℝ) < 1 / 2) := by
-    norm_num
-  have h2 : ¬ (1 / 2 < ((2 ^ (p - 1) : ℤ) : ℝ) + 1 / 2 - ((2 ^ (p - 1) : ℤ) : ℝ)) := by
-    norm_num
-  simp only [h1, h2, heven, ↓reduceIte]
+  unfold fl rne
+  rw [hulp, hN, hfloor]
+  simp only [add_sub_cancel_left, lt_self_iff_false, heven, ↓reduceIte]
   push_cast
   rw [zpow_one, ← pow_succ, Nat.sub_add_cancel (by omega)]
 
@@ -235,34 +229,17 @@ theorem fl_add_eq_self {p : ℕ} {x y : ℝ} {k : ℤ} (hx : IsFloat p x)
   set e : ℤ := k - ((p : ℤ) - 1) with he
   have h2e : (0 : ℝ) < 2 ^ e := by positivity
   have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hxk
-  -- `x` is an integer multiple `M 2^e` of the last place, with `M < 2^p`
-  obtain ⟨m, e', hm, rfl⟩ := hx
-  have hm0 : 0 < m := by
-    by_contra hc
-    have : (m : ℝ) ≤ 0 := by exact_mod_cast not_lt.1 hc
-    have : (m : ℝ) * 2 ^ e' ≤ 0 := mul_nonpos_of_nonpos_of_nonneg this (by positivity)
-    linarith
-  have hmp : (m : ℝ) < 2 ^ p := by
-    have : |m| < 2 ^ p := hm
-    rw [abs_of_pos hm0] at this
-    exact_mod_cast this
-  have hee' : e ≤ e' := by
-    by_contra hc
-    have hc' : e' ≤ k - p := by omega
-    have : (m : ℝ) * 2 ^ e' < 2 ^ k := by
-      calc (m : ℝ) * 2 ^ e' < 2 ^ (p : ℤ) * 2 ^ e' := by
-            rw [zpow_natCast]; exact mul_lt_mul_of_pos_right hmp (by positivity)
-        _ ≤ 2 ^ (p : ℤ) * 2 ^ (k - p) := by
-            gcongr; norm_num
-        _ = 2 ^ k := by rw [← zpow_add₀ two_ne_zero]; congr 1; ring
-    linarith
-  set M : ℤ := m * 2 ^ (e' - e).toNat with hM
-  have hxM : (m : ℝ) * 2 ^ e' = M * 2 ^ e := by
-    rw [hM]
-    push_cast
-    rw [mul_assoc, ← zpow_natCast, ← zpow_add₀ two_ne_zero, Int.toNat_of_nonneg (by omega)]
-    congr 2
-    ring
+  -- a positive float has at least one significand bit
+  have hp : 1 ≤ p := by
+    by_contra! h
+    obtain ⟨m, e', hm, rfl⟩ := hx
+    rw [show p = 0 by omega, pow_zero, abs_lt] at hm
+    simp [show m = 0 by omega] at hx0
+  -- `x` rounds to itself, so it is an integer multiple `M 2^e` of its last place
+  obtain ⟨M, hxM⟩ : ∃ M : ℤ, x = M * 2 ^ e := by
+    have h := (fl_eq_self hp hx).symm
+    rw [fl, ulpExp_eq (k := k) (by rwa [abs_of_pos hx0]) (by rwa [abs_of_pos hx0])] at h
+    exact ⟨_, h⟩
   have hMp : (M : ℝ) < 2 ^ p := by
     have h : (M : ℝ) * 2 ^ e < 2 ^ (p : ℤ) * 2 ^ e := by
       rw [← hxM, ← zpow_add₀ two_ne_zero, show (p : ℤ) + e = k + 1 by omega]
@@ -270,24 +247,17 @@ theorem fl_add_eq_self {p : ℕ} {x y : ℝ} {k : ℤ} (hx : IsFloat p x)
     rw [zpow_natCast] at h
     exact lt_of_mul_lt_mul_right h h2e.le
   have hMp' : (M : ℝ) + 1 ≤ 2 ^ p := by
-    have : M + 1 ≤ 2 ^ p := by
-      have : M < 2 ^ p := by exact_mod_cast hMp
-      omega
-    exact_mod_cast this
+    have : M < 2 ^ p := by exact_mod_cast hMp
+    exact_mod_cast (show M + 1 ≤ 2 ^ p from this)
   -- `y` is less than half the last place
   have hyhalf : y / 2 ^ e < 1 / 2 := by
-    rw [div_lt_iff₀ h2e]
-    have : (2 : ℝ) ^ (k - p) = 1 / 2 * 2 ^ e := by
-      rw [he, show k - ((p : ℤ) - 1) = (k - p) + 1 by ring, zpow_add_one₀ two_ne_zero]
-      ring
+    rw [div_lt_iff₀ h2e, show e = (k - p) + 1 by omega, zpow_add_one₀ two_ne_zero]
     linarith
   -- the sum stays in the binade of `x`
   have hsum : M * 2 ^ e + y < 2 ^ (k + 1) := by
     have h1 : (2 : ℝ) ^ (k + 1) = 2 ^ (p : ℤ) * 2 ^ e := by
       rw [← zpow_add₀ two_ne_zero]; congr 1; omega
-    have h2 : y < 2 ^ e := by
-      have : y / 2 ^ e < 1 := by linarith
-      rwa [div_lt_one h2e] at this
+    have h2 : y < 2 ^ e := (div_lt_one h2e).mp (by linarith)
     rw [h1, zpow_natCast]
     nlinarith
   have hulp : ulpExp p ((M : ℝ) * 2 ^ e + y) = e := by
@@ -311,29 +281,17 @@ International Conference on Machine Learning (ICML), PMLR 37 (2015). Derived her
 for the two multiples of the last place. -/
 theorem integral_sr (p : ℕ) (x : ℝ) : ∫ u in (0 : ℝ)..1, sr p x u = x := by
   set e := ulpExp p x
-  set l : ℝ := ⌊x / 2 ^ e⌋ * 2 ^ e with hl
-  set h : ℝ := (⌊x / 2 ^ e⌋ + 1) * 2 ^ e with hh
+  set l : ℝ := ⌊x / 2 ^ e⌋ * 2 ^ e
+  set h : ℝ := (⌊x / 2 ^ e⌋ + 1) * 2 ^ e
   have h2e : (0 : ℝ) < 2 ^ e := by positivity
-  have hlx : l ≤ x := by
-    have := Int.floor_le (x / 2 ^ e)
-    rw [hl]
-    calc (⌊x / 2 ^ e⌋ : ℝ) * 2 ^ e ≤ x / 2 ^ e * 2 ^ e := by gcongr
-      _ = x := div_mul_cancel₀ x h2e.ne'
-  have hxh : x < h := by
-    have := Int.lt_floor_add_one (x / 2 ^ e)
-    rw [hh]
-    calc x = x / 2 ^ e * 2 ^ e := (div_mul_cancel₀ x h2e.ne').symm
-      _ < _ := by gcongr
+  have hlx : l ≤ x := (le_div_iff₀ h2e).mp (Int.floor_le _)
+  have hxh : x < h := (div_lt_iff₀ h2e).mp (Int.lt_floor_add_one _)
   rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]
   rcases hlx.eq_or_lt with hlx' | hlx'
   · -- `x` is a multiple of its last place: the proportional probability is `0`
     have hprob : (probabilityUp x l h : ℝ) = 0 := by
-      have h1 := sr_prob p x
-      change (probabilityUp x l h : ℝ) = x / 2 ^ e - ⌊x / 2 ^ e⌋ at h1
-      have h2 : x / 2 ^ e = ⌊x / 2 ^ e⌋ := by
-        rw [div_eq_iff h2e.ne', ← hl]
-        exact hlx'.symm
-      rw [h1, h2, Int.floor_intCast, sub_self]
+      have h2 : x / 2 ^ e = ⌊x / 2 ^ e⌋ := (div_eq_iff h2e.ne').mpr hlx'.symm
+      exact (sr_prob p x).trans (sub_eq_zero.mpr h2)
     have hcongr : ∀ u ∈ Icc (0 : ℝ) 1, sr p x u = x := fun u hu => by
       change StochasticRounding.round x l h u = x
       simp only [StochasticRounding.round, hprob, not_lt.2 hu.1, ite_false]
@@ -345,11 +303,9 @@ theorem integral_sr (p : ℕ) (x : ℝ) : ∫ u in (0 : ℝ)..1, sr p x u = x :=
       refine ⟨⟨⟨Or.inl rfl, hlx⟩, ?_⟩, ⟨⟨Or.inr rfl, hxh.le⟩, ?_⟩⟩
       · rintro y ⟨hy | hy, hyx⟩
         · exact hy.le
-        · rw [hy] at hyx
-          exact absurd hyx (not_le.2 hxh)
+        · exact (hxh.not_ge (hy ▸ hyx)).elim
       · rintro y ⟨hy | hy, hxy⟩
-        · rw [hy] at hxy
-          exact absurd hxy (not_le.2 hlx')
+        · exact (hlx'.not_ge (hy ▸ hxy)).elim
         · exact hy.ge
     obtain ⟨-, -, hmap, -, -, -, hmean⟩ := stochastic_rounding_specification.1 {l, h} x l h hpair
     have hmeas : Measurable (StochasticRounding.round x l h) :=
