@@ -46,6 +46,7 @@ that does not change either quantity.
 
 - [Invariant vectors of a stochastic matrix with a unique stationary distribution](eq-smul-of-vec-mul-eq-self.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](exists-sub-mul-vec-eq.md)
+- [Solutions of the Poisson equation of an irreducible chain differ by constants](poisson-solutions-of-an-irreducible-chain-differ-by-constants.md)
 - [Derivative of a unique stationary distribution](has-deriv-at-dot-product-stationary.md)
 
 ## Poisson equations and second-order expansions of absorption probabilities

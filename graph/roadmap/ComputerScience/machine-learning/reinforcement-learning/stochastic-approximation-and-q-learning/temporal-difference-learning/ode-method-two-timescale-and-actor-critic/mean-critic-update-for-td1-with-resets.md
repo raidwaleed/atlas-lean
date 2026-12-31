@@ -28,7 +28,7 @@ In the last example the mean update $r\mapsto r+\gamma\,\mathbb E[d_k(r)Z_k]$ mo
 
 ## Proof depends on
 
-- [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md), assertion 2
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
 - [Optional stopping for martingales at a bounded stopping time](../../../../../../Probability/martingales/optional-stopping-theorem/expected-stopped-value-eq-zero.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md)

@@ -40,6 +40,7 @@ The policy-gradient theorem gives $\nabla \bar\alpha(\theta) = \sum_{x, u} \eta_
 ## Proof depends on
 
 - [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md)
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
 - [Mean critic update and bias of TD($\lambda$) for average costs](mean-critic-update-for-average-cost-td-lambda.md)
 - [Mean critic update of TD(1) with resets for average costs](mean-critic-update-for-td1-with-resets.md)
 

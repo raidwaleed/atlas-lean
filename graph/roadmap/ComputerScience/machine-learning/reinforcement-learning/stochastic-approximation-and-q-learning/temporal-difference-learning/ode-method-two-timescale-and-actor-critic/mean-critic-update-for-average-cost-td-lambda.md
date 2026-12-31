@@ -28,7 +28,7 @@ So the critic with the parameter $r_\lambda$ gives the gradient of the average c
 
 ## Proof depends on
 
-- [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md), assertion 2
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
 - [A transition matrix is nonexpansive in the stationary norm](../linear-function-approximation-and-gradient-td/stationary-norm-nonexpansiveness.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md)
 
