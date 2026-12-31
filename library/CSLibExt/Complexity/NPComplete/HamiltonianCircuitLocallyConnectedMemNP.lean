@@ -9,231 +9,201 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnectedDefs
-import Cslib.Foundations.Data.Polynomial.Monotone
-import CSLibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPointsMemNP
-import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesLocallyConnectedMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP
 
-The certificate records the index of a closing edge, a Hamiltonian path between its endpoints,
-and a certificate for partition into at most `n` cliques on the same locally connected graph.
+The verifier checks a closing edge index and a Hamiltonian path between its endpoints.
+The lift of the vertex list to `Fin n` follows `HamiltonianCycleUndirectedMemNP`.
+In each open neighbourhood it looks for a root such that every other vertex has an adjacent
+vertex of smaller rank in that neighbourhood. For a well-formed, locally connected graph with
+at least three vertices and a Hamiltonian cycle, distances to these roots give an accepted
+certificate of polynomial encoded length together with the path and edge index.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding SimpleGraph
 open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedInstance
   HamiltonianCycleUndirectedFeasible)
-open HamiltonianPathBetweenTwoPoints (HamiltonianPathBetweenTwoPointsInstance
-  HamiltonianPathBetweenTwoPointsFeasible hamiltonianPathBetweenTwoPointsDec)
-open PartitionIntoCliques (PartitionIntoCliquesInstance)
-open PartitionIntoCliquesLocallyConnected (partitionIntoCliquesLocallyConnectedDec)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polySize polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
-private abbrev Edges := List (ℕ × ℕ)
+private abbrev Inst := HamiltonianCycleUndirectedInstance
+private abbrev Table := List (List ℕ)
+private abbrev Cert := ℕ × List ℕ × Table
 
-private def pathInput (x j : Bits) : Bits :=
-  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ frameAt j (afterFrame x))
+private def edge (i : Inst) (a b : ℕ) : Bool :=
+  decide (a ≠ b ∧ ((a, b) ∈ i.2 ∨ (b, a) ∈ i.2))
 
--- The last field in the locally connected clique problem is the bound on the number of cliques.
-private def cliqueInput (x : Bits) : Bits :=
-  MaximumLeafSpanningTree.gcInst (firstFrame x) (afterFrame x)
+private theorem edge_iff (i : Inst) (a b : Fin i.1) :
+    edge i a b = true ↔ (Graph i).Adj a b := by
+  simp [edge, Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, Fin.ext_iff]
 
-private def boundedCheck (bound : ℕ → ℕ) (V : Bits × Bits → Bool) (x w : Bits) : Bool :=
-  decide (w.length ≤ bound x.length) && V (x, w)
+private def localCheck (i : Inst) (c : List ℕ) (d : Table) : Bool :=
+  c.all fun v => c.any fun r => edge i v r && c.all fun u =>
+    !edge i v u || (decide (u = r) || c.any fun a => edge i v a && edge i u a &&
+      decide ((d.getD v []).getD a 0 < (d.getD v []).getD u 0))
 
-private def verify (p q : ℕ → ℕ) (P Q : Bits × Bits → Bool) (s : Bits × Bits) : Bool :=
-  let (x, w) := s
-  let j := firstFrame w
-  (bitDecode (α := HamiltonianCycleUndirectedInstance) x).isSome &&
-    decide (decodeNat (encodeNat 2) < decodeNat (firstFrame x)) && frameLt j (afterFrame x) &&
-    boundedCheck p P (pathInput x j) (firstFrame (afterFrame w)) &&
-    boundedCheck q Q (cliqueInput x) (afterFrame (afterFrame w))
+private def check (i : Inst) (w : Cert) : Bool :=
+  let c := w.2.1
+  letI : Decidable (HamiltonianCycleUndirected.WellFormed i) := by
+    unfold HamiltonianCycleUndirected.WellFormed; infer_instance
+  decide (HamiltonianCycleUndirected.WellFormed i ∧ 3 ≤ i.1 ∧ c.length = i.1 ∧ c.Nodup ∧
+    (∀ v ∈ c, v < i.1) ∧ c.IsChain (fun a b => edge i a b = true) ∧
+    ((c.headD 0, c.reverse.headD 0), w.1) ∈ i.2.zipIdx) && localCheck i c w.2.2
 
-private theorem polyBoundedCheck {F G : Bits → Bits} {V : Bits × Bits → Bool}
-    (p : Polynomial ℕ) (hF : IsPolyTime F) (hG : IsPolyTime G) (hV : IsPolyTime V) :
-    IsPolyTime fun s => boundedCheck p.eval V (F s) (G s) := by
-  have h := (polyPair (hF.comp (polySize p)) hG).comp polyLengthLe
-  have h' : IsPolyTime fun s => decide ((G s).length ≤ p.eval (F s).length) := by
-    simpa only [Function.comp_def, List.length_replicate] using h
-  exact combine Bool.and h' ((polyPair hF hG).comp hV)
+attribute [local fun_prop] PolyRaw.le PolyRaw.zip PolyRaw.reverse
 
-private theorem polyVerify {p q : Polynomial ℕ} {P Q : Bits × Bits → Bool}
-    (hP : IsPolyTime P) (hQ : IsPolyTime Q) : IsPolyTime (verify p.eval q.eval P Q) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have n := x.comp polyFirstFrame
-  have es := x.comp polyAfterFrame
-  have j := w.comp polyFirstFrame
-  have rest := w.comp polyAfterFrame
-  have hd : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hp := polyBoundedCheck p (polyPack n (polyPack es (polyFrameAt j es)))
-    (rest.comp polyFirstFrame) hP
-  have hc := polyAppend (polyAppend (n.comp polyDelimit) (es.comp polyDelimit)) n
-  have hq := polyBoundedCheck q hc (rest.comp polyAfterFrame) hQ
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (hd _ x)
-    (polyNatLt (polyConst (encodeNat 2)) n)) (polyFrameLt j es)) hp
-  refine polyFromRaw (combine Bool.and h hq) fun ⟨a, b⟩ => ?_
-  have hab : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [hab, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify, pathInput, cliqueInput, MaximumLeafSpanningTree.gcInst]
+private theorem polyCheck : PolyRaw (fun z : Inst × Cert => check z.1 z.2) := by
+  have chain (i : Inst) (l : List ℕ) : decide (l.IsChain (fun a b => edge i a b = true)) =
+      (l.zip (l.drop 1)).all (fun p => edge i p.1 p.2) := by
+    induction l using List.twoStepInduction with
+    | nil | singleton => simp
+    | cons_cons x y l _ ih => simp [List.isChain_cons_cons, Bool.decide_and, ih]
+  unfold check HamiltonianCycleUndirected.WellFormed localCheck
+  simp only [Bool.decide_and, List.decide_forall_mem, ← List.dedup_eq_self, chain]
+  simp only [edge, Bool.decide_and, Bool.decide_or, ne_eq, decide_not]
+  fun_prop
 
-private theorem decodePack {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {u v : Bits} {a : α} {b : β} (hu : bitDecode u = some a) (hv : bitDecode v = some b) :
-    bitDecode (delimit u ++ v) = some (a, b) := by
-  simp only [bitDecode_prod_eq, undelimit_delimit, Option.bind_some, hu, hv, Option.map_some]
+private theorem localCheck_iff {i : Inst} {l : List (Fin i.1)} (hl : ∀ v, v ∈ l) (d : Table) :
+    localCheck i (l.map Fin.val) d = true ↔ ∀ v, ∃ r, (Graph i).Adj v r ∧
+      ∀ u, (Graph i).Adj v u → u = r ∨ ∃ a, (Graph i).Adj v a ∧ (Graph i).Adj u a ∧
+        (d.getD v.val []).getD a.val 0 < (d.getD v.val []).getD u.val 0 := by
+  simp only [localCheck, List.all_map, List.any_map, Function.comp_def, List.all_eq_true,
+    List.any_eq_true, hl, true_and, true_implies, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', ← Bool.not_eq_true, edge_iff, decide_eq_true_eq, Fin.val_inj,
+    and_assoc, ← imp_iff_not_or]
 
-private theorem pathInput_decode {x j : Bits} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some (n, es)) (hj : decodeNat j < es.length) :
-    bitDecode (α := HamiltonianPathBetweenTwoPointsInstance) (pathInput x j) =
-      some (n, es, es[decodeNat j]'hj) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  exact decodePack hn (decodePack he (frameAt_decode he hj))
+private theorem sound (i : Inst) (w : Cert) (h : check i w = true) :
+    WellFormed i ∧ HamiltonianCycleUndirectedFeasible i := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.mem_zipIdx_iff_getElem?] at h
+  obtain ⟨⟨hw, hn, hlen, hnd, hlt, hchain, he⟩, hd⟩ := h
+  let l : List (Fin i.1) := w.2.1.pmap (fun a ha => ⟨a, ha⟩) hlt
+  have hm : l.map Fin.val = w.2.1 := by simp [l, List.map_pmap]
+  have hl : l.length = i.1 := by simp [l, hlen]
+  have hne : l ≠ [] := List.ne_nil_of_length_pos (by omega)
+  rw [← hm] at hnd hchain he hd
+  simp only [List.isChain_map, edge_iff] at hchain
+  let p := Walk.ofSupport l hne hchain
+  have hp : p.IsHamiltonian := by
+    rw [Walk.isHamiltonian_iff_isPath_and_length_eq, Walk.isPath_def]
+    simpa only [p, Walk.support_ofSupport, Walk.length_ofSupport, hl, Fintype.card_fin,
+      and_true] using (List.nodup_map_iff Fin.val_injective).mp hnd
+  refine ⟨⟨hw, fun v => ?_⟩, hn, hp.isHamiltonian_of_adj ?_ ?_⟩
+  · have hall : ∀ u, u ∈ l := by simpa only [p, Walk.support_ofSupport] using hp.mem_support
+    obtain ⟨r, hr, step⟩ := (localCheck_iff hall _).mp hd v
+    refine (connected_iff_exists_forall_reachable _).mpr ⟨⟨r, hr⟩, fun u => ?_⟩
+    induction u using (measure (fun u : (Graph i).neighborSet v =>
+      (w.2.2.getD v.val []).getD u.val.val 0)).wf.induction with
+    | h u ih =>
+      rcases step u u.property with e | ⟨a, ha, hua, hlt⟩
+      · exact (Subtype.ext e : u = ⟨r, hr⟩) ▸ Reachable.refl _
+      · exact (ih ⟨a, ha⟩ hlt).trans (induce_adj.mpr hua.symm).reachable
+  · simp only [List.headD_eq_head?_getD, List.head?_reverse, List.head?_map, List.getLast?_map,
+      List.head?_eq_some_head hne, List.getLast?_eq_some_getLast hne, Option.map_some,
+      Option.getD_some] at he
+    have hm := List.mem_of_getElem? he
+    exact ⟨fun e => (hw.2.2 _ hm).2.2.1 (congrArg Fin.val e), Or.inl hm⟩
+  · rw [hp.length_eq, Fintype.card_fin]; omega
 
-private theorem cliqueInput_decode {x : Bits} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some (n, es)) :
-    bitDecode (α := PartitionIntoCliquesInstance) (cliqueInput x) = some (n, es, n) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  rw [cliqueInput, MaximumLeafSpanningTree.gcInst, List.append_assoc]
-  exact decodePack hn (decodePack he hn)
+private theorem ranks (i : Inst) (hw : WellFormed i) :
+    ∃ d : Table, (∀ l : List (Fin i.1), (∀ u, u ∈ l) → localCheck i (l.map Fin.val) d = true) ∧
+      d.length = i.1 ∧ ∀ row ∈ d, row.length = i.1 ∧ ∀ x ∈ row, x ≤ i.1 := by
+  classical
+  let r (v : Fin i.1) := (hw.2 v).nonempty.some
+  let G (v : Fin i.1) := (Graph i).induce ((Graph i).neighborSet v)
+  let D (v u : Fin i.1) := if h : u ∈ (Graph i).neighborSet v then
+      (G v).dist ⟨u, h⟩ (r v) else 0
+  let d := List.ofFn fun v => List.ofFn (D v)
+  refine ⟨d, fun l hl => (localCheck_iff hl d).mpr fun v => ⟨r v, (r v).property, ?_⟩,
+    List.length_ofFn, ?_⟩
+  · intro u hu
+    refine or_iff_not_imp_left.mpr fun e => ?_
+    obtain ⟨p, hp⟩ := (hw.2 v).exists_walk_length_eq_dist ⟨u, hu⟩ (r v)
+    have hn : ¬p.Nil := fun h => e (congrArg Subtype.val h.eq)
+    refine ⟨p.snd, p.snd.property, p.adj_snd hn, ?_⟩
+    change u ∈ (Graph i).neighborSet v at hu
+    simp only [d, List.getD_eq_getElem?_getD, List.getElem?_ofFn, dite_eq_left (Fin.isLt _),
+      Option.getD_some, Fin.eta, D, dite_eq_left p.snd.property, dite_eq_left hu]
+    exact (dist_le p.tail).trans_lt (Nat.lt_of_succ_le ((p.length_tail_add_one hn).trans hp).le)
+  · intro row hr
+    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hr
+    refine ⟨List.length_ofFn, fun x hx => ?_⟩
+    obtain ⟨u, rfl⟩ := List.mem_ofFn.mp hx
+    unfold D
+    split
+    · obtain ⟨p, h, e⟩ := (hw.2 v).exists_path_of_dist ⟨u, by assumption⟩ (r v)
+      rw [← e]
+      exact h.length_lt.le.trans ((Fintype.card_subtype_le _).trans_eq (Fintype.card_fin _))
+    · exact Nat.zero_le _
 
-private theorem cliqueInput_accepts {x : Bits} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some (n, es)) :
-    partitionIntoCliquesLocallyConnectedDec (cliqueInput x) = true ↔ WellFormed (n, es) := by
-  simp only [partitionIntoCliquesLocallyConnectedDec, cliqueInput_decode hx, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨⟨he, hn, -⟩, hl⟩, -⟩
-    exact ⟨⟨hn, he⟩, hl⟩
-  · rintro ⟨⟨hn, he⟩, hl⟩
-    refine ⟨⟨⟨he, hn, le_rfl⟩, hl⟩, n, le_rfl, id, ?_⟩
-    intro j a ha b hb hab
-    exact (hab (ha.trans hb.symm)).elim
-
-private theorem pathInput_accepts {x j : Bits} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some (n, es)) (hj : decodeNat j < es.length) :
-    hamiltonianPathBetweenTwoPointsDec (pathInput x j) = true ↔
-      HamiltonianPathBetweenTwoPoints.WellFormed (n, es, es[decodeNat j]'hj) ∧
-        HamiltonianPathBetweenTwoPointsFeasible (n, es, es[decodeNat j]'hj) := by
-  simp only [hamiltonianPathBetweenTwoPointsDec, pathInput_decode hx hj, decide_eq_true_eq]
-
-private theorem hasClosingPath {n : ℕ} {es : Edges}
-    (hf : HamiltonianCycleUndirectedFeasible (n, es)) :
-    ∃ j, ∃ hj : j < es.length, HamiltonianPathBetweenTwoPointsFeasible (n, es, es[j]'hj) := by
-  have hn : 3 ≤ n := hf.1
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  obtain ⟨u, v, p, ha, hp, -⟩ := SimpleGraph.isHamiltonian_iff_exists_adj_and_isHamiltonian.mp hf.2
-  change u ≠ v ∧ ((u.val, v.val) ∈ es ∨ (v.val, u.val) ∈ es) at ha
-  rcases ha.2 with he | he
-  · obtain ⟨j, hj, h⟩ := List.getElem_of_mem he
-    exact ⟨j, hj, h ▸ ⟨u.isLt, v.isLt, p, hp⟩⟩
-  · obtain ⟨j, hj, h⟩ := List.getElem_of_mem he
-    exact ⟨j, hj, h ▸ ⟨v.isLt, u.isLt, p.reverse, hp.reverse⟩⟩
-
-private theorem closesCircuit {n : ℕ} {es : Edges} {a b : ℕ} (hn : 3 ≤ n)
-    (he : (a, b) ∈ es) (hne : a ≠ b)
-    (hp : HamiltonianPathBetweenTwoPointsFeasible (n, es, a, b)) :
-    HamiltonianCycleUndirectedFeasible (n, es) := by
-  obtain ⟨ha, hb, p, h⟩ := hp
-  have adj : (Graph (n, es)).Adj (⟨a, ha⟩ : Fin n) ⟨b, hb⟩ :=
-    ⟨fun e => hne (congrArg Fin.val e), Or.inl he⟩
-  refine ⟨hn, h.isHamiltonian_of_adj adj ?_⟩
-  have hl := h.length_eq
-  rw [Fintype.card_fin] at hl
-  omega
-
-private theorem pathInput_length {x j : Bits} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some (n, es)) (hj : decodeNat j < es.length) :
-    (pathInput x j).length ≤ 3 * x.length + 2 := by
-  obtain ⟨_, he⟩ := decode_pair_fields hx
-  change (undelimitBlocks (afterFrame x)).bind (List.mapM bitDecode) = some es at he
-  obtain ⟨bs, hb, hmap⟩ := Option.bind_eq_some_iff.mp he
-  have hj' : decodeNat j < bs.length := by
-    rw [← length_eq_of_mapM_eq_some bitDecode hmap]
-    exact hj
-  have hsub : List.Sublist [delimit (bs[decodeNat j]'hj')] (bs.map delimit) :=
-    List.singleton_sublist.mpr (List.mem_map.mpr ⟨_, List.getElem_mem hj', rfl⟩)
-  have ht := hsub.flatten.length_le
-  rw [← blocks_decode_sound hb] at ht
-  simp only [List.flatten_singleton, length_delimit] at ht
-  have h := length_frames x
-  simp only [pathInput, frameAt, hb, List.getD_eq_getElem _ _ hj', List.length_append,
-    length_delimit]
-  omega
-
-private theorem cliqueInput_length (x : Bits) : (cliqueInput x).length ≤ 3 * x.length + 2 := by
-  have h := length_frames x
-  simp only [cliqueInput, MaximumLeafSpanningTree.gcInst, List.length_append, length_delimit]
-  omega
-
+open Polynomial in
 /-- **HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitLocallyConnected_mem_NP :
     hamiltonianCircuitLocallyConnectedDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, P, hp, hP⟩ := HamiltonianPathBetweenTwoPoints.hamiltonianPathBetweenTwoPoints_mem_NP
-  obtain ⟨q, Q, hq, hQ⟩ :=
-    PartitionIntoCliquesLocallyConnected.partitionIntoCliquesLocallyConnected_mem_NP
-  let L : Polynomial ℕ := Polynomial.C 3 * Polynomial.X + Polynomial.C 2
-  refine ⟨Polynomial.C 2 * Polynomial.X + Polynomial.C 2 + Polynomial.C 2 * p.comp L + q.comp L,
-    verify p.eval q.eval P Q, polyVerify hp hq, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [hamiltonianCircuitLocallyConnectedDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    obtain ⟨hn, he⟩ := decode_pair_fields hx
-    simp only [hamiltonianCircuitLocallyConnectedDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨j, hj, hjpath⟩ := hasClosingPath hf
-      let J := encodeNat j
-      have hJ : decodeNat J = j := by simp [J]
-      have hidx : decodeNat J < es.length := hJ ▸ hj
-      have hex := hw.1.2.2 _ (List.getElem_mem hj)
-      have hpath := (pathInput_accepts hx hidx).mpr
-        (show HamiltonianPathBetweenTwoPoints.WellFormed (n, es, es[decodeNat J]'hidx) ∧
-            HamiltonianPathBetweenTwoPointsFeasible (n, es, es[decodeNat J]'hidx) from by
-          simpa only [hJ] using And.intro ⟨hw.1, hex.1, hex.2.1⟩ hjpath)
-      obtain ⟨a, ha, hVa⟩ := (hP _).mp hpath
-      obtain ⟨b, hb, hVb⟩ := (hQ _).mp ((cliqueInput_accepts hx).mpr hw)
-      refine ⟨delimit J ++ (delimit a ++ b), ?_, ?_⟩
-      · have hJL : J.length ≤ x.length := by
-          change (encodeNat j).length ≤ x.length
-          rw [BinaryNatEncoding.length_encodeNat]
-          exact Nat.size_le.mpr ((hj.trans_le (decoded_snd_list_length_le hx)).trans
-            Nat.lt_two_pow_self)
-        have h₁ := ha.trans (Polynomial.eval_mono p (pathInput_length hx hidx))
-        have h₂ := hb.trans (Polynomial.eval_mono q (cliqueInput_length x))
-        simp only [L, List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_comp]
-        omega
-      · have hthree : 2 < n := hf.1
-        simp only [verify, firstFrame_delimit, afterFrame_delimit, hx, Option.isSome_some,
-          show decodeNat (encodeNat 2) = 2 from rfl, Option.some.inj hn,
-          hthree, frameLt_decode he, hidx, boundedCheck, ha, hb, hVa, hVb, decide_true,
-          Bool.and_self]
-    · rintro ⟨w, -, h⟩
-      simp only [verify, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-        show decodeNat (encodeNat 2) = 2 from rfl, Option.some.inj hn, frameLt_decode he,
-        boundedCheck, decide_eq_true_eq] at h
-      obtain ⟨⟨⟨hn', hj⟩, hpw⟩, hqw⟩ := h
-      have hw := (cliqueInput_accepts hx).mp ((hQ _).mpr ⟨_, hqw⟩)
-      have hpath := ((pathInput_accepts hx hj).mp ((hP _).mpr ⟨_, hpw⟩)).2
-      have hm := List.getElem_mem hj
-      exact ⟨hw, closesCircuit hn' hm (hw.1.2.2 _ hm).2.2.1 hpath⟩
+  let row : Polynomial ℕ := 2 * X * (2 * X + 1)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn)))
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_list (polyCanonical_list cn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_list dn))))
+    ?_ polyCheck sound (2 * X + 1 + (2 * row + 1 + 2 * X * (2 * row + 1))) ?_
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;> simp [hamiltonianCircuitLocallyConnectedDec, hx]
+  rintro i ⟨hw, hn, hf⟩
+  have : Nontrivial (Fin i.1) := Fin.nontrivial_iff_two_le.mpr (by omega)
+  obtain ⟨a, b, p, hp, he⟩ : ∃ a b, ∃ p : (Graph i).Walk a b, p.IsHamiltonian ∧
+      (a.val, b.val) ∈ i.2 := by
+    obtain ⟨u, v, q, ha, hq, -⟩ := isHamiltonian_iff_exists_adj_and_isHamiltonian.mp hf
+    rcases ha.2 with h | h
+    · exact ⟨u, v, q, hq, h⟩
+    · exact ⟨v, u, q.reverse, hq.reverse, h⟩
+  obtain ⟨j, hj, ej⟩ := List.getElem_of_mem he
+  obtain ⟨d, hd, hdl, hr⟩ := ranks i hw
+  refine ⟨(j, p.support.map Fin.val, d), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.mem_zipIdx_iff_getElem?,
+      List.headD_eq_head?_getD, List.head?_reverse, List.head?_map, List.getLast?_map,
+      List.head?_eq_some_head p.support_ne_nil, List.getLast?_eq_some_getLast p.support_ne_nil,
+      Option.map_some, Option.getD_some, p.head_support, p.getLast_support, List.length_map,
+      hp.length_support, Fintype.card_fin, true_and, List.forall_mem_map, List.isChain_map,
+      edge_iff]
+    exact ⟨⟨hw.1, hn, hp.isPath.support_nodup.map Fin.val_injective, fun u _ => u.isLt,
+      p.isChain_adj_support, List.getElem?_eq_some_iff.mpr ⟨hj, ej⟩⟩, hd _ hp.mem_support⟩
+  · have hsize := (PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_snd_le i)
+    -- Every neighbourhood is nonempty, so all vertices occur among the listed endpoints.
+    have sub : List.range i.1 ⊆ i.2.map Prod.fst ++ i.2.map Prod.snd := by
+      intro v hv
+      obtain ⟨u, hu⟩ := (hw.2 ⟨v, List.mem_range.mp hv⟩).nonempty
+      exact List.mem_append.mpr (hu.2.imp (fun e => List.mem_map_of_mem e)
+        (fun e => List.mem_map_of_mem e))
+    have hv : i.1 ≤ 2 * (bitEncode i).length := by
+      have := (List.nodup_range.subperm sub).length_le
+      simp only [List.length_range, List.length_append, List.length_map] at this
+      omega
+    have small (x : ℕ) (hx : x ≤ i.1) :=
+      (PolyRaw.length_encode_nat_mono hx).trans (PolyRaw.length_encode_fst_le i)
+    have bound (l : List ℕ) (hl : l.length = i.1) (h : ∀ x ∈ l, x ≤ i.1) :=
+      (PolyRaw.length_encode_list_le l _ (fun x hx => small x (h x hx))).trans
+        (Nat.mul_le_mul_right _ (hl ▸ hv : l.length ≤ 2 * (bitEncode i).length))
+    simp only [PolyRaw.length_encode_prod (j, _, d), PolyRaw.length_encode_prod (_, d), row,
+      eval_add, eval_mul, eval_ofNat, eval_X, eval_one]
+    have hj' : (bitEncode j).length ≤ (bitEncode i).length := by
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact Nat.size_le.mpr ((hj.trans_le hsize).trans Nat.lt_two_pow_self)
+    have hc := bound (p.support.map Fin.val) (by simp [hp.length_support])
+      (List.forall_mem_map.mpr fun u _ => u.isLt.le)
+    have ht := PolyRaw.length_encode_list_le d _ fun l h => bound l (hr l h).1 (hr l h).2
+    rw [hdl] at ht
+    exact Nat.add_le_add (by omega) (Nat.add_le_add (by omega)
+      (ht.trans (Nat.mul_le_mul_right _ hv)))
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected
