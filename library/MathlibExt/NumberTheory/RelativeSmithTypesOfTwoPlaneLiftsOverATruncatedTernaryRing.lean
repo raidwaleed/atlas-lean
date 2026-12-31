@@ -87,11 +87,6 @@ private def rowCount (r : ℕ) (i : Fin 10) : ℕ :=
     if r = 1 then (if i = 5 then 54 else if i = 6 then 27 else 0)
     else if i = 7 then 48 else if i = 8 then 32 else if i = 9 then 1 else 0
 
-private lemma rankCount :
-    ∀ r : Fin 3,
-      ((univ : Finset M).filter fun m => rank m = r.val).card = ![1, 32, 48] r :=
-  by decide +kernel
-
 private lemma kernels : ∀ m n : M, (free m n, reduced m) = signature (h0 m n) := by
   intro m; fin_cases m <;> decide +kernel
 

@@ -178,8 +178,6 @@ private lemma triRows (v : Bool) :
             z.1 ≠ z.2.2 ∧ z.2.1 ≠ z.2.2 ∧ sign z.1 z.2.1 z.2.2 = sign 7 0 (mark v)) :=
   by revert v; decide +kernel
 
-private lemma signs : sign 7 0 (mark false) ≠ sign 7 0 (mark true) := by decide
-
 private lemma triple_orbit (v : Bool) (a b c : pt) :
     (∃ g : Matrix.SpecialLinearGroup (Fin 2) k,
         act (fromSL g) 7 = a ∧ act (fromSL g) 0 = b ∧ act (fromSL g) (mark v) = c) ↔

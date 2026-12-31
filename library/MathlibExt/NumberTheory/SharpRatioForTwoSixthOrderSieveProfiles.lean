@@ -140,11 +140,6 @@ private theorem equality (r u v : ℝ) (hr : 144 * r ^ 2 - 64 * r + 5 = 0) (nz :
         nz
   · rintro ⟨a, b⟩; simp only [f, g, h] at a b; unfold nr dn; linear_combination -u * a - v * b
 
-private theorem attained (r : ℝ) (hr : 144 * r ^ 2 - 64 * r + 5 = 0) (nz : f r ≠ 0) :
-    ∃ u v : ℝ, (u ≠ 0 ∨ v ≠ 0) ∧ ratio u v = r := by
-  refine ⟨-(g r), f r, Or.inr nz, (equality _ _ _ hr nz (Or.inr nz)).mpr ⟨by ring, ?_⟩⟩;
-  linear_combination det r hr
-
 private noncomputable def N (u v : ℝ) :=
   ∫ y in (0 : ℝ)..1, y ^ 4 * ((((derivative^[5]) (poly u v)).eval (1 - y)) ^ 2) / 24
 

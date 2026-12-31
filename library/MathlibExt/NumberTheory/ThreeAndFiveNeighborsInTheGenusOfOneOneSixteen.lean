@@ -100,14 +100,6 @@ private lemma separate :
       same (normal false) (normal true) = false :=
   by decide +kernel
 
-private lemma actual (s : Fin 8) (u : Fin 6) (a : N) (v : V ℤ) :
-    dot (changeSign s u a) (z4 (changeSign s u v)) = dot a (z4 v) ∧
-      dot (changeSign s u v) (changeSign s u v) = dot v v := by
-  obtain ⟨x, y, z⟩ := v
-  fin_cases u <;> dsimp [changeSign, perm, z4, dot] <;> split_ifs <;> push_cast <;>
-      constructor <;>
-    ring
-
 private lemma normLift (v : V ℤ) : dot v v ≡ dot (vals (z4 v)) (vals (z4 v)) [ZMOD 8] := by
   have sq (x : ℤ) : x ^ 2 ≡ ((x : ZMod 4).val : ℤ) ^ 2 [ZMOD 8] := by
     rw [ZMod.val_intCast]; push_cast; have h := Int.emod_add_mul_ediv x 4
