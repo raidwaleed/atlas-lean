@@ -75,93 +75,38 @@ theorem pinch_four_edges_impossible (x y : ℤ)
       (imageGraph P).edgeSet)
     (hL : sharedPrimalEdge (cellFace (x - 1, y)) (cellFace (x - 1, y - 1)) ∈
       (imageGraph P).edgeSet) : False := by
-  have hU' : s((![x, y] : Site 2), ![x, y + 1]) ∈ (imageGraph P).edgeSet := by
-    change sharedPrimalEdge ![x, y] ![x - 1, y] ∈ _ at hU
-    rw [sharedPrimalEdge_left] at hU
-    simpa [faceCorner00, faceCorner01] using hU
-  have hR' : s((![x, y] : Site 2), ![x + 1, y]) ∈ (imageGraph P).edgeSet := by
-    change sharedPrimalEdge ![x, y] ![x, y - 1] ∈ _ at hR
-    rw [sharedPrimalEdge_bottom] at hR
-    simpa [faceCorner00, faceCorner10] using hR
-  have hL' : s((![x - 1, y] : Site 2), ![x, y]) ∈ (imageGraph P).edgeSet := by
-    change sharedPrimalEdge ![x - 1, y] ![x - 1, y - 1] ∈ _ at hL
-    rw [sharedPrimalEdge_bottom] at hL
-    simpa [faceCorner00, faceCorner10] using hL
   have aU : (imageGraph P).Adj ![x, y] ![x, y + 1] := by
-    rwa [← SimpleGraph.mem_edgeSet]
+    change sharedPrimalEdge ![x, y] ![x - 1, y] ∈ _ at hU
+    rwa [sharedPrimalEdge_left] at hU
   have aR : (imageGraph P).Adj ![x, y] ![x + 1, y] := by
-    rwa [← SimpleGraph.mem_edgeSet]
+    change sharedPrimalEdge ![x, y] ![x, y - 1] ∈ _ at hR
+    rwa [sharedPrimalEdge_bottom] at hR
   have aL : (imageGraph P).Adj ![x, y] ![x - 1, y] := by
-    rw [← SimpleGraph.mem_edgeSet, Sym2.eq_swap]
-    exact hL'
-  change (∃ i j : Fin (m + 3), (cycleGraph (m + 3)).Adj i j ∧
-      posSite d i = ![x, y] ∧ posSite d j = ![x, y + 1]) at aU
-  obtain ⟨k, j, -, hk, -⟩ := aU
-  have cU := (imageGraph_adj_pos_iff d hclosed hsimple k ![x, y + 1]).mp (by rwa [hk])
-  have cR := (imageGraph_adj_pos_iff d hclosed hsimple k ![x + 1, y]).mp (by rwa [hk])
-  have cL := (imageGraph_adj_pos_iff d hclosed hsimple k ![x - 1, y]).mp (by rwa [hk])
-  have neUR : (![x, y + 1] : Site 2) ≠ ![x + 1, y] := by
-    intro h
-    have h0 : x = x + 1 := by simpa using congrFun h 0
-    omega
-  have neUL : (![x, y + 1] : Site 2) ≠ ![x - 1, y] := by
-    intro h
-    have h0 : x = x - 1 := by simpa using congrFun h 0
-    omega
-  have neRL : (![x + 1, y] : Site 2) ≠ ![x - 1, y] := by
-    intro h
-    have h0 : x + 1 = x - 1 := by simpa using congrFun h 0
-    omega
-  rcases cU with cU | cU
-  · rcases cR with cR | cR
-    · exact neUR (cU.trans cR.symm)
-    · rcases cL with cL | cL
-      · exact neUL (cU.trans cL.symm)
-      · exact neRL (cR.trans cL.symm)
-  · rcases cR with cR | cR
-    · rcases cL with cL | cL
-      · exact neRL (cR.trans cL.symm)
-      · exact neUL (cU.trans cL.symm)
-    · exact neUR (cU.trans cR.symm)
+    change sharedPrimalEdge ![x - 1, y] ![x - 1, y - 1] ∈ _ at hL
+    rw [sharedPrimalEdge_bottom, faceCorner10, sub_add_cancel] at hL
+    exact hL.symm
+  obtain ⟨k, hk⟩ : ∃ k, posSite d k = ![x, y] := let ⟨k, _, _, hk, _⟩ := aU; ⟨k, hk⟩
+  rw [← hk, imageGraph_adj_pos_iff d hclosed hsimple] at aU aR aL
+  generalize posSite d (k - 1) = p, posSite d (k + 1) = q at aU aR aL
+  have ne {a b a' b' : ℤ} (h : a ≠ a') : (![a, b] : Site 2) ≠ ![a', b'] :=
+    fun h' => h (congrFun h' 0)
+  have neUR : (![x, y + 1] : Site 2) ≠ ![x + 1, y] := ne (by omega)
+  have neUL : (![x, y + 1] : Site 2) ≠ ![x - 1, y] := ne (by omega)
+  have neRL : (![x + 1, y] : Site 2) ≠ ![x - 1, y] := ne (by omega)
+  rcases aU with cU | cU <;> rcases aR with cR | cR <;> rcases aL with cL | cL <;>
+    first
+      | exact neUR (cU.trans cR.symm)
+      | exact neUL (cU.trans cL.symm)
+      | exact neRL (cR.trans cL.symm)
 
 /-- The bounded face of the walk has no pinch points. -/
 theorem not_pinchAt_interiorCells (v : ℤ × ℤ) : ¬ pinchAt S v := by
-  rintro (hpin | hpin)
-  all_goals
-    obtain ⟨x, y⟩ := v
-    simp only at hpin
-  · obtain ⟨hne, hsw, hnw, hse⟩ := hpin
-    have dUNW : (((x, y) : ℤ × ℤ) ∈ S ∧ (x - 1, y) ∉ S) ∨
-        ((x - 1, y) ∈ S ∧ (x, y) ∉ S) := Or.inl ⟨hne, hnw⟩
-    have dRSE : (((x, y) : ℤ × ℤ) ∈ S ∧ (x, y - 1) ∉ S) ∨
-        ((x, y - 1) ∈ S ∧ (x, y) ∉ S) := Or.inl ⟨hne, hse⟩
-    have dLSW : (((x - 1, y) : ℤ × ℤ) ∈ S ∧ (x - 1, y - 1) ∉ S) ∨
-        ((x - 1, y - 1) ∈ S ∧ (x - 1, y) ∉ S) := Or.inr ⟨hsw, hnw⟩
-    have dDSE : (((x, y - 1) : ℤ × ℤ) ∈ S ∧ (x - 1, y - 1) ∉ S) ∨
-        ((x - 1, y - 1) ∈ S ∧ (x, y - 1) ∉ S) := Or.inr ⟨hsw, hse⟩
-    have hU := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x, y) (x - 1, y) (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dUNW
-    have hR := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x, y) (x, y - 1) (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dRSE
-    have hL := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x - 1, y) (x - 1, y - 1)
-      (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dLSW
-    exact pinch_four_edges_impossible d hclosed hsimple x y hU hR hL
-  · obtain ⟨hnw, hse, hne, hsw⟩ := hpin
-    have dUNW : (((x, y) : ℤ × ℤ) ∈ S ∧ (x - 1, y) ∉ S) ∨
-        ((x - 1, y) ∈ S ∧ (x, y) ∉ S) := Or.inr ⟨hnw, hne⟩
-    have dRSE : (((x, y) : ℤ × ℤ) ∈ S ∧ (x, y - 1) ∉ S) ∨
-        ((x, y - 1) ∈ S ∧ (x, y) ∉ S) := Or.inr ⟨hse, hne⟩
-    have dLSW : (((x - 1, y) : ℤ × ℤ) ∈ S ∧ (x - 1, y - 1) ∉ S) ∨
-        ((x - 1, y - 1) ∈ S ∧ (x - 1, y) ∉ S) := Or.inl ⟨hnw, hsw⟩
-    have hU := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x, y) (x - 1, y) (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dUNW
-    have hR := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x, y) (x, y - 1) (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dRSE
-    have hL := sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree
-      (x - 1, y) (x - 1, y - 1)
-      (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) dLSW
-    exact pinch_four_edges_impossible d hclosed hsimple x y hU hR hL
+  intro hpin
+  obtain ⟨x, y⟩ := v
+  simp only [pinchAt] at hpin
+  refine pinch_four_edges_impossible d hclosed hsimple x y ?_ ?_ ?_ <;>
+    exact sharedPrimalEdge_mem_of_membership_diff d hclosed hsimple hreflexfree _ _
+      (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; norm_num) (by tauto)
 
 /-- The bounded face of the walk has pinch count `0`. See also
   `StatMech.Onsager.PinchFree.pinchCount_eq_zero`. -/

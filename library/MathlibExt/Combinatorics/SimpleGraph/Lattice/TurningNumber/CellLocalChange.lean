@@ -94,14 +94,8 @@ theorem sdiff_cellVerts_card_eq_deltaV (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc
           (decide ((x, y - 1) ∈ S)) (decide ((x + 1, y + 1) ∈ S)) (decide ((x - 1, y + 1) ∈ S))
           (decide ((x + 1, y - 1) ∈ S)) (decide ((x - 1, y - 1) ∈ S)) := by
   have hkey : ∀ v : ℤ × ℤ,
-      (if v ∉ cellVerts S then (1 : ℤ) else 0) = isZero (cornerCount S v : ℤ) := by
-    intro v
-    unfold isZero
-    by_cases h : cornerCount S v = 0
-    · rw [ite_eq_left ((notMem_cellVerts_iff_cornerCount_zero S v).mpr h),
-        ite_eq_left (by exact_mod_cast h)]
-    · rw [ite_eq_right (fun hn => h ((notMem_cellVerts_iff_cornerCount_zero S v).mp hn)),
-          ite_eq_right (by exact_mod_cast h)]
+      (if v ∉ cellVerts S then (1 : ℤ) else 0) = isZero (cornerCount S v : ℤ) := fun v =>
+    if_congr ((notMem_cellVerts_iff_cornerCount_zero S v).trans Nat.cast_eq_zero.symm) rfl rfl
   rw [card_sdiff_eq_sum, sum_cornersOf]
   simp only [hkey]
   rw [cornerCount_BL S x y hc, cornerCount_BR S x y hc, cornerCount_TL S x y hc,
@@ -113,22 +107,13 @@ theorem sdiff_cellVerts_card_eq_deltaV (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc
   it bounds does. -/
 theorem mem_cellEdges_bottom (S : Finset (ℤ × ℤ)) (x y : ℤ) :
     ((2 * x + 1, 2 * y) : ℤ × ℤ) ∈ cellEdges S ↔ (x, y) ∈ S ∨ (x, y - 1) ∈ S := by
-  simp only [cellEdges, Finset.mem_biUnion]
+  simp only [cellEdges, edgesOf, mem_biUnion, mem_insert, mem_singleton, Prod.mk.injEq]
   constructor
   · rintro ⟨⟨cx, cy⟩, hcS, hmem⟩
-    simp only [edgesOf, mem_insert, mem_singleton, Prod.mk.injEq] at hmem
-    rcases hmem with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left; rw [show cx = x by omega, show cy = y by omega] at hcS; exact hcS
-    · right; rw [show cx = x by omega, show cy = y - 1 by omega] at hcS; exact hcS
-    · omega
-    · omega
+    obtain ⟨rfl, rfl | rfl⟩ : cx = x ∧ (cy = y ∨ cy = y - 1) := by omega
+    exacts [Or.inl hcS, Or.inr hcS]
   · rintro (h | h)
-    · exact ⟨(x, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, true_and, true_or]⟩
-    · exact ⟨(x, y - 1), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, true_and]; try omega⟩
+    exacts [⟨_, h, by omega⟩, ⟨_, h, by omega⟩]
 
 /-- The horizontal edge with doubled midpoint `(2x + 1, 2y + 2)` belongs to `S` iff one of the two
   cells it bounds does. -/
@@ -143,22 +128,13 @@ theorem mem_cellEdges_top (S : Finset (ℤ × ℤ)) (x y : ℤ) :
   it bounds does. -/
 theorem mem_cellEdges_left (S : Finset (ℤ × ℤ)) (x y : ℤ) :
     ((2 * x, 2 * y + 1) : ℤ × ℤ) ∈ cellEdges S ↔ (x, y) ∈ S ∨ (x - 1, y) ∈ S := by
-  simp only [cellEdges, Finset.mem_biUnion]
+  simp only [cellEdges, edgesOf, mem_biUnion, mem_insert, mem_singleton, Prod.mk.injEq]
   constructor
   · rintro ⟨⟨cx, cy⟩, hcS, hmem⟩
-    simp only [edgesOf, mem_insert, mem_singleton, Prod.mk.injEq] at hmem
-    rcases hmem with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · omega
-    · omega
-    · left; rw [show cx = x by omega, show cy = y by omega] at hcS; exact hcS
-    · right; rw [show cx = x - 1 by omega, show cy = y by omega] at hcS; exact hcS
+    obtain ⟨rfl | rfl, rfl⟩ : (cx = x ∨ cx = x - 1) ∧ cy = y := by omega
+    exacts [Or.inl hcS, Or.inr hcS]
   · rintro (h | h)
-    · exact ⟨(x, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, and_true, true_or, or_true]⟩
-    · exact ⟨(x - 1, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, and_true]; try omega⟩
+    exacts [⟨_, h, by omega⟩, ⟨_, h, by omega⟩]
 
 /-- The vertical edge with doubled midpoint `(2x + 2, 2y + 1)` belongs to `S` iff one of the two
   cells it bounds does. -/

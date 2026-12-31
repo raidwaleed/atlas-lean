@@ -60,44 +60,15 @@ def edgeCode : Sym2 (ℤ × ℤ) → ℤ × ℤ :=
 /-- The codes of the edges of a cell are `StatMech.Onsager.CellEuler.edgesOf`. -/
 theorem image_cellEdges_edgeCode (c : Cell) :
     (StatMech.CellEulerChar.cellEdges c).image edgeCode = edgesOf c := by
-  obtain ⟨x, y⟩ := c
   ext e
-  simp only [StatMech.CellEulerChar.cellEdges, edgesOf, mem_image, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨z, (rfl | rfl | rfl | rfl), rfl⟩ <;> simp <;> omega
-  · rintro (rfl | rfl | rfl | rfl)
-    · refine ⟨s(((x, y)), ((x + 1, y))), by simp, ?_⟩
-      simp only [edgeCode_mk, Prod.mk.injEq]
-      constructor <;> omega
-    · refine ⟨s(((x, y + 1)), ((x + 1, y + 1))), by simp, ?_⟩
-      simp only [edgeCode_mk, Prod.mk.injEq]
-      omega
-    · refine ⟨s(((x, y)), ((x, y + 1))), by simp, ?_⟩
-      simp only [edgeCode_mk, Prod.mk.injEq]
-      omega
-    · refine ⟨s(((x + 1, y)), ((x + 1, y + 1))), by simp, ?_⟩
-      simp only [edgeCode_mk, Prod.mk.injEq]
-      omega
+  simp only [StatMech.CellEulerChar.cellEdges, edgesOf, image_insert, image_singleton, edgeCode_mk,
+    mem_insert, mem_singleton, Prod.ext_iff]
+  omega
 
 theorem image_regEdges_edgeCode (S : Finset Cell) :
     (regEdges S).image edgeCode = StatMech.Onsager.CellEuler.cellEdges S := by
-  ext e
-  rw [mem_image, StatMech.Onsager.CellEuler.cellEdges, mem_biUnion]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [regEdges, mem_biUnion] at hz
-    obtain ⟨c, hc, hzc⟩ := hz
-    refine ⟨c, hc, ?_⟩
-    have hz : edgeCode z ∈ (StatMech.CellEulerChar.cellEdges c).image edgeCode :=
-      mem_image.mpr ⟨z, hzc, rfl⟩
-    rwa [image_cellEdges_edgeCode] at hz
-  · rintro ⟨c, hc, hec⟩
-    have he : e ∈ (StatMech.CellEulerChar.cellEdges c).image edgeCode := by
-      rwa [image_cellEdges_edgeCode]
-    obtain ⟨z, hzc, rfl⟩ := mem_image.mp he
-    refine ⟨z, ?_, rfl⟩
-    rw [regEdges, mem_biUnion]
-    exact ⟨c, hc, hzc⟩
+  rw [regEdges, biUnion_image]
+  exact biUnion_congr rfl fun c _ => image_cellEdges_edgeCode c
 
 theorem edgeCode_injOn_regEdges (S : Finset Cell) :
     Set.InjOn edgeCode (regEdges S) := by
@@ -127,19 +98,7 @@ theorem card_cellEdges_eq_regEdges (S : Finset Cell) :
 /-- The two vertex sets of a cell complex agree. -/
 theorem cellVerts_eq_regVerts (S : Finset Cell) :
     StatMech.Onsager.CellCount.cellVerts S = regVerts S := by
-  ext v
-  simp only [StatMech.Onsager.CellCount.cellVerts, regVerts, mem_biUnion]
-  constructor
-  · rintro ⟨c, hc, hv⟩
-    refine ⟨c, hc, ?_⟩
-    obtain ⟨x, y⟩ := c
-    simp only [cornersOf, StatMech.CellEulerChar.cellVerts, mem_insert, mem_singleton] at hv ⊢
-    omega
-  · rintro ⟨c, hc, hv⟩
-    refine ⟨c, hc, ?_⟩
-    obtain ⟨x, y⟩ := c
-    simp only [cornersOf, StatMech.CellEulerChar.cellVerts, mem_insert, mem_singleton] at hv ⊢
-    omega
+  exact biUnion_congr rfl fun _ _ => rfl
 
 /-- The Euler characteristic `eulerChar` agrees with `StatMech.CellEulerChar.regChi`. -/
 theorem eulerChar_eq_regChi (S : Finset Cell) : eulerChar S = regChi S := by
