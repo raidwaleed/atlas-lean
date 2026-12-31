@@ -55,4 +55,5 @@ Palm theory and structural characterizations of point processes: Palm distributi
 ## Characterizations for true martingales
 
 - [Poisson characterization by a unit bracket](unit-bracket-poisson-characterization.md)
+- [Recovering the jump count from a unit bracket](recovering-the-jump-count-from-a-unit-bracket.md)
 - [Meyer's inverse-bracket time change for unit jumps](meyer-inverse-bracket-time-change.md)

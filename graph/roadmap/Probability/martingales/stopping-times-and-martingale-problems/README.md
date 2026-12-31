@@ -17,5 +17,6 @@
 - [Localization of a local martingale with bounded jumps](localization-of-a-local-martingale-with-bounded-jumps.md)
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](doob-l2-maximal-inequality-right-continuous.md)
 - [Events in the ambient null augmentation](events-in-the-ambient-null-augmentation.md)
+- [Continuous martingale tests before and after augmentation](continuous-martingale-tests-before-and-after-augmentation.md)
 - [The usual augmentation is complete and right-continuous](the-usual-augmentation-is-complete-and-right-continuous.md)
 - [Structure theorems for continuous-time martingales](continuous-martingale-structure-theorems/README.md)
