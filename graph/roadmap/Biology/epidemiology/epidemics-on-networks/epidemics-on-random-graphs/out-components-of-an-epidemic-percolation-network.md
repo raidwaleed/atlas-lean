@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-A good expansion compares single steps: the network allows a step from $i$ to $j$ exactly when $\tau_{ij} < \infty$.
+The proof compares single steps: the network allows a step from $i$ to $j$ exactly when $\tau_{ij} < \infty$, that is, exactly when $(i,j)$ is an edge of $G_\tau$. This is a short check of the three cases of the definition and needs no further pages. The result is derived here and has no formal proof yet.
 
 ## Sources
 
