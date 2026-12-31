@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Continuous unitary representations correspond to nondegenerate star representations of $L^1(G)$
-2. Liminal groups, whose irreducible unitary representations send integrable functions to compact operators
-3. Connected semisimple and connected nilpotent Lie groups are liminal
-4. Thoma's theorem that a discrete group is of type I exactly when it is virtually abelian
-5. Groups with irreducible unitary representations of bounded degree are virtually abelian
-6. Moore's characterisation of groups whose irreducible unitary representations are all finite-dimensional
-7. Trace-class operators from compactly supported smooth functions in irreducible unitary representations of a connected semisimple Lie group with finite centre
+- Continuous unitary representations correspond to nondegenerate star representations of $L^1(G)$: [Unitary representations and star representations of the group algebra](unitary-and-star-representations.md)
+- Liminal groups, whose irreducible unitary representations send integrable functions to compact operators: [Liminal locally compact groups](liminal-groups.md)
+- Trace-class operators from compactly supported smooth functions in irreducible unitary representations of a connected semisimple Lie group with finite centre: [Trace-class operators in irreducible unitary representations of a semisimple Lie group](trace-class-operators-of-semisimple-lie-groups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Connected semisimple and connected nilpotent Lie groups are liminal; a part, a special case or a related result is on [Trace-class operators in irreducible unitary representations of a semisimple Lie group](trace-class-operators-of-semisimple-lie-groups.md)
+2. Thoma's theorem that a discrete group is of type I exactly when it is virtually abelian
+3. Groups with irreducible unitary representations of bounded degree are virtually abelian
+4. Moore's characterisation of groups whose irreducible unitary representations are all finite-dimensional
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
