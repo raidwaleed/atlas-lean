@@ -10,24 +10,9 @@ The number of variables $n$ is positive, with no upper bound on $n$ or on the de
 
 Use the natural-number codes of pairs and lists for these inputs. For $a,b\in\mathbb N$, the pair code is $b^2+a$ if $a<b$ and $a^2+a+b$ otherwise. The empty list has code $0$ and a nonempty list has one plus the pair code of its head and tail codes. Exponents and arities code themselves; coefficient codes $2a$ and $2a+1$ denote $a$ and $-a-1$, respectively. The machine reads the resulting natural number in binary, least significant bit first, with no padding and zero represented by the empty word.
 
-## Depends on
+## Proof sketch
 
-- [Coding of a ring by natural numbers](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/coding.md)
-- [Inputs of Hilbert's tenth problem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/h10-input.md)
-- [The polynomial of an input](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/poly.md)
-- [Instances of Hilbert's tenth problem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-instance.md)
-- [Yes-instances of Hilbert's tenth problem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-yes.md)
-- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Binary encoding, least significant bit first](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/encode-nat-eq-cons.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-- [The halting set of a multi-stack machine is r.e](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/re-pred-tm2-halts-on.md)
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Lagrange's four-square theorem](../../quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+The proof uses [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md), [The halting set of a multi-stack machine is r.e](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/re-pred-tm2-halts-on.md), [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md), [Lagrange's four-square theorem](../../quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md) and [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md).
 
 ## Sources
 

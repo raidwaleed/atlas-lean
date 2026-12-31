@@ -10,20 +10,11 @@ where $\psi(x) = \Gamma'(x) / \Gamma(x)$ is the digamma function (so $d\psi(x) =
 
 The vanishing of $\phi$ on $[0, \delta)$ ensures convergence of both integrals near $x = 0$, and the subtracted term removes primes $p > m_3 n$ (corresponding to $k = 0$ and $x = n/p < 1/m_3$) that do not enter $\Phi_n$.
 
-## Depends on
-
-- [Arithmetic cancellation factor $\Phi_n$ via $p$-adic valuations](arithmetic-cancellation-factor-phi.md)
-- [Logarithmic derivative of the real Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/deriv-log-gamma.md)
-
-## Proof depends on
-
-- [Arithmetic cancellation factor $\Phi_n$ via $p$-adic valuations](arithmetic-cancellation-factor-phi.md)
-- [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
-- [Logarithmic derivative of the real Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/deriv-log-gamma.md)
-
 ## Proof route
 
 Write $\frac{1}{n} \log \Phi_n = \frac{1}{n} \sum_{k=0}^{\infty} \sum_{n/(k+1) < p \le n/k} \phi(n/p) \log p$ (restricted to $\sqrt{m_0 n} < p \le m_3 n$). On each interval $[\alpha, \beta) \subset [0, 1)$ where $\phi$ takes a constant integer value $v$, the contribution from the $k$-th block is $\frac{v}{n} \bigl(\vartheta(n/(k+\alpha)) - \vartheta(n/(k+\beta))\bigr)$, which by the prime number theorem $\vartheta(X) \sim X$ tends to $v \bigl(\frac{1}{k+\alpha} - \frac{1}{k+\beta}\bigr) = v \int_\alpha^\beta (x + k)^{-2}\,dx$. Summing over $k \ge 0$ (justified by uniform tail decay from $\vartheta(X) = O(X)$ and $p > \sqrt{m_0 n}$) yields $\int_0^1 \phi(x) \sum_{k=0}^{\infty} (x+k)^{-2}\,dx = \int_0^1 \phi(x)\,d\psi(x)$ minus the excluded $k = 0$, $x \in (0, 1/m_3)$ range $\int_0^{1/m_3} \phi(x)\,dx/x^2$.
+
+The proof uses [Arithmetic cancellation factor $\Phi_n$ via $p$-adic valuations](arithmetic-cancellation-factor-phi.md), [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md) and [Logarithmic derivative of the real Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/deriv-log-gamma.md).
 
 ## Sources
 
