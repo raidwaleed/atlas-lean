@@ -29,78 +29,50 @@ private def encWalk (a : ℕ → ℕ) : ℕ → ℤ
 
 private theorem encWalk_step (a : ℕ → ℕ) (k : ℕ) :
     encWalk a (k + 1) ≤ encWalk a k + 1 ∧ encWalk a k ≤ encWalk a (k + 1) + 1 := by
-  by_cases h : a k < a (k + 1) <;> by_cases h' : a (k + 1) < a k <;>
-    simp [encWalk, h, h'] <;> omega
+  rw [encWalk]
+  split_ifs <;> omega
 
 private theorem encWalk_hits {n : ℕ} (a : ℕ → ℕ) (b i : Fin n) (v : ℤ)
     (hb : encWalk a b.val ≤ v) (hi : v ≤ encWalk a i.val) :
     ∃ j : Fin n, encWalk a j.val = v := by
-  classical
-  by_contra miss
-  have hne (k : ℕ) (hk : k < n) : encWalk a k ≠ v :=
-    fun h => miss ⟨⟨k, hk⟩, h⟩
+  by_contra! miss
   have side (k : ℕ) (hk : k < n) : encWalk a k < v ↔ encWalk a 0 < v := by
     induction k with
     | zero => rfl
     | succ k ih =>
-      have hk' : k < n := by omega
-      have hs := encWalk_step a k
-      have e₁ := hne k hk'
-      have e₂ := hne (k + 1) hk
-      have e : encWalk a (k + 1) < v ↔ encWalk a k < v := by
-        constructor <;> intro h <;> omega
-      exact e.trans (ih hk')
-  have lo : encWalk a b.val < v := lt_of_le_of_ne hb (hne _ b.isLt)
-  have bad := (side i.val i.isLt).2 ((side b.val b.isLt).1 lo)
+      have := encWalk_step a k
+      have := miss ⟨k, by omega⟩
+      have := miss ⟨k + 1, hk⟩
+      have := ih (by omega)
+      dsimp only at *
+      omega
+  have := side b b.isLt
+  have := side i i.isLt
+  have := miss b
   omega
 
 private theorem encRange_count {n : ℕ} (w : Fin n → ℕ) (s : Finset (Fin n))
     (k : ℕ) (h : ∀ m < k, ∃ j ∈ s, w j = m) : k ≤ s.card := by
-  classical
-  have sub : Finset.range k ⊆ s.image w := by
-    intro m hm
-    obtain ⟨j, hj, eq⟩ := h m (Finset.mem_range.mp hm)
-    exact Finset.mem_image.mpr ⟨j, hj, eq⟩
-  calc
-    k = (Finset.range k).card := (Finset.card_range k).symm
-    _ ≤ (s.image w).card := Finset.card_le_card sub
-    _ ≤ s.card := Finset.card_image_le
+  simpa using Finset.card_le_card_of_surjOn (s := s) (t := Finset.range k) w
+    fun m hm => h m (by simpa using hm)
 
 private theorem encHeight_park {n : ℕ} (w : Fin n → ℕ)
     (hw : ∀ (i : Fin n) (m : ℕ), m ≤ w i → ∃ j, w j = m) :
     ∃ g : Fin n → Fin n, (∀ i, (g i).val = w i) ∧ IsParkingFunction n g := by
-  classical
-  have ltN (i : Fin n) : w i < n := by
-    have b := encRange_count w Finset.univ (w i + 1) (by
-      intro m hm
-      obtain ⟨j, hj⟩ := hw i m (by omega)
-      exact ⟨j, Finset.mem_univ _, hj⟩)
-    simp only [Finset.card_univ, Fintype.card_fin] at b
-    omega
-  let g (i : Fin n) : Fin n := ⟨w i, ltN i⟩
-  refine ⟨g, fun _ => rfl, ?_⟩
-  intro k
-  let s : Finset (Fin n) := Finset.univ.filter (fun i => k ≤ g i)
-  change s.card ≤ n - k.val
-  by_cases he : s = ∅
+  have low (i : Fin n) (k : ℕ) (hk : k ≤ w i + 1) :
+      k ≤ (Finset.univ.filter fun j => ¬ k ≤ w j).card :=
+    encRange_count w _ k fun m hm => by
+      obtain ⟨j, rfl⟩ := hw i m (by omega)
+      exact ⟨j, by simpa using hm, rfl⟩
+  have total (k : ℕ) := Finset.card_filter_add_card_filter_not (s := Finset.univ) (k ≤ w ·)
+  simp only [Finset.card_univ, Fintype.card_fin] at total
+  refine ⟨fun i => ⟨w i, by have := low i _ le_rfl; have := total (w i + 1); omega⟩,
+    fun _ => rfl, fun k => ?_⟩
+  change (Finset.univ.filter fun i => k.val ≤ w i).card ≤ n - k.val
+  obtain he | ⟨i, hi⟩ := (Finset.univ.filter fun i => k.val ≤ w i).eq_empty_or_nonempty
   · simp [he]
-  · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr he
-    have hki : k.val ≤ w i := (Finset.mem_filter.mp hi).2
-    have low : k.val ≤ (Finset.univ \ s).card :=
-      encRange_count w (Finset.univ \ s) k.val (by
-        intro m hm
-        obtain ⟨j, ej⟩ := hw i m (by omega)
-        have hj : j ∉ s := by
-          intro mem
-          have bad : k.val ≤ w j := (Finset.mem_filter.mp mem).2
-          omega
-        exact ⟨j, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hj⟩, ej⟩)
-    have hc : (Finset.univ \ s).card = n - s.card := by
-      simpa only [Finset.card_univ, Fintype.card_fin] using
-        Finset.card_sdiff_of_subset (Finset.subset_univ s)
-    have hs : s.card ≤ n := by
-      simpa only [Finset.card_univ, Fintype.card_fin] using
-        Finset.card_le_card (Finset.subset_univ s)
+  · have := low i k ((Finset.mem_filter.mp hi).2.trans (Nat.le_succ _))
+    have := total k
     omega
 
 private theorem encNormalize {n : ℕ} (a : ℕ → ℕ) (b₀ : Fin n) :
@@ -108,61 +80,29 @@ private theorem encNormalize {n : ℕ} (a : ℕ → ℕ) (b₀ : Fin n) :
       (∀ i : Fin n, ((g i).val : ℤ) = encWalk a i.val - lo) ∧
       IsParkingFunction n g ∧
       ∀ i q : Fin n, q ≤ g i → ∃ j, g j = q := by
-  classical
-  let z (i : Fin n) : ℤ := encWalk a i.val
-  let t : Finset ℤ := Finset.univ.image z
-  have hmem (i : Fin n) : z i ∈ t := Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
-  have ht : t.Nonempty := ⟨z b₀, hmem b₀⟩
-  let lo := t.min' ht
-  have bound (i : Fin n) : lo ≤ z i := Finset.min'_le _ _ (hmem i)
-  have hlo : lo ∈ t := Finset.min'_mem _ _
-  obtain ⟨b, _, eb⟩ : ∃ b ∈ (Finset.univ : Finset (Fin n)), z b = lo :=
-    Finset.mem_image.mp hlo
-  let w (i : Fin n) : ℕ := (z i - lo).toNat
-  have wc (i : Fin n) : (w i : ℤ) = z i - lo :=
-    Int.toNat_of_nonneg (by have := bound i; omega)
-  have full (i : Fin n) (m : ℕ) (hm : m ≤ w i) : ∃ j, w j = m := by
-    have ci := wc i
-    obtain ⟨j, ej⟩ := encWalk_hits a b i (lo + (m : ℤ))
-      (by change z b ≤ _; omega) (by change _ ≤ z i; omega)
-    change z j = _ at ej
-    exact ⟨j, by have := wc j; omega⟩
-  obtain ⟨g, hg, hp⟩ := encHeight_park w full
-  refine ⟨g, lo, fun i => ?_, hp, ?_⟩
-  · rw [hg i]; exact wc i
-  · intro i q hq
-    have hqi : q.val ≤ w i := by rw [← hg i]; exact hq
-    obtain ⟨j, hj⟩ := full i q.val hqi
-    exact ⟨j, Fin.ext ((hg j).trans hj)⟩
+  obtain ⟨b, -, hb⟩ := Finset.exists_min_image Finset.univ (fun i : Fin n => encWalk a i)
+    ⟨b₀, Finset.mem_univ _⟩
+  have wc (i : Fin n) := Int.toNat_of_nonneg (Int.sub_nonneg_of_le (hb i (Finset.mem_univ _)))
+  have full (i : Fin n) (m : ℕ) (hm : m ≤ (encWalk a i - encWalk a b).toNat) :
+      ∃ j : Fin n, (encWalk a j - encWalk a b).toNat = m := by
+    have := wc i
+    obtain ⟨j, hj⟩ := encWalk_hits a b i (encWalk a b + m) (by omega) (by omega)
+    exact ⟨j, by omega⟩
+  obtain ⟨g, hg, hp⟩ := encHeight_park _ full
+  refine ⟨g, encWalk a b, fun i => by rw [hg, wc], hp, fun i q hq => ?_⟩
+  obtain ⟨j, hj⟩ := full i q (hg i ▸ hq)
+  exact ⟨j, Fin.ext ((hg j).trans hj)⟩
 
 private theorem encRecover {n : ℕ} (f g : Fin n → Fin n) (lo : ℤ)
     (hz : ∀ i : Fin n, ((g i).val : ℤ) = encWalk (encEntry f) i.val - lo) :
     statEnc n g = statEnc n f := by
-  funext k
-  let i : Fin n := ⟨k.val, by have := k.isLt; omega⟩
-  let j : Fin n := ⟨k.val + 1, by have := k.isLt; omega⟩
-  change compare (g i) (g j) = compare (f i) (f j)
-  have entry (x : Fin n) : encEntry f x.val = (f x).val := by
-    simp [encEntry, x.isLt]
-  have hj := hz j
-  have hij : j.val = i.val + 1 := rfl
-  have step : ((g j).val : ℤ) = ((g i).val : ℤ) +
-      (if (f i).val < (f j).val then 1 else if (f j).val < (f i).val then -1 else 0) := by
-    rw [hij, encWalk, ← hij, entry i, entry j] at hj
-    have hi := hz i
-    omega
-  rcases lt_trichotomy (f i).val (f j).val with h | h | h
-  · rw [ite_eq_left h] at step
-    have gg : g i < g j := by change (g i).val < (g j).val; omega
-    exact (compare_lt_iff_lt.mpr gg).trans (compare_lt_iff_lt.mpr (show f i < f j from h)).symm
-  · simp [h] at step
-    have gg : g i = g j := Fin.ext (by omega)
-    have ff : f i = f j := Fin.ext h
-    rw [gg, ff]
-    simp
-  · rw [ite_eq_right (not_lt_of_ge h.le), ite_eq_left h] at step
-    have gg : g j < g i := by change (g j).val < (g i).val; omega
-    exact (compare_gt_iff_gt.mpr gg).trans (compare_gt_iff_gt.mpr (show f j < f i from h)).symm
+  funext ⟨k, hk⟩
+  have hi := hz ⟨k, by omega⟩
+  have hj := hz ⟨k + 1, by omega⟩
+  simp only [encWalk, encEntry, show k < n by omega, show k + 1 < n by omega, dite_true] at hi hj
+  simp only [LinearOrder.compare_eq_compareOfLessAndEq, compareOfLessAndEq, Fin.lt_def,
+    Fin.ext_iff]
+  split_ifs at * <;> first | rfl | omega
 
 /-- **Uniquely encoded parking functions have steps of at most one and no gaps.** The statistic
 encoding of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose
