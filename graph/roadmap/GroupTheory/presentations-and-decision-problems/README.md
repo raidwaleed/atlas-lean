@@ -35,3 +35,5 @@ Mathematics Subject Classification (MSC2020): 20F10.
 - [Finite generation and finite presentation](finite-generation-and-presentation/README.md)
 - [Kervaire's conjecture](kervaire-conjecture/README.md)
 - [Kourovka 20.33: a relativized Higman embedding theorem](kourovka20-problem33/README.md)
+- [Anisimov's theorem on groups with regular word problem](anisimov-theorem.md)
+- [Quadratic isoperimetric inequality for automatic groups](quadratic-isoperimetric-inequality-automatic-groups.md)
