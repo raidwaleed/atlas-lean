@@ -4,7 +4,7 @@ For every integer $k\ge 2$ and finite nonempty simple undirected graphs $G,H$,
 
 $$
  \mathrm{ISO}(k-1)\text{ for }G,H\text{ has a real solution}
- \quad\Longleftrightarrow\quad G\equiv_C^{<k} H.
+ \quad\Longleftrightarrow\quad G\equiv_C^{ < k} H.
 $$
 
 On the left all variables must be nonnegative. On the right player II must be able to play
@@ -19,7 +19,7 @@ is marked for removal before choosing the bijection.
 
 ## Proof depends on
 
-- [Positive real entries give winning weak bijective positions](positive-position.md)
+- [A marked-coordinate bijection preserving the pre-removal graph test](a-marked-coordinate-bijection-preserving-the-pre-removal-graph-test.md), for winning from a positive tuple position when $k\ge3$.
 - [Where weak bijective equivalence lies](../pebble-games/counting-interleaving.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-counting.md)
 - The extension counts for weak game classes and the verification of the assignment by class sizes.

@@ -29,7 +29,9 @@
 
 - [From counting equivalence to an intermediate solution](counting-solution.md)
 - [Intermediate real feasibility and counting equivalence](counting-half-level.md)
-- [Positive real entries give winning weak bijective positions](positive-position.md)
+- [A tuple coupling from a positive real isomorphism relaxation](a-tuple-coupling-from-a-positive-real-isomorphism-relaxation.md)
+- [Common positive blocks for all tuple move relations](common-positive-blocks-for-all-tuple-move-relations.md)
+- [A marked-coordinate bijection preserving the pre-removal graph test](a-marked-coordinate-bijection-preserving-the-pre-removal-graph-test.md)
 - [Real feasibility at level $k-1$ and weak bijective play](weak-counting-level.md)
 - [Interleaving of real levels and counting logic](real-interleaving.md)
 
