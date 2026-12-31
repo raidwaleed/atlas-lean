@@ -1,6 +1,5 @@
 # Arrow's impossibility theorem
 
-- [Strict preference orders for Arrow's theorem](strict-total-order.md)
 - [Strict total order from a relation (Arrow's theorem)](mk.md)
 - [Preference relation of a strict total order (Arrow's theorem)](lt.md)
 - [Irreflexivity of strict preference (Arrow's theorem)](irrefl.md)
