@@ -21,51 +21,35 @@ open MetaMathlibExt.Complexity.NPComplete.PartitionIntoTriangles
 
 example : partitionIntoTrianglesDec ∈ Cslib.Complexity.NP := partitionIntoTriangles_mem_NP
 
--- The empty partition covers the empty graph. A missing instance frame is not the empty graph.
-example : verify (bitEncode ((0, []) : PartitionIntoTrianglesInstance), []) = true := by
-  have hw : bitDecode (α := Triples) [] = some [] := by decide +kernel
-  rw [verify_iff (bitDecode_bitEncode _) hw]
-  simp [WellFormed, Valid]
+-- The empty partition covers the empty graph.
+example : check ((0, []), []) = true := by
+  simp [check_iff, WellFormed, Valid]
 
-example (w : List Bool) : verify ([], w) = false := by
+-- The empty bit string is not an encoding of the empty graph.
+example : partitionIntoTrianglesDec [] = false := by
   have hx : bitDecode (α := PartitionIntoTrianglesInstance) [] = none := by decide +kernel
-  simp [verify, hx]
+  simp [partitionIntoTrianglesDec, hx]
 
 private abbrev cycle : PartitionIntoTrianglesInstance := (3, [(0, 1), (1, 2), (2, 0)])
 
--- A noncanonical encoding of vertex 2 still matches the incident edges in either orientation.
-example : verify (bitEncode cycle, delimit (delimit [false] ++ delimit [] ++ delimit [true])) =
-    true := by
-  have hw : bitDecode (α := Triples) (delimit (delimit [false] ++ delimit [] ++ delimit [true])) =
-      some [[2, 0, 1]] := by decide +kernel
-  rw [verify_iff (bitDecode_bitEncode _) hw]
-  simp [WellFormed, Valid, Triangle]
+-- The vertices of a triple match the incident edges in either orientation.
+example : check (cycle, [[2, 0, 1]]) = true := by
+  simp [check_iff, WellFormed, Valid, Triangle]
 
--- Two different encodings of vertex 2 cannot stand in for two distinct vertices.
-example : verify (bitEncode cycle,
-    delimit (delimit [false] ++ delimit [false, true] ++ delimit [true])) = false := by
-  have hw : bitDecode (α := Triples)
-      (delimit (delimit [false] ++ delimit [false, true] ++ delimit [true])) =
-      some [[2, 2, 1]] := by decide +kernel
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) hw]
-  simp [Valid]
+-- Two copies of vertex 2 cannot stand in for two distinct vertices.
+example : check (cycle, [[2, 2, 1]]) = false := by
+  simp [← Bool.not_eq_true, check_iff, Valid]
 
 -- Two genuine triangles of the right total size still cannot share a vertex.
-example : verify (bitEncode ((6, cycle.2 ++ [(2, 3), (3, 4), (4, 2)]) :
-    PartitionIntoTrianglesInstance), bitEncode ([[0, 1, 2], [2, 3, 4]] : Triples)) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Valid]
+example : check ((6, cycle.2 ++ [(2, 3), (3, 4), (4, 2)]), [[0, 1, 2], [2, 3, 4]]) = false := by
+  simp [← Bool.not_eq_true, check_iff, Valid]
 
 -- Covering all vertices is not sufficient when the closing edge is missing.
-example : verify (bitEncode ((3, [(0, 1), (1, 2)]) : PartitionIntoTrianglesInstance),
-    bitEncode ([[0, 1, 2]] : Triples)) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Valid, Triangle]
+example : check ((3, [(0, 1), (1, 2)]), [[0, 1, 2]]) = false := by
+  simp [← Bool.not_eq_true, check_iff, Valid, Triangle]
 
 -- A reversed duplicate edge invalidates an otherwise feasible instance.
-example : verify (bitEncode ((3, (1, 0) :: cycle.2) : PartitionIntoTrianglesInstance),
-    bitEncode ([[0, 1, 2]] : Triples)) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [WellFormed]
+example : check ((3, (1, 0) :: cycle.2), [[0, 1, 2]]) = false := by
+  simp [← Bool.not_eq_true, check_iff, WellFormed]
 
 end CSLibExtTest.Complexity.NPComplete.PartitionIntoTrianglesMemNP

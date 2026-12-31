@@ -10,32 +10,28 @@ module
 
 public import CSLibExt.Complexity.NPComplete.PartitionIntoTrianglesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # PARTITION INTO TRIANGLES belongs to NP
 
-A certificate lists the triples of vertex numbers. Every vertex of a yes-instance is an edge
-endpoint, so the number of entries is at most twice the length of the edge list, even though the
-vertex count is binary. The verifier checks the size and adjacency of each triple by frame loops.
+A certificate lists the triples of vertex numbers. The verifier works on the decoded instance and
+certificate: it checks that the edge list is well formed, that the listed vertices are distinct and
+in range and that their number is the vertex count, and that each entry of the certificate has three
+elements, any two of them equal or joined by an edge. Every vertex of a yes-instance is an endpoint
+of an edge, so the vertex count, although it is written in binary, is at most twice the length of
+the edge list. This bounds the encoded length of the certificate that completeness builds.
 
-The GRAPH COLORING verifier with the identity coloring checks that the input edge list is well
-formed. Applying it also to the star with edges `(0, 2v + 1)` for the listed vertices `v` checks
-that these vertices are distinct and in range. Thus it suffices to count them, without generating
-a range from a binary number. Both checks use decoded values, not equality of raw payloads.
+The module also gives a polynomial-time test `graphCheck` on bit strings `N` and `E`. When `E`
+decodes to an edge list, it accepts exactly when this list, with the number that `N` decodes to as
+its vertex count, is a well-formed instance. It is the GRAPH COLORING verifier run with the identity
+coloring.
 -/
 
 @[expose] public section
@@ -45,10 +41,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoTriangles
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MinimumEquivalentDigraph (list_frames length_encode_list_le)
-open EqualCardinalityPartition (shift decode_shift)
 open GraphColoring.Verification (gcCheck isPolyTime_gcCheck)
 
 /-! ### Certificates on decoded data -/
@@ -110,25 +102,23 @@ private theorem Valid.vertices_le {i : PartitionIntoTrianglesInstance} {ts : Tri
     · exact Or.inr (List.mem_map_of_mem (f := Prod.snd) he)
   simpa [h.1, two_mul] using h.2.1.length_le_of_subset sub
 
-private theorem Valid.short {x : List Bool} {i : PartitionIntoTrianglesInstance} {ts : Triples}
-    (h : Valid i ts) (hx : bitDecode x = some i) :
-    (bitEncode ts).length ≤ 64 * (x.length + 1) ^ 2 := by
-  have hsize : i.1 ≤ 2 * x.length :=
-    h.vertices_le.trans (Nat.mul_le_mul_left _ (decoded_snd_list_length_le hx))
+private theorem Valid.short {i : PartitionIntoTrianglesInstance} {ts : Triples}
+    (h : Valid i ts) : (bitEncode ts).length ≤ 64 * ((bitEncode i).length + 1) ^ 2 := by
+  have hsize := h.vertices_le.trans (Nat.mul_le_mul_left 2
+    ((PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)))
   have hl : ts.map List.length = List.replicate ts.length 3 :=
     List.map_eq_replicate_iff.mpr fun t ht => (h.2.2.2 t ht).1
   have ht := h.1
   rw [List.length_flatten, hl, List.sum_replicate, smul_eq_mul] at ht
-  have hb : ∀ t ∈ ts, (bitEncode t).length ≤ 3 * (2 * i.1 + 1) := by
-    intro t hm
-    have hs : ∀ a ∈ t, a.size ≤ i.1 := fun a ha => Nat.size_le.mpr
-      ((h.2.2.1 a (List.mem_flatten.mpr ⟨t, hm, ha⟩)).trans Nat.lt_two_pow_self)
-    simpa only [(h.2.2.2 t hm).1] using list_nat_encode_length_le t i.1 hs
-  refine (length_encode_list_le ts _ hb).trans ?_
-  have : ts.length ≤ 2 * x.length := by omega
+  have hb : ∀ t ∈ ts, (bitEncode t).length ≤ 3 * (2 * i.1 + 1) := fun t hm => by
+    refine (h.2.2.2 t hm).1 ▸ PolyRaw.length_encode_list_le t i.1 fun a ha => ?_
+    rw [BinaryNatEncoding.length_bitEncode, Nat.size_le]
+    exact (h.2.2.1 a (List.mem_flatten.mpr ⟨t, hm, ha⟩)).trans Nat.lt_two_pow_self
+  refine (PolyRaw.length_encode_list_le ts _ hb).trans ?_
+  have : ts.length ≤ 2 * (bitEncode i).length := by omega
   nlinarith
 
-/-! ### Edge validity and vertex coverage via identity colorings -/
+/-! ### Well-formed instances via identity colorings -/
 
 @[no_expose] public def graphCheck (N E : List Bool) : Bool :=
   gcCheck (delimit N ++ (delimit E ++ N)) E
@@ -151,205 +141,43 @@ public theorem graphCheck_iff {E : List Bool} {es : List (ℕ × ℕ)} (he : bit
     refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
     exact (hw b hb).2.2.2 ((show a = (b.2, b.1) from Prod.ext h.1 h.2) ▸ ha)
 
-/-- Turn each framed payload `p` into a framed pair with payloads `[]` and `true :: p`. -/
-private def spokes : List Bool → List Bool :=
-  blocks [true, false, true, true] (fun b => [true, b]) (fun _ => [false])
-
-private theorem decode_spokes {v : List Bool} {vs : List ℕ} (hv : bitDecode v = some vs) :
-    bitDecode (spokes v) = some (vs.map fun a => (0, shift a)) := by
-  obtain ⟨ps, rfl, hf⟩ := list_frames hv
-  clear hv
-  induction hf with
-  | nil =>
-    simp only [List.map_nil, List.flatten_nil, spokes, blocks_nil]
-    exact bitDecode_bitEncode ([] : List (ℕ × ℕ))
-  | @cons p a ps as hp _ ih =>
-    have hs : ∀ r, spokes (delimit p ++ r) =
-        delimit (delimit [] ++ (true :: p)) ++ spokes r := by
-      intro r
-      unfold spokes
-      rw [blocks_frame, Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-      simp [delimit]
-    have hd : bitDecode (α := ℕ × ℕ) (delimit [] ++ (true :: p)) = some (0, shift a) := by
-      rw [bitDecode_prod_eq, undelimit_delimit]
-      change some (0, decodeNat (true :: p)) = _
-      rw [decode_shift, (Option.some.inj hp : decodeNat p = a)]
-    rw [List.map_cons, List.flatten_cons, hs, decode_list_delimit, hd, ih]
-    rfl
-
-private theorem spokes_iff {v : List Bool} {vs : List ℕ} (hv : bitDecode v = some vs)
-    (N : List Bool) : graphCheck (true :: N) (spokes v) = true ↔
-      vs.Nodup ∧ ∀ a ∈ vs, a < decodeNat N := by
-  have hinj : Function.Injective (fun a => (0, shift a)) := by
-    intro a b h
-    simp only [Prod.mk.injEq, shift] at h
-    omega
-  rw [graphCheck_iff (decode_spokes hv), decode_shift, WellFormed, List.nodup_map_iff hinj,
-    List.forall_mem_map]
-  apply and_congr_right
-  intro _
-  apply forall_congr'
-  intro a
-  apply forall_congr'
-  intro _
-  simp [List.mem_map, shift]
-
-/-! ### Reading the triples -/
-
-/-- Stripping the outer framing concatenates the raw lists of vertices. -/
-private theorem decode_vertices {w : List Bool} {ts : Triples} (hw : bitDecode w = some ts) :
-    bitDecode (unframeBits w) = some ts.flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_frames hw
-  clear hw
-  induction hf with
-  | nil =>
-    simp only [List.map_nil, List.flatten_nil, unframeBits, blocks_nil]
-    exact bitDecode_bitEncode ([] : List ℕ)
-  | @cons p t ps ts hp _ ih =>
-    rw [List.map_cons, List.flatten_cons, List.flatten_cons]
-    have hu : ∀ r, unframeBits (delimit p ++ r) = p ++ unframeBits r := by
-      intro r
-      simp [unframeBits, blocks_frame, List.flatMap_singleton']
-    rw [hu]
-    rw [decode_list_nat] at hp ih ⊢
-    obtain ⟨as, ha, rfl⟩ := Option.map_eq_some_iff.mp hp
-    obtain ⟨bs, hb, hbs⟩ := Option.map_eq_some_iff.mp ih
-    rw [blocks_decode_sound ha, blocks_decode_sound hb, ← List.flatten_append, ← List.map_append,
-      undelimitBlocks_flatten_delimit, Option.map_some, List.map_append, hbs]
-
-/-- The endpoints of the edge `e` match the pair `k` in either orientation. -/
-private def matchesPair (k e : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame k)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (afterFrame k))) ||
-  (decide (decodeNat (firstFrame e) = decodeNat (afterFrame k)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (firstFrame k)))
-
--- The context for a comparison is the edge list followed by one vertex of the triple.
-private def compatible (z b : List Bool) : Bool :=
-  decide (decodeNat (afterFrame z) = decodeNat b) ||
-    anyF matchesPair (delimit (afterFrame z) ++ b) (firstFrame z)
-
-private def rowCheck (z a : List Bool) : Bool :=
-  allF compatible (delimit (firstFrame z) ++ a) (afterFrame z)
-
-private def triangleCheck (E t : List Bool) : Bool :=
-  frameCountEq (encodeNat 3) t && allF rowCheck (delimit E ++ t) t
-
-private theorem compatible_iff {E : List Bool} {es : List (ℕ × ℕ)} (he : bitDecode E = some es)
-    (a b : List Bool) : compatible (delimit E ++ a) b = true ↔
-      decodeNat a = decodeNat b ∨ (decodeNat a, decodeNat b) ∈ es ∨
-        (decodeNat b, decodeNat a) ∈ es := by
-  rw [compatible, firstFrame_delimit, afterFrame_delimit,
-    anyF_decode (Q := fun e => decide (e = (decodeNat a, decodeNat b) ∨
-      e = (decodeNat b, decodeNat a))) he]
-  · simp [List.any_eq_true, and_or_left, exists_or]
-  · rintro e ⟨u, v⟩ h
-    obtain ⟨hu, hv⟩ := decode_pair_fields h
-    simp only [matchesPair, firstFrame_delimit, afterFrame_delimit, Option.some.inj hu,
-      Option.some.inj hv, Prod.mk.injEq, Bool.decide_or, Bool.decide_and]
-
-private theorem triangleCheck_iff {E t : List Bool} {es : List (ℕ × ℕ)} {vs : List ℕ}
-    (he : bitDecode E = some es) (ht : bitDecode t = some vs) :
-    triangleCheck E t = true ↔ Triangle es vs := by
-  classical
-  let adjacent := fun a b : ℕ => a = b ∨ (a, b) ∈ es ∨ (b, a) ∈ es
-  rw [triangleCheck, Bool.and_eq_true, frameCountEq_decode ht, decode_encodeNat,
-    decide_eq_true_eq, allF_decode (Q := fun a => decide (∀ b ∈ vs, adjacent a b)) ht]
-  · simp [Triangle, adjacent, List.all_eq_true]
-  · intro a u hu
-    rw [rowCheck, firstFrame_delimit, afterFrame_delimit,
-      allF_decode (Q := fun b => decide (adjacent u b)) ht]
-    · rw [Bool.eq_iff_iff]
-      simp only [List.all_eq_true, decide_eq_true_eq]
-    · intro b v hv
-      rw [Bool.eq_iff_iff, compatible_iff he, (Option.some.inj hu : decodeNat a = u),
-        (Option.some.inj hv : decodeNat b = v), decide_eq_true_eq]
-
-/-! ### The verifier and its running time -/
-
-private def checkRaw (N E w : List Bool) : Bool :=
-  graphCheck N E && frameCountEq N (unframeBits w) &&
-    graphCheck (true :: N) (spokes (unframeBits w)) && allF triangleCheck E w
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := PartitionIntoTrianglesInstance) q.1).isSome &&
-    (bitDecode (α := Triples) q.2).isSome && checkRaw (firstFrame q.1) (afterFrame q.1) q.2
-
-private theorem verify_iff {x w : List Bool} {i : PartitionIntoTrianglesInstance} {ts : Triples}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some ts) :
-    verify (x, w) = true ↔ WellFormed i ∧ Valid i ts := by
-  classical
-  obtain ⟨n, es⟩ := i
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  have hv := decode_vertices hw
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw, Bool.and_eq_true,
-    graphCheck_iff he, frameCountEq_decode hv, decide_eq_true_eq, spokes_iff hv,
-    (Option.some.inj hn : decodeNat (firstFrame x) = n)]
-  rw [allF_decode (Q := fun t => decide (Triangle es t)) hw]
-  · simp [Valid, List.all_eq_true, and_assoc]
-  · intro t vs ht
-    rw [Bool.eq_iff_iff, triangleCheck_iff he ht, decide_eq_true_eq]
-
 public theorem polyGraphCheck {N E : List Bool → List Bool} (hn : IsPolyTime N)
     (he : IsPolyTime E) : IsPolyTime fun s => graphCheck (N s) (E s) :=
   (polyPair (polyPack hn (polyPack he hn)) he).comp isPolyTime_gcCheck
 
-private theorem polyTriangleCheck :
-    IsPolyTime fun s => triangleCheck (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hm : IsPolyTime fun s => matchesPair (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (g.comp f) (f.comp f)) (polyNatEq (g.comp g) (f.comp g)))
-      (combine Bool.and (polyNatEq (g.comp f) (f.comp g)) (polyNatEq (g.comp g) (f.comp f)))
-  have hc : IsPolyTime fun s => compatible (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (f.comp g) g) (polyAnyF hm (polyPack (f.comp g) g) (f.comp f))
-  have hr : IsPolyTime fun s => rowCheck (firstFrame s) (afterFrame s) :=
-    polyAllF hc (polyPack (f.comp f) g) (f.comp g)
-  exact combine Bool.and (polyFrameCountEq (polyConst (encodeNat 3)) g)
-    (polyAllF hr (polyPack f g) g)
+/-! ### The verifier -/
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hn := hx.comp polyFirstFrame
-  have he := hx.comp polyAfterFrame
-  have hv := hw.comp hu
-  have hi : PolyDecodable PartitionIntoTrianglesInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have ht : PolyDecodable Triples := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hcheck := combine Bool.and (combine Bool.and
-    (combine Bool.and (polyGraphCheck hn he) (polyFrameCountEq hn hv))
-    (polyGraphCheck (polyAppend (polyConst [true]) hn) (hv.comp (polyBlocks _ _ _ :
-      IsPolyTime spokes)))) (polyAllF polyTriangleCheck he hw)
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (ht _ hw)) hcheck
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have henc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [henc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify, checkRaw, spokes, List.singleton_append]
+private def check (z : PartitionIntoTrianglesInstance × Triples) : Bool :=
+  have : Decidable (WellFormed z.1 ∧ Valid z.1 z.2) := by
+    unfold WellFormed Valid Triangle
+    infer_instance
+  decide (WellFormed z.1 ∧ Valid z.1 z.2)
+
+private theorem check_iff {z : PartitionIntoTrianglesInstance × Triples} :
+    check z = true ↔ WellFormed z.1 ∧ Valid z.1 z.2 := by
+  simp [check]
+
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [WellFormed, Valid, Triangle, ← List.dedup_eq_self, ne_eq, Bool.decide_and,
+    Bool.decide_or, decide_not, List.decide_forall_mem]
+  fun_prop
 
 /-- **PARTITION INTO TRIANGLES belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem partitionIntoTriangles_mem_NP :
     partitionIntoTrianglesDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := PartitionIntoTrianglesInstance) x with
-  | none => simp [partitionIntoTrianglesDec, verify, hx]
-  | some i =>
-    simp only [partitionIntoTrianglesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hf⟩
-      obtain ⟨ts, hts⟩ := valid_of_feasible hf
-      exact ⟨bitEncode ts, by simpa using hts.short hx,
-        (verify_iff hx (bitDecode_bitEncode ts)).mpr ⟨hwf, hts⟩⟩
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Triples) w with
-      | none => simp [verify, hw] at h
-      | some ts =>
-        obtain ⟨hwf, hv⟩ := (verify_iff hx hw).mp h
-        exact ⟨hwf, hv.feasible⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn)))
+    (polyCanonical_list (polyCanonical_list cn)) (polyDecodable_list (polyDecodable_list dn))
+    (P := fun i => WellFormed i ∧ PartitionIntoTrianglesFeasible i) (fun x => ?_) polyCheck
+    (fun i ts h => (check_iff.mp h).imp_right Valid.feasible)
+    (Polynomial.C 64 * (Polynomial.X + 1) ^ 2) fun i ⟨hw, hf⟩ => ?_
+  · cases hx : bitDecode (α := PartitionIntoTrianglesInstance) x <;>
+      simp [partitionIntoTrianglesDec, hx]
+  · obtain ⟨ts, hts⟩ := valid_of_feasible hf
+    exact ⟨ts, check_iff.mpr ⟨hw, hts⟩, by simpa using hts.short⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoTriangles
