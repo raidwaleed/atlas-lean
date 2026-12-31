@@ -12,7 +12,7 @@ except with probability negligible in $N$, meaning smaller than every inverse po
 
 ## Expansion
 
-Separate the tail estimate for a nonzero module combination of independent shifted Gaussian samples used in the proof of Lemma 3.11.
+The tail estimate for a module combination of independent Gaussian samples on cosets has a page, listed under Proof depends on, which is still planned, as are the two facts on Gaussians that it uses. It remains to settle these pages and to compare the statement with Lemma 3.11 and its proof in the source.
 
 ## Depends on
 
@@ -21,6 +21,7 @@ Separate the tail estimate for a nonzero module combination of independent shift
 
 ## Proof depends on
 
+- [Tail of a module combination of independent Gaussians on cosets](tail-of-a-module-combination-of-coset-gaussians.md), for the length
 - [Statistical distance of the Module-SIS challenge from uniform](module-sis-challenge-distance.md)
 
 ## Sources
