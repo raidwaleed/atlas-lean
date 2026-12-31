@@ -229,9 +229,6 @@ namespace InnerInverseRank
 
 variable {K : Type*} [Field K] {m n : ℕ}
 
-/-- Matrix rank is the finrank of the range of its coordinate map. -/
-private theorem matrix_rank_eq (A : Matrix (Fin m) (Fin n) K) : A.rank = Rank A.mulVecLin := rfl
-
 variable (A : Matrix (Fin m) (Fin n) K) (G : Matrix (Fin n) (Fin m) K)
 
 private theorem mulVecLin_sandwich :

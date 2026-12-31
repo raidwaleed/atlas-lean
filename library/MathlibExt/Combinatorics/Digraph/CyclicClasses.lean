@@ -98,9 +98,6 @@ public noncomputable def phase (h : IsStronglyConnected V) (r x : V) : ZMod (per
 private lemma at_path (h : IsStronglyConnected V) {r x : V} (p : Path r x) :
     phase h r x = p.length := path_cast _ p (h x r).some
 
-private lemma root_zero (h : IsStronglyConnected V) (r : V) : phase h r r = 0 := by
-  simpa using at_path h (Path.nil : Path r r)
-
 /-- **Walks advance the cyclic class by their length.** Every walk from `x` to `y` has
 length in the one residue class given by the difference between their labels.
 

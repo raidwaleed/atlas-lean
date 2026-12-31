@@ -312,10 +312,6 @@ private theorem tb_odd_zero (j : ℕ) : (2 * j + 1).testBit 0 = true := by
   have h : (2 * j + 1) % 2 = 1 := by omega
   simp [Nat.testBit_zero, h]
 
-private theorem tb_even_succ (j i : ℕ) : (2 * j).testBit (i.succ) = j.testBit i := by
-  have h : 2 * j / 2 = j := by omega
-  simp [Nat.testBit_succ, h]
-
 private theorem tb_odd_succ (j i : ℕ) :
     (2 * j + 1).testBit (i.succ) = j.testBit i := by
   have h : (2 * j + 1) / 2 = j := by omega
