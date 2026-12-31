@@ -21,7 +21,7 @@ be the conditional mutual information, with $H(X_\emptyset) = 0$; for finitely s
 
 ## Proof depends on
 
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 
 ## Expansion
 

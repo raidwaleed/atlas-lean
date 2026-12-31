@@ -11,7 +11,7 @@ Conditional independence implication, conditional linear and affine information 
 - [Conditional independence with uniformity on 2, 3, 4 or 105 values is undecidable](ci-with-fixed-size-uniformity-undecidable.md)
 - [Uniformity on a given number of values is expressible with one fair bit](uniformity-on-k-values-from-a-fair-bit.md)
 - [Satisfiability of affine constraints on joint entropies is undecidable](affine-entropic-constraints-are-undecidable.md)
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 - [Multiplication of uniform support sizes can be tested by independent copies](uniform-support-size-product.md)
 - [A divisor at least the square root of a uniform support size can be tested](uniform-support-size-divisor-and-square-root.md)
 - [Comparison of uniform support sizes can be tested](uniform-support-size-comparison.md)

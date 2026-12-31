@@ -14,7 +14,7 @@ Random variables are discrete (countably many values) with finite entropies, and
 
 ## Proof depends on
 
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 - [Multiplication of uniform support sizes can be tested by independent copies](uniform-support-size-product.md)
 - [Comparison of uniform support sizes can be tested](uniform-support-size-comparison.md)
 
