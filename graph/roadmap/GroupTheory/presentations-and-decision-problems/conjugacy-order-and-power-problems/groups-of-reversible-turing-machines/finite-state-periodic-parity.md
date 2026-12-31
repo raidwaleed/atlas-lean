@@ -15,7 +15,7 @@ For each integer $m\ge 2$, the homomorphism from the group of these centered mac
 
 ## Proof depends on
 
-- [The two machine models are isomorphic for a nontrivial full shift](moving-head-and-moving-tape-isomorphism.md)
+- [The two machine models are isomorphic for a nontrivial full shift](finite-observations-distinguish-full-shift-head-displacements.md)
 - [Finite patterns and cylinders](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/group-foundations/finite-patterns-and-cylinders.md), for the tapes on which an involution moves the head
 - [The sign of a product of $k$ transpositions is $(-1)^k$](../../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-product-of-transpositions.md), for the sign of this involution on periodic tapes
 
