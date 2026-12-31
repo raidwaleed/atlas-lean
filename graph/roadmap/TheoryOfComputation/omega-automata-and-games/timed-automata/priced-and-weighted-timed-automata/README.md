@@ -3,6 +3,7 @@
 Timed automata and timed games whose runs accumulate costs or weights, and the undecidability of optimal reachability, mean-payoff, negative-price and constrained-price problems for them.
 
 - [Updating two encoded numbers at zero cost in a priced timed automaton with three clocks](updating-two-encoded-counters-at-zero-cost.md)
+- [Zero-cost runs of a priced timed automaton simulate a two-counter machine](zero-cost-runs-simulate-a-two-counter-machine.md)
 - [Zero-cost reachability in timed automata with polynomial prices is undecidable](zero-cost-reachability-with-nonlinear-prices-is-undecidable.md)
 - [Mean-payoff games on timed automata with three clocks are undecidable](mean-payoff-games-on-timed-automata-with-three-clocks-are-undecidable.md)
 - [Pareto domination for multi-priced timed automata is undecidable](pareto-domination-for-multi-priced-timed.md)
