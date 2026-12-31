@@ -1410,24 +1410,6 @@ private def lilUpperBad
     lilUpperC q * lilScale (lilGrid q r k) ≤
       ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω}
 
-private lemma lilUpperBad_measurable
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (X : ℕ → Ω → ℝ)
-    (hMeas : ∀ j, Measurable (X j)) (q r k : ℕ) :
-    MeasurableSet (lilUpperBad μ X q r k) := by
-  rw [lilUpperBad]
-  rw [show {ω | ∃ i ∈ Finset.range (lilGrid q (r + 1) k),
-      lilUpperC q * lilScale (lilGrid q r k) ≤
-        ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω} =
-      ⋃ i ∈ (Finset.range (lilGrid q (r + 1) k) : Set ℕ),
-        {ω | lilUpperC q * lilScale (lilGrid q r k) ≤
-          ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω} by
-    ext ω
-    simp]
-  apply MeasurableSet.biUnion (Finset.countable_toSet (Finset.range (lilGrid q (r + 1) k)))
-  intro i hi
-  exact measurableSet_le measurable_const <|
-    Finset.measurable_fun_sum _ fun j _ ↦ lilCentered_measurable X hMeas _ j
-
 private lemma lil_upper_bad_measure_le
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))

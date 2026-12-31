@@ -387,14 +387,6 @@ private def simpleA (i : Fin 18) (k : Fin 19) : ℤ := if k.val=i.val then 1 els
     k.val=i.val+1 then -1 else 0
 private def simpleD (i k : Fin 18) : ℤ := if i=17 then (if k=16 ∨ k=17 then 1 else 0) else if
     k=i then 1 else if k.val=i.val+1 then -1 else 0
-private lemma isGram (i j : Fin 18) : (∑ k : Fin 19,simpleA i k*simpleA j k)=CartanMatrix.A 18 i j ∧
-    (∑ k : Fin 18,simpleD i k*simpleD j k)=CartanMatrix.D 18 i j := by
-  let check (a b : Fin 18) := decide ((∑ k : Fin 19,simpleA a k*simpleA b k)=CartanMatrix.A 18 a b ∧
-    (∑ k : Fin 18,simpleD a k*simpleD b k)=CartanMatrix.D 18 a b)
-  have all : (List.finRange 18).all (fun a => (List.finRange 18).all (check a))=true := by
-    decide +kernel
-  exact of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp all i (List.mem_finRange
-    i)) j (List.mem_finRange j))
 /-- The relevant characteristic-zero Tate classification applied to these minimal charts. -/
 public def TypeAtInfinity (b : Bool) : ℕ×ℕ := if b then (dI.c₄.rootMultiplicity 0,
     dI.Δ.rootMultiplicity 0) else (aI.c₄.rootMultiplicity 0,aI.Δ.rootMultiplicity 0)
