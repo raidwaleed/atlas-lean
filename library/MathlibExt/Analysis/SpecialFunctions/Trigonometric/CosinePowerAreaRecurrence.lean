@@ -127,22 +127,16 @@ private lemma gap_mean_error {f : ℝ → ℝ} {C : ℝ≥0} (hf : LipschitzWith
       |(∫ x in a i..a (i + 1), |f x - f (k * x)|) -
           ∫ x in a i..a (i + 1), meanGap f b x| ≤ 2 * (C : ℝ) * s ^ 2 := by
     have hab : a i ≤ a (i + 1) := by linarith [hwidth i]
-    have hdist (x : ℝ) (hx : x ∈ uIoc (a i) (a (i + 1))) : |x - a i| ≤ s := by
+    have hL {φ : ℝ → ℝ} (hφ : LipschitzWith C φ) (x : ℝ) (hx : x ∈ uIoc (a i) (a (i + 1))) :
+        |φ x - φ (a i)| ≤ C * s := by
       rw [uIoc_of_le hab] at hx
-      rw [abs_of_nonneg (sub_nonneg.mpr hx.1.le)]
+      refine (hφ.dist_le_mul x (a i)).trans (mul_le_mul_of_nonneg_left ?_ C.coe_nonneg)
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hx.1.le)]
       linarith [hx.2, hwidth i]
     have h₁ := integral_abs_sub_le hg (g := fun x => |f (a i) - f (k * x)|) (by fun_prop)
-      (E := (C : ℝ) * s) (a := a i) (b := a (i + 1)) (fun x hx =>
-        (abs_gap_sub_le _ _ _).trans (by
-          simpa only [Real.dist_eq] using (hf.dist_le_mul x (a i)).trans
-            (mul_le_mul_of_nonneg_left (by simpa only [Real.dist_eq] using hdist x hx)
-              C.coe_nonneg)))
+      (a := a i) (b := a (i + 1)) fun x hx => (abs_gap_sub_le _ _ _).trans (hL hf x hx)
     have h₂ := integral_abs_sub_le hm (g := fun _ => meanGap f b (a i)) continuous_const
-      (E := (C : ℝ) * s) (a := a i) (b := a (i + 1)) (fun x hx =>
-        by
-          simpa only [Real.dist_eq] using (hM.dist_le_mul x (a i)).trans
-            (mul_le_mul_of_nonneg_left (by simpa only [Real.dist_eq] using hdist x hx)
-              C.coe_nonneg))
+      (a := a i) (b := a (i + 1)) (hL hM)
     have hfrozen := integral_frozen_cell hk' hp he i (f (a i))
     change (∫ x in (i : ℝ) * s..(i + 1 : ℝ) * s, |f (a i) - f (k * x)|) = _ at hfrozen
     rw [← Nat.cast_add_one] at hfrozen
@@ -177,6 +171,8 @@ private lemma tendsto_gap_mean {f : ℝ → ℝ} {C : ℝ≥0} (hf : LipschitzWi
       (tendsto_inv_atTop_zero.comp
         (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul (2 * (C : ℝ) * b ^ 2)
 
+private lemma hasDerivAt_weight (b x : ℝ) : HasDerivAt (fun t => b - 2 * t) (-2) x := by
+  simpa only [mul_one] using ((hasDerivAt_id' x).const_mul (2 : ℝ)).const_sub b
 
 private lemma primitive_hasDerivAt {f : ℝ → ℝ} (hf : Continuous f) (x : ℝ) :
     HasDerivAt (fun z => ∫ y in (0 : ℝ)..z, f y) (f x) x :=
@@ -193,8 +189,9 @@ private lemma integral_meanGap {f : ℝ → ℝ} (hf : Continuous f) {b : ℝ} (
   let F (x : ℝ) := ∫ y in (0 : ℝ)..x, f y
   have hF (x : ℝ) : HasDerivAt F (f x) x := primitive_hasDerivAt hf x
   have hFc : Continuous F := continuous_iff_continuousAt.mpr fun x => (hF x).continuousAt
-  have hmean (x : ℝ) (hx : x ∈ Icc 0 b) :
+  have hmean (x : ℝ) (hx : x ∈ uIcc 0 b) :
       meanGap f b x = b⁻¹ * (2 * F x - F b + (b - 2 * x) * f x) := by
+    rw [uIcc_of_le hb.le] at hx
     unfold meanGap
     congr 1
     let g (y : ℝ) := |f x - f y|
@@ -221,35 +218,20 @@ private lemma integral_meanGap {f : ℝ → ℝ} (hf : Continuous f) {b : ℝ} (
       integral_const, integral_const, smul_eq_mul, smul_eq_mul]
     change F x - (x - 0) * f x + ((b - x) * f x - (F b - F x)) = _
     ring
+  -- Integrate by parts with the weight itself, so the remaining integral is a multiple of ∫ F.
   have hparts := integral_mul_deriv_eq_deriv_mul (a := (0 : ℝ)) (b := b)
-    (u := fun x => x) (v := F) (u' := fun _ => 1) (v' := f)
-    (fun x _ => hasDerivAt_id x) (fun x _ => hF x)
+    (u := fun x => b - 2 * x) (v := F) (u' := fun _ => -2) (v' := f)
+    (fun x _ => hasDerivAt_weight b x) (fun x _ => hF x)
     (continuous_const.intervalIntegrable 0 b) (hf.intervalIntegrable 0 b)
-  simp only [zero_mul, sub_zero, one_mul] at hparts
+  simp only [show F 0 = 0 from integral_same, mul_zero, sub_zero, integral_const_mul] at hparts
   have hw : Continuous (fun x => (b - 2 * x) * f x) := by fun_prop
-  have hw_eq : (∫ x in (0 : ℝ)..b, (b - 2 * x) * f x) =
-      b * F b - 2 * ∫ x in (0 : ℝ)..b, x * f x := by
-    calc
-      _ = ∫ x in (0 : ℝ)..b, b * f x - 2 * (x * f x) :=
-        integral_congr (fun x _ => by ring)
-      _ = _ := by
-        have h₁ : Continuous (fun x => b * f x) := by fun_prop
-        have h₂ : Continuous (fun x => 2 * (x * f x)) := by fun_prop
-        rw [integral_sub (h₁.intervalIntegrable 0 b) (h₂.intervalIntegrable 0 b),
-          integral_const_mul, integral_const_mul]
-  calc
-    _ = ∫ x in (0 : ℝ)..b, b⁻¹ * (2 * F x - F b + (b - 2 * x) * f x) := by
-      apply integral_congr
-      rw [uIcc_of_le hb.le]
-      exact hmean
-    _ = _ := by
-      have hF₂ : Continuous (fun x => 2 * F x) := by fun_prop
-      have hF₃ : Continuous (fun x => 2 * F x - F b) := by fun_prop
-      rw [integral_const_mul, integral_add (hF₃.intervalIntegrable 0 b)
-          (hw.intervalIntegrable 0 b),
-        integral_sub (hF₂.intervalIntegrable 0 b) (continuous_const.intervalIntegrable 0 b),
-        integral_const_mul, integral_const, smul_eq_mul, sub_zero, hw_eq, hparts]
-      ring
+  have hF₂ := hFc.const_mul 2
+  have hF₃ : Continuous (fun x => 2 * F x - F b) := hF₂.sub continuous_const
+  rw [integral_congr hmean, integral_const_mul,
+    integral_add (hF₃.intervalIntegrable 0 b) (hw.intervalIntegrable 0 b),
+    integral_sub (hF₂.intervalIntegrable 0 b) (continuous_const.intervalIntegrable 0 b),
+    integral_const_mul, integral_const, smul_eq_mul, hparts]
+  ring
 
 private lemma hasDerivAt_pow_cos (m : ℕ) (x : ℝ) :
     HasDerivAt (fun t => cos t ^ (m + 2))
@@ -276,13 +258,9 @@ private lemma weightedCos_recursion (m : ℕ) (b : ℝ) (h : sin b = 0 ∨ cos b
   let g (x : ℝ) := -((m : ℝ) + 2) * cos x ^ (m + 1) * sin x
   let A := ((m : ℝ) + 2) * ((m : ℝ) + 1)
   let B := ((m : ℝ) + 2) ^ 2
-  have hwd (x : ℝ) : HasDerivAt w (-2) x := by
-    convert (hasDerivAt_const x b).sub ((hasDerivAt_id x).const_mul (2 : ℝ)) using 1
-    · rfl
-    · norm_num
   have hd (x : ℝ) : HasDerivAt (fun t => w t * g t + 2 * cos t ^ (m + 2))
       (A * (w x * cos x ^ m) - B * (w x * cos x ^ (m + 2))) x := by
-    convert ((hwd x).mul (hasDerivAt_pow_cos_derivative m x)).add
+    convert ((hasDerivAt_weight b x).mul (hasDerivAt_pow_cos_derivative m x)).add
       ((hasDerivAt_pow_cos m x).const_mul 2) using 1
     dsimp [A, B, g]
     ring
@@ -299,41 +277,29 @@ private lemma weightedCos_recursion (m : ℕ) (b : ℝ) (h : sin b = 0 ∨ cos b
   linarith only [hi]
 
 private lemma cosPow_lipschitz (n : ℕ) : LipschitzWith (n : ℝ≥0) (fun x : ℝ => cos x ^ n) := by
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  simp only [dist_eq_norm, NNReal.coe_natCast]
-  apply Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-    (f := fun t => cos t ^ n) (f' := fun t => (n : ℝ) * cos t ^ (n - 1) * -sin t)
-    (s := univ) (x := y) (y := x)
-  · intro t _
-    exact ((hasDerivAt_cos t).pow n).hasDerivWithinAt
-  · intro t _
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_pow, abs_neg,
-      abs_of_nonneg (Nat.cast_nonneg n)]
-    calc
-      _ ≤ ((n : ℝ) * 1) * 1 := by
-        gcongr
-        · exact pow_le_one₀ (abs_nonneg _) (abs_cos_le_one t)
-        · exact abs_sin_le_one t
-      _ = _ := by ring
-  · exact convex_univ
-  · exact mem_univ y
-  · exact mem_univ x
+  refine lipschitzWith_of_nnNorm_deriv_le (by fun_prop) fun x => ?_
+  rw [((hasDerivAt_cos x).fun_pow n).deriv, ← NNReal.coe_le_coe, coe_nnNorm,
+    norm_mul, norm_mul, norm_pow, norm_neg, NNReal.coe_natCast, Real.norm_natCast, mul_assoc]
+  apply mul_le_of_le_one_right n.cast_nonneg
+  calc
+    _ ≤ ‖sin x‖ := mul_le_of_le_one_left (norm_nonneg _)
+      (pow_le_one₀ (norm_nonneg _) (abs_cos_le_one x))
+    _ ≤ 1 := abs_sin_le_one x
+
+private lemma cosPow_gap_limit {n : ℕ} {b : ℝ} (hb : 0 < b)
+    (hp : Function.Periodic (fun x => cos x ^ n) (2 * b))
+    (hanti : AntitoneOn (fun x => cos x ^ n) (Icc 0 b)) :
+    Tendsto (fun k : ℕ => ∫ x in (0 : ℝ)..b, |cos x ^ n - cos (k * x) ^ n|) atTop
+      (𝓝 ((2 / b) * weightedCos n b)) := by
+  have hc := cosPow_lipschitz n
+  have hl := tendsto_gap_mean hc hb hp (fun x => by simp only [cos_neg])
+  rw [integral_meanGap hc.continuous hb hanti] at hl
+  exact hl
 
 private lemma cosPowArea_odd_limit {n : ℕ} (hn : Odd n) :
-    Tendsto (fun k : ℕ => cosPowArea n k) atTop (𝓝 ((2 / π) * weightedCos n π)) := by
-  let f (x : ℝ) := cos x ^ n
-  have hc : LipschitzWith (n : ℝ≥0) f := cosPow_lipschitz n
-  have hp : Function.Periodic f (2 * π) := by
-    intro x
-    change cos (x + 2 * π) ^ n = cos x ^ n
-    rw [show x + 2 * π = (x + π) + π by ring, cos_add_pi, cos_add_pi, neg_neg]
-  have he (x : ℝ) : f (-x) = f x := by simp [f]
-  have hanti : AntitoneOn f (Icc 0 π) := fun x hx y hy hxy =>
+    Tendsto (fun k : ℕ => cosPowArea n k) atTop (𝓝 ((2 / π) * weightedCos n π)) :=
+  cosPow_gap_limit pi_pos (cos_periodic.comp (fun t => t ^ n)) fun _ hx _ hy hxy =>
     hn.strictMono_pow.monotone (strictAntiOn_cos.antitoneOn hx hy hxy)
-  have hl := tendsto_gap_mean hc pi_pos hp he
-  rw [integral_meanGap hc.continuous pi_pos hanti] at hl
-  exact hl
 
 private lemma cosPowArea_even_eq {n : ℕ} (hn : Even n) (k : ℕ) :
     cosPowArea n k = 2 * ∫ x in (0 : ℝ)..(π / 2), |cos x ^ n - cos (k * x) ^ n| := by
@@ -354,27 +320,16 @@ private lemma cosPowArea_even_eq {n : ℕ} (hn : Even n) (k : ℕ) :
 
 private lemma cosPowArea_even_limit {n : ℕ} (hn : Even n) :
     Tendsto (fun k : ℕ => cosPowArea n k) atTop (𝓝 ((4 / (π / 2)) * weightedCos n (π / 2))) := by
-  let f (x : ℝ) := cos x ^ n
-  have hb : 0 < π / 2 := half_pos pi_pos
-  have hc : LipschitzWith (n : ℝ≥0) f := cosPow_lipschitz n
-  have hp : Function.Periodic f (2 * (π / 2)) := by
+  have hp : Function.Periodic (fun x => cos x ^ n) (2 * (π / 2)) := by
     intro x
-    change cos (x + 2 * (π / 2)) ^ n = cos x ^ n
-    rw [show 2 * (π / 2) = π by ring, cos_add_pi, hn.neg_pow]
-  have he (x : ℝ) : f (-x) = f x := by simp [f]
-  have himp {x : ℝ} (hx : x ∈ Icc (0 : ℝ) (π / 2)) : x ∈ Icc (0 : ℝ) π :=
-    ⟨hx.1, hx.2.trans (by linarith [pi_pos])⟩
-  have hanti : AntitoneOn f (Icc 0 (π / 2)) := by
+    simp only [mul_div_cancel₀ π (two_ne_zero' ℝ), cos_add_pi, hn.neg_pow]
+  have hanti : AntitoneOn (fun x => cos x ^ n) (Icc 0 (π / 2)) := by
     intro x hx y hy hxy
-    exact pow_le_pow_left₀ (cos_nonneg_of_mem_Icc ⟨by linarith [hy.1], hy.2⟩)
-      (strictAntiOn_cos.antitoneOn (himp hx) (himp hy) hxy) n
-  have hl := tendsto_gap_mean hc hb hp he
-  rw [integral_meanGap hc.continuous hb hanti] at hl
-  have h := hl.const_mul 2
-  change Tendsto (fun k : ℕ => 2 * ∫ x in (0 : ℝ)..(π / 2), |cos x ^ n - cos (k * x) ^ n|)
-    atTop (𝓝 (2 * ((2 / (π / 2)) * weightedCos n (π / 2)))) at h
-  rw [show 2 * ((2 / (π / 2)) * weightedCos n (π / 2)) =
-    (4 / (π / 2)) * weightedCos n (π / 2) by ring] at h
+    have hy₀ := cos_nonneg_of_mem_Icc ⟨(neg_nonpos.mpr pi_div_two_pos.le).trans hy.1, hy.2⟩
+    exact pow_le_pow_left₀ hy₀
+      (cos_le_cos_of_nonneg_of_le_pi hx.1 (hy.2.trans (half_le_self pi_pos.le)) hxy) n
+  have h := (cosPow_gap_limit pi_div_two_pos hp hanti).const_mul 2
+  rw [← mul_assoc, show 2 * (2 / (π / 2)) = 4 / (π / 2) by ring] at h
   exact h.congr fun k => (cosPowArea_even_eq hn k).symm
 
 private lemma scaled_recursion (m : ℕ) (b r : ℝ) (h : sin b = 0 ∨ cos b = 0) :
@@ -447,11 +402,7 @@ private lemma integral_weighted_cos_odd {a : ℕ} (ha : Odd a) :
     have hs := ((hasDerivAt_sin ((a : ℝ) * x)).comp x hx).div_const (a : ℝ)
     have hc := (((hasDerivAt_cos ((a : ℝ) * x)).comp x hx).const_mul (2 : ℝ)).div_const
       ((a : ℝ) ^ 2)
-    have hw : HasDerivAt (fun t => π - 2 * t) (-2) x := by
-      convert (hasDerivAt_const x π).sub ((hasDerivAt_id x).const_mul (2 : ℝ)) using 1
-      · rfl
-      · norm_num
-    convert (hw.mul hs).sub hc using 1
+    convert ((hasDerivAt_weight π x).mul hs).sub hc using 1
     · rfl
     · simp only [Function.comp_apply, mul_one]
       field_simp [ha₀]
