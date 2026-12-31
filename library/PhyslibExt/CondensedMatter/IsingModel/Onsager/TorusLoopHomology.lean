@@ -187,89 +187,44 @@ private lemma ons_portEdge_ne_seam_of_coord_eq {L : ℕ} [hL : Fact (2 < L)]
   rw [heq, hseam, Sym2.mk_isDiag_iff] at hdiag
   exact one_ne_zero (neg_eq_zero.mp hdiag.symm)
 
+/-- Modulo `L > 2`, a step by `+1` traverses the unordered edge `{0, -1}` exactly when
+it starts at `-1`, and a step by `-1` traverses it exactly when it starts at `0`. -/
+private lemma ons_seam_step_iff {L : ℕ} [Fact (2 < L)] (a : ZMod L) :
+    (s(a, a + 1) = s(0, -1) ↔ a = -1) ∧ (s(a, a - 1) = s(0, -1) ↔ a = 0) := by
+  have forward (x : ZMod L) : s(x, x + 1) = s(0, -1) ↔ x = -1 := by
+    rw [Sym2.eq_iff, add_eq_zero_iff_eq_neg, and_self]
+    apply or_iff_right
+    rintro ⟨rfl, h⟩
+    exact ons_two_ne_zero (L := L) (by linear_combination h)
+  refine ⟨forward a, ?_⟩
+  rw [Sym2.eq_swap]
+  simpa only [sub_add_cancel, sub_eq_neg_self] using forward (a - 1)
+
 lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
     ons_xSeamEdge L (ons_portEdge L d) ↔ ons_xWrap d := by
-  rcases d with ⟨p, mu⟩
+  rcases d with ⟨⟨x, y⟩, mu⟩
+  have hrow (x' : ZMod L) : ons_xSeamEdge L s((x, y), (x', y)) ↔ s(x, x') = s(0, -1) :=
+    ⟨fun ⟨_, h⟩ => congrArg (Sym2.map Prod.fst) h,
+      fun h => ⟨y, congrArg (Sym2.map (·, y)) h⟩⟩
   fin_cases mu <;> simp only [ons_xWrap] <;> norm_num
-  · exact show ons_xSeamEdge L (ons_portEdge L (p, 0)) ↔ p.1 = -1 from by
-      simp only [ons_xSeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
-        Prod.mk.injEq]
-      constructor
-      · rintro ⟨y, (⟨hp, hstep, -⟩ | ⟨hp, -, -⟩)⟩
-        · have hx : p.1 = 0 := congrArg Prod.fst hp
-          rw [hx] at hstep
-          exfalso
-          apply (ons_two_ne_zero (L := L))
-          linear_combination hstep
-        · simpa using congrArg Prod.fst hp
-      · intro hp
-        refine ⟨p.2, Or.inr ⟨Prod.ext hp rfl, ?_, rfl⟩⟩
-        rw [hp]
-        simp
-  · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 1)) from by
-      rintro ⟨y, heq⟩
-      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
-  · exact show ons_xSeamEdge L (ons_portEdge L (p, 2)) ↔ p.1 = 0 from by
-      simp only [ons_xSeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
-        Prod.mk.injEq]
-      constructor
-      · rintro ⟨y, (⟨hp, -, -⟩ | ⟨hp, hstep, -⟩)⟩
-        · simpa using congrArg Prod.fst hp
-        · have hx : p.1 = -1 := congrArg Prod.fst hp
-          rw [hx] at hstep
-          exfalso
-          apply (ons_two_ne_zero (L := L))
-          linear_combination -hstep
-      · intro hp
-        refine ⟨p.2, Or.inl ⟨Prod.ext hp rfl, ?_, rfl⟩⟩
-        rw [hp]
-        simp
-  · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 3)) from by
-      rintro ⟨y, heq⟩
-      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
+  · exact (hrow (x + 1)).trans (ons_seam_step_iff x).1
+  · exact fun ⟨_, heq⟩ => ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
+  · exact (hrow (x - 1)).trans (ons_seam_step_iff x).2
+  · exact fun ⟨_, heq⟩ => ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
 
 lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
     ons_ySeamEdge L (ons_portEdge L d) ↔ ons_yWrap d := by
-  rcases d with ⟨p, mu⟩
+  rcases d with ⟨⟨x, y⟩, mu⟩
+  have hcol (y' : ZMod L) : ons_ySeamEdge L s((x, y), (x, y')) ↔ s(y, y') = s(0, -1) :=
+    ⟨fun ⟨_, h⟩ => congrArg (Sym2.map Prod.snd) h,
+      fun h => ⟨x, congrArg (Sym2.map (x, ·)) h⟩⟩
   fin_cases mu <;> simp only [ons_yWrap] <;> norm_num
-  · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 0)) from by
-      rintro ⟨x, heq⟩
-      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
-  · exact show ons_ySeamEdge L (ons_portEdge L (p, 1)) ↔ p.2 = -1 from by
-      simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
-        Prod.mk.injEq]
-      constructor
-      · rintro ⟨x, (⟨hp, -, hstep⟩ | ⟨hp, -, -⟩)⟩
-        · have hy : p.2 = 0 := congrArg Prod.snd hp
-          rw [hy] at hstep
-          exfalso
-          apply (ons_two_ne_zero (L := L))
-          linear_combination hstep
-        · simpa using congrArg Prod.snd hp
-      · intro hp
-        refine ⟨p.1, Or.inr ⟨Prod.ext rfl hp, rfl, ?_⟩⟩
-        rw [hp]
-        simp
-  · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 2)) from by
-      rintro ⟨x, heq⟩
-      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
-  · exact show ons_ySeamEdge L (ons_portEdge L (p, 3)) ↔ p.2 = 0 from by
-      simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
-        Prod.mk.injEq]
-      constructor
-      · rintro ⟨x, (⟨hp, -, -⟩ | ⟨hp, -, hstep⟩)⟩
-        · simpa using congrArg Prod.snd hp
-        · have hy : p.2 = -1 := congrArg Prod.snd hp
-          rw [hy] at hstep
-          exfalso
-          apply (ons_two_ne_zero (L := L))
-          linear_combination -hstep
-      · intro hp
-        refine ⟨p.1, Or.inl ⟨Prod.ext rfl hp, rfl, ?_⟩⟩
-        rw [hp]
-        simp
+  · exact fun ⟨_, heq⟩ => ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
+  · exact (hcol (y + 1)).trans (ons_seam_step_iff y).1
+  · exact fun ⟨_, heq⟩ => ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
+  · exact (hcol (y - 1)).trans (ons_seam_step_iff y).2
 
 /-- Decidability of `ons_xSeamEdge`, by classical logic. -/
 noncomputable instance ons_xSeamEdge_decidable {L : ℕ}
@@ -361,23 +316,10 @@ lemma ons_dartEdgeSet_ySeam_card {L n : ℕ}
 
 lemma ons_intParity_eq_zmod (m : ℤ) :
     ons_intParity m = (m : ZMod 2) := by
-  apply Fin.ext
-  by_cases hm : Even m
-  · simp only [ons_intParity, ite_eq_left hm, Fin.val_zero]
-    have hz : (m : ZMod 2) = 0 := by
-      rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-      exact even_iff_two_dvd.mp hm
-    have hv := congrArg ZMod.val hz
-    exact hv.symm
-  · have ho := Int.not_even_iff_odd.mp hm
-    simp only [ons_intParity, ite_eq_right hm, Fin.val_one]
-    rcases ho with ⟨k, rfl⟩
-    have htwo : (2 : ZMod 2) = 0 := by decide
-    have hz : (((2 * k + 1 : ℤ) : ZMod 2)) = 1 := by
-      push_cast
-      rw [htwo, zero_mul, zero_add]
-    have hv := congrArg ZMod.val hz
-    exact hv.symm
+  unfold ons_intParity
+  split_ifs with h
+  · exact h.intCast_zmod_two.symm
+  · exact (Int.not_even_iff_odd.mp h).intCast_zmod_two.symm
 
 lemma ons_xWrapSign_cast {L : ℕ} (d : ons_Dart L) :
     ((ons_xWrapSign d : ℤ) : ZMod 2) =
@@ -429,25 +371,13 @@ lemma ons_evenHomology_dartEdgeSet_eq_windingParity
   have hL : (L : ℤ) ≠ 0 := by
     exact_mod_cast (Nat.ne_of_gt (lt_trans (by decide : 0 < 2)
       (Fact.out : 2 < L)))
-  have hxwrap := ons_sum_dirExponentX_eq_wrap d hvalid
-  have hywrap := ons_sum_dirExponentY_eq_wrap d hvalid
-  have hx : mx = ∑ k, ons_xWrapSign (d k) := by
-    apply mul_left_cancel₀ hL
-    exact hmx.symm.trans hxwrap
-  have hy : my = ∑ k, ons_yWrapSign (d k) := by
-    apply mul_left_cancel₀ hL
-    exact hmy.symm.trans hywrap
-  apply Prod.ext
-  · change
-      ⟨((ons_dartEdgeSet d).filter (ons_xSeamEdge L)).card % 2,
-          Nat.mod_lt _ (by decide)⟩ = ons_intParity mx
-    rw [ons_dartEdgeSet_xSeam_card d hvalid hsite hnu, hx]
-    exact (ons_intParity_sum_xWrapSign d).symm
-  · change
-      ⟨((ons_dartEdgeSet d).filter (ons_ySeamEdge L)).card % 2,
-          Nat.mod_lt _ (by decide)⟩ = ons_intParity my
-    rw [ons_dartEdgeSet_ySeam_card d hvalid hsite hnu, hy]
-    exact (ons_intParity_sum_yWrapSign d).symm
+  have hx : mx = ∑ k, ons_xWrapSign (d k) :=
+    mul_left_cancel₀ hL (hmx.symm.trans (ons_sum_dirExponentX_eq_wrap d hvalid))
+  have hy : my = ∑ k, ons_yWrapSign (d k) :=
+    mul_left_cancel₀ hL (hmy.symm.trans (ons_sum_dirExponentY_eq_wrap d hvalid))
+  simp only [ons_evenHomology, ons_windingParity, hx, hy, ons_intParity_sum_xWrapSign,
+    ons_intParity_sum_yWrapSign, ons_dartEdgeSet_xSeam_card d hvalid hsite hnu,
+    ons_dartEdgeSet_ySeam_card d hvalid hsite hnu]
 
 lemma ons_dartEdgeSet_card {L n : ℕ} [Fact (2 < L)] [NeZero n]
     (d : Fin n → ons_Dart L)
@@ -492,20 +422,7 @@ lemma ons_loopWeight_spinPhase_eq_spinCharacter
         (ons_spinPhase L a) (ons_spinPhase L b)) d =
       -(ons_spinCharacter a b
           (ons_evenHomology L (ons_dartEdgeSet d)) : ℂ) * x ^ n := by
-  rw [ons_loopWeight_spinPhase_eq_homology
-    x omega a b d hvalid hsite hnu, hgeom]
-  have hchar := ons_spinLinear_mul_quadratic a b
-    (ons_evenHomology L (ons_dartEdgeSet d))
-  calc
-    ons_spinLinearCharacter a b (ons_evenHomology L (ons_dartEdgeSet d)) *
-        (-(ons_spinCharacter 0 0
-          (ons_evenHomology L (ons_dartEdgeSet d)) : ℂ) * x ^ n) =
-      -(ons_spinLinearCharacter a b
-          (ons_evenHomology L (ons_dartEdgeSet d)) *
-        (ons_spinCharacter 0 0
-          (ons_evenHomology L (ons_dartEdgeSet d)) : ℂ)) * x ^ n := by ring
-    _ = -(ons_spinCharacter a b
-          (ons_evenHomology L (ons_dartEdgeSet d)) : ℂ) * x ^ n := by
-      rw [hchar]
+  rw [ons_loopWeight_spinPhase_eq_homology x omega a b d hvalid hsite hnu, hgeom,
+    ← mul_assoc, mul_neg, ons_spinLinear_mul_quadratic]
 
 end StatMech.Onsager
