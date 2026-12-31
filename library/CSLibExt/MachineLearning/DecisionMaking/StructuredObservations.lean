@@ -133,7 +133,10 @@ theorem iSup_meanReward_eq {π : D} (hπ : M.IsOptimalDecision π) :
 
 end Model
 
--- Histories of `t` rounds: the decision, reward and observation of each round.
+/-- **History.** A history of $t$ rounds is the sequence of the decision, the reward and the observation of
+each round.
+
+Source: introduced here as notation. -/
 abbrev History (D O : Type*) (t : ℕ) : Type _ := Fin t → D × (ℝ × O)
 
 /-- **Learner.** For each history length $t$, a learner supplies a probability kernel from histories
@@ -173,16 +176,28 @@ history. -/
 noncomputable def regret (M : Model D O) (p : Learner D O) (T : ℕ) : ℝ :=
   ∑ t : Fin T, ∫ h, ((⨆ π, M.meanReward π) - M.meanReward (h t).1) ∂historyLaw M p T
 
-private theorem measurable_snoc (n : ℕ) :
+/-- **Appending a round to a history is measurable.** The map that sends a history of $n$ rounds, a
+decision and an outcome to the history of $n + 1$ rounds ending with that round is measurable, for
+the product σ-algebras.
+
+Source: derived here, from the measurable equivalence that separates one coordinate of a tuple
+(MeasurableEquiv.piFinSuccAbove). -/
+theorem measurable_snoc (n : ℕ) :
     Measurable fun q : (History D O n × D) × (ℝ × O) => (Fin.snoc q.1.1 (q.1.2, q.2) :
       History D O (n + 1)) := by
-  refine measurable_pi_iff.2 fun i => ?_
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [Fin.snoc_last]; fun_prop
-  · simp only [Fin.snoc_castSucc]
-    exact (measurable_pi_apply j).comp (measurable_fst.comp measurable_fst)
+  have h := (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => D × ℝ × O)
+    (Fin.last n)).symm.measurable.comp (((measurable_snd.comp measurable_fst).prodMk
+      measurable_snd).prodMk (measurable_fst.comp (measurable_fst (α := History D O n × D)
+        (β := ℝ × O))))
+  convert h using 2 with q
+  exact (Fin.insertNth_last' (q.1.2, q.2) q.1.1).symm
 
-instance (M : Model D O) (p : Learner D O) (n : ℕ) : IsProbabilityMeasure (historyLaw M p n) := by
+/-- **The law of a history is a probability measure**, for every model, learner and number of
+rounds.
+
+Source: derived here, by induction on the number of rounds. -/
+instance isProbabilityMeasure_historyLaw (M : Model D O) (p : Learner D O) (n : ℕ) :
+    IsProbabilityMeasure (historyLaw M p n) := by
   induction n with
   | zero => simp only [historyLaw]; infer_instance
   | succ n ih =>
