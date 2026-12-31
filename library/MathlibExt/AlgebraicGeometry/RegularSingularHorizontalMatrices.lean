@@ -125,77 +125,63 @@ section Evaluated
 
 variable {l m n : ℕ} {z : ℂ}
 
-private lemma mul_apply_mem {M : Matrix (Fin l) (Fin m) RationalFunctions}
-    {N : Matrix (Fin m) (Fin n) RationalFunctions} (hM : ∀ i j, M i j ∈ finiteLocalRing z)
-    (hN : ∀ i j, N i j ∈ finiteLocalRing z) (i : Fin l) (j : Fin n) :
-    (M * N) i j ∈ finiteLocalRing z := by
-  rw [Matrix.mul_apply]
-  exact sum_mem fun k _ ↦ mul_mem (hM i k) (hN k j)
+private lemma eventually_apply_mem (M : Matrix (Fin m) (Fin n) RationalFunctions) :
+    ∀ᶠ z in cofinite, ∀ i j, M i j ∈ finiteLocalRing z :=
+  eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ eventually_mem_finiteLocalRing (M i j)
 
 private lemma evaluated_one : evaluated (1 : Matrix (Fin n) (Fin n) RationalFunctions) z = 1 := by
   ext i j
   rcases eq_or_ne i j with rfl | h <;> simp [evaluated, *]
 
-private lemma evaluated_mul {M : Matrix (Fin l) (Fin m) RationalFunctions}
-    {N : Matrix (Fin m) (Fin n) RationalFunctions} (hM : ∀ i j, M i j ∈ finiteLocalRing z)
-    (hN : ∀ i j, N i j ∈ finiteLocalRing z) :
-    evaluated (M * N) z = evaluated M z * evaluated N z := by
-  ext i j
-  calc evaluated (M * N) z i j
-      = evalHom z (∑ k, ⟨_, hM i k⟩ * ⟨_, hN k j⟩) :=
-        congrArg (RatFunc.eval (RingHom.id ℂ) z) (by simp [Matrix.mul_apply])
-    _ = ∑ k, evalHom z ⟨_, hM i k⟩ * evalHom z ⟨_, hN k j⟩ := by simp only [map_sum, map_mul]
-    _ = (evaluated M z * evaluated N z) i j := by rw [Matrix.mul_apply]; rfl
+/-- For rational matrices `M` and `N`, the value of `M N` is the product of the values at all but
+finitely many points. -/
+private lemma evaluated_mul (M : Matrix (Fin l) (Fin m) RationalFunctions)
+    (N : Matrix (Fin m) (Fin n) RationalFunctions) :
+    ∀ᶠ z in cofinite, evaluated (M * N) z = evaluated M z * evaluated N z := by
+  filter_upwards [eventually_apply_mem M, eventually_apply_mem N] with z hM hN
+  exact (congrArg (evaluated · z) (Matrix.map_mul (f := (finiteLocalRing z).subtype)
+    (L := .of fun i j ↦ ⟨_, hM i j⟩) (M := .of fun i j ↦ ⟨_, hN i j⟩))).symm.trans
+      (Matrix.map_mul (f := evalHom z))
 
-private lemma evaluated_add {M N : Matrix (Fin m) (Fin n) RationalFunctions}
-    (hM : ∀ i j, M i j ∈ finiteLocalRing z) (hN : ∀ i j, N i j ∈ finiteLocalRing z) :
-    evaluated (M + N) z = evaluated M z + evaluated N z := by
+/-- For rational matrices `M` and `N`, the value of `M - N` is the difference of the values at all
+but finitely many points. -/
+private lemma evaluated_sub (M N : Matrix (Fin m) (Fin n) RationalFunctions) :
+    ∀ᶠ z in cofinite, evaluated (M - N) z = evaluated M z - evaluated N z := by
+  filter_upwards [eventually_apply_mem M, eventually_apply_mem N] with z hM hN
   ext i j
-  exact map_add (evalHom z) ⟨_, hM i j⟩ ⟨_, hN i j⟩
-
-private lemma evaluated_smul {τ : RationalFunctions} {M : Matrix (Fin m) (Fin n) RationalFunctions}
-    (hτ : τ ∈ finiteLocalRing z) (hM : ∀ i j, M i j ∈ finiteLocalRing z) :
-    evaluated (τ • M) z = RatFunc.eval (RingHom.id ℂ) z τ • evaluated M z := by
-  ext i j
-  exact map_mul (evalHom z) ⟨τ, hτ⟩ ⟨_, hM i j⟩
+  exact map_sub (evalHom z) ⟨_, hM i j⟩ ⟨_, hN i j⟩
 
 private lemma hasDerivAt_evaluated (δ : RationalDerivative)
     {M : Matrix (Fin m) (Fin n) RationalFunctions} (hM : ∀ i j, M i j ∈ finiteLocalRing z) :
     HasDerivAt (evaluated M) (evaluated (M.map δ.derivation) z) z :=
   hasDerivAt_matrix.2 fun i j ↦ (δ.hasDerivAt_eval (hM i j)).2
 
-private lemma eventually_apply_mem (M : Matrix (Fin m) (Fin n) RationalFunctions) :
-    ∀ᶠ z in cofinite, ∀ i j, M i j ∈ finiteLocalRing z :=
-  eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ eventually_mem_finiteLocalRing (M i j)
-
 /-- Rational matrices with the same values at all but finitely many points are equal. -/
 private lemma eq_of_eventually_evaluated_eq {M N : Matrix (Fin m) (Fin n) RationalFunctions}
     (h : ∀ᶠ z in cofinite, evaluated M z = evaluated N z) : M = N := by
-  ext i j
-  by_contra hne
-  obtain ⟨z, hz, hM, hN, hinv⟩ := (h.and ((eventually_apply_mem M).and
-    ((eventually_apply_mem N).and (eventually_mem_finiteLocalRing (M i j - N i j)⁻¹)))).exists
-  have h₀ : evalHom z (⟨_, hM i j⟩ - ⟨_, hN i j⟩) = 0 := by
-    rw [map_sub, sub_eq_zero]
-    exact congrFun (congrFun hz i) j
-  have h₁ : (⟨_, hM i j⟩ - ⟨_, hN i j⟩) * ⟨_, hinv⟩ = (1 : finiteLocalRing z) :=
-    Subtype.ext (mul_inv_cancel₀ (sub_ne_zero.2 hne))
-  simpa [h₀] using congrArg (evalHom z) h₁
+  refine sub_eq_zero.1 (Matrix.ext fun i j ↦ by_contra fun hne ↦ ?_)
+  obtain ⟨z, hz, hsub, hnum, hden⟩ := (h.and ((evaluated_sub M N).and
+    ((eventually_eval_ne_zero (RatFunc.num_ne_zero hne)).and
+      (eventually_eval_ne_zero (RatFunc.denom_ne_zero _))))).exists
+  rw [hz, sub_self] at hsub
+  exact div_ne_zero hnum hden (by simpa [evaluated, RatFunc.eval] using congrFun₂ hsub i j)
 
 end Evaluated
 
 /-! ### Logarithmic gauges -/
 
-/-- Over a discrete valuation ring of `ℂ(t)`, a full finite lattice stable under `τ (δ - A)` has a
-basis, the columns of `P`, in which this operator has an integral matrix `C`. -/
+/-- Let `τ ≠ 0`. Over the valuation ring of a nontrivial valuation of `ℂ(t)` with values in `ℤᵐ⁰`,
+suppose that a finitely generated lattice spans all rational vectors and is stable under
+`τ (δ - A)`. Then there are a matrix `P` with invertible determinant and a matrix `C` such that
+`τ C` has entries in the valuation ring and `δ P = A P - P C`. -/
 private lemma exists_logGauge (v : Valuation RationalFunctions ℤᵐ⁰) [v.IsNontrivial]
-    (δ : RationalDerivative) (τ : RationalFunctions) {r : ℕ}
+    (δ : RationalDerivative) {τ : RationalFunctions} (hτ : τ ≠ 0) {r : ℕ}
     (A : Matrix (Fin r) (Fin r) RationalFunctions)
     (h : ∃ Λ : Submodule v.integer (Fin r → RationalFunctions), Λ.FG ∧
       Submodule.span RationalFunctions (Λ : Set (Fin r → RationalFunctions)) = ⊤ ∧
         ∀ x, x ∈ Λ → τ • connection δ A x ∈ Λ) :
     ∃ P C : Matrix (Fin r) (Fin r) RationalFunctions, IsUnit P.det ∧
-      (∀ i j, C i j ∈ v.integer) ∧ τ • P.map δ.derivation = τ • (A * P) + P * C := by
+      (∀ i j, τ * C i j ∈ v.integer) ∧ P.map δ.derivation = A * P - P * C := by
   obtain ⟨Λ, hfg, hspan, hstab⟩ := h
   have : IsFractionRing v.integer RationalFunctions := (Valuation.integer.integers v).isFractionRing
   have : IsPrincipalIdealRing v.integer := Valuation.valuationSubring_isPrincipalIdealRing v
@@ -207,18 +193,18 @@ private lemma exists_logGauge (v : Valuation RationalFunctions ℤᵐ⁰) [v.IsN
   let b := b₀.reindex (finCongr hr)
   have hb : LinearIndependent RationalFunctions fun i ↦ (b i).val := by
     simpa [b, Function.comp_def] using hb₀.comp _ (finCongr hr).symm.injective
-  let c (j : Fin r) : Fin r →₀ v.integer := b.repr ⟨_, hstab _ (b j).2⟩
-  refine ⟨Matrix.of fun i j ↦ (b j).val i, Matrix.of fun i j ↦ (c j i).val,
+  let c (j : Fin r) : Fin r →₀ v.integer := b.repr (-⟨_, hstab _ (b j).2⟩)
+  refine ⟨Matrix.of fun i j ↦ (b j).val i, Matrix.of fun i j ↦ τ⁻¹ * (c j i).val,
     (Matrix.isUnit_iff_isUnit_det _).1 (Matrix.linearIndependent_col_iff_isUnit.1 hb),
-    fun i j ↦ (c j i).2, ?_⟩
+    fun i j ↦ by simp [mul_inv_cancel_left₀ hτ], ?_⟩
   ext i j
-  have h := congrArg (fun x : Λ ↦ x.val i) (b.sum_repr ⟨_, hstab _ (b j).2⟩)
-  simp only [Submodule.coe_sum, Finset.sum_apply] at h
-  refine sub_eq_iff_eq_add'.1 ?_
-  calc τ * δ.derivation ((b j).val i) - τ * (A * Matrix.of fun i j ↦ (b j).val i) i j
-      = (τ • connection δ A (b j).val) i := (mul_sub _ _ _).symm
-    _ = ∑ k, (c j k • b k : Λ).val i := h.symm
-    _ = ∑ k, (b k).val i * (c j k).val := Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  have h := congrArg (fun x : Λ ↦ τ⁻¹ * x.val i) (b.sum_repr (-⟨_, hstab _ (b j).2⟩))
+  simp only [Submodule.coe_sum, Finset.sum_apply, Finset.mul_sum] at h
+  refine eq_sub_of_add_eq' (eq_sub_iff_add_eq.1 ?_)
+  calc _ = ∑ k, τ⁻¹ * (c j k • b k : Λ).val i := Finset.sum_congr rfl fun k _ ↦
+        (mul_left_comm _ _ _).trans (congrArg _ (mul_comm _ _))
+    _ = τ⁻¹ * -(τ * connection δ A (b j).val i) := h
+    _ = _ := by rw [mul_neg, inv_mul_cancel_left₀ hτ]; exact neg_sub _ _
 
 /-- The Leibniz rule for the normalized derivation on matrix products. -/
 private lemma map_derivation_mul (δ : RationalDerivative) {l m n : ℕ}
@@ -229,36 +215,49 @@ private lemma map_derivation_mul (δ : RationalDerivative) {l m n : ℕ}
     smul_eq_mul, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- The inverse of a logarithmic gauge satisfies the dual equation. -/
-private lemma logGauge_inv {δ : RationalDerivative} {τ : RationalFunctions} {r : ℕ}
+/-- If the determinant of `P` is a unit and `δ P = A P - P C`, then `δ P⁻¹ = C P⁻¹ - P⁻¹ A`. -/
+private lemma map_derivation_inv {δ : RationalDerivative} {r : ℕ}
     {A P C : Matrix (Fin r) (Fin r) RationalFunctions} (hP : IsUnit P.det)
-    (h : τ • P.map δ.derivation = τ • (A * P) + P * C) :
-    τ • P⁻¹.map δ.derivation + τ • (P⁻¹ * A) + C * P⁻¹ = 0 := by
-  have h₁ : P⁻¹ * P = 1 := P.nonsing_inv_mul hP
-  have h₂ : P * P⁻¹ = 1 := P.mul_nonsing_inv hP
-  have hone : (1 : Matrix (Fin r) (Fin r) RationalFunctions).map δ.derivation = 0 := by
+    (h : P.map δ.derivation = A * P - P * C) :
+    P⁻¹.map δ.derivation = C * P⁻¹ - P⁻¹ * A := by
+  have hd : P⁻¹.map δ.derivation * P = -(P⁻¹ * P.map δ.derivation) := by
+    rw [eq_neg_iff_add_eq_zero, ← map_derivation_mul, P.nonsing_inv_mul hP]
     ext i j
     rcases eq_or_ne i j with rfl | hij <;> simp [*]
-  have hd : P⁻¹.map δ.derivation * P = -(P⁻¹ * P.map δ.derivation) :=
-    eq_neg_of_add_eq_zero_left (by rw [← map_derivation_mul, h₁, hone])
-  have hinv : P⁻¹.map δ.derivation = -(P⁻¹ * P.map δ.derivation * P⁻¹) := by
-    rw [← Matrix.neg_mul, ← hd, Matrix.mul_assoc, h₂, Matrix.mul_one]
-  have h₃ : P⁻¹ * (A * P) * P⁻¹ = P⁻¹ * A := by
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc _ P, h₂, Matrix.mul_one]
-  have h₄ : P⁻¹ * (P * C) * P⁻¹ = C * P⁻¹ := by rw [← Matrix.mul_assoc P⁻¹, h₁, Matrix.one_mul]
-  rw [hinv, smul_neg, ← Matrix.smul_mul, ← Matrix.mul_smul, h, Matrix.mul_add, Matrix.add_mul,
-    Matrix.mul_smul, Matrix.smul_mul, h₃, h₄]
+  rw [← P.mul_nonsing_inv_cancel_right (P⁻¹.map δ.derivation) hP, hd, h]
+  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, neg_sub,
+    P.nonsing_inv_mul_cancel_left _ hP, P.mul_nonsing_inv hP, Matrix.mul_one]
+
+/-- If a rational matrix `P` satisfies `δ P = A P - P C`, then its values satisfy
+`P' = A P - P C` at all but finitely many points. -/
+private lemma eventually_hasDerivAt_evaluated {δ : RationalDerivative} {m n : ℕ}
+    {A : Matrix (Fin m) (Fin m) RationalFunctions} {P : Matrix (Fin m) (Fin n) RationalFunctions}
+    {C : Matrix (Fin n) (Fin n) RationalFunctions} (h : P.map δ.derivation = A * P - P * C) :
+    ∀ᶠ z in cofinite, HasDerivAt (evaluated P)
+      (evaluated A z * evaluated P z - evaluated P z * evaluated C z) z := by
+  filter_upwards [eventually_apply_mem P, evaluated_sub (A * P) (P * C), evaluated_mul A P,
+    evaluated_mul P C] with z hP h₁ h₂ h₃
+  simpa only [h, h₁, h₂, h₃] using hasDerivAt_evaluated δ hP
+
+/-- If `F' = U F - F V` and `G' = V G - G W` at `z`, then `(F G)' = U (F G) - (F G) W` at `z`. -/
+private lemma hasDerivAt_mul_of_horizontal {l m n : ℕ} {F : ℂ → Matrix (Fin l) (Fin m) ℂ}
+    {G : ℂ → Matrix (Fin m) (Fin n) ℂ} {U : Matrix (Fin l) (Fin l) ℂ}
+    {V : Matrix (Fin m) (Fin m) ℂ} {W : Matrix (Fin n) (Fin n) ℂ} {z : ℂ}
+    (hF : HasDerivAt F (U * F z - F z * V) z) (hG : HasDerivAt G (V * G z - G z * W) z) :
+    HasDerivAt (fun w ↦ F w * G w) (U * (F z * G z) - F z * G z * W) z := by
+  convert hF.matrix_mul hG using 1
+  simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]
   abel
 
 /-! ### Meromorphy of horizontal matrices -/
 
 open scoped Matrix.Norms.Elementwise in
 /-- A matrix function that is holomorphic near `b`, `w ≠ b`, and solves there the linear system
-`(w - b) K' = K c - d K` with bounded coefficient matrices is meromorphic at `b`. -/
+`(w - b) K' = d K - K c` with bounded coefficient matrices is meromorphic at `b`. -/
 private lemma meromorphicAt_apply_of_logSystem {m n : ℕ} {K K' : ℂ → Matrix (Fin m) (Fin n) ℂ}
     {c : ℂ → Matrix (Fin n) (Fin n) ℂ} {d : ℂ → Matrix (Fin m) (Fin m) ℂ} {b : ℂ}
     (hK : ∀ᶠ w in 𝓝[≠] b, HasDerivAt K (K' w) w)
-    (hKK' : ∀ᶠ w in 𝓝[≠] b, (w - b) • K' w = K w * c w - d w * K w)
+    (hKK' : ∀ᶠ w in 𝓝[≠] b, (w - b) • K' w = d w * K w - K w * c w)
     (hc : ∀ i j, (fun w ↦ c w i j) =O[𝓝[≠] b] fun _ ↦ (1 : ℝ))
     (hd : ∀ i j, (fun w ↦ d w i j) =O[𝓝[≠] b] fun _ ↦ (1 : ℝ)) (i : Fin m) (j : Fin n) :
     MeromorphicAt (fun w ↦ K w i j) b := by
@@ -269,94 +268,66 @@ private lemma meromorphicAt_apply_of_logSystem {m n : ℕ} {K K' : ℂ → Matri
     refine isBigO_pi (E' := fun _ ↦ Fin n → ℂ) |>.2 fun i ↦ isBigO_pi.2 fun j ↦ ?_
     simp only [Matrix.sub_apply, Matrix.mul_apply]
     refine (IsBigO.fun_sum fun k _ ↦ ?_).sub (IsBigO.fun_sum fun k _ ↦ ?_)
-    · simpa using (hKO i k).mul (hc k j)
     · simpa using (hd i k).mul (hKO k j)
+    · simpa using (hKO i k).mul (hc k j)
   obtain ⟨k, hk⟩ := MeromorphicAt.of_isBigO_sub_smul_deriv hK hO
   let L := LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ i j)
   exact ⟨k, (L.analyticAt _).comp hk⟩
 
-/-- Let `G` be horizontal from `A` to `B` off a finite set, and let `σ` be holomorphic near `b`,
-`w ≠ b`, with `(w - b) σ' = τ ∘ σ`. If both connections have, for `τ`, a logarithmic gauge whose
-matrix is bounded along `σ`, then `G ∘ σ` is meromorphic at `b`. -/
+/-- Let `G' = B G - G A` off a finite set, and let `σ` be holomorphic near `b`, `w ≠ b`, with
+`(w - b) σ' = τ ∘ σ`, avoiding each finite set near `b`. Suppose that `f ∘ σ` is meromorphic at `b`
+for every rational function `f` and bounded near `b` for every `f` in the ring `O`. If there are
+invertible `P` and `Q` with `δ P = A P - P C` and `δ Q = B Q - Q D` such that `τ C` and `τ D` have
+entries in `O`, then every entry of `G ∘ σ` is meromorphic at `b`. -/
 private lemma meromorphicAt_comp_of_logGauge {δ : RationalDerivative} {τ : RationalFunctions}
-    {r s : ℕ} {A P C : Matrix (Fin r) (Fin r) RationalFunctions}
-    {B Q D : Matrix (Fin s) (Fin s) RationalFunctions}
-    (hP : IsUnit P.det) (hPC : τ • P.map δ.derivation = τ • (A * P) + P * C)
-    (hQ : IsUnit Q.det) (hQD : τ • Q.map δ.derivation = τ • (B * Q) + Q * D)
+    {O : Subring RationalFunctions} {r s : ℕ} {A : Matrix (Fin r) (Fin r) RationalFunctions}
+    {B : Matrix (Fin s) (Fin s) RationalFunctions}
+    (hA : ∃ P C : Matrix (Fin r) (Fin r) RationalFunctions, IsUnit P.det ∧
+      (∀ i j, τ * C i j ∈ O) ∧ P.map δ.derivation = A * P - P * C)
+    (hB : ∃ Q D : Matrix (Fin s) (Fin s) RationalFunctions, IsUnit Q.det ∧
+      (∀ i j, τ * D i j ∈ O) ∧ Q.map δ.derivation = B * Q - Q * D)
     {σ σ' : ℂ → ℂ} {b : ℂ} (hσ : Tendsto σ (𝓝[≠] b) cofinite)
     (hσ' : ∀ᶠ w in 𝓝[≠] b, HasDerivAt σ (σ' w) w ∧
       (w - b) * σ' w = RatFunc.eval (RingHom.id ℂ) (σ w) τ)
     (hm : ∀ f : RationalFunctions,
       MeromorphicAt (fun w ↦ RatFunc.eval (RingHom.id ℂ) (σ w) f) b)
-    (hC : ∀ i j, (fun w ↦ evaluated C (σ w) i j) =O[𝓝[≠] b] fun _ ↦ (1 : ℝ))
-    (hD : ∀ i j, (fun w ↦ evaluated D (σ w) i j) =O[𝓝[≠] b] fun _ ↦ (1 : ℝ))
+    (hO : ∀ f ∈ O, (fun w ↦ RatFunc.eval (RingHom.id ℂ) (σ w) f) =O[𝓝[≠] b] fun _ ↦ (1 : ℝ))
     {G : ℂ → Matrix (Fin s) (Fin r) ℂ}
     (hG : ∀ᶠ z in cofinite, HasDerivAt G (evaluated B z * G z - G z * evaluated A z) z)
     (i : Fin s) (j : Fin r) : MeromorphicAt (fun w ↦ G (σ w) i j) b := by
-  -- The matrix `H = Q⁻¹ G P` satisfies `τ H' = H C - D H`.
-  let H : ℂ → Matrix (Fin s) (Fin r) ℂ := fun z ↦ evaluated Q⁻¹ z * G z * evaluated P z
-  let H' : ℂ → Matrix (Fin s) (Fin r) ℂ := fun z ↦
-    (evaluated (Q⁻¹.map δ.derivation) z * G z +
-      evaluated Q⁻¹ z * (evaluated B z * G z - G z * evaluated A z)) * evaluated P z +
-        evaluated Q⁻¹ z * G z * evaluated (P.map δ.derivation) z
-  have hH : ∀ᶠ z in cofinite, HasDerivAt H (H' z) z := by
-    filter_upwards [hG, eventually_apply_mem Q⁻¹, eventually_apply_mem P] with z hG hQ hP
-    exact ((hasDerivAt_evaluated δ hQ).matrix_mul hG).matrix_mul (hasDerivAt_evaluated δ hP)
-  have hτ : ∀ᶠ z in cofinite, RatFunc.eval (RingHom.id ℂ) z τ • H' z =
-      H z * evaluated C z - evaluated D z * H z := by
-    filter_upwards [eventually_mem_finiteLocalRing τ, eventually_apply_mem A,
-      eventually_apply_mem B, eventually_apply_mem C, eventually_apply_mem D,
-      eventually_apply_mem P, eventually_apply_mem (P.map δ.derivation), eventually_apply_mem Q⁻¹,
-      eventually_apply_mem (Q⁻¹.map δ.derivation)] with z hτ hA hB hC hD hP hP' hQ' hQ''
-    have hAP := mul_apply_mem hA hP
-    have hQB := mul_apply_mem hQ' hB
-    have hsmul {k l : ℕ} {M : Matrix (Fin k) (Fin l) RationalFunctions}
-        (hM : ∀ i j, M i j ∈ finiteLocalRing z) (i j) : (τ • M) i j ∈ finiteLocalRing z :=
-      mul_mem hτ (hM i j)
-    have h₁ := congrArg (evaluated · z) hPC
-    have h₂ := congrArg (evaluated · z) (logGauge_inv hQ hQD)
-    simp only [evaluated_smul hτ hP', evaluated_add (hsmul hAP) (mul_apply_mem hP hC),
-      evaluated_smul hτ hAP, evaluated_mul hA hP, evaluated_mul hP hC] at h₁
-    simp only [evaluated_add (M := τ • Q⁻¹.map δ.derivation + τ • (Q⁻¹ * B))
-      (fun i j ↦ add_mem (hsmul hQ'' i j) (hsmul hQB i j)) (mul_apply_mem hD hQ'),
-      evaluated_add (hsmul hQ'') (hsmul hQB), evaluated_smul hτ hQ'', evaluated_smul hτ hQB,
-      evaluated_mul hQ' hB, evaluated_mul hD hQ'] at h₂
-    replace h₂ := eq_neg_of_add_eq_zero_left (h₂.trans (by ext i j; simp [evaluated]))
-    set t : ℂ := RatFunc.eval (RingHom.id ℂ) z τ
-    calc t • H' z
-        = (t • evaluated (Q⁻¹.map δ.derivation) z + t • (evaluated Q⁻¹ z * evaluated B z)) *
-            (G z * evaluated P z) + evaluated Q⁻¹ z * G z *
-              (t • evaluated (P.map δ.derivation) z - t • (evaluated A z * evaluated P z)) := by
-          simp only [H', smul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul,
-            Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, smul_sub]
-          abel
-      _ = H z * evaluated C z - evaluated D z * H z := by
-          rw [h₂, sub_eq_of_eq_add' h₁]
-          simp only [H, Matrix.neg_mul, Matrix.mul_assoc]
-          abel
-  have hGH : ∀ᶠ z in cofinite, G z = evaluated Q z * H z * evaluated P⁻¹ z := by
-    filter_upwards [eventually_apply_mem P, eventually_apply_mem P⁻¹, eventually_apply_mem Q,
-      eventually_apply_mem Q⁻¹] with z hP₀ hP₁ hQ₀ hQ₁
-    have h₁ : evaluated P z * evaluated P⁻¹ z = 1 := by
-      rw [← evaluated_mul hP₀ hP₁, P.mul_nonsing_inv hP, evaluated_one]
-    have h₂ : evaluated Q z * evaluated Q⁻¹ z = 1 := by
-      rw [← evaluated_mul hQ₀ hQ₁, Q.mul_nonsing_inv hQ, evaluated_one]
-    simp only [H]
-    rw [Matrix.mul_assoc, Matrix.mul_assoc _ (evaluated P z), h₁, Matrix.mul_one,
-      ← Matrix.mul_assoc, h₂, Matrix.one_mul]
+  obtain ⟨P, C, hP, hC, hPC⟩ := hA
+  obtain ⟨Q, D, hQ, hD, hQD⟩ := hB
+  -- The matrix `H = Q⁻¹ G P` satisfies `H' = D H - H C`.
+  let H : ℂ → Matrix (Fin s) (Fin r) ℂ := fun z ↦ evaluated Q⁻¹ z * (G z * evaluated P z)
+  have hH : ∀ᶠ z in cofinite, HasDerivAt H (evaluated D z * H z - H z * evaluated C z) z := by
+    filter_upwards [hG, eventually_hasDerivAt_evaluated hPC,
+      eventually_hasDerivAt_evaluated (map_derivation_inv hQ hQD)] with z hG hP hQ
+    exact hasDerivAt_mul_of_horizontal hQ (hasDerivAt_mul_of_horizontal hG hP)
+  have hGH : ∀ᶠ z in cofinite, evaluated Q z * H z * evaluated P⁻¹ z = G z := by
+    filter_upwards [evaluated_mul P P⁻¹, evaluated_mul Q Q⁻¹] with z h₁ h₂
+    rw [P.mul_nonsing_inv hP, evaluated_one] at h₁
+    rw [Q.mul_nonsing_inv hQ, evaluated_one] at h₂
+    simp only [H, Matrix.mul_assoc, ← h₁, Matrix.mul_one]
+    rw [← Matrix.mul_assoc, ← h₂, Matrix.one_mul]
+  have hbdd {n : ℕ} {E : Matrix (Fin n) (Fin n) RationalFunctions} (hE : ∀ i j, τ * E i j ∈ O)
+      (i j) : (fun w ↦ (RatFunc.eval (RingHom.id ℂ) (σ w) τ • evaluated E (σ w)) i j)
+        =O[𝓝[≠] b] fun _ ↦ (1 : ℝ) := by
+    refine (hO _ (hE i j)).congr' ?_ .rfl
+    filter_upwards [hσ.eventually (eventually_mem_finiteLocalRing τ),
+      hσ.eventually (eventually_apply_mem E)] with w hτ hE
+    exact map_mul (evalHom (σ w)) ⟨τ, hτ⟩ ⟨_, hE i j⟩
   have hHm (i j) : MeromorphicAt (fun w ↦ H (σ w) i j) b := by
-    refine meromorphicAt_apply_of_logSystem (K' := fun w ↦ σ' w • H' (σ w)) ?_ ?_ hC hD i j
+    refine meromorphicAt_apply_of_logSystem (K' := fun w ↦ σ' w •
+      (evaluated D (σ w) * H (σ w) - H (σ w) * evaluated C (σ w))) ?_ ?_ (hbdd hC) (hbdd hD) i j
     · filter_upwards [hσ.eventually hH, hσ'] with w hw hσw
       exact hasDerivAt_matrix.2 fun i j ↦ (hasDerivAt_matrix.1 hw i j).scomp w hσw.1
-    · filter_upwards [hσ.eventually hτ, hσ'] with w hw hσw
-      rw [smul_smul, hσw.2, hw]
+    · filter_upwards [hσ'] with w hσw
+      rw [smul_smul, hσw.2, smul_sub, Matrix.smul_mul, Matrix.mul_smul]
   have hsum : MeromorphicAt
       (fun w ↦ (evaluated Q (σ w) * H (σ w) * evaluated P⁻¹ (σ w)) i j) b := by
     simp only [Matrix.mul_apply]
     exact .fun_sum fun k _ ↦ (MeromorphicAt.fun_sum fun l _ ↦ (hm _).mul (hHm l k)).mul (hm _)
-  refine hsum.congr ?_
-  filter_upwards [hσ.eventually hGH] with w hw
-  rw [← hw]
+  exact hsum.congr ((hσ.eventually hGH).mono fun w hw ↦ congrFun₂ hw i j)
 
 /-- A rational function in the local ring at infinity is bounded near infinity. -/
 private lemma isBigO_one_eval_inv_of_mem_infinityLocalRing {f : RationalFunctions}
@@ -401,27 +372,22 @@ theorem existsUnique_rational_of_horizontal (δ : RationalDerivative) (S : Finse
   have hS : ∀ᶠ z in cofinite, z ∉ S := S.finite_toSet.eventually_cofinite_notMem
   -- `G` is meromorphic at every point of `ℂ` and at infinity.
   have hfin (a : ℂ) (i : Fin s) (j : Fin r) : MeromorphicAt (fun w ↦ G w i j) a := by
-    obtain ⟨P, C, hP, hC, hPC⟩ := exists_logGauge ((finitePlace a).valuation RationalFunctions) δ
-      (RatFunc.X - RatFunc.C a) A (hAreg a)
-    obtain ⟨Q, D, hQ, hD, hQD⟩ := exists_logGauge ((finitePlace a).valuation RationalFunctions) δ
-      (RatFunc.X - RatFunc.C a) B (hBreg a)
-    have hbdd {f : RationalFunctions} (hf : f ∈ finiteLocalRing a) :
-        (fun w ↦ RatFunc.eval (RingHom.id ℂ) w f) =O[𝓝[≠] a] fun _ ↦ (1 : ℝ) :=
-      ((δ.hasDerivAt_eval hf).2.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).isBigO_one ℝ
-    refine meromorphicAt_comp_of_logGauge hP hPC hQ hQD (σ := id) (σ' := fun _ ↦ 1)
-      (nhdsNE_le_cofinite a) (.of_forall fun w ↦ ⟨hasDerivAt_id w, ?_⟩) (fun f ↦ ?_)
-      (fun i j ↦ hbdd (hC i j)) (fun i j ↦ hbdd (hD i j)) (hS.mono hG) i j
+    have hτ : (RatFunc.X - RatFunc.C a : RationalFunctions) ≠ 0 := by
+      simpa using RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a)
+    refine meromorphicAt_comp_of_logGauge (exists_logGauge _ δ hτ A (hAreg a))
+      (exists_logGauge _ δ hτ B (hBreg a)) (σ := id) (σ' := fun _ ↦ 1) (nhdsNE_le_cofinite a)
+      (.of_forall fun w ↦ ⟨hasDerivAt_id w, ?_⟩) (fun f ↦ ?_) (fun f hf ↦ ((δ.hasDerivAt_eval
+        hf).2.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).isBigO_one ℝ) (hS.mono hG) i j
     · rw [← RatFunc.algebraMap_X, ← RatFunc.algebraMap_C, ← map_sub, RatFunc.eval_algebraMap]
       simp
     · simpa only [RatFunc.eval, eval₂_id] using!
         meromorphicOn_univ_eval_div f.num f.denom a (mem_univ a)
   have hinf (i : Fin s) (j : Fin r) : MeromorphicAt (fun w ↦ G w⁻¹ i j) 0 := by
-    obtain ⟨P, C, hP, hC, hPC⟩ := exists_logGauge _ δ (-RatFunc.X) A hAinf
-    obtain ⟨Q, D, hQ, hD, hQD⟩ := exists_logGauge _ δ (-RatFunc.X) B hBinf
-    refine meromorphicAt_comp_of_logGauge hP hPC hQ hQD (σ' := fun w ↦ -(w ^ 2)⁻¹)
+    have hτ : (-RatFunc.X : RationalFunctions) ≠ 0 := neg_ne_zero.2 RatFunc.X_ne_zero
+    refine meromorphicAt_comp_of_logGauge (exists_logGauge _ δ hτ A hAinf)
+      (exists_logGauge _ δ hτ B hBinf) (σ' := fun w ↦ -(w ^ 2)⁻¹)
       (tendsto_inv₀_nhdsNE_zero.mono_right (le_cofinite ℂ)) ?_ (fun f ↦ ?_)
-      (fun i j ↦ isBigO_one_eval_inv_of_mem_infinityLocalRing (hC i j))
-      (fun i j ↦ isBigO_one_eval_inv_of_mem_infinityLocalRing (hD i j)) (hS.mono hG) i j
+      (fun _ ↦ isBigO_one_eval_inv_of_mem_infinityLocalRing) (hS.mono hG) i j
     · filter_upwards [self_mem_nhdsWithin] with w hw
       have hw₀ : w ≠ 0 := hw
       refine ⟨hasDerivAt_inv hw₀, ?_⟩
@@ -446,22 +412,18 @@ theorem existsUnique_rational_of_horizontal (δ : RationalDerivative) (S : Finse
     · exact (ht.not_tendsto (Metric.disjoint_nhds_cobounded _) hpole).elim
   have hRG (z : ℂ) (hz : z ∉ S) : evaluated R z = G z := by ext i j; exact (hR z hz i j).2
   -- The horizontal equation holds since both sides have the same values off `S`.
-  suffices h : R.map δ.derivation + R * A = B * R from
-    ⟨R, ⟨fun z hz i j ↦ (hR z hz i j).1, fun i j ↦ congrFun (congrFun (eq_sub_of_add_eq h) i) j,
-      hRG⟩, fun R' ⟨_, _, hR'⟩ ↦ eq_of_eventually_evaluated_eq (hS.mono fun z hz ↦
+  suffices h : R.map δ.derivation = B * R - R * A from
+    ⟨R, ⟨fun z hz i j ↦ (hR z hz i j).1, fun i j ↦ congrFun₂ h i j, hRG⟩,
+      fun R' ⟨_, _, hR'⟩ ↦ eq_of_eventually_evaluated_eq (hS.mono fun z hz ↦
         (hR' z hz).trans (hRG z hz).symm)⟩
-  refine eq_of_eventually_evaluated_eq (hS.mono fun z hz ↦ ?_)
-  have hRz (i j) : R i j ∈ finiteLocalRing z := mem_finiteLocalRing_iff.2 (hR z hz i j).1
-  have hAz (i j) : A i j ∈ finiteLocalRing z := mem_finiteLocalRing_iff.2 (hA z hz i j)
-  have hBz (i j) : B i j ∈ finiteLocalRing z := mem_finiteLocalRing_iff.2 (hB z hz i j)
-  have hR' : evaluated (R.map δ.derivation) z = evaluated B z * G z - G z * evaluated A z := by
-    ext i j
-    refine (δ.hasDerivAt_eval (hRz i j)).2.unique
-      ((hasDerivAt_matrix.1 (hG z hz) i j).congr_of_eventuallyEq ?_)
-    filter_upwards [S.finite_toSet.isClosed.isOpen_compl.mem_nhds hz] with w hw
-    exact (hR w hw i j).2
-  rw [evaluated_add (M := R.map δ.derivation) (fun i j ↦ (δ.hasDerivAt_eval (hRz i j)).1)
-    (mul_apply_mem hRz hAz), evaluated_mul hRz hAz, evaluated_mul hBz hRz, hR', hRG z hz,
-    sub_add_cancel]
+  refine eq_of_eventually_evaluated_eq ?_
+  filter_upwards [hS, evaluated_sub (B * R) (R * A), evaluated_mul B R, evaluated_mul R A]
+    with z hz h₁ h₂ h₃
+  rw [h₁, h₂, h₃, hRG z hz]
+  ext i j
+  refine (δ.hasDerivAt_eval (mem_finiteLocalRing_iff.2 (hR z hz i j).1)).2.unique
+    ((hasDerivAt_matrix.1 (hG z hz) i j).congr_of_eventuallyEq ?_)
+  filter_upwards [S.finite_toSet.isClosed.isOpen_compl.mem_nhds hz] with w hw
+  exact (hR w hw i j).2
 
 end MathlibExt.AlgebraicGeometry.RegularSingularConnections
