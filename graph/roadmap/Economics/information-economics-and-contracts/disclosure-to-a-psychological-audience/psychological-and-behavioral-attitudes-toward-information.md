@@ -20,6 +20,13 @@ Part 1 follows from [convexity on beliefs through the Blackwell order](convexity
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [The indirect utility of an agent with psychological preferences](indirect-utility-of-a-psychological-agent.md)
+- [Psychologically information-loving agents](psychologically-information-loving-agent.md)
+- [Psychologically information-averse agents](psychologically-information-averse-agent.md)
+- [Psychologically information-neutral agents](psychologically-information-neutral-agent.md)
+- [Behaviorally information-loving agents](behaviorally-information-loving-agent.md)
+- [Behaviorally information-averse agents](behaviorally-information-averse-agent.md)
+- [Behaviorally information-neutral agents](behaviorally-information-neutral-agent.md)
 
 ## Proof depends on
 

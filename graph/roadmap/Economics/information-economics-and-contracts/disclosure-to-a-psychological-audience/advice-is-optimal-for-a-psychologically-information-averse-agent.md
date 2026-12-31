@@ -20,10 +20,15 @@ For part 2 the source applies the same construction to an optimal policy of arbi
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [Information policies](information-policies.md)
+- [The indirect utility of an agent with psychological preferences](indirect-utility-of-a-psychological-agent.md)
+- [The expected value of an information policy](expected-value-of-an-information-policy.md)
+- [Psychologically information-averse agents](psychologically-information-averse-agent.md)
+- [Optimal information policies](optimal-information-policy.md)
 
 ## Proof depends on
 
-None.
+- [When an information policy is more informative than another](more-informative-policies.md)
 
 ## Sources
 

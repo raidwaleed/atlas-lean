@@ -7,7 +7,7 @@ Contracts for an agent whose effort the principal cannot observe: the classical 
 - [Multiplicative separability iff incentives are ordered](multiplicative-separability-iff-incentives-are-ordered.md)
 - [Screening with moral hazard under limited liability](screening-moral-hazard/README.md)
 - [A single contract dominates any bounded menu under multiplicative separability](single-contract-dominates-bounded-menus.md)
-- [Large payments are never optimal](large-payments-are-never-optimal.md)
+- [An upper bound on the payments of an optimal screening mechanism](large-payments-are-never-optimal.md)
 - [An optimal single contract pays only at an extreme likelihood ratio](optimal-single-contract-pays-at-an-extreme-likelihood-ratio.md)
 - [With two outputs an optimal single contract is a pure bonus below the output gain](binary-output-optimal-contract-is-a-pure-bonus.md)
 - [Under the monotone likelihood ratio property a call option is an optimal single contract](call-option-is-an-optimal-single-contract-under-mlrp.md)

@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 91E10.
 
 ## Depends on
 
-- [In a drift-diffusion model, accuracy moves with the boundary](../../choice-and-utility/costly-information-acquisition/speed-accuracy-and-optimal-timing/ddm-accuracy-monotone-iff-boundary-monotone.md)
+- [Accuracy and the boundary in a drift-diffusion model](../../choice-and-utility/costly-information-acquisition/speed-accuracy-and-optimal-timing/ddm-accuracy-monotone-iff-boundary-monotone.md)
 - [Choice probability and mean time in a diffusion decision](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/decisions/diffusion-choice-probability-and-mean-time.md)
 
 ## Proof depends on

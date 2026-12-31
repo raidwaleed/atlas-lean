@@ -50,7 +50,7 @@ from type $\theta$.
 
 ## Proof depends on
 
-The existence of an essentially unique optimal mechanism offering a single contract is the source's Theorem 1, which this roadmap does not state; [a single contract dominates any bounded menu](single-contract-dominates-bounded-menus.md) and [large payments are never optimal](large-payments-are-never-optimal.md) give its reduction to one bounded contract, not the existence. Given such a mechanism, the dichotomy $w^*_1 = 0$ or $w^*_2 = 0$ is the theorem of the extreme likelihood ratio page listed under Depends on, applied with $N = 2$; the rest of the argument uses only the model and its own computations.
+The existence of an essentially unique optimal mechanism offering a single contract is the source's Theorem 1, which this roadmap does not state; [a single contract dominates any bounded menu](single-contract-dominates-bounded-menus.md) and [an upper bound on the payments of an optimal screening mechanism](large-payments-are-never-optimal.md) give its reduction to one bounded contract, not the existence. Given such a mechanism, the dichotomy $w^*_1 = 0$ or $w^*_2 = 0$ is the theorem of the extreme likelihood ratio page listed under Depends on, applied with $N = 2$; the rest of the argument uses only the model and its own computations.
 
 ## Sources
 

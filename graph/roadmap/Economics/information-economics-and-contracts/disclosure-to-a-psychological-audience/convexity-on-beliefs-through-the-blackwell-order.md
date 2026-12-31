@@ -42,6 +42,8 @@ as $s \to 0$ by uniform continuity.
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [Information policies](information-policies.md)
+- [When an information policy is more informative than another](more-informative-policies.md)
 
 ## Proof depends on
 
