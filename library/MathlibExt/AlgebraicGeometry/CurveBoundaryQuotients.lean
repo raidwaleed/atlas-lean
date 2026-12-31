@@ -44,10 +44,8 @@ private lemma exact_sections {S : ShortComplex X.Modules} (h : S.Exact) [Mono S.
   have : F.Additive := by constructor; intro A B f g; rfl
   have : PreservesFiniteLimits F :=
     SheafOfModules.Finite.evaluationPreservesFiniteLimits (R := X.ringCatSheaf) (op W)
-  have e := (h.map_of_mono_of_preservesKernel F inferInstance inferInstance).moduleCat_range_eq_ker
-  change a ∈ LinearMap.range (S.map F).f.hom
-  rw [e]
-  exact ha
+  exact (ShortComplex.moduleCat_exact_iff _).mp
+    (h.map_of_mono_of_preservesKernel F inferInstance inferInstance) a ha
 
 lemma Modification.vanish (m : Modification D i t v) (h : W ≤ D.U)
     (a : Γ(cokernel i, W)) : a = 0 := by
@@ -61,15 +59,6 @@ lemma Modification.vanish (m : Modification D i t v) (h : W ≤ D.U)
   rw [← hz, ← CategoryTheory.comp_apply, ← Hom.comp_app, cokernel.condition,
     Hom.zero_app, res_zero]
   rfl
-
-private lemma inj_off {S : ShortComplex X.Modules} (h : S.ShortExact)
-    (hz : ∀ W ≤ D.U, ∀ a : Γ(S.X₁, W), a = 0) (j : W ≤ D.U) :
-    Function.Injective (S.g.app W) := by
-  have : Mono S.f := h.mono_f
-  intro a b he
-  obtain ⟨z, he'⟩ := exact_sections h.exact W (a - b) (by rw [map_sub, he, sub_self])
-  rw [hz W j z, map_zero] at he'
-  exact sub_eq_zero.mp he'.symm
 
 private lemma glue {ι : Type u} (V : ι → X.Opens) (hc : ⊤ ≤ iSup V)
     (z : ∀ x, Γ(M, V x))
@@ -89,25 +78,22 @@ private lemma surj_global {S : ShortComplex X.Modules} (h : S.ShortExact)
   have lift (x : X) : ∃ V : X.Opens, x ∈ V ∧ (∀ y ∈ V, y ∉ D.U → y = x) ∧
       ∃ z : Γ(S.X₂, V), S.g.app V z = res S.X₃ le_top a := by
     obtain ⟨W, j, hx, z, he⟩ := (Hom.epi_iff_locallySurjective S.g).mp h.epi_g ⊤ a x trivial
-    have aux (V : X.Opens) (hV : x ∈ V) (hv : ∀ y ∈ V, y ∉ D.U → y = x) :
-        ∃ V : X.Opens, x ∈ V ∧ (∀ y ∈ V, y ∉ D.U → y = x) ∧
-          ∃ z : Γ(S.X₂, V), S.g.app V z = res S.X₃ le_top a := by
-      refine ⟨W ⊓ V, ⟨hx, hV⟩, fun y hy ↦ hv y hy.2, res _ inf_le_left z, ?_⟩
-      change S.g.app W z = res S.X₃ j a at he
-      rw [← res_app, he, res_res]
-    by_cases hx' : x ∈ D.U
-    · exact aux D.U hx' fun _ hy hn ↦ (hn hy).elim
-    · exact aux _ (D.mem ⟨x, hx'⟩) (D.isolate _)
+    obtain ⟨V, hV, hv⟩ : ∃ V : X.Opens, x ∈ V ∧ ∀ y ∈ V, y ∉ D.U → y = x := by
+      by_cases hu : x ∈ D.U
+      · exact ⟨D.U, hu, fun _ hy hn ↦ (hn hy).elim⟩
+      · exact ⟨_, D.mem ⟨x, hu⟩, D.isolate _⟩
+    refine ⟨W ⊓ V, ⟨hx, hV⟩, fun y hy ↦ hv y hy.2, res _ inf_le_left z, ?_⟩
+    rw [← res_app, he]
+    exact res_res _ j inf_le_left a
   choose V hm hi z he using lift
-  have hc : ⊤ ≤ iSup V := fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hm x⟩
-  have compat (x y : X) (hne : x ≠ y) :
-      res S.X₂ (inf_le_left : V x ⊓ V y ≤ V x) (z x) =
-        res S.X₂ (inf_le_right : V x ⊓ V y ≤ V y) (z y) := by
-    have hj : V x ⊓ V y ≤ D.U := fun w hw ↦ Classical.byContradiction fun hn ↦
-      hne ((hi x w hw.1 hn).symm.trans (hi y w hw.2 hn))
-    apply inj_off h hz hj
-    rw [← res_app, ← res_app, he, he, res_res, res_res]
-  obtain ⟨b, hb⟩ := glue V hc z compat
+  obtain ⟨b, hb⟩ := glue V (fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hm x⟩) z fun x y hne ↦ by
+    have := h.mono_f
+    obtain ⟨c, hc⟩ := exact_sections h.exact (V x ⊓ V y)
+      (res _ inf_le_left (z x) - res _ inf_le_right (z y))
+      (by rw [map_sub, ← res_app, ← res_app, he, he, res_res, res_res, sub_self])
+    rw [hz (V x ⊓ V y) (fun w hw ↦ by_contra fun hn ↦
+      hne ((hi x w hw.1 hn).symm.trans (hi y w hw.2 hn))) c, map_zero] at hc
+    exact sub_eq_zero.mp hc.symm
   refine ⟨b, ext_of_local (fun x _ ↦ ⟨V x, le_top, hm x, ?_⟩)⟩
   rw [res_app, hb, he]
 
@@ -134,17 +120,11 @@ theorem bijective_boundary (D : Cover X) (Q : X.Modules)
       by_cases hx : x ∈ D.U
       · exact Opens.mem_iSup.mpr ⟨none, hx⟩
       · exact Opens.mem_iSup.mpr ⟨some ⟨x, hx⟩, D.mem ⟨x, hx⟩⟩
-    have hi (x y : Option D.Point) (hne : x ≠ y) : O x ⊓ O y ≤ D.U := by
-      cases x with
-      | none => exact inf_le_left
-      | some x =>
-        cases y with
-        | none => exact inf_le_right
-        | some y =>
-          intro w hw
-          by_contra hn
-          exact hne (congrArg some (Subtype.ext
-            ((D.isolate x w hw.1 hn).symm.trans (D.isolate y w hw.2 hn))))
+    have hi : ∀ x y : Option D.Point, x ≠ y → O x ⊓ O y ≤ D.U
+      | none, _, _ => inf_le_left
+      | _, none, _ => inf_le_right
+      | some x, some y, hne => fun w hw ↦ by_contra fun hn ↦ hne (congrArg some (Subtype.ext
+          ((D.isolate x w hw.1 hn).symm.trans (D.isolate y w hw.2 hn))))
     obtain ⟨b, hb⟩ := glue O hc a (fun x y h ↦
       (hz _ (hi x y h) _).trans (hz _ (hi x y h) _).symm)
     exact ⟨b, funext fun x ↦ hb (some x)⟩
@@ -167,86 +147,64 @@ theorem Modification.euler (m : Modification D i t v)
 
 section Quotient
 
-private lemma prime_over (D : Cover X) (x : D.Point) (t : Γ(X, D.V x))
-    (ht : ∃ n : ℕ, t ∣ D.s x ^ n) (p : Ideal (Γ(X, D.V x) ⧸ Ideal.span {t})) [hp : p.IsPrime] :
-    Ideal.comap (Ideal.Quotient.mk (Ideal.span {t})) p =
-      ((D.affine x).primeIdealOf ⟨x.val, D.mem x⟩).asIdeal := by
-  let q : PrimeSpectrum Γ(X, D.V x) :=
-    ⟨Ideal.comap (Ideal.Quotient.mk (Ideal.span {t})) p, inferInstance⟩
-  have hq : t ∈ q.asIdeal := by
-    change Ideal.Quotient.mk (Ideal.span {t}) t ∈ p
-    rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self t)]
-    exact p.zero_mem
+/-- On a boundary chart, a function `g` whose basic open contains the boundary point is
+coprime to every divisor `t` of a power of the local equation. -/
+private lemma coprime_of_mem (D : Cover X) (x : D.Point) {t : Γ(X, D.V x)}
+    (ht : ∃ n : ℕ, t ∣ D.s x ^ n) {g : Γ(X, D.V x)} (hg : x.val ∈ X.basicOpen g) :
+    IsCoprime g t := by
   obtain ⟨n, hn⟩ := ht
-  have hs : D.s x ∈ q.asIdeal :=
-    q.isPrime.mem_of_pow_mem n (q.asIdeal.mem_of_dvd hn hq)
-  have hy : (D.affine x).fromSpec q ∈ D.V x := by
-    rw [← SetLike.mem_coe, ← (D.affine x).range_fromSpec]
-    exact Set.mem_range_self q
-  have he : (D.affine x).fromSpec q = x.val := by
-    apply D.isolate x _ hy
-    intro hu
-    have h : q ∈ (D.affine x).fromSpec ⁻¹ᵁ X.basicOpen (D.s x) := by
-      rw [D.basic]
-      exact ⟨hy, hu⟩
-    rw [(D.affine x).fromSpec_preimage_basicOpen] at h
-    exact h hs
-  have eq : q = (D.affine x).primeIdealOf ⟨x.val, D.mem x⟩ := by
-    apply (D.affine x).fromSpec.isOpenEmbedding.injective
-    rw [(D.affine x).fromSpec_primeIdealOf, he]
-  exact congrArg PrimeSpectrum.asIdeal eq
+  refine .of_isCoprime_of_dvd_right (.pow_right ?_) hn
+  rw [← Ideal.isCoprime_span_singleton_iff, Ideal.isCoprime_iff_sup_eq, ← Ideal.span_insert,
+    ← (D.affine x).self_le_iSup_basicOpen_iff, iSup_subtype, iSup_pair]
+  intro y hy
+  by_cases hu : y ∈ D.U
+  · exact Or.inr (by rw [D.basic]; exact ⟨hy, hu⟩)
+  · exact Or.inl (D.isolate x y hy hu ▸ hg)
 
 private lemma quotient_dim (D : Cover X) (x : D.Point) (t : Γ(X, D.V x))
     (ht : ∃ n : ℕ, t ∣ D.s x ^ n) : Ring.KrullDimLE 0 (Γ(X, D.V x) ⧸ Ideal.span {t}) := by
-  refine .mk₀ fun p hp ↦ ?_
-  obtain ⟨m, hm, _⟩ := Ideal.exists_le_maximal p hp.ne_top
-  have : m.IsPrime := hm.isPrime
-  have h : p = m := Ideal.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
-    ((prime_over D x t ht p).trans (prime_over D x t ht m).symm)
-  exact h.symm ▸ hm
-
-private lemma unit_mod (D : Cover X) (x : D.Point) {t : Γ(X, D.V x)}
-    (ht : ∃ n : ℕ, t ∣ D.s x ^ n) {g : Γ(X, D.V x)} (hg : x.val ∈ X.basicOpen g) :
-    IsUnit (Ideal.Quotient.mk (Ideal.span {t}) g) := by
-  by_contra h
-  obtain ⟨p, hp, hle⟩ := Ideal.exists_le_maximal _ (mt Ideal.span_singleton_eq_top.mp h)
-  have : p.IsPrime := hp.isPrime
-  apply ((D.affine x).mem_basicOpen_iff_notMem_primeIdealOf ⟨x.val, D.mem x⟩ g).mp hg
-  rw [← prime_over D x t ht p]
-  exact hle (Ideal.mem_span_singleton_self _)
+  refine Ideal.krullDimLE_zero_quotient_iff_forall_minimalPrimes_isMaximal.mpr fun p hp ↦ ?_
+  have hp' : p.IsPrime := hp.1.1
+  have htp : t ∈ p := hp.1.2 (Ideal.mem_span_singleton_self t)
+  refine Ideal.isMaximal_iff.mpr ⟨p.one_notMem, fun J g hJ hgp hgJ ↦ ?_⟩
+  by_cases hg : x.val ∈ X.basicOpen g
+  · obtain ⟨a, b, h⟩ := coprime_of_mem D x ht hg
+    exact h ▸ J.add_mem (J.mul_mem_left a hgJ) (J.mul_mem_left b (hJ htp))
+  · have h : X.basicOpen g ≤ X.basicOpen (D.s x) := fun y hy ↦ by
+      rw [D.basic]
+      have hV := X.basicOpen_le g hy
+      exact ⟨hV, by_contra fun hu ↦ hg (D.isolate x y hV hu ▸ hy)⟩
+    replace h := (D.affine x).fromSpec.preimage_mono h
+    rw [(D.affine x).fromSpec_preimage_basicOpen, (D.affine x).fromSpec_preimage_basicOpen] at h
+    obtain ⟨n, hn⟩ := ht
+    exact (h (show ⟨p, hp'⟩ ∈ PrimeSpectrum.basicOpen g from hgp)
+      (hp'.mem_of_pow_mem n (p.mem_of_dvd hn htp))).elim
 
 variable {R B : Type u} [CommRing R] [CommRing B] [Algebra R B] {g t : R}
 
-private lemma descend [IsLocalization.Away g B]
-    (hg : IsUnit (Ideal.Quotient.mk (Ideal.span {t}) g)) {a : R} (b : B)
+/-- If `g` is coprime to `t` and the image of `a` in a localization `B` of `R` away from `g`
+is a multiple of the image of `t`, then `t` divides `a`. -/
+private lemma descend [IsLocalization.Away g B] (hg : IsCoprime g t) {a : R} (b : B)
     (h : algebraMap R B a = b * algebraMap R B t) : t ∣ a := by
-  let q := Ideal.Quotient.mk (Ideal.span {t})
-  let l : B →+* R ⧸ Ideal.span {t} := IsLocalization.Away.lift g hg
-  have hl (x : R) : l (algebraMap R B x) = q x := IsLocalization.Away.lift_eq _ _ _
-  have ht : q t = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
-  apply Ideal.mem_span_singleton.mp
-  apply Ideal.Quotient.eq_zero_iff_mem.mp
-  change q a = 0
-  rw [← hl, h, map_mul, hl, ht, mul_zero]
+  obtain ⟨n, c, hc⟩ := IsLocalization.Away.surj g b
+  obtain ⟨⟨_, m, rfl⟩, hm⟩ := (IsLocalization.eq_iff_exists (.powers g) B).mp
+    (show algebraMap R B (a * g ^ n) = algebraMap R B (c * t) by
+      rw [map_mul, map_mul, h, ← hc, map_pow]; ring)
+  dsimp only at hm
+  exact (hg.symm.pow_right (n := m + n)).dvd_of_dvd_mul_left
+    ⟨g ^ m * c, by linear_combination hm⟩
 
-private lemma represent [IsLocalization.Away g B]
-    (hg : IsUnit (Ideal.Quotient.mk (Ideal.span {t}) g)) (b : B) :
-    ∃ a : R, algebraMap R B a - b ∈ Ideal.span {algebraMap R B t} := by
-  let q := Ideal.Quotient.mk (Ideal.span {t})
+/-- If `g` is coprime to `t`, every element `b` of a localization `B` of `R` away from `g`
+differs from the image of some element of `R` by a multiple of the image of `t`. -/
+private lemma represent [IsLocalization.Away g B] (hg : IsCoprime g t) (b : B) :
+    ∃ (a : R) (c : B), algebraMap R B a - b = algebraMap R B t * c := by
   obtain ⟨n, r, hr⟩ := IsLocalization.Away.surj g b
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective
-    (q r * (↑((hg.pow n).unit⁻¹) : R ⧸ Ideal.span {t}))
-  have he : q (a * g ^ n - r) = 0 := by
-    rw [map_sub, map_mul, map_pow, sub_eq_zero]
-    change q a = _ at ha
-    rw [ha, mul_assoc]
-    exact (congrArg (q r * ·) (hg.pow n).val_inv_mul).trans (mul_one _)
-  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp he)
-  refine ⟨a, Ideal.mem_span_singleton.mpr ?_⟩
-  have hu := (IsLocalization.Away.algebraMap_isUnit (S := B) g).pow n
-  apply hu.dvd_mul_right.mp
-  rw [sub_mul, hr, ← map_pow, ← map_mul, ← map_sub, hc, map_mul]
-  exact dvd_mul_right _ _
+  obtain ⟨u, v, h⟩ := hg.pow_left (m := n)
+  refine ⟨r * u, -b * algebraMap R B v, ?_⟩
+  have h' := congrArg (algebraMap R B) h
+  rw [map_add, map_mul, map_mul, map_pow, map_one] at h'
+  rw [map_mul, ← hr]
+  linear_combination b * h'
 
 end Quotient
 
@@ -276,7 +234,7 @@ private lemma chart_ker (m : Modification D i t v) (x : D.Point)
     rw [map_mul, ← CategoryTheory.comp_apply, ← CategoryTheory.comp_apply,
       ← Functor.map_comp] at e
     have := (D.affine x).isLocalization_basicOpen g
-    exact descend (unit_mod D x ht hxg) (X.presheaf.map (homOfLE k).op r) e
+    exact descend (coprime_of_mem D x ht hxg) (X.presheaf.map (homOfLE k).op r) e
   · rintro ⟨b, rfl⟩
     rw [mul_comm, mul_smul, chart_zero m, smul_zero]
 
@@ -295,8 +253,7 @@ private lemma chart_surj (m : Modification D i t v) (x : D.Point)
     unfold u
     rw [res_app, ← Hom.app_smul, hb, ← res_app, hz, res_res]
   have := (D.affine x).isLocalization_basicOpen g
-  obtain ⟨a, ha⟩ := represent (unit_mod D x ht hxg) b
-  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp ha
+  obtain ⟨a, c, hc⟩ := represent (coprime_of_mem D x ht hxg) b
   refine ⟨a, ext_of_local ?_⟩
   intro w hw
   by_cases h : w ∈ D.U
@@ -343,29 +300,13 @@ private def globalEquiv (m : Modification D i t v) (ht : ∀ x, ∃ n : ℕ, t x
   let Q := cokernel i
   let p : (sectionsFunctor f).obj Q →ₗ[k] (∀ x, chartSpace f D t x) :=
     { toFun := fun a x ↦ e x (res Q le_top a)
-      map_add' := by
-        intro a b
-        change Γ(Q, ⊤) at a b
-        funext x
-        change e x (res Q le_top (a + b)) = e x (res Q le_top a) + e x (res Q le_top b)
-        simp only [res, map_add]
-      map_smul' := by
-        intro r a
-        change Γ(Q, ⊤) at a
-        funext x
-        change e x (res Q le_top (globalScalarMap f r • (a : Γ(Q, ⊤)))) =
-          X.presheaf.map (homOfLE (le_top : D.V x ≤ ⊤)).op (globalScalarMap f r) •
-            e x (res Q le_top a)
-        rw [res_smul, _root_.map_smul] }
-  have h := bijective_boundary D Q fun _ j ↦ m.vanish j
-  apply LinearEquiv.ofBijective p
-  constructor
-  · intro a b he
-    exact h.injective (funext fun x ↦ (e x).injective (congrFun he x))
-  · intro b
-    obtain ⟨a, ha⟩ := h.surjective fun x ↦ (e x).symm (b x)
-    exact ⟨a, funext fun x ↦ (congrArg (e x) (congrFun ha x)).trans
-      ((e x).apply_symm_apply _)⟩
+      map_add' := fun (a b : Γ(Q, ⊤)) ↦ funext fun x ↦
+        (congrArg (e x) ((Q.presheaf.map (homOfLE le_top).op).hom.map_add a b)).trans
+          (map_add (e x) _ _)
+      map_smul' := fun r a ↦ funext fun x ↦
+        (congrArg (e x) (res_smul Q le_top (globalScalarMap f r) a)).trans (map_smul (e x) _ _) }
+  exact LinearEquiv.ofBijective p ((Equiv.piCongrRight fun x ↦ (e x).toEquiv).bijective.comp
+    (bijective_boundary D Q fun _ j ↦ m.vanish j))
 
 /-- For a scheme locally of finite type over a field, a choice of boundary multipliers
 dividing powers of the local equations determines a single Euler change for
