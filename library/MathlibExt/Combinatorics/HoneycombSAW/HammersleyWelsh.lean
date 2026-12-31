@@ -83,9 +83,9 @@ private theorem hwLayer_hwRefl (c v : HoneycombVertex) :
   rcases v with ⟨x, y, side⟩
   cases side <;> simp [hwRefl, hwLayer] <;> omega
 
-private theorem hwRefl_hwRefl_origin (c : HoneycombVertex) :
-    hwRefl (hwRefl c origin) = hwRefl c := by
-  funext v
+/-- Reflecting the origin with parameter `c` gives the upper vertex at `(c.x, c.y)`. -/
+private theorem hwRefl_origin (c : HoneycombVertex) :
+    hwRefl c origin = ⟨c.x, c.y, true⟩ := by
   simp [hwRefl, origin]
 
 private theorem hwLayer_sub_lt_length : ∀ {l : List HoneycombVertex}, l.IsChain Adjacent →
@@ -111,6 +111,11 @@ private theorem hwLayer_sub_lt_length : ∀ {l : List HoneycombVertex}, l.IsChai
       omega
 
 /-! ### List helpers -/
+
+/-- If `p ++ c :: r` starts at `a`, so does its prefix ending at the cut vertex `c`. -/
+private theorem hw_head_prefix {α : Type*} {p r : List α} {a c : α}
+    (h : (p ++ c :: r).head? = some a) : (p ++ [c]).head? = some a := by
+  cases p <;> simpa using h
 
 private theorem hwSAW_prefix {p r : List HoneycombVertex} {c : HoneycombVertex}
     (h : IsSAWList (p ++ c :: r)) : IsSAWList (p ++ [c]) :=
@@ -140,44 +145,26 @@ private theorem hw_mem_iff {l : List HoneycombVertex} {a v : HoneycombVertex}
     subst ha
     simp
 
-private theorem hw_ne_nil {l : List HoneycombVertex} {a : HoneycombVertex}
-    (ha : l.head? = some a) : l ≠ [] := by
-  rintro rfl
-  simp at ha
-
 private theorem hw_mem_tail_of_mem_right {p r : List HoneycombVertex} {c v : HoneycombVertex}
     (hv : v ∈ r) : v ∈ (p ++ c :: r).tail := by
   cases p with
   | nil => simpa using hv
   | cons a p => simp [hv]
 
-private theorem hw_last_occ {α : Type*} (P : α → Prop) :
-    ∀ l : List α, (∃ v ∈ l, P v) → ∃ p c r, l = p ++ c :: r ∧ P c ∧ ∀ u ∈ r, ¬ P u
-  | [], ⟨v, hv, _⟩ => by simp at hv
-  | x :: l, ⟨v, hv, hPv⟩ => by
-    by_cases h : ∃ w ∈ l, P w
-    · obtain ⟨p, c, r, rfl, hc, hr⟩ := hw_last_occ P l h
-      exact ⟨x :: p, c, r, rfl, hc, hr⟩
-    · refine ⟨[], x, l, rfl, ?_, fun u hu hPu => h ⟨u, hu, hPu⟩⟩
-      rcases List.mem_cons.1 hv with rfl | hv'
-      · exact hPv
-      · exact absurd ⟨v, hv', hPv⟩ h
+/-- If some entry of `l` satisfies `P`, split at the first such entry. -/
+private theorem hw_first_occ {α : Type*} (P : α → Prop) (l : List α) (h : ∃ v ∈ l, P v) :
+    ∃ p c r, l = p ++ c :: r ∧ P c ∧ ∀ u ∈ p, ¬ P u := by
+  classical
+  have hf : (l.find? fun v => decide (P v)).isSome := by simpa [List.find?_isSome] using h
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hf
+  obtain ⟨hPc, p, r, he, hp⟩ := List.find?_eq_some_iff_append.1 hc
+  exact ⟨p, c, r, he, by simpa using hPc, by simpa using hp⟩
 
-private theorem hw_first_occ {α : Type*} (P : α → Prop) :
-    ∀ l : List α, (∃ v ∈ l, P v) → ∃ p c r, l = p ++ c :: r ∧ P c ∧ ∀ u ∈ p, ¬ P u
-  | [], ⟨v, hv, _⟩ => by simp at hv
-  | x :: l, ⟨v, hv, hPv⟩ => by
-    by_cases hx : P x
-    · exact ⟨[], x, l, rfl, hx, by simp⟩
-    · have hl : ∃ w ∈ l, P w := by
-        rcases List.mem_cons.1 hv with rfl | hv'
-        · exact absurd hPv hx
-        · exact ⟨v, hv', hPv⟩
-      obtain ⟨p, c, r, rfl, hc, hp⟩ := hw_first_occ P l hl
-      refine ⟨x :: p, c, r, rfl, hc, fun u hu => ?_⟩
-      rcases List.mem_cons.1 hu with rfl | hu'
-      · exact hx
-      · exact hp u hu'
+/-- If some entry of `l` satisfies `P`, split at the last such entry. -/
+private theorem hw_last_occ {α : Type*} (P : α → Prop) (l : List α) (h : ∃ v ∈ l, P v) :
+    ∃ p c r, l = p ++ c :: r ∧ P c ∧ ∀ u ∈ r, ¬ P u := by
+  obtain ⟨p, c, r, he, hc, hp⟩ := hw_first_occ P l.reverse (by simpa using h)
+  exact ⟨r.reverse, c, p.reverse, by simpa using List.reverse_eq_iff.1 he, hc, by simpa using hp⟩
 
 private theorem hw_exists_max {l : List HoneycombVertex} {a : HoneycombVertex} (ha : a ∈ l) :
     ∃ c ∈ l, ∀ v ∈ l, hwLayer v ≤ hwLayer c := by
@@ -232,70 +219,55 @@ private def hwImg (G : List HoneycombVertex → List HoneycombVertex → List Ho
     (A B : Set (List HoneycombVertex)) : Set (List HoneycombVertex) :=
   (fun q : List HoneycombVertex × List HoneycombVertex => G q.1 q.2) '' (A ×ˢ B)
 
-private theorem hwWt_glue (z : ℝ≥0∞) {p r : List HoneycombVertex} (hp : p ≠ []) (hr : r ≠ []) :
-    hwWt z (hwGlue p r) = hwWt z p * hwWt z r := by
+/-- If `p` is nonempty and `l` has the length of `p` plus the length of the tail of `r`,
+its weight at `z` is the product of their weights. -/
+private theorem hwWt_glue (z : ℝ≥0∞) {p r l : List HoneycombVertex} (hp : p ≠ [])
+    (hl : l.length = p.length + (r.length - 1)) : hwWt z l = hwWt z p * hwWt z r := by
   have hp' : p.length ≠ 0 := by simpa using hp
-  have hr' : r.length ≠ 0 := by simpa using hr
   unfold hwWt
   rw [← pow_add]
   congr 1
-  simp only [hwGlue, List.length_append, List.length_tail, List.length_map]
   omega
 
-private theorem hwWt_glue2 (z : ℝ≥0∞) {p r : List HoneycombVertex} (hp : p ≠ [])
-    (hr : r ≠ []) : hwWt z (hwGlue2 p r) = hwWt z p * hwWt z r := by
-  have hp' : p.length ≠ 0 := by simpa using hp
-  have hr' : r.length ≠ 0 := by simpa using hr
-  unfold hwWt
-  rw [← pow_add]
-  congr 1
-  simp only [hwGlue2, List.length_append, List.length_tail, List.length_map,
-    List.length_reverse]
-  omega
-
+/-- If `A` excludes the empty walk and `G` adds the length of the second walk's tail to
+that of the first, the total weight at `z` of the image of `A × B` is at most the product
+of the total weights of `A` and `B`. -/
 private theorem hw_tsum_image_le (z : ℝ≥0∞)
     (G : List HoneycombVertex → List HoneycombVertex → List HoneycombVertex)
-    {A B : Set (List HoneycombVertex)}
-    (hG : ∀ p ∈ A, ∀ q ∈ B, hwWt z (G p q) ≤ hwWt z p * hwWt z q) :
+    {A B : Set (List HoneycombVertex)} (hA : [] ∉ A)
+    (hG : ∀ p q, (G p q).length = p.length + (q.length - 1)) :
     ∑' l : hwImg G A B, hwWt z l ≤ (∑' p : A, hwWt z p) * ∑' q : B, hwWt z q := by
   let f : A × B → hwImg G A B := fun q => ⟨G q.1 q.2, (q.1.1, q.2.1), ⟨q.1.2, q.2.2⟩, rfl⟩
   have hf : Function.Surjective f := by
     rintro ⟨_, ⟨p, q⟩, ⟨hp, hq⟩, rfl⟩
     exact ⟨(⟨p, hp⟩, ⟨q, hq⟩), rfl⟩
   calc _ ≤ ∑' q : A × B, hwWt z (f q) := tsum_le_tsum_comp_of_surjective hf _
-    _ ≤ ∑' q : A × B, hwWt z q.1 * hwWt z q.2 :=
-        tsum_le_tsum fun q => hG _ q.1.2 _ q.2.2
+    _ = ∑' q : A × B, hwWt z q.1 * hwWt z q.2 :=
+        tsum_congr fun q => hwWt_glue z (fun he => hA (he ▸ q.1.2)) (hG q.1 q.2)
     _ = _ := by
         rw [tsum_prod']
         simp_rw [ENNReal.tsum_mul_left, ENNReal.tsum_mul_right]
 
-private theorem hw_tsum_glue_le (z : ℝ≥0∞) {A B : Set (List HoneycombVertex)}
-    (hA : ∀ p ∈ A, p ≠ []) (hB : ∀ q ∈ B, q ≠ []) :
-    ∑' l : hwImg hwGlue A B, hwWt z l ≤ (∑' p : A, hwWt z p) * ∑' q : B, hwWt z q :=
-  hw_tsum_image_le z hwGlue fun p hp q hq => (hwWt_glue z (hA p hp) (hB q hq)).le
-
-private theorem hw_tsum_glue2_le (z : ℝ≥0∞) {A B : Set (List HoneycombVertex)}
-    (hA : ∀ p ∈ A, p ≠ []) (hB : ∀ q ∈ B, q ≠ []) :
-    ∑' l : hwImg hwGlue2 A B, hwWt z l ≤ (∑' p : A, hwWt z p) * ∑' q : B, hwWt z q :=
-  hw_tsum_image_le z hwGlue2 fun p hp q hq => (hwWt_glue2 z (hA p hp) (hB q hq)).le
-
-private theorem hwGB_ne_nil {n : ℕ} {l : List HoneycombVertex} (h : l ∈ hwGB n) : l ≠ [] := by
-  obtain ⟨-, a, ha, -⟩ := h
-  exact hw_ne_nil ha
-
-private theorem hwHP_ne_nil {n : ℕ} {l : List HoneycombVertex} (h : l ∈ hwHP n) : l ≠ [] := by
-  obtain ⟨-, a, ha, -⟩ := h
-  exact hw_ne_nil ha
-
-private theorem hwHPi_ne_nil {l : List HoneycombVertex} (h : l ∈ hwHPi) : l ≠ [] := by
-  obtain ⟨-, a, ha, -⟩ := h
-  exact hw_ne_nil ha
-
-private theorem hwNHP_ne_nil {l : List HoneycombVertex} (h : l ∈ hwNHP) : l ≠ [] := by
-  obtain ⟨-, a, ha, -⟩ := h
-  exact hw_ne_nil ha
+/-- Gluing bridge-like walks of span `n` to walks in `B` gives total weight at `z` at most
+the product of the two total weights. -/
+private theorem hw_tsum_glue_le (z : ℝ≥0∞) {n : ℕ} {B : Set (List HoneycombVertex)} :
+    ∑' l : hwImg hwGlue (hwGB n) B, hwWt z l ≤ (∑' p : hwGB n, hwWt z p) * ∑' q : B, hwWt z q :=
+  hw_tsum_image_le z hwGlue (by simp [hwGB]) (by simp [hwGlue])
 
 /-! ### Cutting walks -/
+
+/-- If `c :: r` is self-avoiding and every vertex of `r` lies strictly below `c`, applying
+`hwRefl c` gives a strict half-plane walk. -/
+private theorem hwHPi_of_top {c : HoneycombVertex} {r : List HoneycombVertex}
+    (hl : IsSAWList (c :: r)) (hlt : ∀ u ∈ r, hwLayer u < hwLayer c) :
+    (c :: r).map (hwRefl c) ∈ hwHPi := by
+  refine ⟨hwSAW_map c hl, hwRefl c c, by simp, by simp [hwRefl], by simp [hwRefl], ?_⟩
+  intro v hv
+  simp only [List.map_cons, List.tail_cons, List.mem_map] at hv
+  obtain ⟨u, hu, rfl⟩ := hv
+  rw [hwLayer_hwRefl, hwLayer_hwRefl]
+  have := hlt u hu
+  omega
 
 /-- Cut a walk whose first vertex is a lowest one at its last vertex of maximal layer. -/
 private theorem hwCut {l : List HoneycombVertex} {a : HoneycombVertex} {n : ℕ}
@@ -312,23 +284,10 @@ private theorem hwCut {l : List HoneycombVertex} {a : HoneycombVertex} {n : ℕ}
     have h2 : ¬ hwLayer u = hwLayer a + n := hr u hu
     omega
   refine ⟨p, c, r, rfl, hc', hr',
-    ⟨hwSAW_prefix hl, a, ?_, hax, hay, ?_, c, List.getLast?_concat, hc'⟩,
-    ⟨hwSAW_map c (hwSAW_suffix hl), hwRefl c c, by simp, by simp [hwRefl], by simp [hwRefl], ?_⟩,
-    ?_⟩
-  · cases p <;> simpa using ha
-  · intro v hv
-    apply hbd
-    rcases List.mem_append.1 hv with h | h
-    · exact List.mem_append.2 (Or.inl h)
-    · rw [List.mem_singleton] at h
-      subst h
-      exact List.mem_append.2 (Or.inr List.mem_cons_self)
-  · intro v hv
-    simp only [List.map_cons, List.tail_cons, List.mem_map] at hv
-    obtain ⟨u, hu, rfl⟩ := hv
-    rw [hwLayer_hwRefl, hwLayer_hwRefl]
-    have := hr' u hu
-    omega
+    ⟨hwSAW_prefix hl, a, hw_head_prefix ha, hax, hay, ?_, c, List.getLast?_concat, hc'⟩,
+    hwHPi_of_top (hwSAW_suffix hl) hr', ?_⟩
+  · have hsub : (p ++ [c]).Sublist (p ++ c :: r) := by simp
+    exact fun v hv => hbd v (hsub.subset hv)
   · simp [hwGlue, Function.comp_def]
 
 private theorem hwTop {n : ℕ} {l : List HoneycombVertex} {a : HoneycombVertex}
@@ -406,17 +365,8 @@ private theorem hwSAWs_subset : hwSAWs ⊆ hwImg hwGlue2 hwHPi hwNHP := by
     have h1 := hmax u (List.mem_append.2 (Or.inl hu))
     have h2 : ¬ hwLayer u = hwLayer c := hp u hu
     omega
-  have hsaw1 : IsSAWList ((c' :: p.reverse).map (hwRefl c')) := by
-    apply hwSAW_map
-    have h := hwSAW_reverse (hwSAW_prefix hl)
-    simpa using h
   refine ⟨((c' :: p.reverse).map (hwRefl c'), (c' :: r).map (hwRefl c')), ⟨?_, ?_⟩, ?_⟩
-  · refine ⟨hsaw1, hwRefl c' c', by simp, by simp [hwRefl], by simp [hwRefl], fun v hv => ?_⟩
-    simp only [List.map_cons, List.tail_cons, List.mem_map, List.mem_reverse] at hv
-    obtain ⟨u, hu, rfl⟩ := hv
-    rw [hwLayer_hwRefl, hwLayer_hwRefl]
-    have := hp' u hu
-    omega
+  · exact hwHPi_of_top (by simpa using hwSAW_reverse (hwSAW_prefix hl)) (by simpa using hp')
   · refine ⟨hwSAW_map c' (hwSAW_suffix hl), hwRefl c' c', by simp, by simp [hwRefl],
       by simp [hwRefl], fun v hv => ?_⟩
     simp only [List.mem_map] at hv
@@ -425,17 +375,12 @@ private theorem hwSAWs_subset : hwSAWs ⊆ hwImg hwGlue2 hwHPi hwNHP := by
     have := hmax u (List.mem_append.2 (Or.inr hu))
     omega
   · have hlast : ((c' :: p.reverse).map (hwRefl c')).getLast?.getD origin =
-        hwRefl c' origin := by
-      cases p with
-      | nil =>
-        simp only [List.nil_append, List.head?_cons, Option.some.injEq] at hh
-        subst hh
-        simp
-      | cons b p =>
-        simp only [List.cons_append, List.head?_cons, Option.some.injEq] at hh
-        subst hh
-        simp [List.getLast?_cons]
-    simp only [hwGlue2, hlast, hwRefl_hwRefl_origin]
+        ⟨c'.x, c'.y, true⟩ := by
+      rw [show c' :: p.reverse = (p ++ [c']).reverse by simp, List.getLast?_map,
+        List.getLast?_reverse, hw_head_prefix hh]
+      exact hwRefl_origin c'
+    have hrefl : hwRefl ⟨c'.x, c'.y, true⟩ = hwRefl c' := rfl
+    simp only [hwGlue2, hlast, hrefl]
     simp [Function.comp_def]
 
 /-! ### Bridges -/
@@ -516,42 +461,29 @@ private theorem hw_append {L : List HoneycombVertex} {e : HoneycombVertex} (hL :
       L'.getLast? = some ⟨e.x, e.y, true⟩ ∧
       (∀ v ∈ L', 0 ≤ hwLayer v ∧ hwLayer v ≤ 2 * e.y + 1) ∧
       (if e.side then L' else L'.dropLast) = L := by
-  have he0 := hbd e (List.mem_of_getLast? he)
-  cases hse : e.side with
-  | true =>
-    have h1 : hwLayer e = 2 * e.y + 1 := by simp [hwLayer, hse]
-    have hfe : (⟨e.x, e.y, true⟩ : HoneycombVertex) = e := by
-      rcases e with ⟨ex, ey, se⟩
-      obtain rfl : se = true := hse
-      rfl
-    refine ⟨L, hL, hh, by rw [hfe]; exact he, fun v hv => ?_, rfl⟩
-    have := hbd v hv
+  -- Reversing the walk and reflecting its layers turns the top extension into a bottom one.
+  have hend := hwRefl_origin e
+  have htop : hwLayer ⟨e.x, e.y, true⟩ = 2 * e.y + 1 := by simp [hwLayer]
+  obtain ⟨T, hT, hTh, hTe, hTb, ht⟩ := hw_prepend (a := hwRefl e e) (e := ⟨e.x, e.y, true⟩)
+    (hwSAW_map e (hwSAW_reverse hL)) (by simp [he]) (by simp [hwRefl]) (by simp [hwRefl])
+    (by simp [hh, hend]) (by
+      intro v hv
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hv
+      rw [hwLayer_hwRefl, hwLayer_hwRefl, htop]
+      have := hbd u (List.mem_reverse.1 hu)
+      omega)
+  refine ⟨(T.map (hwRefl e)).reverse, hwSAW_reverse (hwSAW_map e hT), ?_, ?_, ?_, ?_⟩
+  · simp [hTe, ← hend]
+  · simp [hTh, hend]
+  · intro v hv
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 hv)
+    rw [hwLayer_hwRefl]
+    have := hTb u hu
     omega
-  | false =>
-    have h1 : hwLayer e = 2 * e.y := by simp [hwLayer, hse]
-    have h2 : hwLayer ⟨e.x, e.y, true⟩ = 2 * e.y + 1 := by simp [hwLayer]
-    have hnot : ∀ v ∈ L, v ≠ ⟨e.x, e.y, true⟩ := fun v hv h => by
-      have := hbd v hv
-      rw [h] at this
-      omega
-    refine ⟨L ++ [⟨e.x, e.y, true⟩], And.intro (List.nodup_append.2 ⟨And.left hL,
-        List.nodup_singleton _, fun v hv w hw => ?_⟩)
-      ((And.right hL).append (List.isChain_singleton _) fun y hy w hw => ?_), ?_,
-      List.getLast?_concat, fun v hv => ?_, by simp⟩
-    · rw [List.mem_singleton] at hw
-      rw [hw]
-      exact hnot v hv
-    · have hy' : e = y := Option.some.inj (he.symm.trans hy)
-      have hw' : (⟨e.x, e.y, true⟩ : HoneycombVertex) = w := Option.some.inj hw
-      subst hy' hw'
-      exact ⟨0, by simp [step, hse]⟩
-    · simp [hh]
-    · rcases List.mem_append.1 hv with hv' | hv'
-      · have := hbd v hv'
-        omega
-      · rw [List.mem_singleton] at hv'
-        rw [hv', h2]
-        omega
+  · have hside : (hwRefl e e).side = !e.side := rfl
+    have htrim := congrArg (fun l => (l.map (hwRefl e)).reverse) ht
+    cases hs : e.side <;>
+      simpa [hside, hs, List.map_tail, List.dropLast_reverse, Function.comp_def] using htrim
 
 /-- The strip height of the bridge extending a bridge-like walk of span `n` with the given
 start and end sides. -/
@@ -709,8 +641,7 @@ private theorem hwHP_succ_le (z : ℝ≥0∞) (n : ℕ) :
       ≤ ∑' l : (hwHP n ∪ hwImg hwGlue (hwGB (n + 1)) (hwHP n) : Set _), hwWt z l :=
         tsum_mono_subtype _ (hwHP_succ_subset n)
     _ ≤ _ := tsum_union_le _ _ _
-    _ ≤ _ := add_le_add le_rfl
-        (hw_tsum_glue_le z (fun _ h => hwGB_ne_nil h) (fun _ h => hwHP_ne_nil h))
+    _ ≤ _ := add_le_add le_rfl (hw_tsum_glue_le z)
 
 private theorem hw_natCard_mul_le (α : Type*) (c : ℝ≥0∞) :
     (Nat.card α : ℝ≥0∞) * c ≤ ∑' _ : α, c := by
@@ -798,8 +729,7 @@ theorem summable_sawCount_of_lt {x : ℝ} (hx0 : 0 < x) (hx : x < criticalActivi
       _ ≤ 2 + ∑' n, ENNReal.ofReal (hwBeta x (n + 1)) *
             (2 * ENNReal.ofReal (Real.exp (∑' t, hwBeta x (t + 1)))) :=
           add_le_add le_rfl (tsum_le_tsum fun n =>
-            (hw_tsum_glue_le z (fun _ h => hwGB_ne_nil h) (fun _ h => hwHP_ne_nil h)).trans
-              (mul_le_mul' (hG (n + 1)) (hPK n)))
+            (hw_tsum_glue_le z).trans (mul_le_mul' (hG (n + 1)) (hPK n)))
       _ = _ := by
           rw [ENNReal.tsum_mul_right, ENNReal.ofReal_tsum_of_nonneg (fun t => hβ0 _) hβs']
   have hN : ∑' l : hwNHP, hwWt z l ≤
@@ -810,14 +740,12 @@ theorem summable_sawCount_of_lt {x : ℝ} (hx0 : 0 < x) (hx : x < criticalActivi
       _ ≤ ∑' n, ∑' l : hwImg hwGlue (hwGB n) hwHPi, hwWt z l :=
           tsum_iUnion_le_tsum _ _
       _ ≤ ∑' n, ENNReal.ofReal (hwBeta x n) * ∑' l : hwHPi, hwWt z l :=
-          tsum_le_tsum fun n =>
-            (hw_tsum_glue_le z (fun _ h => hwGB_ne_nil h) (fun _ h => hwHPi_ne_nil h)).trans
-              (mul_le_mul' (hG n) le_rfl)
+          tsum_le_tsum fun n => (hw_tsum_glue_le z).trans (mul_le_mul' (hG n) le_rfl)
       _ = _ := by rw [ENNReal.tsum_mul_right, ENNReal.ofReal_tsum_of_nonneg hβ0 hβs]
   have hS : ∑' l : hwSAWs, hwWt z l ≤
       (∑' l : hwHPi, hwWt z l) * ∑' l : hwNHP, hwWt z l :=
     (tsum_mono_subtype _ hwSAWs_subset).trans
-      (hw_tsum_glue2_le z (fun _ h => hwHPi_ne_nil h) (fun _ h => hwNHP_ne_nil h))
+      (hw_tsum_image_le z hwGlue2 (by simp [hwHPi]) (by simp [hwGlue2]))
   have hHfin : ∑' l : hwHPi, hwWt z l ≠ ⊤ := ne_top_of_le_ne_top
     (ENNReal.add_ne_top.2 ⟨by simp, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.mul_ne_top (by simp) ENNReal.ofReal_ne_top)⟩) hH
