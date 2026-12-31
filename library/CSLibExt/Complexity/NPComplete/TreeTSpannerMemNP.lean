@@ -9,36 +9,30 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.TreeTSpannerDefs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # TREE t-SPANNER belongs to NP
 
-Guess an edge list `T` with one fewer entry than the vertex count. Use the NP verifier for
-MAXIMUM LEAF SPANNING TREE twice, with leaf threshold zero, to certify well-formedness and
-connectivity of both the input and `T`. Each call checks its own witness length bound. Thus `T`
-is a tree. To test inclusion and stretch, search for walks of length at most one in the input
-for each edge of `T`, and of length at most `t` in `T` for each input edge. The latter suffices
-by the triangle inequality along a shortest walk. The search nests a fixed number of loops over
-edge lists; it never enumerates vertices up to a binary input bound.
+For fixed `t ≥ 4`, guess an edge list `T` and a list of natural ranks, one per vertex.
+Check that both edge lists are well formed and `T` has one fewer edge than the vertex count.
+Every vertex other than zero must have a neighbor in `T` of strictly lower rank. This forces
+connectivity, so `T` is a tree. A yes-instance admits such ranks given by distances to zero.
+
+To test inclusion and stretch, search for walks of length at most one in the input for each
+edge of `T`, and of length at most `t` in `T` for each input edge. The latter suffices by the
+triangle inequality along a shortest walk. The loops range over lists or their positions,
+not up to an unchecked binary vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TreeTSpanner
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.Karp (edgeGraph)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 open SimpleGraph
 
 private abbrev Edges := List (ℕ × ℕ)
@@ -156,229 +150,128 @@ private theorem search_iff {n : ℕ} {E T : Edges} (hw : WellFormed (n, E))
     rw [← hp] at hd
     exact within_walk p t (ENat.natCast_le_natCast.mp hd)
 
-/-! ### Searching directly on framed bit strings -/
-
-/-- For one edge, try both orientations and invoke the shorter search `f` on the remaining
-walk. The context holds the edge list, start and destination. -/
-private def tryEdge (f : Bits → Bits → Bits → Bool) (c e : Bits) : Bool :=
-  let E := firstFrame c
-  let a := firstFrame (afterFrame c)
-  let b := afterFrame (afterFrame c)
-  (decide (decodeNat a = decodeNat (firstFrame e)) && f E (afterFrame e) b) ||
-    (decide (decodeNat a = decodeNat (afterFrame e)) && f E (firstFrame e) b)
-
-private def rawWithin : ℕ → Bits → Bits → Bits → Bool
-  | 0, _, a, b => decide (decodeNat a = decodeNat b)
-  | t + 1, E, a, b => decide (decodeNat a = decodeNat b) ||
-      anyF (tryEdge (rawWithin t)) (delimit E ++ (delimit a ++ b)) E
-
-private def search (t : ℕ) (T E : Bits) : Bool :=
-  allF (fun F e => rawWithin t F (firstFrame e) (afterFrame e)) T E
-
-private theorem rawWithin_eq {X : Bits} {E : Edges} (hE : bitDecode X = some E) (t : ℕ)
-    (a b : Bits) : rawWithin t X a b = within t E (decodeNat a) (decodeNat b) := by
-  induction t generalizing a with
-  | zero => rfl
+private theorem polyWithin (t : ℕ) {α : Type} [enc : BitstringEncoding α]
+    {E : α → Edges} {a b : α → ℕ} (hE : PolyRaw E) (ha : PolyRaw a) (hb : PolyRaw b) :
+    PolyRaw fun x => within t (E x) (a x) (b x) := by
+  induction t generalizing α with
+  | zero => exact PolyRaw.decide_eq ha hb
   | succ t ih =>
-    rw [rawWithin, within]
-    congr 1
-    refine anyF_decode hE fun e p he => ?_
-    obtain ⟨hu, hv⟩ := decode_pair_fields he
-    simp only [tryEdge, firstFrame_delimit, afterFrame_delimit, ih, Option.some.inj hu,
-      Option.some.inj hv]
+    simp only [within]
+    fun_prop
 
-private theorem search_eq {X Y : Bits} {E T : Edges} (hT : bitDecode Y = some T)
-    (hE : bitDecode X = some E) (t : ℕ) :
-    search t Y X = E.all fun e => within t T e.1 e.2 := by
-  refine allF_decode hE fun e p he => ?_
-  obtain ⟨hu, hv⟩ := decode_pair_fields he
-  simp only [rawWithin_eq hT, Option.some.inj hu, Option.some.inj hv]
+attribute [local fun_prop] polyWithin
 
-private theorem polyRawWithin (t : ℕ) {X A B : Bits → Bits} (hX : IsPolyTime X)
-    (hA : IsPolyTime A) (hB : IsPolyTime B) :
-    IsPolyTime fun s => rawWithin t (X s) (A s) (B s) := by
-  induction t generalizing X A B with
-  | zero => exact polyNatEq hA hB
-  | succ t ih =>
-    have hc := polyFirstFrame
-    have ha := (hc.comp polyAfterFrame).comp polyFirstFrame
-    have hb := (hc.comp polyAfterFrame).comp polyAfterFrame
-    have hu := polyAfterFrame.comp polyFirstFrame
-    have hv := polyAfterFrame.comp polyAfterFrame
-    have hstep : IsPolyTime fun s => tryEdge (rawWithin t) (firstFrame s) (afterFrame s) :=
-      combine Bool.or
-        (combine Bool.and (polyNatEq ha hu) (ih (hc.comp hc) hv hb))
-        (combine Bool.and (polyNatEq ha hv) (ih (hc.comp hc) hu hb))
-    simp only [rawWithin]
-    exact combine Bool.or (polyNatEq hA hB) (polyAnyF hstep (polyPack hX (polyPack hA hB)) hX)
+/-! ### Connectivity by descent to vertex zero -/
 
-private theorem polySearch (t : ℕ) {T E : Bits → Bits} (hT : IsPolyTime T) (hE : IsPolyTime E) :
-    IsPolyTime fun s => search t (T s) (E s) := by
-  unfold search
-  apply polyAllF _ hT hE
-  exact polyRawWithin t polyFirstFrame (polyAfterFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyAfterFrame)
+private def descends (T : Edges) (d : List ℕ) : Bool :=
+  (List.range d.length).all fun v => decide (v = 0) || (List.range d.length).any fun u =>
+    decide (d.getD u 0 < d.getD v 0) && (decide ((v, u) ∈ T) || decide ((u, v) ∈ T))
 
-/-! ### Two calls to the spanning-tree verifier -/
+private theorem connected {n : ℕ} {T : Edges} {d : List ℕ} (hn : 0 < n)
+    (ht : WellFormed (n, T)) (hd : d.length = n) (h : descends T d = true) :
+    (edgeGraph n T).Connected := by
+  simp only [descends, hd, List.all_eq_true, List.any_eq_true, List.mem_range, Bool.or_eq_true,
+    Bool.and_eq_true, decide_eq_true_eq] at h
+  let r : Fin n := ⟨0, hn⟩
+  refine (connected_iff_exists_forall_reachable _).mpr ⟨r, fun v => ?_⟩
+  induction v using (measure fun v : Fin n => d.getD v.val 0).wf.induction with
+  | h v ih =>
+    rcases h v v.isLt with hz | ⟨u, hu, hlt, he⟩
+    · rw [show v = r from Fin.ext hz]
+    · let w : Fin n := ⟨u, hu⟩
+      have ha : (edgeGraph n T).Adj w v := by
+        rcases he with e | e
+        · exact (listed ht (u := v) (v := w) e).symm
+        · exact listed ht e
+      exact (ih w hlt).trans ha.reachable
 
-open MaximumLeafSpanningTree (maximumLeafSpanningTreeDec MaximumLeafSpanningTreeFeasible
-  maximumLeafSpanningTree_mem_NP)
+private theorem ranks {n : ℕ} {T : Edges} (hc : (edgeGraph n T).Connected) :
+    ∃ d : List ℕ, d.length = n ∧ descends T d = true ∧ (bitEncode d).length ≤ n * (2 * n + 1) := by
+  let r : Fin n := ⟨0, Fin.pos_iff_nonempty.mpr hc.nonempty⟩
+  let d := List.ofFn fun v => (edgeGraph n T).dist v r
+  have hd : d.length = n := List.length_ofFn
+  have get (v : Fin n) : d.getD v.val 0 = (edgeGraph n T).dist v r := by
+    rw [List.getD_eq_getElem _ _ (hd.symm ▸ v.isLt), List.getElem_ofFn]
+  refine ⟨d, hd, ?_, ?_⟩
+  · simp only [descends, hd, List.all_eq_true, List.any_eq_true, List.mem_range, Bool.or_eq_true,
+      Bool.and_eq_true, decide_eq_true_eq]
+    intro i hi
+    lift i to Fin n using hi
+    obtain ⟨p, hp⟩ := hc.exists_walk_length_eq_dist i r
+    cases p with
+    | nil => exact Or.inl rfl
+    | @cons _ u _ ha p =>
+      refine Or.inr ⟨u, u.isLt, ?_, ?_⟩
+      · rw [get, get, ← hp, Walk.length_cons]
+        exact Nat.lt_succ_of_le (dist_le p)
+      · rw [edgeGraph, fromRel_adj] at ha
+        exact ha.2
+  · refine (length_bitEncode_list_le (l := d) (m := n) ?_).trans (by rw [hd])
+    intro k hk
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hk
+    obtain ⟨p, hpath, hp⟩ := hc.exists_path_of_dist i r
+    rw [BinaryNatEncoding.length_bitEncode, ← hp]
+    exact (size_le_self _).trans (by simpa only [Nat.card_fin] using hpath.length_lt_natCard.le)
 
-/-- Set the leaf threshold to zero, keeping the raw vertex count and edge list. -/
-private def inst (N E : Bits) : Bits := delimit N ++ (delimit E ++ bitEncode (0 : ℕ))
+/-! ### The decoded verifier -/
 
-private theorem inst_iff {N X : Bits} {n : ℕ} {E : Edges} (hn : bitDecode N = some n)
-    (he : bitDecode X = some E) : maximumLeafSpanningTreeDec (inst N X) = true ↔
-      (0 < n ∧ WellFormed (n, E)) ∧ MaximumLeafSpanningTreeFeasible (n, E, 0) := by
-  have hd : bitDecode (inst N X) = some (n, E, (0 : ℕ)) := by
-    simp only [inst, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, he, bitDecode_bitEncode, Option.map_some]
-  simp only [maximumLeafSpanningTreeDec, hd, decide_eq_true_eq]
-  rfl
+private def valid (n : ℕ) (E : Edges) : Bool :=
+  decide (E.dedup = E) && E.all fun e => decide (e.1 < n) && decide (e.2 < n) &&
+    !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ E)
 
-private theorem inst_accept {N X : Bits} {n : ℕ} {E T : Edges} (hn : bitDecode N = some n)
-    (he : bitDecode X = some E) (hw : WellFormed (n, E)) (hsub : T.Sublist E)
-    (hlen : T.length + 1 = n) (hc : (edgeGraph n T).Connected) :
-    maximumLeafSpanningTreeDec (inst N X) = true := by
-  refine (inst_iff hn he).mpr ⟨⟨by omega, hw⟩, T, hsub, hsub.nodup hw.1, ?_, hc, ∅,
-    Nat.zero_le _, ?_⟩
-  · change T.length = n - 1
-    omega
-  · simp
+private theorem valid_iff (n : ℕ) (E : Edges) : valid n E = true ↔ WellFormed (n, E) := by
+  simp only [valid, WellFormed, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self,
+    List.all_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, ne_eq, and_assoc]
 
-private abbrev Verifier := Bits × Bits → Bool
+/-- For stretch `t`, check the decoded input and proposed tree for well-formedness, require one
+fewer tree edge than vertices and one rank per vertex, then check descent to vertex zero,
+inclusion of the tree edges and the stretch bound on every input edge. -/
+private def verify (t : ℕ) (z : TreeTSpannerInstance × Edges × List ℕ) : Bool :=
+  let n := z.1.1
+  let E := z.1.2
+  let T := z.2.1
+  let d := z.2.2
+  valid n E && valid n T && decide (T.length + 1 = n) && decide (d.length = n) &&
+    descends T d && (T.all fun e => within 1 E e.1 e.2) && (E.all fun e => within t T e.1 e.2)
 
-/-- The inner verifier must be used only with witnesses within its own polynomial bound. -/
-private def bounded (p : Polynomial ℕ) (R : Verifier) (x w : Bits) : Bool :=
-  decide (w.length ≤ (List.replicate (p.eval x.length) false).length) && R (x, w)
+private theorem polyVerify (t : ℕ) : PolyRaw (verify t) := by
+  unfold verify valid descends
+  fun_prop
 
-private def extraEdge := delimit (bitEncode ((0, 0) : ℕ × ℕ))
-
-private theorem treeSize {N Y : Bits} {n : ℕ} {T : Edges} (hn : bitDecode N = some n)
-    (hy : bitDecode Y = some T) : frameCountEq N (extraEdge ++ Y) = true ↔ T.length + 1 = n := by
-  have h : bitDecode (extraEdge ++ Y) = some ((0, 0) :: T) := by
-    rw [extraEdge, decode_list_delimit, bitDecode_bitEncode, hy]
-    rfl
-  rw [frameCountEq_decode h, decide_eq_true_eq, List.length_cons, Option.some.inj hn]
-
-/-- `w` consists of a framed tree list and two witnesses, the first of them framed. -/
-private def verify (t : ℕ) (p : Polynomial ℕ) (R : Verifier) (q : Bits × Bits) : Bool :=
-  let N := firstFrame q.1
-  let E := afterFrame q.1
-  let T := firstFrame q.2
-  let W := afterFrame q.2
-  (bitDecode (α := TreeTSpannerInstance) q.1).isSome && (bitDecode (α := Edges) T).isSome &&
-    bounded p R (inst N E) (firstFrame W) && bounded p R (inst N T) (afterFrame W) &&
-    frameCountEq N (extraEdge ++ T) && search 1 E T && search t T E
-
-private theorem polyVerify (t : ℕ) (p : Polynomial ℕ) {R : Verifier} (hR : IsPolyTime R) :
-    IsPolyTime (verify t p R) := by
-  have call {N E W : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E) (hw : IsPolyTime W) :
-      IsPolyTime fun s => bounded p R (inst (N s) (E s)) (W s) := by
-    have hi := polyPack hn (polyPack he (polyConst (bitEncode (0 : ℕ))))
-    exact combine Bool.and ((polyPair (hi.comp (polySize p)) hw).comp polyLengthLe)
-      ((polyPair hi hw).comp hR)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hn := hx.comp polyFirstFrame
-  have he := hx.comp polyAfterFrame
-  have hT := hw.comp polyFirstFrame
-  have hc := hw.comp polyAfterFrame
-  have hList := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hd := combine Bool.and (polyDecodable_prod polyDecodable_nat hList _ hx) (hList _ hT)
-  have h₁ := combine Bool.and hd (call hn he (hc.comp polyFirstFrame))
-  have h₂ := combine Bool.and h₁ (call hn hT (hc.comp polyAfterFrame))
-  have h₃ := combine Bool.and h₂ (polyFrameCountEq hn (polyAppend (polyConst extraEdge) hT))
-  have hv := combine Bool.and (combine Bool.and h₃ (polySearch 1 he hT)) (polySearch t hT he)
-  refine polyFromRaw hv fun ⟨x, w⟩ => ?_
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
-
-/-! ### Correctness and certificate length -/
-
-private theorem sound {t : ℕ} (ht : 0 < t) {p : Polynomial ℕ} {R : Verifier}
-    (sem : ∀ x, maximumLeafSpanningTreeDec x = true ↔ ∃ w, bounded p R x w = true)
-    {x w : Bits} (h : verify t p R (x, w) = true) : treeTSpannerDec t x = true := by
-  simp only [verify, Bool.and_eq_true, Option.isSome_iff_exists] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨n, E⟩, hx⟩, ⟨T, hy⟩⟩, hc⟩, hd⟩, hsize⟩, hsub⟩, hdist⟩ := h
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  have hw := ((inst_iff hn he).mp ((sem _).mpr ⟨_, hc⟩)).1.2
-  obtain ⟨⟨-, hT⟩, F, hf, -, hlen, hconn, -⟩ := (inst_iff hn hy).mp ((sem _).mpr ⟨_, hd⟩)
-  have hcount := (treeSize hn hy).mp hsize
-  change F.length = n - 1 at hlen
-  change F.Sublist T at hf
-  have : F = T := hf.eq_of_length (by omega)
-  subst F
-  rw [search_eq he hy, search_iff hT hw] at hsub
-  rw [search_eq hy he, search_iff hw hT] at hdist
-  simp only [treeTSpannerDec, hx, decide_eq_true_eq]
-  refine ⟨hw, edgeGraph n T, ?_, isTree_iff_connected_and_card.mpr ⟨hconn, ?_⟩,
-    edist_le_mul_of_adj_le ht hdist⟩
+private theorem sound {t : ℕ} (ht : 0 < t) (i : TreeTSpannerInstance) (c : Edges × List ℕ)
+    (h : verify t (i, c) = true) : WellFormed i ∧ TreeTSpannerFeasible t i := by
+  obtain ⟨n, E⟩ := i
+  obtain ⟨T, d⟩ := c
+  simp only [verify, Bool.and_eq_true, valid_iff, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨hw, hT⟩, hcount⟩, hd⟩, hc⟩, hsub⟩, hdist⟩ := h
+  rw [search_iff hT hw] at hsub
+  rw [search_iff hw hT] at hdist
+  refine ⟨hw, edgeGraph n T, ?_, isTree_iff_connected_and_card.mpr
+    ⟨connected (by omega) hT hd hc, ?_⟩, edist_le_mul_of_adj_le ht hdist⟩
   · intro u v ha
     have hle := hsub u v ha
     rw [Nat.cast_one, edist_le_one_iff_adj_or_eq] at hle
     exact hle.resolve_right ha.ne
   · rw [edge_count hT, Nat.card_fin, hcount]
 
-/-- Bounds both inner inputs and the framed tree list with room for the witness delimiter. -/
-private noncomputable def budget : Polynomial ℕ := Polynomial.C 30 * (Polynomial.X + 1) ^ 2
-
-private theorem short {x : Bits} {n : ℕ} {E T : Edges} (hx : bitDecode x = some (n, E))
-    (hT : WellFormed (n, T)) (hsub : T.Sublist E) (hlen : T.length + 1 = n)
-    {p : Polynomial ℕ} {R : Verifier} {c d : Bits}
-    (hc : bounded p R (inst (firstFrame x) (afterFrame x)) c = true)
-    (hd : bounded p R (inst (firstFrame x) (bitEncode T)) d = true) :
-    (delimit (bitEncode T) ++ (delimit c ++ d)).length ≤
-      (budget + Polynomial.C 3 * p.comp budget).eval x.length := by
-  have he := decoded_snd_list_length_le hx
-  have hl := hsub.length_le
-  have henc := GraphColoring.Verification.witness_length_le T n fun e h =>
-    ⟨(hT.2 e h).1, (hT.2 e h).2.1⟩
-  have hsq : T.length * (6 * n + 3) ≤ 9 * (x.length + 1) ^ 2 := by nlinarith
-  have hf := length_frames x
-  have hb : budget.eval x.length = 30 * (x.length + 1) ^ 2 := by simp [budget]
-  have hbase : x.length + 1 ≤ (x.length + 1) ^ 2 := by nlinarith
-  have hz : bitEncode (0 : ℕ) = [] := rfl
-  have h₁ : (inst (firstFrame x) (afterFrame x)).length ≤ budget.eval x.length := by
-    simp only [inst, List.length_append, length_delimit, hz, List.length_nil]
-    omega
-  have h₂ : (inst (firstFrame x) (bitEncode T)).length ≤ budget.eval x.length := by
-    simp only [inst, List.length_append, length_delimit, hz, List.length_nil]
-    omega
-  have hc' := TM2Composition.eval_mono p h₁
-  have hd' := TM2Composition.eval_mono p h₂
-  simp only [bounded, Bool.and_eq_true, decide_eq_true_eq, List.length_replicate] at hc hd
-  simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_comp]
-  omega
-
-private theorem complete {t : ℕ} {p : Polynomial ℕ} {R : Verifier}
-    (sem : ∀ x, maximumLeafSpanningTreeDec x = true ↔ ∃ w, bounded p R x w = true)
-    {x : Bits} (h : treeTSpannerDec t x = true) :
-    ∃ w : Bits, w.length ≤ (budget + Polynomial.C 3 * p.comp budget).eval x.length ∧
-      verify t p R (x, w) = true := by
-  cases hx : bitDecode (α := TreeTSpannerInstance) x with
-  | none => simp [treeTSpannerDec, hx] at h
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    simp only [treeTSpannerDec, hx, decide_eq_true_eq] at h
-    obtain ⟨hw, G, hle, htree, hs⟩ := h
-    change G ≤ edgeGraph n E at hle
-    obtain ⟨T, hsub, rfl⟩ := represent hle
-    have hT : WellFormed (n, T) := by
-      refine ⟨hsub.nodup hw.1, fun e he => ?_⟩
-      obtain ⟨ha, hb, hne, hrev⟩ := hw.2 e (hsub.subset he)
-      exact ⟨ha, hb, hne, fun h => hrev (hsub.subset h)⟩
-    have hlen := (isTree_iff_connected_and_card.mp htree).2
-    rw [edge_count hT, Nat.card_fin] at hlen
-    obtain ⟨hn, he⟩ := decode_pair_fields hx
-    have hy := bitDecode_bitEncode T
-    obtain ⟨c, hc⟩ := (sem _).mp (inst_accept hn he hw hsub hlen htree.connected)
-    obtain ⟨d, hd⟩ := (sem _).mp (inst_accept hn hy hT (.refl T) hlen htree.connected)
-    refine ⟨delimit (bitEncode T) ++ (delimit c ++ d), short hx hT hsub hlen hc hd, ?_⟩
-    simp only [verify, firstFrame_delimit, afterFrame_delimit, hx, hy, Option.isSome_some,
-      hc, hd, Bool.and_eq_true, treeSize hn hy, hlen, search_eq he hy, search_eq hy he,
+open Polynomial in
+private theorem complete (t : ℕ) (i : TreeTSpannerInstance)
+    (h : WellFormed i ∧ TreeTSpannerFeasible t i) :
+    ∃ c, verify t (i, c) = true ∧
+      (bitEncode c).length ≤ (C 2 * X + 1 + X * (C 2 * X + 1)).eval (bitEncode i).length := by
+  obtain ⟨n, E⟩ := i
+  obtain ⟨hw, G, hle, htree, hs⟩ := h
+  change G ≤ edgeGraph n E at hle
+  obtain ⟨T, hsub, rfl⟩ := represent hle
+  have hT : WellFormed (n, T) := by
+    refine ⟨hsub.nodup hw.1, fun e he => ?_⟩
+    obtain ⟨ha, hb, hne, hrev⟩ := hw.2 e (hsub.subset he)
+    exact ⟨ha, hb, hne, fun h => hrev (hsub.subset h)⟩
+  have hlen := (isTree_iff_connected_and_card.mp htree).2
+  rw [edge_count hT, Nat.card_fin] at hlen
+  obtain ⟨d, hd, hc, hsize⟩ := ranks htree.connected
+  refine ⟨(T, d), ?_, ?_⟩
+  · simp only [verify, Bool.and_eq_true, valid_iff, decide_eq_true_eq, hw, hT, hlen, hd, hc,
       search_iff hT hw, search_iff hw hT, true_and]
     constructor
     · intro u v ha
@@ -387,18 +280,25 @@ private theorem complete {t : ℕ} {p : Polynomial ℕ} {R : Verifier}
       have hv := hs u v
       change (edgeGraph n T).edist u v ≤ (t : ℕ∞) * (edgeGraph n E).edist u v at hv
       rwa [edist_eq_one_iff_adj.mpr ha, mul_one] at hv
+  · have henc := length_bitEncode_sublist hsub
+    have hl := length_le_length_bitEncode E
+    have ht := hsub.length_le
+    simp only [length_bitEncode_prod, eval_add, eval_mul, eval_C, eval_X, eval_one]
+    exact Nat.add_le_add (by omega) (hsize.trans (Nat.mul_le_mul (by omega) (by omega)))
 
 /-- **TREE t-SPANNER belongs to NP for every fixed integer `t ≥ 4`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem treeTSpanner_mem_NP (t : ℕ) (_ht : 4 ≤ t) :
     treeTSpannerDec t ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, R, hR, h⟩ := maximumLeafSpanningTree_mem_NP
-  have sem : ∀ x, maximumLeafSpanningTreeDec x = true ↔ ∃ w, bounded p R x w = true := by
-    intro x
-    simpa only [bounded, Bool.and_eq_true, decide_eq_true_eq, List.length_replicate] using h x
-  refine ⟨budget + Polynomial.C 3 * p.comp budget, verify t p R, polyVerify t p hR,
-    fun x => ⟨complete sem, ?_⟩⟩
-  rintro ⟨w, -, hw⟩
-  exact sound (by omega) sem hw
+  have ec := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have ed := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (polyCanonical_prod polyCanonical_nat ec)
+    (polyDecodable_prod polyDecodable_nat ed)
+    (polyCanonical_prod ec (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_prod ed (polyDecodable_list polyDecodable_nat))
+    (P := fun i => WellFormed i ∧ TreeTSpannerFeasible t i) ?_ (polyVerify t)
+    (sound (by omega)) _ (complete t)
+  intro x
+  cases hx : bitDecode (α := TreeTSpannerInstance) x <;> simp [treeTSpannerDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.TreeTSpanner
