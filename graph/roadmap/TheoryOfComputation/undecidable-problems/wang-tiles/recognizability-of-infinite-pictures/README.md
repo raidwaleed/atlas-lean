@@ -12,5 +12,8 @@ Languages of infinite two-dimensional pictures recognized by tiling systems, and
 - [E-recognized picture languages are countable unions of closed sets](e-recognized-languages-are-countable-unions-of-closed-sets.md)
 - [A-recognized picture languages are closed](a-recognized-languages-are-closed.md)
 - [Büchi-recognizable picture languages are analytic](buchi-recognizable-languages-are-analytic.md)
+- [Acceptance of an infinite word by a Turing machine through initial segments](acceptance-of-an-infinite-word-by-initial-segments.md)
+- [An analytic set given by initial segments whose complement is not analytic](an-analytic-set-given-by-initial-segments-with-a-non-analytic-complement.md)
+- [Turing machines that are universal or have a language with a non-analytic complement](universal-machines-or-a-non-analytic-complement.md)
 - [Non-universal Turing machines give non-Borel Büchi-recognizable picture languages](non-borel-languages-from-non-universal-machines.md)
 - [Decision problems for Büchi tiling systems on infinite pictures are highly undecidable](recognizability-of-infinite-pictures-by-tiling.md)

@@ -19,12 +19,19 @@ Let $\Sigma=\{a,b\}$, let $(M_z)_{z\in\mathbb N}$ and $(T_z)_{z\in\mathbb N}$ be
 ## Proof depends on
 
 - [Injective reductions from Turing machines on infinite words to Büchi tiling systems](reductions-from-turing-machines-to-tiling-systems.md)
+- [Turing machines that are universal or have a language with a non-analytic complement](universal-machines-or-a-non-analytic-complement.md), for the function $\theta$
+- [An analytic set given by initial segments whose complement is not analytic](an-analytic-set-given-by-initial-segments-with-a-non-analytic-complement.md)
+- [Polish spaces](../../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md), for the continuous map from $\mathbb N^{\mathbb N}$ to the pictures
+- [Borel images and preimages of analytic sets](../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-images-and-preimages-of-analytic-sets.md), for preimages under this map
+- [Measurable images of measurable sets are analytic](../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-images-of-borel-sets-are-analytic.md), for the analyticity of Borel sets
 
 ## Expansion
 
-A good expansion adds pages for an $\omega$-language accepted by a one-counter automaton that is $\boldsymbol{\Sigma}^1_1$-complete in the topological sense (Finkel's 2003 paper), and for the shuffle of $\omega$-languages and the construction of $\theta$, and links pinned Mathlib's `Continuous.measurable` for preimages of Borel sets under continuous maps and `MeasureTheory.AnalyticSet.measurableSet_of_compl` for Suslin's theorem that a set both analytic and co-analytic is Borel.
+The construction of $\theta$ and a set with a non-analytic complement have pages, listed above. The set there is given by a diagonal argument and an existential quantifier over functions, which a machine can guess. The route proposed earlier on this page, through an $\omega$-language of a one-counter automaton that is $\boldsymbol{\Sigma}^1_1$-complete in the topological sense and the shuffle of $\omega$-languages, is not needed for this proof. No further steps need pages. It remains to compare the statement with the proofs of the source.
 
 ## Sources
 
 - O. Finkel, "Highly Undecidable Problems about Recognizability by Tiling Systems", *Fundamenta Informaticae* 91(2):305–323, 2009, doi:[10.3233/FI-2009-0045](https://doi.org/10.3233/FI-2009-0045) (not read; unverified); read in arXiv:0811.3704v1, whose numbering is used here: the proofs of Theorems 5.11 and 5.13.
 - O. Finkel, "Borel hierarchy and omega context free languages", *Theoretical Computer Science* 290(3) (2003) 1385–1405, for the $\boldsymbol{\Sigma}^1_1$-complete one-counter $\omega$-language (not read; unverified).
+- The proof meant here is derived here.
