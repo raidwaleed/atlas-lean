@@ -210,42 +210,12 @@ private noncomputable def globalRationalEquiv :
     rfl
 
 include hf in
-/-- The rational function defined by a global section of a sheaf mapping to the sheaf of rational
-functions. -/
-private noncomputable def sectionValue (ι : L ⟶ rationalFunctions C) :
-    (sectionsFunctor f).obj L →ₗ[k] C.functionField :=
-  (globalRationalEquiv hf).toLinearMap ∘ₗ ((sectionsFunctor f).map ι).hom
-
-private theorem mem_range_sectionValue_iff {ι : L ⟶ rationalFunctions C}
-    {π : rationalFunctions C ⟶ Q} {w : ι ≫ π = 0} (hS : (ShortComplex.mk ι π w).ShortExact)
-    (g : C.functionField) :
-    g ∈ LinearMap.range (sectionValue hf ι) ↔ ∀ x, g ∈ lattice ι x := by
-  constructor
-  · rintro ⟨s, rfl⟩ x
-    exact ⟨⊤, trivial, s, ((rationalFunctionsEquiv (X := C) ⊤).symm_apply_apply _).symm⟩
-  · intro h
-    have h1 : π.app ⊤ ((rationalFunctionsEquiv (X := C) ⊤).symm g) = 0 := by
-      refine globalSection_ext _ _ fun x ↦ ?_
-      rw [map_zero, germ_app_rationalFunctionsEquiv_symm, principalPart_eq_zero_iff hS]
-      exact h x
-    obtain ⟨t, ht⟩ := Scheme.Modules.exists_app_eq_of_shortExact hS ⊤ _ h1
-    refine ⟨t, ?_⟩
-    change rationalFunctionsEquiv (X := C) ⊤ (ι.app ⊤ t) = g
-    exact (congrArg _ ht).trans ((rationalFunctionsEquiv (X := C) ⊤).apply_symm_apply g)
-
-private theorem sectionValue_injective (ι : L ⟶ rationalFunctions C) [Mono ι] :
-    Function.Injective (sectionValue hf ι) :=
-  (globalRationalEquiv hf).injective.comp
-    ((ModuleCat.mono_iff_injective ((sectionsFunctor f).map ι)).mp inferInstance)
-
-include hf in
 private theorem principalPart_smul (π : rationalFunctions C ⟶ Q) (x : C) (c : k)
     (g : C.functionField) : principalPart π x (c • g) =
       C.presheaf.germ ⊤ x (Opens.mem_top x) (globalScalarMap f c) • principalPart π x g := by
   have h1 : (rationalFunctionsEquiv (X := C) ⊤).symm (c • g) =
-      globalScalarMap f c • (rationalFunctionsEquiv (X := C) ⊤).symm g := by
-    rw [← map_smul, Algebra.smul_def, Algebra.smul_def, hf c]
-    rfl
+      globalScalarMap f c • (rationalFunctionsEquiv (X := C) ⊤).symm g :=
+    (globalRationalEquiv hf).symm.map_smul c g
   rw [← germ_app_rationalFunctionsEquiv_symm π ⊤ x (Opens.mem_top x), h1,
     Scheme.Modules.Hom.app_smul, Scheme.Modules.germ_smul, germ_app_rationalFunctionsEquiv_symm]
 
@@ -279,13 +249,21 @@ private theorem finite_sub_notMem_lattice [NoetherianSpace C] (hdim : topologica
   refine hx ((ha _ _).mpr ⟨_, mul_mem h.2 (sub_mem h.1.1 h.1.2), ?_⟩)
   rw [← mul_assoc, idele_mul_inv, one_mul]
 
-/-- The gluing map from the adeles to the global sections of the quotient. -/
+/-- Let `C` be an integral scheme over a field `k` whose underlying space is Noetherian of Krull
+dimension at most one, with the `k`-algebra structure of its function field induced by the structure
+morphism. Let `ι : L ⟶ 𝒦` and `π : 𝒦 ⟶ Q` form a short exact sequence, where `𝒦` is the sheaf of
+rational functions, and let `a` be an idele such that, at each point `x`, the rational functions
+that are images of sections of `L` near `x` are the products of `a x` with elements of the local
+ring. Then some surjective `k`-linear map from the adeles to the global sections of `Q` has as
+kernel the products of `a` with families of elements of the local rings, and sends the constant
+adele given by a global section of `𝒦` to the image of that section under `π`. -/
 private theorem exists_gluing [NoetherianSpace C] (hdim : topologicalKrullDim C ≤ 1)
     (hS : (ShortComplex.mk ι π w).ShortExact) :
     ∃ σ : adeles (localRings hf) →ₗ[k] (sectionsFunctor f).obj Q, Function.Surjective σ ∧
-      ∀ (α : adeles (localRings hf)) (x : C),
-        Q.presheaf.germ ⊤ x (Opens.mem_top x) (show Γ(Q, ⊤) from σ α) =
-          principalPart π x (α.1 x) := by
+      LinearMap.ker σ = LinearMap.range
+        (LinearMap.mulLeft k (a : adeles (localRings hf)) ∘ₗ integralAdele.toLinearMap) ∧
+      σ ∘ₗ (constants (finite_notMem_localRings hf hdim)).toLinearMap ∘ₗ
+        (globalRationalEquiv hf).toLinearMap = ((sectionsFunctor f).map π).hom := by
   choose σ hσ using fun α : adeles (localRings hf) ↦ exists_germ_eq_principalPart hS hdim
     (lattice_genericPoint hf ha) α.1 (finite_sub_notMem_lattice hf ha hdim α)
   let σ' : adeles (localRings hf) →ₗ[k] (sectionsFunctor f).obj Q :=
@@ -302,7 +280,22 @@ private theorem exists_gluing [NoetherianSpace C] (hdim : topologicalKrullDim C 
           (Scheme.Modules.germ_smul Q x ⊤ (Opens.mem_top x) (globalScalarMap f c) (σ α)).symm
         rw [hσ α x]
         exact principalPart_smul hf π x c (α.1 x) }
-  refine ⟨σ', fun s ↦ ?_, hσ⟩
+  refine ⟨σ', fun s ↦ ?_, Submodule.ext fun α ↦ ?_, LinearMap.ext fun s ↦
+    globalSection_ext (M := Q) _ _ fun x ↦ (hσ _ x).trans ?_⟩
+  rotate_left
+  · have h1 : σ α = 0 ↔ ∀ x, ∃ o : localRings hf x, a.1.1 x * o = α.1 x := by
+      refine ⟨fun h x ↦ ?_, fun h ↦ globalSection_ext _ _ fun x ↦ ?_⟩
+      · obtain ⟨o, ho, h2⟩ := (ha x _).mp ((principalPart_eq_zero_iff hS x (α.1 x)).mp (by
+          rw [← hσ, h, map_zero]))
+        exact ⟨⟨o, ho⟩, h2.symm⟩
+      · obtain ⟨o, ho⟩ := h x
+        rw [hσ, map_zero, principalPart_eq_zero_iff hS]
+        exact (ha x _).mpr ⟨o, o.2, ho.symm⟩
+    refine h1.trans (Classical.skolem.trans (exists_congr fun o ↦ ?_))
+    exact ⟨fun h ↦ Subtype.ext (funext h), fun h ↦ congrFun (congrArg Subtype.val h)⟩
+  · refine (germ_app_rationalFunctionsEquiv_symm π ⊤ x (Opens.mem_top x) _).symm.trans ?_
+    exact congrArg (fun t ↦ Q.presheaf.germ ⊤ x (Opens.mem_top x) (π.app ⊤ t))
+      ((rationalFunctionsEquiv ⊤).symm_apply_apply s)
   choose U hU g hg using fun x ↦ exists_principalPart_eq_germ hS (show Γ(Q, ⊤) from s) x
   have hgmem : g ∈ adeles (localRings hf) := by
     refine (((finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_le_one hdim
@@ -345,41 +338,30 @@ Then `H⁰(C, L)` is `k`-linearly isomorphic to the kernel of the linear map att
 theorem nonempty_cohomology_zero_equiv :
     Nonempty (cohomology f L 0 ≃ₗ[k] LinearMap.ker
       (adelicMap (finite_notMem_localRings hf hdim) (a : adeles (localRings hf)))) := by
-  let T := adelicMap (finite_notMem_localRings hf hdim) (a : adeles (localRings hf))
-  let j : LinearMap.ker T →ₗ[k] C.functionField :=
-    LinearMap.mulLeft k ((a : adeles (localRings hf)).1 (genericPoint C)) ∘ₗ
-      (localRings hf (genericPoint C)).val.toLinearMap ∘ₗ
-        LinearMap.proj (genericPoint C) ∘ₗ (LinearMap.ker T).subtype
-  have hker : ∀ o : ∀ x, localRings hf x, T o = 0 ↔
-      ∃ g : C.functionField, ∀ x, g = (a : adeles (localRings hf)).1 x * o x := by
-    intro o
-    refine (Submodule.Quotient.mk_eq_zero _).trans ⟨?_, ?_⟩
-    · rintro ⟨g, hg⟩
-      exact ⟨g, fun x ↦ congrArg (fun t : adeles (localRings hf) ↦ t.1 x) hg⟩
-    · rintro ⟨g, hg⟩
-      exact ⟨g, Subtype.ext (funext hg)⟩
-  have hj : Function.Injective j := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨o, ho⟩ h
-    obtain ⟨g, hg⟩ := (hker o).mp ho
-    have hg0 : g = 0 := (hg (genericPoint C)).trans h
-    refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-    have h1 := hg x
-    rw [hg0, eq_comm, mul_eq_zero] at h1
-    exact h1.resolve_left (left_ne_zero_of_mul (idele_mul_inv hf a x ▸ one_ne_zero))
-  have hrange : LinearMap.range (sectionValue hf ι) = LinearMap.range j := by
-    ext g
-    rw [mem_range_sectionValue_iff hf (shortExact_cokernel ι)]
-    constructor
-    · intro h
-      choose o ho hg using fun x ↦ (ha x g).mp (h x)
-      exact ⟨⟨fun x ↦ ⟨o x, ho x⟩, (hker _).mpr ⟨g, hg⟩⟩, (hg _).symm⟩
-    · rintro ⟨⟨o, ho⟩, rfl⟩ x
-      obtain ⟨g, hg⟩ := (hker o).mp ho
-      exact (ha _ _).mpr ⟨o x, (o x).2, (hg (genericPoint C)).symm.trans (hg x)⟩
-  exact ⟨((sectionsFunctor f).rightDerivedZeroIsoSelf.app L).toLinearEquiv ≪≫ₗ
-    LinearEquiv.ofInjective _ (sectionValue_injective hf ι) ≪≫ₗ
-      LinearEquiv.ofEq _ _ hrange ≪≫ₗ (LinearEquiv.ofInjective j hj).symm⟩
+  let G := sectionsFunctor f
+  let M := LinearMap.mulLeft k (a : adeles (localRings hf)) ∘ₗ integralAdele.toLinearMap
+  let c := (constants (finite_notMem_localRings hf hdim)).toLinearMap ∘ₗ
+    (globalRationalEquiv hf).toLinearMap
+  have hS := shortExact_cokernel ι
+  obtain ⟨σ, -, hσ, hσc⟩ := exists_gluing hf ha hdim hS
+  have hM : Function.Injective M := a.isUnit.mul_right_injective.comp fun o o' h ↦
+    funext fun x ↦ Subtype.ext (congrFun (congrArg Subtype.val h) x)
+  have hc : Function.Injective c := fun s s' h ↦
+    (globalRationalEquiv hf).injective (congrFun (congrArg Subtype.val h) (genericPoint C))
+  have hι : Function.Injective (G.map ι).hom :=
+    (ModuleCat.mono_iff_injective (G.map ι)).mp inferInstance
+  have hex : LinearMap.range (G.map ι).hom = LinearMap.ker (G.map (cokernel.π ι)).hom := by
+    refine le_antisymm (LinearMap.range_le_ker_iff.mpr ?_) fun s hs ↦
+      Scheme.Modules.exists_app_eq_of_shortExact hS ⊤ s hs
+    rw [← ModuleCat.hom_comp, ← G.map_comp, cokernel.condition, G.map_zero, ModuleCat.hom_zero]
+  have h : LinearMap.range (c ∘ₗ (G.map ι).hom) = (LinearMap.ker (adelicMap
+      (finite_notMem_localRings hf hdim) (a : adeles (localRings hf)))).map M := by
+    rw [LinearMap.range_comp, hex, ← hσc, LinearMap.ker_comp, hσ, Submodule.map_comap_eq,
+      adelicMap, LinearMap.ker_comp, Submodule.ker_mkQ, Submodule.map_comap_eq, inf_comm,
+      LinearEquiv.range_comp]
+  exact ⟨(G.rightDerivedZeroIsoSelf.app L).toLinearEquiv ≪≫ₗ
+    LinearEquiv.ofInjective _ (hc.comp hι) ≪≫ₗ LinearEquiv.ofEq _ _ h ≪≫ₗ
+      (Submodule.equivMapOfInjective M hM _).symm⟩
 
 /-- Let `C` be an integral scheme over a field `k` whose underlying space is Noetherian of Krull
 dimension at most one, let `ι` be a monomorphism from a sheaf of modules `L` to the sheaf of
@@ -392,64 +374,19 @@ theorem nonempty_cohomology_one_equiv :
       ((adeles (localRings hf) ⧸ LinearMap.range
         (constants (finite_notMem_localRings hf hdim)).toLinearMap) ⧸ LinearMap.range
           (adelicMap (finite_notMem_localRings hf hdim) (a : adeles (localRings hf))))) := by
-  let H := finite_notMem_localRings hf hdim
   let G := sectionsFunctor f
-  let π := cokernel.π ι
   have hS := shortExact_cokernel ι
   obtain ⟨e⟩ := G.nonempty_rightDerived_one_equiv_of_isZero _ hS
     (Scheme.Modules.isZero_rightDerived_one_of_flasque f (rationalFunctions C)
       surjective_map_rationalFunctions)
-  obtain ⟨σ, hσ, hσ'⟩ := exists_gluing hf ha hdim hS
-  let r := rationalFunctionsEquiv (X := C) ⊤
-  let p := (LinearMap.range (G.map π).hom).mkQ ∘ₗ σ
-  let q := (LinearMap.range (adelicMap H (a : adeles (localRings hf)))).mkQ ∘ₗ
-    (LinearMap.range (constants H).toLinearMap).mkQ
+  obtain ⟨σ, hσ, hσ', hσc⟩ := exists_gluing hf ha hdim hS
+  let p := (LinearMap.range (G.map (cokernel.π ι)).hom).mkQ ∘ₗ σ
   have hp : Function.Surjective p := (Submodule.mkQ_surjective _).comp hσ
-  have hq : Function.Surjective q := (Submodule.mkQ_surjective _).comp (Submodule.mkQ_surjective _)
-  -- the kernel of the gluing map, and its values on constants
-  have hσ0 : ∀ α, σ α = 0 ↔ ∃ o : ∀ x, localRings hf x, a * integralAdele o = α := by
-    intro α
-    constructor
-    · intro h
-      have h1 : ∀ x, ∃ o ∈ localRings hf x, α.1 x = (a : adeles (localRings hf)).1 x * o := by
-        intro x
-        refine (ha _ _).mp ((principalPart_eq_zero_iff hS _ _).mp ?_)
-        rw [← hσ' α x]
-        exact (congrArg _ h).trans
-          (map_zero ((cokernel ι).presheaf.germ ⊤ x (Opens.mem_top x)).hom)
-      choose o ho hα using h1
-      exact ⟨fun x ↦ ⟨o x, ho x⟩, Subtype.ext (funext fun x ↦ (hα x).symm)⟩
-    · rintro ⟨o, rfl⟩
-      refine globalSection_ext (M := cokernel ι) _ _ fun x ↦ (hσ' _ x).trans ?_
-      refine Eq.trans ?_ (map_zero ((cokernel ι).presheaf.germ ⊤ x (Opens.mem_top x)).hom).symm
-      exact (principalPart_eq_zero_iff hS _ _).mpr ((ha _ _).mpr ⟨o x, (o x).2, rfl⟩)
-  have hσc : ∀ g, σ (constants H g) = (G.map π).hom (r.symm g) := fun g ↦
-    globalSection_ext (M := cokernel ι) _ _ fun x ↦ (hσ' _ x).trans
-      (germ_app_rationalFunctionsEquiv_symm π ⊤ x (Opens.mem_top x) g).symm
-  have hpq : LinearMap.ker p = LinearMap.ker q := by
-    ext α
-    have h1 : α ∈ LinearMap.ker p ↔ σ α ∈ LinearMap.range (G.map π).hom :=
-      Submodule.Quotient.mk_eq_zero _
-    have h2 : α ∈ LinearMap.ker q ↔ ∃ o : ∀ x, localRings hf x,
-        a * integralAdele o - α ∈ LinearMap.range (constants H).toLinearMap :=
-      (Submodule.Quotient.mk_eq_zero _).trans (exists_congr fun o ↦ Submodule.Quotient.eq _)
-    rw [h1, h2]
-    constructor
-    · rintro ⟨m, hm⟩
-      have h3 : r.symm (r m) = m := r.symm_apply_apply m
-      obtain ⟨o, ho⟩ := (hσ0 (α - constants H (r m))).mp (by
-        rw [map_sub, hσc, h3, ← hm, sub_self])
-      refine ⟨o, -(r m), ?_⟩
-      rw [ho, sub_sub_cancel_left, AlgHom.toLinearMap_apply, map_neg]
-    · rintro ⟨o, g, hg⟩
-      refine ⟨-(r.symm g), ?_⟩
-      have h4 : α = a * integralAdele o - constants H g := by
-        rw [AlgHom.toLinearMap_apply] at hg
-        rw [hg, sub_sub_cancel]
-      rw [h4, map_sub, (hσ0 _).mpr ⟨o, rfl⟩, hσc, zero_sub]
-      exact map_neg (G.map π).hom _
-  exact ⟨e ≪≫ₗ (p.quotKerEquivOfSurjective hp).symm ≪≫ₗ Submodule.quotEquivOfEq _ _ hpq ≪≫ₗ
-    q.quotKerEquivOfSurjective hq⟩
+  rw [adelicMap, LinearMap.range_comp]
+  refine ⟨e ≪≫ₗ (p.quotKerEquivOfSurjective hp).symm ≪≫ₗ Submodule.quotEquivOfEq _ _ ?_ ≪≫ₗ
+    (Submodule.quotientQuotientEquivQuotientSup _ _).symm⟩
+  rw [LinearMap.ker_comp, Submodule.ker_mkQ, ← hσc, LinearMap.range_comp, Submodule.comap_map_eq,
+    hσ', LinearEquiv.range_comp]
 
 /-- Let `C` be an integral scheme over a field `k` whose underlying space is Noetherian of Krull
 dimension at most one, let `ι` be a monomorphism from a sheaf of modules `L` to the sheaf of
