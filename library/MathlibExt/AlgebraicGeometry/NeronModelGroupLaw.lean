@@ -117,9 +117,11 @@ theorem isMonHom_genericIso_grpObj :
           (N.pre (Functor.OplaxMonoidal.δ (genericFunctor R K) _ _ ≫ _))) ≫ _ = _
         simp [MonObj.ofIso_mul]⟩
 
+omit [GrpObj A] in
 /-- Under a group object structure `g` on `N.model` for which `N.genericIso` is a homomorphism,
-the generic fibre of the multiplication is the multiplication of `A`. -/
-theorem map_mul_of_isMonHom (g : GrpObj N.model)
+the generic fibre of the multiplication is the multiplication of `A`. Here `A` need only be a
+monoid object; the case of a group object `A` is a special case. -/
+theorem map_mul_of_isMonHom [MonObj A] (g : GrpObj N.model)
     (hg : letI := g; IsMonHom N.genericIso.hom) :
     Functor.LaxMonoidal.μ (genericFunctor R K) N.model N.model ≫
       (genericFunctor R K).map (@MonObj.mul _ _ _ N.model g.toMonObj) =
