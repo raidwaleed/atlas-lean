@@ -16,7 +16,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Proof depends on
 
 - [Every face has first charge at least seven](first-charge-lower-bound.md).
-- [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md).
+- [Face sizes up to eight in a parity-embedded thrackle](face-sizes-up-to-eight.md).
 - [Adjacent large faces of first charge seven force the exceptional counts](../adjacent-large-face-charge/fulek-pach-adjacent-large-face-charge.md): Proposition 2 excludes this for distinct adjacent faces outside the stated exception.
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md).

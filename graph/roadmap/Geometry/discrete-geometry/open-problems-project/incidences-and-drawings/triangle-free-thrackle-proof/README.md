@@ -1,6 +1,6 @@
 # The triangle-free thrackle bound: proof steps
 
-Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14) bounds the edges of triangle-free thrackles on more than three vertices. The proof first reduces to a $2$-connected counterexample. When the graph is bipartite the proof uses a plane embedding; otherwise Corollary 1 (not read; unverified) supplies a parity embedding in the real projective plane (as in the source's proof, p. 162) (not read; unverified). The proof uses three charge transfers and combines the resulting estimate with Euler’s inequality (1).
+Fulek and Pach’s Lemma 2 (not read; unverified) bounds the number of edges in a triangle-free thrackle on more than three vertices. The face sizes and charges below refer to an embedding of the graph, not to its thrackle drawing.
 
 ## Proof steps
 
@@ -9,7 +9,7 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [Edge bound across a one-vertex separation](edge-bound-across-one-vertex-separation.md)
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md)
 - [Faces of a parity embedding have even size](even-faces.md)
-- [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md)
+- [Face sizes up to eight in a parity-embedded thrackle](face-sizes-up-to-eight.md)
 - [Every face has first charge at least seven](first-charge-lower-bound.md)
 - [The 1/24 transfer between large faces](second-face-charge.md)
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md)
@@ -28,10 +28,11 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md).
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md).
 - [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md).
+- [A thrackleable graph contains no four-cycle](../thrackles-have-no-four-cycle.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
 - [Adjacent large faces of first charge seven force the exceptional counts](../adjacent-large-face-charge/fulek-pach-adjacent-large-face-charge.md).
 
 ## Sources
 
-- R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, Lemma 2 and its proof, pp. 162–163.
+- R. Fulek and J. Pach, *Thrackles: An Improved Upper Bound*, arXiv:1708.08037v1 (2017), §2, p. 2, and §3, Lemma 2 and its proof, pp. 3–4 (not read; unverified).
