@@ -112,6 +112,74 @@ private theorem uniform_of_constant_mass (p : PMF α) (c : ℝ≥0∞)
     ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, mul_comm] at hs
   exact ⟨hf, fun x hx ↦ (h x hx).trans (ENNReal.eq_inv_of_mul_eq_one_left hs)⟩
 
+-- Independence realizes every supported pair, so the two recovery maps really undo one
+-- another on the entire marginal support, not just at one sample point.
+private theorem recovery_on_support {p : PMF Ω} {X : Ω → α} {Y : Ω → β} {Z : Ω → γ}
+    (hxy : p.map (fun w ↦ (X w, Y w)) = prodJoint (p.map X) (p.map Y))
+    {g : α → γ → β} {k : α → β → γ} (hg : ∀ w ∈ p.support, g (X w) (Z w) = Y w)
+    (hk : ∀ w ∈ p.support, k (X w) (Y w) = Z w) (x : α) (hx : x ∈ (p.map X).support) :
+    Set.MapsTo (k x) (p.map Y).support (p.map Z).support ∧
+      Set.LeftInvOn (g x) (k x) (p.map Y).support := by
+  have step (y : β) (hy : y ∈ (p.map Y).support) :
+      k x y ∈ (p.map Z).support ∧ g x (k x y) = y := by
+    have hp : (x, y) ∈ (p.map fun w ↦ (X w, Y w)).support := by
+      rw [hxy, PMF.mem_support_iff, prodJoint_atom]
+      exact mul_ne_zero hx hy
+    obtain ⟨w, hw, he⟩ := (PMF.mem_support_map_iff _ _ _).mp hp
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    rw [hk w hw]
+    exact ⟨(PMF.mem_support_map_iff _ _ _).mpr ⟨w, hw, rfl⟩, hg w hw⟩
+  exact ⟨fun y hy ↦ (step y hy).1, fun y hy ↦ (step y hy).2⟩
+
+/-- Let `X`, `Y` and `Z` be jointly distributed discrete random variables with countable
+alphabets. If they are pairwise independent and each is almost surely a function of the other
+two, then for one integer `m ≥ 1` each variable takes exactly `m` values with positive
+probability, each with mass `1 / m`. No entropy assumption is needed. The countable alphabet
+hypotheses record the stated setting but are not needed in the proof: a probability mass
+function has countable support even on a larger alphabet.
+
+Derived here.
+
+Source: Z. Zhang and R. W. Yeung, *A non-Shannon-type conditional inequality of information
+quantities*, IEEE Transactions on Information Theory 43 (1997), no. 6, 1982–1986, for
+background (not read; unverified) -/
+theorem IsRecoverableTriple.common_uniform_support (p : PMF Ω) (X : Ω → α) (Y : Ω → β)
+    (Z : Ω → γ) [_hα : Countable α] [_hβ : Countable β] [_hγ : Countable γ]
+    (h : IsRecoverableTriple p X Y Z) :
+    ∃ m : ℕ, 1 ≤ m ∧ IsUniformOnFiniteSupport (p.map X) ∧ (p.map X).support.ncard = m ∧
+      IsUniformOnFiniteSupport (p.map Y) ∧ (p.map Y).support.ncard = m ∧
+      IsUniformOnFiniteSupport (p.map Z) ∧ (p.map Z).support.ncard = m := by
+  have eqXY := h.mass_eq
+  obtain ⟨hxy, hxz, hyz, ⟨f, hf⟩, ⟨g, hg⟩, ⟨k, hk⟩⟩ := h
+  have other : IsRecoverableTriple p X Z Y := by
+    refine ⟨hxz, hxy, ?_, ⟨Function.swap f, hf⟩, ⟨k, hk⟩, ⟨g, hg⟩⟩
+    have flip (u : PMF β) (v : PMF γ) : (prodJoint u v).map Prod.swap = prodJoint v u := by
+      rw [prodJoint, PMF.map_bind]
+      simp only [PMF.map_comp, Function.comp_def, Prod.swap_prod_mk]
+      exact PMF.bind_comm u v (fun y z ↦ PMF.pure (z, y))
+    rw [← flip, ← hyz, PMF.map_comp]
+    rfl
+  have fiber (x : α) (hx : x ∈ (p.map X).support) :
+      Set.BijOn (k x) (p.map Y).support (p.map Z).support ∧
+      ∀ y ∈ (p.map Y).support, p.map Y y = p.map Z (k x y) := by
+    obtain ⟨mk, lk⟩ := recovery_on_support hxy hg hk x hx
+    obtain ⟨mg, lg⟩ := recovery_on_support hxz hk hg x hx
+    have inv : Set.InvOn (g x) (k x) (p.map Y).support (p.map Z).support := ⟨lk, lg⟩
+    exact ⟨inv.bijOn mk mg, fun y hy ↦ (eqXY x hx y hy).symm.trans (other.mass_eq x hx _ (mk hy))⟩
+  obtain ⟨x, hx⟩ := (p.map X).support_nonempty
+  obtain ⟨y, hy⟩ := (p.map Y).support_nonempty
+  have ux := uniform_of_constant_mass (p.map X) (p.map Y y) (fun a ha ↦ eqXY a ha y hy)
+  have uy := uniform_of_constant_mass (p.map Y) (p.map X x) (fun b hb ↦ (eqXY x hx b hb).symm)
+  obtain ⟨bij, mass⟩ := fiber x hx
+  refine ⟨(p.map Y).support.ncard, (Set.ncard_pos uy.1).mpr ⟨y, hy⟩, ux, ?_, uy, rfl,
+    ⟨bij.finite_iff_finite.mp uy.1, ?_⟩, bij.ncard_eq.symm⟩
+  · apply Nat.cast_injective (R := ℝ≥0∞)
+    apply inv_inj.mp
+    rw [← ux.2 x hx, ← uy.2 y hy, eqXY x hx y hy]
+  · intro z hz
+    obtain ⟨b, hb, rfl⟩ := bij.surjOn hz
+    rw [← mass b hb, uy.2 b hb, bij.ncard_eq]
+
 private theorem HasTwoTripleExtension.uniform {p : PMF (α × β)} (h : HasTwoTripleExtension p) :
     IsUniformOnFiniteSupport (p.map Prod.fst) ∧ IsUniformOnFiniteSupport (p.map Prod.snd) ∧
       (p.map Prod.fst).support.ncard = (p.map Prod.snd).support.ncard := by
