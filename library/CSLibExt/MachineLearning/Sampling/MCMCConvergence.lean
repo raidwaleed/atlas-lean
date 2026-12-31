@@ -91,14 +91,10 @@ private theorem pow_apply_pos_of_pattern {β : Type*} [Fintype β] [DecidableEq 
   | zero => simpa using h
   | succ k ih =>
     rw [pow_succ, Matrix.mul_apply] at h ⊢
-    obtain ⟨z, -, hz⟩ : ∃ z ∈ Finset.univ, 0 < (A ^ k) x z * A z y := by
-      by_contra hc
-      push Not at hc
-      exact absurd (Finset.sum_nonpos hc) (not_le.mpr h)
-    have h1 : 0 < (A ^ k) x z := pos_of_mul_pos_left hz (hA z y)
-    have h2 : 0 < A z y := pos_of_mul_pos_right hz (Matrix.pow_apply_nonneg hA k x z)
+    obtain ⟨z, -, hz⟩ := Finset.exists_lt_of_sum_lt (Finset.sum_const_zero.trans_lt h)
     exact Finset.sum_pos' (fun w _ => mul_nonneg (Matrix.pow_apply_nonneg hB k x w) (hB w y))
-      ⟨z, Finset.mem_univ _, mul_pos (ih z h1) (hAB z y h2)⟩
+      ⟨z, Finset.mem_univ _, mul_pos (ih z (pos_of_mul_pos_left hz (hA z y)))
+        (hAB z y (pos_of_mul_pos_right hz (Matrix.pow_apply_nonneg hA k x z)))⟩
 
 /-- For a target with full support and a proposal with primitive transition matrix and symmetric
 support, the Metropolis–Hastings matrix is primitive. -/
@@ -109,26 +105,16 @@ theorem isPrimitive_mhMatrix {π : PMF α} (hπ : ∀ x, π x ≠ 0) {Q : α →
   have hpat : ∀ x y, 0 < (Q x y).toReal → 0 < mhMatrix π Q x y := by
     intro x y hxy
     have hQ : Q x y ≠ 0 := fun h => by simp [h] at hxy
-    simp only [mhMatrix, Matrix.of_apply]
     refine ENNReal.toReal_pos ?_ (PMF.apply_ne_top _ _)
     by_cases hxy' : x = y
     · subst hxy'
-      have hle : Q x x * 1 ≤ mhStep π Q x x := by
-        rw [mhStep, PMF.bind_apply]
-        refine le_trans (le_of_eq ?_) (ENNReal.le_tsum x)
-        congr 1
-        have : (fun b : Bool => cond b x x) = Function.const Bool x := by
-          funext b; cases b <;> rfl
-        rw [this, PMF.map_const, PMF.pure_apply]
-        simp
-      rw [mul_one] at hle
-      exact (lt_of_lt_of_le (pos_iff_ne_zero.mpr hQ) hle).ne'
-    · rw [mhStep_apply_of_ne hxy']
-      refine mul_ne_zero hQ ?_
-      rw [mhAccept]
-      refine (lt_min one_pos ?_).ne'
-      exact ENNReal.div_pos (mul_ne_zero (hπ y) (hQs x y hQ))
-        (ENNReal.mul_ne_top (PMF.apply_ne_top π x) (PMF.apply_ne_top _ _))
+      rw [mhStep, PMF.bind_apply]
+      refine ((pos_iff_ne_zero.mpr hQ).trans_le (le_trans (le_of_eq ?_) (le_tsum _ x))).ne'
+      rw [show (fun b : Bool => cond b x x) = Function.const Bool x by funext b; cases b <;> rfl,
+        PMF.map_const, PMF.pure_apply_self, mul_one]
+    · rw [mhStep_apply_of_ne hxy', mhAccept]
+      exact mul_ne_zero hQ (lt_min one_pos (ENNReal.div_pos (mul_ne_zero (hπ y) (hQs x y hQ))
+        (ENNReal.mul_ne_top (PMF.apply_ne_top π x) (PMF.apply_ne_top _ _)))).ne'
   obtain ⟨hQn, k, hk, hQk⟩ := hQp
   have hMn : ∀ x y, 0 ≤ mhMatrix π Q x y := fun _ _ => ENNReal.toReal_nonneg
   exact ⟨hMn, k, hk, fun x y => pow_apply_pos_of_pattern hQn hMn hpat k x y (hQk x y)⟩
@@ -170,12 +156,10 @@ omit [DecidableEq S] in
 theorem vecMul_gibbsSweepMatrix (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) (l : List ι) :
     (fun x => (π x).toReal) ᵥ* gibbsSweepMatrix π hπ l = fun x => (π x).toReal := by
   funext y
-  have h : (π.toMeasure.bind (gibbsSweep π hπ l)) {y} = π.toMeasure {y} := by
-    rw [(invariant_gibbsSweep π hπ l).def]
-  rw [Measure.bind_apply (measurableSet_singleton y)
+  have h := congrArg (· {y}) (invariant_gibbsSweep π hπ l).def
+  simp only [Measure.bind_apply (measurableSet_singleton y)
     (gibbsSweep π hπ l).measurable.aemeasurable, lintegral_fintype,
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton y)] at h
-  simp_rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)] at h
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)] at h
   simp only [vecMul, dotProduct, gibbsSweepMatrix, Matrix.of_apply]
   rw [← h, ENNReal.toReal_sum fun x _ =>
     ENNReal.mul_ne_top (measure_ne_top _ _) (PMF.apply_ne_top π x)]
@@ -191,33 +175,24 @@ theorem gibbsSweepMatrix_pos (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) {l 
       0 < gibbsSweep π hπ l x {fun j => if j ∈ l then y j else x j} := by
     intro l
     induction l with
-    | nil =>
-      intro x
-      simp [gibbsSweep, ProbabilityTheory.Kernel.id_apply]
+    | nil => exact fun x => by simp [gibbsSweep, ProbabilityTheory.Kernel.id_apply]
     | cons i l ih =>
       intro x
       set x' := Function.update x i (y i)
       have hz : (fun j => if j ∈ i :: l then y j else x j) =
           fun j => if j ∈ l then y j else x' j := by
         funext j
-        by_cases hjl : j ∈ l
-        · simp [hjl]
-        · by_cases hji : j = i
-          · subst hji; simp [x']
-          · simp [hjl, hji, x']
+        by_cases hji : j = i
+        · subst hji; simp [x']
+        · simp [hji, x']
       rw [hz, gibbsSweep, Kernel.comp_apply, Measure.bind_apply (measurableSet_singleton _)
         (gibbsSweep π hπ l).measurable.aemeasurable, lintegral_fintype]
-      have hstep : 0 < gibbsStep π hπ i x x' := by
-        rw [gibbsStep_apply, ite_eq_left_of_eq_true _ _ (eq_true (by simp [x']))]
-        exact ENNReal.div_pos (hπ x') (condNorm_ne_top π i x)
-      refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun _ _ => zero_le)
-        (Finset.mem_univ x'))
-      rw [pmfKernel_apply, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
-      exact ENNReal.mul_pos (ih x').ne' hstep.ne'
-  have hy : (fun j => if j ∈ l then y j else x j) = y := by
-    funext j; simp [hl j]
+      refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ x'))
+      rw [pmfKernel_apply, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+        gibbsStep_apply, ite_eq_left_of_eq_true _ _ (eq_true (by simp [x']))]
+      exact ENNReal.mul_pos (ih x').ne' (ENNReal.div_pos (hπ x') (condNorm_ne_top π i x)).ne'
   have := key l x
-  rw [hy] at this
+  simp only [hl, ite_true] at this
   exact ENNReal.toReal_pos this.ne' (measure_ne_top _ _)
 
 /-- **The systematic-scan Gibbs sampler converges to its target**: if the sweep visits every
