@@ -13,8 +13,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # TRAVELING SALESPERSON (ASYMMETRIC): definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.AsymmetricTspWanted` use,
-moved here so that their proofs can import them.
+The definitions that the modules `AsymmetricTspMemNP`, `AsymmetricTspHardness` and
+`AsymmetricTspNPComplete` in this directory use.
 
 An integer-weighted complete directed graph, given by a weight matrix with zero diagonal (not
 assumed symmetric), and a bound `B`. The question is whether there is a directed tour visiting
