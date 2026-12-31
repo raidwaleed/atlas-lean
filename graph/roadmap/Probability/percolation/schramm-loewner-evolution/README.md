@@ -22,3 +22,6 @@ Schramm's conformal-invariance and domain-Markov characterization of $\mathrm{SL
 - [Continuous radial limits generate chordal Loewner hulls](loewner-radial-limits-generate-hulls.md) — Turns continuous vertical tip limits into hull generation and unrestricted boundary limits.
 - [A continuous chordal SLE trace is transient](sle-trace-transience.md) — Reduces escape to separation from the origin after positive time, without assuming trace existence as a theorem.
 - [Existence and transience of the chordal SLE trace at eight](sle-eight-continuous-transient-trace.md) — Uses the uniform spanning tree Peano-curve limit for the exceptional parameter.
+- [Strict shrinkage of chordal Loewner domains](strict-shrinkage-of-chordal-loewner-domains.md)
+- [A rectangle for a mapped Loewner increment](a-rectangle-for-a-mapped-loewner-increment.md)
+- [Identifying a generating curve at the Loewner driver](identifying-a-generating-curve-at-the-loewner-driver.md)

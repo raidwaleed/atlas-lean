@@ -20,6 +20,7 @@ exists in $\overline{\mathbb H}$. The map $\gamma:[0,\infty)\to\overline{\mathbb
 - Convergence of the capacity-parametrized uniform spanning tree Peano-curve driving functions to Brownian motion run at speed eight, and tightness of the mapped Peano curves for locally uniform convergence (Lawler–Schramm–Werner, Theorem 4.4 and Proposition 4.5). The discrete approximation uses a domain bounded by a simple $C^1$ curve, with the tree wired along a proper boundary arc and the Peano curve joining its endpoints.
 - Identification of the surviving domains from a joint curve-and-driver limit (the chordal version of Lawler–Schramm–Werner, Lemma 3.14), and continuous extension of the inverse uniformizing maps for the resulting curve-generated domains.
 - [A continuous chordal SLE trace is transient](sle-trace-transience.md)
+- [Identifying a generating curve at the Loewner driver](identifying-a-generating-curve-at-the-loewner-driver.md): use the inverse extension at the driver after identifying the surviving domains.
 
 ## Proof outline
 
