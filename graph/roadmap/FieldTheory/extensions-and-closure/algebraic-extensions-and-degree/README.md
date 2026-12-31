@@ -22,7 +22,7 @@ extensions relate, and a bound on the degree of a splitting field. The tower law
 
 ## Simple algebraic extensions
 
-- [The quotient by a monic irreducible polynomial is a field of degree equal to its degree](quotient-by-irreducible-polynomial-degree.md)
+- [The quotient by a monic irreducible polynomial over a field is a field of degree equal to its degree](quotient-by-irreducible-polynomial-degree.md)
 - [A simple algebraic extension is the polynomial ring modulo the minimal polynomial](simple-algebraic-extension-as-quotient.md)
 - [The degree of a simple algebraic extension is the degree of the minimal polynomial](degree-of-simple-algebraic-extension.md)
 
