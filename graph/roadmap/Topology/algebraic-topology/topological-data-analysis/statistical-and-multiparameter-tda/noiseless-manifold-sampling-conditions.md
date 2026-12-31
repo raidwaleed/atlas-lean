@@ -13,13 +13,7 @@ with Euclidean balls and values at zero given by right limits. The local mass re
 
 The positive mass condition is $\rho>0$.
 
-The source's Assumption A2 (arXiv:1303.7117v3, p. 9) also asks the derivative of $\rho_x$ to be bounded away from zero near zero. That requirement is left out here, because the laws the source says satisfy A2 do not meet it: the remark following A2 (p. 9) says a smooth density bounded away from zero satisfies A2, and for the uniform law on the unit circle, the law of Example 13 and Fig. 6 (p. 20), $\rho_x(t)=\frac{2}{\pi t}\arcsin\frac{t}{4}=\frac{1}{2\pi}+O(t^2)$, so $\rho_x'(t)\to0$ as $t\downarrow0$. Without that requirement both laws satisfy the condition, and the bounds $C_1$ and $C_2$ are unchanged.
-
-## Depends on
-
-- [Manifold without boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/interior-and-boundary-of-a-manifold/manifold-without-boundary.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+The source's Assumption A2 (arXiv:1303.7117v3, p. 9) also asks the derivative of $\rho_x$ to be bounded away from zero near zero. That requirement is left out here, because the laws the source says satisfy A2 do not meet it: the remark following A2 (p. 9) says a smooth density bounded away from zero satisfies A2, and for the uniform law on the unit circle, the law of Example 13 and Fig. 6 (p. 20), $\rho_x(t)=\frac{2}{\pi t}\arcsin\frac{t}{4}=\frac{1}{2\pi}+O(t^2)$, so $\rho_x'(t)\to0$ as $t\downarrow0$. Without that requirement the uniform law on the unit circle satisfies the condition, and the bounds $C_1$ and $C_2$ are unchanged.
 
 ## Sources
 
