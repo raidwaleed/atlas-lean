@@ -8,13 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ThreeColorabilityLineGraphsDefs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -27,15 +23,13 @@ when the vertices are adjacent. Unlisted vertices can use fresh disjoint edges.
 
 Numbering just the endpoints in use takes at most `2n` labels. Only vertices in the edge list
 need records, so even a binary vertex count much larger than the edge list causes no blowup.
-The verifier uses nested scans of the encoded lists, without iterating up to the vertex count.
+The verifier scans the decoded lists without iterating up to the vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLineGraphs
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### Representing vertices by edges -/
 
@@ -128,45 +122,17 @@ public theorem to_lineGraph {p : Fin n → α × α} (hp : Represents G p) :
 
 private abbrev Row := ℕ × ℕ × ℕ
 
-private def joins (u v : ℕ) (e : ℕ × ℕ) : Bool :=
-  (decide (u = e.1) && decide (v = e.2)) || (decide (u = e.2) && decide (v = e.1))
-
-private def compatible (r s : Row) (adj : Bool) : Bool :=
-  let aa := decide (r.2.1 = s.2.1)
-  let ab := decide (r.2.1 = s.2.2)
-  let ba := decide (r.2.2 = s.2.1)
-  let bb := decide (r.2.2 = s.2.2)
-  !decide (r.2.1 = r.2.2) && (decide (r.1 = s.1) ||
-    (!((aa && bb) || (ab && ba)) && ((aa || ab || ba || bb) == adj)))
-
 private def checkLine (E : List (ℕ × ℕ)) (C : List Row) : Bool :=
-  E.all (fun e => C.any (fun r => decide (e.1 = r.1)) && C.any (fun r => decide (e.2 = r.1))) &&
-    C.all fun r => C.all fun s => compatible r s (E.any (joins r.1 s.1))
-
-private theorem compatible_iff (E : List (ℕ × ℕ)) (r s : Row) :
-    compatible r s (E.any (joins r.1 s.1)) = true ↔ r.2.1 ≠ r.2.2 ∧
-      (r.1 ≠ s.1 → ¬ Same r.2 s.2 ∧ (Meet r.2 s.2 ↔
-        (r.1, s.1) ∈ E ∨ (s.1, r.1) ∈ E)) := by
-  have h : E.any (joins r.1 s.1) = true ↔ (r.1, s.1) ∈ E ∨ (s.1, r.1) ∈ E := by
-    simp only [List.any_eq_true, joins, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-    constructor
-    · rintro ⟨e, he, h | h⟩
-      · exact Or.inl ((Prod.ext h.1 h.2 : (r.1, s.1) = e).symm ▸ he)
-      · exact Or.inr ((Prod.ext h.2 h.1 : (s.1, r.1) = e).symm ▸ he)
-    · rintro (he | he)
-      · exact ⟨_, he, Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨_, he, Or.inr ⟨rfl, rfl⟩⟩
-  simp only [compatible, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq,
-    Bool.eq_false_iff, decide_eq_true_eq, Same, Meet, ne_eq]
-  rw [Bool.eq_iff_iff (a := _ || _), h]
-  simp only [Bool.or_eq_true, decide_eq_true_eq]
-  tauto
+  letI (p q : ℕ × ℕ) : Decidable (Same p q) := by unfold Same; infer_instance
+  letI (p q : ℕ × ℕ) : Decidable (Meet p q) := by unfold Meet; infer_instance
+  decide ((∀ e ∈ E, (∃ r ∈ C, e.1 = r.1) ∧ (∃ r ∈ C, e.2 = r.1)) ∧
+    ∀ r ∈ C, ∀ s ∈ C, r.2.1 ≠ r.2.2 ∧ (r.1 ≠ s.1 → ¬ Same r.2 s.2 ∧
+      (Meet r.2 s.2 ↔ (r.1, s.1) ∈ E ∨ (s.1, r.1) ∈ E)))
 
 private theorem checkLine_sound {E : List (ℕ × ℕ)} {C : List Row} (hc : checkLine E C = true) :
     MetaMathlibExt.SimpleGraph.IsLineGraph (GraphColoring.Graph (n, E, 3)) := by
   classical
-  simp only [checkLine, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
-    compatible_iff] at hc
+  simp only [checkLine, decide_eq_true_eq] at hc
   let listed (v : Fin n) := ∃ p, (v.val, p) ∈ C
   have cover {u v : Fin n} (h : (u.val, v.val) ∈ E) : listed u ∧ listed v := by
     obtain ⟨⟨r, hr, hu⟩, ⟨s, hs, hv⟩⟩ := hc.1 _ h
@@ -208,8 +174,7 @@ private theorem checkLine_complete {E : List (ℕ × ℕ)}
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
     exact ⟨v, rfl⟩
   refine ⟨C, ?_, by simp [C, List.length_flatMap, ends, Nat.mul_comm], ?_⟩
-  · simp only [checkLine, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
-      compatible_iff]
+  · simp only [checkLine, decide_eq_true_eq]
     constructor
     · intro e he
       let a : {e // e ∈ E} := ⟨e, he⟩
@@ -227,206 +192,114 @@ private theorem checkLine_complete {E : List (ℕ × ℕ)}
     obtain ⟨v, rfl⟩ := origin hr
     exact ⟨v.isLt, hb v⟩
 
-/-! ### Reading the vertex records on raw bit strings -/
+/-! ### Checking the coloring and the line graph representation together -/
 
-private abbrev Bits := List Bool
+private def endpoints (E : List (ℕ × ℕ)) := E.map Prod.fst ++ E.map Prod.snd
 
-private def unpackRow (r : Bits) : Row :=
-  (decodeNat (firstFrame r), decodeNat (firstFrame (afterFrame r)),
-    decodeNat (afterFrame (afterFrame r)))
+-- Read each vertex's color at its first position in the endpoint list, defaulting to
+-- zero for missing or out-of-range colors. The verifier checks every pair against this choice.
+private def color (E cs : List (ℕ × ℕ)) (v : ℕ) : Fin 3 :=
+  let c := (endpoints cs).getD ((endpoints E).idxOf v) 0
+  ⟨if c < 3 then c else 0, by split <;> omega⟩
 
-private def atVertex (v r : Bits) : Bool := decide (decodeNat v = (unpackRow r).1)
+private def verify (z : ThreeColorabilityLineGraphsInstance × List (ℕ × ℕ) × List Row) : Bool :=
+  let E := z.1.2
+  let f := color E z.2.1
+  decide (E.Nodup ∧ ∀ e ∈ E, e.1 < z.1.1 ∧ e.2 < z.1.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E) &&
+    checkLine E z.2.2 && decide (∀ e ∈ E, (f e.1).val ≠ (f e.2).val) &&
+    decide (E.map (fun e => ((f e.1).val, (f e.2).val)) = z.2.1)
 
-private def covered (w e : Bits) : Bool :=
-  anyF atVertex (firstFrame e) w && anyF atVertex (afterFrame e) w
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify checkLine Same Meet
+  simp only [← List.dedup_eq_self, ne_eq, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.decide_and, Bool.decide_or, decide_implies, decide_not, Bool.decide_iff_dist,
+    Bool.beq_eq_decide_eq, dite_eq_ite, ite_not]
+  simp only [color, endpoints]
+  fun_prop
 
--- The context holds both vertex numbers.
-private def joinsRaw (c e : Bits) : Bool :=
-  joins (decodeNat (firstFrame c)) (decodeNat (afterFrame c))
-    (decodeNat (firstFrame e), decodeNat (afterFrame e))
+private theorem sound (i : ThreeColorabilityLineGraphsInstance) (w : List (ℕ × ℕ) × List Row)
+    (h : verify (i, w) = true) : WellFormed i ∧ ThreeColorabilityLineGraphsFeasible i := by
+  obtain ⟨n, E⟩ := i
+  simp only [verify, Bool.and_eq_true, decide_eq_true_eq, ne_eq, Fin.val_inj] at h
+  obtain ⟨⟨⟨hw, hl⟩, hc⟩, -⟩ := h
+  refine ⟨⟨hw, checkLine_sound hl⟩, ⟨SimpleGraph.Coloring.mk (fun v => color E w.1 v.val) ?_⟩⟩
+  intro u v huv
+  exact huv.2.elim (fun he => hc _ he) (fun he => Ne.symm (hc _ he))
 
--- The context holds the edge list and the first row.
-private def compareRaw (c s : Bits) : Bool :=
-  let r := afterFrame c
-  compatible (unpackRow r) (unpackRow s)
-    (anyF joinsRaw (delimit (firstFrame r) ++ firstFrame s) (firstFrame c))
-
--- The context holds the edge list and the entire table of records.
-private def rowRaw (c r : Bits) : Bool :=
-  allF compareRaw (delimit (firstFrame c) ++ r) (afterFrame c)
-
-private def lineRaw (es w : Bits) : Bool :=
-  allF covered w es && allF rowRaw (delimit es ++ w) w
-
-private theorem unpackRow_eq {r : Bits} {a : Row} (hr : bitDecode r = some a) :
-    unpackRow r = a := by
-  obtain ⟨hv, ht⟩ := decode_pair_fields hr
-  obtain ⟨ha, hb⟩ := decode_pair_fields ht
-  exact Prod.ext (Option.some.inj hv) (Prod.ext (Option.some.inj ha) (Option.some.inj hb))
-
-private theorem lineRaw_eq {es w : Bits} {E : List (ℕ × ℕ)} {C : List Row}
-    (he : bitDecode es = some E) (hw : bitDecode w = some C) : lineRaw es w = checkLine E C := by
-  have lookup (v : Bits) : anyF atVertex v w = C.any (fun r => decide (decodeNat v = r.1)) := by
-    refine anyF_decode hw fun r a hr => ?_
-    rw [atVertex, unpackRow_eq hr]
-  unfold lineRaw checkLine
-  congr 1
-  · refine allF_decode he fun e a ha => ?_
-    obtain ⟨hu, hv⟩ := decode_pair_fields ha
-    simp only [covered, lookup, Option.some.inj hu, Option.some.inj hv]
-  · refine allF_decode hw fun r a hr => ?_
-    rw [rowRaw, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hw fun s b hs => ?_
-    simp only [compareRaw, firstFrame_delimit, afterFrame_delimit, unpackRow_eq hr, unpackRow_eq hs]
-    congr 1
-    refine anyF_decode he fun e d hd => ?_
-    obtain ⟨hu, hv⟩ := decode_pair_fields hd
-    simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hu,
-      Option.some.inj hv, Option.some.inj (decode_pair_fields hr).1,
-      Option.some.inj (decode_pair_fields hs).1]
-
-private theorem polyLineRaw {es w : Bits → Bits} (he : IsPolyTime es) (hw : IsPolyTime w) :
-    IsPolyTime fun z => lineRaw (es z) (w z) := by
-  have f := polyFirstFrame
-  have t := polyAfterFrame
-  have vertex : IsPolyTime fun z => atVertex (firstFrame z) (afterFrame z) :=
-    polyNatEq f (t.comp f)
-  have edge : IsPolyTime fun z => covered (firstFrame z) (afterFrame z) :=
-    combine Bool.and (polyAnyF vertex (t.comp f) f) (polyAnyF vertex (t.comp t) f)
-  have adj : IsPolyTime fun z => joinsRaw (firstFrame z) (afterFrame z) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (f.comp f) (t.comp f)) (polyNatEq (f.comp t) (t.comp t)))
-      (combine Bool.and (polyNatEq (f.comp f) (t.comp t)) (polyNatEq (f.comp t) (t.comp f)))
-  have pair : IsPolyTime fun z => compareRaw (firstFrame z) (afterFrame z) := by
-    have r := f.comp t
-    have ra := (r.comp t).comp f
-    have rb := (r.comp t).comp t
-    have sa := (t.comp t).comp f
-    have sb := (t.comp t).comp t
-    have aa := polyNatEq ra sa
-    have ab := polyNatEq ra sb
-    have ba := polyNatEq rb sa
-    have bb := polyNatEq rb sb
-    have same := combine Bool.or (combine Bool.and aa bb) (combine Bool.and ab ba)
-    have meet := combine Bool.or (combine Bool.or (combine Bool.or aa ab) ba) bb
-    have joined := polyAnyF adj (polyPack (r.comp f) (t.comp f)) (f.comp f)
-    exact combine Bool.and (polyNotB (polyNatEq ra rb))
-      (combine Bool.or (polyNatEq (r.comp f) (t.comp f))
-        (combine Bool.and (polyNotB same) (combine (· == ·) meet joined)))
-  have row : IsPolyTime fun z => rowRaw (firstFrame z) (afterFrame z) :=
-    polyAllF pair (polyPack (f.comp f) t) (f.comp t)
-  exact combine Bool.and (polyAllF edge hw he) (polyAllF row (polyPack he hw) hw)
-
-/-! ### The combined verifier and its witness bound -/
-
--- Keep the original payloads, even if noncanonical, and add the fixed color bound.
-private def coloringInput (x : Bits) : Bits :=
-  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ bitEncode (3 : ℕ))
-
-private theorem coloringInput_decode {x : Bits} {E : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E)) :
-    bitDecode (coloringInput x) = some (n, E, (3 : ℕ)) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [coloringInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-    undelimit_delimit, Option.bind_some, hn, he, bitDecode_bitEncode, Option.map_some]
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := ThreeColorabilityLineGraphsInstance) q.1).isSome &&
-    (bitDecode (α := List Row) (afterFrame q.2)).isSome &&
-    lineRaw (afterFrame q.1) (afterFrame q.2) &&
-    GraphColoring.Verification.gcCheck (coloringInput q.1) (firstFrame q.2)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have rows := w.comp polyAfterFrame
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have input := polyDecodable_prod polyDecodable_nat (polyDecodable_list pair)
-  have table := polyDecodable_list (polyDecodable_prod polyDecodable_nat pair)
-  have addBound : IsPolyTime coloringInput :=
-    polyPack polyFirstFrame (polyPack polyAfterFrame (polyConst (bitEncode (3 : ℕ))))
-  have color := (polyPair (x.comp addBound) (w.comp polyFirstFrame)).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (input _ x) (table _ rows))
-    (polyLineRaw (x.comp polyAfterFrame) rows)) color
-  refine polyFromRaw h fun ⟨a, b⟩ => ?_
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-
-private theorem table_length (C : List Row)
-    (hb : ∀ r ∈ C, r.1 < n ∧ r.2.1 < 2 * n ∧ r.2.2 < 2 * n) :
-    (bitEncode C).length ≤ C.length * (10 * n.size + 11) := by
-  have h2 : (2 * n).size ≤ n.size + 1 := by
-    rw [Nat.size_le, pow_succ]
-    have := Nat.lt_size_self n
-    omega
-  induction C with
-  | nil => exact Nat.zero_le _
-  | cons r C ih =>
-    obtain ⟨hv, ha, hb'⟩ := hb r List.mem_cons_self
-    have hv' := Nat.size_le_size hv.le
-    have ha' := Nat.size_le_size ha.le
-    have hb'' := Nat.size_le_size hb'.le
-    have ht := ih fun s hs => hb s (List.mem_cons_of_mem _ hs)
-    change (delimit (delimit (bitEncode r.1) ++ bitEncode r.2) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length, List.length_cons, Nat.add_mul]
-    omega
+private theorem complete {E : List (ℕ × ℕ)} (hw : WellFormed (n, E))
+    (hf : ThreeColorabilityLineGraphsFeasible (n, E)) :
+    ∃ w, verify ((n, E), w) = true ∧
+      (bitEncode w).length ≤ 20 * ((bitEncode (n, E)).length + 1) ^ 2 := by
+  obtain ⟨c⟩ := hf
+  obtain ⟨C, hc, hl, ht⟩ := checkLine_complete hw
+  let f (v : ℕ) : Fin 3 := if h : v < n then c ⟨v, h⟩ else 0
+  let cs := E.map fun e => ((f e.1).val, (f e.2).val)
+  have read (v : ℕ) (hv : v ∈ endpoints E) : color E cs v = f v := by
+    have hcs : endpoints cs = (endpoints E).map (fun u => (f u).val) := by
+      simp [endpoints, cs, Function.comp_def]
+    apply Fin.ext
+    simp [color, hcs, List.getD_eq_getElem?_getD, List.getElem?_idxOf hv, (f v).isLt]
+  have agree (e : ℕ × ℕ) (he : e ∈ E) :
+      color E cs e.1 = f e.1 ∧ color E cs e.2 = f e.2 :=
+    ⟨read _ (List.mem_append_left _ (List.mem_map_of_mem he)),
+     read _ (List.mem_append_right _ (List.mem_map_of_mem he))⟩
+  refine ⟨(cs, C), ?_, ?_⟩
+  · simp only [verify, Bool.and_eq_true, decide_eq_true_eq, ne_eq, Fin.val_inj]
+    refine ⟨⟨⟨hw.1, hc⟩, ?_⟩, List.map_congr_left ?_⟩
+    · intro e he
+      obtain ⟨hu, hv, hne, -⟩ := hw.1.2 e he
+      rw [(agree e he).1, (agree e he).2]
+      simp only [f, hu, hv, dite_true]
+      exact c.valid ⟨fun h => hne (congrArg Fin.val h), Or.inl he⟩
+    · intro e he
+      rw [(agree e he).1, (agree e he).2]
+  · let x := (bitEncode (n, E)).length
+    have he : E.length ≤ x := (PolyRaw.length_le_encode_list E).trans
+      (PolyRaw.length_encode_snd_le (n, E))
+    have hcs : (bitEncode cs).length ≤ x * 15 := by
+      refine (PolyRaw.length_encode_list_le cs 7 ?_).trans
+        (Nat.mul_le_mul_right 15 (by simpa [cs] using he))
+      rintro _ h
+      obtain ⟨e, -, rfl⟩ := List.mem_map.mp h
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have bound (a : Fin 3) : a.val.size ≤ 2 := Nat.size_le.mpr (by omega)
+      exact Nat.add_le_add_right (Nat.add_le_add (Nat.mul_le_mul_left 2 (bound _)) (bound _)) 1
+    have hC : (bitEncode C).length ≤ 2 * x * (2 * (5 * x + 2) + 1) := by
+      refine (PolyRaw.length_encode_list_le C (5 * x + 2) ?_).trans
+        (Nat.mul_le_mul_right _ (hl ▸ Nat.mul_le_mul_left 2 he))
+      intro r hr
+      obtain ⟨hv, ha, hb⟩ := ht r hr
+      have h2 : (bitEncode (2 * n)).length ≤ x := by
+        rw [two_mul]
+        exact (PolyRaw.length_encode_add_le n n).trans (by
+          simp only [x, PolyRaw.length_encode_prod]; omega)
+      have h₁ := (PolyRaw.length_encode_nat_mono (show r.1 ≤ 2 * n by omega)).trans h2
+      have h₂ := (PolyRaw.length_encode_nat_mono ha.le).trans h2
+      have h₃ := (PolyRaw.length_encode_nat_mono hb.le).trans h2
+      simp only [PolyRaw.length_encode_prod]
+      omega
+    rw [PolyRaw.length_encode_prod]
+    change 2 * (bitEncode cs).length + 1 + (bitEncode C).length ≤ 20 * (x + 1) ^ 2
+    nlinarith
 
 /-- **3-COLORABILITY OF LINE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem threeColorabilityLineGraphs_mem_NP :
     threeColorabilityLineGraphsDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 70 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ThreeColorabilityLineGraphsInstance) x with
-  | none => simp [threeColorabilityLineGraphsDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    obtain ⟨hn, he⟩ := decode_pair_fields hx
-    simp only [threeColorabilityLineGraphsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨cs, hok, hlen, hb⟩ := GraphColoring.Verification.complete hw.1 hf
-      obtain ⟨C, hc, hl, ht⟩ := checkLine_complete hw
-      refine ⟨delimit (bitEncode cs) ++ bitEncode C, ?_, ?_⟩
-      · have hsize : n.size ≤ x.length + 1 := by
-          rw [← show decodeNat (firstFrame x) = n from Option.some.inj hn,
-            ← BinaryNatEncoding.length_encodeNat,
-            ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-          have := length_frames x
-          exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by omega)
-        have hE := decoded_snd_list_length_le hx
-        have hcs := GraphColoring.Verification.witness_length_le cs (2 * E.length) hb
-        have hC := table_length C ht
-        change cs.length = E.length at hlen
-        rw [hlen] at hcs
-        rw [hl] at hC
-        have hc₁ := hcs.trans (Nat.mul_le_mul hE (show 6 * (2 * E.length) + 3 ≤
-          12 * x.length + 3 by omega))
-        have hc₂ := hC.trans (Nat.mul_le_mul (Nat.mul_le_mul_left 2 hE)
-          (show 10 * n.size + 11 ≤ 10 * x.length + 21 by omega))
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        nlinarith
-      · simp only [verify, hx, firstFrame_delimit, afterFrame_delimit, bitDecode_bitEncode,
-          Option.isSome_some, lineRaw_eq he (bitDecode_bitEncode C), hc,
-          GraphColoring.Verification.gcCheck, coloringInput_decode hx, Bool.true_and]
-        exact hok
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true, GraphColoring.Verification.gcCheck,
-        coloringInput_decode hx] at hv
-      obtain ⟨⟨⟨-, hC⟩, hline⟩, hgc⟩ := hv
-      obtain ⟨C, hd⟩ := Option.isSome_iff_exists.mp hC
-      rw [lineRaw_eq he hd] at hline
-      cases hcs : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-      | none => simp [hcs] at hgc
-      | some cs =>
-        rw [hcs] at hgc
-        obtain ⟨hw, hf⟩ := GraphColoring.Verification.sound (es := E) (n := n) (K := 3)
-          (cs := cs) hgc
-        exact ⟨⟨hw, checkLine_sound hline⟩, hf⟩
+  have pair := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have decPair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (polyCanonical_prod polyCanonical_nat (polyCanonical_list pair))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list decPair))
+    (polyCanonical_prod (polyCanonical_list pair)
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat pair)))
+    (polyDecodable_prod (polyDecodable_list decPair)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat decPair)))
+    (P := fun i => WellFormed i ∧ ThreeColorabilityLineGraphsFeasible i) ?_ polyVerify sound
+    (Polynomial.C 20 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases h : bitDecode (α := ThreeColorabilityLineGraphsInstance) x <;>
+      simp [threeColorabilityLineGraphsDec, h]
+  · rintro ⟨n, E⟩ ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLineGraphs
