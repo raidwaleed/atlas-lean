@@ -28,3 +28,6 @@ Mathematics Subject Classification (MSC2020): 03C07.
 - [Theories of particular structures](theories-of-particular-structures/README.md)
 - [Nonstandard models](nonstandard-models/README.md)
 - [Finitely generated first-order substructures](finitely-generated-first-order-substructures/README.md)
+- [First-order languages, structures and types: core results](first-order-languages-structures-core-results.md)
+- [Embeddings of a structure correspond to models of its atomic diagram](embeddings-and-the-atomic-diagram.md)
+- [Elementarily equivalent finite structures are isomorphic](elementarily-equivalent-finite-structures-are-isomorphic.md)

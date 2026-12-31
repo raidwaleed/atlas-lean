@@ -16,14 +16,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. The atomic diagram of a structure and embeddings into its models
-2. The elementary diagram of a structure and its elementary extensions
-3. Elementarily equivalent finite structures are isomorphic
-4. Definable sets are invariant under automorphisms that fix the parameters
-5. The space of complete types is compact, Hausdorff and totally disconnected
-6. Interpretation of one structure in another and transfer of definable sets
+- The atomic diagram of a structure and embeddings into its models: [Embeddings of a structure correspond to models of its atomic diagram](embeddings-and-the-atomic-diagram.md)
+- Elementarily equivalent finite structures are isomorphic: [Elementarily equivalent finite structures are isomorphic](elementarily-equivalent-finite-structures-are-isomorphic.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The elementary diagram of a structure and its elementary extensions
+2. Definable sets are invariant under automorphisms that fix the parameters; a part, a special case or a related result is on [First-order satisfaction is invariant under isomorphism](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/first-order-satisfaction-is-invariant-under-isomorphism.md)
+3. The space of complete types is compact, Hausdorff and totally disconnected
+4. Interpretation of one structure in another and transfer of definable sets; a part, a special case or a related result is on [Positive existential interpretation of one structure in another](../../../NumberTheory/diophantine-equations/hilbert-s-tenth-problem-over-number-rings/positive-existential-interpretation.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
