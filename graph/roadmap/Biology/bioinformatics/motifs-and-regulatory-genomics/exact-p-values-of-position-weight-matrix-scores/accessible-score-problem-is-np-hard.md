@@ -6,11 +6,11 @@
 
 **Theorem 1.** ACCESSIBLE SCORE is NP-hard, already for matrices with nonnegative integer entries, nonnegative integer targets $t$ and a two-letter alphabet. Since these are special instances, the problem with arbitrary integer entries and targets is NP-hard as well.
 
-Hence, unless P = NP, neither the score-to-P-value problem (when every word has positive probability) nor the P-value-to-threshold problem (under a uniform background) has a polynomial-time algorithm. The known dynamic programmes take time proportional to $m$ times the number of attainable scores, which can be as large as $|\Sigma|^m$.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-- [Score of a site under a position weight matrix](../position-weight-matrices/score.md)
+Unless P = NP, neither the score-to-P-value problem (when every word has positive probability) nor the P-value-to-threshold problem (under a uniform background) has a polynomial-time algorithm; see [exact P-values and score thresholds](p-value-threshold-not-poly-time.md).
 
 ## Expansion
 
