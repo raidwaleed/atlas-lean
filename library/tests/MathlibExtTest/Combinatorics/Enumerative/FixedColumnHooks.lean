@@ -84,4 +84,22 @@ example : fixedHookCount 0 2 1 = 0 := by
   rw [fixedHookCount, card_fixedColumnHook_part_eq_column 0 2 1 (by decide)]
   decide
 
+-- Rows and columns determine each other: the second row of (2, 2) reaches column 2.
+example : 2 ≤ partitionColLen twoTwos 2 :=
+  (le_partitionRowLen_iff twoTwos (by decide) (by decide)).mp (by decide)
+
+-- A nonempty second row needs at least two parts.
+example : 2 ≤ twoTwos.parts.card :=
+  le_card_parts_of_one_le_partitionRowLen 4 2 twoTwos (by decide)
+
+-- Together, every row index with a nonempty row is at most the weight.
+example {n : ℕ} (p : n.Partition) (s : ℕ) (h : 1 ≤ partitionRowLen p s) : s ≤ n :=
+  (le_card_parts_of_one_le_partitionRowLen n s p h).trans p.card_parts_le
+
+-- Elements equal to the threshold may lie on either side; the cardinality decides the split.
+example (U V : Multiset ℕ) (hu : ∀ x ∈ U, 2 ≤ x) (hv : ∀ x ∈ V, x ≤ 2) (hc : U.card = 2)
+    (he : U + V = {1, 2, 2, 5}) : U = {2, 5} ∧ V = {1, 2} :=
+  Multiset.eq_and_eq_of_add_eq_add_of_card_eq 2 U V {2, 5} {1, 2} hu hv (by simp) (by simp)
+    (by simp [hc]) (he.trans (by decide))
+
 end MetaMathlibExt

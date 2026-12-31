@@ -202,9 +202,7 @@ private theorem qualifies_of_shape {n k d s : ℕ} {h : ℤ} (hk : 1 ≤ k)
     (hu : u ∈ box (s + d) n) (hv : v ∈ box s (k - 1))
     (p : n.Partition) (hp : p.parts = ↑(rows k (u, v))) : p ∈ qualifying n k h := by
   obtain ⟨hrow, hcard⟩ := row_boxes_spec hk hu hv p hp
-  have hle : p.parts.card ≤ n := by
-    simpa [p.parts_sum] using
-      Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx)
+  have hle : p.parts.card ≤ n := p.card_parts_le
   refine mem_filter.mpr ⟨mem_univ _, s + d + 1, mem_filter.mpr
     ⟨mem_Icc.mpr ⟨by omega, by omega⟩, ⟨by omega, le_rfl, hrow.ge.trans' hk, ?_⟩, hrow⟩⟩
   rw [partitionHookLength, hrow, col_one, hcard]
@@ -433,9 +431,7 @@ private theorem hook_row_iff {n k d : ℕ} {h : ℤ} (hd : (d : ℤ) = k - h - 1
     exact ⟨mem_Icc.mpr ⟨hpos, by omega⟩, by omega⟩
   · rintro ⟨hl, hc⟩
     obtain ⟨hpos, hlk⟩ := mem_Icc.mp hl
-    have hcard : p.parts.card ≤ n := by
-      simpa [p.parts_sum] using
-        Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx)
+    have hcard : p.parts.card ≤ n := p.card_parts_le
     have he : partitionHookLength p (d + 1) 1 = k := by
       rw [partitionHookLength, col_one, hc]
       omega

@@ -289,9 +289,7 @@ private theorem qualifies_of_shape {n m k a d D j t : ℕ} {h : ℤ}
     rw [partitionColLen, hp, shapeParts_filter hmj hma (by omega) _ hz]
     simp [largeRows, hul, hvl]
     omega
-  have hcard : p.parts.card ≤ n := by
-    simpa [p.parts_sum] using
-      (Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx))
+  have hcard : p.parts.card ≤ n := p.card_parts_le
   have hcolle : partitionColLen p m ≤ p.parts.card := Multiset.card_le_card (Multiset.filter_le _ _)
   have hodd : p ∈ Nat.Partition.odds n := by
     simp only [Nat.Partition.odds, Nat.Partition.restricted, mem_filter, mem_univ, true_and]
@@ -455,9 +453,7 @@ private theorem exists_shape {n m k a d D j : ℕ} {h : ℤ}
     rw [← hl, ← hl']
     simp
   have hud : u.length = d + v.length := by omega
-  have hcard : p.parts.card ≤ n := by
-    simpa [p.parts_sum] using
-      (Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx))
+  have hcard : p.parts.card ≤ n := p.card_parts_le
   have hpn : L.card ≤ n := (Multiset.card_le_card (Multiset.filter_le _ _)).trans hcard
   have hvn : v.length ≤ n := by rw [← hl, ← hl'] at hpn; simp only [Multiset.coe_card,
       List.length_append, List.length_cons] at hpn; omega

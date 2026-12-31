@@ -88,28 +88,6 @@ private theorem row_eq_sorted (n s : ℕ) (p : n.Partition) (hs : 1 ≤ s)
   rw [partitionRowLen, he, Nat.card_Icc]
   dsimp [l]
 
-private theorem row_card_bound (n s : ℕ) (p : n.Partition)
-    (hrow : 1 ≤ partitionRowLen p s) : s ≤ p.parts.card := by
-  obtain ⟨j, hj⟩ := Finset.card_pos.mp hrow
-  have hjs := (Finset.mem_filter.mp hj).2
-  exact hjs.trans (Multiset.card_le_card (Multiset.filter_le _ _))
-
-private theorem partition_card_bound (n : ℕ) (p : n.Partition) : p.parts.card ≤ n := by
-  let l := p.parts.sort (· ≥ ·)
-  have hl : (↑l : Multiset ℕ) = p.parts := Multiset.sort_eq ..
-  have h := List.length_le_sum_of_one_le l (fun x hx => p.parts_pos (by rw [← hl]; exact hx))
-  simpa only [← Multiset.coe_card, ← Multiset.sum_coe, hl, p.parts_sum] using h
-
-/-- A square `(s, m)` of the Young diagram has at least `s` squares in its column. -/
-private theorem le_col_of_le_row (n s m : ℕ) (p : n.Partition) (hs : 1 ≤ s) (hm : 1 ≤ m)
-    (h : m ≤ partitionRowLen p s) : s ≤ partitionColLen p m := by
-  have hlen := row_card_bound n s p (hm.trans h)
-  have hr := row_eq_sorted n s p hs hlen
-  rw [partitionColLen, ← Multiset.sort_eq p.parts (· ≥ ·), Multiset.filter_coe,
-    Multiset.coe_card]
-  exact (sorted_filter_length _ (Multiset.pairwise_sort _ _) s m hs
-    (by simpa using hlen)).mpr (by simpa [hr] using h)
-
 /-! ### Parts given by multiplicities -/
 
 /-- The multiset with the part `b + i` repeated `c i` times for every `i < j`. -/
@@ -252,34 +230,6 @@ private theorem shapeParts_row_col {n t j a m w : ℕ} (hj : j + 1 = m)
       omega
   exact ⟨by rw [partitionRowLen, hrows, Nat.card_Icc]; omega, hcol⟩
 
-private theorem upper_split_unique (a : ℕ) (U V U' V' : Multiset ℕ)
-    (hu : ∀ x ∈ U, a ≤ x) (hv : ∀ x ∈ V, x ≤ a)
-    (hu' : ∀ x ∈ U', a ≤ x) (hv' : ∀ x ∈ V', x ≤ a)
-    (hc : U.card = U'.card) (he : U + V = U' + V') : U = U' ∧ V = V' := by
-  have hgt : U.filter (a < ·) = U'.filter (a < ·) := by
-    have h := congrArg (Multiset.filter (a < ·)) he
-    simpa only [Multiset.filter_add,
-      Multiset.filter_eq_nil.mpr (fun x hx => (hv x hx).not_gt),
-      Multiset.filter_eq_nil.mpr (fun x hx => (hv' x hx).not_gt), Multiset.add_zero] using h
-  have hneq : U.filter (· ≠ a) = U'.filter (· ≠ a) := by
-    have h1 : U.filter (· ≠ a) = U.filter (a < ·) :=
-      Multiset.filter_congr (fun x hx => by have := hu x hx; omega)
-    have h2 : U'.filter (· ≠ a) = U'.filter (a < ·) :=
-      Multiset.filter_congr (fun x hx => by have := hu' x hx; omega)
-    rw [h1, h2, hgt]
-  have hcount : U.count a = U'.count a := by
-    have hU := congrArg Multiset.card (Multiset.filter_add_not (· = a) U)
-    have hU' := congrArg Multiset.card (Multiset.filter_add_not (· = a) U')
-    simp only [Multiset.card_add, Multiset.filter_eq', Multiset.card_replicate] at hU hU'
-    change U.count a + (U.filter (· ≠ a)).card = U.card at hU
-    change U'.count a + (U'.filter (· ≠ a)).card = U'.card at hU'
-    rw [hneq] at hU
-    omega
-  have hUU : U = U' := by
-    rw [← Multiset.filter_add_not (· = a) U, ← Multiset.filter_add_not (· = a) U',
-      Multiset.filter_eq', Multiset.filter_eq', hcount, hneq]
-  exact ⟨hUU, by simpa [hUU] using he⟩
-
 private theorem shapeParts_small {n t j a m w : ℕ} (hj : j + 1 = m) (ha : a = m + w)
     (z : Shape n t j) : (shapeParts n t j a m z).filter (· < m) = mParts j 1 z.2.2 := by
   have hau : (mParts (n + 1) a z.1).filter (· < m) = 0 := by
@@ -317,8 +267,9 @@ private theorem shape_injective {n t j a m w : ℕ} (hj : j + 1 = m) (ha : a = m
       (Finset.mem_product.mp hz).2).1) y hy
     have := Finset.mem_range.mp hzy
     omega
-  obtain ⟨hU, hV⟩ := upper_split_unique a _ _ _ _ (fun x hx => (mem_mParts hx).1) (hv z hz)
-    (fun x hx => (mem_mParts hx).1) (hv z' hz') (by rw [card_mParts, card_mParts, hd]) hL
+  obtain ⟨hU, hV⟩ := Multiset.eq_and_eq_of_add_eq_add_of_card_eq a _ _ _ _
+    (fun x hx => (mem_mParts hx).1) (hv z hz) (fun x hx => (mem_mParts hx).1) (hv z' hz')
+    (by rw [card_mParts, card_mParts, hd]) hL
   apply Prod.ext
   · funext i
     have hi := congrArg (Multiset.count (a + (i : ℕ))) hU
@@ -335,7 +286,7 @@ private theorem exists_shape {n t j a m w : ℕ} (hm : 1 ≤ m) (hj : j + 1 = m)
     ∃ z ∈ shapes n t j w, p.parts = shapeParts n t j a m z ∧ (∑ i, z.1 i) + 1 = s := by
   obtain ⟨d, rfl⟩ : ∃ d, s = d + 1 := ⟨s - 1, by omega⟩
   have hma : m ≤ a := by omega
-  have hlen := row_card_bound n (d + 1) p (by omega)
+  have hlen := le_card_parts_of_one_le_partitionRowLen n (d + 1) p (by omega)
   let l := p.parts.sort (· ≥ ·)
   have hl : (↑l : Multiset ℕ) = p.parts := Multiset.sort_eq ..
   have hdl : d < l.length := by have := hlen; simp [← hl] at this; omega
@@ -376,7 +327,7 @@ private theorem exists_shape {n t j a m w : ℕ} (hm : 1 ≤ m) (hj : j + 1 = m)
     simp only [Multiset.card_singleton] at hc
     change ((↑v : Multiset ℕ).filter (m ≤ ·)).card = t
     omega
-  have hpcard := partition_card_bound n p
+  have hpcard := p.card_parts_le
   have hun (x : ℕ) (hx : x ∈ u) : x ≤ n :=
     Nat.Partition.le_of_mem_parts (p := p) (by simp [hparts, hx])
   let c : Fin (n + 1) → ℕ := fun i => (↑u : Multiset ℕ).count (a + i)
@@ -487,7 +438,7 @@ private theorem count_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) :
       have hp : p.parts = shapeParts n (k - l) (m - 1) a m z := rfl
       obtain ⟨hr, hc⟩ := shapeParts_row_col hj ha hz' p hp
       have hrow : 1 ≤ partitionRowLen p ((∑ i, z.1 i) + 1) := by omega
-      have hn := (row_card_bound n _ p hrow).trans (partition_card_bound n p)
+      have hn := (le_card_parts_of_one_le_partitionRowLen n _ p hrow).trans p.card_parts_le
       have hs1 : (assemble z hz).2 ∈ Finset.Icc 1 n :=
         Finset.mem_Icc.mpr ⟨Nat.le_add_left 1 _, hn⟩
       exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, hs1⟩, hr, hc⟩
@@ -532,7 +483,7 @@ private theorem count_eq_sum_slices (n m k : ℕ) (hm : 1 ≤ m) :
     change m ≤ partitionRowLen p s at hr
     change partitionHookLength p s m = k at hk
     have hs := (Finset.mem_Icc.mp (Finset.mem_product.mp hps).2).1
-    have hcol := le_col_of_le_row n s m p hs hm hr
+    have hcol := (le_partitionRowLen_iff p hs hm).mp hr
     unfold partitionHookLength at hk
     apply Finset.mem_Icc.mpr
     dsimp [f]

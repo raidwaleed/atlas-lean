@@ -67,18 +67,13 @@ private theorem row_eq_of_split {n d a : ℕ} (p : n.Partition) {U V : Multiset 
       omega
   rw [partitionRowLen, hrows, Nat.card_Icc, Nat.add_sub_cancel]
 
-private theorem row_card_bound (n s : ℕ) (p : n.Partition)
-    (hrow : 1 ≤ partitionRowLen p s) : s ≤ p.parts.card := by
-  obtain ⟨j, hj⟩ := Finset.card_pos.mp hrow
-  have hjs := (Finset.mem_filter.mp hj).2
-  exact hjs.trans (Multiset.card_le_card (Multiset.filter_le _ _))
-
 private theorem exists_row_split {n d : ℕ} (p : n.Partition)
     (hrow : 1 ≤ partitionRowLen p (d + 1)) :
     ∃ U V : Multiset ℕ, p.parts = U + partitionRowLen p (d + 1) ::ₘ V ∧ U.card = d ∧
       (∀ x ∈ U, partitionRowLen p (d + 1) ≤ x) ∧ ∀ x ∈ V, x ≤ partitionRowLen p (d + 1) := by
   let l := p.parts.sort (· ≥ ·)
-  have hdl : d < l.length := by simpa [l] using row_card_bound n (d + 1) p hrow
+  have hdl : d < l.length := by
+    simpa [l] using le_card_parts_of_one_le_partitionRowLen n (d + 1) p hrow
   have hs : l.take d ++ l[d] :: l.drop (d + 1) = l := by
     rw [List.getElem_cons_drop hdl, List.take_append_drop]
   have hl : l.Pairwise (· ≥ ·) := Multiset.pairwise_sort p.parts (· ≥ ·)
@@ -265,20 +260,6 @@ private theorem smallParts_counts (j : ℕ) (S : Multiset ℕ)
   · rw [Multiset.count_eq_zero_of_notMem (fun h => hx (hs x h)),
       Multiset.count_eq_zero_of_notMem (fun h => hx (mem_smallParts j _ x h))]
 
-private theorem upper_split_unique (a : ℕ) (U V U' V' : Multiset ℕ)
-    (hu : ∀ x ∈ U, a ≤ x) (hv : ∀ x ∈ V, x ≤ a)
-    (hu' : ∀ x ∈ U', a ≤ x) (hv' : ∀ x ∈ V', x ≤ a)
-    (hc : U.card = U'.card) (he : U + V = U' + V') : U = U' ∧ V = V' := by
-  have hs (U V : Multiset ℕ) (hu : ∀ x ∈ U, a ≤ x) (hv : ∀ x ∈ V, x ≤ a) :
-      (U.sort (· ≥ ·) ++ V.sort (· ≥ ·)).Pairwise (· ≥ ·) :=
-    List.pairwise_append.mpr ⟨Multiset.pairwise_sort .., Multiset.pairwise_sort .., fun x hx y hy =>
-      (hv y ((Multiset.mem_sort _).mp hy)).trans (hu x ((Multiset.mem_sort _).mp hx))⟩
-  have hl := List.Perm.eq_of_pairwise' (hs U V hu hv) (hs U' V' hu' hv')
-    (Multiset.coe_eq_coe.mp (by simpa only [← Multiset.coe_add, Multiset.sort_eq] using he))
-  obtain ⟨h1, h2⟩ := List.append_inj hl (by simpa using hc)
-  exact ⟨by rw [← Multiset.sort_eq U (· ≥ ·), h1, Multiset.sort_eq],
-    by rw [← Multiset.sort_eq V (· ≥ ·), h2, Multiset.sort_eq]⟩
-
 private theorem hookShape_injective (n m d t j w a b : ℕ)
     (ha : a = b + 2 * w) (hjm : 2 * j ≤ m) (hmb : m ≤ b)
     (z z' : HookShape d t j) (hz : z ∈ hookShapes n d t j w)
@@ -286,19 +267,18 @@ private theorem hookShape_injective (n m d t j w a b : ℕ)
     (he : hookParts d t j a b z = hookParts d t j a b z') : z = z' := by
   obtain ⟨hU, hV, hC, hVC⟩ := hookParts_bounds n m d t j w a b ha hjm hmb z hz
   obtain ⟨hU', hV', hC', hVC'⟩ := hookParts_bounds n m d t j w a b ha hjm hmb z' hz'
-  obtain ⟨h1, h⟩ := upper_split_unique a _ _ _ _ hU (Multiset.forall_mem_cons.mpr ⟨le_rfl, hVC⟩)
-    hU' (Multiset.forall_mem_cons.mpr ⟨le_rfl, hVC'⟩) (by simp) he
-  obtain ⟨h2, h3⟩ := upper_split_unique m _ _ _ _ hV (fun x hx => (hC x hx).le)
-    hV' (fun x hx => (hC' x hx).le) (by simp) ((Multiset.cons_inj_right a).mp h)
+  obtain ⟨h1, h⟩ := Multiset.eq_and_eq_of_add_eq_add_of_card_eq a _ _ _ _ hU
+    (Multiset.forall_mem_cons.mpr ⟨le_rfl, hVC⟩) hU' (Multiset.forall_mem_cons.mpr ⟨le_rfl, hVC'⟩)
+    (by simp) he
+  obtain ⟨h2, h3⟩ := Multiset.eq_and_eq_of_add_eq_add_of_card_eq m _ _ _ _ hV
+    (fun x hx => (hC x hx).le) hV' (fun x hx => (hC' x hx).le) (by simp)
+    ((Multiset.cons_inj_right a).mp h)
   have hinj (v : ℕ) : Function.Injective (fun x : ℕ => 2 * x + v) := fun x y he => by
     dsimp only at he
     omega
   refine Prod.ext (Sym.coe_injective (Multiset.map_injective (hinj a) h1))
     (Prod.ext (Sym.coe_injective (Multiset.map_injective (hinj b) h2)) (funext fun i => ?_))
   simpa only [count_smallParts] using congrArg (Multiset.count (2 * (i : ℕ) + 1)) h3
-
-private theorem partition_card_bound (n : ℕ) (p : n.Partition) : p.parts.card ≤ n := by
-  simpa [p.parts_sum] using Multiset.card_nsmul_le_sum (fun x hx => p.parts_pos (i := x) hx)
 
 private theorem exists_map_two_mul_add (b : ℕ) (hb : Odd b) (S : Multiset ℕ)
     (hS : ∀ x ∈ S, b ≤ x ∧ Odd x) : ∃ T : Multiset ℕ, T.map (fun x => 2 * x + b) = S := by
@@ -357,7 +337,7 @@ private theorem exists_hookShape (n m d t j w a b : ℕ) (hb : b = 2 * j + 1)
     exact Finset.mem_range.mpr (by omega)
   · have h := (Multiset.count_le_card (2 * (i : ℕ) + 1) (v.filter (· < m))).trans
       (Multiset.card_le_card (Multiset.filter_le _ _))
-    have hn := partition_card_bound n p
+    have hn := p.card_parts_le
     simp only [hparts, Multiset.card_add, Multiset.card_cons] at hn
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le (h.trans (by omega)))
 
@@ -438,7 +418,8 @@ private theorem count_hookSlice (n m d t j w a b : ℕ) (hb : b = 2 * j + 1)
       have hp : p.parts = hookParts d t j a b z := rfl
       obtain ⟨hr, hc⟩ := hookParts_row_col n m d t j w a b ha hjm hmb z hz' p hp
       have hrow : 1 ≤ partitionRowLen p (d + 1) := by omega
-      have hn := (row_card_bound n (d + 1) p hrow).trans (partition_card_bound n p)
+      have hn := (le_card_parts_of_one_le_partitionRowLen n (d + 1) p hrow).trans
+        p.card_parts_le
       apply Finset.mem_filter.mpr
       refine ⟨?_, hn, hr, hc⟩
       change p ∈ Nat.Partition.odds n
