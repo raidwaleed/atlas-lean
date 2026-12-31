@@ -28,7 +28,11 @@ $\mathrm{Struct}(\varphi)$ says that the evaluation world does not satisfy $s$ a
 
 ## Proof depends on
 
-None.
+- [Global sabotage expresses that a world has exactly one successor with a given letter](unique-successor-by-global-sabotage.md), for the reading of $\mathrm{Struct}(\varphi)$
+
+## Related results
+
+- [The structural part of the global sabotage translation](structural-part-of-the-global-sabotage-translation.md), which states this reading separately
 
 ## Expansion
 

@@ -36,6 +36,7 @@ Modal logics with operators that delete points or change links of a model, such 
 - [Translation of memory logic into global sabotage logic](global-sabotage-translation.md)
 - [A depth-indexed memory invariant for the global deletion translation](a-depth-indexed-memory-invariant-for-the-global-deletion-translation.md)
 - [Pointed model transfer for arbitrary memory formulas with empty initial memory](pointed-model-transfer-for-arbitrary-memory-formulas-with-empty-initial-memory.md)
+- [The structural part of the global sabotage translation](structural-part-of-the-global-sabotage-translation.md)
 - [Local bridge satisfiability is undecidable](local-bridge-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local bridge satisfiability](memory-to-local-bridge.md)
 - [A local bridge formula for exactly one isolated spy world](isolated-spy-world-in-local-bridge-logic.md)
