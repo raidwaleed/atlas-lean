@@ -9,427 +9,226 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # SHORTEST TOTAL PATH LENGTH SPANNING TREE belongs to NP
 
-A certificate lists the tree edges, the nonzero vertices (as edges to zero), distance
-labels for ordered pairs and a list of charges. The verifier checks that every off-diagonal
-label can decrease by stepping along a tree edge. Thus the labels bound actual distances
-from above and certify connectivity. For a label `d` on `u < v`, each `k < d` below the
-vertex count requires its own charge `(u, v, k)`. Comparing the number of charges to the
-binary budget suffices; the verifier never loops up to an input number.
+For an instance with `n` vertices, a certificate lists `n - 1` edges and a table with one row of
+distance labels per vertex. The verifier checks that the listed edges belong to the graph and
+that every off-diagonal label can decrease by stepping along a listed edge. Thus the labels
+bound actual distances from above and certify connectivity, and `n - 1` edges that connect `n`
+vertices form a tree. The sum of the labels above the diagonal is compared with the binary
+budget. The loops run over listed edges and rows, never up to an input number.
 
-On yes-instances the tree has `n - 1` edges, so `n` is at most one more than the input
-length. Exact distances then give at most `n³` charges, even for a very large budget.
+On yes-instances the tree has `n - 1` edges, so `n` is at most one more than the length of the
+encoded instance. The table of exact distances then gives an accepted certificate whose encoded
+length is at most cubic in that length, even for a very large budget.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTree
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
-open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit (size_le_self)
 open Cslib.Complexity.Karp (edgeGraph)
 
 private abbrev Edges := List (ℕ × ℕ)
-private abbrev Entries := List (ℕ × ℕ × ℕ)
-private abbrev Cert := Edges × Edges × Entries × Entries
+private abbrev Cert := Edges × List (List ℕ)
 private abbrev Input := ShortestTotalPathLengthSpanningTreeInstance
 
-/-- The identity coloring checks precisely that a list encodes a simple graph. -/
-private def Valid (n : ℕ) (es : Edges) := GraphColoring.WellFormed (n, es, n)
+/-- Whether the list `es` joins `u` and `v`, in either orientation. -/
+private def joins (es : Edges) (u v : ℕ) : Bool := decide ((u, v) ∈ es ∨ (v, u) ∈ es)
 
-open GraphColoring.Verification in
-private theorem identity_coloring (n : ℕ) (es : Edges) : ok n n es es = true ↔ Valid n es := by
-  refine ⟨fun h => (sound h).1, ?_⟩
-  rintro ⟨hnd, hw⟩
-  have hrec := recs_map es id
-  rw [List.map_id] at hrec
-  simp only [ok, hrec, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, List.forall_mem_map, allPairs_iff, List.pairwise_map, id_eq]
-  refine ⟨⟨⟨trivial, em _⟩, fun e he => ?_⟩, hnd.imp_of_mem fun {e f} he hf hne => ?_⟩
-  · obtain ⟨ha, hb, hab, -⟩ := hw e he
-    exact (single_iff ..).2 ⟨ha, hb, ha, hb, hab, hab⟩
-  · rw [pairOk_iff]
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
-    exact (hw e he).2.2.2 ((show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf)
+/-- The label in row `u` and column `v`, or `0` when the table has no such entry. -/
+private def label (D : List (List ℕ)) (u v : ℕ) : ℕ := (D.getD u []).getD v 0
 
-/-- A check using only bounded quantification over lists, frame counts and comparisons. -/
+/-- The sum of the values `f u v` over `u < v < n`. -/
+private def total (n : ℕ) (f : ℕ → ℕ → ℕ) : ℕ :=
+  ((List.range n).map fun u => ((List.range n).map fun v => if u < v then f u v else 0).sum).sum
+
+/-- The instance is well formed, the certificate lists one row per vertex and one edge fewer, all
+from the graph, every off-diagonal label decreases along a listed edge, and the labels above the
+diagonal sum to at most the budget. -/
 private def Pass (i : Input) (c : Cert) : Prop :=
-  let t := c.1
-  let vs := c.2.1
-  let vertices := (0, 0) :: vs
-  let labels := c.2.2.1
-  let charges := c.2.2.2
-  Valid i.1 i.2.1 ∧ 0 < i.2.2 ∧ Valid i.1 t ∧
-  (∀ e ∈ t, ∃ f ∈ i.2.1, e.1 = f.1 ∧ e.2 = f.2) ∧
-  ((0, 0) :: t).length = i.1 ∧ Valid i.1 vs ∧ vertices.length = i.1 ∧
-  (∀ e ∈ vs, e.2 = 0) ∧
-  (∀ a ∈ vertices, ∀ b ∈ vertices, ∃ r ∈ labels, r.1 = a.1 ∧ r.2.1 = b.1) ∧
-  (∀ r ∈ labels, r.1 = r.2.1 ∨ ∃ q ∈ labels, q.1 = r.1 ∧ q.2.2 < r.2.2 ∧
-    ∃ e ∈ t, (e.1 = r.2.1 ∧ e.2 = q.2.1) ∨ (e.2 = r.2.1 ∧ e.1 = q.2.1)) ∧
-  (∀ r ∈ labels, ∀ k ∈ vertices, r.1 < r.2.1 → k.1 < r.2.2 →
-    ∃ z ∈ charges, z.1 = r.1 ∧ z.2.1 = r.2.1 ∧ z.2.2 = k.1) ∧
-  ¬ i.2.2 < charges.length
+  WellFormed i ∧ c.2.length = i.1 ∧ c.1.length + 1 = i.1 ∧ (∀ e ∈ c.1, joins i.2.1 e.1 e.2) ∧
+  (∀ u ∈ List.range c.2.length, ∀ v ∈ List.range c.2.length, u = v ∨
+    ∃ p ∈ List.range c.2.length, label c.2 u p < label c.2 u v ∧ joins c.1 v p) ∧
+  total c.2.length (label c.2) ≤ i.2.2
 
-/-! ### Realizing the bounded tests on possibly noncanonical input strings -/
+private instance instDecidablePass (i : Input) (c : Cert) : Decidable (Pass i c) := by
+  unfold Pass WellFormed
+  infer_instance
 
-private theorem Reads.cons {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {f : A → B} {l : A → List B} (h : Reads f) (k : Reads l) :
-    Reads (fun a => f a :: l a) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨r, hr, hf⟩ := k
-  refine ⟨_, polyPack hg hr, fun ha => ?_⟩
-  simp only [decode_list_delimit, he ha, hf ha, Option.bind_some, Option.map_some]
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyPass : PolyRaw fun q : Input × Cert => decide (Pass q.1 q.2) := by
+  simp only [Pass, WellFormed, joins, label, total, ← List.dedup_eq_self, ne_eq, Bool.decide_and,
+    Bool.decide_or, decide_not, Bool.decide_eq_true, List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
-private theorem pass_check : Checks (fun p : Input × Cert => Pass p.1 p.2) := by
-  simp only [Pass, ← identity_coloring, not_lt]
-  repeat'
-    first
-    | apply Checks.colour
-    | apply Checks.and
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.or
-    | apply Checks.imp
-    | apply Checks.lengthEq
-    | apply Checks.lengthLe
-    | apply Checks.lt
-    | apply Checks.eq
-    | exact Reads.self
-    | exact Reads.const _
-    | apply Reads.cons
-    | apply Reads.fst
-    | apply Reads.snd
+/-! ### Counting edges and distances -/
 
-/-! ### Counting edges and distance units -/
+private theorem adj_iff {n : ℕ} {es : Edges} {u v : Fin n} :
+    (edgeGraph n es).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ es ∨ (v.val, u.val) ∈ es) := by
+  simp [edgeGraph]
 
-private theorem edge_count {n : ℕ} {t : Edges} (hv : Valid n t) :
-    Nat.card (edgeGraph n t).edgeSet = t.length := by
+private theorem card_edges_le (n : ℕ) (es : Edges) :
+    Nat.card (edgeGraph n es).edgeSet ≤ es.length := by
   classical
-  let f := fun e : ℕ × ℕ => s(e.1, e.2)
-  have hi : Set.InjOn f (↑t.toFinset : Set (ℕ × ℕ)) := by
-    intro e he b hb h
-    rcases Sym2.mk_eq_mk_iff.mp h with h | h
-    · exact h
-    · subst e
-      exact ((hv.2 b (List.mem_toFinset.mp hb)).2.2.2 (List.mem_toFinset.mp he)).elim
-  have heq : (edgeGraph n t).edgeFinset.image (Sym2.map Fin.val) = t.toFinset.image f := by
-    ext z
-    simp only [Finset.mem_image, List.mem_toFinset, SimpleGraph.mem_edgeFinset]
-    constructor
-    · rintro ⟨e, he, rfl⟩
-      induction e using Sym2.inductionOn with
-      | _ u v =>
-        rw [SimpleGraph.mem_edgeSet] at he
-        change u ≠ v ∧ ((u.val, v.val) ∈ t ∨ (v.val, u.val) ∈ t) at he
-        rcases he.2 with h | h
-        · exact ⟨_, h, rfl⟩
-        · exact ⟨_, h, Sym2.eq_swap⟩
-    · rintro ⟨⟨u, v⟩, hm, rfl⟩
-      obtain ⟨hu, hv', hne, -⟩ := hv.2 _ hm
-      refine ⟨s((⟨u, hu⟩ : Fin n), ⟨v, hv'⟩), (SimpleGraph.mem_edgeSet _).2 ?_, rfl⟩
-      exact ⟨fun h => hne (congrArg Fin.val h), Or.inl hm⟩
-  have hc := congrArg Finset.card heq
-  rw [Finset.card_image_of_injective _ (Sym2.map.injective Fin.val_injective),
-    Finset.card_image_of_injOn hi, List.toFinset_card_of_nodup hv.1,
-    SimpleGraph.edgeFinset_card] at hc
-  rwa [Nat.card_eq_fintype_card]
+  have h : Sym2.map Fin.val '' (edgeGraph n es).edgeSet ⊆
+      ((es.map fun e => s(e.1, e.2)).toFinset : Set (Sym2 ℕ)) := by
+    rintro _ ⟨e, he, rfl⟩
+    induction e using Sym2.inductionOn with
+    | _ u v =>
+      rw [Finset.mem_coe, List.mem_toFinset, List.mem_map]
+      rcases (adj_iff.mp he).2 with h | h
+      · exact ⟨_, h, rfl⟩
+      · exact ⟨_, h, Sym2.eq_swap⟩
+  rw [Nat.card_coe_set_eq,
+    ← Set.ncard_image_of_injective _ (Sym2.map.injective Fin.val_injective)]
+  refine (Set.ncard_le_ncard h).trans ?_
+  rw [Set.ncard_coe_finset]
+  simpa using List.toFinset_card_le (es.map fun e => s(e.1, e.2))
 
-/-- One token per step on each unordered pair, with no multiplicities. -/
-private noncomputable def units {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (ℕ × ℕ × ℕ) :=
-  ((Finset.univ : Finset (Fin n)).sigma fun u =>
-    (Finset.univ.filter (u < ·)).sigma fun v => Finset.range (G.dist u v)).image
-      fun p => (p.1.val, p.2.1.val, p.2.2)
+private theorem vertices_le {n : ℕ} {es : Edges} (h : (edgeGraph n es).Connected) :
+    n ≤ es.length + 1 := by
+  simpa using h.card_vert_le_card_edgeSet_add_one.trans (Nat.succ_le_succ (card_edges_le n es))
 
-private theorem units_card {n : ℕ} (G : SimpleGraph (Fin n)) :
-    (units G).card = totalPathLength G := by
-  unfold units
-  rw [Finset.card_image_of_injective]
-  · simp only [Finset.card_sigma, Finset.card_range, totalPathLength]
-  · rintro ⟨u, v, k⟩ ⟨a, b, j⟩ h
-    simp only [Prod.mk.injEq, Fin.val_inj] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    rfl
-
-private theorem mem_units {n : ℕ} {G : SimpleGraph (Fin n)} {z : ℕ × ℕ × ℕ} :
-    z ∈ units G ↔ ∃ u v : Fin n, u < v ∧ ∃ k < G.dist u v, (u.val, v.val, k) = z := by
-  simp [units, Finset.mem_sigma, Sigma.exists, and_assoc, exists_and_left]
-
-private theorem shorter {n : ℕ} {G : SimpleGraph (Fin n)} (hc : G.Connected) (u v : Fin n) :
-    G.dist u v < n := by
-  obtain ⟨w, hp, he⟩ := hc.exists_path_of_dist u v
-  simpa only [he, Fintype.card_fin] using hp.length_lt
+private theorem total_eq (n : ℕ) (f : ℕ → ℕ → ℕ) :
+    total n f = ∑ u : Fin n, ∑ v ∈ Finset.univ.filter (u < ·), f u v := by
+  change ∑ u ∈ Finset.range n, ∑ v ∈ Finset.range n, _ = _
+  simp only [Finset.sum_range, Finset.sum_filter, Fin.lt_def]
 
 /-! ### Soundness -/
-
-private theorem covers {n : ℕ} {vs : Edges} (hv : Valid n vs)
-    (hl : ((0, 0) :: vs).length = n) (hz : ∀ e ∈ vs, e.2 = 0) {k : ℕ} (hk : k < n) :
-    (k, 0) ∈ (0, 0) :: vs := by
-  have hnd : ((0, 0) :: vs).Nodup := List.nodup_cons.mpr
-    ⟨fun h => (hv.2 _ h).2.2.1 rfl, hv.1⟩
-  have hs : (0, 0) :: vs ⊆ (List.range n).map fun v => (v, 0) := by
-    intro e he
-    refine List.mem_map.mpr ⟨e.1, List.mem_range.mpr ?_, Prod.ext rfl ?_⟩
-    · rcases List.mem_cons.mp he with rfl | hm
-      · exact Nat.zero_lt_of_lt hk
-      · exact (hv.2 e hm).1
-    · rcases List.mem_cons.mp he with rfl | hm
-      · rfl
-      · exact (hz e hm).symm
-  have hp := (hnd.subperm hs).perm_of_length_le (by simp [hl])
-  exact hp.mem_iff.mpr (List.mem_map.mpr ⟨k, List.mem_range.mpr hk, rfl⟩)
 
 private theorem soundness {i : Input} {c : Cert} (h : Pass i c) :
     WellFormed i ∧ ShortestTotalPathLengthSpanningTreeFeasible i := by
   obtain ⟨n, es, b⟩ := i
-  obtain ⟨t, vs, labels, charges⟩ := c
-  unfold Pass at h
-  dsimp only at h
-  obtain ⟨he, hb, ht, hs, hlen, hv, hn, hz, hfull, hstep, hcharge, hbudget⟩ := h
-  let G := edgeGraph n t
-  have hsub : t ⊆ es := by
-    intro e he'
-    obtain ⟨f, hf, h₁, h₂⟩ := hs e he'
-    rwa [Prod.ext h₁ h₂]
-  have label (u v : Fin n) : ∃ d, (u.val, v.val, d) ∈ labels := by
-    obtain ⟨⟨a, b', d⟩, hm, rfl, rfl⟩ := hfull _ (covers hv hn hz u.isLt) _
-      (covers hv hn hz v.isLt)
-    exact ⟨d, hm⟩
-  have bound (d : ℕ) (u v : Fin n) (hm : (u.val, v.val, d) ∈ labels) :
-      G.Reachable u v ∧ G.dist u v ≤ d := by
-    induction d using Nat.strong_induction_on generalizing v with
-    | _ d ih =>
-      rcases hstep _ hm with huv | ⟨⟨a, w, j⟩, hq, ha, hj, e, het, hadj⟩
-      · obtain rfl := Fin.ext (show u.val = v.val from huv)
-        simp
-      · change a = u.val at ha
-        subst a
-        obtain ⟨h₁, h₂, hne, -⟩ := ht.2 e het
-        have hw : w < n := by
-          rcases hadj with ⟨-, hw⟩ | ⟨-, hw⟩
-          · exact (show e.2 = w from hw) ▸ h₂
-          · exact (show e.1 = w from hw) ▸ h₁
-        let p : Fin n := ⟨w, hw⟩
-        have hp : G.Adj v p := by
-          change v ≠ p ∧ ((v.val, w) ∈ t ∨ (w, v.val) ∈ t)
-          rcases hadj with ⟨ha, hb'⟩ | ⟨ha, hb'⟩
-          · have heq : e = (v.val, w) := Prod.ext ha hb'
-            subst e
-            exact ⟨fun h => hne (congrArg Fin.val h), Or.inl het⟩
-          · have heq : e = (w, v.val) := Prod.ext hb' ha
-            subst e
-            exact ⟨fun h => hne (congrArg Fin.val h.symm), Or.inr het⟩
-        obtain ⟨hr, hd⟩ := ih j hj p hq
-        refine ⟨hr.trans hp.symm.reachable, (hp.symm.reachable.dist_triangle_right u).trans ?_⟩
-        rw [SimpleGraph.dist_eq_one_iff_adj.mpr hp.symm]
-        exact (Nat.succ_le_succ hd).trans hj
-  have hc : G.Connected := by
-    have : Nonempty (Fin n) := ⟨⟨0, hn ▸ Nat.succ_pos _⟩⟩
-    exact ⟨fun u v => (bound _ u v (label u v).choose_spec).1⟩
-  refine ⟨⟨he, hb⟩, G, ?_, SimpleGraph.isTree_iff_connected_and_card.mpr ⟨hc, ?_⟩, ?_⟩
-  · intro u v hadj
-    change u ≠ v ∧ ((u.val, v.val) ∈ t ∨ (v.val, u.val) ∈ t) at hadj
-    exact ⟨hadj.1, hadj.2.imp (fun h => hsub h) (fun h => hsub h)⟩
-  · rw [edge_count ht, Nat.card_eq_fintype_card, Fintype.card_fin]
-    exact hlen
-  · rw [← units_card]
-    refine le_trans (Finset.card_le_card (t := charges.toFinset) ?_)
-      ((List.toFinset_card_le _).trans (le_of_not_gt hbudget))
-    intro z hmem
-    obtain ⟨u, v, huv, k, hk, rfl⟩ := mem_units.mp hmem
-    obtain ⟨d, hd⟩ := label u v
-    obtain ⟨z, hzm, h₁, h₂, h₃⟩ := hcharge _ hd _ (covers hv hn hz (hk.trans (shorter hc u v)))
-      huv (hk.trans_le (bound d u v hd).2)
-    have heq : z = (u.val, v.val, k) := Prod.ext h₁ (Prod.ext h₂ h₃)
-    exact List.mem_toFinset.mpr (heq ▸ hzm)
+  obtain ⟨t, D⟩ := c
+  obtain ⟨hw, hn, ht, hs, hstep, hb⟩ := h
+  dsimp only at hn ht hs hstep hb
+  subst hn
+  simp only [joins, List.mem_range, decide_eq_true_eq] at hs hstep
+  have walk (u v : Fin D.length) :
+      ∃ w : (edgeGraph D.length t).Walk u v, w.length ≤ label D u v := by
+    induction v using WellFounded.induction (measure fun v : Fin D.length => label D u v).wf with
+    | h v ih =>
+      rcases hstep u u.isLt v v.isLt with huv | ⟨p, hp, hlt, hm⟩
+      · obtain rfl := Fin.ext huv
+        exact ⟨.nil, Nat.zero_le _⟩
+      · obtain ⟨w, hl⟩ := ih ⟨p, hp⟩ hlt
+        have hadj : (edgeGraph D.length t).Adj ⟨p, hp⟩ v :=
+          adj_iff.mpr ⟨by rintro rfl; exact hlt.false, hm.symm⟩
+        exact ⟨w.concat hadj, by rw [SimpleGraph.Walk.length_concat]; exact hl.trans_lt hlt⟩
+  have : Nonempty (Fin D.length) := ⟨⟨0, by omega⟩⟩
+  have hc : (edgeGraph D.length t).Connected := ⟨fun u v => ⟨(walk u v).choose⟩⟩
+  refine ⟨hw, edgeGraph D.length t, fun u v h => ?_,
+    SimpleGraph.isTree_iff_connected_and_card.mpr ⟨hc, le_antisymm ?_
+      hc.card_vert_le_card_edgeSet_add_one⟩, le_trans ?_ hb⟩
+  · have h := adj_iff.mp h
+    exact adj_iff.mpr ⟨h.1, h.2.elim (hs _) fun h => (hs _ h).symm⟩
+  · have := card_edges_le D.length t
+    rw [Nat.card_fin]
+    omega
+  · rw [total_eq, totalPathLength]
+    gcongr with u _ v _
+    obtain ⟨w, hl⟩ := walk u v
+    exact (SimpleGraph.dist_le w).trans hl
 
 /-! ### Constructing certificates -/
 
-/-- Keep exactly the input edges of the proposed tree, in their given orientations. -/
-private theorem realize {n : ℕ} {es : Edges} {G : SimpleGraph (Fin n)} (he : Valid n es)
-    (hle : G ≤ edgeGraph n es) : ∃ t : Edges, Valid n t ∧ t ⊆ es ∧ edgeGraph n t = G := by
+private theorem complete {i : Input} (hw : WellFormed i)
+    (hf : ShortestTotalPathLengthSpanningTreeFeasible i) :
+    ∃ c : Cert, Pass i c ∧ (bitEncode c).length ≤ 32 * ((bitEncode i).length + 1) ^ 3 := by
   classical
-  let P := fun e : ℕ × ℕ => ∃ u v : Fin n, e = (u.val, v.val) ∧ G.Adj u v
-  let t := es.filter (fun e => decide (P e))
-  have hs : t ⊆ es := List.filter_sublist.subset
-  have mem (u v : Fin n) : (u.val, v.val) ∈ t ↔ (u.val, v.val) ∈ es ∧ G.Adj u v := by
-    simp [t, P, Fin.val_inj]
-  refine ⟨t, ⟨he.1.filter _, fun e hm => ?_⟩, hs, ?_⟩
-  · obtain ⟨ha, hb, hc, hd⟩ := he.2 e (hs hm)
-    exact ⟨ha, hb, hc, fun h => hd (hs h)⟩
-  · ext u v
-    change (u ≠ v ∧ ((u.val, v.val) ∈ t ∨ (v.val, u.val) ∈ t)) ↔ G.Adj u v
-    rw [mem, mem]
-    constructor
-    · rintro ⟨-, ⟨-, h⟩ | ⟨-, h⟩⟩
-      · exact h
-      · exact h.symm
-    · intro h
-      have hm : u ≠ v ∧ ((u.val, v.val) ∈ es ∨ (v.val, u.val) ∈ es) := hle h
-      exact ⟨hm.1, hm.2.imp (fun a => ⟨a, h⟩) (fun a => ⟨a, h.symm⟩)⟩
-
-/-- A star serves only to enumerate the nonzero vertices. Its validity test enforces
-both the absence of duplicates and the exclusion of `0` from the first coordinates. -/
-private theorem star {n : ℕ} (hn : 0 < n) :
-    ∃ vs : Edges, Valid n vs ∧ ((0, 0) :: vs).length = n ∧ ∀ e ∈ vs, e.2 = 0 := by
-  let s := (Finset.range n).erase 0
-  let vs := s.toList.map (fun v => (v, 0))
-  have hz : ∀ e ∈ vs, e.2 = 0 := by simp [vs]
-  refine ⟨vs, ⟨(Finset.nodup_toList _).map (fun a b h => congrArg Prod.fst h), ?_⟩, ?_, hz⟩
-  · intro e he
-    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp he
-    obtain ⟨hne, hlt⟩ := Finset.mem_erase.mp (Finset.mem_toList.mp hv)
-    exact ⟨Finset.mem_range.mp hlt, hn, hne, fun h => hne (hz _ h)⟩
-  · simp only [vs, s, List.length_cons, List.length_map, Finset.length_toList,
-      Finset.card_erase_of_mem (Finset.mem_range.mpr hn), Finset.card_range]
-    omega
-
-private noncomputable def table {n : ℕ} (G : SimpleGraph (Fin n)) : Entries :=
-  (Finset.univ : Finset (Fin n × Fin n)).toList.map fun p =>
-    (p.1.val, p.2.val, G.dist p.1 p.2)
-
-private theorem in_table {n : ℕ} {G : SimpleGraph (Fin n)} {r : ℕ × ℕ × ℕ} :
-    r ∈ table G ↔ ∃ u v : Fin n, (u.val, v.val, G.dist u v) = r := by
-  simp [table]
-
-private theorem exact_pass {n b : ℕ} {es t vs : Edges} (he : Valid n es) (hb : 0 < b)
-    (ht : Valid n t) (hs : t ⊆ es) (hv : Valid n vs) (hn : ((0, 0) :: vs).length = n)
-    (hz : ∀ e ∈ vs, e.2 = 0) (hG : (edgeGraph n t).IsTree)
-    (hc : totalPathLength (edgeGraph n t) ≤ b) :
-    Pass (n, es, b) (t, vs, table (edgeGraph n t), (units (edgeGraph n t)).toList) := by
-  let G := edgeGraph n t
-  refine ⟨he, hb, ht, fun e h => ⟨e, hs h, rfl, rfl⟩, ?_, hv, hn, hz, ?_, ?_, ?_, ?_⟩
-  · have hcard := (SimpleGraph.isTree_iff_connected_and_card.mp hG).2
-    rw [edge_count ht, Nat.card_eq_fintype_card, Fintype.card_fin] at hcard
-    exact hcard
-  · have hlt : ∀ a ∈ (0, 0) :: vs, a.1 < n := by
-      intro a ha
-      rcases List.mem_cons.mp ha with rfl | h
-      · exact hn ▸ Nat.succ_pos _
-      · exact (hv.2 a h).1
-    intro a ha b' hb'
-    let u : Fin n := ⟨a.1, hlt a ha⟩
-    let v : Fin n := ⟨b'.1, hlt b' hb'⟩
-    exact ⟨_, in_table.mpr ⟨u, v, rfl⟩, rfl, rfl⟩
-  · intro r hr
-    obtain ⟨u, v, rfl⟩ := in_table.mp hr
-    by_cases h : v = u
-    · exact Or.inl (congrArg Fin.val h.symm)
-    obtain ⟨p, hp, hd⟩ := SimpleGraph.exists_parent hG.connected h
-    refine Or.inr ⟨_, in_table.mpr ⟨u, p, rfl⟩, rfl, Nat.lt_of_succ_le hd.le, ?_⟩
-    change v ≠ p ∧ ((v.val, p.val) ∈ t ∨ (p.val, v.val) ∈ t) at hp
-    rcases hp.2 with hm | hm
-    · exact ⟨_, hm, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, hm, Or.inr ⟨rfl, rfl⟩⟩
-  · intro r hr k _ huv hk
-    obtain ⟨u, v, rfl⟩ := in_table.mp hr
-    exact ⟨_, Finset.mem_toList.mpr (mem_units.mpr ⟨u, v, huv, k.1, hk, rfl⟩), rfl, rfl, rfl⟩
-  · simpa only [Finset.length_toList, units_card, not_lt] using hc
-
-/-! ### A polynomial bound in the actual input length -/
-
-private theorem entries_bound (rs : Entries) (m : ℕ)
-    (h : ∀ r ∈ rs, r.1 < m ∧ r.2.1 < m ∧ r.2.2 < m) :
-    (bitEncode rs).length ≤ rs.length * (10 * m + 5) := by
-  refine (length_bitEncode_list_le (m := 5 * m + 2) ?_).trans (Nat.mul_le_mul_left _ (by omega))
-  intro r hr
-  obtain ⟨h₁, h₂, h₃⟩ := h r hr
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  have := size_le_self r.1
-  have := size_le_self r.2.1
-  have := size_le_self r.2.2
-  omega
-
-private theorem cubic {n : ℕ} {G : SimpleGraph (Fin n)} (hg : G.Connected) :
-    totalPathLength G ≤ n ^ 3 := by
-  have h (u : Fin n) : (∑ v ∈ Finset.univ.filter (u < ·), G.dist u v) ≤ n * n := by
-    refine (Finset.sum_le_card_nsmul _ _ n fun v _ => (shorter hg u v).le).trans ?_
-    rw [smul_eq_mul]
-    exact Nat.mul_le_mul_right n (by simpa using
-      (Finset.card_filter_le Finset.univ (u < ·)))
-  refine (Finset.sum_le_card_nsmul _ _ (n * n) fun u _ => h u).trans ?_
-  simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  exact le_of_eq (by ring)
-
-private theorem certificate_bound {n m : ℕ} {t vs : Edges} (ht : Valid n t) (hv : Valid n vs)
-    (hn : n ≤ m + 1) (hl : ((0, 0) :: vs).length = n) (hg : (edgeGraph n t).IsTree) :
-    (bitEncode (t, vs, table (edgeGraph n t), (units (edgeGraph n t)).toList)).length ≤
-      100 * (m + 1) ^ 4 := by
-  let G := edgeGraph n t
-  have he : t.length + 1 = n := by
-    have h := (SimpleGraph.isTree_iff_connected_and_card.mp hg).2
-    rwa [edge_count ht, Nat.card_eq_fintype_card, Fintype.card_fin] at h
-  have hp {es : Edges} (h : Valid n es) (hle : es.length ≤ n) :
-      (bitEncode es).length ≤ (m + 1) * (6 * (m + 1) + 3) := by
-    refine (length_bitEncode_list_le (m := 3 * n + 1) ?_).trans
-      (Nat.mul_le_mul (hle.trans hn) (by omega))
-    intro e he
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have := (size_le_self e.1).trans (h.2 e he).1.le
-    have := (size_le_self e.2).trans (h.2 e he).2.1.le
-    omega
-  have ht' := hp ht (by omega)
-  have hv' := hp hv (by simp only [List.length_cons] at hl; omega)
-  have hlab : (bitEncode (table G)).length ≤ (m + 1) ^ 2 * (10 * (m + 1) + 5) := by
-    refine (entries_bound _ n ?_).trans ?_
-    · intro r hr
-      obtain ⟨u, v, rfl⟩ := in_table.mp hr
-      exact ⟨u.isLt, v.isLt, shorter hg.connected u v⟩
-    · simp only [table, List.length_map, Finset.length_toList, Finset.card_univ,
-        Fintype.card_prod, Fintype.card_fin, ← sq]
-      gcongr
-  have hcost : (bitEncode (units G).toList).length ≤ (m + 1) ^ 3 * (10 * (m + 1) + 5) := by
-    refine (entries_bound _ n ?_).trans ?_
-    · intro r hr
-      obtain ⟨u, v, _, k, hk, rfl⟩ := mem_units.mp (Finset.mem_toList.mp hr)
-      exact ⟨u.isLt, v.isLt, hk.trans (shorter hg.connected u v)⟩
-    · rw [Finset.length_toList, units_card]
-      exact Nat.mul_le_mul ((cubic hg.connected).trans (Nat.pow_le_pow_left hn _)) (by omega)
-  change (delimit (bitEncode t) ++ (delimit (bitEncode vs) ++
-    (delimit (bitEncode (table G)) ++ bitEncode (units G).toList))).length ≤ _
-  simp only [List.length_append, length_delimit]
-  nlinarith [Nat.zero_le (m ^ 3), Nat.zero_le (m ^ 4)]
-
-private theorem complete {x : List Bool} {i : Input} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : ShortestTotalPathLengthSpanningTreeFeasible i) :
-    ∃ c : Cert, Pass i c ∧ (bitEncode c).length ≤ 100 * (x.length + 1) ^ 4 := by
   obtain ⟨n, es, b⟩ := i
-  obtain ⟨G, hle, hg, hc⟩ := hf
-  obtain ⟨t, ht, hs, rfl⟩ := realize (n := n) (es := es) hw.1 hle
-  have hlen := (SimpleGraph.isTree_iff_connected_and_card.mp hg).2
-  rw [edge_count ht, Nat.card_eq_fintype_card, Fintype.card_fin] at hlen
-  change t.length + 1 = n at hlen
-  have hn : n ≤ x.length + 1 := by
-    rw [← hlen]
-    exact Nat.succ_le_succ ((ht.1.subperm hs).length_le.trans (decoded_middle_list_length_le hx))
-  obtain ⟨vs, hv, hl, hz⟩ := star (n := n) (by omega)
-  exact ⟨_, exact_pass hw.1 hw.2 ht hs hv hl hz hg hc, certificate_bound ht hv hn hl hg⟩
+  obtain ⟨G, hle, hG, hb⟩ := hf
+  dsimp only at G hle hG hb
+  let t : Edges := G.edgeFinset.toList.map fun e => (e.out.1.val, e.out.2.val)
+  let D := List.ofFn fun u => List.ofFn fun v => G.dist u v
+  have hD (u v : Fin n) : label D u v = G.dist u v := by simp [label, D]
+  have out (e : Sym2 (Fin n)) : s(e.out.1, e.out.2) = e := e.out_eq
+  have ht : t.length + 1 = n := by simpa [t] using hG.card_edgeFinset
+  have hlt : ∀ e ∈ t, e.1 < n ∧ e.2 < n := by
+    intro e he
+    obtain ⟨a, -, rfl⟩ := List.mem_map.mp he
+    exact ⟨Fin.isLt _, Fin.isLt _⟩
+  have hdist (u v : Fin n) : G.dist u v < n := by
+    obtain ⟨w, hp, he⟩ := hG.connected.exists_path_of_dist u v
+    simpa only [he, Fintype.card_fin] using hp.length_lt
+  refine ⟨(t, D), ⟨hw, by simp [D], ht, fun e he => ?_, ?_, ?_⟩, ?_⟩
+  · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp he
+    rw [Finset.mem_toList, SimpleGraph.mem_edgeFinset, ← out a, SimpleGraph.mem_edgeSet] at ha
+    exact decide_eq_true (adj_iff.mp (hle ha)).2
+  · dsimp only
+    rw [show D.length = n from List.length_ofFn]
+    simp only [List.mem_range]
+    intro u hu v hv
+    by_cases h : v = u
+    · exact .inl h.symm
+    obtain ⟨p, hp, hd⟩ := SimpleGraph.exists_parent hG.connected
+      (s := ⟨u, hu⟩) (v := ⟨v, hv⟩) (by simpa using h)
+    refine .inr ⟨p, p.isLt, ?_, decide_eq_true ?_⟩
+    · have h₁ := hD ⟨u, hu⟩ p
+      have h₂ := hD ⟨u, hu⟩ ⟨v, hv⟩
+      dsimp only at h₁ h₂
+      omega
+    · have hm := List.mem_map_of_mem (f := fun e : Sym2 (Fin n) => (e.out.1.val, e.out.2.val))
+        (Finset.mem_toList.mpr (SimpleGraph.mem_edgeFinset.mpr (G.mem_edgeSet.mpr hp)))
+      rcases Sym2.eq_iff.mp (out s(⟨v, hv⟩, p)) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+        rw [h₁, h₂] at hm
+      · exact .inl hm
+      · exact .inr hm
+  · dsimp only
+    rw [show D.length = n from List.length_ofFn, total_eq]
+    simpa only [hD, totalPathLength] using hb
+  · have hn : n ≤ (bitEncode (n, es, b)).length + 1 := by
+      have : n ≤ es.length + 1 := vertices_le (hG.connected.mono hle)
+      have := PolyRaw.length_le_encode_list es
+      simp only [PolyRaw.length_encode_prod]
+      omega
+    generalize (bitEncode (n, es, b)).length + 1 = N at hn
+    have size {k : ℕ} (h : k < n) : (bitEncode k).length ≤ N := by
+      rw [BinaryNatEncoding.length_bitEncode]
+      have := size_le_self k
+      omega
+    have ht' := (PolyRaw.length_encode_list_le t (3 * N + 1) fun e he => by
+      have := size (hlt e he).1
+      have := size (hlt e he).2
+      rw [PolyRaw.length_encode_prod]
+      omega).trans (Nat.mul_le_mul_right _ (show t.length ≤ N by omega))
+    have hD' := (PolyRaw.length_encode_list_le D (N * (2 * N + 1)) fun r hr => by
+      obtain ⟨u, rfl⟩ := List.mem_ofFn.mp hr
+      refine (PolyRaw.length_encode_list_le _ N fun d hd => ?_).trans
+        (Nat.mul_le_mul_right _ (by simpa using hn))
+      obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hd
+      exact size (hdist u v)).trans (Nat.mul_le_mul_right _ (show D.length ≤ N by simpa [D]))
+    have : 1 ≤ N := by omega
+    rw [PolyRaw.length_encode_prod]
+    nlinarith [Nat.pow_le_pow_right this (show 2 ≤ 3 by omega), Nat.pow_le_pow_right this
+      (show 1 ≤ 3 by omega), Nat.one_le_pow 3 N this]
 
 /-- **SHORTEST TOTAL PATH LENGTH SPANNING TREE belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem shortestTotalPathLengthSpanningTree_mem_NP :
     shortestTotalPathLengthSpanningTreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hl := polyDecodable_list hp
-  have hr := polyDecodable_list (polyDecodable_prod polyDecodable_nat hp)
-  have hi : PolyDecodable Input := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod hl polyDecodable_nat)
-  have hc : PolyDecodable Cert := polyDecodable_prod hl
-    (polyDecodable_prod hl (polyDecodable_prod hr hr))
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ ShortestTotalPathLengthSpanningTreeFeasible i)
-    (check := Pass) hi hc (Polynomial.C 100 * (Polynomial.X + 1) ^ 4) (fun x => ?_)
-    pass_check (fun _ _ h => soundness h) (fun x i hx h => ?_)
-  · cases hx : bitDecode (α := Input) x <;> simp [shortestTotalPathLengthSpanningTreeDec, hx]
-  · obtain ⟨c, hc, hlen⟩ := complete hx h.1 h.2
-    exact ⟨c, hc, by simpa using hlen⟩
+  have cn := polyCanonical_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (α := Input) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod ce cn))
+    (polyDecodable_prod dn (polyDecodable_prod de dn))
+    (polyCanonical_prod ce (polyCanonical_list (polyCanonical_list cn)))
+    (polyDecodable_prod de (polyDecodable_list (polyDecodable_list dn)))
+    (P := fun i => WellFormed i ∧ ShortestTotalPathLengthSpanningTreeFeasible i) (fun x => ?_)
+    polyPass (fun _ _ h => soundness (of_decide_eq_true h)) (32 * (Polynomial.X + 1) ^ 3)
+    fun i h => ?_
+  · cases h : bitDecode (α := Input) x <;> simp [shortestTotalPathLengthSpanningTreeDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTree
