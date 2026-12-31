@@ -16,3 +16,4 @@ the larger exponent over area, without assuming it is constant.
 - [Pesin’s entropy formula for smooth area-preserving torus maps](torus-entropy-formula.md)
 
 - [Standard map, vector growth, and metric entropy](standard-map-dynamics-and-entropy.md)
+- [The standard map preserves area](the-standard-map-preserves-area.md)
