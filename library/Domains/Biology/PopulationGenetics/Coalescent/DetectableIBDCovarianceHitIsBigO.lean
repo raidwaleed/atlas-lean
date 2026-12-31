@@ -11,6 +11,7 @@ module
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
+import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDSpanning.MarkedPairs
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Distributions.TwoValued
 import Mathlib.Probability.Independence.Integration
@@ -129,76 +130,17 @@ private lemma indep_hits {n : ℕ} (e : Extent) (N w : ℝ) (s t : LineagePair n
     rw [reach_depends N t false g u v (fun j hj => huv _ (by simp [hj])),
       reach_depends N t true g u v (fun j hj => huv _ (by simp [hj]))]
 
-private def exposure {n : ℕ} (N : ℝ) (g : Gene n) (b : KingmanBranch n) : ℝ :=
-  N * (kingmanBranchLength n g.1 b : ℝ)
-
 private def pathRate {n : ℕ} (N : ℝ) (s : LineagePair n) (g : Gene n) : ℝ :=
-  ∑ b ∈ pairPath g.2 s.val, exposure N g b
-
-private lemma pathRate_eq {n : ℕ} (N : ℝ) (s : LineagePair n) (g : Gene n)
-    (hg : ∀ k, 0 ≤ g.1 k) : pathRate N s g = 2 * N * pairCoalTime g.2 s.val g.1 := by
-  have hs : s.val ∈ samplePairs n := Finset.mem_powersetCard.mpr ⟨subset_univ _, s.property⟩
-  have H := congrArg NNReal.toReal (sum_pairPath_branchLength g.2 hs g.1)
-  simp only [NNReal.coe_sum, NNReal.coe_mul, NNReal.coe_ofNat] at H
-  have hc (k : Icc 2 n) : ((if PairApart g.2 s.val (n - k) then (g.1 k).toNNReal
-      else 0 : NNReal) : ℝ) = if PairApart g.2 s.val (n - k) then g.1 k else 0 := by
-    split <;> simp [Real.coe_toNNReal _ (hg _)]
-  simp_rw [hc] at H
-  unfold pathRate exposure pairCoalTime
-  rw [← mul_sum, H]
-  ring
+  2 * N * pairCoalTime g.2 s.val g.1
 
 private lemma reach_tail {n : ℕ} {N : ℝ} (hN : 0 < N) (s : LineagePair n)
-    (b : Bool) (g : Gene n) {x : ℝ} (hx : 0 < x) :
+    (b : Bool) (g : Gene n) (hg : ∀ k, 0 ≤ g.1 k) {x : ℝ} (hx : 0 ≤ x) :
     (marks n).real {u | ENNReal.ofReal x ≤ reach N s b (g, u)} =
-      Real.exp (-(pathRate N s g * x)) := by
-  classical
-  let factors (j : Clock n) : Set ℝ :=
-    if j.1 = b ∧ j.2 ∈ pairPath g.2 s.val ∧ 0 < exposure N g j.2 then
-      Set.Ici (x * exposure N g j.2) else Set.univ
-  have heq : {u | ENNReal.ofReal x ≤ reach N s b (g, u)} = Set.univ.pi factors := by
-    ext u
-    simp only [Set.mem_ofPred_eq, reach, le_iInf_iff, Set.mem_univ_pi]
-    constructor
-    · intro h ⟨c, j⟩
-      by_cases hj : c = b ∧ j ∈ pairPath g.2 s.val ∧ 0 < exposure N g j
-      · obtain ⟨rfl, hj, hp⟩ := hj
-        specialize h j
-        change ENNReal.ofReal x ≤ (if j ∈ pairPath g.2 s.val ∧ 0 < exposure N g j then
-          ENNReal.ofReal (u (c, j) / exposure N g j) else ⊤) at h
-        simp only [hj, hp, and_self, ite_true] at h
-        simpa [factors, hj, hp] using (le_div_iff₀ hp).mp
-          ((ENNReal.ofReal_le_ofReal_iff'.mp h).resolve_right hx.not_ge)
-      · simp [factors, hj]
-    · intro h j
-      change ENNReal.ofReal x ≤ (if j ∈ pairPath g.2 s.val ∧ 0 < exposure N g j then
-        ENNReal.ofReal (u (b, j) / exposure N g j) else ⊤)
-      split
-      · rename_i hj
-        exact ENNReal.ofReal_le_ofReal ((le_div_iff₀ hj.2).mpr (by
-          simpa [factors, hj.1, hj.2] using h (b, j)))
-      · exact le_top
-  rw [heq, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
-  have hf (c : Bool) (j : KingmanBranch n) :
-      (expMeasure 1).real (factors (c, j)) =
-        Real.exp (if c = b ∧ j ∈ pairPath g.2 s.val then -(x * exposure N g j) else 0) := by
-    have he : 0 ≤ exposure N g j := mul_nonneg hN.le (NNReal.coe_nonneg _)
-    by_cases hh : c = b ∧ j ∈ pairPath g.2 s.val
-    · obtain ⟨hc, hj⟩ := hh
-      rcases he.eq_or_lt with hz | hp
-      · simp [factors, hc, hj, ← hz]
-      · simp [factors, hc, hj, hp, expTail one_pos, max_eq_left (mul_nonneg hx.le hp.le)]
-    · have hn : ¬ (c = b ∧ j ∈ pairPath g.2 s.val ∧ 0 < exposure N g j) :=
-        fun h => hh ⟨h.1, h.2.1⟩
-      simp [factors, hh, hn]
-  rw [Fintype.prod_prod_type]
-  change (∏ c : Bool, ∏ j : KingmanBranch n, (expMeasure 1).real (factors (c, j))) = _
-  simp_rw [hf, ← Real.exp_sum]
-  congr 1
-  cases b <;> simp [Finset.sum_ite_mem, pathRate, mul_comm, Finset.mul_sum]
+      Real.exp (-(pathRate N s g * x)) :=
+  (Spanning.side_tail g s hN hg b hx).trans (by rw [pathRate, mul_right_comm])
 
 private lemma reach_map {n : ℕ} {N : ℝ} (hN : 0 < N) (s : LineagePair n)
-    (b : Bool) (g : Gene n) (hr : 0 < pathRate N s g) :
+    (b : Bool) (g : Gene n) (hg : ∀ k, 0 ≤ g.1 k) (hr : 0 < pathRate N s g) :
     (marks n).map (fun u => reach N s b (g, u)) =
       (expMeasure (pathRate N s g)).map ENNReal.ofReal := by
   classical
@@ -210,19 +152,15 @@ private lemma reach_map {n : ℕ} {N : ℝ} (hN : 0 < N) (s : LineagePair n)
   rw [Measure.map_apply hm measurableSet_Ici, Measure.map_apply ENNReal.measurable_ofReal
     measurableSet_Ici]
   rcases eq_or_ne y ⊤ with rfl | hy
-  · obtain ⟨j, hj, hp⟩ : ∃ j ∈ pairPath g.2 s.val, 0 < exposure N g j := by
-      by_contra! hn
-      exact hr.not_ge (Finset.sum_nonpos hn)
-    have hl (u : Clock n → ℝ) : reach N s b (g, u) < ⊤ := by
-      unfold reach
-      apply (iInf_le _ j).trans_lt
-      simp [hj, exposure] at hp ⊢
-      simp [hp]
-    have h₁ : (fun u => reach N s b (g, u)) ⁻¹' Set.Ici ⊤ = ∅ := by
-      ext u
-      simp [(hl u).ne]
+  · have hlim := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hr)
+    have hz (x : ℝ) (hx : 0 ≤ x) : (marks n).real {u | ⊤ ≤ reach N s b (g, u)} ≤
+        Real.exp (-(pathRate N s g * x)) := by
+      rw [← reach_tail hN s b g hg hx]
+      exact measureReal_mono fun u hu => show _ ≤ reach N s b (g, u) from le_top.trans hu
     have h₂ : ENNReal.ofReal ⁻¹' Set.Ici ⊤ = ∅ := by ext x; simp
-    simp only [h₁, h₂, measure_empty]
+    rw [h₂, measure_empty]
+    exact (measureReal_eq_zero_iff).mp
+      ((ge_of_tendsto hlim ((eventually_ge_atTop 0).mono hz)).antisymm measureReal_nonneg)
   · rcases eq_or_ne y 0 with rfl | h0
     · simp
     have hpos : 0 < y.toReal := ENNReal.toReal_pos h0 hy
@@ -231,7 +169,7 @@ private lemma reach_map {n : ℕ} {N : ℝ} (hN : 0 < N) (s : LineagePair n)
       (expMeasure (pathRate N s g)).real {x | y ≤ ENNReal.ofReal x}
     rw [← ENNReal.ofReal_toReal hy]
     simp only [ENNReal.ofReal_le_ofReal_iff', hpos.not_ge, or_false]
-    exact (reach_tail hN s b g hpos).trans
+    exact (reach_tail hN s b g hg hpos.le).trans
       (by change _ = (expMeasure _).real (Set.Ici y.toReal)
           rw [expTail hr, max_eq_left hpos.le])
 
@@ -292,7 +230,7 @@ private lemma hit_one_iff {n : ℕ} (e : Extent) (N w : ℝ) (s : LineagePair n)
   split <;> simp_all
 
 private lemma hit_cond {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
-    (e : Extent) (s : LineagePair n) (g : Gene n) :
+    (e : Extent) (s : LineagePair n) (g : Gene n) (hg : ∀ k, 0 ≤ g.1 k) :
     (∫ u, hit e N w s (g, u) ∂marks n) = survival e (pathRate N s g * w) := by
   classical
   have hh : Measurable (fun u => hit e N w s (g, u)) :=
@@ -302,22 +240,16 @@ private lemma hit_cond {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
   rw [integral_of_ae_eq_zero_or_one hh.aemeasurable h01]
   cases e with
   | right =>
-    simpa [hit_one_iff, Extent.detects, survival] using reach_tail hN s true g hw
+    simpa [hit_one_iff, Extent.detects, survival] using reach_tail hN s true g hg hw.le
   | spanning =>
     have hr : 0 ≤ pathRate N s g :=
-      Finset.sum_nonneg fun i _ => mul_nonneg hN.le (NNReal.coe_nonneg _)
+      mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ => ite_nonneg (hg k) le_rfl)
     rcases hr.eq_or_lt with hz | hp
-    · have hzero : ∀ j ∈ pairPath g.2 s.val, exposure N g j = 0 := by
-        exact (Finset.sum_eq_zero_iff_of_nonneg
-          (f := exposure N g) (fun i _ => mul_nonneg hN.le (NNReal.coe_nonneg _))).mp hz.symm
-      have htop (b : Bool) (u : Clock n → ℝ) : reach N s b (g, u) = ⊤ := by
-        unfold reach
-        apply iInf_eq_top.mpr
-        intro j
-        by_cases hj : j ∈ pairPath g.2 s.val
-        · simp [hj, show N * (kingmanBranchLength n g.1 j : ℝ) = 0 from hzero _ hj]
-        · simp [hj]
-      simp [hit, Extent.detects, htop, ← hz, survival]
+    · have h₁ := reach_tail hN s true g hg hw.le
+      rw [← hz, zero_mul, neg_zero, Real.exp_zero] at h₁
+      rw [← hz, show survival .spanning (0 * w) = 1 by simp [survival]]
+      exact measureReal_le_one.antisymm (h₁.ge.trans (measureReal_mono fun u hu =>
+        (hit_one_iff ..).mpr (le_add_left hu)))
     · let _ := isProbabilityMeasure_expMeasure hp
       let L := fun u => reach N s false (g, u)
       let R := fun u => reach N s true (g, u)
@@ -331,7 +263,7 @@ private lemma hit_cond {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
         ext u
         simp [S, L, R, hit_one_iff, Extent.detects]
       rw [hu, measureReal_def, ← Measure.map_apply (hL.prodMk hR) hS, hm,
-        reach_map hN s false g hp, reach_map hN s true g hp,
+        reach_map hN s false g hg hp, reach_map hN s true g hg hp,
         Measure.map_prod_map _ _ ENNReal.measurable_ofReal ENNReal.measurable_ofReal,
         Measure.map_apply (by fun_prop) hS, ← measureReal_def]
       refine (measureReal_congr ?_).trans (exp_sum_tail hp hw)
@@ -470,18 +402,6 @@ private lemma expIntegrand_integral {r c : ℝ} (hr : 0 < r) (hc : 0 ≤ c) (j :
   simpa [expIntegrand, expMeasure, ascPochhammer_eval_one, ← Real.rpow_natCast] using
     integral_pow_mul_exp_neg_mul_gammaMeasure one_pos hr (by positivity : 0 < r + c) j
 
-private lemma mean_integral (e : Extent) {q : ℝ} (hq : 0 < q) :
-    (∫ u, survival e (q * u) ∂expMeasure 1) = meanTerm e q 1 := by
-  have he : (fun u => survival e (q * u)) =
-      fun u => expIntegrand q 0 u + (extentWeight e * q) * expIntegrand q 1 u := by
-    funext u
-    simp only [survival_eq, expIntegrand, pow_zero, pow_one, one_mul]
-    ring
-  rw [he, integral_add (expIntegrand_integrable one_pos hq.le 0)
-    ((expIntegrand_integrable one_pos hq.le 1).const_mul _), integral_const_mul,
-    expIntegrand_integral one_pos hq.le, expIntegrand_integral one_pos hq.le]
-  norm_num [meanTerm, one_div]
-
 private lemma good_integral (e : Extent) {q : ℝ} (hq : 0 < q) :
     (∫ p : ℝ × ℝ, survival e (q * p.1) * survival e (q * (p.1 + p.2))
       ∂(expMeasure 6).prod (expMeasure 3)) = 9 * meanTerm e q 3 ^ 2 := by
@@ -529,28 +449,11 @@ private lemma epochs_nonneg (n : ℕ) : ∀ᵐ u ∂piMeasure n, ∀ k, 0 ≤ u 
 private lemma hit_mean {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
     (e : Extent) (s : LineagePair n) :
     (∫ ω, hit e N w s ω ∂law n) = meanTerm e (2 * (N * w)) 1 := by
-  have hs : s.val ∈ samplePairs n := Finset.mem_powersetCard.mpr ⟨subset_univ _, s.property⟩
-  have hn : 2 ≤ n := by simpa [s.property] using card_le_univ s.val
-  have hi := (hit_memLp e N w s).integrable (by norm_num)
-  rw [law, integral_prod _ hi]
-  simp_rw [hit_cond hN hw]
-  calc
-    _ = ∫ g, survival e (2 * (N * w) * pairCoalTime g.2 s.val g.1) ∂kingmanGenealogyMeasure n := by
-      apply integral_congr_ae
-      have hpres := measurePreserving_fst (μ := piMeasure n) (ν := randomJoining n)
-      have hnon := hpres.quasiMeasurePreserving.ae (epochs_nonneg n)
-      filter_upwards [hnon] with g hg
-      rw [pathRate_eq N s g hg]
-      congr 1
-      ring
-    _ = ∫ u, survival e (2 * (N * w) * u) ∂expMeasure 1 := by
-      apply (hasLaw_pairCoalTime_kingmanGenealogyMeasure hn hs).integral_comp
-        (f := fun u => survival e (2 * (N * w) * u))
-      rw [show (fun u => survival e (2 * (N * w) * u)) =
-          fun u => (1 + extentWeight e * (2 * (N * w) * u)) *
-            Real.exp (-(2 * (N * w) * u)) by simp_rw [survival_eq]]
-      fun_prop
-    _ = _ := mean_integral e (by positivity)
+  cases e
+  · rw [integral_hit_right s hN hw]
+    simp [meanTerm, extentWeight, mul_assoc]
+  · rw [Spanning.integral_hit_spanning s hN hw]
+    simp [Spanning.spanMean, meanTerm, extentWeight, div_eq_mul_inv]
 
 private lemma hit_bounds {n : ℕ} (e : Extent) (N w : ℝ) (s : LineagePair n) (ω : Outcome n) :
     0 ≤ hit e N w s ω ∧ hit e N w s ω ≤ 1 := by
@@ -574,9 +477,9 @@ private lemma jointGiven_nonneg {n : ℕ} (e : Extent) (N w : ℝ) (s t : Lineag
   integral_nonneg fun u => mul_nonneg (hit_bounds e N w s (g, u)).1 (hit_bounds e N w t (g, u)).1
 
 private lemma jointGiven_le {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
-    (e : Extent) (s t : LineagePair n) (g : Gene n) :
+    (e : Extent) (s t : LineagePair n) (g : Gene n) (hg : ∀ k, 0 ≤ g.1 k) :
     jointGiven e N w s t g ≤ survival e (pathRate N s g * w) := by
-  rw [← hit_cond hN hw]
+  rw [← hit_cond hN hw e s g hg]
   have hmeas (a : LineagePair n) : Measurable (fun u => hit e N w a (g, u)) :=
     (measurable_hit ..).comp (measurable_const.prodMk measurable_id)
   have hb (a : LineagePair n) : ∀ᵐ u ∂marks n, ‖hit e N w a (g, u)‖ ≤ 1 :=
@@ -707,8 +610,7 @@ private lemma late_bound {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
       unfold pairCoalTime
       refine Finset.sum_congr rfl fun k _ => ite_eq_left ?_
       exact pair_apart_earlier hA (Nat.sub_le_sub_left (mem_Icc.mp k.2).1 _)
-    refine (jointGiven_le hN hw e a b (u, h)).trans ?_
-    rw [pathRate_eq N a (u, h) hu]
+    refine (jointGiven_le hN hw e a b (u, h) hu).trans ?_
     change survival e (2 * N * pairCoalTime h a.val u * w) ≤ _
     rw [ht]
     have hsum : 0 ≤ ∑ k : Icc 2 n, u k := Finset.sum_nonneg fun k _ => hu k
@@ -781,8 +683,8 @@ private lemma jointHistory_early {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
       obtain ⟨h₁, h₂⟩ := times_early s t h hc he u
       change jointGiven e N w s t (u, h) = _
       rw [jointGiven, (indep_hits e N w s t (u, h) hd).integral_fun_mul_eq_mul_integral
-        hs.aestronglyMeasurable ht.aestronglyMeasurable, hit_cond hN hw, hit_cond hN hw,
-        pathRate_eq N s (u, h) hu, pathRate_eq N t (u, h) hu]
+        hs.aestronglyMeasurable ht.aestronglyMeasurable, hit_cond hN hw e s _ hu,
+        hit_cond hN hw e t _ hu]
       change survival e (2 * N * pairCoalTime h s.val u * w) *
         survival e (2 * N * pairCoalTime h t.val u * w) = f (u epochFour, u epochThree)
       rw [h₁, h₂]
