@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # MINIMUM MAXIMAL MATCHING belongs to NP
@@ -26,36 +20,25 @@ import MathlibExt.Computability.TuringMachine.Composition
 A certificate for an instance `(n, E, K)` is a list `D` of pairs. The check `check i D` asks that
 `D` has at most `K` entries, that every entry of `D` is an entry of `E`, that two entries of `D`
 that meet (an entry of one equals an entry of the other) are equal, and that every entry of `E`
-meets some entry of `D`. Well-formedness of the instance is checked without the certificate:
-`0 < K ≤ |E|` directly, and the conditions on the edge list (no repeated entry, and `u, v < n`,
-`u ≠ v` and `(v, u) ∉ E` for every entry `(u, v)`) by the GRAPH COLORING check
-`GraphColoring.Verification.gcCheck` of the instance `(n, E, n)` with the edge list `E` itself as
-the certificate, which colors each endpoint by its own number.
+meets some entry of `D`. The verifier also checks `WellFormed i` directly: `0 < K ≤ |E|`, no
+repeated entry in `E`, and `u, v < n`, `u ≠ v` and `(v, u) ∉ E` for every entry `(u, v)` of `E`.
 
 * `check_sound`, `exists_check`: on a well-formed instance, a passing certificate gives a maximal
   matching with at most `K` edges (the edges joining the two entries of each pair of `D`), and a
   maximal matching with at most `K` edges gives a passing certificate that is a sublist of `E`
-  (the entries of `E` whose endpoints the matching joins). On an encoding `x` of a well-formed
-  instance, every sublist of `E` has an encoding of at most `9 (|x| + 1)²` bits
-  (`length_bitEncode_le`).
-* `gcCheck_reduce`, `boundRaw_eq`: on a decoded instance `(n, E, K)`, the GRAPH COLORING check of
-  `(n, E, n)` with the certificate `E` passes exactly when the edge list satisfies the conditions
-  above, and the raw bound check passes exactly when `0 < K ≤ |E|`.
-* `verify`: the checks on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  the raw check to `check`.
-* `minimumMaximalMatching_mem_NP`: MINIMUM MAXIMAL MATCHING belongs to NP.
+  (the entries of `E` whose endpoints the matching joins).
+* `minimumMaximalMatching_mem_NP` applies `mem_NP_of_polyRaw` to these checks on decoded values.
+  The sublist constructed by `exists_check` has a canonical encoding no longer than that of `E`
+  by `length_bitEncode_sublist`, hence no longer than the canonical encoding of the instance.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumMaximalMatching
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair unframeBits polyBlocks
-  unframeBits_encode)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_sublist)
 
 /-! ### The check on decoded instances -/
 
@@ -259,279 +242,33 @@ private theorem exists_check {i : MinimumMaximalMatchingInstance} (hw : WellForm
         · exact ⟨_, h, by simp [meets]⟩
         · exact ⟨_, h, by simp [meets]⟩
 
-/-! ### The check on raw bit strings -/
-
-/-- A pair `x` equal to the pair `c`, read on `delimit c ++ x`. -/
-private def pairEqRaw (c x : List Bool) : Bool :=
-  decide (decodeNat (firstFrame x) = decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame x) = decodeNat (afterFrame c))
-
-/-- A pair `c` meeting the pair `x`, read on `delimit c ++ x`. -/
-private def meetsRaw (c x : List Bool) : Bool :=
-  decide (decodeNat (firstFrame c) = decodeNat (firstFrame x)) ||
-    decide (decodeNat (firstFrame c) = decodeNat (afterFrame x)) ||
-    decide (decodeNat (afterFrame c) = decodeNat (firstFrame x)) ||
-    decide (decodeNat (afterFrame c) = decodeNat (afterFrame x))
-
-/-- A pair `d` equal to some frame of `E`, read on `delimit E ++ d`. -/
-private def memRaw (E d : List Bool) : Bool :=
-  anyF pairEqRaw d E
-
-/-- Two pairs `c` and `x` that are equal when they meet, read on `delimit c ++ x`. -/
-private def sameRaw (c x : List Bool) : Bool :=
-  !meetsRaw c x || pairEqRaw c x
-
-/-- A pair `e` that meets some frame of `D`, read on `delimit D ++ e`. -/
-private def domRaw (D e : List Bool) : Bool :=
-  anyF meetsRaw e D
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  !frameLt (afterFrame (afterFrame x)) w && allF memRaw (firstFrame (afterFrame x)) w &&
-    allF (fun D d => allF sameRaw d D) w w && allF domRaw w (firstFrame (afterFrame x))
-
-/-- The bound of a raw instance `(n, E, K)`: `K` is positive and at most the number of frames
-of `E`. -/
-private def boundRaw (x : List Bool) : Bool :=
-  !(afterFrame (afterFrame x)).isEmpty &&
-    (frameLt (afterFrame (afterFrame x)) (firstFrame (afterFrame x)) ||
-      frameCountEq (afterFrame (afterFrame x)) (firstFrame (afterFrame x)))
-
-private theorem fields_of_decode {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) :
-    decodeNat (firstFrame p) = a.1 ∧ decodeNat (afterFrame p) = a.2 := by
-  obtain ⟨a₁, a₂⟩ := a
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact ⟨Option.some.inj h₁, Option.some.inj h₂⟩
-
-private theorem pairEqRaw_eq {c x : List Bool} {a b : ℕ × ℕ} (hc : bitDecode c = some a)
-    (hx : bitDecode x = some b) :
-    pairEqRaw c x = (decide (b.1 = a.1) && decide (b.2 = a.2)) := by
-  obtain ⟨hc₁, hc₂⟩ := fields_of_decode hc
-  obtain ⟨hx₁, hx₂⟩ := fields_of_decode hx
-  simp only [pairEqRaw, hc₁, hc₂, hx₁, hx₂]
-
-private theorem meetsRaw_eq {c x : List Bool} {a b : ℕ × ℕ} (hc : bitDecode c = some a)
-    (hx : bitDecode x = some b) : meetsRaw c x = meets a b := by
-  obtain ⟨hc₁, hc₂⟩ := fields_of_decode hc
-  obtain ⟨hx₁, hx₂⟩ := fields_of_decode hx
-  simp only [meetsRaw, meets, hc₁, hc₂, hx₁, hx₂]
-
-private theorem memRaw_eq {Ew d : List Bool} {E : List (ℕ × ℕ)} {a : ℕ × ℕ}
-    (hE : bitDecode Ew = some E) (hd : bitDecode d = some a) :
-    memRaw Ew d = E.any fun e => decide (e.1 = a.1) && decide (e.2 = a.2) :=
-  anyF_decode hE fun _ _ he => pairEqRaw_eq hd he
-
-private theorem sameRaw_eq {c x : List Bool} {a b : ℕ × ℕ} (hc : bitDecode c = some a)
-    (hx : bitDecode x = some b) :
-    sameRaw c x = (!meets a b || (decide (b.1 = a.1) && decide (b.2 = a.2))) := by
-  simp only [sameRaw, meetsRaw_eq hc hx, pairEqRaw_eq hc hx]
-
-private theorem domRaw_eq {Dw e : List Bool} {D : List (ℕ × ℕ)} {b : ℕ × ℕ}
-    (hD : bitDecode Dw = some D) (he : bitDecode e = some b) :
-    domRaw Dw e = D.any fun a => meets b a :=
-  anyF_decode hD fun _ _ hd => meetsRaw_eq he hd
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : MinimumMaximalMatchingInstance}
-    {D : List (ℕ × ℕ)} (hx : bitDecode x = some i) (hw : bitDecode w = some D) :
-    checkRaw x w = check i D := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨-, hEK⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hEK
-  have eK : decodeNat (afterFrame (afterFrame x)) = K := Option.some.inj hK
-  simp only [checkRaw, check]
-  rw [frameLt_decode hw, eK, allF_decode hw (fun d a hd => memRaw_eq hE hd),
-    allF_decode hw (fun d a hd => by
-      rw [allF_decode hw (fun d' b hd' => sameRaw_eq hd hd')]),
-    allF_decode hE (fun e b he => domRaw_eq hw he)]
-
-/-- On a decoded instance `(n, E, K)`, the raw bound check is `0 < K ≤ |E|`. -/
-private theorem boundRaw_eq {x : List Bool} {i : MinimumMaximalMatchingInstance}
-    (hx : bitDecode x = some i) : boundRaw x = decide (0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length) := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨-, hEK⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hEK
-  have eK : decodeNat (afterFrame (afterFrame x)) = K := Option.some.inj hK
-  have hemp : (afterFrame (afterFrame x)).isEmpty = decide (K = 0) := by
-    rw [← eK, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, decodeNat_eq_zero_iff]
-  simp only [boundRaw, hemp, frameLt_decode hE, frameCountEq_decode hE, eK]
-  rw [Bool.eq_iff_iff]
-  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Bool.or_eq_true,
-    decide_eq_true_eq]
-  omega
-
-/-! ### Well-formedness through the GRAPH COLORING check -/
-
--- Glue to the GRAPH COLORING check: the instance `(n, E, n)`, read on a raw instance `(n, E, K)`,
--- with the edge list `E` itself as the certificate. Membership proofs of other graph problems on
--- instances `(n, E, K)` can check the edge list the same way; the glue is kept private so that
--- such copies can later be folded into one shared lemma.
-
-/-- The GRAPH COLORING instance `(n, E, n)`, read on a raw instance `(n, E, K)`. -/
-private def reduce (x : List Bool) : List Bool :=
-  delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)
-
-/-- An edge list on `n` vertices with no repeated entry, whose entries `(u, v)` have `u, v < n`,
-`u ≠ v` and `(v, u)` absent, passes the GRAPH COLORING check with `n` colors when each endpoint
-takes its own number as its color. -/
-private theorem ok_self {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K)) :
-    GraphColoring.Verification.ok n n E E = true := by
-  obtain ⟨hnd, hwf⟩ := hw
-  have hr : GraphColoring.Verification.recs E E = E.map fun e => (e.1, e.2, e.1, e.2) := by
-    simpa using GraphColoring.Verification.recs_map E id
-  simp only [GraphColoring.Verification.ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true,
-    bne_iff_ne, ne_eq, List.all_eq_true]
-  refine ⟨⟨⟨trivial, em _⟩, fun r hr' => ?_⟩, ?_⟩
-  · obtain ⟨e, he, rfl⟩ := List.mem_map.1 hr'
-    obtain ⟨h₁, h₂, h₃, -⟩ := hwf e he
-    exact (GraphColoring.Verification.single_iff n n _).2 ⟨h₁, h₂, h₁, h₂, h₃, h₃⟩
-  · rw [GraphColoring.Verification.allPairs_iff, List.pairwise_map]
-    refine hnd.imp_of_mem fun {e e'} he he' hne => ?_
-    rw [GraphColoring.Verification.pairOk_iff]
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (hwf e' he').2.2.2 ?_, id, id, id, id⟩
-    rwa [show (e'.2, e'.1) = e from Prod.ext h.1.symm h.2.symm]
-
-/-- On a decoded instance `(n, E, K)`, the GRAPH COLORING check of `(n, E, n)` with the
-certificate `E` passes exactly when `(n, E, n)` is a well-formed GRAPH COLORING instance. -/
-private theorem gcCheck_reduce {x : List Bool} {i : MinimumMaximalMatchingInstance}
-    (hx : bitDecode x = some i) :
-    GraphColoring.Verification.gcCheck (reduce x) (firstFrame (afterFrame x)) = true ↔
-      GraphColoring.WellFormed (i.1, i.2.1, i.1) := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hn, hEK⟩ := decode_pair_fields hx
-  obtain ⟨hE, -⟩ := decode_pair_fields hEK
-  have hr : bitDecode (α := GraphColoring.GraphColoringInstance) (reduce x) = some (n, E, n) := by
-    simp [reduce, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, hn, hE]
-  simp only [GraphColoring.Verification.gcCheck, hr, hE]
-  exact ⟨fun h => (GraphColoring.Verification.sound h).1, ok_self⟩
-
-/-! ### The verifier -/
-
-/-- **The verifier.** The instance and the certificate decode, the instance is well formed, and
-the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MinimumMaximalMatchingInstance) q.1).isSome &&
-    (bitDecode (α := List (ℕ × ℕ)) q.2).isSome &&
-    GraphColoring.Verification.gcCheck (reduce q.1) (firstFrame (afterFrame q.1)) &&
-    boundRaw q.1 && checkRaw q.1 q.2
-
-private theorem verify_of_decode {x w : List Bool} {i : MinimumMaximalMatchingInstance}
-    {D : List (ℕ × ℕ)} (hx : bitDecode x = some i) (hw : bitDecode w = some D) :
-    verify (x, w) = true ↔ WellFormed i ∧ check i D = true := by
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    gcCheck_reduce hx, boundRaw_eq hx, checkRaw_eq hx hw, decide_eq_true_eq]
-  exact Iff.rfl
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hPair : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  have hMeets : IsPolyTime fun s => meetsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (combine Bool.or
-      (polyNatEq (hF.comp hF) (hA.comp hF)) (polyNatEq (hF.comp hF) (hA.comp hA)))
-      (polyNatEq (hF.comp hA) (hA.comp hF))) (polyNatEq (hF.comp hA) (hA.comp hA))
-  have hMem : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hPair hA hF
-  have hSame : IsPolyTime fun s => sameRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB hMeets) hPair
-  have hRow : IsPolyTime fun s => allF sameRaw (afterFrame s) (firstFrame s) :=
-    polyAllF hSame hA hF
-  have hDom : IsPolyTime fun s => domRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hMeets hA hF
-  have hE := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  exact combine Bool.and (combine Bool.and (combine Bool.and (polyNotB (polyFrameLt hK hW))
-    (polyAllF hMem hE hW)) (polyAllF (P := fun D d => allF sameRaw d D) hRow hW hW))
-    (polyAllF hDom hW hE)
-
-private theorem polyBoundRaw {X : List Bool → List Bool} (hX : IsPolyTime X) :
-    IsPolyTime fun s => boundRaw (X s) := by
-  have hE := (hX.comp polyAfterFrame).comp polyFirstFrame
-  have hK := (hX.comp polyAfterFrame).comp polyAfterFrame
-  exact combine Bool.and (polyNotB (hK.comp polyIsEmpty))
-    (combine Bool.or (polyFrameLt hK hE) (polyFrameCountEq hK hE))
-
-private theorem polyReduce : IsPolyTime reduce :=
-  polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame) polyFirstFrame)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable MinimumMaximalMatchingInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hgc := (polyPair (hX.comp polyReduce) ((hX.comp polyAfterFrame).comp polyFirstFrame)).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have h := combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hinst _ hX) (hcert _ hW)) hgc) (polyBoundRaw hX)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** On an encoding `x` of a well-formed instance, a sublist of the
-edge list has an encoding of at most `9 (|x| + 1)²` bits. -/
-private theorem length_bitEncode_le {x : List Bool} {i : MinimumMaximalMatchingInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) {D : List (ℕ × ℕ)}
-    (hsub : D.Sublist i.2.1) : (bitEncode D).length ≤ 9 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hn, -⟩ := decode_pair_fields hx
-  have hsize : n.size ≤ x.length + 1 := by
-    have en : decodeNat (firstFrame x) = n := Option.some.inj hn
-    have h₁ : n.size ≤ (firstFrame x).length + 1 := by
-      rw [← en, ← BinaryNatEncoding.length_encodeNat,
-        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-      exact Cslib.Complexity.FramedCNF.length_normalizeNat_le _
-    have h₂ := length_frames x
-    omega
-  have hD : D.length ≤ x.length :=
-    hsub.length_le.trans (Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hx)
-  have hb : ∀ t ∈ D.map fun p => 4 * p.1.size + 2 * p.2.size + 3, t ≤ 6 * (x.length + 1) + 3 := by
-    intro t ht
-    obtain ⟨d, hd, rfl⟩ := List.mem_map.1 ht
-    have h₁ : d.1 < n := (hw.1.2 d (hsub.subset hd)).1
-    have h₂ : d.2 < n := (hw.1.2 d (hsub.subset hd)).2.1
-    have := Nat.size_le_size h₁.le
-    have := Nat.size_le_size h₂.le
-    omega
-  have hs := List.sum_le_length_nsmul _ _ hb
-  rw [List.length_map, smul_eq_mul] at hs
-  rw [GraphColoring.Verification.encoded_pairs_length]
-  nlinarith
-
 /-- **MINIMUM MAXIMAL MATCHING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumMaximalMatching_mem_NP :
     minimumMaximalMatchingDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 9 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumMaximalMatchingInstance) x with
-  | none =>
-    simp [minimumMaximalMatchingDec, hx, verify]
-  | some i =>
-    simp only [minimumMaximalMatchingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨D, hsub, hc⟩ := exists_check hw hf
-      refine ⟨bitEncode D, ?_, ?_⟩
-      · simpa using length_bitEncode_le hx hw hsub
-      · exact (verify_of_decode hx (bitDecode_bitEncode D)).2 ⟨hw, hc⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-      | none => simp [verify, hw] at hv
-      | some D =>
-        obtain ⟨hwf, hc⟩ := (verify_of_decode hx hw).1 hv
-        exact ⟨hwf, check_sound hwf hc⟩
+  classical
+  have hC := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hD := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ MinimumMaximalMatchingFeasible i)
+    (V := fun z => decide (WellFormed z.1) && check z.1 z.2)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hC polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hD polyDecodable_nat))
+    hC hD ?_ ?_ ?_ Polynomial.X ?_
+  · intro x
+    cases hx : bitDecode (α := MinimumMaximalMatchingInstance) x <;>
+      simp [minimumMaximalMatchingDec, hx]
+  · simp only [WellFormed, ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem,
+      ne_eq, ← not_lt, decide_not, check, meets]
+    fun_prop
+  · intro i D h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨h.1, check_sound h.1 h.2⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨D, hsub, hc⟩ := exists_check hw hf
+    refine ⟨D, by simp [hw, hc], ?_⟩
+    rw [Polynomial.eval_X, length_bitEncode_prod i, length_bitEncode_prod i.2]
+    have := length_bitEncode_sublist hsub
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumMaximalMatching
