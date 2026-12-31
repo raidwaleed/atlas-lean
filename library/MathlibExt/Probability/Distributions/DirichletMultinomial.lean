@@ -72,139 +72,28 @@ section Counting
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-omit [Fintype ι] in
--- The counts of a sequence with one more entry.
-private theorem card_filter_snoc_eq {N : ℕ} (t : Fin N → ι) (j i : ι) :
-    #{m | Fin.snoc (α := fun _ ↦ ι) t j m = i} = #{m | t m = i} + if j = i then 1 else 0 := by
-  rw [card_filter, card_filter, Fin.sum_univ_castSucc]
-  simp only [Fin.snoc_castSucc, Fin.snoc_last]
-
-omit [Fintype ι] in
--- A count vector with one more entry `j` has entry `j` at least one, and removing it gives the
--- counts of the shorter sequence.
-private theorem counts_snoc_eq_iff {N : ℕ} (t : Fin N → ι) (j : ι) (x : ι → ℕ) :
-    (fun i ↦ #{m | Fin.snoc (α := fun _ ↦ ι) t j m = i}) = x ↔
-      x j ≠ 0 ∧ (fun i ↦ #{m | t m = i}) = Function.update x j (x j - 1) := by
-  simp only [card_filter_snoc_eq]
-  constructor
-  · rintro rfl
-    refine ⟨by simp, ?_⟩
-    funext i
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · simp [Function.update_of_ne hij, Ne.symm hij]
-  · rintro ⟨hx, hc⟩
-    funext i
-    have hci := congrFun hc i
-    by_cases hij : i = j
-    · subst hij
-      simp only [Function.update_self] at hci
-      simp only [ite_true, hci]
-      omega
-    · simp only [Function.update_of_ne hij] at hci
-      simp [hci, Ne.symm hij]
-
--- Lowering one entry of a count vector by one lowers its total by one.
-private theorem sum_update_sub_one (x : ι → ℕ) {j : ι} (hj : x j ≠ 0) :
-    ∑ i, Function.update x j (x j - 1) i + 1 = ∑ i, x i := by
-  rw [Finset.sum_update_of_mem (Finset.mem_univ j), Finset.sdiff_singleton_eq_erase,
-    ← Finset.add_sum_erase univ x (Finset.mem_univ j)]
-  omega
-
--- Pascal's rule for multinomial coefficients.
-private theorem sum_multinomial_update {N : ℕ} (x : ι → ℕ) (hx : ∑ i, x i = N + 1) :
-    ∑ j, (if x j = 0 then 0 else Nat.multinomial univ (Function.update x j (x j - 1))) =
-      Nat.multinomial univ x := by
-  have hP : 0 < ∏ i, (x i).factorial := prod_pos fun i _ ↦ Nat.factorial_pos _
-  refine Nat.eq_of_mul_eq_mul_left hP ?_
-  rw [Nat.multinomial_spec, hx, mul_sum]
-  have hterm : ∀ j, (∏ i, (x i).factorial) *
-      (if x j = 0 then 0 else Nat.multinomial univ (Function.update x j (x j - 1))) =
-        x j * N.factorial := by
-    intro j
-    by_cases hj : x j = 0
-    · simp [hj]
-    · rw [ite_eq_right hj]
-      have hsum : ∑ i, Function.update x j (x j - 1) i = N := by
-        have h := sum_update_sub_one x hj
-        omega
-      have hprod : ∏ i, (x i).factorial =
-          x j * ∏ i, (Function.update x j (x j - 1) i).factorial := by
-        rw [← Finset.mul_prod_erase univ _ (Finset.mem_univ j),
-          ← Finset.mul_prod_erase univ (fun i ↦ (Function.update x j (x j - 1) i).factorial)
-            (Finset.mem_univ j), Function.update_self, ← mul_assoc]
-        congr 1
-        · rw [← Nat.mul_factorial_pred hj]
-        · refine Finset.prod_congr rfl fun i hi ↦ ?_
-          rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-      rw [hprod, mul_assoc, Nat.multinomial_spec, hsum]
-  rw [Finset.sum_congr rfl fun j _ ↦ hterm j, ← Finset.sum_mul, hx, Nat.factorial_succ]
-
 -- The number of sequences `s : Fin N → ι` in which each `i` occurs exactly `x i` times is the
 -- multinomial coefficient of `x` when `∑ᵢ x i = N`, and `0` otherwise.
 theorem card_filter_counts_eq (N : ℕ) (x : ι → ℕ) :
     #{s : Fin N → ι | (fun i ↦ #{m | s m = i}) = x} =
       if ∑ i, x i = N then Nat.multinomial univ x else 0 := by
-  induction N generalizing x with
-  | zero =>
-    have hcounts : ∀ s : Fin 0 → ι, (fun i ↦ #{m | s m = i}) = fun _ ↦ 0 := fun s ↦ by
-      funext i
-      simp
-    by_cases hx : x = fun _ ↦ 0
-    · subst hx
-      have hm := Nat.multinomial_spec univ (fun _ : ι ↦ 0)
-      simp only [Nat.factorial_zero, prod_const_one, one_mul, sum_const_zero] at hm
-      simp [hm]
-    · have hsum : ∑ i, x i ≠ 0 := by
-        intro h
-        exact hx (funext fun i ↦ (Finset.sum_eq_zero_iff.1 h) i (Finset.mem_univ i))
-      rw [ite_eq_right hsum, card_eq_zero, filter_eq_empty_iff]
-      intro s _
-      rw [hcounts s]
-      exact fun h ↦ hx h.symm
-  | succ N ih =>
-    have hcard : #{s : Fin (N + 1) → ι | (fun i ↦ #{m | s m = i}) = x} =
-        ∑ j, #{t : Fin N → ι | (fun i ↦ #{m | Fin.snoc (α := fun _ ↦ ι) t j m = i}) = x} := by
-      simp only [card_filter]
-      rw [← (Fin.snocEquiv fun _ ↦ ι).sum_comp, Fintype.sum_prod_type]
-      rfl
-    rw [hcard]
-    simp_rw [counts_snoc_eq_iff, filter_and]
-    have hterm : ∀ j, #(filter (fun _ : Fin N → ι ↦ x j ≠ 0) univ ∩
-        filter (fun t : Fin N → ι ↦ (fun i ↦ #{m | t m = i}) = Function.update x j (x j - 1))
-          univ) =
-        if x j = 0 then 0 else
-          (if ∑ i, Function.update x j (x j - 1) i = N then
-            Nat.multinomial univ (Function.update x j (x j - 1)) else 0) := by
-      intro j
-      by_cases hj : x j = 0
-      · simp [hj]
-      · simp only [hj, ne_eq, not_false_eq_true, filter_true, univ_inter, ite_false]
-        exact ih _
-    rw [Finset.sum_congr rfl fun j _ ↦ hterm j]
-    have hsum_upd : ∀ j, x j ≠ 0 → ∑ i, Function.update x j (x j - 1) i = ∑ i, x i - 1 := by
-      intro j hj
-      have h := sum_update_sub_one x hj
-      omega
-    by_cases hx : ∑ i, x i = N + 1
-    · rw [ite_eq_left hx, ← sum_multinomial_update x hx]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      by_cases hj : x j = 0
-      · simp [hj]
-      · rw [ite_eq_right hj, ite_eq_right hj,
-          ite_eq_left (by rw [hsum_upd j hj, hx]; rfl)]
-    · rw [ite_eq_right hx]
-      refine Finset.sum_eq_zero fun j _ ↦ ?_
-      by_cases hj : x j = 0
-      · simp [hj]
-      · rw [ite_eq_right hj, ite_eq_right]
-        rw [hsum_upd j hj]
-        intro h
-        have hpos : 0 < ∑ i, x i :=
-          lt_of_lt_of_le (Nat.pos_of_ne_zero hj) (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-            (Finset.mem_univ j))
-        omega
+  -- Extract the coefficient of the monomial with exponents `x`, first by expanding over
+  -- sequences of letters, then by expanding over count vectors.
+  let d := Finsupp.equivFunOnFinite.symm x
+  have coeff (k : ι → ℕ) : (∏ i, (MvPolynomial.X i : MvPolynomial ι ℕ) ^ k i).coeff d =
+      if k = x then 1 else 0 := by
+    rw [MvPolynomial.coeff_prod_X_pow]
+    simp [d, Finsupp.ext_iff, funext_iff, eq_comm]
+  calc
+    _ = ((∑ i, MvPolynomial.X i : MvPolynomial ι ℕ) ^ N).coeff d := by
+      rw [sum_pow', Fintype.piFinset_univ, MvPolynomial.coeff_sum, card_filter]
+      refine Finset.sum_congr rfl fun s _ ↦ ?_
+      rw [← prod_fiberwise' univ s (MvPolynomial.X : ι → MvPolynomial ι ℕ)]
+      simp only [prod_const, coeff]
+    _ = _ := by
+      rw [sum_pow_eq_sum_piAntidiag, MvPolynomial.coeff_sum]
+      simp only [← nsmul_eq_mul, MvPolynomial.coeff_smul, coeff, smul_eq_mul, mul_ite, mul_one,
+        mul_zero, sum_ite_eq', mem_piAntidiag, mem_univ, implies_true, and_true]
 
 end Counting
 
@@ -400,6 +289,17 @@ private theorem sum_ofReal_mul_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N
           mul_nonneg (hg x) (multinomialReal_nonneg hp0 x)]
         exact Finset.sum_congr rfl fun x _ ↦ (ENNReal.ofReal_mul (hg x)).symm
 
+private theorem sum_mul_eq_of_lintegral (ha : ∀ i, 0 < a i) (N : ℕ) {g : (Fin (m + 1) → ℕ) → ℝ}
+    (hg : ∀ x, 0 ≤ g x) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N, g x * multinomialReal N p x)
+      ∂dirichletMeasure a = ENNReal.ofReal c) :
+    ∑ x ∈ piAntidiag univ N, g x * dirichletMultinomialReal N a x = c := by
+  have h0 (x : Fin (m + 1) → ℕ) : 0 ≤ g x * dirichletMultinomialReal N a x :=
+    mul_nonneg (hg x) (dirichletMultinomialReal_nonneg ha N x)
+  rw [← sum_ofReal_mul_dirichletMultinomialReal ha N g hg,
+    ← ENNReal.ofReal_sum_of_nonneg fun x _ ↦ h0 x] at h
+  exact (ENNReal.ofReal_eq_ofReal_iff (Finset.sum_nonneg fun x _ ↦ h0 x) hc).1 h
+
 private theorem sum_pos_of_pos (ha : ∀ i, 0 < a i) : 0 < ∑ i, a i :=
   Finset.sum_pos (fun i _ ↦ ha i) univ_nonempty
 
@@ -411,17 +311,11 @@ Source: derived here, from `lintegral_multinomialReal_dirichletMeasure`. -/
 theorem sum_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ) :
     ∑ x ∈ piAntidiag univ N, dirichletMultinomialReal N a x = 1 := by
   have := isProbabilityMeasure_dirichletMeasure ha
-  have h := sum_ofReal_mul_dirichletMultinomialReal ha N (fun _ ↦ 1) fun _ ↦ zero_le_one
-  simp only [one_mul] at h
-  rw [← ENNReal.ofReal_sum_of_nonneg fun x _ ↦ dirichletMultinomialReal_nonneg ha N x] at h
-  have h1 : ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N, multinomialReal N p x)
-      ∂dirichletMeasure a = 1 := by
-    rw [← measure_univ (μ := dirichletMeasure a), ← setLIntegral_one, setLIntegral_univ]
-    refine lintegral_congr_ae ?_
+  have h := sum_mul_eq_of_lintegral ha N (g := fun _ ↦ 1) (fun _ ↦ zero_le_one) zero_le_one (by
+    refine (lintegral_congr_ae (g := fun _ ↦ 1) ?_).trans (by simp)
     filter_upwards [ae_dirichletMeasure a] with p hp
-    rw [sum_multinomialReal hp.2, ENNReal.ofReal_one]
-  rw [h1] at h
-  exact (ENNReal.ofReal_eq_one.1 h)
+    simp [sum_multinomialReal hp.2])
+  simpa only [one_mul] using h
 
 /-- **Mean of the Dirichlet–multinomial law.** For parameters $a = (a_0, \dots, a_m)$ with
 positive entries, a natural number `N` and an index `i`, the mean of the count $x_i$ under
@@ -432,26 +326,14 @@ Source: derived here, from `lintegral_multinomialReal_dirichletMeasure` and
 theorem sum_mul_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ) (i : Fin (m + 1)) :
     ∑ x ∈ piAntidiag univ N, (x i : ℝ) * dirichletMultinomialReal N a x =
       N * (a i / ∑ j, a j) := by
-  have h := sum_ofReal_mul_dirichletMultinomialReal ha N (fun x ↦ (x i : ℝ))
-    fun _ ↦ Nat.cast_nonneg _
-  rw [← ENNReal.ofReal_sum_of_nonneg fun x _ ↦
-    mul_nonneg (Nat.cast_nonneg _) (dirichletMultinomialReal_nonneg ha N x)] at h
-  have h1 : ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N, (x i : ℝ) * multinomialReal N p x)
-      ∂dirichletMeasure a = ENNReal.ofReal (N * (a i / ∑ j, a j)) := by
-    calc ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N, (x i : ℝ) * multinomialReal N p x)
-        ∂dirichletMeasure a = ∫⁻ p, ENNReal.ofReal N * ENNReal.ofReal (p i)
-          ∂dirichletMeasure a := by
-          refine lintegral_congr_ae ?_
-          filter_upwards [ae_dirichletMeasure a] with p hp
-          rw [sum_mul_multinomialReal hp.2,
-            ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-      _ = _ := by
-          rw [lintegral_const_mul _ (measurable_pi_apply i).ennreal_ofReal,
-            lintegral_dirichletMeasure_apply ha i, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-  rw [h1] at h
-  exact (ENNReal.ofReal_eq_ofReal_iff (Finset.sum_nonneg fun x _ ↦
-    mul_nonneg (Nat.cast_nonneg _) (dirichletMultinomialReal_nonneg ha N x))
-    (mul_nonneg (Nat.cast_nonneg _) (div_nonneg (ha i).le (sum_pos_of_pos ha).le))).1 h
+  refine sum_mul_eq_of_lintegral ha N (g := fun x ↦ (x i : ℝ)) (fun _ ↦ Nat.cast_nonneg _)
+    (mul_nonneg (Nat.cast_nonneg _) (div_nonneg (ha i).le (sum_pos_of_pos ha).le)) ?_
+  trans ∫⁻ p, ENNReal.ofReal N * ENNReal.ofReal (p i) ∂dirichletMeasure a
+  · refine lintegral_congr_ae ?_
+    filter_upwards [ae_dirichletMeasure a] with p hp
+    rw [sum_mul_multinomialReal hp.2, ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  · rw [lintegral_const_mul _ (measurable_pi_apply i).ennreal_ofReal,
+      lintegral_dirichletMeasure_apply ha i, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
 
 -- The second moment of a Dirichlet coordinate.
 private theorem lintegral_sq_dirichletMeasure (ha : ∀ i, 0 < a i) (i : Fin (m + 1)) :
@@ -484,42 +366,20 @@ theorem sum_mul_sub_one_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ)
     (i : Fin (m + 1)) :
     ∑ x ∈ piAntidiag univ N, (x i : ℝ) * ((x i : ℝ) - 1) * dirichletMultinomialReal N a x =
       N * (N - 1) * (a i * (a i + 1) / ((∑ j, a j) * (∑ j, a j + 1))) := by
-  have hg : ∀ x : Fin (m + 1) → ℕ, 0 ≤ (x i : ℝ) * ((x i : ℝ) - 1) := fun x ↦ by
-    rcases Nat.eq_zero_or_pos (x i) with h | h
-    · simp [h]
-    · exact mul_nonneg (Nat.cast_nonneg _) (by
-        have : (1 : ℝ) ≤ x i := by exact_mod_cast h
-        linarith)
-  have hN : 0 ≤ (N : ℝ) * ((N : ℝ) - 1) := by
-    rcases Nat.eq_zero_or_pos N with h | h
-    · simp [h]
-    · exact mul_nonneg (Nat.cast_nonneg _) (by
-        have : (1 : ℝ) ≤ N := by exact_mod_cast h
-        linarith)
-  have h := sum_ofReal_mul_dirichletMultinomialReal ha N
-    (fun x ↦ (x i : ℝ) * ((x i : ℝ) - 1)) hg
-  rw [← ENNReal.ofReal_sum_of_nonneg fun x _ ↦
-    mul_nonneg (hg x) (dirichletMultinomialReal_nonneg ha N x)] at h
+  have hnonneg (k : ℕ) : 0 ≤ (k : ℝ) * (k - 1) := by
+    rw [← Nat.cast_descFactorial_two]
+    exact Nat.cast_nonneg _
   have hA := sum_pos_of_pos ha
-  have h1 : ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N,
-      (x i : ℝ) * ((x i : ℝ) - 1) * multinomialReal N p x) ∂dirichletMeasure a =
-      ENNReal.ofReal (N * (N - 1) * (a i * (a i + 1) / ((∑ j, a j) * (∑ j, a j + 1)))) := by
-    calc ∫⁻ p, ENNReal.ofReal (∑ x ∈ piAntidiag univ N,
-        (x i : ℝ) * ((x i : ℝ) - 1) * multinomialReal N p x) ∂dirichletMeasure a
-        = ∫⁻ p, ENNReal.ofReal (N * (N - 1)) * ENNReal.ofReal (p i) ^ 2
-          ∂dirichletMeasure a := by
-          refine lintegral_congr_ae ?_
-          filter_upwards [ae_dirichletMeasure a] with p hp
-          rw [sum_mul_sub_one_multinomialReal hp.2,
-            ENNReal.ofReal_mul hN, ENNReal.ofReal_pow (hp.1 i).le]
-      _ = _ := by
-          rw [lintegral_const_mul _ ((measurable_pi_apply i).ennreal_ofReal.pow_const 2),
-            lintegral_sq_dirichletMeasure ha i, ← ENNReal.ofReal_mul hN]
-  rw [h1] at h
-  exact (ENNReal.ofReal_eq_ofReal_iff (Finset.sum_nonneg fun x _ ↦
-    mul_nonneg (hg x) (dirichletMultinomialReal_nonneg ha N x))
-    (mul_nonneg hN (div_nonneg (mul_nonneg (ha i).le (by linarith [ha i]))
-      (mul_nonneg hA.le (by linarith))))).1 h
+  have hi := ha i
+  refine sum_mul_eq_of_lintegral ha N (g := fun x ↦ (x i : ℝ) * ((x i : ℝ) - 1))
+    (fun x ↦ hnonneg (x i)) (mul_nonneg (hnonneg N) (by positivity)) ?_
+  trans ∫⁻ p, ENNReal.ofReal (N * (N - 1)) * ENNReal.ofReal (p i) ^ 2 ∂dirichletMeasure a
+  · refine lintegral_congr_ae ?_
+    filter_upwards [ae_dirichletMeasure a] with p hp
+    rw [sum_mul_sub_one_multinomialReal hp.2, ENNReal.ofReal_mul (hnonneg N),
+      ENNReal.ofReal_pow (hp.1 i).le]
+  · rw [lintegral_const_mul _ ((measurable_pi_apply i).ennreal_ofReal.pow_const 2),
+      lintegral_sq_dirichletMeasure ha i, ← ENNReal.ofReal_mul (hnonneg N)]
 
 /-- **Variance of the Dirichlet–multinomial law.** For parameters $a = (a_0, \dots, a_m)$ with
 positive entries, a natural number `N` and an index `i`, write $A = \sum_j a_j$ and
