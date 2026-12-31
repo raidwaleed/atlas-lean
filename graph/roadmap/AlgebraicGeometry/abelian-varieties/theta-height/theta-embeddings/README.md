@@ -20,3 +20,6 @@ its Theta Nullwerte.
 - [The character of the good-choice comparison scalars](character-of-good-choice-comparison-scalars.md)
 - [The image of the good-choice map is invariant under torsion translations](good-choice-image-invariance.md)
 - [Theta constants of level r determine the period matrix up to the symplectic group](theta-constants-determine-the-period-matrix.md)
+- [Theta functions of a given order and their residue basis](order-theta-functions-and-their-residue-basis.md)
+- [Characteristic coordinates at division points](characteristic-coordinates-at-division-points.md)
+- [Sampling double-order theta functions at square level](sampling-double-order-theta-functions-at-square-level.md)
