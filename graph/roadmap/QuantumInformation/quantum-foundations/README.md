@@ -22,6 +22,9 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Exact universality of CNOT and single-qubit gates](exact-universality-of-cnot-and-single-qubit-gates.md)
 
 - [At most five mutually unbiased bases in dimension six](mutually-unbiased-bases-dimension-six-upper-five.md)
+- [The traceless diagonal spaces of mutually unbiased bases are orthogonal](traceless-diagonal-spaces-of-unbiased-bases-are-orthogonal.md)
+- [For d mutually unbiased bases, conjugation by the remaining space is a projection](conjugation-sum-for-d-unbiased-bases-is-a-projection.md)
+- [Fixed points of a unital sum of Hermitian conjugations](fixed-points-of-a-unital-sum-of-hermitian-conjugations.md)
 - [Completion of d mutually unbiased bases in dimension d](completion-of-d-mutually-unbiased-bases.md)
 - [Tsirelson's Problem and the Connes Embedding Conjecture](tsirelson-problem-and-connes-embedding/README.md)
 - [Pauli Groups, Pauli Twirls and Clifford Observables](pauli-groups-and-clifford-observables/README.md)

@@ -13,11 +13,14 @@ So the largest number of pairwise mutually unbiased bases of $\mathbb C^d$ is ne
 
 ## Proof depends on
 
+- [The traceless diagonal spaces of mutually unbiased bases are orthogonal](traceless-diagonal-spaces-of-unbiased-bases-are-orthogonal.md), for item 1 and the dimension of the remaining space
+- [For d mutually unbiased bases, conjugation by the remaining space is a projection](conjugation-sum-for-d-unbiased-bases-is-a-projection.md)
+- [Fixed points of a unital sum of Hermitian conjugations](fixed-points-of-a-unital-sum-of-hermitian-conjugations.md)
 - [Simultaneous diagonalization theorem](../not-yet-classified/part-01/commute-iff-exists-orthonormal-basis-for.md), for a common orthonormal eigenbasis of commuting Hermitian matrices
 
 ## Expansion
 
-First compare item 1 with W. K. Wootters and B. D. Fields, *Optimal state-determination by mutually unbiased measurements* (Annals of Physics 191, 1989) (not read; unverified), and item 2 with M. Weiner, *A gap for the maximum number of mutually unbiased bases* (Proceedings of the American Mathematical Society 141, 2013) (not read; unverified). A good expansion separates three steps: the traceless diagonal matrices of the bases are pairwise orthogonal for the trace form; for an orthonormal family $a_1,\dots,a_d$ of Hermitian matrices that spans the remaining $d$-dimensional space, $Y\mapsto\sum_ja_jYa_j$ is the orthogonal projection onto this space; and matrices fixed by this map commute with every $a_j$.
+First compare item 1 with W. K. Wootters and B. D. Fields, *Optimal state-determination by mutually unbiased measurements* (Annals of Physics 191, 1989) (not read; unverified), and item 2 with M. Weiner, *A gap for the maximum number of mutually unbiased bases* (Proceedings of the American Mathematical Society 141, 2013) (not read; unverified). The three steps, the orthogonality of the traceless diagonal matrices of the bases, the projection given by the sum of conjugations by an orthonormal basis of the remaining space, and the commutation of its fixed matrices with the $a_j$, have pages, listed above. It remains to settle them.
 
 ## Sources
 
