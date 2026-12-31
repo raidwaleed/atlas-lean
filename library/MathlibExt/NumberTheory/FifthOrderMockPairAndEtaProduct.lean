@@ -20,9 +20,7 @@ namespace OnoFifth
 open PowerSeries
 noncomputable section
 open MetaMathlibExt.OnoWatson (S Op lin walk)
-private def shifted (f : ℕ → ℤ) (d n : ℕ) := if d≤n then f (n-d) else 0
-private def spec (q : Op) (v w : ℕ → ℤ) (n : ℕ) := if q.2.2 then
-  w n+q.2.1*shifted w q.1 n=v n else v n+q.2.1*shifted v q.1 n=w n
+open MockSeriesWalk (shifted spec checkedRow)
 private lemma coeffLin (v : S) (q : Op) (n : ℕ) : coeff n (v*lin q)=
     coeff n v+q.2.1*shifted (fun i => coeff i v) q.1 n := by
   rw [lin,mul_add,mul_one,map_add,←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
@@ -55,6 +53,22 @@ private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
         · rw [ite_eq_left hz] at e; dsimp only at z
           rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
         · rw [ite_eq_right hz] at e; linarith
+
+/-- If row zero is the unit series through degree `H` and each step in every block
+has positive shift and satisfies `spec` through `H`, the table gives the walk coefficients
+through `H` up to and including the last row. -/
+private lemma walkEqOfBlocks (H blocks width : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
+    (init : ∀ n : Fin (H + 1), t 0 n.val = if n.val = 0 then 1 else 0)
+    (checks : ∀ i : Fin blocks, ∀ a : Fin width, checkedRow H ops t (width * i.val + a.val)) :
+    ∀ k ≤ blocks * width, ∀ n ≤ H, coeff n (walk ops k) = t k n := by
+  apply walkEq H (blocks * width) ops t (fun n hn => init ⟨n, Nat.lt_succ_of_le hn⟩)
+  intro j hj
+  let k : Fin (blocks * width) := ⟨j, hj⟩
+  have row := checks k.divNat k.modNat
+  change checkedRow H ops t (width * (j / width) + j % width) at row
+  rw [Nat.div_add_mod] at row
+  exact ⟨(row 0).1, fun n hn => (row ⟨n, Nat.lt_succ_of_le hn⟩).2⟩
+
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
 private def ix (l : List ℤ) (n : ℕ) := (l[n]?).getD 0
 private def test3 (s : ℤ) : List ℤ → List ℤ → List ℤ → Bool
@@ -176,15 +190,10 @@ private lemma factorsCheck0 (a : Fin 10) (b : Fin 121) : let k:=0+a.val
   exact scanSpec 120 _ _ _ cert b.val (by omega)
 private lemma factorsSound (k n : ℕ) (hk : k ≤ 10) (hn : n ≤ 120) : coeff n (walk factorsOp
     k)=factorsT k n := by
-  apply walkEq 120 10 factorsOp factorsT _ _ k hk n hn
-  · intro z hz; exact factorsInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 121) : 0<(factorsOp j).1 ∧ spec (factorsOp j) (factorsT j) (factorsT
-      (j+1)) x.val := by
-      have d : j=0+(j-0) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(factorsOp k).1 ∧ spec (factorsOp k) (factorsT k)
-        (factorsT (k+1)) x.val) d) (factorsCheck0 ⟨j-0,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 120 1 10 factorsOp factorsT factorsInit ?_ k hk n hn
+  intro i
+  fin_cases i
+  exact factorsCheck0
 public def v1Op (j : ℕ) : Op := (5*(j/2)+(if j%2=0 then 1 else 4),-1,true)
 private def v1G0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -281,13 +290,10 @@ private lemma v1Check0 (a : Fin 11) (b : Fin 122) : let k:=0+a.val
     scan 121 (v1Op k) (v1Array k) (v1Array (k+1))=true) a
   exact scanSpec 121 _ _ _ cert b.val (by omega)
 private lemma v1Sound (k n : ℕ) (hk : k ≤ 11) (hn : n ≤ 121) : coeff n (walk v1Op k) = v1T k n := by
-  apply walkEq 121 11 v1Op v1T _ _ k hk n hn
-  · intro z hz; exact v1Init ⟨z,by omega⟩
-  · intro j hj; have e (x : Fin 122) : 0<(v1Op j).1 ∧ spec (v1Op j) (v1T j) (v1T (j+1)) x.val := by
-      have d : j=0+(j-0) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(v1Op k).1 ∧ spec (v1Op k) (v1T k) (v1T
-        (k+1)) x.val) d) (v1Check0 ⟨j-0,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 121 1 11 v1Op v1T v1Init ?_ k hk n hn
+  intro i
+  fin_cases i
+  exact v1Check0
 public def v2Op (j : ℕ) : Op := (5*(j/2)+(if j%2=0 then 2 else 3),-1,true)
 private def v2G0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -382,13 +388,10 @@ private lemma v2Check0 (a : Fin 11) (b : Fin 122) : let k:=0+a.val
     scan 121 (v2Op k) (v2Array k) (v2Array (k+1))=true) a
   exact scanSpec 121 _ _ _ cert b.val (by omega)
 private lemma v2Sound (k n : ℕ) (hk : k ≤ 11) (hn : n ≤ 121) : coeff n (walk v2Op k) = v2T k n := by
-  apply walkEq 121 11 v2Op v2T _ _ k hk n hn
-  · intro z hz; exact v2Init ⟨z,by omega⟩
-  · intro j hj; have e (x : Fin 122) : 0<(v2Op j).1 ∧ spec (v2Op j) (v2T j) (v2T (j+1)) x.val := by
-      have d : j=0+(j-0) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(v2Op k).1 ∧ spec (v2Op k) (v2T k) (v2T
-        (k+1)) x.val) d) (v2Check0 ⟨j-0,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 121 1 11 v2Op v2T v2Init ?_ k hk n hn
+  intro i
+  fin_cases i
+  exact v2Check0
 public def p1Op (j : ℕ) : Op := let d:=(![1,4,5,5,6,9,10]:Fin 7→ℕ) (Fin.ofNat 7 j)
   (10*(j/7)+d,-1,decide (d%5≠0))
 private def p1G0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -927,37 +930,16 @@ private lemma p1Check6 (a : Fin 12) (b : Fin 121) : let k:=72+a.val
     scan 120 (p1Op k) (p1Array k) (p1Array (k+1))=true) a
   exact scanSpec 120 _ _ _ cert b.val (by omega)
 private lemma p1Sound (k n : ℕ) (hk : k ≤ 84) (hn : n ≤ 120) : coeff n (walk p1Op k) = p1T k n := by
-  apply walkEq 120 84 p1Op p1T _ _ k hk n hn
-  · intro z hz; exact p1Init ⟨z,by omega⟩
-  · intro j hj; have e (x : Fin 121) : 0<(p1Op j).1 ∧ spec (p1Op j) (p1T j) (p1T (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check2 ⟨j-24,by omega⟩ x)
-      by_cases b36 : j<48
-      · have d : j=36+(j-36) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check3 ⟨j-36,by omega⟩ x)
-      by_cases b48 : j<60
-      · have d : j=48+(j-48) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check4 ⟨j-48,by omega⟩ x)
-      by_cases b60 : j<72
-      · have d : j=60+(j-60) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-          (k+1)) x.val) d) (p1Check5 ⟨j-60,by omega⟩ x)
-      have d : j=72+(j-72) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(p1Op k).1 ∧ spec (p1Op k) (p1T k) (p1T
-        (k+1)) x.val) d) (p1Check6 ⟨j-72,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 120 7 12 p1Op p1T p1Init ?_ k hk n hn
+  intro i
+  fin_cases i
+  · exact p1Check0
+  · exact p1Check1
+  · exact p1Check2
+  · exact p1Check3
+  · exact p1Check4
+  · exact p1Check5
+  · exact p1Check6
 public def p2Op (j : ℕ) : Op := let d:=(![2,3,5,5,7,8,10]:Fin 7→ℕ) (Fin.ofNat 7 j)
   (10*(j/7)+d,-1,decide (d%5≠0))
 private def p2G0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -1452,37 +1434,16 @@ private lemma p2Check6 (a : Fin 12) (b : Fin 121) : let k:=72+a.val
     scan 120 (p2Op k) (p2Array k) (p2Array (k+1))=true) a
   exact scanSpec 120 _ _ _ cert b.val (by omega)
 private lemma p2Sound (k n : ℕ) (hk : k ≤ 84) (hn : n ≤ 120) : coeff n (walk p2Op k) = p2T k n := by
-  apply walkEq 120 84 p2Op p2T _ _ k hk n hn
-  · intro z hz; exact p2Init ⟨z,by omega⟩
-  · intro j hj; have e (x : Fin 121) : 0<(p2Op j).1 ∧ spec (p2Op j) (p2T j) (p2T (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check2 ⟨j-24,by omega⟩ x)
-      by_cases b36 : j<48
-      · have d : j=36+(j-36) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check3 ⟨j-36,by omega⟩ x)
-      by_cases b48 : j<60
-      · have d : j=48+(j-48) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check4 ⟨j-48,by omega⟩ x)
-      by_cases b60 : j<72
-      · have d : j=60+(j-60) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-          (k+1)) x.val) d) (p2Check5 ⟨j-60,by omega⟩ x)
-      have d : j=72+(j-72) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(p2Op k).1 ∧ spec (p2Op k) (p2T k) (p2T
-        (k+1)) x.val) d) (p2Check6 ⟨j-72,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 120 7 12 p2Op p2T p2Init ?_ k hk n hn
+  intro i
+  fin_cases i
+  · exact p2Check0
+  · exact p2Check1
+  · exact p2Check2
+  · exact p2Check3
+  · exact p2Check4
+  · exact p2Check5
+  · exact p2Check6
 public def etaOp (j : ℕ) : Op := let d:=(![1,2,3,4,6,7,8,9,5,5,5,5,10,10]:Fin 14→ℕ) (Fin.ofNat 14 j)
   (10*(j/14)+d,-1,decide (j%14<8))
 private def etaG0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -2954,66 +2915,23 @@ private lemma etaCheck13 (a : Fin 12) (b : Fin 121) : let k:=156+a.val
   exact scanSpec 120 _ _ _ cert b.val (by omega)
 private lemma etaSound (k n : ℕ) (hk : k ≤ 168) (hn : n ≤ 120) : coeff n
     (walk etaOp k) = etaT k n := by
-  apply walkEq 120 168 etaOp etaT _ _ k hk n hn
-  · intro z hz; exact etaInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 121) : 0<(etaOp j).1 ∧ spec (etaOp j) (etaT j) (etaT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck2 ⟨j-24,by omega⟩ x)
-      by_cases b36 : j<48
-      · have d : j=36+(j-36) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck3 ⟨j-36,by omega⟩ x)
-      by_cases b48 : j<60
-      · have d : j=48+(j-48) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck4 ⟨j-48,by omega⟩ x)
-      by_cases b60 : j<72
-      · have d : j=60+(j-60) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck5 ⟨j-60,by omega⟩ x)
-      by_cases b72 : j<84
-      · have d : j=72+(j-72) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck6 ⟨j-72,by omega⟩ x)
-      by_cases b84 : j<96
-      · have d : j=84+(j-84) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck7 ⟨j-84,by omega⟩ x)
-      by_cases b96 : j<108
-      · have d : j=96+(j-96) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck8 ⟨j-96,by omega⟩ x)
-      by_cases b108 : j<120
-      · have d : j=108+(j-108) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck9 ⟨j-108,by omega⟩ x)
-      by_cases b120 : j<132
-      · have d : j=120+(j-120) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck10 ⟨j-120,by omega⟩ x)
-      by_cases b132 : j<144
-      · have d : j=132+(j-132) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck11 ⟨j-132,by omega⟩ x)
-      by_cases b144 : j<156
-      · have d : j=144+(j-144) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck12 ⟨j-144,by omega⟩ x)
-      have d : j=156+(j-156) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-        (k+1)) x.val) d) (etaCheck13 ⟨j-156,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfBlocks 120 14 12 etaOp etaT etaInit ?_ k hk n hn
+  intro i
+  fin_cases i
+  · exact etaCheck0
+  · exact etaCheck1
+  · exact etaCheck2
+  · exact etaCheck3
+  · exact etaCheck4
+  · exact etaCheck5
+  · exact etaCheck6
+  · exact etaCheck7
+  · exact etaCheck8
+  · exact etaCheck9
+  · exact etaCheck10
+  · exact etaCheck11
+  · exact etaCheck12
+  · exact etaCheck13
 public def f (s n : ℕ) := ∑ j : Fin 11, if j.val^2+s*j.val≤n then
   coeff (n-(j.val^2+s*j.val)) (walk factorsOp j.val) else 0
 private def aux (h k : ℕ) := if h=1 then walk v1Op (2*k+1) else walk v2Op (2*k+1)
