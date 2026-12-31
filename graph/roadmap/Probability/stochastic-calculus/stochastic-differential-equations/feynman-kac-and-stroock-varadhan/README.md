@@ -14,5 +14,6 @@ Linear parabolic Feynman–Kac representation, multidimensional Stroock–Varadh
 - [Well-posedness for continuous uniformly elliptic diffusion matrices without drift](well-posedness-continuous-elliptic-zero-drift.md)
 - [Girsanov's formula adds a bounded drift to a uniformly elliptic martingale problem](girsanov-adds-bounded-drift-to-elliptic-problem.md)
 - [Stroock–Varadhan well-posedness and strong Markov property for continuous uniformly elliptic diffusions](stroock-varadhan-well-posedness-elliptic-bounded-drift.md)
-- [Continuity in the starting point of the Stroock–Varadhan solutions for continuous uniformly elliptic diffusions](continuity-in-the-starting-point-elliptic-bounded-drift.md)
+- [Uniform occupation control and tightness for moving diffusion starts](uniform-occupation-control-and-tightness-for-moving-diffusion-starts.md)
+- [Weak continuity of the unique diffusion with Borel drift](weak-continuity-of-the-unique-diffusion-with-borel-drift.md)
 - [Multidimensional Yamada–Watanabe–Engelbert duality for SDEs](yamada-watanabe-multidimensional-duality.md)
