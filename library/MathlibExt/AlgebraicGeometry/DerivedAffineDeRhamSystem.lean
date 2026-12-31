@@ -248,6 +248,11 @@ private def affineFunctor (Q : AlgebraReplacementFunctor k) : SAlg k ⥤ GradedM
 
 end AffineDeRham
 
+/-- Assemble actual simplicial forms and their ordinary de Rham maps. -/
+public noncomputable def simplicial_deRham_model (k : Type u) [CommRing k] (A : SAlg k) :
+  SimplicialDRModel A :=
+  AffineDeRham.simplicialForms A
+
 open AffineDeRham in
 /-- Assemble the actual generator-normalized homotopy-invariant affine DR functor. -/
 public noncomputable def derived_affine_deRham_system (k : Type u) [CommRing k]

@@ -23,6 +23,21 @@ open MathlibExt.AlgebraicGeometry.SimplicialDeRhamModels
 
 noncomputable section
 
+-- Before replacement, differentiate a generator and transport it along a simplicial arrow.
+-- The result is the ordinary differential of the image generator at the target.
+example {k : Type} [CommRing k] (A : SAlg k) (p : ℕ) {n m : SimplexCategoryᵒᵖ}
+    (f : n ⟶ m) (b : Fin (p + 1) → A.obj n) :
+    let M := simplicial_deRham_model k A
+    ((M.termIso p n).inv ≫ (M.differential p).app n ≫ (M.forms (p + 1)).map f ≫
+      (M.termIso (p + 1) m).hom) (formGenerator A p n b) =
+        termDifferential A p m (formGenerator A p m (fun i ↦ A.map f (b i))) := by
+  intro M
+  have h := M.map_generator p n m f b
+  rw [← Category.assoc ((M.differential p).app n), ← (M.differential p).naturality f,
+    Category.assoc ((M.forms p).map f), M.differential_eq]
+  simp only [ModuleCat.comp_apply] at h ⊢
+  rw [h]
+
 private abbrev baseAlgebra : SAlg ℤ :=
   (SimplicialObject.const (CommAlgCat ℤ)).obj (CommAlgCat.of ℤ ℤ)
 
