@@ -38,28 +38,15 @@ private lemma onto {X : Type*} [TopologicalSpace X] (U V : Set X) (hU : IsOpen U
     (pw : IsPathConnected (U ∩ V)) (b : ↥(U ∩ V)) :
     Surjective (lift (map (inclusionSub U) (inclusionInterLeft U V b))
       (map (inclusionSub V) (inclusionInterRight U V b))) := by
-  let l := map (inclusionSub U) (inclusionInterLeft U V b)
-  let r := map (inclusionSub V) (inclusionInterRight U V b)
   let W : Bool → Opens X := fun i ↦ cond i ⟨V, hV⟩ ⟨U, hU⟩
-  have mem (i) : b.val ∈ W i := by cases i; exacts [b.2.1, b.2.2]
-  have hc : IsOpenCover W := by
-    apply IsOpenCover.mk; ext x; simp [W, Bool.exists_bool, ← Set.ext_iff.mp cover x]
   have pc (i j) : IsPathConnected ((W i : Set X) ∩ W j) := by
     cases i <;> cases j <;> dsimp [W] <;> try rw [inter_self]
     exacts [pu, pw, inter_comm U V ▸ pw, pv]
-  let inc (i : Bool) : FundamentalGroup (W i) ⟨b.val, mem i⟩ →* FundamentalGroup X b.val :=
-    map (ContinuousMap.subtypeVal (W i : Set X)) (⟨b.val, mem i⟩ : W i)
-  let factor : ∀ i, FundamentalGroup (W i) ⟨b.val, mem i⟩ →* Monoid.Coprod _ _
-    | false => inl (M := FundamentalGroup U ⟨b.val, b.2.1⟩) (N := FundamentalGroup V ⟨b.val, b.2.2⟩)
-    | true => inr
-  have fac : (lift l r).comp (Monoid.CoprodI.lift factor) = Monoid.CoprodI.lift inc := by
-    apply Monoid.CoprodI.ext_hom; intro i; cases i <;> ext1 q
-    · exact (lift_apply_inl l r q).trans
-        (Monoid.CoprodI.lift_of (M := fun i ↦ FundamentalGroup (W i) ⟨b.val, mem i⟩) inc _).symm
-    · exact (lift_apply_inr l r q).trans
-        (Monoid.CoprodI.lift_of (M := fun i ↦ FundamentalGroup (W i) ⟨b.val, mem i⟩) inc _).symm
-  intro g; obtain ⟨q, hq⟩ := vanKampen_surjective W mem hc (fun i j _ ↦ pc i j) g
-  exact ⟨Monoid.CoprodI.lift factor q, (DFunLike.congr_fun fac q).trans hq⟩
+  have hs := vanKampen_surjective W (Bool.forall_bool.mpr ⟨b.2.1, b.2.2⟩)
+    (.mk <| by ext x; simp [W, Bool.exists_bool, ← Set.ext_iff.mp cover x]) fun i j _ ↦ pc i j
+  exact MonoidHom.range_eq_top.mp <| top_unique <| (MonoidHom.range_eq_top.mpr hs).ge.trans <|
+    Monoid.CoprodI.lift_range_le _ _ <| Bool.forall_bool.mpr
+      ⟨le_sup_left.trans (range_lift _ _).ge, le_sup_right.trans (range_lift _ _).ge⟩
 
 -- Expressing each local group in its own winding coordinate keeps both core marks.
 private lemma cyclic_power {G : Type*} [Group G] (e : G ≃* Multiplicative ℤ) (g : G) :
@@ -193,18 +180,14 @@ private lemma add_ball {X : Type*} [TopologicalSpace X] (U V : Set X) (ou : IsOp
     rw [← MonoidHom.ker_eq_bot_iff, show F.ker = _ from ker_vanKampen_two U V ou ov cov
       pw.isPathConnected b]; apply Subgroup.normalClosure_eq_bot_iff.mpr
     rintro _ ⟨w, rfl⟩; rw [Subsingleton.elim w 1]; simp
-  have hs := onto U V ou ov cov pu pv.isPathConnected pw.isPathConnected b
   have hl : Bijective l := by
     constructor
     · rw [← lift_comp_inl l r]; exact hi.comp inl_injective
-    · intro g; obtain ⟨w, rfl⟩ := hs g
-      let f := lift (MonoidHom.id (FundamentalGroup U (inclusionInterLeft U V b)))
-        (1 : FundamentalGroup V (inclusionInterRight U V b) →* _)
-      refine ⟨f w, DFunLike.congr_fun (show l.comp f = F from ?_) w⟩
-      apply hom_ext
-      · ext1 v; change l (f (inl v)) = F (inl v); rw [show f (inl v) = v from lift_apply_inl ..]
-        exact (lift_apply_inl l r v).symm
-      · ext1 v; rw [Subsingleton.elim v 1]; simp
+    · have hs := onto U V ou ov cov pu pv.isPathConnected pw.isPathConnected b
+      refine MonoidHom.range_eq_top.mp <| top_unique <| (MonoidHom.range_eq_top.mpr hs).ge.trans <|
+        (range_lift l r).trans_le (sup_le le_rfl ?_)
+      rintro _ ⟨v, rfl⟩; rw [Subsingleton.elim v 1]
+      exact ⟨1, (map_one l).trans (map_one r).symm⟩
   have := isPathConnected_iff_pathConnectedSpace.mp pu
   have B :=
     mapOfEq_bijective_of_pathConnected (ContinuousMap.subtypeVal U) (inclusionInterLeft U V b)
