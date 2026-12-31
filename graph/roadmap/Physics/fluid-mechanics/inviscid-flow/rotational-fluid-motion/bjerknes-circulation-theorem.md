@@ -18,16 +18,6 @@ $$
 \frac{d\Gamma}{dt}=-\oint_{C(t)}\frac{1}{\rho}\,\nabla p\cdot dx .
 $$
 
-## Depends on
-
-- [Spatial gradient](../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/space-grad.md)
-- [Material derivative of a scalar](../../../thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/entropy-material-deriv.md)
-
-## Proof depends on
-
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
-- [Integral of an exact one-form along a piecewise differentiable path](../../../../Analysis/real-functions/multivariable-calculus/path-independence/curve-integral-eq-sub-of-is-piecewise-c1.md)
-
 ## Remarks
 
 The source's claims beyond the statement above. Suppose $C(t)$ traverses the boundary of a compact smooth oriented surface once in the induced orientation, with the entire surface inside the fluid. Lamb expresses the rate as the flux of $\nabla p\times\nabla(1/\rho)$ through the surface, when the fields are differentiable as required by Stokes's theorem (Art. 166a (2)–(3), p. 247; Art. 32 (4), p. 35). For constant density see [Kelvin's circulation theorem](kelvin-s-circulation-theorem.md) (Art. 33 (3), p. 36).

@@ -8,14 +8,6 @@ $$
 
 where $C$ is constant on that component.
 
-## Depends on
-
-- [Solid-body rotation](../../../viscous-flow/laminar-flow-ports/rot-velocity.md)
-
-## Proof depends on
-
-- [Pressure of a rotating fluid under gravity](../../../viscous-flow/laminar-flow-ports/rot-pressure.md)
-
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Ch. II, Art. 26, (1)–(2) and the free-surface conclusion, p. 28.

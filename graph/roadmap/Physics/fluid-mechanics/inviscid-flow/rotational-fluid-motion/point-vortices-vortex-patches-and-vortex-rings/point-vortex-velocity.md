@@ -6,14 +6,6 @@ $$
 K_\kappa(p-q)=\frac{\kappa}{2\pi |p-q|^2}\,\bigl(-(y-y_0),x-x_0\bigr).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. For $q=0$ and $\kappa=2\pi$, Tong identifies the axial vorticity as $2\pi\delta_0$, where $\delta_0$ is the planar unit point mass at the origin (§2.2, pp. 23–24, example following (2.16)).

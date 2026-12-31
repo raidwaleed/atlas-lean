@@ -12,14 +12,6 @@ $$
 \end{cases}
 $$
 
-## Depends on
-
-- [Euclidean Curl](../euclidean-curl.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Ch. II, Art. 27, combined vortex, p. 29; Ch. VII, Art. 154, (3)–(7), p. 219; Art. 158, (1)–(2), p. 231.
