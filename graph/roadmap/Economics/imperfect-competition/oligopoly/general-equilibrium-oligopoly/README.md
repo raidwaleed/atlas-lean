@@ -1,12 +1,12 @@
 # General equilibrium oligopoly with common ownership
 
 $J$ firms produce one consumer good from labor, with a twice continuously differentiable technology $F$, $F' > 0$
-and $F(0) \ge 0$. A unit mass of workers, each with $T$ hours and a twice continuously differentiable utility
-$U(C, L)$ with $U_C > 0$, $U_L < 0$, $U_{CC} < 0$, $U_{LL} < 0$ and $U_{CL} \le 0$, supply labor, and a unit mass of
+and $F(0) \ge 0$. A unit mass of workers, each with $T$ hours and a continuous utility
+$U(C, L)$ that for $C > 0$ and $0 < L < T$ is twice continuously differentiable with $U_C > 0$, $U_L < 0$, $U_{CC} < 0$, $U_{LL} < 0$ and $U_{CL} \le 0$, supply labor, and a unit mass of
 owners in $J$ groups hold portfolios with diversification $\phi \in [0, 1]$ and value only consumption. Each firm
-chooses its labor in $[0, T]$ to maximize its own real profit plus $\lambda = (2 - \phi)\phi/((1 - \phi)^2 J + (2 - \phi)\phi)$
-times its rivals' real profits; prices clear the goods and labor markets given the firms' plans, and the plans form a
-Cournot–Nash equilibrium against the resulting price function.
+chooses its labor, with total labor at most $T$, to maximize its own real profit plus $\lambda = (2 - \phi)\phi/((1 - \phi)^2 J + (2 - \phi)\phi)$
+times its rivals' real profits; prices clear the goods and labor markets given the firms' plans, and no firm gains by another labor demand
+that keeps total labor at most $T$, given the resulting price function.
 
 ## Idea
 
