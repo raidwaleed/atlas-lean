@@ -16,8 +16,7 @@ diagrams; the count includes both signs.
 
 ## Expansion
 
-Separate the reduction injections and intersection of Hom groups in III (4.5) from the calculation of the
-intersection. For $p\nmid m$, III (5.1) gives the identity at each $n$ in the notation of the deformation formula:
+For $p\nmid m$, III (5.1) gives the identity at each $n$ in the notation of the deformation formula:
 
 $$
 h_n(\underline x^\sigma,\underline x;m)=\sum_{y\in T_m x^\sigma} h_n(\underline y,\underline x;1).
@@ -35,6 +34,8 @@ keeping the even and odd values of $\operatorname{ord}_p(m)$ distinct.
 
 ## Proof depends on
 
+- [Reduction injectivity for homomorphisms of isogeny diagrams](reduction-injectivity-for-homomorphisms-of-isogeny-diagrams.md), to count distinct reductions at each level.
+- [Intersection of the reduced diagram homomorphism groups](intersection-of-the-reduced-diagram-homomorphism-groups.md), to identify reductions that lift through every level.
 - [Components of a Hecke divisor over the unramified base](components-of-a-hecke-divisor.md), for the decomposition by level
 - [Intersections of sections by deformation of isogenies](intersections-by-deformation-of-isogenies.md), for the degree-one formula
 

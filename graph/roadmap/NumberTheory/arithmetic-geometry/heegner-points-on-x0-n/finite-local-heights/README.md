@@ -14,6 +14,8 @@ The integral model of $X_0(N)$, intersections of Heegner sections and the local 
 - [Congruences between sections pulled back along a finite group quotient](congruences-of-sections-under-a-finite-quotient.md)
 - [Isomorphisms of isogeny diagrams counted by full level structures](isomorphisms-of-diagrams-and-full-level-structures.md)
 - [Intersections of sections by deformation of isogenies](intersections-by-deformation-of-isogenies.md)
+- [Reduction injectivity for homomorphisms of isogeny diagrams](reduction-injectivity-for-homomorphisms-of-isogeny-diagrams.md)
+- [Intersection of the reduced diagram homomorphism groups](intersection-of-the-reduced-diagram-homomorphism-groups.md)
 - [The Heegner intersection as a sum of homomorphism counts](heegner-intersection-as-a-homomorphism-sum.md)
 - [Quaternionic criterion for lifting a Heegner homomorphism](quaternionic-lifting-criterion.md)
 - [The tangent normalization for a common Heegner point](tangent-normalization-at-a-heegner-point.md)
