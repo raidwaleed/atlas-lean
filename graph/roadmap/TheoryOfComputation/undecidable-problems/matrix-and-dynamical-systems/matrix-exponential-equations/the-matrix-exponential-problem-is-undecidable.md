@@ -15,10 +15,6 @@ The undecidability holds for the basic version of the problem (real matrices, no
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
-## Expansion
-
-The reduction is from Hilbert's tenth problem, through MEP with additional constraints on the times: constraints $t_i\in\alpha+\beta\pi\mathbb Z$, linear equations with algebraic coefficients, and products $t_\ell=t_it_j$. Each class of constraints is simulated by block matrices that are added to the instance (rotation blocks force times into $\alpha+\beta\pi\mathbb Z$; unipotent blocks express linear and multiplicative relations), so MEP with all three classes reduces to plain MEP. Given $P\in\mathbb Z[x_1,\dots,x_k]$ of degree $d$, homogenize it to $Q(\mathbf x,\lambda)=\lambda^dP(\mathbf x/\lambda)$, and impose $t_0=Q(t_1,\dots,t_k,\lambda)=0$, $t_1,\dots,t_k,\lambda\in\pi\mathbb Z$ and $1\le\lambda\le4$ (via $\lambda=1+\alpha^2=4-\beta^2$). Then $\lambda=\pi$, $t_i=\pi n_i$, and the constraints are satisfiable iff $\pi^dP(n_1,\dots,n_k)=0$ for some $n_i\in\mathbb N$.
-
 ## Sources
 
 - Joël Ouaknine, Amaury Pouly, João Sousa-Pinto and James Worrell, "Solvability of Matrix-Exponential Equations", in *Proceedings of the 31st Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2016)*, ACM, 2016, pp. 798–806, doi:[10.1145/2933575.2934538](https://doi.org/10.1145/2933575.2934538); numbering of arXiv:1601.05002v2 ([arXiv](https://arxiv.org/abs/1601.05002v2)): Section 5 (undecidability of the non-commutative case): Definitions 8 and 9 (the constraint classes and MEP with constraints), Propositions 2 to 6 (reducing constrained MEP to MEP), and Theorem 15 in Section 5.2 (the reduction from Hilbert's tenth problem); the semigroup variant is Theorem 16, with Definition 10, in the conclusion.
