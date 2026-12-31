@@ -10,6 +10,7 @@ The source is the field itself, so a linear approximation is determined by where
 
 - [A derivative vector at a point](a-derivative-vector-at-a-point.md) (`HasDerivAt`)
 - [A derivative vector within a set](derivative-vector-within-a-set.md) (`HasDerivWithinAt`)
+- [A derivative within a set persists on subsets](a-derivative-within-a-set-persists-on-subsets.md)
 - [Chain rule for the logarithmic derivative of a composition](logarithmic-derivative-of-a-composition.md)
 
 ## In Mathlib

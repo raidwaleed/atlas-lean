@@ -18,6 +18,8 @@
 - [Infinite and Zeno executions of a hybrid automaton](infinite-and-zeno-executions.md)
 - [An execution is not Zeno exactly if it jumps finitely often in bounded time](finitely-many-jumps-in-bounded-time.md)
 - [Safety over a finite horizon follows from the finite executions](safety-over-a-finite-horizon.md)
+- [Cutting a time step at a prescribed time](cutting-a-time-step-at-a-prescribed-time.md)
+- [A finite execution to each occupied state](a-finite-execution-to-each-occupied-state.md)
 - [Box and diamond are dual in differential dynamic logic](box-and-diamond-are-dual-in-differential-dynamic-logic.md)
 - [Initialization of rectangular automata is decidable](initialization-of-rectangular-automata-is-decidable.md)
 - [Executions of hybrid automata with half-open domains](executions-with-half-open-domains/README.md)
