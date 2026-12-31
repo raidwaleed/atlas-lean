@@ -21,3 +21,6 @@ Mathematics Subject Classification (MSC2020): 68T07.
 - [Expressivity of graph and set networks](graph-and-set-network-expressivity/README.md)
 - [Implicit bias of gradient methods](implicit-bias-of-gradient-methods/README.md)
 - [Training dynamics of wide networks](wide-network-training-dynamics/README.md)
+- [Expressive power, training and generalisation of deep networks: core results](expressive-power-training-core-results.md)
+- [Batch normalisation of a neuron's pre-activations by the mean and the positive variance of the current batch, with no constant added, is invariant under positive scaling of the weights](batch-normalisation-scale-invariance.md)
+- [Gradient descent on a differentiable scale-invariant loss does not decrease the Euclidean weight norm](weight-norm-growth-for-scale-invariant-losses.md)
