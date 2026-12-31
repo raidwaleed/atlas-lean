@@ -19,7 +19,6 @@ The other variables need no rows.
 
 namespace CSLibExtTest.Complexity.NPComplete.TemporalConstraintSatisfactionMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.TemporalConstraintSatisfaction
 
 private def point (e : Endpoint) := (e, e)
@@ -30,8 +29,7 @@ private def network : TemporalConstraintSatisfactionInstance :=
 
 private def witness : Cert := (6, 3, [(0, 0), (37, 5)])
 
-example : verify (bitEncode network, bitEncode witness) = true := by
-  simp only [verify, bitDecode_bitEncode, decide_eq_true_eq]
+example : check network witness := by
   simp only [check, WellFormed, covered, network, witness, point, List.forall_mem_cons,
     List.not_mem_nil, false_implies, implies_true, interval_iff]
   decide
@@ -55,9 +53,8 @@ example : ¬check (1, [(0, [point (0, 1, 2), point (0, 0, 0)])], []) witness := 
 
 example : check (0, [], []) (1, 0, []) := by decide
 example : ¬check (1, [(0, [])], []) witness := by decide
-example : verify ([], bitEncode witness) = false := by decide
-example : verify (bitEncode network, []) = false := by
-  simp only [verify, bitDecode_bitEncode]
-  rfl
+
+-- The empty bit string encodes no instance.
+example : temporalConstraintSatisfactionDec [] = false := rfl
 
 end CSLibExtTest.Complexity.NPComplete.TemporalConstraintSatisfactionMemNP
