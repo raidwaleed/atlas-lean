@@ -6,9 +6,8 @@ $X^+ = \max(X, 0)$ and $X^- = \max(-X, 0)$, the expected value of $X$ exists and
 $EX^+ < \infty$ or $EX^- < \infty$. In particular $EX$ exists and is finite when $E|X| < \infty$, that is, when $X$
 is integrable. $EX$ is also called the mean of $X$.
 
-## Depends on
+## Related topics
 
-- [Probability measure](../../probability-measures/is-probability-measure.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Sources
