@@ -44,7 +44,8 @@ whenever `Q̂ₙ` is a unit. Almost surely `det Q̂ₙ → det Q ≠ 0`, so `Q̂
 (`popScoreCov_eq_hc0PopMeat` is `rfl`), and `popScoreCov_sandwich_eq_hc0PopSandwich` identifies
 the limit covariance with `hc0PopSandwich`, whose robust Wald theorem `tendsto_coverage_hc0Wald`
 assumes asymptotic normality of a linear contrast (`hAN`); deriving that contrast form from this
-theorem is not done here.
+theorem is not done here. On the way, `popGram_transpose` shows that the population Gram matrix is
+symmetric.
 -/
 
 @[expose] public section
@@ -223,8 +224,12 @@ private lemma map_mulVec_inv_multivariateGaussian {k : Type*} [Fintype k] [Decid
     (Q⁻¹) (0 : EuclideanSpace ℝ k) hM
   rwa [map_zero, Matrix.transpose_nonsing_inv, hQ] at hMap
 
-/-- The population Gram matrix `popGram X0 μ` is symmetric. -/
-private lemma popGram_transpose {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
+/-- **For a finite type $k$, a measurable space $\Omega$, a map $X_0 : \Omega \to \mathbb R^k$ and a
+measure $\mu$ on $\Omega$, the population Gram matrix with entries
+$Q_{ab} = \int X_0(\omega)_a X_0(\omega)_b \, d\mu(\omega)$ is symmetric.**
+
+Source: derived here. -/
+lemma popGram_transpose {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
     (X0 : Ω → (k → ℝ)) (μ : Measure Ω) : (popGram X0 μ)ᵀ = popGram X0 μ := by
   ext a b
   simp only [popGram, Matrix.transpose_apply, Matrix.of_apply]
