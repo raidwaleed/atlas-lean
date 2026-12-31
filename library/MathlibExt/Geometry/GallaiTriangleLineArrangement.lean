@@ -94,26 +94,22 @@ private lemma third_mem {d : ℕ} (hd : 0 < d) {r s : ℂ} (hr : r ∈ labels d)
 private lemma ninth_root_fixed {d : ℕ} (hd : 0 < d) {r : ℂ} (hr : r ∈ labels d)
     (h9 : r ^ 9 = 1) : r ^ 3 = 1 := by
   have h := (mem_nthRootsFinset hd _).mp hr
+  by_contra h3
+  have ho : orderOf r = 9 := orderOf_eq_prime_pow (p := 3) (n := 1) h3 h9
   by_cases hdiv : 9 ∣ d
-  · have h1 : r ^ d = 1 := by
-      obtain ⟨k, hk⟩ := hdiv
-      rw [hk, pow_mul, h9, one_pow]
-    rw [twist, ite_eq_left hdiv, h1] at h
-    exact False.elim ((Complex.isPrimitiveRoot_exp 3 (by decide)).ne_one (by decide) h.symm)
+  · rw [twist, ite_eq_left hdiv, orderOf_dvd_iff_pow_eq_one.mp (ho ▸ hdiv)] at h
+    exact (Complex.isPrimitiveRoot_exp 3 (by decide)).ne_one (by decide) h.symm
   · rw [twist, ite_eq_right hdiv] at h
-    have horder := orderOf_dvd_of_pow_eq_one h9
-    obtain ⟨k, hk, e⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 3) (m := 2)).mp horder
-    apply orderOf_dvd_iff_pow_eq_one.mp
-    have hrd := orderOf_dvd_of_pow_eq_one h
-    rw [e] at hrd ⊢
-    interval_cases k <;> norm_num at *
-    exact hdiv hrd
+    exact hdiv (ho ▸ orderOf_dvd_of_pow_eq_one h)
 
 private noncomputable def nextLabel (r : ℂ) : ℂ := (r ^ 2)⁻¹
 
+private lemma norm_one_ne {r : ℂ} (hr : ‖r‖ = 1) : r ≠ 0 := by
+  intro h; simp [h] at hr
+
 private lemma no_cycle {d : ℕ} (hd : 0 < d) {r : ℂ} (hr : r ∈ labels d)
     (hcycle : nextLabel (nextLabel (nextLabel r)) = r) : nextLabel r = r := by
-  have hr0 : r ≠ 0 := by intro e; simpa [e] using norm_label hd hr
+  have hr0 := norm_one_ne (norm_label hd hr)
   have h9 : r ^ 9 = 1 := by
     simp only [nextLabel, ← inv_pow, inv_inv, ← pow_mul] at hcycle
     change (r⁻¹) ^ 8 = r at hcycle
@@ -129,68 +125,53 @@ private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 private noncomputable abbrev planeEquiv := Complex.orthonormalBasisOneI.repr
 
-private noncomputable def rootDir (r : ℂ) : ℂ :=
-  Classical.choose (IsAlgClosed.exists_pow_nat_eq r (by decide : 0 < 2))
+/-- For a complex number `r` of norm one, the equation `w = r * conj w` has a nonzero solution. -/
+private lemma exists_lineDir {r : ℂ} (hr : ‖r‖ = 1) : ∃ w ≠ 0, w = r * conj w := by
+  by_cases h : r = -1
+  · exact ⟨I, I_ne_zero, by simp [h]⟩
+  · refine ⟨1 + r, fun e ↦ h (by linear_combination e), ?_⟩
+    rw [map_add, map_one, ← Complex.inv_eq_conj hr, mul_add, mul_inv_cancel₀ (norm_one_ne hr)]
+    ring
 
-private lemma sq_rootDir (r : ℂ) : rootDir r ^ 2 = r :=
-  Classical.choose_spec (IsAlgClosed.exists_pow_nat_eq r (by decide : 0 < 2))
-
-private lemma norm_rootDir {r : ℂ} (hu : ‖r‖ = 1) : ‖rootDir r‖ = 1 := by
-  have h := congrArg norm (sq_rootDir r)
-  rw [norm_pow, hu] at h
-  nlinarith [norm_nonneg (rootDir r)]
+/-- The real subspace of the plane formed by the solutions `v` of `v = r * conj v`, for any complex
+number `r`. -/
+private noncomputable def lineDir (r : ℂ) : Submodule ℝ Plane :=
+  (LinearMap.eqLocus LinearMap.id (LinearMap.mulLeft ℝ r ∘ₗ conjAe.toLinearMap)).comap
+    planeEquiv.symm.toLinearMap
 
 private noncomputable def planeLine (r : ℂ) : AffineSubspace ℝ Plane :=
-  AffineSubspace.mk' (planeEquiv r⁻¹) (ℝ ∙ planeEquiv (rootDir r))
+  AffineSubspace.mk' (planeEquiv r⁻¹) (lineDir r)
 
-private lemma rootDir_ne {r : ℂ} (hr : ‖r‖ = 1) : rootDir r ≠ 0 := by
-  intro h; simpa [h] using norm_rootDir hr
+/-- For all complex numbers `r` and `v`, the point of the plane given by `v` lies in `lineDir r`
+exactly when `v = r * conj v`. -/
+private lemma mem_lineDir {r v : ℂ} : planeEquiv v ∈ lineDir r ↔ v = r * conj v := by
+  simp [lineDir]
 
 private lemma line_rank {r : ℂ} (hr : ‖r‖ = 1) : IsLine (planeLine r) := by
   rw [IsLine, planeLine, AffineSubspace.direction_mk']
-  exact finrank_span_singleton (by simpa using rootDir_ne hr)
-
-private lemma rootDir_fixed {r : ℂ} (hr : ‖r‖ = 1) : rootDir r = r * conj (rootDir r) := by
-  rw [← Complex.inv_eq_conj (norm_rootDir hr)]
-  field_simp [rootDir_ne hr]
-  linear_combination sq_rootDir r
-
-private lemma in_direction {r v : ℂ} (hr : ‖r‖ = 1) :
-    planeEquiv v ∈ (ℝ ∙ planeEquiv (rootDir r)) ↔ v = r * conj v := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨a, ha⟩
-    have e : a • rootDir r = v :=
-      planeEquiv.injective ((planeEquiv.map_smul a (rootDir r)).trans ha)
-    rw [← e, Complex.real_smul, map_mul, Complex.conj_ofReal]
-    linear_combination (a : ℂ) * rootDir_fixed hr
-  · intro h
-    have hreal : conj (v / rootDir r) = v / rootDir r := by
-      rw [map_div₀, ← Complex.inv_eq_conj (norm_rootDir hr)]
-      field_simp [rootDir_ne hr]
-      linear_combination (conj v) * sq_rootDir r - h
-    obtain ⟨a, ha⟩ := Complex.conj_eq_iff_real.mp hreal
-    refine ⟨a, ?_⟩
-    rw [← map_smul, Complex.real_smul, ← ha, div_mul_cancel₀ _ (rootDir_ne hr)]
-
-private lemma norm_one_ne {r : ℂ} (hr : ‖r‖ = 1) : r ≠ 0 := by
-  intro h; simp [h] at hr
+  obtain ⟨w, hw, e⟩ := exists_lineDir hr
+  refine finrank_eq_one_iff'.mpr ⟨⟨planeEquiv w, mem_lineDir.mpr e⟩, by simpa using hw, ?_⟩
+  rintro ⟨p, hp⟩
+  obtain ⟨v, rfl⟩ := planeEquiv.surjective p
+  have hreal : conj (v / w) = v / w := by
+    rw [map_div₀, ← mul_div_mul_left _ _ (norm_one_ne hr), ← mem_lineDir.mp hp, ← e]
+  obtain ⟨a, ha⟩ := Complex.conj_eq_iff_real.mp hreal
+  refine ⟨a, Subtype.ext ?_⟩
+  change a • planeEquiv w = planeEquiv v
+  rw [← map_smul, Complex.real_smul, ← ha, div_mul_cancel₀ _ hw]
 
 private lemma mem_line_iff {r : ℂ} (hr : ‖r‖ = 1) (z : ℂ) :
     planeEquiv z ∈ planeLine r ↔ z - r * conj z = r⁻¹ - r ^ 2 := by
-  change planeEquiv z - planeEquiv r⁻¹ ∈ (ℝ ∙ planeEquiv (rootDir r)) ↔ _
-  rw [← map_sub, in_direction hr, map_sub, map_inv₀, ← Complex.inv_eq_conj hr, inv_inv]
+  rw [planeLine, AffineSubspace.mem_mk', vsub_eq_sub, ← map_sub, mem_lineDir, map_sub, map_inv₀,
+    ← Complex.inv_eq_conj hr, inv_inv]
   constructor <;> intro h <;> linear_combination h
 
-private lemma parameter_eq_of_parallel {r s : ℂ} (hr : ‖r‖ = 1) (hs : ‖s‖ = 1)
+private lemma parameter_eq_of_parallel {r s : ℂ} (hr : ‖r‖ = 1)
     (h : (planeLine r).Parallel (planeLine s)) : r = s := by
-  have he := h.direction_eq
-  simp only [planeLine, AffineSubspace.direction_mk'] at he
-  have hm : planeEquiv (rootDir r) ∈ (ℝ ∙ planeEquiv (rootDir s)) :=
-    he ▸ Submodule.mem_span_singleton_self _
-  have e := (in_direction hs).mp hm
-  apply mul_right_cancel₀ (show conj (rootDir r) ≠ 0 by simp [rootDir_ne hr])
-  exact (rootDir_fixed hr).symm.trans e
+  obtain ⟨w, hw, e⟩ := exists_lineDir hr
+  have he : lineDir r = lineDir s := by simpa [planeLine] using h.direction_eq
+  exact mul_right_cancel₀ (by simpa using hw)
+    (e.symm.trans (mem_lineDir.mp (he ▸ mem_lineDir.mpr e)))
 
 -- Subtracting the two line equations fixes the conjugate of their common point.
 private lemma intersection_sum {r s z : ℂ} (hr : ‖r‖ = 1) (hs : ‖s‖ = 1) (hrs : r ≠ s)
@@ -231,61 +212,57 @@ private lemma incident_iff {r s t z : ℂ} (hr : ‖r‖ = 1) (hs : ‖s‖ = 1)
 open Classical in
 private noncomputable def arrangement (d : ℕ) := (labels d).image planeLine
 
-private lemma label_inj {d : ℕ} (hd : 0 < d) : Set.InjOn planeLine (labels d : Set ℂ) := by
-  intro r hr s hs e
-  apply parameter_eq_of_parallel (norm_label hd hr) (norm_label hd hs)
-  rw [e]
+private lemma label_inj {d : ℕ} (hd : 0 < d) : Set.InjOn planeLine (labels d : Set ℂ) :=
+  fun r hr s _ e ↦ parameter_eq_of_parallel (norm_label hd hr) (by rw [e])
+
+/-- For `d > 0`, if a point `p` lies on the lines of two distinct labels `r` and `s`, then the
+number of lines of the arrangement through `p` is the number of distinct values among `r`, `s` and
+`(r * s)⁻¹`. -/
+private lemma multiplicity_eq {d : ℕ} (hd : 0 < d) {r s : ℂ} (hr : r ∈ labels d)
+    (hs : s ∈ labels d) (hrs : r ≠ s) {p : Plane} (hp₁ : p ∈ planeLine r)
+    (hp₂ : p ∈ planeLine s) :
+    lineMultiplicity (arrangement d) p = ({r, s, (r * s)⁻¹} : Finset ℂ).card := by
+  classical
+  rw [lineMultiplicity, arrangement, Finset.filter_image, Finset.card_image_of_injOn
+    ((label_inj hd).mono (Finset.coe_subset.mpr (Finset.filter_subset _ _)))]
+  congr 1
+  ext t
+  rw [← planeEquiv.apply_symm_apply p] at hp₁ hp₂ ⊢
+  have key (ht : t ∈ labels d) := incident_iff (norm_label hd hr) (norm_label hd hs)
+    (norm_label hd ht) hrs hp₁ hp₂
+  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+  refine ⟨fun h ↦ (key h.1).mp h.2, fun h ↦ ?_⟩
+  have ht : t ∈ labels d := by
+    rcases h with rfl | rfl | rfl
+    exacts [hr, hs, third_mem hd hr hs]
+  exact ⟨ht, (key ht).mpr h⟩
 
 private lemma multiplicity_bound {d : ℕ} (hd : 0 < d) (p : Plane) :
     lineMultiplicity (arrangement d) p ≤ 3 := by
   classical
-  let F := ((arrangement d).filter (fun L ↦ p ∈ L))
-  change F.card ≤ 3
   by_contra! h
-  obtain ⟨L, hL, M, hM, _, _, hLM, -, -⟩ := Finset.two_lt_card.mp (by omega : 2 < F.card)
+  obtain ⟨L, hL, M, hM, hLM⟩ := Finset.one_lt_card.mp
+    (by omega : 1 < lineMultiplicity (arrangement d) p)
   obtain ⟨hLA, hpL⟩ := Finset.mem_filter.mp hL
   obtain ⟨hMA, hpM⟩ := Finset.mem_filter.mp hM
   obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hLA
   obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hMA
-  let z := planeEquiv.symm p
-  have ez : planeEquiv z = p := planeEquiv.apply_symm_apply p
-  rw [← ez] at hpL hpM
-  have sub : F ⊆ {planeLine r, planeLine s, planeLine (r * s)⁻¹} := by
-    intro N hN
-    obtain ⟨hNA, hpN⟩ := Finset.mem_filter.mp hN
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hNA
-    rw [← ez] at hpN
-    rcases (incident_iff (norm_label hd hr) (norm_label hd hs) (norm_label hd ht)
-      (fun e ↦ hLM (congrArg planeLine e)) hpL hpM).mp hpN with e | e | e <;> simp [e]
-  exact (not_lt_of_ge ((Finset.card_le_card sub).trans Finset.card_le_three)) h
+  rw [multiplicity_eq hd hr hs (ne_of_apply_ne _ hLM) hpL hpM] at h
+  exact h.not_ge Finset.card_le_three
 
 private lemma ordinary_pair {d : ℕ} (hd : 0 < d) {r s : ℂ} (hr : r ∈ labels d)
     (hs : s ∈ labels d) (hrs : r ≠ s) {p : Plane} (hp₁ : p ∈ planeLine r)
     (hp₂ : p ∈ planeLine s) (hc : lineMultiplicity (arrangement d) p = 2) :
     nextLabel r = s ∨ nextLabel s = r := by
-  classical
-  let t := (r * s)⁻¹
-  have ht : t ∈ labels d := third_mem hd hr hs
   have hpr := norm_one_ne (norm_label hd hr)
   have hps := norm_one_ne (norm_label hd hs)
-  have htL : p ∈ planeLine t := by
-    rw [← planeEquiv.apply_symm_apply p] at hp₁ hp₂ ⊢
-    exact (incident_iff (norm_label hd hr) (norm_label hd hs) (norm_label hd ht) hrs hp₁ hp₂).mpr
-      (Or.inr (Or.inr rfl))
-  have he : t = r ∨ t = s := by
+  have he : r = (r * s)⁻¹ ∨ s = (r * s)⁻¹ := by
     by_contra! hn
-    let F := (arrangement d).filter (fun L ↦ p ∈ L)
-    have memF {a : ℂ} (ha : a ∈ labels d) (hpa : p ∈ planeLine a) : planeLine a ∈ F :=
-      Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem planeLine ha, hpa⟩
-    have hlt : 2 < F.card := Finset.two_lt_card.mpr
-      ⟨_, memF hr hp₁, _, memF hs hp₂, _, memF ht htL,
-       fun e ↦ hrs (label_inj hd hr hs e), fun e ↦ hn.1 (label_inj hd ht hr e.symm),
-       fun e ↦ hn.2 (label_inj hd ht hs e.symm)⟩
-    exact (not_lt_of_ge hc.le) hlt
-  change (r * s)⁻¹ = r ∨ (r * s)⁻¹ = s at he
-  rcases he with e | e
-  · left; unfold nextLabel; field_simp [hpr, hps] at e ⊢; linear_combination e
-  · right; unfold nextLabel; field_simp [hpr, hps] at e ⊢; linear_combination e
+    rw [multiplicity_eq hd hr hs hrs hp₁ hp₂, Finset.card_eq_three.mpr
+      ⟨r, s, _, hrs, hn.1, hn.2, rfl⟩] at hc
+    omega
+  unfold nextLabel
+  refine he.imp (fun e ↦ ?_) (fun e ↦ ?_) <;> field_simp at e ⊢ <;> linear_combination -e
 
 private theorem no_gallai {d : ℕ} (hd : 0 < d) : ¬ HasGallaiTriangle (arrangement d) := by
   classical
@@ -306,13 +283,11 @@ private theorem no_gallai {d : ℕ} (hd : 0 < d) : ¬ HasGallaiTriangle (arrange
     exact hxy ((no_cycle hd hx h3).symm.trans e)
   rcases ab with ab | ba <;> rcases bc with bc | cb <;> rcases ca with ca | ac
   · exact cycle a b c ha hab ab bc ca
-  · exact hbc (ab.symm.trans ac)
-  · exact hab (ca.symm.trans cb)
-  · exact hbc (ab.symm.trans ac)
-  · exact hac (ba.symm.trans bc)
-  · exact hac (ba.symm.trans bc)
-  · exact hab (ca.symm.trans cb)
-  · exact cycle a c b ha hac ac cb ba
+  all_goals first
+    | exact hbc (ab.symm.trans ac)
+    | exact hab (ca.symm.trans cb)
+    | exact hac (ba.symm.trans bc)
+    | exact cycle a c b ha hac ac cb ba
 
 /--
 For every natural number `d ≥ 4`, there are exactly `d` pairwise nonparallel lines in the real
@@ -329,14 +304,9 @@ theorem lineArrangementHasGallaiTriangle_refuted : ¬ lineArrangementHasGallaiTr
   apply no_gallai hd₀
   apply hall (arrangement d)
   · rw [arrangement, (Finset.card_image_iff.mpr (label_inj hd₀)), card_labels hd₀]
-  · intro L hL
-    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hL
-    exact line_rank (norm_label hd₀ hr)
-  · intro L hL M hM hne hp
-    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hL
-    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hM
-    exact hne (congrArg planeLine (parameter_eq_of_parallel (norm_label hd₀ hr)
-      (norm_label hd₀ hs) hp))
+  · exact Finset.forall_mem_image.mpr fun r hr ↦ line_rank (norm_label hd₀ hr)
+  · refine Finset.forall_mem_image.mpr fun r hr ↦ Finset.forall_mem_image.mpr fun s _ hne hp ↦ ?_
+    exact hne (congrArg planeLine (parameter_eq_of_parallel (norm_label hd₀ hr) hp))
   · exact multiplicity_bound hd₀
 
 end MathlibExt.Geometry.GallaiTriangleLineArrangementErdosProblem209Wanted
