@@ -15,7 +15,6 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic.Linarith
 
 /-! # The sphere with its poles identified -/
@@ -183,72 +182,48 @@ public theorem height_polePath (a : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) (
     height (polePath a t) = (t.val : UnitAddCircle) := by
   obtain ⟨u,rfl⟩ := circleCoord.surjective a; exact height_cylinder u t
 
-private def toTime (x : ℝ) : I := projIcc 0 1 zero_le_one ((x + 1) / 2)
-private lemma time_cont : Continuous toTime := by unfold toTime; fun_prop
-private lemma time_val (x : ℝ) (hx : |x| ≤ 1) : (toTime x).val = (x + 1) / 2 := by
-  have h := abs_le.mp hx
-  exact congrArg Subtype.val (projIcc_of_mem zero_le_one
-    (by constructor <;> linarith : (x+1)/2 ∈ Icc (0 : ℝ) 1))
-private def box : closedBall (0 : Fin 2 → ℝ) 1 ≃ₜ I × I where
-  toFun z := (toTime (z.val 0), toTime (z.val 1))
-  invFun w := ⟨![2*w.1.val-1,2*w.2.val-1], by
-    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]; intro i
-    fin_cases i <;> apply abs_le.mpr <;> dsimp <;> constructor <;>
-      linarith [w.1.2.1,w.1.2.2,w.2.2.1,w.2.2.2]⟩
-  left_inv z := by
-    have h := (pi_norm_le_iff_of_nonneg zero_le_one).mp (mem_closedBall_zero_iff.mp z.2)
-    apply Subtype.ext; funext i; fin_cases i
-    · change 2 * (toTime _).val - 1 = z.val 0; rw [time_val _ (h 0)]; ring
-    · change 2 * (toTime _).val - 1 = z.val 1; rw [time_val _ (h 1)]; ring
-  right_inv w := by
-    have ht (t : I) : toTime (2*t.val-1) = t := by
-      apply Subtype.ext
-      rw [time_val _ (abs_le.mpr ⟨by linarith [t.2.1],by linarith [t.2.2]⟩)]; ring
-    exact Prod.ext (ht _) (ht _)
-  continuous_toFun := (time_cont.comp ((continuous_apply 0).comp continuous_subtype_val)).prodMk
-    (time_cont.comp ((continuous_apply 1).comp continuous_subtype_val))
-  continuous_invFun := by
-    apply Continuous.subtype_mk; apply continuous_pi; intro i; fin_cases i <;> dsimp <;> fun_prop
+/-- The closed unit ball of `Fin d → ℝ` in the sup norm is a cube: `z ↦ (z + 1) / 2`, taken
+coordinatewise, is a homeomorphism onto `Fin d → I`, for every `d`. -/
+private def cube (d : ℕ) : closedBall (0 : Fin d → ℝ) 1 ≃ₜ (Fin d → I) where
+  toFun z i := ⟨(z.val i + 1) / 2, by
+    have h := abs_le.mp ((norm_le_pi_norm z.val i).trans (mem_closedBall_zero_iff.mp z.2))
+    constructor <;> linarith⟩
+  invFun w := ⟨fun i ↦ 2 * (w i).val - 1, by
+    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
+    exact fun i ↦ abs_le.mpr ⟨by linarith [(w i).2.1], by linarith [(w i).2.2]⟩⟩
+  left_inv z := by ext i; dsimp; ring
+  right_inv w := by ext i; dsimp; ring
+  continuous_toFun := continuous_pi fun i ↦
+    ((((continuous_apply i).comp continuous_subtype_val).add_const 1).div_const 2).subtype_mk _
+  continuous_invFun := by fun_prop
 
-private lemma edgeTime (x : ℝ) (hx : |x| ≤ 1) : boundaryTime (toTime x) ↔ |x| = 1 := by
-  have val := time_val x hx
-  constructor
-  · rintro (e | e) <;> apply_fun Subtype.val at e
-    · apply (abs_eq zero_le_one).mpr; right; change (toTime x).val = 0 at e; linarith
-    · apply (abs_eq zero_le_one).mpr; left; change (toTime x).val = 1 at e; linarith
-  · intro h; rcases (abs_eq zero_le_one).mp h with h | h
-    · right; apply Subtype.ext; change (toTime x).val = 1; linarith
-    · left; apply Subtype.ext; change (toTime x).val = 0; linarith
-private lemma norm_two (z : Fin 2 → ℝ) : ‖z‖ = max |z 0| |z 1| := by
-  apply le_antisymm
-  · apply (pi_norm_le_iff_of_nonneg ((abs_nonneg _).trans (le_max_left ..))).mpr
-    intro i; fin_cases i; exacts [le_max_left .., le_max_right ..]
-  · exact max_le (norm_le_pi_norm z 0) (norm_le_pi_norm z 1)
+/-- For every `d`, a point of the closed unit ball of `Fin d → ℝ` has norm one exactly when some
+coordinate of its image under `cube d` is `0` or `1`. -/
+private lemma cube_boundary {d : ℕ} (z : closedBall (0 : Fin d → ℝ) 1) :
+    ‖z.val‖ = 1 ↔ ∃ i, boundaryTime (cube d z i) := by
+  have hz := mem_closedBall_zero_iff.mp z.2
+  rw [← hz.not_lt_iff_eq, pi_norm_lt_iff zero_lt_one, not_forall]
+  refine exists_congr fun i ↦ ?_
+  have h := abs_le.mp ((norm_le_pi_norm z.val i).trans hz)
+  have e : (cube d z i).val = (z.val i + 1) / 2 := rfl
+  rw [Real.norm_eq_abs, abs_lt, boundaryTime, Subtype.ext_iff, Subtype.ext_iff, e,
+    Icc.coe_zero, Icc.coe_one]
+  grind
+
+private def box : closedBall (0 : Fin 2 → ℝ) 1 ≃ₜ I × I := (cube 2).trans Homeomorph.finTwoArrow
 private lemma onFrame (z : closedBall (0 : Fin 2 → ℝ) 1) :
-    ‖z.val‖ = 1 ↔ boundaryTime (box z).1 ∨ boundaryTime (box z).2 := by
-  have h := (pi_norm_le_iff_of_nonneg zero_le_one).mp (mem_closedBall_zero_iff.mp z.2)
-  change _ ↔ boundaryTime (toTime _) ∨ boundaryTime (toTime _)
-  rw [norm_two, edgeTime _ (h 0), edgeTime _ (h 1)]
-  constructor
-  · intro eq; rcases le_total |z.val 0| |z.val 1| with a | a
-    · right; exact (max_eq_right a).symm.trans eq
-    · left; exact (max_eq_left a).symm.trans eq
-  · rintro (e|e); exacts [le_antisymm (max_le (h 0) (h 1)) (e.ge.trans (le_max_left ..)),
-      le_antisymm (max_le (h 0) (h 1)) (e.ge.trans (le_max_right ..))]
+    ‖z.val‖ = 1 ↔ boundaryTime (box z).1 ∨ boundaryTime (box z).2 :=
+  (cube_boundary z).trans Fin.exists_fin_two
 
 public def square : C(closedBall (0 : Fin 2 → ℝ) 1, Quotient poles) :=
   cylinder.comp ((turn.prodMap (ContinuousMap.id I)).comp (box : C(_, _)))
 public theorem square_coordinates (s t : I) : ∃ z : closedBall (0 : Fin 2 → ℝ) 1,
     z.val = ![2 * s.val - 1, 2 * t.val - 1] ∧ square z = cylinder ((s.val : UnitAddCircle), t) := by
-  refine ⟨box.symm (s,t),rfl,?_⟩
+  refine ⟨box.symm (s,t), by ext i; fin_cases i <;> rfl, ?_⟩
   change cylinder (turn (box (box.symm (s,t))).1, (box (box.symm (s,t))).2) = cylinder (turn s,t)
   rw [box.apply_symm_apply]
-private lemma square_onto : Surjective square := by
-  intro z; obtain ⟨⟨a,t⟩,rfl⟩ := cyl_quot.surjective z
-  obtain ⟨s,rfl⟩ := turn_onto a
-  use box.symm (s,t)
-  change cylinder (turn (box (box.symm (s,t))).1, (box (box.symm (s,t))).2) = cylinder (turn s,t)
-  rw [box.apply_symm_apply]
+private lemma square_onto : Surjective square :=
+  cyl_quot.surjective.comp ((turn_onto.prodMap surjective_id).comp box.surjective)
 /-- **A single closed square presents the sphere with its poles identified.**
 The horizontal coordinate runs once around the longitude circle; the vertical coordinate
 runs from south to north. Both horizontal sides go to the identified point, and the two
@@ -300,68 +275,45 @@ private def interiorChart {d : ℕ} {Y : Type} [TopologicalSpace Y]
       right_inv := fun _ ↦ rfl
       continuous_toFun := by fun_prop
       continuous_invFun := by fun_prop }
-  let Q := Sᶜ.restrictPreimage q
-  have hQ : IsQuotientMap Q := hq.restrictPreimage_isOpen hs.isOpen_compl
-  let e := Equiv.ofBijective Q ⟨(fun x y h ↦ Subtype.ext (uniq _ _ ((below _).mp x.2)
-    (congrArg Subtype.val h))),hQ.surjective⟩
-  exact inc.trans { toEquiv := e, continuous_toFun := hQ.continuous,
-                    continuous_invFun := hQ.continuous_iff.mpr (by
-                      convert continuous_id using 1; funext x; exact e.symm_apply_apply x) }
+  exact inc.trans ((isHomeomorph_iff_isQuotientMap_injective.mpr
+    ⟨hq.restrictPreimage_isOpen hs.isOpen_compl, fun x _ h ↦
+      Subtype.ext (uniq _ _ ((below _).mp x.2) (congrArg Subtype.val h))⟩).homeomorph _)
 
 private def clamp {d : ℕ} (v : Fin d → ℝ) : closedBall (0 : Fin d → ℝ) 1 :=
   ⟨fun i ↦ max (-1) (min 1 (v i)), by
     rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]; intro i
     exact abs_le.mpr ⟨le_max_left ..,max_le (by norm_num) (min_le_left ..)⟩⟩
 private lemma clamp_cont (d : ℕ) : Continuous (clamp (d := d)) := by unfold clamp; fun_prop
-private lemma clamp_fix {d : ℕ} (z : closedBall (0 : Fin d → ℝ) 1) : clamp z.val = z := by
-  apply Subtype.ext; funext i; have h := abs_le.mp ((pi_norm_le_iff_of_nonneg zero_le_one).mp
-    (mem_closedBall_zero_iff.mp z.2) i)
+/-- `clamp` fixes every point `v` of the closed unit ball of `Fin d → ℝ`. -/
+private lemma clamp_fix {d : ℕ} {v : Fin d → ℝ} (hv : v ∈ closedBall (0 : Fin d → ℝ) 1) :
+    clamp v = ⟨v,hv⟩ := by
+  ext i
+  have h := abs_le.mp ((norm_le_pi_norm v i).trans (mem_closedBall_zero_iff.mp hv))
   exact (congrArg (max (-1)) (min_eq_right h.2)).trans (max_eq_right h.1)
 
 private def cellChart {d : ℕ} {Y : Type} [TopologicalSpace Y]
     (q : C(closedBall (0 : Fin d → ℝ) 1, Y)) (S : Set Y) (e : ball (0 : Fin d → ℝ) 1 ≃ₜ S)
     (he : ∀ z : ball (0 : Fin d → ℝ) 1, q (clamp z.val) = (e z).val) :
-    PartialEquiv (Fin d → ℝ) Y := by
-  classical
-  exact { toFun := fun z ↦ q (clamp z)
-          invFun := fun y ↦ if hy : y ∈ S then (e.symm ⟨y,hy⟩).val else 0
-          source := ball 0 1
-          target := S
-          map_source' := fun z hz ↦ (he ⟨z,hz⟩).symm ▸ (e ⟨z,hz⟩).2
-          map_target' := fun y hy ↦ by simp only [dite_eq_left hy]; exact (e.symm _).2
-          left_inv' := fun z hz ↦ by
-            rw [he ⟨z,hz⟩, dite_eq_left (e ⟨z,hz⟩).2]
-            exact congrArg Subtype.val (e.symm_apply_apply ⟨z,hz⟩)
-          right_inv' := fun y hy ↦ by rw [dite_eq_left hy, he, e.apply_symm_apply] }
+    PartialEquiv (Fin d → ℝ) Y :=
+  Set.BijOn.toPartialEquiv (fun z ↦ q (clamp z)) (ball 0 1) S
+    ⟨fun z hz ↦ mem_of_eq_of_mem (he ⟨z,hz⟩) (e ⟨z,hz⟩).2,
+      fun z hz w hw h ↦ congrArg Subtype.val (e.injective
+        (Subtype.ext ((he ⟨z,hz⟩).symm.trans (h.trans (he ⟨w,hw⟩))))),
+      fun y hy ↦ ⟨e.symm ⟨y,hy⟩, (e.symm _).2,
+        (he _).trans (congrArg Subtype.val (e.apply_symm_apply _))⟩⟩
 
 private lemma cellChart_inv {d : ℕ} {Y : Type} [TopologicalSpace Y]
     (q : C(closedBall (0 : Fin d → ℝ) 1, Y)) (S : Set Y) (e : ball (0 : Fin d → ℝ) 1 ≃ₜ S) (he) :
     ContinuousOn (cellChart q S e he).symm S := by
   rw [continuousOn_iff_continuous_domRestrict]
-  exact (continuous_subtype_val.comp e.symm.continuous).congr (fun y ↦ by simp [cellChart,y.2])
+  refine (continuous_subtype_val.comp e.symm.continuous).congr fun y ↦ ?_
+  have h : cellChart q S e he (e.symm y) = y := (he _).trans (congrArg _ (e.apply_symm_apply y))
+  exact ((cellChart q S e he).left_inv (e.symm y).2).symm.trans (congrArg _ h)
 
-private def lineBox : closedBall (0 : Fin 1 → ℝ) 1 ≃ₜ I where
-  toFun z := toTime (z.val 0)
-  invFun t := ⟨fun _ ↦ 2*t.val-1, by rw [mem_closedBall_zero_iff, pi_norm_const];
-                                      exact abs_le.mpr ⟨by linarith [t.2.1],by linarith [t.2.2]⟩⟩
-  left_inv z := by
-    apply Subtype.ext; funext i; have ei : i = 0 := Subsingleton.elim ..; subst i
-    change 2 * (toTime _).val - 1 = z.val 0
-    rw [time_val _ ((pi_norm_le_iff_of_nonneg zero_le_one).mp (mem_closedBall_zero_iff.mp z.2) 0)]
-    ring
-  right_inv t := by
-    apply Subtype.ext; change (toTime _).val = t.val
-    rw [time_val _ (abs_le.mpr ⟨by linarith [t.2.1],by linarith [t.2.2]⟩)]; ring
-  continuous_toFun := time_cont.comp ((continuous_apply 0).comp continuous_subtype_val)
-  continuous_invFun := by apply Continuous.subtype_mk; fun_prop
+private def lineBox : closedBall (0 : Fin 1 → ℝ) 1 ≃ₜ I := (cube 1).trans (.funUnique (Fin 1) I)
 private def loopDisk := turn.comp (ContinuousMap.ofClass lineBox)
-private lemma line_norm (z : Fin 1 → ℝ) : ‖z‖ = |z 0| := by
-  have h : z = fun _ ↦ z 0 := funext fun i ↦ congrArg z (Subsingleton.elim i 0)
-  exact (congrArg norm h).trans (pi_norm_const _)
-private lemma loop_front (z) : loopDisk z ∈ ({0} : Set UnitAddCircle) ↔ ‖z.val‖ = 1 := by
-  change turn (toTime (z.val 0)) = 0 ↔ _
-  rw [turn_zero_iff, edgeTime _ ((pi_norm_le_iff_of_nonneg zero_le_one).mp
-    (mem_closedBall_zero_iff.mp z.2) 0), line_norm]
+private lemma loop_front (z) : loopDisk z ∈ ({0} : Set UnitAddCircle) ↔ ‖z.val‖ = 1 :=
+  (turn_zero_iff _).trans ((cube_boundary z).trans Fin.exists_fin_one).symm
 private def openLine := interiorChart loopDisk (turn_quot.comp lineBox.isQuotientMap) {0}
   isClosed_singleton loop_front (by
     intro z w hz h; rcases (turn_eq ..).mp h with e | hb; · exact lineBox.injective e
@@ -378,12 +330,10 @@ private def openMeridian : ball (0 : Fin 1 → ℝ) 1 ≃ₜ lineTarget :=
 public theorem open_face : Nonempty (ball (0 : Fin 2 → ℝ) 1 ≃ₜ ↥((range meridian)ᶜ)) :=
   ⟨chartTwo⟩
 
-private def faceChart := cellChart square (range meridian)ᶜ chartTwo (fun z ↦ by
-  rw [show clamp z.val = ⟨z.val,ball_subset_closedBall z.2⟩ from
-    clamp_fix ⟨z.val,ball_subset_closedBall z.2⟩]; rfl)
-private def lineChart := cellChart (meridian.comp loopDisk) lineTarget openMeridian (fun z ↦ by
-  rw [show clamp z.val = ⟨z.val,ball_subset_closedBall z.2⟩ from
-    clamp_fix ⟨z.val,ball_subset_closedBall z.2⟩]; rfl)
+private def faceChart := cellChart square (range meridian)ᶜ chartTwo
+  fun z ↦ congrArg square (clamp_fix (ball_subset_closedBall z.2))
+private def lineChart := cellChart (meridian.comp loopDisk) lineTarget openMeridian
+  fun z ↦ congrArg (meridian.comp loopDisk) (clamp_fix (ball_subset_closedBall z.2))
 
 
 private def pointChart : PartialEquiv (Fin 0 → ℝ) (Quotient poles) where
@@ -407,14 +357,14 @@ private def charts : (n : ℕ) → Cells n → PartialEquiv (Fin n → ℝ) (Quo
 
 private lemma closeTwo : faceChart '' closedBall 0 1 = univ := by
   ext y; simp only [mem_univ, iff_true]; obtain ⟨z,rfl⟩ := square_onto y
-  exact ⟨z.val,z.2,congrArg square (clamp_fix z)⟩
+  exact ⟨z.val,z.2,congrArg square (clamp_fix z.2)⟩
 private lemma closeOne : lineChart '' closedBall 0 1 = range meridian := by
   ext y; constructor
   · rintro ⟨z,_,rfl⟩; exact mem_range_self _
   · rintro ⟨a,rfl⟩; obtain ⟨t,rfl⟩ := turn_onto a; let z := lineBox.symm t
     refine ⟨z.val,z.2,?_⟩
     change meridian (turn (lineBox (clamp z.val))) = meridian (turn t)
-    rw [clamp_fix, lineBox.apply_symm_apply]
+    rw [clamp_fix z.2, lineBox.apply_symm_apply]
 private lemma closeZero : pointChart '' closedBall 0 1 = {vertex} := by
   ext y; constructor
   · rintro ⟨_,_,rfl⟩; rfl
@@ -445,16 +395,14 @@ private lemma attaches : ∀ n (j : Cells n), MapsTo (charts n j) (sphere 0 1)
     refine mem_iUnion.mpr ⟨0,mem_iUnion.mpr ⟨by decide,mem_iUnion.mpr ⟨(),?_⟩⟩⟩
     change lineChart z ∈ pointChart '' _; rw [closeZero]
     change meridian (loopDisk (clamp z)) = vertex
-    have e := mem_sphere_zero_iff_norm.mp hz
-    have h : ‖(clamp z).val‖ = 1 := by rw [show clamp z = ⟨z,mem_closedBall_zero_iff.mpr e.le⟩
-      from clamp_fix ⟨z,mem_closedBall_zero_iff.mpr e.le⟩]; exact e
+    have h : ‖(clamp z).val‖ = 1 := by
+      rw [clamp_fix (sphere_subset_closedBall hz)]; exact mem_sphere_zero_iff_norm.mp hz
     rw [show loopDisk (clamp z) = 0 from (loop_front _).mpr h, meridian_zero]
   | 2, _, z, hz => by
     refine mem_iUnion.mpr ⟨1,mem_iUnion.mpr ⟨by decide,mem_iUnion.mpr ⟨(),?_⟩⟩⟩
     change faceChart z ∈ lineChart '' _; rw [closeOne]; change square (clamp z) ∈ range meridian
-    rw [square_boundary]; have e := mem_sphere_zero_iff_norm.mp hz
-    rw [show clamp z = ⟨z,mem_closedBall_zero_iff.mpr e.le⟩ from
-      clamp_fix ⟨z,mem_closedBall_zero_iff.mpr e.le⟩]; exact e
+    rw [square_boundary, clamp_fix (sphere_subset_closedBall hz)]
+    exact mem_sphere_zero_iff_norm.mp hz
   | _ + 3, a, _, _ => nomatch a
 
 @[instance_reducible] private def cw : CWComplex (univ : Set (Quotient poles)) :=
@@ -467,12 +415,8 @@ private lemma attaches : ∀ n (j : Cells n), MapsTo (charts n j) (sphere 0 1)
         · exact nomatch a)
     (by rintro (_|_|_|n) a
         · exact continuous_const.continuousOn
-        · apply cellChart_inv (meridian.comp loopDisk) lineTarget openMeridian
-          intro z; rw [show clamp z.val = ⟨z.val,ball_subset_closedBall z.2⟩ from
-            clamp_fix ⟨z.val,ball_subset_closedBall z.2⟩]; rfl
-        · apply cellChart_inv square _ chartTwo
-          intro z; rw [show clamp z.val = ⟨z.val,ball_subset_closedBall z.2⟩ from
-            clamp_fix ⟨z.val,ball_subset_closedBall z.2⟩]; rfl
+        · exact (cellChart_inv _ _ _ _ : ContinuousOn lineChart.symm lineTarget)
+        · exact (cellChart_inv _ _ _ _ : ContinuousOn faceChart.symm (range meridian)ᶜ)
         · exact nomatch a)
     (by rintro ⟨i,a⟩ _ ⟨j,b⟩ _ ne; apply disjoint_left.mpr
         rintro _ ⟨z,hz,rfl⟩ ⟨w,hw,eq⟩; have ij := (cell_index i a z hz).symm.trans
@@ -504,7 +448,8 @@ public theorem cell_structure : ∃ K : CWComplex (univ : Set (Quotient poles)),
       Topology.CWComplex.map (C := (univ : Set (Quotient poles))) 2 j z.val = square z := by
   refine ⟨cw, ⟨inferInstanceAs (Unique Unit)⟩, ⟨inferInstanceAs (Unique Unit)⟩,
     ⟨inferInstanceAs (Unique Unit)⟩, fun _ ↦ inferInstanceAs (IsEmpty Empty),
-    fun _ ↦ closeZero, fun _ ↦ closeOne, fun _ ↦ closeTwo, fun _ z ↦ congrArg square (clamp_fix z)⟩
+    fun _ ↦ closeZero, fun _ ↦ closeOne, fun _ ↦ closeTwo,
+    fun _ z ↦ congrArg square (clamp_fix z.2)⟩
 
 end IdentifiedPoles
 end
