@@ -1228,10 +1228,6 @@ private theorem polyAllE : IsPolyTime allE := by
 private theorem rep_eq_single (k : ℕ) : (List.replicate k false = [false]) ↔ k = 1 := by
   rcases k with _ | _ | k <;> simp [List.replicate_succ]
 
-private theorem dropLen_rep (a b : ℕ) : dropLen (List.replicate a false) (List.replicate b false) =
-    List.replicate (b - a) false := by
-  simp [dropLen, List.drop_replicate]
-
 private theorem gent_fields {es : List (ℕ × ℕ)} {t : ℕ} (ht : t < es.length) :
     decodeNat (firstFrame (frameAt (encodeNat t) (bitEncode es))) = es[t].1 ∧
       decodeNat (afterFrame (frameAt (encodeNat t) (bitEncode es))) = es[t].2 := by

@@ -103,14 +103,6 @@ variable {k : X → X → ℝ} {x : ℕ → X} {t : ℕ}
 private def col (k : X → X → ℝ) (x : ℕ → X) (t : ℕ) : Matrix (Fin t) (Fin 1) ℝ :=
   fun j _ => k (x j) (x t)
 
--- The points `x 0, …, x t`, reindexed by `Fin t ⊕ Fin 1`, are the old points and the new one.
-private lemma points_succ_comp (x : ℕ → X) (t : ℕ) :
-    points x (t + 1) ∘ finSumFinEquiv = Sum.elim (points x t) fun _ : Fin 1 => x t := by
-  funext z
-  rcases z with j | j
-  · simp [points]
-  · simp [points, Fin.natAdd, Fin.fin_one_eq_zero j]
-
 -- A positive semidefinite kernel matrix is symmetric on the points.
 private lemma symm_of_posSemidef (hK : (kernelMatrix k (points x (t + 1))
     (points x (t + 1))).PosSemidef) {a b : ℕ} (ha : a ≤ t) (hb : b ≤ t) :

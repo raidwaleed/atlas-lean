@@ -210,14 +210,6 @@ private theorem mem_source_of_coheight_eq_one {γ : X.PartialIso Y} (hγ : IsPse
   rw [hx] at h2
   exact absurd h2 (by norm_num)
 
-/- A point of coheight one lies in the target of a pseudo-isomorphism. -/
-private theorem mem_target_of_coheight_eq_one {γ : X.PartialIso Y} (hγ : IsPseudoIso γ) {y : Y}
-    (hy : Order.coheight y = 1) : y ∈ γ.target := by
-  by_contra h
-  have h2 := hγ.codim_target y h
-  rw [hy] at h2
-  exact absurd h2 (by norm_num)
-
 /- Equal points give the specialization map between their stalks. -/
 private theorem eqToHom_stalk {T : Scheme.{0}} {x y : T} (h : x = y) (hs : y ⤳ x) :
     eqToHom (congrArg T.presheaf.stalk h) = T.presheaf.stalkSpecializes hs := by

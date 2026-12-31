@@ -136,10 +136,6 @@ private theorem mass_ofWeights {Z : Type*} [Fintype Z] (w : Z → ℝ) (h0 : ∀
 private noncomputable def ent {Z : Type*} [Fintype Z] (r : PMF Z) : ℝ :=
   ∑ z, Real.negMulLog (mass r z)
 
--- The entropy is nonnegative.
-private theorem ent_nonneg {Z : Type*} [Fintype Z] (r : PMF Z) : 0 ≤ ent r :=
-  sum_nonneg fun z _ => Real.negMulLog_nonneg (mass_nonneg r z) (mass_le_one r z)
-
 -- The entropy is minus the cross term of a law with itself.
 private theorem ent_eq_neg_cross {Z : Type*} [Fintype Z] (r : PMF Z) : ent r = -cross r r := by
   simp only [ent, cross, avg, expectation, Real.negMulLog, neg_mul, sum_neg_distrib]
