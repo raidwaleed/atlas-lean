@@ -17,3 +17,6 @@ Mathematics Subject Classification (MSC2020): 11B30.
 - [Polynomial inequalities in subset densities](polynomial-inequalities-in-subset-densities/README.md)
 - [Relatively Dense Nat Density](eventually-le-card-filter-mem-icc-div-of.md)
 - [Bounded Coin Representation](exists-sum-mul-eq-prod-succ-le.md)
+- [Arithmetic combinatorics and uniformity norms: core results](arithmetic-combinatorics-core-results.md)
+- [Chang's theorem on the large Fourier spectrum of a subset of a finite abelian group](chang-theorem-on-the-large-spectrum.md)
+- [Croot–Sisask lemma on almost periods of convolutions in a finite abelian group](croot-sisask-almost-periods.md)
