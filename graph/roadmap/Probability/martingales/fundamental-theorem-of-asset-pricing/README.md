@@ -13,6 +13,8 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
   This version needs no decidability assumptions on the index sets; the main statement is derived from it.
 - [Measurable random subsequences of random vectors with a finite lower limit](random-subsequences-of-bounded-random-vectors.md)
 - [Closedness of conditional one-period gains under no arbitrage](closedness-of-conditional-gains-under-no-arbitrage.md)
+- [A bounded separator detected by one event](a-bounded-separator-detected-by-one-event.md)
+- [Bounded sums of nonnegative separators](bounded-sums-of-nonnegative-separators.md)
 - [Yan's separation theorem in $L^1$](yan-separation-in-l1.md)
 - [Conditional one-period fundamental theorem of asset pricing](conditional-one-period-ftap.md)
 - [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-under-nflvr.md)
