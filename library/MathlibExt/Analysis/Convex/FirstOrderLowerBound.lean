@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -78,24 +79,16 @@ private lemma inner_coordVec_coordVec (m i j : ℕ) :
 private lemma hasGradientAt_worstFunction (m : ℕ) (L : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     HasGradientAt (worstFunction n m L) (worstGrad n m L x) x := by
   rw [hasGradientAt_iff_hasFDerivAt]
-  set a : ℕ → EuclideanSpace ℝ (Fin n) := fun i => coordVec n m i - coordVec n m (i + 1)
   have hlin : ∀ b : EuclideanSpace ℝ (Fin n), HasFDerivAt (fun y => inner ℝ b y) (innerSL ℝ b) x :=
     fun b => (innerSL ℝ b).hasFDerivAt
-  have hsq : ∀ i, HasFDerivAt (fun y => inner ℝ (a i) y ^ 2)
-      ((2 * inner ℝ (a i) x) • innerSL ℝ (a i)) x := by
-    intro i
-    have := (hlin (a i)).pow 2
-    convert this using 1
-    simp
-  have hsum := HasFDerivAt.fun_sum (u := Finset.range (m + 1)) (fun i _ => hsq i)
+  have hsum := HasFDerivAt.fun_sum (u := Finset.range (m + 1)) fun i _ =>
+    (hlin (coordVec n m i - coordVec n m (i + 1))).pow 2
   have hf := ((hsum.const_mul (1 / 2 : ℝ)).sub (hlin (coordVec n m 1))).const_mul (L / 4)
   refine hf.congr_fderiv ?_
   ext w
-  simp only [one_div, inner_sub_left, map_sub, smul_apply, sub_apply, sum_apply,
-    coe_innerSL_apply, smul_eq_mul, Finset.mul_sum, worstGrad, map_smul, map_sum,
-    InnerProductSpace.toDual_apply_apply, mul_eq_mul_left_iff, sub_left_inj, div_eq_zero_iff,
-    OfNat.ofNat_ne_zero, or_false, a]
-  left
+  simp only [worstGrad, map_smul, map_sub, map_sum, smul_apply, sub_apply, sum_apply, smul_eq_mul,
+    coe_innerSL_apply, InnerProductSpace.toDual_apply_apply, inner_sub_left, Finset.mul_sum]
+  congr 2
   exact Finset.sum_congr rfl fun i _ => by ring
 
 private lemma gradient_worstFunction (m : ℕ) (L : ℝ) :
@@ -105,29 +98,20 @@ private lemma gradient_worstFunction (m : ℕ) (L : ℝ) :
 private lemma contDiff_worstFunction (m : ℕ) (L : ℝ) : ContDiff ℝ ∞ (worstFunction n m L) := by
   have hinner : ∀ b : EuclideanSpace ℝ (Fin n), ContDiff ℝ ∞ (fun x => inner ℝ b x) :=
     fun b => (innerSL ℝ b).contDiff
-  unfold worstFunction
   exact contDiff_const.mul ((contDiff_const.mul
     (ContDiff.sum fun i _ => (hinner _).pow 2)).sub (hinner _))
 
 private lemma convexOn_worstFunction (m : ℕ) {L : ℝ} (hL : 0 ≤ L) :
     ConvexOn ℝ Set.univ (worstFunction n m L) := by
-  refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
-  simp only [worstFunction, smul_eq_mul, inner_add_right, inner_smul_right]
-  have key : ∀ i ∈ Finset.range (m + 1),
-      (a * inner ℝ (coordVec n m i - coordVec n m (i + 1)) x +
-        b * inner ℝ (coordVec n m i - coordVec n m (i + 1)) y) ^ 2 ≤
-      a * inner ℝ (coordVec n m i - coordVec n m (i + 1)) x ^ 2 +
-        b * inner ℝ (coordVec n m i - coordVec n m (i + 1)) y ^ 2 := by
-    intro i _
-    set u := inner ℝ (coordVec n m i - coordVec n m (i + 1)) x
-    set v := inner ℝ (coordVec n m i - coordVec n m (i + 1)) y
-    have : a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2 = a * b * (u - v) ^ 2 := by
-      rw [show b = 1 - a by linarith]; ring
-    nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (u - v))]
-  have hsum := Finset.sum_le_sum key
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hsum
-  have hL4 : 0 ≤ L / 4 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hsum hL4]
+  have hsum : ConvexOn ℝ Set.univ fun x : EuclideanSpace ℝ (Fin n) =>
+      ∑ i ∈ Finset.range (m + 1), inner ℝ (coordVec n m i - coordVec n m (i + 1)) x ^ 2 := by
+    simp only [← Finset.sum_fn]
+    exact Finset.sum_induction _ (ConvexOn ℝ Set.univ)
+      (fun _ _ => ConvexOn.add) (convexOn_const 0 convex_univ) fun i _ =>
+        (Even.convexOn_pow (𝕜 := ℝ) even_two).comp_linearMap
+          (innerSL ℝ (coordVec n m i - coordVec n m (i + 1))).toLinearMap
+  exact ((hsum.smul (by norm_num : (0 : ℝ) ≤ 1 / 2)).sub
+    ((innerSL ℝ (coordVec n m 1)).toLinearMap.concaveOn convex_univ)).smul (by positivity)
 
 -- Bessel's inequality for the vectors `coordVec`.
 private lemma sum_sq_inner_coordVec_le (m : ℕ) (s : Finset ℕ) (u : EuclideanSpace ℝ (Fin n)) :
@@ -139,18 +123,11 @@ private lemma sum_sq_inner_coordVec_le (m : ℕ) (s : Finset ℕ) (u : Euclidean
   have hww : inner ℝ w w ≤ S := by
     simp only [w, S, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right,
       inner_coordVec_coordVec]
-    apply Finset.sum_le_sum
-    intro i hi
-    rw [Finset.sum_eq_single i]
-    · split_ifs <;> nlinarith [sq_nonneg (inner ℝ (coordVec n m i) u)]
-    · intro j _ hji
-      split_ifs with h
-      · exact absurd h.1 hji
-      · ring
-    · intro hi'; exact absurd hi hi'
-  have h0 : 0 ≤ ‖u - w‖ ^ 2 := sq_nonneg _
-  rw [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_right, inner_sub_right,
-    real_inner_comm w u, hwu] at h0
+    refine Finset.sum_le_sum fun i hi => ?_
+    rw [Finset.sum_eq_single_of_mem i hi fun j _ hji => by simp [hji]]
+    split_ifs <;> simp [sq, mul_self_nonneg]
+  have h0 := real_inner_self_nonneg (x := u - w)
+  rw [inner_sub_left, inner_sub_right, inner_sub_right, real_inner_comm w u, hwu] at h0
   rw [← real_inner_self_eq_norm_sq]
   linarith
 
@@ -163,47 +140,40 @@ private lemma lipschitzWith_worstGrad (m : ℕ) {L : ℝ} (hL : 0 ≤ L) :
     intro u
     have h1 := sum_sq_inner_coordVec_le m (Finset.range (m + 1)) u
     have h2 := sum_sq_inner_coordVec_le m (Finset.range (m + 2)) u
-    rw [Finset.sum_range_succ'] at h2
-    have h3 : 0 ≤ inner ℝ (coordVec n m 0) u ^ 2 := sq_nonneg _
+    rw [Finset.sum_range_succ', coordVec_zero, inner_zero_left, zero_pow two_ne_zero,
+      add_zero] at h2
     have hterm : ∀ i ∈ Finset.range (m + 1), inner ℝ (a i) u ^ 2 ≤
-        2 * inner ℝ (coordVec n m i) u ^ 2 + 2 * inner ℝ (coordVec n m (i + 1)) u ^ 2 := by
+        2 * (inner ℝ (coordVec n m i) u ^ 2 + inner ℝ (coordVec n m (i + 1)) u ^ 2) := by
       intro i _
       simp only [ha, inner_sub_left]
       nlinarith [sq_nonneg (inner ℝ (coordVec n m i) u + inner ℝ (coordVec n m (i + 1)) u)]
-    have := Finset.sum_le_sum hterm
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at this
+    have hsum := Finset.sum_le_sum hterm
+    rw [← Finset.mul_sum, Finset.sum_add_distrib] at hsum
     linarith
+  -- `⟪T w, T w⟫ = ∑ ⟪aᵢ, w⟫ ⟪aᵢ, T w⟫` and the Cauchy–Schwarz inequality.
   have hT : ∀ w, ‖T w‖ ≤ 4 * ‖w‖ := by
     intro w
     have hsq : ‖T w‖ ^ 2 = ∑ i ∈ Finset.range (m + 1), inner ℝ (a i) w * inner ℝ (a i) (T w) := by
       rw [← real_inner_self_eq_norm_sq]
-      change inner ℝ (∑ i ∈ Finset.range (m + 1), inner ℝ (a i) w • a i) (T w) = _
+      nth_rw 1 [hTdef]
       simp only [sum_inner, real_inner_smul_left]
     have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range (m + 1))
       (fun i => inner ℝ (a i) w) (fun i => inner ℝ (a i) (T w))
     rw [← hsq] at hcs
-    have hw := hA w
-    have hTw := hA (T w)
-    have h16 : ‖T w‖ ^ 2 ≤ 16 * ‖w‖ ^ 2 := by
-      rcases (norm_nonneg (T w)).lt_or_eq with hpos | hzero
-      · have hpos2 : 0 < ‖T w‖ ^ 2 := by positivity
-        have : (‖T w‖ ^ 2) ^ 2 ≤ (4 * ‖w‖ ^ 2) * (4 * ‖T w‖ ^ 2) :=
-          hcs.trans (mul_le_mul hw hTw (Finset.sum_nonneg fun i _ => sq_nonneg _) (by positivity))
-        nlinarith
-      · rw [← hzero]; nlinarith [sq_nonneg ‖w‖]
-    have h4 : 0 ≤ 4 * ‖w‖ := by positivity
-    nlinarith [sq_nonneg (‖T w‖ - 4 * ‖w‖), norm_nonneg (T w)]
+    have h16 := hcs.trans (mul_le_mul (hA w) (hA (T w))
+      (Finset.sum_nonneg fun i _ => sq_nonneg _) (by positivity))
+    rcases (norm_nonneg (T w)).eq_or_lt with hzero | hpos
+    · rw [← hzero]; positivity
+    refine le_of_sq_le_sq ?_ (by positivity)
+    apply le_of_mul_le_mul_right _ (pow_pos hpos 2)
+    linarith only [h16]
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
-  rw [dist_eq_norm, dist_eq_norm]
   have hdiff : worstGrad n m L x - worstGrad n m L y = (L / 4) • T (x - y) := by
-    simp only [worstGrad, hTdef, ha, ← smul_sub, inner_sub_right, sub_smul,
-      Finset.sum_sub_distrib]
-    congr 1
-    abel
-  rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity : (0 : ℝ) ≤ L / 4)]
-  have := hT (x - y)
+    simp only [worstGrad, hTdef, ha, ← smul_sub, sub_sub_sub_cancel_right, inner_sub_right,
+      sub_smul, Finset.sum_sub_distrib]
+  rw [dist_eq_norm, dist_eq_norm, hdiff, norm_smul, Real.norm_of_nonneg (by positivity)]
   change L / 4 * ‖T (x - y)‖ ≤ L * ‖x - y‖
-  nlinarith
+  nlinarith [hT (x - y)]
 
 /-- **The worst function is smooth, convex and `L`-smooth.** For `L ≥ 0`, `worstFunction n m L`
 is `C^∞`, convex, and its gradient is `L`-Lipschitz: it lies in the class `F^{∞,1}_L(ℝⁿ)`, since
@@ -240,37 +210,21 @@ lemma worstFunction_ge_of_support {m k : ℕ} (hk : 1 ≤ k) (hkm : k ≤ m) {L 
       ∑ i ∈ Finset.range m, (c (i + 1) - c (i + 2)) ^ 2 :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hkm)
       fun i _ _ => sq_nonneg _
-  have htel : ∑ i ∈ Finset.range k, (c (i + 1) - c (i + 2)) = c 1 := by
-    have := Finset.sum_range_sub' (fun i => c (i + 1)) k
-    rw [this, hc]
-    simp only [hz (k + 1) (by omega), sub_zero]
   have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.range k)
     (f := fun i => c (i + 1) - c (i + 2))
-  simp only [Finset.card_range] at hcs
-  rw [htel] at hcs
-  unfold worstFunction
-  rw [hS]
-  set S' := ∑ i ∈ Finset.range k, (c (i + 1) - c (i + 2)) ^ 2
-  set t := c 1
+  rw [Finset.card_range, Finset.sum_range_sub' (fun i => c (i + 1)) k,
+    show c (k + 1) = 0 from hz _ k.lt_succ_self, sub_zero, zero_add] at hcs
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have hS'0 : 0 ≤ S' := Finset.sum_nonneg fun i _ => sq_nonneg _
-  set Sm := ∑ i ∈ Finset.range m, (c (i + 1) - c (i + 2)) ^ 2
-  have hpos : (0 : ℝ) < 2 * k * (k + 1) := by positivity
-  have key : 0 ≤ 1 / 2 * (Sm + t ^ 2) - t + k / (2 * (k + 1)) := by
-    have e : (1 / 2 * (Sm + t ^ 2) - t + k / (2 * (k + 1))) * (2 * k * (k + 1)) =
-        k * (k + 1) * (Sm + t ^ 2) - 2 * k * (k + 1) * t + k ^ 2 := by
-      field_simp
-    have h1 := mul_le_mul_of_nonneg_left hsub (by positivity : (0 : ℝ) ≤ k * (k + 1))
-    have h2 := mul_le_mul_of_nonneg_left hcs (by positivity : (0 : ℝ) ≤ k + 1)
-    have h3 : 0 ≤ k * (k + 1) * (Sm + t ^ 2) - 2 * k * (k + 1) * t + k ^ 2 := by
-      nlinarith [sq_nonneg (((k : ℝ) + 1) * t - k)]
-    rw [← e] at h3
-    exact (mul_nonneg_iff_of_pos_right hpos).mp h3
-  have e2 : -(L / 8) * (k / (k + 1)) = L / 4 * (-(k / (2 * (k + 1)))) := by
-    field_simp; ring
-  rw [e2]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  linarith
+  have hSm := (div_le_iff₀' hk0).mpr (hcs.trans (mul_le_mul_of_nonneg_left hsub hk0.le))
+  unfold worstFunction
+  rw [hS, show -(L / 8) * (k / (k + 1) : ℝ) = L / 4 * (-(k / (2 * (k + 1)))) by
+    field_simp; ring]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  change _ ≤ _ - c 1
+  have hsq : 0 ≤ 1 / 2 * (c 1 ^ 2 / k + c 1 ^ 2) - c 1 + k / (2 * (k + 1)) := by
+    field_simp
+    linarith only [sq_nonneg (((k : ℝ) + 1) * c 1 - k)]
+  linarith only [hSm, hsq]
 
 /-! ### The minimiser -/
 
@@ -479,67 +433,39 @@ theorem exists_lower_bound_smooth_convex {k : ℕ} (hk : 1 ≤ k) (hkn : 2 * k +
           3 * L * ‖x₀ - xstar‖ ^ 2 / (32 * ((k : ℝ) + 1) ^ 2) ≤ f (x k) - f xstar ∧
             ‖x₀ - xstar‖ ^ 2 / 32 ≤ ‖x k - xstar‖ ^ 2 := by
   set m := 2 * k + 1 with hm
-  set g := worstFunction n m L
-  set f : EuclideanSpace ℝ (Fin n) → ℝ := fun x => g (x - x₀) with hfdef
-  have hgradf : ∀ x, gradient f x = worstGrad n m L (x - x₀) := by
+  have hgradf : ∀ x, gradient (fun x => worstFunction n m L (x - x₀)) x =
+      worstGrad n m L (x - x₀) := by
     intro x
-    have h := (hasGradientAt_worstFunction m L (x - x₀))
-    rw [hasGradientAt_iff_hasFDerivAt] at h
-    have h2 := h.comp x ((hasFDerivAt_id x).sub_const x₀)
-    simp only [ContinuousLinearMap.comp_id] at h2
-    exact (hasGradientAt_iff_hasFDerivAt.mpr h2).gradient
+    have h := (hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_worstFunction m L (x - x₀))).comp x
+      ((hasFDerivAt_id x).sub_const x₀)
+    rw [ContinuousLinearMap.comp_id] at h
+    exact (hasGradientAt_iff_hasFDerivAt.mpr h).gradient
   obtain ⟨hcd, hcv, hlip⟩ := worstFunction_mem_class (n := n) m hL.le
-  refine ⟨f, ?_, ?_, ?_, x₀ + worstMinimizer n m, ?_, ?_, ?_⟩
-  · exact hcd.comp (contDiff_id.sub contDiff_const)
-  · refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
-    have h := hcv.2 (Set.mem_univ (x - x₀)) (Set.mem_univ (y - x₀)) ha hb hab
-    have e : a • (x - x₀) + b • (y - x₀) = a • x + b • y - x₀ := by
-      rw [smul_sub, smul_sub, ← sub_eq_zero]
-      have : x₀ = (a + b) • x₀ := by rw [hab, one_smul]
-      nth_rewrite 3 [this]
-      rw [add_smul]; abel
-    rw [e] at h
-    exact h
-  · rw [show gradient f = fun x => worstGrad n m L (x - x₀) from funext hgradf]
+  refine ⟨fun x => worstFunction n m L (x - x₀), hcd.comp (contDiff_id.sub contDiff_const), ?_, ?_,
+    x₀ + worstMinimizer n m, ?_, ?_, ?_⟩
+  · simpa [sub_eq_neg_add, Function.comp_def] using hcv.translate_right (-x₀)
+  · rw [funext hgradf]
     refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    have := hlip.dist_le_mul (x - x₀) (y - x₀)
-    rwa [dist_sub_right, gradient_worstFunction] at this
-  · -- the first coordinate of the minimiser is `1 - 1 / (m + 1) > 0`
-    intro h
-    have h1 := inner_coordVec_worstMinimizer (n := n) (m := m) hkn 1
-    have c1 : 1 ≤ 1 ∧ 1 ≤ m := by omega
-    rw [add_eq_left.mp h, inner_zero_right] at h1
-    simp only [c1, and_self, ↓reduceIte, Nat.cast_one] at h1
-    have : (1 : ℝ) / ((m : ℝ) + 1) < 1 := by
-      rw [div_lt_one (by positivity)]
-      simp only [lt_add_iff_pos_left, Nat.cast_pos]
-      omega
-    linarith
+    simpa [gradient_worstFunction] using hlip.dist_le_mul (x - x₀) (y - x₀)
+  · intro h
+    have hdist := norm_sq_sub_worstMinimizer_ge (k := k) (z := 0) hkn (by simp)
+    rw [add_eq_left.mp h, sub_zero, norm_zero, zero_pow two_ne_zero] at hdist
+    exact (not_le_of_gt (by positivity)) hdist
   · intro z
-    simp only [f, g, add_sub_cancel_left]
-    rw [worstFunction_worstMinimizer (by omega) hkn]
+    dsimp only
+    rw [add_sub_cancel_left, worstFunction_worstMinimizer (by omega) hkn]
     exact worstFunction_ge_of_support (by omega) le_rfl hL.le
       fun j hj => by rw [coordVec_of_lt hj, inner_zero_left]
-  · intro x hx0 hspan
-    set z : ℕ → EuclideanSpace ℝ (Fin n) := fun j => x j - x₀
-    have hspan' : ∀ j, z j ∈ Submodule.span ℝ ((fun i => worstGrad n m L (z i)) '' Set.Iio j) := by
-      intro j
-      have := hspan j
-      simp only [hgradf] at this
-      exact this
-    have hzk := mem_support_of_mem_span L hspan' k
+  · rintro x rfl hspan
+    simp only [hgradf] at hspan
+    have hzk := mem_support_of_mem_span L (z := fun j => x j - x 0) hspan k
     have hnorm := norm_sq_worstMinimizer_le (n := n) (m := m) hkn
-    have hx0s : ‖x₀ - (x₀ + worstMinimizer n m)‖ = ‖worstMinimizer n m‖ := by
-      rw [sub_add_cancel_left, norm_neg]
-    have hxks : x k - (x₀ + worstMinimizer n m) = z k - worstMinimizer n m := by
-      simp only [z]; abel
-    rw [hx0s, hxks]
     have hm1 : ((m : ℕ) : ℝ) + 1 = 2 * ((k : ℝ) + 1) := by rw [hm]; push_cast; ring
     rw [hm1] at hnorm
-    have hk0 : (0 : ℝ) < k + 1 := by positivity
+    dsimp only
+    rw [sub_add_cancel_left, norm_neg, add_sub_cancel_left, ← sub_sub]
     constructor
-    · simp only [f, g, add_sub_cancel_left]
-      rw [worstFunction_worstMinimizer (by omega) hkn]
+    · rw [worstFunction_worstMinimizer (by omega) hkn]
       have hlow := worstFunction_ge_of_support (n := n) (m := m) hk (by omega) hL.le hzk
       have hgap : -(L / 8) * (k / (k + 1)) - -(L / 8) * ((m : ℕ) / ((m : ℕ) + 1)) =
           L / (16 * (k + 1)) := by
@@ -548,7 +474,6 @@ theorem exists_lower_bound_smooth_convex {k : ℕ} (hk : 1 ≤ k) (hkn : 2 * k +
           L / (16 * (k + 1)) := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith [mul_le_mul_of_nonneg_left hnorm (by positivity : (0 : ℝ) ≤ 3 * L)]
-      simp only [z] at hlow
       linarith
     · have hlow := norm_sq_sub_worstMinimizer_ge (n := n) (k := k) hkn hzk
       linarith
