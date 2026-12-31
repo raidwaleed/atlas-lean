@@ -132,12 +132,7 @@ private theorem parking_formula {n : ℕ} {w : Fin (2 * n) → ℕ}
     rcases (hf c).mp (heq.trans ha) with rfl | rfl
     · exact hca.false
     · exact (hca.trans hab).false
-  have second_inj (a b : Fin (2 * n)) (ha : second a) (hb : second b)
-      (heq : w a = w b) : a = b := by
-    rcases lt_trichotomy a b with hab | hab | hab
-    · exact ((dec a b ha hb hab).ne heq.symm).elim
-    · exact hab
-    · exact ((dec b a hb ha hab).ne heq).elim
+  have anti : StrictAntiOn w {k | second k} := fun a ha b hb => dec a b ha hb
   let p : Fin (2 * n) → Fin (2 * n) := fun k =>
     ⟨if second k then 2 * n - w k else w k - 1, by
       have := bounds k
@@ -145,20 +140,15 @@ private theorem parking_formula {n : ℕ} {w : Fin (2 * n) → ℕ}
       split_ifs <;> omega⟩
   have pinj : Function.Injective p := by
     intro a b heq
-    have he := congrArg Fin.val heq
-    change (if second a then 2 * n - w a else w a - 1) =
-      (if second b then 2 * n - w b else w b - 1) at he
+    have he : (if second a then 2 * n - w a else w a - 1) =
+      if second b then 2 * n - w b else w b - 1 := congrArg Fin.val heq
     have ba := bounds a
     have bb := bounds b
-    by_cases ha : second a <;> by_cases hb : second b
-    · simp only [ha, hb, ite_true] at he
-      exact second_inj a b ha hb (by omega)
-    · simp only [ha, hb, ite_true, ite_false] at he
-      omega
-    · simp only [ha, hb, ite_true, ite_false] at he
-      omega
-    · simp only [ha, hb, ite_false] at he
-      have hwab : w a = w b := by omega
+    split_ifs at he with ha hb hb
+    · exact anti.injOn ha hb (by omega)
+    · omega
+    · omega
+    · have hwab : w a = w b := by omega
       by_contra hne
       rcases lt_or_gt_of_ne hne with hab | hab
       · exact hb ⟨a, hab, hwab⟩
@@ -182,32 +172,17 @@ private theorem parking_formula {n : ℕ} {w : Fin (2 * n) → ℕ}
       rw [hpval] at hqk
       by_cases hk : second k
       · rw [ite_eq_left hk] at hqk
-        by_cases hlow : q.val < n
-        · obtain ⟨a, b, hab, ha, hb, hfirst, hsecond⟩ :=
-            pair (q.val + 1) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
-          have hbk : b ≤ k := by
-            by_contra! hkb
-            have hlt := dec k b hk hsecond hkb
-            omega
-          refine ⟨a, hab.trans_le hbk, ?_⟩
-          apply Fin.ext
+        obtain ⟨a, b, hab, ha, hb, hfirst, hsecond⟩ :=
+          pair (if q.val < n then q.val + 1 else 2 * n - q.val)
+            (Finset.mem_Icc.mpr (by split_ifs <;> omega))
+        have hbk : b ≤ k := (anti.le_iff_ge hk hsecond).mp (by split_ifs at hb <;> omega)
+        split_ifs at ha hb with hlow
+        · refine ⟨a, hab.trans_le hbk, Fin.ext ?_⟩
           change (if second a then 2 * n - w a else w a - 1) = q.val
-          rw [ite_eq_right hfirst, ha]
-          omega
-        · obtain ⟨a, b, hab, ha, hb, hfirst, hsecond⟩ :=
-            pair (2 * n - q.val) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
-          have hbk : b < k := by
-            rcases lt_trichotomy b k with hbk | hbk | hkb
-            · exact hbk
-            · subst b
-              omega
-            · have hlt := dec k b hk hsecond hkb
-              omega
-          refine ⟨b, hbk, ?_⟩
-          apply Fin.ext
+          rw [ite_eq_right hfirst, ha, Nat.add_sub_cancel]
+        · refine ⟨b, hbk.lt_of_ne (by rintro rfl; omega), Fin.ext ?_⟩
           change (if second b then 2 * n - w b else w b - 1) = q.val
-          rw [ite_eq_left hsecond, hb]
-          omega
+          rw [ite_eq_left hsecond, hb, Nat.sub_sub_self q.isLt.le]
       · rw [ite_eq_right hk] at hqk
         omega
   rw [stirlingParkSpot, hp]
@@ -245,17 +220,11 @@ public theorem extremely_lucky_unlucky_car (n : ℕ) (w : Fin (2 * n) → ℕ)
     · simp [hk]
   have hjsecond : second j := (unlucky j).mp hj
   have dec := (stirlingLuckySet_card_eq_iff n w hw).mp hl
+  have anti : StrictAntiOn w {k | second k} := fun a ha b hb => dec a b ha hb
   let s := Finset.univ.filter fun k : Fin (2 * n) => k < j ∧ second k
   have hs : s.card = i - 1 := by
     simpa only [s, ← unlucky] using hcount
-  have hinj : Set.InjOn w (↑s) := by
-    intro a ha b hb heq
-    have has := (Finset.mem_filter.mp ha).2.2
-    have hbs := (Finset.mem_filter.mp hb).2.2
-    rcases lt_trichotomy a b with hab | hab | hab
-    · exact ((dec a b has hbs hab).ne heq.symm).elim
-    · exact hab
-    · exact ((dec b a hbs has hab).ne heq).elim
+  have hinj : Set.InjOn w (↑s) := anti.injOn.mono fun a ha => (Finset.mem_filter.mp ha).2.2
   have himage : s.image w = Finset.Icc (w j + 1) n := by
     ext v
     constructor
@@ -271,13 +240,7 @@ public theorem extremely_lucky_unlucky_car (n : ℕ) (w : Fin (2 * n) → ℕ)
       have ha : w a = v := (hf a).mpr (Or.inl rfl)
       have hb : w b = v := (hf b).mpr (Or.inr rfl)
       have hbs : second b := ⟨a, hab, ha.trans hb.symm⟩
-      have hbj : b < j := by
-        rcases lt_trichotomy b j with hbj | hbj | hjb
-        · exact hbj
-        · subst b
-          omega
-        · have hlt := dec j b hjsecond hbs hjb
-          omega
+      have hbj : b < j := (anti.lt_iff_gt hjsecond hbs).mp (by omega)
       exact Finset.mem_image.mpr ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hbj, hbs⟩, hb⟩
   have hrank : n - w j = i - 1 := by
     have hc := Finset.card_image_of_injOn hinj
