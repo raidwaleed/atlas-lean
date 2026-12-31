@@ -13,25 +13,6 @@ Then $P$ is [symmetric](../ac-3-algorithm/symmetric.md), the domains are
 [$2$-consistency](kconsistent.md) and hence [strong $2$-consistency](strongly-kconsistent.md).
 The assignment $y=1$ has no extension to $x$ satisfying the listed arc.
 
-## Depends on
-
-- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
-- [Symmetric binary CSP](../ac-3-algorithm/symmetric.md)
-- [Node consistency](node-consistent.md)
-- [Arc consistency](../ac-3-algorithm/arc-consistent.md)
-- [k-consistency](kconsistent.md)
-- [Strong k-consistency of a binary CSP](strongly-kconsistent.md)
-
-## Proof depends on
-
-- [Partial solution](is-partial-solution.md)
-
-## Expansion
-
-Check symmetry on all ordered pairs, including the unlisted reverse arc. Verify support
-for each value of $x$ on the listed arc and check that $y=1$ alone is a partial solution
-with no extension to $x$.
-
 ## Sources
 
 - The linked pages supply the definitions. The counterexample and its proof are derived here.
