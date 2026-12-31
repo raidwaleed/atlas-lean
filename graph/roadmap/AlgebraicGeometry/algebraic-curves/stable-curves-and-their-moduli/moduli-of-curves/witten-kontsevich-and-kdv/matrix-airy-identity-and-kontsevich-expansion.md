@@ -12,7 +12,7 @@ $$\log Z_K(\Lambda) = F\bigl(t_0(\Lambda), t_1(\Lambda), \dots\bigr) = \sum_{g \
 
 $$Z_K(\Lambda) = \frac{\det\!\left[ \Phi_{j-1}(\lambda_k) \right]_{1 \le j, k \le N}}{\Delta(\lambda)},$$
 
-where $\Delta(\lambda) = \prod_{1 \le j < k \le N} (\lambda_k - \lambda_j)$ is the Vandermonde determinant and $\Phi_m(\lambda) = \sqrt{\frac{\lambda}{\pi}} e^{\frac{2}{3}\lambda^3} \int_{-\infty}^{\infty} (-i y)^m e^{i(y^3 / 3 + \lambda^2 y)}\, dy$ (interpreted as an oscillatory Airy integral or steepest-descent contour integral around the saddle $y = i\lambda$, so $\Phi_m(\lambda) = \lambda^m(1 + O(\lambda^{-3}))$ as $\lambda \to \infty$) has an explicit asymptotic expansion in $\lambda^{-1}$ obtained from derivatives of the classical Airy function $\operatorname{Ai}(\lambda^2)$.
+where $\Delta(\lambda) = \prod_{1 \le j < k \le N} (\lambda_k - \lambda_j)$ is the Vandermonde determinant and $\Phi_m(\lambda) = \sqrt{\frac{\lambda}{2\pi}} e^{\lambda^3/3} \int_{-\infty}^{\infty} (-i y)^m e^{i(y^3 / 6 + \lambda^2 y / 2)}\, dy$ (interpreted as an oscillatory Airy integral or steepest-descent contour integral around the saddle $y = i\lambda$, so $\Phi_m(\lambda) = \lambda^m(1 + O(\lambda^{-3}))$ as $\lambda \to \infty$) has an explicit asymptotic expansion in $\lambda^{-1}$ obtained from derivatives of the classical Airy function $\operatorname{Ai}(2^{-2/3}\lambda^2)$.
 
 ## Depends on
 
