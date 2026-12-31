@@ -52,6 +52,10 @@ private lemma eq_raw (p q : A J × I) :
   change (@Quotient.mk _ (suspensionSetoid _) p = Quotient.mk _ q) ↔ _; rw [Quotient.eq]
   change _ ∨ (_ ∧ _) ∨ (_ ∧ _) ↔ _; simp only [Subtype.ext_iff]; rfl
 
+private lemma raw_eq_of_coords {α : Type} (f : α → A J) {z w : α} {t u : I}
+    (h : t = u ∧ (t = 0 ∨ t = 1 ∨ z = w)) : raw (f z, t) = raw (f w, u) := by
+  rcases h with ⟨rfl, rfl | rfl | rfl⟩ <;> simp [eq_raw]
+
 private def refPoint : A J :=
   .inl (southPt 1)
 
@@ -802,61 +806,30 @@ private lemma face_end (D : Attachment J X) (z : A J) (d : Bool) :
 omit [T2Space X] in
 private lemma face_eq (D : Attachment J X) (p q : A J × I) :
     raw p = raw q ↔ faceMap D p = faceMap D q := by
-  rw [eq_raw]; constructor
-  · rintro (rfl | ⟨e, v⟩ | ⟨e, v⟩)
+  obtain ⟨z, t⟩ := p; obtain ⟨w, u⟩ := q
+  constructor
+  · simp only [eq_raw, Prod.mk.injEq]
+    rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · rfl
-    · obtain ⟨z, t⟩ := p; obtain ⟨w, u⟩ := q; change t = 0 at e; change u = 0 at v; subst t
-      subst u; exact (face_end D z false).trans (face_end D w false).symm
-    · obtain ⟨z, t⟩ := p; obtain ⟨w, u⟩ := q; change t = 1 at e; change u = 1 at v; subst t
-      subst u; exact (face_end D z true).trans (face_end D w true).symm
-  · let Good (p q : A J × I) : Prop := p = q ∨ p.2 = 0 ∧ q.2 = 0 ∨ p.2 = 1 ∧ q.2 = 1
-    have same {z w : A J} {t u : I} (et : t = u) (h : t = 0 ∨ t = 1 ∨ z = w) :
-      Good (z, t) (w, u) := by
-      subst u; rcases h with h | h | h
-      · exact Or.inr (Or.inl ⟨h, h⟩)
-      · exact Or.inr (Or.inr ⟨h, h⟩)
-      · exact Or.inl (Prod.ext h rfl)
-    have cross (z : S₁) (j : J) (t u : I)
-      (e : D.body (sphereSuspensionQuotientMap 1 (z, t)) = D.side j u) :
-      Good (.inl z, t) (.inr j, u) := by
-      rcases D.meets j u _ e with eq | eq
-      · have h : t = 0 :=
-          (sphereSuspensionQuotientMap_eq 1 _ (z, 0)
-              (eq.trans (sphereSuspensionQuotientMap_zero 1 z).symm)).1
-        exact
-          Or.inr
-            (Or.inl
-              ⟨h,
-                (D.side_eq j j _ _
-                    ((e.symm.trans (congrArg D.body eq)).trans (D.start j).symm)).1⟩)
-      · have h : t = 1 :=
-          (sphereSuspensionQuotientMap_eq 1 _ (z, 1)
-              (eq.trans (sphereSuspensionQuotientMap_one 1 z).symm)).1
-        exact
-          Or.inr
-            (Or.inr
-              ⟨h,
-                (D.side_eq j j _ _
-                    ((e.symm.trans (congrArg D.body eq)).trans (D.finish j).symm)).1⟩)
-    obtain ⟨z, t⟩ := p; obtain ⟨w, u⟩ := q
-    cases z with
-    | inl z =>
-      cases w with
-      | inl w =>
-        intro e
-        obtain ⟨et, h⟩ := sphereSuspensionQuotientMap_eq 1 (z, t) (w, u) (D.faithful e)
-        exact same et (h.imp_right (fun k ↦ k.imp_right (congrArg Sum.inl)))
-      | inr j => exact cross z j t u
-    | inr i =>
-      cases w with
-      | inl w =>
-        intro e; rcases cross w i u t e.symm with h | h | h
-        · exact Or.inl h.symm
-        · exact Or.inr (Or.inl h.symm)
-        · exact Or.inr (Or.inr h.symm)
-      | inr j =>
-        intro e; obtain ⟨et, h⟩ := D.side_eq i j t u e
-        exact same et (h.imp_right fun k ↦ k.imp_right (congrArg Sum.inr))
+    · exact (face_end D z false).trans (face_end D w false).symm
+    · exact (face_end D z true).trans (face_end D w true).symm
+  · have cross (z : S₁) (j : J) (t u : I)
+        (e : D.body (sphereSuspensionQuotientMap 1 (z, t)) = D.side j u) :
+        raw (.inl z, t) = raw (.inr j, u) := by
+      rw [eq_raw]; right
+      rcases D.meets j u _ e with h | h <;> rw [h] at e
+      · exact Or.inl ⟨(sphereSuspensionQuotientMap_eq 1 _ (z, 0)
+            (h.trans (sphereSuspensionQuotientMap_zero 1 z).symm)).1,
+          (D.side_eq j j _ _ (e.symm.trans (D.start j).symm)).1⟩
+      · exact Or.inr ⟨(sphereSuspensionQuotientMap_eq 1 _ (z, 1)
+            (h.trans (sphereSuspensionQuotientMap_one 1 z).symm)).1,
+          (D.side_eq j j _ _ (e.symm.trans (D.finish j).symm)).1⟩
+    intro e
+    rcases z with z | i <;> rcases w with w | j
+    · exact raw_eq_of_coords Sum.inl (sphereSuspensionQuotientMap_eq 1 (z, t) (w, u) (D.faithful e))
+    · exact cross z j t u e
+    · exact (cross w i u t e.symm).symm
+    · exact raw_eq_of_coords Sum.inr (D.side_eq i j t u e)
 
 omit [T2Space X] in
 private lemma face_range (D : Attachment J X) : range (faceMap D) = shape D := by
@@ -916,13 +889,10 @@ private lemma repoint {n : ℕ}
       (show (F c).symm d ≠ ∞ from fun e ↦
         cd
           ((poleF c).symm.trans ((congrArg (F c) e.symm).trans ((F c).apply_symm_apply _))))
-  have nz (v : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) : v.val ≠ 0 := by
-    intro h; have eq := mem_sphere_zero_iff_norm.mp v.property; rw [h, norm_zero] at eq
-    norm_num at eq
   let L : (ℝ ∙ a.val)ᗮ ≃L[ℝ] (ℝ ∙ c.val)ᗮ :=
     (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
-        ((finrank_orthogonal_span_singleton (n := n) (nz a)).trans
-          (finrank_orthogonal_span_singleton (n := n) (nz c)).symm)).some
+        ((finrank_orthogonal_span_singleton (n := n) (ne_zero_of_mem_unit_sphere a)).trans
+          (finrank_orthogonal_span_singleton (n := n) (ne_zero_of_mem_unit_sphere c)).symm)).some
   let T := L.toHomeomorph.trans (Homeomorph.addRight (w - L u))
   let H := ((F a).symm.trans T.onePointCongr).trans (F c)
   refine ⟨H, ?_, ?_⟩
@@ -1012,25 +982,17 @@ private def diameterSide (v : S₂) : C(I, E₃) :=
   ⟨fun t ↦ (2 * t.val - 1) • v.val, by fun_prop⟩
 
 private lemma diam_inj (v : S₂) : Injective (diameterSide v) := by
-  have nz : v.val ≠ 0 := by
-    intro h; have := mem_sphere_zero_iff_norm.mp v.property
-    rw [h, norm_zero] at this; norm_num at this
-  intro t u e; have H : 2 * t.val - 1 = 2 * u.val - 1 := (smul_left_injective ℝ nz) e
+  intro t u e
+  have H : 2 * t.val - 1 = 2 * u.val - 1 :=
+    smul_left_injective ℝ (ne_zero_of_mem_unit_sphere v) e
   apply Subtype.ext; linarith
 
 private def diameter (v : S₂) :
     { D : Attachment Unit E₃ //
       shape D = diameterSet v ∧
         D.body (southPt 2) = -v.val ∧ D.body (northPt 2) = v.val } := by
-  let w : S₂ := ⟨-v.val, by simp⟩
-  have wv : w ≠ v := by
-    intro e; have eq : -v.val = v.val := congrArg Subtype.val e
-    have ho : v.val = 0 := by
-      ext i
-      have h : -(v.val i) = v.val i := congrArg (fun p : E₃ ↦ p i) eq
-      exact (show v.val i = 0 by linarith)
-    have h := mem_sphere_zero_iff_norm.mp v.property; rw [ho, norm_zero] at h; norm_num at h
-  have hh := repoint (southPt 2) (northPt 2) w v (northPt_ne_southPt 2).symm wv
+  have hh := repoint (southPt 2) (northPt 2) (-v) v (northPt_ne_southPt 2).symm
+    (ne_neg_of_mem_unit_sphere ℝ v).symm
   let H := hh.choose
   let F : C(S₂, E₃) := (ContinuousMap.subtypeVal _).comp ⟨H, H.continuous⟩
   have bo : F (southPt 2) = -v.val := congrArg Subtype.val hh.choose_spec.1
