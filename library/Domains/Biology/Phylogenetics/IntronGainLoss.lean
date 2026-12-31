@@ -97,12 +97,36 @@ Methods, Equation 4. -/
 abbrev gainLossMatrix (g l : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   MathlibExt.Probability.twoStateTransition g l
 
--- The law `(1 - π, π)` of the root's state: intron absent (`0`) or present (`1`).
+/-- **Law of the root's state.** For the probability $\pi$ that the root has the intron, the law
+$(\pi_0, \pi_1) = (1 - \pi, \pi)$ of the root's state: intron absent ($0$) or present ($1$).
+
+Allowing any real $\pi$ is introduced here; the probabilities $\pi \in (0, 1)$ are the intended
+ones.
+
+Source: as defined on the repository page `root-joint.md`
+in the folder `two-state-intron-gain-and-loss-model/` of
+`graph/roadmap/Biology/molecular-evolution/`, which credits
+[H. D. Nguyen, M. Yoshihama and N. Kenmochi, *New maximum likelihood estimators for eukaryotic
+intron evolution*][nguyen2005new] (Protocol S1, Equations 15 to 18) (not read;
+unverified). -/
 def rootDist (π : ℝ) : Fin 2 → ℝ :=
   ![1 - π, π]
 
--- The five parameters of the root and its two branches: the probability `pi` that the root has
--- the intron, and the gain and loss probabilities of the branches to its children `c₁` and `c₂`.
+/-- **Parameters of the root and its two branches.** The five parameters
+$(\pi, g_1, l_1, g_2, l_2)$ of the intron gain–loss model at the root $\rho$: the probability $\pi$
+that the root is in state $1$ (intron present), and the gain probability $g_k$ ($0 \to 1$) and loss
+probability $l_k$ ($1 \to 0$) of the branch from $\rho$ to its child $c_k$, for $k = 1, 2$.
+
+Allowing real parameters outside $(0, 1)$ is introduced here; the parameters in $(0, 1)$ are the
+intended ones.
+
+Source: as defined on the repository page
+`non-identifiability-of-the-root-and-the-two-root-branches.md`
+in the folder `two-state-intron-gain-and-loss-model/` of
+`graph/roadmap/Biology/molecular-evolution/`, which credits
+[H. D. Nguyen, M. Yoshihama and N. Kenmochi, *New maximum likelihood estimators for eukaryotic
+intron evolution*][nguyen2005new] (Methods, Proposition 1) (not read;
+unverified). -/
 structure RootParams where
   pi : ℝ
   gain₁ : ℝ
