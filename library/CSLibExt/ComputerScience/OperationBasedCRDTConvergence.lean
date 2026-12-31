@@ -47,13 +47,9 @@ private theorem causalList_prefix {R : Type*} {tr : List (Event R)}
     {xs ys : List ℕ} (h : causalList tr (xs ++ ys)) : causalList tr xs := by
   obtain ⟨hn, hi, hc, ho⟩ := h
   obtain ⟨hx, hy, hxy⟩ := List.pairwise_append.mp ho
-  refine ⟨hn.of_append_left, ?_, ?_, hx⟩
-  · intro u hu
-    exact hi u (List.mem_append_left ys hu)
-  · intro u hu v hv
-    rcases List.mem_append.mp (hc u (List.mem_append_left ys hu) v hv) with h | h
-    · exact h
-    · exact False.elim (hxy u hu v h hv)
+  refine ⟨hn.of_append_left, fun u hu => hi u (List.mem_append_left ys hu), ?_, hx⟩
+  exact fun u hu v hv => (List.mem_append.mp (hc u (List.mem_append_left ys hu) v hv)).resolve_right
+    fun hm => hxy u hu v hm hv
 private theorem causalList_predecessors {R : Type*} {tr : List (Event R)}
     (hw : WellFormed tr) {xs zs : List ℕ} {u : ℕ}
     (h : causalList tr (xs ++ u :: zs)) :
@@ -61,10 +57,7 @@ private theorem causalList_predecessors {R : Type*} {tr : List (Event R)}
   intro v hv
   have hp : causalList tr (xs ++ [u]) := causalList_prefix (ys := zs) (by
     simpa only [List.append_assoc, List.singleton_append] using h)
-  rcases List.mem_append.mp (hp.2.2.1 u (by simp) v hv) with hm | hm
-  · exact hm
-  · have he : v = u := by simpa using hm
-    exact False.elim ((Nat.ne_of_lt (lt_of_transGen_directlyBefore hw hv)) he)
+  simpa [(lt_of_transGen_directlyBefore hw hv).ne] using hp.2.2.1 u (by simp) v hv
 private theorem causalList_valid {R S : Type*} {tr : List (Event R)}
     (initial : S) (applyUpdate : ℕ → S → S) (enabled : ℕ → S → Prop)
     (hw : WellFormed tr)
@@ -84,10 +77,7 @@ private theorem causalList_valid {R S : Type*} {tr : List (Event R)}
     have hv := ih ys.length (by simp at hn; omega) ys hp rfl
     have hpred := causalList_predecessors hw h
     obtain ⟨issue, hi, he⟩ := h.2.1 u (by simp)
-    have hf : u ∉ ys := by
-      have hd := h.1
-      simp only [List.nodup_append, List.nodup_cons] at hd
-      exact fun hu => hd.2.2 u hu u (by simp) rfl
+    have hf : u ∉ ys := fun hu => (List.nodup_append.mp h.1).2.2 u hu u (by simp) rfl
     exact ⟨hpred, hpre ys u issue hv hi he hf hpred⟩
 private theorem causalList_swap {R : Type*} {tr : List (Event R)}
     {ps zs : List ℕ} {a b : ℕ} (h : causalList tr (ps ++ a :: b :: zs))
@@ -95,11 +85,8 @@ private theorem causalList_swap {R : Type*} {tr : List (Event R)}
     causalList tr (ps ++ b :: a :: zs) := by
   have hp : (ps ++ a :: b :: zs).Perm (ps ++ b :: a :: zs) :=
     (List.Perm.swap b a zs).append_left ps
-  refine ⟨h.1.perm hp, ?_, ?_, ?_⟩
-  · intro u hu
-    exact h.2.1 u (hp.mem_iff.mpr hu)
-  · intro u hu v hv
-    exact hp.mem_iff.mp (h.2.2.1 u (hp.mem_iff.mpr hu) v hv)
+  refine ⟨h.1.perm hp, fun u hu => h.2.1 u (hp.mem_iff.mpr hu),
+    fun u hu v hv => hp.mem_iff.mp (h.2.2.1 u (hp.mem_iff.mpr hu) v hv), ?_⟩
   · have ho := h.2.2.2
     simp only [List.pairwise_append, List.pairwise_cons, List.mem_cons] at ho ⊢
     grind
@@ -126,22 +113,8 @@ private theorem deliveryAt_spec {R : Type*} [DecidableEq R] {tr : List (Event R)
       e.proc = r ∧ (e.recvFrom = none ∧ j = u ∨ e.recvFrom = some u) ∧
         ∃ issue : Event R, tr[u]? = some issue ∧ issue.recvFrom = none := by
   by_cases hp : e.proc = r
-  · cases hr : e.recvFrom with
-    | none => simp only [deliveryAt, hp, ↓reduceIte, hr, Option.some.injEq, true_and,
-        reduceCtorEq, or_false, iff_self_and]; intro h; subst u; exact ⟨e, hj, hr⟩
-    | some v =>
-      cases hv : tr[v]? with
-      | none => simp only [deliveryAt, hp, ↓reduceIte, hr, hv, Option.bind_none, reduceCtorEq,
-          false_and, Option.some.injEq, false_or, true_and, false_iff, not_and,
-          not_exists]; intro h; subst u; simp [hv]
-      | some issue =>
-        by_cases hi : issue.recvFrom = none
-        · simp only [deliveryAt, hp, ↓reduceIte, hr, hv, Option.bind_some, hi,
-            Option.some.injEq, reduceCtorEq, false_and, false_or, true_and,
-            iff_self_and]; intro h; subst u; exact ⟨issue, hv, hi⟩
-        · simp only [deliveryAt, hp, ↓reduceIte, hr, hv, Option.bind_some, hi,
-            reduceCtorEq, false_and, Option.some.injEq, false_or, true_and, false_iff,
-            not_and, not_exists]; intro h; subst u; simpa [hv] using hi
+  · cases hr : e.recvFrom <;>
+      simp only [deliveryAt, hp, hr, ↓reduceIte, Option.bind_eq_some_iff] <;> grind
   · simp [deliveryAt, hp]
 private theorem transGen_issue {R : Type*} {tr : List (Event R)} {a b : ℕ}
     (h : Relation.TransGen (DirectlyBefore tr) a b) :
@@ -179,19 +152,14 @@ private theorem deliveryAt_predecessor {R : Type*} [DecidableEq R]
     ∃ k < j, ∃ ek : Event R, tr[k]? = some ek ∧ deliveryAt tr r (ek, k) = some v := by
   obtain ⟨hp, hr, issue, hi, hn⟩ := (deliveryAt_spec hj).mp hu
   obtain ⟨ev, he, hen⟩ := transGen_issue hv
-  have key : ∃ k < j, ∃ ek : Event R, tr[k]? = some ek ∧ ek.proc = r ∧
+  subst r
+  have key : ∃ k < j, ∃ ek : Event R, tr[k]? = some ek ∧ ek.proc = e.proc ∧
       (k = v ∨ ek.recvFrom = some v) := by
-    rcases hr with ⟨hr, rfl⟩ | hr
-    · obtain ⟨k, hk, ek, he, hpr, hrr⟩ := issue_predecessor_delivery hc hv e hj
-      exact ⟨k, hk, ek, he, hpr.trans hp, hrr⟩
-    · obtain ⟨k, hk, ek, he, hpr, hrr⟩ := hc.2 j v u e ev issue hj hr hi hn he hen hv
-      exact ⟨k, hk, ek, he, hpr.trans hp, hrr⟩
+    rcases hr with ⟨_, rfl⟩ | hr
+    · exact issue_predecessor_delivery hc hv e hj
+    · exact hc.2 j v u e ev issue hj hr hi hn he hen hv
   obtain ⟨k, hk, ek, hek, hpk, hkr⟩ := key
-  refine ⟨k, hk, ek, hek, (deliveryAt_spec hek).mpr ⟨hpk, ?_, ev, he, hen⟩⟩
-  rcases hkr with rfl | hkr
-  · obtain rfl : ek = ev := Option.some.inj (hek.symm.trans he)
-    exact Or.inl ⟨hen, rfl⟩
-  · exact Or.inr hkr
+  exact ⟨k, hk, ek, hek, (deliveryAt_spec hek).mpr ⟨hpk, by grind, ev, he, hen⟩⟩
 private theorem ready_causalList {R : Type*} {tr : List (Event R)} {xs : List ℕ}
     (hn : xs.Nodup)
     (hi : ∀ u ∈ xs, ∃ issue : Event R, tr[u]? = some issue ∧ issue.recvFrom = none)
@@ -250,12 +218,6 @@ private theorem replicaUpdates_causalList {R : Type*} [DecidableEq R]
     {tr : List (Event R)} (hc : CausalDelivery tr) (r : R)
     (hn : (replicaUpdates tr r).Nodup) : causalList tr (replicaUpdates tr r) := by
   exact ready_causalList hn (fun _ hu => replicaUpdates_issue hu) (replicaUpdates_ready hc r)
-private theorem prefix_lookup {R : Type*} {tr tr' : List (Event R)}
-    (hp : tr.IsPrefix tr') {i : ℕ} {e : Event R} (hi : tr[i]? = some e) :
-    tr'[i]? = some e := by
-  obtain ⟨zs, rfl⟩ := hp
-  rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp hi).choose]
-  exact hi
 private theorem prefix_lookup_eq {R : Type*} {tr tr' : List (Event R)}
     (hp : tr.IsPrefix tr') {i : ℕ} (hi : i < tr.length) : tr'[i]? = tr[i]? := by
   obtain ⟨zs, rfl⟩ := hp
@@ -278,17 +240,14 @@ private theorem transGen_of_prefix {R : Type*} {tr tr' : List (Event R)}
 private theorem causalList_of_prefix {R : Type*} {tr tr' : List (Event R)}
     (hp : tr.IsPrefix tr') (hw : WellFormed tr') {xs : List ℕ} (h : causalList tr xs) :
     causalList tr' xs := by
-  refine ⟨h.1, ?_, ?_, ?_⟩
-  · intro u hu
-    obtain ⟨issue, hi, hn⟩ := h.2.1 u hu
-    exact ⟨issue, prefix_lookup hp hi, hn⟩
-  · intro u hu v hv
-    obtain ⟨issue, hi, hn⟩ := h.2.1 u hu
-    exact h.2.2.1 u hu v (transGen_of_prefix hp hw hv (List.getElem?_eq_some_iff.mp hi).choose)
-  · apply List.Pairwise.imp_of_mem (p := h.2.2.2)
-    intro a b ha hb hn hr
-    obtain ⟨issue, hi, hni⟩ := h.2.1 a ha
-    exact hn (transGen_of_prefix hp hw hr (List.getElem?_eq_some_iff.mp hi).choose)
+  obtain ⟨hn, hi, hc, ho⟩ := h
+  have bound (u) (hu : u ∈ xs) : u < tr.length := by
+    obtain ⟨_, he, _⟩ := hi u hu
+    exact (List.getElem?_eq_some_iff.mp he).choose
+  refine ⟨hn, ?_, fun u hu v hv => hc u hu v (transGen_of_prefix hp hw hv (bound u hu)),
+    ho.imp_of_mem fun {a _} ha _ hnab hr => hnab (transGen_of_prefix hp hw hr (bound a ha))⟩
+  intro u hu
+  simpa only [prefix_lookup_eq hp (bound u hu)] using hi u hu
 private structure Reordering (R S : Type*) where
   events : List (Event R)
   initial : S
@@ -349,18 +308,14 @@ private theorem Reordering.insert {R S : Type*} (M : Reordering R S)
   | cons b xs ih =>
     by_cases hab : a ≤ b
     · simpa only [List.orderedInsert_cons, ite_eq_left hab] using And.intro h (M.eqv.refl _)
-    · have hnc : ¬Relation.TransGen (DirectlyBefore M.events) a b := by
-        intro hr
-        have := lt_of_transGen_directlyBefore M.wellFormed hr
-        omega
+    · have hnc : ¬Relation.TransGen (DirectlyBefore M.events) a b :=
+        fun hr => hab (lt_of_transGen_directlyBefore M.wellFormed hr).le
       have hs := causalList_swap h hnc
       have hi := ih (ps ++ [b]) (by
         simpa only [List.append_assoc, List.singleton_append] using hs)
-      refine ⟨?_, M.eqv.trans (M.swap h hnc) ?_⟩
-      · simpa only [List.append_assoc, List.singleton_append,
-          List.orderedInsert_cons, ite_eq_right hab] using hi.1
-      · simpa only [List.append_assoc, List.singleton_append,
-          List.orderedInsert_cons, ite_eq_right hab] using hi.2
+      rw [List.orderedInsert_cons, ite_eq_right hab]
+      simp only [List.append_assoc, List.singleton_append] at hi
+      exact ⟨hi.1, M.eqv.trans (M.swap h hnc) hi.2⟩
 private theorem Reordering.sort {R S : Type*} (M : Reordering R S)
     (xs ps : List ℕ) (h : causalList M.events (ps ++ xs)) :
     causalList M.events (ps ++ xs.insertionSort (· ≤ ·)) ∧
@@ -370,11 +325,10 @@ private theorem Reordering.sort {R S : Type*} (M : Reordering R S)
   | cons a xs ih =>
     have hi := ih (ps ++ [a]) (by
       simpa only [List.append_assoc, List.singleton_append] using h)
-    have hins := M.insert a (xs.insertionSort (· ≤ ·)) ps (by
-      simpa only [List.append_assoc, List.singleton_append] using hi.1)
+    simp only [List.append_assoc, List.singleton_append] at hi
+    have hins := M.insert a _ ps hi.1
     rw [List.insertionSort_cons]
-    refine ⟨hins.1, M.eqv.trans ?_ hins.2⟩
-    simpa only [List.append_assoc, List.singleton_append] using hi.2
+    exact ⟨hins.1, M.eqv.trans hi.2 hins.2⟩
 private theorem Reordering.converges {R S : Type*} (M : Reordering R S)
     (xs ys : List ℕ) (hx : causalList M.events xs) (hy : causalList M.events ys)
     (he : ∀ u, u ∈ xs ↔ u ∈ ys) :
