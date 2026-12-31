@@ -11,6 +11,15 @@ Also $E[D]=klt$,
 $E[D^2]=klt+k(k-1)lv+kl(l-1)u+k(k-1)l(l-1)t^2$, and
 $E[CD]=k(k-1)(k-2)lst/2+k(k-1)lv$.
 
+## Proof sketch
+
+Let $x$ and $y$ be the two samples. Write both counts through occurrence counts $N_a(x) = \#\{i : x_i = a\}$: $C = \sum_a \binom{N_a(x)}{2}$ and $D = \sum_a N_a(x)N_a(y)$. The joint moments of occurrence counts of i.i.d. samples follow by peeling off one draw at a time; independence of $x$ and $y$ factorizes the cross terms. Collecting terms by the pattern of coinciding indices gives the formulas.
+
+## Remarks
+
+These are the moments behind collision-based uniformity and closeness testers.
+
 ## Sources
 
 - I. Diakonikolas, T. Gouleakis, J. Peebles and E. Price, *Collision-based Testers are Optimal for Uniformity and Closeness*, [§2.1, Lemma 2 and proof of Lemma 3, pp. 4–5; §3, p. 8](https://arxiv.org/pdf/1611.03579#page=4). Section 2.1 gives the mean and exact variance of the within-sample count. Section 3 defines the cross-count for equal sample sizes. The displayed cross- and mixed-moment identities for arbitrary $k,l$ are not stated there and are proved here.
+- Oded Goldreich and Dana Ron, "On Testing Expansion in Bounded-Degree Graphs", Electronic Colloquium on Computational Complexity, 2000.

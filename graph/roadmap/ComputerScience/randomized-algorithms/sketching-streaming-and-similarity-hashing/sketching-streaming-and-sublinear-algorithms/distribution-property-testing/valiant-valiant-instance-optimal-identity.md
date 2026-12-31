@@ -36,7 +36,7 @@ Key unstated prerequisites needed before this node is ready for formalization:
 ## Proof depends on
 
 - [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
-- [Mean and variance of collision and cross-collision counts](../../../../../Probability/foundations/collisions-and-coupon-collection/collision-statistics-of-iid-samples/collision-count-moments.md)
+- [Mean and variance of collision and cross-collision counts](../../../../../Probability/foundations/collisions-and-coupon-collection/collision-count-moments.md)
 
 ## Sources
 

@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 60C05.
 ## Depends on
 
 - [Uniform random function on n + 1 points splits into head and tail](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/probability-mass-functions-uniform-distributions/uniform-of-fintype-fin-succ.md)
-- [Mean and variance of collision and cross-collision counts](../../../Probability/foundations/collisions-and-coupon-collection/collision-statistics-of-iid-samples/collision-count-moments.md)
+- [Mean and variance of collision and cross-collision counts](../../../Probability/foundations/collisions-and-coupon-collection/collision-count-moments.md)
 
 ## Proof depends on
 
