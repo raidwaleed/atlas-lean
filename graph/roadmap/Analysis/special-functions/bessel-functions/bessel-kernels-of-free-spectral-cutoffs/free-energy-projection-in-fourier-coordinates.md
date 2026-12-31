@@ -27,6 +27,7 @@ For $E\le 0$, $P_E=0$. For every real $E$ the projection $\mathbf 1_{(-\infty,E]
 
 ## Proof depends on
 
+- [The spectral measure of a real multiplication operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-measure-of-a-real-multiplication-operator.md)
 - [Fourier realization of the negative Laplacian](../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [Plancherel inner-product identity](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): the frequency $w$ there corresponds to $\xi=2\pi w$ here.
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
@@ -35,7 +36,7 @@ For $E\le 0$, $P_E=0$. For every real $E$ the projection $\mathbf 1_{(-\infty,E]
 
 ## Expansion
 
-Identify the spectral measure of multiplication by $\xi^2$ on its maximal Lebesgue $L^2$ domain. Account for the endpoint level sets, including the level $E=0$.
+The spectral measure of multiplication by a real function on its maximal $L^2$ domain has a page, listed above; with the function $\xi^2$ it gives the formula, and the endpoint level sets $\{\xi^2=E\}$, including the level $E=0$, are Lebesgue null. It remains to settle the new page and to compare the conventions with the cited book.
 
 ## Sources
 
