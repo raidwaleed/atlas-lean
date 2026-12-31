@@ -9,6 +9,7 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [Kasteleyn–Temperley–Fisher formula for domino tilings of rectangular grids](kasteleyn-temperley-fisher-grid-dimer-formula.md)
 - [Kenyon's determinantal local-statistics theorem for planar bipartite dimers](kenyon-local-statistics-and-inverse-kasteleyn-formula.md)
 - [Thurston height function of a planar bipartite dimer configuration](thurston-dimer-height-function.md)
+- [Finite path formula for mixed centered domino heights](finite-dimer-height-path-moments.md)
 - [Temperley's bijection between planar dimer coverings and spanning trees](temperley-bijection-between-dimers-and-spanning-trees.md)
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
