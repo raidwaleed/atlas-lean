@@ -18,9 +18,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Constant-time rank and select on the word RAM: wanted result
 
-A bit vector of length `n`, kept in memory as it is, supports rank and select queries in constant
-time on a word RAM once `o(n)` further bits are stored beside it. Words have `Θ(log n)` bits, enough
-to hold the number `n`.
+Let `w : ℕ → ℕ` give the word size in bits, with `w(n) = Θ(log n)` as `n → ∞`. The target asks
+for `S(n)` memory cells with `S(n) w(n) − n = o(n)`. The remaining requirements apply only at
+lengths `n` with `n < 2^w(n)`, so that `n` fits in one word. At each such length, `S(n) ≤ 2^w(n)`
+and every bit vector `B` of length `n` must be stored verbatim with constant-time rank queries
+for `0 ≤ i ≤ n` and select queries for `1 ≤ j ≤ rank B n`.
 
 * `exists_succinct_rank_select`: the target statement. Its queries are answered in the sense of
   `AnswersWithin` in `CSLibExt.Algorithms.Lean.DataStructures.SuccinctRankSelect`.
