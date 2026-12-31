@@ -10,6 +10,7 @@ These pages cover reflected heat kernels on the positive half-line, the endpoint
 - [Reflected heat convolution of initial data on a half-line](reflected-convolution-of-initial-data.md)
 - [The Dirichlet kernel formula for constant data on a half-line](dirichlet-formula-for-constant-data.md)
 - [Boundary limits of the endpoint integrals for heat flow on a half-line](boundary-limits-of-heat-layer-integrals.md)
+- [Boundary limits of the endpoint integrals for integrable boundary data](boundary-limits-of-heat-layer-integrals-for-integrable-data.md)
 - [Uniqueness for heat flow on a half-line with an endpoint condition](uniqueness-for-half-line-heat-flow-with-endpoint-conditions.md)
 - [Representation by reflected kernels for solutions continuous up to the endpoint](reflected-kernel-representation-up-to-the-endpoint.md)
 - [Signed endpoint term in the heat representation](signed-endpoint-term-in-the-heat-representation.md)
