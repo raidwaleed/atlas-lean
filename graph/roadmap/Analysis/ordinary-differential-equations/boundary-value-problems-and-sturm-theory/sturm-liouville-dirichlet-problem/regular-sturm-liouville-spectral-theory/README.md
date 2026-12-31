@@ -13,6 +13,8 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Recovering a rod from two resolvent diagonals](recovering-a-rod-from-two-resolvent-diagonals.md)
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
 - [A regular Sturm–Liouville operator is symmetric and has simple real eigenvalues](symmetry-and-simple-eigenvalues.md)
+- [Recovering a regular solution from its left boundary residual and amplitude](recovering-a-regular-solution-from-its-left-boundary-residual-and-amplitude.md)
+- [Two cubic tests for a separated Sturm–Liouville domain](two-cubic-tests-for-a-separated-sturm-liouville-domain.md)
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Interval coefficients from interior Green columns](interval-coefficients-from-interior-green-columns.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
