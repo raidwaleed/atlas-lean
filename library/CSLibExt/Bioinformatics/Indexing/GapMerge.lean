@@ -13,6 +13,9 @@ public import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Data.List.FinRange
 import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
+import Mathlib.Data.List.Pairwise
 
 /-!
 # Dense Gap refinement of collection Burrows–Wheeler transforms
@@ -276,18 +279,13 @@ private theorem same_char {w : Fin m → List (Fin σ)} {a b : Row w}
     (hc : preceding w a = preceding w b) (hne : a ≠ b) : a.2.val ≠ 0 ∧ b.2.val ≠ 0 := by
   obtain ⟨i, p⟩ := a
   obtain ⟨j, q⟩ := b
-  by_cases hp : p.val = 0 <;> by_cases hq : q.val = 0
-  · have hij : i = j := Fin.ext (by simpa [preceding, hp, hq, marker] using hc)
+  by_cases hp : p.val = 0 <;> by_cases hq : q.val = 0 <;>
+    simp only [preceding, hp, hq, dite_true, dite_false, marker, letter, Fin.mk.injEq] at hc
+  · have hij : i = j := Fin.ext hc
     subst j
     exact (hne (by congr 1; exact Fin.ext (hp.trans hq.symm))).elim
-  · have h := congrArg Fin.val hc
-    simp only [preceding, hp, hq, dite_true, dite_false, marker, letter] at h
-    have := i.isLt
-    omega
-  · have h := congrArg Fin.val hc
-    simp only [preceding, hp, hq, dite_true, dite_false, marker, letter] at h
-    have := j.isLt
-    omega
+  · omega
+  · omega
   · exact ⟨hp, hq⟩
 
 private def Within {α : Type*} (R : α → α → Prop) (bs : List (List α)) :=
@@ -335,29 +333,17 @@ private theorem slice_perm {α : Type*} (key : α → Fin k) (xs : List α) :
   classical
   apply List.perm_iff_count.mpr
   intro a
-  have aux (cs : List (Fin k)) :
-      (cs.flatMap (fun c => slice key c xs)).count a = cs.count (key a) * xs.count a := by
-    induction cs with
-    | nil => simp
-    | cons c cs ih =>
-      simp only [List.flatMap_cons, List.count_append, ih, List.count_cons]
-      by_cases e : key a = c
-      · subst c
-        simp [slice, List.count_filter, Nat.add_mul, Nat.add_comm]
-      · have hnot : a ∉ slice key c xs := by simp [slice, e]
-        simp [List.count_eq_zero.mpr hnot, Ne.symm e]
-  rw [aux, List.count_eq_one_of_mem (List.nodup_finRange _) (List.mem_finRange _), Nat.one_mul]
+  rw [List.count_flatMap, List.sum_map_eq_nsmul_single (key a) _]
+  · rw [List.count_eq_one_of_mem (List.nodup_finRange _) (List.mem_finRange _), one_nsmul]
+    exact List.count_filter (by simp)
+  · intro c hc _
+    exact List.count_eq_zero.mpr (by simp [slice, Ne.symm hc])
 
 private theorem buckets_flat {α : Type*} (key : α → Fin k) (bs : List (List α)) :
     (buckets key bs).flatten = (List.finRange k).flatMap (fun c => slice key c bs.flatten) := by
-  unfold buckets
-  generalize List.finRange k = cs
-  induction cs with
-  | nil => rfl
-  | cons c cs ih =>
-    simp only [List.flatMap_cons, List.flatten_append, List.flatten_filter_not_isEmpty, ih,
-      slice, List.filter_flatten]
-    rfl
+  rw [buckets, List.flatten_eq_flatMap, List.flatMap_assoc]
+  simp only [← List.flatten_eq_flatMap, List.flatten_filter_not_isEmpty, slice, List.filter_flatten]
+  rfl
 
 private theorem sort_pw {α β : Type*} [LinearOrder β] (key : α → β) (xs : List α) :
     (ordered key xs).Pairwise (fun a b => key a ≤ key b) := by
@@ -458,18 +444,7 @@ private theorem groups_order (w : Fin m → List (Fin σ)) (g : Fin m → Fin k)
 private theorem projected_blocks {α β : Type*} (f : α → β) (key : β → Fin k)
     (bs : List (List α)) : buckets key (bs.map (List.map f)) =
       (buckets (key ∘ f) bs).map (List.map f) := by
-  simp only [buckets, List.map_flatMap]
-  apply List.flatMap_congr
-  intro c _
-  have comm (ls : List (List α)) : (ls.map (List.map f)).filter (!·.isEmpty) =
-      (ls.filter (!·.isEmpty)).map (List.map f) := by
-    rw [List.filter_map]
-    simp only [List.isEmpty_map, Function.comp_def]
-  rw [← comm, List.map_map, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro b _
-  simp [slice, List.filter_map, Function.comp_def]
+  simp [buckets, slice, List.map_flatMap, List.filter_map, Function.comp_def]
 
 private theorem ordered_groups (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
     (groups w g h).flatten.Pairwise (fun a b =>
@@ -538,12 +513,7 @@ private theorem flags_append {β : Type*} [DecidableEq β] (p : Option β) (xs y
   | nil => simp [startFlags]
   | cons x xs ih =>
     simp only [List.cons_append, startFlags, ih (some x)]
-    cases xs with
-    | nil => rfl
-    | cons a l =>
-      cases e : (a :: l).getLast? with
-      | none => simp_all
-      | some v => simp [e]
+    cases xs <;> simp [List.getLast?_cons]
 
 private theorem flags_const {β : Type*} [DecidableEq β] (c : β) (xs : List β)
     (eq : ∀ x ∈ xs, x = c) : startFlags (some c) xs = xs.map (fun _ => false) := by
@@ -574,11 +544,7 @@ private theorem block_flags {β : Type*} [LinearOrder β] [DecidableEq β] (ls :
         rintro rfl
         exact (lt_irrefl x) (prev x (by simp) x (by simp))
       have e : (x :: xs).getLast? = some x := by
-        rw [List.getLast?_eq_some_getLast (by simp)]
-        have mem := List.getLast_mem (l := x :: xs) (by simp)
-        rcases List.mem_cons.mp mem with h | h
-        · rw [h]
-        · rw [← eq _ h]
+        rw [List.getLast?_eq_some_getLast (by simp), ← wb.rel_getLast List.mem_cons_self]
       rw [e, Option.some_or, ih wtail ord (some x) (by
         intro v hv y hy
         have hv' : v = x := by simpa [eq_comm] using hv
@@ -618,18 +584,9 @@ private theorem flags_final (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) 
   · simpa only [Between, List.pairwise_map, List.forall_mem_map] using H.2
   · simp
 
-private theorem rows_nodup (w : Fin m → List (Fin σ)) : (rows w).Nodup := by
-  apply List.nodup_flatMap.mpr
-  constructor
-  · intro i _
-    apply (List.nodup_finRange _).map
-    intro p q eq
-    exact eq_of_heq (Sigma.mk.inj eq).2
-  · apply (List.nodup_finRange m).imp
-    intro i j h r hi hj
-    obtain ⟨p, _, rfl⟩ := List.mem_map.mp hi
-    obtain ⟨q, _, eq⟩ := List.mem_map.mp hj
-    exact h (congrArg Sigma.fst eq).symm
+private theorem rows_nodup (w : Fin m → List (Fin σ)) : (rows w).Nodup :=
+  (List.nodup_finRange m).sigma (l₂ := fun i => List.finRange ((w i).length + 1))
+    fun _ => List.nodup_finRange _
 
 private theorem short_eq_iff (w : Fin m → List (Fin σ)) {a b : Row w} (ne : a ≠ b) (h : Nat) :
     short w h a = short w h b ↔ h ≤ lcp (context w a) (context w b) := by
@@ -720,13 +677,12 @@ private def need : List Nat → Nat
   | [] => 0
   | n :: ns => max (n + 1) (need ns)
 
+private theorem need_spec (ns : List Nat) (h : Nat) : need ns ≤ h ↔ ∀ n ∈ ns, n < h := by
+  induction ns <;> simp [need, *, Nat.succ_le_iff]
+
 private theorem done_iff (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
     (interiorBits (levels (sourceBWTs w g) h)).all id = true ↔ need (interiorLCP w) ≤ h := by
-  rw [interiorBits_levels]
-  generalize interiorLCP w = ns
-  induction ns with
-  | nil => simp [need]
-  | cons n ns ih => simpa [need, max_le_iff, Nat.succ_le_iff] using and_congr Iff.rfl ih
+  simp [interiorBits_levels, List.all_eq_true, need_spec]
 
 private theorem cells_all {α : Type*} {bs : List (List α)} (ha : (cells bs).tail.all id) :
     ∀ b ∈ bs, b.length ≤ 1 := by
@@ -808,21 +764,10 @@ private theorem size_eq (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) :
 
 private theorem context_bound (w : Fin m → List (Fin σ)) (a : Row w) :
     (context w a).length ≤ (rows w).length := by
-  have aux (xs : List (Fin m)) (i : Fin m) (hi : i ∈ xs) :
-      (w i).length + 1 ≤ (xs.map (fun t => (w t).length + 1)).sum := by
-    induction xs with
-    | nil => simp at hi
-    | cons z xs ih =>
-      simp only [List.map_cons, List.sum_cons]
-      obtain rfl | his := List.mem_cons.mp hi
-      · omega
-      · have := ih his; omega
-  have n := aux _ a.1 (List.mem_finRange _)
-  simp [context, rows, List.length_flatMap]
-  omega
-
-private theorem need_spec (ns : List Nat) (h : Nat) : need ns ≤ h ↔ ∀ n ∈ ns, n < h := by
-  induction ns <;> simp [need, *, Nat.succ_le_iff]
+  simp only [context, List.length_append, List.length_map, List.length_drop, List.length_singleton,
+    rows, List.length_flatMap, List.length_finRange]
+  refine (Nat.add_le_add_right (Nat.sub_le _ _) 1).trans (List.le_sum_of_mem ?_)
+  exact List.mem_map.mpr ⟨a.1, List.mem_finRange _, rfl⟩
 
 private theorem need_max (ns : List Nat) : need ns = ns.max?.elim 0 (· + 1) := by
   induction ns with
@@ -857,12 +802,15 @@ private theorem need_bound (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) :
 private theorem updated (ns : List Nat) (h : Nat) :
     List.zipWith (fun n b => if b = true then n else n + 1) (ns.map (min h))
       (ns.map (fun n => decide (n < h + 1))) = ns.map (min (h + 1)) := by
-  induction ns with
-  | nil => rfl
-  | cons n ns ih =>
-    simp only [List.map_cons, List.zipWith_cons_cons, ih, List.cons.injEq, and_true,
-      decide_eq_true_eq]
-    split <;> omega
+  rw [List.zipWith_map, List.zipWith_self]
+  apply List.map_congr_left
+  intro n _
+  simp only [decide_eq_true_eq]
+  split <;> omega
+
+private theorem map_min_need (ns : List Nat) : ns.map (min (need ns)) = ns := by
+  conv_rhs => rw [← List.map_id ns]
+  exact List.map_congr_left fun n hn => min_eq_right ((need_spec _ _).1 le_rfl n hn).le
 
 private theorem run_correct (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (fuel h : Nat)
     (early : h ≤ need (interiorLCP w)) (enough : need (interiorLCP w) ≤ h + fuel) :
@@ -871,28 +819,16 @@ private theorem run_correct (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) 
     loop q fuel h (levels q h) ((interiorLCP w).map (min h)) =
       ⟨n, levels q n, (fullRows w).map (preceding w), interiorLCP w⟩ := by
   dsimp only
-  induction fuel generalizing h with
-  | zero =>
-    have en : h = need (interiorLCP w) := by omega
-    subst h
-    have done := (done_iff w g _).2 le_rfl
-    have ex : (interiorLCP w).map (min (need (interiorLCP w))) = interiorLCP w := by
-      conv_rhs => rw [← List.map_id (interiorLCP w)]
-      exact List.map_congr_left fun n hn => min_eq_right ((need_spec _ _).1 le_rfl n hn).le
-    simp [loop, done, decode_final w g _ done, ex]
-  | succ fuel ih =>
-    by_cases dh : need (interiorLCP w) ≤ h
-    · have en := le_antisymm early dh
-      subst h
-      have done := (done_iff w g _).2 le_rfl
-      have ex : (interiorLCP w).map (min (need (interiorLCP w))) = interiorLCP w := by
-        conv_rhs => rw [← List.map_id (interiorLCP w)]
-        exact List.map_congr_left fun n hn => min_eq_right ((need_spec _ _).1 le_rfl n hn).le
-      simp [loop, done, decode_final w g _ done, ex]
-    · have notDone := mt (done_iff w g h).1 dh
-      simp only [loop, notDone]
-      rw [← levels, interiorBits_levels, updated]
-      exact ih _ (by omega) (by omega)
+  rcases early.eq_or_lt with rfl | lt
+  · have done := (done_iff w g _).2 le_rfl
+    cases fuel <;> simp [loop, done, decode_final w g _ done, map_min_need]
+  cases fuel with
+  | zero => omega
+  | succ fuel =>
+    have notDone := mt (done_iff w g h).1 (not_le.mpr lt)
+    simp only [loop, notDone]
+    rw [← levels, interiorBits_levels, updated]
+    exact run_correct w g fuel (h + 1) lt (by omega)
 
 /-- The dense merge of genuine subcollection BWT streams emits the BWT and adjacent LCPs of
 the independently sorted full suffix rows. With interior entries its first completed depth is
@@ -928,14 +864,6 @@ private theorem single_strict : StrictMono (singleCode (σ := σ)) := by
     have e : x < y := WithBot.coe_lt_coe.mp lt
     exact Nat.add_lt_add_left (Fin.mk_lt_mk.mp e) 1
 
-private theorem map_lt {α β : Type*} [LinearOrder α] [LinearOrder β] {f : α → β}
-    (hf : StrictMono f) {a b : List α} : a.map f < b.map f ↔ a < b := by
-  induction a generalizing b with
-  | nil => cases b <;> simp
-  | cons x xs ih => cases b with
-    | nil => simp
-    | cons y ys => simp [List.cons_lt_cons_iff, ih, hf.lt_iff_lt, hf.injective.eq_iff]
-
 private def index (t : List (Fin σ)) (r : Row (fun _ : Fin 1 => t)) := r.2.val
 
 private theorem singleton_ctx (t : List (Fin σ)) (a : Row (fun _ : Fin 1 => t)) :
@@ -963,7 +891,7 @@ private theorem singleton_sa (t : List (Fin σ)) :
     intro a b ht
     exact le_of_not_gt fun gt => (not_lt_of_ge ht) (by
       rw [singleton_ctx, singleton_ctx]
-      exact (map_lt single_strict).2 gt)
+      exact (List.map_lt_map_iff _ (fun _ _ h => single_strict h)).2 gt)
   · exact List.pairwise_map.mp (pairwise_suffix_suffixArray _)
   · refine ((sort_perm _ _).map _).trans ?_
     have E : (rows (fun _ : Fin 1 => t)).map (index t) = List.range (withSentinel t).length := by
