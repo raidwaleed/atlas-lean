@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/presentation-of-a-group-extension.md"}], "id": "af_093b96ed0fa3a13f57dc25b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GroupExtension.exists_presentation"}}]}
