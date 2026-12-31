@@ -22,7 +22,11 @@ $$
 - [Integral closure of a complete DVR in a separable extension](../../../../RingTheory/valuation-rings/finite-extensions-of-complete-discrete-valuation/finite-and-is-discrete-valuation-ring-an.md), for the complete discrete valuation rings finite over $\mathcal{O}_F$
 - [Finite unramified extensions are monogenic with invertible derivative](../../../algebraic-number-theory/discriminants-ramification/maximal-unramified-subextension/exists-adjoin-eq-top-is-unit-aeval-deriv.md)
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for finite étale surjective multiplication on the two fibres (item 2)
-- [Flatness and étaleness criteria for homomorphisms of group schemes](../../../../AlgebraicGeometry/abelian-varieties/flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md), for the fibrewise criteria (items 1 and 2)
+- [Extension of an isogeny to Néron models](../../../../AlgebraicGeometry/abelian-varieties/stable-faltings-height/raynaud-isogeny-estimate/extension-of-an-isogeny-to-neron-models.md),
+  for multiplication by $m$ on the Néron model, the extension of multiplication by $m$ on $A$, whose degree
+  $m^{2 \dim A}$ is prime to $p$: finite, flat and étale at good reduction (item 3, in its local case:
+  $\mathcal{O}_F$ is a complete discrete valuation ring of mixed characteristic with finite, hence perfect,
+  residue field)
 - [Finite unramified extensions with a prescribed residue field](../../../algebraic-number-theory/discriminants-ramification/maximal-unramified-subextension/exists-is-finite-unramified-residue-fiel.md)
 - [Towers of finite unramified extensions](../../../algebraic-number-theory/discriminants-ramification/maximal-unramified-subextension/restrict-scalars.md)
 - [Complete local rings are Henselian](../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/of-is-adic-complete-maximal-ideal.md)
@@ -30,7 +34,7 @@ $$
 
 ## Expansion
 
-- Étaleness of multiplication by $m$ on the Néron model at good reduction when $p \nmid m$.
+- A published source for the divisibility statement, which is derived here.
 
 ## Sources
 
