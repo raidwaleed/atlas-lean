@@ -16,6 +16,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.DivisionPolynomialZSMul
 import MathlibExt.AlgebraicGeometry.EllipticCurve.PointTransport
 import MathlibExt.Analysis.WeierstrassParametrizationGroupIsomorphism
 import MathlibExt.Analysis.SpecialFunctions.Elliptic.HalfPeriodValues
+import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
@@ -255,61 +256,31 @@ private lemma fixes_third {N D : ℂ[X]} {b : ℂ}
     (D.continuousAt.comp (hc _ M.a0))).continuousWithinAt (s := {M.a}ᶜ)
   have heq := tendsto_nhds_unique_of_eventuallyEq h₁.tendsto h₂.tendsto he
   have ha' : M.x (b * M.a) = M.x M.a := by
-    have h := L.weierstrassP_add_coe M.a ⟨_, hfix⟩
-    change L.weierstrassP (M.a + (b * M.a - M.a)) = _ at h
-    rw [add_sub_cancel] at h
-    rw [x, x, h]
+    rw [x, x, ((L.weierstrassP_eq_weierstrassP_iff M.a0 ha).mpr (.inl hfix)).symm]
   change N.eval (M.x M.a) = M.x (b * M.a) * D.eval (M.x M.a) at heq
-  rw [ha'] at heq
-  exact heq
+  rwa [ha'] at heq
 
 end Marking
 
-private lemma degree_product {R : Type*} [CommRing R] [IsDomain R] {d : ℕ}
+/-- Over a nontrivial commutative ring, for $r$ and $d$ elements $a_i$, the polynomial
+$(X-r)(\prod_i(X-a_i))^2$ is monic of degree $2d+1$. -/
+private lemma degree_product {R : Type*} [CommRing R] [Nontrivial R] {d : ℕ}
     (a : Fin d → R) (r : R) :
-    let N := (X - C r) * (∏ i : Fin d, (X - C (a i))) ^ 2
-    N.Monic ∧ N.natDegree = 2 * d + 1 := by
-  let P := ∏ i : Fin d, (X - C (a i))
-  have hP : P.Monic := monic_prod_X_sub_C a _
-  have hdeg : P.natDegree = d := by
-    unfold P
-    rw [natDegree_prod_of_monic _ _ (fun _ _ ↦ monic_X_sub_C _)]
-    simp
-  refine ⟨(monic_X_sub_C _).mul (hP.pow _), ?_⟩
-  change ((X - C r) * P ^ 2).natDegree = _
-  rw [natDegree_mul (X_sub_C_ne_zero _) (pow_ne_zero _ hP.ne_zero), natDegree_X_sub_C,
-    natDegree_pow, hdeg, add_comm]
-
-private lemma difference_degree {R : Type*} [CommRing R] {N U : R[X]}
-    {q : ℕ} (hq : 0 < q) (hm : N.Monic) (hn : N.natDegree = q) (hu : U.Monic)
-    (hd : U.natDegree = q) : (N - U).natDegree < q := by
-  have hle := natDegree_sub_le N U
-  rw [hn, hd, max_self] at hle
-  by_contra! hge
-  have hg := le_antisymm hle hge
-  have hnz : N - U ≠ 0 := ne_zero_of_natDegree_gt (hq.trans_eq hg.symm)
-  apply leadingCoeff_ne_zero.mpr hnz
-  rw [← coeff_natDegree, hg, coeff_sub, show N.coeff q = 1 by rw [← hn]; exact hm.coeff_natDegree,
-    show U.coeff q = 1 by rw [← hd]; exact hu.coeff_natDegree, sub_self]
+    IsMonicOfDegree ((X - C r) * (∏ i, (X - C (a i))) ^ 2) (2 * d + 1) := by
+  have hp : IsMonicOfDegree (∏ i, (X - C (a i))) d := ⟨by simp, monic_prod_X_sub_C a _⟩
+  rw [Nat.add_comm, Nat.mul_comm]
+  exact (isMonicOfDegree_X_sub_one r).mul (hp.pow 2)
 
 private lemma fixed_cubic {R : Type*} [CommRing R] [IsDomain R] {N D : R[X]} {t : R}
     (ht : t ≠ 0) (ht' : t ≠ 1) (h₀ : N.eval 0 = 0) (h₁ : N.eval 1 = D.eval 1)
     (h₂ : N.eval t = t * D.eval t) : X * (X - 1) * (X - C t) ∣ N - X * D := by
-  have hd : X ∣ N - X * D := by rw [X_dvd_iff]; simp [coeff_zero_eq_eval_zero, h₀]
-  obtain ⟨P, hP⟩ := hd
-  have hd' : X - 1 ∣ P := by
-    have h := congrArg (eval 1) hP
-    rw [← C_1, dvd_iff_isRoot, IsRoot]
-    simpa [h₁] using h.symm
-  obtain ⟨Q, hQ⟩ := hd'
-  have hd'' : X - C t ∣ Q := by
-    rw [dvd_iff_isRoot, IsRoot]
-    have h := congrArg (eval t) hP
-    simp only [eval_sub, eval_mul, eval_X, hQ, h₂, sub_self, eval_one] at h
-    exact (mul_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_left ht)).resolve_left
-      (sub_ne_zero.mpr ht')
-  rw [hP, hQ, ← mul_assoc]
-  exact mul_dvd_mul_left _ hd''
+  by_cases h : N - X * D = 0
+  · rw [h]; exact dvd_zero _
+  have hd : ({0, 1, t} : Multiset R).Nodup := by simp [ht.symm, ht'.symm]
+  have hr : ({0, 1, t} : Multiset R) ⊆ (N - X * D).roots := by
+    simp [Multiset.cons_subset, mem_roots h, IsRoot, h₀, h₁, h₂]
+  simpa [mul_assoc] using (Multiset.prod_X_sub_C_dvd_iff_le_roots h _).mpr
+    ((Multiset.le_iff_subset hd).mpr hr)
 
 /-- The given multiplier has an integral Legendre model with $\deg D < \deg N = q$. -/
 public theorem integral_model (O : ValuationSubring ℂ) (b : O) {q d : ℕ} {k : ℤ}
@@ -338,19 +309,18 @@ public theorem integral_model (O : ValuationSubring ℂ) (b : O) {q d : ℕ} {k 
   let N := X * A ^ 2
   let U := (X - 1) * B ^ 2
   let D := N - U
-  have hN : N.Monic ∧ N.natDegree = q := by simpa [N, A, hq] using degree_product a 0
-  have hU : U.Monic ∧ U.natDegree = q := by simpa [U, B, hq] using degree_product c 1
-  refine ⟨M.t, N, D, hN.1, hN.2, difference_degree (by omega) hN.1 hN.2 hU.1 hU.2,
+  have hN : N.IsMonicOfDegree q := by simpa [N, A, hq] using degree_product a 0
+  have hU : U.IsMonicOfDegree q := by simpa [U, B, hq] using degree_product c 1
+  have hprod : ∀ r : ℂ, ∀ᶠ z in 𝓝[≠] r,
+      (N.map O.subtype).eval (M.x z) = M.x (b * z) * (D.map O.subtype).eval (M.x z) := by
+    have hh := legendre_product v hb0 hb hfix (fun i ↦ ⟨(hv i).1, (hv i).2.1⟩) hf
+      M.u0 M.u2 M.w0 M.w2 M.x M.s M.sn (by
+        intro z w
+        linear_combination -(M.scale z) + M.scale w) M.xu M.xw
+    simpa only [D, N, U, A, B, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub,
+      Polynomial.map_one, Polynomial.map_prod, map_X, map_C, a, c] using! hh
+  refine ⟨M.t, N, D, hN.monic, hN.natDegree_eq, hN.natDegree_sub_lt (by omega) hU,
     ⟨A, rfl⟩, ⟨B, sub_sub_cancel _ _⟩, ?_, ?_⟩
-  all_goals
-    have hprod : ∀ r : ℂ, ∀ᶠ z in 𝓝[≠] r,
-        (N.map O.subtype).eval (M.x z) = M.x (b * z) * (D.map O.subtype).eval (M.x z) := by
-      have hh := legendre_product v hb0 hb hfix (fun i ↦ ⟨(hv i).1, (hv i).2.1⟩) hf
-        M.u0 M.u2 M.w0 M.w2 M.x M.s M.sn (by
-          intro z w
-          linear_combination -(M.scale z) + M.scale w) M.xu M.xw
-      simpa only [D, N, U, A, B, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub,
-        Polynomial.map_one, Polynomial.map_prod, map_X, map_C, a, c] using! hh
   · apply fixed_cubic M.tn M.t1 (by simp [N]) (by simp [D, U])
     apply O.subtype_injective
     rw [map_mul, ← eval_map_apply, ← eval_map_apply]
