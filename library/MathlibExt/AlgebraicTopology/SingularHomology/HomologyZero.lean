@@ -77,220 +77,44 @@ namespace SSet
 
 variable {X Y : SSet.{w}} (f : X ⟶ Y) (R : C)
 
+/-- Let `X` be a simplicial set and `R` an object of a preadditive category with coproducts and
+homology. Two morphisms out of the degree-zero cycles of the chain complex of `X` with
+coefficients in `R` are equal if, for every vertex of `X`, they have the same composite with the
+morphism from `R` to the cycles given by that vertex. -/
+private lemma cycles₀_hom_ext {X : SSet.{w}} {R T : C} {g h : (X.chainComplex R).cycles 0 ⟶ T}
+    (e : ∀ x : X _⦋0⦌,
+      (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫ g =
+        (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫ h) :
+    g = h := by
+  apply (cancel_epi (X.chainComplex R).cycles₀Iso.inv).mp
+  ext x
+  have hx : X.ιChainComplex x ≫ (X.chainComplex R).cycles₀Iso.inv =
+      (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) :=
+    (Iso.comp_inv_eq _).mpr (HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)).symm
+  simpa only [reassoc_of% hx] using e x
+
 @[reassoc (attr := simp)]
 theorem homologyMap_comp_homology₀ε :
     SSet.homologyMap f R 0 ≫ Y.homology₀ε R = X.homology₀ε R := by
-  have h_epi : Epi ((X.chainComplex R).homologyπ 0) := inferInstance
   apply (cancel_epi ((X.chainComplex R).homologyπ 0)).mp
-  have hπ_nat :
-      (X.chainComplex R).homologyπ 0 ≫ SSet.homologyMap f R 0 =
-        HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-          (Y.chainComplex R).homologyπ 0 :=
-    HomologicalComplex.homologyπ_naturality (SSet.chainComplexMap f R) 0
-  suffices h_cyc :
-      HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-        (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R =
-        (X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R by
-    calc (X.chainComplex R).homologyπ 0 ≫ SSet.homologyMap f R 0 ≫ Y.homology₀ε R
-        = (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-            (Y.chainComplex R).homologyπ 0) ≫ Y.homology₀ε R := by
-          rw [← Category.assoc, hπ_nat]
-      _ = HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-            (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-          rw [Category.assoc]
-      _ = (X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R := h_cyc
-  let eX : (X.chainComplex R).cycles 0 ≅ (X.chainComplex R).X 0 :=
-    (X.chainComplex R).cycles₀Iso
-  let eY : (Y.chainComplex R).cycles 0 ≅ (Y.chainComplex R).X 0 :=
-    (Y.chainComplex R).cycles₀Iso
-  have h_cyc_eq :
-      HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-        (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R =
-        (X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R := by
-    have h_inv_eq :
-        eX.inv ≫
-          (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-            (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R) =
-        eX.inv ≫ ((X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R) := by
-      apply SSet.chainComplex_hom_ext
-      intro x
-      have h_X_ι_lift :
-          (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-            eX.hom = X.ιChainComplex x :=
-        HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-      have h_X_inv :
-          X.ιChainComplex (R := R) x ≫ eX.inv =
-            (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) := by
-        calc X.ιChainComplex x ≫ eX.inv
-            = ((X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-                eX.hom) ≫ eX.inv := by rw [h_X_ι_lift]
-          _ = (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-                (eX.hom ≫ eX.inv) := by rw [Category.assoc]
-          _ = _ := by rw [eX.hom_inv_id, Category.comp_id]
-      have h_chain_eq :
-          X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0 =
-            Y.ιChainComplex (f.app _ x) :=
-        SSet.ι_chainComplexMap_f X Y f R x
-      have h_Y1 :
-          (Y.chainComplex R).liftCycles
-              (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0) 0 (by simp) (by simp) ≫
-            eY.hom =
-            X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0 :=
-        HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-      have h_Y2 :
-          (Y.chainComplex R).liftCycles (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) ≫
-            eY.hom =
-            Y.ιChainComplex (f.app _ x) :=
-        HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-      have h_Y12 :
-          (Y.chainComplex R).liftCycles
-                (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0) 0 (by simp) (by simp) ≫
-              eY.hom =
-            (Y.chainComplex R).liftCycles (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) ≫
-              eY.hom := by
-        rw [h_Y1, h_Y2, h_chain_eq]
-      have h_lift_Y_eq :
-          (Y.chainComplex R).liftCycles
-              (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0) 0 (by simp) (by simp) =
-            (Y.chainComplex R).liftCycles (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) := by
-        exact (cancel_mono eY.hom).mp h_Y12
-      have h_left :
-          X.ιChainComplex x ≫ eX.inv ≫
-            (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-              (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R) = 𝟙 R := by
-        calc X.ιChainComplex x ≫ eX.inv ≫
-              (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R)
-            = (X.ιChainComplex x ≫ eX.inv ≫
-                HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0) ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-              simp only [Category.assoc]
-          _ = ((X.ιChainComplex x ≫ eX.inv) ≫
-                HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0) ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-              simp only [← Category.assoc]
-          _ = ((X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-                HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0) ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-              rw [h_X_inv]
-          _ = (Y.chainComplex R).liftCycles
-                (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0) 0 (by simp) (by simp) ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-              rw [HomologicalComplex.liftCycles_comp_cyclesMap]
-          _ = (Y.chainComplex R).liftCycles (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R := by
-              rw [h_lift_Y_eq]
-          _ = 𝟙 R := SSet.liftCycles_ιChainComplex_homologyπ_homology₀ε Y R (f.app _ x)
-      have h_right :
-          X.ιChainComplex x ≫ eX.inv ≫
-            ((X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R) = 𝟙 R := by
-        calc X.ιChainComplex x ≫ eX.inv ≫
-              ((X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R)
-            = (X.ιChainComplex x ≫ eX.inv ≫ (X.chainComplex R).homologyπ 0) ≫
-                X.homology₀ε R := by simp only [Category.assoc]
-          _ = ((X.ιChainComplex x ≫ eX.inv) ≫ (X.chainComplex R).homologyπ 0) ≫
-                X.homology₀ε R := by simp only [← Category.assoc]
-          _ = ((X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-                (X.chainComplex R).homologyπ 0) ≫ X.homology₀ε R := by rw [h_X_inv]
-          _ = (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫
-                (X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R := by
-              simp only [Category.assoc]
-          _ = 𝟙 R := SSet.liftCycles_ιChainComplex_homologyπ_homology₀ε X R x
-      rw [h_left, h_right]
-    calc HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-          (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R
-        = (eX.hom ≫ eX.inv) ≫
-            (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-              (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R) := by
-          rw [eX.hom_inv_id, Category.id_comp]
-      _ = eX.hom ≫
-            (eX.inv ≫
-              (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-                (Y.chainComplex R).homologyπ 0 ≫ Y.homology₀ε R)) := by
-          rw [Category.assoc]
-      _ = eX.hom ≫ (eX.inv ≫ ((X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R)) := by
-          rw [h_inv_eq]
-      _ = (eX.hom ≫ eX.inv) ≫ ((X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R) := by
-          rw [← Category.assoc]
-      _ = (X.chainComplex R).homologyπ 0 ≫ X.homology₀ε R := by
-          rw [eX.hom_inv_id, Category.id_comp]
-  exact h_cyc_eq
-
-private theorem homologyMap_comp_homology₀Iso_hom_aux :
-    SSet.homologyMap f R 0 ≫ (Y.homology₀Iso R).hom =
-      (X.homology₀Iso R).hom ≫ Sigma.map' (SSet.mapπ₀ f) (fun _ => 𝟙 R) := by
-  apply (cancel_epi ((X.chainComplex R).homologyπ 0)).mp
-  have hπ_nat := HomologicalComplex.homologyπ_naturality (SSet.chainComplexMap f R) 0
-  calc (X.chainComplex R).homologyπ 0 ≫ SSet.homologyMap f R 0 ≫ (Y.homology₀Iso R).hom
-      = (HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-          (Y.chainComplex R).homologyπ 0) ≫ (Y.homology₀Iso R).hom := by
-        rw [← Category.assoc, hπ_nat]
-    _ = HomologicalComplex.cyclesMap (SSet.chainComplexMap f R) 0 ≫
-          (Y.chainComplex R).homologyπ 0 ≫ (Y.homology₀Iso R).hom := by
-        rw [Category.assoc]
-    _ = (X.chainComplex R).homologyπ 0 ≫ (X.homology₀Iso R).hom ≫
-          Sigma.map' (SSet.mapπ₀ f) (fun _ => 𝟙 R) := by
-        let eX : (X.chainComplex R).cycles 0 ≅ (X.chainComplex R).X 0 :=
-          (X.chainComplex R).cycles₀Iso
-        let eY : (Y.chainComplex R).cycles 0 ≅ (Y.chainComplex R).X 0 :=
-          (Y.chainComplex R).cycles₀Iso
-        apply (cancel_epi eX.inv).mp
-        apply SSet.chainComplex_hom_ext
-        intro x
-        have h_X_inv :
-            X.ιChainComplex (R := R) x ≫ eX.inv =
-              (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) := by
-          have h :
-              (X.chainComplex R).liftCycles
-                    (X.ιChainComplex x) 0 (by simp) (by simp) ≫ eX.hom =
-                X.ιChainComplex x :=
-            HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-          calc X.ιChainComplex x ≫ eX.inv
-              = ((X.chainComplex R).liftCycles _ 0 (by simp) (by simp) ≫ eX.hom) ≫ eX.inv := by
-                rw [h]
-            _ = _ ≫ (eX.hom ≫ eX.inv) := by rw [Category.assoc]
-            _ = _ := by rw [eX.hom_inv_id, Category.comp_id]
-        have h_lift_Y_eq :
-            (Y.chainComplex R).liftCycles
-                (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0)
-                  0 (by simp) (by simp) =
-              (Y.chainComplex R).liftCycles
-                (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) := by
-          have h1 :
-              (Y.chainComplex R).liftCycles
-                    (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0)
-                      0 (by simp) (by simp) ≫ eY.hom =
-                X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0 :=
-            HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-          have h2 :
-              (Y.chainComplex R).liftCycles
-                    (Y.ιChainComplex (f.app _ x)) 0 (by simp) (by simp) ≫ eY.hom =
-                Y.ιChainComplex (f.app _ x) :=
-            HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-          have :
-              (Y.chainComplex R).liftCycles
-                    (X.ιChainComplex x ≫ (SSet.chainComplexMap f R).f 0)
-                      0 (by simp) (by simp) ≫ eY.hom =
-                (Y.chainComplex R).liftCycles
-                    (Y.ιChainComplex (f.app _ x))
-                      0 (by simp) (by simp) ≫ eY.hom := by
-            rw [h1, h2, SSet.ι_chainComplexMap_f]
-          exact (cancel_mono eY.hom).mp this
-        simp only [← Category.assoc, h_X_inv]
-        rw [HomologicalComplex.liftCycles_comp_cyclesMap]
-        rw [h_lift_Y_eq]
-        simp only [Category.assoc]
-        rw [SSet.liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom Y R (f.app _ x)]
-        rw [SSet.liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom_assoc X R x]
-        simp only [Sigma.ι_comp_map', Category.id_comp, SSet.mapπ₀_mk]
+  rw [HomologicalComplex.homologyπ_naturality_assoc]
+  refine cycles₀_hom_ext fun x ↦ ?_
+  simp only [HomologicalComplex.liftCycles_comp_cyclesMap_assoc, ι_chainComplexMap_f,
+    liftCycles_ιChainComplex_homologyπ_homology₀ε]
 
 @[reassoc]
 theorem homologyMap_comp_homology₀Iso_hom :
     SSet.homologyMap f R 0 ≫ (Y.homology₀Iso R).hom =
       (X.homology₀Iso R).hom ≫ (sigmaConst.obj R).map (SSet.π₀Functor.map f) := by
-  have h := homologyMap_comp_homology₀Iso_hom_aux f R
-  convert h
-  rfl
+  change _ = (X.homology₀Iso R).hom ≫
+    Sigma.map' (f := fun _ : π₀ Y ↦ R) (g := fun _ : π₀ X ↦ R) (mapπ₀ f) fun _ ↦ 𝟙 R
+  apply (cancel_epi ((X.chainComplex R).homologyπ 0)).mp
+  rw [HomologicalComplex.homologyπ_naturality_assoc]
+  refine cycles₀_hom_ext fun x ↦ ?_
+  simp only [HomologicalComplex.liftCycles_comp_cyclesMap_assoc, ι_chainComplexMap_f,
+    liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom,
+    liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom_assoc, Sigma.ι_comp_map', mapπ₀_mk,
+    Category.id_comp]
 
 /-- The canonical degree-zero homology isomorphism is natural in the coefficient object. -/
 @[reassoc]
@@ -299,60 +123,16 @@ theorem homology₀Iso_hom_naturality_coefficient
     HomologicalComplex.homologyMap (((SSet.chainComplexFunctor C).map a).app X) 0 ≫
         (X.homology₀Iso S).hom =
       (X.homology₀Iso R).hom ≫ Limits.Sigma.map (fun _ : SSet.π₀ X => a) := by
-  let φ := ((SSet.chainComplexFunctor C).map a).app X
   apply (cancel_epi ((X.chainComplex R).homologyπ 0)).mp
-  have hπ_nat := HomologicalComplex.homologyπ_naturality φ 0
-  rw [← Category.assoc, hπ_nat, Category.assoc]
-  let eR : (X.chainComplex R).cycles 0 ≅ (X.chainComplex R).X 0 :=
-    (X.chainComplex R).cycles₀Iso
-  let eS : (X.chainComplex S).cycles 0 ≅ (X.chainComplex S).X 0 :=
-    (X.chainComplex S).cycles₀Iso
-  apply (cancel_epi eR.inv).mp
-  apply SSet.chainComplex_hom_ext
-  intro x
-  have h_R_inv :
-      X.ιChainComplex (R := R) x ≫ eR.inv =
-        (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) := by
-    have h :
-        (X.chainComplex R).liftCycles
-              (X.ιChainComplex x) 0 (by simp) (by simp) ≫ eR.hom =
-          X.ιChainComplex x :=
-      HomologicalComplex.liftCycles_i _ _ 0 (by simp) (by simp)
-    calc
-      X.ιChainComplex x ≫ eR.inv =
-          ((X.chainComplex R).liftCycles _ 0 (by simp) (by simp) ≫ eR.hom) ≫ eR.inv := by
-            rw [h]
-      _ = _ ≫ (eR.hom ≫ eR.inv) := by rw [Category.assoc]
-      _ = _ := by rw [eR.hom_inv_id, Category.comp_id]
-  simp only [← Category.assoc, h_R_inv]
-  rw [HomologicalComplex.liftCycles_comp_cyclesMap]
-  have hcoeff :
-      X.ιChainComplex (R := R) x ≫ φ.f 0 =
-        a ≫ X.ιChainComplex (R := S) x := by
-    change Sigma.ι (fun _ : X.obj (Opposite.op (SimplexCategory.mk 0)) => (R : C)) x ≫
-        Limits.Sigma.map (fun _ : X.obj (Opposite.op (SimplexCategory.mk 0)) => a) =
-      a ≫ Sigma.ι (fun _ : X.obj (Opposite.op (SimplexCategory.mk 0)) => (S : C)) x
-    rw [Limits.Sigma.ι_map]
-  have h_lift_S_eq :
-      (X.chainComplex S).liftCycles
-          (X.ιChainComplex (R := R) x ≫ φ.f 0) 0 (by simp) (by simp) =
-        a ≫ (X.chainComplex S).liftCycles
-          (X.ιChainComplex (R := S) x) 0 (by simp) (by simp) := by
-    apply (cancel_mono eS.hom).mp
-    change (X.chainComplex S).liftCycles
-          (X.ιChainComplex (R := R) x ≫ φ.f 0) 0 (by simp) (by simp) ≫
-          (X.chainComplex S).iCycles 0 =
-        (a ≫ (X.chainComplex S).liftCycles
-          (X.ιChainComplex (R := S) x) 0 (by simp) (by simp)) ≫
-          (X.chainComplex S).iCycles 0
-    rw [HomologicalComplex.liftCycles_i]
-    rw [Category.assoc, HomologicalComplex.liftCycles_i]
-    exact hcoeff
-  rw [h_lift_S_eq]
-  simp only [Category.assoc]
-  rw [SSet.liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom]
-  rw [SSet.liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom_assoc]
-  rw [Limits.Sigma.ι_map]
+  rw [HomologicalComplex.homologyπ_naturality_assoc]
+  refine cycles₀_hom_ext fun x ↦ ?_
+  have ha : X.ιChainComplex x ≫ (((SSet.chainComplexFunctor C).map a).app X).f 0 =
+      a ≫ X.ιChainComplex x := by
+    simp [ιChainComplex, chainComplexFunctor]
+  simp only [HomologicalComplex.liftCycles_comp_cyclesMap_assoc, ha,
+    liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom_assoc, Limits.Sigma.ι_map]
+  rw [← liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom,
+    HomologicalComplex.comp_liftCycles_assoc]
 
 end SSet
 
@@ -380,54 +160,24 @@ theorem isIso_singularHomologyMap_zero_of_pathConnected
   exact @IsIso.of_isIso_fac_right C _ _ _ _ _ _ _ hY hX
     (singularHomologyMap_comp_singularHomology₀ε f R)
 
-private theorem singularHomologyMap_comp_singularHomology₀Iso_hom_aux :
-    SSet.homologyMap (TopCat.toSSet.map f) R 0 ≫
-      (((TopCat.toSSet.obj Y).homology₀Iso R).hom ≫
-        Sigma.map' (C := C)
-          (f := fun _ : ZerothHomotopy Y => R)
-          (g := fun _ : SSet.π₀ (TopCat.toSSet.obj Y) => R)
-          (TopCat.zerothHomotopyEquiv (X := Y)).symm (fun _ => 𝟙 R)) =
-      (((TopCat.toSSet.obj X).homology₀Iso R).hom ≫
-        Sigma.map' (C := C)
-          (f := fun _ : ZerothHomotopy X => R)
-          (g := fun _ : SSet.π₀ (TopCat.toSSet.obj X) => R)
-          (TopCat.zerothHomotopyEquiv (X := X)).symm (fun _ => 𝟙 R)) ≫
-        Sigma.map' (C := C)
-          (f := fun _ : ZerothHomotopy Y => R)
-          (g := fun _ : ZerothHomotopy X => R)
-          (TopCat.zerothHomotopyMap f) (fun _ => 𝟙 R) := by
-  have hS := SSet.homologyMap_comp_homology₀Iso_hom_aux (TopCat.toSSet.map f) R
-  have h_square :
-      Sigma.map' (C := C)
-        (f := fun _ : SSet.π₀ (TopCat.toSSet.obj Y) => R)
-        (g := fun _ : SSet.π₀ (TopCat.toSSet.obj X) => R)
-        (SSet.mapπ₀ (TopCat.toSSet.map f)) (fun _ => 𝟙 R) ≫
-      Sigma.map' (C := C)
-        (f := fun _ : ZerothHomotopy Y => R)
-        (g := fun _ : SSet.π₀ (TopCat.toSSet.obj Y) => R)
-        (TopCat.zerothHomotopyEquiv (X := Y)).symm (fun _ => 𝟙 R) =
-      Sigma.map' (C := C)
-        (f := fun _ : ZerothHomotopy X => R)
-        (g := fun _ : SSet.π₀ (TopCat.toSSet.obj X) => R)
-        (TopCat.zerothHomotopyEquiv (X := X)).symm (fun _ => 𝟙 R) ≫
-      Sigma.map' (C := C)
-        (f := fun _ : ZerothHomotopy Y => R)
-        (g := fun _ : ZerothHomotopy X => R)
-        (TopCat.zerothHomotopyMap f) (fun _ => 𝟙 R) := by
-    apply Sigma.hom_ext
-    intro q
-    simp only [← Category.assoc, Sigma.ι_comp_map', Category.id_comp]
-    rw [TopCat.zerothHomotopyEquiv_symm_naturality f q]
-  rw [← Category.assoc, hS, Category.assoc, h_square, ← Category.assoc]
-
 @[reassoc]
 theorem singularHomologyMap_comp_singularHomology₀Iso_hom :
     ((AlgebraicTopology.singularHomologyFunctor C 0).obj R).map f ≫
       (Y.singularHomology₀Iso R).hom =
       (X.singularHomology₀Iso R).hom ≫
         (zerothHomotopyCoproductFunctor R).map f := by
-  have h := singularHomologyMap_comp_singularHomology₀Iso_hom_aux f R
-  convert h; rfl
+  change SSet.homologyMap (toSSet.map f) R 0 ≫ ((toSSet.obj Y).homology₀Iso R).hom ≫
+      (sigmaConst.obj R).map zerothHomotopyEquiv.toIso.inv =
+    (((toSSet.obj X).homology₀Iso R).hom ≫
+      (sigmaConst.obj R).map zerothHomotopyEquiv.toIso.inv) ≫
+        (sigmaConst.obj R).map (↾(zerothHomotopyMap f))
+  have h : ↾(SSet.mapπ₀ (toSSet.map f)) ≫ zerothHomotopyEquiv.toIso.inv =
+      zerothHomotopyEquiv.toIso.inv ≫ ↾(zerothHomotopyMap f) := by
+    ext q
+    exact zerothHomotopyEquiv_symm_naturality f q
+  rw [Category.assoc, ← Functor.map_comp, ← h, Functor.map_comp]
+  exact (SSet.homologyMap_comp_homology₀Iso_hom_assoc (toSSet.map f) R _).trans
+    (Category.assoc _ _ _)
 
 /-- The canonical singular degree-zero homology isomorphism is natural in the coefficient object. -/
 @[reassoc]
@@ -471,29 +221,8 @@ theorem singularHomology₀ε_naturality_coefficient
     apply Sigma.hom_ext
     intro q
     simp
-  calc
-    ((AlgebraicTopology.singularHomologyFunctor C 0).map a).app X ≫
-          X.singularHomology₀ε S =
-        ((AlgebraicTopology.singularHomologyFunctor C 0).map a).app X ≫
-          (X.singularHomology₀Iso S).hom ≫ Sigma.desc (fun _ => 𝟙 S) := by
-            rw [X.singularHomology₀Iso_sigma_desc_id]
-    _ = (((AlgebraicTopology.singularHomologyFunctor C 0).map a).app X ≫
-          (X.singularHomology₀Iso S).hom) ≫ Sigma.desc (fun _ => 𝟙 S) := by
-            rw [Category.assoc]
-    _ = ((X.singularHomology₀Iso R).hom ≫
-          Limits.Sigma.map (fun _ : ZerothHomotopy X => a)) ≫
-          Sigma.desc (fun _ => 𝟙 S) := by
-            rw [singularHomology₀Iso_hom_naturality_coefficient]
-    _ = (X.singularHomology₀Iso R).hom ≫
-          (Limits.Sigma.map (fun _ : ZerothHomotopy X => a) ≫
-            Sigma.desc (fun _ => 𝟙 S)) := by
-            rw [Category.assoc]
-    _ = (X.singularHomology₀Iso R).hom ≫
-          (Sigma.desc (fun _ => 𝟙 R) ≫ a) := by rw [h_fold]
-    _ = ((X.singularHomology₀Iso R).hom ≫ Sigma.desc (fun _ => 𝟙 R)) ≫ a := by
-          rw [← Category.assoc]
-    _ = X.singularHomology₀ε R ≫ a := by
-          rw [X.singularHomology₀Iso_sigma_desc_id]
+  rw [← X.singularHomology₀Iso_sigma_desc_id S, ← X.singularHomology₀Iso_sigma_desc_id R,
+    singularHomology₀Iso_hom_naturality_coefficient_assoc, h_fold, Category.assoc]
 
 /-- Packages the objectwise canonical singular degree-zero homology isomorphisms
 into a natural isomorphism from the degree-zero singular-homology functor at
