@@ -28,14 +28,14 @@ throughout $U\times I$. On a face with outward unit normal $n$, the outward ener
 
 ## Proof depends on
 
-- [Product rule in coordinates](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
-- [Differentiating sums](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/sum.md)
+- [Product rule in coordinates](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md), for $\partial(\rho u_iu_i)$, $\partial(Ku_j)$ and $\partial_j(u_i\sigma_{ij})=\sigma_{ij}\partial_ju_i+u_i\partial_j\sigma_{ij}$, each factor being differentiable in the variable used.
+- [Differentiating sums](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/sum.md), for the derivatives of the finite sums over the repeated indices $i,j\in\{1,2,3\}$ and of constant multiples such as $\tfrac12\rho|u|^2$ (plain text; Mathlib, `deriv_sum`, `deriv_const_mul`).
+- The identities $\partial_t K=u_i\,\partial_t(\rho u_i)-\tfrac12|u|^2\,\partial_t\rho$ and $\partial_j(Ku_j)=u_i\,\partial_j(\rho u_iu_j)-\tfrac12|u|^2\,\partial_j(\rho u_j)$, from the product rule (plain text).
+- The contraction $J\cdot n=Ku\cdot n-u_i\sigma_{ij}n_j=Ku\cdot n-u\cdot(\sigma n)$ with the traction $\sigma n$ of the traction page, and the stress split $\sigma_{ij}\partial_ju_i=-p\,\delta_{ij}\partial_ju_i+\tau_{ij}\partial_ju_i=-p\operatorname{div}u+\tau_{ij}\partial_ju_i$, by the entries of the identity matrix and, with the symmetry of $\tau$, the index swap $\tau_{ij}\partial_ju_i=\tau_{ij}D_{ij}$ (plain text; Mathlib, `Matrix.mulVec`, `Matrix.dotProduct_mulVec`, `Matrix.one_apply`, `Matrix.transpose_apply`).
 
 ## Expansion
 
-The physical inputs are classical mass continuity (Lamb, Art. 7 (5), p. 6) and the material Cauchy momentum balance (Arts. 5 (1) and 6, p. 3; Art. 323, p. 572; Art. 325 (4), p. 573; Art. 328 (1), p. 576). The latter enters through the conservative momentum law above. For the integral route, use the [volume transport formula](reynolds-transport-theorem-volume-form.md) to localize mass conservation and Newton's law for arbitrary material volumes, subject to the transport and divergence theorems' hypotheses.
-
-Define the kinetic energy current separately and state its normal component, distinguishing advection from traction power. Then state the local work balance, keeping body-force work, pressure work and viscous power distinct (Lamb, Art. 329 (1)–(4), pp. 579–580). The [boundary transport formula](reynolds-transport-theorem-flux-form.md) gives context for moving boundaries.
+- Formalize the statement.
 
 ## Sources
 
