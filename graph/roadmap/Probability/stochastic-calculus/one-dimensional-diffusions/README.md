@@ -17,6 +17,7 @@
 - [Finiteness and variance of interior band occupation](finiteness-and-variance-of-interior-band-occupation.md)
 - [Band occupation moments at inaccessible endpoints](band-moments-at-inaccessible-endpoints.md)
 - [Scale and boundaries of logistic Brownian motion](logistic-brownian-boundaries.md)
+- [Brownian restart in new coordinates](brownian-restart-in-new-coordinates.md)
 - [Path functionals between prescribed frequencies](functionals-between-prescribed-frequencies.md)
 - [Resolvents, Green functions and spectral expansions](resolvent-and-green-spectral-agreement.md)
 - [Moments of first-passage and absorption times](first-passage-moments-and-variances.md)

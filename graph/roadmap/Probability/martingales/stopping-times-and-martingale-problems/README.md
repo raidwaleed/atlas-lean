@@ -8,6 +8,7 @@
 - [Hitting times after an index are stopping times](hitting-times-after-an-index-are-stopping-times.md)
 - [Hitting times between two indices are stopping times](hitting-times-between-two-indices-are-stopping-times.md)
 - [Stopped values at stopping times with countably many values](stopped-values-at-countably-valued-stopping-times.md)
+- [Observing a continuous process at a stopping time](observing-a-continuous-process-at-a-stopping-time.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](martingales-and-martingale-problems-are-preserve.md)
 - [Compensator of the square of a Dynkin martingale](compensator-of-the-square-of-a-dynkin-martingale.md)
 - [Predictable quadratic variation of Dynkin martingales for bounded-rate jump processes](predictable-quadratic-variation-of-dynkin-martin.md)
