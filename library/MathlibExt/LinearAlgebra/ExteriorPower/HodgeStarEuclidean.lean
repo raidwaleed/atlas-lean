@@ -66,33 +66,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- On a finite-dimensional real inner product space the inner product, viewed as a bilinear form,
 is bijective onto the dual. -/
 theorem bijective_innerₗ : Function.Bijective (innerₗ V) := by
-  let b := stdOrthonormalBasis ℝ V
-  constructor
-  · intro x y hxy
-    have h : ∀ w, ⟪x, w⟫_ℝ = ⟪y, w⟫_ℝ := by
-      intro w
-      have hw := LinearMap.congr_fun hxy w
-      simpa [innerₗ_apply_apply] using hw
-    have hsub : ⟪x - y, x - y⟫_ℝ = 0 := by
-      simp only [inner_sub_left, inner_sub_right]
-      have hx : ⟪x, x⟫_ℝ = ⟪y, x⟫_ℝ := h x
-      have hy : ⟪x, y⟫_ℝ = ⟪y, y⟫_ℝ := h y
-      have hcomm : ⟪y, x⟫_ℝ = ⟪x, y⟫_ℝ := (real_inner_comm x y)
-      linarith
-    exact sub_eq_zero.mp (inner_self_eq_zero.mp hsub)
-  · intro φ
-    let v : V := ∑ i, φ (b i) • b i
-    refine ⟨v, ?_⟩
-    apply b.toBasis.ext
-    intro j
-    change (innerₗ V) v (b j) = φ (b j)
-    simp only [v, map_sum, LinearMap.sum_apply, map_smul, LinearMap.smul_apply,
-      innerₗ_apply_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single j]
-    · simp
-    · intro i _ hij
-      simp [orthonormal_iff_ite.mp b.orthonormal, hij]
-    · intro hj; simp at hj
+  have hinj : Function.Injective (innerₗ V) := fun x y h =>
+    ext_inner_right ℝ fun w => LinearMap.congr_fun h w
+  exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    Subspace.dual_finrank_eq.symm).mp hinj⟩
 
 /-- The isomorphism `⋀^n V ≃ₗ[ℝ] ℝ` taking the value `1` on the wedge of all the vectors of an
 orthonormal basis `b`, in order; `b` may be indexed by any finite linearly ordered type. Choosing it
@@ -144,93 +121,24 @@ theorem hodgeStar_spec
     simp
   exact LinearMap.congr_fun key y
 
-omit [FiniteDimensional ℝ V] in
-private theorem bilin_exteriorPower_basis
-    (b : OrthonormalBasis ι ℝ V) {k : ℕ}
-    (I J : Set.powersetCard ι k) :
-    LinearMap.BilinForm.exteriorPower (innerₗ V) k
-        (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J) =
-      if I = J then 1 else 0 := by
-  rw [exteriorPower.basis_apply, exteriorPower.basis_apply]
-  simp only [exteriorPower.ιMulti_family]
-  have hdet : LinearMap.BilinForm.exteriorPower (innerₗ V) k
-        (exteriorPower.ιMulti ℝ k
-          (⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm I)))
-        (exteriorPower.ιMulti ℝ k
-          (⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm J))) =
-      (Matrix.of fun i j =>
-        ⟪(⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm I)) j,
-          (⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm J)) i⟫_ℝ).det := by
-    simp only [LinearMap.BilinForm.bilinForm_ιMulti_ιMulti,
-      innerₗ_apply_apply]
-  rw [hdet]
-  split_ifs with h
-  · subst h
-    rw [← Matrix.det_one (n := Fin k) (R := ℝ)]
-    congr 1
-    ext i j
-    simp only [Matrix.of_apply, Matrix.one_apply, Function.comp_apply]
-    have hinj : Function.Injective (Set.powersetCard.ofFinEmbEquiv.symm I) :=
-      (Set.powersetCard.ofFinEmbEquiv.symm I).injective
-    by_cases hij : i = j
-    · subst hij; simp
-    · rw [ite_eq_right hij]
-      change ⟪b ((Set.powersetCard.ofFinEmbEquiv.symm I) j),
-        b ((Set.powersetCard.ofFinEmbEquiv.symm I) i)⟫_ℝ = 0
-      exact b.orthonormal.inner_eq_zero (hinj.ne (fun hh => hij hh.symm))
-  · obtain ⟨x, hxJ, hxI⟩ :=
-      (Set.powersetCard.exists_mem_notMem_iff_ne J I).mp (Ne.symm h)
-    obtain ⟨i, hi⟩ :=
-      (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem J x).mpr hxJ
-    apply Matrix.det_eq_zero_of_row_eq_zero i
-    intro j
-    simp only [Matrix.of_apply, Function.comp_apply]
-    have hne : (Set.powersetCard.ofFinEmbEquiv.symm I) j ≠ x := by
-      intro hmem
-      apply hxI
-      rw [← hmem]
-      exact (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem I _).mp
-        ⟨j, rfl⟩
-    rw [hi]
-    simp [hne]
-
 /-- The exterior power of the inner-product bilinear form is the inner product of the exterior
 power. -/
 theorem exteriorPower_innerₗ_apply {k : ℕ} (x y : ⋀[ℝ]^k V) :
     LinearMap.BilinForm.exteriorPower (innerₗ V) k x y = ⟪x, y⟫_ℝ := by
-  let b := stdOrthonormalBasis ℝ V
-  have horth : ∀ I J, ⟪b.toBasis.exteriorPower k I,
-        b.toBasis.exteriorPower k J⟫_ℝ = if I = J then 1 else 0 := by
-    intro I J
-    have h := (orthonormal_iff_ite.mp (b.exteriorPower k).orthonormal) I J
-    rwa [← OrthonormalBasis.coe_toBasis,
-      OrthonormalBasis.toBasis_exteriorPower] at h
-  have hFG : LinearMap.BilinForm.exteriorPower (innerₗ V) k =
-      innerₗ (⋀[ℝ]^k V) := by
-    apply (b.toBasis.exteriorPower k).ext
-    intro I
-    apply (b.toBasis.exteriorPower k).ext
-    intro J
-    rw [innerₗ_apply_apply, bilin_exteriorPower_basis b, horth I J]
-  calc LinearMap.BilinForm.exteriorPower (innerₗ V) k x y
-      = (innerₗ (⋀[ℝ]^k V)) x y :=
-        LinearMap.congr_fun (LinearMap.congr_fun hFG x) y
-    _ = ⟪x, y⟫_ℝ := innerₗ_apply_apply x y
+  have h : LinearMap.BilinForm.exteriorPower (innerₗ V) k = innerₗ (⋀[ℝ]^k V) := by
+    apply exteriorPower.linearMap_ext
+    ext u v
+    simp [exteriorPower.inner_ιMulti_ιMulti]
+  exact LinearMap.congr_fun (LinearMap.congr_fun h x) y
 
-omit [FiniteDimensional ℝ V] in
-private theorem bilin_apply_eq_of_basis
-    (b : OrthonormalBasis ι ℝ V) {k : ℕ}
-    (F G : LinearMap.BilinForm ℝ (⋀[ℝ]^k V))
-    (h : ∀ I J, F (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J) =
-      G (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J))
-    (x y : ⋀[ℝ]^k V) : F x y = G x y := by
-  have hFG : F = G := by
-    apply (b.toBasis.exteriorPower k).ext
-    intro I
-    apply (b.toBasis.exteriorPower k).ext
-    intro J
-    exact h I J
-  rw [hFG]
+private theorem bilin_exteriorPower_basis
+    (b : OrthonormalBasis ι ℝ V) {k : ℕ} (I J : Set.powersetCard ι k) :
+    LinearMap.BilinForm.exteriorPower (innerₗ V) k
+        (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J) =
+      if I = J then 1 else 0 := by
+  simpa only [exteriorPower_innerₗ_apply, ← OrthonormalBasis.toBasis_exteriorPower,
+    OrthonormalBasis.coe_toBasis] using
+      orthonormal_iff_ite.mp (b.exteriorPower k).orthonormal I J
 
 omit [FiniteDimensional ℝ V] in
 private theorem wedgePairing_basis
@@ -281,15 +189,9 @@ private theorem hodgeStar_basis_aux
       (LinearMap.BilinForm.exteriorPower (innerₗ V) l) :=
     (LinearMap.BilinForm.bijective_exteriorPower (innerₗ V) l
       bijective_innerₗ).injective
-  apply hinj
-  apply (b.toBasis.exteriorPower l).ext
-  intro J
+  refine hinj ((b.toBasis.exteriorPower l).ext fun J => ?_)
   rw [hodgeStar_spec, wedgePairing_basis b vol hvol hkl hlk I J]
-  by_cases hJ : J = Set.powersetCard.compl hlk I
-  · subst hJ
-    simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis]
-  · have hCJ : Set.powersetCard.compl hlk I ≠ J := fun hh => hJ hh.symm
-    simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis, hJ, hCJ]
+  simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis, eq_comm]
 
 /-- **The star of a basis wedge.** For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an
 orthonormal basis `b` (indexed by any finite linearly ordered type), Mathlib's Hodge star
@@ -471,30 +373,17 @@ theorem hodgeStar_isometry
     ⟪⋆[vol, hkl] x, ⋆[vol, hkl] y⟫_ℝ = ⟪x, y⟫_ℝ := by
   have hlk : l + k = Fintype.card ι := by rw [← Module.finrank_eq_card_basis b.toBasis]; omega
   rw [← exteriorPower_innerₗ_apply, ← exteriorPower_innerₗ_apply]
-  have key : ∀ x y : ⋀[ℝ]^k V,
-      LinearMap.BilinForm.exteriorPower (innerₗ V) l
-          (⋆[vol, hkl] x) (⋆[vol, hkl] y) =
-        LinearMap.BilinForm.exteriorPower (innerₗ V) k x y := by
-    intro x y
-    have h := bilin_apply_eq_of_basis b
-      (F := LinearMap.BilinForm.comp
-        (LinearMap.BilinForm.exteriorPower (innerₗ V) l)
-        (⋆[vol, hkl]).toLinearMap (⋆[vol, hkl]).toLinearMap)
-      (G := LinearMap.BilinForm.exteriorPower (innerₗ V) k) (x := x) (y := y)
-      (by
-        intro I J
-        simp only [LinearMap.BilinForm.comp_apply, LinearEquiv.coe_toLinearMap]
-        by_cases hIJ : I = J
-        · subst hIJ
-          simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
-            map_smul, bilin_exteriorPower_basis, sign_cast_mul_self]
-        · have hCIJ : Set.powersetCard.compl hlk I ≠
-              Set.powersetCard.compl hlk J :=
-            (Set.powersetCard.compl hlk).injective.ne hIJ
-          simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
-            map_smul, bilin_exteriorPower_basis, hIJ, hCIJ])
-    simpa [LinearMap.BilinForm.comp_apply] using h
-  exact key x y
+  refine LinearMap.BilinForm.ext_iff.mp (LinearMap.BilinForm.ext_basis
+    (B := (LinearMap.BilinForm.exteriorPower (innerₗ V) l).comp
+      (⋆[vol, hkl]).toLinearMap (⋆[vol, hkl]).toLinearMap)
+    (b.toBasis.exteriorPower k) fun I J => ?_) x y
+  simp only [LinearMap.BilinForm.comp_apply, LinearEquiv.coe_toLinearMap]
+  by_cases hIJ : I = J
+  · subst hIJ
+    simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
+      map_smul, bilin_exteriorPower_basis, sign_cast_mul_self]
+  · simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
+      map_smul, bilin_exteriorPower_basis, hIJ]
 
 /-- **The double star.** For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an orthonormal
 basis `b` (indexed by any finite linearly ordered type), starring twice on `⋀^k V` with Mathlib's
