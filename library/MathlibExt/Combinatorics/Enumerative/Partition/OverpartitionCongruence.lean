@@ -36,7 +36,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Analytic.ConvergenceRadius
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
@@ -563,16 +562,6 @@ private theorem opc_intCast_residue (x r : ℤ) (h : x % 5 = r) :
   subst r
   exact (ZMod.intCast_mod x 5).symm
 
-/-- In `ZMod 5`, squares equal to `1` come from `±1`. -/
-private theorem opc_sq_eq_one_iff :
-    ∀ a : ZMod 5, a ^ 2 = 1 ↔ a = 1 ∨ a = 4 := by
-  decide
-
-/-- In `ZMod 5`, squares equal to `4` come from `±2`. -/
-private theorem opc_sq_eq_four_iff :
-    ∀ a : ZMod 5, a ^ 2 = 4 ↔ a = 2 ∨ a = 3 := by
-  decide
-
 private theorem opc_sq_zero (x : ℤ) (h : x % 5 = 0) :
     ((((x ^ 2 : ℤ))) : ZMod 5) = 0 := by
   rw [Int.cast_pow, opc_intCast_residue x 0 h]
@@ -580,13 +569,13 @@ private theorem opc_sq_zero (x : ℤ) (h : x % 5 = 0) :
 
 private theorem opc_sq_one (x : ℤ) (h : x % 5 = 1 ∨ x % 5 = 4) :
     ((((x ^ 2 : ℤ))) : ZMod 5) = 1 := by
-  rw [Int.cast_pow, opc_sq_eq_one_iff]
-  exact h.imp (opc_intCast_residue x 1) (opc_intCast_residue x 4)
+  rw [Int.cast_pow]
+  obtain h | h := h <;> rw [opc_intCast_residue x _ h] <;> decide
 
 private theorem opc_sq_four (x : ℤ) (h : x % 5 = 2 ∨ x % 5 = 3) :
     ((((x ^ 2 : ℤ))) : ZMod 5) = 4 := by
-  rw [Int.cast_pow, opc_sq_eq_four_iff]
-  exact h.imp (opc_intCast_residue x 2) (opc_intCast_residue x 3)
+  rw [Int.cast_pow]
+  obtain h | h := h <;> rw [opc_intCast_residue x _ h] <;> decide
 
 private theorem opc_supportA : opcSupportedMod ℤ 5 0 opcA :=
   opc_support_thetaOn _ 0 opc_sq_zero
@@ -748,127 +737,33 @@ private theorem opc_finite_sqFiber (P Q : ℤ → Prop) (N : ℕ) :
     opc_finite_prodFiber _ _ hfinP hfinQ N
   exact @Finite.of_equiv _ _ hfin (opcFiberSqEquiv P Q N)
 
-private theorem opc_dvd_add (x y : ℤ)
-    (hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5))) : (5 : ℤ) ∣ x + 2 * y := by
-  have h5 : (5 : ZMod 5) = 0 := by decide
-  have e : ((((x + 2 * y : ℤ))) : ZMod 5) = 0 := by
-    have e1 : ((((x + 2 * y : ℤ))) : ZMod 5)
-        = ((x : ZMod 5)) + 2 * ((y : ZMod 5)) := by push_cast; ring
-    have e2 : (3 : ZMod 5) * ((y : ZMod 5)) + 2 * ((y : ZMod 5))
-        = 5 * ((y : ZMod 5)) := by ring
-    rw [e1, hmod, e2, h5, zero_mul]
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-
-private theorem opc_dvd_sub (x y : ℤ)
-    (hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5))) : (5 : ℤ) ∣ 2 * x - y := by
-  have h5 : (5 : ZMod 5) = 0 := by decide
-  have e : ((((2 * x - y : ℤ))) : ZMod 5) = 0 := by
-    have e1 : ((((2 * x - y : ℤ))) : ZMod 5)
-        = 2 * ((x : ZMod 5)) - ((y : ZMod 5)) := by push_cast; ring
-    have e2 : 2 * ((3 : ZMod 5) * ((y : ZMod 5))) - ((y : ZMod 5))
-        = 5 * ((y : ZMod 5)) := by ring
-    rw [e1, hmod, e2, h5, zero_mul]
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-
+/-- Integer pairs `(x, y)` with `x ^ 2 + y ^ 2 = 5 * M` and `x ≡ 3 * y` modulo `5`. -/
 private def opcT (M : ℕ) : Type :=
-  {t : ℤ × ℤ // t.1 ^ 2 + t.2 ^ 2 = ((((5 * M : ℕ))) : ℤ) ∧
-    ((t.1 : ℤ) : ZMod 5) = 3 * ((t.2 : ℤ) : ZMod 5)}
+  {t : ℤ × ℤ // t.1 ^ 2 + t.2 ^ 2 = ((5 * M : ℕ) : ℤ) ∧ t.1 % 5 = 3 * t.2 % 5}
 
+/-- The map `(u, v) ↦ (u + 2 * v, 2 * u - v)` multiplies `u ^ 2 + v ^ 2` by `5` and is a bijection
+from the integer pairs with `u ^ 2 + v ^ 2 = M` onto `opcT M`. -/
 private def opcPhi (M : ℕ) :
     opcSq (fun _ => True) (fun _ => True) M ≃ opcT M where
-  toFun s := by
-    obtain ⟨⟨u, v⟩, _, _, h⟩ := s
-    exact ⟨(u + 2 * v, 2 * u - v), by
-      have e : (u + 2 * v) ^ 2 + (2 * u - v) ^ 2 = 5 * (u ^ 2 + v ^ 2) := by
-        ring
-      have eM : ((((5 * M : ℕ))) : ℤ) = 5 * ((((M : ℕ))) : ℤ) := by
-        push_cast
-        ring
-      rw [e, h, eM], by
-        have e0 : ((((u + 2 * v) - 3 * (2 * u - v) : ℤ)) : ZMod 5) = 0 := by
-          rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-          exact ⟨v - u, by push_cast; ring⟩
-        have e1 : ((((u + 2 * v) - 3 * (2 * u - v) : ℤ)) : ZMod 5)
-            = ((((u + 2 * v : ℤ))) : ZMod 5)
-              - 3 * ((((2 * u - v : ℤ))) : ZMod 5) := by push_cast; ring
-        rw [e1] at e0
-        exact sub_eq_zero.mp e0⟩
-  invFun t := by
+  toFun s := ⟨(s.val.1 + 2 * s.val.2, 2 * s.val.1 - s.val.2), by
+    push_cast
+    linear_combination 5 * s.property.2.2, by dsimp only; omega⟩
+  invFun t := ⟨((t.val.1 + 2 * t.val.2) / 5, (2 * t.val.1 - t.val.2) / 5), trivial, trivial, by
     obtain ⟨⟨x, y⟩, heq, hmod⟩ := t
-    have d1 : (5 : ℤ) ∣ x + 2 * y := opc_dvd_add x y hmod
-    have d2 : (5 : ℤ) ∣ 2 * x - y := opc_dvd_sub x y hmod
-    refine ⟨((x + 2 * y) / 5, (2 * x - y) / 5), trivial, trivial, ?_⟩
-    have hu : 5 * ((x + 2 * y) / 5) = x + 2 * y := Int.mul_ediv_cancel' d1
-    have hv : 5 * ((2 * x - y) / 5) = 2 * x - y := Int.mul_ediv_cancel' d2
-    have key : 25 * ((((x + 2 * y) / 5) ^ 2 + ((2 * x - y) / 5) ^ 2 : ℤ))
-        = 25 * ((((M : ℕ))) : ℤ) := by
-      have e2 : 25 * ((((x + 2 * y) / 5) ^ 2 + ((2 * x - y) / 5) ^ 2 : ℤ))
-          = (5 * ((x + 2 * y) / 5)) ^ 2 + (5 * ((2 * x - y) / 5)) ^ 2 := by
-        ring
-      have e3 : (5 * ((x + 2 * y) / 5)) ^ 2 + (5 * ((2 * x - y) / 5)) ^ 2
-          = 5 * (x ^ 2 + y ^ 2) := by rw [hu, hv]; ring
-      have eM : ((((5 * M : ℕ))) : ℤ) = 5 * ((((M : ℕ))) : ℤ) := by
-        push_cast
-        ring
-      rw [e2, e3, heq, eM]
-      ring
-    have hfin : ((((x + 2 * y) / 5) ^ 2 + ((2 * x - y) / 5) ^ 2 : ℤ))
-        = ((((M : ℕ))) : ℤ) :=
-      mul_left_cancel₀ (show (25 : ℤ) ≠ 0 by norm_num) key
-    exact hfin
-  left_inv s := by
-    obtain ⟨⟨u, v⟩, _, _, h⟩ := s
-    apply Subtype.ext
-    change ((u + 2 * v + 2 * (2 * u - v)) / 5, (2 * (u + 2 * v) - (2 * u - v)) / 5)
-      = (u, v)
-    have e1 : u + 2 * v + 2 * (2 * u - v) = 5 * u := by ring
-    have e2 : 2 * (u + 2 * v) - (2 * u - v) = 5 * v := by ring
-    rw [e1, e2]
-    congr 1
-    · have hd : (5 : ℤ) ∣ 5 * u := dvd_mul_right _ _
-      have hh := Int.mul_ediv_cancel' hd
-      exact mul_left_cancel₀ (show (5 : ℤ) ≠ 0 by norm_num) hh
-    · have hd : (5 : ℤ) ∣ 5 * v := dvd_mul_right _ _
-      have hh := Int.mul_ediv_cancel' hd
-      exact mul_left_cancel₀ (show (5 : ℤ) ≠ 0 by norm_num) hh
+    dsimp only at heq hmod ⊢
+    have hu : 5 * ((x + 2 * y) / 5) = x + 2 * y := by omega
+    have hv : 5 * ((2 * x - y) / 5) = 2 * x - y := by omega
+    push_cast at heq
+    refine mul_left_cancel₀ (by decide : (25 : ℤ) ≠ 0) ?_
+    linear_combination 5 * heq + (5 * ((x + 2 * y) / 5) + (x + 2 * y)) * hu
+      + (5 * ((2 * x - y) / 5) + (2 * x - y)) * hv⟩
+  left_inv s := Subtype.ext (Prod.ext (by dsimp only; omega) (by dsimp only; omega))
   right_inv t := by
-    obtain ⟨⟨x, y⟩, heq, hmod⟩ := t
-    have d1 : (5 : ℤ) ∣ x + 2 * y := opc_dvd_add x y hmod
-    have d2 : (5 : ℤ) ∣ 2 * x - y := opc_dvd_sub x y hmod
-    have hu : 5 * ((x + 2 * y) / 5) = x + 2 * y := Int.mul_ediv_cancel' d1
-    have hv : 5 * ((2 * x - y) / 5) = 2 * x - y := Int.mul_ediv_cancel' d2
-    apply Subtype.ext
-    change (((x + 2 * y) / 5 + 2 * ((2 * x - y) / 5)),
-        (2 * ((x + 2 * y) / 5) - ((2 * x - y) / 5))) = (x, y)
-    congr 1
-    · have h5 : 5 * ((((x + 2 * y) / 5) + 2 * (((2 * x - y) / 5)) : ℤ))
-          = 5 * x := by
-        have e : 5 * ((((x + 2 * y) / 5) + 2 * (((2 * x - y) / 5)) : ℤ))
-            = (5 * ((x + 2 * y) / 5)) + 2 * (5 * ((2 * x - y) / 5)) := by ring
-        rw [e, hu, hv]
-        ring
-      exact mul_left_cancel₀ (show (5 : ℤ) ≠ 0 by norm_num) h5
-    · have h5 : 5 * ((2 * (((x + 2 * y) / 5)) - (((2 * x - y) / 5)) : ℤ))
-          = 5 * y := by
-        have e : 5 * ((2 * (((x + 2 * y) / 5)) - (((2 * x - y) / 5)) : ℤ))
-            = 2 * (5 * ((x + 2 * y) / 5)) - (5 * ((2 * x - y) / 5)) := by ring
-        rw [e, hu, hv]
-        ring
-      exact mul_left_cancel₀ (show (5 : ℤ) ≠ 0 by norm_num) h5
+    obtain ⟨⟨x, y⟩, _, hmod⟩ := t
+    dsimp only at hmod
+    exact Subtype.ext (Prod.ext (by dsimp only; omega) (by dsimp only; omega))
 
 -- Continued: the two-square dissection identity.
-
-/-- Integer residues with square `1` mod 5 are `±1`. -/
-private theorem opc_mem_pm1 (x : ℤ) (h : ((x : ZMod 5)) ^ 2 = 1) :
-    x % 5 = 1 ∨ x % 5 = 4 :=
-  ((opc_sq_eq_one_iff _).mp h).imp
-    (ZMod.intCast_eq_intCast_iff' x 1 5).mp (ZMod.intCast_eq_intCast_iff' x 4 5).mp
-
-/-- Integer residues with square `4` mod 5 are `±2`. -/
-private theorem opc_mem_pm2 (y : ℤ) (h : ((y : ZMod 5)) ^ 2 = 4) :
-    y % 5 = 2 ∨ y % 5 = 3 :=
-  ((opc_sq_eq_four_iff _).mp h).imp
-    (ZMod.intCast_eq_intCast_iff' y 2 5).mp (ZMod.intCast_eq_intCast_iff' y 3 5).mp
 
 /-- A sum of two squares both divisible by 5 is zero mod 5. -/
 private theorem opc_sq_add_zero_of_zero (x y : ℤ) (hx : x % 5 = 0)
@@ -882,228 +777,61 @@ private theorem opc_sq_add_zero_of_mem (x y : ℤ)
   rw [Int.cast_add, opc_sq_one x hx, opc_sq_four y hy]
   decide
 
-/-- The two residue-class conditions cannot hold simultaneously off multiples
-of 5: `x ≡ 3y` and `y ≡ 3x` force `5 ∣ y`. -/
-private theorem opc_no_collide (x y : ℤ)
-    (hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5)))
-    (hcon : ((y : ZMod 5)) = 3 * ((x : ZMod 5))) : (5 : ℤ) ∣ y := by
-  have hy0 : ((y : ZMod 5)) = 0 := by
-    have h5 : (5 : ZMod 5) = 0 := by decide
-    linear_combination 4 * hmod + 3 * hcon
-      + ((x : ZMod 5) + (y : ZMod 5) * 2) * h5
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hy0
-
 /-- The part of `opcT M` with `5 ∣ y` is the support of `a²`. -/
 private def opcPart1 (M : ℕ) :
     {t : opcT M // (5 : ℤ) ∣ t.val.2} ≃
       opcSq (fun x => x % 5 = 0) (fun x => x % 5 = 0) (5 * M) where
-  toFun t := by
-    obtain ⟨⟨⟨x, y⟩, heq, hmod⟩, hdiv⟩ := t
-    have hdiv' : (5 : ℤ) ∣ y := hdiv
-    have hy0 : ((y : ZMod 5)) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdiv'
-    have hx0 : ((x : ZMod 5)) = 0 := by rw [hmod, hy0, mul_zero]
-    have hxdvd : (5 : ℤ) ∣ x :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hx0
-    exact ⟨(x, y), (by omega : x % 5 = 0), (by omega : y % 5 = 0), heq⟩
-  invFun s := by
-    obtain ⟨⟨x, y⟩, hx, hy, heq⟩ := s
-    have hxdvd : (5 : ℤ) ∣ x := by omega
-    have hydvd : (5 : ℤ) ∣ y := by omega
-    have hx0 : ((x : ZMod 5)) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hxdvd
-    have hy0 : ((y : ZMod 5)) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hydvd
-    exact ⟨⟨(x, y), heq, by rw [hx0, hy0, mul_zero]⟩, hydvd⟩
-  left_inv t := by obtain ⟨⟨⟨x, y⟩, _, _⟩, _⟩ := t; rfl
-  right_inv s := by obtain ⟨⟨x, y⟩, _, _, _⟩ := s; rfl
+  toFun := fun ⟨⟨(x, y), heq, hmod⟩, hdiv⟩ =>
+    ⟨(x, y), by dsimp only at hmod hdiv ⊢; omega, Int.emod_eq_zero_of_dvd hdiv, heq⟩
+  invFun := fun ⟨(x, y), hx, hy, heq⟩ =>
+    ⟨⟨(x, y), heq, by dsimp only at hx hy ⊢; omega⟩, Int.dvd_of_emod_eq_zero hy⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-/-- The cast equation in `ZMod 5`. -/
-private theorem opc_fwd_hXY (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ)) :
-    ((x : ZMod 5)) ^ 2 + ((y : ZMod 5)) ^ 2 = 0 := by
-  have hcast : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5)
-      = ((((5 * M : ℕ))) : ZMod 5) := by rw [heq, Int.cast_natCast]
-  have h0 : ((((5 * M : ℕ))) : ZMod 5) = 0 :=
-    (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_mul_right 5 M)
-  rw [h0] at hcast
-  have hpush : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5)
-      = ((x : ZMod 5)) ^ 2 + ((y : ZMod 5)) ^ 2 := by push_cast; ring
-  rw [hpush] at hcast
-  exact hcast
-
-/-- Negated form of the cast equation. -/
-private theorem opc_fwd_hneg (x y : ℤ)
-    (hXY : ((x : ZMod 5)) ^ 2 + ((y : ZMod 5)) ^ 2 = 0) :
-    ((x : ZMod 5)) ^ 2 = -((y : ZMod 5)) ^ 2 := by
-  linear_combination hXY
-
-/-- From the equation and `y ≡ ±2`, get `x ≡ ±1`. -/
-private theorem opc_fwd_mem_left (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (hcase : y % 5 = 2 ∨ y % 5 = 3) : x % 5 = 1 ∨ x % 5 = 4 := by
-  have hneg := opc_fwd_hneg x y (opc_fwd_hXY M x y heq)
-  apply opc_mem_pm1
-  rw [hneg, ← Int.cast_pow, opc_sq_four y hcase]
-  decide
-
-/-- Off multiples of 5 and outside `±2`, the residue is `±1`. -/
-private theorem opc_fwd_mem_y (y : ℤ) (hny : ¬ (5 : ℤ) ∣ y)
-    (_hcase : ¬ (y % 5 = 2 ∨ y % 5 = 3)) : y % 5 = 1 ∨ y % 5 = 4 := by
-  omega
-
-/-- From the equation and `y ≡ ±1`, get `x ≡ ±2`. -/
-private theorem opc_fwd_mem_right (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (hym : y % 5 = 1 ∨ y % 5 = 4) : x % 5 = 2 ∨ x % 5 = 3 := by
-  have hneg := opc_fwd_hneg x y (opc_fwd_hXY M x y heq)
-  apply opc_mem_pm2
-  rw [hneg, ← Int.cast_pow, opc_sq_one y hym]
-  decide
-
-/-- The swapped equation. -/
-private theorem opc_fwd_eq_swap (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ)) :
-    y ^ 2 + x ^ 2 = (((5 * M : ℕ)) : ℤ) := by
-  linear_combination heq
-
-/-- Forward map for the off-diagonal part: identity when `y ≡ ±2`,
-swap when `y ≡ ±1`. -/
-private def opcPart2Fwd (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (_hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5))) (hny : ¬ (5 : ℤ) ∣ y) :
-    opcSq (fun x => x % 5 = 1 ∨ x % 5 = 4)
-      (fun x => x % 5 = 2 ∨ x % 5 = 3) (5 * M) := by
-  refine dite (y % 5 = 2 ∨ y % 5 = 3) (fun hcase => ?_) (fun hcase => ?_)
-  · exact ⟨(x, y), opc_fwd_mem_left M x y heq hcase, hcase, heq⟩
-  · exact ⟨(y, x), opc_fwd_mem_y y hny hcase,
-      opc_fwd_mem_right M x y heq (opc_fwd_mem_y y hny hcase),
-      opc_fwd_eq_swap M x y heq⟩
-
-/-- Off `±1`, the second coordinate is not divisible by 5. -/
-private theorem opc_bwd_hn (b : ℤ) (hb : b % 5 = 2 ∨ b % 5 = 3) :
-    ¬ (5 : ℤ) ∣ b := by
-  omega
-
-/-- Off `±2`, the first coordinate is not divisible by 5. -/
-private theorem opc_bwd_hna (a : ℤ) (ha : a % 5 = 1 ∨ a % 5 = 4) :
-    ¬ (5 : ℤ) ∣ a := by
-  omega
-
-/-- The swapped-back equation. -/
-private theorem opc_bwd_eq_swap (M : ℕ) (a b : ℤ)
-    (heq : a ^ 2 + b ^ 2 = (((5 * M : ℕ)) : ℤ)) :
-    b ^ 2 + a ^ 2 = (((5 * M : ℕ)) : ℤ) := by
-  linear_combination heq
-
-/-- From residues and the negated equation, recover `b ≡ 3a`. -/
-private theorem opc_bwd_hba (a b : ℤ)
-    (ha : a % 5 = 1 ∨ a % 5 = 4) (hb : b % 5 = 2 ∨ b % 5 = 3)
-    (h : ¬ ((a : ZMod 5)) = 3 * ((b : ZMod 5))) :
-    ((b : ZMod 5)) = 3 * ((a : ZMod 5)) := by
-  have hmod : ∀ u v : ZMod 5, u ^ 2 = 1 → v ^ 2 = 4 → u ≠ 3 * v → v = 3 * u := by decide
-  refine hmod _ _ ?_ ?_ h
-  · rw [← Int.cast_pow, opc_sq_one a ha]
-  · rw [← Int.cast_pow, opc_sq_four b hb]
-
-/-- Backward map for the off-diagonal part: undo the swap exactly when the
-equation reads `b ≡ 3a` instead of `a ≡ 3b`. -/
-private def opcPart2Bwd (M : ℕ) (a b : ℤ)
-    (ha : a % 5 = 1 ∨ a % 5 = 4) (hb : b % 5 = 2 ∨ b % 5 = 3)
-    (heq : a ^ 2 + b ^ 2 = (((5 * M : ℕ)) : ℤ)) :
-    {t : opcT M // ¬ (5 : ℤ) ∣ t.val.2} := by
-  refine dite (((a : ZMod 5)) = 3 * ((b : ZMod 5))) (fun h => ?_) (fun h => ?_)
-  · exact ⟨⟨(a, b), heq, h⟩, opc_bwd_hn b hb⟩
-  · exact ⟨⟨(b, a), opc_bwd_eq_swap M a b heq, opc_bwd_hba a b ha hb h⟩,
-      opc_bwd_hna a ha⟩
-
-/-- Computation rule: the forward map takes the identity branch. -/
-private theorem opcPart2Fwd_pos (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5))) (hny : ¬ (5 : ℤ) ∣ y)
-    (hcase : y % 5 = 2 ∨ y % 5 = 3) :
-    opcPart2Fwd M x y heq hmod hny
-      = ⟨(x, y), opc_fwd_mem_left M x y heq hcase, hcase, heq⟩ := by
-  unfold opcPart2Fwd
-  exact dite_eq_left hcase
-
-/-- Computation rule: the forward map takes the swap branch. -/
-private theorem opcPart2Fwd_neg (M : ℕ) (x y : ℤ)
-    (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (hmod : ((x : ZMod 5)) = 3 * ((y : ZMod 5))) (hny : ¬ (5 : ℤ) ∣ y)
-    (hcase : ¬ (y % 5 = 2 ∨ y % 5 = 3)) :
-    opcPart2Fwd M x y heq hmod hny
-      = ⟨(y, x), opc_fwd_mem_y y hny hcase,
-        opc_fwd_mem_right M x y heq (opc_fwd_mem_y y hny hcase),
-        opc_fwd_eq_swap M x y heq⟩ := by
-  unfold opcPart2Fwd
-  exact dite_eq_right hcase
-
-/-- Computation rule: the backward map keeps the coordinates. -/
-private theorem opcPart2Bwd_pos (M : ℕ) (a b : ℤ)
-    (ha : a % 5 = 1 ∨ a % 5 = 4) (hb : b % 5 = 2 ∨ b % 5 = 3)
-    (heq : a ^ 2 + b ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (h : ((a : ZMod 5)) = 3 * ((b : ZMod 5))) :
-    opcPart2Bwd M a b ha hb heq = ⟨⟨(a, b), heq, h⟩, opc_bwd_hn b hb⟩ := by
-  unfold opcPart2Bwd
-  exact dite_eq_left h
-
-/-- Computation rule: the backward map swaps the coordinates back. -/
-private theorem opcPart2Bwd_neg (M : ℕ) (a b : ℤ)
-    (ha : a % 5 = 1 ∨ a % 5 = 4) (hb : b % 5 = 2 ∨ b % 5 = 3)
-    (heq : a ^ 2 + b ^ 2 = (((5 * M : ℕ)) : ℤ))
-    (h : ¬ ((a : ZMod 5)) = 3 * ((b : ZMod 5))) :
-    opcPart2Bwd M a b ha hb heq
-      = ⟨⟨(b, a), opc_bwd_eq_swap M a b heq, opc_bwd_hba a b ha hb h⟩,
-        opc_bwd_hna a ha⟩ := by
-  unfold opcPart2Bwd
-  exact dite_eq_right h
-
-/-- The off-diagonal part of `opcT M` is the support of `b * c`. -/
+/-- The part of `opcT M` with `5 ∤ y` is the support of `b * c`: the pair `(x, y)` is kept
+when `y ≡ ±2` and swapped when `y ≡ ±1` modulo `5`. -/
 private def opcPart2 (M : ℕ) :
     {t : opcT M // ¬ (5 : ℤ) ∣ t.val.2} ≃
       opcSq (fun x => x % 5 = 1 ∨ x % 5 = 4)
         (fun x => x % 5 = 2 ∨ x % 5 = 3) (5 * M) where
-  toFun t := opcPart2Fwd M t.val.val.1 t.val.val.2
-    t.val.property.1 t.val.property.2 t.property
-  invFun s := opcPart2Bwd M s.val.1 s.val.2
-    s.property.1 s.property.2.1 s.property.2.2
-  left_inv t := by
+  toFun t := ⟨if t.val.val.2 % 5 = 2 ∨ t.val.val.2 % 5 = 3 then t.val.val else t.val.val.swap, by
     obtain ⟨⟨⟨x, y⟩, heq, hmod⟩, hny⟩ := t
-    dsimp only
-    by_cases hcase : y % 5 = 2 ∨ y % 5 = 3
-    · rw [opcPart2Fwd_pos M x y heq hmod hny hcase,
-        opcPart2Bwd_pos M x y _ _ heq hmod]
-    · have hneg : ¬ ((y : ZMod 5)) = 3 * ((x : ZMod 5)) := by
-        intro hcon
-        exact hny (opc_no_collide x y hmod hcon)
-      rw [opcPart2Fwd_neg M x y heq hmod hny hcase,
-        opcPart2Bwd_neg M y x _ _ _ hneg]
-  right_inv s := by
+    dsimp only at hmod hny ⊢
+    split_ifs with h
+    · exact ⟨by dsimp only; omega, h, heq⟩
+    · exact ⟨by dsimp only [Prod.swap]; omega, by dsimp only [Prod.swap]; omega,
+        (add_comm _ _).trans heq⟩⟩
+  invFun s := ⟨⟨if s.val.1 % 5 = 3 * s.val.2 % 5 then s.val else s.val.swap, by
     obtain ⟨⟨a, b⟩, ha, hb, heq⟩ := s
-    dsimp only
-    by_cases h : ((a : ZMod 5)) = 3 * ((b : ZMod 5))
-    · rw [opcPart2Bwd_pos M a b ha hb heq h,
-        opcPart2Fwd_pos M a b heq h _ hb]
-    · have hneg : ¬ (a % 5 = 2 ∨ a % 5 = 3) := by omega
-      rw [opcPart2Bwd_neg M a b ha hb heq h,
-        opcPart2Fwd_neg M b a _ _ _ hneg]
+    dsimp only at ha hb ⊢
+    split_ifs with h
+    · exact ⟨heq, h⟩
+    · exact ⟨(add_comm _ _).trans heq, by dsimp only [Prod.swap]; omega⟩⟩, by
+    obtain ⟨⟨a, b⟩, ha, hb, _⟩ := s
+    dsimp only at ha hb ⊢
+    split_ifs <;> dsimp only [Prod.swap] <;> omega⟩
+  left_inv := by
+    rintro ⟨⟨⟨x, y⟩, heq, hmod⟩, hny⟩
+    apply Subtype.ext
+    apply Subtype.ext
+    dsimp only at hmod hny ⊢
+    split_ifs <;> first | rfl | (dsimp only [Prod.swap] at *; omega)
+  right_inv := by
+    rintro ⟨⟨a, b⟩, ha, hb, heq⟩
+    apply Subtype.ext
+    dsimp only at ha hb ⊢
+    split_ifs <;> first | rfl | (dsimp only [Prod.swap] at *; omega)
 
 /-- Splitting the count of `opcT M` into the `a²` and `b * c` parts. -/
 private theorem opc_card_split (M : ℕ) : Nat.card (opcT M)
     = Nat.card (opcSq (fun x => x % 5 = 0) (fun x => x % 5 = 0) (5 * M))
       + Nat.card (opcSq (fun x => x % 5 = 1 ∨ x % 5 = 4)
         (fun x => x % 5 = 2 ∨ x % 5 = 3) (5 * M)) := by
-  have hfin : Finite (opcSq (fun _ => True) (fun _ => True) M) :=
-    opc_finite_sqFiber _ _ M
-  have hT : Finite (opcT M) := Finite.of_equiv _ (opcPhi M)
-  have hdiv : Finite {t : opcT M // (5 : ℤ) ∣ t.val.2} :=
-    Finite.of_injective Subtype.val Subtype.val_injective
-  have hndiv : Finite {t : opcT M // ¬ (5 : ℤ) ∣ t.val.2} :=
-    Finite.of_injective Subtype.val Subtype.val_injective
-  have eT := Equiv.sumCompl (fun t : opcT M => (5 : ℤ) ∣ t.val.2)
-  rw [← Nat.card_congr eT, Nat.card_sum, Nat.card_congr (opcPart1 M),
-    Nat.card_congr (opcPart2 M)]
+  have := opc_finite_sqFiber (fun x => x % 5 = 0) (fun x => x % 5 = 0) (5 * M)
+  have := opc_finite_sqFiber (fun x => x % 5 = 1 ∨ x % 5 = 4)
+    (fun x => x % 5 = 2 ∨ x % 5 = 3) (5 * M)
+  rw [← Nat.card_sum]
+  exact Nat.card_congr ((Equiv.sumCompl _).symm.trans ((opcPart1 M).sumCongr (opcPart2 M)))
 
 /-- `a² + b * c` is the 5-expansion of `θ²`. -/
 private theorem opc_dissection_sq_add_mul_eq_expand :
@@ -1330,17 +1058,17 @@ private theorem opc_tsum_sq_mul_eulerFunction_sq (q : ℂ) (hq : ‖q‖ < 1) :
         rw [e]
         exact (pow_two _).symm
 
-/-- Cauchy product for evaluations of integer power series. -/
+/-- Cauchy product for the evaluations of two integer power series `F` and `G` at a complex number
+`q` where both series are absolutely summable. -/
 private theorem opc_hasSum_mul_of_abs_summable (F G : ℤ⟦X⟧) (q : ℂ)
     (hF : Summable fun n : ℕ => ‖(((((F.coeff n : ℤ))) : ℂ)) * q ^ n‖)
     (hG : Summable fun n : ℕ => ‖(((((G.coeff n : ℤ))) : ℂ)) * q ^ n‖) :
     HasSum (fun n : ℕ => ((((((F * G).coeff n : ℤ))) : ℂ)) * q ^ n)
       ((∑' n : ℕ, (((((F.coeff n : ℤ))) : ℂ)) * q ^ n)
-        * (∑' n : ℕ, (((((G.coeff n : ℤ))) : ℂ)) * q ^ n))
-      ∧ Summable fun n : ℕ => ‖((((((F * G).coeff n : ℤ))) : ℂ)) * q ^ n‖ := by
+        * (∑' n : ℕ, (((((G.coeff n : ℤ))) : ℂ)) * q ^ n)) := by
   have h := (summable_norm_sum_mul_antidiagonal_of_summable_norm hF hG).of_norm.hasSum
   rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hF hG] at h
-  refine (fun h' : HasSum _ _ => ⟨h', h'.summable.norm⟩) (h.congr_fun fun n => ?_)
+  refine h.congr_fun fun n => ?_
   rw [PowerSeries.coeff_mul, Int.cast_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun kl hkl => by
     have h : kl.1 + kl.2 = n := Finset.mem_antidiagonal.mp hkl
@@ -1515,94 +1243,44 @@ private theorem opc_eval_rescale_neg (q : ℂ) (hq : ‖q‖ < 1) :
   rw [tsum_congr hterm]
   exact heuler.tsum_eq
 
-/-- Identity theorem for convergent power series. -/
-private theorem opc_coeff_eq_zero_of_tsum_eq_zero (c : ℕ → ℂ) (r : ℝ)
-    (hr : 0 < r) (hs : Summable fun n : ℕ => ‖c n‖ * r ^ n)
-    (hz : ∀ q : ℂ, ‖q‖ < r → (∑' n : ℕ, c n * q ^ n) = 0) :
-    ∀ n : ℕ, c n = 0 := by
-  have hnorm : ∀ n : ℕ,
-      ‖FormalMultilinearSeries.ofScalars ℂ c n‖ = ‖c n‖ :=
-    fun n => FormalMultilinearSeries.ofScalars_norm ℂ c n
-  set rnn : NNReal := ⟨r, hr.le⟩
-  have hrr : (rnn : ℝ) = r := rfl
-  have hs' : Summable fun n : ℕ =>
-      ‖FormalMultilinearSeries.ofScalars ℂ c n‖ * (rnn : ℝ) ^ n := by
-    rw [hrr]
-    simp_rw [hnorm]
-    exact hs
-  have hle : ((rnn : ENNReal)) ≤ (FormalMultilinearSeries.ofScalars ℂ c).radius :=
-    FormalMultilinearSeries.le_radius_of_summable_norm _ hs'
-  have hpos : (0 : ENNReal) < ((rnn : ENNReal)) := by
-    have h0 : (0 : NNReal) < rnn := hr
-    exact_mod_cast h0
-  have hrad : 0 < (FormalMultilinearSeries.ofScalars ℂ c).radius :=
-    lt_of_lt_of_le hpos hle
-  have hAt : HasFPowerSeriesAt (FormalMultilinearSeries.ofScalars ℂ c).sum
-      (FormalMultilinearSeries.ofScalars ℂ c) 0 :=
-    (FormalMultilinearSeries.hasFPowerSeriesOnBall _ hrad).hasFPowerSeriesAt
-  have hval : ∀ q : ℂ, (FormalMultilinearSeries.ofScalars ℂ c).sum q
-      = ∑' n : ℕ, c n * q ^ n := by
-    intro q
-    have e := FormalMultilinearSeries.ofScalars_sum_eq c q
-    simp only [smul_eq_mul] at e
-    exact e
-  have hev : (FormalMultilinearSeries.ofScalars ℂ c).sum =ᶠ[nhds (0 : ℂ)] 0 := by
-    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with q hq
-    have hqr : ‖q‖ < r := by
-      have hmem : dist q 0 < r := hq
-      rwa [dist_zero_right] at hmem
-    rw [hval q]
-    exact hz q hqr
-  have hpeq : FormalMultilinearSeries.ofScalars ℂ c = 0 :=
-    hAt.eq_zero_of_eventually hev
-  intro n
-  have h0n : FormalMultilinearSeries.ofScalars ℂ c n = 0 := by
-    rw [hpeq]
-    rfl
-  exact (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) n).mp h0n
+/-- **Equal evaluations give equal products.** Let `F`, `G` and `H` be integer power series whose
+coefficients are bounded in norm by `A`, `B` and `C`, respectively. If
+`(∑ Fₙ qⁿ) * (∑ Gₙ qⁿ) = (∑ Hₙ qⁿ) ^ 2` for every complex `q` with `‖q‖ < 1`, then
+`F * G = H ^ 2`. -/
+private theorem opc_mul_eq_sq_of_tsum_eq {F G H : ℤ⟦X⟧} {A B C : ℝ}
+    (hF : ∀ n, ‖(F.coeff n : ℂ)‖ ≤ A) (hG : ∀ n, ‖(G.coeff n : ℂ)‖ ≤ B)
+    (hH : ∀ n, ‖(H.coeff n : ℂ)‖ ≤ C)
+    (h : ∀ q : ℂ, ‖q‖ < 1 → (∑' n : ℕ, (F.coeff n : ℂ) * q ^ n)
+      * (∑' n : ℕ, (G.coeff n : ℂ) * q ^ n) = (∑' n : ℕ, (H.coeff n : ℂ) * q ^ n) ^ 2) :
+    F * G = H ^ 2 := by
+  have hs (q : ℂ) (hq : ‖q‖ < 1) : HasSum (fun n : ℕ =>
+      (((F * G).coeff n : ℂ) - ((H * H).coeff n : ℂ)) * q ^ n) 0 := by
+    have hHq := opc_summable_norm_series H C q hq hH
+    have hl := opc_hasSum_mul_of_abs_summable F G q
+      (opc_summable_norm_series F A q hq hF) (opc_summable_norm_series G B q hq hG)
+    rw [h q hq, pow_two] at hl
+    simpa only [sub_self, sub_mul] using hl.sub (opc_hasSum_mul_of_abs_summable H H q hHq hHq)
+  have hp : HasFPowerSeriesAt 0 (FormalMultilinearSeries.ofScalars ℂ
+      fun n => ((F * G).coeff n : ℂ) - ((H * H).coeff n : ℂ)) (0 : ℂ) := by
+    rw [hasFPowerSeriesAt_iff]
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) one_pos] with q hq
+    simpa only [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul, mul_comm (q ^ _),
+      Pi.zero_apply] using hs q (mem_ball_zero_iff.mp hq)
+  have hz := (FormalMultilinearSeries.ofScalars_series_eq_zero (E := ℂ)).mp hp.eq_zero
+  rw [pow_two]
+  ext n
+  exact Int.cast_injective (α := ℂ) (sub_eq_zero.mp (congrFun hz n))
 
 /-- Theta coefficients are bounded by two in norm. -/
 private theorem opc_theta_coeff_bound (m : ℕ) :
     ‖(((((opcTheta.coeff m : ℤ))) : ℂ))‖ ≤ 2 := by
-  have hcard2 : Nat.card {x : ℤ // x.natAbs ^ 2 = m} ≤ 2 := by
-    by_cases hne : Nonempty {x : ℤ // x.natAbs ^ 2 = m}
-    · obtain ⟨a₀⟩ := hne
-      have hmem : ∀ x : {x : ℤ // x.natAbs ^ 2 = m},
-          x.val = a₀.val ∨ x.val = -a₀.val := by
-        intro x
-        have e1 : x.val.natAbs ^ 2 = a₀.val.natAbs ^ 2 := by
-          rw [x.property, a₀.property]
-        have e2 : x.val ^ 2 = a₀.val ^ 2 := by
-          have hx : ((((x.val.natAbs ^ 2 : ℕ))) : ℤ) = x.val ^ 2 := by
-            rw [Nat.cast_pow, Int.natAbs_sq]
-          have ha : ((((a₀.val.natAbs ^ 2 : ℕ))) : ℤ) = a₀.val ^ 2 := by
-            rw [Nat.cast_pow, Int.natAbs_sq]
-          have e1c : ((((x.val.natAbs ^ 2 : ℕ))) : ℤ)
-              = ((((a₀.val.natAbs ^ 2 : ℕ))) : ℤ) := by rw [e1]
-          rw [hx, ha] at e1c
-          exact e1c
-        exact (sq_eq_sq_iff_eq_or_eq_neg (a := x.val) (b := a₀.val)).mp e2
-      classical
-      have hinj : Function.Injective (fun x : {x : ℤ // x.natAbs ^ 2 = m} =>
-          if x.val = a₀.val then (0 : Fin 2) else 1) := by
-        intro x y hxy
-        by_cases hx : x.val = a₀.val <;> by_cases hy : y.val = a₀.val
-        · exact Subtype.ext (by rw [hx, hy])
-        · simp [hx, hy] at hxy
-        · simp [hx, hy] at hxy
-        · have hx' := (hmem x).resolve_left hx
-          have hy' := (hmem y).resolve_left hy
-          exact Subtype.ext (by rw [hx', hy'])
-      have hfinT := opc_finite_intFiber m
-      have hFT : Fintype {x : ℤ // x.natAbs ^ 2 = m} := Fintype.ofFinite _
-      calc Nat.card {x : ℤ // x.natAbs ^ 2 = m}
-          = Fintype.card {x : ℤ // x.natAbs ^ 2 = m} :=
-            Nat.card_eq_fintype_card
-        _ ≤ Fintype.card (Fin 2) := Fintype.card_le_of_injective _ hinj
-        _ = 2 := Fintype.card_fin 2
-    · have h0 : Nat.card {x : ℤ // x.natAbs ^ 2 = m} = 0 :=
-        Nat.card_eq_zero.mpr (Or.inl ⟨fun t => hne ⟨t⟩⟩)
-      omega
+  have hsub : {x : ℤ | x.natAbs ^ 2 = m} ⊆ {(m.sqrt : ℤ), -(m.sqrt : ℤ)} := by
+    rintro x rfl
+    rw [Nat.sqrt_eq']
+    exact Int.natAbs_eq x
+  have hcard2 : Nat.card {x : ℤ // x.natAbs ^ 2 = m} ≤ 2 :=
+    (Set.ncard_le_ncard hsub (Set.toFinite _)).trans
+      ((Set.ncard_insert_le _ _).trans_eq (by rw [Set.ncard_singleton]))
   rw [opc_theta_coeff_eq_card, Int.cast_natCast, Complex.norm_natCast]
   exact_mod_cast hcard2
 
@@ -1625,125 +1303,15 @@ private theorem opc_norm_rescale_coeff_le_one (n : ℕ) :
     Int.cast_one, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
   exact opc_norm_pentCoeff_le_one n
 
-/-- Summability for the Gauss-identity difference at radius `1 / 2`. -/
-private theorem opc_gauss_diff_summable :
-    Summable fun n : ℕ => ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-      (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-      - ((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-        * PowerSeries.rescale (-1 : ℤ)
-        (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-      * (1 / 2 : ℝ) ^ n := by
-  have hq0 : ‖(((1 / 2 : ℝ)) : ℂ)‖ = 1 / 2 := by
-    rw [Complex.norm_real]
-    norm_num
-  have hq0lt : ‖(((1 / 2 : ℝ)) : ℂ)‖ < 1 := by rw [hq0]; norm_num
-  have hTh := opc_summable_norm_series opcTheta 2 _ hq0lt
-    (fun n => opc_theta_coeff_bound n)
-  have hExp := opc_summable_norm_series _ 1 _ hq0lt
-    (fun n => opc_norm_expand_coeff_le_one n)
-  have hRe := opc_summable_norm_series _ 1 _ hq0lt
-    (fun n => opc_norm_rescale_coeff_le_one n)
-  obtain ⟨hLHS, hLHSn⟩ := opc_hasSum_mul_of_abs_summable _ _ _ hTh hExp
-  obtain ⟨hRHS, hRHSn⟩ := opc_hasSum_mul_of_abs_summable _ _ _ hRe hRe
-  have hsum := hLHSn.add hRHSn
-  have hq0n : ∀ n : ℕ, ‖(((1 / 2 : ℝ)) : ℂ) ^ n‖ = (1 / 2 : ℝ) ^ n := by
-    intro n
-    rw [norm_pow, hq0]
-  refine Summable.of_nonneg_of_le
-    (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _)) ?_ hsum
-  intro n
-  have hle : ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-        (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-        - ((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-        ≤ ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-          + ‖((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖ :=
-    norm_sub_le _ _
-  calc ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-          - ((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-          * (1 / 2 : ℝ) ^ n
-        ≤ (‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-          + ‖((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖)
-          * (1 / 2 : ℝ) ^ n :=
-        mul_le_mul_of_nonneg_right hle (pow_nonneg (by norm_num) _)
-      _ = ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-          * ‖(((1 / 2 : ℝ)) : ℂ) ^ n‖
-          + ‖((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)‖
-          * ‖(((1 / 2 : ℝ)) : ℂ) ^ n‖ := by
-        rw [hq0n n]
-        ring
-      _ = ‖((((opcTheta * PowerSeries.expand 2 two_ne_zero
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-          * (((1 / 2 : ℝ)) : ℂ) ^ n‖
-          + ‖((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-          * PowerSeries.rescale (-1 : ℤ)
-          (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-          * (((1 / 2 : ℝ)) : ℂ) ^ n‖ := by
-        rw [norm_mul, norm_mul]
-
-/-- The Gauss-identity difference evaluates to zero inside radius `1 / 2`. -/
-private theorem opc_gauss_diff_tsum_eq_zero (q : ℂ) (hq : ‖q‖ < 1 / 2) :
-    (∑' n : ℕ, (((((opcTheta * PowerSeries.expand 2 two_ne_zero
-      (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-      - ((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-        * PowerSeries.rescale (-1 : ℤ)
-        (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)) * q ^ n) = 0 := by
-  have hq1 : ‖q‖ < 1 := lt_trans hq (by norm_num)
-  have hTh := opc_summable_norm_series opcTheta 2 q hq1
-    (fun n => opc_theta_coeff_bound n)
-  have hExp := opc_summable_norm_series _ 1 q hq1
-    (fun n => opc_norm_expand_coeff_le_one n)
-  have hRe := opc_summable_norm_series _ 1 q hq1
-    (fun n => opc_norm_rescale_coeff_le_one n)
-  obtain ⟨hLHS, -⟩ := opc_hasSum_mul_of_abs_summable _ _ q hTh hExp
-  obtain ⟨hRHS, -⟩ := opc_hasSum_mul_of_abs_summable _ _ q hRe hRe
-  have h := hLHS.sub hRHS
-  rw [opc_eval_thetaSeries q hq1, opc_eval_expand_two q hq1,
-    opc_eval_rescale_neg q hq1] at h
-  have hN4 := opc_tsum_sq_mul_eulerFunction_sq q hq1
-  have h0 : (∑' n : ℤ, q ^ (n * n).toNat) * eulerFunction (q ^ 2)
-      - eulerFunction (-q) * eulerFunction (-q) = 0 := by
-    linear_combination hN4
-  rw [h0] at h
-  have h2 := h.congr_fun (fun n => sub_mul _ _ _)
-  exact h2.tsum_eq
-
 /-- Formal Gauss identity. -/
 private theorem opc_theta_mul_expand_two :
     opcTheta * PowerSeries.expand 2 two_ne_zero (PowerSeries.pentagonalSeries ℤ)
       = (PowerSeries.rescale (-1 : ℤ)
-        (PowerSeries.pentagonalSeries ℤ)) ^ 2 := by
-  have hpow : (PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)) ^ 2
-      = (PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ))
-        * (PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)) :=
-    pow_two _
-  rw [hpow]
-  apply PowerSeries.ext
-  intro n
-  apply Int.cast_injective (α := ℂ)
-  have hcz := opc_coeff_eq_zero_of_tsum_eq_zero
-    (fun n : ℕ => ((((opcTheta * PowerSeries.expand 2 two_ne_zero
-      (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ)
-      - ((((PowerSeries.rescale (-1 : ℤ) (PowerSeries.pentagonalSeries ℤ)
-        * PowerSeries.rescale (-1 : ℤ)
-        (PowerSeries.pentagonalSeries ℤ)).coeff n : ℤ)) : ℂ))
-    (1 / 2 : ℝ) (by norm_num) opc_gauss_diff_summable
-    (fun q hq => opc_gauss_diff_tsum_eq_zero q hq)
-  have h0 := hcz n
-  exact sub_eq_zero.mp h0
+        (PowerSeries.pentagonalSeries ℤ)) ^ 2 :=
+  opc_mul_eq_sq_of_tsum_eq opc_theta_coeff_bound opc_norm_expand_coeff_le_one
+    opc_norm_rescale_coeff_le_one fun q hq => by
+      rw [opc_eval_thetaSeries q hq, opc_eval_expand_two q hq, opc_eval_rescale_neg q hq,
+        opc_tsum_sq_mul_eulerFunction_sq q hq]
 
 /-- The constant coefficient of the Euler product is one. -/
 private theorem opc_pent_coeff_zero :
@@ -2059,51 +1627,12 @@ public theorem overpartition_mul_five_mod_five
   rw [hN3] at hRHS
   -- hLHS : coeff-Q = (-1)^n * π ↑(card (opcOver (5n)))
   -- hRHS : coeff-Φ³ = π ↑(card three-sq)
-  have hcomb : (-1 : ZMod 5) ^ n
-        * (Int.castRingHom (ZMod 5))
-          ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ)
-      = (Int.castRingHom (ZMod 5))
-        ((Nat.card {x : ℤ × ℤ × ℤ //
-          x.1 ^ 2 + x.2.1 ^ 2 + x.2.2 ^ 2 = (n : ℤ)} : ℕ) : ℤ) := by
-    rw [← hLHS, ← hRHS]
-    exact hcoeff
-  have h2n : (-1 : ZMod 5) ^ n * (-1) ^ n = 1 := by
-    rw [← pow_add, show n + n = 2 * n from by ring, pow_mul,
-      show ((-1 : ZMod 5) ^ 2) = 1 from Even.neg_one_pow ⟨1, rfl⟩, one_pow]
-  have hmain : (Int.castRingHom (ZMod 5))
-        ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ)
-      = (-1 : ZMod 5) ^ n * (Int.castRingHom (ZMod 5))
-        ((Nat.card {x : ℤ × ℤ × ℤ //
-          x.1 ^ 2 + x.2.1 ^ 2 + x.2.2 ^ 2 = (n : ℤ)} : ℕ) : ℤ) := by
-    calc (Int.castRingHom (ZMod 5))
-            ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ)
-        = ((-1 : ZMod 5) ^ n * (-1) ^ n)
-          * (Int.castRingHom (ZMod 5))
-            ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ) := by
-          rw [h2n, one_mul]
-      _ = (-1 : ZMod 5) ^ n * (((-1 : ZMod 5) ^ n
-          * (Int.castRingHom (ZMod 5))
-            ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ))) := by
-          rw [mul_assoc]
-      _ = _ := by rw [← hcomb]
-  have hOverEq : opcOver (5 * n) = { p : Multiset ℕ × Finset ℕ //
-      (∀ a ∈ p.1, 0 < a) ∧ p.1.sum = 5 * n ∧ ∀ a ∈ p.2, a ∈ p.1 } := rfl
-  have hcard : ((Nat.card { p : Multiset ℕ × Finset ℕ //
-      (∀ a ∈ p.1, 0 < a) ∧ p.1.sum = 5 * n ∧ ∀ a ∈ p.2, a ∈ p.1 } : ℕ) : ℤ)
-      = ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ) := by
-    rw [← hOverEq]
-  have eNeg : (-1 : ZMod 5) ^ n
-      = (Int.castRingHom (ZMod 5)) (((-1 : ℤ) ^ n)) := by
-    rw [map_pow, map_neg, map_one]
-  have hfin : ((((Nat.card (opcOver (5 * n)) : ℕ)) : ZMod 5))
-      = ((((-1 : ℤ) ^ n * ((Nat.card {x : ℤ × ℤ × ℤ //
-          x.1 ^ 2 + x.2.1 ^ 2 + x.2.2 ^ 2 = (n : ℤ)} : ℕ) : ℤ) : ℤ))
-        : ZMod 5) := by
-    have h := hmain
-    rw [eNeg, ← map_mul] at h
-    exact h
-  rw [hcard]
-  exact (ZMod.intCast_eq_intCast_iff _ _ _).mp hfin
+  have hcomb := hLHS.symm.trans (hcoeff.trans hRHS)
+  refine (ZMod.intCast_eq_intCast_iff _ _ 5).mp ?_
+  change Int.castRingHom (ZMod 5) ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ)
+    = Int.castRingHom (ZMod 5) _
+  rw [map_mul, map_pow, map_neg, map_one, ← hcomb, ← mul_assoc, ← mul_pow, neg_mul_neg,
+    one_mul, one_pow, one_mul]
 
 end MetaMathlibExt
 
@@ -2116,61 +1645,18 @@ public lemma threeSquareRepresentationCount_eq_natCard (n : ℕ) :
     threeSquareRepresentationCount n =
       Nat.card { x : ℤ × ℤ × ℤ //
         x.1 ^ 2 + x.2.1 ^ 2 + x.2.2 ^ 2 = (n : ℤ) } := by
-  have single : ∀ w y z : ℤ, w ^ 2 + y ^ 2 + z ^ 2 = (n : ℤ) →
-      w ∈ Finset.Icc (-(n : ℤ)) (n : ℤ) := by
-    intro w y z h
-    rw [Finset.mem_Icc]
-    have hby : 0 ≤ y ^ 2 := sq_nonneg y
-    have hbz : 0 ≤ z ^ 2 := sq_nonneg z
-    have hle : w ^ 2 ≤ (n : ℤ) := by omega
-    have h1 : w ≤ w ^ 2 := Int.le_self_sq w
-    have h2 : -w ≤ (-w) ^ 2 := Int.le_self_sq (-w)
-    have hneg : (-w) ^ 2 = w ^ 2 := by ring
-    rw [hneg] at h2
-    constructor <;> omega
-  have hbound : ∀ p : (ℤ × ℤ) × ℤ,
-      p.1.1 ^ 2 + p.1.2 ^ 2 + p.2 ^ 2 = (n : ℤ) →
-      p.1.1 ∈ Finset.Icc (-(n : ℤ)) (n : ℤ) ∧
-        p.1.2 ∈ Finset.Icc (-(n : ℤ)) (n : ℤ) ∧
-        p.2 ∈ Finset.Icc (-(n : ℤ)) (n : ℤ) := by
-    intro p h
-    refine ⟨single p.1.1 p.1.2 p.2 h, ?_, ?_⟩
-    · have h' : p.1.2 ^ 2 + p.1.1 ^ 2 + p.2 ^ 2 = (n : ℤ) := by
-        linear_combination h
-      exact single p.1.2 p.1.1 p.2 h'
-    · have h'' : p.2 ^ 2 + p.1.1 ^ 2 + p.1.2 ^ 2 = (n : ℤ) := by
-        linear_combination h
-      exact single p.2 p.1.1 p.1.2 h''
-  have eAssoc : { x : ℤ × ℤ × ℤ //
-        x.1 ^ 2 + x.2.1 ^ 2 + x.2.2 ^ 2 = (n : ℤ) } ≃
-      { p : (ℤ × ℤ) × ℤ //
-        p.1.1 ^ 2 + p.1.2 ^ 2 + p.2 ^ 2 = (n : ℤ) } :=
-    (Equiv.subtypeEquiv (Equiv.prodAssoc ℤ ℤ ℤ) (fun p => Iff.rfl)).symm
-  have eFilter : { p : (ℤ × ℤ) × ℤ //
-        p.1.1 ^ 2 + p.1.2 ^ 2 + p.2 ^ 2 = (n : ℤ) } ≃
-      ↥(Finset.filter
-        (fun p : (ℤ × ℤ) × ℤ =>
-          p.1.1 ^ 2 + p.1.2 ^ 2 + p.2 ^ 2 = (n : ℤ))
-        (Finset.product
-          (Finset.product
-            (Finset.Icc (-(n : ℤ)) (n : ℤ))
-            (Finset.Icc (-(n : ℤ)) (n : ℤ)))
-          (Finset.Icc (-(n : ℤ)) (n : ℤ)))) := by
-    apply Equiv.subtypeEquiv (Equiv.refl _)
-    intro p
-    simp only [Equiv.refl_apply]
-    constructor
-    · intro h
-      rw [Finset.mem_filter]
-      obtain ⟨ha, hb, hc⟩ := hbound p h
-      refine ⟨?_, h⟩
-      exact Finset.mem_product.mpr
-        ⟨Finset.mem_product.mpr ⟨ha, hb⟩, hc⟩
-    · intro h
-      exact (Finset.mem_filter.mp h).2
+  have hbound {a : ℤ} (h : a ^ 2 ≤ n) : a ∈ Finset.Icc (-(n : ℤ)) n :=
+    Finset.mem_Icc.mpr <| abs_le.mp <|
+      (Int.abs_eq_natAbs a).trans_le ((Int.natAbs_le_self_sq a).trans h)
   unfold threeSquareRepresentationCount
   rw [← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (eFilter.symm.trans eAssoc.symm)
+  refine Nat.card_congr (Equiv.subtypeEquiv (Equiv.prodAssoc ℤ ℤ ℤ) fun p => ?_)
+  simp only [Finset.mem_filter, Finset.mem_product, Equiv.prodAssoc_apply]
+  have hx := sq_nonneg p.1.1
+  have hy := sq_nonneg p.1.2
+  have hz := sq_nonneg p.2
+  exact and_iff_right_of_imp fun h =>
+    ⟨⟨hbound (by omega), hbound (by omega)⟩, hbound (by omega)⟩
 
 end Nat
 
@@ -2421,38 +1907,13 @@ private theorem eval_euler {q : ℂ} (hq : ‖q‖ < 1) :
   simp_rw [← opc_coeff_pent_complex_eq]
   exact (hasSum_eulerFunction_pentagonalSeries hq).tsum_eq
 
-private theorem hasSum_triangle_products {q : ℂ} (hq : ‖q‖ < 1) :
-    HasSum (fun n : ℕ =>
-      (((triangularSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)) *
-        q ^ n) 0 := by
-  have hTriangle := opc_summable_norm_series triangularSeries 1 q hq (by
-    intro n
-    rw [coeff_triangularSeries]
-    split_ifs <;> simp)
-  have hEuler := opc_summable_norm_series euler 1 q hq opc_norm_pentCoeff_le_one
-  have hTwo := opc_summable_norm_series eulerTwo 1 q hq opc_norm_expand_coeff_le_one
-  have hl := (opc_hasSum_mul_of_abs_summable _ _ _ hTriangle hEuler).1
-  have hr := (opc_hasSum_mul_of_abs_summable _ _ _ hTwo hTwo).1
-  rw [eval_triangularSeries, eval_euler hq] at hl
-  rw [opc_eval_expand_two _ hq] at hr
-  rw [triangular_tsum_mul_euler hq, pow_two] at hl
-  simpa only [sub_self, sub_mul] using hl.sub hr
-
 /-- Gauss's triangular series identity, with the Euler denominator cleared. -/
-private theorem triangular_mul_euler : triangularSeries * euler = eulerTwo ^ 2 := by
-  rw [pow_two]
-  let c (n : ℕ) : ℂ :=
-    ((triangularSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)
-  have hq : ‖((1 / 2 : ℝ) : ℂ)‖ = 1 / 2 := by norm_num [Complex.norm_real]
-  have hs : Summable fun n : ℕ => ‖c n‖ * (1 / 2 : ℝ) ^ n := by
-    have hs := (hasSum_triangle_products (q := ((1 / 2 : ℝ) : ℂ))
-      (by rw [hq]; norm_num)).summable.norm
-    simpa only [c, norm_mul, norm_pow, hq] using hs
-  have hz := opc_coeff_eq_zero_of_tsum_eq_zero c (1 / 2) (by norm_num) hs fun q hq =>
-    (hasSum_triangle_products (lt_trans hq (by norm_num))).tsum_eq
-  ext n
-  apply Int.cast_injective (α := ℂ)
-  exact sub_eq_zero.mp (hz n)
+private theorem triangular_mul_euler : triangularSeries * euler = eulerTwo ^ 2 :=
+  opc_mul_eq_sq_of_tsum_eq (A := 1)
+    (fun n => by rw [coeff_triangularSeries]; split_ifs <;> simp)
+    opc_norm_pentCoeff_le_one opc_norm_expand_coeff_le_one fun q hq => by
+      rw [eval_triangularSeries, eval_euler hq, opc_eval_expand_two q hq,
+        triangular_tsum_mul_euler hq]
 
 private theorem triangularSeries_eq_triangularThetaSeries :
     triangularSeries = triangularThetaSeries := by
