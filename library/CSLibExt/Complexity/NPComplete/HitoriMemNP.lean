@@ -10,12 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.HitoriDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Metric
 
@@ -29,17 +27,13 @@ unshaded region, shifted by one, give levels bounded by the number of cells.
 
 Rather than generating indices in the verifier, we require the list to contain the origin and
 to be closed under steps down and right within the rectangle. Repeated coordinates must agree.
-All tests use frame scans and binary arithmetic, including on noncanonical inputs.
+The verifier checks these conditions on the decoded grid and certificate.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Hitori
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (polyNatAdd length_encode_list_le)
 
 private abbrev Entry := ℕ × ℕ × ℕ
 private abbrev Certificate := ℕ × ℕ × List Entry
@@ -59,7 +53,7 @@ private abbrev Compatible (a b : Entry) (u v : ℕ) :=
   (¬Same a b ∧ (a.1 = b.1 ∨ a.2.1 = b.2.1) ∧ u = v → a.2.2 = 0 ∨ b.2.2 = 0) ∧
   (Near a b → ¬(a.2.2 = 0 ∧ b.2.2 = 0))
 
-private def Valid (i : HitoriInstance) (m n : ℕ) (L : List Entry) : Prop :=
+private abbrev Valid (i : HitoriInstance) (m n : ℕ) (L : List Entry) : Prop :=
   i.length = m ∧ (∀ row ∈ i, row.length = n) ∧
   (∃ e ∈ L, e.1 = 0 ∧ e.2.1 = 0) ∧ (∃ e ∈ L, e.2.2 = 1) ∧
   ∀ e ∈ L, (e.1 < m ∧ e.2.1 < n) ∧
@@ -218,235 +212,19 @@ private theorem complete {i : HitoriInstance} (hw : WellFormed i) {s : Cell i �
       exact (Nat.succ_le_of_lt hp.length_lt).trans (by simpa [Cell] using hcard)
     · simp [d, hx]
 
-/-! ### Checking arbitrary bit strings -/
+/-! ### Checking the decoded certificate -/
 
-private abbrev Bits := List Bool
-
-private def triple (b : Bits) : Entry :=
-  (decodeNat (firstFrame b), decodeNat (firstFrame (afterFrame b)),
-    decodeNat (afterFrame (afterFrame b)))
-
-private def lookup (x b : Bits) : Bits :=
-  frameAt (firstFrame (afterFrame b)) (frameAt (firstFrame b) x)
-
--- The context of the inner loop is the grid followed by one certificate entry.
-private def pairTest (c b : Bits) : Bool :=
-  decide (Compatible (triple (afterFrame c)) (triple b)
-    (decodeNat (lookup (firstFrame c) (afterFrame c))) (decodeNat (lookup (firstFrame c) b)))
-
-private def down (a b : Entry) : Bool := decide (a.1 + 1 = b.1 ∧ a.2.1 = b.2.1)
-private def rightward (a b : Entry) : Bool := decide (a.2.1 + 1 = b.2.1 ∧ a.1 = b.1)
-private def closer (a b : Entry) : Bool := decide (Near a b ∧ 0 < b.2.2 ∧ b.2.2 < a.2.2)
-
-private def someEntry (p : Entry → Entry → Bool) (a l : Bits) : Bool :=
-  anyF (fun u v => p (triple u) (triple v)) a l
-
--- The outer loop carries the grid and the entire certificate, including its dimensions.
-private def entryTest (c a : Bits) : Bool :=
-  let e := triple a
-  let w := afterFrame c
-  let m := decodeNat (firstFrame w)
-  let n := decodeNat (firstFrame (afterFrame w))
-  let l := afterFrame (afterFrame w)
-  decide (e.1 < m ∧ e.2.1 < n) &&
-    ((decide (e.1 + 1 = m) || someEntry down a l) &&
-    ((decide (e.2.1 + 1 = n) || someEntry rightward a l) &&
-    ((decide (e.2.2 = 0) || (decide (e.2.2 = 1) || someEntry closer a l)) &&
-      allF pairTest (delimit (firstFrame c) ++ a) l)))
-
-private def originTest (_ b : Bits) : Bool := decide ((triple b).1 = 0 ∧ (triple b).2.1 = 0)
-private def rootTest (_ b : Bits) : Bool := decide ((triple b).2.2 = 1)
-
-private def raw (x w : Bits) : Bool :=
-  let l := afterFrame (afterFrame w)
-  frameCountEq (firstFrame w) x && (allF frameCountEq (firstFrame (afterFrame w)) x &&
-    (anyF originTest [] l && (anyF rootTest [] l && allF entryTest (delimit x ++ w) l)))
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := HitoriInstance) q.1).isSome &&
-    ((bitDecode (α := Certificate) q.2).isSome && raw q.1 q.2)
-
-private theorem triple_decode {b : Bits} {e : Entry} (h : bitDecode b = some e) : triple b = e := by
-  obtain ⟨hr, hrest⟩ := decode_pair_fields h
-  obtain ⟨hc, hd⟩ := decode_pair_fields hrest
-  exact Prod.ext (Option.some.inj hr) (Prod.ext (Option.some.inj hc) (Option.some.inj hd))
-
--- Empty strings decode to the required defaults both for rows and for numbers. This
--- lets us read even an out-of-bounds certificate entry before the bounds test rejects it.
-private theorem frameAt_getD {α : Type} [BitstringEncoding α] {d : α}
-    (hd : bitDecode [] = some d) {x : Bits} {l : List α} (h : bitDecode x = some l) (j : Bits) :
-    bitDecode (frameAt j x) = some (l.getD (decodeNat j) d) := by
-  by_cases hj : decodeNat j < l.length
-  · rw [List.getD_eq_getElem _ _ hj]
-    exact frameAt_decode h hj
-  · rw [List.getD_eq_default _ _ (not_lt.mp hj)]
-    have ht := frameLt_decode h j
-    rw [decide_eq_false hj] at ht
-    unfold frameAt
-    cases hb : undelimitBlocks x with
-    | none => exact hd
-    | some bs =>
-      simp only [frameLt, hb, decide_eq_false_iff_not, not_lt] at ht
-      simpa only [List.getD_eq_default _ _ ht] using hd
-
-private theorem lookup_decode {x b : Bits} {i : HitoriInstance} {e : Entry}
-    (hx : bitDecode x = some i) (hb : bitDecode b = some e) :
-    decodeNat (lookup x b) = number i e := by
-  rw [← triple_decode hb]
-  have hr := frameAt_getD (d := []) rfl hx (firstFrame b)
-  exact Option.some.inj (frameAt_getD (d := 0) rfl hr (firstFrame (afterFrame b)))
-
-private theorem someEntry_decode (p : Entry → Entry → Bool) {a l : Bits} {e : Entry}
-    {L : List Entry} (ha : bitDecode a = some e) (hl : bitDecode l = some L) :
-    someEntry p a l = L.any (p e) := by
-  apply anyF_decode hl
-  intro b f hb
-  rw [triple_decode ha, triple_decode hb]
-
-private theorem raw_iff {x w : Bits} {i : HitoriInstance} {m n : ℕ} {L : List Entry}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some (m, n, L)) :
-    raw x w = true ↔ Valid i m n L := by
-  obtain ⟨hm, hrest⟩ := decode_pair_fields hw
-  obtain ⟨hn, hl⟩ := decode_pair_fields hrest
-  have hrows := allF_decode (P := frameCountEq) (c := firstFrame (afterFrame w))
-    (Q := fun row => decide (row.length = n)) hx fun b row hb => by
-      rw [frameCountEq_decode hb, Option.some.inj hn]
-  have horigin := anyF_decode (P := originTest) (c := [])
-    (Q := fun e => decide (e.1 = 0 ∧ e.2.1 = 0)) hl fun b e hb => by
-      rw [originTest, triple_decode hb]
-  have hroot := anyF_decode (P := rootTest) (c := [])
-    (Q := fun e => decide (e.2.2 = 1)) hl fun b e hb => by rw [rootTest, triple_decode hb]
-  let test (e : Entry) := decide (e.1 < m ∧ e.2.1 < n) &&
-    ((decide (e.1 + 1 = m) || L.any (down e)) &&
-    ((decide (e.2.1 + 1 = n) || L.any (rightward e)) &&
-    ((decide (e.2.2 = 0) || (decide (e.2.2 = 1) || L.any (closer e))) &&
-      L.all fun f => decide (Compatible e f (number i e) (number i f)))))
-  have hall : allF entryTest (delimit x ++ w) (afterFrame (afterFrame w)) = L.all test := by
-    apply allF_decode hl
-    intro a e ha
-    have hp := allF_decode (P := pairTest) (c := delimit x ++ a)
-      (Q := fun f => decide (Compatible e f (number i e) (number i f))) hl fun b f hb => by
-        simp only [pairTest, firstFrame_delimit, afterFrame_delimit, triple_decode ha,
-          triple_decode hb, lookup_decode hx ha, lookup_decode hx hb]
-    simp only [entryTest, afterFrame_delimit, firstFrame_delimit, triple_decode ha,
-      Option.some.inj hm, Option.some.inj hn, someEntry_decode _ ha hl, hp, test]
-  simp only [raw, frameCountEq_decode hx, Option.some.inj hm, hrows, horigin, hroot, hall,
-    test, down, rightward, closer, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
-    List.any_eq_true, decide_eq_true_eq, Valid]
-
-/-! ### Polynomial time on the raw encoding -/
-
-private theorem polyStep {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (decodeNat (a s) + 1 = decodeNat (b s)) :=
-  polyNatAdd ha (polyConst [true]) hb
-
-private theorem polyNear {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (Near (triple (a s)) (triple (b s))) := by
-  have ar := ha.comp polyFirstFrame
-  have br := hb.comp polyFirstFrame
-  have ac := (ha.comp polyAfterFrame).comp polyFirstFrame
-  have bc := (hb.comp polyAfterFrame).comp polyFirstFrame
-  simp only [Near, Bool.decide_or, Bool.decide_and]
-  exact combine Bool.or
-    (combine Bool.and (combine Bool.or (polyStep ar br) (polyStep br ar)) (polyNatEq ac bc))
-    (combine Bool.and (combine Bool.or (polyStep ac bc) (polyStep bc ac)) (polyNatEq ar br))
-
-private theorem polyPairTest : IsPolyTime fun s => pairTest (firstFrame s) (afterFrame s) := by
-  have x := polyFirstFrame.comp polyFirstFrame
-  have a := polyFirstFrame.comp polyAfterFrame
-  have b := polyAfterFrame
-  have ar := a.comp polyFirstFrame
-  have ac := (a.comp polyAfterFrame).comp polyFirstFrame
-  have ad := (a.comp polyAfterFrame).comp polyAfterFrame
-  have br := b.comp polyFirstFrame
-  have bc := (b.comp polyAfterFrame).comp polyFirstFrame
-  have bd := (b.comp polyAfterFrame).comp polyAfterFrame
-  have er := polyNatEq ar br
-  have ec := polyNatEq ac bc
-  have same := combine Bool.and er ec
-  have value := polyNatEq (polyFrameAt ac (polyFrameAt ar x)) (polyFrameAt bc (polyFrameAt br x))
-  have zero := polyConst []
-  have one := polyConst [true]
-  have hz := polyNatEq ad zero
-  have hk := polyNatEq bd zero
-  have agree := combine Bool.or (polyNotB same) (polyNatEq ad bd)
-  have root := combine Bool.or (polyNotB (combine Bool.and (polyNatEq ad one) (polyNatEq bd one)))
-    same
-  have uniq := combine Bool.or (polyNotB (combine Bool.and (polyNotB same)
-    (combine Bool.and (combine Bool.or er ec) value))) (combine Bool.or hz hk)
-  have sep := combine Bool.or (polyNotB (polyNear a b)) (polyNotB (combine Bool.and hz hk))
-  simp only [pairTest, Compatible, Same, imp_iff_not_or, Bool.decide_and, Bool.decide_or,
-    decide_not]
-  exact combine Bool.and agree (combine Bool.and root (combine Bool.and uniq sep))
-
-private theorem polyEntryTest : IsPolyTime fun s => entryTest (firstFrame s) (afterFrame s) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  have ar := a.comp polyFirstFrame
-  have ac := (a.comp polyAfterFrame).comp polyFirstFrame
-  have ad := (a.comp polyAfterFrame).comp polyAfterFrame
-  have br := b.comp polyFirstFrame
-  have bc := (b.comp polyAfterFrame).comp polyFirstFrame
-  have bd := (b.comp polyAfterFrame).comp polyAfterFrame
-  have hd : IsPolyTime fun s => down (triple (firstFrame s)) (triple (afterFrame s)) := by
-    simp only [down, Bool.decide_and]
-    exact combine Bool.and (polyStep ar br) (polyNatEq ac bc)
-  have hr : IsPolyTime fun s => rightward (triple (firstFrame s)) (triple (afterFrame s)) := by
-    simp only [rightward, Bool.decide_and]
-    exact combine Bool.and (polyStep ac bc) (polyNatEq ar br)
-  have hp : IsPolyTime fun s => closer (triple (firstFrame s)) (triple (afterFrame s)) := by
-    simp only [closer, Bool.decide_and]
-    exact combine Bool.and (polyNear a b)
-      (combine Bool.and (polyNatLt (polyConst []) bd) (polyNatLt bd ad))
-  have m := (a.comp polyAfterFrame).comp polyFirstFrame
-  have n := ad.comp polyFirstFrame
-  have l := ad.comp polyAfterFrame
-  have bounds := combine Bool.and (polyNatLt br m) (polyNatLt bc n)
-  have below := combine Bool.or (polyStep br m)
-    (polyAnyF (P := fun u v => down (triple u) (triple v)) hd b l)
-  have next := combine Bool.or (polyStep bc n)
-    (polyAnyF (P := fun u v => rightward (triple u) (triple v)) hr b l)
-  have parent := combine Bool.or (polyNatEq bd (polyConst []))
-    (combine Bool.or (polyNatEq bd (polyConst [true]))
-      (polyAnyF (P := fun u v => closer (triple u) (triple v)) hp b l))
-  have pairs := polyAllF polyPairTest (polyPack ar b) l
-  simp only [entryTest, Bool.decide_and]
-  exact combine Bool.and bounds (combine Bool.and below (combine Bool.and next
-    (combine Bool.and parent pairs)))
-
-private theorem polyRaw {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => raw (x s) (w s) := by
-  have o : IsPolyTime fun s => originTest (firstFrame s) (afterFrame s) := by
-    simp only [originTest, Bool.decide_and]
-    exact combine Bool.and (polyNatEq (polyAfterFrame.comp polyFirstFrame) (polyConst []))
-      (polyNatEq ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame) (polyConst []))
-  have r : IsPolyTime fun s => rootTest (firstFrame s) (afterFrame s) :=
-    polyNatEq ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame) (polyConst [true])
-  have l := (hw.comp polyAfterFrame).comp polyAfterFrame
-  have hm := polyFrameCountEq (hw.comp polyFirstFrame) hx
-  have hn := polyAllF (P := frameCountEq) (polyFrameCountEq polyFirstFrame polyAfterFrame)
-    ((hw.comp polyAfterFrame).comp polyFirstFrame) hx
-  exact combine Bool.and hm (combine Bool.and hn (combine Bool.and (polyAnyF o (polyConst []) l)
-    (combine Bool.and (polyAnyF r (polyConst []) l) (polyAllF polyEntryTest (polyPack hx hw) l))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hbits : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hbits
-  have w := polyAfterFrame.comp hbits
-  have nums := polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-    polyDecodable_nat)
-  have cert : PolyDecodable Certificate := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list nums))
-  have grid := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  apply polyFromRaw (combine Bool.and (grid _ x) (combine Bool.and (cert _ w) (polyRaw x w)))
-  rintro ⟨u, v⟩
-  have h : bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v := rfl
-  simp only [verify, Function.comp_apply, h, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode]
+private theorem polyValid : PolyRaw (fun z : HitoriInstance × Certificate =>
+    decide (Valid z.1 z.2.1 z.2.2.1 z.2.2.2)) := by
+  -- Turn bounded quantifiers into list tests before rewriting implications.
+  simp only [Valid, Compatible, Bool.decide_and, Bool.decide_or, List.decide_forall_mem,
+    List.decide_exists_mem]
+  simp only [Same, Near, number, imp_iff_not_or, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-! ### Certificate length and membership -/
 
-private theorem certificate_bound {x : Bits} {i : HitoriInstance} (hx : bitDecode x = some i)
+private theorem certificate_bound {x : List Bool} {i : HitoriInstance} (hx : bitDecode x = some i)
     (hw : WellFormed i) {L : List Entry} (hv : Valid i (rows i) (cols i) L)
     (hlen : L.length = rows i * cols i) (hd : ∀ e ∈ L, e.2.2 ≤ rows i * cols i) :
     (bitEncode (rows i, cols i, L)).length ≤ 4 * x.length + 2 + x.length * (10 * x.length + 5) := by
@@ -465,14 +243,12 @@ private theorem certificate_bound {x : Bits} {i : HitoriInstance} (hx : bitDecod
     have h₁ := hs (hr.le.trans hm)
     have h₂ := hs (hc.le.trans hn)
     have h₃ := hs ((hd e he).trans hcells)
-    change (delimit (bitEncode e.1) ++ bitEncode e.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   have hlist : (bitEncode L).length ≤ x.length * (10 * x.length + 5) :=
-    (length_encode_list_le _ L hentry).trans (Nat.mul_le_mul (hlen.le.trans hcells) (by omega))
-  change (delimit (bitEncode (rows i)) ++ (delimit (bitEncode (cols i)) ++ bitEncode L)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    (PolyRaw.length_encode_list_le L _ hentry).trans
+      (Nat.mul_le_mul (hlen.le.trans hcells) (by omega))
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   have := hs hm
   have := hs hn
   omega
@@ -480,25 +256,26 @@ private theorem certificate_bound {x : Bits} {i : HitoriInstance} (hx : bitDecod
 /-- **HITORI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem hitori_mem_NP : hitoriDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 4 * Polynomial.X + Polynomial.C 2 +
-    Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 5), verify, polyVerify, ?_⟩
-  intro x
-  cases hx : bitDecode (α := HitoriInstance) x with
-  | none => simp [hitoriDec, hx, verify]
-  | some i =>
-    simp only [hitoriDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, s, hs⟩
-      obtain ⟨L, hv, hlen, hd⟩ := complete hw hs
-      refine ⟨bitEncode (rows i, cols i, L), ?_, ?_⟩
-      · simpa using certificate_bound hx hw hv hlen hd
-      · have h := (raw_iff hx (bitDecode_bitEncode (rows i, cols i, L))).mpr hv
-        simp [verify, hx, bitDecode_bitEncode, h]
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at h
-      | some cert =>
-        obtain ⟨m, n, L⟩ := cert
-        exact sound ((raw_iff hx hw).mp (by simpa [verify, hx, hw] using h))
+  have hc : PolyCanonical Entry := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd : PolyDecodable Entry := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HitoriFeasible i)
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list hc)))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list hd)))
+    ?_ polyValid ?_ (Polynomial.C 4 * Polynomial.X + Polynomial.C 2 +
+      Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 5)) ?_
+  · intro x
+    cases hx : bitDecode (α := HitoriInstance) x <;> simp [hitoriDec, hx]
+  · intro i b h
+    exact sound (of_decide_eq_true h)
+  · rintro i ⟨hw, s, hs⟩
+    obtain ⟨L, hv, hlen, hlevel⟩ := complete hw hs
+    refine ⟨(rows i, cols i, L), decide_eq_true hv, ?_⟩
+    simpa using certificate_bound (bitDecode_bitEncode i) hw hv hlen hlevel
 
 end MetaMathlibExt.Complexity.NPComplete.Hitori
