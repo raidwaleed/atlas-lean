@@ -13,6 +13,7 @@ Upper-half-plane analyticity of causal linear susceptibilities, Kramers–Kronig
 - [Wronskian of the regular and singular Riccati–Bessel factors](riccati-bessel-wronskian.md)
 - [Nonvanishing of the Mie denominators for a passive sphere](passive-sphere-matching-denominators.md)
 - [Maxwell fields for a homogeneous sphere](maxwell-fields-for-a-homogeneous-sphere.md)
+- [Small-size behaviour of the Mie coefficients](small-size-behaviour-of-the-mie-coefficients.md)
 - [Mie cross sections and the Rayleigh limit](mie-cross-sections-and-the-rayleigh-limit.md)
 
 ## Related topics

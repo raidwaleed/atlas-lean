@@ -30,10 +30,11 @@ The desired leading scattering cross section is $\sigma_{\rm Ray}=(8\pi/3)k^4 a^
 
 - [Angular orthogonality in the Mie expansion](angular-orthogonality-in-the-mie-expansion.md): angular integration of the radiated power.
 - [Optical theorem for time-harmonic wave scattering](optical-theorem-for-wave-scattering.md): the polarized forward amplitude for extinction.
+- [Small-size behaviour of the Mie coefficients](small-size-behaviour-of-the-mie-coefficients.md): the fixed-degree estimates of $a_n$ and $b_n$ and the zero-contrast case.
 
 ## Expansion
 
-Derive the two series from far-field fluxes and justify the limit and sum interchanges. Separate fixed-degree Taylor estimates from a bound summable over the electric and magnetic tails that suffices for the Rayleigh limit. Specify the domain of validity around resonances. Treat whispering-gallery resonances and the large-size extinction question separately: determine what additional contrast and limiting hypotheses are needed for $\sigma_{\rm ext}\to2\pi a^2$ as $ka\to\infty$ at fixed $a$.
+Derive the two series from far-field fluxes and justify the limit and sum interchanges. The fixed-degree estimates and the zero-contrast case are on the [small-size page](small-size-behaviour-of-the-mie-coefficients.md); still to add is a bound summable over the electric and magnetic tails that suffices for the Rayleigh limit. Specify the domain of validity around resonances. Treat whispering-gallery resonances and the large-size extinction question separately: determine what additional contrast and limiting hypotheses are needed for $\sigma_{\rm ext}\to2\pi a^2$ as $ka\to\infty$ at fixed $a$.
 
 ## Sources
 
