@@ -27,6 +27,7 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
 - [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
+- [Bounded number of affine pieces](../piece-count-bounds-for-univariate-relu-networks/pieces-le.md), for the $k$ affine pieces in item 4
 
 ## Proof depends on
 
@@ -39,10 +40,12 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 - [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
 - [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
 - [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
+- [Least squared error of an affine approximation to a quadratic on an interval](affine-approximation-error-for-a-quadratic-on-an-interval.md), for item 4 on each piece
+- [A power of the mean is bounded by the mean of the powers](../../../../Analysis/inequalities/natural-powers-of-a-weighted-arithmetic-mean/a-power-of-the-mean-is-bounded-by-the-mean-of-th.md), with equal weights and fifth powers of the piece lengths, for item 4
 
 ## Expansion
 
-1. **Quadratic piecewise-affine lower bound (Theorem 9).** Establish that on an interval of length $h>0$, the minimum squared Lebesgue $L^2$ error over affine approximants to a quadratic with leading coefficient $p_2$ is $p_2^2h^5/180$. Apply this bound to the $k$ pieces and use Hölder's inequality on their lengths to obtain $p_2^2/(180k^4)$ on $[0,1]$.
+1. **Quadratic piecewise-affine lower bound (Theorem 9).** The interval bound $p_2^2h^5/180$ and the power-mean inequality for the piece lengths are linked under Proof depends on; together they give item 4. A source check compares this step with the proof of Theorem 9.
 
 2. **Ball-indicator lower bound (Theorem 1).** The affine transfer and signed-shell lemmas give the ball approximants under a common density, express the shell sum in terms of ball indicators, and bound the combined width and error. Identify the specific Eldan–Shamir hard witness as a signed sum of $n=\Theta(d^2)$ shells under its continuous density, with a constant squared-error gap at exponential width under Assumptions 1 and 2. Choose the constants so that the aggregate width $2nw$ stays within the hard width range and the aggregate squared error $4n^2\varepsilon$ falls below the hard gap when $\varepsilon=c_2/d^4$.
 
