@@ -7,11 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.Sequence.HiddenMarkovMLEConsistency
+public import CSLibExt.MachineLearning.Sequence.HiddenMarkovMLEConsistency
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
 import MathlibExt.Probability.FiniteMarkovChainConvergence
-import Mathlib.Probability.ProductMeasure
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -41,7 +41,9 @@ open MathlibExt.Probability.FiniteMarkovChainConvergence (stationary_pos tendsto
 open MeasureTheory Filter Topology ProbabilityTheory Set
 open scoped ENNReal
 
-private abbrev Param := EuclideanSpace ℝ (Fin 1)
+/-- The parameter space `ℝ¹` of both examples. -/
+public abbrev Param := EuclideanSpace ℝ (Fin 1)
+
 private def alt : Param := WithLp.toLp 2 (fun _ => 1)
 private noncomputable def b (θ : Param) (y : Fin 2) : ℝ :=
   if y = 0 then (1 + θ 0) / 3 else (2 - θ 0) / 3
@@ -172,6 +174,8 @@ example : ∀ᵐ x ∂Q, Tendsto (fun n => fit n x) atTop (𝓝 0) := by
 
 /-! ### An interval of biases -/
 
+@[expose] public section
+
 /-- The coin family: one hidden state, two symbols, emission probabilities `θ 0` and `1 - θ 0`. -/
 noncomputable def coin : HMMFamily 1 1 2 where
   Θ := Metric.closedBall 0 1 ∩ {θ | θ 0 ∈ Set.Icc (1 / 4) (3 / 4)}
@@ -275,6 +279,8 @@ theorem coin_tendsto_mle {θstar : Param} (hθ : θstar ∈ coin.Θ) (Q : Measur
     (hθhat : coin.IsMLE θhat) : ∀ᵐ ω ∂Q, Tendsto (fun n => θhat n ω) atTop (𝓝 θstar) :=
   tendsto_mle_of_identifiable coin coin_regular θstar hθ (fun _ _ h => coin_eq_of_equiv h) Q hQ
     θhat hθhat
+
+end
 
 -- Strong consistency for independent coin flips.
 example {θstar : Param} (hθ : θstar ∈ coin.Θ) (θhat : ℕ → (ℕ → Fin 2) → Param)
