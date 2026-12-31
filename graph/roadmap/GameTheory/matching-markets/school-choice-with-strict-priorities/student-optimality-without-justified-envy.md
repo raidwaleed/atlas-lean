@@ -17,6 +17,7 @@ The comparison extends to **every other matching** $\nu$ that eliminates [justif
 - [Student-proposing deferred acceptance by rounds and by seats](rounds-and-seats.md)
 - [Stability of resident deferred acceptance](../stable-matching-mechanisms-and-incentives/resident-da-stable.md)
 - [Optimality of resident deferred acceptance among stable assignments](../stable-matching-mechanisms-and-incentives/resident-da-optimal.md)
+- [Deferred acceptance never rejects a student from her school in a matching without justified envy](no-rejection-from-a-school-without-justified-envy.md)
 
 ## Sources
 
