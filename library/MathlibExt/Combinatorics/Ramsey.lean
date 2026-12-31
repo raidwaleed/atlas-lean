@@ -101,80 +101,6 @@ private theorem erase_card_eq {N : ℕ} (v : Fin N) :
     (Finset.univ.erase v).card = N - 1 := by
   rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin]
 
-private theorem exists_map_preimage_powersetCard {α β : Type*}
-    (e : α ↪ β) (S' : Finset α) (T : Finset β)
-    (hT : T ∈ (S'.map e).powersetCard 2) :
-    ∃ U ∈ S'.powersetCard 2, U.map e = T := by
-  classical
-  rw [Finset.mem_powersetCard] at hT
-  obtain ⟨hsub, hcard⟩ := hT
-  let U : Finset α := S'.filter (fun j => e j ∈ T)
-  have hmap : U.map e = T := by
-    ext x
-    constructor
-    · intro hx
-      rw [Finset.mem_map] at hx
-      obtain ⟨a, haU, rfl⟩ := hx
-      rw [Finset.mem_filter] at haU
-      exact haU.2
-    · intro hx
-      have hxmap : x ∈ S'.map e := hsub hx
-      rw [Finset.mem_map] at hxmap
-      obtain ⟨a, haS, rfl⟩ := hxmap
-      rw [Finset.mem_map]
-      refine ⟨a, ?_, rfl⟩
-      rw [Finset.mem_filter]
-      exact ⟨haS, hx⟩
-  have hUcard : U.card = 2 := by
-    have h1 : U.card = (U.map e).card := (Finset.card_map e).symm
-    rw [hmap, hcard] at h1
-    exact h1
-  have hUmem : U ∈ S'.powersetCard 2 := by
-    rw [Finset.mem_powersetCard]
-    exact ⟨Finset.filter_subset _ _, hUcard⟩
-  exact ⟨U, hUmem, hmap⟩
-
-private theorem insert_mono_two {N r : ℕ} (v : Fin N) (S : Finset (Fin N))
-    (φ : Finset (Fin N) → Fin r) (i : Fin r)
-    (hSmono : ∀ T ∈ S.powersetCard 2, φ T = i)
-    (hstar : ∀ w ∈ S, φ {v, w} = i) :
-    ∀ T ∈ (insert v S).powersetCard 2, φ T = i := by
-  intro T hT
-  rw [Finset.mem_powersetCard] at hT
-  obtain ⟨hsub, hcard⟩ := hT
-  by_cases hv : v ∈ T
-  · -- v ∈ T: T = {v, w} for w ∈ S
-    have hcard1 : (T.erase v).card = 1 := by
-      rw [Finset.card_erase_of_mem hv, hcard]
-    obtain ⟨w, hw⟩ := Finset.card_eq_one.mp hcard1
-    have hwmem : w ∈ T.erase v := by
-      rw [hw]
-      exact Finset.mem_singleton.mpr rfl
-    have hwT : w ∈ T := Finset.mem_of_mem_erase hwmem
-    have hwne : w ≠ v := (Finset.mem_erase.mp hwmem).1
-    have hwIns : w ∈ insert v S := hsub hwT
-    rw [Finset.mem_insert] at hwIns
-    obtain rfl | hwS := hwIns
-    · exact absurd rfl hwne
-    · have hTeq : T = {v, w} := by
-        have hins : insert v (T.erase v) = T := Finset.insert_erase hv
-        rw [hw] at hins
-        exact hins.symm
-      rw [hTeq]
-      exact hstar w hwS
-  · -- v ∉ T: T ⊆ S
-    have hsubS : T ⊆ S := by
-      intro x hxT
-      have hxIns : x ∈ insert v S := hsub hxT
-      rw [Finset.mem_insert] at hxIns
-      obtain rfl | hxS := hxIns
-      · exact absurd hxT hv
-      · exact hxS
-    have hTmem : T ∈ S.powersetCard 2 := by
-      rw [Finset.mem_powersetCard]
-      exact ⟨hsubS, hcard⟩
-    exact hSmono T hTmem
-
 private def RamseyProp (r : ℕ) (t : Fin r → ℕ) : Prop :=
   ∃ N : ℕ, ∀ φ : Finset (Fin N) → Fin r,
     ∃ i, ∃ S : Finset (Fin N), S.card = t i ∧ ∀ T ∈ S.powersetCard 2, φ T = i
@@ -240,7 +166,7 @@ private theorem ramsey_aux {r : ℕ} (hr : 0 < r) (t : Fin r → ℕ) :
       set e : Fin (Nf i) ↪o Fin N := Finset.orderEmbOfFin T hTcard with hedef
       have he_mem : ∀ j, e j ∈ T := fun j => Finset.orderEmbOfFin_mem T hTcard j
       have he_inj : Function.Injective e := e.injective
-      set φ' : Finset (Fin (Nf i)) → Fin r := fun U => φ (U.map e.toEmbedding) with hφdef
+      set φ' : Finset (Fin (Nf i)) → Fin r := fun U => φ (U.map e.toEmbedding)
       obtain ⟨j, S', hScard, hSmono⟩ := hNf i φ'
       set S : Finset (Fin N) := S'.map e.toEmbedding with hSdef
       have hScard' : S.card = S'.card := Finset.card_map e.toEmbedding
@@ -251,13 +177,8 @@ private theorem ramsey_aux {r : ℕ} (hr : 0 < r) (t : Fin r → ℕ) :
         exact he_mem j'
       have hSX : ∀ y ∈ S, y ∈ X := fun y hy => hTsub (hST y hy)
       have hmono : ∀ T ∈ S.powersetCard 2, φ T = j := by
-        intro T hT
-        obtain ⟨U, hU, hUT⟩ := exists_map_preimage_powersetCard e.toEmbedding S' T hT
-        have : φ' U = j := hSmono U hU
-        rw [hφdef] at this
-        simp only at this
-        rw [hUT] at this
-        exact this
+        rw [hSdef, Finset.powersetCard_map, Finset.forall_mem_map]
+        exact hSmono
       by_cases hji : j = i
       · rw [hji] at hScard hmono
         have hcard_eq : S.card = u i - 1 := by
@@ -272,8 +193,9 @@ private theorem ramsey_aux {r : ℕ} (hr : 0 < r) (t : Fin r → ℕ) :
         · rw [Finset.card_insert_of_notMem hvS, hcard_eq]
           have := h1 i
           omega
-        · apply insert_mono_two v S φ i hmono
-          intro w hw
+        · rw [Finset.powersetCard_succ_insert hvS 1, Finset.forall_mem_union,
+            Finset.forall_mem_image, Finset.powersetCard_one, Finset.forall_mem_map]
+          refine ⟨hmono, fun w hw => ?_⟩
           have h2 : w ∈ (Finset.univ.erase v).filter (fun w => φ {v, w} = i) :=
             hSX w hw
           exact (Finset.mem_filter.mp h2).2
