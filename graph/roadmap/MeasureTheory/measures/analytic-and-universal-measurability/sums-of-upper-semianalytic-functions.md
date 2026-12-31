@@ -5,16 +5,6 @@ Let $X$ be a Polish space and let $D \subseteq X$ be an [analytic set](analytic-
 1. Every [Borel](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)-measurable $b : X \to \mathbb R$ is [upper semianalytic](../semianalytic-functions/upper-semianalytic-functions.md).
 2. If $f, g : D \to \mathbb R$ are upper semianalytic, then $f + g$ is upper semianalytic.
 
-## Depends on
-
-- [Upper semianalytic functions](../semianalytic-functions/upper-semianalytic-functions.md)
-- [Analytic sets](analytic-set.md)
-- [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-
-## Proof depends on
-
-- [Measurable images of measurable sets are analytic](borel-images-of-borel-sets-are-analytic.md)
-
 ## Proof
 
 1. For $c \in \mathbb R$, the set $\{b > c\}$ is a Borel subset of $X$, hence analytic: it is its own image under the identity map, which is measurable, so the linked page applies (Mathlib: `MeasurableSet.analyticSet`).

@@ -20,14 +20,6 @@ $$
 
 When $X = Y = \mathbb{R}^d$ and $c(x, y) = \frac{1}{2}|x - y|^2$, a function $\varphi$ is $c$-concave if and only if $u(x) := \frac{1}{2}|x|^2 - \varphi(x)$ is proper, convex, and lower semicontinuous, and $(x, y) \in \partial^c \varphi$ iff $y \in \partial u(x)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. Villani, [*Optimal Transport: Old and New*](https://doi.org/10.1007/978-3-540-71050-9), Grundlehren 338, Springer, 2009: Chapter 5, Definition 5.2 and Proposition 5.8.
