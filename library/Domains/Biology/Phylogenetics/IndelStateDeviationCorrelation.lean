@@ -386,18 +386,9 @@ private lemma integral_expClock {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (g : �
       unitInterval.measurableEmbedding_coe φ)
     simp only [hφ, expClock, not_le.mpr hr, ↓reduceIte]
   have himg : (fun y => Real.exp (-r * y)) '' Icc 0 t = Icc (Real.exp (-r * t)) 1 := by
-    ext z
-    constructor
-    · rintro ⟨y, ⟨hy0, hyt⟩, rfl⟩
-      exact ⟨Real.exp_le_exp.mpr (by nlinarith), Real.exp_le_one_iff.mpr (by nlinarith)⟩
-    · rintro ⟨hz0, hz1⟩
-      have hz : 0 < z := (Real.exp_pos _).trans_le hz0
-      refine ⟨-Real.log z / r,
-        ⟨div_nonneg (neg_nonneg.mpr (Real.log_nonpos hz.le hz1)) hr.le, ?_⟩, ?_⟩
-      · rw [div_le_iff₀ hr]
-        linarith [(Real.le_log_iff_exp_le hz).mpr hz0]
-      · change Real.exp (-r * (-Real.log z / r)) = z
-        rw [show -r * (-Real.log z / r) = Real.log z by field_simp, Real.exp_log hz]
+    have ha : AntitoneOn (fun y => Real.exp (-r * y)) (Icc 0 t) := fun _ _ _ _ h =>
+      Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left h (neg_nonpos.mpr hr.le))
+    rw [ContinuousOn.image_Icc_of_antitoneOn ht (by fun_prop) ha, mul_zero, Real.exp_zero]
   -- on `(0, exp (-(r t)))` the clock rings after the horizon
   have h₂ : ∫ z in Icc (0 : ℝ) 1, φ z = ∫ z in Icc (Real.exp (-r * t)) 1, φ z := by
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero measurableSet_Icc.nullMeasurableSet
@@ -564,6 +555,19 @@ private lemma race_eq_add (c₀ c₁ c₂ t a : ℝ) (D F G : ℝ → ℝ) :
     rw [hm, not_lt] at h
     simp [hm, h, h₂₁, h₂₀, not_lt.mpr h, not_le.mpr h₂₀, not_le.mpr h₂₁]
 
+/-- If `w` is continuous in time for each Boolean state, one nonnegative bound on `|w|`
+works for both states throughout `[0, t]`. -/
+private lemma exists_abs_le {w : ℝ → Bool → ℝ} (hw : ∀ s, Continuous fun τ => w τ s) (t : ℝ) :
+    ∃ C, 0 ≤ C ∧ ∀ τ ∈ Icc 0 t, ∀ s, |w τ s| ≤ C := by
+  obtain ⟨C₀, h₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((hw false).continuousOn (s := Icc 0 t))
+  obtain ⟨C₁, h₁⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((hw true).continuousOn (s := Icc 0 t))
+  refine ⟨max 0 (max C₀ C₁), le_max_left _ _, fun τ hτ s => ?_⟩
+  cases s
+  · exact (h₀ τ hτ).trans ((le_max_left _ _).trans (le_max_right _ _))
+  · exact (h₁ τ hτ).trans ((le_max_right _ _).trans (le_max_right _ _))
+
 /-- **First-event decomposition.** The expected outcome of one event is `Y t` for the solution `Y`
 of the linear equation whose source terms are the outcomes `F`, `D` and `G` weighted by the rates
 of their events, started from the outcome `Y 0` without event. -/
@@ -610,10 +614,7 @@ private lemma integral_oneEvent {nu mu lam t : ℝ} (hnu : 0 ≤ nu) (hmu : 0 �
   -- one of the three clocks rings first
   obtain ⟨CF, hCF⟩ := isCompact_Icc.exists_bound_of_continuousOn (hF.continuousOn (s := Icc 0 t))
   obtain ⟨CD, hCD⟩ := isCompact_Icc.exists_bound_of_continuousOn (hD.continuousOn (s := Icc 0 t))
-  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    ((hG false).continuousOn (s := Icc 0 t))
-  obtain ⟨C₁, hC₁⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    ((hG true).continuousOn (s := Icc 0 t))
+  obtain ⟨CG, -, hCG⟩ := exists_abs_le (w := fun τ s => G s τ) hG t
   obtain ⟨hiF, hvF⟩ := integral_firstClock 0 hnu ht (q := nu + mu + lam) rfl (hle mu) (hle lam)
     (H := fun y _ => F (t - y)) (h := fun y => F (t - y))
     (hF.measurable.comp (measurable_const.sub measurable_fst)) (hle₁ mu) (hle₁ lam)
@@ -627,10 +628,7 @@ private lemma integral_oneEvent {nu mu lam t : ℝ} (hnu : 0 ≤ nu) (hmu : 0 �
     (h := fun y => (G false (t - y) + G true (t - y)) / 2)
     (measurable_coin (fun s (p : ℝ × I) => G s (t - p.1))
       (fun s => (hG s).measurable.comp (measurable_const.sub measurable_fst)) measurable_snd)
-    (hlt₁ nu) (hlt₁ mu) (C := max C₀ C₁) (fun y hy z => by
-      rcases decide ((z : ℝ) < 1 / 2) with _ | _
-      · exact (hC₀ _ (hsub y hy)).trans (le_max_left _ _)
-      · exact (hC₁ _ (hsub y hy)).trans (le_max_right _ _))
+    (hlt₁ nu) (hlt₁ mu) (C := CG) (fun y hy _ => hCG _ (hsub y hy) _)
     (hlti hnu) (hlti hmu) (fun y _ => integral_coin fun s => G s (t - y))
   -- `-exp (-(ν + μ + λ) y) Y (t - y)` is a primitive of the sum of the three integrands
   have hYc : Continuous Y := continuous_iff_continuousAt.mpr fun τ => (hY τ).continuousAt
@@ -872,25 +870,29 @@ private noncomputable def siteSum (w : ℝ → Bool → ℝ) (u : IndelNoise) (b
 
 variable {u : IndelNoise}
 
-private lemma one_le_eventCount (f : ℕ) : ∀ {t : ℝ}, 0 ≤ t → ∀ (s : Bool) (addr step : ℕ),
-    1 ≤ eventCount u b site nu mu lam f t s addr step := by
+/-- With nonnegative time left and fuel `f`, the event count lies between `1` and `2 ^ f`. -/
+private lemma eventCount_bounds (f : ℕ) : ∀ {t : ℝ}, 0 ≤ t → ∀ (s : Bool) (addr step : ℕ),
+    1 ≤ eventCount u b site nu mu lam f t s addr step ∧
+      eventCount u b site nu mu lam f t s addr step ≤ 2 ^ f := by
   unfold eventCount
   induction f with
-  | zero => intro t _ s addr step; exact le_rfl
+  | zero => intro t _ s addr step; simp [siteFold]
   | succ f ih =>
     intro t ht s addr step
+    have h1 : (1 : ℝ) ≤ 2 ^ f := one_le_pow₀ one_le_two
+    rw [pow_succ]
     rcases oneEvent_cases (fun c => u (b, site, addr, step, c)) nu mu lam ht with
       h | ⟨τ, hτ, h⟩ | ⟨τ, hτ, h⟩ | ⟨s', τ, hτ, h⟩ <;> simp only [siteFold, h]
-    · exact le_rfl
-    · linarith [ih hτ.1 (!s) addr (step + 1)]
-    · exact le_rfl
-    · linarith [ih hτ.1 s (2 * addr + 1) 0, ih hτ.1 s' (2 * addr + 2) 0]
+    · exact ⟨le_rfl, by linarith⟩
+    · constructor <;> linarith [ih hτ.1 (!s) addr (step + 1)]
+    · exact ⟨le_rfl, by linarith⟩
+    · constructor <;> linarith [ih hτ.1 s (2 * addr + 1) 0, ih hτ.1 s' (2 * addr + 2) 0]
 
 private lemma eventCount_le_succ (f : ℕ) : ∀ {t : ℝ}, 0 ≤ t → ∀ (s : Bool) (addr step : ℕ),
     eventCount u b site nu mu lam f t s addr step ≤
       eventCount u b site nu mu lam (f + 1) t s addr step := by
   induction f with
-  | zero => intro t ht s addr step; exact one_le_eventCount 1 ht s addr step
+  | zero => intro t ht s addr step; exact (eventCount_bounds 1 ht s addr step).1
   | succ f ih =>
     intro t ht s addr step
     unfold eventCount at ih ⊢
@@ -901,22 +903,6 @@ private lemma eventCount_le_succ (f : ℕ) : ∀ {t : ℝ}, 0 ≤ t → ∀ (s :
     · exact add_le_add_right (ih hτ.1 (!s) addr (step + 1)) 1
     · exact le_rfl
     · exact add_le_add (ih hτ.1 s (2 * addr + 1) 0) (ih hτ.1 s' (2 * addr + 2) 0)
-
-private lemma eventCount_le_two_pow (f : ℕ) : ∀ {t : ℝ}, 0 ≤ t → ∀ (s : Bool) (addr step : ℕ),
-    eventCount u b site nu mu lam f t s addr step ≤ 2 ^ f := by
-  unfold eventCount
-  induction f with
-  | zero => intro t _ s addr step; simp [siteFold]
-  | succ f ih =>
-    intro t ht s addr step
-    have h1 : (1 : ℝ) ≤ 2 ^ f := one_le_pow₀ one_le_two
-    rw [pow_succ]
-    rcases oneEvent_cases (fun c => u (b, site, addr, step, c)) nu mu lam ht with
-      h | ⟨τ, hτ, h⟩ | ⟨τ, hτ, h⟩ | ⟨s', τ, hτ, h⟩ <;> simp only [siteFold, h]
-    · linarith
-    · linarith [ih hτ.1 (!s) addr (step + 1)]
-    · linarith
-    · linarith [ih hτ.1 s (2 * addr + 1) 0, ih hτ.1 s' (2 * addr + 2) 0]
 
 private lemma abs_siteSum_le {w : ℝ → Bool → ℝ} {C t₀ : ℝ}
     (hw : ∀ τ ∈ Icc 0 t₀, ∀ s, |w τ s| ≤ C) (f : ℕ) :
@@ -961,8 +947,8 @@ private lemma resolved_of_eventCount_le {w : ℝ → Bool → ℝ} {L : List Boo
   | succ f ih =>
     intro t ht s addr step hf
     have h1 := fun τ (hτ : 0 ≤ τ) (s' : Bool) (addr' step' : ℕ) =>
-      one_le_eventCount (u := u) (b := b) (site := site) (nu := nu) (mu := mu) (lam := lam)
-        f hτ s' addr' step'
+      (eventCount_bounds (u := u) (b := b) (site := site) (nu := nu) (mu := mu) (lam := lam)
+        f hτ s' addr' step').1
     unfold eventCount at hf ih h1
     rw [siteFold, siteFold, siteFold]
     rw [siteFold] at hf
@@ -1128,18 +1114,6 @@ private lemma measurable_eventCount (f : ℕ) (t : ℝ) (s : Bool) (addr step : 
   (measurable_siteFold (fun _ => measurable_const) (measurable_const.add measurable_id) 1 f s addr
     step).comp (measurable_const.prodMk measurable_id)
 
-/-- Terminal values are bounded up to the horizon. -/
-private lemma exists_abs_le {w : ℝ → Bool → ℝ} (hw : ∀ s, Continuous fun τ => w τ s) (t : ℝ) :
-    ∃ C, 0 ≤ C ∧ ∀ τ ∈ Icc 0 t, ∀ s, |w τ s| ≤ C := by
-  obtain ⟨C₀, h₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    ((hw false).continuousOn (s := Icc 0 t))
-  obtain ⟨C₁, h₁⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    ((hw true).continuousOn (s := Icc 0 t))
-  refine ⟨max 0 (max C₀ C₁), le_max_left _ _, fun τ hτ s => ?_⟩
-  cases s
-  · exact (h₀ τ hτ).trans ((le_max_left _ _).trans (le_max_right _ _))
-  · exact (h₁ τ hτ).trans ((le_max_right _ _).trans (le_max_right _ _))
-
 /-- For each fuel, an additive functional is bounded. -/
 private lemma memLp_siteSum {w : ℝ → Bool → ℝ} (hw : ∀ s, Continuous fun τ => w τ s) (f : ℕ)
     {t : ℝ} (ht : 0 ≤ t) (s : Bool) (addr step : ℕ) (p : ℝ≥0∞) :
@@ -1147,14 +1121,26 @@ private lemma memLp_siteSum {w : ℝ → Bool → ℝ} (hw : ∀ s, Continuous f
   obtain ⟨C, hC, h⟩ := exists_abs_le hw t
   exact MemLp.of_bound (measurable_siteSum hw f t s addr step).aestronglyMeasurable (C * 2 ^ f)
     (ae_of_all _ fun u => (abs_siteSum_le h f ⟨ht, le_rfl⟩ s addr step).trans
-      (mul_le_mul_of_nonneg_left (eventCount_le_two_pow f ht s addr step) hC))
+      (mul_le_mul_of_nonneg_left (eventCount_bounds f ht s addr step).2 hC))
 
 private lemma integrable_eventCount_sq (f : ℕ) {t : ℝ} (ht : 0 ≤ t) (s : Bool) (addr step : ℕ) :
     Integrable (fun u => eventCount u b site nu mu lam f t s addr step ^ 2) noiseLaw :=
   (MemLp.of_bound (measurable_eventCount f t s addr step).aestronglyMeasurable (2 ^ f)
     (ae_of_all _ fun u => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (zero_le_one.trans (one_le_eventCount f ht s addr step))]
-      exact eventCount_le_two_pow f ht s addr step)).integrable_sq
+      rw [Real.norm_eq_abs, abs_of_nonneg]
+      · exact (eventCount_bounds f ht s addr step).2
+      · exact zero_le_one.trans (eventCount_bounds f ht s addr step).1)).integrable_sq
+
+/-- If `X` and `Y` have integrable squares with means at most `M` under the noise law,
+the mean square of their sum is at most `4 * M`. -/
+private lemma integral_add_sq_le_four_mul {X Y : IndelNoise → ℝ} {M : ℝ}
+    (hX : Integrable (fun u => X u ^ 2) noiseLaw) (hY : Integrable (fun u => Y u ^ 2) noiseLaw)
+    (hx : ∫ u, X u ^ 2 ∂noiseLaw ≤ M) (hy : ∫ u, Y u ^ 2 ∂noiseLaw ≤ M) :
+    ∫ u, (X u + Y u) ^ 2 ∂noiseLaw ≤ 4 * M := by
+  refine (integral_mono_of_nonneg (ae_of_all _ fun u => sq_nonneg _)
+    ((hX.add hY).const_mul 2) (ae_of_all _ fun u => add_sq_le)).trans ?_
+  rw [integral_const_mul, integral_add' hX hY]
+  linarith
 
 /-- The mean square of the event count is bounded, uniformly in the fuel. -/
 private lemma integral_eventCount_sq_le (hnu : 0 ≤ nu) (hmu : 0 ≤ mu) (hlam : 0 ≤ lam) (f : ℕ) :
@@ -1190,33 +1176,12 @@ private lemma integral_eventCount_sq_le (hnu : 0 ≤ nu) (hmu : 0 ≤ mu) (hlam 
     · exact congrArg₂ (fun y y' : ℝ => (y + y') ^ 2)
         (dependsOn_siteFold_child _ _ _ _ f τ s addr step (by omega) h)
         (dependsOn_siteFold_child _ _ _ _ f τ s' addr step (by omega) h)
-    · calc
-        _ ≤ ∫ u, 4 * eventCount u b site nu mu lam f τ (!s) addr (step + 1) ^ 2 ∂noiseLaw := by
-          refine integral_mono_of_nonneg (ae_of_all _ fun u => sq_nonneg _)
-            ((integrable_eventCount_sq f hτ.1 (!s) addr (step + 1)).const_mul 4)
-            (ae_of_all _ fun u => ?_)
-          have := one_le_eventCount (u := u) (b := b) (site := site) (nu := nu) (mu := mu)
-            (lam := lam) f hτ.1 (!s) addr (step + 1)
-          simp only
-          nlinarith
-        _ ≤ _ := by
-          rw [integral_const_mul]
-          exact mul_le_mul_of_nonneg_left (ih hτ.1 (!s) addr (step + 1)) (by norm_num)
-    · have h₁ := (integrable_eventCount_sq (b := b) (site := site) (nu := nu) (mu := mu)
-        (lam := lam) f hτ.1 s (2 * addr + 1) 0).const_mul 2
-      have h₂ := (integrable_eventCount_sq (b := b) (site := site) (nu := nu) (mu := mu)
-        (lam := lam) f hτ.1 s' (2 * addr + 2) 0).const_mul 2
-      calc
-        _ ≤ ∫ u, (2 * eventCount u b site nu mu lam f τ s (2 * addr + 1) 0 ^ 2 +
-              2 * eventCount u b site nu mu lam f τ s' (2 * addr + 2) 0 ^ 2) ∂noiseLaw := by
-          refine integral_mono_of_nonneg (ae_of_all _ fun u => sq_nonneg _) (h₁.add h₂)
-            (ae_of_all _ fun u => ?_)
-          simp only
-          nlinarith [sq_nonneg (eventCount u b site nu mu lam f τ s (2 * addr + 1) 0 -
-            eventCount u b site nu mu lam f τ s' (2 * addr + 2) 0)]
-        _ ≤ _ := by
-          rw [integral_add h₁ h₂, integral_const_mul, integral_const_mul]
-          linarith [ih hτ.1 s (2 * addr + 1) 0, ih hτ.1 s' (2 * addr + 2) 0]
+    · refine integral_add_sq_le_four_mul (X := fun _ => 1) (integrable_const _)
+        (integrable_eventCount_sq f hτ.1 (!s) addr (step + 1)) ?_ (ih hτ.1 _ _ _)
+      simp only [one_pow, integral_const, probReal_univ, one_smul]
+      exact Real.one_le_exp (by have := hτ.1; positivity)
+    · exact integral_add_sq_le_four_mul (integrable_eventCount_sq f hτ.1 s (2 * addr + 1) 0)
+        (integrable_eventCount_sq f hτ.1 s' (2 * addr + 2) 0) (ih hτ.1 _ _ _) (ih hτ.1 _ _ _)
     · refine ((hasDerivAt_id τ).const_mul (3 * (nu + lam))).exp.congr_deriv ?_
       simp only [id]
       ring
@@ -1318,16 +1283,8 @@ private lemma integral_siteSum_sq (hnu : 0 ≤ nu) (hmu : 0 ≤ mu) (hlam : 0 �
       have hcrossi : Integrable (fun u => siteSum w u b site nu mu lam f τ s (2 * addr + 1) 0 *
           siteSum w u b site nu mu lam f τ s' (2 * addr + 2) 0) noiseLaw :=
         (memLp_siteSum hwc f hτ.1 s _ _ 2).integrable_mul (memLp_siteSum hwc f hτ.1 s' _ _ 2)
-      have hsplit : ∀ u, (siteSum w u b site nu mu lam f τ s (2 * addr + 1) 0 +
-          siteSum w u b site nu mu lam f τ s' (2 * addr + 2) 0) ^ 2 +
-          (siteSum v u b site nu mu lam f τ s (2 * addr + 1) 0 +
-            siteSum v u b site nu mu lam f τ s' (2 * addr + 2) 0) =
-          ((siteSum w u b site nu mu lam f τ s (2 * addr + 1) 0 ^ 2 +
-            siteSum v u b site nu mu lam f τ s (2 * addr + 1) 0) +
-          (siteSum w u b site nu mu lam f τ s' (2 * addr + 2) 0 ^ 2 +
-            siteSum v u b site nu mu lam f τ s' (2 * addr + 2) 0)) +
-          2 * (siteSum w u b site nu mu lam f τ s (2 * addr + 1) 0 *
-            siteSum w u b site nu mu lam f τ s' (2 * addr + 2) 0) := fun u => by ring
+      have hsplit (x y a b : ℝ) : (x + y) ^ 2 + (a + b) =
+          (x ^ 2 + a) + (y ^ 2 + b) + 2 * (x * y) := by ring
       simp only [hsplit]
       refine (integral_add ((hi f hτ.1 s (2 * addr + 1) 0).add (hi f hτ.1 s' (2 * addr + 2) 0))
         (hcrossi.const_mul 2)).trans ?_
@@ -1346,7 +1303,7 @@ private lemma exists_dominating_eventCount (hnu : 0 ≤ nu) (hmu : 0 ≤ mu) (hl
   have hgm : ∀ f, Measurable (g f) := fun f =>
     ((measurable_eventCount f t s addr step).pow_const 2).ennreal_ofReal
   have hgmono : Monotone g := monotone_nat_of_le_succ fun f u => ENNReal.ofReal_le_ofReal
-    (pow_le_pow_left₀ (zero_le_one.trans (one_le_eventCount f ht s addr step))
+    (pow_le_pow_left₀ (zero_le_one.trans (eventCount_bounds f ht s addr step).1)
       (eventCount_le_succ f ht s addr step) 2)
   have hle : ∫⁻ u, ⨆ f, g f u ∂noiseLaw ≤ ENNReal.ofReal (Real.exp (3 * (nu + lam) * t)) := by
     rw [lintegral_iSup hgm hgmono]
@@ -1385,8 +1342,8 @@ private lemma siteDescs_moments (hnu : 0 ≤ nu) (hmu : 0 ≤ mu) (hlam : 0 ≤ 
   obtain ⟨B, hBi, hB⟩ := exists_dominating_eventCount (b := b) (site := site) hnu hmu hlam ht s 0 0
   obtain ⟨C, hC, hwC⟩ := exists_abs_le hwc t
   obtain ⟨K, hK, hvK⟩ := exists_abs_le hvc t
-  have hone := fun u f => one_le_eventCount (u := u) (b := b) (site := site) (nu := nu) (mu := mu)
-    (lam := lam) f ht s 0 0
+  have hone := fun u f => (eventCount_bounds (u := u) (b := b) (site := site) (nu := nu) (mu := mu)
+    (lam := lam) f ht s 0 0).1
   -- off a null set the event counts are bounded, so the functionals are eventually constant
   have hev : ∀ᵐ u ∂noiseLaw, ∃ N : ℕ, ∀ f ≥ N,
       siteSum w u b site nu mu lam f t s 0 0 = L (siteDescs u b site nu mu lam t s 0 0) ∧
