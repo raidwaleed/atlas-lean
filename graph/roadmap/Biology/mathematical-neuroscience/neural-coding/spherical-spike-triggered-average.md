@@ -30,7 +30,7 @@ $N$ is even, meaning $N(-t)=N(t)$ for every real $t$.
 
 ## Proof depends on
 
-- [Reflection symmetry of the stimulus given a spike](spike-conditioned-reflection.md)
+- [Orthogonal spike moment cancels under reflection](orthogonal-spike-moment-cancels-under-reflection.md)
 - [Cauchy–Schwarz inequality](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Change of variables for expected values](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
 
