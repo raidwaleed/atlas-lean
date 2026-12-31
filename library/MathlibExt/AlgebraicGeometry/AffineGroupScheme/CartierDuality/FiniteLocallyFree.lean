@@ -310,6 +310,7 @@ noncomputable abbrev coordinateHopfAlgebra (R : Type u) [CommRing R]
 
 /-- The Hopf spectrum of the coordinate Hopf algebra recovers the original affine group scheme,
 after forgetting finite local freeness and commutativity. -/
+@[expose]
 noncomputable def hopfSpecCoordinateHopfAlgebraIso (R : Type u) [CommRing R]
     (G : FiniteLocallyFreeCommAffineGroupSchemeCat (CommRingCat.of R)) :
     (commHopfAlgCatOpEquivAffineGroupSchemeCat (CommRingCat.of R)).functor.obj
