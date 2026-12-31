@@ -31,30 +31,24 @@ namespace MetaMathlibExt
 
 private theorem odd_quotient_of_modEq {x c : ℤ} (h : x ≡ c [ZMOD 2 * c]) :
     ∃ t, x = c * (2 * t + 1) := by
-  obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp h.symm
-  exact ⟨t, by calc
-    x = c + (x - c) := by ring
-    _ = c * (2 * t + 1) := by rw [ht]; ring⟩
+  obtain ⟨t, rfl⟩ := Int.modEq_iff_add_fac.mp h.symm
+  exact ⟨t, by ring⟩
 
 private theorem odd_sq_mod_eight {x : ℤ} (hx : x % 2 = 1) : x ^ 2 ≡ 1 [ZMOD 8] :=
   (Int.modEq_iff_dvd.mpr (Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hx))).symm
 
 private theorem even_sq_mod_eight {x : ℤ} (hx : x % 2 = 0) : x ^ 2 ≡ 2 * x [ZMOD 8] := by
   obtain ⟨a, rfl⟩ := Int.dvd_iff_emod_eq_zero.mpr hx
-  have h : a ^ 2 ≡ a [ZMOD 2] := Int.sq_emod_two a
-  calc
-    (2 * a) ^ 2 = 4 * a ^ 2 := by ring
-    _ ≡ 4 * a [ZMOD 8] := h.mul_left' (c := 4)
-    _ = 2 * (2 * a) := by ring
+  rw [mul_pow, ← mul_assoc]
+  exact Int.ModEq.mul_left' (c := 4) (Int.sq_emod_two a)
 
 private theorem even_sq_mod_four {x : ℤ} (hx : x % 2 = 0) : x ^ 2 ≡ 0 [ZMOD 4] :=
   (Int.sq_emod_four x).trans hx
 
-private theorem sq_sum_mod_two (x y : ℤ) : x ^ 2 + y ^ 2 ≡ x + y [ZMOD 2] :=
-  (show x ^ 2 ≡ x [ZMOD 2] from Int.sq_emod_two x).add (Int.sq_emod_two y)
-
-private theorem sq_sub_mod_two (x y : ℤ) : x ^ 2 - y ^ 2 ≡ x - y [ZMOD 2] :=
-  (show x ^ 2 ≡ x [ZMOD 2] from Int.sq_emod_two x).sub (Int.sq_emod_two y)
+/-- For integers $x$ and $y$ of opposite parity, $x^2-y^2$ is odd. -/
+private theorem odd_sq_sub {x y : ℤ} (h : x % 2 ≠ y % 2) : x ^ 2 - y ^ 2 ≡ 1 [ZMOD 2] := by
+  rw [Int.ModEq, Int.sub_emod, Int.sq_emod_two, Int.sq_emod_two]
+  omega
 
 private theorem mul_odd_mod_double {x y c : ℤ} (hx : c ∣ x) (hy : y ≡ 1 [ZMOD 2]) :
     x * y ≡ x [ZMOD 2 * c] := by
@@ -66,15 +60,8 @@ private theorem mod_four_of_signed_residue {w r : ℤ} (hr : r % 2 = 0)
     (hw : w ≡ 1 - 2 * r [ZMOD 8] ∨ -w ≡ 1 - 2 * r [ZMOD 8]) :
     ((w ≡ 3 [ZMOD 8] ∨ w ≡ -3 [ZMOD 8]) ↔ r ≡ 2 [ZMOD 4]) ∧
       ((w ≡ 1 [ZMOD 8] ∨ w ≡ -1 [ZMOD 8]) ↔ r ≡ 0 [ZMOD 4]) := by
-  change ((w % 8 = 3 ∨ w % 8 = 5) ↔ r % 4 = 2) ∧
-    ((w % 8 = 1 ∨ w % 8 = 7) ↔ r % 4 = 0)
-  rcases hw with hw | hw
-  · have hw' := hw.eq
-    exact ⟨⟨by rintro (h | h) <;> omega, fun h ↦ Or.inr (by omega)⟩,
-      ⟨by rintro (h | h) <;> omega, fun h ↦ Or.inl (by omega)⟩⟩
-  · have hw' := hw.eq
-    exact ⟨⟨by rintro (h | h) <;> omega, fun h ↦ Or.inl (by omega)⟩,
-      ⟨by rintro (h | h) <;> omega, fun h ↦ Or.inr (by omega)⟩⟩
+  simp only [Int.ModEq] at hw ⊢
+  constructor <;> constructor <;> intro h <;> omega
 
 -- For odd `s` and `t`, the product condition detects opposite parities of the half-sums.
 private theorem shifted_sq_sub_of_odd {s t : ℤ} (hs : s % 2 = 1) (ht : t % 2 = 1) :
@@ -143,19 +130,14 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
   have hsu : s % 2 = u % 2 := by dsimp [s, u]; omega
   have htv : t % 2 = v % 2 := by dsimp [t, v]; omega
   have hk : k ≡ m [ZMOD 2] ↔ s % 2 = 0 := by simp only [Int.ModEq, s]; omega
-  have hd₁ : circulantDetFour ![2 * k, 2 * l, 2 * m, 2 * n] = 16 * ((s ^ 2 - t ^ 2) * g) := by
+  have hd (a b : ℤ) : circulantDetFour ![2 * k + a, 2 * l + b, 2 * m + a, 2 * n + b] =
+      16 * (((s + a) ^ 2 - (t + b) ^ 2) * g) := by
     rw [circulantDetFour_eq]
     dsimp [s, t, u, v, g]
     ring
-  have hd₂ : circulantDetFour ![2 * k + 1, 2 * l + 1, 2 * m + 1, 2 * n + 1] =
-      16 * (((s + 1) ^ 2 - (t + 1) ^ 2) * g) := by
-    rw [circulantDetFour_eq]
-    dsimp [s, t, u, v, g]
-    ring
-  have hd₃ : circulantDetFour ![2 * k, 2 * l + 1, 2 * m, 2 * n + 1] = 16 * (f * g) := by
-    rw [circulantDetFour_eq]
-    dsimp [s, t, u, v, f, g]
-    ring
+  have hd₁ := hd 0 0
+  have hd₃ := hd 0 1
+  simp only [add_zero] at hd₁ hd₃
   let p := s - t
   let q := s + t + 1
   let z := 2 * (u ^ 2 - u + v ^ 2 - v) + 1
@@ -163,7 +145,7 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
     rw [circulantDetFour_eq]
     dsimp [s, t, u, v, p, q, z]
     ring
-  have hg := sq_sum_mod_two u v
+  have hg : g ≡ u + v [ZMOD 2] := Int.ModEq.add (Int.sq_emod_two u) (Int.sq_emod_two v)
   have hMixed (h : ¬ s ≡ t [ZMOD 2]) : g ≡ 1 [ZMOD 2] := by
     apply hg.trans
     simp only [Int.ModEq] at h ⊢
@@ -174,14 +156,11 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
     (odd_sq_mod_eight (hsu ▸ hs)).add (odd_sq_mod_eight (htv ▸ ht))
   have hgDvd (h : s % 2 = t % 2) : 2 ∣ g :=
     Int.modEq_zero_iff_dvd.mp (hg.trans (by simp only [Int.ModEq]; omega))
-  rw [hd₁, hd₂, hd₃, hd₄]
+  rw [hd₁, hd 1 1, hd₃, hd₄]
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
   -- All entries even.
   · intro h
-    have hF : s ^ 2 - t ^ 2 ≡ 1 [ZMOD 2] := (sq_sub_mod_two s t).trans (by
-      simp only [Int.ModEq] at h ⊢
-      omega)
-    exact odd_quotient_of_modEq ((hF.mul (hMixed h)).mul_left' (c := 16))
+    exact odd_quotient_of_modEq (((odd_sq_sub h).mul (hMixed h)).mul_left' (c := 16))
   · intro h
     have hst : s % 2 = t % 2 := h
     by_cases hs : s % 2 = 0
@@ -196,24 +175,18 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
       exact mul_dvd_mul_left 16 (mul_dvd_mul hF (hgDvd hst))
   -- All entries odd. When `s` and `t` are odd, halve the shifted sums.
   · intro h
-    have hF : (s + 1) ^ 2 - (t + 1) ^ 2 ≡ 1 [ZMOD 2] :=
-      (sq_sub_mod_two (s + 1) (t + 1)).trans (by simp only [Int.ModEq] at h ⊢; omega)
+    have hF := odd_sq_sub (x := s + 1) (y := t + 1) (mt (Int.ModEq.add_right_cancel' 1) h)
     exact odd_quotient_of_modEq ((hF.mul (hMixed h)).mul_left' (c := 16))
   · intro h
     have hst : s * t ≡ 1 [ZMOD 2] :=
       (h.of_dvd (by decide : (2 : ℤ) ∣ 4) : s * t ≡ -1 [ZMOD 2])
     obtain ⟨hs, ht⟩ := Int.odd_mul.mp (Int.odd_iff.mpr hst)
     obtain ⟨a, b, hDiff, hParity⟩ := shifted_sq_sub_of_odd (Int.odd_iff.mp hs) (Int.odd_iff.mp ht)
-    have hF : a ^ 2 - b ^ 2 ≡ 1 [ZMOD 2] := (sq_sub_mod_two a b).trans (by
-      have hab := hParity.mp h
-      simp only [Int.ModEq]
-      omega)
+    have hF := odd_sq_sub (hParity.mp h)
     have hG := (hgOdd (Int.odd_iff.mp hs) (Int.odd_iff.mp ht)).of_dvd (by decide : 4 ∣ (8 : ℤ))
-    obtain ⟨j, hj⟩ := odd_quotient_of_modEq (c := 2) hG
-    have hJ : (2 * j + 1) ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-    rw [hDiff, hj, show 16 * (4 * (a ^ 2 - b ^ 2) * (2 * (2 * j + 1))) =
-      128 * ((a ^ 2 - b ^ 2) * (2 * j + 1)) by ring]
-    exact odd_quotient_of_modEq ((hF.mul hJ).mul_left' (c := 128))
+    have hR := (hG.mul_left (a ^ 2 - b ^ 2)).trans (hF.mul_right' (c := 2))
+    rw [hDiff, mul_assoc 4]
+    exact odd_quotient_of_modEq ((hR.mul_left' (c := 4)).mul_left' (c := 16))
   · intro h hne
     have hst : s % 2 = t % 2 := h
     by_cases hs : s % 2 = 0
@@ -239,9 +212,7 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
       · have hv : v % 2 = 0 := htv ▸ ht
         have huv : (u + v) % 2 = 0 := by omega
         have hq : q % 2 = 1 := by dsimp [q]; omega
-        have hF : f ≡ 1 [ZMOD 2] := (sq_sub_mod_two s (t + 1)).trans (by
-          simp only [Int.ModEq]
-          omega)
+        have hF : f ≡ 1 [ZMOD 2] := odd_sq_sub (by omega)
         refine ⟨u + v, huv, Or.inl ?_, ?_⟩
         · rw [hw]
           exact (odd_sq_mod_eight hq).sub (even_sq_mod_eight huv)
@@ -259,23 +230,17 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
             omega)
         have hFd : 4 ∣ f := Int.modEq_zero_iff_dvd.mp
           ((even_sq_mod_four hs).sub (even_sq_mod_four ht'))
-        have hG : g ≡ 1 [ZMOD 2] := hg.trans (by simp only [Int.ModEq]; omega)
+        have hG := hMixed (by simp only [Int.ModEq]; omega)
         refine ⟨q, hq, Or.inr ?_, (mul_odd_mod_double hFd hG).trans hF⟩
         rw [hw, neg_sub]
         exact (odd_sq_mod_eight huv).sub (even_sq_mod_eight hq)
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨hu, hv⟩
-      have hu₁ : u % 2 = 1 := hu
-      have hv₁ : v % 2 = 1 := hv
-      have hs : s % 2 = 1 := hsu.symm ▸ hu₁
-      have ht : t % 2 = 1 := htv.symm ▸ hv₁
-      have hF : f ≡ 1 [ZMOD 2] := (sq_sub_mod_two s (t + 1)).trans (by
-        simp only [Int.ModEq]
-        omega)
+      have hs : s % 2 = 1 := hsu.trans hu
+      have ht : t % 2 = 1 := htv.trans hv
+      have hF : f ≡ 1 [ZMOD 2] := odd_sq_sub (by omega)
       have hG := (hgOdd hs ht).of_dvd (by decide : 4 ∣ (8 : ℤ))
-      have hR : f * g ≡ 2 [ZMOD 4] := by
-        rw [mul_comm f]
-        exact (mul_odd_mod_double (hgDvd (hs.trans ht.symm)) hF).trans hG
+      have hR := (hG.mul_left f).trans (hF.mul_right' (c := 2))
       exact odd_quotient_of_modEq (hR.mul_left' (c := 16))
     · rintro ⟨hkm, hW⟩
       obtain ⟨r, hr₀, hw', hR⟩ := hEven (hk.mp hkm)
@@ -303,22 +268,20 @@ public theorem circulantDetFour_two_power_cases (k l m n : ℤ) :
     have hParity : (p + q) % 2 = 1 := by dsimp [p, q]; omega
     have hR : ∃ r : ℤ, r % 2 = 0 ∧
         (w ≡ 1 - 2 * r [ZMOD 8] ∨ -w ≡ 1 - 2 * r [ZMOD 8]) ∧ p * q * z ≡ r [ZMOD 4] := by
+      have hEven (x y : ℤ) (hx : x % 2 = 0) (hy : y % 2 = 1) :
+          y ^ 2 - x ^ 2 ≡ 1 - 2 * x [ZMOD 8] ∧ x * y * z ≡ x [ZMOD 4] := by
+        have hyz : y * z ≡ 1 [ZMOD 2] := (show y ≡ 1 [ZMOD 2] from hy).mul hz
+        rw [mul_assoc]
+        exact ⟨(odd_sq_mod_eight hy).sub (even_sq_mod_eight hx),
+          mul_odd_mod_double (Int.dvd_iff_emod_eq_zero.mpr hx) hyz⟩
+      rw [hw, neg_sub]
       by_cases hp : p % 2 = 0
-      · have hq : q % 2 = 1 := by omega
-        have hqz : q * z ≡ 1 [ZMOD 2] := (show q ≡ 1 [ZMOD 2] from hq).mul hz
-        refine ⟨p, hp, Or.inl ?_, ?_⟩
-        · rw [hw]
-          exact (odd_sq_mod_eight hq).sub (even_sq_mod_eight hp)
-        · rw [mul_assoc]
-          exact mul_odd_mod_double (Int.dvd_iff_emod_eq_zero.mpr hp) hqz
-      · have hp₁ : p % 2 = 1 := by omega
-        have hq : q % 2 = 0 := by omega
-        have hpz : p * z ≡ 1 [ZMOD 2] := (show p ≡ 1 [ZMOD 2] from hp₁).mul hz
-        refine ⟨q, hq, Or.inr ?_, ?_⟩
-        · rw [hw, neg_sub]
-          exact (odd_sq_mod_eight hp₁).sub (even_sq_mod_eight hq)
-        · rw [mul_comm p q, mul_assoc]
-          exact mul_odd_mod_double (Int.dvd_iff_emod_eq_zero.mpr hq) hpz
+      · obtain ⟨hw', hR⟩ := hEven p q hp (by omega)
+        exact ⟨p, hp, Or.inl hw', hR⟩
+      · have hq : q % 2 = 0 := by omega
+        obtain ⟨hw', hR⟩ := hEven q p hq (by omega)
+        rw [mul_comm p q]
+        exact ⟨q, hq, Or.inr hw', hR⟩
     obtain ⟨r, hr, hw', hR⟩ := hR
     have hCases := mod_four_of_signed_residue hr hw'
     refine ⟨?_, ?_⟩
