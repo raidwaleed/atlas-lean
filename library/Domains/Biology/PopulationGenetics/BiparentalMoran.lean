@@ -43,17 +43,55 @@ namespace Domains.Biology.PopulationGenetics.BiparentalMoran
 
 variable {N : ℕ+}
 
--- An ordered draw (mother, father, replacement site), with coincidences allowed.
+/-- **A draw of the biparental Moran model.** An ordered triple $(m, f, i)$ of individuals of the
+population: the mother $m$, the father $f$ and the individual $i$ that their offspring replaces,
+with coincidences allowed.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 abbrev Draw (N : ℕ+) := Fin N × Fin N × Fin N
 
 -- An independent draw for each step and possible pre-step carrier set. Only the draw
 -- indexed by the actual carrier set at that step is used.
 abbrev Tape (N : ℕ+) := ℕ × Finset (Fin N) → Draw N
 
+/-- **Death weight of a draw.** For the selection parameter $s$ and the set $A$ of advantaged
+individuals, the draw $d$ has weight $1$ if the individual it replaces is in $A$ and $1 + s$
+otherwise.
+
+Here $s$ is any real number, and the weight $1 + s$ is replaced by $0$ when $1 + s < 0$. Allowing
+this is introduced here; the page's $s > 0$ is the intended one.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def weight (s : ℝ) (A : Finset (Fin N)) (d : Draw N) : ℝ≥0∞ :=
   ENNReal.ofReal (if d.2.2 ∈ A then 1 else 1 + s)
 
--- Each ordered parental pair has the same weight for a given death site.
+/-- **Law of one step.** For the selection parameter $s > 0$ and the set $A$ of advantaged
+individuals, the law of a draw $(m, f, i)$: the mother $m$ and the father $f$ are uniform with
+replacement, and the replaced individual $i$ is chosen with probability proportional to its death
+weight, $1$ in $A$ and $1 + s$ outside.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def drawLaw {s : ℝ} (hs : 0 < s) (A : Finset (Fin N)) : PMF (Draw N) :=
   PMF.normalize (weight s A) (by
     intro h
@@ -68,30 +106,128 @@ def drawLaw {s : ℝ} (hs : 0 < s) (A : Finset (Fin N)) : PMF (Draw N) :=
 def law (N : ℕ+) {s : ℝ} (hs : 0 < s) : Measure (Tape N) :=
   Measure.infinitePi fun k : ℕ × Finset (Fin N) => (drawLaw hs k.2).toMeasure
 
+/-- **State of the biparental Moran model.** The set of advantaged individuals and, for all
+individuals $i$ and $j$, the probability that a gene of $i$ at an unlinked locus descends from the
+ancestor $j$ at time $0$, given the pedigree, written $W(i, j)$.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 structure Population (N : ℕ+) where
+  /-- The set of advantaged individuals, those that carry the advantage, the mother's allele at
+  the selected locus.
+
+  Source: as defined on the repository page
+  `genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+  `genetic-contribution-of-advantaged-ancestors/` of
+  `graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which
+  credits [C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the
+  biparental Moran model–finite selection*][coronLeJan2026] (numbering as in the preprint
+  arXiv:2502.01178v3: Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4
+  and 2.7, Eqs. (2.11)–(2.12)) (not read; unverified). -/
   carriers : Finset (Fin N)
+  /-- The descent probabilities: for individuals $i$ and $j$, the probability that a gene of $i$
+  at an unlinked locus descends from the ancestor $j$ at time $0$, given the pedigree, written
+  $W(i, j)$.
+
+  Source: as defined on the repository page
+  `genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+  `genetic-contribution-of-advantaged-ancestors/` of
+  `graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which
+  credits [C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the
+  biparental Moran model–finite selection*][coronLeJan2026] (numbering as in the preprint
+  arXiv:2502.01178v3: Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4
+  and 2.7, Eqs. (2.11)–(2.12)) (not read; unverified). -/
   ancestry : Fin N → Fin N → ℝ
 
--- The selected allele is maternal; at an unlinked locus the two parental rows of W
--- contribute equally. Both rows are read before the replacement.
+/-- **One step of the biparental Moran model.** The state after the draw $(m, f, i)$: the offspring
+of the mother $m$ and the father $f$ replaces $i$. It is advantaged exactly when $m$ is, since the
+advantage is the mother's allele at the selected locus. At an unlinked locus it inherits the allele
+of a uniformly chosen parent, so its row of descent probabilities is
+$(W(m, \cdot) + W(f, \cdot))/2$, both rows read before the replacement, where $W(k, j)$ is the
+probability that a gene of $k$ at an unlinked locus descends from the ancestor $j$ at time $0$.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def replace (p : Population N) (d : Draw N) : Population N where
   carriers := if d.1 ∈ p.carriers then insert d.2.2 p.carriers else p.carriers.erase d.2.2
   ancestry := Function.update p.ancestry d.2.2 fun j =>
     (p.ancestry d.1 j + p.ancestry d.2.1 j) / 2
 
+/-- **The biparental Moran model.** The state at step $n$. It starts from the set $A$ of advantaged
+individuals and the descent probabilities $W_0(i, j)$, the probability that a gene of $i$ descends
+from $j$ at time $0$, equal to $1$ if $i = j$ and $0$ otherwise. Here $\omega$ assigns a draw (a
+mother, a father and a replaced individual) to every step and every set of individuals, and each
+step applies to the current state the draw that $\omega$ gives for that step and the current set of
+advantaged individuals.
+
+Allowing any initial set $A$ is introduced here; the page's start, $\lfloor aN \rfloor$ advantaged
+individuals among $N$ for the initial fraction $a$, is the intended one.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def population (A : Finset (Fin N)) (ω : Tape N) : ℕ → Population N
   | 0 => ⟨A, fun i j => if i = j then 1 else 0⟩
   | n + 1 =>
     let p := population A ω n
     replace p (ω (n, p.carriers))
 
--- Total contribution of the founders in A to individuals in B.
+/-- **Genome mass.** $\sum_{i \in B}\sum_{j \in A} W(i, j)$, where $W(i, j)$ is the state's
+probability that a gene of $i$ at an unlinked locus descends from the ancestor $j$ at time $0$: the
+genome mass that the individuals in $B$ carry from the ancestors in $A$.
+
+Allowing any sets $A$ and $B$ is introduced here; the page's $A = \mathcal Y_0$, the individuals
+advantaged at time $0$, with $B$ the set of advantaged individuals at step $n$ or its complement, is
+the intended use.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def mass (p : Population N) (A B : Finset (Fin N)) : ℝ :=
   ∑ i ∈ B, ∑ j ∈ A, p.ancestry i j
 
 abbrev Triple := ℝ × ℝ × ℝ
 
--- The three coordinates are Y/N, U/N and V/N respectively.
+/-- **Scaled count and genome masses.** $(Y/N, U/N, V/N)$ for a state of a population of $N$
+individuals: $Y$ is the number of advantaged individuals,
+$U = \sum_{i \in \mathcal Y}\sum_{j \in A} W(i, j)$ and
+$V = \sum_{i \notin \mathcal Y}\sum_{j \in A} W(i, j)$, where $\mathcal Y$ is the set of advantaged
+individuals of the state, $A$ is a set of ancestors at time $0$ and $W(i, j)$ the probability that a
+gene of $i$ at an unlinked locus descends from the ancestor $j$ at time $0$.
+
+Allowing any set $A$ is introduced here; the page's $A = \mathcal Y_0$, the individuals advantaged
+at time $0$, is the intended one.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def shares (A : Finset (Fin N)) (p : Population N) : Triple :=
   (p.carriers.card / (N : ℝ), mass p A p.carriers / (N : ℝ),
     mass p A p.carriersᶜ / (N : ℝ))
@@ -102,21 +238,101 @@ def HitWithin (A : Finset (Fin N)) (ω : Tape N) (k : ℕ) (target ε : ℝ) : P
   ∃ n, IsLeast {m | (population A ω m).carriers.card = k} n ∧
     |(shares A (population A ω n)).2.1 - target| ≤ ε
 
+/-- **Mean death weight.** $D(y) = y + (1 + s)(1 - y)$, for the fraction $y$ of advantaged
+individuals and the selection parameter $s$.
+
+Here $s$ and $y$ are any real numbers. Allowing this is introduced here; the page's $s > 0$ and
+$0 \le y \le 1$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def death (s y : ℝ) : ℝ := y + (1 + s) * (1 - y)
 
+/-- **Vector field of the limit dynamics.** At $z = (y, u, v)$, the vector with components
+$s\,y(1-y)/D(y)$, $u/2 + (u+v)\,y/2 - u/D(y)$ and $v/2 + (u+v)(1-y)/2 - (1+s)\,v/D(y)$, where
+$D(y) = y + (1+s)(1-y)$ and $s$ is the selection parameter: the right-hand side of the page's limit
+system (the source's (2.11)).
+
+Here $s$ is any real number, with division by $0$ read as $0$. Allowing this is introduced here; the
+page's $s > 0$ is the intended one.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def drift (s : ℝ) (z : Triple) : Triple :=
   let (y, u, v) := z
   (s * y * (1 - y) / death s y,
     u / 2 + (u + v) / 2 * y - u / death s y,
     v / 2 + (u + v) / 2 * (1 - y) - (1 + s) * v / death s y)
 
--- Solutions on the forward half-line, in the domain of the rational vector field.
+/-- **Solution of the limit dynamics.** The statement that the curve
+$t \mapsto z(t) = (y_t, u_t, v_t)$ starts at $z(0) = (a, a, 0)$ and, at every $t \ge 0$, has
+derivative within $[0, \infty)$ given by $y' = s\,y(1-y)/D(y)$, $u' = u/2 + (u+v)\,y/2 - u/D(y)$ and
+$v' = v/2 + (u+v)(1-y)/2 - (1+s)\,v/D(y)$, where $D(y) = y + (1+s)(1-y)$, $s$ is the selection
+parameter and $a$ the initial fraction of advantaged individuals.
+
+The condition $D(y_t) \ne 0$ at every $t \ge 0$, which keeps the curve where the system is defined,
+and allowing any real $s$ and $a$ are introduced here; the page's $s > 0$ and $0 < a < 1$ are the
+intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def Solves (s a : ℝ) (z : ℝ → Triple) : Prop :=
   z 0 = (a, a, 0) ∧ ∀ t ∈ Ici (0 : ℝ), death s (z t).1 ≠ 0 ∧
     HasDerivWithinAt z (drift s (z t)) (Ici 0) t
 
+/-- **The map $F$.** $F(x) = x^{1+s}/(1-x)$ for the selection parameter $s$.
+
+Here $s$ and $x$ are any real numbers, with division by $0$ read as $0$ and real powers defined for
+all real bases ($0^0 = 1$, $0^r = 0$ for $r \ne 0$, and $x^r = |x|^r\cos(\pi r)$ for $x < 0$).
+Allowing this is introduced here; the page's $s > 0$ and $0 \le x < 1$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def scale (s x : ℝ) : ℝ := x ^ (1 + s) / (1 - x)
 
+/-- **Limiting frequency of advantaged individuals.** At time $t$,
+$y_t = F^{-1}\bigl(\frac{a^{1+s}}{1-a}e^{st}\bigr)$, where $F(x) = x^{1+s}/(1-x)$, $F^{-1}$ is the
+inverse of $F$ on $[0, 1)$, $s$ is the selection parameter and $a$ the initial fraction of
+advantaged individuals.
+
+Here $s$, $a$ and $t$ are any real numbers, with division by $0$ read as $0$ and real powers defined
+for all real bases ($0^0 = 1$, $0^r = 0$ for $r \ne 0$, and $x^r = |x|^r\cos(\pi r)$ for $x < 0$);
+when this value has no preimage under $F$ in $[0, 1)$, $y_t$ is an unspecified real number, and when
+it has several, it is one of them. Allowing this is introduced here; the page's $s > 0$, $0 < a < 1$
+and $t \ge 0$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def frequency (s a t : ℝ) : ℝ :=
   Function.invFunOn (scale s) (Ico 0 1) (scale s a * Real.exp (s * t))
 
@@ -125,10 +341,70 @@ def factor (s x : ℝ) : ℝ := (1 - x) ^ (1 / (2 * s)) / x ^ ((1 + s) / (2 * s)
 
 def integrand (s x : ℝ) : ℝ := factor s x * (1 / 2 + 1 / (2 * s) / (1 - x))
 
+/-- **The integral $I$.**
+$I(y)=\int_a^y\frac{(1-x)^{1/(2s)}}{x^{(1+s)/(2s)}}(\frac12+\frac{1}{2s}\frac{1}{1-x})\,dx$, for the
+selection parameter $s$ and the initial fraction $a$ of advantaged individuals: the page's $I_t$,
+with its upper limit $y_t$ replaced by $y$.
+
+Here $s$, $a$ and $y$ are any real numbers, with the integral oriented and $0$ where the integrand
+is not integrable, division by $0$ read as $0$ and real powers defined for all real bases
+($0^0 = 1$, $0^r = 0$ for $r \ne 0$, and $x^r = |x|^r\cos(\pi r)$ for $x < 0$). Allowing this is
+introduced here; the page's $s > 0$, $0 < a < 1$ and $a \le y < 1$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def integral (s a y : ℝ) : ℝ := ∫ x in a..y, integrand s x
 
+/-- **Limiting genome mass carried by advantaged individuals.**
+$y\,C_a\bigl(\frac{(1-y)^{1/(2s)}}{y^{(1+s)/(2s)}} + I(y)\bigr)$, where
+$C_a = a^{(1+s)/(2s)}/(1-a)^{1/(2s)}$ and
+$I(y)=\int_a^y\frac{(1-x)^{1/(2s)}}{x^{(1+s)/(2s)}}(\frac12+\frac{1}{2s}\frac{1}{1-x})\,dx$, for the
+selection parameter $s$ and the initial fraction $a$ of advantaged individuals: the page's formula
+for $u_t$, with $y_t$ replaced by $y$.
+
+Here $s$, $a$ and $y$ are any real numbers, with division by $0$ read as $0$, real powers defined
+for all real bases ($0^0 = 1$, $0^r = 0$ for $r \ne 0$, and $x^r = |x|^r\cos(\pi r)$ for $x < 0$),
+and the integral oriented and $0$ where the integrand is not integrable. Allowing this is introduced
+here; the page's $s > 0$, $0 < a < 1$ and $a \le y < 1$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def carrierShare (s a y : ℝ) : ℝ := y / factor s a * (factor s y + integral s a y)
 
+/-- **Explicit limit trajectory.** At time $t$, the point $(y_t, u_t, v_t)$ given by the page's
+explicit formulas (the source's (2.12)): $y_t = F^{-1}\bigl(\frac{a^{1+s}}{1-a}e^{st}\bigr)$, where
+$F(x) = x^{1+s}/(1-x)$ and $F^{-1}$ is its inverse on $[0, 1)$;
+$u_t = y_t\,C_a\bigl(\frac{(1-y_t)^{1/(2s)}}{y_t^{(1+s)/(2s)}} + I_t\bigr)$ and
+$v_t = (1-y_t)\,C_a\,I_t$, where $C_a = a^{(1+s)/(2s)}/(1-a)^{1/(2s)}$ and
+$I_t=\int_a^{y_t}\frac{(1-x)^{1/(2s)}}{x^{(1+s)/(2s)}}(\frac12+\frac{1}{2s}\frac{1}{1-x})\,dx$; $s$
+is the selection parameter and $a$ the initial fraction of advantaged individuals.
+
+Here $s$, $a$ and $t$ are any real numbers, with division by $0$ read as $0$, real powers defined
+for all real bases ($0^0 = 1$, $0^r = 0$ for $r \ne 0$, and $x^r = |x|^r\cos(\pi r)$ for $x < 0$),
+an unspecified value of $F^{-1}$ where its argument has no preimage in $[0, 1)$ (one of them where
+it has several), and the integral oriented and $0$ where the integrand is not integrable. Allowing
+this is introduced here; the page's $s > 0$, $0 < a < 1$ and $t \ge 0$ are the intended ones.
+
+Source: as defined on the repository page
+`genome-share-of-advantaged-ancestors-in-the-biparental-moran-model.md` in the folder
+`genetic-contribution-of-advantaged-ancestors/` of
+`graph/roadmap/Biology/population-genetics/selection-migration-and-transmission/`, which credits
+[C. Coron and Y. Le Jan, *Genetic contribution of advantaged ancestors in the biparental Moran
+model–finite selection*][coronLeJan2026] (numbering as in the preprint arXiv:2502.01178v3:
+Theorem 1.1, Corollary 1.2 and the remark after it, Propositions 2.2, 2.4 and 2.7, Eqs.
+(2.11)–(2.12)) (not read; unverified). -/
 def trajectory (s a t : ℝ) : Triple :=
   let y := frequency s a t
   (y, carrierShare s a y, (1 - y) / factor s a * integral s a y)

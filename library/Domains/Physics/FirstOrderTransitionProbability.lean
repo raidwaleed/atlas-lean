@@ -30,6 +30,17 @@ namespace WantedExt.Physics
 -- The real `2` is written as a cast of the natural number `2`: a real numeral `2` elaborates
 -- through `instOfNatAtLeastTwo`, whose proof argument Lean abstracts into a private auxiliary
 -- lemma of this definition, and its name changes whenever the definition moves.
+/-- **First-order transition kernel.** $F_t(x) = t^2 \operatorname{sinc}^2(xt/2)$, where
+$\operatorname{sinc}(u) = \sin(u)/u$ for $u \ne 0$ and $\operatorname{sinc}(0) = 1$.
+
+Allowing every real $t$ is introduced here; the page's $t > 0$ is the intended one.
+
+Source: as defined on the repository page
+`long-time-limit-of-the-first-order-transition-probability.md` in the folder `two-state-systems/`
+of `graph/roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/`
+`quantum-dynamics-and-matter/`, which credits [R. P. Feynman, R. B. Leighton and M. Sands, *The
+Feynman Lectures on Physics*, Vol. III][feynman2010lecturesIII] (§§9–5 and 9–6, Eqs.
+(9.51)–(9.55)) (not read; unverified). -/
 public noncomputable def firstOrderTransitionKernel (t x : ℝ) : ℝ :=
   t ^ 2 * Real.sinc (x * t / ((2 : ℕ) : ℝ)) ^ 2
 
