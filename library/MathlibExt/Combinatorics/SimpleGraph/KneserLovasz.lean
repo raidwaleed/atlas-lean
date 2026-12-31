@@ -349,51 +349,12 @@ private theorem knTight_missing {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knTight σ L) :
     ∃ j, j ≤ (knTop σ).card ∧
       σ.image Finset.card = (Finset.range ((knTop σ).card + 1)).erase j := by
-  classical
-  obtain ⟨⟨hchain, _⟩, hcard⟩ := h
-  have hsub : σ.image Finset.card ⊆ Finset.range ((knTop σ).card + 1) :=
-    knImageCard_subset σ
-  have hcc : (σ.image Finset.card).card = (knTop σ).card := by
-    have hcc2 := knImageCard_card σ hchain
-    omega
-  have hsdiff : ((Finset.range ((knTop σ).card + 1)) \ σ.image Finset.card).card = 1 := by
-    have hunion := Finset.sdiff_union_of_subset hsub
-    have hdisj : Disjoint ((Finset.range ((knTop σ).card + 1)) \ σ.image Finset.card)
-        (σ.image Finset.card) := by
-      rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      exact (Finset.mem_sdiff.mp hx1).2 hx2
-    have hcu := Finset.card_union_of_disjoint hdisj
-    rw [hunion, Finset.card_range] at hcu
-    omega
-  obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hsdiff
-  have hjmem : j ∈ Finset.range ((knTop σ).card + 1) := by
-    have hmem : j ∈ ({j} : Finset ℕ) := Finset.mem_singleton_self j
-    rw [← hj] at hmem
-    exact (Finset.mem_sdiff.mp hmem).1
-  have hjeq : σ.image Finset.card = (Finset.range ((knTop σ).card + 1)).erase j := by
-    ext x
-    rw [Finset.mem_erase]
-    constructor
-    · intro hx
-      refine ⟨?_, hsub hx⟩
-      intro hxj
-      have hmem : j ∈ (Finset.range ((knTop σ).card + 1)) \ σ.image Finset.card := by
-        rw [hj]
-        exact Finset.mem_singleton_self j
-      have hxj' : j ∈ σ.image Finset.card := by
-        rw [← hxj]
-        exact hx
-      exact (Finset.mem_sdiff.mp hmem).2 hxj'
-    · intro hx
-      obtain ⟨hne, hxr⟩ := hx
-      by_contra hxnot
-      have hmem : x ∈ (Finset.range ((knTop σ).card + 1)) \ σ.image Finset.card :=
-        Finset.mem_sdiff.mpr ⟨hxr, hxnot⟩
-      rw [hj] at hmem
-      exact hne (Finset.mem_singleton.mp hmem)
-  rw [Finset.mem_range] at hjmem
-  exact ⟨j, by omega, hjeq⟩
+  obtain ⟨j, hj, heq⟩ := Finset.exists_eq_insert_iff.mpr ⟨knImageCard_subset σ, by
+    rw [knImageCard_card σ h.1.1, h.2, Finset.card_range]⟩
+  refine ⟨j, Nat.lt_succ_iff.mp (Finset.mem_range.mp ?_), ?_⟩
+  · rw [← heq]
+    exact Finset.mem_insert_self j _
+  · rw [← heq, Finset.erase_insert hj]
 
 private theorem knTight_no_level {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     {j : ℕ}
@@ -430,86 +391,26 @@ private theorem knTight_empty_iff {n : ℕ} (σ : Finset (Finset (Bool × Fin n)
     have hx0 : x = ∅ := Finset.card_eq_zero.mp hxj
     rwa [hx0] at hx
 
-private theorem knSdiff_card_two {α : Type*} [DecidableEq α] {a b : Finset α}
-    (hab : a ⊆ b) (hcard : b.card = a.card + 2) : (b \ a).card = 2 := by
-  classical
-  have hunion := Finset.sdiff_union_of_subset hab
-  have hdisj : Disjoint (b \ a) a := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    exact (Finset.mem_sdiff.mp hx1).2 hx2
-  have hcu := Finset.card_union_of_disjoint hdisj
-  rw [hunion] at hcu
-  omega
-
-private theorem knInsert_injOn {α : Type*} [DecidableEq α] {a b : Finset α} :
-    Set.InjOn (fun x => insert x a) (↑(b \ a) : Set α) := by
-  classical
-  intro x hx y hy hxy
-  have hxna : x ∉ a := (Finset.mem_sdiff.mp (Finset.mem_coe.mp hx)).2
-  have hxy' : insert x a = insert y a := hxy
-  have hxmem : x ∈ insert y a := by
-    rw [← hxy']
-    exact Finset.mem_insert_self x a
-  rcases Finset.mem_insert.mp hxmem with heq | hcon
-  · exact heq
-  · exact absurd hcon hxna
-
 private theorem knBetween_mem {α : Type*} [DecidableEq α] {a b : Finset α}
     (hab : a ⊆ b) {v : Finset α} :
     v ∈ (b \ a).image (fun x => insert x a) ↔
       a ⊆ v ∧ v ⊆ b ∧ v.card = a.card + 1 := by
-  classical
+  rw [Finset.mem_image]
   constructor
-  · intro hv
-    obtain ⟨x, hx, hxeq⟩ := Finset.mem_image.mp hv
-    have hxmem := Finset.mem_sdiff.mp hx
-    have hxa : x ∉ a := hxmem.2
-    have hxb : x ∈ b := hxmem.1
-    refine ⟨?_, ?_, ?_⟩
-    · rw [← hxeq]
-      exact Finset.subset_insert x a
-    · rw [← hxeq]
-      exact Finset.insert_subset hxb hab
-    · rw [← hxeq]
-      exact Finset.card_insert_of_notMem hxa
-  · intro hv
-    obtain ⟨hav1, hbv, hvcard⟩ := hv
-    have hva1 : (v \ a).card = 1 := by
-      have hunion := Finset.sdiff_union_of_subset hav1
-      have hdisj : Disjoint (v \ a) a := by
-        rw [Finset.disjoint_left]
-        intro x hx1 hx2
-        exact (Finset.mem_sdiff.mp hx1).2 hx2
-      have hcu := Finset.card_union_of_disjoint hdisj
-      rw [hunion] at hcu
-      omega
-    obtain ⟨x, hx⟩ := Finset.card_eq_one.mp hva1
-    have hxmem : x ∈ v ∧ x ∉ a := by
-      have hself : x ∈ ({x} : Finset α) := Finset.mem_singleton_self x
-      rw [← hx] at hself
-      exact ⟨(Finset.mem_sdiff.mp hself).1, (Finset.mem_sdiff.mp hself).2⟩
-    apply Finset.mem_image.mpr
-    refine ⟨x, Finset.mem_sdiff.mpr ⟨hbv hxmem.1, hxmem.2⟩, ?_⟩
-    show insert x a = v
-    apply le_antisymm
-    · exact Finset.insert_subset hxmem.1 hav1
-    · intro y hy
-      show y ∈ insert x a
-      rw [Finset.mem_insert]
-      by_cases hya : y ∈ a
-      · exact Or.inr hya
-      · left
-        have hmem : y ∈ v \ a := Finset.mem_sdiff.mpr ⟨hy, hya⟩
-        rw [hx] at hmem
-        exact Finset.mem_singleton.mp hmem
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨hxb, hxa⟩ := Finset.mem_sdiff.mp hx
+    exact ⟨Finset.subset_insert x a, Finset.insert_subset hxb hab,
+      Finset.card_insert_of_notMem hxa⟩
+  · rintro ⟨hav, hvb, hcard⟩
+    obtain ⟨x, hxa, rfl⟩ := Finset.exists_eq_insert_iff.mpr ⟨hav, hcard.symm⟩
+    exact ⟨x, Finset.mem_sdiff.mpr ⟨hvb (Finset.mem_insert_self x a), hxa⟩, rfl⟩
 
 private theorem knBetween_card {α : Type*} [DecidableEq α] {a b : Finset α}
     (hab : a ⊆ b) (hcard : b.card = a.card + 2) :
     ((b \ a).image (fun x => insert x a)).card = 2 := by
-  classical
-  rw [Finset.card_image_of_injOn knInsert_injOn]
-  exact knSdiff_card_two hab hcard
+  rw [Finset.card_image_of_injOn ((Finset.insert_inj_on a).mono fun x hx =>
+    (Finset.mem_sdiff.mp (Finset.mem_coe.mp hx)).2), Finset.card_sdiff_of_subset hab]
+  omega
 
 open Classical in
 private noncomputable def knOut {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
@@ -670,30 +571,11 @@ private theorem knOutIn_disjoint {n : ℕ} (σ : Finset (Finset (Bool × Fin n))
   rw [heqw'] at h2c
   omega
 
-private theorem knInsert_injOn_out {n : ℕ} (σ : Finset (Finset (Bool × Fin n))) :
-    Set.InjOn (fun v => insert v σ) {v | v ∉ σ} := by
-  classical
-  intro u hu v hv huv
-  have hu' : u ∉ σ := hu
-  have hv' : v ∉ σ := hv
-  have huv' : insert u σ = insert v σ := huv
-  have hmem : u ∈ insert v σ := by
-    rw [← huv']
-    exact Finset.mem_insert_self u σ
-  rcases Finset.mem_insert.mp hmem with heq | hcon
-  · exact heq
-  · exact absurd hcon hu'
-
 private theorem knOut_image_card {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) :
-    ((knOut σ L).image (fun v => insert v σ)).card = (knOut σ L).card := by
-  classical
-  apply Finset.card_image_of_injOn
-  refine Set.InjOn.mono ?_ (knInsert_injOn_out σ)
-  intro x hx
-  change x ∉ σ
-  have hxo : x ∈ knOut σ L := Finset.mem_coe.mp hx
-  exact (knMem_out.mp hxo).1
+    ((knOut σ L).image (fun v => insert v σ)).card = (knOut σ L).card :=
+  Finset.card_image_of_injOn ((Finset.insert_inj_on σ).mono fun _ hx =>
+    (knMem_out.mp (Finset.mem_coe.mp hx)).1)
 
 private theorem knIn_image_card {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) :
@@ -932,338 +814,68 @@ private theorem knTight_degree {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     rw [hdeg, hout]
     exact ⟨rfl, hempty⟩
 
-private theorem knSum_two {α : Type*} (s : Finset α) (g : α → ℕ)
-    (hge : ∀ y ∈ s, 1 ≤ g y) (hsum : ∑ y ∈ s, g y = s.card + 1) :
-    ∃ l0 ∈ s, g l0 = 2 ∧ ∀ l ∈ s, l ≠ l0 → g l = 1 := by
-  classical
-  have hex : ∃ l0 ∈ s, 2 ≤ g l0 := by
-    by_contra hcon
-    have hall : ∀ l ∈ s, g l = 1 := by
-      intro l hl
-      have h1 := hge l hl
-      have h2 : ¬ 2 ≤ g l := fun hle => hcon ⟨l, hl, hle⟩
-      omega
-    have hsum1 : ∑ y ∈ s, g y = s.card := by
-      calc ∑ y ∈ s, g y = ∑ y ∈ s, 1 :=
-            Finset.sum_congr rfl (fun l hl => hall l hl)
-        _ = s.card := by simp
-    omega
-  obtain ⟨l0, hl0, hg0⟩ := hex
-  have huniq : ∀ l1 ∈ s, ∀ l2 ∈ s, 2 ≤ g l1 → 2 ≤ g l2 → l1 = l2 := by
-    intro l1 hl1 l2 hl2 hg1 hg2
-    by_contra hne
-    have hsub : ({l1, l2} : Finset α) ⊆ s := by
-      intro x hx
-      rw [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact hl1
-      · exact hl2
-    have hpair_ne : l1 ≠ l2 := hne
-    have h2 : ({l1, l2} : Finset α).card = 2 := Finset.card_pair hpair_ne
-    have hunion : ({l1, l2} ∪ s \ {l1, l2}) = s := by
-      rw [Finset.union_comm]
-      exact Finset.sdiff_union_of_subset hsub
-    have hdisj : Disjoint ({l1, l2} : Finset α) (s \ {l1, l2}) := by
-      rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      exact (Finset.mem_sdiff.mp hx2).2 hx1
-    have hsum_split : ∑ y ∈ ({l1, l2} ∪ s \ {l1, l2}), g y =
-        (∑ x ∈ ({l1, l2} : Finset α), g x) + ∑ x ∈ s \ {l1, l2}, g x :=
-      Finset.sum_union hdisj
-    rw [hunion] at hsum_split
-    have hpair_sum : ∑ x ∈ ({l1, l2} : Finset α), g x = g l1 + g l2 :=
-      Finset.sum_pair hpair_ne
-    have hrest_ge : (s \ {l1, l2}).card ≤ ∑ x ∈ s \ {l1, l2}, g x := by
-      have hle := Finset.sum_le_sum (s := s \ {l1, l2}) (f := fun _ => 1) (g := g)
-        (fun i hi => hge i (Finset.mem_sdiff.mp hi).1)
-      rwa [Finset.sum_const, nsmul_eq_mul, mul_one] at hle
-    have hrest_card : (s \ {l1, l2}).card = s.card - 2 := by
-      have hcu := Finset.card_union_of_disjoint hdisj
-      rw [hunion, h2] at hcu
-      omega
-    omega
-  have hg02 : g l0 = 2 := by
-    by_contra hne
-    have h3 : 3 ≤ g l0 := by omega
-    have herase_card : (s.erase l0).card = s.card - 1 :=
-      Finset.card_erase_of_mem hl0
-    have hsplit : ∑ y ∈ s, g y = g l0 + ∑ y ∈ s.erase l0, g y :=
-      (Finset.add_sum_erase s g hl0).symm
-    have hrest : (s.erase l0).card ≤ ∑ y ∈ s.erase l0, g y := by
-      have hle := Finset.sum_le_sum (s := s.erase l0) (f := fun _ => 1) (g := g)
-        (fun i hi => hge i (Finset.mem_of_mem_erase hi))
-      rwa [Finset.sum_const, nsmul_eq_mul, mul_one] at hle
-    have hpos : 1 ≤ s.card := Finset.one_le_card.mpr ⟨l0, hl0⟩
-    omega
-  refine ⟨l0, hl0, hg02, ?_⟩
-  intro l hl hne
-  by_contra h1
-  have h2l : 2 ≤ g l := by
-    have hgl := hge l hl
-    omega
-  have heq := huniq l hl l0 hl0 h2l hg0
-  exact hne heq
-
-private theorem knLooseRepeat_top {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (him : (knImg σ L).card = (knTop σ).card) :
-    1 ≤ (knTop σ).card ∧ knImg σ L = knTop σ := by
-  classical
-  obtain ⟨hhappy, _⟩ := h
-  obtain ⟨⟨hne, _, _⟩, hsub⟩ := hhappy
-  obtain ⟨x, hx⟩ := hne
-  have h1 : 1 ≤ (knImg σ L).card := by
-    apply Finset.one_le_card.mpr
-    exact ⟨L x, Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
-  constructor
-  · omega
-  · exact (Finset.eq_of_subset_of_card_le hsub (by omega)).symm
-
-private theorem knLooseRepeat_pair {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (himTop : knImg σ L = knTop σ) :
-    ∃ w1 ∈ σ, ∃ w2 ∈ σ, w1 ≠ w2 ∧ L w1 = L w2 ∧
-      (∀ a ∈ σ, ∀ b ∈ σ, L a = L b →
-        a = b ∨ (a = w1 ∧ b = w2) ∨ (a = w2 ∧ b = w1)) := by
-  classical
-  obtain ⟨⟨_, _⟩, hcard⟩ := h
-  have hfib_sum : ∑ ℓ ∈ knImg σ L, (σ.filter (fun x => L x = ℓ)).card =
-      (knImg σ L).card + 1 := by
-    have hfib := Finset.card_eq_sum_card_fiberwise (s := σ) (t := knImg σ L) (f := L)
-      (fun x hx => Finset.mem_coe.mpr
-        (Finset.mem_image.mpr ⟨x, Finset.mem_coe.mp hx, rfl⟩))
-    have him : (knImg σ L).card = (knTop σ).card := by
-      rw [himTop]
-    omega
-  have hge : ∀ ℓ ∈ knImg σ L, 1 ≤ (σ.filter (fun x => L x = ℓ)).card := by
-    intro ℓ hℓ
-    have hmem : ℓ ∈ σ.image L := hℓ
-    obtain ⟨x, hx, hxl⟩ := Finset.mem_image.mp hmem
-    have hfibmem : x ∈ σ.filter (fun x => L x = ℓ) :=
-      Finset.mem_filter.mpr ⟨hx, hxl⟩
-    exact Finset.one_le_card.mpr ⟨x, hfibmem⟩
-  obtain ⟨l0, hl0, hl02, hl1⟩ := knSum_two _ _ hge hfib_sum
-  obtain ⟨w1, w2, hne, hfibeq⟩ := Finset.card_eq_two.mp hl02
-  have hw1 : w1 ∈ σ ∧ L w1 = l0 := by
-    have hself : w1 ∈ ({w1, w2} : Finset (Finset (Bool × Fin n))) :=
-      Finset.mem_insert_self w1 {w2}
-    rw [← hfibeq] at hself
-    exact ⟨(Finset.mem_filter.mp hself).1, (Finset.mem_filter.mp hself).2⟩
-  have hw2 : w2 ∈ σ ∧ L w2 = l0 := by
-    have hself : w2 ∈ ({w1, w2} : Finset (Finset (Bool × Fin n))) :=
-      Finset.mem_insert_of_mem (Finset.mem_singleton_self w2)
-    rw [← hfibeq] at hself
-    exact ⟨(Finset.mem_filter.mp hself).1, (Finset.mem_filter.mp hself).2⟩
-  refine ⟨w1, hw1.1, w2, hw2.1, hne, ?_, ?_⟩
-  · rw [hw1.2, hw2.2]
-  · intro a ha b hb hab
-    have hl : L a ∈ knImg σ L := Finset.mem_image.mpr ⟨a, ha, rfl⟩
-    by_cases heq : L a = l0
-    · have ha' : a ∈ ({w1, w2} : Finset (Finset (Bool × Fin n))) := by
-        rw [← hfibeq]
-        exact Finset.mem_filter.mpr ⟨ha, heq⟩
-      have hb' : b ∈ ({w1, w2} : Finset (Finset (Bool × Fin n))) := by
-        rw [← hfibeq]
-        exact Finset.mem_filter.mpr ⟨hb, by rw [← hab]; exact heq⟩
-      rw [Finset.mem_insert, Finset.mem_singleton] at ha' hb'
-      rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
-      · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
-      · exact Or.inl rfl
-    · have h1 := hl1 (L a) hl heq
-      have ha' : a ∈ σ.filter (fun x => L x = L a) :=
-        Finset.mem_filter.mpr ⟨ha, rfl⟩
-      have hb' : b ∈ σ.filter (fun x => L x = L a) :=
-        Finset.mem_filter.mpr ⟨hb, hab.symm⟩
-      obtain ⟨c, hc⟩ := Finset.card_eq_one.mp h1
-      rw [hc] at ha' hb'
-      have hac : a = c := Finset.mem_singleton.mp ha'
-      have hbc : b = c := Finset.mem_singleton.mp hb'
-      exact Or.inl (hac.trans hbc.symm)
-
 private theorem knLooseRepeat_no_out {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (himTop : knImg σ L = knTop σ) : knOut σ L = ∅ := by
-  classical
-  have hchain : knChain σ := h.1.1
-  ext v
-  simp only [knMem_out, Finset.notMem_empty, iff_false]
-  intro hv
-  obtain ⟨hvn, hchainI, htopI⟩ := hv
-  have htopmem : knTop σ ∈ σ := knChain_top_mem σ hchain
-  obtain ⟨_, _, hischI⟩ := hchainI
-  have hvt : v ⊆ knTop σ ∨ knTop σ ⊆ v := by
-    have h1 : v ∈ insert v σ := Finset.mem_insert_self v σ
-    have h2 : knTop σ ∈ insert v σ := Finset.mem_insert_of_mem htopmem
-    rcases hischI v h1 (knTop σ) h2 with hsub | hsub
-    · exact Or.inl hsub
-    · exact Or.inr hsub
-  rcases hvt with hsub | hsup
-  · have hle : v.card ≤ (knTop σ).card := Finset.card_le_card hsub
-    obtain ⟨x, hx, hxc⟩ := knLoose_has_level σ L h hle
-    have hxv : x ∈ insert v σ := Finset.mem_insert_of_mem hx
-    have hvv : v ∈ insert v σ := Finset.mem_insert_self v σ
-    have heq : x = v := knChain_eq_of_mem_card_eq _ hischI hxv hvv hxc
-    rw [heq] at hx
-    exact hvn hx
-  · have htopI' : knTop (insert v σ) ⊆ knTop σ := by
-      rw [himTop] at htopI
-      exact htopI
-    have hvinsert : knTop (insert v σ) = v := knTop_insert_of_supset σ v hsup
-    rw [hvinsert] at htopI'
-    have heq : v = knTop σ := le_antisymm htopI' hsup
-    rw [heq] at hvn
-    exact hvn htopmem
+    (him : (knImg σ L).card = (knTop σ).card) : knOut σ L = ∅ := by
+  refine Finset.eq_empty_of_forall_notMem fun v hv => ?_
+  obtain ⟨hvn, hchainI, htopI⟩ := knMem_out.mp hv
+  have hcard := knChain_card_le _ hchainI
+  have hle := Finset.card_le_card htopI
+  rw [Finset.card_insert_of_notMem hvn, h.2] at hcard
+  omega
+
+/-- If `σ` is a chain (`hσ`), `w` is a member of `σ` (`hw`), `σ.erase w` is nonempty (`hne`), and
+every element of `knTop σ` is the `L`-label of a member of `σ.erase w` (`htop`), then
+`w ∈ knIn σ L`. -/
+private theorem knMem_in_of_subset {n : ℕ} {σ : Finset (Finset (Bool × Fin n))}
+    {L : Finset (Bool × Fin n) → Bool × Fin n} {w : Finset (Bool × Fin n)}
+    (hσ : knChain σ) (hw : w ∈ σ) (hne : (σ.erase w).Nonempty)
+    (htop : knTop σ ⊆ knImg (σ.erase w) L) : w ∈ knIn σ L :=
+  knMem_in.mpr ⟨hw, ⟨⟨hne, fun x hx => hσ.2.1 x (Finset.mem_of_mem_erase hx),
+    fun a ha b hb => hσ.2.2 a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb)⟩,
+    (knTop_sup_le _ fun _ hx =>
+      knMem_subset_top σ (Finset.mem_of_mem_erase hx)).trans htop⟩, htop⟩
 
 private theorem knLooseRepeat_in_of_pair {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (himTop : knImg σ L = knTop σ)
     (w w' : Finset (Bool × Fin n)) (hw : w ∈ σ) (hw' : w' ∈ σ)
     (hne : w' ≠ w) (heq : L w = L w') : w ∈ knIn σ L := by
-  classical
-  have hchain : knChain σ := h.1.1
-  have hcons : ∀ x ∈ σ, knConsistent x := hchain.2.1
-  have hisch : knIsChain σ := hchain.2.2
-  have himg_erase : knImg (σ.erase w) L = knTop σ := by
-    apply le_antisymm
-    · calc knImg (σ.erase w) L ⊆ knImg σ L :=
-            Finset.image_subset_image (Finset.erase_subset w σ)
-        _ = knTop σ := himTop
-    · rw [← himTop]
-      intro ℓ hℓ
-      obtain ⟨x, hx, hxl⟩ := Finset.mem_image.mp hℓ
-      by_cases hxw : x = w
-      · have hlw' : L w' = ℓ := by
-          rw [← hxl, hxw]
-          exact heq.symm
-        have hwe : w' ∈ σ.erase w := Finset.mem_erase.mpr ⟨hne, hw'⟩
-        exact Finset.mem_image.mpr ⟨w', hwe, hlw'⟩
-      · have hxe : x ∈ σ.erase w := Finset.mem_erase.mpr ⟨hxw, hx⟩
-        exact Finset.mem_image.mpr ⟨x, hxe, hxl⟩
-  have hchainE : knChain (σ.erase w) := by
-    refine ⟨⟨w', Finset.mem_erase.mpr ⟨hne, hw'⟩⟩, ?_, ?_⟩
-    · intro x hx
-      exact hcons x (Finset.mem_of_mem_erase hx)
-    · intro a ha b hb
-      exact hisch a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb)
-  have hhappy : knHappy (σ.erase w) L := by
-    refine ⟨hchainE, ?_⟩
-    rw [himg_erase]
-    exact knTop_sup_le _ (fun x hx => knMem_subset_top σ (Finset.mem_of_mem_erase hx))
-  rw [knMem_in]
-  refine ⟨hw, hhappy, ?_⟩
-  rw [himg_erase]
+  have hwe : w' ∈ σ.erase w := Finset.mem_erase.mpr ⟨hne, hw'⟩
+  refine knMem_in_of_subset h.1.1 hw ⟨w', hwe⟩ (h.1.2.trans fun ℓ hℓ => ?_)
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hℓ
+  by_cases hxw : x = w
+  · exact Finset.mem_image.mpr ⟨w', hwe, by rw [hxw, heq]⟩
+  · exact Finset.mem_image_of_mem L (Finset.mem_erase.mpr ⟨hxw, hx⟩)
 
 private theorem knLooseRepeat_in {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (himTop : knImg σ L = knTop σ)
     (w1 w2 : Finset (Bool × Fin n)) (hw1 : w1 ∈ σ) (hw2 : w2 ∈ σ)
-    (hne : w1 ≠ w2) (heq12 : L w1 = L w2)
-    (huniq : ∀ a ∈ σ, ∀ b ∈ σ, L a = L b →
-      a = b ∨ (a = w1 ∧ b = w2) ∨ (a = w2 ∧ b = w1)) :
+    (hne : w1 ≠ w2) (heq12 : L w1 = L w2) :
     knIn σ L = {w1, w2} := by
-  classical
   ext w
   rw [Finset.mem_insert, Finset.mem_singleton]
   constructor
   · intro hw
-    rw [knMem_in] at hw
-    obtain ⟨hwm, _, htopsub⟩ := hw
-    by_contra hcon
-    have hw1' : w ≠ w1 := fun he => hcon (Or.inl he)
-    have hw2' : w ≠ w2 := fun he => hcon (Or.inr he)
-    have hnot : L w ∉ knImg (σ.erase w) L := by
-      intro hmem
-      obtain ⟨x, hx, hxl⟩ := Finset.mem_image.mp hmem
-      have hxσ : x ∈ σ := Finset.mem_of_mem_erase hx
-      have hxw : x ≠ w := (Finset.mem_erase.mp hx).1
-      have hxl' : L x = L w := hxl
-      rcases huniq x hxσ w hwm hxl' with heq | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hxw heq
-      · exact hw2' rfl
-      · exact hw1' rfl
-    have hmem2 : L w ∈ knImg (σ.erase w) L := by
-      have htopw : L w ∈ knTop σ := by
-        rw [← himTop]
-        exact Finset.mem_image.mpr ⟨w, hwm, rfl⟩
-      exact htopsub htopw
-    exact hnot hmem2
-  · intro hw
-    rcases hw with heqw | heqw
-    · rw [heqw]
-      exact knLooseRepeat_in_of_pair σ L h himTop w1 w2 hw1 hw2 (Ne.symm hne)
-        heq12
-    · rw [heqw]
-      exact knLooseRepeat_in_of_pair σ L h himTop w2 w1 hw2 hw1 hne
-        heq12.symm
+    obtain ⟨hwm, _, htopsub⟩ := knMem_in.mp hw
+    by_contra! hcon
+    have hle : (knTop σ).card ≤ ((σ.erase w).image L).card := Finset.card_le_card htopsub
+    have herase := Finset.card_erase_add_one hwm
+    have hcard := h.2
+    have hinj : Set.InjOn L (σ.erase w) :=
+      Finset.card_image_iff.mp (le_antisymm Finset.card_image_le (by omega))
+    exact hne (hinj (Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hcon.1.symm, hw1⟩))
+      (Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hcon.2.symm, hw2⟩)) heq12)
+  · rintro (rfl | rfl)
+    · exact knLooseRepeat_in_of_pair σ L h w w2 hw1 hw2 hne.symm heq12
+    · exact knLooseRepeat_in_of_pair σ L h w w1 hw2 hw1 hne heq12.symm
 
 private theorem knLooseRepeat_degree {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
     (him : (knImg σ L).card = (knTop σ).card) : (knG L).degree σ = 2 := by
-  classical
-  obtain ⟨_, himTop⟩ := knLooseRepeat_top σ L h him
-  obtain ⟨w1, hw1, w2, hw2, hne, heq12, huniq⟩ :=
-    knLooseRepeat_pair σ L h himTop
-  have hout : (knOut σ L).card = 0 := by
-    rw [knLooseRepeat_no_out σ L h himTop, Finset.card_empty]
-  have hin : (knIn σ L).card = 2 := by
-    rw [knLooseRepeat_in σ L h himTop w1 w2 hw1 hw2 hne heq12 huniq,
-      Finset.card_pair hne]
-  have hdeg := knDegree_eq σ L h.1
-  omega
-
-private theorem knLooseFresh_inj {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (him : (knImg σ L).card = (knTop σ).card + 1) :
-    Set.InjOn L (↑σ : Set (Finset (Bool × Fin n))) := by
-  classical
-  obtain ⟨_, hcard⟩ := h
-  have h2 : (σ.image L).card = σ.card := by
-    have hcc : (knImg σ L).card = σ.card := by omega
-    unfold knImg at hcc
-    exact hcc
-  exact Finset.injOn_of_card_image_eq h2
-
-private theorem knLooseFresh_label {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (him : (knImg σ L).card = (knTop σ).card + 1) :
-    ∃ ℓ, ℓ ∉ knTop σ ∧ ℓ ∈ knImg σ L ∧ knImg σ L = insert ℓ (knTop σ) := by
-  classical
-  have hsub : knTop σ ⊆ knImg σ L := h.1.2
-  have hsd : (knImg σ L \ knTop σ).card = 1 := by
-    have hunion := Finset.sdiff_union_of_subset hsub
-    have hdisj : Disjoint (knImg σ L \ knTop σ) (knTop σ) := by
-      rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      exact (Finset.mem_sdiff.mp hx1).2 hx2
-    have hcu := Finset.card_union_of_disjoint hdisj
-    rw [hunion] at hcu
-    omega
-  obtain ⟨ℓ, hℓ⟩ := Finset.card_eq_one.mp hsd
-  have hℓtop : ℓ ∉ knTop σ := by
-    have hself : ℓ ∈ ({ℓ} : Finset (Bool × Fin n)) := Finset.mem_singleton_self ℓ
-    rw [← hℓ] at hself
-    exact (Finset.mem_sdiff.mp hself).2
-  have hℓimg : ℓ ∈ knImg σ L := by
-    have hself : ℓ ∈ ({ℓ} : Finset (Bool × Fin n)) := Finset.mem_singleton_self ℓ
-    rw [← hℓ] at hself
-    exact (Finset.mem_sdiff.mp hself).1
-  refine ⟨ℓ, hℓtop, hℓimg, ?_⟩
-  ext m
-  rw [Finset.mem_insert]
-  constructor
-  · intro hm
-    by_cases hmt : m ∈ knTop σ
-    · exact Or.inr hmt
-    · left
-      have hmem : m ∈ knImg σ L \ knTop σ := Finset.mem_sdiff.mpr ⟨hm, hmt⟩
-      rw [hℓ] at hmem
-      exact Finset.mem_singleton.mp hmem
-  · intro hm
-    rcases hm with rfl | hm
-    · exact hℓimg
-    · exact hsub hm
+  obtain ⟨w1, hw1, w2, hw2, hne, heq12⟩ := Finset.exists_ne_map_eq_of_card_image_lt
+    (him.trans_lt (h.2 ▸ Nat.lt_succ_self _) : (σ.image L).card < σ.card)
+  rw [knDegree_eq σ L h.1, knLooseRepeat_no_out σ L h him,
+    knLooseRepeat_in σ L h w1 w2 hw1 hw2 hne heq12, Finset.card_empty, Finset.card_pair hne]
 
 private theorem knFresh_neg_top {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
@@ -1326,69 +938,26 @@ private theorem knLooseFresh_out {n : ℕ} (σ : Finset (Finset (Bool × Fin n))
     (ℓ : Bool × Fin n) (hwl : L w = ℓ) (hℓtop : ℓ ∉ knTop σ)
     (hfresh : knImg σ L = insert ℓ (knTop σ)) :
     knOut σ L = {insert ℓ (knTop σ)} := by
-  classical
-  have hchain : knChain σ := h.1.1
-  have hconsI : knConsistent (insert ℓ (knTop σ)) :=
-    knFresh_insert_cons σ L h hnc w hwσ ℓ hwl hℓtop
-  have htopmem : knTop σ ∈ σ := knChain_top_mem σ hchain
+  have hcardI : (insert ℓ (knTop σ)).card = (knTop σ).card + 1 :=
+    Finset.card_insert_of_notMem hℓtop
+  have hnem : ∀ x ∈ σ, x.card < (insert ℓ (knTop σ)).card := fun x hx => by
+    have hle := Finset.card_le_card (knMem_subset_top σ hx)
+    omega
   ext v
-  rw [Finset.mem_singleton]
+  rw [Finset.mem_singleton, knMem_out, hfresh]
   constructor
-  · intro hv
-    rw [knMem_out] at hv
-    obtain ⟨hvn, hchainI, htopI⟩ := hv
-    obtain ⟨_, _, hischI⟩ := hchainI
-    have hsup : knTop σ ⊆ v := by
-      have hcomp := hischI v (Finset.mem_insert_self v σ) (knTop σ)
-        (Finset.mem_insert_of_mem htopmem)
-      rcases hcomp with hsub | hsup
-      · exfalso
-        have hle : v.card ≤ (knTop σ).card := Finset.card_le_card hsub
-        obtain ⟨x, hx, hxc⟩ := knLoose_has_level σ L h hle
-        have hxv : x ∈ insert v σ := Finset.mem_insert_of_mem hx
-        have hvv : v ∈ insert v σ := Finset.mem_insert_self v σ
-        have heq : x = v := knChain_eq_of_mem_card_eq _ hischI hxv hvv hxc
-        rw [heq] at hx
-        exact hvn hx
-      · exact hsup
-    have hvinsert : knTop (insert v σ) = v := knTop_insert_of_supset σ v hsup
-    rw [hvinsert, hfresh] at htopI
-    have hsubI : insert ℓ (knTop σ) ⊆ v := by
-      have hssub : knTop σ ⊂ v := by
-        refine ⟨hsup, ?_⟩
-        intro hsub
-        have hle : v.card ≤ (knTop σ).card := Finset.card_le_card hsub
-        obtain ⟨x, hx, hxc⟩ := knLoose_has_level σ L h hle
-        have hxv : x ∈ insert v σ := Finset.mem_insert_of_mem hx
-        have hvv : v ∈ insert v σ := Finset.mem_insert_self v σ
-        have heq : x = v := knChain_eq_of_mem_card_eq _ hischI hxv hvv hxc
-        rw [heq] at hx
-        exact hvn hx
-      obtain ⟨y, hyv, hytop⟩ := Finset.exists_of_ssubset hssub
-      have hyI : y ∈ insert ℓ (knTop σ) := htopI hyv
-      rw [Finset.mem_insert] at hyI
-      rcases hyI with rfl | hyI
-      · exact Finset.insert_subset hyv hsup
-      · exact absurd hyI hytop
-    exact le_antisymm htopI hsubI
-  · intro heq
-    rw [heq]
-    have hcardI : (insert ℓ (knTop σ)).card = (knTop σ).card + 1 :=
-      Finset.card_insert_of_notMem hℓtop
-    have hnem : insert ℓ (knTop σ) ∉ σ := by
-      intro hcon
-      have hle := Finset.card_le_card (knMem_subset_top σ hcon)
-      omega
-    have hcompI : ∀ x ∈ σ, x ⊆ insert ℓ (knTop σ) ∨ insert ℓ (knTop σ) ⊆ x := by
-      intro x hx
-      exact Or.inl ((knMem_subset_top σ hx).trans (Finset.subset_insert ℓ _))
-    have hchainI := knChain_insert σ hchain hconsI hcompI
-    rw [knMem_out]
-    refine ⟨hnem, hchainI, ?_⟩
-    have htopI2 : knTop (insert (insert ℓ (knTop σ)) σ) = insert ℓ (knTop σ) := by
-      apply knTop_insert_of_supset
-      exact Finset.subset_insert ℓ _
-    rw [htopI2, hfresh]
+  · rintro ⟨hvn, hchainI, htopI⟩
+    have hcard := knChain_card_le _ hchainI
+    rw [Finset.card_insert_of_notMem hvn, h.2] at hcard
+    have heq := Finset.eq_of_subset_of_card_le htopI (by omega)
+    have hmem := knChain_top_mem _ hchainI
+    rw [heq, Finset.mem_insert] at hmem
+    exact (hmem.resolve_right fun hcon => (hnem _ hcon).false).symm
+  · rintro rfl
+    refine ⟨fun hcon => (hnem _ hcon).false,
+      knChain_insert σ h.1.1 (knFresh_insert_cons σ L h hnc w hwσ ℓ hwl hℓtop) fun x hx =>
+        Or.inl ((knMem_subset_top σ hx).trans (Finset.subset_insert ℓ _)), ?_⟩
+    rw [knTop_insert_of_supset _ _ (Finset.subset_insert ℓ _)]
 
 private theorem knLooseFresh_in_sub {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
@@ -1415,152 +984,43 @@ private theorem knLooseFresh_in_sub {n : ℕ} (σ : Finset (Finset (Bool × Fin 
 
 private theorem knLooseFresh_mem_in {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
-    (hinj : Set.InjOn L (↑σ : Set (Finset (Bool × Fin n))))
     (w : Finset (Bool × Fin n)) (hw : w ∈ σ)
     (ℓ : Bool × Fin n) (hwl : L w = ℓ) (hℓtop : ℓ ∉ knTop σ)
-    (hfresh : knImg σ L = insert ℓ (knTop σ)) :
-    w ∈ knIn σ L ↔ (σ.erase w).Nonempty := by
-  classical
-  have hchain : knChain σ := h.1.1
-  have hcons : ∀ x ∈ σ, knConsistent x := hchain.2.1
-  have hisch : knIsChain σ := hchain.2.2
-  have hsub : knTop σ ⊆ knImg σ L := h.1.2
-  have himg_erase : knImg (σ.erase w) L = knTop σ := by
-    apply le_antisymm
-    · intro m hm
-      obtain ⟨x, hx, hxm⟩ := Finset.mem_image.mp hm
-      have hxσ : x ∈ σ := Finset.mem_of_mem_erase hx
-      have hxw : x ≠ w := (Finset.mem_erase.mp hx).1
-      have hmemI : L x ∈ knImg σ L := Finset.mem_image.mpr ⟨x, hxσ, rfl⟩
-      rw [hfresh] at hmemI
-      rcases Finset.mem_insert.mp hmemI with heq | htop
-      · exfalso
-        have hxx : L x = L w := heq.trans hwl.symm
-        have hxeq : x = w :=
-          hinj (Finset.mem_coe.mpr hxσ) (Finset.mem_coe.mpr hw) hxx
-        exact hxw hxeq
-      · rw [← hxm]
-        exact htop
-    · intro m hm
-      have hmemI : m ∈ knImg σ L := hsub hm
-      obtain ⟨x, hx, hxm⟩ := Finset.mem_image.mp hmemI
-      by_cases hxw : x = w
-      · exfalso
-        subst hxw
-        rw [hwl] at hxm
-        rw [hxm] at hℓtop
-        exact hℓtop hm
-      · have hxe : x ∈ σ.erase w := Finset.mem_erase.mpr ⟨hxw, hx⟩
-        exact Finset.mem_image.mpr ⟨x, hxe, hxm⟩
-  constructor
-  · intro hwIn
-    rw [knMem_in] at hwIn
-    obtain ⟨_, hhappy, _⟩ := hwIn
-    exact hhappy.1.1
-  · intro hne2
-    have hchainE : knChain (σ.erase w) := by
-      obtain ⟨w', hw'⟩ := hne2
-      refine ⟨⟨w', hw'⟩, ?_, ?_⟩
-      · intro x hx
-        exact hcons x (Finset.mem_of_mem_erase hx)
-      · intro a ha b hb
-        exact hisch a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb)
-    have hhappy : knHappy (σ.erase w) L := by
-      refine ⟨hchainE, ?_⟩
-      rw [himg_erase]
-      exact knTop_sup_le _ (fun x hx => knMem_subset_top σ (Finset.mem_of_mem_erase hx))
-    rw [knMem_in]
-    refine ⟨hw, hhappy, ?_⟩
-    rw [himg_erase]
+    (hne : (σ.erase w).Nonempty) : w ∈ knIn σ L := by
+  subst hwl
+  exact knMem_in_of_subset h.1.1 hw hne fun m hm =>
+    Finset.erase_image_subset_image_erase L σ w
+      (Finset.mem_erase.mpr ⟨fun hmw => hℓtop (hmw ▸ hm), h.1.2 hm⟩)
 
 private theorem knLooseFresh_erase_empty {n : ℕ}
     (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
     (w : Finset (Bool × Fin n)) (hw : w ∈ σ) :
     (σ.erase w = ∅) ↔ σ = {∅} := by
-  classical
-  constructor
-  · intro herase
-    have hsub1 : σ ⊆ {w} := by
-      intro x hx
-      rw [Finset.mem_singleton]
-      by_contra hne
-      have hmem : x ∈ σ.erase w := Finset.mem_erase.mpr ⟨hne, hx⟩
-      rw [herase] at hmem
-      exact Finset.notMem_empty x hmem
-    have hsingle : σ = {w} := by
-      apply le_antisymm hsub1
-      intro x hx
-      rw [Finset.mem_singleton] at hx
-      rw [hx]
-      exact hw
-    have hcard1 : σ.card = 1 := by
-      rw [hsingle, Finset.card_singleton]
-    have hcard := h.2
-    have htop0 : knTop σ = ∅ := by
-      have hzero : (knTop σ).card = 0 := by omega
-      exact Finset.card_eq_zero.mp hzero
-    have hw0 : w = ∅ := by
-      have hsubw : w ⊆ knTop σ := knMem_subset_top σ hw
-      rw [htop0] at hsubw
-      have hle : w.card ≤ (∅ : Finset (Bool × Fin n)).card :=
-        Finset.card_le_card hsubw
-      rw [Finset.card_empty] at hle
-      have hzero : w.card = 0 := by omega
-      exact Finset.card_eq_zero.mp hzero
-    rw [hsingle, hw0]
-  · intro hσ
-    have hw0 : w = ∅ := Finset.mem_singleton.mp (by rw [← hσ]; exact hw)
-    rw [hσ, hw0, Finset.erase_singleton]
+  have hempty := knLoose_empty_mem σ L h
+  rw [Finset.erase_eq_empty_iff, or_iff_right (Finset.ne_empty_of_mem hw)]
+  constructor <;> intro hσ <;> rw [hσ, Finset.mem_singleton] at hw hempty
+  · rw [hσ, hempty]
+  · rw [hσ, hw]
 
 private theorem knLooseFresh_degree {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knLoose σ L)
     (him : (knImg σ L).card = (knTop σ).card + 1) (hnc : knNoCompl L) :
     ((knG L).degree σ = 1 ∧ σ = {∅}) ∨ ((knG L).degree σ = 2 ∧ σ ≠ {∅}) := by
-  classical
-  have hinj := knLooseFresh_inj σ L h him
-  obtain ⟨ℓ, hℓtop, hℓimg, hfresh⟩ := knLooseFresh_label σ L h him
-  obtain ⟨w, hwσ, hwl⟩ := Finset.mem_image.mp hℓimg
-  have hout : (knOut σ L).card = 1 := by
-    rw [knLooseFresh_out σ L h hnc w hwσ ℓ hwl hℓtop hfresh,
-      Finset.card_singleton]
+  obtain ⟨ℓ, hℓtop, hfresh⟩ := Finset.exists_eq_insert_iff.mpr ⟨h.1.2, him.symm⟩
+  obtain ⟨w, hwσ, hwl⟩ := Finset.mem_image.mp
+    (hfresh ▸ Finset.mem_insert_self ℓ (knTop σ) : ℓ ∈ knImg σ L)
+  have hsub : ∀ u ∈ knIn σ L, u = w := fun u hu =>
+    knLooseFresh_in_sub σ L h w hwσ ℓ hwl hℓtop hu
+  rw [knDegree_eq σ L h.1, knLooseFresh_out σ L h hnc w hwσ ℓ hwl hℓtop hfresh.symm,
+    Finset.card_singleton, Ne, ← knLooseFresh_erase_empty σ L h w hwσ]
   by_cases herase : σ.erase w = ∅
-  · left
-    have hin0 : (knIn σ L).card = 0 := by
-      have hin_empty : knIn σ L = ∅ := by
-        ext u
-        simp only [Finset.notMem_empty, iff_false]
-        intro hu
-        have huw : u = w := knLooseFresh_in_sub σ L h w hwσ ℓ hwl hℓtop hu
-        rw [knMem_in] at hu
-        obtain ⟨_, hhappy, _⟩ := hu
-        have hne2 := hhappy.1.1
-        rw [huw, herase] at hne2
-        exact Finset.not_nonempty_empty hne2
-      rw [hin_empty, Finset.card_empty]
-    rw [knDegree_eq σ L h.1, hout, hin0, add_zero]
-    refine ⟨rfl, ?_⟩
-    exact (knLooseFresh_erase_empty σ L h w hwσ).mp herase
-  · right
-    have hmem : w ∈ knIn σ L :=
-      (knLooseFresh_mem_in σ L h hinj w hwσ ℓ hwl hℓtop hfresh).mpr
-        (Finset.nonempty_iff_ne_empty.mpr herase)
-    have hin1 : (knIn σ L).card = 1 := by
-      have hsingle : knIn σ L = {w} := by
-        ext u
-        rw [Finset.mem_singleton]
-        constructor
-        · intro hu
-          exact knLooseFresh_in_sub σ L h w hwσ ℓ hwl hℓtop hu
-        · intro hu
-          rw [hu]
-          exact hmem
-      rw [hsingle, Finset.card_singleton]
-    rw [knDegree_eq σ L h.1, hout, hin1]
-    refine ⟨rfl, ?_⟩
-    intro hcon
-    have herase' := (knLooseFresh_erase_empty σ L h w hwσ).mpr hcon
-    exact herase herase'
+  · have hin : knIn σ L = ∅ := Finset.eq_empty_of_forall_notMem fun u hu =>
+      (knMem_in.mp hu).2.1.1.1.ne_empty (hsub u hu ▸ herase)
+    exact Or.inl ⟨by rw [hin, Finset.card_empty], herase⟩
+  · refine Or.inr ⟨?_, herase⟩
+    rw [Finset.eq_singleton_iff_unique_mem.mpr ⟨knLooseFresh_mem_in σ L h w hwσ ℓ hwl hℓtop
+      (Finset.nonempty_iff_ne_empty.mpr herase), hsub⟩, Finset.card_singleton]
 
 private theorem knTop_singleton_empty {n : ℕ} :
     knTop ({∅} : Finset (Finset (Bool × Fin n))) = ∅ := by
@@ -1812,9 +1272,6 @@ private theorem knNegImage_invol {n : ℕ} (σ : Finset (Finset (Bool × Fin n))
     exact Finset.mem_image.mpr
       ⟨knNegCell x, Finset.mem_image.mpr ⟨x, hx, rfl⟩, knNegCell_invol x⟩
 
-private def knPosMin {n : ℕ} (σ : Finset (Finset (Bool × Fin n))) : Prop :=
-  ∃ i, (true, i) ∈ knTop σ ∧ ∀ j ∈ (knTop σ).image Prod.snd, i ≤ j
-
 open Classical in
 private noncomputable def knTightSet {n : ℕ}
     (L : Finset (Bool × Fin n) → Bool × Fin n) :
@@ -1828,195 +1285,24 @@ private theorem knMem_tightSet {n : ℕ} {σ : Finset (Finset (Bool × Fin n))}
   unfold knTightSet
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
-private theorem knPosMin_flip {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knTight σ L) :
-    knPosMin σ ↔ ¬ knPosMin (σ.image knNegCell) := by
-  classical
-  have hchain : knChain σ := h.1.1
-  have htopmem : knTop σ ∈ σ := knChain_top_mem σ hchain
-  have hconTop : knConsistent (knTop σ) := hchain.2.1 _ htopmem
-  have htopI : knTop (σ.image knNegCell) = knNegCell (knTop σ) :=
-    knNegTop σ hchain
-  have hI : (knTop (σ.image knNegCell)).image Prod.snd =
-      (knTop σ).image Prod.snd := by
-    rw [htopI]
-    ext j
-    constructor
-    · intro hj
-      obtain ⟨l, hl, hlj⟩ := Finset.mem_image.mp hj
-      obtain ⟨m, hm, hml⟩ := knMem_negCell.mp hl
-      have hmj : m.2 = j := by
-        rw [← hlj, ← hml, knNegLabel_snd]
-      exact Finset.mem_image.mpr ⟨m, hm, hmj⟩
-    · intro hj
-      obtain ⟨m, hm, hmj⟩ := Finset.mem_image.mp hj
-      have hmem : knNegLabel m ∈ knNegCell (knTop σ) :=
-        knNegLabel_mem_negCell hm
-      have hmj2 : (knNegLabel m).2 = j := by
-        rw [knNegLabel_snd, hmj]
-      exact Finset.mem_image.mpr ⟨knNegLabel m, hmem, hmj2⟩
-  have htopne : (knTop σ).Nonempty := by
-    have hpos := knTight_top_card_pos σ L h
-    exact Finset.card_pos.mp (by omega)
-  constructor
-  · intro hP hPf
-    obtain ⟨i, hi, hmin⟩ := hP
-    obtain ⟨i', hi', hmin'⟩ := hPf
-    rw [htopI] at hi'
-    obtain ⟨m, hm, hmi⟩ := knMem_negCell.mp hi'
-    have hm1 : m.1 = false := by
-      have h1 : (!m.1) = true := congrArg Prod.fst hmi
-      cases hm1 : m.1 <;> simp_all
-    have hm2 : m.2 = i' := congrArg Prod.snd hmi
-    have hmeq : m = (false, i') := Prod.ext hm1 hm2
-    rw [hmeq] at hm
-    have hiI : i' ∈ (knTop σ).image Prod.snd :=
-      Finset.mem_image.mpr ⟨(false, i'), hm, rfl⟩
-    have hiIf : i ∈ (knTop (σ.image knNegCell)).image Prod.snd := by
-      rw [hI]
-      exact Finset.mem_image.mpr ⟨(true, i), hi, rfl⟩
-    have heq : i' = i := le_antisymm (hmin' i hiIf) (hmin i' hiI)
-    have hcon : knNegLabel (true, i') ∈ knTop σ := by
-      have hneg : knNegLabel (true, i') = (false, i') := rfl
-      rw [hneg]
-      exact hm
-    rw [← heq] at hi
-    exact hconTop _ hi hcon
-  · intro hcon
-    have hIne : ((knTop σ).image Prod.snd).Nonempty := by
-      obtain ⟨l, hl⟩ := htopne
-      exact ⟨l.2, Finset.mem_image.mpr ⟨l, hl, rfl⟩⟩
-    have hisLeast := ((knTop σ).image Prod.snd).isLeast_min' hIne
-    have hi0mem : Finset.min' ((knTop σ).image Prod.snd) hIne ∈
-        (knTop σ).image Prod.snd := Finset.mem_coe.mp hisLeast.1
-    have hi0le : ∀ j ∈ (knTop σ).image Prod.snd,
-        Finset.min' ((knTop σ).image Prod.snd) hIne ≤ j := by
-      intro j hj
-      exact hisLeast.2 (Finset.mem_coe.mpr hj)
-    obtain ⟨l, hl, hlj⟩ :=
-      Finset.mem_image.mp hi0mem
-    by_cases hlb : l.1 = true
-    · refine ⟨l.2, ?_, ?_⟩
-      · have hle : l = (true, l.2) := Prod.ext hlb rfl
-        rw [hle] at hl
-        exact hl
-      · intro j hj
-        rw [hlj]
-        exact hi0le j hj
-    · have hlf : l.1 = false := by
-        cases h : l.1 <;> simp_all
-      exfalso
-      apply hcon
-      refine ⟨l.2, ?_, ?_⟩
-      · have hll : l = (false, l.2) := Prod.ext hlf rfl
-        rw [htopI, knMem_negCell]
-        exact ⟨(false, l.2), by rw [← hll]; exact hl, rfl⟩
-      · intro j hj
-        rw [hI] at hj
-        rw [hlj]
-        exact hi0le j hj
-
 private theorem knPairing {n : ℕ}
     (L : Finset (Bool × Fin n) → Bool × Fin n) (hanti : knAntipodal L) :
     Even (knTightSet L).card := by
-  classical
-  have hfT : ∀ σ ∈ knTightSet L, σ.image knNegCell ∈ knTightSet L := by
-    intro σ hσ
-    rw [knMem_tightSet] at hσ ⊢
-    obtain ⟨htight, hnem⟩ := hσ
-    have hne : ∀ x ∈ σ, x.Nonempty := by
-      intro x hx
-      rw [Finset.nonempty_iff_ne_empty]
-      intro he
-      subst he
-      exact hnem hx
-    refine ⟨knNegTight σ L hanti htight hne, ?_⟩
-    intro hcon
-    obtain ⟨x, hx, hxe⟩ := Finset.mem_image.mp hcon
-    have hx0 : x = ∅ := by
-      have hce : x.card = 0 := by
-        have hcc := congrArg Finset.card hxe
-        rwa [knNegCell_card, Finset.card_empty] at hcc
-      exact Finset.card_eq_zero.mp hce
-    subst hx0
-    exact hnem hx
-  have hinv : ∀ σ ∈ knTightSet L,
-      (σ.image knNegCell).image knNegCell = σ := by
-    intro σ _
-    exact knNegImage_invol σ
-  have hflip : ∀ σ ∈ knTightSet L,
-      (knPosMin σ ↔ ¬ knPosMin (σ.image knNegCell)) := by
-    intro σ hσ
-    rw [knMem_tightSet] at hσ
-    obtain ⟨htight, _⟩ := hσ
-    exact knPosMin_flip σ L htight
-  have himg_eq : ((knTightSet L).filter knPosMin).image
-        (fun σ => σ.image knNegCell) =
-      (knTightSet L).filter (fun σ => ¬ knPosMin σ) := by
-    ext τ
-    constructor
-    · intro hm
-      obtain ⟨σ, hσ, hστ⟩ := Finset.mem_image.mp hm
-      have hσT : σ ∈ knTightSet L := Finset.mem_of_mem_filter _ hσ
-      have hP : knPosMin σ := (Finset.mem_filter.mp hσ).2
-      have hflipσ := (hflip σ hσT).mp hP
-      have hστ' : σ.image knNegCell = τ := hστ
-      rw [Finset.mem_filter, ← hστ']
-      exact ⟨hfT σ hσT, hflipσ⟩
-    · intro hm
-      rw [Finset.mem_filter] at hm
-      obtain ⟨hτT, hnP⟩ := hm
-      have hfτT := hfT τ hτT
-      have hP : knPosMin (τ.image knNegCell) := by
-        by_contra hcon
-        have hback := (hflip τ hτT).mpr hcon
-        exact hnP hback
-      have hmem1 : τ.image knNegCell ∈ (knTightSet L).filter knPosMin :=
-        Finset.mem_filter.mpr ⟨hfτT, hP⟩
-      have hinvτ : (τ.image knNegCell).image knNegCell = τ := hinv τ hτT
-      exact Finset.mem_image.mpr ⟨τ.image knNegCell, hmem1, hinvτ⟩
-  have hinjT1 : Set.InjOn (fun σ => σ.image knNegCell)
-      (↑((knTightSet L).filter knPosMin) :
-        Set (Finset (Finset (Bool × Fin n)))) := by
-    intro a ha b hb hab
-    have haT : a ∈ knTightSet L :=
-      Finset.mem_of_mem_filter _ (Finset.mem_coe.mp ha)
-    have hbT : b ∈ knTightSet L :=
-      Finset.mem_of_mem_filter _ (Finset.mem_coe.mp hb)
-    have hab' : a.image knNegCell = b.image knNegCell := hab
-    have hcon := congrArg (fun σ => σ.image knNegCell) hab'
-    rw [hinv a haT, hinv b hbT] at hcon
-    exact hcon
-  have hcard_img : ((knTightSet L).filter (fun σ => ¬ knPosMin σ)).card =
-      ((knTightSet L).filter knPosMin).card := by
-    have hci := Finset.card_image_of_injOn hinjT1
-    rw [himg_eq] at hci
-    exact hci
-  have hunion : (knTightSet L).filter knPosMin ∪
-      (knTightSet L).filter (fun σ => ¬ knPosMin σ) = knTightSet L := by
-    ext σ
-    simp only [Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro (⟨hm, _⟩ | ⟨hm, _⟩)
-      · exact hm
-      · exact hm
-    · intro hm
-      by_cases hP : knPosMin σ
-      · exact Or.inl ⟨hm, hP⟩
-      · exact Or.inr ⟨hm, hP⟩
-  have hdisj2 : Disjoint ((knTightSet L).filter knPosMin)
-      ((knTightSet L).filter (fun σ => ¬ knPosMin σ)) := by
-    rw [Finset.disjoint_left]
-    intro σ h1 h2
-    rw [Finset.mem_filter] at h1 h2
-    exact h2.2 h1.2
-  have hsplit : ((knTightSet L).filter knPosMin).card +
-      ((knTightSet L).filter (fun σ => ¬ knPosMin σ)).card =
-      (knTightSet L).card := by
-    have hcu := Finset.card_union_of_disjoint hdisj2
-    rw [hunion] at hcu
-    omega
-  refine ⟨((knTightSet L).filter knPosMin).card, by omega⟩
+  have hsum : ∑ _σ ∈ knTightSet L, (1 : ZMod 2) = 0 := by
+    refine Finset.sum_involution (fun σ _ => σ.image knNegCell) (fun _ _ => by decide)
+      (fun σ hσ _ heq => ?_) (fun σ hσ => ?_) (fun σ _ => knNegImage_invol σ)
+    · have htight := (knMem_tightSet.mp hσ).1
+      have hchain := htight.1.1
+      obtain ⟨l, hl⟩ := Finset.card_pos.mp (knTight_top_card_pos σ L htight)
+      have hneg := knNegLabel_mem_negCell hl
+      rw [← knNegTop σ hchain, heq] at hneg
+      exact hchain.2.1 _ (knChain_top_mem σ hchain) l hl hneg
+    · obtain ⟨htight, hnem⟩ := knMem_tightSet.mp hσ
+      refine knMem_tightSet.mpr ⟨knNegTight σ L hanti htight fun x hx =>
+        Finset.nonempty_iff_ne_empty.mpr fun he => hnem (he ▸ hx), fun hcon => ?_⟩
+      obtain ⟨x, hx, hxe⟩ := Finset.mem_image.mp hcon
+      exact hnem (Finset.map_eq_empty.mp hxe ▸ hx)
+  rwa [Finset.sum_const, nsmul_one, ZMod.natCast_eq_zero_iff_even] at hsum
 
 private theorem knTucker {n : ℕ}
     (L : Finset (Bool × Fin n) → Bool × Fin n) (hanti : knAntipodal L) :
@@ -2064,107 +1350,24 @@ private def knUpperColorFn {n k : ℕ} (hk : 0 < k) (x : KneserVertex n k) :
 
 private theorem knUpperColoring {n k : ℕ} (hk : 0 < k) (h : 2 * k ≤ n) :
     (kneserGraph n k).Colorable (n - 2 * k + 1 + 1) := by
-  classical
   refine ⟨SimpleGraph.Coloring.mk (knUpperColorFn hk) ?_⟩
-  intro v w hadj
-  obtain ⟨hdisj, _⟩ := hadj
-  intro heq
-  have hnev' : v.val.Nonempty := knUpper_nonempty hk v
-  have hnew' : w.val.Nonempty := knUpper_nonempty hk w
-  have e1 : (knUpperColorFn hk v).val =
-      min (v.val.min' hnev').val (n - 2 * k + 1) := rfl
-  have e2 : (knUpperColorFn hk w).val =
-      min (w.val.min' hnew').val (n - 2 * k + 1) := rfl
-  have hval : min (v.val.min' hnev').val (n - 2 * k + 1) =
-      min (w.val.min' hnew').val (n - 2 * k + 1) := by
-    rw [← e1, ← e2]
-    exact congrArg Fin.val heq
-  have hmv : v.val.min' hnev' ∈ v.val := Finset.min'_mem _ _
-  have hmw : w.val.min' hnew' ∈ w.val := Finset.min'_mem _ _
-  have hleV : ∀ a ∈ v.val, v.val.min' hnev' ≤ a :=
-    fun a ha => (v.val.isLeast_min' hnev').2 (Finset.mem_coe.mpr ha)
-  have hleW : ∀ a ∈ w.val, w.val.min' hnew' ≤ a :=
-    fun a ha => (w.val.isLeast_min' hnew').2 (Finset.mem_coe.mpr ha)
-  by_cases hlt : (knUpperColorFn hk v).val < n - 2 * k + 1
-  · rw [e1] at hlt
-    have hcN : (v.val.min' hnev').val < n - 2 * k + 1 := by omega
-    have hav : (v.val.min' hnev').val = (knUpperColorFn hk v).val := by
-      rw [e1]
-      exact (Nat.min_eq_left (le_of_lt hcN)).symm
-    have hcbN : (w.val.min' hnew').val < n - 2 * k + 1 := by omega
-    have hbw : (w.val.min' hnew').val = (knUpperColorFn hk v).val := by
-      have hminw : min (w.val.min' hnew').val (n - 2 * k + 1) =
-          (knUpperColorFn hk v).val := by
-        rw [← hval]
-        exact e1.symm
-      rw [← hminw]
-      exact (Nat.min_eq_left (le_of_lt hcbN)).symm
-    have hcn : (knUpperColorFn hk v).val < n := by omega
-    have hzv : v.val.min' hnev' = ⟨(knUpperColorFn hk v).val, hcn⟩ :=
-      Fin.ext hav
-    have hzw : w.val.min' hnew' = ⟨(knUpperColorFn hk v).val, hcn⟩ :=
-      Fin.ext hbw
-    have hmem1 : (⟨(knUpperColorFn hk v).val, hcn⟩ : Fin n) ∈ v.val := hzv ▸ hmv
-    have hmem2 : (⟨(knUpperColorFn hk v).val, hcn⟩ : Fin n) ∈ w.val := hzw ▸ hmw
-    exact (Finset.disjoint_left.mp hdisj) hmem1 hmem2
-  · have hNle : n - 2 * k + 1 ≤ (knUpperColorFn hk v).val :=
-      le_of_not_gt hlt
-    have hgeV : ∀ a ∈ v.val, n - 2 * k + 1 ≤ a.val := by
-      intro a ha
-      have h1 : v.val.min' hnev' ≤ a := hleV a ha
-      have h2 : (v.val.min' hnev').val ≤ a.val := by exact_mod_cast h1
-      have h3 : n - 2 * k + 1 ≤ (v.val.min' hnev').val := by omega
+  rintro v w ⟨hdisj, _⟩ heq
+  have hval : min (v.val.min' (knUpper_nonempty hk v)).val (n - 2 * k + 1) =
+      min (w.val.min' (knUpper_nonempty hk w)).val (n - 2 * k + 1) := congrArg Fin.val heq
+  have hne := Fin.val_ne_of_ne (Finset.disjoint_iff_ne.mp hdisj
+    _ (v.val.min'_mem (knUpper_nonempty hk v)) _ (w.val.min'_mem (knUpper_nonempty hk w)))
+  have hsub : v.val ∪ w.val ⊆ Finset.Ici (⟨n - 2 * k + 1, by omega⟩ : Fin n) := by
+    intro a ha
+    refine Finset.mem_Ici.mpr (Fin.le_def.mpr (?_ : n - 2 * k + 1 ≤ a.val))
+    rcases Finset.mem_union.mp ha with ha | ha
+    · have hle := Fin.le_def.mp (v.val.min'_le a ha)
       omega
-    have hgeW : ∀ a ∈ w.val, n - 2 * k + 1 ≤ a.val := by
-      intro a ha
-      have h1 : w.val.min' hnew' ≤ a := hleW a ha
-      have h2 : (w.val.min' hnew').val ≤ a.val := by exact_mod_cast h1
-      have h3 : n - 2 * k + 1 ≤ (w.val.min' hnew').val := by omega
+    · have hle := Fin.le_def.mp (w.val.min'_le a ha)
       omega
-    have hsubV : v.val ⊆
-        Finset.univ.filter (fun a : Fin n => n - 2 * k + 1 ≤ a.val) := by
-      intro a ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ a, hgeV a ha⟩
-    have hsubW : w.val ⊆
-        Finset.univ.filter (fun a : Fin n => n - 2 * k + 1 ≤ a.val) := by
-      intro a ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ a, hgeW a ha⟩
-    have hcardU : (v.val ∪ w.val).card = 2 * k := by
-      have hcu := Finset.card_union_of_disjoint hdisj
-      rw [hcu, v.property, w.property]
-      omega
-    have hcardH : (Finset.univ.filter
-        (fun a : Fin n => n - 2 * k + 1 ≤ a.val)).card ≤ 2 * k - 1 := by
-      have hsub : (Finset.univ.filter
-          (fun a : Fin n => n - 2 * k + 1 ≤ a.val)).image Fin.val ⊆
-          Finset.Ico (n - 2 * k + 1) n := by
-        intro m hm
-        obtain ⟨a, ha, ham⟩ := Finset.mem_image.mp hm
-        have hNa := (Finset.mem_filter.mp ha).2
-        rw [Finset.mem_Ico]
-        constructor
-        · rw [← ham]
-          exact hNa
-        · rw [← ham]
-          exact a.2
-      have hleI := Finset.card_le_card hsub
-      have hIco : (Finset.Ico (n - 2 * k + 1) n).card = n - (n - 2 * k + 1) :=
-        Nat.card_Ico _ _
-      have himg : (Finset.univ.filter
-          (fun a : Fin n => n - 2 * k + 1 ≤ a.val)).card =
-          ((Finset.univ.filter
-            (fun a : Fin n => n - 2 * k + 1 ≤ a.val)).image Fin.val).card :=
-        (Finset.card_image_of_injective _ Fin.val_injective).symm
-      omega
-    have hleU : (v.val ∪ w.val).card ≤ (Finset.univ.filter
-        (fun a : Fin n => n - 2 * k + 1 ≤ a.val)).card :=
-      Finset.card_le_card (by
-        intro a ha
-        rw [Finset.mem_union] at ha
-        rcases ha with h | h
-        · exact hsubV h
-        · exact hsubW h)
-    omega
+  have hcard : k + k ≤ n - (n - 2 * k + 1) := by
+    simpa only [Finset.card_union_of_disjoint hdisj, v.property, w.property, Fin.card_Ici]
+      using Finset.card_mono hsub
+  omega
 
 private def knCp {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
     (A : Finset (Fin n)) : ℕ :=
