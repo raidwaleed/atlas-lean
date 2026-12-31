@@ -13,14 +13,26 @@ compatible family of sections of all the $F_m$.
 
 ## Expansion
 
-A good expansion first checks the definition against the source below. It also links a definition of
-Grothendieck toposes and the description of the epimorphisms of sheaves of sets on a site as the
-locally surjective maps.
+Write $d_m:F_{m+1}\to F_m$ for the transitions. Fix $n$, an object $U$ of the site and a section $s\in F_n(U)$. The sieve to test for the projection to $F_n$ consists of the arrows $u:V\to U$ for which there are sections $x_m\in F_m(V)$ satisfying
+
+$$x_n=s|_u,\qquad (d_m)_V(x_{m+1})=x_m\quad(m\ge1).$$
+
+The terms below $n$ are forced by $x_n$. All the terms above $n$ must exist together over the same $V$. A separate cover for each finite stretch of the sequence does not by itself supply such a covering sieve.
+
+The comparison of the definition with the cited source remains pending.
 
 ## Depends on
 
 - [Is Locally Surjective to Concrete Sheafify large](../../../CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/local-injectivity-and-surjectivity-of-presheaf-m/is-locally-surjective-to-concrete-sheafi.md),
   for local surjectivity of a map of presheaves
+- [Grothendieck topos](../../../CategoryTheory/topos-theory/grothendieck-topos.md)
+- [Limit of a diagram: a cone with the universal property](../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
+- [Balanced categories: definition](../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/balanced-categories/statement.md): only the convention for epimorphisms, cancellation on the right in function notation. No balancedness assumption is needed.
+
+## Proof depends on
+
+- [Testing sheaf epimorphisms by closed sieves](../../../CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/testing-sheaf-epimorphisms-by-closed-sieves.md): items 1 and 3 apply both to the transition maps and to each projection.
+- [Sections of the limit of an inverse sequence of sheaves](../../../CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/sections-of-an-inverse-sequence-of-sheaves.md): the lift on each member of the covering is one compatible tuple.
 
 ## Sources
 
