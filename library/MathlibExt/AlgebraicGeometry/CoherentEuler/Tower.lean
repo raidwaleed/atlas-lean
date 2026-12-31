@@ -68,17 +68,11 @@ variable {k F U₀} {D : Finset ι} {N : (ι → Pole) → RatSheaf X} (T : Towe
 
 include T hj
 
-private theorem mem₀ (e : ι → Pole) : F j ∈ (N (Function.update e j .zero)).stab :=
-  T.stab _ (mem_polyRing hj (by rw [Function.update_self]; rfl))
-
-private theorem mem₁ (e : ι → Pole) : (F j)⁻¹ ∈ (N (Function.update e j .infty)).stab :=
-  T.stab _ (mem_polyRing hj (by rw [Function.update_self]; rfl))
-
-private theorem mem₂ (e : ι → Pole) : F j ∈ (N (Function.update e j .both)).stab :=
-  T.stab _ (mem_polyRing hj (by rw [Function.update_self]; exact Or.inl rfl))
-
-private theorem mem₂' (e : ι → Pole) : (F j)⁻¹ ∈ (N (Function.update e j .both)).stab :=
-  T.stab _ (mem_polyRing hj (by rw [Function.update_self]; exact Or.inr rfl))
+/-- For a tower for `D` and an index `j` not in `D`, an element allowed for `F j` by a pole
+condition multiplies into itself every member of the tower with this condition at `j`. -/
+private theorem mem_stab {p : Pole} {s : X.functionField} (hs : s ∈ p.gens (F j)) (e : ι → Pole) :
+    s ∈ (N (Function.update e j p)).stab :=
+  T.stab _ (mem_polyRing hj (by rwa [Function.update_self]))
 
 include hF
 
@@ -88,8 +82,8 @@ private theorem surj_affine (e : ι → Pole) {U : X.Opens} (hU : IsAffineOpen U
         ∃ a ∈ (N (Function.update e j .zero)).sec U,
           ∃ b ∈ (N (Function.update e j .infty)).sec U, s = a + F j ^ c * b := by
   refine FGo.exists_bound (A := polyRing (ev U hη).range F (insert j D) e) hF ?_ ?_
-    (stab_le_mulStab U (T.mem₀ hj e)) (stab_le_mulStab U (T.mem₁ hj e)) ?_ (T.loc _ U hU hη)
-    (T.l₀ e j hj U hU) (T.l₁ e j hj U hU)
+    (stab_le_mulStab U (T.mem_stab hj rfl e)) (stab_le_mulStab U (T.mem_stab hj rfl e)) ?_
+    (T.loc _ U hU hη) (T.l₀ e j hj U hU) (T.l₁ e j hj U hU)
   · exact (polyRing_insert_le j _).trans (polyRing_le_mulStab (T.stab _) hη)
   · exact (polyRing_insert_le j _).trans (polyRing_le_mulStab (T.stab _) hη)
   · exact polyRing_le_closure _
@@ -104,22 +98,15 @@ private theorem surj_st (e : ι → Pole) {U : X.Opens} (hU : IsAffineOpen U)
   refine ⟨c₀, fun c hc x hx s hs ↦ ?_⟩
   obtain ⟨u, hu, h⟩ := (T.qc _).exists_mul_mem hU hx hs
   obtain ⟨a, ha, b, hb, hab⟩ := hc₀ c hc _ h
+  by_cases h₀ : ev U (genericPoint_mem hx) u = 0
+  · exact AddSubgroup.mem_sup_left (mem_st_of_mul hx hu (by rw [h₀, zero_mul]; exact zero_mem _))
   -- invert `u` at `x`
-  have hv : ∃ v : Γ(X, X.basicOpen u), v * ro (X.basicOpen_le u) u = 1 :=
-    (X.toRingedSpace.isUnit_res_basicOpen u).exists_left_inv
-  obtain ⟨v, hv⟩ := hv
-  have h₂ : ev _ (genericPoint_mem hu) v * ev U (genericPoint_mem hx) u = 1 := by
-    have h₃ := congrArg (ev _ (genericPoint_mem hu)) hv
-    rwa [map_mul, map_one, ev_ro] at h₃
-  have h₄ : s = ev _ (genericPoint_mem hu) v * a +
-      F j ^ c * (ev _ (genericPoint_mem hu) v * b) := by
-    calc s = (ev _ (genericPoint_mem hu) v * ev U (genericPoint_mem hx) u) * s := by
-          rw [h₂, one_mul]
-      _ = ev _ (genericPoint_mem hu) v * (a + F j ^ c * b) := by rw [mul_assoc, hab]
-      _ = _ := by ring
-  rw [h₄]
-  exact add_mem (AddSubgroup.mem_sup_left (RatSheaf.smul_mem _ hu v (ha x hx)))
-    (AddSubgroup.mem_sup_right ⟨_, RatSheaf.smul_mem _ hu v (hb x hx), rfl⟩)
+  have hv {M : RatSheaf X} {t : X.functionField} (ht : t ∈ M.st x) :
+      (ev U (genericPoint_mem hx) u)⁻¹ * t ∈ M.st x :=
+    mem_st_of_mul hx hu (by rwa [mul_inv_cancel_left₀ h₀])
+  rw [← inv_mul_cancel_left₀ h₀ s, hab, mul_add, mul_left_comm]
+  exact add_mem (AddSubgroup.mem_sup_left (hv (ha x hx)))
+    (AddSubgroup.mem_sup_right ⟨_, hv (hb x hx), rfl⟩)
 
 -- A nonzero section in the intersection.
 private theorem exists_ne (hU₀ : IsAffineOpen U₀) (e : ι → Pole) : ∃ c₀ : ℕ, ∀ c ≥ c₀, ∃ s, s ≠ 0 ∧
@@ -133,12 +120,10 @@ private theorem exists_ne (hU₀ : IsAffineOpen U₀) (e : ι → Pole) : ∃ c�
   refine ⟨hn, (mem_sec_scale _).2 ?_⟩
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hc
   have h : (F j ^ (n + m + r))⁻¹ * (F j ^ n * s) = (F j)⁻¹ ^ r * ((F j)⁻¹ ^ m * s) := by
-    have h₁ : (F j ^ n)⁻¹ * F j ^ n = 1 := inv_mul_cancel₀ (pow_ne_zero _ hF)
-    rw [pow_add, pow_add, mul_inv, mul_inv, inv_pow, inv_pow]
-    calc _ = ((F j ^ n)⁻¹ * F j ^ n) * ((F j ^ r)⁻¹ * ((F j ^ m)⁻¹ * s)) := by ring
-      _ = _ := by rw [h₁, one_mul]
+    simp only [inv_pow, pow_add]
+    field_simp
   rw [h]
-  exact stab_le_mulStab U₀ (pow_mem (T.mem₁ hj e) r) _ hm
+  exact stab_le_mulStab U₀ (pow_mem (T.mem_stab hj rfl e) r) _ hm
 
 -- The data of the two-chart step.
 private theorem stepData (e : ι → Pole) (c : ℕ) : StepData (polyRing k F (insert j D) e) (F j)
@@ -148,16 +133,16 @@ private theorem stepData (e : ι → Pole) (c : ℕ) : StepData (polyRing k F (i
   h₀ := T.le₀ e j hj
   h₁ x s hs := by
     rw [mem_scale] at hs
-    have h := (pow_mem (T.mem₂ hj e) c) x _ (T.le₁ e j hj x hs)
+    have h := (pow_mem (T.mem_stab hj (Or.inl rfl) e) c) x _ (T.le₁ e j hj x hs)
     rwa [mul_inv_cancel_left₀ (pow_ne_zero c hF)] at h
   hP₀ := (polyRing_insert_le j _).trans (T.stab _)
   hP₁ := ((polyRing_insert_le j _).trans (T.stab _)).trans (stab_scale _)
   hP₂ := (polyRing_insert_le j _).trans (T.stab _)
   hg := hF
-  hg₀ := T.mem₀ hj e
-  hg₁ := stab_scale _ (T.mem₁ hj e)
-  hg₂ := T.mem₂ hj e
-  hg₂' := T.mem₂' hj e
+  hg₀ := T.mem_stab hj rfl e
+  hg₁ := stab_scale _ (T.mem_stab hj rfl e)
+  hg₂ := T.mem_stab hj (Or.inl rfl) e
+  hg₂' := T.mem_stab hj (Or.inr rfl) e
   q₀ := T.qc _
   q₁ := (T.qc _).scale _ _
   q₂ := T.qc _
@@ -166,7 +151,7 @@ private theorem stepData (e : ι → Pole) (c : ℕ) : StepData (polyRing k F (i
     obtain ⟨n, hn⟩ := T.l₁ e j hj U hU s hs
     refine ⟨n, (mem_sec_scale _).2 ?_⟩
     rw [← inv_pow]
-    exact stab_le_mulStab U (pow_mem (T.mem₁ hj e) c) _ hn
+    exact stab_le_mulStab U (pow_mem (T.mem_stab hj rfl e) c) _ hn
 
 omit T hj hF in
 -- The family obtained by eliminating `F j`.
@@ -197,97 +182,54 @@ private theorem elim_fg [Finite ι] [IsNoetherianRing k] (hX : AffInf X) [Compac
     ((T.stab _).trans (stab_scale _)) (polyRing_le_closure _) (polyRing_le_closure _)
     (T.fg _) (fun n ↦ (T.fg _ n).scale _) n
 
-omit T hj hF [DecidableEq ι] in
-private theorem isNoetherianRing_local [Finite ι] [IsLocallyNoetherian X] {D : Finset ι}
-    {e : ι → Pole} {V : X.Opens} (hV : IsAffineOpen V) (hη : genericPoint X ∈ V) :
-    IsNoetherianRing (polyRing (ev V hη).range F D e) := by
-  have : IsNoetherianRing Γ(X, V) := isNoetherianRing_of_isAffineOpen hV
-  have : IsNoetherianRing (ev V hη).range := isNoetherianRing_range _
-  exact isNoetherianRing_polyRing
-
-omit hj in
-private theorem scale_loc (c : ℕ) (e : ι → Pole) {V : X.Opens} (hV : IsAffineOpen V)
-    (hη : genericPoint X ∈ V) : FGo (polyRing (ev V hη).range F D e)
-      (((N e).scale (F j ^ c) (pow_ne_zero c hF)).sec V) := by
-  rw [sec_scale]
-  exact (T.loc _ V hV hη).scale _
-
 private theorem elim_loc [Finite ι] [IsLocallyNoetherian X] (c : ℕ) (e : ι → Pole) {V : X.Opens}
     (hV : IsAffineOpen V) (hη : genericPoint X ∈ V) :
     FGo (polyRing (ev V hη).range F (insert j D) e) ((elim N F j hF c e).sec V) := by
-  have := isNoetherianRing_local (F := F) (D := insert j D) (e := e) hV hη
+  have : IsNoetherianRing Γ(X, V) := isNoetherianRing_of_isAffineOpen hV
+  have : IsNoetherianRing (ev V hη).range := isNoetherianRing_range _
+  have : IsNoetherianRing (polyRing (ev V hη).range F (insert j D) e) := isNoetherianRing_polyRing
   have S := T.stepData hj hF e c
-  have k₀ := T.loc (Function.update e j .zero) V hV hη
-  have k₁ := T.scale_loc hF c (Function.update e j .infty) hV hη
-  have m₀ := polyRing_le_mulStab S.hP₀ hη
-  have m₁ := polyRing_le_mulStab S.hP₁ hη
-  have m₂ := polyRing_le_mulStab S.hP₂ hη
-  have q₀ := polyRing_le_closure (k := (ev V hη).range) (F := F) (D := D) (e := e) (j := j) .zero
-  have q₁ := polyRing_le_closure (k := (ev V hη).range) (F := F) (D := D) (e := e) (j := j) .infty
-  have r₀ := stab_le_mulStab V S.hg₀
-  have r₁ := stab_le_mulStab V S.hg₁
-  have r₂ := stab_le_mulStab V S.hg₂
-  have r₂' := stab_le_mulStab V S.hg₂'
-  have l₀ := S.l₀ V hV
-  have l₁ := S.l₁ V hV
-  have t₀ : (N (Function.update e j .zero)).sec V ≤ (N (Function.update e j .both)).sec V :=
-    fun s hs x hx ↦ S.h₀ x (hs x hx)
-  have t₁ : ((N (Function.update e j .infty)).scale (F j ^ c) (pow_ne_zero c hF)).sec V ≤
-      (N (Function.update e j .both)).sec V := fun s hs x hx ↦ S.h₁ x (hs x hx)
   rw [elim, sec_inf']
-  clear S
-  generalize (N (Function.update e j .zero)).sec V = M₀ at *
-  generalize ((N (Function.update e j .infty)).scale (F j ^ c) (pow_ne_zero c hF)).sec V = M₁ at *
-  generalize (N (Function.update e j .both)).sec V = M₂ at *
-  exact FGo.inf hF t₀ t₁ m₀ m₁ m₂ r₀ r₁ r₂ r₂' q₀ q₁ k₀ k₁ l₀ l₁
+  refine FGo.inf hF (fun s hs x hx ↦ S.h₀ x (hs x hx)) (fun s hs x hx ↦ S.h₁ x (hs x hx))
+    (polyRing_le_mulStab S.hP₀ hη) (polyRing_le_mulStab S.hP₁ hη) (polyRing_le_mulStab S.hP₂ hη)
+    (stab_le_mulStab V S.hg₀) (stab_le_mulStab V S.hg₁) (stab_le_mulStab V S.hg₂)
+    (stab_le_mulStab V S.hg₂') (polyRing_le_closure .zero) (polyRing_le_closure .infty)
+    (T.loc _ V hV hη) ?_ (S.l₀ V hV) (S.l₁ V hV)
+  rw [sec_scale]
+  exact (T.loc _ V hV hη).scale _
 
-omit hj in
-private theorem elim_le₀ (c : ℕ) (e : ι → Pole) (i : ι) (hi : i ∉ insert j D) :
-    elim N F j hF c (Function.update e i .zero) ≤ elim N F j hF c (Function.update e i .both) := by
-  rw [Finset.mem_insert, not_or] at hi
-  rw [elim_update hF c e hi.1, elim_update hF c e hi.1]
-  exact inf'_mono (T.le₀ _ i hi.2) (scale_mono _ (T.le₀ _ i hi.2))
+omit T hj in
+/-- Let `i ≠ j`, let `F j` be nonzero, and suppose that, for all conditions `e`, the member of the
+family at `e` with `p` at `i` is contained in the member at `e` with `.both` at `i`. Then the same
+holds, at each `e`, for the family obtained by eliminating `F j`. -/
+private theorem elim_le (c : ℕ) (e : ι → Pole) {i : ι} (hi : i ≠ j) {p : Pole}
+    (h : ∀ e, N (Function.update e i p) ≤ N (Function.update e i .both)) :
+    elim N F j hF c (Function.update e i p) ≤ elim N F j hF c (Function.update e i .both) := by
+  rw [elim_update hF c e hi, elim_update hF c e hi]
+  exact inf'_mono (h _) (scale_mono _ (h _))
 
-omit hj in
-private theorem elim_le₁ (c : ℕ) (e : ι → Pole) (i : ι) (hi : i ∉ insert j D) :
-    elim N F j hF c (Function.update e i .infty) ≤ elim N F j hF c (Function.update e i .both) := by
-  rw [Finset.mem_insert, not_or] at hi
-  rw [elim_update hF c e hi.1, elim_update hF c e hi.1]
-  exact inf'_mono (T.le₁ _ i hi.2) (scale_mono _ (T.le₁ _ i hi.2))
-
-omit hj in
-private theorem elim_l₀ (c : ℕ) (e : ι → Pole) (i : ι) (hi : i ∉ insert j D) (V : X.Opens)
-    (hV : IsAffineOpen V) (s : X.functionField)
-    (hs : s ∈ (elim N F j hF c (Function.update e i .both)).sec V) :
-    ∃ n : ℕ, F i ^ n * s ∈ (elim N F j hF c (Function.update e i .zero)).sec V := by
-  rw [Finset.mem_insert, not_or] at hi
-  rw [elim_update hF c e hi.1, sec_inf'] at hs
-  obtain ⟨n, hn⟩ := T.l₀ _ i hi.2 V hV s hs.1
-  obtain ⟨m, hm⟩ := T.l₀ _ i hi.2 V hV _ ((mem_sec_scale _).1 hs.2)
+omit T hj in
+/-- Let `i ≠ j`, let `F j` be nonzero, and suppose that, for all conditions `e`, `x` multiplies the
+member of the family at `e` with `p` at `i` into itself, and each section over `V` of the member at
+`e` with `.both` at `i` is moved by some power of `x` into the sections over `V` of the member at
+`e` with `p` at `i`. Then, at each `e`, the family obtained by eliminating `F j` has the second
+property. -/
+private theorem elim_exists_pow (c : ℕ) (e : ι → Pole) {i : ι} (hi : i ≠ j) {p : Pole}
+    {x : X.functionField} (hx : ∀ e, x ∈ (N (Function.update e i p)).stab) {V : X.Opens}
+    (h : ∀ e, ∀ s ∈ (N (Function.update e i .both)).sec V,
+      ∃ n : ℕ, x ^ n * s ∈ (N (Function.update e i p)).sec V)
+    (s : X.functionField) (hs : s ∈ (elim N F j hF c (Function.update e i .both)).sec V) :
+    ∃ n : ℕ, x ^ n * s ∈ (elim N F j hF c (Function.update e i p)).sec V := by
+  rw [elim_update hF c e hi, sec_inf'] at hs
+  obtain ⟨n, hn⟩ := h _ s hs.1
+  obtain ⟨m, hm⟩ := h _ _ ((mem_sec_scale _).1 hs.2)
   refine ⟨n + m, ?_⟩
-  rw [elim_update hF c e hi.1, sec_inf']
+  rw [elim_update hF c e hi, sec_inf']
   refine ⟨?_, (mem_sec_scale _).2 ?_⟩
   · rw [add_comm, pow_add, mul_assoc]
-    exact stab_le_mulStab V (pow_mem (T.mem₀ hi.2 _) m) _ hn
+    exact stab_le_mulStab V (pow_mem (hx _) m) _ hn
   · rw [mul_left_comm, pow_add, mul_assoc]
-    exact stab_le_mulStab V (pow_mem (T.mem₀ hi.2 _) n) _ hm
-
-omit hj in
-private theorem elim_l₁ (c : ℕ) (e : ι → Pole) (i : ι) (hi : i ∉ insert j D) (V : X.Opens)
-    (hV : IsAffineOpen V) (s : X.functionField)
-    (hs : s ∈ (elim N F j hF c (Function.update e i .both)).sec V) :
-    ∃ n : ℕ, (F i)⁻¹ ^ n * s ∈ (elim N F j hF c (Function.update e i .infty)).sec V := by
-  rw [Finset.mem_insert, not_or] at hi
-  rw [elim_update hF c e hi.1, sec_inf'] at hs
-  obtain ⟨n, hn⟩ := T.l₁ _ i hi.2 V hV s hs.1
-  obtain ⟨m, hm⟩ := T.l₁ _ i hi.2 V hV _ ((mem_sec_scale _).1 hs.2)
-  refine ⟨n + m, ?_⟩
-  rw [elim_update hF c e hi.1, sec_inf']
-  refine ⟨?_, (mem_sec_scale _).2 ?_⟩
-  · rw [add_comm, pow_add, mul_assoc]
-    exact stab_le_mulStab V (pow_mem (T.mem₁ hi.2 _) m) _ hn
-  · rw [mul_left_comm, pow_add, mul_assoc]
-    exact stab_le_mulStab V (pow_mem (T.mem₁ hi.2 _) n) _ hm
+    exact stab_le_mulStab V (pow_mem (hx _) n) _ hm
 
 -- Elimination of a function from the tower.
 theorem step [Finite ι] [IsNoetherianRing k] [IsLocallyNoetherian X] (hX : AffInf X)
@@ -304,15 +246,19 @@ theorem step [Finite ι] [IsNoetherianRing k] [IsLocallyNoetherian X] (hX : AffI
         ((N (Function.update e j .infty)).scale (F j ^ c) (pow_ne_zero c hF)).st x := by
     obtain ⟨i, hi⟩ := hcov x
     exact hb e i c ((hc₂ (e, i)).trans (le_max_right _ _)) x hi
+  have hD {i : ι} (hi : i ∉ insert j D) : i ≠ j ∧ i ∉ D := by
+    rwa [Finset.mem_insert, not_or] at hi
   exact ⟨elim N F j hF c,
     { stab := T.elim_stab hj hF c
       qc := fun e ↦ (T.qc _).inf' ((T.qc _).scale _ _)
       fg := fun e ↦ T.elim_fg hj hF hX c e (hb' e)
       loc := fun e V hV hη' ↦ T.elim_loc hj hF c e hV hη'
-      le₀ := T.elim_le₀ hF c
-      le₁ := T.elim_le₁ hF c
-      l₀ := T.elim_l₀ hF c
-      l₁ := T.elim_l₁ hF c
+      le₀ := fun e i hi ↦ elim_le hF c e (hD hi).1 fun e ↦ T.le₀ e i (hD hi).2
+      le₁ := fun e i hi ↦ elim_le hF c e (hD hi).1 fun e ↦ T.le₁ e i (hD hi).2
+      l₀ := fun e i hi V hV ↦ elim_exists_pow hF c e (hD hi).1 (T.mem_stab (hD hi).2 rfl)
+        fun e ↦ T.l₀ e i (hD hi).2 V hV
+      l₁ := fun e i hi V hV ↦ elim_exists_pow hF c e (hD hi).1 (T.mem_stab (hD hi).2 rfl)
+        fun e ↦ T.l₁ e i (hD hi).2 V hV
       ne := fun e ↦ ha e c ((hc₁ e).trans (le_max_left _ _)) }⟩
 
 end Tower
