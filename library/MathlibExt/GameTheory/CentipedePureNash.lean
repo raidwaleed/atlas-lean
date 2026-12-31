@@ -61,10 +61,6 @@ private lemma outcome_leaf (v : ι → ℝ) (s : (PerfectInfoGame.leaf v).Profil
     s.outcome = v := by
   cases s; rfl
 
-private lemma outcome_node {i : ι} {m : ℕ} {child : Fin (m + 1) → PerfectInfoGame ι}
-    (τ : Profile (.node i child)) : τ.outcome = (subtree τ (rootAction τ)).outcome := by
-  cases τ; rfl
-
 private lemma dev_refl (j : ι) {t : PerfectInfoGame ι} (τ : Profile t) :
     Profile.Deviation j τ τ := by
   induction τ with

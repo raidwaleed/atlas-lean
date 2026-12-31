@@ -321,12 +321,6 @@ private theorem Indep3.add_neg {E : Type*} [Field E] {k : Subfield E} {χ χ' : 
     (by linear_combination eq)
   exact ⟨h0, h2, by linear_combination h2 - h1⟩
 
-private theorem lift_neg (hR : ProjRel k k' R) {χ χ' : F} (h : Indep3 k 1 χ χ') :
-    hR.lift (-χ) = -hR.lift χ := by
-  have e := hR.lift_add h.add_neg
-  rw [show χ + χ' + -χ = χ' by ring, hR.lift_add h] at e
-  linear_combination -e
-
 -- Exchange. If `1, χ, χ'` are independent and `a ∈ k`, then `g (a + χ) - g χ = g (a + χ') - g χ'`.
 private theorem lift_add_const_exchange (hR : ProjRel k k' R) {χ χ' : F} (h : Indep3 k 1 χ χ')
     {a : F} (ha : a ∈ k) :

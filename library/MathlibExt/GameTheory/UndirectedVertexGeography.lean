@@ -108,12 +108,6 @@ private theorem exists_nu (U : Finset V) : ∃ M, MatchIn G U M ∧ M.edgeSet.nc
     ⟨⊥, ⟨fun v hv => by simp at hv, by simp⟩, by simp⟩
   exact Nat.sSup_mem ⟨0, h0⟩ (bdd G U)
 
--- `nu` is monotone.
-private theorem nu_mono {U U' : Finset V} (h : U ⊆ U') : nu G U ≤ nu G U' := by
-  obtain ⟨M, hM, hc⟩ := exists_nu G U
-  rw [← hc]
-  exact le_nu G ⟨hM.1, hM.2.trans (by exact_mod_cast h)⟩
-
 -- A matching in a set of one vertex has no edge.
 private theorem nu_singleton (u : V) : nu G {u} = 0 := by
   obtain ⟨M, hM, hc⟩ := exists_nu G {u}

@@ -179,11 +179,6 @@ private theorem first_order {a : ℝ} {g : ℝ → ℝ} (hg : Tendsto g (𝓝 0)
     rw [abs_lt, abs_of_pos ha'] at h2
     nlinarith
 
-private theorem degree_smul (A : Fin n → Fin n → ℝ) (s : ℝ) (Δ : Fin n → ℝ) (i : Fin n) :
-    degree A (s • Δ) i = s * degree A Δ i := by
-  simp only [degree_eq_sum, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
-
 private theorem codegree_smul (A : Fin n → Fin n → ℝ) (s : ℝ) (Δ : Fin n → ℝ) (i j : Fin n) :
     codegree A (s • Δ) i j = s * codegree A Δ i j := by
   simp only [codegree, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
