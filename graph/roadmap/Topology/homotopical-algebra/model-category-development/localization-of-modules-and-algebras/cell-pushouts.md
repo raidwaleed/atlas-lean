@@ -16,8 +16,25 @@ $R$-algebras.
 
 ## Proof depends on
 
+- [Testing an algebra pushout on a free simplicial resolution](testing-an-algebra-pushout-on-a-free-simplicial-resolution.md): a reduction to tensor factors and realization for both kinds of algebras.
 - [Diagram model structures and realization](../diagram-models-realization.md)
 - [Relative tensor, Hom and change of scalars](../relative-modules-scalars.md)
+
+## Expansion
+
+Resolve $C$ under $A$ by iterating the free-under-$A$ and underlying
+module adjunction. In each degree the pushout changes only the
+coefficient algebra in the free extension. Apply the resolution test
+with the class of module maps detected as weak equivalences by
+$E\wedge_R -$.
+
+Verify the point-set hypotheses for the cell objects: cofibrancy of
+the spans and realized source as required in the test, the augmentation
+equivalence, preservation under wedges and the specified smash factors,
+and compatibility and homotopy invariance of realization after smashing
+with $E$. In the commutative case the factor to check is the free
+commutative algebra on a fixed module, not the result of applying a
+symmetric power to the original equivalence.
 
 ## Sources
 

@@ -42,6 +42,9 @@ a separate question.
 - [Testing E-locality by acyclic cell inclusions](testing-e-locality-by-acyclic-cell-inclusions.md)
 - [Free associative algebras preserve equivalences detected by a cell module](free-associative.md)
 - [Pushing out an acyclic algebra subcomplex inclusion](cell-pushouts.md)
+- [Adjoining free generators by alternating tensor words](adjoining-free-generators-by-alternating-tensor-words.md)
+- [Gluing weak equivalences of spans with one cofibration](gluing-weak-equivalences-of-spans-with-one-cofibration.md)
+- [Testing an algebra pushout on a free simplicial resolution](testing-an-algebra-pushout-on-a-free-simplicial-resolution.md)
 - [Localization of a cell associative algebra](cell-algebras.md)
 
 ## Changing the coefficient algebra
