@@ -43,11 +43,8 @@ open scoped TensorProduct
 private abbrev A := LaurentPolynomial ℂ
 
 private lemma laurent_ext {p : A} (h : ∀ φ : A →ₐ[ℂ] ℂ, φ p = 0) : p = 0 := by
-  have : Infinite ℂˣ := Infinite.of_injective
-    (fun n : ℕ ↦ Units.mk0 (n + 1 : ℂ) (by exact_mod_cast Nat.succ_ne_zero n)) (by
-      intro m n e
-      have hmn : (m : ℂ) + 1 = n + 1 := congrArg Units.val e
-      exact_mod_cast add_right_cancel hmn)
+  have : Infinite ℂˣ := unitsEquivNeZero.symm.infinite_iff.mp
+    (Set.infinite_coe_iff.mpr (Set.finite_singleton (0 : ℂ)).infinite_compl)
   apply LaurentPolynomial.eq_zero_of_infinite_smeval_eq_zero (S := ℂ)
   refine Set.infinite_univ.mono fun z _ ↦ ?_
   change p.smeval z = 0
@@ -85,19 +82,14 @@ private lemma test_ideal {B : Type} [CommRing B] {ι' : Type} (ev : ι' → B �
   apply Scheme.IdealSheafData.ext_of_isAffine
   rw [Scheme.IdealSheafData.ideal_bot]
   refine eq_bot_iff.mpr fun z hz ↦ ?_
-  obtain ⟨x, rfl⟩ := (ConcreteCategory.bijective_of_isIso
-    (Scheme.ΓSpecIso (.of B)).inv).2 z
-  suffices x = 0 by simp [this]
-  apply he
-  intro i
-  let f := CommRingCat.ofHom (ev i)
-  have hx := (Spec.map f).ideal_ker_le ⟨⊤, isAffineOpen_top _⟩ (hJ i _ hz)
-  change (Spec.map f).appTop ((Scheme.ΓSpecIso (.of B)).inv x) = 0 at hx
-  apply (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of R)).inv).1
+  apply (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of B)).hom).1
   rw [map_zero]
-  change (f ≫ (Scheme.ΓSpecIso (.of R)).inv) x = 0
-  rw [Scheme.ΓSpecIso_inv_naturality]
-  exact hx
+  refine he _ fun i ↦ ?_
+  let f := CommRingCat.ofHom (ev i)
+  have hx : (Spec.map f).appTop z = 0 :=
+    (Spec.map f).ideal_ker_le ⟨⊤, isAffineOpen_top _⟩ (hJ i _ hz)
+  change ((Scheme.ΓSpecIso (.of B)).hom ≫ f) z = 0
+  rw [← Scheme.ΓSpecIso_naturality, CommRingCat.comp_apply, hx, map_zero]
 
 private abbrev affine (B : Type) [CommRing B] [Algebra ℂ B] : Over base :=
   (Spec (.of B)).asOver (Spec (.of ℂ))
@@ -121,15 +113,10 @@ private def productMap {Y : Over base} (y : affine R ⟶ Y) : affine (A ⊗[ℂ]
 
 private lemma specialize_productMap {Y : Over base} (y : affine R ⟶ Y) (s : A →ₐ[ℂ] R) :
     specMap (specialize s) ≫ productMap y = lift (specMap s) y := by
-  have hr : specMap (specialize s) ≫ specMap Algebra.TensorProduct.includeRight = 𝟙 _ := by
-    rw [specMap_comp]
-    have he : (specialize s).comp Algebra.TensorProduct.includeRight = AlgHom.id ℂ R :=
-      Algebra.TensorProduct.lift_comp_includeRight s (AlgHom.id ℂ R) (fun _ _ ↦ Commute.all _ _)
-    rw [he]
-    ext1
-    exact Spec.map_id (.of R)
-  rw [productMap, comp_lift, specMap_comp, ← Category.assoc, hr, Category.id_comp]
-  rw [specialize, Algebra.TensorProduct.lift_comp_includeLeft]
+  have hid : specMap (AlgHom.id ℂ R) = 𝟙 _ := Over.OverMorphism.ext (Spec.map_id (.of R))
+  rw [productMap, comp_lift, ← Category.assoc, specMap_comp, specMap_comp, specialize,
+    Algebra.TensorProduct.lift_comp_includeLeft, Algebra.TensorProduct.lift_comp_includeRight',
+    hid, Category.id_comp]
 
 private def unitToAffine : Pt ⟶ affine ℂ :=
   Over.homMk (𝟙 base) ((Category.id_comp (Spec.map (𝟙 (.of ℂ)))).trans (Spec.map_id (.of ℂ)))
@@ -143,7 +130,7 @@ private lemma constant_slice {Y : Over base} (y : affine R ⟶ Y) (φ : A →ₐ
     ∃ g : Pt ⟶ Gm, lift (specMap ((Algebra.ofId ℂ R).comp φ)) y = y ≫ slice Y g := by
   refine ⟨unitToAffine ≫ specMap φ, ?_⟩
   rw [← specMap_comp, specMap_ofId, slice, comp_lift, Category.comp_id, Category.assoc,
-    ← Category.assoc y, toUnit_unique (y ≫ toUnit Y) (toUnit (affine R))]
+    comp_toUnit_assoc]
 
 private lemma test_affine_slice {Y : Over base} (J : (Gm ⊗ Y).left.IdealSheafData)
     (h : ∀ g : Pt ⟶ Gm, J ≤ (slice Y g).left.ker) (y : affine R ⟶ Y) (q : A →ₐ[ℂ] R) :
@@ -169,11 +156,9 @@ private lemma test_spec {Y : Over base} (J : (Gm ⊗ Y).left.IdealSheafData)
   let : Algebra ℂ R := (Spec.preimage (z ≫ (Gm ⊗ Y).hom)).hom.toAlgebra
   let t : affine R ⟶ Gm ⊗ Y := Over.homMk z (Spec.map_preimage _).symm
   let q : A →ₐ[ℂ] R := Spec.homEquivAlgHom ⟨(t ≫ fst _ _).left, Over.w _⟩
-  have he : specMap q = t ≫ fst _ _ := by
-    ext1
-    exact Spec.map_preimage _
+  have he : specMap q = t ≫ fst _ _ := Over.OverMorphism.ext (Spec.map_preimage _)
   have ht := test_affine_slice J h (t ≫ snd _ _) q
-  rw [he, ← comp_lift, lift_fst_snd, Category.comp_id] at ht
+  rw [he, lift_comp_fst_snd] at ht
   exact ht
 
 private lemma test_slices {Y : Over base} (J : (Gm ⊗ Y).left.IdealSheafData)
@@ -206,8 +191,7 @@ private lemma translates {G : Over base} [GrpObj G] [LocallyOfFiniteType G.hom]
     (g : Pt ⟶ G) : ∃ t : Pt ⟶ G, t.left pt ∈ U ∧ (g * t).left pt ∈ U := by
   let m := (toUnit G ≫ g) * 𝟙 G
   have hm (t : Pt ⟶ G) : t ≫ m = g * t := by
-    rw [MonObj.comp_mul, ← Category.assoc, toUnit_unique (t ≫ toUnit G) (𝟙 Pt),
-      Category.id_comp, Category.comp_id]
+    rw [MonObj.comp_mul, comp_toUnit_assoc, toUnit_unit, Category.id_comp, Category.comp_id]
   have hn : (m.left ⁻¹' (U : Set G.left)).Nonempty := by
     refine ⟨(g⁻¹).left pt, ?_⟩
     change m.left ((g⁻¹).left pt) ∈ U
@@ -219,27 +203,6 @@ private lemma translates {G : Over base} [GrpObj G] [LocallyOfFiniteType G.hom]
     (nonempty_preirreducible_inter U.isOpen ho ⟨_, h⟩ hn) (U.isOpen.inter ho).isLocallyClosed
   obtain ⟨t, rfl⟩ := rational_of_closed (Z := G) z hc
   exact ⟨t, hz, by rw [← hm]; exact hmz⟩
-
--- For an immersion, the ideal of the scheme-theoretic image and the open condition
--- of landing in its coborder together characterize factorization.
-private lemma factors {S Z W : Scheme.{0}} (e : W ⟶ Z) [IsImmersion e] [QuasiCompact e]
-    (f : S ⟶ Z) (h : e.ker ≤ f.ker) (ho : ∀ s, f s ∈ e.coborderRange) :
-    ∃ l, l ≫ e = f := by
-  have hc : e.imageι.ker ≤ f.ker := by
-    rw [Scheme.Hom.imageι, Scheme.IdealSheafData.ker_subschemeι]
-    exact h
-  have hu : Set.range f ⊆ Set.range e.coborderRange.ι := by
-    rw [Scheme.Opens.range_ι]
-    rintro _ ⟨s, rfl⟩
-    exact ho s
-  let p := IsImmersion.isPullback_toImage_liftCoborder e
-  let c := IsClosedImmersion.lift e.imageι f hc
-  let u := IsOpenImmersion.lift e.coborderRange.ι f hu
-  have w : c ≫ e.imageι = u ≫ e.coborderRange.ι := by simp [c, u]
-  refine ⟨p.lift c u w, ?_⟩
-  calc
-    _ = p.lift c u w ≫ e.toImage ≫ e.imageι := by rw [Scheme.Hom.toImage_imageι]
-    _ = f := by rw [← Category.assoc, p.lift_fst, IsClosedImmersion.lift_fac]
 
 section Stabilizer
 
@@ -257,16 +220,30 @@ private lemma mem_stabilizer (g : Pt ⟶ G) (x : Pt ⟶ X) (h : g • x = x) :
 
 variable [QuasiSeparatedSpace X.left]
 
+/-- For a complex group scheme acting on a quasi-separated complex scheme, the action and
+projection agree after any complex scheme map into the product that kills the ideal of the
+stabilizer's scheme-theoretic image and lands in the coborder of the stabilizer's range. -/
+private lemma stabilizer_condition {S : Over base} (f : S ⟶ G ⊗ X)
+    (h : (stabilizerMap G X).ker ≤ f.left.ker)
+    (ho : ∀ s, f.left s ∈ (stabilizerMap G X).coborderRange) :
+    f ≫ γ[G,X] = f ≫ snd G X := by
+  let e := stabilizerMap G X
+  let c := IsClosedImmersion.lift e.imageι f.left (e.ker.ker_subschemeι.le.trans h)
+  let u := IsOpenImmersion.lift e.coborderRange.ι f.left
+    (by rw [Scheme.Opens.range_ι, Set.range_subset_iff]; exact ho)
+  obtain ⟨l, hl, _⟩ := (IsImmersion.isPullback_toImage_liftCoborder e).exists_lift c u
+    (by simp [c, u])
+  have hf : l ≫ e = f.left := by
+    rw [← e.toImage_imageι, ← Category.assoc, hl, IsClosedImmersion.lift_fac]
+  ext1
+  rw [Over.comp_left, Over.comp_left, ← hf, Category.assoc, equalizer.condition, Category.assoc]
+
 private lemma smul_eq_of_mem (g : Pt ⟶ G) (x : Pt ⟶ X)
     (h : (stabilizerMap G X).ker ≤ (lift g x).left.ker)
     (ho : (lift g x).left pt ∈ (stabilizerMap G X).coborderRange) : g • x = x := by
   have : Subsingleton Pt.left := inferInstanceAs (Subsingleton (PrimeSpectrum ℂ))
-  obtain ⟨l, hl⟩ := factors (stabilizerMap G X) (lift g x).left h
-    (fun s ↦ by rw [Subsingleton.elim s pt]; exact ho)
-  rw [Hom.smul_def]
-  ext1
-  conv_rhs => rw [← lift_snd g x]
-  rw [Over.comp_left, Over.comp_left, ← hl, Category.assoc, equalizer.condition, Category.assoc]
+  rw [Hom.smul_def, stabilizer_condition _ h, lift_snd]
+  exact fun s ↦ by rw [Subsingleton.elim s pt]; exact ho
 
 private lemma stabilizer_full [LocallyOfFiniteType G.hom] [IrreducibleSpace G.left]
     (x : Pt ⟶ X) (h : ∀ g : Pt ⟶ G, (stabilizerMap G X).ker ≤ (lift g x).left.ker)
@@ -276,8 +253,7 @@ private lemma stabilizer_full [LocallyOfFiniteType G.hom] [IrreducibleSpace G.le
   have hu (t : Pt ⟶ G) : t.left pt ∈ U ↔
       (lift t x).left pt ∈ (stabilizerMap G X).coborderRange := by
     have ha : t ≫ a = lift t x := by
-      rw [comp_lift, Category.comp_id, ← Category.assoc, toUnit_unique (t ≫ toUnit G) (𝟙 Pt),
-        Category.id_comp]
+      rw [comp_lift, Category.comp_id, comp_toUnit_assoc, toUnit_unit, Category.id_comp]
     change a.left (t.left pt) ∈ (stabilizerMap G X).coborderRange ↔ _
     rw [← Scheme.Hom.comp_apply, ← Over.comp_left, ha]
   obtain ⟨t, ht, hgt⟩ := translates U ((hu 1).mpr (mem_stabilizer 1 x (one_smul _ _))) g
@@ -295,18 +271,10 @@ private lemma fixed_of_ker [LocallyOfFiniteType G.hom] [IrreducibleSpace G.left]
     have hx (g : Pt ⟶ G) : (stabilizerMap G X).ker ≤ (lift g (y ≫ j)).left.ker := by
       rw [← lift_whiskerLeft, Over.comp_left]
       exact h.trans (Scheme.Hom.le_ker_comp _ _)
-    have ht : t ≫ (G ◁ j) = lift (t ≫ fst _ _) (y ≫ j) := by
-      rw [← lift_whiskerLeft]
-      dsimp only [y]
-      rw [← comp_lift, lift_fst_snd, Category.comp_id]
     change (G ◁ j).left (t.left pt) ∈ (stabilizerMap G X).coborderRange
-    rw [← Scheme.Hom.comp_apply, ← Over.comp_left, ht]
+    rw [← Scheme.Hom.comp_apply, ← Over.comp_left, ← lift_comp_fst_snd t, lift_whiskerLeft]
     exact mem_stabilizer _ _ (stabilizer_full (y ≫ j) hx _)
-  obtain ⟨l, hl⟩ := factors (stabilizerMap G X) (G ◁ j).left h ho
-  unfold FixedPoint
-  rw [← whiskerLeft_snd]
-  ext1
-  rw [Over.comp_left, Over.comp_left, ← hl, Category.assoc, equalizer.condition, Category.assoc]
+  exact (stabilizer_condition _ h ho).trans (whiskerLeft_snd _ _)
 
 end Stabilizer
 
@@ -322,7 +290,7 @@ private lemma fixedIdeal_le_iff (j : Y ⟶ X) : fixedIdeal X ≤ j.left.ker ↔
   let J := (stabilizerMap Gm X).ker
   have he (g : Pt ⟶ Gm) : j ≫ slice X g = slice Y g ≫ (Gm ◁ j) := by
     rw [slice, slice, comp_lift, lift_whiskerLeft, Category.comp_id, Category.id_comp,
-      ← Category.assoc, toUnit_unique (j ≫ toUnit X) (toUnit Y)]
+      comp_toUnit_assoc]
   have hs (g : Pt ⟶ Gm) : J.comap (slice X g).left ≤ j.left.ker ↔
       J.comap (Gm ◁ j).left ≤ (slice Y g).left.ker := by
     rw [← Scheme.IdealSheafData.le_map_iff_comap_le, ← Scheme.IdealSheafData.le_map_iff_comap_le,
@@ -345,9 +313,7 @@ private lemma fixedIdeal_le (j : Y ⟶ X) (h : FixedPoint Gm X j) : fixedIdeal X
 private lemma fixed_of_fixedIdeal_le [QuasiSeparatedSpace X.left] [LocallyOfFiniteType Y.hom]
     (j : Y ⟶ X) (h : fixedIdeal X ≤ j.left.ker) : FixedPoint Gm X j := by
   have : IrreducibleSpace Gm.left := inferInstanceAs (IrreducibleSpace (Spec (.of A)))
-  have : LocallyOfFiniteType Gm.hom := by
-    change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap ℂ A)))
-    exact HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr inferInstance)
+  have : LocallyOfFiniteType Gm.hom := inferInstanceAs (LocallyOfFiniteType (Spec (.of A) ↘ base))
   exact fixed_of_ker j ((fixedIdeal_le_iff j).mp h)
 
 end FixedIdeal
