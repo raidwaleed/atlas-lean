@@ -20,11 +20,6 @@ of $R\setminus\mathfrak p$ is a field.
 - [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [The radical of an ideal localized at a minimal prime over it](localized-radical.md)
 
-## Expansion
-
-The remaining statements are preservation of reducedness under localization and the identification of the
-nonzero fractions at a minimal prime as units.
-
 ## Related results
 
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)

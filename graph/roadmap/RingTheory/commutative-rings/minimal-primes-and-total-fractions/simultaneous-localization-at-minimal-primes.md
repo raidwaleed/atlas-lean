@@ -30,11 +30,6 @@ sends the sole element to the empty tuple.
 - [The radical as an intersection of minimal primes over an ideal](intersection-of-minimal-primes-over-an-ideal.md)
 - [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
-## Expansion
-
-Separate the kernel of a single localization at a minimal prime from the kernel of the map to an arbitrary
-product of rings. Include the empty family in the product statement.
-
 ## Related results
 
 - [The radical of an ideal is the intersection of the prime ideals containing it](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
