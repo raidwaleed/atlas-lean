@@ -7,6 +7,7 @@ A core dependent type theory with Π-types with η, natural numbers with a large
 - [Algorithmic conversion for λΠUN](algorithmic-conversion-for-lambda-pi-u-n.md)
 - [Generic equality for λΠUN](generic-equality.md)
 - [Kripke reducibility for λΠUN](kripke-reducibility.md)
+- [Escape from reducibility in λΠUN](escape-from-reducibility.md)
 - [Validity and reducible substitutions in λΠUN](validity-and-reducible-substitutions.md)
 - [Valid judgements are reducible in λΠUN](reducibility-of-valid-judgements.md)
 - [The fundamental theorem of logical relations for λΠUN](fundamental-theorem-of-logical-relations.md)
