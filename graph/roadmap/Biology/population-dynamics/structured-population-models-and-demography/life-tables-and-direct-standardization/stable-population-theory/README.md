@@ -17,7 +17,8 @@
 
 ## Cole's paradox
 
-- [Breeding-age profiles of annuals and immortal perennials](annual-and-perennial-breeding-profiles.md)
+- [Age recursion for a normalized immortal perennial profile](age-recursion-for-a-normalized-immortal-perennial-profile.md)
+- [Unique breeding profiles for the annual and the immortal perennial](unique-breeding-profiles-for-the-annual-and-the-immortal-perennial.md)
 - [Charnov–Schaffer comparison with juvenile and adult survival](juvenile-and-adult-survival-comparison.md)
 
 With annual breeding from age one and no mortality except the annual's death after breeding,
