@@ -15,9 +15,8 @@ public import Mathlib.Data.Set.Card
 /-!
 # FEASIBLE REGISTER ASSIGNMENT with out-degree at most 2: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.FeasibleRegisterAssignmentOutDegreeAtMostTwoWanted` use, moved here
-so that their proofs can import them.
+This module defines the well-formedness condition and the decision problem of FEASIBLE REGISTER
+ASSIGNMENT with out-degree at most 2.
 
 INSTANCE: a directed acyclic graph `G = (V, A)` in which all vertices have out-degree 2 or less,
 a positive integer `K`, and a register assignment `f : V → {R₁, R₂, ..., R_K}`. QUESTION: is
