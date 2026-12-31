@@ -24,6 +24,7 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 - [Signal cancellation of perfectly correlated sources in LCMV beamforming](lcmv-correlated-source-signal-cancellation.md)
 - [Symmetric Galerkin boundary-element convergence for EEG/MEG](eeg-meg-bem-discretization-and-convergence.md)
 - [Legendre expansion of a current dipole in a homogeneous medium](dipole-legendre-expansion-in-a-homogeneous-medium.md)
+- [A continuous surface density on a sphere is determined by its test integrals](surface-densities-on-a-sphere-are-determined-by-test-integrals.md)
 - [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md)
 - [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md)
 - [Uniform truncation error for the spherical EEG series](spherical-eeg-uniform-truncation-error.md)
