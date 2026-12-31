@@ -53,7 +53,9 @@ Source: [R. J. McEliece, E. R. Rodemich, H. Rumsey and L. R. Welch, *New upper b
 rate of a code via the Delsarte–MacWilliams inequalities*][mceliece1977upperbounds], for the
 second bound $R_2(\delta)$ for $0 < \delta < 1/2$ (not read; unverified); the bound in this form
 is stated in [J. Pang, H. Mahdavifar and S. S. Pradhan, *New bounds on the size of binary codes
-with large minimum distance* (Remark 1, (13), p. 2)][pang2022newbounds]. -/
+with large minimum distance* (Remark 1, (13), p. 2)][pang2022newbounds]. The infimum for every real
+$\delta$ is in OpenAI's `openai/ten-proofs` at `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`,
+`ComparatorChallenges/B_BinaryCodes.lean`, lines 161–166 (not read; unverified). -/
 noncomputable def mrrwRate (δ : ℝ) : ℝ :=
   sInf {t : ℝ | ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 - 2 * δ ∧ t = mrrwObjective δ r}
 
