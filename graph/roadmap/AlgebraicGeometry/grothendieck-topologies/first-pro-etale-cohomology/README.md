@@ -22,6 +22,8 @@ cohomology, and the derived limits of abelian groups that compute the latter, af
 - [One resolution for Jannsen continuous cohomology and term evaluation](one-resolution-for-jannsen-continuous-cohomology-and-term-evaluation.md)
 - [Replete topos](replete-topos.md)
 - [Derived limits of surjective systems in a replete topos](derived-limits-in-a-replete-topos.md)
+- [Acyclicity by exactness on kernels in a quotient-closed class](acyclicity-by-exactness-on-kernels-in-a-quotient-closed-class.md)
+- [Epimorphic projections and exactness on towers](epimorphic-projections-and-exactness-on-towers.md)
 - [The pro-étale topos of a scheme is replete](the-pro-etale-topos-is-replete.md)
 - [The projection from the pro-étale site to the étale site](projection-from-the-pro-etale-to-the-etale-site.md)
 - [Étale cohomology is computed on the pro-étale site](etale-cohomology-on-the-pro-etale-site.md)
