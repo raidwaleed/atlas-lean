@@ -13,3 +13,4 @@
 - [Harary's balance theorem for edge labelings](exists-is-induced-by-iff.md)
 - [Inducing assignments on a connected graph](eq-or-eq-not-of-forall-adj.md)
 - [Bipartite graphs are the graphs without odd cycles](is-bipartite-iff-forall-is-cycle-even.md)
+- [Davis's theorem on clusterable signed graphs](davis-theorem-on-clusterable-signed-graphs.md)

@@ -22,3 +22,5 @@ Mathematics Subject Classification (MSC2020): 91D30.
 - [Majority Dynamics](minority-becomes-majority-of-not-forbidd.md)
 - [Excess degree laws of degree distributions](excess-degree-law/README.md)
 - [Watts–Strogatz and Newman–Watts rewiring](watts-strogatz-rewiring/README.md)
+- [Centrality, community detection and the spread of social influence: core results](centrality-community-detection-core-results.md)
+- [Consensus time of the voter model and coalescence time of the dual walks](voter-model-consensus-time-and-coalescence-time.md)
