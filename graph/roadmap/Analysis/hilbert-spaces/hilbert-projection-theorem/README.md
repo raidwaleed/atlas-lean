@@ -22,6 +22,8 @@
 - [Range–kernel decomposition of a projection](range-kernel-decomposition-of-a-projection.md)
 - [Closedness of orthogonal complements](closedness-of-orthogonal-complements.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [The double orthogonal complement is the closure](the-double-orthogonal-complement-is-the-closure.md)
+- [Projections onto an increasing family of subspaces](projections-onto-an-increasing-family-of-subspaces.md)
 - [An orthogonal projection determines its subspace](projection-determines-subspace.md)
 - [Jordan's lemma for two orthogonal projections](jordan-s-lemma-for-two-orthogonal-projections.md)
 - [The quadratic form of an orthogonal projection](quadratic-form-of-an-orthogonal-projection.md)

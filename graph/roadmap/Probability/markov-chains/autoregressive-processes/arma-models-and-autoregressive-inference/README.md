@@ -26,6 +26,7 @@ Wold decomposition, causality and invertibility of ARMA processes, asymptotics o
 - [One-step innovations as a wandering subspace](one-step-innovations-as-a-wandering-subspace.md)
 - [Innovation covariance and constant lag pairings](innovation-covariance-and-constant-lag-pairings.md)
 - [Innovation basis of the past orthogonal to the remote past](innovation-basis-of-the-past.md)
+- [Finite blocks of consecutive innovations](finite-blocks-of-consecutive-innovations.md)
 - [Wold decomposition and uniqueness for weakly stationary processes](wold-representation-and-uniqueness.md)
 
 ## Causality and invertibility criteria for ARMA processes
