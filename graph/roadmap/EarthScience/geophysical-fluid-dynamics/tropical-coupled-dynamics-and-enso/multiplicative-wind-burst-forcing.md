@@ -23,15 +23,6 @@ $$
 
 The dots denote ordinary time derivatives for a given continuous path of $\xi$. The temperature factor multiplies the value of $\xi$, not a Brownian increment.
 
-## Depends on
-
-- [Real Brownian motion](../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
-- [Pathwise solution of the Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. A. Gottwald, E. Tziperman and A. Fedorov, [*An improved noise model for representing westerly wind bursts in the recharge oscillator model of ENSO*](https://npg.copernicus.org/articles/33/373/2026/npg-33-373-2026.pdf), *Nonlinear Processes in Geophysics* 33 (20 July 2026), 373–383, §§2.1–2.2, pp. 375–376, Eqs. (1)–(4), (7)–(10); §3, case 1, p. 376; Appendix A, Table A1, first model column, p. 381.

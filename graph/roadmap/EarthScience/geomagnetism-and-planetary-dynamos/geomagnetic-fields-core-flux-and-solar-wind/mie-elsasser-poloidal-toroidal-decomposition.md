@@ -22,14 +22,6 @@ $$
 
 and that under the zero-mean normalization the scalars are unique. By the same source, without the normalization $P$ and $T$ are unique up to adding arbitrary functions of $r$ alone, the poloidal part $\nabla\times\nabla\times(P\mathbf{x})$ carries all of $\hat{\mathbf{r}}\cdot\mathbf{B}$, and the toroidal part $\nabla\times(T\mathbf{x})$ is everywhere tangent to the spheres $S_r$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Mie, G. (1908). Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen. *Annalen der Physik* 330(3), pp. 377-445, [DOI:10.1002/andp.19083300302](https://doi.org/10.1002/andp.19083300302), credited for the representation as presented in Backus, Parker and Constable (1996), Ch. 5, §5.2.1-5.2.2, pp. 173-179 (not read; unverified).

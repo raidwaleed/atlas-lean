@@ -21,14 +21,6 @@ $$
 
 Here $b\mathbf e_z$ enters the momentum balance explicitly. Compare the [compressible Ertel theorem](ertel-potential-vorticity-conservation.md), which assumes a conservative body force.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. L. Wagner and W. R. Young, [*Available potential vorticity and wave-averaged quasi-geostrophic flow*](https://www-pord.ucsd.edu/wryoung/reprintPDFs/APV1.pdf), J. Fluid Mech. 785 (2015), §2, pp. 403–404, (2.1)–(2.9) and the line following (2.9). Here $q$ denotes their $\Pi$, not their available potential vorticity.

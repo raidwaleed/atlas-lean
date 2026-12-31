@@ -18,17 +18,6 @@ $$
 
 Consequently, for $Q$ on the side of $Q_c$ matching the sign of $\alpha''(T_c)$ there are exactly two equilibria in $U$, one asymptotically stable ($\partial_T F < 0$) and one unstable ($\partial_T F > 0$), while on the opposite side of $Q_c$ there are no equilibria in $U$.
 
-## Depends on
-
-- [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
-- [Local attraction in a scalar energy-balance model](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md)
-
-## Proof depends on
-
-- [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
-- [Local attraction in a scalar energy-balance model](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md)
-- [Lyapunov's indirect method, instability](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
-
 ## Sources
 
 - M. Ghil, *Climate stability for a Sellers-type model*, J. Atmos. Sci. 33(1) (1976), 3–20, [DOI:10.1175/1520-0469(1976)033<0003:CSFAST>2.0.CO;2](https://doi.org/10.1175/1520-0469(1976)033<0003:CSFAST>2.0.CO;2).

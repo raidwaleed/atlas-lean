@@ -17,14 +17,6 @@ $$
 W=F_{\mathrm{off}}-F_{\mathrm{on}}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Rahmstorf and coauthors

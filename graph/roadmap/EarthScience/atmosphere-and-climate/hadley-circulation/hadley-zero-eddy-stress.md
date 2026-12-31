@@ -17,14 +17,6 @@ $$
 
 If $S=0$ at this latitude, then $\bar v=0$ or $f+\bar\zeta=0$ there.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. For $|\bar\zeta|\ll |f|$, the reduced balance gives $f\bar v\simeq S$: the eddy flux divergence then controls the meridional flow (Held, lecture 6, pp. 30–31; Schneider, O'Gorman and Levine, §3.4, paragraph 42, (14), pp. 12–13). The velocity $\bar v$ is the Eulerian mean. By contrast, for two quasi-geostrophic layers the [transformed Eulerian mean formulation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/eliassen-palm-flux-and-non-acceleration-theorem.md) gives $\partial_t\bar u_1=fv_1^*+\overline{v'_1 q'_1}$, where $t$ is time, subscript $1$ denotes the upper layer, $v_1^*$ is its residual meridional velocity and $q_1$ its potential vorticity (Held, lecture 4, (27), p. 21). Held argues that the two circulations nearly coincide on the tropical side of the subtropical jet where eddy transport of layer thickness becomes weak (lecture 6, discussion after (36), p. 30).
