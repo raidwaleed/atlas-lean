@@ -25,6 +25,9 @@ Mathematics Subject Classification (MSC2020): 12J20.
 ## Overrings, localization and changes of rings
 
 - [Intermediate rings above a valuation subring are valuation subrings](valuation-overrings.md)
+- [Chevalley's extension theorem for places of a field](chevalley-extension-theorem-for-places.md)
+- [The integral closure of a valuation ring in an algebraic field extension](integral-closure-of-a-valuation-ring.md)
+- [The finest common coarsening of two valuations of a field](finest-common-coarsening-of-two-valuations.md)
 - [Localizing a valuation subring at a prime inside its field](prime-localization-as-a-valuation-subring.md)
 - [Pulling back a valuation subring along a field homomorphism](restrict-a-valuation-subring.md)
 - [Domain images of semirings with comparable right multiples](domain-images-of-valuation-type-semirings.md)
