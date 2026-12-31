@@ -13,7 +13,7 @@ The source's claims beyond the statement above.
 
 ## Expansion
 
-A good expansion adds a page with a reduction to the satisfiability of spatial MLSL from halting of two-counter machines started with both counters at $0$; the source's Proposition 3.1 and its proof (Section 3, pp. 10–15), which adapt the Duration Calculus encoding of Zhou, Hansen and Sestoft (STACS 93), are the place to start.
+The reduction from halting of two-counter machines started with both counters at $0$ has a page, listed under Proof depends on, and the step from it to the statement is short. That page states the reduction and names the steps of its proof, which are still to expand; the source's Proposition 3.1 and its proof (Section 3, pp. 10–15) are the place to start.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ A good expansion adds a page with a reduction to the satisfiability of spatial M
 
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): undecidability of halting from zero counters.
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): transfer along the reduction.
-- The reduction from two-counter halting, a distinct prerequisite with no page here; see `## Expansion`.
+- [Halting of two-counter machines reduces to satisfiability of spatial MLSL](two-counter-halting-reduces-to-spatial-mlsl-satisfiability.md): the reduction.
 
 ## Sources
 
