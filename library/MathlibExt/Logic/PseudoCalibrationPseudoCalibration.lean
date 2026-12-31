@@ -56,18 +56,13 @@ private theorem graphCube_graphOfCube (n : ℕ) (b : BooleanCube.BoolCube (edgeC
 private theorem graphOfCube_graphCube (n : ℕ) (G : SimpleGraph (Fin n)) :
     graphOfCube n (graphCube n G) = G := by
   classical
-  unfold graphOfCube
-  have hset : {e | ∃ i, (edgeAt n i).val = e ∧ graphCube n G i = true} = G.edgeSet := by
-    ext e
-    constructor
-    · rintro ⟨i, rfl, hi⟩
-      simpa [graphCube] using hi
-    · intro he
-      let e' : Edge n := ⟨e, G.not_isDiag_of_mem_edgeSet he⟩
-      refine ⟨(edgeAt n).symm e', ?_, ?_⟩
-      · exact congrArg Subtype.val ((edgeAt n).apply_symm_apply e')
-      · simp [graphCube, (edgeAt n).apply_symm_apply e', e', he]
-  rw [hset, SimpleGraph.fromEdgeSet_edgeSet]
+  rw [← SimpleGraph.edgeSet_inj]
+  ext e
+  simp only [graphOfCube, graphCube, SimpleGraph.edgeSet_fromEdgeSet, decide_eq_true_eq,
+    Set.mem_sdiff, Set.mem_ofPred_eq, Sym2.mem_diagSet]
+  exact ⟨fun ⟨⟨_, h, hG⟩, _⟩ => h ▸ hG, fun he =>
+    ⟨⟨(edgeAt n).symm ⟨e, G.not_isDiag_of_mem_edgeSet he⟩, by simp, by simpa using he⟩,
+      G.not_isDiag_of_mem_edgeSet he⟩⟩
 
 private theorem character_graphOfCube (n : ℕ) (T : Finset (Fin (edgeCount n)))
     (b : BooleanCube.BoolCube (edgeCount n)) :
@@ -97,65 +92,30 @@ private theorem map_mean {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
     (g : α → β) (f : β → ℝ) :
     (∑ b, (p.map g b).toReal * f b) = ∑ a, (p a).toReal * f (g a) := by
   classical
-  have hmass (b : β) : (p.map g b).toReal =
-      ∑ a, if b = g a then (p a).toReal else 0 := by
+  have hmass (b : β) : (p.map g b).toReal = ∑ a, if b = g a then (p a).toReal else 0 := by
     rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum]
-    · apply Finset.sum_congr rfl
-      intro a _
-      split_ifs <;> simp
+    · simp only [apply_ite ENNReal.toReal, ENNReal.toReal_zero]
     · intro a _
-      split_ifs
-      · exact p.apply_ne_top a
-      · exact ENNReal.zero_ne_top
+      split_ifs <;> simp [p.apply_ne_top]
   simp_rw [hmass, Finset.sum_mul]
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
   simp [ite_mul]
 
 private theorem inclusionMoment (n : ℕ) (p : ℝ) (R : Finset (Fin n)) :
     (∑ K : Finset (Fin n), p ^ K.card * (1 - p) ^ (n - K.card) *
       (if R ⊆ K then 1 else 0)) = p ^ R.card := by
   classical
-  let E : Finset (Fin n) := Finset.univ \ R
-  have hsum : (∑ K ∈ (Finset.univ : Finset (Finset (Fin n))).filter (R ⊆ ·),
-      p ^ K.card * (1 - p) ^ (n - K.card)) =
-      ∑ U ∈ E.powerset, p ^ (R.card + U.card) * (1 - p) ^ (E.card - U.card) := by
-    refine Finset.sum_bij (fun K _ => K \ R) ?_ ?_ ?_ ?_
-    · intro K hK
-      apply Finset.mem_powerset.mpr
-      intro x hx
-      exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, (Finset.mem_sdiff.mp hx).2⟩
-    · intro K hK L hL h
-      have hK' := (Finset.mem_filter.mp hK).2
-      have hL' := (Finset.mem_filter.mp hL).2
-      rw [← Finset.union_sdiff_of_subset hK', ← Finset.union_sdiff_of_subset hL', h]
-    · intro U hU
-      have hU' := Finset.mem_powerset.mp hU
-      refine ⟨R ∪ U, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.subset_union_left⟩, ?_⟩
-      ext x
-      have hx : x ∈ U → x ∉ R := fun hx => (Finset.mem_sdiff.mp (hU' hx)).2
-      simp only [Finset.mem_sdiff, Finset.mem_union]
-      tauto
-    · intro K hK
-      have hR := (Finset.mem_filter.mp hK).2
-      have hcard : R.card + (K \ R).card = K.card := by
-        rw [Finset.card_sdiff_of_subset hR]
-        exact Nat.add_sub_of_le (Finset.card_le_card hR)
-      have hE : E.card = n - R.card := by
-        simp [E, Finset.card_sdiff_of_subset (Finset.subset_univ R)]
-      rw [hcard, hE, Nat.sub_sub, hcard]
   calc
-    _ = ∑ K ∈ (Finset.univ : Finset (Finset (Fin n))).filter (R ⊆ ·),
-        p ^ K.card * (1 - p) ^ (n - K.card) := by
-          simp [Finset.sum_filter, mul_ite]
-    _ = ∑ U ∈ E.powerset, p ^ (R.card + U.card) * (1 - p) ^ (E.card - U.card) := hsum
-    _ = p ^ R.card * ∑ U ∈ E.powerset, p ^ U.card * (1 - p) ^ (E.card - U.card) := by
-          simp_rw [pow_add, mul_assoc]
-          rw [Finset.mul_sum]
-    _ = p ^ R.card := by
-          rw [Finset.sum_pow_mul_eq_add_pow]
-          simp
+    _ = ∑ K : Finset (Fin n), (∏ _i ∈ K, p) * ∏ i ∈ Kᶜ, if i ∉ R then 1 - p else 0 := by
+      refine Fintype.sum_congr _ _ fun K => ?_
+      have h : (∀ i ∈ Kᶜ, i ∉ R) ↔ R ⊆ K := by simp [Finset.subset_iff, not_imp_not]
+      simp only [Finset.prod_ite_zero, h, Finset.prod_const, Finset.card_compl, Fintype.card_fin,
+        mul_ite, mul_one, mul_zero]
+    _ = ∏ i, (p + if i ∉ R then 1 - p else 0) := (Fintype.prod_add _ _).symm
+    _ = ∏ i, if i ∈ R then p else 1 := by
+      refine Fintype.prod_congr _ _ fun i => ?_
+      by_cases hi : i ∈ R <;> simp [hi]
+    _ = p ^ R.card := by simp
 
 private theorem plantedEdge (n : ℕ) (K : Finset (Fin n)) (e : Edge n) :
     e.val ∈ (⊤ : SimpleGraph (K : Set (Fin n))).spanningCoe.edgeSet ↔
@@ -197,50 +157,15 @@ private theorem conditionalCharacter (n : ℕ) (K : Finset (Fin n))
       if vertices n T ⊆ K then 1 else 0 := by
   classical
   rw [conditionalMean_eq, nullMean_eq_cubeMean]
-  simp_rw [character, graphCube_plant]
-  have hfac : (∑ b : BooleanCube.BoolCube (edgeCount n),
+  have hchi (b : BooleanCube.BoolCube (edgeCount n)) :
       BooleanCube.cubeChi (edgeCount n) T
-        (fun i => if (edgeAt n i).val.toFinset ⊆ K then true else b i)) =
-      ∏ i : Fin (edgeCount n), ∑ b : Bool,
-        if i ∈ T then BooleanCube.cubeVal
-          (if (edgeAt n i).val.toFinset ⊆ K then true else b) else 1 := by
-    have h := Finset.sum_prod_piFinset (R := ℝ) (Finset.univ : Finset Bool)
-      (fun i b => if i ∈ T then BooleanCube.cubeVal
-        (if (edgeAt n i).val.toFinset ⊆ K then true else b) else 1)
-    rw [Fintype.piFinset_univ] at h
-    rw [← h]
-    apply Finset.sum_congr rfl
-    intro b _
-    simp [BooleanCube.cubeChi, Finset.prod_ite_mem]
-  rw [hfac]
-  have hv : vertices n T ⊆ K ↔ ∀ i ∈ T, (edgeAt n i).val.toFinset ⊆ K := by
-    simp [vertices]
-  have hBool : (Finset.univ : Finset Bool) = {false, true} := by decide
-  by_cases hK : vertices n T ⊆ K
-  · have hprod : (∏ i : Fin (edgeCount n), ∑ b : Bool,
-        if i ∈ T then BooleanCube.cubeVal
-          (if (edgeAt n i).val.toFinset ⊆ K then true else b) else 1) =
-        2 ^ edgeCount n := by
-      calc
-        _ = ∏ _i : Fin (edgeCount n), (2 : ℝ) := by
-          apply Finset.prod_congr rfl
-          intro i _
-          by_cases hi : i ∈ T
-          · simp [hBool, hi, hv.mp hK i hi]
-          · simp [hBool, hi]
-        _ = _ := by simp
-    rw [hprod, ite_eq_left hK, BooleanCube.card_boolCube]
-    simp
-  · have hnot : ¬ ∀ i ∈ T, (edgeAt n i).val.toFinset ⊆ K := fun h => hK (hv.mpr h)
-    push Not at hnot
-    obtain ⟨i, hi, hiK⟩ := hnot
-    rw [ite_eq_right hK]
-    have hprod : (∏ i : Fin (edgeCount n), ∑ b : Bool,
-        if i ∈ T then BooleanCube.cubeVal
-          (if (edgeAt n i).val.toFinset ⊆ K then true else b) else 1) = 0 := by
-      apply Finset.prod_eq_zero (Finset.mem_univ i)
-      simp [hBool, hi, hiK]
-    rw [hprod, zero_div]
+        (fun i => if (edgeAt n i).val.toFinset ⊆ K then true else b i) =
+      BooleanCube.cubeChi (edgeCount n) {i ∈ T | ¬ (edgeAt n i).val.toFinset ⊆ K} b := by
+    simp only [BooleanCube.cubeChi, Finset.prod_filter, ite_not, apply_ite BooleanCube.cubeVal,
+      BooleanCube.cubeVal_true]
+  simp_rw [character, graphCube_plant, hchi, BooleanCube.sum_cubeChi_eq_ite,
+    Finset.filter_eq_empty_iff, not_not, vertices, Finset.biUnion_subset]
+  split_ifs <;> simp
 
 private theorem plantedMixedMoment (n : ℕ) (ω : ℝ) (S : Finset (Fin n))
     (T : Finset (Fin (edgeCount n))) :
@@ -283,14 +208,8 @@ private theorem nullMean_mul (n : ℕ) (a : ℝ) (f : SimpleGraph (Fin n) → �
 private theorem plantedMean_sum {ι : Type*} [Fintype ι] (n : ℕ) (ω : ℝ)
     (f : ι → SimpleGraph (Fin n) → Finset (Fin n) → ℝ) :
     plantedMean n ω (fun G K => ∑ i, f i G K) = ∑ i, plantedMean n ω (f i) := by
-  classical
-  have hG (K : Finset (Fin n)) :
-      (∑ G, ((SimpleGraph.plantedCliqueModel n).conditionalLaw K G).toReal * ∑ i, f i G K) =
-      ∑ i, ∑ G, ((SimpleGraph.plantedCliqueModel n).conditionalLaw K G).toReal * f i G K := by
-    simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-  simp_rw [plantedMean, hG, Finset.mul_sum]
-  rw [Finset.sum_comm]
+  simp_rw [plantedMean, Finset.mul_sum]
+  exact (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans Finset.sum_comm
 
 private theorem plantedMean_mul (n : ℕ) (ω a : ℝ)
     (f : SimpleGraph (Fin n) → Finset (Fin n) → ℝ) :
