@@ -570,15 +570,6 @@ private theorem sub_subset_Icc_long (k : ℕ) (hk : 0 < k) :
   rw [Finset.mem_Icc]
   omega
 
-private theorem add_subset_Icc_long (k : ℕ) (hk : 0 < k) :
-    Along k + Along k ⊆ Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) := by
-  intro s hs
-  obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hs
-  have h1 := Along_bounds k hk a ha
-  have h2 := Along_bounds k hk b hb
-  rw [Finset.mem_Icc]
-  omega
-
 private theorem cover_common (k : ℕ) (A : Finset ℤ)
     (h0 : (0 : ℤ) ∈ A) (h1 : (1 : ℤ) ∈ A) (h2 : (2 : ℤ) ∈ A) (h4 : (4 : ℤ) ∈ A)
     (hA1a : ∀ i : ℤ, 0 ≤ i → i ≤ (k : ℤ) → 5 + 4 * i ∈ A)

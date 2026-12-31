@@ -448,11 +448,6 @@ private theorem Qpoly_one : Qpoly 1 = 1 := by
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   simp [aux_E10, aux_E11]
 
-private theorem Vpoly_zero : Vpoly 0 = 0 := by
-  unfold Vpoly
-  rw [Finset.sum_range_one]
-  simp
-
 private theorem Vpoly_one : Vpoly 1 = 0 := by
   unfold Vpoly
   rw [Finset.sum_range_succ, Finset.sum_range_one]

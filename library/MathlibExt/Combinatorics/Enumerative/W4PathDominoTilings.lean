@@ -33,10 +33,6 @@ private def pellPair : ℕ → ℕ × ℕ :=
 
 private def pell (n : ℕ) : ℕ := (pellPair n).1
 
-private theorem pell_eq_rec (n : ℕ) : pell n =
-    ((Nat.rec (motive := fun (_ : ℕ) => ℕ × ℕ) (0, 1)
-      (fun (_ : ℕ) (ih : ℕ × ℕ) => (ih.2, 2 * ih.2 + ih.1)) n).1) := rfl
-
 private theorem pell_add_two (n : ℕ) : pell (n + 2) = 2 * pell (n + 1) + pell n := rfl
 
 private theorem pell_vals :
