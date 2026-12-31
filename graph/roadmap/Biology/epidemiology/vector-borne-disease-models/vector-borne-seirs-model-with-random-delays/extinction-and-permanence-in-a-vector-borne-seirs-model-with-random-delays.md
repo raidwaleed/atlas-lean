@@ -1,39 +1,20 @@
 # Extinction in a vector-borne SEIRS model with random delays
 
-**Model.** Consider a dimensionless model of a vector-borne infection in which only the host compartments $S, E, I, R$ are tracked and the infectious vector population at time $t$ is taken proportional to the infectious host population one vector incubation period earlier. Three delays are random: the incubation period $T_1$ in the vector with density $f_{T_1}$ on $[t_0, h_1]$, the incubation period $T_2$ in the host with density $f_{T_2}$ on $[t_0, h_2]$, and the immunity period $T_3$ with density $f_{T_3}$ on $[t_0, \infty)$. Host births occur at constant rate $B$, natural and disease deaths at rates $\mu$ and $d$, recovery at rate $\alpha$, vector deaths at rate $\mu_v$, and $\beta > 0$ is the effective contact rate. After normalisation $B/\mu = 1$. The decoupled $S$–$I$ system is
+Consider the vector-borne SEIRS model with random delays: natural death rate $\mu > 0$ of the hosts, host birth rate $B = \mu$, disease death rate $d \ge 0$, recovery rate $\alpha \ge 0$, vector death rate $\mu_v \ge 0$, effective contact rate $\beta > 0$, initial time $t_0 \ge 0$, an incubation period $T_1$ in the vector with density $f_{T_1}$ on $[t_0, h_1]$, an incubation period $T_2$ in the host with density $f_{T_2}$ on $[t_0, h_2]$, an immunity period $T_3$ with density $f_{T_3}$ on $(t_0, \infty)$, and an incidence function $G$. See [Positive solution of the vector-borne SEIRS model with random delays](positive-solution-of-the-vector-borne-seirs-model-with-random-delays.md) for the equations, the conditions on the densities and the definition of a positive solution, and [Incidence function of the vector-borne SEIRS model](incidence-function-of-the-vector-borne-seirs-model.md) for the conditions on $G$.
 
-$$
-\frac{dS}{dt} = B - \beta S(t)\int_{t_0}^{h_1} f_{T_1}(s)e^{-\mu_v s}G(I(t-s))\,ds - \mu S(t) + \alpha\int_{t_0}^{\infty} f_{T_3}(r)e^{-\mu r}I(t-r)\,dr,
-$$
+Define the constant-delay basic reproduction number $R_0^*$ and the number $P$ by
 
-$$
-\frac{dI}{dt} = \beta\int_{t_0}^{h_2}\int_{t_0}^{h_1} f_{T_2}(u)f_{T_1}(s)e^{-\mu_v s-\mu u}S(t-u)G(I(t-s-u))\,ds\,du - (\mu+d+\alpha)I(t),
-$$
+$$R_0^* = \frac{\beta}{\mu + d + \alpha}, \qquad P = \int_{t_0}^{h_2}\int_{t_0}^{h_1} e^{-\mu_v s - \mu u}f_{T_1}(s)f_{T_2}(u)\,ds\,du,$$
 
-with continuous positive initial histories in a fading-memory space. The incidence function $G$ satisfies $G(0) = 0$; $G$ is strictly monotone, $C^2$ and strictly concave on $[0,\infty)$; $\lim_{I\to\infty}G(I) < \infty$; $G(I) \le I$; and $\left(\frac{G(x)}{x} - \frac{G(y)}{y}\right)(G(x) - G(y)) \le 0$ for $x, y \ge 0$. An example is $G(x) = x/(1+\theta x)$ with $\theta > 0$.
+and suppose that either $R_0^* < 1$, or $R_0^* \ge 1$ and $P < 1/R_0^*$.
 
-Define the constant-delay basic reproduction number and the expected survival probability rate (ESPR) of the parasite over its life cycle,
+Then every positive solution $(S, E, I, R)$ satisfies $\limsup_{t\to\infty}\frac1t\log I(t) < -\lambda$ for some $\lambda > 0$, and $I(t) \to 0$ as $t \to \infty$.
 
-$$
-R_0^* = \frac{\beta}{\mu + d + \alpha}, \qquad \mathbb{E}\left(e^{-(\mu_v T_1 + \mu T_2)}\right) = \int_{t_0}^{h_2}\int_{t_0}^{h_1} e^{-\mu_v s - \mu u}f_{T_1}(s)f_{T_2}(u)\,ds\,du \in (0,1].
-$$
+See [Exponential rate of the infectious hosts in the vector-borne SEIRS model](exponential-rate-of-the-infectious-hosts-in-the-vector-borne-seirs-model.md) for a bound on $\limsup_{t\to\infty}\frac1t\log I(t)$ without a condition on $R_0^*$, [Mean of the susceptible hosts under extinction in the vector-borne SEIRS model](mean-of-the-susceptible-hosts-under-extinction-in-the-vector-borne-seirs-model.md) for $S$, and [Stability of the disease-free equilibrium of the vector-borne SEIRS model](stability-of-the-disease-free-equilibrium-of-the-vector-borne-seirs-model.md).
 
-**Theorem.**
-1. *(Well-posedness.)* There is a unique positive solution, $\limsup_{t\to\infty}N(t) \le B/\mu = 1$ for $N = S + E + I + R$, and the set $\{B/(\mu+d) \le N \le B/\mu\}$ is positively invariant.
-2. *(Exponential decay estimate.)* Every positive solution satisfies
+## Remarks
 
-$$
-\limsup_{t\to\infty}\frac{1}{t}\log I(t) \le \beta\,\frac{B}{\mu}\,\mathbb{E}\left(e^{-(\mu_v T_1+\mu T_2)}\right) - (\mu + d + \alpha) = (\mu+d+\alpha)\left(R_0^*\,\mathbb{E}\left(e^{-(\mu_v T_1+\mu T_2)}\right) - 1\right).
-$$
-
-3. *(Extinction.)* If either $R_0^* < 1$, or $R_0^* \ge 1$ and $\mathbb{E}\left(e^{-(\mu_v T_1+\mu T_2)}\right) < 1/R_0^*$, then $\limsup_{t\to\infty}\frac1t\log I(t) < -\lambda$ for some $\lambda > 0$, so $I(t) \to 0$ exponentially fast.
-4. *(Susceptibles under extinction.)* Under the same conditions the susceptibles are stable in the mean, $\lim_{t\to\infty}\frac1t\int_{t_0}^t S(\xi)\,d\xi = B/\mu = 1$, and the disease-free equilibrium $(S, I) = (1, 0)$ is Lyapunov stable.
-
-Item 3 shows that a large basic reproduction number does not by itself sustain transmission: if the vector and host are unlikely to survive the two incubation periods, the infection still dies out.
-
-## Expansion
-
-For item 2 take the Lyapunov functional $\tilde V(t) = \log I(t) + \beta W(t)$, where $W$ collects the double delay integrals $\int\int f_{T_2}(u)f_{T_1}(s)e^{-(\mu_v s + \mu u)}\int_{t-u}^t S(\theta)G(I(\theta-s))/I(t)\,d\theta\,ds\,du$ and its companion with window $[t-s, t]$. Differentiating along solutions, the delayed incidence terms cancel against the derivatives of $W$, and the bounds $S \le B/\mu$ and $G(I) \le I$ leave $\dot{\tilde V} \le \beta(B/\mu)\mathbb{E}(e^{-(\mu_v T_1+\mu T_2)}) - (\mu+d+\alpha)$; integrating and dividing by $t$ gives the bound. Both conditions in item 3 make the right side negative. Item 4 then follows from integrating the $S$ equation once $I \to 0$ exponentially.
+The source's claims beyond the statement above. The number $P$ lies in $(0,1]$; see [Range of the expected survival probability in the vector-borne SEIRS model](range-of-the-expected-survival-probability-in-the-vector-borne-seirs-model.md). It is the expected value of $e^{-(\mu_v T_1 + \mu T_2)}$ if $T_1$ and $T_2$ are independent, and is called the expected survival probability rate (ESPR) of the parasite over its life cycle (not read; unverified). A large basic reproduction number does not by itself sustain transmission: if $P < 1/R_0^*$, the infection still dies out.
 
 ## Sources
 
