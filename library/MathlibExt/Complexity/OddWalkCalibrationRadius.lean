@@ -23,6 +23,10 @@ odd closed walk of length $k$, the largest difference of their root log gains is
 This bound is attained by two strictly negative log profiles, hence strictly interior positive
 gains. It can grow with the distance to the odd cycle even if every measured edge is precise.
 
+Remark, not formalized here: the formula also holds for $e=0$. The difference of the two log
+profiles then changes sign across every edge, so an odd closed walk at the root makes it equal to
+its own negative there, hence zero. This value is attained by taking both profiles constantly $-1$.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent sign law giving each
 measured parity mean. The sharp stability radius for pair-sign calibration is proved here. -/
