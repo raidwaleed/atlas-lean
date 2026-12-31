@@ -46,6 +46,10 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Squared jumps of a unit count minus a continuous path](squared-jumps-of-a-unit-count-minus-a-continuous-path.md)
 - [Predictable quadratic variation of a compensated count](predictable-variation-of-a-compensated-count.md)
 - [Localization at inverse levels of a continuous compensator](localization-at-inverse-compensator-levels.md)
+- [Sampling an increasing process on the stopping-time σ-algebra](sampling-an-increasing-process-on-the-stopping-time-sigma-field.md)
+- [Sampling a local martingale under a compensator cap](sampling-a-local-martingale-under-a-compensator-cap.md)
+- [A count is constant on each flat of its compensator](a-count-is-constant-on-each-flat-of-its-compensator.md)
+- [Jump levels of a count under a continuous clock](jump-levels-of-a-count-under-a-continuous-clock.md)
 - [Poisson time change by a continuous random compensator](poisson-time-change-by-continuous-compensator.md)
 
 ## Characterizations for true martingales

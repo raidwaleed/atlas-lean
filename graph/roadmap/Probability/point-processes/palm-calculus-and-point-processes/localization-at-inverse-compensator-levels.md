@@ -12,23 +12,37 @@ The one-clock problem is to establish the counting-process properties of $Y$ (ad
 
 ## Depends on
 
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Stopped values at stopping times with countably many values](../../martingales/stopping-times-and-martingale-problems/stopped-values-at-countably-valued-stopping-times.md): item 1 for the definition of $\mathcal F_R$ and the σ-algebra assertion only.
 - [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Conditional expectation given a σ-field](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Intensity in a finite system of counting processes](intensity-in-a-finite-system-of-counting-processes.md): only the counting-path convention in the first paragraph, not the intensity assumption.
+- [Greatest lower bound of a subset](../../../SetTheory/number-systems/order-completeness-of-the-real-line/greatest-lower-bound.md)
 
 ## Proof depends on
 
-- [Hitting times of open sets by right-continuous adapted processes](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md)
-- [Optional stopping for right-continuous martingales](../../martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
-- [Optional quadratic variation of a compensated count](optional-variation-of-a-compensated-count.md)
-- [Predictable quadratic variation of a compensated count](predictable-variation-of-a-compensated-count.md)
-- [Uniform integrability](../../martingales/uniform-integrability/uniform-integrability.md)
+- [Hitting times of open sets by right-continuous adapted processes](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md): the clock hits the open ray $(u,\infty)$ at the inverse time in the infimum convention.
+- [Greatest lower bounds under inclusion](../../../Analysis/sequences-and-series/limits-of-real-sequences/greatest-lower-bounds-under-inclusion.md): $\tau_u\le\tau_v$ for $u\le v$, with the empty-set convention.
+- [Sampling an increasing process on the stopping-time σ-algebra](sampling-an-increasing-process-on-the-stopping-time-sigma-field.md): sample $N$ at $\tau_u$; the exceptional set belongs to $\mathcal F_0$.
+- [Pasting two measurable maps on a measurable set](../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/small-ball-derivatives-of-radon-measures/measurable-piecewise-function.md): set the count to zero on the null event of a nondiverging clock.
+- [A count is constant on each flat of its compensator](a-count-is-constant-on-each-flat-of-its-compensator.md): use a single event of probability one for all the clock levels.
+- [Jump levels of a count under a continuous clock](jump-levels-of-a-count-under-a-continuous-clock.md): apply pathwise on that event, including at level zero.
+- [Sampling a local martingale under a compensator cap](sampling-a-local-martingale-under-a-compensator-cap.md): use $S=\tau_u$, $T=\tau_v$ and $H=v$; neither stopping time needs to be bounded in physical time.
 
 ## Expansion
 
-- A source covering the one-clock problem under the local martingale hypothesis.
-- Stopping at unbounded inverse levels and uniform integrability on bounded clock intervals.
-- The stopped filtration, jumps and flat intervals of $A$, including the initial level.
+The stopped σ-algebras form a filtration: if $B\in\mathcal F_{\tau_u}$ and $u\le v$, intersect $B\cap\{\tau_u\le t\}$ with $\{\tau_v\le t\}$ to obtain $B\cap\{\tau_v\le t\}\in\mathcal F_t$. The divergence event is measurable by testing the nondecreasing clock at integer times against all integer levels. Its null complement is known at time zero.
+
+On diverging paths $A_{\tau_v}=v$ and $\tau_v<\infty$. The count has the asserted path properties almost surely by the flat-interval and jump-level results. On every bounded clock interval $[0,v]$ the sampled differences are dominated almost surely by the integrable variable $N_{\tau_v}+v$, using zero for the count at infinity. The sampling identity therefore gives
+
+$$\mathbb E[Y_v-v\mid\mathcal F_{\tau_u}]=Y_u-u\qquad(0\le u\le v)$$
+
+almost surely, without assuming integrable counts at fixed physical times.
+
+Source check: identify a reference treating the one-clock statement under just the local martingale hypothesis.
 
 ## Background
 
