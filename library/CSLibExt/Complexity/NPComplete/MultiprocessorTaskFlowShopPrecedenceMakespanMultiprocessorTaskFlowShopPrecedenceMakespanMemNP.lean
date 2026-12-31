@@ -12,14 +12,12 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
 public import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 
 /-!
 # Membership in NP of `FMPT|prec; p_ij = 1|C_max`
@@ -42,7 +40,6 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory
 section Helpers
 
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
 open Computability (decodeNat)
 open DecodedInputTests (Reads Checks)
 
@@ -52,39 +49,14 @@ abbrev Indices := List ℕ × List (List ℕ)
 abbrev Table := List (List ℕ)
 abbrev Cert := Indices × Table
 
-variable {E A : Type} [BitstringEncoding E] [BitstringEncoding A]
-
--- The list operations in `Decoded` use the same successful-decoding specification,
--- with explicit rather than implicit arguments for the bits and their decoded value.
-open Decoded.Reads (getD ltLen cons)
+variable {A : Type} [BitstringEncoding A]
 
 def Covers (u : Indices) (xs : List A) : Prop :=
   xs.length ∈ u.1 ∧ ∀ n ∈ u.1, n ≠ 0 → ∃ m ∈ u.1, ∃ l ∈ u.2,
     l.length = m ∧ (0 :: l).length = n
 
-private theorem coversTest {f : E → Indices} {g : E → List A} (h : Reads f) (k : Reads g) :
-    Checks (fun e => Covers (f e) (g e)) := by
-  have v : Reads (fun e : E × ℕ => e.2) := Reads.self.snd
-  have w : Reads (fun e : (E × ℕ) × ℕ => e.2) := Reads.self.snd
-  have l : Reads (fun e : ((E × ℕ) × ℕ) × List ℕ => e.2) := Reads.self.snd
-  have a := Checks.any (p := fun e n => (g e).length = n) h.fst (Checks.lengthEq k.lift v)
-  unfold Covers
-  refine Checks.and (by simpa using a) ?_
-  apply Checks.all h.fst
-  apply Checks.imp (Checks.eq v (Reads.const 0)).not
-  apply Checks.any h.fst.lift
-  apply Checks.any h.snd.lift.lift
-  exact (Checks.lengthEq l w.lift).and (Checks.lengthEq (cons (Reads.const 0) l) v.lift.lift)
-
 def Loop (u : Indices) (xs : List A) (p : ℕ → Prop) : Prop :=
   ∀ n ∈ u.1, n < xs.length → p n
-
-private theorem loopTest {f : E → Indices} {g : E → List A} {p : E × ℕ → Prop}
-    (h : Reads f) (k : Reads g) (a : Checks p) :
-    Checks (fun e => Loop (f e) (g e) (fun n => p (e, n))) := by
-  unfold Loop
-  apply Checks.all h.fst
-  exact Checks.imp (ltLen Reads.self.snd k.lift) a
 
 omit [BitstringEncoding A] in
 private theorem loop_iff {u : Indices} {xs : List A} (h : Covers u xs) (p : ℕ → Prop) :
@@ -101,64 +73,22 @@ private theorem loop_iff {u : Indices} {xs : List A} (h : Covers u xs) (p : ℕ 
 def Different (l r : List ℕ) : Prop :=
   ¬ ((∀ n ∈ l, n ∈ r) ∧ ∀ n ∈ r, n ∈ l)
 
-private theorem differentTest {f g : E → List ℕ} (h : Reads f) (k : Reads g) :
-    Checks (fun e => Different (f e) (g e)) := by
-  unfold Different
-  apply Checks.not
-  exact Checks.and (Checks.all h (Checks.mem Reads.self.snd k.lift))
-    (Checks.all k (Checks.mem Reads.self.snd h.lift))
-
 def Stages (u : Indices) (m : ℕ) (xs : List (List ℕ)) : Prop :=
   0 < xs.length ∧ (∀ l ∈ xs, ∀ n ∈ l, n < m) ∧
     Loop u xs fun i => Loop u xs fun j => i ≠ j →
       Different (xs.getD i []) (xs.getD j [])
-
-private theorem stageTest {f : E → Indices} {g : E → ℕ} {l : E → List (List ℕ)}
-    (h : Reads f) (k : Reads g) (t : Reads l) :
-    Checks (fun e => Stages (f e) (g e) (l e)) := by
-  have i : Reads (fun e : E × ℕ => e.2) := Reads.self.snd
-  have j : Reads (fun e : (E × ℕ) × ℕ => e.2) := Reads.self.snd
-  unfold Stages
-  refine Checks.and (ltLen (Reads.const 0) t) (Checks.and ?_ ?_)
-  · apply Checks.all t
-    exact Checks.all Reads.self.snd (Checks.lt Reads.self.snd k.lift.lift)
-  · exact loopTest h t (loopTest h.lift t.lift ((Checks.eq i.lift j).not.imp
-      (differentTest (getD t.lift.lift i.lift []) (getD t.lift.lift j []))))
 
 /- Every job lists one processing time per stage (its length is an index equal to the number
 of stages), and all of them are `1`. -/
 def UnitCheck (u : Indices) (xs : List (List ℕ)) (jobs : List (List ℕ)) : Prop :=
   ∀ job ∈ jobs, (∃ n ∈ u.1, xs.length = n ∧ job.length = n) ∧ ∀ p ∈ job, p = 1
 
-private theorem unitTest {f : E → Indices} {g l : E → List (List ℕ)}
-    (h : Reads f) (k : Reads g) (t : Reads l) :
-    Checks (fun e => UnitCheck (f e) (g e) (l e)) := by
-  have v : Reads (fun e : E × List ℕ => e.2) := Reads.self.snd
-  have n : Reads (fun e : (E × List ℕ) × ℕ => e.2) := Reads.self.snd
-  unfold UnitCheck
-  apply Checks.all t
-  refine Checks.and (Checks.any h.fst.lift ?_) (Checks.all v (Checks.eq n (Reads.const 1)))
-  exact (Checks.lengthEq k.lift.lift n).and (Checks.lengthEq v.lift n)
-
 /- Both endpoints of every arc are jobs. -/
 def ArcCheck (jobs : List (List ℕ)) (es : List (ℕ × ℕ)) : Prop :=
   ∀ p ∈ es, p.1 < jobs.length ∧ p.2 < jobs.length
 
-private theorem arcTest {g : E → List (List ℕ)} {l : E → List (ℕ × ℕ)}
-    (k : Reads g) (t : Reads l) :
-    Checks (fun e => ArcCheck (g e) (l e)) := by
-  have p : Reads (fun e : E × (ℕ × ℕ) => e.2) := Reads.self.snd
-  unfold ArcCheck
-  apply Checks.all t
-  exact Checks.and (ltLen p.fst k.lift) (ltLen p.snd k.lift)
-
 def cell (z : Table) (i s : ℕ) : ℕ :=
   (z.getD i []).getD s 0
-
-private theorem cellAt {f : E → Table} {a b : E → ℕ}
-    (h : Reads f) (i : Reads a) (s : Reads b) :
-    Reads (fun e => cell (f e) (a e) (b e)) :=
-  getD (getD h i []) s 0
 
 variable (rel : ℕ → ℕ → Prop)
 
@@ -176,50 +106,32 @@ def PairCheck (x : Input) (z : Table) (i s j t : ℕ) : Prop :=
       cell z i s ≠ cell z j t) ∧
     ((i, j) ∈ x.2.2.2.1 → cell z i s < cell z j t)
 
-private theorem pairTest (testRel : TestRel rel) {f : E → Input} {g : E → Table} {a b c d : E → ℕ}
-    (x : Reads f) (z : Reads g) (i : Reads a) (s : Reads b) (j : Reads c) (t : Reads d) :
-    Checks (fun e => PairCheck rel (f e) (g e) (a e) (b e) (c e) (d e)) := by
-  have u := cellAt z i s
-  have v := cellAt z j t
-  have share := Checks.any (p := fun e k => k ∈ (f e).2.1.getD (d e) [])
-    (getD x.snd.fst s []) (Checks.mem Reads.self.snd (getD x.snd.fst.lift t.lift []))
-  exact ((Checks.eq i j).imp ((testRel s t).imp (testRel u v))).and
-    ((((Checks.eq i j).and (Checks.eq s t)).not.imp (share.imp (Checks.eq u v).not)).and
-      ((Checks.edge x.snd.snd.snd.fst i j).imp (Checks.lt u v)))
-
 def Schedule (x : Input) (u : Indices) (z : Table) : Prop :=
   Loop u x.2.2.1 fun i => Loop u x.2.1 fun s =>
     cell z i s < x.2.2.2.2 ∧ Loop u x.2.2.1 fun j => Loop u x.2.1 fun t => PairCheck rel x z i s j t
-
-private theorem scheduleTest (testRel : TestRel rel) {f : E → Input} {g : E → Indices}
-    {l : E → Table} (x : Reads f) (h : Reads g) (z : Reads l) :
-    Checks (fun e => Schedule rel (f e) (g e) (l e)) := by
-  have i : Reads (fun e : E × ℕ => e.2) := Reads.self.snd
-  have s : Reads (fun e : (E × ℕ) × ℕ => e.2) := Reads.self.snd
-  have j : Reads (fun e : ((E × ℕ) × ℕ) × ℕ => e.2) := Reads.self.snd
-  have t : Reads (fun e : (((E × ℕ) × ℕ) × ℕ) × ℕ => e.2) := Reads.self.snd
-  have p := pairTest rel testRel x.lift.lift.lift.lift z.lift.lift.lift.lift
-    i.lift.lift.lift s.lift.lift j.lift t
-  have q := Checks.lt (cellAt z.lift.lift i.lift s) x.snd.snd.snd.snd.lift.lift
-  have r := x.snd.snd.fst
-  have m := x.snd.fst
-  exact loopTest h r (loopTest h.lift m.lift (q.and (loopTest h.lift.lift r.lift.lift
-    (loopTest h.lift.lift.lift m.lift.lift.lift p))))
 
 def Accept (x : Input) (w : Cert) : Prop :=
   Covers w.1 x.2.1 ∧ Covers w.1 x.2.2.1 ∧ Stages w.1 x.1 x.2.1 ∧
     UnitCheck w.1 x.2.1 x.2.2.1 ∧ ArcCheck x.2.2.1 x.2.2.2.1 ∧ Schedule rel x w.1 w.2
 
 private theorem acceptTest (testRel : TestRel rel) :
-    Checks (fun e : Input × Cert => Accept rel e.1 e.2) := by
-  have x : Reads (fun e : Input × Cert => e.1) := Reads.self.fst
-  have w : Reads (fun e : Input × Cert => e.2) := Reads.self.snd
-  have u := w.fst
-  have m := x.snd.fst
-  have r := x.snd.snd.fst
-  exact (coversTest u m).and ((coversTest u r).and ((stageTest u x.fst m).and
-    ((unitTest u m r).and ((arcTest r x.snd.snd.snd.fst).and
-      (scheduleTest rel testRel x u w.snd)))))
+    ∃ V : Input × Cert → Bool, PolyRaw V ∧ ∀ i c, V (i, c) = true ↔ Accept rel i c := by
+  classical
+  -- Run the given relation test on the canonical encoding of a pair of naturals.
+  obtain ⟨r, hr, he⟩ := testRel (α := ℕ × ℕ) Reads.self.fst Reads.self.snd
+  let R := fun p : ℕ × ℕ => r (bitEncode p)
+  have hR : PolyRaw R := ⟨_, polyBit hr, fun _ => rfl⟩
+  have hrel (a b : ℕ) : rel a b ↔ R (a, b) = true := (he (bitDecode_bitEncode (a, b))).symm
+  refine ⟨fun z => decide (Accept rel z.1 z.2), ?_, fun _ _ => decide_eq_true_iff⟩
+  have imp (p q : Prop) [Decidable (p → q)] [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by
+    rw [Bool.eq_iff_iff]
+    simp [imp_iff_not_or]
+  simp only [Accept, Covers, Stages, UnitCheck, ArcCheck, Schedule, Loop, Different, PairCheck,
+    cell, hrel, ne_eq]
+  simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and, imp,
+    Bool.decide_eq_true]
+  fun_prop
 
 theorem stage_iff {u : Indices} {xs : List (List ℕ)} (h : Covers u xs) (m : ℕ) :
     Stages u m xs ↔ StagesWellFormed m xs := by
@@ -428,43 +340,31 @@ theorem cert_length_le {x : Bits} {i : Input} (hx : bitDecode x = some i)
   have h₄ : 1 ≤ (x.length + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
   nlinarith
 
+private theorem encodings :
+    PolyCanonical Input ∧ PolyDecodable Input ∧ PolyCanonical Cert ∧ PolyDecodable Cert := by
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have ct := polyCanonical_list (polyCanonical_list cn)
+  have dt := polyDecodable_list (polyDecodable_list dn)
+  exact ⟨polyCanonical_prod cn (polyCanonical_prod ct (polyCanonical_prod ct
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))),
+    polyDecodable_prod dn (polyDecodable_prod dt (polyDecodable_prod dt
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))),
+    polyCanonical_prod (polyCanonical_prod (polyCanonical_list cn) ct) ct,
+    polyDecodable_prod (polyDecodable_prod (polyDecodable_list dn) dt) dt⟩
+
 theorem verifier_exists_of_testRel (testRel : TestRel rel) :
     ∃ R : Bits × Bits → Bool, IsPolyTime R ∧
     ∀ x w, R (x, w) = true ↔
       ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Accept rel i c := by
-  obtain ⟨r, hr, hs⟩ := acceptTest rel testRel
-  have hll : PolyDecodable (List (List ℕ)) :=
-    polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hdec : PolyDecodable (Input × Cert) :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hll
-      (polyDecodable_prod hll (polyDecodable_prod
-        (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-        polyDecodable_nat))))
-      (polyDecodable_prod (polyDecodable_prod (polyDecodable_list polyDecodable_nat) hll) hll)
-  refine ⟨fun q => (bitDecode (α := Input × Cert) (delimit q.1 ++ q.2)).isSome &&
-    r (delimit q.1 ++ q.2), ?_, fun x w => ⟨fun h => ?_, ?_⟩⟩
-  · have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-      Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-    have hy := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-    refine polyFromRaw (IsPolyTime.combine Bool.and (hdec _ hy) (hy.comp hr)) fun q => ?_
-    obtain ⟨x, w⟩ := q
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode]
-  · simp only [Bool.and_eq_true, Option.isSome_iff_exists] at h
-    obtain ⟨⟨⟨i, c⟩, he⟩, hrt⟩ := h
-    have hf := decode_pair_fields he
-    simp only [firstFrame_delimit, afterFrame_delimit] at hf
-    exact ⟨i, c, hf.1, hf.2, (hs he).mp hrt⟩
-  · rintro ⟨i, c, hi, hc, ha⟩
-    have he : bitDecode (α := Input × Cert) (delimit x ++ w) = some (i, c) := by
-      simp [GraphColoring.Verification.Top.decode_delimit_append, hi, hc]
-    simp [he, (hs he).mpr ha]
-
-private theorem verifier_exists : ∃ R : Bits × Bits → Bool, IsPolyTime R ∧
-    ∀ x w, R (x, w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Accept (· < ·) i c :=
-  verifier_exists_of_testRel (· < ·) @Checks.lt
+  obtain ⟨V, hV, he⟩ := acceptTest rel testRel
+  obtain ⟨hi, hi', hc, hc'⟩ := encodings
+  have hp : PolyRaw (fun q : Bits × Bits => delimit q.1 ++ q.2) :=
+    PolyRaw.append (PolyRaw.fst.comp (PolyRaw.of_bits StreamScan.polyDelimit)) PolyRaw.snd
+  have hd := PolyRaw.decodeElim (polyCanonical_prod hi hc) (polyDecodable_prod hi' hc') hV false
+  refine ⟨_, hp.isPolyTime.comp hd, fun x w => ?_⟩
+  rw [Function.comp_apply, bitDecode_prod_of_undelimit (undelimit_delimit x w)]
+  cases bitDecode (α := Input) x <;> cases bitDecode (α := Cert) w <;> simp [he]
 
 end Helpers
 
@@ -472,22 +372,17 @@ end Helpers
 certificate checkable in polynomial time. -/
 public theorem multiprocessorTaskFlowShopPrecedenceMakespan_mem_NP :
     multiprocessorTaskFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨R, hR, hiff⟩ := verifier_exists
-  refine ⟨Polynomial.C 80 * (Polynomial.X + 1) ^ 3, R, hR, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none =>
-    simp [multiprocessorTaskFlowShopPrecedenceMakespanDec, hx, hiff]
-  | some i =>
-    simp only [multiprocessorTaskFlowShopPrecedenceMakespanDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, σ, hs, hk⟩
-      refine ⟨bitEncode ((indicesOf (i.2.1.length + i.2.2.1.length), tableOf i σ) : Cert),
-        ?_, (hiff _ _).mpr ⟨i, _, hx, bitDecode_bitEncode _, complete hw hs hk⟩⟩
-      simpa using cert_length_le hx σ fun j s => (finish_iff σ j _).mp (hk j) s
-    · rintro ⟨w, -, hv⟩
-      obtain ⟨i', c, hi', -, ha⟩ := (hiff _ _).mp hv
-      rw [hi'] at hx
-      cases hx
-      exact sound ha
+  obtain ⟨V, hV, he⟩ := acceptTest (· < ·) @DecodedInputTests.Checks.lt
+  obtain ⟨hi, hi', hc, hc'⟩ := encodings
+  refine Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw hi hi' hc hc'
+    (P := fun i => WellFormed i ∧ MultiprocessorTaskFlowShopPrecedenceMakespanFeasible i)
+    ?_ hV (fun i c h => sound ((he i c).mp h)) (Polynomial.C 80 * (Polynomial.X + 1) ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := Input) x <;>
+      simp [multiprocessorTaskFlowShopPrecedenceMakespanDec, hx]
+  · rintro i ⟨hw, σ, hs, hk⟩
+    refine ⟨(indicesOf (i.2.1.length + i.2.2.1.length), tableOf i σ),
+      (he i _).mpr (complete hw hs hk), ?_⟩
+    simpa using cert_length_le (bitDecode_bitEncode i) σ fun j s => (finish_iff σ j _).mp (hk j) s
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespan
