@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.DGScalarExtensionModels
-import MathlibExt.CategoryTheory.EnrichedDGModuleRestriction
+public import MathlibExt.CategoryTheory.EnrichedDGModuleRestriction
 import MathlibExt.CategoryTheory.DGScalarExtensionUnit
 import MathlibExt.CategoryTheory.DGModuleAcyclicHom
 import MathlibExt.CategoryTheory.DGModuleHomogeneousMaps
@@ -46,7 +46,11 @@ variable {k : Type u} [CommRing k] {C D : DGCat k} {f : C ⟶ D}
 
 private abbrev res (f : C ⟶ D) := enriched_dg_module_restriction k C D f
 
-private theorem unique_res (R : RestrictionModel f) : R = res f := by
+/-- Every model of the restriction of right DG modules along a DG functor `f` is equal to the model
+`enriched_dg_module_restriction k C D f`. -/
+public theorem unique_res (R : RestrictionModel f) :
+    R = enriched_dg_module_restriction k C D f := by
+  change R = res f
   suffices R.functor = (res f).functor by
     cases R
     cases h : res f

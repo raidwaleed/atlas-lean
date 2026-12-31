@@ -187,7 +187,7 @@ private theorem homogeneousLift_map_comp (k : Type u) [CommRing k]
   exact Cochain.map_comp _ _ _ h _
 
 /-- The homogeneous lift preserves DG composition. -/
-private theorem homogeneousLift_dgComp (k : Type u) [CommRing k]
+theorem homogeneousLift_dgComp (k : Type u) [CommRing k]
     (F G K : Cochains k) {p q n : ℤ} (a : DGHom k p F G) (b : DGHom k q G K)
     (h : p + q = n) :
     homogeneousLift k (dgComp k a b h)
