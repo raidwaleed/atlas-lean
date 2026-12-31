@@ -74,21 +74,6 @@ theorem assemblyPrefix_attaching_squares :
     (⟨a.1, by change labels a.1 ≤ i; exact le_rfl⟩ : after i)
     (H.attachingSquares i _)
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
 /-- The actual history constructs sameLabels on the same original objects and labels. -/
 def sameLabels : P ≃ (⊤ : LowerSet P) where
   toFun p := ⟨p, by trivial⟩
@@ -178,10 +163,6 @@ theorem sameLabelTree_good :
     r.ord A s X (sameLabels (P := P)) r.tree chi (inferInstance : Fact chi.IsRegular) r.good
 
 end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
 
 noncomputable section
 
@@ -285,23 +266,6 @@ def sameLabelLowerIso (D : LowerSet P) :
       (@sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A s X O M chi
         (inferInstance : Fact chi.IsRegular)  H).toPreorder
   exact (N.isColimit car).coconePointUniqueUpToIso hUP
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData
-      (@CellTree.diagram C cCategory P pOrder A s X O))
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
 
 local notation "finalOrder" => @sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A
                                 s X O M chi (inferInstance : Fact chi.IsRegular)  H
@@ -423,36 +387,6 @@ theorem sameLabelLowerIso_hom_eq_desc (D : LowerSet P) :
         (@CellTree.diagram C cCategory P finalOrder A s X finalTree)
         oldDiagram finalBeta M D) p).symm
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
-local notation "finalOrder" => @sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A
-                                s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalTree" => @sameLabelTree P pOrder originalWellFounded C cCategory cColimits A s
-                               X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalMap" => @sameLabelHom P pOrder originalWellFounded C cCategory cColimits A s X
-                              O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalBeta" => @sameLabelComparison P pOrder originalWellFounded C cCategory
-                               cColimits A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalData" => @sameLabelLowerData P pOrder originalWellFounded C cCategory cColimits
-                               A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalCarrier" => @sameLabelLowerCarrier P pOrder originalWellFounded C cCategory
-                                  cColimits A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalIso" => @sameLabelLowerIso P pOrder originalWellFounded C cCategory cColimits A
-                              s X O M chi (inferInstance : Fact chi.IsRegular)  H
-
 theorem sameLabelLowerCarrier_top : finalCarrier (⊤ : LowerSet P) =
     (letI := finalOrder; (⊤ : LowerSet P)) := by
   apply SetLike.coe_injective
@@ -487,35 +421,6 @@ theorem sameLabelEndpoint_inv_root :
   Under.w (@sameLabelEndpointIso P pOrder originalWellFounded C cCategory cColimits A s X O M chi
       (inferInstance : Fact chi.IsRegular)  H).inv
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
-local notation "finalOrder" => @sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A
-                                s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalTree" => @sameLabelTree P pOrder originalWellFounded C cCategory cColimits A s
-                               X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalMap" => @sameLabelHom P pOrder originalWellFounded C cCategory cColimits A s X
-                              O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalBeta" => @sameLabelComparison P pOrder originalWellFounded C cCategory
-                               cColimits A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalData" => @sameLabelLowerData P pOrder originalWellFounded C cCategory cColimits
-                               A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalCarrier" => @sameLabelLowerCarrier P pOrder originalWellFounded C cCategory
-                                  cColimits A s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalIso" => @sameLabelLowerIso P pOrder originalWellFounded C cCategory cColimits A
-                              s X O M chi (inferInstance : Fact chi.IsRegular)  H
 local notation "endIso" => @sameLabelEndpointIso P pOrder originalWellFounded C cCategory cColimits
                             A s X O M chi (inferInstance : Fact chi.IsRegular)  H
 
@@ -548,21 +453,6 @@ theorem sameLabelEndpoint_fac (p : P) :
   exact (Category.assoc _ _ _).trans
     (congrArg (fun k => (finalBeta).app p ≫ k) originalLeg)
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
 theorem sameLabelTree_cell_square (p : P) :
     letI := @sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A s X O M chi
         (inferInstance : Fact chi.IsRegular)  H
@@ -580,31 +470,7 @@ theorem sameLabelTree_cell_square (p : P) :
   let r := assemblyPrefix O M chi H
   exact assemblyPrefix_cell_squares O M chi H ((sameLabels (P := P)) p)
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
 open TreeProjection
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [cColimits : HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular]
-  (H : CompleteRefiningHistory O M chi)
-
-local notation "finalOrder" => @sameLabelOrder P pOrder originalWellFounded C cCategory cColimits A
-                                s X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalTree" => @sameLabelTree P pOrder originalWellFounded C cCategory cColimits A s
-                               X O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalMap" => @sameLabelHom P pOrder originalWellFounded C cCategory cColimits A s X
-                              O M chi (inferInstance : Fact chi.IsRegular)  H
-local notation "finalBeta" => @sameLabelComparison P pOrder originalWellFounded C cCategory
-                               cColimits A s X O M chi (inferInstance : Fact chi.IsRegular)  H
 
 theorem sameLabelHom_strict :
     @StrictMono P P (finalOrder).toPreorder pOrder.toPreorder finalMap := by
