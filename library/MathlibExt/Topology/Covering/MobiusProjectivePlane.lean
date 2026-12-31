@@ -734,14 +734,8 @@ def axisParam : Circle ≃ₜ Axis :=
     axQ.homeomorph
 
 lemma axis_at (u : Circle) : axisParam (square u) = axisPoint u := by
-  change
-    axQ.homeomorph
-        ((Homeomorph.Quotient.congrRight (r := Setoid.ker squareCM) (r' :=
-            Setoid.ker axisCM) (fun x y ↦ (axis_pair x y).symm))
-          (sqQ.homeomorph.symm (squareCM u))) =
-      _
-  rw [show sqQ.homeomorph.symm (squareCM u) = Quotient.mk _ u from
-      sqQ.homeomorph.symm_apply_eq.mpr rfl]
+  change axisParam (sqQ.homeomorph (Quotient.mk _ u)) = _
+  simp only [axisParam, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]
   rfl
 
 variable (h : Circle ≃ₜ Axis)

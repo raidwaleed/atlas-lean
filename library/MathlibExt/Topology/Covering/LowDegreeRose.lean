@@ -225,15 +225,8 @@ private def parametrization (V : Set B) : (pos ⁻¹' V) × Fin d → (projectio
 
 private lemma param_q {V : Set B} (hV : IsOpen V) : IsQuotientMap (parametrization a V) := by
   let h : (pos ⁻¹' V) × Fin d ≃ₜ raw a ⁻¹' ((projection a) ⁻¹' V) :=
-    { toFun z := ⟨(z.1.val, z.2), z.1.property⟩
-      invFun z := (⟨z.val.1, z.property⟩, z.val.2)
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun :=
-        ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd).subtype_mk _
-      continuous_invFun :=
-        ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-          (continuous_snd.comp continuous_subtype_val) }
+    ((Homeomorph.refl (pos ⁻¹' V)).prodCongr (Homeomorph.Set.univ (Fin d)).symm).trans <|
+      (Homeomorph.Set.prod _ _).symm.trans (Homeomorph.setCongr Set.prod_univ)
   exact
     ((rawQ a).restrictPreimage_isOpen (hV.preimage (projection a).continuous)).comp
       h.isQuotientMap
@@ -264,16 +257,9 @@ private lemma evenly {V : Set B} (hV : IsOpen V) (g : pos ⁻¹' V → Equiv.Per
     (q.homeomorph.symm.trans (Homeomorph.Quotient.congrRight same)).trans r.homeomorph
   refine ⟨inferInstance, V, hb, hV, hV.preimage (projection a).continuous, H, ?_⟩
   intro y; obtain ⟨x, rfl⟩ := q.surjective y
-  have h : H (F x) = G x := by
-    change
-      r.homeomorph
-          ((Homeomorph.Quotient.congrRight (r := Setoid.ker f) (r' := Setoid.ker t) same)
-            (q.homeomorph.symm (F x))) =
-        G x
-    rw [show q.homeomorph.symm (F x) = Quotient.mk _ x from
-        q.homeomorph.symm_apply_eq.mpr rfl]
-    rfl
-  exact congrArg (fun z : V × Fin d ↦ z.1.val) h
+  change (H (q.homeomorph (Quotient.mk _ x))).1.val = _
+  simp only [H, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]
+  rfl
 
 theorem covering : IsCoveringMap (projection a) := by
   classical
