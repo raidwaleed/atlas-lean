@@ -12,7 +12,7 @@ with the diffusion and tactic coefficients
 
 $$D_u(u,v) = \frac{D K_u^2K_v^2}{2(K_uK_v+uv)^2},\qquad \chi_1(u,v) = \frac{D K_uK_v u}{2(K_uK_v+uv)^2},\qquad \chi_2(u,n) = \frac{K_1K_u}{(1+n/K_n)^2(K_uK_n+un)},$$
 
-no-flux boundary conditions, and initial data $u_0, m_0 \ge 0$ and $v_0, n_0 > 0$. Here $D$, $D_m$, $K_1$, $\alpha$, $\delta$, $\lambda$, $\beta_1$, $\beta_2$ and $\gamma$ are positive constants, $K_u$, $K_v$ and $K_n$ are the carrying capacities of $u$, $v$ and $n$, and $K_m$ is the maximal mycolactone level.
+no-flux boundary conditions, and initial data $u_0, m_0 \ge 0$ and $v_0, n_0 > 0$, with $v_0, n_0 \in C^{2+\theta}(\overline\Omega)$ for some $\theta\in(0,1)$ and compatible with the boundary conditions (assumed here; not stated in the source). Here $D$, $D_m$, $K_1$, $\alpha$, $\delta$, $\lambda$, $\beta_1$, $\beta_2$ and $\gamma$ are positive constants, $K_u$, $K_v$ and $K_n$ are the carrying capacities of $u$, $v$ and $n$, and $K_m$ is the maximal mycolactone level.
 
 **Theorem.** A global existence result along the same lines holds for the second model, derived from a lattice (biased random walk) approach, in which the diffusion and tactic coefficients depend nonlinearly on $(u, v, n)$: the system above has a solution that exists globally in time.
 
