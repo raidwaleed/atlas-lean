@@ -89,34 +89,15 @@ theorem CountStep.holdsBefore_iff {h k h' : L → ℕ} {op : Instruction L}
       | .release a => if h' a = 0 then s ++ [.unlock i a] else s
     ∀ b, HoldsBefore next i b .exclusive next.length ↔ 0 < h' b := by
   cases op with
-  | cpu =>
-    change h' = h at step
-    exact step.symm ▸ recorded
-  | acquire a =>
+  | cpu => exact (show h' = h from step).symm ▸ recorded
+  | acquire a | release a =>
     intro next b
     simp only [CountStep] at step
     dsimp only [next]
-    rw [holdsBefore_append, recorded]
-    by_cases hb : b = a
-    · subst b
-      simp [step.2.1]
-    · simp [Ne.symm hb, step.2.2 b hb]
-  | release a =>
-    intro next b
-    simp only [CountStep] at step
-    dsimp only [next]
-    split
-    · rw [holdsBefore_append, recorded]
-      by_cases hb : b = a
-      · subst b
-        simp [‹h' a = 0›]
-      · simp [Ne.symm hb, step.2.2 b hb]
-    · rw [recorded]
-      by_cases hb : b = a
-      · subst b
-        have := step.1
-        omega
-      · rw [step.2.2 b hb]
+    try split -- Only a release tests whether the new count is zero.
+    all_goals
+      simp only [holdsBefore_append, recorded]
+      by_cases hb : b = a <;> grind only
 
 /-- A configuration pairs the two threads' local states. Each consists of a vertex and one
 natural number per lock. The threads can have different vertex types.
@@ -151,19 +132,8 @@ private theorem CountStep.preserve {h k h' : L → ℕ} {op : Instruction L}
     (step : CountStep h k op h') (excl : ∀ a, h a = 0 ∨ k a = 0) :
     ∀ a, h' a = 0 ∨ k a = 0 := by
   intro b
-  cases op with
-  | cpu =>
-    change h' = h at step
-    rw [step]
-    exact excl b
-  | acquire a | release a =>
-    simp only [CountStep] at step
-    by_cases hb : b = a
-    · subst b
-      have := excl a
-      omega
-    · rw [step.2.2 b hb]
-      exact excl b
+  specialize excl b
+  cases op <;> simp only [CountStep] at step <;> grind only
 
 /-- For two finite control graphs and a finite set of locks, every configuration reachable
 from the designated vertices with zero initial counts has, for each lock, at least one
@@ -175,17 +145,9 @@ theorem interleaving_mutual_exclusion [Finite L] [Finite V] [Finite W]
   let exclusive (x : Config V W L) := ∀ a, x.1.2 a = 0 ∨ x.2.2 a = 0
   have inv : (interleaving A B v w).2.TrInv exclusive := by
     intro x label z h hx
-    cases label with
-    | inl op =>
-      rcases h with ⟨_, step, eq⟩
-      unfold exclusive
-      rw [eq]
-      exact step.preserve hx
-    | inr op =>
-      rcases h with ⟨_, step, eq⟩
-      intro a
-      rw [eq]
-      exact (step.preserve (fun b => (hx b).symm) a).symm
+    cases label <;> obtain ⟨_, step, peer⟩ := h <;> intro a <;> rw [peer]
+    · exact step.preserve hx a
+    · exact (step.preserve (fun b => (hx b).symm) a).symm
   obtain ⟨trace, steps⟩ := reach
   exact LTS.mtrInv_of_trInv inv _ trace _ steps (fun _ => Or.inl rfl)
 
