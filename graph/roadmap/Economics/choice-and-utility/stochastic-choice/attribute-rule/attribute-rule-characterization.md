@@ -1,12 +1,13 @@
 # Under strong richness, the complete attribute rules are characterized
 
-Let $\rho$ be a random choice rule on the finite subsets of a nonempty set $S$, with elimination of duplicates, weak independence, strong richness and complete attribute rules as on the page [Attribute rules, duplicates and strong richness](attribute-rules.md).
+Let $\rho$ be a random choice rule on the finite subsets of a nonempty set $S$, with elimination of duplicates, weak independence and strong richness as on the page [Duplicates, weak independence and strong richness](duplicates-weak-independence-and-strong-richness.md) and complete attribute rules as on the page [Complete attribute rules](complete-attribute-rules.md).
 
 **Theorem.** A random choice rule that satisfies strong richness satisfies weak independence and elimination of duplicates if and only if it is a complete attribute rule.
 
 ## Depends on
 
-- [Attribute rules, duplicates and strong richness](attribute-rules.md)
+- [Duplicates, weak independence and strong richness](duplicates-weak-independence-and-strong-richness.md)
+- [Complete attribute rules](complete-attribute-rules.md)
 
 ## Sources
 

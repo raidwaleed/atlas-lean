@@ -1,12 +1,14 @@
-# Attribute values and intensities are unique up to scale
+# Uniqueness of attribute values and intensities
 
-Let $\rho$ be a random choice rule on the finite subsets of a nonempty set $S$, with attribute systems, strong richness and complete attribute rules as on the page [Attribute rules, duplicates and strong richness](attribute-rules.md). Each attribute is identified with the set of objects that have it, so an attribute set is a set of nonempty subsets of $S$.
+Let $\rho$ be a random choice rule on the finite subsets of a nonempty set $S$, with attribute systems as on the page [Attribute rules](attribute-rules.md), strong richness as on the page [Duplicates, weak independence and strong richness](duplicates-weak-independence-and-strong-richness.md) and complete attribute rules as on the page [Complete attribute rules](complete-attribute-rules.md). On this page every attribute is also required to be had by at least one object. Each attribute is identified with the set of objects that have it, so an attribute set is a set of nonempty subsets of $S$.
 
 **Proposition.** Let $(w, \eta)$ with attribute set $Z$ and $(\hat w, \hat \eta)$ with attribute set $\hat Z$ be attribute systems, and let $\rho$ be a complete attribute rule that satisfies strong richness. Both systems represent $\rho$ if and only if $(w, \eta)$ represents $\rho$, $\hat Z = Z$, and there are $\alpha > 0$ and $\beta_x > 0$ for $x \in Z$ with $\hat w = \alpha w$ and $\hat \eta^x = \beta_x \eta^x$ for every $x \in Z$.
 
 ## Depends on
 
-- [Attribute rules, duplicates and strong richness](attribute-rules.md)
+- [Attribute rules](attribute-rules.md)
+- [Duplicates, weak independence and strong richness](duplicates-weak-independence-and-strong-richness.md)
+- [Complete attribute rules](complete-attribute-rules.md)
 
 ## Proof depends on
 
