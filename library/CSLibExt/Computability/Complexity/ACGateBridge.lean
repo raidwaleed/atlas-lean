@@ -326,13 +326,8 @@ theorem size_toCircuit {n : ℕ} (C : List (ACGate n)) (hC : WellFormedCircuit C
 
 /-! ### Depth -/
 
-private theorem foldr_max_le_iff (l : List ℕ) (D : ℕ) : l.foldr max 0 ≤ D ↔ ∀ a ∈ l, a ≤ D := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [ih]
-
 private theorem le_foldr_max {l : List ℕ} {a : ℕ} (ha : a ∈ l) : a ≤ l.foldr max 0 :=
-  (foldr_max_le_iff l _).mp le_rfl a ha
+  List.le_max_of_le' 0 ha le_rfl
 
 private theorem fin_foldl_max {m : ℕ} (F : Fin m → ℕ) (init : ℕ) :
     Fin.foldl m (fun d j => max d (F j)) init = max init ((List.ofFn F).foldr max 0) := by
@@ -352,8 +347,7 @@ private theorem gateDepthOf_le_add {n : ℕ} (ds es : List ℕ) (g : ACGate n) (
       List.foldr max 0 (l.map fun a => ds.getD a 0) ≤
         List.foldr max 0 (l.map fun a => es.getD a 0) + e := by
     intro l hl
-    rw [foldr_max_le_iff]
-    intro b hb
+    refine List.max_le_of_forall_le _ _ fun b hb => ?_
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
     exact (hl a ha).trans
       (Nat.add_le_add_right (le_foldr_max (List.mem_map_of_mem (f := fun a => es.getD a 0) ha)) e)
@@ -490,8 +484,8 @@ theorem outputDepths_toCircuit_eq {n : ℕ} (C : List (ACGate n)) (hC : WellForm
 /-- The CSLib circuit of a well-formed flat circuit is at least as deep as the flat circuit. -/
 theorem circuitDepth_le_depth_toCircuit {n : ℕ} (C : List (ACGate n))
     (hC : WellFormedCircuit C) : circuitDepth C ≤ (toCircuit C hC).depth := by
-  rw [circuitDepth, foldr_max_le_iff]
-  intro a ha
+  rw [circuitDepth]
+  refine List.max_le_of_forall_le _ _ fun a ha => ?_
   obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem ha
   have ht' : t < C.length := by simpa using ht
   exact (getElem_circuitDepths_le_outputDepths_toCircuit C hC ⟨t, ht'⟩).trans
