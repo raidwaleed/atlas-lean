@@ -88,9 +88,10 @@ private lemma iUnion_withRest {ι : Type*} (F : ι → Set X) : ⋃ o, withRest 
   · exact ⟨none, hx⟩
 
 private lemma measure_withRest_none {m : Measure X} [IsProbabilityMeasure m] {ι : Type*}
-    [Fintype ι] {F : ι → Set X} (hF : ∀ i, MeasurableSet (F i))
-    (hd : Pairwise (Function.onFun Disjoint F)) : m (withRest F none) = 1 - ∑ i, m (F i) := by
-  rw [withRest, prob_compl_eq_one_sub (MeasurableSet.iUnion hF), measure_iUnion hd hF,
+    [Fintype ι] {F : ι → Set X} (hF : ∀ i, NullMeasurableSet (F i) m)
+    (hd : Pairwise (Function.onFun (AEDisjoint m) F)) :
+    m (withRest F none) = 1 - ∑ i, m (F i) := by
+  rw [withRest, prob_compl_eq_one_sub₀ (NullMeasurableSet.iUnion hF), measure_iUnion₀ hd hF,
     tsum_fintype]
 
 -- If a bijection carries every cell to the permuted cell outside a set `Bad`, then images of
@@ -121,14 +122,18 @@ private lemma symmDiff_subset_image {L : ℕ} (G : Fin L → Set X)
     exact hyP ⟨x, Set.mem_iUnion₂.2 ⟨t', ht, hxt'⟩, rfl⟩
 
 /-- **Conjugates of an aperiodic automorphism approximate permutations.** Let $X$ be a standard
-Borel space, $m$ a probability measure on $X$ under which every singleton has measure $0$, and
-$W$ an aperiodic automorphism of $(X, m)$. Let $G_0, \dots, G_{L-1}$ be a partition of $X$ into
-measurable cells of measure $1/L$, $\sigma$ a permutation of the cells and $\varepsilon > 0$.
-Then there is an automorphism $R$ of $(X, m)$ such that for every set $J$ of indices,
+Borel space, $m$ a measure on $X$ and $W$ an aperiodic automorphism of $(X, m)$. Let $L \ge 1$ and
+$G_0, \dots, G_{L-1}$ be a partition of $X$ into measurable cells of measure $1/L$, $\sigma$ a
+permutation of the cells and $\varepsilon > 0$. Then there is an automorphism $R$ of $(X, m)$
+such that for every set $J$ of indices,
 $m\bigl(R W R^{-1}\bigl(\bigcup_{t \in J} G_t\bigr) \mathbin{\triangle}
-\bigcup_{t \in J} G_{\sigma(t)}\bigr) < \varepsilon$. -/
-theorem exists_conj_approx [StandardBorelSpace X] {m : Measure X} [IsProbabilityMeasure m]
-    [NullSingletonClass m] (W : Automorphism m)
+\bigcup_{t \in J} G_{\sigma(t)}\bigr) < \varepsilon$.
+
+No further assumption on $m$ is needed: the cells force $m(X) = L \cdot L^{-1} = 1$, and every
+singleton has measure $0$, because an atom of an aperiodic automorphism of a finite measure would
+be periodic. Halmos's formulation, for a probability measure under which every singleton has
+measure $0$, is the special case in which these consequences are assumed outright. -/
+theorem exists_conj_approx [StandardBorelSpace X] {m : Measure X} (W : Automorphism m)
     (hW : RokhlinLemmaWanted.Dynamics.IsAperiodic (W.toEquiv : X → X) m) {L : ℕ} (hL : 0 < L)
     (G : Fin L → Set X) (hGm : ∀ t, MeasurableSet (G t))
     (hGd : Pairwise (Function.onFun Disjoint G)) (hGu : (⋃ t, G t) = Set.univ)
@@ -137,6 +142,40 @@ theorem exists_conj_approx [StandardBorelSpace X] {m : Measure X} [IsProbability
       m ((((Automorphism.conj R W).toEquiv : X → X) '' (⋃ t ∈ J, G t)) ∆
         (⋃ t ∈ J, G (σ t))) < ENNReal.ofReal ε := by
   classical
+  -- The cells make `m` a probability measure.
+  have hL0 : (L : ℝ≥0∞) ≠ 0 := by exact_mod_cast hL.ne'
+  have : IsProbabilityMeasure m := ⟨by
+    rw [← hGu, measure_iUnion hGd hGm, tsum_fintype]
+    simp only [hGmeas, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    exact ENNReal.mul_inv_cancel hL0 (ENNReal.natCast_ne_top L)⟩
+  -- An atom would be periodic: the points of at least its mass form a finite set that `W`
+  -- maps into itself.
+  have : NullSingletonClass m := ⟨fun x => by
+    by_contra hx
+    have hpos : 0 < m {x} := pos_iff_ne_zero.2 hx
+    have hmass : ∀ y, m {(W.toEquiv : X → X) y} = m {y} := fun y => by
+      rw [← Set.image_singleton]; exact W.measure_image {y}
+    have hfin : Set.Finite {y : X | m {x} ≤ m ({y} : Set X)} :=
+      Measure.finite_const_le_meas_of_disjoint_iUnion m hpos (fun y => measurableSet_singleton y)
+        (fun y z hyz => Set.disjoint_singleton.2 hyz) (measure_ne_top m _)
+    have hmem : ∀ n : ℕ, (W.toEquiv : X → X)^[n] x ∈ {y : X | m {x} ≤ m ({y} : Set X)} := by
+      intro n
+      induction n with
+      | zero => exact (le_rfl : m {x} ≤ m {x})
+      | succ n ih =>
+        change m {x} ≤ m {(W.toEquiv : X → X)^[n + 1] x}
+        rw [Function.iterate_succ_apply', hmass]
+        exact ih
+    obtain ⟨a, b, hab, heq⟩ := hfin.exists_lt_map_eq_of_forall_mem hmem
+    have hper : (W.toEquiv : X → X)^[b - a] x = x := by
+      have h2 : (W.toEquiv : X → X)^[b] x =
+          (W.toEquiv : X → X)^[a] ((W.toEquiv : X → X)^[b - a] x) := by
+        rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hab.le]
+      exact (W.toEquiv.injective.iterate a) (by rw [← h2, heq])
+    have hxp : x ∈ Function.periodicPts (W.toEquiv : X → X) :=
+      Function.mk_mem_periodicPts (Nat.sub_pos_of_lt hab) hper
+    have h0 : m (Function.periodicPts (W.toEquiv : X → X)) = 0 := hW
+    exact hx (measure_mono_null (Set.singleton_subset_iff.2 hxp) h0)⟩
   have hA : IsAtomless m := MathlibExt.StandardProbabilitySpace.isAtomless_of_nullSingletonClass m
   set T : X → X := (W.toEquiv : X → X) with hTdef
   have hTinj : Function.Injective T := W.toEquiv.injective
@@ -221,12 +260,16 @@ theorem exists_conj_approx [StandardBorelSpace X] {m : Measure X} [IsProbability
     push_cast
     ring
   have hnone : m (withRest H none) = ENNReal.ofReal (2 * r) := by
-    rw [measure_withRest_none hHm hHd, hsum, ← ENNReal.ofReal_one,
+    rw [measure_withRest_none (fun p => (hHm p).nullMeasurableSet)
+      (hHd.mono fun _ _ h => h.aedisjoint), hsum, ← ENNReal.ofReal_one,
       ← ENNReal.ofReal_sub _ (by linarith : (0 : ℝ) ≤ 1 - 2 * r)]
     congr 1
     ring
   have hnoneP : m (withRest P0 none) = m (withRest H none) := by
-    rw [measure_withRest_none hP0m hP0d, measure_withRest_none hHm hHd]
+    rw [measure_withRest_none (fun p => (hP0m p).nullMeasurableSet)
+        (hP0d.mono fun _ _ h => h.aedisjoint),
+      measure_withRest_none (fun p => (hHm p).nullMeasurableSet)
+        (hHd.mono fun _ _ h => h.aedisjoint)]
     simp only [hP0meas, hHmeas]
   have hμ : ∀ o, m (withRest P0 o) = m (withRest H o)
     | none => hnoneP
