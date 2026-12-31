@@ -66,15 +66,40 @@ theorem hessianMatrix_apply {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n �
       deriv (fun s : ℝ => deriv (fun t : ℝ =>
         f (x + s • Pi.single i (1 : ℝ) + t • Pi.single j (1 : ℝ))) 0) 0 := rfl
 
+/-- **Let $E$ and $F$ be normed spaces over $\mathbb{R}$, $f : E \to F$, $p, v \in E$ and
+$s \in \mathbb{R}$. If $f$ is differentiable at $p + s v$, then $t \mapsto f(p + t v)$ has
+derivative $Df(p + s v)(v)$ at $s$.**
+
+Source: derived here. -/
+theorem hessian_hasDerivAt_line {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {p v : E} {s : ℝ}
+    (h : DifferentiableAt ℝ f (p + s • v)) :
+    HasDerivAt (fun t : ℝ => f (p + t • v)) (fderiv ℝ f (p + s • v) v) s := by
+  have hline : HasDerivAt (fun t : ℝ => p + t • v) v s := by
+    simpa using ((hasDerivAt_id s).smul_const v).const_add p
+  exact h.hasFDerivAt.comp_hasDerivAt s hline
+
+/-- **Let $E$ and $F$ be normed spaces over $\mathbb{R}$, $f : E \to F$, $p, v, w \in E$ and
+$s \in \mathbb{R}$. If the Fréchet derivative $Df$ is differentiable at $p + s v$, then
+$t \mapsto Df(p + t v)(w)$ has derivative $D(Df)(p + s v)(v)(w)$ at $s$.**
+
+Source: derived here. -/
+theorem hessian_hasDerivAt_fderiv_line {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {p v w : E} {s : ℝ}
+    (h : DifferentiableAt ℝ (fderiv ℝ f) (p + s • v)) :
+    HasDerivAt (fun t : ℝ => fderiv ℝ f (p + t • v) w)
+      (fderiv ℝ (fderiv ℝ f) (p + s • v) v w) s :=
+  (hessian_hasDerivAt_line h).clm_apply (hasDerivAt_const s w) |>.congr_deriv (by simp)
+
+-- The derivative along a line of a differentiable map.
 private theorem hessian_deriv_line {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) (hf : Differentiable ℝ f)
     (x v : E) (t : ℝ) :
-    deriv (fun s : ℝ => f (x + s • v)) t = fderiv ℝ f (x + t • v) v := by
-  have hline : HasDerivAt (fun s : ℝ => x + s • v) v t := by
-    simpa using ((hasDerivAt_id (𝕜 := ℝ) t).smul_const v).const_add x
-  simpa [Function.comp_def] using
-    ((hf (x + t • v)).hasFDerivAt.comp_hasDerivAt t hline).deriv
+    deriv (fun s : ℝ => f (x + s • v)) t = fderiv ℝ f (x + t • v) v :=
+  (hessian_hasDerivAt_line (hf (x + t • v))).deriv
 
+-- The derivative at `0` along a line of the first derivative of a twice continuously
+-- differentiable map.
 private theorem hessian_deriv_fderiv_line {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F)
     (hf : ContDiff ℝ 2 f) (x v w : E) :
@@ -82,15 +107,10 @@ private theorem hessian_deriv_fderiv_line {E F : Type*} [NormedAddCommGroup E]
       fderiv ℝ (fderiv ℝ f) x v w := by
   have hfderiv : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
-  have heval : Differentiable ℝ (fun y => fderiv ℝ f y w) :=
-    hfderiv.clm_apply (differentiable_const w)
-  rw [hessian_deriv_line _ heval]
-  simp only [zero_smul, add_zero]
-  have happ := congrArg (fun L : E →L[ℝ] F => L v)
-    (fderiv_clm_apply (c := fderiv ℝ f) (u := fun _ => w)
-      (hfderiv x) (differentiableAt_const w))
-  simpa using happ
+  simpa using
+    (hessian_hasDerivAt_fderiv_line (p := x) (v := v) (w := w) (s := 0) (hfderiv _)).deriv
 
+-- The second derivative at `0` along a line of a twice continuously differentiable function.
 private theorem hessian_deriv_deriv_line {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x v : E) :
     deriv (deriv (fun t : ℝ => f (x + t • v))) 0 =
@@ -103,7 +123,12 @@ private theorem hessian_deriv_deriv_line {E : Type*} [NormedAddCommGroup E]
   rw [hfirst]
   exact hessian_deriv_fderiv_line f hf x v v
 
-private theorem hessian_clm_apply_self_eq_sum {n : ℕ}
+/-- **Every continuous bilinear form $B$ on $\mathbb{R}^n$ and every $v \in \mathbb{R}^n$ satisfy
+$B(v)(v) = \sum_{i, j} v_i \, B(e_i)(e_j) \, v_j$, where $e_1, \dots, e_n$ is the standard basis
+of $\mathbb{R}^n$.**
+
+Source: derived here. -/
+theorem hessian_clm_apply_self_eq_sum {n : ℕ}
     (B : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) (v : Fin n → ℝ) :
     B v v = ∑ i, ∑ j, v i * B (Pi.single i 1) (Pi.single j 1) * v j := by
   classical
@@ -112,6 +137,32 @@ private theorem hessian_clm_apply_self_eq_sum {n : ℕ}
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   simp only [mul_comm, mul_left_comm]
+
+/-- **Let $f : \mathbb{R}^n \to \mathbb{R}$ be differentiable at every point near
+$x \in \mathbb{R}^n$, with Fréchet derivative $Df$ differentiable at $x$. Then for all indices
+$i, j$, the $(i, j)$ entry of the Hessian matrix of $f$ at $x$ is $D(Df)(x)(e_i)(e_j)$, where
+$e_1, \dots, e_n$ is the standard basis of $\mathbb{R}^n$.**
+
+Source: derived here. -/
+theorem hessianMatrix_eq_fderiv_fderiv_of_differentiableAt {n : ℕ} {f : (Fin n → ℝ) → ℝ}
+    {x : Fin n → ℝ} (h1 : ∀ᶠ w in nhds x, DifferentiableAt ℝ f w)
+    (h2 : DifferentiableAt ℝ (fderiv ℝ f) x) (i j : Fin n) :
+    hessianMatrix f x i j = fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
+  rw [hessianMatrix_apply]
+  have hcont : Filter.Tendsto (fun s : ℝ => x + s • Pi.single i (1 : ℝ)) (nhds 0) (nhds x) := by
+    have : Continuous (fun s : ℝ => x + s • Pi.single i (1 : ℝ)) := by fun_prop
+    simpa using this.tendsto 0
+  have hev : (fun s : ℝ => deriv (fun t : ℝ =>
+      f (x + s • Pi.single i (1 : ℝ) + t • Pi.single j (1 : ℝ))) 0) =ᶠ[nhds 0]
+      fun s => fderiv ℝ f (x + s • Pi.single i 1) (Pi.single j 1) := by
+    filter_upwards [hcont.eventually h1] with s hs
+    have := hessian_hasDerivAt_line (p := x + s • Pi.single i (1 : ℝ)) (v := Pi.single j 1)
+      (s := 0) (by simpa using hs)
+    simpa using this.deriv
+  rw [hev.deriv_eq]
+  have := hessian_hasDerivAt_fderiv_line (f := f) (p := x) (v := Pi.single i 1)
+    (w := Pi.single j 1) (s := 0) (by simpa using h2)
+  simpa using this.deriv
 
 /-- **Hessian entries as second Fréchet derivatives.** Let $f : \mathbb{R}^n \to \mathbb{R}$ be
 twice continuously differentiable and let $x \in \mathbb{R}^n$. For all indices $i, j$, the
@@ -122,11 +173,11 @@ theorem hessianMatrix_eq_fderiv_fderiv {n : ℕ} (f : (Fin n → ℝ) → ℝ)
     (hf : ContDiff ℝ 2 f) (x : Fin n → ℝ) (i j : Fin n) :
     hessianMatrix f x i j =
       fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
-  rw [hessianMatrix_apply]
   have hfdiff : Differentiable ℝ f := hf.differentiable (by norm_num)
-  simp_rw [hessian_deriv_line f hfdiff]
-  simp only [zero_smul, add_zero]
-  exact hessian_deriv_fderiv_line f hf x (Pi.single i 1) (Pi.single j 1)
+  have hfderiv : Differentiable ℝ (fderiv ℝ f) :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
+  exact hessianMatrix_eq_fderiv_fderiv_of_differentiableAt
+    (Filter.Eventually.of_forall hfdiff) (hfderiv x) i j
 
 /-- **Symmetry of the Hessian.** If $f : \mathbb{R}^n \to \mathbb{R}$ is twice continuously
 differentiable, then for every $x \in \mathbb{R}^n$ the Hessian matrix of $f$ at $x$ is symmetric:
