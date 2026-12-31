@@ -31,6 +31,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.LaplaceTransform.NewmanTauberian
+import MathlibExt.Analysis.ScalarCalculus
 import MathlibExt.NumberTheory.LSeries.InvRiemannZetaGrowth
 import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 import MathlibExt.NumberTheory.PrimeCounting.NormalizedThetaError
@@ -53,6 +54,15 @@ open scoped BigOperators
 namespace MetaMathlibExt
 
 private noncomputable abbrev loglog (x : ℝ) := log (log x)
+
+/-- For any natural exponent `k` and positive `c`, eventually `(log x)^k ≤ c * x`. -/
+private lemma eventually_log_pow_le_mul (k : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ x : ℝ in atTop, log x ^ k ≤ c * x := by
+  have h : (fun x : ℝ => log x ^ k) =o[atTop] fun x => x := by
+    simpa only [rpow_natCast, rpow_one] using
+      (isLittleO_log_rpow_rpow_atTop (k : ℝ) (by norm_num : 0 < (1 : ℝ)))
+  filter_upwards [h.bound hc, eventually_ge_atTop (0 : ℝ)] with x hx hx₀
+  exact (le_abs_self _).trans (by simpa only [Real.norm_eq_abs, abs_of_nonneg hx₀] using hx)
 
 section Theta
 
@@ -77,9 +87,7 @@ private lemma zetaRegular_bounds :
     eventually_ge_atTop D, eventually_ge_atTop K, eventually_ge_atTop (1000 : ℝ)]
     with R hR hCR hDR hKR hbig
   have hR₁ : 1 ≤ R := by linarith
-  have hRm : R ≤ R ^ m := by
-    conv_lhs => rw [← pow_one R]
-    exact pow_le_pow_right₀ hR₁ (by dsimp [m]; omega)
+  have hRm : R ≤ R ^ m := le_self_pow₀ hR₁ (by dsimp [m]; omega)
   refine ⟨?_, ?_, fun w hw => (hD w hw).trans (hDR.trans hRm)⟩
   · intro w hw hi
     by_cases hsmall : |w.im| ≤ 2
@@ -237,19 +245,13 @@ private lemma thetaPrimitive_bound :
   let R (T : ℝ) := log T ^ 4
   have hRlim : Tendsto R atTop atTop :=
     (tendsto_pow_atTop (by decide : 4 ≠ 0)).comp tendsto_log_atTop
-  have hpow : (fun T : ℝ => log T ^ (4 * (8 * (m + 1)))) =o[atTop] fun T => T := by
-    simpa only [rpow_natCast, rpow_one] using
-      (isLittleO_log_rpow_rpow_atTop ((4 * (8 * (m + 1)) : ℕ) : ℝ) (by norm_num : 0 < (1 : ℝ)))
   filter_upwards [hRlim.eventually hm, hRlim.eventually_ge_atTop 2,
-    eventually_gt_atTop (1 : ℝ), hpow.bound (by norm_num : 0 < (1 / 2 : ℝ))]
-    with T ⟨hInv, hDeriv, hCorrection⟩ hR hT hpT u hu
+    eventually_log_pow_le_mul (4 * (m + 1) * 8) (by norm_num : 0 < (1 / 2 : ℝ))]
+    with T ⟨hInv, hDeriv, hCorrection⟩ hR hpT u hu
   let P := R T ^ (m + 1)
   let δ := (4 * P ^ 2)⁻¹
   let M := 160 * P ^ 4
-  have hrp : R T ≤ P := by
-    dsimp only [P]
-    conv_lhs => rw [← pow_one (R T)]
-    exact pow_le_pow_right₀ (by linarith) (by omega)
+  have hrp : R T ≤ P := le_self_pow₀ (by linarith) (Nat.succ_ne_zero m)
   have hp : 1 ≤ P := by linarith
   have hmp : R T ^ m ≤ P := pow_le_pow_right₀ (by linarith) (by omega)
   have hδ : 0 < δ := by dsimp [δ]; positivity
@@ -283,17 +285,8 @@ private lemma thetaPrimitive_bound :
         (by positivity) (by positivity)
       _ = M := by dsimp [δ, M]; rw [div_inv_eq_mul]; ring
   have hU : P ^ 8 ≤ u := by
-    rw [Real.norm_of_nonneg (pow_nonneg (log_nonneg hT.le) _),
-      Real.norm_of_nonneg (zero_lt_one.trans hT).le] at hpT
-    have hPT : P ^ 8 ≤ T / 2 := by
-      have he : P ^ 8 = log T ^ (4 * (8 * (m + 1))) := by
-        dsimp only [P, R]
-        rw [← pow_mul, ← pow_mul]
-        congr 1
-        ac_rfl
-      rw [he]
-      simpa only [one_div_mul_eq_div] using hpT
-    exact hPT.trans hu
+    apply le_trans _ hu
+    simpa only [P, R, pow_mul, one_div_mul_eq_div] using hpT
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hU
   have hexp : exp (-δ * u) ≤ 4 * P ^ 2 / u := by
     have h := add_one_le_exp (δ * u)
@@ -420,12 +413,8 @@ private lemma loglog_atTop : Tendsto loglog atTop atTop := tendsto_log_atTop.com
 
 private lemma eventually_loglog_pow_le_log (k : ℕ) :
     ∀ᶠ x : ℝ in atTop, loglog x ^ k ≤ log x := by
-  have h : (fun t : ℝ => log t ^ k) =o[atTop] fun t => t := by
-    simpa only [rpow_natCast, rpow_one] using
-      (isLittleO_log_rpow_rpow_atTop (k : ℝ) (by norm_num : 0 < (1 : ℝ)))
-  filter_upwards [tendsto_log_atTop.eventually (h.bound one_pos),
-    loglog_atTop.eventually_ge_atTop 0, tendsto_log_atTop.eventually_ge_atTop 0] with x h₁ h₂ h₃
-  simpa [Real.norm_of_nonneg h₃, Real.norm_of_nonneg (pow_nonneg h₂ k), loglog] using h₁
+  simpa only [one_mul, loglog] using
+    tendsto_log_atTop.eventually (eventually_log_pow_le_mul k one_pos)
 
 private lemma primeCount_bound :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℝ in atTop,
@@ -450,17 +439,8 @@ private lemma primeMass_eq_integral {x : ℝ} (hx : 1 ≤ x) :
   let a : ℕ → ℝ := fun n => if n.Prime then 1 else 0
   have hcount (y : ℝ) :
       (∑ n ∈ Icc 0 ⌊y⌋₊, a n) = primeCount y := by
-    change _ = (Nat.primeCounting ⌊y⌋₊ : ℝ)
-    have hs : (Icc 0 ⌊y⌋₊).filter Nat.Prime = (range (⌊y⌋₊ + 1)).filter Nat.Prime := by
-      ext n
-      simp
-    calc
-      _ = ∑ n ∈ (Icc 0 ⌊y⌋₊).filter Nat.Prime, (1 : ℝ) := by
-        rw [sum_filter]
-      _ = ((⌊y⌋₊ + 1).primeCounting' : ℝ) := by
-        rw [hs, Nat.primeCounting', Nat.count_eq_card_filter_range]
-        simp
-      _ = _ := rfl
+    rw [primeCount, ← Nat.primesLE_card_eq_primeCounting, Nat.primesLE_eq_filter_Icc_zero]
+    simp [a]
   have hderiv (t : ℝ) (ht : t ∈ Set.Icc (1 : ℝ) x) :
       HasDerivAt (fun u : ℝ => u⁻¹) (-(t ^ 2)⁻¹) t :=
     hasDerivAt_inv (zero_lt_one.trans_le ht.1).ne'
@@ -516,8 +496,8 @@ private lemma primeMass_error :
       have hden : loglog x ≤ log t * loglog t ^ 2 :=
         (hlt.trans hlog).trans (le_mul_of_one_le_right hl.le (one_le_pow₀ hLb))
       rw [abs_div, abs_of_pos ht₀, div_le_iff₀ ht₀]
-      have hh := abs_sub_le (primeCount t) (t / log t) 0
-      simp only [sub_zero, abs_of_pos (show 0 < t / log t by positivity)] at hh
+      have hh := sub_le_iff_le_add.mp (abs_sub_abs_le_abs_sub (primeCount t) (t / log t))
+      rw [abs_of_pos (show 0 < t / log t by positivity)] at hh
       calc
         _ ≤ C * (t / (log t * loglog t ^ 2)) + t / log t :=
           hh.trans (add_le_add_left (ha t (hx.trans ht)).1 _)
@@ -591,8 +571,7 @@ private lemma primeMass_error :
       ring
     rw [abs_sub_comm, hab]
     refine (abs_add_le _ _).trans ?_
-    have hd := abs_sub_le (primeCount y / y) 0 (primeCount x / x)
-    simp only [sub_zero, zero_sub, abs_neg] at hd
+    have hd := abs_sub (primeCount y / y) (primeCount x / x)
     linarith only [hd, hpt x le_rfl, hpt y hxy, hintabs,
       add_div (2 * (1 + C)) C (loglog x), mul_div_assoc 2 (1 + C) (loglog x)]
   have hlim := ((tendsto_const_nhds (x := primeMass x - loglog x)).sub
@@ -622,15 +601,7 @@ private noncomputable abbrev distinctWeight (x : ℝ) :=
 private lemma semiprime_factors {n : ℕ} (hn : Nat.IsAlmostPrime 2 n) :
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p * q := by
   have hl : n.primeFactorsList.length = 2 := hn.2
-  obtain ⟨p, q, hlist⟩ : ∃ p q, n.primeFactorsList = [p, q] := by
-    generalize n.primeFactorsList = l at hl ⊢
-    rcases l with _ | ⟨p, _ | ⟨q, l⟩⟩
-    · simp at hl
-    · simp at hl
-    · have hzero : l.length = 0 := by simp only [List.length_cons] at hl; omega
-      have he := List.length_eq_zero_iff.mp hzero
-      subst l
-      exact ⟨p, q, rfl⟩
+  obtain ⟨p, q, hlist⟩ := List.length_eq_two.mp hl
   refine ⟨p, q, Nat.prime_of_mem_primeFactorsList (n := n) (by simp [hlist]),
     Nat.prime_of_mem_primeFactorsList (n := n) (by simp [hlist]), ?_⟩
   simpa [hlist] using (Nat.prod_primeFactorsList hn.1).symm
@@ -690,6 +661,11 @@ private lemma weightedCount_sub_distinctWeight {x : ℝ} (hx : 0 ≤ x) :
     |weightedCount x - distinctWeight x| ≤ log 4 * sqrt x := by
   classical
   let squares := (⌊sqrt x⌋₊ : ℕ).primesLE
+  have mem_squares_iff (p : ℕ) (hp : p.Prime) : p ∈ squares ↔ p * p ∈ semiprimes x := by
+    simp only [squares, Nat.mem_primesLE, hp, and_true, semiprimes, mem_filter,
+      hp.mul_isAlmostPrime_two hp, mem_Ioc, Nat.mul_pos hp.pos hp.pos, true_and,
+      Nat.le_floor_iff (sqrt_nonneg x), Nat.le_floor_iff hx, le_sqrt (Nat.cast_nonneg p) hx,
+      pow_two, Nat.cast_mul]
   have hterm (n : ℕ) (hn : n ∈ semiprimes x) :
       log (n : ℝ) - (∑ p ∈ n.primeFactors, log (p : ℝ)) =
         ∑ p ∈ squares, if p * p = n then log (p : ℝ) else 0 := by
@@ -700,33 +676,14 @@ private lemma weightedCount_sub_distinctWeight {x : ℝ} (hx : 0 ≤ x) :
       Nat.cast_mul, log_mul hp0 hq0]
     by_cases he : p = q
     · subst q
-      have hp' : p ∈ squares := by
-        apply Nat.mem_primesLE.mpr
-        refine ⟨(Nat.le_floor_iff (sqrt_nonneg _)).mpr ?_, hp⟩
-        apply (le_sqrt (Nat.cast_nonneg p) hx).mpr
-        simpa only [pow_two, ← Nat.cast_mul] using
-          (Nat.cast_le.mpr (mem_Ioc.mp (mem_filter.mp hn).1).2).trans
-            (Nat.floor_le hx)
-      have hiff (r : ℕ) : r * r = p * p ↔ r = p := by
-        constructor
-        · intro h
-          have a := Nat.le_sqrt (m := r) (n := p * p)
-          have b := Nat.le_sqrt (m := p) (n := r * r)
-          exact le_antisymm (by simpa using a.mpr h.le) (by simpa using b.mpr h.ge)
-        · rintro rfl
-          rfl
-      simp [hiff, hp']
+      simp [Nat.mul_self_inj, (mem_squares_iff p hp).mpr hn]
     · have hnot (r : ℕ) (hr : r ∈ squares) : ¬ r * r = p * q := by
         intro h
         have hrp := Nat.prime_of_mem_primesLE hr
-        have hd : r ∣ p ∨ r ∣ q := hrp.dvd_mul.mp (h ▸ dvd_mul_left r r)
-        rcases hd with hd | hd
-        · have hEq := (Nat.prime_dvd_prime_iff_eq hrp hp).mp hd
-          subst r
-          exact he (Nat.mul_left_cancel hp.pos h)
-        · have hEq := (Nat.prime_dvd_prime_iff_eq hrp hq).mp hd
-          subst r
-          exact he (Nat.mul_right_cancel hq.pos h).symm
+        have hd : p ∣ r ^ 2 := by rw [sq, h]; exact dvd_mul_right p q
+        have hpr := (Nat.prime_dvd_prime_iff_eq hp hrp).mp (hp.dvd_of_dvd_pow hd)
+        subst r
+        exact he (Nat.mul_left_cancel hp.pos h)
       rw [sum_eq_zero (fun r hr => ite_eq_right (hnot r hr))]
       simp [he]
   have heq : weightedCount x - distinctWeight x =
@@ -736,15 +693,7 @@ private lemma weightedCount_sub_distinctWeight {x : ℝ} (hx : 0 ≤ x) :
   have hdiag (p : ℕ) (hp : p ∈ squares) :
       (∑ n ∈ semiprimes x, if p * p = n then log (p : ℝ) else 0) =
         log (p : ℝ) := by
-    obtain ⟨hp', hp⟩ := Nat.mem_primesLE.mp hp
-    have hp' : (p : ℝ) ≤ sqrt x :=
-      (Nat.cast_le.mpr hp').trans (Nat.floor_le (sqrt_nonneg _))
-    have hprod : p * p ≤ ⌊x⌋₊ := by
-      apply (Nat.le_floor_iff hx).mpr
-      simpa [Nat.cast_mul, pow_two] using (le_sqrt (Nat.cast_nonneg p) hx).mp hp'
-    have hmem : p * p ∈ semiprimes x := mem_filter.mpr
-      ⟨mem_Ioc.mpr ⟨Nat.mul_pos hp.pos hp.pos, hprod⟩,
-        hp.isAlmostPrime_one.mul hp.isAlmostPrime_one⟩
+    have hmem := (mem_squares_iff p (Nat.prime_of_mem_primesLE hp)).mp hp
     rw [sum_eq_single_of_mem (p * p) hmem (fun _ _ hn => ite_eq_right (Ne.symm hn)),
       ite_eq_left rfl]
   rw [heq, sum_congr rfl hdiag]
@@ -761,33 +710,28 @@ open Finset Chebyshev
 
 private noncomputable abbrev primeCutoff (x : ℝ) := exp (log x - sqrt (log x))
 
-private lemma primeCutoff_tendsto : Tendsto primeCutoff atTop atTop := by
-  apply tendsto_exp_atTop.comp
-  apply tendsto_atTop.mpr
-  intro b
-  filter_upwards [tendsto_log_atTop.eventually_ge_atTop (max 4 (2 * b))] with x hx
-  have h₄ := (le_max_left _ _).trans hx
-  have hb := (le_max_right _ _).trans hx
-  have hsq := sq_sqrt (show 0 ≤ log x by linarith)
-  have hroot : sqrt (log x) ≤ log x / 2 :=
-    sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
-  change b ≤ log x - sqrt (log x)
+/-- For all sufficiently large `x`, the cutoff exponent is at least half of `log x`. -/
+private lemma primeCutoff_exponent_lower :
+    ∀ᶠ x : ℝ in atTop, log x / 2 ≤ log x - sqrt (log x) := by
+  filter_upwards [tendsto_log_atTop.eventually_ge_atTop 4] with x hx
+  have hs : sqrt (log x) ≤ log x / 2 := sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
   linarith
+
+private lemma primeCutoff_tendsto : Tendsto primeCutoff atTop atTop :=
+  tendsto_exp_atTop.comp (tendsto_atTop_mono' atTop primeCutoff_exponent_lower
+    (tendsto_log_atTop.atTop_div_const (by norm_num)))
 
 private lemma primeCutoff_bounds :
     ∀ᶠ x : ℝ in atTop, 1 < primeCutoff x ∧ primeCutoff x ≤ x ∧
       loglog x / 2 ≤ loglog (primeCutoff x) ∧
       loglog x - loglog (primeCutoff x) ≤ 2 / loglog x := by
-  filter_upwards [eventually_gt_atTop (1 : ℝ),
-    tendsto_log_atTop.eventually_ge_atTop 4, loglog_atTop.eventually_ge_atTop 2,
-    eventually_loglog_pow_le_log 2] with x hx hlog hL hsmall
+  filter_upwards [eventually_gt_atTop (1 : ℝ), primeCutoff_exponent_lower,
+    loglog_atTop.eventually_ge_atTop 2, eventually_loglog_pow_le_log 2] with x hx hcut hL hsmall
   have hx₀ := zero_lt_one.trans hx
-  have hlog₀ : 0 < log x := by linarith
+  have hlog₀ := log_pos hx
   have hL₀ : 0 < loglog x := by linarith
   have hs₀ := sqrt_pos.2 hlog₀
-  have hs : sqrt (log x) ≤ log x / 2 :=
-    sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
-  have hylog : log x / 2 ≤ log (primeCutoff x) := by rw [log_exp]; linarith
+  have hylog : log x / 2 ≤ log (primeCutoff x) := by rwa [log_exp]
   have hylog₀ : 0 < log (primeCutoff x) := by linarith
   have hy₀ : 0 < primeCutoff x := exp_pos _
   have hy₁ : 1 < primeCutoff x := (log_pos_iff hy₀.le).mp hylog₀
@@ -875,9 +819,8 @@ private lemma distinctWeight_error :
       exact_mod_cast (Nat.prime_of_mem_primesLE (mem_sdiff.mp hp).1).pos
     have hpos : 0 ≤ x / (p : ℝ) := by positivity
     dsimp [E]
-    have h := abs_sub_le (theta (x / p)) 0 (x / (p : ℝ))
-    simp only [sub_zero, zero_sub, abs_neg, abs_of_nonneg (theta_nonneg _),
-      abs_of_nonneg hpos] at h
+    have h := abs_sub (theta (x / p)) (x / (p : ℝ))
+    rw [abs_of_nonneg (theta_nonneg _), abs_of_nonneg hpos] at h
     exact h.trans ((add_le_add_left (theta_le_log4_mul_x hpos) _).trans_eq (by ring))
   have hsmallSum : (∑ p ∈ Q, |E p|) ≤ (4 * A * D) * (x / loglog x) := by
     calc
@@ -1008,22 +951,11 @@ private lemma semiprime_normalized_error :
   obtain ⟨A, hA, hweighted⟩ := weightedCount_error
   obtain ⟨B, hB, hdistinct⟩ := distinctWeight_error
   refine ⟨A + log 4 + B, by positivity, ?_⟩
-  have hroot : (fun x : ℝ => log (log x)) =o[atTop] sqrt := by
-    have h : (fun x : ℝ => log x) =o[atTop] sqrt := by
-      have hs : sqrt = fun x : ℝ => x ^ (1 / 2 : ℝ) := funext sqrt_eq_rpow
-      rw [hs]
-      simpa only [rpow_one] using
-        (isLittleO_log_rpow_rpow_atTop 1 (by norm_num : 0 < (1 / 2 : ℝ)))
-    refine (IsBigO.of_bound 1 ?_).trans_isLittleO h
-    filter_upwards [loglog_atTop.eventually_ge_atTop 0, tendsto_log_atTop.eventually_ge_atTop 0]
-      with x hx hl
-    simpa [Real.norm_of_nonneg hx, Real.norm_of_nonneg hl, loglog] using log_le_self hl
-  filter_upwards [hweighted, hdistinct, hroot.bound one_pos, eventually_gt_atTop (1 : ℝ),
-    loglog_atTop.eventually_ge_atTop 1] with x hw hd hr hx hL
+  filter_upwards [hweighted, hdistinct, eventually_loglog_pow_le_log 2,
+    eventually_gt_atTop (1 : ℝ), loglog_atTop.eventually_gt_atTop 0] with x hw hd hpow hx hL₀
   have hx₀ := zero_lt_one.trans hx
-  have hL₀ : 0 < loglog x := by linarith
-  rw [Real.norm_of_nonneg (show 0 ≤ loglog x by linarith),
-    Real.norm_of_nonneg (sqrt_nonneg x), one_mul] at hr
+  have hr : loglog x ≤ sqrt x :=
+    (le_sqrt hL₀.le hx₀.le).mpr (hpow.trans (log_le_self hx₀.le))
   have hsq : sqrt x ≤ x / loglog x := by
     rw [le_div_iff₀ hL₀]
     exact (mul_le_mul_of_nonneg_left hr (sqrt_nonneg x)).trans_eq
@@ -1041,23 +973,6 @@ private lemma semiprime_normalized_error :
   exact hh.trans_eq (by ring)
 
 end CountEstimate
-
-private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
-    |log (1 + u) - u| ≤ 2 * u ^ 2 := by
-  have hpos : 0 < 1 + u := by linarith [(abs_le.mp hu).1]
-  have hup : log (1 + u) ≤ u := by linarith [log_le_sub_one_of_pos hpos]
-  have hlo : u / (1 + u) ≤ log (1 + u) := by
-    have ht := log_le_sub_one_of_pos (inv_pos.mpr hpos)
-    rw [log_inv] at ht
-    have he : (1 + u)⁻¹ - 1 = -(u / (1 + u)) := by field_simp; ring
-    linarith only [he, ht]
-  rw [abs_of_nonpos (sub_nonpos.mpr hup)]
-  calc
-    _ ≤ u - u / (1 + u) := by linarith
-    _ = u ^ 2 / (1 + u) := by field_simp; ring
-    _ ≤ 2 * u ^ 2 := by
-      rw [div_le_iff₀ hpos]
-      nlinarith [mul_nonneg (sq_nonneg u) (show 0 ≤ 1 + 2 * u by linarith [(abs_le.mp hu).1])]
 
 @[expose] public section
 
@@ -1086,7 +1001,7 @@ public theorem inv_log_semiprime_count_asymptotic :
   obtain ⟨C, hC, h⟩ := semiprime_normalized_error
   let K := |meisselMertensConstant| + C
   have hK : 0 < K := by dsimp [K]; positivity
-  apply IsBigO.of_bound (18 + 2 * K ^ 2 + C)
+  apply IsBigO.of_bound (18 + K ^ 2 + C)
   filter_upwards [h, eventually_gt_atTop (1 : ℝ), eventually_loglog_pow_le_log 4,
     loglog_atTop.eventually_ge_atTop (max 2 (2 * K))] with x hx h1 hpow hL
   let L := loglog x
@@ -1101,20 +1016,17 @@ public theorem inv_log_semiprime_count_asymptotic :
   have hLK : 2 * K ≤ L := (le_max_right _ _).trans hL
   have hf : |f - meisselMertensConstant| ≤ C / L := hx
   have hfK : |f| ≤ K := by
-    have hb := abs_sub_le f meisselMertensConstant 0
-    rw [sub_zero, sub_zero] at hb
-    exact hb.trans (by dsimp [K]; linarith [div_le_self hC.le (by linarith : 1 ≤ L)])
+    dsimp [K]
+    linarith only [abs_sub_abs_le_abs_sub f meisselMertensConstant, hf,
+      div_le_self hC.le (by linarith : 1 ≤ L)]
   have hu : |u| ≤ 1 / 2 := by
     rw [abs_div, abs_of_pos hL₀, div_le_iff₀ hL₀]
     linarith
   have huv : 0 < 1 + u := by linarith [(abs_le.mp hu).1]
-  have hlogu := abs_log_one_add_sub_le hu
+  have hlogu := ScalarCalculus.abs_log_one_add_sub_linear_le hu
   have hlogu₁ : |log (1 + u)| ≤ 1 := by
-    have ha := abs_sub_le (log (1 + u)) u 0
-    rw [sub_zero, sub_zero] at ha
-    have hu2 := (sq_abs u).symm ▸
-      (pow_le_pow_left₀ (abs_nonneg u) hu 2)
-    nlinarith only [ha, hlogu, hu, hu2]
+    have hu2 := sq_le_sq.mpr (hu.trans (le_abs_self _))
+    linarith only [abs_sub_abs_le_abs_sub (log (1 + u)) u, hlogu, hu, hu2]
   have hNe : N = x / l * L * (1 + u) := by
     dsimp [u, f]
     field_simp
@@ -1126,18 +1038,15 @@ public theorem inv_log_semiprime_count_asymptotic :
   let e := log (1 + u) - meisselMertensConstant / L
   have hd : log N = l + d := by rw [hNlog]; dsimp [d]; ring
   have he : d = -L + log L + meisselMertensConstant / L + e := by dsimp [d, e]; ring
-  have hebound : |e| ≤ (2 * K ^ 2 + C) / L ^ 2 := by
+  have hebound : |e| ≤ (K ^ 2 + C) / L ^ 2 := by
     have h' : |u - meisselMertensConstant / L| ≤ C / L ^ 2 := by
       dsimp only [u]
       rw [← sub_div, abs_div, abs_of_pos hL₀]
       exact (div_le_div_of_nonneg_right hf hL₀.le).trans_eq (by ring)
-    have h'' : 2 * u ^ 2 ≤ 2 * K ^ 2 / L ^ 2 := by
+    have h'' : u ^ 2 ≤ K ^ 2 / L ^ 2 := by
       dsimp only [u]
-      rw [div_pow, ← mul_div_assoc]
-      have hf₂ : f ^ 2 ≤ K ^ 2 := by
-        rw [← sq_abs f]
-        exact pow_le_pow_left₀ (abs_nonneg _) hfK 2
-      gcongr
+      rw [div_pow]
+      exact div_le_div_of_nonneg_right (sq_le_sq.mpr (hfK.trans (le_abs_self _))) (sq_nonneg _)
     exact (abs_sub_le _ u _).trans ((add_le_add (hlogu.trans h'') h').trans_eq
       (add_div _ _ _).symm)
   have hlogL : |log L| ≤ L := by
@@ -1159,8 +1068,7 @@ public theorem inv_log_semiprime_count_asymptotic :
   have hld : l / 2 ≤ l + d := by linarith [(abs_le.mp hdAbs).1]
   have hld₀ : 0 < l + d := by linarith
   have hrem : d ^ 2 / (l + d) ≤ 18 / L ^ 2 := by
-    have hs := pow_le_pow_left₀ (abs_nonneg _) hdAbs 2
-    rw [sq_abs] at hs
+    have hs := sq_le_sq.mpr (hdAbs.trans (le_abs_self _))
     calc
       _ ≤ (3 * L) ^ 2 / (l / 2) := div_le_div₀ (sq_nonneg _) hs (by positivity) hld
       _ = 18 * L ^ 2 / l := by ring
@@ -1182,14 +1090,13 @@ public theorem inv_log_semiprime_count_asymptotic :
         ring
       _ = _ := by rw [hcoeff]; ring
   change ‖1 / log N - 1 / l * (1 + L / l - log L / l -
-    meisselMertensConstant / (l * L))‖ ≤ (18 + 2 * K ^ 2 + C) * ‖1 / (l ^ 2 * L ^ 2)‖
+    meisselMertensConstant / (l * L))‖ ≤ (18 + K ^ 2 + C) * ‖1 / (l ^ 2 * L ^ 2)‖
   rw [hident, Real.norm_eq_abs, abs_div, abs_of_pos (sq_pos_of_pos hl),
     Real.norm_of_nonneg (by positivity : 0 ≤ 1 / (l ^ 2 * L ^ 2))]
-  have hb := abs_sub_le (d ^ 2 / (l + d)) 0 e
-  simp only [sub_zero, zero_sub, abs_neg, abs_of_nonneg (by positivity : 0 ≤ d ^ 2 / (l + d))]
-    at hb
+  have hb := abs_sub (d ^ 2 / (l + d)) e
+  rw [abs_of_nonneg (by positivity : 0 ≤ d ^ 2 / (l + d))] at hb
   calc
-    _ ≤ (18 / L ^ 2 + (2 * K ^ 2 + C) / L ^ 2) / l ^ 2 :=
+    _ ≤ (18 / L ^ 2 + (K ^ 2 + C) / L ^ 2) / l ^ 2 :=
       div_le_div_of_nonneg_right (hb.trans (add_le_add hrem hebound)) (sq_nonneg _)
     _ = _ := by ring
 
