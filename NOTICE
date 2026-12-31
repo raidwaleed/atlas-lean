@@ -26,6 +26,29 @@ Additional source notices
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
   See `library/MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+- `library/MathlibExt/AlgebraicGeometry/CurvePrincipalParts/PrincipalPartCohomology.lean`
+  and
+  `library/MathlibExt/CategoryTheory/Abelian/SectionsEulerModification.lean`:
+  each adapts a construction of Mathlib's
+  `Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean`, copyright (c) 2022
+  Jujian Zhang, released under Apache 2.0. Authors: Jujian Zhang, Kim Morrison.
+- `library/MathlibExt/NumberTheory/CyclicNumberAsymptotic.lean`: adapts an
+  argument of Mathlib's `Mathlib/NumberTheory/TsumDivisorsAntidiagonal.lean`,
+  copyright (c) 2025 Chris Birkbeck, released under Apache 2.0. Author: Chris
+  Birkbeck.
+- `library/MathlibExt/AlgebraicGeometry/DerivedClassicalComplexComparisonClassicalEtaleCompositeDerivation.lean`:
+  adapts portions of Mathlib's
+  `Mathlib/CategoryTheory/Abelian/GrothendieckCategory/EnoughInjectives.lean`,
+  copyright (c) 2025 Joël Riou, released under Apache 2.0. Author: Joël Riou.
+- `library/MathlibExt/AlgebraicGeometry/IndSheafDerivedSourceRequestsActualDerivedTensorSource.lean`:
+  its kernel and cokernel comparison in `ind_exact_of_presentations` adapts
+  Mathlib's `Mathlib/CategoryTheory/Abelian/SerreClass/Localization.lean`,
+  copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
+- `library/MathlibExt/AlgebraicGeometry/RootStackArtin/PointComparison.lean`: its
+  mixed-base compositor calculation generalizes the restriction calculation in
+  Mathlib's `Mathlib/CategoryTheory/Sites/Descent/IsPrestack.lean`, copyright
+  (c) 2025 Joël Riou, released under Apache 2.0. Authors: Joël Riou, Christian
+  Merten.
 - The CDIS probability modules of `MathlibExt`, the modules that declare
   `namespace CDIS` under `library/MathlibExt/Probability/`: they formalize statements of
   the probability chapters of CDIS, *Calcul Différentiel, Intégral et
@@ -94,6 +117,7 @@ Additional source notices
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
+  - `library/WantedExt/Analysis/IsomorphismOfFreeGroupFactorsWanted.lean`
   - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
 - `openai/math` (openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
@@ -111,14 +135,43 @@ Additional source notices
   statements or definitions from it include these; each header names the source
   module, and the headers that name a copyright holder for those parts give
   "Copyright 2026 Lean FRO, LLC":
+  - `library/CSLibExt/Languages/LambdaCalculus/CoC/Consistency.lean`
+  - `library/CSLibExt/Languages/LambdaCalculus/CoC/StrongNormalization.lean`
   - `library/MathlibExt/Algebra/Lie/G2TensorSquare.lean`
   - `library/MathlibExt/AlgebraicGeometry/Bezout.lean`
+  - `library/MathlibExt/AlgebraicGeometry/CoherentCohomologyFinite.lean`
+  - `library/MathlibExt/Analysis/OperatorTheory/AlmostMathieu/TenMartini.lean`
   - `library/MathlibExt/Combinatorics/ConjectureOfMarton.lean`
+  - `library/MathlibExt/Dynamics/BourgainErgodic.lean`
+  - `library/MathlibExt/Dynamics/Ergodic/BilinearPolynomialMeanErgodic.lean`
   - `library/MathlibExt/Dynamics/KAM.lean`
+  - `library/MathlibExt/Dynamics/LaiSangYoung.lean`
+  - `library/MathlibExt/Dynamics/PointwiseErgodicTheoremsShared.lean`
+  - `library/MathlibExt/Dynamics/SimplicityConjecture.lean`
+  - `library/MathlibExt/Geometry/Equichordal/Profiles.lean`
+  - `library/MathlibExt/Geometry/Equichordal/Uniqueness.lean`
+  - `library/MathlibExt/Geometry/Hadwiger.lean`
+  - `library/MathlibExt/Geometry/HopfRinow.lean`
+  - `library/MathlibExt/Geometry/InscribedRectangles.lean`
+  - `library/MathlibExt/Geometry/KlartagPacking.lean`
+  - `library/MathlibExt/Geometry/Manifold/RiemannSurface/GenusZero.lean`
   - `library/MathlibExt/Geometry/PicksTheorem.lean`
+  - `library/MathlibExt/Geometry/Polytope/Projection.lean`
+  - `library/MathlibExt/Geometry/RadoTheorem.lean`
+  - `library/MathlibExt/Geometry/Ulam.lean`
+  - `library/MathlibExt/Geometry/WeakMorseInequality.lean`
+  - `library/MathlibExt/GroupTheory/AutFreeGroupPropertyT.lean`
+  - `library/MathlibExt/GroupTheory/BrauerSuzuki.lean`
   - `library/MathlibExt/GroupTheory/NovikovUnsolvable.lean`
   - `library/MathlibExt/NumberTheory/AlgebraicIntegers.lean`
   - `library/MathlibExt/NumberTheory/DirichletPolynomial/LargeValueEstimates.lean`
+  - `library/MathlibExt/NumberTheory/LinearSubspaces.lean`
+  - `library/MathlibExt/NumberTheory/NeukirchUchida.lean`
+  - `library/MathlibExt/NumberTheory/ShafarevichRelationRank.lean`
+  - `library/MathlibExt/NumberTheory/ShafarevichRelationRank/Basic.lean`
+  - `library/MathlibExt/NumberTheory/SmallHouseAboveTwo.lean`
+  - `library/MathlibExt/NumberTheory/VinogradovMeanValue.lean`
+  - `library/MathlibExt/NumberTheory/VinogradovMeanValue/MomentCount.lean`
   - `library/MathlibExt/NumberTheory/ZagierHoffmanPositiveCharTheoremB.lean`
   - `library/MathlibExt/Topology/LightSolidification.lean`
 - `AxiomMath/Stacks` (https://github.com/AxiomMath/Stacks), released under
@@ -127,10 +180,17 @@ Additional source notices
   and Yunzhou Xie. The modules that adapt parts of it include these, which do so
   at commit ea58435651f8d008abd1b5ec5e534e75a56957bb; each header names the
   source file, and none names a copyright holder for those parts:
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/ExactFunctorPlusAction.lean`
   - `library/MathlibExt/Algebra/Homology/DerivedCategory/KInjectiveRightDerived.lean`
   - `library/MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean`
   - `library/MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean`
   - `library/MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean`
+  - `library/MathlibExt/CategoryTheory/Abelian/PseudofilteredColimits.lean`
+  - `library/MathlibExt/CategoryTheory/Adjunction/MapHomotopyCategory.lean`
+  - `library/MathlibExt/CategoryTheory/Filtered/SpanCocones.lean`
+  - `library/MathlibExt/CategoryTheory/Filtered/SpanCoconesEquivalence.lean`
+  - `library/MathlibExt/CategoryTheory/Sites/Cocontinuous/LowerShriekExactness.lean`
+  - `library/MathlibExt/CategoryTheory/Sites/Presheaf/StructuredArrowCompletion.lean`
 - `google-deepmind/formal-conjectures`
   (https://github.com/google-deepmind/formal-conjectures), copyright 2025 and
   2026 The Formal Conjectures Authors, released under Apache 2.0
@@ -149,6 +209,31 @@ Additional source notices
   488aade228ec37880b8fec178c173c07d279bb53,
   https://github.com/google-deepmind/formal-conjectures), copyright 2025 The
   Formal Conjectures Authors, licensed under the Apache License, Version 2.0.
+- `library/MathlibExt/Algebra/KoetheNilLeftIdeals.lean`: its matrix construction
+  adapts `Koethe/Resolutions/Koethe.lean` of `tadamcz/koethe`, revision
+  2463511ec0111a8decac6d5cfdf761a8cf783314, copyright 2026 Tom Adamczewski /
+  Epoch AI, released under Apache 2.0.
+- `library/MathlibExt/Combinatorics/Additive/CapSetDimSix.lean`: adapts portions
+  of `SqueezeBench/Problems/CapSet/README.md` of `leansolving/SqueezeBench`,
+  released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+  Authors: P. Manrique, H. Xia, S. Szeider. The header records that the source
+  and license files name no copyright holder. It cites the value tabulated at
+  commit e2e19eef093a77882da57f348def029533ec2d5e (not read; unverified).
+- `library/MathlibExt/Combinatorics/RothNumberLogPowerErdosProblem140.lean`:
+  its header lists the 42 files it adapts from the `Erdos142/` directory of
+  `RoaminS/erdos142-kelley-meka-lean4`
+  (https://github.com/RoaminS/erdos142-kelley-meka-lean4, revision
+  8a4235794616e99183a65fa18779128a1e5c3535), copyright 2026 Romain Kocupyr,
+  released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+- `library/MathlibExt/LinearAlgebra/Matrix/Majorization.lean`: only the statement
+  of `majorize_iff_exists_sum_smul_unitary_conj` is adapted from
+  `AxQM/ToMathlib/Analysis/Convex/Majorization.lean` and
+  `AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean` of
+  `Axiomatic-AI/AxQM`, commit 2ccf167efca86eb5164f1df8cedb72b84626b479,
+  copyright (c) 2026 Axiomatic AI, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). The source files give the
+  holder as Axiomatic_AI. Authors: Winston Yin, Frank Koppens. The relevant
+  notices from AxQM's `NOTICE` are reproduced in `library/WantedExt/Sources/AxQM.md`.
 - `epoch-research/LeanOpenProblems`
   (https://github.com/epoch-research/LeanOpenProblems), copyright 2026 Epoch AI,
   released under the MIT License. Modules that draw on it name, in their header
@@ -190,6 +275,26 @@ Additional source notices
   `lean/OeisA113249FamilyFC.lean` of the first, and
   `library/MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
   of the second.
+- `library/MathlibExt/Dynamics/SymbolicDynamics/FiniteTypeStationaryMeasure.lean`:
+  adapts lemmas from `PhyslibAlpha/CondensedMatter/Crystal/Folner.lean` in
+  `leanprover-community/physlib`, revision
+  7d983883c51c3b2519026b9fff4a1d9d6bc44ad2, copyright (c) 2026 Tom Ole Diem,
+  released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+  Author: Tom Ole Diem.
+- `TauCetiProject/TauCeti`, commit 62bbc0596dc3539d488232e4e924a338548ea0a9,
+  copyright (c) 2026 The Tau Ceti contributors, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). Authors: The Tau Ceti
+  contributors. These modules adapt parts of the following ports:
+  - `library/MathlibExt/CategoryTheory/DGPerfectExtension/CellRealization.lean`
+    draws parts of its restricted Yoneda action and finite-cell induction from
+    `library/MathlibExt/CategoryTheory/DGSource/DGYoneda.lean` and
+    `library/MathlibExt/CategoryTheory/DGSourceMore/DGOneSided.lean`, ports of
+    `TauCeti/CategoryTheory/DG/Yoneda.lean` and
+    `TauCeti/CategoryTheory/DG/Twisted/OneSided.lean`, respectively.
+  - `library/MathlibExt/Condensed/CompletedIntegralCompactModel.lean` adapts
+    the full subcategory construction in
+    `library/MathlibExt/CategoryTheory/DGSource/DGFullSubcategory.lean`,
+    a port of `TauCeti/CategoryTheory/DG/FullSubcategory.lean`.
 - `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
@@ -213,6 +318,8 @@ Additional source notices
 - Parts of the Lean file constructing triangle-free graphs with small independence
   number are adapted from the Lean formalisation by Eonwoo Yoo,
   ramsey-r3k-short-lean, licensed under the Apache License, Version 2.0.
+  This module also adapts parts of that formalisation:
+  - `library/MathlibExt/Combinatorics/SimpleGraph/RamseyThreeTGraphRamseyThreeIsTheta.lean`
 - `library/MathlibExt/Geometry/Convex/HadwigerCoveringPrymak2023UpperBound.lean`:
   the declarations in its `Hadwiger3D` namespace are adapted from the ancillary
   Lean files of Dror Aiger, Sariel Har-Peled and Goran Žužić, *Hadwiger's
@@ -222,6 +329,12 @@ Additional source notices
   have been combined, edited and ported to the current Lean version. The
   module's header names the 26 source files, all from
   `hadwiger_3d_lean.tar.gz`; the source lists no separate copyright holder.
+- `library/MathlibExt/Geometry/Convex/HadwigerCoveringPapadoperakis1999UpperBound.lean`:
+  adapts portions of eight files in `141-hadwiger-covering-4d/lean/Hadwiger/`
+  from Ali Uyar's `verified-math-bounds` repository, revision
+  446dcfe64dc98fa6cf2015844a116bbc12b0162e, copyright (c) 2026 Ali Uyar,
+  released under the MIT License. The module's header lists the eight files
+  and reproduces the MIT notice.
 - `math-comp/fourcolor` (https://github.com/math-comp/fourcolor), Georges
   Gonthier's formal proof of the four colour theorem in Coq, distributed under
   the terms of the CeCILL-B license
