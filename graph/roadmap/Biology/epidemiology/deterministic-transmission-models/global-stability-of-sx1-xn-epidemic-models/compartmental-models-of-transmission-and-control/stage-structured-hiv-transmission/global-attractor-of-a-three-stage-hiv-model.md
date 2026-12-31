@@ -13,7 +13,7 @@ i_3(t,0)=\displaystyle\int_0^\infty\gamma_2i_2\,da,\quad(\partial_t+\partial_a)i
 
 with frequency-dependent incidence through the total population $P=S+\int_0^\infty(i_1+i_2+i_3)\,da$ and initial data $S(0)=S_0$, $i_j(0,a)=i_{j0}(a)$. Here $\beta(a)$ is stage-age-dependent infectivity. The factors $\varepsilon>0$ and $\delta\ge0$ scale infectivity in stages 2 and 3, and these signs keep the inflow $i_1(t,0)$ non-negative. The functions $\gamma_1(a)$ and $\gamma_2(a)$ are the rates of progression from stage 1 to stage 2 and from stage 2 to stage 3, and $d_1,d_2,d_3$ are the death rates in the three stages. The parameters satisfy the following conditions: $\Lambda,\mu>0$; $\beta,d_1,d_2,d_3,\gamma_1,\gamma_2$ are non-negative, essentially bounded functions on $(0,\infty)$ with $d_j\ge\mu$; $\beta$ and $\gamma_j$ are Lipschitz continuous almost everywhere; and for every $a>0$ there are ages beyond $a$ near which $\beta$, respectively $\gamma_j$, is positive.
 
-**Theorem.** The model generates a unique strongly continuous, bounded dissipative and asymptotically smooth semiflow with a compact global attractor.
+**Theorem.** The model generates a unique strongly continuous, bounded dissipative and asymptotically smooth semiflow with a compact global attractor, on nonnegative states in $\mathbb R\times(L^1)^3$, in the sense of mild solutions, with the representation (2.4) (Theorem 2.1).
 
 ## Sources
 
