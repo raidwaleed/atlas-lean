@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.SetBernoulli
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
+import Mathlib.Data.Nat.Size
 
 /-!
 # The spread lemma
@@ -127,14 +128,7 @@ private lemma wt_insert_both {X : Type*} [DecidableEq X] (p : ℝ) {U V : Finset
     (hV : V ⊆ U) : wt p (insert x U) (insert x V) = p * wt p U V := by
   have hxV : x ∉ V := fun h => hx (hV h)
   have hs : insert x U \ insert x V = U \ V := by
-    ext y
-    simp only [mem_sdiff, mem_insert]
-    constructor
-    · rintro ⟨h | h, hn⟩
-      · exact False.elim (hn (Or.inl h))
-      · exact ⟨h, fun hh => hn (Or.inr hh)⟩
-    · rintro ⟨h, hn⟩
-      exact ⟨Or.inr h, fun hh => hh.elim (fun e => hx (e ▸ h)) hn⟩
+    rw [insert_sdiff_insert, sdiff_insert_of_notMem hx]
   simp only [wt, card_insert_of_notMem hxV, hs, pow_succ]
   ring
 
@@ -176,78 +170,34 @@ private lemma avg_union {X : Type*} [DecidableEq X] (p q : ℝ) (U : Finset X) (
     rw [avg_insert (p + q - p * q) hx]
     ring
 
-private lemma avg_plant {X : Type*} [DecidableEq X] (p : ℝ) (hp : p ≠ 0) (U A : Finset X) (hA : A ⊆ U)
-    (f : Finset X → ℝ) :
-    avg p U (fun V => f (A ∪ V)) =
-      avg p U (fun Y => if A ⊆ Y then f Y / p ^ A.card else 0) := by
-  induction U using Finset.induction generalizing A f with
-  | empty =>
-    have : A = ∅ := subset_empty.mp hA
-    subst A
-    simp [avg_empty]
-  | @insert x U hx ih =>
-    by_cases hxA : x ∈ A
-    · have hAU : A.erase x ⊆ U := by
-        intro y hy
-        have h := hA (mem_of_mem_erase hy)
-        rcases mem_insert.mp h with e | h
-        · exact False.elim ((mem_erase.mp hy).1 e)
-        · exact h
-      have hax : x ∉ A.erase x := notMem_erase x A
-      have he : insert x (A.erase x) = A := insert_erase hxA
-      rw [← he, avg_insert p hx, avg_insert p hx]
-      simp only [insert_union, union_insert, insert_idem]
-      have hz : avg p U (fun Y =>
-          if insert x (A.erase x) ⊆ Y then f Y / p ^ (insert x (A.erase x)).card else 0) = 0 := by
-        calc
-          _ = avg p U (fun _ => 0) := avg_congr _ _ fun Y hY => by
-            rw [ite_eq_right]
-            exact fun h => hx (hY (h (mem_insert_self _ _)))
-          _ = 0 := avg_const _ _ _
-      rw [hz, mul_zero, zero_add]
-      have ht : avg p U (fun Y =>
-          if insert x (A.erase x) ⊆ insert x Y then
-            f (insert x Y) / p ^ (insert x (A.erase x)).card else 0) =
-          (1 / p) * avg p U (fun Y =>
-            if A.erase x ⊆ Y then f (insert x Y) / p ^ (A.erase x).card else 0) := by
-        rw [← avg_mul]
-        apply avg_congr
-        intro Y hY
-        have hy : x ∉ Y := fun h => hx (hY h)
-        simp only [insert_subset_insert_iff hax, card_insert_of_notMem hax, pow_succ]
-        split_ifs
-        · field_simp [hp]
-        · ring
-      rw [ht, ← ih _ hAU (fun Y => f (insert x Y))]
-      field_simp
-      ring
-    · have hAU : A ⊆ U := by
-        intro y hy
-        rcases mem_insert.mp (hA hy) with e | h
-        · exact False.elim (hxA (e ▸ hy))
-        · exact h
-      rw [avg_insert p hx, avg_insert p hx]
-      simp only [union_insert]
-      rw [ih _ hAU f, ih _ hAU (fun Y => f (insert x Y))]
-      congr 1
-      congr 1
-      apply avg_congr
-      intro Y hY
-      simp only [subset_insert_iff_of_notMem hxA]
+section
 
-private lemma avg_subset {X : Type*} [DecidableEq X] (p : ℝ) (hp : p ≠ 0) (U S : Finset X) (hS : S ⊆ U) :
-    avg p U (fun V => if S ⊆ V then (1 : ℝ) else 0) = p ^ S.card := by
-  have h := avg_plant p hp U S hS (fun _ => 1)
-  rw [avg_const] at h
-  have he : avg p U (fun Y => if S ⊆ Y then 1 / p ^ S.card else 0) =
-      (1 / p ^ S.card) * avg p U (fun Y => if S ⊆ Y then 1 else 0) := by
-    rw [← avg_mul]
-    apply avg_congr
-    intro Y hY
-    split_ifs <;> ring
-  rw [he] at h
-  field_simp at h
-  nlinarith
+variable {X : Type*} [DecidableEq X] {U : Finset X}
+
+private lemma avg_plant_one (p : ℝ) {x : X} (hx : x ∈ U) (f : Finset X → ℝ) :
+    avg p U (fun V => if x ∈ V then f V else 0) = p * avg p U (fun V => f (insert x V)) := by
+  have hx' := notMem_erase x U
+  have hz : avg p (U.erase x) (fun V => if x ∈ V then f V else 0) = 0 := by
+    refine (avg_congr _ _ (g := fun _ => 0) ?_).trans (avg_const _ _ _)
+    exact fun V hV => ite_eq_right fun h => hx' (hV h)
+  rw [← insert_erase hx, avg_insert p hx', avg_insert p hx', hz]
+  simp only [mem_insert_self, ite_true, insert_idem, mul_zero, zero_add, ← add_mul,
+    sub_add_cancel, one_mul]
+
+-- Keep the probability factor on the planted side so the identity also holds at p = 0.
+private lemma avg_plant (p : ℝ) {A : Finset X} (hA : A ⊆ U) (f : Finset X → ℝ) :
+    avg p U (fun V => if A ⊆ V then f V else 0) = p ^ A.card * avg p U (fun V => f (A ∪ V)) := by
+  induction A using Finset.cons_induction generalizing f with
+  | empty => simp
+  | cons x A hx ih =>
+    obtain ⟨hxU, hAU⟩ := cons_subset.mp hA
+    rw [card_cons, pow_succ', cons_eq_insert]
+    simp only [insert_subset_iff, ite_and, insert_union]
+    rw [avg_plant_one p hxU (fun V => if A ⊆ V then f V else 0)]
+    simp only [subset_insert_iff_of_notMem hx]
+    rw [ih hAU (fun V => f (insert x V)), mul_assoc]
+
+end
 
 private lemma avg_mono_parameter {X : Type*} [DecidableEq X] {p q : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
     (hpq : p ≤ q) (hq : q ≤ 1) (U : Finset X) (f : Finset X → ℝ)
@@ -462,16 +412,13 @@ private lemma planted_identity {X : Type*} [DecidableEq X] [Fintype X] (π : Fin
     (f : Finset X → ℝ) :
     expect π (fun A => avg p univ (fun V => f (A ∪ V))) =
       avg p univ (fun Y => z π p Y * f Y) := by
-  simp_rw [avg_plant p hp univ _ (subset_univ _)]
-  rw [expect_avg]
-  apply avg_congr
-  intro Y hY
-  unfold z expect
-  rw [sum_mul]
-  apply sum_congr rfl
-  intro B hB
-  dsimp only
-  split_ifs <;> ring
+  simp only [z, mul_comm _ (f _), ← expect_mul]
+  rw [← expect_avg]
+  apply expect_congr
+  intro A _
+  simp only [mul_ite, mul_zero, mul_comm (f _) (1 / _)]
+  rw [avg_plant p (subset_univ A) (fun Y => 1 / p ^ A.card * f Y), avg_mul, one_div,
+    mul_inv_cancel_left₀ (pow_ne_zero _ hp)]
 
 private lemma small_z {X : Type*} [DecidableEq X] [Fintype X] {π : Finset X → ℝ}
     {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) :
@@ -503,15 +450,6 @@ private lemma bad_implies_zbad {X : Type*} [DecidableEq X] [Fintype X] {π : Fin
     simp [hs, hn]
   · simp [hs]
 
-private lemma subset_union_iff {X : Type*} [DecidableEq X] (A B V : Finset X) : B ⊆ A ∪ V ↔ B \ A ⊆ V := by
-  constructor
-  · intro h x hx
-    exact (mem_union.mp (h (mem_sdiff.mp hx).1)).resolve_left (mem_sdiff.mp hx).2
-  · intro h x hx
-    by_cases ha : x ∈ A
-    · exact mem_union.mpr (Or.inl ha)
-    · exact mem_union.mpr (Or.inr (h (mem_sdiff.mpr ⟨hx, ha⟩)))
-
 private lemma intersection_exponents {X : Type*} [DecidableEq X] {p : ℝ} (hp : p ≠ 0) (A B : Finset X) :
     p ^ (B \ A).card / p ^ B.card = 1 / p ^ (A ∩ B).card := by
   have h : (B \ A).card + (A ∩ B).card = B.card := by
@@ -528,54 +466,11 @@ private lemma avg_zbad {X : Type*} [DecidableEq X] [Fintype X]
   apply expect_congr
   intro B hB
   by_cases h : A.card < 2 * (A ∩ B).card
-  · simp only [h, true_and, subset_union_iff]
-    have he : (fun V => if B \ A ⊆ V then 1 / p ^ B.card else 0) =
-        (fun V => (1 / p ^ B.card) * if B \ A ⊆ V then 1 else 0) := by
-      funext V
-      split_ifs <;> ring
-    rw [he, avg_mul, avg_subset p hp univ (B \ A) (subset_univ _)]
-    simpa [div_eq_mul_inv, mul_comm] using intersection_exponents hp A B
+  · have hs (V : Finset X) : B ⊆ A ∪ V ↔ B \ A ⊆ V := sdiff_le_iff.symm
+    simp only [h, true_and, hs]
+    rw [avg_plant p (subset_univ (B \ A)) (fun _ => 1 / p ^ B.card), avg_const]
+    simpa [div_eq_mul_inv] using intersection_exponents hp A B
   · simp only [h, false_and, ite_false, avg_const]
-
-private lemma tail_expansion {X : Type*} [DecidableEq X] [Fintype X]
-    {π : Finset X → ℝ} (hπ : ∀ B, 0 ≤ π B) {p : ℝ}
-    (hp : 0 < p) (A : Finset X) :
-    expect π (fun B => if A.card < 2 * (A ∩ B).card then 1 / p ^ (A ∩ B).card else 0) ≤
-      ∑ S ∈ A.powerset, if A.card < 2 * S.card then
-        (1 / p ^ S.card) * (∑ B, if S ⊆ B then π B else 0) else 0 := by
-  have he (B : Finset X) :
-      (if A.card < 2 * (A ∩ B).card then 1 / p ^ (A ∩ B).card else 0) ≤
-        ∑ S ∈ A.powerset, if A.card < 2 * S.card ∧ S ⊆ B then 1 / p ^ S.card else 0 := by
-    by_cases h : A.card < 2 * (A ∩ B).card
-    · rw [ite_eq_left h]
-      calc
-        _ = (if A.card < 2 * (A ∩ B).card ∧ A ∩ B ⊆ B then
-            1 / p ^ (A ∩ B).card else 0) := by simp [h]
-        _ ≤ ∑ S ∈ A.powerset, if A.card < 2 * S.card ∧ S ⊆ B then
-            1 / p ^ S.card else 0 :=
-          single_le_sum (f := fun S : Finset X =>
-            if A.card < 2 * S.card ∧ S ⊆ B then 1 / p ^ S.card else 0)
-            (fun S hS => by split_ifs <;> positivity)
-            (mem_powerset.mpr inter_subset_left)
-    · rw [ite_eq_right h]
-      exact sum_nonneg fun S hS => by split_ifs <;> positivity
-  calc
-    _ ≤ expect π (fun B => ∑ S ∈ A.powerset,
-        if A.card < 2 * S.card ∧ S ⊆ B then 1 / p ^ S.card else 0) :=
-      expect_mono hπ fun B _ => he B
-    _ = ∑ S ∈ A.powerset, if A.card < 2 * S.card then
-        (1 / p ^ S.card) * (∑ B, if S ⊆ B then π B else 0) else 0 := by
-      unfold expect
-      simp only [mul_sum]
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro S hS
-      by_cases h : A.card < 2 * S.card
-      · simp only [h, true_and, ite_true]
-        apply sum_congr rfl
-        intro B hB
-        split_ifs <;> ring
-      · simp [h]
 
 private lemma tail_term {p R : ℝ} (hp : 0 < p) (hR : 0 < R)
     (hlarge : 1048576 ≤ p * R) {n l : ℕ} (hl : n < 2 * l) :
@@ -597,20 +492,31 @@ private lemma tail_bound {X : Type*} [DecidableEq X] [Fintype X]
     (hp : 0 < p) (hR : 0 < R) (hlarge : 1048576 ≤ p * R) (A : Finset X) :
     expect π (fun B => if A.card < 2 * (A ∩ B).card then 1 / p ^ (A ∩ B).card else 0) ≤
       1 / 1024 := by
+  let term (S B : Finset X) : ℝ :=
+    if A.card < 2 * S.card ∧ S ⊆ B then 1 / p ^ S.card else 0
   calc
-    _ ≤ ∑ S ∈ A.powerset, if A.card < 2 * S.card then
-        (1 / p ^ S.card) * (∑ B, if S ⊆ B then π B else 0) else 0 :=
-      tail_expansion hπ.1 hp A
-    _ ≤ ∑ S ∈ A.powerset, (1 / 1024 : ℝ) ^ (A.card + 1) := by
-      apply sum_le_sum
-      intro S hS
-      split_ifs with h
-      · exact (mul_le_mul_of_nonneg_left (hπ.2.2 S) (by positivity)).trans
+    _ ≤ expect π (fun B => ∑ S ∈ A.powerset, term S B) := by
+      apply expect_mono hπ.1
+      intro B _
+      -- The intersection contributes exactly the quantity on the left.
+      have hAB : A ∩ B ∈ A.powerset := mem_powerset.mpr inter_subset_left
+      rw [← add_sum_erase _ _ hAB]
+      simp only [term, inter_subset_right, and_true]
+      exact le_add_of_nonneg_right (sum_nonneg fun _ _ => by split_ifs <;> positivity)
+    _ = ∑ S ∈ A.powerset, expect π (term S) := by
+      simp only [expect, mul_comm (π _), sum_mul]
+      rw [sum_comm]
+    _ ≤ A.powerset.card • (1 / 1024 : ℝ) ^ (A.card + 1) := by
+      apply sum_le_card_nsmul
+      intro S _
+      by_cases h : A.card < 2 * S.card
+      · simp only [expect, term, h, true_and, mul_ite_zero, ← ite_zero_mul, ← sum_mul]
+        rw [mul_comm]
+        exact (mul_le_mul_of_nonneg_left (hπ.2.2 S) (by positivity)).trans
           (tail_term hp hR hlarge h)
-      · positivity
+      · simp [expect, term, h]
     _ = (1 / 1024 : ℝ) * (2 * (1 / 1024 : ℝ)) ^ A.card := by
-      simp only [sum_const, card_powerset, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
-        pow_succ, mul_pow]
+      simp only [card_powerset, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, pow_succ, mul_pow]
       ring
     _ ≤ (1 / 1024 : ℝ) * 1 := mul_le_mul_of_nonneg_left
       (pow_le_one₀ (by norm_num) (by norm_num)) (by norm_num)
@@ -659,42 +565,30 @@ private lemma bad_probability {X : Type*} [DecidableEq X] [Fintype X]
         _ = 1 / 1024 := expect_const hπ.2.1 _
     _ = 1 / 16 := by norm_num
 
-private def rank (n : ℕ) : ℕ := if n = 0 then 0 else Nat.log 2 n + 1
-
-private lemma rank_zero : rank 0 = 0 := by simp [rank]
-
-private lemma rank_mono {a b : ℕ} (h : a ≤ b) : rank a ≤ rank b := by
-  by_cases ha : a = 0
-  · simp [ha, rank_zero]
-  · have hb : b ≠ 0 := by omega
-    simpa [rank, ha, hb] using Nat.add_le_add_right (Nat.log_mono_right h) 1
-
-private lemma rank_halve {a b : ℕ} (ha : a ≠ 0) (h : 2 * b ≤ a) : rank b + 1 ≤ rank a := by
+-- The rank is the number of binary digits, so halving a positive size drops at least one.
+private lemma rank_halve {a b : ℕ} (ha : a ≠ 0) (h : 2 * b ≤ a) : b.size + 1 ≤ a.size := by
   by_cases hb : b = 0
-  · simp [hb, rank, ha]
-  · have hh := Nat.log_mono_right (b := 2) h
-    have he : Nat.log 2 (2 * b) = Nat.log 2 b + 1 := by
-      rw [Nat.mul_comm, Nat.log_mul_base (by norm_num) hb]
-    rw [he] at hh
-    simpa only [rank, ite_eq_right ha, ite_eq_right hb] using Nat.add_le_add_right hh 1
+  · subst b
+    exact Nat.size_pos.mpr (Nat.pos_of_ne_zero ha)
+  rw [← Nat.size_shiftLeft hb 1]
+  apply Nat.size_le_size
+  simpa [Nat.shiftLeft_eq_mul_pow, Nat.mul_comm] using h
 
 private lemma rank_step (a b : ℕ) (h : b ≤ a) :
-    (rank b : ℝ) ≤ (rank a : ℝ) - (if a = 0 then 0 else 1) +
+    (b.size : ℝ) ≤ (a.size : ℝ) - (if a = 0 then 0 else 1) +
       (if a < 2 * b then 1 else 0) := by
   by_cases ha : a = 0
   · have hb : b = 0 := by omega
-    simp [ha, hb, rank_zero]
-  · rw [ite_eq_right ha]
-    by_cases hb : a < 2 * b
-    · rw [ite_eq_left hb]
-      have hmono : (rank b : ℝ) ≤ (rank a : ℝ) := by exact_mod_cast rank_mono h
-      linarith
-    · rw [ite_eq_right hb]
-      have hr : (rank b : ℝ) + 1 ≤ (rank a : ℝ) := by
-        exact_mod_cast rank_halve ha (Nat.le_of_not_gt hb)
-      linarith
+    simp [ha, hb]
+  rw [ite_eq_right ha]
+  by_cases hb : a < 2 * b
+  · rw [ite_eq_left hb, sub_add_cancel]
+    exact_mod_cast Nat.size_le_size h
+  · rw [ite_eq_right hb, add_zero, le_sub_iff_add_le]
+    exact_mod_cast rank_halve ha (Nat.le_of_not_gt hb)
 
-private noncomputable def potential {X : Type*} [Fintype X] (π : Finset X → ℝ) : ℝ := expect π (fun A => rank A.card)
+private noncomputable def potential {X : Type*} [Fintype X] (π : Finset X → ℝ) : ℝ :=
+  expect π (fun A => A.card.size)
 
 private noncomputable def nonemptyMass {X : Type*} [Fintype X] (π : Finset X → ℝ) : ℝ :=
   expect π (fun A => if A.card = 0 then 0 else 1)
@@ -703,11 +597,11 @@ private lemma potential_nonneg {X : Type*} [Fintype X] {π : Finset X → ℝ} (
   expect_nonneg hπ fun _ => Nat.cast_nonneg _
 
 private lemma potential_le {X : Type*} [Fintype X] {π : Finset X → ℝ} (hπ : ∀ A, 0 ≤ π A) (htotal : ∑ A, π A = 1)
-    (k : ℕ) (hk : ∀ A, 0 < π A → A.card ≤ k) : potential π ≤ (rank k : ℝ) := by
+    (k : ℕ) (hk : ∀ A, 0 < π A → A.card ≤ k) : potential π ≤ (k.size : ℝ) := by
   calc
-    _ ≤ expect π (fun _ => (rank k : ℝ)) :=
-      expect_mono hπ fun A hA => by exact_mod_cast rank_mono (hk A hA)
-    _ = (rank k : ℝ) := expect_const htotal _
+    _ ≤ expect π (fun _ => (k.size : ℝ)) :=
+      expect_mono hπ fun A hA => by exact_mod_cast Nat.size_le_size (hk A hA)
+    _ = (k.size : ℝ) := expect_const htotal _
 
 private lemma potential_drift {X : Type*} [DecidableEq X] [Fintype X]
     {π : Finset X → ℝ} {p R : ℝ} (hπ : IsSpreadProbability π R)
@@ -715,10 +609,10 @@ private lemma potential_drift {X : Type*} [DecidableEq X] [Fintype X]
     avg p univ (fun V => potential (residual π V)) ≤
       potential π - nonemptyMass π + 1 / 16 := by
   calc
-    _ = avg p univ (fun V => expect π (fun A => rank (fragment π A V).card)) := by
+    _ = avg p univ (fun V => expect π (fun A => (fragment π A V).card.size)) := by
       simp only [potential, residual_expect]
     _ ≤ avg p univ (fun V => expect π (fun A =>
-        (rank A.card : ℝ) - (if A.card = 0 then 0 else 1) +
+        (A.card.size : ℝ) - (if A.card = 0 then 0 else 1) +
           (if A.card < 2 * (fragment π A V).card then 1 else 0))) := by
       apply avg_mono hp.le hp'
       intro V hV
@@ -771,9 +665,7 @@ private lemma miss_residual {X : Type*} [DecidableEq X] [Fintype X]
       obtain ⟨C, hC, hCW⟩ := h
       obtain ⟨A, hA, he⟩ := (residual_pos hπ V C).mp hC
       obtain ⟨B, hB, hBC⟩ := fragment_witness π A V hA
-      refine ⟨B, hB, (subset_union_iff V B W).mpr ?_⟩
-      rw [← hBC, he]
-      exact hCW
+      exact ⟨B, hB, sdiff_le_iff.mp (show B \ V ⊆ W by rwa [← hBC, he])⟩
     simp [h, hh]
   · simp only [h, ite_false]
     split_ifs <;> norm_num
@@ -861,21 +753,15 @@ private lemma log_lower {k : ℕ} (hk : 2 ≤ k) : (1 / 2 : ℝ) ≤ Real.log k 
     exact h
   exact htwo.trans (Real.log_le_log (by norm_num) (by exact_mod_cast hk))
 
-private lemma rank_le_log {k : ℕ} (hk : 2 ≤ k) : (rank k : ℝ) ≤ 4 * Real.log k := by
-  have hk0 : k ≠ 0 := by omega
-  have hpow : (2 : ℝ) ^ Nat.log 2 k ≤ (k : ℝ) := by
-    exact_mod_cast Nat.pow_log_le_self 2 hk0
-  have hlog : (Nat.log 2 k : ℝ) * Real.log 2 ≤ Real.log k := by
+private lemma rank_le_log {k : ℕ} (hk : 2 ≤ k) : (k.size : ℝ) ≤ 4 * Real.log k := by
+  have hkpos : 0 < k.size := Nat.size_pos.mpr (by omega)
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hkpos.ne'
+  have hpow : (2 : ℝ) ^ n ≤ (k : ℝ) := by
+    exact_mod_cast Nat.lt_size.mp (show n < k.size by omega)
+  have hlog : (n : ℝ) * Real.log 2 ≤ Real.log k := by
     simpa [Real.log_pow] using Real.log_le_log (pow_pos (by norm_num) _) hpow
-  have htwo := log_lower (k := 2) (by norm_num)
-  have hklog := log_lower hk
-  have hn := Nat.cast_nonneg (α := ℝ) (Nat.log 2 k)
-  simp only [rank, ite_eq_right hk0, Nat.cast_add, Nat.cast_one]
-  nlinarith
-
-private lemma rank_pos {k : ℕ} (hk : 2 ≤ k) : 0 < rank k := by
-  have hk0 : k ≠ 0 := by omega
-  simp [rank, hk0]
+  rw [hn, Nat.cast_succ]
+  nlinarith [log_lower (k := 2) (by norm_num), log_lower hk, Nat.cast_nonneg (α := ℝ) n]
 
 private lemma failure_main {X : Type*} [DecidableEq X] [Fintype X] {π : Finset X → ℝ} {k : ℕ} {R p : ℝ}
     (hk : 2 ≤ k) (hR : 1 < R) (hπ : IsSpreadProbability π R)
@@ -891,9 +777,9 @@ private lemma failure_main {X : Type*} [DecidableEq X] [Fintype X] {π : Finset 
     apply (div_le_iff₀ hR0).mpr
     nlinarith
   have hq' : q ≤ 1 := hqle.trans hp'
-  let m : ℕ := 32 * rank k
+  let m : ℕ := 32 * k.size
   have hmpos : (0 : ℝ) < m := by
-    exact_mod_cast Nat.mul_pos (by norm_num : 0 < 32) (rank_pos hk)
+    exact_mod_cast Nat.mul_pos (by norm_num : 0 < 32) (Nat.size_pos.mpr (show 0 < k by omega))
   have hparam : unionParameter q m ≤ p := by
     calc
       _ ≤ (m : ℝ) * q := unionParameter_le_mul hq.le hq' m
@@ -907,7 +793,7 @@ private lemma failure_main {X : Type*} [DecidableEq X] [Fintype X] {π : Finset 
       _ ≤ p := hlower
   have hi := failure_iterate hq hq' hR0 (le_of_eq hqR.symm) m π hπ
   have hpot := potential_le hπ.1 hπ.2.1 k hsize
-  have hm : (m : ℝ) = 32 * (rank k : ℝ) := by simp [m]
+  have hm : (m : ℝ) = 32 * (k.size : ℝ) := by simp [m]
   have hfail : failure π (unionParameter q m) ≤ (3 / 32 : ℝ) := by
     apply (mul_le_mul_iff_right₀ hmpos).mp
     nlinarith
