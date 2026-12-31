@@ -87,7 +87,7 @@ private theorem cm_smul_le_smul {f g : C(X, ℝ)} {c : ℝ} (hc : 0 ≤ c) (hfg 
   intro x
   exact mul_le_mul_of_nonneg_left (ContinuousMap.le_def.mp hfg x) hc
 
-private theorem coneImage_bddAbove (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)} (_hf : 0 ≤ f) :
+private theorem coneImage_bddAbove (F : StrongDual ℝ C(X, ℝ)) (f : C(X, ℝ)) :
     BddAbove (coneImage F f) := by
   refine ⟨‖F‖ * ‖f‖, ?_⟩
   rintro y ⟨g, hg, rfl⟩
@@ -101,9 +101,9 @@ private noncomputable def positiveAux (F : StrongDual ℝ C(X, ℝ)) (f : C(X, �
   sSup (coneImage F f)
 
 private theorem apply_le_positiveAux (F : StrongDual ℝ C(X, ℝ)) {f g : C(X, ℝ)}
-    (hf : 0 ≤ f) (hg : g ∈ Set.Icc (0 : C(X, ℝ)) f) :
+    (hg : g ∈ Set.Icc (0 : C(X, ℝ)) f) :
     F g ≤ positiveAux F f := by
-  exact le_csSup (coneImage_bddAbove F hf) ⟨g, hg, rfl⟩
+  exact le_csSup (coneImage_bddAbove F f) ⟨g, hg, rfl⟩
 
 omit [CompactSpace X] in
 private theorem positiveAux_le (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)}
@@ -113,17 +113,24 @@ private theorem positiveAux_le (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)}
   rintro y ⟨g, hg, rfl⟩
   exact hC g hg
 
-private theorem positiveAux_nonneg (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)} (hf : 0 ≤ f) :
+omit [CompactSpace X] in
+private theorem positiveAux_nonneg (F : StrongDual ℝ C(X, ℝ)) (f : C(X, ℝ)) :
     0 ≤ positiveAux F f := by
-  simpa using apply_le_positiveAux F hf (show (0 : C(X, ℝ)) ∈ Set.Icc 0 f from ⟨le_rfl, hf⟩)
+  by_cases hf : 0 ≤ f
+  · by_cases hb : BddAbove (coneImage F f)
+    · exact le_csSup hb ⟨0, ⟨le_rfl, hf⟩, map_zero F⟩
+    · exact (Real.sSup_of_not_bddAbove hb).ge
+  · have hempty : coneImage F f = ∅ := by simp [coneImage, Set.Icc_eq_empty hf]
+    simp [positiveAux, hempty]
 
+omit [CompactSpace X] in
 private theorem positiveAux_zero (F : StrongDual ℝ C(X, ℝ)) : positiveAux F 0 = 0 := by
   apply le_antisymm
   · apply positiveAux_le F le_rfl
     intro g hg
     have : g = 0 := le_antisymm hg.2 hg.1
     simp [this]
-  · exact positiveAux_nonneg F le_rfl
+  · exact positiveAux_nonneg F 0
 
 omit [CompactSpace X] in
 private theorem exists_riesz_split {f g h : C(X, ℝ)} (hf : 0 ≤ f) (hg : 0 ≤ g)
@@ -157,8 +164,8 @@ private theorem positiveAux_add (F : StrongDual ℝ C(X, ℝ)) {f g : C(X, ℝ)}
     obtain ⟨a, b, ha0, haf, hb0, hbg, rfl⟩ :=
       exists_riesz_split hf hg hh.1 hh.2
     rw [map_add]
-    exact add_le_add (apply_le_positiveAux F hf ⟨ha0, haf⟩)
-      (apply_le_positiveAux F hg ⟨hb0, hbg⟩)
+    exact add_le_add (apply_le_positiveAux F ⟨ha0, haf⟩)
+      (apply_le_positiveAux F ⟨hb0, hbg⟩)
   · apply le_iff_forall_pos_le_add.mpr
     intro ε hε
     obtain ⟨ya, ⟨a, ha, rfl⟩, hya⟩ := exists_lt_of_lt_csSup
@@ -169,15 +176,25 @@ private theorem positiveAux_add (F : StrongDual ℝ C(X, ℝ)) {f g : C(X, ℝ)}
     change positiveAux F g - ε / 2 < F b at hyb
     have hab : F a + F b ≤ positiveAux F (f + g) := by
       rw [← map_add]
-      apply apply_le_positiveAux F (cm_add_nonneg hf hg)
+      apply apply_le_positiveAux F
       exact ⟨cm_add_nonneg ha.1 hb.1, cm_add_le_add ha.2 hb.2⟩
     linarith
 
 private theorem positiveAux_smul (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)}
-    (hf : 0 ≤ f) {c : ℝ} (hc : 0 ≤ c) :
+    {c : ℝ} (hc : 0 ≤ c) :
     positiveAux F (c • f) = c * positiveAux F f := by
   rcases hc.eq_or_lt with rfl | hc
   · simp [positiveAux_zero]
+  by_cases hf : 0 ≤ f
+  swap
+  · have hcf : ¬ 0 ≤ c • f := by
+      intro h
+      apply hf
+      have := cm_smul_nonneg (inv_nonneg.mpr hc.le) h
+      simpa [smul_smul, hc.ne'] using this
+    have h1 : coneImage F f = ∅ := by simp [coneImage, Set.Icc_eq_empty hf]
+    have h2 : coneImage F (c • f) = ∅ := by simp [coneImage, Set.Icc_eq_empty hcf]
+    simp [positiveAux, h1, h2]
   apply le_antisymm
   · apply positiveAux_le F (cm_smul_nonneg hc.le hf)
     intro h hh
@@ -190,13 +207,13 @@ private theorem positiveAux_smul (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)}
     have hha : h = c • a := by
       simp [a, smul_smul, hc.ne']
     rw [hha, map_smul, smul_eq_mul]
-    exact mul_le_mul_of_nonneg_left (apply_le_positiveAux F hf ha) hc.le
+    exact mul_le_mul_of_nonneg_left (apply_le_positiveAux F ha) hc.le
   · have hle : positiveAux F f ≤ c⁻¹ * positiveAux F (c • f) := by
       apply positiveAux_le F hf
       intro a ha
       have hca : c • a ∈ Set.Icc (0 : C(X, ℝ)) (c • f) :=
         ⟨cm_smul_nonneg hc.le ha.1, cm_smul_le_smul hc.le ha.2⟩
-      have := apply_le_positiveAux F (cm_smul_nonneg hc.le hf) hca
+      have := apply_le_positiveAux F hca
       rw [map_smul, smul_eq_mul] at this
       calc
         F a ≤ positiveAux F (c • f) / c := (le_div_iff₀ hc).2 (by simpa [mul_comm] using this)
@@ -265,8 +282,8 @@ private noncomputable def jordanPositiveLinearMap (F : StrongDual ℝ C(X, ℝ))
       have hind := positiveAux_sub_eq F (cm_posPart_nonneg (c • f))
         (cm_negPart_nonneg (c • f)) (cm_smul_nonneg hc (cm_posPart_nonneg f))
         (cm_smul_nonneg hc (cm_negPart_nonneg f)) hdecomp
-      rw [positiveAux_smul F (cm_posPart_nonneg f) hc,
-        positiveAux_smul F (cm_negPart_nonneg f) hc] at hind
+      rw [positiveAux_smul F (f := f⁺) hc,
+        positiveAux_smul F (f := f⁻) hc] at hind
       simpa [smul_eq_mul, mul_sub] using hind
     · have hc' : 0 ≤ -c := neg_nonneg.mpr hc
       have hdecomp : (c • f)⁺ - (c • f)⁻ =
@@ -280,8 +297,8 @@ private noncomputable def jordanPositiveLinearMap (F : StrongDual ℝ C(X, ℝ))
       have hind := positiveAux_sub_eq F (cm_posPart_nonneg (c • f))
         (cm_negPart_nonneg (c • f)) (cm_smul_nonneg hc' (cm_negPart_nonneg f))
         (cm_smul_nonneg hc' (cm_posPart_nonneg f)) hdecomp
-      rw [positiveAux_smul F (cm_negPart_nonneg f) hc',
-        positiveAux_smul F (cm_posPart_nonneg f) hc'] at hind
+      rw [positiveAux_smul F (f := f⁻) hc',
+        positiveAux_smul F (f := f⁺) hc'] at hind
       calc
         positiveAux F (c • f)⁺ - positiveAux F (c • f)⁻ =
             (-c) * positiveAux F f⁻ - (-c) * positiveAux F f⁺ := hind
@@ -301,7 +318,7 @@ private theorem jordanPositiveLinearMap_nonneg (F : StrongDual ℝ C(X, ℝ))
     {f : C(X, ℝ)} (hf : 0 ≤ f) :
     0 ≤ jordanPositiveLinearMap F f := by
   rw [jordanPositiveLinearMap_apply_of_nonneg F hf]
-  exact positiveAux_nonneg F hf
+  exact positiveAux_nonneg F f
 
 private noncomputable def jordanPositiveLinear (F : StrongDual ℝ C(X, ℝ)) :
     C(X, ℝ) →ₚ[ℝ] ℝ :=
@@ -377,7 +394,7 @@ private theorem jordanNegativeLinearMap_nonneg (F : StrongDual ℝ C(X, ℝ))
     0 ≤ jordanNegativeLinearMap F f := by
   rw [jordanNegativeLinearMap, LinearMap.sub_apply,
     jordanPositiveLinearMap_apply_of_nonneg F hf]
-  exact sub_nonneg.mpr (apply_le_positiveAux F hf ⟨hf, le_rfl⟩)
+  exact sub_nonneg.mpr (apply_le_positiveAux F ⟨hf, le_rfl⟩)
 
 private noncomputable def jordanNegativeLinear (F : StrongDual ℝ C(X, ℝ)) :
     C(X, ℝ) →ₚ[ℝ] ℝ :=

@@ -25,15 +25,21 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.CompactOperatorEigenvalues
 /-!
 # Eigenvalues of a compact operator accumulate only at zero
 
-For a compact operator `T` on a normed space, only finitely many eigenvalues
-can stay bounded away from zero, and consequently every injective sequence of
-eigenvalues tends to zero. This is the form of the spectral principle "the
-nonzero spectrum of a compact operator is discrete" that does not need any
-self-adjointness, normality, or inner-product structure: the usual proof for
-self-adjoint operators uses orthogonality of eigenvectors for distinct
-eigenvalues, but here the separation comes from Riesz's lemma, in the form
-of a unit vector in the span of the first `n + 1` eigenvectors that stays
-at distance at least `1 / 2` from the span of the first `n`.
+For a compact operator `T` on a normed space over a complete nontrivially
+normed field `𝕜`, only finitely many eigenvalues can stay bounded away from
+zero, and consequently every injective sequence of eigenvalues tends to zero.
+The classical setting `𝕜 = ℝ` or `ℂ` is a special case. This is the form of
+the spectral principle "the nonzero spectrum of a compact operator is
+discrete" that does not need any self-adjointness, normality, or
+inner-product structure: the usual proof for self-adjoint operators uses
+orthogonality of eigenvectors for distinct eigenvalues, but here the
+separation comes from Riesz's lemma (`riesz_lemma_of_norm_lt`), in the form
+of a vector of norm at most `R` in the span of the first `n + 1`
+eigenvectors that stays at distance at least `1` from the span of the
+first `n`, for a fixed radius `R` depending only on `𝕜`. The algebraic
+lemmas about spans of eigenvectors hold over any normed field. Over
+`𝕜 = ℝ` or `ℂ`, `exists_unit_vector_far` gives the sharper unit-vector form
+with separation `1 / 2`.
 
 Related Mathlib results are the Fredholm alternative on Banach spaces
 (`IsCompactOperator.hasEigenvalue_iff_mem_spectrum`, for nonzero values) and
@@ -48,15 +54,18 @@ self-adjoint operators on Hilbert spaces and includes an ordered sequence
 with multiplicity, orthonormal eigenvectors, and a variational identity;
 its archived Lean proof is `sorry`. The two results below are proved from
 scratch and do not formalize that full existence statement. They apply
-without self-adjointness, inner-product structure, or completeness.
+without self-adjointness, inner-product structure, or completeness of `E`.
 -/
 
-variable {𝕜 : Type*} [RCLike 𝕜]
+section NormedFieldScalars
+
+variable {𝕜 : Type*} [NormedField 𝕜]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- **Eigenvectors for distinct eigenvalues are not in the span of earlier ones.** Let $E$ be a
-normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $T$ be a bounded linear operator
-on $E$, let $(\lambda_n)_{n \in \mathbb{N}}$ be pairwise distinct scalars in $\mathbb{K}$, and let
+normed space over a normed field $\mathbb{K}$ (for example $\mathbb{K} = \mathbb{R}$ or
+$\mathbb{C}$), let $T$ be a bounded linear operator on $E$, let $(\lambda_n)_{n \in \mathbb{N}}$ be
+pairwise distinct scalars in $\mathbb{K}$, and let
 $(u_n)_{n \in \mathbb{N}}$ be nonzero vectors in $E$ with $T u_n = \lambda_n u_n$ for every $n$.
 Then for every $n$, the vector $u_n$ does not lie in the linear span of $\{u_i : i < n\}$.
 
@@ -83,8 +92,9 @@ theorem eigenvector_not_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜
     (Module.End.mem_eigenspace_iff.mpr (hu n)) (hle hmem))
 
 /-- **An operator acts as a scalar on a span of eigenvectors modulo a smaller span.** Let $E$ be a
-normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $T$ be a bounded linear operator
-on $E$, let $(\lambda_n)_{n \in \mathbb{N}}$ in $\mathbb{K}$ and $(u_n)_{n \in \mathbb{N}}$ in $E$
+normed space over a normed field $\mathbb{K}$ (for example $\mathbb{K} = \mathbb{R}$ or
+$\mathbb{C}$), let $T$ be a bounded linear operator on $E$, let $(\lambda_n)_{n \in \mathbb{N}}$ in
+$\mathbb{K}$ and $(u_n)_{n \in \mathbb{N}}$ in $E$
 satisfy $T u_n = \lambda_n u_n$ for every $n$, and for each $n$ let $V_n$ be the linear span of
 $\{u_i : i < n\}$. Then for every $n$ and every $y \in V_{n+1}$, we have
 $T y - \lambda_n y \in V_n$.
@@ -109,11 +119,12 @@ theorem sub_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜} {u : ℕ �
     rw [hu i, ← sub_smul]
     exact Submodule.smul_mem _ _ hmem
 
-/-- **Invariance of spans of eigenvectors.** Let $E$ be a normed space over
-$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $T$ be a bounded linear operator on $E$, and let
-$(\lambda_n)_{n \in \mathbb{N}}$ in $\mathbb{K}$ and $(u_n)_{n \in \mathbb{N}}$ in $E$ satisfy
-$T u_n = \lambda_n u_n$ for every $n$. Then for every $n$ and every $y$ in the linear span of
-$\{u_i : i \le n\}$, the vector $T y$ also lies in that span. -/
+/-- **Invariance of spans of eigenvectors.** Let $E$ be a normed space over a normed field
+$\mathbb{K}$ (for example $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$), let $T$ be a bounded linear
+operator on $E$, and let $(\lambda_n)_{n \in \mathbb{N}}$ in $\mathbb{K}$ and
+$(u_n)_{n \in \mathbb{N}}$ in $E$ satisfy $T u_n = \lambda_n u_n$ for every $n$. Then for every $n$
+and every $y$ in the linear span of $\{u_i : i \le n\}$, the vector $T y$ also lies in that
+span. -/
 theorem map_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜} {u : ℕ → E}
     (hu : ∀ n, T (u n) = lam n • u n) {n : ℕ} {y : E}
     (hy : y ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1))) :
@@ -124,6 +135,13 @@ theorem map_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜} {u : ℕ �
   show T (u i) ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1))
   rw [hu i]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
+
+end NormedFieldScalars
+
+section RCLikeScalars
+
+variable {𝕜 : Type*} [RCLike 𝕜]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- **Riesz separation for nested spans.** Let $E$ be a normed space over
 $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $(u_n)_{n \in \mathbb{N}}$ be vectors in $E$, and
@@ -187,15 +205,23 @@ theorem exists_unit_vector_far {u : ℕ → E}
           rw [ge_iff_le, ← div_eq_inv_mul, le_div_iff₀ ha_norm_pos]
           linarith [ha_norm_lt]
 
-/-- **Finiteness of eigenvalues of a compact operator bounded away from zero.** Let $E$ be a normed
-space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $T$ be a compact bounded linear operator
-on $E$, and let $\varepsilon > 0$ be real. Then the set of eigenvalues $\mu \in \mathbb{K}$ of $T$
-with $|\mu| \ge \varepsilon$ is finite.
+end RCLikeScalars
 
-If it were infinite, distinct eigenvalues $\lambda_n$ with eigenvectors $u_n$ would give, by Riesz
-separation for the spans of the $u_n$, unit vectors $y_n$ whose images $T y_n$ are pairwise at
-distance at least $\varepsilon / 2$, contradicting compactness of $T$. No self-adjointness, inner
-product or completeness is needed. -/
+section CompleteScalars
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- **Finiteness of eigenvalues of a compact operator bounded away from zero.** Let $E$ be a normed
+space over a complete nontrivially normed field $\mathbb{K}$, let $T$ be a compact bounded linear
+operator on $E$, and let $\varepsilon > 0$ be real. Then the set of eigenvalues $\mu \in \mathbb{K}$
+of $T$ with $|\mu| \ge \varepsilon$ is finite. The classical case $\mathbb{K} = \mathbb{R}$ or
+$\mathbb{C}$ is a special case.
+
+If it were infinite, distinct eigenvalues $\lambda_n$ with eigenvectors $u_n$ would give, by Riesz's
+lemma for the finite-dimensional, hence closed, spans of the $u_n$, vectors $y_n$ of norm at most a
+fixed radius $R$ whose images $T y_n$ are pairwise at distance at least $\varepsilon$, contradicting
+compactness of $T$. No self-adjointness, inner product or completeness of $E$ is needed. -/
 theorem finite_eigenvalues_of_ge {T : E →L[𝕜] E}
     (hc : IsCompactOperator (T : E → E)) {ε : ℝ} (hε : 0 < ε) :
     Set.Finite {μ : 𝕜 | Module.End.HasEigenvalue (T.toLinearMap) μ ∧ ε ≤ ‖μ‖} := by
@@ -220,9 +246,30 @@ theorem finite_eigenvalues_of_ge {T : E →L[𝕜] E}
     Module.End.mem_eigenspace_iff.mp (hu_eig n)
   have hnotmem : ∀ n, u n ∉ Submodule.span 𝕜 (u '' Set.Iio n) :=
     fun n => eigenvector_not_mem_span_prefix hinj hu hu_ne n
-  choose y hy_norm hy_mem hy_dist using fun n => exists_unit_vector_far hnotmem n
+  -- Riesz's lemma with a fixed radius `R`: vectors of norm at most `R` in `V_{n+1}` at distance
+  -- at least `1` from `V_n`. Closedness of the finite span `V_n` uses `CompleteSpace 𝕜`.
+  obtain ⟨c, hc1⟩ := NormedField.exists_one_lt_norm 𝕜
+  set R : ℝ := ‖c‖ + 1 with hR
+  have hfar : ∀ n, ∃ y : E, ‖y‖ ≤ R ∧ y ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1)) ∧
+      ∀ z ∈ Submodule.span 𝕜 (u '' Set.Iio n), 1 ≤ ‖y - z‖ := by
+    intro n
+    set W : Submodule 𝕜 E := Submodule.span 𝕜 (u '' Set.Iio (n + 1)) with hW
+    set P : Submodule 𝕜 E := Submodule.span 𝕜 (u '' Set.Iio n) with hP
+    have hPW : P ≤ W := Submodule.span_mono (Set.image_mono (Set.Iio_subset_Iio (Nat.le_succ n)))
+    have : FiniteDimensional 𝕜 P := FiniteDimensional.span_of_finite 𝕜 ((Set.finite_Iio n).image u)
+    have hPclosed : IsClosed (P : Set E) := Submodule.isClosed_of_finiteDimensional P
+    set F : Submodule 𝕜 W := P.comap W.subtype with hF
+    have hFclosed : IsClosed (F : Set W) := hPclosed.preimage continuous_subtype_val
+    have hunW : u n ∈ W := Submodule.subset_span ⟨n, Set.mem_Iio.mpr (Nat.lt_succ_self n), rfl⟩
+    have hFne : ∃ x : W, x ∉ F := ⟨⟨u n, hunW⟩, hnotmem n⟩
+    obtain ⟨x₀, hx₀R, hx₀far⟩ := riesz_lemma_of_norm_lt hc1 (by linarith : ‖c‖ < R) hFclosed hFne
+    refine ⟨(x₀ : E), hx₀R, x₀.2, ?_⟩
+    intro z hz
+    have hzF : (⟨z, hPW hz⟩ : W) ∈ F := hz
+    simpa using hx₀far _ hzF
+  choose y hy_norm hy_mem hy_dist using hfar
   -- Separation of the images `T (y n)`.
-  have hsep : ∀ m n, n < m → ε / 2 ≤ ‖T (y m) - T (y n)‖ := by
+  have hsep : ∀ m n, n < m → ε ≤ ‖T (y m) - T (y n)‖ := by
     intro m n hmn
     have hsub : T (y m) - lam m • y m ∈ Submodule.span 𝕜 (u '' Set.Iio m) :=
       sub_mem_span_prefix hu (hy_mem m)
@@ -238,40 +285,42 @@ theorem finite_eigenvalues_of_ge {T : E →L[𝕜] E}
       abel
     have hneg_mem : (-((lam m)⁻¹ • v)) ∈ Submodule.span 𝕜 (u '' Set.Iio m) :=
       Submodule.neg_mem _ (Submodule.smul_mem _ _ hv_mem)
-    have hdist : (1 / 2 : ℝ) ≤ ‖y m - (-((lam m)⁻¹ • v))‖ := hy_dist m _ hneg_mem
+    have hdist : (1 : ℝ) ≤ ‖y m - (-((lam m)⁻¹ • v))‖ := hy_dist m _ hneg_mem
     have hnorm : ‖y m + (lam m)⁻¹ • v‖ = ‖y m - (-((lam m)⁻¹ • v))‖ := by
       congr 1
       abel
-    calc ε / 2 = ε * (1 / 2) := by ring
-      _ ≤ ‖lam m‖ * (1 / 2) :=
+    calc ε = ε * 1 := by ring
+      _ ≤ ‖lam m‖ * 1 :=
           mul_le_mul_of_nonneg_right (ha m).2 (by norm_num)
       _ ≤ ‖lam m‖ * ‖y m + (lam m)⁻¹ • v‖ :=
-          mul_le_mul_of_nonneg_left (by rwa [hnorm] : (1 / 2 : ℝ) ≤ ‖y m + (lam m)⁻¹ • v‖)
+          mul_le_mul_of_nonneg_left (by rwa [hnorm] : (1 : ℝ) ≤ ‖y m + (lam m)⁻¹ • v‖)
             (norm_nonneg _)
       _ = ‖T (y m) - T (y n)‖ := by rw [hdecomp, norm_smul]
   -- Compactness gives a convergent subsequence of `T (y n)`, contradicting
   -- the separation above.
-  have hcompact := hc.isCompact_closure_image_closedBall (1 : ℝ)
-  have hmem : ∀ n, T (y n) ∈ closure (⇑T '' Metric.closedBall (0 : E) 1) := by
+  have hcompact := hc.isCompact_closure_image_closedBall R
+  have hmem : ∀ n, T (y n) ∈ closure (⇑T '' Metric.closedBall (0 : E) R) := by
     intro n
     apply subset_closure
     refine ⟨y n, ?_, rfl⟩
-    rw [Metric.mem_closedBall, dist_zero_right, hy_norm n]
+    rw [Metric.mem_closedBall, dist_zero_right]
+    exact hy_norm n
   obtain ⟨L, -, φ, hmono, hlim⟩ := hcompact.tendsto_subseq hmem
   have hcauchy := hlim.cauchySeq
   rw [Metric.cauchySeq_iff] at hcauchy
-  obtain ⟨N, hN⟩ := hcauchy (ε / 4) (by linarith)
+  obtain ⟨N, hN⟩ := hcauchy (ε / 2) (by linarith)
   have h1 := hN (N + 1) (Nat.le_succ N) N (le_refl N)
   simp only [Function.comp_apply] at h1
-  have h2 : ε / 2 ≤ dist (T (y (φ (N + 1)))) (T (y (φ N))) := by
+  have h2 : ε ≤ dist (T (y (φ (N + 1)))) (T (y (φ N))) := by
     rw [dist_eq_norm]
     exact hsep (φ (N + 1)) (φ N) (hmono (Nat.lt_succ_self N))
   linarith
 
 /-- **Eigenvalues of a compact operator tend to zero along any injective sequence.** Let $E$ be a
-normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $T$ be a compact bounded linear
-operator on $E$. If $(\lambda_n)_{n \in \mathbb{N}}$ is a sequence of pairwise distinct eigenvalues
-of $T$, then $\lambda_n \to 0$ as $n \to \infty$.
+normed space over a complete nontrivially normed field $\mathbb{K}$ and let $T$ be a compact bounded
+linear operator on $E$. If $(\lambda_n)_{n \in \mathbb{N}}$ is a sequence of pairwise distinct
+eigenvalues of $T$, then $\lambda_n \to 0$ as $n \to \infty$. The classical case
+$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ is a special case.
 
 Otherwise some $\varepsilon > 0$ would satisfy $|\lambda_n| \ge \varepsilon$ for infinitely many
 $n$, giving infinitely many eigenvalues of modulus at least $\varepsilon$, which contradicts the
@@ -301,5 +350,7 @@ theorem tendsto_eigenvalue_of_injective {T : E →L[𝕜] E}
     rintro μ ⟨n, hn, rfl⟩
     exact ⟨hlam n, hn⟩
   exact (finite_eigenvalues_of_ge hc hε).subset hsub |>.not_infinite himg
+
+end CompleteScalars
 
 end MathlibExt.Analysis.FunctionalAnalysis.CompactOperatorEigenvalues
