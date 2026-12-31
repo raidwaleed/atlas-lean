@@ -23,7 +23,8 @@ $$
 ## Proof depends on
 
 - [Leaking complete graph processes](leaking-complete-graph-processes.md)
-- [Realizability, gap and leakage of leaking complete graph processes](realizability-and-gap-of-leaking-complete-graph-processes.md)
+- [Backward values of a leaking complete-graph process](backward-values-of-a-leaking-complete-graph-process.md), for the linear representation and norm bounds.
+- [Uniform suboptimality gaps and geometric leakage](uniform-suboptimality-gaps-and-geometric-leakage.md), for the minimum gap, the initial gap and the probability of reaching stage $H$ outside $f$.
 - [Exponential superposition capacity of almost-orthogonal frames](../../../../transformers-and-language-models/mechanistic-interpretability/exponential-superposition-capacity-via-jl.md), for exponentially many vectors with small inner products
 
 ## Expansion
