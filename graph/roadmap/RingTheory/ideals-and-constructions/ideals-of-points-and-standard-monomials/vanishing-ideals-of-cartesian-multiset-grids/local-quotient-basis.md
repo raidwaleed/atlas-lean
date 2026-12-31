@@ -17,10 +17,6 @@ Let $F$ be a field, $n\geq1$, $s\in F^n$, and $w\in\mathbb Z_{>0}^n$. The classe
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
-## Expansion
-
-A shifted expansion gives a representative supported in the box. Its coefficients can all vanish in the quotient only when the representative is zero. Count the allowed exponent vectors to get the stated dimension.
-
 ## Sources
 
 - G. Kós and L. Rónyai, [*Alon’s Nullstellensatz for multisets*](https://arxiv.org/pdf/1008.2901v2), arXiv:1008.2901v2 (23 September 2011), §1, equation (2) and its basis justification, p. 2. Published in *Combinatorica* 32 (2012), 589–605.

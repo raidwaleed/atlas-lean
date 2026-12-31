@@ -14,10 +14,6 @@ The constant coefficient is $f(s)$. The definition uses polynomial translation, 
 
 None; this is a definition.
 
-## Expansion
-
-Use substitution by the translated variables and its inverse to identify the monomial coefficients in the two coordinate systems.
-
 ## Related results
 
 - [Coeff aeval X add C of total Degree le](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/coeff-aeval-x-add-c-of-total-degree-le.md), for coefficients at the top total degree.
