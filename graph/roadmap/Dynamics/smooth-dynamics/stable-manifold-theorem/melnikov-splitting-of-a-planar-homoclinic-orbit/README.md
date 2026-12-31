@@ -5,6 +5,8 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [Smooth normal cuts of the continued saddle branches](normal-cuts-of-the-continued-saddle-branches.md)
 - [Signed displacement of the unstable and stable branches on a normal line](signed-displacement-of-the-two-branches.md)
 - [Bounded first-order variation on the stable and unstable tails](bounded-first-variations-on-the-homoclinic-tails.md)
+- [Decay of the weighted normal along a planar saddle loop](decay-of-the-weighted-normal-along-a-saddle-loop.md)
+- [Bounded solutions of the adjoint equation along a planar saddle loop](bounded-solutions-of-the-adjoint-equation-along-a-saddle-loop.md)
 - [The bounded adjoint line along a planar saddle loop](weighted-normal-along-a-saddle-loop.md)
 - [Homoclinic Melnikov integral with a phase shift](homoclinic-melnikov-integral.md)
 - [The variations of the cut solutions are bounded on their half-lines](bounded-variations-of-the-cut-solutions.md)
