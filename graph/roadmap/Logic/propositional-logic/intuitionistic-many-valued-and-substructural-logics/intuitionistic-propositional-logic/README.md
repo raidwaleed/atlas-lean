@@ -28,3 +28,5 @@ Mathematics Subject Classification (MSC2020): 03B20.
 - [Kripke completeness of intuitionistic propositional logic](kripke-completeness-of-ipc.md)
 - [Disjunction property of intuitionistic propositional logic](disjunction-property-of-ipc.md)
 - [Finite and tree models of intuitionistic propositional logic](finite-and-tree-models-of-ipc/README.md)
+- [Intuitionistic logic and other subsystems of classical logic: core results](intuitionistic-logic-and-other-core-results.md)
+- [Glivenko's theorem for propositional logic](glivenko-theorem.md)

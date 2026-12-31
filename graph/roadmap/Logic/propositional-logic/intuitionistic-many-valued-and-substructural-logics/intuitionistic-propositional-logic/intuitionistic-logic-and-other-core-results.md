@@ -15,17 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Glivenko's theorem on double negations of classical propositional theorems
-2. Gödel's theorem that no finite matrix characterises intuitionistic propositional logic
-3. The Gödel–McKinsey–Tarski translation of intuitionistic propositional logic into S4
-4. Topological completeness: intuitionistic propositional logic is the logic of the open subsets of the real line
-5. The Rieger–Nishimura lattice of one-variable formulas
-6. Diego's theorem that finitely generated free implicational (Hilbert) algebras are finite
-7. Statman's theorem that intuitionistic propositional logic is PSPACE-complete
-8. Pitts's uniform interpolation theorem for intuitionistic propositional logic
-9. Kripke completeness of Johansson's minimal logic
+- Glivenko's theorem on double negations of classical propositional theorems: [Glivenko's theorem for propositional logic](glivenko-theorem.md)
+- Gödel's theorem that no finite matrix characterises intuitionistic propositional logic: [Gödel's theorem on finite matrices for intuitionistic propositional logic](finite-and-tree-models-of-ipc/no-finite-matrix-for-ipc.md)
+- The Gödel–McKinsey–Tarski translation of intuitionistic propositional logic into S4: [Gödel–McKinsey–Tarski translation of intuitionistic logic into S4](../../../modal-logic/kripke-semantics/mckinsey-tarski-godel-translation.md)
+- Topological completeness: intuitionistic propositional logic is the logic of the open subsets of the real line: [Topological completeness of intuitionistic propositional logic for the real line](finite-and-tree-models-of-ipc/topological-completeness-for-the-real-line.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Rieger–Nishimura lattice of one-variable formulas
+2. Diego's theorem that finitely generated free implicational (Hilbert) algebras are finite
+3. Statman's theorem that intuitionistic propositional logic is PSPACE-complete; a part, a special case or a related result is on [Inhabitation for simple types is PSPACE-complete](../../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/decision-problems-for-simple-types/inhabitation-for-simple-types-is-pspace.md)
+4. Pitts's uniform interpolation theorem for intuitionistic propositional logic
+5. Kripke completeness of Johansson's minimal logic
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
