@@ -10,7 +10,7 @@ Keep the number of colors in each remaining list strictly larger than the corres
 
 - [Line multigraph with one edge per shared endpoint](incidence-line-multigraph.md)
 - [Kernel-perfect orientations](kernel-perfect-orientations.md)
-- [List chromatic index of a loopless multigraph](../multigraph-list-chromatic-index.md)
+- [List chromatic index of a loopless multigraph](../exists-list-chromatic-index.md)
 
 ## Sources
 

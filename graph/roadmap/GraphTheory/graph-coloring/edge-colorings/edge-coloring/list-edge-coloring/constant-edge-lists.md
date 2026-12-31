@@ -14,7 +14,7 @@ Put $k=\chi'_\ell(M)$ and give every edge the same list of $k$ colors. A proper 
 
 - [Edge-indexed multigraph](../../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
 - [Chromatic index of a loopless multigraph](../multigraph-chromatic-index.md)
-- [List chromatic index of a loopless multigraph](../multigraph-list-chromatic-index.md)
+- [List chromatic index of a loopless multigraph](../exists-list-chromatic-index.md)
 
 ## Proof depends on
 

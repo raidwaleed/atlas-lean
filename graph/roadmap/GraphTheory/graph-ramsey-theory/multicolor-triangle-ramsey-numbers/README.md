@@ -19,7 +19,6 @@
 - [Edge coloring for one palette stage](palette-stage-edge-coloring.md)
 - [Palette block certificates and disjoint color classes](palette-block-certificates.md)
 - [Global vertex labels for a stage color](global-labels-for-a-stage-color.md)
-- [Triangle-freeness of a stage coloring](triangle-freeness-of-a-stage-coloring.md)
 - [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Ramsey lower bounds
