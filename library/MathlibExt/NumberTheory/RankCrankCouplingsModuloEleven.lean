@@ -19,38 +19,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace OnoCouplings
 public abbrev I := Fin 11
-open MetaMathlibExt.MurtyDegrees (legal parts)
-private lemma exactParts (n b : ℕ) : ∀ l,l∈parts n b ↔ l.sum=n ∧ legal b l := by
-  induction n using Nat.strong_induction_on generalizing b with
-  | ind n ih =>
-    cases n with
-    | zero =>
-      intro l; cases l with
-      | nil => simp [parts,legal]
-      | cons a l => simp [parts,legal]; omega
-    | succ n =>
-      intro l; rw [parts,List.mem_flatMap]; constructor
-      · rintro ⟨i,hi,h⟩; obtain ⟨v,hv,rfl⟩:=List.mem_map.mp h
-        have q:=List.mem_range.mp hi; obtain ⟨es,el⟩:=(ih _ (by omega) _ _).mp hv
-        exact ⟨by simp; omega,by exact ⟨by omega,by omega,el⟩⟩
-      · rintro ⟨es,el⟩; cases l with
-        | nil => simp at es
-        | cons a l =>
-          change 0<a ∧ a≤b ∧ legal a l at el; simp only [List.sum_cons] at es
-          obtain ⟨i,rfl⟩:=Nat.exists_eq_succ_of_ne_zero (by omega : a≠0)
-          exact ⟨i,List.mem_range.mpr (by omega),List.mem_map.mpr ⟨l,(ih _
-            (by omega) _ _).mpr ⟨by omega,el.2.2⟩,rfl⟩⟩
-private lemma uniqueParts (n b : ℕ) : (parts n b).Nodup := by
-  induction n using Nat.strong_induction_on generalizing b with
-  | ind n ih =>
-    cases n with
-    | zero => simp [parts]
-    | succ n =>
-      rw [parts,List.nodup_flatMap]; constructor
-      · intro i _; exact (List.nodup_map_iff (List.cons_injective)).mpr (ih _ (by omega) _)
-      · apply (List.nodup_range (n:=min b (n+1))).imp; intro a b he l h1 h2
-        obtain ⟨x,_,rfl⟩:=List.mem_map.mp h1
-        obtain ⟨y,_,q⟩:=List.mem_map.mp h2; exact he (by simpa using (List.cons.inj q).1.symm)
+open MetaMathlibExt.MurtyDegrees (parts)
 public def index (l : List ℕ) : I × I := let m:=l.headD 0; let o:=l.count 1
   let rk:ℤ:=(m:ℤ)-l.length
   let ck:ℤ:=if o=0 then m else ((l.countP (fun a => o<a):ℕ):ℤ)-o
@@ -789,6 +758,19 @@ public def mat (i : Fin 4) : Matrix I I ℚ := fun r c => joint (sizes i) r c
 public def dets : Fin 4 → ℚ := ![0,207306,-51483210896,3981005440402410]
 private abbrev bm (i : Fin 4) : Matrix I I ℚ := fun r c => val i r c
 private lemma eqB (i : Fin 4) : mat i=bm i := by ext r c; simp [mat,bm,actual]
+/-- **Determinant from a triangular factorisation.** Let $a=lu$ for $11\times11$ rational matrices,
+where every entry of $l$ above the diagonal and every entry of $u$ below the diagonal is zero. If
+the product of all diagonal entries of $l$ and of $u$ is $d$, then $\det a=d$. -/
+private lemma det_eq_of_triangular_factors {a l u : Matrix I I ℚ} {d : ℚ} (fact : a = l * u)
+    (hl : ∀ i j : I, (if i.val < j.val then l i j else (0 : ℚ)) = 0)
+    (hu : ∀ i j : I, (if j.val < i.val then u i j else (0 : ℚ)) = 0)
+    (hd : (∏ i, l i i) * ∏ i, u i i = d) : a.det = d := by
+  have lt : l.IsLowerTriangular := fun i j h =>
+    (ite_eq_left (show i.val < j.val from h)).symm.trans (hl i j)
+  have ut : u.IsUpperTriangular := fun i j h =>
+    (ite_eq_left (show j.val < i.val from h)).symm.trans (hu i j)
+  rw [fact, Matrix.det_mul, Matrix.det_of_isLowerTriangular _ lt,
+    Matrix.det_of_isUpperTriangular ut, hd]
 private def lower1 : Matrix I I ℚ := ![
   ![1,0,0,0,0,0,0,0,0,0,0],
   ![1,1,0,0,0,0,0,0,0,0,0],
@@ -813,18 +795,9 @@ private def upper1 : Matrix I I ℚ := ![
   ![0,0,0,0,0,0,0,0,-4849/911,-3570/911,-24/911],
   ![0,0,0,0,0,0,0,0,0,5058/373,1442/373],
   ![0,0,0,0,0,0,0,0,0,0,-11517/3653]]
-private lemma det1 : (bm 1).det=dets 1 := by
-  have fact : bm 1=lower1*upper1 := by ext i j; revert i j; decide +kernel
-  have l : (lower1).IsLowerTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if i.val < j.val then lower1 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show i.val < j.val from h)] using e
-  have u : (upper1).IsUpperTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if j.val < i.val then upper1 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show j.val < i.val from h)] using e
-  rw [fact,Matrix.det_mul,Matrix.det_of_isLowerTriangular _ l,Matrix.det_of_isUpperTriangular u]
-  decide +kernel
+private lemma det1 : (bm 1).det=dets 1 :=
+  det_eq_of_triangular_factors (l:=lower1) (u:=upper1) (by ext i j; revert i j; decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 private def lower2 : Matrix I I ℚ := ![
   ![1,0,0,0,0,0,0,0,0,0,0],
   ![28/25,1,0,0,0,0,0,0,0,0,0],
@@ -851,18 +824,9 @@ private def upper2 : Matrix I I ℚ := ![
   ![0,0,0,0,0,0,0,0,-92686265/1198551,-2986714/70503,10263095/399517],
   ![0,0,0,0,0,0,0,0,0,-2500618716/92686265,-728827432/18537253],
   ![0,0,0,0,0,0,0,0,0,0,6435401362/625154679]]
-private lemma det2 : (bm 2).det=dets 2 := by
-  have fact : bm 2=lower2*upper2 := by ext i j; revert i j; decide +kernel
-  have l : (lower2).IsLowerTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if i.val < j.val then lower2 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show i.val < j.val from h)] using e
-  have u : (upper2).IsUpperTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if j.val < i.val then upper2 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show j.val < i.val from h)] using e
-  rw [fact,Matrix.det_mul,Matrix.det_of_isLowerTriangular _ l,Matrix.det_of_isUpperTriangular u]
-  decide +kernel
+private lemma det2 : (bm 2).det=dets 2 :=
+  det_eq_of_triangular_factors (l:=lower2) (u:=upper2) (by ext i j; revert i j; decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 private def lower3 : Matrix I I ℚ := ![
   ![1,0,0,0,0,0,0,0,0,0,0],
   ![27/25,1,0,0,0,0,0,0,0,0,0],
@@ -897,27 +861,15 @@ private def upper3 : Matrix I I ℚ := ![
     -4266571138229/184761826565],
   ![0,0,0,0,0,0,0,0,0,-18928978611237/2682693815114,713112507193990/12072122168013],
   ![0,0,0,0,0,0,0,0,0,0,49148215313610/2103219845693]]
-private lemma det3 : (bm 3).det=dets 3 := by
-  have fact : bm 3=lower3*upper3 := by ext i j; revert i j; decide +kernel
-  have l : (lower3).IsLowerTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if i.val < j.val then lower3 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show i.val < j.val from h)] using e
-  have u : (upper3).IsUpperTriangular := by
-    intro i j h
-    have e:=(by decide +kernel : ∀ i j:I,(if j.val < i.val then upper3 i j else (0:ℚ))=0) i j
-    simpa only [ite_eq_left (show j.val < i.val from h)] using e
-  rw [fact,Matrix.det_mul,Matrix.det_of_isLowerTriangular _ l,Matrix.det_of_isUpperTriangular u]
-  decide +kernel
+private lemma det3 : (bm 3).det=dets 3 :=
+  det_eq_of_triangular_factors (l:=lower3) (u:=upper3) (by ext i j; revert i j; decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 private lemma dt (i : Fin 4) : (bm i).det=dets i := by
   fin_cases i
   · exact Matrix.det_eq_zero_of_row_eq_zero 4 (by decide +kernel : ∀ j:I,bm 0 4 j=0)
   · exact det1
   · exact det2
   · exact det3
-private lemma fullRank {n : ℕ} (x : Matrix (Fin n) (Fin n) ℚ) (h : x.det ≠ 0) : x.rank=n := by
-  obtain ⟨u,hu⟩:=x.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr h)
-  rw [←hu,Matrix.rank_unit,Fintype.card_fin]
 private lemma rk (i : Fin 4) : (bm i).rank=if i=0 then 9 else 11 := by
   by_cases h:i=0
   · subst i; rw [ite_eq_left rfl]
@@ -932,7 +884,8 @@ private lemma rk (i : Fin 4) : (bm i).rank=if i=0 then 9 else 11 := by
       revert i j; decide +kernel
     rw [eye,Matrix.rank_one,Fintype.card_fin] at lower; rw [fact] at upper
     have ub:=Matrix.rank_le_card_height B; simp only [Fintype.card_fin] at ub; omega
-  · rw [ite_eq_right h]; apply fullRank; rw [dt]; exact (by decide : ∀ i:Fin 4,i≠0 → dets i≠0) i h
+  · rw [ite_eq_right h,Matrix.rank_of_det_ne_zero,Fintype.card_fin]
+    rw [dt]; exact (by decide : ∀ i:Fin 4,i≠0 → dets i≠0) i h
 end OnoCouplings
 open OnoCouplings
 open MetaMathlibExt.MurtyDegrees (legal parts)
@@ -956,6 +909,7 @@ public theorem four_joint_rank_and_crank_distributions_modulo_eleven :
       121]:Fin 4→ℕ) i ∧
       (∑ r:I,joint (sizes i) r r)=(![1,27,305,2704]:Fin 4→ℕ) i) ∧
     (∀ i:Fin 4,(mat i).det=dets i ∧ (mat i).rank=if i=0 then 9 else 11) := by
-  refine ⟨exactParts,uniqueParts,?_,?_,?_,fun i => by rw [eqB]; exact ⟨dt i,rk i⟩⟩
+  have enumeration := hook_quotients_coprime_to_six_in_weights_eighteen_and_twenty_two
+  refine ⟨enumeration.1,enumeration.2.1,?_,?_,?_,fun i => by rw [eqB]; exact ⟨dt i,rk i⟩⟩
   all_goals simp only [actual]; decide +kernel
 end MetaMathlibExt
