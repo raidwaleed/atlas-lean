@@ -27,13 +27,14 @@ where $(U_S(\alpha)\psi)(x)=\psi(x-\alpha)$ and $(V_S(\beta)\psi)(x)=e^{i\beta x
 
 ## Proof depends on
 
+- [Irreducibility of the Schrödinger representation](representations-of-the-weyl-relations/irreducibility-of-the-schrodinger-representation.md)
 - [Stone–von Neumann uniqueness theorem](stone-von-neumann-uniqueness-weyl-ccr.md)
 - [Irreducibility of finitely supported product actions on an incomplete tensor product](../../../bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/irreducible-product-action-on-an-incomplete-tensor-product.md)
 - [Equivalence criterion for product actions along two sequences of unit vectors](../../../bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/equivalence-of-product-actions-along-two-unit-vector-sequences.md)
 
 ## Expansion
 
-The incomplete infinite tensor product, the irreducibility of finitely supported product actions on it and the equivalence criterion for two reference sequences are linked. What remains: the one-degree-of-freedom case of the irreducibility of the Schrödinger representation, from the linked Stone–von Neumann page, applied to the set of all $U_S(\alpha)$ and $V_S(\beta)$ in each factor; the strong continuity of $t\mapsto U^{(s)}(ta)$ and $t\mapsto V^{(s)}(tb)$, which act on finitely many factors; the Gaussian integral giving $|\langle\Omega_s,\Omega_{s'}\rangle|$; and a check of the statement against a published source with an exact locator.
+The incomplete infinite tensor product, the irreducibility of finitely supported product actions on it and the equivalence criterion for two reference sequences are linked. What remains: the one-degree-of-freedom case of the irreducibility of the Schrödinger representation, from its linked page, applied to the set of all $U_S(\alpha)$ and $V_S(\beta)$ in each factor; the strong continuity of $t\mapsto U^{(s)}(ta)$ and $t\mapsto V^{(s)}(tb)$, which act on finitely many factors; the Gaussian integral giving $|\langle\Omega_s,\Omega_{s'}\rangle|$; and a check of the statement against a published source with an exact locator.
 
 ## Sources
 
