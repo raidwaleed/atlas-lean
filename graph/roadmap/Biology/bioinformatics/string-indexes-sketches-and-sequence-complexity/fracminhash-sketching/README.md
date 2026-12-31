@@ -44,7 +44,6 @@ A FracMinHash sketch keeps every element of a $k$-mer set whose hash falls below
 - [Jukes Cantor P](jukes-cantor-p.md)
 - [Shared Fraction](shared-fraction.md)
 - [Mixture Dist](mixture-dist.md)
-- [Jaccard Index](jaccard-index.md)
 - [Upper Curve](upper-curve.md)
 - [Randomly mutated sketch](mutated-sketch.md)
 - [Randomly mutated sample sketch](sample-sketch.md)

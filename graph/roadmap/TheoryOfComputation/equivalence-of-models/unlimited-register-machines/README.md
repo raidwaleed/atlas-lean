@@ -45,5 +45,3 @@
 - [A URM-recognizable predicate is recognizable by a single-tape Turing machine](single-tape-recognizable.md)
 - [A URM-recognizable predicate is recognizable by a multi-stack Turing machine](tm2-recognizable.md)
 - [A URM-computable total function is computed by a multi-stack Turing machine](urm-computable-to-tm2.md)
-- [URM-decidability implies multi-stack decidability](urm-decidable-to-tm2-decidable.md)
-- [URM-recognizability implies multi-stack recognizability](urm-recognizable-to-tm2-recognizable.md)

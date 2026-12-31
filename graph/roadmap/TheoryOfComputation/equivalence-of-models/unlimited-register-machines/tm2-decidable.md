@@ -4,3 +4,7 @@ A predicate $P$ on $\mathbb{N}$ is URM-decidable if some program of an unlimited
 computes its characteristic function (value $1$ on members and $0$ elsewhere), and URM-recognizable
 if some program halts on input $n$ exactly when $P(n)$ holds.
 Every URM-decidable predicate on $\mathbb{N}$ is decidable by a multi-stack Turing machine.
+
+## Sources
+
+- M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Cengage Learning, 2013, §3.3 (the Church–Turing thesis).
