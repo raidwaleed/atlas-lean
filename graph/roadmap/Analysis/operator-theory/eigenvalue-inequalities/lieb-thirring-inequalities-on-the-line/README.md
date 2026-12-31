@@ -5,6 +5,8 @@ Bounds for moments of the negative eigenvalues of $-d^2/dx^2 - W$ on the real li
 - [Weak eigenvectors and moments of negative eigenvalues on the line](weak-eigenvectors-and-spectral-moments-on-the-line.md)
 - [The Schrödinger form of an $L^p$ potential on the line is closed](schrodinger-form-of-an-lp-potential-is-closed.md)
 - [Moments of negative eigenvalues on the line as sums with multiplicities](moments-of-negative-eigenvalues-as-sums-with-multiplicities.md)
+- [Local regularity of a weak eigenvector on the line](local-regularity-of-a-weak-eigenvector-on-the-line.md)
+- [Logarithmic derivative at the ends of a positivity interval](logarithmic-derivative-at-the-ends-of-a-positivity-interval.md)
 - [One-eigenvector Lieb–Thirring bound on the line](one-eigenvector-bound-on-the-line.md)
 - [The two orders of the hyperbolic tangent factors](the-two-orders-of-the-tanh-factors.md)
 - [Negative energies force the first-order equation](negative-energies-force-the-first-order-equation.md)
