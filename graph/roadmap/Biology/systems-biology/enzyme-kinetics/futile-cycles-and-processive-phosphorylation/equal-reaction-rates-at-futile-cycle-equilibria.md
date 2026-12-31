@@ -12,14 +12,6 @@ The concentrations $x$ of all species obey $\dot x = S\, r(x)$, where $S$ is the
 
 **Lemma.** $\ker S = \mathrm{span}(\mathbf 1)$; hence at any equilibrium all net reaction rates $r_{ij}$ are equal.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Rao, "Global stability of a class of futile cycles", Journal of Mathematical Biology 74(3) (2017) 709, network (1), Equation (3), Lemma 1, <https://doi.org/10.1007/s00285-016-1039-8>, PMCID PMC5258802.

@@ -9,18 +9,6 @@ The operation count $W_S(t)$ is:
 
 The count depends only on the shape of $t$ and on $k$, not on the costs or on $\sigma$.
 
-## Depends on
-
-- [Rooted binary tree with transition weights](../felsenstein-s-pruning-algorithm/tree.md)
-- [Min-plus cost semiring](cost.md)
-- [Sankoff's algorithm](sankoff.md)
-- [Sankoff's recursion at a leaf](sankoff-leaf.md)
-- [Sankoff's recursion at an internal vertex](sankoff-node.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - *Algorithms for Phylogenetic Reconstructions*, lecture notes, Bielefeld University, summer 2019 version (prefaces by M. Vingron, J. Stoye, H. Luz and R. Wittler), <https://gi.cebitec.uni-bielefeld.de/_media/teaching/2019summer/phylogeny/phylogeny_ss19.pdf>, §5.3, pp. 29–30 (the bottom-up phase; processing one node takes $O(k^2)$ steps, $k$ the number of states (written $\sigma$ there), a minimum over all states at the child for each state at the node). The exact cost model and the operation count are this page's convention.

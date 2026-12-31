@@ -4,15 +4,6 @@ Use the parameters and restrictions of the McKendrick maturation model with vari
 
 $$x'(t)>-\gamma_{\max}x(t).$$
 
-## Depends on
-
-- [McKendrick maturation model with variable ageing rate](mckendrick-maturation-model-with-variable-ageing-rate.md)
-- [Delay Influx](delay-influx.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Cassidy, M. Craig and A. R. Humphries, "Equivalences between age structured models and state dependent distributed delay differential equations", Mathematical Biosciences and Engineering 16(5) (2019), 5419–5450, doi:10.3934/mbe.2019270; arXiv:1811.05930v2, Section 3, equations (3.1)–(3.2) and proof of Proposition 3.1, Case 1, pp. 6–7.

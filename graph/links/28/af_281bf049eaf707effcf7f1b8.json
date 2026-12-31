@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/li-stephens-haplotype-copying-model/imputed-diploid-dosage.md"}], "id": "af_281bf049eaf707effcf7f1b8", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/li-stephens-haplotype-copying-model/imputed-diploid-dosage.md"}], "id": "af_281bf049eaf707effcf7f1b8", "object": [{"location": {"declaration": "Domains.Biology.PopulationStructure.ImputedDosage.imputedDosage_eq_and_mem_Icc"}}]}

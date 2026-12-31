@@ -14,14 +14,6 @@ where a sum over no days is $0$; the denominator is finite and positive, so $r \
 
 **Theorem.** For fixed $\varphi$, $D$, $T$ and $t_s$, $r$ is nonincreasing in the limit of detection $L$: a less sensitive test can never remove more infectiousness for the same testing days. That is, $0 \le L \le L'$ implies $r(\varphi; D, L', T) \le r(\varphi; D, L, T)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 **The source’s claims beyond the statement above.**

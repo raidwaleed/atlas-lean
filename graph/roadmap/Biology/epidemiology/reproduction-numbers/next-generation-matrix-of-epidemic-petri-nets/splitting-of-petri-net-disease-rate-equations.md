@@ -25,14 +25,6 @@ $$
 
 The source's Lemma 1 prints "For a Petri net satisfying the assumption (G1), the rate equation of a disease compartment $x_i \in S_I$ can be written as follows", with the same formula and without the covering condition. This page adds the condition, without which the formula fails.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Segovia C. Petri nets in epidemiology. *Journal of Mathematical Biology* 91 (2025) 40. <https://doi.org/10.1007/s00285-025-02272-3>. PMCID: PMC12441085. Definition 2 (Section 4.1), Lemma 1, Section 4.1, (20).

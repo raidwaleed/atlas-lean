@@ -21,17 +21,6 @@ $$
 \gamma^2+\gamma(1-\gamma)+(1-\gamma)\gamma+(1-\gamma)^2=1.
 $$
 
-## Depends on
-
-- [Reticulation node](../../../population-structure/admixture-graph-models/admixture-graphs/is-reticulation.md)
-- [Inheritance probability of a parent](../../../population-structure/admixture-graph-models/admixture-graphs/inherit.md)
-- [Routing kernel of a phylogenetic network](../../../population-structure/admixture-graph-models/admixture-graphs/route-prob-2.md)
-
-## Proof depends on
-
-- [Complementary inheritance probabilities at a two-parent node](../../../population-structure/admixture-graph-models/admixture-graphs/inherit-eq-one-sub.md)
-- [Routing over parent assignments sums to one off the root](../../../population-structure/admixture-graph-models/admixture-graphs/sum-route-prob-parents-2.md)
-
 ## Sources
 
 - C. Solís-Lemus and C. Ané, *Inferring Phylogenetic Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting*, PLOS Genetics 12 (2016), e1005896, [PMC4780787.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4780787/), Models, quartet calculation immediately before Figure 3 (the two lineages that did not coalesce below the hybrid; the formula groups the two split choices together) (not read; unverified).

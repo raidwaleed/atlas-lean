@@ -12,12 +12,6 @@ because the product counts ordered $k$-tuples of distinct draws whose first $k_1
 
 The identity is exact for every sample size $n\ge4$; it is not a large-sample statement. For comparison, the plug-in square $\bigl((n_{AB}n_{ab}-n_{Ab}n_{aB})/n^2\bigr)^2$ is biased: for $n=6$ and $f=(0.4,0.1,0.2,0.3)$ its expectation is $31/2160\approx0.01435$, while $D^2=0.01$. Unbiasedness concerns $D^2$ only; a ratio such as $\widehat{D^2}$ divided by an unbiased estimate of $f_A(1-f_A)f_B(1-f_B)$ is not an unbiased estimator of $r^2$.
 
-## Depends on
-
-- [Haplotype-count estimator of the squared linkage disequilibrium](haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
-- [Linkage disequilibrium of a two-locus gamete law](../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-- [Multinomial mass function](../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial-real.md)
-
 ## Sources
 
 - [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>), Materials and Methods, 'Estimating Statistics from Phased Data' (unbiased D^2-hat display) and the general unbiased-estimator construction of eq. (5); Results, 'Estimating LD from Data' and Fig. 1A-B; Discussion, 'Challenges of Estimating r2'; A. P. Ragsdale and S. Gravel, Mol. Biol. Evol. 37 (2020) 923-932. Unbiasedness of the phased D^2 estimator for any sample size, the upward bias of the squared covariance estimate, and that the ratio estimator of r^2 remains biased.

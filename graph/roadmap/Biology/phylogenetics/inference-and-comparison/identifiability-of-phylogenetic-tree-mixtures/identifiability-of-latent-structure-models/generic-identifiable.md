@@ -10,16 +10,6 @@ Theorem 4, first assertion).
 The source proves it by applying Kruskal's theorem to the three variables obtained by grouping the
 observed variables along the partition.
 
-## Depends on
-
-- [Latent Class Params](latent-class-params.md)
-- [Coords](coords.md)
-- [Is Identifiable At](is-identifiable-at.md)
-
-## Proof depends on
-
-- [Kruskal's theorem](kruskal-theorem.md)
-
 ## Sources
 
 - E. S. Allman, C. Matias and J. A. Rhodes, "Identifiability of parameters in latent structure

@@ -16,14 +16,6 @@ Here $f_1,\dots,f_n \in C^3(\mathbb R_+,\mathbb R_+)$, the three times continuou
 
 The source states the concave case without the hypothesis $F(0) > 0$, but the bound fails without it. For example, with $n = 2$, $f_1(x) = x$ and $f_2(x) = 6\big(1 - (1+x)^{-1/2}\big)$, both points $(0,0)$ and $(3,3)$ are equilibria. The hypothesis holds when every $f_i$ takes only positive values.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Guilberteau, C. Pouchol, N. Pouradier Duteil, "Monostability and bistability of biological switches", arXiv:2104.04227 (2021): Section 3.2 (definition of $\gamma^{1/2}$-convex functions), Section 3.3, subsection "An extension to cyclic $n$-dimensional ODEs", Proposition 8. <https://doi.org/10.48550/arXiv.2104.04227> Published version: Journal of Mathematical Biology 83 (2021) 65, <https://doi.org/10.1007/s00285-021-01687-y>.

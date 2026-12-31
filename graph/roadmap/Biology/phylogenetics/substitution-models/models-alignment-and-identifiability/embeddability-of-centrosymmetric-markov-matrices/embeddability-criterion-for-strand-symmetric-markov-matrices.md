@@ -22,10 +22,6 @@ $$\lambda_1>0,\quad \alpha+\beta>\sqrt{\Delta}\ \ (\text{when }\Delta>0),\quad |
 
 In particular such an $M$ is embeddable iff it has a strand-symmetric generator (model embeddability coincides with general embeddability). Moreover, there is a positive-measure set of embeddable $4\times4$ CS Markov matrices whose Markov generator is **not** unique (rates not identifiable), all of whose generators are CS.
 
-## Depends on
-
-- [Jukes–Cantor transition matrix as a stochastic matrix](../../jukes-cantor-model/jc-stochastic-matrix.md)
-
 ## Expansion
 
 Conjugation by $S$ splits $M$ into a $2\times2$ Markov block and a $2\times2$ block $M_2$ that need not be Markov. By the enumeration of real logarithms of a Markov matrix with distinct eigenvalues, a real logarithm must use the principal branch on the real eigenvalues, forcing $\lambda_1>0$ (equivalently $\lambda+\mu>1$) for the Markov block; for $M_2$, real distinct eigenvalues ($\Delta>0$) must be positive, i.e. $\lambda_3=\tfrac12\bigl((\alpha+\beta)-\sqrt\Delta\bigr)>0$, i.e. $\alpha+\beta>\sqrt\Delta$ (the source's Theorem 3.7 prints $(\alpha+\beta)^2>\Delta$, which only gives $\lambda_2\lambda_3>0$ and also admits two negative eigenvalues; its Lemma 3.4 states the correct $\alpha+\beta>\sqrt\Delta$), while a conjugate pair ($\Delta<0$) admits the branches $\log_k,\log_{-k}$. Transforming back gives the CS entries $q_{11}=\tfrac12(\alpha_1+\gamma)$, $q_{12}=\tfrac12(-\alpha_1+\phi)$, $q_{13}=\tfrac12(-\alpha_1-\phi)$, $q_{14}=\tfrac12(\alpha_1-\gamma)$ and analogously for row $2$; nonnegativity of the off-diagonal entries is the four displayed inequalities. Specialized to Kimura 3-parameter matrices with eigenvalues $p,q,r$ the criterion becomes $p,q,r>0$ (the source prints $r>0$, $pq>0$, which also admits $p,q<0$), $|\log(q/p)|\le-\log r$, $\log(pq)\le\log r$. Non-identifiability comes from complex eigenvalue pairs, where two different branches $k$ can both give rate matrices on an open set.

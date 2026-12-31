@@ -9,14 +9,6 @@ This page compares two linear spaces attached to a set of matrices cut out by po
 
 **Lemma.** If $\mathcal A$ is defined by polynomial constraints of positive degree, then (i) $T_B(\mathcal A)$ is a subspace of the linear closure of $\mathcal A$ for every $B\in\mathcal A$; (ii) if all constraints are homogeneous of positive degree, $T_0(\mathcal A)$ equals the linear closure.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Julia A. Shore, Jeremy G. Sumner, Barbara R. Holland, "The impracticalities of multiplicatively-closed codon models: a retreat to linear alternatives", Journal of Mathematical Biology 81 (2020), 549–573, <https://doi.org/10.1007/s00285-020-01519-5>. Published version of arXiv:1804.11249, cited next; locators there refer to the arXiv version.

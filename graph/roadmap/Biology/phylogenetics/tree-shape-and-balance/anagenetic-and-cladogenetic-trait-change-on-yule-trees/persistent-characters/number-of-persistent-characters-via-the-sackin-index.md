@@ -17,10 +17,6 @@ $$ \mathcal P_2(T)=2\,\mathcal S(T)-6n+8, \qquad \mathcal P(T)=2\,\mathcal S(T)-
 
 $$ 2n\lceil\log_2 n\rceil-2^{\lceil\log_2 n\rceil+1}+4 \le \mathcal P(T)\le n^2-n+2 . $$
 
-## Depends on
-
-- [Fitch's algorithm computes the small-parsimony score](../../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md)
-
 ## Expansion
 
 All $4n-4$ characters of score at most $1$ (the two constants and both colorings of each of the $2n-3$ edge splits of the unrooted tree, each realizable with a possible extra change on the root edge) are persistent. A persistent character of score $2$ is determined by its pair of Fitch union vertices: for every inner $u$ that is a non-adjacent ancestor of an inner $w$ there are exactly two such characters (the two pending subtrees of $w$ can swap states). An inner vertex $u$ has $n_u-2$ inner proper descendants, so there are $\sum_u (n_u-2)=\mathcal S(T)-2n+2$ ancestor pairs of inner vertices, of which $n-2$ are adjacent; this leaves $\mathcal S(T)-3n+4$ admissible pairs, and doubling and adding the $4n-4$ score-$\le1$ characters yields the formulas. The lower bound is the minimum Sackin index for $n$ leaves.

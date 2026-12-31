@@ -6,14 +6,6 @@ $$H_{\mathrm{adm}}(\gamma) \ge H_m ,$$
 
 with equality at each vertex of the simplex that puts all weight on a source $k$ with $H_k = H_m$. Thus no admixture is less heterozygous than its least heterozygous source.
 
-## Depends on
-
-- [Heterozygosity of an admixed population](admixed-heterozygosity-decomposition-and-lower-bound.md)
-
-## Proof depends on
-
-- [Wahlund effect](../../f-statistics/patterson-s-f-statistics/het-sub-le-het-total.md)
-
 ## Expansion
 
 Fix a category $j$ and apply the Wahlund effect with weights $c_k = \gamma_k$ and frequencies $q_k = p_{kj}$: $\sum_k \gamma_k\, 2p_{kj}(1 - p_{kj}) \le 2\bar p_j(1 - \bar p_j)$. Summing over $j$ and using $\sum_j p_{kj} = \sum_j \bar p_j = 1$ gives $\sum_k \gamma_k H_k \le H_{\mathrm{adm}}(\gamma)$, and $\sum_k \gamma_k H_k \ge H_m$ because the weights are nonnegative and sum to one. At the vertex for source $k$, $\bar p = p_k$ and $H_{\mathrm{adm}} = H_k$. Boca, Huang and Rosenberg argue instead from the decomposition, in which every term is at least $H_m$ times its weight.

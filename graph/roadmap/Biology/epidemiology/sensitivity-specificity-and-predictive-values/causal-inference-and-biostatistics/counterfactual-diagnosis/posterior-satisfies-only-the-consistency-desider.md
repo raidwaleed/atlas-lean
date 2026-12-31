@@ -8,14 +8,6 @@ This page asks how the posterior probability of a disease, the measure that asso
 
 **Proposition.** The posterior $P(D = 1 \mid \mathcal{E})$ satisfies only (i): it satisfies consistency and violates causality and simplicity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Ranking by posterior asks which disease the patient most likely has; ranking by a counterfactual asks which disease best explains the symptoms, which is the clinical question when common comorbidities are probable but explain nothing (Richens–Lee–Johri, Introduction, "Associative diagnosis", Example 1 and the paragraph before it).

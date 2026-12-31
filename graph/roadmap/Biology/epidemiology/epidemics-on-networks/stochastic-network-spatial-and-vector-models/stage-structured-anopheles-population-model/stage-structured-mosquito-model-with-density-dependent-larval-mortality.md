@@ -25,10 +25,6 @@ $$s_E = \frac{1}{1 + d_E\,\mu_E(E,L)}, \qquad s_L = \frac{1}{1 + d_L\,\mu_L(E,L)
 each decreasing in total larval density (for $s_E, s_L$).
 3. The time spent from egg to emergence is a sum of three independent exponential durations, so its law is hypoexponential (approximately gamma-shaped), not exponential.
 
-## Depends on
-
-- [Oviposition rate from the gonotrophic cycle](oviposition-rate-from-the-gonotrophic-cycle.md)
-
 ## Expansion
 
 (1): each right-hand side is non-negative when its own variable is zero and the others are non-negative. (2): an individual in stage $X$ leaves by development at rate $1/d_X$ or by death at rate $\mu_X$, so it develops with probability $(1/d_X)/(1/d_X + \mu_X)$. (3) is the motivation for splitting the aquatic phase: a single compartment would allow implausibly short development times. Linear density dependence in larval numbers corresponds to death rate proportional to larval biomass in more detailed models, and was preferred to logistic or quadratic forms for parsimony after fitting semi-field larval survival data with staggered introductions. Larval source management acts by lowering $K$, larvicides by raising $\mu_E^0, \mu_L^0$, and adult interventions by raising $\mu_M$ or lowering $\beta$.

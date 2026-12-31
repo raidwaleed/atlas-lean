@@ -20,14 +20,6 @@ $$
 - $M_2$: $\mathcal{C}_2(k, N) = c_3 N (N - k)$ for $0 < k \le N$ and $\mathcal{C}_2(0, N) = 0$ (the reflection $N - k$ of $M_1$);
 - $M_3$: $\mathcal{C}_3(k, N) = c_3 k (N - k)$ for $0 \le k \le N$ (smooth at both boundaries).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Related topics
 
 - [Law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/law.md) defines the saturated gamma mixture ($LIG$) law governing the limiting distributions of $M_1$ and the reflected occupancy of $M_2$.

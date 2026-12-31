@@ -8,14 +8,6 @@ This page describes how the constraints of a set of matrices defined by polynomi
 
 **Lemma.** At $B$ with all entries equal to $1$, the linear version replaces every product in a constraint by a sum and every nonzero constant by $0$, in this sense: every matrix $C\in T_J(\mathcal A)$ satisfies $f^{\mathrm{lin}}(C)=0$ for every $f\in\mathcal X$, so $T_J(\mathcal A)$ is contained in the linear space of matrices that satisfy all the rewritten constraints.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Julia A. Shore, Jeremy G. Sumner, Barbara R. Holland, "The impracticalities of multiplicatively-closed codon models: a retreat to linear alternatives", Journal of Mathematical Biology 81 (2020), 549–573, <https://doi.org/10.1007/s00285-020-01519-5>. Published version of arXiv:1804.11249, cited next; locators there refer to the arXiv version.

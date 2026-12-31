@@ -4,10 +4,6 @@ For the [reporter diffusion model](reporter-diffusion-model.md), with drifts $\z
 
 Each factor is a density only when its covariance is nonsingular, that is, when both total jump rates $\tau(t_i)+\delta_m M(t_i)$ and $\alpha M(t_i)+\delta_p P(t_i)$ are positive at the left endpoint $t_i$. If one of them is zero, the covariance is singular: for instance, with $\tau\equiv0$ and $M(t_i)=P(t_i)=0$ the normal law is the point mass at $y_i$, which has no density in the plane. The Lean definition takes such a factor to be $0$; this zero extends the formula to the singular case by convention and is not a density.
 
-## Depends on
-
-- [Reporter diffusion model](reporter-diffusion-model.md)
-
 ## Expansion
 
 In the companion mean-ODE approach the same solution path is used as the mean of a chosen observation distribution, with initial conditions as extra parameters; both likelihoods feed a Bayesian posterior sampled by MCMC, with latent bridge points inserted between sparse observations.

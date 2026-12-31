@@ -18,10 +18,6 @@ $$\Upsilon_{\omega}^{R_0} = \frac{\partial R_0}{\partial \omega}\,\frac{\omega}{
 
 the relative change of $R_0$ per relative change of $\omega$; its sign gives the direction of the effect and its magnitude the relative importance of $\omega$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 Since $\rho(K - K_S) < 1$, the Neumann series $(I - (K - K_S))^{-1} = \sum_{m \ge 0}(K - K_S)^m$ converges and is nonnegative. The matrix $K_S (I - K + K_S)^{-1}$ counts infections produced through a targeted entry after any number of generations through untargeted entries only, so $T_S$ is the reproduction number of "targeted generations". Scaling $K_S$ by $1-\varepsilon$ scales $T_S$ by $1 - \varepsilon$; the equivalence in property 2 follows from Perron–Frobenius comparison of $\rho(K)$ with $\rho\big((1-\varepsilon)K_S + K - K_S\big)$ at $\varepsilon = 0$ and at the critical value. For a perfect vaccine given to a fraction $p$ of a single-type population, $T_S = R_0$ and the rule $p > 1 - 1/R_0$ is recovered.

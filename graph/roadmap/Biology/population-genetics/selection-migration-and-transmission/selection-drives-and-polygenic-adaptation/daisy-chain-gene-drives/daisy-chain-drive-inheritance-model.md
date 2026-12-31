@@ -12,10 +12,6 @@ while $DD$, $DR$ and $RR$ are unchanged; with no drive allele at the next locus,
 
 **Why the chain exhausts itself.** No element drives itself: locus $n$ has nothing above it and so is inherited in Mendelian fashion under a fitness cost, and is lost. Once $D$ is gone from locus $n$, locus $n-1$ stops being converted and is lost in turn, and so on up the chain, until the cargo element alone remains under its own cost and is also removed. Drive is therefore strong but temporary, and its strength grows with the number of elements: at $95\%$ homing per element, six- and seven-element chains driving a cargo of $10\%$ cost reached above $99\%$ frequency within twenty generations from a $1\%$ release, which is one to three orders of magnitude more efficient per organism released than releasing the cargo alone.
 
-## Depends on
-
-- [One-locus viability selection regimes](../../one-locus-selection-dynamics/one-locus-viability-selection-regimes.md)
-
 ## Expansion
 
 The three-allele, three-rule germline model is the minimal description that keeps the two forces in tension: conversion $WD \mapsto DD$ biases transmission in favour of the element, while the end-joining branch and the fitness costs act against it, and resistance at the cargo locus is made lethal precisely so that the cargo's own non-functional escape alleles cannot take over. Independence of loci is an assumption, not a derivation; it makes the gamete distribution a product and is engineered by placing the elements on different chromosomes. The self-exhausting behaviour is a statement about the ordering of losses, driven by the fact that the chain is acyclic: cycles, which would arise if a guide RNA of an upstream element recombined into a downstream element, would turn the chain into a self-sustaining system of the kind that spreads indefinitely, which is why the construction requires sequence-divergent guide RNAs with no homology between elements.

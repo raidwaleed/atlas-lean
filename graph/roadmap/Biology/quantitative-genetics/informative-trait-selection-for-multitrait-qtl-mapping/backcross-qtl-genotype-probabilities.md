@@ -12,16 +12,6 @@ $$(p_a,p_{1-a})=
 \displaystyle\frac{1}{r_{12}}\big((1-r_1)r_2,\,r_1(1-r_2)\big) & a\ne b.
 \end{cases}$$
 
-## Depends on
-
-- [Inheritance weights under independent switches](../../population-genetics/wright-fisher-markov-chain/gaussian-process-approximation-of-multi-locus-wright-fisher-time-series/inheritance-weight.md)
-- [Recombination fraction between two loci](../../population-genetics/wright-fisher-markov-chain/gaussian-process-approximation-of-multi-locus-wright-fisher-time-series/pair-recombination.md)
-
-## Proof depends on
-
-- [Recombination across consecutive intervals](recombination-across-intervals.md)
-- [Forward–backward marginals](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/sum-ite-path-weight-mul-div.md)
-
 ## Sources
 
 - K. W. Broman, *Review of statistical methods for QTL mapping in experimental crosses*, Lab Animal 30(7) (2001), 44–52, “Experimental Crosses”, pp. 44–45, Fig. 1 (backcross genotypes).
