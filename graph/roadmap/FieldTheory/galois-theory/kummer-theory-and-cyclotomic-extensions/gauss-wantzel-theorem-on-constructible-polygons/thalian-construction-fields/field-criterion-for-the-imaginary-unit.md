@@ -8,14 +8,7 @@ Fix $z=a+bi$ with $a,b\in\mathbb R$ and $b\ne0$. Start with the three marked poi
 
 Write $\Pi[z]$ for all points obtainable in this way, including the starting points. Drawing a line does not by itself mark the points on it. In Alperin's terminology, $z$ is **Thalian** when $i\in\Pi[z]$.
 
-Then $z$ is Thalian if and only if $b\in\mathbb Q(a,b^2)$. Both the real subfield $X=\Pi[z]\cap\mathbb R$ and the whole field of constructed points are determined by this criterion:
-
-| Condition | $X$ | $\Pi[z]$ |
-|---|---|---|
-| $b\in\mathbb Q(a,b^2)$ | $\mathbb Q(a,b)$ | $\mathbb Q(z,\overline z,i)$ |
-| $b\notin\mathbb Q(a,b^2)$ | $\mathbb Q(a,b^2)$ | $\mathbb Q(z,\overline z)$ |
-
-Here $\overline z=a-bi$. No algebraicity assumption on $z$ is needed.
+Then $z$ is Thalian if and only if $b\in\mathbb Q(a,b^2)$. No algebraicity assumption on $z$ is needed.
 
 ## Depends on
 
@@ -24,12 +17,7 @@ Here $\overline z=a-bi$. No algebraicity assumption on $z$ is needed.
 
 ## Proof depends on
 
-- Alperin's coordinate decomposition on p. 123 and Corollaries 2.8–2.9 (pp. 123–124), for the real coordinates, the possible slopes and closure of the constructed field under conjugation.
-- The proof of Theorem 2.11 (p. 125) uses the automorphism sending $b$ to $-b$ in the quadratic extension of $\mathbb Q(a,b^2)$ when $b$ is not in that field, and the behavior of the two coordinates under the allowed constructions.
-
-## Expansion
-
-Formalize the Thalian construction relation with these starting points and operations, and prove the criterion and both field descriptions of Theorem 2.11.
+- [Fields of Thalian points from a nonreal starting point](fields-of-thalian-points-from-a-nonreal-point.md), for $\Pi[z]$ and its real points in both cases.
 
 ## Sources
 
