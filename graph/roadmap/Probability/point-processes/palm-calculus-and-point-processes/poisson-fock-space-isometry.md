@@ -11,7 +11,7 @@ $$\mathbb E[f(\eta)h(\eta)]=\mathbb E[f(\eta)]\,\mathbb E[h(\eta)]+\sum_{n=1}^{\
 
 ## Proof depends on
 
-- [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
+- [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
 
 ## Sources
 

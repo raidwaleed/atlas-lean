@@ -16,7 +16,7 @@ $$\mathbb E[I_m(g)I_n(h)]=\begin{cases}0,&m\ne n,\\ n!\langle\widetilde g,\widet
 
 ## Proof depends on
 
-- [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
+- [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
 
 ## Sources
 

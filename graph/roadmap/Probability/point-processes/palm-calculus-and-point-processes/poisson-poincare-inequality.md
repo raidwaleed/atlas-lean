@@ -1,6 +1,6 @@
 # Poincare inequality for Poisson functionals
 
-The variance of a square-integrable Poisson functional is bounded by the expected squared add-one cost, with equality only for linear functionals.
+The variance of a square-integrable Poisson functional is bounded by the expected integral of the squared add-one cost with respect to the intensity measure, with equality exactly for the functionals that are a constant plus the compensated integral of a square-integrable function.
 
 **Theorem (Poincaré inequality for Poisson functionals).** Let $\eta$ be a Poisson process on a measurable space $(\mathbb X,\mathcal X)$ with $\sigma$-finite intensity measure $\lambda$, and let $F=f(\eta)$ with $\mathbb E F^2<\infty$. Define the difference operator $D_xF=f(\eta+\delta_x)-f(\eta)$ for $x\in\mathbb X$. Then
 
@@ -19,7 +19,6 @@ The iterated add-one differences define the kernels in the Fock space isometry a
 
 ## Proof depends on
 
-- [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
 - [Fock space isometry for Poisson functionals](poisson-fock-space-isometry.md)
 - [Orthogonality of compensated Poisson multiple integrals](poisson-multiple-integral-orthogonality.md)
