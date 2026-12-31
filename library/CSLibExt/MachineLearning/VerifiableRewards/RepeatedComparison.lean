@@ -100,40 +100,18 @@ private theorem keptRight_update {p a : ℝ}
   simp only [keptRight]
   linear_combination (-1 : ℝ) * h
 
--- `λ` times the fixed value is `p a` when `λ ≠ 0`.
-private theorem lam_mul_fixed {p a : ℝ} (hlam : p * a + (1 - p) * (1 - a) ≠ 0) :
-    (p * a + (1 - p) * (1 - a)) * keptRightFixed p a = p * a := by
-  rw [keptRightFixed]
-  field_simp
-
--- `λ` times the fixed value is `p a` for probabilities `p` and `a`.
-private theorem lam_mul_fixed_of_mem {p a : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ha0 : 0 ≤ a)
-    (ha1 : a ≤ 1) : (p * a + (1 - p) * (1 - a)) * keptRightFixed p a = p * a := by
-  by_cases hlam : p * a + (1 - p) * (1 - a) = 0
-  · have h1 : 0 ≤ p * a := mul_nonneg hp0 ha0
-    have h2 : 0 ≤ (1 - p) * (1 - a) := mul_nonneg (by linarith) (by linarith)
-    rw [hlam, zero_mul]
-    linarith
-  · exact lam_mul_fixed hlam
-
--- For probabilities `p` and `a`, `0 ≤ 1 - λ ≤ 1`.
-private theorem one_sub_lam_mem {p a : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ha0 : 0 ≤ a)
-    (ha1 : a ≤ 1) :
-    0 ≤ 1 - (p * a + (1 - p) * (1 - a)) ∧ 1 - (p * a + (1 - p) * (1 - a)) ≤ 1 := by
-  have e : 1 - (p * a + (1 - p) * (1 - a)) = p * (1 - a) + a * (1 - p) := by ring
-  rw [e]
-  constructor
-  · exact add_nonneg (mul_nonneg hp0 (by linarith)) (mul_nonneg ha0 (by linarith))
-  · nlinarith [mul_nonneg hp0 ha0, mul_nonneg (sub_nonneg.2 hp1) (sub_nonneg.2 ha1)]
-
--- For `0 ≤ p < 1` and `0 ≤ a < 1`, `0 < λ ≤ 1`.
-private theorem lam_pos_le_one {p a : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (ha0 : 0 ≤ a) (ha1 : a < 1) :
-    0 < p * a + (1 - p) * (1 - a) ∧ p * a + (1 - p) * (1 - a) ≤ 1 := by
-  have h1 : 0 < (1 - p) * (1 - a) := mul_pos (by linarith) (by linarith)
-  have h2 : 0 ≤ p * a := mul_nonneg hp0 ha0
-  refine ⟨by linarith, ?_⟩
-  have := (one_sub_lam_mem hp0 hp1.le ha0 ha1.le).1
-  linarith
+-- For probabilities `p` and `a`, `λ` times the fixed value is `p a`, and `0 ≤ λ ≤ 1`.
+private theorem lam_facts {p a : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
+    (p * a + (1 - p) * (1 - a)) * keptRightFixed p a = p * a ∧
+      0 ≤ p * a + (1 - p) * (1 - a) ∧ p * a + (1 - p) * (1 - a) ≤ 1 := by
+  have h1 := mul_nonneg hp0 ha0
+  have h2 := mul_nonneg (sub_nonneg.2 hp1) (sub_nonneg.2 ha1)
+  refine ⟨?_, add_nonneg h1 h2, ?_⟩
+  · by_cases hlam : p * a + (1 - p) * (1 - a) = 0
+    · rw [hlam, zero_mul]
+      linarith
+    · exact mul_div_cancel₀ _ hlam
+  · linarith [mul_nonneg hp0 (sub_nonneg.2 ha1), mul_nonneg (sub_nonneg.2 hp1) ha0]
 
 /-! ### The theorems -/
 
@@ -167,8 +145,10 @@ theorem keptRight_tendsto (p a x₀ : ℝ) (hp0 : 0 ≤ p) (hp1 : p < 1) (ha0 : 
       (1 - (p * a + (1 - p) * (1 - a))) ^ n * (x₀ - keptRightFixed p a)) ∧
     Tendsto (keptRight p a x₀) atTop (𝓝 (keptRightFixed p a)) ∧
     keptRightFixed p a / (1 - keptRightFixed p a) = p / (1 - p) * (a / (1 - a)) := by
-  obtain ⟨hl0, hl1⟩ := lam_pos_le_one hp0 hp1 ha0 ha1
-  have hv := keptRight_update (lam_mul_fixed hl0.ne') x₀
+  obtain ⟨h, -, hl1⟩ := lam_facts hp0 hp1.le ha0 ha1.le
+  have hl0 : 0 < p * a + (1 - p) * (1 - a) :=
+    add_pos_of_nonneg_of_pos (mul_nonneg hp0 ha0) (mul_pos (sub_pos.2 hp1) (sub_pos.2 ha1))
+  have hv := keptRight_update h x₀
   refine ⟨fun n ↦ MathlibExt.AffineRecurrence.errorCorrection_eq _ _ hv n,
     MathlibExt.AffineRecurrence.errorCorrection_tendsto _ _ hv hl0 (by linarith), ?_⟩
   have hp : 1 - p ≠ 0 := by linarith
@@ -218,8 +198,8 @@ theorem keptRight_rounds (p a : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ha0 : 0 �
     (0 < p * a + (1 - p) * (1 - a) → ∀ x₀,
       Tendsto (keptRight p a x₀) atTop (𝓝 (keptRightFixed p a))) ∧
     (p * a + (1 - p) * (1 - a) = 0 → ∀ x₀ n, keptRight p a x₀ n = x₀) := by
-  have h := lam_mul_fixed_of_mem hp0 hp1 ha0 ha1
-  obtain ⟨hc0, hc1⟩ := one_sub_lam_mem hp0 hp1 ha0 ha1
+  obtain ⟨h, hl0, hl1⟩ := lam_facts hp0 hp1 ha0 ha1
+  have hc0 := sub_nonneg.2 hl1
   have hpp : 0 ≤ p * (1 - p) := mul_nonneg hp0 (by linarith)
   have hclosed : ∀ x₀ n, keptRight p a x₀ n = keptRightFixed p a +
       (1 - (p * a + (1 - p) * (1 - a))) ^ n * (x₀ - keptRightFixed p a) := fun x₀ n ↦
@@ -237,30 +217,17 @@ theorem keptRight_rounds (p a : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ha0 : 0 �
   refine ⟨fun ha2 ↦ ⟨monotone_nat_of_le_succ fun n ↦ ?_, hceil p ?_⟩, fun ha2 ↦
     antitone_nat_of_succ_le fun n ↦ ?_, hceil, fun hl t ↦ ?_, fun ha2 n ↦ ?_, fun n ↦ ?_,
     fun hl x₀ ↦ ?_, fun hl x₀ n ↦ ?_⟩
-  · have := hinc n
-    have : 0 ≤ (1 - (p * a + (1 - p) * (1 - a))) ^ n * (p * (1 - p) * (2 * a - 1)) :=
-      mul_nonneg (pow_nonneg hc0 n) (mul_nonneg hpp (by linarith))
-    linarith
-  · by_cases hl : p * a + (1 - p) * (1 - a) = 0
-    · have hpa : p * a = 0 := by
-        have h1 : 0 ≤ p * a := mul_nonneg hp0 ha0
-        have h2 : 0 ≤ (1 - p) * (1 - a) := mul_nonneg (by linarith) (by linarith)
-        linarith
-      have hp' : p = 0 := by
-        rcases mul_eq_zero.1 hpa with h' | h'
-        · exact h'
-        · linarith
-      rw [keptRightFixed, hl, div_zero, hp']
-    · have hl' : 0 < p * a + (1 - p) * (1 - a) :=
-        lt_of_le_of_ne (add_nonneg (mul_nonneg hp0 ha0)
-          (mul_nonneg (by linarith) (by linarith))) (Ne.symm hl)
-      rw [keptRightFixed, le_div_iff₀ hl']
+  · rw [← sub_nonneg, hinc]
+    exact mul_nonneg (pow_nonneg hc0 n) (mul_nonneg hpp (by linarith))
+  · rcases hl0.eq_or_lt with hl | hl
+    · rw [← hl, zero_mul] at h
+      have hp : p = 0 := (mul_eq_zero.1 h.symm).resolve_right (by linarith)
+      rw [keptRightFixed, ← hl, div_zero, hp]
+    · rw [keptRightFixed, le_div_iff₀ hl]
       nlinarith [mul_nonneg hpp (by linarith : (0 : ℝ) ≤ 2 * a - 1)]
-  · have := hinc n
-    have : (1 - (p * a + (1 - p) * (1 - a))) ^ n * (p * (1 - p) * (2 * a - 1)) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (pow_nonneg hc0 n)
-        (mul_nonpos_of_nonneg_of_nonpos hpp (by linarith))
-    linarith
+  · rw [← sub_nonpos, hinc]
+    exact mul_nonpos_of_nonneg_of_nonpos (pow_nonneg hc0 n)
+      (mul_nonpos_of_nonneg_of_nonpos hpp (by linarith))
   · rw [keptRightFixed, le_div_iff₀ hl]
     constructor <;> intro h' <;> linarith
   · subst ha2

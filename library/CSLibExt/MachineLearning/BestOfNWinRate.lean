@@ -10,8 +10,6 @@ module
 
 public import CSLibExt.MachineLearning.BestOfN
 
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-
 /-!
 # The win rate of the best-of-n policy
 
@@ -54,64 +52,35 @@ variable {Y : Type*}
 private theorem pow_succ_tangent_lt {n : ℕ} (hn : 1 ≤ n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hxy : x ≠ y) : y ^ (n + 1) + (n + 1) * y ^ n * (x - y) < x ^ (n + 1) := by
   rcases hy.eq_or_lt with rfl | hy
-  · have hx' : 0 < x := lt_of_le_of_ne hx (Ne.symm hxy)
-    rw [zero_pow (by omega), zero_pow (by omega)]
-    simpa using pow_pos hx' (n + 1)
-  · set s := x / y - 1 with hs
-    have hs1 : -1 ≤ s := by rw [hs]; linarith [div_nonneg hx hy.le]
-    have hs0 : s ≠ 0 := by
-      rw [hs, sub_ne_zero, Ne, div_eq_one_iff_eq hy.ne']
-      exact hxy
-    have hp : (1 : ℝ) < ((n + 1 : ℕ) : ℝ) := by
-      rw [Nat.cast_add, Nat.cast_one]
-      linarith [(Nat.one_le_cast (α := ℝ)).2 hn]
-    have h := one_add_mul_self_lt_rpow_one_add hs1 hs0 hp
-    rw [Real.rpow_natCast, hs, add_sub_cancel, div_pow] at h
-    have hyn : 0 < y ^ (n + 1) := pow_pos hy _
-    rw [lt_div_iff₀ hyn] at h
-    have e : (1 + ((n + 1 : ℕ) : ℝ) * (x / y - 1)) * y ^ (n + 1) =
-        y ^ (n + 1) + (n + 1) * y ^ n * (x - y) := by
-      rw [pow_succ]
-      field_simp
-      push_cast
-      ring
-    linarith
+  · rw [zero_pow (by omega), zero_pow (by omega)]
+    simpa using pow_pos (hx.lt_of_ne hxy.symm) (n + 1)
+  have hs := sq_pos_of_ne_zero (sub_ne_zero.2 hxy)
+  induction n, hn using Nat.le_induction with
+  | base =>
+    push_cast
+    linear_combination hs
+  | succ n _ ih =>
+    -- The new gap is `x` times the old gap plus a positive multiple of the square.
+    have h : 0 < (n + 1) * y ^ n * (x - y) ^ 2 := by positivity
+    push_cast
+    linear_combination x * ih.le + h
 
-private theorem pow_succ_tangent_le {n : ℕ} (hn : 1 ≤ n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    y ^ (n + 1) + (n + 1) * y ^ n * (x - y) ≤ x ^ (n + 1) := by
-  rcases eq_or_ne x y with rfl | hxy
+-- For `1 ≤ n` and `0 ≤ b < a`, the tangents at `a` and `b` give the two strict bounds.
+private theorem bounds_lt {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b < a) :
+    (a ^ n - b ^ n) * b < n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) ∧
+      n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) < (a ^ n - b ^ n) * a := by
+  rw [div_mul_eq_mul_div, lt_div_iff₀ (by positivity), div_lt_iff₀ (by positivity)]
+  constructor
+  · linear_combination pow_succ_tangent_lt hn hb (hb.trans hba.le) hba.ne
+  · linear_combination pow_succ_tangent_lt hn (hb.trans hba.le) hb hba.ne'
+
+private theorem bounds_le {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) :
+    (a ^ n - b ^ n) * b ≤ n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) ∧
+      n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) ≤ (a ^ n - b ^ n) * a := by
+  rcases hba.eq_or_lt with rfl | h
   · simp
-  · exact (pow_succ_tangent_lt hn hx hy hxy).le
-
--- The lower sum: `(a ^ n - b ^ n) b ≤ n / (n + 1) (a ^ (n + 1) - b ^ (n + 1))`.
-private theorem lower_le {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) :
-    (a ^ n - b ^ n) * b ≤ n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) := by
-  have T := pow_succ_tangent_le hn hb (hb.trans hba)
-  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  rw [pow_succ a n, pow_succ b n] at *
-  nlinarith [T]
-
-private theorem lower_lt {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b < a) :
-    (a ^ n - b ^ n) * b < n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) := by
-  have T := pow_succ_tangent_lt hn hb (hb.trans hba.le) hba.ne
-  rw [div_mul_eq_mul_div, lt_div_iff₀ (by positivity)]
-  rw [pow_succ a n, pow_succ b n] at *
-  nlinarith [T]
-
--- The upper sum: `n / (n + 1) (a ^ (n + 1) - b ^ (n + 1)) ≤ (a ^ n - b ^ n) a`.
-private theorem upper_le {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) :
-    n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) ≤ (a ^ n - b ^ n) * a := by
-  have T := pow_succ_tangent_le hn (hb.trans hba) hb
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  rw [pow_succ a n, pow_succ b n] at *
-  nlinarith [T]
-
-private theorem upper_lt {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hb : 0 ≤ b) (hba : b < a) :
-    n / (n + 1) * (a ^ (n + 1) - b ^ (n + 1)) < (a ^ n - b ^ n) * a := by
-  have T := pow_succ_tangent_lt hn (hb.trans hba.le) hb hba.ne'
-  rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-  rw [pow_succ a n, pow_succ b n] at *
-  nlinarith [T]
+  · obtain ⟨hl, hu⟩ := bounds_lt hn hb h
+    exact ⟨hl.le, hu.le⟩
 
 /-! ### The win rate -/
 
@@ -173,10 +142,10 @@ theorem winProb_bestOfN_lt (μ : PMF Y) (r : Y → ℝ) {n : ℕ} [NeZero n] :
   obtain ⟨y₀, hy₀⟩ := exists_cdfBelow_lt_cdf μ r
   simp_rw [hlt, hle]
   rw [hsum]
-  refine ⟨sum_lt_sum (fun y _ => lower_le hn (cdfBelow_nonneg μ r y) (cdfBelow_le_cdf μ r y))
-    ⟨y₀, mem_univ _, lower_lt hn (cdfBelow_nonneg μ r y₀) hy₀⟩,
-    sum_lt_sum (fun y _ => upper_le hn (cdfBelow_nonneg μ r y) (cdfBelow_le_cdf μ r y))
-    ⟨y₀, mem_univ _, upper_lt hn (cdfBelow_nonneg μ r y₀) hy₀⟩⟩
+  have hb y := bounds_le hn (cdfBelow_nonneg μ r y) (cdfBelow_le_cdf μ r y)
+  have hb₀ := bounds_lt hn (cdfBelow_nonneg μ r y₀) hy₀
+  exact ⟨sum_lt_sum (fun y _ => (hb y).1) ⟨y₀, mem_univ _, hb₀.1⟩,
+    sum_lt_sum (fun y _ => (hb y).2) ⟨y₀, mem_univ _, hb₀.2⟩⟩
 
 /-- **Reward win rate of the best-of-n policy.** Let $Y$ be a finite set with a total order $\le$,
 $\pi$ a probability mass function on $Y$, $r$ a real reward on $Y$ and $n \ge 1$. Let $Z$ be drawn
