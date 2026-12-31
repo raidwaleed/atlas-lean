@@ -8,6 +8,7 @@ Flagship mathematical results and companion definitions in corporate finance, se
 - [Jensen-Meckling agency cost of outside equity and asset substitution](jensen-meckling-outside-equity-agency.md)
 - [Myers debt overhang underinvestment](myers-debt-overhang.md)
 - [Leland optimal capital structure with endogenous default](leland-endogenous-default-capital.md)
+- [Static trade-off between the tax advantage of debt and bankruptcy costs](static-trade-off-theory-of-debt.md)
 - [Merton credit spread comparative statics](merton-risky-debt-spread.md)
 - [Bolton-Scharfstein termination threat and predation](bolton-scharfstein-predation.md)
 - [DeMarzo-Sannikov optimal contract in continuous-time agency](demarzo-sannikov-dynamic-security.md)
