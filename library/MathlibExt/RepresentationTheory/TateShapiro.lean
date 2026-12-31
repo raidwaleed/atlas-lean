@@ -83,25 +83,17 @@ private lemma negOne_vanish (B : Rep.{u} k (⊥ : Subgroup G)) :
         change _ = A.tateNorm ≫ (groupCohomology.cochainsIso₀ A).hom
         simp only [Rep.tateNorm, Category.assoc, Iso.inv_hom_id, Category.comp_id]
         rfl)
-  have hS : S.Exact := by
-    apply (ShortComplex.moduleCat_exact_iff S).2
-    intro x hx
-    change x ∈ LinearMap.range (groupHomology.d₁₀ A).hom
-    rw [groupHomology.range_d₁₀_eq_coinvariantsKer]
-    exact ker_norm_bot B x hx
-  exact ((S.exact_iff_isZero_homology).1 hS).of_iso
+  have hS : S.Exact := (ShortComplex.moduleCat_exact_iff S).2 fun x hx =>
+    (groupHomology.range_d₁₀_eq_coinvariantsKer A).ge (ker_norm_bot B x hx)
+  exact (S.exact_iff_isZero_homology.1 hS).of_iso
     ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp) ≪≫
       ShortComplex.homologyMapIso e)
 
 private lemma zero_vanish {T : Type u} [Group T] [Fintype T] [Subsingleton T] (B : Rep.{u} k T) :
     IsZero (tateCohomology B 0) := by
-  refine IsZero.of_iso ?_ (zeroBridge B)
-  apply ((zeroSC B).exact_iff_isZero_homology).1
-  apply (ShortComplex.moduleCat_exact_iff _).2
-  intro b _
-  refine ⟨b, ?_⟩
-  change B.ρ.norm b = b
-  simp [Representation.norm, Fintype.sum_subsingleton _ (1 : T)]
+  refine .of_iso ((zeroSC B).exact_iff_isZero_homology.1 ?_) (zeroBridge B)
+  exact (ShortComplex.moduleCat_exact_iff _).2 fun b _ => ⟨b, show B.ρ.norm b = b by
+    simp [Representation.norm, Fintype.sum_subsingleton _ (1 : T)]⟩
 
 private lemma bot_vanish (B : Rep.{u} k (⊥ : Subgroup G)) (n : ℤ) :
     IsZero (tateCohomology (coind (⊥ : Subgroup G).subtype B) n) := by
@@ -125,42 +117,30 @@ private lemma projective_vanish (P : Rep.{u} k G) [Projective P] (n : ℤ) :
     IsZero (tateCohomology P n) := by
   classical
   let adj := coindResAdjunction k (⊥ : Subgroup G)
-  let p := adj.counit.app P
-  have hpEpi : Epi p := adj.counit_epi_of_R_faithful P
-  let s := Projective.factorThru (𝟙 P) p
-  have h : s ≫ p = 𝟙 P := Projective.factorThru_comp _ _
-  let F := tateCohomologyFunctor (R := k) (G := G) n
-  have hp : F.map p = 0 := (bot_vanish (Rep.res _ P) n).eq_zero_of_src _
-  rw [IsZero.iff_id_eq_zero]
-  change 𝟙 (F.obj P) = 0
-  rw [← F.map_id, ← h, F.map_comp, hp, comp_zero]
+  have hpEpi : Epi (adj.counit.app P) := adj.counit_epi_of_R_faithful P
+  have hpSplit := IsSplitEpi.mk' ⟨_, Projective.factorThru_comp (𝟙 P) (adj.counit.app P)⟩
+  exact (bot_vanish _ n).of_epi ((tateCohomologyFunctor n).map (adj.counit.app P))
 
 -- Use a projective presentation, without assuming the choice of presentation is functorial.
 private abbrev cover (A : Rep.{u} k G) : ShortComplex (Rep k G) :=
-  ShortComplex.mk (kernel.ι (Projective.π A)) (Projective.π A) (kernel.condition _)
+  ShortComplex.mk _ _ (kernel.condition (Projective.π A))
 
 omit [Fintype G] in
-private lemma cover_exact (A : Rep.{u} k G) : (cover A).ShortExact :=
-  ShortComplex.ShortExact.mk' ((cover A).exact_of_f_is_kernel (kernelIsKernel _))
-    (inferInstanceAs (Mono (kernel.ι _))) (inferInstanceAs (Epi (Projective.π A)))
+private lemma cover_exact (A : Rep.{u} k G) : (cover A).ShortExact where
+  exact := ShortComplex.exact_kernel _
 
 private def coverLift (A : Rep.{u} k G) {S : ShortComplex (Rep k G)} (hs : S.ShortExact)
     (f : A ⟶ S.X₃) : cover A ⟶ S := by
   have hgEpi := hs.epi_g
   have hfMono := hs.mono_f
-  let b := Projective.factorThru (Projective.π A ≫ f) S.g
-  have hb : b ≫ S.g = Projective.π A ≫ f := Projective.factorThru_comp _ _
-  have hzero : ((cover A).f ≫ b) ≫ S.g = 0 := by
-    rw [Category.assoc, hb, ← Category.assoc, (cover A).zero, zero_comp]
-  exact ⟨hs.exact.lift _ hzero, b, f, hs.exact.lift_f _ _, hb⟩
+  have hb := Projective.factorThru_comp (Projective.π A ≫ f) S.g
+  exact ⟨hs.exact.lift ((cover A).f ≫ Projective.factorThru _ S.g) (by simp [hb]), _, f,
+    hs.exact.lift_f _ _, hb⟩
 
 private lemma delta_isIso {S : ShortComplex (Rep.{u} k G)} (hs : S.ShortExact)
-    (hp : Projective S.X₂) (n : ℤ) : IsIso (δ hs n) := by
-  have hδMono : Mono (δ hs n) :=
-    (exact₃ hs n).mono_g ((projective_vanish S.X₂ n).eq_zero_of_src _)
-  have hδEpi : Epi (δ hs n) :=
-    (exact₁ hs n).epi_f ((projective_vanish S.X₂ (n + 1)).eq_zero_of_tgt _)
-  exact isIso_of_mono_of_epi _
+    (hp : Projective S.X₂) (n : ℤ) : IsIso (δ hs n) :=
+  ShortComplex.SnakeInput.isIso_δ _ (projective_vanish S.X₂ n)
+    (projective_vanish S.X₂ (n + 1))
 
 variable (H : Subgroup G) [Fintype H]
 
@@ -221,11 +201,9 @@ private abbrev Compatible (n : ℤ) (a : Comparison (k := k) H n)
     mappedδ H hs n ≫ b.hom.app S.X₁ = a.hom.app S.X₃ ≫ δ hs n
 
 private lemma down_compatible (n : ℤ) (e : Comparison (k := k) H (n + 1)) :
-    Compatible H n (down H n e) e := by
-  intro S hs
+    Compatible H n (down H n e) e := fun S hs => by
   have h := downApp_square H n e hs (𝟙 S.X₃)
-  rw [(coindTate H n).map_id, (subTate H n).map_id, Category.id_comp, Category.id_comp] at h
-  exact h
+  rwa [(coindTate H n).map_id, (subTate H n).map_id, Category.id_comp, Category.id_comp] at h
 
 -- Replace the norm by zero. The resulting complex maps to either Tate complex by using
 -- zero on chains and the appropriate comparison on cochains.
@@ -235,68 +213,63 @@ private def separated (A : Rep.{u} k G) : CochainComplex.ConnectData
   comp_d₀ := comp_zero
   d₀_comp := zero_comp
 
-private def sepMap {A B : Rep.{u} k G} (f : A ⟶ B) :
-    (separated A).cochainComplex ⟶ (separated B).cochainComplex :=
-  (separated A).map (separated B) (groupHomology.chainsMap (.id G) f)
+/-- For a commutative ring `k` and a group `G`, the functor sending a `k`-linear representation of
+`G` to its inhomogeneous chains and cochains, connected by the zero map. -/
+private def sepFunctor : Rep.{u} k G ⥤ CochainComplex (ModuleCat k) ℤ where
+  obj A := (separated A).cochainComplex
+  map f := (separated _).map (separated _) (groupHomology.chainsMap (.id G) f)
     (groupCohomology.cochainsMap (.id G) f) (by simp [separated])
+  map_comp f g := by
+    simp [CochainComplex.ConnectData.map_comp_map, ← groupHomology.chainsMap_comp]
+    rfl
 
-private def sepSeq (S : ShortComplex (Rep.{u} k G)) :
-    ShortComplex (CochainComplex (ModuleCat k) ℤ) :=
-  ShortComplex.mk (sepMap S.f) (sepMap S.g) (by
-    have h := (S.map (tateComplexFunctor k G)).zero
-    ext i : 1
-    cases i <;> exact HomologicalComplex.congr_hom h _)
+/-- For a commutative ring `k` and a group `G`, `sepFunctor` sends zero maps to zero. -/
+private instance sepFunctor_preservesZeroMorphisms :
+    (sepFunctor (k := k) (G := G)).PreservesZeroMorphisms where
+  map_zero A B := by
+    ext (i | i) : 1
+    exacts [rfl, HomologicalComplex.congr_hom (groupHomology.chainsMap_zero (.id G)) i]
 
-private lemma sepSeq_exact {S : ShortComplex (Rep.{u} k G)} (hs : S.ShortExact) :
-    (sepSeq S).ShortExact := by
-  have h := (HomologicalComplex.shortExact_iff_degreewise_shortExact _).1
-    (map_tateComplexFunctor_shortExact hs)
+omit [Fintype G] in
+/-- For a commutative ring `k` and a group `G`, `sepFunctor` sends every short exact sequence of
+`k`-linear representations of `G` to a short exact sequence of complexes. -/
+private lemma sepFunctor_exact {S : ShortComplex (Rep.{u} k G)} (hs : S.ShortExact) :
+    (S.map sepFunctor).ShortExact := by
   apply (HomologicalComplex.shortExact_iff_degreewise_shortExact _).2
   rintro (i | i)
-  · exact h (.ofNat i)
-  · exact h (.negSucc i)
+  · exact groupCohomology.map_cochainsFunctor_eval_shortExact hs i
+  · exact groupHomology.map_chainsFunctor_eval_shortExact hs i
 
-private def toTate (A : Rep.{u} k G) : (separated A).cochainComplex ⟶ tateComplex A :=
-  (separated A).map (tateComplexConnectData A) 0 (𝟙 _) (by simp [separated])
+/-- Let `k` be a commutative ring, `φ : K →* G` a homomorphism of groups with `K` finite, `F` a
+functor from `k`-linear representations of `K` to those of `G`, and `η` a natural transformation
+from `F` followed by restriction along `φ` to the identity. This is the natural map from
+`sepFunctor` of `F.obj A` to the Tate complex of `A`, zero on chains and induced by `φ` and `η` on
+cochains. -/
+private def toTate {K : Type u} [Group K] [Fintype K] (φ : K →* G) (F : Rep.{u} k K ⥤ Rep k G)
+    (η : F ⋙ resFunctor φ ⟶ 𝟭 _) : F ⋙ sepFunctor ⟶ tateComplexFunctor k K where
+  app A := (separated _).map (tateComplexConnectData A) 0
+    (groupCohomology.cochainsMap φ (η.app A)) (by simp [separated])
+  naturality A B f := by
+    ext (i | i) : 1
+    · exact HomologicalComplex.congr_hom (congrArg (groupCohomology.cochainsMap φ)
+        (η.naturality f)) i
+    · exact comp_zero.trans zero_comp.symm
 
-private def evaluation (A : Rep.{u} k H) :
-    (separated (coind H.subtype A)).cochainComplex ⟶ tateComplex A :=
-  (separated _).map (tateComplexConnectData A) 0 (groupCohomology.cochainsMap H.subtype
-    ((resCoindAdjunction k H.subtype).counit.app A)) (by simp [separated])
-
-private def incSeq (S : ShortComplex (Rep.{u} k G)) : sepSeq S ⟶ S.map (tateComplexFunctor k G) :=
-  { τ₁ := toTate _, τ₂ := toTate _, τ₃ := toTate _
-    comm₁₂ := by ext (i | i) : 1 <;> first | rfl | exact (zero_comp.trans comp_zero.symm)
-    comm₂₃ := by ext (i | i) : 1 <;> first | rfl | exact (zero_comp.trans comp_zero.symm) }
-
-private def evalSeq (S : ShortComplex (Rep.{u} k H)) :
-    sepSeq (S.map (coindF H)) ⟶ S.map (tateComplexFunctor k H) :=
-  { τ₁ := evaluation H _, τ₂ := evaluation H _, τ₃ := evaluation H _
-    comm₁₂ := by ext (i | i) : 1 <;> first | rfl | exact (zero_comp.trans comp_zero.symm)
-    comm₂₃ := by ext (i | i) : 1 <;> first | rfl | exact (zero_comp.trans comp_zero.symm) }
+omit [Fintype G] in
+/-- Let `k` be a commutative ring, `φ : K →* G` a homomorphism of groups with `K` finite, and `F`
+and `η` as in `toTate`. For a natural number `n ≠ 0`, the map `toTate φ F η` induces on homology in
+degree `n` the map `groupCohomology.map` of `φ` and `η`, under the identifications of both sides
+with group cohomology. -/
+private lemma toTate_homology {K : Type u} [Group K] [Fintype K] (φ : K →* G)
+    (F : Rep.{u} k K ⥤ Rep k G) (η : F ⋙ resFunctor φ ⟶ 𝟭 _) (A : Rep k K) (n : ℕ) [NeZero n] :
+    HomologicalComplex.homologyMap ((toTate φ F η).app A) (n : ℤ) =
+      ((separated (F.obj A)).homologyIsoPos n _ rfl).hom ≫ groupCohomology.map φ (η.app A) n ≫
+        ((isoGroupCohomology n).app A).inv :=
+  CochainComplex.ConnectData.homologyMap_map_of_eq_succ _ _ _ _ (by simp [separated]) n _ rfl
 
 private def positive (n : ℕ) [NeZero n] : Comparison (k := k) H n :=
   NatIso.ofComponents (fun A => TateCohomology.coindIso H A n)
     (fun f => TateCohomology.coindIso_hom_naturality H f n)
-
-open HomologicalComplex in
-private lemma toTate_homology (A : Rep.{u} k G) (n : ℕ) [NeZero n] :
-    homologyMap (toTate A) (n : ℤ) = ((separated A).homologyIsoPos n _ rfl).hom ≫
-      ((isoGroupCohomology n).app A).inv := by
-  rw [toTate, CochainComplex.ConnectData.homologyMap_map_of_eq_succ (n := n) (hmn := rfl),
-    homologyMap_id, Category.id_comp]
-  rfl
-
-open HomologicalComplex in
-private lemma evaluation_homology (A : Rep.{u} k H) (n : ℕ) [NeZero n] :
-    homologyMap (toTate (coind H.subtype A)) (n : ℤ) ≫ (positive H n).hom.app A =
-      homologyMap (evaluation H A) (n : ℤ) := by
-  rw [toTate_homology, evaluation,
-    CochainComplex.ConnectData.homologyMap_map_of_eq_succ (n := n) (hmn := rfl)]
-  change (_ ≫ ((isoGroupCohomology n).app _).inv) ≫ (TateCohomology.coindIso H A n).hom =
-    _ ≫ groupCohomology.map _ _ n ≫ ((isoGroupCohomology n).app A).inv
-  simp only [TateCohomology.coindIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    Iso.inv_hom_id_assoc, groupCohomology.coindIso_hom_eq]
 
 -- Both comparisons act on short exact sequences of complexes. In positive degrees the first
 -- is invertible and the second is evaluation, so their ratio commutes with the boundary.
@@ -304,53 +277,48 @@ open HomologicalComplex in
 private lemma positive_compatible (n : ℕ) [NeZero n] :
     Compatible H (n : ℤ) (positive (k := k) H n) (positive H (n + 1)) := by
   intro S hs
-  let X := S.map (coindF H)
-  have hX : X.ShortExact := hs.map_of_exact _
-  let d := (sepSeq_exact hX).δ (n : ℤ) (n + 1) rfl
-  have hi : d ≫ homologyMap (toTate X.X₁) ((n + 1 : ℕ) : ℤ) =
-      homologyMap (toTate X.X₃) (n : ℤ) ≫ mappedδ H hs n :=
-    HomologySequence.δ_naturality (incSeq X) _ _ _ _ rfl
-  have he : d ≫ homologyMap (evaluation H S.X₁) ((n + 1 : ℕ) : ℤ) =
-      homologyMap (evaluation H S.X₃) (n : ℤ) ≫ δ hs n :=
-    HomologySequence.δ_naturality (evalSeq H S) _ _ _ _ rfl
-  have hu : IsIso (homologyMap (toTate X.X₃) (n : ℤ)) := by
-    rw [toTate_homology]
-    exact Iso.isIso_hom (((separated X.X₃).homologyIsoPos n _ rfl) ≪≫
-      ((isoGroupCohomology n).app X.X₃).symm)
-  apply (cancel_epi (homologyMap (toTate X.X₃) (n : ℤ))).1
-  erw [← Category.assoc, ← hi, Category.assoc, evaluation_homology H S.X₁ (n + 1), he,
-    ← Category.assoc _ _ (δ hs n), evaluation_homology H S.X₃ n]
+  let t := toTate (k := k) (.id G) (𝟭 _) (𝟙 _)
+  let ev := toTate H.subtype (coindF (k := k) H) (resCoindAdjunction k H.subtype).counit
+  have ht (A : Rep k G) (m : ℕ) [NeZero m] : homologyMap (t.app A) (m : ℤ) =
+      ((separated A).homologyIsoPos m _ rfl).hom ≫ ((isoGroupCohomology m).app A).inv :=
+    (toTate_homology _ _ _ A m).trans (by erw [groupCohomology.map_id, Category.id_comp]; rfl)
+  have hev (A : Rep k H) (m : ℕ) [NeZero m] : homologyMap (t.app (coind H.subtype A)) (m : ℤ) ≫
+      (positive H m).hom.app A = homologyMap (ev.app A) (m : ℤ) := by
+    have h := ht (coind H.subtype A) m
+    have h' := toTate_homology H.subtype _ (resCoindAdjunction k H.subtype).counit A m
+    refine (congrArg (· ≫ (TateCohomology.coindIso H A m).hom) h).trans (.trans ?_ h'.symm)
+    simp only [TateCohomology.coindIso, Iso.trans_hom, Iso.symm_hom,
+      groupCohomology.coindIso_hom_eq]
+    exact (Category.assoc ..).trans (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc ..))
+  have hX := hs.map_of_exact (coindF H)
+  have hi := HomologySequence.δ_naturality ((S.map (coindF H)).mapNatTrans t)
+    (sepFunctor_exact hX) (map_tateComplexFunctor_shortExact hX) (n : ℤ) (n + 1) rfl
+  have he := HomologySequence.δ_naturality (S.mapNatTrans ev)
+    (sepFunctor_exact hX) (map_tateComplexFunctor_shortExact hs) (n : ℤ) (n + 1) rfl
+  have hu : IsIso (homologyMap (t.app (coind H.subtype S.X₃)) (n : ℤ)) := by
+    rw [ht]; exact IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_inv _)
+  apply (cancel_epi (homologyMap (t.app (coind H.subtype S.X₃)) (n : ℤ))).1
+  erw [← Category.assoc, ← hi, Category.assoc, hev S.X₁ (n + 1), he,
+    ← Category.assoc _ _ (δ hs n), hev S.X₃ n]
   rfl
+
+/-- For a commutative ring `k`, a finite group `G` and a subgroup `H`, the comparison in degree
+`-(m + 1)`, obtained by shifting the degree-one comparison down `m + 2` times. -/
+private def negative : (m : ℕ) → Comparison (k := k) H (.negSucc m)
+  | 0 => down H (-1) (down H 0 (positive H 1))
+  | m + 1 => down H (.negSucc (m + 1)) (negative m)
 
 -- Use the ordinary Shapiro comparison above zero and dimension shifting everywhere else.
 private def family : (n : ℤ) → Comparison (k := k) H n
+  | .ofNat 0 => down H 0 (positive H 1)
   | .ofNat (m + 1) => positive H (m + 1)
-  | .ofNat 0 => down H 0 (family 1)
-  | .negSucc m => down H (.negSucc m) (family (.negSucc m + 1))
-termination_by n => (1 - n).toNat
-decreasing_by
-  · decide
-  · simp
-    omega
+  | .negSucc m => negative H m
 
-private lemma family_positive (n : ℕ) [NeZero n] :
-    family (k := k) H (n : ℤ) = positive H n := by
-  obtain _ | n := n
-  · exact (NeZero.ne 0 rfl).elim
-  · change family H (.ofNat (n + 1)) = _
-    rw [family]
-
-private lemma family_compatible (n : ℤ) :
-    Compatible H n (family (k := k) H n) (family H (n + 1)) := by
-  cases n with
-  | ofNat n =>
-    cases n with
-    | zero => rw [family]; exact down_compatible H 0 _
-    | succ n =>
-      change Compatible H _ (family H ((n + 1 : ℕ) : ℤ)) (family H ((n + 2 : ℕ) : ℤ))
-      rw [family_positive, family_positive]
-      exact positive_compatible H (n + 1)
-  | negSucc n => rw [family]; exact down_compatible H _ _
+private lemma family_compatible : (n : ℤ) → Compatible H n (family (k := k) H n) (family H (n + 1))
+  | .ofNat 0 => down_compatible H 0 (positive H 1)
+  | .ofNat (m + 1) => positive_compatible H (m + 1)
+  | .negSucc 0 => down_compatible H (.negSucc 0) (family H (.ofNat 0))
+  | .negSucc (m + 1) => down_compatible H (.negSucc (m + 1)) (family H (.negSucc m))
 
 end
 
@@ -382,7 +350,8 @@ public theorem shapiro (k G : Type u) [CommRing k] [Group G] [Fintype G]
   classical
   refine ⟨family H, fun S hS n => family_compatible H n S hS, ?_⟩
   intro A n hn
-  rw [family_positive]
-  exact TateCohomology.coindIso_hom_comp_isoGroupCohomology_hom H A n
+  obtain _ | n := n
+  · exact (NeZero.ne 0 rfl).elim
+  exact TateCohomology.coindIso_hom_comp_isoGroupCohomology_hom H A (n + 1)
 
 end MathlibExt.RepresentationTheory.TateShapiroWanted
