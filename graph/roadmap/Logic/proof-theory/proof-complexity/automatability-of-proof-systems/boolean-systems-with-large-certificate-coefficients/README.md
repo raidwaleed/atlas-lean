@@ -3,6 +3,9 @@
 A family of quadratic systems over Boolean variables for which an objective has a sum-of-squares certificate of degree two, while every certificate of low degree contains a doubly exponential coefficient. The lower bound evaluates a certificate with a product of knapsack pseudo-expectations.
 
 - [Boolean block system for repeated squaring](boolean-block-repeated-squaring-system.md)
+- [Objective of the Boolean block system](boolean-block-system-objective.md)
+- [Solutions of the Boolean block system](boolean-block-system-solutions.md)
+- [Value of the objective on solutions of the Boolean block system](boolean-block-system-objective-on-solutions.md)
 - [Square identity for the Boolean block squaring chain](boolean-squaring-chain-square-identity.md)
 - [Degree-two certificate for the Boolean block system](degree-two-certificate-for-the-block-system.md)
 - [Knapsack pseudo-expectation](knapsack-pseudo-expectation.md)
