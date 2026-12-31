@@ -1,6 +1,6 @@
 # Action values are linear in a linear MDP
 
-In a linear MDP every policy has linear action-value functions: $Q^\pi_h(x,a) = \langle \phi(x,a), w^\pi_h \rangle$ with $w^\pi_h = \theta_h + \int V^\pi_{h+1}\, d\mu_h$. Under the integrated normalization of $\mu_h$ the weights also satisfy $\lVert w^\pi_h \rVert_2 \le 2H\sqrt d$.
+In a linear MDP every measurable policy has linear action-value functions: $Q^\pi_h(x,a) = \langle \phi(x,a), w^\pi_h \rangle$ with $w^\pi_h = \theta_h + \int V^\pi_{h+1}\, d\mu_h$. Under the integrated normalization of $\mu_h$ the weights also satisfy $\lVert w^\pi_h \rVert_2 \le 2H\sqrt d$.
 
 **Statement.** Let $(\mathcal{S}, \mathcal{A}, H, \mathbb{P}, r)$ be a [linear MDP](linear-mdp.md) with feature map $\phi$, measures $\mu_h$ and reward vectors $\theta_h$, and rewards in $[0,1]$. Let $\pi = (\pi(\cdot, h))_{h \in [H]}$ be a measurable policy mapping states and steps to actions, with values
 
@@ -18,17 +18,11 @@ satisfies $Q^\pi_h(x,a) = \langle \phi(x,a), w^\pi_h \rangle$ for all $(x,a)$.
 
 2. (Weight bound.) If in addition $\lVert \theta_h \rVert_2 \le \sqrt d$ and the integrated normalization $\lVert \int g\, d\mu_h \rVert_2 \le \sqrt d$ holds for every measurable $g : \mathcal{S} \to [0,1]$, then $\lVert w^\pi_h \rVert_2 \le 2H\sqrt d$ for every $h$.
 
-The first part concerns the action-value functions of every policy, so it uses the linearity of the transition kernel, not only of one value function. Jin et al. state the weight bound (their Lemma B.1) under the total-mass normalization $\lVert \mu_h(\mathcal{S}) \rVert_2 \le \sqrt d$. Its proof uses the integrated form, as Agarwal, Kakade, Krishnamurthy and Sun record, and part 2 is stated under that form.
+The first part concerns the action-value functions of every measurable policy, so it uses the linearity of the transition kernel, not only of one value function. Jin et al. state the weight bound (their Lemma B.1) under the total-mass normalization $\lVert \mu_h(\mathcal{S}) \rVert_2 \le \sqrt d$. Its proof uses the integrated form, as Agarwal, Kakade, Krishnamurthy and Sun record, and part 2 is stated under that form.
 
-## Depends on
+## Proof sketch
 
-- [Linear MDP](linear-mdp.md)
-
-## Proof depends on
-
-- [Measurability and bounds in a finite-horizon policy recursion](measurability-and-bounds-in-a-finite-horizon-policy-recursion.md)
-- [Finite path laws and the interpretation of policy values](finite-path-laws-and-the-interpretation-of-policy-values.md)
-- [Bounded linear transition backup](bounded-linear-transition-backup.md), for the coefficient vector of the expected value and its norm
+The [bounded linear transition backup](bounded-linear-transition-backup.md) gives the coefficient vector of the expected value and, under the integrated normalization, a bound on its norm.
 
 ## Related topics
 

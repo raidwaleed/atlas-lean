@@ -1,15 +1,11 @@
 # Reference counting does not reclaim cyclic garbage
 
-Let a heap $(H, \to, R)$ with roots be as in [correctness of the mark phase](correctness-of-the-mark-phase.md). A *reference-counting* collector keeps for each cell the number of pointers to it from roots and from cells not yet reclaimed, updates the counts when pointers are created and destroyed, and reclaims a cell when its count drops to zero, decrementing the counts of its successors.
+Let a heap $(H, \to, R)$ with roots be as in [correctness of the mark phase](correctness-of-the-mark-phase.md). A *reference-counting* collector keeps for each cell the number of pointers to it from the root set (one for a root, none otherwise) and from cells not yet reclaimed, updates the counts when pointers are created and destroyed, and reclaims a cell when its count drops to zero, decrementing the counts of its successors. Consider the collector between two updates by the program: the heap is fixed, all its cells are there at the start, and cells of count zero are reclaimed one at a time, in any order.
 
 1. **Safety.** A reachable cell is never reclaimed: every reachable cell other than a root has a pointer from a reachable cell, and a root is referenced from the root set, so its count stays positive.
 2. **Incompleteness.** A garbage cell that lies on a cycle of garbage cells is never reclaimed: each cell of the cycle keeps a positive count from its predecessor on the cycle, which is not reclaimed before it.
 
 So a system that uses reference counting needs another collector, such as a tracing one, to reclaim cyclic garbage.
-
-## Depends on
-
-- [Correctness of the mark phase](correctness-of-the-mark-phase.md)
 
 ## Sources
 

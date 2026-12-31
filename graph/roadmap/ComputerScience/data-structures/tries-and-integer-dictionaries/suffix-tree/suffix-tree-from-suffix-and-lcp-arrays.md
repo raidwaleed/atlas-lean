@@ -1,15 +1,16 @@
 # Suffix tree from the suffix array and the LCP array
 
 Let $T$ be a text whose last letter occurs nowhere else in $T$ and is smaller than every other
-letter. Given the [suffix array](../suffix-array/suffix-array.md) and the
-[LCP array](../suffix-array/lcp-array.md) of $T$, the suffix tree of $T$, that is, the compacted
+letter. Given $|T|$, the [suffix array](../suffix-array/suffix-array.md) and the
+[LCP array](../suffix-array/lcp-array.md) of $T$ ($2|T|$ words in all), the suffix tree of $T$, that is, the compacted
 trie of the suffixes of $T$ with the children of each node ordered by the first letters of their
-edges, can be built with the letter depth of each internal node in $O(|T|)$ time on a
-[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md).
-Its internal nodes form the [Cartesian tree](../../binary-search-trees-and-balanced-trees/cartesian-tree/build.md) of the
+edges, can be built with the letter depth of each internal node in $O(|T|)$ time, with at most $33|T|$ instructions, on a
+[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+with $S(m)$ memory cells of $w(m)$ bits for inputs of $m$ words, where $3m \le S(m) \le 2^{w(m)}$.
+If $|T| \ge 2$, the internal nodes of the suffix tree form the [Cartesian tree](../../binary-search-trees-and-balanced-trees/cartesian-tree/build.md) of the
 LCP array in which each node holds all the minima of its range rather than one, the letter depth
 of an internal node is the LCP value it holds, and its leaves are the entries of the suffix array,
-in order.
+in order. If $|T| = 1$, the LCP array is empty and the suffix tree is a root with one leaf.
 
 ## Proof sketch
 
@@ -20,13 +21,6 @@ before the first and after the last, belong to its subtrees, built in the same w
 Cartesian tree of the LCP array with all minima of a range at one node has the internal nodes of
 the suffix tree, with their letter depths, and inserting the suffix-array entries in order as
 leaves gives the suffix tree. Such a Cartesian tree is built in linear time.
-
-## Depends on
-
-- [Suffix array](../suffix-array/suffix-array.md)
-- [The LCP array](../suffix-array/lcp-array.md)
-- [Cartesian tree of a list](../../binary-search-trees-and-balanced-trees/cartesian-tree/build.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Background
 

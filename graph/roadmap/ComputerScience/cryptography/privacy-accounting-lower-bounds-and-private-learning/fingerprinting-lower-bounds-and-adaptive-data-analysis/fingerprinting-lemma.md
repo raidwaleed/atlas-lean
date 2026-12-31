@@ -1,6 +1,6 @@
 # Fingerprinting lemma for estimating a random coin bias
 
-Let $f : \{\pm 1\}^n \to [-1, 1]$ be any function. Suppose $p$ is drawn uniformly from $[-1, 1]$ and, conditionally on $p$, $c = (c_1, \dots, c_n) \in \{\pm 1\}^n$ is a vector of $n$ independent bits, each with expectation $p$. Writing $\bar{c} = \frac{1}{n} \sum_{i=1}^n c_i$ for the coordinate-wise mean of $c$,
+Let $n \ge 1$, and let $f : \{\pm 1\}^n \to [-1, 1]$ be any function. Suppose $p$ is drawn uniformly from $[-1, 1]$ and, conditionally on $p$, $c = (c_1, \dots, c_n) \in \{\pm 1\}^n$ is a vector of $n$ independent bits, each with expectation $p$. Writing $\bar{c} = \frac{1}{n} \sum_{i=1}^n c_i$ for the coordinate-wise mean of $c$,
 
 $$
 \mathbb{E}_{p, c}\Big[ f(c) \sum_{i=1}^n (c_i - p) + 2\,\lvert f(c) - \bar{c} \rvert \Big] \ge \frac{1}{3}.
