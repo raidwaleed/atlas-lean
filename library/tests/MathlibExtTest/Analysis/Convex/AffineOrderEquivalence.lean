@@ -37,7 +37,7 @@ open Domains.Economics.AffineOrderEquivalence
 
 example : ∃ α β : ℝ, 0 ≤ α ∧ (∀ x : ℝ, 3 * x - 2 = α * x + β) ∧
     α = 3 ∧ β = -2 := by
-  have h := (affineOrderEquivalence Set.univ convex_univ Set.univ_nonempty
+  have h := (affineOrderEquivalence Set.univ convex_univ
     (fun x : ℝ => x) (fun x => 3 * x - 2)
     (by intros; rfl) (by intros; simp only [smul_eq_mul]; ring)).mpr
     (by intro x _ y _ hxy; linarith)
@@ -49,7 +49,7 @@ example : ∃ α β : ℝ, 0 ≤ α ∧ (∀ x : ℝ, 3 * x - 2 = α * x + β) �
 
 example : ∃ α β : ℝ, 0 ≤ α ∧ (∀ x : ℝ, -5 = α * x + β) ∧
     α = 0 ∧ β = -5 := by
-  have h := (affineOrderEquivalence Set.univ convex_univ Set.univ_nonempty
+  have h := (affineOrderEquivalence Set.univ convex_univ
     (fun x : ℝ => x) (fun _ => -5)
     (by intros; rfl) (by intros; ring)).mpr
     (by intros; exact le_rfl)
@@ -62,7 +62,7 @@ example : ∃ α β : ℝ, 0 ≤ α ∧ (∀ x : ℝ, -5 = α * x + β) ∧
 example : ∃ α β : ℝ, 0 ≤ α ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1,
     (fun _ : ℝ => 2) x = α * (fun _ : ℝ => 7) x + β := by
   apply (affineOrderEquivalence (Set.Icc (0 : ℝ) 1) (convex_Icc _ _)
-    ⟨0, by constructor <;> norm_num⟩ (fun _ => 7) (fun _ => 2)
+    (fun _ => 7) (fun _ => 2)
     (by intros; ring) (by intros; ring)).mpr
   intros
   exact le_rfl
@@ -73,7 +73,7 @@ example (v : ℝ × ℝ → ℝ)
     (ho : ∀ x y : ℝ × ℝ, y.1 ≤ x.1 → v y ≤ v x) :
     v (2, 3) = v (2, -7) := by
   obtain ⟨α, β, _, hrep⟩ :=
-    (affineOrderEquivalence Set.univ convex_univ Set.univ_nonempty
+    (affineOrderEquivalence Set.univ convex_univ
       (fun x : ℝ × ℝ => x.1) v (by intros; rfl) hv).mpr
       (fun x _ y _ hxy => ho x y hxy)
   rw [hrep _ (Set.mem_univ _), hrep _ (Set.mem_univ _)]
@@ -81,7 +81,7 @@ example (v : ℝ × ℝ → ℝ)
 example : ¬ ∃ α β : ℝ, 0 ≤ α ∧ ∀ x ∈ (Set.univ : Set ℝ),
     -x = α * x + β := by
   intro h
-  have ho := (affineOrderEquivalence Set.univ convex_univ Set.univ_nonempty
+  have ho := (affineOrderEquivalence Set.univ convex_univ
     (fun x : ℝ => x) (fun x => -x)
     (by intros; rfl) (by intros; simp only [smul_eq_mul]; ring)).mp h
   have hbad := ho 1 (Set.mem_univ _) 0 (Set.mem_univ _) (by norm_num)
@@ -91,7 +91,7 @@ example : ∃ α β : ℝ, 0 ≤ α ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1,
     (if x ∈ Set.Icc (0 : ℝ) 1 then 3 * x - 2 else x * x) = α * x + β := by
   let s := Set.Icc (0 : ℝ) 1
   have hs : Convex ℝ s := convex_Icc _ _
-  apply (affineOrderEquivalence s hs ⟨0, by constructor <;> norm_num⟩
+  apply (affineOrderEquivalence s hs
     (fun x : ℝ => x) (fun x => if x ∈ s then 3 * x - 2 else x * x)
     (by intros; rfl) ?_).mpr
   · intro x hx y hy hxy

@@ -35,53 +35,101 @@ namespace MathlibExt.Analysis.Convex.LagrangeDuality
 open Set
 open scoped BigOperators
 
-/-- The Farkas alternative for a finite family of linear forms. -/
+/-- The Farkas alternative for a finite family of linear forms. No finite-dimensionality of `E` is
+needed: `q` vanishes on the common kernel of the `g i`, so it factors through the range of
+`LinearMap.pi g` in `ι → ℝ`, where the finite-dimensional alternative applies. -/
 private theorem exists_nonneg_sum_of_linear_forms {E ι : Type*}
-    [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E] [Fintype ι]
+    [AddCommGroup E] [Module ℝ E] [Fintype ι]
     (g : ι → E →ₗ[ℝ] ℝ) (q : E →ₗ[ℝ] ℝ)
     (h : ∀ v, (∀ i, 0 ≤ g i v) → 0 ≤ q v) :
     ∃ μ : ι → ℝ, 0 ≤ μ ∧ ∀ v, q v = ∑ i, μ i * g i v := by
   classical
-  let e := Fintype.equivFin ι
-  let B := Module.finBasis ℝ E
-  let M : Matrix (Fin (Module.finrank ℝ E)) (Fin (Fintype.card ι)) ℝ :=
-    fun j i ↦ g (e.symm i) (B j)
-  obtain ⟨w, hw, hwM⟩ := (M.exists_nonneg_mulVec_eq_iff (fun j ↦ q (B j))).2 (by
-    intro z hz
-    let v := ∑ j, z j • B j
-    have hv : ∀ i, 0 ≤ g i v := by
-      intro i
-      have hi := hz (e i)
-      change 0 ≤ ∑ j, g (e.symm (e i)) (B j) * z j at hi
-      simpa only [v, Equiv.symm_apply_apply, map_sum, map_smul, smul_eq_mul, mul_comm] using hi
-    simpa [v, dotProduct, map_sum, smul_eq_mul, mul_comm] using h v hv)
-  refine ⟨fun i ↦ w (e i), fun i ↦ hw (e i), fun v ↦ ?_⟩
-  have hb (j : Fin (Module.finrank ℝ E)) : q (B j) = ∑ i, w (e i) * g i (B j) := by
+  let L : E →ₗ[ℝ] (ι → ℝ) := LinearMap.pi g
+  have hL : ∀ v i, L v i = g i v := fun v i => rfl
+  have hker : LinearMap.ker L ≤ LinearMap.ker q := by
+    intro v hv
+    rw [LinearMap.mem_ker] at hv ⊢
+    have hv' : ∀ i, g i v = 0 := fun i => by rw [← hL, hv]; rfl
+    have h1 := h v (fun i => (hv' i).ge)
+    have h2 := h (-v) (fun i => by rw [map_neg, hv', neg_zero])
+    rw [map_neg] at h2
+    linarith
+  let R := LinearMap.range L
+  let q' : R →ₗ[ℝ] ℝ :=
+    ((LinearMap.ker L).liftQ q hker).comp (L.quotKerEquivRange.symm : R →ₗ[ℝ] _)
+  have hq' : ∀ v, q' ⟨L v, LinearMap.mem_range_self L v⟩ = q v := by
+    intro v
+    change (LinearMap.ker L).liftQ q hker (L.quotKerEquivRange.symm ⟨L v, _⟩) = q v
+    rw [LinearMap.quotKerEquivRange_symm_apply_image]
+    rfl
+  -- The finite-dimensional alternative on `R ≤ ι → ℝ`.
+  have hfd : ∀ (g : ι → R →ₗ[ℝ] ℝ) (q : R →ₗ[ℝ] ℝ), (∀ v, (∀ i, 0 ≤ g i v) → 0 ≤ q v) →
+      ∃ μ : ι → ℝ, 0 ≤ μ ∧ ∀ v, q v = ∑ i, μ i * g i v := by
+    intro g q h
+    let e := Fintype.equivFin ι
+    let B := Module.finBasis ℝ R
+    let M : Matrix (Fin (Module.finrank ℝ R)) (Fin (Fintype.card ι)) ℝ :=
+      fun j i ↦ g (e.symm i) (B j)
+    obtain ⟨w, hw, hwM⟩ := (M.exists_nonneg_mulVec_eq_iff (fun j ↦ q (B j))).2 (by
+      intro z hz
+      let v := ∑ j, z j • B j
+      have hv : ∀ i, 0 ≤ g i v := by
+        intro i
+        have hi := hz (e i)
+        change 0 ≤ ∑ j, g (e.symm (e i)) (B j) * z j at hi
+        simpa only [v, Equiv.symm_apply_apply, map_sum, map_smul, smul_eq_mul, mul_comm] using hi
+      simpa [v, dotProduct, map_sum, smul_eq_mul, mul_comm] using h v hv)
+    refine ⟨fun i ↦ w (e i), fun i ↦ hw (e i), fun v ↦ ?_⟩
+    have hb (j : Fin (Module.finrank ℝ R)) : q (B j) = ∑ i, w (e i) * g i (B j) := by
+      calc
+        q (B j) = ∑ k, w k * g (e.symm k) (B j) := by
+          simpa [Matrix.mulVec, dotProduct, M, mul_comm] using (congrFun hwM j).symm
+        _ = ∑ i, w (e i) * g i (B j) :=
+          (Fintype.sum_equiv e _ _ fun i ↦ by simp).symm
     calc
-      q (B j) = ∑ k, w k * g (e.symm k) (B j) := by
-        simpa [Matrix.mulVec, dotProduct, M, mul_comm] using (congrFun hwM j).symm
-      _ = ∑ i, w (e i) * g i (B j) :=
-        (Fintype.sum_equiv e _ _ fun i ↦ by simp).symm
-  calc
-    q v = ∑ j, B.repr v j * q (B j) := by
-      simpa only [map_sum, map_smul, smul_eq_mul] using (congrArg q (B.sum_repr v)).symm
-    _ = ∑ j, ∑ i, w (e i) * (B.repr v j * g i (B j)) := by
-      simp only [hb, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
-    _ = ∑ i, w (e i) * g i v := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Finset.mul_sum]
-      congr 1
-      simpa only [map_sum, map_smul, smul_eq_mul] using congrArg (g i) (B.sum_repr v)
+      q v = ∑ j, B.repr v j * q (B j) := by
+        simpa only [map_sum, map_smul, smul_eq_mul] using (congrArg q (B.sum_repr v)).symm
+      _ = ∑ j, ∑ i, w (e i) * (B.repr v j * g i (B j)) := by
+        simp only [hb, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+      _ = ∑ i, w (e i) * g i v := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [← Finset.mul_sum]
+        congr 1
+        simpa only [map_sum, map_smul, smul_eq_mul] using congrArg (g i) (B.sum_repr v)
+  obtain ⟨μ, hμ, hrep⟩ := hfd (fun i => (LinearMap.proj i).comp R.subtype) q' (by
+    rintro ⟨w, v, rfl⟩ hw
+    exact (h v hw).trans_eq (hq' v).symm)
+  exact ⟨μ, hμ, fun v => by rw [← hq' v, hrep]; rfl⟩
 
-/-- A bound on a feasible polyhedron is certified by nonnegative multipliers. -/
+/-- A bound on a nonempty polyhedron is certified by nonnegative multipliers. No
+finite-dimensionality of `E` is needed, and any feasible point `x₀` may serve as the base point;
+the version with the origin feasible is the special case `x₀ = 0`. -/
 private theorem affine_bound_certificate {E ι : Type*}
-    [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E] [Fintype ι]
+    [AddCommGroup E] [Module ℝ E] [Fintype ι]
     (g : ι → E →ᵃ[ℝ] ℝ) (ℓ : E →ₗ[ℝ] ℝ) (B : ℝ)
-    (hzero : ∀ i, g i 0 ≤ 0) (hB : ∀ x, (∀ i, g i x ≤ 0) → ℓ x ≤ B) :
+    (hfeas : ∃ x₀, ∀ i, g i x₀ ≤ 0) (hB : ∀ x, (∀ i, g i x ≤ 0) → ℓ x ≤ B) :
     ∃ μ : ι → ℝ, 0 ≤ μ ∧ ∀ x, ℓ x ≤ B + ∑ i, μ i * g i x := by
   classical
+  -- Reduce to the case where the origin is feasible by translating by `x₀`.
+  suffices key : ∀ (g : ι → E →ᵃ[ℝ] ℝ) (B : ℝ), (∀ i, g i 0 ≤ 0) →
+      (∀ x, (∀ i, g i x ≤ 0) → ℓ x ≤ B) → ∃ μ : ι → ℝ, 0 ≤ μ ∧ ∀ x, ℓ x ≤ B + ∑ i, μ i * g i x by
+    obtain ⟨x₀, hx₀⟩ := hfeas
+    let g' : ι → E →ᵃ[ℝ] ℝ := fun i => (g i).comp (AffineEquiv.constVAdd ℝ E x₀).toAffineMap
+    have hg' : ∀ i x, g' i x = g i (x₀ + x) := fun i x => by simp [g', vadd_eq_add]
+    obtain ⟨μ, hμ, h⟩ := key g' (B - ℓ x₀)
+      (fun i => by rw [hg', add_zero]; exact hx₀ i)
+      (fun x hx => by
+        have := hB (x₀ + x) (fun i => (hg' i x) ▸ hx i)
+        rw [map_add] at this
+        linarith)
+    refine ⟨μ, hμ, fun x => ?_⟩
+    have := h (x - x₀)
+    have hx : x₀ + (x - x₀) = x := by abel
+    simp only [hg', hx, map_sub] at this
+    linarith
+  intro g B hzero hB
   let T := LinearMap.fst ℝ ℝ E
   let X := LinearMap.snd ℝ ℝ E
   let G : Option ι → (ℝ × E) →ₗ[ℝ] ℝ
@@ -200,7 +248,10 @@ private theorem exists_linear_epigraph_bound {E : Type*}
     linarith
 
 /-- **Strong duality under the refined Slater condition.** Let `D` be a convex subset of `ℝⁿ`,
-and let the objective `f₀` and every inequality function `f i` be convex on `D`. Suppose a point
+let the objective `f₀` be convex on `D`, and let every inequality function `f i` outside the
+designated set `affine` be convex on `D`; the designated ones agree on `D` with affine maps, so
+they need no separate convexity assumption. The source's setting, with every `f i` convex, is the
+special case. Suppose a point
 in the relative interior of `D` satisfies `Ax = b`, satisfies the designated affine inequalities
 weakly, and satisfies every other inequality strictly. The mixed dual and primal optimal values
 are equal. Unless the dual value is `-∞`, the dual optimum is attained by a nonnegative inequality
@@ -209,7 +260,7 @@ condition. -/
 public theorem mixedDualValue_eq_and_attained_of_slater {n m p : ℕ}
     {D : Set (Fin n → ℝ)} {f₀ : (Fin n → ℝ) → ℝ} {f : Fin m → (Fin n → ℝ) → ℝ}
     (A : (Fin n → ℝ) →ₗ[ℝ] (Fin p → ℝ)) (b : Fin p → ℝ) (affine : Set (Fin m))
-    (hf₀ : ConvexOn ℝ D f₀) (hf : ∀ i, ConvexOn ℝ D (f i))
+    (hf₀ : ConvexOn ℝ D f₀) (hf : ∀ i ∉ affine, ConvexOn ℝ D (f i))
     (haff : ∀ i ∈ affine, ∃ g : (Fin n → ℝ) →ᵃ[ℝ] ℝ, Set.EqOn (f i) g D)
     (hslater : ∃ x ∈ intrinsicInterior ℝ D, A x = b ∧
       (∀ i ∈ affine, f i x ≤ 0) ∧ (∀ i ∉ affine, f i x < 0)) :
@@ -289,7 +340,7 @@ public theorem mixedDualValue_eq_and_attained_of_slater {n m p : ℕ}
       by rw [hF₀]; exact sub_eq_zero.mpr heq⟩
   let f' : J → S.direction → ℝ := fun i y ↦ f i (F y)
   have hf₀' := hf₀.comp_affineMap F
-  have hf' (i : J) : ConvexOn ℝ D' (f' i) := (hf i).comp_affineMap F
+  have hf' (i : J) : ConvexOn ℝ D' (f' i) := (hf i i.2).comp_affineMap F
   have hconv : Convex ℝ (D' ∩ P) := hf₀'.1.inter hPconv
   obtain ⟨η, hη, hL⟩ := exists_multiplier_of_slater
     (hf₀'.subset inter_subset_left hconv) (fun i ↦ (hf' i).subset inter_subset_left hconv)
@@ -305,7 +356,7 @@ public theorem mixedDualValue_eq_and_attained_of_slater {n m p : ℕ}
   have hH : ConvexOn ℝ D' H := convexOn_lagrangian hf₀' hf' hη
   obtain ⟨ℓ, B, hB, hHB⟩ :=
     exists_linear_epigraph_bound hH hPconv hD' hzero (fun y hy hpy ↦ hL y ⟨hy, hpy⟩)
-  obtain ⟨w, hw, hcert⟩ := affine_bound_certificate G ℓ B hzero
+  obtain ⟨w, hw, hcert⟩ := affine_bound_certificate G ℓ B ⟨0, hzero⟩
     (fun y hy ↦ hB y hy)
   let μ : Fin m → ℝ := fun i ↦ if hi : i ∈ affine then w (.inl ⟨i, hi⟩) else η ⟨i, hi⟩
   let ν : Fin p → ℝ := fun j ↦ w (.inr (.inl j)) - w (.inr (.inr j))

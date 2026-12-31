@@ -186,16 +186,17 @@ theorem continuous_affineProd [Fintype ι] (u v : ι → ℝ) : Continuous (affi
   unfold affineProd
   fun_prop
 
-/-- **Every maximizer is a point of positivity.** If every factor is nonnegative on `D`, some point
-of `D` makes every factor positive, and `x` maximizes `affineProd u v` over `D`, then every factor
-is positive at `x`. -/
-theorem mem_positivitySet_of_isMaxOn [Fintype ι] {D : Set ℝ} {u v : ι → ℝ}
-    (hnn : ∀ x ∈ D, ∀ j, 0 ≤ u j + v j * x) (hne : (positivitySet u v D).Nonempty) {x : ℝ}
+/-- **Every maximizer is a point of positivity.** If every factor is nonnegative at `x`, some point
+of `D` makes every factor positive, and `x ∈ D` maximizes `affineProd u v` over `D`, then every
+factor is positive at `x`. Nonnegativity is needed only at the maximizer `x`, not on all of `D`;
+the version with every factor nonnegative on `D` is the special case. -/
+theorem mem_positivitySet_of_isMaxOn [Fintype ι] {D : Set ℝ} {u v : ι → ℝ} {x : ℝ}
+    (hnn : ∀ j, 0 ≤ u j + v j * x) (hne : (positivitySet u v D).Nonempty)
     (hxD : x ∈ D) (hmax : IsMaxOn (affineProd u v) D x) : x ∈ positivitySet u v D := by
   obtain ⟨z, hz⟩ := hne
   have hzpos := affineProd_pos hz
   have hxpos : 0 < affineProd u v x := hzpos.trans_le (hmax hz.1)
-  refine ⟨hxD, fun j => (hnn x hxD j).lt_of_ne fun h => hxpos.ne' ?_⟩
+  refine ⟨hxD, fun j => (hnn j).lt_of_ne fun h => hxpos.ne' ?_⟩
   exact Finset.prod_eq_zero (Finset.mem_univ j) h.symm
 
 /-- **Unique maximizer.** On a compact interval `[a, b]` on which every factor `u j + v j * x` is
@@ -211,8 +212,8 @@ theorem existsUnique_isMaxOn_affineProd [Fintype ι] {a b : ℝ} {u v : ι → �
   obtain ⟨x, hx, hmax⟩ := isCompact_Icc.exists_isMaxOn (hne.mono (Set.sep_subset _ _))
     (continuous_affineProd u v).continuousOn
   refine ⟨x, ⟨hx, hmax⟩, fun y ⟨hy, hymax⟩ => ?_⟩
-  have hxP := mem_positivitySet_of_isMaxOn hnn hne hx hmax
-  have hyP := mem_positivitySet_of_isMaxOn hnn hne hy hymax
+  have hxP := mem_positivitySet_of_isMaxOn (hnn x hx) hne hx hmax
+  have hyP := mem_positivitySet_of_isMaxOn (hnn y hy) hne hy hymax
   have hlog : ∀ {w}, w ∈ Icc a b → IsMaxOn (affineProd u v) (Icc a b) w →
       IsMaxOn (fun z => log (affineProd u v z)) (positivitySet u v (Icc a b)) w :=
     fun _ hw => fun z hz => Real.log_le_log (affineProd_pos hz) (hw hz.1)

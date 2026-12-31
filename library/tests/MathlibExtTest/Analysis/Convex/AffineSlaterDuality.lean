@@ -100,7 +100,7 @@ example : mixedDualValue univ boundedObjective f a = ((2 : ℝ) : EReal) ∧
       change 2 ≤ -x 0 + x 1 - x 2
       linarith [le_abs_self (x 2)]
   have h := mixedDualValue_eq_and_attained_of_slater A b affine
-    (boundedObjective.convexOn convex_univ) f_convex f_affine slater_point
+    (boundedObjective.convexOn convex_univ) (fun i _ ↦ f_convex i) f_affine slater_point
   change mixedDualValue univ boundedObjective f a = _ ∧ _ at h
   have heq : mixedDualValue univ boundedObjective f a = ((2 : ℝ) : EReal) := h.1.trans hval
   obtain ⟨μ, ν, hμ, hν⟩ := h.2 (heq.symm ▸ EReal.bot_lt_coe 2)
@@ -118,6 +118,6 @@ example : mixedDualValue univ (⇑(-coord 3)) f a = ⊥ := by
       simpa [coord, point] using hpt
     exact (not_lt_of_ge hle) hr
   exact (mixedDualValue_eq_and_attained_of_slater A b affine
-    ((-coord 3).convexOn convex_univ) f_convex f_affine slater_point).1.trans hv
+    ((-coord 3).convexOn convex_univ) (fun i _ ↦ f_convex i) f_affine slater_point).1.trans hv
 
 end MathlibExtTest.Analysis.Convex.AffineSlaterDuality
