@@ -143,19 +143,10 @@ private lemma rotClosed (i : Fin 3) {v : V} (hv : v ∈ verts) : rot i v ∈ ver
 private lemma reflectClosed (b c : Bool) {v : V} (hv : v ∈ verts) : reflect b c v ∈ verts := by
   obtain ⟨⟨i, s, t⟩, rfl⟩ := hv
   have he (a b : Bool) : e (xor a b) = e a * e b := by cases a <;> cases b <;> norm_num
-  fin_cases i
-  · refine ⟨(0, xor b s, xor c t), ?_⟩
-    simp only [pt, reflect, he]
-    funext j
-    fin_cases j <;> simp
-  · refine ⟨(1, xor c s, t), ?_⟩
-    simp only [pt, reflect, he]
-    funext j
-    fin_cases j <;> simp
-  · refine ⟨(2, s, xor b t), ?_⟩
-    simp only [pt, reflect, he]
-    funext j
-    fin_cases j <;> simp
+  refine ⟨(i, xor (![b, c, false] i) s, xor (![c, false, b] i) t), ?_⟩
+  simp only [pt, reflect, he]
+  funext j
+  fin_cases i <;> fin_cases j <;> simp
 
 -- Coordinate signs followed by a cyclic permutation take the base pole to any vertex.
 private lemma sym (hx : x ∈ verts) :
@@ -183,12 +174,9 @@ private lemma belt (i : Fin 5) : u i ∈ verts ∧ p ⬝ᵥ u i = φ ∧ u i ⬝
     u (i + 2) + u (i - 2) = φ • (p - u i) := by
   have hm : φ * φ = φ + 1 := by rw [← sq, Real.goldenRatio_sq]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · fin_cases i
-    · exact ⟨(0, true, false), by simp [pt, u]⟩
-    · exact ⟨(1, false, false), by simp [pt, u]⟩
-    · exact ⟨(2, false, false), by simp [pt, u]⟩
-    · exact ⟨(2, true, false), by simp [pt, u]⟩
-    · exact ⟨(1, false, true), by simp [pt, u]⟩
+  · refine ⟨![(0, true, false), (1, false, false), (2, false, false),
+        (2, true, false), (1, false, true)] i, ?_⟩
+    fin_cases i <;> simp [pt, u]
   · fin_cases i <;> simp [p, u, dotProduct, Fin.sum_univ_three, hm]
   · fin_cases i <;> simp [u, q, dotProduct, Fin.sum_univ_three, hm, add_comm]
   · funext j
@@ -222,37 +210,23 @@ private lemma count (hx : x ∈ verts) (d : RingAt x) :
   have hq := (make hx).1
   have hg := Real.goldenRatio_pos
   have eq : q = φ + 2 := by rw [q, Real.goldenRatio_sq]; ring
-  have norm (i) : half d i ⬝ᵥ half d i = q := by
-    cases i
-    · exact hq
-    · exact d.norm _
-  have mem (i) : half d i ∈ verts := by
-    cases i
-    · exact hx
-    · exact d.member _
+  have norm (i) : half d i ⬝ᵥ half d i = q := by cases i <;> simp [half, hq, d.norm]
   have different (i j) (h : i ≠ j) : half d i ⬝ᵥ half d j = φ ∨ half d i ⬝ᵥ half d j = -φ := by
-    cases i <;> cases j
-    · exact (h rfl).elim
-    · exact Or.inl (d.first _)
-    · rw [dotProduct_comm]
-      exact Or.inl (d.first _)
-    · exact (d.law _ _ (fun a => h (congrArg some a))).2.2
+    cases i <;> cases j <;> simp only [ne_eq, Option.some.injEq, half, dotProduct_comm _ x,
+      d.first, eq_self, not_true_eq_false, true_or] at h ⊢
+    exact (d.law _ _ h).2.2
   have inj : Function.Injective (full d) := by
     rintro ⟨b, i⟩ ⟨c, j⟩ h
-    have he : full d (b, i) ⬝ᵥ full d (c, j) = q := by
-      rw [← h]
-      cases b <;> simp [full, neg_dotProduct, dotProduct_neg, norm]
+    have he := congrArg (half d i ⬝ᵥ ·) h
     by_cases hij : i = j
     · subst j
-      cases b <;> cases c <;>
-        simp [full, neg_dotProduct, dotProduct_neg, norm] at he ⊢ <;> linarith
+      cases b <;> cases c <;> simp [full, dotProduct_neg, norm] at he ⊢ <;> linarith
     · rcases different _ _ hij with u | u <;> cases b <;> cases c <;>
-        simp [full, neg_dotProduct, dotProduct_neg, u] at he <;> linarith
+        simp [full, dotProduct_neg, norm, u] at he <;> linarith
   have sub : range (full d) ⊆ verts := by
     rintro _ ⟨⟨b, i⟩, rfl⟩
-    cases b
-    · exact mem i
-    · exact negClosed (mem i)
+    have mem : half d i ∈ verts := by cases i <;> simp [half, hx, d.member]
+    cases b <;> [exact mem; exact negClosed mem]
   have card : (range (full d)).ncard = 12 := by rw [ncard_range_of_injective inj]; simp
   have size : verts.ncard ≤ 12 := by
     rw [verts, ← image_univ]
@@ -277,16 +251,11 @@ private lemma expose {S : Set V} (sub : S ⊆ verts) (pairs : S.Pairwise (fun v 
   let L : StrongDual ℝ V := LinearMap.toContinuousLinearMap (dotProductEquiv ℝ (Fin 3) (∑ v ∈ s, v))
   have score (v : V) : L v = ∑ w ∈ s, w ⬝ᵥ v := sum_dotProduct s (fun w => w) v
   have peak (v : V) (hv : v ∈ S) : L v = (∑ _w ∈ s, φ) + 2 := by
-    rw [score]
-    calc
-      _ = ∑ w ∈ s, (φ + if w = v then 2 else 0) := by
-        refine Finset.sum_congr rfl fun w hw => ?_
-        by_cases h : w = v
-        · subst w
-          rw [(make (sub hv)).1, q, Real.goldenRatio_sq, ite_eq_left rfl]
-          ring
-        · rw [pairs ((mem w).mp hw) hv h, ite_eq_right h, add_zero]
-      _ = _ := by rw [Finset.sum_add_distrib]; simp [mem, hv]
+    rw [score, ← sub_eq_iff_eq_add', ← Finset.sum_sub_distrib,
+      Finset.sum_eq_single_of_mem v ((mem v).mpr hv)]
+    · rw [(make (sub hv)).1, q, Real.goldenRatio_sq]
+      ring
+    · exact fun w hw h => sub_eq_zero.mpr (pairs ((mem w).mp hw) hv h)
   have below (v : V) (hv : v ∈ verts) (out : v ∉ S) : L v ≤ ∑ _w ∈ s, φ := by
     rw [score]
     refine Finset.sum_le_sum fun w hw => ?_
