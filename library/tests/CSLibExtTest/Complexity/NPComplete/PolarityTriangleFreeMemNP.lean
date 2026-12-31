@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.PolarityTriangleFreeMemNP
-meta import CSLibExt.Complexity.NPComplete.MinBisectionMemNP
 meta import CSLibExt.Complexity.NPComplete.PartitionIntoTrianglesMemNP
 meta import CSLibExt.Complexity.NPComplete.TriangleFreeKColorabilityMemNP
-meta import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 meta import MathlibExt.Computability.BinaryNatEncoding
 
 /-! # Tests for the sparse polar partition verifier -/
@@ -23,7 +21,7 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PolarityTriangleFree
 
 private def accepts (i : PolarityTriangleFreeInstance) (side : List ℕ) : Bool :=
-  verify (bitEncode i, bitEncode side)
+  verify (i, side)
 
 -- The path is complete bipartite, but not a cluster graph. Isolates need no labels.
 #guard accepts (0, []) []
@@ -42,11 +40,16 @@ private def accepts (i : PolarityTriangleFreeInstance) (side : List ℕ) : Bool 
 #guard !accepts (2, [(0, 1), (1, 0)]) []
 #guard !accepts (2, [(0, 2)]) []
 #guard !accepts (1, [(0, 0)]) []
-#guard !verify ([], [])
-#guard !verify (bitEncode ((0, []) : PolarityTriangleFreeInstance), [true])
+
+private def acceptsBits (x w : List Bool) : Bool :=
+  (bitDecode (delimit x ++ w)).elim false verify
+
+#guard !acceptsBits [] []
+#guard !acceptsBits (bitEncode ((0, []) : PolarityTriangleFreeInstance)) [true]
 
 -- The noncanonical label `[false]` marks vertex 2, the centre of the path.
-#guard verify (bitEncode ((3, [(0, 2), (2, 1)]) : PolarityTriangleFreeInstance), delimit [false])
+#guard acceptsBits (bitEncode ((3, [(0, 2), (2, 1)]) : PolarityTriangleFreeInstance))
+  (delimit [false])
 
 example : polarityTriangleFreeDec ∈ Cslib.Complexity.NP := polarityTriangleFree_mem_NP
 
