@@ -19,6 +19,8 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [Lower bound on the size of every finite generating set of a free product](free-product-generator-lower-bound.md)
 - [Grushko–Neumann rank formula](grushko-neumann-rank-formula.md)
 - [Kurosh subgroup theorem](kurosh-subgroup-theorem.md)
+- [A homomorphism from a free product that is injective on each factor has free kernel](free-kernel-of-a-homomorphism-injective-on-factors.md)
+- [A free normal subgroup of finite index in a free product of finitely many finite groups](free-normal-subgroup-of-finite-index.md)
 - [Amalgamated free product (pushout of groups)](amalgamated-free-product.md)
 - [A reduced word in the base of an amalgam is empty](reduced-words-in-the-base-of-an-amalgam.md)
 - [An amalgam criterion for adjoining an involution](adjoining-an-involution-to-a-subgroup.md)

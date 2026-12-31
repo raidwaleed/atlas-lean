@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-products/free-kernel-of-a-homomorphism-injective-on-factors.md"}], "id": "af_c1c1a35e2fe15608267cb45a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Monoid.CoprodI.isFreeGroup_ker_lift"}}]}
