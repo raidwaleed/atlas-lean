@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Biophysics.SaturableElimination
 public import Domains.Biology.Dynamics.MichaelisMenten
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.ODE.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -37,6 +38,7 @@ rate law and is `mmRate μm Ks`. For `μ_m, K_s > 0` and `D < μ_m`, the steady 
 
 * `vectorField`: the right-hand side of the balances, for any growth rate `μ : ℝ → ℝ`;
   `vectorField_washout`: the washout state `(0, S_f)` is a zero of it.
+* `unitYieldField`: the single-species chemostat with unit yield, `vectorField` at yield `1`.
 * `substrateEquivalent`: the substrate equivalent `Z = S + X / y`.
 * `hasDerivWithinAt_substrateEquivalent`, `substrateEquivalent_relaxation`: along every
   solution on an interval `I ∋ 0`, `Z' = D (S_f - Z)`, so `Z(t) = S_f + (Z(0) - S_f) e^{-D t}`
@@ -300,5 +302,31 @@ theorem equilibria_and_washout_threshold {μm Ks Sf y : ℝ} (hμm : 0 < μm) (h
     fin_cases i
     · simpa using hX
     · simpa using hS
+
+/-- **Single-species chemostat with unit yield.** Let $D > 0$ be the removal rate and
+$S_{\mathrm{in}} > 0$ the input substrate concentration, and let the specific growth rate $\mu$ be
+$C^1$ on $[0, \infty)$, with $\mu(0) = 0$ and $\mu$ strictly increasing on $[0, \infty)$. The
+single-species chemostat with unit yield is the system
+
+$$\dot s = D(S_{\mathrm{in}} - s) - \mu(s)\,x, \qquad \dot x = (\mu(s) - D)\,x$$
+
+for the substrate concentration $s \ge 0$ and the species density $x \ge 0$: the chemostat vector
+field `vectorField` at yield $1$ and feed concentration $S_{\mathrm{in}}$. As there, a state lists
+the species density first, `x 0`, and the substrate concentration second, `x 1`.
+
+The growth rate is a function on all of $\mathbb R$, of which only the values on $[0, \infty)$
+enter the hypotheses. The hypotheses on $D$, $S_{\mathrm{in}}$ and $\mu$, stated on the page, are
+kept as hypotheses that the definition does not use.
+
+Source: as defined on the repository page *Single-species chemostat with unit yield*
+(`single-species-chemostat-with-unit-yield.md` in `chemostat` under
+`graph/roadmap/Biology/population-dynamics`), which credits
+[A. Rapaport and M. Veruete, *A new proof of the competitive exclusion principle in the chemostat*
+(Section 2, system (1) with $N = 1$, Assumption 1 and Definition 1)][rapaport2019new]
+(not read; unverified). -/
+noncomputable def unitYieldField (μ : ℝ → ℝ) (D Sin : ℝ) (_hD : 0 < D) (_hSin : 0 < Sin)
+    (_hμ : ContDiffOn ℝ 1 μ (Ici 0)) (_hμ0 : μ 0 = 0) (_hμmono : StrictMonoOn μ (Ici 0)) :
+    (Fin 2 → ℝ) → Fin 2 → ℝ :=
+  vectorField μ D Sin 1
 
 end Domains.Biology.Dynamics.Chemostat
