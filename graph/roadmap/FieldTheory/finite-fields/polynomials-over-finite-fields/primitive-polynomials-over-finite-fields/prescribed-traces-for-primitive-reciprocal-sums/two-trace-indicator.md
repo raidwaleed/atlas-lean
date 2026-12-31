@@ -17,10 +17,8 @@ Then $L(\xi)=1$ if $T(\xi)=a$ and $T(\xi^{-1})=b$; it is zero if either equality
 - [Fourier inversion on a finite abelian group](../../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
 - [Discrete Fourier transform on a finite abelian group](../../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-fun.md)
 - [Trace of an element of a commutative algebra](../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md), for the base-field linearity of the trace.
-
-## Expansion
-
-Use linearity of the relative trace to separate the sums in $u$ and $v$. Each sum tests one equality by additive-character orthogonality. The field-indexed realization of the additive characters by multiples of the canonical character supplies the normalization.
+- [Nondegeneracy of the absolute trace on a finite field](../../../berlekamp-algebra-and-factorization/finite-field-trace-nondegenerate.md), for the primitivity of $\lambda$.
+- [Sum of a multiplicative shift of a primitive additive character](../../../../../NumberTheory/exponential-sums/primitivity-of-an-additive-character/sum-mul-shift.md), for the sums over $u$ and $v$.
 
 ## Sources
 

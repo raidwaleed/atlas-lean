@@ -16,10 +16,6 @@ When there are no missing primes the sum is empty. The sieve adds prime conditio
 - [Power freeness in the multiplicative group of a finite field](power-freeness.md)
 - [The exact character count for a primitive reciprocal sum](counting-witnesses.md)
 
-## Expansion
-
-Within the witnesses for $k$-freeness, impose each missing prime condition on the reciprocal sum. A witness satisfying every condition is fully primitive, and a witness missing at least one contributes at most zero after subtracting $s-1$ copies of the base count.
-
 ## Sources
 
 - A. R. Booker, S. D. Cohen, N. Leong and T. Trudgian, [*Primitive elements with prescribed traces*](https://arxiv.org/pdf/2112.10268v2), arXiv:2112.10268v2 (27 March 2022), §3.1, Lemma 3.2, equation (4), p. 5 (first inequality). Published in *Finite Fields and Their Applications* 84 (2022), 102094.

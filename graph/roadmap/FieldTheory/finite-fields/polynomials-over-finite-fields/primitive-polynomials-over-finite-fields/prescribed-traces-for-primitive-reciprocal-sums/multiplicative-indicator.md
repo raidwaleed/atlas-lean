@@ -13,6 +13,7 @@ The inner sum ranges over multiplicative characters of $K^\times$ of **exact** o
 - [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 - [Characters of simple representations of a finite abelian group are homomorphisms](../../../../../RepresentationTheory/finite-group-representations/representations-of-finite-abelian-groups/abelian-simple-char-is-hom.md), for one-dimensional characters as multiplicative homomorphisms.
+- [The multiplicative character structure on a monoid](../../../../../NumberTheory/exponential-sums/multiplicative-characters-extended-by-zero/the-multiplicative-character-structure-on-a-mono.md), for characters that take the value $0$ at $0$.
 
 ## Proof depends on
 
@@ -20,10 +21,6 @@ The inner sum ranges over multiplicative characters of $K^\times$ of **exact** o
 - [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 - [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Sum primitive Roots eq moebius](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/gcd-sums-and-unitary-divisors/ramanujan-sums/identities-for-ramanujan-sums/sum-primitive-roots-eq-moebius.md), for the Möbius weight from primitive complex roots of unity.
-
-## Expansion
-
-The remaining step is the character indicator on the cyclic group: group the characters by exact order and apply Möbius inversion over divisors of $e$. Keep the factor $\varphi(e)/e$ outside the divisor sum.
 
 ## Sources
 
