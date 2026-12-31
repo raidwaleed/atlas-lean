@@ -17,7 +17,7 @@ Each $b_i$ vanishes at every element of $R$. The first polynomial $b_1$ is monic
 - [The product of $d$ consecutive nonnegative integers is divisible by $d!$](rising-product-divisibility.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
-- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Coefficient annihilation from consecutive zeros modulo an integer](factorial-annihilation.md)
 - [When a factorial is coprime to a modulus](factorial-coprimality.md)
 - [A residue is a unit exactly when its representative is coprime to the modulus](unit-residue-criterion.md)
 

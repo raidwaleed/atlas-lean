@@ -6,7 +6,6 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
-- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
 - [Rising factorial values are divisible by the length factorial](rising-factorial-divisibility.md) — The binomial coefficient gives the integer quotient before reduction modulo the modulus.
 - [Alternating evaluations extract a factorial-scaled coefficient](alternating-evaluations-coefficient.md) — A signed binomial sum of values isolates the coefficient at the degree bound after multiplication by its factorial.
 
@@ -15,6 +14,13 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [The product of $d$ consecutive nonnegative integers is divisible by $d!$](rising-product-divisibility.md)
 - [When a factorial is coprime to a modulus](factorial-coprimality.md)
 - [A residue is a unit exactly when its representative is coprime to the modulus](unit-residue-criterion.md)
+
+## Testing consecutive residues
+
+- [The nodal polynomial of an indexed family](nodal-polynomial.md)
+- [Evaluating a nodal polynomial](nodal-evaluation.md)
+- [A factorial-scaled inverse for the Vandermonde matrix at consecutive integers](factorial-vandermonde-identity.md)
+- [Coefficient annihilation from consecutive zeros modulo an integer](factorial-annihilation.md)
 
 ## Describing every null polynomial
 
