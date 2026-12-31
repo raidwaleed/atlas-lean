@@ -1,7 +1,7 @@
 # Modulus of normalized eigenfunctions of an ergodic map
 
-Let $T:X\to X$ be an ergodic measure-preserving map on a probability space $(X,\mu)$.
-Let $f$ be a unit vector in $L^2(\mu;\mathbb C)$, so $\int_X |f|^2\,d\mu=1$.
+Let $T:X\to X$ be an [ergodic](../../ergodic-transformations/invariant-sets-modulo-null-sets.md) measure-preserving map on a [probability space](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $(X,\mu)$.
+Let $f$ be a unit vector in [$L^2(\mu;\mathbb C)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), so $\int_X |f|^2\,d\mu=1$.
 Suppose $\lambda\in\mathbb C$ satisfies
 
 $$
@@ -18,17 +18,15 @@ The assertions about $f$ use any measurable representative. The map $T$ need not
 invertible. Normalization excludes the zero vector, which would satisfy the equation
 for every $\lambda$.
 
-## Depends on
+See [Measurability of an invariant function for the invariant σ-algebra](../../ergodic-structure/measurable-invariants-of-comp-eq.md) and [Invariant functions and ergodicity](../../ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md) for invariant functions.
 
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Ergodicity via invariant sets modulo null sets](../../ergodic-transformations/invariant-sets-modulo-null-sets.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): take $p=2$ and complex values.
+## Proof sketch
 
-## Proof depends on
+The pullback by $T$ is an isometry of $L^2(\mu;\mathbb C)$, so
+$1=\|f\circ T\|_2=|\lambda|\,\|f\|_2=|\lambda|$. The function $|f|/(1+|f|)$ agrees almost everywhere with an exactly $T$-invariant measurable
+function, which is constant almost everywhere because $T$ is ergodic.
 
-- [Pullback by a measure-preserving map is an isometry on $L^p$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/pullback-by-a-measure-preserving-map-is-an-isometry.md)
-- [Measurability of an invariant function for the invariant σ-algebra](../../ergodic-structure/measurable-invariants-of-comp-eq.md)
-- [Invariant functions and ergodicity](../../ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md): apply this to an exactly invariant version of $|f|/(1+|f|)$.
+The proof uses [Pullback by a measure-preserving map is an isometry on $L^p$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/pullback-by-a-measure-preserving-map-is-an-isometry.md).
 
 ## Sources
 

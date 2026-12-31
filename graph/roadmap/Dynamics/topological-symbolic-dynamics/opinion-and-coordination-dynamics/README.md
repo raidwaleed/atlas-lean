@@ -14,7 +14,7 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 - [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md): let $x_i(t) \in \mathbb R^d$ be the opinion of agent $i$ among $n$ agents at integer time $t \ge 0$, with $n,d \ge 1$. From any initial profile, all agents simultaneously replace their opinions by the uniform averages over their respective neighborhoods.
 - [Confidence neighborhoods](confidence-neighbors.md): for a fixed radius $\varepsilon > 0$, the set $N_i(t)$ consists of all agents $j$ with $\|x_j(t)-x_i(t)\|_2 \le \varepsilon$, including $i$ itself. The simple undirected interaction graph $G(t)$ joins distinct agents $i$ and $j$ exactly when $j \in N_i(t)$.
 - [Confidence weights](confidence-weights.md): row $i$ of the row-stochastic matrix $A(x(t))$ assigns weight $1/|N_i(t)|$ to each agent in $N_i(t)$ and zero elsewhere. The update $x(t+1)=A(x(t))\,x(t)$ is one [DeGroot step](de-groot/degroot-opinion.md) in each coordinate.
-- [Order preservation and convex-hull contraction in Hegselmann–Krause dynamics](hegselmann-krause-order-preservation-and-convex-hull.md)
+- [Order preservation and nested convex hulls in one-dimensional Hegselmann–Krause dynamics](hegselmann-krause-order-preservation-and-convex-hull.md)
 - [Quadratic energy dissipation in Hegselmann–Krause dynamics](hegselmann-krause-energy-lyapunov-monotonicity.md)
 - [Finite-time convergence and clustering in Hegselmann–Krause dynamics](hegselmann-krause-finite-time-convergence-and-clustering.md)
 

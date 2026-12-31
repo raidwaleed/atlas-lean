@@ -10,13 +10,11 @@ $$
 
 is independent of the choice of representative and denominator. It satisfies $\varphi_r(Tx)=e(r)\varphi_r(x)$ for every $x\in X$, where $e(r)$ uses any representative of $r$.
 
-## Depends on
+See [Adding one on digit prefixes](adding-one-on-digit-prefixes.md) for the map $T$.
 
-- [Adding one on digit prefixes](adding-one-on-digit-prefixes.md)
+## Proof sketch
 
-## Expansion
-
-Compare two representatives at a common power of the base. Check the carry convention against E.12.
+Compare two representatives at a common power of the base.
 
 ## Sources
 
