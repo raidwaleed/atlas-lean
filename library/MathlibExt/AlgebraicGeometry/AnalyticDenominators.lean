@@ -61,106 +61,24 @@ variable [RegularFunctions X d]
 
 /-! ### Values of sections of the pullback of the structure sheaf -/
 
-private def unitSec {V : X.left.Opens} (r : Γ(X.left, V)) :
-    (allFunctions X d).sheaf.val.obj (op (analyticOpen X V)) :=
-  ofFam (fun _ ↦ ev r) (allFunctions_pred_iff.2 fun _ _ hp ↦
-    ev_of_notMem _ fun h ↦ hp (mem_analyticOpen.2 h))
+variable (X d) in
+/-- The canonical map from the analytic pullback of the structure sheaf of `X` to the sheaf of
+holomorphic functions, where the complex points of `X` carry a complex manifold structure of
+dimension `d` for which regular functions are holomorphic. -/
+private def unitValueMap :
+    (pullback X d).obj (unitModule X.left) ⟶ SheafOfModules.unit (holomorphicRingSheaf X d) :=
+  SheafOfModules.pullbackObjUnitToUnit (ringMap X d)
 
-omit [RegularFunctions X d] in
-private theorem fam_unitSec {V : X.left.Opens} (r : Γ(X.left, V)) (i : Unit) (q : space X) :
-    fam (unitSec (d := d) r) i q = ev r q := by
-  rw [unitSec, fam_ofFam]
-
-omit [RegularFunctions X d] in
-private theorem unitSec_zero {V : X.left.Opens} : unitSec (d := d) (0 : Γ(X.left, V)) = 0 :=
-  fam_injective (funext fun i ↦ funext fun q ↦ by
-    rw [fam_unitSec, ev_zero, fam_zero]
-    rfl)
-
-omit [RegularFunctions X d] in
-private theorem unitSec_add {V : X.left.Opens} (r r' : Γ(X.left, V)) :
-    unitSec (d := d) (r + r') = unitSec r + unitSec r' :=
-  fam_injective (funext fun i ↦ funext fun q ↦ by
-    rw [fam_unitSec, ev_add, fam_add]
-    change _ = fam (unitSec (d := d) r) i q + fam (unitSec (d := d) r') i q
-    rw [fam_unitSec, fam_unitSec])
-
-omit [RegularFunctions X d] in
-private theorem unitSec_map {V V' : X.left.Opens} (h : V' ≤ V) (r : Γ(X.left, V)) :
-    unitSec (d := d) (X.left.presheaf.map (homOfLE h).op r) =
-      res _ (show analyticOpen X V' ≤ analyticOpen X V from fun _ hq ↦ h hq) (unitSec r) :=
-  fam_injective (funext fun i ↦ funext fun q ↦ by
-    rw [fam_unitSec, fam_res]
-    by_cases hq : q ∈ analyticOpen X V'
-    · rw [cut_of_mem _ _ hq, fam_unitSec, ev_map _ _ (mem_analyticOpen.1 hq)]
-    · rw [cut_of_notMem _ _ hq]
-      exact ev_of_notMem _ fun h ↦ hq (mem_analyticOpen.2 h))
-
-private theorem unitSec_smul {V : X.left.Opens} (r r' : Γ(X.left, V)) :
-    unitSec (d := d) (r * r') = regular X d r • unitSec r' :=
-  fam_injective (funext fun i ↦ funext fun q ↦ by
-    rw [fam_smul, fam_unitSec, ev_mul, ev_eq_total (d := d) r]
-    change _ = _ * fam (unitSec (d := d) r') i q
-    rw [fam_unitSec])
-
-private def toUnitValues :
-    unitModule X.left ⟶ (pushforward X d).obj (allFunctions X d).sheaf where
-  val := PresheafOfModules.homMk
-    { app V := AddCommGrpCat.ofHom
-        { toFun (r : Γ(X.left, V.unop)) := (unitSec (d := d) r :
-            (allFunctions X d).sheaf.val.obj (op (analyticOpen X V.unop)))
-          map_zero' := unitSec_zero
-          map_add' (r r' : Γ(X.left, V.unop)) := unitSec_add r r' }
-      naturality V V' i := by
-        ext (r : Γ(X.left, V.unop))
-        exact unitSec_map i.unop.le r }
-    fun V r (r' : Γ(X.left, V.unop)) ↦ by
-      refine (unitSec_smul (V := V.unop) r r').trans ?_
-      rw [regular_def]
-      rfl
-
-/-- The values of a section of the analytic pullback of the structure sheaf. -/
-private def unitValueMap : (pullback X d).obj (unitModule X.left) ⟶ (allFunctions X d).sheaf :=
-  ((pullbackPushforwardAdjunction X d).homEquiv _ _).symm toUnitValues
-
-/-- The values of a section of the analytic pullback of the structure sheaf. -/
-private def uval {N : Opens (space X)}
-    (s : ((pullback X d).obj (unitModule X.left)).val.obj (op N)) (q : space X) : ℂ :=
-  fam (unitValueMap.val.app (op N) s) () q
-
-private theorem uval_add {N : Opens (space X)}
-    (s t : ((pullback X d).obj (unitModule X.left)).val.obj (op N)) (q : space X) :
-    uval (s + t) q = uval s q + uval t q := by
-  rw [uval, map_add, fam_add]
-  rfl
-
-private theorem uval_zero {N : Opens (space X)} (q : space X) :
-    uval (0 : ((pullback X d).obj (unitModule X.left)).val.obj (op N)) q = 0 := by
-  rw [uval, map_zero, fam_zero]
-  rfl
-
-private theorem uval_smul {N : Opens (space X)} (c : (holomorphicRingSheaf X d).obj.obj (op N))
-    (s : ((pullback X d).obj (unitModule X.left)).val.obj (op N)) (q : space X) :
-    uval (c • s) q = total c q * uval s q := by
-  have h₁ : (unitValueMap (d := d)).val.app (op N) (c • s) =
-      c • (unitValueMap (d := d)).val.app (op N) s :=
-    ((unitValueMap (d := d)).val.app (op N)).hom.map_smul c s
-  rw [uval, h₁, fam_smul]
-  rfl
-
-private theorem uval_res_can {V : X.left.Opens} {N : Opens (space X)} (h : N ≤ analyticOpen X V)
-    (r : Γ(X.left, V)) {q : space X} (hq : q ∈ N) :
-    uval (res _ h (can (d := d) (F := unitModule X.left) (V := V) r)) q = ev r q := by
-  have h₁ : (unitValueMap (d := d)).val.app (op (analyticOpen X V))
-      (can (d := d) (F := unitModule X.left) (V := V) r) = unitSec r :=
-    homEquiv_symm_app_can _ _
-  rw [uval, app_res, fam_res, cut_of_mem _ _ hq, h₁, fam_unitSec]
-
-private theorem uval_res {N N' : Opens (space X)} (h : N' ≤ N)
-    (s : ((pullback X d).obj (unitModule X.left)).val.obj (op N)) {q : space X} (hq : q ∈ N') :
-    uval (res _ h s) q = uval s q := by
-  rw [uval, app_res, fam_res, cut_of_mem _ _ hq]
-  rfl
+/-- Assume that the complex points of `X` carry a complex manifold structure of dimension `d` for
+which regular functions are holomorphic. On an open set `N` contained in the analytic open set of
+`V`, the canonical map `unitValueMap` sends the pullback of a regular function `r` on `V` to `r` as
+a holomorphic function on `N`. -/
+private theorem unitValueMap_res_can {V : X.left.Opens} {N : Opens (space X)}
+    (h : N ≤ analyticOpen X V) (r : Γ(X.left, V)) : (unitValueMap X d).val.app (op N)
+      (res _ h (can (d := d) (F := unitModule X.left) (V := V) r)) = regularOn d h r := by
+  rw [app_res, regularOn_apply, regular_def]
+  exact congrArg ((holomorphicRingSheaf X d).obj.map (homOfLE h).op) (homEquiv_symm_app_can
+    (SheafOfModules.unitToPushforwardObjUnit (ringMap X d)) r)
 
 /-! ### Denominators -/
 
@@ -172,11 +90,6 @@ private def oneSec (N : Opens (space X)) :
     ((pullback X d).obj (unitModule X.left)).val.obj (op N) :=
   res _ (show N ≤ analyticOpen X ⊤ from fun _ _ ↦ trivial)
     (can (d := d) (F := unitModule X.left) (V := ⊤) (1 : Γ(X.left, ⊤)))
-
-private theorem uval_oneSec {N : Opens (space X)} {q : space X} (hq : q ∈ N) :
-    uval (oneSec X d N) q = 1 := by
-  rw [oneSec, uval_res_can _ _ hq]
-  exact ev_one (ComplexPoints.mem_top _)
 
 private theorem map_unitTo_oneSec (b : Γ(X.left, f.opensRange)) (N : Opens (space X)) :
     ((pullback X d).map (unitTo f b)).val.app (op N) (oneSec X d N) = gsec d b N := by
@@ -220,23 +133,13 @@ theorem denominator_induction [IsSeparated X.hom] [PreservesFiniteLimits (pullba
     rw [map_add, hcomp, hcomp, biprod.inl_fst, biprod.inr_fst, CategoryTheory.Functor.map_id,
       Functor.map_zero]
     exact add_zero _
-  have hsnd : ((pullback X d).map (biprod.snd : F₂ ⟶ O)).val.app (op N) y =
-      a' • oneSec X d N := by
-    rw [map_add, hcomp, hcomp, biprod.inl_snd, biprod.inr_snd, CategoryTheory.Functor.map_id,
-      Functor.map_zero]
-    exact zero_add _
   have hy : ((pullback X d).map φ).val.app (op N) y = 0 := by
     have h₁ : ((pullback X d).map φ).val.app (op N) y =
         a • gsec d b N - a' • gsec d 1 N := by
-      have h₂ : (pullback X d).map φ = (pullback X d).map biprod.fst ≫ (pullback X d).map
-          (unitTo f b) - (pullback X d).map biprod.snd ≫ (pullback X d).map (unitTo f 1) := by
-        rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_sub]
-      rw [h₂]
-      change ((pullback X d).map (unitTo f b)).val.app (op N)
-          (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N) y) -
-        ((pullback X d).map (unitTo f 1)).val.app (op N)
-          (((pullback X d).map (biprod.snd : F₂ ⟶ O)).val.app (op N) y) = _
-      rw [hfst, hsnd, map_smul, map_smul, map_unitTo_oneSec, map_unitTo_oneSec]
+      rw [map_add, hcomp, hcomp, show biprod.inl ≫ φ = unitTo f b by simp [φ, F₂, O],
+        show biprod.inr ≫ φ = -unitTo f 1 by simp [φ, F₂, O], Functor.map_neg, sub_eq_add_neg,
+        ← map_unitTo_oneSec, ← map_unitTo_oneSec, ← map_smul, ← map_smul]
+      rfl
     rw [h₁]
     refine eq_zero_of_valueMap (E := allFunctions X d) hf (fun _ ↦ pred_top_allFunctions _) _
       fun q hq ↦ ?_
@@ -249,33 +152,39 @@ theorem denominator_induction [IsSeparated X.hom] [PreservesFiniteLimits (pullba
     · rw [ev_of_notMem _ hqW, ev_of_notMem _ hqW, mul_zero, mul_zero, sub_self]
   obtain ⟨N', hpN', hN', V, hV, hy'⟩ := exists_mem_span_ker φ y hy hp
   refine ⟨N', V, hpN', hN', hV, fun Q hQ hQ₀ hQa hQm hQc ↦ ?_⟩
-  -- The first component of a section, as a function.
-  have key : Q fun q ↦ uval (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N')
-      (res _ hN' y)) q := by
-    refine Submodule.span_induction (p := fun t _ ↦ Q fun q ↦
-      uval (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N') t) q) ?_ ?_ ?_ ?_ hy'
+  -- The first component of a section, as a holomorphic function.
+  let ψ := (pullback X d).map (biprod.fst : F₂ ⟶ O) ≫ unitValueMap X d
+  have key : Q (total (ψ.val.app (op N') (res _ hN' y))) := by
+    refine Submodule.span_induction (p := fun t _ ↦ Q (total (ψ.val.app (op N') t)))
+      ?_ ?_ ?_ ?_ hy'
     · rintro _ ⟨⟨x, hx⟩, rfl⟩
       let r : Γ(X.left, V) := (biprod.fst : F₂ ⟶ O).val.app (op V) x
       let s' : Γ(X.left, V) := (biprod.snd : F₂ ⟶ O).val.app (op V) x
       refine hQc (ev r) _ (fun q hq ↦ ?_) (hQ r s' ?_)
-      · change uval (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N')
-          (res _ hV (can x))) q = _
+      · change total ((unitValueMap X d).val.app (op N')
+          (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N') (res _ hV (can x)))) q = _
         rw [app_res, ← can_map]
-        exact uval_res_can hV r hq
+        exact (congrArg (total · q) (unitValueMap_res_can hV r)).trans (total_regularOn hV r hq)
       · have h₁ : (unitTo f b).val.app (op V) r - (unitTo f 1).val.app (op V) s' = 0 := hx
         exact (unitTo_app b r).symm.trans ((sub_eq_zero.1 h₁).trans (unitTo_app 1 s'))
-    · refine hQc 0 _ (fun q _ ↦ ?_) hQ₀
+    · refine hQc 0 _ (fun q hq ↦ ?_) hQ₀
       rw [map_zero]
-      exact uval_zero q
+      exact (total_of_mem _ hq).trans (map_zero _)
     · intro t t' _ _ ht ht'
       refine hQc _ _ (fun q _ ↦ ?_) (hQa _ _ ht ht')
       rw [map_add]
-      exact uval_add _ _ q
+      exact total_add _ _ q
     · intro e t _ ht
       refine hQc _ _ (fun q _ ↦ ?_) (hQm (total e) _ (holOn_total e) ht)
       rw [map_smul]
-      exact uval_smul _ _ q
+      exact total_mul _ _ q
   refine hQc _ _ (fun q hq ↦ ?_) key
-  rw [app_res, hfst, uval_res _ _ hq, uval_smul, uval_oneSec (hN' hq), mul_one, ha q (hN' hq)]
+  have h₁ : ψ.val.app (op N) y = a := by
+    change (unitValueMap X d).val.app (op N)
+      (((pullback X d).map (biprod.fst : F₂ ⟶ O)).val.app (op N) y) = a
+    rw [hfst, map_smul, oneSec, unitValueMap_res_can, map_one]
+    exact mul_one a
+  rw [app_res, h₁]
+  exact (ha q (hN' hq)).symm.trans (total_map hN' a hq).symm
 
 end MathlibExt.AlgebraicGeometry.AnalyticExtension
