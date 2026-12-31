@@ -82,12 +82,9 @@ theorem satisfies_resolvent {assignment : Nat → Bool} {x : Nat} {C D : CNFClau
   obtain ⟨l, hl, hlsat⟩ := hC
   obtain ⟨m, hm, hmsat⟩ := hD
   by_cases hlx : l = (x, true)
-  · by_cases hmx : m = (x, false)
-    · subst hlx hmx
-      simp only [CNFLiteral.satisfies_def] at hlsat hmsat
-      rw [hlsat] at hmsat
-      exact absurd hmsat (by decide)
-    · exact ⟨m, mem_resolvent.mpr (Or.inr ⟨hm, hmx⟩), hmsat⟩
+  · refine ⟨m, mem_resolvent.mpr (Or.inr ⟨hm, ?_⟩), hmsat⟩
+    rintro rfl
+    simp_all [CNFLiteral.satisfies_def]
   · exact ⟨l, mem_resolvent.mpr (Or.inl ⟨hl, hlx⟩), hlsat⟩
 
 end CNFClause
@@ -136,26 +133,7 @@ theorem mem_restrict_iff {literal : Nat × Bool} {φ : CNF} {C : CNFClause} :
   | nil => simp
   | cons clause φ ih =>
     rw [restrict_cons]
-    split
-    next hmem =>
-      rw [ih]
-      constructor
-      · rintro ⟨C₀, hC₀, hnot, rfl⟩
-        exact ⟨C₀, List.mem_cons_of_mem _ hC₀, hnot, rfl⟩
-      · rintro ⟨C₀, hC₀, hnot, rfl⟩
-        rcases List.mem_cons.mp hC₀ with rfl | hC₀
-        · exact absurd hmem hnot
-        · exact ⟨C₀, hC₀, hnot, rfl⟩
-    next hmem =>
-      rw [List.mem_cons, ih]
-      constructor
-      · rintro (rfl | ⟨C₀, hC₀, hnot, rfl⟩)
-        · exact ⟨clause, List.mem_cons_self .., hmem, rfl⟩
-        · exact ⟨C₀, List.mem_cons_of_mem _ hC₀, hnot, rfl⟩
-      · rintro ⟨C₀, hC₀, hnot, rfl⟩
-        rcases List.mem_cons.mp hC₀ with rfl | hC₀
-        · exact Or.inl rfl
-        · exact Or.inr ⟨C₀, hC₀, hnot, rfl⟩
+    split_ifs with hmem <;> simp [ih, hmem]
 
 /-- **Lifting lemma.** Let $\varphi$ be a CNF formula, $x$ a variable and $b$ a Boolean value. If a
 clause $D$ is derivable by resolution from the restriction of $\varphi$ by the literal $(x, b)$,
@@ -167,30 +145,25 @@ theorem ResolutionDerivable.lift_restrict {φ : CNF} {x : Nat} {b : Bool} {D : C
   induction h with
   | @ax D hD =>
     obtain ⟨C₀, hC₀, hnot, rfl⟩ := mem_restrict_iff.mp hD
-    refine ⟨C₀, .ax hC₀, fun l hl ↦ ?_⟩
-    by_cases hlx : l.1 = x
-    · right
-      obtain ⟨y, c⟩ := l
-      simp only at hlx
-      subst hlx
-      have hc : c ≠ b := fun hcb ↦ hnot (hcb ▸ hl)
-      cases b <;> cases c <;> simp_all
+    refine ⟨C₀, .ax hC₀, fun ⟨y, c⟩ hl ↦ ?_⟩
+    by_cases hlx : y = x
+    · subst hlx
+      exact .inr (congrArg _ (Bool.eq_not.mpr fun hcb ↦ hnot (hcb ▸ hl)))
     · exact Or.inl (CNFClause.mem_restrict.mpr ⟨hl, hlx⟩)
   | @resolve D₁ D₂ y _ _ h₁ h₂ ih₁ ih₂ =>
     obtain ⟨E₁, hE₁, hsub₁⟩ := ih₁
     obtain ⟨E₂, hE₂, hsub₂⟩ := ih₂
+    -- every literal of `E₁` or `E₂` except the one resolved on is in the resolvent or is `(x, !b)`
+    have hl₁ : ∀ l ∈ E₁, l ≠ (y, true) → l ∈ CNFClause.resolvent y D₁ D₂ ∨ l = (x, !b) :=
+      fun l hl hne ↦ (hsub₁ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (.inl ⟨hD, hne⟩)
+    have hl₂ : ∀ l ∈ E₂, l ≠ (y, false) → l ∈ CNFClause.resolvent y D₁ D₂ ∨ l = (x, !b) :=
+      fun l hl hne ↦ (hsub₂ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (.inr ⟨hD, hne⟩)
     by_cases hy₁ : (y, true) ∈ E₁
     · by_cases hy₂ : (y, false) ∈ E₂
-      · refine ⟨CNFClause.resolvent y E₁ E₂, .resolve y hE₁ hE₂ hy₁ hy₂, fun l hl ↦ ?_⟩
-        rcases CNFClause.mem_resolvent.mp hl with ⟨hl, hne⟩ | ⟨hl, hne⟩
-        · exact (hsub₁ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (Or.inl ⟨hD, hne⟩)
-        · exact (hsub₂ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (Or.inr ⟨hD, hne⟩)
-      · refine ⟨E₂, hE₂, fun l hl ↦ ?_⟩
-        have hne : l ≠ (y, false) := fun h ↦ hy₂ (h ▸ hl)
-        exact (hsub₂ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (Or.inr ⟨hD, hne⟩)
-    · refine ⟨E₁, hE₁, fun l hl ↦ ?_⟩
-      have hne : l ≠ (y, true) := fun h ↦ hy₁ (h ▸ hl)
-      exact (hsub₁ l hl).imp_left fun hD ↦ CNFClause.mem_resolvent.mpr (Or.inl ⟨hD, hne⟩)
+      · exact ⟨_, .resolve y hE₁ hE₂ hy₁ hy₂, fun l hl ↦ (CNFClause.mem_resolvent.mp hl).elim
+          (fun h ↦ hl₁ l h.1 h.2) fun h ↦ hl₂ l h.1 h.2⟩
+      · exact ⟨E₂, hE₂, fun l hl ↦ hl₂ l hl fun h ↦ hy₂ (h ▸ hl)⟩
+    · exact ⟨E₁, hE₁, fun l hl ↦ hl₁ l hl fun h ↦ hy₁ (h ▸ hl)⟩
 
 /-- **Unsatisfiable formulas without variables contain the empty clause.** If a CNF formula
 $\varphi$ has no variables and is not satisfiable, then the empty clause is one of the clauses
@@ -198,13 +171,10 @@ of $\varphi$. -/
 theorem nil_mem_of_vars_eq_empty {φ : CNF} (hvars : φ.vars = ∅) (hφ : ¬ CNFSat φ) :
     [] ∈ φ := by
   by_contra hnil
-  apply hφ
-  refine ⟨fun _ ↦ false, fun C hC ↦ ?_⟩
-  match C, hC with
-  | [], hC => exact absurd hC hnil
-  | (y, c) :: _, hC =>
-    have : y ∈ φ.vars := mem_vars.mpr ⟨_, hC, c, List.mem_cons_self ..⟩
-    simp [hvars] at this
+  refine hφ ⟨fun _ ↦ false, fun C hC ↦ ?_⟩
+  rcases C with _ | ⟨⟨y, c⟩, C⟩
+  · exact absurd hC hnil
+  · simpa [hvars] using mem_vars.mpr ⟨_, hC, c, List.mem_cons_self ..⟩
 
 /-- **Refutation completeness** of resolution: every unsatisfiable CNF formula has a
 resolution derivation of the empty clause. -/
@@ -221,19 +191,14 @@ theorem resolutionDerivable_nil_of_not_cnfSat {φ : CNF} (hφ : ¬ CNFSat φ) :
     obtain ⟨E₂, hE₂, hsub₂⟩ :=
       (ih _ (card_vars_restrict_lt (literal := (x, false)) hx) hφ.2 rfl).lift_restrict
     simp only [List.not_mem_nil, false_or, Bool.not_true, Bool.not_false] at hsub₁ hsub₂
+    have hnil {E : CNFClause} (hE : φ.ResolutionDerivable E) (h : ∀ l, l ∉ E) :
+        φ.ResolutionDerivable [] := List.eq_nil_iff_forall_not_mem.mpr h ▸ hE
     by_cases h₁ : (x, false) ∈ E₁
     · by_cases h₂ : (x, true) ∈ E₂
-      · convert ResolutionDerivable.resolve x hE₂ hE₁ h₂ h₁
-        symm
-        rw [List.eq_nil_iff_forall_not_mem]
-        intro l hl
-        rcases CNFClause.mem_resolvent.mp hl with ⟨hl, hne⟩ | ⟨hl, hne⟩
-        · exact hne (hsub₂ l hl)
-        · exact hne (hsub₁ l hl)
-      · rw [List.eq_nil_iff_forall_not_mem.mpr fun l hl ↦ h₂ (hsub₂ l hl ▸ hl)] at hE₂
-        exact hE₂
-    · rw [List.eq_nil_iff_forall_not_mem.mpr fun l hl ↦ h₁ (hsub₁ l hl ▸ hl)] at hE₁
-      exact hE₁
+      · exact hnil (.resolve x hE₂ hE₁ h₂ h₁) fun l hl ↦ (CNFClause.mem_resolvent.mp hl).elim
+          (fun h ↦ h.2 (hsub₂ l h.1)) fun h ↦ h.2 (hsub₁ l h.1)
+      · exact hnil hE₂ fun l hl ↦ h₂ (hsub₂ l hl ▸ hl)
+    · exact hnil hE₁ fun l hl ↦ h₁ (hsub₁ l hl ▸ hl)
 
 /-- **Soundness and refutation completeness**: a CNF formula has a resolution refutation
 iff it is unsatisfiable. -/

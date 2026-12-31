@@ -111,25 +111,13 @@ theorem atoms_fixAtom_subset (p : Atom) (b : Bool) (A : Proposition Atom) :
   | atom x =>
     by_cases hx : x = p
     · subst hx
-      intro y hy
-      cases b
-      · simp [fixAtom, atoms] at hy
-        simp [hy]
-      · simp only [fixAtom, ite_true] at hy
-        change y ∈ ({⊥} ∪ {⊥} : Finset Atom) at hy
-        simp only [Finset.union_idempotent, Finset.mem_singleton] at hy
-        simp [hy]
+      have hbot : (⊥ : Proposition Atom).atoms = {⊥} := rfl
+      have htop : (⊥ → ⊥ : Proposition Atom).atoms = {⊥} := Finset.union_idempotent _
+      cases b <;> simp [fixAtom, hbot, htop]
     · simp [fixAtom, atoms, hx]
   | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB =>
-    simp only [fixAtom, atoms]
-    intro x hx
-    rcases Finset.mem_union.mp hx with hx | hx
-    · have := ihA hx
-      simp only [Finset.mem_insert, Finset.mem_erase, Finset.mem_union] at this ⊢
-      tauto
-    · have := ihB hx
-      simp only [Finset.mem_insert, Finset.mem_erase, Finset.mem_union] at this ⊢
-      tauto
+    simpa only [fixAtom, atoms, Finset.erase_union_distrib, Finset.insert_union_distrib] using
+      Finset.union_subset_union ihA ihB
 
 /-- **Boolean quantification over an atom.** For an atom $p$ and a proposition $A$, the Boolean
 quantification $\exists p.\, A$ is the disjunction $A[p := \top] \vee A[p := \bot]$, where
@@ -141,15 +129,8 @@ def elimAtom (p : Atom) (A : Proposition Atom) : Proposition Atom :=
 theorem evalBool_elimAtom (p : Atom) (A : Proposition Atom) {v : Atom → Bool}
     (hv : v ⊥ = false) :
     (A.elimAtom p).evalBool v = true ↔ ∃ b, A.evalBool (Function.update v p b) = true := by
-  simp only [elimAtom, evalBool, evalBool_fixAtom _ _ _ hv, Bool.or_eq_true]
-  constructor
-  · rintro (h | h)
-    · exact ⟨true, h⟩
-    · exact ⟨false, h⟩
-  · rintro ⟨b, h⟩
-    cases b
-    · exact Or.inr h
-    · exact Or.inl h
+  simp only [elimAtom, evalBool, evalBool_fixAtom _ _ _ hv, Bool.or_eq_true, Bool.exists_bool]
+  exact or_comm
 
 /-- **Boolean quantification over a list of atoms.** For a list of atoms $p_1, \dots, p_n$ and a
 proposition $A$, the iterated Boolean quantification $\exists p_1 \cdots p_n.\, A$ is
@@ -173,25 +154,18 @@ theorem evalBool_elimAtoms {ps : List Atom} (hps : ⊥ ∉ ps) (A : Proposition 
     simp only [elimAtoms, List.not_mem_nil, not_false_eq_true, forall_const]
     exact ⟨fun h ↦ ⟨v, fun _ ↦ rfl, h⟩, fun ⟨w, hw, h⟩ ↦ funext hw ▸ h⟩
   | cons p ps ih =>
-    have hp : p ≠ ⊥ := fun h ↦ hps (h ▸ List.mem_cons_self ..)
-    have hps' : ⊥ ∉ ps := fun h ↦ hps (List.mem_cons_of_mem _ h)
-    rw [elimAtoms, evalBool_elimAtom _ _ hv]
+    rw [List.mem_cons, not_or] at hps
+    have hv' (b : Bool) : Function.update v p b ⊥ = false := by
+      rw [Function.update_of_ne hps.1, hv]
+    simp only [elimAtoms, evalBool_elimAtom _ _ hv, ih hps.2 (hv' _), List.mem_cons, not_or]
     constructor
-    · rintro ⟨b, hb⟩
-      have hv' : Function.update v p b ⊥ = false := by
-        rw [Function.update_of_ne (Ne.symm hp), hv]
-      obtain ⟨w, hw, hA⟩ := (ih hps' hv').mp hb
-      refine ⟨w, fun x hx ↦ ?_, hA⟩
-      rw [hw x fun h ↦ hx (List.mem_cons_of_mem _ h),
-        Function.update_of_ne fun h ↦ hx (by simp [h])]
+    · rintro ⟨b, w, hw, hA⟩
+      exact ⟨w, fun x hx ↦ by rw [hw x hx.2, Function.update_of_ne hx.1], hA⟩
     · rintro ⟨w, hw, hA⟩
-      refine ⟨w p, (ih hps' (by rw [Function.update_of_ne (Ne.symm hp), hv])).mpr
-        ⟨w, fun x hx ↦ ?_, hA⟩⟩
+      refine ⟨w p, w, fun x hx ↦ ?_, hA⟩
       by_cases hxp : x = p
-      · subst hxp
-        simp
-      · rw [Function.update_of_ne hxp]
-        exact hw x (by simp [hxp, hx])
+      · rw [hxp, Function.update_self]
+      · rw [Function.update_of_ne hxp, hw x ⟨hxp, hx⟩]
 
 theorem atoms_elimAtoms_subset (ps : List Atom) (A : Proposition Atom) :
     (elimAtoms ps A).atoms ⊆ insert ⊥ (A.atoms.filter (· ∉ ps)) := by
@@ -199,17 +173,12 @@ theorem atoms_elimAtoms_subset (ps : List Atom) (A : Proposition Atom) :
   | nil => exact fun x hx ↦ Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hx, by simp⟩)
   | cons p ps ih =>
     intro x hx
-    simp only [elimAtoms, elimAtom, atoms, Finset.mem_union] at hx
-    have hx' : x ∈ insert ⊥ ((elimAtoms ps A).atoms.erase p) := by
-      rcases hx with hx | hx
-      · exact atoms_fixAtom_subset p true _ hx
-      · exact atoms_fixAtom_subset p false _ hx
-    simp only [Finset.mem_insert, Finset.mem_erase] at hx'
-    rcases hx' with rfl | ⟨hxp, hx'⟩
-    · exact Finset.mem_insert_self _ _
-    · have := ih hx'
-      simp only [Finset.mem_insert, Finset.mem_filter, List.mem_cons, not_or] at this ⊢
-      tauto
+    have hx' := Finset.union_subset (atoms_fixAtom_subset p true (elimAtoms ps A))
+      (atoms_fixAtom_subset p false _) hx
+    have hxs := @ih x
+    simp only [Finset.mem_insert, Finset.mem_erase, Finset.mem_filter, List.mem_cons, not_or]
+      at hx' hxs ⊢
+    tauto
 
 end Proposition
 
