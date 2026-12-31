@@ -139,11 +139,6 @@ private theorem natDegree_kleinH_X_le : (kleinH (X : K[X])).natDegree ≤ 20 := 
 private theorem natDegree_kleinT_X_le : (kleinT (X : K[X])).natDegree ≤ 30 := by
   unfold kleinT; compute_degree
 
-private theorem kleinH_X_ne_zero : kleinH (X : K[X]) ≠ 0 := fun h ↦ by
-  have h0 : (kleinH (X : K[X])).coeff 0 = 1 := by simp [kleinH]
-  rw [h, coeff_zero] at h0
-  exact zero_ne_one h0
-
 private theorem natDegree_le_ten [CharZero K] (w : K[X]) (hw : rel (kleinH X) (kleinT X) w = 0) :
     w.natDegree ≤ 10 := by
   by_contra hd
@@ -155,29 +150,13 @@ private theorem natDegree_le_ten [CharZero K] (w : K[X]) (hw : rel (kleinH X) (k
     linear_combination hw
   have hL : (C (6912 : K) * w ^ 4).natDegree = 4 * d := by
     rw [natDegree_C_mul (by norm_num), natDegree_pow, hd_def, mul_comm]
-  have hH := natDegree_kleinH_X_le (K := K)
-  have hT := natDegree_kleinT_X_le (K := K)
-  have h288 : ((288 : K[X]) * kleinH X * w ^ 2).natDegree ≤ 20 + 2 * d := by
-    calc ((288 : K[X]) * kleinH X * w ^ 2).natDegree
-        ≤ ((288 : K[X]) * kleinH X).natDegree + (w ^ 2).natDegree := natDegree_mul_le
-      _ ≤ ((288 : K[X]).natDegree + (kleinH X).natDegree) + (w ^ 2).natDegree := by
-          gcongr; exact natDegree_mul_le
-      _ ≤ (0 + 20) + 2 * d := by
-          gcongr
-          · simp
-          · rw [natDegree_pow]
-  have h32 : ((32 : K[X]) * kleinT X * w).natDegree ≤ 30 + d := by
-    calc ((32 : K[X]) * kleinT X * w).natDegree
-        ≤ ((32 : K[X]) * kleinT X).natDegree + w.natDegree := natDegree_mul_le
-      _ ≤ ((32 : K[X]).natDegree + (kleinT X).natDegree) + w.natDegree := by
-          gcongr; exact natDegree_mul_le
-      _ ≤ (0 + 30) + d := by gcongr; simp
-  have hH2 : (kleinH (X : K[X]) ^ 2).natDegree ≤ 40 := by
-    rw [natDegree_pow]; omega
   have hR : (288 * kleinH X * w ^ 2 - 32 * kleinT X * w + kleinH X ^ 2 : K[X]).natDegree ≤
-      max (max (20 + 2 * d) (30 + d)) 40 :=
-    (natDegree_add_le _ _).trans
-      (max_le_max ((natDegree_sub_le _ _).trans (max_le_max h288 h32)) hH2)
+      max (max (0 + 20 + 2 * d) (0 + 30 + d)) (2 * 20) :=
+    natDegree_add_le_of_le (natDegree_sub_le_of_le
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_ofNat 288).le
+        natDegree_kleinH_X_le) (natDegree_pow_le_of_le 2 le_rfl))
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_ofNat 32).le
+        natDegree_kleinT_X_le) le_rfl)) (natDegree_pow_le_of_le 2 natDegree_kleinH_X_le)
   rw [← heq, hL] at hR
   omega
 
@@ -204,79 +183,37 @@ private theorem quartic_ne_zero [CharZero K] (H T : K[X]) : quartic H T ≠ 0 :=
 private theorem natDegree_quartic_le (H T : K[X]) : (quartic H T).natDegree ≤ 4 := by
   unfold quartic; compute_degree
 
-private theorem comp_C_mul_X_comp (w : K[X]) (a b : K) :
-    (w.comp (C a * X)).comp (C b * X) = w.comp (C (a * b) * X) := by
-  rw [comp_assoc, mul_comp, C_comp, X_comp, map_mul, mul_assoc]
-
-private theorem iterate_comp (ζ : K) (w : K[X]) (n : ℕ) :
-    (fun v : K[X] ↦ v.comp (C ζ * X))^[n] w = w.comp (C (ζ ^ n) * X) := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Function.iterate_succ_apply', ih, comp_C_mul_X_comp, pow_succ]
-
 /-- The substitution `u ↦ ζ u` fixes each polynomial root of `rel H T`. -/
 private theorem comp_eq_self [CharZero K] {ζ : K} (hζ : IsPrimitiveRoot ζ 5) {w : K[X]}
     (hw : rel (kleinH X) (kleinT X) w = 0) : w.comp (C ζ * X) = w := by
   classical
   set f : K[X] → K[X] := fun v ↦ v.comp (C ζ * X) with hf
-  have hit : ∀ (n : ℕ) (v : K[X]), f^[n] v = v.comp (C (ζ ^ n) * X) :=
-    fun n v ↦ iterate_comp ζ v n
-  have h5 : ∀ v, f^[5] v = v := fun v ↦ by rw [hit, hζ.pow_eq_one]; simp
-  have hinj : Function.Injective f :=
-    Function.LeftInverse.injective (g := f^[4]) fun v ↦ by
-      rw [← Function.iterate_succ_apply, h5]
   have hpow : (C ζ * X : K[X]) ^ 5 = X ^ 5 := by
     rw [mul_pow, ← map_pow, hζ.pow_eq_one, map_one, one_mul]
-  have hH : (kleinH (X : K[X])).comp (C ζ * X) = kleinH X := by
-    rw [← coe_compRingHom_apply, map_kleinH, coe_compRingHom_apply, X_comp,
-      kleinH_eq_of_pow_five_eq hpow]
-  have hT : (kleinT (X : K[X])).comp (C ζ * X) = kleinT X := by
-    rw [← coe_compRingHom_apply, map_kleinT, coe_compRingHom_apply, X_comp,
-      kleinT_eq_of_pow_five_eq hpow]
-  have hrel : ∀ v, rel (kleinH X) (kleinT X) v = 0 → rel (kleinH X) (kleinT X) (f v) = 0 := by
-    intro v hv
-    have := congrArg (compRingHom (C ζ * X)) hv
-    rw [map_rel, map_zero] at this
-    simpa only [coe_compRingHom_apply, hH, hT] using this
-  set RF : Finset K[X] := (quartic (kleinH X) (kleinT X)).roots.toFinset with hRF
-  have mem_RF : ∀ v, v ∈ RF ↔ rel (kleinH X) (kleinT X) v = 0 := fun v ↦ by
-    rw [hRF, Multiset.mem_toFinset, mem_roots (quartic_ne_zero _ _), IsRoot.def, eval_quartic]
-  have hcardRF : RF.card ≤ 4 :=
-    (Multiset.toFinset_card_le _).trans ((card_roots' _).trans (natDegree_quartic_le _ _))
-  have hrelit : ∀ n : ℕ, rel (kleinH X) (kleinT X) (f^[n] w) = 0 := fun n ↦ by
+  have hrel : ∀ n, rel (kleinH X) (kleinT X) (f^[n] w) = 0 := fun n ↦ by
     induction n with
-    | zero => simpa using hw
-    | succ n ih => rw [Function.iterate_succ_apply']; exact hrel _ ih
-  have hmaps : ∀ i ∈ Finset.range 5, f^[i] w ∈ RF := fun i _ ↦ (mem_RF _).mpr (hrelit i)
-  have hcard : RF.card < (Finset.range 5).card := by
-    rw [Finset.card_range]; omega
-  obtain ⟨i, hi, j, hj, hij, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
-  have hper : ∃ k, 1 ≤ k ∧ k ≤ 4 ∧ f^[k] w = w := by
-    rw [Finset.mem_range] at hi hj
-    rcases Nat.lt_or_gt_of_ne hij with h | h
-    · refine ⟨j - i, by omega, by omega, ?_⟩
-      apply hinj.iterate i
-      rw [← Function.iterate_add_apply, Nat.add_sub_cancel' h.le]; exact heq.symm
-    · refine ⟨i - j, by omega, by omega, ?_⟩
-      apply hinj.iterate j
-      rw [← Function.iterate_add_apply, Nat.add_sub_cancel' h.le]; exact heq
-  obtain ⟨k, hk1, hk4, hk⟩ := hper
-  change f w = w
-  interval_cases k
-  · simpa using hk
-  · have h4 : f^[4] w = w := by
-      rw [show 4 = 2 + 2 from rfl, Function.iterate_add_apply, hk, hk]
-    have : f^[5] w = f w := by
-      rw [show 5 = 1 + 4 from rfl, Function.iterate_add_apply, h4]; rfl
-    rw [← this, h5]
-  · have h6 : f^[6] w = w := by
-      rw [show 6 = 3 + 3 from rfl, Function.iterate_add_apply, hk, hk]
-    have : f^[6] w = f w := by
-      rw [show 6 = 1 + 5 from rfl, Function.iterate_add_apply, h5]; rfl
-    rw [← this, h6]
-  · have : f^[5] w = f w := by
-      rw [show 5 = 1 + 4 from rfl, Function.iterate_add_apply, hk]; rfl
-    rw [← this, h5]
+    | zero => exact hw
+    | succ n ih =>
+      have := congrArg (compRingHom (C ζ * X)) ih
+      rw [map_rel, map_zero, map_kleinH, map_kleinT, coe_compRingHom_apply, X_comp,
+        kleinH_eq_of_pow_five_eq hpow, kleinT_eq_of_pow_five_eq hpow] at this
+      rwa [Function.iterate_succ_apply']
+  by_contra hne
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  have hper : Function.minimalPeriod f w = 5 := by
+    refine Function.minimalPeriod_eq_prime ?_ hne
+    ext n
+    simp only [hf, Function.iterate_succ_apply', Function.iterate_zero_apply, comp_C_mul_X_coeff]
+    linear_combination w.coeff n * congrArg (· ^ n) hζ.pow_eq_one
+  have hinj := Function.iterate_injOn_Iio_minimalPeriod (f := f) (x := w)
+  rw [hper, ← Finset.coe_range] at hinj
+  have hcard := Finset.card_le_card_of_injOn
+    (t := (quartic (kleinH X) (kleinT X)).roots.toFinset) _ (fun n _ ↦ by
+      simpa [quartic_ne_zero, eval_quartic] using hrel n) hinj
+  rw [Finset.card_range] at hcard
+  have := hcard.trans ((Multiset.toFinset_card_le _).trans
+    ((card_roots' _).trans (natDegree_quartic_le _ _)))
+  omega
 
 /-- A polynomial root of `rel H T` has the shape `a + b u⁵ + c u¹⁰`. -/
 private theorem shape [CharZero K] {ζ : K} (hζ : IsPrimitiveRoot ζ 5) {w : K[X]}
