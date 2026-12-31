@@ -172,109 +172,39 @@ theorem measurable_list_cons {α : Type*} [MeasurableSpace α] :
 /-- `List.length` is measurable (the codomain `ℕ` is discrete). -/
 theorem measurable_list_length {α : Type*} [MeasurableSpace α] :
     Measurable (List.length : List α → ℕ) := by
-  have hstrat : ∀ n : ℕ, Measurable (fun v : Fin n → α =>
-      (List.ofFn v).length) := by
-    intro n
-    have hfun : (fun v : Fin n → α => (List.ofFn v).length) = fun _ => n := by
-      funext v
-      show (List.ofFn v).length = n
-      exact List.length_ofFn
-    rw [hfun]
-    exact measurable_const
-  exact measurable_list_of_ofFn hstrat
+  refine measurable_list_of_ofFn fun n => ?_
+  simp only [List.length_ofFn]
+  exact measurable_const
 
 /-- `List.map` with a jointly measurable parametrized function is measurable. -/
 theorem measurable_list_map {α β δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace δ] {f : δ × α → β} (hf : Measurable f) :
     Measurable (fun p : δ × List α => p.2.map (fun a => f (p.1, a))) := by
-  have hstrat : ∀ n : ℕ, Measurable (fun p : δ × (Fin n → α) =>
-      (List.ofFn p.2).map (fun a => f (p.1, a))) := by
-    intro n
-    have hinner : Measurable (fun p : δ × (Fin n → α) =>
-        (fun i : Fin n => f (p.1, p.2 i))) := by
-      apply Measurable.of_eval
-      intro i
-      exact hf.comp (measurable_fst.prodMk ((measurable_pi_apply i).comp
-        measurable_snd))
-    have hfun : (fun p : δ × (Fin n → α) =>
-          (List.ofFn p.2).map (fun a => f (p.1, a)))
-        = (fun v : Fin n → β => List.ofFn v) ∘
-          (fun p : δ × (Fin n → α) => fun i : Fin n => f (p.1, p.2 i)) := by
-      funext p
-      show (List.ofFn p.2).map (fun a => f (p.1, a))
-        = List.ofFn fun i : Fin n => f (p.1, p.2 i)
-      exact List.map_ofFn
-    rw [hfun]
-    exact (measurable_list_ofFn n).comp hinner
-  exact measurable_prod_list_of_ofFn hstrat
+  refine measurable_prod_list_of_ofFn fun n => ?_
+  simp only [List.map_ofFn]
+  exact (measurable_list_ofFn n).comp (Measurable.of_eval fun i =>
+    hf.comp (measurable_fst.prodMk ((measurable_pi_apply i).comp measurable_snd)))
 
 /-- `List.foldl` with a jointly measurable parametrized step is measurable in the
 parameter, the initial accumulator and the list. -/
 theorem measurable_list_foldl {α β δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace δ] {g : δ × β × α → β} (hg : Measurable g) :
     Measurable (fun p : δ × β × List α => p.2.2.foldl (fun b a => g (p.1, b, a)) p.2.1) := by
-  have hstrat : ∀ n : ℕ, Measurable (fun p : (δ × β) × (Fin n → α) =>
-      (List.ofFn p.2).foldl (fun b a => g (p.1.1, b, a)) p.1.2) := by
-    intro n
+  have hG : Measurable (fun q : (δ × β) × List α =>
+      q.2.foldl (fun b a => g (q.1.1, b, a)) q.1.2) := by
+    refine measurable_prod_list_of_ofFn fun n => ?_
     induction n with
     | zero =>
-        have h0 : ∀ p : (δ × β) × (Fin 0 → α), List.ofFn p.2 = [] :=
-          fun p => List.length_eq_zero_iff.mp (List.length_ofFn (f := p.2))
-        have hfun : (fun p : (δ × β) × (Fin 0 → α) =>
-              (List.ofFn p.2).foldl (fun b a => g (p.1.1, b, a)) p.1.2)
-            = fun p => p.1.2 := by
-          funext p
-          show (List.ofFn p.2).foldl (fun b a => g (p.1.1, b, a)) p.1.2 = p.1.2
-          rw [h0 p]
-          exact List.foldl_nil
-        rw [hfun]
-        exact measurable_snd.comp measurable_fst
+        simp only [List.ofFn_zero, List.foldl_nil]
+        exact measurable_fst.snd
     | succ n ih =>
-        have htail : Measurable (fun p : (δ × β) × (Fin (n + 1) → α) =>
-            (fun i : Fin n => p.2 i.succ)) := by
-          apply Measurable.of_eval
-          intro i
-          exact (measurable_pi_apply i.succ).comp measurable_snd
-        have hhead : Measurable (fun p : (δ × β) × (Fin (n + 1) → α) =>
-            p.2 0) :=
+        simp only [List.ofFn_succ, List.foldl_cons]
+        have hhead : Measurable (fun p : (δ × β) × (Fin (n + 1) → α) => p.2 0) :=
           (measurable_pi_apply 0).comp measurable_snd
-        have hstep : Measurable (fun p : (δ × β) × (Fin (n + 1) → α) =>
-            g (p.1.1, p.1.2, p.2 0)) :=
-          hg.comp ((measurable_fst.comp measurable_fst).prodMk
-            ((measurable_snd.comp measurable_fst).prodMk hhead))
-        have hT : Measurable (fun p : (δ × β) × (Fin (n + 1) → α) =>
-            ((p.1.1, g (p.1.1, p.1.2, p.2 0)),
-              fun i : Fin n => p.2 i.succ)) :=
-          ((measurable_fst.comp measurable_fst).prodMk hstep).prodMk htail
-        have hfun : (fun p : (δ × β) × (Fin (n + 1) → α) =>
-              (List.ofFn p.2).foldl (fun b a => g (p.1.1, b, a)) p.1.2)
-            = (fun q : (δ × β) × (Fin n → α) =>
-              (List.ofFn q.2).foldl (fun b a => g (q.1.1, b, a)) q.1.2) ∘
-              (fun p : (δ × β) × (Fin (n + 1) → α) =>
-                ((p.1.1, g (p.1.1, p.1.2, p.2 0)),
-                  fun i : Fin n => p.2 i.succ)) := by
-          funext p
-          show (List.ofFn p.2).foldl (fun b a => g (p.1.1, b, a)) p.1.2
-            = (List.ofFn (fun i : Fin n => p.2 i.succ)).foldl
-              (fun b a => g (p.1.1, b, a)) (g (p.1.1, p.1.2, p.2 0))
-          simp only [List.ofFn_succ, List.foldl_cons]
-        rw [hfun]
-        exact ih.comp hT
-  have hG : Measurable (fun q : (δ × β) × List α =>
-      q.2.foldl (fun b a => g (q.1.1, b, a)) q.1.2) :=
-    measurable_prod_list_of_ofFn hstrat
-  have hFeq : (fun p : δ × β × List α =>
-        p.2.2.foldl (fun b a => g (p.1, b, a)) p.2.1)
-      = (fun q : (δ × β) × List α =>
-        q.2.foldl (fun b a => g (q.1.1, b, a)) q.1.2) ∘
-        ⇑(MeasurableEquiv.prodAssoc (α := δ) (β := β)
-          (γ := List α)).symm := by
-    funext p
-    obtain ⟨d, b, l⟩ := p
-    rfl
-  rw [hFeq]
-  exact hG.comp (MeasurableEquiv.prodAssoc (α := δ) (β := β)
-    (γ := List α)).symm.measurable
+        exact ih.comp ((measurable_fst.fst.prodMk
+          (hg.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk hhead)))).prodMk
+            (Measurable.of_eval fun i => (measurable_pi_apply i.succ).comp measurable_snd))
+  exact hG.comp (MeasurableEquiv.prodAssoc (α := δ) (β := β) (γ := List α)).symm.measurable
 
 /-- Structural recursion on a list with measurable base and step is measurable. -/
 theorem measurable_list_rec {α β δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
@@ -282,81 +212,17 @@ theorem measurable_list_rec {α β δ : Type*} [MeasurableSpace α] [MeasurableS
     (hnil : Measurable nil) (hcons : Measurable cons) :
     Measurable (fun p : δ × List α =>
       List.rec (motive := fun _ => β) (nil p.1) (fun a l ih => cons (p.1, a, l, ih)) p.2) := by
-  have hstrat : ∀ n : ℕ, Measurable (fun p : δ × (Fin n → α) =>
-      List.rec (motive := fun _ => β) (nil p.1)
-        (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2)) := by
-    intro n
-    induction n with
-    | zero =>
-        have hfun : (fun p : δ × (Fin 0 → α) =>
-              List.rec (motive := fun _ => β) (nil p.1)
-                (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2))
-            = fun p => nil p.1 := by
-          funext p
-          show List.rec (motive := fun _ => β) (nil p.1)
-              (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2) = nil p.1
-          have hnil0 : List.ofFn p.2 = [] :=
-            List.length_eq_zero_iff.mp (List.length_ofFn (f := p.2))
-          calc List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2)
-                = List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih => cons (p.1, a, l, ih)) [] := by rw [hnil0]
-            _ = nil p.1 := rfl
-        rw [hfun]
-        exact hnil.comp measurable_fst
-    | succ n ih =>
-        have htail : Measurable (fun p : δ × (Fin (n + 1) → α) =>
-            (fun i : Fin n => p.2 i.succ)) := by
-          apply Measurable.of_eval
-          intro i
-          exact (measurable_pi_apply i.succ).comp measurable_snd
-        have hpair : Measurable (fun p : δ × (Fin (n + 1) → α) =>
-            (p.1, fun i : Fin n => p.2 i.succ)) :=
-          measurable_fst.prodMk htail
-        have hR : Measurable (fun p : δ × (Fin (n + 1) → α) =>
-            List.rec (motive := fun _ => β) (nil p.1)
-              (fun a l ih2 => cons (p.1, a, l, ih2))
-              (List.ofFn (fun i : Fin n => p.2 i.succ))) :=
-          ih.comp hpair
-        have hof : Measurable (fun p : δ × (Fin (n + 1) → α) =>
-            List.ofFn (fun i : Fin n => p.2 i.succ)) :=
-          (measurable_list_ofFn n).comp htail
-        have hhead : Measurable (fun p : δ × (Fin (n + 1) → α) => p.2 0) :=
-          (measurable_pi_apply 0).comp measurable_snd
-        have hT : Measurable (fun p : δ × (Fin (n + 1) → α) =>
-            (p.1, p.2 0, List.ofFn (fun i : Fin n => p.2 i.succ),
-              List.rec (motive := fun _ => β) (nil p.1)
-                (fun a l ih2 => cons (p.1, a, l, ih2))
-                (List.ofFn (fun i : Fin n => p.2 i.succ)))) :=
-          measurable_fst.prodMk (hhead.prodMk (hof.prodMk hR))
-        have hfun : (fun p : δ × (Fin (n + 1) → α) =>
-              List.rec (motive := fun _ => β) (nil p.1)
-                (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2))
-            = cons ∘ (fun p : δ × (Fin (n + 1) → α) =>
-              (p.1, p.2 0, List.ofFn (fun i : Fin n => p.2 i.succ),
-                List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih2 => cons (p.1, a, l, ih2))
-                  (List.ofFn (fun i : Fin n => p.2 i.succ)))) := by
-          funext p
-          show List.rec (motive := fun _ => β) (nil p.1)
-              (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2)
-            = cons (p.1, p.2 0, List.ofFn (fun i : Fin n => p.2 i.succ),
-              List.rec (motive := fun _ => β) (nil p.1)
-                (fun a l ih2 => cons (p.1, a, l, ih2))
-                (List.ofFn (fun i : Fin n => p.2 i.succ)))
-          calc List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih => cons (p.1, a, l, ih)) (List.ofFn p.2)
-                = List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih => cons (p.1, a, l, ih))
-                  (p.2 0 :: List.ofFn (fun i : Fin n => p.2 i.succ)) := by
-                rw [List.ofFn_succ]
-            _ = cons (p.1, p.2 0, List.ofFn (fun i : Fin n => p.2 i.succ),
-                List.rec (motive := fun _ => β) (nil p.1)
-                  (fun a l ih2 => cons (p.1, a, l, ih2))
-                  (List.ofFn (fun i : Fin n => p.2 i.succ))) := rfl
-        rw [hfun]
-        exact hcons.comp hT
-  exact measurable_prod_list_of_ofFn hstrat
+  refine measurable_prod_list_of_ofFn fun n => ?_
+  induction n with
+  | zero =>
+      simp only [List.ofFn_zero]
+      exact hnil.comp measurable_fst
+  | succ n ih =>
+      simp only [List.ofFn_succ]
+      have htail : Measurable (fun p : δ × (Fin (n + 1) → α) => fun i : Fin n => p.2 i.succ) :=
+        Measurable.of_eval fun i => (measurable_pi_apply i.succ).comp measurable_snd
+      exact hcons.comp (measurable_fst.prodMk (((measurable_pi_apply 0).comp measurable_snd).prodMk
+        (((measurable_list_ofFn n).comp htail).prodMk (ih.comp (measurable_fst.prodMk htail)))))
 
 /-- `List.filter` with a jointly measurable parametrized test is measurable. -/
 theorem measurable_list_filter {α δ : Type*} [MeasurableSpace α] [MeasurableSpace δ]
