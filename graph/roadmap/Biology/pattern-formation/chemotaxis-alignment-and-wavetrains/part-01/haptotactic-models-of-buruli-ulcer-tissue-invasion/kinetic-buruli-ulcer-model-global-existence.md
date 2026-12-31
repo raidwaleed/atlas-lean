@@ -10,7 +10,7 @@ $$m_t = \Delta m + \frac{\delta u}{1+u} - \lambda m,\qquad v_t = -\beta_1 m v,\q
 
 with no-flux boundary conditions and initial data $u_0$, $m_0$, $v_0$, $n_0$ at $t=0$. Here the positive constants $\gamma_1$ and $\gamma_2$ carry the turning-rate weight from the kinetic level, and $\delta$, $\lambda$, $\beta_1$, $\beta_2$ and $\gamma$ are positive constants.
 
-**Assumptions.** (A1) $\mathbb{D}_u \in \big(C^{2,\rho}(\Omega)\cap C(\overline\Omega)\big)^{d\times d}$ for some $\rho\in(0,1)$, and it is uniformly elliptic: $\xi^{\top}\mathbb{D}_u(x)\xi \ge \Lambda|\xi|^2$ for some $\Lambda>0$ and all $x\in\Omega$, $\xi\in\mathbb{R}^d$. The initial data are nonnegative, with $u_0 \in W^{1,\infty}(\Omega)$ and $m_0, v_0, n_0 \in W^{2,\infty}(\Omega)$ satisfying the boundary compatibility conditions.
+**Assumptions.** (A1) $\mathbb{D}_u \in \big(C^{2,\rho}(\Omega)\cap C(\overline\Omega)\big)^{d\times d}$ for some $\rho\in(0,1)$, and it is uniformly elliptic: $\xi^{\top}\mathbb{D}_u(x)\xi \ge \Lambda|\xi|^2$ for some $\Lambda>0$ and all $x\in\Omega$, $\xi\in\mathbb{R}^d$. The initial data are nonnegative, with $u_0 \in W^{1,\infty}(\Omega)$ and $m_0, v_0, n_0 \in W^{2,\infty}(\Omega)$ satisfying the boundary compatibility conditions. In addition, $v_0, n_0 \in C^{2+\theta}(\overline\Omega)$ for some $\theta\in(0,1)$ (assumed here; not stated in the source).
 
 **Theorem.** Under (A1), the system has a nonnegative classical solution $(u, m, v, n)$ that exists globally in time.
 
