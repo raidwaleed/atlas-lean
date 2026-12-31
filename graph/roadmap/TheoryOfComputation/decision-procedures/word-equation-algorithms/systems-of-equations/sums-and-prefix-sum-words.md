@@ -1,6 +1,6 @@
 # Sums and prefix sum words of words over a numeric alphabet
 
-Let $\Gamma$ be an alphabet whose letters are real numbers, distinct letters being distinct numbers; any finite alphabet can be given such values. The *sum* of a word $w=a_1\cdots a_n\in\Gamma^*$ is $\Sigma(w)=a_1+\cdots+a_n$, with $\Sigma(\varepsilon)=0$, and $w$ is a *zero-sum word* if $\Sigma(w)=0$. The *prefix sum word* of $w$ is the word $\mathrm{psw}(w)=b_1\cdots b_n$ over $\mathbb{R}$ with $b_i=\Sigma(a_1\cdots a_i)$, and for $r\in\mathbb{R}$, $\mathrm{psw}_r(w)$ is the word $(b_1+r)\cdots(b_n+r)$. For a nonempty word $u$ over $\mathbb{R}$, $\max(u)$ and $\min(u)$ are its largest and smallest letters.
+Let $\Gamma$ be an alphabet whose letters are real numbers, distinct letters being distinct numbers; any finite alphabet can be given such values. The *sum* of a word $w=a_1\cdots a_n\in\Gamma^*$ is $\Sigma(w)=a_1+\cdots+a_n$, with $\Sigma(\varepsilon)=0$, and $w$ is a *zero-sum word* if $\Sigma(w)=0$. For a variable $X$, the morphism $[w]$ that fixes every letter of $\Gamma$ and sends $X$ to $w$ is also called *zero-sum* if $w$ is a zero-sum word; so a solution $[w]$ of a one-variable word equation is zero-sum exactly when $\Sigma(w)=0$, and the empty solution $[\varepsilon]$ always is. The *prefix sum word* of $w$ is the word $\mathrm{psw}(w)=b_1\cdots b_n$ over $\mathbb{R}$ with $b_i=\Sigma(a_1\cdots a_i)$, and for $r\in\mathbb{R}$, $\mathrm{psw}_r(w)$ is the word $(b_1+r)\cdots(b_n+r)$. For a nonempty word $u$ over $\mathbb{R}$, $\max(u)$ and $\min(u)$ are its largest and smallest letters.
 
 ## Remarks
 
@@ -23,3 +23,5 @@ None.
 ## Sources
 
 - Aleksi Saarela, *Studying word equations by a method of weighted frequencies*, Fundamenta Informaticae 162(2–3) (2018), 223–235, https://doi.org/10.3233/FI-2018-1722; read in the author's copy, https://amsaar.gitlab.io/articles/sa18fi.pdf (Section 3: sums, zero-sum words, prefix sum words and their product formulas, and the notation max and min).
+- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", 45th International Colloquium on Automata, Languages, and Programming (ICALP 2018), LIPIcs 107, Article 136, pp. 136:1–136:13, 2018, <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Section 3 (sums of words, zero-sum words, $\max$ and $\min$).
+- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", *SIAM Journal on Computing* 51(1):1–18, 2022, <https://doi.org/10.1137/20M1310448>, Section 3. This is the extended version of the conference paper above, and it carries the proofs.
