@@ -23,28 +23,40 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Analysis.FractalUncertainty` — annals_fractal_uncertainty (manifest `manifests/problems/annals_fractal_uncertainty.toml`, rev 1, submitter Justus Springer, Katerina Hristova, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Analysis.FractalUncertainty`
+— annals_fractal_uncertainty (manifest
+`manifests/problems/annals_fractal_uncertainty.toml`, rev 1, submitter Justus Springer,
+Katerina Hristova, status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Analysis.FractalUncertaintyWanted` namespace. Mathematical
-statements are unchanged. Source: A. Cohen, `Fractal uncertainty in higher dimensions`, Annals of Math, 202 (1) 2025. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2025-202-1-FractalUncertainty.lean
+and placed the declarations in the `MathlibExt.Analysis.FractalUncertaintyWanted` namespace.
+Mathematical statements are unchanged. Source: A. Cohen, `Fractal uncertainty in higher
+dimensions`, Annals of Math, 202 (1) 2025. Statement taken from
+https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2025-202-1-FractalUncertainty.lean
+The proof below replaces the target marker and removes the dependency on ProofWanted.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Fourier.LpSpace
+import MathlibExt.Analysis.FractalUncertainty.MultiscaleNorm
+import MathlibExt.Analysis.FractalUncertainty.UniformDamping
+import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.FractalUncertaintyWanted
 /-!
-# Main Statement from Fractal uncertainty in higher dimensions
+# Fractal uncertainty in higher dimensions
 
-We formalise the statement of the main result from A. Cohen,
-`Fractal uncertainty in higher dimensions`, Annals of Math, 202 (1) 2025.
+The proof constructs a uniformly damped multiplier from the line holes, obtains an
+observation estimate on the ball holes, then iterates across separated scales. The
+porosity constants and the resulting exponent are independent of the resolution.
+This file makes no claim to be first.
+The theorem is due to A. Cohen (*Fractal uncertainty in higher dimensions*, Annals of Math. 202 (1), 2025).
 -/
 
 set_option autoImplicit false
@@ -100,12 +112,24 @@ We require $X$ and $Y$ to be measurable to make the statement more natural.
 
 Source: A. Cohen, `Fractal uncertainty in higher dimensions`, Annals of Math, 202 (1) 2025. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2025-202-1-FractalUncertainty.lean Via leanprover/lean-eval@38361be, problem `annals_fractal_uncertainty`.
 -/
-public theorem_wanted theorem_1_1 (ν : ℝ) (hν₀ : 0 < ν) :
+public theorem theorem_1_1 (ν : ℝ) (hν₀ : 0 < ν) :
     ∃ (β C : ℝ), β > 0 ∧ C > 0 ∧ ∀ (h : ℝ) (X Y : Set ℝᵈ)
       (hX : MeasurableSet X) (hY : MeasurableSet Y), h ∈ Set.Ioo 0 (1 / 100) →
         X ⊆ cube (-1) 1 → PorousOnBalls ν h 1 X → Y ⊆ cube (-h⁻¹) h⁻¹ →
           PorousOnLines ν 1 h⁻¹ Y → ∀ (f : Lp ℂ 2), (𝓕 f : Lp ℂ 2) =ᵐ[volume.restrict Yᶜ] 0 →
-            (eLpNorm (X.indicator f) 2).toReal ≤ C * h ^ β * ‖f‖
+            (eLpNorm (X.indicator f) 2).toReal ≤ C * h ^ β * ‖f‖ := by
+  let p := min (1 / 4) (ν / 2)
+  have hp : 0 < p := by unfold p; positivity
+  have hp' : p ≤ 1 := (min_le_left _ _).trans (by norm_num)
+  have hpν : 2 * p ≤ ν := by linarith [show p ≤ ν / 2 from min_le_right _ _]
+  have hd := _root_.FractalUncertainty.uniform_damping ℝᵈ hp hp'
+    (show 1 ≤ 2 * (Real.sqrt (d : ℝ) + 1) + 1 by linarith [Real.sqrt_nonneg (d : ℝ)])
+  obtain ⟨κ, hκ, hκ', hl⟩ := _root_.FractalUncertainty.uniformLoss_of_damping hp hp' hd
+  obtain ⟨β, C, hβ, hC, h⟩ := _root_.FractalUncertainty.multiscale_norm hl hp hp' hpν hκ hκ'
+  refine ⟨β, C, hβ, hC, ?_⟩
+  intro t X Y hX hY ht hx px hy py
+  exact h t X Y hX hY ht.1 (fun x hxx ↦ Set.mem_univ_pi.mp (hx hxx)) px
+    (fun y hyy ↦ Set.mem_univ_pi.mp (hy hyy)) py
 
 end FractalUncertainty
 
