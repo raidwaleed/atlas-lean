@@ -34,14 +34,16 @@ open EtaleLogSchemes EtaleLogDiagrams SmallEtaleGeometry
 open DenominatorRootFamilies DenominatorRootStacks EtaleMonoidInverseImage
 open DeligneFaltingsInverseImages LogRootSourceModels KatoChartCoefficientModels
 
-variable [InverseImageTheory.{0}]
+variable [∀ (T X : Scheme.{0}) (f : T ⟶ X), EtaleMonoidInverseImage.HasInverseImage f]
   (I : NativeDFImages.{0}) (D : RegularSectionComparisons)
   {X Y : LogScheme.{0}} (f : EtaleLogSchemes.Hom X Y)
   (CX : LogDFDictionary X D) (CY : LogDFDictionary Y D)
 
 -- Specializing native DF generators requires a large dependent conversion.
 set_option maxHeartbeats 2000000 in
-/-- The actual source/target characteristic and line maps on every etale generator. -/
+/-- The actual source/target characteristic and line maps on every etale generator.
+Only inverse images of etale monoid sheaves along scheme maps are assumed, not the large
+right adjoints of an inverse-image theory. -/
 structure DFImage where
   characteristic : (monoidPullback f.map).obj CY.characteristic ⟶ CX.characteristic
   line : ComparisonAlong characteristic

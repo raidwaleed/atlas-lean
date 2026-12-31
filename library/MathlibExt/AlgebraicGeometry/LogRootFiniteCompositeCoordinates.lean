@@ -58,8 +58,11 @@ def parameterArrow (S : OriginalSquare f g h) (T : Over X.scheme) :
     (Over.map h.map).obj T ⟶ (Over.map g.map).obj ((Over.map f.map).obj T) :=
   eqToHom (parameter_test_eq f g h S T)
 
-/-- The entire native target inverse-image functor is transported by the same base equality. -/
-def targetMonoidCast (S : OriginalSquare f g h) (T : Over X.scheme) :
+omit [InverseImageTheory.{0}] in
+/-- The entire native target inverse-image functor is transported by the same base equality.
+Only inverse images of etale monoid sheaves along scheme maps are assumed. -/
+def targetMonoidCast [∀ (A B : Scheme.{0}) (k : A ⟶ B), EtaleMonoidInverseImage.HasInverseImage k]
+    (S : OriginalSquare f g h) (T : Over X.scheme) :
     monoidPullback (T.hom ≫ h.map) ≅ monoidPullback ((T.hom ≫ f.map) ≫ g.map) :=
   eqToIso (congrArg (fun k : T.left ⟶ Z.scheme => monoidPullback k)
     (parameter_base_eq f g h S T).symm)
