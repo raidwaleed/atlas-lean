@@ -30,3 +30,6 @@ Mathematics Subject Classification (MSC2020): 31B05.
 - [Subharmonic functions on the plane](is-subharmonic.md)
 - [Existence of the pure second partial derivatives](has-second-partial-derivatives.md)
 - [Subharmonic functions with second partial derivatives have nonnegative Laplacian](saks184-subharmonic-laplacian-nonneg.md)
+- [An isolated singularity of a harmonic function in dimension at least three is removable if the function grows more slowly than the Newtonian kernel](removal-of-an-isolated-harmonic-singularity-in-space.md)
+- [A harmonic function outside a ball, in dimension at least three, is harmonic at infinity if and only if it tends to zero at infinity](harmonic-at-infinity-means-tending-to-zero.md)
+- [Lower semicontinuous regularisation of the infimum of a family of superharmonic functions](regularised-infimum-of-superharmonic-functions.md)
