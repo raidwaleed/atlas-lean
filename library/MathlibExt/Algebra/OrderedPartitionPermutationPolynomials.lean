@@ -22,7 +22,8 @@ public import MathlibExt.FieldTheory.Finite.ShiftedPowerSumPermutationPolynomial
 # Ordered partitions into multiples
 
 `MetaMathlibExt.prime_dvd_sum_compositions_mul_prod_pow` proves the Vishwakarma–Singh
-congruence by scaling each entry of an ordered partition by the same positive integer.
+congruence by scaling each entry of an ordered partition by the same factor $a$ coprime to
+$p - 1$.
 -/
 
 namespace MetaMathlibExt
@@ -34,7 +35,7 @@ open Finset
 section Helpers
 
 -- Each admissible tuple occurs at exactly one index, its total divided by d.
-private theorem sum_by_total {s d b : ℕ} (hs : 0 < s) (hd : 0 < d)
+private theorem sum_by_total {s d b : ℕ} (hs : 0 < s)
     {S : Finset ℕ} (hS : S ⊆ Icc 1 b) (t : ℕ) :
     ∑ j ∈ Icc 1 (b * s / d),
       ∑ ω ∈ (Fintype.piFinset fun _ : Fin s => S).filter (fun ω => ∑ i, ω i = j * d),
@@ -47,6 +48,10 @@ private theorem sum_by_total {s d b : ℕ} (hs : 0 < s) (hd : 0 < d)
   have hbounds (i : Fin s) := mem_Icc.mp (hS (Fintype.mem_piFinset.mp hω i))
   have hpos : 0 < ∑ i, ω i :=
     sum_pos (fun i _ => (hbounds i).1) ⟨⟨0, hs⟩, mem_univ _⟩
+  -- With `d = 0` the index range is empty and `0` divides no positive total.
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have h0 : ¬ 0 ∣ ∑ i, ω i := fun h => hpos.ne' (Nat.eq_zero_of_zero_dvd h)
+    simp [h0]
   have hle : ∑ i, ω i ≤ b * s := calc
     _ ≤ ∑ _ : Fin s, b := sum_le_sum fun i _ => (hbounds i).2
     _ = _ := by simp [Nat.mul_comm]
@@ -62,9 +67,10 @@ private theorem sum_by_total {s d b : ℕ} (hs : 0 < s) (hd : 0 < d)
 
 end Helpers
 
-/-- **Vishwakarma–Singh congruence for ordered partitions into multiples.** Let $p$ be an odd
-prime and let $a, k, s, t$ be positive integers with $\gcd(a, p - 1) = 1$, $s \le p - 2$ and
-$k \equiv 1 \pmod{p(p-1)}$, such that $p^2 \mid k - 1$ whenever $p - 1 \mid t$. Let
+/-- **Vishwakarma–Singh congruence for ordered partitions into multiples.** Let $p$ be a
+prime, let $t$ be a positive integer and let $a, k, s$ be natural numbers with
+$\gcd(a, p - 1) = 1$, $s \le p - 2$ and $k \equiv 1 \pmod{p(p-1)}$, such that $p^2 \mid k - 1$
+whenever $p - 1 \mid t$. Let
 $\mu = \lfloor aks/(p - 1) \rfloor$. Then
 
 $$\sum_{j=1}^{\mu} \sum_{\omega} (\omega_1 \cdots \omega_s)^t \equiv 0 \pmod{p},$$
@@ -79,11 +85,15 @@ e.g. for $p = 5$, $a = 3$, $k = 21$, $s = t = 1$ the sum is $12$. The bound
 $\lfloor aks/(p - 1) \rfloor$ covers every multiple of $p - 1$ up to $aks$, the degree of the
 $s$-th power of $\sum_{n=1}^{k} (an)^t X^{an}$, to which the proof applies Hermite's criterion.
 
+The source also takes $p$ odd and $a, k, s$ positive; that setting is a special case of this
+statement. These assumptions are not needed: for $s = 0$ or $a = 0$ the range of $j$ is empty,
+$s \ge 1$ and $s \le p - 2$ force $p$ odd, and $k \equiv 1 \pmod{p(p-1)}$ forces $k \ge 1$.
+
 Source: Chandan Kumar Vishwakarma and Rajesh P. Singh, *A Congruence Identity on Ordered
 Partitions Using Permutation Polynomials*, INTEGERS 24 (2024), Article A12, Corollary 4
 (`integers-2024-A12-cor-4`). -/
 public theorem prime_dvd_sum_compositions_mul_prod_pow {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {a k s t : ℕ} (ha : 0 < a) (hap : a.Coprime (p - 1)) (hk : 0 < k) (hs : 0 < s)
+    {a k s t : ℕ} (hap : a.Coprime (p - 1))
     (hsp : s ≤ p - 2) (ht : 0 < t) (hkcong : k ≡ 1 [MOD p * (p - 1)])
     (hcases : (p - 1) ∣ t → p ^ 2 ∣ k - 1) :
     p ∣ ∑ j ∈ Finset.Icc 1 (a * k * s / (p - 1)),
@@ -91,15 +101,32 @@ public theorem prime_dvd_sum_compositions_mul_prod_pow {p : ℕ} (hp : p.Prime)
           (fun ω => ∑ i, ω i = j * (p - 1)),
         (∏ i, ω i) ^ t
     := by
-  have hd : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
+  -- With `s = 0` or `a = 0` the bound `a * k * s / (p - 1)` is `0`, so the sum is empty.
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · simp
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp
+  have hp2 : p ≠ 2 := by rintro rfl; omega
+  have hp3 : 3 ≤ p := lt_of_le_of_ne hp.two_le hp2.symm
+  -- `k ≡ 1 [MOD p * (p - 1)]` with `p * (p - 1) ≥ 6` rules out `k = 0`.
+  have hk : 0 < k := by
+    refine Nat.pos_of_ne_zero fun hk0 => ?_
+    subst hk0
+    have h1 : 1 < p * (p - 1) :=
+      calc 1 < 3 * 2 := by norm_num
+        _ ≤ p * (p - 1) := Nat.mul_le_mul hp3 (by omega)
+    have := hkcong
+    unfold Nat.ModEq at this
+    rw [Nat.zero_mod, Nat.mod_eq_of_lt h1] at this
+    omega
   have himage : (Icc 1 k).image (a * ·) ⊆ Icc 1 (a * k) := by
     intro n hn
     obtain ⟨m, hm, rfl⟩ := mem_image.mp hn
     obtain ⟨hm₁, hmk⟩ := mem_Icc.mp hm
     exact mem_Icc.mpr ⟨Nat.mul_pos ha hm₁, Nat.mul_le_mul_left a hmk⟩
   have h := prime_dvd_sum_compositions_prod_pow hp hp2 hk hs hsp ht hkcong hcases
-  rw [sum_by_total hs hd (Subset.rfl : Icc 1 k ⊆ Icc 1 k)] at h
-  rw [sum_by_total hs hd himage]
+  rw [sum_by_total hs (Subset.rfl : Icc 1 k ⊆ Icc 1 k)] at h
+  rw [sum_by_total hs himage]
   -- Scaling preserves divisibility of the total and contributes a common weight.
   apply (dvd_mul_of_dvd_right h ((a ^ s) ^ t)).trans
   rw [mul_sum]
