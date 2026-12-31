@@ -19,31 +19,35 @@ open BitstringEncoding
 example : equalProcessingTimeReleaseWeightedTardinessDec ∈ Cslib.Complexity.NP :=
   equalProcessingTimeReleaseWeightedTardiness_mem_NP
 
--- Empty job list, and a failed input decode with the same certificate.
-example : verify (bitEncode ((1, [], 0) : Inst)) (certificate 0 id id) = true := by decide
-example : verify [] (certificate 0 id id) = false := by decide
+-- Empty job list, and an input that does not decode.
+example : check ((1, [], 0), []) = true := by decide
+example : equalProcessingTimeReleaseWeightedTardinessDec [] = false := rfl
 
--- Release at 1, finish at 3, due at 2, weight 3: the exact prefix cost is 3.
-private def oneJob := bitEncode ((2, [(1, 2, 3)], 3) : Inst)
+-- Release at 1, finish at 3, due at 2, weight 3: the exact cost is 3.
+private def oneJob (K : ℕ) : Inst := (2, [(1, 2, 3)], K)
 
-example : verify oneJob (certificate 1 (fun _ => 1) (3 * ·)) = true := by decide
-example : verify oneJob (certificate 1 (fun _ => 1) (2 * ·)) = false := by decide
-example : verify oneJob (certificate 1 (fun _ => 0) (fun _ => 0)) = false := by decide
-example : verify oneJob (certificate 0 id id) = false := by decide
+example : check (oneJob 3, [1]) = true := by decide
+example : check (oneJob 2, [1]) = false := by decide
+example : check (oneJob 3, [0]) = false := by decide
+
+-- Every job needs exactly one start time.
+example : check (oneJob 3, []) = false := by decide
+example : check (oneJob 3, [1, 3]) = false := by decide
 
 -- The noncanonical payload [false] also decodes to processing time 2.
-example : verify (delimit [false] ++ bitEncode (([(1, 2, 3)], 3) : List (ℕ × ℕ × ℕ) × ℕ))
-    (certificate 1 (fun _ => 1) (3 * ·)) = true := by decide
+example : (bitDecode (delimit [false] ++ bitEncode (oneJob 3).2)).map (fun i => check (i, [1])) =
+    some true := by decide
 
 -- Neither a zero processing time nor a zero weight is allowed.
-example : verify (bitEncode ((0, [], 0) : Inst)) (certificate 0 id id) = false := by decide
-example : verify (bitEncode ((1, [(0, 1, 0)], 0) : Inst))
-    (certificate 1 (fun _ => 0) (fun _ => 0)) = false := by decide
+example : check ((0, [], 0), []) = false := by decide
+example : check ((1, [(0, 1, 0)], 0), [0]) = false := by decide
 
 -- Identical jobs must still occupy distinct, non-overlapping intervals.
-private def twins := bitEncode ((2, [(0, 4, 1), (0, 4, 1)], 0) : Inst)
+private def twins : Inst := (2, [(0, 4, 1), (0, 4, 1)], 0)
 
-example : verify twins (certificate 2 (2 * ·) (fun _ => 0)) = true := by decide
-example : verify twins (certificate 2 id (fun _ => 0)) = false := by decide
+example : check (twins, [0, 2]) = true := by decide
+example : check (twins, [2, 0]) = true := by decide
+example : check (twins, [0, 1]) = false := by decide
+example : check (twins, [0, 0]) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.EqualProcessingTimeReleaseWeightedTardiness
