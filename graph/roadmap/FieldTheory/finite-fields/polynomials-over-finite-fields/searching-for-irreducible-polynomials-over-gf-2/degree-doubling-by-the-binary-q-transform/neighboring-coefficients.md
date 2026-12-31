@@ -15,10 +15,6 @@ Also, if a monic self-reciprocal polynomial of degree $2n$ is the product $g g^*
 - [The binary Q-transform](the-binary-transform.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for computing coefficients of a product from its coefficients.
 
-## Expansion
-
-In $X^n f(X+X^{-1})$, inspect the two terms next to the extreme exponents: the top power contributes exponents of the wrong parity there, and powers below $n-1$ cannot reach them. For the product, use coefficient convolution and the reversal of the two near-end positions.
-
 ## Sources
 
 - S. Ugolini, [*Sequences of binary irreducible polynomials*](https://arxiv.org/pdf/1204.6692v2), arXiv:1204.6692v2 (1 September 2012), §3, Lemmas 3.2–3.3 and their proofs, p. 3. Published in *Discrete Mathematics* 313 (2013), 2656–2662.

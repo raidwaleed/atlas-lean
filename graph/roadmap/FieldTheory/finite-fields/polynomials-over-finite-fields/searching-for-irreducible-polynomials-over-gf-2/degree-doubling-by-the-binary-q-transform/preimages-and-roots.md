@@ -14,10 +14,6 @@ On $\mathbb P^1(\mathbb F_{2^r})$ put $\vartheta(0)=\vartheta(\infty)=\infty$ an
 - [The binary Q-transform](the-binary-transform.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
-## Expansion
-
-Evaluate the transform at the nonzero element $\beta$. The value is $\beta^n f(\vartheta(\beta))$; it vanishes because the latter factor evaluates at the given root. Keep the exceptional projective values out of this calculation.
-
 ## Sources
 
 - S. Ugolini, [*Sequences of binary irreducible polynomials*](https://arxiv.org/pdf/1204.6692v2), arXiv:1204.6692v2 (1 September 2012), §2, p. 2, definition of the map; §3, Lemma 3.4 and proof, p. 3. Published in *Discrete Mathematics* 313 (2013), 2656–2662.

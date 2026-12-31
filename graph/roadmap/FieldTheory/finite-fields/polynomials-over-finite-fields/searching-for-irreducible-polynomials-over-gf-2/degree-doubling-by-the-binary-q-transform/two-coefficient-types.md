@@ -20,10 +20,6 @@ The first entry is the coefficient just below the leading one; the second is the
 
 None; this is a definition.
 
-## Expansion
-
-Index coefficients by their powers in the original polynomial. The comparisons use the two field elements of $\mathbb F_2$ and do not require the two chosen positions to be distinct.
-
 ## Sources
 
 - S. Ugolini, [*Sequences of binary irreducible polynomials*](https://arxiv.org/pdf/1204.6692v2), arXiv:1204.6692v2 (1 September 2012), §1, p. 1, classification after Theorem 1.2. Published in *Discrete Mathematics* 313 (2013), 2656–2662.
