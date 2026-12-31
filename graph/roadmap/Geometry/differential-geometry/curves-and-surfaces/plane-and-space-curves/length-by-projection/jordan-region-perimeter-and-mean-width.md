@@ -8,6 +8,8 @@ $$
 
 where $w_F$ is the [directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md) and $\mathbb E_u$ averages over the unit vectors $u=(\cos\theta,\sin\theta)$ with $\theta$ uniform on $[0,2\pi)$.
 
+For every unit vector $u$, the projection $\{u\cdot x : x\in F\}$ of the filled region is an interval. It runs between the smallest and the largest value of $u\cdot x$ on the boundary curve $J$, so its length is $w_F(u)$.
+
 ## Depends on
 
 - [Directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md)

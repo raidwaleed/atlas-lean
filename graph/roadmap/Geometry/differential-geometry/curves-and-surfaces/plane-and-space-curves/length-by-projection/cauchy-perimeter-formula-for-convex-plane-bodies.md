@@ -8,6 +8,8 @@ $$
 
 where $w_K$ is the [directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md) and $\mathbb E_u$ averages over the unit vectors $u=(\cos\theta,\sin\theta)$ with $\theta$ uniform on $[0,2\pi)$. For a disc of radius $r$ every width is $2r$ and the formula gives $2\pi r$.
 
+By this formula, perimeter is monotone under inclusion for these bodies. This fails when the smaller set is not convex: the simple star-shaped polygon with sixteen equally spaced vertex directions and alternating radii $1$ and $1/4$ lies in the unit disc, but each side has length at least $1-1/4$, so its perimeter is at least $12>2\pi$.
+
 ## Depends on
 
 - [Convex set](../../../../convex-geometry/convex-set.md)
