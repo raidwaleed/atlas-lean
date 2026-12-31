@@ -41,32 +41,38 @@ namespace MathlibExt.GroupTheory.FreeGroupAutomorphism.Internal.Punctures
 
 open Multiplicative
 
-/-- The free group of rank two. -/
+-- The free group of rank two.
+@[nolint docBlame]
 public abbrev F := FreeGroup (Fin 2)
-/-- The abelianization `ℤ²` of the free group of rank two. -/
+-- The abelianization `ℤ²` of the free group of rank two.
+@[nolint docBlame]
 public abbrev Deck := Multiplicative ℤ × Multiplicative ℤ
-/-- The free group with the basis `ℤ²`. -/
+-- The free group with the basis `ℤ²`.
+@[nolint docBlame]
 public abbrev K := FreeGroup Deck
 
-/-- The abelianization of the free group of rank two, by the two exponent sums. -/
-@[expose] public def pos : F →* Deck :=
+-- The abelianization of the free group of rank two, by the two exponent sums.
+@[expose, nolint docBlame] public def pos : F →* Deck :=
   (BraidGroupFourAutFreeGroupTwoKourovka17Problem14Wanted.coord 0).prod
     (BraidGroupFourAutFreeGroupTwoKourovka17Problem14Wanted.coord 1)
 
-/-- The commutator of the two generators. -/
-@[expose] public def meridian : F :=
+-- The commutator of the two generators.
+@[expose, nolint docBlame] public def meridian : F :=
   FreeGroup.of 0 * FreeGroup.of 1 * (FreeGroup.of 0)⁻¹ * (FreeGroup.of 1)⁻¹
 
-/-- The automorphism acts on the abelianization without nonzero periodic vectors. -/
-@[expose] public def ExpandingPlane (β : MulAut F) :=
+-- The automorphism acts on the abelianization without nonzero periodic vectors.
+@[expose, nolint docBlame] public def ExpandingPlane (β : MulAut F) :=
   ∃ A : MulAut Deck, (∀ w, pos (β w) = A (pos w)) ∧
     ∀ m : ℕ, 0 < m → ∀ z, (A ^ m) z = z → z = 1
 
-/-- The first generator. -/
+-- The first generator.
+@[nolint docBlame]
 public abbrev a : F := FreeGroup.of 0
-/-- The second generator. -/
+-- The second generator.
+@[nolint docBlame]
 public abbrev b : F := FreeGroup.of 1
-/-- The point of `ℤ²` with given coordinates. -/
+-- The point of `ℤ²` with given coordinates.
+@[nolint docBlame]
 public abbrev point (x y : ℤ) : Deck := (ofAdd x, ofAdd y)
 
 -- The point of the first generator.
@@ -132,8 +138,9 @@ private def sensor (G : Type) [Group G] : Deck →* MulAut (Deck → G) where
 private def edgeLift (f : Fin 2 → Deck → G) : F →* (Deck → G) ⋊[sensor G] Deck :=
   FreeGroup.lift fun i => ⟨f i, pos (FreeGroup.of i)⟩
 
-/-- The product of the weights `f` along the edges of the path that a word describes from the point
-`z`. -/
+-- The product of the weights `f` along the edges of the path that a word describes from the point
+-- `z`.
+@[nolint docBlame]
 public def edgeRead (f : Fin 2 → Deck → G) (w : F) (z : Deck) : G := (edgeLift f w).left z
 
 -- The reading of a product.
@@ -317,8 +324,9 @@ public theorem pair_unique {G : Type} [Group G] (f g : F →* G)
   · exact ha
   · exact hb
 
-/-- The endomorphism with given images of the generators. -/
-@[expose] public def pair (x y : F) : F →* F := FreeGroup.lift fun i => if i = 0 then x else y
+-- The endomorphism with given images of the generators.
+@[expose, nolint docBlame]
+public def pair (x y : F) : F →* F := FreeGroup.lift fun i => if i = 0 then x else y
 -- The image of the first generator.
 public theorem pair_a (x y : F) : pair x y a = x := by simp [pair, a]
 -- The image of the second generator.
@@ -500,8 +508,8 @@ private theorem ray_congr {u v : F} (hu : Ray u) (hv : Ray v) (h : pos u = pos v
   rw [MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_mul, map_inv, map_zpow, hd] at he
   exact ⟨k, by rw [he, conj_pow]⟩
 
-/-- The conjugate of the commutator by `w`. -/
-@[expose] public def loopAt (w : F) := w * meridian * w⁻¹
+-- The conjugate of the commutator by `w`.
+@[expose, nolint docBlame] public def loopAt (w : F) := w * meridian * w⁻¹
 
 private theorem loop_change {H : Subgroup F} {v w : F} (hv : loopAt v ∈ H)
     (h : w * v⁻¹ ∈ H) : loopAt w ∈ H := by
@@ -707,8 +715,8 @@ private theorem integer_hull (i j : ℤ) : loopAt (a ^ i * b ^ j) ∈ hull := by
   cases i <;> cases j <;> simp only [Int.ofNat_eq_natCast, zpow_natCast, zpow_negSucc,
     ← inv_pow] <;> first | apply northeast | apply northwest | apply southeast | apply southwest
 
-/-- The standard element over a point. -/
-@[expose] public def strand (z : Deck) := a ^ z.1.toAdd * b ^ z.2.toAdd
+-- The standard element over a point.
+@[expose, nolint docBlame] public def strand (z : Deck) := a ^ z.1.toAdd * b ^ z.2.toAdd
 
 private theorem strand_one : strand 1 = 1 := by simp [strand]
 
@@ -964,8 +972,9 @@ private theorem rotated_rays {φ : MulAut F} {A : MulAut Deck}
   dsimp only [r]
   rw [ht, show -n (A i) = 1 + -n i by omega, zpow_add, zpow_one, MulAut.mul_apply]
 
-/-- A basis of the kernel of the abelianization by conjugates of the commutator that `φ` permutes
-through the linear map `A`. -/
+-- A basis of the kernel of the abelianization by conjugates of the commutator that `φ` permutes
+-- through the linear map `A`.
+@[nolint docBlame]
 public structure LinearBasis (φ : MulAut F) (A : MulAut Deck) where
   /-- The embedding of the free group on `ℤ²` onto the kernel of `pos`. -/
   j : K →* F
