@@ -43,7 +43,13 @@ open MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open scoped Simplicial
 
-variable {p : ℕ} {X : FpSchemes p} {J : Type} [Category.{0} J] (H : J ⥤ Over X.left)
+universe u v
+
+variable {p : ℕ} {X : FpSchemes p}
+
+section Diagram
+
+variable {J : Type u} [Category.{v} J] (H : J ⥤ Over X.left)
 
 /-- The original diagram is over Fp through its literal augmentation to X. -/
 def fpDiagram : J ⥤ FpSchemes p where
@@ -80,6 +86,11 @@ variable {F : FrobeniusSource p} (G : GlobalPerfectionSource F)
 def perfectedDiagram : J ⥤ Over (G.functor.obj X).left :=
   fpOverDiagram H ⋙ Over.post G.functor ⋙
     Over.post (Over.forget (affine (CommRingCat.of (ZMod p))))
+
+end Diagram
+
+variable {J : Type} [Category.{0} J] (H : J ⥤ Over X.left)
+variable {F : FrobeniusSource p} (G : GlobalPerfectionSource F)
 
 /-- The original perfect-complex category on the actual global perfection. -/
 def perfectedPerf {N : ShuffleAlgebraFunctor ℤ} {S : AffineScalarSystem N}
