@@ -10,11 +10,13 @@ A rule that picks transitions on the fly builds accepting runs on all accepted w
 
 ## Proof depends on
 
-None.
+- [Language-maximal choices of a resolver build accepting runs](language-maximal-choices-give-accepting-runs.md): the direction from language-maximal choices to accepting runs on all accepted words.
+- [A resolver that builds accepting runs on all accepted words makes language-maximal choices](accepting-runs-force-language-maximal-choices.md): the converse direction.
+- [History-deterministic VASS have positional resolvers](positional-resolvers-of-history-deterministic-vass.md): the consequence for history-deterministic $\varepsilon$-free VASS.
 
 ## Expansion
 
-A good expansion adds pages for the two directions of the characterization and for the positional resolvers, each proved for resolvers that may return no transition.
+- Formalize the characterization and the positional resolvers.
 
 ## Sources
 
