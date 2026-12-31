@@ -19,6 +19,10 @@ of the ratio of residual variances.
 The statement applies at each time, hence also to stationary `k`-th differences of
 ARIMA series; the nested-projection property requires only the stated moment conditions.
 
+Ordinary least squares on a common set of observations is the projection above for the uniform empirical law, with the same divisor in both residual covariances. The frequency-domain comparison in Zou et al., Methods, Eqs. (7)–(14), first makes the relevant innovation covariance blocks orthogonal and then Fourier transforms the two systems. A common differencing factor $(1-e^{-i\omega})^k$ cancels from the transfer comparison wherever it is nonzero. Recovering the time-domain value by averaging the spectral measure over $[-\pi,\pi]$ requires the spectral decomposition hypotheses; it does not follow just from nesting the two regressions.
+
+Zou et al. (2010) use bootstrap intervals excluding zero to flag interactions and consider their time scales by frequency.
+
 ## Sources
 
 - C. Zou, C. Ladroue, S. Guo and J. Feng, "Identifying interactions in the time and frequency domains in local and global networks - A Granger Causality Approach", BMC Bioinformatics 11, 337 (2010), Methods, conditional Granger causality in the time domain, Eqs. (1)-(6), https://doi.org/10.1186/1471-2105-11-337.
