@@ -47,6 +47,10 @@ drawn at random from the infinitely many survivors. The numbers `n₁`, `n₂`, 
   boundary values.
 * `measureReal_exists_eq_last`: for any Markov chain with this transition matrix started at `i`,
   `u_i` is the probability that `A` is eventually fixed.
+* `fixationProb_characterization`: for `N ≥ 1`, one theorem with these four clauses: `0` and `2N`
+  are absorbing; for any Markov chain with this transition matrix started at `i`, `u_i` is the
+  probability that `A` is eventually fixed; `u` solves the equations at every state; and `u` is the
+  only real vector with `u_0 = 0` and `u_{2N} = 1` that solves the equations at `0 < i < 2N`.
 
 ## References
 
@@ -415,5 +419,45 @@ theorem measureReal_exists_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : M
     {i : Fin (2 * N + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) :
     μ.real {ω | ∃ t, X t ω = Fin.last (2 * N)} = fixationProb N w i :=
   hX.measureReal_exists_eq_absorptionProb h0 (viabilityWF_prob_last_last N w)
+
+/-- **Characterization of the fixation probabilities under viability selection.** Let $N \ge 1$,
+let $w$ be viabilities with $w_{AA} > 0$, $w_{Aa} \ge 0$ and $w_{aa} > 0$, and let
+$P(j \mid i)$, $0 \le i, j \le 2N$, be the transition probabilities of the Wright–Fisher chain
+with viability selection (`viabilityWF`): the probability of $j$ copies of $A$ in the next
+generation, given $i$ copies in the present one. Let $u_i$ be the fixation probability from $i$
+copies (`fixationProb`). Then:
+
+* the states $0$ and $2N$ are absorbing: $P(0 \mid 0) = P(2N \mid 2N) = 1$;
+* for every Markov chain $X$ with this transition matrix on a probability space that starts with
+  $i$ copies almost surely, the probability that $A$ is eventually fixed, that is, that $X_t = 2N$
+  for some $t$, is $u_i$;
+* $u_i = \sum_{j = 0}^{2N} P(j \mid i)\,u_j$ for every $0 \le i \le 2N$;
+* a real vector $x$ on $\{0, 1, \dots, 2N\}$ satisfies $x_0 = 0$, $x_{2N} = 1$ and
+  $x_i = \sum_{j = 0}^{2N} P(j \mid i)\,x_j$ for $0 < i < 2N$ if and only if $x = u$. In
+  particular $u_0 = 0$ and $u_{2N} = 1$.
+
+Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
+Section VII.8, pp. 320–322, (VII-71)–(VII-73) and the boundary values $u_0 = 0$ and $u_{2N} = 1$;
+the conditions $w_{AA} > 0$ and $w_{aa} > 0$ and the uniqueness are added here. The parts are
+`viabilityWF_prob_zero_zero`, `viabilityWF_prob_last_last`, `measureReal_exists_eq_last` and
+`fixationProb_spec`. -/
+theorem fixationProb_characterization {N : ℕ} (hN : 0 < N) (w : Viabilities) :
+    ((viabilityWF N w).prob 0 0 = 1 ∧
+        (viabilityWF N w).prob (Fin.last (2 * N)) (Fin.last (2 * N)) = 1) ∧
+      (∀ {Ω : Type*} {m : MeasurableSpace Ω} (μ : Measure Ω) [IsProbabilityMeasure μ]
+        (X : ℕ → Ω → Fin (2 * N + 1)) (ℱ : Filtration ℕ m) (i : Fin (2 * N + 1)),
+        IsFiniteMarkovChain X (viabilityWF N w) ℱ μ → (∀ᵐ ω ∂μ, X 0 ω = i) →
+          μ.real {ω | ∃ t, X t ω = Fin.last (2 * N)} = fixationProb N w i) ∧
+      (∀ i, fixationProb N w i = ∑ j, (viabilityWF N w).prob i j * fixationProb N w j) ∧
+      ∀ x : Fin (2 * N + 1) → ℝ,
+        (x 0 = 0 ∧ x (Fin.last (2 * N)) = 1 ∧
+          ∀ i : Fin (2 * N + 1), 0 < (i : ℕ) → (i : ℕ) < 2 * N →
+            x i = ∑ j, (viabilityWF N w).prob i j * x j) ↔ x = fixationProb N w := by
+  obtain ⟨heq, hzero, hlast, huniq⟩ := fixationProb_spec hN w
+  refine ⟨⟨viabilityWF_prob_zero_zero N w, viabilityWF_prob_last_last N w⟩,
+    fun μ _ X ℱ i hX h0 => measureReal_exists_eq_last hX h0, heq, fun x => ⟨fun h =>
+      huniq x h.1 h.2.1 h.2.2, ?_⟩⟩
+  rintro rfl
+  exact ⟨hzero, hlast, fun i _ _ => heq i⟩
 
 end Domains.Biology.PopulationGenetics.WrightFisherViabilitySelection
