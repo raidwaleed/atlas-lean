@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.KernelDefs
 public import CSLibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBoundedDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.PlanarKernelDegreeBounded.Complete
@@ -40,8 +41,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBounde
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding
 open PlanarKernelDegreeBounded
 
-/-- The vertices that a Grundy numbering sends to `0` form a kernel. -/
-private theorem kernel_of_grundy {i : Kernel.KernelInstance}
+/-- A digraph admitting a Grundy numbering has a kernel. The proof takes the vertices numbered
+zero. -/
+public theorem kernel_of_grundy {i : Kernel.KernelInstance}
     (h : GraphGrundyNumbering.GraphGrundyNumberingFeasible i) : Kernel.KernelFeasible i := by
   obtain ⟨f, hf⟩ := h
   refine ⟨Finset.univ.filter fun v => f v = 0, ?_, ?_⟩
