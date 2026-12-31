@@ -22,16 +22,11 @@ Here $f\ne 0$ is a condition on the formal polynomial. The minimum is over integ
 ## Proof depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for treating a polynomial as univariate in one coordinate.
-- In §3.2 (v2, p. 8), division by a monic linear factor and cancellation of differences at the remaining roots bound the number of roots in one coordinate set, without assuming the whole ring is a domain.
-- The induction in §3.2 applies the bound to the leading coefficient in the last variable and counts nonzero evaluations on the corresponding fibers. Lemma 2.4 (v2, p. 6) compares the restricted product minimum on those fibers with the minimum for the full grid.
 - [Fixing the last entry bounds the product minimum](fixing-the-last-entry.md)
 - [The root bound for a set with cancellable differences](root-bound-with-cancellable-differences.md)
 - [Counting nonzero values on fibers with a nonzero leading coefficient](nonzero-values-on-leading-coefficient-fibers.md)
-
-## Expansion
-
-
-Use the prefilled product minimum and the fixed-last-entry comparison together with the univariate root bound and the leading-coefficient fiber count. To complete the induction, justify the comparison between the shorter-grid minimum at the leading coefficient’s actual degree and the one at the total-degree budget minus the last-variable degree, checking that the latter gives a feasible tuple sum (§§3.1–3.2, v2, pp. 7–8).
+- [The product minimum grows with the prescribed sum](product-minimum-grows-with-the-sum.md)
+- [The degree comparison in the induction for the grid bound](degree-comparison-in-the-grid-induction.md)
 
 ## Related results
 
