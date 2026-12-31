@@ -23,10 +23,10 @@ open MetaMathlibExt.Complexity.NPComplete.CaterpillarArboricityTwo
 
 private def triangle : CaterpillarArboricityTwoInstance := (4, [(0, 1), (1, 2), (2, 0)])
 
-private def witness : Cert := (triangle.2, [(0, 1, 1), (1, 2, 2)], [(0, 2, 0)])
+private def witness : Cert := ([(0, 1, 1), (1, 2, 2)], [(0, 2, 0)])
 
 -- The input edge `(2, 0)` appears reversed in the second forest.
-example : verify (bitEncode triangle, bitEncode witness) = true := by decide
+example : check triangle witness = true := by decide
 
 example : caterpillarArboricityTwoDec (bitEncode triangle) = true := by
   classical
@@ -34,8 +34,8 @@ example : caterpillarArboricityTwoDec (bitEncode triangle) = true := by
   exact check_sound (c := witness) (by decide)
 
 -- One edge assigned twice, or left unassigned.
-example : check triangle (triangle.2, witness.2.1, [(0, 2, 0), (1, 2, 0)]) = false := by decide
-example : check triangle (triangle.2, witness.2.1, []) = false := by decide
+example : check triangle (witness.1, [(0, 2, 0), (1, 2, 0)]) = false := by decide
+example : check triangle (witness.1, []) = false := by decide
 
 -- A directed cycle, a fork and two incoming spine edges fail the pair checks.
 example : valid [(0, 1, 1), (1, 2, 2), (2, 0, 3)] = false := by decide
@@ -43,9 +43,13 @@ example : valid [(0, 1, 0), (0, 2, 0)] = false := by decide
 example : valid [(0, 2, 1), (1, 2, 1)] = false := by decide
 example : valid [(0, 2, 0), (1, 2, 0), (3, 2, 1)] = true := by decide
 
--- Empty graph, invalid framing and repeated undirected edges.
-example : check (0, []) ([], [], []) = true := by decide
-example : verify (bitEncode triangle, []) = false := by decide
+-- Empty graph, empty certificate, an endpoint out of range, a repeated edge, invalid framing and
+-- repeated undirected edges.
+example : check (0, []) ([], []) = true := by decide
+example : check triangle ([], []) = false := by decide
+example : check (2, [(0, 2)]) ([(0, 2, 0)], []) = false := by decide
+example : check (2, [(0, 1), (0, 1)]) ([(0, 1, 0)], []) = false := by decide
+example : check (2, [(0, 1), (1, 0)]) ([(0, 1, 0)], []) = false := by decide
 example : caterpillarArboricityTwoDec [true] = false := by
   have h : bitDecode (α := CaterpillarArboricityTwoInstance) [true] = none := rfl
   simp [caterpillarArboricityTwoDec, h]
