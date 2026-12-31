@@ -31,11 +31,13 @@ This identity applies to every path, regardless of its probability.
 
 ## Proof depends on
 
-- [Splitting a product at an interval endpoint](../../../Algebra/big-operators/splitting-a-product-at-an-interval-endpoint/statement.md)
+- [Splitting a product at an interval endpoint](../../../Algebra/big-operators/splitting-a-product-at-an-interval-endpoint/statement.md), at $\tau\le\tau+1\le m$, for $D_{\tau,m}(x)=v_s(\tau)\,D_{\tau+1,m}(x')$ when $m\ge\tau+1$, the factors with $k\ge\tau+1$ depending only on $x'$.
+- Writing a sum over the dates $a\le m\le n$ as a sum over the half-open interval $a\le m<n+1$, and then splitting off its first term (plain text; Mathlib, `Finset.Ico_succ_right_eq_Icc`, `Finset.sum_eq_sum_Ico_succ_bot`); the empty and one-point intervals give the empty product $D_{\tau,\tau}=1$, the one-factor product $D_{\tau,\tau+1}=v_s(\tau)$, the empty transition sum and the one-term state sum at the terminal date (plain text; Mathlib, `Finset.Ico_self`, `Nat.Ico_succ_singleton`, `Finset.prod_empty`, `Finset.sum_empty`, `Finset.prod_singleton`, `Finset.sum_singleton`).
+- [Multiplying a finite sum by a constant](../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md), for pulling $v_s(\tau)$ out of the remaining sums, and distributivity for combining the factored terms (plain text; Mathlib, `mul_add`).
 
 ## Expansion
 
-Separate the definition of the discounted loss on a path from the terminal and one-step identities. The distinction between a payment for entering the next state and a payment for occupying it matters even on the last step.
+- Formalize the statement.
 
 ## Sources
 
