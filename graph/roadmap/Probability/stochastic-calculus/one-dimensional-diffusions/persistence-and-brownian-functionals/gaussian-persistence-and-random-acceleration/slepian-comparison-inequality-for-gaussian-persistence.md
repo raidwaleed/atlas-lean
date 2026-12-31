@@ -2,7 +2,7 @@
 
 Increasing the pairwise covariances of a centered Gaussian process can only increase the probability that its supremum stays below a threshold, yielding supermultiplicativity and existence of the persistence exponent whenever the correlation function is nonnegative.
 
-Let $(X_t)_{t \in I}$ and $(Y_t)_{t \in I}$ be two centered, separable (or continuous-path) real Gaussian processes indexed by a set $I$ such that $\mathbb{E}[X_t^2] = \mathbb{E}[Y_t^2]$ for every $t \in I$ and
+Let $(X_t)_{t \in I}$ and $(Y_t)_{t \in I}$ be two centered, separable (or continuous-path when $I$ is a separable metric space) real Gaussian processes indexed by a set $I$ such that $\mathbb{E}[X_t^2] = \mathbb{E}[Y_t^2]$ for every $t \in I$ and
 
 $$
 \mathbb{E}[X_s X_t] \ge \mathbb{E}[Y_s Y_t] \qquad \text{for all } s, t \in I.
