@@ -15,7 +15,6 @@ public import PhyslibExt.Circuits.IndexOneDuhamel
 
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.LinearCombination
@@ -155,16 +154,11 @@ lemma contDiff_reducedField {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix m n ℝ) (D : Matrix m m ℝ) [Invertible D]
     (f : ℝ → n → ℝ) (g : ℝ → m → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) :
     ContDiff ℝ 2 (Function.uncurry (reducedField A B C D f g)) := by
-  have hop : ∀ v : n → ℝ, (schur A B C D).mulVecLin.toContinuousLinearMap v
-      = schur A B C D *ᵥ v := fun v => by simp
   have hfun : Function.uncurry (reducedField A B C D f g) =
       fun p : ℝ × (n → ℝ) => (schur A B C D).mulVecLin.toContinuousLinearMap p.2
         + reducedForcingPath B D f g p.1 := by
-    apply funext
-    intro ⟨t, v⟩
-    change reducedField A B C D f g t v = _
-    unfold reducedField
-    rw [hop]
+    funext ⟨t, v⟩
+    simp [reducedField]
   rw [hfun]
   exact ((schur A B C D).mulVecLin.toContinuousLinearMap.contDiff.comp contDiff_snd).add
     ((hf.sub (B.mulVecLin.toContinuousLinearMap.contDiff.comp
@@ -176,18 +170,9 @@ lemma lipschitzWith_reducedField {n m : Type*} [Fintype n] [Fintype m] [Decidabl
     [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix m n ℝ) (D : Matrix m m ℝ)
     [Invertible D] (f : ℝ → n → ℝ) (g : ℝ → m → ℝ) (t : ℝ) :
     LipschitzWith (reducedLipschitzConstant A B C D) (reducedField A B C D f g t) := by
-  have hfield : reducedField A B C D f g t =
-      fun v => reducedOperator A B C D v + reducedForcingPath B D f g t := by
-    ext v
-    simp [reducedField, reducedOperator_apply]
-  rw [hfield]
-  unfold reducedLipschitzConstant
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  have h := (reducedOperator A B C D).lipschitzWith.dist_le_mul x y
-  rw [dist_eq_norm] at h
-  rw [dist_eq_norm, add_sub_add_right_eq_sub]
-  exact h
+  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  simp only [reducedField, ← reducedOperator_apply, dist_add_right]
+  exact (reducedOperator A B C D).lipschitzWith.dist_le_mul x y
 
 /-- Pointwise index-one elimination: with `y` the algebraic reconstruction, the right-hand side of
 the differential equation is the reduced field. -/
@@ -211,29 +196,13 @@ theorem solvesDescriptorOn_iff {n m : Type*} [Fintype n] [Fintype m] [DecidableE
     SolvesDescriptorOn A B C D f g t₀ T x y ↔
       (∀ t ∈ Set.Icc t₀ T, HasDerivAt x (reducedField A B C D f g t (x t)) t) ∧
         ∀ t ∈ Set.Icc t₀ T, y t = algebraicReconstruction D C (x t) (g t) := by
-  constructor
-  · intro h
-    constructor
-    · intro t ht
-      obtain ⟨hderiv, halg⟩ := h t ht
-      have hy : y t = algebraicReconstruction D C (x t) (g t) :=
-        eq_algebraicReconstruction_of_algebraicEquation C D _ _ _ halg
-      have heq : A *ᵥ x t + B *ᵥ y t + f t = reducedField A B C D f g t (x t) :=
-        descriptorRHS_eq_reducedField A B C D f g t _ _ hy
-      rwa [heq] at hderiv
-    · intro t ht
-      obtain ⟨_, halg⟩ := h t ht
-      exact eq_algebraicReconstruction_of_algebraicEquation C D _ _ _ halg
-  · intro h t ht
-    obtain ⟨hxred, hyrec⟩ := h
-    have hy : y t = algebraicReconstruction D C (x t) (g t) := hyrec t ht
-    have hx : HasDerivAt x (reducedField A B C D f g t (x t)) t := hxred t ht
-    have heq : A *ᵥ x t + B *ᵥ y t + f t = reducedField A B C D f g t (x t) :=
-      descriptorRHS_eq_reducedField A B C D f g t _ _ hy
-    have halg : C *ᵥ x t + D *ᵥ y t + g t = 0 :=
-      algebraicEquation_of_eq_algebraicReconstruction C D _ _ _ hy
-    rw [← heq] at hx
-    exact ⟨hx, halg⟩
+  rw [← forall₂_and]
+  refine forall₂_congr fun t _ => ?_
+  have halg : C *ᵥ x t + D *ᵥ y t + g t = 0 ↔ y t = algebraicReconstruction D C (x t) (g t) :=
+    ⟨eq_algebraicReconstruction_of_algebraicEquation C D _ _ _,
+      algebraicEquation_of_eq_algebraicReconstruction C D _ _ _⟩
+  rw [halg]
+  exact and_congr_left fun hy => by rw [descriptorRHS_eq_reducedField A B C D f g t _ _ hy]
 
 /-- **Existence on the horizon.** With continuous forcing and a consistent initial pair, the
 descriptor system has a solution on `[t₀, T]` through `(x₀, y₀)`, for every horizon: the global
@@ -283,17 +252,13 @@ lemma norm_algebraicReconstruction_sub_le {n m : Type*} [Fintype n] [Fintype m]
     (u w : n → ℝ) (g₀ : m → ℝ) :
     ‖algebraicReconstruction D C u g₀ - algebraicReconstruction D C w g₀‖ ≤
       reconstructionGain C D * ‖u - w‖ := by
-  have hop : ∀ v : n → ℝ, (LinearMap.toContinuousLinearMap (Matrix.toLin' (D⁻¹ * C))) v
-      = (D⁻¹ * C) *ᵥ v := fun v => by simp [Matrix.toLin'_apply]
   have hdiff : algebraicReconstruction D C u g₀ - algebraicReconstruction D C w g₀ =
       -((LinearMap.toContinuousLinearMap (Matrix.toLin' (D⁻¹ * C))) (u - w)) := by
-    unfold algebraicReconstruction
-    simp only [sub_neg_eq_add, Matrix.mulVec_add, Matrix.mulVec_sub, ← Matrix.mulVec_mulVec,
-      hop]
+    simp only [algebraicReconstruction, sub_neg_eq_add, Matrix.mulVec_add, Matrix.mulVec_sub,
+      LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
     abel
   rw [hdiff, norm_neg]
-  unfold reconstructionGain
-  exact (LinearMap.toContinuousLinearMap (Matrix.toLin' (D⁻¹ * C))).le_opNorm _
+  exact ContinuousLinearMap.le_opNorm _ _
 
 /-- **Explicit Euler for the index-one system (headline).** Let `D` be invertible, the forcing
 `f, g` be `C²`, `t₀ < T`, and `(x₀, y₀)` be consistent at `t₀`. Then (1) the descriptor system has
@@ -323,89 +288,42 @@ theorem indexOneEuler_error {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n
                   reconstructionGain C D *
                     (Real.exp ((reducedLipschitzConstant A B C D : ℝ) * (T - t₀)) *
                       ‖X 0 - x₀‖ + K * h) := by
-  have hexists :=
-    exists_solvesDescriptorOn A B C D f g hf.continuous hg.continuous t₀ T x₀ y₀ hcons
-  have hfF : ContDiff ℝ 2 (Function.uncurry (reducedField A B C D f g)) :=
-    contDiff_reducedField A B C D f g hf hg
-  have hlipF : ∀ t ∈ Set.Icc t₀ T, LipschitzWith (reducedLipschitzConstant A B C D)
-      (reducedField A B C D f g t) :=
-    fun t _ => lipschitzWith_reducedField A B C D f g t
   obtain ⟨xE, hxE0, hxE, CE, hC⟩ :=
     MathlibExt.Analysis.ODE.ExplicitEulerWanted.explicit_euler_first_order_convergence
-      (reducedField A B C D f g) t₀ T x₀ (reducedLipschitzConstant A B C D) hT hfF hlipF
-  refine ⟨hexists, max CE 0, le_max_right _ _, ?_⟩
+      (reducedField A B C D f g) t₀ T x₀ (reducedLipschitzConstant A B C D) hT
+      (contDiff_reducedField A B C D f g hf hg)
+      fun t _ => lipschitzWith_reducedField A B C D f g t
+  refine ⟨exists_solvesDescriptorOn A B C D f g hf.continuous hg.continuous t₀ T x₀ y₀ hcons,
+    max CE 0, le_max_right _ _, ?_⟩
   intro x y hx0 hsol h hh X hX k hkh
-  rw [solvesDescriptorOn_iff] at hsol
-  obtain ⟨hxred, hyrec⟩ := hsol
-  have hunique : Set.EqOn x xE (Set.Icc t₀ T) := by
-    refine ODE_solution_unique_of_mem_Icc_right (v := reducedField A B C D f g)
-      (s := fun _ => Set.univ) (K := reducedLipschitzConstant A B C D) ?hv ?hf ?hf' ?hfs
-      ?hg ?hg' ?hgs ?ha
-    · intro t ht
-      exact (lipschitzWith_reducedField A B C D f g t).lipschitzOnWith
-    · intro t ht
-      exact (hxred t ht).continuousAt.continuousWithinAt
-    · intro t ht
-      exact (hxred t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt
-    · intro t ht
-      exact Set.mem_univ _
-    · intro t ht
-      exact (hxE t ht).continuousAt.continuousWithinAt
-    · intro t ht
-      exact (hxE t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt
-    · intro t ht
-      exact Set.mem_univ _
-    · exact hx0.trans hxE0.symm
-  have hEx : ∃ X' : ℕ → (n → ℝ), X' 0 = x₀ ∧
-      (∀ n, X' (n + 1) = X' n + h • reducedField A B C D f g (t₀ + (n : ℝ) * h) (X' n)) := by
-    refine ⟨Nat.rec (motive := fun _ => n → ℝ) x₀
-      (fun k Xk => Xk + h • reducedField A B C D f g (t₀ + (k : ℝ) * h) Xk), rfl,
-      fun k => rfl⟩
-  obtain ⟨X', hX'0, hX'rec⟩ := hEx
-  have hX'seq : IsReducedEulerSequence A B C D f g t₀ h X' := hX'rec
-  have hkh0 : 0 ≤ (k : ℝ) * h := mul_nonneg (Nat.cast_nonneg _) hh.1.le
+  obtain ⟨hxred, hyrec⟩ := (solvesDescriptorOn_iff A B C D f g t₀ T x y).1 hsol
+  have hunique : Set.EqOn x xE (Set.Icc t₀ T) :=
+    ODE_solution_unique_of_mem_Icc_right (v := reducedField A B C D f g) (s := fun _ => Set.univ)
+      (fun t _ => (lipschitzWith_reducedField A B C D f g t).lipschitzOnWith)
+      (HasDerivAt.continuousOn hxred)
+      (fun t ht => (hxred t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
+      (fun _ _ => Set.mem_univ _) (HasDerivAt.continuousOn hxE)
+      (fun t ht => (hxE t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
+      (fun _ _ => Set.mem_univ _) (hx0.trans hxE0.symm)
+  let X' : ℕ → n → ℝ := Nat.rec x₀
+    fun k Xk => Xk + h • reducedField A B C D f g (t₀ + (k : ℝ) * h) Xk
   have hmem : t₀ + (k : ℝ) * h ∈ Set.Icc t₀ T :=
-    ⟨le_add_of_nonneg_right hkh0, by linarith⟩
-  have hxeq : x (t₀ + (k : ℝ) * h) = xE (t₀ + (k : ℝ) * h) := hunique hmem
-  have hstab0 :=
-    norm_sub_le_of_isReducedEulerSequence A B C D f g t₀ h hh.1.le X X' hX hX'seq k
-  rw [hX'0] at hstab0
-  have hmono : Real.exp ((reducedLipschitzConstant A B C D : ℝ) * ((k : ℝ) * h)) * ‖X 0 - x₀‖ ≤
+    ⟨le_add_of_nonneg_right (mul_nonneg k.cast_nonneg hh.1.le), by linarith⟩
+  have hstab : ‖X k - X' k‖ ≤
       Real.exp ((reducedLipschitzConstant A B C D : ℝ) * (T - t₀)) * ‖X 0 - x₀‖ :=
-    mul_le_mul_of_nonneg_right
-      (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hkh (by positivity))) (norm_nonneg _)
-  have hstab := hstab0.trans hmono
-  have hprov0 := hC h hh X' hX'0 hX'rec k hkh
-  have hCK : CE * h ≤ max CE 0 * h := mul_le_mul_of_nonneg_right (le_max_left _ _) hh.1.le
+    (norm_sub_le_of_isReducedEulerSequence A B C D f g t₀ h hh.1.le X X' hX
+      (fun _ => rfl) k).trans (mul_le_mul_of_nonneg_right
+        (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hkh (by positivity))) (norm_nonneg _))
   have hprov : ‖X' k - x (t₀ + (k : ℝ) * h)‖ ≤ max CE 0 * h := by
-    rw [hxeq]
-    exact hprov0.trans hCK
-  have htri : ‖X k - x (t₀ + (k : ℝ) * h)‖ ≤
-      ‖X k - X' k‖ + ‖X' k - x (t₀ + (k : ℝ) * h)‖ := by
-    have heq : X k - x (t₀ + (k : ℝ) * h) =
-        (X k - X' k) + (X' k - x (t₀ + (k : ℝ) * h)) := by abel
-    rw [heq]
-    exact norm_add_le _ _
-  have hstate : ‖X k - x (t₀ + (k : ℝ) * h)‖ ≤
-      Real.exp ((reducedLipschitzConstant A B C D : ℝ) * (T - t₀)) * ‖X 0 - x₀‖ + max CE 0 * h :=
-    htri.trans (add_le_add hstab hprov)
-  have hyalg : y (t₀ + (k : ℝ) * h) =
-      algebraicReconstruction D C (x (t₀ + (k : ℝ) * h)) (g (t₀ + (k : ℝ) * h)) :=
-    hyrec _ hmem
-  have halg : reconstructedAlgebraic C D g t₀ h X k - y (t₀ + (k : ℝ) * h) =
-      algebraicReconstruction D C (X k) (g (t₀ + (k : ℝ) * h)) -
-        algebraicReconstruction D C (x (t₀ + (k : ℝ) * h)) (g (t₀ + (k : ℝ) * h)) := by
-    simp only [reconstructedAlgebraic]
-    rw [hyalg]
-  have hrec := norm_algebraicReconstruction_sub_le C D (X k) (x (t₀ + (k : ℝ) * h))
-    (g (t₀ + (k : ℝ) * h))
-  have hg0 : 0 ≤ reconstructionGain C D := by
-    unfold reconstructionGain
-    exact norm_nonneg _
+    rw [hunique hmem]
+    exact (hC h hh X' rfl (fun _ => rfl) k hkh).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) hh.1.le)
+  have hstate := (norm_sub_le_norm_sub_add_norm_sub (X k) (X' k) (x (t₀ + (k : ℝ) * h))).trans
+    (add_le_add hstab hprov)
   refine ⟨hstate, ?_⟩
-  rw [halg]
-  refine hrec.trans ?_
-  exact mul_le_mul_of_nonneg_left hstate hg0
+  rw [reconstructedAlgebraic, hyrec _ hmem]
+  exact (norm_algebraicReconstruction_sub_le C D _ _ _).trans
+    (mul_le_mul_of_nonneg_left hstate (norm_nonneg _))
 
 /-! ### D. Validation -/
 
@@ -437,60 +355,25 @@ lemma scalarEuler_twoStepSizes (h : ℝ) :
         0 1 (fun t _ => Real.exp (-t)) (fun t _ => -Real.exp (-t)) ∧
       scalarEulerIterates (1 / 2) 2 = (fun _ => 11 / 40) ∧
       scalarEulerIterates (1 / 4) 4 = (fun _ => 891 / 2560) := by
-  have hfield : ∀ (t : ℝ) (v : Fin 1 → ℝ), reducedField (0 : Matrix (Fin 1) (Fin 1) ℝ)
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ _ => 0) (fun _ _ => 0) t v = -v := by
-    intro t v
-    simp [reducedField, reducedForcingPath, reducedForcing, schur, Matrix.neg_mulVec]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro k
-    rw [hfield]
-    ext i
-    simp only [scalarEulerIterates, Pi.add_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
-    rw [pow_succ]
+  refine ⟨fun k => ?_, ?_, fun k => ?_, ?_, fun t _ => ⟨?_, ?_⟩, ?_, ?_⟩
+  · ext i
+    simp [scalarEulerIterates, reducedField, reducedForcingPath, reducedForcing, schur,
+      Matrix.neg_mulVec, pow_succ]
     ring
   · ext i
-    simp only [scalarEulerIterates, Pi.sub_apply, pow_zero, mul_one]
-    norm_num
-  · intro k
-    unfold reconstructedAlgebraic algebraicReconstruction
-    rw [show ((fun _ _ => (0 : ℝ)) ((0 : ℝ) + (k : ℝ) * h)) = 0 from rfl, add_zero, inv_one,
-      Matrix.one_mulVec, Matrix.one_mulVec]
-  · change (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ (fun _ => 1) +
-        (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ (fun _ => -1) + (fun _ => 0) = 0
-    ext i
+    norm_num [scalarEulerIterates]
+  · ext i
+    simp [reconstructedAlgebraic, algebraicReconstruction]
+  · ext i
     simp
-  · intro t ht
-    constructor
-    · have hneg : HasDerivAt (fun t : ℝ => -t) (-1) t := (hasDerivAt_id t).neg
-      have hexp1 : HasDerivAt (fun t : ℝ => Real.exp (-t)) (-Real.exp (-t)) t := by
-        have h := HasDerivAt.comp t (Real.hasDerivAt_exp (-t)) hneg
-        simpa [Function.comp_def] using h
-      have hsmul := hexp1.smul_const (fun _ : Fin 1 => (1 : ℝ))
-      have hfun : (fun y : ℝ => Real.exp (-y) • (fun _ : Fin 1 => (1 : ℝ))) =
-          (fun t : ℝ => fun _ : Fin 1 => Real.exp (-t)) := by
-        funext y i
-        simp
-      have hderiv : (-Real.exp (-t)) • (fun _ : Fin 1 => (1 : ℝ)) =
-          (fun _ : Fin 1 => -Real.exp (-t)) := by
-        funext i
-        simp
-      rw [hfun, hderiv] at hsmul
-      have hval : (0 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ ((fun t _ => Real.exp (-t)) t) +
-          (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ ((fun t _ => -Real.exp (-t)) t) +
-          (fun _ _ => (0 : ℝ)) t = (fun _ => -Real.exp (-t)) := by
-        ext i
-        simp
-      rw [hval]
-      exact hsmul
-    · ext i
-      simp
+  · convert (hasDerivAt_neg t).exp.smul_const (fun _ : Fin 1 => (1 : ℝ)) using 1 <;>
+      ext <;> simp
   · ext i
-    simp only [scalarEulerIterates]
-    norm_num
+    simp
   · ext i
-    simp only [scalarEulerIterates]
-    norm_num
+    norm_num [scalarEulerIterates]
+  · ext i
+    norm_num [scalarEulerIterates]
 
 /-- **An inconsistent algebraic reconstruction does not inherit the error bound.** If `y₀'` is
 not consistent with `x₀` at `t₀`, then even with zero state error its distance to the exact
@@ -502,36 +385,14 @@ lemma not_forall_le_of_not_consistentPair {n m : Type*} [Fintype n] [Fintype m]
     (hbad : ¬ consistentPair C D (g t₀) x₀ y₀') (K : ℝ) :
     ¬ ∀ h ∈ Set.Ioc 0 (T - t₀),
       ‖y₀' - algebraicReconstruction D C x₀ (g t₀)‖ ≤ K * h := by
-  have hne : y₀' ≠ algebraicReconstruction D C x₀ (g t₀) := by
-    intro heq
-    apply hbad
-    rw [consistentPair_iff_eq_algebraicReconstruction]
-    exact heq
-  have hpos : 0 < ‖y₀' - algebraicReconstruction D C x₀ (g t₀)‖ :=
-    norm_pos_iff.mpr (sub_ne_zero.mpr hne)
   intro hall
-  by_cases hK : K ≤ 0
-  · have hmem : (T - t₀) / 2 ∈ Set.Ioc 0 (T - t₀) := by
-      constructor
-      · linarith [hT]
-      · linarith [sub_pos.mpr hT]
-    have hle := hall _ hmem
-    have hnonpos : K * ((T - t₀) / 2) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg hK (by linarith [sub_pos.mpr hT])
-    linarith
-  · have hK : 0 < K := lt_of_not_ge hK
-    have hKne : K ≠ 0 := ne_of_gt hK
-    set c := ‖y₀' - algebraicReconstruction D C x₀ (g t₀)‖ with hc
-    have hmem : min (T - t₀) (c / (2 * K)) ∈ Set.Ioc 0 (T - t₀) := by
-      constructor
-      · exact lt_min (sub_pos.mpr hT) (div_pos hpos (mul_pos (by norm_num) hK))
-      · exact min_le_left _ _
-    have hle := hall _ hmem
-    have hKmin : K * min (T - t₀) (c / (2 * K)) ≤ K * (c / (2 * K)) :=
-      mul_le_mul_of_nonneg_left (min_le_right _ _) hK.le
-    have hcalc : K * (c / (2 * K)) = c / 2 := by
-      field_simp
-    linarith
+  have hpos : 0 < ‖y₀' - algebraicReconstruction D C x₀ (g t₀)‖ :=
+    norm_pos_iff.2 (sub_ne_zero.2
+      (mt (consistentPair_iff_eq_algebraicReconstruction C D _ _ _).2 hbad))
+  have h0 : Filter.Tendsto (fun h => K * h) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    simpa using ((continuous_const_mul K).tendsto 0).mono_left nhdsWithin_le_nhds
+  exact hpos.not_ge (ge_of_tendsto h0
+    (Filter.eventually_of_mem (Ioc_mem_nhdsGT (sub_pos.2 hT)) hall))
 
 
 end PhyslibExt.Circuits.IndexOneEulerBridge
