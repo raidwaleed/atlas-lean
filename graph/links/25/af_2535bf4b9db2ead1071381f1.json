@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/preconditioning-and-v-cycle-contraction/hackbusch-approximation-property.md"}], "id": "af_2535bf4b9db2ead1071381f1", "object": [{"location": {"declaration": "Matrix.TwoGridFamily.HasApproximationProperty"}}]}

@@ -7,7 +7,8 @@ Mathematics Subject Classification (MSC2020): 65M12.
 ## Depends on
 
 - [Kreiss matrix theorem](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/kreiss-matrix-theorem.md)
-- [Consistency, stability and convergence of a linear scheme](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/lax-richtmyer-consistency-stability-and-convergence.md)
+- [Stability of a linear scheme](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/lax-richtmyer-consistency-stability-and-convergence.md)
+- [Convergence of a linear scheme](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/convergence-of-a-linear-scheme.md)
 
 ## Proof depends on
 

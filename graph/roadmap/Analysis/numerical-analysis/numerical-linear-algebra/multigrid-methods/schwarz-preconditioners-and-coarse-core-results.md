@@ -7,7 +7,8 @@ Mathematics Subject Classification (MSC2020): 65N55.
 ## Depends on
 
 - [Two-grid iteration](two-grid-iteration.md)
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](preconditioning-and-v-cycle-contraction/hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's smoothing property](preconditioning-and-v-cycle-contraction/hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](preconditioning-and-v-cycle-contraction/hackbusch-approximation-property.md)
 
 ## Proof depends on
 

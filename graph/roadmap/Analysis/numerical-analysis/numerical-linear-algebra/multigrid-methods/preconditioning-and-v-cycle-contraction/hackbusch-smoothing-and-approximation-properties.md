@@ -1,28 +1,18 @@
-# Hackbusch smoothing and approximation properties for two-grid multigrid
+# Hackbusch's smoothing property
 
-In Hackbusch's multigrid framework, mesh-independent two-grid convergence splits cleanly into a smoothing property quantifying high-frequency damping by the smoother and an approximation property quantifying coarse-grid correction of smooth error.
-
-Let $\{A_\ell\}_{\ell \ge 0}$ be a hierarchy of symmetric positive-definite matrices on nested finite-dimensional spaces $V_\ell$ (with mesh sizes $h_\ell$, Euclidean norms $\|\cdot\|_2$, prolongation $I_{\ell-1}^\ell : V_{\ell-1} \to V_\ell$, restriction $I_\ell^{\ell-1} : V_\ell \to V_{\ell-1}$, and smoother error-propagation matrix $S_\ell$).
-
-1. (**Smoothing property**) The smoother satisfies the smoothing property if there exists a nonincreasing function $\eta : \mathbb{N}_{>0} \to (0, \infty)$ with $\lim_{\nu \to \infty} \eta(\nu) = 0$ independent of $\ell$ such that for all $\ell \ge 1$ and $\nu \ge 1$,
+Consider a [family of two-grid problems](family-of-two-grid-problems.md): real symmetric positive definite system matrices $A_\ell$ of size $n_\ell \times n_\ell$ on the levels $\ell \ge 0$, and for $\ell \ge 1$ real matrices, namely a smoother error matrix $S_\ell$ of size $n_\ell \times n_\ell$, a prolongation $I_{\ell-1}^\ell$ and a restriction $I_\ell^{\ell-1}$ between the levels $\ell - 1$ and $\ell$. Let $\|\cdot\|_2$ be the matrix norm induced by the Euclidean norms. The family has the smoothing property when there is a nonincreasing function $\eta : \{1, 2, 3, \dots\} \to (0, \infty)$ with $\eta(\nu) \to 0$ as $\nu \to \infty$ such that
 
 $$
-\|A_\ell S_\ell^\nu\|_2 \le \eta(\nu) \|A_\ell\|_2
+\|A_\ell S_\ell^\nu\|_2 \le \eta(\nu)\, \|A_\ell\|_2 \qquad \text{for all } \ell \ge 1 \text{ and } \nu \ge 1 .
 $$
 
-2. (**Approximation property**) The coarse-grid correction satisfies the approximation property if there exists a constant $C_A > 0$ independent of $\ell$ such that for all $\ell \ge 1$,
+The same function $\eta$ serves all levels $\ell$.
 
-$$
-\bigl\| A_\ell^{-1} - I_{\ell-1}^\ell A_{\ell-1}^{-1} I_\ell^{\ell-1} \bigr\|_2 \le \frac{C_A}{\|A_\ell\|_2}.
-$$
+See [Hackbusch's approximation property](hackbusch-approximation-property.md) for the condition on the coarse-grid correction, and [Two-grid error bound from the smoothing and approximation properties](two-grid-error-bound-from-smoothing-and-approximation.md) for a consequence of both.
 
-## Depends on
+## Remarks
 
-- [Two-grid iteration](../two-grid-iteration.md)
-
-## Proof depends on
-
-- [Two-grid iteration](../two-grid-iteration.md)
+Let $\ell \ge 1$, let $u$ be the solution of a system $A_\ell u = f$ and let $e = u - u_0$ be the error of an approximate solution $u_0$. Then $S_\ell^\nu e$ is the error and $A_\ell S_\ell^\nu e$ the residual after $\nu$ smoothing steps. So the property bounds the Euclidean norm of this residual by $\eta(\nu)\|A_\ell\|_2$ times that of $e$. This is not part of the definition.
 
 ## Sources
 

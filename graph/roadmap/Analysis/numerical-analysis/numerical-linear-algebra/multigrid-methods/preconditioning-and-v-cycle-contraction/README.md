@@ -4,7 +4,10 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 
 - [Spectral equivalence of SPD operators and preconditioned condition number](spectral-equivalence-and-preconditioned-condition-number.md)
 - [Existence and regular splitting of incomplete Cholesky for symmetric M-matrices](incomplete-cholesky-existence-for-m-matrices.md)
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
+- [Family of two-grid problems](family-of-two-grid-problems.md)
+- [Hackbusch's smoothing property](hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](hackbusch-approximation-property.md)
+- [Two-grid error bound from the smoothing and approximation properties](two-grid-error-bound-from-smoothing-and-approximation.md)
 - [Mesh-independent two-grid multigrid contraction theorem](two-grid-mesh-independent-contraction.md)
 - [Symmetric variational V-cycle](symmetric-variational-v-cycle.md)
 - [Two-grid splitting of the V-cycle error operator](two-grid-splitting-of-the-v-cycle-error.md)
