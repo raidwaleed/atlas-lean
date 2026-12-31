@@ -85,11 +85,7 @@ theorem blockNestedLoopJoin_toFinset {A D : Type*} [Fintype A] [DecidableEq D]
   ext x
   simp only [List.mem_toFinset, blockNestedLoopJoin, List.mem_flatMap, mem_nestedLoopJoin,
     mem_join, List.mem_flatten]
-  constructor
-  · rintro ⟨rb, hrb, sb, hsb, t, htrb, u, husb, hcomp, rfl⟩
-    exact ⟨t, ⟨rb, hrb, htrb⟩, u, ⟨sb, hsb, husb⟩, hcomp, rfl⟩
-  · rintro ⟨t, ⟨rb, hrb, htrb⟩, u, ⟨sb, hsb, husb⟩, hcomp, rfl⟩
-    exact ⟨rb, hrb, sb, hsb, t, htrb, u, husb, hcomp, rfl⟩
+  grind only
 
 /-! ### Join keys -/
 
@@ -99,19 +95,12 @@ restrictions to the common attributes `S ∩ S'` are equal. Needs `[DecidableEq 
 theorem Tuple.restrict_inter_eq_of_compatible {A D : Type*} [DecidableEq A] {S S' : Finset A}
     {t u : Tuple A D} (ht : t.IsOver S) (hu : u.IsOver S') (h : Compatible t u) :
     t.restrict (S ∩ S') = u.restrict (S ∩ S') := by
-  funext a
+  apply (ht.restrict Finset.inter_subset_left).eq_of_compatible
+    (hu.restrict Finset.inter_subset_right)
+  intro a
   by_cases ha : a ∈ S ∩ S'
-  · obtain ⟨haS, haS'⟩ := Finset.mem_inter.mp ha
-    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp ((ht a).2 haS)
-    obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp ((hu a).2 haS')
-    rcases h a with h' | h' | h'
-    · rw [hx] at h'
-      simp at h'
-    · rw [hy] at h'
-      simp at h'
-    · simp only [restrict_apply, ite_eq_left ha]
-      exact h'
-  · simp only [restrict_apply, ite_eq_right ha]
+  · simpa only [restrict_apply, ite_eq_left ha] using h a
+  · simp [ha]
 
 /-! ### Merge join and sort-merge join -/
 
@@ -259,18 +248,14 @@ theorem sortMergeJoin_toFinset {A D κ : Type*} [Fintype A] [DecidableEq D] [Lin
     {key : Tuple A D → κ} {r s : List (Tuple A D)}
     (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
     (sortMergeJoin key r s).toFinset = join r.toFinset s.toFinset := by
+  have hr := List.mergeSort_perm r fun t t' => decide (key t ≤ key t')
+  have hs := List.mergeSort_perm s fun u u' => decide (key u ≤ key u')
   unfold sortMergeJoin
-  have hperm1 : List.Perm (r.mergeSort fun t t' => decide (key t ≤ key t')) r :=
-    List.mergeSort_perm _ _
-  have hperm2 : List.Perm (s.mergeSort fun u u' => decide (key u ≤ key u')) s :=
-    List.mergeSort_perm _ _
-  have hkey' : ∀ t ∈ (r.mergeSort fun t t' => decide (key t ≤ key t')),
-      ∀ u ∈ (s.mergeSort fun u u' => decide (key u ≤ key u')),
-      Compatible t u → key t = key u :=
-    fun t ht u hu h => hkey t (hperm1.mem_iff.mp ht) u (hperm2.mem_iff.mp hu) h
-  rw [mergeJoin_toFinset (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) r)
-    (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) s) hkey',
-    List.toFinset_eq_of_perm _ _ hperm1, List.toFinset_eq_of_perm _ _ hperm2]
+  refine (mergeJoin_toFinset ?_ ?_ ?_).trans ?_
+  · exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) r
+  · exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) s
+  · exact fun t ht u hu => hkey t (hr.mem_iff.mp ht) u (hs.mem_iff.mp hu)
+  · rw [List.toFinset_eq_of_perm _ _ hr, List.toFinset_eq_of_perm _ _ hs]
 
 /-- **Sort-merge join of relations on their common attributes.** If `r` lists a relation over
 the schema `S` and `s` a relation over the schema `S'`, then sort-merge join with the key
@@ -281,12 +266,9 @@ theorem sortMergeJoin_toFinset_of_isOver {A D κ : Type*} [Fintype A] [Decidable
     [DecidableEq D] [LinearOrder κ] {S S' : Finset A} (enc : Tuple A D → κ)
     {r s : List (Tuple A D)} (hr : IsOver S r.toFinset) (hs : IsOver S' s.toFinset) :
     (sortMergeJoin (fun t => enc (t.restrict (S ∩ S'))) r s).toFinset =
-      join r.toFinset s.toFinset := by
-  apply sortMergeJoin_toFinset
-  intro t ht u hu hcomp
-  have h := Tuple.restrict_inter_eq_of_compatible (hr t (List.mem_toFinset.mpr ht))
-    (hs u (List.mem_toFinset.mpr hu)) hcomp
-  simp only [h]
+      join r.toFinset s.toFinset :=
+  sortMergeJoin_toFinset fun t ht u hu hcomp => congrArg enc (Tuple.restrict_inter_eq_of_compatible
+    (hr t (List.mem_toFinset.mpr ht)) (hs u (List.mem_toFinset.mpr hu)) hcomp)
 
 /-! ### Hash join -/
 
@@ -312,16 +294,12 @@ theorem hashJoin_toFinset {A D κ : Type*} [Fintype A] [DecidableEq D] {m : ℕ}
     (hashJoin key h r s).toFinset = join r.toFinset s.toFinset := by
   ext x
   simp only [List.mem_toFinset, hashJoin, List.mem_flatMap, List.mem_finRange,
-    mem_nestedLoopJoin, mem_join, true_and]
-  simp only [List.mem_filter]
+    mem_nestedLoopJoin, mem_join, true_and, List.mem_filter]
   constructor
-  · rintro ⟨i, t, htrt, u, husu, hcomp, rfl⟩
-    exact ⟨t, htrt.1, u, husu.1, hcomp, rfl⟩
-  · rintro ⟨t, htr, u, hus, hcomp, rfl⟩
-    have hkk : key t = key u := hkey t htr u hus hcomp
-    refine ⟨h (key t), t, ⟨htr, ?_⟩, u, ⟨hus, ?_⟩, hcomp, rfl⟩
-    · simp
-    · simp [hkk]
+  · rintro ⟨i, t, ht, u, hu, hcomp, rfl⟩
+    exact ⟨t, ht.1, u, hu.1, hcomp, rfl⟩
+  · rintro ⟨t, ht, u, hu, hcomp, rfl⟩
+    exact ⟨h (key t), t, ⟨ht, by simp⟩, u, ⟨hu, by simp [hkey t ht u hu hcomp]⟩, hcomp, rfl⟩
 
 /-- **Hash join of relations on their common attributes.** If `r` lists a relation over the
 schema `S` and `s` a relation over the schema `S'`, then hash join with the key
@@ -332,11 +310,8 @@ theorem hashJoin_toFinset_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq A]
     {m : ℕ} {S S' : Finset A} (enc : Tuple A D → κ) (h : κ → Fin m) {r s : List (Tuple A D)}
     (hr : IsOver S r.toFinset) (hs : IsOver S' s.toFinset) :
     (hashJoin (fun t => enc (t.restrict (S ∩ S'))) h r s).toFinset =
-      join r.toFinset s.toFinset := by
-  apply hashJoin_toFinset
-  intro t ht u hu hcomp
-  have hrr := Tuple.restrict_inter_eq_of_compatible (hr t (List.mem_toFinset.mpr ht))
-    (hs u (List.mem_toFinset.mpr hu)) hcomp
-  simp only [hrr]
+      join r.toFinset s.toFinset :=
+  hashJoin_toFinset h fun t ht u hu hcomp => congrArg enc (Tuple.restrict_inter_eq_of_compatible
+    (hr t (List.mem_toFinset.mpr ht)) (hs u (List.mem_toFinset.mpr hu)) hcomp)
 
 end Cslib.Databases
