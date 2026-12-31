@@ -39,100 +39,18 @@ theorem card_fixed_mem_orbit_eq_card_commute
     (hfree : ∀ (c : C) (y : X), (c : G) • y = y → c = 1) :
     Nat.card {y : X // τ • y = y ∧ ∃ c : C, (c : G) • x = y} =
       Nat.card {c : C // τ * (c : G) = (c : G) * τ} := by
-  classical
-  let toFiber :
-      {c : C // τ * (c : G) = (c : G) * τ} →
-        {y : X // τ • y = y ∧ ∃ c : C, (c : G) • x = y} :=
-    fun c =>
-      ⟨(c.1 : G) • x, by
-        constructor
-        · calc
-            τ • ((c.1 : G) • x) =
-                (τ * (c.1 : G)) • x := by
-                  rw [mul_smul]
-            _ = ((c.1 : G) * τ) • x := by
-                  rw [c.2]
-            _ = (c.1 : G) • (τ • x) := by
-                  rw [mul_smul]
-            _ = (c.1 : G) • x := by
-                  rw [hx]
-        · exact ⟨c.1, rfl⟩⟩
-  have hinjective : Function.Injective toFiber := by
-    intro a b hab
-    have hab' : (a.1 : G) • x = (b.1 : G) • x :=
-      congrArg Subtype.val hab
-    let k : C := b.1⁻¹ * a.1
-    have hkfix : (k : G) • x = x := by
-      calc
-        (k : G) • x =
-            ((b.1 : G)⁻¹ * (a.1 : G)) • x := by
-              rfl
-        _ = (b.1 : G)⁻¹ • ((a.1 : G) • x) := by
-              rw [mul_smul]
-        _ = (b.1 : G)⁻¹ • ((b.1 : G) • x) := by
-              rw [hab']
-        _ = x := by
-              simp
-    have hk : k = 1 := hfree k x hkfix
-    have habval : a.1 = b.1 := by
-      have hmul := congrArg (fun z : C => b.1 * z) hk
-      simpa [k] using hmul
-    exact Subtype.ext habval
-  have hsurjective : Function.Surjective toFiber := by
-    intro y
-    rcases y.2.2 with ⟨c, hcy⟩
-    let c' : C :=
-      ⟨τ * (c : G) * τ⁻¹, hnormal c⟩
-    have hinvx : τ⁻¹ • x = x := by
-      calc
-        τ⁻¹ • x = τ⁻¹ • (τ • x) := by
-          rw [hx]
-        _ = x := by
-          simp
-    have hc'action : (c' : G) • x = (c : G) • x := by
-      calc
-        (c' : G) • x =
-            (τ * (c : G) * τ⁻¹) • x := by
-              rfl
-        _ = τ • ((c : G) • (τ⁻¹ • x)) := by
-              simp only [mul_smul]
-        _ = τ • ((c : G) • x) := by
-              rw [hinvx]
-        _ = τ • y := by
-              rw [hcy]
-        _ = y := y.2.1
-        _ = (c : G) • x := hcy.symm
-    let k : C := c⁻¹ * c'
-    have hkfix : (k : G) • x = x := by
-      calc
-        (k : G) • x =
-            ((c : G)⁻¹ * (c' : G)) • x := by
-              rfl
-        _ = (c : G)⁻¹ • ((c' : G) • x) := by
-              rw [mul_smul]
-        _ = (c : G)⁻¹ • ((c : G) • x) := by
-              rw [hc'action]
-        _ = x := by
-              simp
-    have hk : k = 1 := hfree k x hkfix
-    have hc'eq : c' = c := by
-      have hmul := congrArg (fun z : C => c * z) hk
-      simpa [k] using hmul
-    have hconj : τ * (c : G) * τ⁻¹ = (c : G) := by
-      simpa [c'] using congrArg (fun z : C => (z : G)) hc'eq
-    have hcomm : τ * (c : G) = (c : G) * τ := by
-      calc
-        τ * (c : G) =
-            (τ * (c : G) * τ⁻¹) * τ := by
-              simp [mul_assoc]
-        _ = (c : G) * τ := by
-              rw [hconj]
-    refine ⟨⟨c, hcomm⟩, ?_⟩
-    apply Subtype.ext
-    change (c : G) • x = (y : X)
-    exact hcy
-  exact
-    (Nat.card_congr
-      (Equiv.ofBijective toFiber ⟨hinjective, hsurjective⟩)).symm
+  have hinj (a b : C) (h : (a : G) • x = (b : G) • x) : a = b := by
+    refine inv_mul_eq_one.mp (hfree (a⁻¹ * b) x ?_)
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_smul, ← h, inv_smul_smul]
+  symm
+  refine Nat.card_eq_of_bijective
+    (fun c => ⟨(c.1 : G) • x, by rw [← mul_smul, c.2, mul_smul, hx], c.1, rfl⟩) ⟨?_, ?_⟩
+  · intro a b h
+    exact Subtype.ext (hinj _ _ (congrArg Subtype.val h))
+  · rintro ⟨_, hy, c, rfl⟩
+    have hconj : (⟨τ * (c : G) * τ⁻¹, hnormal c⟩ : C) = c := by
+      apply hinj
+      rw [mul_smul, inv_smul_eq_iff.mpr hx.symm, mul_smul, hy]
+    exact ⟨⟨c, mul_inv_eq_iff_eq_mul.mp (congrArg Subtype.val hconj)⟩, rfl⟩
 
 end MulAction
