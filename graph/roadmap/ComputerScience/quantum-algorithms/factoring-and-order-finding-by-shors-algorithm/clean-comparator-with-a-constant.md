@@ -13,14 +13,7 @@ for every $w$-bit number $r$ and every bit $t$. For $c = 0$ it acts as the ident
 
 ## Proof depends on
 
-- [The comparator decides strict numerical order](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/binary-greater-than/binary-greater-than-computes.md), for $c < 2^w$
-- [Gate count for strict comparison](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/binary-greater-than/size-binary-greater-than.md)
-- [Reversible simulation of classical circuits](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
-
-## Expansion
-
-A good expansion gives the circuit for $1 \le c < 2^w$ a page with explicit numbers of gates and ancillas, which needs explicit numbers for the
-reversible simulation, and treats $c = 0$ and $c = 2^w$ apart.
+- [Gate and ancilla counts for a clean comparator with a constant](clean-comparator-gate-and-ancilla-counts.md), for $1 \le c < 2^w$
 
 ## Sources
 
