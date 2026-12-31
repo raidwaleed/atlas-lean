@@ -41,15 +41,9 @@ private lemma permRoots_root {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     permRoots σ (root n i) = root n (σ i) := by
   simp [root, permRoots]
 
-private noncomputable def fixedFieldOf {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    IntermediateField ℂ (rootsField n) :=
-  ((permRoots σ).toRingHom.eqLocusField (RingHom.id _)).toIntermediateField
-    (fun c ↦ (permRoots σ).commutes c)
-
 private lemma fixes_coeffField {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ∀ x ∈ generalBaseField n, permRoots σ x = x := by
-  change generalBaseField n ≤ fixedFieldOf σ
-  apply IntermediateField.adjoin_le_iff.mpr
+  apply (IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℂ (permRoots σ)).mpr
   rintro _ ⟨i, rfl⟩
   change permRoots σ (coeff n i) = coeff n i
   simp [coeff, permRoots, MvPolynomial.rename_esymm]
@@ -81,8 +75,8 @@ private lemma stable_descent {n : ℕ} {F E : IntermediateField ℂ (rootsField 
 private lemma faithful_descent {n : ℕ} {F E : IntermediateField ℂ (rootsField n)}
     (h : IsDescent n F E) {σ : Equiv.Perm (Fin n)}
     (hs : ∀ x ∈ E, permRoots σ x = x) : σ = 1 := by
-  let L := fixedFieldOf σ
-  have hle : E ⊔ generalBaseField n ≤ L := sup_le hs (fixes_coeffField σ)
+  have hle : E ⊔ generalBaseField n ≤ FixedBy.intermediateField ℂ (rootsField n) (permRoots σ) :=
+    sup_le hs (fixes_coeffField σ)
   rw [h.2.2.2.1] at hle
   apply Equiv.ext
   intro i
@@ -112,14 +106,12 @@ open HahnSeries
 
 variable {Γ : Type} [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ]
 
-private lemma order_prod {ι : Type*} (s : Finset ι) (f : ι → HahnSeries Γ ℂ)
-    (h : ∀ i ∈ s, f i ≠ 0) : (∏ i ∈ s, f i).order = ∑ i ∈ s, (f i).order := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    simp only [Finset.prod_insert hi, Finset.sum_insert hi]
-    rw [order_mul (h i (by simp)) (Finset.prod_ne_zero_iff.mpr (by grind)), ih (by grind)]
+/-- Let `Γ` be an additive commutative group with a linear order compatible with addition. For a
+ring homomorphism `φ` from a field to the Hahn series over `ℂ` with exponents in `Γ`, this is the
+additive map sending a nonzero element `x` to the lowest exponent of `φ x`. -/
+private noncomputable def orderHom {K : Type} [Field K] (φ : K →+* HahnSeries Γ ℂ) :
+    Additive Kˣ →+ Γ :=
+  AddMonoidHom.mk' (fun x ↦ (φ x.toMul).order) (fun x y ↦ by simp)
 
 -- Distinct monomials in these series have distinct lowest exponents. Only the monomial
 -- of least order contributes to the coefficient at that exponent.
@@ -131,57 +123,38 @@ private lemma independent_of_order {ι : Type*} [Finite ι] (v : ι → HahnSeri
   apply algebraicIndependent_iff.mpr
   intro p he
   by_contra hp
-  let term := fun (d : ι →₀ ℕ) ↦ algebraMap ℂ (HahnSeries Γ ℂ) (p.coeff d) * ∏ i, v i ^ d i
-  have hc0 (d) (hd : d ∈ p.support) :
-      algebraMap ℂ (HahnSeries Γ ℂ) (p.coeff d) ≠ 0 := by
-    simpa using (MvPolynomial.mem_support_iff.mp hd)
-  have hn (d) (hd : d ∈ p.support) : term d ≠ 0 :=
-    mul_ne_zero (hc0 d hd)
-      (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ pow_ne_zero _ (hv i)))
-  have ho (d) (hd : d ∈ p.support) : (term d).order = ∑ i, (d i : ℤ) • (v i).order := by
-    rw [show term d = _ from rfl,
-      order_mul (hc0 d hd)
-        (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ pow_ne_zero _ (hv i))),
-      order_prod _ _ (fun i _ ↦ pow_ne_zero _ (hv i))]
-    simp [HahnSeries.algebraMap_apply, order_single (MvPolynomial.mem_support_iff.mp hd)]
-  obtain ⟨d, hd, hmin⟩ := p.support.exists_min_image (fun d ↦ (term d).order)
-    (by simpa using hp)
-  have hz : ∑ j ∈ p.support, term j = 0 := by
-    simpa only [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq'] using he
-  have hc := congrArg (fun x : HahnSeries Γ ℂ ↦ x.coeff (term d).order) hz
-  simp only [coeff_sum, coeff_zero] at hc
+  let m := fun d : ι →₀ ℕ ↦ ∏ i, v i ^ d i
+  have ho (d) : (m d).order = ∑ i, (d i : ℤ) • (v i).order := by
+    simpa [orderHom, m, -map_sum] using map_sum (orderHom (RingHom.id (HahnSeries Γ ℂ)))
+      (fun i ↦ d i • Additive.ofMul (Units.mk0 (v i) (hv i))) Finset.univ
+  obtain ⟨d, hd, hmin⟩ := p.support.exists_min_image (fun d ↦ (m d).order) (by simpa using hp)
+  have hc : ∑ j ∈ p.support, p.coeff j * (m j).coeff (m d).order = 0 := by
+    simpa [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', HahnSeries.algebraMap_apply, m] using
+      congrArg (fun x : HahnSeries Γ ℂ ↦ x.coeff (m d).order) he
   rw [Finset.sum_eq_single d _ (by simp [hd])] at hc
-  · exact hn d hd (coeff_order_eq_zero.mp hc)
+  · exact mul_ne_zero (MvPolynomial.mem_support_iff.mp hd) (coeff_order_eq_zero.not.mpr
+      (Finset.prod_ne_zero_iff.mpr fun i _ ↦ pow_ne_zero _ (hv i))) hc
   · intro j hj hjd
-    apply coeff_eq_zero_of_lt_order
+    rw [coeff_eq_zero_of_lt_order, mul_zero]
     refine lt_of_le_of_ne (hmin j hj) ?_
-    rw [ho _ hd, ho _ hj]
+    rw [ho, ho]
     intro heq
     apply hjd
     ext i
     exact_mod_cast ((Fintype.linearIndependent_iffₛ.mp hind) _ _ heq i).symm
 
 private noncomputable def orders {K : Type} [Field K] (φ : K →+* HahnSeries Γ ℂ) :
-    AddSubgroup Γ where
-  carrier := {g | ∃ x : K, x ≠ 0 ∧ (φ x).order = g}
-  zero_mem' := ⟨1, one_ne_zero, by simp⟩
-  add_mem' := by
-    rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
-    exact ⟨x * y, mul_ne_zero hx hy, by simp [hx, hy]⟩
-  neg_mem' := by
-    rintro _ ⟨x, hx, rfl⟩
-    refine ⟨x⁻¹, inv_ne_zero hx, eq_neg_of_add_eq_zero_left ?_⟩
-    rw [← order_mul (show φ x⁻¹ ≠ 0 by simp [hx]) (show φ x ≠ 0 by simp [hx]),
-      ← map_mul, inv_mul_cancel₀ hx, map_one, order_one]
+    AddSubgroup Γ :=
+  (orderHom φ).range
 
 -- Lift an integral basis of the value group to an algebraically independent family.
 private lemma rank_orders_le {K : Type} [Field K] [Algebra ℂ K]
     (φ : K →ₐ[ℂ] HahnSeries Γ ℂ) {d : ℕ}
     (b : Module.Basis (Fin d) ℤ (orders φ.toRingHom)) : (d : Cardinal) ≤ Algebra.trdeg ℂ K := by
-  choose f hf hval using fun i ↦ (b i).2
-  change ∀ i, (φ (f i)).order = (b i : Γ) at hval
-  have he : AlgebraicIndependent ℂ (φ ∘ f) := by
-    apply independent_of_order _ (fun i ↦ by simp [hf i])
+  choose f hval using fun i ↦ (b i).2
+  change ∀ i, (φ (f i).toMul).order = (b i : Γ) at hval
+  have he : AlgebraicIndependent ℂ (φ ∘ fun i ↦ ((f i).toMul : K)) := by
+    apply independent_of_order _ (fun i ↦ by simp)
     simp only [Function.comp_apply, hval]
     exact b.linearIndependent.map' (orders φ.toRingHom).toIntSubmodule.subtype
       (LinearMap.ker_eq_bot_of_injective Subtype.val_injective)
@@ -198,9 +171,6 @@ variable {Γ : Type} [AddCommGroup Γ]
 private def signScalar (χ : Γ →+ Additive ℤˣ) (g : Γ) : ℂ :=
   ((χ g).toMul.val : ℤ)
 
-private lemma signScalar_zero (χ : Γ →+ Additive ℤˣ) : signScalar χ 0 = 1 := by
-  simp [signScalar]
-
 private lemma signScalar_add (χ : Γ →+ Additive ℤˣ) (a b : Γ) :
     signScalar χ (a + b) = signScalar χ a * signScalar χ b := by
   simp [signScalar]
@@ -216,11 +186,6 @@ private noncomputable def twistSeries (χ : Γ →+ Additive ℤˣ) (x : HahnSer
   coeff g := signScalar χ g * x.coeff g
   isPWO_support' := x.isPWO_support.mono (by intro g; simp [Function.mem_support, signScalar_ne])
 
-private lemma twist_support (χ : Γ →+ Additive ℤˣ) (x : HahnSeries Γ ℂ) :
-    (twistSeries χ x).support = x.support := by
-  ext g
-  simp [mem_support, twistSeries, signScalar_ne]
-
 private lemma twist_single (χ : Γ →+ Additive ℤˣ) (g : Γ) (c : ℂ) :
     twistSeries χ (single g c) = single g (signScalar χ g * c) := by
   classical
@@ -235,20 +200,20 @@ private noncomputable def twistHom (χ : Γ →+ Additive ℤˣ) :
     HahnSeries Γ ℂ →ₐ[ℂ] HahnSeries Γ ℂ where
   toFun := twistSeries χ
   map_zero' := by ext; simp [twistSeries]
-  map_one' := by rw [← single_zero_one, twist_single, signScalar_zero, one_mul]
+  map_one' := by rw [← single_zero_one, twist_single, signScalar, map_zero]; simp
   map_add' x y := by ext; simp [twistSeries, mul_add]
   map_mul' x y := by
     ext a
     change signScalar χ a * (x * y).coeff a = _
     simp only [coeff_mul, Finset.mul_sum]
     apply Finset.sum_congr
-    · ext u; simp only [Finset.mem_antidiagonal, twist_support]
+    · ext u; simp [Finset.mem_antidiagonal, twistSeries, signScalar_ne]
     · intro u hu
       rw [← (Finset.mem_antidiagonal.mp hu).2.2, signScalar_add]
       change _ = (_ * _) * (_ * _)
       ring
   commutes' c := by
-    simp [HahnSeries.algebraMap_apply, C_apply, twist_single, signScalar_zero]
+    simp [HahnSeries.algebraMap_apply, C_apply, twist_single, signScalar]
 
 end Characters
 
@@ -361,12 +326,11 @@ private lemma embed_perm {n : ℕ} (u : Fin (n / 2) → ℤˣ) (x : rootsField n
       embedRoots n (permRoots (signPerm u) x) := by
   let f := (twistHom (character u).toAddMonoidHom).comp (embedRoots n)
   let g := (embedRoots n).comp (permRoots (signPerm u)).toAlgHom
-  let L := (f.toRingHom.eqLocusField g.toRingHom).toIntermediateField
-    (fun c ↦ (f.commutes c).trans (g.commutes c).symm)
-  have hL : IntermediateField.adjoin ℂ (Set.range (root n)) ≤ L :=
-    IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact embed_perm_root u i)
-  rw [adjoin_roots_eq_top] at hL
-  exact hL (Set.mem_univ x)
+  have h : f.toRingHom = g.toRingHom :=
+    IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial (Fin n) ℂ))
+      (MvPolynomial.ringHom_ext (fun c ↦ (f.commutes c).trans (g.commutes c).symm)
+        (embed_perm_root u))
+  exact DFunLike.congr_fun h x
 
 -- If a sign change moves x in E, the lowest exponent of σ(x) - x lies in the value
 -- group of E. At this exponent the character must change the coefficient of x.
@@ -383,15 +347,11 @@ private lemma trivial_of_character {n : ℕ} {F E : IntermediateField ℂ (roots
     have hy0 : y ≠ 0 := sub_ne_zero.mpr hne
     let a := (embedRoots n y).order
     have ha : a ∈ orders ((embedRoots n).comp E.val).toRingHom :=
-      ⟨⟨y, hy⟩, fun h0 ↦ hy0 (congrArg Subtype.val h0), rfl⟩
-    have hunit : signScalar (character u).toAddMonoidHom a = 1 := by
-      simp [signScalar, hu a ha]
-    have hcoeff := congrArg (fun z : HahnSeries (Lattice n) ℂ ↦ z.coeff a) (embed_perm u x)
-    change signScalar (character u).toAddMonoidHom a * _ = _ at hcoeff
+      ⟨.ofMul (.mk0 ⟨y, hy⟩ fun h0 ↦ hy0 (congrArg Subtype.val h0)), rfl⟩
     have hzero : (embedRoots n y).coeff a = 0 := by
-      simp only [y, map_sub, coeff_sub]
-      rw [hunit, one_mul] at hcoeff
-      exact sub_eq_zero.mpr hcoeff.symm
+      have hcoeff := congrArg (fun z : HahnSeries (Lattice n) ℂ ↦ z.coeff a) (embed_perm u x)
+      change signScalar (character u).toAddMonoidHom a * _ = _ at hcoeff
+      simpa [y, σ, signScalar, hu a ha, sub_eq_zero] using hcoeff.symm
     exact hy0 ((map_eq_zero _).mp (coeff_order_eq_zero.mp hzero))
   funext j
   have hh := DFunLike.congr_fun hfix (coordinateEquiv n (.inl (j, 1)))
@@ -411,14 +371,8 @@ private lemma descent_rank_bound {n : ℕ} {F E : IntermediateField ℂ (rootsFi
   obtain ⟨d, b⟩ := L.basisOfPid (coordinateBasis n)
   -- A character on this lattice is determined by its signs on the basis.
   let signature : (Fin (n / 2) → ℤˣ) →* (Fin d → ℤˣ) :=
-    { toFun u i := (character u (b i : Lattice n)).toMul
-      map_mul' u v := by ext i; simp [character_mul]
-      map_one' := by
-        have he : character (1 : Fin (n / 2) → ℤˣ) = 0 := by
-          have := character_mul (1 : Fin (n / 2) → ℤˣ) 1
-          simpa using this
-        funext i
-        simp [he] }
+    MonoidHom.mk' (fun u i ↦ (character u (b i : Lattice n)).toMul)
+      (fun u v ↦ by ext i; simp [character_mul])
   have hinj : Function.Injective signature := by
     apply (injective_iff_map_eq_one signature).mpr
     intro u hu
