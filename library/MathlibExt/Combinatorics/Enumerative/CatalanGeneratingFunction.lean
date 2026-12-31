@@ -17,6 +17,7 @@ import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Catalan.Bounds
@@ -58,70 +59,29 @@ private theorem catalan_fiber_eq (t : ℝ) (n : ℕ) :
     (∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
       ((catalan kl.1 : ℝ) * t ^ kl.1) * ((catalan kl.2 : ℝ) * t ^ kl.2))
       = (catalan (n + 1) : ℝ) * t ^ n := by
-  have hcast : ((catalan (n + 1) : ℕ) : ℝ)
-      = ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
-        ((catalan kl.1 : ℝ) * (catalan kl.2 : ℝ)) := by
-    rw [catalan_succ', Nat.cast_sum]
-    refine Finset.sum_congr rfl (fun kl _ => ?_)
-    rw [Nat.cast_mul]
-  rw [hcast, Finset.sum_mul]
+  rw [catalan_succ', Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl (fun kl hkl => ?_)
   have hkl2 : kl.1 + kl.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hkl
   have htp : t ^ n = t ^ kl.1 * t ^ kl.2 := by rw [← pow_add, hkl2]
-  rw [htp]
-  ring
+  rw [Nat.cast_mul, htp, mul_mul_mul_comm]
 
 private theorem catalan_fun_eq (t : ℝ) (ht : |t| < 1 / 4) :
     (∑' n : ℕ, (catalan n : ℝ) * t ^ n) =
       1 + t * ((∑' n : ℕ, (catalan n : ℝ) * t ^ n)
         * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)) := by
   have hn := catalan_summable_norm t ht
-  have hs := catalan_summable t ht
-  have hfib : Summable (fun n : ℕ => ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
-      ((catalan kl.1 : ℝ) * t ^ kl.1) * ((catalan kl.2 : ℝ) * t ^ kl.2)) :=
-    summable_sum_mul_antidiagonal_of_summable_norm'
-      (f := fun n : ℕ => (catalan n : ℝ) * t ^ n)
-      (g := fun n : ℕ => (catalan n : ℝ) * t ^ n) hn hs hn hs
-  have htail : Summable (fun n : ℕ => (catalan (n + 1) : ℝ) * t ^ n) :=
-    (summable_congr (fun n => catalan_fiber_eq t n)).mp hfib
-  have hSS : (∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-        * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-      = ∑' n : ℕ, (catalan (n + 1) : ℝ) * t ^ n := by
-    rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
-      (f := fun n : ℕ => (catalan n : ℝ) * t ^ n)
-      (g := fun n : ℕ => (catalan n : ℝ) * t ^ n) hn hn]
-    exact tsum_congr (fun n => catalan_fiber_eq t n)
-  have htmul : t * ((∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-        * (∑' n : ℕ, (catalan n : ℝ) * t ^ n))
-      = ∑' n : ℕ, (catalan (n + 1) : ℝ) * t ^ (n + 1) := by
-    rw [hSS, ← Summable.tsum_mul_left t htail]
-    refine tsum_congr (fun n => ?_)
-    rw [pow_succ]
-    ring
-  have hdecomp : (∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-      = 1 + ∑' n : ℕ, (catalan (n + 1) : ℝ) * t ^ (n + 1) := by
-    have h := hs.tsum_eq_zero_add
-    simp only [catalan_zero, Nat.cast_one, pow_zero, mul_one] at h
-    exact h
-  rw [htmul]
-  exact hdecomp
-
-private theorem catalan_abs_le_of_mem_uIcc {x t : ℝ} (ht : t ∈ Set.uIcc 0 x) : |t| ≤ |x| := by
-  rw [Set.mem_uIcc] at ht
-  rw [abs_le]
-  constructor
-  · rcases ht with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact le_trans (neg_nonpos.mpr (abs_nonneg _)) h1
-    · exact le_trans (neg_abs_le _) h1
-  · rcases ht with ⟨_, h2⟩ | ⟨_, h2⟩
-    · exact le_trans h2 (le_abs_self _)
-    · exact le_trans h2 (abs_nonneg _)
+  -- Match the Cauchy product with the tail after the constant term.
+  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hn hn, ← tsum_mul_left]
+  rw [(catalan_summable t ht).tsum_eq_zero_add, catalan_zero, Nat.cast_one, pow_zero, mul_one]
+  congr 1
+  refine tsum_congr fun n => ?_
+  rw [catalan_fiber_eq, pow_succ', mul_left_comm]
 
 private theorem catalan_continuousOn (x : ℝ) (hx : |x| < 1 / 4) :
     ContinuousOn (fun t : ℝ => ∑' n : ℕ, (catalan n : ℝ) * t ^ n) (Set.uIcc 0 x) := by
   refine continuousOn_tsum (fun n => (continuous_const.mul (continuous_id.pow n)).continuousOn)
     (summable_four_mul_abs_pow x hx) (fun n t ht => ?_)
-  have habs : |t| ≤ |x| := catalan_abs_le_of_mem_uIcc ht
+  have habs : |t| ≤ |x| := by simpa only [sub_zero] using Set.abs_sub_left_of_mem_uIcc ht
   calc ‖(catalan n : ℝ) * t ^ n‖ ≤ (4 * |t|) ^ n := catalan_norm_mul_pow_le t n
     _ ≤ (4 * |x|) ^ n := by gcongr
 
@@ -149,59 +109,27 @@ theorem catalan_generating_function_sqrt (x : ℝ) (hx : |x| < 1 / 4)
     (hx0 : x ≠ 0) :
     ∑' n : ℕ, (catalan n : ℝ) * x ^ n =
       (1 - Real.sqrt (1 - 4 * x)) / (2 * x) := by
-  have hY2 : ∀ t : ℝ, |t| < 1 / 4 →
-      (1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)) ^ 2 = 1 - 4 * t := by
-    intro t ht
-    have h := catalan_fun_eq t ht
-    have hSq : t * ((∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-          * (∑' n : ℕ, (catalan n : ℝ) * t ^ n))
-        = (∑' n : ℕ, (catalan n : ℝ) * t ^ n) - 1 := by linarith
-    calc (1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)) ^ 2
-        = 1 - 4 * (t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n))
-          + 4 * (t * ((∑' n : ℕ, (catalan n : ℝ) * t ^ n)
-            * (∑' n : ℕ, (catalan n : ℝ) * t ^ n))) * t := by
-          ring
-      _ = 1 - 4 * t := by rw [hSq]; ring
-  have hS0 : (∑' n : ℕ, (catalan n : ℝ) * (0 : ℝ) ^ n) = 1 := by
-    rw [tsum_eq_single 0]
-    · simp [catalan_zero]
-    · intro b hb
-      rw [zero_pow hb, mul_zero]
-  have hScont := catalan_continuousOn x hx
-  have hcontY : ContinuousOn
-      (fun t : ℝ => 1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n))
-      (Set.uIcc 0 x) :=
-    continuousOn_const.sub ((continuousOn_const.mul continuousOn_id).mul hScont)
-  have hYpos : 0 < 1 - 2 * x * (∑' n : ℕ, (catalan n : ℝ) * x ^ n) := by
-    by_contra hle
-    have hle' : 1 - 2 * x * (∑' n : ℕ, (catalan n : ℝ) * x ^ n) ≤ 0 := not_lt.mp hle
-    have hY0 : (1 : ℝ) - 2 * 0 * (∑' n : ℕ, (catalan n : ℝ) * (0 : ℝ) ^ n) = 1 := by
-      rw [hS0]; ring
-    have hmem : (0 : ℝ) ∈ Set.uIcc
-        ((fun t : ℝ => 1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)) 0)
-        ((fun t : ℝ => 1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n)) x) := by
-      rw [Set.mem_uIcc]
-      refine Or.inr ⟨hle', ?_⟩
-      change (0 : ℝ) ≤ 1 - 2 * 0 * (∑' n : ℕ, (catalan n : ℝ) * (0 : ℝ) ^ n)
-      rw [hY0]
-      exact zero_le_one
-    obtain ⟨t, htmem, ht0⟩ := intermediate_value_uIcc hcontY hmem
-    have habs : |t| ≤ |x| := catalan_abs_le_of_mem_uIcc htmem
-    have htab : |t| < 1 / 4 := lt_of_le_of_lt habs hx
-    have hYt2 := hY2 t htab
-    have ht0' : 1 - 2 * t * (∑' n : ℕ, (catalan n : ℝ) * t ^ n) = 0 := ht0
-    rw [ht0', zero_pow two_ne_zero] at hYt2
-    have hpos : (0 : ℝ) < 1 - 4 * t := by
-      have hle2 : t ≤ |t| := le_abs_self _
-      linarith
-    linarith
-  have hYsqrt : 1 - 2 * x * (∑' n : ℕ, (catalan n : ℝ) * x ^ n)
-      = Real.sqrt (1 - 4 * x) := by
-    have h := hY2 x hx
-    rw [← h, Real.sqrt_sq (le_of_lt hYpos)]
-  have h2x : (2 : ℝ) * x ≠ 0 := mul_ne_zero two_ne_zero hx0
-  rw [eq_div_iff h2x]
-  linarith [hYsqrt]
+  let S (t : ℝ) := ∑' n : ℕ, (catalan n : ℝ) * t ^ n
+  let y (t : ℝ) := 1 - 2 * t * S t
+  have hsq (t : ℝ) (ht : |t| < 1 / 4) : y t ^ 2 = 1 - 4 * t := by
+    have h : S t = 1 + t * (S t * S t) := catalan_fun_eq t ht
+    dsimp only [y]
+    linear_combination -4 * t * h
+  -- Since y starts at 1 and its square stays positive, it cannot change sign.
+  have hcont : ContinuousOn y (Set.uIcc 0 x) :=
+    continuousOn_const.sub
+      ((continuousOn_const.mul continuousOn_id).mul (catalan_continuousOn x hx))
+  have hpos : 0 < y x := by
+    refine lt_of_not_ge fun hle => ?_
+    have hmem : 0 ∈ Set.uIcc (y 0) (y x) := Set.mem_uIcc.mpr (.inr ⟨hle, by simp [y]⟩)
+    obtain ⟨t, ht, ht0⟩ := intermediate_value_uIcc hcont hmem
+    have habs : |t| ≤ |x| := by simpa only [sub_zero] using Set.abs_sub_left_of_mem_uIcc ht
+    have h := hsq t (habs.trans_lt hx)
+    rw [ht0, zero_pow two_ne_zero] at h
+    linarith [le_abs_self t]
+  rw [← hsq x hx, Real.sqrt_sq hpos.le, eq_div_iff (mul_ne_zero two_ne_zero hx0)]
+  change S x * (2 * x) = 1 - (1 - 2 * x * S x)
+  ring
 
 end
 
