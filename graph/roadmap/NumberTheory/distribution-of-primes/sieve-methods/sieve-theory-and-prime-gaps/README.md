@@ -13,6 +13,8 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Prime number theorem for the Liouville function with logarithmic savings](liouville-summatory-bound.md)
 - [Logarithmic savings for sums up to a quotient](logarithmic-savings-for-sums-up-to-a-quotient.md)
 - [Uniform divisor sums for Selberg's parity sequences](liouville-divisor-sums.md)
+- [Sifted sums up to the cube of the cutoff](sifted-sums-up-to-the-cube-of-the-cutoff.md)
+- [Products of two primes near the square root](products-of-two-primes-near-the-square-root.md)
 - [Sifted Liouville weights at the square-root cutoff](liouville-sifted-sums.md)
 - [Selberg's parity barrier for bounded sieve weights](selberg-sieve-weight-barrier.md)
 - [Goldston–Pintz–Yıldırım one-dimensional Selberg sieve weights](gpy-one-dimensional-sieve-weights.md)

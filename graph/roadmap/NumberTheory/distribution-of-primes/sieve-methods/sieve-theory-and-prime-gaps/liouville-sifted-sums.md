@@ -41,13 +41,12 @@ with natural logarithms.
 
 - [Classification of sifted numbers strictly below the cubic cutoff](classification-of-sifted-numbers-strictly-below-the-cubic-cutoff.md)
 - [Prime number theorem](../../prime-number-theorem/prime-number-theorem/prime-number-theorem.md)
-- [Mertens' estimate for reciprocal primes](../../prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md)
+- [Sifted sums up to the cube of the cutoff](sifted-sums-up-to-the-cube-of-the-cutoff.md), for the exact counts and for $z=\sqrt x$
+- [Products of two primes near the square root](products-of-two-primes-near-the-square-root.md), for $z=x^{1/2-\delta}$
 
 ## Expansion
 
-- Exact sifted counts for $x<z^3$.
-- Prime-square contribution at $z=\sqrt{x}$.
-- Asymptotic count of prime pairs at $z=x^{1/2-\delta}$.
+The three steps have pages, listed above: the exact sifted sums for $x<z^3$, with the square of a prime at $z=\sqrt x$, and the asymptotic count of prime pairs at $z=x^{1/2-\delta}$. It remains to compare the case $z=\sqrt x$ with §16.1 of the book of Friedlander and Iwaniec.
 
 ## Sources
 
