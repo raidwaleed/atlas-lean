@@ -6,6 +6,8 @@ For a classical pseudodifferential operator $P \in \Psi^m_{\mathrm{cl}}(X)$ of p
 
 **Local solvability.** $P$ is locally solvable at $x_0$ if there is a subspace of finite codimension in $C^\infty(X)$ such that for every $f$ in it there is $u \in \mathcal{D}'(X)$ with $Pu = f$ in a neighbourhood of $x_0$.
 
+**All-data convention.** A differential operator $P$ is also called locally solvable at $x_0$ if there is one neighbourhood $V$ of $x_0$ such that for every $f \in C_c^\infty(V)$ there is $u \in \mathcal{D}'(V)$ with $Pu = f$ on $V$. For a nonlocal pseudodifferential operator, fix together with $V$ a properly supported operator $P_V$ on $V$ whose Schwartz kernel differs from that of $P$ on $V \times V$ by a smooth kernel, and read the equation as $P_V u = f$. The statements below use the definition above, not this one, and this page does not claim that the two agree.
+
 **Sufficiency (Dencker).** Let $P$ be of principal type, meaning that the Hamilton field of $p$ and the radial field are linearly independent wherever $p = 0$ on $T^*X \setminus 0$. If $\partial_\xi p \ne 0$ at every point of $T^*X \setminus 0$ over a neighbourhood of $x_0$ where $p = 0$, and $p$ satisfies condition ($\Psi$) on that neighbourhood, then $P$ is locally solvable at $x_0$, with a loss of at most two derivatives in $L^2$-Sobolev spaces relative to the elliptic estimate.
 
 **Necessity (Hörmander, Moyer).** If $P$ is of principal type in the same sense and locally solvable at $x_0$, then $p$ satisfies condition ($\Psi$) on a neighbourhood of $x_0$.
