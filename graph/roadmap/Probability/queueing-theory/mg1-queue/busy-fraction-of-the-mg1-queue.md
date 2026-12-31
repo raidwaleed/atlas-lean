@@ -10,11 +10,19 @@ $$
 
 ## Expansion
 
-A good expansion states:
+Write $T_0=0$ for the initial arrival, $T_k$ for the $k$th further arrival
+and $B_k$ for the service time at $T_k$. Each cycle contributes its busy
+duration $P_j$ as reward, with a partial reward in $[0,P_j]$ during the cycle.
 
-- the time spent serving up to time $t$ is a renewal reward, with reward $P_j$ for the $j$-th cycle and a partial reward between $0$ and $P_j$;
-- the time spent serving up to the end of a cycle is the sum of the service times of the customers who arrived before that time;
-- the limit of this sum divided by the time is $\rho$, by the limits of the number of arrivals per unit of time and of the mean service time.
+For the end $C_j=T_{K_j}$ of the $j$th complete busy and idle cycle,
+formalize the workload balance identity
+
+$$
+A(C_j)=\sum_{k=0}^{K_j-1} B_k.
+$$
+
+Compare the renewal reward limit with the rate of these marks along the
+cycle endpoints, without treating the selected indices as independent of the services.
 
 ## Depends on
 
@@ -29,6 +37,19 @@ A good expansion states:
 - [Mean of the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md)
 - [Elementary renewal theorem](../../point-processes/renewal-processes/elementary-renewal-theorem.md)
 - [Strong law of large numbers](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Alternating renewal uptime](../../nonparametric-survival/reliability-and-monitoring/ae-tendsto-up-time-div.md): take the up and down durations to be $P_j$ and $I_j$, allowing zero up time.
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): the mean cycle length is $E[P]+1/\lambda$.
+- [Hitting times as arrival times](../../point-processes/poisson-processes/arrival-time-interarrival.md): index the arrivals after time zero by the successive sums of Poisson gaps.
+- [Positivity of exponential interarrival times](../../point-processes/poisson-processes/ae-interarrival-pos.md): all these gaps are positive almost surely.
+- [Change of variables formula for expected values](../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md): compute the mean gap from its exponential law.
+- [Two members of an independent family of random variables are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-indep-fun.md): the service times are in particular pairwise independent.
+- [Work-conserving schedule](work-conserving-schedule.md): at an arrival to an empty system all earlier service demands have been met and none of the new demand has been served.
+- [Workload balance](the-workload-does-not-depend-on-the-service-order.md): use the opening balance equation with initial workload $B_0$ and workload $B_{K_j}$ just after the arrival at $C_j$.
+- [Rate of marks before renewal epochs](../../point-processes/renewal-processes/rate-of-marks-before-renewal-epochs.md): use the service times as marks and select the arrivals that start cycles.
+- [Divergence of renewal epochs](../../point-processes/renewal-processes/ae-tendsto-arrival-time.md): the cycle endpoints go to infinity.
+- [Convergence along tails in a pseudometric space](../../../Analysis/sequences-and-series/limits-of-real-sequences/pseudometric-limit.md): restrict the busy fraction limit to those endpoints.
+- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): use a common event of probability one for the cycle and arrival limits.
+- [Uniqueness of a Hausdorff limit](../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md): the two limits along cycle endpoints agree.
 
 ## Sources
 
