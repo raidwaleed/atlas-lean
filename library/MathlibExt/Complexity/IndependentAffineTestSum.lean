@@ -22,15 +22,19 @@ private def N {A : Type*} [Fintype A] (u : A → ℝ) (p : ℝ) (z : A → ℝ) 
   (∑ x, u x * (z x)^p)^(1/p)
 private lemma base {A : Type*} [Fintype A] {u z : A → ℝ} (hu : ∀ x, 0 ≤ u x) (hz : ∀ x, 0 ≤ z x)
     (p : ℝ) : 0≤∑ x,u x*(z x)^p := sum_nonneg fun x _ => mul_nonneg (hu x) (rpow_nonneg (hz x) _)
-private lemma Nmono {A : Type*} [Fintype A] (u : A → ℝ) (hu : ∀ x, 0 ≤ u x) {p : ℝ} (hp : 0 < p)
+private lemma Nmono {A : Type*} [Fintype A] (u : A → ℝ) (hu : ∀ x, 0 ≤ u x) {p : ℝ} (hp : 0 ≤ p)
     {f g : A → ℝ} (hf : ∀ x, 0 ≤ f x) (h : ∀ x, f x ≤ g x) : N u p f≤N u p g := by
+  rcases hp.eq_or_lt with rfl | hp
+  · simp [N]
   apply rpow_le_rpow (base hu hf _) _ (by positivity); apply sum_le_sum; intro x _
   exact mul_le_mul_of_nonneg_left (rpow_le_rpow (hf x) (h x) hp.le) (hu x)
 private lemma prodNorm {A B : Type*} [Fintype A] [Fintype B] (u : A → ℝ) (w : B → ℝ)
-    (hw : ∀ y, 0 ≤ w y) (p : ℝ) (hp : 0 < p) (h : A → B → ℝ) (hn : ∀ x y, 0 ≤ h x y) :
+    (hw : ∀ y, 0 ≤ w y) (p : ℝ) (h : A → B → ℝ) (hn : ∀ x y, 0 ≤ h x y) :
     N u p (fun x => N w p (h x))=(∑ x,∑ y,u x*w y*(h x y)^p)^(1/p) := by
+  rcases eq_or_ne p 0 with rfl | hp
+  · simp [N]
   dsimp only [N]; congr 1; apply sum_congr rfl; intro x _
-  rw [one_div,rpow_inv_rpow (base hw (hn x) p) hp.ne',mul_sum]; simp only [mul_assoc]
+  rw [one_div,rpow_inv_rpow (base hw (hn x) p) hp,mul_sum]; simp only [mul_assoc]
 private lemma mixed {A B : Type*} [Fintype A] [Fintype B] (u : A → ℝ) (w : B → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hw : ∀ y, 0 ≤ w y) (p q : ℝ) (hp : 0 < p) (pq : p ≤ q)
     (h : A → B → ℝ) (hn : ∀ x y, 0 ≤ h x y) :
@@ -75,25 +79,26 @@ private lemma mixed {A B : Type*} [Fintype A] [Fintype B] (u : A → ℝ) (w : B
   exact root
 
 /-- **Independent addition preserves affine-test hypercontractivity.**
-Draw two independent real inputs from finite probability spaces, and let $1\le p\le q$
-be finite real exponents. Fix $0\le r<1$. Suppose each input $Z$ satisfies
-$\|a+rbZ\|_q\le\|a+bZ\|_p$ for every real offset $a$ and slope $b$. Their sum satisfies
-the same bound, with norms taken under the joint product law. The proof uses neither the
-normalisation of the weights nor the bounds on $r$; they are kept to match the source's
-setting.
+Draw two independent real inputs from finite spaces with nonnegative weights (not necessarily
+summing to one), and let $0<p\le q$ be finite real exponents. Fix any real $r$. Suppose each
+input $Z$ satisfies $\|a+rbZ\|_q\le\|a+bZ\|_p$ for every real offset $a$ and slope $b$.
+Their sum satisfies the same bound, with norms taken under the joint product weights. The
+source's setting is the special case of finite probability spaces (weights summing to one)
+with $1\le p\le q$ and $0\le r<1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 9.15, p. 257, for sums of independent hypercontractive
-inputs. Exercise 10.1, p. 312, asks for the mixed-norm inequality; Exercise 10.2(b), p. 313,
-applies it to the sum. The finite-support case with finite real exponents is proved here; no
-claim for infinite exponents or general laws is made. -/
+inputs; that result is the special case described above. Exercise 10.1, p. 312, asks for the
+mixed-norm inequality; Exercise 10.2(b), p. 313, applies it to the sum. The finite-support
+case with finite real exponents is proved here; no claim for infinite exponents or general
+laws is made. -/
 theorem independent_affine_test_sum {A B : Type*} [Fintype A] [Fintype B]
-    (u : {d : A → ℝ // (∑ x, d x) = 1}) (w : {d : B → ℝ // (∑ y, d y) = 1})
-    (hu : ∀ x, 0 ≤ u.val x) (hw : ∀ y, 0 ≤ w.val y) (X : A → ℝ) (Y : B → ℝ)
-    (p q : ℝ) (hp : 1 ≤ p) (pq : p ≤ q) (r : Set.Ico (0 : ℝ) 1) :
-    let nx := fun (t : ℝ) (f : A → ℝ) => (∑ x, u.val x*|f x|^t)^(1/t)
-    let ny := fun (t : ℝ) (f : B → ℝ) => (∑ y, w.val y*|f y|^t)^(1/t)
-    let joint := fun (t : ℝ) (f : A → B → ℝ) => (∑ x, ∑ y, u.val x*w.val y*|f x y|^t)^(1/t)
+    (u : A → ℝ) (w : B → ℝ)
+    (hu : ∀ x, 0 ≤ u x) (hw : ∀ y, 0 ≤ w y) (X : A → ℝ) (Y : B → ℝ)
+    (p q : ℝ) (hp : 0 < p) (pq : p ≤ q) (r : ℝ) :
+    let nx := fun (t : ℝ) (f : A → ℝ) => (∑ x, u x*|f x|^t)^(1/t)
+    let ny := fun (t : ℝ) (f : B → ℝ) => (∑ y, w y*|f y|^t)^(1/t)
+    let joint := fun (t : ℝ) (f : A → B → ℝ) => (∑ x, ∑ y, u x*w y*|f x y|^t)^(1/t)
     (∀ a b : ℝ, nx q (fun x => a+r*b*X x) ≤ nx p (fun x => a+b*X x)) →
       (∀ a b : ℝ, ny q (fun y => a+r*b*Y y) ≤ ny p (fun y => a+b*Y y)) →
       ∀ a b : ℝ, joint q (fun x y => a+r*b*(X x+Y y)) ≤ joint p (fun x y => a+b*(X x+Y y)) := by
@@ -101,19 +106,19 @@ theorem independent_affine_test_sum {A B : Type*} [Fintype A] [Fintype B]
   let F x y := |(a+r*b*X x)+r*b*Y y|
   let H x y := |(a+r*b*X x)+b*Y y|
   let G x y := |(a+b*Y y)+b*X x|
-  have pp := zero_lt_one.trans_le hp; have qp := pp.trans_le pq
-  have first x : N w.val q (F x) ≤ N w.val p (H x) := hy (a+r*b*X x) b
-  have second y : N u.val q (fun x => H x y) ≤ N u.val p (fun x => G x y) := by
+  have pp := hp; have qp := pp.trans_le pq
+  have first x : N w q (F x) ≤ N w p (H x) := hy (a+r*b*X x) b
+  have second y : N u q (fun x => H x y) ≤ N u p (fun x => G x y) := by
     have eq : (fun x => H x y)=fun x => |(a+b*Y y)+r*b*X x| := by
       funext x; dsimp only [H]; congr 1; ring
     rw [eq]; exact hx (a+b*Y y) b
-  have L := Nmono u.val hu qp (fun x => rpow_nonneg (base hw (fun y => abs_nonneg _) _) _) first
-  have mid := mixed u.val w.val hu hw p q pp pq H (fun _ _ => abs_nonneg _)
-  have R := Nmono w.val hw pp (fun y => rpow_nonneg (base hu (fun x => abs_nonneg _) _) _) second
+  have L := Nmono u hu qp.le (fun x => rpow_nonneg (base hw (fun y => abs_nonneg _) _) _) first
+  have mid := mixed u w hu hw p q pp pq H (fun _ _ => abs_nonneg _)
+  have R := Nmono w hw pp.le (fun y => rpow_nonneg (base hu (fun x => abs_nonneg _) _) _) second
   have E := L.trans (mid.trans R)
-  change N u.val q (fun x => N w.val q (F x)) ≤ N w.val p (fun y => N u.val p (fun x => G x y)) at E
-  rw [prodNorm u.val w.val hw q qp F (fun _ _ => abs_nonneg _),
-    prodNorm w.val u.val hu p pp (fun y x => G x y) (fun _ _ => abs_nonneg _)] at E
+  change N u q (fun x => N w q (F x)) ≤ N w p (fun y => N u p (fun x => G x y)) at E
+  rw [prodNorm u w hw q F (fun _ _ => abs_nonneg _),
+    prodNorm w u hu p (fun y x => G x y) (fun _ _ => abs_nonneg _)] at E
   dsimp only [joint,F,G] at E ⊢; conv_rhs at E => rw [sum_comm]
   convert E using 1 <;> congr 1 <;> apply sum_congr rfl <;> intro x _ <;> apply sum_congr rfl <;>
     intro y _ <;> ring_nf

@@ -44,16 +44,20 @@ def compact {V : Type*} [DecidableEq V] {m q : Nat} (name : Fin m → Fin q → 
 
 /-- **The active variable bound and preservation of all check answers.**
 Let each of $m$ constraints read $q$ positions and apply its own Boolean predicate to their
-values. Given a default symbol in the value alphabet, exactly the same vectors of answers
-are attainable before and after removing unused coordinates. There are at most $mq$ active
-variables. The statement includes zero constraints and zero arity.
+values. Provided at least one assignment of values to all variables exists (for instance,
+when the value alphabet has a default symbol, or when there are no variables), exactly the
+same vectors of answers are attainable before and after removing unused coordinates. This
+condition cannot be dropped: with one variable, an empty alphabet and one constraint of arity
+zero, no variable is active, so the empty assignment attains an answer that no full
+assignment attains. There are at most $mq$ active variables. The statement includes zero
+constraints and zero arity.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §18.2.3, Definition 18.11 and note 1, pp. 357–358,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The text gives the slot bound;
 preserving every attainable vector is proved here. -/
 theorem preserves {V A : Type*} [DecidableEq V] {m q : Nat} (name : Fin m → Fin q → V)
-    (test : Fin m → (Fin q → A) → Bool) (defaultValue : A) :
+    (test : Fin m → (Fin q → A) → Bool) [ne : Nonempty (V → A)] :
     (active name).card ≤ m*q ∧ ∀ target : Fin m → Bool,
     (∃ x : V → A, ∀ i, test i (fun j => x (name i j)) = target i) ↔
     (∃ y : {v // v ∈ active name} → A, ∀ i, test i (fun j => y (compact name i j)) = target i) := by
@@ -62,7 +66,8 @@ theorem preserves {V A : Type*} [DecidableEq V] {m q : Nat} (name : Fin m → Fi
   · intro target; constructor
     · rintro ⟨x,h⟩; exact ⟨fun v => x v.1,h⟩
     · rintro ⟨y,h⟩
-      let x : V → A := fun v => if hv : v ∈ active name then y ⟨v,hv⟩ else defaultValue
+      obtain ⟨x0⟩ := ne
+      let x : V → A := fun v => if hv : v ∈ active name then y ⟨v,hv⟩ else x0 v
       refine ⟨x,fun i => ?_⟩
       have point (j : Fin q) : x (name i j) = y (compact name i j) := by
         dsimp only [x]; split
