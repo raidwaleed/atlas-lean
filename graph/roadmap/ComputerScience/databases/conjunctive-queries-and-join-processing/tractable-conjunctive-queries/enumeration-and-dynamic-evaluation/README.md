@@ -16,3 +16,5 @@
 - [Carmeli-Kroll: constant-delay enumeration of unions of conjunctive queries](carmeli-kroll-ucq-enumeration.md)
 - [Brault-Baron: conditional quasi-linear dichotomy for self-join-free negative queries with variable domains](brault-baron-negative-cq-beta-acyclic.md)
 - [Kara-Nikolic-Olteanu-Zhang: trade-offs for maintaining hierarchical queries](kara-et-al-ivm-epsilon.md)
+- [Counting the answers of an acyclic conjunctive query without projection](counting-answers-along-a-join-tree.md)
+- [Direct access to full join answers in a compatible lexicographic order](direct-lexicographic-access-to-full-joins.md)
