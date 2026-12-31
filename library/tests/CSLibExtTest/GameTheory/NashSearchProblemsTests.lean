@@ -30,6 +30,9 @@ import Mathlib.Tactic.NormNum
   position of a profile and the payoffs it reads, and two pure profiles, one an exact
   equilibrium, hence an answer of `approxNash 3 X` at accuracy `2`, and one where player `1`
   gains `1` by switching, which is rejected at accuracy `2`.
+* A two-player game whose players share the costs `0, 1, 1, 0`: the common cost is an exact
+  potential, the profile `(0, 0)` is an answer of `purePotentialNash` and `(0, 1)` is none. With
+  the zero table in place of the potential, the only answer is the empty bitstring.
 -/
 
 namespace CSLibExtTest.GameTheory.NashSearchProblems
@@ -365,5 +368,78 @@ example : approxNash 3 Polynomial.X (bitEncode (matching, 2))
   rw [h1, h2] at hdev1
   simp only [GameCode.payoff, hi, hj] at hdev1
   norm_num [ratValue] at hdev1
+
+/-! ### A game with an exact potential -/
+
+/-- The two-player game in which both players pay `1` when their strategies differ, with costs
+listed in the order `00, 01, 10, 11`. -/
+private abbrev coordination : GameCode :=
+  ([2, 2], [[zero, one, one, zero], [zero, one, one, zero]])
+
+private theorem coordination_payoff (i : Fin 2) (s : ∀ j : Fin 2, coordination.Strategy j) :
+    coordination.payoff i s =
+      ratValue ([zero, one, one, zero].getD (coordination.profileIndex s) ((0, 0), 1)) := by
+  fin_cases i <;> rfl
+
+private theorem coordination_answer (y : List Bool) :
+    purePotentialNash (bitEncode (coordination, [zero, one, one, zero])) y = true ↔
+      ∃ c : List ℕ, y = bitEncode c ∧ c.length = 2 ∧
+        ∃ s : ∀ i : Fin 2, coordination.Strategy i, (∀ i : Fin 2, c.getD i 0 = s i) ∧
+          PotentialGame.IsPureNash coordination.payoff s :=
+  decodedSearch_eq_true_iff_of_valid (bitDecode_bitEncode (coordination, [zero, one, one, zero]))
+    ⟨by unfold GameCode.WellFormed; decide, rfl, by decide, fun s i a => by
+      simp only [coordination_payoff]⟩ y
+
+/-- Both players playing `0` is a pure equilibrium, hence an answer. -/
+example : purePotentialNash (bitEncode (coordination, [zero, one, one, zero]))
+    (bitEncode [0, 0]) = true := by
+  refine (coordination_answer _).2 ⟨_, rfl, rfl, fun i => ⟨0, by fin_cases i <;> decide⟩,
+    fun i => by fin_cases i <;> rfl, fun i a => ?_⟩
+  have h0 : coordination.profileIndex (r := 2)
+      (fun i => ⟨0, by fin_cases i <;> decide⟩) = 0 := by decide
+  rw [coordination_payoff, coordination_payoff, h0]
+  generalize coordination.profileIndex _ = k
+  rcases k with _ | _ | _ | _ | k <;> simp [ratValue]
+
+/-- In the profile `(0, 1)` player `0` lowers its cost by switching to `1`. -/
+example : purePotentialNash (bitEncode (coordination, [zero, one, one, zero]))
+    (bitEncode [0, 1]) = false := by
+  rw [Bool.eq_false_iff]
+  intro h
+  obtain ⟨c, hc, -, s, hs, hN⟩ := (coordination_answer _).1 h
+  obtain rfl := toEncoding.encode_injective hc
+  have h0 : s 0 = (⟨0, by decide⟩ : Fin 2) := Fin.ext (hs 0).symm
+  have h1 : s 1 = (⟨1, by decide⟩ : Fin 2) := Fin.ext (hs 1).symm
+  have hi : coordination.profileIndex s = 1 := by
+    simp [GameCode.profileIndex, List.ofFn_succ, h0, h1]
+  have hj : coordination.profileIndex (Function.update s 0 (⟨1, by decide⟩ : Fin 2)) = 3 := by
+    have e0 : Function.update s 0 (⟨1, by decide⟩ : Fin 2) 0 = (⟨1, by decide⟩ : Fin 2) :=
+      Function.update_self ..
+    have e1 : Function.update s 0 (⟨1, by decide⟩ : Fin 2) 1 = (⟨1, by decide⟩ : Fin 2) :=
+      (Function.update_of_ne (by decide) ..).trans h1
+    simp only [GameCode.profileIndex, List.ofFn_succ, List.ofFn_zero, List.foldl]
+    erw [e0, e1]
+    rfl
+  have hdev := hN 0 (⟨1, by decide⟩ : Fin 2)
+  rw [coordination_payoff, coordination_payoff, hi, hj] at hdev
+  norm_num [ratValue] at hdev
+
+/-- The zero table is no potential of the game, so the only answer is the empty bitstring. -/
+example : purePotentialNash (bitEncode (coordination, [zero, zero, zero, zero])) [] = true := by
+  refine (decodedSearch_eq_true_iff_of_not_valid (fun I hI => ?_) _).2 rfl
+  rw [bitDecode_bitEncode, Option.some.injEq] at hI
+  subst hI
+  rintro ⟨-, -, -, hΦ⟩
+  have h := hΦ (fun i => ⟨0, by fin_cases i <;> decide⟩) (0 : Fin 2) (⟨1, by decide⟩ : Fin 2)
+  have hz : ∀ k, ratValue ([zero, zero, zero, zero].getD k ((0, 0), 1)) = 0 := by
+    intro k
+    rcases k with _ | _ | _ | _ | k <;> simp [ratValue]
+  have h0 : coordination.profileIndex (r := 2)
+      (fun i => ⟨0, by fin_cases i <;> decide⟩) = 0 := by decide
+  have h2 : coordination.profileIndex (r := 2) (Function.update
+      (fun i => ⟨0, by fin_cases i <;> decide⟩) 0 (⟨1, by decide⟩ : Fin 2)) = 2 := by decide
+  simp only [hz] at h
+  erw [coordination_payoff, coordination_payoff, h0, h2] at h
+  norm_num [ratValue] at h
 
 end CSLibExtTest.GameTheory.NashSearchProblems

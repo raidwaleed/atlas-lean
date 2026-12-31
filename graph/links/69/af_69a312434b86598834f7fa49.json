@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/equilibrium-search-problems/pure-potential.md"}], "id": "af_69a312434b86598834f7fa49", "object": [{"location": {"declaration": "Cslib.GameTheory.NashSearch.purePotentialNash"}}]}

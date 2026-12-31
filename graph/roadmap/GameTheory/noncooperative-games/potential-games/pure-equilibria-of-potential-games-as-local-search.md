@@ -15,7 +15,7 @@ instance.
 - [Unilateral deviation step](is-unilateral-step.md)
 - [Improving move](improving-move.md)
 - [Potential minimisers of a finite game are pure Nash equilibria](pure-nash-of-min-potential.md)
-- [Equilibrium search problems](../equilibrium-search-problems.md)
+- [PURE-POTENTIAL: pure Nash equilibria of a game with an exact potential](../equilibrium-search-problems/pure-potential.md)
 - [Polynomial-time computable functions](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [The class PLS of polynomial local search problems](../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
 - [Congestion game](congestion-game.md)

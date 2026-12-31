@@ -41,7 +41,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Imperfect public monitoring folk theorem](imperfect-public-monitoring-folk-theorem/README.md)
 - [Best-response (support) condition](best-response-condition.md)
 - [Explicit and succinct game representations](explicit-and-succinct-game-representations/README.md)
-- [Equilibrium search problems](equilibrium-search-problems.md)
+- [Equilibrium search problems](equilibrium-search-problems/README.md)
 - [Equilibrium search is total and polynomially verifiable](equilibrium-search-is-total-and-polynomially-verifiable.md)
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
 - [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)

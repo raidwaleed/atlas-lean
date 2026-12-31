@@ -13,12 +13,13 @@ public import CSLibExt.Computability.Complexity.DecodedSearch
 public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.GameTheory.ApproximateNash
+public import MathlibExt.GameTheory.PotentialGame
 
 /-!
 # Search problems of Nash equilibria
 
-Search relations on bitstrings for computing exact and approximate Nash equilibria of games given
-explicitly with rational payoffs:
+Search relations on bitstrings for computing exact, approximate and pure Nash equilibria of games
+given explicitly with rational payoffs or costs:
 
 * `bimatrixNash p`: BIMATRIX, a Nash equilibrium of a two-player game, with answers of length at
   most `p` of the input length;
@@ -29,7 +30,9 @@ explicitly with rational payoffs:
   bitstring of length `k`, with answers of length at most `p` of the input length;
 * `approxNash r p`: r-NASH, an additive `1/A`-approximate Nash equilibrium of an `r`-player game
   in normal form, for an accuracy `A` given in binary, with answers of length at most `p` of the
-  input length.
+  input length;
+* `purePotentialNash`: PURE-POTENTIAL, a pure Nash equilibrium of a game in normal form given
+  together with an exact potential of its costs.
 
 A rational number is a code `((a, b), q)` for `(a - b) / q`, as in
 `MetaMathlibExt.Complexity.NPComplete.NashEquilibriumGuaranteedPayoff`, a mixed strategy is given
@@ -59,6 +62,7 @@ open MetaMathlibExt.Complexity.NPComplete.NashEquilibriumGuaranteedPayoff
   (RatCode ratValue IsMatrix)
 open MathlibExt.GameTheory (IsAdditiveApproxBimatrixNash IsAdditiveApproxNashCost)
 open MathlibExt.GameTheory.LemkeHowsonWanted (IsBimatrixNash)
+open MathlibExt.GameTheory.PotentialGame (IsExactPotential IsPureNash)
 open Cslib.Complexity (decodedSearch)
 open Cslib.SearchProblemsWanted (SearchRel)
 
@@ -275,5 +279,28 @@ noncomputable def approxNash (r : ℕ) (p : Polynomial ℕ) : SearchRel :=
     fun s I (c : List (List RatCode)) => (bitEncode c).length ≤ p.eval s.length ∧
       ∃ σ : ∀ i : Fin r, StdSimplex ℝ (I.1.Strategy i), IsProfileCode I.1 c σ ∧
         IsAdditiveApproxNashCost (I.2 : ℝ)⁻¹ (fun i a => -I.1.payoff i a) σ
+
+/-- **PURE-POTENTIAL.** The search relation in which a bitstring that decodes to a pair
+$(G, t)$ of a well-formed game code $G = (n, u)$ with $r$ players, $r$ being the length of the
+list $n$, and an exact potential $t$ of its costs has as answers exactly the encodings of the
+lists $(s_0, \dots, s_{r-1})$ that are pure Nash equilibria of $G$; every other bitstring has
+exactly the empty answer. Here the entry of the table $u_i$ at the lexicographic position of a
+pure profile $s$ is the cost $c_i(s)$ of player $i$, and $t$ lists the values $\Phi(s)$ at the
+pure profiles in the same order, as $n_0 n_1 \cdots n_{r-1}$ rational codes $((a, b), q)$ for
+$(a - b)/q$ with positive denominators $q$. It is an exact potential when every change of the
+strategy of a single player $i$ changes $c_i$ and $\Phi$ by the same amount, and $s$ is a pure
+Nash equilibrium when no player lowers its cost by changing only its own strategy.
+
+Source: defined here, for the exact potential games of D. Monderer and L. S. Shapley, "Potential
+games", Games and Economic Behavior 14 (1996), 124–143, §2 (not read; unverified), with costs in
+place of payoffs. -/
+noncomputable def purePotentialNash : SearchRel :=
+  decodedSearch (α := GameCode × List RatCode)
+    (fun I => I.1.WellFormed I.1.1.length ∧ I.2.length = I.1.1.prod ∧ (∀ q ∈ I.2, 0 < q.2) ∧
+      IsExactPotential (S := fun i : Fin I.1.1.length => I.1.Strategy i) I.1.payoff
+        fun s => ratValue (I.2.getD (I.1.profileIndex s) ((0, 0), 1)))
+    fun _ I (c : List ℕ) => c.length = I.1.1.length ∧
+      ∃ s : ∀ i : Fin I.1.1.length, I.1.Strategy i,
+        (∀ i : Fin I.1.1.length, c.getD i 0 = s i) ∧ IsPureNash I.1.payoff s
 
 end Cslib.GameTheory.NashSearch

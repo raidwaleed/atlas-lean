@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/equilibrium-search-problems/bimatrix.md"}], "id": "af_7e1dd2e779d8f0d250d2e6e2", "object": [{"location": {"declaration": "Cslib.GameTheory.NashSearch.bimatrixNash"}}]}
