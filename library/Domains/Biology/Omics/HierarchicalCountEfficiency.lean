@@ -13,6 +13,8 @@ public import MathlibExt.Probability.Statistics.VectorInference
 public import MathlibExt.Probability.Statistics.GodambeInequality
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
+import Mathlib.Analysis.Calculus.FDeriv.WithLp
+
 /-!
 # Asymptotic normality and efficiency of the joint count MLE
 
@@ -179,44 +181,27 @@ private lemma hasDerivAt_digammaIncrement {a : ℝ} (ha : 0 < a) (k : ℕ) :
   convert h using 1
   field_simp
 
-private lemma hasFDerivAt_toLp_two {f g : E₂ → ℝ} {f' g' : E₂ →L[ℝ] ℝ} {θ : E₂}
-    (hf : HasFDerivAt f f' θ) (hg : HasFDerivAt g g' θ) :
-    HasFDerivAt (fun t => !₂[f t, g t])
-      (f'.smulRight (EuclideanSpace.single 0 1) + g'.smulRight (EuclideanSpace.single 1 1)) θ := by
-  have h := (hf.smul_const (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).add
-    (hg.smul_const (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)))
-  convert h using 1
-  funext t
-  ext i
-  fin_cases i <;> simp
-
 /-- **Score derivative.** For `a, b > 0` and `σ ≥ 0`, `countScore σ · k` is differentiable at
 `θ = (a, b)` with derivative `countHessian σ θ k`. -/
 theorem hasFDerivAt_countScore {σ : ℝ} (hσ : 0 ≤ σ) {θ : E₂} (ha : 0 < θ 0) (hb : 0 < θ 1)
     (k : ℕ) : HasFDerivAt (fun t => countScore σ t k) (countHessian σ θ k) θ := by
   have hb' : 0 < θ 1 + σ := by linarith
-  have hp0 : HasFDerivAt (fun t : E₂ => t 0) (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt
-  have hp1 : HasFDerivAt (fun t : E₂ => t 1) (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt
+  have hp0 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 0
+  have hp1 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 1
   have hf := (((hasDerivAt_digammaIncrement ha k).comp_hasFDerivAt θ hp0).add
     (hp1.log hb.ne')).sub ((hp1.add_const σ).log hb'.ne')
-  have hi1 : HasFDerivAt (fun t : E₂ => (t 1)⁻¹) ((-((θ 1) ^ 2)⁻¹) • EuclideanSpace.proj (𝕜 := ℝ)
-      (1 : Fin 2)) θ := (hasDerivAt_inv hb.ne').comp_hasFDerivAt θ hp1
-  have hi2 : HasFDerivAt (fun t : E₂ => (t 1 + σ)⁻¹) ((-((θ 1 + σ) ^ 2)⁻¹) •
-      EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) θ :=
-    (hasDerivAt_inv hb'.ne').comp_hasFDerivAt θ (hp1.add_const σ)
+  have hi1 := (hasDerivAt_inv hb.ne').comp_hasFDerivAt θ hp1
+  have hi2 := (hasDerivAt_inv hb'.ne').comp_hasFDerivAt θ (hp1.add_const σ)
   have hg := (hp0.mul hi1).sub ((hp0.add_const (k : ℝ)).mul hi2)
-  convert hasFDerivAt_toLp_two hf hg using 1
-  · funext t
-    simp [countScore, div_eq_mul_inv]
-  · ext v i
-    fin_cases i
-    · simp [countHessian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      ring
-    · simp [countHessian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      field_simp
-      ring
+  refine hasFDerivWithinAt_univ.1 ((hasFDerivWithinAt_piLp 2).2 (Fin.forall_fin_two.2
+    ⟨(hf.congr_fderiv ?_).hasFDerivWithinAt, (hg.congr_fderiv ?_).hasFDerivWithinAt⟩))
+  · ext v
+    simp [countHessian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  · ext v
+    simp [countHessian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    field_simp
+    ring
 
 /-- **`countScore` is the score of the marginal likelihood.** For `σ > 0` and `θ` with positive
 coordinates, `countScore σ θ k` is the gradient at `θ` of `t ↦ log (marginalLik (t 0) (t 1) σ k)`,
@@ -226,10 +211,8 @@ theorem score_marginalLik_eq_countScore {σ : ℝ} (hσ : 0 < σ) {θ : E₂} (h
     MathlibExt.Probability.Statistics.VectorInference.score
       (fun (t : E₂) (j : ℕ) => marginalLik (t 0) (t 1) σ j) θ k = countScore σ θ k := by
   have hB : 0 < θ 1 + σ := by linarith
-  have hp0 : HasFDerivAt (fun t : E₂ => t 0) (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt
-  have hp1 : HasFDerivAt (fun t : E₂ => t 1) (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt
+  have hp0 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 0
+  have hp1 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 1
   have h1 : HasFDerivAt (fun t : E₂ => ∑ j ∈ range k, log (t 0 + j))
       (digammaIncrement (θ 0) k • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) θ := by
     rw [digammaIncrement, Finset.sum_smul]
@@ -245,13 +228,8 @@ theorem score_marginalLik_eq_countScore {σ : ℝ} (hσ : 0 < σ) {θ : E₂} (h
       simp [countScore, PiLp.inner_apply, Fin.sum_univ_two]
       field_simp
       ring
-    · have o0 : {t : E₂ | 0 < t 0} ∈ 𝓝 θ :=
-        (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous).mem_nhds
-          ha
-      have o1 : {t : E₂ | 0 < t 1} ∈ 𝓝 θ :=
-        (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous).mem_nhds
-          hb
-      filter_upwards [o0, o1] with t h0 h1'
+    · filter_upwards [hp0.continuousAt.eventually_const_lt ha,
+        hp1.continuousAt.eventually_const_lt hb] with t h0 h1'
       exact log_marginalLik_eq h0 h1' hσ k
   exact hG.gradient
 
@@ -263,28 +241,19 @@ private lemma norm_le_abs_add_abs (x : E₂) : ‖x‖ ≤ |x 0| + |x 1| := by
   simp only [Real.norm_eq_abs, sq_abs]
   nlinarith [abs_nonneg (x 0), abs_nonneg (x 1), sq_abs (x 0), sq_abs (x 1)]
 
-private lemma abs_apply_le_norm (x : E₂) (i : Fin 2) : |x i| ≤ ‖x‖ := by
-  simpa using PiLp.norm_apply_le x i
+private lemma abs_apply_sub_le_norm (x y : E₂) (i : Fin 2) : |x i - y i| ≤ ‖x - y‖ :=
+  PiLp.norm_apply_le (x - y) i
 
 private lemma norm_toEuclideanCLM_le (p q r s : ℝ) :
     ‖Matrix.toEuclideanCLM (𝕜 := ℝ) !![p, q; r, s]‖ ≤ |p| + |q| + |r| + |s| := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+  have h : ∀ x y : ℝ, |x * v 0 + y * v 1| ≤ (|x| + |y|) * ‖v‖ := fun x y => by
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, add_mul]
+    gcongr <;> exact PiLp.norm_apply_le v _
   refine (norm_le_abs_add_abs _).trans ?_
-  have h0 := abs_apply_le_norm v 0
-  have h1 := abs_apply_le_norm v 1
-  have e0 : (Matrix.toEuclideanCLM (𝕜 := ℝ) !![p, q; r, s] v) 0 = p * v 0 + q * v 1 := by
-    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have e1 : (Matrix.toEuclideanCLM (𝕜 := ℝ) !![p, q; r, s] v) 1 = r * v 0 + s * v 1 := by
-    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  rw [e0, e1]
-  have k1 := abs_add_le (p * v 0) (q * v 1)
-  have k2 := abs_add_le (r * v 0) (s * v 1)
-  rw [abs_mul, abs_mul] at k1 k2
-  have m1 := mul_le_mul_of_nonneg_left h0 (abs_nonneg p)
-  have m2 := mul_le_mul_of_nonneg_left h1 (abs_nonneg q)
-  have m3 := mul_le_mul_of_nonneg_left h0 (abs_nonneg r)
-  have m4 := mul_le_mul_of_nonneg_left h1 (abs_nonneg s)
-  nlinarith
+  simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, add_mul, add_assoc] using
+    add_le_add (h p q) (h r s)
 
 private lemma abs_inv_sub_inv_le {x y c : ℝ} (hc : 0 < c) (hx : c ≤ x) (hy : c ≤ y) :
     |x⁻¹ - y⁻¹| ≤ |x - y| / c ^ 2 := by
@@ -308,6 +277,20 @@ private lemma abs_inv_sq_sub_inv_sq_le {x y c : ℝ} (hc : 0 < c) (hx : c ≤ x)
 private lemma inv_sq_le {x c : ℝ} (hc : 0 < c) (hx : c ≤ x) : (x ^ 2)⁻¹ ≤ (c ^ 2)⁻¹ :=
   inv_anti₀ (by positivity) (pow_le_pow_left₀ hc.le hx 2)
 
+private lemma abs_div_sq_sub_div_sq_le {u v x y c r : ℝ} (hc : 0 < c) (hx : c ≤ x) (hy : c ≤ y)
+    (huv : |u - v| ≤ r) (hxy : |x - y| ≤ r) :
+    |u / x ^ 2 - v / y ^ 2| ≤ r * (c ^ 2)⁻¹ + |v| * (2 * r / c ^ 3) := by
+  have e : u / x ^ 2 - v / y ^ 2 = (u - v) * (x ^ 2)⁻¹ + v * ((x ^ 2)⁻¹ - (y ^ 2)⁻¹) := by ring
+  rw [e]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (x ^ 2)⁻¹)]
+  have hr : 0 ≤ r := (abs_nonneg _).trans huv
+  gcongr
+  exact (abs_inv_sq_sub_inv_sq_le hc hx hy).trans (by gcongr)
+
+private lemma abs_sub_le_add {x y B : ℝ} (hx : 0 ≤ x) (hy : |y| ≤ B) : |x - y| ≤ x + B :=
+  (abs_sub _ _).trans (add_le_add (abs_of_nonneg hx).le hy)
+
 /-- **Lipschitz envelope of the score derivative.** If both coordinates of `θ` and of `θ₀` are at
 least `c > 0` and `σ ≥ 0`, then
 `‖countHessian σ θ k - countHessian σ θ₀ k‖ ≤ (6 / c² + 4 (|θ₀ 0| + k) / c³) ‖θ - θ₀‖`;
@@ -316,10 +299,9 @@ theorem norm_countHessian_sub_le {σ : ℝ} (hσ : 0 ≤ σ) {θ₀ θ : E₂} {
     (ha : c ≤ θ 0) (hb : c ≤ θ 1) (ha₀ : c ≤ θ₀ 0) (hb₀ : c ≤ θ₀ 1) (k : ℕ) :
     ‖countHessian σ θ k - countHessian σ θ₀ k‖ ≤
       (6 / c ^ 2 + 4 * (|θ₀ 0| + k) / c ^ 3) * ‖θ - θ₀‖ := by
-  set r := ‖θ - θ₀‖ with hr
-  have hra : |θ 0 - θ₀ 0| ≤ r := by simpa using abs_apply_le_norm (θ - θ₀) 0
-  have hrb : |θ 1 - θ₀ 1| ≤ r := by simpa using abs_apply_le_norm (θ - θ₀) 1
-  have hr0 : 0 ≤ r := norm_nonneg _
+  set r := ‖θ - θ₀‖
+  have hra : |θ 0 - θ₀ 0| ≤ r := abs_apply_sub_le_norm θ θ₀ 0
+  have hrb : |θ 1 - θ₀ 1| ≤ r := abs_apply_sub_le_norm θ θ₀ 1
   set a := θ 0
   set b := θ 1
   set a₀ := θ₀ 0
@@ -343,51 +325,19 @@ theorem norm_countHessian_sub_le {σ : ℝ} (hσ : 0 ≤ σ) {θ₀ θ : E₂} {
     have e2 := abs_inv_sub_inv_le hc hB hB₀
     rw [add_sub_add_right_eq_sub] at e2
     have e3 : |b - b₀| / c ^ 2 ≤ r / c ^ 2 := by gcongr
-    calc _ = |(b⁻¹ - b₀⁻¹) - ((b + σ)⁻¹ - (b₀ + σ)⁻¹)| := by ring_nf
-      _ ≤ |b⁻¹ - b₀⁻¹| + |(b + σ)⁻¹ - (b₀ + σ)⁻¹| := abs_sub _ _
-      _ ≤ 2 * r / c ^ 2 := by rw [mul_div_assoc]; linarith
+    refine (dist_sub_sub_le b⁻¹ (b + σ)⁻¹ b₀⁻¹ (b₀ + σ)⁻¹).trans ?_
+    rw [Real.dist_eq, Real.dist_eq, mul_div_assoc]
+    linarith
   have h11 : |((a + k) / (b + σ) ^ 2 - a / b ^ 2) - ((a₀ + k) / (b₀ + σ) ^ 2 - a₀ / b₀ ^ 2)| ≤
       (2 / c ^ 2 + (4 * |a₀| + 2 * k) / c ^ 3) * r := by
-    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have e1 := abs_inv_sq_sub_inv_sq_le hc hB hB₀
-    have e2 := abs_inv_sq_sub_inv_sq_le hc hb hb₀
-    rw [add_sub_add_right_eq_sub] at e1
-    have i1 := inv_sq_le hc hB
-    have i2 := inv_sq_le hc hb
-    have p1 : 0 ≤ ((b + σ) ^ 2)⁻¹ := by positivity
-    have p2 : 0 ≤ (b ^ 2)⁻¹ := by positivity
-    have eq : ((a + k) / (b + σ) ^ 2 - a / b ^ 2) - ((a₀ + k) / (b₀ + σ) ^ 2 - a₀ / b₀ ^ 2) =
-        (a - a₀) * ((b + σ) ^ 2)⁻¹ + (a₀ + k) * (((b + σ) ^ 2)⁻¹ - ((b₀ + σ) ^ 2)⁻¹) -
-          (a - a₀) * (b ^ 2)⁻¹ - a₀ * ((b ^ 2)⁻¹ - (b₀ ^ 2)⁻¹) := by ring
-    rw [eq]
-    have t1 : |(a - a₀) * ((b + σ) ^ 2)⁻¹| ≤ r * (c ^ 2)⁻¹ := by
-      rw [abs_mul, abs_of_nonneg p1]; exact mul_le_mul hra i1 p1 hr0
-    have t2 : |(a₀ + k) * (((b + σ) ^ 2)⁻¹ - ((b₀ + σ) ^ 2)⁻¹)| ≤ (|a₀| + k) * (2 * r / c ^ 3) := by
-      rw [abs_mul]
-      refine mul_le_mul ((abs_add_le _ _).trans (by rw [Nat.abs_cast])) (e1.trans ?_)
-        (abs_nonneg _) (by positivity)
-      gcongr
-    have t3 : |(a - a₀) * (b ^ 2)⁻¹| ≤ r * (c ^ 2)⁻¹ := by
-      rw [abs_mul, abs_of_nonneg p2]; exact mul_le_mul hra i2 p2 hr0
-    have t4 : |a₀ * ((b ^ 2)⁻¹ - (b₀ ^ 2)⁻¹)| ≤ |a₀| * (2 * r / c ^ 3) := by
-      rw [abs_mul]
-      refine mul_le_mul_of_nonneg_left (e2.trans ?_) (abs_nonneg _)
-      gcongr
-    have tri : |(a - a₀) * ((b + σ) ^ 2)⁻¹ + (a₀ + k) * (((b + σ) ^ 2)⁻¹ - ((b₀ + σ) ^ 2)⁻¹) -
-        (a - a₀) * (b ^ 2)⁻¹ - a₀ * ((b ^ 2)⁻¹ - (b₀ ^ 2)⁻¹)| ≤
-        |(a - a₀) * ((b + σ) ^ 2)⁻¹| + |(a₀ + k) * (((b + σ) ^ 2)⁻¹ - ((b₀ + σ) ^ 2)⁻¹)| +
-          |(a - a₀) * (b ^ 2)⁻¹| + |a₀ * ((b ^ 2)⁻¹ - (b₀ ^ 2)⁻¹)| := by
-      refine (abs_sub _ _).trans ?_
-      gcongr
-      refine (abs_sub _ _).trans ?_
-      gcongr
-      exact abs_add_le _ _
-    refine tri.trans ?_
-    have : (2 / c ^ 2 + (4 * |a₀| + 2 * k) / c ^ 3) * r =
-        r * (c ^ 2)⁻¹ + (|a₀| + k) * (2 * r / c ^ 3) + r * (c ^ 2)⁻¹ + |a₀| * (2 * r / c ^ 3) := by
-      field_simp; ring
-    rw [this]
-    linarith
+    have e1 := abs_div_sq_sub_div_sq_le (u := a + k) (v := a₀ + k) hc hB hB₀ (by simpa) (by simpa)
+    have e2 := abs_div_sq_sub_div_sq_le hc hb hb₀ hra hrb
+    have hk : |a₀ + k| ≤ |a₀| + k := (abs_add_le _ _).trans_eq (by rw [Nat.abs_cast])
+    refine (dist_sub_sub_le ((a + k) / (b + σ) ^ 2) _ ((a₀ + k) / (b₀ + σ) ^ 2) _).trans
+      ((add_le_add (e1.trans (add_le_add_right (mul_le_mul_of_nonneg_right hk (by positivity)) _))
+        e2).trans_eq ?_)
+    field_simp
+    ring
   have hsub : countHessian σ θ k - countHessian σ θ₀ k =
       Matrix.toEuclideanCLM (𝕜 := ℝ) !![-trigammaIncrement a k - -trigammaIncrement a₀ k,
         (b⁻¹ - (b + σ)⁻¹) - (b₀⁻¹ - (b₀ + σ)⁻¹); (b⁻¹ - (b + σ)⁻¹) - (b₀⁻¹ - (b₀ + σ)⁻¹),
@@ -472,21 +422,36 @@ theorem isUnit_countFisherInfo {a b σ τ : ℝ} (ha : 0 < a) (hb : 0 < b) (hσ 
     inner_countFisherInfo_self_pos ha hb hσ hτ hu
 
 private lemma integrable_nat_of_norm_le {F : Type*} [NormedAddCommGroup F]
-    {μX : Measure ℕ} [IsFiniteMeasure μX] (hk : Integrable (fun k : ℕ => (k : ℝ)) μX)
-    {f : ℕ → F} {A B : ℝ} (h : ∀ k, ‖f k‖ ≤ A + B * k) : Integrable f μX :=
-  ((integrable_const A).add (hk.const_mul B)).mono'
+    {μX : Measure ℕ} [IsFiniteMeasure μX] {g : ℕ → ℝ} (hg : Integrable g μX)
+    {f : ℕ → F} {A B : ℝ} (h : ∀ k, ‖f k‖ ≤ A + B * g k) : Integrable f μX :=
+  ((integrable_const A).add (hg.const_mul B)).mono'
     continuous_of_discreteTopology.aestronglyMeasurable (ae_of_all _ h)
 
-private lemma natCast_le_sq (k : ℕ) : (k : ℝ) ≤ (k : ℝ) ^ 2 := by
-  rcases Nat.eq_zero_or_pos k with h | h
-  · simp [h]
-  · have : (1 : ℝ) ≤ k := Nat.one_le_cast.2 h
-    nlinarith
+private lemma integrable_norm_sq_of_norm_le {F : Type*} [NormedAddCommGroup F]
+    {μX : Measure ℕ} [IsFiniteMeasure μX] {g : ℕ → ℝ} (hg : Integrable (fun k => g k ^ 2) μX)
+    {f : ℕ → F} {A B : ℝ} (h : ∀ k, ‖f k‖ ≤ A + B * g k) : Integrable (fun k => ‖f k‖ ^ 2) μX :=
+  (((memLp_const A).add (((memLp_two_iff_integrable_sq
+    continuous_of_discreteTopology.aestronglyMeasurable).2 hg).const_mul B)).mono'
+      continuous_of_discreteTopology.aestronglyMeasurable (ae_of_all _ h)).integrable_norm_pow
+        two_ne_zero
 
-private lemma integrable_natCast_of_sq {μX : Measure ℕ}
-    (hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX) : Integrable (fun k : ℕ => (k : ℝ)) μX :=
-  hk2.mono' continuous_of_discreteTopology.aestronglyMeasurable
-    (ae_of_all _ fun k => by rw [norm_eq_abs, Nat.abs_cast]; exact natCast_le_sq k)
+private lemma natCast_le_sq (k : ℕ) : (k : ℝ) ≤ (k : ℝ) ^ 2 :=
+  mod_cast Nat.le_self_pow two_ne_zero k
+
+private lemma integrable_natCast_pow_of_le {μX : Measure ℕ} [IsFiniteMeasure μX] {p q : ℕ}
+    (hpq : p ≤ q) (hq : Integrable (fun k : ℕ => (k : ℝ) ^ q) μX) :
+    Integrable (fun k : ℕ => (k : ℝ) ^ p) μX := by
+  simpa using integrable_norm_pow_of_le (f := fun k : ℕ => (k : ℝ))
+    continuous_of_discreteTopology.aestronglyMeasurable hpq (by simpa using hq)
+
+private lemma integrable_natCast_of_sq {μX : Measure ℕ} [IsFiniteMeasure μX]
+    (hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX) : Integrable (fun k : ℕ => (k : ℝ)) μX := by
+  simpa using integrable_natCast_pow_of_le one_le_two hk2
+
+private lemma integral_const_mul_sub_const {μX : Measure ℕ} [IsProbabilityMeasure μX] {f : ℕ → ℝ}
+    (hf : Integrable f μX) (c d : ℝ) : ∫ k, (c * f k - d) ∂μX = c * ∫ k, f k ∂μX - d := by
+  rw [integral_sub (hf.const_mul c) (integrable_const d), integral_const_mul, integral_const,
+    probReal_univ, one_smul]
 
 private lemma trigammaIncrement_nonneg (a : ℝ) (k : ℕ) : 0 ≤ trigammaIncrement a k :=
   sum_nonneg fun _ _ => by positivity
@@ -503,29 +468,15 @@ private lemma integral_toEuclideanCLM {μX : Measure ℕ}
     ∫ k, Matrix.toEuclideanCLM (𝕜 := ℝ) !![f₁ k, f₂ k; f₃ k, f₄ k] ∂μX =
       Matrix.toEuclideanCLM (𝕜 := ℝ)
         !![∫ k, f₁ k ∂μX, ∫ k, f₂ k ∂μX; ∫ k, f₃ k ∂μX, ∫ k, f₄ k ∂μX] := by
-  set T₁ := Matrix.toEuclideanCLM (𝕜 := ℝ) !![1, 0; 0, 0]
-  set T₂ := Matrix.toEuclideanCLM (𝕜 := ℝ) !![0, 1; 0, 0]
-  set T₃ := Matrix.toEuclideanCLM (𝕜 := ℝ) !![0, 0; 1, 0]
-  set T₄ := Matrix.toEuclideanCLM (𝕜 := ℝ) !![0, 0; 0, 1]
-  have h : ∀ p q r t : ℝ, Matrix.toEuclideanCLM (𝕜 := ℝ) !![p, q; r, t] =
-      p • T₁ + q • T₂ + r • T₃ + t • T₄ := by
-    intro p q r t
-    have hm : !![p, q; r, t] = p • !![(1 : ℝ), 0; 0, 0] + q • !![(0 : ℝ), 1; 0, 0] +
-        r • !![(0 : ℝ), 0; 1, 0] + t • !![(0 : ℝ), 0; 0, 1] := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-    rw [hm, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul]
-  have hfun : (fun k => Matrix.toEuclideanCLM (𝕜 := ℝ) !![f₁ k, f₂ k; f₃ k, f₄ k]) =
-      fun k => f₁ k • T₁ + f₂ k • T₂ + f₃ k • T₃ + f₄ k • T₄ :=
-    funext fun k => h _ _ _ _
-  have i₁ : Integrable (fun k => f₁ k • T₁) μX := h₁.smul_const _
-  have i₂ : Integrable (fun k => f₂ k • T₂) μX := h₂.smul_const _
-  have i₃ : Integrable (fun k => f₃ k • T₃) μX := h₃.smul_const _
-  have i₄ : Integrable (fun k => f₄ k • T₄) μX := h₄.smul_const _
-  rw [hfun, h, integral_add _ i₄, integral_add _ i₃, integral_add i₁ i₂]
-  · simp only [integral_smul_const]
-  · exact i₁.add i₂
-  · exact (i₁.add i₂).add i₃
+  have hf : ∀ i j, Integrable (fun k => !![f₁ k, f₂ k; f₃ k, f₄ k] i j) μX := by
+    simp [Fin.forall_fin_two, h₁, h₂, h₃, h₄]
+  let L : (Fin 2 → Fin 2 → ℝ) →L[ℝ] E₂ →L[ℝ] E₂ := LinearMap.toContinuousLinearMap
+    ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ)).toAlgEquiv.toLinearMap ∘ₗ
+      (Matrix.ofLinearEquiv ℝ).toLinearMap)
+  refine (L.integral_comp_comm (.of_eval fun i => .of_eval (hf i))).trans (congrArg L ?_)
+  ext i j
+  rw [eval_integral fun i => .of_eval (hf i), eval_integral (hf i)]
+  fin_cases i <;> fin_cases j <;> rfl
 
 /-- **Fisher information of one count.** For `a, b > 0` and `σ ≥ 0`, if the count law `μX` is a
 probability measure with a finite mean equal to the marginal mean `σ a / b` of the hierarchy, then
@@ -573,9 +524,8 @@ private lemma norm_countScore_le {σ : ℝ} (hσ : 0 ≤ σ) {θ : E₂} (ha : 0
     refine (abs_sub _ _).trans ?_
     gcongr
     exact (abs_add_le _ _).trans (by rw [abs_of_nonneg hd0])
-  have e2 : |θ 0 / θ 1 - (θ 0 + k) / (θ 1 + σ)| ≤ θ 0 / θ 1 + (θ 0 + k) / (θ 1 + σ) := by
-    refine (abs_sub _ _).trans ?_
-    rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+  have e2 : |θ 0 / θ 1 - (θ 0 + k) / (θ 1 + σ)| ≤ θ 0 / θ 1 + (θ 0 + k) / (θ 1 + σ) :=
+    abs_sub_le_add (by positivity) (abs_of_nonneg (by positivity)).le
   have e3 : (θ 0 + k) / (θ 1 + σ) = θ 0 / (θ 1 + σ) + (θ 1 + σ)⁻¹ * k := by ring
   have e4 : (k : ℝ) / θ 0 = (θ 0)⁻¹ * k := by ring
   rw [e4] at hd1
@@ -590,14 +540,11 @@ private lemma norm_countHessian_le {σ : ℝ} (hσ : 0 ≤ σ) {θ : E₂} (ha :
   have e1 : |-trigammaIncrement (θ 0) k| ≤ (θ 0 ^ 2)⁻¹ * k := by
     rw [abs_neg, abs_of_nonneg (trigammaIncrement_nonneg _ k)]
     exact trigammaIncrement_le ha k
-  have e2 : |(θ 1)⁻¹ - (θ 1 + σ)⁻¹| ≤ (θ 1)⁻¹ + (θ 1 + σ)⁻¹ := by
-    refine (abs_sub _ _).trans ?_
-    rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+  have e2 : |(θ 1)⁻¹ - (θ 1 + σ)⁻¹| ≤ (θ 1)⁻¹ + (θ 1 + σ)⁻¹ :=
+    abs_sub_le_add (by positivity) (abs_of_nonneg (by positivity)).le
   have e3 : |(θ 0 + k) / (θ 1 + σ) ^ 2 - θ 0 / θ 1 ^ 2| ≤
-      θ 0 / (θ 1 + σ) ^ 2 + ((θ 1 + σ) ^ 2)⁻¹ * k + θ 0 / θ 1 ^ 2 := by
-    refine (abs_sub _ _).trans ?_
-    rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
-    exact le_of_eq (by ring)
+      θ 0 / (θ 1 + σ) ^ 2 + ((θ 1 + σ) ^ 2)⁻¹ * k + θ 0 / θ 1 ^ 2 :=
+    (abs_sub_le_add (by positivity) (abs_of_nonneg (by positivity)).le).trans_eq (by ring)
   linarith
 
 private lemma neg_inverse_neg_apply {S : E₂ →L[ℝ] E₂} (hS : IsUnit S) (y : E₂) :
@@ -611,17 +558,8 @@ private lemma neg_inverse_neg_apply {S : E₂ →L[ℝ] E₂} (hS : IsUnit S) (y
 private lemma integrable_norm_countScore_sq {σ : ℝ} (hσ : 0 ≤ σ) {θ₀ : E₂} (ha : 0 < θ₀ 0)
     (hb : 0 < θ₀ 1) {μX : Measure ℕ} [IsFiniteMeasure μX]
     (hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX) :
-    Integrable (fun k => ‖countScore σ θ₀ k‖ ^ 2) μX := by
-  set A := |log (θ₀ 1)| + |log (θ₀ 1 + σ)| + θ₀ 0 / θ₀ 1 + θ₀ 0 / (θ₀ 1 + σ)
-  set B := (θ₀ 0)⁻¹ + (θ₀ 1 + σ)⁻¹
-  refine ((integrable_const (2 * A ^ 2)).add (hk2.const_mul (2 * B ^ 2))).mono'
-    continuous_of_discreteTopology.aestronglyMeasurable (ae_of_all _ fun k => ?_)
-  have h1 := norm_countScore_le hσ ha hb k
-  have h2 : ‖countScore σ θ₀ k‖ ^ 2 ≤ (A + B * k) ^ 2 :=
-    pow_le_pow_left₀ (norm_nonneg _) h1 2
-  rw [norm_pow, norm_norm]
-  change ‖countScore σ θ₀ k‖ ^ 2 ≤ 2 * A ^ 2 + 2 * B ^ 2 * (k : ℝ) ^ 2
-  nlinarith [sq_nonneg (A - B * k)]
+    Integrable (fun k => ‖countScore σ θ₀ k‖ ^ 2) μX :=
+  integrable_norm_sq_of_norm_le hk2 (norm_countScore_le hσ ha hb)
 
 /-- The rate component of the score equations at the truth forces the marginal mean: for `σ ≥ 0`,
 `a, b > 0` and a probability count law with finite mean, if `E[countScore σ θ₀ K] = 0` then
@@ -650,8 +588,8 @@ theorem integral_natCast_of_integral_countScore {σ : ℝ} (hσ : 0 ≤ σ) {θ�
 private lemma ball_coord_ge {θ₀ θ : E₂} (hθ : θ ∈ Metric.ball θ₀ (min (θ₀ 0) (θ₀ 1) / 2)) :
     min (θ₀ 0) (θ₀ 1) / 2 ≤ θ 0 ∧ min (θ₀ 0) (θ₀ 1) / 2 ≤ θ 1 := by
   rw [Metric.mem_ball, dist_eq_norm] at hθ
-  have h0 : |θ 0 - θ₀ 0| ≤ ‖θ - θ₀‖ := by simpa using abs_apply_le_norm (θ - θ₀) 0
-  have h1 : |θ 1 - θ₀ 1| ≤ ‖θ - θ₀‖ := by simpa using abs_apply_le_norm (θ - θ₀) 1
+  have h0 : |θ 0 - θ₀ 0| ≤ ‖θ - θ₀‖ := abs_apply_sub_le_norm θ θ₀ 0
+  have h1 : |θ 1 - θ₀ 1| ≤ ‖θ - θ₀‖ := abs_apply_sub_le_norm θ θ₀ 1
   have m0 := min_le_left (θ₀ 0) (θ₀ 1)
   have m1 := min_le_right (θ₀ 0) (θ₀ 1)
   have n0 := neg_abs_le (θ 0 - θ₀ 0)
@@ -786,34 +724,24 @@ noncomputable def momJacobian (a b σ : ℝ) : E₂ →L[ℝ] E₂ :=
 /-- The moment estimating function is differentiable in `θ` with derivative `momEstDeriv`. -/
 theorem hasFDerivAt_momEstFun (σ : ℝ) (θ : E₂) (k : ℕ) :
     HasFDerivAt (fun t => momEstFun σ t k) (momEstDeriv σ θ k) θ := by
-  have hp0 : HasFDerivAt (fun t : E₂ => t 0) (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt
-  have hp1 : HasFDerivAt (fun t : E₂ => t 1) (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) θ :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt
+  have hp0 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 0
+  have hp1 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 θ 1
   have hf := (hp1.mul_const (k : ℝ)).sub (hp0.const_mul σ)
-  have hg := (((((hp1.mul hp1).mul_const ((k : ℝ) ^ 2)).sub ((hp0.const_mul σ).mul hp1)).sub
-    (hp0.const_mul (σ ^ 2))).sub ((hp0.mul hp0).const_mul (σ ^ 2)))
-  convert hasFDerivAt_toLp_two hf hg using 1
-  · funext t
-    ext i
-    fin_cases i
-    · simp [momEstFun]
-    · simp [momEstFun]
-      ring
-  · ext v i
-    fin_cases i
-    · simp [momEstDeriv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      ring
-    · simp [momEstDeriv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      ring
+  have hg := (((((hp1.pow 2).mul_const ((k : ℝ) ^ 2)).sub ((hp0.const_mul σ).mul hp1)).sub
+    (hp0.const_mul (σ ^ 2))).sub ((hp0.pow 2).const_mul (σ ^ 2)))
+  refine hasFDerivWithinAt_univ.1 ((hasFDerivWithinAt_piLp 2).2 (Fin.forall_fin_two.2
+    ⟨(hf.congr_fderiv ?_).hasFDerivWithinAt, (hg.congr_fderiv ?_).hasFDerivWithinAt⟩)) <;>
+  · ext v
+    simp [momEstDeriv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
 
 /-- **Lipschitz envelope of the moment derivative**, valid globally:
 `‖momEstDeriv σ θ k - momEstDeriv σ θ₀ k‖ ≤ (2 |σ| + 2 σ² + 2 k²) ‖θ - θ₀‖`. -/
 theorem norm_momEstDeriv_sub_le (σ : ℝ) (θ₀ θ : E₂) (k : ℕ) :
     ‖momEstDeriv σ θ k - momEstDeriv σ θ₀ k‖ ≤ (2 * |σ| + 2 * σ ^ 2 + 2 * k ^ 2) * ‖θ - θ₀‖ := by
   set r := ‖θ - θ₀‖
-  have hra : |θ 0 - θ₀ 0| ≤ r := by simpa using abs_apply_le_norm (θ - θ₀) 0
-  have hrb : |θ 1 - θ₀ 1| ≤ r := by simpa using abs_apply_le_norm (θ - θ₀) 1
+  have hra : |θ 0 - θ₀ 0| ≤ r := abs_apply_sub_le_norm θ θ₀ 0
+  have hrb : |θ 1 - θ₀ 1| ≤ r := abs_apply_sub_le_norm θ θ₀ 1
   have hsub : momEstDeriv σ θ k - momEstDeriv σ θ₀ k = Matrix.toEuclideanCLM (𝕜 := ℝ)
       !![0, 0; -σ * (θ 1 - θ₀ 1) - 2 * σ ^ 2 * (θ 0 - θ₀ 0),
         2 * (k : ℝ) ^ 2 * (θ 1 - θ₀ 1) - σ * (θ 0 - θ₀ 0)] := by
@@ -851,8 +779,7 @@ theorem integral_momEstDeriv {σ a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   rw [integral_toEuclideanCLM (integrable_const _) hk (integrable_const _) h4, momJacobian]
   congr 1
   have e4 : ∫ k, (2 * b * (k : ℝ) ^ 2 - σ * a) ∂μX = σ * a + 2 * σ ^ 2 * a * (1 + a) / b := by
-    rw [integral_sub (hk2.const_mul _) (integrable_const _), integral_const_mul, hsq]
-    simp only [integral_const, probReal_univ, one_smul]
+    rw [integral_const_mul_sub_const hk2, hsq]
     field_simp
     ring
   rw [e4, hmean]
@@ -913,20 +840,14 @@ theorem sum_momEstFun_mom_eq_zero (σ : ℝ) {n : ℕ} (k : ℕ → ℕ)
     field_simp
     ring
 
-private lemma toLp_two_eq (x y : ℝ) :
-    !₂[x, y] = x • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
-      y • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := by
-  ext i
-  fin_cases i <;> simp
-
 private lemma continuous_toLp_two : Continuous fun p : ℝ × ℝ => !₂[p.1, p.2] := by
-  simp_rw [toLp_two_eq]
   fun_prop
 
 private lemma integral_toLp_two {μX : Measure ℕ} {f g : ℕ → ℝ} (hf : Integrable f μX)
     (hg : Integrable g μX) : ∫ k, !₂[f k, g k] ∂μX = !₂[∫ k, f k ∂μX, ∫ k, g k ∂μX] := by
-  simp_rw [toLp_two_eq]
-  rw [integral_add (hf.smul_const _) (hg.smul_const _), integral_smul_const, integral_smul_const]
+  ext i
+  rw [eval_integral_piLp (Fin.forall_fin_two.2 ⟨hf, hg⟩)]
+  fin_cases i <;> rfl
 
 /-- The moment equations hold at the truth: for `b > 0`, if the count law is a probability measure
 with finite second moment and the negative binomial mean and second moment at `(a, b)`, then
@@ -937,31 +858,16 @@ theorem integral_momEstFun {σ a b : ℝ} (hb : 0 < b)
     (hsq : ∫ k, (k : ℝ) ^ 2 ∂μX = σ * a / b + (σ * a / b) ^ 2 / a + (σ * a / b) ^ 2) :
     ∫ k, momEstFun σ !₂[a, b] k ∂μX = 0 := by
   have hk := integrable_natCast_of_sq hk2
-  have j0 : Integrable (fun k : ℕ => b * (k : ℝ) - σ * a) μX :=
-    (hk.const_mul b).sub (integrable_const _)
-  have j1 : Integrable (fun k : ℕ => b ^ 2 * (k : ℝ) ^ 2 - σ * a * b) μX :=
-    (hk2.const_mul _).sub (integrable_const _)
-  have j2 : Integrable (fun k : ℕ => b ^ 2 * (k : ℝ) ^ 2 - σ * a * b - σ ^ 2 * a) μX :=
-    j1.sub (integrable_const _)
-  have j3 : Integrable
-      (fun k : ℕ => b ^ 2 * (k : ℝ) ^ 2 - σ * a * b - σ ^ 2 * a - σ ^ 2 * a ^ 2) μX :=
-    j2.sub (integrable_const _)
-  have i0 : ∫ k, (b * (k : ℝ) - σ * a) ∂μX = 0 := by
-    rw [integral_sub (hk.const_mul b) (integrable_const _), integral_const_mul, hmean]
-    simp only [integral_const, probReal_univ, one_smul]
-    field_simp
-    ring
-  have i1 : ∫ k, (b ^ 2 * (k : ℝ) ^ 2 - σ * a * b - σ ^ 2 * a - σ ^ 2 * a ^ 2) ∂μX = 0 := by
-    rw [integral_sub j2 (integrable_const _), integral_sub j1 (integrable_const _),
-      integral_sub (hk2.const_mul _) (integrable_const _), integral_const_mul, hsq]
-    simp only [integral_const, probReal_univ, one_smul]
-    field_simp
-    ring
+  have h1 : Integrable (fun k : ℕ => b * (k : ℝ) - σ * a) μX :=
+    (hk.const_mul _).sub (integrable_const _)
+  have h2 : Integrable (fun k : ℕ => b ^ 2 * (k : ℝ) ^ 2 -
+      (σ * a * b + σ ^ 2 * a + σ ^ 2 * a ^ 2)) μX := (hk2.const_mul _).sub (integrable_const _)
   unfold momEstFun
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [integral_toLp_two j0 j3, i0, i1]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, sub_sub]
+  rw [integral_toLp_two h1 h2, integral_const_mul_sub_const hk, integral_const_mul_sub_const hk2,
+    hmean, hsq]
   ext i
-  fin_cases i <;> simp
+  fin_cases i <;> simp <;> field_simp <;> ring
 
 /-- The method-of-moments estimate `(momShape M̂ₙ V̂ₙ, momRate σ M̂ₙ V̂ₙ)` of the hyperparameter
 `(a, b)` from the first `n` counts, with the sample mean `M̂ₙ` and biased sample variance `V̂ₙ` of
@@ -970,11 +876,6 @@ convention `x / 0 = 0`. -/
 noncomputable def momEstimator {Ω : Type*} (σ : ℝ) (X : ℕ → Ω → ℕ) (n : ℕ) (ω : Ω) : E₂ :=
   !₂[momShape (sampleMean (fun i ω => (X i ω : ℝ)) n ω) (sampleVar (fun i ω => (X i ω : ℝ)) n ω),
     momRate σ (sampleMean (fun i ω => (X i ω : ℝ)) n ω) (sampleVar (fun i ω => (X i ω : ℝ)) n ω)]
-
-private lemma natCast_sq_le_pow_four (k : ℕ) : (k : ℝ) ^ 2 ≤ (k : ℝ) ^ 4 := by
-  have h := natCast_le_sq k
-  have h0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  nlinarith [mul_le_mul_of_nonneg_left h h0, mul_le_mul_of_nonneg_left h (sq_nonneg (k : ℝ))]
 
 private lemma integrable_norm_momEstFun_sq (σ : ℝ) {a b : ℝ} (hb : 0 < b) {μX : Measure ℕ}
     [IsFiniteMeasure μX] (hk4 : Integrable (fun k : ℕ => (k : ℝ) ^ 4) μX) :
@@ -986,26 +887,16 @@ private lemma integrable_norm_momEstFun_sq (σ : ℝ) {a b : ℝ} (hb : 0 < b) {
     refine (norm_le_abs_add_abs _).trans ?_
     simp only [momEstFun, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have e1 : |b * (k : ℝ) - σ * a| ≤ b * k + |σ * a| := by
-      refine (abs_sub _ _).trans ?_
-      rw [abs_of_nonneg (by positivity)]
+    have e1 : |b * (k : ℝ) - σ * a| ≤ b * k + |σ * a| := abs_sub_le_add (by positivity) le_rfl
     have e2 : |b ^ 2 * (k : ℝ) ^ 2 - σ * a * b - σ ^ 2 * a - σ ^ 2 * a ^ 2| ≤
         b ^ 2 * k ^ 2 + |σ * a * b + σ ^ 2 * a + σ ^ 2 * a ^ 2| := by
-      have : b ^ 2 * (k : ℝ) ^ 2 - σ * a * b - σ ^ 2 * a - σ ^ 2 * a ^ 2 =
-          b ^ 2 * k ^ 2 - (σ * a * b + σ ^ 2 * a + σ ^ 2 * a ^ 2) := by ring
-      rw [this]
-      refine (abs_sub _ _).trans ?_
-      rw [abs_of_nonneg (by positivity)]
+      rw [sub_sub, sub_sub, ← add_assoc]
+      exact abs_sub_le_add (by positivity) le_rfl
     have e3 := mul_le_mul_of_nonneg_left (natCast_le_sq k) hb.le
     simp only [G, H]
     nlinarith
-  refine ((integrable_const (2 * G ^ 2)).add (hk4.const_mul (2 * H ^ 2))).mono'
-    continuous_of_discreteTopology.aestronglyMeasurable (ae_of_all _ fun k => ?_)
-  have h2 : ‖momEstFun σ !₂[a, b] k‖ ^ 2 ≤ (G + H * (k : ℝ) ^ 2) ^ 2 :=
-    pow_le_pow_left₀ (norm_nonneg _) (hg_bound k) 2
-  rw [norm_pow, norm_norm]
-  change ‖momEstFun σ !₂[a, b] k‖ ^ 2 ≤ 2 * G ^ 2 + 2 * H ^ 2 * (k : ℝ) ^ 4
-  nlinarith [sq_nonneg (G - H * (k : ℝ) ^ 2)]
+  exact integrable_norm_sq_of_norm_le (g := fun k : ℕ => (k : ℝ) ^ 2)
+    (by simpa only [← pow_mul] using hk4) hg_bound
 
 /-- **Asymptotic normality of the method-of-moments estimator.** Let `X₀, X₁, …` be i.i.d. counts
 with law `μX` on `ℕ`, with finite fourth moment and with the negative binomial mean
@@ -1032,10 +923,7 @@ theorem tendstoInDistribution_mom {Ω Ω' : Type*} [MeasurableSpace Ω] [Measura
     TendstoInDistribution (fun (n : ℕ) ω => √n • (momEstimator σ X n ω - !₂[a, b])) atTop
       (fun ω => -Ring.inverse (momJacobian a b σ) (Y ω)) (fun _ => P) P' := by
   have : IsProbabilityMeasure μX := (hX_law 0).isProbabilityMeasure_iff.1 inferInstance
-  have hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX :=
-    hk4.mono' continuous_of_discreteTopology.aestronglyMeasurable
-      (ae_of_all _ fun k => by
-        rw [norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact natCast_sq_le_pow_four k)
+  have hk2 := integrable_natCast_pow_of_le (by decide : 2 ≤ 4) hk4
   have hk := integrable_natCast_of_sq hk2
   set m := σ * a / b with hm_def
   set q := m + m ^ 2 / a + m ^ 2 with hq_def
@@ -1132,20 +1020,17 @@ theorem tendstoInDistribution_mom {Ω Ω' : Type*} [MeasurableSpace Ω] [Measura
     exact integral_momEstDeriv ha hb hk2 hmean hsq
   have hψ_sq := integrable_norm_momEstFun_sq σ (a := a) hb hk4
   have hDg_int : Integrable (fun k => momEstDeriv σ !₂[a, b] k) μX := by
-    refine ((integrable_const (|σ| + |σ * b + σ ^ 2 + 2 * σ ^ 2 * a| + |σ * a|)).add
-      (hk2.const_mul (1 + 2 * b))).mono'
-      continuous_of_discreteTopology.aestronglyMeasurable (ae_of_all _ fun k => ?_)
+    refine integrable_nat_of_norm_le hk2 (B := 1 + 2 * b)
+      (A := |σ| + |σ * b + σ ^ 2 + 2 * σ ^ 2 * a| + |σ * a|) fun k => ?_
     refine (norm_toEuclideanCLM_le _ _ _ _).trans ?_
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     have e1 : |-(σ * b) - σ ^ 2 - 2 * σ ^ 2 * a| = |σ * b + σ ^ 2 + 2 * σ ^ 2 * a| := by
       rw [← abs_neg]; ring_nf
-    have e2 : |2 * b * (k : ℝ) ^ 2 - σ * a| ≤ 2 * b * k ^ 2 + |σ * a| := by
-      refine (abs_sub _ _).trans ?_
-      rw [abs_of_nonneg (by positivity)]
+    have e2 : |2 * b * (k : ℝ) ^ 2 - σ * a| ≤ 2 * b * k ^ 2 + |σ * a| :=
+      abs_sub_le_add (by positivity) le_rfl
     have e3 := natCast_le_sq k
     rw [abs_neg, Nat.abs_cast, e1]
-    change _ ≤ |σ| + |σ * b + σ ^ 2 + 2 * σ ^ 2 * a| + |σ * a| + (1 + 2 * b) * (k : ℝ) ^ 2
     nlinarith
   have hMg_int : Integrable (fun k : ℕ => 2 * |σ| + 2 * σ ^ 2 + 2 * (k : ℝ) ^ 2) μX :=
     (integrable_const _).add (hk2.const_mul 2)
@@ -1193,10 +1078,7 @@ theorem inner_inverse_countFisherInfo_le {σ a b : ℝ} (hσ : 0 < σ) (ha : 0 <
     ⟪Ring.inverse (countFisherInfo a b σ (∫ k, trigammaIncrement a k ∂μX)) u, u⟫ ≤
       ∫ k, ⟪momEstFun σ !₂[a, b] k,
         ContinuousLinearMap.adjoint (Ring.inverse (momJacobian a b σ)) u⟫ ^ 2 ∂μX := by
-  have hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX :=
-    hk4.mono' continuous_of_discreteTopology.aestronglyMeasurable
-      (ae_of_all _ fun k => by
-        rw [norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact natCast_sq_le_pow_four k)
+  have hk2 := integrable_natCast_pow_of_le (by decide : 2 ≤ 4) hk4
   have ha' : (0 : ℝ) < (!₂[a, b] : E₂) 0 := ha
   have hb' : (0 : ℝ) < (!₂[a, b] : E₂) 1 := hb
   have hs_sq := integrable_norm_countScore_sq hσ.le ha' hb' hk2
