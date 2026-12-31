@@ -217,40 +217,14 @@ private theorem step_correct {State : Type u} (post : Set State)
       exact ⟨hcorrect.2, hcorrect.1.2.2.2 ⟨hcorrect.1.1 hstate, hguard⟩⟩
   | await _ _ _ _ _ hguard => exact ⟨hcorrect.2, hcorrect.1 ⟨hstate, hguard⟩⟩
 
-/-- If the head of a stack lies in the footprint of `source` together with the rest of the stack,
-then replacing that head by commands whose assertions and atomic actions are among the head's
-keeps the stack in the footprint. -/
-private theorem footprint_replace_head {State : Type u} {source head : Command State}
-    {children rest : List (Command State)} (hfootprint : Footprint source (head :: rest))
-    (hchildren : ∀ child ∈ children,
-      child.assertions ⊆ head.assertions ∧ child.atomics ⊆ head.atomics) :
-    Footprint source (children ++ rest) := by
-  intro command hcommand
-  rcases List.mem_append.mp hcommand with hchild | hrest
-  · have hhead := hfootprint head List.mem_cons_self
-    exact ⟨fun a ha => hhead.1 a ((hchildren command hchild).1 ha),
-      fun a ha => hhead.2 a ((hchildren command hchild).2 ha)⟩
-  · exact hfootprint command (List.mem_cons_of_mem _ hrest)
-
 private theorem step_footprint {State : Type u} (source : Command State)
     {stack nextStack : List (Command State)} {state nextState : State}
     (hstep : ComponentStep (stack, state) (nextStack, nextState))
     (hfootprint : Footprint source stack) : Footprint source nextStack := by
-  cases hstep with
-  | basic | loopFalse | await =>
-      exact footprint_replace_head (children := []) hfootprint (by simp)
-  | seq first second =>
-      exact footprint_replace_head (children := [first, second]) hfootprint
-        (by simp [Command.assertions, Command.atomics])
-  | iteTrue _ _ thenBranch =>
-      exact footprint_replace_head (children := [thenBranch]) hfootprint
-        (by simp [Command.assertions, Command.atomics])
-  | iteFalse _ _ _ elseBranch =>
-      exact footprint_replace_head (children := [elseBranch]) hfootprint
-        (by simp [Command.assertions, Command.atomics])
-  | loopTrue _ invariant guard body =>
-      exact footprint_replace_head (children := [body, .loop invariant invariant guard body])
-        hfootprint (by simp [Command.assertions, Command.atomics])
+  unfold Footprint at hfootprint ⊢
+  cases hstep <;>
+    simp only [List.forall_mem_cons, Command.assertions, Command.atomics,
+      List.forall_mem_append] at hfootprint ⊢ <;> grind
 
 private theorem current_mem {State : Type u} (source : Command State) (post : Set State)
     (stack : List (Command State)) (hfootprint : Footprint source stack) :
@@ -279,11 +253,7 @@ private theorem step_preserves {State : Type u} (source : Command State)
       exact hstable (pre ∩ guard, body.eval)
         ((hfootprint (.await pre guard body) (by simp)).2 _
           (by simp [Command.atomics])) ⟨hassertion, hstate, hguard⟩
-  | seq => exact hassertion
-  | iteTrue => exact hassertion
-  | iteFalse => exact hassertion
-  | loopTrue => exact hassertion
-  | loopFalse => exact hassertion
+  | seq | iteTrue | iteFalse | loopTrue | loopFalse => exact hassertion
 
 private def ConfigurationCorrect {State : Type u} {n : Nat}
     (program : Fin n → Command State) (post : Fin n → Set State)
@@ -301,19 +271,16 @@ private theorem parallel_preserves {State : Type u} {n : Nat}
   cases hstep with
   | step state nextState control i nextControl hstep =>
       intro j
+      obtain ⟨hstack, hfootprint, hstate⟩ := hcorrect i
       by_cases hji : j = i
       · subst j
+        have hnext := step_correct (post i) hstep hstack hstate
         simpa only [Function.update_self] using
-          And.intro (step_correct (post i) hstep (hcorrect i).1 (hcorrect i).2.2).1
-            (And.intro (step_footprint (program i) hstep (hcorrect i).2.1)
-              (step_correct (post i) hstep (hcorrect i).1 (hcorrect i).2.2).2)
-      · simpa only [Function.update_of_ne hji] using
-          And.intro (hcorrect j).1 (And.intro (hcorrect j).2.1
-            (step_preserves (program i) (post i)
-              (CurrentAssertion (post j) (control j)) hstep (hcorrect i).2.1
-              (hcorrect i).2.2 (hcorrect j).2.2
-              (hinterference i j (Ne.symm hji) _
-                (current_mem (program j) (post j) (control j) (hcorrect j).2.1))))
+          And.intro hnext.1 ⟨step_footprint _ hstep hfootprint, hnext.2⟩
+      · obtain ⟨hstack', hfootprint', hstate'⟩ := hcorrect j
+        simpa only [Function.update_of_ne hji] using And.intro hstack' ⟨hfootprint',
+          step_preserves _ (post i) _ hstep hfootprint hstate hstate'
+            (hinterference i j (Ne.symm hji) _ (current_mem _ _ _ hfootprint'))⟩
 
 private theorem reachable_correct {State : Type u} {n : Nat}
     (program : Fin n → Command State) (post : Fin n → Set State)
@@ -325,11 +292,8 @@ private theorem reachable_correct {State : Type u} {n : Nat}
   induction hreach with
   | refl =>
       intro i
-      refine ⟨⟨hlocal i, trivial⟩, ?_, hpre i⟩
-      intro command hcommand
-      have heq : command = program i := List.mem_singleton.mp hcommand
-      subst command
-      exact ⟨fun _ h => h, fun _ h => h⟩
+      exact ⟨⟨hlocal i, trivial⟩,
+        List.forall_mem_singleton.mpr ⟨fun _ h => h, fun _ h => h⟩, hpre i⟩
   | tail _ hstep ih => exact parallel_preserves program post hinterference hstep ih
 
 /-- **Strong soundness of the Owicki–Gries proof method.** For any finite family of annotated
@@ -358,16 +322,12 @@ public theorem strongSoundness {State : Type u} {n : Nat}
     ParallelValid {state | ∀ i, state ∈ (program i).pre} program
       {state | ∀ i, state ∈ post i}
     := by
-  have hcurrent : ∀ (state : State) (config : Configuration State n),
-      (∀ i, state ∈ (program i).pre) → Reachable program state config →
-        ∀ i, config.state ∈ CurrentAssertion (post i) (config.control i) := by
-    intro state config hpre hreach i
-    exact (reachable_correct program post hlocal hinterference state config hpre hreach i).2.2
-  have hterminated : ∀ (state : State) (config : Configuration State n),
-      (∀ i, state ∈ (program i).pre) → Reachable program state config →
-        Terminated config → ∀ i, config.state ∈ post i := by
-    intro state config hpre hreach hdone i
-    simpa only [hdone i, CurrentAssertion] using hcurrent state config hpre hreach i
-  exact ⟨hcurrent, hterminated, hterminated⟩
+  have hcorrect := reachable_correct program post hlocal hinterference
+  have hterminated (state : State) (config : Configuration State n)
+      (hpre : ∀ i, state ∈ (program i).pre) (hreach : Reachable program state config)
+      (hdone : Terminated config) (i : Fin n) : config.state ∈ post i := by
+    simpa only [hdone i, CurrentAssertion] using (hcorrect state config hpre hreach i).2.2
+  exact ⟨fun state config hpre hreach i => (hcorrect state config hpre hreach i).2.2,
+    hterminated, hterminated⟩
 
 end Cslib.OwickiGries
