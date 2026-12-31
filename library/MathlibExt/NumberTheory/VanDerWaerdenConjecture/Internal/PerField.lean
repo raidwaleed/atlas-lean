@@ -56,10 +56,8 @@ lemma one_le_abs_discr (E : NF) : (1 : ℝ) ≤ (|NumberField.discr E.val| : ℝ
 private lemma sum_card_Ioi_mul_two (m : ℕ) :
     (∑ i : Fin m, (Finset.Ioi i).card) * 2 = m * (m - 1) := by
   simp_rw [Fin.card_Ioi]
-  rw [Fin.sum_univ_eq_sum_range (fun i ↦ m - 1 - i) m]
-  have h := Finset.sum_range_reflect (fun i ↦ i) m
-  rw [h]
-  exact Finset.sum_range_id_mul_two m
+  rw [Fin.sum_univ_eq_sum_range (fun i ↦ m - 1 - i), Finset.sum_range_reflect (fun i ↦ i),
+    Finset.sum_range_id_mul_two]
 
 /-- The absolute field discriminant is at most the absolute discriminant of a power basis with
 integral generator. -/
@@ -67,44 +65,24 @@ private lemma abs_discr_le_powerBasis {F : Type} [Field F] [NumberField F] (pb :
     (hint : IsIntegral ℤ pb.gen) :
     |(NumberField.discr F : ℚ)| ≤ |Algebra.discr ℚ pb.basis| := by
   classical
-  let ι := Module.Free.ChooseBasisIndex ℤ (𝓞 F)
-  have hcard : Fintype.card ι = pb.dim := by
-    rw [← Module.finrank_eq_card_chooseBasisIndex, NumberField.RingOfIntegers.rank, pb.finrank]
-  let e : ι ≃ Fin pb.dim := Fintype.equivFinOfCardEq hcard
-  let v : ι → F := pb.basis ∘ e
-  have hv : Algebra.discr ℚ v = Algebra.discr ℚ pb.basis := by
-    have := Algebra.discr_reindex ℚ pb.basis e.symm
-    simpa [v] using this
-  have hvi : ∀ i, IsIntegral ℤ (v i) := fun i ↦ by
-    simp only [v, Function.comp_apply, PowerBasis.coe_basis]
-    exact hint.pow _
-  let w : ι → 𝓞 F := fun i ↦ ⟨v i, hvi i⟩
-  let P : Matrix ι ι ℤ := fun i j ↦ (NumberField.RingOfIntegers.basis F).repr (w i) j
-  have hvP : v = Matrix.mulVec ((P.map (Int.castRingHom ℚ)).map (algebraMap ℚ F))
-      ⇑(NumberField.integralBasis F) := by
-    funext i
-    have h := congrArg (algebraMap (𝓞 F) F)
-      ((NumberField.RingOfIntegers.basis F).sum_repr (w i))
-    rw [map_sum] at h
-    change algebraMap (𝓞 F) F (w i) = _
-    rw [← h]
-    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, NumberField.integralBasis_apply]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp [P, zsmul_eq_mul]
-  have hdet : (P.map (Int.castRingHom ℚ)).det = (P.det : ℚ) := by
-    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]; rfl
-  have hne : Algebra.discr ℚ pb.basis ≠ 0 := Algebra.discr_not_zero_of_basis ℚ pb.basis
-  have key : Algebra.discr ℚ pb.basis = (P.det : ℚ) ^ 2 * (NumberField.discr F : ℚ) := by
-    rw [← hv, hvP, Algebra.discr_of_matrix_mulVec, hdet, NumberField.coe_discr]
-  have hP : P.det ≠ 0 := by
-    intro h0; apply hne; rw [key, h0]; simp
-  have h1 : (1 : ℚ) ≤ (P.det : ℚ) ^ 2 := by
-    have h2 : (1 : ℤ) ≤ P.det ^ 2 := by
-      have := Int.one_le_abs hP
-      nlinarith [abs_nonneg P.det, sq_abs P.det]
-    exact_mod_cast h2
-  rw [key, abs_mul, abs_of_nonneg (sq_nonneg ((P.det : ℤ) : ℚ))]
-  exact le_mul_of_one_le_left (abs_nonneg _) h1
+  let b := (integralBasis F).reindex ((integralBasis F).indexEquiv pb.basis)
+  have hb : Algebra.discr ℚ b = (NumberField.discr F : ℚ) := by
+    rw [NumberField.coe_discr, Module.Basis.coe_reindex, Algebra.discr_reindex]
+  -- the integral powers of the generator have integral coordinates in the integral basis
+  have hP : IsIntegral ℤ (b.toMatrix pb.basis).det := IsIntegral.det fun i j ↦ by
+    let w : 𝓞 F := ⟨pb.basis j, by rw [pb.coe_basis]; exact hint.pow _⟩
+    rw [Module.Basis.toMatrix_apply, Module.Basis.repr_reindex_apply,
+      show pb.basis j = algebraMap (𝓞 F) F w from rfl, NumberField.integralBasis_repr_apply]
+    exact isIntegral_algebraMap
+  obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp hP
+  have key : Algebra.discr ℚ pb.basis = (z : ℚ) ^ 2 * (NumberField.discr F : ℚ) := by
+    rw [← hb, ← eq_intCast (algebraMap ℤ ℚ) z, hz, ← Algebra.discr_of_matrix_vecMul,
+      Module.Basis.toMatrix_map_vecMul]
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    exact Algebra.discr_not_zero_of_basis ℚ pb.basis (by rw [key]; simp)
+  rw [key, abs_mul]
+  exact le_mul_of_one_le_left (abs_nonneg _) (by exact_mod_cast Int.one_le_abs (pow_ne_zero 2 hz0))
 
 /-- An algebraic integer generating a number field of degree `n ≥ 2` and discriminant `D` has a
 conjugate of size at least `|D| ^ (1 / (n (n - 1))) / 2`. -/
@@ -118,10 +96,9 @@ private theorem house_lower_aux {F : Type} [Field F] [NumberField F] {n : ℕ} (
     Algebra.adjoin_eq_top_of_primitive_element hxi.isAlgebraic hgen'
   let pb := PowerBasis.ofAdjoinEqTop hxi hgen
   have hdim : pb.dim = n := by rw [← pb.finrank, hd]
-  have hne : (Finset.univ : Finset (F →ₐ[ℚ] ℂ)).Nonempty :=
-    Finset.univ_nonempty_iff.mpr (Fintype.card_pos_iff.mp (by
-      rw [AlgHom.card]; exact Module.finrank_pos))
-  obtain ⟨σ, -, hσ⟩ := Finset.exists_max_image Finset.univ (fun τ : F →ₐ[ℚ] ℂ ↦ ‖τ x‖) hne
+  have : Nonempty (F →ₐ[ℚ] ℂ) :=
+    Fintype.card_pos_iff.mp (by rw [AlgHom.card]; exact Module.finrank_pos)
+  obtain ⟨σ, hσ⟩ := Finite.exists_max fun τ : F →ₐ[ℚ] ℂ ↦ ‖τ x‖
   refine ⟨σ, ?_⟩
   have hc : Fintype.card (Fin pb.dim) = Fintype.card (F →ₐ[ℚ] ℂ) := by
     rw [Fintype.card_fin, AlgHom.card, pb.finrank]
@@ -133,7 +110,7 @@ private theorem house_lower_aux {F : Type} [Field F] [NumberField F] {n : ℕ} (
     intro i j
     change ‖e j x - e i x‖ ≤ 2 * h
     calc ‖e j x - e i x‖ ≤ ‖e j x‖ + ‖e i x‖ := norm_sub_le _ _
-      _ ≤ h + h := add_le_add (hσ _ (Finset.mem_univ _)) (hσ _ (Finset.mem_univ _))
+      _ ≤ h + h := add_le_add (hσ _) (hσ _)
       _ = 2 * h := by ring
   have hnorm : ‖algebraMap ℚ ℂ (Algebra.discr ℚ pb.basis)‖ =
       |((Algebra.discr ℚ pb.basis : ℚ) : ℝ)| := by
@@ -142,13 +119,9 @@ private theorem house_lower_aux {F : Type} [Field F] [NumberField F] {n : ℕ} (
     rw [← hnorm, hprod, norm_prod]
     calc ∏ i, ‖∏ j ∈ Finset.Ioi i, (e j pb.gen - e i pb.gen) ^ 2‖
         ≤ ∏ i : Fin pb.dim, ∏ j ∈ Finset.Ioi i, (2 * h) ^ 2 := by
-          apply Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _)
-          intro i _
-          rw [norm_prod]
-          apply Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _)
-          intro j _
-          rw [norm_pow]
-          exact pow_le_pow_left₀ (norm_nonneg _) (hdiff i j) 2
+          simp_rw [norm_prod, norm_pow]
+          gcongr
+          exact hdiff _ _
       _ = (2 * h) ^ (n * (n - 1)) := by
           simp only [Finset.prod_const, Finset.prod_pow_eq_pow_sum, ← pow_mul]
           congr 1
@@ -161,14 +134,11 @@ private theorem house_lower_aux {F : Type} [Field F] [NumberField F] {n : ℕ} (
     push_cast at h2
     exact h2.trans hbound
   have hm : 0 < n * (n - 1) := Nat.mul_pos (by omega) (by omega)
-  have hcast : ((n : ℝ) * ((n : ℝ) - 1)) = ((n * (n - 1) : ℕ) : ℝ) := by
-    rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-  rw [hcast, one_div]
   have h3 : (|NumberField.discr F| : ℝ) ^ (((n * (n - 1) : ℕ) : ℝ)⁻¹) ≤ 2 * h := by
-    calc (|NumberField.discr F| : ℝ) ^ (((n * (n - 1) : ℕ) : ℝ)⁻¹)
-        ≤ ((2 * h) ^ (n * (n - 1))) ^ (((n * (n - 1) : ℕ) : ℝ)⁻¹) :=
-          Real.rpow_le_rpow (by positivity) hD (by positivity)
-      _ = 2 * h := Real.pow_rpow_inv_natCast (by positivity) hm.ne'
+    rw [Real.rpow_inv_le_iff_of_pos (by positivity) (by positivity) (by exact_mod_cast hm),
+      Real.rpow_natCast]
+    exact hD
+  rw [Nat.cast_mul, Nat.cast_pred (by omega), ← one_div] at h3
   linarith
 
 /-- A non-rational algebraic integer of a primitive field has a conjugate of size at least
@@ -212,20 +182,10 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
   have hμ0 : 0 < μ := by linarith
   have hcardE : Fintype.card (E.val →ₐ[ℚ] ℂ) = n := by rw [AlgHom.card, hd]
   -- dyadic bins of each conjugate, as in `shell_pack` with `B = 2`
-  have hex : ∀ u : ℝ, 1 ≤ u → u ≤ 2 ^ k →
-      ∃ i : Fin (k + 1), (2 : ℝ) ^ i.val ≤ u ∧ u ≤ 2 ^ (i.val + 1) :=
-    fun _ hl hh ↦ shells (by norm_num) hl hh
-  let bucket (u : ℝ) : Fin (k + 1) :=
-    if h : 1 ≤ u ∧ u ≤ 2 ^ k then Classical.choose (hex u h.1 h.2) else 0
-  let bins (x : E.val) (σ : E.val →ₐ[ℚ] ℂ) : Fin (k + 1) := bucket (max 1 ‖σ x‖)
-  have hbnd : ∀ x ∈ S, ∀ σ : E.val →ₐ[ℚ] ℂ, (2 : ℝ) ^ (bins x σ).val ≤ max 1 ‖σ x‖ ∧
-      max 1 ‖σ x‖ ≤ 2 ^ ((bins x σ).val + 1) := by
-    intro x hx σ
-    have h : 1 ≤ max 1 ‖σ x‖ ∧ max 1 ‖σ x‖ ≤ 2 ^ k :=
-      ⟨le_max_left _ _, (vol_bound (hS x hx).2.2 σ).trans hTk⟩
-    simp only [bins, bucket]
-    rw [dite_eq_left h]
-    exact Classical.choose_spec (hex _ h.1 h.2)
+  have hex : ∀ (x : E.val) (σ : E.val →ₐ[ℚ] ℂ), x ∈ S → ∃ i : Fin (k + 1),
+      (2 : ℝ) ^ i.val ≤ max 1 ‖σ x‖ ∧ max 1 ‖σ x‖ ≤ 2 ^ (i.val + 1) := fun x σ hx ↦
+    shells (by norm_num) (le_max_left _ _) ((vol_bound (hS x hx).2.2 σ).trans hTk)
+  choose! bins hbnd using hex
   -- pitches, and an embedding of least pitch in each bin
   let P (b : (E.val →ₐ[ℚ] ℂ) → Fin (k + 1)) (σ : E.val →ₐ[ℚ] ℂ) : ℝ := pitch 2 (b σ).val
   have hP4 : ∀ b σ, 4 ≤ P b σ := by
@@ -233,13 +193,8 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
     simp only [P, pitch]
     have : (1 : ℝ) ≤ 2 ^ (b σ).val := one_le_pow₀ (by norm_num)
     rw [pow_succ]; nlinarith
-  have hne : (Finset.univ : Finset (E.val →ₐ[ℚ] ℂ)).Nonempty :=
-    Finset.univ_nonempty_iff.mpr (Fintype.card_pos_iff.mp (by rw [hcardE]; omega))
-  have hτex : ∀ b : (E.val →ₐ[ℚ] ℂ) → Fin (k + 1), ∃ τ, ∀ σ, P b τ ≤ P b σ := by
-    intro b
-    obtain ⟨τ, -, hτ⟩ := Finset.exists_min_image Finset.univ (P b) hne
-    exact ⟨τ, fun σ ↦ hτ σ (Finset.mem_univ _)⟩
-  choose τ hτ using hτex
+  have : Nonempty (E.val →ₐ[ℚ] ℂ) := Fintype.card_pos_iff.mp (by omega)
+  choose τ hτ using fun b ↦ Finite.exists_min (P b)
   -- cell widths: fine at the embedding of least pitch, coarse elsewhere
   let w (b : (E.val →ₐ[ℚ] ℂ) → Fin (k + 1)) (σ : E.val →ₐ[ℚ] ℂ) : ℝ :=
     if σ = τ b then 1 / 2 else μ / 2
@@ -254,71 +209,37 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
   have hinj : ∀ b, ∀ x ∈ S, ∀ y ∈ S, slot b x = slot b y → x = y := by
     intro b x hx y hy he
     by_contra hxy
-    have hclose : ∀ σ : E.val →ₐ[ℚ] ℂ, |ri (σ x) - ri (σ y)| < w b σ := by
+    have hclose : ∀ σ : E.val →ₐ[ℚ] ℂ, |ri (σ (x - y))| < w b σ := by
       intro σ
-      have h := congrFun he σ
-      simp only [slot] at h
-      have h1 := Int.floor_le (ri (σ x) / w b σ)
-      have h2 := Int.lt_floor_add_one (ri (σ x) / w b σ)
-      have h3 := Int.floor_le (ri (σ y) / w b σ)
-      have h4 := Int.lt_floor_add_one (ri (σ y) / w b σ)
-      rw [h] at h1 h2
-      have hw := hw0 b σ
-      rw [abs_lt]
-      constructor
-      · have h5 : -1 < ri (σ x) / w b σ - ri (σ y) / w b σ := by linarith
-        rw [← sub_div, lt_div_iff₀ hw] at h5
-        linarith
-      · have h5 : ri (σ x) / w b σ - ri (σ y) / w b σ < 1 := by linarith
-        rw [← sub_div, div_lt_iff₀ hw] at h5
-        linarith
-    have hsmall : ∀ σ : E.val →ₐ[ℚ] ℂ, ‖σ x - σ y‖ < μ := by
+      have h := Int.abs_sub_lt_one_of_floor_eq_floor (congrFun he σ)
+      rw [← sub_div, abs_div, abs_of_pos (hw0 b σ), div_lt_one (hw0 b σ)] at h
+      convert h using 2
+      simp only [ri, map_sub, Complex.sub_re, Complex.sub_im]
+      ring
+    have hsmall : ∀ σ : E.val →ₐ[ℚ] ℂ, ‖σ (x - y)‖ < μ := by
       intro σ
-      have h1 := hclose σ
-      have h2 := hclose (embConj σ)
+      have h1 := abs_lt.mp (hclose σ)
+      have h2 := abs_lt.mp (hclose (embConj σ))
       simp only [ri, embConj_apply, Complex.conj_re, Complex.conj_im] at h1 h2
-      have hn' : ‖σ x - σ y‖ ≤ |(σ x - σ y).re| + |(σ x - σ y).im| :=
-        Complex.norm_le_abs_re_add_abs_im _
-      rw [Complex.sub_re, Complex.sub_im] at hn'
-      have hw1 := hwμ b σ
-      have hw2 := hwμ b (embConj σ)
-      rw [abs_lt] at h1 h2
-      have h3 : |(σ x).re - (σ y).re| + |(σ x).im - (σ y).im| < μ := by
-        rcases abs_cases ((σ x).re - (σ y).re) with ⟨ha, _⟩ | ⟨ha, _⟩ <;>
-        rcases abs_cases ((σ x).im - (σ y).im) with ⟨hb, _⟩ | ⟨hb, _⟩ <;>
-        · rw [ha, hb]; linarith [h1.1, h1.2, h2.1, h2.2]
-      linarith
+      refine (Complex.norm_le_abs_re_add_abs_im _).trans_lt ?_
+      rcases abs_cases (σ (x - y)).re with ⟨ha, _⟩ | ⟨ha, _⟩ <;>
+      rcases abs_cases (σ (x - y)).im with ⟨hb, _⟩ | ⟨hb, _⟩ <;>
+      · rw [ha, hb]; linarith [hwμ b σ, hwμ b (embConj σ)]
+    have hint := (hS x hx).1.sub (hS y hy).1
     by_cases hq : x - y ∈ Set.range (algebraMap ℚ E.val)
     · obtain ⟨q, hq⟩ := hq
-      have hτc := hclose (τ b)
-      have hwτ : w b (τ b) = 1 / 2 := by simp [w]
-      rw [hwτ] at hτc
-      have hd' : (τ b) x - (τ b) y = (q : ℂ) := by
-        rw [← map_sub, ← hq, AlgHom.commutes, eq_ratCast]
-      have hre : ri ((τ b) x) - ri ((τ b) y) = q := by
-        simp only [ri]
-        have h1 := congrArg Complex.re hd'
-        have h2 := congrArg Complex.im hd'
-        simp only [Complex.sub_re, Complex.sub_im, Complex.ratCast_re,
-          Complex.ratCast_im] at h1 h2
-        linarith
-      rw [hre] at hτc
-      have hint : IsIntegral ℤ (x - y) := (hS x hx).1.sub (hS y hy).1
-      rw [← hq] at hint
-      let f : ℚ →ₐ[ℤ] E.val := IsScalarTower.toAlgHom ℤ ℚ E.val
-      have hqi : IsIntegral ℤ q := (isIntegral_algHom_iff f f.injective).mp hint
-      obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hqi
+      rw [← hq, isIntegral_algebraMap_iff] at hint
+      obtain ⟨a, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
       have ha0 : a ≠ 0 := by
         rintro rfl
-        apply hxy
-        have h0 : x - y = 0 := by rw [← hq, ← ha]; simp
-        exact sub_eq_zero.mp h0
-      have hqa : (q : ℝ) = (a : ℝ) := by rw [← ha]; simp
-      have h1 : (1 : ℝ) ≤ |(q : ℝ)| := by
-        rw [hqa]; exact_mod_cast Int.one_le_abs ha0
+        exact hxy (sub_eq_zero.mp (by simpa using hq.symm))
+      have hτc := hclose (τ b)
+      have hre : ri (τ b (x - y)) = a := by rw [← hq, AlgHom.commutes]; simp [ri]
+      have hwτ : w b (τ b) = 1 / 2 := by simp [w]
+      rw [hre, hwτ] at hτc
+      have h1 : (1 : ℝ) ≤ |(a : ℝ)| := by exact_mod_cast Int.one_le_abs ha0
       linarith
-    · obtain ⟨σ, hσ⟩ := house_lower hn hd hprim ((hS x hx).1.sub (hS y hy).1) hq
-      rw [map_sub] at hσ
+    · obtain ⟨σ, hσ⟩ := house_lower hn hd hprim hint hq
       linarith [hsmall σ]
   -- the count in one bin
   have hbin : ∀ b : (E.val →ₐ[ℚ] ℂ) → Fin (k + 1),
@@ -331,7 +252,7 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
       calc ∏ σ, P b σ ≤ ∏ σ : E.val →ₐ[ℚ] ℂ, 4 * max 1 ‖σ x₀‖ := by
             apply Finset.prod_le_prod₀ (fun σ _ ↦ by linarith [hP4 b σ])
             intro σ _
-            have h := (hbnd x₀ hx₀S σ).1
+            have h := (hbnd x₀ σ hx₀S).1
             rw [hx₀b'] at h
             simp only [P, pitch]
             rw [pow_succ]; nlinarith
@@ -341,21 +262,14 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
     have hbig : ∃ σ₁, σ₁ ≠ τ b ∧ 2 * μ ≤ P b σ₁ := by
       obtain ⟨σ₀, hσ₀⟩ := house_lower hn hd hprim (hS x₀ hx₀S).1 (hS x₀ hx₀S).2.1
       have h0 : 2 * μ ≤ P b σ₀ := by
-        have h := (hbnd x₀ hx₀S σ₀).2
+        have h := (hbnd x₀ σ₀ hx₀S).2
         rw [hx₀b'] at h
         simp only [P, pitch]
         have := le_max_right 1 ‖σ₀ x₀‖
         linarith
       by_cases h : σ₀ = τ b
-      · obtain ⟨σ₁, hσ₁⟩ : ∃ σ₁ : E.val →ₐ[ℚ] ℂ, σ₁ ≠ τ b := by
-          by_contra hall
-          push Not at hall
-          have : Fintype.card (E.val →ₐ[ℚ] ℂ) ≤ 1 :=
-            Fintype.card_le_one_iff.mpr (fun a c ↦ (hall a).trans (hall c).symm)
-          omega
-        refine ⟨σ₁, hσ₁, ?_⟩
-        rw [h] at h0
-        exact h0.trans (hτ b σ₁)
+      · obtain ⟨σ₁, hσ₁⟩ := Fintype.exists_ne_of_one_lt_card (by omega) (τ b)
+        exact ⟨σ₁, hσ₁, (h ▸ h0).trans (hτ b σ₁)⟩
       · exact ⟨σ₀, h, h0⟩
     obtain ⟨σ₁, hσ₁τ, hσ₁⟩ := hbig
     let Mx (σ : E.val →ₐ[ℚ] ℂ) : ℕ := ⌊P b σ / w b σ⌋₊ + 1
@@ -367,13 +281,11 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
       intro σ
       have hw := hw0 b σ
       have hr : |ri (σ x)| ≤ P b σ := by
-        have h := (hbnd x hxS σ).2
+        have h := (hbnd x σ hxS).2
         rw [hxb'] at h
-        have h1 : |(σ x).re + (σ x).im| ≤ 2 * ‖σ x‖ := by
-          have := Complex.abs_re_le_norm (σ x)
-          have := Complex.abs_im_le_norm (σ x)
-          calc |(σ x).re + (σ x).im| ≤ |(σ x).re| + |(σ x).im| := abs_add_le _ _
-            _ ≤ 2 * ‖σ x‖ := by linarith
+        have h1 := abs_add_le (σ x).re (σ x).im
+        have := Complex.abs_re_le_norm (σ x)
+        have := Complex.abs_im_le_norm (σ x)
         simp only [ri, P, pitch]
         have := le_max_right 1 ‖σ x‖
         linarith
@@ -381,14 +293,9 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
         simp only [Mx]; push_cast; exact Nat.lt_floor_add_one _
       have hdiv : |ri (σ x) / w b σ| ≤ P b σ / w b σ := by
         rw [abs_div, abs_of_pos hw]; exact div_le_div_of_nonneg_right hr hw.le
-      rw [Finset.mem_Icc]
-      simp only [slot]
-      rw [abs_le] at hdiv
-      constructor
-      · rw [Int.le_floor]; push_cast; linarith
-      · have := Int.floor_le (ri (σ x) / w b σ)
-        have h' : (⌊ri (σ x) / w b σ⌋ : ℝ) < Mx σ := by linarith
-        exact_mod_cast h'.le
+      have h' := abs_le.mp (hdiv.trans hM.le)
+      exact Finset.mem_Icc.mpr ⟨Int.le_floor.mpr (by push_cast; exact h'.1),
+        by exact_mod_cast (Int.floor_le _).trans h'.2⟩
     have hcardA : (S ∩ {x | bins x = b}).ncard ≤ A.card := by
       have h := Set.ncard_le_ncard_of_injOn (slot b) hmem
         (fun x hx y hy he ↦ hinj b x hx.1 y hy.1 he) A.finite_toSet
@@ -408,27 +315,19 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
       have hMx : 2 * (Mx σ : ℝ) + 1 ≤ 2 * (P b σ / w b σ) + 3 := by
         simp only [Mx]; push_cast; linarith
       have hP := hP4 b σ
+      have hcoarse (h : σ ≠ τ b) : P b σ / w b σ = 2 * (P b σ / μ) := by
+        simp only [w, ite_eq_right h]; field_simp
       simp only [g]
       by_cases h1 : σ = σ₁
       · subst h1
-        rw [ite_eq_left rfl]
-        have hwv : w b σ = μ / 2 := by simp [w, hσ₁τ]
-        rw [hwv] at hMx
-        have e1 : 2 * (P b σ / (μ / 2)) + 3 = 4 * (P b σ / μ) + 3 := by field_simp; ring
-        have e2 : 6 * P b σ * μ⁻¹ = 6 * (P b σ / μ) := by field_simp
-        have h3 : 2 ≤ P b σ / μ := by rw [le_div_iff₀ hμ0]; linarith
-        rw [e2]; linarith
+        rw [ite_eq_left rfl, ← div_eq_mul_inv, mul_div_assoc]
+        have h3 : 2 ≤ P b σ / μ := (le_div_iff₀ hμ0).mpr hσ₁
+        linarith [hcoarse hσ₁τ]
       · rw [ite_eq_right h1, mul_one]
         by_cases h2 : σ = τ b
-        · have hwv : w b σ = 1 / 2 := by simp [w, h2]
-          rw [hwv] at hMx
-          have e1 : 2 * (P b σ / (1 / 2)) + 3 = 4 * P b σ + 3 := by field_simp; ring
+        · have hfine : P b σ / w b σ = 2 * P b σ := by simp only [w, ite_eq_left h2]; ring
           linarith
-        · have hwv : w b σ = μ / 2 := by simp [w, h2]
-          rw [hwv] at hMx
-          have h3 : P b σ / μ ≤ P b σ := div_le_self (by linarith) hμ.le
-          have e1 : 2 * (P b σ / (μ / 2)) + 3 = 4 * (P b σ / μ) + 3 := by field_simp; ring
-          linarith
+        · linarith [hcoarse h2, div_le_self (by linarith : 0 ≤ P b σ) hμ.le]
     have hg : ∏ σ, g σ = 6 ^ n * (∏ σ, P b σ) / μ := by
       simp only [g]
       rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
@@ -445,42 +344,26 @@ private theorem pack_disc {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank
       _ = 24 ^ n * T / μ := by
           rw [← mul_assoc, ← mul_pow]; norm_num
   -- sum over the bins
-  have hcover : S ⊆ ⋃ b ∈ (Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))),
-      S ∩ {x | bins x = b} := by
-    intro x hx
-    exact Set.mem_iUnion₂.mpr ⟨bins x, Finset.mem_univ _, hx, rfl⟩
-  have hS1 : S.ncard ≤ (⋃ b ∈ (Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))),
-      S ∩ {x | bins x = b}).ncard :=
-    Set.ncard_le_ncard hcover (hf.subset (Set.iUnion₂_subset fun b _ ↦ Set.inter_subset_left))
-  have hsum := Finset.set_ncard_biUnion_le
-    (Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))) (fun b ↦ S ∩ {x | bins x = b})
+  have hsum : S.ncard ≤ ∑ b, (S ∩ {x | bins x = b}).ncard := by
+    have h := Finset.set_ncard_biUnion_le Finset.univ fun b ↦ S ∩ {x | bins x = b}
+    rwa [show ⋃ b ∈ Finset.univ, S ∩ {x | bins x = b} = S by ext; simp] at h
   have hcardB : ((Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))).card : ℝ) =
       ((k : ℝ) + 1) ^ n := by
     rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, hcardE]; push_cast; ring
-  calc (S.ncard : ℝ) ≤ ∑ b ∈ (Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))),
-        ((S ∩ {x | bins x = b}).ncard : ℝ) := by exact_mod_cast hS1.trans hsum
-    _ ≤ ∑ _b ∈ (Finset.univ : Finset ((E.val →ₐ[ℚ] ℂ) → Fin (k + 1))), 24 ^ n * T / μ :=
-        Finset.sum_le_sum fun b _ ↦ hbin b
-    _ = ((k : ℝ) + 1) ^ n * (24 ^ n * T / μ) := by
-        rw [Finset.sum_const, nsmul_eq_mul, hcardB]
-    _ ≤ ((k : ℝ) + 1) ^ n * (100 ^ n * T) / μ := by
-        have h24 : 24 ^ n * T / μ ≤ 100 ^ n * T / μ := by
-          apply div_le_div_of_nonneg_right _ hμ0.le
-          apply mul_le_mul_of_nonneg_right _ (by linarith)
-          exact pow_le_pow_left₀ (by norm_num) (by norm_num) n
-        calc ((k : ℝ) + 1) ^ n * (24 ^ n * T / μ) ≤ ((k : ℝ) + 1) ^ n * (100 ^ n * T / μ) :=
-              mul_le_mul_of_nonneg_left h24 (by positivity)
-          _ = ((k : ℝ) + 1) ^ n * (100 ^ n * T) / μ := by ring
+  calc (S.ncard : ℝ) ≤ ∑ b, ((S ∩ {x | bins x = b}).ncard : ℝ) := by exact_mod_cast hsum
+    _ ≤ ∑ _b : (E.val →ₐ[ℚ] ℂ) → Fin (k + 1), 24 ^ n * T / μ := Finset.sum_le_sum fun b _ ↦ hbin b
+    _ = ((k : ℝ) + 1) ^ n * (24 ^ n * T) / μ := by
+        rw [Finset.sum_const, nsmul_eq_mul, hcardB, ← mul_div_assoc]
+    _ ≤ ((k : ℝ) + 1) ^ n * (100 ^ n * T) / μ := by gcongr; norm_num
 
 private lemma not_rat_of_gen {E : NF} {n : ℕ} (hn : 2 ≤ n) (hd : Module.finrank ℚ E.val = n)
     {x : E.val}
     (hg : Algebra.adjoin ℚ ({x} : Set E.val) = ⊤) : x ∉ Set.range (algebraMap ℚ E.val) := by
   rintro ⟨q, rfl⟩
-  have h1 : Algebra.adjoin ℚ ({algebraMap ℚ E.val q} : Set E.val) = ⊥ :=
-    le_bot_iff.mp (Algebra.adjoin_le (by
-      rw [Set.singleton_subset_iff]; exact Subalgebra.algebraMap_mem _ q))
-  have h2 : (⊥ : Subalgebra ℚ E.val) = ⊤ := h1.symm.trans hg
-  have := Subalgebra.bot_eq_top_iff_finrank_eq_one.mp h2
+  have h : (⊥ : Subalgebra ℚ E.val) = ⊤ := by
+    rw [← hg, eq_comm, ← le_bot_iff, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
+    exact Subalgebra.algebraMap_mem _ q
+  have := Subalgebra.bot_eq_top_iff_finrank_eq_one.mp h
   omega
 
 private lemma fromField_card_pack {E : NF} {n H : ℕ} (hn : 3 ≤ n) (hd : Module.finrank ℚ E.val = n)
@@ -493,26 +376,17 @@ private lemma fromField_card_pack {E : NF} {n H : ℕ} (hn : 3 ≤ n) (hd : Modu
   have ht : (1 : ℝ) ≤ (n + 1 : ℝ) * H :=
     one_le_mul_of_one_le_of_one_le (by linarith) (by exact_mod_cast hH)
   obtain ⟨hf, hc⟩ := pack_disc (by omega) hd hprim ht hk S (fun _ h ↦ h)
-  have hex : ∀ y : fromField E.val n H, ∃ x : E.val, (aeval x) (qpoly y.val) = 0 ∧
-      Algebra.adjoin ℚ ({x} : Set E.val) = ⊤ := fun y ↦ y.property.2
-  choose u hu hg using hex
-  have hmem (y : fromField E.val n H) : u y ∈ S := by
-    obtain ⟨hp, _⟩ := y.property
-    refine ⟨⟨y.val, hp.1.1, ?_⟩, not_rat_of_gen (by omega) hd (hg y),
-      (vol_eq hp (hu y) (hg y) hd).trans_le (box_M hH hp.1)⟩
-    have h := hu y
-    rw [qpoly, aeval_map_algebraMap, aeval_def] at h
-    exact h
-  let code : fromField E.val n H → S := fun y ↦ ⟨u y, hmem y⟩
-  have hinj : Injective code := by
-    intro x y he
-    have hxy : u x = u y := congrArg Subtype.val he
-    apply Subtype.ext
-    apply Polynomial.map_injective (Int.castRingHom ℂ) (Int.castRingHom ℂ).injective_int
-    rw [conjugates_eq x.property.1 (hu x) (hg x) hd,
-      conjugates_eq y.property.1 (hu y) (hg y) hd, hxy]
-  have : Finite S := hf
-  exact (Nat.cast_le.mpr (Nat.card_le_card_of_injective code hinj)).trans hc
+  -- each counted polynomial is the minimal polynomial of an element of `S`
+  have hsub : fromField E.val n H ⊆ minpoly ℤ '' S := by
+    rintro p ⟨hp, x, hx, hg⟩
+    have hxi : IsIntegral ℤ x := ⟨p, hp.1.1, by rwa [qpoly, aeval_map_algebraMap, aeval_def] at hx⟩
+    refine ⟨x, ⟨hxi, not_rat_of_gen (by omega) hd hg,
+        (vol_eq hp hx hg hd).trans_le (box_M hH hp.1)⟩,
+      Polynomial.map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int ?_⟩
+    rw [← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hxi]
+    exact (minpoly.eq_of_irreducible_of_monic hp.2.1 hx (hp.1.1.map _)).symm
+  exact (Nat.cast_le.mpr ((Set.ncard_le_ncard hsub (hf.image _)).trans
+    (Set.ncard_image_le hf))).trans hc
 
 /-- For `n ≥ 3` and `H ≥ 2`, the discriminant saving for exceptional polynomials from a primitive
 degree-`n` field. -/
