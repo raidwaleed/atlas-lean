@@ -62,65 +62,6 @@ namespace WeierstrassCurve
 
 variable {F : Type*} [Field F] (W : WeierstrassCurve F)
 
-/-! ### The identities in the differentials of the overlap -/
-
-section Identities
-
-variable {S : Type*} [CommRing S] [Algebra F S]
-
-open KaehlerDifferential in
-/-- The four identities in `Ω¹_{S/F}` for elements `z, w, v` of an `F`-algebra `S` with
-`w v = 1` and `h(z, w) = 0`, with `x = z v` and `y = v`. -/
-private theorem kaehler_identities_aux (z w v : S) (hv : w * v = 1)
-    (hrel : w + algebraMap F S W.a₁ * z * w + algebraMap F S W.a₃ * w ^ 2 - z ^ 3 -
-      algebraMap F S W.a₂ * z ^ 2 * w - algebraMap F S W.a₄ * z * w ^ 2 -
-      algebraMap F S W.a₆ * w ^ 3 = 0) :
-    let a₁ := algebraMap F S W.a₁
-    let a₂ := algebraMap F S W.a₂
-    let a₃ := algebraMap F S W.a₃
-    let a₄ := algebraMap F S W.a₄
-    let a₆ := algebraMap F S W.a₆
-    let hz := a₁ * w - 3 * z ^ 2 - 2 * a₂ * z * w - a₄ * w ^ 2
-    let hw := 1 + a₁ * z + 2 * a₃ * w - a₂ * z ^ 2 - 2 * a₄ * z * w - 3 * a₆ * w ^ 2
-    let x := z * v
-    let y := v
-    let P := 2 * y + a₁ * x + a₃
-    let Q := 3 * x ^ 2 + 2 * a₂ * x + a₄ - a₁ * y
-    hw • D F S x = -(P • D F S z) ∧ hw • D F S y = -(Q • D F S z) ∧
-      hz • D F S x = P • D F S w ∧ hz • D F S y = Q • D F S w := by
-  intro a₁ a₂ a₃ a₄ a₆ hz hw x y P Q
-  have hd : hz • D F S z + hw • D F S w = 0 := by
-    have h := congrArg (D F S) hrel
-    simp only [map_sub, map_add, Derivation.leibniz, Derivation.leibniz_pow,
-      Derivation.map_algebraMap, map_zero, smul_zero, add_zero] at h
-    simp only [hz, hw]
-    linear_combination (norm := module) h
-  have hdv : D F S v = -(v ^ 2 • D F S w) := by
-    have h := congrArg (D F S) hv
-    simp only [Derivation.leibniz, Derivation.map_one_eq_zero] at h
-    linear_combination (norm := module) v • h - hv • D F S v
-  have hc : z * v ^ 2 * hz + v * hw + P = 0 := by
-    simp only [hz, hw, P, x, y]
-    linear_combination 3 * v ^ 2 * hrel -
-      ((2 + a₁ * z) * v + a₃ * (1 + v * w) + v * hw) * hv
-  have hc₂ : v ^ 2 * hz + Q = 0 := by
-    simp only [hz, Q, x, y]
-    linear_combination (a₁ * v - 2 * a₂ * z * v - a₄ * (v * w + 1)) * hv
-  have hDx : D F S x = z • D F S v + v • D F S z := Derivation.leibniz _ _ _
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hDx, hdv]
-    linear_combination (norm := module) (-(z * v ^ 2)) • hd + hc • D F S z
-  · change hw • D F S v = _
-    rw [hdv]
-    linear_combination (norm := module) (-(v ^ 2)) • hd + hc₂ • D F S z
-  · rw [hDx, hdv]
-    linear_combination (norm := module) v • hd - hc • D F S w
-  · change hz • D F S v = _
-    rw [hdv]
-    linear_combination (norm := module) -(hc₂ • D F S w)
-
-end Identities
-
 /-! ### The overlap of the two charts -/
 
 /-- The chart map `A_W → B_W[1 / w]`, the composite of `A_W → A_W[1 / y]` and the isomorphism
@@ -166,6 +107,9 @@ private lemma partialWAtInfinity_eq :
   simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one, algebraMap_mk_C]
   rfl
 
+-- `module` needs the generic `ℕ`- and `ℤ`-algebra structures on the localization `B_W[1 / w]`.
+attribute [local instance 2000] Semiring.toNatAlgebra Ring.toIntAlgebra
+
 open KaehlerDifferential in
 /-- **The differentials of the chart coordinates on the overlap.** Let `W` be a Weierstrass curve
 over a field `F`, let `S = B_W[1 / w]` be the overlap of its two charts, and read
@@ -196,11 +140,36 @@ theorem kaehler_identities_atInfinity :
     W.relation_atInfinity
   simp only [map_sub, map_add, map_mul, map_pow, map_zero,
     ← IsScalarTower.algebraMap_apply] at hrel
-  have hv := IsLocalization.Away.mul_invSelf (S := W.AtInfinityAwayW) W.wAtInfinity
-  have key := W.kaehler_identities_aux z w (IsLocalization.Away.invSelf W.wAtInfinity) hv hrel
-  simp only [x, y, affineToOverlap_affineX, affineToOverlap_affineY, partialZAtInfinity_eq,
-    partialWAtInfinity_eq, P, Q]
-  exact key
+  have hd : algebraMap _ W.AtInfinityAwayW W.partialZAtInfinity • D F _ z +
+      algebraMap _ W.AtInfinityAwayW W.partialWAtInfinity • D F _ w = 0 := by
+    have h := congrArg (KaehlerDifferential.map F F _ W.AtInfinityAwayW) W.relation_D_atInfinity
+    rw [map_add, map_smul, map_smul, map_zero, map_D, map_D] at h
+    rwa [algebraMap_smul, algebraMap_smul]
+  have hx : x = z * y := by simp only [x, y, z, affineToOverlap_affineX, affineToOverlap_affineY]
+  have hv : w * y = 1 := by
+    simp only [y, affineToOverlap_affineY]
+    exact IsLocalization.Away.mul_invSelf W.wAtInfinity
+  have hdy : D F _ y = -(y ^ 2 • D F _ w) := by
+    have h := congrArg (D F _) hv
+    simp only [Derivation.leibniz, Derivation.map_one_eq_zero] at h
+    linear_combination (norm := module) y • h - hv • D F _ y
+  have hdx : D F _ x = z • D F _ y + y • D F _ z := by rw [hx, Derivation.leibniz]
+  have hP : z * y ^ 2 * algebraMap _ _ W.partialZAtInfinity +
+      y * algebraMap _ _ W.partialWAtInfinity + P = 0 := by
+    simp only [P, hx]
+    linear_combination z * y ^ 2 * W.partialZAtInfinity_eq + w * y ^ 2 * W.partialWAtInfinity_eq +
+      3 * y ^ 2 * hrel - ((2 + algebraMap F _ W.a₁ * z) * y + algebraMap F _ W.a₃ * (1 + y * w) +
+        y * algebraMap _ _ W.partialWAtInfinity) * hv
+  have hQ : y ^ 2 * algebraMap _ _ W.partialZAtInfinity + Q = 0 := by
+    simp only [Q, hx]
+    linear_combination y ^ 2 * W.partialZAtInfinity_eq + (algebraMap F _ W.a₁ * y -
+      2 * algebraMap F _ W.a₂ * z * y - algebraMap F _ W.a₄ * (y * w + 1)) * hv
+  rw [hdx, hdy]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · linear_combination (norm := module) (-(z * y ^ 2)) • hd + hP • D F _ z
+  · linear_combination (norm := module) (-(y ^ 2)) • hd + hQ • D F _ z
+  · linear_combination (norm := module) y • hd - hP • D F _ w
+  · linear_combination (norm := module) -(hQ • D F _ w)
 
 /-- The partial derivatives `P = 2 y + a₁ x + a₃` and `Q = 3 x² + 2 a₂ x + a₄ - a₁ y` generate the
 unit ideal of the overlap `B_W[1 / w]` when the discriminant is nonzero. -/
@@ -227,13 +196,6 @@ private lemma exists_mul_add_mul_eq_one_overlap (hΔ : W.Δ ≠ 0) :
   simp only [hX, hY, AlgHom.commutes,
     map_ofNat] at h
   linear_combination h
-
-/-- If `p * P + q * Q = 1` in a commutative semiring `R`, then every element `θ` of an `R`-module
-satisfies `θ = p • (P • θ) + q • (Q • θ)`. -/
-private lemma eq_smul_add_smul_of_mul_add_mul_eq_one {R M : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] {p q P Q : R} (hpq : p * P + q * Q = 1) (θ : M) :
-    θ = p • (P • θ) + q • (Q • θ) := by
-  simpa only [mul_smul] using (Convex.combo_self hpq θ).symm
 
 open KaehlerDifferential in
 /-- **Forms on the overlap with the defining identities of the invariant differential.** Let `W` be
@@ -268,46 +230,13 @@ theorem invariantDifferential_atInfinity (hΔ : W.Δ ≠ 0)
         D F _ (algebraMap _ W.AtInfinityAwayW W.wAtInfinity) := by
   obtain ⟨p, q, hpq⟩ := W.exists_mul_add_mul_eq_one_overlap hΔ
   obtain ⟨h₁, h₂, h₃, h₄⟩ := W.kaehler_identities_atInfinity
-  set P := 2 * W.affineToOverlap W.affineY + algebraMap F _ W.a₁ * W.affineToOverlap W.affineX +
-    algebraMap F _ W.a₃
-  set Q := 3 * W.affineToOverlap W.affineX ^ 2 +
-    2 * algebraMap F _ W.a₂ * W.affineToOverlap W.affineX + algebraMap F _ W.a₄ -
-    algebraMap F _ W.a₁ * W.affineToOverlap W.affineY
   set hw := algebraMap _ W.AtInfinityAwayW W.partialWAtInfinity
   set hz := algebraMap _ W.AtInfinityAwayW W.partialZAtInfinity
-  clear_value P Q
   constructor
-  · rw [eq_smul_add_smul_of_mul_add_mul_eq_one hpq (hw • θ), smul_comm P, smul_comm Q, hP, hQ, h₁,
-      h₂, smul_neg, smul_neg, ← neg_add, ← eq_smul_add_smul_of_mul_add_mul_eq_one hpq]
-  · rw [eq_smul_add_smul_of_mul_add_mul_eq_one hpq (hz • θ), smul_comm P, smul_comm Q, hP, hQ, h₃,
-      h₄, ← eq_smul_add_smul_of_mul_add_mul_eq_one hpq]
-
-open KaehlerDifferential in
-/-- The differential of the affine equation: `P dy = Q dx` for a solution `(x, y)` in an
-`F`-algebra `S`. -/
-private lemma kaehler_affine_relation_aux {S : Type*} [CommRing S] [Algebra F S] (x y : S)
-    (hrel : y ^ 2 + algebraMap F S W.a₁ * x * y + algebraMap F S W.a₃ * y -
-      (x ^ 3 + algebraMap F S W.a₂ * x ^ 2 + algebraMap F S W.a₄ * x + algebraMap F S W.a₆) = 0) :
-    (2 * y + algebraMap F S W.a₁ * x + algebraMap F S W.a₃) • D F S y =
-      (3 * x ^ 2 + 2 * algebraMap F S W.a₂ * x + algebraMap F S W.a₄ -
-        algebraMap F S W.a₁ * y) • D F S x := by
-  have h := congrArg (D F S) hrel
-  simp only [map_sub, map_add, Derivation.leibniz, Derivation.leibniz_pow,
-    Derivation.map_algebraMap, map_zero, smul_zero, add_zero] at h
-  linear_combination (norm := module) h
-
-open KaehlerDifferential in
-/-- The differential of the affine equation on the overlap: `P dy = Q dx`. -/
-private lemma kaehler_affine_relation :
-    (2 * W.affineToOverlap W.affineY + algebraMap F _ W.a₁ * W.affineToOverlap W.affineX +
-        algebraMap F _ W.a₃) • D F _ (W.affineToOverlap W.affineY) =
-      (3 * W.affineToOverlap W.affineX ^ 2 +
-        2 * algebraMap F _ W.a₂ * W.affineToOverlap W.affineX + algebraMap F _ W.a₄ -
-        algebraMap F _ W.a₁ * W.affineToOverlap W.affineY) •
-        D F _ (W.affineToOverlap W.affineX) := by
-  have hrel := congrArg W.affineToOverlap W.relation_affine
-  simp only [map_sub, map_add, map_mul, map_pow, map_zero, AlgHom.commutes] at hrel
-  exact W.kaehler_affine_relation_aux _ _ hrel
+  · linear_combination (norm := module) (p * hw) • hP + (q * hw) • hQ + p • h₁ + q • h₂ -
+      hpq • (hw • θ + D F _ (algebraMap _ W.AtInfinityAwayW W.zAtInfinity))
+  · linear_combination (norm := module) (p * hz) • hP + (q * hz) • hQ + p • h₃ + q • h₄ -
+      hpq • (hz • θ - D F _ (algebraMap _ W.AtInfinityAwayW W.wAtInfinity))
 
 open KaehlerDifferential in
 /-- **The invariant differential on the overlap exists and is unique.** Let `W` be a Weierstrass
@@ -329,24 +258,13 @@ theorem existsUnique_invariantDifferential_atInfinity (hΔ : W.Δ ≠ 0) :
           algebraMap F _ W.a₁ * W.affineToOverlap W.affineY) • θ =
           D F _ (W.affineToOverlap W.affineY) := by
   obtain ⟨p, q, hpq⟩ := W.exists_mul_add_mul_eq_one_overlap hΔ
-  have hg := W.kaehler_affine_relation
-  set P := 2 * W.affineToOverlap W.affineY + algebraMap F _ W.a₁ * W.affineToOverlap W.affineX +
-    algebraMap F _ W.a₃
-  set Q := 3 * W.affineToOverlap W.affineX ^ 2 +
-    2 * algebraMap F _ W.a₂ * W.affineToOverlap W.affineX + algebraMap F _ W.a₄ -
-    algebraMap F _ W.a₁ * W.affineToOverlap W.affineY
-  set dx := D F _ (W.affineToOverlap W.affineX)
-  set dy := D F _ (W.affineToOverlap W.affineY)
-  clear_value P Q dx dy
-  refine ⟨p • dx + q • dy, ⟨?_, ?_⟩, ?_⟩
-  · calc P • (p • dx + q • dy) = p • (P • dx) + q • (Q • dx) := by
-          rw [smul_add, smul_comm P p, smul_comm P q, hg]
-      _ = dx := by rw [← eq_smul_add_smul_of_mul_add_mul_eq_one hpq dx]
-  · calc Q • (p • dx + q • dy) = p • (P • dy) + q • (Q • dy) := by
-          rw [smul_add, smul_comm Q p, smul_comm Q q, ← hg]
-      _ = dy := by rw [← eq_smul_add_smul_of_mul_add_mul_eq_one hpq dy]
-  · rintro θ ⟨hP, hQ⟩
-    calc θ = p • (P • θ) + q • (Q • θ) := eq_smul_add_smul_of_mul_add_mul_eq_one hpq θ
-      _ = p • dx + q • dy := by rw [hP, hQ]
+  have hg := congrArg (D F _) (congrArg W.affineToOverlap W.relation_affine)
+  simp only [map_sub, map_add, map_mul, map_pow, map_zero, AlgHom.commutes, Derivation.leibniz,
+    Derivation.leibniz_pow, Derivation.map_algebraMap, smul_zero, add_zero] at hg
+  refine ⟨p • D F _ (W.affineToOverlap W.affineX) + q • D F _ (W.affineToOverlap W.affineY),
+    ⟨?_, ?_⟩, fun θ ⟨hP, hQ⟩ ↦ ?_⟩
+  · linear_combination (norm := module) hpq • D F _ (W.affineToOverlap W.affineX) + q • hg
+  · linear_combination (norm := module) hpq • D F _ (W.affineToOverlap W.affineY) - p • hg
+  · linear_combination (norm := module) p • hP + q • hQ - hpq • θ
 
 end WeierstrassCurve
