@@ -16,6 +16,8 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 - [Polynomial collocation at distinct Runge–Kutta nodes](polynomial-collocation-at-distinct-runge-kutta-nodes.md)
 - [Collocation polynomial reconstruction and stage correspondence](collocation-polynomial-reconstruction-and-stage-correspondence.md)
 - [Collocation polynomials approximate the solution and its derivatives](collocation-polynomials-approximate-the-solution.md)
+- [Quadrature error on a short step](quadrature-error-on-a-short-step.md)
+- [Uniform derivative bounds for a transported defect](uniform-derivative-bounds-for-a-transported-defect.md)
 - [A collocation method has the order of its quadrature rule](order-of-a-collocation-method.md)
 
 ## Order of a Runge–Kutta method
