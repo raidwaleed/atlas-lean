@@ -17,12 +17,20 @@ In the expectations $\hat f$ and $D_i$ are the ones determined by the data, and 
 
 ## Proof depends on
 
+- [Exponential moment of half the log-likelihood ratio under adaptive sampling](../../../../../../Probability/statistical-estimation/minimax-lower-bounds/robust-hypothesis-selection/adaptive-likelihood-ratio-exponential-moment.md), for each fixed $f\in\mathcal F$
+- [Markov's inequality](../../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Countable subadditivity of a measure](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md), for the union over $\mathcal F$
+- [Linear lower bound for the exponential](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md), for $1-\beta\le-\log\beta$
 - [Hellinger distance through densities against any dominating measure](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist-with-density.md)
 - [Total variation is at most √2 times Hellinger](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/total-variation-dist-div-sqrt-two-le-hel.md)
 
 ## Expansion
 
-A good expansion gives a page for the exponential moment bound for half of the log-likelihood ratio of a fixed $f$ against $f^\star$, and then takes a union bound over the class. For independent data from one of finitely many laws on a countable set see [the Hellinger consistency of maximum likelihood over a finite family](../../../../../../Probability/statistical-estimation/minimax-lower-bounds/robust-hypothesis-selection/finite-family-mle-hellinger-bound.md).
+For each $f\in\mathcal F$ apply Markov's inequality at level $|\mathcal F|/\delta$ to the exponential moment page and take the union over $\mathcal F$. At $\hat f$, whose likelihood is at least that of $f^\star$, this bounds $-\sum_i\log\beta_i$, with $\beta_i$ as on that page for $f=\hat f$, by $\log(|\mathcal F|/\delta)$, where $1-\beta_i$ is the mean over $x\sim D_i$ of the squared Hellinger distance. Then use $1-\beta\le-\log\beta$ and $d_{\mathrm{TV}}^2\le2\,d_{\mathrm{Hell}}^2$.
+
+## Related topics
+
+- [Maximum likelihood over a finite family is Hellinger-consistent at rate exp(-n r^2)](../../../../../../Probability/statistical-estimation/minimax-lower-bounds/robust-hypothesis-selection/finite-family-mle-hellinger-bound.md): independent data from one of finitely many laws on a countable set.
 
 ## Sources
 
