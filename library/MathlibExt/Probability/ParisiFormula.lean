@@ -126,6 +126,11 @@ private theorem dotp_elim (a : ι → ℝ) (b : κ → ℝ) (g : ι ⊕ κ → �
     dotp (Sum.elim a b) g = dotp a (fun i => g (Sum.inl i)) + dotp b fun j => g (Sum.inr j) := by
   simp [dotp, Fintype.sum_sum_type]
 
+/-- For two finite index types, the dot product of concatenated vectors splits by summand. -/
+private theorem dotp_elim_elim (a a' : ι → ℝ) (b b' : κ → ℝ) :
+    dotp (Sum.elim a b) (Sum.elim a' b') = dotp a a' + dotp b b' :=
+  sumElim_dotProduct_sumElim a a' b b'
+
 private theorem dotp_smul_smul (r r' : ℝ) (a b : ι → ℝ) :
     dotp (r • a) (r' • b) = r * r' * dotp a b := by
   simp only [dotp, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -496,42 +501,20 @@ omit [Fintype S] [Nonempty S] in
 private theorem dotp_rot_rot (a : S → ι → ℝ) (b : S → κ → ℝ) (θ : ℝ) (s t : S) :
     dotp (rot a b θ s) (rot a b θ t) =
       Real.cos θ ^ 2 * dotp (a s) (a t) + Real.sin θ ^ 2 * dotp (b s) (b t) := by
-  rw [dotp_rot]
-  simp only [rot, Sum.elim_inl, Sum.elim_inr]
-  have h1 := dotp_smul_smul 1 (Real.cos θ) (a s) (a t)
-  have h2 := dotp_smul_smul 1 (Real.sin θ) (b s) (b t)
-  simp only [one_smul, one_mul] at h1 h2
-  change Real.cos θ * dotp (a s) (Real.cos θ • a t) + Real.sin θ * dotp (b s) (Real.sin θ • b t) = _
-  rw [h1, h2]
-  ring
+  simp only [rot, dotp_elim_elim, dotp_smul_smul, sq]
 
 omit [Fintype S] [Nonempty S] in
 private theorem dotp_rot_rot' (a : S → ι → ℝ) (b : S → κ → ℝ) (θ : ℝ) (s t : S) :
     dotp (rot a b θ s) (rot' a b θ t) =
       Real.cos θ * Real.sin θ * (dotp (b s) (b t) - dotp (a s) (a t)) := by
-  rw [dotp_rot]
-  simp only [rot', Sum.elim_inl, Sum.elim_inr]
-  have h1 := dotp_smul_smul 1 (-Real.sin θ) (a s) (a t)
-  have h2 := dotp_smul_smul 1 (Real.cos θ) (b s) (b t)
-  simp only [one_smul, one_mul] at h1 h2
-  change Real.cos θ * dotp (a s) ((-Real.sin θ) • a t) +
-    Real.sin θ * dotp (b s) (Real.cos θ • b t) = _
-  rw [h1, h2]
+  simp only [rot, rot', dotp_elim_elim, dotp_smul_smul]
   ring
 
 omit [Fintype S] [Nonempty S] in
 private theorem dotp_rot'_rot' (a : S → ι → ℝ) (b : S → κ → ℝ) (θ : ℝ) (s t : S) :
     dotp (rot' a b θ s) (rot' a b θ t) =
       Real.sin θ ^ 2 * dotp (a s) (a t) + Real.cos θ ^ 2 * dotp (b s) (b t) := by
-  rw [dotp_rot']
-  simp only [rot', Sum.elim_inl, Sum.elim_inr]
-  have h1 := dotp_smul_smul 1 (-Real.sin θ) (a s) (a t)
-  have h2 := dotp_smul_smul 1 (Real.cos θ) (b s) (b t)
-  simp only [one_smul, one_mul] at h1 h2
-  change -Real.sin θ * dotp (a s) ((-Real.sin θ) • a t) +
-    Real.cos θ * dotp (b s) (Real.cos θ • b t) = _
-  rw [h1, h2]
-  ring
+  simp only [rot', dotp_elim_elim, dotp_smul_smul, neg_mul_neg, sq]
 
 omit [Fintype S] [Nonempty S] in
 private theorem abs_dotp_rot'_le (a : S → ι → ℝ) (b : S → κ → ℝ) (θ : ℝ) (s : S)
@@ -569,6 +552,14 @@ private theorem integrable_lse {F : S → ℝ → ℝ} (hc : ∀ s, Continuous (
   exact add_le_add (le_mul_of_one_le_right (abs_nonneg _) (one_le_growth g))
     (mul_le_mul_of_nonneg_left (sabs_le_growth g) hA0)
 
+/-- A real function with derivative everywhere bounded by one in absolute value changes by
+at most `|x|` between zero and `x`. -/
+private theorem abs_sub_at_zero_le {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
+    (hb : ∀ x, |f' x| ≤ 1) (x : ℝ) : |f x - f 0| ≤ |x| := by
+  simpa using Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := f) (f' := f') (C := 1)
+    (s := Set.univ) (fun y _ => (hf y).hasDerivWithinAt) (fun y _ => hb y) convex_univ
+    (Set.mem_univ 0) (Set.mem_univ x)
+
 /-- **Comparison of Gaussian fields.** If two centered Gaussian fields on a finite set have
 covariances within `δ`, then for `C²` composites with `|F'|, |F''| ≤ 1`, the expected
 log-partition functions differ by at most `3 δ`. -/
@@ -582,11 +573,7 @@ private theorem comparison {F F' F'' : S → ℝ → ℝ} (h1 : ∀ s x, HasDeri
     continuous_iff_continuousAt.2 fun x => (h1 s x).continuousAt
   have hcF' : ∀ s, Continuous (F' s) := fun s =>
     continuous_iff_continuousAt.2 fun x => (h2 s x).continuousAt
-  have hLip : ∀ s x, |F s x - F s 0| ≤ |x| := fun s x => by
-    have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := F s) (f' := F' s) (C := 1)
-      (s := Set.univ) (fun x _ => (h1 s x).hasDerivWithinAt) (fun x _ => b1 s x) convex_univ
-      (Set.mem_univ 0) (Set.mem_univ x)
-    simpa using this
+  have hLip : ∀ s x, |F s x - F s 0| ≤ |x| := fun s => abs_sub_at_zero_le (h1 s) (b1 s)
   have hδ0 : 0 ≤ δ := (abs_nonneg _).trans (hδ (Classical.arbitrary S) (Classical.arbitrary S))
   have hcA : ∀ θ, Continuous fun (g : ι ⊕ κ → ℝ) (s : S) => F s (dotp (rot a b θ s) g) :=
     fun θ => continuous_pi fun s => (hcF s).comp (continuous_dotp _)
@@ -1618,12 +1605,6 @@ section LogCosh
 private theorem log_cosh_nonneg (y : ℝ) : 0 ≤ Real.log (Real.cosh y) :=
   Real.log_nonneg (Real.one_le_cosh y)
 
-private theorem log_cosh_le_abs (y : ℝ) : Real.log (Real.cosh y) ≤ |y| := by
-  rw [Real.log_le_iff_le_exp (Real.cosh_pos y), Real.cosh_eq]
-  have h1 := Real.exp_le_exp.2 (le_abs_self y)
-  have h2 := Real.exp_le_exp.2 (neg_le_abs y)
-  linarith
-
 private theorem continuous_log_cosh : Continuous fun y : ℝ => Real.log (Real.cosh y) :=
   Real.continuous_cosh.log fun y => (Real.cosh_pos y).ne'
 
@@ -1656,6 +1637,13 @@ private theorem abs_one_div_cosh_sq_le (x : ℝ) : |1 / Real.cosh x ^ 2| ≤ 1 :
   rw [abs_of_nonneg (by positivity), div_le_one (by positivity)]
   nlinarith
 
+private theorem abs_log_cosh_sub_le (h x : ℝ) :
+    |Real.log (Real.cosh (h + x)) - Real.log (Real.cosh (h + 0))| ≤ |x| :=
+  abs_sub_at_zero_le (hasDerivAt_log_cosh h) (fun y => abs_sinh_div_cosh_le (h + y)) x
+
+private theorem log_cosh_le_abs (y : ℝ) : Real.log (Real.cosh y) ≤ |y| := by
+  simpa using (le_abs_self _).trans (abs_log_cosh_sub_le 0 y)
+
 end LogCosh
 
 /-- The mean logarithm of the average of `cosh (h + z)` over a finite Gaussian family. -/
@@ -1685,27 +1673,29 @@ private theorem lamG_congr (h : ℝ) (a : S → ι → ℝ) (b : S → κ → �
   rw [mul_zero] at this
   exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm this (abs_nonneg _)))
 
+/-- For a finite nonempty family of linear forms in finitely many standard Gaussian coordinates,
+the log-sum-exp of their shifted log-cosh values is integrable. -/
+private theorem integrable_lse_log_cosh (h : ℝ) (a : S → ι → ℝ) :
+    Integrable (fun g => lse fun s => Real.log (Real.cosh (h + dotp (a s) g))) (stdG ι) :=
+  integrable_lse (F := fun (_ : S) x => Real.log (Real.cosh (h + x)))
+    (fun _ => continuous_log_cosh.comp (continuous_const.add continuous_id))
+    (fun _ => abs_log_cosh_sub_le h) a
+
+/-- For a finite nonempty family, the log of the mean of `cosh` is the log-sum-exp of
+`log ∘ cosh` minus the log of the cardinality. -/
+private theorem log_mean_cosh_eq (v : S → ℝ) :
+    Real.log ((∑ s, Real.cosh (v s)) / Fintype.card S) =
+      (lse fun s => Real.log (Real.cosh (v s))) - Real.log (Fintype.card S) := by
+  have hc : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
+  have hp : 0 < ∑ s, Real.cosh (v s) :=
+    Finset.sum_pos (fun s _ => Real.cosh_pos _) Finset.univ_nonempty
+  rw [Real.log_div hp.ne' hc.ne', lse]
+  simp only [Real.exp_log (Real.cosh_pos _)]
+
 private theorem lamG_eq (h : ℝ) (a : S → ι → ℝ) : lamG h a =
     ∫ g, Real.log ((∑ s, Real.cosh (h + dotp (a s) g)) / Fintype.card S) ∂stdG ι := by
-  have hc : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
-  have h1 := integrable_lse (F := fun (_ : S) x => Real.log (Real.cosh (h + x)))
-    (fun _ => continuous_log_cosh.comp (continuous_const.add continuous_id)) (fun _ x => by
-      have h2 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 1)
-        (f := fun x => Real.log (Real.cosh (h + x)))
-        (f' := fun x => Real.sinh (h + x) / Real.cosh (h + x)) (s := Set.univ) (x := 0) (y := x)
-        (fun x _ => (hasDerivAt_log_cosh h x).hasDerivWithinAt)
-        (fun x _ => abs_sinh_div_cosh_le _) convex_univ (Set.mem_univ _) (Set.mem_univ _)
-      simpa using h2) a
-  have h2 : ∀ g, Real.log ((∑ s, Real.cosh (h + dotp (a s) g)) / Fintype.card S) =
-      (lse fun s => Real.log (Real.cosh (h + dotp (a s) g))) - Real.log (Fintype.card S) := by
-    intro g
-    have h3 : 0 < ∑ s, Real.cosh (h + dotp (a s) g) :=
-      Finset.sum_pos (fun s _ => Real.cosh_pos _) Finset.univ_nonempty
-    rw [Real.log_div h3.ne' hc.ne', lse]
-    congr 2
-    exact Finset.sum_congr rfl fun s _ => (Real.exp_log (Real.cosh_pos _)).symm
-  simp only [h2]
-  rw [integral_sub h1 (integrable_const _)]
+  simp only [log_mean_cosh_eq]
+  rw [integral_sub (integrable_lse_log_cosh h a) (integrable_const _)]
   simp [lamG]
 
 end Lam
@@ -4513,25 +4503,9 @@ private theorem xbar_le_lamG {k : ℕ} (b h : ℝ) (K M : ℕ) (L : ℕ → ℕ 
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg (by linarith))]
     refine (Real.log_le_sub_one_of_pos (by linarith)).trans ?_
     linarith
-  · have h6 := integrable_lse (F := fun (_ : Fin (M + 1)) x => Real.log (Real.cosh (h + x)))
-      (fun _ => continuous_log_cosh.comp (continuous_const.add continuous_id)) (fun _ x => by
-        have h2 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 1)
-          (f := fun x => Real.log (Real.cosh (h + x)))
-          (f' := fun x => Real.sinh (h + x) / Real.cosh (h + x)) (s := Set.univ) (x := 0) (y := x)
-          (fun x _ => (hasDerivAt_log_cosh h x).hasDerivWithinAt)
-          (fun x _ => abs_sinh_div_cosh_le _) convex_univ (Set.mem_univ _) (Set.mem_univ _)
-        simpa using h2) (fun i : Fin (M + 1) => coef b k (M + 1) L i)
-    refine (h6.sub (integrable_const (Real.log (Fintype.card (Fin (M + 1)))))).congr
-      (ae_of_all _ fun g => ?_)
-    have h7 : 0 < ∑ i : Fin (M + 1), Real.cosh (h + dotp (coef b k (M + 1) L i) g) :=
-      Finset.sum_pos (fun s _ => Real.cosh_pos _) Finset.univ_nonempty
-    have hc : (0 : ℝ) < Fintype.card (Fin (M + 1)) := by rw [Fintype.card_fin]; exact hM
-    change (lse fun i : Fin (M + 1) => Real.log (Real.cosh (h + dotp (coef b k (M + 1) L i) g))) -
-      Real.log (Fintype.card (Fin (M + 1))) = _
-    beta_reduce
-    rw [Real.log_div h7.ne' hc.ne', lse]
-    congr 2
-    exact Finset.sum_congr rfl fun s _ => Real.exp_log (Real.cosh_pos _)
+  · simp only [log_mean_cosh_eq]
+    exact (integrable_lse_log_cosh h fun i : Fin (M + 1) => coef b k (M + 1) L i).sub
+      (integrable_const (Real.log (Fintype.card (Fin (M + 1)))))
 
 /-- **Lower bound for the cavity functional.** -/
 private theorem lvl_le_lam [IsProbabilityMeasure μ] (hμ : GGArray μ) (β h : ℝ) {k : ℕ} (hk : 0 < k)
@@ -5168,24 +5142,6 @@ section Cavity
 
 variable {S ι κ : Type*} [Fintype S] [Nonempty S] [Fintype ι] [Fintype κ]
 
-private theorem abs_log_cosh_sub_le (h x : ℝ) :
-    |Real.log (Real.cosh (h + x)) - Real.log (Real.cosh (h + 0))| ≤ |x| := by
-  have key : ∀ u v : ℝ, Real.log (Real.cosh (u + v)) ≤ Real.log (Real.cosh u) + |v| := by
-    intro u v
-    rw [← Real.log_exp |v|, ← Real.log_mul (Real.cosh_pos u).ne' (Real.exp_pos _).ne']
-    refine Real.log_le_log (Real.cosh_pos _) ?_
-    rw [Real.cosh_eq, Real.cosh_eq, neg_add, Real.exp_add, Real.exp_add]
-    have h1 := Real.exp_le_exp.2 (le_abs_self v)
-    have h2 := Real.exp_le_exp.2 (neg_le_abs v)
-    have h3 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos u).le
-    have h4 := mul_le_mul_of_nonneg_left h2 (Real.exp_pos (-u)).le
-    linarith
-  have h1 := key h x
-  have h2 := key (h + x) (-x)
-  rw [add_neg_cancel_right, abs_neg] at h2
-  rw [add_zero, abs_le]
-  constructor <;> linarith
-
 /-- The logarithm of the Gibbs mean of `cosh (h + ⟨b, z⟩)`. -/
 private noncomputable def cavf (c : S → ℝ) (a : S → ι → ℝ) (h : ℝ) (b : S → κ → ℝ)
     (g : ι ⊕ κ → ℝ) : ℝ :=
@@ -5316,9 +5272,7 @@ private noncomputable def repl (h : ℝ) (b : S → κ → ℝ) {M : ℕ} (τ : 
 omit [Fintype S] [Nonempty S] in
 private theorem integrable_repl (h : ℝ) (b : S → κ → ℝ) {M : ℕ} (τ : Fin (M + 1) → S) :
     Integrable (fun z => lse fun l => Real.log (Real.cosh (h + dotp (b (τ l)) z))) (stdG κ) :=
-  integrable_lse (F := fun (_ : Fin (M + 1)) x => Real.log (Real.cosh (h + x)))
-    (fun _ => continuous_log_cosh.comp (continuous_const.add continuous_id))
-    (fun _ x => abs_log_cosh_sub_le h x) fun l => b (τ l)
+  integrable_lse_log_cosh h fun l => b (τ l)
 
 omit [Fintype S] [Nonempty S] in
 private theorem integral_repl (h : ℝ) (b : S → κ → ℝ) {M : ℕ} (τ : Fin (M + 1) → S) :
@@ -5663,13 +5617,7 @@ private theorem cavity_lower (β h : ℝ) (hN : 0 < N) (lam lam' : Fin P → ℝ
   have h2 := comparison_linear (fun x : Bool × (Fin N → Bool) => cfld h x.2 + h * spin x.1)
     (fun x => pvec lam' (Fin.cons x.1 x.2 : Fin (N + 1) → Bool))
     (fun x => Sum.elim (pvec lam x.2) (spin x.1 • bvec β x.2)) (δ := δ) fun x y => by
-      have e1 : dotp (Sum.elim (pvec lam x.2) (spin x.1 • bvec β x.2))
-          (Sum.elim (pvec lam y.2) (spin y.1 • bvec β y.2)) =
-          dotp (pvec lam x.2) (pvec lam y.2) +
-            dotp (spin x.1 • bvec β x.2) (spin y.1 • bvec β y.2) := by
-        rw [dotp_elim]
-        rfl
-      rw [e1, dotp_smul_smul, dotp_bvec, dotp_pvec, dotp_pvec, ovl_cons hN]
+      rw [dotp_elim_elim, dotp_smul_smul, dotp_bvec, dotp_pvec, dotp_pvec, ovl_cons hN]
       have h3 := hδ (ovl x.2 y.2) (spin x.1 * spin y.1) (abs_ovl_le _ _)
         (by rw [abs_mul, abs_spin, abs_spin, one_mul])
       simp only [sq] at h3 ⊢
