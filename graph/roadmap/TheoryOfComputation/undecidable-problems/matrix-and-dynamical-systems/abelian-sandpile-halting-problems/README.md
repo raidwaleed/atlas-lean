@@ -33,6 +33,7 @@ An abelian sandpile on $\mathbb{Z}^3$ that starts from a periodic configuration 
 - [Fuse circuits](fuse-circuits.md)
 - [A periodic fuse circuit whose alarm wire turns on exactly when a Turing machine halts](periodic-fuse-circuit-simulating-a-turing-machine.md)
 - [Periodic fuse circuits are realized by periodic-plus-finite sandpiles on ℤ³](periodic-fuse-circuits-in-sandpiles.md)
+- [Machines with final states simulate write-or-move machines](machines-with-final-states-simulate-write-or-move-machines.md)
 - [A Turing machine with final states whose halting problem is undecidable](undecidable-halting-for-turing-machines-with-final-states.md)
 - [Vertex prediction for periodic-plus-finite sandpiles on ℤ³ is undecidable](pf-vertex-prediction-is-undecidable.md)
 - [Local halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-local-halting-undecidable.md)
