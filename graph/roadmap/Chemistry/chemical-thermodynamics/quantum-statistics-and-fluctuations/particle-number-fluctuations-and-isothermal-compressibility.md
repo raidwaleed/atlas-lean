@@ -28,14 +28,6 @@ Large compressibility near a critical point means large density fluctuations, th
 
 Near a fluid critical point the compressibility becomes large, increasing $\operatorname{Var}(N)/\langle N\rangle$ at fixed $n$ and $T$. Enhanced density fluctuations scatter light strongly (critical opalescence). The number variance alone does not determine the scattered intensity at a fixed nonzero angle. Einstein's 1910 theory of the effect, as Sen (§3.11) describes it, assumes that fluctuations in neighbouring volume elements are uncorrelated.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Einstein, Theorie der Opaleszenz von homogenen Flüssigkeiten und Flüssigkeitsgemischen in der Nähe des kritischen Zustandes, *Annalen der Physik* 338 (1910) 1275–1298, [doi:10.1002/andp.19103381612](https://doi.org/10.1002/andp.19103381612), as cited by Sen, §3.11 (historical attribution; not read here).

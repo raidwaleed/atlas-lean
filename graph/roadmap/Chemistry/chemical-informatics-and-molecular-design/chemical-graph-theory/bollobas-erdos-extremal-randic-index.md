@@ -12,14 +12,6 @@ Then $R(G)\ge\sqrt{n-1}$, with equality if and only if $G\cong K_{1,n-1}$. (For 
 
 Graduate chemical graph theory. Randić's branching index is one of the most used molecular descriptors; Bollobás and Erdős settled its minimum over graphs of given order, and Bollobás, Erdős and Sarkar extended the study to general exponents $\alpha$ in $\sum(d_ud_v)^\alpha$ and to graphs with a given number of edges. For the same graphs Caporossi, Gutman, Hansen and Pavlović proved the identity $R(G)=\tfrac n2-\tfrac12\sum_{uv\in E}\big(d_u^{-1/2}-d_v^{-1/2}\big)^2$, so $R(G)\le n/2$, with equality exactly when every component of $G$ is regular (of positive degree).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 For each vertex, $\sum_{u\sim v}1/d_v=1$, so $\sum_{uv\in E}(1/d_u+1/d_v)=n$. For integers $1\le a,b\le n-1$, $\sqrt{ab}/(a+b)=1/(\sqrt{a/b}+\sqrt{b/a})\ge\sqrt{n-1}/n$, because with $t=\sqrt{a/b}\in[1/\sqrt{n-1},\sqrt{n-1}]$ the function $t+1/t$ is maximized at the endpoints; equality iff $\{a,b\}=\{1,n-1\}$. Hence $1/\sqrt{ab}=\frac{\sqrt{ab}}{a+b}(1/a+1/b)\ge\frac{\sqrt{n-1}}{n}(1/a+1/b)$, and summing over edges gives $R(G)\ge\sqrt{n-1}$. Equality forces every edge to join a leaf to a vertex of degree $n-1$; such a vertex is adjacent to all others, which are then leaves, so $G\cong K_{1,n-1}$.
