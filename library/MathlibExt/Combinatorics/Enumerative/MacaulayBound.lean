@@ -142,11 +142,6 @@ private theorem Bplus_subset_MonW (w e : ℕ) (B : Finset (Fin (n + 1) →₀ �
 
 variable {n}
 
-private theorem degree_sub_single (u : Fin (n + 1) →₀ ℕ) (i : Fin (n + 1)) (hu : 1 ≤ u i) :
-    (u - Finsupp.single i 1).degree + 1 = u.degree := by
-  conv_rhs => rw [← Finsupp.sub_add_single_one_cancel (u := u) (i := i) (by omega)]
-  rw [map_add, Finsupp.degree_single]
-
 private theorem exists_one_le_of_degree_ne_zero (u : Fin (n + 1) →₀ ℕ) (hu : u.degree ≠ 0) :
     ∃ i, 1 ≤ u i := by
   rw [Finsupp.degree_eq_sum] at hu
@@ -185,15 +180,6 @@ private theorem mem_J {A : Finset (Fin (n + 1) →₀ ℕ)} {m : Fin (n + 1) →
 private theorem card_J_le (A : Finset (Fin (n + 1) →₀ ℕ)) (m : Fin (n + 1) →₀ ℕ) :
     (J i c A m).card ≤ m c + 1 :=
   (Finset.card_filter_le _ _).trans (by simp)
-
-private theorem J_mono {A A' : Finset (Fin (n + 1) →₀ ℕ)} (h : A ⊆ A') (m : Fin (n + 1) →₀ ℕ) :
-    J i c A m ⊆ J i c A' m := fun j hj => by
-  rw [mem_J] at hj ⊢; exact ⟨hj.1, h hj.2⟩
-
-private theorem mv_injective (u : Fin (n + 1) →₀ ℕ) : Function.Injective (mv i c u) :=
-    fun j j' h => by
-  have := congrArg (fun f => f i) h
-  simpa using this
 
 variable {i c} (hic : i ≠ c)
 include hic
@@ -303,39 +289,21 @@ private theorem mem_comp_iff (A : Finset (Fin (n + 1) →₀ ℕ)) (u : Fin (n +
     refine ⟨key i c u, ⟨mv i c u j', hj'.2, key_mv hic u j' hj'.1⟩, u i, hu, ?_⟩
     rw [mv_key hic, mv_self hic]
 
-private theorem comp_mono {A A' : Finset (Fin (n + 1) →₀ ℕ)} (h : A ⊆ A') :
-    comp i c A ⊆ comp i c A' :=
-  fun u hu => by
-    rw [mem_comp_iff hic] at hu ⊢
-    exact hu.trans_le (Finset.card_le_card (J_mono i c h _))
-
-private theorem comp_step_mem {A : Finset (Fin (n + 1) →₀ ℕ)} {u : Fin (n + 1) →₀ ℕ}
-    (hu : u ∈ comp i c A)
-    (h1 : 1 ≤ u i) : u - Finsupp.single i 1 + Finsupp.single c 1 ∈ comp i c A := by
-  rw [mem_comp_iff hic] at hu
-  rw [sub_add_eq_mv hic u h1, mem_comp_iff hic, mv_apply_i, mv_key hic, key_mv hic u _ (by omega)]
-  omega
-
 private theorem sum_biUnion_mv (K : Finset (Fin (n + 1) →₀ ℕ)) (hK : ∀ m ∈ K, key i c m = m)
     (S : (Fin (n + 1) →₀ ℕ) → Finset ℕ) (hS : ∀ m ∈ K, ∀ j ∈ S m, j ≤ m i + m c)
     (f : (Fin (n + 1) →₀ ℕ) → ℕ) :
     ∑ u ∈ K.biUnion (fun m => (S m).image (mv i c m)), f u =
       ∑ m ∈ K, ∑ j ∈ S m, f (mv i c m j) := by
   rw [Finset.sum_biUnion]
-  · exact Finset.sum_congr rfl fun m _ => Finset.sum_image fun j _ j' _ h => mv_injective i c m h
+  · refine Finset.sum_congr rfl fun m _ => Finset.sum_image ?_
+    have hinv : Set.LeftInvOn (fun u => u i) (mv i c m) (S m) := fun j _ => mv_apply_i i c m j
+    exact hinv.injOn
   · intro m hm m' hm' hne
-    change Disjoint _ _
-    rw [Finset.disjoint_left]
-    intro u hu hu'
-    rw [Finset.mem_image] at hu hu'
-    obtain ⟨j, hj, rfl⟩ := hu
-    obtain ⟨j', hj', h⟩ := hu'
+    simp only [Finset.disjoint_iff_ne, Finset.forall_mem_image]
+    intro j hj j' hj' h
     apply hne
-    have h1 := key_mv hic m j (hS m hm j hj)
-    have h2 := key_mv hic m' j' (hS m' hm' j' hj')
-    rw [h, h1, hK m hm] at h2
-    rw [hK m' hm'] at h2
-    exact h2
+    simpa only [key_mv hic m j (hS m hm j hj), key_mv hic m' j' (hS m' hm' j' hj'),
+      hK m hm, hK m' hm'] using congrArg (key i c) h
 
 private theorem key_of_mem_image {A : Finset (Fin (n + 1) →₀ ℕ)} {m : Fin (n + 1) →₀ ℕ}
     (hm : m ∈ A.image (key i c)) : key i c m = m := by
@@ -423,30 +391,25 @@ private theorem sum_range_card_le (S : Finset ℕ) :
 omit hic in
 private theorem min_card_le (S S' : Finset ℕ) (t : ℕ) (h1 : ∀ x ∈ S, x < t → x ∈ S')
     (h2 : ∀ x ∈ S, 1 ≤ x → x - 1 ∈ S') : min S.card t ≤ S'.card := by
-  by_cases hfull : ∀ g, g ≤ t → g ∈ S
-  · have : Finset.range t ⊆ S' := fun x hx => by
-      rw [Finset.mem_range] at hx; exact h1 x (hfull x hx.le) hx
-    have := Finset.card_le_card this
-    rw [Finset.card_range] at this
-    omega
-  · push Not at hfull
-    obtain ⟨g, hgt, hgS⟩ := hfull
-    have : S.card ≤ S'.card := by
-      refine Finset.card_le_card_of_injOn (fun x => if x < g then x else x - 1) (fun x hx => ?_) ?_
-      · rw [Finset.mem_coe] at hx
-        have hxg : x ≠ g := fun h => hgS (h ▸ hx)
-        change (if x < g then x else x - 1) ∈ (S' : Set ℕ)
-        rw [Finset.mem_coe]
-        split_ifs with h
-        · exact h1 x hx (by omega)
-        · exact h2 x hx (by omega)
-      · intro x hx y hy hxy
-        rw [Finset.mem_coe] at hx hy
-        have hxg : x ≠ g := fun h => hgS (h ▸ hx)
-        have hyg : y ≠ g := fun h => hgS (h ▸ hy)
-        simp only at hxy
-        split_ifs at hxy <;> omega
-    omega
+  rw [min_le_iff]
+  by_cases hfull : Finset.range t ⊆ S
+  · have hs : Finset.range t ⊆ S' := fun x hx => h1 x (hfull hx) (Finset.mem_range.mp hx)
+    exact Or.inr (by simpa using Finset.card_mono hs)
+  obtain ⟨g, hgt, hg⟩ := Finset.not_subset.mp hfull
+  have hne : ∀ x ∈ S, x ≠ g := fun _ hx => ne_of_mem_of_not_mem hx hg
+  have hinj : Set.InjOn (fun x => if x < g then x else x - 1) S := by
+    intro x hx y hy hxy
+    have hxg := hne x hx
+    have hyg := hne y hy
+    dsimp only at hxy
+    split_ifs at hxy <;> omega
+  left
+  rw [← Finset.card_image_of_injOn hinj]
+  refine Finset.card_mono (Finset.image_subset_iff.mpr fun x hx => ?_)
+  split_ifs with h
+  · exact h1 x hx (h.trans (Finset.mem_range.mp hgt))
+  · have hxg := hne x hx
+    exact h2 x hx (by omega)
 
 /-- Assume `i ≠ c`. Suppose `a - single l 1 ∈ D` for every `a ∈ A` and every `l` with
 `1 ≤ a l`. If `x ∈ J i c A (key i c u)`, `1 ≤ mv i c u x l`,
