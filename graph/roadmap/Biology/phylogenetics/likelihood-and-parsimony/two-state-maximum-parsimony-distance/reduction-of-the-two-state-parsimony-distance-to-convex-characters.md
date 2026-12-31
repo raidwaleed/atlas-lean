@@ -14,7 +14,7 @@ Moreover $f_c$ has a unique optimal extension to $T$, its natural covering exten
 
 ## Expansion
 
-In an optimal two-state extension, cutting the mutation edges leaves a forest whose components can be taken to contain at least two taxa each; reading the components as states gives a convex character that pays exactly one mutation per cut edge on $T$, while on $T'$ the red/blue recoloring can only cost more, so the maximum is attained by such characters.
+In an optimal two-state extension, cutting the mutation edges leaves a forest whose components can be taken to contain at least two taxa each; reading the components as states gives a convex character that pays exactly one mutation per cut edge on $T$, while on $T'$ the red/blue recoloring can only cost more, so the maximum is attained by such characters. For characters with any number of states, see [Exists convex maximiser](../../distance-methods/tree-distances-consensus-and-supertrees/exists-convex-maximiser.md).
 
 ## Depends on
 
@@ -27,4 +27,4 @@ None.
 
 ## Sources
 
-- Steven Kelk, Ruben Meuwese and Stephan Wagner, "Convex Characters, Algorithms, and Matchings", SIAM Journal on Discrete Mathematics 38 (2024), 380–411, <https://doi.org/10.1137/21m1463999>; numbering as in arXiv:2111.12632: Definition 1, Corollary 2, Theorems 4–5, Lemma 6 and Definition 4, Theorems 6–7.
+- Steven Kelk, Ruben Meuwese and Stephan Wagner, "Convex Characters, Algorithms, and Matchings", SIAM Journal on Discrete Mathematics 38 (2024), 380–411, <https://doi.org/10.1137/21m1463999>; numbering as in arXiv:2111.12632: Definition 1, Corollary 2, Theorems 4–5, Definition 4.

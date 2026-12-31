@@ -6,15 +6,11 @@ $$d^2_{MP}(T, T') = \max_{f \text{ two-state}} |l_f(T) - l_f(T')|.$$
 
 Let $\alpha = (13384 + 8\sqrt{2793745})^{1/22} \approx 1.5895$.
 
-**Theorem.** $d^2_{MP}(T, T')$ can be computed in $O(\alpha^{n} \cdot \mathrm{poly}(n))$ time, improving the $O^*(\phi^n)$ bound ($\phi$ the golden ratio) that follows from the [reduction to convex characters](reduction-of-the-two-state-parsimony-distance-to-convex-characters.md) alone and the trivial $O^*(2^n)$.
+**Theorem.** $d^2_{MP}(T, T')$ can be computed in $O(\alpha^{n} \cdot \mathrm{poly}(n))$ time, improving the $O^*(\phi^n)$ bound ($\phi$ the golden ratio; see [Fibonacci counts of convex characters](../../inference-and-comparison/distance-based-species-tree-estimation/species-trees-substitution-models-and-parsimony/enumeration-of-convex-characters/fibonacci-counts-of-convex-characters-on-phylogenetic-trees.md)) that follows from the [reduction to convex characters](reduction-of-the-two-state-parsimony-distance-to-convex-characters.md) alone and the trivial $O^*(2^n)$.
 
 ## Remarks
 
 The source's claims beyond the statement above. Kelk, Meuwese and Wagner (Theorems 2–3, numbered as in arXiv:2111.12632) show that the same enumeration of convex characters, combined with fixed-parameter branching, computes an unrooted maximum agreement forest of $T, T'$ in $O^*(2.2973^n)$ time and a rooted one in $O^*(2.0649^n)$ time.
-
-## Expansion
-
-Counting matchings by a recursion over rooted subtrees bounds the search space, and the same recursion enumerates the candidates.
 
 ## Depends on
 
