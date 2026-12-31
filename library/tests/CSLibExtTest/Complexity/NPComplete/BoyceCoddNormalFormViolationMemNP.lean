@@ -51,11 +51,15 @@ example : check ladder ([1], [(2, 0), (3, 1)], 3, 2) = false := by decide
 example : check (4, [([0], [4]), ([1], [2]), ([2], [3])], [0, 1, 2, 3])
     ([1], [(2, 0), (3, 1)], 0, 3) = false := by decide
 
-example : verify (bitEncode ladder,
-    bitEncode (([1], [(2, 0), (3, 1)], 0, 3) : List ℕ × List (ℕ × ℕ) × ℕ × ℕ)) = true := by
-  decide +kernel
+-- Decode the pair and run the check, as in `mem_NP_of_polyRaw`.
+private def checkEncoded (x w : List Bool) : Bool :=
+  (bitDecode (α := BoyceCoddNormalFormViolationInstance × Certificate) (delimit x ++ w)).elim
+    false fun z => check z.1 z.2
+
+example : checkEncoded (bitEncode ladder)
+    (bitEncode (([1], [(2, 0), (3, 1)], 0, 3) : Certificate)) = true := by decide +kernel
 
 -- A lone continuation bit is a truncated certificate.
-example : verify (bitEncode ladder, [true]) = false := by decide +kernel
+example : checkEncoded (bitEncode ladder) [true] = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.BoyceCoddNormalFormViolationMemNP

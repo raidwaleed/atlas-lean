@@ -10,11 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.BoyceCoddNormalFormViolationDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Databases.ClosureCertificates
 
 /-!
@@ -41,31 +41,24 @@ On a well-formed instance the first condition makes the attributes named in `Z` 
 so `s ∉ X⁺`; the second is a ranked derivation, which gives `a ∈ X⁺` for every pair `(a, r)` of `C`
 (`Cslib.Databases.mem_attrClosure_of_ranked`), so `t ∈ X⁺`. These facts about attribute closures
 are in `CSLibExt.Databases.ClosureCertificates`; the two conditions are `keepsClaimClosed` and
-`rankedStep` of `CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw`, which also checks them on
-the raw input.
+`rankedStep` of `CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance whose scheme
   violates BCNF, and a well-formed instance whose scheme violates BCNF passes the certificate built
   from a violating set `X`, which pairs every attribute of `X⁺ \ X` named on the right side of a
-  dependency with its rank from `Cslib.Databases.exists_attrClosure_rank`; that certificate has at
-  most `16 (|x| + 1)²` bits on an encoding `x` (`length_certificate_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
-* `boyceCoddNormalFormViolation_mem_NP`: BOYCE-CODD NORMAL FORM VIOLATION belongs to NP.
-
-The layout of the proof (a check on decoded instances, its raw form built from the loops of
-`FrameLoop`, `checkRaw_eq`, `verify`, `polyVerify` and the certificate bound) is adapted from
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
+  dependency with its rank from `Cslib.Databases.exists_attrClosure_rank`. The certificate built
+  this way has at most `16 (L + 1)²` bits for a canonical instance encoding of length `L`.
+* `boyceCoddNormalFormViolation_mem_NP`: the polynomial-time check on decoded values gives
+  membership in NP by `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoyceCoddNormalFormViolation
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 open Cslib.Databases MetaMathlibExt.Complexity.NPComplete.ClosureCertificatesRaw
 open PrimeAttributeName (attrs deps mem_attrs mem_deps)
 
@@ -79,8 +72,8 @@ private abbrev Certificate := List ℕ × List (ℕ × ℕ) × ℕ × ℕ
 private def check : BoyceCoddNormalFormViolationInstance → Certificate → Bool
   | (n, F, S), (X, C, s, t) =>
     (F.all fun p => p.1.all (fun a => decide (a < n)) && p.2.all fun a => decide (a < n)) &&
-      S.all (fun a => decide (a < n)) && X.all S.contains && S.contains s && S.contains t &&
-      !claimed X C s && !X.contains t && C.any (fun q => decide (q.1 = t)) &&
+      S.all (fun a => decide (a < n)) && X.all (fun a => S.contains a) && S.contains s &&
+      S.contains t && !claimed X C s && !X.contains t && C.any (fun q => decide (q.1 = t)) &&
       C.all (rankedStep F X C) && F.all (keepsClaimClosed X C)
 
 private theorem check_eq_true {n : ℕ} {F : List (List ℕ × List ℕ)} {S X : List ℕ}
@@ -144,15 +137,13 @@ private theorem check_sound {n : ℕ} {F : List (List ℕ × List ℕ)} {S : Lis
   · intro hsub
     exact htX (mem_attrs.mp (hsub (Finset.mem_inter.mpr ⟨htcl, mem_attrs.mpr htS⟩)))
 
-/-- **Completeness.** A well-formed instance `(n, F, A')` whose scheme violates BCNF passes a
-certificate `(X, C, s, t)` in which `X` is no longer than the list `A'`, `C` has at most as many
-pairs as the right sides of the dependencies of `F` have entries, every name is below `n` and every
-rank is at most `n`. -/
+/-- **Completeness.** A well-formed instance `(n, F, S)` whose scheme violates BCNF has an
+accepted certificate of encoded length at most `16 (L + 1)²`, where `L` is the length of the
+canonical encoding of `(n, F, S)`. -/
 private theorem check_complete {n : ℕ} {F : List (List ℕ × List ℕ)} {S : List ℕ}
     (hwf : WellFormed (n, F, S)) (hfeas : BoyceCoddNormalFormViolationFeasible (n, F, S)) :
-    ∃ w : Certificate, check (n, F, S) w = true ∧ w.1.length ≤ S.length ∧ (∀ a ∈ w.1, a < n) ∧
-      w.2.1.length ≤ (F.map fun p => p.2.length).sum ∧ (∀ q ∈ w.2.1, q.1 < n ∧ q.2 ≤ n) ∧
-      w.2.2.1 < n ∧ w.2.2.2 < n := by
+    ∃ w : Certificate, check (n, F, S) w = true ∧
+      (bitEncode w).length ≤ 16 * ((bitEncode (n, F, S)).length + 1) ^ 2 := by
   classical
   obtain ⟨hFn, hSn⟩ := hwf
   have hv : ∃ X' ∈ (attrs n S).powerset, IsBCNFViolation (deps n F) (attrs n S) X' := by
@@ -176,10 +167,6 @@ private theorem check_complete {n : ℕ} {F : List (List ℕ × List ℕ)} {S : 
       exact ha
     · intro ha
       exact ⟨mem_attrs.mp (hXS' ha), h, ha⟩
-  have hXl' : ∀ a ∈ Xl, a < n := by
-    intro a ha
-    simp only [Xl, List.mem_filter, decide_eq_true_eq] at ha
-    exact ha.2.1
   have hCl : ∀ q ∈ Cl, ∃ h : q.1 < n,
       (⟨q.1, h⟩ : Fin n) ∈ K ∧ (⟨q.1, h⟩ : Fin n) ∉ X' ∧ q.2 = rk q.1 := by
     intro q hq
@@ -208,8 +195,7 @@ private theorem check_complete {n : ℕ} {F : List (List ℕ × List ℕ)} {S : 
   refine ⟨(Xl, Cl, (s' : ℕ), (t' : ℕ)), check_eq_true.mpr ⟨⟨hFn, hSn⟩, fun a ha =>
     (List.mem_filter.mp ha).1, mem_attrs.mp hs'S, mem_attrs.mp ht'S,
     Bool.eq_false_iff.mpr fun h => hs'K ((hZ _ s'.isLt).mp h),
-    fun h => ht'X ((hXl _ t'.isLt).mp h), ⟨_, hCl' t' ht'K ht'X, rfl⟩, ?_, ?_⟩,
-    List.length_filter_le _ _, hXl', ?_, ?_, s'.isLt, t'.isLt⟩
+    fun h => ht'X ((hXl _ t'.isLt).mp h), ⟨_, hCl' t' ht'K ht'X, rfl⟩, ?_, ?_⟩, ?_⟩
   · intro q hq
     obtain ⟨hqn, hqK, hqX, hq2⟩ := hCl q hq
     obtain ⟨g, hg, hqg, hlhs⟩ := hr _ hqK hqX
@@ -231,174 +217,31 @@ private theorem check_complete {n : ℕ} {F : List (List ℕ × List ℕ)} {S : 
         (mem_deps.mpr ⟨p, hp, rfl⟩) hsub (mem_attrs.mpr hr))
     · obtain ⟨b, hb, hbK⟩ := Finset.not_subset.mp hsub
       exact Or.inl ⟨b, mem_attrs.mp hb, Bool.eq_false_iff.mpr fun h => hbK ((hZ _ b.isLt).mp h)⟩
-  · simp only [Cl, List.length_map]
-    exact (List.length_filter_le _ _).trans (by rw [List.length_flatMap])
-  · intro q hq
-    obtain ⟨h, hqK, -, hq2⟩ := hCl q hq
-    refine ⟨h, ?_⟩
-    rw [hq2]
-    simpa [rk, h] using hr_le ⟨q.1, h⟩
-
-/-! ### The certificate is short -/
-
-/-- A list `T` of pairs of naturals whose entries have at most `m` bits each has an encoding of at
-most `|T| (6 m + 3)` bits. -/
-private theorem length_encode_pairs_le (T : List (ℕ × ℕ)) (m : ℕ)
-    (h : ∀ p ∈ T, p.1.size ≤ m ∧ p.2.size ≤ m) :
-    (bitEncode T).length ≤ T.length * (6 * m + 3) := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.length_flatMap]
-  calc _ ≤ (T.map fun p => (delimit (bitEncode p)).length).length • (6 * m + 3) :=
-        List.sum_le_length_nsmul _ _ fun k hk => by
-          obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
-          have := h p hp
-          rw [length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
-          omega
-    _ = T.length * (6 * m + 3) := by simp
-
-/-- **The certificate is short.** Let `x` be a bit string that decodes as `(n, F, A')`. A
-certificate `(X, C, s, t)` in which `X` is no longer than the list `A'`, `C` has at most as many
-pairs as the right sides of the dependencies of `F` have entries, every name is below `n` and every
-rank is at most `n` has an encoding of at most `16 (|x| + 1)²` bits. -/
-private theorem length_certificate_le {x : List Bool} {n : ℕ} {F : List (List ℕ × List ℕ)}
-    {S : List ℕ} (hx : bitDecode x = some (n, F, S)) {w : Certificate}
-    (hX : w.1.length ≤ S.length) (hXn : ∀ a ∈ w.1, a < n)
-    (hC : w.2.1.length ≤ (F.map fun p => p.2.length).sum)
-    (hCn : ∀ q ∈ w.2.1, q.1 < n ∧ q.2 ≤ n) (hs : w.2.2.1 < n) (ht : w.2.2.2 < n) :
-    (bitEncode w).length ≤ 16 * (x.length + 1) ^ 2 := by
-  obtain ⟨X, C, s, t⟩ := w
-  obtain ⟨Np, r, rfl, hNp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Fp, Sp, rfl, hFp, hSp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-  dsimp only at hX hXn hC hCn hs ht
-  -- as in the private lemma `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`
-  have hsn : n.size ≤ Np.length + 1 := by
-    rw [← (Option.some.inj hNp : decodeNat Np = n), ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le Np
-  have hS : S.length ≤ Sp.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hSp
-  have hF : (F.map fun p => p.2.length).sum ≤ Fp.length :=
-    sum_le_of_decode (fun p => p.2.length)
-      (fun _ _ hb => Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hb) hFp
-  have hXe := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le X n.size
-    fun a ha => Nat.size_le_size (hXn a ha).le
-  have hCe := length_encode_pairs_le C n.size
-    fun q hq => ⟨Nat.size_le_size (hCn q hq).1.le, Nat.size_le_size (hCn q hq).2⟩
-  have hse : s.size ≤ n.size := Nat.size_le_size hs.le
-  have hte : t.size ≤ n.size := Nat.size_le_size ht.le
-  change (delimit (bitEncode X) ++ (delimit (bitEncode C) ++
-    (delimit (bitEncode s) ++ bitEncode t))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  set L := 2 * Np.length + 1 + (2 * Fp.length + 1 + Sp.length) with hL
-  have hnL : n.size ≤ L := by omega
-  have h₁ : X.length * (2 * n.size + 1) ≤ L * (2 * L + 1) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  have h₂ : C.length * (6 * n.size + 3) ≤ L * (6 * L + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith [h₁, h₂, hXe, hCe, hse, hte, hnL]
-
-/-! ### The check on raw bit strings -/
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF fdBelowRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    allF (fun N a => decide (decodeNat a < decodeNat N)) (firstFrame x)
-      (afterFrame (afterFrame x)) &&
-    allF natMemRaw (afterFrame (afterFrame x)) (firstFrame w) &&
-    natMemRaw (afterFrame (afterFrame x)) (firstFrame (afterFrame (afterFrame w))) &&
-    natMemRaw (afterFrame (afterFrame x)) (afterFrame (afterFrame (afterFrame w))) &&
-    !claimedRaw (delimit (firstFrame w) ++ firstFrame (afterFrame w))
-      (firstFrame (afterFrame (afterFrame w))) &&
-    !natMemRaw (firstFrame w) (afterFrame (afterFrame (afterFrame w))) &&
-    anyF fstEqRaw (afterFrame (afterFrame (afterFrame w))) (firstFrame (afterFrame w)) &&
-    allF rankedStepRaw (delimit (firstFrame (afterFrame x)) ++
-      (delimit (firstFrame w) ++ firstFrame (afterFrame w))) (firstFrame (afterFrame w)) &&
-    allF keepsClaimClosedRaw (delimit (firstFrame w) ++ firstFrame (afterFrame w))
-      (firstFrame (afterFrame x))
-
-/-! ### The raw check reads the decoded instance -/
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : BoyceCoddNormalFormViolationInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, F, S⟩ := i
-  obtain ⟨X, C, s, t⟩ := c
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hF, hS⟩ := decode_pair_fields hx₁
-  obtain ⟨hX, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hC, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hs, ht⟩ := decode_pair_fields hw₂
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have es : decodeNat (firstFrame (afterFrame (afterFrame w))) = s := Option.some.inj hs
-  have et : decodeNat (afterFrame (afterFrame (afterFrame w))) = t := Option.some.inj ht
-  have hlt : allF (fun N a => decide (decodeNat a < decodeNat N)) (firstFrame x)
-      (afterFrame (afterFrame x)) = S.all fun a => decide (a < n) := by
-    rw [allF_decode hS]
-    intro b a hb
-    rw [(Option.some.inj hb : decodeNat b = a), en]
-  rw [checkRaw, check, allF_decode hF (fun p d hp => fdBelowRaw_eq _ hp), hlt,
-    allF_decode hX (fun b a hb => by rw [natMemRaw_eq hS, (Option.some.inj hb : decodeNat b = a)]),
-    natMemRaw_eq hS, natMemRaw_eq hS, claimedRaw_eq hX hC, natMemRaw_eq hX, anyF_fstEqRaw_eq _ hC,
-    allF_decode hC (fun q e hq => rankedStepRaw_eq hF hX hC hq),
-    allF_decode hF (fun p d hp => keepsClaimClosedRaw_eq hX hC hp), en, es, et]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hN := hX.comp hF
-  have hFr := (hX.comp hA).comp hF
-  have hSr := (hX.comp hA).comp hA
-  have hXr := hW.comp hF
-  have hCr := (hW.comp hA).comp hF
-  have hsr := ((hW.comp hA).comp hA).comp hF
-  have htr := ((hW.comp hA).comp hA).comp hA
-  have hXC := polyPack hXr hCr
-  have hLt := polyAllF (P := fun N a => decide (decodeNat a < decodeNat N)) (polyNatLt hA hF) hN hSr
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyAllF (polyFdBelowRaw hF hA) hN hFr) hLt)
-      (polyAllF (polyNatMemRaw hF hA) hSr hXr))
-      (polyNatMemRaw hSr hsr)) (polyNatMemRaw hSr htr)) (polyNotB (polyClaimedRaw hXC hsr)))
-      (polyNotB (polyNatMemRaw hXr htr))) (polyAnyF (polyFstEqRaw hF hA) htr hCr))
-      (polyAllF (polyRankedStepRaw hF hA) (polyPack hFr hXC) hCr))
-    (polyAllF (polyKeepsClaimClosedRaw hF hA) hXC hFr)
-
-/-! ### Helpers adapted from `ConjunctiveBooleanQueryMemNP`
-
-Both helpers of this section follow the private declarations of the same names in
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
--/
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. Adapted from
-`ConjunctiveBooleanQueryMemNP.verify`. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := BoyceCoddNormalFormViolationInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-- The verifier is polynomial-time. Adapted from `ConjunctiveBooleanQueryMemNP.polyVerify`. -/
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable BoyceCoddNormalFormViolationInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-        (polyDecodable_list polyDecodable_nat)))
-      (polyDecodable_list polyDecodable_nat))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+  · have hX : (bitEncode Xl).length ≤ (bitEncode S).length :=
+      length_bitEncode_sublist List.filter_sublist
+    have hC : Cl.length ≤ (bitEncode F).length := by
+      simp only [Cl, List.length_map]
+      refine (List.length_filter_le _ _).trans ?_
+      rw [List.length_flatMap]
+      exact sum_le_of_decode (fun p : List ℕ × List ℕ => p.2.length)
+        (fun _ _ hb => decoded_snd_list_length_le hb) (bitDecode_bitEncode F)
+    have hCe := length_bitEncode_list_le (l := Cl) (m := 3 * n.size + 1) fun q hq => by
+      obtain ⟨h, -, -, hq2⟩ := hCl q hq
+      have hrank : q.2 ≤ n := by
+        rw [hq2]
+        simpa [rk, h] using hr_le ⟨q.1, h⟩
+      have ha := Nat.size_le_size h.le
+      have hb := Nat.size_le_size hrank
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      omega
+    have hs := Nat.size_le_size s'.isLt.le
+    have ht := Nat.size_le_size t'.isLt.le
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    set L := 2 * n.size + 1 + (2 * (bitEncode F).length + 1 + (bitEncode S).length)
+    have h₁ : (bitEncode Cl).length ≤ L * (6 * L + 3) :=
+      hCe.trans (Nat.mul_le_mul (by omega) (by omega))
+    have h₂ : 2 * (bitEncode Xl).length + 2 * s'.val.size + t'.val.size ≤ 5 * L := by omega
+    linarith only [h₁, h₂, Nat.zero_le L, Nat.zero_le (L ^ 2)]
 
 /-! ### Membership in NP -/
 
@@ -406,24 +249,26 @@ private theorem polyVerify : IsPolyTime verify := by
 certificate checkable in polynomial time. -/
 public theorem boyceCoddNormalFormViolation_mem_NP :
     boyceCoddNormalFormViolationDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 16 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := BoyceCoddNormalFormViolationInstance) x with
-  | none => simp [boyceCoddNormalFormViolationDec, verify, hx]
-  | some i =>
-    obtain ⟨n, F, S⟩ := i
-    simp only [boyceCoddNormalFormViolationDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hfeas⟩
-      obtain ⟨w, hcheck, hX, hXn, hC, hCn, hs, ht⟩ := check_complete hwf hfeas
-      refine ⟨bitEncode w, ?_, ?_⟩
-      · simpa using length_certificate_le hx hX hXn hC hCn hs ht
-      · simpa [verify, hx, checkRaw_eq hx (bitDecode_bitEncode w)] using hcheck
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, checkRaw_eq hx hw, Option.isSome_some, Bool.true_and] at hv
-        exact check_sound hv
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  have hcp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hdp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ BoyceCoddNormalFormViolationFeasible i)
+    (V := fun z => check z.1 z.2)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_prod hc hc)) hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod hd hd)) hd))
+    (polyCanonical_prod hc (polyCanonical_prod (polyCanonical_list hcp) hcp))
+    (polyDecodable_prod hd (polyDecodable_prod (polyDecodable_list hdp) hdp))
+    ?_ ?_ (fun _ _ => check_sound) (Polynomial.C 16 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := BoyceCoddNormalFormViolationInstance) x <;>
+      simp [boyceCoddNormalFormViolationDec, hx]
+  · unfold check rankedStep keepsClaimClosed claimed
+    simp only [List.contains_eq_mem]
+    fun_prop
+  · rintro ⟨n, F, S⟩ ⟨hwf, hfeas⟩
+    simpa using check_complete hwf hfeas
 
 end MetaMathlibExt.Complexity.NPComplete.BoyceCoddNormalFormViolation
