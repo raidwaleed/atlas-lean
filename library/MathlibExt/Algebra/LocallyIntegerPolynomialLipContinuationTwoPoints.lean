@@ -31,13 +31,16 @@ open Polynomial
 
 namespace MetaMathlibExt
 
+-- If `v ∈ S`, the pair `(p, q)` already agrees at `v`.
 private theorem continuation_step (S : Finset ℤ) (a b v : ℤ) (p q : ℤ[X])
-    (hv : Int.gcd (v - a) (a - b) = 1)
+    (hv : v ∈ S ∨ Int.gcd (v - a) (a - b) = 1)
     (hpq : ∀ x ∈ S, p.eval x = q.eval x) :
     ∃ pq : ℤ[X] × ℤ[X],
       (∀ x ∈ insert a S, pq.1.eval x = p.eval x) ∧
       (∀ x ∈ insert b S, pq.2.eval x = q.eval x) ∧ pq.1.eval v = pq.2.eval v := by
   classical
+  rcases hv with hvS | hv
+  · exact ⟨(p, q), fun _ _ => rfl, fun _ _ => rfl, hpq v hvS⟩
   let N : ℤ[X] := Lagrange.nodal S id
   have hdvd : N ∣ p - q := by
     by_cases hzero : p - q = 0
@@ -113,7 +116,7 @@ private theorem continuation_extension (X : Finset ℤ) (a b : ℤ) (f : ℤ →
         (∀ x ∈ insert b (S n), pq'.2.eval x = pq.2.eval x) ∧
         (∀ x ∈ S (n + 1), pq'.1.eval x = pq'.2.eval x) := by
     by_cases hv : Int.gcd (e n - a) (a - b) = 1
-    · obtain ⟨pq', ha, hb, hv'⟩ := continuation_step (S n) a b (e n) pq.1 pq.2 hv hc
+    · obtain ⟨pq', ha, hb, hv'⟩ := continuation_step (S n) a b (e n) pq.1 pq.2 (Or.inr hv) hc
       refine ⟨pq', ha, hb, ?_⟩
       rw [hsucc, ite_eq_left hv]
       intro x hx

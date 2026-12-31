@@ -15,8 +15,9 @@ public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
 
 For a family `V : ι → Set ℤ` and `f : ℤ → ℤ`, the restriction to `⋃ i, V i` is locally
 integer polynomial exactly when each restriction to `V i` is. The hypothesis requires that,
-for every `i, j` (including `i = j`) and distinct `a ∈ V i`, `b ∈ V j`, the intersection
-`V i ∩ V j` contains infinitely many points `a + (b - a) * n`, with `n : ℤ`.
+for every `i, j`, `a ∈ V i` and `b ∈ V j` with `b ∉ V i`, the intersection `V i ∩ V j`
+contains infinitely many points `a + (b - a) * n`, with `n : ℤ`. The source asks this for all
+distinct `a ∈ V i`, `b ∈ V j`, including `i = j`; that form is a special case.
 The proof constructs compatible integer interpolants using products of vanishing factors.
 
 ## References
@@ -29,7 +30,7 @@ open Polynomial
 
 namespace MetaMathlibExt
 
-private theorem prod_sup_le {R α : Type*} [CommRing R] (s : Finset α)
+private theorem prod_sup_le {R α : Type*} [CommSemiring R] (s : Finset α)
     (I : α → Ideal R) (J : Ideal R) :
     (∏ i ∈ s, (I i ⊔ J)) ≤ (∏ i ∈ s, I i) ⊔ J := by
   classical
@@ -46,16 +47,28 @@ private theorem prod_sup_le {R α : Type*} [CommRing R] (s : Finset α)
           (sup_le (Ideal.mul_le_right.trans le_sup_right)
             (Ideal.mul_le_right.trans le_sup_right))
 
+-- Greedy choice: each set has at least `s.card` elements, so one avoids the earlier choices.
 private theorem distinct_choices {α : Type*} (s : Finset α) (A : α → Set ℤ)
-    (hA : ∀ a ∈ s, (A a).Infinite) :
+    (hA : ∀ a ∈ s, (s.card : ℕ∞) ≤ (A a).encard) :
     ∃ w : α → ℤ, Set.InjOn w s ∧ ∀ a ∈ s, w a ∈ A a := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨fun _ => 0, by simp, by simp⟩
   | @insert a s ha ih =>
-    obtain ⟨w, hw, hmem⟩ := ih (fun b hb => hA b (Finset.mem_insert_of_mem hb))
-    obtain ⟨z, hz, hzw⟩ := (hA a (Finset.mem_insert_self _ _)).exists_notMem_finite
-      (s.image w).finite_toSet
+    have hcard : ((insert a s).card : ℕ∞) = s.card + 1 := by
+      rw [Finset.card_insert_of_notMem ha]; push_cast; rfl
+    obtain ⟨w, hw, hmem⟩ := ih (fun b hb => le_trans (by rw [hcard]; exact le_self_add)
+      (hA b (Finset.mem_insert_of_mem hb)))
+    obtain ⟨z, hz, hzw⟩ : ∃ z ∈ A a, z ∉ (s.image w : Set ℤ) := by
+      by_contra hcon
+      push Not at hcon
+      have h1 := Set.encard_le_encard (s := A a) (t := (s.image w : Set ℤ)) hcon
+      rw [Set.encard_coe_eq_coe_finsetCard] at h1
+      have h2 := hA a (Finset.mem_insert_self _ _)
+      rw [hcard] at h2
+      have h3 : ((s.image w).card : ℕ∞) ≤ s.card := by exact_mod_cast Finset.card_image_le
+      have := h2.trans (h1.trans h3)
+      exact absurd this (not_le.mpr (ENat.lt_add_one_iff (ENat.natCast_ne_top _) |>.mpr le_rfl))
     refine ⟨Function.update w a z, ?_, ?_⟩
     · intro b hb c hc heq
       by_cases hba : b = a
@@ -80,7 +93,7 @@ private theorem distinct_choices {α : Type*} (s : Finset α) (A : α → Set �
       · simpa only [Function.update_of_ne hba] using
           hmem b ((Finset.mem_insert.mp hb).resolve_left hba)
 
-private theorem pair_prod_sup_le {R α β : Type*} [CommRing R]
+private theorem pair_prod_sup_le {R α β : Type*} [CommSemiring R]
     (s : Finset α) (t : Finset β) (I : α → Ideal R) (J : β → Ideal R) :
     (∏ a ∈ s, ∏ b ∈ t, (I a ⊔ J b)) ≤
       (∏ a ∈ s, I a) ⊔ (∏ b ∈ t, J b) := by
@@ -105,16 +118,20 @@ private theorem vanishing_prod_dvd (s : Finset ℤ) (p : ℤ[X])
 /-- **Locally integer polynomial functions on a union of sets.** For $S \subseteq \mathbb{Z}$, write
 $\mathrm{LIP}(S)$ for the ring of locally integer polynomial functions $S \to \mathbb{Z}$. Let
 $(V_i)_{i \in I}$ be a family of subsets of $\mathbb{Z}$ with union $U = \bigcup_{i \in I} V_i$.
-Suppose that for all $i, j \in I$, not necessarily distinct, and all $a_1 \in V_i$ and
-$a_2 \in V_j$ with $a_1 \ne a_2$, the set $V_i \cap V_j$ contains infinitely many elements of
+Suppose that for all $i, j \in I$ and all $a_1 \in V_i$ and $a_2 \in V_j$ with
+$a_2 \notin V_i$, the set $V_i \cap V_j$ contains infinitely many elements of
 $\{a_1 + (a_2 - a_1) n : n \in \mathbb{Z}\}$. Then for every $f : \mathbb{Z} \to \mathbb{Z}$, the
 restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and only if, for every $i \in I$, the
 restriction of $f$ to $V_i$ lies in $\mathrm{LIP}(V_i)$.
 
+The source assumes this for all $i, j \in I$, not necessarily distinct, and all $a_1 \in V_i$
+and $a_2 \in V_j$ with $a_1 \ne a_2$; that is a special case, since $a_2 \notin V_i$ implies
+$a_1 \ne a_2$.
+
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
 Article A41, Theorem 9 (`integers-2025-A41-thm-9`). -/
 public theorem lip_iUnion_iff {ι : Type*} (V : ι → Set ℤ) (f : ℤ → ℤ)
-    (hV : ∀ i j, ∀ a₁ ∈ V i, ∀ a₂ ∈ V j, a₁ ≠ a₂ →
+    (hV : ∀ i j, ∀ a₁ ∈ V i, ∀ a₂ ∈ V j, a₂ ∉ V i →
       (V i ∩ V j ∩ {x | ∃ n : ℤ, x = a₁ + (a₂ - a₁) * n}).Infinite) :
     (⋃ i, V i).domRestrict f ∈ lipSubring (⋃ i, V i) ↔
       ∀ i, (V i).domRestrict f ∈ lipSubring (V i)
@@ -155,11 +172,13 @@ public theorem lip_iUnion_iff {ι : Type*} (V : ι → Set ℤ) (f : ℤ → ℤ
           intro z hz
           obtain ⟨ha, hb⟩ := Finset.mem_product.mp hz
           obtain ⟨j, hj, haj⟩ := Set.mem_iUnion₂.mp (hA ha)
-          have hab : z.1 ≠ z.2 := fun h => (Finset.mem_filter.mp hb).2 (h ▸ hA ha)
-          apply (hV j i z.1 haj z.2 (hB hb) hab).mono
+          have hbj : z.2 ∉ V j := fun h =>
+            (Finset.mem_filter.mp hb).2 (Set.mem_iUnion₂.mpr ⟨j, hj, h⟩)
+          apply (hV j i z.1 haj z.2 (hB hb) hbj).mono
           intro x hx
           exact ⟨⟨Set.mem_iUnion₂.mpr ⟨j, hj, hx.1.1⟩, hx.1.2⟩, hx.2⟩
-        obtain ⟨w, hw, hwC⟩ := distinct_choices (A ×ˢ B) common hC
+        obtain ⟨w, hw, hwC⟩ := distinct_choices (A ×ˢ B) common
+          (fun z hz => by rw [(hC z hz).encard_eq]; exact le_top)
         let W := (A ×ˢ B).image w
         have hWU : (W : Set ℤ) ⊆ U := by
           rintro x hx
