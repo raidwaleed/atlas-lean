@@ -25,5 +25,8 @@
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](tightness-in-d-via-the-modulus-w-prime.md)
 - [Càdlàg functions are bounded on compact sets](cadlag-compact-image-is-bounded.md)
 - [Càdlàg functions tend to their strict left limits](cadlag-strict-left-limit.md)
+- [Joint evaluation of a càdlàg path and its left limit](joint-evaluation-of-a-cadlag-path-and-its-left-limit.md)
+- [Countability of the jumps of a càdlàg path](countability-of-the-jumps-of-a-cadlag-path.md)
+- [Continuity of a càdlàg process at an independent time with diffuse law](continuity-at-an-independent-time-with-diffuse-law.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](c-tightness-criterion.md)
 - [Markov chains on a finite set with converging generators converge in Skorokhod space](chains-with-converging-generators-converge-in-skorokhod-space.md)
