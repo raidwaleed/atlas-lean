@@ -16,3 +16,5 @@ Deconfined global types, message queues up to swapping, readability of a queue b
 - [Queue Equiv](queue-equiv.md)
 - [Reads](reads.md)
 - [Balancing Step](balancing-step.md)
+- [A balanced encoding of a queue-machine configuration has a nonempty queue](balanced-encoding-has-nonempty-queue.md)
+- [Queue-machine steps preserve weak balancing of the encoding](queue-steps-preserve-encoded-weak-balance.md)
