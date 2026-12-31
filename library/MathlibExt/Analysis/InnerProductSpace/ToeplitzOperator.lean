@@ -103,29 +103,16 @@ private theorem toeplitzSliceFun_eq_zero_of_not_le {k : ℤ} {x : ℕ → 𝕜} 
 /-- For `k ≥ 0`, the slice at `j + k` picks out coordinate `j`. -/
 private theorem toeplitzSliceFun_add_of_nonneg {k : ℤ} (hk : 0 ≤ k) (x : ℕ → 𝕜) (j : ℕ) :
     toeplitzSliceFun k x (j + k.toNat) = x j := by
-  have hm : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
-  have hpos : k ≤ ((j + k.toNat : ℕ) : ℤ) := by
-    have h2 : ((j + k.toNat : ℕ) : ℤ) = (j : ℤ) + k := by
-      rw [Nat.cast_add, hm]
-    rw [h2]
-    exact le_add_of_nonneg_left (Nat.cast_nonneg j)
-  rw [toeplitzSliceFun_apply, ite_eq_left hpos]
+  rw [toeplitzSliceFun_apply, ite_eq_left (by omega)]
   congr 1
-  have h1 : ((j + k.toNat : ℕ) : ℤ) - k = (j : ℤ) := by
-    rw [Nat.cast_add, hm]; ring
-  rw [h1]
-  exact Int.toNat_natCast j
+  omega
 
 /-- For `k ≤ 0`, the slice is a plain index shift by `(-k)`. -/
 private theorem toeplitzSliceFun_of_nonpos {k : ℤ} (hk : k ≤ 0) (x : ℕ → 𝕜) (i : ℕ) :
     toeplitzSliceFun k x i = x (i + (-k).toNat) := by
-  have hm : ((-k).toNat : ℤ) = -k := Int.toNat_of_nonneg (neg_nonneg.mpr hk)
-  rw [toeplitzSliceFun_apply, ite_eq_left (le_trans hk (Nat.cast_nonneg i))]
+  rw [toeplitzSliceFun_apply, ite_eq_left (by omega)]
   congr 1
-  have h1 : (i : ℤ) - k = ((i + (-k).toNat : ℕ) : ℤ) := by
-    rw [Nat.cast_add, hm]; ring
-  rw [h1]
-  exact Int.toNat_natCast _
+  omega
 
 private theorem toeplitzSliceFun_eq_zero_of_not_mem_range {k : ℤ} {x : ℕ → 𝕜} {i : ℕ}
     (hi : i ∉ Set.range fun j => j + k.toNat) : toeplitzSliceFun k x i = 0 := by
@@ -160,13 +147,8 @@ private theorem toeplitz_tsum_normSq_slice_le {k : ℤ} (x : ℓ²(ℕ, 𝕜)) :
   by_cases hk : 0 ≤ k
   · rw [(toeplitz_hasSum_normSq_sliceFun_of_nonneg hk x).tsum_eq, norm_sq_lp_eq_tsum]
   · simp_rw [toeplitzSliceFun_of_nonpos (le_of_not_ge hk)]
-    have hsum := summable_norm_sq_of_memℓp (lp.memℓp x)
-    have h := hsum.sum_add_tsum_nat_add ((-k).toNat)
-    calc ∑' i, ‖(x : ℕ → 𝕜) (i + (-k).toNat)‖ ^ 2
-        ≤ (∑ i ∈ Finset.range ((-k).toNat), ‖(x : ℕ → 𝕜) i‖ ^ 2) +
-            ∑' i, ‖(x : ℕ → 𝕜) (i + (-k).toNat)‖ ^ 2 :=
-          le_add_of_nonneg_left (Finset.sum_nonneg fun i _ => by positivity)
-      _ = ∑' i, ‖(x : ℕ → 𝕜) i‖ ^ 2 := h
+    rw [← (summable_norm_sq_of_memℓp (lp.memℓp x)).sum_add_tsum_nat_add (-k).toNat]
+    exact le_add_of_nonneg_left (Finset.sum_nonneg fun i _ => by positivity)
 
 /-- The slice of an `ℓ²` sequence is in `ℓ²`. -/
 theorem toeplitz_memℓp_sliceFun {k : ℤ} {x : ℓ²(ℕ, 𝕜)} :
@@ -195,10 +177,9 @@ theorem toeplitzSliceLinMap_apply (k : ℤ) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
 /-- A slice does not increase norms. -/
 theorem norm_toeplitzSliceLinMap_apply_le (k : ℤ) (x : ℓ²(ℕ, 𝕜)) :
     ‖toeplitzSliceLinMap k x‖ ≤ ‖x‖ := by
-  have hpow : ‖toeplitzSliceLinMap k x‖ ^ 2 ≤ ‖x‖ ^ 2 := by
-    rw [norm_sq_lp_eq_tsum, norm_sq_lp_eq_tsum]
-    exact toeplitz_tsum_normSq_slice_le x
-  exact le_of_sq_le_sq hpow (norm_nonneg _)
+  refine le_of_sq_le_sq ?_ (norm_nonneg _)
+  rw [norm_sq_lp_eq_tsum, norm_sq_lp_eq_tsum]
+  exact toeplitz_tsum_normSq_slice_le x
 
 /-- The `k`-th diagonal slice as a bounded operator. -/
 noncomputable def toeplitzSlice (k : ℤ) : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜) :=
@@ -217,45 +198,29 @@ theorem toeplitzSlice_eq_shiftCLM_pow_or_backwardCLM_pow (k : ℤ) :
     toeplitzSlice (𝕜 := 𝕜) k = if 0 ≤ k then
       LpShiftOperator.shiftCLM ^ k.toNat
     else LpShiftOperator.backwardCLM ^ (-k).toNat := by
-  apply ContinuousLinearMap.ext
-  intro x
-  apply lp.ext
-  funext i
+  ext x i
   rw [toeplitzSlice_apply]
-  by_cases hk : 0 ≤ k
-  · rw [ite_eq_left hk, ShiftFredholmIndex.shiftCLM_pow_apply, toeplitzSliceFun_apply]
-    have hcast : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
-    by_cases hi : i < k.toNat
-    · rw [ite_eq_left hi, ite_eq_right]
-      rw [← hcast]
-      exact_mod_cast (not_le.mpr hi)
-    · rw [ite_eq_right hi, ite_eq_left]
-      · have heq : (((i : ℤ) - k).toNat) = i - k.toNat := by
-          rw [← hcast]
-          exact Int.toNat_sub i k.toNat
-        rw [heq]
-      · rw [← hcast]
-        exact_mod_cast (Nat.le_of_not_gt hi)
-  · rw [ite_eq_right hk, ShiftFredholmIndex.backwardCLM_pow_apply]
-    exact toeplitzSliceFun_of_nonpos (le_of_lt (not_le.mp hk)) _ _
+  split_ifs with hk
+  · rw [ShiftFredholmIndex.shiftCLM_pow_apply, toeplitzSliceFun_apply]
+    rcases lt_or_ge i k.toNat with h | h
+    · rw [ite_eq_left h, ite_eq_right (by omega)]
+    · rw [ite_eq_right h.not_gt, ite_eq_left (by omega),
+        show ((i : ℤ) - k).toNat = i - k.toNat by omega]
+  · rw [ShiftFredholmIndex.backwardCLM_pow_apply]
+    exact toeplitzSliceFun_of_nonpos (not_le.1 hk).le _ _
 
 /-- The operator norm of a slice is at most `1`. -/
 theorem norm_toeplitzSlice_le (k : ℤ) : ‖toeplitzSlice (𝕜 := 𝕜) k‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one (fun x => by
-    rw [one_mul]
-    exact norm_toeplitzSliceLinMap_apply_le k x)
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 private theorem toeplitzSlice_inner_symm_of_nonneg {k : ℤ} (hk : 0 ≤ k) (x y : ℓ²(ℕ, 𝕜)) :
     ⟪toeplitzSlice k x, y⟫_𝕜 = ⟪x, toeplitzSlice (-k) y⟫_𝕜 := by
-  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   have hinj : Function.Injective (fun j => j + k.toNat) := fun _ _ => Nat.add_right_cancel
-  rw [← hinj.tsum_eq (f := fun i => ⟪toeplitzSlice k x i, y i⟫_𝕜) ?_]
-  · apply tsum_congr
-    intro j
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum, ← hinj.tsum_eq fun i hi => ?_]
+  · refine tsum_congr fun j => ?_
     rw [toeplitzSlice_apply, toeplitzSliceFun_add_of_nonneg hk,
       toeplitzSlice_apply, toeplitzSliceFun_of_nonpos (neg_nonpos.mpr hk), neg_neg]
-  · intro i hi
-    by_contra h
+  · by_contra h
     apply hi
     simp only [toeplitzSlice_apply, toeplitzSliceFun_eq_zero_of_not_mem_range h, inner_zero_left]
 
@@ -270,11 +235,9 @@ theorem toeplitzSlice_inner_symm (k : ℤ) (x y : ℓ²(ℕ, 𝕜)) :
 
 /-- A slice is adjoint to the slice at the negated index. -/
 theorem adjoint_toeplitzSlice (k : ℤ) :
-    (toeplitzSlice (𝕜 := 𝕜) k)† = toeplitzSlice (𝕜 := 𝕜) (-k) := by
-  exact ((ContinuousLinearMap.eq_adjoint_iff (toeplitzSlice (𝕜 := 𝕜) (-k))
-    (toeplitzSlice (𝕜 := 𝕜) k)).mpr (fun x y => by
-      rw [toeplitzSlice_inner_symm (-k)]
-      simp only [neg_neg])).symm
+    (toeplitzSlice (𝕜 := 𝕜) k)† = toeplitzSlice (𝕜 := 𝕜) (-k) :=
+  ((ContinuousLinearMap.eq_adjoint_iff _ _).2 fun x y => by
+    rw [toeplitzSlice_inner_symm (-k), neg_neg]).symm
 
 private theorem norm_smul_toeplitzSlice_le (c : 𝕜) (k : ℤ) :
     ‖c • toeplitzSlice (𝕜 := 𝕜) k‖ ≤ ‖c‖ := by
@@ -298,94 +261,29 @@ theorem toeplitz_hasSum_slices {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k
     HasSum (fun k => (a k) • toeplitzSlice (𝕜 := 𝕜) k) (toeplitzOperator a ha) :=
   (toeplitz_summable_slices ha).hasSum
 
+-- In a fixed row, distinct columns lie on distinct diagonals.
+private theorem toeplitzDiagonal_injective (i : ℕ) :
+    Function.Injective fun j : ℕ => (i : ℤ) - j :=
+  fun _ _ h => by simpa using h
+
 /-- Pointwise action of the Toeplitz operator:
 `(Tₐ x) i = ∑' j, a (i - j) * x j`. -/
 theorem toeplitzOperator_apply {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖)
     (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
     toeplitzOperator a ha x i = ∑' j : ℕ, a ((i : ℤ) - (j : ℤ)) * x j := by
-  have hsumm : Summable fun k => ((a k) • toeplitzSlice (𝕜 := 𝕜) k) x := by
-    apply Summable.of_norm_bounded (ha.mul_right ‖x‖)
-    intro k
-    calc ‖((a k) • toeplitzSlice (𝕜 := 𝕜) k) x‖
-        ≤ ‖(a k) • toeplitzSlice (𝕜 := 𝕜) k‖ * ‖x‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ ‖a k‖ * ‖x‖ :=
-          mul_le_mul_of_nonneg_right (norm_smul_toeplitzSlice_le (a k) k) (norm_nonneg _)
-  have htsum_x : ∑' k, ((a k) • toeplitzSlice (𝕜 := 𝕜) k) x =
-      toeplitzOperator a ha x := by
-    have hHasX : HasSum (fun k => ((a k) • toeplitzSlice (𝕜 := 𝕜) k) x)
-        (toeplitzOperator a ha x) :=
-      (toeplitz_hasSum_slices ha).map (ContinuousLinearMap.apply 𝕜 (ℓ²(ℕ, 𝕜)) x)
-        (ContinuousLinearMap.apply 𝕜 (ℓ²(ℕ, 𝕜)) x).continuous
-    exact hHasX.tsum_eq
-  have hcoord : (toeplitzOperator a ha x) i =
-      ∑' k, a k * toeplitzSliceFun k (x : ℕ → 𝕜) i := by
-    have h2 : (toeplitzOperator a ha x) i =
-        ∑' k, (((a k) • toeplitzSlice (𝕜 := 𝕜) k) x) i := by
-      rw [← htsum_x]
-      show (lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) 2 i)
-          (∑' k, ((a k) • toeplitzSlice (𝕜 := 𝕜) k) x) =
-        ∑' k, (((a k) • toeplitzSlice (𝕜 := 𝕜) k) x) i
-      rw [ContinuousLinearMap.map_tsum (lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) 2 i) hsumm]
-      apply tsum_congr
-      intro k
-      rfl
-    rw [h2]
-    apply tsum_congr
-    intro k
-    simp [toeplitzSlice_apply, lp.coeFn_smul]
-  rw [hcoord]
-  -- Reindex `k ↦ i - k` (i.e. `j = i - k`): the terms with `k > i` vanish.
-  have hF : Summable fun k => a k * toeplitzSliceFun k (x : ℕ → 𝕜) i := by
-    apply Summable.of_norm_bounded (ha.mul_right ‖x‖)
-    intro k
-    rw [norm_mul]
-    by_cases hik : k ≤ (i : ℤ)
-    · rw [toeplitzSliceFun_apply, ite_eq_left hik]
-      exact mul_le_mul_of_nonneg_left
-        (lp.norm_apply_le_norm (by norm_num) x (((i : ℤ) - k).toNat)) (norm_nonneg _)
-    · rw [toeplitzSliceFun_apply, ite_eq_right hik, norm_zero, mul_zero]
-      exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
-  have hHasF : HasSum (fun k => a k * toeplitzSliceFun k (x : ℕ → 𝕜) i)
-      (toeplitzOperator a ha x i) := by
-    rw [hcoord]
-    exact hF.hasSum
-  have hReindex : HasSum (fun j : ℕ => a ((i : ℤ) - (j : ℤ)) * x j)
-      (toeplitzOperator a ha x i) := by
-    have h2 : (fun j : ℕ => a ((i : ℤ) - (j : ℤ)) * x j) =
-        (fun k => a k * toeplitzSliceFun k (x : ℕ → 𝕜) i) ∘
-          (fun j : ℕ => (i : ℤ) - (j : ℤ)) := by
-      funext j
-      simp only [Function.comp_apply]
-      rw [toeplitzSliceFun_apply,
-        ite_eq_left (by omega : (i : ℤ) - (j : ℤ) ≤ (i : ℤ))]
-      have h3 : (i : ℤ) - ((i : ℤ) - (j : ℤ)) = (j : ℤ) := by ring
-      rw [h3, Int.toNat_natCast]
-    rw [h2]
-    exact (Function.Injective.hasSum_iff (g := fun j : ℕ => (i : ℤ) - (j : ℤ))
-      (fun j₁ j₂ h => by
-        have hcast : (j₁ : ℤ) = (j₂ : ℤ) := by linarith
-        exact_mod_cast hcast)
-      (fun k hk => by
-        by_cases hle : k ≤ (i : ℤ)
-        · exfalso
-          apply hk
-          refine ⟨((i : ℤ) - k).toNat, ?_⟩
-          show (i : ℤ) - ((((i : ℤ) - k).toNat : ℕ) : ℤ) = k
-          rw [Int.toNat_of_nonneg (sub_nonneg.mpr hle)]
-          ring
-        · rw [toeplitzSliceFun_eq_zero_of_not_le hle, mul_zero])).mpr hHasF
-  exact hHasF.tsum_eq.trans hReindex.tsum_eq.symm
+  have hx := (toeplitz_hasSum_slices ha).mapL (ContinuousLinearMap.apply 𝕜 (ℓ²(ℕ, 𝕜)) x)
+  have h : HasSum (fun k => a k * toeplitzSliceFun k (x : ℕ → 𝕜) i) (toeplitzOperator a ha x i) :=
+    hx.mapL (lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) 2 i)
+  -- Reindex by `j = i - k`: the terms with `k > i` vanish.
+  rw [← (((toeplitzDiagonal_injective i).hasSum_iff fun k hk => ?_).2 h).tsum_eq]
+  · refine tsum_congr fun j => ?_
+    simp [toeplitzSliceFun_apply]
+  · have hki : ¬ k ≤ (i : ℤ) := fun hle => hk ⟨((i : ℤ) - k).toNat, by dsimp only; omega⟩
+    rw [toeplitzSliceFun_eq_zero_of_not_le hki, mul_zero]
 
 /-- The zero symbol gives the zero operator. -/
 theorem toeplitzOperator_zero : toeplitzOperator (0 : ℤ → 𝕜) (by simp) = 0 := by
-  show (∑' k, (0 : ℤ → 𝕜) k • toeplitzSlice (𝕜 := 𝕜) k) = 0
-  have hfun : (fun k => (0 : ℤ → 𝕜) k • toeplitzSlice (𝕜 := 𝕜) k) =
-      fun _ => (0 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜)) := by
-    funext k
-    rw [Pi.zero_apply]
-    exact zero_smul 𝕜 (toeplitzSlice (𝕜 := 𝕜) k)
-  rw [hfun, tsum_zero]
+  exact (tsum_congr fun k => zero_smul 𝕜 (toeplitzSlice (𝕜 := 𝕜) k)).trans tsum_zero
 
 /-- Operator-norm bound: `‖Tₐ‖ ≤ ∑' k, ‖a k‖`. -/
 theorem norm_toeplitzOperator_le {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖) :
@@ -408,28 +306,11 @@ theorem adjoint_toeplitzOperator {a : ℤ → 𝕜} (ha : Summable fun k => ‖a
     (toeplitzOperator (𝕜 := 𝕜) a ha)† =
       toeplitzOperator (toeplitzAdjointSymbol a)
         (summable_norm_toeplitzAdjointSymbol ha) := by
-  have hAdj : HasSum (fun k => ((a k) • toeplitzSlice (𝕜 := 𝕜) k)†)
-      ((toeplitzOperator a ha)†) := by
-    have hcont := (ContinuousLinearMap.adjoint (𝕜 := 𝕜) (E := ℓ²(ℕ, 𝕜))
-      (F := ℓ²(ℕ, 𝕜))).continuous.tendsto (toeplitzOperator a ha)
-    refine (hcont.comp (toeplitz_hasSum_slices ha)).congr'
-      (Filter.Eventually.of_forall fun s => ?_)
-    exact map_sum (ContinuousLinearMap.adjoint (𝕜 := 𝕜) (E := ℓ²(ℕ, 𝕜))
-      (F := ℓ²(ℕ, 𝕜))) _ _
-  calc (toeplitzOperator (𝕜 := 𝕜) a ha)†
-      = ∑' k, ((a k) • toeplitzSlice (𝕜 := 𝕜) k)† := hAdj.tsum_eq.symm
-    _ = ∑' k, star (a k) • toeplitzSlice (𝕜 := 𝕜) (-k) := by
-        apply tsum_congr
-        intro k
-        rw [map_smulₛₗ, adjoint_toeplitzSlice]
-        simp only [starRingEnd_apply]
-    _ = ∑' k, star (a (-k)) • toeplitzSlice (𝕜 := 𝕜) k := by
-        rw [← (Equiv.neg ℤ).tsum_eq (fun k => star (a k) • toeplitzSlice (𝕜 := 𝕜) (-k))]
-        apply tsum_congr
-        intro k
-        simp only [Equiv.neg_apply, neg_neg]
-    _ = toeplitzOperator (toeplitzAdjointSymbol a)
-          (summable_norm_toeplitzAdjointSymbol ha) := rfl
+  let adj := ContinuousLinearMap.adjoint (𝕜 := 𝕜) (E := ℓ²(ℕ, 𝕜)) (F := ℓ²(ℕ, 𝕜))
+  have hAdj := (toeplitz_hasSum_slices ha).map adj adj.continuous
+  rw [← hAdj.tsum_eq, ← (Equiv.neg ℤ).tsum_eq]
+  refine tsum_congr fun k => ?_
+  simp [adj, toeplitzAdjointSymbol, adjoint_toeplitzSlice, map_smulₛₗ]
 
 /-- The Toeplitz operator applied to a standard basis vector. -/
 theorem toeplitzOperator_apply_single {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖)
@@ -443,52 +324,16 @@ theorem toeplitzOperator_apply_single {a : ℤ → 𝕜} (ha : Summable fun k =>
 `star (a (-k)) = a k` for all `k`. -/
 theorem isSelfAdjoint_toeplitzOperator_iff {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖) :
     IsSelfAdjoint (toeplitzOperator a ha) ↔ ∀ k : ℤ, star (a (-k)) = a k := by
+  rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint, adjoint_toeplitzOperator]
   constructor
+  · intro h k
+    have h1 := congrArg (fun T : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜) =>
+      T (lp.single 2 (-k).toNat (1 : 𝕜)) k.toNat) h
+    simp only [toeplitzOperator_apply_single] at h1
+    rwa [show (k.toNat : ℤ) - (-k).toNat = k by omega] at h1
   · intro h
-    have hAdj : (toeplitzOperator a ha)† =
-        toeplitzOperator (toeplitzAdjointSymbol a)
-          (summable_norm_toeplitzAdjointSymbol ha) := adjoint_toeplitzOperator ha
-    have hstar : (toeplitzOperator a ha)† = toeplitzOperator a ha := h
-    have hEq : toeplitzOperator (toeplitzAdjointSymbol a)
-        (summable_norm_toeplitzAdjointSymbol ha) = toeplitzOperator a ha := by
-      rw [← hAdj, hstar]
-    have hcoord : ∀ i : ℕ, star (a (-(i : ℤ))) = a (i : ℤ) := by
-      intro i
-      have h2 : toeplitzOperator (toeplitzAdjointSymbol a)
-          (summable_norm_toeplitzAdjointSymbol ha) (lp.single 2 0 (1 : 𝕜)) i =
-          toeplitzOperator a ha (lp.single 2 0 (1 : 𝕜)) i := by rw [hEq]
-      rw [toeplitzOperator_apply_single, toeplitzOperator_apply_single] at h2
-      simp only [toeplitzAdjointSymbol, Nat.cast_zero, sub_zero] at h2
-      exact h2
-    intro k
-    by_cases hk : 0 ≤ k
-    · have hcast : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
-      have h1 := hcoord k.toNat
-      rw [show (-((k.toNat : ℤ))) = -k by rw [hcast]] at h1
-      rw [hcast] at h1
-      exact h1
-    · have hk' : k < 0 := not_le.mp hk
-      -- Apply the `ℕ` identity at `(-k).toNat` and conjugate.
-      have hcast : ((-k).toNat : ℤ) = -k := Int.toNat_of_nonneg (neg_nonneg.mpr (le_of_lt hk'))
-      have h1 := hcoord (-k).toNat
-      rw [show (-(((-k).toNat : ℤ))) = k by rw [hcast]; ring] at h1
-      rw [hcast] at h1
-      -- `h1 : star (a k) = a (-k)`; conjugate to get the goal.
-      have h2 := congrArg star h1
-      rw [star_star] at h2
-      exact h2.symm
-  · intro hsym
-    show (toeplitzOperator a ha)† = toeplitzOperator a ha
-    rw [adjoint_toeplitzOperator]
-    apply ContinuousLinearMap.ext
-    intro x
-    apply lp.ext
-    funext i
-    rw [toeplitzOperator_apply, toeplitzOperator_apply]
-    apply tsum_congr
-    intro j
-    show star (a (-((i : ℤ) - (j : ℤ)))) * x j = a ((i : ℤ) - (j : ℤ)) * x j
-    rw [hsym]
+    congr 1
+    exact funext h
 
 /-- A Toeplitz operator with a `star`-fixed adjoint symbol is self-adjoint. -/
 theorem isSelfAdjoint_toeplitzOperator_of_forall_star {a : ℤ → 𝕜}
@@ -501,24 +346,9 @@ vanishes along the cofinite filter. -/
 private theorem tendsto_toeplitzSymbol_sub_nat {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖)
     (i : ℕ) :
     Tendsto (fun n : ℕ => a ((i : ℤ) - (n : ℤ))) atTop (𝓝 0) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hfin : {k : ℤ | ε ≤ ‖a k‖}.Finite := by
-    have hev : ∀ᶠ k in Filter.cofinite, ‖a k‖ < ε :=
-      ha.tendsto_cofinite_zero (Iio_mem_nhds hε)
-    rw [Filter.eventually_cofinite] at hev
-    simpa [not_lt] using hev
-  obtain ⟨B, hB⟩ := hfin.bddBelow
-  refine ⟨((i : ℤ) - B).toNat + 1, fun n hn => ?_⟩
-  rw [dist_eq_norm, sub_zero]
-  by_contra hcon
-  have hmem : (i : ℤ) - (n : ℤ) ∈ {k : ℤ | ε ≤ ‖a k‖} := not_lt.mp hcon
-  have hle : B ≤ (i : ℤ) - (n : ℤ) := hB hmem
-  have hn2 : (((i : ℤ) - B).toNat + 1 : ℕ) ≤ n := hn
-  have hn3 : ((((i : ℤ) - B).toNat + 1 : ℕ) : ℤ) ≤ (n : ℤ) := by exact_mod_cast hn2
-  push_cast at hn3
-  have hkey : (i : ℤ) - (n : ℤ) < B := by omega
-  exact (lt_irrefl B (hle.trans_lt hkey))
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  exact ha.tendsto_cofinite_zero.comp
+    ((toeplitzDiagonal_injective i).tendsto_cofinite.mono_left atTop_le_cofinite)
 
 /-- A Toeplitz operator with a nonzero symbol is not compact: the images
 of the standard basis vectors converge coordinatewise to `0` but keep a
@@ -530,99 +360,33 @@ theorem not_isCompactOperator_toeplitzOperator_of_ne {a : ℤ → 𝕜}
   obtain ⟨K, hK, hsub⟩ :=
     hcomp.image_subset_compact_of_bounded
       (Metric.isBounded_closedBall (x := (0 : ℓ²(ℕ, 𝕜))) (r := 1))
-  have hmem : ∀ n : ℕ, toeplitzOperator a ha (lp.single 2 n (1 : 𝕜)) ∈ K := by
-    intro n
-    apply hsub
-    refine ⟨lp.single 2 n (1 : 𝕜), ?_, rfl⟩
-    simp only [Metric.mem_closedBall, dist_eq_norm, sub_zero]
-    rw [lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2)]
-    simp
-  obtain ⟨y, -, φ, hφ, hlim⟩ := hK.tendsto_subseq (fun n => hmem n)
+  obtain ⟨y, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun n : ℕ =>
+    hsub ⟨lp.single 2 n (1 : 𝕜), by
+      simp [lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2)], rfl⟩
   have hy0 : y = 0 := by
-    apply lp.ext
-    funext i
-    have hcoord : Tendsto (fun n => toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) i)
-        atTop (𝓝 (y i)) := by
-      rw [tendsto_iff_norm_sub_tendsto_zero]
-      have h2 : Tendsto (fun n => toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) - y)
-          atTop (𝓝 0) := by
-        have h := hlim.sub (tendsto_const_nhds (x := y))
-        simpa using h
-      have h3 : Tendsto (fun n => ‖toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) - y‖)
-          atTop (𝓝 0) := by
-        have h := (continuous_norm.tendsto (0 : ℓ²(ℕ, 𝕜))).comp h2
-        simpa only [Function.comp_def, norm_zero] using h
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h3
-        (Filter.Eventually.of_forall fun _ => norm_nonneg _)
-        (Filter.Eventually.of_forall fun n => by
-          have h := lp.norm_apply_le_norm (p := (2 : ℝ≥0∞)) (by simp)
-            (toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) - y) i
-          simpa using h)
-    have hzero : Tendsto (fun n => toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) i)
-        atTop (𝓝 0) := by
-      have h := (tendsto_toeplitzSymbol_sub_nat ha i).comp hφ.tendsto_atTop
-      refine h.congr' (Filter.Eventually.of_forall fun n => ?_)
-      show a ((i : ℤ) - ((φ n : ℕ) : ℤ)) =
-        toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) i
-      rw [toeplitzOperator_apply_single]
-    have h : y i = 0 := tendsto_nhds_unique hcoord hzero
-    rw [h]
-    simp
-  have hnorm : ‖a k₀‖ ^ 2 ≤ ‖y‖ ^ 2 := by
-    have hlim2 : Tendsto (fun n => ‖toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜))‖ ^ 2)
-        atTop (𝓝 (‖y‖ ^ 2)) :=
-      ((continuous_norm.pow 2).tendsto y).comp hlim
-    apply le_of_tendsto_of_tendsto tendsto_const_nhds hlim2
-    filter_upwards [Filter.eventually_ge_atTop ((-k₀).toNat)] with n hn
-    -- The coordinate `i = k₀ + n` of `T e_{φ n}` is `a k₀`.
-    have hle : ‖a k₀‖ ^ 2 ≤
-        ∑' i, ‖toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)) i‖ ^ 2 := by
-      have hterm : ‖toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜))
-          ((k₀ + (φ n : ℤ)).toNat)‖ ^ 2 = ‖a k₀‖ ^ 2 := by
-        rw [toeplitzOperator_apply_single]
-        have hidx : ((k₀ + (φ n : ℤ)).toNat : ℤ) - (φ n : ℤ) = k₀ := by
-          have hnn : 0 ≤ k₀ + (φ n : ℤ) := by
-            by_cases hk : 0 ≤ k₀
-            · exact add_nonneg hk (Nat.cast_nonneg _)
-            · have hk' : k₀ < 0 := not_le.mp hk
-              have hmk : ((-k₀).toNat : ℤ) = -k₀ :=
-                Int.toNat_of_nonneg (neg_nonneg.mpr (le_of_lt hk'))
-              have hφn : ((-k₀).toNat : ℤ) ≤ (φ n : ℤ) := by
-                have hleφ : n ≤ φ n := hφ.id_le n
-                have hle2 : (-k₀).toNat ≤ φ n := le_trans hn hleφ
-                exact_mod_cast hle2
-              rw [hmk] at hφn
-              linarith
-          rw [Int.toNat_of_nonneg hnn]
-          ring
-        rw [hidx]
-      rw [← hterm]
-      exact Summable.le_tsum
-        (summable_norm_sq_of_memℓp
-          (lp.memℓp (toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜)))))
-        ((k₀ + (φ n : ℤ)).toNat) (fun j _ => by positivity)
-    rw [← norm_sq_lp_eq_tsum] at hle
-    exact hle
-  have h0 : ‖(0 : ℓ²(ℕ, 𝕜))‖ ^ 2 = 0 := by simp
-  rw [hy0, h0] at hnorm
-  have hsq : ‖a k₀‖ ^ 2 = 0 := le_antisymm hnorm (by positivity)
-  exact hk₀ (norm_eq_zero.mp ((pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).mp hsq))
+    ext i
+    refine tendsto_nhds_unique
+      (((lp.evalCLM 𝕜 (fun _ : ℕ => 𝕜) 2 i).continuous.tendsto y).comp hlim) ?_
+    exact ((tendsto_toeplitzSymbol_sub_nat ha i).comp hφ.tendsto_atTop).congr fun n =>
+      (toeplitzOperator_apply_single ha (φ n) i).symm
+  refine hk₀ (norm_le_zero_iff.1 ?_)
+  rw [← norm_zero (E := ℓ²(ℕ, 𝕜)), ← hy0]
+  refine ge_of_tendsto hlim.norm ?_
+  -- The coordinate `i = k₀ + φ n` of `T e_{φ n}` is `a k₀`.
+  filter_upwards [hφ.tendsto_atTop.eventually_ge_atTop (-k₀).toNat] with n hn
+  have h := lp.norm_apply_le_norm (by norm_num)
+    (toeplitzOperator a ha (lp.single 2 (φ n) (1 : 𝕜))) (k₀ + (φ n : ℤ)).toNat
+  rwa [toeplitzOperator_apply_single,
+    show ((k₀ + (φ n : ℤ)).toNat : ℤ) - (φ n : ℤ) = k₀ by omega] at h
 
 /-- A Toeplitz operator is compact iff its symbol is zero. -/
 theorem isCompactOperator_toeplitzOperator_iff {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖) :
     IsCompactOperator (toeplitzOperator a ha) ↔ a = 0 := by
-  constructor
-  · intro hcomp
-    by_contra hne
-    obtain ⟨k₀, hk₀⟩ : ∃ k, a k ≠ 0 := Function.ne_iff.mp hne
-    exact not_isCompactOperator_toeplitzOperator_of_ne ha hk₀ hcomp
-  · intro h
-    subst h
-    rw [toeplitzOperator_zero]
-    refine ⟨{0}, isCompact_singleton, ?_⟩
-    rw [show (0 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜)) ⁻¹' {0} = Set.univ from by
-      ext x; simp]
-    exact Filter.univ_mem
+  refine ⟨fun h => funext fun k => by_contra fun hk =>
+    not_isCompactOperator_toeplitzOperator_of_ne ha hk h, ?_⟩
+  rintro rfl
+  rw [toeplitzOperator_zero]
+  exact isCompactOperator_zero
 
 /-- The delta symbol at `m` with value `c`. -/
 def toeplitzDelta (m : ℤ) (c : 𝕜) : ℤ → 𝕜 := fun k => if k = m then c else 0
@@ -640,21 +404,16 @@ multiple of its diagonal slice. -/
 theorem toeplitzOperator_delta_eq_smul_slice (m : ℤ) (c : 𝕜) :
     toeplitzOperator (toeplitzDelta m c) (summable_norm_toeplitzDelta m c) =
       c • toeplitzSlice (𝕜 := 𝕜) m := by
-  show (∑' k, toeplitzDelta m c k • toeplitzSlice (𝕜 := 𝕜) k) =
-    c • toeplitzSlice (𝕜 := 𝕜) m
-  rw [tsum_eq_single m]
-  · simp [toeplitzDelta]
-  · intro k hk
+  rw [toeplitzOperator, tsum_eq_single m fun k hk => by
     rw [toeplitzDelta, ite_eq_right hk]
-    exact zero_smul 𝕜 (toeplitzSlice (𝕜 := 𝕜) k)
+    exact zero_smul 𝕜 (toeplitzSlice (𝕜 := 𝕜) k)]
+  simp [toeplitzDelta]
 
 /-- The `ℓ¹` norm of a delta symbol is `‖c‖`. -/
 theorem tsum_norm_toeplitzDelta (m : ℤ) (c : 𝕜) :
     ∑' k, ‖toeplitzDelta m c k‖ = ‖c‖ := by
-  rw [tsum_eq_single m]
-  · simp [toeplitzDelta]
-  · intro k hk
-    simp [toeplitzDelta, hk]
+  rw [tsum_eq_single m fun k hk => by simp [toeplitzDelta, hk]]
+  simp [toeplitzDelta]
 
 /-- The operator norm bounds the norm of each value of the symbol. -/
 private theorem norm_toeplitzSymbol_le {a : ℤ → 𝕜} (ha : Summable fun k => ‖a k‖) (m : ℤ) :
