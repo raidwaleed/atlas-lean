@@ -134,12 +134,8 @@ private lemma expectation_coord_mul {ι : Type*} [Fintype ι] [DecidableEq ι] {
     intro ω
     rw [Fintype.prod_eq_mul s t hst fun k hk => by simp [hk.1, hk.2]]
     simp [hst.symm]
-  have hR : (∏ k, expectation (p k) fun a => if k = s then f a else if k = t then g a else 1) =
-      expectation (p s) f * expectation (p t) g := by
-    rw [Fintype.prod_eq_mul s t hst fun k hk => by simp [hk.1, hk.2, expectation_const (hp k)]]
-    simp [hst.symm]
-  simp only [hL] at h
-  rw [h, hR]
+  rw [Fintype.prod_eq_mul s t hst fun k hk => by simp [hk.1, hk.2, expectation_const (hp k)]] at h
+  simpa [hL, hst.symm] using h
 
 /-! ### Mean and variance -/
 
@@ -152,9 +148,7 @@ private lemma expectation_term {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {
   refine sum_congr rfl fun y _ => ?_
   by_cases hq : q i y = 0
   · simp [hq, hw0 i y hq]
-  · rcases eq_or_ne (n i : ℝ) 0 with hn | hn
-    · simp [hn]
-    · field_simp
+  · field_simp
 
 -- The mean of the square of one term of group `i` under its law.
 private lemma expectation_term_sq {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h : Y → ℝ} (i : Fin K) :
@@ -164,9 +158,17 @@ private lemma expectation_term_sq {n : Fin K → ℕ} {q w : Fin K → Y → ℝ
   refine sum_congr rfl fun y _ => ?_
   by_cases hq : q i y = 0
   · simp [hq]
-  · rcases eq_or_ne (n i : ℝ) 0 with hn | hn
-    · simp [hn]
-    · field_simp
+  · field_simp
+
+-- Shares that sum to one at every unit of nonzero value split the total value.
+private lemma sum_share_mul {w : Fin K → Y → ℝ} {h : Y → ℝ}
+    (hw : ∀ y, h y ≠ 0 → ∑ a, w a y = 1) : ∑ i, ∑ y, w i y * h y = ∑ y, h y := by
+  rw [sum_comm]
+  refine sum_congr rfl fun y _ => ?_
+  rw [← sum_mul]
+  by_cases hy : h y = 0
+  · simp [hy]
+  · rw [hw y hy, one_mul]
 
 /-- **With at least one draw from each law, shares of the groups that sum to one at every unit of
 nonzero value and vanish where their law has weight zero give an unbiased estimate of the total
@@ -189,29 +191,14 @@ theorem expectation_combined {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h 
     expectation (fun ω : (Σ a, Fin (n a)) → Y => ∏ s, q s.1 (ω s)) (combined n q w h) =
       ∑ y, h y := by
   have hp : ∀ s : (Σ i, Fin (n i)), ∑ y, q s.1 y = 1 := fun s => hq s.1
-  have hF : combined n q w h = fun ω : (Σ i, Fin (n i)) → Y =>
-      ∑ s, (fun (s : Σ i, Fin (n i)) (ω : (Σ i, Fin (n i)) → Y) =>
-        w s.1 (ω s) * h (ω s) / (n s.1 * q s.1 (ω s))) s ω := by
-    funext ω
-    rfl
-  rw [hF, expectation_sum,
+  unfold combined
+  rw [expectation_sum,
     sum_congr rfl fun s _ => expectation_coord hp s (fun y => w s.1 y * h y / (n s.1 * q s.1 y))]
   simp only [expectation_term hw0]
-  rw [Fintype.sum_sigma]
-  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have h1 : ∀ i, (n i : ℝ) * (1 / (n i : ℝ) * ∑ y, w i y * h y) = ∑ y, w i y * h y := by
-    intro i
-    have : (n i : ℝ) ≠ 0 := by
-      have := hn i
-      positivity
-    field_simp
-  simp only [h1]
-  rw [sum_comm]
-  refine sum_congr rfl fun y _ => ?_
-  rw [← sum_mul]
-  by_cases hy : h y = 0
-  · simp [hy]
-  · rw [hw y hy, one_mul]
+  rw [Fintype.sum_sigma, ← sum_share_mul hw]
+  refine sum_congr rfl fun i _ => ?_
+  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, one_div]
+  exact mul_inv_cancel_left₀ (Nat.cast_pos.2 (hn i)).ne' _
 
 /-- **Weighted variance of the combined estimate for independent draws from finite laws with shares
 vanishing off their own support, with zero contribution from empty groups.** Let $Y$ be a finite
@@ -269,6 +256,14 @@ theorem variance_combined {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h : Y
 
 /-! ### The balance shares -/
 
+-- With nonnegative weights and positive counts, one positive weight makes the mixture positive.
+omit [Fintype Y] in
+private lemma mixture_pos {n : Fin K → ℕ} {q : Fin K → Y → ℝ} (hq0 : ∀ a y, 0 ≤ q a y)
+    (hn : ∀ a, 1 ≤ n a) {y : Y} (h : ∃ k, 0 < q k y) : 0 < ∑ k, (n k : ℝ) * q k y := by
+  obtain ⟨k, hk⟩ := h
+  exact sum_pos' (fun j _ => mul_nonneg (Nat.cast_nonneg _) (hq0 j y))
+    ⟨k, mem_univ k, mul_pos (Nat.cast_pos.2 (hn k)) hk⟩
+
 omit [Fintype Y] in
 /-- **For nonnegative group weights $q_i$ and positive counts $n_i$, balance shares $n_i
 q_i(y)/\sum_k n_k q_k(y)$ give the mixture formula when the groups cover all nonzero values and
@@ -295,22 +290,13 @@ theorem balance_shares {n : Fin K → ℕ} {q : Fin K → Y → ℝ} {h : Y → 
     (∀ y, h y ≠ 0 → ∑ a, balance n q a y = 1) ∧ (∀ a y, q a y = 0 → balance n q a y = 0) ∧
     ∀ ω : (Σ a, Fin (n a)) → Y, (∀ s, q s.1 (ω s) ≠ 0) →
       combined n q (balance n q) h ω = ∑ s, h (ω s) / ∑ k, (n k : ℝ) * q k (ω s) := by
-  have hnpos : ∀ i, (0 : ℝ) < n i := fun i => Nat.cast_pos.2 (by have := hn i; omega)
   refine ⟨fun y hy => ?_, fun i y hqy => by
     simp [balance, Convexity.StdSimplex.normalizeWeightsOrZero_eq_div, hqy], fun ω hω => ?_⟩
-  · obtain ⟨k, hk⟩ := hcov y hy
-    have hM : 0 < ∑ k, (n k : ℝ) * q k y :=
-      lt_of_lt_of_le (mul_pos (hnpos k) hk)
-        (single_le_sum (f := fun j => (n j : ℝ) * q j y)
-          (fun j _ => mul_nonneg (hnpos j).le (hq0 j y)) (mem_univ k))
-    exact Convexity.StdSimplex.sum_normalizeWeightsOrZero hM.ne'
+  · exact Convexity.StdSimplex.sum_normalizeWeightsOrZero (mixture_pos hq0 hn (hcov y hy)).ne'
   · simp only [combined, balance, Convexity.StdSimplex.normalizeWeightsOrZero_eq_div]
     refine sum_congr rfl fun s _ => ?_
-    have hn' : (n s.1 : ℝ) ≠ 0 := (hnpos s.1).ne'
-    have hq' := hω s
-    by_cases hM : ∑ k, (n k : ℝ) * q k (ω s) = 0
-    · simp [hM]
-    · field_simp
+    have hne : (n s.1 : ℝ) * q s.1 (ω s) ≠ 0 := mul_ne_zero (Nat.cast_pos.2 (hn s.1)).ne' (hω s)
+    rw [mul_div_assoc, div_mul_div_cancel₀' hne]
 
 /-! ### Never much worse -/
 
@@ -340,16 +326,13 @@ theorem variance_balance_le {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h :
       variance (fun ω : (Σ a, Fin (n a)) → Y => ∏ s, q s.1 (ω s)) (combined n q w h) +
         (1 / (m : ℝ) - 1 / ∑ a, (n a : ℝ)) * (∑ y, h y) ^ 2 := by
   have hn : ∀ i, 1 ≤ n i := fun i => hm.trans (hmn i)
-  have hnpos : ∀ i, (0 : ℝ) < n i := fun i => Nat.cast_pos.2 (by have := hn i; omega)
-  have hmpos : (0 : ℝ) < m := Nat.cast_pos.2 (by omega)
+  have hnpos : ∀ i, (0 : ℝ) < n i := fun i => Nat.cast_pos.2 (hn i)
+  have hmpos : (0 : ℝ) < m := Nat.cast_pos.2 hm
   -- Every unit of nonzero value is charged by some group.
   have hcov : ∀ y, h y ≠ 0 → ∃ k, 0 < q k y := by
     intro y hy
-    by_contra hno
-    push Not at hno
-    have hz : ∀ i, w i y = 0 := fun i => hw0 i y (le_antisymm (hno i) (hq0 i y))
-    have := hw y hy
-    simp [hz] at this
+    by_contra! hno
+    simpa [fun i => hw0 i y (le_antisymm (hno i) (hq0 i y))] using hw y hy
   obtain ⟨hbal1, hbal0, -⟩ := balance_shares hq0 hn hcov
   rw [variance_combined hq hbal0, variance_combined hq hw0]
   simp only [mul_sub, sum_sub_distrib]
@@ -362,12 +345,8 @@ theorem variance_balance_le {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h :
     refine sum_le_sum fun y _ => ?_
     by_cases hy : h y = 0
     · simp [hy]
-    obtain ⟨k, hk⟩ := hcov y hy
     set M := ∑ k, (n k : ℝ) * q k y with hM
-    have hMpos : 0 < M :=
-      lt_of_lt_of_le (mul_pos (hnpos k) hk)
-        (single_le_sum (f := fun j => (n j : ℝ) * q j y)
-          (fun j _ => mul_nonneg (hnpos j).le (hq0 j y)) (mem_univ k))
+    have hMpos : 0 < M := mixture_pos hq0 hn (hcov y hy)
     have hL : ∑ i, 1 / (n i : ℝ) * (balance n q i y ^ 2 * h y ^ 2 / q i y) = h y ^ 2 / M := by
       have e : ∀ i, 1 / (n i : ℝ) * (balance n q i y ^ 2 * h y ^ 2 / q i y) =
           (n i : ℝ) * q i y * (h y ^ 2 / M ^ 2) := by
@@ -379,70 +358,40 @@ theorem variance_balance_le {n : Fin K → ℕ} {q w : Fin K → Y → ℝ} {h :
           field_simp
       rw [sum_congr rfl fun i _ => e i, ← sum_mul, ← hM]
       field_simp
-    set S := univ.filter (fun i => 0 < q i y) with hS
-    have hpos_of_ne : ∀ i, q i y ≠ 0 → 0 < q i y := fun i hi =>
-      lt_of_le_of_ne (hq0 i y) (Ne.symm hi)
-    have hR : ∑ i, 1 / (n i : ℝ) * (w i y ^ 2 * h y ^ 2 / q i y) =
-        h y ^ 2 * ∑ i ∈ S, w i y ^ 2 / ((n i : ℝ) * q i y) := by
-      rw [mul_sum, hS, sum_filter_of_ne]
-      · refine sum_congr rfl fun i _ => ?_
-        ring
-      · intro i _ hi
-        apply hpos_of_ne
-        intro hqi
-        simp [hqi] at hi
-    have hwS : ∑ i ∈ S, w i y = 1 := by
-      rw [hS, sum_filter_of_ne, hw y hy]
-      intro i _ hi
-      exact hpos_of_ne i fun hqi => hi (hw0 i y hqi)
-    have hMS : ∑ i ∈ S, (n i : ℝ) * q i y = M := by
-      rw [hS, sum_filter_of_ne]
-      intro i _ hi
-      exact hpos_of_ne i fun hqi => hi (by simp [hqi])
-    have htitu := sq_sum_div_le_sum_sq_div S (fun i => w i y)
-      (g := fun i => (n i : ℝ) * q i y) fun i hi => mul_pos (hnpos i) (mem_filter.1 hi).2
-    rw [hwS, hMS, one_pow] at htitu
-    rw [hL, hR, div_eq_mul_one_div (h y ^ 2)]
-    exact mul_le_mul_of_nonneg_left htitu (sq_nonneg _)
+    -- Cauchy–Schwarz also covers groups of weight zero: their shares vanish.
+    have hCS := sum_sq_le_sum_mul_sum_of_sq_le_mul univ (r := fun i => w i y * h y)
+      (f := fun i => 1 / (n i : ℝ) * (w i y ^ 2 * h y ^ 2 / q i y))
+      (g := fun i => (n i : ℝ) * q i y)
+      (fun i _ => by
+        have := hq0 i y
+        positivity)
+      (fun i _ => mul_nonneg (hnpos i).le (hq0 i y)) fun i _ => by
+        by_cases hqi : q i y = 0
+        · simp [hw0 i y hqi]
+        · have := (hnpos i).ne'
+          apply le_of_eq
+          field_simp
+    rw [← sum_mul, hw y hy, one_mul] at hCS
+    rw [hL]
+    exact (div_le_iff₀ hMpos).mpr hCS
   -- The second part of the balance shares is at least `J² / N`.
-  have hB : J ^ 2 / ∑ i, (n i : ℝ) ≤
+  have hB : 1 / (∑ i, (n i : ℝ)) * J ^ 2 ≤
       ∑ i, 1 / (n i : ℝ) * (∑ y, balance n q i y * h y) ^ 2 := by
-    have hsum : ∑ i, ∑ y, balance n q i y * h y = J := by
-      rw [sum_comm, hJ]
-      refine sum_congr rfl fun y _ => ?_
-      rw [← sum_mul]
-      by_cases hy : h y = 0
-      · simp [hy]
-      · rw [hbal1 y hy, one_mul]
-    have htitu := sq_sum_div_le_sum_sq_div univ (fun i => ∑ y, balance n q i y * h y)
-      (g := fun i => (n i : ℝ)) fun i _ => hnpos i
-    rw [hsum] at htitu
-    refine htitu.trans (le_of_eq (sum_congr rfl fun i _ => ?_))
-    ring
+    simpa only [one_div_mul_eq_div, sum_share_mul hbal1, hJ] using
+      sq_sum_div_le_sum_sq_div univ (fun i => ∑ y, balance n q i y * h y) (fun i _ => hnpos i)
   -- The second part of the shares `w` is at most `J² / m`.
-  have hC : ∑ i, 1 / (n i : ℝ) * (∑ y, w i y * h y) ^ 2 ≤ J ^ 2 / m := by
-    have hsum : ∑ i, ∑ y, w i y * h y = J := by
-      rw [sum_comm, hJ]
-      refine sum_congr rfl fun y _ => ?_
-      rw [← sum_mul]
-      by_cases hy : h y = 0
-      · simp [hy]
-      · rw [hw y hy, one_mul]
-    have hμ : ∀ i, 0 ≤ ∑ y, w i y * h y := fun i =>
-      sum_nonneg fun y _ => mul_nonneg (hw0' i y) (hh y)
+  have hC : ∑ i, 1 / (n i : ℝ) * (∑ y, w i y * h y) ^ 2 ≤ 1 / (m : ℝ) * J ^ 2 := by
     calc ∑ i, 1 / (n i : ℝ) * (∑ y, w i y * h y) ^ 2
         ≤ ∑ i, 1 / (m : ℝ) * (∑ y, w i y * h y) ^ 2 := by
           refine sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
           exact one_div_le_one_div_of_le hmpos (by exact_mod_cast hmn i)
-      _ = 1 / (m : ℝ) * ∑ i, (∑ y, w i y * h y) ^ 2 := by rw [mul_sum]
-      _ ≤ 1 / (m : ℝ) * (∑ i, ∑ y, w i y * h y) ^ 2 :=
-          mul_le_mul_of_nonneg_left (sum_sq_le_sq_sum_of_nonneg fun i _ => hμ i)
-            (by positivity)
-      _ = J ^ 2 / m := by rw [hsum]; ring
-  have hsplit : (1 / (m : ℝ) - 1 / ∑ i, (n i : ℝ)) * J ^ 2 =
-      J ^ 2 / m - J ^ 2 / ∑ i, (n i : ℝ) := by ring
-  rw [hsplit]
-  linarith
+      _ ≤ 1 / (m : ℝ) * J ^ 2 := by
+          rw [← mul_sum, hJ, ← sum_share_mul hw]
+          gcongr
+          exact sum_sq_le_sq_sum_of_nonneg fun i _ =>
+            sum_nonneg fun y _ => mul_nonneg (hw0' i y) (hh y)
+  rw [sub_mul]
+  linarith only [hA, hB, hC]
 
 /-! ### Two checkpoints -/
 
