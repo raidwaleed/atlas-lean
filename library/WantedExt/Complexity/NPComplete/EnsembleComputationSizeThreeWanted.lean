@@ -41,7 +41,7 @@ positive integer `J`. QUESTION: is there a sequence `S = (z₁ ← x₁ ∪ y₁
 for some `k < i`, such that `xᵢ` and `yᵢ` are disjoint, `1 ≤ i ≤ j`, and such that for every
 subset `c ∈ C` there exists some `zᵢ`, `1 ≤ i ≤ j`, that is identical to `c`?
 
-This is ENSEMBLE COMPUTATION (`WantedExt.Complexity.NPComplete.EnsembleComputationWanted`)
+This is ENSEMBLE COMPUTATION (`CSLibExt.Complexity.NPComplete.EnsembleComputationDefs`)
 restricted to members of `C` with at most three elements. The instance type
 `EnsembleComputationInstance` and the question `EnsembleComputationFeasible` are those of that
 module, used directly; `WellFormed` is that module's well-formedness strengthened by the

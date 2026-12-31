@@ -42,7 +42,7 @@ for some `k < i`, such that for every subset `c ∈ C` there exists some `zᵢ`,
 identical to `c`? Unlike ENSEMBLE COMPUTATION, `xᵢ` and `yᵢ` need not be disjoint.
 
 The instance type `EnsembleComputationInstance`, `toSubset` and `operandValue` are those of
-ENSEMBLE COMPUTATION (`WantedExt.Complexity.NPComplete.EnsembleComputationWanted`), used
+ENSEMBLE COMPUTATION (`CSLibExt.Complexity.NPComplete.EnsembleComputationDefs`), used
 directly; `WellFormed` is that module's well-formedness strengthened by the restriction
 `|c| ≤ 3`; the question is that module's `EnsembleComputationFeasible` without its disjointness
 conjunct.
