@@ -18,5 +18,6 @@
 - [First-order satisfaction is invariant under isomorphism](first-order-satisfaction-is-invariant-under-isomorphism.md)
 - [A first-order sentence describes a finite structure up to isomorphism](a-sentence-describes-a-finite-structure-up-to-isomorphism.md)
 - [First-order logic with least fixed points on finite structures](first-order-logic-with-least-fixed-points-on-finite-structures.md)
+- [Formulas positive in a relation variable define monotone operators](formulas-positive-in-a-relation-variable-define-monotone-operators.md)
 - [Binary encoding of ordered finite structures](binary-encoding-of-ordered-finite-structures.md)
 - [Ordered finite structures are determined by their encoding up to isomorphism](ordered-structures-are-determined-by-their-encoding.md)
