@@ -26,7 +26,8 @@ The first part concerns the action-value functions of every policy, so it uses t
 
 ## Proof depends on
 
-- [Values of a measurable policy in an episodic MDP with a measurable state space](values-of-a-measurable-policy.md)
+- [Measurability and bounds in a finite-horizon policy recursion](measurability-and-bounds-in-a-finite-horizon-policy-recursion.md)
+- [Finite path laws and the interpretation of policy values](finite-path-laws-and-the-interpretation-of-policy-values.md)
 - [Bounded linear transition backup](bounded-linear-transition-backup.md), for the coefficient vector of the expected value and its norm
 
 ## Related topics
