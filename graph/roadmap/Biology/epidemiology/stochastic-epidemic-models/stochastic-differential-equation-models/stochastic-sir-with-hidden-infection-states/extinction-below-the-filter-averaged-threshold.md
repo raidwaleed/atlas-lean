@@ -9,9 +9,9 @@ dS&=\Big[a_1-b_1S-I\!\int_0^1\! f(x,S,I)\,\Pi_t(dx)-I\!\int_0^1\! x\,h(x,S,I)\,\
 dI&=\Big[-b_2I+I\!\int_0^1\! f(x,S,I)\,\Pi_t(dx)+I\!\int_0^1\! x\,h(x,S,I)\,\Pi_t(dx)\Big]dt+\sigma_2I\,dB_2,
 \end{aligned}$$
 
-Here $f,h:[0,1]\times\mathbb{R}_+^2\to\mathbb{R}_+$ are Lipschitz continuous in all arguments and vanish at $S=0$, that is, $f(x,0,i)=h(x,0,i)=0$ for all $x\in[0,1]$ and $i\ge0$. Also, $s\mapsto f(x,s,0)$ and $s\mapsto h(x,s,0)$ are non-decreasing for each $x$. These cover bilinear, Beddington-DeAngelis and Holling II forms, and $h$ is the extra transmission by hidden infecteds.
+Here $f,h:[0,1]\times\mathbb{R}_+^2\to\mathbb{R}_+$ are Lipschitz continuous in all arguments and vanish at $S=0$, that is, $f(x,0,i)=h(x,0,i)=0$ for all $x\in[0,1]$ and $i\ge0$. Also, $s\mapsto f(x,s,0)$ and $s\mapsto h(x,s,0)$ are non-decreasing for each $x$.
 
-The disease-free process $\varphi$ is the solution of $d\varphi=(a_1-b_1\varphi)dt+\sigma_1\varphi\,dB_1$ with $\varphi(0)=S(0)$. Let $\hat\mu$ be its stationary law and let $c_2=b_2+\sigma_2^2/2$. Positive initial data means $S(0)>0$ and $I(0)>0$, with any initial filter $\Pi_0$.
+The disease-free process $\varphi$ is the solution of $d\varphi=(a_1-b_1\varphi)dt+\sigma_1\varphi\,dB_1$ with $\varphi(0)=S(0)$. Let $\hat\mu$ be its stationary law and let $c_2=b_2+\sigma_2^2/2$. Positive initial data means $S(0)>0$ and $I(0)>0$, and then $\Pi_0=\delta_{\alpha(0)}$, since $\mathcal{F}^y_0$ contains $\sigma(\alpha(0))$ (assumed here; the source also writes $\Pi_0=\pi$ for an arbitrary $\pi$).
 
 **Threshold.**
 
