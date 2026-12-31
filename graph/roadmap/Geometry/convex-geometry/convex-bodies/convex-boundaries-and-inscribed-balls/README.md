@@ -19,6 +19,7 @@ The local bending of a smooth surface can determine the global shape of its encl
 - [A ray from an interior point meets a compact convex boundary once](unique-ray-endpoint-from-interior.md)
 - [A transverse boundary point on each ray from an interior origin](a-transverse-boundary-point-on-each-ray-from-an-interior-origin.md)
 - [Radial parametrization of a smooth convex surface](radial-parametrization-of-a-smooth-convex-surface.md)
+- [Recession vectors as limits of rescaled displacements](recession-vectors-as-limits-of-rescaled-displacements.md)
 - [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
 - [A closed unbounded convex set has a recession direction](recession-direction-of-closed-unbounded-convex-set.md)
 - [A noncompact properly embedded surface of positive curvature is homeomorphic to the plane](noncompact-positive-curvature-surface-is-a-plane.md)
