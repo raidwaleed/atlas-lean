@@ -7,9 +7,17 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$. Let $
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Comparison strainers at a point](comparison-strainers.md)
 
+## Proof depends on
+
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md), for the four-point comparison in the whole space
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md), for minimizing segments and compact closed balls
+- [Point-on-side comparison from four-point comparison](point-on-side-from-four-points.md)
+- [Model Angle zero left](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-zero-left.md) and [Model Angle of ne zero](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-of-ne-zero.md), the cosine laws for $\kappa=0$ and $\kappa\ne0$
+- [Model Angle add eq pi](../degenerate-model-angles-and-the-real-line/model-angle-add-eq-pi.md), for the angle at a midpoint
+
 ## Expansion
 
-Use the openness of the strainer distance map to vary one distance while keeping the others fixed (Burago, Gromov and Perelman, first part of the proof of Theorem 5.4). At the midpoint of the resulting segment, use Corollary 5.7 to control the comparison angles with the other pairs. Iterate this replacement through the $m$ pairs.
+The proof uses only the pages listed above and no page on dimension. It replaces the $m$ pairs one after the other. The map of the distances to the points $a_1,\dots,a_m$ is open near $p$, by a minimization on a compact ball, so one distance can be changed by a small amount while the others stay fixed. The ends of the segment to the new point are an exactly straight pair at its midpoint. The angles between this pair and another pair differ there from $\pi/2$ by an error that only depends on how straight the other pair is, so the errors do not add up in the iteration. No further steps need pages. It remains to compare the proof with Theorem 5.4 and Corollary 5.7 of the source.
 
 ## Sources
 
