@@ -9,12 +9,6 @@ $\mathcal F$*, written $E(X \mid \mathcal F)$, is any random variable $Y$ such t
 
 Each such $Y$ is called a *version* of $E(X \mid \mathcal F)$.
 
-## Depends on
-
-- [Expected value of a random variable](../../../laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Probability measure](../../../probability-measures/is-probability-measure.md)
-- [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
-
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed., Section 4.1, definition of conditional expectation (version read: the author's January 2019 PDF).
