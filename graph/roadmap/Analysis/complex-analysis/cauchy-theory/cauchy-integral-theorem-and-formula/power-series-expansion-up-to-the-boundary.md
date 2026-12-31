@@ -18,14 +18,10 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md): applied to the closed disc of each radius $r < d$, which lies in $G$.
-
-## Expansion
-
-- Prove that every $z$ with $|z - z_0| < d$ lies in $G$ (not covered in Lebl, 2026, version 1.10, Section 3.3, pp. 71–72).
-- Prove that the numbers $c_k = \frac{1}{2\pi i} \int_{|\zeta - z_0| = r} \frac{f(\zeta)}{(\zeta - z_0)^{k+1}} \, d\zeta$, with the circle oriented counterclockwise, are the same for every real $r$ with $0 < r < d$ (Lebl, 2026, version 1.10, Theorem 3.3.1, pp. 71–72).
-- Prove that for every real $r$ with $0 < r < d$ and every $z$ with $|z - z_0| < r$, the series $\sum_{k \ge 0} c_k (z - z_0)^k$ converges to $f(z)$ ([A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md)).
-- Prove that a power series centred at $z_0$ that converges at every $z$ with $|z - z_0| < d$ has radius of convergence at least $d$ (Lebl, 2026, version 1.10, Proposition 2.3.2 and (2.4), p. 42).
+- [Taylor series of a holomorphic function on an open disc](taylor-series-on-open-disc.md): applied to the open disc of radius $d$ around $z_0$, or to the plane when $d=\infty$.
+- [A preconnected set meets the frontier of every set it crosses](../../../../Topology/general-topology/connectedness/inter-frontier-nonempty-of-inter-compl.md): the disc of radius $d$ does not meet $\partial G$, so it lies in $G$.
+- [Preconnectedness of convex sets](../../several-complex-variables/zero-sets-of-holomorphic-functions/preconnectedness-of-convex-sets.md): for this disc.
+- [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): for the radius of convergence.
 
 ## Sources
 
