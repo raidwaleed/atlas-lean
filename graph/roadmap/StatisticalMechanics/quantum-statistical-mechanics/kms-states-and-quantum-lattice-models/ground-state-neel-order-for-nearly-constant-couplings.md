@@ -32,7 +32,7 @@ state is proved for equal couplings, and in its Problem C he asks for a proof th
 
 ## Related topics
 
-- [Lower bounds on the couplings do not suffice for Néel order](lower-bounds-on-couplings-do-not-give-neel-order.md): an upper bound on the couplings cannot be omitted
+- [Suppression of staggered order with arbitrarily strong matched bonds](suppression-of-staggered-order-with-arbitrarily-strong-matched-bonds.md): an upper bound on the couplings cannot be omitted
 
 ## Sources
 
