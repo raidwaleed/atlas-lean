@@ -24,8 +24,7 @@ Carmosino et al. (ITCS 2016, §§1 and 5) state that there is no deterministic o
 
 ## Expansion
 
-- Width-independent CNF-SAT exponent saving for a fixed oracle saving.
-- Complementarity of $k$-SAT and $k$-UNSAT on formulas of width at most $k$.
+The width-independence of the exponent saving and the complementarity of $k$-SAT and $k$-UNSAT on formulas of width at most $k$ are short steps of the proof and need no pages: one reduction of CNF-SAT gives one saving $\delta'$, which then serves every clause width. The classes $\mathrm{NTIME}$ in NSETH and in the simulation are taken in the same model, the nondeterministic word-RAM of the page on certificates, and $k$-UNSAT is decided on its promised inputs, the formulas of width at most $k$ without duplicate clauses. The page rests on planned pages, listed above, the definitions and the nondeterministic simulation of adaptive reductions; these remain to be settled, and the statement to be compared with Section 5 of the source.
 
 ## Sources
 
