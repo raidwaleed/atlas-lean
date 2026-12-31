@@ -328,6 +328,19 @@ private theorem labels_eq_of_isReducible (h : IsReducible R r t ℓ) :
   refine ⟨p, hp, hne, ?_⟩
   rwa [assembly_singleton, assembly, List.append_left_inj] at hasm
 
+/-- **Refining a path arc by arc.** Let `p` be a path of `A` from `x` to `y` (`h`), and suppose that
+every arc `(r, t, ℓ)` of `p` with `A r t ℓ` has a path of `B` from `r` to `t` with label word
+`r.rdrop ℓ` (`H`). Then a path of `B` from `x` to `y` has the same label word as `p`. -/
+private theorem IsPath.exists_refine (h : IsPath A x y p)
+    (H : ∀ r t ℓ, (r, t, ℓ) ∈ p → A r t ℓ → ∃ q, IsPath B r t q ∧ labels q = r.rdrop ℓ) :
+    ∃ q, IsPath B x y q ∧ labels q = labels p := by
+  induction h with
+  | single h => simpa [labels, leftExtension] using H _ _ _ (by simp) h
+  | cons h _ ih =>
+    obtain ⟨q₁, hq₁, hql₁⟩ := H _ _ _ (by simp) h
+    obtain ⟨q₂, hq₂, hql₂⟩ := ih fun r t ℓ hm => H r t ℓ (List.mem_cons_of_mem _ hm)
+    exact ⟨q₁ ++ q₂, hq₁.append hq₂, by rw [labels_append, hql₁, hql₂, labels_cons]; rfl⟩
+
 /-- **Every overlap arc is spelled by the string graph.** Every arc `(r, t, ℓ)` of the overlap graph
 has a path of the string graph from `r` to `t` whose label word is `lx`.
 
@@ -336,37 +349,15 @@ Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 2 (r
 reducible arcs keeps the assemblies). -/
 theorem exists_isPath_isStringArc_of_isSPM (h : IsSPM R r t ℓ) :
     ∃ q, IsPath (IsStringArc R) r t q ∧ labels q = r.rdrop ℓ := by
-  suffices H : ∀ n, ∀ r t ℓ, IsSPM R r t ℓ → (r.rdrop ℓ).length ≤ n →
-      ∃ q, IsPath (IsStringArc R) r t q ∧ labels q = r.rdrop ℓ from H _ r t ℓ h le_rfl
-  intro n
-  induction n with
-  | zero =>
-    intro r t ℓ h hn
-    exact absurd (List.eq_nil_of_length_eq_zero (by omega)) (rdrop_ne_nil_of_isSPM h)
-  | succ n ih =>
-    intro r t ℓ h hn
+  induction hn : (r.rdrop ℓ).length using Nat.strong_induction_on generalizing r t ℓ with
+  | _ n ih =>
     by_cases hred : IsReducible R r t ℓ
     · obtain ⟨p, hp, hne, hlab⟩ := labels_eq_of_isReducible hred
       have h2 := two_le_length_of_isReducible hp hne (IsSPM.lt_length_left h) hlab
       -- Every arc of `p` has a shorter label, so the induction hypothesis applies to it.
-      have hsh : ∀ a ∈ p, (leftExtension a).length ≤ n := fun a ha => by
-        have := hp.length_leftExtension_lt h2 ha
-        rw [hlab] at this
-        omega
-      suffices H : ∀ x y p, IsPath (IsSPM R) x y p → (∀ a ∈ p, (leftExtension a).length ≤ n) →
-          ∃ q, IsPath (IsStringArc R) x y q ∧ labels q = labels p by
-        obtain ⟨q, hq, hql⟩ := H r t p hp hsh
-        exact ⟨q, hq, hql.trans hlab⟩
-      intro x y p hp hsh
-      induction hp with
-      | @single r t ℓ h =>
-        obtain ⟨q, hq, hql⟩ := ih r t ℓ h (by simpa [leftExtension] using hsh (r, t, ℓ) (by simp))
-        exact ⟨q, hq, by simpa [labels, leftExtension] using hql⟩
-      | @cons r s t ℓ p h _ ihp =>
-        obtain ⟨q₁, hq₁, hql₁⟩ := ih r s ℓ h
-          (by simpa [leftExtension] using hsh (r, s, ℓ) (by simp))
-        obtain ⟨q₂, hq₂, hql₂⟩ := ihp fun a ha => hsh a (by simp [ha])
-        exact ⟨q₁ ++ q₂, hq₁.append hq₂, by rw [labels_append, hql₁, hql₂, labels_cons]; rfl⟩
+      obtain ⟨q, hq, hql⟩ := hp.exists_refine fun r' t' ℓ' hm h' =>
+        ih _ (by simpa [hlab, hn, leftExtension] using hp.length_leftExtension_lt h2 hm) h' rfl
+      exact ⟨q, hq, hql.trans hlab⟩
     · exact ⟨[(r, t, ℓ)], .single ⟨h, hred⟩, by simp [labels, leftExtension]⟩
 
 /-- **Every overlap path is spelled by the string graph.** Every path of the overlap graph from `x`
@@ -377,15 +368,8 @@ Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "An
 Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 2 (removing the
 reducible arcs keeps the assemblies). -/
 theorem exists_isPath_isStringArc (h : IsPath (IsSPM R) x y p) :
-    ∃ q, IsPath (IsStringArc R) x y q ∧ labels q = labels p := by
-  induction h with
-  | @single r t ℓ h =>
-    obtain ⟨q, hq, hql⟩ := exists_isPath_isStringArc_of_isSPM h
-    exact ⟨q, hq, by simpa [labels, leftExtension] using hql⟩
-  | @cons r s t ℓ p h _ ih =>
-    obtain ⟨q₁, hq₁, hql₁⟩ := exists_isPath_isStringArc_of_isSPM h
-    obtain ⟨q₂, hq₂, hql₂⟩ := ih
-    exact ⟨q₁ ++ q₂, hq₁.append hq₂, by rw [labels_append, hql₁, hql₂, labels_cons]; rfl⟩
+    ∃ q, IsPath (IsStringArc R) x y q ∧ labels q = labels p :=
+  h.exists_refine fun _ _ _ _ => exists_isPath_isStringArc_of_isSPM
 
 /-- **The string graph keeps every assembly.** The string graph and the overlap graph have the same
 set of path assemblies.
@@ -406,18 +390,13 @@ theorem setOf_assembly_isStringArc_eq :
 
 private theorem rdrop_append_rdrop_of_isSPM (h₁ : IsSPM R r s ℓ) (h₂ : IsSPM R s t ℓ')
     (h : ℓ + ℓ' = s.length + ℓ'') : r.rdrop ℓ ++ s.rdrop ℓ' = r.rdrop ℓ'' := by
-  have hr := IsSPM.lt_length_left h₁
   have hs := IsSPM.lt_length_right h₁
   have hs' := IsSPM.lt_length_left h₂
-  have e₁ : s.rdrop ℓ' = (r.rtake ℓ).take (ℓ - ℓ'') := by
-    rw [IsSPM.rtake_eq h₁, List.take_take, List.rdrop]
-    congr 1
-    omega
-  have e₂ : r.rdrop ℓ'' = r.take (r.length - ℓ) ++ (r.rtake ℓ).take (ℓ - ℓ'') := by
-    rw [List.rtake, ← List.take_add, List.rdrop]
-    congr 1
-    omega
-  rw [e₁, e₂, List.rdrop]
+  rw [← List.suffix_iff_eq_append.1 (lt_and_rdrop_suffix_of_isSPM h₁ h₂ h).2, length_rdrop,
+    length_rdrop, List.append_left_inj]
+  simp only [List.rdrop, List.take_take]
+  congr 1
+  omega
 
 /-- **Transitive suffix–prefix matches are reducible.** An arc `(r, t, ℓ)` with arcs `(r, s, ℓ₁)`
 and `(s, t, ℓ₂)`, `ℓ₁ + ℓ₂ = |s| + ℓ` (a transitive suffix–prefix match) is reducible.
@@ -665,20 +644,12 @@ private theorem pending_map_markFlag [DecidableEq β] (red : β → β → Bool)
   simp only [pending, List.filter_map, List.map_map, List.filter_filter, Function.comp_def,
     markFlag, Bool.or_assoc, Bool.not_or, Bool.and_comm]
 
-private theorem filter_not_mem_take [DecidableEq β] :
-    ∀ (l : List β) (M : ℕ), l.Nodup → (l.filter fun x => !decide (x ∈ l.take M)) = l.drop M
-  | [], _, _ => by simp
-  | a :: l, 0, _ => by simp
-  | a :: l, M + 1, hnd => by
-    rw [List.nodup_cons] at hnd
-    have ih := filter_not_mem_take l M hnd.2
-    rw [List.take_succ_cons, List.drop_succ_cons, List.filter_cons]
-    simp only [List.mem_cons, true_or, decide_true, Bool.not_true, Bool.false_eq_true,
-      ite_false]
-    rw [← ih]
-    refine List.filter_congr fun x hx => ?_
-    have : x ≠ a := fun h => hnd.1 (h ▸ hx)
-    simp [this]
+private theorem filter_not_mem_take [DecidableEq β] (l : List β) (M : ℕ) (hnd : l.Nodup) :
+    (l.filter fun x => !decide (x ∈ l.take M)) = l.drop M := by
+  conv_lhs => enter [2]; rw [← List.take_append_drop M l]
+  rw [List.filter_append, List.filter_eq_nil_iff.2 (by simp), List.nil_append,
+    List.filter_eq_self.2 fun x hx => by
+      simpa using fun hx' => List.disjoint_take_drop hnd le_rfl hx' hx]
 
 private theorem reducePass_eq [DecidableEq β] {M : ℕ} {red : β → β → Bool} {E : List β} :
     ∀ (S : List (β × Bool)) (C : List β),
@@ -695,19 +666,12 @@ private theorem reducePass_eq [DecidableEq β] {M : ℕ} {red : β → β → Bo
     have ih := reducePass_eq (M := M) (red := red) (E := E) S C
       (List.Nodup.sublist (by simp) hnd) hCE (fun x hx => hSE x (by simp [hx])) hC hCM
       (fun S₁ e' S₂ hS hred => by
-        rcases hinv ((e, true) :: S₁) e' S₂ (by simp [hS]) hred with h | h | ⟨c, hc, h⟩
-        · exact .inl h
-        · exact .inr (.inl h)
-        · refine .inr (.inr ⟨c, ?_, h⟩)
-          simpa using hc)
+        simpa using hinv ((e, true) :: S₁) e' S₂ (by simp [hS]) hred)
     simp only [reducePass, ih, pending_cons_true, List.map_cons, markFlag, Bool.true_or]
   | (e, false) :: S, C, hnd, hCE, hSE, hC, hCM, hinv => by
     have hSE' : ∀ x ∈ S, x.1 ∈ E := fun x hx => hSE x (by simp [hx])
     have heE : e ∈ E := hSE (e, false) (by simp)
-    have heC : e ∉ C := by
-      intro h
-      have := (List.nodup_append.1 hnd).2.2 e h e (by simp)
-      exact this rfl
+    have heC : e ∉ C := fun h => (List.nodup_append.1 hnd).2.2 e h e (by simp) rfl
     by_cases hany : C.any (fun c => red c e) = true
     · obtain ⟨c, hcC, hce⟩ := List.any_eq_true.1 hany
       have hirr : irr red E e = false := by
@@ -715,14 +679,8 @@ private theorem reducePass_eq [DecidableEq β] {M : ℕ} {red : β → β → Bo
       have ih := reducePass_eq (M := M) (red := red) (E := E) S C
         (List.Nodup.sublist (by simp) hnd) hCE hSE' hC hCM
         (fun S₁ e' S₂ hS hred => by
-          rcases hinv ((e, false) :: S₁) e' S₂ (by simp [hS]) hred with h | h | ⟨c', hc', h⟩
-          · exact .inl h
-          · exact .inr (.inl h)
-          · rcases List.mem_cons.1 hc' with he | hc'
-            · simp only [Prod.mk.injEq, and_true] at he
-              subst he
-              simp [hirr] at h
-            · exact .inr (.inr ⟨c', hc', h⟩))
+          simpa [or_and_right, exists_or, hirr] using
+            hinv ((e, false) :: S₁) e' S₂ (by simp [hS]) hred)
       simp only [reducePass, hany, ite_true, ih, pending_cons_false, List.filter_cons, hirr,
         Bool.false_eq_true, ite_false, List.map_cons]
       congr 2
@@ -740,26 +698,15 @@ private theorem reducePass_eq [DecidableEq β] {M : ℕ} {red : β → β → Bo
           · omega
           · simp at hc
         have ih := reducePass_eq (M := M) (red := red) (E := E) S (C ++ [e])
-          (by simpa using hnd) (by
-            intro c hc
-            rcases List.mem_append.1 hc with hc | hc
-            · exact hCE c hc
-            · rw [List.mem_singleton] at hc; subst hc; exact heE) hSE'
-          (by
-            intro c hc
-            rcases List.mem_append.1 hc with hc | hc
-            · exact hC c hc
-            · rw [List.mem_singleton] at hc; subst hc; exact hirr)
-          (by simp; omega)
+          (by simpa using hnd) (by simpa [or_imp, forall_and] using ⟨hCE, heE⟩) hSE'
+          (by simpa [or_imp, forall_and] using ⟨hC, hirr⟩) (by simp; omega)
           (fun S₁ e' S₂ hS hred => by
             rcases hinv ((e, false) :: S₁) e' S₂ (by simp [hS]) hred with
               ⟨c, hc, h⟩ | h | ⟨c, hc, h⟩
             · exact .inl ⟨c, by simp [hc], h⟩
             · exact .inr (.inl (by simp; omega))
             · rcases List.mem_cons.1 hc with he | hc
-              · simp only [Prod.mk.injEq, and_true] at he
-                subst he
-                exact .inl ⟨c, by simp, h.2⟩
+              · exact .inl ⟨c, by simp [(Prod.mk.inj he).1], h.2⟩
               · exact .inr (.inr ⟨c, hc, h⟩))
         have hk : M - C.length = M - (C ++ [e]).length + 1 := by simp; omega
         simp only [reducePass, hany', Bool.false_eq_true, ite_false, hlen, ite_true, ih,
@@ -790,21 +737,13 @@ private theorem exists_irr_red {red : β → β → Bool} {E : List β} (f : β 
 
 private theorem chunks_div {k M : ℕ} (hM : 0 < M) (hk : 0 < k) :
     (k - M + M - 1) / M + 1 = (k + M - 1) / M := by
-  rcases le_or_gt M k with h | h
-  · rw [show k - M + M - 1 = k - 1 by omega, show k + M - 1 = k - 1 + M by omega,
-      Nat.add_div_right _ hM]
-  · rw [show k - M + M - 1 = M - 1 by omega, Nat.div_eq_of_lt (by omega : M - 1 < M)]
-    symm
-    exact Nat.div_eq_of_lt_le (by omega) (by omega)
+  rw [Nat.div_eq_sub_div hM (by omega : M ≤ k + M - 1)]
+  rcases le_total M k with h | h
+  · congr 2; omega
+  · rw [Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega)]
 
-private theorem div_le_self' {k M : ℕ} (hM : 0 < M) : (k + M - 1) / M ≤ k := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp [Nat.div_eq_of_lt (by omega : M - 1 < M)]
-  · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    apply Nat.div_le_of_le_mul
-    have h1 : j ≤ M * j := Nat.le_mul_of_pos_left j hM
-    rw [Nat.mul_succ]
-    omega
+private theorem div_le_self' {k M : ℕ} (hM : 0 < M) : (k + M - 1) / M ≤ k :=
+  (Nat.div_le_iff_le_mul hM).2 (by have := Nat.le_mul_of_pos_right k hM; omega)
 
 private theorem reduceLoop_eq {M : ℕ} (hM : 0 < M) {red : β → β → Bool}
     {E : List β} (hnd : E.Nodup) :
@@ -827,61 +766,40 @@ private theorem reduceLoop_eq {M : ℕ} (hM : 0 < M) {red : β → β → Bool}
   | succ n ih =>
     intro S hS hinv hn
     by_cases hall : S.all (·.2) = true
-    · have hp : pending S = [] := by
-        simp only [pending, List.map_eq_nil_iff, List.filter_eq_nil_iff, Bool.not_eq_true']
-        intro x hx
-        simpa using List.all_eq_true.1 hall x hx
+    · have hp : pending S = [] := by simpa [pending] using hall
       simp [reduceLoop, hall, hp, Nat.div_eq_of_lt (by omega : M - 1 < M)]
     set I := (pending S).filter (irr red E) with hI
     have hSE : ∀ x ∈ S, x.1 ∈ E := fun x hx => hS ▸ List.mem_map_of_mem hx
-    have hpE : ∀ x ∈ pending S, x ∈ E := by
-      intro x hx
-      obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
-      exact hSE y (List.mem_filter.1 hy).1
-    have hInd : I.Nodup := by
-      refine List.Nodup.sublist (List.filter_sublist) ?_
-      refine List.Nodup.sublist ?_ (hS ▸ hnd)
-      exact (List.filter_sublist).map _
+    have hIE : I.Sublist E := List.filter_sublist.trans (hS ▸ List.filter_sublist.map _)
     have hpass := reducePass_eq (M := M) (red := red) (E := E) S []
       (by simpa [hS] using hnd) (by simp) hSE (by simp) (by simp)
       (fun S₁ e S₂ hS' hred => .inr (.inr (hinv S₁ e S₂ hS' hred)))
     simp only [List.nil_append, List.length_nil, Nat.sub_zero] at hpass
     rw [← hI] at hpass
     set C' := I.take M with hC'
-    have hC'E : ∀ c ∈ C', c ∈ E := fun c hc =>
-      hpE c (List.mem_filter.1 (List.mem_of_mem_take hc)).1
+    have hany : ∀ x, irr red E x = true → (C'.any fun c => red c x) = false := fun x hx => by
+      simpa using fun c hc => irr_eq_true.1 hx c (hIE.subset (List.mem_of_mem_take hc))
     -- Some arc is still unprocessed, so some irreducible arc is still unprocessed.
     have hIne : I ≠ [] := by
-      obtain ⟨x, hx, hx2⟩ : ∃ x ∈ S, x.2 = false := by simpa using hall
-      have hx' : (x.1, false) ∈ S := by rw [← hx2]; exact hx
-      obtain ⟨S₁, S₂, hsplit⟩ := List.append_of_mem hx'
-      by_cases hirr : irr red E x.1 = true
-      · intro h
-        have : x.1 ∈ I := List.mem_filter.2 ⟨List.mem_map.2 ⟨(x.1, false),
-          List.mem_filter.2 ⟨hx', rfl⟩, rfl⟩, hirr⟩
-        simp [h] at this
-      · have hred : ∃ b ∈ E, red b x.1 = true := by simpa [irr] using hirr
-        obtain ⟨c, hc, hcirr, -⟩ := hinv S₁ x.1 S₂ hsplit hred
-        intro h
-        have : c ∈ I := List.mem_filter.2 ⟨List.mem_map.2 ⟨(c, false),
-          List.mem_filter.2 ⟨hsplit ▸ List.mem_append_left _ hc, rfl⟩, rfl⟩, hcirr⟩
-        simp [h] at this
+      obtain ⟨c, hc, hcirr⟩ : ∃ c, (c, false) ∈ S ∧ irr red E c = true := by
+        obtain ⟨x, hx⟩ : ∃ x, (x, false) ∈ S := by simpa using hall
+        by_cases hirr : irr red E x = true
+        · exact ⟨x, hx, hirr⟩
+        obtain ⟨S₁, S₂, hsplit⟩ := List.append_of_mem hx
+        obtain ⟨c, hc, hcirr, -⟩ := hinv S₁ x S₂ hsplit (by simpa [irr] using hirr)
+        exact ⟨c, hsplit ▸ List.mem_append_left _ hc, hcirr⟩
+      exact List.ne_nil_of_mem (List.mem_filter.2 ⟨by simpa [pending] using hc, hcirr⟩)
     have hk : 0 < I.length := List.length_pos_iff.2 hIne
     set S' := S.map (markFlag red C') with hS'def
     have hS' : S'.map Prod.fst = E := by
       rw [hS'def, List.map_map, ← hS]
       rfl
     have hI' : (pending S').filter (irr red E) = I.drop M := by
-      rw [hS'def, pending_map_markFlag, List.filter_filter, hI, ← filter_not_mem_take _ M hInd,
-        List.filter_filter]
-      refine List.filter_congr fun x hx => ?_
+      rw [hS'def, pending_map_markFlag, List.filter_filter, hI,
+        ← filter_not_mem_take _ M (hnd.sublist hIE), List.filter_filter]
+      refine List.filter_congr fun x _ => ?_
       by_cases hirr : irr red E x = true
-      · have hany : (C'.any fun c => red c x) = false := by
-          rw [List.any_eq_false]
-          intro c hc
-          rw [irr_eq_true] at hirr
-          simp [hirr c (hC'E c hc)]
-        rw [hirr, hany, Bool.or_false, Bool.true_and, Bool.and_true, hC']
+      · rw [hirr, hany x hirr, Bool.or_false, Bool.true_and, Bool.and_true, hC']
       · simp [hirr]
     have hinv' : ∀ S₁ e S₂, S' = S₁ ++ (e, false) :: S₂ → (∃ b ∈ E, red b e = true) →
         ∃ c, (c, false) ∈ S₁ ∧ irr red E c = true ∧ red c e = true := by
@@ -893,19 +811,9 @@ private theorem reduceLoop_eq {M : ℕ} (hM : 0 < M) {red : β → β → Bool}
       simp only [markFlag, Prod.mk.injEq, Bool.or_eq_false_iff, decide_eq_false_iff_not] at hx₀
       obtain ⟨rfl, ⟨rfl, hxC⟩, hxany⟩ := hx₀
       obtain ⟨c, hc, hcirr, hce⟩ := hinv A x B' rfl hred
-      refine ⟨c, ?_, hcirr, hce⟩
-      have hcC : c ∉ C' := fun h => by
-        rw [List.any_eq_false] at hxany
-        exact absurd hce (by simp [hxany c h])
-      have hcany : (C'.any fun c' => red c' c) = false := by
-        rw [List.any_eq_false]
-        intro c' hc'
-        rw [irr_eq_true] at hcirr
-        simp [hcirr c' (hC'E c' hc')]
-      rw [← hA]
-      have : markFlag red C' (c, false) = (c, false) := by simp [markFlag, hcC, hcany]
-      rw [← this]
-      exact List.mem_map_of_mem hc
+      have hcC : c ∉ C' := fun h => List.any_eq_false.1 hxany c h hce
+      exact ⟨c, hA ▸ List.mem_map.2 ⟨(c, false), hc, by simp [markFlag, hcC, hany c hcirr]⟩,
+        hcirr, hce⟩
     have hn' : (((pending S').filter (irr red E)).length + M - 1) / M ≤ n := by
       rw [hI', List.length_drop]
       have := chunks_div hM hk
@@ -939,26 +847,16 @@ theorem reduceArcs_eq {M : ℕ} (hM : 0 < M) {red : β → β → Bool} {E : Lis
     (by simp [List.map_map, Function.comp_def])
     (by
       intro S₁ e S₂ hsplit hred
-      obtain ⟨c, hcE, hcirr, hce⟩ := exists_irr_red f hlt htrans e hred
+      obtain ⟨A, B, rfl, rfl, hB⟩ := List.map_eq_append_iff.1 hsplit
+      obtain ⟨e', B', rfl, he, -⟩ := List.map_eq_cons_iff.1 hB
+      obtain rfl : e' = e := congrArg Prod.fst he
+      obtain ⟨c, hcE, hcirr, hce⟩ := exists_irr_red f hlt htrans e' hred
       refine ⟨c, ?_, hcirr, hce⟩
-      have hE : E = S₁.map Prod.fst ++ e :: S₂.map Prod.fst := by
-        have := congrArg (List.map Prod.fst) hsplit
-        simpa [List.map_map, Function.comp_def] using this
-      have hflag : ∀ y ∈ S₁, y.2 = false := fun y hy => by
-        have : y ∈ E.map fun e => (e, false) := hsplit ▸ List.mem_append_left _ hy
-        obtain ⟨_, _, rfl⟩ := List.mem_map.1 this
-        rfl
-      rw [hE] at hcE hsort
       rcases List.mem_append.1 hcE with hc | hc
-      · obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hc
-        have := hflag y hy
-        rw [← this]
-        exact hy
-      · exfalso
-        have hfe := List.pairwise_cons.1 (List.pairwise_append.1 hsort).2.1
-        rcases List.mem_cons.1 hc with rfl | hc
-        · exact absurd (hlt _ _ hce) (lt_irrefl _)
-        · exact absurd (hlt _ _ hce) (not_lt.2 (hfe.1 c hc)))
+      · exact List.mem_map_of_mem hc
+      · have hfe := (List.pairwise_cons.1 (List.pairwise_append.1 hsort).2.1).1
+        exact absurd (hlt _ _ hce)
+          (not_lt.2 (List.forall_mem_cons (p := (f e' ≤ f ·)).2 ⟨le_rfl, hfe⟩ c hc)))
     (by
       rw [hp]
       exact div_le_self' hM |>.trans (List.length_filter_le _ _))
@@ -1045,16 +943,9 @@ theorem mem_reduceArcs_intervalTest_iff [DecidableEq α] (hR : SubstringFree R) 
       exact ⟨s, ℓ', hs, (intervalTest_eq_true_iff hx).1 htest⟩
     · rintro ⟨s, ℓ', hs, hpre⟩
       exact ⟨(s, z', ℓ'), (hE _).2 ⟨rfl, hs⟩, (intervalTest_eq_true_iff hx).2 hpre⟩
-  constructor
-  · rintro ⟨⟨hz, ha⟩, hall⟩
-    refine ⟨hz, ha, fun hred => ?_⟩
-    obtain ⟨b, hb, htest⟩ := (key hz ha).2 hred
-    simpa [htest] using hall b hb
-  · rintro ⟨hz, ha, hirr⟩
-    refine ⟨⟨hz, ha⟩, fun b hb => ?_⟩
-    cases h : intervalTest Lr b (x, z', ℓ)
-    · rfl
-    · exact absurd ((key hz ha).1 ⟨b, hb, h⟩) hirr
+  refine and_assoc.trans (and_congr_right fun hz => and_congr_right fun ha => ?_)
+  rw [← key hz ha]
+  simp
 
 /-- **Record bound at one read.** Under the hypotheses of `mem_reduceArcs_intervalTest_iff`, if the
 indegree of `z` in the string graph is at most `d`, the reduction at `z` reads or writes at most
