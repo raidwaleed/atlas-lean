@@ -346,16 +346,24 @@ private noncomputable def vkRes {X : Type*} [TopologicalSpace X] (W : Set X)
   source' := Subtype.ext p.source
   target' := Subtype.ext p.target
 
+/-- Local value in one chart `W`: the functor `F` applied to the class of a path `p` with
+range in `W` (`h`), conjugated to the endpoints `O a` and `O b` by `hO`, which identifies
+`F` on points of `W` with `O`. -/
+private noncomputable def vkChart {X : Type*} [TopologicalSpace X] {G : Type*} [Groupoid G]
+    {W : Set X} (F : FundamentalGroupoid ↥W ⥤ G) {O : X → G}
+    (hO : ∀ {x : X} (hx : x ∈ W), O x = F.obj ⟨x, hx⟩)
+    {a b : X} (p : Path a b) (h : Set.range ⇑p ⊆ W) : O a ⟶ O b :=
+  eqToHom (hO (vkMem_of_subset h ⟨0, p.source⟩)) ≫
+    F.map (Path.Homotopic.Quotient.mk (vkRes W p h)) ≫
+      eqToHom (hO (vkMem_of_subset h ⟨1, p.target⟩)).symm
+
 /-- Local value in the `U` chart, conjugated to `vkObj0` endpoints. -/
 private noncomputable def vkLU {X : Type*} [TopologicalSpace X] {U V : Set X}
     {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
     (F_V : FundamentalGroupoid ↥V ⥤ G) (hCover : U ∪ V = Set.univ)
     {a b : X} (p : Path a b) (h : Set.range ⇑p ⊆ U) :
     vkObj0 F_U F_V hCover a ⟶ vkObj0 F_U F_V hCover b :=
-  eqToHom (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset h ⟨0, p.source⟩)) ≫
-    F_U.map (Path.Homotopic.Quotient.mk (vkRes U p h)) ≫
-      eqToHom (vkObj0_eq_U F_U F_V hCover
-        (vkMem_of_subset h ⟨1, p.target⟩)).symm
+  vkChart F_U (vkObj0_eq_U F_U F_V hCover) p h
 
 /-- Local value in the `V` chart, conjugated to `vkObj0` endpoints. -/
 private noncomputable def vkLV {X : Type*} [TopologicalSpace X] {U V : Set X}
@@ -366,10 +374,7 @@ private noncomputable def vkLV {X : Type*} [TopologicalSpace X] {U V : Set X}
     (hCover : U ∪ V = Set.univ)
     {a b : X} (p : Path a b) (h : Set.range ⇑p ⊆ V) :
     vkObj0 F_U F_V hCover a ⟶ vkObj0 F_U F_V hCover b :=
-  eqToHom (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset h ⟨0, p.source⟩)) ≫
-    F_V.map (Path.Homotopic.Quotient.mk (vkRes V p h)) ≫
-      eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-        (vkMem_of_subset h ⟨1, p.target⟩)).symm
+  vkChart F_V (vkObj0_eq_V F_U F_V hCompat hCover) p h
 
 /-- Any two `eqToHom`s between the same objects agree. -/
 private theorem vkEqToHom_eq {C : Type*} [Category C] {X Y : C} (p q : X = Y) :
@@ -641,140 +646,69 @@ private theorem vkComp_mid {C : Type*} [Category C] {A B M N B' D : C}
     _ = e0 ≫ f ≫ (g ≫ e1) := by rw [h, Category.id_comp]
     _ = e0 ≫ (f ≫ g) ≫ e1 := by simp only [Category.assoc]
 
-/-- Square lemma in the `U` chart: corner paths have equal `loc` composites. -/
-private theorem vkLoc_square_U {X : Type*} [TopologicalSpace X] {U V : Set X}
-    {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
-    (F_V : FundamentalGroupoid ↥V ⥤ G)
-    (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
-      (FundamentalGroupoid.map (inclusionInterRight U V)) ⋙ F_V)
-    (hCover : U ∪ V = Set.univ)
+/-- Square lemma in one chart `W`: if the four paths `bot`, `rgt`, `lft`, `top` have
+range in `W` (`hBotW`, `hRgtW`, `hLftW`, `hTopW`) and are the edges (`hbot`, `hrgt`,
+`hlft`, `htop`) of a map `g` from the unit square with values in `W` (`hg`), then the
+two corner paths have equal composites of chart values. Here `hO` identifies the
+functor `F` on points of `W` with `O`. -/
+private theorem vkChart_square {X : Type*} [TopologicalSpace X] {G : Type*} [Groupoid G]
+    {W : Set X} (F : FundamentalGroupoid ↥W ⥤ G) {O : X → G}
+    (hO : ∀ {x : X} (hx : x ∈ W), O x = F.obj ⟨x, hx⟩)
     {y00 y10 y01 y11 : X}
-    (g : C(↥unitInterval × ↥unitInterval, X)) (hg : ∀ x, g x ∈ U)
-    (bot : Path y00 y10) (rgt : Path y10 y11)
-    (lft : Path y00 y01) (top : Path y01 y11)
-    (hsBot : vkSmall U V bot) (hsRgt : vkSmall U V rgt)
-    (hsLft : vkSmall U V lft) (hsTop : vkSmall U V top)
+    (g : C(↥unitInterval × ↥unitInterval, X)) (hg : ∀ x, g x ∈ W)
+    {bot : Path y00 y10} {rgt : Path y10 y11}
+    {lft : Path y00 y01} {top : Path y01 y11}
+    (hBotW : Set.range ⇑bot ⊆ W) (hRgtW : Set.range ⇑rgt ⊆ W)
+    (hLftW : Set.range ⇑lft ⊆ W) (hTopW : Set.range ⇑top ⊆ W)
     (hbot : ∀ u : ↥unitInterval, bot u = g (u, 0))
     (hrgt : ∀ v : ↥unitInterval, rgt v = g (1, v))
     (hlft : ∀ v : ↥unitInterval, lft v = g (0, v))
     (htop : ∀ u : ↥unitInterval, top u = g (u, 1)) :
-    vkLoc F_U F_V hCompat hCover bot hsBot ≫
-      vkLoc F_U F_V hCompat hCover rgt hsRgt =
-      vkLoc F_U F_V hCompat hCover lft hsLft ≫
-        vkLoc F_U F_V hCompat hCover top hsTop := by
-  have hBotU : Set.range ⇑bot ⊆ U := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hbot u]
-    exact hg _
-  have hRgtU : Set.range ⇑rgt ⊆ U := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hrgt u]
-    exact hg _
-  have hLftU : Set.range ⇑lft ⊆ U := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hlft u]
-    exact hg _
-  have hTopU : Set.range ⇑top ⊆ U := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [htop u]
-    exact hg _
-  have eBot : vkLoc F_U F_V hCompat hCover bot hsBot =
-      vkLU F_U F_V hCover bot hBotU :=
-    vkLoc_of_mem_U F_U F_V hCompat hCover bot hsBot hBotU
-  have eRgt : vkLoc F_U F_V hCompat hCover rgt hsRgt =
-      vkLU F_U F_V hCover rgt hRgtU :=
-    vkLoc_of_mem_U F_U F_V hCompat hCover rgt hsRgt hRgtU
-  have eLft : vkLoc F_U F_V hCompat hCover lft hsLft =
-      vkLU F_U F_V hCover lft hLftU :=
-    vkLoc_of_mem_U F_U F_V hCompat hCover lft hsLft hLftU
-  have eTop : vkLoc F_U F_V hCompat hCover top hsTop =
-      vkLU F_U F_V hCover top hTopU :=
-    vkLoc_of_mem_U F_U F_V hCompat hCover top hsTop hTopU
-  rw [eBot, eRgt, eLft, eTop]
-  set gU : C(↥unitInterval × ↥unitInterval, ↥U) :=
-    ⟨fun x => ⟨g x, hg x⟩, Continuous.subtype_mk g.continuous hg⟩
-  have hbotU : ∀ u : ↥unitInterval, vkRes U bot hBotU u = gU (u, 0) :=
-    fun u => Subtype.ext (hbot u)
-  have hrgtU : ∀ v : ↥unitInterval, vkRes U rgt hRgtU v = gU (1, v) :=
-    fun v => Subtype.ext (hrgt v)
-  have hlftU : ∀ v : ↥unitInterval, vkRes U lft hLftU v = gU (0, v) :=
-    fun v => Subtype.ext (hlft v)
-  have htopU : ∀ u : ↥unitInterval, vkRes U top hTopU u = gU (u, 1) :=
-    fun u => Subtype.ext (htop u)
-  have hcorner := vk_corner_square gU (vkRes U bot hBotU) (vkRes U rgt hRgtU)
-    (vkRes U lft hLftU) (vkRes U top hTopU) hbotU hrgtU hlftU htopU
-  have hF0 := congrArg F_U.map hcorner
-  simp only [← FundamentalGroupoid.comp_eq] at hF0
-  rw [Functor.map_comp, Functor.map_comp] at hF0
-  have hF : F_U.map (Path.Homotopic.Quotient.mk (vkRes U bot hBotU)) ≫
-        F_U.map (Path.Homotopic.Quotient.mk (vkRes U rgt hRgtU)) =
-      F_U.map (Path.Homotopic.Quotient.mk (vkRes U lft hLftU)) ≫
-        F_U.map (Path.Homotopic.Quotient.mk (vkRes U top hTopU)) := hF0
-  have hmid10 := vkEqToHom_mid
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hBotU ⟨1, bot.target⟩))
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hRgtU ⟨0, rgt.source⟩))
-  have hmid01 := vkEqToHom_mid
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hLftU ⟨1, lft.target⟩))
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hTopU ⟨0, top.source⟩))
-  have hout00 := vkEqToHom_eq
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hBotU ⟨0, bot.source⟩))
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hLftU ⟨0, lft.source⟩))
-  have hout11 := vkEqToHom_eq
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hRgtU ⟨1, rgt.target⟩)).symm
-    (vkObj0_eq_U F_U F_V hCover (vkMem_of_subset hTopU ⟨1, top.target⟩)).symm
-  have hLHS : vkLU F_U F_V hCover bot hBotU ≫ vkLU F_U F_V hCover rgt hRgtU =
-      eqToHom (vkObj0_eq_U F_U F_V hCover
-        (vkMem_of_subset hBotU ⟨0, bot.source⟩)) ≫
-        (F_U.map (Path.Homotopic.Quotient.mk (vkRes U bot hBotU)) ≫
-          F_U.map (Path.Homotopic.Quotient.mk (vkRes U rgt hRgtU))) ≫
-        eqToHom (vkObj0_eq_U F_U F_V hCover
-          (vkMem_of_subset hRgtU ⟨1, rgt.target⟩)).symm := by
-    calc vkLU F_U F_V hCover bot hBotU ≫ vkLU F_U F_V hCover rgt hRgtU
-        = (eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hBotU ⟨0, bot.source⟩)) ≫
-            F_U.map (Path.Homotopic.Quotient.mk (vkRes U bot hBotU)) ≫
-            eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hBotU ⟨1, bot.target⟩)).symm) ≫
-          (eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hRgtU ⟨0, rgt.source⟩)) ≫
-            F_U.map (Path.Homotopic.Quotient.mk (vkRes U rgt hRgtU)) ≫
-            eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hRgtU ⟨1, rgt.target⟩)).symm) := rfl
-      _ = _ := vkComp_mid _ _ _ _ _ _ hmid10
-  have hRHS : vkLU F_U F_V hCover lft hLftU ≫ vkLU F_U F_V hCover top hTopU =
-      eqToHom (vkObj0_eq_U F_U F_V hCover
-        (vkMem_of_subset hLftU ⟨0, lft.source⟩)) ≫
-        (F_U.map (Path.Homotopic.Quotient.mk (vkRes U lft hLftU)) ≫
-          F_U.map (Path.Homotopic.Quotient.mk (vkRes U top hTopU))) ≫
-        eqToHom (vkObj0_eq_U F_U F_V hCover
-          (vkMem_of_subset hTopU ⟨1, top.target⟩)).symm := by
-    calc vkLU F_U F_V hCover lft hLftU ≫ vkLU F_U F_V hCover top hTopU
-        = (eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hLftU ⟨0, lft.source⟩)) ≫
-            F_U.map (Path.Homotopic.Quotient.mk (vkRes U lft hLftU)) ≫
-            eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hLftU ⟨1, lft.target⟩)).symm) ≫
-          (eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hTopU ⟨0, top.source⟩)) ≫
-            F_U.map (Path.Homotopic.Quotient.mk (vkRes U top hTopU)) ≫
-            eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hTopU ⟨1, top.target⟩)).symm) := rfl
-      _ = _ := vkComp_mid _ _ _ _ _ _ hmid01
-  rw [hLHS, hRHS, hF, hout00, hout11]
+    vkChart F hO bot hBotW ≫ vkChart F hO rgt hRgtW =
+      vkChart F hO lft hLftW ≫ vkChart F hO top hTopW := by
+  have hF := congrArg F.map (vk_corner_square
+    (⟨fun x => ⟨g x, hg x⟩, Continuous.subtype_mk g.continuous hg⟩ :
+      C(↥unitInterval × ↥unitInterval, ↥W))
+    (vkRes W bot hBotW) (vkRes W rgt hRgtW) (vkRes W lft hLftW) (vkRes W top hTopW)
+    (fun u => Subtype.ext (hbot u)) (fun v => Subtype.ext (hrgt v))
+    (fun v => Subtype.ext (hlft v)) (fun u => Subtype.ext (htop u)))
+  simp only [← FundamentalGroupoid.comp_eq] at hF
+  rw [Functor.map_comp, Functor.map_comp] at hF
+  unfold vkChart
+  rw [vkComp_mid _ _ _ _ _ _ (vkEqToHom_mid (hO (hBotW ⟨1, bot.target⟩))
+      (hO (hRgtW ⟨0, rgt.source⟩))),
+    vkComp_mid _ _ _ _ _ _ (vkEqToHom_mid (hO (hLftW ⟨1, lft.target⟩))
+      (hO (hTopW ⟨0, top.source⟩)))]
+  exact congrArg (_ ≫ · ≫ _) hF
 
-/-- Square lemma in the `V` chart. -/
-private theorem vkLoc_square_V {X : Type*} [TopologicalSpace X] {U V : Set X}
+/-- The chart value of a constant path with range in the chart (`h`) is the identity.
+Here `hO` identifies the functor `F` on points of the chart `W` with `O`. -/
+private theorem vkChart_refl {X : Type*} [TopologicalSpace X] {G : Type*} [Groupoid G]
+    {W : Set X} (F : FundamentalGroupoid ↥W ⥤ G) {O : X → G}
+    (hO : ∀ {x : X} (hx : x ∈ W), O x = F.obj ⟨x, hx⟩)
+    {a : X} (h : Set.range ⇑(Path.refl a) ⊆ W) :
+    vkChart F hO (Path.refl a) h = 𝟙 _ := by
+  have hMk : F.map (Path.Homotopic.Quotient.mk (vkRes W (Path.refl a) h)) = 𝟙 _ :=
+    CategoryTheory.Functor.map_id F _
+  unfold vkChart
+  rw [hMk]
+  exact (congrArg (_ ≫ ·) (Category.id_comp _)).trans
+    (vkEqToHom_fwd (hO (h ⟨0, rfl⟩)) (hO (h ⟨0, rfl⟩)))
+
+/-- Square lemma: if a map `g` from the unit square has all its values in `U` or all in
+`V` (`hg`), and the small paths `bot`, `rgt`, `lft`, `top` (`hsBot`, `hsRgt`, `hsLft`,
+`hsTop`) are its edges (`hbot`, `hrgt`, `hlft`, `htop`), then the two corner paths have
+equal `loc` composites. Here `hCompat` says that `F_U` and `F_V` agree on `U ∩ V`, and
+`hCover` that `U` and `V` cover `X`. -/
+private theorem vkLoc_square {X : Type*} [TopologicalSpace X] {U V : Set X}
     {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
     (F_V : FundamentalGroupoid ↥V ⥤ G)
     (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
       (FundamentalGroupoid.map (inclusionInterRight U V)) ⋙ F_V)
     (hCover : U ∪ V = Set.univ)
     {y00 y10 y01 y11 : X}
-    (g : C(↥unitInterval × ↥unitInterval, X)) (hg : ∀ x, g x ∈ V)
+    (g : C(↥unitInterval × ↥unitInterval, X))
+    (hg : (∀ x, g x ∈ U) ∨ ∀ x, g x ∈ V)
     (bot : Path y00 y10) (rgt : Path y10 y11)
     (lft : Path y00 y01) (top : Path y01 y11)
     (hsBot : vkSmall U V bot) (hsRgt : vkSmall U V rgt)
@@ -787,115 +721,17 @@ private theorem vkLoc_square_V {X : Type*} [TopologicalSpace X] {U V : Set X}
       vkLoc F_U F_V hCompat hCover rgt hsRgt =
       vkLoc F_U F_V hCompat hCover lft hsLft ≫
         vkLoc F_U F_V hCompat hCover top hsTop := by
-  have hBotV : Set.range ⇑bot ⊆ V := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hbot u]
-    exact hg _
-  have hRgtV : Set.range ⇑rgt ⊆ V := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hrgt u]
-    exact hg _
-  have hLftV : Set.range ⇑lft ⊆ V := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [hlft u]
-    exact hg _
-  have hTopV : Set.range ⇑top ⊆ V := by
-    intro x hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [htop u]
-    exact hg _
-  have eBot : vkLoc F_U F_V hCompat hCover bot hsBot =
-      vkLV F_U F_V hCompat hCover bot hBotV :=
-    vkLoc_eq_lV F_U F_V hCompat hCover hsBot hBotV
-  have eRgt : vkLoc F_U F_V hCompat hCover rgt hsRgt =
-      vkLV F_U F_V hCompat hCover rgt hRgtV :=
-    vkLoc_eq_lV F_U F_V hCompat hCover hsRgt hRgtV
-  have eLft : vkLoc F_U F_V hCompat hCover lft hsLft =
-      vkLV F_U F_V hCompat hCover lft hLftV :=
-    vkLoc_eq_lV F_U F_V hCompat hCover hsLft hLftV
-  have eTop : vkLoc F_U F_V hCompat hCover top hsTop =
-      vkLV F_U F_V hCompat hCover top hTopV :=
-    vkLoc_eq_lV F_U F_V hCompat hCover hsTop hTopV
-  rw [eBot, eRgt, eLft, eTop]
-  set gV : C(↥unitInterval × ↥unitInterval, ↥V) :=
-    ⟨fun x => ⟨g x, hg x⟩, Continuous.subtype_mk g.continuous hg⟩
-  have hbotV : ∀ u : ↥unitInterval, vkRes V bot hBotV u = gV (u, 0) :=
-    fun u => Subtype.ext (hbot u)
-  have hrgtV : ∀ v : ↥unitInterval, vkRes V rgt hRgtV v = gV (1, v) :=
-    fun v => Subtype.ext (hrgt v)
-  have hlftV : ∀ v : ↥unitInterval, vkRes V lft hLftV v = gV (0, v) :=
-    fun v => Subtype.ext (hlft v)
-  have htopV : ∀ u : ↥unitInterval, vkRes V top hTopV u = gV (u, 1) :=
-    fun u => Subtype.ext (htop u)
-  have hcorner := vk_corner_square gV (vkRes V bot hBotV) (vkRes V rgt hRgtV)
-    (vkRes V lft hLftV) (vkRes V top hTopV) hbotV hrgtV hlftV htopV
-  have hF0 := congrArg F_V.map hcorner
-  simp only [← FundamentalGroupoid.comp_eq] at hF0
-  rw [Functor.map_comp, Functor.map_comp] at hF0
-  have hF : F_V.map (Path.Homotopic.Quotient.mk (vkRes V bot hBotV)) ≫
-        F_V.map (Path.Homotopic.Quotient.mk (vkRes V rgt hRgtV)) =
-      F_V.map (Path.Homotopic.Quotient.mk (vkRes V lft hLftV)) ≫
-        F_V.map (Path.Homotopic.Quotient.mk (vkRes V top hTopV)) := hF0
-  have hmid10 := vkEqToHom_mid
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hBotV ⟨1, bot.target⟩))
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hRgtV ⟨0, rgt.source⟩))
-  have hmid01 := vkEqToHom_mid
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hLftV ⟨1, lft.target⟩))
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hTopV ⟨0, top.source⟩))
-  have hout00 := vkEqToHom_eq
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hBotV ⟨0, bot.source⟩))
-    (vkObj0_eq_V F_U F_V hCompat hCover (vkMem_of_subset hLftV ⟨0, lft.source⟩))
-  have hout11 := vkEqToHom_eq
-    (vkObj0_eq_V F_U F_V hCompat hCover
-      (vkMem_of_subset hRgtV ⟨1, rgt.target⟩)).symm
-    (vkObj0_eq_V F_U F_V hCompat hCover
-      (vkMem_of_subset hTopV ⟨1, top.target⟩)).symm
-  have hLHS : vkLV F_U F_V hCompat hCover bot hBotV ≫
-      vkLV F_U F_V hCompat hCover rgt hRgtV =
-      eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-        (vkMem_of_subset hBotV ⟨0, bot.source⟩)) ≫
-        (F_V.map (Path.Homotopic.Quotient.mk (vkRes V bot hBotV)) ≫
-          F_V.map (Path.Homotopic.Quotient.mk (vkRes V rgt hRgtV))) ≫
-        eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-          (vkMem_of_subset hRgtV ⟨1, rgt.target⟩)).symm := by
-    calc vkLV F_U F_V hCompat hCover bot hBotV ≫
-            vkLV F_U F_V hCompat hCover rgt hRgtV
-        = (eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hBotV ⟨0, bot.source⟩)) ≫
-            F_V.map (Path.Homotopic.Quotient.mk (vkRes V bot hBotV)) ≫
-            eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hBotV ⟨1, bot.target⟩)).symm) ≫
-          (eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hRgtV ⟨0, rgt.source⟩)) ≫
-            F_V.map (Path.Homotopic.Quotient.mk (vkRes V rgt hRgtV)) ≫
-            eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hRgtV ⟨1, rgt.target⟩)).symm) := rfl
-      _ = _ := vkComp_mid _ _ _ _ _ _ hmid10
-  have hRHS : vkLV F_U F_V hCompat hCover lft hLftV ≫
-      vkLV F_U F_V hCompat hCover top hTopV =
-      eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-        (vkMem_of_subset hLftV ⟨0, lft.source⟩)) ≫
-        (F_V.map (Path.Homotopic.Quotient.mk (vkRes V lft hLftV)) ≫
-          F_V.map (Path.Homotopic.Quotient.mk (vkRes V top hTopV))) ≫
-        eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-          (vkMem_of_subset hTopV ⟨1, top.target⟩)).symm := by
-    calc vkLV F_U F_V hCompat hCover lft hLftV ≫
-            vkLV F_U F_V hCompat hCover top hTopV
-        = (eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hLftV ⟨0, lft.source⟩)) ≫
-            F_V.map (Path.Homotopic.Quotient.mk (vkRes V lft hLftV)) ≫
-            eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hLftV ⟨1, lft.target⟩)).symm) ≫
-          (eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hTopV ⟨0, top.source⟩)) ≫
-            F_V.map (Path.Homotopic.Quotient.mk (vkRes V top hTopV)) ≫
-            eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hTopV ⟨1, top.target⟩)).symm) := rfl
-      _ = _ := vkComp_mid _ _ _ _ _ _ hmid01
-  rw [hLHS, hRHS, hF, hout00, hout11]
+  have hr : ∀ {W : Set X} {a b : X} {p : Path a b}
+      {e : ↥unitInterval → ↥unitInterval × ↥unitInterval},
+      (∀ x, g x ∈ W) → (∀ t, p t = g (e t)) → Set.range ⇑p ⊆ W :=
+    fun h hp => Set.range_subset_iff.mpr fun t => hp t ▸ h _
+  rcases hg with hg | hg
+  · rw [vkLoc_of_mem_U _ _ _ _ _ _ (hr hg hbot), vkLoc_of_mem_U _ _ _ _ _ _ (hr hg hrgt),
+      vkLoc_of_mem_U _ _ _ _ _ _ (hr hg hlft), vkLoc_of_mem_U _ _ _ _ _ _ (hr hg htop)]
+    exact vkChart_square F_U _ g hg _ _ _ _ hbot hrgt hlft htop
+  · rw [vkLoc_eq_lV _ _ _ _ _ (hr hg hbot), vkLoc_eq_lV _ _ _ _ _ (hr hg hrgt),
+      vkLoc_eq_lV _ _ _ _ _ (hr hg hlft), vkLoc_eq_lV _ _ _ _ _ (hr hg htop)]
+    exact vkChart_square F_V _ g hg _ _ _ _ hbot hrgt hlft htop
 
 /-- Constant paths have trivial local value: `loc` is the `eqToHom` from `a = b`. -/
 private theorem vkLoc_const {X : Type*} [TopologicalSpace X] {U V : Set X}
@@ -914,66 +750,15 @@ private theorem vkLoc_const {X : Type*} [TopologicalSpace X] {U V : Set X}
   have hp : p = Path.refl a := Path.ext (funext hconst)
   subst hp
   simp only [eqToHom_refl]
-  by_cases hU : Set.range (⇑(Path.refl a)) ⊆ U
-  · have hLoc : vkLoc F_U F_V hCompat hCover (Path.refl a) hs =
-        vkLU F_U F_V hCover (Path.refl a) hU :=
-      vkLoc_of_mem_U F_U F_V hCompat hCover _ hs hU
-    rw [hLoc]
-    have hRes : vkRes U (Path.refl a) hU =
-        Path.refl (⟨a, hU ⟨0, (Path.refl a).source⟩⟩ : ↥U) := by
-      apply Path.ext
-      rfl
-    have hMk : F_U.map (Path.Homotopic.Quotient.mk (vkRes U (Path.refl a) hU)) =
-        𝟙 _ := by
-      calc F_U.map (Path.Homotopic.Quotient.mk (vkRes U (Path.refl a) hU))
-          = F_U.map (Path.Homotopic.Quotient.mk
-            (Path.refl (⟨a, hU ⟨0, (Path.refl a).source⟩⟩ : ↥U))) :=
-            congrArg _ (congrArg _ hRes)
-        _ = 𝟙 _ := CategoryTheory.Functor.map_id _ _
-    have hLU : vkLU F_U F_V hCover (Path.refl a) hU = 𝟙 _ := by
-      calc vkLU F_U F_V hCover (Path.refl a) hU
-          = eqToHom (vkObj0_eq_U F_U F_V hCover
-            (vkMem_of_subset hU ⟨0, (Path.refl a).source⟩)) ≫ 𝟙 _ ≫
-            eqToHom (vkObj0_eq_U F_U F_V hCover
-              (vkMem_of_subset hU ⟨1, (Path.refl a).target⟩)).symm :=
-            congrArg (_ ≫ · ≫ _) hMk
-        _ = 𝟙 _ := by
-            simp only [Category.id_comp]
-            exact (CategoryTheory.eqToHom_trans _ _).trans
-              (CategoryTheory.eqToHom_refl _ _)
-    rw [hLU]
-  · have hV : Set.range (⇑(Path.refl a)) ⊆ V :=
-      hs.resolve_left hU
-    have hLoc : vkLoc F_U F_V hCompat hCover (Path.refl a) hs =
-        vkLV F_U F_V hCompat hCover (Path.refl a) hV := by
-      exact vkLoc_of_mem_V F_U F_V hCompat hCover _ hs hV hU
-    rw [hLoc]
-    have hRes : vkRes V (Path.refl a) hV =
-        Path.refl (⟨a, hV ⟨0, (Path.refl a).source⟩⟩ : ↥V) := by
-      apply Path.ext
-      rfl
-    have hMk : F_V.map (Path.Homotopic.Quotient.mk (vkRes V (Path.refl a) hV)) =
-        𝟙 _ := by
-      calc F_V.map (Path.Homotopic.Quotient.mk (vkRes V (Path.refl a) hV))
-          = F_V.map (Path.Homotopic.Quotient.mk
-            (Path.refl (⟨a, hV ⟨0, (Path.refl a).source⟩⟩ : ↥V))) :=
-            congrArg _ (congrArg _ hRes)
-        _ = 𝟙 _ := CategoryTheory.Functor.map_id _ _
-    have hLV : vkLV F_U F_V hCompat hCover (Path.refl a) hV = 𝟙 _ := by
-      calc vkLV F_U F_V hCompat hCover (Path.refl a) hV
-          = eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-            (vkMem_of_subset hV ⟨0, (Path.refl a).source⟩)) ≫ 𝟙 _ ≫
-            eqToHom (vkObj0_eq_V F_U F_V hCompat hCover
-              (vkMem_of_subset hV ⟨1, (Path.refl a).target⟩)).symm :=
-            congrArg (_ ≫ · ≫ _) hMk
-        _ = 𝟙 _ := by
-            simp only [Category.id_comp]
-            exact (CategoryTheory.eqToHom_trans _ _).trans
-              (CategoryTheory.eqToHom_refl _ _)
-    rw [hLV]
+  exact hs.elim
+    (fun h => (vkLoc_of_mem_U F_U F_V hCompat hCover _ hs h).trans (vkChart_refl F_U _ h))
+    (fun h => (vkLoc_eq_lV F_U F_V hCompat hCover hs h).trans (vkChart_refl F_V _ h))
 
-/-- Refinement in the `U` chart: splitting a subpath in two. -/
-private theorem vkLoc_refine_U {X : Type*} [TopologicalSpace X] {U V : Set X}
+/-- Refinement: for times `s ≤ t ≤ u` (`hst`, `htu`), if the subpath of `γ` from `s` to
+`u` and its two parts split at `t` are small (`hsSU`, `hsST`, `hsTU`), then the `loc`
+values of the parts compose to `loc` of the whole. Here `hCompat` says that `F_U` and
+`F_V` agree on `U ∩ V`, and `hCover` that `U` and `V` cover `X`. -/
+private theorem vkLoc_refine {X : Type*} [TopologicalSpace X] {U V : Set X}
     {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
     (F_V : FundamentalGroupoid ↥V ⥤ G)
     (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
@@ -983,8 +768,7 @@ private theorem vkLoc_refine_U {X : Type*} [TopologicalSpace X] {U V : Set X}
     (hst : s ≤ t) (htu : t ≤ u)
     (hsST : vkSmall U V (γ.subpath s t))
     (hsTU : vkSmall U V (γ.subpath t u))
-    (hsSU : vkSmall U V (γ.subpath s u))
-    (hW : Set.range ⇑(γ.subpath s u) ⊆ U) :
+    (hsSU : vkSmall U V (γ.subpath s u)) :
     vkLoc F_U F_V hCompat hCover (γ.subpath s t) hsST ≫
       vkLoc F_U F_V hCompat hCover (γ.subpath t u) hsTU =
       vkLoc F_U F_V hCompat hCover (γ.subpath s u) hsSU := by
@@ -1003,36 +787,13 @@ private theorem vkLoc_refine_U {X : Type*} [TopologicalSpace X] {U V : Set X}
       g (u_, v) = γ (Set.Icc.convexComb (Set.Icc.convexComb s t u_) u v :
         ↥unitInterval) :=
     fun u_ v => rfl
-  have hgU : ∀ x : ↥unitInterval × ↥unitInterval, g x ∈ U := by
+  have hrange : ∀ x, g x ∈ Set.range ⇑(γ.subpath s u) := by
     intro x
-    have hsc : s ≤ (Set.Icc.convexComb s t x.1 : ↥unitInterval) :=
-      Set.Icc.le_convexComb hst x.1
-    have hct : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤ t :=
-      Set.Icc.convexComb_le hst x.1
     have hcu : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤ u :=
-      le_trans hct htu
-    have hcw : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤
-        (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-          ↥unitInterval) :=
-      Set.Icc.le_convexComb hcu x.2
-    have hwu : (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ≤ u :=
-      Set.Icc.convexComb_le hcu x.2
-    have hsw : s ≤ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) :=
-      le_trans hsc hcw
-    have hmem : (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ∈ Set.Icc s u :=
-      Set.mem_Icc.mpr ⟨hsw, hwu⟩
-    have hrange : γ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ∈ Set.range ⇑(γ.subpath s u) := by
-      rw [Path.range_subpath_of_le _ _ _ hsu]
-      exact ⟨_, hmem, rfl⟩
-    have hgx : g x = γ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) :=
-      hg_eq x.1 x.2
-    rw [hgx]
-    exact hW hrange
+      (Set.Icc.convexComb_le hst x.1).trans htu
+    rw [Path.range_subpath_of_le _ _ _ hsu]
+    exact ⟨_, Set.mem_Icc.mpr ⟨(Set.Icc.le_convexComb hst x.1).trans
+      (Set.Icc.le_convexComb hcu x.2), Set.Icc.convexComb_le hcu x.2⟩, rfl⟩
   have hbot : ∀ w : ↥unitInterval, (γ.subpath s t) w = g (w, 0) := by
     intro w
     rw [hsub s t w, hg_eq w 0, Set.Icc.convexComb_zero]
@@ -1047,112 +808,14 @@ private theorem vkLoc_refine_U {X : Type*} [TopologicalSpace X] {U V : Set X}
   have htop : ∀ w : ↥unitInterval, (Path.refl (γ u)) w = g (w, 1) := by
     intro w
     rw [hrefl w, hg_eq w 1, Set.Icc.convexComb_one]
-  have hmem_u : γ u ∈ U := by
-    have h1 : (γ.subpath s u) 1 = γ u := by
-      rw [hsub s u 1, Set.Icc.convexComb_one]
-    exact hW ⟨1, h1⟩
-  have hsTop : vkSmall U V (Path.refl (γ u)) := by
-    left
-    intro x hx
-    obtain ⟨w, hw⟩ := hx
-    rw [← hw, hrefl w]
-    exact hmem_u
-  have hsq := vkLoc_square_U F_U F_V hCompat hCover g hgU
-    (γ.subpath s t) (γ.subpath t u) (γ.subpath s u) (Path.refl (γ u))
-    hsST hsTU hsSU hsTop hbot hrgt hlft htop
-  have hrefl1 : vkLoc F_U F_V hCompat hCover (Path.refl (γ u)) hsTop = 𝟙 _ := by
-    have hc := vkLoc_const F_U F_V hCompat hCover hsTop (fun w => hrefl w)
-    rw [hc]
-    exact CategoryTheory.eqToHom_refl _ _
-  rw [hrefl1, Category.comp_id] at hsq
-  exact hsq
-
-/-- Refinement in the `V` chart: splitting a subpath in two. -/
-private theorem vkLoc_refine_V {X : Type*} [TopologicalSpace X] {U V : Set X}
-    {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
-    (F_V : FundamentalGroupoid ↥V ⥤ G)
-    (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
-      (FundamentalGroupoid.map (inclusionInterRight U V)) ⋙ F_V)
-    (hCover : U ∪ V = Set.univ)
-    {a b : X} (γ : Path a b) {s t u : ↥unitInterval}
-    (hst : s ≤ t) (htu : t ≤ u)
-    (hsST : vkSmall U V (γ.subpath s t))
-    (hsTU : vkSmall U V (γ.subpath t u))
-    (hsSU : vkSmall U V (γ.subpath s u))
-    (hW : Set.range ⇑(γ.subpath s u) ⊆ V) :
-    vkLoc F_U F_V hCompat hCover (γ.subpath s t) hsST ≫
-      vkLoc F_U F_V hCompat hCover (γ.subpath t u) hsTU =
-      vkLoc F_U F_V hCompat hCover (γ.subpath s u) hsSU := by
-  have hsu : s ≤ u := le_trans hst htu
-  have hsub : ∀ (p q : ↥unitInterval) (w : ↥unitInterval),
-      (γ.subpath p q) w = γ (Set.Icc.convexComb p q w : ↥unitInterval) :=
-    fun p q w => rfl
-  have hinner : Continuous (fun p : ↥unitInterval × ↥unitInterval =>
-      (Set.Icc.convexComb (Set.Icc.convexComb s t p.1) u p.2 :
-        ↥unitInterval)) := by
-    fun_prop
-  set g : C(↥unitInterval × ↥unitInterval, X) :=
-    ⟨fun p => γ (Set.Icc.convexComb (Set.Icc.convexComb s t p.1) u p.2 :
-      ↥unitInterval), γ.continuous.comp hinner⟩ with hgdef
-  have hg_eq : ∀ u_ v : ↥unitInterval,
-      g (u_, v) = γ (Set.Icc.convexComb (Set.Icc.convexComb s t u_) u v :
-        ↥unitInterval) :=
-    fun u_ v => rfl
-  have hgV : ∀ x : ↥unitInterval × ↥unitInterval, g x ∈ V := by
-    intro x
-    have hsc : s ≤ (Set.Icc.convexComb s t x.1 : ↥unitInterval) :=
-      Set.Icc.le_convexComb hst x.1
-    have hct : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤ t :=
-      Set.Icc.convexComb_le hst x.1
-    have hcu : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤ u :=
-      le_trans hct htu
-    have hcw : (Set.Icc.convexComb s t x.1 : ↥unitInterval) ≤
-        (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-          ↥unitInterval) :=
-      Set.Icc.le_convexComb hcu x.2
-    have hwu : (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ≤ u :=
-      Set.Icc.convexComb_le hcu x.2
-    have hsw : s ≤ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) :=
-      le_trans hsc hcw
-    have hmem : (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ∈ Set.Icc s u :=
-      Set.mem_Icc.mpr ⟨hsw, hwu⟩
-    have hrange : γ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) ∈ Set.range ⇑(γ.subpath s u) := by
-      rw [Path.range_subpath_of_le _ _ _ hsu]
-      exact ⟨_, hmem, rfl⟩
-    have hgx : g x = γ (Set.Icc.convexComb (Set.Icc.convexComb s t x.1) u x.2 :
-        ↥unitInterval) :=
-      hg_eq x.1 x.2
-    rw [hgx]
-    exact hW hrange
-  have hbot : ∀ w : ↥unitInterval, (γ.subpath s t) w = g (w, 0) := by
-    intro w
-    rw [hsub s t w, hg_eq w 0, Set.Icc.convexComb_zero]
-  have hrgt : ∀ v : ↥unitInterval, (γ.subpath t u) v = g (1, v) := by
-    intro v
-    rw [hsub t u v, hg_eq 1 v, Set.Icc.convexComb_one]
-  have hlft : ∀ v : ↥unitInterval, (γ.subpath s u) v = g (0, v) := by
-    intro v
-    rw [hsub s u v, hg_eq 0 v, Set.Icc.convexComb_zero]
-  have hrefl : ∀ w : ↥unitInterval, (Path.refl (γ u)) w = γ u :=
-    fun w => rfl
-  have htop : ∀ w : ↥unitInterval, (Path.refl (γ u)) w = g (w, 1) := by
-    intro w
-    rw [hrefl w, hg_eq w 1, Set.Icc.convexComb_one]
-  have hmem_u : γ u ∈ V := by
-    have h1 : (γ.subpath s u) 1 = γ u := by
-      rw [hsub s u 1, Set.Icc.convexComb_one]
-    exact hW ⟨1, h1⟩
-  have hsTop : vkSmall U V (Path.refl (γ u)) := by
-    right
-    intro x hx
-    obtain ⟨w, hw⟩ := hx
-    rw [← hw, hrefl w]
-    exact hmem_u
-  have hsq := vkLoc_square_V F_U F_V hCompat hCover g hgV
+  have hrangeTop : Set.range ⇑(Path.refl (γ u)) ⊆ Set.range ⇑(γ.subpath s u) := by
+    refine Set.range_subset_iff.mpr fun w => ?_
+    rw [htop w]
+    exact hrange _
+  have hsTop : vkSmall U V (Path.refl (γ u)) :=
+    hsSU.imp hrangeTop.trans hrangeTop.trans
+  have hsq := vkLoc_square F_U F_V hCompat hCover g
+    (hsSU.imp (fun h x => h (hrange x)) (fun h x => h (hrange x)))
     (γ.subpath s t) (γ.subpath t u) (γ.subpath s u) (Path.refl (γ u))
     hsST hsTU hsSU hsTop hbot hrgt hlft htop
   have hrefl1 : vkLoc F_U F_V hCompat hCover (Path.refl (γ u)) hsTop = 𝟙 _ := by
@@ -1388,8 +1051,11 @@ private noncomputable def vkChain {X : Type*} [TopologicalSpace X] {U V : Set X}
       (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1))) (fun k => hA k) N ≫
       eqToHom (congrArg _ ((congrArg γ (vkGrid_top hN le_rfl)).trans γ.target))
 
-/-- A chain over a monotone time grid inside `U` equals `loc` of the long subpath. -/
-private theorem vkTelescope_U {X : Type*} [TopologicalSpace X] {U V : Set X}
+/-- Telescoping: along a monotone time grid `τ` (`hτ`) with small pieces (`hs`), if the
+subpath of `γ` from `τ 0` to `τ j` is small for every `j ≤ m` (`hW`), then the chain of
+the first `m` pieces equals `loc` of the subpath from `τ 0` to `τ m`. Here `hCompat`
+says that `F_U` and `F_V` agree on `U ∩ V`, and `hCover` that `U` and `V` cover `X`. -/
+private theorem vkTelescope {X : Type*} [TopologicalSpace X] {U V : Set X}
     {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
     (F_V : FundamentalGroupoid ↥V ⥤ G)
     (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
@@ -1398,75 +1064,25 @@ private theorem vkTelescope_U {X : Type*} [TopologicalSpace X] {U V : Set X}
     {a b : X} (γ : Path a b) (τ : ℕ → ↥unitInterval)
     (hτ : Monotone τ)
     (hs : ∀ k, vkSmall U V (γ.subpath (τ k) (τ (k + 1))))
-    (m : ℕ) (hW : ∀ j, j ≤ m → Set.range ⇑(γ.subpath (τ 0) (τ j)) ⊆ U) :
+    (m : ℕ) (hW : ∀ j, j ≤ m → vkSmall U V (γ.subpath (τ 0) (τ j))) :
     vkChainSeq F_U F_V hCompat hCover (fun k => γ (τ k))
       (fun k => γ.subpath (τ k) (τ (k + 1))) hs m =
-      vkLoc F_U F_V hCompat hCover (γ.subpath (τ 0) (τ m))
-        (Or.inl (hW m le_rfl)) := by
-  revert hW
+      vkLoc F_U F_V hCompat hCover (γ.subpath (τ 0) (τ m)) (hW m le_rfl) := by
   induction m with
   | zero =>
-    intro hW
     rw [vkChainSeq_zero]
     have hsub0 : ∀ w : ↥unitInterval, (γ.subpath (τ 0) (τ 0)) w = γ (τ 0) := by
       intro w
       have e : (γ.subpath (τ 0) (τ 0)) w =
           γ (Set.Icc.convexComb (τ 0) (τ 0) w : ↥unitInterval) := rfl
       rw [e, Set.Icc.convexComb_eq]
-    have hc := vkLoc_const F_U F_V hCompat hCover (Or.inl (hW 0 le_rfl)) hsub0
-    rw [hc]
+    rw [vkLoc_const F_U F_V hCompat hCover (hW 0 le_rfl) hsub0]
     exact (CategoryTheory.eqToHom_refl _ _).symm
   | succ m ih =>
-    intro hW
-    have hWm : ∀ j, j ≤ m → Set.range ⇑(γ.subpath (τ 0) (τ j)) ⊆ U :=
-      fun j hj => hW j (by omega)
-    have ihm := ih hWm
-    have h01 : τ 0 ≤ τ m := hτ (Nat.zero_le m)
-    have h12 : τ m ≤ τ (m + 1) := hτ (Nat.le_succ m)
-    rw [vkChainSeq_succ, ihm]
-    exact vkLoc_refine_U F_U F_V hCompat hCover γ h01 h12
-      (Or.inl (hWm m le_rfl)) (hs m) (Or.inl (hW (m + 1) le_rfl))
-      (hW (m + 1) le_rfl)
+    rw [vkChainSeq_succ, ih fun j hj => hW j (by omega)]
+    exact vkLoc_refine F_U F_V hCompat hCover γ (hτ (Nat.zero_le m))
+      (hτ (Nat.le_succ m)) (hW m (Nat.le_succ m)) (hs m) (hW (m + 1) le_rfl)
 
-/-- A chain over a monotone time grid inside `V` equals `loc` of the long subpath. -/
-private theorem vkTelescope_V {X : Type*} [TopologicalSpace X] {U V : Set X}
-    {G : Type*} [Groupoid G] (F_U : FundamentalGroupoid ↥U ⥤ G)
-    (F_V : FundamentalGroupoid ↥V ⥤ G)
-    (hCompat : (FundamentalGroupoid.map (inclusionInterLeft U V)) ⋙ F_U =
-      (FundamentalGroupoid.map (inclusionInterRight U V)) ⋙ F_V)
-    (hCover : U ∪ V = Set.univ)
-    {a b : X} (γ : Path a b) (τ : ℕ → ↥unitInterval)
-    (hτ : Monotone τ)
-    (hs : ∀ k, vkSmall U V (γ.subpath (τ k) (τ (k + 1))))
-    (m : ℕ) (hW : ∀ j, j ≤ m → Set.range ⇑(γ.subpath (τ 0) (τ j)) ⊆ V) :
-    vkChainSeq F_U F_V hCompat hCover (fun k => γ (τ k))
-      (fun k => γ.subpath (τ k) (τ (k + 1))) hs m =
-      vkLoc F_U F_V hCompat hCover (γ.subpath (τ 0) (τ m))
-        (Or.inr (hW m le_rfl)) := by
-  revert hW
-  induction m with
-  | zero =>
-    intro hW
-    rw [vkChainSeq_zero]
-    have hsub0 : ∀ w : ↥unitInterval, (γ.subpath (τ 0) (τ 0)) w = γ (τ 0) := by
-      intro w
-      have e : (γ.subpath (τ 0) (τ 0)) w =
-          γ (Set.Icc.convexComb (τ 0) (τ 0) w : ↥unitInterval) := rfl
-      rw [e, Set.Icc.convexComb_eq]
-    have hc := vkLoc_const F_U F_V hCompat hCover (Or.inr (hW 0 le_rfl)) hsub0
-    rw [hc]
-    exact (CategoryTheory.eqToHom_refl _ _).symm
-  | succ m ih =>
-    intro hW
-    have hWm : ∀ j, j ≤ m → Set.range ⇑(γ.subpath (τ 0) (τ j)) ⊆ V :=
-      fun j hj => hW j (by omega)
-    have ihm := ih hWm
-    have h01 : τ 0 ≤ τ m := hτ (Nat.zero_le m)
-    have h12 : τ m ≤ τ (m + 1) := hτ (Nat.le_succ m)
-    rw [vkChainSeq_succ, ihm]
-    exact vkLoc_refine_V F_U F_V hCompat hCover γ h01 h12
-      (Or.inr (hWm m le_rfl)) (hs m) (Or.inr (hW (m + 1) le_rfl))
-      (hW (m + 1) le_rfl)
 /-- Grid points at index `0` agree across refinements. -/
 private theorem vkGrid_zero_eq {N M : ℕ} : vkGrid (M * N) 0 = vkGrid N 0 := by
   rw [vkGrid_zero, vkGrid_zero]
@@ -1599,203 +1215,17 @@ private theorem vkGrid_indep_aux {X : Type*} [TopologicalSpace X] {U V : Set X}
       (fun k => γ (vkGrid (M * N) k))
       (fun k => γ.subpath (vkGrid (M * N) k) (vkGrid (M * N) (k + 1)))
       (fun k => hANM k) (M * j) M
-    have hmid : eqToHom (congrArg (vkObj0 F_U F_V hCover)
-          (congrArg γ (vkGrid_block_eq' hN hM hj))).symm ≫
-        eqToHom (congrArg (vkObj0 F_U F_V hCover) (hzdata 0 (Nat.zero_le M))) ≫
-        eqToHom (congrArg (vkObj0 F_U F_V hCover)
-          ((γ.subpath (τ 0) (τ M)).source.symm.trans
-            ((heqUN 0).trans (γ.subpath (vkGrid N j) (vkGrid N (j + 1))).source))) =
-        𝟙 _ := by
-      rw [CategoryTheory.eqToHom_trans, CategoryTheory.eqToHom_trans]
-      exact CategoryTheory.eqToHom_refl _ _
-    have hblockM : vkGrid (M * N) (M * j + M) = vkGrid N (j + 1) := by
-      rw [show M * j + M = M * (j + 1) from by ring]
-      exact vkGrid_block_eq' hN hM hj1
-    have hback : eqToHom (congrArg (vkObj0 F_U F_V hCover)
-          ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-            ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-        eqToHom (congrArg (vkObj0 F_U F_V hCover)
-          (hzdata M le_rfl)).symm =
-        eqToHom (congrArg (vkObj0 F_U F_V hCover)
-          (congrArg γ hblockM)).symm := by
-      rw [CategoryTheory.eqToHom_trans]
-    rcases hA j with hUj | hVj
-    · have hcellU : γ '' Set.Icc (vkGrid N j) (vkGrid N (j + 1)) ⊆ U := by
-        rw [← Path.range_subpath_of_le _ _ _ (vkGrid_mono _ (Nat.le_succ j))]
-        exact hUj
-      have hWblock : ∀ t, t ≤ M →
-          Set.range ⇑(γ.subpath (τ 0) (τ t)) ⊆ U :=
-        fun t ht => (hsub_cell t ht).trans hcellU
-      have htele := vkTelescope_U F_U F_V hCompat hCover γ τ hτmono hsτ M hWblock
-      have hloc := vkLoc_congr F_U F_V hCompat hCover
-        (Or.inl (hWblock M le_rfl)) (hA j) heqUN
-      calc vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid (M * N) k))
-              (fun k => γ.subpath (vkGrid (M * N) k) (vkGrid (M * N) (k + 1)))
-              (fun k => hANM k) (M * j + M)
-          = ((eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ vkGrid_zero_eq)) ≫
-              vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-                (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-                (fun k => hA k) j ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ (vkGrid_block_eq' hN hM hj))).symm)) ≫
-            (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata 0 (Nat.zero_le M))) ≫
-              (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (τ 0) (τ M)).source.symm.trans
-                    ((heqUN 0).trans
-                      (γ.subpath (vkGrid N j) (vkGrid N (j + 1))).source))) ≫
-                vkLoc F_U F_V hCompat hCover
-                  (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-                eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                    ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata M le_rfl)).symm)) := by
-            rw [happ, ihm, hbridge, htele, hloc]
-            simp only [Category.assoc]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            ((eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ (vkGrid_block_eq' hN hM hj))).symm ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata 0 (Nat.zero_le M))) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                ((γ.subpath (τ 0) (τ M)).source.symm.trans
-                  ((heqUN 0).trans
-                    (γ.subpath (vkGrid N j) (vkGrid N (j + 1))).source)))) ≫
-              (vkLoc F_U F_V hCompat hCover
-                (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-                (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                    ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                      ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-                  eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                    (hzdata M le_rfl)).symm))) := by
-            simp only [Category.assoc]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            (vkLoc F_U F_V hCompat hCover
-              (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-              (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                    ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-                eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  (hzdata M le_rfl)).symm)) := by
-            rw [hmid, Category.id_comp]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            (vkLoc F_U F_V hCompat hCover
-              (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ hblockM)).symm) := by
-            rw [hback]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            (vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-              vkLoc F_U F_V hCompat hCover
-                (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j)) ≫
-            eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ hblockM)).symm := by
-            simp only [Category.assoc]
-    · have hcellV : γ '' Set.Icc (vkGrid N j) (vkGrid N (j + 1)) ⊆ V := by
-        rw [← Path.range_subpath_of_le _ _ _ (vkGrid_mono _ (Nat.le_succ j))]
-        exact hVj
-      have hWblock : ∀ t, t ≤ M →
-          Set.range ⇑(γ.subpath (τ 0) (τ t)) ⊆ V :=
-        fun t ht => (hsub_cell t ht).trans hcellV
-      have htele := vkTelescope_V F_U F_V hCompat hCover γ τ hτmono hsτ M hWblock
-      have hloc := vkLoc_congr F_U F_V hCompat hCover
-        (Or.inr (hWblock M le_rfl)) (hA j) heqUN
-      calc vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid (M * N) k))
-              (fun k => γ.subpath (vkGrid (M * N) k) (vkGrid (M * N) (k + 1)))
-              (fun k => hANM k) (M * j + M)
-          = ((eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ vkGrid_zero_eq)) ≫
-              vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-                (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-                (fun k => hA k) j ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ (vkGrid_block_eq' hN hM hj))).symm)) ≫
-            (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata 0 (Nat.zero_le M))) ≫
-              (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (τ 0) (τ M)).source.symm.trans
-                    ((heqUN 0).trans
-                      (γ.subpath (vkGrid N j) (vkGrid N (j + 1))).source))) ≫
-                vkLoc F_U F_V hCompat hCover
-                  (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-                eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                    ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata M le_rfl)).symm)) := by
-            rw [happ, ihm, hbridge, htele, hloc]
-            simp only [Category.assoc]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            ((eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ (vkGrid_block_eq' hN hM hj))).symm ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (hzdata 0 (Nat.zero_le M))) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                ((γ.subpath (τ 0) (τ M)).source.symm.trans
-                  ((heqUN 0).trans
-                    (γ.subpath (vkGrid N j) (vkGrid N (j + 1))).source)))) ≫
-              (vkLoc F_U F_V hCompat hCover
-                (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-                (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                    ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                      ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-                  eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                    (hzdata M le_rfl)).symm))) := by
-            simp only [Category.assoc]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            (vkLoc F_U F_V hCompat hCover
-              (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-              (eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  ((γ.subpath (vkGrid N j) (vkGrid N (j + 1))).target.symm.trans
-                    ((heqUN 1).symm.trans (γ.subpath (τ 0) (τ M)).target))) ≫
-                eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                  (hzdata M le_rfl)).symm)) := by
-            rw [hmid, Category.id_comp]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-            (vkLoc F_U F_V hCompat hCover
-              (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j) ≫
-              eqToHom (congrArg (vkObj0 F_U F_V hCover)
-                (congrArg γ hblockM)).symm) := by
-            rw [hback]
-        _ = eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ vkGrid_zero_eq)) ≫
-            (vkChainSeq F_U F_V hCompat hCover (fun k => γ (vkGrid N k))
-              (fun k => γ.subpath (vkGrid N k) (vkGrid N (k + 1)))
-              (fun k => hA k) j ≫
-              vkLoc F_U F_V hCompat hCover
-                (γ.subpath (vkGrid N j) (vkGrid N (j + 1))) (hA j)) ≫
-            eqToHom (congrArg (vkObj0 F_U F_V hCover)
-              (congrArg γ hblockM)).symm := by
-            simp only [Category.assoc]
+    have hW : ∀ t, t ≤ M → vkSmall U V (γ.subpath (τ 0) (τ t)) := by
+      intro t ht
+      have hsub := hsub_cell t ht
+      rw [← Path.range_subpath_of_le _ _ _ (vkGrid_mono _ (Nat.le_succ j))] at hsub
+      exact (hA j).imp hsub.trans hsub.trans
+    have htele := vkTelescope F_U F_V hCompat hCover γ τ hτmono hsτ M hW
+    have hloc := vkLoc_congr F_U F_V hCompat hCover (hW M le_rfl) (hA j) heqUN
+    refine happ.trans ?_
+    rw [ihm, hbridge, htele, hloc, vkChainSeq_succ]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      Category.comp_id]
 
 /-- A product of numbers `≥ 1` is `≥ 1`. -/
 private theorem vkOne_le_mul {N M : ℕ} (hN : 1 ≤ N) (hM : 1 ≤ M) :
@@ -1990,23 +1420,17 @@ private theorem vkStrip {X : Type*} [TopologicalSpace X] {U V : Set X}
     fun k u => rfl
   have hνsmall : ∀ k, vkSmall U V (ν k) := by
     intro k
-    rcases hcell k with hU | hV
-    · left
-      intro y hy
-      obtain ⟨u, rfl⟩ := hy
-      rw [hνapp k u]
-      exact hU _ (Set.mk_mem_prod
+    have hmem : ∀ u : ↥unitInterval,
+        (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) u, vkGrid N k) ∈
+        Set.Icc (vkGrid N j) (vkGrid N (j + 1)) ×ˢ
+          Set.Icc (vkGrid N k) (vkGrid N (k + 1)) := fun u =>
+      Set.mk_mem_prod
         (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb hss' u,
           Set.Icc.convexComb_le hss' u⟩)
-        (Set.mem_Icc.mpr ⟨le_rfl, vkGrid_mono _ (Nat.le_succ k)⟩))
-    · right
-      intro y hy
-      obtain ⟨u, rfl⟩ := hy
-      rw [hνapp k u]
-      exact hV _ (Set.mk_mem_prod
-        (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb hss' u,
-          Set.Icc.convexComb_le hss' u⟩)
-        (Set.mem_Icc.mpr ⟨le_rfl, vkGrid_mono _ (Nat.le_succ k)⟩))
+        (Set.mem_Icc.mpr ⟨le_rfl, vkGrid_mono _ (Nat.le_succ k)⟩)
+    exact (hcell k).imp
+      (fun h => Set.range_subset_iff.mpr fun u => h _ (hmem u))
+      (fun h => Set.range_subset_iff.mpr fun u => h _ (hmem u))
   have Q : ∀ k, vkLoc F_U F_V hCompat hCover (ν 0) (hνsmall 0) ≫
       vkChainSeq F_U F_V hCompat hCover
         (fun k => H.eval (vkGrid N (j + 1)) (vkGrid N k))
@@ -2024,103 +1448,57 @@ private theorem vkStrip {X : Type*} [TopologicalSpace X] {U V : Set X}
       rw [vkChainSeq_zero, vkChainSeq_zero]
       exact (Category.comp_id _).trans (Category.id_comp _).symm
     | succ k ih =>
-      rcases hcell k with hcellU | hcellV
-      · have hinner : Continuous (fun p : ↥unitInterval × ↥unitInterval =>
+      have hinner : Continuous (fun p : ↥unitInterval × ↥unitInterval =>
+        (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) p.1,
+         Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2)) := by
+        fun_prop
+      set g : C(↥unitInterval × ↥unitInterval, X) :=
+        ⟨fun p => H.toHomotopy
           (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) p.1,
-           Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2)) := by
-          fun_prop
-        set g : C(↥unitInterval × ↥unitInterval, X) :=
-          ⟨fun p => H.toHomotopy
-            (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) p.1,
-             Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2),
-            H.toHomotopy.continuous.comp hinner⟩ with hgdef
-        have hg_eq : ∀ u v : ↥unitInterval, g (u, v) = H.toHomotopy
-            (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) u,
-             Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) v) :=
-          fun u v => rfl
-        have hgU : ∀ z : ↥unitInterval × ↥unitInterval, g z ∈ U := by
-          intro z
-          obtain ⟨u, v⟩ := z
-          rw [hg_eq u v]
-          exact hcellU _ (Set.mk_mem_prod
-            (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb hss' u,
-              Set.Icc.convexComb_le hss' u⟩)
-            (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb
-              (vkGrid_mono _ (Nat.le_succ k)) v,
-              Set.Icc.convexComb_le (vkGrid_mono _ (Nat.le_succ k)) v⟩))
-        have hbot : ∀ u : ↥unitInterval, ν k u = g (u, 0) := by
-          intro u
-          rw [hνapp k u, hg_eq u 0, Set.Icc.convexComb_zero]
-        have hrgt : ∀ v : ↥unitInterval,
-            ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k)
-              (vkGrid N (k + 1))) v = g (1, v) := by
-          intro v
-          rw [hsubρ' _ _ v, hρapp' _, hg_eq 1 v, Set.Icc.convexComb_one]
-        have hlft : ∀ v : ↥unitInterval,
-            ((H.eval (vkGrid N j)).subpath (vkGrid N k)
-              (vkGrid N (k + 1))) v = g (0, v) := by
-          intro v
-          rw [hsubρ _ _ v, hρapp _, hg_eq 0 v, Set.Icc.convexComb_zero]
-        have htop : ∀ u : ↥unitInterval, ν (k + 1) u = g (u, 1) := by
-          intro u
-          rw [hνapp (k + 1) u, hg_eq u 1, Set.Icc.convexComb_one]
-        have hsq := vkLoc_square_U F_U F_V hCompat hCover g hgU
-          (ν k)
-          ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k) (vkGrid N (k + 1)))
-          ((H.eval (vkGrid N j)).subpath (vkGrid N k) (vkGrid N (k + 1)))
-          (ν (k + 1))
-          (hνsmall k) (hAρ' k) (hAρ k) (hνsmall (k + 1))
-          hbot hrgt hlft htop
-        rw [vkChainSeq_succ, vkChainSeq_succ]
-        rw [← Category.assoc, ih, Category.assoc, hsq, Category.assoc]
-      · have hinner : Continuous (fun p : ↥unitInterval × ↥unitInterval =>
-          (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) p.1,
-           Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2)) := by
-          fun_prop
-        set g : C(↥unitInterval × ↥unitInterval, X) :=
-          ⟨fun p => H.toHomotopy
-            (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) p.1,
-             Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2),
-            H.toHomotopy.continuous.comp hinner⟩ with hgdef
-        have hg_eq : ∀ u v : ↥unitInterval, g (u, v) = H.toHomotopy
-            (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) u,
-             Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) v) :=
-          fun u v => rfl
-        have hgV : ∀ z : ↥unitInterval × ↥unitInterval, g z ∈ V := by
-          intro z
-          obtain ⟨u, v⟩ := z
-          rw [hg_eq u v]
-          exact hcellV _ (Set.mk_mem_prod
-            (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb hss' u,
-              Set.Icc.convexComb_le hss' u⟩)
-            (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb
-              (vkGrid_mono _ (Nat.le_succ k)) v,
-              Set.Icc.convexComb_le (vkGrid_mono _ (Nat.le_succ k)) v⟩))
-        have hbot : ∀ u : ↥unitInterval, ν k u = g (u, 0) := by
-          intro u
-          rw [hνapp k u, hg_eq u 0, Set.Icc.convexComb_zero]
-        have hrgt : ∀ v : ↥unitInterval,
-            ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k)
-              (vkGrid N (k + 1))) v = g (1, v) := by
-          intro v
-          rw [hsubρ' _ _ v, hρapp' _, hg_eq 1 v, Set.Icc.convexComb_one]
-        have hlft : ∀ v : ↥unitInterval,
-            ((H.eval (vkGrid N j)).subpath (vkGrid N k)
-              (vkGrid N (k + 1))) v = g (0, v) := by
-          intro v
-          rw [hsubρ _ _ v, hρapp _, hg_eq 0 v, Set.Icc.convexComb_zero]
-        have htop : ∀ u : ↥unitInterval, ν (k + 1) u = g (u, 1) := by
-          intro u
-          rw [hνapp (k + 1) u, hg_eq u 1, Set.Icc.convexComb_one]
-        have hsq := vkLoc_square_V F_U F_V hCompat hCover g hgV
-          (ν k)
-          ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k) (vkGrid N (k + 1)))
-          ((H.eval (vkGrid N j)).subpath (vkGrid N k) (vkGrid N (k + 1)))
-          (ν (k + 1))
-          (hνsmall k) (hAρ' k) (hAρ k) (hνsmall (k + 1))
-          hbot hrgt hlft htop
-        rw [vkChainSeq_succ, vkChainSeq_succ]
-        rw [← Category.assoc, ih, Category.assoc, hsq, Category.assoc]
+           Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) p.2),
+          H.toHomotopy.continuous.comp hinner⟩ with hgdef
+      have hg_eq : ∀ u v : ↥unitInterval, g (u, v) = H.toHomotopy
+          (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) u,
+           Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) v) :=
+        fun u v => rfl
+      have hmem : ∀ z : ↥unitInterval × ↥unitInterval,
+          (Set.Icc.convexComb (vkGrid N j) (vkGrid N (j + 1)) z.1,
+            Set.Icc.convexComb (vkGrid N k) (vkGrid N (k + 1)) z.2) ∈
+          Set.Icc (vkGrid N j) (vkGrid N (j + 1)) ×ˢ
+            Set.Icc (vkGrid N k) (vkGrid N (k + 1)) := fun z =>
+        Set.mk_mem_prod
+          (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb hss' z.1,
+            Set.Icc.convexComb_le hss' z.1⟩)
+          (Set.mem_Icc.mpr ⟨Set.Icc.le_convexComb
+            (vkGrid_mono _ (Nat.le_succ k)) z.2,
+            Set.Icc.convexComb_le (vkGrid_mono _ (Nat.le_succ k)) z.2⟩)
+      have hg : (∀ z, g z ∈ U) ∨ ∀ z, g z ∈ V :=
+        (hcell k).imp (fun h z => h _ (hmem z)) (fun h z => h _ (hmem z))
+      have hbot : ∀ u : ↥unitInterval, ν k u = g (u, 0) := by
+        intro u
+        rw [hνapp k u, hg_eq u 0, Set.Icc.convexComb_zero]
+      have hrgt : ∀ v : ↥unitInterval,
+          ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k)
+            (vkGrid N (k + 1))) v = g (1, v) := by
+        intro v
+        rw [hsubρ' _ _ v, hρapp' _, hg_eq 1 v, Set.Icc.convexComb_one]
+      have hlft : ∀ v : ↥unitInterval,
+          ((H.eval (vkGrid N j)).subpath (vkGrid N k)
+            (vkGrid N (k + 1))) v = g (0, v) := by
+        intro v
+        rw [hsubρ _ _ v, hρapp _, hg_eq 0 v, Set.Icc.convexComb_zero]
+      have htop : ∀ u : ↥unitInterval, ν (k + 1) u = g (u, 1) := by
+        intro u
+        rw [hνapp (k + 1) u, hg_eq u 1, Set.Icc.convexComb_one]
+      have hsq := vkLoc_square F_U F_V hCompat hCover g hg
+        (ν k)
+        ((H.eval (vkGrid N (j + 1))).subpath (vkGrid N k) (vkGrid N (k + 1)))
+        ((H.eval (vkGrid N j)).subpath (vkGrid N k) (vkGrid N (k + 1)))
+        (ν (k + 1))
+        (hνsmall k) (hAρ' k) (hAρ k) (hνsmall (k + 1))
+        hbot hrgt hlft htop
+      rw [vkChainSeq_succ, vkChainSeq_succ]
+      rw [← Category.assoc, ih, Category.assoc, hsq, Category.assoc]
   have hν0const : ∀ u : ↥unitInterval, ν 0 u = x := by
     intro u
     rw [hνapp 0 u, vkGrid_zero N]
@@ -2345,30 +1723,16 @@ private theorem vkPhi_small {X : Type*} [TopologicalSpace X] {U V : Set X}
           ↥unitInterval) := rfl
     rw [e, vkGrid_zero, vkGrid_top le_rfl le_rfl,
       Set.Icc.convexComb_zero_one]
-  have hc := hs
-  rcases hc with hUcover | hVcover
-  · have hW : ∀ j, j ≤ 1 →
-        Set.range ⇑(p.subpath (vkGrid 1 0) (vkGrid 1 j)) ⊆ U :=
-      fun j _ => (hsub _ _).trans hUcover
-    have htele := vkTelescope_U F_U F_V hCompat hCover p (fun k => vkGrid 1 k)
-      (vkGrid_mono 1) (fun k => hA k) 1 hW
-    have hloc := vkLoc_congr F_U F_V hCompat hCover (Or.inl (hW 1 le_rfl)) hs heq
-    unfold vkChain
-    rw [htele, hloc]
-    simp only [Category.assoc]
-    rw [vkEqToHom_loop, Category.comp_id, ← Category.assoc, vkEqToHom_loop,
-      Category.id_comp]
-  · have hW : ∀ j, j ≤ 1 →
-        Set.range ⇑(p.subpath (vkGrid 1 0) (vkGrid 1 j)) ⊆ V :=
-      fun j _ => (hsub _ _).trans hVcover
-    have htele := vkTelescope_V F_U F_V hCompat hCover p (fun k => vkGrid 1 k)
-      (vkGrid_mono 1) (fun k => hA k) 1 hW
-    have hloc := vkLoc_congr F_U F_V hCompat hCover (Or.inr (hW 1 le_rfl)) hs heq
-    unfold vkChain
-    rw [htele, hloc]
-    simp only [Category.assoc]
-    rw [vkEqToHom_loop, Category.comp_id, ← Category.assoc, vkEqToHom_loop,
-      Category.id_comp]
+  have hW : ∀ j, j ≤ 1 → vkSmall U V (p.subpath (vkGrid 1 0) (vkGrid 1 j)) :=
+    fun j _ => hs.imp (hsub _ _).trans (hsub _ _).trans
+  have htele := vkTelescope F_U F_V hCompat hCover p (fun k => vkGrid 1 k)
+    (vkGrid_mono 1) (fun k => hA k) 1 hW
+  have hloc := vkLoc_congr F_U F_V hCompat hCover (hW 1 le_rfl) hs heq
+  unfold vkChain
+  rw [htele, hloc]
+  simp only [Category.assoc]
+  rw [vkEqToHom_loop, Category.comp_id, ← Category.assoc, vkEqToHom_loop,
+    Category.id_comp]
 
 /-- `Φ` of a constant path is the identity. -/
 private theorem vkPhi_refl {X : Type*} [TopologicalSpace X] {U V : Set X}
@@ -2867,7 +2231,7 @@ private theorem vkF_spec_U {X : Type*} [TopologicalSpace X] {U V : Set X}
         Or.inl hU'
       rw [vkPhi_small F_U F_V hCompat hCover hU hV _ hs,
         vkLoc_of_mem_U F_U F_V hCompat hCover _ _ hU']
-      unfold vkLU
+      unfold vkLU vkChart
       have hq : vkRes U (p.map (inclusionSub (X := X) U).continuous) hU' =
           p := by
         apply Path.ext
@@ -2903,7 +2267,7 @@ private theorem vkF_spec_V {X : Type*} [TopologicalSpace X] {U V : Set X}
         Or.inr hV'
       rw [vkPhi_small F_U F_V hCompat hCover hU hV _ hs,
         vkLoc_eq_lV F_U F_V hCompat hCover hs hV']
-      unfold vkLV
+      unfold vkLV vkChart
       have hq : vkRes V (p.map (inclusionSub (X := X) V).continuous) hV' =
           p := by
         apply Path.ext
@@ -3113,7 +2477,7 @@ private theorem vkUnique {X : Type*} [TopologicalSpace X] {U V : Set X}
         rw [← qmap]
         rfl
       rw [vkLoc_of_mem_U F_U F_V hCompat hCover p hs hUp]
-      unfold vkLU
+      unfold vkLU vkChart
       rw [eL, hcU]
       simp only [Category.assoc]
       have mL : eqToHom (hobj a) ≫
@@ -3153,7 +2517,7 @@ private theorem vkUnique {X : Type*} [TopologicalSpace X] {U V : Set X}
         rw [← qmap]
         rfl
       rw [vkLoc_eq_lV F_U F_V hCompat hCover hs hVp]
-      unfold vkLV
+      unfold vkLV vkChart
       rw [eL, hcV]
       simp only [Category.assoc]
       have mL : eqToHom (hobj a) ≫
