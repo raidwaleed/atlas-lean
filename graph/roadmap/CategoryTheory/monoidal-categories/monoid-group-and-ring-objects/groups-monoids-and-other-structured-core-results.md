@@ -16,14 +16,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Group objects in the category of groups are the abelian groups with their unique structure
-2. Cogroup objects in the category of groups are the free groups, after Kan
-3. Cogroups in the pointed homotopy category and the group structure on homotopy classes
-4. Group objects in the category of small categories as crossed modules
-5. Existence of free monoid objects when tensoring preserves countable coproducts
-6. The category of abelian group objects in a Barr-exact category is abelian
+- Group objects in the category of groups are the abelian groups with their unique structure: [Group objects in the category of groups](group-objects-in-the-category-of-groups.md)
+- Cogroup objects in the category of groups are the free groups, after Kan: [Cogroup objects in the category of groups](cogroup-objects-in-the-category-of-groups.md)
+- Group objects in the category of small categories as crossed modules: [Crossed modules and equivalence with strict 2-groups](../../../Physics/quantum-field-theory/state-sum-tqfts-and-higher-gauge-theory/crossed-modules-and-strict-2-groups.md)
+- Existence of free monoid objects when tensoring preserves countable coproducts: [Free monoid objects from countable coproducts of tensor powers](free-monoid-objects-from-countable-coproducts.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Cogroups in the pointed homotopy category and the group structure on homotopy classes; a part, a special case or a related result is on [Group law on cubical homotopy classes](../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-group-group-structure.md)
+2. The category of abelian group objects in a Barr-exact category is abelian
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

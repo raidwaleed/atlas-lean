@@ -27,3 +27,7 @@ Mathematics Subject Classification (MSC2020): 18C40.
 - [Normal morphisms of group objects](normal-morphisms-of-group-objects/README.md)
 - [The convolution product of morphisms](the-convolution-product-of-morphisms/README.md)
 - [Yoneda for internal rings](yoneda-for-internal-rings/README.md)
+- [Groups, monoids and other structured objects in a category: core results](groups-monoids-and-other-structured-core-results.md)
+- [Group objects in the category of groups](group-objects-in-the-category-of-groups.md)
+- [Cogroup objects in the category of groups](cogroup-objects-in-the-category-of-groups.md)
+- [Free monoid objects from countable coproducts of tensor powers](free-monoid-objects-from-countable-coproducts.md)
