@@ -37,4 +37,4 @@
 - [Möhle–Sagitov classification of the coalescent limits of Cannings models](mohle-sagitov-classification-limiting-merger-rat.md)
 - [Convergence of Cannings ancestral partition chains for a fixed sample size](mohle-sagitov-fixed-n-cannings-partition-generat.md)
 - [Ancestral partitions of Cannings models converge to the Λ-coalescent in Skorokhod space](cannings-partitions-converge-to-the-lambda-coalescent-in-skorokhod-space.md)
-- [Explicit skew-offspring models and their Λ-coalescent limits](explicit-skew-offspring-models.md)
+- [Explicit skew-offspring models and their Λ-coalescent limits](coalescent-limits-for-skewed-offspring.md)
