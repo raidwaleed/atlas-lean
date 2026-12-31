@@ -44,31 +44,10 @@ theorem exists_rat_rpow_btwn {a b : ℝ≥0} (hab : a < b) :
   have hc : 0 < c := lt_of_le_of_lt zero_le hac
   have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
   have hhalf1 : (1 / 2 : ℝ) < 1 := by norm_num
-  have hlog : Real.logb (1 / 2) b < Real.logb (1 / 2) c :=
-    Real.logb_lt_logb_of_base_lt_one hhalf hhalf1 (by exact_mod_cast hc) (by exact_mod_cast hcb)
-  obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn hlog
-  refine ⟨q, hac.trans ?_, ?_⟩
-  · rw [← NNReal.coe_lt_coe, NNReal.coe_rpow]
-    push_cast
-    have := (Real.lt_logb_iff_rpow_lt_of_base_lt_one hhalf hhalf1 (x := q)
-      (by exact_mod_cast hc : (0 : ℝ) < c)).1 hq2
-    simpa using this
-  · rw [← NNReal.coe_lt_coe, NNReal.coe_rpow]
-    push_cast
-    have := (Real.logb_lt_iff_lt_rpow_of_base_lt_one hhalf hhalf1 (y := q)
-      (by exact_mod_cast hb : (0 : ℝ) < b)).1 hq1
-    simpa using this
-
--- Two rational numbers have a common denominator.
-private theorem exists_common_den (q r : ℚ) :
-    ∃ (n : ℕ) (a b : ℤ), 0 < n ∧ q = a / n ∧ r = b / n := by
-  refine ⟨q.den * r.den, q.num * r.den, r.num * q.den, Nat.mul_pos q.den_pos r.den_pos, ?_, ?_⟩
-  · have h2 : (r.den : ℚ) ≠ 0 := by exact_mod_cast r.den_nz
-    push_cast
-    rw [mul_div_mul_right _ _ h2, Rat.num_div_den]
-  · have h1 : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
-    push_cast
-    rw [mul_comm (q.den : ℚ), mul_div_mul_right _ _ h1, Rat.num_div_den]
+  obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (Real.logb_lt_logb_of_base_lt_one hhalf hhalf1 hc hcb)
+  refine ⟨q, hac.trans ?_, ?_⟩ <;> rw [← NNReal.coe_lt_coe, NNReal.coe_rpow]
+  · simpa using (Real.lt_logb_iff_rpow_lt_of_base_lt_one hhalf hhalf1 hc).1 hq2
+  · simpa using (Real.logb_lt_iff_lt_rpow_of_base_lt_one hhalf hhalf1 hb).1 hq1
 
 section Exponents
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
@@ -76,162 +55,107 @@ variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 /-- The rational exponents `q = m / n` with `γ ^ n ≤ τ ^ m`. -/
 private def exponents (τ γ : Γ) : Set ℚ := {q | γ ^ q.den ≤ τ ^ q.num}
 
-private theorem mem_exponents_iff (τ γ : Γ) {n : ℕ} (hn : 0 < n) (m : ℤ) :
-    ((m : ℚ) / n) ∈ exponents τ γ ↔ γ ^ n ≤ τ ^ m := by
-  set q : ℚ := (m : ℚ) / n with hq
+/-- If `n ≠ 0` and `q * n = m`, then `q` is an exponent if and only if `γ ^ n ≤ τ ^ m`. -/
+private theorem mem_exponents_iff {τ γ : Γ} {q : ℚ} {n : ℕ} {m : ℤ} (hn : n ≠ 0)
+    (h : q * n = m) : q ∈ exponents τ γ ↔ γ ^ n ≤ τ ^ m := by
   have hcross : q.num * n = m * q.den := by
-    have h1 : (q.num : ℚ) / q.den = m / n := by rw [Rat.num_div_den]
-    have h2 : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
-    have h3 : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-    rw [div_eq_div_iff h2 h3] at h1
-    exact_mod_cast h1
-  have e1 : (γ ^ q.den) ^ n = (γ ^ n) ^ q.den := by rw [← pow_mul, ← pow_mul, mul_comm]
-  have e2 : (τ ^ q.num) ^ n = (τ ^ m) ^ q.den := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, hcross]
+    have : (q.num : ℚ) * n = m * q.den := by rw [← h, ← q.mul_den_eq_num]; ring
+    exact_mod_cast this
   change γ ^ q.den ≤ τ ^ q.num ↔ _
-  rw [← pow_le_pow_iff_left₀ zero_le zero_le hn.ne', e1, e2,
+  rw [← pow_le_pow_iff_left₀ zero_le zero_le hn, ← pow_mul, mul_comm q.den, pow_mul,
+    ← zpow_natCast (τ ^ q.num), ← zpow_mul, hcross, zpow_mul, zpow_natCast,
     pow_le_pow_iff_left₀ zero_le zero_le q.den_nz]
 
-variable {τ : Γ} (hτ : τ ≠ 0) (hτ1 : τ < 1)
-include hτ hτ1
+/-- If `τ ≠ 0`, then the sum of an exponent of `γ` and an exponent of `δ` is an exponent of `γ * δ`,
+and the sum of a rational number which is not an exponent of `γ` and one which is not an exponent of
+`δ` is not an exponent of `γ * δ`. -/
+private theorem add_exponents {τ γ δ : Γ} (hτ : τ ≠ 0) (q r : ℚ) :
+    (q ∈ exponents τ γ → r ∈ exponents τ δ → q + r ∈ exponents τ (γ * δ)) ∧
+      (q ∉ exponents τ γ → r ∉ exponents τ δ → q + r ∉ exponents τ (γ * δ)) := by
+  have hn := mul_ne_zero q.den_nz r.den_nz
+  have hq : q * (q.den * r.den : ℕ) = (q.num * r.den : ℤ) := by
+    push_cast; rw [← mul_assoc, q.mul_den_eq_num]
+  have hr : r * (q.den * r.den : ℕ) = (r.num * q.den : ℤ) := by
+    push_cast; rw [mul_left_comm, r.mul_den_eq_num, mul_comm]
+  rw [mem_exponents_iff hn hq, mem_exponents_iff hn hr,
+    mem_exponents_iff hn (by rw [add_mul, hq, hr, Int.cast_add]), mul_pow, zpow_add₀ hτ,
+    not_le, not_le, not_le]
+  exact ⟨mul_le_mul', fun h1 h2 ↦ mul_lt_mul'' h1 h2 zero_le zero_le⟩
 
-private theorem zpow_le_zpow_iff {m n : ℤ} : τ ^ m ≤ τ ^ n ↔ n ≤ m := by
-  have h0 : 0 < τ := zero_lt_iff.mpr hτ
-  exact zpow_le_zpow_iff_right_of_lt_one₀ h0 hτ1
+/-- If `0 < τ < 1`, then the exponents of `τ ^ k` are the rational numbers at most `k`. -/
+private theorem mem_exponents_pow {τ : Γ} (hτ : τ ≠ 0) (hτ1 : τ < 1) (k : ℕ) (q : ℚ) :
+    q ∈ exponents τ (τ ^ k) ↔ q ≤ k := by
+  change (τ ^ k) ^ q.den ≤ τ ^ q.num ↔ _
+  rw [← pow_mul, ← zpow_natCast, zpow_le_zpow_iff_right_of_lt_one₀ (zero_lt_iff.2 hτ) hτ1,
+    Rat.le_iff]
+  simp
 
-omit hτ1 in
-private theorem add_mem_exponents {γ δ : Γ} {q r : ℚ} (hq : q ∈ exponents τ γ)
-    (hr : r ∈ exponents τ δ) : q + r ∈ exponents τ (γ * δ) := by
-  obtain ⟨n, a, b, hn, rfl, rfl⟩ := exists_common_den q r
-  rw [mem_exponents_iff _ _ hn] at hq hr
-  have : (a : ℚ) / n + b / n = ((a + b : ℤ) : ℚ) / n := by push_cast; ring
-  rw [this, mem_exponents_iff _ _ hn, mul_pow, zpow_add₀ hτ]
-  exact mul_le_mul' hq hr
-
-omit hτ1 in
-private theorem add_notMem_exponents {γ δ : Γ} {q r : ℚ} (hq : q ∉ exponents τ γ)
-    (hr : r ∉ exponents τ δ) : q + r ∉ exponents τ (γ * δ) := by
-  obtain ⟨n, a, b, hn, rfl, rfl⟩ := exists_common_den q r
-  rw [mem_exponents_iff _ _ hn, not_le] at hq hr
-  have : (a : ℚ) / n + b / n = ((a + b : ℤ) : ℚ) / n := by push_cast; ring
-  rw [this, mem_exponents_iff _ _ hn, mul_pow, zpow_add₀ hτ, not_le]
-  exact mul_lt_mul'' hq hr zero_le zero_le
-
-omit hτ hτ1 in
 /-- The real number attached to `γ` when `τ` is given absolute value `1 / 2`. -/
 private noncomputable def realValue (τ γ : Γ) : ℝ≥0 :=
   sInf ((fun q : ℚ ↦ (1 / 2 : ℝ≥0) ^ (q : ℝ)) '' exponents τ γ)
 
-omit hτ hτ1 in
-private theorem realValue_le {γ : Γ} {q : ℚ} (hq : q ∈ exponents τ γ) :
+private theorem realValue_le {τ γ : Γ} {q : ℚ} (hq : q ∈ exponents τ γ) :
     realValue τ γ ≤ (1 / 2 : ℝ≥0) ^ (q : ℝ) :=
   csInf_le (OrderBot.bddBelow _) ⟨q, hq, rfl⟩
 
-omit hτ hτ1 in
-private theorem half_rpow_le_iff {x y : ℝ} : (1 / 2 : ℝ≥0) ^ x ≤ (1 / 2 : ℝ≥0) ^ y ↔ y ≤ x :=
-by
-  rw [← NNReal.coe_le_coe, NNReal.coe_rpow, NNReal.coe_rpow]
-  push_cast
-  exact Real.rpow_le_rpow_left_iff_of_base_lt_one (by norm_num) (by norm_num)
+/-- If `γ` has an exponent and all its exponents are at most `q`, then its real value is at least
+`(1 / 2) ^ q`. -/
+private theorem le_realValue {τ γ : Γ} (hne : (exponents τ γ).Nonempty) {q : ℚ}
+    (h : ∀ r ∈ exponents τ γ, r ≤ q) : (1 / 2 : ℝ≥0) ^ (q : ℝ) ≤ realValue τ γ := by
+  refine le_csInf (hne.image _) ?_
+  rintro _ ⟨r, hr, rfl⟩
+  exact NNReal.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) (by exact_mod_cast h r hr)
 
-omit hτ hτ1 in
-private theorem realValue_mono {γ δ : Γ} (h : γ ≤ δ) (hne : (exponents τ δ).Nonempty) :
-    realValue τ γ ≤ realValue τ δ := by
-  refine csInf_le_csInf (OrderBot.bddBelow _) (hne.image _) (Set.image_mono ?_)
-  intro q hq
-  exact (pow_le_pow_left' h _).trans hq
+private theorem realValue_mono {τ γ δ : Γ} (h : γ ≤ δ) (hne : (exponents τ δ).Nonempty) :
+    realValue τ γ ≤ realValue τ δ :=
+  csInf_le_csInf (OrderBot.bddBelow _) (hne.image _)
+    (Set.image_mono fun _ hq ↦ (pow_le_pow_left' h _).trans hq)
 
-omit hτ hτ1 in
-private theorem realValue_lt_iff {γ : Γ} (hne : (exponents τ γ).Nonempty) {b : ℝ≥0} :
-    realValue τ γ < b ↔ ∃ q ∈ exponents τ γ, (1 / 2 : ℝ≥0) ^ (q : ℝ) < b := by
-  rw [realValue, csInf_lt_iff (OrderBot.bddBelow _) (hne.image _)]
-  simp
-
-omit hτ1 in
-private theorem realValue_mul {γ δ : Γ} (hγ : (exponents τ γ).Nonempty)
-    (hδ : (exponents τ δ).Nonempty) :
+private theorem realValue_mul {τ γ δ : Γ} (hτ : τ ≠ 0) (hτ1 : τ < 1)
+    (hγ : (exponents τ γ).Nonempty) (hδ : (exponents τ δ).Nonempty) :
     realValue τ (γ * δ) = realValue τ γ * realValue τ δ := by
-  obtain ⟨q0, hq0⟩ := hγ
-  obtain ⟨r0, hr0⟩ := hδ
-  have hγδ : (exponents τ (γ * δ)).Nonempty := ⟨_, add_mem_exponents hτ hq0 hr0⟩
+  have hadd (q r : ℚ) :
+      (1 / 2 : ℝ≥0) ^ ((q + r : ℚ) : ℝ) = (1 / 2) ^ (q : ℝ) * (1 / 2) ^ (r : ℝ) := by
+    rw [Rat.cast_add, NNReal.rpow_add (by norm_num)]
   apply le_antisymm
-  · have h1 : ∀ ε : Γ, realValue τ ε =
-        ⨅ q : exponents τ ε, (1 / 2 : ℝ≥0) ^ ((q : ℚ) : ℝ) := fun ε ↦ sInf_image'
-    have : Nonempty (exponents τ γ) := ⟨⟨q0, hq0⟩⟩
-    have : Nonempty (exponents τ δ) := ⟨⟨r0, hr0⟩⟩
-    rw [h1 γ, h1 δ]
+  · have : Nonempty (exponents τ γ) := hγ.to_subtype
+    have : Nonempty (exponents τ δ) := hδ.to_subtype
+    change _ ≤ sInf _ * sInf _
+    rw [sInf_image', sInf_image']
     refine NNReal.le_iInf_mul fun q ↦ NNReal.le_mul_iInf fun r ↦ ?_
-    rw [← NNReal.rpow_add (by norm_num), ← Rat.cast_add]
-    exact realValue_le (add_mem_exponents hτ q.2 r.2)
-  · by_contra hlt
-    rw [not_le, realValue_lt_iff hγδ] at hlt
-    obtain ⟨r, hr, hlt⟩ := hlt
-    have hδ0 : 0 < realValue τ δ := by
-      rcases (zero_le : 0 ≤ realValue τ δ).eq_or_lt with h | h
-      · rw [← h, mul_zero] at hlt; exact absurd hlt (not_lt.2 zero_le)
-      · exact h
-    have h1 : (1 / 2 : ℝ≥0) ^ (r : ℝ) / realValue τ δ < realValue τ γ := by
-      rwa [div_lt_iff₀ hδ0]
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_rpow_btwn h1
-    have hq : q ∉ exponents τ γ := fun h ↦ absurd (realValue_le h) (not_le.2 hq2)
-    have hrq : r - q ∉ exponents τ δ := by
-      intro h
-      have h2 := realValue_le h
-      rw [div_lt_iff₀ hδ0] at hq1
-      have h3 : (1 / 2 : ℝ≥0) ^ (r : ℝ) =
-          (1 / 2 : ℝ≥0) ^ (q : ℝ) * (1 / 2 : ℝ≥0) ^ ((r - q : ℚ) : ℝ) := by
-        rw [← NNReal.rpow_add (by norm_num)]; congr 1; push_cast; ring
-      rw [h3] at hq1
-      exact absurd (mul_le_mul_right h2 ((1 / 2 : ℝ≥0) ^ (q : ℝ))) (not_le.2 hq1)
-    have := add_notMem_exponents hτ hq hrq
-    rw [add_sub_cancel] at this
-    exact this hr
+    rw [← hadd]
+    exact realValue_le ((add_exponents hτ _ _).1 q.2 r.2)
+  · by_contra! hlt
+    have hδ0 := pos_of_mul_pos_right (zero_le.trans_lt hlt) zero_le
+    obtain ⟨q, hq1, hq2⟩ := exists_rat_rpow_btwn ((div_lt_iff₀ hδ0).2 hlt)
+    obtain ⟨r, hr1, hr2⟩ := exists_rat_rpow_btwn ((div_lt_comm₀ hδ0 (by positivity)).1 hq1)
+    rw [div_lt_iff₀' (by positivity), ← hadd] at hr1
+    have hqr := (add_exponents hτ q r).2 (fun h ↦ (realValue_le h).not_gt hq2)
+      fun h ↦ (realValue_le h).not_gt hr2
+    have hne : (exponents τ (γ * δ)).Nonempty :=
+      let ⟨_, h1⟩ := hγ; let ⟨_, h2⟩ := hδ; ⟨_, (add_exponents hτ _ _).1 h1 h2⟩
+    refine hr1.not_ge (le_realValue hne fun s hs ↦ not_lt.1 fun h ↦ hqr ?_)
+    have hs' := (mem_exponents_pow hτ hτ1 0 (q + r - s)).2 (by simpa using h.le)
+    simpa using (add_exponents hτ _ _).1 hs hs'
 
-private theorem realValue_self : realValue τ τ = 1 / 2 := by
-  apply le_antisymm
-  · have h : (1 : ℚ) ∈ exponents τ τ := by simp [exponents]
-    simpa using realValue_le h
-  · refine le_csInf ⟨_, 1, by simp [exponents], rfl⟩ ?_
-    rintro _ ⟨q, hq, rfl⟩
-    have h1 : τ ^ (q.den : ℤ) ≤ τ ^ q.num := by simpa [exponents] using hq
-    rw [zpow_le_zpow_iff hτ hτ1] at h1
-    have h2 : q ≤ 1 := by
-      rw [← Rat.num_div_den q, div_le_one (by exact_mod_cast q.den_pos)]
-      exact_mod_cast h1
-    have h3 := half_rpow_le_iff (x := 1) (y := q)
-    rw [NNReal.rpow_one] at h3
-    exact h3.2 (by exact_mod_cast h2)
+/-- If `0 < τ < 1`, then the real value of `τ ^ k` is `(1 / 2) ^ k`. -/
+private theorem realValue_pow {τ : Γ} (hτ : τ ≠ 0) (hτ1 : τ < 1) (k : ℕ) :
+    realValue τ (τ ^ k) = (1 / 2) ^ k := by
+  have hk := (mem_exponents_pow hτ hτ1 k k).2 le_rfl
+  rw [← NNReal.rpow_natCast, ← Rat.cast_natCast]
+  exact (realValue_le hk).antisymm
+    (le_realValue ⟨_, hk⟩ fun q hq ↦ (mem_exponents_pow hτ hτ1 k q).1 hq)
 
-private theorem realValue_one : realValue τ 1 = 1 := by
-  apply le_antisymm
-  · have h : (0 : ℚ) ∈ exponents τ 1 := by simp [exponents]
-    simpa using realValue_le h
-  · refine le_csInf ⟨_, 0, by simp [exponents], rfl⟩ ?_
-    rintro _ ⟨q, hq, rfl⟩
-    have h1 : τ ^ (0 : ℤ) ≤ τ ^ q.num := by simpa [exponents] using hq
-    rw [zpow_le_zpow_iff hτ hτ1] at h1
-    have h2 : q ≤ 0 := Rat.num_nonpos.1 h1
-    have h3 := half_rpow_le_iff (x := 0) (y := q)
-    rw [NNReal.rpow_zero] at h3
-    exact h3.2 (by exact_mod_cast h2)
-
-omit hτ hτ1 in
-private theorem realValue_zero : realValue τ 0 = 0 := by
-  have h : ∀ q : ℚ, q ∈ exponents τ 0 := fun q ↦ by
-    change (0 : Γ) ^ q.den ≤ _
-    rw [zero_pow q.den_nz]
-    exact zero_le
+private theorem realValue_zero (τ : Γ) : realValue τ 0 = 0 := by
   by_contra hne
   obtain ⟨q, -, hq⟩ := exists_rat_rpow_btwn (pos_iff_ne_zero.2 hne)
-  exact absurd (realValue_le (h q)) (not_le.2 hq)
+  exact (realValue_le (by simp [exponents])).not_gt hq
 
-omit hτ1 in
-private theorem exponents_nonempty {γ : Γ} {m : ℕ} (h : τ ^ m * γ ≤ 1) :
+/-- If `τ ≠ 0` and `τ ^ m * γ ≤ 1` for some natural number `m`, then `γ` has an exponent. -/
+private theorem exponents_nonempty {τ γ : Γ} (hτ : τ ≠ 0) {m : ℕ} (h : τ ^ m * γ ≤ 1) :
     (exponents τ γ).Nonempty := by
-  refine ⟨((-m : ℤ) : ℚ) / (1 : ℕ), ?_⟩
-  rw [mem_exponents_iff _ _ one_pos, pow_one, zpow_neg, zpow_natCast]
-  have h0 : 0 < τ ^ m := zero_lt_iff.mpr (pow_ne_zero _ hτ)
-  rwa [← one_div, le_div_iff₀ h0, mul_comm]
+  refine ⟨-m, (mem_exponents_iff (m := -m) one_ne_zero (by simp)).2 ?_⟩
+  rwa [pow_one, zpow_neg, zpow_natCast, ← one_div, le_div_iff₀' (zero_lt_iff.2 (pow_ne_zero _ hτ))]
 
 end Exponents
 
@@ -253,27 +177,26 @@ theorem exists_real_valuation (v : Valuation A Γ) (t : A) (h0 : v t ≠ 0) (h1 
     fun a b h ↦ realValue_mono h (hne b)
   refine ⟨⟨⟨⟨fun a ↦ realValue (v t) (v a), ?_⟩, ?_, ?_⟩, ?_⟩, ?_, hmono⟩
   · simp [realValue_zero]
-  · simp [realValue_one h0 h1]
+  · simpa using realValue_pow h0 h1 0
   · intro a b
     simp only [map_mul]
-    exact realValue_mul h0 (hne a) (hne b)
+    exact realValue_mul h0 h1 (hne a) (hne b)
   · intro a b
     rcases le_max_iff.1 (v.map_add a b) with h | h
     · exact (hmono _ _ h).trans (le_max_left _ _)
     · exact (hmono _ _ h).trans (le_max_right _ _)
-  · exact realValue_self h0 h1
+  · simpa using realValue_pow h0 h1 1
 
 private theorem half_rpow_pow_den (q : ℚ) :
     ((1 / 2 : ℝ≥0) ^ (q : ℝ)) ^ q.den * (1 / 2 : ℝ≥0) ^ (-q.num).toNat =
       (1 / 2 : ℝ≥0) ^ q.num.toNat := by
-  have h1 : ((1 / 2 : ℝ≥0) ^ (q : ℝ)) ^ q.den = (1 / 2 : ℝ≥0) ^ q.num := by
-    rw [← NNReal.rpow_natCast ((1 / 2) ^ (q : ℝ)), ← NNReal.rpow_mul, ← NNReal.rpow_intCast]
-    have : (q : ℝ) * (q.den : ℕ) = q.num := by
-      exact_mod_cast Rat.mul_den_eq_num q
-    rw [this]
-  rw [h1, ← zpow_natCast, ← zpow_natCast, ← zpow_add₀ (by norm_num)]
+  simp_rw [← NNReal.rpow_natCast]
+  rw [← NNReal.rpow_mul, ← NNReal.rpow_add (by norm_num)]
   congr 1
-  omega
+  have h : q * q.den + (-q.num).toNat = q.num.toNat := by
+    rw [q.mul_den_eq_num]
+    exact_mod_cast (by omega : q.num + (-q.num).toNat = q.num.toNat)
+  exact_mod_cast h
 
 /-- Let `v` be a valuation with nonnegative real values on a commutative ring, let `t` be an element
 with `v t = 1 / 2`, and let `q` be a rational number with numerator `m` and denominator `n` in
@@ -323,45 +246,27 @@ theorem exists_valuationSubring_of_not_isIntegral (D : Subring A) (x : A)
     (hx : ¬ IsIntegral D x) :
     ∃ (K : Type u) (_ : Field K) (φ : A →+* K) (V : ValuationSubring K),
       (∀ d ∈ D, φ d ∈ V) ∧ φ x ∉ V := by
-  classical
   let S : Submonoid A :=
     { carrier := {a | ∃ P : Polynomial D, P.Monic ∧ Polynomial.aeval x P = a}
       one_mem' := ⟨1, Polynomial.monic_one, by simp⟩
       mul_mem' := by
         rintro _ _ ⟨P, hP, rfl⟩ ⟨Q, hQ, rfl⟩
         exact ⟨P * Q, hP.mul hQ, by simp⟩ }
-  have h0 : (0 : A) ∉ S := by
-    rintro ⟨P, hP, h⟩
-    exact hx ⟨P, hP, h⟩
   obtain ⟨Q, hQ, -, hdisj⟩ := Ideal.exists_le_prime_disjoint (⊥ : Ideal A) S (by
-    rw [Set.disjoint_left]
-    rintro a ha haS
-    rw [SetLike.mem_coe, Ideal.mem_bot] at ha
-    exact h0 (ha ▸ haS))
+    rw [Submodule.bot_coe, Set.disjoint_singleton_left]
+    exact hx)
   let K := FractionRing (A ⧸ Q)
-  let φ : A →+* K := (algebraMap (A ⧸ Q) K).comp (Ideal.Quotient.mk Q)
-  let R : Subring K := (integralClosure (D.map φ) K).toSubring
-  have hDR : ∀ d ∈ D, φ d ∈ R := fun d hd ↦
-    isIntegral_algebraMap (R := D.map φ) (x := ⟨φ d, d, hd, rfl⟩)
-  have hR : IsIntegrallyClosedIn R K :=
-    inferInstanceAs (IsIntegrallyClosedIn (integralClosure (D.map φ) K) K)
-  have hxR : φ x ∉ R := by
+  have hR : IsIntegrallyClosedIn (integralClosure D K).toSubring K :=
+    inferInstanceAs (IsIntegrallyClosedIn (integralClosure D K) K)
+  have hxR : algebraMap A K x ∉ (integralClosure D K).toSubring := by
     rintro ⟨P, hP, hPx⟩
-    let ψ : D →+* D.map φ := (φ.comp D.subtype).codRestrict (D.map φ) fun d ↦ ⟨d, d.2, rfl⟩
-    have hψ : Function.Surjective ψ := by
-      rintro ⟨_, d, hd, rfl⟩
-      exact ⟨⟨d, hd⟩, rfl⟩
-    obtain ⟨P', hP', -, hP'm⟩ := Polynomial.lifts_and_degree_eq_and_monic
-      ((Polynomial.mem_lifts _).2 (Polynomial.map_surjective ψ hψ P)) hP
-    have h1 : φ (Polynomial.aeval x P') = 0 := by
-      rw [Polynomial.aeval_def, Polynomial.hom_eval₂, ← hPx, ← hP', Polynomial.eval₂_map]
-      rfl
-    have h2 : Polynomial.aeval x P' ∈ Q := by
-      rw [← Ideal.Quotient.eq_zero_iff_mem]
-      exact (IsFractionRing.injective (A ⧸ Q) K) (by rw [map_zero]; exact h1)
-    exact Set.disjoint_left.1 hdisj h2 ⟨P', hP'm, rfl⟩
+    rw [← Polynomial.aeval_def, Polynomial.aeval_algebraMap_apply,
+      IsScalarTower.algebraMap_apply A (A ⧸ Q) K] at hPx
+    exact Set.disjoint_left.1 hdisj (Ideal.Quotient.eq_zero_iff_mem.1
+      ((FaithfulSMul.algebraMap_eq_zero_iff (A ⧸ Q) K).1 hPx)) ⟨P, hP, rfl⟩
   obtain ⟨V, hV, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxR
-  exact ⟨K, inferInstance, φ, V, fun d hd ↦ hV (hDR d hd), hxV⟩
+  exact ⟨K, inferInstance, algebraMap A K, V,
+    fun d hd ↦ hV (isIntegral_algebraMap (R := D) (x := ⟨d, hd⟩)), hxV⟩
 
 /-- The set of valuations on `A` with nonnegative real values which are at most `1` on the subring
 `D` and equal to `1 / 2` at `t`. -/
@@ -398,9 +303,7 @@ theorem isIntegral_of_realPoints {D : Subring A} {t : A} (htu : IsUnit t)
     rwa [map_one] at this
   have h2 := hw 1 (t * x) (by rw [map_one, map_mul]; exact hvx.le)
   rw [map_one, map_mul, hwt] at h2
-  have h3 : (1 / 2 : ℝ≥0) * w x ≤ 1 / 2 * 1 := mul_le_mul_right (hx w hwD) _
-  rw [mul_one] at h3
-  exact absurd (h2.trans h3) (by rw [not_le, ← NNReal.coe_lt_coe]; push_cast; norm_num)
+  exact (h2.trans (mul_le_of_le_one_right' (hx w hwD))).not_gt (NNReal.half_lt_self one_ne_zero)
 
 /-- Let `D` be a subring of a commutative ring `A`, and let `t ∈ D` be such that every element of
 `A` lies in `D` after multiplication by some power of `t`. If `y : A` is integral over `D`, then
@@ -408,29 +311,20 @@ there is a natural number `m` with `t ^ m * y ^ n ∈ D` for every natural numbe
 theorem exists_pow_mul_mem_of_isIntegral {D : Subring A} {t : A}
     (ht : t ∈ D) (hb : ∀ a, ∃ m : ℕ, t ^ m * a ∈ D) {y : A} (hy : IsIntegral D y) :
     ∃ m : ℕ, ∀ n : ℕ, t ^ m * y ^ n ∈ D := by
-  classical
   obtain ⟨s, hs⟩ := hy.fg_adjoin_singleton
   choose f hf using hb
+  have hle : Submodule.span D (s : Set A) ≤
+      (1 : Submodule D A).comap (LinearMap.mulLeft D (t ^ s.sup f)) := by
+    refine Submodule.span_le.2 fun z hz ↦ Submodule.mem_one.2 ⟨⟨t ^ s.sup f * z, ?_⟩, rfl⟩
+    rw [← Nat.sub_add_cancel (Finset.le_sup hz), pow_add, mul_assoc]
+    exact D.mul_mem (D.pow_mem ht _) (hf z)
   refine ⟨s.sup f, fun n ↦ ?_⟩
   have hyn : y ^ n ∈ Submodule.span D (s : Set A) := by
     rw [hs]
     exact pow_mem (Algebra.self_mem_adjoin_singleton D y) n
-  have key : ∀ z ∈ Submodule.span D (s : Set A), t ^ s.sup f * z ∈ D := by
-    intro z hz
-    induction hz using Submodule.span_induction with
-    | mem z hz =>
-      have h1 : f z ≤ s.sup f := Finset.le_sup hz
-      obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h1
-      rw [hk, pow_add, mul_comm (t ^ f z), mul_assoc]
-      exact D.mul_mem (D.pow_mem ht _) (hf z)
-    | zero => simp
-    | add a b _ _ ha hb => rw [mul_add]; exact D.add_mem ha hb
-    | smul c a _ ha =>
-      have : t ^ s.sup f * (c • a) = (c : A) * (t ^ s.sup f * a) := by
-        rw [Subring.smul_def, smul_eq_mul]; ring
-      rw [this]
-      exact D.mul_mem c.2 ha
-  exact key _ hyn
+  obtain ⟨d, hd⟩ := Submodule.mem_one.1 (hle hyn)
+  rw [← LinearMap.mulLeft_apply D, ← hd]
+  exact d.2
 
 /-- Let `p > 1` be a natural number, let `D` be a subring of a commutative ring which contains `a`
 whenever it contains `a ^ p`, and let `t ∈ D`. If `m` is a natural number with `t ^ m * y ^ n ∈ D`
@@ -438,20 +332,13 @@ for every natural number `n`, then `t * y ∈ D`. -/
 theorem mul_mem_of_forall_pow {D : Subring A} {t y : A} {p : ℕ} (hp : 1 < p)
     (hroot : ∀ a, a ^ p ∈ D → a ∈ D) (ht : t ∈ D) {m : ℕ} (h : ∀ n : ℕ, t ^ m * y ^ n ∈ D) :
     t * y ∈ D := by
-  have hroot' : ∀ (k : ℕ) (a : A), a ^ p ^ k ∈ D → a ∈ D := by
-    intro k
+  have hroot' : ∀ (k : ℕ) (a : A), a ^ p ^ k ∈ D → a ∈ D := fun k ↦ by
     induction k with
-    | zero => intro a ha; simpa using ha
-    | succ k ih =>
-      intro a ha
-      rw [pow_succ, pow_mul] at ha
-      exact ih a (hroot _ ha)
+    | zero => simp
+    | succ k ih => exact fun a ha ↦ ih a (hroot _ (by rwa [← pow_mul, ← pow_succ]))
   apply hroot' m
-  have h1 : m ≤ p ^ m := (Nat.lt_pow_self hp).le
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h1
-  have h2 : (t * y) ^ p ^ m = t ^ k * (t ^ m * y ^ p ^ m) := by
-    rw [mul_pow, ← mul_assoc, ← pow_add, add_comm k, ← hk]
-  rw [h2]
+  rw [mul_pow, ← Nat.sub_add_cancel (Nat.lt_pow_self hp).le, pow_add, mul_assoc,
+    Nat.sub_add_cancel (Nat.lt_pow_self hp).le]
   exact D.mul_mem (D.pow_mem ht _) (h _)
 
 /-- Let `D` be a subring of a commutative ring `A` which, for some natural number `p > 1`, contains
