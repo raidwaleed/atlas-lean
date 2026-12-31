@@ -38,14 +38,23 @@ namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTw
 open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Edges := List (ℕ × ℕ)
+/-- A list of pairs of natural numbers. It lists the arcs `(u, v)` of a digraph or, as a table of
+ranks, pairs `(v, r)` of a vertex `v` and a rank `r`. -/
+abbrev Edges := List (ℕ × ℕ)
 
 /-! ### Sparse ranks -/
 
-private def Covered (D : List ℕ) (R : Edges) (e : ℕ × ℕ) : Prop :=
+/-- **Covered arcs.** The list `D` of deleted vertices and the table `R` of ranks cover the arc
+`e = (u, v)` when `u` is deleted, or when `R` gives `u` some rank that is smaller than every rank
+that `R` gives to `v`. A vertex may have several ranks or none. If `v` has none, for example because
+no arc starts at `v`, then any rank of `u` is enough. -/
+def Covered (D : List ℕ) (R : Edges) (e : ℕ × ℕ) : Prop :=
   e.1 ∈ D ∨ ∃ a ∈ R, a.1 = e.1 ∧ ∀ b ∈ R, b.1 ≠ e.2 ∨ a.2 < b.2
 
-private theorem feasible_of_ranks {i : FeedbackVertexSetDirectedInstance} {D : List ℕ}
+/-- **Sparse ranks show feasibility.** If the list `D` has at most `K` entries, where `K` is the
+bound of the instance, and `D` and `R` cover every arc, then the instance has a feedback vertex set
+of at most `K` vertices. There is no condition on the list of arcs or on the degrees. -/
+theorem feasible_of_ranks {i : FeedbackVertexSetDirectedInstance} {D : List ℕ}
     {R : Edges} (hd : D.length ≤ i.2.2) (hr : ∀ e ∈ i.2.1, Covered D R e) :
     FeedbackVertexSetDirectedFeasible i := by
   let S := Finset.univ.filter fun v : Fin i.1 => v.val ∈ D
@@ -81,7 +90,12 @@ private theorem feasible_of_ranks {i : FeedbackVertexSetDirectedInstance} {D : L
     Fin.mk_lt_mk.mpr (Nat.zero_lt_succ m))
   simp only [hc.1, lt_self_iff_false] at h
 
-private theorem ranks_of_feasible {i : FeedbackVertexSetDirectedInstance} (hw : SimpleArcs i)
+/-- **Feasible instances have short sparse ranks.** Let the arcs of an instance be distinct, join
+two different vertices and have both ends below the number `n` of vertices. If the instance has a
+feedback vertex set of at most `K` vertices, where `K` is its bound, then some list `D` of at most
+`K` vertices and some table `R` of ranks cover every arc. Neither of the two lists is longer than
+the list of arcs, and all numbers in them, the ranks included, are below `n`. -/
+theorem ranks_of_feasible {i : FeedbackVertexSetDirectedInstance} (hw : SimpleArcs i)
     (hf : FeedbackVertexSetDirectedFeasible i) :
     ∃ (D : List ℕ) (R : Edges), D.length ≤ i.2.2 ∧ (∀ e ∈ i.2.1, Covered D R e) ∧
       D.length ≤ i.2.1.length ∧ (∀ v ∈ D, v < i.1) ∧ R.length ≤ i.2.1.length ∧
