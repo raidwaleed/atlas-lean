@@ -17,6 +17,16 @@ A finitely generated group $\Gamma$ is algorithmically finite if no infinite com
 - [Subsets of a free group with upper Banach density one](sets-of-upper-banach-density-one-in-a-free-group.md), for generic sets
 - [Groups whose word problem is solvable on a set of upper Banach density one](word-problem-on-a-set-of-upper-banach-density-one.md)
 
+## Expansion
+
+The source characterizes infinite groups with solvable UB-generic word problem: $\Gamma$ has it with respect to $X$ exactly when there is an infinite computably enumerable sequence of words representing elements of strictly increasing length in $\Gamma$ (Theorem 4.1 of the source; see [Groups whose word problem is solvable on a set of upper Banach density one](word-problem-on-a-set-of-upper-banach-density-one.md)). In an infinite algorithmically finite group no such sequence exists, since it would list infinitely many distinct elements. The source also proves that solvability of the equality problem on squares of UB-generic sets implies solvability of the whole word problem.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Infinite computably presented algorithmically finite groups (Dehn monsters) exist by Myasnikov and Osin, so these are computably presented groups with unsolvable generic word problem, and the first such examples.
+
 ## Sources
 
 - A. Carnevale and M. Cavaleri, "Partial word and equality problems and Banach densities", Advances in Mathematics 368 (2020), article 107133, https://doi.org/10.1016/j.aim.2020.107133; read in arXiv:1811.11134v3, whose numbering is used here (Corollary D in the introduction, restated as Corollary 4.3, Definition 2.1, Proposition 2.2, Remark 2.3 and Theorem 4.1 of arXiv:1811.11134v3).
