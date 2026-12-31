@@ -28,6 +28,9 @@ In particular the initial value determines $v$ on $I$, and at every interior tim
 - [Derivative of a product of functions with values in a normed algebra](../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md) and [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md), restricted to real arguments, with the chain rule for the composed exponential (plain text; Mathlib, `HasDerivAt.exp`), for the derivative of $y\,e^{\mp2A}$.
 - A limit of elements of a closed subspace lies in it; if $f=h+h'$ with $h$ in a closed subspace and $h'$ orthogonal to it, then $h$ is the orthogonal projection of $f$ (plain text; Mathlib, `Submodule.eq_starProjection_of_mem_orthogonal'`); a smooth divergence-free field has weak divergence $0$, by integration by parts against compactly supported tests; a function on $\mathbb R^3$ with zero gradient is constant (plain text; Mathlib, `is_const_of_fderiv_eq_zero`); suprema satisfy $|\sup|f|-\sup|g||\le\sup|f-g|$ (plain text); and $A(t)=\int_0^ta$ for $a$ continuous on $I$ is defined on $I$ and continuous there, including at endpoints, $a$ being interval integrable on each closed segment between $0$ and $t\in I$ (plain text; Mathlib, `ContinuousOn.intervalIntegrable`, `intervalIntegral.continuousOn_primitive_interval'`).
 
+- [Derivatives of a Sobolev-smooth path are bounded and jointly continuous](derivatives-of-a-sobolev-smooth-path-are-bounded-and-jointly-continuous.md), for the continuity in time of $\sup_x\|D_xv_2(x,t)\|$
+- [Products of Sobolev-smooth paths](products-of-sobolev-smooth-paths.md), for $D_xv\,v$
+
 ## Expansion
 
 - Settle the lemma page on orthogonality linked under `## Proof depends on`, then formalize the statement. The comparison with less regular solutions is left aside.
