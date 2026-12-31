@@ -23,14 +23,17 @@ where $(U_S(\alpha)\psi)(x)=\psi(x-\alpha)$ and $(V_S(\beta)\psi)(x)=e^{i\beta x
 - [Stone–von Neumann uniqueness theorem](stone-von-neumann-uniqueness-weyl-ccr.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Incomplete infinite tensor product of Hilbert spaces along unit vectors](../../../../hilbert-spaces/separable-hilbert-spaces/product-and-sum-models-for-hilbert-tensors/incomplete-infinite-tensor-product-along-unit-vectors.md)
 
 ## Proof depends on
 
 - [Stone–von Neumann uniqueness theorem](stone-von-neumann-uniqueness-weyl-ccr.md)
+- [Irreducibility of finitely supported product actions on an incomplete tensor product](../../../bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/irreducible-product-action-on-an-incomplete-tensor-product.md)
+- [Equivalence criterion for product actions along two sequences of unit vectors](../../../bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/equivalence-of-product-actions-along-two-unit-vector-sequences.md)
 
 ## Expansion
 
-Attach three prerequisites. First, von Neumann's incomplete infinite tensor product $\bigotimes_{k\ge1}(H_k,\Omega_k)$ of Hilbert spaces $H_k$ along a sequence of unit vectors $\Omega_k\in H_k$: the completion of the span of the product vectors $\bigotimes_kx_k$ with $x_k=\Omega_k$ for all but finitely many $k$, which is separable when every $H_k$ is. Second, the irreducibility of the product action on it of irreducible representations of the factors, acting nontrivially on finitely many factors at a time. Third, the criterion for two reference sequences of unit vectors $(\Omega_k)$ and $(\Omega'_k)$ in the same spaces $H_k$: the two product representations are unitarily inequivalent when $\sum_k\bigl(1-|\langle\Omega_k,\Omega'_k\rangle|\bigr)=\infty$, that is, $\prod_k|\langle\Omega_k,\Omega'_k\rangle|=0$. The absolute values matter: the sequences $(\Omega_k)$ and $(e^{i\theta}\Omega_k)$ give unitarily equivalent representations for every real $\theta$.
+The incomplete infinite tensor product, the irreducibility of finitely supported product actions on it and the equivalence criterion for two reference sequences are linked. What remains: the one-degree-of-freedom case of the irreducibility of the Schrödinger representation, from the linked Stone–von Neumann page, applied to the set of all $U_S(\alpha)$ and $V_S(\beta)$ in each factor; the strong continuity of $t\mapsto U^{(s)}(ta)$ and $t\mapsto V^{(s)}(tb)$, which act on finitely many factors; the Gaussian integral giving $|\langle\Omega_s,\Omega_{s'}\rangle|$; and a check of the statement against a published source with an exact locator.
 
 ## Sources
 

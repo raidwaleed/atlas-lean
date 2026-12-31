@@ -12,3 +12,5 @@
 - [Algebraic values of the completed finite-operator tensor action](map-lcompletion-linear-coe.md)
 - [Two tensor sums of the same Cantor multiplier with different spectral types](spectral-types-of-two-cantor-tensor-sums.md)
 - [Injectivity of the completed finite-operator tensor action](map-lcompletion-linear-injective.md)
+- [Irreducibility of finitely supported product actions on an incomplete tensor product](irreducible-product-action-on-an-incomplete-tensor-product.md)
+- [Equivalence criterion for product actions along two sequences of unit vectors](equivalence-of-product-actions-along-two-unit-vector-sequences.md)
