@@ -8,18 +8,11 @@ Then
 
 $$\mathbb E X_n=\beta_n U'(0)+V'(0)+O(\kappa_n^{-1}),\qquad \operatorname{Var}X_n=\beta_n U''(0)+V''(0)+O(\kappa_n^{-1}).$$
 
-For $X_n$ on $\mathbb Z_{\ge0}$, the alternative hypothesis is that its convergent PGF series satisfy $p_n(u)=A(u)B(u)^{\beta_n}(1+O(\kappa_n^{-1}))$ uniformly on a fixed complex neighbourhood of $1$. Here $A,B$ are holomorphic there, $A(1)=B(1)=1$, and the power uses the branch of $\log B$ that is zero at $1$. The same formulas in this case use $m(B),v(B)$ in place of $U'(0),U''(0)$ and $m(A),v(A)$ in place of $V'(0),V''(0)$.
+For $X_n$ on $\mathbb Z_{\ge0}$, the alternative hypothesis is that its convergent PGF series satisfy $p_n(u)=A(u)B(u)^{\beta_n}(1+O(\kappa_n^{-1}))$ uniformly on a fixed complex neighbourhood of $1$. Here $A,B$ are holomorphic there, $A(1)=B(1)=1$, and the power uses the branch of $\log B$ that is zero at $1$. The same formulas in this case use [$m(B),v(B)$](analytic-mean-and-variance.md) in place of $U'(0),U''(0)$ and $m(A),v(A)$ in place of $V'(0),V''(0)$.
 
-## Depends on
+## Proof sketch
 
-- [Logarithmic mean and variance coefficients](analytic-mean-and-variance.md)
-- [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
-
-## Proof depends on
-
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
-- [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
+The proof uses [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md), [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md) and [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md).
 
 ## Sources
 
