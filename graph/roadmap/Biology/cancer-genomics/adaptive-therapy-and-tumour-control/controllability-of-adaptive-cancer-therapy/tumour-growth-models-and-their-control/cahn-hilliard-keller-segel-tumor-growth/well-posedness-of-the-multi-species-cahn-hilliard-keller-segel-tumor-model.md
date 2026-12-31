@@ -45,7 +45,7 @@ $$
 
 where the norms on $\phi$, $a$, $n$, $\sigma$ are the energy-type norms of the paper (for instance $H^1(0,T;H^{-1}) \cap L^\infty(0,T;H^1) \cap L^2(0,T;H^2)$ for $\phi$) and $K_2$ depends only on the same data.
 
-## Expansion
+## Proof sketch
 
 Existence builds on the regularity theory for this system in two space dimensions; the key extra steps are uniform-in-$u$ estimates and a separation property for $\phi$. The logistic term $a - a^2$ prevents chemotactic blow-up of $a$, and the bounds $0 \le \sigma \le 1$, $a \ge 0$ follow from comparison. Two-dimensional Sobolev embeddings make $a$ and $\nabla\sigma$ belong to $L^4$, so the chemotactic flux $a\nabla\sigma$ is well defined, and $\nabla\phi \in L^\infty(Q)$. Separation $r_- \le \phi \le r_+$ is obtained by testing with truncations, using the growth condition on $F_1''$ in the singular case; it makes $F$ and its derivatives bounded along solutions, which is what the Lipschitz estimate of the continuous-dependence theorem and the later control analysis need.
 

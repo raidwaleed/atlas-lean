@@ -18,8 +18,6 @@ with signed differences ([burden change](../../burden-change.md)). The reference
 
 The burdens enter only through the acceptance probability, which equals $1 - E_{\mathrm{tot}}$ whenever that number lies in $[0, 1]$; the null does not condition on the burdens matching exactly. The [mismatch is zero when the proposed burdens equal the observed ones](../../mismatch-of-burden-eq.md). With a single sub-lineage the initial permutations are uniform within lineages.
 
-## Expansion
-
 The mismatch adds signed relative changes of the burdens, not absolute deviations, so changes in different samples can cancel: for two samples with burdens $(1, 1)$, moving one call to reach $(2, 0)$ gives mismatch zero. The denominators make a change of a few markers count more in a quiet genome than in a disrupted one. Only a positive mismatch lowers the acceptance probability; a nonpositive one gives acceptance with probability one. This rule alone does not say in which direction the null shifts the correlation of two events.
 
 The following is empirical. In the analysis that motivated the construction, the signal that remained under this null was an excess of anticorrelated pairs, which overlapped significantly with protein–protein interaction edges, whereas the correlated pairs showed no such overlap.

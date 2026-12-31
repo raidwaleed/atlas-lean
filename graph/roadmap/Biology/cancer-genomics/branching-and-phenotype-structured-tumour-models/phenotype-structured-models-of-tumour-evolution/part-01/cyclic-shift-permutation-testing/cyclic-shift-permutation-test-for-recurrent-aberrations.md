@@ -20,7 +20,7 @@ As $N \to \infty$ this converges in probability to $Q_{\mathbf X}(T \ge T(\mathb
 
 **Invariance.** A statistic $T$ is *invariant under constant shifts* if $T(\mathbf X) = T(\mathbf X')$ whenever $\mathbf X'$ is obtained by applying the same $\sigma_k$ to every row. Every statistic $T(\mathbf X) = g(h(\mathbf X_{\cdot 1}), \dots, h(\mathbf X_{\cdot m}))$ with an arbitrary local map $h$ and a cyclically invariant $g$ (in particular the maximum column sum) has this property.
 
-## Expansion
+## Remarks
 
 Full permutation of all entries destroys both within-sample correlation and between-sample differences in scale or location, and row-by-row permutation (as in GISTIC) still destroys the serial correlation along each genome; either can declare markers significant when only such secondary features are present. A cyclic shift keeps each sample's sequence intact except for one break point, so serial correlation and per-sample distribution are preserved, while independent offsets across samples break the alignment of markers that a true recurrent aberration would create. The test therefore targets exactly the coordinated, location-specific signal.
 

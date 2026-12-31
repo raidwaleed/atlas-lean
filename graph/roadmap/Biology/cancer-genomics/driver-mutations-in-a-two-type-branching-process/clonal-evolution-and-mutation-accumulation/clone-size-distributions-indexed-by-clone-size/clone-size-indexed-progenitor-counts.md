@@ -20,7 +20,7 @@ The source's other results on this model, and its exact Luria-Delbrück law for 
 - for $a = 0$, [$P_{n,0} = b^{n-2}c$ for $n \ge 2$](../../progenitor-prob-zero-of-a-eq-zero.md), [$G(t) = ct^2/(1-bt)$ for $|bt| < 1$](../../has-sum-absorption-gen-fun-of-a-eq-zero.md) and [$G(1) = 1$ when $c > 0$](../../has-sum-absorption-prob-of-a-eq-zero.md), and [$G(1) = 0$ when $b = 1$](../../has-sum-absorption-prob-of-b-eq-one.md);
 - the exact Luria-Delbrück recursion for the probability $p^{(k)}_m$ of $m$ mutants among $k$ cells, [its initial value](../../mutant-prob-one.md), [the recursion for $m \ge 1$](../../mutant-prob-eq.md) (Theorem 3.1) and [for $m = 0$](../../mutant-prob-zero-eq.md), and [the mean mutant count](../../mutant-mean-eq.md) (Theorem 3.3).
 
-## Expansion
+## Proof sketch
 
 Because division outcomes do not depend on division times, indexing by clone size removes time entirely: the progenitor count is a Motzkin-type path, and the ballot-type factor $\binom{k+2i-1}{i} - \binom{k+2i-1}{i-1}$ counts paths that stay positive. Clone-size data from lineage tracing can then be fitted without knowing clone ages.
 

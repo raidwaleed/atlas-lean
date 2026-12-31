@@ -12,7 +12,7 @@ $$W(\mathrm{MST}) \;\ge\; \sum_{v=1}^{n} w_v - \max_{1 \le v \le r} w_v ,$$
 
 and a candidate subset whose bound already exceeds the best tree found so far can be skipped without computing its minimum spanning tree.
 
-## Expansion
+## Proof sketch
 
 Root $T$ at any node $\rho \in E$. Each node $v \ne \rho$ is joined to its parent by an edge of weight $p_v \ge w_v$; these edges are distinct and are all the edges of $T$, so $W(T) = \sum_{v \ne \rho} p_v \ge \sum_v w_v - w_\rho \ge \sum_v w_v - \max_{v \in E} w_v$. The source roots the tree at a node eligible to be a leaf; any node serves.
 

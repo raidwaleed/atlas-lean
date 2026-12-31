@@ -16,7 +16,7 @@ with $q_{10} = p_i - q_{11}$, $q_{01} = p_j - q_{11}$, $q_{00} = 1 - q_{11} - q_
 
 **Lemma 2–3 (optimality of the clamp).** If $q_{11} < c_{ij} + p_ip_j$, no larger value of $q_{11}$ yields a valid table with these marginals; if $q_{11} > c_{ij} + p_ip_j$, no smaller value does. Hence the clamped table has covariance $q_{11} - p_ip_j$ as close to $c_{ij}$ as the marginals allow.
 
-## Expansion
+## Proof sketch
 
 Valid tables with the given marginals are exactly those with $q_{11}$ in the Fréchet interval $[\max(0, p_i + p_j - 1),\ \min(p_i, p_j)]$: $q_{10}, q_{01} \ge 0$ force $q_{11} \le \min(p_i,p_j)$ and $q_{00} = 1 - p_i - p_j + q_{11} \ge 0$ forces $q_{11} \ge p_i + p_j - 1$. The clamp projects the target $c_{ij} + p_ip_j$ onto this interval (the lower bound is never above the upper bound when $p_i, p_j \in [0,1]$), which gives all three lemmas. In the application the tree is a maximum-mutual-information spanning tree estimated from fingerprints of database structures, target covariances come from prediction errors on training compounds, and the resulting joint law replaces the independence assumption when scoring how well each candidate's fingerprint explains the predicted one.
 

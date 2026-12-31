@@ -26,7 +26,7 @@ In the source, Alutto, Cianfanelli, Como, Fagnani and Parise (CDC 2025, preprint
 
 With $a=0$ and $b$ constant the model is Kermack–McKendrick's. Whether the feedback policy is optimal is left open by the source.
 
-## Expansion
+## Proof sketch
 
 Along solutions $dy/dx=-1+\gamma(1+ay)/(x\,b(x))$, a linear ODE in $y$ with integrating factor $e^{-g(x)}$; integrating gives $\psi$. At the peak $\dot y=0$, so $R=1$, which pins $x=f^{-1}(\gamma(1+ay))$; evaluating $\psi$ there and using conservation of $\psi$ yields the peak equation. Derived here, not stated in the source: with $a=0$ and $b\equiv\beta$, $g\equiv0$ and $\psi=x+y-1-\frac\gamma\beta\ln x$, the classical SIR invariant up to the constant $-1$, and the formula reduces to the classical peak. Also derived: on $y=\bar y$ with $0<x<\bar x$, $R(x,\bar y)<1$ by the monotonicity of $R$ in $x$, so $\rho(x,\bar y)<0$ there, and the policy applies no control.
 

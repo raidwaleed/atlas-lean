@@ -8,7 +8,7 @@
 
 **Caveat (copy number).** If a replicon is present at $n$ copies per cell, all its contigs have depth near $n k_x D$, so depth alone identifies only the product $n k_x$; a contig of depth $2D$ may be a two-copy chromosomal repeat or a single-copy contig on a two-copy plasmid.
 
-## Expansion
+## Remarks
 
 *The source's procedure* (Design and implementation, "Multiplicity" and "Bridges"). To resolve the copy-number ambiguity the source combines depth with graph structure: repeat contigs usually have several connections at each end, single-copy contigs at most one. It seeds multiplicity $1$ on contigs near the median depth with at most one connection per end, then propagates multiplicities greedily wherever depth and connections agree. The resulting single-copy contigs are the anchors that paired-end and long-read bridges connect.
 

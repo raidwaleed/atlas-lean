@@ -26,7 +26,7 @@ In the source (Methods, "Eventual fraction and time of appearance", Eqs (8)–(1
 
 Here $\delta$ is the extinction probability of a single cell's lineage, and $x$ is the fraction of mutant cells as $t \to \infty$ on the event of non-extinction. The atom $\Pr[x = 1] = \delta^z$ is the probability that all $z$ other lineages die out. For $\delta$ near $1$ the mean is much larger than $1/(z+1)$, and for a geometric prior with $v \ll 1$ the two estimates nearly agree, $\hat z_{\mathrm{MAP}} \approx \hat z_{\mathrm{ML}}$.
 
-## Expansion
+## Proof sketch
 
 Of the $z$ non-mutant cells, the number $i$ with surviving lineages is $\mathrm{Binomial}(z, 1-\delta)$. If $i = 0$ the mutant fixes. If $i \ge 1$, the mutant and non-mutant populations are asymptotically $e^{(b-d)t}V$ and $e^{(b-d)t}(V_1+\dots+V_i)$ with i.i.d. exponential $V, V_j$, so $x = V/(V+V_1+\dots+V_i)$ is $\mathrm{Beta}(1,i)$ with $\Pr[x \le \alpha] = 1-(1-\alpha)^i$. Summing over $i$ by the binomial theorem gives $1 - \bigl((1-\delta)(1-\alpha) + \delta\bigr)^z$. Differentiating $z\log(1-\alpha(1-\delta)) + \log z$ in $z$ and setting it to zero gives $\hat z_{\mathrm{ML}}$. Because $\hat z$ grows with $\delta$, a mutation observed at a given frequency arose in a much larger population when cell death is high.
 

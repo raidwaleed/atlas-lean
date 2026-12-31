@@ -29,9 +29,9 @@ with $A(n,1)=1$, $A(n,n-1)=1$ and $A(n,n-2)=\lfloor(n-1)/2\rfloor$ for $n>1$. Th
 
 ## Remarks
 
-The source states (3.3) without a range for $n$; it defines $Q(n,k)$ and $Q_n$ for $n \in \mathbb N$ (Section 3, p. 8), and its $\mathbb N$ starts at $1$ (it writes $\mathbb N_0$ when $0$ is included, as in Theorem 2.2), so (3.3) presupposes $n \ge 1$. Likewise its diagrams have $n \in \mathbb N$ nodes (Section 3). See the Expansion.
+The source states (3.3) without a range for $n$; it defines $Q(n,k)$ and $Q_n$ for $n \in \mathbb N$ (Section 3, p. 8), and its $\mathbb N$ starts at $1$ (it writes $\mathbb N_0$ when $0$ is included, as in Theorem 2.2), so (3.3) presupposes $n \ge 1$. Likewise its diagrams have $n \in \mathbb N$ nodes (Section 3). See the Proof sketch.
 
-## Expansion
+## Proof sketch
 
 For $P(n,k)$, diagrams split into three disjoint classes: the first node is isolated; the first node lies on an arc and the second node is free; neither of the first two nodes is isolated. Deleting or re-attaching the first node maps each class onto diagrams with $n-1$ or $n-2$ nodes, giving the three terms. For symmetric diagrams the same surgery is performed simultaneously at both ends, on the first and last nodes as a mirror pair, which changes $n$ by two. A symmetric odd diagram has an isolated middle node, whose two neighbors are either joined by a short arc or not. For Bell-type diagrams the classes are: first and last nodes isolated; first and last nodes joined by a single arc; first node joined to a node other than the last.
 

@@ -38,7 +38,7 @@ where $\|u\|_{L^1_\Psi}=\int_\Omega|u|\Psi$.
 
 The [Malthusian spectral equation](../../part-02/exists-unique-malthus-transform-eq-one.md) $\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)e^{-\lambda\tau}\,d\sigma\,d\tau=1$ has exactly one real solution $\lambda=\lambda_0$ under the hypothesis of *(2)*, and $\lambda_0>0$.
 
-## Expansion
+## Proof sketch
 
 Along characteristics the problem reduces to a renewal equation for the boundary flux $B(t)=\int_\Omega\beta\rho$: a metastasis born at $\sigma$ at time $s$ sits at $\Phi_{t-s}(\sigma)$ at time $t$. The spectral equation is therefore an Euler–Lotka equation, in which the mean number of offspring along a lifetime trajectory must exceed one for exponential growth. The Jacobian factor $J_\Phi=G\cdot\nu\,\exp\int_0^\tau\operatorname{div}G(\Phi_s)\,ds$ converts time since birth into phase-space density. The weighted $L^1$ estimate is a generalized relative entropy argument for the adjoint eigenfunction $\Psi$; the condition $\beta\ge\mu\Psi$ gives a uniform spectral gap. The model extends Iwata–Kawasaki–Shigesada's one-dimensional colony-size equation by letting each colony carry its own vascular state; at the stationary corner its value is $b$ and $G$ vanishes.
 

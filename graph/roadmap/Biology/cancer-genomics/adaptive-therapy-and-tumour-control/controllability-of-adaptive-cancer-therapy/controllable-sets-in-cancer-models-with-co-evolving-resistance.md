@@ -26,7 +26,7 @@ These statements hold for the reduced system; if $\Omega_j$ avoids the cure set 
 
 **Theorem (limit sets).** For hyperbolic $A$ and small $\varepsilon$, every solution starting outside the set $S$ of curable states, under any piecewise-constant dose schedule, converges in Hausdorff semi-distance to the closure of one of these controllable sets $\operatorname{enc}\Omega_j$, $j\in\{1,2,3\}$. So the controllable sets completely determine the long-term behaviour of all trajectories for which cure is unattainable.
 
-## Expansion
+## Proof sketch
 
 The system is planar and affine in the dose. The sign of $\langle f(x,a_1)^\perp,f(x,a_2)\rangle$ is fixed on each side of the nullcline where $n$ equals the carrying-capacity level $h_\star$, so the cone of admissible velocities $f(x,A)$ always points into the region bounded by extreme-dose orbits. For small $\varepsilon$ the dynamics are slow-fast (fast ecological relaxation to $n\approx b/c$, slow drift of $u$), and the boundaries $\Omega_j$ can be built from orbits and invariant manifolds of the two extreme autonomous fields, as for perturbed singular curves. Controllability inside follows from combining extreme-dose orbits, using the angle condition to switch between them. The limit-set theorem uses a Poincaré-Bendixson-type alternative for planar differential inclusions (Filippov, Hautus): a bounded forward orbit either accumulates on the set of possible equilibria or contains a closed orbit enclosing part of it, together with structural stability of hyperbolic endpoints under small enlargement of the dose range. The practical message for adaptive therapy is that bounded doses can at best steer the tumour within these regions, never out of them.
 

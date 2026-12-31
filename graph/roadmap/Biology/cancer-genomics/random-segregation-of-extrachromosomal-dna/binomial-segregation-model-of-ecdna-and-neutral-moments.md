@@ -18,7 +18,7 @@ A division of a cell with $i$ copies removes it and adds two daughters, each of 
 
 Its consequences have pages of their own: [the population grows exponentially](total-count-eq.md), [the densities](has-deriv-within-at-density.md), [the mean copy number is conserved](moment-one-eq.md), [`dM₂/dt = M₁`](has-deriv-within-at-moment-two.md), [the second moment grows linearly](moment-two-eq.md), [the copy-number variance grows linearly](copy-number-variance-eq.md) and [from one cell with one copy](moment-of-single.md).
 
-## Expansion
+## Proof sketch
 
 Summing the equation over $k$ gives $dN/dt = N$, and for $N(0) > 0$ differentiating $N_k/N$ gives the density equation (use zero densities for the zero solution). With finite initial second moment the variance grows linearly in time, and random segregation is the source of this growth; an equal split would keep every cell at its starting copy number.
 

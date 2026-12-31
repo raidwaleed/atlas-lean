@@ -14,7 +14,7 @@ holds there. Boundary conditions at walls and exits are not part of this definit
 
 Further results have pages of their own: the [compartment totals](compartment-total.md) $S(t) = \int_\Omega \sum_i f_{iS}(t, \mathbf x)\, d\mathbf x, \ldots$ and the [population](population.md) they sum to when every class density is integrable on $\Omega$; the [normalization](is-normalized.md) (Eq. 2) $\sum_i A_h(i) = 1$ and $\sum_{j}\sum_i \mathcal B^{sr}_{hk}(i, j) = 1$, under which the [interaction terms sum to zero](sum-interaction-eq-zero.md) and a classical solution satisfies the [continuity equation](continuity-equation.md) $\partial_t \rho + \mathrm{div}_{\mathbf x} \sum_{i,j} \mathbf v_i f_{ij} = 0$, so that, on a compact $\Omega$ with $C^1$ density and under the integrated-divergence and flux identity stated there, [pedestrians enter and leave only through the boundary](has-deriv-at-population.md); and the [product kernel](product-kernel.md) $\mathcal B^{sr}_{hk}(i, j) = \mathcal B^1_{hk}(i)\, \mathcal B^2_{sr}(j)$ with its [normalization](is-normalized-of-kernel-eq-product-kerne.md).
 
-## Expansion
+## Proof sketch
 
 Under the normalization in Remarks, summing the first bracket over $i$ and $j$ gives $\sum_{h,j} f_{hj} - \rho = 0$, and summing the second gives $\sum_{h,k,s,r} f_{hs} f_{kr} - \rho^2 = \rho^2 - \rho^2 = 0$. Summing $f_{ij}$ over directions gives the respective class densities. The four-state example $\{S, E, I, R\}$ with an [SEIR-type](../../sir-seir-and-sis-models/seir-epidemic-model/README.md) contagion law requires a separate choice of class set, rates and transition kernel.
 

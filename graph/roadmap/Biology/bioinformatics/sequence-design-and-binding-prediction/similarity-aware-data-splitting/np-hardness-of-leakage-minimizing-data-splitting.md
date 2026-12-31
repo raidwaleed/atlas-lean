@@ -16,7 +16,7 @@ $$\sum_{x \in \mathcal D_i^\pi,\ t(x) = r,\ c \in \sigma(x)} \kappa(x) \ge (1 - 
 
 **Theorem 1.** For all fixed $k \ge 2$, $R \ge 1$ and $C \ge 1$, the $(k, R, C)$-DataSAIL problem is NP-hard.
 
-## Expansion
+## Proof sketch
 
 The proof chains three polynomial reductions.
 

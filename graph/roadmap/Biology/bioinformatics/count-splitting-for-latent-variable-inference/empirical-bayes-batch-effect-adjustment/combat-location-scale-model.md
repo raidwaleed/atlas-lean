@@ -26,7 +26,7 @@ $$Y_{ijg}^* = \frac{\hat\sigma_g}{\delta_{ig}^*}\bigl(Z_{ijg} - \gamma_{ig}^*\bi
 
 The posterior means shrink the noisy gene-wise standardized batch estimates towards the batch-wide means, which keeps the adjustment stable for small batches.
 
-## Expansion
+## Proof sketch
 
 Given $\delta'^2_{ig}$, the normal prior on $\gamma'_{ig}$ is conjugate to the $n_i$ normal observations $Z_{ijg}$, whose sufficient statistic is $\hat\gamma'_{ig}$. The posterior mean is therefore the precision-weighted average of $\hat\gamma'_{ig}$ (precision $n_i/\delta'^2_{ig}$) and $\bar\gamma_i$ (precision $1/\bar\tau_i^2$); substituting the current value $\delta^{*2}_{ig}$ for $\delta'^2_{ig}$ gives the displayed $\gamma^*$. Given $\gamma'_{ig}$, the inverse-gamma prior is conjugate for the variance of normal data. Its posterior is $\text{Inverse-Gamma}(\lambda_i + n_i/2,\ \theta_i + \tfrac12\sum_j (Z_{ijg} - \gamma'_{ig})^2)$, whose mean, at $\gamma'_{ig} = \gamma^*_{ig}$, is the displayed $\delta^{*2}$. Iterating the two conditional means gives a joint fixed point.
 

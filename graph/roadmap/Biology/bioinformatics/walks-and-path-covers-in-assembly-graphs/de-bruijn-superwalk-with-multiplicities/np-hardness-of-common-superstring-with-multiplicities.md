@@ -4,7 +4,7 @@ For a string $S$ over an alphabet $\Sigma$ and $c \in \Sigma$, let $L_c(S)$ be t
 
 **Theorem.** CSM is NP-hard already for $|\Sigma| = 2$ (Kapun and Tsarev 2013, Theorem 1).
 
-## Expansion
+## Proof sketch
 
 Reduce binary Shortest Common Superstring (does $S'_1, \dots, S'_n$ have a superstring of length at most $l'$?). Encode each bit by a block, $T_0 = 000111$ and $T_1 = 001011$: both have three zeros and three ones, and no proper suffix of either equals a proper prefix of either. Map $S'_k \mapsto S_k = T(S'_k)$ (blockwise) and set $l_0 = l_1 = 3l'$. A superstring of length $l'' \le l'$ pads to $S'0^{l'-l''}$ whose encoding solves CSM. Conversely, the non-overlap property forces every occurrence of an encoded string inside a covering superstring to start at a position $\equiv 1 \pmod 6$, so any shortest CSM superstring decodes to a binary superstring of length at most $l'$ (Lemmas 4–7).
 

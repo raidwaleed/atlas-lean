@@ -26,7 +26,7 @@ The source gets the two summands of $q$ separately, for nullisomy (Equation 5) a
 
 For a bipolar division ($p = 2$) each daughter receives exactly one chromatid of every pair, so nullisomy is impossible for every $k \ge 1$ and monosomy for every $k \ge 2$ (for $k = 1$ it is certain). For a tetraploid cell ($k = 4$, $M = 23$) the per-chromosome nullisomy probability is $1/81$ for $p = 3$ and $1/16$ for $p = 4$, so a given daughter of a tripolar division lacks some chromosome with probability $1 - (80/81)^{23} \approx 0.25$, and a given daughter of a tetrapolar division with probability $1 - (15/16)^{23} \approx 0.77$ (these are per daughter, not per division), which explains the rapid loss of highly aneuploid progeny of multipolar divisions.
 
-## Expansion
+## Proof sketch
 
 A single chromatid pair has $\binom{p}{2}$ equally likely placements, of which $\binom{p-1}{2}$ avoid a given pole; independence over the $k$ homologous pairs gives $\big(\binom{p-1}{2}/\binom{p}{2}\big)^k = ((p-2)/p)^k$. For monosomy, choose which of the $k$ pairs sends one chromatid to the given pole ($k$ ways), which other pole receives its sister ($p-1$ ways), and place the remaining $k-1$ pairs avoiding the pole: $k(p-1)\binom{p-1}{2}^{k-1}/\binom{p}{2}^k = 2k(p-2)^{k-1}/p^k$. Nullisomy and monosomy are disjoint events for one chromosome, and independence across the $M$ chromosomes gives the binomial counts and the complement formula.
 

@@ -14,7 +14,7 @@ steps, where $\mathrm{desc}(\sigma)$ is the number of descents. The permutations
 
 **Theorem (number of steps).** For finite $K\ge2$, the number of width-$K$ steps needed to obtain a permutation of $S_n$ from the identity is $\Omega\!\big(\log n+n^2/K^2\big)$ in the worst case and on average, and for $2\le K\le n$ (the setting of the source's Section 3, where $K=n$ is the whole-genome case) a bucket-sorting scenario achieves $O\!\big(\tfrac nK\log K+\tfrac{n^2}{K^2}\big)$ in the worst case and on average; $K$ may depend on $n$.
 
-## Expansion
+## Proof sketch
 
 A whole-genome step outputs a subsequence of the genome followed by the complementary subsequence, each order-preserving; if the input has $d$ descents the output has at most $2d+1$, so $p$ steps from the identity give at most $2^p-1$ descents, and a merging argument shows this is attained, giving the logarithmic formula. Pattern closure holds because deleting entries from the result of a scenario leaves the result of a scenario of the same length on the pattern. For $p$ steps of width at most $K$, a basis element has a value-position domain (entries not at their own position, together with the positions they cross) of size at most $2Kp+2$; a longer basis element would contain a sorted block of $Kp+1$ fixed points that a scenario can avoid touching, contradicting minimality, which yields the $(Kp+2)^2-2$ bound. Duplication-loss steps are not reversible, so $\mathcal C(K,p)$ is not the class of permutations sortable in $p$ steps.
 

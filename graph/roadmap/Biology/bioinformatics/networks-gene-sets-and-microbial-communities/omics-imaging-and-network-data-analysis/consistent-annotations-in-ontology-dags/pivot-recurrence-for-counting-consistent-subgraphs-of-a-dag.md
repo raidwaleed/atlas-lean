@@ -22,7 +22,7 @@ and a forest's count is the product over its trees, giving a linear-time algorit
 
 **Reverse graph.** $\mathrm{cdag}(O) = \mathrm{cdag}(O^R)$, where $O^R$ reverses every edge.
 
-## Expansion
+## Proof sketch
 
 Split consistent sets by whether they contain $u$. If $u \notin S$, consistency forbids every descendant of $u$, and $S$ is exactly a consistent set of $O[-D^+(u)]$. If $u \in S$, consistency forces all of $A^+(u)$ into $S$, and $S \setminus A^+(u)$ is an arbitrary consistent set of $O[-A^+(u)]$, since its vertices' remaining ancestors lie outside $A^+(u)$. In a tree the children's subtrees are independent, which gives the product, plus one for the empty set. For the reverse graph, $S \mapsto V \setminus S$ maps up-closed sets of $O$ bijectively to up-closed sets of $O^R$. In biomedical ontologies such as the Gene Ontology the count measures the size of the space of possible annotations, and is used to quantify the entropy of concept annotation spaces.
 

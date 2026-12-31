@@ -8,7 +8,7 @@
 
 **Theorem.** Tree-Diet can be solved in $O(\Delta^{tw+2}\cdot 6^{tw}\cdot n)$ time and $O(3^{tw}\cdot n)$ space, where $\Delta$ is the maximum number of children of a bag. On binary tree-decompositions this is an FPT algorithm in $O(12^{tw}n)$ time.
 
-## Expansion
+## Proof sketch
 
 The dynamic program has one cell $c(X_i,f)$ per bag $X_i$ and coloring $f$ of $X_i$, equal to the maximum number of realizable edges counted strictly below $X_i$ (or $-\infty$ if $f$ keeps more than $tw'+1$ green vertices). Each realizable edge is counted exactly once, at the root of the subtree where both endpoints are green, so the recurrence sums over children: for each child $Y_j$ it maximizes over child colorings compatible with $f$ and with a map $m$ assigning each orange vertex of $X_i$ that occurs in at least one child to the one child that keeps it alive (an orange vertex occurring in no child needs no child assignment). With $3^{|X_i|}$ colorings per bag and $\Delta^{\#\text{orange}}$ choices of $m$, the stated bounds follow, and the optimum is read at the empty root bag. Orange encodes "kept in exactly one downward branch", which is all a connected subtree of bags can do once it is cut.
 

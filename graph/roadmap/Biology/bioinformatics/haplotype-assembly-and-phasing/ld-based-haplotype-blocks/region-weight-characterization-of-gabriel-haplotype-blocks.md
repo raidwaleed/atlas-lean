@@ -20,7 +20,7 @@ $$\bar w(i,j)=\bar w(i,j-1)+\sum_{u=i}^{j-1}w(u,j).$$
 
 The working vector has $n$ entries instead of a matrix of all pairwise confidence intervals; this does not count storage for the candidate list. In MIG+, an extension from $j$ to $k>j$ adds at most $(1-d)[\binom{k-i+1}{2}-\binom{j-i+1}{2}]$ to $\bar w(i,j)$, the contribution if every new pair is in strong LD. If every extension has a negative upper bound, that start can be ruled out for later ends (Methods, MIG+). Processing the surviving candidates in the same order as Haploview, including its handling of ties, gives the same block selection (Background and Methods, MIG).
 
-## Expansion
+## Proof sketch
 
 The theorem is a one-line rewriting: a region with $S$ pairs, of which $l$ are strong LD and $r$ strong EHR, has $\bar w = l(1-d) - rd + 0 \cdot (S - l - r) = l - d(l + r)$, and $l - d(l+r) \ge 0 \iff l/(l+r) \ge d$; condition (a) is $w(i,j) = 1 - d$. Turning the ratio condition into the sign of an additive score is what makes incremental updates and branch-and-bound pruning possible, because adding a SNP only adds the weights of its pairs with earlier SNPs. In practice more than 80% of pairwise LD computations are skipped, and a window-based iteration over the chromosome removes any cap on block length, revealing LD blocks spanning more than a megabase. Replacing likelihood-based confidence intervals for $D'$ with an approximate variance estimator gives further speed at the cost of exactness.
 

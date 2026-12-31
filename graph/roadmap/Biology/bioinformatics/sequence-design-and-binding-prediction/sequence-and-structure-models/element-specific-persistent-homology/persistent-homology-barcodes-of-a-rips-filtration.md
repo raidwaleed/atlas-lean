@@ -6,7 +6,7 @@ $$H_k^{p}(K_i) = Z_k(K_i) \big/ \bigl(B_k(K_{i+p}) \cap Z_k(K_i)\bigr),$$
 
 the homology classes of $K_i$ still alive in $K_{i+p}$. Each class born at filtration value $x_i$ and dying at $x_j$ is recorded as an interval $[x_i, x_j)$; the multiset of intervals in dimension $k$ is the $k$-th barcode, and the Betti number $\beta_k(K_i) = \operatorname{rank} Z_k(K_i) - \operatorname{rank} B_k(K_i)$ counts the bars containing $x_i$. Element-specific (multi-component) persistent homology computes barcodes separately for the subsets of atoms of chosen element types, for example all carbons (hydrophobic network) or all nitrogens and oxygens (hydrophilic and hydrogen-bond network).
 
-## Expansion
+## Remarks
 
 The Rips construction uses only pairwise values of $d$, so any symmetric dissimilarity, including kernel-transformed distances or matrices with entries deliberately set to a large constant, defines a valid filtration. For a molecule, $\beta_0$ bars record when atoms become connected (bond lengths appear as short $\beta_0$ bars), $\beta_1$ bars record rings and loops, and $\beta_2$ bars record cavities. Restricting to element types keeps chemical information that a single all-atom barcode discards; the resulting family of barcodes, vectorized by binned counts or by statistics of birth, death and persistence, or compared through Wasserstein distances between barcodes, gives fixed-length features for regression of protein–ligand binding affinity and for virtual screening.
 

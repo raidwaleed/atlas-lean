@@ -14,7 +14,7 @@ $$\lambda^{\mathrm{dir}}_i = \frac{\lambda^{\mathrm{obs}}_i}{1 + \lambda^{\mathr
 
 For a symmetric observed matrix (correlation or mutual information), $U$ can be taken orthogonal, and a real eigenvalue $\lambda^{\mathrm{dir}} \in (-1, 1)$ corresponds exactly to $\lambda^{\mathrm{obs}} > -\tfrac12$.
 
-## Expansion
+## Proof sketch
 
 Since $\rho(G_{\mathrm{dir}}) < 1$, the Neumann series $\sum_{k \ge 0} G_{\mathrm{dir}}^k$ converges to $(I - G_{\mathrm{dir}})^{-1}$, and multiplying by $G_{\mathrm{dir}}$ (which commutes with it) gives the first identity. Then $I + G_{\mathrm{obs}} = (I - G_{\mathrm{dir}})^{-1}$, which is invertible, so $G_{\mathrm{obs}}(I + G_{\mathrm{obs}})^{-1} = G_{\mathrm{dir}} (I - G_{\mathrm{dir}})^{-1} (I - G_{\mathrm{dir}}) = G_{\mathrm{dir}}$. Every polynomial or rational function of a diagonalizable matrix acts on its eigenvalues with the same eigenvectors, giving the scalar map $\lambda \mapsto \lambda/(1+\lambda)$, a nonlinear filter that shrinks large positive eigenvalues inflated by indirect flow. The map $x \mapsto x/(1-x)$ is an increasing bijection from $(-1,1)$ onto $(-\tfrac12, \infty)$. In practice the observed matrix has its diagonal zeroed and is linearly rescaled so that the recovered direct matrix has spectral radius below one; Feizi et al. also give a conjugate-gradient formulation for non-diagonalizable inputs and a noisy-observation variant.
 

@@ -9,7 +9,7 @@
 
 **Theorem.** In the SCaJ model, Pairwise Rearrangement (counting most parsimonious scenarios) is fixed-parameter tractable in the number of nontrivial components of the adjacency graph. The number of nontrivial components is at most the distance $d(G_1,G_2)$. Pairwise Rearrangement is also fixed-parameter tractable in this distance.
 
-## Expansion
+## Remarks
 
 Counting is $\#\mathsf P$-complete in this model.
 

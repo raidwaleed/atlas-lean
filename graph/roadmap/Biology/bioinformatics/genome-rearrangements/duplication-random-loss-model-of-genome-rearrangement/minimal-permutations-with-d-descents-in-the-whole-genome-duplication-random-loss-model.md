@@ -22,7 +22,7 @@ $$s_d = 2^{d+2} - (d+1)(d+2) - 2,$$
 
 twice the number $2^{d+1} - \frac{(d+1)(d+2)}{2} - 1$ of non-interval subsets of $\{1,\dots,d+1\}$, via two explicit bijections onto the two kinds of such permutations.
 
-## Expansion
+## Proof sketch
 
 One whole-genome duplication–loss step interleaves two increasing subsequences, so it can at most double the number of increasing runs, which gives the $\lceil\log_2 r\rceil$ cost and the descent bound $2^p - 1$. Having at most $d - 1$ descents is preserved under taking patterns, so the class is defined by avoiding its minimal non-members, the minimal permutations with $d$ descents. Minimality means that deleting any element destroys a descent; an ascent $\sigma_i < \sigma_{i+1}$ flanked by descents survives this test exactly when the four entries around it form $2143$ or $3142$. At the maximal size $2d$ ascents and descents alternate, and the order constraints form a ladder poset whose linear extensions biject with Dyck paths of length $2d$; at size $d+2$ there is exactly one ascent (a permutation of size $n$ with $d$ descents has $n-1-d$ ascents) and the configurations are indexed by non-interval subsets.
 

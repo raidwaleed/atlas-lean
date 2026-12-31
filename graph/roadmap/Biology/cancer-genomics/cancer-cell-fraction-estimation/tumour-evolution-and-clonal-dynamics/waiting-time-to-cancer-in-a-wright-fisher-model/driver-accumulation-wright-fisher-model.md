@@ -20,7 +20,7 @@ $$G_{t+1} \sim \mathrm{Multinomial}\big(N(t+1);\ \theta_0, \dots, \theta_k\big),
 
 with $\theta$ computed at the frequencies of $G_t$, if $G_t$ has at least one cell; if $G_t$ is the empty generation, then $G_{t+1}$ is the empty generation. The size $N(0)$ is not used, since generation $0$ is the given state $\bar m$.
 
-## Expansion
+## Proof sketch
 
 The binomial factor counts the ways to choose which $j-i$ of the remaining $d-i$ genes mutate, each independently with probability $u$, while the other $d-j$ stay unmutated. See [The waiting time to cancer](../../waiting-time.md) for the waiting time to cancer of a sequence of generations, and [Class probabilities sum to one](../../sum-class-prob.md) for $\sum_{j=0}^{k} \theta_j = 1$.
 

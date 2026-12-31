@@ -29,7 +29,7 @@ with $\log$ the natural logarithm. Then $d_0(x, h_k; \ell) = d(x, h_k)$, the der
 
 The transition probabilities of the copying model come from the recombination map times a constant factor (Section 3.3, p. 8).
 
-## Expansion
+## Proof sketch
 
 A site is derived in $i$ and ancestral in $j$ exactly when its mutation lies on the lineage of $i$ below $\mathrm{MRCA}(i, j)$; mutations above the MRCA are shared by both, and those on the $j$ side are derived in $j$ only. As $j$ ranges over haplotypes joining $i$'s lineage at successively older nodes, the path from $i$ to the MRCA only lengthens. Sibling clades are mutual nearest because the branch above their parent carries a mutation (unless the parent is the root, when they are the last two clades).
 

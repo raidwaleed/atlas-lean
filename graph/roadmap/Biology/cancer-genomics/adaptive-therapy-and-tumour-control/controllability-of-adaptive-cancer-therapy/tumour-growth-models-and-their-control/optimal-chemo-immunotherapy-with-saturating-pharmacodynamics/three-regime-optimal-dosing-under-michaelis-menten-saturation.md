@@ -26,7 +26,7 @@ $$
 
 lies in $[0, u_{\max}]$ and minimizes $f_u$ over $[0, u_{\max}]$. At every $w \in [0, u_{\max}]$, $f_u'(w) = A + \Phi_u/(1+w)^2$ and $f_u''(w) = -2\Phi_u/(1+w)^3$. In the interior regime $-A(1 + u_{\max})^2 < \Phi_u < -A$, $u^*$ lies in $(0, u_{\max})$ and is a stationary point of $f_u$ at which the strict Legendre condition $f_u''(u^*) > 0$ holds, and it is the only local minimizer of $f_u$ on $[0, u_{\max}]$. The same holds for $v^*$ with $(B, \Phi_v, v_{\max})$, and $(u^*, v^*)$ minimizes $H$ over $[0, u_{\max}] \times [0, v_{\max}]$.
 
-## Expansion
+## Proof sketch
 
 By these derivative formulas, $H$ is strictly convex in $u$ exactly when $\Phi_u < 0$, and stationarity gives $(1+u)^2 = -\Phi_u/A$. When $\Phi_u \ge -A$ the Hamiltonian is nondecreasing on $[0, u_{\max}]$; when $\Phi_u \le -A(1+u_{\max})^2$ it is nonincreasing. Projecting the stationary point onto the box gives the three regimes. Because the transcribed optimal control problem is nonconvex, global search (particle swarm) is used to find the switching structure before local SQP refinement.
 

@@ -6,7 +6,7 @@ $$\Omega^{1}_i = \mu^{\,d(s_i, s_{\alpha_i})} \,(1 - \mu)^{\,\kappa_i \ell(s_i, 
 
 If $\alpha_i$ has not been sequenced, the comparison moves up the chain to the nearest sequenced ancestor, with $\kappa_i$ replaced by the number of generations between the two compared sequences.
 
-## Expansion
+## Proof sketch
 
 With $\kappa_i$ generations and $\ell$ comparable sites there are $\kappa_i \ell$ independent site-generations, of which exactly the $d$ observed differences mutated; no binomial coefficient appears because the identity of the mutated sites is observed, not just their number. Because only pairwise distances enter, the term is cheap to evaluate and every transmission event contributes independently, which is what makes Markov chain Monte Carlo over transmission trees feasible. The price is that shared ancestry along unsampled chains is ignored: when several cases descend from a common unsampled ancestor they are no longer conditionally independent, so the product of case terms is a composite (pseudo-)likelihood. Sites under strong selection, such as drug-resistance positions, violate the neutral independent-sites assumption and should be removed first.
 

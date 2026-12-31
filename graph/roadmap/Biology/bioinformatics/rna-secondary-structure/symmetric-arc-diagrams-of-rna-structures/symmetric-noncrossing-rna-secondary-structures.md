@@ -22,7 +22,7 @@ Put $a_0=1$ and $a_n=L_{2n-1}$ for $n\ge 1$. For every $n\ge 1$, one has $a_n=\s
 
 **Rarity of symmetry.** With $\varphi=(1+\sqrt5)/2$, the known asymptotics $S_n\sim c_1(1+\varphi)^n n^{-3/2}$ and $R_n\sim c_2\varphi^nn^{-1/2}$ ($c_1\approx1.104$, $c_2\approx0.863$) give $R_n/S_n\sim(c_2/c_1)\,n\,\varphi^{-n}$, and $L_n/M_n\le(\sqrt{8/3}+o(1))\,n\,3^{-n/2}$: a random structure of length $n$ is symmetric with exponentially small probability.
 
-## Expansion
+## Proof sketch
 
 A symmetric diagram is determined by its left half together with the arcs crossing the middle, which must be nested and centered. For $R_n$, either the first and last nodes are both isolated ($R_{n-2}$ ways), or they are joined by an arc ($R_{n-2}$ ways), or node $1$ is joined to some node $j\ge3$ in the left half: then any structure of length $j-2$ sits under that arc, its mirror image sits under the mirror arc, and any symmetric structure of length $n-2j$ fills the middle. The odd-length identity removes the isolated middle node or the short arc around it. For Motzkin diagrams the bijection to Motzkin paths sends symmetric diagrams to palindromic paths, which are determined by their left factors; encoding steps by digits $2,1,0$ maps left factors to ternary numbers, and a further rearrangement gives the digit-sum characterization.
 

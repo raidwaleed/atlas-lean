@@ -39,7 +39,7 @@ $$\mathsf{backward}(v)=\mathsf{shorter}\Big(\mathsf{backward}\big(\mathsf{maxlen
 
 where queries are applied elementwise to lists. Thus the $K$-th order primitives, plus the three order-changing queries, navigate the de Bruijn graph of every order $k\le K$ simultaneously, which lets an assembler shorten $k$ where coverage is low and lengthen it where repeats demand it.
 
-## Expansion
+## Proof sketch
 
 For $\mathsf{backward}$: if $v$ has label $\alpha a$, then $\mathsf{longer}(v,k_v+1)$ lists the nodes $b_i\alpha a$, one for each symbol $b_i$ (an ordinary symbol or the sentinel) that precedes $\alpha a$; $\mathsf{maxlen}$ lifts each to a $K$-th order node $\beta_i b_i\alpha a$; $\mathsf{backward}$ there returns nodes $c\beta_ib_i\alpha$, of which one per list entry suffices; and $\mathsf{shorter}(\cdot,k_v)$ maps them to exactly the in-neighbours $b_i\alpha$ of $v$. The $\mathsf{forward}$ identity holds because appending $a$ and then truncating to the last $k_v$ characters commutes with first extending the label on the left. The order-changing queries are symmetric: if $x\in\mathsf{longer}(v,k_x)$ then $\mathsf{shorter}(x,k_v)=v$.
 

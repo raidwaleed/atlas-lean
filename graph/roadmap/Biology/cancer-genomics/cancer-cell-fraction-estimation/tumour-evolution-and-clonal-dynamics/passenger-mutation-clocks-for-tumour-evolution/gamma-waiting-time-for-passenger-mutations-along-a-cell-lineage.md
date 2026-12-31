@@ -18,7 +18,7 @@ $$T = \frac{T_{\mathrm{gen}}}{r}\bigl(N \pm \sqrt N\bigr).$$
 
 **Cell-cycle time from labelling indices.** The potential doubling time of a population with S-phase duration $T_s$ and S-phase labelling index $\mathrm{LI}$ is $T_{\mathrm{pot}} = \lambda T_s / \mathrm{LI}$, where $\lambda$ corrects for the non-uniform age distribution of cells through the cycle.
 
-## Expansion
+## Proof sketch
 
 In a Poisson process the inter-arrival times are independent exponentials with mean $1/r$, and the $N$-th arrival time is their sum, which has the Gamma law with shape $N$ and scale $1/r$; its mean and variance are $N/r$ and $N/r^2$. The founder argument is a perfect-phylogeny statement: a mutation shared by all sampled clones lies on the trunk of the tumour phylogeny, so the number of trunk passengers counts divisions on the trunk. The estimate is conservative in the sense that only divisions on one lineage, not total population growth, are measured, and it is only as accurate as the assumed values of $u$ and $T_{\mathrm{gen}}$.
 

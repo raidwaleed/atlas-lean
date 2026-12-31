@@ -22,7 +22,7 @@ with $\rho(-1) = 0$ and initial condition $\rho_0(m) = \mu_0\,\mathbf 1_{m=0}$. 
 the equation $\partial_t\rho = L^*_{\Psi,\tau}\rho + (b - d)\rho$ for the total intensity of the branching
 SDE.
 
-## Expansion
+## Proof sketch
 
 Between branching events every cell follows the SDE, which produces the transport–diffusion term.
 When a generation-$m$ cell's exponential clock rings it either dies or is replaced by two cells of

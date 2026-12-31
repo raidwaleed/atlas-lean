@@ -28,7 +28,7 @@ and, closure by closure (with $H^{-1}$ the dual of $H^1_0$):
 - Robin: $\varphi\in W^{1,8/5}(0,T;H^{-1})$, $\mu\in L^2(0,T;H^1_0)$, $p\in L^{8/5}(0,T;H^1)$ with $p|_\Sigma\in L^2(\Sigma)$;
 - Neumann: $\varphi\in W^{1,8/5}(0,T;(H^1)^*)$, $\mu\in L^2(0,T;H^1)$, $p\in L^{8/5}(0,T;H^1)$ with $p|_\Sigma\in L^2(\Sigma)$.
 
-## Expansion
+## Proof sketch
 
 The quasi-static nutrient equation is regularized by $\theta\,\partial_t\sigma$ and the problem is solved by a Galerkin scheme; the maximum principle gives $0\le\sigma\le1$. The key a priori estimate tests the $\varphi$-equation with $\mu$ and the $\mu$-equation with $\partial_t\varphi$; with solution-dependent sources the convective and source contributions do not cancel, and the boundary conditions on the pressure are chosen so that the Darcy terms can be controlled by the Ginzburg–Landau energy $\int A\Psi(\varphi)+\tfrac B2|\nabla\varphi|^2$ through elliptic estimates for the pressure. Compactness in $\theta\to0$ (Aubin–Lions, with the $W^{1,8/5}$ time regularity coming from the $L^{8/5}$ bound on $\varphi\vec v$ in three dimensions) passes to the limit in the nonlinear terms.
 

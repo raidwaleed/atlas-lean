@@ -20,7 +20,7 @@ the adjacent differences after padding $p$ with diploid loci on both sides. A **
     Computing $d(p,p')$ from this formula, reading the entries of $p$ and $p'$ and the padding constant $2$ for free and charging one operation for each subtraction, absolute value and addition and one for the final halving, takes exactly $5(n+1)+1$ operations: five for each of the $n+1$ entries $\lvert\Delta(p)_i-\Delta(p')_i\rvert$ added to the sum (the two subtractions giving $\Delta(p)_i$ and $\Delta(p')_i$, their difference, its absolute value and the addition), and one for the halving. So it takes linear time.
 - For two profiles $p,p'$, the minimum of $d(r,p)+d(r,p')$ over $r\in\mathbb Z^n$ is $d(p,p')$, attained at $r=p$ and $r=p'$ (Corollary 3). The sentence introducing Corollary 3 gives the linear running time for this median value.
 
-## Expansion
+## Proof sketch
 
 A segmental gain or loss on $[s, t]$ changes only the jumps at its two ends, so in delta coordinates an event moves one unit of mass from position $t+1$ to position $s$ (or back). Each delta event lowers $\|q\|_1$ by at most $2$, which gives $d'(q, 0) \ge \tfrac12 \|q\|_1$; conversely, the balancing condition $\sum_i q_i = 0$ guarantees a positive and a negative entry whenever $q \ne 0$, and one event cancels a unit of each, so $\tfrac12 \|q\|_1$ events suffice. Translation invariance $d'(q, q') = d'(q - q', 0)$ yields the general formula. The zero-agnostic relaxation is what makes this work: in the classical model, once a locus reaches zero copies it cannot be amplified, which destroys the independence of the delta coordinates and makes the distance much harder to compute.
 

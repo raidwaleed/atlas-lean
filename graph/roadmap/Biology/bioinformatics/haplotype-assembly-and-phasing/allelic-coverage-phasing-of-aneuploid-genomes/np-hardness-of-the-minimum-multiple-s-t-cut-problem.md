@@ -6,7 +6,7 @@ In haplotype assembly each pair represents the two alleles of a heterozygous SNP
 
 **Statement.** Minimum Multiple s-t Cut is NP-hard.
 
-## Expansion
+## Proof sketch
 
 Reduce from Max-Cut with nonnegative weights. Given $G'=(V',E')$, create a pair $\{v_i^a,v_i^b\}$ for each $v_i'$ and, for each edge $(v_i',v_j')$ of weight $w$ ($i<j$), an edge $(v_i^a,v_j^b)$ of weight $w$. For a cut $\{S',V'\setminus S'\}$ put $S=\{v_i^a:v_i'\in S'\}\cup\{v_i^b:v_i'\notin S'\}$. The edge $(v_i^a,v_j^b)$ crosses $S$ exactly when $v_i'$ and $v_j'$ lie on the same side of the cut, so the crossing weight equals the total weight minus the cut weight. Minimizing one maximizes the other, and the correspondence is a bijection between feasible solutions. This justifies heuristic solvers, such as a Karger-type contraction that fixes the relative phase of two SNP pairs at a time, picking pairs in order of reliability $1/(-r_1\log r_1-r_2\log r_2)$, where $r_1$ and $r_2=1-r_1$ are the weight fractions supporting the two relative phases.
 

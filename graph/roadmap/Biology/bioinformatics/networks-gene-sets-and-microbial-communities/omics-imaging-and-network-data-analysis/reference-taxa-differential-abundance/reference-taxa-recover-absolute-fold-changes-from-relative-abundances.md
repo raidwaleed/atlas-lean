@@ -14,7 +14,7 @@ $$\frac{R_j^{(2)}}{R_j^{(1)}} \le \frac{R_k^{(2)}}{R_k^{(1)}} \iff \frac{A_j^{(2
 
 **Proposition (median rule).** If fewer than half of the taxa are DA, then taxon $j$ is non-DA if and only if its relative fold change equals the median, $R_j^{(2)}/R_j^{(1)} = \mathrm{Median}_{j'}\{R_{j'}^{(2)}/R_{j'}^{(1)}\}$.
 
-## Expansion
+## Proof sketch
 
 All four statements follow from $R_j^{(2)}/R_j^{(1)} = (A_j^{(2)}/A_j^{(1)}) \cdot (\sum_{j'} A_{j'}^{(1)} / \sum_{j'} A_{j'}^{(2)})$: compositional closure multiplies every absolute fold change by the same unknown factor, the ratio of total abundances. Dividing by the summed relative abundance of non-DA taxa cancels that factor, monotone rescaling preserves order, and when non-DA taxa (all with absolute fold change $1$) are a majority they occupy the middle of the ordered list. In practice these facts drive a differential-abundance procedure: zero counts are treated as left-censored at the detection limit and log relative abundances are fit by Tobit (censored normal) regression; a beta-uniform mixture test on the pooled $p$-values decides whether any DA taxa exist; taxa with fold-change estimates nearest the median form the reference set; and DA taxa are called by Tobit regression of log count ratios against the reference sum.
 

@@ -28,7 +28,7 @@ $$2\,\overline b\,\sup_t \overline r_t \le 1,\qquad \overline p_t \le \overline 
 
 then for all $t \in \mathbb N$ every state lies within its predicted interval, e.g. $S_t \in [\underline S_t, \overline S_t]$, and all predicted bounds lie in $[0, N]$.
 
-## Expansion
+## Proof sketch
 
 For the SEIR model, each product of an uncertain rate with a nonnegative state is bounded monotonically. Conditions (10) keep every coefficient multiplying a state in the predictor nonnegative. In particular the infection factor in $\underline S_{t+1}$ is at most $1$, since $\overline p\le\overline r$ and $\overline I_t + \overline E_t \le 2N$. Hence the order relations $0 \le \underline X_t \le X_t \le \overline X_t$ pass from $t$ to $t+1$. Boundedness of the lower predictor follows from the nonincreasing linear Lyapunov function $\underline V_t = \underline S_t + \underline E_t + \underline I_t + \underline R_t + \underline D_t$, and the caps at $N$ bound the upper one. Fitted to COVID-19 counts in several countries, with parameters taken as nominal values $\pm\delta\%$, the intervals enclosed later observations used for verification.
 

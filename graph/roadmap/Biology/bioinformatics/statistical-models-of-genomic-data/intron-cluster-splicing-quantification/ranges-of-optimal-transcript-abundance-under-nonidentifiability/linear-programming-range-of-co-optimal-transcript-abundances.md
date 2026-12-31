@@ -12,7 +12,7 @@ $$\sum_{j:\,J_i\subseteq T_j}c_j=\sum_{j:\,J_i\subseteq T_j}c'_j\qquad\text{for 
 
 Hence, if $c$ is a maximum-likelihood estimate, every $c'\ge0$ satisfying these linear constraints is also optimal. The *range of optimal expression* of transcript $T_j$ is $[\min c'_j,\max c'_j]$ over this polytope, computed by two linear programs per transcript. Because the feasible set is convex, every value in the range is attained by some co-optimal estimate.
 
-## Expansion
+## Proof sketch
 
 In this model $P(T_j)\,P(z\mid T_j)=c_j\,a(z)/\sum_k c_k\hat l_k$, and $\sum_k c_k\hat l_k$ is the sum over phasing paths of their totals times their path effective lengths (the total affinity of the fragments mapping onto each), so the likelihood depends on $c$ only through the total abundance on each phasing path. Nonidentifiability is therefore a property of the linear map from transcript abundances to phasing-path totals: its fibre through the estimate is a polytope, and projecting that polytope onto coordinate $j$ gives an interval. A degenerate interval means the transcript's abundance is identifiable from the data, and a wide one bounds the error that no amount of sequencing depth can remove. A hybrid range $[\lambda l^1+(1-\lambda)l^0,\ \lambda u^1+(1-\lambda)u^0]$ interpolates between this reference-only range $[l^0,u^0]$ and the graph-quantification range $[l^1,u^1]$. A differential-expression call is flagged as questionable when the mean lower end in the up-regulated group falls below the mean upper end in the other group.
 

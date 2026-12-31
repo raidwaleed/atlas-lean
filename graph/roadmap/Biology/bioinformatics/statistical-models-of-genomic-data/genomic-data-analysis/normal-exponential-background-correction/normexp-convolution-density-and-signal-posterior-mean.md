@@ -20,7 +20,7 @@ $$\mathbb{E}(S \mid X = x) = \mu_{S \cdot X} + \sigma\, \frac{\varphi(\mu_{S \cd
 
 4. The cumulant generating function of $X$ is $K_X(\theta) = \mu \theta + \tfrac{1}{2}\sigma^2 \theta^2 - \log(1 - \alpha\theta)$ for $\theta < 1/\alpha$.
 
-## Expansion
+## Proof sketch
 
 Multiply the normal density of $B = x - s$ by the exponential density of $S$ and complete the square in $s$: $-\frac{(x - s - \mu)^2}{2\sigma^2} - \frac{s}{\alpha} = -\frac{(s - \mu_{S\cdot X})^2}{2\sigma^2} - \frac{x - \mu}{\alpha} + \frac{\sigma^2}{2\alpha^2}$. Integrating over $s > 0$ gives the factor $\Phi(\mu_{S \cdot X}/\sigma)$; dividing joint by marginal gives the truncated normal, whose mean is the inverse-Mills-ratio formula. Part 4 adds the cumulant generating functions of the normal and the exponential. Because the corrected intensities are strictly positive, log-ratios $M = \log_2(R/G)$ are always defined; adding a small offset $k$ before taking logs, $\log_2[(R + k)/(G + k)]$, further stabilizes their variance at low intensity. Computing $f_X$ naively loses relative accuracy through subtractive cancellation, which is the motivation for careful numerics and for the saddle-point approximation.
 

@@ -14,7 +14,7 @@ $$\mathbb{E}(y_{ij}) = \pi_{ij}\, e^{x_{ij}^T\beta + \sigma^2/2}, \qquad \operat
 
 so the first overdispersion term depends on the subject-level variance component alone, while the second combines cell-level dispersion $\phi$ with $\sigma^2$.
 
-## Expansion
+## Proof sketch
 
 For (i), a $\mathrm{Gamma}(\alpha, \lambda)$ variable has mean $\alpha/\lambda = e^{\sigma^2/2}$ and variance $\alpha/\lambda^2 = e^{\sigma^2}(e^{\sigma^2} - 1)$, matching the log-normal moments. For (ii), write $c = \pi_{ij} e^{x_{ij}^T\beta}$ and $m = c\,\mathbb{E}\omega_i$. The law of total variance gives $\operatorname{Var}(y) = \mathbb{E}[c\omega + c^2\omega^2/\phi] + c^2 \operatorname{Var}\omega = m + c^2 \mathbb{E}[\omega^2]/\phi + c^2 \operatorname{Var}\omega$; using $\operatorname{Var}\omega/(\mathbb{E}\omega)^2 = e^{\sigma^2} - 1$ and $\mathbb{E}[\omega^2]/(\mathbb{E}\omega)^2 = e^{\sigma^2}$ yields the formula. Moment matching to the negative binomial log-normal mixed model makes the gamma version a good surrogate when $\sigma^2$ is not large, while the gamma effect is conjugate to Poisson sampling, which NEBULA exploits for a fast approximate marginal likelihood.
 

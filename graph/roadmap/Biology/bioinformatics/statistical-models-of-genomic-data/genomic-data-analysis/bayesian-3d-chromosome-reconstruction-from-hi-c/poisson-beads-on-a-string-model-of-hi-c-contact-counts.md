@@ -29,7 +29,7 @@ $c > 0$, with $\beta'$ equal to $\beta$ except $\beta'_0 = \beta_0 - \beta_1 \lo
 can determine the configuration at most up to similarity transformations; its absolute scale has to
 be fixed by information outside the model.
 
-## Expansion
+## Remarks
 
 Ligation frequency in a Hi-C library reflects both proximity in the nucleus and technical biases:
 loci with more restriction sites produce more ligatable ends, and GC content and mappability

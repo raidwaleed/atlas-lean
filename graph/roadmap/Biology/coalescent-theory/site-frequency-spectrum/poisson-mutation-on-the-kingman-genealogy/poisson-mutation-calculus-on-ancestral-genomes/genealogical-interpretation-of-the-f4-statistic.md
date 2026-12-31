@@ -20,7 +20,7 @@ $$\operatorname{Var}\bigl[f_4(X,Y;U,V)\bigr]\le\frac{1}{n_Xn_Yn_Un_V}\sum_{x,y,u
 
 So $f_4$ estimates, with variance of order $1/G$, a descriptive summary of the actual genealogies: the mutation-weighted excess of internal-branch length supporting $xu\mid yv$ over $xv\mid yu$. It vanishes in expectation whenever the two discordant topologies have equal total internal length, as under a tree of populations without gene flow, without assuming any population model.
 
-## Expansion
+## Proof sketch
 
 A statistic linear in allele frequencies is an integral $\int\phi\,dM$ of a test function against the Poisson mutation measure $M$, and Campbell's theorem gives $\mathbb{E}\int\phi\,dM=\int\phi\,d\mu$ and $\operatorname{Cov}(\int\phi\,dM,\int\psi\,dM)=\int\phi\psi\,d\mu$ (Lemmas 1–2). A mutation on $a$ at $\ell$ raises $p_X(\ell)$ by $F_X(a,\ell)$; under infinite sites the product in $f_4$ only collects pairs of contributions from the same mutation, which gives (I). Summing over ancestors at a fixed site, $F_X-F_Y$ and $F_U-F_V$ are both non-zero only on the internal branch separating $\{x,u\}$ from $\{y,v\}$ or $\{x,v\}$ from $\{y,u\}$, with signs $+1$ and $-1$, which gives (II). This complements the model-based identity [$f_4$ in terms of expected coalescence times](../../../../population-structure/f-statistics/coalescence-times-f-statistics-and-pca/f4-eq.md), which averages over a random genealogy instead of conditioning on the realized one.
 

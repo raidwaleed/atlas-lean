@@ -31,7 +31,7 @@ The second limit uses only $W$. The third and fourth limits follow directly from
 
 Without immigration (one ancestor, conditioned on $Y_n\ge2$) the analogous limit of Athreya has a geometric number $N_u\ge1$ of exponential families; with immigration $N^I_u$ can be $0$, and when $\gamma=1$ the law of $N^I_u+1$ is that geometric law.
 
-## Expansion
+## Proof sketch
 
 [Greenwood–Yule](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/gamma-poisson-mixture/poisson-mixture-real-gamma-measure.md) explains the negative binomial mass: for $\gamma>0$ and $0<u<1$, a Poisson mixture with Gamma shape $\gamma$ and rate $(1-u)/u$ has the displayed mass at every $k\in\mathbb N$, including zero. The general APIs `ProbabilityTheory.poissonMixtureReal_gammaMeasure` and `ProbabilityTheory.negBinomialReal_eq_negBinomialPMF` give this identification; an arbitrary supplied count still needs its own law hypothesis.
 

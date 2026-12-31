@@ -11,7 +11,7 @@ The tables are **valid** if
 
 **Forward-time recording (Algorithm W).** A simulation can produce such tables by appending one row per new genome: its birth time to the node table, and one edge per parental segment it inherits to the edge table. For a haploid Wright–Fisher population with one crossover per birth at $x$, the newborn $u$ with parents $a, b$ gets the edges $(0, x, a, u)$ and $(x, L, b, u)$. New mutations go in the site and mutation tables at the node where they arise. Neutral mutations can instead be placed afterwards on the marginal trees.
 
-## Expansion
+## Proof sketch
 
 At a fixed $x$, condition 2 leaves at most one active edge per child, so the active edges define a partial function $\pi_x$ from children to parents. Condition 1 makes $\tau$ strictly increase along $u, \pi_x(u), \pi_x^2(u), \dots$, so no node repeats and the graph is acyclic, hence a forest. The active set changes only at edge endpoints. In Algorithm W each newborn has strictly later birth time than its parents, which gives condition 1, and its two edges cover disjoint intervals, which gives condition 2. Converting the clock to time ago before analysis is a monotone relabeling that preserves both conditions.
 

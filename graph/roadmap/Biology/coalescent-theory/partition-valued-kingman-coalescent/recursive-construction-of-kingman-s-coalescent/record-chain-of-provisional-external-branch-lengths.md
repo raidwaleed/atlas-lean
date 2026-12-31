@@ -39,7 +39,7 @@ Its Theorem 2 (§3) is a scaling limit. Let $\xi_0, X_1, \eta_1, X_2, \eta_2, \d
 
 The lengths themselves are not a Markov chain, since the law of $L_n$ depends on all the earlier lengths and not only on $L_{n-1}$ (§2, after Definition 1), though $(R, A)$ is one. The records are almost surely well defined because Kingman's coalescent has finitely many blocks at every positive time, which makes the largest length finite and attained.
 
-## Expansion
+## Proof sketch
 
 The proof uses Aldous's construction of Kingman's coalescent from a sequence of i.i.d. points in which the attachment of individual $n+1$ is encoded by the relative order of fresh uniform variables, so record-type statistics of $(L_n)$ reduce to exchangeable combinatorics. Summing the law of $A_1$ gives $\mathbb P(A_1 \ge n) = 2/n$, so the index of the longest provisional external branch has a heavy tail. The scaling limit shows records arrive geometrically, with $A_{i}/A_{i+1}$ asymptotically uniform.
 

@@ -26,8 +26,6 @@ Related results have pages of their own.
 - The [attainable-probability theorem](../../../read-depth-mixtures/attainable-eq-convex-hull.md) identifies the probabilities attainable for a fixed profile with the convex hull of its normalized positive-total columns, corresponding to Theorem 1 and the convex reparametrization in the source.
 - The source optimises over a union of feasible hulls, one for each admissible count matrix (Materials and Methods, “A coordinate transformation”, Equation 6).
 
-## Expansion
-
 For fixed $N$ the independent origin draws yield multinomial counts, with the probability of interval $j$ proportional to $w_j$ times its mean copy count $\sum_h\mu_hc_{jh}$. That different mixtures can have the same interval probabilities is why tumour purity and ploidy cannot be resolved from depth alone without extra constraints such as a copy-number cap or an expected ploidy.
 
 ## Sources

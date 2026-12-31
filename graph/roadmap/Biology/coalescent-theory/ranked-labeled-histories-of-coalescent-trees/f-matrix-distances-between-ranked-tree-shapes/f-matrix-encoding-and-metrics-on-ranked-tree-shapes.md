@@ -30,7 +30,7 @@ $$\operatorname*{arg\,min}_{T\in\{T_1,\dots,T_s\}} \sum_{k=1}^s d(T,T_k)^2$$
 
 is nonempty. For ranked tree shapes with $d=d_1$ or $d=d_2$, a medoid measures center and the corresponding mean squared distance measures dispersion.
 
-## Expansion
+## Proof sketch
 
 Moving from the most recent interval towards the root, an increase in the diagonal count records the addition of sampled leaves; a decrease by one records a merger. At a merger, the change in the number of lineages shared with each earlier interval counts how many of the two merging lineages were present in that interval. This determines when each of the pair first appeared, up to exchange. Distinct lineages still present that first appeared together are single leaves sampled together, so swapping them preserves the history so far.
 

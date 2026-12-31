@@ -33,7 +33,7 @@ The source's state space (Section 3) is $X = \mathbb R \times \mathbb R \times L
 
 The source also connects the model with other models. In Section 5 it discretizes the immune status by the method of lines and obtains SIRWS-type systems of ODEs with finitely many immune classes, a linear chain that it regards as only a crude stand-in for the PDE; these systems are approximations of the model, not special cases. In Section 6.1, without boosting ($c_{\max} \equiv c_0 \equiv 0$), immunity lasts the fixed time $\tau = \int_{z_m}^{z_M} dz / g(z)$ for any waning speed $g$, and it obtains the classical SIRS model with constant delay $\tau$. In Section 6.2, when every boost restores maximal immunity ($c_{\max} \equiv 1$), it obtains a new system with constant delay for $d_I = 0$ and a constant total population $N \equiv 1$.
 
-## Expansion
+## Proof sketch
 
 The immune equation mixes transport toward lower status with jumps to higher status, so it is not a size-structured model; it is written with $S$ and $I$ as a perturbation of a linear abstract Cauchy problem whose generator (transport plus boundary feedback) generates a positive semigroup, and the nonlinear terms are locally Lipschitz on the state space with $N > 0$. Positivity is proved by comparison with the variant in which boosting always restores maximal immunity, which shares its characteristic curves. At the disease-free state the $I$ equation linearizes to $I' = (\beta - (\gamma + d + d_I))I$, giving the $R_0$ threshold. Globally, $I' = \beta I(S/N - 1/R_0)$ with $S/N < 1$ drives $I$ to zero exponentially; the proof then shows that the immune mass drains back to $S$ and $N \to N^*$, and it is in controlling the population size along the way that the stronger condition $\tilde R_0 < 1$ is used.
 

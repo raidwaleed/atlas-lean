@@ -86,7 +86,7 @@ Well-posedness and nonnegativity of the state are stated on the
 The Pontryagin minimum principle is stated on the
 [Hamiltonian page](../../../../stochastic-epidemic-models/fokker-planck-control-of-a-stochastic-sir-model/hamiltonian-le-of-optimal.md).
 
-## Expansion
+## Proof sketch
 
 Existence follows from compactness of the admissible set (Helly's selection theorem gives pointwise a.e. convergent subsequences of bounded-variation controls), uniform parabolic energy bounds on $f$, continuity of the control-to-state map, and weak lower semicontinuity of the convex cost.
 

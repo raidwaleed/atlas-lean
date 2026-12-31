@@ -6,7 +6,7 @@ $$\mathrm{FoxoG} = \frac{a_{\mathrm{ox}}}{a} \in [0,1].$$
 
 There is no value when $a = 0$ or $a_{\mathrm{ox}} > a$. This differs from a [valid fraction](../../foxo-g-mem-icc.md) of zero, which occurs when there is alternate support but none of it has the artifact orientation.
 
-## Expansion
+## Remarks
 
 For oxidative DNA damage, the artifact orientation corresponds to $G \to T$ on instrument read 1 or $C \to A$ on instrument read 2. When the substitution is reported on the forward reference strand, count read 1 aligned forward or read 2 aligned reverse for $G \to T$, and read 1 aligned reverse or read 2 aligned forward for $C \to A$.
 

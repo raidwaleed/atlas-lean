@@ -37,7 +37,7 @@ the failure of one directional test as a violation of the property, which is def
 and this example shows the stronger claim is false. The page states only what the algorithm
 guarantees.
 
-## Expansion
+## Proof sketch
 
 At termination no deletion applies, which is exactly the first statement. For the second, let $C$
 be a connected component of $G^\ast$ with at least two vertices and $u$ a vertex of $C$. If $u$ has

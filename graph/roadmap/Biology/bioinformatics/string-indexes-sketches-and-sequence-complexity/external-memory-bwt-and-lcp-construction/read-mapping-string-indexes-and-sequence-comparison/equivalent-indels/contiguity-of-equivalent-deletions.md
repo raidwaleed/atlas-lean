@@ -16,7 +16,7 @@
 
 Assmus, Kleffe, Schmitt and Brockmann (Methods and Algorithms, section 2) state Theorems 1–3 for a reference sequence of nucleotides with positions counted from $1$; their $D_{j+1}$ is the $D_j$ here. By item 4 the class of a deletion is found by extending from it in both directions while $r_k = r_{k+\ell}$ holds. By item 7, with the roles of the reference and the alternative sequence exchanged, the insertions of length $\ell$ into $r$ that give $a$ correspond, by their positions, to the deletions from $a$ that leave $r$, so the same holds for insertions. Two equivalent deletions produce the same alternative sequence although their positions and deleted alleles differ.
 
-## Expansion
+## Proof sketch
 
 Shifting a deletion one base to the right removes $r_{j+\ell}$ instead of $r_j$ and keeps everything else, so the two products agree exactly when those two bases match, which is part 1. For two equivalent deletions, comparing the products letter by letter forces the stretch between them to be built from repeated copies of the deleted block, and part 1 then applies at every intermediate shift, which gives parts 2 and 3 and the transitivity needed for contiguity. Choosing one canonical representative per class (for instance the leftmost start) removes duplicate database entries that a fixed distance window would either miss or wrongly merge, and shows that the precise position of an indel inside a repeat is not identifiable from sequence alone.
 

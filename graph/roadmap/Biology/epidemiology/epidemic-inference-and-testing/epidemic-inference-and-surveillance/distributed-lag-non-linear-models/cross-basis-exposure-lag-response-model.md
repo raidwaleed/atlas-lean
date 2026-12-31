@@ -22,7 +22,7 @@ Derived quantities:
 - the overall cumulative effect over all lags is $\sum_{l=0}^{L} [f \cdot w(x, l) - f \cdot w(x_0, l)]$;
 - with $J = 1$ and $b_1(x) = x$ the model reduces to a linear distributed lag model, and with $K = L + 1$ indicator functions of lags it places no smoothness constraint on the lag structure.
 
-## Expansion
+## Remarks
 
 Substituting the tensor-product expansion of $f \cdot w$ into the lag sum and exchanging the finite sums produces the cross-basis variables, which is why standard regression machinery (here, Bayesian estimation with integrated nested Laplace approximations) applies unchanged. In the Barbados dengue study, monthly laboratory-confirmed cases over 17 seasons were modelled this way with lags up to 5 months, comparing climate indicators by cross-validated log score and deviance information criterion; drought conditions increased dengue relative risk at lead times of up to 5 months, excess rainfall increased it at lead times of 1–2 months, and bidimensional exposure–lag–response terms described the associations better than linear effects at individual lags.
 

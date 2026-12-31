@@ -24,7 +24,7 @@ $$\mathbb E\big[e^{-\theta X}\big] = \sum_{i=0}^{k} \Big(\prod_{j \ne i,\, j \le
 
 where ${}_2F_1$ is the Gauss hypergeometric function (Appendix A.2, Equation (A7)).
 
-## Expansion
+## Proof sketch
 
 Being in type $l$ at time $t$ means having made exactly $l$ of the steps. Subtracting $P(\tau'_{l+1} \le t)$ from $P(\tau'_l \le t)$, both given by partial-fraction sums of exponentials, gives $p_l$.
 

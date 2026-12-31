@@ -16,7 +16,7 @@ $$\hat N_e = \frac{T}{\bar f_T}.$$
 
 **Age of a segment from its length.** If the TMRCA of a randomly chosen IBD segment is $g$ generations and its genetic length $l$ (in Morgans) is assumed exponential with rate $2g$, the likelihood is $L(g) = 2g\,e^{-2lg}$; since $L'(g) = 2e^{-2lg}(1-2lg)$, for $l > 0$ the maximum-likelihood age is $\hat g = 1/(2l)$.
 
-## Expansion
+## Proof sketch
 
 The unbiasedness follows by linearity of expectation over sites. Inverting $P(t \le T) \approx T/N_e$ with the empirical fraction gives $\hat N_e$, a single size averaged over the last $T$ generations rather than a fitted size history.
 

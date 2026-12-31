@@ -12,7 +12,7 @@ and the **weighted degree** of $u \in U$ within $U$ is $\deg_W(u, U) = \sum_{v \
 
 **Theorem.** The parent relation makes the set of all modules a rooted tree with root $\emptyset$, and density is non-increasing along every root-to-leaf path (from size $2$ on). Hence the depth-first traversal that, from each module $U$ with $\rho_W(U) \ge \theta$, tests every $U \cup \{v\}$ ($v \notin U$) for being a child of $U$ and recurses only into children satisfying the threshold outputs every module with $\rho_W(U) \ge \theta$ exactly once, with polynomial delay between consecutive outputs.
 
-## Expansion
+## Proof sketch
 
 Let $k = |U|$ and $S = \sum_{\{i,j\}\subseteq U} w_{ij}$, so $\rho_W(U) = 2S/(k(k-1))$ and $\sum_{u \in U} \deg_W(u,U) = 2S$. The minimum degree is at most the mean, $\deg_W(v, U) \le 2S/k$, so
 

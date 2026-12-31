@@ -18,7 +18,7 @@ An idealized imputation method that copies these haplotypes with equal weight im
 
 The derivation uses the probability, attributed there to Wiuf and Donnelly (1999), that $k$ specified lineages merge internally before meeting any outside lineage ($1 \le k < n$), which is $q_{k,n-k} = \dfrac{2\,(k-1)!\,(n-k)!}{(k+1)\,(n-1)!}$ (Eq. (1)), and the factorisation $\mathbb{P}(U = u) = q_{u+1,\,n-u}\, q_{u,1} \binom{n}{u}$ for $1 \le u < n$ (Eq. (2)).
 
-## Expansion
+## Proof sketch
 
 Let $1 \le u < n$. The event $\{U = u\}$ for a given set $A$ of $u$ reference leaves happens in two stages: the $u + 1$ lineages of $A$ and the target coalesce among themselves before meeting the other $n - u$ (probability $q_{u+1, n-u}$ among $n + 1$ lineages), and within that group the $u$ lineages of $A$ coalesce before meeting the target (probability $q_{u, 1} = 2/(u(u+1))$ among $u + 1$ lineages). Multiplying by the $\binom{n}{u}$ choices of $A$,
 
