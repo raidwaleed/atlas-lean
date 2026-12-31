@@ -10,15 +10,12 @@ Let $R\to S$ be an unramified map of commutative rings with identity, meaning th
 - [Tensor square as a commutative ring](../../modules/flatness-and-faithfully-flat-descent/descent-coface-maps/r.md)
 - [The multiplication homomorphism from a tensor square](weakly-etale-ring-maps/multiplying-the-tensor-factors.md)
 - [Idempotent element for a multiplication](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
+- [Fractions with power denominators](../../../GroupTheory/semigroups-and-monoids/monoid-localization-and-group-completion/localization-at-powers-of-one-element/fractions-with-power-denominators.md), for the localization $T_e$ at the powers of $e$
 
 ## Proof depends on
 
 - [Idempotent generators of finitely generated ideals](../../commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md)
 - [The complement of an idempotent](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/complement-of-idempotent.md)
-
-## Expansion
-
-Identify the conormal module of the multiplication kernel with the differentials. Generate the kernel by differences from finitely many algebra generators and pass from its idempotent generator to the localization at the complementary idempotent.
 
 ## Sources
 
