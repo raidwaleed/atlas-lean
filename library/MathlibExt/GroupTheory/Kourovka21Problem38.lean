@@ -6,20 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Kourovka Notebook 21, Problem 38
-
-KOU-21.38: does there exist a group with spread exactly 1?
-
-The spread of `G` is the greatest `k` such that any `k` nontrivial elements
-simultaneously generate `G` with a suitable common partner `y`; spread
-exactly 1 means this holds for single elements but fails for pairs (hence
-for every `m > 1`, since a failing pair extends to an `m`-tuple).
--/
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Batteries.Util.ProofWanted
+import Mathlib.Algebra.Group.ULift
+import MathlibExt.GroupTheory.ThompsonSpreadOne.Generation
+import MathlibExt.GroupTheory.ThompsonSpreadOne.Obstruction
+
+/-!
+# A group of spread exactly one
+
+Use the subgroup of Thompson's group with equal endpoint exponents. Two disjointly supported
+words obstruct a common partner. For a single word, conjugate three successive branches to
+fixed positions. A partner with prescribed rotations on two cones then supplies the local
+commutators and captures compact supports. The resulting generating pair lifts to any universe.
+
+This file makes no claim to be first.
+
+## References
+
+* [G. Golan Polak, *The “spread” of Thompson's group F*][golanPolak2024Spread]
+  (not read; unverified).
+* [G. Golan Polak, *On Maximal Subgroups of Thompson's Group F*][golanPolak2022MaximalSubgroups]
+  (not read; unverified).
+-/
 
 @[expose] public section
 
@@ -49,7 +59,23 @@ exists a group of spread exactly $1$. -/
 def conjecture : Prop :=
   ∃ (G : Type u) (_ : Group G), HasSpreadExactly G 1
 
--- Carried source audit `UM-00002547-Q001` (see the Moved/ record).
+private theorem spread_transport {G : Type u} {K : Type*} [Group G] [Group K] (e : G ≃* K)
+    {m : ℕ} (h : HasSpreadAtLeast G m) : HasSpreadAtLeast K m := by
+  intro x hx
+  obtain ⟨y, hy⟩ := h (fun i => e.symm (x i))
+    (fun i hi => hx i (by simpa using congrArg e hi))
+  refine ⟨e y, fun i => ?_⟩
+  have he := congrArg (Subgroup.map e.toMonoidHom) (hy i)
+  simpa [MonoidHom.map_closure, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] using he
+
+private theorem spread_diagonal : HasSpreadExactly ThompsonSpreadOne.diagonal 1 := by
+  constructor
+  · intro x hx
+    obtain ⟨y, hy⟩ := ThompsonSpreadOne.exists_partner (hx 0)
+    exact ⟨y, fun i => Subsingleton.elim (0 : Fin 1) i ▸ hy⟩
+  · intro m hm h
+    obtain ⟨x, hx, hxy⟩ := ThompsonSpreadOne.exists_bad_family m hm
+    exact hxy (h x hx)
 
 /--
 **There is a group of spread exactly one.** There exists a group $G$ of spread exactly $1$:
@@ -70,6 +96,10 @@ Notebook, 21st issue, arXiv:1401.0300v49 (20 October 2026), Problem 21.38,
 https://arxiv.org/abs/1401.0300v49. Moved from
 `OpenConjectures/GroupTheory/Kourovka21Problem38`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  refine ⟨ULift.{_} ThompsonSpreadOne.diagonal, inferInstance, ?_, ?_⟩
+  · exact spread_transport MulEquiv.ulift.symm spread_diagonal.1
+  · intro m hm h
+    exact spread_diagonal.2 m hm (spread_transport MulEquiv.ulift h)
 
 end MathlibExt.GroupTheory.Kourovka21Problem38Wanted
