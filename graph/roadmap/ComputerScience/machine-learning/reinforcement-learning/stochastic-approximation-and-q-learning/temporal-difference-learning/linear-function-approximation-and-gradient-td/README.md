@@ -8,13 +8,14 @@ the discount is $0\le\gamma<1$. A feature vector $\phi(i)$ represents state $i$;
 the prediction for a parameter vector $r$ is $\phi(i)^\top r$. The trace parameter
 $0\le\lambda\le1$ weights earlier features by powers of $\gamma\lambda$.
 
-The first four results identify the projected fixed point and bound its error
+The first five results identify the projected fixed point and bound its error
 in the stationary norm. The next four explain why the sampled updates converge
 to that point along a single trajectory, even when the chain starts out of
 stationarity.
 
 - [A transition matrix is nonexpansive in the stationary norm](stationary-norm-nonexpansiveness.md)
 - [The λ-return operator and its resolvent](lambda-return-resolvent.md)
+- [The λ-return is a contraction in the stationary norm](lambda-return-contraction-in-the-stationary-norm.md)
 - [Contraction of the projected λ-return](projected-lambda-return-contraction.md)
 - [Approximation error at the projected TD(λ) fixed point](projected-td-error-bound.md)
 - [Markov trace moments, part 1: forgetting the past and the limiting mean](forgetting-the-past-in-a-finite-markov-trace-observation.md)

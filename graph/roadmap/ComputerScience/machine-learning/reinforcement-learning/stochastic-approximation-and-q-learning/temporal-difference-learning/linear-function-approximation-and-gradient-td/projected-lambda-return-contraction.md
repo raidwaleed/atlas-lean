@@ -27,8 +27,9 @@ Thus the projected map is constant when $\gamma=0$ or $\lambda=1$.
 
 ## Expansion
 
-Separate the weighted normal equations for the nearest point from the bound on the
-linear part of the return. The latter needs no reversibility assumption.
+The bound on the linear part of the return has a page, listed first under Proof depends
+on. What is left is a page for the weighted normal equations
+$\Phi^\top D(J-\Pi J)=0$, which show that $\Pi J$ is the unique nearest point.
 
 ## Depends on
 
@@ -38,9 +39,7 @@ linear part of the return. The latter needs no reversibility assumption.
 
 ## Proof depends on
 
-- [Nonexpansiveness of stochastic powers](stationary-norm-nonexpansiveness.md)
-- [Resolvent formula for the λ-return](lambda-return-resolvent.md)
-- [Neumann series with row sums below one](../../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
+- [The λ-return is a contraction in the stationary norm](lambda-return-contraction-in-the-stationary-norm.md)
 - [Nonexpansiveness of nearest-point selection](../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/norm-sub-le-of-is-nearest-point.md)
 
 ## Sources
