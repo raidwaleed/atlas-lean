@@ -150,48 +150,28 @@ def tabValid (x : List Bool) : Bool :=
     (cmpBits (marks [true] (field false true (field true false x)))
       (marks [true] (field false true x))).2
 
-theorem isCanon_of_getLast {p : List Bool} (h : p.getLast? ≠ some false) : IsCanon p := by
+/-- A bit string `p` is canonical exactly when its last bit, if it has one, is not zero. This holds
+for every `p`, with no hypothesis.
+
+Source: derived here. -/
+private lemma isCanon_iff_getLast (p : List Bool) : IsCanon p ↔ p.getLast? ≠ some false := by
   induction p with
-  | nil => exact True.intro
+  | nil => exact iff_of_true True.intro (by simp)
   | cons b t ih =>
     cases t with
-    | nil =>
-      change b = true
-      cases b <;> simp_all
-    | cons c t => exact ih (by simpa only [List.getLast?_cons_cons] using h)
+    | nil => change b = true ↔ _; simp
+    | cons c t => rw [List.getLast?_cons_cons]; exact ih
+
+theorem isCanon_of_getLast {p : List Bool} (h : p.getLast? ≠ some false) : IsCanon p :=
+  (isCanon_iff_getLast p).mpr h
 
 theorem badCanon_fr_eq_nil {ps : List (List Bool)} (h : ∀ p ∈ ps, IsCanon p) :
     badCanon (fr ps) = [] := by
-  rw [badCanon_fr]
-  induction ps with
-  | nil => rfl
-  | cons p ps ih =>
-    have hp := h p (by simp)
-    have : (if p.getLast? = some false then ([true] : List Bool) else []) = [] := by
-      suffices p.getLast? ≠ some false by simp [this]
-      clear h ih
-      induction p with
-      | nil => simp
-      | cons b t ih =>
-        cases t with
-        | nil => change b = true at hp; simp [hp]
-        | cons c t => simpa only [List.getLast?_cons_cons] using ih hp
-    simp only [List.map_cons, List.flatten_cons, this, List.nil_append]
-    exact ih (fun q hq => h q (by simp [hq]))
+  simpa [badCanon_fr, List.flatten_eq_nil_iff, isCanon_iff_getLast] using h
 
 theorem canon_of_badCanon {ps : List (List Bool)} (h : badCanon (fr ps) = []) :
     ∀ p ∈ ps, IsCanon p := by
-  rw [badCanon_fr] at h
-  induction ps with
-  | nil => simp
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons, List.append_eq_nil_iff] at h
-    intro q hq
-    rcases List.mem_cons.mp hq with rfl | hq
-    · apply isCanon_of_getLast
-      intro hl
-      simp [hl] at h
-    · exact ih h.2 q hq
+  simpa [badCanon_fr, List.flatten_eq_nil_iff, isCanon_iff_getLast] using h
 
 theorem tabValid_of (ps qs : List (List Bool)) (hp : ∀ p ∈ ps, IsCanon p)
     (hq : ∀ q ∈ qs, IsCanon q) (hne : ps ≠ []) (hlen : ps.length = qs.length + 1) :
@@ -230,10 +210,7 @@ theorem tabValid_exists {x : List Bool} (h : tabValid x = true) :
   have eA := undelimitBlocks_eq_some hps
   have eB := undelimitBlocks_eq_some hqs
   subst eA eB
-  obtain ⟨p0, ps', rfl⟩ : ∃ p0 ps', ps = p0 :: ps' := by
-    cases ps with
-    | nil => simp [fr_def] at h4
-    | cons p0 ps' => exact ⟨p0, ps', rfl⟩
+  obtain ⟨p0, ps', rfl⟩ := List.exists_cons_of_ne_nil (l := ps) (by rintro rfl; simp [fr_def] at h4)
   have hfr : fr (p0 :: ps') = delimit p0 ++ fr ps' := by simp [fr_def]
   have hAB : field false true (fr (p0 :: ps')) = fr ps' := by
     rw [hfr]; simp [field_delimit]
@@ -242,20 +219,10 @@ theorem tabValid_exists {x : List Bool} (h : tabValid x = true) :
   rw [h7] at hc
   have hv : bitsVal (List.replicate ps'.length true) = bitsVal (List.replicate qs.length true) :=
     of_decide_eq_true hc.symm
-  have hrep : ∀ n, bitsVal (List.replicate n true) = 2 ^ n - 1 := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      simp only [List.replicate_succ, bitsVal_cons, ih, Bool.toNat_true]
-      have := Nat.one_le_two_pow (n := n)
-      rw [pow_succ]; omega
-  rw [hrep, hrep] at hv
+  have hrep (n : ℕ) : IsCanon (List.replicate n true) :=
+    isCanon_of_getLast (by simp [List.getLast?_replicate])
   have hlen : ps'.length = qs.length := by
-    have h1 := Nat.one_le_two_pow (n := ps'.length)
-    have h2 := Nat.one_le_two_pow (n := qs.length)
-    have := Nat.pow_right_injective (le_refl 2) (show 2 ^ ps'.length = 2 ^ qs.length by omega)
-    exact this
+    simpa using congrArg List.length (canon_unique (hrep _) (hrep _) hv)
   refine ⟨p0 :: ps', qs, hx, canon_of_badCanon (by simpa using h5),
     canon_of_badCanon (by simpa using h6), by simp, by simp [hlen]⟩
 
