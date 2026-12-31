@@ -9,4 +9,4 @@ Hilbert's theorem 90 in multiplicative, additive and cocycle forms, for finite a
 - [Semilinear Descent](exists-basis-base-change-forall-apply-eq.md)
 - [Hilbert90 Involution](exists-eq-inv-mul-of-mul-apply-eq-one.md)
 - [Hilbert's Theorem 90 in continuous cohomology](infinite-hilbert90-cohomology/README.md)
-- [Hilbert's Theorem 90 for Galois extensions, in cocycle form](is-mul-coboundary-of-is-mul-cocycle-of-i.md)
+- [Hilbert's Theorem 90 in cocycle form, for any field extension](is-mul-coboundary-of-is-mul-cocycle-of-i.md)
