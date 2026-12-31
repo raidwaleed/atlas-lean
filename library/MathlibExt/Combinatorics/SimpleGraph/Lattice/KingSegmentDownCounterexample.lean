@@ -241,55 +241,20 @@ private theorem ksd_site_eq_iff (z : Site 2) (a b : ℤ) :
 theorem ksd_interior_eq :
     jil_offSupportInterior ksd_stair = {(![1, 1] : Site 2), (![2, 2] : Site 2)} := by
   ext z
-  rw [jil_mem_offSupportInterior, jec_mem_leftRegion, ksd_stair_raycount]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, ksd_site_eq_iff]
-  set R : ℤ → ℤ → ℕ := fun a b =>
-      (if 2 ≤ a - 1 ∧ 0 ≤ b - 1 ∧ b - 1 ≤ 0 + (1 : ℤ) - 1 then 1 else 0)
-      + (if 3 ≤ a - 1 ∧ 1 ≤ b - 1 ∧ b - 1 ≤ 1 + (2 : ℤ) - 1 then 1 else 0)
-      + (if 1 ≤ a - 1 ∧ 2 ≤ b - 1 ∧ b - 1 ≤ 2 + (1 : ℤ) - 1 then 1 else 0)
-      + (if 0 ≤ a - 1 ∧ 0 ≤ b - 1 ∧ b - 1 ≤ 0 + (2 : ℤ) - 1 then 1 else 0) with hR
-  have bounds : ∀ a b : ℤ, ¬ Even (R a b) → (1 ≤ b ∧ b ≤ 3) ∧ 1 ≤ a := by
-    intro a b hodd
-    refine ⟨⟨?_, ?_⟩, ?_⟩ <;>
-    · by_contra hcon
-      revert hodd
-      simp only [hR]
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega)]
-      decide
-  have evenBig : ∀ a b : ℤ, 1 ≤ b → b ≤ 3 → 4 ≤ a → Even (R a b) := by
-    intro a b _ _ ha
-    simp only [hR]
-    rcases (by omega : b = 1 ∨ b = 2 ∨ b = 3) with hb | hb | hb <;> subst hb
-    · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_left (by omega)]; decide
-    · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-          ite_eq_left (by omega)]; decide
-    · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_left (by omega),
-          ite_eq_right (by omega)]; decide
   constructor
-  · rintro ⟨hoff, hodd⟩
-    have hoddR : ¬ Even (R (z 0) (z 1)) := by simpa only [hR] using hodd
-    obtain ⟨⟨hb1, hb2⟩, ha1⟩ := bounds (z 0) (z 1) hoddR
-    have ha2 : z 0 ≤ 3 := by
-      by_contra hcon
-      exact hoddR (evenBig (z 0) (z 1) hb1 hb2 (by omega))
-    rcases (by omega : z 0 = 1 ∨ z 0 = 2 ∨ z 0 = 3) with h0 | h0 | h0 <;>
-      rcases (by omega : z 1 = 1 ∨ z 1 = 2 ∨ z 1 = 3) with h1 | h1 | h1
-    · exact Or.inl ⟨h0, h1⟩
-    · exact (hoff ((ksd_site_eq_iff z 1 2).mpr ⟨h0, h1⟩ ▸ ksd_on_12)).elim
-    · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact (hoff ((ksd_site_eq_iff z 2 1).mpr ⟨h0, h1⟩ ▸ ksd_on_21)).elim
-    · exact Or.inr ⟨h0, h1⟩
-    · exact (hoff ((ksd_site_eq_iff z 2 3).mpr ⟨h0, h1⟩ ▸ ksd_on_23)).elim
-    · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact (hoff ((ksd_site_eq_iff z 3 2).mpr ⟨h0, h1⟩ ▸ ksd_on_32)).elim
-    · exact (hoff ((ksd_site_eq_iff z 3 3).mpr ⟨h0, h1⟩ ▸ ksd_on_33)).elim
-  · rintro (⟨h0, h1⟩ | ⟨h0, h1⟩)
-    · refine ⟨(ksd_site_eq_iff z 1 1).mpr ⟨h0, h1⟩ ▸ ksd_off_11, ?_⟩
-      simp only [h0, h1]; decide
-    · refine ⟨(ksd_site_eq_iff z 2 2).mpr ⟨h0, h1⟩ ▸ ksd_off_22, ?_⟩
-      simp only [h0, h1]; decide
+  · rw [jil_mem_offSupportInterior, jec_mem_leftRegion, ksd_stair_raycount, Nat.even_iff]
+    rintro ⟨hoff, hodd⟩
+    have hne (a b : ℤ) (hab : ![a, b] ∈ ksd_stair.support) : ¬ (z 0 = a ∧ z 1 = b) :=
+      fun h => hoff ((ksd_site_eq_iff z a b).mpr h ▸ hab)
+    have h12 := hne _ _ ksd_on_12
+    have h21 := hne _ _ ksd_on_21
+    have h23 := hne _ _ ksd_on_23
+    have h32 := hne _ _ ksd_on_32
+    have h33 := hne _ _ ksd_on_33
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, ksd_site_eq_iff]
+    split_ifs at hodd <;> omega
+  · rintro (rfl | rfl)
+    exacts [ksd_mem_interior_11, ksd_mem_interior_22]
 
 /-- The twelve sites of `ksd_stair`. -/
 theorem ksd_support_cells (p : Site 2) (hp : p ∈ ksd_stair.support) :
@@ -303,60 +268,9 @@ theorem ksd_support_cells (p : Site 2) (hp : p ∈ ksd_stair.support) :
 
 /-- The staircase walk is 4-thin. -/
 theorem ksd_stair_fourThin : mci_FourThin ksd_stair := by
-  intro u v hu hv hadj
-  have edges_mem : ∀ e : Sym2 (Site 2),
-      (e = s((![0, 0] : Site 2), (![1, 0] : Site 2)) ∨
-       e = s((![1, 0] : Site 2), (![2, 0] : Site 2)) ∨
-       e = s((![2, 0] : Site 2), (![2, 1] : Site 2)) ∨
-       e = s((![2, 1] : Site 2), (![3, 1] : Site 2)) ∨
-       e = s((![3, 1] : Site 2), (![3, 2] : Site 2)) ∨
-       e = s((![3, 2] : Site 2), (![3, 3] : Site 2)) ∨
-       e = s((![3, 3] : Site 2), (![2, 3] : Site 2)) ∨
-       e = s((![2, 3] : Site 2), (![1, 3] : Site 2)) ∨
-       e = s((![1, 3] : Site 2), (![1, 2] : Site 2)) ∨
-       e = s((![1, 2] : Site 2), (![0, 2] : Site 2)) ∨
-       e = s((![0, 2] : Site 2), (![0, 1] : Site 2)) ∨
-       e = s((![0, 1] : Site 2), (![0, 0] : Site 2))) →
-      e ∈ ksd_stair.edges := by
-    rintro e (h|h|h|h|h|h|h|h|h|h|h|h) <;> subst h <;> unfold ksd_stair <;>
-      simp only [SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_copy,
-        SimpleGraph.Walk.edges_reverse, List.mem_append, List.mem_reverse]
-    · left; have := ksd_hsegRight_edge_mem' 0 0 2 0 (by norm_num) (by norm_num); simpa using this
-    · left; have := ksd_hsegRight_edge_mem' 0 0 2 1 (by norm_num) (by norm_num); simpa using this
-    · right; left; have := ksd_vsegUp_edge_mem' 2 0 1 0 (by norm_num) (by norm_num)
-      simpa using this
-    · right; right; left
-      have := ksd_hsegRight_edge_mem' 1 2 1 2 (by norm_num) (by norm_num); simpa using this
-    · right; right; right; left
-      have := ksd_vsegUp_edge_mem' 3 1 2 1 (by norm_num) (by norm_num); simpa using this
-    · right; right; right; left
-      have := ksd_vsegUp_edge_mem' 3 1 2 2 (by norm_num) (by norm_num); simpa using this
-    · right; right; right; right; left
-      have := ksd_hsegRight_edge_mem' 3 1 2 2 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-    · right; right; right; right; left
-      have := ksd_hsegRight_edge_mem' 3 1 2 1 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-    · right; right; right; right; right; left
-      have := ksd_vsegUp_edge_mem' 1 2 1 2 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-    · right; right; right; right; right; right; left
-      have := ksd_hsegRight_edge_mem' 2 0 1 0 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-    · right; right; right; right; right; right; right
-      have := ksd_vsegUp_edge_mem' 0 0 2 1 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-    · right; right; right; right; right; right; right
-      have := ksd_vsegUp_edge_mem' 0 0 2 0 (by norm_num) (by norm_num)
-      rw [Sym2.eq_swap]; simpa using this
-  have hu12 := ksd_support_cells u hu
-  have hv12 := ksd_support_cells v hv
-  apply edges_mem
-  rcases hu12 with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-    rcases hv12 with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-      first
-        | (exfalso; revert hadj; rw [hypercubicLattice_adj, Fin.sum_univ_two]; decide)
-        | (revert hadj; decide)
+  have h : ∀ u ∈ ksd_stair.support, ∀ v ∈ ksd_stair.support,
+      ∑ i, (u i - v i).natAbs = 1 → s(u, v) ∈ ksd_stair.edges := by decide +kernel
+  exact fun u v hu hv hadj => h u hu v hv hadj
 
 /-- The lexicographically least off-support interior site of `ksd_stair` is `(1, 1)`. -/
 theorem ksd_seed_is_11 {M : ℤ}
