@@ -16,14 +16,30 @@ Use the finite-set definitions of [property Gamma](../property-gamma.md) and [Mc
 - [Finite-set property Gamma](../property-gamma.md)
 - [Finite-set McDuffness](../finite-set-mcduffness.md)
 - [The continuum cardinal](../../../../../../SetTheory/cardinal-arithmetic/cardinality-of-the-continuum/the-continuum-cardinal.md)
+- [Continuous sentence values on tracial algebras](continuous-sentence-values-on-tracial-algebras.md)
+- [Type II$_1$ factors](../traces-quotients-and-corners/type-ii1-factor.md)
+- [Tracial von Neumann algebras and the 2-norm](../traces-quotients-and-corners/tracial-algebra.md)
+- [Tracial ultraproducts and ultrapowers](../traces-quotients-and-corners/tracial-ultraproduct.md)
+- [Ultrafilters](../../../../../../Order/filters/filter-bases/ultrafilters/ultrafilters.md)
+- [Definition of embeddings of sorts](../../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/embeddings-of-sorts/definition-of-embeddings-of-sorts.md)
 
 ## Proof depends on
 
-No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+No solution is assumed. The equivalent formulation below uses:
+
+- [A countable code for a tracial theory](a-countable-code-for-a-tracial-theory.md)
+- [A common McDuff defect on a subfamily of continuum size](a-common-mcduff-defect-on-a-subfamily-of-continuum-size.md)
+- [Tracial defect criterion for finite-set McDuffness](../finite-set-mcduff-sentence-criterion.md), for the definition of $\sigma'_n$ and the unital convention for copies of the matrix algebra.
 
 ## Expansion
 
-State the family question using the continuous theory of a tracial factor and the finite-set predicates. Require the map sending each index to the theory of its factor to be injective.
+Equivalently, can one choose a type $\mathrm{II}_1$ factor $N_s$ for every binary sequence $s\in\{0,1\}^{\mathbb N}$ with all three properties below?
+
+1. For every finite $F\subseteq N_s$ and $\varepsilon>0$ there is a unitary $u\in N_s$ with $\tau_s(u)=0$ and $\|ux-xu\|_2<\varepsilon$ for all $x\in F$.
+2. Some finite $F_s\subseteq N_s$ has $W^*(F_s)'\cap N_s^{\mathcal U}$ containing no unital copy of $M_2(\mathbb C)$, with the same fixed ultrafilter $\mathcal U$ throughout.
+3. The map $s\mapsto\operatorname{Th}(N_s)$ is injective. Equivalently the codes $C(N_s)$ are pairwise distinct: a rational cut of one sentence separates each pair, with the cut and sentence allowed to depend on that pair.
+
+In condition 2 one may instead require a single pair $n,m\ge1$ with $\sigma'_n(N_s)>1/m$ for every $s$. This is equivalent for the existence question: pass to a subfamily of continuum size and reindex. It is not a claim of a common bound on the original family. The countable code gives an upper bound, not an example attaining it.
 
 ## Sources
 
