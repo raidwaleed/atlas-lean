@@ -165,6 +165,11 @@ theorem integral_parentalDensity {θ : ℝ} (hθ : θ ≠ 0) (z : Plane) :
   rw [integral_const_mul, integral_exp_neg_mul_sq_norm_sub hb]
   field_simp
 
+private lemma gaussianImpact_mul_eq (u₀ θ : ℝ) (x y z : Plane) :
+    gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z =
+      u₀ ^ 2 * exp (-(‖x - z‖ ^ 2 + ‖y - z‖ ^ 2) / (2 * θ ^ 2)) := by
+  rw [gaussianImpact, gaussianImpact, mul_mul_mul_comm, ← exp_add, ← sq, ← add_div, neg_add]
+
 /-- **Gaussian overlap integral of two hit probabilities.** For `θ ≠ 0` and any lineage
 positions `x, y ∈ ℝ²`,
 `∫_{ℝ²} p(x, z) p(y, z) dz = π θ² u₀² exp(-‖x - y‖² / (4θ²))`:
@@ -183,17 +188,10 @@ theorem integral_gaussianImpact_mul_gaussianImpact (u₀ : ℝ) {θ : ℝ} (hθ 
   have key : ∀ z, gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z =
       u₀ ^ 2 * exp (-‖x - y‖ ^ 2 / (4 * θ ^ 2)) * exp (-(θ ^ 2)⁻¹ * ‖z - m‖ ^ 2) := by
     intro z
-    have hsq := sq_norm_sub_add_sq_norm_sub x y z
-    have hab : -‖x - z‖ ^ 2 / (2 * θ ^ 2) + -‖y - z‖ ^ 2 / (2 * θ ^ 2) =
-        -‖x - y‖ ^ 2 / (4 * θ ^ 2) + -(θ ^ 2)⁻¹ * ‖z - m‖ ^ 2 := by
-      rw [show -‖x - z‖ ^ 2 / (2 * θ ^ 2) + -‖y - z‖ ^ 2 / (2 * θ ^ 2) =
-        -(‖x - z‖ ^ 2 + ‖y - z‖ ^ 2) / (2 * θ ^ 2) by ring, hsq]
-      field_simp
-      ring
-    calc gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z
-        = u₀ ^ 2 * (exp (-‖x - z‖ ^ 2 / (2 * θ ^ 2)) * exp (-‖y - z‖ ^ 2 / (2 * θ ^ 2))) := by
-          rw [gaussianImpact, gaussianImpact]; ring
-      _ = _ := by rw [← exp_add, hab, exp_add]; ring
+    rw [gaussianImpact_mul_eq, sq_norm_sub_add_sq_norm_sub, mul_assoc, ← exp_add]
+    congr 2
+    field_simp
+    ring
   simp_rw [key]
   rw [integral_const_mul, integral_exp_neg_mul_sq_norm_sub (by positivity)]
   field_simp
@@ -224,6 +222,11 @@ Section 2, Eq. (14) and Definition 2(4). -/
 theorem pairCoalescenceRate_eq_exp_neg_standardized (lam u₀ θ d : ℝ) :
     pairCoalescenceRate lam u₀ θ d = π * θ ^ 2 * u₀ ^ 2 * lam * exp (-(d / (4 * θ ^ 2))) := by
   rw [pairCoalescenceRate, neg_div]
+
+private lemma pairCoalescenceRate_le {lam d : ℝ} (hlam : 0 ≤ lam) (u₀ θ : ℝ) (hd : 0 ≤ d) :
+    pairCoalescenceRate lam u₀ θ d ≤ π * θ ^ 2 * u₀ ^ 2 * lam := by
+  rw [pairCoalescenceRate_eq_exp_neg_standardized]
+  exact mul_le_of_le_one_right (by positivity) (exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
 
 /-! ### Ball-shaped events -/
 
@@ -302,14 +305,7 @@ theorem lam_mul_area_mul_uniformPairHitProbability (lam u₀ θ : ℝ) {A : Set 
     (h0 : volume A ≠ 0) (htop : volume A ≠ ∞) (x y : Plane) :
     lam * volume.real A * uniformPairHitProbability u₀ θ A x y =
       lam * ∫ z in A, gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z := by
-  have h : ∀ z, gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z =
-      u₀ ^ 2 * exp (-(‖x - z‖ ^ 2 + ‖y - z‖ ^ 2) / (2 * θ ^ 2)) := by
-    intro z
-    rw [gaussianImpact, gaussianImpact,
-      show -(‖x - z‖ ^ 2 + ‖y - z‖ ^ 2) / (2 * θ ^ 2) =
-        -‖x - z‖ ^ 2 / (2 * θ ^ 2) + -‖y - z‖ ^ 2 / (2 * θ ^ 2) by ring, exp_add]
-    ring
-  simp_rw [h]
+  simp_rw [gaussianImpact_mul_eq]
   rw [uniformPairHitProbability, ProbabilityTheory.cond, integral_smul_measure, smul_eq_mul,
     ENNReal.toReal_inv, Measure.real]
   have hpos : (volume A).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨h0, htop⟩
@@ -402,13 +398,7 @@ theorem isCoxConstruction_slfvIntensity {μ : Measure Ω} {Y : Ω → 𝒴} {E :
   rate_nonneg y u := by
     unfold slfvIntensity pairCoalescenceRate
     positivity
-  rate_le y u := by
-    unfold slfvIntensity pairCoalescenceRate
-    have h1 : exp (-δ y u / (4 * θ ^ 2)) ≤ 1 := by
-      rw [exp_le_one_iff, neg_div]
-      exact neg_nonpos.2 (div_nonneg (hδ0 y u) (by positivity))
-    have h2 : 0 ≤ π * θ ^ 2 * u₀ ^ 2 * lam := by positivity
-    simpa using mul_le_mul_of_nonneg_left h1 h2
+  rate_le y u := pairCoalescenceRate_le hlam u₀ θ (hδ0 y u)
 
 /-- **Distribution of the first point of a Cox process with the Gaussian SLFV intensity.**
 Place potential coalescence events as a Poisson process with intensity
@@ -518,11 +508,7 @@ doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
 Definition 1(2). -/
 theorem isProbabilityMeasure_gaussianParentLaw {θ : ℝ} (hθ : θ ≠ 0) (z : Plane) :
     IsProbabilityMeasure (gaussianParentLaw θ z) := by
-  have hint : Integrable (parentalDensity θ z) := by
-    by_contra hni
-    have := integral_undef hni
-    rw [integral_parentalDensity hθ] at this
-    exact one_ne_zero this
+  have hint := integrable_of_integral_eq_one (integral_parentalDensity hθ z)
   constructor
   rw [gaussianParentLaw, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun w => by
@@ -570,11 +556,22 @@ structure IsPairTransitionFamily (L : (PairState → ℝ) → PairState → ℝ)
     ∀ t, 0 ≤ t → IntervalIntegrable (fun u => ∫ s, L f s ∂κ u) volume 0 t ∧
       ∫ s, f s ∂κ t = f s₀ + ∫ u in 0..t, ∫ s, L f s ∂κ u
 
+private lemma pairSqDist_nonneg (st : PairState) : 0 ≤ pairSqDist st := by
+  rcases st with p | _ <;> simp [pairSqDist]
+
 private lemma measurable_pairSqDist : Measurable pairSqDist :=
   Measurable.sumElim (by fun_prop) measurable_const
 
 private lemma measurableSet_notCoalesced : MeasurableSet notCoalesced :=
   measurableSet_range_inl
+
+private lemma indicator_notCoalesced_inl (f : PairState → ℝ) (p : Plane × Plane) :
+    notCoalesced.indicator f (.inl p) = f (.inl p) :=
+  Set.indicator_of_mem (show (Sum.inl p : PairState) ∈ notCoalesced from ⟨p, rfl⟩) f
+
+private lemma indicator_notCoalesced_inr (f : PairState → ℝ) (u : Unit) :
+    notCoalesced.indicator f (.inr u) = 0 :=
+  Set.indicator_of_notMem (by simp [notCoalesced]) f
 
 /-- **The generator kills the pair at the coalescence rate.** For `θ ≠ 0` and probability
 parental laws, the generator applied to the indicator of the not-yet-coalesced states is
@@ -589,17 +586,14 @@ theorem pairGenerator_indicator_notCoalesced (lam u₀ : ℝ) {θ : ℝ} (hθ : 
     {parent : Plane → Measure Plane} (hparent : ∀ z, IsProbabilityMeasure (parent z)) :
     pairGenerator lam u₀ θ parent (notCoalesced.indicator 1) = fun s =>
       -notCoalesced.indicator (fun s => pairCoalescenceRate lam u₀ θ (pairSqDist s)) s := by
-  have hin : ∀ p : Plane × Plane, (Sum.inl p : PairState) ∈ notCoalesced := fun p => ⟨p, rfl⟩
-  have hout : (Sum.inr () : PairState) ∉ notCoalesced := by rintro ⟨p, hp⟩; cases hp
-  have hone : ∀ z, ∫ _w, (1 : ℝ) ∂parent z = 1 := fun z => by
-    have := hparent z; simp
   funext s
   rcases s with ⟨x, y⟩ | ⟨⟩
-  · simp only [pairGenerator, Set.indicator_of_mem (hin _), Set.indicator_of_notMem hout,
-      Pi.one_apply, hone, sub_self, mul_zero, zero_add, zero_sub, mul_neg, mul_one]
+  · simp only [pairGenerator, indicator_notCoalesced_inl, indicator_notCoalesced_inr,
+      Pi.one_apply, integral_const, probReal_univ, one_smul, sub_self, mul_zero, zero_add,
+      zero_sub, mul_neg, mul_one]
     rw [integral_neg, mul_neg, lam_mul_integral_eq_pairCoalescenceRate lam u₀ hθ x y]
     rfl
-  · simp [pairGenerator, Set.indicator_of_notMem hout]
+  · simp [pairGenerator, indicator_notCoalesced_inr]
 
 private lemma pairCoalescenceRate_pairSqDist_eq (lam u₀ θ : ℝ) (s : PairState) :
     pairCoalescenceRate lam u₀ θ (pairSqDist s) =
@@ -680,20 +674,13 @@ private lemma IsPairTransitionFamily.survival_aux {lam u₀ θ : ℝ} (hlam : 0 
         ∫ x in notCoalesced, pairCoalescenceRate lam u₀ θ (pairSqDist x) ∂κ u ≤
           π * θ ^ 2 * u₀ ^ 2 * lam * (κ u).real notCoalesced := by
   set c := π * θ ^ 2 * u₀ ^ 2 * lam
-  have hc : 0 ≤ c := by positivity
   have hg : Measurable fun s => pairCoalescenceRate lam u₀ θ (pairSqDist s) := by
     change Measurable fun s => c * exp (-pairSqDist s / (4 * θ ^ 2))
     exact measurable_const.mul (Real.measurable_exp.comp (measurable_pairSqDist.neg.div_const _))
-  have hD0 : ∀ s, 0 ≤ pairSqDist s := by
-    rintro (p | _) <;> simp [pairSqDist]
   have hg0 : ∀ s, 0 ≤ pairCoalescenceRate lam u₀ θ (pairSqDist s) := fun s => by
     change 0 ≤ c * exp (-pairSqDist s / (4 * θ ^ 2)); positivity
-  have hgc : ∀ s, pairCoalescenceRate lam u₀ θ (pairSqDist s) ≤ c := fun s => by
-    change c * exp (-pairSqDist s / (4 * θ ^ 2)) ≤ c
-    have h1 : exp (-pairSqDist s / (4 * θ ^ 2)) ≤ 1 := by
-      rw [exp_le_one_iff, neg_div]
-      exact neg_nonpos.2 (div_nonneg (hD0 s) (by positivity))
-    simpa using mul_le_mul_of_nonneg_left h1 hc
+  have hgc : ∀ s, pairCoalescenceRate lam u₀ θ (pairSqDist s) ≤ c :=
+    fun s => pairCoalescenceRate_le hlam u₀ θ (pairSqDist_nonneg s)
   exact hκ.survival_aux_of_rate ⟨_, rfl⟩ hg hg0 hgc
     (pairGenerator_indicator_notCoalesced lam u₀ hθ hparent)
 
@@ -755,6 +742,10 @@ theorem IsPairTransitionFamily.survival_eq_exp_neg_integral_survivalMGF {lam u�
 private noncomputable def gaussPair (A B : ℝ) (a b z : Plane) : ℝ :=
   exp (-A * ‖z - a‖ ^ 2 - B * ‖z - b‖ ^ 2)
 
+private lemma gaussPair_eq_mul (A B : ℝ) (a b z : Plane) :
+    gaussPair A B a b z = exp (-A * ‖z - a‖ ^ 2) * exp (-B * ‖z - b‖ ^ 2) := by
+  rw [gaussPair, ← exp_add, neg_mul B, sub_eq_add_neg]
+
 private lemma integral_gaussPair {A B : ℝ} (hB : 0 ≤ B) (h : 0 < A + B)
     (a b : Plane) :
     ∫ z, gaussPair A B a b z = π / (A + B) * exp (-(A * B / (A + B)) * ‖a - b‖ ^ 2) := by
@@ -777,11 +768,9 @@ private lemma integral_gaussPair {A B : ℝ} (hB : 0 ≤ B) (h : 0 < A + B)
 
 private lemma integrable_gaussPair {A B : ℝ} (hB : 0 ≤ B) (h : 0 < A + B)
     (a b : Plane) : Integrable (gaussPair A B a b) := by
-  by_contra hni
-  have h1 := integral_undef hni
-  rw [integral_gaussPair hB h] at h1
-  have : 0 < π / (A + B) * exp (-(A * B / (A + B)) * ‖a - b‖ ^ 2) := by positivity
-  linarith
+  apply Integrable.of_integral_ne_zero
+  rw [integral_gaussPair hB h]
+  positivity
 
 private lemma integral_gaussianParentLaw_exp {θ : ℝ} (hθ : θ ≠ 0) {s : ℝ} (hs : 0 ≤ s)
     (z y : Plane) :
@@ -839,14 +828,12 @@ theorem pairGenerator_gaussianParentLaw_laplaceTest (lam u₀ : ℝ) {θ : ℝ} 
           (laplaceTest θ (s / (1 + s)) st / (1 + s) - laplaceTest θ s st -
             2 * u₀ * laplaceTest θ (1 + s / (3 * s + 4)) st / (3 * s + 4)) +
         2 * π * θ ^ 2 * u₀ * lam * u₀ / 2 * laplaceTest θ (1 + s) st := by
-  have hin : ∀ p : Plane × Plane, (Sum.inl p : PairState) ∈ notCoalesced := fun p => ⟨p, rfl⟩
-  have hout : (Sum.inr () : PairState) ∉ notCoalesced := by rintro ⟨p, hp⟩; cases hp
   have hθ2 : 0 < θ ^ 2 := by positivity
   funext st
   rcases st with ⟨x, y⟩ | ⟨⟩
   swap
-  · simp [pairGenerator, laplaceTest, Set.indicator_of_notMem hout]
-  simp only [pairGenerator, laplaceTest, Set.indicator_of_mem (hin _), Set.indicator_of_notMem hout,
+  · simp [pairGenerator, laplaceTest, indicator_notCoalesced_inr]
+  simp only [pairGenerator, laplaceTest, indicator_notCoalesced_inl, indicator_notCoalesced_inr,
     pairSqDist, Sum.elim_inl, integral_gaussianParentLaw_exp hθ hs,
     integral_gaussianParentLaw_exp' hθ hs]
   set α : ℝ := (2 * θ ^ 2)⁻¹ with hα
@@ -860,68 +847,31 @@ theorem pairGenerator_gaussianParentLaw_laplaceTest (lam u₀ : ℝ) {θ : ℝ} 
       (1 - gaussianImpact u₀ θ x z) * gaussianImpact u₀ θ y z *
         (c * exp (-γ * ‖z - x‖ ^ 2) - f) +
       gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z * (0 - f) =
-      u₀ * c * gaussPair α γ x y z - u₀ ^ 2 * c * gaussPair α (α + γ) x y z +
-        u₀ * c * gaussPair α γ y x z - u₀ ^ 2 * c * gaussPair α (α + γ) y x z -
-        f * u₀ * gaussPair α 0 x x z - f * u₀ * gaussPair α 0 y y z +
+      (u₀ * c * gaussPair α γ x y z - u₀ ^ 2 * c * gaussPair α (α + γ) x y z) +
+        (u₀ * c * gaussPair α γ y x z - u₀ ^ 2 * c * gaussPair α (α + γ) y x z) -
+        (f * u₀ * gaussPair α 0 x x z + f * u₀ * gaussPair α 0 y y z) +
         f * u₀ ^ 2 * gaussPair α α x y z := by
     intro z
-    have ex : gaussianImpact u₀ θ x z = u₀ * exp (-α * ‖z - x‖ ^ 2) := by
-      rw [gaussianImpact, norm_sub_rev x z, hα]; congr 2; field_simp
-    have ey : gaussianImpact u₀ θ y z = u₀ * exp (-α * ‖z - y‖ ^ 2) := by
-      rw [gaussianImpact, norm_sub_rev y z, hα]; congr 2; field_simp
-    have g1 : gaussPair α γ x y z = exp (-α * ‖z - x‖ ^ 2) * exp (-γ * ‖z - y‖ ^ 2) := by
-      rw [gaussPair, ← exp_add]; ring_nf
-    have g2 : gaussPair α (α + γ) x y z =
-        exp (-α * ‖z - x‖ ^ 2) * exp (-α * ‖z - y‖ ^ 2) * exp (-γ * ‖z - y‖ ^ 2) := by
-      rw [gaussPair, ← exp_add, ← exp_add]; ring_nf
-    have g3 : gaussPair α γ y x z = exp (-α * ‖z - y‖ ^ 2) * exp (-γ * ‖z - x‖ ^ 2) := by
-      rw [gaussPair, ← exp_add]; ring_nf
-    have g4 : gaussPair α (α + γ) y x z =
-        exp (-α * ‖z - y‖ ^ 2) * exp (-α * ‖z - x‖ ^ 2) * exp (-γ * ‖z - x‖ ^ 2) := by
-      rw [gaussPair, ← exp_add, ← exp_add]; ring_nf
-    have g5 : gaussPair α 0 x x z = exp (-α * ‖z - x‖ ^ 2) := by
-      rw [gaussPair]; ring_nf
-    have g6 : gaussPair α 0 y y z = exp (-α * ‖z - y‖ ^ 2) := by
-      rw [gaussPair]; ring_nf
-    have g7 : gaussPair α α x y z = exp (-α * ‖z - x‖ ^ 2) * exp (-α * ‖z - y‖ ^ 2) := by
-      rw [gaussPair, ← exp_add]; ring_nf
-    rw [ex, ey, g1, g2, g3, g4, g5, g6, g7]
+    have impact (a : Plane) : gaussianImpact u₀ θ a z = u₀ * exp (-α * ‖z - a‖ ^ 2) := by
+      rw [gaussianImpact, norm_sub_rev a z, hα]; congr 2; ring
+    simp only [impact, gaussPair_eq_mul, neg_add, add_mul, exp_add, neg_zero, zero_mul, exp_zero]
     ring
   simp_rw [hpt]
-  have h1 : 0 < α + γ := by linarith
-  have h2 : 0 ≤ α + γ := h1.le
-  have h3 : 0 < α + (α + γ) := by linarith
-  have h4 : 0 < α + 0 := by linarith
-  have h5 : 0 < α + α := by linarith
-  have i1 := (integrable_gaussPair hγ0 h1 x y).const_mul (u₀ * c)
-  have i2 := (integrable_gaussPair h2 h3 x y).const_mul (u₀ ^ 2 * c)
-  have i3 := (integrable_gaussPair hγ0 h1 y x).const_mul (u₀ * c)
-  have i4 := (integrable_gaussPair h2 h3 y x).const_mul (u₀ ^ 2 * c)
-  have i5 := (integrable_gaussPair le_rfl h4 x x).const_mul (f * u₀)
-  have i6 := (integrable_gaussPair le_rfl h4 y y).const_mul (f * u₀)
-  have i7 := (integrable_gaussPair hα0.le h5 x y).const_mul (f * u₀ ^ 2)
-  set T1 : Plane → ℝ := fun z => u₀ * c * gaussPair α γ x y z
-  set T2 : Plane → ℝ := fun z => u₀ ^ 2 * c * gaussPair α (α + γ) x y z
-  set T3 : Plane → ℝ := fun z => u₀ * c * gaussPair α γ y x z
-  set T4 : Plane → ℝ := fun z => u₀ ^ 2 * c * gaussPair α (α + γ) y x z
-  set T5 : Plane → ℝ := fun z => f * u₀ * gaussPair α 0 x x z
-  set T6 : Plane → ℝ := fun z => f * u₀ * gaussPair α 0 y y z
-  set T7 : Plane → ℝ := fun z => f * u₀ ^ 2 * gaussPair α α x y z
-  have j2 : Integrable fun z => T1 z - T2 z := i1.sub i2
-  have j3 : Integrable fun z => T1 z - T2 z + T3 z := j2.add i3
-  have j4 : Integrable fun z => T1 z - T2 z + T3 z - T4 z := j3.sub i4
-  have j5 : Integrable fun z => T1 z - T2 z + T3 z - T4 z - T5 z := j4.sub i5
-  have j6 : Integrable fun z => T1 z - T2 z + T3 z - T4 z - T5 z - T6 z := j5.sub i6
-  have hsplit : ∫ z, (T1 z - T2 z + T3 z - T4 z - T5 z - T6 z + T7 z) =
-      (∫ z, T1 z) - (∫ z, T2 z) + (∫ z, T3 z) - (∫ z, T4 z) - (∫ z, T5 z) - (∫ z, T6 z) +
-        ∫ z, T7 z := by
-    rw [integral_add j6 i7, integral_sub j5 i6, integral_sub j4 i5, integral_sub j3 i4,
-      integral_add j2 i3, integral_sub i1 i2]
-  rw [hsplit]
-  simp only [T1, T2, T3, T4, T5, T6, T7, integral_const_mul]
-  rw [integral_gaussPair hγ0 h1, integral_gaussPair h2 h3, integral_gaussPair hγ0 h1 y x,
-    integral_gaussPair h2 h3 y x, integral_gaussPair le_rfl h4, integral_gaussPair le_rfl h4 y y,
-    integral_gaussPair hα0.le h5, norm_sub_rev y x]
+  have h1 : 0 < α + γ := by positivity
+  have h2 : 0 < α + (α + γ) := by positivity
+  have h3 : 0 < α + 0 := by positivity
+  have h4 : 0 < α + α := by positivity
+  have gain (a b : Plane) := (integrable_gaussPair hγ0 h1 a b).const_mul (u₀ * c)
+  have overlap (a b : Plane) := (integrable_gaussPair h1.le h2 a b).const_mul (u₀ ^ 2 * c)
+  have loss (a : Plane) := (integrable_gaussPair le_rfl h3 a a).const_mul (f * u₀)
+  have both := (integrable_gaussPair hα0.le h4 x y).const_mul (f * u₀ ^ 2)
+  have jumps := ((gain x y).sub (overlap x y)).add ((gain y x).sub (overlap y x))
+  erw [integral_add (jumps.sub ((loss x).add (loss y))) both,
+    integral_sub jumps ((loss x).add (loss y)), integral_add (loss x) (loss y),
+    integral_add ((gain x y).sub (overlap x y)) ((gain y x).sub (overlap y x)),
+    integral_sub (gain x y) (overlap x y), integral_sub (gain y x) (overlap y x)]
+  simp only [integral_const_mul, integral_gaussPair hγ0 h1, integral_gaussPair h1.le h2,
+    integral_gaussPair le_rfl h3, integral_gaussPair hα0.le h4, norm_sub_rev y x]
   have k1 : α * γ / (α + γ) = s / (1 + s) / (4 * θ ^ 2) := by
     rw [hα, hγ]; field_simp; ring
   have k2 : α * (α + γ) / (α + (α + γ)) = (1 + s / (3 * s + 4)) / (4 * θ ^ 2) := by
@@ -942,9 +892,6 @@ theorem pairGenerator_gaussianParentLaw_laplaceTest (lam u₀ : ℝ) {θ : ℝ} 
   rw [hα, hγ, hc]
   field_simp
   ring
-
-private lemma pairSqDist_nonneg (st : PairState) : 0 ≤ pairSqDist st := by
-  rcases st with p | _ <;> simp [pairSqDist]
 
 private lemma measurable_laplaceTest (θ s : ℝ) : Measurable (laplaceTest θ s) :=
   (Real.measurable_exp.comp ((measurable_pairSqDist.div_const _).const_mul (-s))).indicator
@@ -1001,6 +948,24 @@ private lemma integral_pairGenerator_laplaceTest (lam u₀ : ℝ) {θ : ℝ} (h�
     integral_div, integral_const_mul]
   simp only [integral_laplaceTest, laplaceRHS, a, b]
 
+private lemma IsPairTransitionFamily.dynkin_laplaceTest {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
+    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
+    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
+    IntervalIntegrable (fun u => laplaceRHS lam u₀ θ (survivalMGF (κ u)
+      (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced) s) volume 0 t ∧
+      survivalMGF (κ t) (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced s =
+        laplaceTest θ s (.inl (x₀, y₀)) + ∫ u in 0..t,
+          laplaceRHS lam u₀ θ (survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
+            notCoalesced) s := by
+  have hLm : Measurable (pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s)) := by
+    rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs]
+    have := measurable_laplaceTest θ
+    fun_prop
+  have := hκ.isProbabilityMeasure
+  simpa only [integral_pairGenerator_laplaceTest lam u₀ hθ hs, integral_laplaceTest] using
+    hκ.dynkin _ (measurable_laplaceTest θ s) ⟨1, abs_laplaceTest_le θ hs⟩ hLm t ht
+
 /-- **Exact Laplace-transform equation of the Gaussian SLFV pair, integrated form.** Let `κ` be
 the transition laws of the lineage pair with exactly Gaussian parental jumps
 (`gaussianParentLaw θ`, `θ ≠ 0`) started from `x₀, y₀`, and `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T₀ > t}]`
@@ -1021,35 +986,8 @@ theorem IsPairTransitionFamily.survivalMGF_eq_add_integral {lam u₀ θ : ℝ} (
       exp (-s * (‖x₀ - y₀‖ ^ 2 / (4 * θ ^ 2))) + ∫ u in 0..t,
         laplaceRHS lam u₀ θ (survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
           notCoalesced) s := by
-  have hLm : Measurable (pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s)) := by
-    rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs]
-    have := measurable_laplaceTest θ
-    fun_prop
-  have h := (hκ.dynkin _ (measurable_laplaceTest θ s) ⟨1, abs_laplaceTest_le θ hs⟩ hLm t ht).2
-  have hpt : ∀ u, ∫ st, pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s) st ∂κ u =
-      laplaceRHS lam u₀ θ (survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
-        notCoalesced) s := fun u => by
-    have := hκ.isProbabilityMeasure u
-    exact integral_pairGenerator_laplaceTest lam u₀ hθ hs (κ u)
-  simp only [hpt, integral_laplaceTest] at h
-  rw [h]
-  simp [laplaceTest, Set.indicator_of_mem (show (Sum.inl (x₀, y₀) : PairState) ∈ notCoalesced
-    from ⟨_, rfl⟩), pairSqDist]
-
-private lemma IsPairTransitionFamily.intervalIntegrable_laplaceRHS {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
-    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
-    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
-    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
-    IntervalIntegrable (fun u => laplaceRHS lam u₀ θ (survivalMGF (κ u)
-      (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced) s) volume 0 t := by
-  have hLm : Measurable (pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s)) := by
-    rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs]
-    have := measurable_laplaceTest θ
-    fun_prop
-  have h := (hκ.dynkin _ (measurable_laplaceTest θ s) ⟨1, abs_laplaceTest_le θ hs⟩ hLm t ht).1
-  refine h.congr fun u _ => ?_
-  have := hκ.isProbabilityMeasure u
-  exact integral_pairGenerator_laplaceTest lam u₀ hθ hs (κ u)
+  rw [(hκ.dynkin_laplaceTest hθ hs ht).2]
+  simp [laplaceTest, indicator_notCoalesced_inl, pairSqDist]
 
 private lemma IsPairTransitionFamily.continuousAt_survivalMGF {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
     {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
@@ -1057,7 +995,7 @@ private lemma IsPairTransitionFamily.continuousAt_survivalMGF {lam u₀ θ : ℝ
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
     ContinuousAt (fun u => survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
       notCoalesced s) t := by
-  have hI := hκ.intervalIntegrable_laplaceRHS hθ hs (t := t + 1) (by linarith)
+  have hI := (hκ.dynkin_laplaceTest hθ hs (t := t + 1) (by linarith)).1
   have hprim := intervalIntegral.continuousOn_primitive_interval' hI left_mem_uIcc
   rw [uIcc_of_le (by linarith)] at hprim
   have hc := (hprim.continuousAt (Icc_mem_nhds ht (by linarith))).const_add
@@ -1106,7 +1044,7 @@ theorem IsPairTransitionFamily.hasDerivAt_survivalMGF {lam u₀ θ : ℝ} (hθ :
     ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioi
       (fun t' ht' => (hRHS t' ht').continuousWithinAt) t ht
   have hd := (intervalIntegral.integral_hasDerivAt_right
-    (hκ.intervalIntegrable_laplaceRHS hθ hs ht.le) hmeas (hRHS t ht)).const_add
+    (hκ.dynkin_laplaceTest hθ hs ht.le).1 hmeas (hRHS t ht)).const_add
     (exp (-s * (‖x₀ - y₀‖ ^ 2 / (4 * θ ^ 2))))
   refine hd.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with u hu
@@ -1157,32 +1095,22 @@ theorem pairGeneratorOn_indicator_notCoalesced (A : Set Plane) (lam u₀ θ : �
     {parent : Plane → Measure Plane} (hparent : ∀ z, IsProbabilityMeasure (parent z)) :
     pairGeneratorOn A lam u₀ θ parent (notCoalesced.indicator 1) = fun s =>
       -notCoalesced.indicator (habitatPairRate A lam u₀ θ) s := by
-  have hin : ∀ p : Plane × Plane, (Sum.inl p : PairState) ∈ notCoalesced := fun p => ⟨p, rfl⟩
-  have hout : (Sum.inr () : PairState) ∉ notCoalesced := by rintro ⟨p, hp⟩; cases hp
-  have hone : ∀ z, ∫ _w, (1 : ℝ) ∂parent z = 1 := fun z => by
-    have := hparent z; simp
   funext s
   rcases s with ⟨x, y⟩ | ⟨⟩
-  · simp only [pairGeneratorOn, Set.indicator_of_mem (hin _), Set.indicator_of_notMem hout,
-      Pi.one_apply, hone, sub_self, mul_zero, zero_add, zero_sub, mul_neg, mul_one]
+  · simp only [pairGeneratorOn, indicator_notCoalesced_inl, indicator_notCoalesced_inr,
+      Pi.one_apply, integral_const, probReal_univ, one_smul, sub_self, mul_zero, zero_add,
+      zero_sub, mul_neg, mul_one]
     rw [integral_neg, mul_neg]
     rfl
-  · simp [pairGeneratorOn, Set.indicator_of_notMem hout]
-
-private lemma gaussianImpact_mul_eq (u₀ θ : ℝ) (x y z : Plane) :
-    gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z =
-      u₀ ^ 2 * (exp (-‖x - z‖ ^ 2 / (2 * θ ^ 2)) * exp (-‖y - z‖ ^ 2 / (2 * θ ^ 2))) := by
-  unfold gaussianImpact; ring
+  · simp [pairGeneratorOn, indicator_notCoalesced_inr]
 
 private lemma integrable_gaussianImpact_mul (u₀ : ℝ) {θ : ℝ} (hθ : θ ≠ 0) (x y : Plane) :
     Integrable fun z => gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z := by
   by_cases hu : u₀ = 0
   · simp [gaussianImpact, hu]
-  · by_contra hni
-    have h1 := integral_undef hni
-    rw [integral_gaussianImpact_mul_gaussianImpact u₀ hθ] at h1
-    have : 0 < π * θ ^ 2 * u₀ ^ 2 * exp (-‖x - y‖ ^ 2 / (4 * θ ^ 2)) := by positivity
-    linarith
+  · apply Integrable.of_integral_ne_zero
+    rw [integral_gaussianImpact_mul_gaussianImpact u₀ hθ]
+    positivity
 
 private lemma measurable_habitatPairRate (A : Set Plane) (lam u₀ θ : ℝ) :
     Measurable (habitatPairRate A lam u₀ θ) := by
@@ -1208,14 +1136,9 @@ private lemma habitatPairRate_le (A : Set Plane) {lam : ℝ} (hlam : 0 ≤ lam) 
           mul_le_mul_of_nonneg_left (setIntegral_le_integral
             (integrable_gaussianImpact_mul u₀ hθ x y) (ae_of_all _ fun z => by
               simp only [Pi.zero_apply]; rw [gaussianImpact_mul_eq]; positivity)) hlam
-      _ = π * θ ^ 2 * u₀ ^ 2 * lam * exp (-‖x - y‖ ^ 2 / (4 * θ ^ 2)) := by
-          rw [integral_gaussianImpact_mul_gaussianImpact u₀ hθ]; ring
-      _ ≤ π * θ ^ 2 * u₀ ^ 2 * lam := by
-          have h1 : exp (-‖x - y‖ ^ 2 / (4 * θ ^ 2)) ≤ 1 := by
-            rw [exp_le_one_iff, neg_div]
-            exact neg_nonpos.2 (div_nonneg (by positivity) (by positivity))
-          have h2 : 0 ≤ π * θ ^ 2 * u₀ ^ 2 * lam := by positivity
-          simpa using mul_le_mul_of_nonneg_left h1 h2
+      _ = pairCoalescenceRate lam u₀ θ (‖x - y‖ ^ 2) :=
+        lam_mul_integral_eq_pairCoalescenceRate lam u₀ hθ x y
+      _ ≤ π * θ ^ 2 * u₀ ^ 2 * lam := pairCoalescenceRate_le hlam u₀ θ (sq_nonneg _)
   · change (0 : ℝ) ≤ _
     positivity
 
