@@ -26,12 +26,13 @@ The environment cannot see which symbol is marked, so the letters are the same f
 
 ## Proof depends on
 
+- [Strategy trees of a module whose states are all environment states](strategy-trees-of-modules-with-only-environment-states.md)
 - [Characterization of $\mathsf{AX}$](../../computation-tree-logic/forall-next-iff.md), for the successors of a configuration, also at a configuration without successors.
 - [$\mathrm{AG}$ holds iff every reachable state satisfies the formula](../../computation-tree-logic/forall-globally-iff-reachable.md)
 
 ## Expansion
 
-A good expansion first gives a page for strategy trees of a module in which all states are environment states: they are determined by the set of the sequences of visible parts that occur in them. Then it reads the letters off a strategy tree, and builds a strategy tree from a triangle.
+The strategy trees of a module in which all states are environment states have a page, listed above: they are determined by the set of the sequences of visible parts that occur in them. Reading the letters off a strategy tree and building a strategy tree from a triangle are short steps that need no page. It remains to settle the new page.
 
 ## Sources
 

@@ -3,6 +3,7 @@
 Model checking open systems against every environment, for finite-state and pushdown modules and branching-time or μ-calculus specifications, and its undecidable cases.
 
 - [Module checking](module-checking.md)
+- [Strategy trees of a module whose states are all environment states](strategy-trees-of-modules-with-only-environment-states.md)
 - [Module checking for the fully enriched μ-calculus is undecidable](module-checking-for-the-fully-enriched-calculus.md)
 - [Triangular tables with a left marker and right blanks](triangular-tables-with-a-left-marker-and-right-blanks.md)
 - [Undecidability of avoiding letters in triangular tables](undecidability-of-avoiding-letters-in-triangular-tables.md)
