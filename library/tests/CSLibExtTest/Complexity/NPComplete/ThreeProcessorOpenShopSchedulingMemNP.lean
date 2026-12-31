@@ -14,30 +14,33 @@ import all CSLibExt.Complexity.NPComplete.ThreeProcessorOpenShopSchedulingMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOpenShopScheduling
 
-open BitstringEncoding OpenShopScheduling
+open OpenShopScheduling
 
 example : threeProcessorOpenShopSchedulingDec ∈ Cslib.Complexity.NP :=
   threeProcessorOpenShopScheduling_mem_NP
 
+example : threeProcessorOpenShopSchedulingDec [true] = false := by rfl
+
 -- No jobs require no start times, but the deadline must still be positive.
-example : verify (bitEncode ((3, [], 1) : OpenShopSchedulingInstance), []) = true := by decide
-example : verify (bitEncode ((3, [], 0) : OpenShopSchedulingInstance), []) = false := by decide
-example : verify ([true], []) = false := by decide
+example : check ((3, [], 1), []) = true := by decide
+example : check ((3, [], 0), []) = false := by decide
+example : check ((2, [], 1), []) = false := by decide
 
 -- An empty interval inside another task of the same job does not conflict with it.
-example : verify (bitEncode ((3, [[2, 0, 1]], 3) : OpenShopSchedulingInstance),
-    bitEncode ([(0, [(0, 2), (1, 1), (2, 3)])] : List Row)) = true := by decide
+example : check ((3, [[2, 0, 1]], 3), [(0, [(0, 2), (1, 1), (2, 3)])]) = true := by decide
 
 -- Distinct jobs must still start at different times on each processor.
 private def zeros : List Slot := [(0, 0), (0, 0), (0, 0)]
-private def twins : Bits := bitEncode ((3, [[0, 0, 0], [0, 0, 0]], 1) : OpenShopSchedulingInstance)
+private def twins : OpenShopSchedulingInstance := (3, [[0, 0, 0], [0, 0, 0]], 1)
 
-example : verify (twins, bitEncode ([(0, zeros), (1, zeros)] : List Row)) = false := by decide
+example : check (twins, [(0, zeros), (1, zeros)]) = false := by decide
 
 -- Giving both rows the same tag cannot evade the comparison.
-example : verify (twins, bitEncode ([(0, zeros), (0, zeros)] : List Row)) = false := by decide
+example : check (twins, [(0, zeros), (0, zeros)]) = false := by decide
 
-example : verify (twins, bitEncode ([(0, zeros), (1, [(1, 1), (1, 1), (1, 1)])] : List Row)) =
-    true := by decide
+-- The zip must not silently discard a job with no matching row.
+example : check (twins, [(0, zeros)]) = false := by decide
+
+example : check (twins, [(0, zeros), (1, [(1, 1), (1, 1), (1, 1)])]) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOpenShopScheduling
