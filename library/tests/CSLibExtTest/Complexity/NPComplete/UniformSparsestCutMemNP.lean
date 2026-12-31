@@ -15,39 +15,26 @@ import all CSLibExt.Complexity.NPComplete.UniformSparsestCutMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformSparsestCut
 
-open BitstringEncoding
-
 example : uniformSparsestCutDec ∈ Cslib.Complexity.NP := uniformSparsestCut_mem_NP
 
 -- Exactly at the threshold, with a repeated vertex in the certificate.
-example : verify (bitEncode ((3, [(0, 1)], 1, 2) : UniformSparsestCutInstance))
-    (bitEncode ([0, 0] : List ℕ)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [WellFormed, validCut, cutSize]
+example : verify (3, [(0, 1)], 1, 2) [0, 0] = true := by decide
 
 -- The same crossing edge now exceeds the threshold.
-example : verify (bitEncode ((3, [(0, 1)], 1, 3) : UniformSparsestCutInstance))
-    (bitEncode ([0] : List ℕ)) ≠ true := by
-  rw [Ne, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [validCut, cutSize]
+example : verify (3, [(0, 1)], 1, 3) [0] = false := by decide
 
 -- A singleton isolated vertex works even for a large binary vertex bound.
-example : verify (bitEncode ((2 ^ 80, [], 1, 7) : UniformSparsestCutInstance))
-    (bitEncode ([1] : List ℕ)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [WellFormed, validCut, cutSize]
+example : verify (2 ^ 80, [], 1, 7) [1] = true := by decide
 
 -- Duplicating an edge, in either orientation, invalidates the input.
-example : verify (bitEncode ((3, [(0, 1), (0, 1)], 1, 1) : UniformSparsestCutInstance))
-    (bitEncode ([2] : List ℕ)) ≠ true := by
-  rw [Ne, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [WellFormed]
+example : verify (3, [(0, 1), (0, 1)], 1, 1) [2] = false := by decide
+example : verify (3, [(0, 1), (1, 0)], 1, 1) [2] = false := by decide
 
-example : verify (bitEncode ((3, [(0, 1), (1, 0)], 1, 1) : UniformSparsestCutInstance))
-    (bitEncode ([2] : List ℕ)) ≠ true := by
-  rw [Ne, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [WellFormed]
+-- Even with no crossing edges, the side must be a nonempty proper subset of the vertices.
+example : verify (2, [], 1, 1) [] = false := by decide
+example : verify (2, [], 1, 1) [0, 1] = false := by decide
+example : verify (2, [], 1, 1) [2] = false := by decide
 
-example : verify [] [] = false := by decide
+example : uniformSparsestCutDec [] = false := rfl
 
 end MetaMathlibExt.Complexity.NPComplete.UniformSparsestCut
