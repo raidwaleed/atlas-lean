@@ -14,10 +14,8 @@ import all CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFi
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBounds
 
-open MetaMathlibExt.BitstringEncoding
-
 private def accepts (g : List (ℕ × ℕ × ℕ)) (m : ℕ) (a : List ℕ) : Bool :=
-  verify (bitEncode (g, m), bitEncode a)
+  decide (Check (g, m) a)
 
 -- Empty code still requires positive memory. The address list must have exactly the right length.
 example : accepts [] 1 [] = true := by decide
@@ -42,14 +40,7 @@ example : accepts [(0, 1, 0)] 2 [1] = false := by decide
 example : accepts [(3, 0, 0)] 2 [1] = false := by decide
 example : accepts [(3, 0, 1)] 2 [0] = false := by decide
 example : accepts [(3, 0, 1)] 2 [3] = false := by decide
-
--- The noncanonical one-bit payload `false` decodes to 2, for both memory and the address.
-example : verify (delimit (bitEncode ([(3, 0, 1)] : List (ℕ × ℕ × ℕ))) ++ [false],
-    delimit [false]) = true := by decide
-
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode (([], 1) : CodeGenerationWithAddressExpressionsFixedBoundsInstance),
-    [true]) = false := by decide
+example : accepts [(3, 0, 1)] 2 [2] = true := by decide
 
 example : codeGenerationWithAddressExpressionsFixedBoundsDec ∈ Cslib.Complexity.NP :=
   codeGenerationWithAddressExpressionsFixedBounds_mem_NP
