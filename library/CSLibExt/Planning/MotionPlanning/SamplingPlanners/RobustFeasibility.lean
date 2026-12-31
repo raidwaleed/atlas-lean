@@ -159,52 +159,31 @@ noncomputable def pathLength {C : Type*} [PseudoEMetricSpace C] {x y : C}
     (γ : Path x y) : ℝ≥0∞ :=
   eVariationOn γ.extend (Set.Icc 0 1)
 
-/-- A sum over `Fin n` of consecutive distances equals the sum over `range n`. -/
-private theorem fin_sum_edist_eq_sum_range {C : Type*} [PseudoEMetricSpace C] (g : ℕ → C)
-    (n : ℕ) : (∑ i : Fin n, edist (g (↑i + 1)) (g ↑i))
-    = ∑ i ∈ Finset.range n, edist (g (i + 1)) (g i) :=
-  Fin.sum_univ_eq_sum_range (fun k => edist (g (k + 1)) (g k)) n
-
-/-- A strict-partition sum equals the corresponding monotone-sequence sum. -/
-private theorem partition_sum_eq_range_sum {C : Type*} [PseudoEMetricSpace C] {x y : C}
-    (γ : Path x y) (m : ℕ) (τ : Fin (m + 1) → unitInterval) (w : ℕ → ℝ)
-    (hw : ∀ (k : ℕ) (h : k < m + 1), w k = ↑(τ ⟨k, h⟩)) :
-    (∑ i : Fin m, edist (γ (τ i.succ)) (γ (τ i.castSucc)))
-      = ∑ i ∈ Finset.range m, edist (⇑γ.extend (w (i + 1))) (⇑γ.extend (w i)) := by
-  calc (∑ i : Fin m, edist (γ (τ i.succ)) (γ (τ i.castSucc)))
-      = ∑ i : Fin m, edist (⇑γ.extend (w (↑i + 1))) (⇑γ.extend (w ↑i)) := by
-        refine Finset.sum_congr rfl (fun i _ => ?_)
-        have hi : (i : ℕ) < m := i.2
-        have hi1 : (i : ℕ) + 1 < m + 1 := by omega
-        have hi0 : (i : ℕ) < m + 1 := by omega
-        have e1 : τ ⟨↑i + 1, hi1⟩ = τ i.succ :=
-          congrArg τ (Fin.ext (Fin.val_succ i).symm)
-        have e0 : τ ⟨↑i, hi0⟩ = τ i.castSucc :=
-          congrArg τ (Fin.ext (Fin.val_castSucc i).symm)
-        have h1 : ⇑γ.extend (w (↑i + 1)) = γ (τ i.succ) := by
-          rw [hw (↑i + 1) hi1, e1]
-          exact Path.extend_extends' γ (τ i.succ)
-        have h2 : ⇑γ.extend (w ↑i) = γ (τ i.castSucc) := by
-          rw [hw (↑i) hi0, e0]
-          exact Path.extend_extends' γ (τ i.castSucc)
-        rw [h1, h2]
-    _ = ∑ i ∈ Finset.range m, edist (⇑γ.extend (w (i + 1))) (⇑γ.extend (w i)) :=
-        fin_sum_edist_eq_sum_range (fun k => ⇑γ.extend (w k)) m
-
-/-- A monotone family `τ : Fin (n + 1) → [0, 1]` extends to a monotone sequence `w : ℕ → ℝ`
-with values in `[0, 1]` that agrees with `τ` at the indices `k ≤ n` and takes only values
-of `τ`. -/
-private theorem exists_monotone_extend_of_fin {n : ℕ} (τ : Fin (n + 1) → unitInterval)
-    (hτ : Monotone τ) :
-    ∃ w : ℕ → ℝ, Monotone w ∧ (∀ k, w k ∈ Set.Icc (0:ℝ) 1) ∧
-      (∀ (k : ℕ) (h : k < n + 1), w k = ↑(τ ⟨k, h⟩)) ∧ ∀ k, ∃ j, w k = ↑(τ j) := by
-  let toFin : Set.Iic n → Fin (n + 1) := fun k => ⟨k.val, Nat.lt_succ_of_le k.property⟩
-  let g : Set.Iic n → ℝ := fun k => (τ (toFin k) : ℝ)
-  have hg : Monotone g := fun a b hab => hτ (Fin.mk_le_mk.mpr hab)
-  refine ⟨Set.IicExtend g, hg.IicExtend, fun k => (τ (toFin (Set.projIic n k))).2, ?_,
-    fun k => ⟨toFin (Set.projIic n k), rfl⟩⟩
-  intro k h
-  exact Set.IicExtend_of_mem g (Nat.le_of_lt_succ h)
+/-- For a path `γ` in a pseudo-emetric space and a monotone `τ : Fin (m + 1) → [0, 1]`, the sum
+of the distances between consecutive points `γ (τ i)` is the variation of `γ.extend` on the set
+of values of `τ`. -/
+private theorem partition_sum_eq_eVariationOn {C : Type*} [PseudoEMetricSpace C] {x y : C}
+    (γ : Path x y) {m : ℕ} {τ : Fin (m + 1) → unitInterval} (hτ : Monotone τ) :
+    ∑ i : Fin m, edist (γ (τ i.succ)) (γ (τ i.castSucc)) =
+      eVariationOn γ.extend (Set.range fun j => (τ j : ℝ)) := by
+  let w : ℕ → ℝ := fun k => τ ⟨min k m, by omega⟩
+  have hw : Monotone w := fun a b h => hτ (Fin.mk_le_mk.mpr (min_le_min_right m h))
+  have hval (j : Fin (m + 1)) : w j = τ j := by simp [w, min_eq_left j.is_le]
+  have himg : w '' Set.Iic m = Set.range fun j => (τ j : ℝ) := by
+    ext t
+    constructor
+    · rintro ⟨k, -, rfl⟩
+      exact ⟨_, rfl⟩
+    · rintro ⟨j, rfl⟩
+      exact ⟨j, j.is_le, hval j⟩
+  rw [← himg, eVariationOn.image_range_of_monotone _ hw,
+    ← Fin.sum_univ_eq_sum_range (fun i => edist (γ.extend (w i)) (γ.extend (w (i + 1)))) m]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have h₁ := hval i.castSucc
+  have h₂ := hval i.succ
+  rw [Fin.val_castSucc] at h₁
+  rw [Fin.val_succ] at h₂
+  rw [h₁, h₂, Path.extend_apply, Path.extend_apply, edist_comm]
 
 /-- The length is KF's total variation: the supremum, over partitions
 `0 = τ₀ < τ₁ < ⋯ < τₙ = 1`, of the sums of consecutive distances. -/
@@ -212,94 +191,32 @@ theorem pathLength_eq_iSup_partition {C : Type*} [PseudoEMetricSpace C] {x y : C
     (γ : Path x y) :
     pathLength γ = ⨆ (n : ℕ) (τ : Fin (n + 1) → unitInterval) (_ : StrictMono τ) (_ : τ 0 = 0)
       (_ : τ (Fin.last n) = 1), ∑ i : Fin n, edist (γ (τ i.succ)) (γ (τ i.castSucc)) := by
-  unfold pathLength
   apply le_antisymm
-  · unfold eVariationOn
-    apply iSup_le
-    rintro ⟨n, w, hw, hws⟩
-    set S : Finset ℝ := insert 0 (insert 1 (Finset.image w (Finset.range (n + 1)))) with hS
-    have h0S : (0:ℝ) ∈ S := by simp [hS]
-    have h1S : (1:ℝ) ∈ S := by simp [hS]
-    have hSIcc : ∀ t ∈ S, t ∈ Set.Icc (0:ℝ) 1 := by
-      intro t ht
-      simp only [hS, Finset.mem_insert, Finset.mem_image, Finset.mem_range] at ht
-      rcases ht with rfl | rfl | ⟨i, -, rfl⟩
-      · exact ⟨le_rfl, zero_le_one⟩
-      · exact ⟨zero_le_one, le_rfl⟩
-      · exact hws i
-    have hpos : 0 < S.card := Finset.card_pos.mpr ⟨0, h0S⟩
-    obtain ⟨m, hm⟩ : ∃ m, S.card = m + 1 := ⟨S.card - 1, by omega⟩
-    set s : Fin (m + 1) ↪o ℝ := S.orderEmbOfFin hm
-    have hsmem : ∀ j, s j ∈ S := fun j => Finset.orderEmbOfFin_mem S hm j
-    have hsIcc : ∀ j, s j ∈ Set.Icc (0:ℝ) 1 := fun j => hSIcc _ (hsmem j)
-    have hrange : Set.range ⇑s = (↑S : Set ℝ) := Finset.range_orderEmbOfFin S hm
-    have hmem_range : ∀ t ∈ S, ∃ j, s j = t := by
-      intro t ht
-      have htr : t ∈ Set.range ⇑s := by
-        rw [hrange]
-        exact Finset.mem_coe.mpr ht
-      obtain ⟨j, hj⟩ := htr
-      exact ⟨j, hj⟩
-    have hs0 : s 0 = 0 := by
-      have hle : s 0 ≤ 0 := by
-        obtain ⟨j, hj⟩ := hmem_range 0 h0S
-        calc s 0 ≤ s j := s.monotone (Fin.zero_le j)
-          _ = 0 := hj
-      exact le_antisymm hle (hsIcc 0).1
-    have hs1 : s (Fin.last m) = 1 := by
-      have hge : (1:ℝ) ≤ s (Fin.last m) := by
-        obtain ⟨j, hj⟩ := hmem_range 1 h1S
-        calc (1:ℝ) = s j := hj.symm
-          _ ≤ s (Fin.last m) := s.monotone (Fin.le_last j)
-      exact le_antisymm (hsIcc _).2 hge
-    set τ : Fin (m + 1) → unitInterval := fun j => ⟨s j, hsIcc j⟩
-    have hτmono : StrictMono τ := fun _ _ hab => s.strictMono hab
-    have hτ0 : τ 0 = 0 := Subtype.ext hs0
-    have hτ1 : τ (Fin.last m) = 1 := Subtype.ext hs1
-    obtain ⟨u', hu'_mono, -, hw_eq', hu'_range⟩ := exists_monotone_extend_of_fin τ hτmono.monotone
-    have himg : u' '' Set.Iic m = (↑S : Set ℝ) := by
-      ext t
-      simp only [Set.mem_image, Set.mem_Iic, Finset.mem_coe]
-      constructor
-      · rintro ⟨k, -, rfl⟩
-        obtain ⟨j, hj⟩ := hu'_range k
-        rw [hj]
-        exact hsmem j
-      · intro ht
-        obtain ⟨j, hj⟩ := hmem_range t ht
-        refine ⟨↑j, j.is_le, ?_⟩
-        rw [hw_eq' ↑j j.2]
-        exact hj
-    have hus : ∀ i ≤ n, w i ∈ (↑S : Set ℝ) := by
-      intro i hi
-      have hi' : i ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
-      apply Finset.mem_coe.mpr
-      rw [hS]
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_image_of_mem w hi'))
-    have hle : (∑ i ∈ Finset.range n, edist (⇑γ.extend (w (i + 1))) (⇑γ.extend (w i)))
-        ≤ eVariationOn ⇑γ.extend ↑S :=
-      eVariationOn.sum_le_of_monotoneOn_Iic (hw.monotoneOn (Set.Iic n)) hus
-    have hvar : eVariationOn ⇑γ.extend (↑S : Set ℝ)
-        = ∑ j : Fin m, edist (γ (τ j.succ)) (γ (τ j.castSucc)) := by
-      have himg' : eVariationOn ⇑γ.extend (↑S : Set ℝ)
-          = eVariationOn ⇑γ.extend (u' '' Set.Iic m) := by
-        rw [himg]
-      have hvar' := eVariationOn.image_range_of_monotone ⇑γ.extend hu'_mono m
-      rw [himg', hvar']
-      have hcomm : (∑ i ∈ Finset.range m, edist (⇑γ.extend (u' i)) (⇑γ.extend (u' (i + 1))))
-          = ∑ i ∈ Finset.range m, edist (⇑γ.extend (u' (i + 1))) (⇑γ.extend (u' i)) :=
-        Finset.sum_congr rfl (fun i _ => edist_comm _ _)
-      rw [hcomm]
-      exact (partition_sum_eq_range_sum γ m τ u' hw_eq').symm
-    refine hle.trans ?_
-    rw [hvar]
-    refine le_iSup_of_le m (le_iSup_of_le τ (le_iSup_of_le hτmono ?_))
-    exact le_iSup_of_le hτ0 (le_iSup_of_le hτ1 le_rfl)
+  · refine iSup_le fun ⟨n, w, hw, hws⟩ => ?_
+    let S : Finset unitInterval :=
+      insert 0 (insert 1 ((Finset.range (n + 1)).image fun i => ⟨w i, hws i⟩))
+    obtain ⟨m, hm⟩ : ∃ m, S.card = m + 1 :=
+      Nat.exists_eq_add_one.mpr (Finset.card_pos.mpr ⟨0, by simp [S]⟩)
+    let τ := S.orderEmbOfFin hm
+    have hmem (t : unitInterval) (ht : t ∈ S) : ∃ j, τ j = t := by
+      rwa [← Set.mem_range, Finset.range_orderEmbOfFin]
+    have hτ0 : τ 0 = 0 := by
+      obtain ⟨j, hj⟩ := hmem 0 (by simp [S])
+      exact le_antisymm (hj ▸ τ.monotone (Fin.zero_le j)) unitInterval.nonneg'
+    have hτ1 : τ (Fin.last m) = 1 := by
+      obtain ⟨j, hj⟩ := hmem 1 (by simp [S])
+      exact le_antisymm unitInterval.le_one' (hj ▸ τ.monotone (Fin.le_last j))
+    refine le_trans ?_ (le_iSup_of_le m (le_iSup_of_le τ (le_iSup_of_le τ.strictMono
+      (le_iSup_of_le hτ0 (le_iSup_of_le hτ1 le_rfl)))))
+    rw [partition_sum_eq_eVariationOn γ τ.monotone]
+    refine eVariationOn.sum_le_of_monotoneOn_Iic (hw.monotoneOn _) fun i hi => ?_
+    obtain ⟨j, hj⟩ := hmem ⟨w i, hws i⟩ (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem _ (Finset.mem_range_succ_iff.mpr hi))))
+    exact ⟨j, congrArg Subtype.val hj⟩
   · simp only [iSup_le_iff]
     intro n τ hτ _ _
-    obtain ⟨w, hw_mono, hw_mem, hw_eq, -⟩ := exists_monotone_extend_of_fin τ hτ.monotone
-    rw [partition_sum_eq_range_sum γ n τ w hw_eq]
-    exact eVariationOn.sum_le hw_mono hw_mem
+    rw [partition_sum_eq_eVariationOn γ hτ.monotone]
+    exact eVariationOn.mono _ (Set.range_subset_iff.mpr fun j => (τ j).2)
 
 /-- KF path admissibility (Definition 1): finite total variation on `[0, 1]`. -/
 def IsBVPath {C : Type*} [PseudoEMetricSpace C] {x y : C} (γ : Path x y) : Prop :=
@@ -335,34 +252,19 @@ private theorem eVariationOn_comp_affine_Icc {C : Type*} [PseudoEMetricSpace C] 
 /-- Length is additive under concatenation with `Path.trans`. -/
 theorem pathLength_trans {C : Type*} [PseudoEMetricSpace C] {x y z : C} (γ₁ : Path x y)
     (γ₂ : Path y z) : pathLength (γ₁.trans γ₂) = pathLength γ₁ + pathLength γ₂ := by
-  have heq1 : Set.EqOn ⇑(γ₁.trans γ₂).extend (fun t : ℝ => γ₁.extend (2 * t + 0))
-      (Set.Icc 0 (1 / 2)) := by
-    intro t ht
-    dsimp only
-    rw [add_zero]
-    exact Path.extend_trans_of_le_half γ₁ γ₂ ht.2
-  have heq2 : Set.EqOn ⇑(γ₁.trans γ₂).extend (fun t : ℝ => γ₂.extend (2 * t + -1))
-      (Set.Icc (1 / 2) 1) := by
-    intro t ht
-    dsimp only
-    rw [← sub_eq_add_neg]
-    exact Path.extend_trans_of_half_le γ₁ γ₂ ht.1
-  have h1 : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc 0 (1 / 2))
-      = eVariationOn ⇑γ₁.extend (Set.Icc 0 1) := by
-    rw [eVariationOn.eq_of_eqOn heq1, eVariationOn_comp_affine_Icc _ two_pos 0 0 (1 / 2)]
-    norm_num
-  have h2 : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc (1 / 2) 1)
-      = eVariationOn ⇑γ₂.extend (Set.Icc 0 1) := by
-    rw [eVariationOn.eq_of_eqOn heq2, eVariationOn_comp_affine_Icc _ two_pos (-1) (1 / 2) 1]
-    norm_num
-  have hadd : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc 0 (1 / 2))
-      + eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc (1 / 2) 1)
-      = eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc 0 1) :=
-    eVariationOn.Icc_add_Icc _ (by norm_num) (by norm_num) (Set.mem_univ _)
-  simp only [Set.univ_inter] at hadd
-  change eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc 0 1)
-    = eVariationOn ⇑γ₁.extend (Set.Icc 0 1) + eVariationOn ⇑γ₂.extend (Set.Icc 0 1)
-  rw [← hadd, h1, h2]
+  have h1 : eVariationOn (γ₁.trans γ₂).extend (Set.Icc 0 (1 / 2)) = pathLength γ₁ := by
+    rw [eVariationOn.eq_of_eqOn (f' := fun t : ℝ => γ₁.extend (2 * t + 0)) fun t ht => by
+      simpa using Path.extend_trans_of_le_half γ₁ γ₂ ht.2, eVariationOn_comp_affine_Icc _ two_pos]
+    norm_num [pathLength]
+  have h2 : eVariationOn (γ₁.trans γ₂).extend (Set.Icc (1 / 2) 1) = pathLength γ₂ := by
+    rw [eVariationOn.eq_of_eqOn (f' := fun t : ℝ => γ₂.extend (2 * t + -1)) fun t ht => by
+      simpa [sub_eq_add_neg] using Path.extend_trans_of_half_le γ₁ γ₂ ht.1,
+      eVariationOn_comp_affine_Icc _ two_pos]
+    norm_num [pathLength]
+  have hadd := eVariationOn.Icc_add_Icc (γ₁.trans γ₂).extend (s := Set.univ) (a := 0) (b := 1 / 2)
+    (c := 1) (by norm_num) (by norm_num) (Set.mem_univ _)
+  simp only [Set.univ_inter, h1, h2] at hadd
+  exact hadd.symm
 
 /-- The concatenation of two finite-variation paths has finite variation. -/
 theorem IsBVPath.trans {C : Type*} [PseudoEMetricSpace C] {x y z : C} {γ₁ : Path x y}
@@ -460,83 +362,29 @@ theorem PathProblem.toRegion_robustlyFeasible_of_isBVPath {C : Type*} [MetricSpa
     (exists_strongClearance_iff_exists_thickening γ).mpr ⟨δ, hδ, hsub⟩
   exact ⟨P.qG, γ, ⟨hbv, hsol, subset_closure rfl⟩, δ', hδ', hclear⟩
 
-/-- Polygonal interpolation of a path through uniformly close samples. -/
-private theorem poly_exists {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {x y : E} (γ : Path x y) {δ : ℝ} (hδ : 0 < δ) (η : ℝ)
-    (huc : ∀ a b : unitInterval, dist a b < η → dist (γ a) (γ b) < δ / 2)
-    (n : ℕ) (hn : 0 < n) (hnη : (n : ℝ)⁻¹ < η) :
-    ∃ σ : Path x y, IsBVPath σ ∧
-      Set.range σ ⊆ Metric.thickening (δ / 2) (Set.range γ) := by
-  have hδ2 : 0 < δ / 2 := half_pos hδ
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hmem : ∀ k : ℕ, min ((k : ℝ) / n) 1 ∈ Set.Icc (0 : ℝ) 1 :=
-    fun k => ⟨le_min (div_nonneg (Nat.cast_nonneg k) (Nat.cast_nonneg n)) zero_le_one,
-      min_le_right _ _⟩
-  set T : ℕ → unitInterval := fun k => ⟨min ((k : ℝ) / n) 1, hmem k⟩
-  have hTk : ∀ k : ℕ, T k = ⟨min ((k : ℝ) / n) 1, hmem k⟩ := fun k => rfl
-  have hTval : ∀ k : ℕ, k ≤ n → ((T k) : ℝ) = (k : ℝ) / n := by
-    intro k hk
-    rw [hTk]
-    exact min_eq_left (div_le_one_of_le₀ (by exact_mod_cast hk) (Nat.cast_nonneg n))
-  have hdist : ∀ k : ℕ, k + 1 ≤ n → dist (T k) (T (k + 1)) < η := by
-    intro k hk
-    have hk1 : k ≤ n := Nat.le_of_succ_le hk
-    have e : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by simp
-    have h1 : (k : ℝ) / n - ((k + 1 : ℕ) : ℝ) / n = -((n : ℝ)⁻¹) := by
-      rw [e, add_div, one_div]
-      ring
-    rw [Subtype.dist_eq, Real.dist_eq, hTval k hk1, hTval (k + 1) hk, h1, abs_neg,
-      abs_of_pos (inv_pos.mpr hn0)]
-    exact hnη
-  have hseg : ∀ k : ℕ, k + 1 ≤ n →
-      Set.range (Path.segment (γ (T k)) (γ (T (k + 1)))) ⊆
-        Metric.thickening (δ / 2) (Set.range γ) := by
-    intro k hk
-    have hclose : dist (γ (T k)) (γ (T (k + 1))) < δ / 2 := huc _ _ (hdist k hk)
-    have hball : segment ℝ (γ (T k)) (γ (T (k + 1))) ⊆
-        Metric.ball (γ (T (k + 1))) (δ / 2) :=
-      (convex_ball (γ (T (k + 1))) (δ / 2)).segment_subset (Metric.mem_ball.mpr hclose)
-        (Metric.mem_ball_self hδ2)
-    rw [Path.range_segment]
-    exact hball.trans (Metric.ball_subset_thickening (Set.mem_range_self (T (k + 1))) (δ / 2))
-  have key : ∀ m : ℕ, m ≤ n → ∃ σ : Path (γ (T 0)) (γ (T m)), IsBVPath σ ∧
-      Set.range σ ⊆ Metric.thickening (δ / 2) (Set.range γ) := by
-    intro m
-    induction m with
-    | zero =>
-      intro _
-      refine ⟨Path.refl _, ?_, ?_⟩
-      · rw [isBVPath_iff_pathLength_lt_top, pathLength_refl]
-        exact ENNReal.zero_lt_top
-      · intro z hz
-        obtain ⟨t, ht⟩ := hz
-        rw [← ht, Path.refl_apply]
-        exact Metric.self_subset_thickening hδ2 _ (Set.mem_range_self (T 0))
-    | succ m ih =>
-      intro hmn
-      obtain ⟨σ, hbv, hsub⟩ := ih (Nat.le_of_succ_le hmn)
-      refine ⟨σ.trans (Path.segment (γ (T m)) (γ (T (m + 1)))),
-        hbv.trans (isBVPath_segment (γ (T m)) (γ (T (m + 1)))), ?_⟩
-      rw [Path.trans_range]
-      exact Set.union_subset hsub (hseg m hmn)
-  obtain ⟨σ, hbv, hrange⟩ := key n le_rfl
-  have hT0 : T 0 = 0 := by
-    have h0 : ((0 : unitInterval) : ℝ) = 0 := rfl
-    apply Subtype.ext
-    rw [hTval 0 (Nat.zero_le n), h0]
-    simp
-  have hTn : T n = 1 := by
-    have h1 : ((1 : unitInterval) : ℝ) = 1 := rfl
-    apply Subtype.ext
-    rw [hTval n le_rfl, h1]
-    exact div_self (by exact_mod_cast ne_of_gt hn)
-  have hx : x = γ (T 0) := by
-    rw [hT0]
-    exact γ.source'.symm
-  have hy : y = γ (T n) := by
-    rw [hTn]
-    exact γ.target'.symm
-  exact ⟨Path.cast σ hx hy, hbv, hrange⟩
+/-- In a real normed space, for `r > 0` the open `r`-thickening of the range of a path contains
+the range of a finite-variation path with the same endpoints. Points of the path at nearby
+times are joined by segments inside a ball, and such joins compose. -/
+private theorem exists_isBVPath_range_subset {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {x y : E} (γ : Path x y) {r : ℝ} (hr : 0 < r) :
+    ∃ σ : Path x y, IsBVPath σ ∧ Set.range σ ⊆ Metric.thickening r (Set.range γ) := by
+  obtain ⟨σ, h⟩ : ∃ σ : Path (γ 0) (γ 1),
+      IsBVPath σ ∧ Set.range σ ⊆ Metric.thickening r (Set.range γ) := by
+    refine PreconnectedSpace.induction₂' (fun s t : unitInterval => ∃ σ : Path (γ s) (γ t),
+      IsBVPath σ ∧ Set.range σ ⊆ Metric.thickening r (Set.range γ)) (fun s => ?_)
+      ⟨fun _ _ _ ⟨σ, h, h'⟩ ⟨τ, k, k'⟩ => ⟨σ.trans τ, h.trans k, ?_⟩⟩ 0 1
+    · have hseg {u v : E} (hu : u ∈ Metric.ball (γ s) r) (hv : v ∈ Metric.ball (γ s) r) :
+          ∃ σ : Path u v, IsBVPath σ ∧ Set.range σ ⊆ Metric.thickening r (Set.range γ) := by
+        refine ⟨Path.segment u v, isBVPath_segment u v, ?_⟩
+        rw [Path.range_segment]
+        exact ((convex_ball _ r).segment_subset hu hv).trans
+          (Metric.ball_subset_thickening (Set.mem_range_self s) r)
+      have hs := Metric.mem_ball_self (x := γ s) hr
+      filter_upwards [γ.continuous.continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hr)] with
+        t ht using ⟨hseg hs ht, hseg ht hs⟩
+    · rw [Path.trans_range]
+      exact Set.union_subset h' k'
+  exact ⟨σ.cast γ.source.symm γ.target.symm, h⟩
 
 /-- In a real normed space a robustly feasible point-goal problem has a robust path of
 finite variation: a polygonal interpolation of a robust path with a smaller radius. -/
@@ -544,27 +392,11 @@ theorem PathProblem.RobustlyFeasible.exists_isBVPath_isRobustPath {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {P : PathProblem E} (h : P.RobustlyFeasible) :
     ∃ γ : Path P.qI P.qG, IsBVPath γ ∧ P.IsRobustPath γ := by
   obtain ⟨γ, δ, hδ, -, hsub⟩ := h
-  have hδ2 : 0 < δ / 2 := half_pos hδ
-  have hγuc : UniformContinuous γ :=
-    CompactSpace.uniformContinuous_of_continuous γ.continuous
-  obtain ⟨η, hη, huc⟩ := Metric.uniformContinuous_iff.mp hγuc (δ / 2) hδ2
-  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hη
-  have hnη : (((k + 1 : ℕ)) : ℝ)⁻¹ < η := by
-    have e : (((k + 1 : ℕ)) : ℝ) = (k : ℝ) + 1 := by simp
-    rw [e, ← one_div]
-    exact hk
-  obtain ⟨σ, hbv, hrange⟩ :=
-    poly_exists γ hδ η (fun a b hab => huc hab) (k + 1) (Nat.succ_pos k) hnη
-  refine ⟨σ, hbv, δ / 2, hδ2, ?_⟩
-  intro z hz
-  obtain ⟨w, hw, hzw⟩ := Metric.mem_thickening_iff.mp hz
-  obtain ⟨v, hv, hwv⟩ := Metric.mem_thickening_iff.mp (hrange hw)
-  apply hsub
-  rw [Metric.mem_thickening_iff]
-  refine ⟨v, hv, ?_⟩
-  calc dist z v ≤ dist z w + dist w v := dist_triangle _ _ _
-    _ < δ / 2 + δ / 2 := add_lt_add hzw hwv
-    _ = δ := add_halves δ
+  obtain ⟨σ, hbv, hrange⟩ := exists_isBVPath_range_subset γ (half_pos hδ)
+  refine ⟨σ, hbv, δ / 2, half_pos hδ, ?_⟩
+  refine (Metric.thickening_subset_of_subset _ hrange).trans
+    ((Metric.thickening_thickening_subset _ _ _).trans ?_)
+  rwa [add_halves]
 
 /-- In a real normed space, native point-goal robust feasibility gives KF robust
 feasibility of the region problem. -/
@@ -582,49 +414,26 @@ theorem RegionProblem.RobustlyFeasible.exists_pathProblem {E : Type*}
     ∃ (g : E) (hg : g ∈ P.goal), (P.pointProblem hg).RobustlyFeasible ∧
       ∃ γ : Path P.init g, IsBVPath γ ∧ ∃ δ > 0, StrongClearance P.free δ γ := by
   obtain ⟨y, σ, ⟨hbv, -, hgoal⟩, δ, hδ, hclear⟩ := h
-  have hδ2 : 0 < δ / 2 := half_pos hδ
-  have hle : δ / 2 ≤ δ := half_le_self (le_of_lt hδ)
-  obtain ⟨g, hgmem, hdist⟩ := Metric.mem_closure_iff.mp hgoal (δ / 2) hδ2
-  have hσ1 : σ 1 = y := σ.target'
-  have hy : y ∈ deltaInterior P.free δ := by
-    rw [← hσ1]
-    exact hclear 1
-  obtain ⟨-, hball⟩ := hy
-  have hgy : dist g y ≤ δ / 2 := by
-    rw [dist_comm]
-    exact le_of_lt hdist
-  have hsegball : segment ℝ y g ⊆ Metric.closedBall y (δ / 2) :=
-    (convex_closedBall y (δ / 2)).segment_subset (Metric.mem_closedBall_self (le_of_lt hδ2))
-      (Metric.mem_closedBall.mpr hgy)
+  have hle : δ / 2 ≤ δ := half_le_self hδ.le
+  obtain ⟨g, hgmem, hdist⟩ := Metric.mem_closure_iff.mp hgoal (δ / 2) (half_pos hδ)
+  have hball : Metric.closedBall y δ ⊆ P.free := by simpa using (hclear 1).2
   have hclear2 : StrongClearance P.free (δ / 2) (σ.trans (Path.segment y g)) := by
     intro t
-    have hmem : (σ.trans (Path.segment y g)) t ∈
-        Set.range σ ∪ Set.range (Path.segment y g) := by
-      rw [← Path.trans_range]
-      exact Set.mem_range_self t
-    rcases hmem with hσ | hseg
-    · obtain ⟨s, hs⟩ := hσ
-      rw [← hs]
-      exact StrongClearance.mono hle hclear s
+    have hmem : (σ.trans (Path.segment y g)) t ∈ Set.range σ ∪ Set.range (Path.segment y g) :=
+      Path.trans_range σ (Path.segment y g) ▸ Set.mem_range_self t
+    rcases hmem with ⟨s, hs⟩ | hseg
+    · rw [← hs]
+      exact hclear.mono hle s
     · rw [Path.range_segment] at hseg
-      have hballt : (σ.trans (Path.segment y g)) t ∈ Metric.closedBall y (δ / 2) :=
-        hsegball hseg
-      have hself : dist ((σ.trans (Path.segment y g)) t) y ≤ δ / 2 :=
-        Metric.mem_closedBall.mp hballt
-      refine ⟨?_, ?_⟩
-      · exact hball (Metric.closedBall_subset_closedBall hle hballt)
-      · intro z hz
-        apply hball
-        rw [Metric.mem_closedBall] at hz ⊢
-        calc dist z y ≤ dist z ((σ.trans (Path.segment y g)) t) +
-              dist ((σ.trans (Path.segment y g)) t) y := dist_triangle _ _ _
-          _ ≤ δ / 2 + δ / 2 := add_le_add hz hself
-          _ = δ := add_halves δ
-  have hbvτ : IsBVPath (σ.trans (Path.segment y g)) := hbv.trans (isBVPath_segment y g)
+      have hb := (convex_closedBall y (δ / 2)).segment_subset
+        (Metric.mem_closedBall_self (half_pos hδ).le) (Metric.mem_closedBall'.mpr hdist.le) hseg
+      exact ⟨hball (Metric.closedBall_subset_closedBall hle hb),
+        (Metric.closedBall_subset_closedBall' (by linarith [Metric.mem_closedBall.mp hb])).trans
+          hball⟩
   obtain ⟨δ', hδ', hsub'⟩ :=
-    (exists_strongClearance_iff_exists_thickening _).mp ⟨δ / 2, hδ2, hclear2⟩
-  refine ⟨g, hgmem, ⟨σ.trans (Path.segment y g), δ', hδ', fun t => (hclear2 t).1, hsub'⟩,
-    σ.trans (Path.segment y g), hbvτ, δ / 2, hδ2, hclear2⟩
+    (exists_strongClearance_iff_exists_thickening _).mp ⟨δ / 2, half_pos hδ, hclear2⟩
+  exact ⟨g, hgmem, ⟨_, δ', hδ', fun t => (hclear2 t).1, hsub'⟩, _,
+    hbv.trans (isBVPath_segment y g), δ / 2, half_pos hδ, hclear2⟩
 
 /-- An ambient-open goal of a robustly feasible problem has positive mass
 under every open-positive measure. A restricted law need not be
@@ -633,11 +442,8 @@ open-positive on the ambient space (a box law is not); see
 theorem RegionProblem.RobustlyFeasible.measure_goal_pos {C : Type*} [MetricSpace C]
     [MeasurableSpace C] {P : RegionProblem C} (h : P.RobustlyFeasible)
     (hopen : IsOpen P.goal) (μ : Measure C) [μ.IsOpenPosMeasure] : 0 < μ P.goal := by
-  obtain ⟨_y, -, ⟨-, -, hyclos⟩, -, -, -⟩ := h
-  refine IsOpen.measure_pos μ hopen ?_
-  by_contra hne
-  rw [Set.not_nonempty_iff_eq_empty.mp hne, closure_empty] at hyclos
-  exact Set.notMem_empty _ hyclos
+  obtain ⟨_y, -, ⟨-, -, hyclos⟩, -⟩ := h
+  exact hopen.measure_pos μ (closure_nonempty_iff.mp ⟨_, hyclos⟩)
 
 /-- A robustly feasible problem whose goal is open relative to the free set contains an
 open ball of positive radius in its goal: near a strongly clear feasible endpoint the
@@ -645,32 +451,14 @@ free set contains a closed ball. -/
 theorem RegionProblem.RobustlyFeasible.exists_ball_subset_goal {C : Type*} [MetricSpace C]
     {P : RegionProblem C} (h : P.RobustlyFeasible) (hrel : P.IsGoalRelOpen) :
     ∃ (g : C) (r : ℝ), 0 < r ∧ Metric.ball g r ⊆ P.goal := by
-  obtain ⟨y, σ, ⟨-, -, hyclos⟩, δ, hδ, hclear⟩ := h
-  obtain ⟨U, hUopen, hUeq⟩ := hrel
-  have hball : Metric.closedBall y δ ⊆ P.free := by
-    have h1 := (hclear 1).2
-    rwa [σ.target] at h1
-  obtain ⟨g, hggoal, hgdist⟩ := Metric.mem_closure_iff.mp hyclos (δ / 2) (by linarith)
-  have hgU : g ∈ U := by
-    have hmem : g ∈ U ∩ P.free := by
-      rw [hUeq]
-      exact hggoal
-    exact hmem.1
-  obtain ⟨r1, hr1, hr1sub⟩ := Metric.isOpen_iff.mp hUopen g hgU
-  refine ⟨g, min r1 (δ / 2), lt_min hr1 (by linarith : (0 : ℝ) < δ / 2), ?_⟩
-  intro z hz
-  have hdist : dist z g < δ / 2 :=
-    lt_of_lt_of_le (Metric.mem_ball.mp hz) (min_le_right _ _)
-  have hgy : dist g y < δ / 2 := by
-    rw [dist_comm g y]
-    exact hgdist
-  have hle : dist z y ≤ δ := by
-    have htri : dist z y ≤ dist z g + dist g y := dist_triangle _ _ _
-    linarith
-  have h1 : z ∈ U := hr1sub (Metric.ball_subset_ball (min_le_left _ _) hz)
-  have h2 : z ∈ P.free := hball (Metric.mem_closedBall.mpr hle)
-  rw [← hUeq]
-  exact ⟨h1, h2⟩
+  obtain ⟨y, σ, ⟨-, -, hy⟩, δ, hδ, hclear⟩ := h
+  obtain ⟨U, hU, hUeq⟩ := hrel
+  have hball : Metric.ball y δ ⊆ P.free :=
+    Metric.ball_subset_closedBall.trans (by simpa using (hclear 1).2)
+  obtain ⟨g, hgy, hg⟩ := mem_closure_iff_nhds.mp hy _ (Metric.ball_mem_nhds y hδ)
+  obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.mp (hU.inter Metric.isOpen_ball) g
+    ⟨(hUeq.symm ▸ hg : g ∈ U ∩ P.free).1, hgy⟩
+  exact ⟨g, r, hr, fun z hz => hUeq ▸ ⟨(hsub hz).1, hball (hsub hz).2⟩⟩
 
 /-- Lebesgue measure restricted to the free set of a Euclidean problem and normalized. It is a
 probability measure, the uniform law of KF's `SampleFree` samples, when `P.free` has positive
@@ -723,29 +511,19 @@ private theorem rrtAux_link_mem {C : Type} [DecidableEq C] (O : Oracles C)
     (hmem : e ∈ (rrtAux O start samples verts edges).2) :
     O.link e.1 e.2 = true := by
   induction samples generalizing verts edges with
-  | nil =>
-    rw [rrtAux_nil] at hmem
-    exact hall e hmem
+  | nil => exact hall e hmem
   | cons s ss ih =>
     rw [rrtAux_cons] at hmem
     split_ifs at hmem with hc
-    · obtain ⟨_, _, hlink, _⟩ := hc
-      refine ih _ _ ?_ hmem
-      intro e' he'
-      obtain rfl | hmem' := List.mem_cons.mp he'
-      · exact hlink
-      · exact hall e' hmem'
+    · exact ih _ _ (List.forall_mem_cons.mpr ⟨hc.2.2.1, hall⟩) hmem
     · exact ih verts edges hall hmem
 
 /-- Every RRT edge was accepted by the local planner. -/
 theorem rrt_edge_link {C : Type} [DecidableEq C] (O : Oracles C) (start : C)
     (samples : List C) {u v : C} (h : (u, v) ∈ (rrt O start samples).2) :
     O.link u v = true := by
-  simp only [rrt] at h
-  have hempty : ∀ e ∈ ([] : List (C × C)), O.link e.1 e.2 = true := by
-    intro e he
-    exact absurd he List.not_mem_nil
-  exact rrtAux_link_mem O start samples [start] [] hempty (u, v) h
+  rw [rrt] at h
+  exact rrtAux_link_mem O start samples [start] [] (fun _ he => absurd he List.not_mem_nil) (u, v) h
 
 /-- Rewiring keeps the link invariant. -/
 private theorem rewireAux_link_mem {S : Type} [DecidableEq S] (O : Oracles S)
@@ -755,20 +533,13 @@ private theorem rewireAux_link_mem {S : Type} [DecidableEq S] (O : Oracles S)
     (hmem : e ∈ rewireAux O costs radiusOf n forbid start s p ws edges) :
     O.link e.1 e.2 = true := by
   induction ws generalizing costs edges with
-  | nil =>
-    rw [rewireAux_nil] at hmem
-    exact hall e hmem
+  | nil => exact hall e hmem
   | cons w ws ih =>
     rw [rewireAux_cons] at hmem
     split_ifs at hmem with hc
-    · obtain ⟨_, _, _, _, _, hlink, _⟩ := hc
-      refine ih _ _ ?_ hmem
-      intro e' he'
-      obtain ⟨u, v⟩ := e'
-      obtain ⟨hmem', _⟩ | ⟨rfl, rfl, _⟩ :=
-        (mem_replaceParent edges s w u v).mp he'
-      · exact hall (u, v) hmem'
-      · exact hlink
+    · refine ih _ _ (fun ⟨u, v⟩ he' => ?_) hmem
+      obtain ⟨hmem', _⟩ | ⟨rfl, rfl, _⟩ := (mem_replaceParent edges s w u v).mp he'
+      exacts [hall (u, v) hmem', hc.2.2.2.2.2.1]
     · exact ih costs edges hall hmem
 
 /-- One star extension keeps the link invariant. -/
@@ -787,15 +558,9 @@ private theorem extendStar_link_mem {S : Type} [DecidableEq S] (O : Oracles S)
       exact hall e hmem
     | some p =>
       simp only [hcp] at hmem
-      have hmemC : p ∈ candidates O verts radiusOf (nearest O verts start s)
-          (O.steer (nearest O verts start s) s) :=
-        chooseParent_mem O verts costs radiusOf _ _ p hcp
-      obtain ⟨_, hlink, _⟩ := (mem_candidates O verts radiusOf _ _ _).mp hmemC
-      refine rewireAux_link_mem _ _ _ _ _ _ _ _ _ _ ?_ _ hmem
-      intro e' he'
-      obtain rfl | hmem' := List.mem_cons.mp he'
-      · exact hlink
-      · exact hall e' hmem'
+      have hlink := ((mem_candidates O verts radiusOf _ _ _).mp
+        (chooseParent_mem O verts costs radiusOf _ _ p hcp)).2.1
+      exact rewireAux_link_mem _ _ _ _ _ _ _ _ _ _ (List.forall_mem_cons.mpr ⟨hlink, hall⟩) _ hmem
   · exact hall e hmem
 
 /-- Star auxiliary keeps the link invariant. -/
@@ -806,78 +571,43 @@ private theorem rrtStarAux_link_mem {S : Type} [DecidableEq S] (O : Oracles S)
     (hmem : e ∈ (rrtStarAux O radiusOf start verts edges costs samples).2.1) :
     O.link e.1 e.2 = true := by
   induction samples generalizing verts edges costs with
-  | nil =>
-    rw [rrtStarAux_nil] at hmem
-    exact hall e hmem
+  | nil => exact hall e hmem
   | cons s ss ih =>
     rw [rrtStarAux_cons] at hmem
-    generalize heq : extendStar O verts edges costs radiusOf start s = t at hmem
-    obtain ⟨v', e', c'⟩ := t
-    simp only [] at hmem
-    have hall' : ∀ e₀ ∈ e', O.link e₀.1 e₀.2 = true := by
-      intro e₀ he₀
-      have hmem0 : e₀ ∈ (extendStar O verts edges costs radiusOf start s).2.1 := by
-        rw [heq]
-        exact he₀
-      exact extendStar_link_mem O verts edges costs radiusOf start s hall e₀ hmem0
-    exact ih v' e' c' hall' hmem
+    exact ih _ _ _ (extendStar_link_mem O verts edges costs radiusOf start s hall) hmem
 
 /-- Every RRT* edge was accepted by the local planner, when it was inserted or rewired. -/
 theorem rrtStar_edge_link {S : Type} [DecidableEq S] (O : Oracles S) (radiusOf : ℕ → ℚ)
     (start : S) (samples : List S) {u v : S}
-    (h : (u, v) ∈ (rrtStar O radiusOf start samples).2.1) : O.link u v = true := by
-  simp only [rrtStar] at h
-  have hempty : ∀ e ∈ ([] : List (S × S)), O.link e.1 e.2 = true := by
-    intro e he
-    exact absurd he List.not_mem_nil
-  exact rrtStarAux_link_mem O radiusOf start [start] [] _ samples hempty (u, v) h
+    (h : (u, v) ∈ (rrtStar O radiusOf start samples).2.1) : O.link u v = true :=
+  rrtStarAux_link_mem O radiusOf start [start] [] _ samples
+    (fun _ he => absurd he List.not_mem_nil) (u, v) h
 
 /-- With a sound local planner, every sPRM edge segment lies in `F`. -/
 theorem sprmEdges_segment_subset {E : Type} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
     {O : Oracles E} {F : Set E} (hL : O.LinkSound F) (start : E) (samples : List E) :
-    ∀ e ∈ sprmEdges O start samples, segment ℝ e.1 e.2 ⊆ F := by
-  intro e he
-  have hmem : (e.1, e.2) ∈ sprmEdges O start samples := by
-    rw [Prod.mk.eta]
-    exact he
-  obtain ⟨_, _, _, hlink, _⟩ := (sprmEdges_mem O start samples e.1 e.2 hmem).2.2
-  exact hL e.1 e.2 hlink
+    ∀ e ∈ sprmEdges O start samples, segment ℝ e.1 e.2 ⊆ F :=
+  fun e he => hL e.1 e.2 (sprmEdges_mem O start samples e.1 e.2 he).2.2.2.2.2.1
 
 /-- With a sound local planner, every PRM* edge segment lies in `F`. -/
 theorem prmStarEdges_segment_subset {E : Type} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
     {O : Oracles E} {F : Set E} (hL : O.LinkSound F) (radiusOf : ℕ → ℚ) (start : E)
     (samples : List E) :
-    ∀ e ∈ prmStarEdges O radiusOf start samples, segment ℝ e.1 e.2 ⊆ F := by
-  intro e he
-  have hmem : (e.1, e.2) ∈ prmStarEdges O radiusOf start samples := by
-    rw [Prod.mk.eta]
-    exact he
-  obtain ⟨_, _, _, hlink, _⟩ :=
-    (prmStarEdges_mem O radiusOf start samples e.1 e.2 hmem).2.2
-  exact hL e.1 e.2 hlink
+    ∀ e ∈ prmStarEdges O radiusOf start samples, segment ℝ e.1 e.2 ⊆ F :=
+  fun e he => hL e.1 e.2 (prmStarEdges_mem O radiusOf start samples e.1 e.2 he).2.2.2.2.2.1
 
 /-- With a sound local planner, every RRT edge segment lies in `F`. -/
 theorem rrt_edges_segment_subset {E : Type} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
     {O : Oracles E} {F : Set E} (hL : O.LinkSound F) (start : E) (samples : List E) :
-    ∀ e ∈ (rrt O start samples).2, segment ℝ e.1 e.2 ⊆ F := by
-  intro e he
-  have hmem : (e.1, e.2) ∈ (rrt O start samples).2 := by
-    rw [Prod.mk.eta]
-    exact he
-  have hlink := rrt_edge_link O start samples hmem
-  exact hL e.1 e.2 hlink
+    ∀ e ∈ (rrt O start samples).2, segment ℝ e.1 e.2 ⊆ F :=
+  fun e he => hL e.1 e.2 (rrt_edge_link O start samples he)
 
 /-- With a sound local planner, every RRT* edge segment lies in `F`. -/
 theorem rrtStar_edges_segment_subset {E : Type} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
     {O : Oracles E} {F : Set E} (hL : O.LinkSound F) (radiusOf : ℕ → ℚ) (start : E)
     (samples : List E) :
-    ∀ e ∈ (rrtStar O radiusOf start samples).2.1, segment ℝ e.1 e.2 ⊆ F := by
-  intro e he
-  have hmem : (e.1, e.2) ∈ (rrtStar O radiusOf start samples).2.1 := by
-    rw [Prod.mk.eta]
-    exact he
-  have hlink := rrtStar_edge_link O radiusOf start samples hmem
-  exact hL e.1 e.2 hlink
+    ∀ e ∈ (rrtStar O radiusOf start samples).2.1, segment ℝ e.1 e.2 ⊆ F :=
+  fun e he => hL e.1 e.2 (rrtStar_edge_link O radiusOf start samples he)
 
 /-! ## Graph success -/
 
@@ -902,207 +632,49 @@ theorem mem_reachableFrom_iff {C : Type} [DecidableEq C] (E : List (C × C)) (st
     v ∈ reachableFrom E start ↔ ∃ k, Nonempty (PPath E start v k) := by
   let step : List C → List C :=
     fun R => (R ++ (E.filter fun e => decide (e.1 ∈ R)).map Prod.snd).dedup
-  have hEq : reachableFrom E start = (step)^[E.length + 1] [start] := rfl
-  have hzero : (step)^[0] [start] = [start] := rfl
-  have hstep : ∀ R : List C, ∀ v : C,
-      v ∈ step R ↔ v ∈ R ∨ ∃ w, w ∈ R ∧ (w, v) ∈ E := by
-    intro R v
-    change v ∈ (R ++ (E.filter fun e => decide (e.1 ∈ R)).map Prod.snd).dedup ↔
-      v ∈ R ∨ ∃ w, w ∈ R ∧ (w, v) ∈ E
-    simp only [List.mem_dedup, List.mem_append, List.mem_map, List.mem_filter]
-    constructor
-    · rintro (h | ⟨e, ⟨hmemE, hdec⟩, heq⟩)
-      · exact Or.inl h
-      · have hw : e.1 ∈ R := of_decide_eq_true hdec
-        have he : (e.1, v) = e := by rw [← heq, Prod.mk.eta]
-        refine Or.inr ⟨e.1, hw, ?_⟩
-        rw [he]
-        exact hmemE
-    · rintro (h | ⟨w, hw, hmem⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨(w, v), ⟨hmem, decide_eq_true_eq.mpr hw⟩, rfl⟩
-  have hcomp : ∀ (u v : C) (k : ℕ) (p : PPath E u v k), v ∈ (step)^[k] [u] := by
-    intro u v k p
-    induction p with
-    | refl =>
-      have hx : (step)^[0] [u] = [u] := rfl
-      rw [hx, List.mem_singleton]
-    | step _p hmem ih =>
-      rw [Function.iterate_succ_apply', hstep]
-      exact Or.inr ⟨_, ih, hmem⟩
-  have hsound : ∀ n : ℕ, ∀ v : C, v ∈ (step)^[n] [start] →
-      ∃ k, Nonempty (PPath E start v k) := by
-    intro n
-    induction n with
+  let T : ℕ → Finset C := fun n => (step^[n] [start]).toFinset
+  have hT (n : ℕ) (v : C) : v ∈ T (n + 1) ↔ v ∈ T n ∨ ∃ w ∈ T n, (w, v) ∈ E := by
+    simp [T, Function.iterate_succ_apply', step, and_comm]
+  have hmono : Monotone T := monotone_nat_of_le_succ fun n v hv => (hT n v).mpr (Or.inl hv)
+  have hcard (n : ℕ) : (T n).card ≤ E.length + 1 := by
+    have hsub : T n ⊆ (start :: E.map Prod.snd).toFinset := by
+      induction n with
+      | zero => simp [T]
+      | succ n ih =>
+        intro v hv
+        rcases (hT n v).mp hv with h | ⟨w, -, h⟩
+        · exact ih h
+        · exact List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_map_of_mem h))
+    simpa using (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
+  -- The rounds grow strictly until they stabilize, so they are stable after `E.length + 1` rounds.
+  have hstab {n : ℕ} (hn : E.length + 1 ≤ n) : T n = T (E.length + 1) := by
+    refine (Finset.eq_of_subset_of_card_le (hmono hn) (Nat.stabilises_of_monotone
+      (fun _ _ h => Finset.card_le_card (hmono h)) hcard (fun m hm => ?_) hn).le).symm
+    have h := Finset.eq_of_subset_of_card_le (hmono m.le_succ) hm.ge
+    refine congrArg Finset.card (Finset.ext fun v => ?_)
+    rw [hT (m + 1), ← h, ← hT, h]
+  change v ∈ step^[E.length + 1] [start] ↔ _
+  rw [← List.mem_toFinset]
+  change v ∈ T (E.length + 1) ↔ _
+  constructor
+  · generalize E.length + 1 = n
+    induction n generalizing v with
     | zero =>
-      intro v h
-      rw [hzero, List.mem_singleton] at h
-      rw [h]
-      exact ⟨0, ⟨PPath.refl start⟩⟩
+      intro h
+      obtain rfl : v = start := by simpa [T] using h
+      exact ⟨0, ⟨PPath.refl v⟩⟩
     | succ n ih =>
-      intro v h
-      rw [Function.iterate_succ_apply', hstep] at h
-      obtain h | ⟨w, hw, hmem⟩ := h
+      intro h
+      rcases (hT n v).mp h with h | ⟨w, hw, h⟩
       · exact ih v h
       · obtain ⟨k, ⟨p⟩⟩ := ih w hw
-        exact ⟨k + 1, ⟨PPath.step p hmem⟩⟩
-  have hsub1 : ∀ R : List C, ∀ v : C, v ∈ R → v ∈ step R := by
-    intro R v h
-    rw [hstep]
-    exact Or.inl h
-  have hmono : ∀ i j : ℕ, i ≤ j → ∀ v : C, v ∈ (step)^[i] [start] →
-      v ∈ (step)^[j] [start] := by
-    intro i j hij
-    induction j, hij using Nat.le_induction with
-    | base =>
-      intro v h
-      exact h
-    | succ j _hij ih =>
-      intro v h
-      rw [Function.iterate_succ_apply']
-      exact hsub1 _ _ (ih v h)
-  have hcongr : ∀ R R' : List C, (∀ v : C, v ∈ R ↔ v ∈ R') → ∀ v : C,
-      v ∈ step R ↔ v ∈ step R' := by
-    intro R R' h v
-    rw [hstep, hstep]
-    constructor
-    · rintro (hx | ⟨w, hw, hmem⟩)
-      · exact Or.inl ((h v).mp hx)
-      · exact Or.inr ⟨w, (h w).mp hw, hmem⟩
-    · rintro (hx | ⟨w, hw, hmem⟩)
-      · exact Or.inl ((h v).mpr hx)
-      · exact Or.inr ⟨w, (h w).mpr hw, hmem⟩
-  have hnodstep : ∀ R : List C, (step R).Nodup := by
-    intro R
-    change ((R ++ (E.filter fun e => decide (e.1 ∈ R)).map Prod.snd).dedup).Nodup
-    exact List.nodup_dedup _
-  have hnod : ∀ n : ℕ, ((step)^[n] [start]).Nodup := by
-    intro n
-    induction n with
-    | zero =>
-      rw [hzero]
-      exact List.nodup_singleton _
-    | succ n _ih =>
-      rw [Function.iterate_succ_apply']
-      exact hnodstep _
-  have hmem : ∀ n : ℕ, ∀ v : C, v ∈ (step)^[n] [start] →
-      v ∈ start :: E.map Prod.snd := by
-    intro n
-    induction n with
-    | zero =>
-      intro v h
-      rw [hzero, List.mem_singleton] at h
-      rw [h, List.mem_cons]
-      exact Or.inl rfl
-    | succ n ih =>
-      intro v h
-      rw [Function.iterate_succ_apply', hstep] at h
-      obtain h | ⟨w, _, hmem⟩ := h
-      · exact ih v h
-      · simp only [List.mem_cons, List.mem_map]
-        exact Or.inr ⟨(w, v), hmem, rfl⟩
-  have hlen : ∀ n : ℕ, ((step)^[n] [start]).length ≤ E.length + 1 := by
-    intro n
-    have hsub : ((step)^[n] [start]).toFinset ⊆
-        (start :: E.map Prod.snd).toFinset := by
-      intro v h
-      simp only [List.mem_toFinset] at h ⊢
-      exact hmem n v h
-    have hcard := Finset.card_le_card hsub
-    rw [List.toFinset_card_of_nodup (hnod n)] at hcard
-    have hle : (start :: E.map Prod.snd).toFinset.card ≤ E.length + 1 := by
-      have h0 := List.toFinset_card_le (start :: E.map Prod.snd)
-      rw [List.length_cons, List.length_map] at h0
-      exact h0
-    exact le_trans hcard hle
-  have hfinset : ∀ s t : List C, s.Nodup → t.Nodup → (∀ v : C, v ∈ s → v ∈ t) →
-      t.length ≤ s.length → ∀ v : C, v ∈ t → v ∈ s := by
-    intro s t hs ht hsub hle v h
-    have hsub' : s.toFinset ⊆ t.toFinset := by
-      intro x hx
-      simp only [List.mem_toFinset] at hx ⊢
-      exact hsub x hx
-    have hcard : t.toFinset.card ≤ s.toFinset.card := by
-      rw [List.toFinset_card_of_nodup hs, List.toFinset_card_of_nodup ht]
-      exact hle
-    have heq : s.toFinset = t.toFinset := Finset.eq_of_subset_of_card_le hsub' hcard
-    have hmem' : v ∈ s.toFinset := by
-      rw [heq]
-      simp only [List.mem_toFinset]
-      exact h
-    simp only [List.mem_toFinset] at hmem'
-    exact hmem'
-  have hstab : ∃ i, i ≤ E.length ∧ ∀ v : C, v ∈ (step)^[i + 1] [start] →
-      v ∈ (step)^[i] [start] := by
-    by_contra hcon
-    have hcon' : ∀ i, i ≤ E.length → ∃ v : C, v ∈ (step)^[i + 1] [start] ∧
-        v ∉ (step)^[i] [start] := by
-      intro i hi
-      by_contra hc
-      push Not at hc
-      exact hcon ⟨i, hi, hc⟩
-    have hgrowth : ∀ j, j ≤ E.length + 1 → j + 1 ≤ ((step)^[j] [start]).length := by
-      intro j
-      induction j with
-      | zero =>
-        intro _
-        rw [hzero, List.length_singleton]
-      | succ j ih =>
-        intro hj
-        have hj' : j ≤ E.length + 1 := by omega
-        have hj'' : j ≤ E.length := by omega
-        have ih' := ih hj'
-        obtain ⟨v, hmem1, hnot⟩ := hcon' j hj''
-        have hlt : ((step)^[j] [start]).length <
-            ((step)^[j + 1] [start]).length := by
-          by_contra hle
-          push Not at hle
-          have hsub2 : ∀ v : C, v ∈ (step)^[j] [start] →
-              v ∈ (step)^[j + 1] [start] := by
-            intro v h
-            exact hmono j (j + 1) (Nat.le_succ j) v h
-          have hss := hfinset _ _ (hnod j) (hnod (j + 1)) hsub2 hle v hmem1
-          exact hnot hss
-        omega
-    have h1 := hgrowth (E.length + 1) le_rfl
-    have h2 := hlen (E.length + 1)
-    omega
-  rw [hEq]
-  constructor
-  · intro h
-    exact hsound (E.length + 1) v h
-  · rintro ⟨k, hp⟩
-    obtain ⟨p⟩ := hp
-    have hmemR := hcomp start v k p
-    by_cases hkle : k ≤ E.length + 1
-    · exact hmono k (E.length + 1) hkle v hmemR
-    · push Not at hkle
-      obtain ⟨i, hi, hstab'⟩ := hstab
-      have hstab_all : ∀ j, i ≤ j → ∀ v : C, v ∈ (step)^[j] [start] →
-          v ∈ (step)^[i] [start] := by
-        intro j hij
-        induction j, hij using Nat.le_induction with
-        | base =>
-          intro v h
-          exact h
-        | succ j hij ih =>
-          intro v h
-          rw [Function.iterate_succ_apply'] at h
-          have heq : ∀ w : C, w ∈ (step)^[j] [start] ↔ w ∈ (step)^[i] [start] := by
-            intro w
-            constructor
-            · intro hw
-              exact ih w hw
-            · intro hw
-              exact hmono i j hij w hw
-          have h' : v ∈ step ((step)^[i] [start]) := (hcongr _ _ heq v).mp h
-          have h'' : v ∈ (step)^[i + 1] [start] := by
-            rw [Function.iterate_succ_apply']
-            exact h'
-          exact hstab' v h''
-      have hik : i ≤ k := by omega
-      have hiE : i ≤ E.length + 1 := by omega
-      exact hmono i (E.length + 1) hiE v (hstab_all k hik v hmemR)
+        exact ⟨k + 1, ⟨PPath.step p h⟩⟩
+  · rintro ⟨k, ⟨p⟩⟩
+    have hk : v ∈ T k := by
+      induction p with
+      | refl => simp [T]
+      | step _ h ih => exact (hT _ _).mpr (Or.inr ⟨_, ih, h⟩)
+    exact (le_total k (E.length + 1)).elim (fun h => hmono h hk) fun h => hstab h ▸ hk
 
 /-- sPRM success at raw sample size `N`: graph success on the exact native output. -/
 def sprmSuccess {C : Type} [DecidableEq C] (O : Oracles C) (start : C) (goal : Set C)
@@ -1274,30 +846,14 @@ theorem ae_rawPrefix_filter_eq {C : Type} [MeasurableSpace C] (O : Oracles C)
     (hfree : Measurable O.free) (ν : Measure C) [IsProbabilityMeasure ν]
     (hν : ν {x | O.free x = true} = 1) :
     ∀ᵐ ω ∂(streamLaw ν), ∀ N, (rawPrefix N ω).filter O.free = rawPrefix N ω := by
-  have hmem : ∀ᵐ x ∂ν, O.free x = true := by
-    have hset : MeasurableSet {x | O.free x = true} :=
-      measurableSet_eq_fun hfree measurable_const
-    have h0 := (prob_compl_eq_zero_iff hset).mpr hν
-    rw [Set.compl_ofPred] at h0
-    exact ae_iff.mpr h0
-  have hcoord : ∀ i, ∀ᵐ ω ∂(streamLaw ν), O.free (ω i) = true := by
-    intro i
-    have hme : AEMeasurable (fun ω : ℕ → C => ω i) (streamLaw ν) :=
-      (measurable_pi_apply i).aemeasurable
-    have hset : MeasurableSet {x | O.free x = true} :=
-      measurableSet_eq_fun hfree measurable_const
-    have h2 : ∀ᵐ y ∂((streamLaw ν).map fun ω => ω i), O.free y = true := by
-      rw [streamLaw_map_eval]
-      exact hmem
-    exact (ae_map_iff hme hset).mp h2
-  have hall : ∀ᵐ ω ∂(streamLaw ν), ∀ i, O.free (ω i) = true := ae_all_iff.mpr hcoord
-  refine hall.mono fun ω hω N => ?_
-  rw [List.filter_eq_self]
-  intro a ha
-  simp only [rawPrefix] at ha
-  rw [List.mem_ofFn] at ha
-  obtain ⟨i, rfl⟩ := ha
-  exact hω _
+  have hmem : ∀ᵐ x ∂ν, O.free x = true :=
+    (mem_ae_iff_prob_eq_one (measurableSet_eq_fun hfree measurable_const)).mpr hν
+  have hcoord (i : ℕ) : ∀ᵐ ω ∂(streamLaw ν), O.free (ω i) = true :=
+    ae_of_ae_map (f := fun ω : ℕ → C => ω i) (measurable_pi_apply i).aemeasurable
+      (by rwa [streamLaw_map_eval ν i])
+  filter_upwards [ae_all_iff.mpr hcoord] with ω hω N
+  rw [List.filter_eq_self, rawPrefix, List.forall_mem_ofFn_iff]
+  exact fun i => hω _
 
 /-! ## Euclidean box carrier -/
 
@@ -1321,49 +877,33 @@ def euclidCarrier {d : ℕ} (B : SourceBox d) : Set (EuclideanSpace ℝ (Fin d))
 /-- The Euclidean box is the image of the box under `WithLp.toLp 2`. -/
 theorem euclidCarrier_eq_image {d : ℕ} (B : SourceBox d) :
     B.euclidCarrier = (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) '' B.carrier := by
+  rw [euclidCarrier]
   ext x
-  simp only [euclidCarrier, Set.mem_preimage, Set.mem_image]
-  constructor
-  · intro hx
-    exact ⟨WithLp.ofLp x, hx, WithLp.toLp_ofLp 2 x⟩
-  · rintro ⟨y, hy, rfl⟩
-    simpa only [WithLp.ofLp_toLp] using hy
+  exact ⟨fun hx => ⟨WithLp.ofLp x, hx, rfl⟩, fun ⟨y, hy, hx⟩ => hx ▸ hy⟩
 
 /-- The Euclidean box is measurable. -/
 theorem measurableSet_euclidCarrier {d : ℕ} (B : SourceBox d) :
-    MeasurableSet B.euclidCarrier := by
-  have hmeas : Measurable (WithLp.ofLp : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ)) :=
-    (PiLp.continuous_ofLp 2 _).measurable
-  exact hmeas B.measurableSet_carrier
+    MeasurableSet B.euclidCarrier :=
+  (PiLp.continuous_ofLp 2 _).measurable B.measurableSet_carrier
+
+/-- The Euclidean box is bounded. -/
+private theorem isBounded_euclidCarrier {d : ℕ} (B : SourceBox d) :
+    Bornology.IsBounded B.euclidCarrier :=
+  (PiLp.antilipschitzWith_ofLp 2 _).isBounded_preimage
+    (Bornology.IsBounded.pi fun _ => Metric.isBounded_Ioo _ _)
 
 /-- The Euclidean box law is Lebesgue measure restricted to the Euclidean box and
 normalized. -/
 theorem euclidLaw_eq_cond {d : ℕ} (B : SourceBox d) :
     B.euclidLaw = ProbabilityTheory.cond volume B.euclidCarrier := by
-  have hmeas : Measurable (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) :=
-    (PiLp.continuous_toLp 2 _).measurable
-  have hpre : (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) ⁻¹' B.euclidCarrier =
-      B.carrier := by
-    ext x
-    simp only [Set.mem_preimage, euclidCarrier]
-  have hden : volume B.carrier = volume B.euclidCarrier :=
-    ((PiLp.volume_preserving_ofLp (Fin d)).measure_preimage
-      B.measurableSet_carrier.nullMeasurableSet).symm
-  apply MeasureTheory.Measure.ext
-  intro s hs
-  have hnum : volume (B.carrier ∩ (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) ⁻¹' s) =
-      volume (B.euclidCarrier ∩ s) := by
-    have h : (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) ⁻¹' (B.euclidCarrier ∩ s) =
-        B.carrier ∩ (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) ⁻¹' s := by
-      rw [Set.preimage_inter, hpre]
-    have hmp := (PiLp.volume_preserving_toLp (Fin d)).measure_preimage
-      ((measurableSet_euclidCarrier B).inter hs).nullMeasurableSet
-    rw [h] at hmp
-    exact hmp
-  simp only [euclidLaw, law]
-  rw [MeasureTheory.Measure.map_apply hmeas hs,
-    ProbabilityTheory.cond_apply B.measurableSet_carrier _ _,
-    ProbabilityTheory.cond_apply (measurableSet_euclidCarrier B) _ s, hnum, hden]
+  have hmp := PiLp.volume_preserving_toLp (Fin d)
+  have hB := measurableSet_euclidCarrier B
+  ext s hs
+  rw [euclidLaw, law, Measure.map_apply hmp.measurable hs,
+    ProbabilityTheory.cond_apply B.measurableSet_carrier, ProbabilityTheory.cond_apply hB,
+    ← hmp.measure_preimage hB.nullMeasurableSet,
+    ← hmp.measure_preimage (hB.inter hs).nullMeasurableSet]
+  rfl
 
 /-- The Euclidean box law is supported on the Euclidean box. -/
 theorem euclidLaw_compl_euclidCarrier {d : ℕ} (B : SourceBox d) :
@@ -1395,52 +935,18 @@ structure IsKFProblem {d : ℕ} (B : SourceBox d) (P : RegionProblem (EuclideanS
 private theorem volume_free_pos {d : ℕ} (B : SourceBox d)
     {P : RegionProblem (EuclideanSpace ℝ (Fin d))} (hP : B.IsKFProblem P) :
     0 < volume P.free := by
-  obtain ⟨U, hUopen, _, hfree⟩ := hP.exists_isOpen
-  have hUmem : P.init ∈ closure U := by
-    rw [← hfree]
-    exact P.init_mem
-  have hne : U.Nonempty := by
-    refine Set.nonempty_iff_ne_empty.mpr ?_
-    rintro rfl
-    rw [closure_empty] at hUmem
-    exact Set.notMem_empty _ hUmem
-  have hsub : U ⊆ P.free := by
-    rw [hfree]
-    exact subset_closure
-  exact lt_of_lt_of_le (hUopen.measure_pos volume hne) (measure_mono hsub)
+  obtain ⟨U, hU, _, hfree⟩ := hP.exists_isOpen
+  rw [hfree]
+  exact (hU.measure_pos volume (closure_nonempty_iff.mp ⟨P.init, hfree ▸ P.init_mem⟩)).trans_le
+    (measure_mono subset_closure)
 
 /-- The free set of a source problem has finite volume. -/
 private theorem volume_free_ne_top {d : ℕ} (B : SourceBox d)
     {P : RegionProblem (EuclideanSpace ℝ (Fin d))} (hP : B.IsKFProblem P) :
     volume P.free ≠ ⊤ := by
   obtain ⟨U, _, hUsub, hfree⟩ := hP.exists_isOpen
-  have hKcompact : IsCompact (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i)) :=
-    isCompact_univ_pi fun i => isCompact_Icc
-  have hKclosed : IsClosed (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i)) :=
-    hKcompact.isClosed
-  have hcarrier : B.carrier ⊆ Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i) := by
-    intro x hx i _
-    exact Set.Ioo_subset_Icc_self (hx i (Set.mem_univ i))
-  have hclosed : IsClosed (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹'
-      (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i))) :=
-    hKclosed.preimage (PiLp.continuous_ofLp 2 _)
-  have hsub : closure U ⊆ @WithLp.ofLp 2 (Fin d → ℝ) ⁻¹'
-      (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i)) :=
-    closure_minimal (fun x hx => hcarrier (hUsub hx)) hclosed
-  have hmp : volume (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹'
-      (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i))) =
-      volume (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i)) :=
-    (PiLp.volume_preserving_ofLp (Fin d)).measure_preimage
-      hKclosed.measurableSet.nullMeasurableSet
-  have hfin : volume (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹'
-      (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i))) < ⊤ := by
-    rw [hmp]
-    exact hKcompact.measure_lt_top
-  have hle : volume P.free ≤ volume (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹'
-      (Set.univ.pi fun i => Set.Icc (B.lo i) (B.hi i))) := by
-    rw [hfree]
-    exact measure_mono hsub
-  exact ne_of_lt (lt_of_le_of_lt hle hfin)
+  rw [hfree]
+  exact (B.isBounded_euclidCarrier.subset hUsub).closure.measure_lt_top.ne
 
 /-- The free-set law of a source problem is a probability measure: the free set has
 positive finite volume. -/
@@ -1458,53 +964,26 @@ theorem IsKFProblem.freeLaw_goal_pos {d : ℕ} {B : SourceBox d}
     (h : P.RobustlyFeasible) : 0 < P.freeLaw P.goal := by
   obtain ⟨U, _, _, hfree⟩ := hP.exists_isOpen
   obtain ⟨g, r, hr, hball⟩ := h.exists_ball_subset_goal hP.goalRelOpen
-  have hfree_meas : MeasurableSet P.free := by
-    rw [hfree]
-    exact isClosed_closure.measurableSet
-  have hgoal : 0 < volume P.goal :=
-    lt_of_lt_of_le (Metric.measure_ball_pos volume g hr) (measure_mono hball)
-  have hinter : P.free ∩ P.goal = P.goal :=
-    Set.inter_eq_self_of_subset_right P.goal_subset
   unfold RegionProblem.freeLaw
-  rw [ProbabilityTheory.cond_apply hfree_meas, hinter]
-  refine ENNReal.mul_pos (ENNReal.inv_ne_zero.mpr (volume_free_ne_top B hP)) ?_
-  exact ne_of_gt hgoal
+  rw [ProbabilityTheory.cond_apply (hfree ▸ isClosed_closure.measurableSet),
+    Set.inter_eq_self_of_subset_right P.goal_subset]
+  exact ENNReal.mul_pos (ENNReal.inv_ne_zero.mpr (volume_free_ne_top B hP))
+    ((Metric.measure_ball_pos volume g hr).trans_le (measure_mono hball)).ne'
 
 /-- A robustly feasible source problem has a goal of positive mass under the Euclidean box
 law, by the goal ball and the support of the law. -/
 theorem IsKFProblem.euclidLaw_goal_pos {d : ℕ} {B : SourceBox d}
     {P : RegionProblem (EuclideanSpace ℝ (Fin d))} (hP : B.IsKFProblem P)
     (h : P.RobustlyFeasible) : 0 < B.euclidLaw P.goal := by
-  obtain ⟨U, hUopen, hUsub, hfree⟩ := hP.exists_isOpen
+  obtain ⟨U, hU, hUsub, hfree⟩ := hP.exists_isOpen
   obtain ⟨g, r, hr, hball⟩ := h.exists_ball_subset_goal hP.goalRelOpen
-  have hg : g ∈ closure U := by
-    have hmem : g ∈ P.free := P.goal_subset (hball (Metric.mem_ball_self hr))
-    rw [← hfree]
-    exact hmem
-  have hne : (Metric.ball g r ∩ U).Nonempty := by
-    rw [Metric.mem_closure_iff] at hg
-    obtain ⟨y, hyU, hyd⟩ := hg r hr
-    have hyd' : dist y g < r := by
-      rw [dist_comm]
-      exact hyd
-    exact ⟨y, Metric.mem_ball.mpr hyd', hyU⟩
-  have hopen : IsOpen (Metric.ball g r ∩ U) := Metric.isOpen_ball.inter hUopen
-  have hpos : 0 < volume (Metric.ball g r ∩ U) := hopen.measure_pos volume hne
-  have hsub : Metric.ball g r ∩ U ⊆ P.goal ∩ B.euclidCarrier :=
-    Set.inter_subset_inter hball hUsub
-  have hfin : volume B.euclidCarrier ≠ ⊤ := by
-    have hmp : volume (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹' B.carrier) = volume B.carrier :=
-      (PiLp.volume_preserving_ofLp (Fin d)).measure_preimage
-        B.measurableSet_carrier.nullMeasurableSet
-    have hlt : volume (@WithLp.ofLp 2 (Fin d → ℝ) ⁻¹' B.carrier) < ⊤ := by
-      rw [hmp]
-      exact B.volume_carrier_lt_top
-    exact ne_of_lt hlt
+  have hg : g ∈ closure U := hfree ▸ P.goal_subset (hball (Metric.mem_ball_self hr))
+  have hpos := (Metric.isOpen_ball.inter hU).measure_pos volume
+    (mem_closure_iff_nhds.mp hg _ (Metric.ball_mem_nhds g hr))
   rw [euclidLaw_eq_cond, ProbabilityTheory.cond_apply (measurableSet_euclidCarrier B),
     Set.inter_comm B.euclidCarrier P.goal]
-  refine ENNReal.mul_pos (ENNReal.inv_ne_zero.mpr hfin) ?_
-  refine ne_of_gt (lt_of_lt_of_le hpos ?_)
-  exact measure_mono hsub
+  exact ENNReal.mul_pos (ENNReal.inv_ne_zero.mpr B.isBounded_euclidCarrier.measure_lt_top.ne)
+    (hpos.trans_le (measure_mono (Set.inter_subset_inter hball hUsub))).ne'
 
 end SourceBox
 
