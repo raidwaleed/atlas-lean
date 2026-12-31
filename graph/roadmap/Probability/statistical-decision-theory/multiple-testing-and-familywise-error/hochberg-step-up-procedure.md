@@ -16,10 +16,6 @@ $$
 
 for every configuration of true and false hypotheses. Every hypothesis rejected by Holm's step-down procedure at level $\alpha$ is rejected by Hochberg's procedure.
 
-## Expansion
-
-The node needs: the closure principle (closed testing controls the FWER when each intersection hypothesis is tested at level $\alpha$); Simes' test applied to each intersection hypothesis; and the combinatorial lemma that the closed testing procedure built from Simes local tests rejects at least the hypotheses rejected by Hochberg's step-up rule, so Hochberg's procedure is a shortcut (a subset) of a valid closed procedure. Domination over Holm is the observation that Holm stops at the first $k$ with $p_{(k)} > \alpha/(n-k+1)$ while Hochberg takes the last $k$ satisfying the inequality.
-
 ## Depends on
 
 - [Holm's procedure controls the FWER](../../hypothesis-testing/multiple-testing/holm-bonferroni-method/measure-holm-familywise-error-le.md)
