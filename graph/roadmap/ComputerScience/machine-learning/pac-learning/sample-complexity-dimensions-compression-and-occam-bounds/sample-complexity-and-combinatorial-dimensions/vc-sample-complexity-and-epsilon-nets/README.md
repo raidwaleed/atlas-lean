@@ -8,6 +8,7 @@
 - [Epsilon-nets via missed events](is-sample-epsilon-net-iff-missed-lt.md)
 - [VC dimension of halfspaces](vc-dimension-of-halfspaces.md)
 - [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](vapnik-chervonenkis-inequality.md)
+- [Vapnik-Chervonenkis inequality for a countable class on a measurable space](vapnik-chervonenkis-inequality-for-a-countable-class.md)
 - [Sharp agnostic sample complexity of VC classes by chaining](sharp-agnostic-vc-rate-by-chaining.md)
 - [The epsilon-net theorem](epsilon-net-theorem.md)
 - [Agnostic PAC learning of finite VC classes by ERM with explicit sample size](agnostic-erm-vc-explicit-sample-size.md)
