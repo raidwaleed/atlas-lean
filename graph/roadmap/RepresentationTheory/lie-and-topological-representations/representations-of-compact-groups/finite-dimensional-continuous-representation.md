@@ -8,19 +8,6 @@ composition, with the subspace topology.
 A continuous representation of $G$ on $V$ is a group homomorphism
 $\rho\colon G\to\mathrm{GL}(V)$ for which the map $g\mapsto\rho(g)$ is continuous.
 
-## Depends on
-
-- [Topological group](../../../Topology/topological-groups/topological-group.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Linear map](../../../Algebra/modules/linear-map.md)
-- [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-- [Multiplication-preserving maps and group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
-- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-
-## Proof depends on
-
-None.
-
 ## Related pages
 
 - [A monoid homomorphism into continuous endomorphisms](../representations-by-continuous-linear-maps/a-monoid-homomorphism-into-continuous-endomorphi.md), for continuity in the vector argument instead.
