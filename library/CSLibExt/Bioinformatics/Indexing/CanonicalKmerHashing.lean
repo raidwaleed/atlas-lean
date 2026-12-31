@@ -13,7 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Set.Card
 public import Mathlib.InformationTheory.Hamming
-import MathlibExt.NumberTheory.ModInverseSwitching
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.SplitBy
@@ -141,9 +140,8 @@ theorem ncard_canonicalCodes {k : ℕ} (hk : Odd k) :
   set P : List (Fin 4) → Prop := fun w => kmerCode (rc dnaComplement w) < kmerCode w with hP
   set M := S.filter P with hM
   have hrc : ∀ w ∈ S, rc dnaComplement w ∈ S := fun w hw => by
-    rw [hS] at hw ⊢
-    rw [length_rc, hw]
-  have hodd : ∀ w ∈ S, Odd w.length := fun w hw => by rw [(hS w).1 hw]; exact hk
+    simpa only [hS, length_rc] using hw
+  have hne (w : List (Fin 4)) (hw : w.length = k) := kmerCode_rc_ne (w := w) (hw ▸ hk)
   -- The canonical codes are the codes of the words in `M`.
   have hset : {x : ℕ | ∃ w : List (Fin 4), w.length = k ∧ canonicalCode w = x} =
       ↑(M.image kmerCode) := by
@@ -153,13 +151,10 @@ theorem ncard_canonicalCodes {k : ℕ} (hk : Odd k) :
     constructor
     · rintro ⟨w, hw, rfl⟩
       have hwS : w ∈ S := (hS w).2 hw
-      by_cases hlt : kmerCode (rc dnaComplement w) < kmerCode w
+      rcases (hne w hw).lt_or_gt with hlt | hlt
       · exact ⟨w, ⟨hwS, hlt⟩, (max_eq_left hlt.le).symm⟩
-      · have hne := kmerCode_rc_ne (hodd w hwS)
-        have hlt' : kmerCode w < kmerCode (rc dnaComplement w) := by omega
-        refine ⟨rc dnaComplement w, ⟨hrc w hwS, ?_⟩, ?_⟩
-        · rwa [rc_rc dnaComplement_involutive]
-        · exact (max_eq_right hlt'.le).symm
+      · exact ⟨_, ⟨hrc w hwS, by rwa [rc_rc dnaComplement_involutive]⟩,
+          (max_eq_right hlt.le).symm⟩
     · rintro ⟨w, ⟨hwS, hlt⟩, rfl⟩
       exact ⟨w, (hS w).1 hwS, max_eq_left hlt.le⟩
   have hinj : Set.InjOn kmerCode ↑M := by
@@ -169,23 +164,13 @@ theorem ncard_canonicalCodes {k : ℕ} (hk : Odd k) :
     exact kmerCode_inj (hu'.trans hv'.symm) h
   -- Reverse complementation exchanges `M` with the other words of length `k`.
   have hswap : (S.filter fun w => ¬ P w).card = M.card := by
-    refine Finset.card_bij' (fun w _ => rc dnaComplement w) (fun w _ => rc dnaComplement w)
-      ?_ ?_ ?_ ?_
-    · intro w hw
-      obtain ⟨hwS, hnot⟩ := Finset.mem_filter.1 hw
-      have hne := kmerCode_rc_ne (hodd w hwS)
-      refine Finset.mem_filter.2 ⟨hrc w hwS, ?_⟩
-      simp only [hP, rc_rc dnaComplement_involutive] at hnot ⊢
-      omega
-    · intro w hw
-      obtain ⟨hwS, hlt⟩ := Finset.mem_filter.1 hw
-      refine Finset.mem_filter.2 ⟨hrc w hwS, ?_⟩
-      simp only [hP, rc_rc dnaComplement_involutive] at hlt ⊢
-      omega
-    · intro w _
-      exact rc_rc dnaComplement_involutive w
-    · intro w _
-      exact rc_rc dnaComplement_involutive w
+    have hbij := Function.Involutive.bijective (rc_rc dnaComplement_involutive)
+    refine Finset.card_bijective _ hbij fun w => ?_
+    simp only [hM, Finset.mem_filter, hS, hP, length_rc, rc_rc dnaComplement_involutive,
+      and_congr_right_iff]
+    intro hw
+    have := hne w hw
+    omega
   have hsum := Finset.card_filter_add_card_filter_not (s := S) P
   rw [← hM] at hsum
   rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injOn hinj]
@@ -293,16 +278,8 @@ theorem exists_mul_modEq_one {k a : ℕ} (ha : Odd a) : ∃ a', a * a' ≡ 1 [MO
   have hcop : Nat.Coprime a (4 ^ k) := by
     rw [four_pow_eq_two_pow]
     exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 ha)
-  obtain ⟨x, y, hxy⟩ := Nat.isCoprime_iff_coprime.2 hcop
-  have hx := (MathlibExt.NumberTheory.ModInverseSwitchingWanted.bezout_coeffs_are_inverses a
-    (4 ^ k) x y hxy).1
-  refine ⟨(x % ((4 ^ k : ℕ) : ℤ)).toNat, ?_⟩
-  rw [← Int.natCast_modEq_iff]
-  push_cast
-  rw [Int.toNat_of_nonneg (Int.emod_nonneg _ (by positivity))]
-  calc (a : ℤ) * (x % 4 ^ k) ≡ a * x [ZMOD 4 ^ k] := (Int.mod_modEq x _).mul_left _
-    _ = x * a := mul_comm _ _
-    _ ≡ 1 [ZMOD 4 ^ k] := by exact_mod_cast hx
+  obtain ⟨a', -, ha'⟩ := Nat.exists_mul_mod_eq_of_coprime 1 hcop (by positivity)
+  exact ⟨a', ha'⟩
 
 theorem bijOn_affineHash {k a b : ℕ} (ha : Odd a) (hb : b < 4 ^ k) :
     Set.BijOn (affineHash k a b) (Set.Iio (4 ^ k)) (Set.Iio (4 ^ k)) := by
@@ -324,19 +301,14 @@ theorem div_lt_two_pow_ceil {k p y : ℕ} (hp : 0 < p) (hy : y < 4 ^ k) :
     push_cast
     ring
   set m := ⌈(2 * k : ℝ) - Real.logb 2 p⌉
-  have h2 : ((4 ^ k : ℕ) : ℝ) ≤ p * 2 ^ m.toNat := by
+  have h2 : ((4 ^ k : ℕ) : ℝ) ≤ 2 ^ m.toNat * p := by
     have h4 : (2 : ℝ) ^ ((2 * k : ℝ) - Real.logb 2 p) ≤ (2 : ℝ) ^ m.toNat := by
       rw [← Real.rpow_natCast, Int.ceil_toNat]
       exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
     rw [Real.rpow_sub (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hp',
       div_le_iff₀ hp'] at h4
-    rw [hpow]
-    linarith
-  have h3 : 4 ^ k ≤ p * 2 ^ m.toNat := by exact_mod_cast h2
-  rw [Nat.div_lt_iff_lt_mul hp]
-  calc y < 4 ^ k := hy
-    _ ≤ p * 2 ^ m.toNat := h3
-    _ = 2 ^ m.toNat * p := Nat.mul_comm _ _
+    rwa [hpow]
+  exact (Nat.div_lt_iff_lt_mul hp).2 (hy.trans_le (by exact_mod_cast h2))
 
 -- Each of the values `0, …, h` fits in `⌈log₂ (h + 1)⌉` bits.
 theorem lt_two_pow_ceil_logb {h c : ℕ} (hc : c ≤ h) :
@@ -518,13 +490,8 @@ theorem pairwise_key_ne {key : γ → β} {le : γ → γ → Prop} :
       rw [List.pairwise_cons] at hle ⊢
       refine ⟨?_, pairwise_key_ne G (fun g' hg' => hne g' (List.mem_cons_of_mem _ hg'))
         (fun g' hg' => hkey g' (List.mem_cons_of_mem _ hg')) hbd.tail hle.2
-        (fun x hx y hy z hz => hconv x (List.mem_flatten.2 (by
-          obtain ⟨l, hl, hxl⟩ := List.mem_flatten.1 hx
-          exact ⟨l, List.mem_cons_of_mem _ hl, hxl⟩)) y (List.mem_flatten.2 (by
-          obtain ⟨l, hl, hyl⟩ := List.mem_flatten.1 hy
-          exact ⟨l, List.mem_cons_of_mem _ hl, hyl⟩)) z (List.mem_flatten.2 (by
-          obtain ⟨l, hl, hzl⟩ := List.mem_flatten.1 hz
-          exact ⟨l, List.mem_cons_of_mem _ hl, hzl⟩)))⟩
+        (fun x hx y hy z hz => hconv x (List.mem_append_right g hx) y (List.mem_append_right g hy)
+          z (List.mem_append_right g hz))⟩
       intro h hh x hx y hy hxy
       cases G with
       | nil => simp at hh
@@ -738,11 +705,9 @@ theorem rc_mem_bothStrands {T : List (List (Fin 4) × Origin)} {f : List (Fin 4)
 theorem length_of_mem_bothStrands {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}
     (hT : ∀ e ∈ T, e.1.length = 2 * ℓ + 1) {f : List (Fin 4) × Origin}
     (hf : f ∈ bothStrands T) : f.1.length = 2 * ℓ + 1 := by
-  obtain ⟨e, he, h | h⟩ := mem_bothStrands.1 hf
-  · rw [h]
-    exact hT e he
-  · rw [h, length_rc]
-    exact hT e he
+  obtain ⟨e, he, rfl | rfl⟩ := mem_bothStrands.1 hf
+  · exact hT _ he
+  · exact (length_rc _ _).trans (hT e he)
 
 theorem swapMiddle_append {ℓ : ℕ} {p s : List (Fin 4)} {m : Fin 4} (hp : p.length = ℓ) :
     swapMiddle ℓ (p ++ m :: s) = p ++ s ++ [m] := by
@@ -874,22 +839,17 @@ theorem mem_weakEntries_iff {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}
   · rintro ⟨heT, hm⟩
     refine ⟨heT, ?_⟩
     simp only [Bool.or_eq_true, decide_eq_true_eq] at hm
+    suffices ∃ y ∈ bothStrands T, HammingOne e.1 y.1 ∧ inOther e.2 y.2 = true by
+      obtain ⟨y, hy, hxy, ho⟩ := this
+      obtain ⟨f, hfT, rfl | rfl⟩ := mem_bothStrands.1 hy
+      · exact ⟨_, hfT, ho, Or.inl hxy⟩
+      · exact ⟨f, hfT, ho, Or.inr hxy⟩
     rcases hm with hm | hm
+    · exact weakMarks_sound hT hm
     · obtain ⟨y, hy, hxy, ho⟩ := weakMarks_sound hT hm
-      obtain ⟨f, hfT, h | h⟩ := mem_bothStrands.1 hy
-      · rw [h] at hxy ho
-        exact ⟨f, hfT, ho, Or.inl hxy⟩
-      · rw [h] at hxy ho
-        exact ⟨f, hfT, ho, Or.inr hxy⟩
-    · obtain ⟨y, hy, hxy, ho⟩ := weakMarks_sound hT hm
-      have h' := hammingOne_rc dnaComplement_involutive.injective hxy
-      rw [rc_rc dnaComplement_involutive] at h'
-      obtain ⟨f, hfT, h | h⟩ := mem_bothStrands.1 hy
-      · rw [h] at h' ho
-        exact ⟨f, hfT, ho, Or.inr h'⟩
-      · rw [h, rc_rc dnaComplement_involutive] at h'
-        rw [h] at ho
-        exact ⟨f, hfT, ho, Or.inl h'⟩
+      refine ⟨_, rc_mem_bothStrands hy, ?_, ho⟩
+      simpa only [rc_rc dnaComplement_involutive] using
+        hammingOne_rc dnaComplement_involutive.injective hxy
   · rintro ⟨heT, f, hfT, ho, hh⟩
     refine ⟨heT, ?_⟩
     have he : e ∈ bothStrands T := mem_bothStrands.2 ⟨e, heT, Or.inl rfl⟩
