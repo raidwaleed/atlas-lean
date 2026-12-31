@@ -10,12 +10,15 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import MathlibExt.GroupTheory.DPiHallIntersectionKourovka18Problem31
+import Mathlib.Algebra.DirectSum.LinearMap
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.SpecificGroups.ZGroup
 import Mathlib.GroupTheory.Transfer
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Mathlib.NumberTheory.Basic
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
@@ -113,88 +116,59 @@ open Finset
 
 open Finset
 
-/-! ### traces of finite order operators -/
+/-! ### traces of finite order operators and of integral operators -/
 
-/-- The trace of an idempotent endomorphism is a natural number. -/
-private theorem trace_idem_nat {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {P : Module.End ℂ V} (hP : P * P = P) : ∃ d : ℕ, LinearMap.trace ℂ V P = d :=
-  ⟨_, (LinearMap.IsIdempotentElem.isProj_range P hP).trace⟩
-
-/-- If $A^M = 1$ and $\omega$ is a primitive $M$-th root of unity, there are natural numbers $d_j$
-with $\operatorname{tr}(A^k) = \sum_{j < M} d_j \omega^{jk}$ for every $k$. -/
-private theorem trace_pow_eq_sum {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (A : Module.End ℂ V) {M : ℕ} (hM : 0 < M) (hA : A ^ M = 1) {ω : ℂ}
+/-- Let `A` be an endomorphism of a finite-dimensional complex vector space with `A ^ M = 1`, where
+`M > 0`, and let `ω` be a primitive `M`-th root of unity. Then some integer polynomial `E` satisfies
+`tr (A ^ k) = E(ω ^ k)` for every natural number `k`. -/
+private theorem exists_polynomial_trace_pow {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] (A : Module.End ℂ V) {M : ℕ} (hM : 0 < M) (hA : A ^ M = 1) {ω : ℂ}
     (hω : IsPrimitiveRoot ω M) :
-    ∃ d : ℕ → ℕ, ∀ k : ℕ,
-      LinearMap.trace ℂ V (A ^ k) = ∑ j ∈ range M, (d j : ℂ) * ω ^ (j * k) := by
-  have hω0 : ω ≠ 0 := hω.ne_zero hM.ne'
-  have hMC : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
-  let F (j t : ℕ) : Module.End ℂ V := (ω⁻¹) ^ (j * t) • A ^ t
-  let P (j : ℕ) : Module.End ℂ V := (M : ℂ)⁻¹ • ∑ t ∈ range M, F j t
-  have hFM (j : ℕ) : F j M = F j 0 := by
-    simp only [F, hA, mul_zero, pow_zero]
-    rw [mul_comm j M, pow_mul, inv_pow, hω.pow_eq_one, inv_one, one_pow]
-  have hstep (j t : ℕ) : A * F j t = ω ^ j • F j (t + 1) := by
-    simp only [F, mul_smul_comm, smul_smul, ← pow_succ']
-    congr 1
-    rw [mul_add, pow_add, mul_one, mul_left_comm, ← mul_pow, mul_inv_cancel₀ hω0, one_pow,
-      mul_one]
-  have hAP (j : ℕ) : A * P j = ω ^ j • P j := by
-    simp only [P, mul_smul_comm, mul_sum, hstep, ← smul_sum]
-    rw [smul_comm]
-    congr 2
-    have h1 := sum_range_succ (F j) M
-    have h2 := sum_range_succ' (F j) M
-    rw [h1, hFM] at h2
-    exact (add_right_cancel h2).symm
-  have hAkP (k j : ℕ) : A ^ k * P j = ω ^ (j * k) • P j := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ', mul_assoc, ih, mul_smul_comm, hAP, smul_smul, ← pow_add, mul_add, mul_one]
-  have hsum : ∑ j ∈ range M, P j = 1 := by
-    simp only [P, ← smul_sum]
-    rw [sum_comm]
-    simp only [F, ← sum_smul]
-    rw [sum_eq_single_of_mem 0 (mem_range.mpr hM)]
-    · simp [smul_smul, inv_mul_cancel₀ hMC]
-    · intro t ht ht0
-      have hz : (∑ i ∈ range M, (ω⁻¹) ^ (i * t)) = 0 := by
-        simp only [mul_comm _ t, pow_mul]
-        have hne : (ω⁻¹) ^ t ≠ 1 := by
-          rw [inv_pow, Ne, inv_eq_one]
-          exact hω.pow_ne_one_of_pos_of_lt ht0 (mem_range.mp ht)
-        have hg := mul_neg_geom_sum ((ω⁻¹) ^ t) M
-        rw [← pow_mul (ω⁻¹) t M, mul_comm t M, pow_mul (ω⁻¹) M t, inv_pow ω M, hω.pow_eq_one,
-          inv_one, one_pow, sub_self] at hg
-        exact (mul_eq_zero.mp hg).resolve_left (sub_ne_zero.mpr hne.symm)
-      rw [hz, zero_smul]
-  have hidem (j : ℕ) : P j * P j = P j := by
-    conv_lhs => enter [1]; simp only [P]
-    rw [smul_mul_assoc, sum_mul]
-    have hc (t : ℕ) : F j t * P j = P j := by
-      simp only [F, smul_mul_assoc, hAkP, smul_smul, ← mul_pow]
-      rw [inv_mul_cancel₀ hω0, one_pow, one_smul]
-    simp only [hc, sum_const, card_range]
-    rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hMC, one_smul]
-  choose d hd using fun j => trace_idem_nat (hidem j)
-  refine ⟨d, fun k => ?_⟩
-  calc LinearMap.trace ℂ V (A ^ k) = LinearMap.trace ℂ V (A ^ k * ∑ j ∈ range M, P j) := by
-        rw [hsum, mul_one]
-    _ = ∑ j ∈ range M, (d j : ℂ) * ω ^ (j * k) := by
-        simp only [mul_sum, hAkP, map_sum, map_smul, hd, smul_eq_mul, mul_comm]
+    ∃ E : Polynomial ℤ, ∀ k : ℕ, LinearMap.trace ℂ V (A ^ k) = Polynomial.aeval (ω ^ k) E := by
+  have : NeZero M := ⟨hM.ne'⟩
+  have hs : A.IsSemisimple := Module.End.isSemisimple_of_squarefree_aeval_eq_zero
+    (Polynomial.separable_X_pow_sub_C (1 : ℂ) (Nat.cast_ne_zero.mpr hM.ne') one_ne_zero).squarefree
+    (by simp [hA])
+  have hint : DirectSum.IsInternal A.eigenspace :=
+    (DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top _).mpr
+      ⟨A.eigenspaces_iSupIndep, hs.iSup_eigenspace_eq_top⟩
+  have hj (μ : ℂ) : ∃ j, A.HasEigenvalue μ → ω ^ j = μ := by
+    by_cases h : A.HasEigenvalue μ
+    · obtain ⟨v, hv⟩ := h.exists_hasEigenvector
+      obtain ⟨j, -, hj⟩ := hω.eq_pow_of_pow_eq_one (ξ := μ) <|
+        smul_left_injective ℂ hv.2 (by simp [← hv.pow_apply, hA])
+      exact ⟨j, fun _ => hj⟩
+    · exact ⟨0, fun h' => absurd h' h⟩
+  choose j hj using hj
+  refine ⟨∑ μ ∈ A.finite_hasEigenvalue.toFinset,
+    (Module.finrank ℂ (A.eigenspace μ) : Polynomial ℤ) * Polynomial.X ^ j μ, fun k => ?_⟩
+  have hv {μ : ℂ} {v : V} (hv : v ∈ A.eigenspace μ) : (A ^ k) v = μ ^ k • v := by
+    simpa using Module.End.aeval_apply_of_mem_apply_eq_smul (p := Polynomial.X ^ k)
+      (Module.End.mem_eigenspace_iff.mp hv)
+  have hmaps (μ : ℂ) : Set.MapsTo (A ^ k) (A.eigenspace μ) (A.eigenspace μ) := fun v h => by
+    rw [SetLike.mem_coe, hv h]
+    exact Submodule.smul_mem _ _ h
+  rw [LinearMap.trace_eq_sum_trace_restrict' hint A.finite_hasEigenvalue hmaps, map_sum]
+  refine sum_congr rfl fun μ hμ => ?_
+  have hr : (A ^ k).restrict (hmaps μ) = μ ^ k • LinearMap.id :=
+    LinearMap.ext fun v => Subtype.ext (hv v.2)
+  rw [hr, map_smul, LinearMap.trace_id, smul_eq_mul, map_mul, map_natCast, map_pow,
+    Polynomial.aeval_X, mul_comm, ← pow_mul, mul_comm k, pow_mul, hj μ (by simpa using hμ)]
 
-/-- The trace of an endomorphism of finite order is an algebraic integer. -/
-private theorem isIntegral_trace_of_pow {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] (A : Module.End ℂ V) {M : ℕ} (hM : 0 < M) (hA : A ^ M = 1) :
+/-- If an endomorphism of a finite-dimensional complex vector space is integral over `ℤ`, its trace
+is an algebraic integer. -/
+private theorem isIntegral_trace {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] {A : Module.End ℂ V} (hA : IsIntegral ℤ A) :
     IsIntegral ℤ (LinearMap.trace ℂ V A) := by
-  have hω := Complex.isPrimitiveRoot_exp M hM.ne'
-  obtain ⟨d, hd⟩ := trace_pow_eq_sum A hM hA hω
-  have h := hd 1
-  rw [pow_one] at h
-  rw [h]
-  refine IsIntegral.sum _ fun j _ => (isIntegral_natCast _).mul ?_
-  exact (IsIntegral.of_pow hM (by rw [hω.pow_eq_one]; exact isIntegral_one)).pow _
+  rw [Module.End.trace_eq_sum_roots_charpoly_of_splits (IsAlgClosed.splits _)]
+  refine IsIntegral.multiset_sum fun μ hμ => ?_
+  obtain ⟨v, hv⟩ := ((Module.End.hasEigenvalue_iff_isRoot_charpoly ..).mpr
+    (Polynomial.isRoot_of_mem_roots hμ)).exists_hasEigenvector
+  obtain ⟨p, hp, hpA⟩ := hA
+  refine ⟨p, hp, smul_left_injective ℂ hv.2 ?_⟩
+  have h := Module.End.aeval_apply_of_hasEigenvector (p := p.map (algebraMap ℤ ℂ)) hv
+  rw [Polynomial.aeval_map_algebraMap, Polynomial.aeval_def, hpA, Polynomial.eval_map] at h
+  simpa using h.symm
 
 /-- Let $\iota : K \to G$ be a homomorphism of finite groups, $\eta$ a linear character of $K$ and
 $x \in G$ an element commuting with $\iota(K)$. Then $|K|^{-1} \sum_{k \in K} \eta(k) \chi(\iota(k)
@@ -205,13 +179,10 @@ private theorem isIntegral_average {G : Type*} [Group G] [Finite G] {V : Type*} 
     (hx : ∀ k, ι k * x = x * ι k) :
     IsIntegral ℤ ((Nat.card K : ℂ)⁻¹ * ∑ k : K, (η k : ℂ) * ρ.character (ι k * x)) := by
   classical
-  have hK : (Nat.card K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   let e : Module.End ℂ V := (Nat.card K : ℂ)⁻¹ • ∑ k : K, (η k : ℂ) • ρ (ι k)
-  let X : Module.End ℂ V := ρ x
-  have hcomm : Commute e X := by
+  have hcomm : Commute e (ρ x) := by
     refine Commute.smul_left (Commute.sum_left _ _ _ fun k _ => Commute.smul_left ?_ _) _
-    change ρ (ι k) * ρ x = ρ x * ρ (ι k)
-    rw [← map_mul, ← map_mul, hx k]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hx k]
   have hke (k : K) : ((η k : ℂ) • ρ (ι k)) * e = e := by
     simp only [e, mul_smul_comm, mul_sum, smul_mul_assoc, smul_smul]
     congr 1
@@ -222,40 +193,18 @@ private theorem isIntegral_average {G : Type*} [Group G] [Finite G] {V : Type*} 
     conv_lhs => enter [1]; simp only [e]
     rw [smul_mul_assoc, sum_mul]
     simp only [hke, sum_const, card_univ, ← Nat.card_eq_fintype_card]
-    rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hK, one_smul]
-  have hM : 0 < orderOf x := orderOf_pos x
-  have hXM : X ^ orderOf x = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  let B : Module.End ℂ V := e * X + (1 - e)
-  have hf : (1 - e) * (1 - e) = 1 - e := by
-    rw [mul_sub, mul_one, sub_mul, one_mul, hee, sub_self, sub_zero]
-  have hef : e * (1 - e) = 0 := by rw [mul_sub, mul_one, hee, sub_self]
-  have hfe : (1 - e) * e = 0 := by rw [sub_mul, one_mul, hee, sub_self]
-  have hB (n : ℕ) : B ^ n = e * X ^ n + (1 - e) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ, ih]
-      simp only [B, add_mul, mul_add]
-      have h1 : e * X ^ n * (e * X) = e * X ^ (n + 1) := by
-        rw [mul_assoc, ← mul_assoc (X ^ n), ← (hcomm.pow_right n).eq, mul_assoc e, ← pow_succ,
-          ← mul_assoc, hee]
-      have h2 : e * X ^ n * (1 - e) = 0 := by
-        rw [(hcomm.pow_right n).eq, mul_assoc, hef, mul_zero]
-      have h3 : (1 - e) * (e * X) = 0 := by rw [← mul_assoc, hfe, zero_mul]
-      rw [h1, h2, h3, hf, add_zero, zero_add]
-  have hBM : B ^ orderOf x = 1 := by rw [hB, hXM, mul_one, add_sub_cancel]
-  obtain ⟨d, hd⟩ := trace_idem_nat hf
-  have htr : LinearMap.trace ℂ V (e * X) = LinearMap.trace ℂ V B - d := by
-    rw [← hd, ← map_sub]
-    congr 1
-    simp [B]
-  have hval : LinearMap.trace ℂ V (e * X) =
-      (Nat.card K : ℂ)⁻¹ * ∑ k : K, (η k : ℂ) * ρ.character (ι k * x) := by
-    simp only [e, X, smul_mul_assoc, sum_mul, map_smul, map_sum, smul_eq_mul, ← map_mul,
-      Representation.character]
-  rw [← hval, htr]
-  exact (isIntegral_trace_of_pow B hM hBM).sub (isIntegral_natCast d)
+    rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+      inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne'), one_smul]
+  -- `e * ρ x` is integral, as its power with exponent `orderOf x` is the idempotent `e`
+  have hint : IsIntegral ℤ (e * ρ x) := by
+    refine IsIntegral.of_pow (orderOf_pos x) ?_
+    rw [hcomm.mul_pow, ← map_pow, pow_orderOf_eq_one, map_one, mul_one,
+      IsIdempotentElem.pow_eq (n := orderOf x) hee (orderOf_pos x).ne']
+    exact ⟨Polynomial.X * (Polynomial.X - Polynomial.C 1),
+      Polynomial.monic_X.mul (Polynomial.monic_X_sub_C 1), by simp [mul_sub, hee]⟩
+  convert isIntegral_trace hint
+  simp only [e, smul_mul_assoc, sum_mul, map_smul, map_sum, smul_eq_mul, ← map_mul,
+    Representation.character]
 
 /-! ### sums over orbits -/
 
@@ -271,25 +220,13 @@ private theorem sum_eq_sum_orbits [Fintype (MulAction.orbitRel.Quotient K X)] (F
     ∑ x, F x = ∑ q : MulAction.orbitRel.Quotient K X,
       (Nat.card (MulAction.orbit K q.out) : ℂ) * F q.out := by
   classical
-  rw [← sum_fiberwise univ (fun x : X => (Quotient.mk'' x : MulAction.orbitRel.Quotient K X))]
+  rw [Fintype.sum_equiv (MulAction.selfEquivSigmaOrbits K X) F (fun y => F y.2) fun _ => rfl,
+    Fintype.sum_sigma]
   refine sum_congr rfl fun q _ => ?_
-  have hmem (x : X) : (Quotient.mk'' x : MulAction.orbitRel.Quotient K X) = q ↔
-      x ∈ MulAction.orbit K q.out := by
-    conv_lhs => rw [← Quotient.out_eq' q]
-    rw [Quotient.eq'', MulAction.orbitRel_apply]
-  have hconst : ∀ x ∈ univ.filter
-      (fun x : X => (Quotient.mk'' x : MulAction.orbitRel.Quotient K X) = q),
-      F x = F q.out := by
-    intro x hx
-    obtain ⟨k, hk⟩ := (hmem x).mp (mem_filter.mp hx).2
-    rw [← hk]
-    exact hF k _
-  rw [sum_congr rfl hconst, sum_const, nsmul_eq_mul]
-  congr 2
-  rw [Nat.card_coe_set_eq, ← Set.ncard_coe_finset]
-  congr 1
-  ext x
-  simp [hmem]
+  rw [Fintype.sum_congr _ (fun _ => F q.out), sum_const, card_univ, nsmul_eq_mul,
+    Nat.card_eq_fintype_card]
+  rintro ⟨_, k, rfl⟩
+  exact hF k _
 
 /-- If $B$ is invariant under $K$ and $B(x) / |K_x|$ is an algebraic integer for every $x$, then
 $|K|^{-1} \sum_x B(x)$ is an algebraic integer. -/
@@ -297,22 +234,14 @@ private theorem isIntegral_sum_stabilizer (B : X → ℂ) (hB : ∀ (k : K) (x :
     (hint : ∀ x, IsIntegral ℤ ((Nat.card (MulAction.stabilizer K x) : ℂ)⁻¹ * B x)) :
     IsIntegral ℤ ((Nat.card K : ℂ)⁻¹ * ∑ x, B x) := by
   classical
-  have hK : (Nat.card K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   let _ : Fintype (MulAction.orbitRel.Quotient K X) := Fintype.ofFinite _
   rw [sum_eq_sum_orbits (K := K) B hB, mul_sum]
   refine IsIntegral.sum _ fun q _ => ?_
   have h := (MulAction.stabilizer K q.out).card_mul_index
   rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq] at h
-  have h' : (Nat.card K : ℂ) = (Nat.card (MulAction.stabilizer K q.out) : ℂ) *
-      Nat.card (MulAction.orbit K q.out) := by exact_mod_cast h.symm
-  have hO : (Nat.card (MulAction.orbit K q.out) : ℂ) ≠ 0 := by
-    intro h0
-    rw [h', h0, mul_zero] at hK
-    exact hK rfl
-  have : (Nat.card K : ℂ)⁻¹ * ((Nat.card (MulAction.orbit K q.out) : ℂ) * B q.out) =
-      (Nat.card (MulAction.stabilizer K q.out) : ℂ)⁻¹ * B q.out := by
-    rw [h', mul_inv, mul_assoc, inv_mul_cancel_left₀ hO]
-  rw [this]
+  have hO : (Nat.card (MulAction.orbit K q.out) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr fun h0 =>
+    Nat.card_pos.ne' (by rw [← h, h0, mul_zero] : Nat.card K = 0)
+  rw [← h, Nat.cast_mul, mul_inv, mul_assoc, inv_mul_cancel_left₀ hO]
   exact hint _
 
 end Orbits
@@ -332,52 +261,26 @@ private structure Residue (r : ℕ) where
 /-- For every prime $r$ there is a maximal ideal above $r$ of the ring of algebraic integers. -/
 private theorem exists_residue {r : ℕ} (hr : r.Prime) : Nonempty (Residue r) := by
   let O := integralClosure ℤ ℂ
-  have hne : Ideal.span {(r : O)} ≠ ⊤ := by
-    rw [Ne, Ideal.span_singleton_eq_top]
-    rintro ⟨u, hu⟩
-    have h1 : (r : ℂ) * ((u⁻¹ : Oˣ) : O) = 1 := by
-      have := congrArg (algebraMap O ℂ) (u.mul_inv)
-      rw [hu] at this
-      simpa using this
-    have h2 : IsIntegral ℤ ((r : ℂ)⁻¹) := by
-      rw [← eq_inv_of_mul_eq_one_right h1]
-      exact ((u⁻¹ : Oˣ) : O).2
-    have h3 : IsIntegral ℤ ((r : ℚ)⁻¹) := by
-      rw [← isIntegral_algebraMap_iff (B := ℂ)]
-      simpa using h2
-    obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp h3
-    have h4 : (z : ℚ) * r = 1 := by
-      rw [show (z : ℚ) = (r : ℚ)⁻¹ from hz]
-      exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hr.ne_zero)
-    have h5 : z * (r : ℤ) = 1 := by exact_mod_cast h4
-    have h6 : (r : ℤ) ∣ 1 := ⟨z, by rw [mul_comm]; exact h5.symm⟩
-    exact hr.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h6)
-  obtain ⟨I, hI, hle⟩ := Ideal.exists_le_maximal _ hne
-  have hrI : (r : O) ∈ I := hle (Ideal.mem_span_singleton_self _)
-  have hIp := hI.isPrime
+  have hr' : (Ideal.span {(r : ℤ)}).IsPrime :=
+    (Ideal.span_singleton_prime (by exact_mod_cast hr.ne_zero)).mpr (Nat.prime_iff_prime_int.mp hr)
+  obtain ⟨I, hI, hIr⟩ := Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain (S := O)
+    (Ideal.span {(r : ℤ)}) (by
+      rw [(RingHom.injective_iff_ker_eq_bot _).mp (FaithfulSMul.algebraMap_injective ℤ O)]
+      exact bot_le)
+  have hmem (n : ℤ) : (n : O) ∈ I ↔ (r : ℤ) ∣ n := by
+    rw [← Ideal.mem_span_singleton, ← hIr, Ideal.mem_comap, algebraMap_int_eq, eq_intCast]
   refine ⟨⟨I.toAddSubgroup.map (algebraMap O ℂ).toAddMonoidHom, ?_, ?_, ?_, ?_, ?_⟩⟩
   · rintro _ ⟨a, -, rfl⟩
     exact a.2
   · rintro a _ ha ⟨b, hb, rfl⟩
     exact ⟨⟨a, ha⟩ * b, I.mul_mem_left _ hb, rfl⟩
   · rintro a b ha hb ⟨c, hc, h⟩
-    have : c = (⟨a, ha⟩ : O) * ⟨b, hb⟩ := Subtype.ext h
-    subst this
-    rcases hIp.mem_or_mem hc with h | h
-    · exact Or.inl ⟨_, h, rfl⟩
-    · exact Or.inr ⟨_, h, rfl⟩
-  · exact ⟨(r : O), hrI, by simp⟩
+    obtain rfl : c = (⟨a, ha⟩ : O) * ⟨b, hb⟩ := Subtype.ext h
+    exact (hI.mem_or_mem hc).imp (fun h => ⟨_, h, rfl⟩) fun h => ⟨_, h, rfl⟩
+  · exact ⟨_, (hmem r).mpr dvd_rfl, by simp⟩
   · rintro n ⟨c, hc, h⟩
-    have hcn : c = (n : O) := Subtype.ext (by rw [show (c : ℂ) = n from h]; simp)
-    subst hcn
-    by_contra hdvd
-    have hcop : IsCoprime (r : ℤ) n :=
-      (Nat.prime_iff_prime_int.mp hr).coprime_iff_not_dvd.mpr hdvd
-    obtain ⟨u, v, huv⟩ := hcop
-    refine hI.ne_top ((Ideal.eq_top_iff_one I).mpr ?_)
-    have : (1 : O) = (u : O) * (r : O) + (v : O) * (n : O) := by exact_mod_cast huv.symm
-    rw [this]
-    exact I.add_mem (I.mul_mem_left _ hrI) (I.mul_mem_left _ hc)
+    obtain rfl : c = (n : O) := Subtype.ext (by rw [show (c : ℂ) = n from h]; simp)
+    exact (hmem n).mp hc
 
 /-- Let an $r$-group act on a finite set. Modulo an ideal above $r$, the sum of an invariant
 function with algebraic integer values equals its sum over the fixed points. -/
@@ -390,31 +293,19 @@ private theorem sum_sub_sum_fixed_mem {r : ℕ} [Fact r.Prime] (I : Residue r) {
   let _ : Fintype (MulAction.orbitRel.Quotient R X) := Fintype.ofFinite _
   have hfix (k : R) (x : X) : k • x ∈ MulAction.fixedPoints R X ↔
       x ∈ MulAction.fixedPoints R X := by
-    constructor
-    · intro h l
-      have h1 := h (k * l * k⁻¹)
-      rw [smul_smul, inv_mul_cancel_right, mul_smul] at h1
-      exact smul_left_cancel k h1
-    · intro h
-      rw [h k]
-      exact h
+    simp only [← MulAction.subsingleton_orbit_iff_mem_fixedPoints, MulAction.orbit_smul]
   rw [sum_filter, ← sum_sub_distrib, sum_eq_sum_orbits (K := R)
     (fun x => F x - if x ∈ MulAction.fixedPoints R X then F x else 0)
     (fun k x => by simp only [hF, hfix])]
   refine I.carrier.sum_mem fun q _ => ?_
   split_ifs with h
   · simp
-  · rw [sub_zero]
-    obtain ⟨n, hn⟩ := hR.card_orbit (α := X) q.out
-    have hn0 : n ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at hn
-      let _ : Fintype (MulAction.orbit R q.out) := Fintype.ofFinite _
+  · obtain ⟨_ | m, hn⟩ := hR.card_orbit (α := X) q.out
+    · let _ : Fintype (MulAction.orbit R q.out) := Fintype.ofFinite _
       rw [Nat.card_eq_fintype_card] at hn
-      exact h (MulAction.mem_fixedPoints_iff_card_orbit_eq_one.mpr hn)
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn0
-    rw [hn, Nat.cast_pow, pow_succ, mul_right_comm]
-    exact I.mul_mem _ _ (((isIntegral_natCast r).pow _).mul (hint _)) I.self_mem
+      exact absurd (MulAction.mem_fixedPoints_iff_card_orbit_eq_one.mpr hn) h
+    · rw [sub_zero, hn, Nat.cast_pow, pow_succ, mul_right_comm]
+      exact I.mul_mem _ _ (((isIntegral_natCast r).pow _).mul (hint _)) I.self_mem
 
 /-- For primes $p \ne r$, two $p$-th roots of unity congruent modulo an ideal above $r$ are equal.
 -/
@@ -422,36 +313,27 @@ private theorem rootsOfUnity_eq_of_sub_mem {p r : ℕ} (hp : p.Prime) (hr : r.Pr
     (I : Residue r) {a b : ℂ} (ha : a ^ p = 1) (hb : b ^ p = 1) (h : a - b ∈ I.carrier) :
     a = b := by
   by_contra hne
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hp.ne_zero] at hb
-    exact zero_ne_one hb
-  have hai : IsIntegral ℤ a := IsIntegral.of_pow hp.pos (ha ▸ isIntegral_one)
-  have hbi : IsIntegral ℤ b := IsIntegral.of_pow hp.pos (hb ▸ isIntegral_one)
-  -- `∑ a^i b^(p-1-i) = 0`, and modulo the ideal it is `p b^(p-1)`
-  have h0 : ∑ i ∈ range p, a ^ i * b ^ (p - 1 - i) = 0 := by
-    have hg := Commute.geom_sum₂_mul (Commute.all a b) p
-    rw [ha, hb, sub_self] at hg
-    exact (mul_eq_zero.mp hg).resolve_right (sub_ne_zero.mpr hne)
-  have hpow (i : ℕ) : a ^ i - b ^ i ∈ I.carrier := by
-    have hg := Commute.geom_sum₂_mul (Commute.all a b) i
-    rw [← hg]
-    exact I.mul_mem _ _ (IsIntegral.sum _ fun j _ => (hai.pow _).mul (hbi.pow _)) h
-  have h1 : ∑ i ∈ range p, a ^ i * b ^ (p - 1 - i) - (p : ℂ) * b ^ (p - 1) ∈ I.carrier := by
-    have : (p : ℂ) * b ^ (p - 1) = ∑ i ∈ range p, b ^ i * b ^ (p - 1 - i) := by
-      rw [← nsmul_eq_mul, ← card_range p, ← sum_const, card_range]
-      refine sum_congr rfl fun i hi => ?_
-      rw [← pow_add, Nat.add_sub_cancel' (Nat.le_sub_one_of_lt (mem_range.mp hi))]
-    rw [this, ← sum_sub_distrib]
+  -- `c = a / b` is a `p`-th root of unity other than `1`, so `∑ i < p, c ^ i = 0`
+  let c := b ^ (p - 1) * a
+  have hcb : c * b = a := by
+    rw [mul_right_comm, ← pow_succ, Nat.sub_add_cancel hp.one_le, hb, one_mul]
+  have hc1 : c - 1 ≠ 0 := fun h => hne (by rw [← hcb, sub_eq_zero.mp h, one_mul])
+  have hbi : IsIntegral ℤ (b ^ (p - 1)) := (IsIntegral.of_pow hp.pos (hb ▸ isIntegral_one)).pow _
+  have hci : IsIntegral ℤ c := hbi.mul (IsIntegral.of_pow hp.pos (ha ▸ isIntegral_one))
+  have hc : c - 1 ∈ I.carrier := by
+    have := I.mul_mem _ _ hbi h
+    rwa [mul_sub, ← pow_succ, Nat.sub_add_cancel hp.one_le, hb] at this
+  have h0 : ∑ i ∈ range p, c ^ i = 0 := by
+    refine (mul_eq_zero.mp ((geom_sum_mul c p).trans ?_)).resolve_right hc1
+    rw [mul_pow, ← pow_mul, mul_comm (p - 1), pow_mul, hb, one_pow, ha, one_mul, sub_self]
+  have h1 : (p : ℂ) ∈ I.carrier := by
+    have : -(p : ℂ) = ∑ i ∈ range p, (c ^ i - 1) := by simp [h0]
+    rw [← neg_mem_iff, this]
     refine I.carrier.sum_mem fun i _ => ?_
-    rw [← sub_mul, mul_comm]
-    exact I.mul_mem _ _ (hbi.pow _) (hpow i)
-  rw [h0, zero_sub, neg_mem_iff] at h1
-  have h2 : (p : ℂ) ∈ I.carrier := by
-    have h3 := I.mul_mem b _ hbi h1
-    rwa [mul_left_comm, ← pow_succ', Nat.sub_add_cancel hp.one_le, hb, mul_one] at h3
-  have h4 := I.dvd_of_mem p (by exact_mod_cast h2)
-  exact hpr ((Nat.prime_dvd_prime_iff_eq hr hp).mp (by exact_mod_cast h4)).symm
+    rw [← geom_sum_mul]
+    exact I.mul_mem _ _ (IsIntegral.sum _ fun j _ => hci.pow _) hc
+  exact hpr ((Nat.prime_dvd_prime_iff_eq hr hp).mp
+    (Int.natCast_dvd_natCast.mp (I.dvd_of_mem p (by exact_mod_cast h1)))).symm
 
 /-! ### rationality from all conjugates being equal -/
 
@@ -542,6 +424,30 @@ private theorem isIntegral_linear {G : Type*} [Group G] [Finite G] (Λ : G →* 
   rw [← Units.val_pow_eq_pow_val, ← map_pow, pow_orderOf_eq_one, map_one, Units.val_one]
   exact isIntegral_one
 
+/-- If conjugation by every element of a subgroup `R` maps a set `X` of group elements into itself,
+then `R` acts on `X` by conjugation. -/
+private abbrev conjAction {G : Type*} [Group G] (R : Subgroup G) (X : Set G)
+    (h : ∀ t ∈ R, ∀ x ∈ X, t * x * t⁻¹ ∈ X) : MulAction R X where
+  smul t x := ⟨t * x * (t : G)⁻¹, h t t.2 x x.2⟩
+  one_smul x := Subtype.ext (show (1 : G) * x * (1 : G)⁻¹ = x by simp)
+  mul_smul t t' x := Subtype.ext (show (t * t' : G) * x * (t * t' : G)⁻¹ =
+    t * (t' * x * (t' : G)⁻¹) * (t : G)⁻¹ by group)
+
+/-- If conjugation by every element of a subgroup `R` maps a set `X` into itself, the fixed points
+of `R` acting on `X` by conjugation are the elements of `X` that commute with every element of `R`.
+-/
+private theorem mem_fixedPoints_conjAction {G : Type*} [Group G] {R : Subgroup G} {X : Set G}
+    (h : ∀ t ∈ R, ∀ x ∈ X, t * x * t⁻¹ ∈ X) (x : X) :
+    x ∈ @MulAction.fixedPoints R X _ (conjAction R X h) ↔ ∀ t ∈ R, t * x = x * t :=
+  ⟨fun H t ht => mul_inv_eq_iff_eq_mul.mp (congrArg Subtype.val (H ⟨t, ht⟩)),
+    fun H t => Subtype.ext (mul_inv_eq_iff_eq_mul.mpr (H t t.2))⟩
+
+/-- The values of a nontrivial linear character of a finite group add up to `0`. -/
+private theorem sum_linear {K : Type*} [Group K] [Fintype K] (η : K →* ℂˣ) (h : η ≠ 1) :
+    ∑ s : K, (η s : ℂ) = 0 :=
+  sum_hom_units_eq_zero ((Units.coeHom ℂ).comp η) fun hf =>
+    h (MonoidHom.ext fun x => Units.ext (DFunLike.congr_fun hf x))
+
 /-- The average of $f$ over the coset $yO$. -/
 private noncomputable def cosetAvg {G : Type} [Group G] (O : Subgroup G) [Fintype O] (y : G)
     (f : G → ℂ) : ℂ :=
@@ -596,58 +502,28 @@ private theorem twist_congr {G : Type} [Group G] [Fintype G] {r : ℕ} [Fact r.P
     rw [← hc]
     simp only [map_mul, map_inv, mul_inv_cancel_comm]
   have hK (z : G) : ∑ k ∈ conjClass s, f (z * k) = (Λ s : ℂ) * ω * f z := by
-    calc ∑ k ∈ conjClass s, f (z * k)
-        = ∑ k ∈ conjClass s, (Λ s : ℂ) * (Λ z : ℂ) * Irr.charFun G χ (z * k) := by
+    calc _ = ∑ k ∈ conjClass s, (Λ s : ℂ) * (Λ z : ℂ) * Irr.charFun G χ (z * k) := by
           refine sum_congr rfl fun k hk => ?_
           simp only [f, map_mul, Units.val_mul, hΛs hk]
           ring
-      _ = (Λ s : ℂ) * ω * f z := by
-          rw [← mul_sum, hω]
-          simp only [f]
-          ring
+      _ = _ := by rw [← mul_sum, hω, mul_mul_mul_comm, mul_comm (Λ z : ℂ)]
   -- the action of `R` on `O × class`
-  have hcl (t : R) {k : G} (hk : k ∈ conjClass s) : (t : G) * k * (t : G)⁻¹ ∈ conjClass s := by
-    rw [mem_conjClass_iff] at hk ⊢
-    exact IsConj.trans (isConj_iff.mpr ⟨(t : G)⁻¹, by group⟩) hk
-  let _ : MulAction R O :=
-    { smul := fun t u => ⟨t * u * (t : G)⁻¹, hRO t t.2 u u.2⟩
-      one_smul := fun u => Subtype.ext (by
-        change ((1 : R) : G) * u * ((1 : R) : G)⁻¹ = u
-        simp)
-      mul_smul := fun t t' u => Subtype.ext (by
-        change ((t * t' : R) : G) * u * ((t * t' : R) : G)⁻¹ = t * (t' * u * (t' : G)⁻¹) * (t : G)⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
-  let _ : MulAction R (conjClass s) :=
-    { smul := fun t u => ⟨t * u * (t : G)⁻¹, hcl t u.2⟩
-      one_smul := fun u => Subtype.ext (by
-        change ((1 : R) : G) * u * ((1 : R) : G)⁻¹ = u
-        simp)
-      mul_smul := fun t t' u => Subtype.ext (by
-        change ((t * t' : R) : G) * u * ((t * t' : R) : G)⁻¹ = t * (t' * u * (t' : G)⁻¹) * (t : G)⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
+  have hcl : ∀ t ∈ R, ∀ k ∈ (conjClass s : Set G), t * k * t⁻¹ ∈ (conjClass s : Set G) :=
+    fun t _ k hk => by
+      rw [mem_coe, mem_conjClass_iff] at hk ⊢
+      exact (isConj_iff.mpr ⟨t⁻¹, by group⟩).trans hk
+  let _ : MulAction R O := conjAction R (O : Set G) hRO
+  let _ : MulAction R (conjClass s) := conjAction R (conjClass s : Set G) hcl
   have hsO (t : R) (u : O) : ((t • u : O) : G) = t * u * (t : G)⁻¹ := rfl
   have hsC (t : R) (k : conjClass s) : ((t • k : conjClass s) : G) = t * k * (t : G)⁻¹ := rfl
   have hyt (t : R) (z : G) : y * (t * z * (t : G)⁻¹) = t * (y * z) * (t : G)⁻¹ := by
     have := hRy t t.2
     simp only [← mul_assoc]
     rw [← this]
-  have hfixO (u : O) : u ∈ MulAction.fixedPoints R O ↔ ∀ t ∈ R, t * u = u * t := by
-    constructor
-    · intro h t ht
-      have := congrArg Subtype.val (h ⟨t, ht⟩)
-      exact mul_inv_eq_iff_eq_mul.mp this
-    · intro h t
-      exact Subtype.ext (mul_inv_eq_iff_eq_mul.mpr (h t t.2))
+  have hfixO (u : O) : u ∈ MulAction.fixedPoints R O ↔ ∀ t ∈ R, t * u = u * t :=
+    mem_fixedPoints_conjAction hRO u
   have hfixC (u : conjClass s) : u ∈ MulAction.fixedPoints R (conjClass s) ↔
-      ∀ t ∈ R, t * u = u * t := by
-    constructor
-    · intro h t ht
-      have := congrArg Subtype.val (h ⟨t, ht⟩)
-      exact mul_inv_eq_iff_eq_mul.mp this
-    · intro h t
-      exact Subtype.ext (mul_inv_eq_iff_eq_mul.mpr (h t t.2))
+      ∀ t ∈ R, t * u = u * t := mem_fixedPoints_conjAction hcl u
   -- three congruences
   have h1 := sum_sub_sum_fixed_mem I hR (fun u : O => f (y * u))
     (fun t u => by rw [hsO, hyt, hfcl]) (fun u => hfi _)
@@ -678,13 +554,8 @@ private theorem twist_congr {G : Type} [Group G] [Fintype G] {r : ℕ} [Fact r.P
     have hkO : (k : G) ∈ O := hs k (mem_conjClass_iff.mp k.2) hkf
     refine sum_equiv (Equiv.mulRight (⟨k, hkO⟩ : O)) (fun u => ?_) (fun u _ => ?_)
     · simp only [mem_filter, mem_univ, true_and, hfixO, Equiv.coe_mulRight, Subgroup.coe_mul]
-      constructor
-      · intro h t ht
-        rw [← mul_assoc, h t ht, mul_assoc, hkf t ht, mul_assoc]
-      · intro h t ht
-        have h5 := h t ht
-        rw [mul_assoc (u : G), ← hkf t ht, ← mul_assoc, ← mul_assoc] at h5
-        exact mul_right_cancel h5
+      refine forall₂_congr fun t ht => ?_
+      rw [mul_assoc (u : G), ← hkf t ht, ← mul_assoc, ← mul_assoc, mul_left_inj]
     · simp [mul_assoc]
   have h5 : ∑ x : O × conjClass s, f (y * x.1 * x.2) =
       (Λ s : ℂ) * ω * ((Nat.card O : ℂ) * T) := by
@@ -729,14 +600,8 @@ private theorem cosetAvg_linear {G : Type} [Group G] (O : Subgroup G) [Fintype O
     exact inv_mul_cancel₀ hO
   · push Not at h
     obtain ⟨u, hu, hne⟩ := h
-    let f : O →* ℂ := (Units.coeHom ℂ).comp (Λ.comp O.subtype)
-    have hf : f ≠ 1 := by
-      intro hf
-      apply hne
-      have := DFunLike.congr_fun hf ⟨u, hu⟩
-      exact Units.ext (by simpa [f] using this)
-    have := sum_hom_units_eq_zero f hf
-    rw [show ∑ u : O, ((Λ (u : G) : ℂˣ) : ℂ) = ∑ u : O, f u from rfl, this, mul_zero]
+    rw [show ∑ u : O, ((Λ (u : G) : ℂˣ) : ℂ) = 0 from
+      sum_linear (Λ.comp O.subtype) fun h => hne (DFunLike.congr_fun h ⟨u, hu⟩), mul_zero]
 
 /-- **Pigeonhole for twists.** There is no class function $\alpha = \sum_\chi c_\chi \chi$ with
 integers $c_\chi$, $\sum_\chi c_\chi^2 = |E| + 1$ and $c_1 = -1$ that equals $\sum_{w \in E}
@@ -772,7 +637,6 @@ private theorem character_contradiction {G : Type} [Group G] [Fintype G] {p r : 
     · rfl
     · simp [L, hΛy]
   let T : Irr G → Option E → ℂ := fun χ j => cosetAvg O y (fun x => Irr.charFun G χ x * (L j x : ℂ))
-  have hTi (χ : Irr G) (j : Option E) : IsIntegral ℤ (T χ j) := isIntegral_cosetAvg O y hOy χ (L j)
   -- the averages of `α` against the twists
   have hexp (j : Option E) :
       cosetAvg O y (fun x => α x * (L j x : ℂ)) = ∑ χ, (c χ : ℂ) * T χ j := by
@@ -909,21 +773,12 @@ private theorem PolyPow.mul {G : Type} [Group G] {ω : ℂ} {f₁ f₂ : G → �
 private theorem polyPow_charFun_inv {G : Type} [Group G] [Finite G] {ω : ℂ}
     (hω : IsPrimitiveRoot ω (Nat.card G)) (χ : Irr G) :
     PolyPow ω fun g => Irr.charFun G χ g⁻¹ := by
-  have h (g : G) : ∃ E : Polynomial ℤ, ∀ k : ℕ,
-      Irr.charFun G χ (g ^ k)⁻¹ = Polynomial.aeval (ω ^ k) E := by
-    let ρ : Representation ℂ G _ := (Irr.repBundle G χ).1.ρ
-    obtain ⟨d, hd⟩ := trace_pow_eq_sum (ρ g⁻¹) (M := Nat.card G) Nat.card_pos
-      (by rw [← map_pow, pow_card_eq_one', map_one]) hω
-    refine ⟨∑ j ∈ range (Nat.card G), (d j : Polynomial ℤ) * Polynomial.X ^ j, fun k => ?_⟩
-    rw [Irr.charFun_eq_repBundle_char, ← inv_pow]
-    simp only [map_sum, map_mul, map_natCast, map_pow, Polynomial.aeval_X]
-    have := hd k
-    rw [← map_pow] at this
-    rw [Representation.character]
-    refine this.trans (sum_congr rfl fun j _ => ?_)
-    rw [← pow_mul, mul_comm k j]
-  choose E hE using h
-  exact ⟨E, hE⟩
+  refine Classical.axiomOfChoice (r := fun g (E : Polynomial ℤ) =>
+    ∀ k, Irr.charFun G χ (g ^ k)⁻¹ = Polynomial.aeval (ω ^ k) E) fun g => ?_
+  obtain ⟨E, hE⟩ := exists_polynomial_trace_pow ((Irr.repBundle G χ).1.ρ g⁻¹) Nat.card_pos
+    (by rw [← map_pow, pow_card_eq_one', map_one]) hω
+  refine ⟨E, fun k => ?_⟩
+  rw [← hE k, ← map_pow, inv_pow, Irr.charFun_eq_repBundle_char, Representation.character]
 
 /-- If `ω` is a primitive `|G|`-th root of unity, the sum over `G` of a function satisfying
 `PolyPow ω` is an integer. -/
@@ -1103,14 +958,7 @@ private theorem comm_conj_iff (m : ℕ) (h z u : G) :
     ((z * u * z⁻¹) ^ m = 1 ∧ z * h * z⁻¹ * (z * u * z⁻¹) = z * u * z⁻¹ * (z * h * z⁻¹)) ↔
       (u ^ m = 1 ∧ h * u = u * h) := by
   rw [conj_pow, conj_eq_one_iff]
-  refine and_congr_right fun _ => ?_
-  constructor
-  · intro H
-    have := congrArg (fun x => z⁻¹ * x * z) H
-    simpa [mul_assoc] using this
-  · intro H
-    have := congrArg (fun x => z * x * z⁻¹) H
-    simpa [mul_assoc] using this
+  exact and_congr_right fun _ => Commute.conj_iff z
 
 /-- `commSum` is a class function. -/
 private theorem commSum_conj (m : ℕ) (χ : Irr G) (h z : G) :
@@ -1146,15 +994,9 @@ private theorem isIntegral_sum_commSum (m : ℕ) (χ : Irr G) (S : Subgroup G) [
       ∑ s : S, (lam s : ℂ) * commSum m χ (s : G) * (cosetFix S (s : G) : ℂ) ^ k) := by
   classical
   let U := {u : G // u ^ m = 1}
-  let _ : MulAction S U :=
-    { smul := fun t u => ⟨t * u * (t : G)⁻¹, by rw [conj_pow, u.2]; simp⟩
-      one_smul := fun u => Subtype.ext (by
-        change ((1 : S) : G) * u * ((1 : S) : G)⁻¹ = u
-        simp)
-      mul_smul := fun t t' u => Subtype.ext (by
-        change ((t * t' : S) : G) * u * ((t * t' : S) : G)⁻¹ = t * (t' * u * (t' : G)⁻¹) * (t : G)⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
+  let _ : MulAction S U := conjAction S {u : G | u ^ m = 1} fun t _ u hu => by
+    rw [Set.mem_ofPred_eq] at hu ⊢
+    rw [conj_pow, hu, mul_one, mul_inv_cancel]
   have hsU (t : S) (u : U) : ((t • u : U) : G) = t * u * (t : G)⁻¹ := rfl
   let _ : Fintype (G ⧸ S) := Fintype.ofFinite _
   let X := (Fin k → G ⧸ S) × U
@@ -1296,17 +1138,6 @@ private theorem isIntegral_charSumExt [Finite S] (h : G) : IsIntegral ℤ (charS
   · exact isIntegral_charSum _
   · exact isIntegral_zero
 
-/-- The values of a nontrivial linear character sum to $0$. -/
-private theorem sum_linear {K : Type*} [Group K] [Fintype K] (η : K →* ℂˣ) (h : η ≠ 1) :
-    ∑ s : K, (η s : ℂ) = 0 := by
-  let f : K →* ℂ := (Units.coeHom ℂ).comp η
-  have hf : f ≠ 1 := by
-    intro hf
-    apply h
-    ext x
-    exact DFunLike.congr_fun hf x
-  exact sum_hom_units_eq_zero f hf
-
 /-- For $e$ nontrivial linear characters, the sum of `charSum` over $S$ is $-e|S|$. -/
 private theorem sum_charSum [Fintype S] (hne : ∀ w, lam w ≠ 1) :
     ∑ s, charSum lam s = -((Fintype.card E : ℂ) * Nat.card S) := by
@@ -1437,17 +1268,10 @@ private theorem exists_classFunction {p a m : ℕ} (hp : p.Prime) (S : Subgroup 
     have h4 : Nat.card (Subgroup.centralizer {x * (s : G) * x⁻¹}) =
         Nat.card (Subgroup.centralizer {(s : G)}) := by
       refine Nat.card_congr ((MulAut.conj x⁻¹).toEquiv.subtypeEquiv fun g => ?_)
-      simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulEquiv.toEquiv_eq_coe,
-        EquivLike.coe_coe, MulAut.conj_apply, inv_inv]
-      constructor
-      · intro H
-        have := congrArg (fun y => x⁻¹ * y * x) H
-        simp only [mul_assoc, inv_mul_cancel, inv_mul_cancel_left, mul_one] at this ⊢
-        exact this
-      · intro H
-        have := congrArg (fun y => x * y * x⁻¹) H
-        simp only [mul_assoc, mul_inv_cancel, mul_inv_cancel_left, mul_one] at this ⊢
-        exact this
+      have h := Commute.conj_iff (a := g) (b := x * (s : G) * x⁻¹) x⁻¹
+      rw [show x⁻¹ * (x * (s : G) * x⁻¹) * x⁻¹⁻¹ = s by group] at h
+      simp only [Subgroup.mem_centralizer_singleton_iff]
+      exact h.symm
     rw [h0, h4, conjCount_conj, commCount_conj, h3]
     refine ⟨h1, h2, Nat.card_pos.ne', fun χ => ?_⟩
     rw [commSum_conj]
@@ -1665,6 +1489,14 @@ private theorem exists_classFunction {p a m : ℕ} (hp : p.Prime) (S : Subgroup 
     rw [h2, ← hz']
     simp
   choose c hc using hqint
+  have hdec (F ψ : G → ℂ) (hF : ∀ h u, h ^ a = 1 → u ^ m = 1 → h * u = u * h → F (h * u) = ψ h) :
+      ∑ g, F g = ∑ h with h ^ a = 1, ψ h * commCount m h := by
+    rw [sum_decomposition ham hcop]
+    refine sum_congr rfl fun h hh => ?_
+    rw [commCount, mul_comm, ← nsmul_eq_mul, ← sum_const]
+    refine sum_congr rfl fun u hu => ?_
+    simp only [mem_filter, mem_univ, true_and] at hh hu
+    exact hF h u hh hu.1 hu.2
   refine ⟨α, c, fun g => by simpa only [hc] using hq g, ?_, ?_, ?_⟩
   · -- the norm
     have h1 : (Nat.card G : ℂ)⁻¹ * ∑ g, α g * α g⁻¹ = ∑ χ, (c χ : ℂ) ^ 2 := by
@@ -1675,13 +1507,8 @@ private theorem exists_classFunction {p a m : ℕ} (hp : p.Prime) (S : Subgroup 
       rw [h2, sum_comm, mul_sum]
       refine sum_congr rfl fun χ _ => ?_
       rw [← sum_mul, ← mul_assoc, ← hc, sq]
-    have h3 : ∑ g, α g * α g⁻¹ = ∑ h with h ^ a = 1, φ h * φ h⁻¹ * commCount m h := by
-      rw [sum_decomposition ham hcop]
-      refine sum_congr rfl fun h hh => ?_
-      rw [commCount, mul_comm, ← nsmul_eq_mul, ← sum_const]
-      refine sum_congr rfl fun u hu => ?_
-      simp only [mem_filter, mem_univ, true_and] at hh hu
-      simp only [α, inv_pow, hn hh hu.1 hu.2]
+    have h3 := hdec (fun g => α g * α g⁻¹) (fun h => φ h * φ h⁻¹) fun h u hh hu hc => by
+      simp only [α, inv_pow, hn hh hu hc]
     have hinv (g h : G) : φ (h * g * h⁻¹)⁻¹ = φ g⁻¹ := by
       rw [← hφc g⁻¹ h]
       congr 1
@@ -1695,14 +1522,8 @@ private theorem exists_classFunction {p a m : ℕ} (hp : p.Prime) (S : Subgroup 
       field_simp
     exact_mod_cast h5
   · -- the trivial character
-    have h1 : ∑ g, α g * Irr.charFun G (Irr.triv G) g⁻¹ =
-        ∑ h with h ^ a = 1, φ h * 1 * commCount m h := by
-      rw [sum_decomposition ham hcop]
-      refine sum_congr rfl fun h hh => ?_
-      rw [commCount, mul_comm, ← nsmul_eq_mul, ← sum_const]
-      refine sum_congr rfl fun u hu => ?_
-      simp only [mem_filter, mem_univ, true_and] at hh hu
-      simp only [α, hn hh hu.1 hu.2, Irr.charFun_triv]
+    have h1 := hdec (fun g => α g * Irr.charFun G (Irr.triv G) g⁻¹) (fun h => φ h * 1)
+      fun h u hh hu hc => by simp only [α, hn hh hu hc, Irr.charFun_triv]
     have h2 : q (Irr.triv G) = -1 := by
       simp only [q]
       rw [h1, hAV (fun _ => 1) (fun _ _ => rfl)]
@@ -1733,12 +1554,8 @@ variable {G : Type*} [Group G]
 private def conjBy (g : G) (X : Subgroup G) : Subgroup G := MulAut.conj g • X
 
 /-- Membership in $gXg^{-1}$. -/
-private theorem mem_conjBy {g x : G} {X : Subgroup G} : x ∈ conjBy g X ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨_, h, by simp [mul_assoc]⟩
+private theorem mem_conjBy {g x : G} {X : Subgroup G} : x ∈ conjBy g X ↔ g⁻¹ * x * g ∈ X :=
+  Subgroup.mem_pointwise_smul_iff_inv_smul_mem.trans (by simp [← map_inv])
 
 /-- Conjugates of elements of $X$ lie in $gXg^{-1}$. -/
 private theorem conj_mem_conjBy {g x : G} {X : Subgroup G} (hx : x ∈ X) :
@@ -1747,12 +1564,8 @@ private theorem conj_mem_conjBy {g x : G} {X : Subgroup G} (hx : x ∈ X) :
 
 /-- $gXg^{-1} \le Y$ if and only if $gxg^{-1} \in Y$ for every $x \in X$. -/
 private theorem conjBy_le_iff {g : G} {X Y : Subgroup G} :
-    conjBy g X ≤ Y ↔ ∀ x ∈ X, g * x * g⁻¹ ∈ Y := by
-  constructor
-  · intro h x hx
-    exact h (conj_mem_conjBy hx)
-  · rintro h _ ⟨x, hx, rfl⟩
-    exact h x hx
+    conjBy g X ≤ Y ↔ ∀ x ∈ X, g * x * g⁻¹ ∈ Y :=
+  Subgroup.map_le_iff_le_comap
 
 /-- Conjugation of subgroups is monotone. -/
 private theorem conjBy_mono (g : G) {X Y : Subgroup G} (h : X ≤ Y) : conjBy g X ≤ conjBy g Y :=
@@ -1780,17 +1593,8 @@ private theorem conjBy_eq_of_le [Finite G] {g : G} {X Y : Subgroup G} (h : conjB
 
 /-- In a finite group, $g$ normalizes $X$ if and only if $gxg^{-1} \in X$ for every $x \in X$. -/
 private theorem mem_normalizer_iff_forall [Finite G] {g : G} {X : Subgroup G} :
-    g ∈ normalizer (X : Set G) ↔ ∀ x ∈ X, g * x * g⁻¹ ∈ X := by
-  constructor
-  · intro h x hx
-    exact (mem_normalizer_iff.mp h x).mp hx
-  · intro h
-    have h1 := conjBy_eq_of_le (conjBy_le_iff.mpr h) le_rfl
-    rw [mem_normalizer_iff]
-    intro x
-    refine ⟨h x, fun hx => ?_⟩
-    rw [← h1, mem_conjBy] at hx
-    simpa [mul_assoc] using hx
+    g ∈ normalizer (X : Set G) ↔ ∀ x ∈ X, g * x * g⁻¹ ∈ X :=
+  ⟨fun h x => (mem_normalizer_iff.mp h x).mp, fun h => mem_normalizer_fintype h⟩
 
 /-- A conjugate of a $p$-subgroup is a $p$-subgroup. -/
 private theorem isPGroup_conjBy {p : ℕ} (g : G) {X : Subgroup G} (h : IsPGroup p X) : IsPGroup p
@@ -1814,6 +1618,49 @@ private theorem isPGroup_zpowers_iff {p : ℕ} {x : G} :
     refine ⟨k, Subtype.ext ?_⟩
     change (x ^ j) ^ p ^ k = 1
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
+
+/-- For a prime `p`, the order of a nontrivial element of a `p`-subgroup is divisible by `p`. -/
+private theorem dvd_orderOf_of_mem {p : ℕ} (hp : p.Prime) {X : Subgroup G} (hX : IsPGroup p X)
+    {x : G} (hx : x ∈ X) (hx1 : x ≠ 1) : p ∣ orderOf x := by
+  have : Fact p.Prime := ⟨hp⟩
+  simpa using hX.dvd_orderOf (g := ⟨x, hx⟩) (by simpa [Subtype.ext_iff] using hx1)
+
+/-- For a prime `p`, an element `x` of a `p`-subgroup with `x ^ m = 1`, where `p` does not divide
+`m`, is trivial. -/
+private theorem eq_one_of_pow_eq_one {p : ℕ} (hp : p.Prime) {X : Subgroup G} (hX : IsPGroup p X)
+    {x : G} (hx : x ∈ X) {m : ℕ} (hm : ¬ p ∣ m) (h : x ^ m = 1) : x = 1 := by
+  by_contra hx1
+  exact hm ((dvd_orderOf_of_mem hp hX hx hx1).trans (orderOf_dvd_of_pow_eq_one h))
+
+/-- An element `x` of a subgroup `X` satisfies `x ^ Nat.card X = 1`. -/
+private theorem pow_card_of_mem {X : Subgroup G} {x : G} (hx : x ∈ X) : x ^ Nat.card X = 1 :=
+  orderOf_dvd_iff_pow_eq_one.mp (X.orderOf_dvd_natCard hx)
+
+/-- An element commuting with `z` normalizes the subgroup generated by `z`. -/
+private theorem mem_normalizer_zpowers {x z : G} (h : x * z = z * x) :
+    x ∈ normalizer (zpowers z : Set G) := by
+  refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr ?_)
+  rintro _ ⟨i, rfl⟩
+  exact ((show Commute x z from h).zpow_right i).eq.symm
+
+/-- If `Q ≤ H`, then `Q.relIndex H * Nat.card Q = Nat.card H`. -/
+private theorem relIndex_mul_card_of_le {Q H : Subgroup G} (h : Q ≤ H) :
+    Q.relIndex H * Nat.card Q = Nat.card H := by
+  rw [← relIndex_mul_card Q H, inf_eq_left.mpr h]
+
+/-- If conjugation by an element `g` of a finite group maps the subgroup `H` into itself, then the
+conjugate of a subgroup `Q` by `g` has the same relative index in `H` as `Q`. -/
+private theorem relIndex_conjBy [Finite G] {g : G} {H : Subgroup G} (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
+    (Q : Subgroup G) : (conjBy g Q).relIndex H = Q.relIndex H := by
+  conv_lhs => rw [← conjBy_eq_of_le (conjBy_le_iff.mpr hg) le_rfl]
+  exact relIndex_pointwise_smul (MulAut.conj g) Q H
+
+/-- If `N` is a normal subgroup of prime index `p` and the subgroup `U` contains an element outside
+`N`, then `N` has relative index `p` in `U`. -/
+private theorem relIndex_eq_of_not_mem {p : ℕ} (hp : p.Prime) {N U : Subgroup G} [N.Normal]
+    (hN : N.index = p) {s : G} (hs : s ∈ U) (hsN : s ∉ N) : N.relIndex U = p :=
+  ((Nat.dvd_prime hp).mp (hN ▸ relIndex_dvd_index_of_normal N U)).resolve_left fun h =>
+    hsN (relIndex_eq_one.mp h hs)
 
 /-- `Q ≤ H` is a `p`-subgroup whose relative index in `H` is not divisible by `p` (a Sylow
 `p`-subgroup of `H` when `p` is prime). -/
@@ -1855,22 +1702,22 @@ private theorem exists_isSyl [Finite G] {p : ℕ} (hp : p.Prime) (H : Subgroup G
   rw [relIndex, subgroupOf, comap_map_eq_self_of_injective H.subtype_injective]
   exact T.not_dvd_index
 
+/-- A conjugate of a Sylow $p$-subgroup of $H$ by an element of $H$ is a Sylow $p$-subgroup of $H$.
+-/
+private theorem IsSyl.conj [Finite G] {p : ℕ} {Q H : Subgroup G} (h : IsSyl p Q H) {g : G}
+    (hg : g ∈ H) : IsSyl p (conjBy g Q) H := by
+  have hgH : ∀ x ∈ H, g * x * g⁻¹ ∈ H := fun x hx => H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
+  exact ⟨conjBy_le_iff.mpr fun x hx => hgH x (h.le hx), isPGroup_conjBy _ h.isPGroup,
+    by rw [relIndex_conjBy hgH]; exact h.not_dvd⟩
+
 /-- Every $p$-subgroup of $H$ lies in a Sylow $p$-subgroup of $H$. -/
 private theorem IsSyl.exists_ge [Finite G] {p : ℕ} (hp : p.Prime) {H X : Subgroup G}
     (hXH : X ≤ H) (hX : IsPGroup p X) : ∃ Q, IsSyl p Q H ∧ X ≤ Q := by
   obtain ⟨Q, hQ⟩ := exists_isSyl hp H
   obtain ⟨g, hg, hle⟩ := hQ.exists_conj_le hp hXH hX
-  have h1 : conjBy g⁻¹ Q ≤ H := conjBy_le_iff.mpr fun x hx =>
-    H.mul_mem (H.mul_mem (H.inv_mem hg) (hQ.le hx)) (H.inv_mem (H.inv_mem hg))
-  refine ⟨conjBy g⁻¹ Q, ⟨h1, isPGroup_conjBy _ hQ.isPGroup, ?_⟩, fun x hx => ?_⟩
-  · have e1 := relIndex_mul_card Q H
-    have e2 := relIndex_mul_card (conjBy g⁻¹ Q) H
-    rw [inf_eq_left.mpr hQ.le] at e1
-    rw [inf_eq_left.mpr h1, card_conjBy, ← e1] at e2
-    rw [Nat.eq_of_mul_eq_mul_right Nat.card_pos e2]
-    exact hQ.not_dvd
-  · rw [mem_conjBy, inv_inv]
-    exact conjBy_le_iff.mp hle x hx
+  refine ⟨conjBy g⁻¹ Q, hQ.conj (H.inv_mem hg), fun x hx => ?_⟩
+  rw [mem_conjBy, inv_inv]
+  exact conjBy_le_iff.mp hle x hx
 
 /-- The order of a $p$-subgroup of $H$ divides the order of a Sylow $p$-subgroup of $H$. -/
 private theorem IsSyl.card_dvd [Finite G] {p : ℕ} (hp : p.Prime) {H Q X : Subgroup G}
@@ -1884,24 +1731,52 @@ private theorem mem_of_mem_normalizer [Finite G] {p : ℕ} (hp : p.Prime) {S : S
     (hS : IsPGroup p S) (hSi : ¬ p ∣ S.index) {x : G} (hx : x ∈ normalizer (S : Set G))
     (hxp : IsPGroup p (zpowers x)) : x ∈ S := by
   have : Fact p.Prime := ⟨hp⟩
-  have h := hxp.inf_normalizer_sylow (hS.toSylow hSi)
-  have h1 : x ∈ zpowers x ⊓ normalizer ((hS.toSylow hSi : Sylow p G) : Set G) :=
+  have h : x ∈ zpowers x ⊓ normalizer ((hS.toSylow hSi : Sylow p G) : Set G) :=
     ⟨mem_zpowers x, hx⟩
-  rw [h] at h1
-  exact h1.2
+  rw [hxp.inf_normalizer_sylow] at h
+  exact h.2
+
+/-- Let `p` be a prime and `S` a `p`-subgroup of a finite group whose index is not divisible by `p`.
+If `n` normalizes `S`, then `n ^ S.index` lies in `S`. -/
+private theorem pow_index_mem_of_normalizer [Finite G] {p : ℕ} (hp : p.Prime) {S : Subgroup G}
+    (hS : IsPGroup p S) (hSi : ¬ p ∣ S.index) {n : G} (hn : n ∈ normalizer (S : Set G)) :
+    n ^ S.index ∈ S := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨b, hb⟩ := hS.exists_card_eq
+  exact mem_of_mem_normalizer hp hS hSi (Subgroup.pow_mem _ hn _) (isPGroup_zpowers_iff.mpr
+    ⟨b, by rw [← hb, ← pow_mul, mul_comm, S.card_mul_index, pow_card_eq_one']⟩)
 
 /-- For subgroups $A$ and $B$ of a finite cyclic group, $|A| \mid |B|$ implies $A \le B$. -/
 private theorem le_of_card_dvd [Finite G] {C A B : Subgroup G} (hC : IsCyclic C) (hA : A ≤ C)
     (hB : B ≤ C) (h : Nat.card A ∣ Nat.card B) : A ≤ B := by
-  have h1 := IsCyclic.subgroup_le_iff_card_dvd (G := C) (H := A.subgroupOf C)
-    (K := B.subgroupOf C)
-  have h2 : Nat.card (A.subgroupOf C) ∣ Nat.card (B.subgroupOf C) := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hA).toEquiv,
-      Nat.card_congr (subgroupOfEquivOfLe hB).toEquiv]
-    exact h
-  have h3 := h1.mpr h2
-  intro x hx
-  exact h3 (show (⟨x, hA hx⟩ : C) ∈ A.subgroupOf C from hx)
+  have h1 := (IsCyclic.subgroup_le_iff_card_dvd (G := C) (H := A.subgroupOf C)
+    (K := B.subgroupOf C)).mpr (by
+      rwa [Nat.card_congr (subgroupOfEquivOfLe hA).toEquiv,
+        Nat.card_congr (subgroupOfEquivOfLe hB).toEquiv])
+  exact fun x hx => h1 (show (⟨x, hA hx⟩ : C) ∈ A.subgroupOf C from hx)
+
+/-- In a cyclic subgroup of a finite group, an element whose order divides the order of `y` is a
+power of `y`. -/
+private theorem mem_zpowers_of_orderOf_dvd [Finite G] {C : Subgroup G} (hC : IsCyclic C) {x y : G}
+    (hx : x ∈ C) (hy : y ∈ C) (h : orderOf x ∣ orderOf y) : x ∈ zpowers y :=
+  le_of_card_dvd hC (zpowers_le.mpr hx) (zpowers_le.mpr hy) (by simpa using h) (mem_zpowers x)
+
+/-- If conjugation by `x` maps a cyclic subgroup `C` into itself, then there is an integer `k` such
+that for every natural number `n` conjugation by `x ^ n` is the power map with exponent `k ^ n` on
+`C`. -/
+private theorem exists_zpow_conj {C : Subgroup G} (hC : IsCyclic C) {x : G}
+    (hx : ∀ c ∈ C, x * c * x⁻¹ ∈ C) :
+    ∃ k : ℤ, ∀ (n : ℕ), ∀ c ∈ C, x ^ n * c * (x ^ n)⁻¹ = c ^ (k ^ n) := by
+  obtain ⟨k, hk⟩ := (((MulAut.conj x).toMonoidHom.comp C.subtype).codRestrict C
+    fun c => hx c c.2).map_cyclic
+  refine ⟨k, fun n => ?_⟩
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    intro c hc
+    have h1 : x * c * x⁻¹ = c ^ k := congrArg Subtype.val (hk ⟨c, hc⟩)
+    rw [pow_succ, show x ^ n * x * c * (x ^ n * x)⁻¹ = x ^ n * (x * c * x⁻¹) * (x ^ n)⁻¹ by group,
+      h1, ih _ (C.zpow_mem hc k), ← zpow_mul, pow_succ']
 
 /-- An element normalizing a finite cyclic subgroup normalizes each of its subgroups. -/
 private theorem conj_mem_of_le_cyclic [Finite G] {C A : Subgroup G} (hC : IsCyclic C) (hA : A ≤ C)
@@ -1918,70 +1793,30 @@ private theorem commute_of_fixed [Finite G] {p : ℕ} (hp : p.Prime) {C : Subgro
     (hCp : IsPGroup p C) {x z : G} (hx : ∀ c ∈ C, x * c * x⁻¹ ∈ C) (hz : z ∈ C) (hz1 : z ≠ 1)
     (hxz : x * z = z * x) {m : ℕ} (hm : ¬ p ∣ m) (hxm : ∀ c ∈ C, x ^ m * c = c * x ^ m) :
     ∀ c ∈ C, x * c = c * x := by
-  obtain ⟨⟨g, hg⟩, hgen⟩ := hC.exists_generator
-  have hgen' (c : G) (hc : c ∈ C) : ∃ k : ℤ, g ^ k = c := by
-    obtain ⟨k, hk⟩ := hgen ⟨c, hc⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  obtain ⟨k, hk⟩ := hgen' _ (hx g hg)
-  -- conjugation by `x` is the `k`-th power map
-  have hpow (c : G) (hc : c ∈ C) : x * c * x⁻¹ = c ^ k := by
-    obtain ⟨j, rfl⟩ := hgen' c hc
-    rw [← conj_zpow, ← hk, ← zpow_mul, ← zpow_mul, mul_comm]
-  have hiter (n : ℕ) (c : G) (hc : c ∈ C) : x ^ n * c * (x ^ n)⁻¹ = c ^ (k ^ n) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', mul_inv_rev, show x * x ^ n * c * ((x ^ n)⁻¹ * x⁻¹) =
-        x * (x ^ n * c * (x ^ n)⁻¹) * x⁻¹ by group, ih, hpow _ (C.zpow_mem hc _), ← zpow_mul,
-        pow_succ]
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨k, hk⟩ := exists_zpow_conj hC hx
   -- `p ∣ k - 1`
   have hpk : (p : ℤ) ∣ k - 1 := by
-    have h1 : z ^ (k - 1) = 1 := by
-      rw [zpow_sub_one, ← hpow z hz, hxz]
-      group
-    have h2 : (orderOf z : ℤ) ∣ k - 1 := orderOf_dvd_iff_zpow_eq_one.mpr h1
-    obtain ⟨j, hj⟩ := hCp ⟨z, hz⟩
-    have h3 : orderOf z ∣ p ^ j := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val hj)
-    obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).mp h3
-    have h4 : i ≠ 0 := by
-      rintro rfl
-      exact hz1 (orderOf_eq_one_iff.mp (by simpa using hi))
-    refine dvd_trans ?_ h2
-    rw [hi]
-    exact_mod_cast dvd_pow_self p h4
-  have : Fact p.Prime := ⟨hp⟩
+    refine (Int.natCast_dvd_natCast.mpr (dvd_orderOf_of_mem hp hCp hz hz1)).trans
+      (orderOf_dvd_iff_zpow_eq_one.mpr ?_)
+    rw [zpow_sub_one, mul_inv_eq_one, ← pow_one k, ← hk 1 z hz, pow_one, hxz, mul_inv_cancel_right]
   obtain ⟨b, hb⟩ := hCp.exists_card_eq
-  have hcard (c : G) (hc : c ∈ C) {l : ℤ} (hl : ((p ^ b : ℕ) : ℤ) ∣ l) : c ^ l = 1 := by
-    obtain ⟨j, rfl⟩ := hl
-    have h1 : c ^ (p ^ b) = 1 := by
-      rw [← hb]
-      exact congrArg Subtype.val (pow_card_eq_one' (x := (⟨c, hc⟩ : C)))
-    rw [zpow_mul, zpow_natCast, h1, one_zpow]
-  -- `x ^ (p ^ b)` centralises `C`
-  have hpb (c : G) (hc : c ∈ C) : x ^ (p ^ b) * c = c * x ^ (p ^ b) := by
-    have h1 : ((p : ℤ) ^ (b + 1)) ∣ k ^ p ^ b - 1 ^ p ^ b :=
-      dvd_sub_pow_of_dvd_sub (by exact_mod_cast hpk) b
-    have h2 : c ^ (k ^ p ^ b - 1) = 1 := by
-      apply hcard c hc
-      rw [one_pow] at h1
-      exact dvd_trans (by push_cast; exact pow_dvd_pow _ (Nat.le_succ b)) h1
-    rw [← mul_inv_eq_iff_eq_mul, hiter _ c hc]
-    rw [zpow_sub_one, mul_inv_eq_one] at h2
-    exact h2
   intro c hc
-  have hcop : (m).Coprime (p ^ b) :=
-    (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr hm)).symm
-  have h1 : x ∈ Subgroup.centralizer {c} := by
-    have h2 : x ^ m ∈ Subgroup.centralizer {c} :=
-      mem_centralizer_singleton_iff.mpr (hxm c hc)
-    have h3 : x ^ (p ^ b) ∈ Subgroup.centralizer {c} :=
-      mem_centralizer_singleton_iff.mpr (hpb c hc)
-    have h4 : x = (x ^ m) ^ (Nat.gcdA m (p ^ b)) * (x ^ (p ^ b)) ^ (Nat.gcdB m (p ^ b)) := by
-      rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add,
-        ← Nat.gcd_eq_gcd_ab, hcop, Nat.cast_one, zpow_one]
-    rw [h4]
-    exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ h2 _) (Subgroup.zpow_mem _ h3 _)
-  exact mem_centralizer_singleton_iff.mp h1
+  -- `x ^ (p ^ b)` centralises `C`
+  have hpb : Commute (x ^ p ^ b) c := by
+    have h1 : (orderOf c : ℤ) ∣ k ^ p ^ b - 1 := by
+      have h2 := dvd_sub_pow_of_dvd_sub hpk b
+      rw [one_pow] at h2
+      refine dvd_trans ?_ ((pow_dvd_pow (p : ℤ) b.le_succ).trans h2)
+      exact_mod_cast hb ▸ C.orderOf_dvd_natCard hc
+    rw [orderOf_dvd_iff_zpow_eq_one, zpow_sub_one, mul_inv_eq_one, ← hk _ c hc] at h1
+    exact mul_inv_eq_iff_eq_mul.mp h1
+  have hcop : m.Coprime (p ^ b) := (((Nat.Prime.coprime_iff_not_dvd hp).mpr hm).pow_left b).symm
+  have h4 : x = (x ^ m) ^ m.gcdA (p ^ b) * (x ^ p ^ b) ^ m.gcdB (p ^ b) := by
+    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← Nat.gcd_eq_gcd_ab,
+      hcop, Nat.cast_one, zpow_one]
+  rw [h4]
+  exact (((show Commute (x ^ m) c from hxm c hc).zpow_left _).mul_left (hpb.zpow_left _)).eq
 
 /-- If a $q$-element normalizes but does not centralize a cyclic $p$-subgroup, with $q \ne p$, then
 $q \mid p - 1$. -/
@@ -1994,20 +1829,14 @@ private theorem dvd_sub_one_of_not_commute [Finite G] {p q : ℕ} (hp : p.Prime)
   have hf : f ≠ 1 := by
     intro h
     obtain ⟨c, hc, hcx⟩ := hne
-    apply hcx
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun h ⟨c, hc⟩)
-    exact mul_inv_eq_iff_eq_mul.mp h1
+    exact hcx (mul_inv_eq_iff_eq_mul.mp
+      (congrArg Subtype.val (DFunLike.congr_fun h (⟨c, hc⟩ : C))))
   obtain ⟨k, hk⟩ := isPGroup_zpowers_iff.mp hxq
   have h1 : f ^ q ^ k = 1 := by
-    rw [← map_pow]
-    have : (⟨x, hxn⟩ : normalizer (C : Set G)) ^ q ^ k = 1 := Subtype.ext hk
-    rw [this, map_one]
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hq).mp (orderOf_dvd_of_pow_eq_one h1)
-  have h4 : i ≠ 0 := by
-    rintro rfl
-    exact hf (orderOf_eq_one_iff.mp (by simpa using hi))
-  have h2 : q ∣ Nat.card (MulAut C) :=
-    (hi ▸ dvd_pow_self q h4).trans (orderOf_dvd_natCard f)
+    rw [← map_pow, show (⟨x, hxn⟩ : normalizer (C : Set G)) ^ q ^ k = 1 from Subtype.ext hk,
+      map_one]
+  have h2 : q ∣ Nat.card (MulAut C) := (dvd_orderOf_of_mem hq (isPGroup_zpowers_iff.mpr ⟨k, h1⟩)
+    (mem_zpowers f) hf).trans (orderOf_dvd_natCard f)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨b, hb⟩ := hCp.exists_card_eq
   rw [IsCyclic.card_mulAut, hb] at h2
@@ -2015,9 +1844,8 @@ private theorem dvd_sub_one_of_not_commute [Finite G] {p q : ℕ} (hp : p.Prime)
   · rw [pow_zero, Nat.totient_one] at h2
     exact absurd (Nat.dvd_one.mp h2) hq.one_lt.ne'
   · rw [Nat.totient_prime_pow hp hb0] at h2
-    rcases (Nat.Prime.dvd_mul hq).mp h2 with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h)) hqp
-    · exact h
+    exact ((Nat.Prime.dvd_mul hq).mp h2).resolve_left fun h =>
+      hqp (Nat.prime_eq_prime_of_dvd_pow hq hp h)
 
 /-- **Burnside's normal complement theorem in a subgroup.** Let $S$ be a Sylow $p$-subgroup of $G$
 contained in $C$, such that the elements of $C$ normalizing $S$ centralize it. Then the elements $u
@@ -2029,46 +1857,30 @@ private theorem exists_complement [Finite G] {p : ℕ} (hp : p.Prime) {S C : Sub
       Nat.card C = Nat.card S * Nat.card O := by
   have : Fact p.Prime := ⟨hp⟩
   let P : Sylow p C := (hS.toSylow hSi).subtype hSC
-  have hPmem (x : C) : x ∈ (P : Subgroup C) ↔ (x : G) ∈ S := Iff.rfl
   have hP : normalizer ((P : Subgroup C) : Set C) ≤ centralizer ((P : Subgroup C) : Set C) := by
     intro n hn
     rw [mem_centralizer_iff]
     intro s hs
-    refine Subtype.ext (hN n n.2 ?_ s hs).symm
-    rw [mem_normalizer_iff_forall]
-    intro x hx
+    refine Subtype.ext (hN n n.2 (mem_normalizer_iff_forall.mpr fun x hx => ?_) s hs).symm
     exact (mem_normalizer_iff.mp hn ⟨x, hSC hx⟩).mp hx
   let f := MonoidHom.transferSylow P hP
-  have hc : f.ker.IsComplement' (P : Subgroup C) := MonoidHom.ker_transferSylow_isComplement' P hP
-  have hcard : Nat.card f.ker * Nat.card (P : Subgroup C) = Nat.card C := hc.card_mul_card
-  have hPcard : Nat.card (P : Subgroup C) = Nat.card S :=
-    Nat.card_congr (subgroupOfEquivOfLe hSC).toEquiv
-  have hOcard : Nat.card (f.ker.map C.subtype) = Nat.card f.ker :=
-    Nat.card_congr (f.ker.equivMapOfInjective _ C.subtype_injective).toEquiv.symm
+  have hcard : Nat.card f.ker * Nat.card (P : Subgroup C) = Nat.card C :=
+    (MonoidHom.ker_transferSylow_isComplement' P hP).card_mul_card
+  rw [show Nat.card (P : Subgroup C) = Nat.card S from
+    Nat.card_congr (subgroupOfEquivOfLe hSC).toEquiv, mul_comm] at hcard
   have hdvd : Nat.card f.ker ∣ S.index := by
     have h1 : Nat.card C ∣ Nat.card G := card_subgroup_dvd_card C
-    rw [← S.card_mul_index, ← hcard, hPcard, mul_comm] at h1
+    rw [← S.card_mul_index, ← hcard] at h1
     exact Nat.dvd_of_mul_dvd_mul_left Nat.card_pos h1
   refine ⟨f.ker.map C.subtype, fun u => ⟨?_, ?_⟩, ?_⟩
   · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, ?_⟩
-    obtain ⟨j, hj⟩ := hdvd
-    have h1 : u ^ Nat.card f.ker = 1 :=
-      congrArg Subtype.val (pow_card_eq_one' (x := (⟨u, hu⟩ : f.ker)))
-    have h2 : u ^ S.index = 1 := by rw [hj, pow_mul, h1, one_pow]
-    exact congrArg Subtype.val h2
+    exact ⟨u.2, congrArg Subtype.val (orderOf_dvd_iff_pow_eq_one.mp
+      ((f.ker.orderOf_dvd_natCard hu).trans hdvd))⟩
   · rintro ⟨huC, hu⟩
-    refine ⟨⟨u, huC⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    have h1 : (f ⟨u, huC⟩) ^ S.index = 1 := by
-      rw [← map_pow, show (⟨u, huC⟩ : C) ^ S.index = 1 from Subtype.ext hu, map_one]
-    obtain ⟨b, hb⟩ := P.isPGroup.exists_card_eq
-    have h2 : (f ⟨u, huC⟩) ^ (p ^ b) = 1 := by rw [← hb, pow_card_eq_one']
-    have hcop : (S.index).Coprime (p ^ b) :=
-      (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr hSi)).symm
-    have h3 := pow_gcd_eq_one.mpr ⟨h1, h2⟩
-    rwa [hcop, pow_one] at h3
-  · rw [hOcard, ← hcard, hPcard, mul_comm]
+    refine ⟨⟨u, huC⟩, by_contra fun h => hSi ((P.isPGroup.dvd_orderOf h).trans
+      (orderOf_dvd_of_pow_eq_one ?_)), rfl⟩
+    rw [← map_pow, show (⟨u, huC⟩ : C) ^ S.index = 1 from Subtype.ext hu, map_one]
+  · rw [Nat.card_congr (f.ker.equivMapOfInjective _ C.subtype_injective).toEquiv.symm, hcard]
 
 end
 
@@ -2120,12 +1932,7 @@ private theorem commute_of_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
     (hSi : ¬ p ∣ S.index) (hSc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) {n : G}
     (hn : n ∈ normalizer (S : Set G)) (h1 : ∀ c ∈ S ⊓ N, n * c = c * n) :
     ∀ x ∈ S, n * x = x * n := by
-  have hpF : Fact p.Prime := ⟨hp⟩
-  obtain ⟨b, hb⟩ : ∃ b, Nat.card S = p ^ b := hS.exists_card_eq
-  have hnm : n ^ S.index ∈ S := by
-    refine mem_of_mem_normalizer hp hS hSi (Subgroup.pow_mem _ hn _) ?_
-    rw [isPGroup_zpowers_iff]
-    exact ⟨b, by rw [← hb, ← pow_mul, mul_comm, S.card_mul_index, pow_card_eq_one']⟩
+  have hnm : n ^ S.index ∈ S := pow_index_mem_of_normalizer hp hS hSi hn
   intro x hx
   obtain ⟨z, hz⟩ : ∃ z, z = x⁻¹ * (n * x * n⁻¹) := ⟨_, rfl⟩
   have hzP : z ∈ S ⊓ N := by
@@ -2145,15 +1952,7 @@ private theorem commute_of_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
     have h2 := hiter S.index
     rw [hSc _ hnm _ hx, mul_inv_cancel_right] at h2
     exact mul_eq_left.mp h2.symm
-  have hz1 : z = 1 := by
-    have h2 : z ^ (p ^ b) = 1 := by
-      rw [← hb]
-      exact congrArg Subtype.val (pow_card_eq_one' (x := (⟨z, hzP.1⟩ : S)))
-    have hcop : (S.index).Coprime (p ^ b) :=
-      (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr hSi)).symm
-    have h3 := pow_gcd_eq_one.mpr ⟨hzm, h2⟩
-    rwa [hcop, pow_one] at h3
-  rw [hz1, mul_one] at hsz
+  rw [eq_one_of_pow_eq_one hp hS hzP.1 hSi hzm, mul_one] at hsz
   exact mul_inv_eq_iff_eq_mul.mp hsz
 
 end
@@ -2197,8 +1996,7 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
   set m := S.index with hmdef
   have ham : Nat.card G = a * m := (S.card_mul_index).symm
   obtain ⟨b, hb⟩ : ∃ b, a = p ^ b := hS.exists_card_eq
-  have hSa {x : G} (hx : x ∈ S) : x ^ a = 1 :=
-    congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : S)))
+  have hSa {x : G} (hx : x ∈ S) : x ^ a = 1 := pow_card_of_mem hx
   -- elements of `E`
   have hE (w : IndAut S) : ∃ n ∈ normalizer (S : Set G),
       ∀ x : S, ((w.1 x : S) : G) = n * x * n⁻¹ := by
@@ -2218,18 +2016,14 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
     rwa [mul_inv_cancel_left] at this
   have hSnorm {n : G} (hn : n ∈ normalizer (S : Set G)) {x : G} (hx : x ∈ S) :
       n * x * n⁻¹ ∈ S := (mem_normalizer_iff.mp hn x).mp hx
-  have hnm {n : G} (hn : n ∈ normalizer (S : Set G)) : n ^ m ∈ S := by
-    refine mem_of_mem_normalizer hp hS hSi (Subgroup.pow_mem _ hn m) ?_
-    rw [isPGroup_zpowers_iff]
-    refine ⟨b, ?_⟩
-    rw [← hb, ← pow_mul, mul_comm m a, ← ham, pow_card_eq_one']
   -- a nontrivial induced automorphism has no fixed points on `P`
   have hfree (w : IndAut S) {x : S} (hxN : (x : G) ∈ N) (hx1 : x ≠ 1) (hwx : w.1 x = x) :
       w = 1 := by
     obtain ⟨n, hn, hnw⟩ := hE w
     have h1 : ∀ c ∈ S ⊓ N, n * c = c * n := by
       refine commute_of_fixed hp hPc hPp (z := (x : G)) (m := m) (fun c hc => ?_) ⟨x.2, hxN⟩
-        (fun h => hx1 (Subtype.ext h)) ?_ hSi (fun c hc => hSc _ (hnm hn) _ hc.1)
+        (fun h => hx1 (Subtype.ext h)) ?_ hSi (fun c hc =>
+          hSc _ (pow_index_mem_of_normalizer hp hS hSi hn) _ hc.1)
       · exact ⟨hSnorm hn hc.1, by
           have := hwP w (x := ⟨c, hc.1⟩) hc.2
           rwa [hnw] at this⟩
@@ -2288,17 +2082,11 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
   -- `E` is abelian and fixes `τ`
   obtain ⟨z₂, hz₂, hz₂1⟩ := hPne
   have hcommE (w : IndAut S) : w * w₀ = w₀ * w := by
-    obtain ⟨g, hg⟩ := hPc.exists_generator
     have hpow (v : IndAut S) : ∃ k : ℤ, ∀ x : S, (x : G) ∈ N → v.1 x = x ^ k := by
-      have h1 : ((v.1 ⟨g, g.2.1⟩ : S) : G) ∈ S ⊓ N := ⟨(v.1 _).2, hwP v g.2.2⟩
-      obtain ⟨k, hk⟩ := hg ⟨_, h1⟩
-      have hk' : (⟨g, g.2.1⟩ : S) ^ k = v.1 ⟨g, g.2.1⟩ :=
-        Subtype.ext (congrArg (fun x : (S ⊓ N : Subgroup G) => (x : G)) hk)
-      refine ⟨k, fun x hx => ?_⟩
-      obtain ⟨j, hj⟩ := hg ⟨x, x.2, hx⟩
-      have hj' : (⟨g, g.2.1⟩ : S) ^ j = x :=
-        Subtype.ext (congrArg (fun x : (S ⊓ N : Subgroup G) => (x : G)) hj)
-      rw [← hj', map_zpow, ← hk', ← zpow_mul, ← zpow_mul, mul_comm]
+      obtain ⟨n, hn, hnv⟩ := hE v
+      obtain ⟨k, hk⟩ := exists_zpow_conj hPc (x := n) fun c hc =>
+        ⟨hSnorm hn hc.1, (inferInstance : N.Normal).conj_mem c hc.2 n⟩
+      exact ⟨k, fun x hx => Subtype.ext (by simpa [hnv] using hk 1 x ⟨x.2, hx⟩)⟩
     obtain ⟨k, hk⟩ := hpow w
     obtain ⟨l, hl⟩ := hpow w₀
     have h2 : (w₀ * w)⁻¹ * (w * w₀) = 1 := by
@@ -2325,14 +2113,8 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
   -- an element of order `p` in `P` and a linear character
   obtain ⟨z₀, hz₀N, hz₀1, hz₀⟩ : ∃ z₀ : S, (z₀ : G) ∈ N ∧ z₀ ≠ 1 ∧
       ∀ x : S, (x : G) ∈ N → x ≠ 1 → z₀ ∈ zpowers x := by
-    have hdvd : p ∣ Nat.card (S ⊓ N : Subgroup G) := by
-      obtain ⟨k, hk⟩ := hPp.exists_card_eq
-      rw [hk]
-      refine dvd_pow_self p ?_
-      rintro rfl
-      rw [pow_zero, Subgroup.card_eq_one] at hk
-      rw [hk] at hz₂
-      exact hz₂1 (mem_bot.mp hz₂)
+    have hdvd : p ∣ Nat.card (S ⊓ N : Subgroup G) :=
+      (dvd_orderOf_of_mem hp hPp hz₂ hz₂1).trans (orderOf_dvd_natCard _ hz₂)
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd
     have hzo : orderOf (z : G) = p := by rw [Subgroup.orderOf_coe, hz]
     refine ⟨⟨z, z.2.1⟩, z.2.2, ?_, fun x hx hx1 => ?_⟩
@@ -2340,21 +2122,8 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
       have h1 : (z : G) = 1 := congrArg Subtype.val h
       rw [h1, orderOf_one] at hzo
       exact hp.one_lt.ne hzo
-    · have hxo : p ∣ orderOf (x : G) := by
-        have h1 : orderOf (x : G) ∣ p ^ b := by
-          rw [← hb]
-          exact orderOf_dvd_of_pow_eq_one (hSa x.2)
-        obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).mp h1
-        rw [hi]
-        refine dvd_pow_self p ?_
-        rintro rfl
-        rw [pow_zero, orderOf_eq_one_iff] at hi
-        exact hx1 (Subtype.ext hi)
-      have h2 : zpowers (z : G) ≤ zpowers (x : G) := by
-        refine le_of_card_dvd hPc (zpowers_le.mpr z.2) (zpowers_le.mpr ⟨x.2, hx⟩) ?_
-        rw [Nat.card_zpowers, Nat.card_zpowers, hzo]
-        exact hxo
-      obtain ⟨k, hk⟩ := h2 (mem_zpowers (z : G))
+    · obtain ⟨k, hk⟩ := mem_zpowers_of_orderOf_dvd hPc z.2 ⟨x.2, hx⟩
+        (hzo ▸ dvd_orderOf_of_mem hp hS x.2 fun h => hx1 (Subtype.ext h))
       exact ⟨k, Subtype.ext hk⟩
   obtain ⟨l₀, hl₀τ, hl₀z⟩ : ∃ l₀ : S →* ℂˣ, l₀ τ = 1 ∧ l₀ z₀ ≠ 1 := by
     have h1 : ((z₀ : S) : S ⧸ zpowers τ) ≠ 1 := by
@@ -2498,28 +2267,22 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
     let _ : CommGroup R := IsCyclic.commGroup
     exact congrArg Subtype.val (mul_comm (⟨t, ht⟩ : R) ⟨t', ht'⟩)
   obtain ⟨br, hbr⟩ : ∃ br, Nat.card R = r ^ br := hR.exists_card_eq
-  have hyr : y ^ r ^ br = 1 := by
-    rw [← hbr]
-    exact congrArg Subtype.val (pow_card_eq_one' (x := (⟨y, hy⟩ : R)))
+  have hyr : y ^ r ^ br = 1 := hbr ▸ pow_card_of_mem hy
   have hRCy : R ≤ centralizer {y} := fun t ht =>
     mem_centralizer_singleton_iff.mpr (hRcomm t ht y hy)
   obtain ⟨O, hO, hOc⟩ := exists_complement hr hR hRi hRCy (fun n hn hnR t ht => by
     refine commute_of_fixed hr hRc hR (z := y) (m := mr)
       (fun c hc => (mem_normalizer_iff.mp hnR c).mp hc) hy hy1
       (mem_centralizer_singleton_iff.mp hn) hRi (fun c hc => ?_) t ht
-    refine hRcomm _ (mem_of_mem_normalizer hr hR hRi (Subgroup.pow_mem _ hnR mr) ?_) _ hc
-    rw [isPGroup_zpowers_iff]
-    refine ⟨br, ?_⟩
-    rw [← hbr, ← pow_mul, mul_comm mr, ← hamr, pow_card_eq_one'])
+    exact hRcomm _ (pow_index_mem_of_normalizer hr hR hRi hnR) _ hc)
   have hOy : ∀ u ∈ O, u * y = y * u := fun u hu =>
     mem_centralizer_singleton_iff.mp ((hO u).mp hu).1
   have hpmr : p ∣ mr := by
     have h1 : p ∣ Nat.card R * mr := by
       rw [← hamr, ← hN]
       exact N.index_dvd_card
-    refine ((Nat.Prime.dvd_mul hp).mp h1).resolve_left fun h => ?_
-    rw [hbr] at h
-    exact hpr ((Nat.prime_dvd_prime_iff_eq hp hr).mp (hp.dvd_of_dvd_pow h))
+    exact ((Nat.Prime.dvd_mul hp).mp h1).resolve_left fun h =>
+      hpr (Nat.prime_eq_prime_of_dvd_pow hp hr (hbr ▸ h))
   have hpO {k : G} (hk : k ^ p = 1) (hky : k * y = y * k) : k ∈ O := by
     obtain ⟨j, hj⟩ := hpmr
     exact (hO k).mpr ⟨mem_centralizer_singleton_iff.mpr hky, by
@@ -2585,13 +2348,7 @@ private theorem normalizer_fixes {G : Type} [Group G] [Finite G] {p r : ℕ} (hp
     have hSylA : IsSyl p S A :=
       ⟨hSA, hS, fun h => hSi (h.trans (relIndex_dvd_index_of_le hSA))⟩
     have hhy : u ^ n * y = y * u ^ n := (hyu.symm.pow_left n).eq
-    have hhA : zpowers (u ^ n) ≤ A := by
-      rw [zpowers_le]
-      refine mem_normalizer_iff_forall.mpr ?_
-      rintro _ ⟨i, rfl⟩
-      refine ⟨i, ?_⟩
-      change y ^ i = u ^ n * y ^ i * (u ^ n)⁻¹
-      rw [((show Commute (u ^ n) y from hhy).zpow_right i).eq, mul_inv_cancel_right]
+    have hhA : zpowers (u ^ n) ≤ A := zpowers_le.mpr (mem_normalizer_zpowers hhy)
     have hhp : IsPGroup p (zpowers (u ^ n)) :=
       isPGroup_zpowers_iff.mpr ⟨b, by rw [← hb]; exact hh⟩
     obtain ⟨g, hgA, hg⟩ := hSylA.exists_conj_le hp hhA hhp
@@ -2720,7 +2477,6 @@ private theorem normal_of_largest {q : ℕ} (hq : q.Prime) : ∀ (n : ℕ) (H : 
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro H _ _ _ hn hmax Q hQ hQi
-  have hqF : Fact q.Prime := ⟨hq⟩
   by_cases h1 : Nat.card H = 1
   · have : Subsingleton H := (Nat.card_eq_one_iff_unique.mp h1).1
     rw [Subsingleton.elim Q ⊤]
@@ -2750,14 +2506,10 @@ private theorem normal_of_largest {q : ℕ} (hq : q.Prime) : ∀ (n : ℕ) (H : 
       rw [← hn, ← hcard]
       exact lt_mul_of_one_lt_right Nat.card_pos hP1
     have hqel (x : H) (hx : IsPGroup q (zpowers x)) : x ∈ f.ker := by
-      rw [MonoidHom.mem_ker]
       obtain ⟨i, hi⟩ := isPGroup_zpowers_iff.mp hx
-      obtain ⟨j, hj⟩ := P.isPGroup (f x)
-      have h2 : f x ^ q ^ i = 1 := by rw [← map_pow, hi, map_one]
-      have h3 := pow_gcd_eq_one.mpr ⟨h2, hj⟩
-      have h4 : (q ^ i).Coprime (l ^ j) :=
-        Nat.Coprime.pow _ _ ((Nat.coprime_primes hq hlp).mpr (Ne.symm hlq))
-      rwa [h4, pow_one] at h3
+      refine by_contra fun h => hlq (Nat.prime_eq_prime_of_dvd_pow hlp hq
+        ((P.isPGroup.dvd_orderOf h).trans (orderOf_dvd_of_pow_eq_one (n := q ^ i) ?_)))
+      rw [← map_pow, hi, map_one]
     have hQK : Q ≤ f.ker := fun x hx => hqel x (isPGroup_zpowers_of_mem hQ hx)
     have hQ' : IsPGroup q (Q.subgroupOf f.ker) :=
       hQ.comap_of_injective f.ker.subtype f.ker.subtype_injective
@@ -2792,25 +2544,18 @@ private structure HallIn {G : Type*} [Group G] (π : Set ℕ) (H N : Subgroup G)
 /-- The order of a Hall $\pi$-subgroup of $N$ divides that of any other. -/
 private theorem HallIn.card_dvd {G : Type*} [Group G] [Finite G] {π : Set ℕ} {H₁ H₂ N : Subgroup G}
     (h₁ : HallIn π H₁ N) (h₂ : HallIn π H₂ N) : Nat.card H₁ ∣ Nat.card H₂ := by
-  have e1 := relIndex_mul_card H₂ N
-  rw [inf_eq_left.mpr h₂.le] at e1
-  have h : Nat.card H₁ ∣ H₂.relIndex N * Nat.card H₂ := e1 ▸ card_dvd_of_le h₁.le
-  refine Nat.Coprime.dvd_of_dvd_mul_left ?_ h
-  refine Nat.Coprime.symm (Nat.coprime_of_dvd fun k hk hk1 hk2 => ?_)
-  exact h₂.not_mem k hk hk1 (h₁.mem k hk hk2)
+  have h : Nat.card H₁ ∣ H₂.relIndex N * Nat.card H₂ :=
+    relIndex_mul_card_of_le h₂.le ▸ card_dvd_of_le h₁.le
+  exact (Nat.coprime_of_dvd fun k hk hk2 hk1 => h₂.not_mem k hk hk1
+    (h₁.mem k hk hk2)).dvd_of_dvd_mul_left h
 
 /-- Conjugates of a Hall $\pi$-subgroup of $N$ by elements normalizing $N$ are Hall $\pi$-subgroups.
 -/
 private theorem HallIn.conj {G : Type*} [Group G] [Finite G] {π : Set ℕ} {H N : Subgroup G}
-    (h : HallIn π H N) {g : G} (hg : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : HallIn π (conjBy g H) N := by
-  have hle : conjBy g H ≤ N := conjBy_le_iff.mpr fun x hx => hg x (h.le hx)
-  refine ⟨hle, fun q hq hd => h.mem q hq (by rwa [card_conjBy] at hd), fun q hq hd => ?_⟩
-  refine h.not_mem q hq ?_
-  have e1 := relIndex_mul_card H N
-  have e2 := relIndex_mul_card (conjBy g H) N
-  rw [inf_eq_left.mpr h.le] at e1
-  rw [inf_eq_left.mpr hle, card_conjBy, ← e1] at e2
-  rwa [← Nat.eq_of_mul_eq_mul_right Nat.card_pos e2]
+    (h : HallIn π H N) {g : G} (hg : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : HallIn π (conjBy g H) N :=
+  ⟨conjBy_le_iff.mpr fun x hx => hg x (h.le hx),
+    fun q hq hd => h.mem q hq (by rwa [card_conjBy] at hd),
+    fun q hq hd => h.not_mem q hq (by rwa [relIndex_conjBy hg] at hd)⟩
 
 /-- For $q \in \pi$, a Sylow $q$-subgroup of a Hall $\pi$-subgroup of $N$ is one of $N$. -/
 private theorem HallIn.isSyl {G : Type*} [Group G] [Finite G] {π : Set ℕ} {H N Q : Subgroup G}
@@ -2848,7 +2593,6 @@ private theorem hall_conj {π : Set ℕ} : ∀ (n : ℕ) (G : Type) [Group G] [F
     refine ⟨_, Nat.prime_of_mem_primeFactors (Finset.max'_mem _ hne),
       Nat.dvd_of_mem_primeFactors (Finset.max'_mem _ hne), fun l hl hld => ?_⟩
     exact Finset.le_max' _ _ (Nat.mem_primeFactors.mpr ⟨hl, hld, Nat.card_pos.ne'⟩)
-  have hqF : Fact q.Prime := ⟨hq⟩
   have hqπ : q ∈ π := h₂.mem q hq hqd
   obtain ⟨Q₁, hQ₁⟩ := exists_isSyl hq H₁
   obtain ⟨Q, hQ⟩ := exists_isSyl hq H₂
@@ -2880,22 +2624,13 @@ private theorem hall_conj {π : Set ℕ} : ∀ (n : ℕ) (G : Type) [Group G] [F
   let ψ := QuotientGroup.mk' (Q.subgroupOf M)
   have hψ : Function.Surjective ψ := QuotientGroup.mk'_surjective _
   have hlt : Nat.card (M ⧸ Q.subgroupOf M) < n := by
-    have e1 : Nat.card M = Nat.card (M ⧸ Q.subgroupOf M) * Nat.card (Q.subgroupOf M) :=
-      card_eq_card_quotient_mul_card_subgroup _
-    have e2 : Nat.card (Q.subgroupOf M) = Nat.card Q :=
-      Nat.card_congr (subgroupOfEquivOfLe hQM).toEquiv
-    have e3 : 1 < Nat.card Q := by
-      have h2 : q ∣ Nat.card Q := by
-        have e4 := relIndex_mul_card Q H₂
-        rw [inf_eq_left.mpr hQ.le] at e4
-        exact ((Nat.Prime.dvd_mul hq).mp (e4 ▸ hqd)).resolve_left hQ.not_dvd
-      exact hq.one_lt.trans_le (Nat.le_of_dvd Nat.card_pos h2)
-    calc Nat.card (M ⧸ Q.subgroupOf M)
-        < Nat.card (M ⧸ Q.subgroupOf M) * Nat.card (Q.subgroupOf M) :=
-          lt_mul_of_one_lt_right Nat.card_pos (e2 ▸ e3)
-      _ = Nat.card M := e1.symm
-      _ ≤ Nat.card G := Nat.le_of_dvd Nat.card_pos (card_subgroup_dvd_card M)
-      _ = n := hn
+    have hQ1 : 1 < Nat.card Q := hq.one_lt.trans_le (Nat.le_of_dvd Nat.card_pos
+      (((Nat.Prime.dvd_mul hq).mp (relIndex_mul_card_of_le hQ.le ▸ hqd)).resolve_left hQ.not_dvd))
+    rw [← Nat.card_congr (subgroupOfEquivOfLe hQM).toEquiv] at hQ1
+    calc _ < Nat.card (M ⧸ Q.subgroupOf M) * Nat.card (Q.subgroupOf M) :=
+          lt_mul_of_one_lt_right Nat.card_pos hQ1
+      _ = Nat.card M := (card_eq_card_quotient_mul_card_subgroup _).symm
+      _ ≤ n := hn ▸ Nat.le_of_dvd Nat.card_pos (card_subgroup_dvd_card M)
   have hbar (K : Subgroup G) (hZ : IsZGroup K) (hK : HallIn π K ⊤) (hKM : K ≤ M) :
       IsZGroup ((K.subgroupOf M).map ψ) ∧ HallIn π ((K.subgroupOf M).map ψ) ⊤ := by
     have hZ' : IsZGroup (K.subgroupOf M) :=
@@ -2933,7 +2668,6 @@ private theorem exists_invariant_conj {G : Type*} [Group G] [Finite G] {p : ℕ}
     (hJi : ¬ p ∣ J.relIndex H) : ∃ h ∈ H, ∀ x ∈ S, conjBy x (conjBy h K) = conjBy h K := by
   have : Fact p.Prime := ⟨hp⟩
   let _ : MulAction G (Subgroup G) := MulAction.compHom (Subgroup G) (MulAut.conj (G := G))
-  have hsm (g : G) (L : Subgroup G) : g • L = conjBy g L := rfl
   let Ω : Set (Subgroup G) := MulAction.orbit H K
   have hΩ (L : Subgroup G) : L ∈ Ω ↔ ∃ h ∈ H, conjBy h K = L :=
     ⟨fun ⟨h, hh⟩ => ⟨h, h.2, hh⟩, fun ⟨h, hh, hL⟩ => ⟨⟨h, hh⟩, hL⟩⟩
@@ -2952,7 +2686,6 @@ private theorem exists_invariant_conj {G : Type*} [Group G] [Finite G] {p : ℕ}
     rw [Nat.card_coe_set_eq, ← MulAction.index_stabilizer] at h
     refine h.trans (index_dvd_of_le fun j hj => ?_)
     exact MulAction.mem_stabilizer_iff.mpr (hJ j hj)
-  have hfin : Finite Ω := Nat.finite_of_card_ne_zero fun h => hcard (h ▸ dvd_zero p)
   obtain ⟨L, hL⟩ := hS.nonempty_fixed_point_of_prime_not_dvd_card Ω hcard
   obtain ⟨h, hh, hhL⟩ := (hΩ L).mp L.2
   exact ⟨h, hh, fun x hx => by rw [hhL]; exact congrArg Subtype.val (hL ⟨x, hx⟩)⟩
@@ -2977,21 +2710,6 @@ private theorem conjBy_eq_self_of_mem [Finite G] {K : Subgroup G} {x : G}
 private theorem conj_mem_of_conjBy_eq {K : Subgroup G} {x : G} (h : conjBy x K = K) :
     ∀ t ∈ K, x * t * x⁻¹ ∈ K := conjBy_le_iff.mp h.le
 
-/-- A conjugate of a Sylow $p$-subgroup of $H$ by an element of $H$ is a Sylow $p$-subgroup of $H$.
--/
-private theorem IsSyl.conj [Finite G] {p : ℕ} {Q H : Subgroup G} (h : IsSyl p Q H) {g : G}
-    (hg : g ∈ H) :
-    IsSyl p (conjBy g Q) H := by
-  have h1 : conjBy g Q ≤ H := conjBy_le_iff.mpr fun x hx =>
-    H.mul_mem (H.mul_mem hg (h.le hx)) (H.inv_mem hg)
-  refine ⟨h1, isPGroup_conjBy _ h.isPGroup, ?_⟩
-  have e1 := relIndex_mul_card Q H
-  have e2 := relIndex_mul_card (conjBy g Q) H
-  rw [inf_eq_left.mpr h.le] at e1
-  rw [inf_eq_left.mpr h1, card_conjBy, ← e1] at e2
-  rw [Nat.eq_of_mul_eq_mul_right Nat.card_pos e2]
-  exact h.not_dvd
-
 /-- An element normalizing $H$ sends a Sylow subgroup of $H$ to one of its $H$-conjugates. -/
 private theorem IsSyl.exists_conj_eq [Finite G] {p : ℕ} (hp : p.Prime) {Q H : Subgroup G}
     (h : IsSyl p Q H) {x : G} (hx : ∀ t ∈ H, x * t * x⁻¹ ∈ H) :
@@ -3015,7 +2733,6 @@ private theorem dichotomy [Finite G] {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {
     (∃ R, IsSyl r R H ∧ ∀ x ∈ S, ∀ t ∈ R, x * t * x⁻¹ ∈ R) ∨
     (∃ P R, IsSyl p P H ∧ IsSyl r R H ∧ (∀ h ∈ H, ∀ c ∈ P, h * c * h⁻¹ ∈ P) ∧
       (∃ t ∈ R, ∃ c ∈ P, t * c ≠ c * t) ∧ ∀ x ∈ S, ∀ t ∈ P ⊔ R, x * t * x⁻¹ ∈ P ⊔ R) := by
-  have hpF : Fact p.Prime := ⟨hp⟩
   have hrF : Fact r.Prime := ⟨hr⟩
   let D : Subgroup G := (commutator H).map H.subtype
   have hDc : IsCyclic (commutator H) := IsZGroup.isCyclic_commutator H
@@ -3045,8 +2762,7 @@ private theorem dichotomy [Finite G] {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {
     have h4 : (⟨x, hKH hx⟩ : H) ∈ commutator H := by
       rw [← QuotientGroup.eq_one_iff] at h1 h2 ⊢
       rw [QuotientGroup.mk_pow] at h1 h2
-      have h5 := pow_gcd_eq_one.mpr ⟨h1, h2⟩
-      rwa [h3, pow_one] at h5
+      exact (pow_eq_one_iff_of_coprime h3).mp ⟨h1, h2⟩
     exact ⟨_, h4, rfl⟩
   obtain ⟨R, hR⟩ := exists_isSyl hr H
   obtain ⟨P, hP⟩ := exists_isSyl hp H
@@ -3107,17 +2823,12 @@ private theorem dichotomy [Finite G] {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {
         (sup_le le_sup_left (sup_le le_sup_right ?_))
       exact le_normalizer.trans le_sup_left
     have hAi : A.index ∣ Nat.card (commutator H) := by
-      have e1 := relIndex_sup_right (H := A) (K := commutator H)
-      rw [hA', relIndex_top_right] at e1
-      have e2 := relIndex_mul_card (commutator H) A
-      have e3 := (commutator H).card_mul_index
-      have e4 := A.card_mul_index
-      rw [← e1] at e2
-      rw [← e4, ← e2] at e3
-      refine Dvd.intro_left (Nat.card ((commutator H ⊓ A : Subgroup H))) ?_
-      refine Nat.eq_of_mul_eq_mul_left
-        (Nat.pos_of_ne_zero (commutator H).index_ne_zero_of_finite) ?_
-      linarith
+      have e1 : (commutator H).index = (commutator H).relIndex A := by
+        rw [← relIndex_sup_right A (commutator H), hA', relIndex_top_right]
+      refine Dvd.intro (Nat.card (commutator H ⊓ A : Subgroup H)) (Nat.eq_of_mul_eq_mul_left
+        (Nat.pos_of_ne_zero (commutator H).index_ne_zero_of_finite) ?_)
+      rw [(commutator H).index_mul_card, ← A.index_mul_card, ← relIndex_mul_card (commutator H) A,
+        ← e1, mul_left_comm]
     refine key (A.map H.subtype) ?_ ?_
     · rintro _ ⟨j, hj, rfl⟩
       refine conjBy_eq_self_of_mem fun t ht => ?_
@@ -3144,57 +2855,30 @@ private theorem exists_conj_of_odd {G : Type*} [Group G] [Finite G] {p : ℕ} (h
     (hu : u * s⁻¹ ∈ P) (hup : u ^ p = 1) : ∃ t ∈ P, t * s * t⁻¹ = u := by
   have hpF : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨c, hc⟩, hgen⟩ := hPc.exists_generator
-  have hgen' (x : G) (hx : x ∈ P) : ∃ k : ℤ, c ^ k = x := by
-    obtain ⟨k, hk⟩ := hgen ⟨x, hx⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  obtain ⟨k, hk⟩ := hgen' _ (hsP c hc)
-  have hpow (x : G) (hx : x ∈ P) : s * x * s⁻¹ = x ^ k := by
-    obtain ⟨j, rfl⟩ := hgen' x hx
-    rw [← conj_zpow, ← hk, ← zpow_mul, ← zpow_mul, mul_comm]
+  obtain ⟨k, hk⟩ := exists_zpow_conj hPc hsP
+  have hpow (x : G) (hx : x ∈ P) : s * x * s⁻¹ = x ^ k := by simpa using hk 1 x hx
+  have hord {x : G} (hx : x ∈ P) (hx1 : x ≠ 1) {l : ℤ} (h : x ^ l = 1) : (p : ℤ) ∣ l :=
+    (Int.natCast_dvd_natCast.mpr (dvd_orderOf_of_mem hp hPp hx hx1)).trans
+      (orderOf_dvd_iff_zpow_eq_one.mpr h)
   -- `c ^ (1 - k) ≠ 1`
   have hc1 : c ^ (1 - k) ≠ 1 := by
     intro h
     obtain ⟨x, hx, hxs⟩ := hne
+    obtain ⟨j, hj⟩ := hgen ⟨x, hx⟩
+    obtain rfl : c ^ j = x := congrArg Subtype.val hj
     apply hxs
-    rw [← mul_inv_eq_iff_eq_mul, hpow x hx]
-    obtain ⟨j, rfl⟩ := hgen' x hx
     rw [zpow_sub, zpow_one, mul_inv_eq_one] at h
-    rw [← zpow_mul, mul_comm, zpow_mul, ← h]
-  obtain ⟨b, hb⟩ := hPp.exists_card_eq
-  have hcard {x : G} (hx : x ∈ P) : x ^ p ^ b = 1 := by
-    rw [← hb]
-    exact congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : P)))
-  have hord {x : G} (hx : x ∈ P) (hx1 : x ≠ 1) : p ∣ orderOf x := by
-    obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one (hcard hx))
-    rw [hi]
-    refine dvd_pow_self p ?_
-    rintro rfl
-    exact hx1 (orderOf_eq_one_iff.mp (by simpa using hi))
+    rw [← mul_inv_eq_iff_eq_mul, hpow _ hx, ← zpow_mul, mul_comm, zpow_mul, ← h]
   -- `k ≡ 1` modulo `p`
-  have hiter (n : ℕ) (x : G) (hx : x ∈ P) : s ^ n * x * (s ^ n)⁻¹ = x ^ (k ^ n) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', mul_inv_rev, show s * s ^ n * x * ((s ^ n)⁻¹ * s⁻¹) =
-        s * (s ^ n * x * (s ^ n)⁻¹) * s⁻¹ by group, ih, hpow _ (P.zpow_mem hx _), ← zpow_mul,
-        pow_succ]
-  have hk1 : (p : ℤ) ∣ k - 1 := by
-    have h1 : c ^ (k ^ p - 1) = 1 := by
-      have := hiter p c hc
-      rw [hs, one_mul, inv_one, mul_one] at this
-      rw [zpow_sub, zpow_one, ← this, mul_inv_cancel]
-    have hcne : c ≠ 1 := by
-      rintro rfl
-      exact hc1 (one_zpow _)
-    have h2 : (p : ℤ) ∣ k ^ p - 1 :=
-      (Int.natCast_dvd_natCast.mpr (hord hc hcne)).trans (orderOf_dvd_iff_zpow_eq_one.mpr h1)
+  obtain ⟨j, hj⟩ : (p : ℤ) ∣ k - 1 := by
+    have h2 : (p : ℤ) ∣ k ^ p - 1 := by
+      refine hord hc (fun h => hc1 (by rw [h, one_zpow])) ?_
+      rw [zpow_sub_one, ← hk p c hc, hs, one_mul, inv_one, mul_one, mul_inv_cancel]
     have h3 : (p : ℤ) ∣ k ^ p - k := by
       rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
       push_cast
       rw [ZMod.pow_card, sub_self]
-    have := dvd_sub h2 h3
-    rwa [show k ^ p - 1 - (k ^ p - k) = k - 1 by ring] at this
-  obtain ⟨j, hj⟩ := hk1
+    simpa using dvd_sub h2 h3
   -- the norm map
   obtain ⟨x, hx⟩ : ∃ x, x = u * s⁻¹ := ⟨_, rfl⟩
   rw [← hx] at hu
@@ -3216,21 +2900,17 @@ private theorem exists_conj_of_odd {G : Type*} [Group G] [Finite G] {p : ℕ} (h
     simp only [one_pow, mul_one] at h2
     rw [← hj, add_sub_cancel] at h2
     obtain ⟨l, hl⟩ := h2
-    have h3 : ∑ i ∈ Finset.range p, k ^ i = p * (1 + p * l) := by linarith
-    rw [h3, zpow_mul, zpow_natCast] at h1
+    rw [show ∑ i ∈ Finset.range p, k ^ i = p * (1 + p * l) by linarith, zpow_mul,
+      zpow_natCast] at h1
     -- `x ^ p` has `p`-power order and `(x ^ p) ^ (1 + p l) = 1`
     by_contra h4
-    have h5 : (p : ℤ) ∣ 1 + p * l :=
-      (Int.natCast_dvd_natCast.mpr (hord (P.pow_mem hu p) h4)).trans
-        (orderOf_dvd_iff_zpow_eq_one.mpr h1.symm)
-    have h6 : (p : ℤ) ∣ 1 := (dvd_add_left (dvd_mul_right _ _)).mp h5
+    have h6 : (p : ℤ) ∣ 1 :=
+      (dvd_add_left (dvd_mul_right _ _)).mp (hord (P.pow_mem hu p) h4 h1.symm)
     exact hp.one_lt.ne' (Nat.dvd_one.mp (by exact_mod_cast h6))
   -- `x` lies in the group generated by `c ^ (1 - k)`
-  have h1 : zpowers x ≤ zpowers (c ^ (1 - k)) := by
-    refine le_of_card_dvd hPc (zpowers_le.mpr hu) (zpowers_le.mpr (P.zpow_mem hc _)) ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers]
-    exact (orderOf_dvd_of_pow_eq_one hxp).trans (hord (P.zpow_mem hc _) hc1)
-  obtain ⟨i, hi⟩ := h1 (mem_zpowers x)
+  obtain ⟨i, hi⟩ := mem_zpowers_of_orderOf_dvd hPc hu (P.zpow_mem hc _)
+    ((orderOf_dvd_of_pow_eq_one hxp).trans
+      (dvd_orderOf_of_mem hp hPp (P.zpow_mem hc (1 - k)) hc1))
   have hi' : (c ^ (1 - k)) ^ i = x := hi
   refine ⟨c ^ i, P.zpow_mem hc _, ?_⟩
   have h2 : s * (c ^ i)⁻¹ = (c ^ i) ^ (-k) * s := by
@@ -3250,13 +2930,7 @@ private theorem exists_conj_of_two {G : Type*} [Group G] [Finite G] {N S : Subgr
   have hPp : IsPGroup 2 P := hS.to_le inf_le_left
   -- orders
   have hSP : Nat.card S = 2 * Nat.card P := by
-    have h1 := relIndex_mul_card N S
-    have h2 : N.relIndex S = 2 := by
-      have h3 : N.relIndex S ∣ 2 := hN ▸ relIndex_dvd_index_of_normal N S
-      refine ((Nat.dvd_prime hp).mp h3).resolve_left fun h4 => hsN ?_
-      exact relIndex_eq_one.mp h4 hs
-    rw [h2, inf_comm] at h1
-    exact h1.symm
+    rw [← relIndex_mul_card N S, relIndex_eq_of_not_mem hp hN hs hsN, inf_comm]
   have hNG : Nat.card G = 2 * Nat.card N := by rw [← hN, mul_comm, N.card_mul_index]
   have hNP : Nat.card N = Nat.card P * S.index := by
     have h1 := S.card_mul_index
@@ -3275,60 +2949,13 @@ private theorem exists_conj_of_two {G : Type*} [Group G] [Finite G] {N S : Subgr
     isCyclic_of_surjective (subgroupOfEquivOfLe (inf_le_right : P ≤ N)).symm
       (MulEquiv.surjective _)
   obtain ⟨O, hO, hOc⟩ := exists_complement (G := N) hp hP'p (hP'i ▸ hSi) (C := ⊤) le_top
-    (fun n _ hn => by
-      by_cases hbot : ∀ z ∈ P', z = 1
-      · intro z hz
-        rw [hbot z hz, mul_one, one_mul]
-      push Not at hbot
-      obtain ⟨z₀, hz₀, hz₀1⟩ := hbot
-      have hdvd : 2 ∣ Nat.card P' := by
-        obtain ⟨k, hk⟩ := hP'p.exists_card_eq
-        rw [hk]
-        refine dvd_pow_self 2 ?_
-        rintro rfl
-        rw [pow_zero, Subgroup.card_eq_one] at hk
-        rw [hk] at hz₀
-        exact hz₀1 (mem_bot.mp hz₀)
-      obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-      have hzo : orderOf (z : N) = 2 := by rw [Subgroup.orderOf_coe, hz]
-      have hnz : ∀ t ∈ P', n * t * n⁻¹ ∈ P' := fun t ht => (mem_normalizer_iff.mp hn t).mp ht
-      -- the unique involution is fixed
-      have hfix : n * (z : N) * n⁻¹ = z := by
-        have h1 : zpowers (n * (z : N) * n⁻¹) ≤ zpowers (z : N) := by
-          refine le_of_card_dvd hP'c (zpowers_le.mpr (hnz _ z.2)) (zpowers_le.mpr z.2) ?_
-          rw [Nat.card_zpowers, Nat.card_zpowers]
-          refine orderOf_dvd_of_pow_eq_one ?_
-          rw [conj_pow, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
-        obtain ⟨i, hi⟩ := h1 (mem_zpowers _)
-        have hi' : (z : N) ^ i = n * (z : N) * n⁻¹ := hi
-        have hz2 : (z : N) ^ (2 : ℤ) = 1 := by
-          have := pow_orderOf_eq_one (z : N)
-          rw [hzo] at this
-          exact_mod_cast this
-        rcases Int.even_or_odd' i with ⟨l, hl | hl⟩
-        · exfalso
-          rw [hl, zpow_mul, hz2, one_zpow] at hi'
-          have h2 : (z : N) = 1 := by
-            have h3 := hi'.symm
-            rw [mul_inv_eq_one] at h3
-            exact mul_eq_left.mp h3
-          rw [h2, orderOf_one] at hzo
-          exact absurd hzo (by norm_num)
-        · rw [hl, zpow_add, zpow_mul, hz2, one_zpow, one_mul, zpow_one] at hi'
-          exact hi'.symm
-      refine commute_of_fixed hp hP'c hP'p (z := (z : N)) (m := P'.index) hnz z.2 ?_
-        (mul_inv_eq_iff_eq_mul.mp hfix) (hP'i ▸ hSi) (fun c hc => ?_)
-      · intro h
-        rw [h, orderOf_one] at hzo
-        exact absurd hzo (by norm_num)
-      · let _ : CommGroup P' := IsCyclic.commGroup
-        have h1 : n ^ P'.index ∈ P' := by
-          refine mem_of_mem_normalizer hp hP'p (hP'i ▸ hSi) (Subgroup.pow_mem _ hn _) ?_
-          obtain ⟨k, hk⟩ := hP'p.exists_card_eq
-          rw [isPGroup_zpowers_iff]
-          refine ⟨k, ?_⟩
-          rw [← hk, ← pow_mul, mul_comm, P'.card_mul_index, pow_card_eq_one']
-        exact congrArg Subtype.val (mul_comm (⟨_, h1⟩ : P') ⟨c, hc⟩))
+    (fun n _ hn z hz => by
+      by_cases hz1 : z = 1
+      · rw [hz1, mul_one, one_mul]
+      have h2 : (Nat.card N).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr
+        ((dvd_orderOf_of_mem hp hP'p hz hz1).trans (orderOf_dvd_natCard z))
+      exact (mem_centralizer_iff.mp (IsCyclic.normalizer_le_centralizer
+        (P := hP'p.toSylow (hP'i ▸ hSi)) h2 hP'c hn) z hz).symm)
   let K : Subgroup G := O.map N.subtype
   have hKmem (u : G) : u ∈ K ↔ u ∈ N ∧ u ^ S.index = 1 := by
     constructor
@@ -3346,12 +2973,8 @@ private theorem exists_conj_of_two {G : Type*} [Group G] [Finite G] {N S : Subgr
       rw [conj_pow, hu.2, mul_one, mul_inv_cancel]⟩
   have hKcard : Nat.card K = Nat.card O :=
     Nat.card_congr (O.equivMapOfInjective _ N.subtype_injective).toEquiv.symm
-  have hSK {u : G} (h1 : u ∈ S) (h2 : u ∈ K) : u = 1 := by
-    obtain ⟨k, hk⟩ := isPGroup_zpowers_iff.mp (isPGroup_zpowers_of_mem hS h1)
-    have h3 := pow_gcd_eq_one.mpr ⟨((hKmem u).mp h2).2, hk⟩
-    have h4 : (S.index).Coprime (2 ^ k) :=
-      (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr hSi)).symm
-    rwa [h4, pow_one] at h3
+  have hSK {u : G} (h1 : u ∈ S) (h2 : u ∈ K) : u = 1 :=
+    eq_one_of_pow_eq_one hp hS h1 hSi ((hKmem u).mp h2).2
   have hcompl : IsComplement' S K := by
     refine isComplement'_of_card_mul_and_disjoint ?_ ?_
     · rw [hKcard, hSP, hNG]
@@ -3395,9 +3018,7 @@ private theorem commute_conjBy {G : Type*} [Group G] {A : Subgroup G} {u : G}
     (hA : ∀ a ∈ A, a * u = u * a)
     (g : G) : ∀ w ∈ conjBy g A, w * (g * u * g⁻¹) = (g * u * g⁻¹) * w := by
   rintro _ ⟨a, ha, rfl⟩
-  change g * a * g⁻¹ * (g * u * g⁻¹) = g * u * g⁻¹ * (g * a * g⁻¹)
-  rw [show g * a * g⁻¹ * (g * u * g⁻¹) = g * (a * u) * g⁻¹ by group, hA a ha]
-  group
+  exact (Commute.conj_iff g).mpr (hA a ha)
 
 /-- The situation after choosing an invariant Hall subgroup: $N$ is normal of prime index $p$, $S$
 is a Sylow $p$-subgroup normalizing $H \le N$, the Sylow subgroups of $H$ are cyclic, $S \cap N$ is
@@ -3517,13 +3138,9 @@ private theorem exists_part_self {X : Subgroup G} (hXN : X ≤ N) (hXs : ∀ x �
     exact ⟨conjBy g X, hg.trans h.sylH.le, fun y hy => hSc _ (hg hy).1 _ h.mem, card_conjBy g X⟩
   · have hS1 : IsSyl p S ⊤ :=
       ⟨le_top, h.isPGroup, by rw [relIndex_top_right]; exact h.not_dvd⟩
-    have h1 : IsPGroup p (X ⊔ zpowers s : Subgroup G) := by
-      refine hX.to_sup_of_normal_right' (isPGroup_zpowers_of_mem h.isPGroup h.mem) fun x hx => ?_
-      rw [mem_normalizer_iff_forall]
-      rintro _ ⟨i, rfl⟩
-      refine ⟨i, ?_⟩
-      change s ^ i = x * s ^ i * x⁻¹
-      rw [((show Commute x s from hXs x hx).zpow_right i).eq, mul_inv_cancel_right]
+    have h1 : IsPGroup p (X ⊔ zpowers s : Subgroup G) :=
+      hX.to_sup_of_normal_right' (isPGroup_zpowers_of_mem h.isPGroup h.mem) fun x hx =>
+        mem_normalizer_zpowers (hXs x hx)
     obtain ⟨g, -, hg⟩ := hS1.exists_conj_le h.prime le_top h1
     have hgs : g * s * g⁻¹ ∈ S := conjBy_le_iff.mp hg _ (mem_sup_right (mem_zpowers s))
     obtain ⟨t, ht, hts⟩ := h.exists_conj_of_not_comm hSc hgs
@@ -3648,19 +3265,10 @@ private theorem exists_part_of_not_commute {r : ℕ} (hr : r.Prime) (hrp : r ≠
   -- a fixed point of `R` in the coset of `s`
   obtain ⟨τ, hτS, hτN, hτR⟩ : ∃ τ ∈ S, s⁻¹ * τ ∈ N ∧ ∀ t ∈ R, t * τ = τ * t := by
     let Ω := {y : G // y ∈ S ∧ s⁻¹ * y ∈ N}
-    let _ : MulAction R Ω :=
-      { smul := fun t y => ⟨t * y * (t : G)⁻¹, hRS t t.2 y y.2.1, by
-          have h1 := N.mul_mem y.2.2 (h.comm_mem y t)
-          rwa [show s⁻¹ * (y : G) * ((y : G)⁻¹ * (t * y * (t : G)⁻¹)) =
-            s⁻¹ * (t * y * (t : G)⁻¹) by group] at h1⟩
-        one_smul := fun y => Subtype.ext (by
-          change ((1 : R) : G) * y * ((1 : R) : G)⁻¹ = y
-          simp)
-        mul_smul := fun t t' y => Subtype.ext (by
-          change ((t * t' : R) : G) * y * ((t * t' : R) : G)⁻¹ =
-            t * (t' * y * (t' : G)⁻¹) * (t : G)⁻¹
-          simp only [Subgroup.coe_mul]
-          group) }
+    let _ : MulAction R Ω := conjAction R {y | y ∈ S ∧ s⁻¹ * y ∈ N} fun t ht y hy =>
+      ⟨hRS t ht y hy.1, by
+        have h1 := N.mul_mem hy.2 (h.comm_mem y t)
+        rwa [show s⁻¹ * y * (y⁻¹ * (t * y * t⁻¹)) = s⁻¹ * (t * y * t⁻¹) by group] at h1⟩
     have hcard : Nat.card Ω = Nat.card (S ⊓ N : Subgroup G) := by
       refine Nat.card_congr ((Equiv.mulLeft s⁻¹).subtypeEquiv fun y => ?_)
       simp only [Equiv.coe_mulLeft, mem_inf]
@@ -3715,11 +3323,7 @@ private theorem exists_part_of_not_commute {r : ℕ} (hr : r.Prime) (hrp : r ≠
         refine ⟨?_, ?_⟩
         · obtain ⟨v, hv, rfl⟩ := hw
           exact h.normal.conj_mem v (hWN hv) k
-        · refine mem_normalizer_iff_forall.mpr ?_
-          rintro _ ⟨i, rfl⟩
-          refine ⟨i, ?_⟩
-          change z ^ i = w * z ^ i * w⁻¹
-          rw [((show Commute w z from hWk w hw).zpow_right i).eq, mul_inv_cancel_right]
+        · exact mem_normalizer_zpowers (hWk w hw)
       have hWr : IsPGroup r W := isPGroup_conjBy g hX
       obtain ⟨a, haA, ha⟩ :=
         (hRN.mono hRA inf_le_left).exists_conj_le hr hWA (isPGroup_conjBy k hWr)
@@ -3752,19 +3356,11 @@ private theorem exists_part_of_not_commute {r : ℕ} (hr : r.Prime) (hrp : r ≠
     have hTN : ∀ x ∈ T, x ∈ N → x = 1 := by
       intro x hxT hxN
       by_contra hx1
-      obtain ⟨i, hi⟩ := isPGroup_zpowers_iff.mp (isPGroup_zpowers_of_mem hT.isPGroup hxT)
-      obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hi)
-      have hj0 : j ≠ 0 := by
-        rintro rfl
-        exact hx1 (orderOf_eq_one_iff.mp (by simpa using hj))
-      obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-      have h2 : x ^ p ^ l = 1 := by
-        refine hcent _ (N.pow_mem hxN _) ?_ (hCmem.mp (C.pow_mem (hT.le hxT) _))
-        rw [← pow_mul, ← pow_succ, ← hj, pow_orderOf_eq_one]
-      have h3 := orderOf_dvd_of_pow_eq_one h2
-      rw [hj] at h3
-      have h4 := Nat.le_of_dvd (pow_pos hp.pos _) h3
-      exact absurd h4 (not_le.mpr (Nat.pow_lt_pow_right hp.one_lt (Nat.lt_succ_self l)))
+      have h0 := dvd_orderOf_of_mem hp hT.isPGroup hxT hx1
+      have h1 := orderOf_pow_orderOf_div (orderOf_pos x).ne' h0
+      rw [hcent _ (N.pow_mem hxN _) (by rw [← pow_mul, Nat.div_mul_cancel h0, pow_orderOf_eq_one])
+        (hCmem.mp (C.pow_mem (hT.le hxT) _)), orderOf_one] at h1
+      exact hp.one_lt.ne h1
     obtain ⟨c, hcC, hc⟩ := hT.exists_conj_le hp (zpowers_le.mpr huC)
       (isPGroup_zpowers_iff.mpr ⟨1, by
         rw [pow_one, conj_pow, h.pow, mul_one, mul_inv_cancel]⟩)
@@ -3787,15 +3383,10 @@ private theorem exists_part_of_not_commute {r : ℕ} (hr : r.Prime) (hrp : r ≠
     have hδ : ∀ x ∈ S, (w⁻¹ * (n⁻¹ * w * n)) * x = x * (w⁻¹ * (n⁻¹ * w * n)) := by
       refine commute_of_normalizer hp h.index h.isPGroup h.not_dvd hSc
         (mul_mem (inv_mem hwn) (mul_mem (mul_mem (inv_mem hn) hwn) hn)) fun c hc => ?_
-      obtain ⟨⟨q, hq⟩, hgen⟩ := hPc.exists_generator
       have hpow (v : G) (hv : v ∈ normalizer (S : Set G)) :
           ∃ k : ℤ, ∀ x ∈ S ⊓ N, v * x * v⁻¹ = x ^ k := by
-        obtain ⟨k, hk⟩ := hgen ⟨_, h.conj_mem_inter hv q hq⟩
-        have hk' : q ^ k = v * q * v⁻¹ := congrArg Subtype.val hk
-        refine ⟨k, fun x hx => ?_⟩
-        obtain ⟨j, hj⟩ := hgen ⟨x, hx⟩
-        have hj' : q ^ j = x := congrArg Subtype.val hj
-        rw [← hj', ← conj_zpow, ← hk', ← zpow_mul, ← zpow_mul, mul_comm]
+        obtain ⟨k, hk⟩ := exists_zpow_conj hPc (h.conj_mem_inter hv)
+        exact ⟨k, fun x hx => by simpa using hk 1 x hx⟩
       obtain ⟨k, hk⟩ := hpow w hwn
       obtain ⟨l, hl⟩ := hpow n hn
       -- compare `n⁻¹ w n` and `w` on `c`
@@ -3896,18 +3487,9 @@ private theorem exists_part_of_normalizes {G : Type} [Group G] [Finite G] {p : �
       have h1 : (u⁻¹ * s) ^ p = 1 := by
         rw [(show Commute u⁻¹ s from hSc _ (S.inv_mem huS) _ h.mem).mul_pow, h.pow, inv_pow, hup]
         simp
-      have h2 : zpowers (u⁻¹ * s) ≤ zpowers z := by
-        refine le_of_card_dvd hPc
-          (zpowers_le.mpr ⟨S.mul_mem (S.inv_mem huS) h.mem, hus⟩) (zpowers_le.mpr hz) ?_
-        rw [Nat.card_zpowers, Nat.card_zpowers]
-        refine (orderOf_dvd_of_pow_eq_one h1).trans ?_
-        obtain ⟨i, hi⟩ := isPGroup_zpowers_iff.mp (isPGroup_zpowers_of_mem h.isPGroup hz.1)
-        obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hi)
-        rw [hj]
-        refine dvd_pow_self p ?_
-        rintro rfl
-        exact hz1 (orderOf_eq_one_iff.mp (by simpa using hj))
-      obtain ⟨i, hi⟩ := h2 (mem_zpowers _)
+      obtain ⟨i, hi⟩ := mem_zpowers_of_orderOf_dvd hPc
+        ⟨S.mul_mem (S.inv_mem huS) h.mem, hus⟩ hz ((orderOf_dvd_of_pow_eq_one h1).trans
+          (dvd_orderOf_of_mem hp h.isPGroup hz.1 hz1))
       have hi' : z ^ i = u⁻¹ * s := hi
       have h3 : Commute w (u * (u⁻¹ * s)) := by
         rw [← hi']
@@ -4014,21 +3596,12 @@ private theorem exists_hallIn_centralizer {G : Type} [Group G] [Finite G] {π : 
     have e1 : H.relIndex U * U.index = H.relIndex N * p := by
       rw [relIndex_mul_index le_sup_left, ← hN, relIndex_mul_index hH.le]
     have e2 : p ∣ H.relIndex U := by
-      have e3 : N.relIndex U = p := by
-        have e4 : N.relIndex U ∣ p := hN ▸ relIndex_dvd_index_of_normal N U
-        refine ((Nat.dvd_prime hp).mp e4).resolve_left fun e5 => hsN ?_
-        exact relIndex_eq_one.mp e5 (mem_sup_right (mem_zpowers s))
+      have e3 : N.relIndex U = p :=
+        relIndex_eq_of_not_mem hp hN (mem_sup_right (mem_zpowers s)) hsN
       have e4 := relIndex_mul_relIndex H (N ⊓ U) U (le_inf hH.le le_sup_left) inf_le_right
       rw [inf_relIndex_right, e3] at e4
       exact Dvd.intro_left _ e4
-    obtain ⟨c, hc⟩ := e2
-    obtain ⟨d, hd'⟩ := h1
-    rw [hc, hd'] at e1
-    have e5 : p * (c * d) = H.relIndex N := by
-      refine Nat.eq_of_mul_eq_mul_right hp.pos ?_
-      rw [← e1]
-      ring
-    exact hH.not_mem p hp ⟨_, e5.symm⟩ hpπ
+    exact hH.not_mem p hp (Nat.dvd_of_mul_dvd_mul_right hp.pos (e1 ▸ Nat.mul_dvd_mul e2 h1)) hpπ
   have hSH : ∀ x ∈ S, ∀ h ∈ H, x * h * x⁻¹ ∈ H := fun x hx =>
     mem_normalizer_iff_forall.mp (hUn (hS.le hx))
   -- `S ⊓ N` is a Sylow subgroup of `H` and of `N`
@@ -4045,39 +3618,17 @@ private theorem exists_hallIn_centralizer {G : Type} [Group G] [Finite G] {π : 
     have h5 : y = 1 := by
       obtain ⟨i, rfl⟩ := hy
       by_contra h6
-      have h7 : zpowers s ≤ zpowers (s ^ i) := by
-        have hcs : IsCyclic (zpowers s) := inferInstance
-        refine le_of_card_dvd hcs le_rfl (zpowers_le.mpr ⟨i, rfl⟩) ?_
-        have hso : orderOf s = p := orderOf_eq_prime hs (fun h => hsN (h ▸ N.one_mem))
-        rw [Nat.card_zpowers, Nat.card_zpowers, hso]
-        have h8 : orderOf (s ^ i) ∣ p := by
-          refine orderOf_dvd_of_pow_eq_one ?_
-          rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hs, one_zpow]
-        rcases (Nat.dvd_prime hp).mp h8 with h9 | h9
-        · exact absurd (orderOf_eq_one_iff.mp h9) h6
-        · rw [h9]
-      exact hsN ((zpowers_le.mpr h4) (h7 (mem_zpowers s)))
+      refine hsN (zpowers_le.mpr h4 (mem_zpowers_of_orderOf_dvd (C := zpowers s) inferInstance
+        (mem_zpowers s) ⟨i, rfl⟩ ?_))
+      exact (orderOf_dvd_of_pow_eq_one hs).trans (dvd_orderOf_of_mem hp hsp ⟨i, rfl⟩ h6)
     simpa [h5] using hz
   have hPp : IsPGroup p (S ⊓ N : Subgroup G) := hS.isPGroup.to_le inf_le_left
   have hsylN : IsSyl p (S ⊓ N) N := by
     refine ⟨inf_le_right, hPp, fun hd => hSi ?_⟩
-    have e1 := relIndex_mul_card N S
-    have e2 : N.relIndex S = p := by
-      have e4 : N.relIndex S ∣ p := hN ▸ relIndex_dvd_index_of_normal N S
-      exact ((Nat.dvd_prime hp).mp e4).resolve_left fun e5 => hsN (relIndex_eq_one.mp e5 hsS')
-    have e3 := relIndex_mul_card (S ⊓ N) N
-    rw [inf_eq_left.mpr (inf_le_right : S ⊓ N ≤ N)] at e3
-    have e4 := N.card_mul_index
-    have e5 := S.card_mul_index
-    rw [e2, inf_comm] at e1
-    rw [hN, ← e3] at e4
-    rw [← e1, ← e4] at e5
-    have e6 : S.index = (S ⊓ N).relIndex N := by
-      refine Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hp.pos
-        (Nat.card_pos (α := (S ⊓ N : Subgroup G)))) ?_
-      rw [e5]
-      ring
-    rwa [e6]
+    have e1 := relIndex_mul_index (inf_le_left : S ⊓ N ≤ S)
+    rw [inf_relIndex_left, relIndex_eq_of_not_mem hp hN hsS' hsN,
+      ← relIndex_mul_index (inf_le_right : S ⊓ N ≤ N), hN, mul_comm] at e1
+    rwa [Nat.eq_of_mul_eq_mul_right hp.pos e1]
   have hsylH : IsSyl p (S ⊓ N) H := hsylN.mono hPH hH.le
   have hset : Setup p N S H s :=
     ⟨hp, hNn, hN, hS.isPGroup, hSi, hSH, hH.le, hZ, hsylH, hsylN, hsS', hsN, hs⟩
@@ -4101,20 +3652,10 @@ private theorem exists_hallIn_centralizer {G : Type} [Group G] [Finite G] {π : 
     (fun x hx => mem_centralizer_singleton_iff.mp (hX.le hx).2) hX.isPGroup
   have hYK : Y ≤ H ⊓ centralizer {s} :=
     le_inf hYH fun y hy => mem_centralizer_singleton_iff.mpr (hYs y hy)
-  apply hX.not_dvd
-  have e1 := relIndex_mul_card (H ⊓ centralizer {s}) (N ⊓ centralizer {s})
-  rw [inf_eq_left.mpr (inf_le_inf_right _ hH.le)] at e1
-  have e2 := relIndex_mul_card X (N ⊓ centralizer {s})
-  rw [inf_eq_left.mpr hX.le] at e2
   obtain ⟨c, hc⟩ := card_dvd_of_le hYK
-  rw [hc, hYX, ← e2] at e1
-  have e3 : X.relIndex (N ⊓ centralizer {s}) =
-      (H ⊓ centralizer {s}).relIndex (N ⊓ centralizer {s}) * c := by
-    refine Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := X)) ?_
-    rw [← e1]
-    ring
-  rw [e3]
-  exact hd.mul_right c
+  have e1 := relIndex_mul_card_of_le (inf_le_inf_right (centralizer {s}) hH.le)
+  rw [← relIndex_mul_card_of_le hX.le, hc, hYX, mul_comm (Nat.card X), ← mul_assoc] at e1
+  exact hX.not_dvd (Nat.eq_of_mul_eq_mul_right Nat.card_pos e1 ▸ hd.mul_right c)
 
 end
 
