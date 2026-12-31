@@ -194,8 +194,10 @@ precise meaning. The source calls the four constants relative weights of the cos
 existence theorem it assumes, instead of (34), its (16): `Q` convex and lower semicontinuous on
 `(0, c₀]`, `Q(x) → +∞` as `x → 0⁺` and `Q(c₀) = 0`; on `[c₋, c₀]`, (34) gives what that proof
 uses. The source takes `c₋ > 0` and `T₁ < T`; the statement assumes `0 < c₋` and
-`T₁ ≤ T` (for `0 ≤ T`). It takes `δ` a positive rate; the admissible set needs `0 ≤ δ`. `Q'` on
-`[c₋, c₀]` is the derivative within `[c₋, c₀]`.
+`T₁ ≤ T` (for `0 ≤ T`). For `0 ≤ Z` alone, `0 ≤ c₋` suffices: it makes the kernel
+`c s β₀ Γ` of the Volterra equation nonnegative, and the forcing term `F` is nonnegative as well.
+The source takes `δ` a positive rate; the admissible set needs `0 ≤ δ`. `Q'` on `[c₋, c₀]` is the
+derivative within `[c₋, c₀]`.
 
 Source: arXiv:2405.06628, Section 4 (the proposition on the Volterra equation and the existence
 theorem) and Section 5 (the proposition on the dual system and the first-order optimality
