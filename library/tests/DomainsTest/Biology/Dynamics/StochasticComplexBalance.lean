@@ -15,7 +15,7 @@ import Domains.Biology.Dynamics.StochasticComplexBalance
 
 For the one-reaction network `A → 0` under mass action, the empty state is an irreducible
 component with no active reaction, and the point mass there is a complex balanced stationary
-distribution on it.
+distribution, hence a stationary distribution, on it.
 -/
 
 open MathlibExt.Biology.Dynamics.ComplexBalanced
@@ -58,7 +58,8 @@ example : (gammaNetwork N {0}).IsWeaklyReversible := fun r =>
   absurd (of_eq_true r.2) (not_isActiveOn_zero r.1)
 
 -- The point mass at the empty state is a complex balanced stationary distribution on it.
-example (κ : Fin 1 → ℝ) : IsComplexBalancedStationaryOn N (N.propensity κ) {0} δ := by
+private theorem pointMass_isComplexBalancedStationaryOn (κ : Fin 1 → ℝ) :
+    IsComplexBalancedStationaryOn N (N.propensity κ) {0} δ := by
   refine ⟨⟨fun x => ?_, fun x => ?_⟩, ?_, fun x hx => ?_, ?_⟩
   · unfold δ
     split_ifs <;> norm_num
@@ -78,5 +79,10 @@ example (κ : Fin 1 → ℝ) : IsComplexBalancedStationaryOn N (N.propensity κ)
     convert hasSum_ite_eq (0 : Fin 1 → ℕ) (1 : ℝ)
   · simpa [δ] using hx
   · rintro y' (⟨r, -⟩ | ⟨r, -⟩) <;> exact absurd (of_eq_true r.2) (not_isActiveOn_zero r.1)
+
+-- In particular it is a stationary distribution on the empty state.
+example (κ : Fin 1 → ℝ) : IsStationaryDistributionOn N (N.propensity κ) {0} δ :=
+  let h := pointMass_isComplexBalancedStationaryOn κ
+  ⟨h.1, h.2.1, h.2.2.1⟩
 
 end StochasticComplexBalanceTest

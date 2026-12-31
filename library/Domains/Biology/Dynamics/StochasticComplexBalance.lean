@@ -24,6 +24,8 @@ fits into `x`, `N.src r ≤ x`.
 * `IsActiveOn N Γ r`: reaction `r` is active on some state of the set `Γ`.
 * `gammaNetwork N Γ`: the `Γ`-network, made of the reactions active somewhere on `Γ`, and
   `gammaSpecies N Γ`: the species occurring in its complexes.
+* `IsStationaryDistributionOn N lam Γ π`: `π` is a stationary probability distribution
+  vanishing off `Γ`.
 * `IsComplexBalancedStationaryOn N lam Γ π`: `π` is a stationary probability distribution
   vanishing off `Γ` such that, at every complex `y'` of the `Γ`-network and every `x ∈ Γ`, the
   probability flux of the `Γ`-network reactions into `x` with product `y'` equals the flux out
@@ -81,6 +83,13 @@ noncomputable def gammaSpecies [Fintype S] (N : ReactionNetwork S ρ) (Γ : Set 
     Finset S := by
   classical
   exact Finset.univ.filter fun s => ∃ r, IsActiveOn N Γ r ∧ (N.src r s ≠ 0 ∨ N.prod r s ≠ 0)
+
+/-- `π` is a stationary distribution on `Γ` for the intensities `lam` (`lam r x` is the rate of
+reaction `r` at state `x`): a nonnegative solution of the global master equation on all of `ℕ^S`
+(`IsStationaryMeasure N lam π`) that sums to `1` and vanishes off `Γ`. -/
+def IsStationaryDistributionOn [Fintype ρ] (N : ReactionNetwork S ρ)
+    (lam : ρ → (S → ℕ) → ℝ) (Γ : Set (S → ℕ)) (π : (S → ℕ) → ℝ) : Prop :=
+  IsStationaryMeasure N lam π ∧ HasSum π 1 ∧ ∀ x ∉ Γ, π x = 0
 
 /-- `π` is a complex balanced stationary distribution on `Γ` for the intensities `lam`
 (`lam r x` is the rate of reaction `r` at state `x`). It asks four things:
