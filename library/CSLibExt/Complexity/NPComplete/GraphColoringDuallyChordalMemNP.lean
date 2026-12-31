@@ -10,14 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphColoringDuallyChordalDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.DuallyChordalRaw
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Tactic.Linarith
+import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # GRAPH K-COLORABILITY on dually chordal graphs belongs to NP
@@ -43,169 +41,122 @@ derived here.
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphColoringDuallyChordal
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability BinaryNatEncoding
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring
-  (GraphColoringInstance Graph GraphColoringFeasible)
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
-  (gcCheck isPolyTime_gcCheck ok witness_length_le)
-open MetaMathlibExt.Complexity.NPComplete.DuallyChordalRaw
-  (Row OrderingOK duallyChordal_of_orderingOK exists_orderingOK length_bitEncode_rows_le
-    orderingRaw orderingRaw_iff polyOrderingRaw)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding
+open GraphColoring (GraphColoringInstance Graph GraphColoringFeasible)
+open DuallyChordalRaw (Row OrderingOK orderingRaw)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
--- Certificate format: under the repository's canonical `MetaMathlibExt.BitstringEncoding`, an
--- instance `(n, es, K)` is paired with `(cs, rs)` where `cs : List (ℕ × ℕ)` gives endpoint color
--- pairs along `es` for `GraphColoring.Verification.gcCheck`, and `rs : List DuallyChordalRaw.Row`
--- gives a maximum neighbourhood ordering of the active edge endpoints for
--- `DuallyChordalRaw.orderingRaw`. Isolated vertices are handled implicitly.
-private abbrev Bits := List Bool
-private abbrev Cert := List (ℕ × ℕ) × List Row
+-- Certificate: `(cs, rs)`: the rows `rs` of a maximum neighbourhood ordering of the vertices on an
+-- edge (`DuallyChordalRaw.OrderingOK`), and the colors `cs` of the vertices of these rows, in
+-- order. Isolated vertices have no row; `colorOf` gives them the color `0`.
+private abbrev Cert := List ℕ × List Row
 
-private def verifyRaw (s : Bits) : Bool :=
-  let x := firstFrame s
-  let w := afterFrame s
-  let nB := firstFrame x
-  let esB := firstFrame (afterFrame x)
-  let kB := afterFrame (afterFrame x)
-  let csB := firstFrame w
-  let rsB := afterFrame w
-  (bitDecode (α := GraphColoringInstance) x).isSome &&
-    (bitDecode (α := Cert) w).isSome &&
-    decide (decodeNat [] < decodeNat kB) &&
-    !decide (decodeNat nB < decodeNat kB) &&
-    gcCheck x csB &&
-    orderingRaw nB esB rsB
+-- The color of the vertex `v`: the entry of `cs` at the position of the first row of `v` in `rs`,
+-- or `0` when there is none.
+private def colorOf (c : Cert) (v : ℕ) : ℕ := c.1.getD ((c.2.map (·.2.1)).idxOf v) 0
 
-private def verify (q : Bits × Bits) : Bool :=
-  verifyRaw (delimit q.1 ++ q.2)
+-- The verifier on decoded data. `DuallyChordalRaw.orderingRaw` decides the ordering condition on
+-- encodings.
+private def check (q : GraphColoringInstance × Cert) : Bool :=
+  decide (q.1.2.1.Nodup ∧ ∀ e ∈ q.1.2.1,
+      e.1 < q.1.1 ∧ e.2 < q.1.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ q.1.2.1) &&
+    decide (0 < q.1.2.2 ∧ q.1.2.2 ≤ q.1.1) &&
+    decide ((∀ a ∈ q.2.1, a < q.1.2.2) ∧ ∀ e ∈ q.1.2.1, colorOf q.2 e.1 ≠ colorOf q.2 e.2) &&
+    orderingRaw (bitEncode q.1.1) (bitEncode q.1.2.1) (bitEncode q.2.2)
 
-private theorem polyVerifyRaw : IsPolyTime verifyRaw := by
-  have hx := polyFirstFrame
-  have hw := polyAfterFrame
-  have hn := hx.comp polyFirstFrame
-  have hes := (hx.comp polyAfterFrame).comp polyFirstFrame
-  have hk := (hx.comp polyAfterFrame).comp polyAfterFrame
-  have hcs := hw.comp polyFirstFrame
-  have hrs := hw.comp polyAfterFrame
-  have hPair : PolyDecodable (ℕ × ℕ) := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hInst : PolyDecodable GraphColoringInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list hPair) polyDecodable_nat)
-  have hRow : PolyDecodable Row :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat hPair)
-  have hCert : PolyDecodable Cert :=
-    polyDecodable_prod (polyDecodable_list hPair) (polyDecodable_list hRow)
-  have hgc : IsPolyTime fun s => gcCheck (firstFrame s) (firstFrame (afterFrame s)) :=
-    (StreamScan.polyPair hx hcs).comp isPolyTime_gcCheck
-  exact IsPolyTime.combine Bool.and
-    (IsPolyTime.combine Bool.and
-      (IsPolyTime.combine Bool.and
-        (IsPolyTime.combine Bool.and
-          (IsPolyTime.combine Bool.and (hInst _ hx) (hCert _ hw))
-          (polyNatLt (polyConst []) hk))
-        (polyNotB (polyNatLt hn hk)))
-      hgc)
-    (polyOrderingRaw hn hes hrs)
+private theorem check_iff {n K : ℕ} {es : List (ℕ × ℕ)} {c : Cert} :
+    check ((n, es, K), c) = true ↔
+      GraphColoring.WellFormed (n, es, K) ∧ (0 < K ∧ K ≤ n) ∧
+        ((∀ a ∈ c.1, a < K) ∧ ∀ e ∈ es, colorOf c e.1 ≠ colorOf c e.2) ∧ OrderingOK n es c.2 := by
+  have h : Computability.decodeNat (bitEncode n) = n := Option.some.inj (bitDecode_bitEncode n)
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc, GraphColoring.WellFormed,
+    DuallyChordalRaw.orderingRaw_iff (bitDecode_bitEncode es) (bitDecode_bitEncode c.2), h]
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hunpack : IsPolyTime fun s =>
-      delimit (unframeBits (firstFrame s)) ++ unframeBits (afterFrame s) :=
-    polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  exact polyFromRaw (hunpack.comp polyVerifyRaw) fun ⟨x, w⟩ => by
-    change verifyRaw
-      (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-        unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) =
-      verify (x, w)
-    rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
-    rfl
+private theorem sound {i : GraphColoringInstance} {c : Cert} (h : check (i, c) = true) :
+    WellFormed i ∧ GraphColoringFeasible i := by
+  obtain ⟨n, es, K⟩ := i
+  obtain ⟨hw, hK, ⟨hc, hne⟩, ho⟩ := check_iff.mp h
+  refine ⟨⟨hw, hK, DuallyChordalRaw.duallyChordal_of_orderingOK hw ho⟩,
+    ⟨SimpleGraph.Coloring.mk (fun v => ⟨colorOf c v, ?_⟩) fun {u v} huv => ?_⟩⟩
+  · rw [colorOf, List.getD_eq_getElem?_getD]
+    cases hj : c.1[(c.2.map (·.2.1)).idxOf v.val]? with
+    | none => exact hK.1
+    | some a => exact hc a (List.mem_of_getElem? hj)
+  · rw [Ne, Fin.mk.injEq]
+    exact huv.2.elim (hne _) fun h => (hne _ h).symm
 
-private theorem verify_decoded_iff {x w : Bits} {n K : ℕ} {es cs : List (ℕ × ℕ)}
-    {rs : List Row}
-    (hx : bitDecode (α := GraphColoringInstance) x = some (n, es, K))
-    (hw : bitDecode (α := Cert) w = some (cs, rs)) :
-    verify (x, w) = true ↔
-      0 < K ∧ K ≤ n ∧ ok n K es cs = true ∧ OrderingOK n es rs := by
-  have h1 : firstFrame (delimit x ++ w) = x := firstFrame_delimit x w
-  have h2 : afterFrame (delimit x ++ w) = w := afterFrame_delimit x w
-  obtain ⟨hnB, hesK⟩ := decode_pair_fields hx
-  obtain ⟨hesB, hkB⟩ := decode_pair_fields hesK
-  obtain ⟨hcsB, hrsB⟩ := decode_pair_fields hw
-  have hnil : decodeNat [] = 0 := rfl
-  unfold verify verifyRaw
-  simp only [h1, h2, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    hnil, Option.some.inj hnB, Option.some.inj hkB, decide_eq_true_eq, Bool.not_eq_true',
-    decide_eq_false_iff_not, Nat.not_lt, gcCheck, hcsB, orderingRaw_iff hesB hrsB]
-  tauto
+-- A yes-instance has an accepted certificate of encoded length at most `9 L ^ 2 + 1`, where `L`
+-- is the encoded length of the instance.
+private theorem complete {i : GraphColoringInstance} (hw : WellFormed i)
+    (hf : GraphColoringFeasible i) :
+    ∃ c : Cert, check (i, c) = true ∧ (bitEncode c).length ≤ 9 * (bitEncode i).length ^ 2 + 1 := by
+  obtain ⟨n, es, K⟩ := i
+  obtain ⟨hw, hK, hdc⟩ := hw
+  obtain ⟨C⟩ := hf
+  obtain ⟨rs, ho, hl, hb⟩ := DuallyChordalRaw.exists_orderingOK hw hdc
+  dsimp only at C hK hl hb
+  let col : ℕ → ℕ := fun v => if h : v < n then C ⟨v, h⟩ else 0
+  have hcol : ∀ v, col v < K := fun v => by
+    dsimp only [col]
+    split
+    · exact (C _).isLt
+    · exact hK.1
+  have hget : ∀ v ∈ rs.map (·.2.1), colorOf ((rs.map (·.2.1)).map col, rs) v = col v :=
+    fun v hv => by
+      dsimp only [colorOf]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_idxOf hv]
+      rfl
+  have hcs : ∀ a ∈ (rs.map (·.2.1)).map col, a < K := List.forall_mem_map.mpr fun v _ => hcol v
+  refine ⟨((rs.map (·.2.1)).map col, rs), check_iff.mpr ⟨hw, hK, ⟨hcs, fun e he => ?_⟩, ho⟩, ?_⟩
+  · obtain ⟨⟨r, hr, h₁⟩, s, hs, h₂⟩ := (DuallyChordalRaw.orderingOK_iff.mp ho).2.2.2.1 e he
+    obtain ⟨hu, hv, hne, -⟩ := hw.2 e he
+    rw [hget _ (List.mem_map.mpr ⟨r, hr, h₁⟩), hget _ (List.mem_map.mpr ⟨s, hs, h₂⟩)]
+    dsimp only at hu hv
+    simp only [col, hu, hv, ↓reduceDIte]
+    exact fun h => C.valid (v := ⟨e.1, hu⟩) (w := ⟨e.2, hv⟩)
+      ⟨fun h => hne (congrArg Fin.val h), Or.inl he⟩ (Fin.ext h)
+  · have hE := PolyRaw.length_le_encode_list es
+    have h₁ := PolyRaw.length_encode_list_le _ n.size fun a ha =>
+      (BinaryNatEncoding.length_bitEncode a).trans_le (Nat.size_le_size ((hcs a ha).le.trans hK.2))
+    have h₂ := DuallyChordalRaw.length_bitEncode_rows_le hb
+    simp only [List.length_map] at h₁
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    linarith [Nat.mul_le_mul_right (2 * n.size + 1) hl, Nat.mul_le_mul_right (14 * n.size + 7) hl,
+      Nat.mul_le_mul
+        (show 2 * es.length ≤ 2 * n.size + 1 + (2 * (bitEncode es).length + 1 + K.size) by omega)
+        (show 2 * n.size + 1 ≤ 2 * n.size + 1 + (2 * (bitEncode es).length + 1 + K.size) by omega)]
 
-private theorem sound {x w : Bits} (hv : verify (x, w) = true) :
-    graphColoringDuallyChordalDec x = true := by
-  have hdec : (bitDecode (α := GraphColoringInstance) x).isSome = true ∧
-      (bitDecode (α := Cert) w).isSome = true := by
-    have h' := hv
-    simp only [verify, verifyRaw, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true] at h'
-    exact h'.1.1.1.1
-  obtain ⟨⟨n, es, K⟩, hx⟩ := Option.isSome_iff_exists.mp hdec.1
-  obtain ⟨⟨cs, rs⟩, hw⟩ := Option.isSome_iff_exists.mp hdec.2
-  obtain ⟨hKpos, hKn, hok, hord⟩ := (verify_decoded_iff hx hw).mp hv
-  obtain ⟨hwf_gc, hfeas⟩ := GraphColoring.Verification.sound hok
-  have hdc := duallyChordal_of_orderingOK hwf_gc hord
-  simp only [graphColoringDuallyChordalDec, hx, decide_eq_true_eq]
-  exact ⟨⟨hwf_gc, ⟨hKpos, hKn⟩, hdc⟩, hfeas⟩
+private theorem polyOrdering : PolyRaw fun q : GraphColoringInstance × Cert =>
+    orderingRaw (bitEncode q.1.1) (bitEncode q.1.2.1) (bitEncode q.2.2) :=
+  ⟨fun s => [orderingRaw (firstFrame (firstFrame s)) (firstFrame (afterFrame (firstFrame s)))
+      (afterFrame (afterFrame s))],
+    polyBit (DuallyChordalRaw.polyOrderingRaw (polyFirstFrame.comp polyFirstFrame)
+      ((polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame)
+      (polyAfterFrame.comp polyAfterFrame)),
+    fun q => by
+      simp only [PolyRaw.encode_bool, PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit]⟩
 
-private theorem complete {x : Bits} (h : graphColoringDuallyChordalDec x = true) :
-    ∃ w : Bits, w.length ≤ 100 * (x.length + 1) ^ 2 ∧ verify (x, w) = true := by
-  dsimp only [graphColoringDuallyChordalDec] at h
-  cases hx : bitDecode (α := GraphColoringInstance) x with
-  | none => simp [hx] at h
-  | some inst =>
-    rcases inst with ⟨n, es, K⟩
-    simp only [hx, decide_eq_true_eq] at h
-    obtain ⟨⟨hwf_gc, ⟨hKpos, hKn⟩, hdc⟩, hfeas⟩ := h
-    obtain ⟨cs, hok, hcsLen, hcsBd⟩ := GraphColoring.Verification.complete hwf_gc hfeas
-    obtain ⟨rs, hord, hrsLen, hrsBd⟩ := exists_orderingOK hwf_gc hdc
-    let L := x.length
-    obtain ⟨pN, _, hx_eq, hpN, _⟩ :=
-      Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-    have hnsize : n.size ≤ L + 1 := by
-      have h1 := Cslib.Complexity.FramedCNF.length_normalizeNat_le pN
-      rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, Option.some.inj hpN,
-        BinaryNatEncoding.length_encodeNat] at h1
-      have h2 : pN.length ≤ L := by
-        have := congrArg List.length hx_eq
-        simp only [List.length_append, length_delimit] at this
-        omega
-      omega
-    have hesLen : es.length ≤ L :=
-      Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hx
-    refine ⟨bitEncode (cs, rs), ?_, (verify_decoded_iff hx (bitDecode_bitEncode (cs, rs))).mpr
-      ⟨hKpos, hKn, hok, hord⟩⟩
-    have hcsBits : (bitEncode cs).length ≤ L * (12 * L + 3) := by
-      have h1 := witness_length_le cs (2 * es.length) hcsBd
-      rw [hcsLen] at h1
-      nlinarith only [h1, hesLen]
-    have hrsBits : (bitEncode rs).length ≤ (2 * L) * (14 * (L + 1) + 7) := by
-      have h1 := length_bitEncode_rows_le hrsBd
-      dsimp only at hrsLen h1
-      have h2 : rs.length ≤ 2 * L := by omega
-      have h3 : 14 * n.size + 7 ≤ 14 * (L + 1) + 7 := by omega
-      exact h1.trans (Nat.mul_le_mul h2 h3)
-    have htot : (bitEncode (cs, rs)).length =
-        2 * (bitEncode cs).length + (bitEncode rs).length + 1 := by
-      change (delimit (bitEncode cs) ++ bitEncode rs).length = _
-      simp only [List.length_append, length_delimit]
-      omega
-    rw [htot]
-    nlinarith only [hcsBits, hrsBits]
+attribute [local fun_prop] PolyRaw.le polyOrdering in
+private theorem polyCheck : PolyRaw check := by
+  unfold check colorOf
+  simp only [← List.dedup_eq_self, ne_eq, Bool.decide_and, decide_not, List.decide_forall_mem]
+  fun_prop
 
 /-- **GRAPH K-COLORABILITY on dually chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem graphColoringDuallyChordal_mem_NP :
     graphColoringDuallyChordalDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 100 * (Polynomial.X + Polynomial.C 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_C, Polynomial.eval_X]
-  exact ⟨fun h => complete h, fun ⟨_, _, hv⟩ => sound hv⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (α := GraphColoringInstance) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_list (polyCanonical_prod cn
+      (polyCanonical_prod cn (polyCanonical_prod cn cn)))))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_list (polyDecodable_prod dn
+      (polyDecodable_prod dn (polyDecodable_prod dn dn)))))
+    (P := fun i => WellFormed i ∧ GraphColoringFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ => sound) (9 * Polynomial.X ^ 2 + 1) fun i h => by simpa using complete h.1 h.2
+  cases h : bitDecode (α := GraphColoringInstance) x <;> simp [graphColoringDuallyChordalDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringDuallyChordal
