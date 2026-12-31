@@ -4,6 +4,8 @@ Two-variable models of the phosphofructokinase step of glycolysis derived by Sel
 
 - [Unbounded oscillations of the basic Selkov system](unbounded-oscillations-of-the-basic-selkov-system.md)
 - [Late-time asymptotics of the Michaelis–Menten Selkov system](late-time-asymptotics-of-the-michaelis-menten-selkov-system.md)
+- [Positive steady state of the Michaelis–Menten Selkov system](positive-steady-state-of-the-michaelis-menten-selkov-system.md)
+- [Stability of the positive steady state of the Michaelis–Menten Selkov system](stability-of-the-positive-steady-state-of-the-michaelis-menten-selkov-system.md)
 - [Positive](positive.md)
 - [Selkov Field](selkov-field.md)
 - [Is Forward Solution](is-forward-solution.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/selkov-glycolytic-oscillator/stability-of-the-positive-steady-state-of-the-michaelis-menten-selkov-system.md"}], "id": "af_d2b2478be4604fc28a417949", "object": [{"location": {"declaration": "Domains.Biology.Dynamics.MichaelisMentenSelkov.Parameters.steadyState_stability"}}]}
