@@ -719,10 +719,6 @@ private def etaleSections (Y : (Spec A).Etale) : EtaleModules O (Spec A) ⥤ Mod
   SheafOfModules.evaluation (etaleStructureRing O (Spec A)) (op Y) ⋙
     ModuleCat.restrictScalars (etaleSectionRingHom (op Y)).hom
 
-private lemma etaleSections_map_apply (Y : (Spec A).Etale) {N N' : EtaleModules O (Spec A)}
-    (g : N ⟶ N') (x : (etaleSections O Y).obj N) :
-    ((etaleSections O Y).map g).hom x = g.val.app (op Y) x := rfl
-
 /-- The map from the module to the sections of the associated étale module. -/
 private def etaleSectionsUnit (Y : (Spec A).Etale) :
     M ⟶ (etaleSections O Y).obj (J.functor.obj M) :=

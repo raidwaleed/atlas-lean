@@ -1937,12 +1937,6 @@ private lemma oracleConst_pos {k η : ℝ} (hk : 0 ≤ k) : 0 < oracleConst k η
   rw [oracleConst]
   positivity
 
-private lemma oracleValue_nonneg (K f : ℝ → ℝ) (n : ℕ) {h : ℝ} (hh : 0 < h) :
-    0 ≤ oracleValue K f n h := by
-  have h1 : 0 ≤ lpNorm f 1 := ENNReal.toReal_nonneg
-  rw [oracleValue]
-  positivity
-
 private lemma lpNorm_two_pos {K : ℝ → ℝ} (hK2 : MemLp K 2 volume) (hK1 : ∫ x, K x = 1) :
     0 < lpNorm K 2 := by
   refine lt_of_le_of_ne ENNReal.toReal_nonneg fun h0 ↦ ?_

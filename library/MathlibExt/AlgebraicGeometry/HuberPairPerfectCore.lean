@@ -106,9 +106,6 @@ def perfectCore [CharP C.ring p] : Subring C.ring where
 
 variable [CharP C.ring p]
 
-private theorem mem_perfectCore_iff {x : C.ring} :
-    x ∈ perfectCore C p ↔ x ∈ C.powerbounded ∧ ∀ k, ∃ y, y ^ p ^ k = x := Iff.rfl
-
 /-- An element with a `p ^ k`-th power in the perfect core lies in the perfect core. -/
 private theorem mem_perfectCore_of_pow_mem {x : C.ring} (k : ℕ) (hx : x ^ p ^ k ∈ perfectCore C p) :
     x ∈ perfectCore C p := by

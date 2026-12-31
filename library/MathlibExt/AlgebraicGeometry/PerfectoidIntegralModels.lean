@@ -231,9 +231,6 @@ def saturation : Subring M.Generic where
     obtain ⟨b, hb⟩ := hx n
     exact ⟨-b, by rw [mul_neg, hb, map_neg]⟩
 
-private theorem mem_saturation_iff {x : M.Generic} :
-    x ∈ M.saturation ↔ ∀ n, ∃ b, M.incl (M.root n) * x = M.incl b := Iff.rfl
-
 /-- The elements of the integral model lie in the saturation. -/
 theorem incl_mem_saturation (b : B) : M.incl b ∈ M.saturation :=
   fun n ↦ ⟨M.root n * b, by rw [map_mul]⟩

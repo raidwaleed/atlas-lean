@@ -4758,10 +4758,6 @@ end
 
 section
 
-private lemma regc2_nn_sq {X : Finset P} {m : P → ℝ} (hm : ∀ x ∈ X, 0 ≤ m x) (f : P → ℂ) :
-    nn X m f ^ 2 = ∑ x ∈ X, ‖f x‖ ^ 2 * m x :=
-  Real.sq_sqrt (Finset.sum_nonneg fun x hx => mul_nonneg (sq_nonneg _) (hm x hx))
-
 private lemma regc2_nn_nonneg (X : Finset P) (m : P → ℝ) (f : P → ℂ) : 0 ≤ nn X m f :=
   Real.sqrt_nonneg _
 
