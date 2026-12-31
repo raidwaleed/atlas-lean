@@ -13,9 +13,14 @@ Proposition 8 of the source also states $\frac{d^2 \log Y}{d \log A_i^2} = \frac
 ## Depends on
 
 - [Nested-CES economy in standard form](nested-ces-economy-in-standard-form.md)
+- [Efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md)
+- [Output of a producer in a CES economy in standard form](output-of-a-producer-in-standard-form.md)
+- [Feasible allocation of a CES economy in standard form](feasible-allocation-in-standard-form.md)
+- [Input-output matrix of prices and an allocation](input-output-matrix-of-an-allocation.md)
 
 ## Proof depends on
 
+- [Leontief inverse of prices and an allocation](leontief-inverse-of-an-allocation.md)
 - [Hulten's theorem](hulten-s-theorem.md)
 
 ## Proof sketch

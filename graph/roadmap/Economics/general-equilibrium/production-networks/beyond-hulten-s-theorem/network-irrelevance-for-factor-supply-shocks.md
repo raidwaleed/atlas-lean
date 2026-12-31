@@ -15,6 +15,9 @@ The second statement follows from the first by differentiating the log-CES expre
 ## Depends on
 
 - [Nested-CES economy in standard form](nested-ces-economy-in-standard-form.md)
+- [Efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md)
+- [Output of a producer in a CES economy in standard form](output-of-a-producer-in-standard-form.md)
+- [Feasible allocation of a CES economy in standard form](feasible-allocation-in-standard-form.md)
 
 ## Proof depends on
 
