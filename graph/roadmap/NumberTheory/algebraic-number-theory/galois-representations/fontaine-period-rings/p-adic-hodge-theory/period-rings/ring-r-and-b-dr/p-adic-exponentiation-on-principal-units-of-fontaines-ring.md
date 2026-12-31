@@ -19,7 +19,7 @@ Let $K$ be a complete discretely valued field of characteristic zero with perfec
 
 The following are the depth-one steps to settle separately, not assertions of the exponentiation statement above. Set $U_R^1=\{x\in R:v_R(x-1)\ge1\}$.
 
-- Identify $(U_R^1)^{p^n}$ with the cutoff $v_R(x-1)\ge p^n$ for every $n\ge0$, and show that each principal unit has a $p$-power in $U_R^1$.
+- Identify $(U_R^1)^{p^n}$ with the cutoff $v_R(x-1)\ge p^n$ for every $n\ge0$, and show that each principal unit has a $p$-power in $U_R^1$. Both use $v_R(x^{p^n}-1)=p^n\,v_R(x-1)$, which holds in characteristic $p$, and the existence and uniqueness of $p^n$-th roots in the perfect ring $R$.
 - Prove that the canonical map from $U_R^1$ to $\varprojlim_n U_R^1/(U_R^1)^{p^n}$ is a topological group isomorphism for the valuation topology and discrete quotients. Check that the resulting $\mathbb Z_p$-module is torsion-free and its scalar action agrees with exponentiation.
 - Identify $\mathbb Q_p\otimes_{\mathbb Z_p}U_R^1$ with $U_R^+$ under $p^{-n}\otimes u\mapsto u^{p^{-n}}$, including well-definedness and uniqueness of the roots.
 

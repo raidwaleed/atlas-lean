@@ -9,3 +9,4 @@ $m>0$ equal parts gives $R(t)\le mR(t/m)$. No boundary regularity or balance is 
 ## Sources
 
 - R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition, Theorem 11.43 and equation (11.12), p. 342.
+- G. Kindler and R. O'Donnell, "Gaussian noise sensitivity and Fourier tails", *Proceedings of the 27th IEEE Conference on Computational Complexity (CCC 2012)*, pp. 137–147, <https://doi.org/10.1109/CCC.2012.35>; read in the authors' version dated December 8, 2011, <https://www.cs.cmu.edu/~odonnell/papers/gaussian-noise-sensitivity.pdf>, whose numbering the locators follow: Theorem 2.4 (Section 2.2), proved by the union bound along $Z(\theta) = \cos(\theta) X + \sin(\theta) Y$ for independent standard Gaussians $X, Y$. If membership in $A$ differs between $Z(0)$ and $Z$ at the sum of the angles, it changes between two successive partial sums; by rotation invariance, the change over one angle $t$ has probability $R(t)$.

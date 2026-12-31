@@ -6,7 +6,7 @@ $$\mathrm{NS}_f(\delta) \ge \frac12 \mathcal{Q}\bigl(\mathrm{W}^1[f] \cdot \delt
 
 ## Remarks
 
-Kindler and O’Donnell state the introduction’s version as Theorem 1.4 and compare the estimate with the behaviour of majority in Remark 3.11.
+The source's claims beyond the statement above. The introduction of Kindler and O'Donnell has this version (Theorem 1.4): if $0 < \delta \le \tfrac12$, $\mathrm{W}^1[f] \ge \Omega(1)$ and $|\widehat{f}(\{i\})| \ll \sqrt{\delta}/\ln(1/\delta)$ for all $i \in [n]$, then $\mathrm{NS}_f(\delta) \ge \Omega\bigl(\sqrt{\delta/\ln(1/\delta)}\bigr)$. The inequality above is almost sharp (Remark 3.11): the majority function on an odd number $n$ of bits has $\mathrm{W}^1 = \Theta(1)$ and $\omega = \Theta(1/n)$, and its noise sensitivity is $\Theta(\sqrt{\delta})$ when $\delta \gg 1/\sqrt{n}$.
 
 ## Depends on
 

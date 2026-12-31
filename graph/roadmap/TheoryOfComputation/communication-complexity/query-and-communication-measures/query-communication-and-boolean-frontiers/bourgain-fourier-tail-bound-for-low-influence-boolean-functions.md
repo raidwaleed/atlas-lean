@@ -11,7 +11,11 @@ The two items are [Fourier tail bound for Boolean functions with small low-degre
 
 ## Remarks
 
-Kindler and O’Donnell (§1) discuss Bourgain’s tail bound for variance bounded away from zero and small low-degree influences. The references are J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131(1):269–276, 2002, and [13] is S. Khot and A. Naor, "Nonembeddability theorems via Fourier analysis", *Mathematische Annalen* 334(4):821–852, 2006.
+The source's claims beyond the statement above. Kindler and O'Donnell (Section 1) state Bourgain's theorem in this form: for every $k \in \mathbb{N}$, if $\operatorname{Var}[f] \ge \Omega(1)$ and $\mathrm{Inf}_i^{\le k}[f] \le k^{-O(k)}$ for all $i \in [n]$, then
+
+$$\sum_{|S| \ge k} \widehat{f}(S)^2 \ge \frac{1}{\sqrt{k}} \cdot \frac{1}{2^{\tilde{O}(\sqrt{\log k})}}.$$
+
+They credit this form to Khot and Naor; Bourgain's paper has the simpler bound $1/k^{1/2 + o(1)}$. The two papers are J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131(1):269–276, 2002, and S. Khot and A. Naor, "Nonembeddability theorems via Fourier analysis", *Mathematische Annalen* 334(4):821–852, 2006.
 
 ## Depends on
 

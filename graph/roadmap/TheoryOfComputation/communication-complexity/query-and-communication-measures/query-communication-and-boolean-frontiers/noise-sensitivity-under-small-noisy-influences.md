@@ -1,6 +1,6 @@
 # Noise sensitivity at a product of rates under small noisy influences
 
-Let $f : \{-1, 1\}^n \to \{-1, 1\}$, $\delta \in (0, \tfrac12]$ and $\gamma \in (0, 1]$, and suppose every coordinate $i \in [n]$ has [noisy influence](noise-sensitivity-and-influences-on-the-boolean-cube.md) $\mathrm{Inf}_i^{(\sqrt{1 - \gamma})}[f] \le \kappa$. Then, with $\mathcal{Q}(t) = \frac14 \sqrt{t / \log(8/t)}$,
+Let $f : \{-1, 1\}^n \to \{-1, 1\}$, $\delta \in [0, \tfrac12]$ and $\gamma \in [0, 1]$, and suppose every coordinate $i \in [n]$ has [noisy influence](noise-sensitivity-and-influences-on-the-boolean-cube.md) $\mathrm{Inf}_i^{(\sqrt{1 - \gamma})}[f] \le \kappa$. Then, with $\mathcal{Q}(t) = \frac14 \sqrt{t / \log(8/t)}$ and $\mathcal{Q}(0) = 0$,
 
 $$\mathrm{NS}_f(\gamma\delta) \ge \frac{\gamma}{2} \mathrm{NS}'_f\Bigl(\frac{\gamma}{2}\Bigr) \cdot \mathcal{Q}(\delta) - \delta^{1/4} \cdot \kappa^{\gamma/16}.$$
 
