@@ -23,4 +23,5 @@
 - [A sensor-plane criterion for identifying all active heat modes](a-sensor-plane-criterion-for-identifying-all-active-heat-modes.md)
 - [Four labeled sensors, exact clock aliases and the three-sensor obstruction](four-labeled-sensors-exact-clock-aliases-and-the-three-sensor-obstruction.md)
 - [Band-limited signals and sampling](band-limited-signals-and-sampling/README.md)
-- [Optimal decay prefactors for pulsed circle transport](optimal-decay-prefactors-for-pulsed-circle-transport.md)
+- [One-sided visit deficits force an irrational rotation eigenvalue](one-sided-visit-deficits-force-an-irrational-rotation-eigenvalue.md)
+- [Optimal pulsed transport prefactors and the exact rational threshold](optimal-pulsed-transport-prefactors-and-the-exact-rational-threshold.md)
