@@ -345,6 +345,39 @@ theorem cast_displayDualAtQ (s : ℚ) :
   funext r
   fin_cases r <;> simp [displayDualAtQ, displayDualAt]
 
+/-- For rational `s`, `displayDualAt s` is an optimal dual of the 8-row displayed LP exactly when
+`1 / 4 ≤ s ≤ 1 / 2`. -/
+private theorem isDisplayOptimalDual_displayDualAt_iff (s : ℚ) :
+    IsDisplayOptimalDual (displayDualAt s) ↔ 1 / 4 ≤ s ∧ s ≤ 1 / 2 := by
+  rw [← Rat.cast_le (K := ℝ), ← Rat.cast_le (K := ℝ)]
+  push_cast
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨-, -, -, hlo, hhi, -⟩ := (isDisplayOptimalDual_iff _).1 h
+    simpa [displayDualAt] using And.intro hlo hhi
+  · exact (isDisplayOptimalDual_iff_value_eq _).2 (displayDualAt_feasible h.1 h.2)
+
+/-- For a rational primal `x` with `x ≥ 0`, `A x ≤ b` and value `c ⬝ x = v`, and `y'` the real cast
+of a rational vector `y`, the checker accepts `(x, y)` at gap `0` exactly when `y' ≥ 0`, `Aᵀ y' ≥ c`
+and `b ⬝ y' = v`. -/
+private theorem checksLPGap_zero_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℚ} {b : Fin m → ℚ}
+    {c x : Fin n → ℚ} {v : ℚ} (hx : (∀ i, 0 ≤ x i) ∧ ∀ j, Matrix.mulVec A x j ≤ b j)
+    (hv : dotProduct c x = v) {y : Fin m → ℚ} {y' : Fin m → ℝ}
+    (hy : (fun j => (y j : ℝ)) = y') :
+    RationalLPCertificate.checksLPGap m n A b c x y 0 = true ↔
+      ((∀ j, 0 ≤ y' j) ∧ ∀ i, (c i : ℝ) ≤
+        Matrix.mulVec (Matrix.transpose (Matrix.map A (fun q : ℚ => (q : ℝ)))) y' i) ∧
+      dotProduct (fun j => (b j : ℝ)) y' = v := by
+  subst hy
+  have hA (i : Fin n) : Matrix.mulVec (Matrix.transpose (Matrix.map A (fun q : ℚ => (q : ℝ))))
+      (fun j => (y j : ℝ)) i = (Matrix.mulVec (Matrix.transpose A) y i : ℚ) :=
+    (RingHom.map_mulVec (Rat.castHom ℝ) (Matrix.transpose A) y i).symm
+  have hb : dotProduct (fun j => (b j : ℝ)) (fun j => (y j : ℝ)) = (dotProduct b y : ℚ) :=
+    (RingHom.map_dotProduct (Rat.castHom ℝ) b y).symm
+  simp only [RationalLPCertificate.checksLPGap_eq_true_iff, hA, hb, hv, Rat.cast_nonneg,
+    Rat.cast_le, Rat.cast_inj, hx.1, hx.2, implies_true, true_and, and_assoc]
+  exact and_congr_right fun _ => and_congr_right fun _ =>
+    ⟨fun h => by linarith [h.1, h.2], fun h => by simp [h]⟩
+
 /-- **Exact rational checker characterization (8-row displayed LP).** For every rational `s : ℚ`,
 the exact rational gap checker accepts `(displayPrimalThree, displayDualAtQ s)` at gap `0` if
 and only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`. -/
@@ -352,48 +385,10 @@ theorem display_checks_dualAtQ_iff (s : ℚ) :
     RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
         displayPrimalThree (displayDualAtQ s) 0 = true ↔
       1 / 4 ≤ s ∧ s ≤ 1 / 2 := by
-  have h14 : ((1 / 4 : ℚ) : ℝ) = 1 / 4 := by norm_num
-  have h12 : ((1 / 2 : ℚ) : ℝ) = 1 / 2 := by norm_num
-  have h32 : ((3 / 2 : ℚ) : ℝ) = 3 / 2 := by norm_num
-  constructor
-  · intro h
-    obtain ⟨-, hD, -, hoptD⟩ :=
-      RationalLPCertificate.optimal_of_checks_zero _ _ _ _ _ _ _ h
-    have hopt : IsDisplayOptimalDual (displayDualAt (s : ℝ)) := by
-      rw [← cast_displayDualAtQ]
-      exact ⟨hD, fun y' hy' => hoptD y' hy'.1 hy'.2⟩
-    obtain ⟨-, -, -, hlo, hhi, -, -, -⟩ := (isDisplayOptimalDual_iff _).1 hopt
-    simp only [displayDualAt, Matrix.cons_val] at hlo hhi
-    rw [← h14] at hlo
-    rw [← h12] at hhi
-    exact ⟨Rat.cast_le.mp hlo, Rat.cast_le.mp hhi⟩
-  · rintro ⟨hlo, hhi⟩
-    rw [RationalLPCertificate.checksLPGap_eq_true_iff]
-    have hloR : (1 / 4 : ℝ) ≤ (s : ℝ) := h14 ▸ Rat.cast_le.mpr hlo
-    have hhiR : (s : ℝ) ≤ 1 / 2 := h12 ▸ Rat.cast_le.mpr hhi
-    obtain ⟨⟨hyR, hAtyR⟩, hvR⟩ := displayDualAt_feasible hloR hhiR
-    rw [← cast_displayDualAtQ] at hyR hAtyR hvR
-    have hprObj : dotProduct displayObj displayPrimalThree = 3 / 2 := by decide +kernel
-    have hyQ : ∀ r, 0 ≤ displayDualAtQ s r := fun r => Rat.cast_nonneg.mp (hyR r)
-    have hAtyQ : ∀ c, displayObj c ≤
-        Matrix.mulVec (Matrix.transpose displayMatrix) (displayDualAtQ s) c := by
-      intro c
-      have h := hAtyR c
-      rw [show Matrix.mulVec
-          (Matrix.transpose (Matrix.map displayMatrix (fun q : ℚ => (q : ℝ))))
-          (fun r => (displayDualAtQ s r : ℝ)) c =
-          ((Matrix.mulVec (Matrix.transpose displayMatrix) (displayDualAtQ s) c : ℚ) : ℝ) by
-        rw [← Matrix.transpose_map]
-        exact (RingHom.map_mulVec (Rat.castHom ℝ) (Matrix.transpose displayMatrix)
-          (displayDualAtQ s) c).symm] at h
-      exact Rat.cast_le.mp h
-    have hvQ : dotProduct displayRhs (displayDualAtQ s) = 3 / 2 := by
-      rw [show dotProduct (fun r => (displayRhs r : ℝ)) (fun r => (displayDualAtQ s r : ℝ)) =
-          ((dotProduct displayRhs (displayDualAtQ s) : ℚ) : ℝ) from
-        (RingHom.map_dotProduct (Rat.castHom ℝ) displayRhs (displayDualAtQ s)).symm, ← h32] at hvR
-      exact Rat.cast_injective hvR
-    exact ⟨displayPrimalThree_feasible.1, displayPrimalThree_feasible.2, hyQ, hAtyQ,
-      by rw [hvQ, hprObj]; norm_num, by rw [hvQ, hprObj]; norm_num⟩
+  rw [checksLPGap_zero_iff displayPrimalThree_feasible (v := 3 / 2) (by decide +kernel)
+    (cast_displayDualAtQ s), Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]
+  exact (isDisplayOptimalDual_iff_value_eq _).symm.trans
+    (isDisplayOptimalDual_displayDualAt_iff s)
 
 /-! ### Part 2: Canonical `FiniteSynthesisLP` two-type DSIC/ex-post IR program -/
 
@@ -546,34 +541,15 @@ always-allowed forbidden outcome, disabled BIC, and disabled interim IR) is an a
 theorem rowCoeff_of_inactive (j : Row T1 (Fin 2)) (hj : activeRowIdx j = none)
     (col : Col T1 (Fin 2)) :
     rowCoeff dsicReq (buyerInstance prior) j col = 0 := by
-  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
-  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · simp [rowCoeff, buyerInstance]
-  · fin_cases a
-    rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases θ' <;>
-      simp [activeRowIdx, rL, rH] at hj
-    · have hupd : Function.update rL 0 0 = rL := by funext i; fin_cases i; simp [rL]
-      simp [rowCoeff, dsicReq, hupd]
-    · have hupd : Function.update rH 0 1 = rH := by funext i; fin_cases i; simp [rH]
-      simp [rowCoeff, dsicReq, hupd]
-  · fin_cases a
-    rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · simp [rowCoeff, dsicReq]
-  · simp [rowCoeff, dsicReq]
+  revert j
+  revert col
+  decide +kernel
 
 /-- **Inactive RHS vanishes identically.** Every inactive row has right-hand side `0`. -/
 theorem rhs_of_inactive (j : Row T1 (Fin 2)) (hj : activeRowIdx j = none) :
     rhs dsicReq (buyerInstance prior) j = 0 := by
-  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
-  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · rfl
-  · rfl
-  · fin_cases a
-    rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
-  · rfl
-  · simp [rhs, dsicReq]
+  revert j
+  decide +kernel
 
 /-- Exact classification of the 12 inactive zero rows: a row has `activeRowIdx j = none` iff it is
 one of the 4 forbidden-outcome rows, one of the 2 diagonal DSIC rows, one of the 4 disabled BIC
@@ -647,24 +623,10 @@ theorem canonicalDualAtQ_eq_dual (s : ℚ) :
     canonicalDualAtQ s = dual ![0, 3 / 2] 0 ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]] := by
   funext r
   rw [← eR.apply_symm_apply r]
-  rcases eR.symm r with p | p | ⟨p, o⟩ | ⟨a, p, θ'⟩ | ⟨a, p⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
-  · rcases profile_eq_rL_or_rH p with rfl | rfl <;>
-      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
-        rL, rH]
-  · rcases profile_eq_rL_or_rH p with rfl | rfl <;>
-      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
-        rL, rH]
-  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
-  · fin_cases a
-    rcases profile_eq_rL_or_rH p with rfl | rfl <;> fin_cases θ' <;>
-      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
-        rL, rH]
-  · fin_cases a
-    rcases profile_eq_rL_or_rH p with rfl | rfl <;>
-      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
-        rL, rH]
-  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
-  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
+  generalize eR.symm r = j
+  simp only [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, Function.comp_apply,
+    Equiv.symm_apply_apply]
+  fin_cases j <;> rfl
 
 /-- At the upper endpoint `s = 1 / 2`, `canonicalDualAtQ` equals
 `TwoValueBuyerCertificate.dualThree`. -/
@@ -760,6 +722,16 @@ theorem canonical_dual_obj (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
   rw [sum_buyerRow_of_inactive_zero _ (fun j hj => by rw [rhs_of_inactive j hj]; simp)]
   simp only [dotProduct, restrictCanonical, rhs_activeRow]
 
+/-- A canonical 20-row real vector is nonnegative iff its restriction to the 8 active rows and its
+entries on the 12 inactive rows are nonnegative. -/
+private theorem canonical_nonneg_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    (∀ r, 0 ≤ y r) ↔ (∀ i, 0 ≤ restrictCanonical y i) ∧
+      ∀ j : Row T1 (Fin 2), activeRowIdx j = none → 0 ≤ y (eR j) := by
+  refine ⟨fun h => ⟨fun i => h _, fun j _ => h _⟩, fun h => eR.forall_congr_right.1 fun j => ?_⟩
+  cases hidx : activeRowIdx j with
+  | none => exact h.2 _ hidx
+  | some i => exact eq_activeRow_of_activeRowIdx hidx ▸ h.1 i
+
 /-- **Structural dual-feasibility equivalence.** A canonical 20-row real vector is dual-feasible
 iff its restriction to the 8 active rows is dual-feasible in the displayed LP and all 12 inactive
 zero-row multipliers are nonnegative. -/
@@ -767,26 +739,10 @@ theorem isCanonicalDualFeasible_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) →
     IsCanonicalDualFeasible y ↔
       IsDisplayDualFeasible (restrictCanonical y) ∧
         ∀ j : Row T1 (Fin 2), activeRowIdx j = none → 0 ≤ y (eR j) := by
-  unfold IsCanonicalDualFeasible IsDisplayDualFeasible
-  constructor
-  · rintro ⟨hy0, hAty⟩
-    refine ⟨⟨fun i => hy0 _, fun c => ?_⟩, fun j _ => hy0 _⟩
-    have h := hAty (eC (colPerm c))
-    rw [canonical_mulVec_transpose] at h
-    simpa [buyerFinObj, finObjective, objectiveCoeff_colPerm] using h
-  · rintro ⟨⟨hact0, hAty⟩, hinact0⟩
-    refine ⟨fun r => ?_, fun c => ?_⟩
-    · rw [← eR.apply_symm_apply r]
-      cases hidx : activeRowIdx (eR.symm r) with
-      | none => exact hinact0 _ hidx
-      | some i =>
-          rw [eq_activeRow_of_activeRowIdx hidx]
-          exact hact0 i
-    · have hc : c = eC (colPerm (colPerm.symm (eC.symm c))) := by simp
-      have hA := hAty (colPerm.symm (eC.symm c))
-      rw [← objectiveCoeff_colPerm, Equiv.apply_symm_apply] at hA
-      rw [hc, canonical_mulVec_transpose]
-      simpa [buyerFinObj, finObjective] using hA
+  rw [IsCanonicalDualFeasible, IsDisplayDualFeasible, canonical_nonneg_iff, and_right_comm]
+  refine and_congr_left fun _ => and_congr_right fun _ => ?_
+  rw [← (colPerm.trans eC).forall_congr_right]
+  simp [canonical_mulVec_transpose, buyerFinObj, finObjective, objectiveCoeff_colPerm]
 
 /-- Zero-extension preserves dual feasibility in both directions. -/
 theorem extendToCanonical_isCanonicalDualFeasible_iff (y : Fin 8 → ℝ) :
@@ -842,19 +798,9 @@ theorem isCanonicalOptimalDual_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → 
       y (eR (activeRow 4)) = 1 / 2 + y (eR (activeRow 6)) ∧
       y (eR (activeRow 5)) = 1 / 2 - y (eR (activeRow 6)) ∧
       y (eR (activeRow 7)) = 0 := by
-  rw [isCanonicalOptimalDual_iff_display, isDisplayOptimalDual_iff]
-  simp only [restrictCanonical]
-  constructor
-  · rintro ⟨⟨hact, hUL, hUH, hlo, hhi, h4, h5, h7⟩, hinact⟩
-    refine ⟨fun r => ?_, hUL, hUH, hlo, hhi, h4, h5, h7⟩
-    rw [← eR.apply_symm_apply r]
-    cases hidx : activeRowIdx (eR.symm r) with
-    | none => exact hinact _ hidx
-    | some i =>
-        rw [eq_activeRow_of_activeRowIdx hidx]
-        exact hact i
-  · rintro ⟨hy0, hUL, hUH, hlo, hhi, h4, h5, h7⟩
-    exact ⟨⟨fun i => hy0 _, hUL, hUH, hlo, hhi, h4, h5, h7⟩, fun j _ => hy0 _⟩
+  rw [isCanonicalOptimalDual_iff_display, isDisplayOptimalDual_iff, canonical_nonneg_iff,
+    and_right_comm]
+  rfl
 
 /-- **Complete parametric decomposition (canonical `FiniteSynthesisLP` two-value buyer LP).**
 A real vector is an optimal dual of the canonical 20-row LP if and only if it has the displayed
@@ -929,67 +875,12 @@ For every rational `s : ℚ`, `checks prior primalThree (canonicalDualAtQ s) 0 =
 only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`. -/
 theorem canonical_checks_dualAtQ_iff (s : ℚ) :
     checks prior primalThree (canonicalDualAtQ s) 0 = true ↔ 1 / 4 ≤ s ∧ s ≤ 1 / 2 := by
-  have h14 : ((1 / 4 : ℚ) : ℝ) = 1 / 4 := by norm_num
-  have h12 : ((1 / 2 : ℚ) : ℝ) = 1 / 2 := by norm_num
-  have h32 : ((3 / 2 : ℚ) : ℝ) = 3 / 2 := by norm_num
-  constructor
-  · intro h
-    obtain ⟨-, hD, -, hoptD⟩ :=
-      RationalLPCertificate.optimal_of_checks_zero _ _ _ _ _ _ _ h
-    have hopt : IsCanonicalOptimalDual (canonicalDualAt (s : ℝ)) := by
-      rw [← cast_canonicalDualAtQ]
-      exact ⟨hD, fun y' hy' => hoptD y' hy'.1 hy'.2⟩
-    have hdisp : IsDisplayOptimalDual (displayDualAt (s : ℝ)) :=
-      (extendToCanonical_isCanonicalOptimalDual_iff _).1 hopt
-    obtain ⟨-, -, -, hlo, hhi, -, -, -⟩ := (isDisplayOptimalDual_iff _).1 hdisp
-    simp only [displayDualAt, Matrix.cons_val] at hlo hhi
-    rw [← h14] at hlo
-    rw [← h12] at hhi
-    exact ⟨Rat.cast_le.mp hlo, Rat.cast_le.mp hhi⟩
-  · rintro ⟨hlo, hhi⟩
-    rw [checks, RationalLPCertificate.checksLPGap_eq_true_iff]
-    have hloR : (1 / 4 : ℝ) ≤ (s : ℝ) := h14 ▸ Rat.cast_le.mpr hlo
-    have hhiR : (s : ℝ) ≤ 1 / 2 := h12 ▸ Rat.cast_le.mpr hhi
-    obtain ⟨hdispF, hdispV⟩ := displayDualAt_feasible hloR hhiR
-    have hcanF : IsCanonicalDualFeasible (canonicalDualAt (s : ℝ)) :=
-      (extendToCanonical_isCanonicalDualFeasible_iff _).2 hdispF
-    have hcanV :
-        dotProduct (fun r => (buyerFinRhs r : ℝ)) (canonicalDualAt (s : ℝ)) = 3 / 2 := by
-      rw [canonical_dual_obj, canonicalDualAt, restrictCanonical_extendToCanonical]
-      exact hdispV
-    rw [← cast_canonicalDualAtQ] at hcanF hcanV
-    have hpr : (∀ c, 0 ≤ primalThree c) ∧
-        ∀ r, Matrix.mulVec buyerFinMatrix primalThree r ≤ buyerFinRhs r := by
-      decide +kernel
-    have hprObj : dotProduct buyerFinObj primalThree = 3 / 2 := by decide +kernel
-    have hyQ : ∀ r, 0 ≤ canonicalDualAtQ s r := fun r => Rat.cast_nonneg.mp (hcanF.1 r)
-    have hAtyQ : ∀ c, buyerFinObj c ≤
-        Matrix.mulVec (Matrix.transpose buyerFinMatrix) (canonicalDualAtQ s) c := by
-      intro c
-      have h := hcanF.2 c
-      rw [show Matrix.mulVec
-          (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ))))
-          (fun r => (canonicalDualAtQ s r : ℝ)) c =
-          ((Matrix.mulVec (Matrix.transpose buyerFinMatrix) (canonicalDualAtQ s) c : ℚ) : ℝ) by
-        rw [← Matrix.transpose_map]
-        exact (RingHom.map_mulVec (Rat.castHom ℝ) (Matrix.transpose buyerFinMatrix)
-          (canonicalDualAtQ s) c).symm] at h
-      exact Rat.cast_le.mp h
-    have hvQ : dotProduct buyerFinRhs (canonicalDualAtQ s) = 3 / 2 := by
-      have hmap : dotProduct (fun r => (buyerFinRhs r : ℝ)) (fun r => (canonicalDualAtQ s r : ℝ)) =
-          ((dotProduct buyerFinRhs (canonicalDualAtQ s) : ℚ) : ℝ) :=
-        (RingHom.map_dotProduct (Rat.castHom ℝ) buyerFinRhs (canonicalDualAtQ s)).symm
-      rw [hmap, ← h32] at hcanV
-      exact Rat.cast_injective hcanV
-    have hgap0 : (0 : ℚ) ≤ finRhs dsicReq (buyerInstance prior) eR ⬝ᵥ canonicalDualAtQ s -
-        finObjective (buyerInstance prior) eC ⬝ᵥ primalThree := by
-      change 0 ≤ buyerFinRhs ⬝ᵥ canonicalDualAtQ s - buyerFinObj ⬝ᵥ primalThree
-      rw [hvQ, hprObj]; norm_num
-    have hgap1 : finRhs dsicReq (buyerInstance prior) eR ⬝ᵥ canonicalDualAtQ s -
-        finObjective (buyerInstance prior) eC ⬝ᵥ primalThree ≤ 0 := by
-      change buyerFinRhs ⬝ᵥ canonicalDualAtQ s - buyerFinObj ⬝ᵥ primalThree ≤ 0
-      rw [hvQ, hprObj]; norm_num
-    exact ⟨hpr.1, hpr.2, hyQ, hAtyQ, hgap0, hgap1⟩
+  rw [checks, checksLPGap_zero_iff (v := 3 / 2) (by decide +kernel) (by decide +kernel)
+    (cast_canonicalDualAtQ s), Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]
+  refine (and_congr (extendToCanonical_isCanonicalDualFeasible_iff _) ?_).trans
+    ((isDisplayOptimalDual_iff_value_eq _).symm.trans (isDisplayOptimalDual_displayDualAt_iff s))
+  rw [← restrictCanonical_extendToCanonical (displayDualAt s), ← canonical_dual_obj]
+  rfl
 
 /-- **Certified real mechanism optimality from any rational `s ∈ [1 / 4, 1 / 2]`.** Every rational
 dual `canonicalDualAtQ s` with `1 / 4 ≤ s ≤ 1 / 2` certifies via
