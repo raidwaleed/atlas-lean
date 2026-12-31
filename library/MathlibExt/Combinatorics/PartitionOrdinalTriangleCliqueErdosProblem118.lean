@@ -4477,6 +4477,30 @@ theorem cellOut_done (adj : Model → Model → Bool) (M : Finset (ℕ × ℕ)) 
       (St.q io (ind M ⟨some P, ws, none, cur⟩) o t).afterComplete adj := by
   simp [cellOut]
 
+/-- For strictly increasing `ν` (`hν`), let `p ∈ P` (`hp`) lie below the root supremum (`hlt`).
+If all marks of `M` at `p` lie in the header image of `[b, b + x + 2)` below its supremum (`hM`),
+the restricted root keeps `p` exactly when `(p, ν i) ∈ M` for some `b ≤ i ≤ b + x`. -/
+private theorem mem_restr_root_iff (hν : StrictMono ν) {P : Finset ℕ} {M : Finset (ℕ × ℕ)}
+    {p b x : ℕ} (hp : p ∈ P) (hlt : p < P.sup id)
+    (hM : ∀ q, (p, q) ∈ M → q ∈ (Finset.Ico b (b + x + 2)).image ν ∧
+      q < ((Finset.Ico b (b + x + 2)).image ν).sup id) :
+    p ∈ restr P (fun y => y ∈ M.image Prod.fst) ↔ ∃ i, b ≤ i ∧ i ≤ b + x ∧ (p, ν i) ∈ M := by
+  constructor
+  · intro hmem
+    obtain ⟨-, hk⟩ := (mem_restr.mp hmem).resolve_right hlt.ne
+    obtain ⟨⟨p', q⟩, hpq, he⟩ := Finset.mem_image.mp hk
+    simp only at he
+    subst p'
+    obtain ⟨hq, hqtop⟩ := hM q hpq
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq
+    have hsup : ((Finset.Ico b (b + x + 2)).image ν).sup id = ν (b + x + 1) :=
+      sup_image_Ico hν b (x + 1)
+    rw [hsup] at hqtop
+    have := hν.lt_iff_lt.mp hqtop
+    exact ⟨i, (Finset.mem_Ico.mp hi).1, by omega, hpq⟩
+  · rintro ⟨i, -, -, hk⟩
+    exact mem_restr.mpr (Or.inl ⟨hp, Finset.mem_image.mpr ⟨_, hk, rfl⟩⟩)
+
 /-- A cell of a tree that is inside a word. -/
 theorem cell_play (su : Setup adj al ν)
     (hal : ∀ (j : ℕ) (h' : Hist) (a : ℕ), a ≤ 2 * j + 4 → a ∈ al j h')
@@ -4571,23 +4595,8 @@ theorem cell_play (su : Setup adj al ν)
         (fun q => ((ws ++ [cur ++ dg ν b (Q.sup id - cur.length)] ++
           fillWords ν (b + (Q.sup id - cur.length))
             (nxt P (ws.length + 1) - (ws.length + 1) - 1)).length + 1, q) ∈ M)
-        (by
-          rw [hlen2]
-          constructor
-          · intro hmem
-            rcases mem_restr.mp hmem with ⟨-, hk⟩ | he
-            · obtain ⟨⟨p', q⟩, hpq, hfst⟩ := Finset.mem_image.mp hk
-              simp only at hfst
-              subst hfst
-              obtain ⟨hq1, hq2⟩ := hM _ rfl q (by simp only; rw [hlen2]; exact hpq)
-              obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq1
-              have hi' := Finset.mem_Ico.mp hi
-              rw [hsupc] at hq2
-              have := su.mono.lt_iff_lt.mp hq2
-              exact ⟨i, hi'.1, by omega, hpq⟩
-            · omega
-          · rintro ⟨i, -, -, hk⟩
-            exact mem_restr.mpr (Or.inl ⟨hp1, Finset.mem_image.mpr ⟨_, hk, rfl⟩⟩))
+        (mem_restr_root_iff su.mono (by rw [hlen2]; exact hp1) (by rw [hlen2]; exact h2)
+          (hM _ rfl))
         (fun h' a ha => hal _ h' a (by omega))
       refine ⟨?_, h3, hl3, ?_⟩
       · change _ ∧ _ ∧ _ ∧ _
@@ -4690,25 +4699,9 @@ theorem cell0_rest (su : Setup adj al ν)
   obtain ⟨h3, hl3, hs3⟩ := play_newWord su hl2 hs2 (by rw [hlen, sup_restr, hsupP]; exact hlt)
     (fillEnd ν (b + x + 2) (ν b - 1)) 0 le_rfl
     (fun q => ((fillWords ν (b + x + 2) (ν b - 1)).length + 1, q) ∈ M)
-    (by
-      rw [hlen]
-      constructor
-      · intro hmem
-        rcases mem_restr.mp hmem with ⟨-, hk⟩ | he
-        · obtain ⟨⟨p', q⟩, hpq, hfst⟩ := Finset.mem_image.mp hk
-          simp only at hfst
-          subst hfst
-          obtain ⟨hq1, hq2⟩ := hM _ rfl q (by simp only; rw [hlen]; exact hpq)
-          obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq1
-          have hi' := Finset.mem_Ico.mp hi
-          rw [hsupc] at hq2
-          have := su.mono.lt_iff_lt.mp hq2
-          exact ⟨i, hi'.1, by omega, hpq⟩
-        · rw [hsupP] at he
-          omega
-      · rintro ⟨i, -, -, hk⟩
-        exact mem_restr.mpr (Or.inl ⟨Finset.mem_image.mpr
-          ⟨b, Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩, rfl⟩, Finset.mem_image.mpr ⟨_, hk, rfl⟩⟩))
+    (mem_restr_root_iff su.mono
+      (by rw [hlen]; exact Finset.mem_image.mpr ⟨b, Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩, rfl⟩)
+      (by rw [hlen, hsupP]; exact hlt) (hM _ rfl))
     (fun h' a ha => hal _ h' a (by omega))
   simp only [Nat.add_zero] at hl3 hs3
   refine ⟨?_, h3, hl3, ?_⟩
@@ -5926,11 +5919,8 @@ theorem loop_out (bs : BSetup adj σ ν) (m : ℕ ×ₗ ℕ) : ∀ (vF vS : TV),
       hdS1, hex, hchk2.mpr hex, hsG2', hsF1, hnobS, ?_, by omega⟩
     intro hJ hM
     exact hjuncS hJ (hchk2.mpr hex) hM
-  · have hexS : ¬ vS1.A.exh := fun h => hex (hchk2.mp h)
-    have hsS2 : stOf adj hS2 = St.q false vS1.B oS tS := by
-      rcases hdis with ⟨h, -⟩ | h
-      · exact absurd h hexS
-      · exact h
+  · have hsS2 : stOf adj hS2 = St.q false vS1.B oS tS :=
+      hdis.resolve_left fun h => hex (hchk2.mp h.1)
     obtain ⟨vF', vS', j', hG', hF', hS', k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13,
       k14, k15⟩ := ih vF1.mu (by rw [← hm]; exact hmu1) vF1 vS1 rfl regF1 regS1 hex
         (kF1.nob nobF) hlG2 (hlF1.mono' su hj2) hlS2 hsG2' hsF1 hsS2
@@ -5964,11 +5954,8 @@ theorem loop_outS (bs : BSetup adj σ ν) (vF vS : TV) (regF : vF.Reg) (regS : v
       kS1, hdS1, hex, hchk2.mpr hex, hsG2', hsF, hnobS, ?_, hj2⟩
     intro hJ hM
     exact hjuncS hJ (hchk2.mpr hex) hM
-  · have hexS : ¬ vS1.A.exh := fun h => hex (hchk2.mp h)
-    have hsS2 : stOf adj hS2 = St.q false vS1.B oS tS := by
-      rcases hdis with ⟨h, -⟩ | h
-      · exact absurd h hexS
-      · exact h
+  · have hsS2 : stOf adj hS2 = St.q false vS1.B oS tS :=
+      hdis.resolve_left fun h => hex (hchk2.mp h.1)
     obtain ⟨vF', vS', j', hG', hF', hS', k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13,
       k14, k15⟩ := loop_out bs vF.mu vF vS1 rfl regF regS1 hex nobF hlG2 (hlF.mono' su hj2)
         hlS2 hsG2' hsF hsS2
@@ -6006,10 +5993,8 @@ theorem loop_in (bs : BSetup adj σ ν) (m : ℕ ×ₗ ℕ) : ∀ (vF vS : TV), 
     intro hJ hM
     exact hjuncF hJ hex hM
   · have hexS : ¬ vS.A.exh := fun h => hex (hchk1.mpr h)
-    have hsF1 : stOf adj hF1 = St.q true vF1.B oF tF := by
-      rcases hdis with ⟨h, -⟩ | h
-      · exact absurd h hex
-      · exact h
+    have hsF1 : stOf adj hF1 = St.q true vF1.B oF tF :=
+      hdis.resolve_left fun h => hex h.1
     obtain ⟨vS1, j2, hG2, hS2, hlG2, hlS2, regS1, kS1, -, -, hsG2, -, -, hnobS, -, hj2, -⟩ :=
       advK bs vS regS hexS hlG1 (hlS.mono' su hj1) hsG1' hsS
     have hsS2 := hnobS nobS
@@ -6148,25 +6133,27 @@ theorem root_reg (hν : StrictMono ν) (hpos : ∀ i, 0 < ν i) (ha : a1 ≤ top
     rw [hsa]
     exact hpos top
 
+/-- For strictly increasing `ν` (`hν`), if `a1 ≤ top` (`ha`) and the intervals `[a0, a1)` and
+`[b0, b1)` are disjoint (`hdis`), their root chunks share no mark below `ν top`. -/
+private theorem rset_no_common_mark (hν : StrictMono ν) (ha : a1 ≤ top)
+    (hdis : ∀ i, a0 ≤ i → i < a1 → b0 ≤ i → i < b1 → False) :
+    ∀ p ∈ rset ν a0 a1 top, p < (rset ν a0 a1 top).sup id → p ∉ rset ν b0 b1 top := by
+  intro p hp hlt hpB
+  rw [rset_sup hν ha] at hlt
+  obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
+  obtain ⟨i', hi', he⟩ := mem_rset.mp hpB
+  have heq := hν.injective he
+  subst i'
+  have hne := (hν.lt_iff_lt.mp hlt).ne
+  obtain ⟨ha0, ha1⟩ := hi.resolve_right hne
+  obtain ⟨hb0, hb1⟩ := hi'.resolve_right hne
+  exact hdis i ha0 ha1 hb0 hb1
+
 theorem root_nob (hν : StrictMono ν) (ha : a1 ≤ top) (hab : a1 ≤ b0) :
     (TV.root ν a0 a1 b0 b1 top).NoB := by
-  have hsa : (rset ν a0 a1 top).sup id = ν top := rset_sup hν ha
-  refine ⟨?_, ?_⟩
-  · intro QA QB he
-    cases he
-  · intro p hp _ hplt hpB
-    have hplt' : p < (rset ν a0 a1 top).sup id := hplt
-    rw [hsa] at hplt'
-    obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
-    obtain ⟨i', hi', he⟩ := mem_rset.mp hpB
-    have := hν.injective he
-    rcases hi with hi | hi
-    · rcases hi' with hi' | hi'
-      · omega
-      · rw [← this, hi'] at hplt'
-        exact absurd hplt' (lt_irrefl _)
-    · rw [hi] at hplt'
-      exact absurd hplt' (lt_irrefl _)
+  refine ⟨?_, fun p hp _ => rset_no_common_mark hν ha (fun _ _ _ _ _ => by omega) p hp⟩
+  intro QA QB he
+  cases he
 
 theorem root_junc : (TV.root ν a0 a1 b0 b1 top).Junc := by
   intro QA QB he
@@ -6507,23 +6494,9 @@ namespace OrdinalPartition
 theorem root_nob' {ν : ℕ → ℕ} {a0 a1 b0 b1 top : ℕ} (hν : StrictMono ν) (ha : a1 ≤ top)
     (hdis : ∀ i, a0 ≤ i → i < a1 → b0 ≤ i → i < b1 → False) :
     (TV.root ν a0 a1 b0 b1 top).NoB := by
-  have hsa : (rset ν a0 a1 top).sup id = ν top := rset_sup hν ha
-  refine ⟨?_, ?_⟩
-  · intro QA QB he
-    cases he
-  · intro p hp _ hplt hpB
-    have hplt' : p < (rset ν a0 a1 top).sup id := hplt
-    rw [hsa] at hplt'
-    obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
-    obtain ⟨i', hi', he⟩ := mem_rset.mp hpB
-    have := hν.injective he
-    rcases hi with hi | hi
-    · rcases hi' with hi' | hi'
-      · exact hdis i hi.1 hi.2 (by omega) (by omega)
-      · rw [← this, hi'] at hplt'
-        exact absurd hplt' (lt_irrefl _)
-    · rw [hi] at hplt'
-      exact absurd hplt' (lt_irrefl _)
+  refine ⟨?_, fun p hp _ => rset_no_common_mark hν ha hdis p hp⟩
+  intro QA QB he
+  cases he
 
 /-- The marks of the unique split word of the first tree with respect to the third tree. -/
 def ix13 (c a : ℕ) : Finset ℕ := Finset.Ico c (c + a + 1) ∪ {c + 2 * a + 1}
@@ -6538,42 +6511,58 @@ theorem mem_ix12 {c a i : ℕ} :
     i ∈ ix12 c a ↔ i = c ∨ (c + a + 1 ≤ i ∧ i < c + 2 * a + 1) ∨ i = c + 2 * a + 1 := by
   simp only [ix12, Finset.mem_union, Finset.mem_Ico, Finset.mem_singleton, or_assoc]
 
-theorem ix13_card (c a : ℕ) : (ix13 c a).card = a + 2 := by
-  unfold ix13
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    have := Finset.mem_Ico.mp h
-    omega)), Finset.card_singleton, Nat.card_Ico]
+/-- When `x` lies outside `[lo, hi)` (`hx`) and `x < top` (`hxt`), the interval with both
+marks is the disjoint union of the root indices and the extra mark `x`. -/
+private theorem two_marks_disjUnion {lo hi x top : ℕ} (hx : x < lo ∨ hi ≤ x) (hxt : x < top) :
+    (Finset.Ico lo hi ∪ {x}) ∪ {top} = (rix lo hi top).disjUnion {x} (by simp [rix]; omega) := by
+  rw [Finset.disjUnion_eq_union, rix, Finset.union_right_comm]
+
+/-- For strictly increasing `ν` (`hν`), the image of `[lo, hi)` with marks `x` and `top`
+has supremum `ν top` when `hi ≤ top` (`ht`) and `x < top` (`hxt`). -/
+private theorem sup_Ico_two_marks {ν : ℕ → ℕ} (hν : StrictMono ν) {lo hi x top : ℕ}
+    (ht : hi ≤ top) (hxt : x < top) :
+    (((Finset.Ico lo hi ∪ {x}) ∪ {top}).image ν).sup id = ν top := by
+  apply sup_image_top hν
+  intro i hi'
+  simp only [Finset.mem_union, Finset.mem_Ico, Finset.mem_singleton] at hi'
   omega
 
+theorem ix13_card (c a : ℕ) : (ix13 c a).card = a + 2 := by
+  exact (rix_card (lo := c) (hi := c + a + 1) (top := c + 2 * a + 1) (by omega)).trans (by omega)
+
 theorem ix12_card (c a : ℕ) : (ix12 c a).card = a + 2 := by
-  unfold ix12
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    rcases Finset.mem_union.mp h with h | h
-    · have := Finset.mem_singleton.mp h
-      omega
-    · have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton,
-    Finset.card_union_of_disjoint (Finset.disjoint_singleton_left.mpr (fun h => by
-      have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton, Nat.card_Ico]
+  rw [ix12, Finset.union_comm {_}, two_marks_disjUnion (by omega) (by omega),
+    Finset.card_disjUnion, Finset.card_singleton, rix_card (by omega)]
   omega
 
 theorem ix13_sup {ν : ℕ → ℕ} (hν : StrictMono ν) (c a : ℕ) :
     ((ix13 c a).image ν).sup id = ν (c + 2 * a + 1) :=
-  sup_image_top hν _ _ (fun i hi => by have := Finset.mem_Ico.mp hi; omega)
+  rset_sup hν (lo := c) (hi := c + a + 1) (by omega)
 
 theorem ix12_sup {ν : ℕ → ℕ} (hν : StrictMono ν) (c a : ℕ) :
-    ((ix12 c a).image ν).sup id = ν (c + 2 * a + 1) :=
-  sup_image_top hν _ _ (fun i hi => by
-    rcases Finset.mem_union.mp hi with h | h
-    · have := Finset.mem_singleton.mp h
-      omega
-    · have := Finset.mem_Ico.mp h
-      omega)
+    ((ix12 c a).image ν).sup id = ν (c + 2 * a + 1) := by
+  rw [ix12, Finset.union_comm {_}]
+  exact sup_Ico_two_marks hν (by omega) (by omega)
 
 section Inside1
 
 variable {adj : Model → Model → Bool} {σ : Hist → ℕ} {ν : ℕ → ℕ}
+
+/-- For strictly increasing `ν` (`hν`), let the first split word have number `ν 0` (`hlen`),
+with a header whose image has supremum `ν top` (`hsup`). After `ν c` digits the tree
+with root `rset ν 0 1 1` is exhausted iff all header indices are at most `c` or equal `top`. -/
+private theorem exh_first_mark_iff (hν : StrictMono ν) {ws : List (List ℕ)}
+    (hlen : ws.length + 1 = ν 0) {I : Finset ℕ} {top : ℕ} (hsup : (I.image ν).sup id = ν top)
+    (j c : ℕ) : TS.exh ⟨some (rset ν 0 1 1), ws, some (I.image ν), dg ν j (ν c)⟩ ↔
+      ∀ i ∈ I, i ≤ c ∨ i = top := by
+  have hroot : ∀ p ∈ rset ν 0 1 1, p ≤ ν 0 ∨ p = ν 1 := by
+    intro p hp
+    obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
+    rcases hi with hi | rfl
+    · exact Or.inl (hν.monotone (by omega))
+    · exact Or.inr rfl
+  rw [TS.exh_mk', hsup, dg_length, hlen, rset_sup hν (by omega), and_iff_right hroot]
+  simp only [Finset.forall_mem_image, hν.le_iff_le, hν.injective.eq_iff]
 
 /-- The first tree with one split word: its first mark is a mark of both games. -/
 theorem in1_T1 (bs : BSetup adj σ ν) (h0 : σ [] = 3) :
@@ -6728,59 +6717,24 @@ theorem in1_T1 (bs : BSetup adj σ ν) (h0 : σ [] = 3) :
   · -- exhaustion in the game with the third tree
     change TS.exh ⟨some (rset ν 0 1 1), ws2, some ((ix13 c a).image ν),
       dg ν (c + 2 * a + 2) (ν c)⟩ ↔ a = 0
-    rw [TS.exh_mk', hsup13, dg_length]
+    rw [exh_first_mark_iff hν hlen2 hsup13]
     constructor
     · intro hex
-      rcases hex.2 (ν (c + a)) (Finset.mem_image.mpr
-        ⟨c + a, mem_ix13.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) with h | h
-      · have := hν.le_iff_le.mp h
-        omega
-      · have := hν.injective h
-        omega
-    · intro ha0
-      refine ⟨fun p hp => ?_, fun q hq => ?_⟩
-      · obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
-        rcases hi with hi | hi
-        · left
-          have hi0 : i = 0 := by omega
-          rw [hlen2, hi0]
-        · right
-          rw [hr, hi]
-      · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq
-        rcases mem_ix13.mp hi with h | h
-        · left
-          exact hν.monotone (by omega)
-        · right
-          rw [h]
+      have := hex (c + a) (mem_ix13.mpr (Or.inl ⟨by omega, by omega⟩))
+      omega
+    · intro ha0 i hi
+      rcases mem_ix13.mp hi with h | h <;> omega
   · -- exhaustion in the game with the second tree
     change TS.exh ⟨some (rset ν 0 1 1), ws2, some ((ix12 c a).image ν),
       dg ν (c + 2 * a + 2) (ν c)⟩ ↔ a = 0
-    rw [TS.exh_mk', hsup12, dg_length]
+    rw [exh_first_mark_iff hν hlen2 hsup12]
     constructor
     · intro hex
       by_contra hcon
-      rcases hex.2 (ν (c + a + 1)) (Finset.mem_image.mpr
-        ⟨c + a + 1, mem_ix12.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)), rfl⟩) with h | h
-      · have := hν.le_iff_le.mp h
-        omega
-      · have := hν.injective h
-        omega
-    · intro ha0
-      refine ⟨fun p hp => ?_, fun q hq => ?_⟩
-      · obtain ⟨i, hi, rfl⟩ := mem_rset.mp hp
-        rcases hi with hi | hi
-        · left
-          have hi0 : i = 0 := by omega
-          rw [hlen2, hi0]
-        · right
-          rw [hr, hi]
-      · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq
-        rcases mem_ix12.mp hi with h | h | h
-        · left
-          rw [h]
-        · omega
-        · right
-          rw [h]
+      have := hex (c + a + 1) (mem_ix12.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)))
+      omega
+    · intro ha0 i hi
+      rcases mem_ix12.mp hi with h | h | h <;> omega
 
 theorem TV.swap_hd_ne {v : TV} (h : v.hd ≠ none) : v.swap.hd ≠ none := by
   obtain ⟨PA, PB, ws, hd, cur⟩ := v
@@ -6988,15 +6942,11 @@ theorem mem_hix {c f R i : ℕ} : i ∈ hix c f R ↔ (c ≤ i ∧ i < c + f) �
   simp only [hix, Finset.mem_union, Finset.mem_Ico, Finset.mem_singleton]
 
 theorem hix_card (c f R : ℕ) : (hix c f R).card = f + 1 := by
-  unfold hix
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    have := Finset.mem_Ico.mp h
-    omega)), Finset.card_singleton, Nat.card_Ico]
-  omega
+  exact (rix_card (lo := c) (hi := c + f) (top := c + f + R) (by omega)).trans (by omega)
 
 theorem hix_sup {ν : ℕ → ℕ} (hν : StrictMono ν) (c f R : ℕ) :
     ((hix c f R).image ν).sup id = ν (c + f + R) :=
-  sup_image_top hν _ _ (fun i hi => by have := Finset.mem_Ico.mp hi; omega)
+  rset_sup hν (lo := c) (hi := c + f) (by omega)
 
 section Solo
 
@@ -7119,18 +7069,33 @@ structure SoloInv (adj : Model → Model → Bool) (σ : Hist → ℕ) (ν : ℕ
     PasW adj σ ν (c + f + R (ws.length + 1) Ms + 1) j ws (ν (c + f + R (ws.length + 1) Ms))
       cur Md
 
-/-- From the start of a word, the tree runs to the first mark of its next split word. -/
-theorem solo_new (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P : Finset ℕ} {j : ℕ}
-    {ws : List (List ℕ)} {M : Hist} (hlt : ws.length < P.sup id)
+/-- For strictly increasing `ν` (`hν`), if all indices of `S` below `n` have image at most `m`
+(`hprev`), no mark in the image lies strictly between `m` and `ν n`. -/
+private theorem image_gap (hν : StrictMono ν) {S : Finset ℕ} {m n : ℕ}
+    (hprev : ∀ i ∈ S, i < n → ν i ≤ m) : ∀ y ∈ S.image ν, y ≤ m ∨ ν n ≤ y := by
+  intro y hy
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
+  rcases lt_or_ge i n with h | h
+  · exact Or.inl (hprev i hi h)
+  · exact Or.inr (hν.monotone h)
+
+/-- Given a blue setup `bs` and reservation rule `R`, suppose `hlt` bounds the word count
+below the root supremum, `hpas` replays the completed words, `hl` is a legal history,
+`hs` puts it at a word start and `hp` supplies a later split below the supremum. Filling
+the intervening words and playing the header starts the split at `nxt P ws.length`. -/
+private theorem solo_hdr_nxt (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P : Finset ℕ}
+    {j : ℕ} {ws : List (List ℕ)} {M : Hist} (hlt : ws.length < P.sup id)
     (hpas : Pas adj σ ν c0 j (P.sup id) ws none [] M) {h : Hist} (hl : BL adj σ ν j h)
     {io : Bool} {o : TS} {t : Bool} (hs : stOf adj h = St.q io ⟨some P, ws, none, []⟩ o t)
     (hp : ∃ p ∈ P, ws.length < p ∧ p < P.sup id) :
-    ∃ (ws' : List (List ℕ)) (Q' : Finset ℕ) (cur' : List ℕ) (M' : Hist) (j' : ℕ) (h' : Hist),
-      BL adj σ ν j' h' ∧ SoloInv adj σ ν R c0 P j' ws' (some Q') cur' M' ∧
-      stOf adj h' = (St.q io ⟨some P, ws', some Q', cur'⟩ o t).afterMark ∧ j ≤ j' ∧
-      ws'.length + 1 = nxt P ws.length := by
+    ∃ ws' : List (List ℕ), ws'.length + 1 = nxt P ws.length ∧
+    ∃ (c f : ℕ) (Ms : Hist) (h' : Hist),
+      BL adj σ ν (c + f + R (ws'.length + 1) Ms + 1) h' ∧ j ≤ c ∧ 1 ≤ f ∧
+      stOf adj h' =
+        St.q io ⟨some P, ws', some ((hix c f (R (ws'.length + 1) Ms)).image ν), []⟩ o t ∧
+      ws'.length + 1 ∈ P ∧ ws'.length + 1 < P.sup id ∧
+      Pas adj σ ν c0 c (P.sup id) ws' none [] Ms := by
   have su := bs.su
-  have hν := su.mono
   obtain ⟨p0, hp0, hp0l, hp0n⟩ := hp
   obtain ⟨hp1, hp2, hp3⟩ := nxt_spec (S := P) (c := ws.length) hlt
   have hpn : nxt P ws.length < P.sup id := by
@@ -7150,51 +7115,54 @@ theorem solo_new (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {
   generalize h ++ fillMoves ν j (nxt P ws.length - ws.length - 1) = h2 at hl2 hs2
   generalize ws ++ fillWords ν j (nxt P ws.length - ws.length - 1) = ws2 at hs2 hpas2 hlen2
   generalize M ++ fillMoves ν j (nxt P ws.length - ws.length - 1) = Ms at hpas2
-  obtain ⟨a, hae⟩ : ∃ a, σ h2 = a := ⟨_, rfl⟩
-  obtain ⟨Rv, hRv⟩ : ∃ Rv, R (ws2.length + 1) Ms = Rv := ⟨_, rfl⟩
-  have hI : ∀ i ∈ hix c (a + 1) Rv, c ≤ i ∧ i < c + (a + 1) + Rv + 1 := by
-    intro i hi
-    rcases mem_hix.mp hi with h | h <;> omega
-  obtain ⟨hl3, hs3⟩ := step_gHdr su hl2 hs2 ⟨by rw [hlen2]; exact hp1, by rw [hlen2]; exact hpn⟩
-    (a := a) (Set.mem_singleton_iff.mpr hae.symm) (hix c (a + 1) Rv) (hix_card c (a + 1) Rv) hI
-    (j' := c + (a + 1) + Rv + 1) (by omega)
-  have hsup := hix_sup hν c (a + 1) Rv
-  have hlt' : ν c < ν (c + (a + 1) + Rv) := hν (by omega)
-  have hpc := su.pos c
+  let f := σ h2 + 1
+  let r := R (ws2.length + 1) Ms
+  have hg : ws2.length + 1 ∈ P ∧ ws2.length + 1 < P.sup id := by
+    rw [hlen2]
+    exact ⟨hp1, hpn⟩
+  obtain ⟨hl3, hs3⟩ := step_gHdr su hl2 hs2 hg (a := σ h2) (Set.mem_singleton_iff.mpr rfl)
+    (hix c f r) (hix_card c f r) (j' := c + f + r + 1)
+    (rix_bounds le_rfl (by omega) (by omega)) (by omega)
+  exact ⟨ws2, hlen2, c, f, Ms, _, hl3, hjc, Nat.succ_pos _, hs3, hg.1, hg.2, hpas2⟩
+
+/-- From the start of a word, the tree runs to the first mark of its next split word. -/
+theorem solo_new (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P : Finset ℕ} {j : ℕ}
+    {ws : List (List ℕ)} {M : Hist} (hlt : ws.length < P.sup id)
+    (hpas : Pas adj σ ν c0 j (P.sup id) ws none [] M) {h : Hist} (hl : BL adj σ ν j h)
+    {io : Bool} {o : TS} {t : Bool} (hs : stOf adj h = St.q io ⟨some P, ws, none, []⟩ o t)
+    (hp : ∃ p ∈ P, ws.length < p ∧ p < P.sup id) :
+    ∃ (ws' : List (List ℕ)) (Q' : Finset ℕ) (cur' : List ℕ) (M' : Hist) (j' : ℕ) (h' : Hist),
+      BL adj σ ν j' h' ∧ SoloInv adj σ ν R c0 P j' ws' (some Q') cur' M' ∧
+      stOf adj h' = (St.q io ⟨some P, ws', some Q', cur'⟩ o t).afterMark ∧ j ≤ j' ∧
+      ws'.length + 1 = nxt P ws.length := by
+  have su := bs.su
+  have hν := su.mono
+  obtain ⟨ws2, hlen2, c, f, Ms, _, hl3, hjc, hf, hs3, hp1, hpn, hpas2⟩ :=
+    solo_hdr_nxt bs R hlt hpas hl hs hp
+  let r := R (ws2.length + 1) Ms
+  have hsup := hix_sup hν c f r
+  have hlt' : ν c < ν (c + f + r) := hν (by omega)
   obtain ⟨hl4, hs4⟩ := run_to_mark su hl3 hs3 (ν c)
     (Finset.mem_image.mpr ⟨c, mem_hix.mpr (Or.inl ⟨le_rfl, by omega⟩), rfl⟩)
-    (by simpa using hpc) (by rw [hsup]; exact hlt')
+    (by simpa using su.pos c) (by rw [hsup]; exact hlt')
     (by
       intro y hy
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      exact Or.inr (hν.monotone (hI i hi).1))
+      exact Or.inr (hν.monotone (by rcases mem_hix.mp hi with h | h <;> omega)))
   simp only [List.length_nil, Nat.sub_zero, List.nil_append] at hl4 hs4
-  have hpas3 := (hpas2.hdr su (c + (a + 1) + Rv) (by omega)).digits su (ν c)
-    (by simpa using hlt')
-  have hpasW := (PasW.init (adj := adj) (σ := σ) (ν := ν) (c + (a + 1) + Rv + 1) ws2
-    (ν (c + (a + 1) + Rv))).digits su (ν c) (by simpa using hlt')
+  have hpas3 := (hpas2.hdr su (c + f + r) (by omega)).digits su (ν c) (by simpa using hlt')
+  have hpasW := (PasW.init (adj := adj) (σ := σ) (ν := ν) (c + f + r + 1) ws2
+    (ν (c + f + r))).digits su (ν c) (by simpa using hlt')
   simp only [List.nil_append] at hpas3 hpasW
-  refine ⟨ws2, _, _, (Ms ++ [Sum.inr {ν (c + (a + 1) + Rv)}]) ++ digs ν (c + (a + 1) + Rv + 1) (ν
-    c),
-    _, _, hl4, ⟨?_, ?_, ?_, ?_⟩, hs4, by omega, hlen2⟩
-  · simp only [wix_some]
-    omega
-  · intro he
-    cases he
-  · change Pas adj σ ν c0 _ (P.sup id) ws2 (some (((hix c (a + 1) Rv).image ν).sup id)) _ _
+  refine ⟨ws2, _, _, Ms ++ [Sum.inr {ν (c + f + r)}] ++ digs ν (c + f + r + 1) (ν c),
+    _, _, hl4, ⟨by simpa using hpn, by simp, ?_, ?_⟩, hs4, by omega, hlen2⟩
+  · change Pas adj σ ν c0 _ (P.sup id) ws2 (some (((hix c f r).image ν).sup id)) _ _
     rw [hsup]
     exact hpas3
   · intro Q hQ
     cases hQ
-    refine ⟨c, a + 1, 1, Ms, digs ν (c + (a + 1) + Rv + 1) (ν c), le_rfl, by omega, ?_, ?_, ?_, ?_,
-      hpas2, ?_⟩
-    · rw [hRv]
-    · rw [dg_length, Nat.add_sub_cancel]
-    · rw [hlen2]
-      exact hp1
-    · rw [hRv]
-    · rw [hRv]
-      exact hpasW
+    exact ⟨c, f, 1, Ms, digs ν (c + f + r + 1) (ν c), le_rfl, hf, rfl,
+      by rw [dg_length, Nat.add_sub_cancel], hp1, rfl, hpas2, hpasW⟩
 
 /-- Inside a split word, the tree runs to its next mark. -/
 theorem solo_in (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P : Finset ℕ} {j : ℕ}
@@ -7232,15 +7200,8 @@ theorem solo_in (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P
   have hc2 : ν (c + s) < ν (c + f + Rv) := hν (by omega)
   obtain ⟨hl1, hs1'⟩ := run_to_mark su hl hs (ν (c + s)) hx0 hc1 (by rw [hsup]; exact hc2)
     (by
-      intro y hy
-      rw [hQ] at hy
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      by_cases hle : i ≤ c + s - 1
-      · left
-        rw [hcl]
-        exact hν.monotone hle
-      · right
-        exact hν.monotone (by omega))
+      rw [hQ, hcl]
+      exact image_gap hν fun _ _ hi => hν.monotone (by omega))
   have hadd : cur.length + (ν (c + s) - cur.length) = ν (c + s) := by omega
   have hpas' := inv.pas.digits su (ν (c + s) - cur.length) (by
     rw [hadd]
@@ -7569,26 +7530,14 @@ theorem mem_jix {c f s R i : ℕ} :
   simp only [jix, Finset.mem_union, Finset.mem_Ico, Finset.mem_singleton, or_assoc]
 
 theorem jix_card {c f s R : ℕ} (hs : s < f) : (jix c f s R).card = R + 2 := by
-  unfold jix
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    rcases Finset.mem_union.mp h with h | h
-    · have := Finset.mem_singleton.mp h
-      omega
-    · have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton,
-    Finset.card_union_of_disjoint (Finset.disjoint_singleton_left.mpr (fun h => by
-      have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton, Nat.card_Ico]
+  rw [jix, Finset.union_comm {_}, two_marks_disjUnion (by omega) (by omega),
+    Finset.card_disjUnion, Finset.card_singleton, rix_card (by omega)]
   omega
 
 theorem jix_sup {ν : ℕ → ℕ} (hν : StrictMono ν) {c f s R : ℕ} (hs : s < f) :
-    ((jix c f s R).image ν).sup id = ν (c + f + R) :=
-  sup_image_top hν _ _ (fun i hi => by
-    rcases Finset.mem_union.mp hi with h | h
-    · have := Finset.mem_singleton.mp h
-      omega
-    · have := Finset.mem_Ico.mp h
-      omega)
+    ((jix c f s R).image ν).sup id = ν (c + f + R) := by
+  rw [jix, Finset.union_comm {_}]
+  exact sup_Ico_two_marks hν (by omega) (by omega)
 
 /-- The start of the candidate history of the second tree in its game with the third tree. -/
 def base23 (ν : ℕ → ℕ) (d c2 D i : ℕ) : Hist :=
@@ -7641,36 +7590,8 @@ theorem solo_hdr (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {
         St.q io ⟨some P, ws', some ((hix c f (R (ws'.length + 1) Ms)).image ν), []⟩ o t ∧
       ws'.length + 1 ∈ P ∧ ws'.length + 1 < P.sup id ∧
       Pas adj σ ν c0 c (P.sup id) ws' none [] Ms := by
-  have su := bs.su
-  obtain ⟨p0, hp0, hp0l, hp0n⟩ := hp
-  obtain ⟨hp1, hp2, hp3⟩ := nxt_spec (S := P) (c := ws.length) hlt
-  have hpn : nxt P ws.length < P.sup id := by
-    rcases hp3 p0 hp0 with h | h <;> omega
-  obtain ⟨hl2, hs2⟩ := fill_run su (nxt P ws.length - ws.length - 1) hl hs
-    (by
-      intro i hi1 hi2 hi
-      rcases hp3 i hi with h | h <;> omega)
-    (by omega)
-  have hpas2 := hpas.fill su (nxt P ws.length - ws.length - 1) (by omega)
-  have hlen2 : (ws ++ fillWords ν j (nxt P ws.length - ws.length - 1)).length + 1 =
-      nxt P ws.length := by
-    simp only [List.length_append, fillWords_length]
-    omega
-  have hjc := le_fillEnd ν j (nxt P ws.length - ws.length - 1)
-  generalize fillEnd ν j (nxt P ws.length - ws.length - 1) = c at hl2 hpas2 hjc
-  generalize h ++ fillMoves ν j (nxt P ws.length - ws.length - 1) = h2 at hl2 hs2
-  generalize ws ++ fillWords ν j (nxt P ws.length - ws.length - 1) = ws2 at hs2 hpas2 hlen2
-  generalize M ++ fillMoves ν j (nxt P ws.length - ws.length - 1) = Ms at hpas2
-  obtain ⟨a, hae⟩ : ∃ a, σ h2 = a := ⟨_, rfl⟩
-  have hI : ∀ i ∈ hix c (a + 1) (R (ws2.length + 1) Ms),
-      c ≤ i ∧ i < c + (a + 1) + R (ws2.length + 1) Ms + 1 := by
-    intro i hi
-    rcases mem_hix.mp hi with h | h <;> omega
-  obtain ⟨hl3, hs3⟩ := step_gHdr su hl2 hs2 ⟨by rw [hlen2]; exact hp1, by rw [hlen2]; exact hpn⟩
-    (a := a) (Set.mem_singleton_iff.mpr hae.symm) (hix c (a + 1) (R (ws2.length + 1) Ms))
-    (hix_card c (a + 1) _) hI (j' := c + (a + 1) + R (ws2.length + 1) Ms + 1) (by omega)
-  exact ⟨ws2, c, a + 1, Ms, _, hl3, hjc, by omega, hs3, by rw [hlen2]; exact hp1,
-    by rw [hlen2]; exact hpn, hpas2⟩
+  obtain ⟨ws', -, hdr⟩ := solo_hdr_nxt bs R hlt hpas hl hs hp
+  exact ⟨ws', hdr⟩
 
 /-- The tree is brought into a split word with a pending mark, without making that mark. -/
 theorem solo_prep (bs : BSetup adj σ ν) (R : ℕ → Hist → ℕ) {c0 : ℕ} {P : Finset ℕ} {j : ℕ}
@@ -7823,15 +7744,8 @@ theorem t2_junction (bs : BSetup adj σ ν) {d c2 D : ℕ} (hd : 1 ≤ d) (h0 : 
   obtain ⟨hl12a, hs12a⟩ := run_to_mark su hl1 hs1 (ν (c + s))
     (Finset.mem_image.mpr ⟨c + s, mem_hix.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) hcl
     (by rw [hix_sup hν]; exact hlt)
-    (by
-      intro y hy
-      obtain ⟨i', hi', rfl⟩ := Finset.mem_image.mp hy
-      by_cases hlt' : i' < c + s
-      · left
-        refine hprev i' ?_ hlt'
-        rcases mem_hix.mp hi' with h | h <;> omega
-      · right
-        exact hν.monotone (by omega))
+    (image_gap hν fun i' hi' hlt' => hprev i'
+      (by rcases mem_hix.mp hi' with h | h <;> omega) hlt')
   obtain ⟨hl23a, hs23a⟩ := run_to_mark su hl23' hs23' (ν (c + s))
     (Finset.mem_image.mpr ⟨c + s, mem_jix.mpr (Or.inl rfl), rfl⟩) hcl
     (by rw [jix_sup hν hsf]; exact hlt)
@@ -7870,26 +7784,13 @@ theorem mem_t1ix {d x : ℕ} : x ∈ t1ix d ↔ x < d - 1 ∨ x = 2 * d - 2 ∨ 
     or_assoc]
 
 theorem t1ix_card {d : ℕ} (hd : 2 ≤ d) : (t1ix d).card = d + 1 := by
-  unfold t1ix
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    rcases Finset.mem_union.mp h with h | h
-    · have := Finset.mem_Ico.mp h
-      omega
-    · have := Finset.mem_singleton.mp h
-      omega)), Finset.card_singleton,
-    Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-      have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton, Nat.card_Ico]
+  rw [t1ix, two_marks_disjUnion (by omega) (by omega),
+    Finset.card_disjUnion, Finset.card_singleton, rix_card (by omega)]
   omega
 
 theorem t1ix_sup {ν : ℕ → ℕ} (hν : StrictMono ν) {d : ℕ} (hd : 2 ≤ d) :
     ((t1ix d).image ν).sup id = ν (2 * d - 1) :=
-  sup_image_top hν _ _ (fun i hi => by
-    rcases Finset.mem_union.mp hi with h | h
-    · have := Finset.mem_Ico.mp h
-      omega
-    · have := Finset.mem_singleton.mp h
-      omega)
+  sup_Ico_two_marks hν (by omega) (by omega)
 
 /-- The header indices of the last split word of the first tree in its game with the third
 tree: `u` marks, then the `k`-th mark of the other game. -/
@@ -7900,26 +7801,13 @@ theorem mem_b13 {c u e k i : ℕ} :
   simp only [b13, Finset.mem_union, Finset.mem_Ico, Finset.mem_singleton, or_assoc]
 
 theorem b13_card {c u e k : ℕ} (hk1 : 1 ≤ k) (hke : k ≤ e) : (b13 c u e k).card = u + 2 := by
-  unfold b13
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-    rcases Finset.mem_union.mp h with h | h
-    · have := Finset.mem_Ico.mp h
-      omega
-    · have := Finset.mem_singleton.mp h
-      omega)), Finset.card_singleton,
-    Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr (fun h => by
-      have := Finset.mem_Ico.mp h
-      omega)), Finset.card_singleton, Nat.card_Ico]
+  rw [b13, two_marks_disjUnion (by omega) (by omega),
+    Finset.card_disjUnion, Finset.card_singleton, rix_card (by omega)]
   omega
 
 theorem b13_sup {ν : ℕ → ℕ} (hν : StrictMono ν) {c u e k : ℕ} (hk1 : 1 ≤ k) (hke : k ≤ e) :
     ((b13 c u e k).image ν).sup id = ν (c + u + e) :=
-  sup_image_top hν _ _ (fun i hi => by
-    rcases Finset.mem_union.mp hi with h | h
-    · have := Finset.mem_Ico.mp h
-      omega
-    · have := Finset.mem_singleton.mp h
-      omega)
+  sup_Ico_two_marks hν (by omega) (by omega)
 
 section LastWord
 
@@ -8116,20 +8004,9 @@ theorem t1_mark3 (bs : BSetup adj σ ν) {pB K : ℕ} (hK : 1 ≤ K) {v : TV} {c
     (by rw [hsupA, hsupB]; rfl) (ν (c + s3))
     (Finset.mem_image.mpr ⟨c + s3, mem_b13.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) hcl'
     (by rw [hsupA]; exact hν (by omega))
-    (by
-      intro y hy
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      by_cases hlt : i < c + s3
-      · left
-        refine hprev' i ?_ hlt
-        rcases mem_b13.mp hi with h | h | h <;> omega
-      · right
-        exact hν.monotone (by omega))
-    (by
-      intro y hy
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      right
-      exact hν.monotone (by rcases mem_hix.mp hi with h | h <;> omega))
+    (image_gap hν fun i hi hlt => hprev' i
+      (by rcases mem_b13.mp hi with h | h | h <;> omega) hlt)
+    (image_gap hν fun i hi hlt => by rcases mem_hix.mp hi with h | h <;> omega)
     hlA hlB hsA' hsB'
   have hnot : ν (c + s3) ∉ (hix (c + u) e 0).image ν := by
     intro hmem
@@ -8268,10 +8145,8 @@ theorem t1_core (bs : BSetup adj σ ν) {pB K : ℕ} (hK : 1 ≤ K) {P13 P12 : F
         · omega
         · rw [k'.pa] at h1
           omega
-      have hsB' : stOf adj gB' = St.q true v'.B oB tB := by
-        rcases hdis with ⟨h, -⟩ | h
-        · exact absurd h hne'
-        · exact h
+      have hsB' : stOf adj gB' = St.q true v'.B oB tB :=
+        hdis.resolve_left fun h => hne' h.1
       exact ⟨v', j', gA', gB', hlA', hlB', hj, Or.inl ⟨hreg', hw'⟩, k'.pa.trans hPA,
         k'.pb.trans hPB, hne', hsA', hsB'⟩
     · push Not at below
@@ -8356,10 +8231,8 @@ theorem loopB2 (bs : BSetup adj σ ν) {pB K : ℕ} (hK : 1 ≤ K) {P13 P12 : Fi
   by_cases hex : v3a.A.exh
   · exact ⟨v1, v3a, j1, g13a, g12, g23a, hl13a, hl12.mono' su hj1, hl23a, hj1, hPA, hPB, hmode,
       hne1, reg3a, k3a, hd3a, hex, hs13a', hs12, hjunc junc3 hex mrg3⟩
-  · have hs23a : stOf adj g23a = St.q true v3a.B o23 t23 := by
-      rcases hdis with ⟨h, -⟩ | h
-      · exact absurd h hex
-      · exact h
+  · have hs23a : stOf adj g23a = St.q true v3a.B o23 t23 :=
+      hdis.resolve_left fun h => hex h.1
     obtain ⟨v1a, j2, g13b, g12b, hl13b, hl12b, hj2, hmode', hPA', hPB', hne1', hs13b, hs12b⟩ :=
       t1_step13 bs hK hr hPA hPB hmode hl13a (hl12.mono' su hj1) (Option.some_ne_none _) hex
         hs13a' hs12
@@ -8462,32 +8335,20 @@ theorem loopB3 (bs : BSetup adj σ ν) {P13 P12 P2 P23 : Finset ℕ} {ws1 ws2 : 
   have hsup13 : ((b13 c u e k).image ν).sup id = ν (c + u + e) := b13_sup hν hk1 hke
   have hsupH12 : ((hix c' f Rv).image ν).sup id = ν (c' + f + Rv) := hix_sup hν _ _ _
   have hsupH23 : ((jix c' f s Rv).image ν).sup id = ν (c' + f + Rv) := jix_sup hν hsf
-  induction n with
-  | zero =>
+  induction n
+  all_goals
     intro i cur1 cur2 j g12 g13 g23 hi hc1 hp1 hc2 hl12 hl13 hl23 hs12 hs13 hs23
+    -- Advance both games to the first tree's next mark in game 12.
     obtain ⟨cur1', j1, g12a, g13a, hl12a, hl13a, hlen1, hj1, hs12a, hs13a⟩ := adv_in bs
       (by rw [hsup12, hsup13]; rfl) (ν (c + u + i))
       (Finset.mem_image.mpr ⟨c + u + i, mem_hix.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) hc1
       (by rw [hsup12]; exact hν (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        by_cases hlt : x < c + u + i
-        · left
-          refine hp1 x ?_ hlt
-          rcases mem_hix.mp hx with h | h <;> omega
-        · right
-          exact hν.monotone (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        rcases mem_b13.mp hx with h | h | h
-        · exact Or.inl (hp1 x h.1 (by omega))
-        · right
-          exact hν.monotone (by omega)
-        · right
-          exact hν.monotone (by omega))
+      (image_gap hν fun x hx hlt => hp1 x
+        (by rcases mem_hix.mp hx with h | h <;> omega) hlt)
+      (image_gap hν fun x hx hlt => hp1 x
+        (by rcases mem_b13.mp hx with h | h | h <;> omega) hlt)
       hl12 hl13 hs12 hs13
+  case zero =>
     have hmem13 : ν (c + u + i) ∈ (b13 c u e k).image ν :=
       Finset.mem_image.mpr ⟨c + u + i, mem_b13.mpr (Or.inr (Or.inl (by omega))), rfl⟩
     rw [ite_eq_left hmem13] at hs13a
@@ -8525,32 +8386,7 @@ theorem loopB3 (bs : BSetup adj σ ν) {P13 P12 P2 P23 : Finset ℕ} {ws1 ws2 : 
     · rw [hc2]
       congr 1
       omega
-  | succ n ih =>
-    intro i cur1 cur2 j g12 g13 g23 hi hc1 hp1 hc2 hl12 hl13 hl23 hs12 hs13 hs23
-    -- a mark of the first tree
-    obtain ⟨cur1', j1, g12a, g13a, hl12a, hl13a, hlen1, hj1, hs12a, hs13a⟩ := adv_in bs
-      (by rw [hsup12, hsup13]; rfl) (ν (c + u + i))
-      (Finset.mem_image.mpr ⟨c + u + i, mem_hix.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) hc1
-      (by rw [hsup12]; exact hν (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        by_cases hlt : x < c + u + i
-        · left
-          refine hp1 x ?_ hlt
-          rcases mem_hix.mp hx with h | h <;> omega
-        · right
-          exact hν.monotone (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        rcases mem_b13.mp hx with h | h | h
-        · exact Or.inl (hp1 x h.1 (by omega))
-        · right
-          exact hν.monotone (by omega)
-        · right
-          exact hν.monotone (by omega))
-      hl12 hl13 hs12 hs13
+  case succ n ih =>
     have hnot13 : ν (c + u + i) ∉ (b13 c u e k).image ν := by
       intro hmem
       obtain ⟨x, hx, hxe⟩ := Finset.mem_image.mp hmem
@@ -8562,31 +8398,14 @@ theorem loopB3 (bs : BSetup adj σ ν) {P13 P12 P2 P23 : Finset ℕ} {ws1 ws2 : 
     have hc2' : cur2.length < ν (c' + s + i + 1) := by
       rw [hc2]
       exact hν (by omega)
+    have hgap {S : Finset ℕ} : ∀ y ∈ S.image ν, y ≤ cur2.length ∨ ν (c' + s + i + 1) ≤ y := by
+      rw [hc2]
+      exact image_gap hν fun _ _ hx => hν.monotone (by omega)
     obtain ⟨cur2', j2, g12b, g23a, hl12b, hl23a, hlen2, hj2, hs12c, hs23a⟩ := adv_in bs
       (by rw [hsupH12, hsupH23]) (ν (c' + s + i + 1))
       (Finset.mem_image.mpr ⟨c' + s + i + 1, mem_hix.mpr (Or.inl ⟨by omega, by omega⟩), rfl⟩) hc2'
       (by rw [hsupH12]; exact hν (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        by_cases hlt : x ≤ c' + s + i
-        · left
-          rw [hc2]
-          exact hν.monotone hlt
-        · right
-          exact hν.monotone (by omega))
-      (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        rcases mem_jix.mp hx with h | h | h
-        · left
-          rw [hc2]
-          exact hν.monotone (by omega)
-        · right
-          exact hν.monotone (by omega)
-        · right
-          exact hν.monotone (by omega))
-      hl12a (hl23.mono' su hj1) hs12b hs23
+      hgap hgap hl12a (hl23.mono' su hj1) hs12b hs23
     have hnot23 : ν (c' + s + i + 1) ∉ (jix c' f s Rv).image ν := by
       intro hmem
       obtain ⟨x, hx, hxe⟩ := Finset.mem_image.mp hmem
@@ -10349,21 +10168,23 @@ theorem inW_digit (hν : StrictMono ν) {b r i s l t : ℕ} {c : TS} (h : InW ν
   have : cur.length < ν (s + t + 1) := by rw [hc]; exact hν (by omega)
   omega
 
+/-- For strictly increasing `ν` (`hν`), when `p = ν (a + k)` (`hp`) the next point in the image of
+`[a, a + k + 2)` is not below its supremum. -/
+private theorem nxt_last_image_Ico (hν : StrictMono ν) (a k : ℕ) {p : ℕ} (hp : p = ν (a + k)) :
+    ¬ nxt ((Finset.Ico a (a + k + 2)).image ν) p < ((Finset.Ico a (a + k + 2)).image ν).sup id := by
+  rw [hp, show a + k + 2 = a + (k + 1) + 1 by omega,
+    nxt_image_Ico hν a (k + 1) k (by omega), sup_image_Ico hν a (k + 1)]
+  exact lt_irrefl _
+
 theorem inW_word (hν : StrictMono ν) {b r i s l : ℕ} {c : TS} (h : InW ν b r i s l l c)
     (hi : i < r) (x b' : ℕ) : ∃ s', InW ν b r (i + 1) s' x 0 (cell ν c x b').1 := by
   obtain ⟨r0, ws, hd, cur⟩ := c
   obtain ⟨hr, hw, hh, hc⟩ := h
   simp only at hr hw hh hc
   subst hr hh
-  have hsupQ : ((Finset.Ico s (s + l + 2)).image ν).sup id = ν (s + l + 1) :=
-    sup_image_Ico hν s (l + 1)
   have hsupP : ((Finset.Ico b (b + r + 2)).image ν).sup id = ν (b + r + 1) :=
     sup_image_Ico hν b (r + 1)
-  have hn : nxt ((Finset.Ico s (s + l + 2)).image ν) cur.length = ν (s + l + 1) := by
-    rw [hc]; exact nxt_image_Ico hν s (l + 1) l (by omega)
-  have h1 : ¬ nxt ((Finset.Ico s (s + l + 2)).image ν) cur.length <
-      ((Finset.Ico s (s + l + 2)).image ν).sup id := by
-    rw [hn, hsupQ]; exact lt_irrefl _
+  have h1 := nxt_last_image_Ico hν s l hc
   have hp : nxt ((Finset.Ico b (b + r + 2)).image ν) (ws.length + 1) = ν (b + i + 1) := by
     rw [hw]; exact nxt_image_Ico hν b (r + 1) i (by omega)
   have h2 : nxt ((Finset.Ico b (b + r + 2)).image ν) (ws.length + 1) <
@@ -10383,21 +10204,7 @@ theorem inW_last (hν : StrictMono ν) {b r s l : ℕ} {c : TS} (h : InW ν b r 
   obtain ⟨hr, hw, hh, hc⟩ := h
   simp only at hr hw hh hc
   subst hr hh
-  have hsupQ : ((Finset.Ico s (s + l + 2)).image ν).sup id = ν (s + l + 1) :=
-    sup_image_Ico hν s (l + 1)
-  have hsupP : ((Finset.Ico b (b + r + 2)).image ν).sup id = ν (b + r + 1) :=
-    sup_image_Ico hν b (r + 1)
-  have hn : nxt ((Finset.Ico s (s + l + 2)).image ν) cur.length = ν (s + l + 1) := by
-    rw [hc]; exact nxt_image_Ico hν s (l + 1) l (by omega)
-  have h1 : ¬ nxt ((Finset.Ico s (s + l + 2)).image ν) cur.length <
-      ((Finset.Ico s (s + l + 2)).image ν).sup id := by
-    rw [hn, hsupQ]; exact lt_irrefl _
-  have hp : nxt ((Finset.Ico b (b + r + 2)).image ν) (ws.length + 1) = ν (b + r + 1) := by
-    rw [hw]; exact nxt_image_Ico hν b (r + 1) r (by omega)
-  have h2 : ¬ nxt ((Finset.Ico b (b + r + 2)).image ν) (ws.length + 1) <
-      ((Finset.Ico b (b + r + 2)).image ν).sup id := by
-    rw [hp, hsupP]; exact lt_irrefl _
-  rw [cell_K3 ν _ ws _ cur x b' h1 h2]
+  rw [cell_K3 ν _ ws _ cur x b' (nxt_last_image_Ico hν s l hc) (nxt_last_image_Ico hν b r hw)]
 
 theorem inW_root (hpos : ∀ i, 0 < ν i) (r b : ℕ) :
     InW ν b r 0 (fillEnd ν (b + r + 2) (ν b - 1)) 0 0 (cell ν {} r b).1 := by
