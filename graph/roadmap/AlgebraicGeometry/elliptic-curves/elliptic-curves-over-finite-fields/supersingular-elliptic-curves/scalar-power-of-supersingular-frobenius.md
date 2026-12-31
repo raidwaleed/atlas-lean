@@ -29,18 +29,9 @@ It includes the double root: if $t=\pm 2\sqrt q$, then $\pi_q=[t/2]$.
 
 ## Proof depends on
 
-- [The quadratic relation for Frobenius](frobenius-quadratic-relation.md), to evaluate the polynomial at $\pi_q$
-- [Pointwise sums of isogenies](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md), item 2, for closure under addition
-- [Nonzero isogenies have nonzero composite](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/comp-ne-zero.md), to rule out a nonzero square-zero difference $\pi_q-[t/2]$ in the double-root case
-- [Degree of multiplication by an integer](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md), including multiples of the characteristic
-
-## Expansion
-
-The passage from complex roots to geometric endomorphisms has two cases.
-For distinct roots the task is to identify the integer linear expression
-for the $m$th power given by the quadratic relation. For a double root the
-task is instead to exclude a nonzero endomorphism whose square is zero.
-Both cases concern equality of morphisms before taking degrees.
+- [Integer powers of Frobenius when $t^2$ is $0$, $q$, $2q$ or $3q$](integer-powers-of-frobenius-with-distinct-roots.md), for the columns $m=2,3,4,6$
+- [Frobenius with a repeated root is multiplication by half its trace](frobenius-with-a-repeated-root.md), for the column $m=1$
+- [Degree of multiplication by an integer](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md), including multiples of the characteristic, for $\deg[s]=s^2$
 
 ## Sources
 
