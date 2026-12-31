@@ -233,13 +233,8 @@ omit [DecidableEq α] in
 private theorem side_leaf {p v : T.V} (hp : T.G.Adj v p) {a : α}
     (ha : (T.label a : T.V) = v) : edgeSide T p v = {a} := by
   have hdeg := (T.label a).2
-  rw [ha, ← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hdeg
-  obtain ⟨q, hq⟩ := hdeg
-  have huniq (r : T.V) (hr : T.G.Adj v r) : r = p := by
-    have hm := (T.G.mem_neighborFinset v r).mpr hr
-    have hpm := (T.G.mem_neighborFinset v p).mpr hp
-    rw [hq, Finset.mem_singleton] at hm hpm
-    exact hm.trans hpm.symm
+  rw [ha] at hdeg
+  have huniq := SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp hdeg
   ext x
   rw [Finset.mem_singleton, mem_side]
   constructor
@@ -248,7 +243,7 @@ private theorem side_leaf {p v : T.V} (hp : T.G.Adj v p) {a : α}
     have hn : v ≠ (T.label x : T.V) := fun h =>
       hne (T.label.injective (Subtype.ext (h.symm.trans ha.symm)))
     obtain ⟨r, hr, hd⟩ := SimpleGraph.exists_parent T.isTree.connected hn
-    rw [huniq r hr] at hd
+    rw [huniq.unique hr hp] at hd
     omega
   · rintro rfl
     rw [ha, dist_self, dist_eq_one_iff_adj.mpr hp]
@@ -315,12 +310,7 @@ private theorem splits_proper {C : Finset α} (hC : C ∈ edgeSplits T) :
   exact Finset.not_nonempty_empty h
 
 private theorem splits_singleton (a : α) : {a} ∈ edgeSplits T := by
-  have hd := (T.label a).2
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hd
-  obtain ⟨p, hp⟩ := hd
-  have h : T.G.Adj (T.label a) p := by
-    rw [← SimpleGraph.mem_neighborFinset, hp]
-    simp
+  obtain ⟨p, h, _⟩ := SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp (T.label a).2
   exact (mem_splits T).mpr ⟨p, T.label a, h.symm, side_leaf T h rfl⟩
 
 private theorem shortQuartet_source {ι : Type} (w : Sym2 T.V → ℝ)
@@ -455,56 +445,50 @@ private theorem internal_neighbor_of_leaf_neighbor (hBig : 3 < Fintype.card α) 
   · exact ⟨l, r, hv, T.degree_eq_three l hli, hl, hr, hlp, hrp, hlr, he⟩
 
 include hWeights hCover hAll hOverlap in
+/-- In a positively weighted unrooted binary tree on more than three taxa, suppose the
+sources cover all taxa and every short quartet, and distinct sources overlap only within `X`.
+If `X` is contained in `{a}`, some source contains every taxon. -/
+private theorem full_source_of_off_core_compl (hBig : 3 < Fintype.card α) (a : α)
+    (hd : Disjoint ({a} : Finset α)ᶜ X) : ∃ i, S i = Finset.univ := by
+  let p : T.V := T.label a
+  have hp₁ : T.G.degree p = 1 := (T.label a).2
+  obtain ⟨v, hp, _⟩ := SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp hp₁
+  obtain ⟨c, d, hv, hci, hc, hd', hcp, hdp, hcd, he⟩ :=
+    internal_neighbor_of_leaf_neighbor T hBig hp hp₁
+  obtain ⟨e, f, hef, hff, hev, hfv, hef', hens⟩ := neighbors_three T hci hc.symm
+  obtain ⟨i, hpi, hdi, hei, _⟩ := shortQuartet_source T w hWeights S hCover hc hv hci
+    hp.symm hd' hcp.symm hcd.symm hdp.symm hef hff hev hfv hef'
+  have ha := side_leaf T (a := a) hp rfl
+  refine ⟨i, Finset.univ_subset_iff.mp ?_⟩
+  rw [← Finset.union_compl ({a} : Finset α)]
+  refine Finset.union_subset (Finset.singleton_subset_iff.mpr ?_) ?_
+  · simpa [ha, Finset.Nonempty] using hpi
+  rw [← ha, compl_edgeSide T hp.symm, he] at hd ⊢
+  have hm {z : T.V} (hz : T.G.Adj v z) (hdis : Disjoint (edgeSide T v z) X)
+      (hzi : (edgeSide T v z ∩ S i).Nonempty) : edgeSide T v z ⊆ S i :=
+    subset_source_of_meets S X hOverlap hdis
+      (off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl hz hv hdis) hzi
+  have hce := side_partition T hc.symm hef hff hev hfv hci hens
+  exact Finset.union_subset (hm hc (hd.mono_left Finset.subset_union_left)
+    (hei.mono (Finset.inter_subset_inter_right (hce ▸ Finset.subset_union_left))))
+    (hm hd' (hd.mono_left Finset.subset_union_right) hdi)
+
+include hWeights hCover hAll hOverlap in
 private theorem off_core_side (hBig : 3 < Fintype.card α) {p v : T.V}
     (hp : T.G.Adj p v) (hd : Disjoint (edgeSide T p v) X) : ∃ i, edgeSide T p v ⊆ S i := by
   by_cases hleaf : T.G.degree p = 1
-  · obtain ⟨c, d, hv, hci, hc, hd', hcp, hdp, hcd, he⟩ :=
-      internal_neighbor_of_leaf_neighbor T hBig hp hleaf
-    obtain ⟨e, f, hef, hff, hev, hfv, hef', hens⟩ := neighbors_three T hci hc.symm
-    obtain ⟨i, _, hdi, hei, _⟩ := shortQuartet_source T w hWeights S hCover hc hv hci
-      hp.symm hd' hcp.symm hcd.symm hdp.symm hef hff hev hfv hef'
-    have hdc := hd.mono_left (he ▸ Finset.subset_union_left)
-    have hdd := hd.mono_left (he ▸ Finset.subset_union_right)
-    have hce := side_partition T hc.symm hef hff hev hfv hci hens
-    have hMeet : ((edgeSide T v c) ∩ S i).Nonempty :=
-      hei.mono (Finset.inter_subset_inter (hce ▸ Finset.subset_union_left) (Finset.Subset.refl _))
-    have hpc := off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl hc hv hdc
-    have hpd := off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl hd' hv hdd
-    rw [he]
-    exact ⟨i, Finset.union_subset (subset_source_of_meets S X hOverlap hdc hpc hMeet)
-      (subset_source_of_meets S X hOverlap hdd hpd hdi)⟩
+  · obtain ⟨a, ha⟩ := pendant_exists T hp hleaf
+    rw [← compl_edgeSide T hp.symm, ha] at hd
+    obtain ⟨i, hi⟩ := full_source_of_off_core_compl T S X w hWeights hCover hAll hOverlap hBig a hd
+    exact ⟨i, hi ▸ Finset.subset_univ _⟩
   · exact off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl hp
       (T.degree_eq_three _ hleaf) hd
 
 include hWeights hCover hAll hOverlap in
 private theorem full_source_of_empty_core (hBig : 3 < Fintype.card α) (hX : X = ∅) :
     ∃ i, S i = Finset.univ := by
-  have hα : Nonempty α := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨a⟩ := hα
-  let p : T.V := T.label a
-  have hp₁ : T.G.degree p = 1 := (T.label a).2
-  obtain ⟨v, hv⟩ := Finset.card_eq_one.mp
-    (by rw [SimpleGraph.card_neighborFinset_eq_degree, hp₁] : (T.G.neighborFinset p).card = 1)
-  have hp : T.G.Adj p v := (T.G.mem_neighborFinset _ _).mp (by rw [hv]; simp)
-  obtain ⟨c, d, hdv, hci, hc, hd, hcp, hdp, hcd, he⟩ :=
-    internal_neighbor_of_leaf_neighbor T hBig hp hp₁
-  obtain ⟨e, f, hef, hff, hev, hfv, hef', hens⟩ := neighbors_three T hci hc.symm
-  obtain ⟨i, hpi, hdi, hei, hfi⟩ := shortQuartet_source T w hWeights S hCover hc hdv hci
-      hp.symm hd hcp.symm hcd.symm hdp.symm hef hff hev hfv hef'
-  have hm {u z : T.V} (huz : T.G.Adj u z) (hu : T.G.degree u = 3)
-      (hzi : ((edgeSide T u z) ∩ S i).Nonempty) : edgeSide T u z ⊆ S i := by
-    have hdis : Disjoint (edgeSide T u z) X := by simp [hX]
-    exact subset_source_of_meets S X hOverlap hdis
-      (off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl huz hu hdis) hzi
-  have hcomp : (Finset.univ : Finset α) = edgeSide T v p ∪ edgeSide T p v := by
-    ext x
-    simp [← compl_edgeSide T hp]
-  refine ⟨i, Finset.eq_univ_of_forall fun x => ?_⟩
-  have hall := Finset.mem_univ x
-  rw [hcomp, he, side_partition T hc.symm hef hff hev hfv hci hens] at hall
-  exact Finset.union_subset (hm hp.symm hdv hpi)
-    (Finset.union_subset (Finset.union_subset (hm hef hci hei) (hm hff hci hfi))
-      (hm hd hdv hdi)) hall
+  obtain ⟨a⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card α by omega)
+  exact full_source_of_off_core_compl T S X w hWeights hCover hAll hOverlap hBig a (by simp [hX])
 
 private theorem sub_side_child {C : Finset α} {p v l r : T.V}
     (hp : T.G.Adj p v) (hl : T.G.Adj v l) (hr : T.G.Adj v r)
@@ -539,19 +523,13 @@ private theorem diff_disjoint_of_inter_eq {C E : Finset α} (he : C ∩ X = E �
   obtain ⟨hxE, hxC⟩ := Finset.mem_sdiff.mp hx
   exact hxC (Finset.mem_inter.mp (he.symm ▸ Finset.mem_inter.mpr ⟨hxE, hxX⟩)).1
 
-omit [Fintype α] in
-private theorem subset_sdiff_of_disjoint {C E D : Finset α} (h : D ⊆ E)
-    (hd : Disjoint D C) : D ⊆ E \ C :=
-  Finset.subset_sdiff.mpr ⟨h, hd⟩
-
 omit [DecidableEq α] in
 private theorem not_leaf_of_strict_side {C : Finset α} {p v : T.V} (hC : C.Nonempty)
     (hp : T.G.Adj p v) (hsub : C ⊂ edgeSide T p v) : T.G.degree v ≠ 1 := by
   intro hleaf
   obtain ⟨a, ha⟩ := pendant_exists T hp.symm hleaf
-  obtain ⟨x, hx⟩ := hC
-  have hxa := Finset.mem_singleton.mp (ha ▸ hsub.le hx)
-  exact hsub.not_ge (ha ▸ Finset.singleton_subset_iff.mpr (hxa ▸ hx))
+  rw [ha] at hsub
+  exact hC.ne_empty (Finset.eq_empty_of_ssubset_singleton hsub)
 
 include hWeights hCover hAll hOverlap in
 -- Follow the nested sides from the larger side to the smaller side. The quartet on each
@@ -573,21 +551,18 @@ private theorem fibre_difference {C : Finset α} (hC : C ∈ edgeSplits T) :
         (hcp : c ≠ p) (hdp : d ≠ p) (hcd : c ≠ d)
         (he' : edgeSide T p v = edgeSide T v c ∪ edgeSide T v d)
         (hCc : C ⊆ edgeSide T v c) : ∃ i, edgeSide T p v \ C ⊆ S i := by
-      have hdis := side_disjoint T hd hc hcd.symm
-      have hDd := subset_sdiff_of_disjoint (he' ▸ Finset.subset_union_right) (hdis.mono_right hCc)
-      have hDX := hdiff.mono_left hDd
+      have hdis := (side_disjoint T hd hc hcd.symm).mono_right hCc
+      rw [he', Finset.union_sdiff_distrib, Finset.sdiff_eq_self_of_disjoint hdis] at hdiff ⊢
+      have hDX := hdiff.mono_left Finset.subset_union_right
       have hD := off_core_of_internal_parent T S X w hWeights hCover hAll hOverlap _ rfl hd hv hDX
       by_cases hEq : C = edgeSide T v c
-      · obtain ⟨i, hi⟩ := hD
-        refine ⟨i, fun x hx => hi ?_⟩
-        obtain ⟨hxE, hxC⟩ := Finset.mem_sdiff.mp hx
-        exact (Finset.mem_union.mp (he' ▸ hxE)).resolve_left (hEq ▸ hxC)
+      · simpa [hEq] using hD
       have hCc' := Finset.ssubset_iff_subset_ne.mpr ⟨hCc, hEq⟩
       have hXc : C ∩ X = edgeSide T v c ∩ X := by
         apply Finset.Subset.antisymm (Finset.inter_subset_inter hCc (Finset.Subset.refl _))
         rw [hX]
         exact Finset.inter_subset_inter (he' ▸ Finset.subset_union_left) (Finset.Subset.refl _)
-      have hDiffC := diff_disjoint_of_inter_eq X hXc
+      have hDiffC := hdiff.mono_left Finset.subset_union_left
       have hRec := ih _ (hn ▸ smaller_side T hd hc hcd he') rfl hc hCc' hXc
       have hdegC := T.degree_eq_three _ (not_leaf_of_strict_side T hCN hc hCc')
       obtain ⟨e, f, hef, hff, hev, hfv, hef', hens⟩ := neighbors_three T hdegC hc.symm
@@ -596,19 +571,14 @@ private theorem fibre_difference {C : Finset α} (hC : C ∈ edgeSplits T) :
         hp.symm hd hcp.symm hcd.symm hdp.symm hef hff hev hfv hef'
       have hMeet : (((edgeSide T v c) \ C) ∩ S i).Nonempty := by
         rcases sub_side_child T hc hef hff hcEq hC hCc' with hCe | hCf
-        · have hF := subset_sdiff_of_disjoint (hcEq ▸ Finset.subset_union_right)
-            ((side_disjoint T hff hef hef'.symm).mono_right hCe)
-          exact hfi.mono (Finset.inter_subset_inter hF (Finset.Subset.refl _))
-        · have hE := subset_sdiff_of_disjoint (hcEq ▸ Finset.subset_union_left)
-            ((side_disjoint T hef hff hef').mono_right hCf)
-          exact hei.mono (Finset.inter_subset_inter hE (Finset.Subset.refl _))
-      have hiC := subset_source_of_meets S X hOverlap hDiffC hRec hMeet
-      have hiD := subset_source_of_meets S X hOverlap hDX hD hdi
-      refine ⟨i, fun x hx => ?_⟩
-      obtain ⟨hxE, hxC⟩ := Finset.mem_sdiff.mp hx
-      rcases Finset.mem_union.mp (he' ▸ hxE) with hxc | hxd
-      · exact hiC (Finset.mem_sdiff.mpr ⟨hxc, hxC⟩)
-      · exact hiD hxd
+        · refine hfi.mono (Finset.inter_subset_inter_right ?_)
+          exact Finset.subset_sdiff.mpr ⟨hcEq ▸ Finset.subset_union_right,
+            (side_disjoint T hff hef hef'.symm).mono_right hCe⟩
+        · refine hei.mono (Finset.inter_subset_inter_right ?_)
+          exact Finset.subset_sdiff.mpr ⟨hcEq ▸ Finset.subset_union_left,
+            (side_disjoint T hef hff hef').mono_right hCf⟩
+      exact ⟨i, Finset.union_subset (subset_source_of_meets S X hOverlap hDiffC hRec hMeet)
+        (subset_source_of_meets S X hOverlap hDX hD hdi)⟩
     rcases sub_side_child T hp hl hr he hC hsub with h | h
     · exact aux l r hl hr hlp hrp hlr he h
     · exact aux r l hr hl hrp hlp hlr.symm (he.trans (Finset.union_comm _ _)) h
@@ -868,12 +838,7 @@ private theorem small_side {U C : Finset α} (hSmall : U.card ≤ 3) (hsub : C �
     have h₃ := Finset.card_sdiff_of_subset hsub
     obtain ⟨a, ha⟩ := Finset.card_eq_one.mp (show (U \ C).card = 1 by omega)
     refine ⟨a, Finset.sdiff_subset (ha.symm ▸ Finset.mem_singleton_self _), Or.inr ?_⟩
-    rw [← ha]
-    ext x
-    simp only [Finset.mem_sdiff]
-    exact ⟨fun hx => ⟨hsub hx, fun h => h.2 hx⟩, fun h => by
-      by_contra hx
-      exact h.2 ⟨h.1, hx⟩⟩
+    rw [← ha, Finset.sdiff_sdiff_eq_self hsub]
 
 private theorem scm_small (T : UnrootedBinaryTree α) {L R : Finset α}
     (hSmall : (L ∪ R).card ≤ 3) :
@@ -999,18 +964,13 @@ private theorem scm_restriction (T : UnrootedBinaryTree α) {L R X : Finset α}
     obtain ⟨_, hn, hp⟩ := mem_restrict.mp hC
     refine mem_complete.mpr ⟨?_, hn, hp⟩
     by_cases hd : C ∩ X = X
-    · have hCX : X ⊆ C := fun x hx => (Finset.mem_inter.mp (hd.symm ▸ hx)).1
-      have hDis : Disjoint (U \ C) X := by
-        rw [Finset.disjoint_left]
-        exact fun x hx hxX => (Finset.mem_sdiff.mp hx).2 (hCX hxX)
+    · have hDis : Disjoint (U \ C) X :=
+        Finset.sdiff_disjoint.mono_right (Finset.inter_eq_right.mp hd)
       have hne : (U \ C) ∩ X ≠ X := by
-        obtain ⟨x, hx⟩ := hX
-        exact fun he => Finset.disjoint_left.mp hDis (Finset.mem_inter.mp (he.symm ▸ hx)).1 hx
-      refine Or.inr ⟨U \ C, hMake (restrict_compl T hC) hne, ?_⟩
-      ext x
-      have hs := restrict_subset hC
-      simp only [Finset.mem_sdiff]
-      exact ⟨fun h => by by_contra hx; exact h.2 ⟨h.1, hx⟩, fun h => ⟨hs h, fun h' => h'.2 h⟩⟩
+        rw [Finset.disjoint_iff_inter_eq_empty.mp hDis]
+        exact hX.ne_empty.symm
+      exact Or.inr ⟨U \ C, hMake (restrict_compl T hC) hne,
+        Finset.sdiff_sdiff_eq_self (restrict_subset hC)⟩
     · exact Or.inl (hMake hC hd)
 
 end Merger
