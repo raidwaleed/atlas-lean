@@ -6,4 +6,5 @@ In the safety case a counterstrategy records the environment inputs for which th
 - [Finite-memory counterstrategy graph](finite-memory-counterstrategy-graph.md)
 - [Safety failure labels on a counterstrategy graph](safety-failure-labels-and-condensation.md)
 - [Mining environment assumptions by a cut](mining-environment-assumptions-by-a-cut.md)
+- [A minimum cut using only original arcs](a-minimum-cut-using-only-original-arcs.md)
 - [The conditional guarantee for prescient advisories](the-conditional-advisory-guarantee.md)
