@@ -23,6 +23,8 @@ In $T_U$ a TSL formula $\varphi_{\mathit{num}}$ forces a constant $z$, a unary f
 - [Totality is not co-recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
 - [Every partial recursive function is URM-computable](../../../TheoryOfComputation/equivalence-of-models/partrec-to-urm.md)
 - [GOTO programs with increment, reset, and equality jumps](goto-programs.md)
+- [Initial state of a GOTO program](initial-state-of-a-goto-program.md)
+- [Execution step of a GOTO program](execution-step-of-a-goto-program.md)
 - [Recognizability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 - [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
 - [Universal GOTO halting reduces to TSL satisfiability over uninterpreted symbols](goto-totality-to-tsl-sat.md)

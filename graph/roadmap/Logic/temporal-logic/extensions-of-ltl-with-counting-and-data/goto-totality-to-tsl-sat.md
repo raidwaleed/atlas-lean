@@ -8,6 +8,8 @@ The construction conjoins the numeral formula $\varphi_{\mathrm{num}}$ of [A TSL
 
 - [Temporal stream logic modulo theories](temporal-stream-logic-modulo-theories.md)
 - [GOTO programs with increment, reset, and equality jumps](goto-programs.md)
+- [Initial state of a GOTO program](initial-state-of-a-goto-program.md)
+- [Execution step of a GOTO program](execution-step-of-a-goto-program.md)
 - [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
 
 ## Proof depends on

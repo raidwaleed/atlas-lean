@@ -5,6 +5,7 @@ Adding the diagonal constant $\delta$ to the product of the unimodal logic $\mat
 - [K ×δ L is undecidable for every Kripke complete logic L with an ω-fan among its frames](k-delta-l-is-undecidable.md)
 - [K ×δ S5 is undecidable](k-delta-s5-is-undecidable.md)
 - [Counter machines with terminal states](counter-machines-with-terminal-states.md)
+- [Configurations of a counter machine](configurations-of-a-counter-machine.md)
 - [Reliable runs of a counter machine along an instruction sequence](reliable-runs-of-counter-machines.md)
 - [Lossy runs of a counter machine along an instruction sequence](lossy-runs-of-counter-machines.md)
 - [Insertion-error runs of a counter machine along an instruction sequence](insertion-error-runs-of-counter-machines.md)
