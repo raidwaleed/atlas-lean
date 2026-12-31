@@ -24,7 +24,7 @@ In particular $I(\rho)$ is radical in characteristic zero; this does not require
 
 ## Proof depends on
 
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md), applied to the inclusion of the exponent subgroup in the free abelian group.
+- [Smith normal form with a divisibility chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md), applied to the inclusion of the exponent subgroup in the free abelian group.
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md), for the radical represented as an intersection of primes.
 
 In diagonal coordinates the lattice inclusion has elementary divisors. Theorem 2.1(d) separates extension by roots of order prime to the characteristic from the unique extension along a $p$-power index; Corollary 2.2 identifies which extension gives the radical.

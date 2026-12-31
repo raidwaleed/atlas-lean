@@ -33,7 +33,7 @@ Thus in the double case one quadratic coefficient selects the map, while in the 
 ## Proof depends on
 
 - [Schwarz–Pick lemma](../../geometric-function-theory/schwarz-pick-lemma/schwarz-pick.md)
-- [Open mapping theorem for Riemann surfaces](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md)
+- [Open mapping theorem for one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md)
 - [Partial fraction decomposition over $\mathbb{R}$](../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-real.md)
 
 ## Sources

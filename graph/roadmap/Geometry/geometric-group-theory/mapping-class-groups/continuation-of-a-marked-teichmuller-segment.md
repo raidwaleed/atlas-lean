@@ -34,7 +34,7 @@ continuation in both directions.
 
 - [Singular values of a linear map](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values.md) for the ratio of the larger to the smaller stretch
 - [Submultiplicativity of the operator norm](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
-- [Open mapping theorem for Riemann surfaces](../../differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md) and [identity theorem for holomorphic maps](../../differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) in local charts
+- [Open mapping theorem for one-dimensional complex manifolds](../../differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md) and [identity theorem for holomorphic maps](../../differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) in local charts
 
 ## Sources
 

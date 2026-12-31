@@ -36,7 +36,7 @@ Then there exists a Wightman quantum field theory $(\mathcal{H}, U, \Omega, \mat
 ## Proof depends on
 
 - [Gårding–Wightman axioms for relativistic quantum fields](wightman-axioms-for-quantum-fields.md)
-- [GNS cyclic vector of a state](../../../Analysis/operator-algebras/representations-and-states/gns-construction/c-star-algebra-gns-cyclic-vector.md)
+- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md)
 
 ## Sources
 

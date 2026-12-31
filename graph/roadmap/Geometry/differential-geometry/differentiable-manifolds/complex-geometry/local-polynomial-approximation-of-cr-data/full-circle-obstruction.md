@@ -15,7 +15,7 @@ On the real hypersurface $M=\{z\in\mathbb C:|z|=1\}$ the smooth function $f(z)=\
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../../../../Analysis/complex-analysis/cauchy-theory/maximum-modulus-principle.md): apply the maximum principle to differences of approximating polynomials. A sequence uniformly Cauchy on the circle would be uniformly Cauchy on the closed disc.
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../../../Analysis/complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the resulting continuous function on the closed disc is holomorphic in the interior.
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../../../../../Analysis/potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): its imaginary part is harmonic inside with zero boundary values and hence vanishes. A real-valued holomorphic function on the connected disc is constant, incompatible with the given real boundary data.
-- [Open mapping theorem for Riemann surfaces](../identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md): a nonconstant holomorphic function would have open image, which cannot lie in the real line.
+- [Open mapping theorem for one-dimensional complex manifolds](../identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md): a nonconstant holomorphic function would have open image, which cannot lie in the real line.
 
 ## Sources
 

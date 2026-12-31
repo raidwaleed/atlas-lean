@@ -40,7 +40,7 @@ The pole is unique. In the normalized reconstruction it is $F(\zeta)$ with $\zet
 - [Upper Perron solution](upper-perron-solution.md): the value that harmonic measure represents.
 - [Superharmonic functions](is-superharmonic-on.md): the comparison principle for the Perron class.
 - [Argument principle on a closed disc](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-closed-ball-general.md): zero counts inside smaller discs.
-- [Open mapping theorem for Riemann surfaces](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md): images of open sets under $F$ are open.
+- [Open mapping theorem for one-dimensional complex manifolds](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md): images of open sets under $F$ are open.
 
 ## Expansion
 

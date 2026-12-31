@@ -15,7 +15,7 @@ Fix a principal ideal domain $R$ and an $R$-module $M$ with a finite basis. For 
 ## Proof depends on
 
 - [Aligned bases for a submodule](aligned-bases-for-a-submodule.md)
-- [Smith normal form](smith-normal-form.md)
+- [Smith normal form with a divisibility chain](exists-smith-normal-form-dvd-chain.md)
 
 ## Sources
 
