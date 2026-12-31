@@ -8,7 +8,10 @@
 - [Stability and runaway in a linear preference–trait model](runaway-criterion-in-a-linear-model-of-female-pr.md)
 - [Runaway with a saturating preference tends to an equilibrium](runaway-with-a-saturating-preference.md)
 - [Sexual antagonism and intragenomic conflict](sexual-antagonism-and-intragenomic-conflict.md)
-- [Boundary stability with parent-of-origin effects on viability](parent-of-origin-boundary-stability.md)
+- [Boundary stability with parent-of-origin effects on viability](parent-of-origin-monomorphic-stability.md)
+- [Gamete frequencies under parent-of-origin effects on viability](parent-of-origin-viability-recurrence.md)
+- [Jacobians at the monomorphic states under parent-of-origin effects](parent-of-origin-corner-jacobians.md)
+- [Strict stability test at a corner of the square with a positive Jacobian](corner-stability-with-a-positive-jacobian.md)
 
 - [Selfish genetic elements: separate transmission-conflict models](selfish-genetic-elements-and-suppressors.md)
 - [Equilibrium of meiotic drive with a recessive lethal](equilibrium-of-meiotic-drive-with-a-recessive-lethal.md)

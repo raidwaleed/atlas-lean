@@ -12,7 +12,7 @@ is a separate canonical model of transmission conflict, not viability selection.
 ## Depends on
 
 - [Two-sex boundary stability theorem](../../unequal-allele-frequencies-in-the-sexes-and-x-li/stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
-- [Boundary stability with parent-of-origin effects on viability](parent-of-origin-boundary-stability.md)
+- [Boundary stability with parent-of-origin effects on viability](parent-of-origin-monomorphic-stability.md)
 - [Meiotic drive without viability differences](../one-locus-selection-dynamics/meiotic-drive-without-viability-differences.md)
 
 ## Expansion
