@@ -13,6 +13,7 @@ Mathematics Subject Classification (MSC2020): 81P47.
 - [No-cloning theorem (linear form)](no-cloning-linear.md)
 
 - [Quantum channel](quantum-channel.md)
+- [Action of a qubit channel on the Bloch vector](action-of-a-qubit-channel-on-the-bloch-vector.md)
 - [Converse bounds for the capacities of a quantum channel](converse-bounds-for-the-capacities-of-a-quantum-channel.md)
 - [Monotonicity of fidelity under channels](monotonicity-of-fidelity-under-channels.md)
 - [Holevo–Helstrom theorem](holevohelstrom-theorem.md)
