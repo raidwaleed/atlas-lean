@@ -20,6 +20,11 @@ The two basic ways of achieving pure differential privacy (Dwork and Roth 2014, 
 - [Utility of the exponential mechanism](exp-mechanism-utility.md)
 - [Utility of the exponential mechanism, simple form](exp-mechanism-utility-card.md)
 
+## Further mechanisms with Laplace or exponential noise
+
+- [Binary tree mechanism for differentially private running sums](binary-tree-mechanism-for-running-sums.md)
+- [Report-noisy-max with independent exponential noise calibrated to the sensitivity of the queries is differentially private](report-noisy-max-with-exponential-noise.md)
+
 ## Related topics
 
 - [Differential privacy](../differential-privacy/README.md): the definition these mechanisms satisfy, and the composition theorems used to combine them.
