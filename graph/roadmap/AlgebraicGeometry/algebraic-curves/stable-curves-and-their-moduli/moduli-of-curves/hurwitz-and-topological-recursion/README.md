@@ -14,7 +14,7 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Okounkov's 2D Toda hierarchy theorem for double Hurwitz numbers](okounkov-toda-equation-for-double-hurwitz-numbers.md)
 - [Piecewise polynomiality and wall-crossing for double Hurwitz numbers](piecewise-polynomiality-of-double-hurwitz-numbers.md)
 - [The ELSV formula and its proof by virtual localization](elsv-formula-and-its-proof/README.md)
-- [Orbifold Hurwitz numbers and the Johnson–Pandharipande–Tseng formula](orbifold-hurwitz-numbers-and-jpt-formula.md)
+- [Orbifold Hurwitz numbers and the Johnson–Pandharipande–Tseng formula](orbifold-hurwitz-numbers/README.md)
 - [Coordinate function of a map to the projective line](coordinate-function.md)
 - [Meromorphic map to the projective line](is-meromorphic-map.md)
 - [Ramification locus in source charts](ramification-locus.md)
