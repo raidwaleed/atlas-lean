@@ -10,6 +10,7 @@ Equations, E-algebras and the equational calculus, Birkhoff's completeness theor
 - [Consequences of regular equations are regular](consequences-of-regular-identities-are-regular.md)
 - [The term algebra modulo E is an E-algebra](term-algebra-modulo-an-equational-theory.md)
 - [Birkhoff's completeness theorem for equational logic](birkhoff-s-completeness-theorem.md)
+- [Quasiequations of a variety and congruences of its quotient term algebra](quasiequations-and-congruences-of-the-quotient-term-algebra.md)
 - [Convergent sets of equations decide their equational theory](convergent-equational-theories-are-decidable.md)
 - [μ-expressions and their language model](mu-expressions-and-the-language-model.md)
 - [Equational theories of semirings with fixed points are Σ⁰₁-complete](equational-theories-of-semirings-with-fixed.md)

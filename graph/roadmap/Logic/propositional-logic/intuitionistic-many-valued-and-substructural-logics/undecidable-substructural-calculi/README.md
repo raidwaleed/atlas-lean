@@ -36,6 +36,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [The powers of a negative element define a congruence of a commutative residuated lattice](the-powers-of-a-negative-element-define-a-congruence.md)
 - [A congruence that identifies a negative element with 1 contains the relation of its powers](congruences-identifying-a-negative-element-with-one.md)
 - [Principal congruences of commutative residuated lattices](congruences-of-commutative-residuated-lattices.md)
+- [One element for finitely many equations in a commutative residuated lattice](one-element-for-finitely-many-equations.md)
 - [Deduction theorem for negatively potent commutative residuated lattices](deduction-theorem-for-negatively-potent-crl.md)
 - [The equational theory of a negatively n-potent variety containing a machine algebra is at least as hard as acceptance](equational-theory-at-least-as-hard-as-machine-acceptance.md)
 - [Expansive spineless extensions of FLe have undecidable theoremhood](expansive-spineless-extensions-of-fle-have.md)
