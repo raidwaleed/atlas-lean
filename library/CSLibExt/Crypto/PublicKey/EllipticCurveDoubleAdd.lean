@@ -14,7 +14,6 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
@@ -208,62 +207,14 @@ omit [DecidableEq F] in
 private theorem negY_of_isShortNF (x y : F) : W.toAffine.negY x y = -y := by
   simp [negY]
 
-/-- Over a field with decidable equality, on a curve in short normal form, let `(x₁, y₁)` and
-`(x₂, y₂)` be nonsingular points that are not negatives of each other
-(`¬(x₁ = x₂ ∧ y₁ = negY x₂ y₂)`), with `slope x₁ x₂ y₁ y₂ = ℓ`, and let `x₃ = ℓ ^ 2 - x₁ - x₂` and
-`y₃ = (x₁ - x₃) * ℓ - y₁`. Then `(x₃, y₃)` is nonsingular and `(x₁, y₁) + (x₂, y₂) = (x₃, y₃)`. -/
-private theorem some_add_some_of_slope_eq {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F}
-    (h₁ : W.toAffine.Nonsingular x₁ y₁) (h₂ : W.toAffine.Nonsingular x₂ y₂)
-    (hxy : ¬(x₁ = x₂ ∧ y₁ = W.toAffine.negY x₂ y₂)) (hslope : W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ)
-    (hx₃ : x₃ = ℓ ^ 2 - x₁ - x₂) (hy₃ : y₃ = (x₁ - x₃) * ℓ - y₁) :
-    ∃ h₃ : W.toAffine.Nonsingular x₃ y₃,
-      Point.some x₁ y₁ h₁ + Point.some x₂ y₂ h₂ = Point.some x₃ y₃ h₃ := by
-  have hX : W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) = x₃ := by
-    rw [hslope, hx₃, addX, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
-    ring
-  have hY : W.toAffine.addY x₁ x₂ y₁ (W.toAffine.slope x₁ x₂ y₁ y₂) = y₃ := by
-    rw [addY, hX, negAddY, hX, hslope, negY_of_isShortNF, hy₃]
-    ring
-  rw [← hX, ← hY]
-  exact ⟨nonsingular_add h₁ h₂ hxy, Point.add_some hxy⟩
-
--- The chord: for `x₁ ≠ x₂`, `(x₁, y₁) + (x₂, y₂) = (x₃, y₃)` with `ℓ = (y₂ - y₁) / (x₂ - x₁)`,
--- `x₃ = ℓ ^ 2 - x₁ - x₂` and `y₃ = (x₁ - x₃) * ℓ - y₁`.
-private theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h₁ : W.toAffine.Nonsingular x₁ y₁)
-    (h₂ : W.toAffine.Nonsingular x₂ y₂) (hx : x₁ ≠ x₂) (hℓ : ℓ = (y₂ - y₁) / (x₂ - x₁))
-    (hx₃ : x₃ = ℓ ^ 2 - x₁ - x₂) (hy₃ : y₃ = (x₁ - x₃) * ℓ - y₁) :
-    ∃ h₃ : W.toAffine.Nonsingular x₃ y₃,
-      Point.some x₁ y₁ h₁ + Point.some x₂ y₂ h₂ = Point.some x₃ y₃ h₃ := by
-  have hslope : W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ := by
-    rw [slope_of_X_ne hx, hℓ, ← neg_sub y₂, ← neg_sub x₂, neg_div_neg_eq]
-  exact some_add_some_of_slope_eq h₁ h₂ (fun h ↦ hx h.1) hslope hx₃ hy₃
-
--- The tangent: for `2 * y ≠ 0`, `(x, y) + (x, y) = (x', y')` with `ℓ = (3 * x ^ 2 + a₄) / (2 * y)`,
--- `x' = ℓ ^ 2 - 2 * x` and `y' = (x - x') * ℓ - y`.
-private theorem some_add_self_of_two_mul_ne {x y ℓ x' y' : F} (h : W.toAffine.Nonsingular x y)
-    (hy : 2 * y ≠ 0) (hℓ : ℓ = (3 * x ^ 2 + W.a₄) / (2 * y)) (hx' : x' = ℓ ^ 2 - 2 * x)
-    (hy' : y' = (x - x') * ℓ - y) :
-    ∃ h' : W.toAffine.Nonsingular x' y',
-      Point.some x y h + Point.some x y h = Point.some x' y' h' := by
-  have hneg : y ≠ W.toAffine.negY x y := by
-    rw [negY_of_isShortNF]
-    intro hc
-    exact hy (by linear_combination hc)
-  have hslope : W.toAffine.slope x x y y = ℓ := by
-    rw [slope_of_Y_ne rfl hneg, hℓ, negY_of_isShortNF, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
-    congr 1 <;> ring
-  exact some_add_some_of_slope_eq h h (fun hc ↦ hneg hc.2) hslope (by rw [hx']; ring) hy'
-
--- For a point `(x, y)`, `(x, y) + (x, y) = 0` exactly when `2 * y = 0`.
-private theorem some_add_self_eq_zero_iff {x y : F} (h : W.toAffine.Nonsingular x y) :
-    Point.some x y h + Point.some x y h = 0 ↔ 2 * y = 0 := by
-  have hneg : y = W.toAffine.negY x y ↔ 2 * y = 0 := by
-    rw [negY_of_isShortNF]
-    constructor <;> intro hc <;> linear_combination hc
-  refine ⟨fun hP ↦ ?_, fun hy ↦ Point.add_self_of_Y_eq (hneg.mpr hy)⟩
-  by_contra hy
-  rw [Point.add_self_of_Y_ne fun hc ↦ hy (hneg.mp hc)] at hP
-  exact Point.some_ne_zero _ hP
+omit [DecidableEq F] [W.IsShortNF] in
+/-- Over a field, a point `P` with `coords P = some (x, y)` is the affine point `(x, y)`, which is
+nonsingular. -/
+private theorem eq_some_of_coords_eq {P : W.toAffine.Point} {x y : F}
+    (hP : coords P = some (x, y)) :
+    ∃ h : W.toAffine.Nonsingular x y, P = Point.some x y h := by
+  cases P <;> cases hP
+  exact ⟨_, rfl⟩
 
 -- `affineDouble` computes the coordinates of `2P` for every point `P`.
 theorem affineDouble_coords (P : W.toAffine.Point) :
@@ -271,13 +222,20 @@ theorem affineDouble_coords (P : W.toAffine.Point) :
   rw [two_nsmul]
   rcases P with _ | ⟨x, y, h⟩
   · rfl
-  · by_cases hy : 2 * y = 0
-    · rw [(some_add_self_eq_zero_iff h).mpr hy]
+  · have hneg : y = W.toAffine.negY x y ↔ 2 * y = 0 := by
+      rw [negY_of_isShortNF, eq_neg_iff_add_eq_zero, two_mul]
+    by_cases hy : 2 * y = 0
+    · rw [Point.add_self_of_Y_eq (hneg.mpr hy)]
       simp only [coords, affineDouble, hy, ↓reduceIte]
       rfl
-    · obtain ⟨h', hP⟩ := some_add_self_of_two_mul_ne h hy rfl rfl rfl
-      rw [hP]
-      exact congrArg TimeM.ret (affineDouble_some hy rfl rfl rfl)
+    · have hne := mt hneg.mp hy
+      rw [Point.add_self_of_Y_ne hne]
+      refine congrArg TimeM.ret (affineDouble_some (ℓ := W.toAffine.slope x x y y) hy ?_ ?_ ?_)
+      · simp [slope_of_Y_ne rfl hne, two_mul]
+      · rw [addX, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
+        ring
+      · rw [addY, negAddY, negY_of_isShortNF]
+        ring
 
 -- `affineAdd` computes the coordinates of `P + Q` for all points `P` and `Q`.
 theorem affineAdd_coords (P Q : W.toAffine.Point) :
@@ -299,9 +257,13 @@ theorem affineAdd_coords (P Q : W.toAffine.Point) :
             affineDouble W.a₄ (coords (Point.some x₁ y₁ h₁)) := by
           simp only [coords, affineAdd, hy, ↓reduceIte]
         rw [h2, affineDouble_coords, two_nsmul]
-    · obtain ⟨h₃, hPQ⟩ := some_add_some_of_X_ne h₁ h₂ hx rfl rfl rfl
-      rw [hPQ]
-      exact congrArg TimeM.ret (affineAdd_some_of_ne hx rfl rfl rfl)
+    · rw [Point.add_of_X_ne hx]
+      refine congrArg TimeM.ret
+        (affineAdd_some_of_ne (ℓ := W.toAffine.slope x₁ x₂ y₁ y₂) hx ?_ ?_ ?_)
+      · rw [slope_of_X_ne hx, ← neg_sub y₂, ← neg_sub x₂, neg_div_neg_eq]
+      · simp [addX]
+      · rw [addY, negAddY, negY_of_isShortNF]
+        ring
 
 -- `doubleThenAdd` computes the coordinates of `2P + Q` for all points `P` and `Q`.
 theorem doubleThenAdd_coords (P Q : W.toAffine.Point) :
@@ -370,7 +332,11 @@ theorem two_nsmul_add_of_X_ne
   have hn₂ : W.toAffine.Nonsingular x₂ y₂ := equation_iff_nonsingular.mp h₂
   have hP : P = Point.some x₁ y₁ hn₁ := rfl
   have hQ : Q = Point.some x₂ y₂ hn₂ := rfl
-  obtain ⟨h₃, hPQ⟩ := some_add_some_of_X_ne hn₁ hn₂ hx (ℓ := ℓ₁) (x₃ := x₃) (y₃ := y₃) rfl rfl rfl
+  have chord {x y x' y' : F} (h : W.toAffine.Nonsingular x y) (h' : W.toAffine.Nonsingular x' y')
+      (hx : x ≠ x') :=
+    eq_some_of_coords_eq ((affineAdd_coords (.some x y h) (.some x' y' h')).symm.trans
+      (congrArg TimeM.ret (affineAdd_some_of_ne hx rfl rfl rfl)))
+  obtain ⟨h₃, hPQ⟩ := chord hn₁ hn₂ hx
   refine ⟨⟨h₃.1, by rw [hP, hQ, hPQ]; rfl⟩, fun hx₃ ↦ ?_, fun hP0 hPQ' hPQ'' ↦ ?_⟩
   · intro ℓ₂ x₄ y₄
     have hne : x₃ - x₁ ≠ 0 := sub_ne_zero.mpr hx₃
@@ -378,8 +344,7 @@ theorem two_nsmul_add_of_X_ne
       simp only [ℓ₂, y₃]
       field_simp
       ring
-    obtain ⟨h₄, hP4⟩ := some_add_some_of_X_ne hn₁ h₃ hx₃.symm (ℓ := ℓ₂) (x₃ := x₄) (y₃ := y₄)
-      rfl rfl rfl
+    obtain ⟨h₄, hP4⟩ := chord hn₁ h₃ hx₃.symm
     refine ⟨hℓ₂, by abel, ⟨h₄.1, ?_⟩, doubleAdd_eq rfl rfl hℓ₂ rfl rfl⟩
     rw [two_nsmul, add_assoc, hP, hQ, hPQ, hP4]
     rfl
@@ -387,16 +352,15 @@ theorem two_nsmul_add_of_X_ne
       intro hy
       apply hP0
       rw [hP, two_nsmul]
-      exact (some_add_self_eq_zero_iff hn₁).mpr hy
-    obtain ⟨hd, hPP⟩ := some_add_self_of_two_mul_ne hn₁ hy rfl rfl rfl
-    have h2P : 2 • P = Point.some _ _ hd := by
-      rw [hP, two_nsmul, hPP]
+      exact Point.add_self_of_Y_eq (by rwa [negY_of_isShortNF, eq_neg_iff_add_eq_zero, ← two_mul])
+    obtain ⟨hd, h2P⟩ := eq_some_of_coords_eq ((affineDouble_coords P).symm.trans
+      (congrArg TimeM.ret (affineDouble_some hy rfl rfl rfl)))
     have hxd : ((3 * x₁ ^ 2 + W.a₄) / (2 * y₁)) ^ 2 - 2 * x₁ ≠ x₂ := by
       intro hc
       rcases (Point.X_eq_iff (h₁ := hd) (h₂ := hn₂)).mp hc with hc | hc
       · exact hPQ' (by rw [h2P, hc, hQ])
       · exact hPQ'' (by rw [h2P, hc, hQ])
-    obtain ⟨hs, hsum⟩ := some_add_some_of_X_ne hd hn₂ hxd rfl rfl rfl
+    obtain ⟨hs, hsum⟩ := chord hd hn₂ hxd
     refine ⟨_, _, hs.1, by rw [h2P, hQ, hsum]; rfl, ?_⟩
     change (⟨(affineAdd W.a₄ (affineDouble W.a₄ (some (x₁, y₁))).ret (some (x₂, y₂))).ret,
       (affineDouble W.a₄ (some (x₁, y₁))).time +
