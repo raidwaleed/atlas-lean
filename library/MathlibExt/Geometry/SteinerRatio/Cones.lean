@@ -45,16 +45,10 @@ private theorem charge_add (x y d e : Plane) (a b c k : ℝ) :
     charge (x + y) d e (a + c) (b + k) ≤ charge x d e a b + charge y d e c k := by
   unfold charge
   rw [add_smul, add_smul, add_sub_add_comm, add_sub_add_comm]
-  refine max_le ?_ (max_le ?_ ?_)
-  · exact (by linarith only [norm_add_le x y] :
-      206 * ‖x + y‖ ≤ 206 * ‖x‖ + 206 * ‖y‖).trans (add_le_add
-        (le_max_left ..) (le_max_left ..))
-  · apply le_trans _ (add_le_add ((le_max_left ..).trans (le_max_right ..))
-      ((le_max_left ..).trans (le_max_right ..)))
-    linarith only [norm_add_le (x - a • d) (y - c • d)]
-  · apply le_trans _ (add_le_add ((le_max_right ..).trans (le_max_right ..))
-      ((le_max_right ..).trans (le_max_right ..)))
-    linarith only [norm_add_le (x - b • e) (y - k • e)]
+  have h (k : ℝ) (hk : 0 ≤ k) (v w : Plane) : k * ‖v + w‖ ≤ k * ‖v‖ + k * ‖w‖ :=
+    (mul_le_mul_of_nonneg_left (norm_add_le v w) hk).trans_eq (mul_add ..)
+  exact (max_le_max (h _ (by norm_num) ..) ((max_le_max (h _ (by norm_num) ..)
+    (h _ (by norm_num) ..)).trans max_add_add_le_max_add_max)).trans max_add_add_le_max_add_max
 
 private theorem charge_smul (x d e : Plane) (a b c : ℝ) (hc : 0 ≤ c) :
     charge (c • x) d e (c * a) (c * b) = c * charge x d e a b := by
@@ -70,17 +64,13 @@ private theorem Frame.gap_add (f : Frame) (p : Plan) (x y : Arm → ℝ) (u v : 
   rw [sub_add_sub_comm, eb, mul_add, add_add_add_comm,
     add_add_add_comm (List.sum (List.map _ p.pay)), ← List.sum_map_add,
     ← List.sum_map_add, ← List.sum_map_add]
-  refine sub_le_sub (add_le_add (add_le_add ?_ ?_) ?_) le_rfl
-  · refine List.sum_le_sum fun i _ => ?_
-    rw [f.pos_add, f.pos_add, add_sub_add_comm, ← mul_add]
+  refine sub_le_sub (add_le_add (add_le_add ?_ ?_) ?_) le_rfl <;>
+    refine List.sum_le_sum fun g _ => ?_
+  iterate 2
+    simp only [f.pos_add, add_sub_add_comm, ← mul_add]
     exact mul_le_mul_of_nonneg_left (norm_add_le ..) (by norm_num)
-  · refine List.sum_le_sum fun i _ => ?_
-    rw [f.pos_add, add_sub_add_comm, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (norm_add_le ..) (by norm_num)
-  · refine List.sum_le_sum fun g _ => ?_
-    simp only [Frame.toll, f.pos_add, add_sub_add_comm, Prod.snd_add, Pi.add_apply,
-      Prod.fst_add]
-    exact charge_add ..
+  simp only [Frame.toll, f.pos_add, add_sub_add_comm, Prod.snd_add, Pi.add_apply, Prod.fst_add]
+  exact charge_add ..
 
 private theorem Frame.gap_smul (f : Frame) (p : Plan) (x : Arm → ℝ) (u : Witness)
     (c : ℝ) (hc : 0 ≤ c) : f.gap p (c • x) (c • u) = c * f.gap p x u := by
@@ -105,43 +95,6 @@ def Affordable (f : Frame) (ps : List Plan) (x : Arm → ℝ) : Prop :=
 
 private def pick (ps : List Plan) (e : ℕ × ℕ) := ps[e.1]?.getD ⟨[], [], [], []⟩
 
-private def Mixed (f : Frame) (ps : List Plan) (w : List (ℕ × ℕ)) (x : Arm → ℝ) : Prop :=
-  ∃ u : ℕ × ℕ → Witness, (∀ e, Feasible (u e)) ∧
-    (w.map fun e => (e.2 : ℝ) * f.gap (pick ps e) x (u e)).sum ≤ 0
-
-private theorem mixed_add {f : Frame} {ps : List Plan} {w : List (ℕ × ℕ)} {x y : Arm → ℝ}
-    (hx : Mixed f ps w x) (hy : Mixed f ps w y) : Mixed f ps w (x + y) := by
-  obtain ⟨u, hu, hx⟩ := hx
-  obtain ⟨v, hv, hy⟩ := hy
-  refine ⟨u + v, fun e g =>
-    ⟨add_nonneg (hu e g).1 (hv e g).1, add_nonneg (hu e g).2 (hv e g).2⟩, ?_⟩
-  have h := add_nonpos hx hy
-  rw [← List.sum_map_add] at h
-  refine (List.sum_le_sum ?_).trans h
-  intro i _
-  rw [← mul_add]
-  exact mul_le_mul_of_nonneg_left (f.gap_add ..) (Nat.cast_nonneg _)
-
-private theorem mixed_smul {f : Frame} {ps : List Plan} {w : List (ℕ × ℕ)} {x : Arm → ℝ}
-    (hx : Mixed f ps w x) {c : ℝ} (hc : 0 ≤ c) : Mixed f ps w (c • x) := by
-  obtain ⟨u, hu, hx⟩ := hx
-  refine ⟨c • u, fun e => ?_, ?_⟩
-  · intro g
-    exact ⟨mul_nonneg hc ((hu e) g).1, mul_nonneg hc ((hu e) g).2⟩
-  · simp only [Pi.smul_apply, f.gap_smul _ _ _ _ hc, mul_left_comm _ c, List.sum_map_mul_left]
-    exact mul_nonpos_of_nonneg_of_nonpos hc hx
-
-private theorem mixed_ray (f : Frame) (ps : List Plan) (w : List (ℕ × ℕ)) (l : Arm → ℤ)
-    (h : (w.map fun e => (e.2 : ℤ) * excess l (pick ps e)).sum ≤ 0) :
-    Mixed f ps w (realRay l) := by
-  choose u hu hb using fun e => f.realize (pick ps e) l
-  refine ⟨u, hu, ?_⟩
-  have hc : ((w.map fun e => (e.2 : ℤ) * excess l (pick ps e)).sum : ℝ) ≤ 0 := by
-    exact_mod_cast h
-  simp only [Int.cast_list_sum, List.map_map, Function.comp_def, Int.cast_mul,
-    Int.cast_natCast] at hc
-  exact (List.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (hb e) (Nat.cast_nonneg _)).trans hc
-
 /-- On a cone whose weights pass the leaf check, each real length vector admits
 a listed plan with feasible witnesses and nonpositive excess in any frame. -/
 theorem affordable_of_leaf (f : Frame) {ps : List Plan} {r : Rays} {w : List (ℕ × ℕ)}
@@ -150,23 +103,33 @@ theorem affordable_of_leaf (f : Frame) {ps : List Plan} {r : Rays} {w : List (�
     List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hn, hw⟩, hr⟩ := h
   obtain ⟨c, hc, rfl⟩ := hx
-  have mix (s : Finset ℕ) (hs : s ⊆ Finset.range r.length) :
-      Mixed f ps w (∑ i ∈ s, c i • realRay (r[i]?.getD 0)) := by
-    induction s using Finset.induction_on with
-    | empty =>
-      rw [Finset.sum_empty]
-      refine ⟨0, fun _ => le_rfl, ?_⟩
-      have hz (p : Plan) : f.gap p 0 0 = 0 := by
-        simpa using f.gap_smul p 0 0 0 le_rfl
-      simp [hz]
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      apply mixed_add _ (ih ((Finset.subset_insert ..).trans hs))
-      have hi' := Finset.mem_range.mp (hs (Finset.mem_insert_self i s))
-      apply mixed_smul _ (hc i)
-      rw [List.getElem?_eq_getElem hi']
-      exact mixed_ray f ps w _ (hr _ (List.getElem_mem hi'))
-  obtain ⟨u, hu, hsum⟩ := mix _ (Finset.Subset.refl _)
+  let F (z : (Arm → ℝ) × (ℕ × ℕ → Witness)) : ℝ :=
+    (w.map fun e => (e.2 : ℝ) * f.gap (pick ps e) z.1 (z.2 e)).sum
+  have hadd (y z) : F (y + z) ≤ F y + F z := by
+    rw [← List.sum_map_add]
+    refine List.sum_le_sum fun e _ => ?_
+    rw [← mul_add]
+    exact mul_le_mul_of_nonneg_left (f.gap_add ..) (Nat.cast_nonneg _)
+  have hsmul (z) {a : ℝ} (ha : 0 ≤ a) : F (a • z) = a * F z := by
+    simp only [F, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, f.gap_smul _ _ _ _ ha,
+      mul_left_comm _ a, List.sum_map_mul_left]
+  choose u hu hb using fun (i : ℕ) e => f.realize (pick ps e) (r[i]?.getD 0)
+  have hsum := (Finset.le_sum_of_subadditive F (by simpa using (hsmul 0 le_rfl).le) hadd
+    (Finset.range r.length) fun i => c i • (realRay (r[i]?.getD 0), u i)).trans
+      (Finset.sum_nonpos fun i hi => by
+        rw [hsmul _ (hc i)]
+        refine mul_nonpos_of_nonneg_of_nonpos (hc i) ((List.sum_le_sum fun e _ =>
+          mul_le_mul_of_nonneg_left (hb i e) (Nat.cast_nonneg _)).trans ?_)
+        simpa only [Int.cast_list_sum, List.map_map, Function.comp_def, Int.cast_mul,
+          Int.cast_natCast, pick] using Int.cast_nonpos (R := ℝ).mpr
+            (hr (r[i]?.getD 0) (by simp [Finset.mem_range.mp hi])))
+  simp only [F, Prod.fst_sum, Prod.snd_sum, Finset.sum_apply, Prod.smul_fst, Prod.smul_snd,
+    Pi.smul_apply] at hsum
+  have hv (e) : Feasible (∑ i ∈ Finset.range r.length, c i • u i e) :=
+    Finset.sum_induction _ Feasible
+      (fun _ _ h h' g => ⟨add_nonneg (h g).1 (h' g).1, add_nonneg (h g).2 (h' g).2⟩)
+      (fun _ => le_rfl) fun i _ g =>
+        ⟨mul_nonneg (hc i) (hu i e g).1, mul_nonneg (hc i) (hu i e g).2⟩
   by_contra hh
   apply (not_lt.mpr hsum)
   refine List.sum_pos _ ?_ (by simpa using hn)
@@ -176,35 +139,53 @@ theorem affordable_of_leaf (f : Frame) {ps : List Plan} {r : Rays} {w : List (�
   have hm : pick ps e ∈ ps := by
     rw [pick, List.getElem?_eq_getElem hi]
     exact List.getElem_mem hi
-  exact mul_pos (by exact_mod_cast hp) (lt_of_not_ge fun hle => hh ⟨_, hm, _, hu e, hle⟩)
+  exact mul_pos (by exact_mod_cast hp) (lt_of_not_ge fun hle => hh ⟨_, hm, _, hv e, hle⟩)
+
+private theorem InCone.ray {r : Rays} {u : Arm → ℤ} (h : u ∈ r)
+    (a : ℝ) (ha : 0 ≤ a) : InCone r (a • realRay u) := by
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h
+  refine ⟨fun j => if i = j then a else 0, fun j => ?_, ?_⟩
+  · dsimp only [Pi.zero_apply]; split <;> simp [ha]
+  · simp [ite_smul, Finset.sum_ite_eq, hi]
+
+private theorem InCone.add {r : Rays} {x y : Arm → ℝ} (h : InCone r x) (g : InCone r y) :
+    InCone r (x + y) := by
+  obtain ⟨a, ha, rfl⟩ := h
+  obtain ⟨b, hb, rfl⟩ := g
+  exact ⟨a + b, fun i => add_nonneg (ha i) (hb i), by
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]⟩
+
+/-- If `c` is nonnegative and the entry of `r` at each index in the finite set `s`, read as
+zero when out of range, belongs to `r'`, then the sum over `s` of these entries with
+weights `c` lies in the cone of `r'`. -/
+private theorem InCone.sum {r r' : Rays} {c : ℕ → ℝ} (hc : 0 ≤ c) {s : Finset ℕ}
+    (h : ∀ k ∈ s, r[k]?.getD 0 ∈ r') : InCone r' (∑ k ∈ s, c k • realRay (r[k]?.getD 0)) :=
+  Finset.sum_induction _ _ (fun _ _ => InCone.add) ⟨0, le_rfl, by simp⟩
+    fun k hk => InCone.ray (h k hk) _ (hc k)
+
+/-- The cone of `r` is contained in the cone of any list `r'` containing every ray of `r`. -/
+private theorem InCone.mono {r r' : Rays} {x : Arm → ℝ} (h : InCone r x) (hr : r ⊆ r') :
+    InCone r' x := by
+  obtain ⟨c, hc, rfl⟩ := h
+  exact InCone.sum hc fun k hk => hr (by simp [Finset.mem_range.mp hk])
 
 private theorem replace_ray {r : Rays} {c : ℕ → ℝ} (hc : 0 ≤ c)
     {i j : ℕ} (hi : i < r.length) (hj : j < r.length) (hne : i ≠ j) (hle : c i ≤ c j)
     (m : Arm → ℤ) (hm : (2 : ℝ) • realRay m =
       realRay (r[i]?.getD 0) + realRay (r[j]?.getD 0)) :
     InCone (r.set i m) (∑ k ∈ Finset.range r.length, c k • realRay (r[k]?.getD 0)) := by
-  let a := fun k => if i = k then 2 * c i else if j = k then c j - c i else c k
-  refine ⟨a, fun k => ?_, ?_⟩
-  · dsimp only [a, Pi.zero_apply]
-    split
-    · exact mul_nonneg (by norm_num) (hc _)
-    · split
-      · exact sub_nonneg.mpr hle
-      · exact hc _
-  rw [List.length_set]
-  let s := Finset.range r.length
-  have hi' : i ∈ s := Finset.mem_range.mpr hi
-  have hj' : j ∈ s.erase i := Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_range.mpr hj⟩
-  rw [← Finset.add_sum_erase s _ hi', ← Finset.add_sum_erase s _ hi',
-    ← Finset.add_sum_erase (s.erase i) _ hj', ← Finset.add_sum_erase (s.erase i) _ hj',
-    ← add_assoc, ← add_assoc]
-  congr 1
-  · simp only [a, List.getElem?_set, hi, hne, ↓reduceIte, Option.getD_some]
-    rw [mul_comm, mul_smul, hm]
-    module
-  · refine Finset.sum_congr rfl fun k hk => ?_
-    obtain ⟨hk', hk⟩ := Finset.mem_erase.mp hk
-    simp [a, hk'.symm, (Finset.mem_erase.mp hk).1.symm]
+  have hi' := Finset.mem_range.mpr hi
+  have hj' := Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_range.mpr hj⟩
+  have hr (k) (hk : k ∈ (Finset.range r.length).erase i) : r[k]?.getD 0 ∈ r.set i m := by
+    obtain ⟨hki, hk⟩ := Finset.mem_erase.mp hk
+    exact List.mem_iff_getElem.mpr ⟨k, by simpa using hk,
+      by simp [hki.symm, Finset.mem_range.mp hk]⟩
+  rw [← Finset.add_sum_erase _ _ hi', ← Finset.add_sum_erase _ _ hj', ← add_assoc]
+  convert ((InCone.ray (List.mem_set hi m) _ (mul_nonneg (hc i) zero_le_two)).add
+    (InCone.ray (hr j hj') _ (sub_nonneg.mpr hle))).add
+      (InCone.sum hc fun k hk => hr k (Finset.mem_of_mem_erase hk)) using 2
+  rw [mul_smul, hm]
+  module
 
 private theorem split_cone {r : Rays} {i j : ℕ} {x : Arm → ℝ}
     (hd : divisible r i j = true) (h : InCone r x) :
@@ -243,20 +224,6 @@ private theorem Certified.affordable (f : Frame) {ps : List Plan} {r : Rays} {x 
     simp only [Cut.check, Bool.and_eq_true] at ht
     exact (split_cone ht.1.1 hx).elim (fun h => ha h ht.1.2) (fun h => hb h ht.2)
 
-private theorem InCone.ray {r : Rays} {u : Arm → ℤ} (h : u ∈ r)
-    (a : ℝ) (ha : 0 ≤ a) : InCone r (a • realRay u) := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h
-  refine ⟨fun j => if i = j then a else 0, fun j => ?_, ?_⟩
-  · dsimp only [Pi.zero_apply]; split <;> simp [ha]
-  · simp [ite_smul, Finset.sum_ite_eq, hi]
-
-private theorem InCone.add {r : Rays} {x y : Arm → ℝ} (h : InCone r x) (g : InCone r y) :
-    InCone r (x + y) := by
-  obtain ⟨a, ha, rfl⟩ := h
-  obtain ⟨b, hb, rfl⟩ := g
-  exact ⟨a + b, fun i => add_nonneg (ha i) (hb i), by
-    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]⟩
-
 private def block (second swap : Bool) (a b c : ℝ) :=
   let x := if swap then b else a
   let y := if swap then a else b
@@ -264,36 +231,23 @@ private def block (second swap : Bool) (a b c : ℝ) :=
 
 private theorem sorted_block (second swap : Bool) (a b c : ℝ)
     (hab : a ≤ b) (hb : b ≤ 3 * a) (hc : 0 ≤ c) (hca : c ≤ 5 * a) :
-    ∃ i : Fin 4, ∀ r : Rays, fan second i ⊆ r → InCone r (block second swap a b c) := by
+    ∃ i : Fin 4, InCone (fan second i) (block second swap a b c) := by
+  have hl (k : ℕ) : (fan second k).length = 3 := by unfold fan; split_ifs <;> rfl
   rcases le_total ((b - a) / 2 + c / 5) a with h | h
-  · let i : Fin 4 := if swap then 1 else 0
-    refine ⟨i, fun r hr => ?_⟩
-    let v := fan second i
-    have hlen : v.length = 3 := by cases swap <;> simp [v, i, fan]
-    have h₀ := InCone.ray (hr (List.getElem_mem (l := v) (n := 0) (by omega)))
-      ((a - (b - a) / 2 - c / 5) / 541165879296) (by linarith)
-    have h₁ := InCone.ray (hr (List.getElem_mem (l := v) (n := 1) (by omega)))
-      ((b - a) / 2 / 270582939648) (by linarith)
-    have h₂ := InCone.ray (hr (List.getElem_mem (l := v) (n := 2) (by omega)))
-      (c / 5 / 154618822656) (by linarith)
-    refine Eq.mp (congrArg (InCone r) ?_) ((h₀.add h₁).add h₂)
+  on_goal 1 =>
+    refine ⟨if swap then 1 else 0, fun k =>
+      if k = 0 then (a - (b - a) / 2 - c / 5) / 541165879296
+      else if k = 1 then (b - a) / 2 / 270582939648 else c / 5 / 154618822656, ?_, ?_⟩
+  on_goal 3 =>
+    refine ⟨if swap then 3 else 2, fun k =>
+      if k = 0 then (a - c / 5) / 270582939648
+      else if k = 1 then (a - (b - a) / 2) / 154618822656
+      else ((b - a) / 2 + c / 5 - a) / 120259084288, ?_, ?_⟩
+  any_goals exact fun k => by dsimp only [Pi.zero_apply]; split_ifs <;> linarith
+  all_goals
+    simp only [hl, Finset.sum_range_succ, Finset.sum_range_zero]
     funext k
-    cases swap <;> cases second <;> cases k <;> norm_num [block, v, i, fan, realRay, arms] <;>
-      ring
-  · let i : Fin 4 := if swap then 3 else 2
-    refine ⟨i, fun r hr => ?_⟩
-    let v := fan second i
-    have hlen : v.length = 3 := by cases swap <;> simp [v, i, fan]
-    have h₀ := InCone.ray (hr (List.getElem_mem (l := v) (n := 0) (by omega)))
-      ((a - c / 5) / 270582939648) (by linarith)
-    have h₁ := InCone.ray (hr (List.getElem_mem (l := v) (n := 1) (by omega)))
-      ((a - (b - a) / 2) / 154618822656) (by linarith)
-    have h₂ := InCone.ray (hr (List.getElem_mem (l := v) (n := 2) (by omega)))
-      (((b - a) / 2 + c / 5 - a) / 120259084288) (by linarith)
-    refine Eq.mp (congrArg (InCone r) ?_) ((h₀.add h₁).add h₂)
-    funext k
-    cases swap <;> cases second <;> cases k <;> norm_num [block, v, i, fan, realRay, arms] <;>
-      ring
+    cases swap <;> cases second <;> cases k <;> norm_num [block, fan, realRay, arms] <;> ring
 
 /-- The larger arm is at most three times the smaller, and the stem is nonnegative
 and at most five times the smaller arm. -/
@@ -301,7 +255,7 @@ def BoundedCherry (a b c : ℝ) : Prop :=
   max a b ≤ 3 * min a b ∧ 0 ≤ c ∧ c ≤ 5 * min a b
 
 private theorem BoundedCherry.cover {a b c : ℝ} (h : BoundedCherry a b c) (s : Bool) :
-    ∃ i : Fin 4, ∀ r : Rays, fan s i ⊆ r → InCone r (block s false a b c) := by
+    ∃ i : Fin 4, InCone (fan s i) (block s false a b c) := by
   rcases le_total a b with ab | ba
   · rw [BoundedCherry, max_eq_right ab, min_eq_left ab] at h
     exact sorted_block s false a b c ab h.1 h.2.1 h.2.2
@@ -314,7 +268,7 @@ theorem three_affordable (f : Frame) {a b c d e : ℝ} (h : BoundedCherry a b c)
     (hd : 0 ≤ d) (he : 0 ≤ e) : Affordable f threePlans (arms a b c d e 0) := by
   obtain ⟨i, hi⟩ := h.cover false
   apply (three_certified i).affordable f
-  have hx := hi (threeRays i) (List.subset_append_left ..)
+  have hx := hi.mono (r' := threeRays i) (List.subset_append_left ..)
   have hy := InCone.ray (r := threeRays i) (u := arms 0 0 0 1082331758592 0 0)
     (by simp [threeRays]) (d / 1082331758592) (by positivity)
   have hz := InCone.ray (r := threeRays i) (u := arms 0 0 0 0 1082331758592 0)
@@ -330,8 +284,8 @@ theorem four_affordable (f : Frame) {a b c d e t : ℝ} (h : BoundedCherry a b c
   obtain ⟨i, hi⟩ := h.cover false
   obtain ⟨j, hj⟩ := g.cover true
   apply (four_certified i j).affordable f
-  have hx := hi (fourRays i j) (List.subset_append_left ..)
-  have hy := hj (fourRays i j) (List.subset_append_right ..)
+  have hx := hi.mono (r' := fourRays i j) (List.subset_append_left ..)
+  have hy := hj.mono (r' := fourRays i j) (List.subset_append_right ..)
   refine Eq.mp (congrArg (InCone _) ?_) (hx.add hy)
   funext k
   cases k <;> simp [block, arms]
