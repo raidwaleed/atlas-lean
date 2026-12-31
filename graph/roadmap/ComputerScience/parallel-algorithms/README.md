@@ -23,3 +23,6 @@ Mathematics Subject Classification (MSC2020): 68W10.
 - [Parallel numerical algorithms](parallel-numerical-algorithms/README.md)
 - [Numerical algorithms adapted to machine architecture](architecture-aware-numerical-algorithms/README.md)
 - [Parallel evaluation of bounded fan-in circuits by layers](circuit-layers/README.md)
+- [Parallel algorithms: core results](parallel-algorithms-core-results.md)
+- [Csanky's theorem: polynomial-size arithmetic circuits of depth $O(\log^2 n)$ for the determinant in characteristic $0$](csanky-parallel-determinant.md)
+- [Balance of the buckets of sample sort with oversampling](balance-of-sample-sort-buckets.md)
