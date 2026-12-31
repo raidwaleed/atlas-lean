@@ -51,31 +51,14 @@ def minimalConvexCoverExists : Prop :=
   ∃ Ω : Set ℂ, IsConvexUniversalCover Ω ∧
     volume Ω = ENNReal.ofReal convexWormCoverConstant
 
-private def bend (t : ℝ) : ℂ :=
-  if t ≤ 1 / 2 then ((1 / 2 - t : ℝ) : ℂ) else ((t - 1 / 2 : ℝ) : ℂ) * Complex.I
+private def bend (t : ℝ) : ℂ := ⟨max (1 / 2 - t) 0, max (t - 1 / 2) 0⟩
 
 private lemma bend_lipschitz : LipschitzWith 1 bend := by
-  apply LipschitzWith.mk_one
-  intro x y
-  wlog hxy : x ≤ y generalizing x y
-  · simpa only [dist_comm] using this y x (le_of_not_ge hxy)
-  rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hxy), dist_eq_norm]
-  by_cases hy : y ≤ 1 / 2
-  · simp only [bend, ite_eq_left hy, ite_eq_left (hxy.trans hy), ← Complex.ofReal_sub,
-      Complex.norm_real,
-      Real.norm_eq_abs]
-    rw [abs_of_nonneg (by linarith)]; linarith
-  by_cases hx : x ≤ 1 / 2
-  · simp only [bend, ite_eq_left hx, ite_eq_right hy]
-    calc _ ≤ ‖((1 / 2 - x : ℝ) : ℂ)‖ + ‖((y - 1 / 2 : ℝ) : ℂ) * Complex.I‖ := norm_sub_le ..
-      _ = _ := by
-        rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
-          Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hx),
-          abs_of_nonneg (sub_nonneg.mpr (le_of_not_ge hy))]
-        ring
-  · simp only [bend, ite_eq_right hx, ite_eq_right hy, ← sub_mul, ← Complex.ofReal_sub, norm_mul,
-      Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_nonpos (by linarith)]; linarith
+  refine .mk_one fun x y ↦ ?_
+  rw [dist_eq_norm]
+  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+  simp only [bend, Complex.sub_re, Complex.sub_im, Real.dist_eq]
+  grind
 
 private def bentPath : C(ArcParameter, ℂ) :=
   ⟨fun t ↦ bend t, bend_lipschitz.continuous.comp continuous_subtype_val⟩
@@ -83,12 +66,12 @@ private def bentPath : C(ArcParameter, ℂ) :=
 private def mid : ArcParameter := ⟨1 / 2, by constructor <;> norm_num⟩
 
 private lemma bend_zero : bentPath 0 = ((1 / 2 : ℝ) : ℂ) := by
-  norm_num [bentPath, bend]
+  simp [Complex.ext_iff, bentPath, bend]
 
-private lemma bend_mid : bentPath mid = 0 := by simp [bentPath, mid, bend]
+private lemma bend_mid : bentPath mid = 0 := by simp [Complex.ext_iff, bentPath, mid, bend]
 
 private lemma bend_one : bentPath 1 = ((1 / 2 : ℝ) : ℂ) * Complex.I := by
-  norm_num [bentPath, bend]
+  simp [Complex.ext_iff, bentPath, bend]; norm_num
 
 private lemma bent_length : eVariationOn bentPath univ = 1 := by
   apply le_antisymm
@@ -132,26 +115,16 @@ private lemma cover_inball {Ω : Set ℂ} (hΩ : IsConvexUniversalCover Ω) :
   obtain ⟨θ, b, hb⟩ := hΩ.2.2 ⟨bentPath, bent_length⟩
   change ∀ t, move θ b (bentPath t) ∈ Ω at hb
   let C := move θ b ⁻¹' Ω
-  have hc : Convex ℝ C := by
-    intro x hx y hy a e ha he hae
-    have h := hΩ.2.1 hx hy ha he hae
-    change move θ b (a • x + e • y) ∈ Ω
-    convert h using 1
-    simp only [move, Complex.real_smul, mul_add]
-    have hw : (a : ℂ) + (e : ℂ) = 1 := by exact_mod_cast hae
-    linear_combination -b * hw
+  have hc : Convex ℝ C := (hΩ.2.1.translate_preimage_left b).linear_preimage
+    (LinearMap.mulLeft ℝ (Complex.exp (θ * Complex.I)))
   have h0 : 0 ∈ C := bend_mid ▸ hb mid
   have h1 : ((1 / 2 : ℝ) : ℂ) ∈ C := bend_zero ▸ hb 0
   have hI : ((1 / 2 : ℝ) : ℂ) * Complex.I ∈ C := bend_one ▸ hb 1
   refine ⟨move θ b center, fun z hz ↦ ?_⟩
-  let u := Complex.exp (θ * Complex.I)
-  let y := (z - b) / u
-  have hne : u ≠ 0 := Complex.exp_ne_zero _
-  have hmy : move θ b y = z := by dsimp [move, y, u]; field_simp; ring
-  have hy : y ∈ closedBall center (1 / 16) := by
-    rw [mem_closedBall, ← (move_isometry θ b).dist_eq y center, hmy]
-    exact hz
-  exact hmy ▸ (bent_disk hc h0 h1 hI hy : move θ b y ∈ Ω)
+  obtain ⟨y, rfl⟩ : ∃ y, move θ b y = z :=
+    ⟨(z - b) / Complex.exp (θ * Complex.I), by simp [move, mul_div_cancel₀]⟩
+  rw [mem_closedBall, (move_isometry θ b).dist_eq] at hz
+  exact bent_disk hc h0 h1 hI hz
 
 -- The two coordinate radii of the inball give triangles controlling both coordinates of z.
 private lemma outer_bound {C : Set ℂ} (hc : Convex ℝ C) (hclosed : IsClosed C)
@@ -167,15 +140,9 @@ private lemma outer_bound {C : Set ℂ} (hc : Convex ℝ C) (hclosed : IsClosed 
   let r : ℝ := 1 / 16
   have tri (v : ℂ) (hv : ‖v‖ ≤ r) : |v.re * z.im - v.im * z.re| / 2 ≤ (volume C).toReal := by
     let T := convexHull ℝ ({0, e v, e z} : Set (EuclideanSpace ℝ (Fin 2)))
-    have hT : T ⊆ S := by
-      apply convexHull_min _ hcv
-      rintro y (rfl | rfl | rfl)
-      · change e.symm 0 ∈ C
-        simpa using hb (mem_closedBall_self (by norm_num : (0 : ℝ) ≤ 1 / 16))
-      · change e.symm (e v) ∈ C
-        simpa using hb (show v ∈ closedBall 0 (1 / 16) by simpa [r] using hv)
-      · change e.symm (e z) ∈ C
-        simpa using hz
+    have hT : T ⊆ S := convexHull_min (by
+      simpa [insert_subset_iff, S, hz] using
+        And.intro (hb (mem_closedBall_self (by norm_num))) (hb (by simpa [r] using hv))) hcv
     have h := ENNReal.toReal_mono hfin ((measure_mono hT).trans_eq he)
     rw [show volume T = _ from rfl, toReal_volume_convexHull_triangle] at h
     simpa only [sub_zero, coord, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -198,11 +165,7 @@ private lemma normalize {Ω : Set ℂ} (hΩ : IsConvexUniversalCover Ω) (hfin :
   have hvol : volume S = volume Ω :=
     (measure_preimage_add volume c _).trans
       (measure_congr (closure_ae_eq_of_null_frontier (hΩ.2.1.addHaar_frontier volume)))
-  have hconv : Convex ℝ S := by
-    intro x hx y hy a b ha hb hab
-    change c + (a • x + b • y) ∈ closure Ω
-    convert hΩ.2.1.closure hx hy ha hb hab using 1
-    match_scalars <;> linarith
+  have hconv : Convex ℝ S := hΩ.2.1.closure.translate_preimage_right c
   have hin : closedBall 0 (1 / 16) ⊆ S := by
     intro z hz
     apply subset_closure
@@ -224,58 +187,36 @@ private lemma mem_limit {K : ℕ → Bodies} {C : Bodies} (hK : Tendsto K atTop 
     {x : ℕ → ℂ} {p : ℂ} (hx : Tendsto x atTop (𝓝 p)) (hm : ∀ n, x n ∈ K n) : p ∈ C :=
   NonemptyCompacts.isClosed_setOfPred_mem.mem_of_tendsto (hx.prodMk_nhds hK) (.of_forall hm)
 
-private lemma approximate {K : ℕ → Bodies} {C : Bodies} (hK : Tendsto K atTop (𝓝 C))
-    {p : ℂ} (hp : p ∈ C) : ∃ x : ℕ → ℂ, (∀ n, x n ∈ K n) ∧ Tendsto x atTop (𝓝 p) := by
-  choose x hx hd using fun n ↦ (K n).isCompact.exists_infDist_eq_dist (K n).nonempty p
-  refine ⟨x, hx, ?_⟩
-  have hcont := (TopologicalSpace.NonemptyCompacts.lipschitz_infDist_const p).continuous
-  have h := (hcont.tendsto C).comp hK
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  have he := (Metric.tendsto_nhds.mp h) ε hε
-  filter_upwards [he] with n hn
-  simpa [Function.comp_def, infDist_zero_of_mem hp, hd n, dist_comm] using hn
-
 private lemma convex_limit {K : ℕ → Bodies} {C : Bodies} (hK : Tendsto K atTop (𝓝 C))
     (hc : ∀ n, Convex ℝ (K n : Set ℂ)) : Convex ℝ (C : Set ℂ) := by
   intro x hx y hy a b ha hb hab
-  obtain ⟨u, hu, tu⟩ := approximate hK hx
-  obtain ⟨v, hv, tv⟩ := approximate hK hy
-  exact mem_limit hK ((tu.const_smul a).add (tv.const_smul b))
-    (fun n ↦ hc n (hu n) (hv n) ha hb hab)
+  have hg : Continuous fun p : ℂ × ℂ ↦ a • p.1 + b • p.2 := by fun_prop
+  exact le_of_tendsto_of_tendsto' ((hg.nonemptyCompacts_map.comp
+    (NonemptyCompacts.continuous_prod.comp (continuous_id.prodMk continuous_id))).tendsto C
+      |>.comp hK) hK (fun n ↦ image_subset_iff.mpr fun p hp ↦ hc n hp.1 hp.2 ha hb hab)
+    ⟨(x, y), ⟨hx, hy⟩, rfl⟩
 
--- Anchor the translation at the initial point. For each fixed arc the rotations and anchors
--- range over a compact product; one subsequence works for all parameters of that arc.
+-- For each fixed arc the rotations and translations range over a compact product; one
+-- subsequence works for all parameters of that arc.
 private lemma covers_limit {K : ℕ → Bodies} {C : Bodies} (hK : Tendsto K atTop (𝓝 C))
     {R : ℝ} (hbound : ∀ n, (K n : Set ℂ) ⊆ closedBall 0 R)
     (hc : ∀ n, CoversEveryUnitArc (K n : Set ℂ)) : CoversEveryUnitArc (C : Set ℂ) := by
   intro arc
   choose θ b hb using fun n ↦ hc n arc
-  let u (n : ℕ) := Complex.exp (θ n * Complex.I)
-  let a (n : ℕ) := move (θ n) (b n) (arc.path 0)
-  have hm (n : ℕ) : (u n, a n) ∈ sphere (0 : ℂ) 1 ×ˢ closedBall (0 : ℂ) R :=
-    ⟨by simpa only [mem_sphere, dist_zero_right] using Complex.norm_exp_ofReal_mul_I (θ n),
-      hbound n (hb n 0)⟩
+  have hm (n : ℕ) : (Complex.exp (θ n * Complex.I), b n) ∈
+      sphere (0 : ℂ) 1 ×ˢ closedBall (0 : ℂ) (R + ‖arc.path 0‖) := by
+    refine ⟨by simp [Complex.norm_exp_ofReal_mul_I], ?_⟩
+    have h := norm_le_norm_add_norm_sub' (b n) (move (θ n) (b n) (arc.path 0))
+    simpa [move, Complex.norm_exp_ofReal_mul_I] using
+      h.trans (add_le_add_left (mem_closedBall_zero_iff.mp (hbound n (hb n 0))) _)
   obtain ⟨⟨v, c⟩, hvc, φ, hφ, hlim⟩ :=
-    ((isCompact_sphere (0 : ℂ) 1).prod (isCompact_closedBall (0 : ℂ) R)).tendsto_subseq hm
-  have hv : ‖v‖ = 1 := by simpa only [mem_sphere, dist_zero_right] using hvc.1
+    ((isCompact_sphere (0 : ℂ) 1).prod (isCompact_closedBall (0 : ℂ) _)).tendsto_subseq hm
   have harg : Complex.exp (v.arg * Complex.I) = v := by
-    simpa only [hv, Complex.ofReal_one, one_mul] using Complex.norm_mul_exp_arg_mul_I v
-  refine ⟨v.arg, c - v * arc.path 0, fun t ↦ ?_⟩
-  have hx : v * (arc.path t - arc.path 0) + c ∈ C := by
-    apply mem_limit (hK.comp hφ.tendsto_atTop)
-      (((continuous_fst.tendsto (v, c)).comp hlim).mul_const
-        (arc.path t - arc.path 0) |>.add ((continuous_snd.tendsto (v, c)).comp hlim))
-    intro n
-    change u (φ n) * (arc.path t - arc.path 0) + a (φ n) ∈ K (φ n)
-    have eqn : u (φ n) * (arc.path t - arc.path 0) + a (φ n) =
-        move (θ (φ n)) (b (φ n)) (arc.path t) := by dsimp [a, u, move]; ring
-    rw [eqn]
-    exact hb (φ n) t
-  change Complex.exp (v.arg * Complex.I) * arc.path t + (c - v * arc.path 0) ∈ C
-  rw [harg]
-  convert hx using 1
-  ring
+    simpa [mem_sphere_zero_iff_norm.mp hvc.1] using Complex.norm_mul_exp_arg_mul_I v
+  refine ⟨v.arg, c, fun t ↦ ?_⟩
+  rw [move, harg]
+  exact mem_limit (hK.comp hφ.tendsto_atTop) ((hlim.fst_nhds.mul_const _).add hlim.snd_nhds)
+    (fun n ↦ hb (φ n) t)
 
 -- If two compact sets are close, contracting the first towards the common inball puts it
 -- inside the second. The slack (1-λ)r absorbs the Hausdorff error uniformly over all points.
@@ -323,15 +264,9 @@ private lemma minimizing_areas : ∃ u : ℕ → ℝ≥0∞, Antitone u ∧
     Tendsto u atTop (𝓝 convexCoverAreaInfimum) ∧ (∀ n, u n ∈ convexCoverAreas) ∧ u 0 ≠ ⊤ := by
   obtain ⟨u, hu, ht, hm⟩ := exists_seq_tendsto_sInf convexCoverAreas_nonempty
     (OrderBot.bddBelow convexCoverAreas)
-  by_cases h : ∃ n, u n ≠ ⊤
-  · obtain ⟨k, hk⟩ := h
-    refine ⟨fun n ↦ u (n + k), fun _ _ h ↦ hu (Nat.add_le_add_right h k), ?_,
-      fun n ↦ hm (n + k), by simpa using hk⟩
-    exact ht.comp (tendsto_add_atTop_nat k)
-  · push Not at h
-    have htop : Tendsto u atTop (𝓝 ⊤) := by simpa only [funext h] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (⊤ : ℝ≥0∞)) atTop (𝓝 ⊤))
-    exact (convexCoverAreaInfimum_ne_top (tendsto_nhds_unique ht htop)).elim
+  obtain ⟨k, hk⟩ := (ht.eventually_ne convexCoverAreaInfimum_ne_top).exists
+  exact ⟨fun n ↦ u (n + k), fun _ _ h ↦ hu (Nat.add_le_add_right h k),
+    ht.comp (tendsto_add_atTop_nat k), fun n ↦ hm (n + k), by simpa using hk⟩
 
 /-- **A minimal convex cover for unit arcs exists.** Call a nonempty convex set
 $\Omega \subseteq \mathbb{C}$ a convex universal cover if every continuous curve
