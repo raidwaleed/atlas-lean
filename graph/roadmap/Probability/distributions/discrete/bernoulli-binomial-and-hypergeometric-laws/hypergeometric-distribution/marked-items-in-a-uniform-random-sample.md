@@ -9,12 +9,6 @@ $$P(\lvert S \cap M\rvert = k) = \binom{K}{k}\binom{N - K}{n - k}\Big/\binom{N}{
 and $P(\lvert S \cap M\rvert = k) = 0$ for every other $k \in \mathbb{N}$, since each of the $\binom{N}{n}$ samples is equally likely and,
 for $k$ in that range, $\binom{K}{k}\binom{N - K}{n - k}$ of them contain exactly $k$ marked items.
 
-## Depends on
-
-- [Hypergeometric distribution](hypergeometric.md)
-
-## Proof depends on
-
 ## Sources
 
 - C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd revised edition, American Mathematical Society, Section 5.1, the hypergeometric distribution (p. 193), <https://math.dartmouth.edu/~prob/prob/prob.pdf>.

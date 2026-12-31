@@ -12,10 +12,6 @@ $$
 \mathbb P\!\left(\left|\frac{Y_{(n-k_n)}}{U(n/k_n)}-1\right|<\varepsilon\right)\longrightarrow 1.
 $$
 
-## Depends on
-
-- [Regularly varying function](../../../infinite-divisibility-regular-variation/regular-variation/is-regularly-varying.md)
-
 ## Sources
 
 - N. Gnecco, N. Meinshausen, J. Peters, and S. Engelke, *Causal discovery in heavy-tailed models*, Ann. Statist. 49 (2021), 1755–1778, [doi:10.1214/20-AOS2021](https://doi.org/10.1214/20-AOS2021), Appendix B.3, the quantile in (17), the relative threshold estimate (18), and the event (19) with probability tending to one in [arXiv:1908.05097v3](https://arxiv.org/abs/1908.05097v3). The argument at (18) is for one marginal under the displayed upper-tail condition.

@@ -17,17 +17,6 @@ $$
 
 For strictly positive $f$ the convergence is uniform on the whole lattice, and the generators on this test are bounded uniformly in $N$ and $x$.
 
-## Depends on
-
-- [Finite-state rate matrices](../../markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-- [Exponential Laplace test](laplace-test.md)
-- [The multitype diffusion generator](generator.md)
-
-## Proof depends on
-
-- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
-- [The diffusion generator on exponentials](generator-laplace-test.md)
-
 ## Sources
 
 - T. G. Kurtz and E. R. Rodrigues, [*Poisson representations of branching Markov and measure-valued branching processes*](https://arxiv.org/pdf/1104.1496), §3.1 (the displayed $C_r$ on particle configurations) and §3.4 (the generator on exponentials). Set $B=A$, $r=N$, $a=\gamma/2$ and $b=0$.

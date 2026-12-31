@@ -4,14 +4,6 @@ Let $G$ be a finite network: a finite vertex set $V$, a finite edge set $E$ in w
 
 Every edge of $F$ is a loop of $G/F$, and $G/F$ may have further loops and parallel edges even when $G$ has none. For $F=\varnothing$ every class is a single vertex, so $G/\varnothing$ is $G$ with each vertex $v$ renamed $\{v\}$. For a single edge $e$, write $G/e$ for $G/\{e\}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*, Ann. Probab. 29 (2001), 1–65, [DOI](https://doi.org/10.1214/aop/1008956321), §2 for graphs with loops and multiple edges, and §4, the paragraph before Proposition 4.2, for the contracted network $G/F$, which identifies vertices joined by edges of $F$, may have loops and multiple edges, and has its edge set identified with that of $G$; authors' copy (version of 27 January 2009): <https://rdlyons.pages.iu.edu/pdf/usf.pdf>, pp. 5 and 11. Describing the vertices of $G/F$ as the classes of vertices joined by paths in $F$ is this definition's convention.
