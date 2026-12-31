@@ -227,10 +227,8 @@ lemma PeriodicGraph.freeInfiniteVolume_isLimit (P : PeriodicGraph V)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∃ phi : ℕ → ℕ, StrictMono phi ∧
       WeakConvergesTo (fun n => P.freeFiniteMeasure (phi n) hp hp1 hq)
-        (P.freeInfiniteVolume hp hp1 hq) := by
-  obtain ⟨phi, hphi, hlimit⟩ :=
-    (CompactSpace.tendsto_subseq (fun n => P.freeFiniteMeasure n hp hp1 hq)).choose_spec
-  exact ⟨phi, hphi, hlimit⟩
+        (P.freeInfiniteVolume hp hp1 hq) :=
+  (CompactSpace.tendsto_subseq (fun n => P.freeFiniteMeasure n hp hp1 hq)).choose_spec
 
 /-- A wired infinite-volume random-cluster measure: a weak subsequential limit of the wired
 orbit-box measures. -/
@@ -245,10 +243,8 @@ lemma PeriodicGraph.wiredInfiniteVolume_isLimit (P : PeriodicGraph V)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∃ phi : ℕ → ℕ, StrictMono phi ∧
       WeakConvergesTo (fun n => P.wiredFiniteMeasure (phi n) hp hp1 hq)
-        (P.wiredInfiniteVolume hp hp1 hq) := by
-  obtain ⟨phi, hphi, hlimit⟩ :=
-    (CompactSpace.tendsto_subseq (fun n => P.wiredFiniteMeasure n hp hp1 hq)).choose_spec
-  exact ⟨phi, hphi, hlimit⟩
+        (P.wiredInfiniteVolume hp hp1 hq) :=
+  (CompactSpace.tendsto_subseq (fun n => P.wiredFiniteMeasure n hp hp1 hq)).choose_spec
 
 end Countable
 
@@ -266,15 +262,7 @@ lemma siteTranslate_add (z w v : Site 2) :
 lemma square_shift_adj (z x y : Site 2) :
     (hypercubicLattice 2).Adj (siteTranslate z x) (siteTranslate z y) ↔
       (hypercubicLattice 2).Adj x y := by
-  simp only [hypercubicLattice_adj, siteTranslate_apply]
-  have hsums :
-      (∑ i, ((x + z) i - (y + z) i).natAbs) =
-        ∑ i, (x i - y i).natAbs := by
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-    simp [Pi.add_apply]
-  rw [hsums]
+  simp
 
 /-- The square lattice `ℤ²` as a periodic graph, with a one-point fundamental domain. -/
 noncomputable def square : PeriodicGraph (Site 2) where
@@ -295,13 +283,7 @@ def triangularStep (i : Fin 3) : Site 2 :=
   ![![1, 0], ![0, 1], ![-1, 1]] i
 
 lemma triangularStep_ne_zero (i : Fin 3) : triangularStep i ≠ 0 := by
-  fin_cases i <;> intro h
-  · have := congrFun h 0
-    norm_num [triangularStep] at this
-  · have := congrFun h 1
-    norm_num [triangularStep] at this
-  · have := congrFun h 0
-    norm_num [triangularStep] at this
+  fin_cases i <;> simp [triangularStep]
 
 /-- Adjacency of the triangular lattice on `ℤ²`: the sites differ by a triangular step. -/
 def triangularAdj (x y : Site 2) : Prop :=
@@ -314,11 +296,9 @@ lemma triangularAdj_symm : Std.Symm triangularAdj := by
 
 lemma triangularAdj_irrefl : Std.Irrefl triangularAdj := by
   constructor
-  rintro x ⟨i, h | h⟩
-  · rw [sub_self] at h
-    exact triangularStep_ne_zero i h.symm
-  · rw [sub_self] at h
-    exact triangularStep_ne_zero i h.symm
+  rintro x ⟨i, h⟩
+  rw [or_self, sub_self] at h
+  exact triangularStep_ne_zero i h.symm
 
 /-- The triangular lattice as a simple graph on `ℤ²`. -/
 def triangularGraph : SimpleGraph (Site 2) where
@@ -344,24 +324,10 @@ lemma triangular_adj_neighbor (x : Site 2) (ib : Fin 3 × Bool) :
 lemma triangular_mem_candidates_of_adj {x y : Site 2}
     (h : triangularGraph.Adj x y) :
     y ∈ Finset.univ.image (triangularNeighbor x) := by
-  rw [triangularGraph_adj] at h
+  rw [Finset.mem_image]
   obtain ⟨i, h | h⟩ := h
-  · rw [Finset.mem_image]
-    refine ⟨(i, true), Finset.mem_univ _, ?_⟩
-    have hcoord : x + triangularStep i = y := by
-      ext j
-      have hj := congrFun h j
-      simp only [Pi.sub_apply, Pi.add_apply] at hj ⊢
-      omega
-    simpa [triangularNeighbor] using hcoord
-  · rw [Finset.mem_image]
-    refine ⟨(i, false), Finset.mem_univ _, ?_⟩
-    have hcoord : x - triangularStep i = y := by
-      ext j
-      have hj := congrFun h j
-      simp only [Pi.sub_apply] at hj ⊢
-      omega
-    simpa [triangularNeighbor] using hcoord
+  · exact ⟨(i, true), Finset.mem_univ _, by simp [triangularNeighbor, ← h]⟩
+  · exact ⟨(i, false), Finset.mem_univ _, by simp [triangularNeighbor, ← h]⟩
 
 /-- The triangular lattice is locally finite (degree six). -/
 noncomputable instance triangularGraph_locallyFinite :
@@ -378,10 +344,7 @@ noncomputable instance triangularGraph_locallyFinite :
 lemma triangular_shift_adj (z x y : Site 2) :
     triangularGraph.Adj (siteTranslate z x) (siteTranslate z y) ↔
       triangularGraph.Adj x y := by
-  simp only [triangularGraph_adj, triangularAdj, siteTranslate_apply]
-  have hyx : (y + z) - (x + z) = y - x := by abel
-  have hxy : (x + z) - (y + z) = x - y := by abel
-  rw [hyx, hxy]
+  simp [triangularAdj]
 
 /-- The triangular lattice as a periodic graph, with a one-point fundamental domain. -/
 noncomputable def triangular : PeriodicGraph (Site 2) where
@@ -434,38 +397,15 @@ def hexagonalNeighbor (u : HexVertex) (i : Fin 3) : HexVertex :=
 
 lemma hexagonal_adj_neighbor (u : HexVertex) (i : Fin 3) :
     hexagonalGraph.Adj u (hexagonalNeighbor u i) := by
-  rw [hexagonalGraph_adj]
-  rcases h : u.2 with _ | _
-  · left
-    simp [hexagonalNeighbor, h]
-  · right
-    simp [hexagonalNeighbor, h]
+  cases h : u.2 <;> simp [hexagonalAdj, hexagonalNeighbor, h]
 
 lemma hexagonal_mem_candidates_of_adj {u v : HexVertex}
     (h : hexagonalGraph.Adj u v) :
     v ∈ Finset.univ.image (hexagonalNeighbor u) := by
-  rw [hexagonalGraph_adj] at h
-  rcases h with ⟨hu, hv, i, hi⟩ | ⟨hv, hu, i, hi⟩
-  · rw [Finset.mem_image]
-    refine ⟨i, Finset.mem_univ _, ?_⟩
-    apply Prod.ext
-    · have hcoord : u.1 + hexagonalStep i = v.1 := by
-        ext j
-        have hj := congrFun hi j
-        simp only [Pi.sub_apply, Pi.add_apply] at hj ⊢
-        omega
-      simpa [hexagonalNeighbor, hu] using hcoord
-    · simp [hexagonalNeighbor, hu, hv]
-  · rw [Finset.mem_image]
-    refine ⟨i, Finset.mem_univ _, ?_⟩
-    apply Prod.ext
-    · have hcoord : u.1 - hexagonalStep i = v.1 := by
-        ext j
-        have hj := congrFun hi j
-        simp only [Pi.sub_apply] at hj ⊢
-        omega
-      simpa [hexagonalNeighbor, hu] using hcoord
-    · simp [hexagonalNeighbor, hu, hv]
+  rw [Finset.mem_image]
+  rcases h with ⟨hu, hv, i, hi⟩ | ⟨hv, hu, i, hi⟩ <;>
+    exact ⟨i, Finset.mem_univ _, Prod.ext (by simp [hexagonalNeighbor, hu, ← hi])
+      (by simp [hexagonalNeighbor, hu, hv])⟩
 
 /-- The hexagonal lattice is locally finite (degree three). -/
 noncomputable instance hexagonalGraph_locallyFinite :
@@ -499,10 +439,7 @@ lemma hexTranslate_add (z w : Site 2) (u : HexVertex) :
 lemma hexagonal_shift_adj (z : Site 2) (u v : HexVertex) :
     hexagonalGraph.Adj (hexTranslate z u) (hexTranslate z v) ↔
       hexagonalGraph.Adj u v := by
-  simp only [hexagonalGraph_adj, hexagonalAdj, hexTranslate_apply]
-  have huv : (v.1 + z) - (u.1 + z) = v.1 - u.1 := by abel
-  have hvu : (u.1 + z) - (v.1 + z) = u.1 - v.1 := by abel
-  rw [huv, hvu]
+  simp [hexagonalAdj]
 
 /-- The hexagonal lattice as a periodic graph, with a two-point fundamental domain. -/
 noncomputable def hexagonal : PeriodicGraph HexVertex where
