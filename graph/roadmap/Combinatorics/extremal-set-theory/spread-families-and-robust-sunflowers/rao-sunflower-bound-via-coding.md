@@ -1,20 +1,16 @@
-# Rao: sunflower bound via the converse of Shannon's source coding theorem
+# Rao's sunflower bound
 
-There is an absolute constant $C$ such that every family of more than $\big(C\, r \log(\ell r)\big)^{\ell}$ sets of size $\ell$ contains an $r$-sunflower. (This simplifies and slightly sharpens the Alweiss-Lovett-Wu-Zhang bound $(\log \ell)^{\ell}(r\log\log \ell)^{O(\ell)}$.)
+There is an absolute real constant $C$ with the following property. Let $r$ and $\ell$ be natural numbers, zero allowed, and let $\mathcal F$ be a finite family of distinct sets, each with exactly $\ell$ elements. If
+
+$$|\mathcal F| > \big(C\, r \log(\ell r)\big)^{\ell},$$
+
+then $\mathcal F$ contains an $r$-sunflower: a subfamily $S\subseteq\mathcal F$ with exactly $r$ members, together with a finite set $Y$, such that $A\cap B=Y$ for any two distinct members $A,B$ of $S$. Here $\log$ is the natural logarithm, with $\log 0=0$, and $0^0=1$.
+
+See [Alweiss–Lovett–Wu–Zhang sunflower bound](../intersecting-families/sunflower-lemma/theorem-1-4.md), [Bell-Chueluecha-Warnke: sunflower bound O(r log l)^l](bell-chueluecha-warnke-sunflower-bound.md) and [A sunflower bound of order `(r log w) ^ w`](../intersecting-families/sunflower-lemma/exists-is-delta-system-of-log-pow-lt-car.md).
 
 ## Proof sketch
 
-Let $\kappa = C r\log(\ell r)$ and let $\mathcal{F}$ be a family of more than $\kappa^{\ell}$ distinct sets of size $\ell$; we may assume $r \ge 2$. Take $S$ of maximum size with $|\mathcal{F}_S| > \kappa^{\ell-|S|}$, where $\mathcal{F}_S = \{F \setminus S : F \in \mathcal{F}, F \supseteq S\}$ ($S = \emptyset$ qualifies). Then $|S| < \ell$, since $|\mathcal{F}_S| \le 1$ when $|S| = \ell$, and by maximality every nonempty $Z$ disjoint from $S$ lies in at most $\kappa^{\ell-|S|-|Z|}$ members of $\mathcal{F}_S$: the link is a family of $k = \ell - |S|$ element sets, $\kappa$-spread in the absolute sense, with more than $\kappa^{k}$ members. If $k = 1$, the link has more than $\kappa \ge r$ singletons $\{x_i\}$, and $r$ of the sets $S \cup \{x_i\}$ form an $r$-sunflower. If $k \ge 2$, the binomial form of the spread lemma with $\delta = \varepsilon = 1/r$ (which needs $\kappa \ge B r \log(kr)$, true for $C \ge B$) shows that a random set of density $1/r$ contains a member of the link with probability greater than $1 - 1/r$. The subfamily $\{F \in \mathcal{F} : F \supseteq S\}$ has at least two members, so its kernel $K \supseteq S$ is not one of them, and $F \setminus K \subseteq F \setminus S$; hence it is a $(1/r, 1/r)$-robust sunflower and contains an $r$-sunflower of $\mathcal{F}$.
-
-## Depends on
-
-- [Sunflower](../intersecting-families/sunflower-lemma/is-sunflower.md)
-
-## Proof depends on
-
-- [Spread lemma: random sets of moderate density contain members of spread families](spread-lemma-random-sets-contain-members-of-spread-families.md)
-- [Robust sunflowers contain sunflowers](robust-sunflowers-contain-sunflowers.md)
-- [Alweiss–Lovett–Wu–Zhang sunflower bound](../intersecting-families/sunflower-lemma/theorem-1-4.md)
+Take $C \ge \max(2,B)$, where $B$ is the constant of the binomial form of the [spread lemma](spread-lemma-random-sets-contain-members-of-spread-families.md). If $\ell = 0$, there is only one set of size $\ell$, so the hypothesis fails; if $r = 0$, take $S = \emptyset$; if $r = 1$ and $\ell \ge 1$, the family is nonempty and any one of its members will do. Let $\ell \ge 1$ and $r \ge 2$, and put $\kappa = C r\log(\ell r)$, so that $\kappa \ge r$ and $|\mathcal F| > \kappa^{\ell}$. Take a set $T$ of maximum size with $|\mathcal{F}_T| > \kappa^{\ell-|T|}$, where $\mathcal{F}_T = \{F \setminus T : F \in \mathcal{F}, F \supseteq T\}$ ($T = \emptyset$ qualifies). Then $|T| < \ell$, since $|\mathcal{F}_T| \le 1$ when $|T| = \ell$ and $\mathcal{F}_T$ is empty when $|T| > \ell$, and by maximality every nonempty $Z$ disjoint from $T$ lies in at most $\kappa^{\ell-|T|-|Z|}$ members of $\mathcal{F}_T$: the link is a family of $k = \ell - |T|$ element sets, $\kappa$-spread in the absolute sense, with more than $\kappa^{k}$ members. If $k = 1$, the link has more than $\kappa \ge r$ singletons $\{x_i\}$, and $r$ of the sets $T \cup \{x_i\}$ form an $r$-sunflower. If $k \ge 2$, the binomial form of the spread lemma with $\delta = \varepsilon = 1/r$ (which needs $\kappa \ge B r \log(kr)$, true because $C \ge B$ and $k \le \ell$) shows that a random subset of density $1/r$ of the union of the members of $\mathcal F$ contains a member of the link with probability greater than $1 - 1/r$. The subfamily $\{F \in \mathcal{F} : F \supseteq T\}$ has at least two members, so its kernel $K \supseteq T$ is not one of them, and $F \setminus K \subseteq F \setminus T$; hence it is a $(1/r, 1/r)$-robust sunflower and contains an $r$-sunflower of $\mathcal{F}$ (see [Robust sunflowers contain sunflowers](robust-sunflowers-contain-sunflowers.md)).
 
 ## Sources
 
