@@ -7,7 +7,8 @@ Let V be a complete and cocomplete closed symmetric monoidal category, and let A
 - [Enriched categories and full functor mapping objects](enriched-functor-mapping.md)
 - [Enriched weighted limits as ends](enriched-weighted-limits.md)
 - [Enriched weighted colimits as coends](enriched-weighted-colimits.md)
-- [Pointwise enriched Kan extensions](pointwise-enriched-kan-extensions.md)
+- [Pointwise enriched left Kan extensions](pointwise-enriched-kan-extensions.md)
+- [Pointwise enriched right Kan extensions](pointwise-enriched-right-kan-extensions.md)
 
 ## Proof depends on
 
