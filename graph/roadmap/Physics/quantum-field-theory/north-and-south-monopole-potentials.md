@@ -22,11 +22,11 @@ $$
 
 ## Proof depends on
 
-None.
+- [Curl from coordinate derivatives](../fields-electromagnetism/electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md), for the curl in Cartesian coordinates
 
 ## Expansion
 
-The missing results are smoothness on each full patch, the curl identity on each patch and the local gauge relation on the overlap.
+The three steps, smoothness on each full patch, the curl identity on each patch and the local gauge relation on the overlap, are computations in Cartesian coordinates, in which $A_N=G(-y,x,0)/(4\pi r(r+z))$ and $A_S=-G(-y,x,0)/(4\pi r(r-z))$. No further steps need pages.
 
 ## Sources
 
