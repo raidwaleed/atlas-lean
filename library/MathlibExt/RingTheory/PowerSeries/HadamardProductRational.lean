@@ -62,17 +62,13 @@ private theorem row_mem (a : K) (bs rest : List K) (u v : ℕ → K) (hv : v ∈
     (hrest : ∀ w ∈ solutions bs, difference a u * w ∈ solutions rest) :
     u * v ∈ solutions (bs.map (a * ·) ++ rest) := by
   induction bs generalizing v with
-  | nil =>
-    obtain rfl : v = 0 := (Submodule.mem_bot K).mp hv
-    rw [mul_zero]
-    exact (solutions _).zero_mem
+  | nil => simp [(Submodule.mem_bot K).mp hv]
   | cons b bs ih =>
     change difference (a * b) (u * v) ∈ solutions (bs.map (a * ·) ++ rest)
     have hprod : difference (a * b) (u * v) =
         difference a u * shift v + a • (u * difference b v) := by
       ext k
-      change u (k + 1) * v (k + 1) - (a * b) * (u k * v k) =
-        (u (k + 1) - a * u k) * v (k + 1) + a * (u k * (v (k + 1) - b * v k))
+      simp [difference, shift]
       ring
     rw [hprod]
     exact (solutions _).add_mem (mem_append _ (hrest _ (shift_mem _ hv)))
@@ -83,10 +79,7 @@ private def pairwiseProducts (as bs : List K) : List K := as.flatMap fun a ↦ b
 private theorem mul_mem (as bs : List K) {u v : ℕ → K} (hu : u ∈ solutions as)
     (hv : v ∈ solutions bs) : u * v ∈ solutions (pairwiseProducts as bs) := by
   induction as generalizing u v with
-  | nil =>
-    obtain rfl : u = 0 := (Submodule.mem_bot K).mp hu
-    rw [zero_mul]
-    exact (solutions _).zero_mem
+  | nil => simp [(Submodule.mem_bot K).mp hu]
   | cons a as ih => exact row_mem a bs _ u v hv (fun _ hw ↦ ih hu hw)
 
 private noncomputable def denominator (l : List K) : Polynomial K :=
@@ -109,16 +102,11 @@ private theorem tail_mem_iff (l : List K) (f : PowerSeries K) (N : ℕ) :
     tailCoeffs f N ∈ solutions l ↔
       ∀ k, coeff (k + (N + l.length)) (f * (denominator l : PowerSeries K)) = 0 := by
   induction l generalizing f N with
-  | nil =>
-    change tailCoeffs f N ∈ (⊥ : Submodule K (ℕ → K)) ↔ _
-    simp only [Submodule.mem_bot, funext_iff, tailCoeffs, Pi.zero_apply, List.length_nil,
-      Nat.add_zero, denominator, List.map_nil, List.prod_nil, Polynomial.coe_one, mul_one]
+  | nil => simp [solutions, funext_iff, tailCoeffs, denominator]
   | cons a l ih =>
     change difference a (tailCoeffs f N) ∈ solutions l ↔ _
-    rw [difference_tail, ih]
-    simp only [denominator_cons, Polynomial.coe_mul, Polynomial.coe_sub, Polynomial.coe_one,
-      Polynomial.coe_C, Polynomial.coe_X, List.length_cons, mul_assoc]
-    rw [Nat.add_right_comm N 1 l.length, Nat.add_assoc]
+    rw [difference_tail, ih, Nat.add_right_comm N 1 l.length]
+    simp [denominator_cons, mul_assoc, Nat.add_assoc]
 
 private theorem numerator_of_bounds (as bs : List K) (A B : PowerSeries K) (R S : Polynomial K)
     (hA : A * (denominator as : PowerSeries K) = R)
@@ -132,41 +120,26 @@ private theorem numerator_of_bounds (as bs : List K) (A B : PowerSeries K) (R S 
   have htail (p : List K) (f : PowerSeries K) (r : Polynomial K)
       (hr : f * (denominator p : PowerSeries K) = r) (hd : r.degree < ↑(N + p.length)) :
       tailCoeffs f N ∈ solutions p := by
-    apply (tail_mem_iff p f N).2
-    intro k
-    rw [hr, Polynomial.coeff_coe]
-    exact (Polynomial.degree_lt_iff_coeff_zero _ _).mp hd _ (by omega)
+    simp only [tail_mem_iff, hr, Polynomial.coeff_coe]
+    exact fun k ↦ (Polynomial.degree_lt_iff_coeff_zero _ _).mp hd _ (Nat.le_add_left _ k)
   have hH : tailCoeffs H N ∈ solutions l := by
-    have h := mul_mem as bs (htail as A R hA hR) (htail bs B S hB hS)
-    have heq : tailCoeffs H N = tailCoeffs A N * tailCoeffs B N := by
-      ext k
-      simp [tailCoeffs, H]
-    rwa [heq]
+    unfold tailCoeffs
+    simpa [H, Pi.mul_def, tailCoeffs] using mul_mem as bs (htail as A R hA hR) (htail bs B S hB hS)
   let F := H * (denominator l : PowerSeries K)
   refine ⟨trunc (N + l.length) F, degree_trunc_lt _ _, ?_⟩
-  change F = ↑(trunc (N + l.length) F)
-  ext k
-  rw [Polynomial.coeff_coe, coeff_trunc]
-  split_ifs with hk
-  · rfl
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.le_of_not_gt hk)
-    exact (tail_mem_iff l H N).mp hH j
+  have hz : mk (fun k ↦ coeff (k + (N + l.length)) F) = 0 := by
+    ext k
+    simpa only [coeff_mk, map_zero] using (tail_mem_iff l H N).mp hH k
+  simpa only [hz, zero_mul, zero_add] using eq_shift_mul_X_pow_add_trunc (N + l.length) F
 
 private theorem coe_denominator (l : List K) :
     (denominator l : PowerSeries K) = (l.map fun a ↦ 1 - C a * X).prod := by
-  induction l with
-  | nil => exact Polynomial.coe_one
-  | cons a l ih => simp [denominator_cons, ih]
+  rw [denominator, ← Polynomial.coeToPowerSeries.ringHom_apply, map_list_prod]
+  simp [Function.comp_def]
 
 private theorem coe_denominator_ofFn {m : ℕ} (α : Fin m → K) :
     (denominator (List.ofFn α) : PowerSeries K) = ∏ i, (1 - C (α i) * X) := by
   simp [coe_denominator, List.map_ofFn, List.prod_ofFn, Function.comp_def]
-
-private theorem coe_denominator_pairs {m n : ℕ} (α : Fin m → K) (β : Fin n → K) :
-    (denominator (pairwiseProducts (List.ofFn α) (List.ofFn β)) : PowerSeries K) =
-      ∏ i, ∏ j, (1 - C (α i * β j) * X) := by
-  simp [coe_denominator, pairwiseProducts, List.flatMap_def, List.prod_flatten, List.map_ofFn,
-    List.prod_ofFn, Function.comp_def]
 
 private theorem denominator_filter (l : List K) [DecidableEq K] :
     denominator (l.filter (· != 0)) = denominator l := by
@@ -174,11 +147,6 @@ private theorem denominator_filter (l : List K) [DecidableEq K] :
   | nil => rfl
   | cons a l ih =>
     by_cases ha : a = 0 <;> simp [ha, ih, denominator_cons]
-
-private theorem denominator_coeff_zero (l : List K) : (denominator l).coeff 0 = 1 := by
-  induction l with
-  | nil => simp [denominator]
-  | cons a l ih => simp [denominator_cons, Polynomial.mul_coeff_zero, ih]
 
 private theorem denominator_degree {l : List K} (hl : ∀ a ∈ l, a ≠ 0) :
     (denominator l).degree = ↑l.length := by
@@ -239,16 +207,17 @@ public theorem hadamardProduct_rational {K : Type*} [Field K] [CharZero K] (m n 
   classical
   let as := List.ofFn α
   let bs := List.ofFn β
-  have hA' : A * (denominator as : PowerSeries K) = R := by rwa [coe_denominator_ofFn]
-  have hB' : B * (denominator bs : PowerSeries K) = S := by rwa [coe_denominator_ofFn]
+  rw [← coe_denominator_ofFn] at hA hB
   constructor
   · let N := max R.natDegree S.natDegree + 1
     have bound (p : Polynomial K) (hp : p.natDegree < N) (d : ℕ) : p.degree < ↑(N + d) :=
       Polynomial.degree_le_natDegree.trans_lt
         (WithBot.coe_lt_coe.mpr (hp.trans_le (Nat.le_add_right N d)))
-    obtain ⟨T, _, hT⟩ := numerator_of_bounds as bs A B R S hA' hB' N
+    obtain ⟨T, _, hT⟩ := numerator_of_bounds as bs A B R S hA hB N
       (bound R (by dsimp [N]; omega) _) (bound S (by dsimp [N]; omega) _)
-    exact ⟨T, by rwa [coe_denominator_pairs] at hT⟩
+    refine ⟨T, ?_⟩
+    simpa [as, bs, coe_denominator, pairwiseProducts, List.flatMap_def, List.prod_flatten,
+      List.map_ofFn, List.prod_ofFn, Function.comp_def] using hT
   · intro hproperA hproperB
     let as' := as.filter (· != 0)
     let bs' := bs.filter (· != 0)
@@ -259,12 +228,11 @@ public theorem hadamardProduct_rational {K : Type*} [Field K] [CharZero K] (m n 
       (by simpa using proper_bound (hne as) hAf hproperA)
       (by simpa using proper_bound (hne bs) hBf hproperB)
     have hpair : ∀ c ∈ pairwiseProducts as' bs', c ≠ 0 := by
-      intro c hc
-      obtain ⟨a, ha, hc⟩ := List.mem_flatMap.mp hc
-      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
-      exact mul_ne_zero (hne as a ha) (hne bs b hb)
+      simp only [pairwiseProducts, List.forall_mem_flatMap, List.forall_mem_map]
+      exact fun a ha b hb ↦ mul_ne_zero (hne as a ha) (hne bs b hb)
     refine ⟨T, denominator (pairwiseProducts as' bs'), ?_, ?_, hT⟩
-    · simp [denominator_coeff_zero]
+    · rw [← Polynomial.constantCoeff_apply, denominator, map_list_prod]
+      simp [Function.comp_def]
     · simpa [denominator_degree hpair] using hdeg
 
 end MetaMathlibExt
