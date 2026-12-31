@@ -40,55 +40,31 @@ private def numVals {n : ℕ} (f : Fin n → Fin n) : ℕ := (Finset.univ.image 
 
 private theorem rgf_subdiag {n : ℕ} {f : Fin n → Fin n} (hf : IsRGF f) : Subdiag f := by
   intro i
-  by_contra h
-  simp only [not_le] at h
-  have hle : (f i).val ≤ i.val → False := by omega
-  apply hle
-  classical
-  have inj : ∀ x : Fin ((f i).val), ∃ i₀ : Fin n, i₀.val < i.val ∧ f i₀ = ⟨x.val, by omega⟩ := by
-    intro x
-    exact hf i ⟨x.val, by omega⟩ (by simp)
-  choose g hg1 hg2 using inj
-  have ginj : Function.Injective (fun x : Fin ((f i).val) => (⟨(g x).val, hg1 x⟩ : Fin i.val)) := by
-    intro a b hab
-    simp only [Fin.mk.injEq] at hab
-    have hgab : g a = g b := Fin.ext hab
-    have hval : (⟨a.val, by omega⟩ : Fin n) = ⟨b.val, by omega⟩ := by
-      rw [← hg2 a, ← hg2 b, hgab]
-    exact Fin.ext (by simpa using congrArg Fin.val hval)
-  have := Fintype.card_le_of_injective _ ginj
-  simpa using this
+  rw [← Fin.card_Iio (f i), ← Fin.card_Iio i]
+  apply Finset.card_le_card_of_surjOn f
+  rw [Finset.coe_Iio, Finset.coe_Iio]
+  intro j hj
+  exact hf i j hj
 
 /-! ## Contiguity: the value set of an RGF is an initial segment -/
 
 private theorem downward_closed_card {n : ℕ} (s : Finset (Fin n))
     (hdc : ∀ v w : Fin n, v ∈ s → w.val < v.val → w ∈ s) (v : Fin n) :
     v ∈ s ↔ v.val < s.card := by
+  have lower {a b : Fin n} (ha : a ∈ s) (h : b ≤ a) : b ∈ s := by
+    rcases lt_or_eq_of_le h with hlt | rfl
+    · exact hdc a b ha hlt
+    · exact ha
   constructor
   · intro hv
-    have hsub : Finset.Iic v ⊆ s := by
-      intro w hw
-      rw [Finset.mem_Iic, Fin.le_def] at hw
-      rcases lt_or_eq_of_le hw with h | h
-      · exact hdc v w hv h
-      · have : w = v := Fin.ext h
-        rwa [this]
-    have := Finset.card_le_card hsub
-    rw [Fin.card_Iic] at this
-    omega
-  · intro hlt
-    by_contra hv
-    have hsub : s ⊆ Finset.Iio v := by
-      intro w hw
-      rw [Finset.mem_Iio, Fin.lt_def]
-      rcases lt_trichotomy w.val v.val with h | h | h
-      · exact h
-      · have hwv : w = v := Fin.ext h
-        exact absurd (hwv ▸ hw) hv
-      · exact absurd (hdc w v hw h) hv
-    have := Finset.card_le_card hsub
-    rw [Fin.card_Iio] at this
-    omega
+    rw [Nat.lt_iff_add_one_le, ← Fin.card_Iic v]
+    exact Finset.card_mono fun _ hw => lower hv (Finset.mem_Iic.mp hw)
+  · contrapose!
+    intro hv
+    rw [← Fin.card_Iio v]
+    apply Finset.card_mono
+    intro w hw
+    exact Finset.mem_Iio.mpr (lt_of_not_ge fun h => hv (lower hw h))
 
 private theorem rgf_mem_image {n : ℕ} {g : Fin n → Fin n} (hg : IsRGF g) (v : Fin n) :
     v ∈ Finset.univ.image g ↔ v.val < numVals g := by
@@ -137,19 +113,13 @@ private theorem pp_fixes {n : ℕ} {f : Fin n → Fin n} (hf : Subdiag f) :
   | zero => intro j _; rw [pp_zero]; rfl
   | succ m ih =>
     intro j hj
-    have hmn : m < n := by have := j.isLt; omega
-    rw [pp_succ f hmn, Equiv.Perm.mul_apply]
-    have hne1 : j ≠ (⟨m, hmn⟩ : Fin n) := by
-      intro hc
-      have : j.val = m := by rw [hc]
-      omega
-    have hne2 : j ≠ f ⟨m, hmn⟩ := by
-      intro hc
-      have h1 : (f ⟨m, hmn⟩).val ≤ m := hf ⟨m, hmn⟩
-      have : j.val = (f ⟨m, hmn⟩).val := by rw [hc]
-      omega
-    rw [Equiv.swap_apply_of_ne_of_ne hne1 hne2]
-    exact ih j (by omega)
+    have hmj : m < j.val := hj
+    have hmn := hmj.trans j.isLt
+    have hlt : (⟨m, hmn⟩ : Fin n) < j := hmj
+    have hle : f ⟨m, hmn⟩ ≤ ⟨m, hmn⟩ := hf _
+    rw [pp_succ f hmn, Equiv.Perm.mul_apply,
+      Equiv.swap_apply_of_ne_of_ne hlt.ne' (hle.trans_lt hlt).ne']
+    exact ih j hmj.le
 
 private theorem pp_succ_apply {n : ℕ} {f : Fin n → Fin n} (hf : Subdiag f) {m : ℕ} (h : m < n) :
     pp f (m+1) (f ⟨m, h⟩) = ⟨m, h⟩ := by
@@ -453,27 +423,15 @@ private theorem restr_ext {n : ℕ} (g : Fin n → Fin n) (v : Fin (n + 1)) (hf 
 
 private theorem last_le {n : ℕ} (f : Fin (n + 1) → Fin (n + 1)) (hf : IsRGF f) :
     (f (Fin.last n)).val ≤ numVals (restr f hf) := by
-  by_contra hc
-  rw [not_le] at hc
-  have hbnd : numVals (restr f hf) < n := by
-    have := rgf_subdiag hf (Fin.last n)
-    simp only [Fin.val_last] at this
-    omega
-  have hjval : (⟨numVals (restr f hf), by omega⟩ : Fin (n+1)).val < (f (Fin.last n)).val := by
-    simpa using hc
-  obtain ⟨i₀, _, hi₀⟩ := hf (Fin.last n) ⟨numVals (restr f hf), by omega⟩ hjval
-  have hi₀n : i₀.val < n := by
-    have := i₀.isLt; omega
-  have hmem : (⟨numVals (restr f hf), hbnd⟩ : Fin n) ∈ Finset.univ.image (restr f hf) := by
-    rw [Finset.mem_image]
-    refine ⟨⟨i₀.val, hi₀n⟩, Finset.mem_univ _, ?_⟩
-    apply Fin.ext
-    change (restr f hf ⟨i₀.val, hi₀n⟩).val = numVals (restr f hf)
-    have hcs : (⟨i₀.val, hi₀n⟩ : Fin n).castSucc = i₀ := Fin.ext (by simp)
-    simp only [restr]
-    rw [hcs, hi₀]
-  rw [rgf_mem_image (restr_rgf f hf)] at hmem
-  simp at hmem
+  rw [← Fin.card_Iio (f (Fin.last n))]
+  unfold numVals
+  apply Finset.card_le_card_of_surjOn Fin.castSucc
+  rw [Finset.coe_Iio]
+  intro j hj
+  obtain ⟨i, hi, hij⟩ := hf (Fin.last n) j hj
+  let k : Fin n := ⟨i.val, hi⟩
+  exact ⟨restr f hf k, Finset.mem_image_of_mem _ (Finset.mem_univ k),
+    (restr_castSucc f hf k).trans hij⟩
 
 /-- RGFs on `Fin n` with exactly `K` values. -/
 private abbrev Asub (n K : ℕ) := {f : Fin n → Fin n // IsRGF f ∧ numVals f = K}
