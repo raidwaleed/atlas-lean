@@ -15,17 +15,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Jeans’s theorem: a differentiable density solves the stationary collisionless Boltzmann equation exactly when it is constant along stellar trajectories
-2. Eddington's formula for the isotropic distribution function of a given spherical density
-3. Plummer's model and Hénon's isochrone potential
-4. Chandrasekhar's formula for dynamical friction
-5. Velocity diffusion coefficient and relaxation time from integrating small-angle two-body deflections between prescribed impact-parameter cutoffs
-6. Toomre’s local criterion for axisymmetric stability of a razor-thin collisionless stellar disc with a Schwarzschild velocity distribution
-7. Lin–Shu dispersion relation for tightly wound spiral waves
-8. Antonov and Doremus–Feix–Baumann stability results for isotropic spherical stellar equilibria with distribution function decreasing in energy
-9. Gravothermal catastrophe of an isothermal sphere in a box
+- [Jeans's theorem for a differentiable phase-space density in a potential on an open set](jeans-theorem-for-a-differentiable-density-on-an-open-set.md)
+- [Eddington's Abel inversion theorem for isotropic spherical galaxies](eddington-abel-inversion-formula.md)
+- [Density and an isotropic distribution function of Plummer's model](plummer-model-density-and-distribution-function.md)
+- [Hénon's isochrone potential: density and period of the radial motion](henon-isochrone-potential.md)
+- [Antonov's laws and nonlinear stability of isotropic spherical galaxies](antonov-stability-isotropic-spherical-galaxies.md), whose first item states Antonov's law for non-radial perturbations and the Doremus–Feix–Baumann theorem for radial perturbations
+- [Antonov's gravothermal catastrophe theorem](antonov-gravothermal-catastrophe.md)
+- [Chandrasekhar's dynamical friction theorem](chandrasekhar-dynamical-friction.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Velocity diffusion coefficient and relaxation time from integrating small-angle two-body deflections between prescribed impact-parameter cutoffs
+2. Toomre’s local criterion for axisymmetric stability of a razor-thin collisionless stellar disc with a Schwarzschild velocity distribution; [Toomre's Q > 1 local axisymmetric disk stability criterion](toomre-axisymmetric-disk-stability-criterion.md) states a criterion for tightly wound axisymmetric perturbations of a stellar disk; its statement asks for a Gaussian distribution of the radial velocities, and its outline of the proof uses a Schwarzschild distribution
+3. Lin–Shu dispersion relation for tightly wound spiral waves; [Toomre's Q > 1 local axisymmetric disk stability criterion](toomre-axisymmetric-disk-stability-criterion.md) states dispersion relations for tightly wound axisymmetric perturbations of a fluid disk and of a stellar disk
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
