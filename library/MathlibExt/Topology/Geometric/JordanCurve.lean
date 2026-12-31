@@ -647,133 +647,42 @@ private theorem jc_isClosed_range (c : jcCurve) : IsClosed c.J := by
 
 /-- Diameter bounds. -/
 private theorem jc_bounds_re (c : jcCurve) {z : ℂ} (hz : z ∈ c.J) : |z.re| ≤ 1 := by
-  have hz' : z ∈ range c.φ := hz
-  obtain ⟨θ, rfl⟩ := hz'
-  have h1 := c.bound_add θ
-  have h2 := c.bound_sub θ
-  have h1sq : ‖c.φ θ + 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ + 1)
-    nlinarith
-  have h2sq : ‖c.φ θ - 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ - 1)
-    nlinarith
-  have e1 : ‖c.φ θ + 1‖ ^ 2 - ((c.φ θ).re + 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ + 1)
-    rwa [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im,
-      add_zero] at hsq
-  have e2 : ‖c.φ θ - 1‖ ^ 2 - ((c.φ θ).re - 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ - 1)
-    rwa [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
-      sub_zero] at hsq
-  have q1 : ((c.φ θ).re + 1) ^ 2 ≤ 4 := by
-    nlinarith [h1sq, e1, sq_nonneg (c.φ θ).im]
-  have q2 : ((c.φ θ).re - 1) ^ 2 ≤ 4 := by
-    nlinarith [h2sq, e2, sq_nonneg (c.φ θ).im]
-  have r1 : |(c.φ θ).re + 1| ≤ 2 :=
-    abs_le_of_sq_le_sq (by linarith [q1]) (by norm_num)
-  have r2 : |(c.φ θ).re - 1| ≤ 2 :=
-    abs_le_of_sq_le_sq (by linarith [q2]) (by norm_num)
-  rw [abs_le] at r1 r2 ⊢
-  exact ⟨by linarith [r2.1], by linarith [r1.2]⟩
+  obtain ⟨θ, rfl⟩ := hz
+  have h1 := abs_le.mp ((Complex.abs_re_le_norm _).trans (c.bound_add θ))
+  have h2 := abs_le.mp ((Complex.abs_re_le_norm _).trans (c.bound_sub θ))
+  rw [Complex.add_re, Complex.one_re] at h1
+  rw [Complex.sub_re, Complex.one_re] at h2
+  exact abs_le.mpr ⟨by linarith [h2.1], by linarith [h1.2]⟩
 
 private theorem jc_bounds_norm (c : jcCurve) {z : ℂ} (hz : z ∈ c.J) : ‖z‖ < 2 := by
-  have hz' : z ∈ range c.φ := hz
-  obtain ⟨θ, rfl⟩ := hz'
-  have h1 := c.bound_add θ
-  have h2 := c.bound_sub θ
-  have h1sq : ‖c.φ θ + 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ + 1)
-    nlinarith
-  have h2sq : ‖c.φ θ - 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ - 1)
-    nlinarith
-  have e1 : ‖c.φ θ + 1‖ ^ 2 - ((c.φ θ).re + 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ + 1)
-    rwa [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im,
-      add_zero] at hsq
-  have e2 : ‖c.φ θ - 1‖ ^ 2 - ((c.φ θ).re - 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ - 1)
-    rwa [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
-      sub_zero] at hsq
-  have enorm : ‖c.φ θ‖ ^ 2 = (c.φ θ).re ^ 2 + (c.φ θ).im ^ 2 := by
-    have a1 := Complex.sq_norm_sub_sq_re (c.φ θ)
-    have a2 := Complex.sq_norm_sub_sq_im (c.φ θ)
-    linarith
-  have hnorm : ‖c.φ θ‖ ^ 2 ≤ 3 := by
-    nlinarith [h1sq, h2sq, e1, e2, enorm, sq_nonneg (c.φ θ).re]
-  nlinarith [hnorm, sq_nonneg (‖c.φ θ‖ - 2)]
+  obtain ⟨θ, rfl⟩ := hz
+  have h1 := pow_le_pow_left₀ (norm_nonneg _) (c.bound_add θ) 2
+  have h2 := pow_le_pow_left₀ (norm_nonneg _) (c.bound_sub θ) 2
+  rw [Complex.sq_norm, Complex.normSq_add] at h1
+  rw [Complex.sq_norm, Complex.normSq_sub] at h2
+  refine lt_of_pow_lt_pow_left₀ 2 zero_le_two ?_
+  rw [Complex.sq_norm]
+  simp only [map_one, mul_one] at h1 h2
+  linarith
 
-private theorem jc_bounds_im (c : jcCurve) {z : ℂ} (hz : z ∈ c.J) : |z.im| < 2 := by
-  have hz' : z ∈ range c.φ := hz
-  obtain ⟨θ, rfl⟩ := hz'
-  have h1 := c.bound_add θ
-  have h2 := c.bound_sub θ
-  have h1sq : ‖c.φ θ + 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ + 1)
-    nlinarith
-  have h2sq : ‖c.φ θ - 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ - 1)
-    nlinarith
-  have e1 : ‖c.φ θ + 1‖ ^ 2 - ((c.φ θ).re + 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ + 1)
-    rwa [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im,
-      add_zero] at hsq
-  have e2 : ‖c.φ θ - 1‖ ^ 2 - ((c.φ θ).re - 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ - 1)
-    rwa [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
-      sub_zero] at hsq
-  have hi2 : (c.φ θ).im ^ 2 ≤ 3 := by
-    nlinarith [h1sq, h2sq, e1, e2, sq_nonneg (c.φ θ).re]
-  rw [abs_lt]
-  constructor
-  · nlinarith [hi2, sq_nonneg ((c.φ θ).im + 2)]
-  · nlinarith [hi2, sq_nonneg ((c.φ θ).im - 2)]
+private theorem jc_bounds_im (c : jcCurve) {z : ℂ} (hz : z ∈ c.J) : |z.im| < 2 :=
+  (Complex.abs_im_le_norm z).trans_lt (jc_bounds_norm c hz)
 
 private theorem jc_eq_of_re_eq_one (c : jcCurve) {z : ℂ} (hz : z ∈ c.J)
     (h : z.re = 1) : z = 1 := by
-  have hz' : z ∈ range c.φ := hz
-  obtain ⟨θ, rfl⟩ := hz'
-  have h1 := c.bound_add θ
-  have h1sq : ‖c.φ θ + 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ + 1)
-    nlinarith
-  have e1 : ‖c.φ θ + 1‖ ^ 2 - ((c.φ θ).re + 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ + 1)
-    rwa [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im,
-      add_zero] at hsq
-  have hi2 : (c.φ θ).im ^ 2 ≤ 0 := by
-    nlinarith [h1sq, e1, h, sq_nonneg ((c.φ θ).re - 1)]
-  have hi : (c.φ θ).im = 0 := by
-    have h0 : (c.φ θ).im ^ 2 = 0 := by
-      have hnn := sq_nonneg (c.φ θ).im
-      linarith
-    exact (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp h0
-  apply Complex.ext
-  · simpa using h
-  · simpa using hi
+  obtain ⟨θ, rfl⟩ := hz
+  have hre : |(c.φ θ + 1).re| = 2 := by norm_num [h]
+  have him := Complex.abs_re_eq_norm.mp
+    ((Complex.abs_re_le_norm _).antisymm ((c.bound_add θ).trans_eq hre.symm))
+  exact Complex.ext h (by simpa using him)
 
 private theorem jc_eq_of_re_eq_neg_one (c : jcCurve) {z : ℂ} (hz : z ∈ c.J)
     (h : z.re = -1) : z = -1 := by
-  have hz' : z ∈ range c.φ := hz
-  obtain ⟨θ, rfl⟩ := hz'
-  have h2 := c.bound_sub θ
-  have h2sq : ‖c.φ θ - 1‖ ^ 2 ≤ 4 := by
-    have hn := norm_nonneg (c.φ θ - 1)
-    nlinarith
-  have e2 : ‖c.φ θ - 1‖ ^ 2 - ((c.φ θ).re - 1) ^ 2 = (c.φ θ).im ^ 2 := by
-    have hsq := Complex.sq_norm_sub_sq_re (c.φ θ - 1)
-    rwa [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
-      sub_zero] at hsq
-  have hi2 : (c.φ θ).im ^ 2 ≤ 0 := by
-    nlinarith [h2sq, e2, h, sq_nonneg ((c.φ θ).re + 1)]
-  have hi : (c.φ θ).im = 0 := by
-    have h0 : (c.φ θ).im ^ 2 = 0 := by
-      have hnn := sq_nonneg (c.φ θ).im
-      linarith
-    exact (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp h0
-  apply Complex.ext
-  · simpa using h
-  · simpa using hi
+  obtain ⟨θ, rfl⟩ := hz
+  have hre : |(c.φ θ - 1).re| = 2 := by norm_num [h]
+  have him := Complex.abs_re_eq_norm.mp
+    ((Complex.abs_re_le_norm _).antisymm ((c.bound_sub θ).trans_eq hre.symm))
+  exact Complex.ext (by simpa using h) (by simpa using him)
 
 -- Shard D (N9-N12 arc lemmas). Statements copied from
 -- MathlibExt/Topology/Geometric/JordanCurve.lean; proofs verified in
@@ -951,85 +860,15 @@ private theorem jc_three_notMem (c : jcCurve) : (3 : ℂ) ∉ c.J := by
 
 private theorem jc_far_subset (c : jcCurve) {z : ℂ} (h : 2 ≤ ‖z‖) :
     z ∈ connectedComponentIn c.Jᶜ 3 := by
-  have hnpos : (0 : ℝ) < ‖z‖ := by linarith
-  have hz0 : ‖z‖ ≠ 0 := ne_of_gt hnpos
-  have hzc : ((‖z‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hz0
-  set cc : ℝ := 3 / ‖z‖ with hccdef
-  have hcc : 0 < cc := by rw [hccdef]; exact div_pos (by norm_num) hnpos
-  set w₀ : ℂ := ((cc : ℝ) : ℂ) * z with hw₀def
-  set f₁ : ℝ → ℂ := fun t =>
-    (3 : ℂ) * Complex.exp ((((t * Complex.arg z : ℝ)) : ℂ) * Complex.I) with hf₁def
-  set f₂ : ℝ → ℂ := fun t => (((1 - t : ℝ)) : ℂ) * w₀ + (((t : ℝ)) : ℂ) * z with hf₂def
-  have hf1 : Continuous f₁ := by fun_prop
-  have hf2 : Continuous f₂ := by fun_prop
-  have hf10 : f₁ 0 = 3 := by
-    simp only [hf₁def]
-    simp
-  have hccz' : cc * ‖z‖ = 3 := by rw [hccdef, div_mul_cancel₀ _ hz0]
-  have hccz : ((cc : ℝ) : ℂ) * ((‖z‖ : ℝ) : ℂ) = 3 := by
-    rw [hccdef, Complex.ofReal_div, div_mul_cancel₀ _ hzc]
-    norm_cast
-  have hf11 : f₁ 1 = w₀ := by
-    have H := Complex.norm_mul_exp_arg_mul_I z
-    simp only [hf₁def, hw₀def, one_mul]
-    conv_rhs => rw [← H]
-    rw [← mul_assoc, hccz]
-  have hf20 : f₂ 0 = w₀ := by
-    simp only [hf₂def]
-    simp
-  have hf21 : f₂ 1 = z := by
-    simp only [hf₂def]
-    simp
-  have hnorm1 : ∀ t : ℝ, ‖f₁ t‖ = 3 := by
-    intro t
-    simp only [hf₁def]
-    rw [Complex.norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
-    simp
-  have hrewrite : ∀ t : ℝ, f₂ t = ((((1 - t) * cc + t : ℝ)) : ℂ) * z := by
-    intro t
-    simp only [hf₂def, hw₀def]
-    push_cast
-    ring
-  have hexpand : ∀ t : ℝ, (((1 - t) * cc + t : ℝ)) * ‖z‖
-      = (1 - t) * 3 + t * ‖z‖ := by
-    intro t
-    linear_combination (1 - t) * hccz'
-  have hnorm2 : ∀ t ∈ Icc (0 : ℝ) 1, 2 ≤ ‖f₂ t‖ := by
-    intro t ht
-    have ht0 : (0 : ℝ) ≤ t := ht.1
-    have ht1 : t ≤ 1 := ht.2
-    have hr : (0 : ℝ) ≤ (1 - t) * cc + t :=
-      add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) hcc.le) ht0
-    rw [hrewrite t, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg hr, hexpand t]
-    have g1 : (0 : ℝ) ≤ (1 - t) * 1 := mul_nonneg (sub_nonneg.mpr ht1) zero_le_one
-    have g2 : (0 : ℝ) ≤ t * (‖z‖ - 2) := mul_nonneg ht0 (by linarith)
-    linarith
-  have hpre1 : IsPreconnected (f₁ '' Icc (0 : ℝ) 1) :=
-    isPreconnected_Icc.image _ hf1.continuousOn
-  have hpre2 : IsPreconnected (f₂ '' Icc (0 : ℝ) 1) :=
-    isPreconnected_Icc.image _ hf2.continuousOn
-  have hm3 : (3 : ℂ) ∈ f₁ '' Icc (0 : ℝ) 1 :=
-    ⟨0, Set.left_mem_Icc.mpr zero_le_one, hf10⟩
-  have hmw1 : w₀ ∈ f₁ '' Icc (0 : ℝ) 1 :=
-    ⟨1, Set.right_mem_Icc.mpr zero_le_one, hf11⟩
-  have hmw2 : w₀ ∈ f₂ '' Icc (0 : ℝ) 1 :=
-    ⟨0, Set.left_mem_Icc.mpr zero_le_one, hf20⟩
-  have hmz : z ∈ f₂ '' Icc (0 : ℝ) 1 :=
-    ⟨1, Set.right_mem_Icc.mpr zero_le_one, hf21⟩
-  have hpre : IsPreconnected (f₁ '' Icc (0 : ℝ) 1 ∪ f₂ '' Icc (0 : ℝ) 1) :=
-    hpre1.union w₀ hmw1 hmw2 hpre2
-  have hsub : f₁ '' Icc (0 : ℝ) 1 ∪ f₂ '' Icc (0 : ℝ) 1 ⊆ c.Jᶜ := by
-    rintro w (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) hwJ
-    · have hn := jc_bounds_norm c hwJ
-      rw [hnorm1 t] at hn
-      norm_num at hn
-    · have hn := jc_bounds_norm c hwJ
-      have hb := hnorm2 t ht
-      linarith
-  have h3U : (3 : ℂ) ∈ f₁ '' Icc (0 : ℝ) 1 ∪ f₂ '' Icc (0 : ℝ) 1 := Or.inl hm3
-  have hzU : z ∈ f₁ '' Icc (0 : ℝ) 1 ∪ f₂ '' Icc (0 : ℝ) 1 := Or.inr hmz
-  exact hpre.subset_connectedComponentIn h3U hsub hzU
+  have hpre : IsPreconnected ((fun p : ℝ × ℝ => (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
+      Ici 2 ×ˢ univ) :=
+    (isPreconnected_Ici.prod isPreconnected_univ).image _ (by fun_prop)
+  refine hpre.subset_connectedComponentIn ⟨(3, 0), by norm_num, by simp⟩ ?_
+    ⟨(‖z‖, z.arg), ⟨h, mem_univ _⟩, Complex.norm_mul_exp_arg_mul_I z⟩
+  rintro _ ⟨⟨r, θ⟩, ⟨hr, -⟩, rfl⟩ hwJ
+  have hn := jc_bounds_norm c hwJ
+  rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real] at hn
+  exact ((le_abs_self r).trans_lt hn).not_ge hr
 
 -- Shard E (N14-N15 config + axis lemmas). Statements copied from
 -- MathlibExt/Topology/Geometric/JordanCurve.lean; proofs verified in
