@@ -9,9 +9,11 @@ The equilibria of a linear Fisher market are the optimal solutions of the Eisenb
 ## Statements
 
 - [A primal–dual algorithm computes linear Fisher market equilibria in polynomial time](primal-dual-algorithm-computes-linear-fisher-equilibrium.md)
-- [Equality subgraph and flow network of a price vector](equality-subgraph-and-flow-network-of-a-price-vector.md)
+- [Equality subgraph of a price vector in a linear Fisher market](equality-subgraph-and-flow-network-of-a-price-vector.md)
+- [Flow network of a price vector in a linear Fisher market](flow-network-of-a-price-vector-in-a-linear-fisher-market.md)
+- [Invariant of a price vector in a linear Fisher market](invariant-of-a-price-vector-in-a-linear-fisher-market.md)
 - [The Invariant is a Hall condition](the-invariant-is-a-hall-condition.md)
-- [Goods outside a tight set keep an equality edge](goods-outside-a-tight-set-keep-an-equality-edge.md)
+- [Equality edges of goods outside a tight set](goods-outside-a-tight-set-keep-an-equality-edge.md)
 
 ## Sources
 
