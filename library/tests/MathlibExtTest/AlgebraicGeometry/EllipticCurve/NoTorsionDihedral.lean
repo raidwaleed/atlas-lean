@@ -43,4 +43,4 @@ example (W : Affine ℚ) [Fact (Nat.Prime 5)]
     (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (hK : Module.finrank ℚ K = 2)
     [DecidableEq K] (P : Affine.Point (W.baseChange K)) :
     addOrderOf P ≠ 5 :=
-  MetaMathlibExt.addOrderOf_ne_of_finrank_eq_two W (by decide) b hb K hK P
+  MetaMathlibExt.addOrderOf_ne_of_finrank_eq_two W b hb K hK P

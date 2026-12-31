@@ -3,8 +3,9 @@
 Let
 `E` be an elliptic curve over `ℚ` and `p` an odd prime such that the mod `p` Galois representation
 `galRep E p`, from the absolute Galois group `G_ℚ` to the group of `ℤ/pℤ`-linear automorphisms of
-`E[p]`, is surjective. Let `F ⊆ ℚ̄` be a finite Galois extension of `ℚ` whose Galois group has a
-commutative subgroup `A` of index at most `2`. Then no point of `E(F)` has order `p`.
+`E[p]`, is surjective. Let `F ⊆ ℚ̄` be a finite normal (equivalently, as `ℚ` has characteristic
+`0`, Galois) extension of `ℚ` whose Galois group has a commutative subgroup `A` of index at most
+`2`. Then no point of `E(F)` has order `p`.
 
 This is `MetaMathlibExt.addOrderOf_ne_of_isMulCommutative_of_index_le_two` without its hypothesis
 of a basis `b` of `E[p]` through which `G_ℚ` realizes all of `GL₂(ℤ/pℤ)`: since `E[p]` has

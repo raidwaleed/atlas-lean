@@ -40,4 +40,4 @@ example (hρ : Function.Surjective (MetaMathlibExt.galRep ⟨0, 0, 1, -1, 0⟩ 5
     [DecidableEq F] (P : Affine.Point ((⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ).baseChange F)) :
     addOrderOf P ≠ 5 :=
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  MetaMathlibExt.addOrderOf_ne_of_surjective_galRep_of_finrank_eq_two _ (by decide) hρ F hF P
+  MetaMathlibExt.addOrderOf_ne_of_surjective_galRep_of_finrank_eq_two _ hρ F hF P

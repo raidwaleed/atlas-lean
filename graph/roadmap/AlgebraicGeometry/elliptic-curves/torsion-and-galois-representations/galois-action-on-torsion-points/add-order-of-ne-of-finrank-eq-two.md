@@ -1,12 +1,15 @@
 # No point of order `p` over a quadratic field
 
 Let `W` be a Weierstrass curve over `ℚ` and
-`p` an odd prime such that, for a basis `b` of the `p`-torsion `W[p]` over `ℤ/pℤ`, every
+`p` a prime such that, for a basis `b` of the `p`-torsion `W[p]` over `ℤ/pℤ`, every
 `g ∈ GL₂(ℤ/pℤ)` is the matrix in `b` of the action of some element of the absolute Galois group of
 `ℚ` on `W[p]`, as in `addOrderOf_ne_of_isMulCommutative_of_index_le_two`. Then for every quadratic
 field `K ⊆ ℚ̄` (`[K : ℚ] = 2`), no point of `W(K)` has order `p`.
 
-The source assumes `W` is an elliptic curve; the proof does not use it.
+The source assumes `W` is an elliptic curve and `p` odd; the proof does not use that `W` is
+elliptic, and the source's statement for odd `p` is the special case `p ≠ 2`. For `p = 2` the
+conclusion holds because `GL₂(ℤ/2ℤ)` has order `6`, so it is not the image of `Gal(K/ℚ)`, of
+order `2`; this case is derived here.
 
 ## Sources
 
