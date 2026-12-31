@@ -21,3 +21,7 @@ example (j : ℕ) :
   intro Y odds; dsimp only [Y,odds]; constructor
   · congr 1 <;> ring
   · norm_num
+
+-- The last history may exhaust the alphabet. With two labels and no burn-in its reading is zero,
+-- and the four numbers still recover everything.
+example (a d : ℝ) (pa : 0 < a) (pd : 0 < d) := burn_in_discovery_urn 2 0 (by decide) a d pa pd

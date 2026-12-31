@@ -15,9 +15,15 @@ import Mathlib.Tactic
 /-!
 # Restart periods for lattice, mixed and bounded laws
 
-The shifted geometric lifetime with success probability $1/2$ has exactly the positive
-integer timers. The equal mixture of exponentials of rates 1 and 2 has none, although
-each component has every positive timer.
+A positive integer-valued geometric lifetime with success probability strictly between zero and
+one has exactly the positive integer timers: its survival function is $q^{\lfloor t\rfloor}$ with
+$0<q<1$, and a timer $a$ that isn't an integer fails the shift test at $t=\lceil a\rceil-a$.
+With success probability one the lifetime is one, and precisely the timers at least one preserve
+the law.
+A mixture of two different exponentials, of rates $r,s>0$ and weights $w,1-w$ with $0<w<1$, has
+none, although each component has every positive timer: for $a>0$ its survival function satisfies
+$S(2a)-S(a)^2=w(1-w)(e^{-ra}-e^{-sa})^2>0$. The examples check success probability $1/2$ and the
+equal mixture of rates 1 and 2.
 For an atom at two, precisely the timers at least two preserve the law.
 -/
 
