@@ -15,6 +15,9 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -275,7 +278,7 @@ private theorem eventually_left_normal_in_graph_side {x y vx vy : ℝ} {f : ℝ 
 selected by the horizontal velocity is necessarily interior; no assumption is made about
 whether the graph itself belongs to `D`. -/
 private theorem frontier_graph_side_status {D : Set (ℝ × ℝ)} {x₀ y₀ vx vy r δ : ℝ}
-    {f : ℝ → ℝ} (hr : 0 < r) (hδ : 0 < δ) (hvx : vx ≠ 0)
+    {f : ℝ → ℝ}
     (hf : ContinuousOn f (Metric.ball x₀ r))
     (hfrange : MapsTo f (Metric.ball x₀ r) (Metric.ball y₀ δ))
     (hf₀ : f x₀ = y₀) (hfd : HasDerivAt f (vy * vx⁻¹) x₀)
@@ -287,6 +290,20 @@ private theorem frontier_graph_side_status {D : Set (ℝ × ℝ)} {x₀ y₀ vx 
     (A ⊆ interior D ∨ A ⊆ interior Dᶜ) ∧ (B ⊆ interior D ∨ B ⊆ interior Dᶜ) ∧
       (0 < vx → A ⊆ interior D) ∧ (vx < 0 → B ⊆ interior D) := by
   intro A B
+  rcases le_or_gt r 0 with hr0 | hr
+  · have hball : Metric.ball x₀ r = ∅ := Metric.ball_eq_empty.mpr hr0
+    have hA0 : A = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun p hp => by
+      have h : p.1 ∈ Metric.ball x₀ r := hp.1
+      rw [hball] at h
+      exact h
+    have hB0 : B = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun p hp => by
+      have h : p.1 ∈ Metric.ball x₀ r := hp.1
+      rw [hball] at h
+      exact h
+    rw [hA0, hB0]
+    exact ⟨Or.inl (Set.empty_subset _), Or.inl (Set.empty_subset _),
+      fun _ => Set.empty_subset _, fun _ => Set.empty_subset _⟩
+  have hδ : 0 < δ := Metric.pos_of_mem_ball (hfrange (Metric.mem_ball_self hr))
   have hi : IsPreconnected (Metric.ball x₀ r) := (convex_ball x₀ r).isPreconnected
   have hAf : ∀ x ∈ Metric.ball x₀ r, f x < y₀ + δ := by
     intro x hx
@@ -314,35 +331,35 @@ private theorem frontier_graph_side_status {D : Set (ℝ × ℝ)} {x₀ y₀ vx 
       rw [Real.ball_eq_Ioo]
       exact ⟨hcy, hyx.trans (hAf x hx)⟩
     exact hyx.ne ((hgraph x hx y hym).mp hF)
-  obtain ⟨η, hη, hleft⟩ := hleft
-  have hsmall : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε < η :=
-    eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds hη)
-  have hx : ∀ᶠ ε in 𝓝[>] (0 : ℝ), x₀ - ε * vy ∈ Metric.ball x₀ r := by
-    apply eventually_nhdsWithin_of_eventually_nhds
-    have hc : Continuous (fun ε : ℝ => x₀ - ε * vy) := continuous_const.sub
-      (continuous_id.mul continuous_const)
-    exact hc.continuousAt (by simpa using Metric.ball_mem_nhds x₀ hr)
-  have hy : ∀ᶠ ε in 𝓝[>] (0 : ℝ), y₀ + ε * vx ∈ Metric.ball y₀ δ := by
-    apply eventually_nhdsWithin_of_eventually_nhds
-    have hc : Continuous (fun ε : ℝ => y₀ + ε * vx) := continuous_const.add
-      (continuous_id.mul continuous_const)
-    exact hc.continuousAt (by simpa using Metric.ball_mem_nhds y₀ hδ)
-  have hε : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε ∧ ε < η ∧
-      x₀ - ε * vy ∈ Metric.ball x₀ r ∧ y₀ + ε * vx ∈ Metric.ball y₀ δ ∧
-        0 < vx * ((y₀ + ε * vx) - f (x₀ - ε * vy)) :=
-    (show ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε from self_mem_nhdsWithin).and
-      (hsmall.and (hx.and (hy.and (eventually_left_normal_in_graph_side hfd hf₀ hvx))))
-  obtain ⟨ε, hε₀, hεη, hεx, hεy, hεsign⟩ := hε.exists
-  have hmem := hleft ε hε₀ hεη
-  rw [Real.ball_eq_Ioo] at hεy
-  refine ⟨hA, hB, ?_, ?_⟩
-  · intro hv
-    refine hA.resolve_right fun he => ?_
+  refine ⟨hA, hB, fun hv => ?_, fun hv => ?_⟩
+  all_goals
+    have hvx : vx ≠ 0 := by first | exact hv.ne' | exact hv.ne
+    obtain ⟨η, hη, hleft⟩ := hleft
+    have hsmall : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε < η :=
+      eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds hη)
+    have hx : ∀ᶠ ε in 𝓝[>] (0 : ℝ), x₀ - ε * vy ∈ Metric.ball x₀ r := by
+      apply eventually_nhdsWithin_of_eventually_nhds
+      have hc : Continuous (fun ε : ℝ => x₀ - ε * vy) := continuous_const.sub
+        (continuous_id.mul continuous_const)
+      exact hc.continuousAt (by simpa using Metric.ball_mem_nhds x₀ hr)
+    have hy : ∀ᶠ ε in 𝓝[>] (0 : ℝ), y₀ + ε * vx ∈ Metric.ball y₀ δ := by
+      apply eventually_nhdsWithin_of_eventually_nhds
+      have hc : Continuous (fun ε : ℝ => y₀ + ε * vx) := continuous_const.add
+        (continuous_id.mul continuous_const)
+      exact hc.continuousAt (by simpa using Metric.ball_mem_nhds y₀ hδ)
+    have hε : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε ∧ ε < η ∧
+        x₀ - ε * vy ∈ Metric.ball x₀ r ∧ y₀ + ε * vx ∈ Metric.ball y₀ δ ∧
+          0 < vx * ((y₀ + ε * vx) - f (x₀ - ε * vy)) :=
+      (show ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε from self_mem_nhdsWithin).and
+        (hsmall.and (hx.and (hy.and (eventually_left_normal_in_graph_side hfd hf₀ hvx))))
+    obtain ⟨ε, hε₀, hεη, hεx, hεy, hεsign⟩ := hε.exists
+    have hmem := hleft ε hε₀ hεη
+    rw [Real.ball_eq_Ioo] at hεy
+  · refine hA.resolve_right fun he => ?_
     have hp : (x₀ - ε * vy, y₀ + ε * vx) ∈ A :=
       ⟨hεx, sub_pos.mp ((mul_pos_iff_of_pos_left hv).mp hεsign), hεy.2⟩
     exact (interior_subset (he hp) : (x₀ - ε * vy, y₀ + ε * vx) ∉ D) hmem
-  · intro hv
-    refine hB.resolve_right fun he => ?_
+  · refine hB.resolve_right fun he => ?_
     have hp : (x₀ - ε * vy, y₀ + ε * vx) ∈ B :=
       ⟨hεx, hεy.1, sub_neg.mp (neg_of_mul_pos_right hεsign hv.le)⟩
     exact (interior_subset (he hp) : (x₀ - ε * vy, y₀ + ε * vx) ∉ D) hmem
@@ -579,14 +596,14 @@ private theorem exists_consecutive_bounds {a b t : ℝ} {S : Finset ℝ} (ha : a
 /-- A continuous weight times the derivative of a piecewise C¹ real function is integrable
 on the full closed parameter interval, also when using the absolute derivative. -/
 private theorem integrableOn_mul_deriv_of_piecewise {a b : ℝ} {S : Finset ℝ} {f g : ℝ → ℝ}
-    (ha : a ∈ S) (hb : b ∈ S) (hS : (↑S : Set ℝ) ⊆ Icc a b)
+    (ha : a ∈ S) (hb : b ∈ S)
     (hf : ContinuousOn f (Icc a b))
     (hg : ∀ u v, u ∈ S → v ∈ S → u < v → Ioo u v ∩ (↑S : Set ℝ) = ∅ →
       ContDiffOn ℝ 1 g (Icc u v)) :
     IntegrableOn (fun t => f t * deriv g t) (Icc a b) := by
   classical
   let P : Set (ℝ × ℝ) := {q | q.1 ∈ S ∧ q.2 ∈ S ∧ q.1 < q.2 ∧
-    Ioo q.1 q.2 ∩ (↑S : Set ℝ) = ∅}
+    Ioo q.1 q.2 ∩ (↑S : Set ℝ) = ∅ ∧ a ≤ q.1 ∧ q.2 ≤ b}
   have hP : P.Finite := (S.finite_toSet.prod S.finite_toSet).subset fun _ hx => ⟨hx.1, hx.2.1⟩
   have hc : Ioo a b \ ↑S ⊆ ⋃ q ∈ P, Ioo q.1 q.2 := by
     intro t ht
@@ -596,14 +613,22 @@ private theorem integrableOn_mul_deriv_of_piecewise {a b : ℝ} {S : Finset ℝ}
       intro x hx
       have : x = t := hs hx
       exact ht.2 (this ▸ hx.2)
-    exact mem_iUnion₂.mpr ⟨(u, v), ⟨hu, hv, htuv.1.trans htuv.2, hgap⟩, htuv⟩
+    have hua : a ≤ u := by
+      by_contra h
+      exact (Set.eq_empty_iff_forall_notMem.mp hgap) a
+        ⟨⟨lt_of_not_ge h, ht.1.1.trans htuv.2⟩, ha⟩
+    have hvb : v ≤ b := by
+      by_contra h
+      exact (Set.eq_empty_iff_forall_notMem.mp hgap) b
+        ⟨⟨htuv.1.trans ht.1.2, lt_of_not_ge h⟩, hb⟩
+    exact mem_iUnion₂.mpr ⟨(u, v), ⟨hu, hv, htuv.1.trans htuv.2, hgap, hua, hvb⟩, htuv⟩
   have hi : IntegrableOn (fun t => f t * deriv g t) (⋃ q ∈ P, Ioo q.1 q.2) := by
     apply (integrableOn_finite_biUnion hP).mpr
     intro q hq
     have hqq : q.1 < q.2 := hq.2.2.1
     have hsub : Icc q.1 q.2 ⊆ Icc a b :=
-      Icc_subset_Icc (hS hq.1).1 (hS hq.2.1).2
-    have hcd := hg q.1 q.2 hq.1 hq.2.1 hqq hq.2.2.2
+      Icc_subset_Icc hq.2.2.2.2.1 hq.2.2.2.2.2
+    have hcd := hg q.1 q.2 hq.1 hq.2.1 hqq hq.2.2.2.1
     have hci : ContinuousOn (fun t => f t * derivWithin g (Icc q.1 q.2) t) (Icc q.1 q.2) :=
       (hf.mono hsub).mul (hcd.continuousOn_derivWithin (uniqueDiffOn_Icc hqq) le_rfl)
     have h := (hci.integrableOn_compact (μ := volume) isCompact_Icc).mono_set Ioo_subset_Icc_self
@@ -621,22 +646,25 @@ private theorem integrableOn_mul_deriv_of_piecewise {a b : ℝ} {S : Finset ℝ}
 
 /-- Almost every projection level avoids both the finite exceptional set and critical values. -/
 private theorem ae_forall_mem_regular_fiber {a b : ℝ} {S : Finset ℝ} {g : ℝ → ℝ}
-    (ha : a ∈ S) (hb : b ∈ S) (hg : ContDiffOn ℝ 1 g (Ioo a b \ ↑S)) :
+    (hg : ContDiffOn ℝ 1 g (Ioo a b \ ↑S)) :
     ∀ᵐ z : ℝ, ∀ t ∈ Icc a b, g t = z → t ∈ Ioo a b \ (↑S : Set ℝ) ∧ deriv g t ≠ 0 := by
   let V := Ioo a b \ (↑S : Set ℝ)
   have hV : IsOpen V := isOpen_Ioo.sdiff S.finite_toSet.isClosed
   let C := g '' {t ∈ V | deriv g t = 0}
-  let E := g '' (↑S : Set ℝ)
+  let E := g '' ((↑S : Set ℝ) ∪ {a, b})
   have hC : (volume : Measure ℝ) C = 0 :=
     volume_image_critical_eq_zero hV (hg.differentiableOn one_ne_zero)
-  have hE : (volume : Measure ℝ) E = 0 := (S.finite_toSet.image g).measure_zero volume
+  have hE : (volume : Measure ℝ) E = 0 :=
+    ((S.finite_toSet.union (Set.toFinite {a, b})).image g).measure_zero volume
   have hnull : ∀ᵐ z : ℝ, z ∉ C ∪ E := by
     rw [ae_iff]
     simpa only [not_not, ofPred_mem_eq] using measure_union_null hC hE
   filter_upwards [hnull] with z hz t ht htz
-  have hts : t ∉ S := fun h => hz (Or.inr ⟨t, h, htz⟩)
-  have htV : t ∈ V := ⟨⟨lt_of_le_of_ne ht.1 (fun e => hts (e ▸ ha)),
-    lt_of_le_of_ne ht.2 (fun e => hts (e.symm ▸ hb))⟩, hts⟩
+  have hts : t ∉ S := fun h => hz (Or.inr ⟨t, Or.inl h, htz⟩)
+  have hta : t ≠ a := fun e => hz (Or.inr ⟨t, Or.inr (Or.inl e), htz⟩)
+  have htb : t ≠ b := fun e => hz (Or.inr ⟨t, Or.inr (Or.inr e), htz⟩)
+  have htV : t ∈ V := ⟨⟨lt_of_le_of_ne ht.1 (fun e => hta e.symm),
+    lt_of_le_of_ne ht.2 htb⟩, hts⟩
   exact ⟨htV, fun hn => hz (Or.inl ⟨t, ⟨htV, hn⟩, htz⟩)⟩
 
 /-- Whether a graph point borders the open exterior is determined by the two strict sides
@@ -683,21 +711,43 @@ private theorem graph_exterior_closure_iff {D : Set (ℝ × ℝ)} {I : Set ℝ} 
 private theorem eventually_exterior_flag_iff {a b t : ℝ} {D : Set (ℝ × ℝ)} {γ : ℝ → ℝ × ℝ}
     (hγcont : ContinuousOn γ (Icc a b)) (hγclosed : γ a = γ b)
     (hγinj : InjOn γ (Ico a b)) (hγtrace : γ '' Icc a b = frontier D)
-    (ht : t ∈ Ioo a b) (hcd : ContDiffAt ℝ 1 γ t) (hd : (deriv γ t).1 ≠ 0)
-    (hleft : ∃ η > 0, ∀ ε : ℝ, 0 < ε → ε < η →
-      γ t + ε • (-(deriv γ t).2, (deriv γ t).1) ∈ D) :
+    (ht : t ∈ Ioo a b) (hcd : ContDiffAt ℝ 1 γ t) (hd : (deriv γ t).1 ≠ 0) :
     ∀ᶠ s in 𝓝 t, γ s ∈ closure (interior Dᶜ) ↔ γ t ∈ closure (interior Dᶜ) := by
   obtain ⟨r, δ, f, hr, hδ, hf, hfr, hf₀, hfd, hgraph⟩ :=
     exists_frontier_graph hγcont hγclosed hγinj hγtrace ht hcd hd
-  have hleft' : ∃ η > 0, ∀ ε : ℝ, 0 < ε → ε < η →
-      ((γ t).1 - ε * (deriv γ t).2, (γ t).2 + ε * (deriv γ t).1) ∈ D := by
-    obtain ⟨η, hη, hnormal⟩ := hleft
-    refine ⟨η, hη, fun ε hε hlt => ?_⟩
-    have hcoord : γ t + ε • (-(deriv γ t).2, (deriv γ t).1) =
-        ((γ t).1 - ε * (deriv γ t).2, (γ t).2 + ε * (deriv γ t).1) := by
-      apply Prod.ext <;> simp [sub_eq_add_neg]
-    exact hcoord ▸ hnormal ε hε hlt
-  obtain ⟨hA, hB, _, _⟩ := frontier_graph_side_status hr hδ hd hf hfr hf₀ hfd hgraph hleft'
+  have hi : IsPreconnected (Metric.ball (γ t).1 r) := (convex_ball _ r).isPreconnected
+  have hAf : ∀ x ∈ Metric.ball (γ t).1 r, f x < (γ t).2 + δ := by
+    intro x hx
+    have hh := hfr hx
+    rw [Real.ball_eq_Ioo] at hh
+    exact hh.2
+  have hBf : ∀ x ∈ Metric.ball (γ t).1 r, (γ t).2 - δ < f x := by
+    intro x hx
+    have hh := hfr hx
+    rw [Real.ball_eq_Ioo] at hh
+    exact hh.1
+  have hA : {p : ℝ × ℝ | p.1 ∈ Metric.ball (γ t).1 r ∧ f p.1 < p.2 ∧ p.2 < (γ t).2 + δ} ⊆
+      interior D ∨
+      {p : ℝ × ℝ | p.1 ∈ Metric.ball (γ t).1 r ∧ f p.1 < p.2 ∧ p.2 < (γ t).2 + δ} ⊆
+      interior Dᶜ := by
+    apply subset_interior_or_exterior (isPreconnected_above_graph hi hf hAf)
+    rw [Set.disjoint_left]
+    rintro ⟨x, y⟩ ⟨hx, hxy, hyd⟩ hF
+    have hym : y ∈ Metric.ball (γ t).2 δ := by
+      rw [Real.ball_eq_Ioo]
+      exact ⟨(hBf x hx).trans hxy, hyd⟩
+    exact hxy.ne' ((hgraph x hx y hym).mp hF)
+  have hB : {p : ℝ × ℝ | p.1 ∈ Metric.ball (γ t).1 r ∧ (γ t).2 - δ < p.2 ∧ p.2 < f p.1} ⊆
+      interior D ∨
+      {p : ℝ × ℝ | p.1 ∈ Metric.ball (γ t).1 r ∧ (γ t).2 - δ < p.2 ∧ p.2 < f p.1} ⊆
+      interior Dᶜ := by
+    apply subset_interior_or_exterior (isPreconnected_below_graph hi hf hBf)
+    rw [Set.disjoint_left]
+    rintro ⟨x, y⟩ ⟨hx, hcy, hyx⟩ hF
+    have hym : y ∈ Metric.ball (γ t).2 δ := by
+      rw [Real.ball_eq_Ioo]
+      exact ⟨hcy, hyx.trans (hAf x hx)⟩
+    exact hyx.ne ((hgraph x hx y hym).mp hF)
   let I := Metric.ball (γ t).1 r
   let J := Metric.ball (γ t).2 δ
   have hJ : J = Ioo ((γ t).2 - δ) ((γ t).2 + δ) := Real.ball_eq_Ioo _ _
@@ -750,7 +800,7 @@ private theorem exists_vertical_slice_jump {a b t : ℝ} {D : Set (ℝ × ℝ)}
         (x - ε * (deriv γ t).2, y + ε * v) := by
       apply Prod.ext <;> simp [x, y, v, sub_eq_add_neg]
     exact hcoord ▸ hnormal ε hε hlt
-  obtain ⟨hA, hB, hpos, hneg⟩ := frontier_graph_side_status hρ hδ hd hf hfr hf₀ hfd hgraph hleft'
+  obtain ⟨hA, hB, hpos, hneg⟩ := frontier_graph_side_status hf hfr hf₀ hfd hgraph hleft'
   have hxc : x ∈ Metric.ball x ρ := Metric.mem_ball_self hρ
   have hflag : γ t ∈ closure (interior Dᶜ) ↔ A ⊆ interior Dᶜ ∨ B ⊆ interior Dᶜ := by
     have hJ := Real.ball_eq_Ioo y δ
@@ -982,11 +1032,11 @@ private theorem integrableOn_weighted_deriv {a b : ℝ} {D : Set (ℝ × ℝ)} {
 with the exterior flag retained as a weight. -/
 private theorem weighted_vertical_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {S : Finset ℝ}
     {γ : ℝ → ℝ × ℝ} {P : ℝ × ℝ → ℝ}
-    (hab : a < b) (hU : IsOpen U) (hDU : closure D ⊆ U)
+    (hab : a ≤ b) (hU : IsOpen U) (hDU : closure D ⊆ U)
     (hD : Bornology.IsBounded D) (hDm : MeasurableSet D) (hP : ContDiffOn ℝ 1 P U)
     (hγcont : ContinuousOn γ (Icc a b)) (hγclosed : γ a = γ b)
     (hγinj : InjOn γ (Ico a b)) (hγtrace : γ '' Icc a b = frontier D)
-    (ha : a ∈ S) (hb : b ∈ S) (hS : (↑S : Set ℝ) ⊆ Icc a b)
+    (ha : a ∈ S) (hb : b ∈ S)
     (hγ : ContDiffOn ℝ 1 γ (Ioo a b \ ↑S))
     (hγpieces : ∀ u v, u ∈ S → v ∈ S → u < v → Ioo u v ∩ (↑S : Set ℝ) = ∅ →
       ContDiffOn ℝ 1 γ (Icc u v))
@@ -1011,7 +1061,7 @@ private theorem weighted_vertical_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {S 
     rw [← Measure.volume_eq_prod]
     exact (integrable_indicator_iff hDm).mpr hI
   have hlineInt : IntegrableOn (fun t => P (γ t) * deriv g t) (Icc a b) :=
-    integrableOn_mul_deriv_of_piecewise ha hb hS
+    integrableOn_mul_deriv_of_piecewise ha hb
       (hP.continuousOn.comp hγcont hpathU)
       (fun u v hu hv huv hgap => (hγpieces u v hu hv huv hgap).fst)
   let l := fun t => exteriorWeight D (γ t) * P (γ t) * deriv g t
@@ -1042,7 +1092,7 @@ private theorem weighted_vertical_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {S 
       with t ht hs'
     exact ⟨fun hv => ht.mp hv.1, fun hv => ⟨ht.mpr hv, hs'⟩⟩
   have hline : (∫ t in a..b, l t) = ∫ t in W, |deriv g t| • w t := by
-    rw [intervalIntegral.integral_of_le hab.le, setIntegral_congr_set Ioc_ae_eq_Icc,
+    rw [intervalIntegral.integral_of_le hab, setIntegral_congr_set Ioc_ae_eq_Icc,
       setIntegral_congr_set hvAE.symm]
     rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hV.measurableSet hsub
       (fun t ht => show l t = 0 from by
@@ -1059,7 +1109,7 @@ private theorem weighted_vertical_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {S 
   have hFub : (∫ p in D, q p) = ∫ x : ℝ, ∫ y : ℝ, D.indicator q (x,y) := by
     rw [← integral_indicator hDm, Measure.volume_eq_prod]
     exact integral_prod _ hprod
-  have hreg := ae_forall_mem_regular_fiber ha hb hγ.fst
+  have hreg := ae_forall_mem_regular_fiber hγ.fst
   change (∫ p in D, q p) = -(∫ t in a..b, l t)
   rw [hFub, hline, integral_abs_deriv_eq_integral_fiber_sum hV hγ.fst hwInt,
     ← integral_neg]
@@ -1155,7 +1205,7 @@ private theorem weighted_horizontal_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {
     (hD : Bornology.IsBounded D) (hDm : MeasurableSet D) (hP : ContDiffOn ℝ 1 P U)
     (hγcont : ContinuousOn γ (Icc a b)) (hγclosed : γ a = γ b)
     (hγinj : InjOn γ (Ico a b)) (hγtrace : γ '' Icc a b = frontier D)
-    (ha : a ∈ S) (hb : b ∈ S) (hS : (↑S : Set ℝ) ⊆ Icc a b)
+    (ha : a ∈ S) (hb : b ∈ S)
     (hγ : ContDiffOn ℝ 1 γ (Ioo a b \ ↑S))
     (hγpieces : ∀ u v, u ∈ S → v ∈ S → u < v → Ioo u v ∩ (↑S : Set ℝ) = ∅ →
       ContDiffOn ℝ 1 γ (Icc u v))
@@ -1186,10 +1236,10 @@ private theorem weighted_horizontal_green {a b : ℝ} {D U : Set (ℝ × ℝ)} {
       γ' t + ε • (-(deriv γ' t).2, (deriv γ' t).1) ∈ D' := fun t ht =>
     quarterTurn_left ((hγ.differentiableOn one_ne_zero t ht).differentiableAt (hV.mem_nhds ht))
       (hleft t ht)
-  have hGreen := weighted_vertical_green (γ := γ') (P := P') hab hU' hDU' hD' hDm' hP'
+  have hGreen := weighted_vertical_green (γ := γ') (P := P') hab.le hU' hDU' hD' hDm' hP'
     (quarterTurn.continuous.comp_continuousOn hγcont) (congrArg quarterTurn hγclosed)
     (fun _ hx _ hy he => hγinj hx hy (quarterTurn.injective he)) (quarterTurn_trace hγtrace)
-    ha hb hS (quarterTurn_contDiff.comp_contDiffOn hγ)
+    ha hb (quarterTurn_contDiff.comp_contDiffOn hγ)
     (fun u v hu hv huv hgap => quarterTurn_contDiff.comp_contDiffOn
       (hγpieces u v hu hv huv hgap)) hor
   change (∫ q in D', deriv (fun y => P' (q.1,y)) q.2) = _ at hGreen
@@ -1226,9 +1276,7 @@ when the original tangent is vertical. -/
 private theorem eventually_exterior_weight_eq {a b t : ℝ} {D : Set (ℝ × ℝ)} {γ : ℝ → ℝ × ℝ}
     (hγcont : ContinuousOn γ (Icc a b)) (hγclosed : γ a = γ b)
     (hγinj : InjOn γ (Ico a b)) (hγtrace : γ '' Icc a b = frontier D)
-    (ht : t ∈ Ioo a b) (hcd : ContDiffAt ℝ 1 γ t) (hd : deriv γ t ≠ 0)
-    (hleft : ∃ η > 0, ∀ ε : ℝ, 0 < ε → ε < η →
-      γ t + ε • (-(deriv γ t).2, (deriv γ t).1) ∈ D) :
+    (ht : t ∈ Ioo a b) (hcd : ContDiffAt ℝ 1 γ t) (hd : deriv γ t ≠ 0) :
     ∀ᶠ s in 𝓝 t, exteriorWeight D (γ s) = exteriorWeight D (γ t) := by
   classical
   have hn : ∀ᶠ s in 𝓝 t, γ s ∈ closure (interior Dᶜ) ↔ γ t ∈ closure (interior Dᶜ) := by
@@ -1241,9 +1289,9 @@ private theorem eventually_exterior_weight_eq {a b t : ℝ} {D : Set (ℝ × ℝ
       have h := eventually_exterior_flag_iff
         (quarterTurn.continuous.comp_continuousOn hγcont) (congrArg quarterTurn hγclosed)
         (fun _ hx _ hy he => hγinj hx hy (quarterTurn.injective he)) (quarterTurn_trace hγtrace)
-        ht (quarterTurn_contDiff.contDiffAt.comp t hcd) hn' (quarterTurn_left hd' hleft)
+        ht (quarterTurn_contDiff.contDiffAt.comp t hcd) hn'
       simpa only [Function.comp_apply, mem_exterior_closure_quarterTurn] using h
-    · exact eventually_exterior_flag_iff hγcont hγclosed hγinj hγtrace ht hcd hfst hleft
+    · exact eventually_exterior_flag_iff hγcont hγclosed hγinj hγtrace ht hcd hfst
   filter_upwards [hn] with s hs
   simp only [exteriorWeight, hs]
 
@@ -1258,7 +1306,7 @@ private theorem fderiv_apply_coords (A : (ℝ × ℝ) →L[ℝ] ℝ) (p : ℝ ×
 /-- Weighted Green applied to an exact form says that its weighted line integral is zero. -/
 private theorem weighted_gradient_integral_eq_zero {D : Set (ℝ × ℝ)} {a b : ℝ} {S : Finset ℝ}
     {γ : ℝ → ℝ × ℝ} (hab : a < b) (ha : a ∈ S) (hb : b ∈ S)
-    (hS : (↑S : Set ℝ) ⊆ Icc a b) (hc : ContinuousOn γ (Icc a b))
+    (hc : ContinuousOn γ (Icc a b))
     (hd : DifferentiableOn ℝ γ (Ioo a b \ ↑S))
     (hpc : ∀ u v, u ∈ S → v ∈ S → u < v → Ioo u v ∩ (↑S : Set ℝ) = ∅ →
       ContDiffOn ℝ 1 γ (Icc u v))
@@ -1293,12 +1341,12 @@ private theorem weighted_gradient_integral_eq_zero {D : Set (ℝ × ℝ)} {a b :
   let m := fun t => exteriorWeight D (γ t) * Q (γ t) * deriv (fun s => (γ s).2) t
   have hli : IntervalIntegrable l volume a b :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le hab.le).mpr <|
-      integrableOn_weighted_deriv hc (integrableOn_mul_deriv_of_piecewise ha hb hS
+      integrableOn_weighted_deriv hc (integrableOn_mul_deriv_of_piecewise ha hb
         (hP.continuous.comp_continuousOn hc)
         (fun u v hu hv huv hgap => (hpc u v hu hv huv hgap).fst))
   have hmi : IntervalIntegrable m volume a b :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le hab.le).mpr <|
-      integrableOn_weighted_deriv hc (integrableOn_mul_deriv_of_piecewise ha hb hS
+      integrableOn_weighted_deriv hc (integrableOn_mul_deriv_of_piecewise ha hb
         (hQ.continuous.comp_continuousOn hc)
         (fun u v hu hv huv hgap => (hpc u v hu hv huv hgap).snd))
   let V := Ioo a b \ (↑S : Set ℝ)
@@ -1421,10 +1469,9 @@ private theorem exists_separating_potential (E : Finset (ℝ × ℝ)) (p : ℝ �
 uses test potentials supported in value at a single exceptional image (not an assumption
 that the curve has a nonzero one-sided tangent at the exception). -/
 private theorem weight_constant_off_subdivision {a b : ℝ} {S : Finset ℝ} {γ : ℝ → ℝ × ℝ}
-    {w : ℝ → ℝ} (hab : a < b) (hγc : ContinuousOn γ (Icc a b))
+    {w : ℝ → ℝ} (hγc : ContinuousOn γ (Icc a b))
     (hγclosed : γ a = γ b) (hγinj : InjOn γ (Ico a b))
-    (hγsimple : ∀ t ∈ Ioo a b, γ t ≠ γ a)
-    (ha : a ∈ S) (hb : b ∈ S) (hS : (↑S : Set ℝ) ⊆ Icc a b)
+    (ha : a ∈ S) (hb : b ∈ S)
     (hw : ∀ x ∈ Ioo a b \ (↑S : Set ℝ), ∀ᶠ y in 𝓝 x, w y = w x)
     (hd : ∀ t ∈ Ioo a b \ (↑S : Set ℝ), DifferentiableAt ℝ γ t)
     (hTest : ∀ φ : ℝ × ℝ → ℝ, ContDiff ℝ 2 φ →
@@ -1432,6 +1479,9 @@ private theorem weight_constant_off_subdivision {a b : ℝ} {S : Finset ℝ} {γ
         (∫ t in a..b, w t * deriv (φ ∘ γ) t) = 0) :
     ∀ x ∈ Ioo a b \ (↑S : Set ℝ), ∀ y ∈ Ioo a b \ (↑S : Set ℝ), w x = w y := by
   classical
+  -- For `b ≤ a` the conclusion quantifies over the empty interval `Ioo a b`.
+  rcases le_or_gt b a with hba | hab
+  · exact fun x hx => absurd (hx.1.1.trans hx.1.2) (not_lt.mpr hba)
   let S' := S.filter (fun t => t ∈ Ioo a b)
   have hS' (t : ℝ) : t ∈ S' ↔ t ∈ S ∧ t ∈ Ioo a b := Finset.mem_filter
   have hSl (t : ℝ) (ht : t ∈ S') : ∃ k, ∀ᶠ s in 𝓝[<] t, w s = k := by
@@ -1448,16 +1498,15 @@ private theorem weight_constant_off_subdivision {a b : ℝ} {S : Finset ℝ} {γ
     let u := fun t => w t * F t
     let v := fun t => w t * deriv F t
     have hct := ((hS' _).mp hc).2
-    have hz (s : ℝ) (hs : s ∈ S) (hsc : s ≠ c) : F s = 0 := by
+    have hz (s : ℝ) (hs : s ∈ S) (hsi : s ∈ Icc a b) (hsc : s ≠ c) : F s = 0 := by
       apply hzφ _ (Finset.mem_image_of_mem _ hs)
       intro he
-      have hsi := hS hs
       rcases lt_or_eq_of_le hsi.2 with hsb | rfl
       · exact hsc (hγinj ⟨hsi.1, hsb⟩ ⟨hct.1.le, hct.2⟩ he)
       · rw [← hγclosed] at he
-        exact hγsimple c hct he.symm
-    have hFa : F a = 0 := hz a ha hct.1.ne
-    have hFb : F b = 0 := hz b hb hct.2.ne'
+        exact hct.1.ne' (hγinj ⟨hct.1.le, hct.2⟩ ⟨le_rfl, hab⟩ he.symm)
+    have hFa : F a = 0 := hz a ha ⟨le_rfl, hab.le⟩ hct.1.ne
+    have hFb : F b = 0 := hz b hb ⟨hab.le, le_rfl⟩ hct.2.ne'
     have hFc : F c = 1 := hcφ
     have hF := hφ.continuous.comp_continuousOn hγc
     have hFl (t : ℝ) (ht : t ∈ Ioc a b) : Tendsto F (𝓝[<] t) (𝓝 (F t)) := by
@@ -1513,7 +1562,8 @@ private theorem weight_constant_off_subdivision {a b : ℝ} {S : Finset ℝ} {γ
     change (∫ t in a..b, v t) = 0 at h0
     have hs0 (s : ℝ) (hs : s ∈ S') (hsc : s ≠ c) :
         right s * F s - left s * F s = 0 := by
-      rw [hz s ((hS' _).mp hs).1 hsc, mul_zero, mul_zero, sub_self]
+      rw [hz s ((hS' _).mp hs).1 (Ioo_subset_Icc_self ((hS' _).mp hs).2) hsc, mul_zero, mul_zero,
+        sub_self]
     rw [h0, zero_add, Finset.sum_eq_single c hs0 (fun h => (h hc).elim), hFc] at hsum
     simp only [u, hFa, hFb, mul_zero, sub_self, mul_one] at hsum
     exact (sub_eq_zero.mp hsum).symm
@@ -1567,7 +1617,7 @@ private theorem interior_nonempty_of_nonvertical {a b t : ℝ} {D : Set (ℝ × 
         ((γ t).1 - ε * (deriv γ t).2, (γ t).2 + ε * (deriv γ t).1) := by
       apply Prod.ext <;> simp [sub_eq_add_neg]
     exact hcoord ▸ hn ε hε he
-  obtain ⟨_, _, hp, hn⟩ := frontier_graph_side_status hr hδ hd hf hfr hf₀ hfd hgraph hleft'
+  obtain ⟨_, _, hp, hn⟩ := frontier_graph_side_status hf hfr hf₀ hfd hgraph hleft'
   rcases lt_or_gt_of_ne hd with hv | hv
   · refine ⟨((γ t).1, (γ t).2 - δ / 2), hn hv ⟨Metric.mem_ball_self hr, ?_, ?_⟩⟩
     · dsimp; linarith
@@ -1613,18 +1663,22 @@ private theorem continuousOn_horizontal_partial {U : Set (ℝ × ℝ)} {P : ℝ 
 
 /-- **Green's theorem.** Let $U \subseteq \mathbb{R}^2$ be open, let $D \subseteq U$ be bounded and
 measurable, and let $L, M : \mathbb{R}^2 \to \mathbb{R}$ be continuously differentiable on $U$.
-Let $a<b$ and let $\gamma=(\gamma_1,\gamma_2) : \mathbb{R} \to \mathbb{R}^2$ be continuous on
-$[a,b]$, with $\gamma(a)=\gamma(b)$, injective on $[a,b)$, with $\gamma(t)\ne\gamma(a)$ for
-$a<t<b$, with image $\gamma([a,b])$ equal to the boundary of $D$, and with $\gamma(t)\in U$ for
-all $t\in[a,b]$. Suppose there is a finite set $S\subseteq[a,b]$ containing $a$ and $b$ such that
-$\gamma$ is continuously differentiable on $[a,b]\setminus S$ and on $[u,v]$ for any two
-consecutive points $u<v$ of $S$, and such that for every $t\in(a,b)\setminus S$ we have
-$\gamma'(t)\ne0$ and, for some $\delta>0$, $\gamma(t)+\varepsilon(-\gamma_2'(t),\gamma_1'(t))\in D$
-for all $0<\varepsilon<\delta$ (so $D$ lies to the left of the curve). Then
+Let $a,b\in\mathbb{R}$ and let $\gamma=(\gamma_1,\gamma_2) : \mathbb{R} \to \mathbb{R}^2$ be
+continuous on $[a,b]$, with $\gamma(a)=\gamma(b)$, injective on $[a,b)$, with image
+$\gamma([a,b])$ equal to the boundary of $D$, and with $\gamma(t)\in U$ for all $t\in[a,b]$.
+Suppose there is a finite set $S\subseteq[a,b]$ containing $a$ and $b$ such that $\gamma$ is
+continuously differentiable on $[u,v]$ for any two consecutive points $u<v$ of $S$, and such that
+for every $t\in(a,b)\setminus S$ we have $\gamma'(t)\ne0$ and, for some $\delta>0$,
+$\gamma(t)+\varepsilon(-\gamma_2'(t),\gamma_1'(t))\in D$ for all $0<\varepsilon<\delta$ (so $D$
+lies to the left of the curve). Then
 $$
 \int_a^b \bigl(L(\gamma(t))\,\gamma_1'(t)+M(\gamma(t))\,\gamma_2'(t)\bigr)\,dt
 =\int_D \Bigl(\frac{\partial M}{\partial x}-\frac{\partial L}{\partial y}\Bigr)\,d(x,y).
 $$
+The hypotheses force $a\le b$, and for $a=b$ both sides vanish. The usual statement, which also
+assumes $a<b$, $\gamma(t)\ne\gamma(a)$ for $a<t<b$ (implied by injectivity on $[a,b)$) and that
+$\gamma$ is continuously differentiable on $[a,b]\setminus S$ (implied by the condition on
+consecutive points of $S$), is a special case.
 
 Source: https://en.wikipedia.org/wiki/Green%27s_theorem (greens-theorem-s1). -/
 theorem greens_theorem
@@ -1638,15 +1692,12 @@ theorem greens_theorem
     (hD_meas : MeasurableSet D)
     (hL : ContDiffOn ℝ 1 L U)
     (hM : ContDiffOn ℝ 1 M U)
-    (hab : a < b)
     (hγcont : ContinuousOn γ (Set.Icc a b))
     (hγclosed : γ a = γ b)
     (hγinj : Set.InjOn γ (Set.Ico a b))
-    (hγsimple : ∀ t ∈ Set.Ioo a b, γ t ≠ γ a)
     (hγtrace : γ '' Set.Icc a b = frontier D)
     (hγU : ∀ t ∈ Set.Icc a b, γ t ∈ U)
     (hγpw : ∃ S : Finset ℝ, a ∈ S ∧ b ∈ S ∧ ↑S ⊆ Set.Icc a b ∧
-      ContDiffOn ℝ 1 γ (Set.Icc a b \ ↑S) ∧
       (∀ u v : ℝ, u ∈ S → v ∈ S → u < v → Set.Ioo u v ∩ ↑S = ∅ →
         ContDiffOn ℝ 1 γ (Set.Icc u v)) ∧
       ∀ t ∈ Set.Ioo a b \ ↑S, deriv γ t ≠ 0 ∧
@@ -1659,7 +1710,52 @@ theorem greens_theorem
       (deriv (fun x => M (x, p.2)) p.1 -
         deriv (fun y => L (p.1, y)) p.2) ∂volume := by
   classical
-  obtain ⟨S, ha, hb, hS, hγcd, hpieces, hnormal⟩ := hγpw
+  obtain ⟨S, ha, hb, hS, hpieces, hnormal⟩ := hγpw
+  rcases lt_trichotomy a b with hab | rfl | hba
+  rotate_left
+  · -- `a = b`: the line integral vanishes, and `D` is null since its frontier is one point.
+    rw [intervalIntegral.integral_same]
+    have hfr : frontier D ⊆ {γ a} := by
+      rw [← hγtrace, Set.Icc_self, Set.image_singleton]
+    have hsub : D ⊆ {γ a} := by
+      have hrank : 1 < Module.rank ℝ (ℝ × ℝ) := by
+        rw [rank_prod', Module.rank_self, one_add_one_eq_two]
+        exact Cardinal.one_lt_two
+      have hconn : IsPreconnected ({γ a}ᶜ : Set (ℝ × ℝ)) :=
+        (isConnected_compl_singleton_of_one_lt_rank hrank (γ a)).isPreconnected
+      have hs : ({γ a}ᶜ : Set (ℝ × ℝ)) ⊆ interior D ∪ interior Dᶜ := by
+        rw [← compl_frontier_eq_union_interior]
+        exact Set.compl_subset_compl.mpr hfr
+      have hdis : Disjoint (interior D) (interior Dᶜ) :=
+        Set.disjoint_left.mpr fun x h₁ h₂ => (interior_subset h₂ : x ∉ D) (interior_subset h₁)
+      rcases hconn.subset_or_subset isOpen_interior isOpen_interior hdis hs with h | h
+      · exfalso
+        apply NormedSpace.unbounded_univ ℝ (ℝ × ℝ)
+        refine (hD_bdd.union (Bornology.isBounded_singleton (x := γ a))).subset fun x _ => ?_
+        by_cases hx : x = γ a
+        · exact Or.inr hx
+        · exact Or.inl (interior_subset (h hx))
+      · intro x hx
+        by_contra hne
+        exact (interior_subset (h hne) : x ∉ D) hx
+    have h1 : (volume : Measure (ℝ × ℝ)) {γ a} = 0 := by
+      have hsp : ({γ a} : Set (ℝ × ℝ)) = {(γ a).1} ×ˢ {(γ a).2} := by simp
+      rw [hsp, Measure.volume_eq_prod, Measure.prod_prod]
+      simp
+    exact (setIntegral_measure_zero _ (measure_mono_null hsub h1)).symm
+  · -- `b < a` contradicts `a ∈ S ⊆ [a, b]`.
+    exact absurd ((hS ha).1.trans (hS ha).2) (not_le.mpr hba)
+  -- Off `S`, each time lies strictly between consecutive points of `S`, where `γ` is `C¹`.
+  have hγcd : ContDiffOn ℝ 1 γ (Set.Icc a b \ ↑S) := by
+    intro t ht
+    have hta : t ≠ a := fun h => ht.2 (h ▸ ha)
+    have htb : t ≠ b := fun h => ht.2 (h ▸ hb)
+    have htI : t ∈ Set.Ioo a b := ⟨lt_of_le_of_ne ht.1.1 hta.symm, lt_of_le_of_ne ht.1.2 htb⟩
+    obtain ⟨u, hu, v, hv, htuv, hsub⟩ := exists_consecutive_bounds ha hb htI
+    have hgap : Set.Ioo u v ∩ (↑S : Set ℝ) = ∅ :=
+      Set.eq_empty_iff_forall_notMem.mpr fun x hx => ht.2 ((hsub hx : x = t) ▸ hx.2)
+    exact ((hpieces u v hu hv (htuv.1.trans htuv.2) hgap).contDiffAt
+      (Icc_mem_nhds htuv.1 htuv.2)).contDiffWithinAt
   let V := Ioo a b \ (↑S : Set ℝ)
   let w := fun t => exteriorWeight D (γ t)
   have hV : IsOpen V := isOpen_Ioo.sdiff S.finite_toSet.isClosed
@@ -1671,18 +1767,18 @@ theorem greens_theorem
   have hγat (t : ℝ) (ht : t ∈ V) := (hVγ t ht).contDiffAt (hV.mem_nhds ht)
   have hloc (t : ℝ) (ht : t ∈ V) : ∀ᶠ s in 𝓝 t, w s = w t :=
     eventually_exterior_weight_eq hγcont hγclosed hγinj hγtrace ht.1 (hγat t ht)
-      (hnormal t ht).1 (hleft t ht)
+      (hnormal t ht).1
   have hver {P : ℝ × ℝ → ℝ} (hp : ContDiffOn ℝ 1 P U) :=
-    weighted_vertical_green hab hU hclU hD_bdd hD_meas hp hγcont hγclosed hγinj hγtrace
-      ha hb hS hVγ hpieces hleft
+    weighted_vertical_green hab.le hU hclU hD_bdd hD_meas hp hγcont hγclosed hγinj hγtrace
+      ha hb hVγ hpieces hleft
   have hhor {P : ℝ × ℝ → ℝ} (hp : ContDiffOn ℝ 1 P U) :=
     weighted_horizontal_green hab hU hclU hD_bdd hD_meas hp hγcont hγclosed hγinj hγtrace
-      ha hb hS hVγ hpieces hleft
+      ha hb hVγ hpieces hleft
   have hTest (φ : ℝ × ℝ → ℝ) (hφ : ContDiff ℝ 2 φ) :=
-    weighted_gradient_integral_eq_zero hab ha hb hS hγcont (hVγ.differentiableOn one_ne_zero)
+    weighted_gradient_integral_eq_zero hab ha hb hγcont (hVγ.differentiableOn one_ne_zero)
       hpieces (fun _ h => hver h.contDiffOn) (fun _ h => hhor h.contDiffOn) hφ
-  have hwconst := weight_constant_off_subdivision hab hγcont hγclosed hγinj hγsimple
-    ha hb hS hloc (fun t ht => (hγat t ht).differentiableAt one_ne_zero) hTest
+  have hwconst := weight_constant_off_subdivision hγcont hγclosed hγinj
+    ha hb hloc (fun t ht => (hγat t ht).differentiableAt one_ne_zero) hTest
   have hnon : V.Nonempty := by
     by_contra h
     have hsub : Ioo a b ⊆ (↑S : Set ℝ) := fun t ht => by
@@ -1739,10 +1835,10 @@ theorem greens_theorem
     (intervalIntegral.integral_congr_ae_restrict hLline))
   have hMH := (hhor hM).trans (intervalIntegral.integral_congr_ae_restrict hMline)
   have hLi := (intervalIntegrable_iff_integrableOn_Icc_of_le (μ := volume) hab.le).mpr
-    (integrableOn_mul_deriv_of_piecewise ha hb hS (hL.continuousOn.comp hγcont hγU)
+    (integrableOn_mul_deriv_of_piecewise ha hb (hL.continuousOn.comp hγcont hγU)
       (fun u v hu hv huv hgap => (hpieces u v hu hv huv hgap).fst))
   have hMi := (intervalIntegrable_iff_integrableOn_Icc_of_le (μ := volume) hab.le).mpr
-    (integrableOn_mul_deriv_of_piecewise ha hb hS (hM.continuousOn.comp hγcont hγU)
+    (integrableOn_mul_deriv_of_piecewise ha hb (hM.continuousOn.comp hγcont hγU)
       (fun u v hu hv huv hgap => (hpieces u v hu hv huv hgap).snd))
   have hLarea := (((continuousOn_vertical_partial hU hL).mono hclU).integrableOn_compact
     (μ := volume) hD_bdd.isCompact_closure).mono_set subset_closure

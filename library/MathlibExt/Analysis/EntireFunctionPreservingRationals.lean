@@ -193,7 +193,7 @@ private theorem refineStage {n : ℕ} (s : Stage n) (r : ℚ ⊕ ℚ) :
     (extension_entire w).continuous.continuousOn
   let K := max 1 (max M D)
   have hK : 0 < K := zero_lt_one.trans_le (le_max_left ..)
-  have hs := (RealAnalysis.bijective_of_deriv_lower_bound (curve_diff s.p)
+  have hs := (RealAnalysis.bijective_of_deriv_lower_bound
     (by linarith [radius_pos n] : 0 < 1 + radius n) s.slope).2
   obtain ⟨a, b, c, hc, hpair, hr⟩ := choose_pair (curve_diff s.p).continuous
     (show Continuous (weight w) from (show Differentiable ℝ (weight w) from

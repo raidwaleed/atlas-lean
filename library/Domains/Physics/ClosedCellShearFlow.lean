@@ -269,16 +269,15 @@ private theorem complex_green (h : Loop z) {U : Set ℂ} (hU : IsOpen U)
   have heq (s : ℝ) : deriv γ s = E (deriv z s) := (hd s).deriv
   have htr : γ '' Icc 0 period = frontier (E '' U) := by
     rw [image_comp, trace_period h.per, ← hf]; exact E.toHomeomorph.image_frontier U
-  have h0 : (0 : ℝ) ∈ Ico 0 period := ⟨le_rfl, period_pos⟩
   have hi : InjOn γ (Ico 0 period) := E.injective.injOn.comp h.inj (mapsTo_univ ..)
   have H := MetaMathlibExt.greens_theorem univ (E '' U) 0 period γ L M isOpen_univ
     (subset_univ _) (E.toContinuousLinearMap.lipschitzWith.isBounded_image hb)
     (E.toHomeomorph.isOpenMap _ hU).measurableSet
     ((Complex.imCLM.contDiff.comp (hF.comp E.symm.contDiff)).contDiffOn)
-    ((Complex.reCLM.contDiff.comp (hF.comp E.symm.contDiff)).contDiffOn) period_pos
+    ((Complex.reCLM.contDiff.comp (hF.comp E.symm.contDiff)).contDiffOn)
     hγ.continuous.continuousOn (congrArg E (by simpa using (h.per 0).symm)) hi
-    (fun s hs he => hs.1.ne' (hi ⟨hs.1.le,hs.2⟩ h0 he)) htr (fun _ _ => trivial) (by
-      refine ⟨{0,period}, by simp, by simp, ?_, hγ.contDiffOn, fun _ _ _ _ _ _ => hγ.contDiffOn, ?_⟩
+    htr (fun _ _ => trivial) (by
+      refine ⟨{0,period}, by simp, by simp, ?_, fun _ _ _ _ _ _ => hγ.contDiffOn, ?_⟩
       · intro t ht
         simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at ht
         rcases ht with rfl | rfl <;> simp [period_pos.le]
