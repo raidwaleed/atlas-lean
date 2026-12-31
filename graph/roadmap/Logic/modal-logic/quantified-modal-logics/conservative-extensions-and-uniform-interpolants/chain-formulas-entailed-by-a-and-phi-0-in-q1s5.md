@@ -1,6 +1,6 @@
 # Chain formulas entailed by a ∧ φ₀ in Q¹S5
 
-Formulas and $\mathsf{Q^1S5}$ are as on the page [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md). Let $a$, $p_1$, $p_2$ and $b$ be pairwise distinct predicate symbols, and let
+Formulas and $\mathsf{Q^1S5}$ are as on the pages [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md) and [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md). Let $a$, $p_1$, $p_2$ and $b$ be pairwise distinct predicate symbols, and let
 
 $$\varphi_0 = \Box\forall x\,\bigl(a(x) \to \Diamond(p_1(x) \wedge b(x))\bigr) \wedge \Box\forall x\,\bigl(p_1(x) \wedge b(x) \to \exists x\,(p_2(x) \wedge b(x))\bigr) \wedge \Box\forall x\,\bigl(p_2(x) \wedge b(x) \to \Diamond(p_1(x) \wedge b(x))\bigr).$$
 
@@ -12,7 +12,8 @@ Then $\models_{\mathsf{Q^1S5}} a(x) \wedge \varphi_0 \to \Diamond\chi_r$ for eve
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md)
 
 ## Proof depends on
 
