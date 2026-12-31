@@ -3,7 +3,6 @@
 - [Approximate coupling of discrete distributions](approximate-coupling.md)
 - [Statistical distance of products and with shared public samples](statistical-distance-products-and-shared-samples.md)
 - [XOR construction of two distributions](xor-construction.md)
-- [The coupling inequality for two functions of one sample](coupling-inequality.md)
 - [Maximal couplings realize statistical distance](maximal-coupling-theorem.md)
 - [Direct product lemma for statistical distance](direct-product-lemma.md)
 - [XOR lemma for statistical distance](xor-lemma-for-statistical-distance.md)
@@ -23,3 +22,7 @@
 - [Xor Seed](xor-seed.md)
 - [Map uniform xor Seed](map-uniform-xor-seed.md)
 - [Map uniform xor Seed prod](map-uniform-xor-seed-prod.md)
+
+## Related topics
+
+- [Coupling inequality for functions of one sample](../../convergence-of-measures/distances-between-probability-measures/sample-coupling-inequality.md)
