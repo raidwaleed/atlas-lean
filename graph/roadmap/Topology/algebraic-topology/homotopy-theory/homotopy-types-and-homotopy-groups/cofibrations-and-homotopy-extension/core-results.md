@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Neighbourhood deformation retract pairs and Strøm's characterisation of closed cofibrations
-2. Any map with the homotopy extension property against all target spaces is an embedding
-3. Pushout-product of two closed cofibrations is a cofibration
-4. Lillig's theorem on unions of closed cofibrations
-5. Gluing lemma for homotopy equivalences between pushouts along cofibrations
-6. Invariance of homotopy type of the quotient of a CW pair under homotopy equivalences of pairs
-7. Reduced and unreduced suspensions agree up to homotopy for well-pointed spaces
+- Neighbourhood deformation retract pairs and Strøm's characterisation of closed cofibrations: [Closed cofibrations and neighbourhood deformation retract pairs](closed-cofibrations-and-ndr-pairs.md)
+- Any map with the homotopy extension property against all target spaces is an embedding: [Maps with the homotopy extension property and embeddings](homotopy-extension-property-and-embeddings.md)
+- Pushout-product of two closed cofibrations is a cofibration: [The pushout-product of two closed cofibrations](pushout-product-of-closed-cofibrations.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Lillig's theorem on unions of closed cofibrations
+2. Gluing lemma for homotopy equivalences between pushouts along cofibrations
+3. Invariance of homotopy type of the quotient of a CW pair under homotopy equivalences of pairs; a part, a special case or a related result is on [For a CW pair $(X, A)$ with $A$ contractible, the quotient map $X \to X/A$ is a homotopy equivalence](../../cw-collapse-contractible-subcomplex-homotopy-equivalence.md)
+4. Reduced and unreduced suspensions agree up to homotopy for well-pointed spaces
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

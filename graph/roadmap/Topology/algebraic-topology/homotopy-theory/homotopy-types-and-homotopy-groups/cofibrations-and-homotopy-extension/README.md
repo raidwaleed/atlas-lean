@@ -5,3 +5,6 @@ Inclusions of subspaces along which homotopies extend: recognition by retraction
 Mathematics Subject Classification (MSC2020): 55P05.
 
 - [Cofibrations and homotopy extension: core results](core-results.md)
+- [Closed cofibrations and neighbourhood deformation retract pairs](closed-cofibrations-and-ndr-pairs.md)
+- [Maps with the homotopy extension property and embeddings](homotopy-extension-property-and-embeddings.md)
+- [The pushout-product of two closed cofibrations](pushout-product-of-closed-cofibrations.md)
