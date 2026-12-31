@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/lifting-and-branch-and-cut/four-bit-parity-lift.md"}], "id": "af_9d7cdc36fa3f6a215519abbc", "object": [{"location": {"declaration": "Cslib.Logic.SemanticCuttingPlanes.xorLift"}}]}
