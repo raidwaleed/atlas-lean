@@ -131,35 +131,13 @@ private lemma split_line (t : Tree) (k r j : ℕ) (hr : r < t.numLeaves)
     lineage (splitLeaf k r t) j =
       lineage t (if j ≤ r then j else j - 1) ++ (if j = r ∨ j = r + 1 then [k] else []) := by
   induction t generalizing r j with
-  | nil =>
-    change r < 1 at hr
-    change j < 2 at hj
-    have : r = 0 := by omega
-    subst r; interval_cases j <;> rfl
+  | nil => grind [splitLeaf, lineage, BinaryTree.numLeaves]
   | node a l u il iu =>
     simp only [BinaryTree.numLeaves] at hr hj
-    by_cases h : r < l.numLeaves
-    · simp only [splitLeaf, ite_eq_left h, lineage, leaf_count]
-      by_cases hjl : j < l.numLeaves + 1
-      · rw [ite_eq_left hjl, il r j h hjl]
-        split_ifs <;> simp_all <;> omega
-      · rw [ite_eq_right hjl]
-        have h₁ : ¬j ≤ r := by omega
-        have h₂ : ¬(j - 1 < l.numLeaves) := by omega
-        have h₃ : ¬(j = r ∨ j = r + 1) := by omega
-        simp [h₁, h₂, h₃, show j - (l.numLeaves + 1) = j - 1 - l.numLeaves by omega]
-    · simp only [splitLeaf, ite_eq_right h, lineage]
-      by_cases hjl : j < l.numLeaves
-      · simp [hjl, show j ≤ r by omega, show ¬(j = r ∨ j = r + 1) by omega]
-      · rw [ite_eq_right hjl, iu (r - l.numLeaves) (j - l.numLeaves) (by omega) (by omega)]
-        have e₁ : (j - l.numLeaves ≤ r - l.numLeaves) ↔ j ≤ r := by omega
-        have e₂ : (j - l.numLeaves = r - l.numLeaves ∨ j - l.numLeaves = r - l.numLeaves + 1) ↔
-            (j = r ∨ j = r + 1) := by omega
-        simp only [e₁, e₂]
-        by_cases e : j ≤ r
-        · simp [e, hjl]
-        · have z : ¬j - 1 < l.numLeaves := by omega
-          simp [e, z, show j - l.numLeaves - 1 = j - 1 - l.numLeaves by omega]
+    replace il := il r j
+    replace iu := iu (r - l.numLeaves) (j - l.numLeaves)
+    simp only [splitLeaf, lineage]
+    split <;> simp only [lineage, leaf_count] <;> grind
 
 private abbrev H (m : ℕ) := (e : Fin m) → Fin (e.val + 1)
 private def tree (m : ℕ) (h : H m) := yuleTree (m + 1) h
@@ -193,12 +171,7 @@ private lemma common_cons (x y : ℕ) (a b : Word) : commonEvents (x :: a) (y ::
 private lemma common_comm (a b : Word) : commonEvents a b = commonEvents b a := by
   induction a generalizing b with
   | nil => simp [commonEvents]
-  | cons x a ih => cases b with
-    | nil => simp [commonEvents]
-    | cons y b =>
-      by_cases e : x = y
-      · subst y; simp [common_cons, ih b]
-      · simp [common_cons, e, Ne.symm e]
+  | cons x a ih => cases b <;> grind [common_cons, commonEvents]
 
 private lemma common_self (a : Word) : commonEvents a a = a := by
   induction a with
@@ -209,9 +182,7 @@ private lemma common_extend (a b : Word) {k : ℕ} (hk : k ∉ b) :
     commonEvents (a ++ [k]) b = commonEvents a b := by
   induction a generalizing b with
   | nil => cases b <;> simp_all [commonEvents]
-  | cons x a ih => cases b with
-    | nil => simp [commonEvents]
-    | cons y b => simp only [List.cons_append, common_cons]; split <;> simp_all
+  | cons x a ih => cases b <;> grind [common_cons, commonEvents]
 
 private abbrev lines {m : ℕ} (h : H m) (i : Fin (m + 1)) := lineage (tree m h) i
 private lemma line_old {m : ℕ} (h : H m) (r i : Fin (m + 1)) :
@@ -292,104 +263,91 @@ private lemma pair_split {m : ℕ} (h : H m) (r : Fin (m + 1)) (f : Word → ℝ
   change _ + (∑ i, ∑ j, cell v f (ins i) j) = _
   simp_rw [other, dup]; simp [sum_add_distrib, pairS]; ring
 
-private noncomputable abbrev av {ι : Type*} [Fintype ι] (f : ι → ℝ) := 𝔼 i, f i
-private noncomputable def T (n : ℕ) (f : Word → ℝ) := av fun h : SplitHistory n =>
+private noncomputable def T (n : ℕ) (f : Word → ℝ) := 𝔼 h : SplitHistory n,
   tipS (fun i : Fin n => lineage (yuleTree n h) i) f
-private noncomputable def P (n : ℕ) (f : Word → ℝ) := av fun h : SplitHistory n =>
+private noncomputable def P (n : ℕ) (f : Word → ℝ) := 𝔼 h : SplitHistory n,
   pairS (fun i : Fin n => lineage (yuleTree n h) i) f
 
-private lemma av_snoc (m : ℕ) (f : H (m + 1) → ℝ) : av f = av (fun h : H m =>
-    av fun r : Fin (m + 1) => f (Fin.snoc h r)) := by
-  let e : (Fin (m + 1) × H m) ≃ H (m + 1) := Fin.snocEquiv (fun i : Fin (m + 1) => Fin (i.val + 1))
-  rw [show av f = av (fun p => f (e p)) by
-    simp only [av, expect_eq_sum_div_card, card_univ, e.sum_comp, Fintype.card_congr e]]
-  unfold av
-  have split : (𝔼 i, f (e i)) = 𝔼 j : Fin (m + 1), 𝔼 h : H m, f (Fin.snoc h j) := by
-    simpa only [univ_product_univ, e, Fin.snocEquiv_apply] using
-      Finset.expect_product (univ : Finset (Fin (m + 1))) (univ : Finset (H m)) (fun p => f (e p))
-  exact split.trans (expect_comm _ _ _)
-
-private lemma av_sum {ι : Type*} [Fintype ι] (f : ι → ℝ) :
-    av f = (∑ i, f i) / (Fintype.card ι : ℝ) :=
-  expect_eq_sum_div_card ..
+-- The average over histories of `m + 1` splits, scaled by the `m + 1` choices of the last split,
+-- sums over that choice and averages over the first `m` splits.
+private lemma expect_snoc (m : ℕ) (F : H (m + 1) → ℝ) :
+    ((m + 1 : ℕ) : ℝ) * 𝔼 h, F h = 𝔼 h : H m, ∑ r, F (Fin.snoc h r) := by
+  rw [← Fintype.expect_equiv (Fin.snocEquiv fun i : Fin (m + 1) => Fin (i.val + 1))
+    (fun p => F (Fin.snoc p.2 p.1)) F fun _ => rfl, ← univ_product_univ, expect_product,
+    expect_comm, mul_expect]
+  exact expect_congr rfl fun h _ => by
+    simpa using Fintype.card_mul_expect fun r : Fin (m + 1) => F (Fin.snoc h r)
 
 -- Keep the sums over leaves and ordered distinct pairs unnormalized. Averaging
 -- over the last split multiplies the following recurrences by the old leaf count.
 private lemma T_step {n : ℕ} (hn : 1 ≤ n) (f : Word → ℝ) :
     (n : ℝ) * T (n + 1) f = ((n : ℝ) - 1) * T n f + 2 * T n (fun a => f (a ++ [n])) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  change (_ : ℝ) * av (fun h : H (m + 1) => tipS (lines h) f) = _
-  rw [av_snoc]; unfold T
-  change (m.succ : ℝ) * (𝔼 h : H m, av fun r => tipS (lines (Fin.snoc h r : H (m + 1))) f) =
-    (_ - 1) * (𝔼 h : H m, tipS (lines h) f) +
-      2 * (𝔼 h : H m, tipS (lines h) (fun a => f (a ++ [m + 1])))
-  rw [mul_expect, mul_expect, mul_expect, ← expect_add_distrib]
-  apply expect_congr rfl; intro h _
-  rw [av_sum]; simp_rw [tip_split]
-  simp only [ sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul,
+  change _ * (𝔼 h : H (m + 1), tipS (lines h) f) = (_ - 1) * (𝔼 h : H m, tipS (lines h) f) +
+    2 * (𝔼 h : H m, tipS (lines h) (fun a => f (a ++ [m + 1])))
+  rw [expect_snoc, mul_expect, mul_expect, ← expect_add_distrib]
+  refine expect_congr rfl fun h _ => ?_
+  simp_rw [tip_split]
+  simp only [sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul,
     card_univ, Fintype.card_fin, ← mul_sum, tipS]
-  push_cast; field_simp; ring
+  push_cast; ring
 
 private lemma P_step {n : ℕ} (hn : 1 ≤ n) (f : Word → ℝ) :
     (n : ℝ) * P (n + 1) f = ((n : ℝ) + 2) * P n f + 2 * T n (fun a => f (a ++ [n])) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  change (_ : ℝ) * av (fun h : H (m + 1) => pairS (lines h) f) = _
-  rw [av_snoc]; unfold P T
-  change (m.succ : ℝ) * (𝔼 h : H m, av fun r => pairS (lines (Fin.snoc h r : H (m + 1))) f) =
-    (_ + 2) * (𝔼 h : H m, pairS (lines h) f) +
-      2 * (𝔼 h : H m, tipS (lines h) (fun a => f (a ++ [m + 1])))
-  rw [mul_expect, mul_expect, mul_expect, ← expect_add_distrib]
-  apply expect_congr rfl; intro h _
-  rw [av_sum]; simp_rw [pair_split]
-  simp only [ sum_add_distrib, sum_const, nsmul_eq_mul,
+  change _ * (𝔼 h : H (m + 1), pairS (lines h) f) = (_ + 2) * (𝔼 h : H m, pairS (lines h) f) +
+    2 * (𝔼 h : H m, tipS (lines h) (fun a => f (a ++ [m + 1])))
+  rw [expect_snoc, mul_expect, mul_expect, ← expect_add_distrib]
+  refine expect_congr rfl fun h _ => ?_
+  simp_rw [pair_split]
+  simp only [sum_add_distrib, sum_const, nsmul_eq_mul,
     card_univ, Fintype.card_fin, ← mul_sum, tipS, pairS]
-  push_cast; field_simp
+  push_cast; ring
 
 private lemma pairs_card (n : ℕ) :
     ((univ : Finset (Fin n × Fin n)).filter (fun ij => ij.1 ≠ ij.2)).card = n * (n - 1) := by
-  have e : (univ : Finset (Fin n × Fin n)).filter (fun ij => ij.1 ≠ ij.2) =
-      (univ : Finset (Fin n)).offDiag := by ext; simp
-  rw [e, offDiag_card]; simp [Nat.mul_sub]
+  rw [show univ.filter _ = (univ : Finset (Fin n)).offDiag by ext; simp, offDiag_card]
+  simp [Nat.mul_sub]
 
 private lemma tip_bridge {rate : ℝ} (hr : 0 < rate) (n : ℕ) (f : Word → ℝ) :
     tipExpectation rate n f = T n f / n := by
-  simp only [tipExpectation, treeExpectation, ite_eq_left hr, T, av, tipS, expect_eq_sum_div_card,
+  simp only [tipExpectation, treeExpectation, ite_eq_left hr, T, tipS, expect_eq_sum_div_card,
     card_univ, Fintype.card_fin, ← sum_div]; ring
 
 private lemma pair_bridge {rate : ℝ} (hr : 0 < rate) {n : ℕ} (hn : 1 ≤ n) (f : Word → ℝ) :
     pairExpectation rate n (fun a b => f (commonEvents a b)) = P n f / (n * (n - 1)) := by
-  simp only [pairExpectation, treeExpectation, ite_eq_left hr, P, av, pairS, cell,
+  simp only [pairExpectation, treeExpectation, ite_eq_left hr, P, pairS, cell,
     expect_eq_sum_div_card,
     pairs_card, Nat.cast_mul, Nat.cast_sub hn, Nat.cast_one, sum_filter, Fintype.sum_prod_type,
     ite_not, ← sum_div]; ring
 
 private lemma T_const (n : ℕ) (c : ℝ) : T n (fun _ => c) = n * c := by
-  simp [T, av, tipS, expect_const, univ_nonempty]
+  simp [T, tipS, expect_const, univ_nonempty]
 
 private lemma P_const {n : ℕ} (c : ℝ) : P n (fun _ => c) = n * (n - 1) * c := by
   have row (v : Fin n → Word) (i : Fin n) : (∑ j, cell v (fun _ => c) i j) = (n - 1) * c := by
     have E (j : Fin n) : cell v (fun _ => c) i j = c - (if i = j then c else 0) := by
       by_cases h : i = j <;> simp [cell, h]
     simp_rw [E]; rw [sum_sub_distrib]; simp; ring
-  simp [P, pairS, row, av, expect_const, univ_nonempty]; ring
+  simp [P, pairS, row, expect_const, univ_nonempty]; ring
 
 private lemma T_lin (n : ℕ) (a b : ℝ) (f g : Word → ℝ) :
     T n (fun x => a * f x + b * g x) = a * T n f + b * T n g := by
-  simp only [T, av, tipS, sum_add_distrib,← mul_sum, expect_add_distrib,← mul_expect]
+  simp only [T, tipS, sum_add_distrib,← mul_sum, expect_add_distrib,← mul_expect]
 
 private lemma P_lin (n : ℕ) (a b : ℝ) (f g : Word → ℝ) :
     P n (fun x => a * f x + b * g x) = a * P n f + b * P n g := by
   have lin (v : Fin n → Word) (i j : Fin n) :
       cell v (fun x => a * f x + b * g x) i j = a * cell v f i j + b * cell v g i j := by
     by_cases h : i = j <;> simp [cell, h]
-  simp only [P, av, pairS, lin, sum_add_distrib,← mul_sum, expect_add_distrib,← mul_expect]
+  simp only [P, pairS, lin, sum_add_distrib,← mul_sum, expect_add_distrib,← mul_expect]
 
 private lemma T_smul (n : ℕ) (a : ℝ) (f : Word → ℝ) : T n (fun x => a * f x) = a * T n f := by
   simpa using T_lin n a 0 f f
 
 private lemma T_one (f : Word → ℝ) : T 1 f = f [] := by
-  simp [T, av, tipS, yuleTree, lineage]
-private lemma P_one (f : Word → ℝ) : P 1 f = 0 := by simp [P, av, pairS, cell]
+  simp [T, tipS, yuleTree, lineage]
+private lemma P_one (f : Word → ℝ) : P 1 f = 0 := by simp [P, pairS, cell]
 
 private noncomputable abbrev depth (a : Word) : ℝ := a.length
 private noncomputable abbrev anc (a : Word) : ℝ := a.dropLast.length
@@ -465,21 +423,17 @@ private lemma tipGF_step {n : ℕ} (hn : 1 ≤ n) (s : ℝ) :
 
 private lemma tipGF_eq {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : 0 < s) :
     tipGF n s = 1 / bProduct (n - 1) (2 * s - 1) := by
-  induction n, hn using Nat.le_induction with
-  | base => simp [tipGF, T_one, bProduct]
-  | succ n hn ih =>
-    have h := tipGF_step hn s; rw [ih] at h
-    have nz : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    have nz' := (Bpos (by linarith : -1 < 2 * s - 1) (n - 1)).ne'
-    have B := Bnext (n - 1) (2 * s - 1)
-    rw [Nat.sub_add_cancel hn] at B
-    push_cast [Nat.cast_sub hn] at B
-    rw [Nat.add_sub_cancel, B]; apply mul_left_cancel₀ nz; rw [h]
-    have e : 2 * s - 1 + ((n : ℝ) - 1 + 1) ≠ 0 := by
-      linarith [show 1 ≤ (n : ℝ) by exact_mod_cast hn]
-    field_simp [nz, nz', e]
-    ring
-
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  clear hn
+  rw [Nat.add_sub_cancel]
+  induction m with
+  | zero => simp [tipGF, T_one, bProduct]
+  | succ m ih =>
+    have h := tipGF_step (Nat.le_add_left 1 m) s
+    have nz := (Bpos (by linarith : -1 < 2 * s - 1) m).ne'
+    have e : 2 * s - 1 + ((m : ℝ) + 1) ≠ 0 := by linarith [m.cast_nonneg (α := ℝ)]
+    rw [ih] at h; push_cast at h
+    rw [Bnext]; field_simp at h ⊢; linear_combination h
 
 private lemma pairGF_step {n : ℕ} (hn : 1 ≤ n) (s : ℝ) :
     (n : ℝ) * sharedGF (n + 1) s = (n + 2) * sharedGF n s + 2 * tipGF n s := by
@@ -498,12 +452,7 @@ private lemma pairGF_eq {n : ℕ} (hn : 1 ≤ n) (s : ℝ) :
     linear_combination (3 - 2 * s) * h + 2 * t + ((n : ℝ) + 2) * ih
 
 private lemma tip_three {n : ℕ} (hn : 1 ≤ n) : tipGF n (3 / 2) = n * (n + 1) / 2 := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num [tipGF, T_one]
-  | succ n hn ih =>
-    have h := tipGF_step hn (3 / 2); rw [ih] at h
-    have nz : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    push_cast; apply mul_left_cancel₀ nz; linear_combination h
+  linear_combination (1 / 2) * pairGF_eq hn (3 / 2)
 
 -- At the removable point solve the recurrence itself, without cancellation by zero.
 private lemma shared_three {n : ℕ} (hn : 1 ≤ n) :
@@ -532,20 +481,16 @@ private lemma rank_mass {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     · simp [show ¬k < n by omega, show ¬k < n + 1 by omega, gt.ne]
 
 private lemma continuous_shared (n : ℕ) : Continuous (sharedGF n) := by
-  unfold sharedGF P av pairS cell
+  unfold sharedGF P pairS cell
   simp only [expect_eq_sum_div_card]
-  apply Continuous.div_const
-  apply continuous_finsetSum; intro h _
-  apply continuous_finsetSum; intro i _
-  apply continuous_finsetSum; intro j _
+  refine (continuous_finsetSum _ fun h _ => continuous_finsetSum _ fun i _ =>
+    continuous_finsetSum _ fun j _ => ?_).div_const _
   split <;> fun_prop
 
 private lemma common_left (a b : Word) : (commonEvents a b).Sublist a := by
   induction a generalizing b with
   | nil => simp [commonEvents]
-  | cons x a ih => cases b with
-    | nil => simp [commonEvents]
-    | cons y b => rw [common_cons]; split <;> simp_all
+  | cons x a ih => cases b <;> grind [common_cons, commonEvents, List.takeWhile_nil]
 
 private lemma area_tree (n : ℕ) (t : Tree) :
     (totalArea n t : ℝ) = ((n : ℝ) - 1) * tipS (fun i : Fin n => lineage t i) depth -
@@ -564,21 +509,17 @@ private lemma area_tree (n : ℕ) (t : Tree) :
     dsimp only; split <;> rename_i e
     · rw [Nat.cast_sub (safe i j), Nat.cast_add, Nat.cast_mul]; rfl
     · rfl
-  have row (i j : Fin n) : (if i < j then D i j else 0) + (if j < i then D j i else 0) =
-      ((depth (v i) - if j = i then depth (v i) else 0) +
-       (depth (v j) - if i = j then depth (v j) else 0)) - 2 * cell v anc i j := by
+  have double : 2 * (totalArea n t : ℝ) = ∑ i, ∑ j, (depth (v i) + depth (v j) -
+      2 * cell v anc i j - if i = j then 2 * depth (v i) else 0) := by
+    rw [two_mul, ar]; conv_lhs => rhs; rw [sum_comm]
+    simp only [← sum_add_distrib]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
     rcases lt_trichotomy i j with h | rfl | h
-    · simp [h, h.not_gt, h.ne, h.ne.symm, D, cell]
-    · simp [cell]
-    · rw [symm j i]; simp [h, h.not_gt, h.ne, h.ne.symm, D, cell]
-  have double : (totalArea n t : ℝ) + (totalArea n t : ℝ) = ∑ i, ∑ j,
-      (((depth (v i) - if j = i then depth (v i) else 0) +
-       (depth (v j) - if i = j then depth (v j) else 0)) - 2 * cell v anc i j) := by
-    rw [ar]; conv_lhs => rhs; rw [sum_comm]
-    simp only [←sum_add_distrib]; simp_rw [row]
+    · simp [h, h.not_gt, h.ne, D, cell]
+    · simp [cell]; ring
+    · rw [symm j i]; simp [h, h.not_gt, h.ne', D, cell]
   simp only [sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin,
-    sum_ite_eq', mem_univ, ite_true,←mul_sum] at double
-  simp only [sum_ite_eq, mem_univ, ite_true] at double
+    sum_ite_eq, mem_univ, ite_true, ← mul_sum] at double
   change _ = (_ - 1) * (∑ i, depth (v i)) - ∑ i, ∑ j, cell v anc i j
   linarith only [double]
 
@@ -589,14 +530,10 @@ private lemma marked_word {n : ℕ} (p : ℝ) (a : Word)
   let w (b : Bool) := if b then p else 1 - p
   have mark (i : Fin (n - 1)) :
       (∑ m : Fin (n - 1) → Bool, (∏ e, w (m e)) * (if m i then (1 : ℝ) else 0)) = p := by
-    let u (e : Fin (n - 1)) (b : Bool) := w b * (if e = i then (if b then (1 : ℝ) else 0) else 1)
-    have eq (m : Fin (n - 1) → Bool) : (∏ e, u e (m e)) =
-        (∏ e, w (m e)) * (if m i then (1 : ℝ) else 0) := by
-      simp only [u, prod_mul_distrib, prod_ite_eq', mem_univ, ite_true]
-    simp_rw [← eq]; rw [← Fintype.prod_sum]
-    have one (e : Fin (n - 1)) : ∑ b : Bool, u e b = if e = i then p else 1 := by
-      by_cases h : e = i <;> simp [u, w, h]
-    simp_rw [one]; simp
+    have h := Fintype.prod_sum fun e (b : Bool) =>
+      w b * if e = i then (if b then (1 : ℝ) else 0) else 1
+    simp only [prod_mul_distrib, prod_ite_eq', mem_univ, ite_true] at h
+    rw [← h, prod_eq_single i] <;> simp +contextual [w]
   induction a with
   | nil => simp [markExpectation, markedCount, depth]
   | cons k a ih =>
@@ -658,15 +595,16 @@ private lemma finite_tip {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 1 ≤ n) :
     change ((n : ℝ) - 1) * T n depth - P n anc = _
     rw [t, p]; dsimp [h₁]; ring
 
+private lemma nonzero_of_two_le {n : ℕ} (hn : 2 ≤ n) : 1 ≤ n ∧ (n : ℝ) ≠ 0 ∧ (n : ℝ) - 1 ≠ 0 := by
+  have : 2 ≤ (n : ℝ) := by exact_mod_cast hn
+  exact ⟨by omega, by linarith, by linarith⟩
+
 private lemma finite_pair {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 2 ≤ n) :
     ancestorMean r n = 4 * ((n : ℝ) - (harmonic n : ℝ)) / ((n : ℝ) - 1) - 2 ∧
     ancestorVariance r n = 6 - 8 * ((n : ℝ) + 1) * h₁ n ^ 2 / ((n : ℝ) - 1) ^ 2 -
       4 * h₁ n / ((n : ℝ) - 1) + 8 * h₂ n / ((n : ℝ) - 1) := by
-  have hn₁ : 1 ≤ n := by omega
+  obtain ⟨hn₁, nz, dz⟩ := nonzero_of_two_le hn
   obtain ⟨_, _, p, p₂⟩ := stats hn₁
-  have n₂ : 2 ≤ (n : ℝ) := by exact_mod_cast hn
-  have nz : (n : ℝ) ≠ 0 := by linarith
-  have dz : (n : ℝ) - 1 ≠ 0 := by linarith
   have mean : ancestorMean r n = 2 - 4 * h₁ n / ((n : ℝ) - 1) := by
     unfold ancestorMean; rw [pair_bridge hr hn₁ anc]; rw [p]; field_simp
   constructor
@@ -685,10 +623,7 @@ private noncomputable def pgfForm (n : ℕ) (s : ℝ) : ℝ :=
 private lemma pgf_pair {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 2 ≤ n) {s : ℝ}
     (hs : 0 < s) (he : s ≠ 3 / 2) :
     pairExpectation r n (fun a b => s ^ (commonEvents a b).dropLast.length) = pgfForm n s := by
-  have h₁ : 1 ≤ n := by omega
-  have h₂ : 2 ≤ (n : ℝ) := by exact_mod_cast hn
-  have nz : (n : ℝ) ≠ 0 := by linarith
-  have dz : (n : ℝ) - 1 ≠ 0 := by linarith
+  obtain ⟨h₁, nz, dz⟩ := nonzero_of_two_le hn
   have ds : 3 - 2 * s ≠ 0 := by intro z; exact he (by linarith)
   have bs := (Bpos (by linarith : -1 < 2 * s - 1) (n - 1)).ne'
   rw [pair_bridge hr h₁ (fun a => s ^ a.dropLast.length)]
@@ -699,10 +634,7 @@ private lemma pgf_pair {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 2 ≤ n) {s : ℝ}
 private lemma pgf_special {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 2 ≤ n) :
     pairExpectation r n (fun a b => (3 / 2 : ℝ) ^ (commonEvents a b).dropLast.length) =
       ((n : ℝ) + 1) / ((n : ℝ) - 1) * ((harmonic (n + 1) : ℝ) - 3 / 2) := by
-  have h₁ : 1 ≤ n := by omega
-  have h₂ : 2 ≤ (n : ℝ) := by exact_mod_cast hn
-  have nz : (n : ℝ) ≠ 0 := by linarith
-  have dz : (n : ℝ) - 1 ≠ 0 := by linarith
+  obtain ⟨h₁, nz, dz⟩ := nonzero_of_two_le hn
   rw [pair_bridge hr h₁ (fun a => (3 / 2 : ℝ) ^ a.dropLast.length)]
   change sharedGF n (3 / 2) / _ = _
   rw [shared_three h₁]; field_simp
@@ -731,13 +663,11 @@ private lemma limits {r : ℝ} (hr : 0 < r) :
   have lg := tendsto_log_atTop.comp nat
   have den : Tendsto (fun n : ℕ => (n : ℝ) - 1) atTop atTop :=
     by simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right _ (-1) nat
-  have jl : Tendsto h₂ atTop (𝓝 (⨆ n, h₂ n)) := by
-    apply tendsto_atTop_ciSup (monotone_nat_of_le_succ fun n => by
-      rw [Jnext]
-      exact le_add_of_nonneg_right (by positivity))
-    refine ⟨∑' k : ℕ, 1 / (k : ℝ) ^ 2, ?_⟩; rintro _ ⟨n, rfl⟩
-    exact (sub_le_self _ zero_le_one).trans <|
-      (summable_one_div_nat_pow.mpr (by decide : 1 < 2)).sum_le_tsum _ (fun _ _ => by positivity)
+  have jl : Tendsto h₂ atTop (𝓝 ((∑' k : ℕ, 1 / (k : ℝ) ^ 2) - 1)) := by
+    refine (((summable_one_div_nat_pow.mpr (by decide : 1 < 2)).hasSum.tendsto_sum_nat.comp
+      (tendsto_add_atTop_nat 1)).sub_const 1).congr fun n => ?_
+    rw [Function.comp_apply, range_eq_Ico, sum_eq_sum_Ico_succ_bot n.succ_pos]
+    simp [harmonicSecond, Ico_add_one_right_eq_Icc]
   have nz : ∀ᶠ n : ℕ in atTop, log (n : ℝ) ≠ 0 := (lg.eventually_gt_atTop 0).mono fun _ h => h.ne'
   have rel : Tendsto (fun n : ℕ => h₁ n / log n) atTop (𝓝 1) := by
     have e := (tendsto_harmonic_sub_log.sub_const 1).div_atTop lg
@@ -752,18 +682,15 @@ private lemma limits {r : ℝ} (hr : 0 < r) :
     rw [div_pow]; field_simp
   have s₁ : Tendsto (fun n : ℕ => h₁ n / ((n : ℝ) - 1)) atTop (𝓝 0) := by simpa using small 1
   have ratio : Tendsto (fun n : ℕ => ((n : ℝ) + 1) / ((n : ℝ) - 1)) atTop (𝓝 1) := by
-    have E := (den.const_div_atTop 2).add_const 1; simp only [zero_add] at E
-    apply E.congr'; filter_upwards [eventually_gt_atTop 1] with n hn
-    have hn' : 1 < (n : ℝ) := by exact_mod_cast hn
-    field_simp [sub_ne_zero.mpr hn'.ne']; ring
+    simpa [add_comm, sub_eq_add_neg] using
+      tendsto_add_mul_div_add_mul_atTop_nhds (1 : ℝ) (-1) 1 one_ne_zero
   refine ⟨?_, ?_, ?_, ?_⟩
   · have E := tendsto_const_nhds (x := (2 : ℝ)) |>.sub (s₁.const_mul 4)
     simp only [mul_zero, sub_zero] at E; apply E.congr'
     filter_upwards [eventually_ge_atTop 2] with n hn
     rw [(finite_pair hr hn).1]
-    dsimp [h₁]
-    have h : 1 < (n : ℝ) := by exact_mod_cast (by omega : 1 < n)
-    field_simp [sub_ne_zero.mpr h.ne']; ring
+    obtain ⟨-, -, dz⟩ := nonzero_of_two_le hn
+    dsimp [h₁]; field_simp; ring
   · apply (Asymptotics.isEquivalent_iff_tendsto_one
       (nz.mono fun _ h => mul_ne_zero (by norm_num) h)).mpr
     have E := rel.sub ((jl.div_atTop lg).const_mul 2); simp only [mul_zero, sub_zero] at E
@@ -776,9 +703,8 @@ private lemma limits {r : ℝ} (hr : 0 < r) :
       (s₁.const_mul 4)).add ((jl.div_atTop den).const_mul 8)
     simp only [mul_zero, sub_zero, add_zero] at E; apply E.congr'
     filter_upwards [eventually_ge_atTop 2] with n hn
-    have h : 2 ≤ (n : ℝ) := by exact_mod_cast hn
-    have nn : (n : ℝ) - 1 ≠ 0 := by linarith
-    rw [(finite_pair hr hn).2]; field_simp [nn]
+    obtain ⟨-, -, dz⟩ := nonzero_of_two_le hn
+    rw [(finite_pair hr hn).2]; field_simp
   · have hnz : ∀ᶠ n : ℕ in atTop, (n : ℝ) ≠ 0 := (nat.eventually_gt_atTop 0).mono fun _ h => h.ne'
     apply (Asymptotics.isEquivalent_iff_tendsto_one _).mpr
     · have inv := lg.const_div_atTop 1
@@ -872,10 +798,7 @@ public theorem speciation_counts (rate : ℝ) (hrate : 0 < rate) :
     rw [tip_bridge hrate]; change tipGF n s / _ = _
     rw [tipGF_eq hn hs]; ring
   · intro n hn
-    have h₁ : 1 ≤ n := by omega
-    have h₂ : 2 ≤ (n : ℝ) := by exact_mod_cast hn
-    have nz : (n : ℝ) ≠ 0 := by linarith
-    have dz : (n : ℝ) - 1 ≠ 0 := by linarith
+    obtain ⟨h₁, nz, dz⟩ := nonzero_of_two_le hn
     refine ⟨fun k hk hkn => ?_, fun s hs he => pgf_pair hrate hn hs he, pgf_special hrate hn,
       removable hrate hn, (finite_pair hrate hn).1, (finite_pair hrate hn).2,
       fun p _ _ => (mark_both hrate h₁ p).2⟩
