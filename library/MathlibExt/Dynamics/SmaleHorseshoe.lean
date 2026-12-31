@@ -7,10 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Topology.MetricSpace.Bounded
+
+/-!
+# The affine Smale horseshoe map
+
+The affine Smale horseshoe on the unit square `S = [0, 1]²` of the plane, its maximal invariant
+set `Λ = ⋂_{n ∈ ℤ} Fⁿ(S)`, and the theorem that, for an affine Smale horseshoe `F`, `Λ` is compact
+and satisfies `F(Λ) = Λ`.
+-/
 
 @[expose] public section
 
@@ -107,9 +114,44 @@ the Modern Theory of Dynamical Systems, Cambridge University Press, 1995, Sectio
 https://doi.org/10.1017/CBO9780511809187; J. Guckenheimer and P. Holmes, Nonlinear
 Oscillations, Dynamical Systems, and Bifurcations of Vector Fields, Springer, 1983, Section 5.1,
 https://doi.org/10.1007/978-1-4612-1140-2. -/
-public theorem_wanted maximal_invariant_compact_invariant
+public theorem maximal_invariant_compact_invariant
     (lam mu : ℝ) (I J : Fin 2 → Set ℝ) (F : Equiv.Perm Plane)
     (_h : IsAffineSmaleHorseshoe lam mu I J F) :
-    IsCompact (maximalInvariantSet F) ∧ ⇑F '' maximalInvariantSet F = maximalInvariantSet F
+    IsCompact (maximalInvariantSet F) ∧ ⇑F '' maximalInvariantSet F = maximalInvariantSet F := by
+  obtain ⟨-, -, -, -, -, -, -, hF, hFs, -⟩ := _h
+  -- Every iterate `Fⁿ`, `n : ℤ`, is continuous.
+  have hcont : ∀ n : ℤ, Continuous ⇑(F ^ n) := by
+    intro n
+    induction n using Int.induction_on with
+    | zero => simpa using continuous_id
+    | succ n ih =>
+      rw [zpow_add_one, Equiv.Perm.coe_mul]
+      exact ih.comp hF.continuous
+    | pred n ih =>
+      rw [zpow_sub_one, Equiv.Perm.coe_mul, Equiv.Perm.inv_def]
+      exact ih.comp hFs.continuous
+  -- The unit square is compact: it is the image of the box `[0, 1]²` of `Fin 2 → ℝ`.
+  have hS : IsCompact unitSquare := by
+    have hEq : unitSquare = WithLp.toLp 2 '' Icc (0 : Fin 2 → ℝ) 1 := by
+      ext x
+      constructor
+      · rintro ⟨h0, h1⟩
+        refine ⟨WithLp.ofLp x, ⟨?_, ?_⟩, by simp⟩ <;> intro i <;> fin_cases i <;>
+          simp_all [mem_Icc]
+      · rintro ⟨y, ⟨hy0, hy1⟩, rfl⟩
+        exact ⟨⟨hy0 0, hy1 0⟩, ⟨hy0 1, hy1 1⟩⟩
+    rw [hEq]
+    exact isCompact_Icc.image (PiLp.continuous_toLp 2 _)
+  refine ⟨?_, ?_⟩
+  · -- `Λ` is closed and lies in the `n = 0` term `S`.
+    refine hS.of_isClosed_subset
+      (isClosed_iInter fun n => (hS.image (hcont n)).isClosed) ?_
+    refine (iInter_subset _ (0 : ℤ)).trans ?_
+    simp
+  · -- `F` commutes with the intersection, and `F (Fⁿ(S)) = F^(1 + n)(S)`.
+    unfold maximalInvariantSet
+    rw [image_iInter F.bijective]
+    simp_rw [image_image, ← Equiv.Perm.mul_apply, ← zpow_one_add]
+    exact (Equiv.addLeft (1 : ℤ)).surjective.iInter_comp fun n => ⇑(F ^ n) '' unitSquare
 
 end WantedExt.Dynamics.SmaleHorseshoeMapWanted
