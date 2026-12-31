@@ -12,7 +12,7 @@ Taking $A = (0, 1)$: started from the uniform law on $(0, 1)$, the process lies 
 
 ## Proof depends on
 
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Convergence and PDEs of the neutral Gegenbauer series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
 
 ## Expansion

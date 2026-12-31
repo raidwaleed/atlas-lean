@@ -27,7 +27,7 @@ not stationarity of a probability law.
 
 - [Selection density on neutral path space without stochastic integrals](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-density-on-neutral-path-space-no-stoch.md)
 - [Selection path measure by exponential change of measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Finite-dimensional laws of the realization](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/map-modified-state-comp-eq-finite-chain.md)
 
 ## Sources

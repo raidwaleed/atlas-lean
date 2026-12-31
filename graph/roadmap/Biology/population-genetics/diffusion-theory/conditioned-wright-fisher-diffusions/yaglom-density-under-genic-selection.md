@@ -32,7 +32,7 @@ Z_\sigma=\int_0^1 w_\sigma(z)m_\sigma(z)\,dz\in(0,\infty),
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
 - [Under the selection path measure the canonical process solves the selection martingale problem](../wright-fisher-diffusion-with-selection-and-mutat/under-p-alpha-the-canonical-process-solves-the-s.md)
 - [Selection density on neutral path space without stochastic integrals](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-density-on-neutral-path-space-no-stoch.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Convergence and large-time bound of the neutral Gegenbauer series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
 
 ## Sources

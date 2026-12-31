@@ -29,7 +29,7 @@ and the family $(u_\lambda)_{\lambda > 0}$ determines the law of $\tau$ under $\
 - [Invariance of $[0,1]$ and absorption for degenerate one-dimensional SDEs](../../../../../Probability/stochastic-calculus/stochastic-differential-equations/invariance-of-0-1-and-absorption-for-degenerate.md)
 - [Uniqueness in law for the neutral Wright–Fisher martingale problem](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
 - [The one-time law of the realization is the neutral kernel](../neutral-wright-fisher-martingale-problem/map-modified-state.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
 
 ## Sources

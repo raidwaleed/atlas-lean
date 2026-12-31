@@ -4,7 +4,7 @@ Let $K_t$ be the [neutral Wright–Fisher kernel](../construction-and-markov-pro
 
 $$\lim_{t \to \infty} e^{t}K_t(x, (0, 1)) = 6x(1 - x).$$
 
-Since both endpoints are absorbing, $K_t(x, (0, 1))$ is the probability, started from $x$, that neither allele has been fixed by time $t$. This probability therefore decays at exponential rate $1$, with prefactor $6x(1 - x)$ depending on the starting point. The statement is for interior starting points only; for $x = 0$ or $x = 1$ the [identification page](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md) states that $K_t(x, \cdot)$ is the point mass at $x$.
+Since both endpoints are absorbing, $K_t(x, (0, 1))$ is the probability, started from $x$, that neither allele has been fixed by time $t$. This probability therefore decays at exponential rate $1$, with prefactor $6x(1 - x)$ depending on the starting point. The statement is for interior starting points only; for $x = 0$ or $x = 1$ the [identification page](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md) states that $K_t(x, \cdot)$ is the point mass at $x$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Since both endpoints are absorbing, $K_t(x, (0, 1))$ is the probability, started
 
 ## Proof depends on
 
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Spatial and time integrals of the neutral spectral series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/distribution-of-absorption-time-from-the-spectra.md)
 
 ## Expansion

@@ -24,7 +24,7 @@ For $\nu \equiv 1$, $X = Y$. For $\nu(t) = e^t$, $\Lambda(\infty) = 1$, and for 
 - [Absorption at frequency one under constant genic selection](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/time-dependent-wright-fisher-diffusions/absorption-at-one-under-constant-selection.md)
 - [The one-time law of the realization is the neutral kernel](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/map-modified-state.md)
 - [Survival asymptotics of the neutral Wright–Fisher diffusion](../conditioned-wright-fisher-diffusions/survival-asymptotics-of-the-neutral-wright-fisher-diffusion.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Convergence and PDEs of the neutral Gegenbauer series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
 - [The realization has constant mean](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/integral-modified-process.md)
 

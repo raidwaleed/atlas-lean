@@ -1,7 +1,7 @@
 # Heterozygote ascertainment keeps f3 of an unadmixed target nonnegative
 
 Let $A, B, C$ descend from a root $R$ along a tree with no admixture, with allele frequencies following the neutral Wright–Fisher diffusion on each edge,
-whose transition kernel has the [Kimura series as its density](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md). Count only sites polymorphic at $R$ (no back or recurrent mutation and no new mutation on
+whose transition kernel has the [Kimura series as its interior density](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md). Count only sites polymorphic at $R$ (no back or recurrent mutation and no new mutation on
 the edges below $R$), and weight the root frequency by $\mu_0(dr) = dr/r$ on $(0, 1)$, the mutation–drift equilibrium density of a derived allele. This measure
 is σ-finite but has infinite total mass. Ascertaining one heterozygote in $A$ weights a site by $a(1 - a)$, and Patterson et al.'s equation (A1) defines
 
@@ -15,7 +15,7 @@ ascertained in $C$. The source proves it by computer algebra from Kimura's eigen
 
 ## Depends on
 
-- [Kimura's series is the density of the neutral Wright–Fisher transition kernel](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 
 ## Proof depends on
 
