@@ -3,6 +3,8 @@
 Tiling problems on the nonnegative lattice: the unseeded problem, expressed with horizontal and vertical matching relations, and the origin-constrained problem, whose input prescribes a prefix of the first column and whose pairs are forbidden ones. For the plane version, see [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md).
 
 - [The quadrant tiling problem](quadrant-tiling-problem.md)
+- [A Wang set tiles the plane exactly when it tiles the quadrant](a-wang-set-tiles-the-plane-iff-it-tiles-the-quadrant.md)
+- [Quadrant instances as Wang sets of triples](quadrant-instances-as-wang-sets-of-triples.md)
 - [Plane Wang tiling and unseeded quadrant tiling are many-one equivalent](plane-and-quadrant-tilings.md)
 - [Periodic tilings of the quadrant](periodic-quadrant-tiling.md)
 - [Quadrant tiling instances with a periodic solution and those with no solution are recursively inseparable](periodic-and-untileable-instances-are-inseparable.md)
