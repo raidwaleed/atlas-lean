@@ -20,7 +20,7 @@ Let $L^2_0(M(k) \backslash M(\mathbb{A}), \chi)$ be the space of classes of meas
 - [Discreteness of the cuspidal spectrum](discreteness-of-the-cuspidal-spectrum.md), for the decomposition of $L^2_{\mathrm{cusp}}(M(k) \backslash M(\mathbb{A})^1)$ under $M(\mathbb{A})^1$
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the compactness of $C$: the compactness criterion applies to the identity component of $Z_M$, a torus with no proper parabolic subgroup, and its finite component group contributes a compact factor
 - [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md), for the comparison of the integrals over $Z_M(\mathbb{A}) M(k) \backslash M(\mathbb{A})$ and $M(k) \backslash M(\mathbb{A})^1$
-- [Coefficient maps of square-integrable representations](../../lie-and-topological-representations/coefficients-of-square-integrable-representations.md), for Schur's lemma for unitary representations
+- [Bounded commutants and intertwiners of irreducible unitary representations](../../lie-and-topological-representations/bounded-commutants-and-intertwiners-of-irreducible-unitary-representations.md), for Schur's lemma for unitary representations
 
 ## Expansion
 
