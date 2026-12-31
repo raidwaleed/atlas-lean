@@ -36,7 +36,7 @@ example : delayedOffPath.outcome = (waitThenTake 5 3 10 true 0).outcome ∧
   refine ⟨rfl, fun hs => ?_⟩
   cases hs with
   | node _ hsub =>
-    have h := (isSubgamePerfect_iff 5 2 11 false (by decide) (by decide) _).1 (hsub 1)
+    have h := (isSubgamePerfect_iff 5 2 11 false (by decide) _).1 (hsub 1)
     change waitThenTake 5 2 11 false 1 = waitThenTake 5 2 11 false 0 at h
     let action : (s : (game 5 2 11 false).Profile) → Fin 2
       | .node _ _ a _ => a
@@ -44,7 +44,7 @@ example : delayedOffPath.outcome = (waitThenTake 5 3 10 true 0).outcome ∧
 
 -- At the boundary b = 3 the final take can still be strictly better than passing.
 example : ∃! s : (game 3 1 9 true).Profile, s.IsSubgamePerfect := by
-  simp only [isSubgamePerfect_iff 3 1 9 true (by decide) (by decide)]
+  simp only [isSubgamePerfect_iff 3 1 9 true (by decide)]
   exact existsUnique_eq
 
 #print axioms MathlibExt.GameTheory.Centipede.isSubgamePerfect_iff

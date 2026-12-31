@@ -156,14 +156,14 @@ private lemma take_gt_leaf (b p : ℕ) (i : Bool) (hb : 3 ≤ b) :
   rw [div_lt_iff₀ (by norm_num)]
   exact_mod_cast (show p + 1 < (p + b) / 2 * 2 by omega)
 
-private lemma take_gt_next (b p : ℕ) (i : Bool) (hb : 3 ≤ b) :
+private lemma take_gt_next (b p : ℕ) (i : Bool) (hb : 2 ≤ b) :
     takePayoff b (p + 1) (!i) i < takePayoff b p i i := by
   have hne : i ≠ !i := by cases i <;> decide
   simp only [takePayoff, hne, ↓reduceIte, Nat.cast_lt]
   omega
 
 -- At a Nash profile the first mover takes: otherwise taking at once does strictly better.
-private lemma root_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
+private lemma root_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b)
     (τ : (game b (n + 1) p i).Profile) (h : τ.IsNash) : rootAction τ = 0 := by
   induction n generalizing p i with
   | zero =>
@@ -185,18 +185,18 @@ private lemma root_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
       have := isNash_sub' τ h
       rw [ha1] at this
       exact this
-    have h1 := ih (p + 1) (!i) (by omega) (subtree τ 1) hn
+    have h1 := ih (p + 1) (!i) (subtree τ 1) hn
     have e1 : τ'.outcome = takePayoff b p i := take_outcome b (n + 1) p i τ' rfl
     have e2 : τ.outcome = takePayoff b (p + 1) (!i) :=
       (outcome_eq τ ha1).trans (take_outcome b n (p + 1) (!i) (subtree τ 1) h1)
     rw [e1, e2] at hd
-    exact (take_gt_next b p i hb).not_ge hd
+    exact (take_gt_next b p i (by omega)).not_ge hd
 
 -- At a Nash profile the second mover would also take: otherwise the first mover passes once
 -- and takes at the following node.
-private lemma second_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
+private lemma second_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b)
     (τ : (game b (n + 3) p i).Profile) (h : τ.IsNash) : rootAction (subtree τ 1) = 0 := by
-  have h0 := root_take b (n + 2) p i hb hp τ h
+  have h0 := root_take b (n + 2) p i hb τ h
   by_contra ha
   have ha1 : rootAction (subtree τ 1) = 1 := (fin_two _).resolve_left ha
   let s1 : (game b (n + 2) (p + 1) (!i)).Profile := subtree τ 1
@@ -218,7 +218,7 @@ private lemma second_take (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
 
 -- Taking at the first two nodes is Nash: the first mover's deviations reach at best the second
 -- mover's take, and the second mover's nodes are not reached.
-private lemma takes_nash (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (τ : (game b (n + 2) p i).Profile)
+private lemma takes_nash (b n p : ℕ) (i : Bool) (hb : 1 ≤ b) (τ : (game b (n + 2) p i).Profile)
     (h0 : rootAction τ = 0) (h1 : rootAction (subtree τ 1) = 0) : τ.IsNash := by
   intro j σ hσ
   have eτ : τ.outcome = takePayoff b p i := take_outcome b (n + 1) p i τ h0
@@ -233,16 +233,18 @@ private lemma takes_nash (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (τ : (game b (
       have eσ : σ.outcome = takePayoff b (p + 1) (!i) :=
         (outcome_eq σ ha).trans (take_outcome b n (p + 1) (!i) (subtree σ 1) ha')
       rw [eσ]
-      exact (take_gt_next b p i hb).le
+      have hne' : i ≠ !i := by cases i <;> decide
+      simp only [takePayoff, hne', ↓reduceIte, Nat.cast_le]
+      omega
   · have eσ : σ.outcome = takePayoff b p i :=
       take_outcome b (n + 1) p i σ ((dev_other' hσ hj).trans h0)
     rw [eσ]
 
-private lemma isNash_iff_general (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
+private lemma isNash_iff_general (b n p : ℕ) (i : Bool) (hb : 3 ≤ b)
     (τ : (game b (n + 3) p i).Profile) :
     τ.IsNash ↔ rootAction τ = 0 ∧ rootAction (subtree τ 1) = 0 :=
-  ⟨fun h ↦ ⟨root_take b (n + 2) p i hb hp τ h, second_take b n p i hb hp τ h⟩,
-    fun h ↦ takes_nash b (n + 1) p i hb τ h.1 h.2⟩
+  ⟨fun h ↦ ⟨root_take b (n + 2) p i hb τ h, second_take b n p i hb τ h⟩,
+    fun h ↦ takes_nash b (n + 1) p i (by omega) τ h.1 h.2⟩
 
 private noncomputable def split (b n p : ℕ) (i : Bool) :
     (game b (n + 1) p i).Profile ≃ Fin 2 × (game b n (p + 1) (!i)).Profile where
@@ -272,7 +274,7 @@ private lemma card_profile (b n p : ℕ) (i : Bool) :
     rw [Nat.card_congr (split b n p i), Nat.card_prod, ih, Nat.card_eq_fintype_card,
       Fintype.card_fin, pow_succ, Nat.mul_comm]
 
-private lemma card_isNash_general (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p) :
+private lemma card_isNash_general (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) :
     Nat.card {τ : (game b (n + 3) p i).Profile // τ.IsNash} = 2 ^ (n + 1) := by
   let G : {τ : (game b (n + 3) p i).Profile //
       rootAction τ = 0 ∧ rootAction (subtree τ 1) = 0} ≃
@@ -289,7 +291,7 @@ private lemma card_isNash_general (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : 
         refine Prod.ext h0.symm ?_
         exact (Equiv.symm_apply_eq (split b (n + 1) (p + 1) (!i))).mpr (Prod.ext h1.symm rfl)
       right_inv _ := rfl }
-  rw [Nat.card_congr (Equiv.subtypeEquivRight (isNash_iff_general b n p i hb hp)),
+  rw [Nat.card_congr (Equiv.subtypeEquivRight (isNash_iff_general b n p i hb)),
     Nat.card_congr G, card_profile]
 
 /-- **All pure Nash equilibria of the dollar centipede.** In `Centipede.game 4 96 4 false`, the
@@ -303,7 +305,7 @@ authors' version of 13 December 2016, Exercise 6.1, p. 135, asks for the pure eq
 Example 6.1.6 (Figure 6.4, p. 118); the full-profile characterization is proved here. -/
 theorem isNash_iff (τ : (game 4 96 4 false).Profile) :
     τ.IsNash ↔ rootAction τ = 0 ∧ rootAction (subtree τ 1) = 0 :=
-  isNash_iff_general 4 93 4 false (by decide) le_rfl τ
+  isNash_iff_general 4 93 4 false (by decide) τ
 
 /-- **Counting the complete equilibrium profiles.** In `Centipede.game 4 96 4 false`, distinct
 complete pure profiles are counted separately even when they differ only off the path of play.
@@ -313,6 +315,6 @@ Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu
 authors' version of 13 December 2016, Exercise 6.1, p. 135, asks for the equilibrium plans;
 the exact count is a consequence derived here, not a number supplied by the exercise. -/
 theorem card_isNash : Nat.card {τ : (game 4 96 4 false).Profile // τ.IsNash} = 2 ^ 94 :=
-  card_isNash_general 4 93 4 false (by decide) le_rfl
+  card_isNash_general 4 93 4 false (by decide)
 
 end MathlibExt.GameTheory.CentipedePureNash

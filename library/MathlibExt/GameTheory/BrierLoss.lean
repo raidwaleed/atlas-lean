@@ -87,9 +87,13 @@ theorem isStrictlyProper_neg_brierLoss (X : Type*) [Fintype X] [DecidableEq X] :
   simpa only [neg_brierLoss_eq, sub_eq_add_neg] using
     (quadraticRule_isStrictlyProper X).affine (b := 2) (by norm_num) (fun _ => -1)
 
-/-- The exact excess expected categorical Brier loss is the squared coordinate distance. -/
+/-- The exact excess expected categorical Brier loss is the squared coordinate distance: for
+weights `p` with `∑ i, p i = 1` and any report `q`,
+`∑ i, p i * brierLoss q i - ∑ i, p i * brierLoss p i = ∑ i, (p i - q i) ^ 2`. Nonnegativity of
+`p` is not needed, so a belief `p` in the probability simplex (`IsSimplex p`) is the special
+case. -/
 theorem brierLoss_regret {X : Type*} [Fintype X] [DecidableEq X] (p q : X → ℝ)
-    (hp : IsSimplex p) :
+    (hp : ∑ i, p i = 1) :
     (∑ i, p i * brierLoss q i) - (∑ i, p i * brierLoss p i) = ∑ i, (p i - q i) ^ 2 := by
   have risk (r : X → ℝ) : (∑ i, p i * brierLoss r i) =
       1 + (∑ j, r j ^ 2) - 2 * ∑ i, p i * r i := by
@@ -98,8 +102,7 @@ theorem brierLoss_regret {X : Type*} [Fintype X] [DecidableEq X] (p q : X → �
       have h := neg_brierLoss_eq r i
       simp only [quadraticRule] at h
       linear_combination -p i * h
-    simp only [term, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
-      (isSimplex_iff p).mp hp |>.2, one_mul]
+    simp only [term, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hp, one_mul]
   have sq (i : X) : (p i - q i) ^ 2 = p i ^ 2 + q i ^ 2 - 2 * (p i * q i) := by ring
   simp only [risk, sq, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← pow_two]
