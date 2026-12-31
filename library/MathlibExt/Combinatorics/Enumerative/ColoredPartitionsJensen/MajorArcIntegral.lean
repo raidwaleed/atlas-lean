@@ -11,6 +11,7 @@ https://github.com/ChironTheCentaur/rh-lab-partitions-jensen at commit
 module
 
 public import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.MajorArc
+import MathlibExt.Analysis.SpecialFunctions.Gamma.ComplexLaplace
 
 /-!
 # The integral side of the major arc
@@ -22,10 +23,6 @@ For `τ = y + iθ` (`y > 0`) put `v_s(θ) = τ^{−s} e^{A/τ + mτ}` (principal
 
 This file proves, with no hypothesis beyond the stated inequalities:
 
-* `laplace_cpow`: the **complex Laplace transform** `∫_0^∞ u^{a−1} e^{−τu} du = Γ(a) τ^{−a}` for
-`Re a > 0`,
-  `Re τ > 0` (Mathlib has the real rate only; the complex rate is the identity theorem on
-`Re τ > 0`);
 * `integral_line_cpow_exp`: **Hankel's formula on a vertical line**,
 `(2π)⁻¹ ∫_ℝ τ^{−s} e^{mτ} dθ = m^{s−1}/Γ(s)`
   for `s > 1`, `m > 0` (Fourier inversion of `1_{u>0} u^{s−1} e^{−yu}`, Mathlib's
@@ -58,13 +55,6 @@ namespace MetaMathlibExt.ColoredPartitionsJensen
 
 noncomputable section
 
-/- Integrability of `u^b e^{-c u}` on `(0, ∞)` (`b > −1`, `c > 0`). -/
-private theorem integrableOn_rpow_exp {b c : ℝ} (hb : -1 < b) (hc : 0 < c) :
-    IntegrableOn (fun u : ℝ => u ^ b * Real.exp (-(c * u))) (Ioi 0) := by
-  have := integrableOn_rpow_mul_exp_neg_mul_rpow hb one_pos hc
-  refine this.congr_fun (fun u hu => ?_) measurableSet_Ioi
-  simp [Real.rpow_one]
-
 theorem norm_laplace_integrand (a τ : ℂ) {u : ℝ} (hu : 0 < u) :
     ‖(u : ℂ) ^ (a - 1) * cexp (-(τ * u))‖ = u ^ (a.re - 1) * Real.exp (-(τ.re * u)) := by
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hu, Complex.norm_exp]
@@ -79,93 +69,7 @@ theorem continuousOn_laplace_integrand (a τ : ℂ) :
 
 theorem integrable_laplace {a τ : ℂ} (ha : 0 < a.re) (hτ : 0 < τ.re) :
     IntegrableOn (fun u : ℝ => (u : ℂ) ^ (a - 1) * cexp (-(τ * u))) (Ioi 0) := by
-  refine Integrable.mono' (integrableOn_rpow_exp (b := a.re - 1) (by linarith) hτ)
-    ((continuousOn_laplace_integrand a τ).aestronglyMeasurable measurableSet_Ioi) ?_
-  refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun u hu => ?_)
-  rw [norm_laplace_integrand a τ hu]
-
-/- The Laplace integral is complex-differentiable in the rate on `Re τ > 0`. -/
-private theorem hasDerivAt_laplace_cpow {a : ℂ} (ha : 0 < a.re) {τ₀ : ℂ} (hτ₀ : 0 < τ₀.re) :
-    HasDerivAt (fun τ : ℂ => ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * cexp (-(τ * u)))
-      (∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * (cexp (-(τ₀ * u)) * -(u : ℂ))) τ₀ := by
-  set c := τ₀.re / 2 with hc
-  have hc0 : 0 < c := by positivity
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi (0 : ℝ)))
-    (F := fun τ u => (u : ℂ) ^ (a - 1) * cexp (-(τ * u)))
-    (F' := fun τ u => (u : ℂ) ^ (a - 1) * (cexp (-(τ * u)) * -(u : ℂ)))
-    (x₀ := τ₀) (bound := fun u => u ^ a.re * Real.exp (-(c * u))) (Metric.ball_mem_nhds τ₀ hc0)
-    (Eventually.of_forall fun τ => (continuousOn_laplace_integrand a τ).aestronglyMeasurable
-        measurableSet_Ioi)
-    (integrable_laplace ha hτ₀) ?_ ?_ (integrableOn_rpow_exp (by linarith) hc0) ?_
-  · exact key.2
-  · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
-    have h1 : ContinuousOn (fun u : ℝ => (u : ℂ) ^ (a - 1)) (Ioi 0) := fun u hu =>
-      ((continuousAt_cpow_const (ofReal_mem_slitPlane.2 hu)).comp
-          continuous_ofReal.continuousAt).continuousWithinAt
-    exact h1.mul (Continuous.continuousOn (by fun_prop))
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun u hu τ hτ => ?_)
-    have hu' : (0 : ℝ) < u := hu
-    have hre : c ≤ τ.re := by
-      have h1 : ‖τ - τ₀‖ < c := by simpa [dist_eq_norm] using hτ
-      have h2 : |(τ - τ₀).re| ≤ ‖τ - τ₀‖ := Complex.abs_re_le_norm _
-      rw [Complex.sub_re] at h2
-      have := (abs_lt.1 (lt_of_le_of_lt h2 h1)).1
-      linarith
-    rw [← mul_assoc, norm_mul, norm_laplace_integrand a τ hu', norm_neg, Complex.norm_real,
-      Real.norm_of_nonneg hu'.le]
-    calc u ^ (a.re - 1) * Real.exp (-(τ.re * u)) * u
-        = u ^ a.re * Real.exp (-(τ.re * u)) := by
-          rw [mul_right_comm, ← Real.rpow_add_one hu'.ne']; ring_nf
-      _ ≤ u ^ a.re * Real.exp (-(c * u)) := by
-          gcongr
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun u hu τ _ => ?_)
-    have h1 : HasDerivAt (fun τ : ℂ => -(τ * u)) (-(1 * (u : ℂ))) τ :=
-      ((hasDerivAt_id τ).mul_const (u : ℂ)).neg
-    have h2 := h1.cexp.const_mul ((u : ℂ) ^ (a - 1))
-    simpa using h2
-
-/- **Complex Laplace transform of a power**: `∫_0^∞ u^{a−1} e^{−τu} du = Γ(a) τ^{−a}` for
-`Re a > 0`,
-`Re τ > 0` (principal power). Mathlib has the real-rate case; the complex rate follows by the
-    identity theorem. -/
-private theorem laplace_cpow {a : ℂ} (ha : 0 < a.re) {τ : ℂ} (hτ : 0 < τ.re) :
-    ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * cexp (-(τ * u)) = Gamma a * τ ^ (-a) := by
-  set U : Set ℂ := {z | 0 < z.re} with hU
-  have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
-  have hF : AnalyticOnNhd ℂ (fun τ : ℂ => ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * cexp (-(τ * u)))
-      U :=
-    DifferentiableOn.analyticOnNhd (fun z hz => (hasDerivAt_laplace_cpow ha
-        hz).differentiableAt.differentiableWithinAt) hUo
-  have hG : AnalyticOnNhd ℂ (fun τ : ℂ => Gamma a * τ ^ (-a)) U := by
-    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) hUo
-    refine (DifferentiableAt.const_mul ?_ _).differentiableWithinAt
-    exact differentiableAt_id.cpow_const (mem_slitPlane_iff.2 (Or.inl hz))
-  have hreal : ∀ t : ℝ, 0 < t →
-      (∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * cexp (-((t : ℂ) * u))) = Gamma a *
-          (t : ℂ) ^ (-a) := by
-    intro t ht
-    rw [integral_cpow_mul_exp_neg_mul_Ioi ha ht, one_div, Complex.inv_cpow _ _ (by
-      rw [Complex.arg_ofReal_of_nonneg ht.le]; exact Real.pi_ne_zero.symm), ← Complex.cpow_neg,
-          mul_comm]
-  have hfreq : ∃ᶠ z in 𝓝[≠] (1 : ℂ), (fun τ : ℂ => ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (a - 1) * cexp
-      (-(τ * u))) z =
-      (fun τ : ℂ => Gamma a * τ ^ (-a)) z := by
-    have ht : Tendsto (fun n : ℕ => ((1 + 1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝[≠] (1 : ℂ)) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
-      · have : Tendsto (fun n : ℕ => (1 + 1 / ((n : ℝ) + 1) : ℝ)) atTop (𝓝 (1 + 0)) :=
-          tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat
-        have h2 := (continuous_ofReal.tendsto _).comp this
-        simp only [Function.comp_def, add_zero] at h2
-        exact_mod_cast h2
-      · simp only [mem_compl_iff, mem_singleton_iff]
-        intro h
-        have h' : (1 + 1 / ((n : ℝ) + 1) : ℝ) = 1 := by exact_mod_cast h
-        have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-        linarith
-    refine ht.frequently (Frequently.of_forall fun n => ?_)
-    exact hreal _ (by positivity)
-  exact hF.eqOn_of_preconnected_of_frequently_eq hG (convex_halfSpace_re_gt 0).isPreconnected
-    (by simp [hU]) hfreq hτ
+  exact Complex.integrableOn_cpow_mul_exp_neg_mul_Ioi ha hτ
 
 /-! ### The vertical line `τ = y + iθ` -/
 
@@ -251,8 +155,9 @@ theorem fourier_gL {s y : ℝ} (hs : 0 < s) (hy : 0 < y) (ξ : ℝ) :
       congr 2
       simp only [tauL]; push_cast; ring
     · simp [gL, indicator_of_notMem hv]
-  rw [this, integral_indicator measurableSet_Ioi, laplace_cpow (by simpa using hs)
-      (by simpa using hy)]
+  rw [this, integral_indicator measurableSet_Ioi,
+    Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos (by simpa using hs) (by simpa using hy),
+    mul_comm]
 
 theorem integrable_fourier_gL {s y : ℝ} (hs : 1 < s) (hy : 0 < y) : Integrable (𝓕 (gL s y)) := by
   have : 𝓕 (gL s y) = fun ξ => Gamma s * tauL y (2 * Real.pi * ξ) ^ (-(s : ℂ)) :=
