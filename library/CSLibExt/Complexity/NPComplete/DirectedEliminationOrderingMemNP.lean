@@ -10,12 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DirectedEliminationOrderingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Cslib.Foundations.Data.List.IsChainFromTo
 import Mathlib.Data.Finset.Max
 import Mathlib.Logic.Equiv.Fintype
@@ -23,15 +20,16 @@ import Mathlib.Logic.Equiv.Fintype
 /-!
 # DIRECTED ELIMINATION ORDERING belongs to NP
 
-A yes-instance has a certificate of at most `64 * (|x| + 1)^3` bits consisting of ranks on
-input arc endpoints and a list of at most `K` extra arcs.
+A yes-instance has an accepted certificate, consisting of ranks on input arc endpoints and a list
+of at most `K` extra arcs, of encoded length at most `64 * (m + 1)^3`, where `m` is the length of
+the canonical encoding of the instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedEliminationOrdering
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 section Paths
 
@@ -256,263 +254,66 @@ private theorem complete {i : DirectedEliminationOrderingInstance} (hw : WellFor
     obtain ⟨x, -, rfl⟩ := (hR r).mp hr
     exact ⟨x.isLt, (f x).isLt⟩
 
-/-! ### Raw verifier
-
-Each `allF` passes the same framed context to each iteration. In the three nested loops the
-context first holds the ranks and both arc lists, then also the first row, and finally just
-the first two rows and both arc lists. Comparisons use decoded numbers, not raw codes. -/
-
-open Computability
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
-
-private def key : Bits → ℕ := decodeNat ∘ firstFrame
-private def rank : Bits → ℕ := decodeNat ∘ afterFrame
-
-private def hasKey (R x : Bits) := anyF (fun k r => decide (key r = decodeNat k)) x R
-
-private def covers (R e : Bits) := hasKey R (firstFrame e) && hasKey R (afterFrame e)
-
-private def compatible (r s : Bits) := !decide (rank r = rank s) || decide (key r = key s)
-
-private def rankOk (ctx r : Bits) :=
-  decide (rank r < key ctx) && allF compatible r (afterFrame ctx)
-
-private def hasArc (E x y : Bits) :=
-  anyF (fun k e => decide (key e = key k) && decide (rank e = rank k)) (delimit x ++ y) E
-
-private def joined (d a b : Bits) :=
-  hasArc (firstFrame d) (firstFrame a) (firstFrame b) ||
-    hasArc (afterFrame d) (firstFrame a) (firstFrame b)
-
-private def triangle (d a b c : Bits) :=
-  decide (key a = key c) || (!decide (rank b < rank a) || (!decide (rank b < rank c) ||
-    (!(joined d a b) || (!(joined d b c) || joined d a c))))
-
-private def inner (ctx c : Bits) :=
-  triangle (afterFrame (afterFrame ctx)) (firstFrame (afterFrame ctx)) (firstFrame ctx) c
-
-private def middle (ctx b : Bits) :=
-  allF inner (delimit b ++ (delimit (firstFrame ctx) ++ afterFrame (afterFrame ctx)))
-    (firstFrame (afterFrame ctx))
-
-private def outer (ctx a : Bits) := allF middle (delimit a ++ ctx) (firstFrame ctx)
-
-private noncomputable def wellFormedRaw (x : Bits) :=
-  let E := firstFrame (afterFrame x)
-  MinimumEquivalentDigraph.exists_polyNodupPairs.choose E &&
-    allF MinimumEquivalentDigraph.arcOkRaw (firstFrame x) E
-
-private theorem wellFormedRaw_iff {x : Bits} {i : DirectedEliminationOrderingInstance}
-    (hx : bitDecode x = some i) : wellFormedRaw x = true ↔ WellFormed i := by
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨he, -⟩ := decode_pair_fields hrest
-  rw [wellFormedRaw, Bool.and_eq_true,
-    MinimumEquivalentDigraph.exists_polyNodupPairs.choose_spec.2 _ _ he,
-    allF_decode he (fun _ _ ha => MinimumEquivalentDigraph.arcOkRaw_eq _ ha), Option.some.inj hn]
-  simp [WellFormed, MinimumEquivalentDigraph.arcOk, and_assoc]
-
-private noncomputable def checkFill (x w : Bits) :=
-  let E := firstFrame (afterFrame x)
-  let F := firstFrame w
-  let R := afterFrame w
-  wellFormedRaw x &&
-    (!frameLt (afterFrame (afterFrame x)) F && (allF covers R E &&
-    (allF rankOk (delimit (firstFrame x) ++ R) R &&
-      allF outer (delimit R ++ (delimit E ++ F)) R)))
-
-private noncomputable def verifyFill (q : Bits × Bits) :=
-  (bitDecode (α := DirectedEliminationOrderingInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && checkFill q.1 q.2
-
-private theorem everyRow {P : Bits → Bits → Bool} {Q : ℕ × ℕ → Prop} {ctx x : Bits} {rs : Rows}
-    (h : bitDecode x = some rs)
-    (hp : ∀ b r, bitDecode b = some r → (P ctx b = true ↔ Q r)) :
-    allF P ctx x = true ↔ ∀ r ∈ rs, Q r := by
-  classical
-  rw [allF_decode (Q := fun r => decide (Q r)) h (fun b r hb => by
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]; exact hp b r hb)]
-  simp
-
-private theorem fields {b : Bits} {r : ℕ × ℕ} (h : bitDecode b = some r) :
-    key b = r.1 ∧ rank b = r.2 :=
-  ⟨Option.some.inj (decode_pair_fields h).1, Option.some.inj (decode_pair_fields h).2⟩
-
-private theorem hasKey_iff {R : Bits} {rs : Rows} (h : bitDecode R = some rs) (x : Bits) :
-    hasKey R x = true ↔ covered rs (decodeNat x) := by
-  rw [hasKey, anyF_decode (Q := fun r => decide (r.1 = decodeNat x)) h
-    (fun b r hb => by simp [(fields hb).1])]
-  simp [covered]
-
-private theorem hasArc_iff {E : Bits} {es : Rows} (h : bitDecode E = some es) (x y : Bits) :
-    hasArc E x y = true ↔ (decodeNat x, decodeNat y) ∈ es := by
-  rw [hasArc, anyF_decode (Q := fun e => decide (e = (decodeNat x, decodeNat y))) h
-    (fun b r hb => by
-      rw [Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_iff, decide_eq_true_iff,
-        decide_eq_true_iff, (fields hb).1, (fields hb).2]
-      simp [key, rank, Prod.ext_iff])]
-  simp
-
-private theorem joined_iff {E F : Bits} {es fs : Rows} (he : bitDecode E = some es)
-    (hf : bitDecode F = some fs) (a b : Bits) :
-    joined (delimit E ++ F) a b = true ↔ edge es fs (key a) (key b) := by
-  simp only [joined, firstFrame_delimit, afterFrame_delimit, Bool.or_eq_true,
-    hasArc_iff he, hasArc_iff hf, edge, key, Function.comp_apply]
-
-private theorem checkFill_iff {x w : Bits} {i : DirectedEliminationOrderingInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkFill x w = true ↔ Valid i c.1 c.2 := by
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields hrest
-  obtain ⟨hf, hr⟩ := decode_pair_fields hw
-  simp only [checkFill, Bool.and_eq_true, wellFormedRaw_iff hx,
-    frameLt_decode hf, Option.some.inj hk, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    Valid]
-  refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr ?_ (and_congr ?_ ?_)))
-  · apply everyRow he
-    intro b e hb
-    rw [covers, Bool.and_eq_true, hasKey_iff hr, hasKey_iff hr,
-      Option.some.inj (decode_pair_fields hb).1, Option.some.inj (decode_pair_fields hb).2]
-  · apply everyRow hr
-    intro b r hb
-    simp only [rankOk, key, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      (fields hb).2, Option.some.inj hn, Bool.and_eq_true, decide_eq_true_eq]
-    refine and_congr Iff.rfl (everyRow hr ?_)
-    intro d s hd
-    simp [compatible, (fields hb).1, (fields hb).2, (fields hd).1, (fields hd).2, imp_iff_not_or]
-  · apply everyRow hr
-    intro a u ha
-    rw [outer, firstFrame_delimit]
-    apply everyRow hr
-    intro b v hb
-    simp only [middle, firstFrame_delimit, afterFrame_delimit]
-    apply everyRow hr
-    intro d z hd
-    simp only [inner, firstFrame_delimit, afterFrame_delimit, triangle, Bool.or_eq_true,
-      Bool.not_eq_true', Bool.eq_false_iff, decide_eq_true_eq, joined_iff he hf,
-      (fields ha).1, (fields ha).2, (fields hb).2, (fields hd).1, (fields hd).2]
-    simp only [imp_iff_not_or, ne_eq, not_not, decide_eq_true_eq, joined_iff he hf,
-      (fields ha).1, (fields hb).1, (fields hd).1]
-
 /-! ### Polynomial running time and certificate length -/
 
-private theorem polyJoined {D A B : Bits → Bits} (hd : IsPolyTime D) (ha : IsPolyTime A)
-    (hb : IsPolyTime B) : IsPolyTime fun s => joined (D s) (A s) (B s) := by
-  have l := polyFirstFrame
-  have r := polyAfterFrame
-  have matchPair : IsPolyTime fun s =>
-      decide (key (afterFrame s) = key (firstFrame s)) &&
-      decide (rank (afterFrame s) = rank (firstFrame s)) :=
-    combine Bool.and (polyNatEq (r.comp l) (l.comp l)) (polyNatEq (r.comp r) (l.comp r))
-  have h := polyPack (ha.comp l) (hb.comp l)
-  exact combine Bool.or (polyAnyF matchPair h (hd.comp l)) (polyAnyF matchPair h (hd.comp r))
+private instance instDecidableEdge (E F : Rows) (x y : ℕ) : Decidable (edge E F x y) := by
+  unfold edge
+  infer_instance
 
-private theorem polyInner : IsPolyTime fun s => inner (firstFrame s) (afterFrame s) := by
-  have l := polyFirstFrame
-  have r := polyAfterFrame
-  have a := (l.comp r).comp l
-  have b := l.comp l
-  have c := r
-  have d := (l.comp r).comp r
-  exact combine Bool.or (polyNatEq (a.comp l) (c.comp l))
-    (combine Bool.or (polyNotB (polyNatLt (b.comp r) (a.comp r)))
-      (combine Bool.or (polyNotB (polyNatLt (b.comp r) (c.comp r)))
-        (combine Bool.or (polyNotB (polyJoined d a b))
-          (combine Bool.or (polyNotB (polyJoined d b c)) (polyJoined d a c)))))
+private instance instDecidableValid (i : DirectedEliminationOrderingInstance) (F R : Rows) :
+    Decidable (Valid i F R) := by
+  unfold Valid WellFormed covered
+  infer_instance
 
-private theorem polyCheckFill {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => checkFill (X s) (W s) := by
-  have l := polyFirstFrame
-  have r := polyAfterFrame
-  have hkey : IsPolyTime fun s => decide (key (afterFrame s) = decodeNat (firstFrame s)) :=
-    polyNatEq (r.comp l) l
-  have hc : IsPolyTime fun s => covers (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyAnyF hkey (r.comp l) l) (polyAnyF hkey (r.comp r) l)
-  have hcomp : IsPolyTime fun s => compatible (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyNatEq (l.comp r) (r.comp r))) (polyNatEq (l.comp l) (r.comp l))
-  have hr : IsPolyTime fun s => rankOk (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatLt (r.comp r) (l.comp l)) (polyAllF hcomp r (l.comp r))
-  have hm : IsPolyTime fun s => middle (firstFrame s) (afterFrame s) :=
-    polyAllF polyInner (polyPack r (polyPack (l.comp l) ((l.comp r).comp r))) ((l.comp r).comp l)
-  have ho : IsPolyTime fun s => outer (firstFrame s) (afterFrame s) :=
-    polyAllF hm (polyPack r l) (l.comp l)
-  have hE := (hx.comp r).comp l
-  have hF := hw.comp l
-  have hR := hw.comp r
-  have hValid : IsPolyTime fun s => wellFormedRaw (X s) :=
-    combine Bool.and (hE.comp MinimumEquivalentDigraph.exists_polyNodupPairs.choose_spec.1)
-      (polyAllF MinimumEquivalentDigraph.polyArcOkRaw (hx.comp l) hE)
-  exact combine Bool.and hValid
-    (combine Bool.and (polyNotB (polyFrameLt ((hx.comp r).comp r) hF))
-      (combine Bool.and (polyAllF hc hR hE)
-        (combine Bool.and (polyAllF hr (polyPack (hx.comp l) hR) hR)
-          (polyAllF ho (polyPack hR (polyPack hE hF)) hR))))
+/-- The test of `Valid` on a decoded instance and a decoded certificate is raw polynomial-time. -/
+private theorem polyValid : PolyRaw fun q : DirectedEliminationOrderingInstance × Cert =>
+    decide (Valid q.1 q.2.1 q.2.2) := by
+  simp only [Valid, WellFormed, covered, ← List.dedup_eq_self, ← not_lt, ne_eq, imp_iff_not_or,
+    Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem, List.decide_exists_mem]
+  simp only [edge, Bool.decide_or]
+  fun_prop
 
-open Cslib.Complexity.PolynomialEncoding
-
-private theorem polyVerifyFill : IsPolyTime verifyFill := by
-  have hrows : PolyDecodable Rows :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi : PolyDecodable DirectedEliminationOrderingInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hrows polyDecodable_nat)
-  have hc : PolyDecodable Cert := polyDecodable_prod hrows hrows
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) (polyCheckFill hx hw)) ?_
-  rintro ⟨x, w⟩
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verifyFill]
-
-private theorem shortCert {x : Bits} {i : DirectedEliminationOrderingInstance} {F R : Rows}
-    (hx : bitDecode x = some i) (hs : Small i F R) :
-    (bitEncode (F, R)).length ≤ 64 * (x.length + 1) ^ 3 := by
+/-- If `Small i F R` holds, then the encoding of `(F, R)` has length at most `64 * (m + 1) ^ 3`,
+where `m` is the length of the canonical encoding of `i`. -/
+private theorem shortCert {i : DirectedEliminationOrderingInstance} {F R : Rows}
+    (hs : Small i F R) :
+    (bitEncode (F, R)).length ≤ 64 * ((bitEncode i).length + 1) ^ 3 := by
   obtain ⟨hF, hR, hf, hr⟩ := hs
-  have he : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn : i.1.size ≤ x.length := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hx
-    have h := MinimumEquivalentDigraph.size_decodeNat_le p
-    rw [Option.some.inj hp] at h
-    rw [List.length_append, length_delimit]
-    omega
+  have hi := length_bitEncode_prod i
+  have hi' := length_bitEncode_prod i.2
+  have he := length_le_length_bitEncode i.2.1
+  rw [BinaryNatEncoding.length_bitEncode] at hi
+  generalize (bitEncode i).length = m at *
   have bound (L : Rows) (h : ∀ e ∈ L, e.1 < i.1 ∧ e.2 < i.1) :
-      (bitEncode L).length ≤ L.length * (2 * (3 * x.length + 1) + 1) := by
-    apply MinimumEquivalentDigraph.length_encode_list_le
-    intro e hmem
-    have h₁ := (Nat.size_le_size (h e hmem).1.le).trans hn
-    have h₂ := (Nat.size_le_size (h e hmem).2.le).trans hn
+      (bitEncode L).length ≤ L.length * (2 * (3 * m + 1) + 1) := by
+    refine length_bitEncode_list_le fun e hmem => ?_
+    have h₁ := Nat.size_le_size (h e hmem).1.le
+    have h₂ := Nat.size_le_size (h e hmem).2.le
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
+  have he' : 2 * i.2.1.length ≤ 2 * m := by omega
   have h₁ := (bound F hf).trans (Nat.mul_le_mul_right _
-    (hF.trans (Nat.pow_le_pow_left (Nat.mul_le_mul_left 2 he) 2)))
-  have h₂ := (bound R hr).trans (Nat.mul_le_mul_right _ (hR.trans (Nat.mul_le_mul_left 2 he)))
-  change (delimit (bitEncode F) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
+    (hF.trans (Nat.pow_le_pow_left he' 2)))
+  have h₂ := (bound R hr).trans (Nat.mul_le_mul_right _ (hR.trans he'))
+  rw [length_bitEncode_prod]
   nlinarith
 
 /-- **DIRECTED ELIMINATION ORDERING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem directedEliminationOrdering_mem_NP :
     directedEliminationOrderingDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 3, verifyFill, polyVerifyFill, fun x => ?_⟩
-  cases hx : bitDecode (α := DirectedEliminationOrderingInstance) x with
-  | none => simp [directedEliminationOrderingDec, verifyFill, hx]
-  | some i =>
-    simp only [directedEliminationOrderingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, h⟩
-      obtain ⟨F, R, hv, hs⟩ := complete hw h
-      have hc : bitDecode (α := Cert) (bitEncode (F, R)) = some (F, R) := bitDecode_bitEncode _
-      exact ⟨bitEncode (F, R), by simpa using shortCert hx hs,
-        by simp [verifyFill, hx, hc, (checkFill_iff hx hc).mpr hv]⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verifyFill, hw] at hv
-      | some c =>
-        apply sound (F := c.1) (R := c.2)
-        exact (checkFill_iff hx hw).mp (by simpa [verifyFill, hx, hw] using hv)
+  have cn := polyCanonical_nat
+  have cr := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have dr := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (polyCanonical_prod cn (polyCanonical_prod cr cn))
+    (polyDecodable_prod dn (polyDecodable_prod dr dn)) (polyCanonical_prod cr cr)
+    (polyDecodable_prod dr dr) (P := fun i => WellFormed i ∧ DirectedEliminationOrderingFeasible i)
+    (fun x => ?_) polyValid (fun _ _ h => sound (of_decide_eq_true h))
+    (64 * (Polynomial.X + 1) ^ 3) fun i h => ?_
+  · cases hx : bitDecode (α := DirectedEliminationOrderingInstance) x <;>
+      simp [directedEliminationOrderingDec, hx]
+  · obtain ⟨F, R, hv, hs⟩ := complete h.1 h.2
+    exact ⟨(F, R), decide_eq_true hv, by simpa using shortCert hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedEliminationOrdering
