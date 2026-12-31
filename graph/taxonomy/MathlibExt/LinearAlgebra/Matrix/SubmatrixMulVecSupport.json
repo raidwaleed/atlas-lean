@@ -1,0 +1,1 @@
+{"module": "MathlibExt/LinearAlgebra/Matrix/SubmatrixMulVecSupport", "title": "Restricting a matrix product to the support of its vector", "to": "LinearAlgebra/matrix-algebra"}
