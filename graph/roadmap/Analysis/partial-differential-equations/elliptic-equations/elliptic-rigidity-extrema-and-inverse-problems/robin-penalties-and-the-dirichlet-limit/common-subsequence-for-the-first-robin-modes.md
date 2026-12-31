@@ -25,6 +25,7 @@ Weak convergence means convergence under every continuous linear functional. The
 
 ## Proof depends on
 
+- [Uniform energy and trace bounds for the first Robin modes](uniform-energy-and-trace-bounds-for-the-first-robin-modes.md)
 - [Eigenvalue comparison under a larger Dirichlet part](eigenvalue-comparison-under-a-larger-dirichlet-part.md)
 - [Completeness of Sobolev spaces on open domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
 - [Rellich–Kondrachov compactness on bounded $C^1$ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md)
@@ -32,10 +33,11 @@ Weak convergence means convergence under every continuous linear functional. The
 - [Bounded operators preserve weak convergence](../../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-apply-of-forall-tendsto.md)
 - [Trace characterization of the zero-boundary Sobolev space](../../../../function-spaces/sobolev-spaces-and-variational-foundations/trace-characterization-of-zero-boundary-sobolev.md)
 - [Cauchy–Schwarz inequality](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](../../../../banach-spaces/geometry-of-banach-spaces/exists-subseq-tendsto-real-dual-of-norm.md), applied in the real Hilbert space $H^1(\Omega)$
 
 ## Expansion
 
-Separate the uniform energy and trace estimates for normalized modes from the simultaneous compactness statement. Include preservation of every pairwise volume inner product and identification of the limiting trace on the entire boundary.
+The uniform energy and trace estimates for normalized modes have a page, listed above. The simultaneous compactness, the preservation of the volume inner products and the identification of the limiting trace on the entire boundary use only the pages listed above, so no further steps need pages.
 
 ## Sources
 
