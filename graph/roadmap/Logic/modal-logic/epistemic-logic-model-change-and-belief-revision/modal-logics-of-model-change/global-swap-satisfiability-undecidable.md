@@ -23,7 +23,7 @@ remember (§3, Definition 6, p. 5).
 ## Proof depends on
 
 - [Monomodal memory logic](monomodal-memory-logic.md)
-- [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
+- [Monomodal memory logic satisfiability is undecidable](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 - [Proper normal form of a memory-logic formula](memory-logic-proper-normal-form.md)
 - [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
 - [Modal depth of a memory-logic formula](memory-logic-modal-depth.md)

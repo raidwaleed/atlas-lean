@@ -6,7 +6,7 @@ $\langle br\rangle$ as a relation-changing diamond in addition to the basic moda
 connectives. The diamond performs insertion of a missing edge leaving the current world and
 then moves to the other endpoint.
 
-**Reduction.** The starting problem is [monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md).
+**Reduction.** The starting problem is [monomodal memory logic satisfiability](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md).
 The [local bridge reduction](memory-to-local-bridge.md) represents remembering a world by
 adding an edge to a spy world and an edge back.
 
@@ -18,7 +18,7 @@ adding an edge to a spy world and an edge back.
 
 ## Proof depends on
 
-- [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
+- [Monomodal memory logic satisfiability is undecidable](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 - [Memory satisfiability reduces to local bridge satisfiability](memory-to-local-bridge.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 

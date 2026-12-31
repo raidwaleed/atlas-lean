@@ -6,7 +6,7 @@ $\langle sb\rangle$ as a relation-changing diamond in addition to the basic moda
 connectives. The diamond performs deletion of an existing edge leaving the current world and
 then moves to the other endpoint.
 
-**Reduction.** The starting problem is [monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md).
+**Reduction.** The starting problem is [monomodal memory logic satisfiability](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md).
 The [local sabotage reduction](memory-to-local-sabotage.md) represents remembering a world by
 removing both edges between that world and a spy point.
 
@@ -18,7 +18,7 @@ removing both edges between that world and a spy point.
 
 ## Proof depends on
 
-- [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
+- [Monomodal memory logic satisfiability is undecidable](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 - [Memory satisfiability reduces to local sabotage satisfiability](memory-to-local-sabotage.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
