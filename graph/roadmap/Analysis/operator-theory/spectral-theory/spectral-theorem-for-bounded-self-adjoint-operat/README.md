@@ -26,6 +26,8 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
 - [Weak convergence of scalar spectral measures under strong resolvent convergence](weak-convergence-of-scalar-spectral-measures.md)
 - [First-return intensities of a positive heat step](first-return-intensities-of-a-positive-heat-step.md)
+- [Two measurable branches for a real multiplier](two-measurable-branches-for-a-real-multiplier.md)
+- [When the diagonal map for a sum of measures is onto](when-the-diagonal-map-for-a-sum-of-measures-is-onto.md)
 - [Trace normalization after a measurable change of spectral coordinates](trace-normalization-for-two-spectral-channels.md)
 
 ## Sources
