@@ -76,6 +76,7 @@ $2\mathbb{Z}\zeta(3)+\mathbb{Z} = \{2u\zeta(3)+v:u,v\in\mathbb{Z}\}$.
 ## Proof depends on
 
 - [Rhin–Viola permutation group for $\zeta(3)$ via Bailey's transformation](rhin-viola-zeta-three-permutation-group.md)
+- [Primewise denominator cancellation for a family of linear forms](../primewise-denominator-cancellation.md), for the last three steps and the passage to integer coefficients, with $L=2\mathbb Z\zeta(3)+\mathbb Z$
 
 ## Expansion
 
