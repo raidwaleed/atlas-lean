@@ -27,12 +27,6 @@ nonzero nonunit that is not a finite product of irreducibles, even if $w$ is a u
 - [Polynomials in one variable](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the coefficient ring $\mathbb F_p[w]$ and for multiplication after clearing negative powers of $x$.
 - Degrees add for nonzero polynomials over a field. In a Laurent polynomial ring over a domain both the least and greatest exponents of nonzero terms add under multiplication.
 
-## Expansion
-
-Identify the coefficient ring using transcendence. Determine the possible coefficients
-and exponents of divisors of $w$, distinguishing divisibility by $w$ in the coefficient
-ring from divisibility in $R$.
-
 ## Sources
 
 The unit, divisor and factorization statements are derived here for the

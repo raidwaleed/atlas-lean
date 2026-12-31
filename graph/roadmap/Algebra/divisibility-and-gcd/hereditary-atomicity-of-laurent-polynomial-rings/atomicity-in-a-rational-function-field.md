@@ -20,12 +20,6 @@ field $K(x)$. No uniqueness of the factorization is asserted.
 - [The multiset of polynomial roots](../../zeros-of-polynomials/polynomial-root-multiset.md), for finiteness of the set of finite zeros.
 - [Root multiplicity in a product](../../zeros-of-polynomials/taylor-expansion-and-double-roots/repeated-roots-of-new-polynomial-pell-factors/multiplicities-and-distinct-roots/product-multiplicity.md), for additivity at finite points. At infinity use additivity of degree for products of nonzero polynomials.
 
-## Expansion
-
-Count the zeros with multiplicity at points where the entire subring is free of poles,
-including infinity when applicable. Separate additivity of this count from the induction
-that produces a factorization.
-
 ## Sources
 
 The statement is derived here for the rational function field in the
