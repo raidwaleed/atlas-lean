@@ -51,14 +51,16 @@ namespace Cslib.Algorithms.Lean.MarkovDecision
 
 variable {S A : Type*} [Fintype S] {M : MDP S A ℝ} {γ : ℝ}
 
--- Averaging against an invariant vector absorbs one transition of the policy.
-private theorem sum_mul_sum_prob_mul_of_invariant {π : S → A} {d : S → ℝ}
-    (hd : ∀ y, ∑ s, d s * M.prob s (π s) y = d y) (g : S → ℝ) :
-    ∑ s, d s * ∑ y, M.prob s (π s) y * g y = ∑ y, d y * g y := by
-  simp only [Finset.mul_sum]
-  rw [Finset.sum_comm]
+-- For finite states and a deterministic policy, weighting its Bellman update by any invariant
+-- real vector gives the weighted reward plus `γ` times the weighted input, for any real `γ`.
+private theorem sum_mul_policyBellman_of_invariant {π : S → A} {d : S → ℝ}
+    (hd : ∀ y, ∑ s, d s * M.prob s (π s) y = d y) (W : S → ℝ) :
+    ∑ s, d s * policyBellman M γ π W s =
+      ∑ s, d s * M.reward s (π s) + γ * ∑ s, d s * W s := by
+  simp only [policyBellman, qValue, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
+  rw [add_right_inj, Finset.sum_comm]
   refine Finset.sum_congr rfl fun y _ => ?_
-  rw [← hd y, Finset.sum_mul]
+  rw [← hd y, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun s _ => by ring
 
 /-- **For a finite discounted Markov decision process with $0 \le \gamma < 1$, a deterministic
@@ -97,31 +99,14 @@ theorem sum_mul_policyValue_eq_of_invariant [Fintype A] [Nonempty A] (hM : M.Sto
         ∑ s, d s * (optimalValue M γ hM hγ0 hγ1 s - W s) -
           (∑ s, d s * (bellman M γ W s - W s)) / (1 - γ) := by
   have h1γ : (1 - γ) ≠ 0 := by linarith
-  set V := policyValue M γ hM hγ0 hγ1 π
-  have item1 : ∀ W : S → ℝ, ∑ s, d s * V s =
+  have hV := sum_mul_policyBellman_of_invariant (γ := γ) hd (policyValue M γ hM hγ0 hγ1 π)
+  rw [policyBellman_policyValue hM hγ0 hγ1 π] at hV
+  have item1 : ∀ W : S → ℝ, ∑ s, d s * policyValue M γ hM hγ0 hγ1 π s =
       ∑ s, d s * W s + (∑ s, d s * (policyBellman M γ π W s - W s)) / (1 - γ) := by
     intro W
-    have hD : ∀ s, V s - W s = (policyBellman M γ π W s - W s) +
-        γ * ∑ y, M.prob s (π s) y * (V y - W y) := fun s => by
-      have h := congrFun (policyBellman_policyValue hM hγ0 hγ1 π) s
-      simp only [policyBellman, qValue] at h ⊢
-      simp only [mul_sub, Finset.sum_sub_distrib]
-      linarith
-    have hsum : ∑ s, d s * (V s - W s) = ∑ s, d s * (policyBellman M γ π W s - W s) +
-        γ * ∑ s, d s * (V s - W s) := by
-      calc ∑ s, d s * (V s - W s) = ∑ s, (d s * (policyBellman M γ π W s - W s) +
-            γ * (d s * ∑ y, M.prob s (π s) y * (V y - W y))) :=
-            Finset.sum_congr rfl fun s _ => by rw [hD s]; ring
-        _ = ∑ s, d s * (policyBellman M γ π W s - W s) +
-            γ * ∑ s, d s * ∑ y, M.prob s (π s) y * (V y - W y) := by
-            rw [Finset.sum_add_distrib, Finset.mul_sum]
-        _ = _ := by rw [sum_mul_sum_prob_mul_of_invariant hd (fun y => V y - W y)]
-    have hVW : ∑ s, d s * (V s - W s) =
-        (∑ s, d s * (policyBellman M γ π W s - W s)) / (1 - γ) := by
-      rw [eq_div_iff h1γ]
-      linarith
-    rw [← hVW, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun s _ => by ring
+    simp only [mul_sub, Finset.sum_sub_distrib, sum_mul_policyBellman_of_invariant hd W]
+    field_simp
+    linarith
   refine ⟨item1, fun W hW => ?_⟩
   have h := item1 W
   rw [hW] at h
@@ -193,71 +178,49 @@ theorem sum_mul_optimalValue_sub_policyValue_le_of_averagePreserving [Fintype A]
   have hsumW : ∑ s, d s * W s = ∑ s, d s * bellman M γ W s := by
     conv_lhs => rw [← hW]
     exact hFd _
-  have hres : ∑ s, d s * (bellman M γ W s - W s) = 0 := by
-    simp only [mul_sub, Finset.sum_sub_distrib, hsumW, sub_self]
   have item1 : ∑ s, d s * Vp s = ∑ s, d s * W s := by
     have h := (sum_mul_policyValue_eq_of_invariant hM hγ0 hγ1 π d hd).1 W
-    rw [hgreedy, hres, zero_div, add_zero] at h
-    exact h
+    simpa only [hgreedy, mul_sub, Finset.sum_sub_distrib, hsumW, sub_self, zero_div,
+      add_zero] using h
   -- the approximation error
   have item2 : ‖Vs - W‖ ≤ ‖Vs - F Vs‖ / (1 - γ) := by
-    have hT : dist (bellman M γ Vs) (bellman M γ W) ≤ γ * dist Vs W := by
+    have hT : ‖Vs - bellman M γ W‖ ≤ γ * ‖Vs - W‖ := by
       have := (bellman_contracting hM hγ0 hγ1).dist_le_mul Vs W
-      rwa [Real.coe_toNNReal γ hγ0] at this
-    rw [dist_eq_norm, dist_eq_norm] at hT
-    have e : Vs - W = (Vs - F Vs) + (F (bellman M γ Vs) - F (bellman M γ W)) := by
-      rw [hTV, hW]; abel
-    have h1 : ‖Vs - W‖ ≤ ‖Vs - F Vs‖ + ‖F (bellman M γ Vs) - F (bellman M γ W)‖ := by
-      rw [e]; exact norm_add_le _ _
-    have h2 := hF (bellman M γ Vs) (bellman M γ W)
-    set a := ‖Vs - W‖
-    set b := ‖Vs - F Vs‖
-    set c := ‖F (bellman M γ Vs) - F (bellman M γ W)‖
-    set e' := ‖bellman M γ Vs - bellman M γ W‖
-    have h3 : a ≤ b + γ * a := by linarith
+      rwa [Real.coe_toNNReal γ hγ0, hTV, dist_eq_norm, dist_eq_norm] at this
+    have h1 := norm_sub_le_norm_sub_add_norm_sub Vs (F Vs) (F (bellman M γ W))
+    rw [hW] at h1
     rw [le_div_iff₀ h1γ]
-    linarith
+    linarith [hW ▸ hF Vs (bellman M γ W)]
   refine ⟨item1, item2, fun hd0 hd1 => ?_⟩
-  have hloss : ∑ s, d s * (Vs s - Vp s) = ∑ s, d s * (bellman M γ Vs s - bellman M γ W s) := by
-    simp only [mul_sub, Finset.sum_sub_distrib, item1, hsumW, hTV]
   have hm : ∀ m : ℝ, (∀ s, Vs s - W s ≤ m) → ∑ s, d s * (Vs s - Vp s) ≤ γ * m := by
     intro m hVm
-    have hpt : ∀ s, bellman M γ Vs s - bellman M γ W s ≤ γ * m := by
-      intro s
-      have hle : bellman M γ Vs s ≤ bellman M γ W s + γ * m :=
-        Finset.sup'_le _ _ fun a _ => by
-          have hq : qValue M γ W s a ≤ bellman M γ W s := Finset.le_sup' (qValue M γ W s)
-            (Finset.mem_univ a)
-          have hd' : qValue M γ Vs s a - qValue M γ W s a ≤ γ * m := by
-            have e : qValue M γ Vs s a - qValue M γ W s a =
-                γ * ∑ y, M.prob s a y * (Vs y - W y) := by
-              simp only [qValue, mul_sub, Finset.sum_sub_distrib]; ring
-            rw [e]
-            refine mul_le_mul_of_nonneg_left ?_ hγ0
-            calc ∑ y, M.prob s a y * (Vs y - W y) ≤ ∑ y, M.prob s a y * m :=
-                  Finset.sum_le_sum fun y _ => mul_le_mul_of_nonneg_left (hVm y) (hM.1 s a y)
-              _ = m := by rw [← Finset.sum_mul, hM.2 s a, one_mul]
-          linarith
-      linarith
-    rw [hloss]
-    calc ∑ s, d s * (bellman M γ Vs s - bellman M γ W s) ≤ ∑ s, d s * (γ * m) :=
+    have hpt (s : S) : Vs s - bellman M γ W s ≤ γ * m := by
+      obtain ⟨a, ha⟩ : ∃ a, qValue M γ Vs s a = Vs s :=
+        ⟨_, (qValue_greedy Vs s).trans (congrFun hTV s)⟩
+      have hle : Vs ≤ fun y => W y + m := fun y => sub_le_iff_le_add'.mp (hVm y)
+      rw [sub_le_iff_le_add', ← ha]
+      calc qValue M γ Vs s a ≤ qValue M γ (fun y => W y + m) s a := qValue_mono hM hγ0 hle s a
+        _ = qValue M γ W s a + γ * m := by
+          simp only [qValue, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hM.2, one_mul,
+            add_assoc]
+        _ ≤ bellman M γ W s + γ * m :=
+          add_le_add (Finset.le_sup' (qValue M γ W s) (Finset.mem_univ a)) le_rfl
+    calc ∑ s, d s * (Vs s - Vp s) = ∑ s, d s * (Vs s - bellman M γ W s) := by
+          simp only [mul_sub, Finset.sum_sub_distrib, item1, hsumW]
+      _ ≤ ∑ s, d s * (γ * m) :=
           Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (hpt s) (hd0 s)
       _ = γ * m := by rw [← Finset.sum_mul, hd1, one_mul]
-  have hnorm : ∑ s, d s * (Vs s - Vp s) ≤ γ / (1 - γ) * ‖Vs - F Vs‖ := by
-    have h := hm ‖Vs - W‖ fun s => by
-      have := norm_le_pi_norm (Vs - W) s
-      rw [Pi.sub_apply, Real.norm_eq_abs] at this
-      exact (le_abs_self _).trans this
-    calc _ ≤ γ * ‖Vs - W‖ := h
+  have hnorm : ∑ s, d s * (Vs s - Vp s) ≤ γ / (1 - γ) * ‖Vs - F Vs‖ :=
+    calc _ ≤ γ * ‖Vs - W‖ := hm _ fun s => (le_abs_self _).trans (norm_le_pi_norm (Vs - W) s)
       _ ≤ γ * (‖Vs - F Vs‖ / (1 - γ)) := mul_le_mul_of_nonneg_left item2 hγ0
       _ = γ / (1 - γ) * ‖Vs - F Vs‖ := by ring
   refine ⟨Finset.sum_nonneg fun s _ => mul_nonneg (hd0 s)
     (sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 π s)), hm, hnorm, fun f hf => ?_⟩
   have hf2 : ‖Vs - F Vs‖ ≤ 2 * ‖Vs - f‖ := by
-    have e : Vs - F Vs = (Vs - f) + (F f - F Vs) := by rw [hf]; abel
-    have h1 : ‖Vs - F Vs‖ ≤ ‖Vs - f‖ + ‖F f - F Vs‖ := by rw [e]; exact norm_add_le _ _
+    have h1 := norm_sub_le_norm_sub_add_norm_sub Vs (F f) (F Vs)
     have h2 := hF f Vs
     rw [norm_sub_rev f Vs] at h2
+    rw [hf] at h1 h2
     linarith
   calc _ ≤ γ / (1 - γ) * ‖Vs - F Vs‖ := hnorm
     _ ≤ γ / (1 - γ) * (2 * ‖Vs - f‖) :=

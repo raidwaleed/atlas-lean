@@ -61,32 +61,23 @@ private lemma abs_sub_avg_le {μ : S → A → ℝ} (hμ0 : ∀ s a, 0 ≤ μ s 
     (hX : ∀ p, |X p| ≤ B) (s : S) (a : A) :
     |X (s, a) - ∑ b, μ s b * X (s, b)| ≤ 2 * (1 - m) * B := by
   classical
-  have e : X (s, a) - ∑ b, μ s b * X (s, b) = ∑ b, μ s b * (X (s, a) - X (s, b)) := by
-    have h1 : ∑ b, μ s b * (X (s, a) - X (s, b)) =
-        (∑ b, μ s b) * X (s, a) - ∑ b, μ s b * X (s, b) := by
-      rw [sum_mul, ← sum_sub_distrib]
-      exact sum_congr rfl fun b _ => by ring
-    rw [h1, hμ1, one_mul]
-  rw [e]
-  calc |∑ b, μ s b * (X (s, a) - X (s, b))|
-      ≤ ∑ b, μ s b * (if b = a then 0 else 2 * B) := by
+  have hB : 0 ≤ B := (abs_nonneg _).trans (hX (s, a))
+  have hrest : ∑ b ∈ univ.erase a, μ s b = 1 - μ s a := by
+    rw [← hμ1 s, ← add_sum_erase _ _ (mem_univ a), add_sub_cancel_left]
+  have e : X (s, a) - ∑ b, μ s b * X (s, b) =
+      ∑ b ∈ univ.erase a, μ s b * (X (s, a) - X (s, b)) := by
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hrest, ← add_sum_erase _ _ (mem_univ a)]
+    ring
+  calc |X (s, a) - ∑ b, μ s b * X (s, b)|
+      ≤ ∑ b ∈ univ.erase a, μ s b * (2 * B) := by
+        rw [e]
         refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun b _ => ?_)
         rw [abs_mul, abs_of_nonneg (hμ0 s b)]
-        refine mul_le_mul_of_nonneg_left ?_ (hμ0 s b)
-        split_ifs with h
-        · rw [h, sub_self, abs_zero]
-        · calc |X (s, a) - X (s, b)| ≤ |X (s, a)| + |X (s, b)| := abs_sub _ _
-            _ ≤ 2 * B := by linarith [hX (s, a), hX (s, b)]
-    _ = 2 * B * (1 - μ s a) := by
-        have : ∑ b, μ s b * (if b = a then 0 else 2 * B) =
-            ∑ b, (2 * B * μ s b - if b = a then 2 * B * μ s b else 0) := by
-          refine sum_congr rfl fun b _ => ?_
-          split_ifs <;> ring
-        rw [this, sum_sub_distrib, ← mul_sum, hμ1, sum_ite_eq']
-        simp only [mem_univ, ↓reduceIte]
-        ring
+        exact mul_le_mul_of_nonneg_left ((abs_sub _ _).trans
+          (by linarith [hX (s, a), hX (s, b)])) (hμ0 s b)
     _ ≤ 2 * (1 - m) * B := by
-        nlinarith [hm s a, (abs_nonneg (X (s, a))).trans (hX (s, a))]
+        rw [← sum_mul, hrest]
+        nlinarith [hm s a]
 
 
 /-- **Geometric error bounds for the value–advantage recursion.** Let $S$ and $A$ be finite sets,
@@ -134,84 +125,55 @@ theorem valueAdvantage_recursion {μ : S → A → ℝ} (hμ0 : ∀ s a, 0 ≤ �
     ((∀ s, ∑ b, μ s b * Adv 0 (s, b) = 0) →
       dist (Qt 0) Qh ≤ dist (V 0) Vh + dist (Adv 0) Ah) := by
   -- The average of `Qt t` is `V t`.
-  have havg : ∀ t s, ∑ a, μ s a * Qt t (s, a) = V t s := by
-    intro t s
+  have havg (t s) : ∑ a, μ s a * Qt t (s, a) = V t s := by
     simp only [hQt, mul_sub, mul_add, sum_sub_distrib, sum_add_distrib, ← sum_mul, hμ1,
       one_mul]
     ring
-  have hstep : ∀ t, Qt (t + 1) = T (Qt t) := by
-    intro t
+  have hstep (t) : Qt (t + 1) = T (Qt t) := by
     funext p
-    have : ∑ b, μ p.1 b * (T (Qt t) (p.1, b) - V t p.1) =
-        ∑ b, μ p.1 b * T (Qt t) (p.1, b) - V t p.1 := by
-      simp only [mul_sub, sum_sub_distrib, ← sum_mul, hμ1, one_mul]
-    rw [hQt, hV]
-    simp only [hA]
-    rw [this]
+    simp only [hQt, hV, hA, mul_sub, sum_sub_distrib, ← sum_mul, hμ1, one_mul]
     ring
-  have hQ : ∀ t, dist (Qt t) Qh ≤ γ ^ t * dist (Qt 0) Qh := by
-    intro t
+  have hQ (t) : dist (Qt t) Qh ≤ γ ^ t * dist (Qt 0) Qh := by
     induction t with
     | zero => rw [pow_zero, one_mul]
     | succ t ih =>
-      rw [hstep, pow_succ]
-      calc dist (T (Qt t)) Qh = dist (T (Qt t)) (T Qh) := by rw [hQh]
-        _ ≤ γ * dist (Qt t) Qh := hT _ _
-        _ ≤ γ * (γ ^ t * dist (Qt 0) Qh) := mul_le_mul_of_nonneg_left ih hγ
-        _ = γ ^ t * γ * dist (Qt 0) Qh := by ring
-  have hVt : ∀ t, dist (V t) Vh ≤ γ ^ t * dist (Qt 0) Qh := by
-    intro t
-    have e1 : V t = fun s => ∑ a, μ s a * Qt t (s, a) := funext fun s => (havg t s).symm
-    have e2 : Vh = fun s => ∑ a, μ s a * Qh (s, a) := funext hVh
-    rw [e1, e2]
+      calc dist (Qt (t + 1)) Qh = dist (T (Qt t)) (T Qh) := by rw [hstep, hQh]
+        _ ≤ γ * (γ ^ t * dist (Qt 0) Qh) := (hT _ _).trans (mul_le_mul_of_nonneg_left ih hγ)
+        _ = γ ^ (t + 1) * dist (Qt 0) Qh := by ring
+  have hVt (t) : dist (V t) Vh ≤ γ ^ t * dist (Qt 0) Qh := by
+    rw [← funext (havg t), funext hVh]
     exact (dist_avg_le hμ0 hμ1 _ _).trans (hQ t)
   -- The decomposition of the initial error.
-  have hAvg : ∀ s, ∑ b, μ s b * Ah (s, b) = 0 := by
-    intro s
+  have hAvg (s) : ∑ b, μ s b * Ah (s, b) = 0 := by
     simp only [hAh, mul_sub, sum_sub_distrib, ← sum_mul, hμ1, one_mul, ← hVh, sub_self]
-  have hdec : ∀ p, Qt 0 p - Qh p = (V 0 p.1 - Vh p.1) + ((Adv 0 p - Ah p) -
-      ∑ b, μ p.1 b * (Adv 0 (p.1, b) - Ah (p.1, b))) := by
-    intro p
-    rw [hQt, show Qh p = Vh p.1 + Ah p by rw [hAh]; ring]
-    simp only [mul_sub, sum_sub_distrib, hAvg, sub_zero]
-    ring
-  have hVp : ∀ s, |V 0 s - Vh s| ≤ dist (V 0) Vh := fun s => by
-    rw [← Real.dist_eq]; exact dist_le_pi_dist (V 0) Vh s
-  refine ⟨hstep, hVt, fun t => ?_, fun m hm => ?_, fun h0 => ?_⟩
+  have hdec {C : ℝ} (hC : 0 ≤ C) (h : ∀ s a, |(Adv 0 (s, a) - Ah (s, a)) -
+      ∑ b, μ s b * (Adv 0 (s, b) - Ah (s, b))| ≤ C) : dist (Qt 0) Qh ≤ dist (V 0) Vh + C := by
+    refine (dist_pi_le_iff (add_nonneg dist_nonneg hC)).2 fun ⟨s, a⟩ => ?_
+    calc dist (Qt 0 (s, a)) (Qh (s, a)) = |(V 0 s - Vh s) + ((Adv 0 (s, a) - Ah (s, a)) -
+          ∑ b, μ s b * (Adv 0 (s, b) - Ah (s, b)))| := by
+            rw [Real.dist_eq, hQt, show Qh (s, a) = Vh s + Ah (s, a) by rw [hAh]; ring]
+            simp only [mul_sub, sum_sub_distrib, hAvg, sub_zero]
+            ring_nf
+      _ ≤ _ := (abs_add_le _ _).trans (add_le_add (dist_le_pi_dist (V 0) Vh s) (h s a))
+  refine ⟨hstep, hVt, fun t => ?_, fun m hm => ?_, fun h0 => hdec dist_nonneg fun s a => ?_⟩
   · refine (dist_pi_le_iff (by positivity)).2 fun p => ?_
     rw [Real.dist_eq, hA, hAh, ← hstep]
-    have h1 : |Qt (t + 1) p - Qh p| ≤ γ ^ (t + 1) * dist (Qt 0) Qh := by
-      rw [← Real.dist_eq]; exact (dist_le_pi_dist _ _ p).trans (hQ (t + 1))
-    have h2 : |V t p.1 - Vh p.1| ≤ γ ^ t * dist (Qt 0) Qh := by
-      rw [← Real.dist_eq]; exact (dist_le_pi_dist _ _ p.1).trans (hVt t)
     calc |Qt (t + 1) p - V t p.1 - (Qh p - Vh p.1)|
         = |(Qt (t + 1) p - Qh p) - (V t p.1 - Vh p.1)| := by ring_nf
       _ ≤ |Qt (t + 1) p - Qh p| + |V t p.1 - Vh p.1| := abs_sub _ _
-      _ ≤ γ ^ (t + 1) * dist (Qt 0) Qh + γ ^ t * dist (Qt 0) Qh := add_le_add h1 h2
+      _ ≤ γ ^ (t + 1) * dist (Qt 0) Qh + γ ^ t * dist (Qt 0) Qh :=
+        add_le_add ((dist_le_pi_dist (Qt (t + 1)) Qh p).trans (hQ (t + 1)))
+          ((dist_le_pi_dist (V t) Vh p.1).trans (hVt t))
       _ = γ ^ t * (1 + γ) * dist (Qt 0) Qh := by ring
   · rcases isEmpty_or_nonempty (S × A) with hE | ⟨⟨s₀, a₀⟩⟩
-    · have h1 : Qt 0 = Qh := Subsingleton.elim _ _
-      have h2 : Adv 0 = Ah := Subsingleton.elim _ _
-      rw [h1, h2, dist_self, dist_self, mul_zero, add_zero]
+    · rw [Subsingleton.elim (Qt 0) Qh, Subsingleton.elim (Adv 0) Ah, dist_self, dist_self,
+        mul_zero, add_zero]
       exact dist_nonneg
     have hm1 : m ≤ 1 := (hm s₀ a₀).trans (by
       rw [← hμ1 s₀]; exact single_le_sum (fun b _ => hμ0 s₀ b) (mem_univ a₀))
-    refine (dist_pi_le_iff (add_nonneg dist_nonneg
-      (mul_nonneg (by linarith) dist_nonneg))).2 fun p => ?_
-    obtain ⟨s, a⟩ := p
-    rw [Real.dist_eq, hdec]
-    have hc := abs_sub_avg_le hμ0 hμ1 hm (X := fun q => Adv 0 q - Ah q)
-      (B := dist (Adv 0) Ah) (fun q => by
-        rw [← Real.dist_eq]; exact dist_le_pi_dist (Adv 0) Ah q) s a
-    exact (abs_add_le _ _).trans (add_le_add (hVp s) hc)
-  · refine (dist_pi_le_iff (add_nonneg dist_nonneg dist_nonneg)).2 fun p => ?_
-    obtain ⟨s, a⟩ := p
-    rw [Real.dist_eq, hdec]
-    have hz : ∑ b, μ s b * (Adv 0 (s, b) - Ah (s, b)) = 0 := by
-      simp only [mul_sub, sum_sub_distrib, h0, hAvg, sub_self]
-    rw [hz, sub_zero]
-    have hA0 : |Adv 0 (s, a) - Ah (s, a)| ≤ dist (Adv 0) Ah := by
-      rw [← Real.dist_eq]; exact dist_le_pi_dist (Adv 0) Ah (s, a)
-    exact (abs_add_le _ _).trans (add_le_add (hVp s) hA0)
+    exact hdec (mul_nonneg (by linarith) dist_nonneg) (abs_sub_avg_le hμ0 hμ1 hm
+      (X := fun q => Adv 0 q - Ah q) (dist_le_pi_dist (Adv 0) Ah))
+  · simp only [mul_sub, sum_sub_distrib, h0, hAvg, sub_self, sub_zero]
+    exact dist_le_pi_dist (Adv 0) Ah (s, a)
 
 end Cslib.Algorithms.Lean.MarkovDecision.ValueAdvantage
