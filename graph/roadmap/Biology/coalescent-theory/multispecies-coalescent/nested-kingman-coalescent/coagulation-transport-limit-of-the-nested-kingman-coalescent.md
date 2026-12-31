@@ -54,7 +54,7 @@ Its generator $A_\beta$ gives $A_\beta f = g$ **pointwise** ([pointwise generato
 
 ## Remarks
 
-Lambert and Schertzer (§2.7, Theorem 2.8 (i)) also describe the scaling variable $\Upsilon$ through an entrance measure on a Yule genealogy.
+The source's claims beyond the statement above. Lambert and Schertzer (Theorem 2.8 (i)) also express $\Upsilon$ through a branching particle system, which they define in Section 2.7, before Theorem 2.8. Let $\mathbf t$ be an infinite binary genealogy in continuous time. The system starts at time $0$ with a single particle, of mass $x$; its particles branch as $\mathbf t$ prescribes, and along the branches the masses follow independent copies of the diffusion $Z^{(\beta)}$. Write $Q_x^{(\beta),\mathbf t}$ for the law of this system and $M^{(\beta),\mathbf t} = \lim_{x\downarrow 0} x^{-1} Q_x^{(\beta),\mathbf t}$ for its entrance measure at $0$. Let $\mathscr M$ be the event that the total mass dies out, that is, that from some finite time on no particle has any mass left. For $\mathbf t$ take the Yule tree $\mathbf T$, the random genealogy in which every particle splits in two at rate $1$ and none dies. Then $\Upsilon = M^{(\beta),\mathbf T}(\mathscr M^c)$, and $\mu^{(0)}_t$ is the law of $t^{-\beta}\,\Upsilon$ for every $t > 0$.
 
 ## Sources
 
