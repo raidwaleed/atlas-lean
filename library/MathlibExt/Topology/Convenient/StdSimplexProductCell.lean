@@ -259,6 +259,18 @@ theorem shuffleCell_snd_fiber (S : ProdSimplexShuffle n m)
   change (Convexity.StdSimplex.map S.projB s).weights j = _
   exact Convexity.StdSimplex.weights_map_apply s S.projB j
 
+/-- One-term cancellation in a finite sum: let `f, g : Fin N → ℝ` have equal sums
+over a finite set `F` that contains `j` and whose members are all at most `j`.
+If `f` and `g` agree at every index below `j`, then `f j = g j`. -/
+private lemma eq_of_sum_eq_of_forall_lt {N : ℕ} {f g : Fin N → ℝ}
+    {F : Finset (Fin N)} {j : Fin N} (hj : j ∈ F) (hle : ∀ k ∈ F, k ≤ j)
+    (hlt : ∀ k < j, f k = g k) (hsum : ∑ k ∈ F, f k = ∑ k ∈ F, g k) :
+    f j = g j := by
+  rw [← Finset.add_sum_erase F f hj, ← Finset.add_sum_erase F g hj,
+    Finset.sum_congr rfl fun k hk => hlt k (lt_of_le_of_ne
+      (hle k (Finset.mem_of_mem_erase hk)) (Finset.ne_of_mem_erase hk))] at hsum
+  exact add_right_cancel hsum
+
 /-- The affine shuffle cell is injective: source coordinates are recovered
 by strong induction on the vertex index. At each step index the advancing
 factor's fiber ends at the current vertex, so its coordinate equation
@@ -267,158 +279,22 @@ coordinate follows from the total sum. -/
 theorem shuffleCell_injective (S : ProdSimplexShuffle n m) :
     Function.Injective (shuffleCell S) := by
   intro s t h
-  have hfst : (shuffleCell S s).1 = (shuffleCell S t).1 := congrArg Prod.fst h
-  have hsnd : (shuffleCell S s).2 = (shuffleCell S t).2 := congrArg Prod.snd h
-  have hX : ∀ i : Fin (n + 1),
-      (shuffleCell S s).1.weights i =
-      (shuffleCell S t).1.weights i := fun i => by rw [hfst]
-  have hY : ∀ j : Fin (m + 1),
-      (shuffleCell S s).2.weights j =
-      (shuffleCell S t).2.weights j := fun j => by rw [hsnd]
-  have hsumA : ∀ i : Fin (n + 1),
-      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + m + 1) => S.projA k = i),
-        s.weights k =
-      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + m + 1) => S.projA k = i),
-        t.weights k := by
-    intro i
-    rw [← shuffleCell_fst_fiber S s i, ← shuffleCell_fst_fiber S t i, hX i]
-  have hsumB : ∀ j : Fin (m + 1),
-      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + m + 1) => S.projB k = j),
-        s.weights k =
-      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + m + 1) => S.projB k = j),
-        t.weights k := by
-    intro j
-    rw [← shuffleCell_snd_fiber S s j, ← shuffleCell_snd_fiber S t j, hY j]
-  suffices H : ∀ v : ℕ, ∀ j : Fin (n + m + 1),
-      j.val < v →
-        s.weights j = t.weights j by
-    have hfun : s.weights = t.weights := by
-      ext k
-      exact H _ k (by have hk := k.isLt; omega)
-    exact Convexity.StdSimplex.ext hfun
-  intro v
-  induction v with
-  | zero =>
-    intro j hj
-    omega
-  | succ v IH =>
-    intro j hj
-    by_cases hjv : j.val < v
-    · exact IH j hjv
-    · have hjveq : j.val = v := by omega
-      by_cases hvm : v < n + m
-      · obtain ⟨q, hq⟩ : ∃ q : Fin (n + m), q.val = v := ⟨⟨v, hvm⟩, rfl⟩
-        have hqcast : q.castSucc = j := by
-          apply Fin.ext
-          simp [Fin.val_castSucc, hq, hjveq]
-        rcases S.step q with ⟨hA, hB⟩ | ⟨hA, hB⟩
-        · have hsum := hsumA (S.projA j)
-          have hmem : ∀ k' ∈ Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j),
-              k'.val ≤ v := by
-            intro k' hk'
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk'
-            have hle := fiberA_val_le_of_stepA S q j hqcast hA k' hk'
-            omega
-          have hjF : j ∈ Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j) := by simp
-          have hrest : ∑ k' ∈ (Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j,
-              s.weights k' =
-            ∑ k' ∈ (Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j,
-              t.weights k' := by
-            apply Finset.sum_congr rfl
-            intro k' hk'
-            have hk'F := Finset.mem_of_mem_erase hk'
-            have hk'ne := Finset.ne_of_mem_erase hk'
-            have hle := hmem k' hk'F
-            have hlt : k'.val < v := by
-              by_contra hc
-              have heq : k'.val = v := by omega
-              exact hk'ne (Fin.ext (by omega))
-            exact IH k' hlt
-          have hinsert : insert j ((Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j) =
-              Finset.univ.filter
-                (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j) :=
-            Finset.insert_erase hjF
-          have hnotmem : j ∉ (Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j :=
-            Finset.notMem_erase j _
-          have hSs : ∑ k' ∈ Finset.univ.filter
-                (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j),
-                s.weights k' =
-              s.weights j + ∑ k' ∈ (Finset.univ.filter
-                (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j,
-                s.weights k' := by
-            conv_lhs => rw [← hinsert, Finset.sum_insert hnotmem]
-          have hTs : ∑ k' ∈ Finset.univ.filter
-                (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j),
-                t.weights k' =
-              t.weights j + ∑ k' ∈ (Finset.univ.filter
-                (fun k' : Fin (n + m + 1) => S.projA k' = S.projA j)).erase j,
-                t.weights k' := by
-            conv_lhs => rw [← hinsert, Finset.sum_insert hnotmem]
-          rw [hrest, hsum] at hSs
-          linarith
-        · have hsum := hsumB (S.projB j)
-          have hmem : ∀ k' ∈ Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projB k' = S.projB j),
-              k'.val ≤ v := by
-            intro k' hk'
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk'
-            have hle := fiberB_val_le_of_stepB S q j hqcast hB k' hk'
-            omega
-          have hjF : j ∈ Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projB k' = S.projB j) := by simp
-          have hrest : ∑ k' ∈ (Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projB k' = S.projB j)).erase j,
-              s.weights k' =
-            ∑ k' ∈ (Finset.univ.filter
-              (fun k' : Fin (n + m + 1) => S.projB k' = S.projB j)).erase j,
-              t.weights k' := by
-            apply Finset.sum_congr rfl
-            intro k' hk'
-            have hk'F := Finset.mem_of_mem_erase hk'
-            have hk'ne := Finset.ne_of_mem_erase hk'
-            have hle := hmem k' hk'F
-            have hlt : k'.val < v := by
-              by_contra hc
-              have heq : k'.val = v := by omega
-              exact hk'ne (Fin.ext (by omega))
-            exact IH k' hlt
-          have e1 := Finset.add_sum_erase _ (fun k' => s.weights k') hjF
-          have e2 := Finset.add_sum_erase _ (fun k' => t.weights k') hjF
-          rw [hrest, hsum] at e1
-          linarith
-      · have hvn : v = n + m := by
-          have hjlt := j.isLt
-          omega
-        have htot : ∑ k ∈ Finset.univ, s.weights k =
-            ∑ k ∈ Finset.univ, t.weights k := by
-          rw [s.total_of_fintype, t.total_of_fintype]
-        have hjU : j ∈ (Finset.univ : Finset (Fin (n + m + 1))) :=
-          Finset.mem_univ j
-        have hrest : ∑ k' ∈ Finset.univ.erase j,
-            s.weights k' =
-          ∑ k' ∈ Finset.univ.erase j,
-            t.weights k' := by
-          apply Finset.sum_congr rfl
-          intro k' hk'
-          have hk'ne := Finset.ne_of_mem_erase hk'
-          have hlt : k'.val < v := by
-            have hle : k'.val ≤ v := by
-              have hk := k'.isLt
-              omega
-            by_contra hc
-            have heq : k'.val = v := by omega
-            exact hk'ne (Fin.ext (by omega))
-          exact IH k' hlt
-        have e1 := Finset.add_sum_erase _ (fun k' => s.weights k') hjU
-        have e2 := Finset.add_sum_erase _ (fun k' => t.weights k') hjU
-        rw [hrest, htot] at e1
-        linarith
+  refine Convexity.StdSimplex.ext (Finsupp.ext fun j => ?_)
+  induction j using WellFoundedLT.induction with
+  | ind j IH =>
+    by_cases hj : j.val < n + m
+    · rcases S.step ⟨j.val, hj⟩ with ⟨hA, -⟩ | ⟨-, hB⟩
+      · refine eq_of_sum_eq_of_forall_lt (F := {k | S.projA k = S.projA j}) (by simp)
+          (fun k hk => fiberA_val_le_of_stepA S ⟨j.val, hj⟩ j rfl hA k
+            (Finset.mem_filter.mp hk).2) IH ?_
+        rw [← shuffleCell_fst_fiber, ← shuffleCell_fst_fiber, h]
+      · refine eq_of_sum_eq_of_forall_lt (F := {k | S.projB k = S.projB j}) (by simp)
+          (fun k hk => fiberB_val_le_of_stepB S ⟨j.val, hj⟩ j rfl hB k
+            (Finset.mem_filter.mp hk).2) IH ?_
+        rw [← shuffleCell_snd_fiber, ← shuffleCell_snd_fiber, h]
+    · refine eq_of_sum_eq_of_forall_lt (Finset.mem_univ j)
+        (fun k _ => Fin.le_def.mpr (by omega)) IH ?_
+      rw [s.total_of_fintype, t.total_of_fintype]
 
 /-- The affine shuffle cell is a closed embedding (continuous injective from
 compact to Hausdorff). -/
@@ -536,29 +412,8 @@ theorem shuffleCumBefore_eq_preimage (S : ProdSimplexShuffle n m)
         (fun j : Fin (n + m + 1) => (S.projA j).val < u),
         s.weights j := by
   unfold shuffleCumBefore
-  calc ∑ i ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val < u),
-          ((shuffleCell S s).1.weights i)
-      = ∑ i ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val < u),
-          ∑ j ∈ Finset.univ.filter
-            (fun j : Fin (n + m + 1) => S.projA j = i),
-            s.weights j := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact shuffleCell_fst_fiber S s i
-    _ = ∑ j ∈ Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projA j ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val < u)),
-          s.weights j :=
-        Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-    _ = ∑ j ∈ Finset.univ.filter
-          (fun j : Fin (n + m + 1) => (S.projA j).val < u),
-          s.weights j := by
-        have hset : Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projA j ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val < u)) =
-          Finset.univ.filter
-            (fun j : Fin (n + m + 1) => (S.projA j).val < u) := by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hset]
+  simp only [shuffleCell_fst_fiber, Finset.sum_fiberwise_eq_sum_filter,
+    Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- A weak cumulative sum of a cell image is the source mass over the weak
 sublevel preimage of `projA`. -/
@@ -569,29 +424,8 @@ theorem shuffleCumThrough_eq_preimage (S : ProdSimplexShuffle n m)
         (fun j : Fin (n + m + 1) => (S.projA j).val ≤ u),
         s.weights j := by
   unfold shuffleCumThrough
-  calc ∑ i ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val ≤ u),
-          ((shuffleCell S s).1.weights i)
-      = ∑ i ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val ≤ u),
-          ∑ j ∈ Finset.univ.filter
-            (fun j : Fin (n + m + 1) => S.projA j = i),
-            s.weights j := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact shuffleCell_fst_fiber S s i
-    _ = ∑ j ∈ Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projA j ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val ≤ u)),
-          s.weights j :=
-        Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-    _ = ∑ j ∈ Finset.univ.filter
-          (fun j : Fin (n + m + 1) => (S.projA j).val ≤ u),
-          s.weights j := by
-        have hset : Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projA j ∈ Finset.univ.filter (fun i : Fin (n + 1) => i.val ≤ u)) =
-          Finset.univ.filter
-            (fun j : Fin (n + m + 1) => (S.projA j).val ≤ u) := by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hset]
+  simp only [shuffleCell_fst_fiber, Finset.sum_fiberwise_eq_sum_filter,
+    Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- A strict cumulative sum of a second-factor cell image is the source mass
 over the strict sublevel preimage of `projB`. -/
@@ -602,29 +436,8 @@ theorem shuffleSndCumBefore_eq_preimage (S : ProdSimplexShuffle n m)
         (fun j : Fin (n + m + 1) => (S.projB j).val < u),
         s.weights j := by
   unfold shuffleCumBefore
-  calc ∑ i ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val < u),
-          ((shuffleCell S s).2.weights i)
-      = ∑ i ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val < u),
-          ∑ j ∈ Finset.univ.filter
-            (fun j : Fin (n + m + 1) => S.projB j = i),
-            s.weights j := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact shuffleCell_snd_fiber S s i
-    _ = ∑ j ∈ Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projB j ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val < u)),
-          s.weights j :=
-        Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-    _ = ∑ j ∈ Finset.univ.filter
-          (fun j : Fin (n + m + 1) => (S.projB j).val < u),
-          s.weights j := by
-        have hset : Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projB j ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val < u)) =
-          Finset.univ.filter
-            (fun j : Fin (n + m + 1) => (S.projB j).val < u) := by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hset]
+  simp only [shuffleCell_snd_fiber, Finset.sum_fiberwise_eq_sum_filter,
+    Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- A weak cumulative sum of a second-factor cell image is the source mass
 over the weak sublevel preimage of `projB`. -/
@@ -635,29 +448,8 @@ theorem shuffleSndCumThrough_eq_preimage (S : ProdSimplexShuffle n m)
         (fun j : Fin (n + m + 1) => (S.projB j).val ≤ u),
         s.weights j := by
   unfold shuffleCumThrough
-  calc ∑ i ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val ≤ u),
-          ((shuffleCell S s).2.weights i)
-      = ∑ i ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val ≤ u),
-          ∑ j ∈ Finset.univ.filter
-            (fun j : Fin (n + m + 1) => S.projB j = i),
-            s.weights j := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact shuffleCell_snd_fiber S s i
-    _ = ∑ j ∈ Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projB j ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val ≤ u)),
-          s.weights j :=
-        Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-    _ = ∑ j ∈ Finset.univ.filter
-          (fun j : Fin (n + m + 1) => (S.projB j).val ≤ u),
-          s.weights j := by
-        have hset : Finset.univ.filter (fun j : Fin (n + m + 1) =>
-            S.projB j ∈ Finset.univ.filter (fun i : Fin (m + 1) => i.val ≤ u)) =
-          Finset.univ.filter
-            (fun j : Fin (n + m + 1) => (S.projB j).val ≤ u) := by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hset]
+  simp only [shuffleCell_snd_fiber, Finset.sum_fiberwise_eq_sum_filter,
+    Finset.mem_filter, Finset.mem_univ, true_and]
 
 end Preimage
 
