@@ -23,13 +23,18 @@ $$
 
 ## Proof depends on
 
-- [L¹ deviation inequality for the empirical distribution](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md)
-- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
-- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
+- [Equality of the independent-table and online trajectory laws](../../online-regret-and-exploration/equality-of-the-independent-table-and-online-trajectory-laws.md): the run on a table of independent outcomes has the law of the run in $M$, and for a pair visited at least $m$ times the outcomes at its first $m$ visits are the first $m$ entries of its row. The first $m$ entries of each row are independent with the law of the pair unconditionally, as entries of the table; they are not claimed to be independent given the number of visits. The event of the statement is a measurable event of the run, so it has the same probability for both runs, the measure of its preimage under the common law (Mathlib, `MeasureTheory.Measure.map_apply`).
+- The reward and next-state projections of the entries are measurable, so the rewards of one row are independent, and so are its next states (Mathlib, `measurable_fst`, `measurable_snd`, `ProbabilityTheory.iIndepFun.comp`).
+- [L¹ deviation inequality for the empirical distribution](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md): $\Pr[\lVert\hat p-p\rVert_1\ge\varepsilon_p]\le2^Se^{-m\varepsilon_p^2/2}$ for the first $m$ next states of a row.
+- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md): $\Pr[|\hat r-r|\ge\varepsilon_r]\le2e^{-2m\varepsilon_r^2}$ for the first $m$ rewards of a row.
+- The probability of a finite union is at most the sum, over the $SA$ pairs and the two estimates (Mathlib, `MeasureTheory.measureReal_biUnion_finset_le`); and $e^{-x}\le y$ for $x\ge\ln(1/y)$, $y>0$ (Mathlib, `Real.exp_le_exp`, `Real.exp_log`).
+- [Model accuracy gives value accuracy](../../../simulation-lemma/abs-stoch-value-sub-stoch-value-le.md): two models with the same rewards in $[0,1]$ and transition laws within $\varepsilon_p$ in $L^1$ have values within $\gamma\varepsilon_p/(1-\gamma)^2$; applied to $\hat M_K$ and the model with the rewards of $\hat M_K$ and the transitions of $M_K$. On the pairs of $K$ the empirical rows $\hat p(\cdot\mid s,a)$, laws on the states of $M$, are extended by zero to the added states $z$, which keeps their $L^1$ distance to the true rows; on the pairs outside $K$ and at the added states the two models have the same rows.
+- [Deterministic policy as a stochastic policy](../../../stochastic-policies-and-discounted-occupancy/of-det.md) and [compatibility with deterministic policies](../../../stochastic-policies-and-discounted-occupancy/stoch-value-of-det.md): a deterministic policy is the stochastic policy with point masses, with the same value, so the simulation lemma applies to it.
+- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md): for two models with the same transitions and rewards within $\varepsilon_r$, subtracting the two Bellman equations gives $d(s)=(\hat r-r)(s,\pi(s))+\gamma\sum_{s'}p(s'\mid s,\pi(s))\,d(s')$ for the difference $d$ of the values (Mathlib, `Finset.sum_sub_distrib`); by the triangle inequality for finite sums and the row sums $1$ (Mathlib, `Finset.abs_sum_le_sum_abs`), $\max|d|\le\varepsilon_r+\gamma\max|d|$, so $\max|d|\le\varepsilon_r/(1-\gamma)$.
 
 ## Expansion
 
-A good expansion gives separate pages for the bound on the values of two models with close rewards and transition laws, and for the independence of the outcomes at the first $m$ visits of a pair, completed by independent draws if there are fewer visits.
+- Formalize the high-probability bound.
 
 ## Sources
 
