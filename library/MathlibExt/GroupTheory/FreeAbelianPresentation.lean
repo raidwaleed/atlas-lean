@@ -11,16 +11,16 @@ module
 public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.PresentedGroup
-import Mathlib.Algebra.FreeAbelianGroup.Finsupp
-import Mathlib.Algebra.Group.Finsupp
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Data.Int.Cast.Lemmas
 
 /-!
 # Presentation of a free abelian group of finite rank
 
-For every natural number `n`, imposing the pairwise commutators as relators on `n` generators
-presents `ℤⁿ`, with the generators mapping to the standard basis. We identify the presented
-group with the free abelian group by extending the generator maps in both directions, and
-then transport its universal property to `ℤⁿ`.
+For every natural number `n`, imposing the commutators `[aᵢ, aⱼ]` for `i < j` as relators on
+`n` generators presents `ℤⁿ`, with the generators mapping to the standard basis. Every map
+from `Fin n` to an additive abelian group extends uniquely along this basis to an additive
+homomorphism from `ℤⁿ`. Applying this to the generators gives the inverse isomorphism.
 
 ## References
 
@@ -35,6 +35,14 @@ public section
 open scoped commutatorElement
 
 namespace MathlibExt.GroupTheory
+
+private theorem existsUnique_pi_int_lift {n : ℕ} {A : Type*} [AddCommGroup A] (f : Fin n → A) :
+    ∃! g : (Fin n → ℤ) →+ A, ∀ i : Fin n, g (Pi.single i 1) = f i := by
+  refine ⟨∑ i, (zmultiplesHom A (f i)).comp (Pi.evalAddMonoidHom _ i), ?_, ?_⟩
+  · simp [Pi.single_apply]
+  · intro g hg
+    refine AddMonoidHom.functions_ext' A g _ fun i => AddMonoidHom.ext_int ?_
+    simp [hg, Pi.single_apply]
 
 /-- **Presentation of a free abelian group of finite rank.** For each `n : ℕ`, including zero,
 the group on generators indexed by `Fin n` with relators `[aᵢ, aⱼ] = aᵢ aⱼ aᵢ⁻¹ aⱼ⁻¹`
@@ -52,14 +60,14 @@ theorem exists_mulEquiv_pi_int_of_commutator_relations (n : ℕ) :
     ∀ (A : Type*) [AddCommGroup A] (f : Fin n → A),
       ∃! g : (Fin n → ℤ) →+ A, ∀ i : Fin n, g (Pi.single i 1) = f i := by
   intro rels
+  refine ⟨?_, fun A _ f => existsUnique_pi_int_lift f⟩
   let P := PresentedGroup rels
   let gen : Fin n → P := PresentedGroup.of
   have hcomm (i j : Fin n) (hij : i < j) : Commute (gen i) (gen j) := by
     apply commutatorElement_eq_one_iff_commute.mp
-    have hm : ⁅FreeGroup.of i, FreeGroup.of j⁆ ∈ rels := ⟨i, j, hij, rfl⟩
     change ⁅PresentedGroup.mk rels (FreeGroup.of i), PresentedGroup.mk rels (FreeGroup.of j)⁆ = 1
     rw [← map_commutatorElement]
-    exact PresentedGroup.one_of_mem hm
+    exact PresentedGroup.one_of_mem ⟨i, j, hij, rfl⟩
   have hpair : (Set.range gen).Pairwise Commute := by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ h
     rcases lt_or_gt_of_ne (fun hij => h (congrArg gen hij)) with hij | hji
@@ -70,62 +78,22 @@ theorem exists_mulEquiv_pi_int_of_commutator_relations (n : ℕ) :
   let _ : CommGroup P :=
     { (inferInstance : Group P) with
       mul_comm := fun x y => setLike_mul_comm (Subgroup.mem_top x) (Subgroup.mem_top y) }
-  let F := FreeAbelianGroup (Fin n)
-  let basis : Fin n → Multiplicative F := fun i => Multiplicative.ofAdd (FreeAbelianGroup.of i)
-  have hrels : ∀ w ∈ rels, FreeGroup.lift basis w = 1 := by
-    rintro _ ⟨i, j, -, rfl⟩
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
-  let toFree : P →* Multiplicative F := PresentedGroup.toGroup hrels
-  let fromFree : Multiplicative F →* P :=
-    AddMonoidHom.toMultiplicativeLeft (FreeAbelianGroup.lift (Additive.ofMul ∘ gen))
-  have hto (i : Fin n) : toFree (gen i) = basis i := PresentedGroup.toGroup.of hrels
-  have hfrom (i : Fin n) : fromFree (basis i) = gen i :=
-    FreeAbelianGroup.lift_apply_of (Additive.ofMul ∘ gen) i
-  have hleft : fromFree.comp toFree = MonoidHom.id P := by
-    apply PresentedGroup.ext
-    intro i
-    change fromFree (toFree (gen i)) = gen i
-    rw [hto, hfrom]
-  have hright : toFree.comp fromFree = MonoidHom.id (Multiplicative F) := by
-    apply MonoidHom.toAdditiveRight.injective
-    apply FreeAbelianGroup.lift_ext
-    intro i
-    change toFree (fromFree (basis i)) = basis i
-    rw [hfrom, hto]
-  let e : P ≃* Multiplicative F :=
-    { toFun := toFree
-      invFun := fromFree
-      left_inv := DFunLike.congr_fun hleft
-      right_inv := DFunLike.congr_fun hright
-      map_mul' := toFree.map_mul }
-  let coords : F ≃+ (Fin n → ℤ) :=
-    (FreeAbelianGroup.equivFinsupp (Fin n)).trans Finsupp.addEquivFunOnFinite
-  have hcoords (i : Fin n) : coords (FreeAbelianGroup.of i) = Pi.single i 1 := by
-    change (⇑(FreeAbelianGroup.toFinsupp (FreeAbelianGroup.of i)) : Fin n → ℤ) = Pi.single i 1
-    rw [FreeAbelianGroup.toFinsupp_of, Finsupp.single_eq_pi_single]
-  refine ⟨⟨e.trans (AddEquiv.toMultiplicative coords), ?_⟩, ?_⟩
-  · intro i
-    change Multiplicative.ofAdd (coords (toFree (gen i)).toAdd) = _
-    rw [hto]
-    exact congrArg Multiplicative.ofAdd (hcoords i)
-  · intro A _ f
-    let lift := FreeAbelianGroup.lift f
-    refine ⟨lift.comp coords.symm.toAddMonoidHom, ?_, ?_⟩
-    · intro i
-      change lift (coords.symm (Pi.single i 1)) = f i
-      rw [← hcoords, AddEquiv.symm_apply_apply]
-      exact FreeAbelianGroup.lift_apply_of f i
-    · intro g hg
-      have heq : g.comp coords.toAddMonoidHom = lift := by
-        apply FreeAbelianGroup.lift_ext
-        intro i
-        change g (coords (FreeAbelianGroup.of i)) = lift (FreeAbelianGroup.of i)
-        rw [hcoords, hg]
-        exact (FreeAbelianGroup.lift_apply_of f i).symm
-      apply AddMonoidHom.ext
-      intro v
-      simpa only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply]
-        using DFunLike.congr_fun heq (coords.symm v)
+  let toPi : P →* Multiplicative (Fin n → ℤ) := PresentedGroup.toGroup
+    (f := fun i => Multiplicative.ofAdd (Pi.single i 1)) <| by
+      rintro _ ⟨i, j, -, rfl⟩
+      rw [map_commutatorElement]
+      exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
+  have hto (i : Fin n) : toPi (gen i) = Multiplicative.ofAdd (Pi.single i 1) :=
+    PresentedGroup.toGroup.of _
+  obtain ⟨ofPi, hof, -⟩ := existsUnique_pi_int_lift fun i => Additive.ofMul (gen i)
+  refine ⟨MonoidHom.toMulEquiv toPi (AddMonoidHom.toMultiplicativeLeft ofPi) ?_ ?_, hto⟩
+  · refine PresentedGroup.ext fun i => ?_
+    change (ofPi (toPi (gen i)).toAdd).toMul = gen i
+    rw [hto, toAdd_ofAdd, hof, toMul_ofMul]
+  · have h : (MonoidHom.toAdditiveLeft toPi).comp ofPi = AddMonoidHom.id _ := by
+      refine (existsUnique_pi_int_lift fun i => Pi.single i 1).unique (fun i => ?_) (fun _ => rfl)
+      change (toPi (ofPi (Pi.single i 1)).toMul).toAdd = _
+      rw [hof, toMul_ofMul, hto, toAdd_ofAdd]
+    exact MonoidHom.ext fun v => congrArg Multiplicative.ofAdd (DFunLike.congr_fun h v.toAdd)
 
 end MathlibExt.GroupTheory
