@@ -90,22 +90,6 @@ Source: catalogue C19a, upper row Lin2026, explicitly unverified. No external
 repository certificate or comparator result is asserted here. -/
 def lin2026UnverifiedUpperBound : Prop := value ≤ (423 / 1000 : ℝ)
 
-/-- **Statement of the Korolev–Shevtsova structural Berry–Esseen bound.** For a probability
-measure $\mu$ on $\mathbb{R}$ and an integer $n \ge 1$, let $F_n$ be the distribution function of
-$(X_1 + \dots + X_n)/\sqrt{n}$ for independent random variables $X_1, X_2, \dots$ each with law
-$\mu$, let $\Delta_n(\mu) = \sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)|$, where $\Phi$ is the
-standard normal distribution function, and let $\beta_3(\mu) = \int |x|^3 \, d\mu$. This is the
-proposition that for every probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$
-and finite third absolute moment and every integer $n \ge 1$,
-$$\Delta_n(\mu) \le \frac{0.34445\,(\beta_3(\mu) + 0.489)}{\sqrt{n}}.$$
-
-Source: catalogue C19a, KS2009 upper-row comment, and the exact retained
-Shevtsova2011 quotation at lines 141-148. The additive offset is 0.489, not 0.429. -/
-def korolevShevtsova2009Structural : Prop :=
-  ∀ μ : Measure ℝ, IsStandardizedLaw μ → ∀ n : ℕ+,
-    kolmogorovError μ n ≤ (34445 / 100000 : ℝ) *
-      (thirdMoment μ + 489 / 1000) / Real.sqrt (n.1 : ℝ)
-
 /-- **Zolotarev's upper bound for the Berry–Esseen constant.** The Berry–Esseen constant $C_0$ is
 at most $0.82$. Here $C_0$ is the infimum of the real numbers $C$ such that for every
 probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute
@@ -157,17 +141,5 @@ standard normal distribution function. Then $C_0 \le 0.423$.
 
 Source: catalogue C19a, explicitly unverified Lin2026 row. -/
 theorem_wanted lin2026UnverifiedUpperBound_holds : lin2026UnverifiedUpperBound
-
-/-- **Korolev–Shevtsova structural Berry–Esseen bound.** For a probability measure $\mu$ on
-$\mathbb{R}$ and an integer $n \ge 1$, let $F_n$ be the distribution function of
-$(X_1 + \dots + X_n)/\sqrt{n}$ for independent random variables $X_1, X_2, \dots$ each with law
-$\mu$, let $\Delta_n(\mu) = \sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)|$, where $\Phi$ is the
-standard normal distribution function, and let $\beta_3(\mu) = \int |x|^3 \, d\mu$. Then for every
-probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute
-moment and every integer $n \ge 1$,
-$$\Delta_n(\mu) \le \frac{0.34445\,(\beta_3(\mu) + 0.489)}{\sqrt{n}}.$$
-
-Source: catalogue C19a, KS2009 structural comment; retained 2011 equation. -/
-theorem_wanted korolevShevtsova2009Structural_holds : korolevShevtsova2009Structural
 
 end BerryEsseenWanted

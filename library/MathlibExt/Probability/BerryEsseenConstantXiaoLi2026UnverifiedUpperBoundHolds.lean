@@ -32,7 +32,8 @@ import MathlibExt.Probability.BerryEsseen.VanBeek.Frequency
 # The upper bound 0.4395 for the Berry–Esseen constant
 
 This module proves that the optimal i.i.d. Berry–Esseen constant `BerryEsseenConstant.value` is at
-most `4395 / 10000`. Everything else in the module is private.
+most `4395 / 10000`. Everything else in the module is a helper in the namespace
+`BerryEsseenWanted.UpperBound4395.Internal`.
 
 ## Main definitions
 
@@ -74,7 +75,7 @@ Let `μ` be a probability law with mean `0`, variance `1` and finite third absol
 Source: catalogue C19a, explicitly unverified XL2026 row.
 -/
 
-namespace BerryEsseenWanted.UpperBound4395
+namespace BerryEsseenWanted.UpperBound4395.Internal
 
 /-! ### Taylor bounds for sine and cosine -/
 
@@ -230,8 +231,8 @@ private lemma integral_abs_le (h : IsStandardizedLaw μ) : ∫ x, |x| ∂μ ≤ 
     · rw [integral_div, BerryEsseen.VanBeek.second_moment h]
   linarith
 
-/-- Expectation bound from a pointwise quadratic-cubic majorant. -/
-private lemma expect_le (h : IsStandardizedLaw μ) {f : ℝ → ℝ} (hf : Integrable f μ) {A B C D E : ℝ}
+/- Expectation bound from a pointwise quadratic-cubic majorant. -/
+public lemma expect_le (h : IsStandardizedLaw μ) {f : ℝ → ℝ} (hf : Integrable f μ) {A B C D E : ℝ}
     (hE : 0 ≤ E) (hle : ∀ x, f x ≤ A + B * x + C * x ^ 2 + D * |x| ^ 3 + E * |x|) :
     ∫ x, f x ∂μ ≤ A + C + D * thirdMoment μ + E := by
   have := h.probability
@@ -315,14 +316,14 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-/-- integral giving `Re (s f(s) + f'(s)) / s` for `s ≠ 0` (and `1` for probability laws at
+/- integral giving `Re (s f(s) + f'(s)) / s` for `s ≠ 0` (and `1` for probability laws at
 `s = 0`) -/
-private noncomputable def reQ (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ x,
+@[expose] public noncomputable def reQ (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ x,
     (cos (s * x) - x / s * sin (s * x)) ∂μ
-private noncomputable def imQ (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ x,
+@[expose] public noncomputable def imQ (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ x,
     (sin (s * x) + x / s * cos (s * x)) ∂μ
 
-private lemma int_reQ (h : IsStandardizedLaw μ) (s : ℝ) :
+public lemma int_reQ (h : IsStandardizedLaw μ) (s : ℝ) :
     Integrable (fun x => cos (s * x) - x / s * sin (s * x)) μ := by
   have := h.probability
   refine ((integrable_const (1 : ℝ)).add ((int_abs h).div_const |s|)).mono' (by fun_prop)
@@ -332,7 +333,7 @@ private lemma int_reQ (h : IsStandardizedLaw μ) (s : ℝ) :
   rw [abs_mul, abs_div]
   exact add_le_add (abs_cos_le_one _) (mul_le_of_le_one_right (by positivity) (abs_sin_le_one _))
 
-private lemma int_imQ (h : IsStandardizedLaw μ) (s : ℝ) :
+public lemma int_imQ (h : IsStandardizedLaw μ) (s : ℝ) :
     Integrable (fun x => sin (s * x) + x / s * cos (s * x)) μ := by
   have := h.probability
   refine ((integrable_const (1 : ℝ)).add ((int_abs h).div_const |s|)).mono' (by fun_prop)
@@ -600,8 +601,8 @@ private lemma integral_ofReal_add_mul_I {f g : ℝ → ℝ} (hf : Integrable f �
   rw [integral_add i1 (i2.mul_const _), integral_mul_const, integral_complex_ofReal,
       integral_complex_ofReal]
 
-/-- `f(s) + f'(s)/s` in terms of its real and imaginary parts -/
-private lemma normSq_Q (h : IsStandardizedLaw μ) {s : ℝ} (hs : 0 < s) :
+/- `f(s) + f'(s)/s` in terms of its real and imaginary parts -/
+public lemma normSq_Q (h : IsStandardizedLaw μ) {s : ℝ} (hs : 0 < s) :
     ‖charFun μ s + (∫ x : ℝ, (x * Complex.I) * Complex.exp (s * x * Complex.I) ∂μ) / s‖ ^ 2 =
       reQ μ s ^ 2 + imQ μ s ^ 2 := by
   have := h.probability
@@ -720,7 +721,7 @@ private lemma normSq_Q_le (h : IsStandardizedLaw μ) {s : ℝ} (hs : 0 < s) (hs2
   unfold W0 W2
   nlinarith
 
-private lemma norm_exp_sub_le (y : ℝ) :
+public lemma norm_exp_sub_le (y : ℝ) :
     ‖Complex.exp (y * Complex.I) - 1 - y * Complex.I‖ ≤ y ^ 2 / 2 := by
   have key : ∀ y : ℝ, 0 ≤ y → ‖Complex.exp (y * Complex.I) - 1 - y * Complex.I‖ ≤ y ^ 2 / 2 := by
     intro y hy
@@ -1398,8 +1399,8 @@ end
 section
 open Real Set MeasureTheory
 
-/-- rational factor in the upper bound for the exponential integral -/
-private noncomputable def rT (z : ℝ) : ℝ := (z ^ 2 + 5 * z + 2) / (z * (z ^ 2 + 6 * z + 6))
+/- rational factor in the upper bound for the exponential integral -/
+@[expose] public noncomputable def rT (z : ℝ) : ℝ := (z ^ 2 + 5 * z + 2) / (z * (z ^ 2 + 6 * z + 6))
 
 private noncomputable def rT' (z : ℝ) : ℝ :=
   ((2 * z + 5) * (z * (z ^ 2 + 6 * z + 6)) - (z ^ 2 + 5 * z + 2) * (3 * z ^ 2 + 12 * z + 6)) /
@@ -1494,7 +1495,7 @@ private lemma norm_Zf_sub (ν ν' : Measure ℝ) (a t : ℝ) :
   have : (-(t * a) * Complex.I : ℂ) = ((-(t * a) : ℝ) : ℂ) * Complex.I := by push_cast; ring
   rw [this, Complex.norm_exp_ofReal_mul_I, one_mul]
 
-private lemma charFun_gauss (t : ℝ) : charFun (gaussianReal 0 1) t = Complex.ofReal
+public lemma charFun_gauss (t : ℝ) : charFun (gaussianReal 0 1) t = Complex.ofReal
     (exp (-t ^ 2 / 2)) := by
   rw [charFun_gaussianReal]; push_cast; congr 1; ring_nf
 
@@ -1609,11 +1610,11 @@ end
 section
 open Real Set MeasureTheory Filter Topology ProbabilityTheory
 
-private noncomputable def k1 (t : ℝ) : ℝ := √((1 - t) ^ 2 + cK t ^ 2)
-private noncomputable def k2 (t : ℝ) : ℝ := √((1 - t) ^ 2 + rK t ^ 2)
+public noncomputable def k1 (t : ℝ) : ℝ := √((1 - t) ^ 2 + cK t ^ 2)
+public noncomputable def k2 (t : ℝ) : ℝ := √((1 - t) ^ 2 + rK t ^ 2)
 
-/-- One-sided smoothing inequality, `σ = ±1`. -/
-private lemma smoothing_sided (ν : Measure ℝ) [IsProbabilityMeasure ν]
+/- One-sided smoothing inequality, `σ = ±1`. -/
+public lemma smoothing_sided (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hν : Integrable (fun x : ℝ => x) ν) {T : ℝ} (hT : 0 < T) (a : ℝ) {t0 : ℝ} (h0 : 0 < t0)
     (h1 : t0 < 1) {Th : ℝ} (hTh : 0 < Th) (hThT : Th ≤ T) {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) :
     ∃ f1 f2 f3 : ℝ → ℝ, IntervalIntegrable f1 volume 0 1 ∧ IntervalIntegrable f2 volume 0 1 ∧
@@ -1884,7 +1885,7 @@ private lemma cK_antitone {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) (ht : t < 1) 
     nlinarith [neg_one_le_cos (π * x)]
   exact hanti ⟨hs, hst.trans_lt ht⟩ ⟨hs.trans_le hst, ht⟩ hst
 
-private lemma k1_antitone {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) (ht : t < 1) : k1 t ≤ k1 s := by
+public lemma k1_antitone {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) (ht : t < 1) : k1 t ≤ k1 s := by
   unfold k1
   refine Real.sqrt_le_sqrt ?_
   have h1 := cK_antitone hs hst ht
@@ -1905,11 +1906,11 @@ private lemma k1_small {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 100) : k1 t ≤ 10
     rw [div_pow, one_div_pow]; ring
   rw [e]; nlinarith
 
-/-- decreasing majorant of `k2` on `(0, 1 / 2]` -/
-private noncomputable def pU (t : ℝ) : ℝ :=
+/- decreasing majorant of `k2` on `(0, 1 / 2]` -/
+public noncomputable def pU (t : ℝ) : ℝ :=
   (1 - t) * (1 + (3141593 / 1000000 * t / 3 + (3141593 / 1000000 * t) ^ 3 / 30) ^ 2 / 2)
 
-private lemma k2_le_pU {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 2) : k2 t ≤ pU t := by
+public lemma k2_le_pU {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 2) : k2 t ≤ pU t := by
   have hp := pi_lt_d6
   have h2 := cot_lower' (y := π * t) (by positivity) (by nlinarith [pi_pos])
   have h3 := rK_nonneg h0 (by linarith : t < 1)
@@ -2266,7 +2267,7 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-private lemma integrable_normalized (h : IsStandardizedLaw μ) (n : ℕ+) :
+public lemma integrable_normalized (h : IsStandardizedLaw μ) (n : ℕ+) :
     Integrable (fun x : ℝ => x) (normalizedLaw μ n) :=
   int_id (BerryEsseen.VanBeek.standardized_sum h n)
 
@@ -2279,8 +2280,8 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-/-- normalised derivative `f(s) + f'(s)/s` -/
-private noncomputable def Qf (μ : Measure ℝ) (s : ℝ) : ℂ :=
+/- normalised derivative `f(s) + f'(s)/s` -/
+@[expose] public noncomputable def Qf (μ : Measure ℝ) (s : ℝ) : ℂ :=
   charFun μ s + (∫ y : ℝ, (y * Complex.I) * Complex.exp (s * y * Complex.I) ∂μ) / s
 
 section
@@ -2567,16 +2568,16 @@ end
 section
 open Real Set
 
-/-- fixed-point scale -/
-@[irreducible] private def S0 : ℕ := 1000000000000
+/- fixed-point scale -/
+@[expose, irreducible] public def S0 : ℕ := 1000000000000
 
-/-- evaluate a natural number before continuing -/
-private def force {α : Type} (n : ℕ) (k : ℕ → α) : α :=
+/- evaluate a natural number before continuing -/
+@[expose] public def force {α : Type} (n : ℕ) (k : ℕ → α) : α :=
   match n with
   | 0 => k 0
   | m + 1 => k (m + 1)
 
-@[simp] private lemma force_eq {α : Type} (n : ℕ) (k : ℕ → α) : force n k = k n :=
+@[simp] public lemma force_eq {α : Type} (n : ℕ) (k : ℕ → α) : force n k = k n :=
     by cases n <;> rfl
 
 /-- coefficients of a majorant `cos y ≤ 1 + c - a y² + b y³`, in units of `10^{-12}` -/
@@ -2638,13 +2639,13 @@ private def cubicCell (i C S E : ℕ) : Bool :=
     Nat.ble (20 * a * (q * (r * r))) (7 * S0 * S0 * 1000000)) ||
   (Nat.ble 480 i && Nat.ble (39 * S0) (100 * a) && Nat.ble (7 * S0) (20 * c))
 
-/-- run through the table of cosines and sines -/
-private def trigLoop (chk : ℕ → ℕ → ℕ → ℕ → Bool) : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+/- run through the table of cosines and sines -/
+public def trigLoop (chk : ℕ → ℕ → ℕ → ℕ → Bool) : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
   | 0, _, _, _, _ => true
   | n + 1, i, C, S, E => (chk i C S E) && (force (stC C S) fun C' => force (stS C S) fun S' =>
       force (E + E / 127 + 10) fun E' => force (i + 1) fun i' => trigLoop chk n i' C' S' E')
 
-private def dualChk (i C S E : ℕ) : Bool := duals.all (dualCell i C S E)
+public def dualChk (i C S E : ℕ) : Bool := duals.all (dualCell i C S E)
 private def cubicChk (i C S E : ℕ) : Bool := Nat.ble i 127 || cubicCell i C S E
 
 end
@@ -2673,7 +2674,7 @@ private lemma cos_taylor2 (y : ℝ) {d : ℝ} (hd : 0 ≤ d) : cos
 private def TInv (i C S E : ℕ) : Prop :=
   |(C : ℝ) / S0 - (1 + cos (i / 128))| ≤ E / S0 ∧ |(S : ℝ) / S0 - (1 + sin (i / 128))| ≤ E / S0
 
-private lemma S0_real : ((S0 : ℕ) : ℝ) = 10 ^ 12 := by norm_num [S0]
+public lemma S0_real : ((S0 : ℕ) : ℝ) = 10 ^ 12 := by norm_num [S0]
 
 private lemma tinv_zero : TInv 0 (2 * S0) S0 0 := by
   have h : (S0 : ℝ) ≠ 0 := by rw [S0_real]; norm_num
@@ -3192,14 +3193,14 @@ end
 
 section
 
-/-- a grid row: kernel bound, majorant constant, majorant value, Gaussian weight -/
-private abbrev Row : Type := ℕ × ℕ × ℕ × ℕ
+/- a grid row: kernel bound, majorant constant, majorant value, Gaussian weight -/
+public abbrev Row : Type := ℕ × ℕ × ℕ × ℕ
 
-/-- product of two scaled numbers, rounded up -/
-private def mu (a b : ℕ) : ℕ := Nat.succ (Nat.div (Nat.mul a b) S0)
+/- product of two scaled numbers, rounded up -/
+@[expose] public def mu (a b : ℕ) : ℕ := Nat.succ (Nat.div (Nat.mul a b) S0)
 
-/-- parameters of a grid evaluation -/
-private structure Par where
+/- parameters of a grid evaluation -/
+public structure Par where
   qh : ℕ
   ql : ℕ
   qh2 : ℕ
@@ -3209,8 +3210,8 @@ private structure Par where
   nG : ℕ
   dG : ℕ
 
-/-- state of the first sweep -/
-private structure St where
+/- state of the first sweep -/
+public structure St where
   i : ℕ
   s : ℕ
   R : ℕ
@@ -3233,8 +3234,9 @@ private def step (nx mv : ℕ → Row → ℕ) (P : Par) (t : St) (w : Row) : St
     J := mu t.J t.R + F, L := mu t.L t.R + G, Z0 := t.Z0 + mu w.1 (t.J + F),
     Z2 := t.Z2 + mu w.1 (t.L + G), P2 := t.P2 + mu w.2.2.2 (t.gl + gl') }
 
-/-- first sweep, with every intermediate value evaluated -/
-private def loopA (nx mv : ℕ → Row → ℕ) (P : Par) : List Row → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ →
+/- first sweep, with every intermediate value evaluated -/
+@[expose]
+public def loopA (nx mv : ℕ → Row → ℕ) (P : Par) : List Row → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ →
     ℕ → ℕ → St
   | [], i, s, R, Rl, g, gl, J, L, Z0, Z2, P2 => ⟨i, s, R, Rl, g, gl, J, L, Z0, Z2, P2⟩
   | w :: ws, i, s, R, Rl, g, gl, J, L, Z0, Z2, P2 =>
@@ -3250,8 +3252,8 @@ private def loopA (nx mv : ℕ → Row → ℕ) (P : Par) : List Row → ℕ →
     force (Nat.add P2 (mu w.2.2.2 (Nat.add gl gl'))) fun P2' =>
     loopA nx mv P ws i' s' R' Rl' g' gl' J' L' Z0' Z2' P2'
 
-/-- second sweep -/
-private def loopB (nx qv : ℕ → Row → ℕ) : List Row → ℕ → ℕ → ℕ
+/- second sweep -/
+@[expose] public def loopB (nx qv : ℕ → Row → ℕ) : List Row → ℕ → ℕ → ℕ
   | [], _, A => A
   | w :: ws, s, A => force (nx s w) fun s' => force (Nat.add A (mu w.1 (qv s' w))) fun A' =>
       loopB nx qv ws s' A'
@@ -3274,25 +3276,25 @@ private def qP (H2 : ℕ) (w : Row) : ℕ :=
 private def nxP (H2 s : ℕ) (w : Row) : ℕ := nw (qP H2 w) s
 private def mvP (H2 e s : ℕ) (w : Row) : ℕ := force (qP H2 w) fun q => mpow e q s
 
-/-- `e^{-z} ≤ 1 - z + z²/2` -/
-private def ex (z : ℕ) : ℕ := S0 + z * z / (2 * S0) + 1 - z
-private def sq8 : ℕ → ℕ → ℕ
+/- `e^{-z} ≤ 1 - z + z²/2` -/
+@[expose] public def ex (z : ℕ) : ℕ := S0 + z * z / (2 * S0) + 1 - z
+@[expose] public def sq8 : ℕ → ℕ → ℕ
   | 0, y => y
   | f + 1, y => force (mu y y) fun y' => sq8 f y'
-private def expU (x : ℕ) : ℕ := bif Nat.ble 28000000000000 x then 1 else
+@[expose] public def expU (x : ℕ) : ℕ := bif Nat.ble 28000000000000 x then 1 else
   force (x / 256) fun z => force (ex z) fun y => sq8 8 y
 private def mvE (num den _s : ℕ) (w : Row) : ℕ := expU (Nat.div (Nat.mul num w.2.2.1) den)
-private def nxE (_s : ℕ) (_w : Row) : ℕ := 0
+@[expose] public def nxE (_s : ℕ) (_w : Row) : ℕ := 0
 
-/-- first sweep from the initial state; the parameters are evaluated first -/
-private def runA (nx mv : ℕ → Row → ℕ) (lh ll nF dF nG dG : ℕ) (ws : List Row) : St :=
+/- first sweep from the initial state; the parameters are evaluated first -/
+@[expose] public def runA (nx mv : ℕ → Row → ℕ) (lh ll nF dF nG dG : ℕ) (ws : List Row) : St :=
   force (ex lh) fun qh => force (ex ll) fun ql => force (mu qh qh) fun qh2 =>
       force (mu ql ql) fun ql2 =>
   force nF fun nF => force dF fun dF => force nG fun nG => force dG fun dG =>
   loopA nx mv ⟨qh, ql, qh2, ql2, nF, dF, nG, dG⟩ ws 0 S0 qh ql S0 S0 0 0 0 0 0
 
-/-- tail term with `z = u/v` -/
-private def tlU (g u v : ℕ) : ℕ :=
+/- tail term with `z = u/v` -/
+@[expose] public def tlU (g u v : ℕ) : ℕ :=
   318310 * (g * (u * u * v + 5 * (u * v * v) + 2 * (v * v * v))) /
     (2000000 * (u * (u * u + 6 * (u * v) + 6 * (v * v)))) + 1
 
@@ -3358,11 +3360,11 @@ end
 
 section
 
-/-- a grid certificate: the row of each cell and the majorant which proves it -/
-private structure GridCert where
-  /-- bounds on each cell -/
+/- a grid certificate: the row of each cell and the majorant which proves it -/
+public structure GridCert where
+  /- bounds on each cell -/
   rows : List Row
-  /-- position in `duals` of the majorant used on each cell -/
+  /- position in `duals` of the majorant used on each cell -/
   idx : List ℕ
 
 
@@ -3677,8 +3679,8 @@ private def gridP : GridCert where
     15, 15, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 19, 19,
     19, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 22]
 set_option maxRecDepth 100000 in
-/-- certificate for the grid of 800 cells -/
-private def gridE : GridCert where
+/- certificate for the grid of 800 cells -/
+@[expose] public def gridE : GridCert where
   rows := [
     (262287400802787, 0, 0, 1000000020000), (254648613175126, 0, 29503773, 998750875668),
     (127325276923209, 0, 117834871, 997503438421), (84884588152347, 0, 264722965, 996257701928),
@@ -4285,7 +4287,7 @@ section
 open Real
 
 private lemma S0_pos : 0 < S0 := by norm_num [S0]
-private lemma S0R_pos : (0 : ℝ) < S0 := by exact_mod_cast S0_pos
+public lemma S0R_pos : (0 : ℝ) < S0 := by exact_mod_cast S0_pos
 
 private lemma div_lt_succ (a : ℕ) {b : ℕ} (hb : 0 < b) : (a : ℝ) / b ≤ ((a / b : ℕ) : ℝ) + 1 := by
   have := div_close a hb
@@ -4411,7 +4413,7 @@ private lemma sq8_ub : ∀ {f : ℕ} {x : ℝ} {y : ℕ}, 0 ≤ x → x ≤ y / 
     have := sq8_ub (f := f) (sq_nonneg x) h2
     rwa [← pow_mul, ← pow_succ'] at this
 
-private lemma expU_ub {y : ℝ} {x : ℕ} (h : (x : ℝ) / S0 ≤ y) : exp (-y) ≤ (expU x : ℕ) / S0 := by
+public lemma expU_ub {y : ℝ} {x : ℕ} (h : (x : ℝ) / S0 ≤ y) : exp (-y) ≤ (expU x : ℕ) / S0 := by
   have hS := S0R_pos
   unfold expU
   cases hb : Nat.ble 28000000000000 x with
@@ -4463,11 +4465,11 @@ private lemma loopA_eq (nx mv : ℕ → Row → ℕ) (P : Par) : ∀ (ws : List 
 section
 variable {nx mv : ℕ → Row → ℕ} {P : Par} {ws : List Row} {s0 : ℕ}
 
-/-- state after `i` rows -/
-private def stA (nx mv : ℕ → Row → ℕ) (P : Par) (ws : List Row) (s0 i : ℕ) : St :=
+/- state after `i` rows -/
+public def stA (nx mv : ℕ → Row → ℕ) (P : Par) (ws : List Row) (s0 i : ℕ) : St :=
   (ws.take i).foldl (step nx mv P) ⟨0, s0, P.qh, P.ql, S0, S0, 0, 0, 0, 0, 0⟩
 
-private def rw' (ws : List Row) (i : ℕ) : Row := ws.getD i (0, 0, 0, 0)
+@[expose] public def rw' (ws : List Row) (i : ℕ) : Row := ws.getD i (0, 0, 0, 0)
 
 private lemma stA_succ {i : ℕ} (hi : i < ws.length) :
     stA nx mv P ws s0 (i + 1) = step nx mv P (stA nx mv P ws s0 i) (rw' ws i) := by
@@ -4475,14 +4477,14 @@ private lemma stA_succ {i : ℕ} (hi : i < ws.length) :
   rw [List.take_add_one, List.foldl_append, List.getElem?_eq_getElem hi]
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
 
-/-- modulus value used on row `i` -/
-private def mA (nx mv : ℕ → Row → ℕ) (P : Par) (ws : List Row) (s0 i : ℕ) : ℕ :=
+/- modulus value used on row `i` -/
+@[expose] public def mA (nx mv : ℕ → Row → ℕ) (P : Par) (ws : List Row) (s0 i : ℕ) : ℕ :=
   mv (stA nx mv P ws s0 (i + 1)).s (rw' ws i)
 
 variable {lh ll CF CG : ℝ}
 
-/-- real meaning of the parameters -/
-private structure ParOK (P : Par) (lh ll CF CG : ℝ) : Prop where
+/- real meaning of the parameters -/
+public structure ParOK (P : Par) (lh ll CF CG : ℝ) : Prop where
   qh : exp (-lh) ≤ P.qh / S0
   ql : exp (-ll) ≤ P.ql / S0
   qh2 : exp (-(2 * lh)) ≤ P.qh2 / S0
@@ -4492,14 +4494,14 @@ private structure ParOK (P : Par) (lh ll CF CG : ℝ) : Prop where
   dF : 0 < P.dF
   dG : 0 < P.dG
 
-private structure InvA (lh ll : ℝ) (i : ℕ) (t : St) : Prop where
+public structure InvA (lh ll : ℝ) (i : ℕ) (t : St) : Prop where
   hi : t.i = i
   hR : exp (-(lh * (2 * i + 1))) ≤ t.R / S0
   hRl : exp (-(ll * (2 * i + 1))) ≤ t.Rl / S0
   hg : exp (-(lh * i ^ 2)) ≤ t.g / S0
   hgl : exp (-(ll * i ^ 2)) ≤ t.gl / S0
 
-private lemma invA (hP : ParOK P lh ll CF CG) : ∀ i ≤ ws.length, InvA lh ll i
+public lemma invA (hP : ParOK P lh ll CF CG) : ∀ i ≤ ws.length, InvA lh ll i
     (stA nx mv P ws s0 i) := by
   intro i
   induction i with
@@ -4672,7 +4674,7 @@ private def vChk (N i j c V : ℕ) : Bool :=
 private def rowChk (N i j : ℕ) (w : Row) : Bool :=
   kChk N i w.1 && pChk N i w.2.2.2 && vChk N i j w.2.1 w.2.2.1
 
-private def rowsChk (N : ℕ) : ℕ → List Row → List ℕ → Bool
+public def rowsChk (N : ℕ) : ℕ → List Row → List ℕ → Bool
   | _, [], _ => true
   | _, _ :: _, [] => false
   | i, w :: ws, j :: js => rowChk N i j w && force (i + 1) fun i' => rowsChk N i' ws js
@@ -4962,8 +4964,8 @@ end
 section
 open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
-/-- mathematical content of a verified table of rows -/
-private structure RowsOK (N : ℕ) (ws : List Row) : Prop where
+/- mathematical content of a verified table of rows -/
+public structure RowsOK (N : ℕ) (ws : List Row) : Prop where
   len : ws.length = N
   K0 : 103 / 100 * N / π ≤ ((rw' ws 0).1 : ℝ) / S0
   K : ∀ i, 0 < i → i < N → k1 (i / N) ≤ ((rw' ws i).1 : ℝ) / S0
@@ -5055,7 +5057,7 @@ private lemma vChk_sound (hk : trigLoop dualChk 896 0 (2 * S0) S0 0 = true) {N i
   have := mul_le_mul_of_nonneg_left hV (by positivity : 0 ≤ 2 / H ^ 2)
   linarith
 
-private lemma rowsOK_of_chk (hk : trigLoop dualChk 896 0 (2 * S0) S0 0 = true) {N : ℕ}
+public lemma rowsOK_of_chk (hk : trigLoop dualChk 896 0 (2 * S0) S0 0 = true) {N : ℕ}
     {ws : List Row}
     {js : List ℕ} (hN : 0 < N) (hl : ws.length = N) (h : rowsChk N 0 ws js = true) : RowsOK N ws :=
         by
@@ -5087,19 +5089,19 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-private lemma rw'_take {ws : List Row} {k i : ℕ} (hi : i < k) : rw' (ws.take k) i = rw' ws i := by
+public lemma rw'_take {ws : List Row} {k i : ℕ} (hi : i < k) : rw' (ws.take k) i = rw' ws i := by
   unfold rw'; rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
       List.getElem?_take_of_lt hi]
 
-private lemma rw'_drop {ws : List Row} {k i : ℕ} : rw' (ws.drop k) i = rw' ws (k + i) := by
+public lemma rw'_drop {ws : List Row} {k i : ℕ} : rw' (ws.drop k) i = rw' ws (k + i) := by
   unfold rw'; rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_drop]
 
-private lemma pU_le_one {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1 / 2) : pU t ≤ 1 := by
+public lemma pU_le_one {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1 / 2) : pU t ≤ 1 := by
   have := pU_antitone le_rfl h0 h1
   refine this.trans (le_of_eq ?_); unfold pU; norm_num
 
-/-- the tail term -/
-private lemma tlU_ub {g u v : ℕ} {G z : ℝ} (hu : 0 < u) (hv : 0 < v) (hz : z = u / v) (hG0 : 0 ≤ G)
+/- the tail term -/
+public lemma tlU_ub {g u v : ℕ} {G z : ℝ} (hu : 0 < u) (hv : 0 < v) (hz : z = u / v) (hG0 : 0 ≤ G)
     (hG : G ≤ g / S0) : 1 / π * (G * rT z / 2) ≤ (tlU g u v : ℕ) / S0 := by
   have hS := S0R_pos
   have hu' : (0 : ℝ) < u := by exact_mod_cast hu
@@ -5124,8 +5126,8 @@ private lemma tlU_ub {g u v : ℕ} {G z : ℝ} (hu : 0 < u) (hv : 0 < v) (hz : z
     _ ≤ 318310 / 1000000 * (g * (A / B) / 2) := by gcongr
     _ = _ := by ring
 
-/-- combination of the two sweeps with the master estimate -/
-private lemma run_sound {N : ℕ} {ws : List Row} (hW : RowsOK N ws) (hN : 100 ≤ N) {k : ℕ}
+/- combination of the two sweeps with the master estimate -/
+public lemma run_sound {N : ℕ} {ws : List Row} (hW : RowsOK N ws) (hN : 100 ≤ N) {k : ℕ}
     (hk1 : 1 ≤ k)
     (hk2 : 2 * k ≤ N) (h : IsStandardizedLaw μ) (n : ℕ+) {r T Th Tl α γ : ℝ} (hrd : r = √(n.1 : ℝ))
     (hTh : 0 < Th) (hThT : Th ≤ T) (hTTl : T ≤ Tl)
@@ -5418,8 +5420,8 @@ private lemma qB_P {N : ℕ} {ws : List Row} (hW : RowsOK N ws) {k H2 e s : ℕ}
   have := mpow_ub (norm_nonneg _) hq hr he
   unfold mvP; rw [force_eq]; exact this
 
-/-- parameters coming from rounded exponents -/
-private lemma parOK_of {lh ll CF CG : ℝ} {zh zl nF dF nG dG : ℕ} (h1 : (zh : ℝ) / S0 ≤ lh)
+/- parameters coming from rounded exponents -/
+public lemma parOK_of {lh ll CF CG : ℝ} {zh zl nF dF nG dG : ℕ} (h1 : (zh : ℝ) / S0 ≤ lh)
     (h2 : (zl : ℝ) / S0 ≤ ll) (h3 : CF ≤ nF / dF) (h4 : CG ≤ nG / dG) (h5 : 0 < dF) (h6 : 0 < dG) :
     ParOK ⟨ex zh, ex zl, mu (ex zh) (ex zh), mu (ex zl) (ex zl), nF, dF, nG, dG⟩ lh ll CF CG := by
   have a1 := ex_ub h1
@@ -5432,7 +5434,7 @@ private lemma parOK_of {lh ll CF CG : ℝ} {zh zl nF dF nG dG : ℕ} (h1 : (zh :
     refine le_trans (le_of_eq ?_) this
     rw [← exp_add]; congr 1; ring
 
-private lemma runA_eq (nx mv : ℕ → Row → ℕ) (zh zl nF dF nG dG k : ℕ) (ws : List Row) :
+public lemma runA_eq (nx mv : ℕ → Row → ℕ) (zh zl nF dF nG dG k : ℕ) (ws : List Row) :
     runA nx mv zh zl nF dF nG dG (ws.take k) =
       stA nx mv ⟨ex zh, ex zl, mu (ex zh) (ex zh), mu (ex zl) (ex zl), nF, dF, nG,
           dG⟩ (ws.take k) S0 k := by
@@ -5473,8 +5475,8 @@ private lemma W2_mono {a b : ℝ} (h1 : 1 ≤ a) (h2 : a ≤ b) : W2 a ≤ W2 b 
     mul_le_mul (by linarith) (by linarith) (by linarith) (by linarith)
   linarith
 
-/-- integer total dominates the Gaussian, remote and tail parts -/
-private lemma tot_ub {N P2 S3 er tl : ℕ} {g3 TLr : ℝ} (hN : 0 < N) (h1 : g3 ≤ (er + 1 : ℕ) / S0)
+/- integer total dominates the Gaussian, remote and tail parts -/
+public lemma tot_ub {N P2 S3 er tl : ℕ} {g3 TLr : ℝ} (hN : 0 < N) (h1 : g3 ≤ (er + 1 : ℕ) / S0)
     (h2 : TLr ≤ (tl : ℝ) / S0) :
     ((P2 : ℝ) / S0 / 2) / N + g3 + (S3 : ℝ) / S0 / N + TLr ≤
       (((P2 / 2 + 1 + S3) / N + 1 + (er + 1) + tl : ℕ) : ℝ) / S0 := by
@@ -5495,11 +5497,11 @@ private lemma tot_ub {N P2 S3 er tl : ℕ} {g3 TLr : ℝ} (hN : 0 < N) (h1 : g3 
   rw [← a4] at h3
   rw [e]; linarith
 
-private lemma floor_scaled {a b : ℕ} {y : ℝ} (hy : (a : ℝ) / b = y * S0) :
+public lemma floor_scaled {a b : ℕ} {y : ℝ} (hy : (a : ℝ) / b = y * S0) :
     ((a / b : ℕ) : ℝ) / S0 ≤ y := by
   rw [div_le_iff₀ S0R_pos, ← hy]; exact floor_le a b
 
-private lemma ceil_scaled {a b : ℕ} (hb : 0 < b) {y : ℝ} (hy : y * S0 ≤ (a : ℝ) / b) :
+public lemma ceil_scaled {a b : ℕ} (hb : 0 < b) {y : ℝ} (hy : y * S0 ≤ (a : ℝ) / b) :
     y ≤ ((a / b + 1 : ℕ) : ℝ) / S0 := by
   rw [le_div_iff₀ S0R_pos]; push_cast; exact hy.trans (div_lt_succ a hb)
 
@@ -6304,8 +6306,8 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-/-- Decaying estimate of `|f(x/r)^n - e^{-x²/2}|` from the origin. -/
-private lemma diff_decay (h : IsStandardizedLaw μ) {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 < r)
+/- Decaying estimate of `|f(x/r)^n - e^{-x²/2}|` from the origin. -/
+public lemma diff_decay (h : IsStandardizedLaw μ) {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 < r)
     (hrn : r ^ 2 = n) {x m α γ : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) (hα : 0 ≤ α)
     (hγ : 0 ≤ γ)
     (hmod : ∀ u ∈ Ioo 0 x, exp (u ^ 2 / 2) * ‖charFun μ (u / r)‖ ^ (n - 1) ≤ m)
@@ -6440,8 +6442,8 @@ private lemma M4_le : ∫ x in Ioi (0 : ℝ), x ^ 4 * exp (-(7 / 16) * x ^ 2) �
     rw [this, hc2, Real.sq_sqrt pi_pos.le]; linarith
   exact abs_le_of_sq_le_sq' h2 (by norm_num) |>.2
 
-/-- scaled moment integral over a finite interval -/
-private lemma scaled_moment {T t0 α γ : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t0) (hα : 0 ≤ α) (hγ : 0 ≤ γ) :
+/- scaled moment integral over a finite interval -/
+public lemma scaled_moment {T t0 α γ : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t0) (hα : 0 ≤ α) (hγ : 0 ≤ γ) :
     ∫ t in (0 : ℝ)..t0,
         T * (exp (-(7 / 16) * (T * t) ^ 2) * (α * (T * t) ^ 2 / 3 + γ * (T * t) ^ 4 / 5)) ≤
       α * (15315 / 30000) + γ * (526 / 500) := by
@@ -6475,8 +6477,8 @@ private lemma scaled_moment {T t0 α γ : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t0) (h�
   have a2 := mul_le_mul_of_nonneg_left M4_le (by positivity : 0 ≤ γ / 5)
   linarith
 
-/-- the full Gaussian integral over a finite interval -/
-private lemma gauss_total {T t0 : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t0) :
+/- the full Gaussian integral over a finite interval -/
+public lemma gauss_total {T t0 : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t0) :
     ∫ t in (0 : ℝ)..t0, exp (-(T * t) ^ 2 / 2) ≤ 125332 / 100000 / T := by
   have e0 : ∀ t : ℝ, exp (-(T * t) ^ 2 / 2) = exp (-(T ^ 2 / 2) * t ^ 2) := fun t => by
     congr 1; ring
@@ -6505,7 +6507,7 @@ open Real Set MeasureTheory ProbabilityTheory BerryEsseenModel
 
 variable {μ : Measure ℝ}
 
-private lemma k1_le_tenth {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 10) : k1 t ≤ 105 / 100 / (π * t) := by
+public lemma k1_le_tenth {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 10) : k1 t ≤ 105 / 100 / (π * t) := by
   have h2 := cK_le h0 (by linarith : t < 1)
   have h3 := cK_nonneg h0 (by linarith : t < 1)
   have hp : 0 < π * t := by positivity
@@ -6519,8 +6521,8 @@ private lemma k1_le_tenth {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1 / 10) : k1 t ≤ 
     rw [div_pow, one_div_pow]; ring
   rw [e]; nlinarith
 
-/-- monotonicity in the scale of a remote exponential -/
-private lemma exp_scale {V a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hV : b ^ 2 / 2 ≤ V) :
+/- monotonicity in the scale of a remote exponential -/
+public lemma exp_scale {V a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hV : b ^ 2 / 2 ≤ V) :
     exp (-(V / a ^ 2)) ≤ a / b * exp (-(V / b ^ 2)) := by
   have hb : 0 < b := ha.trans_le hab
   have h1 : b / a ≤ exp (V / b ^ 2 * ((b / a) ^ 2 - 1)) := by
@@ -6575,8 +6577,8 @@ private lemma tail_small {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1 / 10) :
   calc 4 * a ^ 9 ≤ 4 * (1 / 10) ^ 9 := by gcongr
     _ ≤ _ := by norm_num
 
-/-- modulus bound near the origin with exponential weight -/
-private lemma weighted_modulus
+/- modulus bound near the origin with exponential weight -/
+public lemma weighted_modulus
     (hκ : ∀ y : ℝ, 0 ≤ y → cos y ≤ 1 - 1 / 2 * y ^ 2 + 992 / 10000 * y ^ 3)
     (h : IsStandardizedLaw μ) {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 < r) (hr2 : r ^ 2 = n)
     (ha1 : (thirdMoment μ + 1) / r ≤ 1 / 10) {u x : ℝ} (hu : 0 < u) (hux : u ≤ x)
@@ -6935,7 +6937,7 @@ private def chkE (s : ℕ × ℕ × List (ℕ × ℕ)) : Bool :=
 
 private lemma le_of_ble {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
 
-private lemma kappa_majorant (k1 : trigLoop dualChk 896 0 (2 * S0) S0 0 = true) (y : ℝ)
+public lemma kappa_majorant (k1 : trigLoop dualChk 896 0 (2 * S0) S0 0 = true) (y : ℝ)
     (hy : 0 ≤ y) :
     cos y ≤ 1 - 1 / 2 * y ^ 2 + 992 / 10000 * y ^ 3 := by
   have hd := dual_valid k1 duals_head hy
@@ -7064,19 +7066,19 @@ end
 section
 
 set_option maxRecDepth 100000 in
-private theorem kv1 : trigLoop dualChk 896 0 (2 * S0) S0 0 = true := by decide +kernel
+public theorem kv1 : trigLoop dualChk 896 0 (2 * S0) S0 0 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 private theorem kv2 : trigLoop cubicChk 538 0 (2 * S0) S0 0 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 private theorem kv3 : rowsChk 400 0 gridP.rows gridP.idx = true := by decide +kernel
 set_option maxRecDepth 100000 in
-private theorem kv4 : rowsChk 800 0 gridE.rows gridE.idx = true := by decide +kernel
+public theorem kv4 : rowsChk 800 0 gridE.rows gridE.idx = true := by decide +kernel
 set_option maxRecDepth 100000 in
 private theorem kv5 : gridP.rows.length = 400 := by decide +kernel
 set_option maxRecDepth 100000 in
-private theorem kv6 : gridE.rows.length = 800 := by decide +kernel
+public theorem kv6 : gridE.rows.length = 800 := by decide +kernel
 set_option maxRecDepth 100000 in
-private theorem kv7 : gridE.rows.all (fun w => Nat.beq w.2.1 0) = true := by decide +kernel
+public theorem kv7 : gridE.rows.all (fun w => Nat.beq w.2.1 0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 private theorem kv8 : (gridE.rows.drop 80).all (fun w => Nat.ble 5000000000 w.2.2.1) = true :=
     by decide +kernel
@@ -7173,7 +7175,7 @@ private lemma isAdmissible_4395 : BerryEsseenConstant.IsAdmissible (4395 / 10000
 
 end
 
-end BerryEsseenWanted.UpperBound4395
+end BerryEsseenWanted.UpperBound4395.Internal
 
 @[expose] public section
 
@@ -7203,6 +7205,6 @@ $\Phi$ is the standard normal distribution function.
 
 Source: catalogue C19a, explicitly unverified XL2026 row. -/
 theorem xiaoLi2026UnverifiedUpperBound_holds : xiaoLi2026UnverifiedUpperBound :=
-  value_le_of_isAdmissible UpperBound4395.isAdmissible_4395
+  value_le_of_isAdmissible UpperBound4395.Internal.isAdmissible_4395
 
 end BerryEsseenWanted
