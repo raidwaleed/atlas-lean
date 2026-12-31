@@ -114,24 +114,11 @@ noncomputable instance : DecidableRel (agl_glueGraph K₀ P).Adj := Classical.de
 
 lemma agl_partitionCrossInterface :
     fis_CrossInterface (agl_left K₀ P) (agl_right K₀ P) (agl_glueGraph K₀ P) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro u v huv
-    rw [agl_glueGraph_adj]
-    match u, v, huv with
-    | Sum.inl a, Sum.inl b, huv =>
-      rw [SimpleGraph.sum_adj] at huv
-      simpa [agl_left, comap_adj] using huv
-    | Sum.inr c, Sum.inr e, huv =>
-      rw [SimpleGraph.sum_adj] at huv
-      simpa [agl_right, comap_adj] using huv
-    | Sum.inl a, Sum.inr e, huv => simp only [SimpleGraph.sum_adj] at huv
-    | Sum.inr c, Sum.inl b, huv => simp only [SimpleGraph.sum_adj] at huv
-  · intro a b hab
-    rw [agl_glueGraph_adj] at hab
-    simpa [agl_left, comap_adj] using hab
-  · intro c e hce
-    rw [agl_glueGraph_adj] at hce
-    simpa [agl_right, comap_adj] using hce
+  refine ⟨?_, fun a b hab => ?_, fun c e hce => ?_⟩
+  · rintro (a | c) (b | e) huv <;> simp only [SimpleGraph.sum_adj] at huv <;>
+      simpa [agl_left, agl_right, comap_adj] using huv
+  · simpa [agl_left, comap_adj] using hab
+  · simpa [agl_right, comap_adj] using hce
 
 /-- `K₀` is isomorphic to its transport `agl_glueGraph`. -/
 noncomputable def agl_iso : K₀ ≃g agl_glueGraph K₀ P where
@@ -236,29 +223,9 @@ lemma agl_full_from_subseq (g : ℕ → ℝ) (K : ℕ → ℕ) (L : ℝ)
     (bj : ℕ → ℕ) (hbj : Tendsto bj atTop atTop)
     (osc : ℕ → ℝ) (hosc : Tendsto osc atTop (𝓝 0))
     (hsand : ∀ n, |g n - g (K (bj n))| ≤ osc (bj n)) :
-    Tendsto g atTop (𝓝 L) := by
-  have hcomp : Tendsto (fun n => g (K (bj n))) atTop (𝓝 L) := hsub.comp hbj
-  have hosc' : Tendsto (fun n => osc (bj n)) atTop (𝓝 0) := hosc.comp hbj
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N1, hN1⟩ := (Metric.tendsto_atTop.mp hcomp) (ε / 2) (by linarith)
-  obtain ⟨N2, hN2⟩ := (Metric.tendsto_atTop.mp hosc') (ε / 2) (by linarith)
-  refine ⟨max N1 N2, fun n hn => ?_⟩
-  have hnN1 : N1 ≤ n := le_trans (le_max_left _ _) hn
-  have hnN2 : N2 ≤ n := le_trans (le_max_right _ _) hn
-  have hd1 : dist (g (K (bj n))) L < ε / 2 := hN1 n hnN1
-  have hd2 : dist (osc (bj n)) 0 < ε / 2 := hN2 n hnN2
-  have hsd : |g n - g (K (bj n))| ≤ osc (bj n) := hsand n
-  have hoscnn : 0 ≤ osc (bj n) := le_trans (abs_nonneg _) hsd
-  rw [Real.dist_eq] at hd1 hd2 ⊢
-  rw [sub_zero, abs_of_nonneg hoscnn] at hd2
-  calc |g n - L| = |(g n - g (K (bj n))) + (g (K (bj n)) - L)| := by ring_nf
-    _ ≤ |g n - g (K (bj n))| + |g (K (bj n)) - L| := abs_add_le _ _
-    _ < ε / 2 + ε / 2 := by
-        apply add_lt_add_of_le_of_lt
-        · exact le_trans hsd (le_of_lt hd2)
-        · exact hd1
-    _ = ε := by ring
+    Tendsto g atTop (𝓝 L) :=
+  (hsub.comp hbj).congr_dist (squeeze_zero (fun _ => dist_nonneg)
+    (fun n => (_root_.dist_comm _ _).trans_le (hsand n)) (hosc.comp hbj))
 
 lemma agl_perVolume_converges (g : ℕ → ℝ) (K : ℕ → ℕ) (δ osc : ℕ → ℝ) (bj : ℕ → ℕ)
     (hδ : ∀ j, 0 ≤ δ j) (hsum : Summable δ)
@@ -290,13 +257,9 @@ lemma agl_K_pos (j : ℕ) : 1 ≤ agl_K j := by
   omega
 
 lemma agl_K_tendsto_atTop : Tendsto agl_K atTop atTop := by
-  apply tendsto_atTop_atTop.mpr
-  intro b
-  refine ⟨b, fun j hj => ?_⟩
-  unfold agl_K
-  have h1 : b + 1 ≤ 2 ^ (j + 1) := by
-    calc b + 1 ≤ j + 1 := by omega
-      _ ≤ 2 ^ (j + 1) := Nat.lt_two_pow_self.le
+  refine tendsto_atTop_mono (fun j => ?_) tendsto_id
+  have := (j + 1).lt_two_pow_self
+  dsimp only [agl_K, id]
   omega
 
 variable (d : ℕ)
@@ -346,44 +309,22 @@ lemma agl_boxAmbientTiltLogZ_tendsto (t : ℝ)
     rw [hc, neg_nonneg]; exact Real.log_nonpos (by linarith) (by linarith)
   have hEpos : ∀ j, 0 < agl_E d (agl_K j) := fun j => by
     unfold agl_E; exact_mod_cast hbox j
-  have hM0 : 0 ≤ M := le_trans (abs_nonneg _) (hM 0)
-  have hMc0 : 0 ≤ M + c := by linarith
+  have hMc0 : 0 ≤ M + c := add_nonneg ((abs_nonneg _).trans (hM 0)) hc0
   have hIE0 : ∀ j, 0 ≤ I j / agl_E d (agl_K (j + 1)) := fun j =>
     div_nonneg (hInn j) (hEpos (j + 1)).le
-  set δ : ℕ → ℝ := fun j => (M + c) * (I j / agl_E d (agl_K (j + 1))) with hδ
-  apply agl_perVolume_converges
-    (fun n => ivp2_ambientTiltLogZ (boxGraph d n) 2 t) agl_K δ osc bj
-  · intro j; exact mul_nonneg hMc0 (hIE0 j)
-  · exact hIsum.mul_left (M + c)
-  · intro j
-    rw [agl_ambientTiltLogZ_eq d t (agl_K j), agl_ambientTiltLogZ_eq d t (agl_K (j + 1))]
-    have hKeq : agl_K (j + 1) = 2 * agl_K j + 1 := agl_K_succ j
-    have hstep := bxt_perVolume_doubling_step (a := agl_ambientNegLogZ d t (agl_K j))
-      (A := agl_ambientNegLogZ d t (agl_K (j + 1))) (e := agl_E d (agl_K j)) (E := agl_E d (agl_K (j
-        + 1)))
-      (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
-    have hdefle : (|agl_ambientNegLogZ d t (agl_K j)| / agl_E d (agl_K j) + c)
-        * (I j / agl_E d (agl_K (j + 1))) ≤ δ j := by
-      change _ ≤ (M + c) * (I j / agl_E d (agl_K (j + 1)))
-      apply mul_le_mul_of_nonneg_right _ (hIE0 j)
-      have habs : |agl_ambientNegLogZ d t (agl_K j)| / agl_E d (agl_K j)
-          = |agl_ambientNegLogZ d t (agl_K j) / agl_E d (agl_K j)| := by
-        rw [abs_div, abs_of_pos (hEpos j)]
-      rw [habs]; have := hM j; linarith
-    have hgoal : -(agl_ambientNegLogZ d t (agl_K j) / agl_E d (agl_K j)) - δ j
-        ≤ -(agl_ambientNegLogZ d t (agl_K (j + 1)) / agl_E d (agl_K (j + 1))) := by linarith [hstep,
-          hdefle]
-    linarith
-  · refine ⟨M + Real.log (1 + Real.exp t), ?_⟩
-    rintro x ⟨j, rfl⟩
-    simp only
+  refine agl_perVolume_converges (fun n => ivp2_ambientTiltLogZ (boxGraph d n) 2 t) agl_K
+    (fun j => (M + c) * (I j / agl_E d (agl_K (j + 1)))) osc bj
+    (fun j => mul_nonneg hMc0 (hIE0 j)) (hIsum.mul_left (M + c)) (fun j => ?_)
+    ⟨M + Real.log (1 + Real.exp t), ?_⟩ hbj hosc hsand
+  · rw [agl_ambientTiltLogZ_eq d t (agl_K j), agl_ambientTiltLogZ_eq d t (agl_K (j + 1))]
+    have hstep := bxt_perVolume_doubling_step (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
+    have habs := hM j
+    rw [abs_div, abs_of_pos (hEpos j)] at habs
+    linarith [mul_le_mul_of_nonneg_right (add_le_add_left habs c) (hIE0 j)]
+  · rintro x ⟨j, rfl⟩
+    dsimp only
     rw [agl_ambientTiltLogZ_eq d t (agl_K j)]
-    have hlb : -M ≤ agl_ambientNegLogZ d t (agl_K j) / agl_E d (agl_K j) := (abs_le.mp (hM j)).1
-    linarith
-  · exact hbj
-  · exact hosc
-  · exact hsand
+    linarith [(abs_le.mp (hM j)).1]
 
 lemma agl_doublingStep_of_partition (t : ℝ) (K : ℕ) (P : boxVerts d (2 * K + 1) → Prop)
     [DecidablePred P] (v : Site d) (φ : boxVerts d K ≃ {x // P x})
@@ -414,19 +355,13 @@ lemma agl_rightBlock_recursion_satisfiable (t : ℝ) (K : ℕ) (P : boxVerts d (
     ∃ IR : ℝ, 0 ≤ IR ∧
       -Real.log (fkZ (agl_right (boxGraph d (2 * K + 1)) P) (fsc_logistic t) 2)
         ≤ ((2 : ℝ) ^ d - 1) * agl_ambientNegLogZ d t K + IR * (-Real.log (1 - fsc_logistic t)) := by
-  have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
-  have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
-  have hclog : 0 < -Real.log (1 - fsc_logistic t) := by
-    rw [neg_pos]; exact Real.log_neg (by linarith) (by linarith)
-  set L := -Real.log (fkZ (agl_right (boxGraph d (2 * K + 1)) P) (fsc_logistic t) 2)
-  set R0 := ((2 : ℝ) ^ d - 1) * agl_ambientNegLogZ d t K
-  refine ⟨max 0 ((L - R0) / (-Real.log (1 - fsc_logistic t))), le_max_left _ _, ?_⟩
-  have hge : (L - R0) / (-Real.log (1 - fsc_logistic t))
-      ≤ max 0 ((L - R0) / (-Real.log (1 - fsc_logistic t))) := le_max_right _ _
-  have hmul : (L - R0) ≤ max 0 ((L - R0) / (-Real.log (1 - fsc_logistic t)))
-      * (-Real.log (1 - fsc_logistic t)) := by
-    rw [← div_le_iff₀ hclog]; exact hge
-  linarith
+  have hclog : 0 < -Real.log (1 - fsc_logistic t) :=
+    neg_pos.2 (Real.log_neg (sub_pos.2 (fsc_logistic_lt_one t)) (by linarith [fsc_logistic_pos t]))
+  refine ⟨max 0 ((-Real.log (fkZ (agl_right (boxGraph d (2 * K + 1)) P) (fsc_logistic t) 2) -
+    ((2 : ℝ) ^ d - 1) * agl_ambientNegLogZ d t K) / (-Real.log (1 - fsc_logistic t))),
+    le_max_left _ _, ?_⟩
+  rw [← sub_le_iff_le_add']
+  exact (div_le_iff₀ hclog).1 (le_max_right _ _)
 
 /-- The doubling bound along `K_j`, a uniform bound on the ambient per-edge values
 `agl_ambientNegLogZ / agl_E` at those scales, and vanishing oscillation of `ivp2_ambientTiltLogZ`
@@ -445,74 +380,37 @@ lemma agl_additiveDoublingBound_satisfiable (d : ℕ) (hd : 1 ≤ d) (c : ℝ) (
         ∧ Summable (fun j => I j / E (agl_K (j + 1)))
         ∧ (∀ j, u (agl_K (j + 1)) ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * c)
         ∧ (∀ j, |(2 : ℝ) ^ d * E (agl_K j) - E (agl_K (j + 1))| ≤ I j)) := by
-  refine ⟨fun _ => 0, fun n => (n : ℝ) ^ d,
-    fun j => |(2 : ℝ) ^ d * ((agl_K j : ℝ)) ^ d - ((agl_K (j + 1) : ℝ)) ^ d|, ?_, ?_, ?_, ?_⟩
-  · intro j; exact abs_nonneg _
-  · have hgsum : Summable (fun j => (d : ℝ) * (1/2)^j) :=
-      (summable_geometric_of_lt_one (r := (1/2 : ℝ)) (by norm_num) (by norm_num)).mul_left _
-    refine Summable.of_nonneg_of_le
-      (g := fun j => |(2 : ℝ) ^ d * ((agl_K j : ℝ)) ^ d - ((agl_K (j + 1) : ℝ)) ^ d|
-        / ((agl_K (j + 1) : ℝ)) ^ d)
-      (fun j => by positivity)
-      (f := fun j => (d : ℝ) * (1/2)^j) ?_ hgsum
-    · intro j
-      have hKpos : (0 : ℝ) < (agl_K j : ℝ) := by exact_mod_cast (agl_K_pos j)
-      have hKsucc : agl_K (j + 1) = 2 * agl_K j + 1 := agl_K_succ j
-      have h2d : (2 : ℝ)^d * (agl_K j : ℝ)^d = (2 * (agl_K j : ℝ))^d := by rw [mul_pow]
-      have hKsuccR : ((agl_K (j + 1) : ℝ)) = 2 * (agl_K j : ℝ) + 1 := by
-        rw [hKsucc]; push_cast; ring
-      have hle : ((agl_K (j + 1) : ℝ))^d - (2 * (agl_K j : ℝ))^d
-          ≤ d * ((agl_K (j + 1) : ℝ))^(d - 1) := by
-        have hpow := boxSV_pow_sub_pow_le (2 * (agl_K j : ℝ) + 1) (2 * (agl_K j : ℝ))
-          (by positivity) (by linarith) d
-        rw [show (2 * (agl_K j : ℝ) + 1) - 2 * (agl_K j : ℝ) = 1 by ring, one_mul] at hpow
-        rw [hKsuccR]; linarith [hpow]
-      have hEsuccpos : (0 : ℝ) < ((agl_K (j + 1) : ℝ))^d := by
-        have : (0 : ℝ) < (agl_K (j + 1) : ℝ) := by exact_mod_cast (agl_K_pos (j + 1))
-        positivity
-      rw [div_le_iff₀ hEsuccpos]
-      have habs : |(2 : ℝ) ^ d * ((agl_K j : ℝ)) ^ d - ((agl_K (j + 1) : ℝ)) ^ d|
-          = ((agl_K (j + 1) : ℝ))^d - (2 * (agl_K j : ℝ))^d := by
-        rw [h2d, abs_sub_comm, abs_of_nonneg]
-        have : (2 * (agl_K j : ℝ))^d ≤ ((agl_K (j + 1) : ℝ))^d := by
-          apply pow_le_pow_left₀ (by positivity)
-          rw [hKsuccR]; linarith
-        linarith
-      rw [habs]
-      have hKge : (2 : ℝ)^j ≤ (agl_K (j + 1) : ℝ) := by
-        have hnat : (2 : ℕ)^j ≤ agl_K (j + 1) := by
-          unfold agl_K
-          have hstep : 2^j + 1 ≤ 2^(j+1+1) := by
-            calc 2^j + 1 ≤ 2^j + 2^j := by have := Nat.one_le_two_pow (n := j); omega
-              _ = 2^(j + 1) := by ring
-              _ ≤ 2^(j+1+1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-          omega
-        exact_mod_cast hnat
-      have hdfac : (d : ℝ) * ((agl_K (j + 1) : ℝ))^(d - 1)
-          ≤ (d : ℝ) * (1/2)^j * ((agl_K (j + 1) : ℝ))^d := by
-        rw [show ((agl_K (j + 1) : ℝ))^d = ((agl_K (j + 1) : ℝ))^(d - 1) * (agl_K (j + 1) : ℝ) by
-          rw [← pow_succ]; congr 1; omega]
-        have hpow1 : (0 : ℝ) ≤ ((agl_K (j + 1) : ℝ))^(d - 1) := by positivity
-        have hhalf : (1 : ℝ) ≤ (1/2)^j * (agl_K (j + 1) : ℝ) := by
-          have h2jpos : (0 : ℝ) < (2 : ℝ)^j := by positivity
-          have hhalfpow : (1/2:ℝ)^j = ((2 : ℝ)^j)⁻¹ := by rw [one_div, inv_pow]
-          rw [hhalfpow]
-          calc (1 : ℝ) = (2 : ℝ)^j * ((2 : ℝ)^j)⁻¹ := (mul_inv_cancel₀ h2jpos.ne').symm
-            _ ≤ (agl_K (j + 1) : ℝ) * ((2 : ℝ)^j)⁻¹ := by
-                apply mul_le_mul_of_nonneg_right hKge (by positivity)
-            _ = ((2 : ℝ)^j)⁻¹ * (agl_K (j + 1) : ℝ) := by ring
-        have hdK : (0 : ℝ) ≤ (d : ℝ) * ((agl_K (j + 1) : ℝ))^(d - 1) :=
-          mul_nonneg (Nat.cast_nonneg _) hpow1
-        nlinarith [hdK, hhalf, mul_nonneg hdK
-            (by linarith [hhalf] : (0 : ℝ) ≤ (1/2)^j * (agl_K (j + 1) : ℝ) - 1)]
-      calc ((agl_K (j + 1) : ℝ))^d - (2 * (agl_K j : ℝ))^d
-          ≤ d * ((agl_K (j + 1) : ℝ))^(d - 1) := hle
-        _ ≤ (d : ℝ) * (1/2)^j * ((agl_K (j + 1) : ℝ))^d := hdfac
-  · intro j
-    have : (0 : ℝ) ≤ |(2 : ℝ) ^ d * ((agl_K j : ℝ)) ^ d - ((agl_K (j + 1) : ℝ)) ^ d| * c :=
-      mul_nonneg (abs_nonneg _) hc
-    simpa using this
-  · intro j; exact le_refl _
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' hd
+  have hK (j : ℕ) : (agl_K (j + 1) : ℝ) = 2 * agl_K j + 1 := by exact_mod_cast agl_K_succ j
+  have hKpos (j : ℕ) : (0 : ℝ) < agl_K j := by exact_mod_cast agl_K_pos j
+  refine ⟨fun _ => 0, fun n => (n : ℝ) ^ (e + 1),
+    fun j => |(2 : ℝ) ^ (e + 1) * (agl_K j : ℝ) ^ (e + 1) - (agl_K (j + 1) : ℝ) ^ (e + 1)|,
+    fun j => abs_nonneg _, ?_, fun j => by simpa using mul_nonneg (abs_nonneg _) hc,
+    fun j => le_rfl⟩
+  refine Summable.of_nonneg_of_le (fun j => by positivity) (fun j => ?_)
+    ((summable_geometric_of_lt_one (r := (1/2 : ℝ)) (by norm_num) (by norm_num)).mul_left
+      ((e + 1 : ℕ) : ℝ))
+  have hpos := hKpos j
+  have hpos' := hKpos (j + 1)
+  -- `K_{j+1} = 2 K_j + 1`, so `K_{j+1}^{e+1} - (2 K_j)^{e+1} ≤ (e + 1) K_{j+1}^e`
+  have h1 := boxSV_pow_sub_pow_le (agl_K (j + 1) : ℝ) (2 * agl_K j) (by positivity)
+    (by linarith [hK j]) (e + 1)
+  have h2 : (2 * (agl_K j : ℝ)) ^ (e + 1) ≤ (agl_K (j + 1) : ℝ) ^ (e + 1) :=
+    pow_le_pow_left₀ (by positivity) (by linarith [hK j]) _
+  have h3 : (2 : ℝ) ^ j ≤ agl_K (j + 1) := by
+    have : 2 ^ j ≤ agl_K (j + 1) := by
+      have := Nat.one_le_two_pow (n := j)
+      rw [agl_K, pow_succ, pow_succ]
+      omega
+    exact_mod_cast this
+  dsimp only
+  rw [← mul_pow, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h2), div_le_iff₀ (by positivity)]
+  rw [hK j, add_sub_cancel_left, one_mul, ← hK j, Nat.add_sub_cancel] at h1
+  refine h1.trans ?_
+  calc ((e + 1 : ℕ) : ℝ) * (agl_K (j + 1) : ℝ) ^ e
+      ≤ ((e + 1 : ℕ) : ℝ) * (agl_K (j + 1) : ℝ) ^ e * ((2 ^ j)⁻¹ * agl_K (j + 1)) :=
+        le_mul_of_one_le_right (by positivity) (by rwa [le_inv_mul_iff₀ (by positivity), mul_one])
+    _ = _ := by rw [one_div, inv_pow]; ring
 
 end FK
 
