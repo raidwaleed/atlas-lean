@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Weierstrass gap theorem: [Weierstrass gaps at a point of a compact Riemann surface](weierstrass-gap-theorem.md)
+- Weights of the Weierstrass points of a curve of genus $g$ add up to $g^3-g$: [The Weierstrass divisor of a curve in characteristic zero](../../javanpeykar-s-bound-for-belyi-curves/weierstrass-points-and-wronskians/weierstrass-divisor-of-a-curve.md), over an algebraically closed field of characteristic zero
+- Weierstrass points of a hyperelliptic curve: [Weierstrass points of a hyperelliptic Riemann surface](weierstrass-points-of-a-hyperelliptic-surface.md), over the complex numbers
+- Every compact Riemann surface of genus $g\ge2$ has at least $2g+2$ distinct Weierstrass points: [The least number of Weierstrass points on a compact Riemann surface](least-number-of-weierstrass-points.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Existence of nonconstant meromorphic functions on a compact Riemann surface
 2. Every compact Riemann surface is a projective algebraic curve
-3. Weierstrass gap theorem
-4. Weights of the Weierstrass points of a curve of genus $g$ add up to $g^3-g$
-5. Weierstrass points of a hyperelliptic curve
-6. Every compact Riemann surface of genus $g\ge2$ has at least $2g+2$ distinct Weierstrass points
-7. Buchweitz's numerical semigroup that is not a Weierstrass semigroup
+3. Buchweitz's numerical semigroup that is not a Weierstrass semigroup
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
