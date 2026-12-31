@@ -454,12 +454,8 @@ theorem exploitAfter_obeyed {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ ≤ 1 / 2) :
     constructor
     · rintro ⟨⟨h1, -⟩, h3⟩; exact ⟨h1, h3⟩
     · rintro ⟨h1, h3⟩; exact ⟨⟨h1, h3.trans h2⟩, h3⟩
-  have hT : ∀ k, 0 < k → {x | x ∈ Icc (0 : ℝ) 1 ∧ exploitAfter μ k x true} = Icc 0 (2 * μ) := by
-    intro k hk; ext x
-    simp only [exploitAfter, mem_ofPred_eq, mem_Icc, or_true, and_true]
-    constructor
-    · rintro ⟨⟨h1, -⟩, h3⟩; exact ⟨h1, h3⟩
-    · rintro ⟨h1, h3⟩; exact ⟨⟨h1, h3.trans h2⟩, h3⟩
+  have hT (k) : {x | x ∈ Icc (0 : ℝ) 1 ∧ exploitAfter μ k x true} = Icc 0 (2 * μ) := by
+    simpa only [exploitAfter, or_true, and_true] using hT0 true
   have hF : ∀ k, 0 < k → {x | x ∈ Icc (0 : ℝ) 1 ∧ exploitAfter μ k x false} = ∅ := by
     intro k hk; ext x
     simp [exploitAfter, hk.ne']
@@ -468,7 +464,7 @@ theorem exploitAfter_obeyed {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ ≤ 1 / 2) :
     · rw [gainArm2, hT0, hT0, one_sub_eq, neg_eq, integral_Icc_affine h20,
         integral_Icc_affine h20]
       nlinarith
-    · rw [gainArm2, hT k hk0, hF k hk0, setIntegral_empty, one_sub_eq,
+    · rw [gainArm2, hT k, hF k hk0, setIntegral_empty, one_sub_eq,
         integral_Icc_affine h20]
       nlinarith
   · rw [exploreProb, prob, hT0, hT0, Real.volume_real_Icc_of_le h20]
@@ -491,55 +487,38 @@ private theorem twoThresholds_measurable (k : ℕ) (b : Bool) :
 private theorem rec0 (b : Bool) :
     {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds 0 x b} = Icc 0 (2 / 3) := by
   ext x; simp only [twoThresholds, mem_ofPred_eq, mem_Icc]
-  constructor
-  · rintro ⟨⟨h1, -⟩, h3⟩; exact ⟨h1, h3⟩
-  · rintro ⟨h1, h3⟩; exact ⟨⟨h1, by linarith⟩, h3⟩
+  grind
 
--- When `R₂ = 1`, the third agent is sent to arm 2 exactly for `R₁` in `[0, 9/10]`.
-private theorem rec1t : {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds 1 x true} = Icc 0 (9 / 10) := by
-  ext x; simp only [twoThresholds, mem_ofPred_eq, mem_Icc, and_true]
-  constructor
-  · rintro ⟨⟨h1, -⟩, h3 | h3⟩
-    · exact ⟨h1, by linarith⟩
-    · exact ⟨h1, h3.2⟩
-  · rintro ⟨h1, h3⟩
-    refine ⟨⟨h1, by linarith⟩, ?_⟩
-    by_cases h : x ≤ 2 / 3
-    · exact Or.inl h
-    · exact Or.inr ⟨not_le.1 h, h3⟩
-
--- When `R₂ = 0`, the third agent is sent to arm 2 exactly for `R₁` in `(2/3, 9/10]`.
-private theorem rec1f :
-    {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds 1 x false} = Ioc (2 / 3) (9 / 10) := by
-  ext x; simp only [twoThresholds, mem_ofPred_eq, mem_Icc, mem_Ioc, Bool.false_eq_true, and_false,
-    false_or]
-  constructor
-  · rintro ⟨-, h⟩; exact h
-  · rintro ⟨h1, h2⟩; exact ⟨⟨by linarith, by linarith⟩, h1, h2⟩
-
--- When `R₂ = 1`, agent 4 is sent to arm 2 for every `R₁` in `[0, 1]`.
-private theorem rec2t : {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds 2 x true} = Icc 0 1 := by
-  ext x; simp only [twoThresholds, mem_ofPred_eq, and_true, and_iff_left_iff_imp]
-  intro _
-  by_cases h : x ≤ 9 / 10
-  · exact Or.inl h
-  · exact Or.inr (not_le.1 h)
-
--- When `R₂ = 0`, agent 4 is sent to arm 2 exactly for `R₁` in `(9/10, 1]`.
-private theorem rec2f : {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds 2 x false} = Ioc (9 / 10) 1 := by
-  ext x; simp only [twoThresholds, mem_ofPred_eq, mem_Icc, mem_Ioc, Bool.false_eq_true, and_false,
-    false_or]
-  constructor
-  · rintro ⟨⟨-, h2⟩, h⟩; exact ⟨h, h2⟩
-  · rintro ⟨h1, h2⟩; exact ⟨⟨by linarith, h2⟩, h1⟩
-
--- When `R₂ = 1`, every later agent is sent to arm 2 for every `R₁` in `[0, 1]`.
-private theorem rec3t (k : ℕ) : {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds (k + 3) x true} = Icc 0 1 :=
-by ext x; simp [twoThresholds]
-
--- When `R₂ = 0`, no later agent is sent to arm 2.
-private theorem rec3f (k : ℕ) : {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds (k + 3) x false} = ∅ := by
-  ext x; simp [twoThresholds]
+-- At `μ = 1/3`, the unconditional gains of following a recommendation of arm 2 under the policy
+-- with two thresholds: `0`, `233/5400`, `31/300` for agents 2, 3, 4, and `1/6` for later agents.
+private theorem twoThresholds_gain (k : ℕ) : gainArm2 (1 / 3) twoThresholds k =
+    match k with
+    | 0 => 0
+    | 1 => 233 / 5400
+    | 2 => 31 / 300
+    | _ => 1 / 6 := by
+  -- the values of `R₁` in `[0, 1]` for which agent `j + 2` is sent to arm 2 when `R₂ = b`
+  let s (j : ℕ) (b : Bool) := {x | x ∈ Icc (0 : ℝ) 1 ∧ twoThresholds j x b}
+  have rec1t : s 1 true = Icc 0 (9 / 10) := by ext; simp [s, twoThresholds]; grind
+  have rec1f : s 1 false = Ioc (2 / 3) (9 / 10) := by ext; simp [s, twoThresholds]; grind
+  have rec2t : s 2 true = Icc 0 1 := by ext; simp [s, twoThresholds]; grind
+  have rec2f : s 2 false = Ioc (9 / 10) 1 := by ext; simp [s, twoThresholds]; grind
+  change 1 / 3 * (∫ x in s k true, (1 - x)) + (1 - 1 / 3) * (∫ x in s k false, -x) = _
+  rcases k with _ | _ | _ | k
+  · have h (b) : s 0 b = Icc 0 (2 / 3) := rec0 b
+    rw [h, h, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
+      integral_Icc_affine (by norm_num)]
+    norm_num
+  · rw [rec1t, rec1f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
+      integral_Ioc_affine (by norm_num)]
+    norm_num
+  · rw [rec2t, rec2f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
+      integral_Ioc_affine (by norm_num)]
+    norm_num
+  · have ht : s (k + 3) true = Icc 0 1 := by ext; simp [s, twoThresholds]
+    have hf : s (k + 3) false = ∅ := by ext; simp [s, twoThresholds]
+    rw [ht, hf, setIntegral_empty, one_sub_eq, integral_Icc_affine zero_le_one]
+    norm_num
 
 /-- **At $\mu = 1/3$, the policy with thresholds $2/3$ and $9/10$ is obeyed by every agent receiving
 a recommendation and sends one of the agents 2, 3 and 4 to arm 2 for every $R_1 \in [0, 1]$ and
@@ -556,33 +535,18 @@ theorem twoThresholds_obeyed :
   have hpol : IsPolicy twoThresholds := by
     refine ⟨twoThresholds_measurable, fun k x hk => ?_⟩
     rcases k with _ | _ | _ | k
-    · simp [twoThresholds]
-    · have h0 := (hk 0 (by norm_num)).1
-      simp only [twoThresholds, not_le] at h0
-      simp [twoThresholds, not_le.2 h0]
-    · have h0 := (hk 0 (by norm_num)).1
-      have h1 := (hk 1 (by norm_num)).2
-      simp only [twoThresholds, not_le] at h0
-      simp only [twoThresholds, Bool.false_eq_true, and_false, false_or, not_and, not_le] at h1
-      have h9 := h1 h0
-      simp [twoThresholds, h9]
-    · have h2 := (hk 2 (by omega)).1
-      simp only [twoThresholds, and_true, not_or, not_le, not_lt] at h2
-      exact absurd h2.2 (not_le.2 h2.1)
+    · rfl
+    · have := hk 0 (by decide)
+      simp only [twoThresholds] at this ⊢
+      grind
+    · have := hk 0 (by decide)
+      have := hk 1 (by decide)
+      grind [twoThresholds]
+    · have := hk 2 (by omega)
+      grind [twoThresholds]
   refine ⟨hpol, fun k => isObeyed_of_gainArm2 (by norm_num) hpol ?_, fun x hx b => ?_⟩
-  · rcases k with _ | _ | _ | k
-    · rw [gainArm2, rec0, rec0, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-        integral_Icc_affine (by norm_num)]
-      norm_num
-    · rw [gainArm2, rec1t, rec1f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-        integral_Ioc_affine (by norm_num)]
-      norm_num
-    · rw [gainArm2, rec2t, rec2f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-        integral_Ioc_affine (by norm_num)]
-      norm_num
-    · rw [gainArm2, rec3t, rec3f, setIntegral_empty, one_sub_eq,
-        integral_Icc_affine zero_le_one]
-      norm_num
+  · rw [twoThresholds_gain]
+    split <;> norm_num
   · by_cases h1 : x ≤ 2 / 3
     · exact ⟨0, by norm_num, h1⟩
     · by_cases h2 : x ≤ 9 / 10
@@ -600,17 +564,8 @@ theorem twoThresholds_margins :
     gainArm2 (1 / 3) twoThresholds 0 = 0 ∧ gainArm2 (1 / 3) twoThresholds 1 = 233 / 5400 ∧
       gainArm2 (1 / 3) twoThresholds 2 = 31 / 300 ∧
         exploreProb (1 / 3) twoThresholds 0 = 2 / 3 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [gainArm2, rec0, rec0, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-      integral_Icc_affine (by norm_num)]
-    norm_num
-  · rw [gainArm2, rec1t, rec1f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-      integral_Ioc_affine (by norm_num)]
-    norm_num
-  · rw [gainArm2, rec2t, rec2f, one_sub_eq, neg_eq, integral_Icc_affine (by norm_num),
-      integral_Ioc_affine (by norm_num)]
-    norm_num
-  · rw [exploreProb, prob, rec0, rec0, Real.volume_real_Icc_of_le (by norm_num)]
-    norm_num
+  refine ⟨twoThresholds_gain 0, twoThresholds_gain 1, twoThresholds_gain 2, ?_⟩
+  rw [exploreProb, prob, rec0, rec0, Real.volume_real_Icc_of_le (by norm_num)]
+  norm_num
 
 end Cslib.MachineLearning.Bandit.HiddenExploration
