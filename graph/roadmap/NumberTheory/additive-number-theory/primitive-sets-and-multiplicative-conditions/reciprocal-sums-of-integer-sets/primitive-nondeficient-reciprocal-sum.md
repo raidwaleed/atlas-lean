@@ -25,10 +25,17 @@ The counting and summation prerequisites are specified under Expansion.
 - [Exponent-one part of a positive integer](prime-exponent-one-part.md)
 - For $m\ge1$, Erdős’s quadratic part of $m$ is `Nat.powerfulPart m`, the [powerful part of a natural number](../../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/powerful-and-k-full-numbers/powerful-part.md).
 - [A counting bound for integers with many distinct prime divisors](many-distinct-prime-factors-count.md)
+- [Counting integers with a large powerful part](large-powerful-part-count.md)
+- [Reciprocal tails under a logarithmic counting bound](reciprocal-tail-from-counting-bound.md)
 
 ## Expansion
 
-Use the exponent-one and quadratic parts in Erdős’s counting argument and the reciprocal-divisor inequality in the many-prime case. Complete the estimates for the exceptions and for the primitive nondeficient integers that satisfy both restrictions. State the resulting upper bound for the number of primitive nondeficient integers up to $x$, including its constants and eventual range. Prove that the bound divided by $x^2$ is integrable on that range, then use partial summation to deduce convergence of the reciprocal sum. For the perfect-number consequence, prove that every positive proper divisor of a perfect number is deficient, then use subset comparison. Link these prerequisites before treating the final convergence statement as a proof task. Divisibility-primitiveness alone does not suffice: no prime divides a different prime, yet the reciprocal sum over all primes diverges.
+For the exception $Q(m)\ge (\log m)^4$, where $Q$ is the powerful part,
+separate $m\le\sqrt{x}$ and use the large powerful part bound with
+$Y=(\tfrac12\log x)^4$ for $\sqrt{x}<m\le x$. Apply the reciprocal tail
+estimate with $k=2$ to this exceptional set.
+
+Use the exponent-one and quadratic parts in Erdős’s counting argument and the reciprocal-divisor inequality in the many-prime case. Complete the estimates for the other exceptions and for the primitive nondeficient integers that satisfy both restrictions. State the resulting upper bound for the number of primitive nondeficient integers up to $x$, including its constants and eventual range. Prove that the bound divided by $x^2$ is integrable on that range, then use partial summation to deduce convergence of the reciprocal sum. For the perfect-number consequence, prove that every positive proper divisor of a perfect number is deficient, then use subset comparison. Link these prerequisites before treating the final convergence statement as a proof task. Divisibility-primitiveness alone does not suffice: no prime divides a different prime, yet the reciprocal sum over all primes diverges.
 
 ## Sources
 
