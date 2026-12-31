@@ -22,6 +22,7 @@
 - [Resolvents, Green functions and spectral expansions](resolvent-and-green-spectral-agreement.md)
 - [Moments of first-passage and absorption times](first-passage-moments-and-variances.md)
 - [First exit of a continuous real path from an open interval](first-exit-of-a-continuous-real-path.md)
+- [Exit times along an interior exhaustion](exit-times-along-an-interior-exhaustion.md)
 - [Threshold passages of a one-dimensional diffusion](threshold-passages-and-overshoot-free-paths.md)
 - [Regular diffusions on an interval](regular-diffusions/README.md)
 - [Brownian local time, Ray–Knight theorems, and Itô excursion theory](brownian-local-time-and-excursions/README.md)
