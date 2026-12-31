@@ -190,63 +190,30 @@ theorem gridRowNetwork_value [Fintype ρ] [LinearOrder ρ]
   classical
   let e : Matrix (ρ × γ) (ρ × γ) A ≃
       (ρ → γ → ρ × γ → A) := Equiv.curry ρ γ (ρ × γ → A)
-  have e_apply (ℓ : Matrix (ρ × γ) (ρ × γ) A) (a : ρ) (i : γ)
-      (w : ρ × γ) : e ℓ a i w = ℓ (a, i) w := rfl
+  have e_row (ℓ : Matrix (ρ × γ) (ρ × γ) A) (a : ρ) (i : γ) : e ℓ a i = ℓ (a, i) := rfl
   have he_mem (ℓ : Matrix (ρ × γ) (ρ × γ) A) :
       ℓ ∈ gridLabelings labels diagonalLabels ↔
         e ℓ ∈ Fintype.piFinset
           (gridRowNetwork labels diagonalLabels R cutLabels top bottom cap L).S := by
-    rw [mem_gridLabelings, Fintype.mem_piFinset]
-    simp only [gridRowNetwork, Fintype.mem_piFinset]
-    constructor
-    · intro h a i w
-      by_cases hw : w = (a, i)
-      · simpa [e_apply, hw] using (h (a, i) w).1 hw
-      · simpa [e_apply, hw] using (h (a, i) w).2 hw
-    · intro h
-      rintro ⟨a, i⟩ w
-      constructor
-      · intro hw
-        simpa [e_apply, hw] using h a i w
-      · intro hw
-        simpa [e_apply, hw] using h a i w
+    rw [mem_gridLabelings, Prod.forall, Fintype.mem_piFinset]
+    simp only [gridRowNetwork, Fintype.mem_piFinset, e_row]
+    refine forall_congr' fun a => forall_congr' fun i => forall_congr' fun w => ?_
+    by_cases hw : w = (a, i) <;> simp [hw]
   unfold Factored.value gridValue
   symm
   refine Finset.sum_equiv e he_mem ?_
   intro ℓ hℓ
-  have e_row (a : ρ) (i : γ) : e ℓ a i = ℓ (a, i) := by
-    funext w
-    exact e_apply ℓ a i w
   have hz : ∀ a,
       e ℓ a ∈ (gridRowNetwork labels diagonalLabels R cutLabels top bottom cap L).S a :=
     Fintype.mem_piFinset.mp (he_mem ℓ |>.mp hℓ)
-  have hsubtype (F : γ × γ → ℤ) :
-      (∏ k : {k : γ × γ // k ∈ orderedPairs γ}, F k) =
-        ∏ k ∈ orderedPairs γ, F k := by
-    symm
-    exact Finset.prod_subtype (orderedPairs γ) (fun _ => Iff.rfl) F
-  have hinteraction : ∀ p ∈ orderedPairs ρ,
-      (gridRowNetwork labels diagonalLabels R cutLabels top bottom cap L).interaction
-          p.1 p.2 (e ℓ p.1) (e ℓ p.2) =
-        (∏ i, if e ℓ p.1 i (p.2, i) = e ℓ p.2 i (p.1, i) then 1 else 0) *
-          ∏ k ∈ orderedPairs γ,
-            G ((p.1, p.2), k)
-              (e ℓ p.1 k.1 (p.2, k.2))
-              (e ℓ p.1 k.2 (p.2, k.1))
-              (e ℓ p.2 k.1 (p.1, k.2))
-              (e ℓ p.2 k.2 (p.1, k.1)) := by
-    intro p hp
-    rw [gridRowNetwork_interaction_of_mem labels diagonalLabels R cutLabels top bottom
-      cap L G hG (by simpa using hp) _ _ (hz p.1)]
-    congr 1
-    exact hsubtype fun k =>
-      G ((p.1, p.2), k)
-        (e ℓ p.1 k.1 (p.2, k.2)) (e ℓ p.1 k.2 (p.2, k.1))
-        (e ℓ p.2 k.1 (p.1, k.2)) (e ℓ p.2 k.2 (p.1, k.1))
+  have hinteraction (p : ρ × ρ) (hp : p ∈ orderedPairs ρ) :=
+    gridRowNetwork_interaction_of_mem labels diagonalLabels R cutLabels top bottom cap L G
+      hG (a := p.1) (b := p.2) (by simpa using hp) (e ℓ p.1) (e ℓ p.2) (hz p.1)
   rw [Finset.prod_congr rfl hinteraction]
-  simp only [gridRowNetwork, e_apply, e_row, Finset.prod_mul_distrib,
+  simp only [gridRowNetwork, e_row, Finset.prod_mul_distrib,
     Fintype.prod_prod_type, gridRectangles, rectangleApply, Prod.mk.eta]
   rw [Finset.prod_product]
+  simp_rw [← Finset.prod_coe_sort (orderedPairs γ)]
   rw [Finset.prod_comm (s := univ) (t := orderedPairs ρ)]
   ring
 
