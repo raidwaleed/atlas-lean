@@ -17,25 +17,25 @@ namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeighte
 example : chainsUnitParallelBatchingWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   chainsUnitParallelBatchingWeightedCompletion_mem_NP
 
-private def jobs : Inst := (2, [(1, 2), (1, 0), (1, 3)], 8, [(0, 2)])
+private def jobs (bound : ℕ) : Inst := (2, [(1, 2), (1, 0), (1, 3)], bound, [(0, 2)])
 
-private def plan (pos : ℕ) (copies : List ℕ) : Cert :=
-  (3, [0, 1, 2], [(0, 0, [2]), (0, pos, [0]), (1, 0, copies)], [2, 0, 6])
+private def plan (pos : ℕ) : Cert := [(0, 0), (0, pos), (1, 0)]
 
 -- The first two jobs can share a slot but not a position in it.
-example : Valid jobs (plan 1 [3, 3]) := by
-  simp [Valid, jobs, plan, row, Covers, Chains, Direct, List.getD]
+example : Valid (jobs 8) (plan 1) := by decide
+example : ¬ Valid (jobs 8) (plan 0) := by decide
 
-example : ¬ Valid jobs (plan 0 [3, 3]) := by
-  simp [Valid, jobs, plan, row, Covers, Chains, Direct, List.getD]
+-- Counting the last job's weight only once would give 5 instead of 8.
+example : ¬ Valid (jobs 5) (plan 1) := by decide
 
--- Correct claimed total, but the last job has one weight copy too few.
-example : ¬ Valid jobs (plan 1 [3]) := by
-  simp [Valid, jobs, plan, row, Covers, Chains, Direct, List.getD]
+-- There must be exactly one row per job.
+example : ¬ Valid (jobs 8) [(0, 0), (1, 0)] := by decide
+example : ¬ Valid (jobs 8) (plan 1 ++ [(1, 0)]) := by decide
 
-example : ¬ Covers 3 [0, 2, 2] := by simp [Covers]
+-- Even the zero-weight job must start below the job count.
+example : ¬ Valid (jobs 8) [(0, 0), (3, 0), (1, 0)] := by decide
 
 -- A fork is not a union of chains.
-example : ¬ Chains [0, 1, 2] [(0, 1), (0, 2)] := by simp [Chains, Direct]
+example : ¬ Chains [0, 1, 2] [(0, 1), (0, 2)] := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion

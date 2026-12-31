@@ -10,28 +10,25 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
-import Mathlib.Tactic.Linarith
 
 /-!
 # NP membership for unit parallel batching with chains
 
-Rank the occupied slots to remove idle time, and number the jobs in each slot injectively
-below the capacity. To verify the weighted cost without multiplying binary numbers, the
-certificate lists one copy of a job's weight per unit of its completion time. The target
-field of the PARTITION reduction computes both the row sums and their grand total.
+For a well-formed instance with a feasible schedule, rank the occupied slots to remove idle
+time and number the jobs in each slot injectively below the capacity. The verifier checks
+well-formedness and reads one start time and position per job. It computes the weighted
+completion time directly from these starts and the input weights.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion
 
-open MetaMathlibExt BitstringEncoding DecodedInputTests
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
 open TwoProcessorTreePrecedenceCompletionTime (Task Prec toParent IsInTree IsOutTree
@@ -39,19 +36,16 @@ open TwoProcessorTreePrecedenceCompletionTime (Task Prec toParent IsInTree IsOut
 open SchedulingToMinimizeWeightedCompletionTime (weight running taskLength weightedCompletionTime)
 
 private abbrev Inst := TwoProcessorTreePrecedenceCompletionTimeInstance
-private abbrev Row := ℕ × ℕ × List ℕ
-
--- Job count, indices to quantify over, rows in job order and the cost of each job.
--- The verifier checks coverage rather than trusting the order or uniqueness of the indices.
-private abbrev Cert := ℕ × List ℕ × List Row × List ℕ
+private abbrev Cert := List (ℕ × ℕ)
 
 /-! ### The verifier on decoded inputs -/
 
-private def Covers (n : ℕ) (js : List ℕ) : Prop :=
-  0 ∈ js ∧ ∀ j ∈ js, j < n ∧ (j + 1 < n → j + 1 ∈ js)
-
 private def Direct (js : List ℕ) (es : List (ℕ × ℕ)) (a b : ℕ) : Prop :=
   (a, b) ∈ es ∧ ∀ d ∈ js, ¬ ((a, d) ∈ es ∧ (d, b) ∈ es)
+
+private instance instDecidableDirect (js es a b) : Decidable (Direct js es a b) := by
+  unfold Direct
+  infer_instance
 
 private def Chains (js : List ℕ) (es : List (ℕ × ℕ)) : Prop :=
   (∀ a ∈ js, ¬ (a, a) ∈ es) ∧
@@ -60,53 +54,43 @@ private def Chains (js : List ℕ) (es : List (ℕ × ℕ)) : Prop :=
       (Direct js es a b → Direct js es a d → b = d) ∧
       (Direct js es b a → Direct js es d a → b = d)
 
--- A row holds the start, the position within the batch and the weight copies.
-private def row (c : Cert) (a : ℕ) : Row := c.2.2.1.getD a (0, 0, [])
+private instance instDecidableChains (js es) : Decidable (Chains js es) := by
+  unfold Chains
+  apply instDecidableAnd
 
-private def Valid (i : Inst) (c : Cert) : Prop :=
-  i.2.1.length = c.1 ∧ Covers c.1 c.2.1 ∧ 0 < i.1 ∧ i.1 < c.1 ∧
-  (∀ p ∈ i.2.1, p.1 = 1) ∧ (∀ p ∈ i.2.2.2, p.1 < c.1 ∧ p.2 < c.1) ∧
-  Chains c.2.1 i.2.2.2 ∧ c.2.2.2.length = c.1 ∧ ¬ i.2.2.1 < c.2.2.2.sum ∧
-  ∀ a ∈ c.2.1,
-    (row c a).2.1 < i.1 ∧ (row c a).2.2.length = (row c a).1 + 1 ∧
-    (∀ w ∈ (row c a).2.2, w = (i.2.1.getD a (0, 0)).2) ∧
-    (row c a).2.2.sum = c.2.2.2.getD a 0 ∧
-    ∀ b ∈ c.2.1, ((a, b) ∈ i.2.2.2 → (row c a).1 < (row c b).1) ∧
-      ((row c a).1 = (row c b).1 → (row c a).2.1 = (row c b).2.1 → a = b)
+private def row (c : Cert) (a : ℕ) := c.getD a (0, 0)
 
-private theorem checksValid : Checks (fun q : Inst × Cert => Valid q.1 q.2) := by
-  simp only [Valid, Covers, Chains, Direct, row]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.all
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.edge
-    | apply Checks.mem
-    | apply Checks.lengthEq
-    | apply Checks.lt
-    | apply Checks.eq
-    | exact Reads.self
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Reads.getD
-    | apply Decoded.Reads.total
-    | apply Decoded.Reads.add
-    | apply Reads.const
+private def cost (i : Inst) (c : Cert) (a : ℕ) :=
+  ((row c a).1 + 1) * (i.2.1.getD a (0, 0)).2
+
+private abbrev Valid (i : Inst) (c : Cert) : Prop :=
+  let js := List.range i.2.1.length
+  c.length = i.2.1.length ∧ 0 < i.1 ∧ i.1 < i.2.1.length ∧
+  (∀ p ∈ i.2.1, p.1 = 1) ∧ (∀ p ∈ i.2.2.2, p.1 < i.2.1.length ∧ p.2 < i.2.1.length) ∧
+  Chains js i.2.2.2 ∧
+  (∀ a ∈ js, (row c a).1 < i.2.1.length) ∧ (∀ a ∈ js, (row c a).2 < i.1) ∧
+  (∀ a ∈ js, ∀ b ∈ js, (row c a).1 = (row c b).1 → (row c a).2 = (row c b).2 → a = b) ∧
+  (∀ a ∈ js, ∀ b ∈ js, (a, b) ∈ i.2.2.2 → (row c a).1 < (row c b).1) ∧
+  ¬ i.2.2.1 < (js.map (cost i c)).sum
+
+attribute [local fun_prop] PolyRaw.listSum
+
+private theorem polyValid : PolyRaw (fun q : Inst × Cert => decide (Valid q.1 q.2)) := by
+  unfold Valid cost row
+  simp only [Bool.decide_and, List.decide_forall_mem, decide_not, decide_implies, dite_eq_ite]
+  unfold instDecidableChains Chains
+  simp only [Bool.decide_and, List.decide_forall_mem, decide_not, decide_implies, dite_eq_ite,
+    Bool.ite_true_right]
+  unfold instDecidableDirect Direct
+  simp only [Bool.decide_and, List.decide_forall_mem, decide_not]
+  fun_prop
 
 /-! ### Correctness of the checks -/
 
-private theorem Covers.forall_iff {n : ℕ} {js : List ℕ} (h : Covers n js) (P : ℕ → Prop) :
-    (∀ j ∈ js, P j) ↔ ∀ j : Fin n, P j := by
-  rw [Fin.forall_iff]
-  refine ⟨fun hp j hj => hp j ?_, fun hp j hj => hp j (h.2 j hj).1⟩
-  induction j with
-  | zero => exact h.1
-  | succ j ih => exact (h.2 j (ih (by omega))).2 hj
-
-private theorem chains_iff {i : Inst} {js : List ℕ} (h : Covers i.2.1.length js) :
-    Chains js i.2.2.2 ↔ IsStrictOrder (Task i) (Prec i) ∧ IsInTree i ∧ IsOutTree i := by
-  simp only [Chains, Direct, h.forall_iff, ← Fin.ext_iff]
+private theorem chains_iff (i : Inst) :
+    Chains (List.range i.2.1.length) i.2.2.2 ↔
+      IsStrictOrder (Task i) (Prec i) ∧ IsInTree i ∧ IsOutTree i := by
+  simp only [Chains, Direct, List.mem_range, Nat.forall_lt_iff_fin, ← Fin.ext_iff]
   constructor
   · rintro ⟨hir, hc⟩
     exact ⟨@IsStrictOrder.mk _ _ ⟨hir⟩ ⟨fun a b d => (hc a b d).1⟩,
@@ -122,44 +106,43 @@ private theorem running_iff {i : Inst} (h : WellFormed i) (s : Task i → ℕ) (
   simp only [running, Finset.mem_filter, Finset.mem_univ, true_and, unit_length h]
   omega
 
-private theorem sound {i : Inst} {c : Cert} (h : Valid i c) :
-    WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i := by
-  obtain ⟨n, js, rows, costs⟩ := c
-  obtain ⟨hn, hc, hm, hn', hj, he, hch, hl, hk, hr⟩ := h
-  dsimp only at hn hc hn' he hch hl hk hr
-  subst n
-  have hw : WellFormed i := ⟨⟨rfl, hj, he, (chains_iff hc).mp hch⟩, hm, hn'⟩
-  simp only [hc.forall_iff] at hr
-  let r := row (i.2.1.length, js, rows, costs)
-  let s : Task i → ℕ := fun a => (r a).1
-  refine ⟨hw, s, fun u => ?_, fun a b hab => ?_, ?_⟩
-  · rw [← Finset.card_range i.1]
-    refine Finset.card_le_card_of_injOn (fun a => (r a).2.1)
-      (fun a _ => Finset.mem_range.mpr (hr a).1) ?_
-    intro a ha b hb hab
-    have heq := ((running_iff hw s u a).mp ha).trans ((running_iff hw s u b).mp hb).symm
-    exact Fin.ext (((hr a).2.2.2.2 b).2 heq hab)
-  · rw [unit_length hw]
-    exact ((hr a).2.2.2.2 b).1 hab
-  · have hcost : costs = List.ofFn (fun a : Task i =>
-        (s a + taskLength (toParent i) a) * weight (toParent i) a) := by
-      apply List.ext_getElem (by simpa using hl)
-      intro a ha ha'
-      let t : Task i := ⟨a, hl ▸ ha⟩
-      obtain ⟨_, hlen, hwts, hsum, _⟩ := hr t
-      have hrep := List.eq_replicate_iff.mpr ⟨hlen, hwts⟩
-      rw [hrep, List.sum_replicate, smul_eq_mul, List.getD_eq_getElem _ _ t.isLt,
-        List.getD_eq_getElem _ _ (show t.val < costs.length from ha)] at hsum
-      rw [List.getElem_ofFn, unit_length hw]
-      exact hsum.symm
-    rw [hcost, List.sum_ofFn] at hk
-    exact le_of_not_gt hk
-
 -- A slot assignment needs one distinct position per simultaneous job.
 private def Placed (i : Inst) (s p : Task i → ℕ) : Prop :=
   (∀ a, s a < i.2.1.length) ∧ (∀ a, p a < i.1) ∧
   (∀ a b, s a = s b → p a = p b → a = b) ∧
   (∀ a b, Prec i a b → s a < s b) ∧ weightedCompletionTime (toParent i) s ≤ i.2.2.1
+
+private theorem valid_iff (i : Inst) (c : Cert) :
+    Valid i c ↔ c.length = i.2.1.length ∧ WellFormed i ∧
+      Placed i (fun a => (row c a).1) (fun a => (row c a).2) := by
+  have total (hw : WellFormed i) : ((List.range i.2.1.length).map (cost i c)).sum =
+      weightedCompletionTime (toParent i) (fun a => (row c a).1) := by
+    rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range, ← Fin.sum_univ_eq_sum_range]
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [cost, List.getD_eq_getElem _ _ a.isLt, unit_length hw]
+    rfl
+  simp only [Valid, chains_iff, List.mem_range, Nat.forall_lt_iff_fin, ← Fin.ext_iff, not_lt]
+  constructor
+  · rintro ⟨hl, hm, hn, hj, he, hch, hs, hp, hinj, hprec, hk⟩
+    have hw : WellFormed i := ⟨⟨rfl, hj, he, hch⟩, hm, hn⟩
+    exact ⟨hl, hw, hs, hp, hinj, hprec, (total hw).symm.le.trans hk⟩
+  · rintro ⟨hl, hw, hs, hp, hinj, hprec, hk⟩
+    exact ⟨hl, hw.2.1, hw.2.2, hw.1.2.1, hw.1.2.2.1, hw.1.2.2.2, hs, hp, hinj, hprec,
+      (total hw).le.trans hk⟩
+
+private theorem sound {i : Inst} {c : Cert} (h : Valid i c) :
+    WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i := by
+  obtain ⟨-, hw, -, hp, hinj, hprec, hk⟩ := (valid_iff i c).mp h
+  let s : Task i → ℕ := fun a => (row c a).1
+  refine ⟨hw, s, fun u => ?_, fun a b hab => ?_, hk⟩
+  · rw [← Finset.card_range i.1]
+    refine Finset.card_le_card_of_injOn (fun a => (row c a).2)
+      (fun a _ => Finset.mem_range.mpr (hp a)) ?_
+    intro a ha b hb hab
+    exact hinj a b (((running_iff hw s u a).mp ha).trans ((running_iff hw s u b).mp hb).symm) hab
+  · rw [unit_length hw]
+    exact hprec a b hab
 
 private theorem place {i : Inst} (hw : WellFormed i)
     (hf : TwoProcessorTreePrecedenceCompletionTimeFeasible i) : ∃ s p, Placed i s p := by
@@ -205,84 +188,27 @@ private theorem place {i : Inst} (hw : WellFormed i)
       exact Finset.card_le_card fun t ht' => Finset.mem_range.mpr (Finset.mem_filter.mp ht').2
     exact Nat.mul_le_mul_right _ (Nat.add_le_add_right hle _)
 
-private def entry (i : Inst) (s p : Task i → ℕ) (a : Task i) : Row :=
-  (s a, p a, List.replicate (s a + 1) (weight (toParent i) a))
-
-private def cost (i : Inst) (s : Task i → ℕ) (a : Task i) : ℕ :=
-  (s a + 1) * weight (toParent i) a
-
-private def certificate (i : Inst) (s p : Task i → ℕ) : Cert :=
-  (i.2.1.length, List.range i.2.1.length, List.ofFn (entry i s p), List.ofFn (cost i s))
-
-private theorem total {i : Inst} (hw : WellFormed i) (s : Task i → ℕ) :
-    (List.ofFn (cost i s)).sum = weightedCompletionTime (toParent i) s := by
-  simp only [List.sum_ofFn, weightedCompletionTime, unit_length hw, cost]
-
 private theorem complete {i : Inst} (hw : WellFormed i) {s p : Task i → ℕ} (hp : Placed i s p) :
-    Valid i (certificate i s p) := by
-  have hc : Covers i.2.1.length (List.range i.2.1.length) :=
-    ⟨List.mem_range.mpr (hw.2.1.trans hw.2.2), fun _ h => ⟨List.mem_range.mp h, List.mem_range.mpr⟩⟩
-  have hr (a : Task i) : row (certificate i s p) a = entry i s p a := by
-    simp [row, certificate, List.getD, a.isLt]
-  refine ⟨rfl, hc, hw.2.1, hw.2.2, hw.1.2.1, hw.1.2.2.1, (chains_iff hc).mpr hw.1.2.2.2,
-    List.length_ofFn, not_lt.mpr ((total hw s).le.trans hp.2.2.2.2), ?_⟩
-  have hjs : (certificate i s p).2.1 = List.range i.2.1.length := rfl
-  simp only [hjs, hc.forall_iff, hr]
-  intro a
-  refine ⟨hp.2.1 a, List.length_replicate, ?_, ?_, ?_⟩
-  · intro w h
-    rw [List.getD_eq_getElem _ _ a.isLt]
-    exact (List.mem_replicate.mp h).2
-  · simp [entry, certificate, List.getD, a.isLt, List.sum_replicate, cost]
-  · intro b
-    exact ⟨hp.2.2.2.1 a b, fun h e => congrArg Fin.val (hp.2.2.1 a b h e)⟩
-
-/-! ### Size of a packed schedule -/
-
-private theorem short {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) {s p : Task i → ℕ} (hp : Placed i s p) :
-    (bitEncode (certificate i s p)).length ≤ 64 * (x.length + 1) ^ 3 := by
-  have hn : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hsize := (size_le_self _).trans hn
-  have hk : i.2.2.1.size ≤ x.length + 1 := by
-    obtain ⟨m, r, rfl, _, h₁⟩ := decoded_pair_parts hx
-    obtain ⟨j, t, rfl, _, h₂⟩ := decoded_pair_parts h₁
-    obtain ⟨k, e, rfl, h₃, _⟩ := decoded_pair_parts h₂
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le k
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, Option.some.inj h₃] at h
-    refine h.trans ?_
-    simp only [List.length_append, length_delimit]
-    omega
-  have hcost (a : Task i) : (cost i s a).size ≤ x.length + 1 := by
-    have hc : cost i s a ≤ (List.ofFn (cost i s)).sum :=
-      List.le_sum_of_mem (List.mem_ofFn.mpr ⟨a, rfl⟩)
-    rw [total hw] at hc
-    exact (Nat.size_le_size (hc.trans hp.2.2.2.2)).trans hk
-  have hj := bounded_nat_list_encode_length_le (List.range i.2.1.length) i.2.1.length
-    (by simp) (fun _ h => List.mem_range.mp h)
-  have hc := list_nat_encode_length_le (List.ofFn (cost i s)) (x.length + 1)
-    (List.forall_mem_ofFn_iff.mpr hcost)
-  have hrow (a : Task i) : (bitEncode (entry i s p a)).length ≤
-      4 * x.length + 2 + x.length * (2 * (x.length + 1) + 1) := by
-    have h₁ := (Nat.size_le_size (hp.1 a).le).trans hsize
-    have h₂ := (Nat.size_le_size ((hp.2.1 a).trans hw.2.2).le).trans hsize
-    have h₃ : (weight (toParent i) a).size ≤ x.length + 1 :=
-      (Nat.size_le_size (Nat.le_mul_of_pos_left _ (Nat.succ_pos (s a)))).trans (hcost a)
-    have h₄ := list_nat_encode_length_le (List.replicate (s a + 1) (weight (toParent i) a))
-      (x.length + 1) (fun _ h => (List.mem_replicate.mp h).2 ▸ h₃)
-    rw [List.length_replicate] at h₄
-    have h₅ := h₄.trans (Nat.mul_le_mul_right _ ((hp.1 a).trans_le hn : s a + 1 ≤ x.length))
-    simp only [entry, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    omega
-  have hr := length_bitEncode_list_le (l := List.ofFn (entry i s p))
-    (List.forall_mem_ofFn_iff.mpr hrow)
-  rw [List.length_ofFn] at hc hr
-  simp only [certificate, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  have hj' := hj.trans (Nat.mul_le_mul hn (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hn) 1))
-  have hr' := hr.trans (Nat.mul_le_mul_right _ hn)
-  have hc' := hc.trans (Nat.mul_le_mul_right _ hn)
-  nlinarith [Nat.zero_le (x.length ^ 3)]
+    ∃ c, Valid i c ∧
+      (bitEncode c).length ≤ (bitEncode i).length * (6 * (bitEncode i).length + 3) := by
+  let c := List.ofFn fun a => (s a, p a)
+  refine ⟨c, (valid_iff i c).mpr ⟨List.length_ofFn, hw, ?_⟩, ?_⟩
+  · have hr (a : Task i) : row c a = (s a, p a) := by simp [c, row, List.getD, a.isLt]
+    simp only [hr]
+    exact hp
+  · have hn : i.2.1.length ≤ (bitEncode i).length := by
+      have h := PolyRaw.length_le_encode_list i.2.1
+      simp only [length_bitEncode_prod]
+      omega
+    have hb (a : Task i) : (bitEncode (s a, p a)).length ≤ 3 * (bitEncode i).length + 1 := by
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have hs := (size_le_self _).trans (hp.1 a).le
+      have hpos := (size_le_self _).trans ((hp.2.1 a).trans hw.2.2).le
+      dsimp only
+      omega
+    refine (length_bitEncode_list_le (l := c) (List.forall_mem_ofFn_iff.mpr hb)).trans ?_
+    rw [List.length_ofFn]
+    exact Nat.mul_le_mul hn (by omega)
 
 /-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
@@ -291,19 +217,18 @@ public theorem chainsUnitParallelBatchingWeightedCompletion_mem_NP :
   classical
   have hn := polyDecodable_nat
   have pairs := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable Inst :=
-    polyDecodable_prod hn (polyDecodable_prod pairs (polyDecodable_prod hn pairs))
-  have ns := polyDecodable_list hn
-  have rows := polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn ns))
-  have hc : PolyDecodable Cert :=
-    polyDecodable_prod hn (polyDecodable_prod ns (polyDecodable_prod rows ns))
-  refine mem_NP_of_checks (good := fun i =>
+  have cn := polyCanonical_nat
+  have cpairs := polyCanonical_list (polyCanonical_prod cn cn)
+  refine mem_NP_of_polyRaw (P := fun i : Inst =>
     WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
-    hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    checksValid (fun _ _ h => sound h) (fun x i hx h => ?_)
+    (polyCanonical_prod cn (polyCanonical_prod cpairs (polyCanonical_prod cn cpairs)))
+    (polyDecodable_prod hn (polyDecodable_prod pairs (polyDecodable_prod hn pairs)))
+    cpairs pairs (fun x => ?_) polyValid (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 3)) (fun i h => ?_)
   · cases hx : bitDecode (α := Inst) x <;>
       simp [chainsUnitParallelBatchingWeightedCompletionDec, hx]
   · obtain ⟨s, p, hp⟩ := place h.1 h.2
-    exact ⟨certificate i s p, complete h.1 hp, by simpa using short hx h.1 hp⟩
+    obtain ⟨c, hc, hl⟩ := complete h.1 hp
+    exact ⟨c, decide_eq_true hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion
