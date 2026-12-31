@@ -35,7 +35,7 @@ DAGs are Markov equivalent iff they have the same skeleton and the same v-struct
 
 Strong induction on the number of differently-oriented edges. A difference yields a covered edge
 of `Pa` oriented differently in `Pa'` (Chickering's procedure Find-Edge, choosing extremal nodes
-by ancestor counts); reversing it keeps the structure acyclic, preserves skeleton and
+by ancestry); reversing it keeps the structure acyclic, preserves skeleton and
 v-structures, and removes one difference.
 
 ## References
@@ -64,11 +64,6 @@ def Adjacent {V : Type*} (Pa : V → Finset V) (u w : V) : Prop := u ∈ Pa w �
 def IsVStructure {V : Type*} (Pa : V → Finset V) (u w z : V) : Prop :=
   u ≠ z ∧ u ∈ Pa w ∧ z ∈ Pa w ∧ ¬Adjacent Pa u z
 
-/-- Adjacency is symmetric. -/
-private theorem adjacent_symm {V : Type*} {Pa : V → Finset V} {u w : V}
-    (h : Adjacent Pa u w) : Adjacent Pa w u :=
-  Or.symm h
-
 -- No self-parent in an acyclic structure.
 theorem not_mem_self_of_acyclic {V : Type*} {Pa : V → Finset V}
     (h : IsAcyclic Pa) (x : V) : x ∉ Pa x :=
@@ -86,79 +81,22 @@ theorem cycle3_of_acyclic {V : Type*} {Pa : V → Finset V}
   h a (Relation.TransGen.tail
     (Relation.TransGen.tail (Relation.TransGen.single hab) hbc) hca)
 
-/-- Minimizing the ancestor count over a nonempty finset gives an element with no member
-strictly before it. -/
-private theorem exists_min_anc {V : Type*} [Fintype V] {Pa : V → Finset V}
-    (h : IsAcyclic Pa) (s : Finset V) (hne : s.Nonempty) :
-    ∃ y ∈ s, ∀ b ∈ s, Relation.TransGen (fun u w => u ∈ Pa w) b y → False := by
-  classical
-  obtain ⟨y, hys, hmin⟩ := Finset.exists_min_image s
-    (fun z => (Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c z)).card) hne
-  refine ⟨y, hys, ?_⟩
-  intro b hbs hby
-  have hsub : Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c b) ⊆
-      Finset.univ.filter (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) := by
-    intro c hc
-    rw [Finset.mem_filter] at hc ⊢
-    exact ⟨hc.1, hc.2.trans hby⟩
-  have hbmem : b ∈ Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) := by
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ b, hby⟩
-  have hbnmem : b ∉ Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c b) := by
-    rw [Finset.mem_filter]
-    rintro ⟨-, hbb⟩
-    exact h b hbb
-  have hne' : Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c b) ≠
-      Finset.univ.filter (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) := by
-    intro heq
-    rw [heq] at hbnmem
-    exact hbnmem hbmem
-  have hlt := Finset.card_lt_card
-    (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne'⟩)
-  have hle := hmin b hbs
-  omega
+/-- On finitely many vertices, a nonempty set has a member with no member strictly before it, for
+ancestry in an acyclic structure. -/
+private theorem exists_min_anc {V : Type*} [Finite V] {Pa : V → Finset V}
+    (h : IsAcyclic Pa) (s : Set V) (hne : s.Nonempty) :
+    ∃ y ∈ s, ∀ b ∈ s, ¬Relation.TransGen (fun u w => u ∈ Pa w) b y :=
+  have : Std.Irrefl (Relation.TransGen fun u w => u ∈ Pa w) := ⟨h⟩
+  (Finite.wellFounded_of_trans_of_irrefl _).has_min s hne
 
-/-- Maximizing the ancestor count over a nonempty finset gives an element with no member
-strictly after it. -/
-private theorem exists_max_anc {V : Type*} [Fintype V] {Pa : V → Finset V}
-    (h : IsAcyclic Pa) (s : Finset V) (hne : s.Nonempty) :
-    ∃ y ∈ s, ∀ a ∈ s, Relation.TransGen (fun u w => u ∈ Pa w) y a → False := by
-  classical
-  obtain ⟨y, hys, hmax⟩ := Finset.exists_max_image s
-    (fun z => (Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c z)).card) hne
-  refine ⟨y, hys, ?_⟩
-  intro a has hya
-  have hsub : Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) ⊆
-      Finset.univ.filter (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c a) := by
-    intro c hc
-    rw [Finset.mem_filter] at hc ⊢
-    exact ⟨hc.1, hc.2.trans hya⟩
-  have hymem : y ∈ Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c a) := by
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ y, hya⟩
-  have hynmem : y ∉ Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) := by
-    rw [Finset.mem_filter]
-    rintro ⟨-, hyy⟩
-    exact h y hyy
-  have hne' : Finset.univ.filter
-      (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c y) ≠
-      Finset.univ.filter (fun c => Relation.TransGen (fun u w => u ∈ Pa w) c a) := by
-    intro heq
-    rw [heq] at hynmem
-    exact hynmem hymem
-  have hlt := Finset.card_lt_card
-    (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne'⟩)
-  have hle := hmax a has
-  omega
+/-- On finitely many vertices, a nonempty set has a member with no member strictly after it, for
+ancestry in an acyclic structure. -/
+private theorem exists_max_anc {V : Type*} [Finite V] {Pa : V → Finset V}
+    (h : IsAcyclic Pa) (s : Set V) (hne : s.Nonempty) :
+    ∃ y ∈ s, ∀ a ∈ s, ¬Relation.TransGen (fun u w => u ∈ Pa w) y a :=
+  have : Std.Irrefl (Function.swap (Relation.TransGen fun u w => u ∈ Pa w)) := ⟨h⟩
+  (Finite.wellFounded_of_trans_of_irrefl
+    (Function.swap (Relation.TransGen fun u w => u ∈ Pa w))).has_min s hne
 
 -- A covered reversal only flips the edge `x → y` to `y → x`.
 theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
@@ -166,34 +104,8 @@ theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
     (u v : V) :
     u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) v ↔
       ((u = y ∧ v = x) ∨ (¬(u = x ∧ v = y) ∧ u ∈ Pa v)) := by
-  by_cases hvx : v = x
-  · rw [hvx, Function.update_self, Finset.mem_insert]
-    constructor
-    · rintro (heq | h)
-      · exact Or.inl ⟨heq, rfl⟩
-      · exact Or.inr ⟨fun hcon => hxy hcon.2, h⟩
-    · rintro (⟨heq, -⟩ | ⟨-, h⟩)
-      · exact Or.inl heq
-      · exact Or.inr h
-  · by_cases hvy : v = y
-    · rw [hvy, Function.update_of_ne (Ne.symm hxy), Function.update_self, hPay, Finset.mem_insert]
-      constructor
-      · intro h
-        refine Or.inr ⟨?_, Or.inr h⟩
-        rintro ⟨heq, -⟩
-        rw [heq] at h
-        exact hxx h
-      · rintro (hjump | ⟨hne, (heq | h)⟩)
-        · exact (hxy hjump.2.symm).elim
-        · exact (hne ⟨heq, rfl⟩).elim
-        · exact h
-    · rw [Function.update_of_ne hvx, Function.update_of_ne hvy]
-      constructor
-      · intro h
-        exact Or.inr ⟨fun hcon => hvy hcon.2, h⟩
-      · rintro (⟨-, hcon⟩ | ⟨-, h⟩)
-        · exact absurd hcon hvx
-        · exact h
+  simp only [Function.update_apply]
+  split_ifs <;> grind
 
 -- A covered reversal preserves the skeleton.
 theorem adjacent_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
@@ -201,24 +113,8 @@ theorem adjacent_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
     (u w : V) :
     Adjacent (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) u w ↔
       Adjacent Pa u w := by
-  have hxPy : x ∈ Pa y := by rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   unfold Adjacent
-  rw [mem_reversal hxy hxx hPay, mem_reversal hxy hxx hPay]
-  constructor
-  · rintro ((⟨rfl, rfl⟩ | ⟨-, h⟩) | (⟨rfl, rfl⟩ | ⟨-, h⟩))
-    · exact Or.inr hxPy
-    · exact Or.inl h
-    · exact Or.inl hxPy
-    · exact Or.inr h
-  · rintro (h | h)
-    · by_cases hcon : u = x ∧ w = y
-      · rw [hcon.1, hcon.2]
-        exact Or.inr (Or.inl ⟨rfl, rfl⟩)
-      · exact Or.inl (Or.inr ⟨hcon, h⟩)
-    · by_cases hcon : w = x ∧ u = y
-      · rw [hcon.1, hcon.2]
-        exact Or.inl (Or.inl ⟨rfl, rfl⟩)
-      · exact Or.inr (Or.inr ⟨hcon, h⟩)
+  grind [mem_reversal hxy hxx hPay]
 
 /-- A covered reversal preserves v-structures. -/
 private theorem isVStructure_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
@@ -226,138 +122,45 @@ private theorem isVStructure_reversal {V : Type*} [DecidableEq V] {Pa : V → Fi
     (u w z : V) :
     IsVStructure (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) u w z ↔
       IsVStructure Pa u w z := by
-  have hadj : ∀ a b, Adjacent
-      (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) a b ↔
-      Adjacent Pa a b := fun a b => adjacent_reversal hxy hxx hPay a b
   unfold IsVStructure
-  rw [hadj]
-  by_cases hwy : w = y
-  · rw [hwy, Function.update_of_ne (Ne.symm hxy), Function.update_self, hPay,
-      Finset.mem_insert, Finset.mem_insert]
-    constructor
-    · rintro ⟨huz, hu, hz, hnadj⟩
-      exact ⟨huz, Or.inr hu, Or.inr hz, hnadj⟩
-    · rintro ⟨huz, (hu | hu), (hz | hz), hnadj⟩
-      · exact (huz (hu.trans hz.symm)).elim
-      · exact (hnadj (Or.inr (by rw [hu]; exact hz))).elim
-      · exact (hnadj (Or.inl (by rw [hz]; exact hu))).elim
-      · exact ⟨huz, hu, hz, hnadj⟩
-  · by_cases hwx : w = x
-    · rw [hwx, Function.update_self, Finset.mem_insert, Finset.mem_insert]
-      constructor
-      · rintro ⟨huz, (hu | hu), (hz | hz), hnadj⟩
-        · exact (huz (hu.trans hz.symm)).elim
-        · have hzy : z ∈ Pa y := by
-            rw [hPay]; exact Finset.mem_insert.mpr (Or.inr hz)
-          exact (hnadj (Or.inr (by rw [hu]; exact hzy))).elim
-        · have huy : u ∈ Pa y := by
-            rw [hPay]; exact Finset.mem_insert.mpr (Or.inr hu)
-          exact (hnadj (Or.inl (by rw [hz]; exact huy))).elim
-        · exact ⟨huz, hu, hz, hnadj⟩
-      · rintro ⟨huz, hu, hz, hnadj⟩
-        exact ⟨huz, Or.inr hu, Or.inr hz, hnadj⟩
-    · rw [Function.update_of_ne hwx, Function.update_of_ne hwy]
+  simp only [adjacent_reversal hxy hxx hPay, mem_reversal hxy hxx hPay]
+  unfold Adjacent
+  grind
 
 /-- A covered reversal of an acyclic structure is acyclic. -/
 private theorem acyclic_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
     {x y : V} (h : IsAcyclic Pa) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x)) :
     IsAcyclic (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) := by
-  have hxx : x ∉ Pa x := not_mem_self_of_acyclic h x
-  have hno : ∀ a b, Relation.TransGen
-      (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-      a b →
-      (a = x → b ≠ y) ∧
-        (Relation.ReflTransGen (fun u w => u ∈ Pa w) a b ∨
-          (Relation.ReflTransGen (fun u w => u ∈ Pa w) a y ∧
-            Relation.ReflTransGen (fun u w => u ∈ Pa w) x b)) := by
-    intro a b hab
-    refine Relation.TransGen.rec
-      (motive := fun b _ => (a = x → b ≠ y) ∧
-        (Relation.ReflTransGen (fun u w => u ∈ Pa w) a b ∨
-          (Relation.ReflTransGen (fun u w => u ∈ Pa w) a y ∧
-            Relation.ReflTransGen (fun u w => u ∈ Pa w) x b))) ?_ ?_ hab
-    · intro b' s
-      by_cases hj : a = y ∧ b' = x
-      · rcases hj with ⟨ha, hb⟩
-        refine ⟨?_, Or.inr ?_⟩
-        · intro ha' hb'
-          exact hxy (ha'.symm.trans ha)
-        · refine ⟨?_, ?_⟩
-          · rw [ha]
-          · rw [hb]
-      · obtain ⟨hnxy, hab'⟩ := ((mem_reversal hxy hxx hPay a b').mp s).resolve_left hj
-        refine ⟨?_, Or.inl (Relation.ReflTransGen.single hab')⟩
-        intro ha hb
-        exact hnxy ⟨ha, hb⟩
-    · intro b' c' h1 s ih
-      have hs := (mem_reversal hxy hxx hPay _ _).mp s
-      refine ⟨?_, ?_⟩
-      · intro ha hb
-        rw [hb] at hs
-        rcases hs with (⟨-, hjyx⟩ | ⟨hn, hmy⟩)
-        · exact hxy hjyx.symm
-        · rw [hPay, Finset.mem_insert] at hmy
-          rcases hmy with (heq | hmx)
-          · exact (hn ⟨heq, rfl⟩).elim
-          · have hxm : Relation.ReflTransGen (fun u w => u ∈ Pa w) x b' := by
-              rcases ih.2 with h | ⟨-, h⟩
-              · rw [ha] at h; exact h
-              · exact h
-            rcases Relation.reflTransGen_iff_eq_or_transGen.mp hxm with (heq | htrans)
-            · rw [heq] at hmx; exact h x (Relation.TransGen.single hmx)
-            · exact h x (Relation.TransGen.tail htrans hmx)
-      · rcases hs with (⟨hmy, hbx⟩ | ⟨-, hmb⟩)
-        · rw [hbx]
-          refine Or.inr ⟨?_, Relation.ReflTransGen.refl⟩
-          rcases ih.2 with h | ⟨h, -⟩
-          · rw [hmy] at h; exact h
-          · exact h
-        · rcases ih.2 with h | ⟨h1', h2'⟩
-          · exact Or.inl (h.tail hmb)
-          · exact Or.inr ⟨h1', h2'.tail hmb⟩
-  have hT : ∀ a b, Relation.TransGen
-      (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-      a b →
+  have hmem := mem_reversal hxy (not_mem_self_of_acyclic h x) hPay
+  set Pa₁ := Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) with hPa₁
+  -- a path that starts at `x` need not use the new edge `y → x`
+  have hx {b : V} (hb : Relation.ReflTransGen (fun u w => u ∈ Pa₁ w) x b) :
+      Relation.ReflTransGen (fun u w => u ∈ Pa w) x b := by
+    induction hb with
+    | refl => exact .refl
+    | tail _ hs ih =>
+      rcases (hmem _ _).1 hs with ⟨-, rfl⟩ | ⟨-, hs⟩
+      exacts [.refl, ih.tail hs]
+  have hnxy : ¬Relation.ReflTransGen (fun u w => u ∈ Pa₁ w) x y := fun hp => by
+    rcases hp.cases_tail with rfl | ⟨b, hb, hby⟩
+    · exact hxy rfl
+    · rw [hPa₁, Function.update_of_ne hxy.symm, Function.update_self] at hby
+      exact h x (Relation.TransGen.tail' (hx hb) hby)
+  have hT {a b : V} (hab : Relation.TransGen (fun u w => u ∈ Pa₁ w) a b) :
       Relation.TransGen (fun u w => u ∈ Pa w) a b ∨
-        (Relation.ReflTransGen
-          (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-          a y ∧
-          Relation.ReflTransGen
-            (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-            x b) := by
-    intro a b hab
-    refine Relation.TransGen.rec
-      (motive := fun b _ => Relation.TransGen (fun u w => u ∈ Pa w) a b ∨
-        (Relation.ReflTransGen
-          (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-          a y ∧
-          Relation.ReflTransGen
-            (fun u w => u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) w)
-            x b)) ?_ ?_ hab
-    · intro b' s
-      by_cases hj : a = y ∧ b' = x
-      · rcases hj with ⟨ha, hb⟩
-        rw [ha, hb]
-        exact Or.inr ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-      · obtain ⟨-, hab'⟩ := ((mem_reversal hxy hxx hPay a b').mp s).resolve_left hj
-        exact Or.inl (Relation.TransGen.single hab')
-    · intro b' c' h1 s ih
-      have hs := (mem_reversal hxy hxx hPay _ _).mp s
-      rcases hs with (⟨hmy, hbx⟩ | ⟨-, hmb⟩)
-      · rw [hbx]
-        rw [hmy] at h1
-        exact Or.inr ⟨h1.to_reflTransGen, Relation.ReflTransGen.refl⟩
-      · rcases ih with h | ⟨h1', h2'⟩
-        · exact Or.inl (h.tail hmb)
-        · exact Or.inr ⟨h1', h2'.tail s⟩
+        (Relation.ReflTransGen (fun u w => u ∈ Pa₁ w) a y ∧
+          Relation.ReflTransGen (fun u w => u ∈ Pa₁ w) x b) := by
+    induction hab with
+    | single hs =>
+      rcases (hmem _ _).1 hs with ⟨rfl, rfl⟩ | ⟨-, hs⟩
+      exacts [.inr ⟨.refl, .refl⟩, .inl (.single hs)]
+    | tail hp hs ih =>
+      rcases (hmem _ _).1 hs with ⟨rfl, rfl⟩ | ⟨-, hs'⟩
+      · exact .inr ⟨hp.to_reflTransGen, .refl⟩
+      · exact ih.imp (·.tail hs') fun ih => ⟨ih.1, ih.2.tail hs⟩
   intro v hv
-  rcases hT v v hv with hcycle | ⟨hvy, hxv⟩
-  · exact h v hcycle
-  · have hxy1 := hxv.trans hvy
-    rcases Relation.reflTransGen_iff_eq_or_transGen.mp hxy1 with (heq | htrans)
-    · exact hxy heq.symm
-    · have hQ := hno x y htrans
-      exact hQ.1 rfl rfl
+  rcases hT hv with hc | ⟨hvy, hxv⟩
+  exacts [h v hc, hnxy (hxv.trans hvy)]
 
 end BayesianDirichlet
 
@@ -382,23 +185,13 @@ private theorem eq_of_diffEdges_empty {V : Type*} [DecidableEq V] [Fintype V]
     (hempty : diffEdges Pa Pa' = ∅) : Pa = Pa' := by
   funext v
   ext u
-  constructor
-  · intro huv
-    rcases (hskel u v).mp (Or.inl huv) with h | h
-    · exact h
-    · have hmem : (u, v) ∈ diffEdges Pa Pa' := by
-        simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨huv, h⟩
-      rw [hempty] at hmem
-      exact absurd hmem (Finset.notMem_empty _)
-  · intro huv
-    rcases (hskel u v).mpr (Or.inl huv) with h | h
-    · exact h
-    · have hmem : (v, u) ∈ diffEdges Pa Pa' := by
-        simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨h, huv⟩
-      rw [hempty] at hmem
-      exact absurd hmem (Finset.notMem_empty _)
+  have h1 := hskel u v
+  have h2 := Finset.ext_iff.1 hempty (u, v)
+  have h3 := Finset.ext_iff.1 hempty (v, u)
+  unfold Adjacent at h1
+  simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+    iff_false, not_and] at h2 h3
+  tauto
 
 /-- Reversing a differently-oriented covered edge strictly reduces the difference count. -/
 private theorem card_diffEdges_lt_of_reversal {V : Type*} [DecidableEq V] [Fintype V]
@@ -407,34 +200,14 @@ private theorem card_diffEdges_lt_of_reversal {V : Type*} [DecidableEq V] [Finty
     (hPay : Pa y = insert x (Pa x)) :
     (diffEdges (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
       Pa').card < (diffEdges Pa Pa').card := by
-  have hxx : x ∉ Pa x := not_mem_self_of_acyclic h x
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_subset_ne]
-  constructor
-  · intro p hp
-    obtain ⟨u, v⟩ := p
-    simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-    obtain ⟨huv1, hvu'⟩ := hp
-    by_cases hj : u = y ∧ v = x
-    · rcases hj with ⟨ha, hb⟩
-      rw [ha, hb] at hvu'
-      exact (cycle2_of_acyclic h' hvu' hyx).elim
-    · obtain ⟨-, huv⟩ := ((mem_reversal hxy hxx hPay u v).mp huv1).resolve_left hj
-      exact ⟨huv, hvu'⟩
-  · intro heq
-    have hmem : (x, y) ∈ diffEdges Pa Pa' := by
-      simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hxPy, hyx⟩
-    have hnmem : (x, y) ∉ diffEdges
-        (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) Pa' := by
-      simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-      rintro ⟨hxy1, -⟩
-      have hcase := (mem_reversal hxy hxx hPay x y).mp hxy1
-      rcases hcase with (⟨heq1, -⟩ | ⟨hn, -⟩)
-      · exact hxy heq1
-      · exact hn ⟨rfl, rfl⟩
-    rw [←heq] at hmem
-    exact hnmem hmem
+  have hmem := mem_reversal hxy (not_mem_self_of_acyclic h x) hPay
+  refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).2 ⟨(x, y), ?_, ?_⟩)
+  · rintro ⟨u, v⟩ hp
+    simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and, hmem] at hp ⊢
+    rcases hp with ⟨⟨rfl, rfl⟩ | ⟨-, huv⟩, hvu⟩
+    exacts [(cycle2_of_acyclic h' hvu hyx).elim, ⟨huv, hvu⟩]
+  · simp [diffEdges, hxPy, hyx]
+  · simp [diffEdges, hmem, hxy]
 
 /-- Chickering's edge selection: a difference yields a covered, differently-oriented edge. -/
 private theorem exists_covered_of_diffEdges_nonempty {V : Type*} [DecidableEq V] [Fintype V]
@@ -443,124 +216,35 @@ private theorem exists_covered_of_diffEdges_nonempty {V : Type*} [DecidableEq V]
     (hv : ∀ u w z, IsVStructure Pa u w z ↔ IsVStructure Pa' u w z)
     (hne : (diffEdges Pa Pa').Nonempty) :
     ∃ x y, x ≠ y ∧ x ∈ Pa y ∧ y ∈ Pa' x ∧ Pa y = insert x (Pa x) := by
-  classical
   obtain ⟨⟨a, b⟩, hab⟩ := hne
   simp only [diffEdges, Finset.mem_filter, Finset.mem_univ, true_and] at hab
-  obtain ⟨hab1, hab2⟩ := hab
-  have hS : (Finset.univ.filter
-      (fun c => ∃ a, a ∈ Pa c ∧ c ∈ Pa' a)).Nonempty := by
-    refine ⟨b, ?_⟩
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ b, a, hab1, hab2⟩
-  obtain ⟨y, hyS, hymin⟩ := exists_min_anc h _ hS
-  rw [Finset.mem_filter] at hyS
-  obtain ⟨-, x0, hx0y, hyx0⟩ := hyS
-  have hC : ((Pa y).filter (fun c => y ∈ Pa' c)).Nonempty := by
-    refine ⟨x0, ?_⟩
-    rw [Finset.mem_filter]
-    exact ⟨hx0y, hyx0⟩
-  obtain ⟨x, hxC, hxmax⟩ := exists_max_anc h _ hC
-  rw [Finset.mem_filter] at hxC
-  obtain ⟨hxPy, hyx⟩ := hxC
-  have hxy : x ≠ y := by
-    intro heq
-    rw [←heq] at hxPy
-    exact not_mem_self_of_acyclic h x hxPy
+  obtain ⟨y, ⟨x₀, hx₀⟩, hymin⟩ := exists_min_anc h {c | ∃ a, a ∈ Pa c ∧ c ∈ Pa' a} ⟨b, a, hab⟩
+  obtain ⟨x, ⟨hxPy, hyx⟩, hxmax⟩ := exists_max_anc h {c | c ∈ Pa y ∧ y ∈ Pa' c} ⟨x₀, hx₀⟩
+  have hxy : x ≠ y := fun heq => not_mem_self_of_acyclic h x (heq ▸ hxPy)
   refine ⟨x, y, hxy, hxPy, hyx, ?_⟩
   ext z
   rw [Finset.mem_insert]
   constructor
   · intro hzy
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · right
-      by_cases hadj : Adjacent Pa z x
-      · rcases hadj with h | h
-        · exact h
-        · rcases (hskel x z).mp (Or.inl h) with hxz' | hzx'
-          · rcases (hskel z y).mp (Or.inl hzy) with hzy' | hyz'
-            · exact (cycle3_of_acyclic h' hyx hxz' hzy').elim
-            · have hzC : z ∈ (Pa y).filter (fun c => y ∈ Pa' c) := by
-                rw [Finset.mem_filter]
-                exact ⟨hzy, hyz'⟩
-              exact (hxmax z hzC (Relation.TransGen.single h)).elim
-          · have hzS : z ∈ Finset.univ.filter
-                (fun c => ∃ a, a ∈ Pa c ∧ c ∈ Pa' a) := by
-              rw [Finset.mem_filter]
-              exact ⟨Finset.mem_univ z, x, h, hzx'⟩
-            exact (hymin z hzS (Relation.TransGen.single hzy)).elim
-      · have hvs : IsVStructure Pa z y x := ⟨hzx, hzy, hxPy, hadj⟩
-        have hvs' := (hv z y x).mp hvs
-        obtain ⟨-, -, hxPy', -⟩ := hvs'
-        exact (cycle2_of_acyclic h' hxPy' hyx).elim
-  · rintro (heq | hw)
-    · rw [heq]; exact hxPy
-    · by_contra hnzy
-      have hzw : z ≠ y := by
-        intro heq
-        rw [heq] at hw
-        exact (cycle2_of_acyclic h hxPy hw).elim
-      by_cases hadj : Adjacent Pa z y
-      · rcases hadj with hzy' | hyz'
-        · exact (hnzy hzy').elim
-        · exact (cycle3_of_acyclic h hw hxPy hyz').elim
-      · rcases (hskel z x).mp (Or.inl hw) with hzx' | hxw'
-        · have hnadj' : ¬Adjacent Pa' y z :=
-            fun hh => hadj (adjacent_symm ((hskel y z).mpr hh))
-          have hvs' : IsVStructure Pa' y x z := ⟨Ne.symm hzw, hyx, hzx', hnadj'⟩
-          have hvs := (hv y x z).mpr hvs'
-          obtain ⟨-, hyxPa, -, -⟩ := hvs
-          exact (cycle2_of_acyclic h hxPy hyxPa).elim
-        · have hxS : x ∈ Finset.univ.filter
-              (fun c => ∃ a, a ∈ Pa c ∧ c ∈ Pa' a) := by
-            rw [Finset.mem_filter]
-            exact ⟨Finset.mem_univ x, z, hw, hxw'⟩
-          exact hymin x hxS (Relation.TransGen.single hxPy)
-
-/-- Induction on the difference count. -/
-private theorem reflTransGen_of_le_card {V : Type*} [DecidableEq V] [Fintype V]
-    {Pa' : V → Finset V} (h' : IsAcyclic Pa') :
-    ∀ (n : ℕ) (Pa : V → Finset V), IsAcyclic Pa →
-      (∀ u w, Adjacent Pa u w ↔ Adjacent Pa' u w) →
-      (∀ u w z, IsVStructure Pa u w z ↔ IsVStructure Pa' u w z) →
-      (diffEdges Pa Pa').card ≤ n → Relation.ReflTransGen CoveredReversal Pa Pa' := by
-  intro n
-  induction n with
-  | zero =>
-    intro Pa h hskel hv hle
-    have hcard : (diffEdges Pa Pa').card = 0 := Nat.le_zero.mp hle
-    have hempty : diffEdges Pa Pa' = ∅ := Finset.card_eq_zero.mp hcard
-    have heq : Pa = Pa' := eq_of_diffEdges_empty hskel hempty
-    rw [heq]
-  | succ n ih =>
-    intro Pa h hskel hv hle
-    by_cases hempty : diffEdges Pa Pa' = ∅
-    · have heq : Pa = Pa' := eq_of_diffEdges_empty hskel hempty
-      rw [heq]
-    · have hne := Finset.nonempty_iff_ne_empty.mpr hempty
-      obtain ⟨x, y, hxy, hxPy, hyx, hPay⟩ :=
-        exists_covered_of_diffEdges_nonempty h h' hskel hv hne
-      have hxx : x ∉ Pa x := not_mem_self_of_acyclic h x
-      have hac1 : IsAcyclic
-          (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :=
-        acyclic_reversal h hxy hPay
-      have hskel1 : ∀ u w, Adjacent
-          (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) u w ↔
-          Adjacent Pa' u w :=
-        fun u w => (adjacent_reversal hxy hxx hPay u w).trans (hskel u w)
-      have hv1 : ∀ u w z, IsVStructure
-          (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) u w z ↔
-          IsVStructure Pa' u w z :=
-        fun u w z => (isVStructure_reversal hxy hxx hPay u w z).trans (hv u w z)
-      have hlt := card_diffEdges_lt_of_reversal h h' hxy hxPy hyx hPay
-      have hle' : (diffEdges
-          (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
-          Pa').card ≤ n := by omega
-      have ihrt := ih _ hac1 hskel1 hv1 hle'
-      have hCr : CoveredReversal Pa
-          (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :=
-        ⟨x, y, hxy, hPay, rfl⟩
-      exact Relation.ReflTransGen.head hCr ihrt
+    by_contra! hz
+    by_cases hadj : Adjacent Pa z x
+    · have hxz := hadj.resolve_left hz.2
+      rcases (hskel x z).1 (.inl hxz) with hxz' | hzx'
+      · rcases (hskel z y).1 (.inl hzy) with hzy' | hyz'
+        · exact cycle3_of_acyclic h' hyx hxz' hzy'
+        · exact hxmax z ⟨hzy, hyz'⟩ (.single hxz)
+      · exact hymin z ⟨x, hxz, hzx'⟩ (.single hzy)
+    · exact cycle2_of_acyclic h' ((hv z y x).1 ⟨hz.1, hzy, hxPy, hadj⟩).2.2.1 hyx
+  · rintro (rfl | hw)
+    · exact hxPy
+    by_contra hnzy
+    have hnadj : ¬Adjacent Pa y z := fun hadj =>
+      hadj.elim (fun hyz => cycle3_of_acyclic h hw hxPy hyz) hnzy
+    rcases (hskel z x).1 (.inl hw) with hzx' | hxw'
+    · have hyz : y ≠ z := fun heq => cycle2_of_acyclic h hxPy (heq ▸ hw)
+      exact cycle2_of_acyclic h hxPy
+        ((hv y x z).2 ⟨hyz, hyx, hzx', fun hh => hnadj ((hskel y z).2 hh)⟩).2.1
+    · exact hymin x ⟨z, hw, hxw'⟩ (.single hxPy)
 
 /-- **Chickering's transformational characterization** (1995): two acyclic structures with the
 same skeleton and the same v-structures (Markov equivalent by Verma and Pearl) are connected by
@@ -572,7 +256,17 @@ theorem reflTransGen_coveredReversal_of_markovEquivalent {V : Type*} [DecidableE
     (hv : ∀ u w z, IsVStructure Pa u w z ↔ IsVStructure Pa' u w z) :
     Relation.ReflTransGen CoveredReversal Pa Pa' := by
   have _inst : Fintype V := Fintype.ofFinite V
-  exact reflTransGen_of_le_card h' _ Pa h hskel hv le_rfl
+  induction hn : (diffEdges Pa Pa').card using Nat.strong_induction_on generalizing Pa with
+  | _ n ih =>
+    subst hn
+    rcases (diffEdges Pa Pa').eq_empty_or_nonempty with hempty | hne
+    · rw [eq_of_diffEdges_empty hskel hempty]
+    · obtain ⟨x, y, hxy, hxPy, hyx, hPay⟩ := exists_covered_of_diffEdges_nonempty h h' hskel hv hne
+      have hxx := not_mem_self_of_acyclic h x
+      exact .head ⟨x, y, hxy, hPay, rfl⟩
+        (ih _ (card_diffEdges_lt_of_reversal h h' hxy hxPy hyx hPay) (acyclic_reversal h hxy hPay)
+          (fun u w => (adjacent_reversal hxy hxx hPay u w).trans (hskel u w))
+          (fun u w z => (isVStructure_reversal hxy hxx hPay u w z).trans (hv u w z)) rfl)
 
 /-- **Score equivalence of BDe.** Let $V$ be a finite set of variables, each with a finite nonempty
 set of values, let $p$ be a strictly positive real weight function on joint values, not necessarily
