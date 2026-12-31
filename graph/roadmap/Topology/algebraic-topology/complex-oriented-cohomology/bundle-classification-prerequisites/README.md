@@ -36,6 +36,7 @@ Mathematics Subject Classification (MSC2020): 55R15.
 - [Hermitian metrics on numerable complex vector bundles](complex-bundle-metric.md)
 - [Unitary frames and complex bundle classes](unitary-frame-correspondence.md)
 - [The tautological complex bundle in the Grassmannian model](tautological-complex-bundle.md)
+- [The tautological bundle over the infinite Grassmannian is locally trivial](tautological-bundle-local-trivializations.md)
 - [Connectivity of finite complex Stiefel manifolds](complex-stiefel-connectivity.md)
 - [Relative smooth triangulations of complex frame manifolds](relative-smooth-triangulations-of-complex-frame-manifolds.md)
 - [A compatible CW exhaustion of stable complex frames](a-compatible-cw-exhaustion-of-stable-complex-frames.md)
