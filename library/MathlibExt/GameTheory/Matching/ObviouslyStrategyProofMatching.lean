@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.ExistsUnique
 public import Mathlib.Basic.PEquiv
 public import Mathlib.Data.Finset.Card
@@ -17,6 +16,20 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Order.Disjoint
 public import Mathlib.Order.SetNotation
+
+/-!
+# Extensive-form matching mechanisms and obvious strategy-proofness
+
+Preference lists, one-side-querying mechanisms as finite rooted trees, the rule a mechanism
+implements, and the predicates of obvious strategy-proofness for one man, for every man, and of
+implementability of a matching rule by an obviously strategy-proof mechanism.
+
+## Implementation notes
+
+Each predicate of `Predicates` comes with its specification, and
+`obviouslyStrategyProofPredicates` gives every predicate the condition its specification names,
+so every specification holds by definition.
+-/
 
 @[expose] public section
 
@@ -154,7 +167,20 @@ Finiteness is via `Fintype`; `DecidableEq` is a technical convenience.
 Source: Itai Ashlagi and Yannai A. Gonczarowski, "Stable matching mechanisms are not obviously
 strategy-proof", Journal of Economic Theory (2018), as numbered in the authors' arXiv version (v5),
 Section 2, Definitions 1-4. https://doi.org/10.1016/j.jet.2018.07.001 -/
-def_wanted obviouslyStrategyProofPredicates (M W : Type*) [Fintype M] [Fintype W]
-  [DecidableEq M] [DecidableEq W] : Predicates M W
+noncomputable def obviouslyStrategyProofPredicates (M W : Type*) [Fintype M] [Fintype W]
+  [DecidableEq M] [DecidableEq W] : Predicates M W :=
+  let ospFor : Mechanism M W → M → Prop := fun I m =>
+    ∀ (n : I.Node) (h : I.children n ≠ ∅), I.Q ⟨n, h⟩ = m →
+      ∀ (pbar pbar' : Profile M W),
+        PassesThrough I pbar n → PassesThrough I pbar' n →
+        Diverge I n h (pbar m) (pbar' m) →
+        WeakPref (pbar m) ((ImplementedRule I pbar) m)
+          ((ImplementedRule I pbar') m)
+  { IsOSPFor := ospFor
+    IsOSP := fun I => ∀ m, ospFor I m
+    IsOSPImplementable := fun C => ∃ I, (∀ m, ospFor I m) ∧ ImplementedRule I = C
+    ospFor_iff := fun _ _ => Iff.rfl
+    osp_iff := fun _ => Iff.rfl
+    impl_iff := fun _ => Iff.rfl }
 
 end WantedExt.GameTheory.ObviouslyStrategyProofMatchingWanted
