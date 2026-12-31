@@ -6,6 +6,7 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
 - [Normalizing the first two coefficients](normalize.md)
+- [Comparing adjacent ratios by second quotients](comparing-adjacent-ratios-by-second-quotients.md)
 - [Continuity and strict decrease of the threshold sum](threshold-sum-decrease.md)
 - [Values of the threshold sum at 1, 4 and 9](threshold-sum-bounds.md)
 - [Finite thresholds for the second quotients](finite-thresholds.md)
