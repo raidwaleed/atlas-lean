@@ -4,6 +4,8 @@
 - [Tsirelson's inequality for self-adjoint contractions in any state](tsirelson-inequality-for-states.md)
 - [Bell's 1964 inequality for perfectly anticorrelated hidden variables](bell-1964-inequality.md)
 - [Hardy's conditions and the Hardy probability](hardy-conditions.md)
+- [Local behaviours of a two-party experiment](local-behaviours-of-a-two-party-experiment.md)
+- [Finite-dimensional quantum behaviours of a two-party experiment](finite-dimensional-quantum-behaviours-of-a-two-party-experiment.md)
 - [Deterministic cover of the Hardy event](deterministic-cover-of-the-hardy-event.md)
 - [Hardy obstruction for probabilistic local responses](hardy-obstruction-for-probabilistic-local-responses.md)
 - [The largest Hardy probability for two qubits is (5√5 − 11)/2](two-qubit-hardy-maximum.md)
