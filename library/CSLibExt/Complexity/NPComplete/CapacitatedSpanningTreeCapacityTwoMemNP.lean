@@ -9,18 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CapacitatedSpanningTreeCapacityTwoDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Membership in NP for capacitated spanning trees of capacity two
 
-A certificate carries the unweighted edge list and a colouring with at most `n` colours.
-We compare that list with the input entry by entry and use the graph colouring verifier to
-check its well-formedness. The whole certificate needs at most `100 (|x| + 1)²` bits.
+A certificate lists one row per vertex, in order. The verifier also checks directly that the
+instance is well formed. A yes-instance whose canonical encoding has `N` bits has an accepted
+certificate of at most `9 N (2 N + 1)` bits.
 
 Give each non-root vertex a depth, a budget slot and two vertex names. It must have a
 neighbour of smaller depth with the same two names (unless that neighbour is the root).
@@ -35,13 +33,13 @@ open MetaMathlibExt BitstringEncoding
 open CapacitatedSpanningTree hiding WellFormed
 open Finset SimpleGraph
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le
+  length_le_length_bitEncode size_le_self)
 
 private abbrev Inst := CapacitatedSpanningTreeInstance
 /-- A row records the vertex, depth, slot and the two names shared by a branch.
 Slot `n` means no charge; slots below `n` must be unique. -/
 private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ
-private abbrev Cert := List (ℕ × ℕ) × List (ℕ × ℕ) × List Row
 private abbrev Edge := ℕ × ℕ × ℕ × ℕ
 
 private def joins (e : Edge) (u v : ℕ) : Prop :=
@@ -56,13 +54,11 @@ private def localCheck (i : Inst) (R : List Row) (a : Row) : Prop :=
       ∃ e ∈ i.2.1, joins e a.1 b.1 ∧
         (e.2.2.2 = 0 ∨ (a.2.2.1 < i.1 ∧ a.2.2.1 < i.2.2.2.2))
 
-private def valid (i : Inst) (c : Cert) : Prop :=
-  c.1 = endpoints i ∧ GraphColoring.Verification.ok i.1 i.1 c.1 c.2.1 = true ∧
-  i.2.2.1 < i.1 ∧ i.2.2.2.1.length = i.1 ∧
-  (∀ e ∈ i.2.1, e.2.2.1 = 2 ∧ e.2.2.2 ≤ 1) ∧
-  c.2.2.length = i.1 ∧ MaximumLeafSpanningTree.ascending Prod.fst c.2.2 (i.1, 0, 0, 0, 0) ∧
-  (∀ a ∈ c.2.2, localCheck i c.2.2 a) ∧
-  ∀ a ∈ c.2.2, ∀ b ∈ c.2.2, a.2.2.1 < i.1 → a.2.2.1 = b.2.2.1 → a.1 = b.1
+-- A well-formed instance has one requirement per vertex, so the rows are in vertex order.
+private def valid (i : Inst) (R : List Row) : Prop :=
+  CapacitatedSpanningTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2.1 = 2 ∧ e.2.2.2 ≤ 1) ∧
+  R.map Prod.fst = List.range i.2.2.2.1.length ∧ (∀ a ∈ R, localCheck i R a) ∧
+  ∀ a ∈ R, ∀ b ∈ R, a.2.2.1 < i.1 → a.2.2.1 = b.2.2.1 → a.1 = b.1
 
 private theorem edge_info {i : Inst} (hw : CapacitatedSpanningTree.WellFormed i)
     {u v : Fin i.1} {e : Edge} (he : e ∈ i.2.1) (hj : joins e u v) :
@@ -139,20 +135,15 @@ private theorem path_label {V : Type} {T : SimpleGraph V} {r : V} (L : V → ℕ
         simp at he
       exact (h _ _ huv hu hv).trans (ih h hp.of_cons he hyn)
 
-private theorem valid_sound {i : Inst} {c : Cert} (hc : valid i c) :
+private theorem valid_sound {i : Inst} {R : List Row} (h : valid i R) :
     WellFormed i ∧ CapacitatedSpanningTreeFeasible i := by
   classical
-  obtain ⟨hE, hgc, hr, hlen, hB, hR, hasc, hloc, ht⟩ := hc
-  rw [hE] at hgc
-  have hw : CapacitatedSpanningTree.WellFormed i :=
-    ⟨(GraphColoring.Verification.sound hgc).1, hr, hlen⟩
-  obtain ⟨-, hpw, hlt⟩ := MaximumLeafSpanningTree.ascending_iff.mp hasc
-  have hcov (v : Fin i.1) : ∃ a ∈ c.2.2, a.1 = v.val := by
-    apply (List.mem_map (f := Prod.fst) (l := c.2.2)).mp
-    exact MaximumLeafSpanningTree.mem_of_pairwise hpw (by simpa using hlt)
-      (by simpa using hR) v.isLt
+  obtain ⟨hw, hB, hR, hloc, ht⟩ := h
+  rw [hw.2.2] at hR
+  have hcov (v : Fin i.1) : ∃ a ∈ R, a.1 = v.val :=
+    List.mem_map.mp (hR ▸ List.mem_range.mpr v.isLt)
   choose A hA hk using hcov
-  let r : Fin i.1 := ⟨i.2.2.1, hr⟩
+  let r : Fin i.1 := ⟨i.2.2.1, hw.2.1⟩
   let L (v : Fin i.1) := (A v).2.2.2
   let d (v : Fin i.1) := (A v).2.1
   let t (v : Fin i.1) := (A v).2.2.1
@@ -177,8 +168,8 @@ private theorem valid_sound {i : Inst} {c : Cert} (hc : valid i c) :
     by_cases hv : v = r
     · exact ⟨r, fun h => (h hv).elim⟩
     obtain ⟨b, hb, hd, hlabel, e, he, hj, hpay⟩ := (hl v hv).2
-    let w : Fin i.1 := ⟨b.1, hlt b hb⟩
-    have hbw : A w = b := List.inj_on_of_nodup_map (hpw.imp ne_of_lt) (hA w) hb (hk w)
+    let w : Fin i.1 := ⟨b.1, List.mem_range.mp (hR ▸ List.mem_map_of_mem hb)⟩
+    have hbw : A w = b := List.inj_on_of_nodup_map (hR ▸ List.nodup_range) (hA w) hb (hk w)
     obtain ⟨hadj, -, hel⟩ := edge_info (u := v) (v := w) hw he hj
     refine ⟨w, fun _ => ⟨by simpa only [d, hbw] using hd, hadj, ?_, ?_⟩⟩
     · intro h
@@ -210,7 +201,7 @@ private theorem valid_sound {i : Inst} {c : Cert} (hc : valid i c) :
     rcases (fromRel_adj _ _ _).mp (hT huv) with ⟨-, ⟨h, rfl⟩ | ⟨h, rfl⟩⟩
     · exact (hpar _ h).2.2.1 hv
     · exact ((hpar _ h).2.2.1 hu).symm
-  refine ⟨hwell, hr, T, hsub, htTree, ?_, ?_⟩
+  refine ⟨hwell, hw.2.1, T, hsub, htTree, ?_, ?_⟩
   · rw [unit_sum _ _ (fun _ he => (edge_bounds hwell (edgeSet_mono hsub
         (mem_edgeFinset.mp he))).2)]
     let P := univ.filter fun v => t v < i.1 ∧ t v < i.2.2.2.2
@@ -268,13 +259,9 @@ private theorem two_names {n : ℕ} (r : Fin n) (S : Finset (Fin n)) (h : S.card
   · obtain ⟨a, b, -, rfl⟩ := card_eq_two.mp h
     exact ⟨a, b, by simp⟩
 
-private theorem rows_exist {i : Inst} (hw : WellFormed i) (hf : CapacitatedSpanningTreeFeasible i) :
-    ∃ R : List Row, R.length = i.1 ∧
-      MaximumLeafSpanningTree.ascending Prod.fst R (i.1, 0, 0, 0, 0) ∧
-      (∀ a ∈ R, localCheck i R a) ∧
-      (∀ a ∈ R, ∀ b ∈ R, a.2.2.1 < i.1 → a.2.2.1 = b.2.2.1 → a.1 = b.1) ∧
-      (∀ a ∈ R, a.1 ≤ i.1 ∧ a.2.1 ≤ i.1 ∧ a.2.2.1 ≤ i.1 ∧ a.2.2.2.1 ≤ i.1 ∧
-        a.2.2.2.2 ≤ i.1) := by
+private theorem valid_complete {i : Inst} (hw : WellFormed i)
+    (hf : CapacitatedSpanningTreeFeasible i) : ∃ R, valid i R ∧
+      (bitEncode R).length ≤ 9 * (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
   classical
   obtain ⟨hr, T, hsub, ht, hcost, hcap⟩ := hf
   let r : Fin i.1 := ⟨i.2.2.1, hr⟩
@@ -328,19 +315,8 @@ private theorem rows_exist {i : Inst} (hw : WellFormed i) (hf : CapacitatedSpann
       (paid.equivFin ⟨edge v, h.2⟩).val else i.1
   let A (v : Fin i.1) : Row := (v.val, d v, t v, (a (last v)).val, (b (last v)).val)
   let R := List.ofFn A
-  have hkeys : R.map Prod.fst = List.range i.1 := by
-    apply List.ext_getElem <;> simp [R, A]
-  refine ⟨R, List.length_ofFn, MaximumLeafSpanningTree.ascending_iff.mpr ⟨?_, ?_, ?_⟩,
-    ?_, ?_, ?_⟩
-  · intro h
-    have : R.length = i.1 := List.length_ofFn
-    rw [h, List.length_nil] at this
-    omega
-  · rw [hkeys]
-    exact List.pairwise_lt_range
-  · intro x hx
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hx
-    exact v.isLt
+  refine ⟨R, ⟨hw.1, hw.2.1, ?_, ?_, ?_⟩, ?_⟩
+  · apply List.ext_getElem <;> simp [R, A, hw.1.2.2]
   · intro x hx
     obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hx
     by_cases hv : v = r
@@ -385,147 +361,54 @@ private theorem rows_exist {i : Inst} (hw : WellFormed i) (hf : CapacitatedSpann
         exact (lt_asymm hu' hv').elim
       · simp [h₂] at h'
     · simp [h₁] at h
-  · intro x hx
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hx
-    refine ⟨v.isLt.le, ?_, ?_, (a _).isLt.le, (b _).isLt.le⟩
-    · simpa [A, d] using (hp v).length_lt.le
-    · change t v ≤ i.1
-      unfold t
-      split
-      · exact (Fin.isLt _).le.trans hsmall
-      · exact le_rfl
+  · have hn := length_le_length_bitEncode i.2.2.2.1
+    rw [hw.1.2.2] at hn
+    have hN : i.1 ≤ (bitEncode i).length := by
+      simp only [length_bitEncode_prod]
+      omega
+    refine (length_bitEncode_list_le (m := 9 * i.1 + 4) fun x hx => ?_).trans ?_
+    · obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hx
+      have hd : d v < i.1 := by simpa using (hp v).length_lt
+      have ht : t v ≤ i.1 := by
+        unfold t
+        split
+        · exact (Fin.isLt _).le.trans hsmall
+        · exact le_rfl
+      have := size_le_self v
+      have := size_le_self (d v)
+      have := size_le_self (t v)
+      have := size_le_self (a (last v))
+      have := size_le_self (b (last v))
+      simp only [A, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    · rw [List.length_ofFn]
+      nlinarith
 
-private theorem valid_complete {i : Inst} {x : List Bool} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CapacitatedSpanningTreeFeasible i) :
-    ∃ c : Cert, valid i c ∧ (bitEncode c).length ≤ 100 * (x.length + 1) ^ 2 := by
-  obtain ⟨R, hR, hasc, hloc, ht, hsmall⟩ := rows_exist hw hf
-  have hcol : GraphColoring.GraphColoringFeasible (i.1, endpoints i, i.1) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph i.1 (endpoints i)).colorable_of_fintype
-  obtain ⟨C, hC, hlen, hbd⟩ := GraphColoring.Verification.complete hw.1.1 hcol
-  refine ⟨(endpoints i, C, R), ⟨rfl, hC, hw.1.2.1, hw.1.2.2, hw.2.1, hR, hasc, hloc, ht⟩, ?_⟩
-  have hE : (endpoints i).length ≤ x.length := by
-    rw [endpoints, List.length_map]
-    exact decoded_middle_list_length_le hx
-  have hn : i.1 ≤ x.length := by
-    rw [← hw.1.2.2]
-    exact (decoded_middle_list_length_le (decode_pair_fields (decode_pair_fields hx).2).2).trans
-      ((length_afterFrame_le _).trans (length_afterFrame_le _))
-  have he := GraphColoring.Verification.witness_length_le (endpoints i) i.1 fun e h =>
-    ⟨(hw.1.1.2 _ h).1, (hw.1.1.2 _ h).2.1⟩
-  have hc := GraphColoring.Verification.witness_length_le C _ hbd
-  rw [hlen] at hc
-  have hr : (bitEncode R).length ≤ R.length * (2 * (9 * i.1 + 4) + 1) := by
-    apply length_bitEncode_list_le
-    rintro ⟨v, d, t, a, b⟩ h
-    obtain ⟨hv, hd, ht, ha, hb⟩ := hsmall _ h
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    have := (size_le_self v).trans hv
-    have := (size_le_self d).trans hd
-    have := (size_le_self t).trans ht
-    have := (size_le_self a).trans ha
-    have := (size_le_self b).trans hb
-    omega
-  rw [hR] at hr
-  simp only [length_bitEncode_prod]
-  have h₁ := Nat.mul_le_mul hE (show 6 * i.1 + 3 ≤ 6 * x.length + 3 by omega)
-  have h₂ := Nat.mul_le_mul hE (show 6 * (2 * (endpoints i).length) + 3 ≤
-    6 * (2 * x.length) + 3 by omega)
-  have h₃ := Nat.mul_le_mul hn (show 2 * (9 * i.1 + 4) + 1 ≤ 2 * (9 * x.length + 4) + 1 by omega)
-  linarith [he.trans h₁, hc.trans h₂, hr.trans h₃, Nat.zero_le (x.length ^ 2)]
-
-/-! ### Polynomial checks on decoded data
-
-A reader produces a raw encoding, not necessarily the canonical one. This allows projections,
-lookups and loops to use the input frames directly, even with noncanonical natural numbers.
--/
-
-open DecodedInputTests (Reads Checks mem_NP_of_checks)
-
-private abbrev Input := Inst × Cert
-
-private theorem checkLocal : Checks fun z : Input × Row => localCheck z.1.1 z.1.2.2.2 z.2 := by
-  have x := Reads.self (α := Input × Row)
-  have i := x.fst.fst
-  have a := x.snd
-  have D := Decoded.Readable.get i.snd.snd.snd.fst a.fst 0
-  unfold localCheck
-  apply Checks.or (Checks.eq a.fst i.snd.snd.fst)
-  apply Checks.and
-  · exact (Checks.eq D (.const 0)).or ((Checks.eq D (.const 1)).and
-      ((Checks.eq a.fst a.snd.snd.snd.fst).or (Checks.eq a.fst a.snd.snd.snd.snd)))
-  apply Checks.any x.fst.snd.snd.snd
-  have b := (Reads.self (α := (Input × Row) × Row)).snd
-  apply Checks.and (Checks.lt b.snd.fst a.snd.fst.lift)
-  apply Checks.and
-  · simp only [Prod.ext_iff]
-    exact (Checks.eq b.fst i.snd.snd.fst.lift).or
-      ((Checks.eq a.snd.snd.snd.fst.lift b.snd.snd.snd.fst).and
-        (Checks.eq a.snd.snd.snd.snd.lift b.snd.snd.snd.snd))
-  apply Checks.any i.snd.fst.lift
-  have e := (Reads.self (α := ((Input × Row) × Row) × Edge)).snd
-  have u := (a.fst.lift (γ := Row)).lift (γ := Edge)
-  have v := b.fst.lift (γ := Edge)
-  have slot := (a.snd.snd.fst.lift (γ := Row)).lift (γ := Edge)
-  exact (((Checks.eq u e.fst).and (Checks.eq v e.snd.fst)).or
-    ((Checks.eq u e.snd.fst).and (Checks.eq v e.fst))).and
-    ((Checks.eq e.snd.snd.snd (.const 0)).or ((Checks.lt slot i.fst.lift.lift).and
-      (Checks.lt slot i.snd.snd.snd.snd.lift.lift)))
-
-private theorem checkEndpoints : Checks fun z : Input => z.2.1 = endpoints z.1 := by
-  have x := Reads.self (α := Input)
-  have y := (Reads.self (α := Input × (ℕ × ℕ) × Edge)).snd
-  simp only [endpoints, ← List.forall₂_eq_eq_eq, List.forall₂_map_right_iff]
-  refine BusRouting.Reads.zip x.snd.fst x.fst.snd.fst (p := fun _ p e => p = (e.1, e.2.1)) ?_
-  simp only [Prod.ext_iff]
-  exact (Checks.eq y.fst.fst y.snd.fst).and (Checks.eq y.fst.snd y.snd.snd.fst)
-
-private theorem checkSlots : Checks fun z : (Input × Row) × Row =>
-    z.1.2.2.2.1 < z.1.1.1.1 → z.1.2.2.2.1 = z.2.2.2.1 → z.1.2.1 = z.2.1 := by
-  have x := Reads.self (α := (Input × Row) × Row)
-  have a := x.fst.snd
-  have b := x.snd
-  exact (Checks.lt a.snd.snd.fst x.fst.fst.fst.fst).imp
-    ((Checks.eq a.snd.snd.fst b.snd.snd.fst).imp (Checks.eq a.fst b.fst))
-
-private theorem checkValid : Checks fun z : Input => valid z.1 z.2 := by
-  have x := Reads.self (α := Input)
-  have i := x.fst
-  have c := x.snd
-  have R := c.snd.snd
-  unfold valid
-  apply Checks.and checkEndpoints
-  apply Checks.and (Checks.colour i.fst c.fst c.snd.fst)
-  apply Checks.and (Checks.lt i.snd.snd.fst i.fst)
-  apply Checks.and (Checks.lengthEq i.snd.snd.snd.fst i.fst)
-  apply Checks.and
-  · apply Checks.all i.snd.fst
-    have e := (Reads.self (α := Input × Edge)).snd
-    exact (Checks.eq e.snd.snd.fst (.const 2)).and (Decoded.Test.le e.snd.snd.snd (.const 1))
-  apply Checks.and (Checks.lengthEq R i.fst)
-  apply Checks.and (Checks.ordered (d := (0, 0, 0, 0)) R i.fst)
-  apply Checks.and (Checks.all R checkLocal)
-  apply Checks.all R
-  exact Checks.all R.lift checkSlots
+open Classical in
+private theorem polyRaw_valid : PolyRaw fun z : Inst × List Row => decide (valid z.1 z.2) := by
+  simp only [valid, CapacitatedSpanningTree.WellFormed, endpoints, localCheck, joins,
+    ← List.dedup_eq_self, ← Nat.lt_succ_iff, ne_eq, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.decide_and, Bool.decide_or, decide_not, decide_implies, dite_eq_ite]
+  fun_prop
 
 /-- **CAPACITATED SPANNING TREE with capacities 2 and 0-1 requirements and lengths belongs to
 NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem capacitatedSpanningTreeCapacityTwo_mem_NP :
     capacitatedSpanningTreeCapacityTwoDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have he := polyDecodable_prod hn (polyDecodable_prod hn hp)
-  have hi : PolyDecodable Inst := polyDecodable_prod hn (polyDecodable_prod
-    (polyDecodable_list he) (polyDecodable_prod hn
-      (polyDecodable_prod (polyDecodable_list hn) hn)))
-  have hc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list hp)
-    (polyDecodable_prod (polyDecodable_list hp) (polyDecodable_list (polyDecodable_prod hn he)))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CapacitatedSpanningTreeFeasible i)
-    hi hc (Polynomial.C 100 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    checkValid (fun _ _ h => valid_sound h) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := Inst) x <;> simp [capacitatedSpanningTreeCapacityTwoDec, hx]
-  · obtain ⟨c, hv, hl⟩ := valid_complete hx hg.1 hg.2
-    exact ⟨c, hv, by simpa using hl⟩
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have hr := polyCanonical_prod hn (polyCanonical_prod hn (polyCanonical_prod hn hn))
+  have dr := polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dn dn))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CapacitatedSpanningTreeFeasible i)
+    (polyCanonical_prod hn (polyCanonical_prod (polyCanonical_list hr)
+      (polyCanonical_prod hn (polyCanonical_prod (polyCanonical_list hn) hn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dr)
+      (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dn) dn))))
+    (polyCanonical_list (polyCanonical_prod hn hr)) (polyDecodable_list (polyDecodable_prod dn dr))
+    (fun x => ?_) polyRaw_valid (fun _ _ h => valid_sound (of_decide_eq_true h))
+    (9 * Polynomial.X * (2 * Polynomial.X + 1)) fun i h => ?_
+  · cases h : bitDecode (α := Inst) x <;> simp [capacitatedSpanningTreeCapacityTwoDec, h]
+  · simpa using valid_complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedSpanningTreeCapacityTwo
