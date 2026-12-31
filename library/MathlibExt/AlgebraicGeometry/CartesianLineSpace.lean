@@ -42,11 +42,12 @@ private theorem through_base (f : u ⟶ t) (g : v ⟶ t) (k) (e) :
 private theorem through_comp (f : u ⟶ t) (g : v ⟶ t) (k) (e) :
     through f g k e ≫ g = f := (factor f g k e).choose_spec.1.2
 
-/-- Cancel a common final arrow for maps over the same base map by uniqueness in
-`Sections.factor`. -/
-private theorem cancel {f g : u ⟶ v} (h : v ⟶ t) (e : f ≫ h = g ≫ h)
-    (b : f.base.left = g.base.left) : f = g :=
-  (factor (g ≫ h) h g.base.left rfl).unique ⟨b, e⟩ ⟨rfl, rfl⟩
+/-- For a stack over a small scheme, two maps to a test along a monomorphism agree
+if their composites with the test arrow agree. -/
+private theorem cancel {V : Scheme.{0}} {k : V ⟶ t.base.left} [hk : Mono k]
+    {f g : u ⟶ test t k} (e : f ≫ arrow t k = g ≫ arrow t k) : f = g :=
+  (factor (g ≫ arrow t k) (arrow t k) g.base.left rfl).unique
+    ⟨(cancel_mono k).mp (congrArg (fun m => m.base.left) e), e⟩ ⟨rfl, rfl⟩
 
 namespace Chart
 
@@ -68,19 +69,13 @@ private def diagram : C.I₀ ⥤ Scheme.{0} where
   obj i := (A i).space
   map {i j} k := (A i).map (A j) (inc C k)
   map_id i := by
-    have e : inc C (𝟙 i) = 𝟙 _ := by
-      apply cancel (arrow t (C.f i))
-      · rw [inc_comp, Category.id_comp]
-      · rw [inc_base, C.trans_id]; rfl
+    have e : inc C (𝟙 i) = 𝟙 _ := cancel (by rw [inc_comp, Category.id_comp])
     apply (A i).map_ext
     intro v g s
     rw [Representation.coord_map, e, Category.comp_id, Category.comp_id]
   map_comp {i j l} k m := by
-    have e : inc C (k ≫ m) = inc C k ≫ inc C m := by
-      apply cancel (arrow t (C.f l))
-      · rw [inc_comp, Category.assoc, inc_comp, inc_comp]
-      · change _ = (inc C k).base.left ≫ (inc C m).base.left
-        rw [inc_base, inc_base, inc_base, C.trans_comp]
+    have e : inc C (k ≫ m) = inc C k ≫ inc C m :=
+      cancel (by rw [inc_comp, Category.assoc, inc_comp, inc_comp])
     apply (A i).map_ext
     intro v g s
     rw [Representation.coord_map, ← Category.assoc, Representation.coord_map,
@@ -124,67 +119,41 @@ private def snd (f : u ⟶ t) (i : C.I₀) : patch C f i ⟶ test t (C.f i) :=
     pullback.condition.symm
 
 omit [Category.{0} C.I₀] [C.LocallyDirected] in
-/-- The second arrow on a patch lifts the second projection by `through_base`. -/
-private theorem snd_base (f : u ⟶ t) (i : C.I₀) :
-    (snd C f i).base.left = pullback.snd f.base.left (C.f i) := through_base ..
-
-omit [Category.{0} C.I₀] [C.LocallyDirected] in
 /-- The two composites from a patch agree by `through_comp`. -/
 private theorem comm (f : u ⟶ t) (i : C.I₀) :
     snd C f i ≫ arrow t (C.f i) = fst C f i ≫ f := through_comp ..
 
-private def change (f : u ⟶ t) {i j : C.I₀} (k : i ⟶ j) : patch C f i ⟶ patch C f j :=
-  through (fst C f i) (fst C f j)
-    (pullback.map _ _ _ _ (𝟙 _) (C.trans k) (𝟙 _) (by simp) (by simp))
-    (by simp)
+private abbrev change (f : u ⟶ t) {i j : C.I₀} (k : i ⟶ j) : patch C f i ⟶ patch C f j :=
+  inc (t := u) (C.pullback₁ f.base.left) k
 
 /-- The change of patch is over the test point by `through_comp`. -/
 private lemma change_fst (f : u ⟶ t) {i j : C.I₀} (k : i ⟶ j) :
-    change C f k ≫ fst C f j = fst C f i := through_comp ..
+    change C f k ≫ fst C f j = fst C f i := inc_comp (t := u) (C.pullback₁ f.base.left) k
 
 private lemma change_snd (f : u ⟶ t) {i j : C.I₀} (k : i ⟶ j) :
     change C f k ≫ snd C f j = snd C f i ≫ inc C k := by
-  apply cancel (arrow t (C.f j))
-  · rw [Category.assoc, comm, ← Category.assoc, change_fst, Category.assoc, inc_comp, comm]
-  · change (change C f k).base.left ≫ (snd C f j).base.left =
-      (snd C f i).base.left ≫ (inc C k).base.left
-    rw [snd_base, snd_base, inc_base, change, through_base]
-    simp
-
-/-- Glue compatible scheme maps on the patches of a test using
-`Scheme.OpenCover.glueMorphismsOfLocallyDirected` and
-`Scheme.OpenCover.map_glueMorphismsOfLocallyDirected`. -/
-private theorem glue (f : u ⟶ t) {Y : Scheme.{0}}
-    (m : ∀ i, (patch C f i).base.left ⟶ Y)
-    (h : ∀ {i j : C.I₀} (k : i ⟶ j), (change C f k).base.left ≫ m j = m i) :
-    ∃ g : u.base.left ⟶ Y, ∀ i, (fst C f i).base.left ≫ g = m i := by
-  let P : u.base.left.OpenCover := C.pullback₁ f.base.left
-  have H : ∀ {i j : P.I₀} (k : i ⟶ j), P.trans k ≫ m j = m i := by
-    intro i j k
-    have e := h k
-    rw [change, through_base] at e
-    exact e
-  exact ⟨P.glueMorphismsOfLocallyDirected m H, P.map_glueMorphismsOfLocallyDirected m H⟩
+  apply cancel
+  rw [Category.assoc, comm, ← Category.assoc, change_fst, Category.assoc, inc_comp, comm]
 
 end
 
-private theorem exists_coord (f : u ⟶ t) (s : Sections M u) :
-    ∃ g : u.base.left ⟶ (data C A).glued, ∀ i, (fst C f i).base.left ≫ g =
-      (A i).coord (snd C f i) (res (fst C f i) s) ≫ into C A i := by
-  apply glue C f
+private def coord (f : u ⟶ t) (s : Sections M u) : u.base.left ⟶ (data C A).glued := by
+  let P : u.base.left.OpenCover := C.pullback₁ f.base.left
+  refine P.glueMorphismsOfLocallyDirected
+    (fun i => (A i).coord (snd C f i) (res (fst C f i) s) ≫ into C A i) ?_
   intro i j k
-  rw [← Category.assoc, Representation.natural, change_snd, ← res_comp, change_fst,
-    ← Representation.coord_map (A i), Category.assoc]
+  rw [← inc_base (t := u) P k, ← Category.assoc, Representation.natural, change_snd,
+    ← res_comp, change_fst, ← Representation.coord_map (A i), Category.assoc]
   exact congrArg (fun m => (A i).coord (snd C f i) (res (fst C f i) s) ≫ m)
     (colimit.w (data C A).functor k)
 
-private def coord (f : u ⟶ t) (s : Sections M u) :=
-  (exists_coord C A f s).choose
-
 private lemma spec (f : u ⟶ t) (s : Sections M u) (i : C.I₀) :
     (fst C f i).base.left ≫ coord C A f s =
-      (A i).coord (snd C f i) (res (fst C f i) s) ≫ into C A i :=
-  (exists_coord C A f s).choose_spec i
+      (A i).coord (snd C f i) (res (fst C f i) s) ≫ into C A i := by
+  dsimp only [coord]
+  generalize_proofs
+  apply Scheme.OpenCover.map_glueMorphismsOfLocallyDirected (C.pullback₁ f.base.left) _ _ i
+  assumption
 
 omit [Category.{0} C.I₀] [C.LocallyDirected] [Small.{0} C.I₀] [Quiver.IsThin C.I₀] in
 /-- Apply `Scheme.Cover.hom_ext` to the pullback of the cover to a test scheme. -/
@@ -197,26 +166,20 @@ private theorem over (f : u ⟶ t) (s : Sections M u) :
   apply ext C f
   intro i
   rw [← Category.assoc, spec, Category.assoc, ← (square C A i).w, ← Category.assoc,
-    Representation.over, snd_base]
-  exact pullback.condition.symm
+    Representation.over]
+  exact congrArg (fun m => m.base.left) (comm C f i)
 
 private theorem natural (k : v ⟶ u) (f : u ⟶ t) (s : Sections M u) :
     k.base.left ≫ coord C A f s = coord C A (k ≫ f) (res k s) := by
   apply ext C (k ≫ f)
   intro i
   let l := fst C (k ≫ f) i
-  let r := snd C (k ≫ f) i
-  let z := pullback.lift (l.base.left ≫ k.base.left) r.base.left
-    (show (l.base.left ≫ k.base.left) ≫ f.base.left = r.base.left ≫ C.f i from by
-      rw [Category.assoc]; exact congrArg (fun m => m.base.left) (comm C (k ≫ f) i).symm)
-  obtain ⟨p, ⟨hp, h⟩, _⟩ := factor (l ≫ k) (fst C f i) z (pullback.lift_fst ..)
-  have e : p ≫ snd C f i = r := by
-    apply cancel (arrow t (C.f i))
-    · rw [Category.assoc, comm, ← Category.assoc, h, Category.assoc]
-      exact (comm C (k ≫ f) i).symm
-    · change p.base.left ≫ (snd C f i).base.left = _
-      rw [hp, snd_base]
-      exact pullback.lift_snd ..
+  let z := pullback.map (k ≫ f).base.left (C.f i) f.base.left (C.f i)
+    k.base.left (𝟙 _) (𝟙 _) (Category.comp_id _) (by simp)
+  obtain ⟨p, ⟨_, h⟩, _⟩ := factor (l ≫ k) (fst C f i) z (by simp [z]; rfl)
+  have e : p ≫ snd C f i = snd C (k ≫ f) i := by
+    apply cancel
+    rw [Category.assoc, comm, ← Category.assoc, h, Category.assoc, comm]
   have b : l.base.left ≫ k.base.left = p.base.left ≫ (fst C f i).base.left :=
     congrArg (fun m => m.base.left) h.symm
   rw [← Category.assoc, b, Category.assoc, spec, ← Category.assoc, Representation.natural,
@@ -239,13 +202,12 @@ private theorem surj (B : Representation M u) (f : u ⟶ t)
     ∃ s, coord C A f s = g := by
   have local_exists (i : C.I₀) : ∃ s : Sections M (patch C f i),
       (A i).coord (snd C f i) s ≫ into C A i = (fst C f i).base.left ≫ g := by
-    have h : (snd C f i).base.left ≫ C.f i =
-        ((fst C f i).base.left ≫ g) ≫ (data C A).toBase := by
-      rw [Category.assoc, w, snd_base]
-      exact pullback.condition.symm
-    obtain ⟨s, hs⟩ := (A i).surj (snd C f i) ((square C A i).lift _ _ h)
-      ((square C A i).lift_fst ..)
-    exact ⟨s, by rw [hs]; exact (square C A i).lift_snd ..⟩
+    obtain ⟨l, hl, he⟩ := (square C A i).exists_lift (snd C f i).base.left
+      ((fst C f i).base.left ≫ g) (by
+        rw [Category.assoc, w]
+        exact congrArg (fun m => m.base.left) (comm C f i))
+    obtain ⟨s, rfl⟩ := (A i).surj (snd C f i) l hl
+    exact ⟨s, he⟩
   choose s hs using local_exists
   have compatible {i j : C.I₀} (k : i ⟶ j) :
       res (change C f k) (s j) = s i := by
@@ -257,10 +219,14 @@ private theorem surj (B : Representation M u) (f : u ⟶ t)
       colimit.w (data C A).functor k
     rw [Category.assoc, e, hs, ← Category.assoc]
     exact congrArg (fun m => m.base.left ≫ g) (change_fst C f k)
-  obtain ⟨m, hm⟩ := glue C f (fun i => B.coord (fst C f i) (s i)) (by
-    intro i j k
-    rw [B.natural, compatible, change_fst])
-  obtain ⟨r, hr⟩ := B.surj (𝟙 u) m (by
+  let P : u.base.left.OpenCover := C.pullback₁ f.base.left
+  let m (i : P.I₀) := B.coord (fst C f i) (s i)
+  have h {i j : P.I₀} (k : i ⟶ j) : P.trans k ≫ m j = m i := by
+    dsimp only [m]
+    rw [← inc_base (t := u) P k, B.natural, compatible, change_fst]
+  have hm (i : C.I₀) : (fst C f i).base.left ≫ P.glueMorphismsOfLocallyDirected m h =
+      B.coord (fst C f i) (s i) := P.map_glueMorphismsOfLocallyDirected m h i
+  obtain ⟨r, hr⟩ := B.surj (𝟙 u) (P.glueMorphismsOfLocallyDirected m h) (by
     apply ext C f
     intro i
     rw [← Category.assoc, hm, B.over]
