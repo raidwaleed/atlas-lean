@@ -4,6 +4,7 @@
 - [Whether two context-free languages are disjoint is undecidable](exists-not-tm2-decidable-disjoint.md)
 - [Whether a context-free grammar is ambiguous is undecidable](exists-not-tm2-decidable-is-ambiguous.md)
 - [Whether a context-free grammar generates every word is undecidable](exists-not-tm2-decidable-univ.md)
+- [Greibach's theorem on properties of context-free languages](greibach-theorem-on-undecidable-properties.md)
 - [A binary grammar for coded words and malformed inputs](a-binary-grammar-for-coded-words-and-malformed-inputs.md)
 - [Binary grammar universality excluding the empty word](binary-grammar-universality-excluding-the-empty-word.md)
 - [Grammar of all words](all-words-cfg.md)

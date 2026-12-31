@@ -6,6 +6,7 @@
 - [Context-free languages are accepted by pushdown automata](exists-pda-accepts.md)
 - [The grammar-simulating pushdown automaton is finitely supported](cfg-pda-finitely-supported.md)
 - [Context-free languages are accepted by finitely supported pushdown automata](exists-finitely-supported-pda-accepts.md)
+- [The size trade-off between pushdown automata and deterministic finite automata](size-trade-off-with-finite-automata.md)
 - [Chain of triple nonterminals](chain-form.md)
 - [Chain forms consist of nonterminals](nonterminal-of-mem-chain-form.md)
 - [Lists of states of a given length](state-lists.md)
