@@ -111,7 +111,6 @@
 - [The tokenizer accepts when the formula stack is empty](part-05/fin-acc.md)
 - [Accepting run of the SAT tokenizer](part-05/run-some.md)
 - [Rejecting run](part-05/run-none.md)
-- [Input alphabet of the SAT verifier host](part-05/g.md)
 - [Stacks of the SAT verifier host](part-05/hk.md)
 - [Stack alphabets of the SAT verifier host](part-05/h.md)
 
