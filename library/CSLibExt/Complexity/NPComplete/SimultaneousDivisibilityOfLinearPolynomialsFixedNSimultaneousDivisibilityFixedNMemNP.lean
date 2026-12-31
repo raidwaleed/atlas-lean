@@ -11,13 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimultaneousDivisibilityOfLinearPolynomialsFixedNDefs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
 
@@ -34,12 +31,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.SimultaneousDivisibilityOfLinearP
 
 section Helpers
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
 
-private abbrev Bits := List Bool
 private abbrev Row := List ℕ × List ℕ
 private abbrev Inst := SimultaneousDivisibilityInstance
 
@@ -193,231 +187,48 @@ private lemma small {ps : List Row}
     · exact (ne l k h eq.symm).elim
   simpa [D, R, Fintype.card_fun, pow_two] using Fintype.card_le_of_injective sig inj
 
-/-! ### Evaluating a linear form on framed binary data -/
-
-private def term (u c : Bits) : Bits :=
-  let i := encodeNat u.length
-  let v := firstFrame c
-  let w := afterFrame c
-  if frameLt i w then
-    delimit (encodeNat (decodeNat (frameAt (encodeNat (u.length + 1)) v) *
-      decodeNat (frameAt i w)))
-  else []
-
-private lemma polyTerm : IsPolyTime fun s => term (firstFrame s) (afterFrame s) := by
-  have hi : IsPolyTime fun s => encodeNat (firstFrame s).length := by
-    have h := (polyFirstFrame.comp CardinalitySubsetSum.polyFramedLength).comp polyFirstFrame
-    convert h using 2 with s
-    simp only [Function.comp_apply]
-    simpa using (firstFrame_delimit (encodeNat (firstFrame s).length) []).symm
-  have hj : IsPolyTime fun s => encodeNat ((firstFrame s).length + 1) := by
-    simpa [decode_encodeNat] using polyEncodeAdd hi (polyConst (encodeNat 1))
-  have hw := polyAfterFrame.comp polyAfterFrame
-  exact polyIte (polyFrameLt hi hw)
-    ((polyEncodeMul (polyFrameAt hj (polyAfterFrame.comp polyFirstFrame))
-      (polyFrameAt hi hw)).comp polyDelimit) (polyConst [])
-
-private def value (v w : Bits) : Bits :=
-  let ts := (List.range w.length).flatMap fun i =>
-    term (List.replicate i false) (delimit v ++ w)
-  encodeNat (decodeNat (frameAt (encodeNat 0) v) +
-    decodeNat (firstFrame (Partition.reduceToSubsetSum ts)))
-
-private lemma polyValue {v w : Bits → Bits} (hv : IsPolyTime v) (hw : IsPolyTime w) :
-    IsPolyTime fun s => value (v s) (w s) :=
-  polyEncodeAdd (polyFrameAt (polyConst (encodeNat 0)) hv)
-    (((polyTabulate hw (polyPack hv hw) (f := term) polyTerm).comp
-      Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp polyFirstFrame)
-
-private lemma at_nat {s : Bits} {v : List ℕ} (h : bitDecode s = some v)
-    {i : ℕ} (hi : i < v.length) :
-    decodeNat (frameAt (encodeNat i) s) = v.getD i 0 := by
-  have e := frameAt_decode h (j := encodeNat i) (by simpa [decode_encodeNat] using hi)
-  change some (decodeNat _) = some _ at e
-  simpa [decode_encodeNat, List.getD, hi] using Option.some.inj e
+/-! ### The verifier -/
 
 private def vec (m : ℕ) (xs : List ℕ) (j : Fin m) := xs.getD j.val 0
 
-private lemma value_eq {v w : Bits} {as xs : List ℕ} (hv : bitDecode v = some as)
-    (hw : bitDecode w = some xs) (ha : as.length = m + 1) (hx : xs.length = m) :
-    value v w = encodeNat (linearValue as (vec m xs)) := by
-  let f (i : ℕ) := as.getD (i + 1) 0 * xs.getD i 0
-  let g (i : ℕ) := term (List.replicate i false) (delimit v ++ w)
-  have hg (i : ℕ) : g i = if i < m then delimit (encodeNat (f i)) else [] := by
-    simp only [g, term, List.length_replicate, firstFrame_delimit, afterFrame_delimit,
-      frameLt_decode hw, decode_encodeNat, hx, decide_eq_true_eq]
-    split
-    · rw [at_nat hv (by omega), at_nat hw (by omega)]
-    · rfl
-  have aux (k : ℕ) (hk : m ≤ k) :
-      (List.range k).flatMap g = bitEncode ((List.range m).map f) := by
-    induction k, hk using Nat.le_induction with
-    | base =>
-      change _ = ((((List.range m).map f).map bitEncode).map delimit).flatten
-      rw [← List.flatMap_def]
-      simp only [List.map_map, List.flatMap_map]
-      exact List.flatMap_congr fun i hi => by rw [hg, ite_eq_left (List.mem_range.mp hi)]; rfl
-    | succ k hk ih => simp [List.range_succ, ih, hg, Nat.not_lt.mpr hk]
-  have hs : ((List.range m).map f).sum = ∑ j : Fin m, f j.val := by
-    rw [Fin.sum_univ_eq_sum_range]
-    rw [← List.sum_toFinset f List.nodup_range, List.toFinset_range]
-  unfold value
-  change encodeNat (decodeNat (frameAt (encodeNat 0) v) +
-    decodeNat (firstFrame (Partition.reduceToSubsetSum ((List.range w.length).flatMap g)))) = _
-  rw [aux _ (hx ▸ decoded_list_length_le hw), at_nat hv (by omega)]
-  simp [Partition.reduceToSubsetSum, bitDecode_bitEncode, Cslib.Complexity.Karp.encodeSS,
-    decode_encodeNat, hs]
+-- Iterate over the supplied values, not over the binary variable count.
+private def value (v xs : List ℕ) :=
+  v.getD 0 0 + ((List.range xs.length).map fun j => v.getD (j + 1) 0 * xs.getD j 0).sum
+
+private lemma value_eq (v : List ℕ) {xs : List ℕ} (hx : xs.length = m) :
+    value v xs = linearValue v (vec m xs) := by
+  rw [value, hx, ← List.sum_toFinset _ List.nodup_range, List.toFinset_range,
+    ← Fin.sum_univ_eq_sum_range]
   rfl
 
-/-! ### The verifier -/
+private def check (n : ℕ) (z : Inst × (List ℕ × List ℕ)) : Bool :=
+  let i := z.1
+  let xs := z.2.1
+  let qs := z.2.2
+  let wf : Decidable (WellFormed n i) := by unfold WellFormed; infer_instance
+  decide (WellFormed n i ∧ xs.length = i.1 ∧ (∀ a ∈ xs, 0 < a) ∧
+    i.2.length = qs.length ∧ ∀ r ∈ i.2.zip qs, value r.1.1 xs * r.2 = value r.1.2 xs)
 
-private def positive (v : Bits) :=
-  allF (fun _ b => decide (0 < decodeNat b)) [] v
+attribute [local fun_prop] PolyRaw.zip PolyRaw.listSum in
+private lemma polyCheck (n : ℕ) : PolyRaw (check n) := by
+  unfold check WellFormed value
+  simp only [Bool.decide_and, List.decide_forall_mem]
+  fun_prop
 
-private lemma polyPositive {v : Bits → Bits} (hv : IsPolyTime v) :
-    IsPolyTime fun s => positive (v s) :=
-  polyAllF (P := fun _ b => decide (0 < decodeNat b))
-    (polyNatLt (polyConst []) polyAfterFrame) (polyConst []) hv
-
-private lemma nat_eq {b : Bits} {a : ℕ} (h : bitDecode b = some a) : decodeNat b = a :=
-  Option.some.inj h
-
-private lemma positive_eq {s : Bits} {v : List ℕ} (h : bitDecode s = some v) :
-    positive s ↔ ∀ a ∈ v, 0 < a := by
-  unfold positive
-  rw [allF_decode (Q := fun a => decide (0 < a)) h (fun b a e => by rw [nat_eq e])]
-  simp
-
-private def checkRow (c p q : Bits) :=
-  let d := encodeNat (decodeNat (firstFrame c) + 1)
-  let w := afterFrame c
-  let a := firstFrame p
-  let b := afterFrame p
-  frameCountEq d a && frameCountEq d b && positive a && positive b &&
-    decide (decodeNat (value a w) * decodeNat q = decodeNat (value b w))
-
-private lemma polyRow : IsPolyTime fun s => checkRow (firstFrame s)
-    (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hd : IsPolyTime fun s => encodeNat (decodeNat (firstFrame (firstFrame s)) + 1) := by
-    simpa [Function.comp_def, decode_encodeNat] using
-      polyEncodeAdd (polyFirstFrame.comp polyFirstFrame) (polyConst (encodeNat 1))
-  have hw := polyFirstFrame.comp polyAfterFrame
-  have hp := polyAfterFrame.comp polyFirstFrame
-  have ha := hp.comp polyFirstFrame
-  have hb := hp.comp polyAfterFrame
-  have he := polyNatEq (polyEncodeMul (polyValue ha hw) (polyAfterFrame.comp polyAfterFrame))
-    (polyValue hb hw)
-  simp only [decode_encodeNat] at he
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyFrameCountEq hd ha) (polyFrameCountEq hd hb)) (polyPositive ha)) (polyPositive hb)) he
-
-private def verify (n : ℕ) (z : Bits × Bits) :=
-  let x := z.1
-  let w := z.2
-  (bitDecode (α := Inst) x).isSome && (bitDecode (α := Row) w).isSome &&
-    frameCountEq (encodeNat n) (afterFrame x) &&
-    frameCountEq (firstFrame x) (firstFrame w) && positive (firstFrame w) &&
-    all2 checkRow (delimit (firstFrame x) ++ firstFrame w) (afterFrame x) (afterFrame w)
-
-private lemma polyVerify (n : ℕ) : IsPolyTime (verify n) := by
-  have hl := polyDecodable_list polyDecodable_nat
-  have hr := polyDecodable_prod hl hl
-  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_list hr)
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hp := hx.comp polyAfterFrame
-  have hm := hx.comp polyFirstFrame
-  have hv := hw.comp polyFirstFrame
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hi _ hx) (hr _ hw)) (polyFrameCountEq (polyConst (encodeNat n)) hp))
-    (polyFrameCountEq hm hv)) (polyPositive hv))
-    (polyAll2 (P := checkRow) polyRow (polyPack hm hv) hp (hw.comp polyAfterFrame))
-  apply polyFromRaw h
-  intro z
-  rw [show bitEncode z = delimit (bitEncode z.1) ++ bitEncode z.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-private def valid (m : ℕ) (xs : List ℕ) (p : Row) (q : ℕ) : Prop :=
-  p.1.length = m + 1 ∧ p.2.length = m + 1 ∧ (∀ a ∈ p.1, 0 < a) ∧
-    (∀ a ∈ p.2, 0 < a) ∧ linearValue p.1 (vec m xs) * q = linearValue p.2 (vec m xs)
-
-private lemma verify_eq {n : ℕ} {x w : Bits} {ps : List Row} {xs qs : List ℕ}
-    (hi : bitDecode x = some (m, ps)) (hc : bitDecode w = some (xs, qs)) :
-    verify n (x, w) ↔ ps.length = n ∧ xs.length = m ∧ (∀ a ∈ xs, 0 < a) ∧
-      ps.length = qs.length ∧ ∀ r ∈ ps.zip qs, valid m xs r.1 r.2 := by
-  classical
-  obtain ⟨hm, hp⟩ := decode_pair_fields hi
-  obtain ⟨hv, hq⟩ := decode_pair_fields hc
-  simp only [verify, hi, hc, Option.isSome_some, Bool.and_eq_true, true_and,
-    frameCountEq_decode hp, frameCountEq_decode hv, decode_encodeNat, nat_eq hm,
-    decide_eq_true_eq, positive_eq hv, and_assoc]
-  by_cases hl : xs.length = m
-  · rw [all2_decode (Q := fun p q => decide (valid m xs p q)) hp hq]
-    · simp
-    intro b t p q hb ht
-    obtain ⟨ha, hd⟩ := decode_pair_fields hb
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
-    simp only [checkRow, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode ha,
-      frameCountEq_decode hd, nat_eq hm, decode_encodeNat, Bool.and_eq_true, decide_eq_true_eq,
-      positive_eq ha, positive_eq hd, and_assoc, valid, nat_eq ht]
-    by_cases h₁ : p.1.length = m + 1
-    · by_cases h₂ : p.2.length = m + 1
-      · rw [value_eq ha hv h₁ hl, value_eq hd hv h₂ hl, decode_encodeNat, decode_encodeNat]
-      · simp [h₂]
-    · simp [h₁]
-  · simp [hl]
-
-private lemma sound {n : ℕ} {x w : Bits} {ps : List Row} {xs qs : List ℕ}
-    (hi : bitDecode x = some (m, ps)) (hc : bitDecode w = some (xs, qs))
-    (h : verify n (x, w)) :
+private lemma sound {n : ℕ} {ps : List Row} {xs qs : List ℕ}
+    (h : check n ((m, ps), (xs, qs))) :
     WellFormed n (m, ps) ∧ SimultaneousDivisibilityFeasible (m, ps) := by
-  obtain ⟨hn, hl, hpos, he, hall⟩ := (verify_eq hi hc).mp h
-  have row (p) (hp : p ∈ ps) : ∃ q, valid m xs p q := by
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hz : i < (ps.zip qs).length := by simp [← he, hi]
-    have := hall _ (List.getElem_mem hz)
-    rw [List.getElem_zip] at this
-    exact ⟨_, this⟩
-  refine ⟨⟨hn, fun p hp => ?_⟩, vec m xs, fun j => ?_, fun p hp => ?_⟩
-  · obtain ⟨_, a, b, c, d, _⟩ := row p hp
-    exact ⟨a, b, c, d⟩
+  simp only [check, decide_eq_true_eq] at h
+  obtain ⟨hw, hl, hpos, he, hall⟩ := h
+  refine ⟨hw, vec m xs, fun j => ?_, fun p hp => ?_⟩
   · have hj : j.val < xs.length := hl.symm ▸ j.isLt
     simpa [vec, List.getD, hj] using hpos _ (List.getElem_mem hj)
-  · obtain ⟨q, _, _, _, _, hq⟩ := row p hp
-    exact ⟨q, hq.symm⟩
+  · rw [← List.map_fst_zip he.le] at hp
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hp
+    rw [← value_eq _ hl, ← value_eq _ hl]
+    exact ⟨r.2, (hall r hr).symm⟩
 
-/-! ### From the raw input length to a polynomial certificate bound -/
-
-private lemma payload {α : Type} [BitstringEncoding α] {s : Bits} {as : List α}
-    (h : bitDecode s = some as) {a : α} (ha : a ∈ as) :
-    ∃ b : Bits, bitDecode b = some a ∧ b.length ≤ s.length := by
-  classical
-  by_contra! hn
-  let f (z : α) := if z = a then s.length + 1 else 0
-  have hu := sum_le_of_decode f (by
-    intro b z e
-    unfold f
-    split
-    · subst z
-      exact hn b e
-    · exact Nat.zero_le _) h
-  have ht := (List.le_sum_of_mem (List.mem_map_of_mem (f := f) ha)).trans hu
-  simp [f] at ht
-
-private lemma good_of_decode {s : Bits} {v : List ℕ} {L : ℕ}
-    (h : bitDecode s = some v) (hl : s.length ≤ L)
-    (hv : v.length = m + 1) (hp : ∀ a ∈ v, 0 < a) :
-    Good m (2 ^ (L + 1)) v := by
-  refine ⟨hv, fun a ha => ⟨hp a ha, ?_⟩⟩
-  obtain ⟨b, hb, ht⟩ := payload h ha
-  apply Nat.le_of_lt
-  apply Nat.size_le.mp
-  rw [← nat_eq hb, ← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by omega)
+/-! ### A short certificate for each yes-instance with `n ≥ 5` rows -/
 
 private lemma range_bound (hm : m + 1 ≤ B) (hb : 2 ≤ B) :
     (B + m * B) * (B + 1) + 1 ≤ B ^ 4 := by
@@ -435,57 +246,38 @@ private lemma range_bound (hm : m + 1 ≤ B) (hb : 2 ≤ B) :
 
 private noncomputable def budget (n : ℕ) : Polynomial ℕ :=
   let L := Polynomial.X
-  let k := L + 1
-  Polynomial.C 2 * (L * (Polynomial.C 2 * (k * Polynomial.C 4 * Polynomial.C 2 *
-    Polynomial.C n + 1) + 1)) + 1 + Polynomial.C n * (Polynomial.C 2 * (k + 1) + 1)
+  let bits := L * Polynomial.C 4 * Polynomial.C 2 * Polynomial.C n + 1
+  Polynomial.C 2 * (L * (Polynomial.C 2 * bits + 1)) + 1 +
+    Polynomial.C n * (Polynomial.C 2 * (L + 1) + 1)
 
-private lemma complete {x : Bits} {ps : List Row} {n : ℕ} (hn : 5 ≤ n)
-    (hi : bitDecode x = some (m, ps)) (hw : WellFormed n (m, ps))
-    (hf : SimultaneousDivisibilityFeasible (m, ps)) :
-    ∃ w : Bits, w.length ≤ (budget n).eval x.length ∧ verify n (x, w) := by
-  let B := 2 ^ (x.length + 1)
+private lemma complete {ps : List Row} {n : ℕ} (hn : 5 ≤ n)
+    (hw : WellFormed n (m, ps)) (hf : SimultaneousDivisibilityFeasible (m, ps)) :
+    ∃ w : List ℕ × List ℕ, check n ((m, ps), w) ∧
+      (bitEncode w).length ≤ (budget n).eval (bitEncode (m, ps)).length := by
+  let L := (bitEncode (m, ps)).length
+  let B := 2 ^ L
   have hlen : ps.length = n := hw.1
-  have row (p) (hp : p ∈ ps) : m + 1 ≤ x.length ∧ Good m B p.1 ∧ Good m B p.2 := by
-    obtain ⟨s, hs, hl⟩ := payload (decode_pair_fields hi).2 hp
-    obtain ⟨ha, hb⟩ := decode_pair_fields hs
+  have good (v : List ℕ) (hl : (bitEncode v).length ≤ L)
+      (hv : v.length = m + 1) (hp : ∀ a ∈ v, 0 < a) : Good m B v := by
+    refine ⟨hv, fun a ha => ⟨hp a ha, Nat.le_of_lt (Nat.size_le.mp ?_)⟩⟩
+    rw [← BinaryNatEncoding.length_bitEncode]
+    exact (PolyRaw.length_encode_mem_le ha).trans hl
+  have row (p) (hp : p ∈ ps) : m + 1 ≤ L ∧ Good m B p.1 ∧ Good m B p.2 := by
+    have hl := (PolyRaw.length_encode_mem_le hp).trans (PolyRaw.length_encode_snd_le (m, ps))
+    have ha := (PolyRaw.length_encode_fst_le p).trans hl
     obtain ⟨ea, eb, pa, pb⟩ := hw.2 p hp
-    have := length_frames s
-    have hl' := length_afterFrame_le x
-    have la : (firstFrame s).length ≤ x.length := by omega
-    exact ⟨ea ▸ (decoded_list_length_le ha).trans la, good_of_decode ha la ea pa,
-      good_of_decode hb (by omega) eb pb⟩
-  have hm : m + 1 ≤ x.length := (row _ (List.getElem_mem (l := ps) (n := 0) (by omega))).1
-  have hb : x.length + 1 < B := Nat.lt_two_pow_self
+    exact ⟨ea ▸ (PolyRaw.length_le_encode_list p.1).trans ha, good _ ha ea pa,
+      good _ ((PolyRaw.length_encode_snd_le p).trans hl) eb pb⟩
+  have hm : m + 1 ≤ L := (row _ (List.getElem_mem (l := ps) (n := 0) (by omega))).1
+  have hb : L < B := Nat.lt_two_pow_self
   have hg := fun p hp => (row p hp).2
   obtain ⟨y, hy, hd, hs⟩ := small hg hf
   let xs := List.ofFn y
   let qs := ps.map (quot y)
-  refine ⟨bitEncode (xs, qs), ?_, (verify_eq hi (bitDecode_bitEncode (xs, qs))).mpr ?_⟩
-  · have hx := list_nat_encode_length_le xs ((x.length + 1) * 4 * 2 * n + 1) (by
-      intro a ha
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-      have hh := (hs j).trans (Nat.pow_le_pow_left
-        (Nat.pow_le_pow_left (range_bound (m := m) (B := B) (by omega) (by omega)) 2) ps.length)
-      rw [hlen] at hh
-      unfold B at hh
-      rw [← pow_mul, ← pow_mul, ← pow_mul] at hh
-      exact (Nat.size_le_size hh).trans (by simp only [Nat.size_pow, Nat.mul_assoc, le_refl]))
-    have hq := list_nat_encode_length_le qs (x.length + 1 + 1) (by
-      intro a ha
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
-      exact (Nat.size_le_size (quot_le y (hg p hp).1 (hg p hp).2)).trans (by
-        unfold B
-        rw [Nat.size_pow]))
-    change (delimit (bitEncode xs) ++ bitEncode qs).length ≤ _
-    rw [List.length_append, length_delimit]
-    simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, Polynomial.eval_one]
-    have hxl : xs.length ≤ x.length := by simp only [xs, List.length_ofFn]; omega
-    rw [show qs.length = n by simp [qs, hlen]] at hq
-    have := hx.trans (Nat.mul_le_mul_right _ hxl)
-    omega
-  · have e : vec m xs = y := by funext j; simp [vec, xs, List.getD, j.isLt]
-    refine ⟨hlen, List.length_ofFn, ?_, by simp [qs], ?_⟩
+  have hxs : xs.length = m := List.length_ofFn
+  refine ⟨(xs, qs), ?_, ?_⟩
+  · simp only [check, decide_eq_true_eq]
+    refine ⟨hw, hxs, ?_, by simp [qs], ?_⟩
     · intro a ha
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
       exact hy j
@@ -494,14 +286,35 @@ private lemma complete {x : Bits} {ps : List Row} {n : ℕ} (hn : 5 ≤ n)
       rw [hz]
       intro r hr
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hr
-      obtain ⟨a, b, c, d⟩ := hw.2 p hp
-      refine ⟨a, b, c, d, ?_⟩
-      rw [e]
+      have e : vec m xs = y := by funext j; simp [vec, xs, List.getD, j.isLt]
+      rw [value_eq _ hxs, value_eq _ hxs, e]
       exact Nat.mul_div_cancel' (hd p hp)
+  · have hx := list_nat_encode_length_le xs (L * 4 * 2 * n + 1) (by
+      intro a ha
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
+      have hh := (hs j).trans (Nat.pow_le_pow_left
+        (Nat.pow_le_pow_left (range_bound (m := m) (B := B) (by omega) (by omega)) 2) ps.length)
+      rw [hlen] at hh
+      unfold B at hh
+      rw [← pow_mul, ← pow_mul, ← pow_mul] at hh
+      exact (Nat.size_le_size hh).trans (by simp only [Nat.size_pow, Nat.mul_assoc, le_refl]))
+    have hq := list_nat_encode_length_le qs (L + 1) (by
+      intro a ha
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
+      exact (Nat.size_le_size (quot_le y (hg p hp).1 (hg p hp).2)).trans (by
+        unfold B
+        rw [Nat.size_pow]))
+    rw [PolyRaw.length_encode_prod]
+    simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, Polynomial.eval_one]
+    rw [show qs.length = n by simp [qs, hlen]] at hq
+    have hxl := hx.trans (Nat.mul_le_mul_right _ (show xs.length ≤ L by omega))
+    exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hxl) 1) hq
 
 end Helpers
 
 open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-- **SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS belongs to NP for every fixed number `n ≥ 5`
 of divisibilities.** A yes-instance has a polynomially bounded certificate checkable in polynomial
@@ -510,17 +323,15 @@ public theorem simultaneousDivisibilityFixedN_mem_NP (n : ℕ) (hn : 5 ≤ n) :
     simultaneousDivisibilityFixedNDec n ∈ Cslib.Complexity.NP
     := by
   classical
-  refine ⟨budget n, verify n, polyVerify n, fun x => ?_⟩
-  cases hi : bitDecode (α := Inst) x with
-  | none => simp [simultaneousDivisibilityFixedNDec, hi, verify]
-  | some i =>
-    obtain ⟨m, ps⟩ := i
-    simp only [simultaneousDivisibilityFixedNDec, hi, decide_eq_true_eq]
-    constructor
-    · exact fun h => complete hn hi h.1 h.2
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := Row) w with
-      | none => simp [verify, hc] at hv
-      | some c => exact sound hi hc hv
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  have hc' := polyCanonical_prod hc hc
+  have hd' := polyDecodable_prod hd hd
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed n i ∧ SimultaneousDivisibilityFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hc'))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list hd')) hc' hd' ?_ (polyCheck n)
+    (fun _ _ h => sound h) (budget n) (fun _ h => complete hn h.1 h.2)
+  intro x
+  cases hi : bitDecode (α := Inst) x <;> simp [simultaneousDivisibilityFixedNDec, hi]
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousDivisibilityOfLinearPolynomialsFixedN
