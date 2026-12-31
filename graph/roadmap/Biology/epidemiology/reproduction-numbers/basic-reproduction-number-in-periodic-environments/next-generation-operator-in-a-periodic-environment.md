@@ -27,9 +27,16 @@ For constant $F$ and $V$ it is the [reproduction number](../next-generation-matr
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
 
+## Proof depends on
+
+- [Uniform exponential decay of a periodic linear system with all multipliers inside the unit disc](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/uniform-exponential-decay-from-multipliers-inside-the-unit-disc.md), for the boundedness of $L$
+- [Shift invariance of the principal matrix solution of a periodic linear system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md), for the periodicity of $L\varphi$
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the continuity of $L\varphi$
+- [The next-generation operator with constant coefficients](next-generation-operator-with-constant-coefficients.md), for the last sentence
+
 ## Expansion
 
-A good expansion first finds the locator of the definition in the paper of Wang and Zhao and compares the assumptions with it, then gives pages for the exponential decay of $Y(t, s)$, for the description of $L \varphi$ as the unique $T$-periodic solution of $\dot u = -V(t) u + F(t) \varphi(t)$, and for the case of constant coefficients.
+The exponential decay of $Y(t,s)$ and the case of constant coefficients have pages, listed above. It remains to give a page for the description of $L\varphi$ as the unique $T$-periodic solution of $\dot u=-V(t)u+F(t)\varphi(t)$, and to find the locator of the definition in the paper of Wang and Zhao and compare the assumptions with it.
 
 ## Sources
 

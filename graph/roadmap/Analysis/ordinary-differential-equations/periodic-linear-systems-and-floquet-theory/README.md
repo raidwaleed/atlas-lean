@@ -28,6 +28,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Exponential decay under vanishing perturbations of a Hurwitz matrix](decaying-perturbations-of-a-hurwitz-matrix.md)
 - [Periodic potentials from a double eigenspace density](periodic-potentials-from-a-double-eigenspace-density.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
+- [Uniform exponential decay of a periodic linear system with all multipliers inside the unit disc](uniform-exponential-decay-from-multipliers-inside-the-unit-disc.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
 
 ## Related topics
