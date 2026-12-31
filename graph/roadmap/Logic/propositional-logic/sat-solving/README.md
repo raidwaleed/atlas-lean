@@ -12,5 +12,8 @@ Mathematics Subject Classification (MSC2020): 68R07.
 - [Extended resolution](extended-resolution.md)
 - [RUP clauses have short resolution derivations](rup-clauses-have-short-resolution-derivations.md)
 - [Extended resolution polynomially simulates DRAT](extended-resolution-simulates-drat.md)
+- [Local lemma criterion for satisfiability of clause sets](local-lemma-criterion-for-satisfiability.md)
+- [Papadimitriou's random walk for 2-satisfiability](random-walk-for-2-sat.md)
+- [Autarkies and the lean kernel of a finite clause set](lean-kernel-of-a-clause-set.md)
 - [Blocked clause elimination](blocked-clause-elimination.md)
 - [MAX-SAT: the one-half and seven-eighths bounds](max-sat-the-one-half-and-seven-eighths-bounds/README.md)
