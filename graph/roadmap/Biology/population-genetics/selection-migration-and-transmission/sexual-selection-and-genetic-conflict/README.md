@@ -22,5 +22,6 @@
 - [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
 - [Direction of frequency change under maternal transmission](maternal-transmission-direction-of-change.md)
 - [Reciprocal frequency under maternal transmission](maternal-transmission-reciprocals.md)
+- [Reciprocal coordinates for a fractional recurrence](reciprocal-coordinates-for-a-fractional-recurrence.md)
 - [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
 - [Invasion and loss in a specified maternal-transmission model](invasion-of-a-maternally-inherited-element.md)
