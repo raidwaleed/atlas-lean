@@ -46,156 +46,54 @@ private theorem adjacent_bond {n : ℕ} (f : Fin n → ℕ) (hinj : Function.Inj
     (closed : IntervalImage f s) :
     ∃ p ∈ s, ∃ q ∈ s, p < q ∧
       (∀ r ∈ s, p < r → r < q → False) ∧ (f p + 1 = f q ∨ f q + 1 = f p) := by
-  classical
-  revert hs closed
-  refine Finset.strongInductionOn s ?_
-  intro s ih hs closed
+  induction s using Finset.strongInductionOn with | _ s ih => ?_
   obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image s f hs.nonempty
   have max_lt {r : Fin n} (hr : r ∈ s) (hne : r ≠ m) : f r < f m :=
     lt_of_le_of_ne (hmax r hr) (fun h => hne (hinj h))
-  let t := s.erase m
-  have ht : t ⊂ s := Finset.erase_ssubset hm
-  have tclosed : IntervalImage f t := by
+  have tclosed : IntervalImage f (s.erase m) := by
     intro a ha b hb k hak hkb
-    obtain ⟨r, hr, hfr⟩ := closed a (Finset.mem_erase.mp ha).2 b
-      (Finset.mem_erase.mp hb).2 k hak hkb
-    refine ⟨r, Finset.mem_erase.mpr ⟨?_, hr⟩, hfr⟩
-    intro h
-    subst r
-    have := max_lt (Finset.mem_erase.mp hb).2 (Finset.mem_erase.mp hb).1
-    omega
-  by_cases htn : t.Nontrivial
-  · obtain ⟨p, hp, q, hq, hpq, hadj, hbond⟩ := ih t ht htn tclosed
-    have hps := (Finset.mem_erase.mp hp).2
-    have hqs := (Finset.mem_erase.mp hq).2
+    obtain ⟨r, hr, hfr⟩ := closed a (Finset.mem_of_mem_erase ha) b
+      (Finset.mem_of_mem_erase hb) k hak hkb
+    exact ⟨r, by grind, hfr⟩
+  obtain ⟨p, hp⟩ | ht := (hs.erase_nonempty (a := m)).exists_eq_singleton_or_nontrivial
+  · obtain rfl : s = {m, p} := by rw [← hp, Finset.insert_erase hm]
+    have hpm : p ≠ m := Finset.ne_of_mem_erase (hp ▸ Finset.mem_singleton_self p)
+    obtain ⟨r, hr, hfr⟩ := closed p (by simp) m hm (f p + 1) (by omega) (max_lt (by simp) hpm)
+    have hrm : f p + 1 = f m := by grind
+    rcases lt_or_gt_of_ne hpm with h | h
+    · exact ⟨p, by simp, m, hm, h, by grind, .inl hrm⟩
+    · exact ⟨m, hm, p, by simp, h, by grind, .inr hrm⟩
+  · obtain ⟨p, hp, q, hq, hpq, hadj, hbond⟩ := ih _ (Finset.erase_ssubset hm) ht tclosed
+    obtain ⟨hpm, hps⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hqm, hqs⟩ := Finset.mem_erase.mp hq
     by_cases hpmq : p < m ∧ m < q
-    · have hpm := hpmq.1
-      have hmq := hpmq.2
-      have adjpm : ∀ r ∈ s, p < r → r < m → False := by
-        intro r hr hpr hrm
-        exact hadj r (Finset.mem_erase.mpr ⟨hrm.ne, hr⟩) hpr (hrm.trans hmq)
-      have adjmq : ∀ r ∈ s, m < r → r < q → False := by
-        intro r hr hmr hrq
-        exact hadj r (Finset.mem_erase.mpr ⟨hmr.ne', hr⟩) (hpm.trans hmr) hrq
-      let v := max (f p) (f q)
-      let u := s.filter (fun r => r ≠ m ∧ v ≤ f r)
-      have hu : u ⊂ s := Finset.filter_ssubset.mpr ⟨m, hm, by simp⟩
+    · have hfp := max_lt hps hpm
+      have hfq := max_lt hqs hqm
+      -- The positions with value at least that of both `p` and `q` form a smaller block.
+      let u := s.filter (fun r => f p ≤ f r ∧ f q ≤ f r)
       have uclosed : IntervalImage f u := by
         intro a ha b hb k hak hkb
-        obtain ⟨has, ham, hva⟩ := Finset.mem_filter.mp ha
-        obtain ⟨hbs, hbm, hvb⟩ := Finset.mem_filter.mp hb
-        obtain ⟨r, hr, hfr⟩ := closed a has b hbs k hak hkb
-        refine ⟨r, Finset.mem_filter.mpr ⟨hr, ?_, ?_⟩, hfr⟩
-        · intro e
-          subst r
-          have := max_lt hbs hbm
-          omega
-        · omega
-      have uconvex : ∀ a ∈ u, ∀ b ∈ u, ∀ r ∈ s, a < r → r < b → r ∈ u := by
-        intro a ha b hb r hr har hrb
-        obtain ⟨has, ham, hva⟩ := Finset.mem_filter.mp ha
-        obtain ⟨hbs, hbm, hvb⟩ := Finset.mem_filter.mp hb
-        have hamax := max_lt has ham
-        have hbmax := max_lt hbs hbm
-        rcases hbond with hup | hdown
-        · have vq : v = f q := by dsimp [v]; omega
-          have right {z : Fin n} (hz : z ∈ s) (hzm : z ≠ m)
-              (hvz : v ≤ f z) : m < z := by
-            by_contra! hzmpos
-            have hzt : z ∈ t := Finset.mem_erase.mpr ⟨hzm, hz⟩
-            have hzp : z < p := by
-              by_contra! hpz
-              rcases hpz.eq_or_lt with e | hpz
-              · subst z; rw [vq] at hvz; omega
-              · exact hadj z hzt hpz (hzmpos.trans_lt hmq)
-            have hzmax := max_lt hz hzm
-            have hqz : f q < f z := lt_of_le_of_ne (by simpa [vq] using hvz)
-              (fun e => (hzp.trans hpq).ne' (hinj e))
-            exact (avoid z p m q hzp hpm hmq).2 (by omega) hqz hzmax
-          have hma := right has ham hva
-          refine Finset.mem_filter.mpr ⟨hr, (hma.trans har).ne', ?_⟩
-          by_contra! hlow
-          have hrp : f r < f p := by
-            rw [vq] at hlow
-            have hne : f r ≠ f p := fun e => (hpm.trans (hma.trans har)).ne (hinj e.symm)
-            omega
-          exact (avoid p m r b hpm (hma.trans har) hrb).1 hrp (by omega) hbmax
-        · have vp : v = f p := by dsimp [v]; omega
-          have left {z : Fin n} (hz : z ∈ s) (hzm : z ≠ m)
-              (hvz : v ≤ f z) : z < m := by
-            by_contra! hmz
-            have hzt : z ∈ t := Finset.mem_erase.mpr ⟨hzm, hz⟩
-            have hqz : q < z := by
-              by_contra! hzq
-              rcases hzq.lt_or_eq with hzq | e
-              · exact hadj z hzt (hpm.trans_le hmz) hzq
-              · subst z; rw [vp] at hvz; omega
-            have hzmax := max_lt hz hzm
-            have hpz : f p < f z := lt_of_le_of_ne (by simpa [vp] using hvz)
-              (fun e => (hpq.trans hqz).ne (hinj e))
-            exact (avoid p m q z hpm hmq hqz).1 (by omega) hpz hzmax
-          have hbmpos := left hbs hbm hvb
-          refine Finset.mem_filter.mpr ⟨hr, (hrb.trans hbmpos).ne, ?_⟩
-          by_contra! hlow
-          have hrq : f r < f q := by
-            rw [vp] at hlow
-            have hne : f r ≠ f q := fun e => (hrb.trans (hbmpos.trans hmq)).ne (hinj e)
-            omega
-          exact (avoid a r m q har (hrb.trans hbmpos) hmq).2 hrq (by omega) hamax
-      have hvm : v < f m := max_lt_iff.mpr
-        ⟨max_lt hps (Finset.mem_erase.mp hp).1, max_lt hqs (Finset.mem_erase.mp hq).1⟩
-      by_cases hcon : v + 1 = f m
-      · rcases hbond with hup | hdown
-        · refine ⟨m, hm, q, hqs, hmq, adjmq, Or.inr ?_⟩
-          dsimp [v] at hcon
-          omega
-        · refine ⟨p, hps, m, hm, hpm, adjpm, Or.inl ?_⟩
-          dsimp [v] at hcon
-          omega
-      · obtain ⟨r, hr, hfr⟩ := closed q hqs m hm (v + 1) (by dsimp [v]; omega)
-          (by omega)
-        have hru : r ∈ u := Finset.mem_filter.mpr ⟨hr,
-          (fun e => by subst r; omega), by omega⟩
-        have hun : u.Nontrivial := by
-          rcases hbond with hup | hdown
-          · refine ⟨q, Finset.mem_filter.mpr ⟨hqs, (Finset.mem_erase.mp hq).1,
-              by dsimp [v]; omega⟩, r, hru, ?_⟩
-            intro e; subst r; dsimp [v] at hfr; omega
-          · refine ⟨p, Finset.mem_filter.mpr ⟨hps, (Finset.mem_erase.mp hp).1,
-              by dsimp [v]; omega⟩, r, hru, ?_⟩
-            intro e; subst r; dsimp [v] at hfr; omega
-        obtain ⟨a, ha, b, hb, hab, habadj, habbond⟩ := ih u hu hun uclosed
-        exact ⟨a, (Finset.mem_filter.mp ha).1, b, (Finset.mem_filter.mp hb).1,
-          hab, fun r hr har hrb => habadj r (uconvex a ha b hb r hr har hrb) har hrb,
-          habbond⟩
-    · refine ⟨p, hps, q, hqs, hpq, ?_, hbond⟩
-      intro r hr hpr hrq
-      by_cases e : r = m
-      · subst r; exact hpmq ⟨hpr, hrq⟩
-      · exact hadj r (Finset.mem_erase.mpr ⟨e, hr⟩) hpr hrq
-  · have htne : t.Nonempty := hs.erase_nonempty
-    obtain ⟨p, hp⟩ := htne
-    have hps := (Finset.mem_erase.mp hp).2
-    have hpm := (Finset.mem_erase.mp hp).1
-    have only : ∀ r ∈ s, r = p ∨ r = m := by
-      intro r hr
-      by_cases hrm : r = m
-      · exact Or.inr hrm
-      · exact Or.inl (by
-          by_contra hrp
-          exact htn ⟨r, Finset.mem_erase.mpr ⟨hrm, hr⟩, p, hp, hrp⟩)
-    have hfpm := max_lt hps hpm
-    have hstep : f p + 1 = f m := by
-      by_contra h
-      obtain ⟨r, hr, hfr⟩ := closed p hps m hm (f p + 1) (by omega) (by omega)
-      rcases only r hr with e | e <;> subst r <;> omega
-    rcases lt_or_gt_of_ne hpm with hpos | hpos
-    · exact ⟨p, hps, m, hm, hpos,
-        fun r hr hpr hrm => by rcases only r hr with e | e <;> subst r <;> omega,
-        Or.inl hstep⟩
-    · exact ⟨m, hm, p, hps, hpos,
-        fun r hr hmr hrp => by rcases only r hr with e | e <;> subst r <;> omega,
-        Or.inr hstep⟩
+        obtain ⟨r, hr, hfr⟩ := closed a (Finset.mem_of_mem_filter a ha) b
+          (Finset.mem_of_mem_filter b hb) k hak hkb
+        exact ⟨r, by grind, hfr⟩
+      have hmu : m ∈ u := Finset.mem_filter.mpr ⟨hm, hfp.le, hfq.le⟩
+      have hun : u.Nontrivial := by
+        rcases hbond with h | h
+        · exact ⟨m, hmu, q, Finset.mem_filter.mpr ⟨hqs, by omega, le_rfl⟩, hqm.symm⟩
+        · exact ⟨m, hmu, p, Finset.mem_filter.mpr ⟨hps, le_rfl, by omega⟩, hpm.symm⟩
+      obtain ⟨a, ha, b, hb, hab, habadj, habbond⟩ := ih u (by grind) hun uclosed
+      obtain ⟨has, hpa, hqa⟩ := Finset.mem_filter.mp ha
+      obtain ⟨hbs, hpb, hqb⟩ := Finset.mem_filter.mp hb
+      refine ⟨a, has, b, hbs, hab, fun r hr har hrb => habadj r ?_ har hrb, habbond⟩
+      clear ih closed tclosed uclosed hun hmu habadj habbond
+      rcases hbond with h | h
+      · have := avoid a p m q
+        have := avoid p m r b
+        grind
+      · have := avoid p m q b
+        have := avoid a r m q
+        grind
+    · exact ⟨p, hps, q, hqs, hpq, by grind, hbond⟩
 
 /-- **No king permutation of length at least $2$ is separable.** For every $n \ge 2$, every
 permutation $\sigma$ of $\{0, 1, \dots, n - 1\}$ in which adjacent entries never differ by exactly
