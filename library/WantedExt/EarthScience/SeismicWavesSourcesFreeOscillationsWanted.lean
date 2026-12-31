@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Seismic waves, sources and free oscillations
 
-Formal target statements for Love-wave dispersion, the Burridge–Knopoff
+Formal target statements for the Burridge–Knopoff
 representation theorem, the Backus–Mulcahy moment tensor, Lamb's problem by the
 Cagniard–de Hoop method, and the rotational and elliptical splitting of normal
 modes. Knott–Zoeppritz reflection and transmission is proved as
@@ -42,96 +42,6 @@ open Filter Set MeasureTheory
 namespace WantedExt.EarthScience.SeismicWavesSourcesFreeOscillationsWanted
 
 noncomputable section
-
-/-! ## Love waves -/
-
--- Love wave profile. The pair $(U_1, U_2)$, with $U_1$ on $[0, H]$ and $U_2$
--- on $[H, \infty)$, is the depth profile of a Love wave
--- $u_y = U(z) e^{i(kx - \omega t)}$ with $k, \omega > 0$:
--- $\mu_j U'' = (\mu_j k^2 - \rho_j \omega^2) U$ in each region, $U'(0) = 0$, $U$ and
--- $\mu U'$ are continuous at $H$, $U \to 0$ at depth, and $U \not\equiv 0$.
-private def IsLoveWave (ρ₁ μ₁ ρ₂ μ₂ H k ω : ℝ) (U₁ U₂ : ℝ → ℝ) : Prop :=
-  0 < k ∧ 0 < ω ∧ ContDiff ℝ 2 U₁ ∧ ContDiff ℝ 2 U₂ ∧
-  (∀ z ∈ Icc 0 H, μ₁ * deriv (deriv U₁) z = (μ₁ * k ^ 2 - ρ₁ * ω ^ 2) * U₁ z) ∧
-  (∀ z ∈ Ici H, μ₂ * deriv (deriv U₂) z = (μ₂ * k ^ 2 - ρ₂ * ω ^ 2) * U₂ z) ∧
-  deriv U₁ 0 = 0 ∧ U₁ H = U₂ H ∧ μ₁ * deriv U₁ H = μ₂ * deriv U₂ H ∧
-  Tendsto U₂ atTop (nhds 0) ∧ ∃ z ∈ Icc 0 H, U₁ z ≠ 0
-
--- Love dispersion relation. $\tan(\omega H \eta_1) = \mu_2 \eta_2/(\mu_1 \eta_1)$
--- with $\eta_1 = \sqrt{\beta_1^{-2} - c^{-2}}$ and $\eta_2 = \sqrt{c^{-2} - \beta_2^{-2}}$.
-private def loveDispersion (μ₁ μ₂ β₁ β₂ H ω c : ℝ) : Prop :=
-  Real.tan (ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2)) =
-    μ₂ * Real.sqrt (1 / c ^ 2 - 1 / β₂ ^ 2) / (μ₁ * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2))
-
-/-- **Love surface-wave existence and dispersion.**
-Consider a layer $0 \le z \le H$ (density $\rho_1$, shear modulus $\mu_1$) over a half-space
-$z \ge H$ (density $\rho_2$, shear modulus $\mu_2$), with $\rho_1, \mu_1, \rho_2, \mu_2, H > 0$, and
-let $\beta_j = \sqrt{\mu_j/\rho_j}$. A Love wave with wavenumber $k$ and frequency $\omega$ is a
-displacement $u_y = U(z) e^{i(kx - \omega t)}$ with $k, \omega > 0$ whose depth profile consists of
-$C^2$ functions $U_1$ (used on $[0, H]$) and $U_2$ (used on $[H, \infty)$) such that
-$\mu_1 U_1'' = (\mu_1 k^2 - \rho_1 \omega^2) U_1$ on $[0, H]$,
-$\mu_2 U_2'' = (\mu_2 k^2 - \rho_2 \omega^2) U_2$ on $[H, \infty)$, $U_1'(0) = 0$ (free surface),
-$U_1(H) = U_2(H)$ and $\mu_1 U_1'(H) = \mu_2 U_2'(H)$ (welded interface), $U_2(z) \to 0$ as
-$z \to \infty$, and $U_1$ is not identically zero on $[0, H]$. Its phase speed is $c = \omega/k$.
-For $c \in (\beta_1, \beta_2)$ let $\eta_1 = \sqrt{\beta_1^{-2} - c^{-2}}$ and
-$\eta_2 = \sqrt{c^{-2} - \beta_2^{-2}}$; the dispersion relation for $(\omega, c)$ is
-$\tan(\omega H \eta_1) = \mu_2 \eta_2/(\mu_1 \eta_1)$. Let
-$\eta_{\max} = \sqrt{\beta_1^{-2} - \beta_2^{-2}}$ and $\omega_n = n\pi/(H \eta_{\max})$. Then:
-(1) Love waves exist iff $\beta_1 < \beta_2$, and every Love wave has $\beta_1 < c < \beta_2$;
-(2) for $k, \omega > 0$ with $c = \omega/k \in (\beta_1, \beta_2)$, a Love wave with $(k, \omega)$
-exists iff the dispersion relation holds, and every such wave has, for some $A \ne 0$,
-$U_1(z) = A \cos(\omega \eta_1 z)$ on $[0, H]$ and
-$U_2(z) = A \cos(\omega \eta_1 H) e^{-\omega \eta_2 (z - H)}$ on $[H, \infty)$; (3) if
-$\beta_1 < \beta_2$, then for each $\omega > 0$ the dispersion relation has exactly
-$\lceil \omega H \eta_{\max}/\pi \rceil$ roots $c \in (\beta_1, \beta_2)$, and there are branches
-$c_n(\omega)$, $n = 0, 1, 2, \dots$, such that: for $\omega > \omega_n$, $c_n(\omega)$ is a root in
-$(\beta_1, \beta_2)$ with $n\pi < \omega H \eta_1 < n\pi + \pi/2$ and is the only root in
-$(\beta_1, \beta_2)$ in that window; for $0 < \omega \le \omega_n$ no root in $(\beta_1, \beta_2)$
-has $\omega H \eta_1 > n\pi$; $c_n(\omega) < c_{n+1}(\omega)$ for $\omega > \omega_{n+1}$;
-$c_n(\omega) \to \beta_2$ as $\omega \downarrow \omega_n$; and $c_n(\omega) \to \beta_1$ as
-$\omega \to \infty$.
-
-Sources:
-- A. E. H. Love, *Some Problems of Geodynamics*, Cambridge University Press (1911), Chapter XI, for
-  items 1 and 2 (not read; unverified).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §7.1, pp. 249–261, for items 1 to 3 (not read; unverified). -/
-public theorem_wanted love_surface_wave_dispersion_theorem
-    (ρ₁ μ₁ ρ₂ μ₂ H : ℝ) (hρ₁ : 0 < ρ₁) (hμ₁ : 0 < μ₁) (hρ₂ : 0 < ρ₂) (hμ₂ : 0 < μ₂)
-    (hH : 0 < H) :
-    let β₁ := Real.sqrt (μ₁ / ρ₁)
-    let β₂ := Real.sqrt (μ₂ / ρ₂)
-    let ηmax := Real.sqrt (1 / β₁ ^ 2 - 1 / β₂ ^ 2)
-    ((∃ k ω U₁ U₂, IsLoveWave ρ₁ μ₁ ρ₂ μ₂ H k ω U₁ U₂) ↔ β₁ < β₂) ∧
-    (∀ k ω U₁ U₂, IsLoveWave ρ₁ μ₁ ρ₂ μ₂ H k ω U₁ U₂ → β₁ < ω / k ∧ ω / k < β₂) ∧
-    (∀ k ω : ℝ, 0 < k → 0 < ω → ω / k ∈ Ioo β₁ β₂ →
-      let c := ω / k
-      let η₁ := Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2)
-      let η₂ := Real.sqrt (1 / c ^ 2 - 1 / β₂ ^ 2)
-      ((∃ U₁ U₂, IsLoveWave ρ₁ μ₁ ρ₂ μ₂ H k ω U₁ U₂) ↔ loveDispersion μ₁ μ₂ β₁ β₂ H ω c) ∧
-      ∀ U₁ U₂, IsLoveWave ρ₁ μ₁ ρ₂ μ₂ H k ω U₁ U₂ → ∃ A : ℝ, A ≠ 0 ∧
-        (∀ z ∈ Icc 0 H, U₁ z = A * Real.cos (ω * η₁ * z)) ∧
-        ∀ z ∈ Ici H, U₂ z = A * Real.cos (ω * η₁ * H) * Real.exp (-(ω * η₂ * (z - H)))) ∧
-    (β₁ < β₂ →
-      (∀ ω : ℝ, 0 < ω →
-        Set.ncard {c : ℝ | c ∈ Ioo β₁ β₂ ∧ loveDispersion μ₁ μ₂ β₁ β₂ H ω c} =
-          ⌈ω * H * ηmax / Real.pi⌉₊) ∧
-      ∃ cn : ℕ → ℝ → ℝ, ∀ n : ℕ,
-        (∀ ω : ℝ, 0 < ω → n * Real.pi / (H * ηmax) < ω →
-          cn n ω ∈ Ioo β₁ β₂ ∧ loveDispersion μ₁ μ₂ β₁ β₂ H ω (cn n ω) ∧
-          n * Real.pi < ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / cn n ω ^ 2) ∧
-          ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / cn n ω ^ 2) < n * Real.pi + Real.pi / 2 ∧
-          ∀ c ∈ Ioo β₁ β₂, loveDispersion μ₁ μ₂ β₁ β₂ H ω c →
-            n * Real.pi < ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2) →
-            ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2) < n * Real.pi + Real.pi / 2 →
-            c = cn n ω) ∧
-        (∀ ω : ℝ, 0 < ω → ω ≤ n * Real.pi / (H * ηmax) → ∀ c ∈ Ioo β₁ β₂,
-          loveDispersion μ₁ μ₂ β₁ β₂ H ω c →
-          ¬ (n * Real.pi < ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2))) ∧
-        (∀ ω : ℝ, 0 < ω → (n + 1) * Real.pi / (H * ηmax) < ω → cn n ω < cn (n + 1) ω) ∧
-        Tendsto (cn n) (nhdsWithin (n * Real.pi / (H * ηmax))
-          (Ioi (n * Real.pi / (H * ηmax)))) (nhds β₂) ∧
-        Tendsto (cn n) atTop (nhds β₁))
 
 /-! ## Elastodynamics in the Laplace domain -/
 
