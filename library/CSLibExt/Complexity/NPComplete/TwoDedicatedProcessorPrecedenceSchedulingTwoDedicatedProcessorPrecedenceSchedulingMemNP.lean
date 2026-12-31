@@ -11,20 +11,16 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceSchedulingDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # NP membership for precedence scheduling on two dedicated processors
 
-`twoDedicatedProcessorPrecedenceScheduling_mem_NP` uses a table of binary start times.
-A checked enumeration of task indices allows pairwise comparisons on the table.
+`twoDedicatedProcessorPrecedenceScheduling_mem_NP` uses a list of start times, one per task. A
+Boolean check on the decoded instance and this list tests that the instance is well-formed and
+that the start times form a schedule meeting the deadline.
 -/
 
 @[expose] public section
@@ -34,311 +30,46 @@ namespace MetaMathlibExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceSc
 open MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling
   (PrecedenceConstrainedSchedulingInstance Task taskLength Prec running)
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 section Helpers
 
-private abbrev Bits := List Bool
-private abbrev Cert := ℕ × List ℕ × List ℕ
-private abbrev Edges := List (ℕ × ℕ)
-
-private theorem natRead {x : Bits} {a : ℕ} (h : bitDecode x = some a) :
-    decodeNat x = a := Option.some.inj h
-
-private theorem blocks {x : Bits} {l : List ℕ} (h : bitDecode x = some l) :
-    ∃ bs, undelimitBlocks x = some bs ∧ bs.map decodeNat = l := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some l at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  refine ⟨bs, hb, ?_⟩
-  have key : ∀ {cs : List Bits} {k : List ℕ},
-      List.Forall₂ (fun a b => bitDecode a = some b) cs k → cs.map decodeNat = k := by
-    intro cs k hf
-    induction hf with
-    | nil => rfl
-    | cons ha _ ih => simp [natRead ha, ih]
-  exact key (List.mapM_eq_some_iff_forall₂.mp hm)
-
-private theorem lookup {x : Bits} {l : List ℕ} (h : bitDecode x = some l) (j : Bits) :
-    decodeNat (frameAt j x) = l.getD (decodeNat j) 0 := by
-  obtain ⟨bs, hb, rfl⟩ := blocks h
-  simp only [frameAt, hb, List.getD, List.getElem?_map]
-  cases bs[decodeNat j]? <;> rfl
-
-private theorem shifted {x : Bits} {l : List ℕ} (h : bitDecode x = some l) (n : Bits) :
-    bitDecode (afterFrame (x ++ delimit n)) = some (l ++ [decodeNat n]).tail := by
-  obtain ⟨bs, hb, rfl⟩ := blocks h
-  rw [blocks_decode_sound hb]
-  have aux (ys : List Bits) :
-      bitDecode (ys.map delimit).flatten = some (ys.map decodeNat) := by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    apply List.mapM_eq_some_iff_forall₂.mpr
-    induction ys with
-    | nil => exact .nil
-    | cons a ys ih => exact .cons rfl ih
-  have e (ys : List Bits) :
-      afterFrame (ys.map delimit).flatten = (ys.tail.map delimit).flatten := by
-    cases ys <;> simp
-  simpa [List.map_append, List.flatten_append] using
-    (show bitDecode (afterFrame ((bs ++ [n]).map delimit).flatten) =
-      some ((bs ++ [n]).map decodeNat).tail by rw [e, aux, List.map_tail])
-
-private def rising (js : List ℕ) (n : ℕ) : Bool :=
-  (js.zip (js ++ [n]).tail).all fun p => decide (p.1 < p.2)
-
-private theorem rising_cons (a : ℕ) (js : List ℕ) (n : ℕ) :
-    rising (a :: js) n = true ↔ a < (js ++ [n]).headD n ∧ rising js n = true := by
-  cases js <;> simp [rising]
-
-private theorem rise_bound {js : List ℕ} {n : ℕ} (h : rising js n) :
-    (js ++ [n]).headD n + js.length ≤ n := by
-  induction js with
-  | nil => simp
-  | cons a js ih =>
-    obtain ⟨ha, ht⟩ := (rising_cons ..).mp h
-    have := ih ht
-    simp only [List.cons_append, List.headD_cons, List.length_cons]
-    omega
-
-private theorem rise_range (js : List ℕ) (k n : ℕ) (hl : k + js.length = n)
-    (hb : k ≤ (js ++ [n]).headD n) :
-    rising js n = true ↔ js = List.range' k js.length := by
-  induction js generalizing k with
-  | nil => simp [rising]
-  | cons a js ih =>
-    simp only [List.cons_append, List.headD_cons] at hb
-    simp only [List.length_cons] at hl
-    rw [rising_cons, List.length_cons, List.range'_succ, List.cons.injEq]
-    constructor
-    · rintro ⟨ha, ht⟩
-      have := rise_bound ht
-      exact ⟨by omega, (ih (k + 1) (by omega) (by omega)).mp ht⟩
-    · rintro ⟨rfl, he⟩
-      have he' : a + 1 ≤ (js ++ [n]).headD n := by
-        cases js with
-        | nil => simp; omega
-        | cons b bs =>
-          simp only [List.length_cons, List.range'_succ, List.cons.injEq] at he
-          simp [he.1]
-      exact ⟨he', (ih (a + 1) (by omega) he').mpr he⟩
-
-private def enumOK (n j : Bits) : Bool :=
-  frameCountEq n j && all2 (fun _ a b => decide (decodeNat a < decodeNat b))
-    n j (afterFrame (j ++ delimit n))
-
-private theorem enum_iff {j : Bits} {js : List ℕ} (hj : bitDecode j = some js) (n : Bits) :
-    enumOK n j = true ↔ js = List.range (decodeNat n) := by
-  unfold enumOK
-  rw [frameCountEq_decode hj, all2_decode (Q := fun a b => decide (a < b)) hj
-    (shifted hj n) (fun a b u v ha hb => by rw [natRead ha, natRead hb])]
-  simp only [List.length_tail, List.length_append, List.length_singleton, Nat.add_sub_cancel,
-    decide_true, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq]
-  change js.length = decodeNat n ∧ rising js (decodeNat n) = true ↔ _
-  rw [List.range_eq_range']
-  constructor
-  · rintro ⟨hl, hr⟩
-    rw [← hl]
-    exact (rise_range js 0 _ (by omega) (Nat.zero_le _)).mp (hl.symm ▸ hr)
-  · intro he
-    have hl : js.length = decodeNat n := by rw [he, List.length_range']
-    exact ⟨hl, (rise_range js 0 _ (by omega) (Nat.zero_le _)).mpr (by rw [hl]; exact he)⟩
-
-private theorem every {α : Type} [BitstringEncoding α] {x c : Bits} {l : List α}
-    {p : Bits → Bits → Bool} (h : bitDecode x = some l) (q : α → Prop)
-    (hp : ∀ b a, bitDecode b = some a → (p c b = true ↔ q a)) :
-    allF p c x = true ↔ ∀ a ∈ l, q a := by
-  classical
-  rw [allF_decode (Q := fun a => decide (q a)) h (fun b a ha =>
-    Bool.eq_iff_iff.mpr (by simp [hp b a ha]))]
-  simp
-
-private def sameEdge (p q : Bits) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) &&
-    decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
-
-private def follows (c q : Bits) : Bool :=
-  !decide (decodeNat (afterFrame (firstFrame c)) = decodeNat (firstFrame q)) ||
-    anyF sameEdge (delimit (firstFrame (firstFrame c)) ++ afterFrame q) (afterFrame c)
-
-private def closedEdges (e : Bits) : Bool :=
-  allF (fun r p => allF follows (delimit p ++ r) r) e e
-
-private def Closed (es : Edges) : Prop :=
-  ∀ p ∈ es, ∀ q ∈ es, p.2 = q.1 → (p.1, q.2) ∈ es
-
-private theorem closed_iff {e : Bits} {es : Edges} (he : bitDecode e = some es) :
-    closedEdges e = true ↔ Closed es := by
-  unfold closedEdges Closed
-  apply every he
-  intro b p hp
-  apply every he
-  intro d q hq
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields hq
-  simp only [follows, firstFrame_delimit, afterFrame_delimit, natRead h₂, natRead h₃]
-  rw [anyF_decode (Q := fun z => decide ((p.1, q.2) = z)) he (by
-    intro f z hz
-    obtain ⟨h₅, h₆⟩ := decode_pair_fields hz
-    simp [sameEdge, natRead h₁, natRead h₄, natRead h₅, natRead h₆, Prod.ext_iff])]
-  simp [imp_iff_not_or]
-
-private def edgeOK (c p : Bits) : Bool :=
-  frameLt (firstFrame p) (firstFrame c) && frameLt (afterFrame p) (firstFrame c) &&
-    decide (decodeNat (frameAt (firstFrame p) (afterFrame c)) <
-      decodeNat (frameAt (afterFrame p) (afterFrame c)))
-
-private def separate (c b : Bits) : Bool :=
-  let a := firstFrame c
-  let ps := firstFrame (afterFrame c)
-  let ts := afterFrame (afterFrame c)
-  decide (decodeNat a = decodeNat b) ||
-    !decide (decodeNat (frameAt a ps) = decodeNat (frameAt b ps)) ||
-    !decide (decodeNat (frameAt a ts) = decodeNat (frameAt b ts))
-
-private def rows (c a : Bits) : Bool :=
-  allF separate (delimit a ++ afterFrame c) (firstFrame c)
-
-private def distinctSlots (j ps ts : Bits) : Bool :=
-  allF rows (delimit j ++ (delimit ps ++ ts)) j
-
-private def Separate (js ps ts : List ℕ) : Prop :=
-  ∀ a ∈ js, ∀ b ∈ js, a ≠ b → ps.getD a 0 = ps.getD b 0 → ts.getD a 0 ≠ ts.getD b 0
-
-private theorem slots_iff {j p t : Bits} {js ps ts : List ℕ} (hj : bitDecode j = some js)
-    (hp : bitDecode p = some ps) (ht : bitDecode t = some ts) :
-    distinctSlots j p t = true ↔ Separate js ps ts := by
-  unfold distinctSlots Separate
-  apply every hj
-  intro x a ha
-  simp only [rows, firstFrame_delimit, afterFrame_delimit]
-  apply every hj
-  intro y b hb
-  simp [separate, lookup hp, lookup ht, natRead ha, natRead hb, or_assoc, imp_iff_not_or]
-
-private def check (l m e d p n j t : Bits) : Bool :=
-  decide (decodeNat m = decodeNat (bitEncode (2 : ℕ))) &&
-    decide (decodeNat [] < decodeNat d) &&
-    frameCountEq n l && frameCountEq n p && frameCountEq n t && enumOK n j &&
-    allF (fun c b => decide (decodeNat b = decodeNat c)) (bitEncode (1 : ℕ)) l &&
-    allF (fun c b => decide (decodeNat b < decodeNat c)) m p &&
-    allF (fun c b => decide (decodeNat b < decodeNat c)) d t &&
-    closedEdges e && allF edgeOK (delimit l ++ t) e && distinctSlots j p t
-
-private def Valid (l : List ℕ) (m : ℕ) (es : Edges) (d : ℕ) (ps : List ℕ)
-    (n : ℕ) (js ts : List ℕ) : Prop :=
-  m = 2 ∧ 0 < d ∧ l.length = n ∧ ps.length = n ∧ ts.length = n ∧ js = List.range n ∧
-  (∀ a ∈ l, a = 1) ∧ (∀ a ∈ ps, a < m) ∧ (∀ a ∈ ts, a < d) ∧ Closed es ∧
+-- The conditions on an instance `((l, m, es, d), ps)` and a list `ts` of start times: there are two
+-- processors, all lengths are `1`, `d` is positive, `ps` gives one processor below `m` and `ts` one
+-- start time below `d` per task, the pairs `es` name tasks, are transitive and start in order, and
+-- different tasks on one processor start at different times.
+private def Valid (l : List ℕ) (m : ℕ) (es : List (ℕ × ℕ)) (d : ℕ) (ps ts : List ℕ) : Prop :=
+  m = 2 ∧ 0 < d ∧ ps.length = l.length ∧ ts.length = l.length ∧
+  (∀ a ∈ l, a = 1) ∧ (∀ a ∈ ps, a < m) ∧ (∀ a ∈ ts, a < d) ∧
+  (∀ p ∈ es, ∀ q ∈ es, p.2 = q.1 → (p.1, q.2) ∈ es) ∧
   (∀ z ∈ es, (z.1 < l.length ∧ z.2 < l.length) ∧ ts.getD z.1 0 < ts.getD z.2 0) ∧
-  Separate js ps ts
+  ∀ a ∈ List.range l.length, ∀ b ∈ List.range l.length,
+    a ≠ b → ps.getD a 0 = ps.getD b 0 → ts.getD a 0 ≠ ts.getD b 0
 
-private def raw (x w : Bits) : Bool :=
-  let r := afterFrame (firstFrame x)
-  check (firstFrame (firstFrame x)) (firstFrame r) (firstFrame (afterFrame r))
-    (afterFrame (afterFrame r)) (afterFrame x) (firstFrame w)
-    (firstFrame (afterFrame w)) (afterFrame (afterFrame w))
+-- The conditions `Valid` as a Boolean test on an instance and a list of start times.
+private def check (z : DedicatedProcessorsInstance × List ℕ) : Bool :=
+  decide (z.1.1.2.1 = 2) && decide (0 < z.1.1.2.2.2) &&
+    decide (z.1.2.length = z.1.1.1.length) && decide (z.2.length = z.1.1.1.length) &&
+    z.1.1.1.all (fun a => decide (a = 1)) && z.1.2.all (fun a => decide (a < z.1.1.2.1)) &&
+    z.2.all (fun a => decide (a < z.1.1.2.2.2)) &&
+    z.1.1.2.2.1.all (fun p => z.1.1.2.2.1.all fun q =>
+      !decide (p.2 = q.1) || decide ((p.1, q.2) ∈ z.1.1.2.2.1)) &&
+    z.1.1.2.2.1.all (fun p => decide (p.1 < z.1.1.1.length) && decide (p.2 < z.1.1.1.length) &&
+      decide (z.2.getD p.1 0 < z.2.getD p.2 0)) &&
+    (List.range z.1.1.1.length).all fun a => (List.range z.1.1.1.length).all fun b =>
+      decide (a = b) || !decide (z.1.2.getD a 0 = z.1.2.getD b 0) ||
+        !decide (z.2.getD a 0 = z.2.getD b 0)
 
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := DedicatedProcessorsInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && raw q.1 q.2
+private theorem check_iff {l ps ts : List ℕ} {m d : ℕ} {es : List (ℕ × ℕ)} :
+    check (((l, m, es, d), ps), ts) = true ↔ Valid l m es d ps ts := by
+  simp only [check, Valid, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, and_assoc, or_assoc, ne_eq,
+    imp_iff_not_or, not_not]
 
-private theorem verify_iff {x w : Bits} {l ps js ts : List ℕ} {m d n : ℕ} {es : Edges}
-    (hx : bitDecode x = some ((l, m, es, d), ps)) (hw : bitDecode w = some (n, js, ts)) :
-    verify (x, w) = true ↔ Valid l m es d ps n js ts := by
-  obtain ⟨hi, hp⟩ := decode_pair_fields hx
-  obtain ⟨hl, hr⟩ := decode_pair_fields hi
-  obtain ⟨hm, hs⟩ := decode_pair_fields hr
-  obtain ⟨he, hd⟩ := decode_pair_fields hs
-  obtain ⟨hn, hu⟩ := decode_pair_fields hw
-  obtain ⟨hj, ht⟩ := decode_pair_fields hu
-  have h₁ : decodeNat (bitEncode (1 : ℕ)) = 1 := natRead (bitDecode_bitEncode _)
-  have h₂ : decodeNat (bitEncode (2 : ℕ)) = 2 := natRead (bitDecode_bitEncode _)
-  have h₀ : decodeNat [] = 0 := rfl
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, raw, check, Bool.and_eq_true,
-    frameCountEq_decode hl, frameCountEq_decode hp, frameCountEq_decode ht, enum_iff hj,
-    natRead hm, natRead hd, natRead hn, h₀, h₂, decide_eq_true_eq, closed_iff he,
-    slots_iff hj hp ht, and_assoc, Valid]
-  rw [every hl (fun a => a = 1) (fun b a ha => by simp only [natRead ha, h₁, decide_eq_true_eq]),
-    every hp (fun a => a < m) (fun b a ha => by
-      simp only [natRead ha, natRead hm, decide_eq_true_eq]),
-    every ht (fun a => a < d) (fun b a ha => by
-      simp only [natRead ha, natRead hd, decide_eq_true_eq])]
-  have hedge : allF edgeOK (delimit (firstFrame (firstFrame x)) ++ afterFrame (afterFrame w))
-      (firstFrame (afterFrame (afterFrame (firstFrame x)))) = true ↔
-      ∀ z ∈ es, (z.1 < l.length ∧ z.2 < l.length) ∧ ts.getD z.1 0 < ts.getD z.2 0 := by
-    apply every he
-    intro b z hz
-    obtain ⟨ha, hb⟩ := decode_pair_fields hz
-    simp [edgeOK, frameLt_decode hl, lookup ht, natRead ha, natRead hb]
-  simp only [hedge, and_assoc]
-
-private theorem polyRaw {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => raw (X s) (W s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hs : IsPolyTime fun s => sameEdge (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (f.comp f) (a.comp f)) (polyNatEq (f.comp a) (a.comp a))
-  have hf : IsPolyTime fun s => follows (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyNatEq ((f.comp f).comp a) (a.comp f)))
-      (polyAnyF hs (polyPack ((f.comp f).comp f) (a.comp a)) (f.comp a))
-  have hc : IsPolyTime fun s => allF follows (delimit (afterFrame s) ++ firstFrame s)
-      (firstFrame s) := polyAllF hf (polyPack a f) f
-  have he : IsPolyTime fun s => edgeOK (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyFrameLt (a.comp f) (f.comp f))
-      (polyFrameLt (a.comp a) (f.comp f)))
-      (polyNatLt (polyFrameAt (a.comp f) (f.comp a)) (polyFrameAt (a.comp a) (f.comp a)))
-  have p := (f.comp a).comp f
-  have t := (f.comp a).comp a
-  have hsep : IsPolyTime fun s => separate (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (polyNatEq (f.comp f) a)
-      (polyNotB (polyNatEq (polyFrameAt (f.comp f) p) (polyFrameAt a p))))
-      (polyNotB (polyNatEq (polyFrameAt (f.comp f) t) (polyFrameAt a t)))
-  have hrow : IsPolyTime fun s => rows (firstFrame s) (afterFrame s) :=
-    polyAllF hsep (polyPack a (f.comp a)) (f.comp f)
-  have hl := (hx.comp f).comp f
-  have hr := (hx.comp f).comp a
-  have hm := hr.comp f
-  have hes := (hr.comp a).comp f
-  have hd := (hr.comp a).comp a
-  have hp := hx.comp a
-  have hn := hw.comp f
-  have hj := (hw.comp a).comp f
-  have ht := (hw.comp a).comp a
-  have henum : IsPolyTime fun s => enumOK (firstFrame (W s)) (firstFrame (afterFrame (W s))) :=
-    combine Bool.and (polyFrameCountEq hn hj)
-      (polyAll2 (P := fun _ x y => decide (decodeNat x < decodeNat y))
-        (polyNatLt (a.comp f) (a.comp a)) hn hj ((polyAppend hj (hn.comp polyDelimit)).comp a))
-  have h₁ := combine Bool.and (polyNatEq hm (polyConst (bitEncode (2 : ℕ))))
-    (polyNatLt (polyConst []) hd)
-  have h₂ := combine Bool.and (combine Bool.and (combine Bool.and h₁
-    (polyFrameCountEq hn hl)) (polyFrameCountEq hn hp)) (polyFrameCountEq hn ht)
-  have h₃ := combine Bool.and (combine Bool.and h₂ henum)
-    (polyAllF (P := fun c b => decide (decodeNat b = decodeNat c))
-      (polyNatEq a f) (polyConst (bitEncode (1 : ℕ))) hl)
-  have h₄ := combine Bool.and (combine Bool.and h₃
-    (polyAllF (P := fun c b => decide (decodeNat b < decodeNat c)) (polyNatLt a f) hm hp))
-    (polyAllF (P := fun c b => decide (decodeNat b < decodeNat c)) (polyNatLt a f) hd ht)
-  have h₅ := polyAllF (P := fun r b => allF follows (delimit b ++ r) r) hc hes hes
-  exact combine Bool.and (combine Bool.and (combine Bool.and h₄ h₅)
-    (polyAllF he (polyPack hl ht) hes)) (polyAllF hrow (polyPack hj (polyPack hp ht)) hj)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have hi : PolyDecodable DedicatedProcessorsInstance :=
-    polyDecodable_prod (polyDecodable_prod hl (polyDecodable_prod hn
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn hn)) hn))) hl
-  have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_prod hl hl)
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) (polyRaw hx hw)
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check
+  fun_prop
 
 private theorem unitLength {i : PrecedenceConstrainedSchedulingInstance}
     (h : ∀ a ∈ i.1, a = 1) (u : Task i) : taskLength i u = 1 :=
@@ -362,10 +93,10 @@ private theorem capacity (i : DedicatedProcessorsInstance) (hw : WellFormed i)
   · intro a ha b hb he
     exact Classical.byContradiction fun h => hs a b h he ((time a ha).trans (time b hb).symm)
 
-private theorem sound {l ps js ts : List ℕ} {m d n : ℕ} {es : Edges}
-    (h : Valid l m es d ps n js ts) :
+private theorem sound {l ps ts : List ℕ} {m d : ℕ} {es : List (ℕ × ℕ)}
+    (h : Valid l m es d ps ts) :
     WellFormed ((l, m, es, d), ps) ∧ DedicatedProcessorsFeasible ((l, m, es, d), ps) := by
-  obtain ⟨hm, hd, rfl, hp, hlen, rfl, hl, hps, ht, hc, he, hs⟩ := h
+  obtain ⟨hm, hd, hp, hlen, hl, hps, ht, hc, he, hs⟩ := h
   let i : DedicatedProcessorsInstance := ((l, m, es, d), ps)
   let σ : Task i.1 → ℕ := fun a => ts.getD a.val 0
   have order (a b : Task i.1) (hab : Prec i.1 a b) : σ a < σ b :=
@@ -395,10 +126,10 @@ private theorem sound {l ps js ts : List ℕ} {m d n : ℕ} {es : Edges}
     rw [unitLength hw.1.1.1, unitLength hw.1.1.1]
     exact lt_or_gt_of_ne (sep a b hne hab)
 
-private theorem complete {l ps : List ℕ} {m d : ℕ} {es : Edges}
+private theorem complete {l ps : List ℕ} {m d : ℕ} {es : List (ℕ × ℕ)}
     (hw : WellFormed ((l, m, es, d), ps))
     (hf : DedicatedProcessorsFeasible ((l, m, es, d), ps)) :
-    ∃ ts : List ℕ, Valid l m es d ps l.length (List.range l.length) ts := by
+    ∃ ts : List ℕ, Valid l m es d ps ts := by
   obtain ⟨⟨⟨hl, _, he, ho, hd⟩, hp, hps⟩, hm⟩ := hw
   obtain ⟨σ, _, ht, hr, hs⟩ := hf
   let i : PrecedenceConstrainedSchedulingInstance := (l, m, es, d)
@@ -410,7 +141,7 @@ private theorem complete {l ps : List ℕ} {m d : ℕ} {es : Edges}
       exact a.isLt
     rw [List.getD_eq_getElem _ _ ha]
     simp [ts]
-  refine ⟨ts, hm, hd, rfl, hp, List.length_ofFn, rfl, hl, hps, ?_, ?_, ?_, ?_⟩
+  refine ⟨ts, hm, hd, hp, List.length_ofFn, hl, hps, ?_, ?_, ?_, ?_⟩
   · intro v hv
     obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hv
     have := ht a
@@ -441,47 +172,19 @@ private theorem complete {l ps : List ℕ} {m d : ℕ} {es : Edges}
     rw [read u, read v]
     omega
 
-private theorem inputBounds {x : Bits} {l ps : List ℕ} {m d : ℕ} {es : Edges}
-    (hx : bitDecode x = some ((l, m, es, d), ps)) :
-    l.length ≤ x.length ∧ d.size ≤ x.length + 1 := by
-  obtain ⟨i, p, rfl, hi, _⟩ := decoded_pair_parts hx
-  have hl := decoded_fst_list_length_le hi
-  obtain ⟨u, r, rfl, _, hr⟩ := decoded_pair_parts hi
-  obtain ⟨v, s, rfl, _, hs⟩ := decoded_pair_parts hr
-  obtain ⟨e, b, rfl, _, hb⟩ := decoded_pair_parts hs
-  have hd := Cslib.Complexity.FramedCNF.length_normalizeNat_le b
-  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, natRead hb,
-    BinaryNatEncoding.length_encodeNat] at hd
-  simp only [List.length_append, length_delimit] at hl ⊢
-  omega
-
-open Polynomial in
-private noncomputable def bound : Polynomial ℕ :=
-  2 * (X + 1) + 1 + (2 * (X * (2 * X + 1)) + 1 + X * (2 * (X + 1) + 1))
-
-private theorem short {x : Bits} {l ps ts : List ℕ} {m d : ℕ} {es : Edges}
-    (hx : bitDecode x = some ((l, m, es, d), ps))
-    (h : Valid l m es d ps l.length (List.range l.length) ts) :
-    (bitEncode (l.length, List.range l.length, ts)).length ≤ bound.eval x.length := by
-  obtain ⟨hl, hd⟩ := inputBounds hx
-  obtain ⟨_, _, _, _, ht, _, _, _, htime, _⟩ := h
-  have hj := bounded_nat_list_encode_length_le (List.range l.length) x.length
-    (by simpa using hl) (fun a ha => (List.mem_range.mp ha).trans_le hl)
-  have hb := (list_nat_encode_length_le ts (x.length + 1)
-    (fun a ha => (Nat.size_le_size (htime a ha).le).trans hd)).trans
-      (Nat.mul_le_mul_right _ (ht.trans_le hl))
-  have hn : l.length.size ≤ x.length + 1 := by
-    apply Nat.size_le.mpr
-    apply hl.trans_lt
-    clear hl hd hx hj hb
-    generalize x.length = k
-    induction k with
-    | zero => decide
-    | succ k ih => rw [pow_succ]; omega
-  change (delimit (bitEncode l.length) ++ (delimit (bitEncode (List.range l.length)) ++
-    bitEncode ts)).length ≤ _
-  simp [bound, length_delimit]
-  omega
+-- Start times satisfying `Valid` have an encoding of length at most `n * (2 * n + 1)`, where `n` is
+-- the length of the encoding of the instance.
+private theorem length_encode_starts {l ps ts : List ℕ} {m d : ℕ} {es : List (ℕ × ℕ)}
+    (h : Valid l m es d ps ts) :
+    (bitEncode ts).length ≤ (Polynomial.X * (2 * Polynomial.X + 1) : Polynomial ℕ).eval
+      (bitEncode (((l, m, es, d), ps) : DedicatedProcessorsInstance)).length := by
+  obtain ⟨_, _, _, hlen, _, _, htime, _⟩ := h
+  have hl := PolyRaw.length_le_encode_list l
+  have hts := PolyRaw.length_encode_list_le ts (bitEncode d).length
+    fun a ha => PolyRaw.length_encode_nat_mono (htime a ha).le
+  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one,
+    Polynomial.eval_ofNat, PolyRaw.length_encode_prod]
+  exact hts.trans (Nat.mul_le_mul (by omega) (by omega))
 
 end Helpers
 
@@ -490,22 +193,21 @@ has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem twoDedicatedProcessorPrecedenceScheduling_mem_NP :
     twoDedicatedProcessorPrecedenceSchedulingDec ∈ Cslib.Complexity.NP
     := by
-  classical
-  refine ⟨bound, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := DedicatedProcessorsInstance) x with
-  | none => simp [twoDedicatedProcessorPrecedenceSchedulingDec, hx, verify]
-  | some i =>
-    obtain ⟨⟨l, m, es, d⟩, ps⟩ := i
-    simp only [twoDedicatedProcessorPrecedenceSchedulingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨ts, h⟩ := complete hw hf
-      exact ⟨_, short hx h, (verify_iff hx (bitDecode_bitEncode _)).mpr h⟩
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨n, js, ts⟩ := c
-        exact sound ((verify_iff hx hw).mp hv)
+  have hn := polyCanonical_nat
+  have hn' := polyDecodable_nat
+  have hl := polyCanonical_list hn
+  have hl' := polyDecodable_list hn'
+  refine mem_NP_of_polyRaw
+    (P := fun i : DedicatedProcessorsInstance => WellFormed i ∧ DedicatedProcessorsFeasible i)
+    (polyCanonical_prod (polyCanonical_prod hl (polyCanonical_prod hn (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_prod hn hn)) hn))) hl)
+    (polyDecodable_prod (polyDecodable_prod hl' (polyDecodable_prod hn' (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod hn' hn')) hn'))) hl')
+    hl hl' (fun x => ?_) polyRaw_check (fun _ _ h => sound (check_iff.mp h))
+    (Polynomial.X * (2 * Polynomial.X + 1)) fun _ ⟨hw, hf⟩ => ?_
+  · unfold twoDedicatedProcessorPrecedenceSchedulingDec
+    cases bitDecode (α := DedicatedProcessorsInstance) x <;> simp
+  · obtain ⟨ts, h⟩ := complete hw hf
+    exact ⟨ts, check_iff.mpr h, length_encode_starts h⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceScheduling
