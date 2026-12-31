@@ -84,13 +84,6 @@ private instance Gover_initial {C : Type u} [Category.{v} C]
       (by apply Subtype.ext; exact e.map_val), ?_⟩
     exact IsCofiltered.eq_condition s s'
 
-private def overFiberIso {C : Type u} [Category.{v} C]
-    (J : GrothendieckTopology C) (p : J.Point.{max u v}) {V : C}
-    (xV : p.fiber.obj V) (F : Sheaf J CommMonCat.{max u v}) :
-    (p.over xV).sheafFiber.obj ((J.overPullback CommMonCat V).obj F) ≅
-      p.sheafFiber.obj F :=
-  Functor.Final.colimitIso (Gover J p xV).op ((Functor.Elements.π p.fiber).op ⋙ F.obj)
-
 private def presheafConstFiberIso
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     (p : J.Point.{max u v}) (P : CommMonCat.{max u v}) :
@@ -115,21 +108,11 @@ private def quotCon {P K : CommMonCat.{w}} (a : K ⟶ P) : Con P where
       exact ⟨k', k, h.symm⟩
     · rintro p q r ⟨k₁, k₁', h₁⟩ ⟨k₂, k₂', h₂⟩
       refine ⟨k₁ * k₂, k₂' * k₁', ?_⟩
-      simp only [map_mul]
-      calc
-        p * (a k₁ * a k₂) = (p * a k₁) * a k₂ := (mul_assoc ..).symm
-        _ = (q * a k₁') * a k₂ := congrArg (· * a k₂) h₁
-        _ = (q * a k₂) * a k₁' := by ac_rfl
-        _ = (r * a k₂') * a k₁' := congrArg (· * a k₁') h₂
-        _ = r * (a k₂' * a k₁') := mul_assoc ..
+      rw [map_mul, map_mul, ← mul_assoc, h₁, mul_right_comm, h₂, mul_assoc]
   mul' := by
     rintro p q r s ⟨k₁, k₁', h₁⟩ ⟨k₂, k₂', h₂⟩
     refine ⟨k₁ * k₂, k₁' * k₂', ?_⟩
-    simp only [map_mul]
-    calc
-      (p * r) * (a k₁ * a k₂) = (p * a k₁) * (r * a k₂) := by ac_rfl
-      _ = (q * a k₁') * (s * a k₂') := congrArg₂ (· * ·) h₁ h₂
-      _ = (q * s) * (a k₁' * a k₂') := by ac_rfl
+    rw [map_mul, map_mul, mul_mul_mul_comm, h₁, h₂, mul_mul_mul_comm]
 
 private abbrev quotObj {P K : CommMonCat.{w}} (a : K ⟶ P) : CommMonCat.{w} :=
   CommMonCat.of (quotCon a).Quotient
@@ -142,14 +125,6 @@ private theorem quotMk_image_eq_one {P K : CommMonCat.{w}} (a : K ⟶ P) (k : K)
   apply (quotCon a).eq.mpr
   exact ⟨1, k, by simp⟩
 
-private theorem integralRightCancel {P : CommMonCat.{w}}
-    (hP : IsIntegralMonoid P) : IsRightCancelMul P where
-  mul_right_cancel c := by
-    intro x y h
-    apply hP
-    have hm := congrArg (Algebra.GrothendieckGroup.of (M := P)) h
-    exact mul_right_cancel (by simpa only [map_mul] using hm)
-
 private theorem quotRightCancel {P K : CommMonCat.{w}} (a : K ⟶ P)
     (hP : IsIntegralMonoid P) : IsRightCancelMul (quotObj a) where
   mul_right_cancel c := by
@@ -160,7 +135,7 @@ private theorem quotRightCancel {P K : CommMonCat.{w}} (a : K ⟶ P)
     obtain ⟨k, k', hk⟩ := (quotCon a).eq.mp h
     apply (quotCon a).eq.mpr
     refine ⟨k, k', ?_⟩
-    let : IsRightCancelMul P := integralRightCancel hP
+    let : IsRightCancelMul P := Function.Injective.isRightCancelMul of hP (map_mul of)
     apply mul_right_cancel (b := c)
     simpa only [mul_assoc, mul_comm, mul_left_comm] using hk
 
@@ -206,33 +181,19 @@ private theorem quotRootClosed {P K : CommMonCat.{w}} (a : K ⟶ P)
   obtain ⟨x, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) x
   obtain ⟨y, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) y
   change of (quotMk a p) = (of (quotMk a x) / of (quotMk a y)) ^ n at hp
-  -- `G(quotObj a)` maps onto `G(P) ⧸ range (groupMap a)`, compatibly with `G(P)`.
-  let N : Subgroup (Algebra.GrothendieckGroup P) := (groupMap a).range
-  let π : Algebra.GrothendieckGroup P →* Algebra.GrothendieckGroup P ⧸ N :=
-    QuotientGroup.mk' N
-  have hπa (k : K) : (CommMonCat.ofHom (π.comp (of (M := P)))) (a k) = 1 := by
-    change π (of (a k)) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact ⟨of k, groupMap_of a k⟩
-  let ψ := quotDesc (CommMonCat.ofHom (π.comp (of (M := P)))) hπa
-  let Ψ : Algebra.GrothendieckGroup (quotObj a) →* Algebra.GrothendieckGroup P ⧸ N :=
-    lift ψ.hom
-  have hΨ : Ψ.comp (groupMap (quotMk a)) = π := by
-    apply lift.symm.injective
-    ext x
-    change Ψ (groupMap (quotMk a) (of x)) = π (of x)
-    rw [groupMap_of]
-    exact DFunLike.congr_fun (lift.symm_apply_apply ψ.hom) (quotMk a x)
-  have h1 : groupMap (quotMk a) (of p) = groupMap (quotMk a) ((of x / of y) ^ n) := by
-    rw [map_pow, map_div, groupMap_of, groupMap_of, groupMap_of]
-    exact hp
-  have e1 (z) : Ψ (groupMap (quotMk a) z) = π z := DFunLike.congr_fun hΨ z
-  have h2 : π (of p) = π ((of x / of y) ^ n) := by
-    rw [← e1, ← e1]
-    exact congrArg Ψ h1
-  obtain ⟨z, ⟨w, rfl⟩, hz⟩ := (QuotientGroup.mk'_eq_mk' N).mp h2
-  obtain ⟨k, k', rfl⟩ := groupification_fraction w
-  rw [map_div, groupMap_of, groupMap_of] at hz
+  -- Clear the denominator in the quotient groupification. The common factor
+  -- witnessing equality in the localization cancels in the chart groupification.
+  rw [div_pow, eq_div_iff_mul_eq'] at hp
+  have he : of (quotMk a (p * y ^ n)) = of (quotMk a (x ^ n)) := by
+    simpa only [map_mul, map_pow] using hp
+  obtain ⟨⟨c, _⟩, hc⟩ := (Localization.monoidOf (⊤ : Submonoid (quotObj a))).exists_of_eq he
+  obtain ⟨c, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) c
+  obtain ⟨k, k', hk⟩ := (quotCon a).eq.mp hc
+  have hz : of p * (of (a k) / of (a k')) = (of x / of y) ^ n := by
+    rw [div_pow, ← mul_div_assoc, div_eq_div_iff_mul_eq_mul]
+    apply mul_left_cancel (a := of c)
+    rw [mul_assoc c, mul_assoc c, mul_right_comm p] at hk
+    simpa only [map_mul, map_pow] using congrArg of hk
   cases n with
   | zero => omega
   | succ m =>
@@ -317,12 +278,11 @@ private def quotientIso {P K T Q : CommMonCat.{w}}
 
 private theorem isoFine {P Q : CommMonCat.{w}} (hP : IsFineMonoid P)
     (e : P ≅ Q) : IsFineMonoid Q := by
-  let : IsRightCancelMul P := integralRightCancel hP.1
-  refine fine_of_surjective hP.2 ⟨fun c x y h => ?_⟩ e.hom.hom
-    (ConcreteCategory.bijective_of_isIso e.hom).2
-  apply (ConcreteCategory.bijective_of_isIso e.inv).1
-  have he := congrArg e.inv h
-  exact mul_right_cancel (by simpa only [map_mul] using he)
+  let f := of.comp e.inv.hom
+  have hinj : Function.Injective f := fun _ _ h =>
+    (ConcreteCategory.bijective_of_isIso e.inv).1 (hP.1 h)
+  exact fine_of_surjective hP.2 (hinj.isRightCancelMul f (map_mul f))
+    e.hom.hom (ConcreteCategory.bijective_of_isIso e.hom).2
 
 private theorem isoSharp {P Q : CommMonCat.{w}} (hP : IsSharpMonoid P)
     (e : P ≅ Q) : IsSharpMonoid Q := by
@@ -351,10 +311,9 @@ private theorem chartQuotientPresentation
   let R := J.overPullback CommMonCat V
   let F := (p.over xV).sheafFiber (A := CommMonCat)
   let H := R ⋙ F
-  let : PreservesFiniteLimits H :=
-    preservesFiniteLimits_of_natIso (overFiberNatIso J p xV).symm
-  let : PreservesFiniteColimits H :=
-    preservesFiniteColimits_of_natIso (overFiberNatIso J p xV).symm
+  let fiberIso := overFiberNatIso J p xV
+  let : PreservesFiniteLimits H := preservesFiniteLimits_of_natIso fiberIso.symm
+  let : PreservesFiniteColimits H := preservesFiniteColimits_of_natIso fiberIso.symm
   let a₀ := pullback.fst (chart.map ≫ R.map (alpha J L)) (R.map (unitInclusion J O))
   let a := F.map a₀
   let f := F.map (chart.map ≫ R.map (alpha J L))
@@ -373,7 +332,7 @@ private theorem chartQuotientPresentation
   have hpaste := hchart.paste_vert hchar
   let e := quotientIso (terminalIsTerminal.isTerminalObj H) hpaste
   exact ⟨P, _, _, a, hP, ⟨(sheafConstFiberIso (J.over V) (p.over xV) P).symm⟩,
-    quotSharp f a himage, ⟨e ≪≫ overFiberIso J p xV (characteristic J L)⟩⟩
+    quotSharp f a himage, ⟨e ≪≫ fiberIso.app (characteristic J L)⟩⟩
 
 /-- Local fs charts give fine saturated sharp characteristic monoids. -/
 public theorem fs_characteristic
