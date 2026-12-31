@@ -26,14 +26,11 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.InducedPathMemNP
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.List.OfFn
+import Mathlib.Data.List.NodupEquivFin
+import Mathlib.Data.List.Perm.Subperm
 
 @[expose] public section
 
@@ -61,10 +58,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The binary vertex count can be exponential in the input length. The certificate records only
-edge endpoints, their positions and a covering list of at most `K` edges for the cut after
-each recorded position. The verifier checks the partial permutation and the covers by bounded
-quantification over the input and certificate lists, without enumerating isolated vertices.
+The binary vertex count can be exponential in the input length. For a well-formed instance
+with a feasible permutation, deleting the isolated vertices gives an order of the edge endpoints
+whose encoding has length at most the square of the canonical instance encoding length.
+The verifier checks well-formedness, requires a list of distinct vertices in range containing
+all endpoints, and checks that at most `K` edges cross each cut after a listed vertex.
+Appending the omitted vertices preserves these cuts and creates no new crossings.
 -/
 
 /-- An instance: vertex count `n` (vertices `0, ..., n - 1`), edge list, bound `K`. -/
@@ -96,231 +95,113 @@ noncomputable def minimumCutLinearArrangementDec :
   | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
   | none => false
 
-private abbrev Row := ℕ × ℕ × List (ℕ × ℕ)
-private abbrev Certificate := List Row
-
-private def check (i : MinimumCutLinearArrangementInstance) (c : Certificate) : Prop :=
-  WellFormed i ∧
-  (∀ r ∈ c, r.1 < i.1 ∧ r.2.1 < i.1 ∧ r.2.2.length ≤ i.2.2 ∧
-    ∀ s ∈ c, (r.1 = s.1 ↔ r.2.1 = s.2.1)) ∧
-  ∀ e ∈ i.2.1, ∃ u ∈ c, ∃ v ∈ c, u.1 = e.1 ∧ v.1 = e.2 ∧
-    ∀ r ∈ c, ((u.2.1 ≤ r.2.1 ∧ r.2.1 < v.2.1) ∨ (v.2.1 ≤ r.2.1 ∧ r.2.1 < u.2.1)) →
-      ∃ a ∈ r.2.2, a.1 = e.1 ∧ a.2 = e.2
-
--- Complete the partial position-to-vertex injection, filling gaps with isolated vertices.
-private theorem extend_rows {i : MinimumCutLinearArrangementInstance} {c : Certificate}
-    (h : check i c) : ∃ p : List ℕ, p.Perm (List.range i.1) ∧ ∀ r ∈ c, p.idxOf r.1 = r.2.1 := by
-  classical
-  let s : Set (Fin i.1) := {j | ∃ r ∈ c, r.2.1 = j.val}
-  let f : Fin i.1 → ℕ := fun j => if hj : j ∈ s then hj.choose.1 else 0
-  have hf (j : Fin i.1) (r : Row) (hr : r ∈ c) (he : r.2.1 = j.val) : f j = r.1 := by
-    have hj : j ∈ s := ⟨r, hr, he⟩
-    rw [show f j = hj.choose.1 from dite_eq_left hj]
-    exact ((h.2.1 _ hj.choose_spec.1).2.2.2 r hr).mpr (hj.choose_spec.2.trans he.symm)
-  have hm : Set.MapsTo f s (Finset.range i.1) := by
-    rintro j ⟨r, hr, he⟩
-    rw [hf j r hr he]
-    exact Finset.mem_range.mpr (h.2.1 _ hr).1
-  have hi : Set.InjOn f s := by
-    rintro j ⟨r, hr, he⟩ k ⟨t, ht, he'⟩ hjk
-    rw [hf j r hr he, hf k t ht he'] at hjk
-    exact Fin.ext (he.symm.trans ((((h.2.1 r hr).2.2.2 t ht).mp hjk).trans he'))
-  obtain ⟨g, hg⟩ := Set.MapsTo.exists_equiv_extend_of_card_eq (by simp) hm hi
-  let p := List.ofFn fun j => (g j).val
-  have hn : p.Nodup := List.nodup_ofFn.mpr (Subtype.val_injective.comp g.injective)
-  refine ⟨p, (List.perm_ext_iff_of_nodup hn List.nodup_range).mpr ?_, ?_⟩
-  · intro v
-    rw [List.mem_range, List.mem_ofFn]
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact Finset.mem_range.mp (g j).property
-    · intro hv
-      obtain ⟨j, hj⟩ := g.surjective ⟨v, Finset.mem_range.mpr hv⟩
-      exact ⟨j, congrArg Subtype.val hj⟩
-  · intro r hr
-    let j : Fin i.1 := ⟨r.2.1, (h.2.1 r hr).2.1⟩
-    have hj : j ∈ s := ⟨r, hr, rfl⟩
-    have hl : r.2.1 < p.length := by simpa only [p, List.length_ofFn] using (h.2.1 r hr).2.1
-    have he : p[r.2.1] = r.1 := by
-      rw [List.getElem_ofFn]
-      exact (hg j hj).trans (hf j r hr rfl)
-    simpa only [he] using hn.idxOf_getElem r.2.1 hl
-
 private def cut (p : List ℕ) (es : List (ℕ × ℕ)) (j : ℕ) :=
   es.filter fun e => (p.idxOf e.1 ≤ j ∧ j < p.idxOf e.2) ∨ (p.idxOf e.2 ≤ j ∧ j < p.idxOf e.1)
 
-private theorem mem_cut {p : List ℕ} {es : List (ℕ × ℕ)} {j : ℕ} {e : ℕ × ℕ} :
-    e ∈ cut p es j ↔ e ∈ es ∧
-      ((p.idxOf e.1 ≤ j ∧ j < p.idxOf e.2) ∨ (p.idxOf e.2 ≤ j ∧ j < p.idxOf e.1)) := by
-  simp only [cut, List.mem_filter, decide_eq_true_eq]
+private def check (i : MinimumCutLinearArrangementInstance) (c : List ℕ) : Prop :=
+  WellFormed i ∧ c.Nodup ∧ (∀ v ∈ c, v < i.1) ∧
+    (∀ e ∈ i.2.1, e.1 ∈ c ∧ e.2 ∈ c) ∧
+    ∀ j ∈ List.range c.length, (cut c i.2.1 j).length ≤ i.2.2
 
-private theorem sound {i : MinimumCutLinearArrangementInstance} {c : Certificate}
+-- Past the last interior cut, every endpoint lies on the left.
+private theorem cut_le {p : List ℕ} {es : List (ℕ × ℕ)} {k : ℕ}
+    (he : ∀ e ∈ es, e.1 ∈ p ∧ e.2 ∈ p)
+    (hc : ∀ j, j + 1 < p.length → (cut p es j).length ≤ k) (j : ℕ) :
+    (cut p es j).length ≤ k := by
+  by_cases hj : j + 1 < p.length
+  · exact hc j hj
+  have hz : cut p es j = [] := by
+    apply List.filter_eq_nil_iff.mpr
+    intro e h
+    have hu := List.idxOf_lt_length_of_mem (he e h).1
+    have hv := List.idxOf_lt_length_of_mem (he e h).2
+    simp only [decide_eq_true_eq]
+    omega
+  simp [hz]
+
+private theorem sound {i : MinimumCutLinearArrangementInstance} {c : List ℕ}
     (h : check i c) : MinimumCutLinearArrangementFeasible i := by
-  obtain ⟨p, hp, hrank⟩ := extend_rows h
-  refine ⟨p, hp, fun j _ => ?_⟩
-  change (cut p i.2.1 j).length ≤ i.2.2
-  let s := c.toFinset.filter fun r => r.2.1 ≤ j
-  have endpoints (e) (he : e ∈ cut p i.2.1 j) : ∃ u ∈ s, ∀ r ∈ c, u.2.1 ≤ r.2.1 →
-      r.2.1 ≤ j → e ∈ r.2.2 := by
-    obtain ⟨he', hc⟩ := mem_cut.mp he
-    obtain ⟨u, hu, v, hv, h₁, h₂, hcov⟩ := h.2.2 e he'
-    rw [← h₁, ← h₂, hrank u hu, hrank v hv] at hc
-    have cover (r) (hr : r ∈ c) (hx : (u.2.1 ≤ r.2.1 ∧ r.2.1 < v.2.1) ∨
-        (v.2.1 ≤ r.2.1 ∧ r.2.1 < u.2.1)) : e ∈ r.2.2 := by
-      obtain ⟨a, ha, ha₁, ha₂⟩ := hcov r hr hx
-      rwa [← Prod.ext ha₁ ha₂]
-    rcases hc with h' | h'
-    · exact ⟨u, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hu, h'.1⟩,
-        fun r hr hle hj => cover r hr (.inl ⟨hle, hj.trans_lt h'.2⟩)⟩
-    · exact ⟨v, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hv, h'.1⟩,
-        fun r hr hle hj => cover r hr (.inr ⟨hle, hj.trans_lt h'.2⟩)⟩
-  -- Every edge crossing j also crosses the last recorded position at or before j.
-  by_cases hs : s.Nonempty
-  · obtain ⟨r, hr, hmax⟩ := s.exists_max_image (fun a => a.2.1) hs
-    obtain ⟨hr', hj⟩ := Finset.mem_filter.mp hr
-    have hm := List.mem_toFinset.mp hr'
-    refine le_trans (List.Nodup.length_le_of_subset (h.1.1.1.filter _) ?_)
-      (h.2.1 r hm).2.2.1
-    intro e he
-    obtain ⟨u, hu, hc⟩ := endpoints e he
-    exact hc r hm (hmax u hu) hj
-  · have hz : cut p i.2.1 j = [] := List.eq_nil_iff_forall_not_mem.mpr fun e he => by
-      obtain ⟨u, hu, -⟩ := endpoints e he
-      exact hs ⟨u, hu⟩
-    simp [hz]
-
-private def witness (p : List ℕ) (es : List (ℕ × ℕ)) : Certificate :=
-  (es.map Prod.fst ++ es.map Prod.snd).map fun v => (v, p.idxOf v, cut p es (p.idxOf v))
-
-private theorem complete {i : MinimumCutLinearArrangementInstance} (hw : WellFormed i)
-    {p : List ℕ} (hp : p.Perm (List.range i.1))
-    (hc : ∀ j, j + 1 < i.1 → (cut p i.2.1 j).length ≤ i.2.2) :
-    check i (witness p i.2.1) := by
-  have mem (v : ℕ) (hv : v < i.1) : v ∈ p := hp.mem_iff.mpr (List.mem_range.mpr hv)
-  have lt (v : ℕ) (hv : v < i.1) : p.idxOf v < i.1 := by
-    simpa only [hp.length_eq, List.length_range] using List.idxOf_lt_length_iff.mpr (mem v hv)
-  have bound (j : ℕ) : (cut p i.2.1 j).length ≤ i.2.2 := by
-    by_cases hj : j + 1 < i.1
-    · exact hc j hj
-    have hz : cut p i.2.1 j = [] := List.eq_nil_iff_forall_not_mem.mpr fun e he => by
-      obtain ⟨he', h⟩ := mem_cut.mp he
-      have ha := lt e.1 (hw.1.2 e he').1
-      have hb := lt e.2 (hw.1.2 e he').2.1
-      omega
-    simp [hz]
-  refine ⟨hw, ?_, ?_⟩
-  · intro r hr
-    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hr
-    have hv' : v < i.1 := by
-      rcases List.mem_append.mp hv with h | h
-      · obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-        exact (hw.1.2 e he).1
-      · obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-        exact (hw.1.2 e he).2.1
-    refine ⟨hv', lt v hv', bound _, fun s hs => ?_⟩
-    obtain ⟨w, -, rfl⟩ := List.mem_map.mp hs
-    exact (List.idxOf_inj (mem v hv')).symm
-  · intro e he
-    refine ⟨_, List.mem_map.mpr ⟨e.1, List.mem_append.mpr (.inl (List.mem_map_of_mem he)), rfl⟩,
-      _, List.mem_map.mpr ⟨e.2, List.mem_append.mpr (.inr (List.mem_map_of_mem he)), rfl⟩,
-      rfl, rfl, fun r hr hx => ?_⟩
-    obtain ⟨w, -, rfl⟩ := List.mem_map.mp hr
-    exact ⟨e, mem_cut.mpr ⟨he, hx⟩, rfl, rfl⟩
-
-/-! ### Polynomial-time tests on decoded fields -/
+  obtain ⟨-, hd, hv, he, hc⟩ := h
+  have hs : c.Subperm (List.range i.1) := hd.subperm fun v h => List.mem_range.mpr (hv v h)
+  have hp := List.subperm_append_diff_self_of_count_le (List.subperm_ext_iff.mp hs)
+  refine ⟨_, hp, fun j _ => ?_⟩
+  have eq : cut (c ++ (List.range i.1).diff c) i.2.1 j = cut c i.2.1 j := by
+    apply List.filter_congr
+    intro e h
+    rw [List.idxOf_append_of_mem (he e h).1, List.idxOf_append_of_mem (he e h).2]
+  change (cut _ _ _).length ≤ _
+  rw [eq]
+  exact cut_le he (fun j hj => hc j (List.mem_range.mpr (by omega))) j
 
 open MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open DecodedInputTests
 
--- The identity coloring with n colors checks exactly the simple-graph conditions, even for n = 0.
-private theorem identity_coloring (n : ℕ) (es : List (ℕ × ℕ)) :
-    GraphColoring.Verification.ok n n es es = true ↔ GraphColoring.WellFormed (n, es, n) :=
-  ⟨fun h => (GraphColoring.Verification.sound h).1, InducedPath.ok_self⟩
+private theorem complete {i : MinimumCutLinearArrangementInstance} (hw : WellFormed i)
+    (hf : MinimumCutLinearArrangementFeasible i) :
+    ∃ c, check i c ∧ (bitEncode c).length ≤ (bitEncode i).length ^ 2 := by
+  obtain ⟨p, hp, hc⟩ := hf
+  let ends := i.2.1.map Prod.fst ++ i.2.1.map Prod.snd
+  let c := p.filter fun v => v ∈ ends
+  have hd := hp.nodup_iff.mpr List.nodup_range
+  have hcd : c.Nodup := hd.filter _
+  have hv (v) (h : v ∈ c) : v < i.1 :=
+    List.mem_range.mp (hp.mem_iff.mp (List.mem_filter.mp h).1)
+  have he (e) (h : e ∈ i.2.1) : e.1 ∈ p ∧ e.2 ∈ p :=
+    ⟨hp.mem_iff.mpr (List.mem_range.mpr (hw.1.2 e h).1),
+      hp.mem_iff.mpr (List.mem_range.mpr (hw.1.2 e h).2.1)⟩
+  have hce (e) (h : e ∈ i.2.1) : e.1 ∈ c ∧ e.2 ∈ c := by
+    simp only [c, List.mem_filter, decide_eq_true_eq, ends, List.mem_append]
+    exact ⟨⟨(he e h).1, .inl (List.mem_map_of_mem h)⟩, ⟨(he e h).2, .inr (List.mem_map_of_mem h)⟩⟩
+  refine ⟨c, ⟨hw, hcd, hv, hce, ?_⟩, ?_⟩
+  · -- The embedding sends each cut of the filtered list to a cut of the original order.
+    obtain ⟨f, hf⟩ := List.sublist_iff_exists_orderEmbedding_getElem?_eq.mp
+      (show c.Sublist p from List.filter_sublist)
+    have pos (v) (h : v ∈ c) : p.idxOf v = f (c.idxOf v) := by
+      apply (hd.getElem?_inj (List.idxOf_lt_length_of_mem (List.mem_filter.mp h).1)).mp
+      rw [← hf, List.getElem?_idxOf h, List.getElem?_idxOf (List.mem_filter.mp h).1]
+    intro j _
+    have eq : cut p i.2.1 (f j) = cut c i.2.1 j := by
+      apply List.filter_congr
+      intro e h
+      simp only [pos _ (hce e h).1, pos _ (hce e h).2, f.le_iff_le, f.lt_iff_lt]
+    rw [← eq]
+    exact cut_le he (fun j hj => hc j (by simpa only [hp.length_eq, List.length_range] using hj)) _
+  · have hl := hcd.length_le_of_subset (show c ⊆ ends from fun _ h =>
+      of_decide_eq_true (List.mem_filter.mp h).2)
+    simp only [ends, List.length_append, List.length_map] at hl
+    refine (length_bitEncode_list_le (m := i.1.size) ?_).trans ?_
+    · intro v h
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact Nat.size_le_size (hv v h).le
+    rw [pow_two, length_bitEncode_prod, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := PolyRaw.length_le_encode_list i.2.1
+    exact Nat.mul_le_mul (by omega) (by omega)
 
-private theorem test_check : Checks (fun q : MinimumCutLinearArrangementInstance × Certificate =>
-    check q.1 q.2) := by
-  have i : Reads (fun q : MinimumCutLinearArrangementInstance × Certificate => q.1) :=
-    Reads.self.fst
-  have edges := Checks.colour i.fst i.snd.fst i.snd.fst
-  simp only [identity_coloring] at edges
-  unfold check
-  apply Checks.and (edges.and (Checks.lt (Reads.const 0) i.snd.snd))
-  -- The remaining clauses only compare fields and lengths inside bounded quantifiers.
-  simp only [iff_iff_implies_and_implies]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.imp
-    | apply Checks.eq
-    | apply Checks.lt
-    | apply Checks.lengthLe
-    | apply Decoded.Reads.le
-    | exact Reads.self
-    | apply Reads.fst
-    | apply Reads.snd
-
-/-! ### Certificate size -/
-
--- Each cover is a sublist of the edge list. Its entries use the binary size of n, not n.
-private theorem witness_length {x : List Bool} {i : MinimumCutLinearArrangementInstance}
-    (hx : bitDecode x = some i) {p : List ℕ} (h : check i (witness p i.2.1)) :
-    (bitEncode (witness p i.2.1)).length ≤ 64 * (x.length + 1) ^ 3 := by
-  have hm := decoded_middle_list_length_le hx
-  have hn : i.1.size ≤ x.length + 1 := by
-    have hb := (decode_pair_fields hx).1
-    rw [← (Option.some.inj hb : Computability.decodeNat (firstFrame x) = i.1),
-      ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    have := length_frames x
-    exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by omega)
-  let B := x.length * (2 * (3 * (x.length + 1) + 1) + 1)
-  have hcover (j : ℕ) : (bitEncode (cut p i.2.1 j)).length ≤ B := by
-    refine le_trans (length_bitEncode_list_le (m := 3 * (x.length + 1) + 1) ?_)
-      (Nat.mul_le_mul_right _ ((List.length_filter_le _ _).trans hm))
-    intro e he
-    have he' := h.1.1.2 e (mem_cut.mp he).1
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have hu := Nat.size_le_size he'.1.le
-    have hv := Nat.size_le_size he'.2.1.le
-    omega
-  let D := 4 * (x.length + 1) + 2 + B
-  have hrow (r : Row) (hr : r ∈ witness p i.2.1) : (bitEncode r).length ≤ D := by
-    have hu := Nat.size_le_size (h.2.1 r hr).1.le
-    have hv := Nat.size_le_size (h.2.1 r hr).2.1.le
-    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
-    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, D]
-    dsimp only at hu hv
-    have := hcover (p.idxOf v)
-    omega
-  refine (length_bitEncode_list_le hrow).trans ?_
-  have hl : (witness p i.2.1).length ≤ 2 * x.length := by
-    simp only [witness, List.length_map, List.length_append, two_mul]
-    exact Nat.add_le_add hm hm
-  refine (Nat.mul_le_mul_right _ hl).trans ?_
-  unfold D B
-  nlinarith [Nat.zero_le (x.length ^ 3)]
+open Classical in
+private theorem poly_check : PolyRaw (fun z : MinimumCutLinearArrangementInstance × List ℕ =>
+    decide (check z.1 z.2)) := by
+  simp only [check, WellFormed, cut, ← List.dedup_eq_self, ne_eq, ← Nat.not_lt,
+    List.decide_forall_mem, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **MINIMUM CUT LINEAR ARRANGEMENT belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumCutLinearArrangement_mem_NP :
     minimumCutLinearArrangementDec ∈ Cslib.Complexity.NP := by
   classical
-  have pairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi : PolyDecodable MinimumCutLinearArrangementInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod pairs polyDecodable_nat)
-  have hc : PolyDecodable Certificate := polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat pairs))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
-    hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) (fun x => ?_) test_check
-    (fun _ _ h => ⟨h.1, sound h⟩) ?_
+  have cp := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have dp := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod cp polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod dp polyDecodable_nat))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    (fun x => ?_) poly_check (fun _ _ h => ?_) (Polynomial.X ^ 2) ?_
   · cases hx : bitDecode (α := MinimumCutLinearArrangementInstance) x <;>
       simp [minimumCutLinearArrangementDec, hx]
-  · rintro x i hx ⟨hw, p, hp, hc⟩
-    have h := complete hw hp hc
-    exact ⟨_, h, by simpa using witness_length hx h⟩
+  · have hc := of_decide_eq_true h
+    exact ⟨hc.1, sound hc⟩
+  · rintro i ⟨hw, hf⟩
+    simpa only [decide_eq_true_eq, Polynomial.eval_pow, Polynomial.eval_X] using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangement
