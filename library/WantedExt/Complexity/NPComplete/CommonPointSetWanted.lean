@@ -41,7 +41,7 @@ Kann, whose measure is the number of points of `S'`.
 
 Points have rational coordinates: a point is a list of `d` rationals, and a rational is encoded
 as `((p, q), r)` with value `(p - q) / r` and `r > 0` (`QuadraticProgramming.RatCode`,
-`QuadraticProgramming.ratVal`, reused from `QuadraticProgrammingWanted`). A set `Sᵢ` is a list
+`QuadraticProgramming.ratVal`, reused from `QuadraticProgrammingDefs`). A set `Sᵢ` is a list
 of points (a repeated point denotes the same point), and points are read in
 `EuclideanSpace ℝ (Fin d)`. All numbers use the canonical binary encoding.
 

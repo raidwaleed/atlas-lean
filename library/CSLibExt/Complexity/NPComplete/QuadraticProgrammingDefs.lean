@@ -16,9 +16,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # QUADRATIC PROGRAMMING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.QuadraticProgrammingWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `CommonPointSetDefs`,
+`CSLibExt.Complexity.NPComplete.QuadraticProgrammingHardness` proves that SAT reduces to this
+problem, and `CSLibExt.Complexity.NPComplete.QuadraticProgrammingQuadraticProgrammingMemNP` proves
+that it is in NP.
+`CommonPointSetDefs`,
 `DeterministicMechanismDesignDominantStrategiesDefs`, `EuclideanTwoMeansDefs`,
 `MinimumAreaPolygonalizationDefs` and `SparseApproximationDefs` build on them.
 

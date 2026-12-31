@@ -38,7 +38,7 @@ The points are the list positions `Fin n`, each a list of `d` coordinates; a par
 clusters is a set `S` of points with `S` and its complement nonempty, so `WellFormed` asks for at
 least two points. A rational number is encoded as `((p, q), r)` with value `(p - q) / r` and
 `r > 0` (`QuadraticProgramming.RatCode`, `QuadraticProgramming.ratVal`, reused from
-`QuadraticProgrammingWanted`). All numbers use the canonical binary encoding.
+`QuadraticProgrammingDefs`). All numbers use the canonical binary encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
