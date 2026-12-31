@@ -138,22 +138,21 @@ private lemma lift {a : Space p A} (ha : IsClosedPoint A a)
     (hu : IsTopologicallyNilpotent (u : A.ring)) (g : A.ring →+* Ul F A.ring)
     (hgu : g u = diag F (u : A.ring))
     (hg : ∀ x, Germ.LiftPred (· ∈ A.plus) (g x) ↔ x ∈ A.plus) :
-    ∃ q : X.obj ⟶ A, spaceMap p q X.point = a ∧ q.hom u = X.obj.parameter ∧
-      ∀ x, ∃ z : X.R, z.val = g x ∧ q.hom x = X.f z := by
-  let j := g.codRestrict X.R (X.mem_of_map hu g hgu fun x ↦ (hg x).mpr)
-  let k := X.f.comp j
+    ∃ q : X.obj ⟶ A, spaceMap p q X.point = a ∧
+      ∀ x, ∃ h : g x ∈ X.R, q.hom x = X.f ⟨g x, h⟩ := by
+  let k := X.f.comp (g.codRestrict X.R (X.mem_of_map hu g hgu fun x ↦ (hg x).mpr))
   have he : k u = X.obj.parameter := X.param _ hgu
-  have hp (x : A.ring) : k x ∈ X.obj.plus ↔ x ∈ A.plus := (X.plus (j x)).trans (hg x)
+  have hp (x : A.ring) : k x ∈ X.obj.plus ↔ x ∈ A.plus := (X.plus _).trans (hg x)
   have hplus := fun x ↦ (hp x).mpr
-  let q : X.obj ⟶ A := ⟨k,
-    HuberPair.continuous_of_map_plus k hplus u (he.symm ▸ X.obj.parameter_nilpotent), hplus⟩
-  exact ⟨q, closed_map ha X.closed q hp, he, fun x ↦ ⟨j x, rfl, rfl⟩⟩
+  let q : X.obj ⟶ A := ⟨k, HuberPair.continuous_of_map_plus k hplus u
+    (he.symm ▸ X.obj.parameter_nilpotent), hplus⟩
+  exact ⟨q, closed_map ha X.closed q hp, fun x ↦ ⟨_, rfl⟩⟩
 
 private lemma map {a : Space p A} {b : Space p B} (q : B ⟶ A)
     (hu : IsTopologicallyNilpotent (u : A.ring)) (hq : q.hom u = v)
     (ha : IsClosedPoint A a) (hb : IsClosedPoint B b) :
     ∃ r : Y.obj ⟶ X.obj, (spaceMap p q b = a → spaceMap p r Y.point = X.point) ∧
-      ∀ z : X.R, ∃ w : Y.R, w.val = gm F q.hom z.val ∧ r.hom (X.f z) = Y.f w := by
+      ∀ z : X.R, ∃ h : gm F q.hom z.val ∈ Y.R, r.hom (X.f z) = Y.f ⟨_, h⟩ := by
   have hp (z : Ul F A.ring) (hz : Germ.LiftPred (· ∈ A.plus) z) :
       Germ.LiftPred (· ∈ B.plus) (gm F q.hom z) := by
     induction z using Germ.inductionOn with
@@ -180,11 +179,8 @@ private lemma map {a : Space p A} {b : Space p B} (q : B ⟶ A)
       apply Subtype.ext
       change (diag F (u : A.ring)) ^ n * diag F (↑(u ^ n)⁻¹ : A.ring) = 1
       rw [← map_pow, ← Units.val_pow_eq_pow_val, ← map_mul, Units.mul_inv, map_one]
-    have hks : k s = (↑(Y.obj.parameter ^ n)⁻¹ : Y.obj.ring) := by
-      have e := congrArg k he
-      rw [map_mul, map_pow, ht', ← Units.val_pow_eq_pow_val, map_one] at e
-      exact (Y.obj.parameter ^ n).mul_right_inj.mp (e.trans (Units.mul_inv _).symm)
-    rw [← hks, ← map_mul]
+    rw [Units.inv_eq_of_mul_eq_one_right (a := k s) (by
+      rw [Units.val_pow_eq_pow_val, ← ht', ← map_pow, ← map_mul, he, map_one]), ← map_mul]
     exact hv _ (by rw [map_mul, hz, mul_zero]; exact X.obj.plus.zero_mem)
   let l := X.f.liftOfSurjective X.onto ⟨k, hker⟩
   have hl (z : X.R) : l (X.f z) = k z := RingHom.liftOfSurjective_comp_apply _ _ _ z
@@ -195,7 +191,7 @@ private lemma map {a : Space p A} {b : Space p B} (q : B ⟶ A)
   have hlt : l X.obj.parameter = Y.obj.parameter := by rw [← ht, hl, ht']
   let r : Y.obj ⟶ X.obj := ⟨l, HuberPair.continuous_of_map_plus l hlp X.obj.parameter
     (hlt.symm ▸ Y.obj.parameter_nilpotent), hlp⟩
-  refine ⟨r, fun h ↦ closed_map X.closed Y.closed r ?_, fun z ↦ ⟨g z, rfl, hl z⟩⟩
+  refine ⟨r, fun h ↦ closed_map X.closed Y.closed r ?_, fun z ↦ ⟨_, hl z⟩⟩
   intro x
   refine ⟨?_, hlp x⟩
   obtain ⟨z, rfl⟩ := X.onto x
@@ -205,12 +201,10 @@ private lemma map {a : Space p A} {b : Space p B} (q : B ⟶ A)
       Germ.LiftPred (· ∈ A.plus) z := by
     induction z using Germ.inductionOn with
     | _ z =>
-      change ∀ᶠ i in (F : Filter I), q.hom (z i) ∈ B.plus at hz
-      filter_upwards [hz] with i hi
+      refine (Germ.liftPred_coe.mp hz).mono fun i hi ↦ ?_
       rw [← ha.2.2, ← h]
       change b.1.relation.vle (q.hom (z i)) (q.hom 1)
-      rw [map_one, hb.2.2]
-      exact hi
+      rwa [map_one, hb.2.2]
   exact hr z.val
 
 end Reduction
@@ -254,17 +248,12 @@ private lemma embed_germ {L T : Affine p} {l : Space p L} (hl : IsClosedPoint L 
     rw [φ.commutes]
     rfl
   · intro M q r h x
-    change gm F q.hom (gm F (algebraMap C L.ring) (φ x)) =
-      gm F r.hom (gm F (algebraMap C L.ring) (φ x))
-    induction φ x using Germ.inductionOn with
-    | _ f =>
-      apply Germ.coe_eq.mpr
-      apply Eventually.of_forall
-      intro i
-      obtain ⟨t, ht⟩ := (f i).property
-      change q.hom (f i).val = r.hom (f i).val
-      rw [← ht]
+    have e (b : C) : q.hom b = r.hom b := by
+      obtain ⟨_, t, rfl⟩ := b
       exact congrArg (fun k : M ⟶ T ↦ k.hom t) h
+    change gm F q.hom (gm F _ (φ x)) = gm F r.hom (gm F _ (φ x))
+    induction φ x using Germ.inductionOn with
+    | _ f => exact Germ.coe_eq.mpr (.of_forall fun i ↦ e (f i))
 
 -- Suppose `L` is a valued perfectoid field pair and the image of `T` in `L` is a subfield
 -- in which every monic polynomial of positive degree has a root. Then `L` has two embeddings
@@ -287,48 +276,26 @@ public theorem exists_two_copies {L T : Affine p} {l : Space p L} (hl : IsClosed
   let u := Units.map c.hom.toMonoidHom T.parameter
   have hu : IsTopologicallyNilpotent (u : L.ring) := T.parameter_nilpotent.map c.continuous
   obtain ⟨X⟩ := exists_reduction hk hl u hu
-  obtain ⟨d, hd, _, hd'⟩ := X.lift hl hu (diag F) rfl (fun _ ↦ Germ.liftPred_const_iff)
-  obtain ⟨e, he, _, he'⟩ := X.lift hl hu g (hg' _) hg
-  refine ⟨X.obj, X.point, d, e, X.closed, hd, he, RingMap.ext _ _ ?_, ?_⟩
-  · apply RingHom.ext
-    intro x
-    obtain ⟨s, hs, hs'⟩ := hd' (c.hom x)
-    obtain ⟨t, ht, ht'⟩ := he' (c.hom x)
-    exact hs'.trans ((congrArg X.f (Subtype.ext (hs.trans (ht.trans (hg' x)).symm))).trans ht'.symm)
+  obtain ⟨d, hd, hd'⟩ := X.lift hl hu (diag F) rfl (fun _ ↦ Germ.liftPred_const_iff)
+  obtain ⟨e, he, he'⟩ := X.lift hl hu g (hg' _) hg
+  refine ⟨X.obj, X.point, d, e, X.closed, hd, he, RingMap.ext _ _ (RingHom.ext fun x ↦
+    (hd' _).snd.trans ((congrArg X.f (Subtype.ext (hg' x).symm)).trans (he' _).snd.symm)), ?_⟩
   intro M m hm q r h
   let v := Units.map q.hom.toMonoidHom u
   have hv : IsTopologicallyNilpotent (v : M.ring) := hu.map q.continuous
   obtain ⟨Y⟩ := exists_reduction hk hm v hv
-  obtain ⟨a, ha, _, ha'⟩ := Y.lift hm hv (diag F) rfl (fun _ ↦ Germ.liftPred_const_iff)
+  obtain ⟨a, ha, ha'⟩ := Y.lift hm hv (diag F) rfl (fun _ ↦ Germ.liftPred_const_iff)
   obtain ⟨s, hs, hs'⟩ := X.map Y q hu rfl hl hm
   have hr' : r.hom u = v := congrArg (fun j : M ⟶ T ↦ j.hom T.parameter) h.symm
   obtain ⟨t, _, ht'⟩ := X.map Y r hu hr' hl hm
-  refine ⟨Y.obj, Y.point, a, s, t, Y.closed, ha, hs, RingMap.ext _ _ ?_, RingMap.ext _ _ ?_,
-    RingMap.ext _ _ ?_⟩
-  · apply RingHom.ext
-    intro x
-    obtain ⟨z, hz, hz'⟩ := hd' x
-    obtain ⟨w, hw, hw'⟩ := hs' z
-    obtain ⟨b, hb, hb'⟩ := ha' (q.hom x)
-    rw [hz] at hw
-    change s.hom (d.hom x) = a.hom (q.hom x)
-    rw [hz', hw', hb', show w = b from Subtype.ext (hw.trans hb.symm)]
-  · apply RingHom.ext
-    intro x
-    obtain ⟨z, hz, hz'⟩ := hd' x
-    obtain ⟨w, hw, hw'⟩ := ht' z
-    obtain ⟨b, hb, hb'⟩ := ha' (r.hom x)
-    rw [hz] at hw
-    change t.hom (d.hom x) = a.hom (r.hom x)
-    rw [hz', hw', hb', show w = b from Subtype.ext (hw.trans hb.symm)]
-  · apply RingHom.ext
-    intro x
-    obtain ⟨z, hz, hz'⟩ := he' x
-    obtain ⟨w, hw, hw'⟩ := hs' z
-    obtain ⟨b, hb, hb'⟩ := ht' z
-    rw [hz, heq M q r h] at hw
-    rw [hz] at hb
-    change s.hom (e.hom x) = t.hom (e.hom x)
-    rw [hz', hw', hb', show w = b from Subtype.ext (hw.trans hb.symm)]
+  refine ⟨Y.obj, Y.point, a, s, t, Y.closed, ha, hs,
+    RingMap.ext _ _ (RingHom.ext fun x ↦
+      (congrArg s.hom (hd' x).snd).trans ((hs' _).snd.trans (ha' (q.hom x)).snd.symm)),
+    RingMap.ext _ _ (RingHom.ext fun x ↦
+      (congrArg t.hom (hd' x).snd).trans ((ht' _).snd.trans (ha' (r.hom x)).snd.symm)),
+    RingMap.ext _ _ (RingHom.ext fun x ↦ ?_)⟩
+  change s.hom (e.hom x) = t.hom (e.hom x)
+  rw [(he' x).snd, (hs' _).snd, (ht' _).snd]
+  exact congrArg Y.f (Subtype.ext (heq M q r h x))
 
 end MathlibExt.AlgebraicGeometry.PerfectoidSiteComparison
