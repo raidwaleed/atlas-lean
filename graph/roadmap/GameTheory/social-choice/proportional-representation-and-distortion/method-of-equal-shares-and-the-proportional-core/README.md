@@ -6,7 +6,7 @@
 - [Is MESRun](is-mesrun.md)
 - [Is MESOutput](is-mesoutput.md)
 - [Existence and priceability of Method of Equal Shares outputs](exists-is-mesoutput-and-priceable.md)
-- [Participatory budgeting with approval ballots and project costs](participatory-budgeting-approval-costs.md)
+- [Participatory budgeting with approval ballots and project costs](participatory-budgeting-with-approval-costs/README.md)
 - [Priceable committee in an approval election](priceable-committee.md)
 - [No welfarist committee rule is priceable](no-welfarist-rule-is-priceable.md)
 - [Core of an approval-based committee election](core-of-approval-committee-election.md)

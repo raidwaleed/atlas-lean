@@ -8,7 +8,8 @@ Existence follows from a fixed-point argument. For the core property, if a coali
 
 ## Depends on
 
-- [Participatory budgeting with approval ballots and project costs](participatory-budgeting-approval-costs.md)
+- [Participatory budgeting instance with approval ballots](participatory-budgeting-with-approval-costs/participatory-budgeting-instance.md)
+- [Feasible outcomes in participatory budgeting](participatory-budgeting-with-approval-costs/feasible-budget-outcome.md)
 - [Core of an approval-based committee election](core-of-approval-committee-election.md)
 
 ## Sources
