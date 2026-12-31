@@ -12,7 +12,7 @@ Here two generators means that $H=\langle x,y\rangle$ for some $x,y\in H$, and $
 
 ## Proof depends on
 
-- [Infinite Kazhdan groups with finite subgroups on at most m generators](infinite-kazhdan-groups-with-finite-small-subgroups.md)
+- [Small subgroup finiteness under a Kazhdan quotient](small-subgroup-finiteness-under-a-kazhdan-quotient.md)
 - [Two-generator subgroups of cyclic wreath products preserving property (T)](two-generator-kazhdan-subgroups-of-cyclic-wreath-products.md)
 - [Tarski number bounds from subgroups with few generators](tarski-bounds-from-small-generated-subgroups.md)
 - [A uniform Tarski number bound for kernels of cyclic quotients](uniform-tarski-bound-for-cyclic-quotients.md)
