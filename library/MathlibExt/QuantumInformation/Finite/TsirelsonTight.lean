@@ -203,10 +203,6 @@ private theorem mu_eq : ((↑(2 * Real.sqrt 2) : ℂ)) = 2 * u := by
 private theorem mu_mul_s : ((↑(2 * Real.sqrt 2) : ℂ)) * s = 2 := by
   rw [mu_eq, mul_assoc, u_mul_s, mul_one]
 
-private theorem mu_smul_s : ((↑(2 * Real.sqrt 2) : ℂ)) • s = 2 := by
-  rw [smul_eq_mul]
-  exact mu_mul_s
-
 private theorem two_eq : (2 : ℂ) = 2 * ((Real.sqrt 2 : ℝ) : ℂ) * s := by
   have h := mu_mul_s
   push_cast at h
