@@ -30,3 +30,8 @@ None.
 
 - S. Boucheron, G. Lugosi and P. Massart, A sharp concentration inequality with applications, Random Structures and Algorithms 16(3) (2000), 277-292, main theorem, <https://doi.org/10.1002/(SICI)1098-2418(200005)16:3%3C277::AID-RSA4%3E3.0.CO;2-1>
 - S. Boucheron, G. Lugosi and P. Massart, Concentration Inequalities: A Nonasymptotic Theory of Independence, Oxford University Press (2013), Chapter 6 (The Entropy Method), <https://doi.org/10.1093/acprof:oso/9780199535255.001.0001>
+
+## Related topics
+
+- [Self-bounding functions on a power of a finite set](self-bounding-functions-on-a-power-of-a-finite-set.md)
+- [Variance and tail bounds for self-bounding functions of variables with finitely many values](self-bounding-functions-of-variables-with-finitely-many-values.md)
