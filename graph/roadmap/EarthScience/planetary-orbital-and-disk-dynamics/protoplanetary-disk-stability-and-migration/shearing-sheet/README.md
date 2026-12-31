@@ -10,6 +10,7 @@ Imagine drawing a straight stripe across neighboring orbits. The two ends move a
 
 - [Planar incompressible shearing sheet](planar-shearing-sheet.md)
 - [Shear translations of a solution](shear-translations.md)
+- [Absolute vorticity in the sheet](absolute-vorticity.md)
 - [Transport of absolute vorticity in the sheet](transport-of-absolute-vorticity.md)
 - [Zonal pressure balance and vorticity](zonal-pressure-balance.md)
 - [Swing and peak amplitude of a shearing wave](swing-of-a-shearing-wave.md)
