@@ -161,16 +161,12 @@ private theorem evR_pushW (n : ℕ) (k a w : ℕ) (hw : w ≤ k) :
     obtain rfl : w = 0 := by omega
     simp [pushW, evL_zero]
   | succ k ih =>
-    change evR n (Bool.rec (pushW k (push a (w % 16)) (w / 16)) a (Nat.beq w 0)) = _
-    cases h : Nat.beq w 0 with
-    | true =>
-      obtain rfl : w = 0 := Nat.eq_of_beq_eq_true h
-      simp [evL_zero]
-    | false =>
-      have h0 : w ≠ 0 := fun h' => by simp [h'] at h
-      have hlt := Nat.div_lt_self (Nat.pos_of_ne_zero h0) (show 1 < 16 by norm_num)
-      change evR n (pushW k (push a (w % 16)) (w / 16)) = _
-      rw [ih _ _ (by omega), evR_push _ _ (Nat.mod_lt _ (by norm_num)), evL_step n w, mul_assoc]
+    rcases w with _ | w
+    · change evR n a = _
+      rw [evL_zero, mul_one]
+    · change evR n (pushW k (push a ((w + 1) % 16)) ((w + 1) / 16)) = _
+      rw [ih _ _ (by omega), evR_push _ _ (Nat.mod_lt _ (by norm_num)), evL_step n (w + 1),
+        mul_assoc]
 
 private theorem evR_subR (n : ℕ) (f : ℕ → ℕ) (k a w : ℕ) (hw : w ≤ k) :
     evR n (subR f k a w) = evR n a * prodL (fun d => evL n (f d)) w := by
@@ -179,17 +175,12 @@ private theorem evR_subR (n : ℕ) (f : ℕ → ℕ) (k a w : ℕ) (hw : w ≤ k
     obtain rfl : w = 0 := by omega
     simp [subR, prodL_zero]
   | succ k ih =>
-    change evR n (Bool.rec (subR f k (pushW (f (w % 16)) a (f (w % 16))) (w / 16)) a
-      (Nat.beq w 0)) = _
-    cases h : Nat.beq w 0 with
-    | true =>
-      obtain rfl : w = 0 := Nat.eq_of_beq_eq_true h
-      simp [prodL_zero]
-    | false =>
-      have h0 : w ≠ 0 := fun h' => by simp [h'] at h
-      have hlt := Nat.div_lt_self (Nat.pos_of_ne_zero h0) (show 1 < 16 by norm_num)
-      change evR n (subR f k (pushW (f (w % 16)) a (f (w % 16))) (w / 16)) = _
-      rw [ih _ _ (by omega), evR_pushW _ _ _ _ le_rfl, prodL.eq_1 _ w, dite_eq_right h0, mul_assoc]
+    rcases w with _ | w
+    · change evR n a = _
+      rw [prodL_zero, mul_one]
+    · change evR n (subR f k (pushW (f ((w + 1) % 16)) a (f ((w + 1) % 16))) ((w + 1) / 16)) = _
+      rw [ih _ _ (by omega), evR_pushW _ _ _ _ le_rfl, prodL.eq_1 _ (w + 1),
+        dite_eq_right (Nat.succ_ne_zero w), mul_assoc]
 
 /-! ### Automorphisms as substitutions -/
 
@@ -203,13 +194,11 @@ def Rep {n : ℕ} (f : ℕ → ℕ) (α : MulAut (FreeGroup (Fin n))) : Prop :=
 word. -/
 def stepS (f : ℕ → ℕ) (w : ℕ) : ℕ := subR (fun d => f (flip1 d)) w 0 w
 
-private theorem evR_stepS {n : ℕ} {f : ℕ → ℕ} {α : MulAut (FreeGroup (Fin n))} (h : Rep f α)
-    (w : ℕ) : evR n (stepS f w) = (α (evR n w))⁻¹ := by
+private theorem evR_stepS {n : ℕ} {f : ℕ → ℕ} (φ : FreeGroup (Fin n) →* FreeGroup (Fin n))
+    (h : ∀ d < 16, φ (lv n d) = evL n (f d)) (w : ℕ) :
+    evR n (stepS f w) = (φ (evR n w))⁻¹ := by
   rw [stepS, evR_subR _ _ _ _ _ le_rfl, evR_zero, one_mul,
-    map_prodL α.toMonoidHom (g := fun d => lv n (flip1 d))
-      (fun d hd => (h.1 _ (flip1_lt hd)).symm)]
-  change α _ = _
-  rw [← map_inv]
+    map_prodL φ (g := fun d => lv n (flip1 d)) (fun d hd => (h _ (flip1_lt hd)).symm), ← map_inv]
   simp [evR]
 
 /-- Apply a list of substitutions to a reversed word with `stepS`, first to last. -/
@@ -229,8 +218,8 @@ private theorem evR_runS {n : ℕ} {fs : List (ℕ → ℕ)} {as : List (MulAut 
   | @cons f a fs as hf _ ih =>
     change evR n (runS fs (stepS f w)) = _ ∨ evR n (runS fs (stepS f w)) = _
     rcases ih (stepS f w) with h | h
-    · right; rw [h, evR_stepS hf, map_inv]; rfl
-    · left; rw [h, evR_stepS hf, map_inv, inv_inv]; rfl
+    · right; rw [h, evR_stepS a.toMonoidHom hf.1, map_inv]; rfl
+    · left; rw [h, evR_stepS a.toMonoidHom hf.1, map_inv, inv_inv]; rfl
 
 /-- The test whether the word `w` is a single letter among the first six generators and their
 inverses, that is, `2 ≤ w ≤ 13`. -/
@@ -288,14 +277,11 @@ theorem chain_mem {n : ℕ} (hn : 6 ≤ n) {fs : List (ℕ → ℕ)}
   obtain ⟨h6, h8⟩ := of_boolRec h6
   obtain ⟨h8, h10⟩ := of_boolRec h8
   obtain ⟨h10, h12⟩ := of_boolRec h10
-  have hlv : ∀ k : ℕ, k < 6 → ∀ hk : k < n, lv n (2 * k + 2) = .of (⟨k, hk⟩ : Fin n) := by
-    intro k hk hk'
-    rw [lv, ite_eq_right (by omega), ite_eq_left (by omega),
-      show (2 * k + 2) / 2 - 1 = k by omega, gen, dite_eq_left hk']
   rcases Nat.lt_or_ge i 6 with hi | hi
-  · have := hlv i hi i.2
-    rw [show (⟨(i : ℕ), i.2⟩ : Fin n) = i from rfl] at this
-    rw [← this]
+  · have hlv : lv n (2 * i + 2) = .of i := by
+      rw [lv, ite_eq_right (by omega), ite_eq_left (by omega),
+        show (2 * (i : ℕ) + 2) / 2 - 1 = i by omega, gen, dite_eq_left i.2]
+    rw [← hlv]
     apply key _ (by omega)
     obtain ⟨i, hi'⟩ := i
     simp only at hi ⊢
@@ -314,20 +300,6 @@ theorem Rep.comp {n : ℕ} {f σ : ℕ → ℕ} {α β : MulAut (FreeGroup (Fin 
     rw [hσ.1 d hd, evL_digit n (h d hd), hf.1 _ (h d hd)]
   · change α (β _) = _
     rw [hσ.2 i hi, hf.2 i hi]
-
-/- Two automorphisms with the same substitution agree. -/
-private theorem Rep.unique {n : ℕ} {f : ℕ → ℕ} {α β : MulAut (FreeGroup (Fin n))} (hα : Rep f α)
-    (hβ : Rep f β) : α = β := by
-  apply MulEquiv.toMonoidHom_injective
-  ext i
-  change α (.of i) = β (.of i)
-  have hg : gen n i = .of i := by rw [gen, dite_eq_left i.2]
-  rw [← hg]
-  rcases Nat.lt_or_ge i 6 with hi | hi
-  · have := (hα.1 (2 * i + 2) (by omega)).trans (hβ.1 (2 * i + 2) (by omega)).symm
-    rwa [lv, ite_eq_right (by omega), ite_eq_left (by omega),
-      show (2 * (i : ℕ) + 2) / 2 - 1 = i by omega] at this
-  · rw [hα.2 _ hi, hβ.2 _ hi]
 
 /-! ### Building the automorphism of a pair of inverse substitutions -/
 
@@ -365,36 +337,24 @@ private theorem endoS_lv {n : ℕ} (hn : 6 ≤ n) {f : ℕ → ℕ} (h : okSub f
     rw [lv, ite_eq_right (by omega), ite_eq_left (by omega),
       show (2 * k + 2) / 2 - 1 = k by omega, gen, dite_eq_left (by omega)]
     simp [endoS, hk]
-  have hodd : ∀ d, evR n (pushW (f (d + 1)) (pushW (f d) 0 (f d)) (f (d + 1))) = 1 →
-      evL n (f (d + 1)) = (evL n (f d))⁻¹ := by
-    intro d hd
-    rw [evR_pushW _ _ _ _ le_rfl, evR_pushW _ _ _ _ le_rfl, evR_zero, one_mul] at hd
-    exact (inv_eq_of_mul_eq_one_right hd).symm
-  have hodd' : ∀ k < 6, Nat.beq (pushW (f (2 * k + 2 + 1)) (pushW (f (2 * k + 2)) 0 (f (2 * k + 2)))
-      (f (2 * k + 2 + 1))) 0 = true → endoS n f (lv n (2 * k + 3)) = evL n (f (2 * k + 3)) := by
-    intro k hk hd
-    have := hodd (2 * k + 2) (by rw [Nat.eq_of_beq_eq_true hd, evR_zero])
-    rw [show 2 * k + 3 = 2 * k + 2 + 1 from rfl, this, ← heven k hk, ← map_inv, ← lv_flip1,
-      flip1_eq, ite_eq_left (by omega)]
+  have hinv : ∀ k < 6, Nat.beq (pushW (f (2 * k + 2 + 1)) (pushW (f (2 * k + 2)) 0 (f (2 * k + 2)))
+      (f (2 * k + 2 + 1))) 0 = true := fun k hk => by interval_cases k <;> assumption
+  have hodd : ∀ k < 6, endoS n f (lv n (2 * k + 3)) = evL n (f (2 * k + 3)) := by
+    intro k hk
+    have h := congrArg (evR n) (Nat.eq_of_beq_eq_true (hinv k hk))
+    rw [evR_pushW _ _ _ _ le_rfl, evR_pushW _ _ _ _ le_rfl, evR_zero, one_mul] at h
+    rw [← inv_eq_of_mul_eq_one_right h, ← heven k hk, ← map_inv, ← lv_flip1, flip1_eq,
+      ite_eq_left (by omega)]
   intro d hd
   have e14 : endoS n f (gen n 6) = gen n 6 := endoS_gen f le_rfl
-  interval_cases d
+  rcases (by omega : d = 0 ∨ d = 1 ∨ d = 14 ∨ d = 15 ∨ (d / 2 - 1 < 6 ∧
+    (d = 2 * (d / 2 - 1) + 2 ∨ d = 2 * (d / 2 - 1) + 3))) with rfl | rfl | rfl | rfl | ⟨hk, hd | hd⟩
   · rw [Nat.eq_of_beq_eq_true h0]; simp [lv, evL_zero]
   · rw [Nat.eq_of_beq_eq_true h1]; simp [lv, evL_zero]
-  · exact heven 0 (by norm_num)
-  · exact hodd' 0 (by norm_num) h2
-  · exact heven 1 (by norm_num)
-  · exact hodd' 1 (by norm_num) h4
-  · exact heven 2 (by norm_num)
-  · exact hodd' 2 (by norm_num) h6
-  · exact heven 3 (by norm_num)
-  · exact hodd' 3 (by norm_num) h8
-  · exact heven 4 (by norm_num)
-  · exact hodd' 4 (by norm_num) h10
-  · exact heven 5 (by norm_num)
-  · exact hodd' 5 (by norm_num) h12
   · rw [Nat.eq_of_beq_eq_true h14, evL_digit n (by norm_num)]; simpa [lv] using e14
   · rw [Nat.eq_of_beq_eq_true h15, evL_digit n (by norm_num)]; simpa [lv] using e14
+  · rw [hd]; exact heven _ hk
+  · rw [hd]; exact hodd _ hk
 
 /-- **Automorphisms from inverse substitutions.** Let `n ≥ 6`. If `f` and `g` pass the check
 `okPair`, there is an automorphism of the free group of rank `n` that `f` describes and whose
@@ -405,19 +365,6 @@ theorem exists_rep {n : ℕ} (hn : 6 ≤ n) {f g : ℕ → ℕ} (h : okPair f g 
   obtain ⟨⟨hf, hg⟩, h⟩ := h
   have hF := endoS_lv hn hf
   have hG := endoS_lv hn hg
-  have hrun : ∀ {f g : ℕ → ℕ}, (∀ d < 16, endoS n f (lv n d) = evL n (f d)) →
-      (∀ d < 16, endoS n g (lv n d) = evL n (g d)) → ∀ d < 16,
-      evR n (runS [f, g] d) = endoS n g (endoS n f (lv n d)) := by
-    intro f g hF hG d hd
-    have step : ∀ {f : ℕ → ℕ}, (∀ d < 16, endoS n f (lv n d) = evL n (f d)) → ∀ w,
-        evR n (stepS f w) = (endoS n f (evR n w))⁻¹ := by
-      intro f hF w
-      rw [stepS, evR_subR _ _ _ _ _ le_rfl, evR_zero, one_mul,
-        map_prodL (endoS n f) (g := fun d => lv n (flip1 d))
-          (fun d hd => (hF _ (flip1_lt hd)).symm), ← map_inv]
-      simp [evR]
-    change evR n (stepS g (stepS f d)) = _
-    rw [step hG, step hF, map_inv, inv_inv, evR_digit n hd]
   have inv : ∀ {f g : ℕ → ℕ}, (∀ d < 16, endoS n f (lv n d) = evL n (f d)) →
       (∀ d < 16, endoS n g (lv n d) = evL n (g d)) →
       (∀ k < 6, Nat.beq (runS [f, g] (2 * k + 2)) (2 * k + 2) = true) →
@@ -428,11 +375,11 @@ theorem exists_rep {n : ℕ} (hn : 6 ≤ n) {f g : ℕ → ℕ} (h : okPair f g 
     change endoS n g (endoS n f (.of i)) = .of i
     rw [← hgi]
     rcases Nat.lt_or_ge i 6 with hi | hi
-    · have hl : lv n (2 * i + 2) = gen n i := by
-        rw [lv, ite_eq_right (by omega), ite_eq_left (by omega),
-          show (2 * (i : ℕ) + 2) / 2 - 1 = i by omega]
-      rw [← hl, ← hrun hF hG _ (by omega), Nat.eq_of_beq_eq_true (h i hi),
-        evR_digit n (by omega)]
+    · have hs : evR n (stepS g (stepS f (2 * i + 2))) = _ :=
+        congrArg (evR n) (Nat.eq_of_beq_eq_true (h i hi))
+      rwa [evR_stepS _ hG, evR_stepS _ hF, map_inv, inv_inv, evR_digit n (by omega), lv,
+        ite_eq_right (by omega), ite_eq_left (by omega),
+        show (2 * (i : ℕ) + 2) / 2 - 1 = i by omega] at hs
     · rw [endoS_gen f hi, endoS_gen g hi]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨⟨a2, b2⟩, ⟨a4, b4⟩, ⟨a6, b6⟩, ⟨a8, b8⟩, ⟨a10, b10⟩, a12, b12⟩ := h
