@@ -31,4 +31,8 @@ Basic theory of abelian varieties over a field: rigidity and commutativity, proj
 - [Acyclicity of a nontrivial translation-invariant line bundle](acyclicity-of-a-nontrivial-translation-invariant-line-bundle.md)
 - [A cohomology bound along the difference map](cohomology-bound-along-the-difference-map.md)
 - [Abelian varieties embedded by a fourth or higher power are intersections of quadrics](abelian-varieties-are-intersections-of-quadrics.md)
+- [Fibre spanning by twists in an open set](fibre-spanning-by-twists-in-an-open-set.md)
+- [Vanishing with ideals of coordinate fibres](vanishing-with-ideals-of-coordinate-fibres.md)
+- [Multiplication and very ampleness by one diagonal](multiplication-and-very-ampleness-by-one-diagonal.md)
+- [Quadratic relations by two diagonals](quadratic-relations-by-two-diagonals.md)
 - [Zarhin's trick](zarhin-trick.md)
