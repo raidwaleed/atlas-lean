@@ -166,6 +166,4 @@
 - [Cook–Levin theorem](part-08/cook-levin-sat-np-complete.md)
 - [Answer of the SAT host with the three-literal filter](part-08/ans-true.md)
 - [3SAT is in NP](part-08/sat3-dec-mem-np.md)
-- [Token length bound for the SAT verifier](part-08/toks-length-le.md)
-- [Clause token length bound for the SAT verifier](part-08/clause-toks-length-le.md)
 - [Finiteness of the SAT verifier alphabet](part-08/inst-fintype.md)
