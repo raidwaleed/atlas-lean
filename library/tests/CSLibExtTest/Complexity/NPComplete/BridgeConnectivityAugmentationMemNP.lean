@@ -17,19 +17,22 @@ namespace MetaMathlibExt.Complexity.NPComplete.BridgeConnectivityAugmentation
 open MetaMathlibExt.BitstringEncoding
 
 -- The singleton needs no new edges or positive ranks, and its diagonal weight is irrelevant.
-example : Certifies (1, [], [[17]], 1) ([], [0, 1], [], [], []) := by
-  have h : GraphColoring.Verification.ok 1 1 [] [] = true := by decide
-  simp [Certifies, Costs, Descent, h]
+example : check ((1, [], [[17]], 1), [], [[]]) = true := by decide
 
 -- Reversing the only edge does not preserve it when the original is deleted.
-example : ¬ Adjacent [(0, 1)] [(1, 0)] 0 1 1 0 := by
-  unfold Adjacent
-  decide
+example : joined ([(0, 1)] ++ [(1, 0)]) 0 1 1 0 = false := by decide
 
--- Each occurrence is charged, even for two orientations of the same pair.
-example : ¬ Costs [[0, 3], [3, 0]] 3 [(0, 1), (1, 0)] [0, 1, 2] [3, 0, 0] := by
-  unfold Costs
-  decide
+-- Closing the path `0 - 1 - 2` to a triangle. Each occurrence is charged, even for two
+-- orientations of the same pair, so a budget of 6 is enough and a budget of 3 is not.
+example : check ((3, [(0, 1), (1, 2)], [[0, 3, 3], [3, 0, 3], [3, 3, 0]], 6),
+    [(0, 2), (2, 0)], [[0, 1, 1], [0, 2, 1], [0, 1, 2]]) = true := by decide
+
+example : check ((3, [(0, 1), (1, 2)], [[0, 3, 3], [3, 0, 3], [3, 3, 0]], 3),
+    [(0, 2), (2, 0)], [[0, 1, 1], [0, 2, 1], [0, 1, 2]]) = false := by decide
+
+-- The distances in the triangle itself do not witness connectivity after a deletion at zero.
+example : check ((3, [(0, 1), (1, 2)], [[0, 3, 3], [3, 0, 3], [3, 3, 0]], 6),
+    [(0, 2), (2, 0)], [[0, 1, 1]]) = false := by decide
 
 -- The same polynomial-time verifier works on a singleton and a truncated input.
 example : ∃ (p : Polynomial ℕ) (V : List Bool × List Bool → Bool),
