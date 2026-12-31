@@ -13,15 +13,6 @@ The entry and sum conditions hold for every vertex $a$ of $G$ and $b$ of $H$; ea
 over the corresponding whole vertex set. The graphs are **fractionally isomorphic** when
 $\mathrm{ISO}$ has a real solution. Graphs of different orders are not fractionally isomorphic.
 
-## Depends on
-
-- [Finite simple graphs](../../../complexity-classes/weisfeiler-leman-complexity/graph.md)
-- [Adjacency matrices](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/adjacency-matrix.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Grohe and M. Otto, [*Pebble Games and Linear Equations*](https://arxiv.org/pdf/1204.1990v3),
