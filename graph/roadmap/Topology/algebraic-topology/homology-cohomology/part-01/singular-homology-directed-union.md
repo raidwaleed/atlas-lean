@@ -16,10 +16,7 @@ This includes $X = \varnothing$ (all groups zero), a singleton $I = \{\alpha\}$ 
 ## Proof depends on
 
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
-
-## Expansion
-
-- Prove that the union of the images of the finitely many singular simplices of a singular chain is compact (used without proof in Hatcher, Section 3.3, proof of Proposition 3.33, p. 244).
+- [The image of a compact subset under a map continuous on it](../../../compactness/compact-subsets/image-of-compact-subset.md), for the compact image of each singular simplex.
 
 ## Sources
 
