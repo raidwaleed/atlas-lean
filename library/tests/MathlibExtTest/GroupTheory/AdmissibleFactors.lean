@@ -38,3 +38,31 @@ example {n : ℕ} (H : Fin n → Subgroup G) (e : (∀ j, H j) ≃* G)
   have hx : e.symm x.val = Pi.mulSingle j x := by rw [← he j x, e.symm_apply_apply]
   refine h.trans ?_
   simp [hx, Pi.mulSingle_eq_of_ne hij]
+
+/-! # Fitting's lemma for groups with operators -/
+
+section Fitting
+
+variable [Finite G] [Nontrivial G]
+  (hind : ∀ B C : Subgroup G, B.IsAdmissible A → C.IsAdmissible A → B.IsComplement' C →
+    (∀ x ∈ B, ∀ y ∈ C, Commute x y) → B = ⊥ ∨ C = ⊥)
+
+include hind
+
+/-- The trivial endomorphism is nilpotent at exponent one, so it cannot be bijective. -/
+example : ¬ Function.Bijective (1 : G →* G) := by
+  have h := fitting_admissible_indecomposable (1 : G →* G) hind
+    (fun _ _ => by simp) (fun _ _ => by simp)
+  exact fun hb => h.2 ⟨hb, 1, one_pos, fun _ => rfl⟩
+
+/-- In the non-nilpotent case, the inverse automorphism also commutes with the operators. -/
+example (f : G →* G) (ha : ∀ (a : A) x, f (a • x) = a • f x)
+    (hc : ∀ g x, f (g * x * g⁻¹) = g * f x * g⁻¹)
+    (hn : ¬ ∃ n : ℕ, 0 < n ∧ ∀ x, f^[n] x = 1) :
+    ∃ e : G ≃* G, (∀ x, e x = f x) ∧ ∀ (a : A) x, e.symm (a • x) = a • e.symm x := by
+  have hb := (fitting_admissible_indecomposable f hind ha hc).1.resolve_right hn
+  let e := MulEquiv.ofBijective f hb
+  refine ⟨e, fun _ => rfl, fun a x => e.injective ?_⟩
+  rw [e.apply_symm_apply, show e (a • e.symm x) = a • e (e.symm x) from ha _ _, e.apply_symm_apply]
+
+end Fitting
