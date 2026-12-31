@@ -23,6 +23,7 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 import MathlibExt.Analysis.Calculus.LocalInverseBridge
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.LinearAlgebra.Matrix.Block
 import MathlibExt.Probability.Distributions.GaussianDensity
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -382,11 +383,8 @@ open Matrix in
 private lemma krylov_spectral {n : ℕ} (T Q : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (ev : Fin (n + 1) → ℝ) (hQ : Q * T = diagonal ev * Q) :
     Q * krylov T = diagonal (fun i => Q i 0) * vandermonde ev := by
-  have hw (m : ℕ) : Q * T ^ m = (diagonal ev) ^ m * Q := by
-    induction m with
-    | zero => simp
-    | succ m ih => rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, hQ, ← Matrix.mul_assoc,
-        ← pow_succ]
+  have hw (m : ℕ) : Q * T ^ m = (diagonal ev) ^ m * Q :=
+    (show SemiconjBy Q T (diagonal ev) from hQ).pow_right m
   ext i j
   change (Q * T ^ j.val) i 0 = _
   rw [hw, diagonal_pow, diagonal_mul, diagonal_mul]
@@ -395,75 +393,60 @@ private lemma krylov_spectral {n : ℕ} (T Q : Matrix (Fin (n + 1)) (Fin (n + 1)
 private lemma jacobi_vandermonde {n : ℕ} (T Q : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hT : ∀ i j, j.val + 1 < i.val → T i j = 0) (b : ℕ → ℝ)
     (hb : ∀ j : Fin n, T j.succ j.castSucc = b j.val) (ev : Fin (n + 1) → ℝ)
-    (hQ : Q * T = Matrix.diagonal ev * Q) (hd : |Q.det| = 1) :
+    (hQ : Q * T = Matrix.diagonal ev * Q) (ho : Q.transpose * Q = 1) :
     |∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j| =
       |∏ i, Q i 0| * |∏ i, ∏ j ∈ Finset.Ioi i, (ev j - ev i)| := by
+  have hd : |Q.det| = 1 := by
+    have h := congrArg Matrix.det ho
+    rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h
+    rcases mul_self_eq_one_iff.mp h with e | e <;> simp [e]
   have h := congrArg (fun M => |Matrix.det M|) (krylov_spectral T Q ev hQ)
   simpa only [Matrix.det_mul, abs_mul, hd, one_mul, Matrix.det_diagonal, Matrix.det_vandermonde,
     krylov_det T hT b hb] using h
 
+/-- The product of `f i.val` over the indices `i < j` in `Fin n` is the product of `f` over the
+natural numbers below `j.val`. -/
+private lemma prod_Iio_val {n : ℕ} (f : ℕ → ℝ) (j : Fin n) :
+    (∏ i ∈ Finset.Iio j, f i.val) = ∏ i ∈ Finset.range j.val, f i := by
+  rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, Finset.prod_map]
+  rfl
+
+/-- If `b j > 0` for every `j < n`, then the product over `i ≤ n` of the prefix products
+`∏ j < i, b j` is positive. -/
+private lemma prefix_products_pos {n : ℕ} {b : ℕ → ℝ} (hb : ∀ j < n, 0 < b j) :
+    0 < ∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j :=
+  Finset.prod_pos fun i _ => Finset.prod_pos fun j hj =>
+    hb j (by have := Finset.mem_range.mp hj; omega)
+
 private lemma prefix_product {n : ℕ} (b : ℕ → ℝ) :
     (∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j) =
       ∏ j : Fin (n + 1), (b j.val) ^ (n - j.val) := by
-  have hprefix (i : Fin (n + 1)) : (∏ j ∈ Finset.Iio i, b j.val) = ∏ j ∈ Finset.range i.val, b j :=
-      by
-    rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, Finset.prod_map]
-    rfl
-  simp_rw [← hprefix]
+  simp_rw [← prod_Iio_val b]
   calc
     _ = ∏ j : Fin (n + 1), ∏ _i ∈ Finset.Ioi j, b j.val := Finset.prod_comm' fun i j => by simp
     _ = _ := by simp
 
 open Matrix in
-private lemma jacobi_spectral_data {n : ℕ} (T : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-    (ht : T.IsHermitian) (hT : ∀ i j, j.val + 1 < i.val → T i j = 0) (b : ℕ → ℝ)
-    (hb : ∀ j : Fin n, T j.succ j.castSucc = b j.val) (hbpos : ∀ j < n, 0 < b j) :
-    Function.Injective ht.eigenvalues ∧ ∀ i, (ht.eigenvectorUnitary : Matrix (Fin (n + 1))
-      (Fin (n + 1)) ℝ) 0 i ≠ 0 := by
-  let U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := ht.eigenvectorUnitary
-  have hu : star U * U = 1 := Unitary.coe_star_mul_self ht.eigenvectorUnitary
-  have hdet : (star U).det = U.det := by change Uᴴ.det = U.det; simp
-  have hunit : |(star U).det| = 1 := by
-    have h := congrArg Matrix.det hu
-    rw [Matrix.det_mul, Matrix.det_one, hdet] at h
-    rw [hdet]
-    rcases mul_self_eq_one_iff.mp h with he | he <;> simp [he]
-  have hq : star U * T = diagonal ht.eigenvalues * star U := by
-    have hdecomp := ht.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at hdecomp
-    change T = U * diagonal ht.eigenvalues * star U at hdecomp
-    calc
-      star U * T = star U * (U * diagonal ht.eigenvalues * star U) := congrArg _ hdecomp
-      _ = _ := by rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hu, one_mul]
-  have he := jacobi_vandermonde T (star U) hT b hb ht.eigenvalues hq hunit
-  have hpos : 0 < ∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j :=
-    Finset.prod_pos fun i _ => Finset.prod_pos fun j hj =>
-      hbpos j (by have := Finset.mem_range.mp hj; omega)
-  have hne := (abs_pos.mpr hpos.ne').ne'
-  rw [he] at hne
-  have hp := (mul_ne_zero_iff.mp hne)
-  constructor
-  · intro i j hij
-    by_contra h
-    have aux (k l : Fin (n + 1)) (hkl : k < l) (hval : ht.eigenvalues k = ht.eigenvalues l) :
-        (∏ a, ∏ c ∈ Finset.Ioi a, (ht.eigenvalues c - ht.eigenvalues a)) = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ k) (Finset.prod_eq_zero (Finset.mem_Ioi.mpr hkl)
-        (by rw [hval, sub_self]))
-    rcases lt_or_gt_of_ne h with hlt | hlt
-    · exact hp.2 (by rw [aux _ _ hlt hij, abs_zero])
-    · exact hp.2 (by rw [aux _ _ hlt hij.symm, abs_zero])
-  · intro i hi
-    have h0 : star U i 0 = 0 := by change star (U 0 i) = 0; simpa [U] using hi
-    exact hp.1 (by rw [Finset.prod_eq_zero (Finset.mem_univ i) h0, abs_zero])
+/-- Let `T` vanish below its subdiagonal, with subdiagonal entries `b j > 0` for `j < n`. If an
+orthogonal `Q` satisfies `Q T = diag(ev) Q`, then the numbers `ev` are distinct and every entry
+in the first column of `Q` is nonzero. -/
+private lemma jacobi_spectral_data {n : ℕ} (T Q : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (hT : ∀ i j, j.val + 1 < i.val → T i j = 0) (b : ℕ → ℝ)
+    (hb : ∀ j : Fin n, T j.succ j.castSucc = b j.val) (hbpos : ∀ j < n, 0 < b j)
+    (ev : Fin (n + 1) → ℝ) (hQ : Q * T = diagonal ev * Q) (ho : Qᵀ * Q = 1) :
+    Function.Injective ev ∧ ∀ i, Q i 0 ≠ 0 := by
+  have hne := (abs_pos.mpr (prefix_products_pos hbpos).ne').ne'
+  rw [jacobi_vandermonde T Q hT b hb ev hQ ho, mul_ne_zero_iff, abs_ne_zero, abs_ne_zero,
+    ← det_vandermonde, det_vandermonde_ne_zero_iff] at hne
+  exact ⟨hne.2, fun i => Finset.prod_ne_zero_iff.mp hne.1 i (Finset.mem_univ i)⟩
 
 private lemma gamma_product_cancel {β : ℝ} (hβ : 0 < β) (N : ℕ) :
     (∏ j : Fin N, Real.Gamma (1 + ((j : ℕ) + 1 : ℝ) * β / 2) /
       Real.Gamma (1 + β / 2)) / (N.factorial : ℝ) =
       ∏ j : Fin N, Real.Gamma (((j : ℕ) + 1 : ℝ) * β / 2) / Real.Gamma (β / 2) := by
-  have hfact (n : ℕ) : (∏ j : Fin n, ((j : ℝ) + 1)) = (n.factorial : ℝ) := by
-    induction n with
-    | zero => simp
-    | succ n ih => simp [Fin.prod_univ_castSucc, ih, Nat.factorial_succ, mul_comm]
+  have hfact : (∏ j : Fin N, ((j : ℝ) + 1)) = (N.factorial : ℝ) := by
+    rw [Fin.prod_univ_eq_prod_range (fun j : ℕ => (j : ℝ) + 1)]
+    exact_mod_cast Finset.prod_range_add_one_eq_factorial N
   have hb : β / 2 ≠ 0 := by positivity
   have hg : Real.Gamma (β / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have he (j : Fin N) : Real.Gamma (1 + ((j : ℝ) + 1) * β / 2) / Real.Gamma (1 + β / 2) =
@@ -501,102 +484,19 @@ private theorem conclusions_of_law {Ω : Type*} [MeasurableSpace Ω]
     fun _ hx => density_inside hN hb hx, fun _ hx => Set.indicator_of_notMem hx _,
     normalizer_pos hN hb, law_chamber_mass hN hb hlaw, law_restrict hN hb hlaw⟩
 
-private theorem conclusions_one {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] {N : ℕ} (hN : 0 < N)
-    (β : ℝ) (hβ : β = 1 ∨ β = 2) (H : Ω → Matrix (Fin N) (Fin N) ℂ)
-    (hH : ∀ ω, (H ω).IsHermitian)
-    (hone : N = 1)
-    (hensemble :
-      (β = 1 ∧ ∃ Z : ℕ → ℕ → Ω → ℝ,
-        (∀ ω i j, H ω i j = (wignerMatrixReal Z N ω i j : ℂ)) ∧
-        iIndepFun (fun p : {p : Fin N × Fin N // p.1 ≤ p.2} =>
-          Z p.1.1 p.1.2) P ∧
-        (∀ p : {p : Fin N × Fin N // p.1 ≤ p.2},
-          HasLaw (Z p.1.1 p.1.2)
-            (gaussianReal 0 (if p.1.1 = p.1.2 then 2 else 1)) P)) ∨
-      (β = 2 ∧ iIndepFun (gueCoordinate H) P ∧
-        ∀ q, HasLaw (gueCoordinate H q)
-          (gaussianReal 0 (match q with
-            | .inl _ => 1 / (N : ℝ≥0)
-            | .inr _ => 1 / (2 * (N : ℝ≥0)))) P)) :
-    let eigs := fun ω => increasingEigenvalues (hH ω)
-    (∀ᵐ ω ∂P, Function.Injective (eigs ω)) ∧
-    (∀ᵐ ω ∂P, eigs ω ∈ strictWeylChamber N) ∧
-    HasLaw eigs (volume.withDensity (gaussianEigenvalueDensity β N)) P ∧
-    (∀ x ∈ strictWeylChamber N, gaussianEigenvalueDensity β N x =
-      ENNReal.ofReal (((∏ i, ∏ j ∈ Finset.univ.filter (fun j => i < j),
-        (x j - x i) ^ β) * Real.exp (-(β * N / 4) * ∑ i, x i ^ 2)) /
-          gaussianEigenvalueNormalizer β N)) ∧
-    (∀ x ∉ strictWeylChamber N, gaussianEigenvalueDensity β N x = 0) ∧
-    0 < gaussianEigenvalueNormalizer β N ∧
-    (∫⁻ x in strictWeylChamber N, betaEnsembleWeight β N x) =
-      ENNReal.ofReal (gaussianEigenvalueNormalizer β N) ∧
-    P.map eigs = (N.factorial : ℝ≥0∞) •
-      (betaEnsemble β (by rcases hβ with h | h <;> simp [h]) N).restrict
-        (strictWeylChamber N) := by
-  subst N
-  apply conclusions_of_law P hN β hβ H hH
-  apply law_one_of_diagonal (by rcases hβ with h | h <;> simp [h]) hH
-  rcases hensemble with ⟨rfl, Z, hZ, _, hL⟩ | ⟨rfl, _, hL⟩
-  · simpa [hZ, wignerMatrixReal] using hL ⟨(0, 0), le_rfl⟩
-  · have hd := hL (.inl 0)
-    have hc : gueCoordinate H (.inl (0 : Fin 1)) = (fun ω => (H ω 0 0).re) := by
-      funext ω
-      rfl
-    rw [hc] at hd
-    simpa using hd
-
-private lemma pow_telescope {ι : Type*} [Fintype ι] [DecidableEq ι] (S T : Matrix ι ι ℝ) (r : ℕ) :
-    S ^ r - T ^ r = ∑ k ∈ Finset.range r, S ^ k * (S - T) * T ^ (r - 1 - k) := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    calc
-      _ = (S ^ r - T ^ r) * T + S ^ r * (S - T) := by rw [pow_succ, pow_succ]; noncomm_ring
-      _ = _ := by
-        rw [ih, Finset.sum_mul, Finset.sum_range_succ]
-        simp only [Nat.add_one_sub_one, Nat.sub_self, pow_zero, mul_one]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro k hk
-        rw [Matrix.mul_assoc _ (T ^ _) T, ← pow_succ]
-        have h : r - 1 - k + 1 = r - k := by have := Finset.mem_range.mp hk; omega
-        rw [h]
-
-private lemma pow_entry_differentiable {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (T B : Matrix ι ι ℝ) (r : ℕ) (i j : ι) :
-    Differentiable ℝ (fun t : ℝ => ((T + t • B) ^ r) i j) := by
-  induction r generalizing i j with
-  | zero => simp
-  | succ r ih =>
-    simp only [pow_succ, Matrix.mul_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    intro t
-    refine DifferentiableAt.fun_sum fun l _ => ?_
-    refine (ih i l t).mul ?_
-    fun_prop
-
+open scoped Matrix.Norms.Operator in
 private lemma moment_derivative {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T B : Matrix ι ι ℝ) (r : ℕ) (i j : ι) :
     HasDerivAt (fun t : ℝ => ((T + t • B) ^ r) i j)
       (∑ k ∈ Finset.range r, (T ^ k * B * T ^ (r - 1 - k)) i j) 0 := by
-  let G := fun t : ℝ => ∑ k ∈ Finset.range r, ((T + t • B) ^ k * B * T ^ (r - 1 - k)) i j
-  have hfun : (fun t : ℝ => ((T + t • B) ^ r) i j) = fun t => (T ^ r) i j + t * G t := by
-    funext t
-    have h := congrArg (fun A : Matrix ι ι ℝ => A i j) (pow_telescope (T + t • B) T r)
-    simp only [add_sub_cancel_left, Matrix.sub_apply, Matrix.sum_apply, Matrix.mul_smul,
-      Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul] at h
-    rw [← Finset.mul_sum] at h
-    exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
-  have hG : Differentiable ℝ G := by
-    dsimp [G]
-    simp only [Matrix.mul_apply]
-    intro t
-    refine DifferentiableAt.fun_sum fun k _ => DifferentiableAt.fun_sum fun l _ => ?_
-    apply DifferentiableAt.mul_const
-    exact DifferentiableAt.fun_sum fun m _ => (pow_entry_differentiable T B k i m t).mul_const _
-  rw [hfun]
-  convert ((hasDerivAt_id (0 : ℝ)).mul (hG 0).hasDerivAt).const_add ((T ^ r) i j) using 1 <;>
-    simp [G]
+  have h := (((hasDerivAt_id' (0 : ℝ)).smul_const B).const_add T).fun_pow' r
+  refine (hasDerivAt_pi.mp (hasDerivAt_pi.mp h i) j).congr_deriv ?_
+  rw [← Finset.sum_range_reflect]
+  change (∑ k ∈ _, _ : Matrix ι ι ℝ) i j = _
+  rw [Matrix.sum_apply]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hk' : r - 1 - (r - 1 - k) = k := by have := Finset.mem_range.mp hk; omega
+  simp [hk']
 
 private lemma moment_kernel_early {n : ℕ} (T : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (ht : T.IsSymm) (hT : ∀ i j, j.val + 1 < i.val → T i j = 0)
@@ -943,6 +843,15 @@ private lemma moment_det_product {n : ℕ} (x : JP n → ℝ) (b : ℕ → ℝ)
   rw [Fin.prod_univ_eq_prod_range (pairFactor p), Fin.prod_univ_eq_prod_range p]
   exact pair_product p (by simp [p]) n
 
+/-- If the subdiagonal entries of `jacobi x` are given by `b` and `b j > 0` for every `j < n`,
+then the Jacobian determinant of the moment map at `x` is nonzero. -/
+private lemma moment_jacobian_det_ne_zero {n : ℕ} (x : JP n → ℝ) (b : ℕ → ℝ)
+    (hb : ∀ j : Fin n, jacobi x j.succ j.castSucc = b j.val) (hbpos : ∀ j < n, 0 < b j) :
+    (MetaMathlibExt.jacobianMatrix moments x).det ≠ 0 := by
+  apply left_ne_zero_of_mul (b := ∏ j ∈ Finset.range n, b j)
+  rw [moment_det_product x b hb]
+  exact (mul_pos (by positivity) (pow_pos (prefix_products_pos hbpos) 4)).ne'
+
 private lemma confluent_vandermonde (a : ℕ → ℝ) (n : ℕ) :
     (confluentMatrix a (2 * n)).det =
       (∏ i ∈ Finset.range n, ∏ l ∈ Finset.range i, (a i - a l)) ^ 4 := by
@@ -1090,6 +999,19 @@ end SpectralJacobian
 private def nodeKey {n : ℕ} (i : Fin (n + 1)) : JP n := ⟨2 * i.val, by have := i.isLt; omega⟩
 private def massKey {n : ℕ} (i : Fin n) : JP n := ⟨2 * i.val + 1, by have := i.isLt; omega⟩
 
+private lemma nodeKey_injective (n : ℕ) : Function.Injective (@nodeKey n) := fun i j h =>
+  Fin.ext (by have e := congrArg Fin.val h; simp only [nodeKey] at e; omega)
+private lemma massKey_injective (n : ℕ) : Function.Injective (@massKey n) := fun i j h =>
+  Fin.ext (by have e := congrArg Fin.val h; simp only [massKey] at e; omega)
+private lemma nodeKey_ne_massKey {n : ℕ} (i : Fin (n + 1)) (j : Fin n) : nodeKey i ≠ massKey j :=
+  fun h => by have e := congrArg Fin.val h; simp only [nodeKey, massKey] at e; omega
+/-- Every coordinate is a node coordinate or a free-mass coordinate, by parity of its index. -/
+private lemma eq_nodeKey_or_massKey {n : ℕ} (j : JP n) :
+    (∃ k, j = nodeKey k) ∨ ∃ k, j = massKey k := by
+  by_cases h : j.val % 2 = 0
+  · exact .inl ⟨lo j, Fin.ext (by dsimp [nodeKey, lo]; omega)⟩
+  · exact .inr ⟨⟨j.val / 2, by have := j.isLt; omega⟩, Fin.ext (by dsimp [massKey]; omega)⟩
+
 /- Local free coordinates about the nodes `a` and masses `q`: moving a free mass adds
 that increment to its atom and subtracts it from atom zero. -/
 private noncomputable def spectralChart {n : ℕ} (a q : ℕ → ℝ) (v : JP n → ℝ) (r : JP n) : ℝ :=
@@ -1122,32 +1044,21 @@ private lemma spectralChart_jacobian {n : ℕ} (a q : ℕ → ℝ) :
     (MetaMathlibExt.jacobianMatrix (spectralChart (n := n) a q) 0)ᵀ = spectralRows a q (2 * n +
       1) := by
   classical
-  have hninj : Function.Injective (@nodeKey n) := fun i j h => Fin.ext (by
-    have e := congrArg Fin.val h; simp only [nodeKey] at e; omega)
-  have hminj : Function.Injective (@massKey n) := fun i j h => Fin.ext (by
-    have e := congrArg Fin.val h; simp only [massKey] at e; omega)
-  have hne (i : Fin (n + 1)) (j : Fin n) : nodeKey i ≠ massKey j := fun h => by
-    have e := congrArg Fin.val h; simp only [nodeKey, massKey] at e; omega
   ext j r
   rw [Matrix.transpose_apply, MetaMathlibExt.jacobianMatrix_apply]
   simp only [zero_add, (spectralChart_direction a q (Pi.single j 1) r).deriv]
-  by_cases he : j.val % 2 = 0
-  · let k : Fin (n + 1) := ⟨j.val / 2, by have := j.isLt; omega⟩
-    have ej : j = nodeKey k := Fin.ext (by dsimp [nodeKey, k]; omega)
-    rw [ej, sum_single_key _ hninj]
+  obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := eq_nodeKey_or_massKey j
+  · rw [sum_single_key _ (nodeKey_injective n)]
     have ho (i : Fin n) : (Pi.single (nodeKey k) 1 : JP n → ℝ) (massKey i) = 0 :=
-      Pi.single_eq_of_ne (hne k i).symm _
+      Pi.single_eq_of_ne (nodeKey_ne_massKey k i).symm _
     simp only [ho, zero_mul, Finset.sum_const_zero, add_zero]
     simp [spectralRows, nodeKey, show (2 * k.val + 1) % 2 = 1 by omega,
       show (2 * k.val + 1) / 2 = k.val by omega]
-  · let k : Fin n := ⟨j.val / 2, by have := j.isLt; omega⟩
-    have ej : j = massKey k := Fin.ext (by dsimp [massKey, k]; omega)
-    rw [ej]
-    have ho (i : Fin (n + 1)) : (Pi.single (massKey k) 1 : JP n → ℝ) (nodeKey i) = 0 :=
-      Pi.single_eq_of_ne (hne i k) _
+  · have ho (i : Fin (n + 1)) : (Pi.single (massKey k) 1 : JP n → ℝ) (nodeKey i) = 0 :=
+      Pi.single_eq_of_ne (nodeKey_ne_massKey i k) _
     simp only [ho, mul_zero, Finset.sum_const_zero, zero_add]
     simp_rw [mul_comm ((Pi.single (massKey k) 1 : JP n → ℝ) _)]
-    rw [sum_single_key _ hminj]
+    rw [sum_single_key _ (massKey_injective n)]
     simp [spectralRows, massKey, show (2 * k.val + 1 + 1) % 2 = 0 by omega,
       show (2 * k.val + 1 + 1) / 2 = k.val + 1 by omega]
 
@@ -1174,15 +1085,12 @@ private lemma spectral_det_product (a q : ℕ → ℝ) (n : ℕ) :
 private lemma vand_order (a : ℕ → ℝ) (n : ℕ) :
     (∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (a j - a i)) =
       ∏ j ∈ Finset.range n, ∏ i ∈ Finset.range j, (a j - a i) := by
-  have h (j : Fin n) : (∏ i ∈ Finset.Iio j, (a j - a i)) = ∏ i ∈ Finset.range j, (a j - a i) := by
-    rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, Finset.prod_map]
-    rfl
   rw [← Fin.prod_univ_eq_prod_range (fun j => ∏ i ∈ Finset.range j, (a j - a i)),
-    ← Finset.prod_congr rfl (fun j _ => h j)]
+    ← Finset.prod_congr rfl (fun (j : Fin n) _ => prod_Iio_val (fun i => a j - a i) j)]
   exact Finset.prod_comm' fun i j => by simp
 
 private theorem jacobian_ratio_identity {n : ℕ} (a q b : ℕ → ℝ) (x : JP n → ℝ)
-    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : |U.det| = 1)
+    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
     (he : U * jacobi x = Matrix.diagonal (fun i : Fin (n + 1) => a i) * U)
     (hb : ∀ j : Fin n, jacobi x j.succ j.castSucc = b j.val) (hq : ∀ i : Fin (n + 1), q i =
       U i 0 ^ 2) :
@@ -1211,14 +1119,7 @@ private lemma jacobi_pow_contDiff {n : ℕ} (k : ℕ) (i j : Fin (n + 1)) :
   | zero => simp only [pow_zero]; exact contDiff_const
   | succ k ih =>
     simp only [pow_succ, Matrix.mul_apply]
-    have hsum (s : Finset (Fin (n + 1))) : ContDiff ℝ 1 (fun x : JP n → ℝ =>
-        ∑ l ∈ s, (jacobi x ^ k) i l * jacobi x l j) := by
-      induction s using Finset.induction_on with
-      | empty => simp only [Finset.sum_empty]; exact contDiff_const
-      | insert l s hl ihs =>
-        simp only [Finset.sum_insert hl]
-        exact ((ih i l).mul (jacobi_contDiff_entry l j)).add ihs
-    exact hsum Finset.univ
+    exact ContDiff.sum fun l _ => (ih i l).mul (jacobi_contDiff_entry l j)
 
 private lemma moments_contDiff (n : ℕ) : ContDiff ℝ 1 (@moments n) :=
   contDiff_pi.mpr fun r => jacobi_pow_contDiff (r.val + 1) 0 0
@@ -1229,11 +1130,8 @@ private lemma spectral_moments_at_origin {n : ℕ} (a q : ℕ → ℝ) (x : JP n
     (he : U * jacobi x = diagonal (fun i : Fin (n + 1) => a i) * U)
     (hq : ∀ i : Fin (n + 1), q i = U i 0 ^ 2) : spectralChart a q 0 = moments x := by
   let D := diagonal (fun i : Fin (n + 1) => a i)
-  have hw (r : ℕ) : U * jacobi x ^ r = D ^ r * U := by
-    induction r with
-    | zero => simp
-    | succ r ih => rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, he, ← Matrix.mul_assoc,
-        pow_succ]
+  have hw (r : ℕ) : U * jacobi x ^ r = D ^ r * U :=
+    (show SemiconjBy U (jacobi x) D from he).pow_right r
   have hp (r : ℕ) : jacobi x ^ r = Uᵀ * (D ^ r * U) := by rw [← hw, ← Matrix.mul_assoc, hU, one_mul]
   funext r
   change spectralChart a q 0 r = (jacobi x ^ (r.val + 1)) 0 0
@@ -1251,16 +1149,7 @@ private theorem moment_local_coordinates {n : ℕ} (x : JP n → ℝ) (b : ℕ �
     ∃ e : OpenPartialHomeomorph (JP n → ℝ) (JP n → ℝ), ⇑e = moments ∧ x ∈ e.source ∧
       ContDiffAt ℝ 1 e.symm (moments x) := by
   let J := MetaMathlibExt.jacobianMatrix moments x
-  have hprod : 0 < ∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j :=
-    Finset.prod_pos fun i _ => Finset.prod_pos fun j hj =>
-      hbpos _ (by have := Finset.mem_range.mp hj; omega)
-  have hn : J.det ≠ 0 := by
-    intro he
-    have h := moment_det_product x b hb
-    change J.det * _ = _ at h
-    rw [he, zero_mul] at h
-    exact (ne_of_lt (by positivity : 0 < (2 : ℝ) ^ n * (∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val,
-      b j) ^ 4)) h
+  have hn : J.det ≠ 0 := moment_jacobian_det_ne_zero x b hb hbpos
   have hu := (Matrix.isUnit_iff_isUnit_det J).2 hn.isUnit
   have hf := (moments_contDiff n).differentiable (by norm_num) x
   let F := fderiv ℝ moments x
@@ -1292,10 +1181,9 @@ private lemma weightedV_apply {n : ℕ} (l q : Fin (n + 1) → ℝ) (i j : Fin (
 private lemma weightedV_indep {n : ℕ} (l q : Fin (n + 1) → ℝ) (hl : StrictMono l)
     (hq : ∀ i, 0 < q i) : LinearIndependent ℝ (weightedV l q)ᵀ := by
   have hd : (weightedV l q).det ≠ 0 := by
-    rw [weightedV, det_mul, det_diagonal, det_vandermonde]
+    rw [weightedV, det_mul, det_diagonal]
     exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => (Real.sqrt_pos.mpr (hq i)).ne')
-      (Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr fun j hj =>
-        (sub_pos.mpr (hl (Finset.mem_Ioi.mp hj))).ne')
+      (det_vandermonde_ne_zero_iff.mpr hl.injective)
   exact Matrix.linearIndependent_cols_of_det_ne_zero hd
 
 /- The shifted columns of the weighted Vandermonde matrix are obtained by
@@ -1399,16 +1287,20 @@ private def spectralRel {n : ℕ} (x : JP n → ℝ) (l q : Fin (n + 1) → ℝ)
   ∃ U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ, Uᵀ * U = 1 ∧
     U * jacobi x = diagonal l * U ∧ ∀ i, U i 0 = Real.sqrt (q i)
 
+private noncomputable def jacB {n : ℕ} (x : JP n → ℝ) (j : ℕ) :=
+  if h : j < n then jacobi x (⟨j, h⟩ : Fin n).succ (⟨j, h⟩ : Fin n).castSucc else 0
+private lemma jacB_at {n : ℕ} (x : JP n → ℝ) (j : Fin n) : jacobi x j.succ j.castSucc =
+    jacB x j.val := by
+  dsimp only [jacB]; rw [dite_eq_left j.isLt]
+private lemma jacB_pos {n : ℕ} {x : JP n → ℝ} (hx : posJacobi x) {j : ℕ} (hj : j < n) :
+    0 < jacB x j := by
+  exact (jacB_at x ⟨j, hj⟩) ▸ hx ⟨j, hj⟩
+
 private lemma krylov_pos_diag {n : ℕ} {x : JP n → ℝ} (hx : posJacobi x) (i : Fin (n + 1)) :
     0 < krylov (jacobi x) i i := by
-  let b (j : ℕ) := if hj : j < n then jacobi x (⟨j, hj⟩ : Fin n).succ (⟨j, hj⟩ :
-      Fin n).castSucc else 0
   change 0 < (jacobi x ^ i.val) i 0
-  rw [krylov_diagonal (jacobi x) (jacobi_band x) b (fun j => by dsimp only [b]; rw [dite_eq_left
-    j.isLt])]
-  refine Finset.prod_pos fun j hj => ?_
-  have hj' : j < n := by have := Finset.mem_range.mp hj; have := i.isLt; omega
-  simpa only [b, dite_eq_left hj'] using hx ⟨j, hj'⟩
+  rw [krylov_diagonal (jacobi x) (jacobi_band x) (jacB x) (jacB_at x)]
+  exact Finset.prod_pos fun j hj => jacB_pos hx (by have := Finset.mem_range.mp hj; omega)
 
 private lemma spectralRel_unique_coeffs {n : ℕ} {x y : JP n → ℝ} {l q : Fin (n + 1) → ℝ}
     (hx : posJacobi x) (hy : posJacobi y) (hs : spectralRel x l q) (hs' : spectralRel y l q) : x =
@@ -1438,14 +1330,10 @@ section ForwardSpectral
 open Matrix
 private lemma sorted_eq_of_range {N : ℕ} {f g : Fin N → ℝ} (hf : StrictMono f) (hg : StrictMono g)
     (h : ∀ i, ∃ j, f i = g j) : f = g := by
-  classical
-  choose r hr using h
-  have hi : Function.Injective r := fun i j hij => hf.injective (by rw [hr i, hr j, hij])
-  let σ := Equiv.ofBijective r ⟨hi, Finite.surjective_of_injective hi⟩
-  have he : g ∘ σ = f := funext fun i => (hr i).symm
-  have hσ : σ = Tuple.sort g := (sorted_chamber_iff hg.injective σ).mp (by rw [he]; exact hf)
-  have hid : Equiv.refl _ = Tuple.sort g := (sorted_chamber_iff hg.injective _).mp hg
-  rw [hσ, ← hid] at he; exact he.symm
+  refine (hf.range_inj_of_wellFoundedLT hg).mp (Set.eq_of_subset_of_ncard_le ?_ ?_)
+  · rintro _ ⟨i, rfl⟩
+    exact (h i).imp fun _ => Eq.symm
+  · rw [Set.ncard_range_of_injective hf.injective, Set.ncard_range_of_injective hg.injective]
 
 private lemma spectralRel_unique_data {n : ℕ} {x : JP n → ℝ} {l q l' q' : Fin (n + 1) → ℝ}
     (hl : StrictMono l) (hl' : StrictMono l') (hq : ∀ i, 0 ≤ q i) (hq' : ∀ i, 0 ≤ q' i)
@@ -1500,10 +1388,6 @@ private lemma spectralRel_exists_data {n : ℕ} (x : JP n → ℝ) (hx : posJaco
   classical
   let T := jacobi x
   have ht : T.IsHermitian := by simpa [Matrix.IsHermitian] using (jacobi_symm x).eq
-  let b (j : ℕ) := if h : j < n then T (⟨j, h⟩ : Fin n).succ (⟨j, h⟩ : Fin n).castSucc else 0
-  obtain ⟨hinj, hnz⟩ := jacobi_spectral_data T ht (jacobi_band x) b (fun j =>
-    by dsimp only [b]; rw [dite_eq_left j.isLt])
-    (fun j hj => by simpa [b, hj] using hx ⟨j, hj⟩)
   let V : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := ht.eigenvectorUnitary
   have hv : Vᵀ * V = 1 := Unitary.coe_star_mul_self ht.eigenvectorUnitary
   have hv' := mul_eq_one_comm.mp hv
@@ -1513,6 +1397,8 @@ private lemma spectralRel_exists_data {n : ℕ} (x : JP n → ℝ) (hx : posJaco
     calc
       Vᵀ * T = Vᵀ * (V * diagonal ht.eigenvalues * Vᵀ) := congrArg _ h
       _ = _ := by rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hv, one_mul]
+  obtain ⟨hinj, hnz⟩ := jacobi_spectral_data T Vᵀ (jacobi_band x) (jacB x) (jacB_at x)
+    (fun _ => jacB_pos hx) _ he (by rw [transpose_transpose, hv'])
   let σ := Tuple.sort ht.eigenvalues
   let l := ht.eigenvalues ∘ σ
   have hl : StrictMono l := (sorted_chamber_iff hinj σ).mpr rfl
@@ -1576,14 +1462,10 @@ private lemma joinSpec_weights {n : ℕ} (l q : Fin (n + 1) → ℝ) (hq : ∑ i
     linarith
   | succ i => exact joinSpec_mass _ _ _
 private lemma joinSpec_eta {n : ℕ} (v : JP n → ℝ) : joinSpec (freeNodes v) (freeWeights v) = v := by
-  funext j; by_cases h : j.val % 2 = 0
-  · have e : j = nodeKey (lo j) := Fin.ext (by dsimp [nodeKey, lo]; omega)
-    conv_lhs => rw [e, joinSpec_node]
-    exact congrArg v e.symm
-  · let k : Fin n := ⟨j.val / 2, by have := j.isLt; omega⟩
-    have e : j = massKey k := Fin.ext (by dsimp [massKey, k]; omega)
-    conv_lhs => rw [e, joinSpec_mass]
-    exact congrArg v e.symm
+  funext j
+  obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := eq_nodeKey_or_massKey j
+  · exact joinSpec_node _ _ k
+  · exact joinSpec_mass _ _ k
 open Classical in
 private noncomputable def specInv {n : ℕ} (v : JP n → ℝ) : JP n → ℝ :=
   if h : v ∈ specDomain n then
@@ -1702,14 +1584,6 @@ end MomentInverse
 
 section GlobalChange
 open Matrix Set Filter Topology
-private noncomputable def jacB {n : ℕ} (x : JP n → ℝ) (j : ℕ) :=
-  if h : j < n then jacobi x (⟨j, h⟩ : Fin n).succ (⟨j, h⟩ : Fin n).castSucc else 0
-private lemma jacB_at {n : ℕ} (x : JP n → ℝ) (j : Fin n) : jacobi x j.succ j.castSucc =
-    jacB x j.val := by
-  dsimp only [jacB]; rw [dite_eq_left j.isLt]
-private lemma jacB_pos {n : ℕ} {x : JP n → ℝ} (hx : posJacobi x) {j : ℕ} (hj : j < n) :
-    0 < jacB x j := by
-  exact (jacB_at x ⟨j, hj⟩) ▸ hx ⟨j, hj⟩
 private lemma specInv_cd {n : ℕ} {v : JP n → ℝ} (hv : v ∈ specDomain n) :
     ContDiffAt ℝ 1 specInv v := by
   let x := specInv v
@@ -1736,10 +1610,7 @@ private lemma specInv_jacobian {n : ℕ} {v : JP n → ℝ} (hv : v ∈ specDoma
   let x := specInv v; let b := jacB x; let a := extendN (freeNodes v); let q :=
       extendN (freeWeights v)
   obtain ⟨hx, U, hU, ht, hq⟩ := specInv_spec hv
-  have hdU : |U.det| = 1 := by
-    have h := congrArg Matrix.det hU; rw [det_mul, det_transpose, det_one] at h
-    rcases mul_self_eq_one_iff.mp h with e|e <;> simp [e]
-  have hr := jacobian_ratio_identity a q b x U hdU (by simpa [a, extendN_at] using ht) (jacB_at x)
+  have hr := jacobian_ratio_identity a q b x U hU (by simpa [a, extendN_at] using ht) (jacB_at x)
     (fun i => by dsimp only [q]; rw [extendN_at, hq, Real.sq_sqrt (hv.2 i).le])
   have hJ : MetaMathlibExt.jacobianMatrix (spectralChart (n := n) a q) 0 =
       MetaMathlibExt.jacobianMatrix spectralMom v := by
@@ -1753,15 +1624,7 @@ private lemma specInv_jacobian {n : ℕ} {v : JP n → ℝ} (hv : v ∈ specDoma
       specInv) v := by
     rw [MetaMathlibExt.jacobianMatrix_eq_toMatrix'_fderiv _ _ hf,
       MetaMathlibExt.jacobianMatrix_eq_toMatrix'_fderiv _ _ (hm.comp v hi), hfun.fderiv_eq]
-  have hdet := moment_det_product x b (jacB_at x)
-  have hpos : 0 < ∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j :=
-    Finset.prod_pos fun i _ => Finset.prod_pos fun j hj =>
-      jacB_pos hx (by have := Finset.mem_range.mp hj; have := i.isLt; omega)
-  have hne : (MetaMathlibExt.jacobianMatrix moments x).det ≠ 0 := by
-    intro h
-    rw [h, zero_mul] at hdet
-    exact (ne_of_lt (by positivity : 0 < (2 : ℝ) ^ n *
-      (∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, b j) ^ 4)) hdet
+  have hne := moment_jacobian_det_ne_zero x b (jacB_at x) fun _ => jacB_pos hx
   rw [hJ, hJ', MetaMathlibExt.jacobianMatrix_comp _ _ _ hi hm, det_mul,
     ← Fin.prod_univ_eq_prod_range q] at hr
   simp only [q, extendN_at] at hr
@@ -2053,6 +1916,16 @@ private lemma split_gaussianBlock (n : ℕ) (e : (δ → ℝ) ≃ₗ[ℝ] K) (s 
   exact (congrArg (fun f => (iidStd (GKey (n + 1) δ)).map f) (funext he)).trans h.map_eq
 end BlockSplit
 
+/-- Prepending two real coordinates to a coefficient vector is a measurable operation. -/
+private lemma measurable_cons_cons (n : ℕ) : Measurable (fun p : (ℝ × ℝ) × (JP n → ℝ) =>
+    (Fin.cons p.1.1 (Fin.cons p.1.2 p.2) : JP (n + 1) → ℝ)) := by
+  apply measurable_pi_iff.mpr; intro i; change Fin (2 * n + 1 + 1 + 1) at i
+  induction i using Fin.cases with
+  | zero => exact measurable_fst.fst
+  | succ i => induction i using Fin.cases with
+              | zero => exact measurable_fst.snd
+              | succ j => exact (measurable_pi_apply j).comp measurable_snd
+
 section Reduction
 open Matrix
 variable {K δ : Type*} [RCLike K] [Fintype δ] [MeasurableSpace K] [BorelSpace K]
@@ -2098,15 +1971,8 @@ private noncomputable def recurLaw (e : (δ → ℝ) ≃ₗ[ℝ] K) (s : ℝ) : 
   | 0 => (gaussianBlock e s).map (reducCoeffs (K := K) 0)
   | n + 1 => ((frontLaw e s).prod (recurLaw e s n)).map (prependCoeff (K := K))
 private lemma prependCoeff_measurable (n : ℕ) : Measurable (@prependCoeff K _ n) := by
-  apply measurable_pi_iff.mpr; intro i
-  change (Fin (2 * n + 1 + 1 + 1)) at i
-  induction i using Fin.cases with
-  | zero => exact measurable_fst.fst
-  | succ i =>
-    induction i using Fin.cases with
-    | zero => change Measurable (fun p : (ℝ × (Fin (n + 1) → K)) × (JP n → ℝ) =>
-        ‖WithLp.toLp 2 p.1.2‖); fun_prop
-    | succ j => exact (measurable_pi_apply j).comp measurable_snd
+  exact (measurable_cons_cons n).comp (f := fun p : (ℝ × (Fin (n + 1) → K)) × (JP n → ℝ) =>
+    ((p.1.1, ‖WithLp.toLp 2 p.1.2‖), p.2)) (by fun_prop)
 private theorem tridiagonal_coefficient_law (e : (δ → ℝ) ≃ₗ[ℝ] K) (he : ∀ v, ‖e v‖ ^ 2 = ∑ t,
     v t ^ 2) (s : ℝ) (n : ℕ) :
     MeasurePreserving (reducCoeffs n) (gaussianBlock e s) (recurLaw e s n) := by
@@ -2124,9 +1990,10 @@ end Reduction
 section FrontMarginals
 open Matrix
 variable {K δ : Type*} [RCLike K] [Fintype δ] [MeasurableSpace K] [BorelSpace K]
-private lemma stdCoord_mp (s : ℝ) : MeasurePreserving (fun z : Unit → ℝ => s * z ()) (iidStd Unit)
-    (gaussianReal 0 ⟨s ^ 2, sq_nonneg s⟩) := by
-  have h := measurePreserving_eval (fun _ : Unit => gaussianReal 0 1) ()
+private lemma stdCoord_mp {I : Type*} [Fintype I] (i : I) (s : ℝ) :
+    MeasurePreserving (fun z : I → ℝ => s * z i) (iidStd I)
+      (gaussianReal 0 ⟨s ^ 2, sq_nonneg s⟩) := by
+  have h := measurePreserving_eval (fun _ : I => gaussianReal 0 1) i
   refine (show MeasurePreserving (fun t : ℝ => s * t) (gaussianReal 0 1) _ from ⟨by fun_prop,
     ?_⟩).comp h
   rw [gaussianReal_map_const_mul, mul_zero, mul_one]; exact congrArg (gaussianReal 0)
@@ -2156,7 +2023,7 @@ private lemma first_pair_law {n : ℕ} [Nonempty (Fin n)] [Nonempty δ] (e : (δ
     MeasurePreserving (fun p : ℝ × (Fin n → K) => (p.1, ‖WithLp.toLp 2 p.2‖)) (frontLaw e s)
       ((gaussianReal 0 ⟨s ^ 2, sq_nonneg s⟩).prod (volume.withDensity (chiDensity ((Fintype.card
         (Fin n × δ) : ℝ) / 2) ((1 / 2) / (s ^ 2 / 2))))) := by
-  have h := (stdCoord_mp s).prod (rowDraw_law (n := n) e he s hs)
+  have h := (stdCoord_mp () s).prod (rowDraw_law (n := n) e he s hs)
   have hm := frontDraw_measurable n e s
   refine ⟨by fun_prop, ?_⟩
   rw [frontLaw, Measure.map_map (by fun_prop) hm]; exact h.map_eq
@@ -2246,12 +2113,7 @@ private theorem coefficient_product_law {K δ : Type*} [RCLike K] [Fintype δ] [
   induction n with
   | zero =>
     have had : MeasurePreserving (fun z : GKey 1 δ → ℝ => s * z (.inl 0)) (iidStd _)
-        (scalarLaw s) := by
-      have h := measurePreserving_eval (fun _ : GKey 1 δ => gaussianReal 0 1) (.inl 0)
-      refine (show MeasurePreserving (fun t : ℝ => s * t) (gaussianReal 0 1) _ from ⟨by fun_prop,
-        ?_⟩).comp h
-      rw [gaussianReal_map_const_mul, mul_zero, mul_one]; exact congrArg (gaussianReal 0)
-        (NNReal.eq rfl)
+        (scalarLaw s) := stdCoord_mp _ s
     rw [recurLaw, coeffProduct, ← (blockDraw_mp (n := 1) e s).map_eq, ← had.map_eq,
       Measure.map_map (tridiagonal_coefficient_law e he s 0).measurable (blockDraw_mp e
         s).measurable, Measure.map_map (by fun_prop) had.measurable]
@@ -2266,13 +2128,7 @@ private theorem coefficient_product_law {K δ : Type*} [RCLike K] [Fintype δ] [
         := n + 1) e he s hs
     have h := hh.prod (MeasurePreserving.id (recurLaw e s n))
     let f := fun p : (ℝ × ℝ) × (JP n → ℝ) => (Fin.cons p.1.1 (Fin.cons p.1.2 p.2) : JP (n + 1) → ℝ)
-    have hf : Measurable f := by
-      apply measurable_pi_iff.mpr; intro i; change Fin (2 * n + 1 + 1 + 1) at i
-      induction i using Fin.cases with
-      | zero => exact measurable_fst.fst
-      | succ i => induction i using Fin.cases with
-                  | zero => exact measurable_fst.snd
-                  | succ j => exact (measurable_pi_apply j).comp measurable_snd
+    have hf : Measurable f := measurable_cons_cons n
     change _ = (((scalarLaw s).prod (radialLaw _ (n + 1) s)).prod (coeffProduct _ s n)).map f
     rw [← ih]
     rw [← h.map_eq, Measure.map_map hf h.measurable]; rfl
@@ -2409,6 +2265,9 @@ private theorem gue_block_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 end EnsembleLaw
 
 section RealEnsemble
+private lemma wignerMatrixReal_isHermitian {Ω : Type*} (Z : ℕ → ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) :
+    (wignerMatrixReal Z N ω).IsHermitian := by
+  ext i j; simp [Matrix.conjTranspose_apply, wignerMatrixReal, min_comm, max_comm]
 private lemma goe_block_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     {N : ℕ}
     (hn : 0 < N) (Z : ℕ → ℕ → Ω → ℝ)
@@ -2427,9 +2286,8 @@ private lemma goe_block_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [
     · simp [rawEntry, realAxis, wignerMatrixReal, key, d]
     · have hp : p.val.1.val ≤ p.val.2.val := p.2.le
       simp [rawEntry, realAxis, wignerMatrixReal, key, d, min_eq_left hp, max_eq_right hp]
-  have hM (ω) : (wignerMatrixReal Z N ω).IsHermitian :=
-      by ext i j; simp [Matrix.conjTranspose_apply, wignerMatrixReal, min_comm, max_comm]
-  apply blockLaw_of_entries P realAxis s (by dsimp [s]; positivity) _ hM
+  apply blockLaw_of_entries P realAxis s (by dsimp [s]; positivity) _
+    (wignerMatrixReal_isHermitian Z N)
   · simpa only [heq, Function.comp_def] using (hi.precomp hk).comp (fun _ t => t / d) (fun _ =>
       measurable_id.div_const _)
   · intro k; simp_rw [heq]
@@ -2447,28 +2305,29 @@ end RealEnsemble
 
 section WeightMarginal
 open Set
+private def simplexOpen (n : ℕ) := {t : Fin n → ℝ | (∀ j, 0 < t j) ∧ ∑ j, t j < 1}
+
+private noncomputable def dirWeight {n : ℕ} (β : ℝ) (t : Fin n → ℝ) :=
+  ENNReal.ofReal (∏ i : Fin (n + 1), ((Fin.cons (1 - ∑ j, t j) t : Fin (n + 1) → ℝ) i) ^
+    (β / 2 - 1))
+
+private noncomputable def dirMass (β : ℝ) (n : ℕ) :=
+  Real.Gamma (β / 2) ^ (n + 1) / Real.Gamma ((n + 1 : ℕ) * (β / 2))
+
 private lemma spectral_weight_integral_first (n : ℕ) {β : ℝ} (hβ : 0 < β) :
-    ∫⁻ t in {z : Fin n → ℝ | (∀ i, 0 < z i) ∧ ∑ i, z i < 1},
-      ENNReal.ofReal (∏ i : Fin (n + 1), ((Fin.cons (1 - ∑ j, t j) t : Fin (n + 1) →
-        ℝ) i) ^ (β / 2-1)) =
-    ENNReal.ofReal (Real.Gamma (β / 2) ^ (n + 1) / Real.Gamma ((n + 1 : ℕ) * (β / 2))) := by
-  rw [← spectral_weight_integral n hβ]; apply lintegral_congr; intro t
-  congr 1; rw [Fin.prod_univ_succ, Fin.prod_univ_castSucc (f := fun i => simplexCompletion t i ^ _)]
+    ∫⁻ t in simplexOpen n, dirWeight β t = ENNReal.ofReal (dirMass β n) := by
+  rw [dirMass, ← spectral_weight_integral n hβ]; apply lintegral_congr; intro t
+  rw [dirWeight, Fin.prod_univ_succ,
+    Fin.prod_univ_castSucc (f := fun i => simplexCompletion t i ^ _)]
   simp [simplexCompletion, mul_comm]
 private lemma spectral_marginal {n : ℕ} {β : ℝ} (hβ : 0 < β) (f : (Fin (n + 1) → ℝ) → ℝ≥0∞) (hf :
     Measurable f) :
-    (∫⁻ p in strictWeylChamber (n + 1) ×ˢ {z : Fin n → ℝ | (∀ i, 0 < z i) ∧ ∑ i, z i < 1},
-      f p.1 * ENNReal.ofReal (∏ i : Fin (n + 1), ((Fin.cons (1 - ∑ j, p.2 j) p.2 : Fin (n + 1) →
-        ℝ) i) ^ (β / 2-1))) =
-    (∫⁻ l in strictWeylChamber (n + 1), f l) * ENNReal.ofReal (Real.Gamma (β / 2) ^ (n + 1) /
-      Real.Gamma ((n + 1 : ℕ) * (β / 2))) := by
-  let g (t : Fin n → ℝ) := ENNReal.ofReal (∏ i : Fin (n + 1), ((Fin.cons (1 - ∑ j, t j) t :
-      Fin (n + 1) → ℝ) i) ^ (β / 2-1))
-  have hg : Measurable g := by
-    dsimp only [g]
+    (∫⁻ p in strictWeylChamber (n + 1) ×ˢ simplexOpen n, f p.1 * dirWeight β p.2) =
+      (∫⁻ l in strictWeylChamber (n + 1), f l) * ENNReal.ofReal (dirMass β n) := by
+  have hg : Measurable (@dirWeight n β) := by
+    unfold dirWeight
     simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
     fun_prop
-  change ∫⁻ (p : (Fin (n + 1) → ℝ) × (Fin n → ℝ)) in _, f p.1 * g p.2 = _
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod_mul hf.aemeasurable
     hg.aemeasurable, spectral_weight_integral_first n hβ]
 end WeightMarginal
@@ -2480,12 +2339,8 @@ private lemma spectral_vandermonde_factor {n : ℕ} {x : JP n → ℝ} {l q : Fi
     (∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, jacB x j) ^ β =
       (∏ i, q i ^ (β / 2)) * (∏ i, ∏ j ∈ Finset.Ioi i, (l j-l i) ^ β) := by
   obtain ⟨U, hu, ht, h0⟩ := h
-  have hd := congrArg Matrix.det hu; simp only [det_mul, det_transpose, det_one] at hd
-  have hd' : |U.det| = 1 := by rcases mul_self_eq_one_iff.mp hd with e|e <;> simp [e]
-  have he := jacobi_vandermonde _ U (jacobi_band x) (jacB x) (jacB_at x) l ht hd'
-  have hP : 0 ≤ ∏ i : Fin (n + 1), ∏ j ∈ Finset.range i.val, jacB x j :=
-    Finset.prod_nonneg fun i _ => Finset.prod_nonneg fun j hj =>
-      (jacB_pos hx (by have := i.isLt; have := Finset.mem_range.mp hj; omega)).le
+  have he := jacobi_vandermonde _ U (jacobi_band x) (jacB x) (jacB_at x) l ht hu
+  have hP := (prefix_products_pos (n := n) fun _ => jacB_pos hx).le
   have hV (i : Fin (n + 1)) : 0 ≤ ∏ j ∈ Finset.Ioi i, (l j - l i) := Finset.prod_nonneg fun j hj =>
       (sub_pos.mpr (hl (Finset.mem_Ioi.mp hj))).le
   simp only [h0, abs_of_nonneg hP, abs_of_nonneg (Finset.prod_nonneg fun i _ =>
@@ -2656,14 +2511,11 @@ private lemma ordered_of_charpoly {N : ℕ} {M : Matrix (Fin N) (Fin N) ℂ} (hM
     refine ⟨(Fin.cast (Fintype.card_fin N) k).rev, ?_⟩
     simpa [increasingEigenvalues] using hk.symm.trans hj'
   choose r hr using hr
-  have hi : Function.Injective r := fun i j hij => hl.injective (by rw [← hr i, hij, hr j])
-  have hs := Finite.surjective_of_injective hi
-  have hinj : Function.Injective (increasingEigenvalues hM) := by
-    intro i j
-    obtain ⟨a, rfl⟩ := hs i
-    obtain ⟨b, rfl⟩ := hs j
-    intro eq
-    exact congrArg r (hl.injective (by simpa only [hr] using eq))
+  have hrl : increasingEigenvalues hM ∘ r = l := funext hr
+  have hi : Function.Injective r := .of_comp (hrl ▸ hl.injective)
+  have hinj : Function.Injective (increasingEigenvalues hM) :=
+    (Function.Injective.of_comp_iff' _ (Finite.injective_iff_bijective.mp hi)).mp
+      (hrl ▸ hl.injective)
   have hm : StrictMono (increasingEigenvalues hM) := fun _ _ hij =>
     (increasingEigenvalues_monotone hM hij.le).lt_of_ne (hinj.ne hij.ne)
   exact (sorted_eq_of_range hl hm fun i => ⟨r i, (hr i).symm⟩).symm
@@ -2810,9 +2662,6 @@ private lemma sum_shape (β : ℝ) (n : ℕ) :
     rw [Fin.sum_univ_succ]; simp only [shape_succ, ih]
     simp [shape]; ring
 
-private noncomputable def dirMass (β : ℝ) (n : ℕ) :=
-  Real.Gamma (β / 2) ^ (n + 1) / Real.Gamma ((n + 1 : ℕ) * (β / 2))
-
 private lemma dirMass_pos {β : ℝ} (hb : 0 < β) (n : ℕ) : 0 < dirMass β n := by
   exact div_pos (pow_pos (Real.Gamma_pos_of_pos (by positivity)) _)
     (Real.Gamma_pos_of_pos (by positivity))
@@ -2868,23 +2717,11 @@ end Constants
 section MarginalLaw
 open Set
 
-private def simplexOpen (n : ℕ) := {t : Fin n → ℝ | (∀ j, 0 < t j) ∧ ∑ j, t j < 1}
-
 private noncomputable def specKey (n : ℕ) : Fin (n + 1) ⊕ Fin n ≃ JP n :=
-  Equiv.ofBijective (Sum.elim nodeKey massKey) (by
-    constructor
-    · rintro (i | j) (k | l) h <;> simp only [Sum.elim_inl, Sum.elim_inr] at h
-      all_goals have hv := congrArg Fin.val h
-      all_goals simp only [nodeKey, massKey] at hv
-      · exact congrArg Sum.inl (Fin.ext (by omega))
-      · omega
-      · omega
-      · exact congrArg Sum.inr (Fin.ext (by omega))
-    · intro j
-      by_cases h : j.val % 2 = 0
-      · exact ⟨.inl (lo j), Fin.ext (by dsimp [nodeKey, lo]; omega)⟩
-      · let k : Fin n := ⟨j.val / 2, by have := j.isLt; omega⟩
-        exact ⟨.inr k, Fin.ext (by dsimp [massKey, k]; omega)⟩)
+  Equiv.ofBijective (Sum.elim nodeKey massKey)
+    ⟨(nodeKey_injective n).sumElim (massKey_injective n) nodeKey_ne_massKey, fun j => by
+      obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := eq_nodeKey_or_massKey j
+      exacts [⟨.inl k, rfl⟩, ⟨.inr k, rfl⟩]⟩
 
 private def splitSpec {n : ℕ} (v : JP n → ℝ) := (freeNodes v, fun j => v (massKey j))
 
@@ -2906,10 +2743,6 @@ private lemma spec_domain_product (n : ℕ) : specDomain n =
   change (StrictMono (freeNodes v) ∧ _) ↔ StrictMono (freeNodes v) ∧ _
   apply and_congr_right; intro _
   simp [splitSpec, simplexOpen, freeWeights, Fin.forall_fin_succ, and_comm, sub_pos]
-
-private noncomputable def dirWeight {n : ℕ} (β : ℝ) (t : Fin n → ℝ) :=
-  ENNReal.ofReal (∏ i : Fin (n + 1), ((Fin.cons (1 - ∑ j, t j) t : Fin (n + 1) → ℝ) i) ^
-    (β / 2 - 1))
 
 private lemma split_marginal {n : ℕ} {β : ℝ} (hb : 0 < β) (F : (Fin (n + 1) → ℝ) → ℝ≥0∞)
     (hF : Measurable F) : (∫⁻ v in specDomain n, F (freeNodes v) * dirWeight β (splitSpec v).2) =
@@ -3129,23 +2962,24 @@ theorem joint_eigenvalue_density_gaussian {Ω : Type*} [MeasurableSpace Ω]
     P.map eigs = (N.factorial : ℝ≥0∞) •
       (betaEnsemble β (by rcases hβ with h | h <;> simp [h]) N).restrict
         (strictWeylChamber N) := by
+  apply conclusions_of_law P hN β hβ H hH
   by_cases hone : N = 1
-  · exact conclusions_one P hN β hβ H hH hone hensemble
+  · subst N
+    apply law_one_of_diagonal (by rcases hβ with h | h <;> simp [h]) hH
+    rcases hensemble with ⟨rfl, Z, hZ, _, hL⟩ | ⟨rfl, _, hL⟩
+    · simpa [hZ, wignerMatrixReal] using hL ⟨(0, 0), le_rfl⟩
+    · simpa using (show HasLaw (fun ω => (H ω 0 0).re) _ P from hL (.inl 0))
   cases N with
   | zero => omega
   | succ n =>
-    apply conclusions_of_law P hN β hβ H hH
     rcases hensemble with ⟨rfl, Z, hZ, hi, hl⟩ | ⟨rfl, hi, hl⟩
     · let M := wignerMatrixReal Z (n + 1)
-      have hm (ω) : (M ω).IsHermitian := by
-        ext i j
-        simp [M, Matrix.conjTranspose_apply, wignerMatrixReal, min_comm, max_comm]
       have he (ω) : H ω = (M ω).map Complex.ofRealHom := Matrix.ext fun i j => hZ ω i j
       have h := matrix_nodes_law realAxis realAxis_energy
         (s := Real.sqrt (2 / (n + 1 : ℕ))) (by positivity)
         (by rw [Real.sq_sqrt (by positivity)]; simp) (goe_block_law P hN Z hi hl) hH (fun ω => by
-          rw [he, Matrix.charpoly_map, charpoly_reduction _ (hm ω)]
-          simp [M])
+          rw [he, Matrix.charpoly_map, charpoly_reduction _ (wignerMatrixReal_isHermitian Z _ ω)]
+          simp)
       simpa only [Fintype.card_unique, Nat.cast_one] using h
     · have h := matrix_nodes_law complexAxes complexAxes_energy
         (s := Real.sqrt (1 / (n + 1 : ℕ))) (by positivity)
