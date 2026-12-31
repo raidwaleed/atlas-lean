@@ -9,7 +9,13 @@ Plugging $X_T$ into an almost everywhere continuous limiting test transfers its 
 ## Statements
 
 - [Efficient limiting tests are asymptotically efficient among tests valid under the weak convergence assumption](efficiency-of-plug-in-limiting-tests.md)
-- [Tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md): the framework
+- [Setting for tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md)
+- [Level of a test in the limiting problem](level-of-a-test-in-the-limiting-problem.md)
+- [Weighted average power in the limiting problem](weighted-average-power-in-the-limiting-problem.md)
+- [Models under which the statistic converges weakly](models-under-which-the-statistic-converges-weakly.md)
+- [Tests of asymptotic level under a weak convergence assumption](tests-of-asymptotic-level-under-weak-convergence.md)
+- [Weighted average power in the sample problem](weighted-average-power-in-the-sample-problem.md)
+- [Power and moment constraints on tests under a weak convergence assumption](power-and-moment-constraints-under-weak-convergence.md)
 - [The plug-in efficient limiting test keeps its limiting properties](plug-in-limiting-tests-keep-their-limiting-properties.md)
 
 ## Sources
