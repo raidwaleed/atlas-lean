@@ -8,19 +8,27 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
-/-! # Field–Feynman hard-scattering model at large transverse momentum -/
+/-!
+# Field–Feynman hard-scattering model at large transverse momentum
+
+The kinematic functions of the model, its two integrands, and its invariant cross section. The
+cross section is specified by an equation, and it is the right side of this equation: the sum over
+the flavors of the integrals of the two integrands.
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BigOperators
 
 namespace WantedExt.Physics
 
+/-- The domain `Omega` of the momentum fractions `(xa, xb)` of the incoming quarks. -/
 noncomputable def ffOmega (s t u : ℝ) : Set (ℝ × ℝ) :=
   let x₁ := -u / s
   let x₂ := -t / s
@@ -28,28 +36,35 @@ noncomputable def ffOmega (s t u : ℝ) : Set (ℝ × ℝ) :=
   let xb_min : ℝ → ℝ := fun xa => xa * x₂ / (xa - x₁)
   {p | xa_min ≤ p.1 ∧ p.1 ≤ 1 ∧ xb_min p.1 ≤ p.2 ∧ p.2 ≤ 1}
 
+/-- The momentum fraction `zc = x₂ / xb + x₁ / xa` of the hadron in the jet. -/
 noncomputable def ffZc (s t u : ℝ) (p : ℝ × ℝ) : ℝ :=
   (-t / s) / p.2 + (-u / s) / p.1
 
+/-- The invariant `sHat = xa * xb * s` of the quark–quark scattering. -/
 noncomputable def ffSHat (s : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * p.2 * s
 
+/-- The invariant `tHat = xa * t / zc` of the quark–quark scattering. -/
 noncomputable def ffTHat (s t u : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * t / ffZc s t u p
 
+/-- The invariant `uHat = xb * u / zc` of the quark–quark scattering. -/
 noncomputable def ffUHat (s t u : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.2 * u / ffZc s t u p
 
+/-- The integrand for the case in which the scattered quark `a` fragments. -/
 noncomputable def ffF1 (Flavor : Type*) (s t u : ℝ) (G_A G_B D : Flavor → ℝ → ℝ)
     (dsig : Flavor → Flavor → ℝ → ℝ → ℝ) (a b : Flavor) (p : ℝ × ℝ) : ℝ :=
   G_A a p.1 * G_B b p.2 * D a (ffZc s t u p) * (1 / ffZc s t u p) *
     (1 / Real.pi) * dsig a b (ffSHat s p) (ffTHat s t u p)
 
+/-- The integrand for the case in which the scattered quark `b` fragments. -/
 noncomputable def ffF2 (Flavor : Type*) (s t u : ℝ) (G_A G_B D : Flavor → ℝ → ℝ)
     (dsig : Flavor → Flavor → ℝ → ℝ → ℝ) (a b : Flavor) (p : ℝ × ℝ) : ℝ :=
   G_A a p.1 * G_B b p.2 * D b (ffZc s t u p) * (1 / ffZc s t u p) *
     (1 / Real.pi) * dsig a b (ffSHat s p) (ffUHat s t u p)
 
+set_option linter.unusedVariables false in
 /-- The Field–Feynman hard-scattering invariant cross section
 `E dσ/d³p (A + B → h + X)` at large transverse momentum, as the incoherent
 convolution of quark number densities in `A` and `B`, a quark–quark elastic
@@ -100,7 +115,7 @@ large-transverse-momentum production of particles and jets*, Physical Review
 D 18 (1978), 3320–3343, abstract,
 https://doi.org/10.1103/PhysRevD.18.3320, open copy
 https://authors.library.caltech.edu/records/a8xmb-q6107. -/
-public def_wanted fieldFeynman_hardScattering
+noncomputable def fieldFeynman_hardScattering
     (Flavor : Type*) [Fintype Flavor]
     (s t u : ℝ) (hs : 0 < s)
     (hx₁ : 0 < -u / s) (hx₂ : 0 < -t / s) (hx₁₂ : -u / s + -t / s < 1)
@@ -117,6 +132,9 @@ public def_wanted fieldFeynman_hardScattering
     { Eσ : ℝ //
       Eσ = ∑ a, ∑ b,
         ((∫ p in ffOmega s t u, ffF1 Flavor s t u G_A G_B D dsig a b p ∂volume) +
-          (∫ p in ffOmega s t u, ffF2 Flavor s t u G_A G_B D dsig a b p ∂volume)) }
+          (∫ p in ffOmega s t u, ffF2 Flavor s t u G_A G_B D dsig a b p ∂volume)) } :=
+  ⟨∑ a, ∑ b,
+    ((∫ p in ffOmega s t u, ffF1 Flavor s t u G_A G_B D dsig a b p ∂volume) +
+      (∫ p in ffOmega s t u, ffF2 Flavor s t u G_A G_B D dsig a b p ∂volume)), rfl⟩
 
 end WantedExt.Physics
