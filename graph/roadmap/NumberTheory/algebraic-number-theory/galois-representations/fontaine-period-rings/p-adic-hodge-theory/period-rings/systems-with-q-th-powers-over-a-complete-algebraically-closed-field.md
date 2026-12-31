@@ -18,14 +18,17 @@ For example, if $M'$ is any $n \times n$ matrix with entries in $\mathfrak m$, t
 
 ## Proof depends on
 
+- [Free quotients of restricted power series rings](../../../../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/free-quotients-of-restricted-power-series-rings.md), for the rank $q^n$
 - [Structure theorem: an Artinian ring is a finite product of Artinian local rings](../../../../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-product-of-local-rings.md)
 - [Nakayama's lemma for finitely generated submodules](../../../../../../RingTheory/local-rings/nakayama-lemma.md)
 - [Maximal ideals of a finitely generated algebra over an algebraically closed field](../../../../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/maximal-ideals-of-finitely-generated-algebra-over-alg-closed.md)
 - [Valuation rings are integrally closed](../../../../../../RingTheory/valuation-rings/discrete-valuation-rings/valuation-ring-integrally-closed.md)
+- [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md), for the integrality of the values of a point
+- [A finite-dimensional algebra over a field is Artinian](../../../../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/finite-dimensional-algebra-artinian.md)
 
 ## Expansion
 
-A good expansion gives a page for the algebra behind the count: convergent power series over $\mathcal O$ modulo the equations are a free $\mathcal O$-module with the basis of the monomials with all exponents less than $q$.
+The algebra behind the count has a page, listed first under Proof depends on: convergent power series over $\mathcal O$ modulo the equations are a free $\mathcal O$-module with the basis of the monomials with all exponents less than $q$, once a translation has made the constant terms lie in $\mathfrak m$. The solutions in $\mathcal O^n$ are the $F$-valued points of this algebra over $F$, which is a product of copies of $F$, as the Jacobian matrix of the equations is the constant invertible matrix $-M$. These steps are short and need no further pages. It remains to settle the new page.
 
 ## Sources
 
