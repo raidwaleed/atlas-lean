@@ -13,7 +13,6 @@ public import Mathlib.Data.Fintype.Option
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
 
 /-!
 # Multi-state perfect phylogeny mixtures and the multi-state sum condition
@@ -121,23 +120,18 @@ private theorem IterAnc.of_up {a b : α} (h : IterAnc up a (up b)) : IterAnc up 
 
 variable {r : α}
 
-private theorem iterate_root (hr : up r = r) (n : ℕ) : up^[n] r = r :=
-  Function.iterate_fixed hr n
+private theorem iterate_stays_at_root (hr : up r = r) {a : α} {m n : ℕ}
+    (hm : up^[m] a = r) (h : m ≤ n) : up^[n] a = r := by
+  rw [← Nat.sub_add_cancel h, Function.iterate_add_apply, hm, Function.iterate_fixed hr]
 
 /- A point that returns to itself after `p ≥ 1` steps, in a map all of whose orbits reach the
 fixed point `r`, is `r`. -/
 private theorem eq_root_of_periodic (hr : up r = r) (hreach : ∀ a, ∃ n, up^[n] a = r) {a : α}
     {p : ℕ} (hp : 0 < p) (ha : up^[p] a = a) : a = r := by
   obtain ⟨n, hn⟩ := hreach a
-  have hmul : ∀ t, up^[p * t] a = a := by
-    intro t
-    induction t with
-    | zero => rfl
-    | succ t ih => rw [Nat.mul_succ, Function.iterate_add_apply, ha, ih]
   have hle : n ≤ p * n := Nat.le_mul_of_pos_left n hp
-  calc a = up^[p * n] a := (hmul n).symm
-    _ = up^[p * n - n] (up^[n] a) := by rw [← Function.iterate_add_apply, Nat.sub_add_cancel hle]
-    _ = r := by rw [hn, iterate_root hr]
+  calc a = up^[p * n] a := by rw [Function.iterate_mul, Function.iterate_fixed ha]
+    _ = r := iterate_stays_at_root hr hn hle
 
 private theorem IterAnc.antisymm (hr : up r = r) (hreach : ∀ a, ∃ n, up^[n] a = r) {a b : α}
     (hab : IterAnc up a b) (hba : IterAnc up b a) : a = b := by
@@ -149,7 +143,7 @@ private theorem IterAnc.antisymm (hr : up r = r) (hreach : ∀ a, ∃ n, up^[n] 
   · have hb : up^[m + n] b = b := by
       rw [Nat.add_comm, Function.iterate_add_apply, hm, hn]
     have hbr := eq_root_of_periodic hr hreach h hb
-    rw [← hm, hbr, iterate_root hr]
+    rw [← hm, hbr, Function.iterate_fixed hr]
 
 private theorem iterAnc_root (hreach : ∀ a, ∃ n, up^[n] a = r) (b : α) : IterAnc up r b :=
   hreach b
@@ -157,7 +151,7 @@ private theorem iterAnc_root (hreach : ∀ a, ∃ n, up^[n] a = r) (b : α) : It
 private theorem iterAnc_root_iff (hr : up r = r) {a : α} : IterAnc up a r ↔ a = r := by
   constructor
   · rintro ⟨n, hn⟩
-    rw [← hn, iterate_root hr]
+    rw [← hn, Function.iterate_fixed hr]
   · rintro rfl
     exact IterAnc.refl _
 
@@ -177,30 +171,23 @@ private theorem IterAnc.total_of_common {a b w : α} (ha : IterAnc up a w) (hb :
     IterAnc up a b ∨ IterAnc up b a := by
   obtain ⟨m, rfl⟩ := ha
   obtain ⟨n, rfl⟩ := hb
-  rcases le_total m n with h | h
-  · right
-    exact ⟨n - m, by rw [← Function.iterate_add_apply, Nat.sub_add_cancel h]⟩
-  · left
-    exact ⟨m - n, by rw [← Function.iterate_add_apply, Nat.sub_add_cancel h]⟩
+  have anc_of_le {i j : ℕ} (h : i ≤ j) : IterAnc up (up^[j] w) (up^[i] w) :=
+    ⟨j - i, by rw [← Function.iterate_add_apply, Nat.sub_add_cancel h]⟩
+  exact (le_total n m).imp anc_of_le anc_of_le
 
 /- In a finite type, every orbit reaches the fixed point `r` within `|α|` steps. -/
 private theorem iterate_card_eq_root [Fintype α] (hr : up r = r) (hreach : ∀ a, ∃ n, up^[n] a = r)
     (a : α) : up^[Fintype.card α] a = r := by
   by_contra hne
   set N := Fintype.card α with hN
-  have key : ∀ i j : Fin (N + 1), i.1 < j.1 → up^[i.1] a ≠ up^[j.1] a := by
-    intro i j hlt h
+  have hf : Function.Injective fun i : Fin (N + 1) => up^[i.1] a := by
+    apply Function.Injective.of_lt_imp_ne
+    intro i j hij h
+    have hlt : i.1 < j.1 := hij
     have hp : up^[j.1 - i.1] (up^[i.1] a) = up^[i.1] a := by
       rw [← Function.iterate_add_apply, Nat.sub_add_cancel hlt.le, h]
-    apply hne
-    rw [← Nat.sub_add_cancel (Nat.lt_succ_iff.1 i.2), Function.iterate_add_apply,
-      eq_root_of_periodic hr hreach (Nat.sub_pos_of_lt hlt) hp, iterate_root hr]
-  have hf : Function.Injective fun i : Fin (N + 1) => up^[i.1] a := by
-    intro i j h
-    by_contra hij
-    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hij) with hlt | hlt
-    · exact key i j hlt h
-    · exact key j i hlt h.symm
+    exact hne (iterate_stays_at_root hr (eq_root_of_periodic hr hreach (Nat.sub_pos_of_lt hlt) hp)
+      (Nat.lt_succ_iff.1 i.2))
   have := Fintype.card_le_of_injective _ hf
   rw [Fintype.card_fin, ← hN] at this
   omega
@@ -212,10 +199,9 @@ private theorem iterAnc_iff_bounded [Fintype α] (hr : up r = r) (hreach : ∀ a
   · rintro ⟨n, rfl⟩
     by_cases hn : n < Fintype.card α + 1
     · exact ⟨n, hn, rfl⟩
-    · refine ⟨Fintype.card α, Nat.lt_succ_self _, ?_⟩
-      rw [iterate_card_eq_root hr hreach, ← Nat.sub_add_cancel (le_of_not_gt (by omega) :
-        Fintype.card α ≤ n), Function.iterate_add_apply, iterate_card_eq_root hr hreach,
-        iterate_root hr]
+    · have h := iterate_card_eq_root hr hreach b
+      exact ⟨Fintype.card α, Nat.lt_succ_self _, h.trans (iterate_stays_at_root hr h
+        (Nat.le_of_lt (Nat.not_lt.mp hn))).symm⟩
   · rintro ⟨n, -, h⟩
     exact ⟨n, h⟩
 
@@ -693,6 +679,11 @@ theorem descSet_subset_iff (x y : Label C k) (h : x.1.1 = y.1.1) :
     rw [h]
     exact hxy.trans hj
 
+private theorem descSet_ssubset_of_anc {x y : Label C k} (hc : x.1.1 = y.1.1)
+    (h : T.Anc (some x) (some y)) (hne : x ≠ y) : T.descSet y ⊂ T.descSet x := by
+  refine ⟨(T.descSet_subset_iff x y hc).2 h, fun hsub => hne ?_⟩
+  exact Option.some_inj.1 (h.antisymm ((T.descSet_subset_iff y x hc.symm).1 hsub))
+
 /-! ### Subtree decompositions -/
 
 theorem subtree_eq_insert (v : Vertex C k) :
@@ -726,13 +717,12 @@ theorem pairwiseDisjoint_subtree_children (v : Vertex C k) :
   rw [Function.onFun, disjoint_left]
   intro w hwx hwy
   rw [mem_subtree] at hwx hwy
-  rcases Anc.total hwx hwy with h | h
-  · rcases (T.anc_some_iff).1 h with h' | h'
-    · exact hxy (Option.some_inj.1 h')
-    · rw [hy, ← hx] at h'; exact T.not_anc_parent x h'
-  · rcases (T.anc_some_iff).1 h with h' | h'
-    · exact hxy (Option.some_inj.1 h').symm
-    · rw [hx, ← hy] at h'; exact T.not_anc_parent y h'
+  have eq_of_anc {a b : Label C k} (hp : T.parent a = T.parent b)
+      (h : T.Anc (some a) (some b)) : a = b := by
+    rw [anc_some_iff, ← hp] at h
+    exact Option.some_inj.1 (h.resolve_right (T.not_anc_parent a))
+  exact hxy ((Anc.total hwx hwy).elim (eq_of_anc (hx.trans hy.symm))
+    fun h => (eq_of_anc (hy.trans hx.symm) h).symm)
 
 /- A sum over the subtree rooted at `v` splits into `v` and the subtrees of its children. -/
 theorem sum_subtree {M : Type*} [AddCommMonoid M] (g : Vertex C k → M) (v : Vertex C k) :
@@ -871,51 +861,34 @@ Source: arXiv:1604.02605, Section 3.2, Lemma 1 (proof in Supplementary Section A
 theorem generatedBy_usage (F : S → C → Fin k → ℝ) (hF : ∀ p c, ∑ i, F p c i = 1) :
     T.GeneratedBy F (T.usage F) := by
   intro p
-  have hnz : ∀ y : Label C k,
-      ∑ w ∈ T.stateClass y.1.1 y.1.2, T.usage F p w = F p y.1.1 y.1.2 := by
+  let g (c : C) (i : Fin k) := ∑ w ∈ T.stateClass c i, T.usage F p w
+  have hnz : ∀ y : Label C k, F p y.1.1 y.1.2 = g y.1.1 y.1.2 := by
     intro y
     induction hn : (T.descSet y).card using Nat.strong_induction_on generalizing y with
     | _ n ih =>
-      have htot : ∑ j ∈ T.descSet y, ∑ w ∈ T.stateClass y.1.1 j, T.usage F p w =
-          ∑ j ∈ T.descSet y, F p y.1.1 j := by
+      refine (sum_eq_sum_iff_single (f := F p y.1.1) (g := g y.1.1)
+        (T.self_mem_descSet y) ?_).mp ?_
+      · intro j hj hji
+        have hj0 := T.ne_zero_of_mem_descSet hj
+        let z : Label C k := ⟨(y.1.1, j), hj0⟩
+        have hyz : T.Anc (some y) (some z) := by
+          rw [mem_descSet, vtx_of_ne hj0] at hj
+          exact hj
+        have hne : y ≠ z := fun h => hji (congrArg (fun w : Label C k => w.1.2) h.symm)
+        refine ih _ ?_ z rfl
+        rw [← hn]
+        exact card_lt_card (T.descSet_ssubset_of_anc rfl hyz hne)
+      · unfold g
         rw [← T.sum_subtree_eq_sum_descSet, T.sum_subtree_usage]
         rfl
-      have hrest : ∀ j ∈ (T.descSet y).erase y.1.2,
-          ∑ w ∈ T.stateClass y.1.1 j, T.usage F p w = F p y.1.1 j := by
-        intro j hj
-        obtain ⟨hji, hjD⟩ := mem_erase.1 hj
-        have hj0 := T.ne_zero_of_mem_descSet hjD
-        set z : Label C k := ⟨(y.1.1, j), hj0⟩ with hz
-        have hyz : T.Anc (some y) (some z) := by
-          have := (T.mem_descSet).1 hjD
-          rwa [vtx_of_ne hj0] at this
-        have hsub : T.descSet z ⊆ T.descSet y := (T.descSet_subset_iff y z rfl).2 hyz
-        have hnot : y.1.2 ∉ T.descSet z := by
-          intro h
-          have hzy : T.Anc (some z) (some y) := by
-            have := (T.mem_descSet).1 h
-            rwa [show z.1.1 = y.1.1 from rfl, vtx_label] at this
-          have hyz' := Option.some_inj.1 (Anc.antisymm hyz hzy)
-          exact hji (congrArg (fun w : Label C k => w.1.2) hyz').symm
-        have hlt : (T.descSet z).card < n := by
-          rw [← hn]
-          exact card_lt_card ⟨hsub, fun h => hnot (h (T.self_mem_descSet y))⟩
-        exact ih _ hlt z rfl
-      rw [← insert_erase (T.self_mem_descSet y), sum_insert (notMem_erase _ _),
-        sum_insert (notMem_erase _ _), sum_congr rfl hrest] at htot
-      linarith
   intro c i
   by_cases hi : i = 0
   · subst hi
-    have hall := T.sum_stateClass (T.usage F p) c
-    rw [T.sum_usage, ← add_sum_erase _ _ (mem_univ 0)] at hall
-    have hF' := hF p c
-    rw [← add_sum_erase _ _ (mem_univ 0)] at hF'
-    have hrest : ∑ j ∈ univ.erase 0, ∑ v ∈ T.stateClass c j, T.usage F p v =
-        ∑ j ∈ univ.erase 0, F p c j :=
-      sum_congr rfl fun j hj => hnz ⟨(c, j), (mem_erase.1 hj).1⟩
-    linarith
-  · exact (hnz ⟨(c, i), hi⟩).symm
+    refine (sum_eq_sum_iff_single (f := F p c) (g := g c) (mem_univ 0)
+      (fun j _ hj => hnz ⟨(c, j), hj⟩)).mp ?_
+    unfold g
+    rw [hF, T.sum_stateClass, T.sum_usage]
+  · exact hnz ⟨(c, i), hi⟩
 
 /-- **Cumulative frequencies are subtree usages.** If `U` mixes `T` into `F`
 (`f_{p,(c,i)} = ∑_{v ∈ T_(c,i)} u_{p,v}` for all `c` and `i`) and the row of sample `p` sums to
@@ -977,14 +950,11 @@ theorem generates_iff_mssc {F : S → C → Fin k → ℝ} (hF : ∀ p c, ∑ i,
     T.Generates F ↔ T.MSSC F := by
   constructor
   · rintro ⟨U, ⟨hU0, hU1⟩, hgen⟩ p v
-    have h0 := hU0 p v
-    rw [T.eq_usage_of_generatedBy_of_sum hgen hU1, usage] at h0
-    linarith
+    rw [T.eq_usage_of_generatedBy_of_sum hgen hU1] at hU0
+    exact sub_nonneg.mp (hU0 p v)
   · intro h
-    refine ⟨T.usage F, ⟨fun p v => ?_, T.sum_usage F⟩, T.generatedBy_usage F hF⟩
-    have := h p v
-    rw [usage]
-    linarith
+    exact ⟨T.usage F, ⟨fun p v => sub_nonneg.mpr (h p v), T.sum_usage F⟩,
+      T.generatedBy_usage F hF⟩
 
 /-- **Two states: descendant sets are singletons.** For `k = 2` (states `0, 1`) every
 character–state pair `(c, 1)` has descendant set `D_(c,1) = {1}`; `cumFreq_some_of_two` and
@@ -1113,6 +1083,14 @@ theorem srcPair_ne (x : Label C k) : T.srcPair x ≠ x.1 := by
   rw [h, vtx_label] at this
   exact T.not_anc_parent x (this ▸ T.anc_refl _)
 
+private theorem cumFreq_le_of_anc {F : S → C → Fin k → ℝ} (h : T.Generates F)
+    {u v : Vertex C k} (huv : T.Anc u v) (p : S) : T.cumFreq F p v ≤ T.cumFreq F p u := by
+  obtain ⟨U, ⟨hU0, hU1⟩, hgen⟩ := h
+  rw [T.cumFreq_eq_sum_subtree hgen p (hU1 p), T.cumFreq_eq_sum_subtree hgen p (hU1 p)]
+  refine sum_le_sum_of_subset_of_nonneg (fun w hw => ?_) fun w _ _ => hU0 p w
+  rw [mem_subtree] at hw ⊢
+  exact huv.trans hw
+
 /-- **The edges of a generating tree are edges of the ancestry graph.** If `T` generates a
 frequency tensor `F`, then for every non-root vertex `v(x)` the edge `v_π(x) → v(x)`, labelled
 `(D_π(x), D_x)` (with `D = {0, …, k - 1}` at the root), is an edge of `G_F`:
@@ -1123,32 +1101,18 @@ Source: arXiv:1604.02605, Section 3.2, proof of Theorem 2 (Supplementary Section
 theorem isValidPair_of_generates {F : S → C → Fin k → ℝ} (hF : IsFrequencyTensor F)
     (h : T.Generates F) (x : Label C k) :
     IsValidPair F (T.srcPair x) x.1 (T.vSet (T.parent x)) (T.descSet x) := by
-  obtain ⟨U, ⟨hU0, hU1⟩, hgen⟩ := h
   refine ⟨T.srcPair_ne x, fun p => ?_, fun hc => ?_⟩
   · rw [T.cumSet_srcPair hF.2]
-    change T.cumFreq F p (some x) ≤ _
-    rw [T.cumFreq_eq_sum_subtree hgen p (hU1 p), T.cumFreq_eq_sum_subtree hgen p (hU1 p)]
-    refine sum_le_sum_of_subset_of_nonneg (fun w hw => ?_) fun w _ _ => hU0 p w
-    rw [mem_subtree] at hw ⊢
-    exact (T.parent_anc x).trans hw
-  · unfold srcPair at hc
+    exact T.cumFreq_le_of_anc h (T.parent_anc x) p
+  · have hne := T.srcPair_ne x
     have hpar := T.parent_anc x
+    unfold srcPair at hc hne
     cases hpx : T.parent x with
     | none =>
-      simp only [vSet]
-      rw [ssubset_iff_subset_ne]
-      refine ⟨subset_univ _, fun h => ?_⟩
-      exact T.ne_zero_of_mem_descSet (h ▸ mem_univ (0 : Fin k)) rfl
+      exact ⟨subset_univ _, fun hs => T.ne_zero_of_mem_descSet (hs (mem_univ 0)) rfl⟩
     | some y =>
-      rw [hpx] at hc hpar
-      simp only at hc
-      simp only [vSet]
-      have hsub : T.descSet x ⊆ T.descSet y := (T.descSet_subset_iff y x hc).2 hpar
-      rw [ssubset_iff_of_subset hsub]
-      refine ⟨y.1.2, T.self_mem_descSet y, fun hy => ?_⟩
-      have := (T.mem_descSet).1 hy
-      rw [← hc, vtx_label, ← hpx] at this
-      exact T.not_anc_parent x this
+      rw [hpx] at hc hne hpar
+      exact T.descSet_ssubset_of_anc hc hpar (fun he => hne (congrArg Subtype.val he))
 
 /-- **Theorem 2 (ancestry-graph characterization).** For a frequency tensor `F`, a complete
 perfect phylogeny tree `T` generates `F` if and only if `T`, with each edge labelled by the
@@ -1180,26 +1144,15 @@ Source: arXiv:1604.02605, Supplementary Section A.3, Corollary 1. -/
 theorem isValidPair_erase_zero_singleton {F : S → C → Fin k → ℝ} (h : T.Generates F)
     {x y : Label C k} (hxy : T.Anc (some x) (some y)) (hne : x ≠ y) :
     IsValidPair F x.1 y.1 (univ.erase 0) {y.1.2} := by
+  have hvalid : IsValidPair F x.1 y.1 (T.descSet x) (T.descSet y) :=
+    ⟨fun he => hne (Subtype.ext he), T.cumFreq_le_of_anc h hxy,
+      fun hc => T.descSet_ssubset_of_anc hc hxy hne⟩
+  refine hvalid.mono ?_ (fun j hj => mem_erase.2 ⟨T.ne_zero_of_mem_descSet hj, mem_univ _⟩)
+    (singleton_subset_iff.2 (T.self_mem_descSet y))
   obtain ⟨U, ⟨hU0, -⟩, hgen⟩ := h
-  refine ⟨fun h => hne (Subtype.ext h), fun p => ?_, fun hc => ?_⟩
-  · simp only [cumSet, sum_singleton]
-    rw [hgen p y.1.1 y.1.2,
-      sum_congr rfl fun l _ => hgen p x.1.1 l]
-    unfold stateClass
-    rw [sum_fiberwise_eq_sum_filter]
-    refine sum_le_sum_of_subset_of_nonneg (fun w hw => ?_) fun w _ _ => hU0 p w
-    replace hw := (mem_filter.1 hw).2
-    rw [mem_filter, mem_erase]
-    have hyw : T.Anc (some y) w := by
-      have := T.anc_of_state_ne_zero w y.1.1 (hw ▸ y.2)
-      rwa [hw, vtx_label] at this
-    exact ⟨mem_univ _,
-      T.ne_zero_of_mem_descSet (T.state_mem_descSet_of_anc x w (hxy.trans hyw)), mem_univ _⟩
-  · have hsub : ({y.1.2} : Finset (Fin k)) ⊆ univ.erase 0 := by
-      simpa using y.2
-    rw [ssubset_iff_of_subset hsub]
-    refine ⟨x.1.2, mem_erase.2 ⟨x.2, mem_univ _⟩, fun hx => hne ?_⟩
-    exact Subtype.ext (Prod.ext hc (mem_singleton.1 hx))
+  intro p c i
+  rw [hgen p c i]
+  exact sum_nonneg fun v _ => hU0 p v
 
 /-! ### Cladistic characters -/
 
