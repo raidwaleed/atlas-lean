@@ -48,19 +48,10 @@ private def valid (s : Bool) {n : ℕ} (e : Fin n → Entry) : Prop :=
 private theorem valid_iff (s : Bool) {n : ℕ} (e : Fin n → Entry) :
     valid s e ↔ (∀ i, (e i).1 ≤ i.val) ∧
       ∀ p ∈ patterns s, ¬ SignedInvSeqContains e p := by
-  have pair (x y : Entry) : rule s x y ↔
-      ∀ p ∈ patterns s, ¬ (compare x.1 y.1 = p.ord ∧
-        x.2 = p.bar₁ ∧ y.2 = p.bar₂) := by
-    cases s <;> cases hx : x.2 <;> cases hy : y.2 <;>
-      simp [rule, patterns, hx, hy, Nat.compare_eq_lt, Nat.compare_eq_gt]; omega
-  constructor
-  · rintro ⟨hb, hr⟩
-    refine ⟨hb, ?_⟩
-    rintro p hp ⟨i, j, hij, h⟩
-    exact (pair _ _).mp (hr i j hij) p hp h
-  · rintro ⟨hb, ha⟩
-    refine ⟨hb, fun i j hij => (pair _ _).mpr ?_⟩
-    exact fun p hp h => ha p hp ⟨i, j, hij, h⟩
+  rw [signedInvSeqAvoids_iff_pairs]
+  refine and_congr_right fun _ => forall₃_congr fun i j _ => ?_
+  cases s <;> cases hi : (e i).2 <;> cases hj : (e j).2 <;>
+    simp [rule, patterns, hi, hj, Nat.compare_eq_lt, Nat.compare_eq_gt]; omega
 private def word (s : Bool) {n : ℕ} : Code n → Fin n → Entry
   | .inl _ => fun i => (i.val, s)
   | .inr (a, b) => fun i =>
@@ -102,157 +93,39 @@ private theorem b_at {n : ℕ} (a b : Fin n) :
 private theorem word_at_b (s : Bool) {n : ℕ} {a b : Fin n} (h : a.val < b.val) :
     word s (.inr (a, b)) b = (a.val, s) := by
   cases s <;> simp [word, h, h.le] <;> omega
-private theorem extend_b {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤ n)
-    (hr : ∀ i, rule false (word false c i) (v, t)) :
-    ∃ d : Code (n + 1), word false d = Fin.snoc (word false c) (v, t) := by
-  cases c with
-  | inl u =>
-      cases t with
-      | false =>
-          have hv : v = n := by
-            by_contra h
-            have hvn : v < n := by omega
-            have hneq := hr ⟨v, hvn⟩
-            simp [rule, word] at hneq
-          subst v
-          exact ⟨.inl (), funext (Fin.forall_iff_castSucc.mpr
-            ⟨by simp [word], fun i => by simp [word]⟩)⟩
-      | true =>
-          exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
-            ⟨by simp [word, hb, not_lt.mpr hb], fun i => by simp [word]⟩)⟩
-  | inr p =>
-      obtain ⟨a, b⟩ := p
-      have ha := hr a
-      have hwa := b_at a b
-      rw [hwa] at ha
-      cases t with
-      | true =>
-          have hv : v = min a.val b.val := by
-            have hmv : min a.val b.val = v := by simpa [rule] using ha
-            exact hmv.symm
-          subst v
-          exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
-            ⟨by simp [word, a.isLt.not_gt, b.isLt.ne'], fun i => by simp [word]⟩)⟩
-      | false =>
-          have hv : v ≤ min a.val b.val := by
-            simpa [rule] using ha
-          have hba : a.val ≤ b.val := by
-            by_contra h
-            have hlt : b.val < a.val := by omega
-            have hneq := hr ⟨v, by omega⟩
-            simp [rule, word, show v < a.val by omega] at hneq
-          have hva : a.val = v := by
-            by_contra h
-            have hlt : v < a.val := by omega
-            have hneq := hr ⟨v, by omega⟩
-            simp [rule, word, hlt] at hneq
-          have hab : a.val = b.val := by
-            by_contra h
-            have hlt : a.val < b.val := by omega
-            have hneq := hr b
-            rw [word_at_b false hlt] at hneq
-            simp [rule] at hneq; omega
-          have hab' : a = b := Fin.ext hab
-          subst b
-          subst v
-          exact ⟨.inr (a.castSucc, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
-            ⟨by simp [word, a.isLt, a.isLt.not_gt], fun i => by simp [word, i.isLt.ne]⟩)⟩
-private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤ n)
-    (hr : ∀ i, rule true (word true c i) (v, t)) :
-    ∃ d : Code (n + 1), word true d = Fin.snoc (word true c) (v, t) := by
-  cases c with
-  | inl u =>
-      cases t with
-      | true =>
-          have hv : v = n := by
-            by_contra h
-            have hvn : v < n := by omega
-            have hneq := hr ⟨v, hvn⟩
-            simp [rule, word] at hneq
-          subst v
-          exact ⟨.inl (), funext (Fin.forall_iff_castSucc.mpr
-            ⟨by simp [word], fun i => by simp [word]⟩)⟩
-      | false =>
-          have hvn : n ≤ v + 1 := by
-            by_contra h
-            have hl := hr ⟨v + 1, by omega⟩
-            simp [rule, word] at hl
-          by_cases hv : v = n
-          · subst v
-            exact ⟨.inr (Fin.last n, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
-              ⟨by simp [word], fun i => by simp [word]⟩)⟩
-          · have hn : n = v + 1 := by omega
-            exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
-              ⟨by simp [word, hn], fun i => by simp [word]; omega⟩)⟩
-  | inr p =>
-      obtain ⟨a, b⟩ := p
-      by_cases hab : a.val ≤ b.val
-      · have ha := hr a
-        have hwa : word true (.inr (a, b)) a = (a.val, false) := by
-          simp [word, hab]
-          omega
-        rw [hwa] at ha
-        have hv : v ≤ a.val := by simpa [rule] using ha
-        cases t with
-        | true =>
-            have hva : v = a.val := by
-              by_contra h
-              have hlt : v < a.val := by omega
-              have hneq := hr ⟨v, by omega⟩
-              simp [rule, word, hab, hlt] at hneq
-            have hba : a.val = b.val := by
-              by_contra h
-              have hlt : a.val < b.val := by omega
-              have hneq := hr b
-              rw [word_at_b true hlt] at hneq
-              simp [rule] at hneq; omega
-            have hab' : a = b := Fin.ext hba
-            subst b
-            subst v
-            exact ⟨.inr (a.castSucc, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
-              ⟨by simp [word, a.isLt, a.isLt.not_gt], fun i => by simp [word, i.isLt.ne]⟩)⟩
-        | false =>
-            by_cases hva : v = a.val
-            · subst v
-              exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
-                ⟨by simp [word, hab, a.isLt.not_gt, b.isLt.ne'], fun i => by simp [word]⟩)⟩
-            · have hvnext : a.val = v + 1 := by
-                by_contra h
-                have hlt : v + 1 < a.val := by omega
-                have hl := hr ⟨v + 1, by omega⟩
-                simp [rule, word, hab, hlt] at hl
-              have hba : a.val = b.val := by
-                by_contra h
-                have hlt : a.val < b.val := by omega
-                have hl := hr b
-                rw [word_at_b true hlt] at hl
-                simp [rule] at hl; omega
-              have hab' : a = b := Fin.ext hba
-              subst b
-              exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
-                ⟨by simp [word, show ¬ n ≤ v by omega],
-                  fun i => by simp [word, hvnext, show ¬ n ≤ v by omega]⟩)⟩
-      · have hlt : b.val < a.val := by omega
+/-- For a sign `s`, a code `c : Code n`, a magnitude `v ≤ n` and a tag `t`, if every entry of
+`word s c` satisfies `rule s` with `(v, t)`, then `word s c` followed by `(v, t)` is the word of a
+code of length `n + 1`. -/
+private theorem extend (s : Bool) {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hv : v ≤ n)
+    (hr : ∀ i, rule s (word s c i) (v, t)) :
+    ∃ d : Code (n + 1), word s d = Fin.snoc (word s c) (v, t) := by
+  have snoc (d : Code (n + 1)) (hd : ∀ i : Fin n, word s d i.castSucc = word s c i)
+      (hl : word s d (Fin.last n) = (v, t)) :
+      ∃ d : Code (n + 1), word s d = Fin.snoc (word s c) (v, t) :=
+    ⟨d, funext (Fin.forall_iff_castSucc.mpr ⟨by simpa using hl, by simpa using hd⟩)⟩
+  by_cases ht : t = s
+  · -- The rule at position `v`, and at `a` and `b` for the code `(a, b)`, leaves only `v = n` for
+    -- `.inl ()` and `v = a = b` for `(a, b)`.
+    have hw (h : v < n) := hr ⟨v, h⟩
+    rcases c with _ | ⟨a, b⟩
+    · obtain rfl : v = n := by grind [rule, word]
+      exact snoc (.inl ()) (fun _ => rfl) (by simp [word, ht])
+    · obtain ⟨rfl, rfl⟩ : v = a.val ∧ a = b := by
         have ha := hr a
-        have hb' := hr b
-        have hwa : word true (.inr (a, b)) a = (b.val, false) := by
-          simp [word, hab]
-        have hwb : word true (.inr (a, b)) b = (b.val, true) := by
-          simp [word, hab]
-        rw [hwa] at ha
-        rw [hwb] at hb'
-        cases t with
-        | false =>
-            have hvle : v ≤ b.val := by simpa [rule] using ha
-            have hvge : b.val ≤ v := by simpa [rule] using hb'
-            have hv : v = b.val := Nat.le_antisymm hvle hvge
-            subst v
-            exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
-              ⟨by simp [word, hab, b.isLt.not_ge, a.isLt.not_gt], fun i => by simp [word]⟩)⟩
-        | true =>
-            have hv : v ≤ b.val := by simpa [rule] using ha
-            have hneq := hr ⟨v, by omega⟩
-            simp [rule, word, hab, show v ≤ b.val by omega] at hneq
+        have hb := hr b
+        cases s <;> grind [rule, word]
+      refine snoc (.inr (a.castSucc, Fin.last n)) (fun i => ?_) ?_ <;> grind [word]
+  · -- The code `(a, b)` is kept if `v = min a b`; in every other case the new code is `(n, v)`.
+    have hw (h : v + 1 < n) := hr ⟨v + 1, h⟩
+    rcases c with _ | ⟨a, b⟩
+    · have hn : s = true → n ≤ v + 1 := by grind [rule, word]
+      refine snoc (.inr (Fin.last n, ⟨v, by omega⟩)) (fun i => ?_) ?_ <;> grind [word]
+    · obtain rfl | ⟨rfl, hva, rfl⟩ : v = min a.val b.val ∨ s = true ∧ v + 1 = a.val ∧ a = b := by
+        have ha := hr a
+        have hb := hr b
+        cases s <;> grind [rule, word]
+      · exact snoc (.inr (a.castSucc, b.castSucc)) (fun _ => rfl) (by grind [word])
+      · refine snoc (.inr (Fin.last n, ⟨v, by omega⟩)) (fun i => ?_) ?_ <;> grind [word]
 private theorem representation (s : Bool) (n : ℕ) (e : Fin n → Entry) (he : valid s e) :
     ∃ c : Code n, word s c = e := by
   induction n with
@@ -268,11 +141,7 @@ private theorem representation (s : Bool) (n : ℕ) (e : Fin n → Entry) (he : 
         intro i
         rw [hc]
         exact he.2 i.castSucc (Fin.last n) (Fin.castSucc_lt_last i)
-      have hd : ∃ d : Code (n + 1), word s d = Fin.snoc (word s c) x := by
-        cases s
-        · exact extend_b c x.1 x.2 hb hr
-        · exact extend_c c x.1 x.2 hb hr
-      obtain ⟨d, hd⟩ := hd
+      obtain ⟨d, hd⟩ := extend s c x.1 x.2 hb hr
       exact ⟨d, hd.trans (by rw [hc]; exact Fin.snoc_init_self e)⟩
 private def pivot {n : ℕ} (a b : Fin n) : Fin n :=
   ⟨if a.val ≤ b.val then a.val else b.val + 1, by split_ifs <;> omega⟩
