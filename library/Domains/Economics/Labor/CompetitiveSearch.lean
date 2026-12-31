@@ -8,12 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Measure.Support
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Order.Filter.Extr
+
+/-!
+# Competitive search with adverse selection
+
+Agents of finitely many private types direct their search to posted incentive-compatible
+contracts, principals pay a posting cost, and matching depends on the ratio of principals to
+applicants. `competitiveSearchEquilibrium_and_recursiveProblem` gives two predicates: competitive
+search equilibria (profit maximization and free entry, optimal search, market clearing) and
+solutions of the recursive problem of the source.
+
+## Implementation notes
+
+`competitiveSearchEquilibrium_and_recursiveProblem` realizes the wanted definition of that name,
+with its full name, statement and docstring: the two predicates are the conditions its
+specification states, so the specification holds by unfolding. The standing assumptions record
+the setting of the source; the predicates do not need them.
+
+## References
+
+* V. Guerrieri, R. Shimer and R. Wright, "Adverse selection in competitive search equilibrium",
+  Econometrica 78(6):1823–1862 (2010), https://doi.org/10.3982/ECTA8535.
+-/
 
 @[expose] public section
 
@@ -168,7 +189,7 @@ https://doi.org/10.3982/ECTA8535. Locators refer to the authors' final revision,
 May 18, 2010: Sections 2.1--2.2, pp. 6--8 (economy and A1--A3), Definition 4 in
 the Appendix, p. 33 (posted mechanisms), Definition 1, p. 10 (contract posting),
 and Section 3, p. 12 (problems (P-i) and (P)). -/
-def_wanted competitiveSearchEquilibrium_and_recursiveProblem
+def competitiveSearchEquilibrium_and_recursiveProblem
     (n : ℕ) [NeZero n] (Y : Type*) [MetricSpace Y] [CompactSpace Y] [Nonempty Y]
     [MeasurableSpace Y] [BorelSpace Y] (E : Economy n Y)
     (hstanding : standingAssumptions E) :
@@ -200,6 +221,35 @@ def_wanted competitiveSearchEquilibrium_and_recursiveProblem
           choice i ∈ recursiveFeasible E U i.val ∧
           IsMaxOn (recursiveObjective E i.val) (recursiveFeasible E U i.val) (choice i) ∧
           U i.val = recursiveObjective E i.val (choice i)) ∧
-        (∀ i, i ∉ active → U i = 0))}
+        (∀ i, i ∉ active → U i = 0))} :=
+  have _ := hstanding
+  ⟨(fun e ↦
+      (∀ C, grossRevenue E e C ≤ E.cost) ∧
+      (∀ C ∈ e.postings.support, grossRevenue E e C = E.cost) ∧
+      (∀ i, IsLUB
+        {r : ℝ | r = 0 ∨ ∃ C ∈ e.postings.support, r = opportunity E e i C}
+        (e.payoff i : ℝ)) ∧
+      (∀ i C, opportunity E e i C ≤ (e.payoff i : ℝ)) ∧
+      (∀ i C, e.tightness C < ⊤ → 0 < e.composition C i →
+        (e.payoff i : ℝ) = opportunity E e i C) ∧
+      (∀ i C, E.utility i (C.val i) < 0 →
+        e.tightness C = ⊤ ∨ e.composition C i = 0) ∧
+      (∀ i, AEMeasurable (applicantDemand E e i)
+        (e.postings.restrict e.postings.support)) ∧
+      (∀ i, (∫⁻ C in e.postings.support, applicantDemand E e i C ∂e.postings) ≤
+        (E.share i : ℝ≥0∞)) ∧
+      (∀ i, 0 < e.payoff i →
+        (∫⁻ C in e.postings.support, applicantDemand E e i C ∂e.postings) =
+          (E.share i : ℝ≥0∞)),
+    fun U active choice ↦
+      (∀ i, i ∈ active ↔ ∃ p ∈ recursiveFeasible E U i,
+        IsMaxOn (recursiveObjective E i) (recursiveFeasible E U i) p ∧
+          0 < recursiveObjective E i p) ∧
+      (∀ i : active,
+        choice i ∈ recursiveFeasible E U i.val ∧
+        IsMaxOn (recursiveObjective E i.val) (recursiveFeasible E U i.val) (choice i) ∧
+        U i.val = recursiveObjective E i.val (choice i)) ∧
+      (∀ i, i ∉ active → U i = 0)),
+    fun _ ↦ Iff.rfl, fun _ _ _ ↦ Iff.rfl⟩
 
 end MathlibExt.Economics.CompetitiveSearchWanted
