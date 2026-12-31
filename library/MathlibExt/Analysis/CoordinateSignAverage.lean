@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
 public import Mathlib.Data.Matrix.Mul
 public import MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBall
 
@@ -48,11 +51,42 @@ which credits J. Cantarella, K. Chapman, P. Reiter and C. Shonkwiler, *Open and 
 walks with fixed edgelengths in $\mathbb R^d$*, author version dated 4 June 2018, *Journal of
 Physics A* **51** (2018), 434002, §4.4, proof of Proposition 15, p. 15, the entrywise computation
 and the count of sign assignments immediately following it (not read; unverified). -/
-public theorem_wanted coordinateSignAverage_vecMulVec {d : ℕ} (_hd : 2 ≤ d) (v : Rn d)
+theorem coordinateSignAverage_vecMulVec {d : ℕ} (_hd : 2 ≤ d) (v : Rn d)
     (i j : Fin d) :
     let signDiagonals : Finset (Matrix (Fin d) (Fin d) ℝ) :=
       Finset.univ.image fun s : Fin d → Bool => Matrix.diagonal fun k => if s k then 1 else -1
     ((2 : ℝ) ^ d)⁻¹ • (∑ D ∈ signDiagonals, Matrix.vecMulVec (D *ᵥ ⇑v) (D *ᵥ ⇑v)) i j =
-      if i = j then v i ^ 2 else 0
+      if i = j then v i ^ 2 else 0 := by
+  intro signDiagonals
+  have hinj : Function.Injective fun s : Fin d → Bool =>
+      Matrix.diagonal fun k => if s k then (1 : ℝ) else -1 := by
+    intro s t h
+    funext k
+    have hk := congrFun (Matrix.diagonal_injective h) k
+    cases hs : s k <;> cases ht : t k <;> norm_num [hs, ht] at hk <;> rfl
+  have key (s : Fin d → Bool) (k : Fin d) :
+      ((Matrix.diagonal fun k => if s k then (1 : ℝ) else -1) *ᵥ ⇑v) k =
+        (if s k then 1 else -1) * v k := Matrix.mulVec_diagonal _ _ k
+  simp only [signDiagonals]
+  rw [Finset.sum_image hinj.injOn, Matrix.sum_apply]
+  simp only [Matrix.vecMulVec_apply, key]
+  split_ifs with hij
+  · subst hij
+    have h (s : Fin d → Bool) : (if s i then (1 : ℝ) else -1) * v i *
+        ((if s i then (1 : ℝ) else -1) * v i) = v i ^ 2 := by
+      split_ifs <;> ring
+    simp only [h, Finset.sum_const, Finset.card_univ, Fintype.card_pi, Fintype.card_bool,
+      Finset.prod_const, Fintype.card_fin, nsmul_eq_mul, smul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+    field_simp
+  · rw [Finset.sum_involution fun s _ => Function.update s i (!s i), smul_zero]
+    · intro s _
+      rw [Function.update_self, Function.update_of_ne (Ne.symm hij)]
+      cases s i <;> cases s j <;> simp
+    · intro s _ _ h
+      have := congrFun h i
+      simp at this
+    · simp
+    · intro s _
+      simp
 
 end WantedExt.Analysis.CoordinateSignAverageWanted

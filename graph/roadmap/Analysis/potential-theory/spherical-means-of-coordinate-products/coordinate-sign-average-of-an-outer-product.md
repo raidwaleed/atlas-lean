@@ -11,14 +11,10 @@ v_i^2,& i=j,\\
 \end{cases}
 $$
 
-## Depends on
+## Proof sketch
 
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-
-## Proof depends on
-
-None.
+Let $\varepsilon_1,\ldots,\varepsilon_d$ be the diagonal entries of $D$. The entry in row $i$ and column $j$ of $(Dv)(Dv)^T$ is $\varepsilon_i\varepsilon_jv_iv_j$. For $i=j$ it is $v_i^2$ for each of the $2^d$ matrices. For $i\ne j$, changing the sign $\varepsilon_i$ pairs the matrices of $\mathcal D_d$ so that the two entries of each pair have sum $0$.
 
 ## Sources
 
-- J. Cantarella, K. Chapman, P. Reiter and C. Shonkwiler, [*Open and closed random walks with fixed edgelengths in $\mathbb R^d$*](https://www.math.colostate.edu/~clayton/research/papers/closure.pdf#page=15), author version dated 4 June 2018, *Journal of Physics A* **51** (2018), 434002, §4.4, proof of Proposition 15, p. 15, the entrywise computation and the count of sign assignments immediately following it.
+- J. Cantarella, K. Chapman, P. Reiter and C. Shonkwiler, [*Open and closed random walks with fixed edgelengths in $\mathbb R^d$*](https://www.math.colostate.edu/~clayton/research/papers/closure.pdf#page=15), author version dated 4 June 2018, *Journal of Physics A* **51** (2018), 434002, §4.4, proof of Proposition 15, p. 15, the entrywise computation and the count of sign assignments immediately following it (not read; unverified).
