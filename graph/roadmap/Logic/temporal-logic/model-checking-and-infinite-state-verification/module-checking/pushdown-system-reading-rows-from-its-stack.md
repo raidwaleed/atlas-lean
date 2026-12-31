@@ -16,7 +16,7 @@ The mark is chosen once at most, at any position, and the environment cannot see
 
 ## Expansion
 
-A good expansion first compares the system with the one in Section 4.1 of Bozzelli's paper and checks that it is stable in the sense used there.
+A good expansion first compares the system with the one in Section 4.1 of Bozzelli's paper, including the notion of stability used there.
 
 ## Sources
 
